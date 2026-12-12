@@ -1,6 +1,7 @@
 // 실제 C++ 복구 저장소의 읽기와 Native writer 결과를 임시 교차 검사에 제공한다.
 #include "client/ClientMain.h"
 #include "client/ClientFortGlobals.h"
+#include "client/ClientGameplayGlobals.h" // 실제 저장 자료가 복원한 세 꼬리 전역을 관측한다.
 #include "client/SavedStateFileWrite.h"
 #include "platform/UserDataRoot.h"
 #include <algorithm>
@@ -101,7 +102,14 @@ int wmain(int argc, wchar_t** argv) {
             const auto sources=TrustedSources(); unsigned loads=0;
             netstorm::client::ClientLanRecovery recovery(client,[&] {++loads; return sources;});
             auto routes=std::make_shared<const netstorm::client::LanBattleRoutes>(std::vector<std::pair<std::uint32_t,std::uint32_t>>{{0x610001,16799},{0x610002,mode==L"client-empty-routes" ? 16802U : 16801U}});
-            const auto battle=mode==L"client-empty-battle" ? 88U : 77U;
+            auto battle=mode==L"client-empty-battle" ? 88U : 77U; // 합성 사례는 기존 입력을 유지하고 실제 장면은 저장된 선언을 사용한다.
+            const bool captured=mode==L"client-captured" || mode==L"client-captured-wrong"; // 실제 세 창 fixture의 정상/잘못된 전투 ID 검사다.
+            if(captured) {
+                const auto record=std::make_shared<netstorm::client::LanRecoveryStore>(user.SavedStateFile())->Read(); // 실제 전체 파일·digest를 기존 저장소로 먼저 검증한다.
+                if(record.kind!=netstorm::client::LanRecoveryReadKind::LanEmpty) throw std::runtime_error("실제 C++ 빈 MOD LAN 자료가 필요함");
+                const auto capsule=netstorm::client::DecodeLanRecoveryCapsule(record.capsule,sources.validation,sources.runtime); // 기록된 실제 세 경로/전투 ID이며 실행 성공값을 주입하지 않는다.
+                routes=capsule.routes; battle=mode==L"client-captured-wrong" ? (capsule.battleId==1 ? 2U:1U):capsule.battleId;
+            }
             std::shared_ptr<netstorm::client::modding::ModLanBattle> current;
             if (mode.starts_with(L"client-mod-") && mode!=L"client-mod-noexpected" && mode!=L"client-mod-forced") {
                 const auto store=std::make_shared<netstorm::client::LanRecoveryStore>(user.SavedStateFile());
@@ -121,6 +129,12 @@ int wmain(int argc, wchar_t** argv) {
                 if (saved.faultedIds.empty()) std::cout << '-'; else { bool firstId=true; for (const auto& id:saved.faultedIds) { if (!firstId) std::cout << ','; std::cout << id; firstId=false; } } // 정렬된 실제 오류 ID를 비교한다.
             } else std::cout << " 0 0 0 0 - 0 0 -";
             std::cout << ' '; PrintHex(std::vector<std::uint8_t>(after.begin(),after.end())); std::cout << ' '; PrintHex(std::vector<std::uint8_t>(afterCore.begin(),afterCore.end()));
+            if(captured) {
+                std::cout << ' ' << client.GameplayGlobals()->GameAux()->SpellCount() << ' ' << client.LocalStateGlobals()->SourceType() << ' ' << client.LocalStateGlobals()->GameTicks(); // 세 직접 read 대상 DWORD의 원시 값을 출력한다.
+                std::cout << ' ' << (prepared ? recovery.Prepared()->routes->Find(0x610003).value_or(0):0) << ' ' << (client.FortGlobals()->Pending().empty() ? "-":std::string(client.FortGlobals()->Pending())); // 세 번째 광고 경로와 실제 pending 이름도 비교한다.
+                const auto previous=client.LocalStateGlobals()->PreviousHandle();const auto end=std::find(previous.begin(),previous.end(),0); // 이전 handle은 원문 문자열의 NUL 앞 의미 있는 접두다.
+                std::cout << ' ';PrintHex(std::vector<std::uint8_t>(previous.begin(),end));
+            }
             std::cout << "\n"; return 0;
         }
         if (mode==L"write-empty" || mode==L"write-mod" || mode==L"write-mod-zero" || mode==L"write-ordinary") {

@@ -1,0 +1,190 @@
+{
+  "kind": "Actual C++ three-window periodic Native checkpoints after 12 seconds; unmodified original writer",
+  "host": "HJOW-Athlon",
+  "files": {
+    "host.state.dat": "51857b0647d1850aeda7d3cf712dfef08ee26430625c966fbf8db10e5339a395",
+    "host.state.dat.lan": "aa07da678633fde7d3bcc9f955bfd31a4b0cb1ebc65ed74a655003fbd2adb31a",
+    "peer.state.dat": "8759f70dc28b179e57d9608338ac4e517edf0e7d106f71df572833bf7b5be95b",
+    "peer.state.dat.lan": "85f763a23d69ff8a1f77bc8cffc0f9c52cdc9b9b4387960c0f5654403f9c0d67",
+    "remote.state.dat": "d78cb2cd61199145a99b69931cf9efcc865b48036c6e3e4a2a37c36bbc0e10e1",
+    "remote.state.dat.lan": "d640e98cad4cde3ce37d20acb53fd3cc805de0b6a49e773633b307f774d7df1c"
+  },
+  "expectedNativeTime": {
+    "host": 211032,
+    "peer": 211025,
+    "remote": 211025
+  },
+  "captureResult": {
+    "passed": true,
+    "exeSha256": "67830266208844f153c86932efce8543210f0bed27afa8162f7d6b7cc9af984b",
+    "ports": [
+      64014,
+      64015,
+      64016,
+      64017
+    ],
+    "clients": [
+      {
+        "role": "host",
+        "begin": {
+          "sha256": "61ddaf5b5068ab7269adf3646ee36ca7cfe2607788453bdba3c9e2f424927512",
+          "bytes": 688317,
+          "slots": 4257,
+          "pool": [
+            "32768",
+            "50",
+            "28511",
+            "15002",
+            "17",
+            "4239",
+            "6e6ceb3f6ba39ded"
+          ],
+          "frame": [
+            "1685",
+            "4686490467526846185"
+          ],
+          "random": [
+            "3404817307",
+            "720547647"
+          ]
+        },
+        "settled": {
+          "sha256": "94bff2a205c8a2d5232bcf7f814f012dbee363ebfe205337344181becb15cf2c",
+          "bytes": 1019976,
+          "slots": 6330,
+          "pool": [
+            "32768",
+            "50",
+            "26438",
+            "15369",
+            "137",
+            "5826",
+            "9f736d7b24b69bef"
+          ],
+          "frame": [
+            "2638",
+            "4686490962856834499"
+          ],
+          "random": [
+            "2955467472",
+            "3923511992"
+          ]
+        }
+      },
+      {
+        "role": "peer",
+        "begin": {
+          "sha256": "b3bfed51c018f3547e76e0b16e2b3a595da3c870f272cfde49edf489e458654d",
+          "bytes": 944234,
+          "slots": 5856,
+          "pool": [
+            "32768",
+            "50",
+            "26918",
+            "15000",
+            "25",
+            "5826",
+            "e7dea38b982bfa04"
+          ],
+          "frame": [
+            "950",
+            "4686490493812046037"
+          ],
+          "random": [
+            "644078972",
+            "1039691124"
+          ]
+        },
+        "settled": {
+          "sha256": "ab7c0735dcb4251ac1c6d67d02831386d41bfe7603dca2143b57d2727fe5c2e5",
+          "bytes": 1020011,
+          "slots": 6330,
+          "pool": [
+            "32768",
+            "50",
+            "26807",
+            "15000",
+            "138",
+            "5826",
+            "59ba6dc7399e3ec"
+          ],
+          "frame": [
+            "1906",
+            "4686490987458407170"
+          ],
+          "random": [
+            "1370364432",
+            "61044619"
+          ]
+        }
+      },
+      {
+        "role": "remote",
+        "begin": {
+          "sha256": "743c02f135e8cdbdd9b7ff8150d44c5b245f4b8dbf9499471c2044888c619e67",
+          "bytes": 1019892,
+          "slots": 6330,
+          "pool": [
+            "32768",
+            "50",
+            "26807",
+            "15000",
+            "136",
+            "5826",
+            "934ac00bc64bb69a"
+          ],
+          "frame": [
+            "187",
+            "4686490503948168856"
+          ],
+          "random": [
+            "2686226835",
+            "2707038789"
+          ]
+        },
+        "settled": {
+          "sha256": "e9f8692162b054c6a941cf11f665d61ff742302a66e90f04e388a828c6f83ace",
+          "bytes": 1019984,
+          "slots": 6330,
+          "pool": [
+            "32768",
+            "50",
+            "26807",
+            "15000",
+            "137",
+            "5826",
+            "9c7b22b94f980985"
+          ],
+          "frame": [
+            "1170",
+            "4686491012128699318"
+          ],
+          "random": [
+            "869133796",
+            "3693941883"
+          ]
+        }
+      }
+    ],
+    "steadySeconds": 12.263098499999614,
+    "exitCodes": {
+      "host": 0,
+      "peer": 0,
+      "remote": 0
+    }
+  },
+  "interopEvidence": {
+    "cppExeSha256": "2e1087ad3821ef6d5d963e2dd258e701d7e6d15304d99e0733f4ee3b4afcea1a",
+    "cppLibrarySha256": "32c4353227cb9c612dd9be2194825d71bf3bce37dbf05070c22a8e14739c318d",
+    "sources": {
+      "cpppj/src/client/SavedStateFiles.cpp": "07cb74c2c8a1280bf86b939e94988d2ffb9551fa9861b9e54afab7aba8ac634a",
+      "cpppj/src/client/SavedStateFileWrite.cpp": "d1a239c4698298b924d8428987e35203bfc00970c1b42b0686e1208797d54e91",
+      "elecpj/tools/recovery-record-cross/main.cpp": "bb8736bbe3e819b7d914c0213dbbad112245d766219508bc494390f06f147fd2",
+      "elecpj/tools/recovery-record-cross/run.mjs": "1552237891da30037d410f65e20c9ff09be065cde38da179349adf4e67ee7aa4",
+      "elecpj/tools/capture-cpp-lan-scene.py": "5b02def772f6ee54295fbaa52eaa867c3d83b129813ef69bfee9dcd14e0a2745"
+    },
+    "cases": 39,
+    "node26": "v26.13.0",
+    "node22": "v22.23.3"
+  }
+}

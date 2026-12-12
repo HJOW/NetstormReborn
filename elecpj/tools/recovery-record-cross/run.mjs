@@ -72,7 +72,7 @@ try {
     compare(writeCase('wrong-capsule-kind', 2, modCapsule), 'Blocked');
     // 각 Client는 별도 임시 사용자 경로와 실제 Native reader를 사용한다.
     const { SavedStateFile } = createRequire(import.meta.url)('../../main/saved-state-file.js');
-    function compareClient(source, mode, origin) {
+    function compareClient(source, mode, origin, expectedCapturedTime = null) {
         const user = directory(mode + '-' + origin), saves = path.join(user, 'Saves'); fs.mkdirSync(saves);
         const native = path.join(saves, '!state.dat'); fs.copyFileSync(source, native); fs.copyFileSync(source + '.lan', native + '.lan');
         const cpp = invoke(mode, user).split(/\s+/u);
@@ -85,8 +85,11 @@ try {
         const validator = text => { checks++; return validatePackage(text); };
         const recovery = new ClientLanRecovery({ nativeFile: native, trusted, validatePackage: validator, readLegacy: () => reader.read(), readImage: bytes => reader.readImage(bytes), modsForcedOff: () => mode === 'client-mod-forced', fixedTimeEnabled: () => mode === 'client-mod-fixed' });
         try {
-            const routes = new LanBattleRoutes([[0x610001, 16799], [0x610002, mode === 'client-empty-routes' ? 16802 : 16801]]);
-            const battleId = mode === 'client-empty-battle' ? 88 : 77; let expected = null;
+            let routes = new LanBattleRoutes([[0x610001, 16799], [0x610002, mode === 'client-empty-routes' ? 16802 : 16801]]);
+            let battleId = mode === 'client-empty-battle' ? 88 : 77; let expected = null;
+            // 실제 세 창의 선언을 정상 입력으로 쓰고 잘못된 ID 사례만 명시적으로 바꾼다.
+            const captured = mode === 'client-captured' || mode === 'client-captured-wrong';
+            if (captured) { const declaration = decodeLanRecoveryCapsule(readLanRecoveryCheckpoint(native).capsule); routes = declaration.routes; battleId = mode === 'client-captured-wrong' ? (declaration.battleId === 1 ? 2 : 1) : declaration.battleId; }
             if (mode.startsWith('client-mod-') && !['client-mod-noexpected', 'client-mod-forced'].includes(mode)) {
                 const saved = decodeLanRecoveryCapsule(readLanRecoveryCheckpoint(native).capsule, { validatePackage, trusted });
                 expected = { battleId: mode === 'client-mod-battle' ? 88 : 77, configSha256: mode === 'client-mod-config' ? freezeModLanSnapshot([], {}).config.sha256 : saved.frozen.config.sha256, seed: mode === 'client-mod-seed' ? saved.seed + 1 : saved.seed, faultedIds: [] };
@@ -95,8 +98,16 @@ try {
             const unchanged = Buffer.from(before).equals(Buffer.from(players.records())) && Buffer.from(beforeCore).equals(Buffer.from(coreData.records())) && local.restoreOwner().value === 7 && local.restoreSubscriber().value === 0x98765432 && fileNames.index === beforeIndex;
             const saved = recovery.prepared; // 실제 Client가 게시한 전투 사본만 비교한다.
             const result = [value, Number(recovery.rejected()), Number(saved !== null), local.restoreOwner().value >>> 0, local.restoreSubscriber().value >>> 0, Number(unchanged), Number(checks > 0), Number(recovery.takeFailure() !== undefined), Number(recovery.takeFailure() !== undefined), fileNames.index, saved?.battleId ?? 0, saved?.seed ?? 0, saved?.frozen.packages.length ?? 0, saved?.faultedIds.length ?? 0, saved?.frozen.config.sha256 ?? '-', saved?.routes.find(0x610001) ?? 0, saved?.routes.find(0x610002) ?? 0, saved?.faultedIds.length ? saved.faultedIds.join(',') : '-', Buffer.from(players.records()).toString('hex'), Buffer.from(coreData.records()).toString('hex')].map(String);
+            if (captured) {
+                // C++와 같은 세 꼬리 DWORD·세 번째 경로·pending/이전 handle의 실제 문자열을 비교한다.
+                const tail = gameplay.gameAux().savedGeyserCountBytes(), previous = local.previousHandle(), end = previous.indexOf(0);
+                result.push(String(new DataView(tail.buffer, tail.byteOffset, 4).getUint32(0, true)), String(local.sourceType().value >>> 0), String(local.gameTicks().value >>> 0), String(saved?.routes.find(0x610003) ?? 0), fort.pending() || '-', Buffer.from(previous.subarray(0, end < 0 ? previous.length : end)).toString('hex') || '-');
+            }
             assert.deepEqual(result, cpp, mode + ':' + origin);
-            const accepted = mode.endsWith('-ok'); assert.equal(recovery.rejected(), !accepted); assert.equal(value, accepted ? 123456 : 0);
+            // 실제 자료는 로그인 미완료 여부에 따라0도 정상 결과이므로 독립 관측의 기대 반환값을 명시한다.
+            if (captured && !Number.isInteger(expectedCapturedTime)) throw new Error('실제 CPP Native reader의 기대 반환값 필요');
+            const accepted = mode.endsWith('-ok') || mode === 'client-captured', savedTime = captured ? expectedCapturedTime : 123456;
+            assert.equal(recovery.rejected(), !accepted); assert.equal(value, accepted ? savedTime : 0);
             if (recovery.rejected()) assert.equal(unchanged, true, mode + ': Native 반영 전 차단');
         } finally { recovery.dispose(); device.dispose(); }
     }
@@ -105,7 +116,21 @@ try {
     for (const mode of ['client-mod-ok', 'client-mod-seed', 'client-mod-battle', 'client-mod-config', 'client-mod-noexpected', 'client-mod-forced', 'client-mod-fixed']) { compareClient(path.join(mods, '!state.dat'), mode, 'cpp'); compareClient(jsModMatch, mode, 'js'); }
     for (const mode of ['client-mod-ok', 'client-mod-seed']) { compareClient(path.join(modsZero, '!state.dat'), mode, 'cpp-zero'); compareClient(jsModZero, mode, 'js-zero'); }
     compareClient(badRecord, 'client-corrupt', 'js'); compareClient(path.join(ordinary, '!state.dat'), 'client-ordinary-expected', 'cpp'); compareClient(jsOrdinary, 'client-ordinary-expected', 'js');
-    process.stdout.write('CPP·Electron 기록 양방향 및 실제 Client 판정 27건: 모두 일치\n');
+    // 실제 C++ 세 창이 자연 저장한 Native/.lan을 변경 없이 새 사용자 루트에 복사한다.
+    for (const role of ['host', 'peer', 'remote']) {
+        const captured = directory('captured-' + role), native = path.join(captured, '!state.dat'), fixture = new URL('../../tests/fixtures/cpp-lan-scene-e2193/', import.meta.url);
+        fs.copyFileSync(new URL(role + '.state.dat', fixture), native); fs.copyFileSync(new URL(role + '.state.dat.lan', fixture), native + '.lan');
+        // E2193은 한 참가자뿐인 host와 로그인 중 표지1의 두 피어라 실제 CPP reader 반환이 모두0이다.
+        compareClient(native, 'client-captured', 'early-' + role, 0); compareClient(native, 'client-captured-wrong', 'early-' + role, 0);
+    }
+    // 12초 자연 대기 뒤 원래 저장 주기가 작성한 완성 checkpoint의 실제 반환 시각도 대조한다.
+    const periodicFixture = new URL('../../tests/fixtures/cpp-lan-checkpoint-e2195/', import.meta.url), periodicManifest = JSON.parse(fs.readFileSync(new URL('manifest.json', periodicFixture), 'utf8'));
+    for (const role of ['host', 'peer', 'remote']) {
+        const periodic = directory('periodic-' + role), native = path.join(periodic, '!state.dat');
+        fs.copyFileSync(new URL(role + '.state.dat', periodicFixture), native); fs.copyFileSync(new URL(role + '.state.dat.lan', periodicFixture), native + '.lan');
+        compareClient(native, 'client-captured', 'periodic-' + role, periodicManifest.expectedNativeTime[role]); compareClient(native, 'client-captured-wrong', 'periodic-' + role, 0);
+    }
+    process.stdout.write('CPP·Electron 기록 양방향 및 실제 Client 판정 39건: 모두 일치(기존27·초기 불완전6·주기 저장6)\n');
 } finally {
     // 처음 검증한 이 검사 전용 임시 루트만 제거한다.
     fs.rmSync(root, { recursive: true, force: true });

@@ -3289,3 +3289,7 @@ elecpj/tests/fixtures/cpp-lan-scene-e2193/*.json text eol=lf
 # C++ Native 송수신의 기존21바이트 접두·본문을 원래 파일 바이트로 보존한다.
 elecpj/tests/fixtures/cpp-lan-packets-e2194/*.dat -text
 elecpj/tests/fixtures/cpp-lan-packets-e2194/*.json text eol=lf
+
+# 자연 저장 주기 뒤의 C++ checkpoint와 복구 기록 바이트를 보존한다.
+elecpj/tests/fixtures/cpp-lan-checkpoint-e2195/*.dat* -text
+elecpj/tests/fixtures/cpp-lan-checkpoint-e2195/*.json text eol=lf

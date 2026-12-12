@@ -15,6 +15,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time  # 실제 저장 주기가 지나도록 기다릴 때 OS 경과만 측정한다.
 
 # 검증된 공통 MCP 입출력·종료/실패 수집만 재사용하며 기존 도구는 수정하지 않는다.
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -110,7 +111,10 @@ def main():
     parser.add_argument("--exe", type=Path, required=True)
     parser.add_argument("--game", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--steady-seconds", type=float, default=0, help="로컬 로그인 뒤 자연 진행 대기(0~30초, 기본0)")
     args = parser.parse_args()
+    if not 0 <= args.steady_seconds <= 30:
+        parser.error("자연 진행 대기는0~30초여야 합니다")
     args.exe, args.game, args.output = args.exe.resolve(strict=True), args.game.resolve(strict=True), args.output.resolve()
     allowed = (REPOSITORY / "extracted").resolve()  # 사용자 저장소·이전 결과 밖 새 작업 루트만 허용한다.
     if not args.output.is_relative_to(allowed) or args.output == allowed:
@@ -133,6 +137,13 @@ def main():
         for peer in peers:
             peer.wait(battle_ready, "실제 전투14·PlayerKnown", seconds=60)
             result["clients"].append(dict(role=peer.role, begin=peer.capture("begin")))
+        if args.steady_seconds:
+            started = time.monotonic()  # 저장/로그인 완료의 원래 주기를 가상 시각으로 건너뛰지 않는다.
+            # 세 게임은 원래 소켓/프레임으로 진행하며 성공 결과를 설정하지 않는다.
+            while time.monotonic() - started < args.steady_seconds:
+                for peer in peers:
+                    peer.call("netstorm_wait_frames", frames=12)
+            result["steadySeconds"] = time.monotonic() - started
         # 원문 프레임으로 조금 더 기다린 별도 시점도 관측하며 같은 시각이라고 가정하지 않는다.
         for peer, row in zip(peers, result["clients"]):
             peer.call("netstorm_wait_frames", frames=30)
