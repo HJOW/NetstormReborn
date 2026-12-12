@@ -6,8 +6,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+import { FSR_COMMON, FSR_CORE } from '../src/platform/fsr-headers.generated.js';
 
-// 원본 AMD 헤더와 C++ 결과는 읽기만 하며 진단 결과는 별도 폴더에 둔다.
+// 생성된 AMD 헤더와 C++ 결과는 읽기만 하며 진단 결과는 별도 폴더에 둔다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, '../webpj/package.json'));
 const { chromium, _electron: electron } = require('playwright');
@@ -16,7 +17,7 @@ const mode = process.argv[3] || 'chromium';
 if (!['chromium', 'electron'].includes(mode)) throw new Error('지원하지 않는 비교 환경입니다.');
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
 fs.mkdirSync(output, { recursive: true });
-const headers = ['ffx_a.h', 'ffx_fsr1.h'].map(name => fs.readFileSync(path.join(root, '..', 'cpppj', 'third_party', 'fsr1', name), 'utf8'));
+const headers = [FSR_COMMON, FSR_CORE];
 const report = { mode, errors: [], external: [], results: {} }; let browser, application;
 try {
     let page;
@@ -47,16 +48,12 @@ try {
             easu: '\nout vec4 color;\nvoid main(){uvec4 a,b,c,d;FsrEasuCon(a,b,c,d,8.0,6.0,8.0,6.0,48.0,36.0);vec3 result;FsrEasuF(result,uvec2(uint(gl_FragCoord.x),uint(36.0-gl_FragCoord.y)),a,b,c,d);color=vec4(result,1.0);}',
             rcas: '\nout vec4 color;\nvoid main(){uvec4 c;FsrRcasCon(c,0.2);vec3 result;FsrRcasF(result.r,result.g,result.b,uvec2(uint(gl_FragCoord.x),uint(36.0-gl_FragCoord.y)),c);color=vec4(result,1.0);}',
         };
-        // WebGL2가 제공하지 않는 정수 내장 함수와 상수 표기만 호환 처리한다.
-        const compatibleCommon = common.replace('return bitfieldExtract(src,ASU1(off),ASU1(bits));', 'AU1 mask=bits>=32u?0xffffffffu:((1u<<bits)-1u);return (src>>off)&mask;').replace('return bitfieldInsert(src,ins,0,ASU1(bits));', 'AU1 mask=bits>=32u?0xffffffffu:((1u<<bits)-1u);return (ins&mask)|(src&(~mask));');
-        const compatibleFsr = fsr.replace('con3[2]=con3[3]=0;', 'con3[2]=con3[3]=0u;').replace('con[2]=0;', 'con[2]=0u;').replace('con[3]=0;', 'con[3]=0u;');
-        if (compatibleCommon === common || compatibleFsr === fsr) throw new Error('호환 처리 대상을 찾지 못했습니다.');
         // 셰이더 실패는 진단 문자열을 포함해 즉시 보고한다.
         const compile = (type, source) => { const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader); if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader)); return shader; };
         const vs = compile(gl.VERTEX_SHADER, vertex), programs = {};
         // EASU와 RCAS를 각각 링크한다.
         for (const [name, suffix] of Object.entries(suffixes)) {
-            const fragment = compile(gl.FRAGMENT_SHADER, prefix + compatibleCommon + '\n' + callbacks + compatibleFsr + suffix);
+            const fragment = compile(gl.FRAGMENT_SHADER, prefix + common + '\n' + callbacks + fsr + suffix);
             const program = gl.createProgram(); gl.attachShader(program, vs); gl.attachShader(program, fragment); gl.linkProgram(program);
             if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
             programs[name] = program; gl.deleteShader(fragment);

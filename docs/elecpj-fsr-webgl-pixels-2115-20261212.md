@@ -1,6 +1,6 @@
 # Electron WebGL2 FSR 기준 픽셀 비교 (E2115)
 
-`elecpj/tools/compare-fsr-glsl.mjs <새 결과 폴더> [chromium|electron]`은 저장소의 AMD FSR 1.0 헤더를 읽어 WebGL2용으로 필요한 정수 함수와 상수만 변환하고 EASU와 RCAS를 실행한다. 헤더 원본은 수정하지 않는다. EASU의 gather는 위쪽 행 기준으로 네 `texelFetch`를 이용하며, 입력·중간 텍스처와 `readPixels`의 상하 방향을 C++ 기준에 맞춘다. RCAS 선명도는 C++과 같은 0.2이며 중간 버퍼는 RGBA8이다.
+`elecpj/tools/compare-fsr-glsl.mjs <새 결과 폴더> [chromium|electron]`은 AMD FSR 1.0 헤더를 WebGL2용으로 필요한 정수 함수와 상수만 변환한 [생성 모듈](elecpj-fsr-generated-headers-2117-20261212.md)을 이용해 EASU와 RCAS를 실행한다. 헤더 원본은 수정하지 않는다. EASU의 gather는 위쪽 행 기준으로 네 `texelFetch`를 이용하며, 입력·중간 텍스처와 `readPixels`의 상하 방향을 C++ 기준에 맞춘다. RCAS 선명도는 C++과 같은 0.2이며 중간 버퍼는 RGBA8이다.
 
 8×6 합성 입력 네 장을 48×36으로 확대해 [E2111 C++ Direct3D 기준](elecpj-fsr-cpp-oracle-2111-20261212.md)의 각 6,912바이트 RGBA 출력과 비교했다. 알파를 포함해 바이트당 절대 오차를 집계했다.
 
