@@ -14,6 +14,7 @@ import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
 import { RawTerrainStamp } from '../../webpj/www/core/raw-terrain-stamp.js'; // 실제 첫 프레임의 장기 캐시 생성 전후만 관측한다.
 import { RawNormalTerrainWorldBinding } from '../../webpj/www/core/raw-normal-terrain-world-binding.js'; // 실제 지형 상위 호출의 수명만 관측한다.
+import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js'; // 실제 선택된 Fort Deck 입력을 관찰한다.
 import { CrtRandom, GameRandom } from '../../webpj/www/core/random.js'; // 실제 재시드·난수 호출의 소유자와 결과만 관측한다.
 import { makeClientSavedStateReader } from '../src/editor/client-saved-state-reader.js';
 import { ClientLanRecovery } from '../src/network/client-lan-recovery.js';
@@ -117,6 +118,25 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
         if (process.env.NETSTORM_THREE_INITIAL_TRACE_CLOCK === '1') side.initialClock = observeThreeClock(side);
         if (process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1') side.initialTerrain = observeThreeTerrain(side);
         scenes.push(side);
+    }
+    if (process.env.NETSTORM_THREE_DECK_TRACE === '1') {
+        const originalSelect = CampaignTemplateStorage.prototype.selectSection;
+        // 본래 선택의 동기 반환 뒤 현재 Deck stream의 실제 입력만 복사한다.
+        CampaignTemplateStorage.prototype.selectSection = function (slot, name, writable) {
+            const stream = originalSelect.call(this, slot, name, writable), callers = threeTerrainCallers();
+            const side = scenes.find(item => item.app._clientTemplates === this);
+            if (side && name === 'Deck' && callers.some(value => value.includes('readSessionFortDeck'))) {
+                let input;
+                this.accessSection(stream, (fields, memory) => {
+                    const view = new DataView(fields.buffer, fields.byteOffset, fields.byteLength), pointer = view.getUint32(0, true), position = view.getUint32(4, true), end = view.getUint32(8, true), capacity = view.getUint32(12, true);
+                    const bytes = pointer ? memory.buffer(pointer) : null;
+                    input = { slot, position, end, capacity, bytes: bytes ? Buffer.from(bytes.subarray(0, end)).toString('hex') : null, gameRandom: side.app._clientRandom.game.state, phase: side.app._clientLocal.state().phase[0] };
+                });
+                (side.deckSelections ??= []).push(input);
+            }
+            return stream;
+        };
+        t.after(() => { CampaignTemplateStorage.prototype.selectSection = originalSelect; });
     }
     if (process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1') {
         const original = RawTerrainStamp.prototype.frameAt, originalGenerate = RawNormalTerrainWorldBinding.prototype.generateOriginal, frameOwners = new WeakMap(), traceFrames = process.env.NETSTORM_THREE_INITIAL_TRACE_FRAMES === '1', traceBattle = process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1';
@@ -274,7 +294,7 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
                     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); if (view.getUint32(0, true) !== 0x512098) continue;
                     const process = core.processes.fromForm(sid); processes.push({ sid, parent: view.getUint16(16, true), type: raw[10], storedPid: view.getUint32(18, true), process: process ? { kind: process.constructor.name, pid: process.pid, form: process.form, parent: process.parent, event: process.event, payloadBits: process.payloadBits, count: process.count, time: process.time, shared: process.shared } : null });
                 }
-                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], ...(side.initialClock ? { initialClock: side.initialClock, finalClock: observeThreeClock(side) } : {}), ...(side.initialTerrain ? { initialTerrain: side.initialTerrain, terrainInit: side.terrainInit ?? null, finalTerrain: observeThreeTerrain(side), ...(side.terrainFrames ? { terrainFrames: side.terrainFrames } : {}), ...(side.terrainGenerations ? { terrainGenerations: side.terrainGenerations } : {}) } : {}), rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
+                return { ...(side.deckSelections ? { deckSelections: side.deckSelections } : {}), owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], ...(side.initialClock ? { initialClock: side.initialClock, finalClock: observeThreeClock(side) } : {}), ...(side.initialTerrain ? { initialTerrain: side.initialTerrain, terrainInit: side.terrainInit ?? null, finalTerrain: observeThreeTerrain(side), ...(side.terrainFrames ? { terrainFrames: side.terrainFrames } : {}), ...(side.terrainGenerations ? { terrainGenerations: side.terrainGenerations } : {}) } : {}), rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
             fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients, ...(process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1' ? { unassignedGenerations: generationScope.unassigned } : {}) }))), { flag: 'wx' });
         }
     }
