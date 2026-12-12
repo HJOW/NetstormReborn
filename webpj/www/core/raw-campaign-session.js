@@ -478,7 +478,7 @@ export class RawCampaignSession {
     // 설치된 같은 Session의 연구 본체를 현재 분배기에 등록한다.
     registerFactoryResearchCommands(dispatch) {
         const o = this.#live(); if ((!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) || !o.factoryResearch) throw new Error('미설치 Session의 연구 수신 등록');
-        const bind = this.#constructionPacketBinder(o); // Native 연구는 실제 장기 기본 F를 같은 등록 위치에서 대여한다.
+        const bind = this.#constructionPacketBinder(o, dispatch); // Native 연구는 실제 장기 기본 F를 같은 등록 위치에서 대여한다.
         if (bind) bind(0x58); else registerFactoryResearchCommand(dispatch, o.factoryResearch);
     }
     // 공통 객체 명령(원본 가상 6c 입력)이다(cpppj RawCampaignSession::CommandObject). 순서: 네 신전 VT 의 4dbac0(WipeOut·Ascend·Descend)을 공통 부모보다 먼저, 제네레이터(VT 501ea0)의
@@ -642,9 +642,14 @@ export class RawCampaignSession {
         if (packet[4] === o.playerState.battleOwner && !packet[6]) notice(4, packet[5], amount());
         if (o.core.processState.server) o.tables.broadcast.send(packet);
     }
-    // 실제 Native 장기 장치가 있는 Session만 고정 건설 F를 요구한다. typed 기존 등록은 그대로 유지한다.
-    #constructionPacketBinder(o) {
+    // 외부 전송이 없는 단독 Login의 실제 내부 분배기만 typed 수신에 사용한다.
+    #internalLoginDispatch(o, dispatch) {
+        return Boolean(o.services.localLogin && !o.services.localLogin.transport && !o.packetTransport && this.#login?.transport?.dispatch === dispatch);
+    }
+    // Native 전송은 고정 건설 F를 요구하고 실제 내부 Login은 기존 typed 수신을 유지한다.
+    #constructionPacketBinder(o, dispatch) {
         if (!o.world.storage.usesNativeTransmissionDevices()) return null;
+        if (this.#internalLoginDispatch(o, dispatch)) return null;
         const source = o.services.localLogin?.transport ?? o.packetTransport; // 실제 Login 또는 설치가 선택한 같은 독립 Fort 전송만 빌린다.
         const bind = typeof source?.bindConstructionPacketReceiver === 'function' ? type => source.bindConstructionPacketReceiver(type) : undefined;
         if (typeof bind !== 'function') throw new Error('Native 건설/연구의 실제 Client 기본 수신기 미설치');
@@ -673,7 +678,7 @@ export class RawCampaignSession {
     // 설치된 건설·회수·승천·취소·SP 수신을 같은 실제 Session 분배 표에 원래 순서로 등록한다.
     registerConstructionCommands(dispatch) {
         const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 건설 수신 등록');
-        const bind = this.#constructionPacketBinder(o); // Native 실제 F가 없으면 일반 closure로 지연 수신을 우회하지 않는다.
+        const bind = this.#constructionPacketBinder(o, dispatch); // 외부 Native는 실제 F가 없으면 일반 closure로 지연 수신을 우회하지 않는다.
         if (bind) { bind(0x3e); bind(0x3f); } else o.construction.register(dispatch, () => o.assetModules.prepareConstruction());
         if (!o.buildingData) throw new Error('실제 건설 상태 수신 본체 미설치');
         if (bind) bind(0x37); else { dispatch.requireLength(0x37, 0xffff); registerConstructionData(dispatch, o.buildingData); }
@@ -1152,6 +1157,7 @@ export class RawCampaignSession {
     // Native Session은 실제 선택된 전송의 Carrier 고정 수신기만 대여한다.
     #carrierPacketBinder(o, dispatch) {
         if (!o.world.storage.usesNativeTransmissionDevices()) return null;
+        if (this.#internalLoginDispatch(o, dispatch)) return null;
         const source = o.services.localLogin?.transport ?? o.packetTransport;
         if (typeof source?.bindCarrierPacketReceiver !== 'function') throw new Error('Native Carrier의 실제 Client 기본 수신기 미설치');
         if (source.dispatch !== dispatch) throw new Error('Native Carrier의 같은 Client 전송/등록표 불일치');
