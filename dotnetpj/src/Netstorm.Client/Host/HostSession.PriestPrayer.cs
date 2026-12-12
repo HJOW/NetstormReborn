@@ -53,7 +53,7 @@ public sealed partial class HostSession
     /// <summary>원문 ConnectPriestPrayer와 같은 실제 기도/이동/내용물/Kernel을 같은 Session에 연결한다.</summary>
     /// <param name="definitions">같은 실제 자산 정의 목록이다. 저장소 Source와 같은 참조여야 한다.</param>
     /// <param name="owner">너겟 보충을 빌릴 같은 장기 건설 owner다.</param>
-    /// <remarks>사용법은 Game 준비 단계에서 CarrierDrop 뒤 한 번 호출한다. 188 TYPE 중 70번대 블록에 원문 기도 속성을 보충하며, panic 이동 7종은 실제 경로/난수 장치가 없어 R6 명시 실패로 남긴다. 2026-12-02 H-1f1b21e에서 추가됐다.</remarks>
+    /// <remarks>사용법은 Game 준비 단계에서 CarrierDrop 뒤 한 번 호출한다. 188 TYPE 중 70번대 블록에 원문 기도 속성을 보충하며, panic 이동 7종은 실제 경로/난수 장치가 없어 R6 명시 실패로 남긴다. 2026-12-02 H-1f1b21e에서 추가됐다. 2026-12-13 2.031에서 예약·부착을 세션 공용 의식 슬롯 본체에 이었다. 근거: cpppj src/client/RawCampaignPrayer.inc의 reserveShared·addShared 조립이다.</remarks>
     public void InstallNativePriestPrayerDevices(IReadOnlyList<RiftTypeDefinition> definitions, ClientConstructionGlobals owner)
     {
         ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(owner);
@@ -73,8 +73,8 @@ public sealed partial class HostSession
         var ritual = new RawPriestRitualActions(Pool, WorldFrames, new()
         {
             SetFrame = (sid, frame, flags) => { RequirePriestPrayerWorld(); FixedPacketNeed(_liveFrame).Set(sid, frame, flags); },
-            ReserveShared = static () => true,
-            AddShared = (sid, ev, payload) => { RequirePriestPrayerWorld(); _ = PlayerProcesses.AddSharedRegular(sid, ev, payload); },
+            ReserveShared = () => ReserveRitualRegularBody(),
+            AddShared = (sid, ev, payload) => { RequirePriestPrayerWorld(); AddSharedRitualBody(sid, ev, payload); },
         });
         RawContainedCreate content = WorldContentCreate;
         BuildPriestPrayerWorldDevices(types, new()
@@ -85,8 +85,8 @@ public sealed partial class HostSession
             Movement = (sid, type, ordinal, remove) => { RequirePriestPrayerWorld(); var lookup = new RawContainedLookup(Pool, (form, flags) => { _ = storage.DestroyAsset(form, flags); }); return lookup.Find(sid, type, ordinal, remove); },
             Request = (target, packet) => { RequirePriestPrayerWorld(); SendWorldPriestPrayerRequest(target, packet); },
             Broadcast = packet => { RequirePriestPrayerWorld(); storage.BroadcastAssetPacket(packet); },
-            ReserveShared = static () => true,
-            AddShared = (sid, ev, payload) => { RequirePriestPrayerWorld(); _ = PlayerProcesses.AddSharedRegular(sid, ev, payload); },
+            ReserveShared = () => ReserveRitualRegularBody(),
+            AddShared = (sid, ev, payload) => { RequirePriestPrayerWorld(); AddSharedRitualBody(sid, ev, payload); },
             Ritual = (sid, stage) => { RequirePriestPrayerWorld(); ritual.Continue(unchecked((uint)sid), stage); },
             Immobile = sid => { RequirePriestPrayerWorld(); return PriestWorld.PriestState.Immobile(sid); },
             ContainedType = (sid, mask, kind, ordinal) => { RequirePriestPrayerWorld(); int form = PriestWorld.Carrier.FindContained(sid, mask, kind, ordinal); return form == 0 ? 0u : BinaryPrimitives.ReadUInt16LittleEndian(Pool.Slot(form)[18..]); },

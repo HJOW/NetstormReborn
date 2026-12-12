@@ -4089,13 +4089,13 @@ public sealed partial class HostSession
     }
 
     /// <summary>같은 세션 의식 pending 슬롯이다. 원본 new0x28 한 번의 확보를 실제 Regular 한 번의 확보로 보존한다.</summary>
-    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~12행의 ReserveRitualRegular·AddRitualRegular 조립이다. 신전·사제 의식·Dais·룬 네 소비자가 같은 슬롯을 공유한다. 2026-12-13 2.030에서 룬 type 46 경로를 같은 슬롯에 합쳤다.</remarks>
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~12행의 ReserveRitualRegular·AddRitualRegular 조립이다. 신전·사제 의식·Dais·룬·기도 소비자가 같은 슬롯을 공유한다. 2026-12-13 2.030에서 룬 type 46 경로를, 2.031에서 기도 합류를 같은 슬롯에 이었다.</remarks>
     private RegularProcess? _pendingRitualRegular;
 
-    /// <summary>같은 세션 Dais 의식 pending 슬롯을 확보한다. 중첩 예약은 원본과 같이 오류다.</summary>
+    /// <summary>같은 세션 의식 pending 슬롯을 확보한다. 중첩 예약은 원본과 같이 오류다.</summary>
     /// <returns>확보에 성공하면 참이다.</returns>
-    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~10행의 ReserveRitualRegular 조립이다. C# 할당 실패 분기는 가비지 수집기가 맡으므로 두지 않는다.</remarks>
-    private bool ReserveDaisRitualBody()
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~10행의 ReserveRitualRegular 조립이다. C# 할당 실패 분기는 가비지 수집기가 맡으므로 두지 않는다. 2026-12-13 2.031에서 기도 합류용으로 공용 이름을 달았다.</remarks>
+    private bool ReserveRitualRegularBody()
     {
         if (_pendingRitualRegular is not null)
         {
@@ -4106,12 +4106,12 @@ public sealed partial class HostSession
         return true;
     }
 
-    /// <summary>같은 세션 Dais 의식 pending 슬롯을 실제 사건·전달값으로 채워 같은 Host에 공유 부착한다.</summary>
+    /// <summary>같은 세션 의식 pending 슬롯을 실제 사건·전달값으로 채워 같은 Host에 공유 부착한다.</summary>
     /// <param name="sid">부착할 부모 번호다.</param>
     /// <param name="event">부착할 사건 값이다.</param>
     /// <param name="payload">함께 보낼 전달 값이다.</param>
-    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 12~20행의 AddRitualRegular 조립이다. 확보한 객체를 다시 할당하지 않고 같은 주소를 유지하며 다음 실행 시각은 Host 부착이 현재 시각으로 둔다.</remarks>
-    private void AddDaisRitualBody(int sid, uint @event, float payload)
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 12~20행의 AddRitualRegular 조립이다. 확보한 객체를 다시 할당하지 않고 같은 주소를 유지하며 다음 실행 시각은 Host 부착이 현재 시각으로 둔다. 2026-12-13 2.031에서 기도 합류용으로 공용 이름을 달았다.</remarks>
+    private void AddSharedRitualBody(int sid, uint @event, float payload)
     {
         RegularProcess pending = _pendingRitualRegular ?? throw new InvalidOperationException("의식 Regular 실제 예약 누락(R6)");
         _pendingRitualRegular = null;
@@ -4124,8 +4124,8 @@ public sealed partial class HostSession
     /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 2행의 ConnectRitual 조립이다. 실제 수명 호출자가 잇는다.</remarks>
     public void ConnectDaisRitualBodies()
     {
-        _daisRitualReserve ??= ReserveDaisRitualBody;
-        _daisRitualAdd ??= AddDaisRitualBody;
+        _daisRitualReserve ??= ReserveRitualRegularBody;
+        _daisRitualAdd ??= AddSharedRitualBody;
     }
 
     /// <summary>같은 세션 룬 의식 예약 장치다. 바인딩 전에는 null이며 실제 의식 본체는 후속에서 잇는다.</summary>
@@ -4182,26 +4182,12 @@ public sealed partial class HostSession
         (_runeRitualAdd ?? throw new InvalidOperationException("Rune 의식 부착 미연결(R6)"))(sid, @event, payload);
     }
 
-    /// <summary>같은 세션 룬 의식 pending 슬롯을 확보한다. Dais 진입점과 같은 슬롯을 공유하므로 중첩 예약은 원본과 같이 오류다.</summary>
-    /// <returns>확보에 성공하면 참이다.</returns>
-    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~10행의 ReserveRitualRegular 조립이다. C# 할당 실패 분기는 가비지 수집기가 맡으므로 두지 않는다.</remarks>
-    private bool ReserveRuneRegularBody()
-    {
-        if (_pendingRitualRegular is not null)
-        {
-            throw new InvalidOperationException("의식 Regular 중첩 예약(R6)");
-        }
-
-        _pendingRitualRegular = new RegularProcess(0, 0f);
-        return true;
-    }
-
     /// <summary>같은 세션 룬 의식 pending 슬롯을 실제 사건·전달값으로 채워 같은 Host에 일반 부착한다.</summary>
     /// <param name="sid">부착할 부모 번호다.</param>
     /// <param name="event">부착할 사건 값이다.</param>
     /// <param name="payload">함께 보낼 전달 값이다.</param>
-    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 12~20행의 AddRitualRegular 조립이다. 확보한 객체를 다시 할당하지 않고 같은 주소를 유지하며 다음 실행 시각은 Host 부착이 현재 시각으로 둔다.</remarks>
-    private void AddRuneRegularBody(int sid, uint @event, float payload)
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 12~20행의 AddRitualRegular 조립이다. 확보한 객체를 다시 할당하지 않고 같은 주소를 유지하며 다음 실행 시각은 Host 부착이 현재 시각으로 둔다. 2026-12-13 2.031에서 기도 합류용으로 공용 이름을 달았다.</remarks>
+    private void AddRegularRitualBody(int sid, uint @event, float payload)
     {
         RegularProcess pending = _pendingRitualRegular ?? throw new InvalidOperationException("의식 Regular 실제 예약 누락(R6)");
         _pendingRitualRegular = null;
@@ -4214,8 +4200,8 @@ public sealed partial class HostSession
     /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 2행의 ConnectRitual 조립이다. 실제 수명 호출자가 잇는다.</remarks>
     public void ConnectRuneRegularBodies()
     {
-        _runeRitualReserve ??= ReserveRuneRegularBody;
-        _runeRitualAdd ??= AddRuneRegularBody;
+        _runeRitualReserve ??= ReserveRitualRegularBody;
+        _runeRitualAdd ??= AddRegularRitualBody;
     }
 
     /// <summary>같은 세션 Dais 지연 소리 사슬의 예약 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
