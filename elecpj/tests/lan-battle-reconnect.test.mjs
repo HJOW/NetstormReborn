@@ -102,7 +102,7 @@ function traceThreeTerrainRandom(t, scenes, scope) {
     const crtRecords = new WeakMap(), gameRecords = new WeakMap(), crtSet = CrtRandom.prototype.setState, gameSet = GameRandom.prototype.setState, gameNext = GameRandom.prototype.next;
     const traceIntervals = process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1', intervals = new WeakMap();
     // 지형 생성 사이의 실제 호출을 객체별로 제한된 순서에 보존한다.
-    const recordInterval = (random, event) => { const interval = intervals.get(random); if (!interval) return; interval.count++; if (interval.events.length < 128) interval.events.push(event); else interval.dropped++; };
+    const recordInterval = (random, event) => { const interval = intervals.get(random); if (!interval) return; interval.count++; if (interval.events.length < 8192) interval.events.push(event); else interval.dropped++; };
     scope.finishGeneration = random => { if (traceIntervals) intervals.set(random, { count: 0, dropped: 0, events: [] }); };
     CrtRandom.prototype.setState = function (value) {
         const beforeWall = Date.now(), callers = threeTerrainCallers(), result = crtSet.call(this, value);
