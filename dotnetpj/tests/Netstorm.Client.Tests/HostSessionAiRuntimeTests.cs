@@ -780,6 +780,47 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Equal(request, actual);
     }
 
+    /// <summary>비서버 대상 이동은 실제 이동 본체를 거쳐 바인딩된 송신에 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.009에서 R6-live4c42 tick 부착 전제조건 재대조용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks send 조립이다.
+    /// 2.000 고정(수송 요청에서 멈춤) 뒤 바인딩되면 발자국·접근점 뒤 같은 대상·패킷이 넘어가고 이름 단계에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MoveSendReachesBoundDeviceThroughTarget()
+    {
+        (HostSession session, _) = BuildScene();
+        session.Gameplay.Authority.Boss = false;
+        uint brain = PrepareBrain(session, 2);
+        int actor = EmptySlot(session, 133);
+        int target = EmptySlot(session, 133);
+        int actualTarget = -1;
+        byte[] actualPacket = Array.Empty<byte>();
+        session.BindAiMoveSendRequest((destination, packet) => { actualTarget = destination; actualPacket = packet; });
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToTarget(brain, new Sid(unchecked((ushort)actor)), new Sid(unchecked((ushort)target)), 0));
+        Assert.DoesNotContain("수송 요청", error.Message);
+        Assert.Equal(9, actualTarget);
+        Assert.Equal(18, actualPacket.Length);
+    }
+
+    /// <summary>비서버 좌표 이동은 실제 이동 본체를 거쳐 바인딩된 송신에 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.009에서 R6-live4c42 tick 부착 전제조건 재대조용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks send 조립이다.
+    /// 2.000 고정(수송 요청에서 멈춤) 뒤 바인딩되면 같은 대상·패킷이 넘어가고 이름 단계에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MoveSendReachesBoundDeviceThroughPoint()
+    {
+        (HostSession session, _) = BuildScene();
+        session.Gameplay.Authority.Boss = false;
+        uint brain = PrepareBrain(session, 2);
+        int actor = EmptySlot(session, 133);
+        int actualTarget = -1;
+        byte[] actualPacket = Array.Empty<byte>();
+        session.BindAiMoveSendRequest((destination, packet) => { actualTarget = destination; actualPacket = packet; });
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToPoint(brain, new Sid(unchecked((ushort)actor)), new RawPathPoint(10f, 20f), 0));
+        Assert.DoesNotContain("수송 요청", error.Message);
+        Assert.Equal(9, actualTarget);
+        Assert.Equal(18, actualPacket.Length);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
