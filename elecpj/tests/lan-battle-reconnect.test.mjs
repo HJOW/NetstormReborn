@@ -15,6 +15,8 @@ import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
 import { RawTerrainStamp } from '../../webpj/www/core/raw-terrain-stamp.js'; // 실제 첫 프레임의 장기 캐시 생성 전후만 관측한다.
 import { RawNormalTerrainWorldBinding } from '../../webpj/www/core/raw-normal-terrain-world-binding.js'; // 실제 지형 상위 호출의 수명만 관측한다.
 import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js'; // 실제 선택된 Fort Deck 입력을 관찰한다.
+import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conversion-storage.js'; // 저장 Deck이 실제로 사용한 변환표만 관측한다.
+import { RawCampaignProductionBindings } from '../../webpj/www/core/raw-campaign-production-bindings.js'; // 저장 Deck 복원 직후 실제 생산 재계산을 관측한다.
 import { CrtRandom, GameRandom } from '../../webpj/www/core/random.js'; // 실제 재시드·난수 호출의 소유자와 결과만 관측한다.
 import { makeClientSavedStateReader } from '../src/editor/client-saved-state-reader.js';
 import { ClientLanRecovery } from '../src/network/client-lan-recovery.js';
@@ -121,13 +123,27 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     }
     if (process.env.NETSTORM_THREE_DECK_TRACE === '1') {
         const originalSelect = CampaignTemplateStorage.prototype.selectSection, originalAccess = CampaignTemplateStorage.prototype.accessSection, selected = new WeakMap();
+        const originalConversion = FortTypeConversionStorage.prototype.bytes, originalRefresh = RawCampaignProductionBindings.prototype.refresh; let activeDeck = null;
+        // Deck 항목 읽기 안에서 실제로 빌린 변환표만 복사하며 반환은 바꾸지 않는다.
+        FortTypeConversionStorage.prototype.bytes = function (token) {
+            const bytes = originalConversion.call(this, token); if (activeDeck) activeDeck.conversion = Buffer.from(bytes).toString('hex'); return bytes;
+        };
+        // 실제 생산 재계산 전후의 같은 할당을 관측한다. 조회는 이미 생성된 Deck에만 한다.
+        RawCampaignProductionBindings.prototype.refresh = function (owner) {
+            const side = scenes.find(item => item.app._campaignWorld?.session()?.production() === this), input = side?.deckSelections?.findLast(value => value.phase === 14 && value.slot === owner);
+            if (!input || input.beforeRefresh !== undefined) return originalRefresh.call(this, owner);
+            const deck = this.deck, token = deck.get(owner); input.beforeRefresh = Buffer.from(deck.bytes(token)).toString('hex'); input.beforeRefreshRandom = side.app._clientRandom.game.state;
+            const result = originalRefresh.call(this, owner); input.afterRefresh = Buffer.from(deck.bytes(token)).toString('hex'); input.afterRefreshRandom = side.app._clientRandom.game.state; return result;
+        };
         // 실제 소비자가 빌린 Deck stream의 필드 진행만 복사한다.
         CampaignTemplateStorage.prototype.accessSection = function (stream, operation) {
             const input = selected.get(stream);
             if (!input) return originalAccess.call(this, stream, operation);
             return originalAccess.call(this, stream, (fields, memory) => {
                 const view = new DataView(fields.buffer, fields.byteOffset, fields.byteLength), before = view.getUint32(4, true);
-                const result = operation(fields, memory); input.accesses.push({ before, after: view.getUint32(4, true), end: view.getUint32(8, true) }); return result;
+                const previous = activeDeck; activeDeck = input;
+                try { const result = operation(fields, memory); input.accesses.push({ before, after: view.getUint32(4, true), end: view.getUint32(8, true) }); return result; }
+                finally { activeDeck = previous; }
             });
         };
         // 본래 선택의 동기 반환 뒤 현재 Deck stream의 실제 입력만 복사한다.
@@ -145,7 +161,7 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
             }
             return stream;
         };
-        t.after(() => { CampaignTemplateStorage.prototype.selectSection = originalSelect; CampaignTemplateStorage.prototype.accessSection = originalAccess; });
+        t.after(() => { CampaignTemplateStorage.prototype.selectSection = originalSelect; CampaignTemplateStorage.prototype.accessSection = originalAccess; FortTypeConversionStorage.prototype.bytes = originalConversion; RawCampaignProductionBindings.prototype.refresh = originalRefresh; });
     }
     if (process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1') {
         const original = RawTerrainStamp.prototype.frameAt, originalGenerate = RawNormalTerrainWorldBinding.prototype.generateOriginal, frameOwners = new WeakMap(), traceFrames = process.env.NETSTORM_THREE_INITIAL_TRACE_FRAMES === '1', traceBattle = process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1';
@@ -198,6 +214,11 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
         s.app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), s.app);
         await s.poll();
         acceptPlayerName(s.app, 'GeneralOwner');
+        if (process.env.NETSTORM_THREE_POPULATED_DECK === '1') {
+            // 시험 사용자 Fort에 제품 설정의 무료 기술을 부여하고 실제 전체 저장 경로로 Deck을 기록한다.
+            s.app._gameData.setInt('getTeleportTechFree', 1);
+            s.network.saveCurrentFort(false);
+        }
         let lobbyPort, gamePort; // 실제 listener끼리 포트가 겹치지 않도록 선택한다.
         do { lobbyPort = await chooseLobbyPort(); } while (usedPorts.has(lobbyPort));
         do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort || usedPorts.has(gamePort));
@@ -293,6 +314,16 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
     const { host, scenes, generationScope } = await twoBattle(t, false, false, false, 3);
     try {
         await prepareThreeInitial(host, scenes);
+        if (process.env.NETSTORM_THREE_POPULATED_DECK === '1') {
+            // 세 실제 전투가 각자 저장한 한 항목을 읽고 같은 내용물을 재계산 뒤 유지했는지 확인한다.
+            for (const [index, side] of scenes.entries()) {
+                const deck = side.deckSelections?.find(value => value.phase === 14);
+                assert.ok(deck, '실제 전투 Deck 관측 누락'); assert.equal(deck.slot, index + 1); assert.equal(deck.bytes, '01990101ff'); assert.equal(deck.conversion, undefined);
+                assert.deepEqual(deck.accesses.map(value => [value.before, value.after]), [[0, 0], [0, 1], [1, 5]]);
+                assert.equal(deck.beforeRefresh, deck.afterRefresh); assert.equal(deck.beforeRefreshRandom, deck.afterRefreshRandom);
+                const bytes = Buffer.from(deck.beforeRefresh, 'hex'); assert.equal(bytes.length, 352); assert.equal(bytes.readUInt32LE(332), 1); assert.deepEqual([...bytes.subarray(0, 4)], [153, 1, 1, 255]);
+            }
+        }
         // 명시 관측 요청에서만 세 실제 풀과 현재 난수·시각을 읽고 새 압축 파일에 보존한다.
         if (process.env.NETSTORM_THREE_INITIAL_CAPTURE) {
             const output = path.resolve(process.env.NETSTORM_THREE_INITIAL_CAPTURE), allowed = path.resolve('extracted') + path.sep;
