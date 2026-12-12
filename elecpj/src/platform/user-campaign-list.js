@@ -1,13 +1,24 @@
 // Electron 사용자 캠페인 안내 파일을 Tell 목록 객체와 본문 링크로 바꾼다.
 // 사용: createUserCampaignTellHooks(gameData, 언어별 IPC 조회)의 두 훅을 해당 Tell에만 전달한다.
 import { Config } from '../../../webpj/www/assets/config.js';
-import { decodeOriginalText } from '../../../webpj/www/assets/text-encoding.js';
+import { decodeOriginalText, windows1252ByteOf } from '../../../webpj/www/assets/text-encoding.js';
 import { expandFileList } from '../../../webpj/www/ui/tell-lists.js';
 
 // 원본 파일 목록은 ASCII만 대소문자 무시로 비교한다.
 function fold(value) { return value.replace(/[A-Z]/gu, letter => letter.toLowerCase()); }
 // 목록 prefix는 마지막 파일명의 첫 점 앞이다.
 function objectName(file) { const name = file.replaceAll('\\', '/').split('/').at(-1); return name.split('.', 1)[0]; }
+// CPP 표시 버퍼80바이트에는 NUL을 제외한79바이트만 넣으며 유니코드 문자를 중간에서 자르지 않는다.
+function fitTitle(value) {
+    let result = '', used = 0;
+    // 원문 1252는 한 바이트, 한국어 등 확장 글자는 네 바이트로 센다.
+    for (const character of value) {
+        const width = windows1252ByteOf(character.codePointAt(0)) === null ? 4 : 1;
+        if (used + width > 79) break;
+        result += character; used += width;
+    }
+    return result;
+}
 
 // 한 게임 데이터의 실제 Config 객체를 재사용하면서 선택 언어의 파일을 반영한다.
 export function createUserCampaignTellHooks(gameData, readCampaigns) {
@@ -42,7 +53,7 @@ export function createUserCampaignTellHooks(gameData, readCampaigns) {
             for (const { name } of entries) {
                 const current = new Config(gameData.registry, 'cur');
                 try {
-                    current.append(`file="${name}"`); const title = gameData.get(`${name}.title`) || name;
+                    current.append(`file="${name}"`); const title = fitTitle(gameData.get(`${name}.title`) || name);
                     if (!title.startsWith('--')) result += `\n<a herf="cmd:${command},${gameData.substitute(argument)}">${title}</a>`;
                 } finally { current.dispose(); }
             }

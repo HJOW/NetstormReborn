@@ -64,3 +64,13 @@ test('제품 편집 확장은 두 캠페인 Tell에만 파일 목록 훅을 제�
     const without = createEditorCatalogExtensions({ editorCatalog: { list: catalog.list } });
     assert.deepEqual(without['editor.tellHooks'](app, 'UCampaign'), {});
 });
+
+test('긴 캠페인 제목은 원본 표시 버퍼 경계로 자르고 완전한 문자와 링크를 유지한다', () => {
+    const records = [record('GuideLong', 'W'.repeat(300)), record('GuideKorean', '한'.repeat(100)), record('GuideMixed', 'a'.repeat(76) + '한끝')];
+    const { data, hooks } = scene('korean', () => records);
+    const html = hooks.inlineList(data.get('userSpec'), 'Tell', '{cur.file}.overview');
+    assert.ok(html.includes('W'.repeat(79))); assert.ok(!html.includes('W'.repeat(80)));
+    assert.ok(html.includes('한'.repeat(19))); assert.ok(!html.includes('한'.repeat(20)));
+    assert.ok(html.includes('a'.repeat(76) + '</a>')); assert.ok(!html.includes('a'.repeat(76) + '한'));
+    assert.match(html, /cmd:Tell,GuideLong\.overview/u); assert.match(html, /cmd:Tell,GuideKorean\.overview/u);
+});

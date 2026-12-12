@@ -1,5 +1,5 @@
 // 실제 Electron에서 사용자 캠페인 목록·본문 링크·뒤로 복귀를 마우스로 확인한다.
-// 사용: node elecpj/tools/smoke-user-campaign-menu.mjs <새 결과 폴더> [english|korean].
+// 사용: node elecpj/tools/smoke-user-campaign-menu.mjs <새 결과 폴더> [english|korean]. NETSTORM_LONG_CAMPAIGN_TITLE=1이면 긴 제목을 사용한다.
 /* global window */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +16,8 @@ const { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'campaign-menu-' + Date.now())), language = process.argv[3] || 'english';
 if (!['english', 'korean'].includes(language) || fs.existsSync(output)) throw new Error('새 결과 폴더와 english 또는 korean이 필요합니다.');
 const user = path.join(output, 'UserData'), custom = path.join(user, 'CustomMaps', 'd'); fs.mkdirSync(custom, { recursive: true });
-fs.writeFileSync(path.join(custom, 'Guide000Smoke.english'), 'title="Smoke Campaign"\n[Overview]\nSmoke campaign body.\n$Button=Back,Tell,offical6.overview\n', { flag: 'wx' });
+const title = process.env.NETSTORM_LONG_CAMPAIGN_TITLE === '1' ? (language === 'korean' ? '긴제목'.repeat(100) : 'LongCampaign'.repeat(25)) : 'Smoke Campaign';
+fs.writeFileSync(path.join(custom, 'Guide000Smoke.english'), `title="${title}"\n[Overview]\nSmoke campaign body.\n$Button=Back,Tell,offical6.overview\n`, { flag: 'wx' });
 new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
 const report = { language, errors: [], consoleErrors: [], external: [], result: null }; let application, page;
 
@@ -38,7 +39,10 @@ try {
     const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.menu?.items.find(item => item.command?.argument?.toLowerCase() === 'offical6.overview')?.label);
     assert.ok(label, '사용자 캠페인 행이 없습니다.'); await clickLabel(label);
     await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.links?.destinations?.some(value => value.toLowerCase() === 'cmd:tell,guide000smoke.overview'));
-    report.list = await page.evaluate(() => ({ count: window.netstorm._mainMenu.dialog.links.destinations.length, title: window.netstorm._gameData.currentTell }));
+    report.list = await page.evaluate(() => ({ count: window.netstorm._mainMenu.dialog.links.destinations.length, title: window.netstorm._gameData.currentTell, bounds: window.netstorm._mainMenu.dialog.bounds(), screen: { width: window.netstorm._mainMenu.width, height: window.netstorm._mainMenu.height } }));
+    if (process.env.NETSTORM_LONG_CAMPAIGN_TITLE === '1') {
+        assert.ok(report.list.bounds.left > 0 && report.list.bounds.right < report.list.screen.width, '긴 제목 목록이 화면 전체를 넘지 않아야 합니다.');
+    }
     await page.screenshot({ path: path.join(output, 'list.png') });
     // 본문의 실제 hitTest에서 시험 링크의 보이는 픽셀을 찾아 같은 포인터로 누른다.
     const link = await page.evaluate(() => {
