@@ -79,9 +79,24 @@ try {
     const game = await clickMenuRow(bar.token, bar.rows.indexOf('Game')), gameRows = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token), game);
     await clickMenuRow(game, gameRows.indexOf('Main Menu')); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.controlPoint('No'))); await clickLabel('No');
     await page.waitForFunction(() => !window.netstorm._campaignWorld && !window.netstorm._clientGameplay.world.editor);
+    // 같은 전역 상자의 읽기만 감싸 Fort 객체 로더의 주문 처리 시점을 관찰한다.
+    await page.evaluate(({ x, y }) => { const app = window.netstorm, box = app._clientGameplay.fullDeck(), descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value');
+        if (!descriptor?.get || !descriptor.set) throw new Error('전체 덱 전역 접근자 누락');
+        window.spellLoadTrace = { reads: 0, matches: [], sample: null };
+        Object.defineProperty(box, 'value', { configurable: true, get() { const value = descriptor.get.call(this), stack = new Error().stack ?? '';
+            if (/objectStream/u.test(stack)) { const trace = window.spellLoadTrace; trace.reads++; trace.sample ??= stack;
+                const session = app._campaignWorld?.session(), objects = session?.world().objects().filter(({ object }) => [116, 158].includes(object.type)).map(({ sid, object }) => ({ sid, type: object.type, x: object.x, y: object.y })) ?? [];
+                if (objects.some(object => object.type === 116 && object.x === x && object.y === y)) trace.matches.push({ value, fort: session.core().ownerMode.fort, flags1: session.core().types[116].flags1, flags2: session.core().types[116].flags2, objects });
+            }
+            return value;
+        }, set(value) { descriptor.set.call(this, value); } });
+        window.restoreSpellTrace = () => { delete box.value; };
+    }, destination.drop);
     await page.evaluate(() => window.netstorm._runScriptCommand({ name: 'ReadFort', argument: 'EditorSpellSaved' }));
     await page.waitForFunction(() => { const app = window.netstorm; return app._campaignWorld?.session().loaded && app._clientFort.current().toLowerCase() === 'editorspellsaved' && app._clientLocal.state().phase[0] === 4; });
     report.reopened = await snapshot(); report.afterReopen = await page.evaluate(() => ({ fullDeck: window.netstorm._clientGameplay.fullDeck().value, fort: window.netstorm._campaignWorld.session().core().ownerMode.fort }));
+    report.loadTrace = await page.evaluate(() => { const trace = window.spellLoadTrace; window.restoreSpellTrace(); return trace; });
+    assert.ok(report.loadTrace.matches.some(row => row.value === 1 && row.fort && row.objects.length === 1 && row.objects[0].type === 116), '주문 로딩 중 실제 전체 덱 전역');
     assert.ok(report.reopened.some(({ object }) => object.type === 116 && object.x === destination.drop.x && object.y === destination.drop.y), '회복 주문 저장 후 재열기');
     await page.screenshot({ path: path.join(output, 'spell-reopened.png') });
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);

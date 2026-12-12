@@ -4,4 +4,4 @@ E2137의 격리 맵을 실제 Electron 편집기로 열고, 생산 패널에서 
 
 독립 실행 `extracted/e2142-spell-save`, `e2142-spell-save2`에서 같은 결과를 관측했고 후자는 배치·재열기 객체를 단언했다. 페이지·콘솔 오류와 외부 요청은 없었으며 Electron lint가 통과했다. 재현: `node elecpj/tools/smoke-editor-spell.mjs elecpj/tests/fixtures/editor-building-2137/source.fort <새 결과 폴더>`.
 
-옛 `originals/d/Lg.english`는 일부 주문이 편집기 재진입 시 사라진다는 관찰을 서술하지만, 이 회복 주문과 같은 맵·조건의 원본 실측은 아니다. 이번 재열기 전후 편집 상태는 `fort=true`, `fullDeck=1`이었고 TYPE 116의 `flags2=0x100`이다. cpppj 복원 로더는 Fort 객체의 삭제를 `fullDeck`이 0일 때만 검토하므로 현재 관측과 양립한다. 실제 로딩 중 각 프레임의 전역값과 원본 같은 장면은 대조하지 않았으므로 완전한 원본 일치로 세지 않는다.
+옛 `originals/d/Lg.english`는 일부 주문이 편집기 재진입 시 사라진다는 관찰을 서술하지만, 이 회복 주문과 같은 맵·조건의 원본 실측은 아니다. E2144에서 실제 주문 로딩 시 `fort=true`, `fullDeck=1`, TYPE 116의 `flags2=0x100`을 관측해 cpppj 복원 로더의 삭제 분기 조건과 대조했다([근거](elecpj-editor-spell-load-2144-20261212.md)). 원본 같은 장면을 직접 대조하지 않았으므로 완전한 원본 일치로 세지 않는다.
