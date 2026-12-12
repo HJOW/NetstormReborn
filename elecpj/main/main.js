@@ -260,7 +260,7 @@ function registerIpcHandlers() {
     ipcMain.handle(IPC_LOG, makeLogRequestHandler({ log: errorLog, isTrustedSender }));
     ipcMain.handle(IPC_HOST_INFO, (event) => {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
-        return { kind: 'electron', platform: process.platform, arch: process.arch, electron: process.versions.electron, chrome: process.versions.chrome, userDataRoot: path.dirname(app.getPath('userData')) };
+        return { kind: 'electron', platform: process.platform, arch: process.arch, electron: process.versions.electron, chrome: process.versions.chrome, userDataRoot: path.dirname(app.getPath('userData')), mcpEnabled: process.argv.includes('--netstorm-mcp') };
     });
     ipcMain.handle(IPC_CLOSE_READY, (event, ...args) => quitGate.ready(event, ...args));
     ipcMain.handle(IPC_QUIT, (event, ...args) => quitGate.commit(event, ...args));

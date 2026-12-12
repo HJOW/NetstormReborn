@@ -19,7 +19,8 @@ if (fs.existsSync(output)) throw new Error('새 MCP 시험 폴더가 필요합�
 fs.mkdirSync(output, { recursive: true });
 const require = createRequire(path.join(root, 'package.json'));
 const { chromium } = createRequire(path.join(root, '../webpj/package.json'))('playwright');
-const report = { output, errors: [], external: [], ok: false }; let game, gameExit, browser, server, serverExit;
+const agentMode = process.env.NETSTORM_MCP_TEST_DEFAULT !== '1';
+const report = { output, agentMode, errors: [], external: [], ok: false }; let game, gameExit, browser, server, serverExit;
 
 // 지정 서버가 찾는 포트 중 현재 비어 있는 하나를 확인하고 곧바로 반납한다.
 async function choosePort() {
@@ -43,7 +44,7 @@ function mcpClient(child) {
 
 try {
     const port = await choosePort(); report.port = port;
-    game = spawn(require('electron'), [`--remote-debugging-port=${port}`, '--remote-debugging-address=127.0.0.1', root], { env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'UserData') }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: false });
+    game = spawn(require('electron'), [`--remote-debugging-port=${port}`, '--remote-debugging-address=127.0.0.1', root, ...(agentMode ? ['--netstorm-mcp'] : [])], { env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'UserData') }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: false });
     gameExit = once(game, 'exit'); game.stdout.resume();
     let stderr = '';
     const ready = new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('게임 디버깅 준비 기한 초과: ' + stderr)), 60000); game.stderr.on('data', chunk => { stderr += chunk.toString(); if (stderr.includes('DevTools listening on')) { clearTimeout(timer); resolve(); } }); game.once('exit', () => { clearTimeout(timer); reject(new Error('게임이 준비 전에 종료됐습니다: ' + stderr)); }); });
@@ -65,6 +66,17 @@ try {
     report.state = JSON.parse(state.result.content[0].text); assert.equal(report.state.state, 'mainMenu'); assert.deepEqual([report.state.node, report.state.require], ['undefined', 'undefined']);
     const capture = await call('take_screenshot'); const image = capture.result.content.find(item => item.type === 'image');
     assert.equal(image.mimeType, 'image/png'); report.captureBytes = Buffer.from(image.data, 'base64').length; assert.ok(report.captureBytes > 1000);
+    report.mcpEnabled = await page.evaluate(async () => (await window.netstormHost.info()).mcpEnabled); assert.equal(report.mcpEnabled, agentMode);
+    if (agentMode) {
+        await page.waitForFunction(() => Boolean(window.netstormAgent));
+        const evaluate = async (fn, args = []) => JSON.parse((await call('evaluate_script', { function: fn, args })).result.content[0].text);
+        report.agentBefore = await evaluate('() => window.netstormAgent.netstorm_get_state()'); assert.equal(report.agentBefore.state, 'mainMenu');
+        assert.deepEqual(await evaluate('(input) => window.netstormAgent.netstorm_input(input)', [{ type: 'pointer', action: 'move', x: 100, y: 100 }]), { accepted: true, state: 'mainMenu' });
+        await page.waitForTimeout(250);
+        report.agentAfter = await evaluate('() => window.netstormAgent.netstorm_get_state()'); assert.deepEqual([report.agentAfter.pointer.x, report.agentAfter.pointer.y], [100, 100]);
+        const agentCapture = await evaluate('() => window.netstormAgent.netstorm_capture()');
+        assert.equal(agentCapture.content[0].mimeType, 'image/png'); report.agentCaptureBytes = Buffer.from(agentCapture.content[0].data, 'base64').length; assert.ok(report.agentCaptureBytes > 1000);
+    } else assert.equal(await page.evaluate(() => typeof window.netstormAgent), 'undefined');
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []); report.ok = true;
     await page.evaluate(() => { void window.netstorm.quit(); });
     await Promise.race([gameExit, new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error('게임 종료 기한 초과')), 20000); timer.unref(); })]);
