@@ -570,4 +570,37 @@ public sealed class HostSessionDaisTests
         session.BindDaisWallSeconds(() => 3.25);
         Assert.Equal(3.25, session.ReadDaisWallSeconds());
     }
+
+    /// <summary>Dais 경로 막힘 정리 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다.
+    /// 같은 세션 Dais 경로 막힘 정리 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisClearBlockedBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisClearBlocked(null!));
+        session.BindDaisClearBlocked((_, _, _) => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisClearBlocked((_, _, _) => { }));
+    }
+
+    /// <summary>Dais 경로 막힘 정리는 바인딩 전에는 멈추고 바인딩 뒤에는 같은 값으로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다.
+    /// Dais 경로 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisClearBlockedUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ClearDaisBlocked(new RawPathPoint(1f, 2f), 60u, 1u));
+        Assert.Contains("막힘 정리", error.Message);
+        RawPathPoint actualPoint = new(0f, 0f);
+        uint actualType = 0, actualOwner = 0;
+        session.BindDaisClearBlocked((point, type, owner) => { actualPoint = point; actualType = type; actualOwner = owner; });
+        session.ClearDaisBlocked(new RawPathPoint(1f, 2f), 60u, 1u);
+        Assert.Equal(1f, actualPoint.X);
+        Assert.Equal(2f, actualPoint.Y);
+        Assert.Equal(60u, actualType);
+        Assert.Equal(1u, actualOwner);
+    }
 }

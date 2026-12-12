@@ -3670,7 +3670,7 @@ public sealed partial class HostSession
             ProcessType = _ => throw new InvalidOperationException("Dais Path 조회 미연결(R6)"),
             Create = _ => throw new InvalidOperationException("Dais Path 생성 미연결(R6)"),
             Metadata = _ => throw new InvalidOperationException("Dais Path 메타 미연결(R6)"),
-            ClearBlocked = (_, _, _) => throw new InvalidOperationException("Dais 경로 막힘 정리 미연결(R6)"),
+            ClearBlocked = (point, type, owner) => ClearDaisBlocked(point, type, owner),
         });
         var state = new DaisRegularState(templeState, runeState, new SquidProcessState(), new SquidRewardState(), unchecked((uint)MissionPlayer.BattleOwner));
         _daisRegular = new RawDaisRegular(Pool, hash, types, WorldFrames, ritual, rune, carrier, processes, lookup, path, state, DaisRegularHooks(fallback, reward, unchecked((uint)MissionPlayer.BattleOwner)));
@@ -3750,6 +3750,10 @@ public sealed partial class HostSession
     /// <summary>같은 세션 Dais 경로 메타 조회 장치다. 바인딩 전에는 null이며 실제 이동 본체는 후속에서 잇는다.</summary>
     /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다.</remarks>
     private Func<int, RawPathStartType>? _daisPathMetadata;
+
+    /// <summary>같은 세션 Dais 경로 막힘 정리 장치다. 바인딩 전에는 null이며 실제 겹침 정리 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다. 실제 겹침 정리 본체 연결은 후속에서 잇는다.</remarks>
+    private Action<RawPathPoint, uint, uint>? _daisClearBlocked;
 
     /// <summary>같은 세션 Dais 희생 안내기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="notice">같은 Tell 래퍼에 실제 안내를 보내는 장치다.</param>
@@ -3918,6 +3922,30 @@ public sealed partial class HostSession
     public RawPathStartType FindDaisPathMetadata(int sid)
     {
         return (_daisPathMetadata ?? throw new InvalidOperationException("Dais Path 메타 미연결(R6)"))(sid);
+    }
+
+    /// <summary>같은 세션 Dais 경로 막힘 정리기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="clear">부모 위치·타입·소유자의 겹침을 정리하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다. 실제 겹침 정리 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisClearBlocked(Action<RawPathPoint, uint, uint> clear)
+    {
+        ArgumentNullException.ThrowIfNull(clear);
+        if (_daisClearBlocked is not null)
+        {
+            throw new InvalidOperationException("Dais 경로 막힘 정리 장치 중복 연결");
+        }
+
+        _daisClearBlocked = clear;
+    }
+
+    /// <summary>같은 세션 Dais 경로 막힘을 정리한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="point">정리할 부모 위치다.</param>
+    /// <param name="type">정리할 부모 타입 번호다.</param>
+    /// <param name="owner">정리할 부모 소유자 번호다.</param>
+    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다. Dais 경로 갈고리와 검사가 같은 진입점을 공유하며 실제 겹침 정리 본체 연결은 후속에서 잇는다.</remarks>
+    public void ClearDaisBlocked(RawPathPoint point, uint type, uint owner)
+    {
+        (_daisClearBlocked ?? throw new InvalidOperationException("Dais 경로 막힘 정리 미연결(R6)"))(point, type, owner);
     }
 
     /// <summary>같은 세션 Dais 희생 종료 음성기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
