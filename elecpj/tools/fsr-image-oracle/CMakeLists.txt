@@ -1,0 +1,13 @@
+# cpppj의 실제 Direct3D 출력기를 사용해 화면 입력의 기준 영상을 만든다.
+cmake_minimum_required(VERSION 3.22)
+project(NetstormFsrImageOracle LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+get_filename_component(REPOSITORY_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+set(NETSTORM_CPP_BUILD "${REPOSITORY_ROOT}/cpppj/build" CACHE PATH "cpppj 빌드 경로")
+add_executable(fsr_image_oracle "${CMAKE_CURRENT_LIST_DIR}/../fsr-image-oracle.cpp")
+target_include_directories(fsr_image_oracle PRIVATE "${REPOSITORY_ROOT}/cpppj/src")
+target_link_libraries(fsr_image_oracle PRIVATE "${NETSTORM_CPP_BUILD}/lib/Release/netstorm.lib" d3d11 dxgi d3dcompiler ws2_32 version iphlpapi winmm shell32 ole32 mmdevapi imm32)
+if(MSVC)
+    target_compile_options(fsr_image_oracle PRIVATE /utf-8)
+endif()
