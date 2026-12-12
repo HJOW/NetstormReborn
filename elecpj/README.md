@@ -103,3 +103,4 @@ x64 ZIP 압축 해제 후 실제 실행과 ARM64 ZIP 압축 해제 정적 검사
 - 두 Options 메뉴의 Resolution에서 지원 해상도를 선택하면 창 크기·논리 화면이 재실행 없이 즉시 바뀐다. 미션 진행은 유지하고 cpppj 호환 SCREENW/H를 저장한다. 지원 GPU에서는 큰 해상도의 FSR 자동 확대도 제공한다. [해상도 검증](../docs/elecpj-upscale-resolution-product-2108-20261212.md)
 - `platform.extensions.register(키, 함수)`는 앱별 호스트 구현을 등록하고 자신의 해제 함수를 반환한다. 미등록 경로는 원래 오류/동작을 유지한다. 연결 상태와 남은 경계는 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. [경계·host37행 판정](../docs/elecpj-host-boundaries-20261201.md)
 - 배포 실행 파일과 개발 검사·패키징·MCP 도구의 사용법은 [별도 문서](../docs/elecpj-executables-and-tools-2182-20261212.md)에 있다.
+- Help와 게임 중 About의 Technical Help는 외부 실행기 대신 게임 안에서 버전과 로그 위치를 안내한다. [검증](../docs/elecpj-technical-help-2183-20261212.md)

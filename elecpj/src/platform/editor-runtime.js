@@ -18,6 +18,7 @@ import { READ_FORT } from '../editor/fort-selection.js'; // 일반 Fort도 기�
 import { STATE_RECONNECT, FORCE_SERVER_DEATH } from '../network/battle-reconnect-input.js';
 import { netstormNativeTitle } from '../editor/netstorm-native-title.js';
 import { editorIceDeleteInput } from '../editor/ice-tower-delete-input.js';
+import { technicalHelpInput } from './technical-help.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 export const SET_ALL_BRIDGE = 0x020000d6;
@@ -122,6 +123,7 @@ export function createEditorExtensions(host) {
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
+            const help = technicalHelpInput(app, event); if (help) return help;
             const iceDelete = editorIceDeleteInput(app, event); if (iceDelete) return iceDelete;
             const battle = ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes(code) ? state(app) : states.get(app))?.state.generalBattleCommand(event); if (battle) return battle; // 실제 일반 이탈/강제 시작은 같은 Guide/Gump 뒤 Native 부모에 맡긴다.
             if(code===MULTIPLAYER_CONNECT)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 일반 Connect와 LAN1~6 모두 Guide/Gump 뒤 같은 실제 큐에서 소비한다.

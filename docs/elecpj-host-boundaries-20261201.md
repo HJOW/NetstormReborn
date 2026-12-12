@@ -57,7 +57,7 @@
 | 화면 모드/F12/해상도3 | 3 | adapt 계획, todo. EL-5. |
 | FSR/GPU2 | 2 | adapt 계획, todo. EL-6 WebGL2 또는 준하는 출력. |
 | 패킷 기록/등록 메시지2 | 2 | adapt 계획, todo. EL-9의 내장 TCP/IPC와 Diagnostics. |
-| TechnicalHelp2 | 2 | adapt 계획, todo. EL-13에서 앱 내부 기술 정보/도움말로 대체. 렌더러에 임의 프로세스 실행을 공개하지 않음. |
+| TechnicalHelp2 | 2 | adapt. E2183에서 앱 내부 기술 정보/도움말로 대체했다. 렌더러에 임의 프로세스 실행을 공개하지 않는다. [근거](elecpj-technical-help-2183-20261212.md) |
 
 ## 검증
 

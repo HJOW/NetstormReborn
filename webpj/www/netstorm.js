@@ -1959,8 +1959,9 @@ export class Netstorm {
             screenMode: () => this._hostScreenMode(),
             // 웹은 빈 목록이며 호스트가 제공한 선택 항목만 게임 Options에 전달한다.
             hostOptions: () => this.platform.extensions.invoke('presentation.options', () => [], this),
-            enabled: (code) => WIRED_MENU_COMMANDS.has(code >>> 0) || (this._canQuit() && [0x02000001, 0x02000094].includes(code >>> 0)), configEnabled: () => true, storeText: (value) => this._clientChatWindows.store(value),
-            about: () => this._resources.translate('About'), technicalHelp: () => 0, width: () => this._layout.logicalWidth,
+            enabled: (code) => WIRED_MENU_COMMANDS.has(code >>> 0) || (this._canQuit() && [0x02000001, 0x02000094].includes(code >>> 0)) || ((code >>> 0) === 0x02000049 && this.platform.extensions.invoke('presentation.technicalHelpAvailable', () => false)), configEnabled: () => true, storeText: (value) => this._clientChatWindows.store(value),
+            // 호스트에 기술 도움말이 없으면 웹의 기존 제외 상태를 유지한다.
+            about: () => this._resources.translate('About'), technicalHelp: () => Number(this.platform.extensions.invoke('presentation.technicalHelpAvailable', () => false)), width: () => this._layout.logicalWidth,
         };
     }
 
@@ -3206,8 +3207,9 @@ export class Netstorm {
     // 메인 메뉴의 펼침 메뉴(Help·Options)를 point(왼쪽 위 기준점)에 연다. 모르는 대상이면 열지 않는다. 기준점은 원본 스크린샷 측정값과 같은 규칙으로 정해진다(ui/main-menu.js popupAnchor). 열었으면 true. (2026-10-29 WB03-F)
     _openPopup(target, point) {
         if (!this._mainMenu || !this._resources || !this._settings) return false;
-        // 원본 비교 모드는 웹이 빼는 원본 항목도 만든다. Technical Help 는 원본 가용성 판정대로 비활성이다(웹에는 기술 도움말 프로그램이 없음). (2026-11-07 WB02-H)
-        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison, technicalHelpAvailable: false, language: this._gameData?.language ?? this.options.language, resolutions: this._displayResolutions(), screenMode: this._hostScreenMode(), hostOptions: target === 'options' ? this.platform.extensions.invoke('presentation.options', () => [], this) : [] });
+        // 도움말 제공자가 있는 호스트에만 원본 기술 도움말 행을 추가한다.
+        const technicalHelpAvailable = this.platform.extensions.invoke('presentation.technicalHelpAvailable', () => false);
+        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison || (target === 'help' && technicalHelpAvailable), technicalHelpAvailable, language: this._gameData?.language ?? this.options.language, resolutions: this._displayResolutions(), screenMode: this._hostScreenMode(), hostOptions: target === 'options' ? this.platform.extensions.invoke('presentation.options', () => [], this) : [] });
         if (!items) {
             console.warn(`Netstorm: 알 수 없는 펼침 메뉴 '${target}' 입니다.`);
             return false;
@@ -3233,6 +3235,8 @@ export class Netstorm {
         const name = String(command.name).toLowerCase();
         if (name === 'f1help') {
             this._openHelp('F1Help');
+        } else if (name === 'technicalhelp' && this.platform.extensions.invoke('presentation.technicalHelp', () => false, this)) {
+            // 실제 제공자가 같은 게임 화면에서 창을 연다.
         } else if (name === 'toggle') {
             this._settings?.toggle(command.argument);
         } else if (name === 'volume') {
