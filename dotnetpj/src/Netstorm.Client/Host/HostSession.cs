@@ -3719,7 +3719,35 @@ public sealed partial class HostSession
         (_daisSoundAt ?? throw new InvalidOperationException("Dais 위치 음향 미연결(R6)"))(x, y, name, loop);
     }
 
-    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 희생 종료 음성 장치다. 바인딩 전에는 null이며 실제 입력 명령 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다.</remarks>
+    private Action<uint, uint, uint>? _daisStopVoice;
+
+    /// <summary>같은 세션 Dais 희생 종료 음성기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="voice">같은 입력 명령으로 cue를 정지하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다. 실제 입력 명령 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisStopVoice(Action<uint, uint, uint> voice)
+    {
+        ArgumentNullException.ThrowIfNull(voice);
+        if (_daisStopVoice is not null)
+        {
+            throw new InvalidOperationException("Dais 희생 종료 음성 장치 중복 연결");
+        }
+
+        _daisStopVoice = voice;
+    }
+
+    /// <summary>같은 세션 Dais 희생 종료 음성을 정지한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="cue">정지할 cue 값이다.</param>
+    /// <param name="first">함께 보낼 첫 값이다.</param>
+    /// <param name="second">함께 보낼 둘째 값이다.</param>
+    /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 입력 명령 본체 연결은 후속에서 잇는다.</remarks>
+    public void StopDaisVoice(uint cue, uint first, uint second)
+    {
+        (_daisStopVoice ?? throw new InvalidOperationException("Dais 희생 종료 미연결(R6)"))(cue, first, second);
+    }
+
+    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향 바인딩·희생 종료 음성 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
     /// <param name="fallback">Dais가 맡지 않는 사건의 기존 처리기다. 없으면 payload를 돌려준다.</param>
     /// <param name="reward">같은 세션 SP 저장소를 쓰는 실제 보상 본체다. 로컬 SP 획득이 같은 owner에 가산한다.</param>
     /// <param name="localOwner">로컬 SP를 받는 현재 전투 소유자다.</param>
@@ -3737,7 +3765,7 @@ public sealed partial class HostSession
         AttachSound = (_, _, _, _) => throw new InvalidOperationException("Dais 지연 소리 부착 미연결(R6)"),
         WallSeconds = () => throw new InvalidOperationException("Dais 벽시계 미연결(R6)"),
         SetSoundStart = (_, _) => throw new InvalidOperationException("Dais 지연 시각 미연결(R6)"),
-        StopVoice = (_, _, _) => throw new InvalidOperationException("Dais 희생 종료 미연결(R6)"),
+        StopVoice = (cue, first, second) => StopDaisVoice(cue, first, second),
         ProcessType = _ => throw new InvalidOperationException("Dais Path 조회 미연결(R6)"),
         PathMetadata = _ => throw new InvalidOperationException("Dais Path 메타 미연결(R6)"),
         Damageable = (sid, ev, count, payload) => fallback?.Invoke(sid, ev, count, payload) ?? payload,

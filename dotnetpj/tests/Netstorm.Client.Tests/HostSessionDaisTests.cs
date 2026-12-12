@@ -118,4 +118,35 @@ public sealed class HostSessionDaisTests
         Assert.Equal("itIsDone2.wav", actualName);
         Assert.Equal(0u, actualLoop);
     }
+
+    /// <summary>Dais 희생 종료 음성 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다.
+    /// 같은 세션 Dais 음성 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisStopVoiceBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisStopVoice(null!));
+        session.BindDaisStopVoice((_, _, _) => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisStopVoice((_, _, _) => { }));
+    }
+
+    /// <summary>Dais 희생 종료 음성 정지는 바인딩 전에는 멈추고 바인딩 뒤에는 같은 cue로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisStopVoiceUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.StopDaisVoice(0x020000df, 0, 0));
+        Assert.Contains("희생 종료", error.Message);
+        uint actualCue = 0, actualFirst = 0, actualSecond = 0;
+        session.BindDaisStopVoice((cue, first, second) => { actualCue = cue; actualFirst = first; actualSecond = second; });
+        session.StopDaisVoice(0x020000df, 0, 0);
+        Assert.Equal(0x020000dfu, actualCue);
+        Assert.Equal(0u, actualFirst);
+        Assert.Equal(0u, actualSecond);
+    }
 }
