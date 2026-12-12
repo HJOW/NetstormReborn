@@ -17,6 +17,7 @@ import { nameHash } from '../../webpj/www/assets/type-flags.js'; // 시험 Fort�
 import { RawNormalTerrainWorldBinding } from '../../webpj/www/core/raw-normal-terrain-world-binding.js'; // 실제 지형 상위 호출의 수명만 관측한다.
 import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js'; // 실제 선택된 Fort Deck 입력을 관찰한다.
 import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conversion-storage.js'; // 저장 Deck이 실제로 사용한 변환표만 관측한다.
+import { RawProductionDeck } from '../../webpj/www/core/raw-production-deck.js'; // 생산 재계산의 실제 Deck 호출만 관측한다.
 import { RawCampaignProductionBindings } from '../../webpj/www/core/raw-campaign-production-bindings.js'; // 저장 Deck 복원 직후 실제 생산 재계산을 관측한다.
 import { CrtRandom, GameRandom } from '../../webpj/www/core/random.js'; // 실제 재시드·난수 호출의 소유자와 결과만 관측한다.
 import { makeClientSavedStateReader } from '../src/editor/client-saved-state-reader.js';
@@ -140,7 +141,10 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     }
     if (process.env.NETSTORM_THREE_DECK_TRACE === '1') {
         const originalSelect = CampaignTemplateStorage.prototype.selectSection, originalAccess = CampaignTemplateStorage.prototype.accessSection, selected = new WeakMap();
-        const originalConversion = FortTypeConversionStorage.prototype.bytes, originalRefresh = RawCampaignProductionBindings.prototype.refresh; let activeDeck = null;
+        const originalConversion = FortTypeConversionStorage.prototype.bytes, originalRefresh = RawCampaignProductionBindings.prototype.refresh, originalActivate = RawProductionDeck.prototype.activate, originalCompact = RawProductionDeck.prototype.compact; let activeDeck = null, activeRefresh = null;
+        // 실제 생산 재계산 중 선택된 같은 Deck의 호출 인수만 보존한다.
+        RawProductionDeck.prototype.activate = function (token, type, increment) { if (activeRefresh) activeRefresh.push({ op: 'activate', type, increment }); return originalActivate.call(this, token, type, increment); };
+        RawProductionDeck.prototype.compact = function (token) { if (activeRefresh) activeRefresh.push({ op: 'compact' }); return originalCompact.call(this, token); };
         // Deck 항목 읽기 안에서 실제로 빌린 변환표만 복사하며 반환은 바꾸지 않는다.
         FortTypeConversionStorage.prototype.bytes = function (token) {
             const bytes = originalConversion.call(this, token); if (activeDeck) activeDeck.conversion = Buffer.from(bytes).toString('hex'); return bytes;
@@ -150,7 +154,14 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
             const side = scenes.find(item => item.app._campaignWorld?.session()?.production() === this), input = side?.deckSelections?.findLast(value => value.phase === 14 && value.slot === owner);
             if (!input || input.beforeRefresh !== undefined) return originalRefresh.call(this, owner);
             const deck = this.deck, token = deck.get(owner); input.beforeRefresh = Buffer.from(deck.bytes(token)).toString('hex'); input.beforeRefreshRandom = side.app._clientRandom.game.state;
-            const result = originalRefresh.call(this, owner); input.afterRefresh = Buffer.from(deck.bytes(token)).toString('hex'); input.afterRefreshRandom = side.app._clientRandom.game.state; return result;
+            if (process.env.NETSTORM_THREE_REFRESH_TRACE === '1') {
+                // 실제 재계산이 참조하는 Factory 목록과 각 현재 원시 슬롯을 변경 없이 복사한다.
+                const surface = side.app._surfaceStorage, factories = surface.postPopState.currentFactories(), count = factories.readCount();
+                input.refreshInputs = { owner, fort: surface.ownerMode.fort, battle: surface.ownerMode.battle, fullDeck: side.app._clientGameplay.fullDeck().value, config: side.app._gameData.readInt('getTeleportTechFree', 0).value, calls: [], factories: [...factories.storage().slice(0, count)].map(sid => ({ sid, raw: Buffer.from(surface.pool.slot(sid)).toString('hex') })) };
+            }
+            const previousRefresh = activeRefresh; activeRefresh = input.refreshInputs?.calls ?? null; let result;
+            try { result = originalRefresh.call(this, owner); } finally { activeRefresh = previousRefresh; }
+            input.afterRefresh = Buffer.from(deck.bytes(token)).toString('hex'); input.afterRefreshRandom = side.app._clientRandom.game.state; return result;
         };
         // 실제 소비자가 빌린 Deck stream의 필드 진행만 복사한다.
         CampaignTemplateStorage.prototype.accessSection = function (stream, operation) {
@@ -183,7 +194,7 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
             }
             return stream;
         };
-        t.after(() => { CampaignTemplateStorage.prototype.selectSection = originalSelect; CampaignTemplateStorage.prototype.accessSection = originalAccess; FortTypeConversionStorage.prototype.bytes = originalConversion; RawCampaignProductionBindings.prototype.refresh = originalRefresh; });
+        t.after(() => { CampaignTemplateStorage.prototype.selectSection = originalSelect; CampaignTemplateStorage.prototype.accessSection = originalAccess; FortTypeConversionStorage.prototype.bytes = originalConversion; RawCampaignProductionBindings.prototype.refresh = originalRefresh; RawProductionDeck.prototype.activate = originalActivate; RawProductionDeck.prototype.compact = originalCompact; });
     }
     if (process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1') {
         const original = RawTerrainStamp.prototype.frameAt, originalGenerate = RawNormalTerrainWorldBinding.prototype.generateOriginal, frameOwners = new WeakMap(), traceFrames = process.env.NETSTORM_THREE_INITIAL_TRACE_FRAMES === '1', traceBattle = process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1';
