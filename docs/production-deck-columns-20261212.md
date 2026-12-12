@@ -35,7 +35,7 @@
 
 ## 판본별 적용과 완료 기준
 
-- cpppj: CP-DECKCOL-1a 비교196입력·실제 편집3화면·1-1 일반 생산 경로 완료. 집중 검사17/17·새 원본196입력 전체 바이트/호출 대조가 통과했다. CP-DECKCOL-1b/1465에서 새 최소2열 규칙과 일반 게임·편집 클릭/재고 회귀를 구현·검증한다.
+- cpppj: CP-DECKCOL-1a 비교196입력·실제 편집3화면·1-1 일반 생산 경로 완료. 집중 검사17/17·새 원본196입력 전체 바이트/호출 대조가 통과했다. CP-DECKCOL-1b/1465에서 새 최소2열 규칙과 일반 게임·편집 클릭/재고 회귀를 완료했다.
 - dotnetpj: `InventoryGump.cs`, `ProductionInventoryBindings.cs`, `HostProductionWindows.Children.cs` 등 해당 제품 소비자에 반영한다. DN-DECKCOL-1로 인계하고 중단 상태·기존 재개 순서를 유지한다.
 - webpj·elecpj: E2050의 원본 자동 배치 복원과 이번 최소2열 개선은 다른 작업이다. 공유 `inventory-gump.js`·`client-inventory-grid.js`·`client-production-panel.js`·`client-production-assembly.js`를 대조하고 WB-DECKCOL-1·EL-DECKCOL-1로 인계한다. 웹에 없는 Edit는 Electron만 검사한다.
 - 각 판본은 24/25/48개, 화면 높이·화면비, 다리2/4/6, 추가/삭제/재부착/크기 변경, 두 열의 실제 클릭·취득/반납·재고, 기존 3열 유지와 공통 수명 회귀를 확인한다. 다른 판본의 통과를 자체 검증으로 세지 않는다.
@@ -50,3 +50,16 @@
 - 재검사: `python tools/decomp_deck_columns.py`, `cpppj/build/bin/Release/netstorm_inventory_deck_tests.exe`.
 - 편집 실행 도구: `tools/testing/cpp-deck-columns-check.py --output <새 경로> --source-user <grid 맵이 있는 격리 홈> --game <게임 자료 사본>`.
 - 일반 실행 도구: 격리 `NETSTORM_USER_DATA`를 지정하고 `tools/cpp_deck_reactivation_smoke.py --exe <Netstorm.exe> --output <새 경로> --expected-seconds 1 --construction-wait-frames 1800`.
+
+## CP1465 구현·검증 완료
+
+`InventoryGridNode.minimumTwoColumns`는 기본false인 호스트 표시 정책이다. 실제 유닛 격자만 true로 켜며, 첫 목록 순회에서 mask에 맞는 실제 항목 수를 따로 센다. 24개를 넘으면 기존 자동 열 수의 하한을2로 조정한 뒤 원본 행/칸 크기·슬롯 좌표를 계산한다. 슬롯 범위·재고·SID·비용·난수·파일/통신 형식은 바꾸지 않는다. 다리 격자는 기존 고정2열을 쓴다.
+
+- Release `Netstorm.exe`·`R.exe` 빌드 성공, 집중 검사 **20/20·실패0**. 기존170행·새196행 원본 전체 대조도 유지했다.
+- 새 정책: 빈 목록/1/24/25/48개, 빈 슬롯이 있는24/25개, 필터 밖 다리 제외, 다리2/4/6 고정 배치, 기존3열, 실제 공통 트리에서48개2열→높이 축소3열→24/25/0/48개 추가·삭제/재부착 및 이전 자식 반납을 확인했다.
+- 실제 편집: 800×600·1024×768·1280×720·1280×800·1280×1024에서 모두 유닛48개/다리6개·유닛2열(칸 시작x=0/40)·두 종류 클릭 정상·프로세스 종료0이다. 원본과 같던1280×1024의1열은2열로 개선됐다.
+- 실제 일반 게임: 1-1 워크샾 건설→썬 캐논 연구→취득/배치·재고3→2·SID176의 flags264→8, 재활성0.956~1.107초(Fast1초)·종료0을 확인했다. 편집/일반 각 실행의 보호 해시는 불변이다.
+- [1465 검증·제품 SHA-256](../cpppj/deck-columns-1465.json). 원시는 `extracted/cpp-deck-columns-1465-*`이며 전체 솔루션·새 ZIP·일반 게임48개 자연 획득/캠페인 완주 증거로 확대하지 않는다.
+- DN/WB/EL의 PORT_MAP에는 재대조 대기를 기록하고 기존 base를 유지했다. 이식 상태는 각 인계의 DN-DECKCOL-1·WB-DECKCOL-1·EL-DECKCOL-1이 기준이다.
+
+집중 검사 실행 파일 사용법: `netstorm_inventory_deck_tests.exe`는 창 없이 위 격자/항목/점멸/재고 검사를 실행한다. `--list`로 검사 이름, `--filter <이름 일부>`로 일부 검사만 실행할 수 있다. 개발 검사 대상이며 기존 배포 파일 목록은 유지한다. 편집 도구의 `--minimum-two-columns`는 개선 후2열을 단언하며 `--screen 1280x720 --screen 1280x800`처럼 필요한 화면만 지정할 수 있다.

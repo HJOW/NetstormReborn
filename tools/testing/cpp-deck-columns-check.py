@@ -76,7 +76,12 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source-user', type=Path, required=True)
     parser.add_argument('--game', type=Path, required=True)
+    parser.add_argument('--minimum-two-columns', action='store_true')
+    parser.add_argument('--screen', action='append',
+                        choices=('800x600', '1024x768', '1280x720', '1280x800', '1280x960', '1280x1024'))
     args = parser.parse_args()
+    # 추가 와이드 회귀만 선택할 수 있으며 생략하면 원본 비교의 기존3화면을 사용한다.
+    screens = [tuple(map(int, value.split('x'))) for value in args.screen] if args.screen else [(1024, 768), (800, 600), (1280, 1024)]
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     before = protection()
@@ -84,9 +89,12 @@ def main():
     results = []
     try:
         # 원본 최대4:3·작은4:3·추가 와이드 최대높이에서 같은 맵과 덱을 연다.
-        for width, height in ((1024, 768), (800, 600), (1280, 1024)):
-            results.append(check(output / f'{width}x{height}',
-                                 args.source_user.resolve(), args.game.resolve(), width, height))
+        for width, height in screens:
+            result = check(output / f'{width}x{height}',
+                           args.source_user.resolve(), args.game.resolve(), width, height)
+            results.append(result)
+            if args.minimum_two_columns:
+                assert result['unitXs'] == [0.0, 40.0], result['unitXs']
     finally:
         after = protection()
         save(output / 'protection-after.json', after)

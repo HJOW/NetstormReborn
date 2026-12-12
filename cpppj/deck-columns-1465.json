@@ -1,0 +1,314 @@
+{
+  "unit": 1465,
+  "date": "2026-12-12",
+  "host": "HJOW-Athlon",
+  "version": "11.01",
+  "decision": "네 프로젝트 공통: 실제 유닛 항목24개 초과 시 최소2열, 기존3열 이상/고정 다리 보존",
+  "focusedTests": 20,
+  "failedChecks": 0,
+  "nativeComparisonInputs": [
+    170,
+    196
+  ],
+  "editor": [
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "units": 48,
+      "bridges": 6,
+      "columns": 2,
+      "unitXs": [
+        0.0,
+        40.0
+      ],
+      "exit": 0,
+      "unitCursor": [
+        "0",
+        "1",
+        "128",
+        "214",
+        "101",
+        "125",
+        "8",
+        "65",
+        "1",
+        "0",
+        "1"
+      ],
+      "bridgeCursor": [
+        "0",
+        "1",
+        "82",
+        "245",
+        "97",
+        "97",
+        "64",
+        "513",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "units": 48,
+      "bridges": 6,
+      "columns": 2,
+      "unitXs": [
+        0.0,
+        40.0
+      ],
+      "exit": 0,
+      "unitCursor": [
+        "0",
+        "1",
+        "128",
+        "214",
+        "108",
+        "128",
+        "8",
+        "65",
+        "1",
+        "0",
+        "1"
+      ],
+      "bridgeCursor": [
+        "0",
+        "1",
+        "82",
+        "245",
+        "104",
+        "104",
+        "64",
+        "513",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "units": 48,
+      "bridges": 6,
+      "columns": 2,
+      "unitXs": [
+        0.0,
+        40.0
+      ],
+      "exit": 0,
+      "unitCursor": [
+        "0",
+        "1",
+        "128",
+        "214",
+        "93",
+        "122",
+        "8",
+        "65",
+        "1",
+        "0",
+        "1"
+      ],
+      "bridgeCursor": [
+        "0",
+        "1",
+        "82",
+        "245",
+        "89",
+        "85",
+        "64",
+        "513",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "units": 48,
+      "bridges": 6,
+      "columns": 2,
+      "unitXs": [
+        0.0,
+        40.0
+      ],
+      "exit": 0,
+      "unitCursor": [
+        "0",
+        "1",
+        "128",
+        "214",
+        "93",
+        "126",
+        "8",
+        "65",
+        "1",
+        "0",
+        "1"
+      ],
+      "bridgeCursor": [
+        "0",
+        "1",
+        "82",
+        "245",
+        "89",
+        "99",
+        "64",
+        "513",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "units": 48,
+      "bridges": 6,
+      "columns": 2,
+      "unitXs": [
+        0.0,
+        40.0
+      ],
+      "exit": 0,
+      "unitCursor": [
+        "0",
+        "1",
+        "128",
+        "214",
+        "93",
+        "125",
+        "8",
+        "65",
+        "1",
+        "0",
+        "1"
+      ],
+      "bridgeCursor": [
+        "0",
+        "1",
+        "82",
+        "245",
+        "89",
+        "95",
+        "64",
+        "513",
+        "1",
+        "0",
+        "1"
+      ]
+    }
+  ],
+  "normal": {
+    "exit": 0,
+    "protectedUnchanged": true,
+    "exeSha256": "8f3650b6064bb8d4a7ec23a8099d3e669671cd5249d98c2bd18b9324f9f998fa",
+    "returnedSid": 176,
+    "dropped": {
+      "frame": 3150,
+      "label": "dropped",
+      "contents": [
+        [
+          176,
+          128,
+          264,
+          2,
+          1
+        ]
+      ],
+      "time": [
+        163484.801,
+        163485.153
+      ],
+      "options": [
+        "2",
+        "3",
+        "900"
+      ]
+    },
+    "lastBusy": {
+      "frame": 3210,
+      "label": "wait1210",
+      "contents": [
+        [
+          176,
+          128,
+          264,
+          2,
+          1
+        ]
+      ],
+      "time": [
+        163485.757,
+        163486.109
+      ],
+      "options": [
+        "2",
+        "3",
+        "900"
+      ]
+    },
+    "firstReady": {
+      "frame": 3220,
+      "label": "wait1220",
+      "contents": [
+        [
+          176,
+          128,
+          8,
+          2,
+          1
+        ]
+      ],
+      "time": [
+        163485.908,
+        163486.26
+      ],
+      "options": [
+        "2",
+        "3",
+        "900"
+      ]
+    },
+    "observedSecondsInterval": [
+      0.9560000000055879,
+      1.106999999989057
+    ],
+    "expectedSeconds": 1.0,
+    "limits": "앱 내 명시 UI 입력·한 종류의 반환 시각이다. 물리 입력·공격·포획·희생·승리·전체34 검사는 아니다."
+  },
+  "protectedUnchanged": true,
+  "executables": {
+    "Netstorm.exe": "8f3650b6064bb8d4a7ec23a8099d3e669671cd5249d98c2bd18b9324f9f998fa",
+    "R.exe": "1f8284a7455655bd1550f4a389088457e15091ecefe18d4058fc4de9c3586e9e"
+  },
+  "sha256": {
+    "cpppj/src/client/InventoryGump.cpp": "31b27d56dea361089a4630024e804cedd9069eb06197c69d4099505aa90243dc",
+    "cpppj/src/client/InventoryGump.h": "a9136b7b5dedf2b11cfda43324d68ba432a8b98dc3ca83ebc49125981df7044c",
+    "cpppj/src/client/RawProductionControls.cpp": "8ea6701a632c1e6faea7d4ed5bae8c09e6b36bf7917a9ba676228442f71f32a9",
+    "cpppj/tests/InventoryGumpTests.cpp": "6d9b5a541b74cd4309a107db7714227a30c84b6e6aeaba3a343504f398a05fb0",
+    "extracted/cpp-deck-columns-1465-tests-final.log": "f0c72f6ce819a129df62744207335992e0e06b9ed5aafb0a91385278ce616bc3",
+    "extracted/cpp-deck-columns-1465-live/summary.json": "cc0cba705926e36ec117ad1d30f3d4eb45a705cc49602ca7b21780beba54dfda",
+    "extracted/cpp-deck-columns-1465-wide/summary.json": "7aeee445b1198cae77cacee7139af034375e9c0cd2d850247318434d8481c7b6",
+    "extracted/cpp-deck-columns-1465-normal/summary.json": "daf4afcb0e8e1b276a3d2695472f125980b6e0fa20d6985e02d85d96b3fa68e0"
+  },
+  "limits": [
+    "원본 기본 격자 경로는 기존/새 독립 입력과 일치하며 최소2열은 승인된 호스트 표시 정책이다.",
+    "실제48개는 편집5화면이다. 일반게임 실제 검사는1-1 워크샾/썬 캐논 한 생산 경로이며 일반게임48개 자연 획득·전체 캠페인/물리 환경 검증은 아니다.",
+    "다리2/4/6·24/25 경계·빈 슬롯·추가/삭제·재부착/높이 변경은 집중 검사로 확인했다.",
+    "새 ZIP·DN/WB/EL 제품 이식·실물 LAN/터치·보류 D1/D8/D11은 수행하지 않았다."
+  ]
+}

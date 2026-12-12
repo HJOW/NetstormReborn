@@ -11,6 +11,7 @@ struct InventoryGridNode: GumpCreateNode {
     float cellWidth{},cellHeight{}; // +a8/+ac: 실제 부착에서 계산한 배율 적용 칸 크기다.
     std::uint32_t contentMask{},acceptedCursor{},requireImageHit{},fixed{}; // +b0/+b4/+b8/+bc: 목록·커서·클릭·고정 배치 조건이다.
     float itemScale{}; // +c0: 비0이면 각 항목의 아이콘 배율에 그대로 전달한다.
+    bool minimumTwoColumns{}; // 호스트 전용 표시 정책: 실제 항목24개 초과 시 최소2열이다. 기본false는 원본이며 원문 직렬화 필드가 아니다.
 };
 // 5068f4의 +a0~bc다. +a4/+b2는 생성자가 쓰지 않는 원문을 보존한다.
 struct InventoryItemNode: GumpCreateNode {

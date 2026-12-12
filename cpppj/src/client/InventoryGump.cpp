@@ -11,6 +11,7 @@ namespace {
 constexpr std::uint32_t kGridVtable=0x506800,kItemVtable=0x5068f4; // 10.78 실제 가상 표다.
 constexpr std::uint32_t kContentNotice=0x02000031,kCursorQuery=0x0200003f,kMaskQuery=0x0200005f,kForward=0x0200005e; // 실제 초기 사건 DWORD다.
 constexpr std::size_t kItemSize=0xc0; // 43e1e0의 실제 항목 할당 크기다.
+constexpr std::uint32_t kSingleColumnItemLimit=24; // 최소2열 정책에서 한 열을 허용하는 실제 항목 수의 상한이다.
 // 도달한 실제 외부 효과만 필수로 검사한다.
 template<class F> const F& Need(const F& callback) { if (!callback) throw std::logic_error("생산 격자 실제 하위 미연결");return callback; }
 // 원문의 비정렬 flags WORD를 읽는다.
@@ -43,7 +44,7 @@ o::Sid InventoryGump::Content(std::uint32_t sid) const {
 std::uint32_t InventoryGump::ConstructGrid(std::uint32_t token,std::int32_t columns,std::int32_t rows,std::uint32_t mask) const {
     auto& node=Grid(token);factory_.Construct(token,0,0,0,1);node.vtable=kGridVtable;
     if (!columns) Need(hooks_.assertion)("_numSlotsX != 0");
-    node.command=12;node.minimumColumns=columns;node.flags|=0xa00;node.acceptedCursor=0;node.contentMask=mask;node.fixed=0;node.itemScale=0;node.minimumRows=rows;node.requireImageHit=1;return token;
+    node.command=12;node.minimumColumns=columns;node.flags|=0xa00;node.acceptedCursor=0;node.contentMask=mask;node.fixed=0;node.itemScale=0;node.minimumRows=rows;node.requireImageHit=1;node.minimumTwoColumns=false;return token;
 }
 // flags200만 점멸 시작을 선택하며 마지막에 클릭 요구1을 쓴다.
 std::uint32_t InventoryGump::ConstructItem(std::uint32_t token,float width,float height,std::uint32_t content) const {
@@ -72,16 +73,18 @@ void InventoryGump::IdleItem(std::uint32_t token) const {
 // 원본은 기본 부착 뒤 현재 부모 SID/크기/내용물 목록을 읽는다.
 void InventoryGump::AttachGrid(std::uint32_t token,float x,float y,std::uint32_t parent,std::uint32_t mode) const {
     auto& node=Grid(token);Need(hooks_.clearChildren)(token);Need(hooks_.baseAttach)(token,x,y,parent,mode);
-    o::RawContainedFinder finder(pool_,finder_);std::uint32_t maximum{};
+    o::RawContainedFinder finder(pool_,finder_);std::uint32_t maximum{},contentCount{}; // 필터에 맞는 슬롯 범위와 실제 표시 개수를 각각 센다.
     // 첫 순회는 mask에 맞는 slot BYTE+1의 최댓값이다. 빈 목록/불일치만 있으면0이다.
     for (auto sid=finder.Begin(node.object ? Content(node.object) : o::Sid{});sid.value;sid=finder.Next()) {
-        const auto raw=pool_.Slot(sid);if (Flags(raw)&node.contentMask) maximum=std::max(maximum,std::uint32_t(raw[23])+1U);
+        const auto raw=pool_.Slot(sid);if (Flags(raw)&node.contentMask) { maximum=std::max(maximum,std::uint32_t(raw[23])+1U);++contentCount; }
     }
     auto columns=node.minimumColumns,rows=node.minimumRows;
     if (!node.fixed) {
         // 원본은 순회 전 스택 칸을0으로 지우며 부착 mode를 배치 계산에 사용하지 않는다.
         const auto count=static_cast<float>(maximum);
         const float root=std::sqrt(count);columns=std::max(1,Ftol(std::ceil((static_cast<double>(node.baseWidth)/node.baseHeight)*root)));
+        // 실제 항목이24개를 넘는 유닛 덱만 최소2열로 만든다. 기존3열 이상·고정 격자와 기본 원본 경로는 유지한다(2026-12-12 공통 사용자 결정).
+        if (node.minimumTwoColumns && contentCount>kSingleColumnItemLimit) columns=std::max(2,columns);
         rows=std::max(1,Ftol(static_cast<double>(count)/columns));
         if (std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(rows)*static_cast<std::uint32_t>(columns))<static_cast<std::int32_t>(maximum)) ++rows;
         if (columns==1 && rows<node.minimumRows) rows=node.minimumRows;

@@ -133,4 +133,81 @@ TEST_CASE(InventoryGump_SharedTreeRebuildAndLifetime) {
     const auto oldItems=s.items.size();s.Contents("8:3");inventory.AttachGrid(kNode,0,26,root,0);CHECK(lifeState.killCount==oldItems);CHECK(s.items.size()==3);life.Cleanup();CHECK(s.items.size()==1);CHECK(s.create.count==3);
     CHECK(s.items.begin()->second.content==100 && s.items.begin()->second.parent==kNode);CHECK(s.items.begin()->second.y==125.0F);CHECK(s.create.entries[s.items.begin()->second.id]==s.items.begin()->first);
 }
+
+// 실제 표시 개수24/25 경계·빈 슬롯·mask 제외 항목과 기존3열을 독립 기대 치수로 확인한다.
+TEST_CASE(InventoryGump_DenseUnitDeckPolicy) {
+    // 높이·항목 수·슬롯 간격·기대 열/행이다. 빈 슬롯은 개수 하한과 별도로 원본 행 범위를 유지한다.
+    constexpr std::array<std::array<std::uint32_t,5>,10> cases{{
+        {810,0,1,1,6},{810,1,1,1,6},{810,24,1,1,24},{810,25,1,2,13},
+        {810,48,1,2,24},{626,48,1,2,24},{554,48,1,2,24},{266,48,1,3,16},
+        {810,24,2,1,47},{810,25,2,2,25}}};
+    // 각 실제 목록은 원본과 같은 별도 SID/슬롯을 사용하고 같은 메뉴 입력 좌표를 공급한다.
+    for (const auto& c:cases) {
+        InventoryScene s;InventoryGump inventory(s.create,s.factory,s.pool,s.finder,{s.point,s.cursor},s.hooks);
+        inventory.ConstructGrid(kNode,1,6,8);s.grid.object=50;s.grid.minimumTwoColumns=true;
+        s.grid.baseWidth=s.grid.width=80;s.grid.baseHeight=s.grid.height=static_cast<float>(c[0]);
+        std::string contents; // 생성할 실제 유닛 내용물의 flags와 슬롯 목록이다.
+        // 격자 개수와 슬롯 범위를 분리할 수 있게 일부 사례는 한 칸씩 비운다.
+        for (std::uint32_t i=0;i<c[1];++i) { if (!contents.empty()) contents+=';';contents+="8:"+std::to_string(i*c[2]); }
+        if (!contents.empty()) contents+=';';contents+="64:255";s.Contents(contents); // 필터 밖 다리는 유닛 개수/슬롯 범위에 포함하지 않는다.
+        std::map<std::uint32_t,std::array<float,2>> positions; // 실제 자식 가상 부착의 현재 좌표이며 기대 배치를 주입하지 않는다.
+        s.hooks.attach=[&](auto token,float x,float y,auto parent,auto mode) { CHECK(parent==kNode);CHECK(mode==0);positions[token]={x,y}; };
+        InventoryGump current(s.create,s.factory,s.pool,s.finder,{s.point,s.cursor},s.hooks);current.AttachGrid(kNode,5,6,0,0);
+        const auto width=static_cast<float>(80.0/c[3]),height=static_cast<float>(static_cast<double>(c[0])/c[4]); // 독립 표의 열/행으로 기대 칸 크기를 정한다.
+        CHECK(s.grid.cellWidth==width);CHECK(s.grid.cellHeight==height);CHECK(s.items.size()==c[1]);CHECK(positions.size()==c[1]);
+        // 실제 SID/재고 flags는 그대로이고 아이콘 크기와 클릭 부착 좌표는 같은 새 격자를 따른다.
+        for (const auto& [token,item]:s.items) {
+            const auto index=item.content-100,slot=index*c[2];CHECK(index<c[1]);CHECK(item.width==width);CHECK(item.height==height);
+            CHECK(positions.at(token)[0]==static_cast<float>((slot%c[3])*static_cast<double>(width)));
+            CHECK(positions.at(token)[1]==static_cast<float>((slot/c[3])*static_cast<double>(height)));
+            const auto raw=s.pool.Slot(Sid{static_cast<std::uint16_t>(item.content)});CHECK(Get(raw,20,2)==8);CHECK(raw[23]==slot);
+        }
+    }
+}
+// 정책은 원본 고정 다리 격자에 적용하지 않으며 생성자를 다시 부르면 기본 원본 모드로 돌아간다.
+TEST_CASE(InventoryGump_DensePolicyIgnoresFixedBridgeGridAndResets) {
+    // UI에서 선택 가능한 다리2/4/6개는 새 표시 정책이 켜져도 기존 고정2열/36높이를 유지한다.
+    for (const std::uint32_t slots:{2U,4U,6U}) {
+        InventoryScene s;InventoryGump inventory(s.create,s.factory,s.pool,s.finder,{s.point,s.cursor},s.hooks);
+        s.grid.minimumTwoColumns=true;inventory.ConstructGrid(kNode,2,static_cast<std::int32_t>(slots/2),64);CHECK(!s.grid.minimumTwoColumns);
+        s.grid.object=50;s.grid.minimumTwoColumns=true;s.grid.fixed=1;s.grid.baseWidth=s.grid.width=80;s.grid.baseHeight=s.grid.height=static_cast<float>(slots*18);
+        std::string contents; // 실제 다리 flags64와 연속 슬롯 입력이다.
+        // 실제 지원하는 후보 수만 입력하며 생성되는 항목 수를 그대로 확인한다.
+        for (std::uint32_t i=0;i<slots;++i) { if (!contents.empty()) contents+=';';contents+="64:"+std::to_string(i); }
+        s.Contents(contents);inventory.AttachGrid(kNode,0,26,0,0);CHECK(s.grid.cellWidth==40);CHECK(s.grid.cellHeight==36);CHECK(s.items.size()==slots);
+    }
+}
+// 같은 실제 트리에서48개를2열로 붙이고 높이 축소 후 원본3열로 재배치·지연 삭제를 수행한다.
+TEST_CASE(InventoryGump_DenseRebuildAndResize) {
+    InventoryScene s;GumpTreeState treeState;GumpLifetimeState lifeState;GumpTree* currentTree{};GumpLifetime* currentLife{};
+    GumpTreeHooks th;th.node=[&s](auto token) { return s.Node(token); };th.redraw=[](auto,bool) {};th.push=[&](auto token) { currentTree->Push(token); };th.kill=[&](auto token) { currentLife->Kill(token); };th.attach=[&](auto token,float x,float y,auto p,auto mode) { currentTree->Attach(token,x,y,p,mode); };
+    GumpTree tree(s.create,treeState,th);currentTree=&tree;GumpLifetimeHooks lh;lh.node=th.node;lh.push=th.push;lh.deletingDestructor=[&](auto token,auto flags) { currentLife->DeleteScalar(token,flags); };lh.release=[&s](auto token) { s.items.erase(token); };
+    GumpLifetime life(s.create,lifeState,lh);currentLife=&life;s.create.screenWidth=1280;s.create.screenHeight=1024;const auto root=s.factory.InitializeRoot();
+    s.hooks.clearChildren=[&](auto token) { while (s.Node(token)->child) life.Kill(s.Node(token)->child); }; // 이전 자식만 같은 수명 큐로 반납한다.
+    s.hooks.baseAttach=[&](auto token,float x,float y,auto p,auto mode) { tree.Attach(token,x,y,p,mode); };s.hooks.attach=s.hooks.baseAttach;s.hooks.idle=[&](auto token,bool enable) { life.SetIdle(token,enable); };
+    std::uint32_t nextItemToken=kFirstItem; // 재부착을 여러 번 해도 살아 있는 자식 토큰을 재사용하지 않는 실제 할당 경계다.
+    s.hooks.allocateItem=[&](auto size) { CHECK(size==0xc0);const auto token=nextItemToken;nextItemToken+=0x100;s.items.emplace(token,InitialItem());return token; };
+    InventoryGump inventory(s.create,s.factory,s.pool,s.finder,{s.point,s.cursor},s.hooks);inventory.ConstructGrid(kNode,1,6,8);s.grid.form=0;s.grid.object=50;s.grid.minimumTwoColumns=true;
+    s.grid.baseWidth=s.grid.width=80;s.grid.baseHeight=s.grid.height=810;std::string contents; // 편집 전체48개와 같은 연속 슬롯 입력이다.
+    // 실제 내용물 SID를 만드는 기존 검색기 입력만 공급한다.
+    for (std::uint32_t i=0;i<48;++i) { if (!contents.empty()) contents+=';';contents+="8:"+std::to_string(i); }
+    s.Contents(contents);inventory.AttachGrid(kNode,0,26,root,0);CHECK(s.grid.cellWidth==40);CHECK(s.items.size()==48);
+    // 테스트 노드의 미작성 Form 값만 지워 실제 수명 모듈에 없는 장치를 요구하지 않게 한다.
+    for (const auto& [token,item]:s.items) s.Node(token)->form=0;
+    s.grid.baseHeight=s.grid.height=266;inventory.AttachGrid(kNode,0,26,root,0);CHECK(s.grid.cellWidth==static_cast<float>(80.0/3));CHECK(lifeState.killCount==48);CHECK(s.items.size()==96);
+    life.Cleanup();CHECK(s.items.size()==48);CHECK(s.create.count==50);
+    // 내용물을24/25 경계 양쪽·빈 목록·48개로 바꿔 현재 목록을 다시 세고 이전 자식만 반납한다.
+    for (const std::uint32_t count:{24U,25U,0U,48U}) {
+        // 현재 노드의 Form만 정리하여 테스트 저장소 밖의 종속 장치를 요구하지 않는다.
+        for (const auto& [token,item]:s.items) s.Node(token)->form=0;
+        contents.clear();
+        // 새 목록도 기존 SID/슬롯 규칙을 유지하며 정렬이나 슬롯 압축을 추가하지 않는다.
+        for (std::uint32_t i=0;i<count;++i) { if (!contents.empty()) contents+=';';contents+="8:"+std::to_string(i); }
+        s.Contents(contents.empty() ? "-" : contents);s.grid.baseHeight=s.grid.height=810;inventory.AttachGrid(kNode,0,26,root,0);life.Cleanup();
+        CHECK(s.items.size()==count);CHECK(s.create.count==count+2);CHECK(s.grid.cellWidth==(count>24 ? 40.0F : 80.0F));
+    }
+
+    // 살아 있는 새 자식은 같은 부모/내용물 SID와 새3열 치수를 사용한다.
+    for (const auto& [token,item]:s.items) { CHECK(item.parent==kNode);CHECK(item.content>=100 && item.content<148);CHECK(item.width==s.grid.cellWidth);CHECK(s.create.entries[item.id]==token); }
+}
 }

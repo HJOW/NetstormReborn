@@ -1,4 +1,5 @@
 # elecpj 이식 대응표(WB04-E1506, 2026-12-01). webpj 공유 소스가 이식하지 않은 cpppj 단위만 한 행씩 둔다(나머지는 webpj/PORT_MAP.tsv).
+# CP1465 대조 대기(2026-12-12): 유닛24개 초과 최소2열은 webpj/PORT_MAP.tsv의 InventoryGump/RawProductionControls 공유 행을 따른다. EL-DECKCOL-1에서 편집/일반 입력·재고를 별도 검증한다. docs/production-deck-columns-20261212.md
 # 원천: webpj/PORT_MAP.tsv 의 exclude-mp→mp·exclude-edit→edit·exclude-host→host·exclude-legacy→legacy 행, webpj 에서는 port 지만 LAN 분기가 남은 분할 단위(web-split, 도구의 WEB_SPLIT_UNITS), cpppj/src/root(로컬 서버 R.exe)의 .cpp/.h/.inc 묶음→root.
 # 열: cpp(대표 파일)	class(mp/edit/host/legacy/root)	elec(elecpj 모듈, `;` 구분)	base(대조·판정한 cpppj 커밋)	status(todo/partial/port/session/adapt/skip, 이식 안 함은 -)	note([출처] 사람 메모)
 # 행 추가·분류 갱신은 `node tools/port-map-seed.mjs --write`, 원천 대조는 `--check`(npm run port-map). elec·base·status·note 는 --write 가 보존한다.

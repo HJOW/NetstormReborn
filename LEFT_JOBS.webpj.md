@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-12 공통 사용자 결정 — 생산 덱 최소2열.** 유닛 항목 **24개 초과 시 최소2열**을 보장하며 cpppj·dotnetpj·webpj·elecpj 모두 적용한다. E2050의 원본 자동 배치 복원 뒤 추가된 의도적 차이이며, 높은 화면/작은 다리 영역의 원본 1열을 개선한다. [공통 규칙·원본 근거·완료 기준](docs/production-deck-columns-20261212.md). webpj·elecpj의 목표 중단 상태와 기존 재개 순서는 유지한다.
+**2026-12-12 공통 사용자 결정 — 생산 덱 최소2열.** 유닛 항목 **24개 초과 시 최소2열**을 보장하며 cpppj·dotnetpj·webpj·elecpj 모두 적용한다. E2050의 원본 자동 배치 복원 뒤 추가된 의도적 차이이며, 높은 화면/작은 다리 영역의 원본 1열을 개선한다. [공통 규칙·원본 근거·완료 기준](docs/production-deck-columns-20261212.md). **cpppj는1465에서 구현·집중20/20·실제 편집5화면/일반 생산을 완료했다. 이 판본의 제품 구현·검증은 아직 미완료이며 PORT_MAP의 기존 base를 유지한다.** webpj·elecpj의 목표 중단 상태와 기존 재개 순서는 유지한다.
 
 <a id="wb-el-deck-columns"></a>
 
@@ -650,7 +650,7 @@ M1 → 4-D L2 → M2 → M3 → M4 → M5 순으로 진행했다. 9단계(M5)는
 
 ### 3.4 cpppj 현황과 기준선 관계
 
-cpppj는 제품1462·최신 ZIP1431(제품1428)이고 웹 기준선은 제품1313 `225553df`다. 전역 기준선/오라클은 유지하며 행별 base로 판정한다(3.6절). [공통 인계](LEFT_JOBS.md)
+cpppj는 제품1465·최신 ZIP1431(제품1428)이고 웹 기준선은 제품1313 `225553df`다. 전역 기준선/오라클은 유지하며 행별 base로 판정한다(3.6절). [공통 인계](LEFT_JOBS.md)
 
 - **CP1450~1456 길게 누르기·메타 기본 이름:** CP-LPRC-1~4(설정/메뉴·입력 변환·실제 입력24사례)와 CP1456 `RawCampaignSession::ObjectBaseName` 결선 교정이다. 당초 판정 필요9행 중 남은1행의 묶음별 판정은3.6절, 구현은 [0.10](#long-press-right-click) WB/EL-LPRC와3.6절 WB/EL-CP1456-1이 맡는다. CP1451은 `prepare-assets`로 `webpj/www/data`의 번역 사본4개·manifest도 갱신했다(웹 코드 무변경). [CP 계약](docs/long-press-right-click-20261206.md)
 - **CP1458~1462 사용자 제보 대응(E1875~E1880 반영):** 전체 보내기 원본 대조1458(cpppj 정상, 웹은 정적 토큰 미해석 결함)·AI 저장 후보 원본 대조1459/최종 배치 에너지 재검사1460·수송 유닛 본섬 배치 에너지1461(D12)·MOD 공개 SP 사본 정규화1462다. 1458·1459는 `cpppj/src` 변경이 없다. 대응표 판정은 3.6절, 결과는 [0.11](#user-reports-20261210)에 있다. [공통 계약](docs/user-reports-sendall-ai-energy-20261210.md)

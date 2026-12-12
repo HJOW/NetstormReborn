@@ -1,4 +1,5 @@
 # cpppj 소스 -> dotnetpj C# 파일 포트 맵 (dotnetpj R0-3, 2026-10-28). cpp_sync.py --ports 가 읽는다.
+# CP1465 대조 대기(2026-12-12): InventoryGump.cpp/.h·RawProductionControls.cpp의 실제 유닛24개 초과 최소2열은 DN-DECKCOL-1로 이식한다. 기존 base는 완료 전까지 유지한다. docs/production-deck-columns-20261212.md
 # 열: cpp(저장소 기준 경로)	csharp(dotnetpj/src 기준 경로)	base(이식·재대조를 마친 cpppj 커밋)	status
 # status: L1(원본 fixture 대조, 세션 미연결) / session(세션 연결) / port(새 경로 직역 이식) / retire(대체 예정)
 # base 이후 cpp 파일이 바뀌면 --ports 가 경고한다. 재대조를 마친 뒤 --ports-reflect 로 base 를 올린다. 기대값을 C# 결과로 바꾸지 않는다.
