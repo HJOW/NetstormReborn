@@ -20,6 +20,7 @@ const testRemoteView=process.env.NETSTORM_LAN_TEST_REMOTE_VIEW==='1'; // 미니�
 const constructionChoice=process.env.NETSTORM_LAN_TEST_CONSTRUCTION; // 선택한 검사에서만 실제 사제 건설 메뉴와 배치를 사용한다.
 const testConstruction=constructionChoice==='1'||constructionChoice==='temple'||constructionChoice==='altar'||constructionChoice==='both';
 const testProduction=process.env.NETSTORM_LAN_TEST_PRODUCTION==='1'; // 신전·작업장과 실제 생산 메뉴의 선택적 검사다.
+const traceProduction=process.env.NETSTORM_LAN_TRACE_PRODUCTION==='1'; // 요청한 경우 실제 공장 입력의 생산 재계산을 별도로 관측한다.
 const testProductionPlacement=process.env.NETSTORM_LAN_TEST_PRODUCTION_PLACEMENT==='1'; // 생산 패널의 실제 항목을 지형에 배치한다.
 const testProductionPeer=process.env.NETSTORM_LAN_TEST_PRODUCTION_PEER==='1'; // 양쪽 참가자가 각각 건설·생산·배치를 수행한다.
 const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실제 렌더러의 제한된 로컬 이름 IPC를 읽는다.
@@ -31,6 +32,7 @@ const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
+if(traceProduction&&!testProduction&&!testConstruction)throw new Error('공장 생산 관측은 실제 건설 검사가 필요합니다.');
 if(testProductionPeer&&!testProductionPlacement)throw new Error('피어 생산 검사는 생산물 배치 검사가 필요합니다.');
 if(testHealPatient&&!testSpell)throw new Error('치유 대상 검사는 주문 시전 검사가 필요합니다.');
 if(fs.existsSync(output))throw new Error('새 대기실 결과 폴더가 필요합니다.');fs.mkdirSync(output,{recursive:true});
@@ -139,6 +141,21 @@ async function castPreparedSpell(source,target,owner){
 async function productionStock(page,type){return page.evaluate((type)=>{const app=window.netstorm,root=app._clientGump,panel=root.node(app._campaignProduction.ui.node().teleport),pool=app._campaignWorld.session().core().pool,result=[];
     // 생산 패널의 자식마다 원본 Form의 종류와 대기 상태를 확인한다.
     for(let token=panel.child;token;token=root.node(token).next){const content=root.node(token).content;if(!content)continue;const raw=pool.slot(content),kind=raw[18]|(raw[19]<<8),flags=raw[20]|(raw[21]<<8);if(kind===type)result.push({token,content,flags});}return result;},type);}
+// 실제 배치된 공장과 종속 원시 입력을 복사하고 같은 제품 생산 재계산을 한 번 호출한다.
+async function observeProductionRefresh(app,owner,stage){
+    const observed=await app.page.evaluate((owner)=>{const app=window.netstorm,session=app._campaignWorld.session(),production=session.production(),core=session.core(),storage=app._surfaceStorage,book=storage.postPopState.currentFactories(),ids=book.storage().slice(0,book.readCount()),hex=bytes=>Array.from(bytes,byte=>byte.toString(16).padStart(2,'0')).join(''),factories=[];
+        // 실제 공장 목록과 각 공장의 현재 종속 연결을 순서대로 복사한다.
+        for(const sid of ids){const raw=core.pool.slot(sid),contents=[],seen=new Set();let next=raw[6]|raw[7]<<8;
+            // 손상된 순환은 관측에서 정상 입력으로 숨기지 않는다.
+            while(next){if(seen.has(next)||seen.size>=512)throw new Error('생산 관측의 종속 순환');seen.add(next);const child=core.pool.slot(next);contents.push({sid:next,raw:hex(child)});next=child[4]|child[5]<<8;}
+            const type=core.types[raw[10]];factories.push({sid,raw:hex(raw),type:{name:type.name,flags1:type.flags1>>>0,flags2:type.flags2>>>0},contents});}
+        const token=production.deck.get(owner),before=hex(production.deck.bytes(token)),fullDeck=app._clientGameplay.fullDeck().value,config=app._gameData.readInt('getTeleportTechFree',0).value,fort=storage.ownerMode.fort,battle=storage.ownerMode.battle,randomBefore=app._clientRandom.game.state,allowedTypes=new Set([133]);
+        // 실제 내용물 TYPE의 현재 허용 상태도 같은 생산 장치에서 읽는다.
+        for(const factory of factories)for(const item of factory.contents){const raw=Uint8Array.from(item.raw.match(/../gu),value=>parseInt(value,16));if(raw[10]===6)allowedTypes.add(raw[18]|raw[19]<<8);}
+        const allowed=Array.from(allowedTypes,type=>({type,value:production.allowed(type)}));
+        production.refresh(owner);return{owner,fort,battle,fullDeck,config,allowed,factories,before,after:hex(production.deck.bytes(token)),randomBefore,randomAfter:app._clientRandom.game.state};},owner);
+    assert.ok(observed.factories.length,'실제 공장 목록 관측 누락');assert.equal(observed.before.length,704);assert.equal(observed.after.length,704);report.stages.push({name:'production-refresh-input',app:app.name,stage,...observed});return observed;
+}
 // 실제 사제 메뉴에서 신전이나 제단을 들고 유효한 땅을 눌러 양쪽 전투 World의 배치를 관찰한다.
 async function buildAltar(source,target,owner,kind=constructionChoice==='altar'?'altar':'temple'){
     await viewRemotePriest(source,owner);await viewRemotePriest(target,owner);await source.page.bringToFront();
@@ -262,8 +279,8 @@ try{
         for(const app of [host,peer]){const value=await app.page.evaluate(hostname=>{const app=window.netstorm,parse=(name)=>Array.from(app.platform.extensions.invoke('network.parsePlayerAddress',()=>{throw new Error('로컬 이름 확장 없음');},app,'tcp,'+name+':6800',0).subarray(0,8));return{localhost:parse('localhost'),hostname:parse(hostname),missing:parse('unknown-local-name-invalid')};},os.hostname());assert.deepEqual(value.localhost,[2,0,26,144,127,0,0,1]);assert.deepEqual(value.missing,[2,0,26,144,0,0,0,0]);assert.ok(value.hostname.slice(4).some(Boolean),'현재 PC의 로컬 IPv4');report.stages.push({name:'local-name',app:app.name,...value});}
     }
     if(testMovement){await movePriest(host,peer,states[0].owner);await movePriest(peer,host,states[1].owner);} // 상태 주입 없이 양쪽 실제 사용자 입력을 각각 전송한다.
-    if(testConstruction||testProduction){await buildAltar(host,peer,states[0].owner);if(constructionChoice==='both')await buildAltar(peer,host,states[1].owner);} // 실제 사제 메뉴·배치 입력만 사용한다.
-    if(testProduction){const workshop=await buildAltar(host,peer,states[0].owner,'workshop'),type=await produceFromWorkshop(host,workshop,states[0].owner);if(testProductionPlacement)await placeProduction(host,peer,states[0].owner,type);}
+    if(testConstruction||testProduction){await buildAltar(host,peer,states[0].owner);if(traceProduction)await observeProductionRefresh(host,states[0].owner,'temple');if(constructionChoice==='both')await buildAltar(peer,host,states[1].owner);} // 실제 사제 메뉴·배치 입력만 사용한다.
+    if(testProduction){const workshop=await buildAltar(host,peer,states[0].owner,'workshop');if(traceProduction)await observeProductionRefresh(host,states[0].owner,'workshop');const type=await produceFromWorkshop(host,workshop,states[0].owner);if(traceProduction)await observeProductionRefresh(host,states[0].owner,'produced');if(testProductionPlacement)await placeProduction(host,peer,states[0].owner,type);}
     if(testProductionPeer){if(constructionChoice!=='both')await buildAltar(peer,host,states[1].owner);const workshop=await buildAltar(peer,host,states[1].owner,'workshop'),type=await produceFromWorkshop(peer,workshop,states[1].owner);await placeProduction(peer,host,states[1].owner,type);}
     for(const app of [host,peer]){const file=path.join(app.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976);app.savedBytes=fs.statSync(file).size;} // 각 사용자 저장 파일의 실제 크기를 확인한다.
     if(testTakeover){

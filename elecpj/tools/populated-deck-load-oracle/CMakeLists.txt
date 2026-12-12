@@ -25,3 +25,11 @@ target_include_directories(production-refresh-oracle PRIVATE "${NETSTORM_REPO}/c
 target_link_directories(production-refresh-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
 target_link_libraries(production-refresh-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
 add_custom_command(TARGET production-refresh-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:production-refresh-oracle>/NetstormSmacker.dll")
+# 실제 Factory와 종속 원시 입력을 같은 C++ 생산 부모에 전달한다.
+add_executable(factory-production-oracle factory-production-main.cpp)
+target_compile_features(factory-production-oracle PRIVATE cxx_std_20)
+target_compile_options(factory-production-oracle PRIVATE /utf-8 /W4)
+target_include_directories(factory-production-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(factory-production-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(factory-production-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET factory-production-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:factory-production-oracle>/NetstormSmacker.dll")
