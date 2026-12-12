@@ -1133,6 +1133,35 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
+    /// <summary>수집자 드롭 효과음 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.004에서 R6-live4c37 b1 효과음 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2897행의 collectors dropSound 조립이다.
+    /// 같은 세션 사운드 서비스 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void CollectorDropSoundBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindAiCollectorDropSound(null!));
+        session.BindAiCollectorDropSound(() => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindAiCollectorDropSound(() => { }));
+    }
+
+    /// <summary>수집자 드롭 효과음 재생은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 장치에 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.004에서 R6-live4c37 b1 효과음 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2897행의 collectors dropSound 조립이다.
+    /// 배치 통지 갈고리와 같은 세션 사운드 서비스 진입점을 공유하므로 전개 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void CollectorDropSoundPlayUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.PlayAiCollectorDropSound());
+        Assert.Contains("효과음", error.Message);
+        int sounded = 0;
+        session.BindAiCollectorDropSound(() => sounded++);
+        session.PlayAiCollectorDropSound();
+        Assert.Equal(1, sounded);
+    }
+
     /// <summary>제단이 적을 품지 않으면 사제 대상 이동은 희생 0으로 실제 이동 본체의 접근 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.980에서 R6-live4c13 사제 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3012~3013행의 priest 조립이다.

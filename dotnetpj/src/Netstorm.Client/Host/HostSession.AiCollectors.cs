@@ -11,6 +11,31 @@ public sealed partial class HostSession
     /// <summary>조립된 수집자 본체를 빌려준다. 조립 전에는 명시 오류다.</summary>
     public RawAiCollectors AiCollectors => _aiCollectors ?? throw new InvalidOperationException("AI 수집자 미연결");
 
+    /// <summary>같은 세션 사운드 서비스의 수집자 드롭 효과음 요청 장치다. 바인딩 전에는 null이며 실제 장면·전역 소리 본체는 Game 계층에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.004에서 R6-live4c37 b1 효과음 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2897행의 collectors dropSound 조립이다.</remarks>
+    private Action? _aiCollectorDropSound;
+
+    /// <summary>같은 세션 사운드 서비스의 수집자 드롭 효과음 요청기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="sound">같은 전역 소리에 droppiece.wav를 재생하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.004에서 R6-live4c37 b1 효과음 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2897행의 collectors dropSound 조립이다. 실제 장면 소리 본체 연결은 Game 후속에서 잇는다.</remarks>
+    public void BindAiCollectorDropSound(Action sound)
+    {
+        ArgumentNullException.ThrowIfNull(sound);
+        if (_aiCollectorDropSound is not null)
+        {
+            throw new InvalidOperationException("AI 수집자 효과음 장치 중복 연결");
+        }
+
+        _aiCollectorDropSound = sound;
+    }
+
+    /// <summary>같은 세션 사운드 서비스로 수집자 드롭 효과음을 재생한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <remarks>2026-12-13 2.004에서 R6-live4c37 b1 효과음 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2897행의 collectors dropSound 조립이다. 배치 통지 갈고리와 검사가 같은 진입점을 공유하며 실제 장면 소리 본체 연결은 Game 후속에서 잇는다.</remarks>
+    public void PlayAiCollectorDropSound()
+    {
+        (_aiCollectorDropSound ?? throw new InvalidOperationException("AI 수집자 효과음 미연결(R6)"))();
+    }
+
     /// <summary>원문 4922e0의 진단 뒤 같은 실제 Player 활성/flags22·사제 owner 상태를 읽는다. 범위 밖은 원문과 같이 거짓으로 빠져 비행 선택을 건너뛴다.</summary>
     /// <param name="owner">조회할 소유자 번호다.</param>
     /// <returns>적 사제가 있으면 참이다.</returns>
@@ -29,7 +54,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 생산 조회·HP·로그 장치를 수집자 하위 여덟 갈고리에 연결한다.</summary>
     /// <remarks>2026-11-25 R4-5b 수집자 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp의 수집자 AiCollectorsHooks 조립이다.
-    /// 2026-12-10 1.965에서 R6-live4 b1 결선으로 구매 비교·참여 상태·배치 검사를 실제 장치에 연결했다. 생산 배치는 전개 본체를 거쳐 R11 송신·R6 로컬 갈래에서 명시 거부한다. 효과음은 R6에 둔다.</remarks>
+    /// 2026-12-10 1.965에서 R6-live4 b1 결선으로 구매 비교·참여 상태·배치 검사를 실제 장치에 연결했다. 생산 배치는 전개 본체를 거쳐 R11 송신·R6 로컬 갈래에서 명시 거부한다. 효과음은 2026-12-13 2.004에서 같은 세션 사운드 서비스 바인딩에 이었고 실제 장면 소리 본체는 Game 후속에서 잇는다.</remarks>
     private void BuildAiCollectorsDevice(IReadOnlyList<OriginalTypeRecord> types, RawAiStrategySetup strategy)
     {
         if (_aiCollectors is not null)
@@ -54,7 +79,7 @@ public sealed partial class HostSession
                 MayPlace = query => MayPlaceMissionFortGameplay(query),
                 Deploy = (token, type, x, y, argument, direction) => AiDeployment.Place(token, type, x, y, argument, direction),
                 Log = (brain, type, x, y) => _aiRuntimeLogs.Add(brain + ":collector:" + type + ":" + x + "," + y),
-                DropSound = () => throw new InvalidOperationException("AI 수집자 효과음 미연결(R6)"),
+                DropSound = () => PlayAiCollectorDropSound(),
             });
     }
 
