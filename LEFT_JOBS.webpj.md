@@ -134,7 +134,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **E2136:** 기존 격리 편집 맵의 사제 우클릭 `Construct` 메뉴를 확인했다. 건물 건설·저장 재열기는 남고 유닛·다리는 배치하지 않았다([근거](docs/elecpj-editor-building-menu-2136-20261212.md)).
 
-### 0.1 현재 값 (2026-12-12 E2136)
+**E2137:** 기존 사제로 Wind Temple을 실제 완공하고 Save as·편집 목록 재열기에서 같은 소유자·좌표를 확인했다. 유닛·다리 배치는 하지 않았다([근거](docs/elecpj-editor-temple-save-2137-20261212.md)).
+
+### 0.1 현재 값 (2026-12-12 E2137)
 
 **현재 위치(2026-12-12 E2080, 작업 진행 중).** 웹 생산 덱과 Electron 편집·일반 실제 창 검증을 완료하고 단독 로그인 오류를 수정했다. Electron 전체 복원 i3a2d2b의 실제 단일 저장 항목과 변환표·두 항목 부분 대조를 마쳤고 전체 장면·비항등 변환과 재계산 비교가 남는다. 지난 정리(E1905) 뒤 E1906~E2051 146단위를 진행했고 묶음은 2절 표 끝의 일곱 행이다: 길게 눌러 오른쪽 클릭 WB-LPRC-1~3·EL-LPRC-1·2a(E1906~E1924), Native 건설·Carrier 장기 결선 `EL-9e3c1i3a2b`·`i3a2c`(E1925~E1975), 한 프로세스 두/세 Native Client 비교와 복구 자료 CPP 교차(E1976~E1990), 실제 두 Electron 창 LAN Start·전투·재접속(E1991~E2004·E2014~E2020), 세 Client 동일 조건 C++ 부분 대조 `i3a2d2`(E2005~E2048), 로컬 MCP EL-7(E2021~E2028), 생산 덱 E2050과 정기 회귀 단위. 단위별 완료 문단과 검증 수치 원문은 [E2051 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261212-through-wb04-e2051)에 있다. 재개 순서는 [다음 작업](#next)이다.
 
@@ -159,9 +161,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2135 | 3,312/3,312 | 208,663.3846ms·실패/취소/skip/todo0. 비회귀 작업 1/3(E2136). |
-| 웹 Node26 E2133, v26.13.0 | 7,344/7,344 | 160,884.3767ms·실패/취소/skip/todo0. 비회귀 작업 2/4(E2134·E2136). |
-| 웹 Node22 E2130, v22.23.5 | 7,344/7,344 | 208,095.331ms·실패/취소/skip/todo0. 비회귀 작업 4/8(E2131·E2132·E2134·E2136). |
+| Electron 전체 E2135 | 3,312/3,312 | 208,663.3846ms·실패/취소/skip/todo0. 비회귀 작업 2/3(E2136·E2137). |
+| 웹 Node26 E2133, v26.13.0 | 7,344/7,344 | 160,884.3767ms·실패/취소/skip/todo0. 비회귀 작업 3/4(E2134·E2136·E2137). |
+| 웹 Node22 E2130, v22.23.5 | 7,344/7,344 | 208,095.331ms·실패/취소/skip/todo0. 비회귀 작업 5/8(E2131·E2132·E2134·E2136·E2137). |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E1906~E2050 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2051 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261212-through-wb04-e2051) 0.1 표 | — |
 
@@ -650,7 +652,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - 완료: EL-8b3a 진입·종료 — EL-8b3a1 보통 기존/신규 진입·종료(E1585·E1588·E1592) · EL-8b3a2 선택된 특별 복귀(EL-8b3a2a checkpoint 삭제 E1593 · EL-8b3a2b 최근 저장 질문/재접속: EL-8b3a2b1 DelStateFile E1594·EL-8b3a2b2 질문 UI E1595/자동 표시·창 수명 E1596/EL-8b3a2b2c Yes 재접속 개발 E2018·배포 E2020 · EL-8b3a2c 결과 음악/잠금·결과별 삭제 c1 E1626·c2 LAN 복구 거래 `deleteLanRecoveryCheckpoint` E1870 · EL-8b3a2d 다른 Fort 이어 설치 E1627~E1628 · EL-8b3a2e Guide·제목42 E1629~E1631 · EL-8b3a2f 결과 Fort 안내 `MoveDialog,br` 배치 E2012). [복귀](docs/elecpj-editor-main-menu-exit-20261202.md) · [시작 질문](docs/elecpj-startup-question-product-20261202.md) · [이어 설치](docs/elecpj-editor-continuation-1628-20261203.md) · [Guide](docs/elecpj-guide-product-1630-20261203.md) · [결과 음악](docs/elecpj-native-result-music-1626-20261203.md) · [삭제 거래](docs/elecpj-saved-state-delete-transaction-1870-20261209.md) · [MoveDialog](docs/elecpj-return-move-dialog-2012-20261212.md) · [Yes 배포](docs/elecpj-packaged-resume-2020-20261212.md)
       - [ ] EL-8b3b 편집 입력 — 편집 모드·팔레트·입력 큐 연결. 완료 기준: 같은 Session의 편집 입력 처리 검사.
         - 연결됨: 같은 World 입력/커서·팔레트 후처리(E1583)·메뉴막대 명령(E1590)·DelStateFile 같은 큐(E1594)·일반/Ctrl 좌클릭(E1598)·우클릭 객체 메뉴(E1599), 완료 EL-8b3b1 객체 취득·이동·배치(E1608~E1609; 실제 F8 취득/배치와 Save as 재열기 보존, [입력](docs/elecpj-editor-object-input-1609-20261202.md)).
-        - [ ] EL-8b3b2 편집 중 건설·생산 배치 — 원본 편집 안내(`originals/d/Lg.english` ‘Using the Editor’: 사제로 신전을 짓고 왼쪽 열 유닛·간헐천·주문을 배치)의 건설 입력이 같은 편집 Session에서 동작하고 Save as 재열기로 보존되는지 확인한다. E2136에서 기존 사제의 Construct 메뉴만 확인했다([근거](docs/elecpj-editor-building-menu-2136-20261212.md)). 완료 기준: 해당 건설·배치와 저장 재열기 기록(이미 확인한 단위가 있으면 근거 문서를 지정해 닫는다). 2026-12-12 사용자 지시에 따라 편집기 유닛·다리 배치 시험은 사용자가 직접 확인한다. 나머지 건물·다른 요소 검사는 계속한다.
+        - [ ] EL-8b3b2 편집 중 건설·생산 배치 — 원본 편집 안내(`originals/d/Lg.english` ‘Using the Editor’)의 편집 Session 입력과 Save as 재열기를 확인한다. E2137에서 기존 사제의 신전 건설·저장 재열기는 완료했다([근거](docs/elecpj-editor-temple-save-2137-20261212.md)). 간헐천·주문 등 허용된 다른 요소는 남는다. 2026-12-12 사용자 지시에 따라 편집기 유닛·다리 배치 시험은 사용자가 직접 확인한다.
     - [ ] EL-8b4 섬·다리 조작 — Editor island UI/bitmap/drag/layout·RawIslandAdd/Placement·RawBridgeEditor. 완료 기준: 실제 새 맵의 섬/다리 배치·이동·삭제 검사.
       - 완료: 다리 품질·일반/Ctrl 좌클릭·우클릭·owner·Destroy(E1597~E1601) · EL-8b4b 개별 다리/편집 포인터·다리 외 TYPE(E1607; 실제12TYPE 메뉴·owner/삭제·저장 재열기) · EL-8b4c 섬 창/그림·드래그/드롭·추가 섬 저장·개별 지형 삭제(E1610·E1612~E1618; 섬 전체 이동/삭제는 원본에 없어 제외, 사용자 확인). [품질](docs/elecpj-editor-bridge-quality-20261202.md) · [Destroy](docs/elecpj-editor-destroy-20261202.md) · [객체 메뉴](docs/elecpj-editor-object-menus-1607-20261202.md) · [드롭](docs/elecpj-editor-island-drop-1616-20261203.md) · [저장](docs/elecpj-editor-island-save-1617-20261203.md) · [지형](docs/elecpj-editor-terrain-deletion-1618-20261203.md)
       - [x] EL-8b4d 새 맵 조작 확인(E2076) — 이름 창으로 만든 새 맵에 섬을 놓고 거주 구역을 F8 이동·Save as 재열기·우클릭 삭제·Save as 재열기했다. 삭제 뒤에도 지형과 사제 저장 좌표를 보존한 실제 창 2/2다. [근거](docs/elecpj-new-map-delete-2076-20261212.md)

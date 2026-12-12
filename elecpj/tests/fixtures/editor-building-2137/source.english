@@ -1,0 +1,16 @@
+﻿[Header]
+missionType="Tutorial"
+missionNumber=1
+tutorialNumber=0
+title="LiveObjectMap"
+myStartMoney=5000
+myTech="all"
+moreGeysers=0
+
+[Options]
+
+[A.]
+<h2>LiveObjectMap</h2>
+$Button=Go!,DoNothing,0
+
+[END]
