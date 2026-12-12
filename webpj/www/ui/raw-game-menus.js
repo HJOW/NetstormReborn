@@ -97,6 +97,8 @@ export class RawGameMenus {
             for (const size of resolutions) this.#check(size.checked, this.#text(size.label), C.tell, `SETSIZE(${size.width},${size.height})`); // 표시 크기와 현재 체크를 그대로 전달한다.
             need(hooks.submenu, '게임 메뉴의 하위 작성 연결 누락')(this.#text('Resolution'), hooks.take(), 1, 0);
         }
+        // 호스트가 제공한 선택 행만 같은 Tell 명령과 비활성 상태로 표시한다.
+        for (const option of hooks.hostOptions?.() ?? []) this.#check(option.checked, this.#text(option.label), C.tell, option.target, option.enabled === false ? 0 : 1);
         // 언어(Language) 하위 메뉴다. 항목 이름은 각 언어 자신의 표기이며 선택은 Tell 대상 `Patch1101.SetLanguage(n)` 으로 가서 앱이 설정에 쓰고 다시 불러 적용한다(cpppj 6차 한국어). 장치가 없으면 만들지 않는다. (2026-11-20 WB04-E1095)
         if (typeof hooks.languages === 'function') {
             hooks.vertical();

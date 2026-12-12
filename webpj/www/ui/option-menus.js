@@ -71,11 +71,13 @@ function joinGroups(groups) {
 // Options 펼침 메뉴의 항목 정의를 만든다. settings 는 Settings(platform/settings.js)이다.
 // includeAll 이 참이면 원본 항목(Direct Draw·Resolution·Pause·Pass Server Diagnostic)도 만든다. 원본 메인 메뉴 상태: 서버 진단 미통과, 일시정지 아님. (2026-10-29 WB03-F)
 // resolutions는 실제 표시 제공자의 선택 목록이다. 기본 빈 목록은 웹의 기존 메뉴를 유지한다.
-export function buildOptionsItems(settings, { includeAll = false, language = 'english', resolutions = [], screenMode = null } = {}) {
+export function buildOptionsItems(settings, { includeAll = false, language = 'english', resolutions = [], screenMode = null, hostOptions = [] } = {}) {
     return joinGroups([
         // 호스트가 실제 전체화면 장치를 제공할 때만 현재 모드에 맞는 행을 만든다.
         screenMode ? [text(screenMode.fullScreen ? 'Window Mode' : 'Direct Draw / Full Screen', 'Tell', screenMode.fullScreen ? 'Patch1101.WindowMode' : 'DirectDrawManager')] : [],
         resolutions.length ? [{ kind: 'submenu', label: 'Resolution', items: resolutions.map((size) => check(size.label, size.checked, 'Tell', `SETSIZE(${size.width},${size.height})`)) }] : [],
+        // 호스트가 실제로 제공한 선택 행만 추가하며 기본 웹의 목록은 바꾸지 않는다.
+        hostOptions.map((option) => ({ ...check(option.label, option.checked, 'Tell', option.target), enabled: option.enabled !== false })),
         includeAll ? [text('Direct Draw / Full Screen', 'Tell', 'DirectDrawManager'), { kind: 'submenu', label: 'Resolution', items: resolutionItems() }] : [{ kind: 'submenu', label: 'Language', items: languageItems(language) }, { kind: 'submenu', label: 'Frame Output', items: frameQualityItems() }, { kind: 'submenu', label: 'Difficulty', items: difficultyItems(settings) }],
         [
             toggle(settings, 'sound', 'Sound On'),

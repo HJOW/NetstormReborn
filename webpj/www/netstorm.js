@@ -1957,6 +1957,8 @@ export class Netstorm {
             canQuit: () => this._canQuit(),
             resolutions: () => this._displayResolutions(),
             screenMode: () => this._hostScreenMode(),
+            // 웹은 빈 목록이며 호스트가 제공한 선택 항목만 게임 Options에 전달한다.
+            hostOptions: () => this.platform.extensions.invoke('presentation.options', () => [], this),
             enabled: (code) => WIRED_MENU_COMMANDS.has(code >>> 0) || (this._canQuit() && [0x02000001, 0x02000094].includes(code >>> 0)), configEnabled: () => true, storeText: (value) => this._clientChatWindows.store(value),
             about: () => this._resources.translate('About'), technicalHelp: () => 0, width: () => this._layout.logicalWidth,
         };
@@ -3205,7 +3207,7 @@ export class Netstorm {
     _openPopup(target, point) {
         if (!this._mainMenu || !this._resources || !this._settings) return false;
         // 원본 비교 모드는 웹이 빼는 원본 항목도 만든다. Technical Help 는 원본 가용성 판정대로 비활성이다(웹에는 기술 도움말 프로그램이 없음). (2026-11-07 WB02-H)
-        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison, technicalHelpAvailable: false, language: this._gameData?.language ?? this.options.language, resolutions: this._displayResolutions(), screenMode: this._hostScreenMode() });
+        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison, technicalHelpAvailable: false, language: this._gameData?.language ?? this.options.language, resolutions: this._displayResolutions(), screenMode: this._hostScreenMode(), hostOptions: target === 'options' ? this.platform.extensions.invoke('presentation.options', () => [], this) : [] });
         if (!items) {
             console.warn(`Netstorm: 알 수 없는 펼침 메뉴 '${target}' 입니다.`);
             return false;
@@ -3397,6 +3399,8 @@ export class Netstorm {
             if (!resetArmed) { console.warn('Netstorm: 확인 창을 거치지 않은 Reset All 확정은 무시합니다.'); return false; }
             this._resetAll(); return true;
         }
+        // 호스트가 제공한 선택 명령만 소비하며 웹에서는 기존 Tell 경로로 이어진다.
+        if (this.platform.extensions.invoke('presentation.optionTell', () => false, this, String(name))) return true;
         if (resetTarget === MOD_PANEL_TARGET.toLowerCase()) return this._openModPanel();
         if (resetTarget === SETTINGS_LOAD_TARGET.toLowerCase()) return this._openSettingsTransfer('load');
         if (resetTarget === SETTINGS_COPY_TARGET.toLowerCase()) return this._openSettingsTransfer('copy');

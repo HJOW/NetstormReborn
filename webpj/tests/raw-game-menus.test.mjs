@@ -80,6 +80,14 @@ test('Options의 호스트 해상도는 현재 체크와 원문 SETSIZE 명령�
     assert.equal(options.menus.at(-1)[0].label, 'Resolution');
 });
 
+test('Options의 호스트 선택은 기존 Tell과 체크·비활성 상태로 전달한다', () => {
+    const globals = { 0x5c85a4: 0, 0x594fbc: 1, 0x594fa4: 1, 0x594fb8: 0, 0x594fc8: 0, 0x5c7b14: 1, 0x531900: 3, 0x531904: 5, 0x55b4b0: 0 };
+    const options = recorder(globals); options.hooks.hostOptions = () => [{ label: '호스트 선택', checked: true, enabled: false, target: 'Host.Option(0)' }];
+    new RawGameMenus(options.hooks).options();
+    assert.deepEqual(options.menus.at(-1).find(row => row.label === '호스트 선택'), { label: '호스트 선택', code: gameMenuCommandValue(0x542948), parameter: 'Host.Option(0)', check: 1, enabled: 0 });
+    const regular = recorder(globals); new RawGameMenus(regular.hooks).options(); assert.equal(regular.menus.at(-1).some(row => row.label === '호스트 선택'), false);
+});
+
 test('Options의 웹 관리 행은 실제 Tell 명령을 사용하며 호스트가 제공할 때만 붙는다', () => {
     const globals = { 0x5c85a4: 0, 0x594fbc: 1, 0x594fa4: 1, 0x594fb8: 0, 0x594fc8: 0, 0x5c7b14: 1, 0x531900: 3, 0x531904: 5, 0x55b4b0: 0 };
     const options = recorder(globals); options.hooks.modMenuLabel = () => '모드 관리';
