@@ -24,5 +24,5 @@ test('미지원·초기 읽기 오류와 표시 오류는 기존 화면을 보�
     const failedRead = new ElectronUpscaleController({}, { read: () => { throw new Error('읽기'); }, write: () => {}, report: () => { reports++; throw new Error('진단'); } });
     assert.equal(failedRead.selected, false); assert.equal(reports, 1); failedRead.release();
     const failedDraw = new ElectronUpscaleController({}, { read: () => true, write: () => {}, report: () => { reports++; }, create: () => ({ render: () => { throw new Error('GPU'); }, dispose: () => {} }) });
-    assert.equal(failedDraw.present(context, source, layout), false); assert.equal(failedDraw.selected, false); assert.equal(failedDraw.state, 'failed'); assert.equal(reports, 2); failedDraw.release();
+    assert.equal(failedDraw.present(context, source, layout), false); assert.equal(failedDraw.selected, false); assert.equal(failedDraw.requested, true); assert.equal(failedDraw.state, 'failed'); assert.equal(reports, 2); failedDraw.release();
 });
