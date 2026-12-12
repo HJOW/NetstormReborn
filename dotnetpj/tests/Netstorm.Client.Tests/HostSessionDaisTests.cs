@@ -88,6 +88,19 @@ public sealed class HostSessionDaisTests
         return sid;
     }
 
+    /// <summary>룬 부모 슬롯을 할당하고 가상표·타입을 채운다. 2.039에서 추가했다.</summary>
+    /// <param name="session">룬 장치가 연결된 세션이다.</param>
+    /// <returns>채운 룬 부모 번호다.</returns>
+    private static int PrepareRuneSid(HostSession session)
+    {
+        int sid = session.Pool.Allocate(SidAllocation.Client);
+        Span<byte> raw = session.Pool.AllocatedBytes(sid);
+        raw.Fill(0);
+        Put(raw, 0, 0x005075d8u);
+        raw[RawSidPool.TypeOffset] = 166;
+        return sid;
+    }
+
     /// <summary>Dais 비정기 사건을 세션 처리기로 보내면 그대로 돌려준다.</summary>
     [Fact]
     public void DaisRegularRoutesNonRitualEventThroughSession()
@@ -875,5 +888,29 @@ public sealed class HostSessionDaisTests
         session.PlayerRecords[180 + 0x50] |= 0x22;
         session.PriestState.Priests.GetOwnerState()[1] = 0;
         Assert.False(session.MissionPriestDead(1));
+    }
+
+    /// <summary>룬 후처리는 같은 owner Dais를 찾으면 건설 진행 본체에서 멈춘다.</summary>
+    /// <remarks>2026-12-13 2.039에서 R4-4 잔여 연결 룬 건설 시작 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 93행의 rune startConstruction 조립이다.
+    /// flags 2의 룬 후처리 가상 분배가 소유 Dais 조회·건설 시간(제단 없어 10초)을 거쳐 진행 본체 관문에서 멈춤을 고정한다. 진행 본체 설치는 적재 장면에서 잇는다.
+    /// Dais는 후처리 분배 대상이 아니라 Pop으로 등록할 수 없으므로, 찾기가 읽는 공간 해시에만 RawSquidPopParent.Run의 버킷 연결과 같은 방식으로 직접 등록한다.</remarks>
+    [Fact]
+    public void DaisRunePostPopNeedsConstructionProgress()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int dais = PrepareDaisSid(session);
+        Span<byte> draw = session.Pool.AllocatedBytes(dais);
+        BinaryPrimitives.WriteSingleLittleEndian(draw[14..], 128f);
+        BinaryPrimitives.WriteSingleLittleEndian(draw[18..], 128f);
+        ref ushort head = ref session.TerrainPopHash!.Bucket(0, 128f, 128f);
+        BinaryPrimitives.WriteUInt16LittleEndian(draw[4..], head);
+        head = unchecked((ushort)dais);
+        int rune = PrepareRuneSid(session);
+        Span<byte> rraw = session.Pool.AllocatedBytes(rune);
+        BinaryPrimitives.WriteSingleLittleEndian(rraw[14..], 128f);
+        BinaryPrimitives.WriteSingleLittleEndian(rraw[18..], 128f);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TerrainPostPop.PostPopVirtual(rune, 2));
+        Assert.Contains("건설 진행", error.Message);
     }
 }

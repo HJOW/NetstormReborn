@@ -240,6 +240,56 @@ public sealed class HostSessionMissionFortBuilderTests
     /// <param name="value">쓸 값이다.</param>
     private static void Put(Span<byte> bytes, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(bytes[offset..], value);
 
+    /// <summary>룬 부모 슬롯을 할당하고 가상표·타입을 채운다. 2.039에서 추가했다.</summary>
+    /// <param name="session">룬 장치가 연결된 세션이다.</param>
+    /// <returns>채운 룬 부모 번호다.</returns>
+    private static int PrepareRuneSid(HostSession session)
+    {
+        int sid = session.Pool.Allocate(SidAllocation.Client);
+        Span<byte> raw = session.Pool.AllocatedBytes(sid);
+        raw.Fill(0);
+        Put(raw, 0, 0x005075d8u);
+        raw[RawSidPool.TypeOffset] = 166;
+        return sid;
+    }
+
+    /// <summary>적재 사슬의 룬 후처리는 소유 Dais의 건설을 시작한다.</summary>
+    /// <remarks>2026-12-13 2.039에서 R4-4 잔여 연결 룬 건설 시작용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 93행의 rune startConstruction 조립이다.
+    /// flags 2의 룬 후처리 가상 분배가 소유 Dais 조회·건설 시간(제단 없어 10초) 뒤 같은 진행 본체의 건설 프로세스를 부모에 부착함을 고정한다. 표시 캡처는 검사 대역의 8×8 예비로 대신한다.
+    /// Dais는 후처리 분배 대상이 아니라 Pop으로 등록할 수 없으므로, 찾기가 읽는 공간 해시에만 RawSquidPopParent.Run의 버킷 연결과 같은 방식으로 직접 등록한다.</remarks>
+    [Fact]
+    public void BuilderDamageChainStartsRuneConstruction()
+    {
+        (HostSession session, ClientSurfaceGlobals surface, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, _) = BuildBuilderScene();
+        MissionFortBuildingHooks doubles = BuildingDoubles();
+        doubles.ConstructionVisual.Capture = _ => new ConstructionVisualImage { Width = 8, Height = 8, HotspotX = 4, HotspotY = 4, Pixels = new byte[64] };
+        session.BuildMissionFortBuildingDevices(doubles);
+        BuildMotionChain(session, surface, types, definitions);
+        int dais = PrepareDaisSid(session);
+        Span<byte> draw = session.Pool.AllocatedBytes(dais);
+        BinaryPrimitives.WriteSingleLittleEndian(draw[14..], 128f);
+        BinaryPrimitives.WriteSingleLittleEndian(draw[18..], 128f);
+        ref ushort head = ref session.TerrainPopHash!.Bucket(0, 128f, 128f);
+        BinaryPrimitives.WriteUInt16LittleEndian(draw[4..], head);
+        head = unchecked((ushort)dais);
+        int rune = PrepareRuneSid(session);
+        Span<byte> rraw = session.Pool.AllocatedBytes(rune);
+        BinaryPrimitives.WriteSingleLittleEndian(rraw[14..], 128f);
+        BinaryPrimitives.WriteSingleLittleEndian(rraw[18..], 128f);
+        session.TerrainPostPop.PostPopVirtual(rune, 2);
+        bool started = false;
+        for (uint pid = 1; pid <= session.Kernel.Capacity(); pid++)
+        {
+            if (session.Kernel.Get(pid) is ConstructionProcess process && process.Parent() == rune && process.BelongsTo(session.WorldConstructionProgress))
+            {
+                started = true;
+                break;
+            }
+        }
+        Assert.True(started);
+    }
+
     /// <summary>적재 사슬의 피해 분배는 Dais 지면 사건을 HP까지 처리한다.</summary>
     /// <remarks>2026-12-13 2.037에서 R4-4 잔여 연결 Dais 자산 HP 분배용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignSession.cpp 1558~31행의 asset regular hitPoints 조립이다.
