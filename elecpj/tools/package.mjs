@@ -14,6 +14,14 @@ export const TARGETS = Object.freeze(['win32-x64', 'win32-arm64', 'linux-x64', '
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // Electron 프로젝트의 확정 경로다.
 const REPOSITORY = path.dirname(ROOT); // 자료·글꼴·원본 아이콘을 읽는 저장소 루트다.
 
+// AMD와 추가 기여자의 모든 고지가 남도록 원본 FSR 헤더 및 허가문을 배포한다.
+export function copyFsrNotices(directory) {
+    const source = path.join(REPOSITORY, 'cpppj', 'third_party', 'fsr1'), destination = path.join(directory, 'licenses', 'amd-fsr1');
+    fs.mkdirSync(destination, { recursive: true });
+    // 각 원본을 변경하거나 덮어쓰지 않고 배포 전용 폴더에 복사한다.
+    for (const name of ['LICENSE.txt', 'ffx_a.h', 'ffx_fsr1.h']) fs.copyFileSync(path.join(source, name), path.join(destination, name), fs.constants.COPYFILE_EXCL);
+}
+
 // 번들에 쓰인 도구/전이 의존성의 배포 고지를 빠뜨리지 않도록 설치된 잠금 파일 패키지의 LICENSE/NOTICE만 동봉한다.
 export function copyLicenseNotices(directory) {
     const notices = path.join(directory, 'licenses'), packages = []; fs.mkdirSync(notices, { recursive: true });
@@ -31,6 +39,7 @@ export function copyLicenseNotices(directory) {
             packages.push({ project, name: info.name, version: info.version, license: info.license ?? null, files });
         }
     }
+    copyFsrNotices(directory);
     fs.writeFileSync(path.join(notices, 'manifest.json'), JSON.stringify({ packages }, null, 2) + '\n', { flag: 'wx' });
     return packages.length;
 }
@@ -90,6 +99,10 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
 // 실제 실행 폴더의 필수 자료·아이콘·외장 글꼴과 개발 파일 비포함을 검증한다.
 export function verifyPackage(directory, platform, arch) {
     const layout = packageLayout(directory, platform), application = path.join(layout.resources, 'app');
+    // 번들에 포함되는 FSR과 모든 원본 고지가 누락·변경되지 않았는지 확인한다.
+    for (const name of ['LICENSE.txt', 'ffx_a.h', 'ffx_fsr1.h']) {
+        if (!fs.readFileSync(path.join(directory, 'licenses', 'amd-fsr1', name)).equals(fs.readFileSync(path.join(REPOSITORY, 'cpppj', 'third_party', 'fsr1', name)))) throw new Error('FSR 배포 고지가 원본과 다릅니다: ' + name);
+    }
     // 시작 목록은 설치 파일에 쓰지 않으며 배포 자료가 원본과 같은지 확인한다.
     if (!fs.readFileSync(path.join(layout.resources, 'data', 'd', '!rootservers.dat')).equals(fs.readFileSync(path.join(REPOSITORY, 'originals', 'd', '!rootservers.dat')))) throw new Error('배포 Client 시작 서버 목록 바이트가 다릅니다.');
     // 필수 실행 파일/코어/원본 자료/두 언어 글꼴이 빠지면 성공으로 보고하지 않는다.
