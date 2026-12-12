@@ -39,8 +39,9 @@ test('실제 cfg의 해상도 두 축은 원자 게시하고 다른 그룹/주�
     fs.mkdirSync(path.dirname(file)); fs.writeFileSync(file, codec.encodeOptionsText('mQdsT\r\n// keep\r\nDoneProbe="1"\r\ncurrentLanguage="korean"\r\nUnknown="yes"\r\n'));
     store.setDisplay(1280,800); assert.deepEqual(new OptionsFileStore(root, { codec }).getDisplay(), { width: 1280, height: 800 });
     const config = new Config(new ConfigRegistry()); config.loadBytes(fs.readFileSync(file), decodeOriginalText);
-    assert.equal(config.getRaw('SCREENW'), '1280'); assert.equal(config.getRaw('SCREENH'), '800'); assert.equal(config.getRaw('fsr1'), '0');
+    assert.equal(config.getRaw('SCREENW'), '1280'); assert.equal(config.getRaw('SCREENH'), '800'); assert.equal(config.getRaw('fsr1'), null);
     assert.equal(config.getRaw('DoneProbe'), '1'); assert.equal(config.getRaw('currentLanguage'), 'korean'); assert.equal(config.getRaw('Unknown'), 'yes'); assert.match(config.text,/\/\/ keep/u); config.dispose();
+    store.setUpscale(true); store.setDisplay(640,480); assert.equal(store.getUpscale(), true); // 해상도를 바꿔도 선택을 잃지 않는다.
     const before = fs.readFileSync(file), io = Object.create(fs); // 교체 실패가 두 축 일부만 게시하지 않아야 한다.
     io.renameSync = () => { throw new Error('publish failed'); };
     assert.throws(() => new OptionsFileStore(root, { codec, io }).setDisplay(640,480), /publish/);

@@ -22,6 +22,13 @@ try {
     await enterMainMenu(page);
     report.result = await page.evaluate(() => { const display = window.netstormHost.display, initial = display.readUpscale(), written = display.writeUpscale(true), reread = display.readUpscale(); return { initial, written, reread }; });
     assert.deepEqual(report.result, { initial: false, written: true, reread: true }); assert.equal(new OptionsFileStore(user).getUpscale(), true);
+    // 같은 격리 파일로 새 앱을 열어 표시 장치가 저장 선택을 복원하는지 확인한다.
+    await application.close(); application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    const reopened = await application.firstWindow(); reopened.setDefaultTimeout(90000);
+    reopened.on('pageerror', error => report.errors.push(error.stack ?? error.message)); reopened.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); }); reopened.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
+    await enterMainMenu(reopened); await reopened.waitForFunction(() => ['supported', 'failed', 'unsupported'].includes(window.netstorm?._presenter?.output?.state));
+    report.reopened = await reopened.evaluate(() => { const output = window.netstorm._presenter.output, selected = output.selected, state = output.state, changed = output.setSelected(false), persisted = window.netstormHost.display.readUpscale(); return { selected, state, changed, persisted }; });
+    assert.deepEqual(report.reopened, { selected: true, state: 'supported', changed: true, persisted: false }); assert.equal(new OptionsFileStore(user).getUpscale(), false);
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.external, []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally { if (application) await application.close(); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); console.log(JSON.stringify(report, null, 2)); }

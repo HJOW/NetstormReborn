@@ -67,11 +67,11 @@ export function readDisplayOptions(bytes) {
     finally { config.dispose(); }
 }
 
-// 두 축을 한 cfg 게시로 바꾼다. EL-6 전에는 업스케일 출력을 거부하고 CPP fsr1도0으로 맞춘다.
+// 두 축을 한 cfg 게시로 바꾼다. 고해상도는 별도 연결 전까지 거부하고 기존 확대 선택은 보존한다.
 export function writeDisplayOptions(bytes, width, height) {
     if (!supportedResolution(width, height)) throw new RangeError('지원하지 않는 화면 해상도입니다.');
     const config = configuration(bytes);
-    try { config.set('SCREENW', String(width)); config.set('SCREENH', String(height)); config.set('fsr1', '0'); return encodeOptionsText(config.text); }
+    try { config.set('SCREENW', String(width)); config.set('SCREENH', String(height)); return encodeOptionsText(config.text); }
     finally { config.dispose(); }
 }
 

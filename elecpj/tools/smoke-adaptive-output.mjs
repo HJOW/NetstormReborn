@@ -24,9 +24,9 @@ try {
         const app = window.netstorm, presenter = app._presenter, ctx = app._ctx, surface = app._surface, layout = app._layout;
         // 한 동기 호출에서 같은 색 번호 화면을 세 번 표시해 자연 애니메이션과 비교를 섞지 않는다.
         const snapshot = () => { const bytes = ctx.getImageData(0, 0, layout.canvasWidth, layout.canvasHeight).data; let hash = 2166136261; for (const byte of bytes) hash = Math.imul(hash ^ byte, 16777619) >>> 0; return { hash, png: app.canvas.toDataURL('image/png') }; };
-        app._gameData.setInt('fsr1', 0); presenter.present(ctx, surface, layout, true); const before = snapshot(), initialState = presenter.output.state, probed = presenter.output.probe(), probedImage = snapshot();
-        app._gameData.setInt('fsr1', 1); presenter.present(ctx, surface, layout, true); const enabled = snapshot(), enabledState = presenter.output.state;
-        app._gameData.setInt('fsr1', 0); presenter.present(ctx, surface, layout, true); const restored = snapshot(), finalState = presenter.output.state;
+        presenter.present(ctx, surface, layout, true); const before = snapshot(), initialState = presenter.output.state, probed = presenter.output.probe(), probedImage = snapshot();
+        presenter.output.setSelected(true); presenter.present(ctx, surface, layout, true); const enabled = snapshot(), enabledState = presenter.output.state;
+        presenter.output.setSelected(false); presenter.present(ctx, surface, layout, true); const restored = snapshot(), finalState = presenter.output.state;
         return { before, enabled, restored, initialState, probed, probedHash: probedImage.hash, enabledState, finalState, width: layout.canvasWidth, height: layout.canvasHeight, logicalWidth: surface.width, logicalHeight: surface.height };
     });
     // 큰 PNG는 각 파일에만 남기고 원래 색 화면과 끔 복귀의 해시는 별도 기록한다.
