@@ -2999,3 +2999,6 @@ cpppj/src/o/RawTutorialMissionRelease.h	Netstorm.Core/Original/RawTutorialMissio
 cpppj/src/client/TellSection.cpp	Netstorm.Client/Gump/TellSection.cs	6dd8d803ba116c37846053d8b4864ab1c03349f8	port
 cpppj/src/client/TellSection.h	Netstorm.Client/Gump/TellSection.cs	6dd8d803ba116c37846053d8b4864ab1c03349f8	port
 cpppj/src/o/TypeLoadOrder.cpp	Netstorm.Assets/TypeLoadOrder.cs	128f8b956fdf190b9bbf716c5f7a334b2c905893	port
+cpppj/src/o/RawAssetRegular.cpp	Netstorm.Core/Original/RawAssetRegular.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
+cpppj/src/o/RawAssetRegular.h	Netstorm.Core/Original/RawAssetRegular.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
+cpppj/src/o/RawAssetRegular.h	Netstorm.Core/Original/RawAssetRegular.Types.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
