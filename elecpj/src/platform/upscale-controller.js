@@ -24,6 +24,12 @@ export class ElectronUpscaleController {
     get requested() { return this.#selected; }
     // 실제 장치의 판정 상태를 그대로 제공한다.
     get state() { return this.#output.state; }
+    // 해상도 거래가 파일에 이미 저장한 선택을 중복 게시 없이 같은 표시기에 반영한다.
+    adoptSelected(enabled) {
+        if (typeof enabled !== 'boolean') throw new TypeError('업스케일 선택은 불리언이어야 합니다.');
+        if (this.state === 'disposed') throw new Error('반납한 업스케일 표시 장치입니다.');
+        this.#selected = enabled; this.#changed();
+    }
     // 켜기는 장치 지원 뒤 저장 성공을 확인하고, 끄기는 지원 여부와 무관하게 저장한다.
     setSelected(enabled) {
         if (typeof enabled !== 'boolean') throw new TypeError('업스케일 선택은 불리언이어야 합니다.');

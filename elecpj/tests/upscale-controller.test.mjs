@@ -26,3 +26,9 @@ test('미지원·초기 읽기 오류와 표시 오류는 기존 화면을 보�
     const failedDraw = new ElectronUpscaleController({}, { read: () => true, write: () => {}, report: () => { reports++; }, create: () => ({ render: () => { throw new Error('GPU'); }, dispose: () => {} }) });
     assert.equal(failedDraw.present(context, source, layout), false); assert.equal(failedDraw.selected, false); assert.equal(failedDraw.requested, true); assert.equal(failedDraw.state, 'failed'); assert.equal(reports, 2); failedDraw.release();
 });
+
+test('해상도 거래가 이미 저장한 선택은 파일을 다시 쓰지 않고 표시기에 반영한다', () => {
+    let writes = 0, changes = 0; const output = new ElectronUpscaleController({}, { read: () => false, write: () => { writes++; }, changed: () => { changes++; } });
+    output.adoptSelected(true); assert.equal(output.requested, true); assert.equal(output.selected, true); assert.equal(writes, 0); assert.equal(changes, 1);
+    assert.throws(() => output.adoptSelected(1), TypeError); output.release(); assert.throws(() => output.adoptSelected(false), /반납/u);
+});
