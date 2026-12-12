@@ -120,7 +120,16 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
         scenes.push(side);
     }
     if (process.env.NETSTORM_THREE_DECK_TRACE === '1') {
-        const originalSelect = CampaignTemplateStorage.prototype.selectSection;
+        const originalSelect = CampaignTemplateStorage.prototype.selectSection, originalAccess = CampaignTemplateStorage.prototype.accessSection, selected = new WeakMap();
+        // 실제 소비자가 빌린 Deck stream의 필드 진행만 복사한다.
+        CampaignTemplateStorage.prototype.accessSection = function (stream, operation) {
+            const input = selected.get(stream);
+            if (!input) return originalAccess.call(this, stream, operation);
+            return originalAccess.call(this, stream, (fields, memory) => {
+                const view = new DataView(fields.buffer, fields.byteOffset, fields.byteLength), before = view.getUint32(4, true);
+                const result = operation(fields, memory); input.accesses.push({ before, after: view.getUint32(4, true), end: view.getUint32(8, true) }); return result;
+            });
+        };
         // 본래 선택의 동기 반환 뒤 현재 Deck stream의 실제 입력만 복사한다.
         CampaignTemplateStorage.prototype.selectSection = function (slot, name, writable) {
             const stream = originalSelect.call(this, slot, name, writable), callers = threeTerrainCallers();
@@ -130,13 +139,13 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
                 this.accessSection(stream, (fields, memory) => {
                     const view = new DataView(fields.buffer, fields.byteOffset, fields.byteLength), pointer = view.getUint32(0, true), position = view.getUint32(4, true), end = view.getUint32(8, true), capacity = view.getUint32(12, true);
                     const bytes = pointer ? memory.buffer(pointer) : null;
-                    input = { slot, position, end, capacity, bytes: bytes ? Buffer.from(bytes.subarray(0, end)).toString('hex') : null, gameRandom: side.app._clientRandom.game.state, phase: side.app._clientLocal.state().phase[0] };
+                    input = { slot, position, end, capacity, bytes: bytes ? Buffer.from(bytes.subarray(0, end)).toString('hex') : null, accesses: [], gameRandom: side.app._clientRandom.game.state, phase: side.app._clientLocal.state().phase[0] };
                 });
-                (side.deckSelections ??= []).push(input);
+                selected.set(stream, input); (side.deckSelections ??= []).push(input);
             }
             return stream;
         };
-        t.after(() => { CampaignTemplateStorage.prototype.selectSection = originalSelect; });
+        t.after(() => { CampaignTemplateStorage.prototype.selectSection = originalSelect; CampaignTemplateStorage.prototype.accessSection = originalAccess; });
     }
     if (process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1') {
         const original = RawTerrainStamp.prototype.frameAt, originalGenerate = RawNormalTerrainWorldBinding.prototype.generateOriginal, frameOwners = new WeakMap(), traceFrames = process.env.NETSTORM_THREE_INITIAL_TRACE_FRAMES === '1', traceBattle = process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1';
