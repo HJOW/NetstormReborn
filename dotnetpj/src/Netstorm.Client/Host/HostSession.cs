@@ -3774,6 +3774,18 @@ public sealed partial class HostSession
         (_daisChatNotice ?? throw new InvalidOperationException("Dais 희생 채팅 미연결(R6)"))(notice);
     }
 
+    /// <summary>같은 세션 Dais 원문 진단을 AI 진단 기록에 남긴다.</summary>
+    /// <param name="expression">보고할 원문 진단 식이다.</param>
+    /// <param name="file">원문 파일 이름이다. 기록에는 쓰지 않으며 호출 계약상 받는다.</param>
+    /// <param name="line">원문 줄 번호다.</param>
+    /// <remarks>2026-12-13 2.017에서 R4-4남음2 Dais 진단 분배 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 102행의 dais assertion 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public void RecordDaisAssertion(string expression, string file, uint line)
+    {
+        ArgumentNullException.ThrowIfNull(expression);
+        ArgumentNullException.ThrowIfNull(file);
+        _aiRuntimeDiagnostics.Add("dais:" + line + ":" + expression);
+    }
+
     /// <summary>같은 세션 Dais 로컬 기술 획득기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="learn">로컬 기술을 획득하는 실제 장치다.</param>
     /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다. 실제 게임 진입 본체 연결은 후속에서 잇는다.</remarks>
@@ -4125,7 +4137,7 @@ public sealed partial class HostSession
         return (_daisWallSeconds ?? throw new InvalidOperationException("Dais 벽시계 미연결(R6)"))();
     }
 
-    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리·비로컬 획득 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
+    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리·비로컬 획득 바인딩·진단 분배는 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
     /// <param name="fallback">Dais가 맡지 않는 사건의 기존 처리기다. 없으면 payload를 돌려준다.</param>
     /// <param name="reward">같은 세션 SP 저장소를 쓰는 실제 보상 본체다. 로컬 SP 획득이 같은 owner에 가산한다.</param>
     /// <param name="localOwner">로컬 SP를 받는 현재 전투 소유자다.</param>
@@ -4133,6 +4145,7 @@ public sealed partial class HostSession
     /// <remarks>2026-11-25 0.996에서 AddLocalSp를 실제 보상 가산으로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 245행의 MakeDaisRegularHooks 패치 경로. Damageable 전체 몸체는 RawAssetRegular 이식(R6)에서 잇는다.</remarks>
     private DaisRegularHooks DaisRegularHooks(RegularHandler? fallback, RawSquidReward reward, uint localOwner) => new()
     {
+        Assertion = (expression, file, line) => _aiRuntimeDiagnostics.Add("dais:" + line + ":" + expression),
         SetFrame = (sid, frame, flags) => (_terrainFrames ?? throw new InvalidOperationException("Dais 정기 프레임 미연결")).Set(sid, frame, flags),
         Destroy = (sid, flags) => BuildSessionDestroy("Dais", PlayerProcesses)(sid, flags),
         ReserveShared = static () => true,

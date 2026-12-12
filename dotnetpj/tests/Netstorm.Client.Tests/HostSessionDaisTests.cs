@@ -73,6 +73,19 @@ public sealed class HostSessionDaisTests
         Assert.Equal(0.7f, handler(sid, 9, 0, 0.7f));
     }
 
+    /// <summary>Dais 원문 진단 실행은 같은 세션 AI 진단 기록에 남긴다.</summary>
+    /// <remarks>2026-12-13 2.018에서 R4-4남음2 Dais 진단 분배 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 102행의 dais assertion 조립이다.
+    /// 세션 진입점이 같은 AI 진단 기록에 "dais:줄:식"으로 남김을 고정한다.</remarks>
+    [Fact]
+    public void DaisAssertionRecordsSessionDiagnostics()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Empty(session.AiRuntimeDiagnostics);
+        session.RecordDaisAssertion("altarSid", ".\\Dais.cpp", 0x2ba);
+        Assert.Equal(["dais:698:altarSid"], session.AiRuntimeDiagnostics);
+    }
+
     /// <summary>Dais 가상표가 아니면 세션 Dais 분배가 이전 처리기로 넘긴다.</summary>
     [Fact]
     public void DaisRegularFallsBackForOtherSids()
