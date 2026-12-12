@@ -689,6 +689,35 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Equal(1, noticed);
     }
 
+    /// <summary>사제 종속 통지 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.006에서 R6-live4c39 통지 나머지 결선용으로 추가했다.
+    /// 근거: 원본 00485e40의 인자 없는 전역 보충 부모다.
+    /// 같은 세션 사제 종속 통지 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void PriestDependentNoticeBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindPriestDependentNotice(null!));
+        session.BindPriestDependentNotice(() => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindPriestDependentNotice(() => { }));
+    }
+
+    /// <summary>사제 종속 통지는 바인딩 전에는 멈추고 바인딩 뒤에는 같은 장치에 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.006에서 R6-live4c39 통지 나머지 결선용으로 추가했다.
+    /// 근거: 원본 00485e40의 인자 없는 전역 보충 부모다.
+    /// 사제 월드 갈고리와 같은 세션 진입점을 공유하므로 사제 월드 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void PriestDependentNoticeUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.NotifyPriestDependent());
+        Assert.Contains("너겟 보충", error.Message);
+        int noticed = 0;
+        session.BindPriestDependentNotice(() => noticed++);
+        session.NotifyPriestDependent();
+        Assert.Equal(1, noticed);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
