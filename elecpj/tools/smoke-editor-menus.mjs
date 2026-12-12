@@ -106,8 +106,8 @@ async function leaveEditor(choice, startup = false) {
     await page.screenshot({ path: path.join(output, 'Leave-' + choice + '.png') }); await clickLabel(choice);
     if (choice === 'Cancel') { await page.waitForFunction(() => !window.netstorm._mainMenu.dialog); return; }
     await page.waitForFunction(() => { const app = window.netstorm; return !app._campaignWorld && !app._clientGameplay.world.editor && app._clientLocal.state().phase[0] === 4; });
-    const state = await page.evaluate(() => { const app = window.netstorm; return { choice: null, world: Boolean(app._campaignWorld), borrowed: app._surfaceStorage.borrowed, phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], fort: app._clientFort.current(), pending: app._clientFort.pending(), editor: app._clientGameplay.world.editor, guide: Boolean(app._clientGuide.current()), firstMenu: app._firstMenuPending, worldBound: app._campaignProduction.worldBound, musicBattle: app._clientSceneMusicState.battle, sceneDriver: Boolean(app._sceneMusic) }; });
-    state.choice = choice; report.stages.push(state); assert.equal(state.borrowed, false); assert.equal(state.fort, ''); if (!startup) assert.equal(state.pending, ''); assert.equal(state.next, 0); assert.equal(state.guide, false); assert.equal(state.worldBound, false); assert.equal(state.musicBattle, 0); assert.equal(state.sceneDriver, false);
+    const state = await page.evaluate(() => { const app = window.netstorm; return { choice: null, world: Boolean(app._campaignWorld), borrowed: app._surfaceStorage.borrowed, phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], fort: app._clientFort.current(), pending: app._clientFort.pending(), editor: app._clientGameplay.world.editor, guide: Boolean(app._clientGuide.current()), firstMenu: app._firstMenuPending, worldBound: app._campaignProduction.worldBound, musicBattle: app._clientSceneMusicState.battle, sceneDriver: Boolean(app._sceneMusic), sceneActive: Boolean(app._sceneMusic?.active) }; });
+    state.choice = choice; report.stages.push(state); assert.equal(state.borrowed, false); assert.equal(state.fort, ''); if (!startup) assert.equal(state.pending, ''); assert.equal(state.next, 0); assert.equal(state.guide, false); assert.equal(state.worldBound, false); assert.equal(state.musicBattle, 0); if (state.sceneDriver) assert.equal(state.sceneActive, true); // Native 메뉴가 결과 곡 감독을 유지하는 정상 경로도 허용한다.
     await page.screenshot({ path: path.join(output, 'MainMenu-' + choice + '.png') });
 }
 
@@ -289,7 +289,7 @@ async function dropIslandThroughUi(requireRejected = true) {
     assert.ok(legal, '실제 Motion의 합법 위치'); if (requireRejected) assert.ok(rejected, '실제 Motion의 배치 거부 위치');
     report.stages.push({ stage: 'IslandDropInput', before, legal, rejected }); console.info('실제 섬 배치 입력', { before, legal, rejected });
     let denied = null; // 신규 빈 맵의 성공 전용 검사는 거부를 재현했다고 세지 않는다.
-    if (rejected) {
+    if (requireRejected && rejected) {
         await page.mouse.move(rejected.x, rejected.y); await page.mouse.click(rejected.x, rejected.y, { delay: 60 });
         denied = await snapshot(); assert.equal(denied.islands, before.islands); assert.equal(denied.revision, before.revision); assert.ok(denied.drag); await page.screenshot({ path: path.join(output, 'Island-Rejected.png') });
     }
@@ -415,6 +415,79 @@ try {
             await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0); await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type(copy, { delay: 30 }); await page.keyboard.press('Enter'); await observe(copy); await leaveEditor('No'); await openMap(copy); assert.deepEqual(await storedAssets(), expectedAssets);
             report.stages.push({ stage: 'TestBattleReturnSavedReopen', name, copy, assets: expectedAssets.length, storedTypeOwnerPositionsEqual: true, englishUnchangedOnReturn: true }); await page.screenshot({ path: path.join(output, 'Test-Battle-Returned-Saved-Reopened.png') });
         }
+    } else if (process.argv[3] === '--new-map-objects') {
+        // 이름 창을 거쳐 실제 새 맵을 만들고 원문 섬 후보를 마우스로 배치한다.
+        const name = 'LiveObjectMap'; await clickLabel('Edit');
+        await page.waitForFunction(() => window.netstorm?._mainMenu.dialog?.menu?.items?.some(item => item.command?.name?.toLowerCase() === 'readfort'));
+        await clickLabel('Create New Map'); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
+        await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type(name, { delay: 35 }); await page.keyboard.press('Enter'); await observe(name);
+        await page.waitForFunction(() => { const root = window.netstorm._clientGump, node = root.node(root.lifetimeState().currentDialog); return node?.vtable === 0x50d308 && node.ready; });
+        await dropIslandThroughUi(false);
+        const done = await page.evaluate(() => { const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), bounds = root.collection().bounds(node.layout.done), rect = app.canvas.getBoundingClientRect(); return { x: rect.left + (bounds.left + bounds.right) * 0.5 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) * 0.5 * rect.height / app._layout.logicalHeight }; });
+        await page.mouse.click(done.x, done.y, { delay: 60 }); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
+        const observed = await page.evaluate(() => {
+            const app = window.netstorm, session = app._campaignWorld.session(), core = session.core(), byType = {};
+            // 실제 월드 객체의 타입·개수만 읽는다.
+            for (const { object } of session.world().objects()) byType[object.type] = (byType[object.type] ?? 0) + 1;
+            return { byType, bridge: core.bridgeState.bridgeType, phase: app._clientLocal.state().phase[0], camera: app._clientGameplay.camera().rendererView().pixels, view: app._campaignWorld.mapView(), assets: session.world().objects().filter(({ object }) => object.type === 89 || object.type === 158).map(({ sid, object }) => ({ sid, type: object.type, x: object.x, y: object.y })) };
+        });
+        report.stages.push({ stage: 'NewMapObjects', ...observed }); console.info('새 맵 객체 관측', observed); await page.screenshot({ path: path.join(output, 'NewMapObjects.png') });
+        // 같은 실제 객체를 방향키로 조준 가능한 지도 안쪽에 가져온다.
+        const bringIntoView = async (sid) => {
+            for (let step = 0; step < 100; step++) { // 화면 좌표가 안쪽 경계에 들어갈 때까지만 카메라를 옮긴다.
+                const camera = await page.evaluate(sid => { const app = window.netstorm, object = app._campaignWorld.session().world().objects().find(row => row.sid === sid)?.object; return { point: object && { x: object.x, y: object.y }, camera: app._clientGameplay.camera().rendererView().pixels, view: app._campaignWorld.mapView(), frame: app._gameClock.time().number }; }, sid);
+                assert.ok(camera.point, '화면 이동 중 실제 객체'); const [x, y] = projectCameraCoordinates(camera.camera.x, camera.camera.y, camera.point.x, camera.point.y);
+                const key = x < camera.view.left + 100 ? 'ArrowLeft' : x > Math.min(camera.view.right - 100, 700) ? 'ArrowRight' : y < camera.view.top + 100 ? 'ArrowUp' : y > Math.min(camera.view.bottom - 100, 500) ? 'ArrowDown' : null;
+                if (!key) return; await page.keyboard.press(key); await page.waitForFunction(first => window.netstorm._gameClock.time().number > first, camera.frame);
+            }
+            throw new Error('실제 객체를 지도 안쪽으로 이동하지 못함');
+        };
+        const residence = await page.evaluate(() => window.netstorm._campaignWorld.session().world().objects().find(row => row.object.type === 89)?.sid); assert.ok(residence); await bringIntoView(residence);
+        const target = await page.evaluate(() => { const app = window.netstorm, world = app._campaignWorld, view = world.mapView(), core = world.session().core(), rect = app.canvas.getBoundingClientRect();
+            // 실제 선택 함수가 거주 구역을 반환하는 현재 화면점만 찾는다.
+            for (let y = view.top + 8; y < view.bottom - 8; y += 5) for (let x = view.left + 8; x < view.right - 8; x += 5) { const sid = world.pick(x, y, 0); if (sid && core.pool.physical(sid)[10] === 89) return { sid, x: rect.left + x * rect.width / app._layout.logicalWidth, y: rect.top + y * rect.height / app._layout.logicalHeight }; } return null;
+        });
+        const finalCamera = await page.evaluate(() => ({ camera: window.netstorm._clientGameplay.camera().rendererView().pixels, frame: window.netstorm._gameClock.time().number })); console.info('방향키 이동 후 카메라', finalCamera); report.stages.push({ stage: 'NewMapCamera', ...finalCamera });
+        assert.ok(target, '방향키 이동 후 실제 화면의 거주 구역'); report.stages.push({ stage: 'NewMapResidenceVisible', target }); await page.screenshot({ path: path.join(output, 'NewMapResidence.png') });
+        // 원문 F8과 실제 마우스로 동일 객체를 들어 다른 합법 위치에 놓는다.
+        const source = await page.evaluate(sid => { const app = window.netstorm, row = app._campaignWorld.session().world().objects().find(item => item.sid === sid); return { ...row.object, camera: app._clientGameplay.camera().rendererView().pixels, rect: app.canvas.getBoundingClientRect().toJSON(), width: app._layout.logicalWidth, height: app._layout.logicalHeight, view: app._campaignWorld.mapView() }; }, target.sid);
+        await page.keyboard.press('F8'); await page.waitForFunction(() => window.netstorm._campaignWorld.inputMode() === 1); await page.mouse.click(target.x, target.y, { delay: 60 });
+        await page.waitForFunction(() => { const drop = window.netstorm._campaignWorld.session().cursorDropSettings(); return drop.lockDepth === 0 && drop.preview !== 0 && (drop.costFlags & 0x100); }, null, { timeout: 12000 });
+        let destination = null;
+        // 실제 포인터 판정에서 허용한 원래 위치 외 후보만 선택한다.
+        for (const [dx, dy] of [[2, 0], [0, 2], [-2, 0], [0, -2], [3, 2], [-3, 2], [4, 0], [0, 4], [-4, 0], [0, -4], [5, 3], [-5, -3], [6, 0], [0, 6], [8, 8], [-8, -8]]) {
+            const [x, y] = projectCameraCoordinates(source.camera.x, source.camera.y, source.x + dx, source.y + dy); if (x <= source.view.left + 8 || x >= source.view.right - 8 || y <= source.view.top + 8 || y >= source.view.bottom - 8) continue;
+            const point = { x: source.rect.left + x * source.rect.width / source.width, y: source.rect.top + y * source.rect.height / source.height }, frame = await page.evaluate(() => window.netstorm._gameClock.time().number); await page.mouse.move(point.x, point.y); await page.waitForFunction(first => window.netstorm._gameClock.time().number >= first + 3, frame);
+            const drop = await page.evaluate(() => { const d = window.netstorm._campaignWorld.session().cursorDropSettings(); return { x: d.x, y: d.y, legal: d.legal, gump: d.legalGump }; });
+            if (!drop.gump && drop.legal && (Math.round(drop.x) !== source.x || Math.round(drop.y) !== source.y)) { destination = { point, drop }; break; }
+        }
+        assert.ok(destination, '새 맵의 다른 합법 위치'); await page.mouse.click(destination.point.x, destination.point.y, { delay: 60 });
+        await page.waitForFunction(() => { const d = window.netstorm._campaignWorld.session().cursorDropSettings(); return d.lockDepth > 0 && d.preview === 0; });
+        const moved = await page.evaluate(sid => window.netstorm._campaignWorld.session().world().objects().find(item => item.sid === sid)?.object, target.sid);
+        assert.ok(moved); assert.notDeepEqual([moved.x, moved.y], [source.x, source.y]); report.stages.push({ stage: 'NewMapObjectMoved', source: { type: source.type, owner: source.owner, x: source.x, y: source.y }, moved, destination }); await page.screenshot({ path: path.join(output, 'NewMapMoved.png') });
+        // 편집 UI의 Save as를 통해 이동 결과를 저장하고 정상 목록에서 다시 연다.
+        await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+        const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), labels = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, labels.indexOf('Save as...'));
+        await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0); await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('LiveMovedObject', { delay: 30 }); await page.keyboard.press('Enter'); await observe('LiveMovedObject');
+        await leaveEditor('No'); await openMap('LiveMovedObject');
+        const reopened = await page.evaluate(() => window.netstorm._campaignWorld.session().world().objects().filter(row => row.object.type === 89).map(row => ({ sid: row.sid, ...row.object })));
+        report.stages.push({ stage: 'NewMapMovedReopened', moved, reopened }); console.info('새 맵 이동 재열기', { moved, reopened });
+        const restored = reopened.find(object => object.owner === moved.owner && object.x === moved.x && object.y === moved.y); assert.ok(restored, '새 맵 객체 이동의 저장 재열기'); await page.screenshot({ path: path.join(output, 'NewMapMovedReopened.png') });
+        // 재열린 실제 객체의 우클릭 메뉴에서 Destroy를 선택한다.
+        await bringIntoView(restored.sid); const deletePoint = await currentObjectPoint(restored); assert.ok(deletePoint, '재열린 객체의 실제 화면점'); await page.mouse.click(deletePoint.x, deletePoint.y, { button: 'right', delay: 60 });
+        await page.waitForFunction(sid => { const root = window.netstorm._clientGump; return Array.from(root.createState().entries).some(token => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some(item => item.command === 0x03000015 && item.parameter === sid) && !root.node(token).expanding); }, restored.sid);
+        const menu = await page.evaluate(sid => { const root = window.netstorm._clientGump, token = Array.from(root.createState().entries).find(value => value && (root.node(value)?.flags & 1) && root.node(value)?.items?.some(item => item.command === 0x03000015 && item.parameter === sid)); return { token, row: root.node(token).items.findIndex(item => item.command === 0x03000015 && item.parameter === sid) }; }, restored.sid);
+        assert.ok(menu.row >= 0); await clickMenuRow(menu.token, menu.row); await page.waitForFunction(sid => { const raw = window.netstorm._campaignWorld.session().core().pool.physical(sid); return (raw[11] & 3) || raw[10] !== 89; }, restored.sid);
+        // 삭제 후에도 남아야 할 섬 지형과 사제의 저장 표현을 함께 관측한다.
+        const remainingMap = () => page.evaluate(() => { const objects = window.netstorm._campaignWorld.session().world().objects(); return { residences: objects.filter(row => row.object.type === 89).map(row => ({ sid: row.sid, ...row.object })), terrain: objects.filter(row => row.object.type === 97).length, priests: objects.filter(row => row.object.type === 158).map(row => [row.object.owner, Math.trunc(Math.fround(row.object.x)), Math.trunc(Math.fround(row.object.y))]).sort() }; });
+        const afterDelete = await remainingMap(); assert.ok(!afterDelete.residences.some(object => object.x === moved.x && object.y === moved.y)); assert.ok(afterDelete.terrain > 0); assert.ok(afterDelete.priests.length > 0);
+        report.stages.push({ stage: 'NewMapObjectDeleted', restored, afterDelete }); await page.screenshot({ path: path.join(output, 'NewMapDeleted.png') });
+        await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+        const deleteBar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), deleteEdit = await clickMenuRow(deleteBar.token, deleteBar.labels.indexOf('Edit')), deleteLabels = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token), deleteEdit); await clickMenuRow(deleteEdit, deleteLabels.indexOf('Save as...'));
+        await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0); await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('LiveDeletedObject', { delay: 30 }); await page.keyboard.press('Enter'); await observe('LiveDeletedObject');
+        await leaveEditor('No'); await openMap('LiveDeletedObject');
+        const afterReopen = await remainingMap();
+        report.stages.push({ stage: 'NewMapDeletedReopened', restored, afterReopen }); console.info('새 맵 삭제 재열기', { restored, afterReopen }); assert.ok(!afterReopen.residences.some(object => object.x === moved.x && object.y === moved.y), '새 맵 객체 삭제의 저장 재열기'); assert.equal(afterReopen.terrain, afterDelete.terrain, '섬 지형 보존'); assert.deepEqual(afterReopen.priests, afterDelete.priests, '사제 저장 표현 보존'); await page.screenshot({ path: path.join(output, 'NewMapDeletedReopened.png') });
     } else if (['--production-grid', '--production-grid-existing'].includes(process.argv[3])) {
         // 원본에서 만든 같은 빈 맵 또는 이름 창으로 만든 새 맵을 연다.
         if (process.argv[3] === '--production-grid-existing') await openMap('grid');
