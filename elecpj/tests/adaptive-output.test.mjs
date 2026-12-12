@@ -24,3 +24,15 @@ test('업스케일 출력: 미지원과 오류는 기존 표시 fallback을 유�
     let disposed = 0, reported = 0; const failed = new ElectronAdaptiveOutput({}, { enabled: () => true, create: () => ({ render: () => { throw new Error('GPU 오류'); }, dispose: () => { disposed++; } }), report: error => { assert.match(error.message, /GPU/u); reported++; } });
     assert.equal(failed.present(context, source, layout), false); assert.equal(failed.present(context, source, layout), false); assert.equal(failed.state, 'failed'); assert.equal(disposed, 1); assert.equal(reported, 1); failed.release();
 });
+
+// 사용 여부와 무관하게 메뉴가 명시적으로 지원을 확인해도 실제 화면은 건드리지 않는다.
+test('업스케일 지원 탐색: 지연 생성·결과 재사용·생성 오류와 반납', () => {
+    let creates = 0, disposed = 0, reported = 0;
+    const output = new ElectronAdaptiveOutput({}, { enabled: () => false, create: () => { creates++; return { dispose: () => { disposed++; } }; } });
+    assert.equal(output.state, 'unprobed'); assert.equal(output.probe(), true); assert.equal(output.probe(), true); assert.equal(creates, 1); assert.equal(output.state, 'supported');
+    output.release(); assert.equal(disposed, 1); assert.throws(() => output.probe(), /반납/u);
+    const unsupported = new ElectronAdaptiveOutput({}, { enabled: () => false, create: () => { creates++; return null; } });
+    assert.equal(unsupported.probe(), false); assert.equal(unsupported.probe(), false); assert.equal(creates, 2); assert.equal(unsupported.state, 'unsupported'); unsupported.release();
+    const failed = new ElectronAdaptiveOutput({}, { enabled: () => false, create: () => { creates++; throw new Error('셰이더 오류'); }, report: () => { reported++; throw new Error('진단 오류'); } });
+    assert.equal(failed.probe(), false); assert.equal(failed.probe(), false); assert.equal(creates, 3); assert.equal(reported, 1); assert.equal(failed.state, 'failed'); failed.release();
+});

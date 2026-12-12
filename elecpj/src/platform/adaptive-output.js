@@ -10,18 +10,30 @@ export class ElectronAdaptiveOutput {
         if (!document || typeof enabled !== 'function' || typeof create !== 'function' || typeof report !== 'function') throw new TypeError('업스케일 표시 장치의 현재 문서와 경계가 필요합니다.');
         this.#document = document; this.#enabled = enabled; this.#create = create; this.#report = report;
     }
+    // 메뉴가 요청할 때만 WebGL2와 셰이더 생성을 시험하며 실패한 장치는 다시 시도하지 않는다.
+    probe() {
+        if (this.#state === 'disposed') throw new Error('반납한 업스케일 표시 장치입니다.');
+        if (this.#state !== 'unprobed') return this.#state === 'supported';
+        try { this.#device = this.#create(this.#document); this.#state = this.#device ? 'supported' : 'unsupported'; }
+        catch (error) { this.#fail(error); }
+        return this.#state === 'supported';
+    }
+    // 초기화 또는 표시 중 오류는 한 번 기록하고 소유 장치를 반납한다.
+    #fail(error) {
+        const device = this.#device; this.#device = null; this.#state = 'failed';
+        try { device?.dispose(); } catch { /* 정리 실패가 기존 화면 fallback을 막지 않는다. */ }
+        try { this.#report(error); } catch { /* 진단 실패도 기존 화면 fallback을 막지 않는다. */ }
+    }
     // 선택되지 않았거나 지원하지 않으면 Canvas를 건드리지 않고 false를 돌려준다.
     present(context, source, layout) {
         if (this.#state === 'disposed') throw new Error('반납한 업스케일 표시 장치입니다.');
         if (!this.#enabled() || this.#state === 'unsupported' || this.#state === 'failed' || layout.canvasWidth < source.width || layout.canvasHeight < source.height) return false;
         try {
-            if (!this.#device) { this.#device = this.#create(this.#document); if (!this.#device) { this.#state = 'unsupported'; return false; } this.#state = 'supported'; }
+            if (!this.probe()) return false;
             const image = this.#device.render(source, layout.canvasWidth, layout.canvasHeight);
             context.setTransform(1, 0, 0, 1, 0, 0); context.imageSmoothingEnabled = false; context.drawImage(image, 0, 0, layout.canvasWidth, layout.canvasHeight); return true;
         } catch (error) {
-            const device = this.#device; this.#device = null; this.#state = 'failed';
-            try { device?.dispose(); } catch { /* 정리 실패가 기존 화면 fallback을 막지 않는다. */ }
-            try { this.#report(error); } catch { /* 진단 실패도 기존 화면 fallback을 막지 않는다. */ }
+            this.#fail(error);
             return false;
         }
     }
