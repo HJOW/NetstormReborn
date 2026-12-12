@@ -19,6 +19,8 @@ assert.equal(fs.existsSync(userRoot), false, '새 검사 결과 폴더를 지정
 const store = new OptionsFileStore(userRoot); // 실제 사용자/설치 폴더를 수정하지 않는 격리 cfg다.
 const korean = process.env.NETSTORM_TEST_LANGUAGE === 'korean'; // 독립 프로세스/사용자 폴더로 각 언어를 실제 적재한다.
 store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: korean ? 2 : 1 } }));
+const testFsr = process.env.NETSTORM_TEST_FSR === '1'; // 선택적 검사는 격리 설정으로 큰 해상도와 FSR을 복원한다.
+if (testFsr) store.setDisplay(1920, 1080, true);
 // 선택한 편집 목록 시험은 실제 원본의 사본70개를 이번 사용자 폴더에만 준비한다.
 const testEditor = process.env.NETSTORM_TEST_EDITOR_CATALOG === '1', customDirectory = path.join(userRoot, 'CustomMaps', 'd');
 if (testEditor) {
@@ -85,6 +87,13 @@ try {
     report.host = await page.evaluate(() => window.netstormHost.info());
     report.isolation = await page.evaluate(() => ({ require: typeof window.require, process: typeof window.process, url: location.href }));
     assert.equal(report.isolation.require, 'undefined'); assert.equal(report.isolation.process, 'undefined'); assert.equal(report.host.userDataRoot, userRoot);
+    if (testFsr) {
+        // 배포 번들의 실제 장치가 저장된 큰 출력과 FSR 프레임을 처리하는지 확인한다.
+        report.fsrBefore = await page.evaluate(() => { const app = window.netstorm; return { display: window.netstormHost.display.read(), layout: app._layout, selected: app._presenter.output.selected, requested: app._presenter.output.requested, state: app._presenter.output.state, source: Boolean(app._presenter.source) }; });
+        await page.waitForFunction(() => window.netstorm._layout.canvasWidth === 1920 && window.netstorm._layout.canvasHeight === 1080 && window.netstorm._presenter.output.selected && window.netstorm._presenter.source, null, { timeout: 30000 });
+        report.fsr = await page.evaluate(() => { const app = window.netstorm, output = app._presenter.output; return { display: window.netstormHost.display.read(), logical: [app._layout.logicalWidth, app._layout.logicalHeight], selected: output.selected, state: output.state, handled: output.present(app._ctx, app._presenter.source, app._layout) }; });
+        assert.deepEqual(report.fsr.display, { width: 1920, height: 1080 }); assert.deepEqual(report.fsr.logical, [1280, 720]); assert.equal(report.fsr.selected, true); assert.equal(report.fsr.state, 'supported'); assert.equal(report.fsr.handled, true);
+    }
     if (testEditor) { // 실제 preload→자기 최상위 main IPC→보호 workspace→순수 목록 모델을 확인한다.
         report.editor = { rejected: await page.evaluate(() => { try { window.netstormHost.editorCatalog.list({ path: '../outside.fort' }); return null; } catch (error) { return error.message; } }) };
         assert.match(report.editor.rejected, /허용하지 않은/u); assert.equal(fs.existsSync(path.join(userRoot, 'Editor')), false);

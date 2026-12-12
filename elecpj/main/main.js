@@ -305,7 +305,10 @@ async function createMainWindow() {
     });
     window.webContents.on('did-start-navigation', (event, url, isInPlace, isMainFrame) => { if (isMainFrame && !isInPlace) { displayHandler?.clearUpscaleModes(); releaseLanDocument(); } });
     window.webContents.on('did-finish-load', () => errorLog.note('navigation', '앱 문서 준비', { url: window.webContents.getURL() }));
-    window.once('ready-to-show', () => window.show());
+    window.once('ready-to-show', () => {
+        // 창 생성 시 작업 영역으로 축소된 저장 크기를 표시 후 다시 적용한다.
+        require('./startup-display.js').showWithContentSize(window, currentDisplay, error => errorLog.record('error', 'display.startup', '시작 콘텐츠 크기 복원 실패', { error }));
+    });
     window.webContents.setWindowOpenHandler(({ url }) => { openExternalIfAllowed(url); return { action: 'deny' }; });
     window.webContents.on('will-navigate', (event, url) => {
         if (isAppUrl(url)) return;
