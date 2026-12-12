@@ -114,6 +114,64 @@ public sealed class HostSessionDaisTests
         Assert.Equal(DaisChatKind.Upgrade, actualKind);
     }
 
+    /// <summary>Dais 로컬 기술 획득 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다.
+    /// 같은 세션 Dais 로컬 후처리 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisLocalTypeBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisLocalType(null!));
+        session.BindDaisLocalType(_ => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisLocalType(_ => { }));
+    }
+
+    /// <summary>Dais 로컬 기술 획득은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 번호로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisLocalTypeUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.LearnDaisLocalType(100u));
+        Assert.Contains("로컬 기술", error.Message);
+        uint actualType = 0;
+        session.BindDaisLocalType(type => { actualType = type; });
+        session.LearnDaisLocalType(100u);
+        Assert.Equal(100u, actualType);
+    }
+
+    /// <summary>Dais 의식 뒤 갱신 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다.
+    /// 같은 세션 Dais 로컬 후처리 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisRefreshLocalBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisRefreshLocal(null!));
+        session.BindDaisRefreshLocal(() => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisRefreshLocal(() => { }));
+    }
+
+    /// <summary>Dais 의식 뒤 갱신 실행은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 장치에 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisRefreshLocalUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.RefreshDaisLocal());
+        Assert.Contains("의식 뒤 갱신", error.Message);
+        int refreshed = 0;
+        session.BindDaisRefreshLocal(() => { refreshed++; });
+        session.RefreshDaisLocal();
+        Assert.Equal(1, refreshed);
+    }
+
     /// <summary>Dais 위치 음향 바인딩은 빈 값과 중복을 거부한다.</summary>
     /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다.

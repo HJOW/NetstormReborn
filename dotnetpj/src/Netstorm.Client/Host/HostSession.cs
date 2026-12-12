@@ -3727,6 +3727,14 @@ public sealed partial class HostSession
     /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다.</remarks>
     private Action<DaisChat>? _daisChatNotice;
 
+    /// <summary>같은 세션 Dais 로컬 기술 획득 장치다. 바인딩 전에는 null이며 실제 게임 진입 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다.</remarks>
+    private Action<uint>? _daisLocalType;
+
+    /// <summary>같은 세션 Dais 의식 뒤 갱신 장치다. 바인딩 전에는 null이며 실제 게임 진입 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다.</remarks>
+    private Action? _daisRefreshLocal;
+
     /// <summary>같은 세션 Dais 희생 안내기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="notice">같은 Tell 래퍼에 실제 안내를 보내는 장치다.</param>
     /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다. 실제 Tell 본체 연결은 후속에서 잇는다.</remarks>
@@ -3746,7 +3754,51 @@ public sealed partial class HostSession
     /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 Tell 본체 연결은 후속에서 잇는다.</remarks>
     public void NotifyDaisChat(DaisChat notice)
     {
+        ArgumentNullException.ThrowIfNull(notice);
         (_daisChatNotice ?? throw new InvalidOperationException("Dais 희생 채팅 미연결(R6)"))(notice);
+    }
+
+    /// <summary>같은 세션 Dais 로컬 기술 획득기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="learn">로컬 기술을 획득하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다. 실제 게임 진입 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisLocalType(Action<uint> learn)
+    {
+        ArgumentNullException.ThrowIfNull(learn);
+        if (_daisLocalType is not null)
+        {
+            throw new InvalidOperationException("Dais 로컬 기술 획득 장치 중복 연결");
+        }
+
+        _daisLocalType = learn;
+    }
+
+    /// <summary>같은 세션 Dais 로컬 기술을 획득한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="type">획득할 기술 번호다.</param>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 게임 진입 본체 연결은 후속에서 잇는다.</remarks>
+    public void LearnDaisLocalType(uint type)
+    {
+        (_daisLocalType ?? throw new InvalidOperationException("Dais 로컬 기술 획득 미연결(R6)"))(type);
+    }
+
+    /// <summary>같은 세션 Dais 의식 뒤 갱신기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="refresh">의식 뒤 전체 snapshot을 다시 만드는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다. 실제 게임 진입 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisRefreshLocal(Action refresh)
+    {
+        ArgumentNullException.ThrowIfNull(refresh);
+        if (_daisRefreshLocal is not null)
+        {
+            throw new InvalidOperationException("Dais 의식 뒤 갱신 장치 중복 연결");
+        }
+
+        _daisRefreshLocal = refresh;
+    }
+
+    /// <summary>같은 세션 Dais 의식 뒤 갱신을 실행한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 게임 진입 본체 연결은 후속에서 잇는다.</remarks>
+    public void RefreshDaisLocal()
+    {
+        (_daisRefreshLocal ?? throw new InvalidOperationException("Dais 의식 뒤 갱신 미연결(R6)"))();
     }
 
     /// <summary>같은 세션 Dais 희생 종료 음성기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
@@ -3912,7 +3964,7 @@ public sealed partial class HostSession
         return (_daisWallSeconds ?? throw new InvalidOperationException("Dais 벽시계 미연결(R6)"))();
     }
 
-    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
+    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
     /// <param name="fallback">Dais가 맡지 않는 사건의 기존 처리기다. 없으면 payload를 돌려준다.</param>
     /// <param name="reward">같은 세션 SP 저장소를 쓰는 실제 보상 본체다. 로컬 SP 획득이 같은 owner에 가산한다.</param>
     /// <param name="localOwner">로컬 SP를 받는 현재 전투 소유자다.</param>
@@ -3938,9 +3990,9 @@ public sealed partial class HostSession
         NormalizeForeignSp = _ => throw new InvalidOperationException("Dais 다른 SP 변환 미연결(R6)"),
         GrantForeignType = (_, _) => throw new InvalidOperationException("Dais 다른 타입 획득 미연결(R6)"),
         LocalSpecial = _ => throw new InvalidOperationException("Dais 로컬 특수 획득 미연결(R6)"),
-        LocalType = _ => throw new InvalidOperationException("Dais 로컬 타입 획득 미연결(R6)"),
+        LocalType = type => LearnDaisLocalType(type),
         RefreshOwner = _ => throw new InvalidOperationException("Dais 소유자 갱신 미연결(R6)"),
-        RefreshLocal = () => throw new InvalidOperationException("Dais 메뉴 갱신 미연결(R6)"),
+        RefreshLocal = () => RefreshDaisLocal(),
         PriestExists = _ => throw new InvalidOperationException("Dais 사제 조회 미연결(R6)"),
         MultiplayerStatus = () => throw new InvalidOperationException("Dais 멀티 상태 조회 미연결(R6)"),
         Chat = notice => NotifyDaisChat(notice),
