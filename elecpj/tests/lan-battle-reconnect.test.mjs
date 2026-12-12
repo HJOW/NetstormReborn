@@ -105,13 +105,22 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
         scenes.push(side);
     }
     if (process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1') {
-        const original = RawTerrainStamp.prototype.frameAt;
+        const original = RawTerrainStamp.prototype.frameAt, frameOwners = new WeakMap(), traceFrames = process.env.NETSTORM_THREE_INITIAL_TRACE_FRAMES === '1';
         // 실제 첫 캐시 생성 전후의 각 Client 난수만 관찰하고 반환 프레임과 인수는 바꾸지 않는다.
         RawTerrainStamp.prototype.frameAt = function (x, y) {
-            const pending = scenes.filter(side => !side.app._clientGameplay.terrainStamp().variants).map(side => ({ side, before: observeThreeTerrain(side), readRandomTrace: randomTrace(side.app._clientRandom) }));
+            const known = frameOwners.get(this);
+            if (known) {
+                const random = known.app._clientRandom, beforeGame = random.game.state, beforeCrt = random.crt.state, frame = original.call(this, x, y);
+                known.terrainFrames.push({ x, y, frame, beforeGame, afterGame: random.game.state, beforeCrt, afterCrt: random.crt.state }); return frame;
+            }
+            const pending = scenes.filter(side => !side.app._clientGameplay.terrainStamp().variants).map(side => ({ side, before: observeThreeTerrain(side), appState: side.app.state, phase: side.app._clientLocal.state().phase[0], readRandomTrace: randomTrace(side.app._clientRandom) }));
             const frame = original.call(this, x, y);
             // 이번 호출에서 실제로 캐시가 생긴 Client만 기록한다.
-            for (const entry of pending) if (entry.side.app._clientGameplay.terrainStamp().variants) entry.side.terrainInit = { x, y, frame, before: entry.before, randomTrace: entry.readRandomTrace(), after: observeThreeTerrain(entry.side) };
+            for (const entry of pending) if (entry.side.app._clientGameplay.terrainStamp().variants) {
+                const after = observeThreeTerrain(entry.side);
+                entry.side.terrainInit = { x, y, frame, appState: entry.appState, phase: entry.phase, before: entry.before, randomTrace: entry.readRandomTrace(), after };
+                if (traceFrames) { frameOwners.set(this, entry.side); entry.side.terrainFrames = [{ x, y, frame, beforeGame: entry.before.gameRandom, afterGame: after.gameRandom, beforeCrt: entry.before.crtRandom, afterCrt: after.crtRandom }]; }
+            }
             return frame;
         };
         t.after(() => { RawTerrainStamp.prototype.frameAt = original; });
@@ -229,7 +238,7 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
                     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); if (view.getUint32(0, true) !== 0x512098) continue;
                     const process = core.processes.fromForm(sid); processes.push({ sid, parent: view.getUint16(16, true), type: raw[10], storedPid: view.getUint32(18, true), process: process ? { kind: process.constructor.name, pid: process.pid, form: process.form, parent: process.parent, event: process.event, payloadBits: process.payloadBits, count: process.count, time: process.time, shared: process.shared } : null });
                 }
-                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], ...(side.initialClock ? { initialClock: side.initialClock, finalClock: observeThreeClock(side) } : {}), ...(side.initialTerrain ? { initialTerrain: side.initialTerrain, terrainInit: side.terrainInit ?? null, finalTerrain: observeThreeTerrain(side) } : {}), rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
+                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], ...(side.initialClock ? { initialClock: side.initialClock, finalClock: observeThreeClock(side) } : {}), ...(side.initialTerrain ? { initialTerrain: side.initialTerrain, terrainInit: side.terrainInit ?? null, finalTerrain: observeThreeTerrain(side), ...(side.terrainFrames ? { terrainFrames: side.terrainFrames } : {}) } : {}), rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
             fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients }))), { flag: 'wx' });
         }
     }
