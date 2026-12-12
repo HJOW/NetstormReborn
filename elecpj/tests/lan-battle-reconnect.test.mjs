@@ -174,6 +174,11 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
                     const bytes = pointer ? memory.buffer(pointer) : null;
                     input = { slot, position, end, capacity, bytes: bytes ? Buffer.from(bytes.subarray(0, end)).toString('hex') : null, accesses: [], gameRandom: side.app._clientRandom.game.state, phase: side.app._clientLocal.state().phase[0] };
                 });
+                if (process.env.NETSTORM_THREE_TYPE_NAMES_TRACE === '1') {
+                    // 같은 실제 manager의 TypeNames와 현재 TYPE 내부 이름을 변경 없이 복사한다.
+                    input.typeNamesBytes = Buffer.from(this.template(slot).sections[7]).toString('hex');
+                    input.typeNames = side.app._surfaceStorage.types.map(type => type.name);
+                }
                 selected.set(stream, input); (side.deckSelections ??= []).push(input);
             }
             return stream;

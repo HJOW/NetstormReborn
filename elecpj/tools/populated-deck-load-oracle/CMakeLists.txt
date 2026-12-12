@@ -9,3 +9,11 @@ target_include_directories(populated-deck-load-oracle PRIVATE "${NETSTORM_REPO}/
 target_link_directories(populated-deck-load-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
 target_link_libraries(populated-deck-load-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
 add_custom_command(TARGET populated-deck-load-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:populated-deck-load-oracle>/NetstormSmacker.dll")
+# 실제 TypeNames 로더도 같은 고정 C++ 라이브러리와 독립적으로 실행한다.
+add_executable(type-names-load-oracle type-names-main.cpp)
+target_compile_features(type-names-load-oracle PRIVATE cxx_std_20)
+target_compile_options(type-names-load-oracle PRIVATE /utf-8 /W4)
+target_include_directories(type-names-load-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(type-names-load-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(type-names-load-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET type-names-load-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:type-names-load-oracle>/NetstormSmacker.dll")
