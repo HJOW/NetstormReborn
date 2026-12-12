@@ -204,7 +204,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **E2171:** 웹 Node22 정기 전체 회귀 7,344/7,344 통과(실패·취소·skip·todo 0, 205,751.5687ms, `extracted/e2171-web-node22.log`). 이 회귀 전용 단위는 Electron과 Node26 주기에 넣지 않는다.
 
-### 0.1 현재 값 (2026-12-12 E2171)
+**E2172:** 편집기의 기존 아이스 타워 삭제에 섬 정리 경로를 연결했다. 실제 두 맵의 받침 삭제·저장/재열기와 일반 지형 보존을 확인해 NB33을 완료했다([근거](docs/elecpj-editor-ice-delete-fix-2172-20261212.md)).
+
+### 0.1 현재 값 (2026-12-12 E2172)
 
 **현재 위치(2026-12-12 E2080, 작업 진행 중).** 웹 생산 덱과 Electron 편집·일반 실제 창 검증을 완료하고 단독 로그인 오류를 수정했다. Electron 전체 복원 i3a2d2b의 실제 단일 저장 항목과 변환표·두 항목 부분 대조를 마쳤고 전체 장면·비항등 변환과 재계산 비교가 남는다. 지난 정리(E1905) 뒤 E1906~E2051 146단위를 진행했고 묶음은 2절 표 끝의 일곱 행이다: 길게 눌러 오른쪽 클릭 WB-LPRC-1~3·EL-LPRC-1·2a(E1906~E1924), Native 건설·Carrier 장기 결선 `EL-9e3c1i3a2b`·`i3a2c`(E1925~E1975), 한 프로세스 두/세 Native Client 비교와 복구 자료 CPP 교차(E1976~E1990), 실제 두 Electron 창 LAN Start·전투·재접속(E1991~E2004·E2014~E2020), 세 Client 동일 조건 C++ 부분 대조 `i3a2d2`(E2005~E2048), 로컬 MCP EL-7(E2021~E2028), 생산 덱 E2050과 정기 회귀 단위. 단위별 완료 문단과 검증 수치 원문은 [E2051 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261212-through-wb04-e2051)에 있다. 재개 순서는 [다음 작업](#next)이다.
 
@@ -229,9 +231,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2170 | 3,323/3,323 | 215,804.8929ms·실패/취소/skip/todo0. 비회귀 작업 0/3. |
-| 웹 Node26 E2167, v26.13.0 | 7,344/7,344 | 181,333.2441ms·실패/취소/skip/todo0. 비회귀 작업 2/4(E2168·E2169). |
-| 웹 Node22 E2171, v22.23.5 | 7,344/7,344 | 205,751.5687ms·실패/취소/skip/todo0. 비회귀 작업 0/8. |
+| Electron 전체 E2170 | 3,323/3,323 | 215,804.8929ms·실패/취소/skip/todo0. 비회귀 작업 1/3(E2172). |
+| 웹 Node26 E2167, v26.13.0 | 7,344/7,344 | 181,333.2441ms·실패/취소/skip/todo0. 비회귀 작업 3/4(E2168·E2169·E2172). |
+| 웹 Node22 E2171, v22.23.5 | 7,344/7,344 | 205,751.5687ms·실패/취소/skip/todo0. 비회귀 작업 1/8(E2172). |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E1906~E2050 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2051 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261212-through-wb04-e2051) 0.1 표 | — |
 
@@ -858,12 +860,12 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - 완료: EL-9g2c 복구 자료 C++ 교차(E1988~E1990) — EL-9g2c1 캡슐 네 독립 벡터 전체 바이트·17개 변조·잘린 접두 · EL-9g2c2 실제 CPP·Electron `.lan`·Native 묶음 양방향 읽기·차단 · EL-9g2c3 Client Native reader·현재 전투 불일치/거절27건과 Player/Core·복구 사본. 실제 두 창 LAN은 g2a/b에 남는다. [캡슐](docs/elecpj-recovery-capsule-cross-1988-20261212.md) · [기록](docs/elecpj-recovery-record-cross-1989-20261212.md) · [Client](docs/elecpj-recovery-client-cross-1990-20261212.md)
   - **아직 세부 단계에 배정하지 않은 mp todo13행(전체 mp todo39행 중, 2026-12-12 E2051 뒤 재집계에서도 같음; E1871·E1873이 재접속 2행을 판정):** `HtmlZsend`·`HudNsInfoMeta`·`HudPlayerButtonDraw`·`NativeBattleInfoInput`·`NativeBattleInfoMenus`·`NativeCameraRig`·`NativeIslandRig`·`NativeNsInfoInput`·`NativePlayerInfoInput`·`NativeSpring3d`·`RawNsInfoContext.h`·`RawBattleOptionMutation`·`RawBattleOptionText`. 착수 시 실제 호출 관계를 확인해 c~e에 배정한다.
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
-  - [ ] EL-10a Edit·UCM 5건(EL-8 뒤) — NB07 새 맵 이름 중복·NB08 User Made Campaign 목록·NB14 MP fort를 Edit로 여는 필터·NB24 UCM 긴 제목·NB33 아이스 타워 섬 삭제. 완료 기준: 건별 재현/수정 검사.
+  - [x] EL-10a Edit·UCM 5건 — NB07 새 맵 이름 중복·NB08 User Made Campaign 목록·NB14 MP fort를 Edit로 여는 필터·NB24 UCM 긴 제목·NB33 아이스 타워 섬 삭제의 건별 재현/수정 검사를 완료했다.
     - [x] EL-10a1 NB07 새 맵 이름 중복 — 실제 창에서 기존 이름의 안내·기존 맵 미열기·새 이름 정상 진입을 확인하고 Node26·22 관련 각12/12 통과(E2152). [판정](docs/elecpj-editor-duplicate-nb07-2152-20261212.md)
     - [x] EL-10a2 NB08 User Made Campaign 목록 — 파일 열거·IPC·Tell을 제품에 연결하고 영어·한국어 실제 창에서 68개 링크·본문 선택·목록 복귀를 확인했다(E2154~E2159). [판정](docs/elecpj-user-campaign-product-2159-20261212.md)
     - [x] EL-10a3 NB14 MP fort를 Edit로 여는 필터 — 실제 LAN 생성 fort의 목록 제외·직접 열기 거부와 기존/신규 편집 맵 진입, 허용 미션 분류를 확인했다(E2163~E2164). [판정](docs/elecpj-editor-multiplayer-guard-2164-20261212.md)
     - [x] EL-10a4 NB24 UCM 긴 제목 — 표시 바이트79 한도와 문자 경계를 적용하고 영문·한글 300자 실제 창의 선택/복귀를 확인했다(E2162). [판정](docs/elecpj-user-campaign-long-title-2162-20261212.md)
-    - [ ] EL-10a5 NB33 아이스 타워 섬 삭제 — 기존 mewsie3의 실제 Destroy가 flags0으로 타워만 없애고 `NoIsland`를 남겼다(E2169). 편집 전용 정리·다른 조건 보존과 저장 재열기가 남는다. [후보](docs/elecpj-existing-ice-towers-2166-20261212.md) · [재현](docs/elecpj-editor-ice-delete-repro-2169-20261212.md)
+    - [x] EL-10a5 NB33 아이스 타워 섬 삭제 — 편집 전용 섬 정리와 실제 두 기존 맵의 삭제·저장/재열기, 다른 타워·일반 지형 보존을 확인했다(E2166~E2172). [판정](docs/elecpj-editor-ice-delete-fix-2172-20261212.md)
   - [ ] EL-10b 멀티 8건(EL-9 뒤) — NB09 길드 태그 메뉴·NB12 Battlemaster 시작 중 입력·NB15~17 원격 애시드 바리케이드/벌프 줍기·내려놓기·NB30 호스트 종료 시 fort 보존·NB31 존/해상도 재시작 로그인 잔류·NB34 원격 HP 표시. 완료 기준: 건별 재현/수정 검사. [NB 판정표](docs/webpj-known-bugs-scope-audit-20261127.md)
     - [ ] EL-10b1 NB09 길드 태그 메뉴 — 완료 기준: 최대 길이를 넘는 태그 우클릭에도 오류 없음 검사.
     - [ ] EL-10b2 NB12 Battlemaster 시작 중 입력 — 완료 기준: 입력 중 시작돼도 게임에서 즉시 나가지 않음 검사.

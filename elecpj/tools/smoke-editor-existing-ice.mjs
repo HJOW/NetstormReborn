@@ -1,5 +1,5 @@
 // 기존 편집 맵의 아이스 타워·받침과 선택적인 실제 삭제를 관찰한다. 새 객체는 배치하지 않는다.
-// 사용: node elecpj/tools/smoke-editor-existing-ice.mjs <새 결과 폴더> [맵 이름] [--delete].
+// 사용: node elecpj/tools/smoke-editor-existing-ice.mjs <새 결과 폴더> [맵 이름] [--delete]. NETSTORM_EXPECT_ICE_CLEANUP=1이면 받침을, NETSTORM_ICE_ORDINARY=1이면 일반 표면 보존을, NETSTORM_ICE_SAVE_REOPEN=1이면 저장·재열기를 검증한다.
 /* global window */
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -17,8 +17,24 @@ if (fs.existsSync(output) || !/^[A-Za-z0-9_]+$/u.test(name) || (process.argv[4] 
 fs.mkdirSync(output, { recursive: true }); const user = path.join(output, 'UserData'), original = path.join(root, '..', 'originals', 'd', name + '.fort');
 const hash = () => crypto.createHash('sha256').update(fs.readFileSync(original)).digest('hex');
 const report = { name, sourceHashBefore: hash(), errors: [], external: [], towers: [] }; let application, page;
+
+// 현재 게임 메뉴의 실제 행을 누르고 하위 메뉴가 펼쳐질 때까지 기다린다.
+async function clickMenuRow(token, row) {
+    assert.ok(row >= 0, '게임 메뉴 항목이 없습니다.');
+    const point = await page.evaluate(({ token, row }) => { const app = window.netstorm, root = app._clientGump, node = root.node(token), bounds = root.collection().bounds(token), rect = app.canvas.getBoundingClientRect(), horizontal = Boolean(node.menuFlags & 0x40000); return { child: node.items[row].childId ? root.createState().entries[node.items[row].childId] : 0, x: rect.left + (bounds.left + (horizontal ? node.itemWidth * (row + 0.5) : 20)) * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + (horizontal ? (bounds.bottom - bounds.top) / 2 : node.offsets[row] + node.heights[row] / 2)) * rect.height / app._layout.logicalHeight }; }, { token, row });
+    await page.mouse.move(point.x, point.y); await page.mouse.click(point.x, point.y, { delay: 60 });
+    if (point.child) await page.waitForFunction(child => { const node = window.netstorm._clientGump.node(child); return node && (node.flags & 1) && !node.expanding; }, point.child);
+    return point.child;
+}
+
+// 현재 Tell의 실제 단추를 누른다.
+async function clickLabel(label) {
+    await page.waitForFunction(text => Boolean(window.netstorm._mainMenu.controlPoint(text)), label);
+    const point = await page.evaluate(text => { const app = window.netstorm, p = app._mainMenu.controlPoint(text), rect = app.canvas.getBoundingClientRect(); return { x: rect.left + p.x * rect.width / app._layout.logicalWidth, y: rect.top + p.y * rect.height / app._layout.logicalHeight }; }, label);
+    await page.mouse.click(point.x, point.y, { delay: 60 });
+}
 try {
-    new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
+    new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
     application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
     page = await application.firstWindow(); page.setDefaultTimeout(90000); page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
     page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); }); page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
@@ -30,19 +46,20 @@ try {
         for (const { sid, object } of session.world().objects()) {
             if (![147, 150].includes(object.type)) continue;
             const raw = core.pool.physical(sid), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), x = view.getFloat32(14, true), y = view.getFloat32(18, true), surface = core.hash.cell(0, Math.trunc(x), Math.trunc(y));
-            rows.push({ sid, type: object.type, owner: object.owner, x, y, surface, surfaceType: surface ? core.pool.physical(surface)[10] : null });
+            rows.push({ sid, type: object.type, table: view.getUint32(0, true), owner: object.owner, x, y, surface, surfaceType: surface ? core.pool.physical(surface)[10] : null });
         }
         return rows;
     });
     assert.ok(report.towers.length, '실제 로딩된 아이스 타워가 없습니다.'); await page.screenshot({ path: path.join(output, 'loaded.png') });
     if (deleting) {
-        const target = report.towers.find(row => row.type === 147 && row.surfaceType === 157); assert.ok(target, '기존 NoIsland 위 완성 타워가 없습니다.');
+        const ordinary = process.env.NETSTORM_ICE_ORDINARY === '1';
+        const target = report.towers.find(row => row.type === 147 && (ordinary ? row.surfaceType !== null && row.surfaceType !== 157 : row.surfaceType === 157)); assert.ok(target, '요청한 기존 표면 위 완성 타워가 없습니다.');
         // 실제 후처리 호출의 인자만 기록하고 원래 메서드를 그대로 실행한다.
         await page.evaluate(() => {
             const app = window.netstorm, ice = app._surfaceStorage.iceTower, previous = ice.postDestroy;
             window.__iceDeletionTrace = []; ice.postDestroy = function (object, flags) { window.__iceDeletionTrace.push({ sid: object, flags }); return previous.call(this, object, flags); };
-            const world = app._campaignWorld.session().world(), destroy = world.destroy;
-            world.destroy = function (object, flags) { window.__iceDeletionTrace.push({ stage: 'world.destroy', sid: object, flags }); return destroy.call(this, object, flags); };
+            const session = app._campaignWorld.session(), world = session.world(), core = session.core(), destroy = world.destroy;
+            world.destroy = function (object, flags) { const raw = core.pool.physical(object); window.__iceDeletionTrace.push({ stage: 'world.destroy', sid: object, type: raw[10], flags }); return destroy.call(this, object, flags); };
         });
         // 시작 화면의 가장자리 클릭이 지도 스크롤을 계속 유발하지 않게 포인터를 지도 안쪽에 둔다.
         const center = await page.evaluate(() => { const app = window.netstorm, bounds = app._campaignWorld.mapView(), rect = app.canvas.getBoundingClientRect(); return { x: rect.left + (bounds.left + bounds.right) * 0.5 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) * 0.5 * rect.height / app._layout.logicalHeight }; });
@@ -81,9 +98,38 @@ try {
         const menuPoint = await page.evaluate(({ token, row }) => { const app = window.netstorm, root = app._clientGump, node = root.node(token), bounds = root.collection().bounds(token), rect = app.canvas.getBoundingClientRect(); return { x: rect.left + (bounds.left + 20) * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[row] + node.heights[row] / 2) * rect.height / app._layout.logicalHeight }; }, { token: popup.token, row });
         await page.mouse.click(menuPoint.x, menuPoint.y, { delay: 60 });
         await page.waitForFunction(sid => !window.netstorm._campaignWorld.session().world().objects().some(value => value.sid === sid), target.sid, { timeout: 20000 });
-        report.after = await page.evaluate(({ x, y }) => { const session = window.netstorm._campaignWorld.session(), core = session.core(), surface = core.hash.cell(0, Math.trunc(x), Math.trunc(y)); return { surface, surfaceType: surface ? core.pool.physical(surface)[10] : null, trace: window.__iceDeletionTrace }; }, target);
+        report.after = await page.evaluate(({ x, y }) => { const session = window.netstorm._campaignWorld.session(), core = session.core(), surface = core.hash.cell(0, Math.trunc(x), Math.trunc(y)); return { surface, surfaceType: surface ? core.pool.physical(surface)[10] : null, towers: session.world().objects().filter(({ object }) => [147, 150].includes(object.type)).map(({ object }) => ({ type: object.type, x: object.x, y: object.y })), trace: window.__iceDeletionTrace }; }, target);
+        if (process.env.NETSTORM_EXPECT_ICE_CLEANUP === '1') {
+            assert.notEqual(report.after.surfaceType, 157, '삭제한 타워 아래 NoIsland 잔류');
+            assert.ok(report.after.trace.some(entry => entry.sid === target.sid && (entry.flags & 0x08000000)), '타워의 섬 정리 플래그');
+            assert.equal(report.after.trace.filter(entry => entry.type === 157 && (entry.flags & 0x08000000)).length, 9, '기존 NoIsland 아홉 조각');
+            // 선택하지 않은 기존 타워는 같은 좌표와 TYPE으로 남아야 한다.
+            for (const other of report.towers.filter(row => row.sid !== target.sid)) assert.ok(report.after.towers.some(row => row.type === other.type && row.x === other.x && row.y === other.y), '다른 타워 보존');
+        }
+        if (ordinary) { assert.equal(report.after.surfaceType, target.surfaceType); assert.ok(report.after.trace.some(entry => entry.sid === target.sid && entry.flags === 0)); }
         await page.screenshot({ path: path.join(output, 'after-delete.png') });
+        if (process.env.NETSTORM_ICE_SAVE_REOPEN === '1') {
+            // 실제 Save as로 사용자 작업본만 만들고 편집 World는 일반 메뉴 경로로 반납한다.
+            await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            let bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), rows: menu.labels(menu.token()) }; });
+            const edit = await clickMenuRow(bar.token, bar.rows.indexOf('Edit')), editRows = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit);
+            await clickMenuRow(edit, editRows.indexOf('Save as...')); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
+            await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('IceCleanupCheck', { delay: 25 }); await page.keyboard.press('Enter');
+            await page.waitForFunction(() => window.netstorm._clientFort.current().toLowerCase() === 'icecleanupcheck');
+            assert.ok(fs.existsSync(path.join(user, 'CustomMaps', 'd', 'icecleanupcheck.fort')), '저장된 격리 맵');
+            await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), rows: menu.labels(menu.token()) }; });
+            const game = await clickMenuRow(bar.token, bar.rows.indexOf('Game')), gameRows = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token), game);
+            await clickMenuRow(game, gameRows.indexOf('Main Menu')); await clickLabel('No'); await page.waitForFunction(() => !window.netstorm._campaignWorld && !window.netstorm._clientGameplay.world.editor);
+            // 같은 실제 ReadFort 명령으로 새 작업본을 다시 열어 좌표의 객체·표면을 확인한다.
+            await page.evaluate(() => window.netstorm._runScriptCommand({ name: 'ReadFort', argument: 'IceCleanupCheck' }));
+            await page.waitForFunction(() => { const app = window.netstorm; return app._campaignWorld?.session().loaded && app._clientFort.current().toLowerCase() === 'icecleanupcheck' && app._clientLocal.state().phase[0] === 4; });
+            report.reopened = await page.evaluate(({ x, y }) => { const session = window.netstorm._campaignWorld.session(), core = session.core(), surface = core.hash.cell(0, Math.trunc(x), Math.trunc(y)), towers = session.world().objects().filter(({ object }) => [147, 150].includes(object.type)).map(({ object }) => ({ type: object.type, x: object.x, y: object.y })); return { surface, surfaceType: surface ? core.pool.physical(surface)[10] : null, tower: towers.some(object => object.type === 147 && object.x === x && object.y === y), towers }; }, target);
+            assert.equal(report.reopened.tower, false); assert.notEqual(report.reopened.surfaceType, 157); await page.screenshot({ path: path.join(output, 'reopened.png') });
+            // 저장·재열기 뒤에도 선택하지 않은 기존 타워의 실제 좌표를 보존한다.
+            for (const other of report.towers.filter(row => row.sid !== target.sid)) assert.ok(report.reopened.towers.some(row => row.type === other.type && row.x === other.x && row.y === other.y), '재열기 뒤 다른 타워 보존');
+        }
     }
     report.sourceHashAfter = hash(); assert.equal(report.sourceHashAfter, report.sourceHashBefore); assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {}); }
-finally { if (application) await application.close(); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); console.log(JSON.stringify(report, null, 2)); }
+finally { if (application) await application.close(); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); console.log(JSON.stringify({ name, towers: report.towers, after: report.after && { surfaceType: report.after.surfaceType, deletedPieces: report.after.trace.length }, reopened: report.reopened, failure: report.failure }, null, 2)); }
