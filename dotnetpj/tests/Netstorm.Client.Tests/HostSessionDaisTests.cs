@@ -686,13 +686,13 @@ public sealed class HostSessionDaisTests
         Assert.True(session.TempleRitual.HasAbstractRune(temple));
     }
 
-    /// <summary>신전 0단계 의식은 실제 프레임 경로까지 도달하고 Unpop 관문에서 멈춘다.</summary>
-    /// <remarks>2026-12-13 2.022에서 R4-4남음2 Dais 제단 합성용으로 추가했다.
+    /// <summary>신전 0단계 의식은 Unpop 표시 경로를 지나 사제 Pop 관문에서 멈춘다.</summary>
+    /// <remarks>2026-12-13 2.022에서 R4-4남음2 Dais 제단 합성용으로 추가하고 2.027에서 Unpop 표시 검증을 이었다.
     /// 근거: cpppj src/client/RawCampaignRitual.inc 20~30행의 temple 0단계 의식 조립이다.
-    /// 사제 의식 본체가 같은 실제 프레임 장치로 이어짐을 고정한다.
-    /// 위치 음향·0x307 예약은 Unpop 표시 몸체 미복원(R4-4 남음1) 뒤에 실제 종단 검증을 잇는다.</remarks>
+    /// Unpop 표시 지원표는 원본과 일치함을 대조했고(패치 83·CD 68, 사제·룬 포함), 진짜 사제 가상표로는 표시 관문을 통과함을 고정한다.
+    /// 위치 음향·0x307 실제 종단은 사제 Pop 분배(남음1 사제 사슬) 뒤에 잇는다.</remarks>
     [Fact]
-    public void TempleRitualModeZeroReachesFrameUnpopGate()
+    public void TempleRitualModeZeroReachesPriestPopGate()
     {
         (HostSession session, _) = BuildDaisScene();
         session.ConnectDaisRitualBodies();
@@ -702,11 +702,12 @@ public sealed class HostSessionDaisTests
         int priest = session.Pool.Allocate(SidAllocation.Client);
         Span<byte> raw = session.Pool.AllocatedBytes(priest);
         raw.Fill(0);
+        Put(raw, 0, 0x0050F210u);
         raw[RawSidPool.TypeOffset] = 158;
         BinaryPrimitives.WriteSingleLittleEndian(raw[14..], point.X);
         BinaryPrimitives.WriteSingleLittleEndian(raw[18..], point.Y);
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TempleRitual.Ritual(temple, priest, 0));
-        Assert.Contains("Unpop의 현재 파생 표시 갱신 미복원", error.Message);
+        Assert.Contains("0x0050f210", error.Message);
     }
 
     /// <summary>Dais Damageable 일반 사건은 자산 본체를 거쳐 payload를 돌려준다.</summary>
