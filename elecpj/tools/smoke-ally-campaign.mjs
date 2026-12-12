@@ -1,0 +1,79 @@
+// Electron 실제 캠페인 1-1에서 검사 전용 아군 AI를 켜고 원래 자금·기술을 확인한다.
+// 사용: node elecpj/tools/smoke-ally-campaign.mjs <새 결과 폴더>. 허용된 1-1만 실행한다.
+/* global window */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { RawMissionAiSettings, MISSION_AI_SETTINGS_SIZE } from '../../webpj/www/core/raw-mission-ai-settings.js';
+import { AI_SETTINGS_ALLY_MASK_OFFSET } from '../../webpj/www/core/ai-alliance-side.js';
+import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+
+// 기본 AI 설정 바이트는 제품과 같은 초기화기로 만들며 사용자와 적 설정은 바꾸지 않는다.
+const settings = new Uint8Array(MISSION_AI_SETTINGS_SIZE);
+new RawMissionAiSettings({ stuffRefreshRate: 3, startingSp: 2500 }, { get: () => '' }).initialize(settings);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(path.join(root, 'package.json')), webRequire = createRequire(path.join(root, '../webpj/package.json'));
+const { _electron: electron } = webRequire('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
+const output = path.resolve(process.argv[2] || path.join(root, 'out', 'ally-campaign-' + Date.now()));
+if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+const user = path.join(output, 'UserData'), report = { errors: [], external: [], result: null }; let application;
+
+// 현재 대화상자의 실제 버튼 위치를 마우스로 누른다.
+async function clickLabel(page, label) {
+    const point = await page.evaluate(text => { const app = window.netstorm, p = app._mainMenu.controlPoint(text), rect = app.canvas.getBoundingClientRect(); if (!p) throw new Error('버튼 없음: ' + text); return { x: rect.left + p.x * rect.width / app._layout.logicalWidth, y: rect.top + p.y * rect.height / app._layout.logicalHeight }; }, label);
+    await page.mouse.click(point.x, point.y); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+}
+
+try {
+    const store = new OptionsFileStore(user); store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
+    application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    const page = await application.firstWindow(); page.setDefaultTimeout(120000);
+    page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
+    page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
+    await page.goto('netstorm-app://game/index.html?fixed=25&mute&lang=en&aspect=4:3'); await enterMainMenu(page);
+    await page.evaluate(async () => { await window.netstorm._prepareCampaignAudio(); await window.netstorm.stepFixedFrames(1); });
+    report.beforeProgress = store.getItem('netstorm.progress');
+    // 실제 미션 Start 생성만 감싸고 원래 Start가 끝난 직후 아군 AI를 연결한다.
+    await page.evaluate(({ defaults, allyOffset }) => {
+        const app = window.netstorm, prepare = app._prepareCampaignMissionStart;
+        app._prepareCampaignMissionStart = function (...args) {
+            const start = prepare.apply(this, args), original = start.start;
+            start.start = function (...values) {
+                const result = original.apply(this, values), current = app._clientGuide?.current();
+                if (current?.script.name.toLowerCase() !== 'thewarbegins') throw new Error('아군 AI 검사 미션 범위 오류');
+                const session = app._campaignWorld.session(), owner = session.localOwner(), records = session.playerRecords();
+                if (owner < 1 || owner > 8 || session.editor() || !this.findLivePriest(owner)) throw new Error('아군 AI 생성 전제 오류');
+                const players = new DataView(records.buffer, records.byteOffset, records.byteLength), name = records.subarray(owner * 180 + 12, owner * 180 + 44), nul = name.indexOf(0), length = Math.min(nul < 0 ? name.length : nul, 29);
+                // 생성 전후 이름·동맹·자금·기술을 읽어 변경 여부를 확인한다.
+                const snapshot = () => ({ money: session.sp(owner), allies: players.getUint32(owner * 180 + 0x54, true), name: Array.from(records.subarray(owner * 180 + 12, owner * 180 + 12 + length)), technology: Array.from({ length: session.core().types.length - 1 }, (_, index) => Boolean(session.findTechnology(owner, index + 1))) });
+                const before = snapshot(), existing = session.participation().brain(owner); let token = existing;
+                if (!token) {
+                    const bytes = new Uint8Array(defaults), view = new DataView(bytes.buffer); bytes.fill(0, 0, 30); bytes.set(name.subarray(0, length), 0); bytes[0x1e] = 0;
+                    view.setFloat32(0x224, session.missionAiSettings().stuffRefreshRate, true); view.setUint32(0x22c, Math.max(0, Math.min(0x7fffffff, Math.trunc(before.money))), true); view.setUint32(allyOffset, before.allies, true);
+                    token = session.createAi(owner, bytes);
+                }
+                window.netstormAllyObservation = { owner, token, reused: Boolean(existing), before, after: snapshot(), brain: session.participation().brain(owner) };
+                return result;
+            };
+            return start;
+        };
+    }, { defaults: Array.from(settings), allyOffset: AI_SETTINGS_ALLY_MASK_OFFSET });
+    await page.evaluate(() => window.netstorm._beginCampaignFromDialog('TheWarBegins'));
+    // 비동기 World 준비와 실제 브리핑 표시를 원래 고정 프레임으로 진행한다.
+    let briefing = false;
+    for (let frame = 0; frame < 1200; frame++) {
+        const ready = await page.evaluate(async () => { await window.netstorm.stepFixedFrames(1); return window.netstorm._mainMenu.dialog?.buttons?.some(button => button.label === 'Play Mission') ?? false; });
+        if (ready) { briefing = true; break; }
+    }
+    assert.equal(briefing, true, '1-1 브리핑 준비'); await clickLabel(page, 'Play Mission');
+    const activation = await page.evaluate(() => window.netstormAllyObservation);
+    assert.ok(activation?.token); assert.equal(activation.brain, activation.token); assert.deepEqual(activation.after, activation.before);
+    // 실제 Kernel과 렌더러의 프레임을 건너뛰지 않고 짧게 진행한다.
+    await page.evaluate(() => window.netstorm.stepFixedFrames(300));
+    report.result = await page.evaluate(() => ({ activation: window.netstormAllyObservation, gameSeconds: window.netstorm._gameClock.gameSeconds(), mission: window.netstorm._clientGuide.current()?.script.name, buttons: window.netstorm._mainMenu.dialog?.buttons?.map(button => button.label) ?? [] }));
+    await page.screenshot({ path: path.join(output, 'campaign.png') });
+    assert.equal(report.result.mission.toLowerCase(), 'thewarbegins'); assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
+} catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
+finally { if (application) await application.close(); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); console.log(JSON.stringify({ output, ok: !report.failure, failure: report.failure, seconds: report.result?.gameSeconds }, null, 2)); }
