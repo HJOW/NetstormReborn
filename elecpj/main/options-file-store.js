@@ -92,6 +92,13 @@ class OptionsFileStore {
     }
     // native 표시 설정은 제한된 별도 API로 읽어 웹의 설정/백업 형식을 바꾸지 않는다.
     getDisplay() { return this.#codec.readDisplayOptions(this.#read()); }
+    // 확대 선택은 다른 설정과 같은 파일에 별도 제한 연산으로 보관한다.
+    getUpscale() { return this.#codec.readUpscaleOption(this.#read()); }
+    // 검증·임시 파일·원자 게시와 초기화 가드는 다른 설정과 공유한다.
+    setUpscale(enabled) {
+        if (this.#reset) throw new Error('전체 초기화 뒤에는 저장할 수 없습니다.');
+        this.#write(this.#codec.writeUpscaleOption(this.#read(), enabled));
+    }
     // 해상도·웹 설정과 별개로 C++ 호환 화면 모드를 읽고 확인된 모드만 원자 저장한다.
     getScreenMode() { return this.#codec.readScreenModeOptions(this.#read()); }
     // 미리보기는 이 메서드를 호출하지 않으므로 비정상 종료 뒤에도 마지막 확인 모드로 시작한다.

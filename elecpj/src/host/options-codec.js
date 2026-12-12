@@ -29,6 +29,21 @@ export function writeScreenModeOptions(bytes, flags) {
     finally { config.dispose(); }
 }
 
+// CPP와 같은 fsr1 정수 키를 읽는다. 값이 없거나 0이면 기본 꺼짐이다.
+export function readUpscaleOption(bytes) {
+    const config = configuration(bytes);
+    try { return configParseLong(config.getRaw('fsr1') ?? '0') !== 0; }
+    finally { config.dispose(); }
+}
+
+// 확인된 불리언만 CPP가 읽는 0/1로 저장하고 다른 설정과 주석을 보존한다.
+export function writeUpscaleOption(bytes, enabled) {
+    if (typeof enabled !== 'boolean') throw new TypeError('업스케일 선택은 불리언이어야 합니다.');
+    const config = configuration(bytes);
+    try { config.set('fsr1', enabled ? '1' : '0'); return encodeOptionsText(config.text); }
+    finally { config.dispose(); }
+}
+
 // 웹 선택 번호와 native currentLanguage 문자열의 명시 대응이다. 자동0은 빈 native 선택이다.
 const LANGUAGE_NAMES = Object.freeze(['', 'english', 'korean', 'japanese', 'german', 'french', 'spanish']);
 // 저장소에서 이 변환이 맡는 두 키다. 모드 패키지는 별도 JSON에 둔다.
