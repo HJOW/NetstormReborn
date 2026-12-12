@@ -1,4 +1,5 @@
 // 현재 표시 크기와 확대 선택의 제한된 조회·변경만 허용하는 동기 IPC 경계다.
+const { setExactContentSize } = require('./content-size.js');
 function makeDisplayHandler({ store, current, getWindow, isTrustedSender, canUpscale = () => false, onError = null }) {
     const approved = new Set(); // 현재 최상위 문서가 확인한 큰 출력만 창 변경에 사용할 수 있다.
     // 임의 파일·부분 축·호출자·추가 인수를 파일 접근 전에 거부한다.
@@ -29,7 +30,7 @@ function makeDisplayHandler({ store, current, getWindow, isTrustedSender, canUps
                 if (!window || window.isDestroyed()) throw new Error('변경할 게임 창이 없습니다.');
                 const bounds = window.getNormalBounds(), maximized = window.isMaximized(); // 실패 시 최대화 전의 창 위치/크기와 최대화를 되돌린다.
                 try {
-                    if (!window.isFullScreen()) { if (maximized) window.unmaximize(); window.setContentSize(request.width, request.height); }
+                    if (!window.isFullScreen()) { if (maximized) window.unmaximize(); setExactContentSize(window, request.width, request.height); }
                     store.setDisplay(request.width, request.height, request.op === 'applyUpscale');
                 } catch (error) {
                     try { if (!window.isFullScreen()) { window.setBounds(bounds); if (maximized) window.maximize(); } } catch { /* 최초 오류를 보존한다. */ }

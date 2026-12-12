@@ -8,10 +8,21 @@ import { createRequire } from 'node:module';
 // Electron 프로세스 없이 실제 메인 핸들러를 대역 창에 연결한다.
 const { makeDisplayHandler } = createRequire(import.meta.url)('../main/display-ipc.js');
 
+test('배율 오차를 보정한 뒤에만 해상도를 저장하고 보정 실패는 창을 복구한다', () => {
+    const calls = [], current = { width: 1280, height: 720 }; let actual = [], blocked = false;
+    const store = { supportsDisplay: () => true, setDisplay: (...size) => calls.push(['save', ...size]) };
+    const window = { isDestroyed: () => false, isMaximized: () => false, isFullScreen: () => false, getNormalBounds: () => ({ width: 1300, height: 760 }), setContentSize: (width, height) => { calls.push(['resize', width, height]); actual = blocked ? [width - 20, height] : [width, height + 1]; }, getContentSize: () => actual, setBounds: bounds => calls.push(['restore', bounds]) };
+    const handler = makeDisplayHandler({ store, current, getWindow: () => window, isTrustedSender: () => true }), event = {};
+    handler(event, { op: 'apply', width: 1920, height: 1080 }); assert.equal(event.returnValue.ok, true);
+    assert.deepEqual(calls.slice(0, 3), [['resize', 1920, 1080], ['resize', 1920, 1079], ['save', 1920, 1080, false]]);
+    calls.length = 0; blocked = true; handler(event, { op: 'apply', width: 1280, height: 720 });
+    assert.equal(event.returnValue.ok, false); assert.deepEqual(current, { width: 1920, height: 1080 }); assert.equal(calls.some(call => call[0] === 'save'), false); assert.equal(calls.at(-1)[0], 'restore');
+});
+
 test('큰 해상도는 명시 권한이 있을 때만 크기와 설정을 함께 바꾸고 실패 시 창을 복구한다', () => {
     const calls = [], current = { width: 1280, height: 720 }, bounds = { x: 5, y: 6, width: 1300, height: 760 }; let fail = false, enabled = false;
     const store = { supportsDisplay: (width, height, upscale = false) => (width === 1280 && height === 720) || (upscale && [[1920, 1080], [3840, 2160]].some(([w, h]) => width === w && height === h)), setDisplay: (width, height, upscale) => { calls.push(['save', width, height, upscale]); if (fail) throw new Error('디스크'); }, setUpscale: value => { enabled = value; calls.push(['upscale', value]); } };
-    const window = { isDestroyed: () => false, isMaximized: () => true, isFullScreen: () => false, getNormalBounds: () => bounds, unmaximize: () => calls.push('unmaximize'), maximize: () => calls.push('maximize'), setContentSize: (width, height) => calls.push(['resize', width, height]), setBounds: value => calls.push(['restore', value]) };
+    const window = { isDestroyed: () => false, isMaximized: () => true, isFullScreen: () => false, getNormalBounds: () => bounds, unmaximize: () => calls.push('unmaximize'), maximize: () => calls.push('maximize'), setContentSize: (width, height) => calls.push(['resize', width, height]), getContentSize: () => calls.at(-1).slice(1), setBounds: value => calls.push(['restore', value]) };
     const options = { store, current, getWindow: () => window, isTrustedSender: event => event.trusted }, request = { op: 'applyUpscale', width: 1920, height: 1080 }, event = { trusted: true };
     makeDisplayHandler(options)(event, request); assert.equal(event.returnValue.ok, false); assert.deepEqual(calls, []);
     const handler = makeDisplayHandler({ ...options, canUpscale: () => true });
@@ -33,7 +44,7 @@ test('preload는 큰 출력의 고정 연산과 두 숫자만 전송한다', () 
 
 test('문서별 승인 목록은 전체 검증 후 교체하고 문서 교체 시 폐기한다', () => {
     const calls = [], current = { width: 1280, height: 720 }, store = { supportsDisplay: (w, h, upscale = false) => upscale && [[1920, 1080], [2560, 1440]].some(([x, y]) => x === w && y === h), setDisplay: (...args) => calls.push(args) };
-    const window = { isDestroyed: () => false, isMaximized: () => false, isFullScreen: () => false, getNormalBounds: () => ({}), setContentSize() {}, setBounds() {} };
+    let content = []; const window = { isDestroyed: () => false, isMaximized: () => false, isFullScreen: () => false, getNormalBounds: () => ({}), setContentSize(width, height) { content = [width, height]; }, getContentSize: () => content, setBounds() {} };
     const handler = makeDisplayHandler({ store, current, getWindow: () => window, isTrustedSender: event => event.trusted }), event = { trusted: true }, first = { width: 1920, height: 1080 }, second = { width: 2560, height: 1440 };
     handler(event, { op: 'setUpscaleModes', modes: [first] }); assert.deepEqual(event.returnValue, { ok: true, value: true });
     // 잘못된 목록이나 미신뢰 발신자는 기존 정상 승인 목록을 바꾸지 않는다.

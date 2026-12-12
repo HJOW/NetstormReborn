@@ -67,8 +67,9 @@ try {
     assert.deepEqual(report.fullscreen, { selected: true, state: 'supported', handled: true, logical: [1280, 720] }); await page.keyboard.press('Alt+Enter'); await page.waitForFunction(() => !window.netstormHost.screenMode.read().fullScreen);
     await application.close(); application = await electron.launch({ executablePath, args: appArgs, env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
     page = await application.firstWindow(); page.setDefaultTimeout(90000); observe(page); await enterMainMenu(page);
-    report.reopened = await page.evaluate(() => ({ display: window.netstormHost.display.read(), logical: [window.netstorm._layout.logicalWidth, window.netstorm._layout.logicalHeight], selected: window.netstorm._presenter.output.selected, state: window.netstorm._presenter.output.state }));
-    assert.deepEqual(report.reopened, { display: { width: 1920, height: 1080 }, logical: [1280, 720], selected: true, state: 'supported' });
+    await page.waitForFunction(() => window.netstorm._root.clientWidth === 1920 && window.netstorm._root.clientHeight === 1080);
+    report.reopened = await page.evaluate(() => ({ display: window.netstormHost.display.read(), logical: [window.netstorm._layout.logicalWidth, window.netstorm._layout.logicalHeight], content: [window.netstorm._root.clientWidth, window.netstorm._root.clientHeight], selected: window.netstorm._presenter.output.selected, state: window.netstorm._presenter.output.state }));
+    assert.deepEqual(report.reopened, { display: { width: 1920, height: 1080 }, logical: [1280, 720], content: [1920, 1080], selected: true, state: 'supported' });
     // 같은 실제 창에서 나머지 화면비와 목표 크기를 각각 확인한다.
     for (const [width, height] of [[1920, 1200], [1920, 1440], [1920, 1536], [2560, 1440], [2560, 1600], [2560, 1920], [2560, 2048], [3840, 2400], [3840, 2880], [3840, 3072], [3840, 2160]]) report.rows.push(await choose(page, application, width, height));
     await page.screenshot({ path: path.join(output, 'menu-3840x2160.png') });

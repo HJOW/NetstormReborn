@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), { showWithContentSize } = require('../main/startup-display.js');
 
 test('창 표시 뒤 저장된 콘텐츠 크기를 적용한다', () => {
-    const calls = [], window = { show: () => calls.push('show'), isFullScreen: () => false, setContentSize: (width, height) => calls.push([width, height]) };
+    const calls = [], window = { show: () => calls.push('show'), isFullScreen: () => false, setContentSize: (width, height) => calls.push([width, height]), getContentSize: () => calls.at(-1) };
     showWithContentSize(window, { width: 1920, height: 1080 }, () => assert.fail('예상하지 못한 오류'));
     assert.deepEqual(calls, ['show', [1920, 1080]]);
 });
