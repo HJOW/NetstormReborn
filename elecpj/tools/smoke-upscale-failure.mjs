@@ -39,7 +39,7 @@ try {
     await page.reload(); await enterMainMenu(page);
     report.result.startup = await page.evaluate(() => ({ display: window.netstormHost.display.read(), selected: window.netstorm._presenter.output.selected, state: window.netstorm._presenter.output.state, stored: window.netstormHost.display.readUpscale(), webgl: Boolean(document.createElement('canvas').getContext('webgl2')) }));
     assert.deepEqual(report.result.startup, { display: { width: 1280, height: 720 }, selected: false, state: 'unsupported', stored: false, webgl: false });
-    await clickLabel(page, 'Options'); const disabled = await page.evaluate(() => window.netstorm._mainMenu.popup.levels[0].list.items.map(item => item.spec).find(item => item.label === 'Adaptive Upscaling'));
+    await clickLabel(page, 'Options'); const disabled = await page.evaluate(() => window.netstorm._mainMenu.popup.levels[0].list.items.map(item => item.spec).find(item => item.label === 'FSR 1.0 Upscaling'));
     assert.equal(disabled.checked, false); assert.equal(disabled.enabled, false); await clickLabel(page, await page.evaluate(() => window.netstorm._resources.translate('Resolution')));
     report.result.unsupportedMenu = await page.evaluate(() => { const labels = window.netstorm._mainMenu.popup.levels.at(-1).list.items.map(item => item.spec.label); let denied = false; try { window.netstormHost.display.applyUpscale(1920, 1080); } catch { denied = true; } return { count: labels.length, hasLarge: labels.includes('1920 by 1080'), denied }; });
     assert.deepEqual(report.result.unsupportedMenu, { count: 7, hasLarge: false, denied: true });

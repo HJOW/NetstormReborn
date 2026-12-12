@@ -1,5 +1,6 @@
 // Electron의 저장된 확대 선택과 WebGL 표시 장치의 수명을 하나로 묶는다.
 import { ElectronAdaptiveOutput } from './adaptive-output.js';
+import { createFsrUpscaler } from './fsr-upscaler.js';
 
 // 초기 저장값·지원 판정·원자 저장을 실제 표시기와 공유한다.
 export class ElectronUpscaleController {
@@ -10,7 +11,7 @@ export class ElectronUpscaleController {
         if (typeof read !== 'function' || typeof write !== 'function' || typeof changed !== 'function' || typeof report !== 'function') throw new TypeError('업스케일 선택의 저장·알림 경계가 필요합니다.');
         this.#write = write; this.#changed = changed;
         try { this.#selected = read() === true; } catch (error) { try { report(error); } catch { /* 읽기 진단 실패도 기본 꺼짐을 막지 않는다. */ } }
-        this.#output = new ElectronAdaptiveOutput(document, { enabled: () => this.#selected, report, ...(create ? { create } : {}) });
+        this.#output = new ElectronAdaptiveOutput(document, { enabled: () => this.#selected, report, create: create || createFsrUpscaler });
     }
     // 현재 프레임은 같은 출력 장치에 위임한다.
     present(context, source, layout) { return this.#output.present(context, source, layout); }

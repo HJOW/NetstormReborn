@@ -16,7 +16,7 @@ test('FSR 장치는 WebGL2 부재를 반환하고 잘못된 문서를 거부한�
 // 실제 브라우저 Canvas와 WebGL2 두 패스의 픽셀 및 자원 수명을 확인한다.
 test('FSR Canvas 출력은 C++ 기준과 가깝고 재사용과 반납이 가능하다', { timeout: 30000 }, async t => {
     const require = createRequire(new URL('../../webpj/package.json', import.meta.url)), { chromium } = require('playwright');
-    const sources = new Map(['/fsr-upscaler.js', '/fsr-headers.generated.js'].map(name => [name, fs.readFileSync(new URL('../src/platform' + name, import.meta.url))]));
+    const sources = new Map(['/fsr-upscaler.js', '/fsr-headers.generated.js', '/upscale-controller.js', '/adaptive-output.js', '/adaptive-upscaler.js'].map(name => [name, fs.readFileSync(new URL('../src/platform' + name, import.meta.url))]));
     const server = http.createServer((request, response) => { const source = sources.get(request.url); if (source) { response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); response.end(source); } else { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); response.end('<!doctype html><title>FSR 검사</title>'); } });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve)); t.after(() => new Promise(resolve => server.close(resolve)));
     const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] }); t.after(() => browser.close());
@@ -43,9 +43,14 @@ test('FSR Canvas 출력은 C++ 기준과 가깝고 재사용과 반납이 가능
         }
         const allowed = device.supportsOutput(48, 36), tooLarge = device.supportsOutput(2147483647, 1);
         const resized = device.render(source, 96, 72), size = [resized.width, resized.height];
+        // 제품의 기본 제어기도 같은 FSR 출력을 선택하고 표시한다.
+        const { ElectronUpscaleController } = await import('/upscale-controller.js'), controller = new ElectronUpscaleController(document, { read: () => false, write: () => {} });
+        const target = document.createElement('canvas'); target.width = 48; target.height = 36; const targetContext = target.getContext('2d');
+        const selected = controller.setSelected(true), handled = controller.present(targetContext, source, { canvasWidth: 48, canvasHeight: 36 });
+        const controllerImage = Array.from(targetContext.getImageData(0, 0, 48, 36).data); controller.release();
         let invalid = false, disposed = false; try { device.render(source, 3, 3); } catch (error) { invalid = error instanceof RangeError; }
         device.dispose(); device.dispose(); try { device.render(source, 48, 36); } catch (error) { disposed = /반납/u.test(error.message); }
-        return { images, allowed, tooLarge, size, invalid, disposed };
+        return { images, allowed, tooLarge, size, invalid, disposed, selected, handled, controllerImage };
     });
     // C++ 기준의 알파를 포함한 모든 바이트 차이를 비교한다.
     for (const [name, values] of Object.entries(result.images)) {
@@ -55,4 +60,5 @@ test('FSR Canvas 출력은 C++ 기준과 가깝고 재사용과 반납이 가능
         assert.ok(max <= 8 && sum / values.length <= 0.5, `${name}: 최대 ${max}, 평균 ${sum / values.length}`);
     }
     assert.equal(result.allowed, true); assert.equal(result.tooLarge, false); assert.deepEqual(result.size, [96, 72]); assert.equal(result.invalid, true); assert.equal(result.disposed, true);
+    assert.equal(result.selected, true); assert.equal(result.handled, true); assert.deepEqual(result.controllerImage, result.images.diagonal);
 });

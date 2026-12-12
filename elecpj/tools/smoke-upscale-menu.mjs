@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = require('playwright'), executablePath = createRequire(path.join(root, 'package.json'))('electron'), { OptionsFileStore } = createRequire(path.join(root, 'package.json'))('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'upscale-menu-' + Date.now())), user = path.join(output, 'UserData'), language = process.argv[3] || 'english';
 if (!['english', 'korean'].includes(language)) throw new Error('지원하지 않는 검사 언어입니다.');
-const label = language === 'korean' ? '적응형 업스케일링' : 'Adaptive Upscaling';
+const label = language === 'korean' ? 'FSR 1.0 업스케일링' : 'FSR 1.0 Upscaling';
 if (fs.existsSync(output)) throw new Error('새 확대 메뉴 검사 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
 new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: language === 'korean' ? 2 : 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
 
