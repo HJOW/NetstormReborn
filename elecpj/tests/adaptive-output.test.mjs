@@ -1,0 +1,26 @@
+// Electron 출력 관문의 선택·미지원·실패·반납을 검증한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ElectronAdaptiveOutput } from '../src/platform/adaptive-output.js';
+
+// 꺼짐은 GPU와 기존 Canvas를 건드리지 않으며 켠 프레임만 결과를 전달한다.
+test('업스케일 출력: 꺼짐·켜짐과 같은 장치의 반납', () => {
+    let enabled = false, created = 0, disposed = 0; const calls = [], document = {}, image = {};
+    const device = { render: (...args) => { calls.push(['render', ...args]); return image; }, dispose: () => { disposed++; } };
+    const output = new ElectronAdaptiveOutput(document, { enabled: () => enabled, create: value => { assert.equal(value, document); created++; return device; } });
+    const ctx = { setTransform: (...args) => calls.push(['transform', ...args]), drawImage: (...args) => calls.push(['draw', ...args]) }, source = { width: 4, height: 3 }, layout = { canvasWidth: 8, canvasHeight: 6 };
+    assert.equal(output.present(ctx, source, layout), false); assert.equal(created, 0); assert.deepEqual(calls, []); assert.equal(output.state, 'unprobed');
+    enabled = true; assert.equal(output.present(ctx, source, layout), true); assert.equal(created, 1); assert.equal(output.state, 'supported');
+    assert.deepEqual(calls, [['render', source, 8, 6], ['transform', 1, 0, 0, 1, 0, 0], ['draw', image, 0, 0, 8, 6]]); assert.equal(ctx.imageSmoothingEnabled, false);
+    calls.length = 0; assert.equal(output.present(ctx, source, { canvasWidth: 3, canvasHeight: 3 }), false); assert.deepEqual(calls, []);
+    output.release(); output.release(); assert.equal(disposed, 1); assert.throws(() => output.present(ctx, source, layout), /반납/u);
+});
+
+// 없는 WebGL과 실제 그래픽 오류는 각각 한 번만 판정하고 기존 화면으로 돌아간다.
+test('업스케일 출력: 미지원과 오류는 기존 표시 fallback을 유지한다', () => {
+    const source = { width: 1, height: 1 }, layout = { canvasWidth: 2, canvasHeight: 2 }, context = { setTransform: () => assert.fail('실패 전에 화면 변경'), drawImage: () => assert.fail('실패 전에 화면 변경') };
+    let creates = 0; const unsupported = new ElectronAdaptiveOutput({}, { enabled: () => true, create: () => { creates++; return null; } });
+    assert.equal(unsupported.present(context, source, layout), false); assert.equal(unsupported.present(context, source, layout), false); assert.equal(creates, 1); assert.equal(unsupported.state, 'unsupported'); unsupported.release();
+    let disposed = 0, reported = 0; const failed = new ElectronAdaptiveOutput({}, { enabled: () => true, create: () => ({ render: () => { throw new Error('GPU 오류'); }, dispose: () => { disposed++; } }), report: error => { assert.match(error.message, /GPU/u); reported++; } });
+    assert.equal(failed.present(context, source, layout), false); assert.equal(failed.present(context, source, layout), false); assert.equal(failed.state, 'failed'); assert.equal(disposed, 1); assert.equal(reported, 1); failed.release();
+});

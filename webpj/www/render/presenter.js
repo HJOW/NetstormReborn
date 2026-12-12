@@ -64,7 +64,10 @@ export function normalizeScaling(value) {
 // (2026-10-23 WB03-M1)
 export class IndexedPresenter {
     // 그림 버퍼 Canvas 를 만들 문서를 받는다.
-    constructor(doc, scaling = 'sharp') {
+    constructor(doc, scaling = 'sharp', output = null) {
+        if (output !== null && (typeof output.present !== 'function' || typeof output.release !== 'function')) throw new TypeError('표시 출력 장치가 올바르지 않습니다.');
+        // 선택적 출력 장치는 처리하지 않은 프레임을 기존 표시 경로에 남긴다.
+        this.output = output;
         // Canvas 를 만들 문서다.
         this.doc = doc;
         // 확대 방식이다('sharp' | 'nearest' | 'smooth').
@@ -149,6 +152,8 @@ export class IndexedPresenter {
             this.stale = false;
             this.scaledFactor = 0;
         }
+        // 선택한 출력 장치가 완전히 표시한 경우에만 기존 Canvas 확대를 건너뛴다.
+        if (this.output?.present(ctx, this.source, layout) === true) return;
         const targetWidth = layout.canvasWidth;
         const targetHeight = layout.canvasHeight;
         const scale = Math.min(targetWidth / surface.width, targetHeight / surface.height);
@@ -189,6 +194,7 @@ export class IndexedPresenter {
 
     // 만든 Canvas 들을 놓아 메모리를 돌려준다. 이후 present 는 버퍼를 다시 만든다.
     release() {
+        this.output?.release(); this.output = null;
         this.source = null;
         this.sourceContext = null;
         this.imageData = null;

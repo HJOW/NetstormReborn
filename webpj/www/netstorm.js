@@ -976,7 +976,9 @@ export class Netstorm {
         // 새 수명은 처음 켠 게임처럼 시작 창 흐름과 Tell 이름 기록을 다시 시작한다. (2026-10-30 WB03-J)
         this._firstMenuPending = true;
         if (this._gameData) this._gameData.currentTell = '';
-        this._presenter = new IndexedPresenter(doc, this.options.scaling);
+        // 호스트가 선택한 표시 출력만 설치하며 제공자가 없으면 기존 표시기를 사용한다.
+        const presentationOutput = this.platform.extensions.invoke('presentation.createOutput', () => null, this, doc);
+        this._presenter = new IndexedPresenter(doc, this.options.scaling, presentationOutput);
         // 이전 수명에서 이미 받은 자원이 있으면(재시작) 팔레트를 바로 설치한다.
         if (this._resources) this._presenter.setPalette(this._resources.palette.rgb);
         this._displayDirty = true;
