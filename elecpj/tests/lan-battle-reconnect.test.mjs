@@ -13,6 +13,7 @@ import { createElectronPlatform } from '../src/platform/game-platform.js';
 import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
 import { RawTerrainStamp } from '../../webpj/www/core/raw-terrain-stamp.js'; // 실제 첫 프레임의 장기 캐시 생성 전후만 관측한다.
+import { CrtRandom, GameRandom } from '../../webpj/www/core/random.js'; // 실제 재시드·난수 호출의 소유자와 결과만 관측한다.
 import { makeClientSavedStateReader } from '../src/editor/client-saved-state-reader.js';
 import { ClientLanRecovery } from '../src/network/client-lan-recovery.js';
 import { deleteLanRecoveryCheckpoint } from '../src/network/lan-recovery-store.js';
@@ -67,9 +68,36 @@ function observeThreeTerrain(side) {
     const app = side.app, variants = app._clientGameplay.terrainStamp().variants;
     return { gameRandom: app._clientRandom.game.state, crtRandom: app._clientRandom.crt.state, variants: variants ? [...variants] : null };
 }
+// 경로·줄 번호 없이 현재 호출 함수 이름만 진단에 보존한다.
+function threeTerrainCallers() { return String(new Error().stack).split('\n').slice(2, 9).map(line => { const name = line.trim().replace(/\s+\([^)]*\)$/u, ''); return name.startsWith('at file:') ? 'at <익명>' : name; }); }
+// 원래 난수 함수를 그대로 실행하면서 각 객체의 최근 재시드와 이후 호출만 관찰한다.
+function traceThreeTerrainRandom(t) {
+    const crtRecords = new WeakMap(), gameRecords = new WeakMap(), crtSet = CrtRandom.prototype.setState, gameSet = GameRandom.prototype.setState, gameNext = GameRandom.prototype.next;
+    CrtRandom.prototype.setState = function (value) {
+        const beforeWall = Date.now(), callers = threeTerrainCallers(), result = crtSet.call(this, value);
+        crtRecords.set(this, { value, beforeWall, afterWall: Date.now(), initialize: callers.some(name => name.includes('GameRandomSeed.initialize')), reseed: callers.some(name => name.includes('GameRandomSeed.reseed')), callers }); return result;
+    };
+    GameRandom.prototype.setState = function (value) {
+        const callers = threeTerrainCallers(), result = gameSet.call(this, value);
+        gameRecords.set(this, { value: this.state, initialize: callers.some(name => name.includes('GameRandomSeed.initialize')), callers, calls: [], count: 0 }); return result;
+    };
+    GameRandom.prototype.next = function (limit) {
+        const before = this.state, result = gameNext.call(this, limit), record = gameRecords.get(this);
+        if (record) { record.count++; if (record.calls.length < 64) record.calls.push({ before, limit, result, after: this.state, callers: threeTerrainCallers() }); }
+        return result;
+    };
+    t.after(() => { CrtRandom.prototype.setState = crtSet; GameRandom.prototype.setState = gameSet; GameRandom.prototype.next = gameNext; });
+    // 호출 직전 소유자와 개수만 빌리고 실제 캐시가 생긴 경우에만 기록을 복사한다.
+    return random => {
+        const crt = crtRecords.get(random.crt), game = gameRecords.get(random.game);
+        const count = game?.count ?? 0;
+        return () => ({ crt: crt ? { ...crt } : null, game: game ? { ...game, count, calls: game.calls.slice(0, count).map(call => ({ ...call })) } : null });
+    };
+}
 // 실제 앱들의 대기실/시작을 준비한다. 보존 검사는 두 Fort 수신과 실제 큐·월드의 안정까지 기다린다.
 async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleForts = false, clientCount = 2) {
     const scenes = [], usedPorts = new Set(); // 각 제품 Client의 저장 경로와 실제 listener 포트를 분리한다.
+    const randomTrace = process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1' ? traceThreeTerrainRandom(t) : null;
     for (let index = 0; index < clientCount; index++) {
         const side = await scene(t, 12345 + index, index === 0 && clientCount === 2 ? {} : { nativeClientDevices: true });
         if (process.env.NETSTORM_THREE_INITIAL_TRACE_CLOCK === '1') side.initialClock = observeThreeClock(side);
@@ -80,10 +108,10 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
         const original = RawTerrainStamp.prototype.frameAt;
         // 실제 첫 캐시 생성 전후의 각 Client 난수만 관찰하고 반환 프레임과 인수는 바꾸지 않는다.
         RawTerrainStamp.prototype.frameAt = function (x, y) {
-            const pending = scenes.filter(side => !side.app._clientGameplay.terrainStamp().variants).map(side => ({ side, before: observeThreeTerrain(side) }));
+            const pending = scenes.filter(side => !side.app._clientGameplay.terrainStamp().variants).map(side => ({ side, before: observeThreeTerrain(side), readRandomTrace: randomTrace(side.app._clientRandom) }));
             const frame = original.call(this, x, y);
             // 이번 호출에서 실제로 캐시가 생긴 Client만 기록한다.
-            for (const entry of pending) if (entry.side.app._clientGameplay.terrainStamp().variants) entry.side.terrainInit = { x, y, frame, before: entry.before, after: observeThreeTerrain(entry.side) };
+            for (const entry of pending) if (entry.side.app._clientGameplay.terrainStamp().variants) entry.side.terrainInit = { x, y, frame, before: entry.before, randomTrace: entry.readRandomTrace(), after: observeThreeTerrain(entry.side) };
             return frame;
         };
         t.after(() => { RawTerrainStamp.prototype.frameAt = original; });
