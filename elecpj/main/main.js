@@ -237,7 +237,7 @@ function registerIpcHandlers() {
     ipcMain.on(IPC_PACKET_RECORD, makeClientPacketRecordHandler({ getFiles: () => packetRecordFiles, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'packet-record.request', 'Client 패킷 기록 요청 실패', { error }) }));
     ipcMain.handle(IPC_LAN_OPEN, (event, ...values) => lanPorts.open(event, ...values));
     ipcMain.handle(IPC_LOCAL_ROOT, makeLocalRootHandler({ getService: getLocalRootService, findServer: () => findLocalRoot(ROOT_PRESENCE_DATA_ROOT), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved, onError: (error) => errorLog.record('error', 'local-root.request', '로컬 서버 요청 실패', { error }) }));
-    currentDisplay = store.getDisplay();
+    currentDisplay = store.getDisplay(true); // 큰 저장 크기는 렌더러가 장치 준비 뒤 다시 확인하고 미지원이면 복구한다.
     // 두 IPC가 같은 lazy owner를 빌려 별도 장부/lease를 열지 않는다.
     const getEditorCatalog = () => editorCatalog ??= new EditorCatalogDevice(editorCatalogRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, repositoryRoot: REPO_ROOT, userRoot: USER_DATA_ROOT }));
     ipcMain.on(IPC_EDITOR_FILES, makeEditorFilesHandler({ getCatalog: getEditorCatalog, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-files.request', '편집 파일 요청 실패', { error }) }));

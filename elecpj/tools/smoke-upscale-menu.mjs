@@ -51,6 +51,16 @@ try {
     await page.waitForFunction(() => !window.netstorm._presenter.output.selected && !window.netstormHost.display.readUpscale());
     report.result = { mainBefore: mainBefore.checked, mainAfter: mainAfter.checked, missionRow: index, finalSelected: await page.evaluate(() => window.netstorm._presenter.output.selected), persisted: new OptionsFileStore(user).getUpscale() };
     assert.deepEqual(report.result, { mainBefore: false, mainAfter: true, missionRow: index, finalSelected: false, persisted: false });
+    // 선택적 검사에서는 같은 1-1 월드를 유지한 채 게임 Options의 큰 해상도도 마우스로 고른다.
+    if (process.env.NETSTORM_UPSCALE_MISSION_RES === '1') {
+        await page.evaluate(() => { window.__upscaleWorld = window.netstorm._campaignWorld; window.__upscaleSession = window.__upscaleWorld.session(); });
+        await page.locator('[data-netstorm="game-menu-button"]').click(); const missionBar = await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().token()), missionOptions = await clickRow(page, missionBar, 2);
+        const resolutionIndex = await page.evaluate(token => { const app = window.netstorm; return app._campaignProduction.ui.gameMenu().labels(token).indexOf(app._resources.translate('Resolution')); }, missionOptions); assert.ok(resolutionIndex >= 0);
+        const resolutions = await clickRow(page, missionOptions, resolutionIndex), sizeIndex = await page.evaluate(token => { const app = window.netstorm; return app._campaignProduction.ui.gameMenu().labels(token).indexOf(app._resources.translate('1920 by 1080')); }, resolutions); assert.ok(sizeIndex >= 0); await clickRow(page, resolutions, sizeIndex);
+        await page.waitForFunction(() => window.netstormHost.display.read().width === 1920 && window.netstorm._layout.logicalWidth === 1280 && window.netstorm._layout.logicalHeight === 720 && window.netstorm._presenter.output.selected);
+        report.missionSize = await page.evaluate(() => ({ sameWorld: window.__upscaleWorld === window.netstorm._campaignWorld, sameSession: window.__upscaleSession === window.netstorm._campaignWorld.session(), display: window.netstormHost.display.read(), selected: window.netstorm._presenter.output.selected, stored: window.netstormHost.display.readUpscale() }));
+        assert.deepEqual(report.missionSize, { sameWorld: true, sameSession: true, display: { width: 1920, height: 1080 }, selected: true, stored: true });
+    }
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.external, []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally { if (application) await application.close(); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); console.log(JSON.stringify(report, null, 2)); }

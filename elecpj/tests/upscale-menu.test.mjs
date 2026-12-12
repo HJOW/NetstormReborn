@@ -24,3 +24,9 @@ test('미지원 켜기는 잠그고 저장된 선택은 해제할 수 있으며 
     assert.equal(extensions['presentation.optionTell'](app, row.target), true); assert.deepEqual(calls, [true, false]); assert.equal(reports.length, 1); assert.match(alerts[0], /저장하지 못했습니다/u);
     assert.equal(extensions['presentation.optionTell'](app, 'Patch1101.ElectronUpscale(2)'), false); output.state = 'disposed'; assert.deepEqual(extensions['presentation.options'](app), []);
 });
+
+test('큰 해상도에서는 확대 선택을 표시하되 메뉴와 직접 Tell 모두 끄기를 막는다', () => {
+    const calls = [], output = { state: 'supported', requested: true, probe: () => true, setSelected: value => calls.push(value) }, app = { _presenter: { output } };
+    const extensions = createUpscaleMenuExtensions({ isForced: () => true }), row = extensions['presentation.options'](app)[0];
+    assert.equal(row.checked, true); assert.equal(row.enabled, false); assert.equal(extensions['presentation.optionTell'](app, row.target), true); assert.deepEqual(calls, []);
+});

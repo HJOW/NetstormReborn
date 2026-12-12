@@ -43,9 +43,29 @@ export async function createLocalJapaneseGlyphRasterizer({ document }) {
 }
 
 // 연결된 해상도·종료·파일 저장·확인된 초기화를 제공한다. 전체화면·Edit·LAN은 각 후속 단계에서 켠다.
-export function createElectronPlatform(host = electronHost()) {
+export function createElectronPlatform(host = electronHost(), { createUpscaler = null, report = reportGameError } = {}) {
     if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
     const editor=createEditorExtensions(host),network=createNetworkClientExtensions(host),playerAddresses=new RootAddressCodec({ resolveLocalName: name => typeof host.localName === 'function' ? host.localName(name) : null }); // 이름 실패도 원문처럼 주소 없음이며 외부 DNS를 부르지 않는다.
+    // 현재 앱 수명의 출력 장치와 실제 표시 설정을 서로 빌린다. 웹 플랫폼에는 설치되지 않는다.
+    let activeOutput = null, activeApp = null, activeDocument = null;
+    const displayError = error => report('upscale-display', error, {}, '업스케일 화면 설정을 복구하지 못했습니다.');
+    const display = createDisplayExtensions(host, { getOutput: () => activeOutput, getPixelRatio: () => activeDocument?.defaultView?.devicePixelRatio ?? 1, getMaxCanvasPixels: () => activeApp?.options?.maxCanvasPixels ?? 16_777_216, allowStoredUpscale: true, onError: displayError });
+    // GPU 손실은 현재 그리기가 끝난 뒤 같은 앱 수명의 일반 화면으로 복구한다.
+    const createOutput = (app, document) => {
+        let output;
+        const reportOutput = error => {
+            report('upscale', error, { state: app.state }, '업스케일을 사용할 수 없어 기본 표시로 전환합니다.');
+            if (display['display.currentSize']().width <= 1280) return;
+            queueMicrotask(() => {
+                if (activeOutput !== output || app._presenter?.output !== output) return;
+                try { if (display['display.recoverUpscale']()) app._applyLayout(); } catch (failure) { displayError(failure); }
+            });
+        };
+        output = new ElectronUpscaleController(document, { read: () => host.display.readUpscale?.() ?? false, write: value => { if (typeof host.display.writeUpscale !== 'function') throw new Error('업스케일 설정 저장 장치가 없습니다.'); host.display.writeUpscale(value); }, changed: () => { app._displayDirty = true; app._clientRenderer?.invalidateAll(); }, report: reportOutput, ...(createUpscaler ? { create: createUpscaler } : {}) });
+        activeOutput = output; activeApp = app; activeDocument = document;
+        try { display['display.prepareUpscale'](); } catch (error) { displayError(error); }
+        return output;
+    };
     // 양쪽 callback 예비 검사를 모두 통과해야 Native 연결표/메뉴의 실제 정리를 시작한다.
     const assertCanDispose=(app)=>{network['client.assertCanDispose']?.(app);editor['client.assertCanDispose']?.(app);};
     // CPP Client 소멸자의 DisposeMods→ShutdownDevices→menu.reset 순서다. 같은 Player/시계가 살아 있을 때 Editor도 반납하고 OS 완료는 기다린다.
@@ -95,5 +115,5 @@ export function createElectronPlatform(host = electronHost()) {
         const end=()=>{current();assertCanDispose(app);const pending=mods?.end?.('destroy');return pending?.then?pending.then(close):close();}; // Native OS 완료를 기다린 뒤에만 MOD와 저장 수명을 종료한다.
         const pending=awaitCallbacks(app);return pending?.then?pending.then(end):end();
     };
-    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createUpscaleMenuExtensions(), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'presentation.createOutput':(app,document)=>new ElectronUpscaleController(document,{read:()=>host.display.readUpscale?.()??false,write:(value)=>{if(typeof host.display.writeUpscale!=='function')throw new Error('업스케일 설정 저장 장치가 없습니다.');host.display.writeUpscale(value);},changed:()=>{app._displayDirty=true;app._clientRenderer?.invalidateAll();},report:(error)=>reportGameError('upscale',error,{state:app.state},'업스케일을 사용할 수 없어 기본 표시로 전환합니다.')}), 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'network.parsePlayerAddress': (_app, address, port) => playerAddresses.parse(address, port), 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
+    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...display, ...createUpscaleMenuExtensions({ report, isForced: () => display['display.currentSize']().width > 1280 }), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'presentation.createOutput':createOutput, 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'network.parsePlayerAddress': (_app, address, port) => playerAddresses.parse(address, port), 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
 }
