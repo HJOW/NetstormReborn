@@ -24,15 +24,15 @@ try {
         const app = window.netstorm, presenter = app._presenter, ctx = app._ctx, surface = app._surface, layout = app._layout;
         // 한 동기 호출에서 같은 색 번호 화면을 세 번 표시해 자연 애니메이션과 비교를 섞지 않는다.
         const snapshot = () => { const bytes = ctx.getImageData(0, 0, layout.canvasWidth, layout.canvasHeight).data; let hash = 2166136261; for (const byte of bytes) hash = Math.imul(hash ^ byte, 16777619) >>> 0; return { hash, png: app.canvas.toDataURL('image/png') }; };
-        presenter.present(ctx, surface, layout, true); const before = snapshot(), initialState = presenter.output.state, probed = presenter.output.probe(), probedImage = snapshot();
+        presenter.present(ctx, surface, layout, true); const before = snapshot(), initialState = presenter.output.state, probed = presenter.output.probe(), allowedSize = presenter.output.supportsOutput(1024, 768), fourK = presenter.output.supportsOutput(3840, 2160), oversized = presenter.output.supportsOutput(2147483647, 1), probedImage = snapshot();
         presenter.output.setSelected(true); presenter.present(ctx, surface, layout, true); const enabled = snapshot(), enabledState = presenter.output.state;
         // 한 픽셀만 변경된 프레임에서 끄더라도 이전 확대 결과 전체가 기본 화면으로 돌아와야 한다.
         presenter.output.setSelected(false); presenter.present(ctx, surface, layout, true, { left: 0, top: 0, right: 1, bottom: 1 }); const restored = snapshot(), finalState = presenter.output.state;
-        return { before, enabled, restored, initialState, probed, probedHash: probedImage.hash, enabledState, finalState, width: layout.canvasWidth, height: layout.canvasHeight, logicalWidth: surface.width, logicalHeight: surface.height };
+        return { before, enabled, restored, initialState, probed, allowedSize, fourK, oversized, probedHash: probedImage.hash, enabledState, finalState, width: layout.canvasWidth, height: layout.canvasHeight, logicalWidth: surface.width, logicalHeight: surface.height };
     });
     // 큰 PNG는 각 파일에만 남기고 원래 색 화면과 끔 복귀의 해시는 별도 기록한다.
     for (const name of ['before', 'enabled', 'restored']) { const data = result[name].png.split(',', 2)[1]; fs.writeFileSync(path.join(output, name + '.png'), Buffer.from(data, 'base64')); delete result[name].png; }
-    report.result = result; assert.equal(result.initialState, 'unprobed'); assert.equal(result.probed, true); assert.equal(result.before.hash, result.probedHash); assert.equal(result.enabledState, 'supported'); assert.equal(result.finalState, 'supported'); assert.notEqual(result.before.hash, result.enabled.hash); assert.equal(result.before.hash, result.restored.hash);
+    report.result = result; assert.equal(result.initialState, 'unprobed'); assert.equal(result.probed, true); assert.equal(result.allowedSize, true); assert.equal(result.oversized, false); assert.equal(result.before.hash, result.probedHash); assert.equal(result.enabledState, 'supported'); assert.equal(result.finalState, 'supported'); assert.notEqual(result.before.hash, result.enabled.hash); assert.equal(result.before.hash, result.restored.hash);
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.external, []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally { if (application) await application.close(); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); console.log(JSON.stringify(report, null, 2)); }

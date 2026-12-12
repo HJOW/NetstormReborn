@@ -107,6 +107,14 @@ export class AdaptiveUpscaler {
             if (!this.#framebuffer || !this.#vao) throw new Error('업스케일 프레임 버퍼를 만들 수 없습니다.');
         } catch (error) { this.dispose(); throw error; }
     }
+    // 출력 크기가 GPU의 텍스처·뷰포트 한도에 드는지 조회한다. 실제 메모리 할당 성공까지 보장하지는 않는다.
+    supportsOutput(width, height) {
+        if (this.#disposed) throw new Error('반납한 업스케일 장치입니다.');
+        const gl = this.#gl; if (gl.isContextLost()) throw new Error('업스케일 그래픽 컨텍스트가 손실됐습니다.');
+        if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) return false;
+        const maximum = gl.getParameter(gl.MAX_TEXTURE_SIZE), viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+        return width <= maximum && height <= maximum && width <= viewport[0] && height <= viewport[1];
+    }
     // 현재 입력을 목표 크기로 확대한 뒤 같은 크기의 선명화 결과 Canvas를 돌려준다.
     render(source, width, height) {
         if (this.#disposed) throw new Error('반납한 업스케일 장치입니다.');

@@ -18,6 +18,12 @@ export class ElectronAdaptiveOutput {
         catch (error) { this.#fail(error); }
         return this.#state === 'supported';
     }
+    // 명시된 출력 크기의 GPU 한도를 확인하며 조회 오류도 기존 fallback으로 연결한다.
+    supportsOutput(width, height) {
+        if (!this.probe()) return false;
+        try { return this.#device.supportsOutput(width, height); }
+        catch (error) { this.#fail(error); return false; }
+    }
     // 초기화 또는 표시 중 오류는 한 번 기록하고 소유 장치를 반납한다.
     #fail(error) {
         const device = this.#device; this.#device = null; this.#state = 'failed';

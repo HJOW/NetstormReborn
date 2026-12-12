@@ -16,6 +16,8 @@ export class ElectronUpscaleController {
     present(context, source, layout) { return this.#output.present(context, source, layout); }
     // 명시 지원 확인은 화면과 저장 선택을 바꾸지 않는다.
     probe() { return this.#output.probe(); }
+    // 출력 크기별 하드웨어 한도 판정을 같은 장치에 위임한다.
+    supportsOutput(width, height) { return this.#output.supportsOutput(width, height); }
     // 실패한 장치는 실제로 사용 중이라고 표시하지 않는다.
     get selected() { return this.#selected && !['unsupported', 'failed', 'disposed'].includes(this.#output.state); }
     // 장치가 고장 났더라도 저장된 선택을 해제할 수 있도록 원래 선택을 제공한다.

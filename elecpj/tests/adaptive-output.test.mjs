@@ -36,3 +36,11 @@ test('업스케일 지원 탐색: 지연 생성·결과 재사용·생성 오류
     const failed = new ElectronAdaptiveOutput({}, { enabled: () => false, create: () => { creates++; throw new Error('셰이더 오류'); }, report: () => { reported++; throw new Error('진단 오류'); } });
     assert.equal(failed.probe(), false); assert.equal(failed.probe(), false); assert.equal(creates, 3); assert.equal(reported, 1); assert.equal(failed.state, 'failed'); failed.release();
 });
+
+test('업스케일 크기 조회는 같은 장치의 판정과 조회 오류 fallback을 보존한다', () => {
+    const sizes = []; let reports = 0, disposed = 0;
+    const output = new ElectronAdaptiveOutput({}, { enabled: () => false, create: () => ({ supportsOutput: (width, height) => { sizes.push([width, height]); if (width === 9) throw new Error('한도 조회'); return width <= 4; }, dispose: () => { disposed++; } }), report: () => { reports++; } });
+    assert.equal(output.supportsOutput(4, 3), true); assert.equal(output.supportsOutput(5, 3), false); assert.equal(output.state, 'supported');
+    assert.equal(output.supportsOutput(9, 3), false); assert.equal(output.state, 'failed'); assert.equal(output.supportsOutput(2, 2), false); assert.deepEqual(sizes, [[4, 3], [5, 3], [9, 3]]); assert.equal(reports, 1); assert.equal(disposed, 1); output.release();
+    assert.throws(() => output.supportsOutput(1, 1), /반납/u);
+});

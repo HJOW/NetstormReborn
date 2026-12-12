@@ -24,6 +24,7 @@ test('실제 WebGL2 확대와 선명화는 색·방향·크기 변경을 보존�
     const result = await page.evaluate(async () => {
         const { createAdaptiveUpscaler } = await import('/device.js'), { ElectronAdaptiveOutput } = await import('/adaptive-output.js'), device = createAdaptiveUpscaler(document);
         if (!device) throw new Error('시험 Chromium의 WebGL2 미지원');
+        const allowedSize = device.supportsOutput(12, 12), oversized = device.supportsOutput(2147483647, 1), invalidSize = device.supportsOutput(0, 1);
         const source = document.createElement('canvas'); source.width = 4; source.height = 4; const ctx = source.getContext('2d');
         // 서로 다른 네 모서리는 뒤집힘·색 순서·알파 오류를 구분한다.
         for (const [color, x, y] of [['#ff0000', 0, 0], ['#00ff00', 2, 0], ['#0000ff', 0, 2], ['#ffffff', 2, 2]]) { ctx.fillStyle = color; ctx.fillRect(x, y, 2, 2); }
@@ -38,11 +39,12 @@ test('실제 WebGL2 확대와 선명화는 색·방향·크기 변경을 보존�
         ctx.fillStyle = '#4070c0'; ctx.fillRect(0, 0, 4, 4); const resized = device.render(source, 300, 150); preview.width = 300; preview.height = 150; draw.drawImage(resized, 0, 0); const solid = Array.from(draw.getImageData(150, 75, 1, 1).data);
         let invalid = false, disposed = false; try { device.render(source, 3, 3); } catch (error) { invalid = error instanceof RangeError; }
         device.dispose(); device.dispose(); try { device.render(source, 12, 12); } catch (error) { disposed = /반납/u.test(error.message); }
-        return { first, solid, invalid, disposed, disabled, untouched, initialState, probed, handled, enabledPixel, adapterState };
+        return { first, solid, invalid, disposed, disabled, untouched, initialState, probed, handled, enabledPixel, adapterState, allowedSize, oversized, invalidSize };
     });
     assert.deepEqual(result.first.topLeft, [255, 0, 0, 255]); assert.deepEqual(result.first.topRight, [0, 255, 0, 255]);
     assert.deepEqual(result.first.bottomLeft, [0, 0, 255, 255]); assert.deepEqual(result.first.bottomRight, [255, 255, 255, 255]);
     assert.ok(result.first.center.slice(0, 3).some(value => value > 0 && value < 255), '경계 보간 결과');
     assert.deepEqual(result.solid, [64, 112, 192, 255]); assert.equal(result.invalid, true); assert.equal(result.disposed, true);
+    assert.equal(result.allowedSize, true); assert.equal(result.oversized, false); assert.equal(result.invalidSize, false);
     assert.equal(result.disabled, false); assert.deepEqual(result.untouched, [18, 52, 86, 255]); assert.equal(result.initialState, 'unprobed'); assert.equal(result.probed, true); assert.equal(result.handled, true); assert.deepEqual(result.enabledPixel, [255, 0, 0, 255]); assert.equal(result.adapterState, 'supported');
 });
