@@ -14,4 +14,4 @@ Windows x64 실제 개발 게임 창에서 127.0.0.1:9222 연결, MCP `initializ
 
 원본 패키지가 요구하는 Zod 3 범위는 [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)의 npm 감사 경고에 해당해 프로젝트에서 Zod 4.6.7을 고정 override했다. 이는 원 패키지의 선언 범위 밖이므로 위 실제 호출과 집중 검사의 범위만 호환 확인했다. `npm audit`은 해당 설치에서 취약점 0을 보고했으며, 감사 결과를 모든 기능의 안전성이나 호환성 증명으로 취급하지 않는다.
 
-E2027에서 `--netstorm-mcp`를 명시한 창에 웹 게임 도구를 연결하고 상태·입력·PNG 및 수명 단위를 확인했다([호출법과 검증](elecpj-mcp-agent-2027-20261212.md)). 소리 포함 녹화의 실제 확인은 EL-7c에 남는다.
+E2027에서 `--netstorm-mcp`를 명시한 창에 웹 게임 도구를 연결하고 상태·입력·PNG 및 수명 단위를 확인했다([호출법과 검증](elecpj-mcp-agent-2027-20261212.md)). 소리 포함 녹화와 실제 파일은 [E2028](elecpj-mcp-recording-2028-20261212.md)에서 확인했다.

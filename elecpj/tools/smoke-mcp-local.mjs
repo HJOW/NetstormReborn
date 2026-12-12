@@ -20,7 +20,9 @@ fs.mkdirSync(output, { recursive: true });
 const require = createRequire(path.join(root, 'package.json'));
 const { chromium } = createRequire(path.join(root, '../webpj/package.json'))('playwright');
 const agentMode = process.env.NETSTORM_MCP_TEST_DEFAULT !== '1';
-const report = { output, agentMode, errors: [], external: [], ok: false }; let game, gameExit, browser, server, serverExit;
+const recordMode = process.env.NETSTORM_MCP_TEST_RECORD === '1';
+if (recordMode && !agentMode) throw new Error('녹화 검사는 MCP 게임 도구 모드가 필요합니다.');
+const report = { output, agentMode, recordMode, errors: [], external: [], ok: false }; let game, gameExit, browser, server, serverExit;
 
 // 지정 서버가 찾는 포트 중 현재 비어 있는 하나를 확인하고 곧바로 반납한다.
 async function choosePort() {
@@ -51,7 +53,8 @@ try {
     await ready;
     const endpoint = new URL(stderr.match(/DevTools listening on (ws:\/\/\S+)/u)?.[1] ?? '');
     assert.equal(endpoint.hostname, '127.0.0.1'); assert.equal(Number(endpoint.port), port); report.debugAddress = endpoint.hostname;
-    browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+    // 기존 Electron 다운로드 경로를 Playwright 임시 다운로드 설정으로 덮지 않는다.
+    browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`, { noDefaults: true });
     const context = browser.contexts()[0], page = context.pages()[0] ?? await context.waitForEvent('page');
     page.on('pageerror', error => report.errors.push(error.message)); page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
     await enterMainMenu(page); await page.screenshot({ path: path.join(output, 'main-menu.png') });
@@ -76,6 +79,34 @@ try {
         report.agentAfter = await evaluate('() => window.netstormAgent.netstorm_get_state()'); assert.deepEqual([report.agentAfter.pointer.x, report.agentAfter.pointer.y], [100, 100]);
         const agentCapture = await evaluate('() => window.netstormAgent.netstorm_capture()');
         assert.equal(agentCapture.content[0].mimeType, 'image/png'); report.agentCaptureBytes = Buffer.from(agentCapture.content[0].data, 'base64').length; assert.ok(report.agentCaptureBytes > 1000);
+        if (recordMode) {
+            report.recordingStart = await evaluate('(input) => window.netstormAgent.netstorm_recording_start(input)', [{ framesPerSecond: 10, maximumSeconds: 15 }]);
+            assert.equal(report.recordingStart.includesGameAudio, true);
+            const control = report.agentAfter.controls[0]; assert.ok(control);
+            await evaluate('(input) => window.netstormAgent.netstorm_input(input)', [{ type: 'pointer', action: 'click', x: control.x, y: control.y }]);
+            report.keyboardInput = await evaluate('(input) => window.netstormAgent.netstorm_input(input)', [{ type: 'key', action: 'press', key: 'Escape' }]);
+            assert.equal(report.keyboardInput.accepted, true);
+            await page.waitForTimeout(1800);
+            report.recordingStop = await evaluate('(input) => window.netstormAgent.netstorm_recording_stop(input)', [{ download: true }]);
+            assert.equal(report.recordingStop.downloadStarted, true); assert.ok(report.recordingStop.bytes > 1000);
+            report.pcm = await evaluate('async (url) => { const context = new AudioContext({sampleRate:48000}); try { const bytes = await (await fetch(url)).arrayBuffer(), audio = await context.decodeAudioData(bytes), channel = audio.getChannelData(0); let sum = 0, maximum = 0; /* PCM 표본의 제곱 평균과 최대 진폭을 계산한다. */ for (const value of channel) { sum += value * value; maximum = Math.max(maximum, Math.abs(value)); } return {channels:audio.numberOfChannels,samples:audio.length,rms:Math.sqrt(sum/channel.length),maximum}; } finally { await context.close(); } }', [report.recordingStop.url]);
+            assert.equal(report.pcm.channels, 2); assert.ok(report.pcm.samples > 1000); assert.ok(report.pcm.rms > 0.00001); assert.ok(report.pcm.maximum > 0.001);
+            const captures = path.join(output, 'UserData', 'Captures'); let files = [];
+            // 실제 다운로드 완료를 기다리며 비어 있는 파일을 성공으로 취급하지 않는다.
+            for (let attempt = 0; attempt < 50; attempt++) {
+                files = fs.existsSync(captures) ? fs.readdirSync(captures).filter(name => name.endsWith('.webm')) : [];
+                if (files.length === 1 && fs.statSync(path.join(captures, files[0])).size === report.recordingStop.bytes) break;
+                await page.waitForTimeout(100);
+            }
+            assert.equal(files.length, 1); report.savedCapture = path.join(captures, files[0]); assert.equal(fs.statSync(report.savedCapture).size, report.recordingStop.bytes);
+            report.destroyRejectsAgent = await evaluate('() => { window.netstorm.destroy(); try { window.netstormAgent.netstorm_get_state(); return false; } catch (error) { return /수명/u.test(error.message); } }');
+            assert.equal(report.destroyRejectsAgent, true);
+            report.oldUrlAvailable = await evaluate('async (url) => { try { await fetch(url); return true; } catch { return false; } }', [report.recordingStop.url]);
+            assert.equal(report.oldUrlAvailable, false);
+            await evaluate('() => { window.netstorm.init(document.getElementById("netstorm_root")); return true; }');
+            await enterMainMenu(page);
+            report.reinitialized = await evaluate('() => window.netstormAgent.netstorm_get_state()'); assert.equal(report.reinitialized.state, 'mainMenu');
+        }
     } else assert.equal(await page.evaluate(() => typeof window.netstormAgent), 'undefined');
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []); report.ok = true;
     await page.evaluate(() => { void window.netstorm.quit(); });
