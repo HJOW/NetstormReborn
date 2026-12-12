@@ -1,0 +1,29 @@
+{
+  "description": "C++ Direct3D FSR 1.0 고정 입력 위쪽부터 RGBA8 출력",
+  "platform": "Windows x64",
+  "adapter": "AMD Radeon(TM) Graphics",
+  "date": "2026-12-12",
+  "input": [
+    8,
+    6
+  ],
+  "output": [
+    48,
+    36
+  ],
+  "sharpnessStops": 0.2,
+  "antialiasing": false,
+  "sources": {
+    "elecpj/tools/fsr-cpp-oracle.cpp": "32a0fce2bade42c38d4e7bb6d7fbe82a4fc9625b30d59c0d224e042aa39706d3",
+    "cpppj/src/client/GpuPresenter.cpp": "5aa1cdaccd759ea6480fc74942bf588a251b6971f0e7160eca56adc765cb947d",
+    "cpppj/src/client/FsrConstants.cpp": "d8c2a01510c45a238559f8be7b167596fe8aa1acec1f6ed2f3df8f9f0d8dda5d",
+    "cpppj/third_party/fsr1/ffx_a.h": "c82c2092e0739121f9c26aee5b6afec765d44466f010518cbc43fdbc6dcbc7b7",
+    "cpppj/third_party/fsr1/ffx_fsr1.h": "6d16231b29f0537f7737aebdb4affabba6da114247fecb8da93b060511659ce0"
+  },
+  "cases": {
+    "flat": "3b6cd0858d0034ef52e87b41e7952b8805b9991ecbe5d520e0e79dfa1c6c8a56",
+    "quadrants": "4ae8a61d110a83d5936e20ab46fbadcf06185b95fcee958c820ac6359ecd2210",
+    "gradient": "5da5cb5b7a90af4bf759d15fa78e8e6940284d55b904444770b3fa290d7c8227",
+    "diagonal": "b31d9f9fb6f9fa3921a154680152947cd949f265d996bd3eb79f9f073c9f0d57"
+  }
+}
