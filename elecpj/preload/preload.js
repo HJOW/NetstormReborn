@@ -64,7 +64,7 @@ function colorCacheRequest(op, bytes) {
     return result.value;
 }
 
-// 표시 설정은 두 정수의 쌍만 전송하며 Node/창 객체/임의 IPC를 전달하지 않는다.
+// 표시 설정은 정해진 해상도 쌍과 확대 불리언만 전송하며 Node/창 객체/임의 IPC를 전달하지 않는다.
 function displayRequest(request) {
     const result = ipcRenderer.sendSync(IPC_DISPLAY, request);
     if (!result || result.ok !== true) throw new Error(result?.error || '화면 설정 응답을 받지 못했습니다.');
@@ -156,7 +156,7 @@ const netstormHost = Object.freeze({
         cancelImport: async () => importValue(await ipcRenderer.invoke(IPC_EDITOR_IMPORT, { op: 'cancel' })),
     }),
     // 창 크기와 파일 게시가 모두 성공한 뒤 변경된 두 축을 돌려준다.
-    display: Object.freeze({ read: () => displayRequest({ op: 'read' }), apply: (width, height) => displayRequest({ op: 'apply', width, height }) }),
+    display: Object.freeze({ read: () => displayRequest({ op: 'read' }), apply: (width, height) => displayRequest({ op: 'apply', width, height }), readUpscale: () => displayRequest({ op: 'readUpscale' }), writeUpscale: (enabled) => displayRequest({ op: 'writeUpscale', enabled }) }),
     // 현재 모드는 동기로 읽고 실제 전환은 OS 사건을 기다리는 비동기 요청으로 처리한다.
     screenMode: Object.freeze({
         read: () => { const result = ipcRenderer.sendSync(IPC_SCREEN_MODE); if (!result?.ok) throw new Error(result?.error || '화면 모드 조회 실패'); return result.value; },

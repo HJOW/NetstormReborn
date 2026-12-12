@@ -1,4 +1,4 @@
-// 현재 표시 크기 조회와 즉시 해상도 변경/저장만 허용하는 동기 IPC 경계다.
+// 현재 표시 크기와 확대 선택의 제한된 조회·변경만 허용하는 동기 IPC 경계다.
 function makeDisplayHandler({ store, current, getWindow, isTrustedSender, onError = null }) {
     // 임의 파일·부분 축·호출자·추가 인수를 파일 접근 전에 거부한다.
     return (event, ...args) => {
@@ -8,6 +8,10 @@ function makeDisplayHandler({ store, current, getWindow, isTrustedSender, onErro
             if (!request || typeof request !== 'object' || Array.isArray(request)) throw new TypeError('화면 설정 요청 형식이 올바르지 않습니다.');
             const names = Object.keys(request).sort().join(',');
             if (request.op === 'read' && names === 'op') event.returnValue = { ok: true, value: { ...current } };
+            else if (request.op === 'readUpscale' && names === 'op') event.returnValue = { ok: true, value: store.getUpscale() };
+            else if (request.op === 'writeUpscale' && names === 'enabled,op' && typeof request.enabled === 'boolean') {
+                store.setUpscale(request.enabled); event.returnValue = { ok: true, value: request.enabled };
+            }
             else if (request.op === 'apply' && names === 'height,op,width' && store.supportsDisplay(request.width, request.height)) {
                 const window = getWindow(); // 이 앱이 소유한 단일 창만 변경한다.
                 if (!window || window.isDestroyed()) throw new Error('변경할 게임 창이 없습니다.');
