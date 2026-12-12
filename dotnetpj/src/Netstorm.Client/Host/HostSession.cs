@@ -3689,7 +3689,37 @@ public sealed partial class HostSession
     /// <remarks>2026-11-25 1.034에서 WP-1 Cleanup 상위 설치용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3819행의 effects.cleanup.ritual이 쓰는 같은 templeRitual이다. Rune 생성·HP·소유자·배치·위치 음향 하위는 R6에서 잇는다.</remarks>
     public RawTempleRitual TempleRitual => _templeRitual ?? throw new InvalidOperationException("실제 세션 신전 의식 미연결");
 
-    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP는 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 사운드 서비스의 위치 음향 장치다. 바인딩 전에는 null이며 실제 장면 소리 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다.</remarks>
+    private Action<float, float, string, uint>? _daisSoundAt;
+
+    /// <summary>같은 세션 Dais 사운드 서비스의 위치 음향기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="sound">같은 위치에 같은 이름으로 재생하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다. 실제 장면 소리 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisSoundAt(Action<float, float, string, uint> sound)
+    {
+        ArgumentNullException.ThrowIfNull(sound);
+        if (_daisSoundAt is not null)
+        {
+            throw new InvalidOperationException("Dais 위치 음향 장치 중복 연결");
+        }
+
+        _daisSoundAt = sound;
+    }
+
+    /// <summary>같은 세션 Dais 사운드 서비스로 위치 음향을 재생한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="x">재생할 X 좌표다.</param>
+    /// <param name="y">재생할 Y 좌표다.</param>
+    /// <param name="name">재생할 소리 이름이다.</param>
+    /// <param name="loop">반복 값이다.</param>
+    /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 장면 소리 본체 연결은 후속에서 잇는다.</remarks>
+    public void PlayDaisSoundAt(float x, float y, string name, uint loop)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        (_daisSoundAt ?? throw new InvalidOperationException("Dais 위치 음향 미연결(R6)"))(x, y, name, loop);
+    }
+
+    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
     /// <param name="fallback">Dais가 맡지 않는 사건의 기존 처리기다. 없으면 payload를 돌려준다.</param>
     /// <param name="reward">같은 세션 SP 저장소를 쓰는 실제 보상 본체다. 로컬 SP 획득이 같은 owner에 가산한다.</param>
     /// <param name="localOwner">로컬 SP를 받는 현재 전투 소유자다.</param>
@@ -3701,7 +3731,7 @@ public sealed partial class HostSession
         Destroy = (sid, flags) => BuildSessionDestroy("Dais", PlayerProcesses)(sid, flags),
         ReserveShared = static () => true,
         AddShared = (sid, ev, payload) => PlayerProcesses.AddSharedRegular(sid, ev, payload),
-        PlayAt = (_, _, _, _) => throw new InvalidOperationException("Dais 위치 음향 미연결(R6)"),
+        PlayAt = (x, y, name, loop) => PlayDaisSoundAt(x, y, name, loop),
         ReserveSound = () => throw new InvalidOperationException("Dais 지연 소리 확보 미연결(R6)"),
         LoadSound = (_, _, _) => throw new InvalidOperationException("Dais 지연 소리 조회 미연결(R6)"),
         AttachSound = (_, _, _, _) => throw new InvalidOperationException("Dais 지연 소리 부착 미연결(R6)"),

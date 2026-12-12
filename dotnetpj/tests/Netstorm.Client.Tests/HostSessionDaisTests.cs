@@ -84,4 +84,38 @@ public sealed class HostSessionDaisTests
         Assert.NotNull(handler);
         Assert.Equal(0.7f, handler(sid, 9, 0, 0.7f));
     }
+
+    /// <summary>Dais 위치 음향 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다.
+    /// 같은 세션 Dais 사운드 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisSoundAtBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisSoundAt(null!));
+        session.BindDaisSoundAt((_, _, _, _) => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisSoundAt((_, _, _, _) => { }));
+    }
+
+    /// <summary>Dais 위치 음향 재생은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 위치·이름으로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisSoundAtUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.PlayDaisSoundAt(11f, 12f, "itIsDone2.wav", 0));
+        Assert.Contains("위치 음향", error.Message);
+        float actualX = 0f, actualY = 0f;
+        string actualName = string.Empty;
+        uint actualLoop = 0;
+        session.BindDaisSoundAt((x, y, name, loop) => { actualX = x; actualY = y; actualName = name; actualLoop = loop; });
+        session.PlayDaisSoundAt(11f, 12f, "itIsDone2.wav", 0);
+        Assert.Equal(11f, actualX);
+        Assert.Equal(12f, actualY);
+        Assert.Equal("itIsDone2.wav", actualName);
+        Assert.Equal(0u, actualLoop);
+    }
 }
