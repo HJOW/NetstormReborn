@@ -752,4 +752,82 @@ public sealed class HostSessionDaisTests
         Assert.NotNull(handler);
         Assert.Equal(0.0f, handler(sid, 6700, 0, 0.7f));
     }
+
+    /// <summary>룬 의식 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.
+    /// 같은 세션 룬 의식 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void RuneRitualBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindRuneRitualReserve(null!));
+        Assert.Throws<ArgumentNullException>(() => session.BindRuneRitualAdd(null!));
+        session.BindRuneRitualReserve(() => true);
+        session.BindRuneRitualAdd((_, _, _) => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindRuneRitualReserve(() => true));
+        Assert.Throws<InvalidOperationException>(() => session.BindRuneRitualAdd((_, _, _) => { }));
+    }
+
+    /// <summary>룬 의식 본체 연결은 같은 pending 슬롯에서 예약·부착하고 type 46으로 붙인다.</summary>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 7~20행의 ReserveRitualRegular·AddRitualRegular(type 46) 조립이다.
+    /// 실제 Host 부착까지 같은 세션 진입점으로 이어짐을 고정한다.</remarks>
+    [Fact]
+    public void RuneRitualBodiesConnectReserveAndAttach()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int sid = PrepareDaisSid(session);
+        Assert.Throws<InvalidOperationException>(() => session.ReserveRuneRegular());
+        Assert.Throws<InvalidOperationException>(() => session.AddRuneRegular(sid, 0x304, 0.5f));
+        session.ConnectRuneRegularBodies();
+        Assert.True(session.ReserveRuneRegular());
+        session.AddRuneRegular(sid, 0x304, 1.5f);
+        RegularProcess? attached = session.PlayerProcesses.FindEvent(sid, 0x304);
+        Assert.NotNull(attached);
+        Assert.False(attached.Shared());
+    }
+
+    /// <summary>룬과 Dais 의식 진입점은 같은 pending 슬롯을 공유한다.</summary>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 7~12행의 단일 pendingRitualRegular 조립이다.
+    /// 갈래가 달라도 중첩 예약을 거부하고 소진 뒤에는 다시 쓸 수 있음을 고정한다.</remarks>
+    [Fact]
+    public void RuneRitualSharesSlotWithDaisEntries()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int sid = PrepareDaisSid(session);
+        session.ConnectDaisRitualBodies();
+        session.ConnectRuneRegularBodies();
+        Assert.True(session.ReserveDaisRitual());
+        InvalidOperationException nested = Assert.Throws<InvalidOperationException>(() => session.ReserveRuneRegular());
+        Assert.Contains("중첩 예약", nested.Message);
+        session.AddDaisRitual(sid, 0x305, 0.7f);
+        Assert.NotNull(session.PlayerProcesses.FindEvent(sid, 0x305));
+        Assert.True(session.ReserveRuneRegular());
+        session.AddRuneRegular(sid, 0x304, 1.5f);
+        RegularProcess? attached = session.PlayerProcesses.FindEvent(sid, 0x304);
+        Assert.NotNull(attached);
+        Assert.False(attached.Shared());
+    }
+
+    /// <summary>룬 의식 본체 연결은 이미 바인딩된 검사 더블을 유지한다.</summary>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 2행의 ConnectRitual 조립이다.
+    /// 생산 결선이 검사 갈고리를 덮어쓰지 않음을 고정한다.</remarks>
+    [Fact]
+    public void RuneRitualBodiesConnectKeepsPreboundDevices()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int sid = PrepareDaisSid(session);
+        session.BindRuneRitualReserve(() => false);
+        bool attached = false;
+        session.BindRuneRitualAdd((_, _, _) => { attached = true; });
+        session.ConnectRuneRegularBodies();
+        session.ConnectRuneRegularBodies();
+        Assert.False(session.ReserveRuneRegular());
+        session.AddRuneRegular(sid, 0x304, 1.5f);
+        Assert.True(attached);
+        Assert.Null(session.PlayerProcesses.FindEvent(sid, 0x304));
+    }
 }

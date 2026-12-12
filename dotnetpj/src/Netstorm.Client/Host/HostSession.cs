@@ -3654,8 +3654,8 @@ public sealed partial class HostSession
         var runeState = new RunePostPopState();
         var rune = new RawRunePostPop(Pool, hash, types, runeState, terrainPostPop, new()
         {
-            ReserveRegular = () => true,
-            AddRegular = (sid, @event, payload) => { processes.AddRegular(sid, @event, payload); },
+            ReserveRegular = () => ReserveRuneRegular(),
+            AddRegular = (sid, @event, payload) => AddRuneRegular(sid, @event, payload),
             StartConstruction = (_, _) => throw new InvalidOperationException("Dais Rune 건설 미연결(R6)"),
         });
         terrainPostPop.SetRunePostPop(rune);
@@ -4088,21 +4088,21 @@ public sealed partial class HostSession
         (_daisRitualAdd ?? throw new InvalidOperationException("Dais 사제 604 부착 미연결(R6)"))(sid, @event, payload);
     }
 
-    /// <summary>같은 세션 Dais 의식 pending 슬롯이다. 원본 new0x28 한 번의 확보를 실제 Regular 한 번의 확보로 보존한다.</summary>
-    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~12행의 ReserveRitualRegular·AddRitualRegular 조립이다. 신전·사제 의식·Dais 세 소비자가 같은 슬롯을 공유한다.</remarks>
-    private RegularProcess? _pendingDaisRitual;
+    /// <summary>같은 세션 의식 pending 슬롯이다. 원본 new0x28 한 번의 확보를 실제 Regular 한 번의 확보로 보존한다.</summary>
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~12행의 ReserveRitualRegular·AddRitualRegular 조립이다. 신전·사제 의식·Dais·룬 네 소비자가 같은 슬롯을 공유한다. 2026-12-13 2.030에서 룬 type 46 경로를 같은 슬롯에 합쳤다.</remarks>
+    private RegularProcess? _pendingRitualRegular;
 
     /// <summary>같은 세션 Dais 의식 pending 슬롯을 확보한다. 중첩 예약은 원본과 같이 오류다.</summary>
     /// <returns>확보에 성공하면 참이다.</returns>
     /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~10행의 ReserveRitualRegular 조립이다. C# 할당 실패 분기는 가비지 수집기가 맡으므로 두지 않는다.</remarks>
     private bool ReserveDaisRitualBody()
     {
-        if (_pendingDaisRitual is not null)
+        if (_pendingRitualRegular is not null)
         {
             throw new InvalidOperationException("의식 Regular 중첩 예약(R6)");
         }
 
-        _pendingDaisRitual = new RegularProcess(0, 0f);
+        _pendingRitualRegular = new RegularProcess(0, 0f);
         return true;
     }
 
@@ -4113,8 +4113,8 @@ public sealed partial class HostSession
     /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 12~20행의 AddRitualRegular 조립이다. 확보한 객체를 다시 할당하지 않고 같은 주소를 유지하며 다음 실행 시각은 Host 부착이 현재 시각으로 둔다.</remarks>
     private void AddDaisRitualBody(int sid, uint @event, float payload)
     {
-        RegularProcess pending = _pendingDaisRitual ?? throw new InvalidOperationException("의식 Regular 실제 예약 누락(R6)");
-        _pendingDaisRitual = null;
+        RegularProcess pending = _pendingRitualRegular ?? throw new InvalidOperationException("의식 Regular 실제 예약 누락(R6)");
+        _pendingRitualRegular = null;
         pending.InitializeReserved(@event, payload);
         SquidProcessHost processes = PlayerProcesses ?? throw new InvalidOperationException("Dais 의식 부착 프로세스 미연결(R6)");
         processes.AttachRegular(pending, sid, true);
@@ -4126,6 +4126,96 @@ public sealed partial class HostSession
     {
         _daisRitualReserve ??= ReserveDaisRitualBody;
         _daisRitualAdd ??= AddDaisRitualBody;
+    }
+
+    /// <summary>같은 세션 룬 의식 예약 장치다. 바인딩 전에는 null이며 실제 의식 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. Dais 진입점과 같은 공유 슬롯을 쓴다.</remarks>
+    private Func<bool>? _runeRitualReserve;
+
+    /// <summary>같은 세션 룬 의식 부착 장치다. 바인딩 전에는 null이며 실제 의식 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. Dais 진입점과 같은 공유 슬롯을 쓴다.</remarks>
+    private Action<int, uint, float>? _runeRitualAdd;
+
+    /// <summary>같은 세션 룬 의식 예약을 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="reserve">의식 Regular 확보 여부를 돌려주는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 실제 의식 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindRuneRitualReserve(Func<bool> reserve)
+    {
+        ArgumentNullException.ThrowIfNull(reserve);
+        if (_runeRitualReserve is not null)
+        {
+            throw new InvalidOperationException("Rune 의식 예약 장치 중복 연결");
+        }
+
+        _runeRitualReserve = reserve;
+    }
+
+    /// <summary>같은 세션 룬 의식 예약을 확인한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <returns>확보에 성공하면 참이다.</returns>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 룬 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public bool ReserveRuneRegular()
+    {
+        return (_runeRitualReserve ?? throw new InvalidOperationException("Rune 의식 예약 미연결(R6)"))();
+    }
+
+    /// <summary>같은 세션 룬 의식 부착기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="attach">의식 Regular를 부착하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 실제 의식 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindRuneRitualAdd(Action<int, uint, float> attach)
+    {
+        ArgumentNullException.ThrowIfNull(attach);
+        if (_runeRitualAdd is not null)
+        {
+            throw new InvalidOperationException("Rune 의식 부착 장치 중복 연결");
+        }
+
+        _runeRitualAdd = attach;
+    }
+
+    /// <summary>같은 세션 룬 의식을 부착한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="sid">부착할 부모 번호다.</param>
+    /// <param name="event">부착할 사건 값이다.</param>
+    /// <param name="payload">함께 보낼 전달 값이다.</param>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 룬 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public void AddRuneRegular(int sid, uint @event, float payload)
+    {
+        (_runeRitualAdd ?? throw new InvalidOperationException("Rune 의식 부착 미연결(R6)"))(sid, @event, payload);
+    }
+
+    /// <summary>같은 세션 룬 의식 pending 슬롯을 확보한다. Dais 진입점과 같은 슬롯을 공유하므로 중첩 예약은 원본과 같이 오류다.</summary>
+    /// <returns>확보에 성공하면 참이다.</returns>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~10행의 ReserveRitualRegular 조립이다. C# 할당 실패 분기는 가비지 수집기가 맡으므로 두지 않는다.</remarks>
+    private bool ReserveRuneRegularBody()
+    {
+        if (_pendingRitualRegular is not null)
+        {
+            throw new InvalidOperationException("의식 Regular 중첩 예약(R6)");
+        }
+
+        _pendingRitualRegular = new RegularProcess(0, 0f);
+        return true;
+    }
+
+    /// <summary>같은 세션 룬 의식 pending 슬롯을 실제 사건·전달값으로 채워 같은 Host에 일반 부착한다.</summary>
+    /// <param name="sid">부착할 부모 번호다.</param>
+    /// <param name="event">부착할 사건 값이다.</param>
+    /// <param name="payload">함께 보낼 전달 값이다.</param>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 12~20행의 AddRitualRegular 조립이다. 확보한 객체를 다시 할당하지 않고 같은 주소를 유지하며 다음 실행 시각은 Host 부착이 현재 시각으로 둔다.</remarks>
+    private void AddRuneRegularBody(int sid, uint @event, float payload)
+    {
+        RegularProcess pending = _pendingRitualRegular ?? throw new InvalidOperationException("의식 Regular 실제 예약 누락(R6)");
+        _pendingRitualRegular = null;
+        pending.InitializeReserved(@event, payload);
+        SquidProcessHost processes = PlayerProcesses ?? throw new InvalidOperationException("Rune 의식 부착 프로세스 미연결(R6)");
+        processes.AttachRegular(pending, sid, false);
+    }
+
+    /// <summary>같은 세션 룬 의식 pending 슬롯 본체를 진입점에 연결한다. 이미 바인딩된 검사 더블은 유지한다.</summary>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 2행의 ConnectRitual 조립이다. 실제 수명 호출자가 잇는다.</remarks>
+    public void ConnectRuneRegularBodies()
+    {
+        _runeRitualReserve ??= ReserveRuneRegularBody;
+        _runeRitualAdd ??= AddRuneRegularBody;
     }
 
     /// <summary>같은 세션 Dais 지연 소리 사슬의 예약 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
