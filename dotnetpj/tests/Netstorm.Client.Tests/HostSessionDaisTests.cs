@@ -735,19 +735,20 @@ public sealed class HostSessionDaisTests
         Assert.Equal(0.3f, handler(sid, 42, 0, 0.3f));
     }
 
-    /// <summary>Dais Damageable 피해 사건은 지면 피해 본체에서 멈춘다.</summary>
-    /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가했다.
-    /// 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.
-    /// 피해 연쇄가 같은 세션 자산 본체로 이어짐을 고정한다. 지면 피해 본체는 후속에서 잇는다.</remarks>
+    /// <summary>Dais Damageable 피해 사건은 지면 충돌 본체를 거쳐 HP 본체에서 멈춘다.</summary>
+    /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가하고 2.034에서 지면 충돌 본체 결선으로 전진했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립과 RawCampaignSession.cpp 1557행의 MakeAssetGunImpactHooks 조립이다.
+    /// 피해 연쇄가 지면 충돌 본체를 지나 HP 본체 관문에 도달함을 고정한다. HP 예약 피해 분배는 후속에서 잇는다.</remarks>
     [Fact]
-    public void DaisDamageableDamageEventNeedsGroundBody()
+    public void DaisDamageableDamageEventNeedsHitPointsBody()
     {
         (HostSession session, _) = BuildDaisScene();
+        session.BuildGunImpactDevices((_, _) => { });
         int sid = PrepareDaisSid(session);
         RegularHandler? handler = session.PlayerProcesses.Regular();
         Assert.NotNull(handler);
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => handler(sid, 6699, 0, 0.7f));
-        Assert.Contains("지면", error.Message);
+        Assert.Contains("HP", error.Message);
     }
 
     /// <summary>Dais Damageable 건설 사건은 abstract 표시가 없으면 0을 돌려준다.</summary>
