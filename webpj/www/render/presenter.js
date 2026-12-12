@@ -68,6 +68,8 @@ export class IndexedPresenter {
         if (output !== null && (typeof output.present !== 'function' || typeof output.release !== 'function')) throw new TypeError('표시 출력 장치가 올바르지 않습니다.');
         // 선택적 출력 장치는 처리하지 않은 프레임을 기존 표시 경로에 남긴다.
         this.output = output;
+        // 직전 프레임이 별도 출력으로 그려졌다면 기본 출력 복귀 시 전체를 다시 그린다.
+        this.outputHandled = false;
         // Canvas 를 만들 문서다.
         this.doc = doc;
         // 확대 방식이다('sharp' | 'nearest' | 'smooth').
@@ -126,7 +128,7 @@ export class IndexedPresenter {
         if (!this.lookup) return;
         this.ensureSource(surface.width, surface.height);
         // 새 크기/팔레트는 전체 변환한다. 기존 네 인자 호출도 전체 갱신 계약을 유지한다.
-        const dirty = changed && !this.stale && dirtyRect ? {
+        let dirty = changed && !this.stale && dirtyRect ? {
             left: Math.max(0, Math.min(surface.width, dirtyRect.left | 0)), top: Math.max(0, Math.min(surface.height, dirtyRect.top | 0)),
             right: Math.max(0, Math.min(surface.width, dirtyRect.right | 0)), bottom: Math.max(0, Math.min(surface.height, dirtyRect.bottom | 0)),
         } : null;
@@ -153,7 +155,9 @@ export class IndexedPresenter {
             this.scaledFactor = 0;
         }
         // 선택한 출력 장치가 완전히 표시한 경우에만 기존 Canvas 확대를 건너뛴다.
-        if (this.output?.present(ctx, this.source, layout) === true) return;
+        if (this.output?.present(ctx, this.source, layout) === true) { this.outputHandled = true; return; }
+        // 별도 출력의 이전 픽셀이 남지 않도록 처음 기본 경로로 돌아온 프레임은 전체를 교체한다.
+        if (this.outputHandled) { dirty = null; this.outputHandled = false; }
         const targetWidth = layout.canvasWidth;
         const targetHeight = layout.canvasHeight;
         const scale = Math.min(targetWidth / surface.width, targetHeight / surface.height);
@@ -194,7 +198,7 @@ export class IndexedPresenter {
 
     // 만든 Canvas 들을 놓아 메모리를 돌려준다. 이후 present 는 버퍼를 다시 만든다.
     release() {
-        this.output?.release(); this.output = null;
+        this.output?.release(); this.output = null; this.outputHandled = false;
         this.source = null;
         this.sourceContext = null;
         this.imageData = null;

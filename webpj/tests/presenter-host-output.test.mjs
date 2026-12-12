@@ -24,3 +24,13 @@ test('표시 출력 경계: 처리된 프레임과 잘못된 장치 계약', () 
     presenter.setPalette(new Uint8Array(768)); presenter.present(context, new IndexedSurface(4, 3), { canvasWidth: 8, canvasHeight: 6 }, true); assert.equal(calls, 1);
     assert.throws(() => new IndexedPresenter(document, 'sharp', {}), TypeError); presenter.release();
 });
+
+// 별도 출력 실패 직후에는 변경 사각형 밖의 옛 처리 결과까지 기본 픽셀로 되돌린다.
+test('표시 출력 복귀: 첫 기본 프레임은 전체, 그다음은 다시 변경 영역만 그린다', () => {
+    const draws = [], sourceContext = { createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }), putImageData() {} };
+    const document = { createElement: () => ({ width: 0, height: 0, getContext: () => sourceContext }) }, context = { setTransform() {}, drawImage: (...args) => draws.push(args) };
+    let handled = true; const presenter = new IndexedPresenter(document, 'nearest', { present: () => handled, release() {} }), surface = new IndexedSurface(4, 3), layout = { canvasWidth: 8, canvasHeight: 6 }, dirty = { left: 1, top: 1, right: 2, bottom: 2 };
+    presenter.setPalette(new Uint8Array(768)); presenter.present(context, surface, layout, true); assert.deepEqual(draws, []);
+    handled = false; presenter.present(context, surface, layout, true, dirty); assert.deepEqual(draws[0].slice(1), [0, 0, 8, 6]);
+    presenter.present(context, surface, layout, true, dirty); assert.deepEqual(draws[1].slice(1), [1, 1, 1, 1, 2, 2, 2, 2]); presenter.release();
+});

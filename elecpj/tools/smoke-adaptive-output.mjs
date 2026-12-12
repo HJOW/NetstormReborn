@@ -26,7 +26,8 @@ try {
         const snapshot = () => { const bytes = ctx.getImageData(0, 0, layout.canvasWidth, layout.canvasHeight).data; let hash = 2166136261; for (const byte of bytes) hash = Math.imul(hash ^ byte, 16777619) >>> 0; return { hash, png: app.canvas.toDataURL('image/png') }; };
         presenter.present(ctx, surface, layout, true); const before = snapshot(), initialState = presenter.output.state, probed = presenter.output.probe(), probedImage = snapshot();
         presenter.output.setSelected(true); presenter.present(ctx, surface, layout, true); const enabled = snapshot(), enabledState = presenter.output.state;
-        presenter.output.setSelected(false); presenter.present(ctx, surface, layout, true); const restored = snapshot(), finalState = presenter.output.state;
+        // 한 픽셀만 변경된 프레임에서 끄더라도 이전 확대 결과 전체가 기본 화면으로 돌아와야 한다.
+        presenter.output.setSelected(false); presenter.present(ctx, surface, layout, true, { left: 0, top: 0, right: 1, bottom: 1 }); const restored = snapshot(), finalState = presenter.output.state;
         return { before, enabled, restored, initialState, probed, probedHash: probedImage.hash, enabledState, finalState, width: layout.canvasWidth, height: layout.canvasHeight, logicalWidth: surface.width, logicalHeight: surface.height };
     });
     // 큰 PNG는 각 파일에만 남기고 원래 색 화면과 끔 복귀의 해시는 별도 기록한다.
