@@ -3639,8 +3639,8 @@ public sealed partial class HostSession
             SetOwner = (_, _) => throw new InvalidOperationException("Dais 의식 Rune 소유자 미연결(R6)"),
             Pop = (_, _, _, _) => throw new InvalidOperationException("Dais 의식 Rune 배치 미연결(R6)"),
             PlayAt = (_, _, _, _) => throw new InvalidOperationException("Dais 의식 위치 음향 미연결(R6)"),
-            ReserveShared = static () => true,
-            AddShared = (sid, ev, payload) => processes.AddSharedRegular(sid, ev, payload),
+            ReserveShared = () => ReserveDaisRitual(),
+            AddShared = (sid, @event, payload) => AddDaisRitual(sid, @event, payload),
             Count = sid => ritual!.Count(sid),
         };
         var actions = new RawPriestRitualActions(Pool, WorldFrames, new()
@@ -4026,6 +4026,46 @@ public sealed partial class HostSession
         (_daisRitualAdd ?? throw new InvalidOperationException("Dais 사제 604 부착 미연결(R6)"))(sid, @event, payload);
     }
 
+    /// <summary>같은 세션 Dais 의식 pending 슬롯이다. 원본 new0x28 한 번의 확보를 실제 Regular 한 번의 확보로 보존한다.</summary>
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~12행의 ReserveRitualRegular·AddRitualRegular 조립이다. 신전·사제 의식·Dais 세 소비자가 같은 슬롯을 공유한다.</remarks>
+    private RegularProcess? _pendingDaisRitual;
+
+    /// <summary>같은 세션 Dais 의식 pending 슬롯을 확보한다. 중첩 예약은 원본과 같이 오류다.</summary>
+    /// <returns>확보에 성공하면 참이다.</returns>
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 7~10행의 ReserveRitualRegular 조립이다. C# 할당 실패 분기는 가비지 수집기가 맡으므로 두지 않는다.</remarks>
+    private bool ReserveDaisRitualBody()
+    {
+        if (_pendingDaisRitual is not null)
+        {
+            throw new InvalidOperationException("의식 Regular 중첩 예약(R6)");
+        }
+
+        _pendingDaisRitual = new RegularProcess(0, 0f);
+        return true;
+    }
+
+    /// <summary>같은 세션 Dais 의식 pending 슬롯을 실제 사건·전달값으로 채워 같은 Host에 공유 부착한다.</summary>
+    /// <param name="sid">부착할 부모 번호다.</param>
+    /// <param name="event">부착할 사건 값이다.</param>
+    /// <param name="payload">함께 보낼 전달 값이다.</param>
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 12~20행의 AddRitualRegular 조립이다. 확보한 객체를 다시 할당하지 않고 같은 주소를 유지하며 다음 실행 시각은 Host 부착이 현재 시각으로 둔다.</remarks>
+    private void AddDaisRitualBody(int sid, uint @event, float payload)
+    {
+        RegularProcess pending = _pendingDaisRitual ?? throw new InvalidOperationException("의식 Regular 실제 예약 누락(R6)");
+        _pendingDaisRitual = null;
+        pending.InitializeReserved(@event, payload);
+        SquidProcessHost processes = PlayerProcesses ?? throw new InvalidOperationException("Dais 의식 부착 프로세스 미연결(R6)");
+        processes.AttachRegular(pending, sid, true);
+    }
+
+    /// <summary>같은 세션 Dais 의식 pending 슬롯 본체를 진입점에 연결한다. 이미 바인딩된 검사 더블은 유지한다.</summary>
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 2행의 ConnectRitual 조립이다. 실제 수명 호출자가 잇는다.</remarks>
+    public void ConnectDaisRitualBodies()
+    {
+        _daisRitualReserve ??= ReserveDaisRitualBody;
+        _daisRitualAdd ??= AddDaisRitualBody;
+    }
+
     /// <summary>같은 세션 Dais 지연 소리 사슬의 예약 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
     /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     private Func<bool>? _daisReserveSound;
@@ -4176,8 +4216,8 @@ public sealed partial class HostSession
         Assertion = (expression, file, line) => _aiRuntimeDiagnostics.Add("dais:" + line + ":" + expression),
         SetFrame = (sid, frame, flags) => (_terrainFrames ?? throw new InvalidOperationException("Dais 정기 프레임 미연결")).Set(sid, frame, flags),
         Destroy = (sid, flags) => BuildSessionDestroy("Dais", PlayerProcesses)(sid, flags),
-        ReserveShared = static () => true,
-        AddShared = (sid, ev, payload) => PlayerProcesses.AddSharedRegular(sid, ev, payload),
+        ReserveShared = () => ReserveDaisRitual(),
+        AddShared = (sid, @event, payload) => AddDaisRitual(sid, @event, payload),
         PlayAt = (x, y, name, loop) => PlayDaisSoundAt(x, y, name, loop),
         ReserveSound = () => ReserveDaisSound(),
         LoadSound = (name, alternate, flags) => LoadDaisSound(name, alternate, flags),

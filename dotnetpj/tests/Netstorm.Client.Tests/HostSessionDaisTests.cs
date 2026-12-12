@@ -603,4 +603,57 @@ public sealed class HostSessionDaisTests
         Assert.Equal(60u, actualType);
         Assert.Equal(1u, actualOwner);
     }
+
+    /// <summary>Dais 의식 본체 연결은 같은 pending 슬롯에서 예약·부착하고 중첩·누락을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 7~20행의 ReserveRitualRegular·AddRitualRegular 조립이다.
+    /// 실제 Host 부착까지 같은 세션 진입점으로 이어짐을 고정한다.</remarks>
+    [Fact]
+    public void DaisRitualBodiesConnectReserveAndAttach()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int sid = PrepareDaisSid(session);
+        session.ConnectDaisRitualBodies();
+        Assert.True(session.ReserveDaisRitual());
+        InvalidOperationException nested = Assert.Throws<InvalidOperationException>(() => session.ReserveDaisRitual());
+        Assert.Contains("중첩 예약", nested.Message);
+        Assert.Null(session.PlayerProcesses.FindEvent(sid, 0x306));
+        session.AddDaisRitual(sid, 0x306, 1.5f);
+        Assert.NotNull(session.PlayerProcesses.FindEvent(sid, 0x306));
+        InvalidOperationException missing = Assert.Throws<InvalidOperationException>(() => session.AddDaisRitual(sid, 0x306, 1.5f));
+        Assert.Contains("예약 누락", missing.Message);
+    }
+
+    /// <summary>Dais 의식 본체 연결은 이미 바인딩된 검사 더블을 유지한다.</summary>
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 2행의 ConnectRitual 조립이다.
+    /// 생산 결선이 검사 갈고리를 덮어쓰지 않음을 고정한다.</remarks>
+    [Fact]
+    public void DaisRitualBodiesConnectKeepsPreboundDevices()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        session.BindDaisRitualReserve(() => false);
+        bool attached = false;
+        session.BindDaisRitualAdd((_, _, _) => { attached = true; });
+        session.ConnectDaisRitualBodies();
+        Assert.False(session.ReserveDaisRitual());
+        session.AddDaisRitual(7, 61u, 1.5f);
+        Assert.True(attached);
+    }
+
+    /// <summary>Dais 의식 본체 연결은 같은 세션에서 두 번 이어도 같은 본체를 유지한다.</summary>
+    /// <remarks>2026-12-13 2.021에서 R4-4남음2 Dais 의식 Runtime 본체 연결용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 2행의 ConnectRitual 조립이다.
+    /// 생산 결선의 멱등성을 고정한다.</remarks>
+    [Fact]
+    public void DaisRitualBodiesConnectIsIdempotent()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int sid = PrepareDaisSid(session);
+        session.ConnectDaisRitualBodies();
+        session.ConnectDaisRitualBodies();
+        Assert.True(session.ReserveDaisRitual());
+        session.AddDaisRitual(sid, 0x305, 0.7f);
+        Assert.NotNull(session.PlayerProcesses.FindEvent(sid, 0x305));
+    }
 }
