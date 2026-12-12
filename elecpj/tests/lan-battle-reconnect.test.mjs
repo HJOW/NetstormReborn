@@ -46,7 +46,12 @@ function makeConvertedDeckFort(original, types) {
     const names = Buffer.alloc(1 + 4 * types.length); names[0] = types.length;
     // 각 저장 인덱스에 실제 현재 TYPE 이름 해시를 쓴다.
     for (let index = 0; index < types.length; index++) names.writeUInt32LE(nameHash(types[index]), 1 + index * 4);
-    const deck = Buffer.from([2, 153, 1, 1, 255, 133, 2, 1, 255]), parts = [original.subarray(0, 2)]; let at = 2;
+    let storedType = 153;
+    if (process.env.NETSTORM_THREE_SWAPPED_DECK === '1') {
+        // 사용하지 않는 저장 인덱스와 Mog 이름을 교환해 비항등 변환 입력을 만든다.
+        const first = names.readUInt32LE(1 + 150 * 4); names.writeUInt32LE(names.readUInt32LE(1 + 153 * 4), 1 + 150 * 4); names.writeUInt32LE(first, 1 + 153 * 4); storedType = 150;
+    }
+    const deck = Buffer.from([2, storedType, 1, 1, 255, 133, 2, 1, 255]), parts = [original.subarray(0, 2)]; let at = 2;
     // 원본 35섹션의 길이를 검증하고 선택된 두 본문만 바꾼다.
     for (let index = 0; index < 35; index++) {
         if (at + 2 > original.length) throw new Error('시험 Fort 섹션 길이 부족');
@@ -377,7 +382,8 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
                 const deck = side.deckSelections?.find(value => value.phase === 14);
                 assert.ok(deck, '실제 전투 Deck 관측 누락'); assert.equal(deck.slot, index + 1);
                 if (process.env.NETSTORM_THREE_CONVERTED_DECK === '1') {
-                    assert.equal(deck.bytes, '02990101ff850201ff'); assert.ok(deck.conversion); assert.deepEqual(deck.accesses.map(value => [value.before, value.after]), [[0, 0], [0, 1], [1, 5], [5, 9]]);
+                    assert.equal(deck.bytes, process.env.NETSTORM_THREE_SWAPPED_DECK === '1' ? '02960101ff850201ff' : '02990101ff850201ff'); assert.ok(deck.conversion); assert.deepEqual(deck.accesses.map(value => [value.before, value.after]), [[0, 0], [0, 1], [1, 5], [5, 9]]);
+                    if (process.env.NETSTORM_THREE_SWAPPED_DECK === '1') { const table = Buffer.from(deck.conversion, 'hex'); assert.equal(table[150], 153); assert.equal(table[153], 150); }
                     const bytes = Buffer.from(deck.beforeRefresh, 'hex'); assert.equal(bytes.readUInt32LE(332), 2); assert.deepEqual([...bytes.subarray(0, 10)], [153, 1, 1, 255, 0, 133, 2, 1, 255, 0]);
                 } else {
                     assert.equal(deck.bytes, '01990101ff'); assert.equal(deck.conversion, undefined); assert.deepEqual(deck.accesses.map(value => [value.before, value.after]), [[0, 0], [0, 1], [1, 5]]);
