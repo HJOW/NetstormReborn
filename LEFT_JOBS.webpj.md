@@ -13,7 +13,7 @@
   - [ ] EL-DECKCOL-1a 편집 실제 창 — 유닛48개·다리2/4/6·여러 화면 높이/화면비·재부착/크기 변경의 열 수와 실제 클릭·재고. 완료 기준: E2050 도구(`elecpj/tools/smoke-editor-menus.mjs --production-grid-existing`)를 넓힌 관측 기록.
   - [ ] EL-DECKCOL-1b 일반 게임 실제 창 — 24/25개 경계(시험 입력)와 자연 덱의 취득/반납·재고. 완료 기준: 실제 창 관측 기록(자동 재현 제한은 0.1 ‘재개 시 유지할 조건’).
 
-**2026-12-12 작업 재개.** E2053에서 WB-DECKCOL-1a를 완료했다([근거](docs/webpj-deck-columns-policy-2053-20261212.md)). E2054에서 1b 웹 Chromium 경계·클릭을 마쳤고, 다음은 실제 크기 변경·다리/수명 검증과 대응표 판정이다. E2052 Electron 정기 전체는 3,264/3,264 통과(실패/취소/건너뜀/todo 0, 225,035.5297ms, `extracted/e2052-electron-full.log`). E2051에서 웹 Node26·Node22 정기 전체 회귀를 순차 완료했다(각 7,338/7,338·실패/취소/건너뜀/todo 0; 로그 `extracted/e2051-web-node26.log`·`extracted/e2051-web-node22.log`). 게임/별도 창 실행과 제품 코드 변경은 없다. E2050의 덱 다열·편집 다리 슬롯 수정과 원본/cpppj/웹/Electron 비교는 [근거](docs/webpj-production-grid-columns-2050-20261212.md)에 있다. 이어서 WB-DECKCOL-1·EL-DECKCOL-1을 진행한 뒤 LAN 전체 C++ 장면·EL-8b4d 삭제 재열기 등 남은 작업을 [0.1 다음 작업](#next) 순서로 진행한다. cpppj는 CP-DECKCOL-1을 1464~1465에서 마쳤다([LEFT_JOBS.md](LEFT_JOBS.md#now)). **E2050 첫 cpppj 탐색의 사용자 자료 생성:** `NETSTORM_USER_DATA` 격리 없이 실행돼 실제 `%USERPROFILE%\Saved Games\Netstorm`에 `CustomMaps/d/` 434파일과 `Editor/catalog-v1.dat`·`catalog.lock`이 생겼다. 두 폴더의 생성 시각(2026-12-12 11:46:24, 같은 실행의 로그 `logs/20261212114629.log`)으로 보아 모두 그 실행의 산물이며 기존 사용자 파일은 섞이지 않았다. 같은 실행이 `Saves/options.cfg`도 다시 썼다(값 변경 여부 미확인). 삭제·복원은 사용자 결정 대기다([LEFT_JOBS.md D13](LEFT_JOBS.md#decisions)). 재발 방지 규칙은 0.5절 3번에 있다.
+**2026-12-12 작업 재개.** E2055 정기 전체는 Electron 3,264/3,264·웹 Node26 7,338/7,338 통과(각 실패/취소/건너뜀/todo 0). E2053에서 WB-DECKCOL-1a를 완료했다([근거](docs/webpj-deck-columns-policy-2053-20261212.md)). E2054에서 1b 웹 Chromium 경계·클릭을 마쳤고, 다음은 실제 크기 변경·다리/수명 검증과 대응표 판정이다. E2052 Electron 정기 전체는 3,264/3,264 통과(실패/취소/건너뜀/todo 0, 225,035.5297ms, `extracted/e2052-electron-full.log`). E2051에서 웹 Node26·Node22 정기 전체 회귀를 순차 완료했다(각 7,338/7,338·실패/취소/건너뜀/todo 0; 로그 `extracted/e2051-web-node26.log`·`extracted/e2051-web-node22.log`). 게임/별도 창 실행과 제품 코드 변경은 없다. E2050의 덱 다열·편집 다리 슬롯 수정과 원본/cpppj/웹/Electron 비교는 [근거](docs/webpj-production-grid-columns-2050-20261212.md)에 있다. 이어서 WB-DECKCOL-1·EL-DECKCOL-1을 진행한 뒤 LAN 전체 C++ 장면·EL-8b4d 삭제 재열기 등 남은 작업을 [0.1 다음 작업](#next) 순서로 진행한다. cpppj는 CP-DECKCOL-1을 1464~1465에서 마쳤다([LEFT_JOBS.md](LEFT_JOBS.md#now)). **E2050 첫 cpppj 탐색의 사용자 자료 생성:** `NETSTORM_USER_DATA` 격리 없이 실행돼 실제 `%USERPROFILE%\Saved Games\Netstorm`에 `CustomMaps/d/` 434파일과 `Editor/catalog-v1.dat`·`catalog.lock`이 생겼다. 두 폴더의 생성 시각(2026-12-12 11:46:24, 같은 실행의 로그 `logs/20261212114629.log`)으로 보아 모두 그 실행의 산물이며 기존 사용자 파일은 섞이지 않았다. 같은 실행이 `Saves/options.cfg`도 다시 썼다(값 변경 여부 미확인). 삭제·복원은 사용자 결정 대기다([LEFT_JOBS.md D13](LEFT_JOBS.md#decisions)). 재발 방지 규칙은 0.5절 3번에 있다.
 
 webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다. 두 프로젝트의 커밋 코드는 WB다. 단위별 구현·검증은 `docs/webpj-*.md`·`docs/elecpj-*.md`와 각 [웹 대응표](webpj/PORT_MAP.tsv)·[Electron 대응표](elecpj/PORT_MAP.tsv)를 따른다. 정리 전 전문은 [E2051 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261212-through-wb04-e2051)과 그 앞 날짜별 보관본에 보존했다. 공통·cpppj는 [LEFT_JOBS.md](LEFT_JOBS.md), dotnetpj는 [LEFT_JOBS.dotnetpj.md](LEFT_JOBS.dotnetpj.md)가 기준이다.
 
@@ -46,8 +46,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2052 | 3,264/3,264 | 225,035.5297ms·실패/취소/skip/todo0. 다음 정기 E2055. |
-| 웹 Node26 E2051, v26.13.0 | 7,338/7,338 | 190,797.1522ms·실패/취소/skip/todo0. 다음 정기 E2055(4단위 주기). |
+| Electron 전체 E2055 | 3,264/3,264 | 227,873.1324ms·실패/취소/skip/todo0. 다음 정기 E2058. |
+| 웹 Node26 E2055, v26.13.0 | 7,338/7,338 | 177,435.1003ms·실패/취소/skip/todo0. 다음 정기 E2059(4단위 주기). |
 | 웹 Node22 E2051, v22.23.5 | 7,338/7,338 | 223,627.3097ms·실패/취소/skip/todo0. 다음 정기 E2059(8단위 주기). |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E1906~E2050 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2051 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261212-through-wb04-e2051) 0.1 표 | — |
@@ -60,7 +60,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **2026-12-12 E2051에서 사용자 요청으로 일시 중지.** 길게 눌러 오른쪽 클릭([0.10](#long-press-right-click), E1906~E1924)·실제 두 창 LAN Start/전투/재접속(E1991~E2020)·로컬 MCP EL-7(E2021~E2028)은 끝났다. 재개 순서는 다음과 같다.
 
-1. **정기 회귀 Electron E2052 완료** — E2050 공유 소스 변경 뒤 3,264/3,264 통과. 웹 Node26/22는 E2051에 끝났고 다음은 Electron·Node26 E2055, Node22 E2059다(0.1 표).
+1. **정기 회귀 E2055 완료** — Electron 3,264/3,264와 웹 Node26 7,338/7,338 통과. 다음은 Electron E2058, 웹 Node26·22 E2059다(0.1 표).
 2. **생산 덱 최소2열 [WB-DECKCOL-1a→1b → EL-DECKCOL-1a·1b](#wb-el-deck-columns)(2026-12-12 공통 사용자 결정).** 1a(E2053)는 완료했고 1b 실제 화면·수명과 대응표 판정을 진행한다. 공유 웹 소스라 단위마다 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
 3. **재접속 전체 복원 `EL-9e3c1i`** — i3a2d2b(동일 조건 C++ 전체 LAN 전투 장면, 현재 위치는 끝 항목 `i3a2d2b2b3c3b2b3b2b2b` 항목 있는 저장 Deck 로드) → i3a3c(예측 지형/난수·서버 내부값 c2, 메타 UDP 상속 수명 c3b2) → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크와 완료 기준은7.4절 같은 ID.
 4. **메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3).** EL-9d3a 뒤 EL-CP1456-1b(실제 메타 우클릭)와 EL-LPRC-2b(메타맵 길게 누르기)를 닫는다.
