@@ -13,6 +13,7 @@ import { createElectronPlatform } from '../src/platform/game-platform.js';
 import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
 import { RawTerrainStamp } from '../../webpj/www/core/raw-terrain-stamp.js'; // 실제 첫 프레임의 장기 캐시 생성 전후만 관측한다.
+import { RawNormalTerrainWorldBinding } from '../../webpj/www/core/raw-normal-terrain-world-binding.js'; // 실제 지형 상위 호출의 수명만 관측한다.
 import { CrtRandom, GameRandom } from '../../webpj/www/core/random.js'; // 실제 재시드·난수 호출의 소유자와 결과만 관측한다.
 import { makeClientSavedStateReader } from '../src/editor/client-saved-state-reader.js';
 import { ClientLanRecovery } from '../src/network/client-lan-recovery.js';
@@ -71,7 +72,7 @@ function observeThreeTerrain(side) {
 // 경로·줄 번호 없이 현재 호출 함수 이름만 진단에 보존한다.
 function threeTerrainCallers() { return String(new Error().stack).split('\n').slice(2, 9).map(line => { const name = line.trim().replace(/\s+\([^)]*\)$/u, ''); return name.startsWith('at file:') ? 'at <익명>' : name; }); }
 // 원래 난수 함수를 그대로 실행하면서 각 객체의 최근 재시드와 이후 호출만 관찰한다.
-function traceThreeTerrainRandom(t) {
+function traceThreeTerrainRandom(t, scenes, scope) {
     const crtRecords = new WeakMap(), gameRecords = new WeakMap(), crtSet = CrtRandom.prototype.setState, gameSet = GameRandom.prototype.setState, gameNext = GameRandom.prototype.next;
     CrtRandom.prototype.setState = function (value) {
         const beforeWall = Date.now(), callers = threeTerrainCallers(), result = crtSet.call(this, value);
@@ -82,7 +83,14 @@ function traceThreeTerrainRandom(t) {
         gameRecords.set(this, { value: this.state, initialize: callers.some(name => name.includes('GameRandomSeed.initialize')), callers, calls: [], count: 0 }); return result;
     };
     GameRandom.prototype.next = function (limit) {
-        const before = this.state, result = gameNext.call(this, limit), record = gameRecords.get(this);
+        const before = this.state, generation = scope.current;
+        if (generation) {
+            const side = scenes.find(item => item.app._clientRandom.game === this);
+            if (side && generation.side && generation.side !== side) throw new Error('한 지형 생성에서 다른 Client 난수 사용');
+            if (side && !generation.side) { generation.side = side; generation.appState = side.app.state; generation.phase = side.app._clientLocal.state().phase[0]; generation.initial = observeThreeTerrain(side); }
+            if (side) generation.randomCalls++;
+        }
+        const result = gameNext.call(this, limit), record = gameRecords.get(this);
         if (record) { record.count++; if (record.calls.length < 64) record.calls.push({ before, limit, result, after: this.state, callers: threeTerrainCallers() }); }
         return result;
     };
@@ -97,7 +105,7 @@ function traceThreeTerrainRandom(t) {
 // 실제 앱들의 대기실/시작을 준비한다. 보존 검사는 두 Fort 수신과 실제 큐·월드의 안정까지 기다린다.
 async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleForts = false, clientCount = 2) {
     const scenes = [], usedPorts = new Set(); // 각 제품 Client의 저장 경로와 실제 listener 포트를 분리한다.
-    const randomTrace = process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1' ? traceThreeTerrainRandom(t) : null;
+    const generationScope = { current: null, unassigned: [] }, randomTrace = process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1' ? traceThreeTerrainRandom(t, scenes, generationScope) : null;
     for (let index = 0; index < clientCount; index++) {
         const side = await scene(t, 12345 + index, index === 0 && clientCount === 2 ? {} : { nativeClientDevices: true });
         if (process.env.NETSTORM_THREE_INITIAL_TRACE_CLOCK === '1') side.initialClock = observeThreeClock(side);
@@ -105,7 +113,7 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
         scenes.push(side);
     }
     if (process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1') {
-        const original = RawTerrainStamp.prototype.frameAt, frameOwners = new WeakMap(), traceFrames = process.env.NETSTORM_THREE_INITIAL_TRACE_FRAMES === '1';
+        const original = RawTerrainStamp.prototype.frameAt, originalGenerate = RawNormalTerrainWorldBinding.prototype.generateOriginal, frameOwners = new WeakMap(), traceFrames = process.env.NETSTORM_THREE_INITIAL_TRACE_FRAMES === '1', traceBattle = process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1';
         // 실제 첫 캐시 생성 전후의 각 Client 난수만 관찰하고 반환 프레임과 인수는 바꾸지 않는다.
         RawTerrainStamp.prototype.frameAt = function (x, y) {
             const known = frameOwners.get(this);
@@ -123,7 +131,29 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
             }
             return frame;
         };
-        t.after(() => { RawTerrainStamp.prototype.frameAt = original; });
+        if (traceBattle) {
+            const firstFrame = RawTerrainStamp.prototype.frameAt;
+            // 지형 상위 수명 안에서만 원래 FrameAt 반환과 현재 난수 상태를 관찰한다.
+            RawTerrainStamp.prototype.frameAt = function (x, y) {
+                const generation = generationScope.current, beforeGame = generation?.side?.app._clientRandom.game.state ?? null;
+                const frame = firstFrame.call(this, x, y), afterGame = generation?.side?.app._clientRandom.game.state ?? null;
+                if (generation) generation.frames.push({ x, y, frame, beforeGame, afterGame });
+                return frame;
+            };
+            // 실제 generateOriginal 한 호출의 난수 객체와 단계·좌표를 하나의 순서로 보존한다.
+            RawNormalTerrainWorldBinding.prototype.generateOriginal = function (owner, bounds, region) {
+                const previous = generationScope.current, generation = { owner, bounds: { ...bounds }, region, side: null, appState: null, phase: null, initial: null, randomCalls: 0, frames: [] };
+                generationScope.current = generation;
+                try { return originalGenerate.call(this, owner, bounds, region); }
+                finally {
+                    generationScope.current = previous;
+                    const side = generation.side, { side: unused, ...record } = generation; void unused;
+                    if (side) (side.terrainGenerations ??= []).push({ ...record, final: observeThreeTerrain(side) });
+                    else generationScope.unassigned.push(record);
+                }
+            };
+        }
+        t.after(() => { RawTerrainStamp.prototype.frameAt = original; if (traceBattle) RawNormalTerrainWorldBinding.prototype.generateOriginal = originalGenerate; });
     }
     const [host, peer, remote] = scenes;
     // 두 Client가 실제 일반 Fort 상태에 들어간 뒤 같은 대기실을 연다.
@@ -144,7 +174,7 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === clientCount); });
     host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
     await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.pendingLanBattle()); });
-    if (lobbyOnly) return { host, peer, remote, scenes };
+    if (lobbyOnly) return { host, peer, remote, scenes, generationScope };
     if (process.env.NETSTORM_THREE_INITIAL_TRACE === '1') {
         // 일반 전투 전환 전에 같은 장기 Host의 Regular 생성 호출만 읽기 전용으로 감싼다.
         for (const side of scenes) {
@@ -187,7 +217,7 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     if (settleForts) assert.ok(stableSince && performance.now() - stableSince >= 250, `Fort 수신/안정 누락: ${[...fortOwners]}`);
     assert.equal(peer.app._campaignWorld.session().localConnectionReady(), true);
     assert.equal(peer.app._clientLocal.state().phase[0], 14);
-    return { host, peer, remote, scenes };
+    return { host, peer, remote, scenes, generationScope };
 }
 
 // 실제 Begin을 진행하고 세 서버 SID와 양끝 FIFO가 안정되는 구간을 확인한다.
@@ -225,7 +255,7 @@ async function prepareThreeInitial(host, scenes) {
 
 // 세 실제 Native Client가 같은 서버 SID의 TYPE·소유자·좌표와 양끝 FIFO에서 안정되는지 확인한다.
 test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안정된다', { timeout: 180000 }, async t => {
-    const { host, scenes } = await twoBattle(t, false, false, false, 3);
+    const { host, scenes, generationScope } = await twoBattle(t, false, false, false, 3);
     try {
         await prepareThreeInitial(host, scenes);
         // 명시 관측 요청에서만 세 실제 풀과 현재 난수·시각을 읽고 새 압축 파일에 보존한다.
@@ -238,8 +268,8 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
                     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); if (view.getUint32(0, true) !== 0x512098) continue;
                     const process = core.processes.fromForm(sid); processes.push({ sid, parent: view.getUint16(16, true), type: raw[10], storedPid: view.getUint32(18, true), process: process ? { kind: process.constructor.name, pid: process.pid, form: process.form, parent: process.parent, event: process.event, payloadBits: process.payloadBits, count: process.count, time: process.time, shared: process.shared } : null });
                 }
-                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], ...(side.initialClock ? { initialClock: side.initialClock, finalClock: observeThreeClock(side) } : {}), ...(side.initialTerrain ? { initialTerrain: side.initialTerrain, terrainInit: side.terrainInit ?? null, finalTerrain: observeThreeTerrain(side), ...(side.terrainFrames ? { terrainFrames: side.terrainFrames } : {}) } : {}), rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
-            fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients }))), { flag: 'wx' });
+                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], ...(side.initialClock ? { initialClock: side.initialClock, finalClock: observeThreeClock(side) } : {}), ...(side.initialTerrain ? { initialTerrain: side.initialTerrain, terrainInit: side.terrainInit ?? null, finalTerrain: observeThreeTerrain(side), ...(side.terrainFrames ? { terrainFrames: side.terrainFrames } : {}), ...(side.terrainGenerations ? { terrainGenerations: side.terrainGenerations } : {}) } : {}), rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
+            fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients, ...(process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1' ? { unassignedGenerations: generationScope.unassigned } : {}) }))), { flag: 'wx' });
         }
     }
     finally { for (const side of scenes.slice().reverse()) { side.restoreRegularTrace?.(); await side.finish(); } }
