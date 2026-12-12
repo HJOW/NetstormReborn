@@ -4343,11 +4343,11 @@ public sealed partial class HostSession
         return (_daisWallSeconds ?? throw new InvalidOperationException("Dais 벽시계 미연결(R6)"))();
     }
 
-    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리·비로컬 획득 바인딩·진단 분배·자산 Damageable은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
+    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리·비로컬 획득 바인딩·진단 분배·자산 Damageable·소유자 갱신·사제 조회는 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
     /// <param name="reward">같은 세션 SP 저장소를 쓰는 실제 보상 본체다. 로컬 SP 획득이 같은 owner에 가산한다.</param>
     /// <param name="localOwner">로컬 SP를 받는 현재 전투 소유자다.</param>
     /// <returns>프레임 지정·삭제·공통 예약·손상·로컬 SP·자산 Damageable은 실제 장치, 나머지는 명시 거부다.</returns>
-    /// <remarks>2026-11-25 0.996에서 AddLocalSp를 실제 보상 가산으로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 243~245행의 MakeDaisRegularHooks 패치 경로. 2026-12-13 2.025에서 Damageable을 세션 자산 정기 본체에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.</remarks>
+    /// <remarks>2026-11-25 0.996에서 AddLocalSp를 실제 보상 가산으로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 243~245행의 MakeDaisRegularHooks 패치 경로. 2026-12-13 2.025에서 Damageable을 세션 자산 정기 본체에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다. 2026-12-13 2.033에서 RefreshOwner를 사제 참여 갱신에, PriestExists를 사제 사망 판정에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 128~129행의 dais refreshOwner·priestExists 조립이다. PriestExists는 hook명과 달리 실제4922e0 사망 여부를 돌려주고 원본 호출부의 부정을 유지한다.</remarks>
     private DaisRegularHooks DaisRegularHooks(RawSquidReward reward, uint localOwner) => new()
     {
         Assertion = (expression, file, line) => _aiRuntimeDiagnostics.Add("dais:" + line + ":" + expression),
@@ -4370,9 +4370,9 @@ public sealed partial class HostSession
         GrantForeignType = (owner, type) => GrantDaisForeignType(owner, type),
         LocalSpecial = _ => throw new InvalidOperationException("Dais 로컬 특수 획득 미연결(R6)"),
         LocalType = type => LearnDaisLocalType(type),
-        RefreshOwner = _ => throw new InvalidOperationException("Dais 소유자 갱신 미연결(R6)"),
+        RefreshOwner = owner => RefreshPriestParticipation(owner),
         RefreshLocal = () => RefreshDaisLocal(),
-        PriestExists = _ => throw new InvalidOperationException("Dais 사제 조회 미연결(R6)"),
+        PriestExists = owner => MissionPriestDead(owner),
         MultiplayerStatus = () => throw new InvalidOperationException("Dais 멀티 상태 조회 미연결(R6)"),
         Chat = notice => NotifyDaisChat(notice),
     };

@@ -36,6 +36,17 @@ public sealed class HostSessionDaisTests
         return (session, table.Types);
     }
 
+    /// <summary>사제 참여·사망 판정이 빌리는 최소 표면 공유 세션이다. 지형 장치 없이 Player 기록·사제 상태를 읽는 진입점만 확인한다.</summary>
+    /// <returns>표면을 빌리는 세션이다.</returns>
+    private static HostSession BuildSurfaceSession()
+    {
+        var gameplay = new ClientGameplayGlobals();
+        var local = new ClientLocalStateGlobals(gameplay, new());
+        var templates = new CampaignTemplateStorage();
+        var surface = new ClientSurfaceGlobals(gameplay, new(local), new(), static () => 1000, installDevices: owner => owner.Storage.BindSerializationGlobals(templates.SerializationGlobals));
+        return new(surface.Kernel, new GameRandom(1u), new CrtRandom(), sharedSurface: surface, sharedTemplates: templates);
+    }
+
     /// <summary>값을 리틀 엔디언으로 슬롯에 쓴다. 0.895에서 추가했다.</summary>
     /// <param name="bytes">대상 슬롯 바이트다.</param>
     /// <param name="offset">쓰기 시작 위치다.</param>
@@ -829,5 +840,22 @@ public sealed class HostSessionDaisTests
         session.AddRuneRegular(sid, 0x304, 1.5f);
         Assert.True(attached);
         Assert.Null(session.PlayerProcesses.FindEvent(sid, 0x304));
+    }
+
+    /// <summary>Dais 사제 조회는 hook명과 달리 실제 사망 여부를 돌려준다.</summary>
+    /// <remarks>2026-12-13 2.033에서 R4-4 잔여 연결 Dais 사제 조회 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 129행의 dais priestExists 조립이다.
+    /// 표면 공유 세션에서 확인한다. 로그인 전(비활성 플래그)에는 모두 사망으로 보고 활성·생존 owner는 살아있으므로 원본 호출부의 부정을 유지한다.</remarks>
+    [Fact]
+    public void DaisPriestExistsUsesMissionDead()
+    {
+        HostSession session = BuildSurfaceSession();
+        for (uint owner = 0; owner <= 8; owner++)
+        {
+            Assert.True(session.MissionPriestDead(owner));
+        }
+        session.PlayerRecords[180 + 0x50] |= 0x22;
+        session.PriestState.Priests.GetOwnerState()[1] = 0;
+        Assert.False(session.MissionPriestDead(1));
     }
 }
