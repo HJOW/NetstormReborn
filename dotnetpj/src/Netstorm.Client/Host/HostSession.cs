@@ -3646,8 +3646,8 @@ public sealed partial class HostSession
         var actions = new RawPriestRitualActions(Pool, WorldFrames, new()
         {
             SetFrame = (sid, frame, flags) => frames.Set(sid, frame, flags),
-            ReserveShared = () => throw new InvalidOperationException("Dais 사제 604 예약 미연결(R6)"),
-            AddShared = (_, _, _) => throw new InvalidOperationException("Dais 사제 604 부착 미연결(R6)"),
+            ReserveShared = () => ReserveDaisRitual(),
+            AddShared = (sid, @event, payload) => AddDaisRitual(sid, @event, payload),
         });
         ritual = new RawTempleRitual(Pool, hash, types, WorldFrames, shapes, spots, footprint, reward, actions, templeState, templeHooks);
         _templeRitual = ritual;
@@ -3930,6 +3930,60 @@ public sealed partial class HostSession
     public void StopDaisVoice(uint cue, uint first, uint second)
     {
         (_daisStopVoice ?? throw new InvalidOperationException("Dais 희생 종료 미연결(R6)"))(cue, first, second);
+    }
+
+    /// <summary>같은 세션 Dais 의식 예약 장치다. 바인딩 전에는 null이며 실제 의식 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.</remarks>
+    private Func<bool>? _daisRitualReserve;
+
+    /// <summary>같은 세션 Dais 의식 부착 장치다. 바인딩 전에는 null이며 실제 의식 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.</remarks>
+    private Action<int, uint, float>? _daisRitualAdd;
+
+    /// <summary>같은 세션 Dais 의식 예약을 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="reserve">의식 Regular 확보 여부를 돌려주는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 실제 의식 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisRitualReserve(Func<bool> reserve)
+    {
+        ArgumentNullException.ThrowIfNull(reserve);
+        if (_daisRitualReserve is not null)
+        {
+            throw new InvalidOperationException("Dais 의식 예약 장치 중복 연결");
+        }
+
+        _daisRitualReserve = reserve;
+    }
+
+    /// <summary>같은 세션 Dais 의식 예약을 확인한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <returns>확보에 성공하면 참이다.</returns>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public bool ReserveDaisRitual()
+    {
+        return (_daisRitualReserve ?? throw new InvalidOperationException("Dais 사제 604 예약 미연결(R6)"))();
+    }
+
+    /// <summary>같은 세션 Dais 의식 부착기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="attach">의식 Regular를 부착하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 실제 의식 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisRitualAdd(Action<int, uint, float> attach)
+    {
+        ArgumentNullException.ThrowIfNull(attach);
+        if (_daisRitualAdd is not null)
+        {
+            throw new InvalidOperationException("Dais 의식 부착 장치 중복 연결");
+        }
+
+        _daisRitualAdd = attach;
+    }
+
+    /// <summary>같은 세션 Dais 의식을 부착한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="sid">부착할 부모 번호다.</param>
+    /// <param name="event">부착할 사건 값이다.</param>
+    /// <param name="payload">함께 보낼 전달 값이다.</param>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public void AddDaisRitual(int sid, uint @event, float payload)
+    {
+        (_daisRitualAdd ?? throw new InvalidOperationException("Dais 사제 604 부착 미연결(R6)"))(sid, @event, payload);
     }
 
     /// <summary>같은 세션 Dais 지연 소리 사슬의 예약 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>

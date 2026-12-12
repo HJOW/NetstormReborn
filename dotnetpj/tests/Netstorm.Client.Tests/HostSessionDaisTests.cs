@@ -172,6 +172,66 @@ public sealed class HostSessionDaisTests
         Assert.Equal(1, refreshed);
     }
 
+    /// <summary>Dais 의식 예약 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.
+    /// 같은 세션 Dais 의식 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisRitualReserveBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisRitualReserve(null!));
+        session.BindDaisRitualReserve(() => true);
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisRitualReserve(() => true));
+    }
+
+    /// <summary>Dais 의식 예약 확인은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 값을 돌려준다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisRitualReserveUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ReserveDaisRitual());
+        Assert.Contains("604 예약", error.Message);
+        session.BindDaisRitualReserve(() => false);
+        Assert.False(session.ReserveDaisRitual());
+    }
+
+    /// <summary>Dais 의식 부착 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.
+    /// 같은 세션 Dais 의식 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisRitualAddBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisRitualAdd(null!));
+        session.BindDaisRitualAdd((_, _, _) => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisRitualAdd((_, _, _) => { }));
+    }
+
+    /// <summary>Dais 의식 부착은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 값으로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisRitualAddUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AddDaisRitual(7, 61u, 1.5f));
+        Assert.Contains("604 부착", error.Message);
+        int actualSid = 0;
+        uint actualEvent = 0;
+        float actualPayload = 0;
+        session.BindDaisRitualAdd((sid, @event, payload) => { actualSid = sid; actualEvent = @event; actualPayload = payload; });
+        session.AddDaisRitual(7, 61u, 1.5f);
+        Assert.Equal(7, actualSid);
+        Assert.Equal(61u, actualEvent);
+        Assert.Equal(1.5f, actualPayload);
+    }
+
     /// <summary>Dais 비로컬 SP 변환 바인딩은 빈 값과 중복을 거부한다.</summary>
     /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다.
