@@ -3660,6 +3660,24 @@ public sealed partial class HostSession
         });
         terrainPostPop.SetRunePostPop(rune);
         _livePostPop?.SetRunePostPop(rune);
+        if (Pool.Edition == OriginalEdition.Patch1078)
+        {
+            var priestPrefix = new RawPriestPostPop(Pool, reward, new PriestPostPopState(),
+                RawPriestPostPop.MakePriestPostPopProcessHooks(processes),
+                () => GameAux.PriestTypeBox.Value);
+            var priestCarrier = new RawCarrierPostPop(Pool, types, new CarrierPostPopState(),
+                RawCarrierPostPop.MakeCarrierPostPopHooks(Pool, terrainPostPop,
+                    _ => throw new InvalidOperationException("Dais 사제 운반체 확인 미연결(R6)"),
+                    (_, _, _) => throw new InvalidOperationException("Dais 사제 지면 받침 미연결(R6)")));
+            var priestBody = new RawPriestPostPopTail(Pool, priestPrefix, priestCarrier,
+                new RawPriestState(Pool, reward, types, spots), WorldFrames, spots, new PriestPostPopTailHooks
+                {
+                    Fall = _ => throw new InvalidOperationException("Dais 사제 낙하 미연결(R6)"),
+                    EnsureShield = _ => throw new InvalidOperationException("Dais 사제 보호막 확보 미연결(R6)"),
+                    ClearShield = _ => throw new InvalidOperationException("Dais 사제 보호막 해제 미연결(R6)"),
+                });
+            terrainPostPop.SetPriestPostPop(priestBody);
+        }
         var carrier = new RawCarrierPreDestroy(Pool, new ContainedFinderState(), new()
         {
             ValidateDamageable = (_, _) => throw new InvalidOperationException("Dais 선택조회는 Carrier 삭제검사를 실행하지 않는다"),
