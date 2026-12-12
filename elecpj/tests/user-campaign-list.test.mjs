@@ -9,6 +9,7 @@ import { Config } from '../../webpj/www/assets/config.js';
 import { buildMenuResources } from '../../webpj/www/assets/menu-assets.js';
 import { createTellWindow } from '../../webpj/www/ui/tell-window.js';
 import { createUserCampaignTellHooks } from '../src/platform/user-campaign-list.js';
+import { createEditorCatalogExtensions } from '../src/platform/editor-catalog.js';
 
 // 출하 메뉴 데이터만 읽으며 사용자 파일은 바이트 입력으로 격리한다.
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
@@ -48,4 +49,18 @@ test('중복 prefix는 첫 항목을 쓰고 다른 소유자의 등록 객체는
     const html = hooks.inlineList(source, 'Tell', '{cur.file}.overview'); assert.match(html, /First/u); assert.doesNotMatch(html, /Second/u); assert.match(html, /Existing/u);
     assert.equal(data.get('GuideDuplicate.index'), '1'); assert.equal(data.get('GuideOther.title'), 'Existing'); assert.equal(data.get('GuideOther.index'), null);
     assert.throws(() => createUserCampaignTellHooks(data, null), /파일 장치/u);
+});
+
+test('제품 편집 확장은 두 캠페인 Tell에만 파일 목록 훅을 제공한다', () => {
+    const data = GameData.build({ files, language: 'english', options: {}, product: true }), app = { _gameData: data }, calls = [];
+    const catalog = { list: () => ({ rows: [] }), userCampaigns: language => { calls.push(language); return [record('GuideProduct', 'Product')]; } };
+    const extensions = createEditorCatalogExtensions({ editorCatalog: catalog });
+    // 실제 제품의 Tell 생성기는 현재 대상에 대해 확장의 훅만 빌린다.
+    const tell = name => createTellWindow({ gameData: data, resources, name, screen: { width: 1024, height: 768 }, hooks: extensions['editor.tellHooks'](app, name) }).window;
+    assert.ok(tell('UCampaign').menu.items.some(item => item.command?.argument === 'offical6.overview'));
+    assert.deepEqual(tell('offical6.overview').links.destinations, ['cmd:Tell,GuideProduct.overview']);
+    assert.equal(data.findTellSection('GuideProduct.overview').trim(), 'Campaign content'); assert.deepEqual(calls, ['english']);
+    assert.deepEqual(extensions['editor.tellHooks'](app, 'Credits'), {});
+    const without = createEditorCatalogExtensions({ editorCatalog: { list: catalog.list } });
+    assert.deepEqual(without['editor.tellHooks'](app, 'UCampaign'), {});
 });

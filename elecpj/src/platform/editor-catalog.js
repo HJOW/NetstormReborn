@@ -3,6 +3,7 @@ import { appendTellMapMenus } from '../editor/tell-map-menus.js';
 import { MenuColumns } from '../editor/menu-columns.js';
 import { runEditorImport } from './editor-import-loading.js';
 import { reportGameError } from '../../../webpj/www/platform/error-reporting.js';
+import { createUserCampaignTellHooks } from './user-campaign-list.js';
 
 // 원본 지시문·버튼 명령은 보존하고 사용자에게 보이는 문구만 현지화한다.
 const COPY = Object.freeze({
@@ -20,6 +21,8 @@ export function createEditorCatalogExtensions(host) {
     let first = 0, keepCache = false, fortMode = false; // 현재 목록이 고른 원문 Fort0/Edit2만 같은 렌더러 수명에 보유한다.
     // 로딩 중의 중복 Edit 요청은 같은 작업을 빌리며 새 이관/목록을 끼워 넣지 않는다.
     let importing = null;
+    // 사용자 캠페인의 등록 객체는 같은 게임 데이터 수명 동안만 재사용한다.
+    let campaignData = null, campaignHooks = null;
     // 현재 언어/필터는 요청 시작 때 읽고 이관 뒤 같은 값으로 목록 캐시를 사용한다.
     // 일반 Fort의 사용자 이름은 같은 실제64BYTE 버퍼이며 편집 목록의 기존 설정 조회는 유지한다.
     const userName = (app) => { if (!fortMode) return String(app._gameData.get('handle') ?? ''); const bytes=app._clientSubscriber?.handle(); if (!(bytes instanceof Uint8Array)) throw new Error('일반 Fort 목록의 실제 사용자 이름 미연결'); const end=bytes.indexOf(0); return String.fromCharCode(...bytes.subarray(0,end<0?bytes.length:end)); };
@@ -49,8 +52,13 @@ export function createEditorCatalogExtensions(host) {
             return `<h2>{H2}${title}</h2>\n<p>{Text}\n${text}\n$Menu=*SOLOLIST*,DoNothing,0\n$Button=${create},tell,LOADLOADFORT\n$Button=${cancel},Tell,Blank\n`;
         },
         'editor.tellHooks': (app, target) => {
-            const multiplayer = target.toLowerCase() === 'loadmultiplayer';
-            if (!multiplayer && target.toLowerCase() !== 'loadeditable') return {}; fortMode = multiplayer;
+            const section = target.toLowerCase();
+            if ((section === 'ucampaign' || section === 'offical6.overview') && typeof host.editorCatalog.userCampaigns === 'function') {
+                if (campaignData !== app._gameData) { campaignData = app._gameData; campaignHooks = createUserCampaignTellHooks(campaignData, language => host.editorCatalog.userCampaigns(language)); }
+                return section === 'ucampaign' ? { expandMenu: campaignHooks.expandMenu } : { inlineList: campaignHooks.inlineList };
+            }
+            const multiplayer = section === 'loadmultiplayer';
+            if (!multiplayer && section !== 'loadeditable') return {}; fortMode = multiplayer;
             const scrolling = keepCache; // 이번 Tell의 갱신 정책을 일회 표식 소비 전에 보존한다.
             return {
                 createMenu: (input) => new MenuColumns(input),
