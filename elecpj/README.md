@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-12 E2051 정기 회귀 뒤 사용자 요청으로 일시 중지, 정기 Electron 3,264(E2049)·웹 Node26/Node22 각 7,338(E2051) 통과): **EL-0~EL-4·EL-7 완료, EL-5·8·9·11 일부(상위 6/14).** Edit 목록/로딩·기존/신규 편집·저장/CPP 교차·객체/섬/지형·Test Battle·시나리오 UI, 내장 Root 서버57단위, Client TCP/UDP 전송과 검색/로그인·Native 전체 저장, 로컬 MCP(electron-mcp-server)를 지원한다. LAN은 실제 두 창(개발·Windows x64 배포)에서 대기실 Start·이동·건설·생산·시험 주문/치유(E1991~E2004)와 호스트 장애 인수·시작 질문 Yes 재접속(E2014~E2020)까지 확인했고, 길게 눌러 오른쪽 클릭은 EL-LPRC-1·2a(E1922~E1924)까지 끝났다. 재개는 Electron 정기 E2052 → 생산 덱 최소2열(EL-DECKCOL-1) → 재접속 전체 복원(i3a2d2·i3a3c·i3b·i3c)이며, 메타 Source/장면·메타맵 길게 누르기(EL-LPRC-2b)·FSR(EL-6)·리눅스/맥 배포·Electron 창 싱글플레이 승리 확인(EL-SPV-1)이 남았다. [E2020 근거](../docs/elecpj-packaged-resume-2020-20261212.md)
+> 현재 단계(2026-12-12 E2181): Electron 전체 3,328/3,328, 웹 Node26·22 각 7,344/7,344 통과. 실제 Windows x64 개발·배포 창에서 1-1 승리와 진행 저장, 두 창 LAN 시작·이동·건설·생산 및 호스트 장애 뒤 재접속을 확인했다. FSR 1.0 표시와 자동 확대가 연결됐으나 일부 픽셀 차이와 다른 물리 디스플레이 검증은 남는다. 메타 장면·LAN 전체 복원, 편집기의 사용자 직접 확인, 타 OS/아키텍처 실물 실행 및 최종 보안 감사는 미완료다. 현재 작업과 범위는 [인계 문서](../LEFT_JOBS.webpj.md)를 따른다.
 
 ## 폴더 구조
 
@@ -100,5 +100,6 @@ x64 ZIP 압축 해제 후 실제 실행과 ARM64 ZIP 압축 해제 정적 검사
 - 설정·진행은 cpppj 호환 `Saves/options.cfg`, 모드는 `Saves/electron-user-state.json`, 색표는 `Cache/!color.dat`에 저장한다. 중간 JSON 이관·실제 C++ 왕복·확인된 Reset All 후 종료·재실행 최초 상태·읽기 전용 설치를 확인했다. [설정 호환](../docs/elecpj-native-options-20261201.md) · [초기화](../docs/elecpj-reset-all-20261201.md) · [색표](../docs/elecpj-color-cache-20261201.md)
 - 경고/오류는 사용자 `logs/yyyyMMddHHmmss.log`에 UTF-8로 기록한다. 정상 활동1024개를 보관하다 첫 경고 이상에서 이전 활동/원인/스택/문맥과 함께 파일을 만든다. main/renderer 비정상 종료는 기록 후 종료하며 일반 프레임 오류는 기존 다음 프레임 진행을 유지한다. 독립 강제 오류 검사는 `node elecpj/tools/smoke-logging.mjs`이며 실제 창 실행 확인 규칙을 적용한다. [로그 검증](../docs/elecpj-error-logging-20261201.md)
 - 메인 메뉴의 Quit와 게임 메뉴의 Quit Game이 동작한다. 전투 중에는 포기 확인/취소를 거치며 창 닫기는 cpppj처럼 확인을 생략한다. 대기 중 모드 설치·종료 사건과 설정/진행 저장을 마친 뒤 정상 종료한다. [종료 검증](../docs/elecpj-quit-20261201.md)
-- 두 Options 메뉴의 Resolution에서 일반7개 해상도를 선택하면 창 크기·논리 화면이 재실행 없이 즉시 바뀐다. 미션 진행은 유지하고 cpppj 호환 SCREENW/H를 저장해 다음 실행에도 복원한다. 업스케일 출력은 EL-6에서 추가한다. [해상도 검증](../docs/elecpj-resolution-20261201.md)
+- 두 Options 메뉴의 Resolution에서 지원 해상도를 선택하면 창 크기·논리 화면이 재실행 없이 즉시 바뀐다. 미션 진행은 유지하고 cpppj 호환 SCREENW/H를 저장한다. 지원 GPU에서는 큰 해상도의 FSR 자동 확대도 제공한다. [해상도 검증](../docs/elecpj-upscale-resolution-product-2108-20261212.md)
 - `platform.extensions.register(키, 함수)`는 앱별 호스트 구현을 등록하고 자신의 해제 함수를 반환한다. 미등록 경로는 원래 오류/동작을 유지한다. 연결 상태와 남은 경계는 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. [경계·host37행 판정](../docs/elecpj-host-boundaries-20261201.md)
+- 배포 실행 파일과 개발 검사·패키징·MCP 도구의 사용법은 [별도 문서](../docs/elecpj-executables-and-tools-2182-20261212.md)에 있다.
