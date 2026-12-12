@@ -1,5 +1,5 @@
-// Electron 실제 캠페인 1-1에서 검사 전용 아군 AI를 켜고 원래 자금·기술을 확인한다.
-// 사용: node elecpj/tools/smoke-ally-campaign.mjs <새 결과 폴더>. 허용된 1-1만 실행한다.
+// Electron 실제 캠페인 1-1의 검사 전용 아군 AI와 선택적 자연 승리·저장을 확인한다.
+// 사용: node elecpj/tools/smoke-ally-campaign.mjs <새 결과 폴더> [short|victory]. 허용된 1-1만 실행한다.
 /* global window */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,13 +17,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'package.json')), webRequire = createRequire(path.join(root, '../webpj/package.json'));
 const { _electron: electron } = webRequire('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'ally-campaign-' + Date.now()));
+const mode = process.argv[3] || 'short'; if (!['short', 'victory'].includes(mode)) throw new Error('지원하지 않는 검사 모드입니다.');
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
-const user = path.join(output, 'UserData'), report = { errors: [], external: [], result: null }; let application;
+const user = path.join(output, 'UserData'), report = { mode, errors: [], external: [], result: null }; let application;
 
 // 현재 대화상자의 실제 버튼 위치를 마우스로 누른다.
 async function clickLabel(page, label) {
     const point = await page.evaluate(text => { const app = window.netstorm, p = app._mainMenu.controlPoint(text), rect = app.canvas.getBoundingClientRect(); if (!p) throw new Error('버튼 없음: ' + text); return { x: rect.left + p.x * rect.width / app._layout.logicalWidth, y: rect.top + p.y * rect.height / app._layout.logicalHeight }; }, label);
-    await page.mouse.click(point.x, point.y); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+    await page.mouse.click(point.x, point.y); await page.evaluate(() => window.netstorm.options.fixedFrameMs > 0 ? window.netstorm.stepFixedFrames(2) : undefined);
 }
 
 try {
@@ -70,10 +71,46 @@ try {
     assert.equal(briefing, true, '1-1 브리핑 준비'); await clickLabel(page, 'Play Mission');
     const activation = await page.evaluate(() => window.netstormAllyObservation);
     assert.ok(activation?.token); assert.equal(activation.brain, activation.token); assert.deepEqual(activation.after, activation.before);
-    // 실제 Kernel과 렌더러의 프레임을 건너뛰지 않고 짧게 진행한다.
-    await page.evaluate(() => window.netstorm.stepFixedFrames(300));
-    report.result = await page.evaluate(() => ({ activation: window.netstormAllyObservation, gameSeconds: window.netstorm._gameClock.gameSeconds(), mission: window.netstorm._clientGuide.current()?.script.name, buttons: window.netstorm._mainMenu.dialog?.buttons?.map(button => button.label) ?? [] }));
-    await page.screenshot({ path: path.join(output, 'campaign.png') });
-    assert.equal(report.result.mission.toLowerCase(), 'thewarbegins'); assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
+    if (mode === 'short') {
+        // 실제 Kernel과 렌더러의 프레임을 건너뛰지 않고 짧게 진행한다.
+        await page.evaluate(() => window.netstorm.stepFixedFrames(300));
+    } else {
+        // 최종 Canvas 표시만 미루며 실제 게임의 모든 프레임은 그대로 실행한다.
+        await page.evaluate(() => { const app = window.netstorm; window.allyOriginalPresent = app._presenter.present; app._presenter.present = () => {}; });
+        let victory = false;
+        // 승리 창을 관찰할 때까지 100프레임씩 실제 게임을 진행한다.
+        for (let frame = 100; frame <= 60000; frame += 100) {
+            await page.evaluate(() => window.netstorm.stepFixedFrames(100));
+            const state = await page.evaluate(() => ({ time: window.netstorm._gameClock.gameSeconds(), buttons: window.netstorm._mainMenu.dialog?.buttons?.map(button => button.label) ?? [] }));
+            if (frame % 2000 === 0 || state.buttons.includes('Next Mission')) { report.last = { frame, ...state }; fs.writeFileSync(path.join(output, 'progress.json'), JSON.stringify(report.last, null, 2), 'utf8'); console.log(JSON.stringify(report.last)); }
+            if (report.errors.length) throw new Error('게임 프레임 오류: ' + report.errors[0]);
+            if (state.buttons.includes('Next Mission')) { victory = true; break; }
+        }
+        await page.evaluate(() => { const app = window.netstorm; app._presenter.present = window.allyOriginalPresent; app._presenter.present(app._ctx, app._surface, app._layout, true); });
+        await page.screenshot({ path: path.join(output, 'terminal.png') });
+        assert.equal(victory, true, '60000프레임 안에 자연 승리 창이 표시되지 않았습니다.');
+        // 승리 직후 native 설정 파일의 진행값을 직접 읽고 사본을 보존한다.
+        report.saved = store.getItem('netstorm.progress');
+        const completed = text => Object.entries(JSON.parse(text ?? '{}').values ?? {}).find(([key]) => key.toLowerCase() === 'donethewarbegins')?.[1];
+        assert.notEqual(String(completed(report.beforeProgress)), '1'); assert.equal(String(completed(report.saved)), '1');
+        fs.copyFileSync(path.join(user, 'Saves', 'options.cfg'), path.join(output, 'victory-options.cfg'), fs.constants.COPYFILE_EXCL);
+        fs.writeFileSync(path.join(output, 'victory.json'), JSON.stringify({ activation, terminal: report.last, saved: report.saved }, null, 2), 'utf8');
+        // 실제 프로세스를 닫고 같은 사용자 파일로 다시 시작한다.
+        await application.close(); application = null;
+        application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+        const reopened = await application.firstWindow(); reopened.setDefaultTimeout(120000);
+        reopened.on('pageerror', error => report.errors.push(error.stack ?? error.message)); reopened.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
+        reopened.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
+        await enterMainMenu(reopened); report.reloaded = new OptionsFileStore(user).getItem('netstorm.progress'); assert.equal(String(completed(report.reloaded)), '1');
+        await clickLabel(reopened, 'Campaign'); await clickLabel(reopened, 'Struggle For Freedom');
+        report.unlocked = await reopened.evaluate(() => window.netstorm._mainMenu.dialog?.menu?.items?.filter(item => item.command?.name === 'MissionBegin').map(item => ({ label: item.label, mission: item.command.argument })) ?? []);
+        assert.ok(report.unlocked.some(item => item.mission.toLowerCase() === 'masterofwhirligigs'), '재실행 뒤 1-2 해제');
+        await reopened.screenshot({ path: path.join(output, 'unlocked.png') });
+    }
+    if (mode === 'short') {
+        report.result = await page.evaluate(() => ({ activation: window.netstormAllyObservation, gameSeconds: window.netstorm._gameClock.gameSeconds(), mission: window.netstorm._clientGuide.current()?.script.name, buttons: window.netstorm._mainMenu.dialog?.buttons?.map(button => button.label) ?? [] }));
+        await page.screenshot({ path: path.join(output, 'campaign.png') }); assert.equal(report.result.mission.toLowerCase(), 'thewarbegins');
+    }
+    assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally { if (application) await application.close(); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); console.log(JSON.stringify({ output, ok: !report.failure, failure: report.failure, seconds: report.result?.gameSeconds }, null, 2)); }
