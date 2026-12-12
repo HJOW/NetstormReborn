@@ -37,6 +37,32 @@ public sealed partial class HostSession
     /// <summary>전개가 호출자에게 빌리는 실제 로컬 건설자 이동 플래그다.</summary>
     private bool _aiMoveLocalBuilder;
 
+    /// <summary>같은 세션 배치 송신 서비스의 건설 요청 장치다. 바인딩 전에는 null이며 실제 건설 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다.</remarks>
+    private Action<ConstructionConfirmRequest>? _aiDeploySendRequest;
+
+    /// <summary>같은 세션 배치 송신 서비스의 건설 요청기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="send">같은 건설 본체에 확인 요청을 보내는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다. 실제 건설 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindAiDeploySendRequest(Action<ConstructionConfirmRequest> send)
+    {
+        ArgumentNullException.ThrowIfNull(send);
+        if (_aiDeploySendRequest is not null)
+        {
+            throw new InvalidOperationException("AI 배치 송신 요청 장치 중복 연결");
+        }
+
+        _aiDeploySendRequest = send;
+    }
+
+    /// <summary>같은 세션 배치 송신 서비스로 건설 요청을 송신한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="request">보낼 건설 확인 요청이다.</param>
+    /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다. 배치 송신 갈고리와 검사가 같은 진입점을 공유하며 실제 건설 본체 연결은 후속에서 잇는다.</remarks>
+    public void SendAiDeployRequest(ConstructionConfirmRequest request)
+    {
+        (_aiDeploySendRequest ?? throw new InvalidOperationException("AI 배치 송신 미연결(R11)"))(request);
+    }
+
     /// <summary>같은 실제 TYPE 프레임과 함께 적재한 자산 정의 사본이다. 에너지 요구 문자열 결선에 쓴다.</summary>
     /// <remarks>2026-12-10 1.963에서 R6-live2 배치 본체 결선용으로 추가했다.
     /// 프레임과 같은 호출에서 같은 목록을 보관하므로 빌린 표의 재설치를 거부한 뒤에도 일치한다.</remarks>
@@ -59,7 +85,7 @@ public sealed partial class HostSession
     /// <param name="destroy">같은 실제 파괴 효과다.</param>
     /// <remarks>2026-12-10 1.963에서 R6-live2 배치 본체 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2985~2998행의 dropScan·dropTargets 제외 선택·스캔·배치 조립이다.
-    /// 송신은 R11에서 잇고 로컬 배치는 같은 실제 커서 로컬 건설에 잇는다.
+    /// 송신은 2026-12-13 2.008에서 같은 세션 배치 송신 바인딩에 이었고 실제 건설 본체는 후속에서 잇는다. 로컬 배치는 같은 실제 커서 로컬 건설에 잇는다.
     /// 2026-12-10 1.967에서 R6-live4c 스캔 빈자리 결선으로 빈자리 검사를 실제 배치 탐색에 연결했다.
     /// 2026-12-10 1.968에서 R6-live4c2 스캔 후보 평가 결선으로 후보 승인을 실제 배치 평가에 연결했다.
     /// 2026-12-10 1.969에서 R6-live4c3 가짜 부족 결선으로 가짜 갱신을 실제 가짜 부족 본체에 연결했다.</remarks>
@@ -152,7 +178,7 @@ public sealed partial class HostSession
                     attached.ResetTask(0u, ProcessTime.Value);
                     GC.KeepAlive(reserved);
                 },
-                Request = _ => throw new InvalidOperationException("AI 배치 송신 미연결(R11)"),
+                Request = request => SendAiDeployRequest(request),
                 LocalPlace = request => PlaceCursorLocal(request),
                 Demo = () => _aiDemo() != 0,
                 Assertion = text => _aiRuntimeDiagnostics.Add("deployment:" + text),

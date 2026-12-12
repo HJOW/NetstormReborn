@@ -750,6 +750,36 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Equal(packet, actualPacket);
     }
 
+    /// <summary>배치 송신 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다.
+    /// 같은 세션 배치 송신 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DeploySendRequestBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindAiDeploySendRequest(null!));
+        session.BindAiDeploySendRequest(_ => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindAiDeploySendRequest(_ => { }));
+    }
+
+    /// <summary>배치 송신은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 요청으로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다.
+    /// 배치 송신 갈고리와 같은 세션 진입점을 공유하므로 전개 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DeploySendRequestUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildScene();
+        var request = new ConstructionConfirmRequest(60u, 11f, 12f, 1u, 0u, 2u, 0u, 0u, 0u, 0u);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.SendAiDeployRequest(request));
+        Assert.Contains("송신", error.Message);
+        ConstructionConfirmRequest actual = default;
+        session.BindAiDeploySendRequest(received => { actual = received; });
+        session.SendAiDeployRequest(request);
+        Assert.Equal(request, actual);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
