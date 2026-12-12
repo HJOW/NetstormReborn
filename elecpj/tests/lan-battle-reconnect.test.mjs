@@ -12,6 +12,7 @@ import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { createElectronPlatform } from '../src/platform/game-platform.js';
 import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
+import { RawTerrainStamp } from '../../webpj/www/core/raw-terrain-stamp.js'; // 실제 첫 프레임의 장기 캐시 생성 전후만 관측한다.
 import { makeClientSavedStateReader } from '../src/editor/client-saved-state-reader.js';
 import { ClientLanRecovery } from '../src/network/client-lan-recovery.js';
 import { deleteLanRecoveryCheckpoint } from '../src/network/lan-recovery-store.js';
@@ -61,13 +62,31 @@ function observeThreeClock(side) {
     const value = { milliseconds: clock.milliseconds(), wall: clock.wallSeconds(), game: clock.gameSeconds(), frame: clock.time().game, ticks: local.gameTicks().value, sent: samples.sent, received: samples.received, replyMode: local.clockSynchronization().replyMode };
     return { before, ...value, after: performance.now() };
 }
+// 각 Client 장기 난수와 현재 지형 99캐시를 전진시키지 않고 복사한다.
+function observeThreeTerrain(side) {
+    const app = side.app, variants = app._clientGameplay.terrainStamp().variants;
+    return { gameRandom: app._clientRandom.game.state, crtRandom: app._clientRandom.crt.state, variants: variants ? [...variants] : null };
+}
 // 실제 앱들의 대기실/시작을 준비한다. 보존 검사는 두 Fort 수신과 실제 큐·월드의 안정까지 기다린다.
 async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleForts = false, clientCount = 2) {
     const scenes = [], usedPorts = new Set(); // 각 제품 Client의 저장 경로와 실제 listener 포트를 분리한다.
     for (let index = 0; index < clientCount; index++) {
         const side = await scene(t, 12345 + index, index === 0 && clientCount === 2 ? {} : { nativeClientDevices: true });
         if (process.env.NETSTORM_THREE_INITIAL_TRACE_CLOCK === '1') side.initialClock = observeThreeClock(side);
+        if (process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1') side.initialTerrain = observeThreeTerrain(side);
         scenes.push(side);
+    }
+    if (process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1') {
+        const original = RawTerrainStamp.prototype.frameAt;
+        // 실제 첫 캐시 생성 전후의 각 Client 난수만 관찰하고 반환 프레임과 인수는 바꾸지 않는다.
+        RawTerrainStamp.prototype.frameAt = function (x, y) {
+            const pending = scenes.filter(side => !side.app._clientGameplay.terrainStamp().variants).map(side => ({ side, before: observeThreeTerrain(side) }));
+            const frame = original.call(this, x, y);
+            // 이번 호출에서 실제로 캐시가 생긴 Client만 기록한다.
+            for (const entry of pending) if (entry.side.app._clientGameplay.terrainStamp().variants) entry.side.terrainInit = { x, y, frame, before: entry.before, after: observeThreeTerrain(entry.side) };
+            return frame;
+        };
+        t.after(() => { RawTerrainStamp.prototype.frameAt = original; });
     }
     const [host, peer, remote] = scenes;
     // 두 Client가 실제 일반 Fort 상태에 들어간 뒤 같은 대기실을 연다.
@@ -182,7 +201,7 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
                     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); if (view.getUint32(0, true) !== 0x512098) continue;
                     const process = core.processes.fromForm(sid); processes.push({ sid, parent: view.getUint16(16, true), type: raw[10], storedPid: view.getUint32(18, true), process: process ? { kind: process.constructor.name, pid: process.pid, form: process.form, parent: process.parent, event: process.event, payloadBits: process.payloadBits, count: process.count, time: process.time, shared: process.shared } : null });
                 }
-                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], ...(side.initialClock ? { initialClock: side.initialClock, finalClock: observeThreeClock(side) } : {}), rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
+                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], ...(side.initialClock ? { initialClock: side.initialClock, finalClock: observeThreeClock(side) } : {}), ...(side.initialTerrain ? { initialTerrain: side.initialTerrain, terrainInit: side.terrainInit ?? null, finalTerrain: observeThreeTerrain(side) } : {}), rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
             fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients }))), { flag: 'wx' });
         }
     }
