@@ -55,10 +55,20 @@ function scene(t, subscriber = 12345, options = {}) {
     reader = makeClientSavedStateReader({ local: app._clientLocal, coreData: app._clientCoreData, players: app._clientPlayers, fort: app._clientFort, gameplay: app._clientGameplay, fileNames: new RawFileName(), device: savedState });
     return { ...io, ...native, host, network, savedState, requests, results, listeners, lanOperations, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
 }
+// 같은 Client의 단조 시각·현재 시계·고정 프레임·동기화 표본을 읽기만 한다.
+function observeThreeClock(side) {
+    const app = side.app, clock = app._gameClock, local = app._clientLocal, samples = local.clockSamples(), before = performance.now();
+    const value = { milliseconds: clock.milliseconds(), wall: clock.wallSeconds(), game: clock.gameSeconds(), frame: clock.time().game, ticks: local.gameTicks().value, sent: samples.sent, received: samples.received, replyMode: local.clockSynchronization().replyMode };
+    return { before, ...value, after: performance.now() };
+}
 // 실제 앱들의 대기실/시작을 준비한다. 보존 검사는 두 Fort 수신과 실제 큐·월드의 안정까지 기다린다.
 async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleForts = false, clientCount = 2) {
     const scenes = [], usedPorts = new Set(); // 각 제품 Client의 저장 경로와 실제 listener 포트를 분리한다.
-    for (let index = 0; index < clientCount; index++) scenes.push(await scene(t, 12345 + index, index === 0 && clientCount === 2 ? {} : { nativeClientDevices: true }));
+    for (let index = 0; index < clientCount; index++) {
+        const side = await scene(t, 12345 + index, index === 0 && clientCount === 2 ? {} : { nativeClientDevices: true });
+        if (process.env.NETSTORM_THREE_INITIAL_TRACE_CLOCK === '1') side.initialClock = observeThreeClock(side);
+        scenes.push(side);
+    }
     const [host, peer, remote] = scenes;
     // 두 Client가 실제 일반 Fort 상태에 들어간 뒤 같은 대기실을 연다.
     for (const s of scenes) {
@@ -82,10 +92,10 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     if (process.env.NETSTORM_THREE_INITIAL_TRACE === '1') {
         // 일반 전투 전환 전에 같은 장기 Host의 Regular 생성 호출만 읽기 전용으로 감싼다.
         for (const side of scenes) {
-            const storage = side.app._surfaceStorage, host = storage.processes.host, original = host.attachRegular; side.regularTrace = [];
+            const storage = side.app._surfaceStorage, host = storage.processes.host, original = host.attachRegular, traceClock = process.env.NETSTORM_THREE_INITIAL_TRACE_CLOCK === '1'; side.regularTrace = [];
             host.attachRegular = function (process, parent, ...rest) {
-                const before = storage.processes.state.now, result = original.call(this, process, parent, ...rest), after = storage.processes.state.now;
-                if (parent >= 15000 && [0, 1, 3, 602].includes(process.event)) side.regularTrace.push({ parent, event: process.event, before, after, form: result?.form ?? 0, pid: result?.pid ?? 0, time: result?.time ?? null, payloadBits: result?.payloadBits ?? null });
+                const before = storage.processes.state.now, clock = traceClock ? observeThreeClock(side) : null, result = original.call(this, process, parent, ...rest), after = storage.processes.state.now;
+                if (parent >= 15000 && [0, 1, 3, 602].includes(process.event)) side.regularTrace.push({ parent, event: process.event, before, after, form: result?.form ?? 0, pid: result?.pid ?? 0, time: result?.time ?? null, payloadBits: result?.payloadBits ?? null, ...(clock ? { clock } : {}) });
                 return result;
             };
             side.restoreRegularTrace = () => { delete host.attachRegular; }; // 현재 장면이 소유한 관측만 반납한다.
@@ -172,7 +182,7 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
                     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); if (view.getUint32(0, true) !== 0x512098) continue;
                     const process = core.processes.fromForm(sid); processes.push({ sid, parent: view.getUint16(16, true), type: raw[10], storedPid: view.getUint32(18, true), process: process ? { kind: process.constructor.name, pid: process.pid, form: process.form, parent: process.parent, event: process.event, payloadBits: process.payloadBits, count: process.count, time: process.time, shared: process.shared } : null });
                 }
-                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
+                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], ...(side.initialClock ? { initialClock: side.initialClock, finalClock: observeThreeClock(side) } : {}), rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
             fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients }))), { flag: 'wx' });
         }
     }
