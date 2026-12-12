@@ -1066,6 +1066,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                           - [x] i3a2d2b2b1 종속 Regular의 실제 부착 시각과 당시 게임 시계를 두 세 Client 관측에서 확인한다(E2008; [근거](docs/elecpj-three-client-clock-2008-20261212.md)).
                           - [x] i3a2d2b2b2 관측한 30건의 부착 시각·이벤트를 같은 입력의 실제 CPP Host와 대조한다(E2009; [근거](docs/elecpj-three-client-clock-cpp-2009-20261212.md)).
                           - [ ] i3a2d2b2b3 종속 프로세스 전체 체인과 예측 지형 생성 순서를 같은 조건의 CPP 전체 장면에 대조하고 Client별 시계 차이의 원인과 영향을 확인한다.
+                            - [x] i3a2d2b2b3a 전체 종속 원자료 — 여섯 실제 풀의 49머리·61자식·55프로세스를 검증하고 원래 바이트·순서를 보존했다(E2030; [근거](docs/elecpj-three-client-full-chains-2030-20261212.md)).
+                            - [ ] i3a2d2b2b3b 원래 종속 목록의 실제 C++ 순회 대조와 예측 지형·시계 원인 분석을 이어간다.
                 - [ ] i3a3 실제 선출·원격 복원 — i3a1/2 뒤 세 Client의 전투 초기화 완료부터 복구/반납까지 확인한다. 초안은 extracted/lan-battle-reconnect-three-draft-1903.mjs이며 i3a1의 새 시간 소켓 검사를 보존해 합쳐야 한다. 아래 a~c로 나눴다(2026-12-11 정리).
                   - [x] i3a3a 초기 전투 완료 비교 — 세 loginEnd, 실제 공유 서버 SID의 TYPE/소유자/좌표와 양끝 FIFO 안정, 전체 50BYTE 차이를 별도로 기록했다(E1977; [근거](docs/elecpj-three-client-initial-1977-20261212.md)). 선택 필드 비교로 전체 일치를 주장하지 않는다.
                   - [x] i3a3b 선출 인수·원격 입장 — 실제 호스트 종료 뒤 선출·다른 Client의 새 World 입장과 이전 World 반납을 확인했다(E1978; [근거](docs/elecpj-three-client-election-1978-20261212.md)).
