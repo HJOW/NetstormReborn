@@ -1,6 +1,7 @@
 // 보존된 여섯 실제 풀의 모든 종속 연결과 C++ 관측 입력을 검사한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { threeInitialFullChains, threeInitialChainTsv } from '../tools/three-initial-full-chains.mjs';
 
 test('각 실제 풀의 전체 종속 체인과 ProcessForm·Kernel이 빠짐없이 연결된다', () => {
@@ -25,4 +26,10 @@ test('각 실제 풀의 전체 종속 체인과 ProcessForm·Kernel이 빠짐없
     assert.equal(tsv.split('\n').filter(line => line.startsWith('BEGIN\t')).length, 6);
     assert.equal(tsv.split('\n').filter(line => line.startsWith('ROOT\t')).length, 294);
     assert.match(tsv, /ROW\t\d+\t[0-9a-f]{100}/u);
+});
+
+test('실제 C++ 공통 삭제의 종속 순회는 보존된 294개 원래 목록과 같다', () => {
+    const cpp = fs.readFileSync(new URL('./fixtures/three-initial-chains-cpp-e2031.tsv', import.meta.url), 'utf8').trim().split(/\r?\n/u);
+    const expected = threeInitialFullChains().flatMap(group => group.chains.map(chain => [group.sample, group.owner, chain.root, chain.type, ...chain.children.map(child => `${child.sid}:${child.type}`)].join('\t')));
+    assert.equal(cpp.length, 294); assert.deepEqual(cpp, expected);
 });

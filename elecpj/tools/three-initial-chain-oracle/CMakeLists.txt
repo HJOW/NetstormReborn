@@ -1,0 +1,11 @@
+# 보존된 실제 종속 목록을 C++ 공통 삭제 순회에 전달한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormThreeInitialChainOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(three-initial-chain-oracle main.cpp)
+target_compile_features(three-initial-chain-oracle PRIVATE cxx_std_20)
+target_compile_options(three-initial-chain-oracle PRIVATE /utf-8 /W4)
+target_include_directories(three-initial-chain-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(three-initial-chain-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(three-initial-chain-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET three-initial-chain-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:three-initial-chain-oracle>/NetstormSmacker.dll")
