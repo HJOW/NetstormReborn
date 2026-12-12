@@ -3747,7 +3747,146 @@ public sealed partial class HostSession
         (_daisStopVoice ?? throw new InvalidOperationException("Dais 희생 종료 미연결(R6)"))(cue, first, second);
     }
 
-    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향 바인딩·희생 종료 음성 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 예약 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
+    private Func<bool>? _daisReserveSound;
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 조회 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
+    private Func<string, uint, uint, uint>? _daisLoadSound;
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 부착 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
+    private Func<int, uint, uint, uint, ulong>? _daisAttachSound;
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 지연 시각 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
+    private Action<ulong, double>? _daisSetSoundStart;
+
+    /// <summary>같은 세션 Dais 벽시계 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
+    private Func<double>? _daisWallSeconds;
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 예약기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="reserve">지연 소리 프로세스를 확보하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisReserveSound(Func<bool> reserve)
+    {
+        ArgumentNullException.ThrowIfNull(reserve);
+        if (_daisReserveSound is not null)
+        {
+            throw new InvalidOperationException("Dais 지연 소리 예약 장치 중복 연결");
+        }
+
+        _daisReserveSound = reserve;
+    }
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 예약 여부를 확인한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <returns>확보에 성공하면 참이다.</returns>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public bool ReserveDaisSound()
+    {
+        return (_daisReserveSound ?? throw new InvalidOperationException("Dais 지연 소리 확보 미연결(R6)"))();
+    }
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 조회기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="load">이름으로 소리를 조회하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisLoadSound(Func<string, uint, uint, uint> load)
+    {
+        ArgumentNullException.ThrowIfNull(load);
+        if (_daisLoadSound is not null)
+        {
+            throw new InvalidOperationException("Dais 지연 소리 조회 장치 중복 연결");
+        }
+
+        _daisLoadSound = load;
+    }
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬로 소리를 조회한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="name">조회할 소리 이름이다.</param>
+    /// <param name="alternate">함께 보낼 대체 값이다.</param>
+    /// <param name="flags">함께 보낼 플래그 값이다.</param>
+    /// <returns>조회한 소리 번호다.</returns>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public uint LoadDaisSound(string name, uint alternate, uint flags)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return (_daisLoadSound ?? throw new InvalidOperationException("Dais 지연 소리 조회 미연결(R6)"))(name, alternate, flags);
+    }
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 부착기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="attach">소리 프로세스를 부착하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisAttachSound(Func<int, uint, uint, uint, ulong> attach)
+    {
+        ArgumentNullException.ThrowIfNull(attach);
+        if (_daisAttachSound is not null)
+        {
+            throw new InvalidOperationException("Dais 지연 소리 부착 장치 중복 연결");
+        }
+
+        _daisAttachSound = attach;
+    }
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬로 소리 프로세스를 부착한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="dais">부착할 Dais 번호다.</param>
+    /// <param name="sound">부착할 소리 번호다.</param>
+    /// <param name="alternate">함께 보낼 대체 값이다.</param>
+    /// <param name="flags">함께 보낼 플래그 값이다.</param>
+    /// <returns>부착한 프로세스 번호이며 실패하면 0이다.</returns>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public ulong AttachDaisSound(int dais, uint sound, uint alternate, uint flags)
+    {
+        return (_daisAttachSound ?? throw new InvalidOperationException("Dais 지연 소리 부착 미연결(R6)"))(dais, sound, alternate, flags);
+    }
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 지연 시각기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="setStart">부착한 소리의 지연 시각을 쓰는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisSetSoundStart(Action<ulong, double> setStart)
+    {
+        ArgumentNullException.ThrowIfNull(setStart);
+        if (_daisSetSoundStart is not null)
+        {
+            throw new InvalidOperationException("Dais 지연 시각 장치 중복 연결");
+        }
+
+        _daisSetSoundStart = setStart;
+    }
+
+    /// <summary>같은 세션 Dais 지연 소리 사슬로 지연 시각을 쓴다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="process">시각을 쓸 소리 프로세스 번호다.</param>
+    /// <param name="time">쓸 지연 시각이다.</param>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public void SetDaisSoundStart(ulong process, double time)
+    {
+        (_daisSetSoundStart ?? throw new InvalidOperationException("Dais 지연 시각 미연결(R6)"))(process, time);
+    }
+
+    /// <summary>같은 세션 Dais 벽시계를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="clock">지연 소리에만 쓰는 실제 벽시계다.</param>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisWallSeconds(Func<double> clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        if (_daisWallSeconds is not null)
+        {
+            throw new InvalidOperationException("Dais 벽시계 장치 중복 연결");
+        }
+
+        _daisWallSeconds = clock;
+    }
+
+    /// <summary>같은 세션 Dais 벽시계를 읽는다. 바인딩 전에는 명시 오류다.</summary>
+    /// <returns>읽은 벽시계 값이다.</returns>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
+    public double ReadDaisWallSeconds()
+    {
+        return (_daisWallSeconds ?? throw new InvalidOperationException("Dais 벽시계 미연결(R6)"))();
+    }
+
+    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
     /// <param name="fallback">Dais가 맡지 않는 사건의 기존 처리기다. 없으면 payload를 돌려준다.</param>
     /// <param name="reward">같은 세션 SP 저장소를 쓰는 실제 보상 본체다. 로컬 SP 획득이 같은 owner에 가산한다.</param>
     /// <param name="localOwner">로컬 SP를 받는 현재 전투 소유자다.</param>
@@ -3760,11 +3899,11 @@ public sealed partial class HostSession
         ReserveShared = static () => true,
         AddShared = (sid, ev, payload) => PlayerProcesses.AddSharedRegular(sid, ev, payload),
         PlayAt = (x, y, name, loop) => PlayDaisSoundAt(x, y, name, loop),
-        ReserveSound = () => throw new InvalidOperationException("Dais 지연 소리 확보 미연결(R6)"),
-        LoadSound = (_, _, _) => throw new InvalidOperationException("Dais 지연 소리 조회 미연결(R6)"),
-        AttachSound = (_, _, _, _) => throw new InvalidOperationException("Dais 지연 소리 부착 미연결(R6)"),
-        WallSeconds = () => throw new InvalidOperationException("Dais 벽시계 미연결(R6)"),
-        SetSoundStart = (_, _) => throw new InvalidOperationException("Dais 지연 시각 미연결(R6)"),
+        ReserveSound = () => ReserveDaisSound(),
+        LoadSound = (name, alternate, flags) => LoadDaisSound(name, alternate, flags),
+        AttachSound = (dais, sound, alternate, flags) => AttachDaisSound(dais, sound, alternate, flags),
+        WallSeconds = () => ReadDaisWallSeconds(),
+        SetSoundStart = (process, time) => SetDaisSoundStart(process, time),
         StopVoice = (cue, first, second) => StopDaisVoice(cue, first, second),
         ProcessType = _ => throw new InvalidOperationException("Dais Path 조회 미연결(R6)"),
         PathMetadata = _ => throw new InvalidOperationException("Dais Path 메타 미연결(R6)"),

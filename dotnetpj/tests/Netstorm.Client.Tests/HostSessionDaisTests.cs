@@ -149,4 +149,147 @@ public sealed class HostSessionDaisTests
         Assert.Equal(0u, actualFirst);
         Assert.Equal(0u, actualSecond);
     }
+
+    /// <summary>Dais 지연 소리 예약 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// 같은 세션 Dais 사운드 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisReserveSoundBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisReserveSound(null!));
+        session.BindDaisReserveSound(() => true);
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisReserveSound(() => true));
+    }
+
+    /// <summary>Dais 지연 소리 예약 확인은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 값을 돌려준다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisReserveSoundUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ReserveDaisSound());
+        Assert.Contains("지연 소리 확보", error.Message);
+        session.BindDaisReserveSound(() => false);
+        Assert.False(session.ReserveDaisSound());
+    }
+
+    /// <summary>Dais 지연 소리 조회 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// 같은 세션 Dais 사운드 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisLoadSoundBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisLoadSound(null!));
+        session.BindDaisLoadSound((_, _, _) => 0u);
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisLoadSound((_, _, _) => 0u));
+    }
+
+    /// <summary>Dais 지연 소리 조회는 바인딩 전에는 멈추고 바인딩 뒤에는 같은 번호를 돌려준다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisLoadSoundUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.LoadDaisSound("itIsDone2.wav", 0, 0x0c));
+        Assert.Contains("지연 소리 조회", error.Message);
+        string actualName = string.Empty;
+        session.BindDaisLoadSound((name, _, _) => { actualName = name; return 70u; });
+        Assert.Equal(70u, session.LoadDaisSound("itIsDone2.wav", 0, 0x0c));
+        Assert.Equal("itIsDone2.wav", actualName);
+    }
+
+    /// <summary>Dais 지연 소리 부착 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// 같은 세션 Dais 사운드 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisAttachSoundBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisAttachSound(null!));
+        session.BindDaisAttachSound((_, _, _, _) => 0ul);
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisAttachSound((_, _, _, _) => 0ul));
+    }
+
+    /// <summary>Dais 지연 소리 부착은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 번호를 돌려준다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisAttachSoundUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AttachDaisSound(7, 70u, 0, 0x0c));
+        Assert.Contains("지연 소리 부착", error.Message);
+        int actualDais = 0;
+        session.BindDaisAttachSound((dais, _, _, _) => { actualDais = dais; return 9ul; });
+        Assert.Equal(9ul, session.AttachDaisSound(7, 70u, 0, 0x0c));
+        Assert.Equal(7, actualDais);
+    }
+
+    /// <summary>Dais 지연 시각 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// 같은 세션 Dais 사운드 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisSetSoundStartBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisSetSoundStart(null!));
+        session.BindDaisSetSoundStart((_, _) => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisSetSoundStart((_, _) => { }));
+    }
+
+    /// <summary>Dais 지연 시각 쓰기는 바인딩 전에는 멈추고 바인딩 뒤에는 같은 값으로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisSetSoundStartUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.SetDaisSoundStart(9ul, 1.5));
+        Assert.Contains("지연 시각", error.Message);
+        ulong actualProcess = 0;
+        double actualTime = 0;
+        session.BindDaisSetSoundStart((process, time) => { actualProcess = process; actualTime = time; });
+        session.SetDaisSoundStart(9ul, 1.5);
+        Assert.Equal(9ul, actualProcess);
+        Assert.Equal(1.5, actualTime);
+    }
+
+    /// <summary>Dais 벽시계 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// 같은 세션 Dais 사운드 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisWallSecondsBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisWallSeconds(null!));
+        session.BindDaisWallSeconds(() => 0);
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisWallSeconds(() => 0));
+    }
+
+    /// <summary>Dais 벽시계 읽기는 바인딩 전에는 멈추고 바인딩 뒤에는 같은 값을 돌려준다.</summary>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisWallSecondsUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ReadDaisWallSeconds());
+        Assert.Contains("벽시계", error.Message);
+        session.BindDaisWallSeconds(() => 3.25);
+        Assert.Equal(3.25, session.ReadDaisWallSeconds());
+    }
 }
