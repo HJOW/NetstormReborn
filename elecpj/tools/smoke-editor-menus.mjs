@@ -52,6 +52,22 @@ async function clickMenuRow(token, row) {
     return point.child;
 }
 
+// 편집 화면의 실제 Options 메뉴에서 해상도를 선택하고 새 논리 화면을 기다린다.
+async function selectEditorResolution(width, height) {
+    if (!(await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen()))) await page.locator('[data-netstorm="game-menu-button"]').click();
+    const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), rows: menu.labels(menu.token()) }; });
+    const optionsIndex = bar.rows.indexOf('Options'); assert.ok(optionsIndex >= 0); const options = await clickMenuRow(bar.token, optionsIndex);
+    const resolutionIndex = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token).indexOf('Resolution'), options);
+    assert.ok(resolutionIndex >= 0); const resolutions = await clickMenuRow(options, resolutionIndex);
+    const sizeIndex = await page.evaluate(({ token, label }) => window.netstorm._campaignProduction.ui.gameMenu().labels(token).indexOf(label), { token: resolutions, label: `${width} by ${height}` });
+    assert.ok(sizeIndex >= 0); await clickMenuRow(resolutions, sizeIndex);
+    await page.waitForFunction(({ width, height }) => window.netstorm._layout.logicalWidth === width && window.netstorm._layout.logicalHeight === height, { width, height });
+    await page.evaluate(() => new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve))));
+    // 논리 크기 적용 뒤 실제 Canvas의 CSS 배치도 끝나야 마우스 좌표가 달라지지 않는다.
+    await page.waitForFunction(() => { const app = window.netstorm, rect = app.canvas.getBoundingClientRect(), layout = app._layout;
+        return Math.abs(rect.width - layout.cssWidth) < 1 && Math.abs(rect.height - layout.cssHeight) < 1; });
+}
+
 // 실제 Edit 목록을 페이지별로 읽고 목표 맵을 마우스로 선택한다. 명령/State를 직접 호출하지 않는다.
 async function openMap(name) {
     await clickLabel('Edit'); let selected = null;
@@ -427,6 +443,78 @@ try {
         // 원래 슬롯은 행 우선 순서를 유지하며 두 열 안에 각각 한 번만 표시된다.
         for (const item of grid.items) { assert.equal(item.x, (item.slot % 2) * grid.cellWidth); assert.equal(item.y, Math.fround(Math.floor(item.slot / 2) * grid.cellHeight)); }
         report.stages.push({ stage: 'ProductionGridTwoColumns', ...grid }); await page.screenshot({ path: path.join(output, 'ProductionGrid.png') });
+        // 실제 편집 세션을 유지하면서 제품 메뉴로 다섯 화면 크기를 선택한다.
+        for (const [width, height] of [[800, 600], [1024, 768], [1280, 720], [1280, 800], [1280, 1024]]) {
+            await selectEditorResolution(width, height);
+            // 다리 슬롯 옵션 세 값을 같은 패널에 적용하고 유닛 격자를 재관측한다.
+            for (const option of [0, 1, 2]) {
+                const state = await page.evaluate((option) => {
+                    const app = window.netstorm, root = app._clientGump, ui = app._campaignProduction.ui, pool = app._campaignWorld.session().core().pool;
+                    app._clientGameplay.battleOptionsOwner()[1] = option; ui.syncBridgeSlots();
+                    const panel = ui.node(), bridge = root.node(panel.bridge), node = root.node(panel.teleport), items = [];
+                    // 현재 유닛 목록의 슬롯과 실제 배치 좌표를 읽는다.
+                    for (let token = node.child; token; token = root.node(token).next) { const item = root.node(token); items.push({ sid: item.content, slot: pool.slot(item.content)[23], x: item.x, y: item.y }); }
+                    return { slots: panel.panel.slots, bridgeColumns: bridge.minimumColumns, bridgeRows: bridge.minimumRows, bridgeFixed: bridge.fixed,
+                        width: node.width, cellWidth: node.cellWidth, cellHeight: node.cellHeight, items };
+                }, option);
+                const slots = option * 2 + 2; assert.equal(state.slots, slots); assert.equal(state.bridgeColumns, 2); assert.equal(state.bridgeRows, slots / 2); assert.equal(state.bridgeFixed, 1);
+                assert.equal(state.items.length, 48); assert.equal(state.cellWidth, state.width / 2);
+                // 슬롯별 좌표와 첫 열/둘째 열을 실제 부착 결과로 대조한다.
+                for (const item of state.items) { assert.equal(item.x, (item.slot % 2) * state.cellWidth); assert.equal(item.y, Math.fround(Math.floor(item.slot / 2) * state.cellHeight)); }
+                report.stages.push({ stage: 'ProductionGridResize', width, height, option, slots, cellWidth: state.cellWidth, cellHeight: state.cellHeight, items: state.items.length });
+                // 고정 다리 격자의 슬롯0에서 실제 불투명 픽셀을 조회해 취득·반납한다.
+                const bridgeTarget = await page.evaluate(() => {
+                    const app = window.netstorm, root = app._clientGump, session = app._campaignWorld.session(), pool = session.core().pool, bridge = root.node(app._campaignProduction.ui.node().bridge);
+                    let token = bridge.child;
+                    // 지원 슬롯 안의 첫 다리만 선택한다.
+                    while (token && pool.slot(root.node(token).content)[23] !== 0) token = root.node(token).next;
+                    if (!token) throw new Error('편집 생산 다리 슬롯0 누락');
+                    const item = root.node(token), bounds = root.collection().bounds(token), rect = app.canvas.getBoundingClientRect();
+                    // 읽기 전용 적중 조회로 실제 해당 항목의 그림 픽셀을 찾는다.
+                    for (let y = Math.ceil(bounds.top); y < bounds.bottom; y++) for (let x = Math.ceil(bounds.left); x < bounds.right; x++) {
+                        const hit = root.longPressAt({ x, y });
+                        if (hit.token === token && hit.rightEffect) return { sid: item.content, x: rect.left + (x + 0.5) * rect.width / app._layout.logicalWidth,
+                            y: rect.top + (y + 0.5) * rect.height / app._layout.logicalHeight };
+                    }
+                    throw new Error('편집 생산 다리의 불투명 적중 위치 누락');
+                });
+                await page.mouse.click(bridgeTarget.x, bridgeTarget.y, { delay: 60 });
+                await page.waitForFunction((sid) => window.netstorm._campaignWorld.session().cursorDropSettings().preview === sid, bridgeTarget.sid, { timeout: 5000 });
+                await page.keyboard.press('Escape'); await page.waitForFunction(() => window.netstorm._campaignWorld.session().cursorDropSettings().preview === 0);
+                await page.waitForFunction((sid) => { const app = window.netstorm, root = app._clientGump, bridge = root.node(app._campaignProduction.ui.node().bridge);
+                    // 취소된 실제 다리 SID가 같은 격자에 다시 남아야 한다.
+                    for (let token = bridge.child; token; token = root.node(token).next) if (root.node(token).content === sid) return true;
+                    return false; }, bridgeTarget.sid, { timeout: 5000 });
+                report.stages.push({ stage: 'ProductionBridgeClick', width, height, slots, sid: bridgeTarget.sid });
+            }
+            // 두 번째 열의 첫 항목에서 제품의 읽기 전용 픽셀 적중 조회로 실제 클릭 위치를 찾는다.
+            const target = await page.evaluate(() => {
+                const app = window.netstorm, root = app._clientGump, session = app._campaignWorld.session(), pool = session.core().pool, node = root.node(app._campaignProduction.ui.node().teleport);
+                let token = node.child;
+                // 실제 슬롯1이 두 번째 열의 첫 항목이다.
+                while (token && pool.slot(root.node(token).content)[23] !== 1) token = root.node(token).next;
+                if (!token) throw new Error('편집 생산 격자 슬롯1 누락');
+                const item = root.node(token), bounds = root.collection().bounds(token), rect = app.canvas.getBoundingClientRect();
+                // UI 트리와 그림의 실제 불투명 픽셀이 모두 맞는 첫 지점을 조회한다.
+                for (let y = Math.ceil(bounds.top); y < bounds.bottom; y++) for (let x = Math.ceil(bounds.left); x < bounds.right; x++) {
+                    const hit = root.longPressAt({ x, y });
+                    if (hit.token === token && hit.rightEffect) return { sid: item.content, stock: pool.slot(item.content)[30], logicalX: x, logicalY: y, logicalWidth: app._layout.logicalWidth, logicalHeight: app._layout.logicalHeight, canvasWidth: rect.width, canvasHeight: rect.height,
+                        x: rect.left + (x + 0.5) * rect.width / app._layout.logicalWidth, y: rect.top + (y + 0.5) * rect.height / app._layout.logicalHeight };
+                }
+                throw new Error('편집 생산 항목의 불투명 적중 위치 누락');
+            });
+            await page.mouse.click(target.x, target.y, { delay: 60 });
+            try { await page.waitForFunction((sid) => window.netstorm._campaignWorld.session().cursorDropSettings().preview === sid, target.sid, { timeout: 5000 }); } catch (error) {
+                report.stages.push({ stage: 'ProductionGridClickFailure', width, height, target, state: await page.evaluate(() => {
+                    const app = window.netstorm, root = app._clientGump, session = app._campaignWorld.session(), pool = session.core().pool, grid = root.node(app._campaignProduction.ui.node().teleport);
+                    let token = grid.child; while (token && pool.slot(root.node(token).content)[23] !== 1) token = root.node(token).next;
+                    return { preview: session.cursorDropSettings().preview, slotSid: token ? root.node(token).content : 0, pointer: { ...app._input.pointer }, lock: session.cursorDropSettings().lockDepth, dialog: root.lifetimeState().currentDialog };
+                }) }); throw error;
+            }
+            await page.keyboard.press('Escape'); await page.waitForFunction(() => window.netstorm._campaignWorld.session().cursorDropSettings().preview === 0);
+            assert.equal(await page.evaluate((sid) => window.netstorm._campaignWorld.session().core().pool.slot(sid)[30], target.sid), target.stock);
+            report.stages.push({ stage: 'ProductionGridClick', width, height, sid: target.sid, stock: target.stock });
+        }
     } else if (['--terrain-discover', '--terrain-delete'].includes(process.argv[3])) {
         await openMap('TEST01');
         const point = await page.evaluate(() => {
