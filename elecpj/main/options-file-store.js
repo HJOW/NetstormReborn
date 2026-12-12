@@ -90,8 +90,8 @@ class OptionsFileStore {
         if (key === 'netstorm.mods.v0') { this.#legacy.removeItem(key); return; }
         this.#write(this.#codec.writeOptions(this.#read(), key, null));
     }
-    // native 표시 설정은 제한된 별도 API로 읽어 웹의 설정/백업 형식을 바꾸지 않는다.
-    getDisplay() { return this.#codec.readDisplayOptions(this.#read()); }
+    // native 표시 설정은 별도 API로 읽는다. 큰 해상도는 명시 허용할 때만 보존한다.
+    getDisplay(upscale = false) { if (typeof upscale !== 'boolean') throw new TypeError('업스케일 해상도 허용은 불리언이어야 합니다.'); return this.#codec.readDisplayOptions(this.#read(), upscale); }
     // 확대 선택은 다른 설정과 같은 파일에 별도 제한 연산으로 보관한다.
     getUpscale() { return this.#codec.readUpscaleOption(this.#read()); }
     // 검증·임시 파일·원자 게시와 초기화 가드는 다른 설정과 공유한다.
@@ -107,11 +107,12 @@ class OptionsFileStore {
         this.#write(this.#codec.writeScreenModeOptions(this.#read(), flags));
     }
     // 실제 창을 변경하기 전에 파일 변환기와 같은 목록으로 검사한다.
-    supportsDisplay(width, height) { return this.#codec.supportedResolution(width, height); }
-    // 두 축을 함께 검증/원자 게시한다. 전체 초기화 뒤의 늦은 쓰기도 다른 그룹처럼 거부한다.
-    setDisplay(width, height) {
+    supportsDisplay(width, height, upscale = false) { if (typeof upscale !== 'boolean') throw new TypeError('업스케일 해상도 허용은 불리언이어야 합니다.'); return this.#codec.supportedResolution(width, height, upscale); }
+    // 두 축과 필요한 확대 선택을 함께 검증/원자 게시한다. 전체 초기화 뒤의 늦은 쓰기도 거부한다.
+    setDisplay(width, height, upscale = false) {
         if (this.#reset) throw new Error('전체 초기화 뒤에는 저장할 수 없습니다.');
-        this.#write(this.#codec.writeDisplayOptions(this.#read(), width, height));
+        if (!this.supportsDisplay(width, height, upscale)) throw new RangeError('지원하지 않는 화면 해상도입니다.');
+        this.#write(this.#codec.writeDisplayOptions(this.#read(), width, height, upscale));
     }
     // 모든 경로 종류를 먼저 확인한 뒤 빈 cfg 표지와 명시 파일만 초기화한다. 성공 뒤 이 인스턴스의 쓰기를 닫는다.
     resetAll() {
