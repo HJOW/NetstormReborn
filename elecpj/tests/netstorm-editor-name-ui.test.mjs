@@ -82,6 +82,15 @@ test('제품 이름 모달 밖의 입력 큐는 그대로 두며 생성 전 mode
     assert.throws(() => app._runScriptCommand({ name: 'NewFort', argument: 1 }), /Save as/); assert.equal(app._clientInputQueue.size, 1); assert.equal(app._campaignWorld, null);
 });
 
+test('제품 ReadFort는 일반 멀티 fort를 편집 State 예약 전에 거부한다', (t) => {
+    const s = scene(t), { app, extensions } = s, fixture = fs.readFileSync(new URL('./fixtures/nb14-generated-multiplayer.fort', import.meta.url)), messages = [];
+    s.files.work.writeAtomic('d/NB14Multiplayer.fort', fixture); const oldPending = Uint8Array.from(app._clientFort.pendingBytes());
+    app._runScriptCommand = command => { messages.push(command); return true; };
+    assert.equal(extensions['editor.command'](app, { name: 'ReadFort', argument: 'NB14Multiplayer' }), true);
+    assert.equal(app._campaignWorld, null); assert.equal(app._clientLocal.state().next[0], 0); assert.deepEqual(app._clientFort.pendingBytes(), oldPending);
+    assert.equal(messages.length, 1); assert.equal(messages[0].name, 'Warning');
+});
+
 test('제품 LeaveEditMode의 Cancel/No/Yes는 실제 Tell 단추와 같은 입력 큐에서 편집 유지 또는 다음3을 선택한다', (t) => {
     // 저장 선택을 직접 상태 쓰기로 대신하지 않고 원문 세 단추의 명령을 실행한다.
     for (const label of ['Cancel', 'No', 'Yes']) {

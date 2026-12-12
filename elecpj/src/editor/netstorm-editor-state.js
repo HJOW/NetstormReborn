@@ -24,6 +24,7 @@ import { runCampaignRequestFrame } from '../../../webpj/www/core/campaign-reques
 import { makeEditorBattleReturnSelection } from './editor-battle-return.js';
 import { NetstormEditorScenarioUi } from './netstorm-editor-scenario-ui.js';
 import { isExistingFortEntry } from './existing-fort-entry.js';
+import { canOpenEditorFort } from './fort-edit-guard.js';
 import { requestNetstormGuideFort, runNetstormPreparedGuideFortStarting } from './netstorm-guide-fort-request.js';
 import { netstormNativeTitle } from './netstorm-native-title.js';
 import { changeSessionFortSubscriber } from './session-fort-subscriber-change.js'; // 같은 일반 Fort의 실제 Subscriber writer/통지를 빌린다.
@@ -86,9 +87,16 @@ export class NetstormEditorState {
 
     // 원문 pending/next 예약만 수행한다. 실제 파일 읽기/World 교체는 후속 Poll까지 지연한다.
     request(name) {
-        const app = this.#live(); app._clientFort.selectionMode().value=2;
-        setPendingFortName(app._clientFort.pendingBytes(), new TextEncoder().encode(String(name) + '\0'), () => { throw new Error('편집 이름에 확장자를 넣을 수 없습니다'); });
+        const app = this.#live(), encoded = new TextEncoder().encode(String(name) + '\0'), pending = app._clientFort.pendingBytes();
+        // 기존 물리 이름 검사를 임시 버퍼에서 먼저 끝내고 거부 시 현재 pending/State를 보존한다.
+        const checked = new Uint8Array(pending.length); setPendingFortName(checked, encoded, () => { throw new Error('편집 이름에 확장자를 넣을 수 없습니다'); });
+        const value = new TextDecoder().decode(checked.subarray(0, checked.indexOf(0)));
+        if (value && !canOpenEditorFort(value, { pathSpec: (selected) => app._gameData.pathSpec('SOLOSpec', selected), readFile: (file) => this.#files.source.tryRead(file), typeCount: app._surfaceStorage.types.length, mayEditMissions: app._gameData.getInt('mayEditMissions') })) {
+            app._runScriptCommand({ name: 'Warning', argument: 'This fortress cannot be opened in the map editor.' }); return false;
+        }
+        app._clientFort.selectionMode().value=2; setPendingFortName(pending, encoded, () => { throw new Error('편집 이름에 확장자를 넣을 수 없습니다'); });
         this.#requestEdit();
+        return true;
     }
 
     // 실제 일반 Fort 선택은 pending과 next6만 쓰고 파일/World 설치는 다음 Poll에 남긴다.

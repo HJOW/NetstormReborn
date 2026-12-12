@@ -43,6 +43,8 @@ try {
     await page.goto('netstorm-app://game/index.html?lang=english&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
     await clickLabel('Edit');
+    // 첫 이관 진행창이 목록으로 바뀐 뒤에만 실제 행을 읽는다.
+    await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu?.items));
     let label = null; // 실제50행 목록을 다음 단추로 넘기며 목표 행을 찾는다.
     for (let index = 0; index < 30; index++) {
         const current = await page.evaluate(() => {

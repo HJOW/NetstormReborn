@@ -1,5 +1,5 @@
 // 실제 Electron에서 멀티 fort의 편집 목록 분류와 직접 ReadFort 경로를 관찰한다.
-// 사용: node elecpj/tools/smoke-editor-multiplayer-filter.mjs <새 결과 폴더>.
+// 사용: node elecpj/tools/smoke-editor-multiplayer-filter.mjs <새 결과 폴더>. NETSTORM_EXPECT_FILTER=1이면 직접 열기도 거부돼야 한다.
 /* global window */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -41,6 +41,7 @@ try {
     await page.evaluate(() => window.netstorm._runScriptCommand({ name: 'ReadFort', argument: 'NB14Multiplayer' }));
     await page.waitForTimeout(5000);
     report.direct = await page.evaluate(() => ({ world: Boolean(window.netstorm._campaignWorld), loaded: Boolean(window.netstorm._campaignWorld?.session().loaded), fort: window.netstorm._clientFort.current(), phase: window.netstorm._clientLocal.state().phase[0] }));
+    if (process.env.NETSTORM_EXPECT_FILTER === '1') { assert.equal(report.direct.world, false); assert.equal(report.direct.loaded, false); assert.notEqual(report.direct.fort.toLowerCase(), 'nb14multiplayer'); }
     assert.deepEqual(report.external, []); report.result = 'observed';
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally { if (application) await application.close(); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); console.log(JSON.stringify(report, null, 2)); }
