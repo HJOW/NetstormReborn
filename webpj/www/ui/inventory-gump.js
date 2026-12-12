@@ -14,6 +14,8 @@ const GRID_VTABLE = 0x506800; const ITEM_VTABLE = 0x5068f4;
 const CONTENT_NOTICE = 0x02000031; const CURSOR_QUERY = 0x0200003f; const MASK_QUERY = 0x0200005f; const FORWARD = 0x0200005e;
 // 43e1e0 의 실제 항목 할당 크기이다.
 const ITEM_SIZE = 0xc0;
+// 유닛 생산 덱에서 한 열을 허용하는 실제 표시 항목 수의 상한이다.
+const SINGLE_COLUMN_ITEM_LIMIT = 24;
 
 // 506800 의 +a0~c0 필드이다. 기본 생성/표시/수명 저장소를 그대로 상속한다.
 export class InventoryGridNode extends GumpCreateNode {
@@ -21,8 +23,8 @@ export class InventoryGridNode extends GumpCreateNode {
     minimumColumns = 0; minimumRows = 0;
     // +a8/+ac: 실제 부착에서 계산한 배율 적용 칸 크기(float32)이다.
     cellWidth = 0; cellHeight = 0;
-    // 선택한 생산 목록만 항목이 지나치게 낮아질 때 두 열을 사용한다. 0이면 원본 자동 배치를 유지한다.
-    minimumCellHeight = 0;
+    // 선택한 유닛 덱의 실제 표시 항목이 24개를 넘으면 최소 두 열로 배치한다.
+    minimumTwoColumns = false;
     // +b0/+b4/+b8/+bc: 목록·커서·클릭·고정 배치 조건이다. +c0: 비0 이면 각 항목의 아이콘 배율에 그대로 전달한다.
     contentMask = 0; acceptedCursor = 0; requireImageHit = 0; fixed = 0; itemScale = 0;
 }
@@ -83,7 +85,7 @@ export class InventoryGump {
     constructGrid(token, columns, rows, mask) {
         const node = this.#grid(token); this.#factory.construct(token, 0, 0, 0, 1); node.vtable = GRID_VTABLE;
         if (!columns) need(this.#hooks.assertion)('_numSlotsX != 0');
-        node.command = 12; node.minimumColumns = columns | 0; setFlag(node, 0xa00); node.acceptedCursor = 0; node.contentMask = mask >>> 0; node.fixed = 0; node.itemScale = 0; node.minimumRows = rows | 0; node.requireImageHit = 1;
+        node.command = 12; node.minimumColumns = columns | 0; setFlag(node, 0xa00); node.acceptedCursor = 0; node.contentMask = mask >>> 0; node.fixed = 0; node.itemScale = 0; node.minimumRows = rows | 0; node.requireImageHit = 1; node.minimumTwoColumns = false;
         return token;
     }
 
@@ -120,22 +122,22 @@ export class InventoryGump {
     // 칸 크기는 배정도 나눗셈을 float32 로 저장한다. 두 번째 순회는 현재 목록과 mask 를 다시 읽는다.
     attachGrid(token, x, y, parent, mode) {
         const node = this.#grid(token); need(this.#hooks.clearChildren)(token); need(this.#hooks.baseAttach)(token, x, y, parent, mode);
-        const finder = new RawContainedFinder(this.#pool, this.#finder); let maximum = 0;
+        const finder = new RawContainedFinder(this.#pool, this.#finder); let maximum = 0; let contentCount = 0;
         // 빈 목록/불일치만 있으면 0 이다.
         for (let sid = finder.begin(node.object ? this.#content(node.object) : 0); sid; sid = finder.next()) {
-            const raw = this.#pool.slot(sid); if (flagsOf(raw) & node.contentMask) maximum = Math.max(maximum, raw[23] + 1);
+            const raw = this.#pool.slot(sid); if (flagsOf(raw) & node.contentMask) { maximum = Math.max(maximum, raw[23] + 1); contentCount += 1; }
         }
         let columns = node.minimumColumns; let rows = node.minimumRows;
         if (!node.fixed) {
             // 원본은 순회 전 스택 칸을 0 으로 지우며 부착 mode 를 배치 계산에 사용하지 않는다.
             const count = Math.fround(maximum); const root = Math.fround(Math.sqrt(count));
             columns = Math.max(1, cameraFtolLow(Math.ceil((node.baseWidth / node.baseHeight) * root)));
+            // 실제 표시 유닛이 24개를 초과하면 기존 3열 이상을 유지하면서 최소 두 열을 보장한다.
+            if (node.minimumTwoColumns && contentCount > SINGLE_COLUMN_ITEM_LIMIT) columns = Math.max(2, columns);
             rows = Math.max(1, cameraFtolLow(count / columns));
             if (Math.imul(rows, columns) < maximum) rows += 1;
             if (columns === 1 && rows < node.minimumRows) rows = node.minimumRows;
             if (rows === 1 && columns < node.minimumColumns) columns = node.minimumColumns;
-            // 생산 목록의 한 열이 지정 높이보다 작으면 두 열로 나누고 실제 슬롯 순서를 유지한다.
-            if (node.minimumCellHeight > 0 && columns === 1 && maximum > 1 && node.height / rows < node.minimumCellHeight) { columns = 2; rows = Math.ceil(maximum / columns); }
         }
         if (!columns || !rows) throw new RangeError('생산 격자 원본 0열/행 나눗셈 경로');
         node.cellWidth = Math.fround(node.width / columns); node.cellHeight = Math.fround(node.height / rows);

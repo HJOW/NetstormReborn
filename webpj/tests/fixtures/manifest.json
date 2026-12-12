@@ -21710,6 +21710,37 @@
       }
     },
     {
+      "id": "inventory-deck-columns-1464",
+      "path": "cpppj/tests/fixtures/inventory-deck-columns-1464-x86.tsv",
+      "kind": "original-x86",
+      "edition": "10.78",
+      "required": true,
+      "unit": "WB-DECKCOL-1a",
+      "consumers": [
+        "webpj/tests/inventory-gump.test.mjs"
+      ],
+      "cpppjSources": [
+        "cpppj/src/client/InventoryGump.cpp",
+        "cpppj/src/client/InventoryGump.h"
+      ],
+      "doc": "docs/production-deck-columns-20261212.md",
+      "producer": "원본 10.78 x86 생산 덱 부착 관측 196행(CP1464)",
+      "modules": [
+        "webpj/www/ui/inventory-gump.js"
+      ],
+      "scope": "기본 원본 정책의 전체 격자·생성 항목·부착 호출 비교",
+      "text": true,
+      "sha256": "4dcdcf6f1dad42eb6cdf7fc08c29fac9309377294b81e8bf13e206bdc8b548b1",
+      "bytes": 1378232,
+      "lines": 197,
+      "fixtureCommit": "0e937621a",
+      "webCommit": "worktree",
+      "cpppjBasis": {
+        "cpppj/src/client/InventoryGump.cpp": "e2b0cf431",
+        "cpppj/src/client/InventoryGump.h": "e2b0cf431"
+      }
+    },
+    {
       "id": "inventory-grid",
       "path": "cpppj/tests/fixtures/inventory-grid-x86.tsv",
       "kind": "original-x86",
@@ -41668,8 +41699,8 @@
       "sha256": "293747b2f3d902862fb26742e1799da0f180c8893a007db319a1ea84d5642935",
       "bytes": 14818,
       "lines": 189,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "3daf357cf",
+      "webCommit": "3daf357cf",
       "cpppjBasis": {}
     },
     {
@@ -41693,8 +41724,8 @@
       "sha256": "1077d010cece4e9cb57f8874cd94805c703afc3f2d37869dac1ceadbf2bc2502",
       "bytes": 17345,
       "lines": 226,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "3daf357cf",
+      "webCommit": "3daf357cf",
       "cpppjBasis": {}
     },
     {
@@ -41718,8 +41749,8 @@
       "sha256": "e6bf782403984d6c356c45e3988498a079589d6467b1e6a7e90678772b9887c1",
       "bytes": 10058,
       "lines": 93,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "3daf357cf",
+      "webCommit": "3daf357cf",
       "cpppjBasis": {}
     },
     {
@@ -41743,8 +41774,8 @@
       "sha256": "b5dbf43a86be9ad517ee02eff10a193566d095519317c40490f5fda110ee4f30",
       "bytes": 10084,
       "lines": 105,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "3daf357cf",
+      "webCommit": "3daf357cf",
       "cpppjBasis": {}
     },
     {
@@ -41768,8 +41799,8 @@
       "sha256": "112b9f13da6f7d35211ea619aa12093bae56e69f1de3aaec316ea52488cad1bf",
       "bytes": 14605,
       "lines": 210,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "3daf357cf",
+      "webCommit": "3daf357cf",
       "cpppjBasis": {}
     },
     {
@@ -41793,8 +41824,8 @@
       "sha256": "cd44fd479fb70158bbd1cad016a019886b08900bd13596e0b7bc31e7d7acb020",
       "bytes": 1336,
       "lines": 34,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "3daf357cf",
+      "webCommit": "3daf357cf",
       "cpppjBasis": {}
     }
   ]

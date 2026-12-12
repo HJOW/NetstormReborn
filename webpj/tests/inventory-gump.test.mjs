@@ -107,9 +107,9 @@ class InventoryScene {
 // 탭 구분 fixture 의 주석 줄을 건너뛴 행 목록이다. 빈 열도 보존한다.
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t')); }
 
-test('InventoryGump 원본 10.78 격자 170행: 격자·항목 생성/부착/통지/삭제 통지의 전체 노드 바이트·생성 항목·호출 순서·반환이 모두 일치한다', () => {
-    const table = rows('inventory-grid-x86.tsv'); const failures = [];
-    assert.equal(table.length, 170);
+test('InventoryGump 원본 격자 170행과 생산 덱 196행의 노드·항목·호출·반환이 일치한다', () => {
+    const original = rows('inventory-grid-x86.tsv'); const decks = rows('inventory-deck-columns-1464-x86.tsv'); const table = [...original, ...decks]; const failures = [];
+    assert.equal(original.length, 170); assert.equal(decks.length, 196);
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 6, `행 ${index}`);
         const s = new InventoryScene(); const inventory = new InventoryGump(s.create, s.factory, s.pool, s.finder, s.state(), s.hooks); let result = '-'; let node = '';
@@ -141,17 +141,29 @@ test('InventoryGump 원본 10.78 격자 170행: 격자·항목 생성/부착/통
     assert.deepEqual(failures.slice(0, 20), []);
 });
 
-// 생산 목록의 실제 슬롯 순서와 화면 높이에 따라 한 열 또는 두 열을 고른다.
-test('생산 유닛이 많으면 두 열로 표시하고 적으면 원본 한 열을 유지한다', () => {
-    // 일반·많은 목록과 패널 높이 변화를 각각 실제 내용물로 배치한다.
-    for (const [count, height, expectedColumns] of [[12, 626, 1], [34, 626, 1], [35, 626, 2], [48, 626, 2], [48, 338, 2]]) {
+// 실제 표시 항목 수와 슬롯 범위를 구분하며 고정 다리와 기존 3열을 유지한다.
+test('생산 유닛 24개 초과 최소 두 열과 빈 슬롯·필터·고정 다리', () => {
+    // 슬롯 번호의 빈틈과 필터 밖 다리는 실제 표시 개수에 더하지 않는다.
+    const cases = [
+        { slots: [], expected: 1 }, { slots: [0], expected: 1 },
+        { slots: Array.from({ length: 24 }, (_, i) => i), expected: 1 },
+        { slots: Array.from({ length: 25 }, (_, i) => i), expected: 2 },
+        { slots: Array.from({ length: 48 }, (_, i) => i), expected: 2 },
+        { slots: Array.from({ length: 24 }, (_, i) => i + 2), expected: 1, bridges: 6 },
+        { slots: Array.from({ length: 25 }, (_, i) => i + 2), expected: 2 },
+        { slots: Array.from({ length: 48 }, (_, i) => i), expected: 3, height: 200 },
+        ...[2, 4, 6].map(count => ({ slots: Array.from({ length: count }, (_, i) => i), expected: 2, fixed: true })),
+    ];
+    // 각 입력은 별도 실제 내용물 목록과 격자 수명을 사용한다.
+    for (const { slots, expected, bridges = 0, fixed = false, height = 626 } of cases) {
         const scene = new InventoryScene(), positions = []; scene.hooks.attach = (token, x, y) => positions.push({ token, x, y });
         const inventory = new InventoryGump(scene.create, scene.factory, scene.pool, scene.finder, scene.state(), scene.hooks);
-        inventory.constructGrid(NODE, 1, 6, 8); Object.assign(scene.grid, { object: 50, baseWidth: 80, width: 80, baseHeight: height, height, minimumCellHeight: 18 });
-        scene.contents(Array.from({ length: count }, (_, slot) => `8:${slot}`).join(';')); inventory.attachGrid(NODE, 0, 0, 0, 0);
-        assert.equal(scene.grid.cellWidth, 80 / expectedColumns); assert.equal(positions.length, count);
+        inventory.constructGrid(NODE, fixed ? 2 : 1, fixed ? slots.length / 2 : 6, 8); Object.assign(scene.grid, { object: 50, baseWidth: 80, width: 80, baseHeight: height, height, minimumTwoColumns: true, fixed: Number(fixed) });
+        const contents = [...slots.map(slot => `8:${slot}`), ...Array.from({ length: bridges }, (_, slot) => `64:${slot}`)];
+        scene.contents(contents.length ? contents.join(';') : '-'); inventory.attachGrid(NODE, 0, 0, 0, 0);
+        assert.equal(scene.grid.cellWidth, Math.fround(80 / expected)); assert.equal(positions.length, slots.length);
         // 모든 슬롯은 순서대로 겹치지 않고 선택한 열에 배치된다.
-        for (const [slot, position] of positions.entries()) { assert.equal(position.x, (slot % expectedColumns) * scene.grid.cellWidth); assert.equal(position.y, Math.fround(Math.floor(slot / expectedColumns) * scene.grid.cellHeight)); }
+        for (const [index, position] of positions.entries()) { const slot = slots[index]; assert.equal(position.x, Math.fround((slot % expected) * scene.grid.cellWidth)); assert.equal(position.y, Math.fround(Math.floor(slot / expected) * scene.grid.cellHeight)); }
     }
 });
 
