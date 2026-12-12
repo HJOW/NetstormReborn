@@ -44,5 +44,7 @@ export function prepareNativeFortState(editing, context, devices = {}) {
     gameplay.camera().initializeNativeRenderer(client.screenWidth(), client.screenHeight(), gameplay.worldCells().value, context.kencloud.worldRedraw(), gameplay.mapRevision());
     storage.chunks.reset(); storage.chunks.mode = 1;
     resetMissionBattleOptions(context.missionOptions);
+    // 정리 중 미리 만든 HUD는 기본 옵션을 쓴 뒤 현재 다리 칸을 다시 맞춘다.
+    if (devices.syncProductionOptions !== undefined) need(devices.syncProductionOptions)();
     gameplay.stateAuxFC4().value = 0;
 }

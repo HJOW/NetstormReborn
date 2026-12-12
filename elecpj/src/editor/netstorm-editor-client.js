@@ -23,6 +23,8 @@ export function makeNetstormEditorClient(app, editor) {
     };
     const devices = {
         cleanupWorld: (reason) => cleanupNetstormStateWorld(app, reason),
+        // 같은 State 정리가 만든 HUD에 초기화된 현재 다리 옵션을 반영한다.
+        syncProductionOptions: () => { if (!app._campaignProduction?.ui) throw new Error('편집 다리 옵션의 실제 HUD 누락'); app._campaignProduction.ui.syncBridgeSlots(); },
         commandGump: () => app._clientChatWindows.window.current,
         bubbleGump: (target, event, first, second) => app._clientGump.events().bubble(target, event, first, second),
         leaveBattle: () => {

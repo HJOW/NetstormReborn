@@ -17,6 +17,12 @@ const output = path.resolve(process.argv[2] || path.join(root, 'out', 'editor-me
 const report = { errors: [], consoleErrors: [], requests: [], stages: [], output }; // 실제 페이지 오류/요청과 두 번의 설치 결과만 기록한다.
 let application, page; // 마지막 반납과 실패 화면에 같은 실제 창을 사용한다.
 fs.mkdirSync(output, { recursive: true });
+// 원본 복사본에서 만든 명시 맵은 별도 사용자 경로에만 복사한다.
+if (process.argv[3] === '--production-grid-existing') {
+    const source = path.resolve(process.argv[4] || ''), allowed = path.resolve(root, '../extracted') + path.sep;
+    if (!source.startsWith(allowed) || path.basename(source).toLowerCase() !== 'grid.fort') throw new Error('비교 맵은 extracted의 grid.fort만 허용한다');
+    const directory = path.join(dataRoot, 'CustomMaps', 'd'); fs.mkdirSync(directory, { recursive: true }); fs.copyFileSync(source, path.join(directory, 'grid.fort'));
+}
 // 교차 검사는 직전 실제 cpppj 실행의 입력/저장본을 독립 사용자 경로로 복사한다. 원본과 CPP 결과는 덮어쓰지 않는다.
 const crossReport = process.argv[3] === '--cross' ? JSON.parse(fs.readFileSync(path.resolve(process.argv[4]), 'utf8')) : null;
 if (crossReport) {
@@ -393,6 +399,34 @@ try {
             await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0); await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type(copy, { delay: 30 }); await page.keyboard.press('Enter'); await observe(copy); await leaveEditor('No'); await openMap(copy); assert.deepEqual(await storedAssets(), expectedAssets);
             report.stages.push({ stage: 'TestBattleReturnSavedReopen', name, copy, assets: expectedAssets.length, storedTypeOwnerPositionsEqual: true, englishUnchangedOnReturn: true }); await page.screenshot({ path: path.join(output, 'Test-Battle-Returned-Saved-Reopened.png') });
         }
+    } else if (['--production-grid', '--production-grid-existing'].includes(process.argv[3])) {
+        // 원본에서 만든 같은 빈 맵 또는 이름 창으로 만든 새 맵을 연다.
+        if (process.argv[3] === '--production-grid-existing') await openMap('grid');
+        else {
+            const name = 'LiveGridMap'; await clickLabel('Edit');
+            await page.waitForFunction(() => window.netstorm?._mainMenu.dialog?.menu?.items?.some(item => item.command?.name?.toLowerCase() === 'readfort'));
+            await clickLabel('Create New Map'); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
+            await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type(name, { delay: 35 }); await page.keyboard.press('Enter'); await observe(name);
+        }
+        await page.waitForFunction(() => { const root = window.netstorm._clientGump, node = root.node(root.lifetimeState().currentDialog); return node?.vtable === 0x50d308 && node.ready; });
+        await dropIslandThroughUi(false);
+        const done = await page.evaluate(() => { const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), bounds = root.collection().bounds(node.layout.done), rect = app.canvas.getBoundingClientRect(); return { x: rect.left + (bounds.left + bounds.right) * 0.5 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) * 0.5 * rect.height / app._layout.logicalHeight }; });
+        await page.mouse.click(done.x, done.y, { delay: 60 }); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
+        // 원본처럼 시계에 따라 다리 여섯 칸이 실제로 보충되기를 기다린다.
+        await page.waitForFunction(() => { const app = window.netstorm, root = app._clientGump, panel = app._campaignProduction.ui.node(), bridge = root.node(panel.bridge); let count = 0; for (let token = bridge.child; token; token = root.node(token).next) count++; return panel.panel.slots === 6 && count === 6; }, null, { timeout: 30000 });
+        const grid = await page.evaluate(() => {
+            const app = window.netstorm, root = app._clientGump, panel = app._campaignProduction.ui.node(), node = root.node(panel.teleport), pool = app._campaignWorld.session().core().pool, items = [];
+            // 실제 생산 항목의 슬롯·위치와 현재 셀을 같은 트리에서 읽는다.
+            for (let token = node.child; token; token = root.node(token).next) { const item = root.node(token), raw = pool.physical(item.content); items.push({ content: item.content, kind: raw[18] | (raw[19] << 8), slot: raw[23], x: item.x, y: item.y, width: item.width, height: item.height }); }
+            const bridge = root.node(panel.bridge); let bridgeItems = 0; for (let token = bridge.child; token; token = root.node(token).next) bridgeItems++;
+            return { width: node.width, height: node.height, cellWidth: node.cellWidth, cellHeight: node.cellHeight, items, bridge: { count: bridgeItems, slots: panel.panel.slots, option: app._clientGameplay.battleOptionsOwner()[1], height: bridge.height } };
+        });
+        assert.deepEqual(grid.bridge, { count: 6, slots: 6, option: 2, height: 108 });
+        assert.equal(grid.items.length, 48); assert.equal(grid.cellWidth, grid.width / 2); assert.equal(new Set(grid.items.map(item => item.x)).size, 2);
+        assert.deepEqual([...grid.items].sort((a, b) => a.slot - b.slot).map(item => item.kind), [71, 72, 75, 76, 77, 78, 79, 111, 113, 114, 115, 116, 117, 118, 119, 120, 122, 128, 129, 131, 133, 135, 136, 137, 139, 140, 141, 142, 143, 145, 146, 147, 148, 149, 154, 156, 158, 168, 171, 172, 173, 175, 178, 179, 180, 181, 182, 183]);
+        // 원래 슬롯은 행 우선 순서를 유지하며 두 열 안에 각각 한 번만 표시된다.
+        for (const item of grid.items) { assert.equal(item.x, (item.slot % 2) * grid.cellWidth); assert.equal(item.y, Math.fround(Math.floor(item.slot / 2) * grid.cellHeight)); }
+        report.stages.push({ stage: 'ProductionGridTwoColumns', ...grid }); await page.screenshot({ path: path.join(output, 'ProductionGrid.png') });
     } else if (['--terrain-discover', '--terrain-delete'].includes(process.argv[3])) {
         await openMap('TEST01');
         const point = await page.evaluate(() => {

@@ -141,6 +141,20 @@ test('InventoryGump 원본 10.78 격자 170행: 격자·항목 생성/부착/통
     assert.deepEqual(failures.slice(0, 20), []);
 });
 
+// 생산 목록의 실제 슬롯 순서와 화면 높이에 따라 한 열 또는 두 열을 고른다.
+test('생산 유닛이 많으면 두 열로 표시하고 적으면 원본 한 열을 유지한다', () => {
+    // 일반·많은 목록과 패널 높이 변화를 각각 실제 내용물로 배치한다.
+    for (const [count, height, expectedColumns] of [[12, 626, 1], [34, 626, 1], [35, 626, 2], [48, 626, 2], [48, 338, 2]]) {
+        const scene = new InventoryScene(), positions = []; scene.hooks.attach = (token, x, y) => positions.push({ token, x, y });
+        const inventory = new InventoryGump(scene.create, scene.factory, scene.pool, scene.finder, scene.state(), scene.hooks);
+        inventory.constructGrid(NODE, 1, 6, 8); Object.assign(scene.grid, { object: 50, baseWidth: 80, width: 80, baseHeight: height, height, minimumCellHeight: 18 });
+        scene.contents(Array.from({ length: count }, (_, slot) => `8:${slot}`).join(';')); inventory.attachGrid(NODE, 0, 0, 0, 0);
+        assert.equal(scene.grid.cellWidth, 80 / expectedColumns); assert.equal(positions.length, count);
+        // 모든 슬롯은 순서대로 겹치지 않고 선택한 열에 배치된다.
+        for (const [slot, position] of positions.entries()) { assert.equal(position.x, (slot % expectedColumns) * scene.grid.cellWidth); assert.equal(position.y, Math.fround(Math.floor(slot / expectedColumns) * scene.grid.cellHeight)); }
+    }
+});
+
 // 점멸 행 하나를 같은 실제 기본 노드/수명/수집기/다시 그리기에 재생한다. 호출 순서·표시 비트·시각 조회·요청 사각형을 기록해 돌려준다.
 function runBlink(row) {
     const rootBytes = new Uint8Array(160); rootBytes.set(bytes(row[1]).subarray(0, 160)); const root = decodeGumpNode(hex(rootBytes)); const item = loadItem(bytes(row[2]));

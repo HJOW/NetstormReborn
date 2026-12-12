@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-12 사용자 요청으로 목표 일시 중지.** E2050의 덱 다열·편집 다리 슬롯 수정과 원본/cpppj/웹/Electron 비교를 완료했다([근거](docs/webpj-production-grid-columns-2050-20261212.md)). 재개 시 정기 전체 검사는 웹 Node26·22 E2051, Electron E2052부터 순차 실행하고, 아래 LAN 전체 C++ 장면·EL-8b4d 삭제 재열기 등 남은 작업을 이어 간다. cpppj 자체 후속은 [CP-DECKCOL-1](LEFT_JOBS.md#now)에 등록했다. cpppj 첫 비교에서 실제 사용자 CustomMaps에 434개가 이관됐으며 기존 자료와 구분할 수 없어 삭제하지 않았다.
+
 **2026-12-12 E2020 완료.** 새 Windows x64 배포 ZIP을 두 곳에 풀어 실제 사제 한 명, 호스트 인수·시작 질문 Yes·원격 복구와 서버 객체 230개를 확인했다([근거](docs/elecpj-packaged-resume-2020-20261212.md)). 두 생존 창 정상 종료와 포트 반납도 통과했다.
 
 **2026-12-12 E2006 완료.** 세 Client 초기 관측의 서버 해시 링크 차이 14행에 대해 실제 C++ 버킷 계산과 JS를 대조했다([근거](docs/elecpj-three-client-hash-links-2006-20261212.md)). 전체 체인·생성 순서와 C++ 전체 장면은 남는다.
@@ -382,7 +384,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E2050, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E2051, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
    1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → 3a 기존 회귀·기준선(E1912 완료) → 3b1 사제·거주 구역(E1913 완료) → 3b2a 예산·생산 항목(E1914 완료) → 3b2b Chat Helper·입력 회귀(E1915 완료) → 3b2c1 유닛·제네레이터·다리(E1917 완료) → 3b2c2a 신전·워크샾·간헐천(E1918 완료) → 3b2c2b1 제단·비석(E1919 완료) → 3b2c2b2a 에지 팜(E1920 완료) → 3b2c2b2b 스톰 크리스탈(E1921 완료). 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(E1922), EL-LPRC-2a1 직접 큐(E1923)·2a2 실제 편집 창(E1924) 완료. EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
    3. **정기 회귀:** Electron E2010·Node26 E2011·Node22 E2011. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
@@ -876,7 +878,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
         - [ ] EL-8b3b2 편집 중 건설·생산 배치 — 원본 편집 안내(`originals/d/Lg.english` ‘Using the Editor’: 사제로 신전을 짓고 왼쪽 열 유닛·간헐천·주문을 배치)의 건설 입력이 같은 편집 Session에서 동작하고 Save as 재열기로 보존되는지 확인한다. 2026-12-03 정리 때 b1이 끝나 남은 하위가 없었지만 이 입력의 실제 창 근거는 찾지 못했다. 완료 기준: 실제 창 건설·배치와 저장 재열기 기록(이미 확인한 단위가 있으면 근거 문서를 지정해 닫는다). 2026-12-03 사용자 결정으로 유지한다.
     - [ ] EL-8b4 섬·다리 조작 — Editor island UI/bitmap/drag/layout·RawIslandAdd/Placement·RawBridgeEditor. 완료 기준: 실제 새 맵의 섬/다리 배치·이동·삭제 검사.
       - 완료: 다리 품질·일반/Ctrl 좌클릭·우클릭·owner·Destroy(E1597~E1601) · EL-8b4b 개별 다리/편집 포인터·다리 외 TYPE(E1607; 실제12TYPE 메뉴·owner/삭제·저장 재열기) · EL-8b4c 섬 창/그림·드래그/드롭·추가 섬 저장·개별 지형 삭제(E1610·E1612~E1618; 섬 전체 이동/삭제는 원본에 없어 제외, 사용자 확인). [품질](docs/elecpj-editor-bridge-quality-20261202.md) · [Destroy](docs/elecpj-editor-destroy-20261202.md) · [객체 메뉴](docs/elecpj-editor-object-menus-1607-20261202.md) · [드롭](docs/elecpj-editor-island-drop-1616-20261203.md) · [저장](docs/elecpj-editor-island-save-1617-20261203.md) · [지형](docs/elecpj-editor-terrain-deletion-1618-20261203.md)
-      - [ ] EL-8b4d 새 맵 조작 확인 — EL-8b4 완료 기준의 ‘실제 새 맵’ 부분이다. 섬 추가/저장(E1615~E1617)·다리 품질/Destroy·F8 이동(E1597~E1601·E1609)·지형 삭제(E1618)의 실제 창 검사는 TEST01(기존 맵)에서 했다. 완료 기준: 이름 창으로 만든 새 맵에서 섬 추가·객체 이동/삭제 뒤 Save as 재열기 보존. 2026-12-03 사용자 결정으로 유지한다.
+      - [ ] EL-8b4d 새 맵 조작 확인 — EL-8b4 완료 기준의 ‘실제 새 맵’ 부분이다. 섬 추가/저장(E1615~E1617)·다리 품질/Destroy·F8 이동(E1597~E1601·E1609)·지형 삭제(E1618)의 실제 창 검사는 TEST01(기존 맵)에서 했다. 완료 기준: 이름 창으로 만든 새 맵에서 섬 추가·객체 이동/삭제 뒤 Save as 재열기 보존. E2050 새 맵의 거주 구역 이동·Save as 재열기는 성공했고 삭제는 아직 미완료다([관측](docs/webpj-production-grid-columns-2050-20261212.md)). 2026-12-03 사용자 결정으로 유지한다.
 - [ ] **EL-9 LAN 멀티(3차).** 완료 기준: elecpj 두 실행본의 LAN 전투(사용자 확인), cpppj와의 교차 접속은 추가 확인으로 기록.
   - 완료: EL-9a 로컬 서버(E1632~E1692; root57단위(port45·adapt12)를 보호 내부 Node worker에 이식, 개발/최종 x64 창의 기동/reset/종료·재시작·포트 반납, 별도 R.exe 없음) · EL-9b Client 전송/수명(E1693~E1716; TCP/UDP·MessagePort·Client owner/기록/지연·MOD 입장·hostname/bind·MissionNetwork·Root 로그인/서버 목록·자연 Client 생성/반납, 개발/배포 두 앱 TCP·UDP, `MetaConnectionRuntime`의 나머지 메타 본문은 partial). [앱/배포](docs/elecpj-local-root-app-1692-20261204.md) · [TCP 앱](docs/elecpj-lan-app-port-1696-20261204.md) · [UDP 앱](docs/elecpj-lan-udp-app-1708-20261204.md) · [자연 Client](docs/elecpj-natural-client-1716-20261204.md)
   - [ ] EL-9c LAN UI·로비 — UberLan·LanBattleLobby·MultiplayerOptionsWindow·RawMenuMultiplayer·NativeLocalServerLaunch·RawLocalServerDiscovery. 완료 기준: 서버 찾기·입장·로비 조작 검사.

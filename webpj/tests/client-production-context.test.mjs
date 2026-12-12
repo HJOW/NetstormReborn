@@ -61,7 +61,9 @@ test('생산 Client 문맥: World 없이 실제 격자·항목·선택·패널 �
  try{
   const token=ui.construct(),node=ui.node();assert.ok(token);assert.equal(panel.slots,8);assert.equal(panel.bridgeUntil,9.2);assert.equal(panel.initialized,true);
   assert.equal(root.node(node.bridge).child,0);assert.equal(root.node(node.teleport).child,0);assert.equal(context.gameplay.borrowed(),false);
-  now=19;context.options[1]=7;ui.handleHudMode(3);ui.refresh(3);assert.equal(panel.slots,8);assert.equal(panel.bridgeUntil,9.2);
+  root.attach(token,0,0); // 실제 HUD처럼 트리에 부착한 뒤 옵션을 갱신한다.
+  now=19;context.options[1]=2;assert.equal(ui.syncBridgeSlots(),true);assert.equal(panel.slots,6);assert.equal(root.node(node.bridge).minimumRows,3);assert.equal(root.node(node.bridge).baseHeight,108);assert.equal(root.node(node.teleport).y,134);assert.equal(root.node(node.bottom).y,134);assert.equal(ui.syncBridgeSlots(),false);assert.equal(panel.bridgeUntil,9.2);
+  context.options[1]=7;ui.handleHudMode(3);ui.refresh(3);assert.equal(panel.slots,6);assert.equal(panel.bridgeUntil,9.2);
   const zero=context.storage.pool.physical(0);put(zero,6,65535,2);assert.throws(()=>ui.refresh(2),/체인 손상/);put(zero,6,0,2);ui.refresh(2);
   const sid=context.storage.pool.allocate(2),raw=context.storage.pool.allocated(sid);raw[10]=6;put(raw,18,82,2);put(raw,20,0x140,2);raw[23]=2;
   assert.equal(selection.choose(sid,0),1);put(raw,20,0x40,2);assert.throws(()=>selection.choose(sid,0),/현재 게임 Runtime 미연결/);

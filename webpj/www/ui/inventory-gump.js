@@ -21,6 +21,8 @@ export class InventoryGridNode extends GumpCreateNode {
     minimumColumns = 0; minimumRows = 0;
     // +a8/+ac: 실제 부착에서 계산한 배율 적용 칸 크기(float32)이다.
     cellWidth = 0; cellHeight = 0;
+    // 선택한 생산 목록만 항목이 지나치게 낮아질 때 두 열을 사용한다. 0이면 원본 자동 배치를 유지한다.
+    minimumCellHeight = 0;
     // +b0/+b4/+b8/+bc: 목록·커서·클릭·고정 배치 조건이다. +c0: 비0 이면 각 항목의 아이콘 배율에 그대로 전달한다.
     contentMask = 0; acceptedCursor = 0; requireImageHit = 0; fixed = 0; itemScale = 0;
 }
@@ -132,6 +134,8 @@ export class InventoryGump {
             if (Math.imul(rows, columns) < maximum) rows += 1;
             if (columns === 1 && rows < node.minimumRows) rows = node.minimumRows;
             if (rows === 1 && columns < node.minimumColumns) columns = node.minimumColumns;
+            // 생산 목록의 한 열이 지정 높이보다 작으면 두 열로 나누고 실제 슬롯 순서를 유지한다.
+            if (node.minimumCellHeight > 0 && columns === 1 && maximum > 1 && node.height / rows < node.minimumCellHeight) { columns = 2; rows = Math.ceil(maximum / columns); }
         }
         if (!columns || !rows) throw new RangeError('생산 격자 원본 0열/행 나눗셈 경로');
         node.cellWidth = Math.fround(node.width / columns); node.cellHeight = Math.fround(node.height / rows);
