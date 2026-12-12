@@ -85,6 +85,35 @@ public sealed class HostSessionDaisTests
         Assert.Equal(0.7f, handler(sid, 9, 0, 0.7f));
     }
 
+    /// <summary>Dais 희생 안내 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다.
+    /// 같은 세션 Dais 희생 안내 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisChatNoticeBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisChatNotice(null!));
+        session.BindDaisChatNotice(_ => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisChatNotice(_ => { }));
+    }
+
+    /// <summary>Dais 희생 안내 실행은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 안내로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisChatNoticeUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.NotifyDaisChat(new DaisChat { Kind = DaisChatKind.Stormpower }));
+        Assert.Contains("희생 채팅", error.Message);
+        DaisChatKind actualKind = DaisChatKind.Stormpower;
+        session.BindDaisChatNotice(notice => { actualKind = notice.Kind; });
+        session.NotifyDaisChat(new DaisChat { Kind = DaisChatKind.Upgrade });
+        Assert.Equal(DaisChatKind.Upgrade, actualKind);
+    }
+
     /// <summary>Dais 위치 음향 바인딩은 빈 값과 중복을 거부한다.</summary>
     /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다.
