@@ -754,7 +754,7 @@ public sealed class HostSessionDaisTests
     /// <summary>Dais Damageable 건설 사건은 abstract 표시가 없으면 0을 돌려준다.</summary>
     /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.
-    /// 건설 재시도 분기가 같은 세션 자산 본체로 이어짐을 고정한다.</remarks>
+    /// 건설 재시도 분기가 같은 세션 자산 본체로 이어짐을 고정한다. abstract 표시가 있으면 부착 조회 뒤 건설 진행 본체로 이어진다.</remarks>
     [Fact]
     public void DaisDamageableConstructionEventWithoutAbstractReturnsZero()
     {
@@ -763,6 +763,23 @@ public sealed class HostSessionDaisTests
         RegularHandler? handler = session.PlayerProcesses.Regular();
         Assert.NotNull(handler);
         Assert.Equal(0.0f, handler(sid, 6700, 0, 0.7f));
+    }
+
+    /// <summary>Dais Damageable 건설 사건은 abstract 표시가 있으면 건설 진행 본체에서 멈춘다.</summary>
+    /// <remarks>2026-12-13 2.038에서 R4-4 잔여 연결 Dais 자산 부착 조회·건설 시작 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignAssetBindings.cpp 169행의 findAttached 조립과 RawCampaignSession.cpp 33~35행의 startConstruction 조립이다.
+    /// 부착 조회(내용물 종속 사슬)가 비어 건설 시작까지 이어지고 진행 본체 관문에서 멈춤을 고정한다. 진행 본체 설치는 적재 장면에서 잇는다.</remarks>
+    [Fact]
+    public void DaisDamageableConstructionEventNeedsConstructionProgress()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int sid = PrepareDaisSid(session);
+        int extra = session.Pool.Edition == OriginalEdition.Patch1078 ? 40 : 35;
+        session.Pool.AllocatedBytes(sid)[extra] |= 1;
+        RegularHandler? handler = session.PlayerProcesses.Regular();
+        Assert.NotNull(handler);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => handler(sid, 6700, 0, 0.7f));
+        Assert.Contains("건설 진행", error.Message);
     }
 
     /// <summary>룬 의식 바인딩은 빈 값과 중복을 거부한다.</summary>

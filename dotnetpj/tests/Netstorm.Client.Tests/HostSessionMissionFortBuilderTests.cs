@@ -256,4 +256,25 @@ public sealed class HostSessionMissionFortBuilderTests
         Assert.NotNull(handler);
         Assert.Equal(-1.0f, handler(sid, 6699, 0, 0.7f));
     }
+
+    /// <summary>적재 사슬의 건설 재시도는 부착 조회 뒤 건설 진행 시작까지 이어진다.</summary>
+    /// <remarks>2026-12-13 2.038에서 R4-4 잔여 연결 Dais 자산 부착 조회·건설 시작용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignAssetBindings.cpp 169행의 findAttached 조립과 RawCampaignSession.cpp 33~35행의 startConstruction 조립이다.
+    /// abstract 표시가 선 건설 재시도가 내용물 조회(비어 있음)를 거쳐 진행 시작까지 이어져 0을 돌려줌을 고정한다.
+    /// 표시 캡처는 검사 대역의 8×8 예비(RawShapeToBuffer 예비와 같은 크기)로 대신한다.</remarks>
+    [Fact]
+    public void BuilderDamageChainHandlesDaisConstructionRetry()
+    {
+        (HostSession session, ClientSurfaceGlobals surface, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, _) = BuildBuilderScene();
+        MissionFortBuildingHooks doubles = BuildingDoubles();
+        doubles.ConstructionVisual.Capture = _ => new ConstructionVisualImage { Width = 8, Height = 8, HotspotX = 4, HotspotY = 4, Pixels = new byte[64] };
+        session.BuildMissionFortBuildingDevices(doubles);
+        BuildMotionChain(session, surface, types, definitions);
+        int sid = PrepareDaisSid(session);
+        int extra = session.Pool.Edition == OriginalEdition.Patch1078 ? 40 : 35;
+        session.Pool.AllocatedBytes(sid)[extra] |= 1;
+        RegularHandler? handler = session.PlayerProcesses.Regular();
+        Assert.NotNull(handler);
+        Assert.Equal(0.0f, handler(sid, 6700, 0, 0.7f));
+    }
 }
