@@ -1,5 +1,5 @@
 // 현재 표시 크기와 확대 선택의 제한된 조회·변경만 허용하는 동기 IPC 경계다.
-function makeDisplayHandler({ store, current, getWindow, isTrustedSender, onError = null }) {
+function makeDisplayHandler({ store, current, getWindow, isTrustedSender, canUpscale = () => false, onError = null }) {
     // 임의 파일·부분 축·호출자·추가 인수를 파일 접근 전에 거부한다.
     return (event, ...args) => {
         try {
@@ -10,15 +10,16 @@ function makeDisplayHandler({ store, current, getWindow, isTrustedSender, onErro
             if (request.op === 'read' && names === 'op') event.returnValue = { ok: true, value: { ...current } };
             else if (request.op === 'readUpscale' && names === 'op') event.returnValue = { ok: true, value: store.getUpscale() };
             else if (request.op === 'writeUpscale' && names === 'enabled,op' && typeof request.enabled === 'boolean') {
+                if (!request.enabled && current.width > 1280) throw new Error('큰 해상도에서는 업스케일을 끌 수 없습니다.');
                 store.setUpscale(request.enabled); event.returnValue = { ok: true, value: request.enabled };
             }
-            else if (request.op === 'apply' && names === 'height,op,width' && store.supportsDisplay(request.width, request.height)) {
+            else if ((request.op === 'apply' || request.op === 'applyUpscale') && names === 'height,op,width' && (request.op === 'apply' ? store.supportsDisplay(request.width, request.height) : store.supportsDisplay(request.width, request.height, true) && request.width > 1280 && canUpscale(request.width, request.height))) {
                 const window = getWindow(); // 이 앱이 소유한 단일 창만 변경한다.
                 if (!window || window.isDestroyed()) throw new Error('변경할 게임 창이 없습니다.');
                 const bounds = window.getNormalBounds(), maximized = window.isMaximized(); // 실패 시 최대화 전의 창 위치/크기와 최대화를 되돌린다.
                 try {
                     if (!window.isFullScreen()) { if (maximized) window.unmaximize(); window.setContentSize(request.width, request.height); }
-                    store.setDisplay(request.width, request.height);
+                    store.setDisplay(request.width, request.height, request.op === 'applyUpscale');
                 } catch (error) {
                     try { if (!window.isFullScreen()) { window.setBounds(bounds); if (maximized) window.maximize(); } } catch { /* 최초 오류를 보존한다. */ }
                     throw error;

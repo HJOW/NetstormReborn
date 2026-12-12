@@ -20,6 +20,11 @@ try {
     const page = await application.firstWindow(); page.setDefaultTimeout(90000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); }); page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
     await enterMainMenu(page);
+    // 제품 정책이 아직 잠긴 단계의 실제 preload·메인 IPC 거절을 별도로 확인한다.
+    if (process.env.NETSTORM_EXPECT_UPSCALE_LOCKED === '1') {
+        report.locked = await page.evaluate(() => { const display = window.netstormHost.display, before = display.read(); let denied = false; try { display.applyUpscale(1920, 1080); } catch { denied = true; } return { denied, before, after: display.read(), upscale: display.readUpscale() }; });
+        assert.equal(report.locked.denied, true); assert.deepEqual(report.locked.after, report.locked.before); assert.equal(report.locked.upscale, false);
+    }
     report.result = await page.evaluate(() => { const display = window.netstormHost.display, initial = display.readUpscale(), written = display.writeUpscale(true), reread = display.readUpscale(); return { initial, written, reread }; });
     assert.deepEqual(report.result, { initial: false, written: true, reread: true }); assert.equal(new OptionsFileStore(user).getUpscale(), true);
     // 같은 격리 파일로 새 앱을 열어 표시 장치가 저장 선택을 복원하는지 확인한다.

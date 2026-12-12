@@ -1,0 +1,31 @@
+// 큰 해상도 IPC의 기본 잠금·권한 확인·창과 파일 거래를 검사한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+
+// Electron 프로세스 없이 실제 메인 핸들러를 대역 창에 연결한다.
+const { makeDisplayHandler } = createRequire(import.meta.url)('../main/display-ipc.js');
+
+test('큰 해상도는 명시 권한이 있을 때만 크기와 설정을 함께 바꾸고 실패 시 창을 복구한다', () => {
+    const calls = [], current = { width: 1280, height: 720 }, bounds = { x: 5, y: 6, width: 1300, height: 760 }; let fail = false, enabled = false;
+    const store = { supportsDisplay: (width, height, upscale = false) => (width === 1280 && height === 720) || (upscale && [[1920, 1080], [3840, 2160]].some(([w, h]) => width === w && height === h)), setDisplay: (width, height, upscale) => { calls.push(['save', width, height, upscale]); if (fail) throw new Error('디스크'); }, setUpscale: value => { enabled = value; calls.push(['upscale', value]); } };
+    const window = { isDestroyed: () => false, isMaximized: () => true, isFullScreen: () => false, getNormalBounds: () => bounds, unmaximize: () => calls.push('unmaximize'), maximize: () => calls.push('maximize'), setContentSize: (width, height) => calls.push(['resize', width, height]), setBounds: value => calls.push(['restore', value]) };
+    const options = { store, current, getWindow: () => window, isTrustedSender: event => event.trusted }, request = { op: 'applyUpscale', width: 1920, height: 1080 }, event = { trusted: true };
+    makeDisplayHandler(options)(event, request); assert.equal(event.returnValue.ok, false); assert.deepEqual(calls, []);
+    const handler = makeDisplayHandler({ ...options, canUpscale: () => true });
+    // 미신뢰 발신자·목록 밖 크기·일반 크기를 큰 출력 연산으로 전달한 경우를 먼저 거부한다.
+    for (const [trusted, value] of [[false, request], [true, { ...request, width: 2000 }], [true, { op: 'applyUpscale', width: 1280, height: 720 }], [true, { ...request, path: 'x' }]]) { const denied = { trusted }; handler(denied, value); assert.equal(denied.returnValue.ok, false); assert.deepEqual(calls, []); }
+    handler(event, request); assert.deepEqual(current, { width: 1920, height: 1080 }); assert.deepEqual(calls.slice(0, 3), ['unmaximize', ['resize', 1920, 1080], ['save', 1920, 1080, true]]);
+    handler(event, { op: 'writeUpscale', enabled: false }); assert.equal(event.returnValue.ok, false); assert.equal(enabled, false); // 큰 출력에서는 강제 켜짐을 끌 수 없다.
+    fail = true; handler(event, { op: 'applyUpscale', width: 3840, height: 2160 }); assert.equal(event.returnValue.ok, false); assert.deepEqual(current, { width: 1920, height: 1080 }); assert.deepEqual(calls.slice(-2), [['restore', bounds], 'maximize']);
+    fail = false; handler(event, { op: 'apply', width: 1280, height: 720 }); handler(event, { op: 'writeUpscale', enabled: false }); assert.deepEqual(event.returnValue, { ok: true, value: false });
+});
+
+test('preload는 큰 출력의 고정 연산과 두 숫자만 전송한다', () => {
+    const calls = []; let host; const ipcRenderer = { sendSync: (...args) => { calls.push(args); return { ok: true, value: { width: 1920, height: 1080 } }; } };
+    vm.runInNewContext(fs.readFileSync(new URL('../preload/preload.js', import.meta.url), 'utf8'), { require: () => ({ ipcRenderer, contextBridge: { exposeInMainWorld: (_name, value) => { host = value; } } }), console });
+    assert.deepEqual(JSON.parse(JSON.stringify(host.display.applyUpscale(1920, 1080))), { width: 1920, height: 1080 });
+    assert.deepEqual(JSON.parse(JSON.stringify(calls)), [['netstorm:display', { op: 'applyUpscale', width: 1920, height: 1080 }]]); assert.equal(host.display.sendSync, undefined);
+});
