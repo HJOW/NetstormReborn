@@ -10,6 +10,12 @@ const REQUEST_FIELDS = Object.freeze(['refresh', 'includeMissions', 'userName', 
 // 사용자 캠페인 열거는 제품이 지원하는 언어 확장자와 고정 guide 접두만 허용한다.
 const CAMPAIGN_LANGUAGES = new Set(['english', 'korean', 'japanese', 'german', 'french', 'spanish']);
 
+// 메인 장치 생성과 파일 접근 전에 지원 언어만 통과시킨다.
+function campaignLanguage(language) {
+    if (typeof language !== 'string' || !CAMPAIGN_LANGUAGES.has(language)) throw new TypeError('지원하지 않는 사용자 캠페인 언어입니다.');
+    return language;
+}
+
 // 개발은 보호 원본 loose 입력, 배포는 별도 editor-maps를 읽고 생성 파일은 사용자 루트에만 둔다.
 function editorCatalogRoots({ isPackaged, resourcesPath, repositoryRoot, userRoot }) {
     return { sourceRoot: isPackaged ? path.join(resourcesPath, 'editor-maps') : path.join(repositoryRoot, 'originals'), workRoot: path.join(userRoot, 'CustomMaps'), metadataRoot: path.join(userRoot, 'Editor'), protectedRoots: isPackaged ? [] : [path.join(repositoryRoot, 'originalCD')] };
@@ -69,7 +75,7 @@ class EditorCatalogDevice {
     // 사용자 캠페인 안내 파일을 같은 보호 workspace에서 읽는다. 요청은 언어만 받으며 파일 경로를 선택하지 못한다.
     userCampaigns(language) {
         if (this.#closed || this.#importJob) throw new Error('반납했거나 이관 중인 편집 목록 장치입니다.');
-        if (typeof language !== 'string' || !CAMPAIGN_LANGUAGES.has(language)) throw new TypeError('지원하지 않는 사용자 캠페인 언어입니다.');
+        campaignLanguage(language);
         const paths = this.#workspace.enumerate('d/guide*.' + language), records = [];
         // 실제 OS 목록 순서를 보존하고 파일별 바이트를 별도 사본으로 돌려준다.
         for (const file of paths) {
@@ -129,7 +135,13 @@ function makeEditorCatalogHandler({ getCatalog, isTrustedSender, onError = null 
     return (event, ...args) => {
         try {
             if (!isTrustedSender(event) || args.length !== 1) throw new Error('허용하지 않은 편집 목록 호출자/인수입니다.');
-            const request = normalizeCatalogRequest(args[0]); event.returnValue = { ok: true, value: getCatalog().list(request) };
+            const input = args[0];
+            if (input && typeof input === 'object' && !Array.isArray(input) && input.op === 'campaigns') {
+                if (![Object.prototype, null].includes(Object.getPrototypeOf(input)) || Object.keys(input).length !== 2 || !Object.hasOwn(input, 'language')) throw new TypeError('허용하지 않은 사용자 캠페인 요청 필드입니다.');
+                const language = campaignLanguage(input.language); event.returnValue = { ok: true, value: getCatalog().userCampaigns(language) };
+            } else {
+                const request = normalizeCatalogRequest(input); event.returnValue = { ok: true, value: getCatalog().list(request) };
+            }
         } catch (error) {
             try { onError?.(error); } catch { /* 기록 실패가 원래 파일/요청 오류를 숨기지 않는다. */ }
             event.returnValue = { ok: false, error: String(error?.message ?? error).slice(0, 2048) };

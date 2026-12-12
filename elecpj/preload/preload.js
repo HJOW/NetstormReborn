@@ -150,6 +150,8 @@ const netstormHost = Object.freeze({
     // API는 목록 하나뿐이다. 메인에서 caller·필드·크기와 보호 파일 namespace를 검증한다.
     editorCatalog: Object.freeze({
         list: (input = {}) => { const result = ipcRenderer.sendSync(IPC_EDITOR_CATALOG, input); if (!result?.ok) throw new Error(result?.error || '편집 맵 목록 응답 실패'); return result.value; },
+        // 언어만 보내고 선택 파일의 사본만 받는다. 경로나 IPC 채널은 입력받지 않는다.
+        userCampaigns: (language) => { const result = ipcRenderer.sendSync(IPC_EDITOR_CATALOG, { op: 'campaigns', language }); if (!result?.ok) throw new Error(result?.error || '사용자 캠페인 목록 응답 실패'); return result.value; },
         needsImport: () => importValue(ipcRenderer.sendSync(IPC_EDITOR_IMPORT)),
         startImport: async (request) => importValue(await ipcRenderer.invoke(IPC_EDITOR_IMPORT, { op: 'start', request })),
         stepImport: async () => importValue(await ipcRenderer.invoke(IPC_EDITOR_IMPORT, { op: 'next' })),

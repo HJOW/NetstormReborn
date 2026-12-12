@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 
 // 제품 목록 장치와 실제 임시 source/work/장부를 사용한다.
 const require = createRequire(import.meta.url);
-const { EditorCatalogDevice } = require('../main/editor-catalog-ipc.js');
+const { EditorCatalogDevice, makeEditorCatalogHandler } = require('../main/editor-catalog-ipc.js');
 
 // 각 검사만 만든 임시 폴더와 owner를 안전하게 반납한다.
 function scene(t) {
@@ -43,4 +43,17 @@ test('캠페인 열거는 임의 패턴·경로와 반납한 장치 호출을 �
     // 사용자 입력을 경로나 확장자로 해석하기 전에 모든 변형을 거부한다.
     for (const language of ['', '../english', '*.english', 'ENGLISH', 'english/../../x', null, {}, ['english']]) assert.throws(() => device.userCampaigns(language), /언어/u);
     device.dispose(); assert.throws(() => device.userCampaigns('english'), /반납/u);
+});
+
+test('캠페인 IPC는 신뢰 호출자의 정확한 언어 요청만 장치에 전달한다', () => {
+    let created = 0; const calls = [];
+    const handler = makeEditorCatalogHandler({ isTrustedSender: (event) => event.trusted, getCatalog: () => { created++; return { userCampaigns: (language) => { calls.push(language); return [{ path: 'd/Guide.english', bytes: Uint8Array.of(1, 2) }]; } }; } });
+    // 경로·추가 필드·지원하지 않는 언어는 owner를 만들기 전 모두 거절한다.
+    for (const request of [{ op: 'campaigns' }, { op: 'campaigns', language: '../english' }, { op: 'campaigns', language: 'english', path: 'd/x' }, { op: 'campaigns', language: null }]) {
+        const event = { trusted: true }; handler(event, request); assert.equal(event.returnValue.ok, false);
+    }
+    const untrusted = { trusted: false }; handler(untrusted, { op: 'campaigns', language: 'english' }); assert.equal(untrusted.returnValue.ok, false);
+    const extra = { trusted: true }; handler(extra, { op: 'campaigns', language: 'english' }, 'extra'); assert.equal(extra.returnValue.ok, false);
+    assert.equal(created, 0); const valid = { trusted: true }; handler(valid, { op: 'campaigns', language: 'english' });
+    assert.deepEqual(calls, ['english']); assert.equal(created, 1); assert.deepEqual(valid.returnValue, { ok: true, value: [{ path: 'd/Guide.english', bytes: Uint8Array.of(1, 2) }] });
 });
