@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { CrtRandom } from '../../webpj/www/core/random.js';
+import { threeTerrainCacheInput } from '../tools/three-terrain-cache-input.mjs';
 
 // 저장된 전체 풀의 순서·자유 비트·원래 SHA-256을 검사한다.
 function rows(client) {
@@ -47,4 +48,10 @@ test('첫 지형 캐시는 실제 CRT 상태에서 99회 생성되고 예측 프
             assert.equal(frameDifferences, expectedFrames[index]);
         }
     }
+});
+
+test('실제 C++ FrameAt의 99캐시와 CRT 종료 상태는 여섯 실제 입력에서 같다', () => {
+    const expected = threeTerrainCacheInput().map(row => [row.sample, row.owner, row.crt, row.afterCrt, ...row.variants].join('\t'));
+    const cpp = fs.readFileSync(new URL('./fixtures/three-terrain-cache-cpp-e2034.tsv', import.meta.url), 'utf8').trim().split(/\r?\n/u);
+    assert.equal(expected.length, 6); assert.deepEqual(cpp, expected);
 });

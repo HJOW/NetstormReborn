@@ -1,0 +1,11 @@
+# 실제 C++ 지형 코드에 관측한 CRT 상태를 전달한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormThreeTerrainCacheOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(three-terrain-cache-oracle main.cpp)
+target_compile_features(three-terrain-cache-oracle PRIVATE cxx_std_20)
+target_compile_options(three-terrain-cache-oracle PRIVATE /utf-8 /W4)
+target_include_directories(three-terrain-cache-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(three-terrain-cache-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(three-terrain-cache-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET three-terrain-cache-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:three-terrain-cache-oracle>/NetstormSmacker.dll")
