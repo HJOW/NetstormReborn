@@ -3743,6 +3743,14 @@ public sealed partial class HostSession
     /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다.</remarks>
     private Action<uint, uint>? _daisGrantForeignType;
 
+    /// <summary>같은 세션 Dais 경로 종류 조회 장치다. 바인딩 전에는 null이며 실제 이동 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다.</remarks>
+    private Func<uint, uint>? _daisProcessType;
+
+    /// <summary>같은 세션 Dais 경로 메타 조회 장치다. 바인딩 전에는 null이며 실제 이동 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다.</remarks>
+    private Func<int, RawPathStartType>? _daisPathMetadata;
+
     /// <summary>같은 세션 Dais 희생 안내기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="notice">같은 Tell 래퍼에 실제 안내를 보내는 장치다.</param>
     /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다. 실제 Tell 본체 연결은 후속에서 잇는다.</remarks>
@@ -3852,6 +3860,52 @@ public sealed partial class HostSession
     public void GrantDaisForeignType(uint owner, uint type)
     {
         (_daisGrantForeignType ?? throw new InvalidOperationException("Dais 다른 타입 획득 미연결(R6)"))(owner, type);
+    }
+
+    /// <summary>같은 세션 Dais 경로 종류 조회기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="lookup">TYPE별 이동 종류를 조회하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다. 실제 이동 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisProcessType(Func<uint, uint> lookup)
+    {
+        ArgumentNullException.ThrowIfNull(lookup);
+        if (_daisProcessType is not null)
+        {
+            throw new InvalidOperationException("Dais 경로 종류 조회 장치 중복 연결");
+        }
+
+        _daisProcessType = lookup;
+    }
+
+    /// <summary>같은 세션 Dais 경로 종류를 조회한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="type">조회할 TYPE 번호다.</param>
+    /// <returns>조회한 이동 종류 값이다.</returns>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 이동 본체 연결은 후속에서 잇는다.</remarks>
+    public uint FindDaisProcessType(uint type)
+    {
+        return (_daisProcessType ?? throw new InvalidOperationException("Dais Path 조회 미연결(R6)"))(type);
+    }
+
+    /// <summary>같은 세션 Dais 경로 메타 조회기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="lookup">SID별 경로 속도를 조회하는 실제 장치다.</param>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다. 실제 이동 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisPathMetadata(Func<int, RawPathStartType> lookup)
+    {
+        ArgumentNullException.ThrowIfNull(lookup);
+        if (_daisPathMetadata is not null)
+        {
+            throw new InvalidOperationException("Dais 경로 메타 조회 장치 중복 연결");
+        }
+
+        _daisPathMetadata = lookup;
+    }
+
+    /// <summary>같은 세션 Dais 경로 메타를 조회한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="sid">조회할 부모 번호다.</param>
+    /// <returns>조회한 경로 시작 메타다.</returns>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 이동 본체 연결은 후속에서 잇는다.</remarks>
+    public RawPathStartType FindDaisPathMetadata(int sid)
+    {
+        return (_daisPathMetadata ?? throw new InvalidOperationException("Dais Path 메타 미연결(R6)"))(sid);
     }
 
     /// <summary>같은 세션 Dais 희생 종료 음성기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
@@ -4036,8 +4090,8 @@ public sealed partial class HostSession
         WallSeconds = () => ReadDaisWallSeconds(),
         SetSoundStart = (process, time) => SetDaisSoundStart(process, time),
         StopVoice = (cue, first, second) => StopDaisVoice(cue, first, second),
-        ProcessType = _ => throw new InvalidOperationException("Dais Path 조회 미연결(R6)"),
-        PathMetadata = _ => throw new InvalidOperationException("Dais Path 메타 미연결(R6)"),
+        ProcessType = type => FindDaisProcessType(type),
+        PathMetadata = sid => FindDaisPathMetadata(sid),
         Damageable = (sid, ev, count, payload) => fallback?.Invoke(sid, ev, count, payload) ?? payload,
         AddLocalSp = delta => reward.AddSp(localOwner, delta),
         NormalizeForeignSp = owner => NormalizeDaisForeignSp(owner),

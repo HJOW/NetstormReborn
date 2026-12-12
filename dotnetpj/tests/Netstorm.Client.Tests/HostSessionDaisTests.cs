@@ -231,6 +231,65 @@ public sealed class HostSessionDaisTests
         Assert.Equal(100u, actualType);
     }
 
+    /// <summary>Dais 경로 종류 조회 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다.
+    /// 같은 세션 Dais 경로 조회 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisProcessTypeBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisProcessType(null!));
+        session.BindDaisProcessType(_ => 0u);
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisProcessType(_ => 0u));
+    }
+
+    /// <summary>Dais 경로 종류 조회는 바인딩 전에는 멈추고 바인딩 뒤에는 같은 값을 돌려준다.</summary>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisProcessTypeUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.FindDaisProcessType(60u));
+        Assert.Contains("Path 조회", error.Message);
+        uint actualType = 0;
+        session.BindDaisProcessType(type => { actualType = type; return 7u; });
+        Assert.Equal(7u, session.FindDaisProcessType(60u));
+        Assert.Equal(60u, actualType);
+    }
+
+    /// <summary>Dais 경로 메타 조회 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다.
+    /// 같은 세션 Dais 경로 조회 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisPathMetadataBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisPathMetadata(null!));
+        session.BindDaisPathMetadata(_ => new RawPathStartType(0f, 0f, 0));
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisPathMetadata(_ => new RawPathStartType(0f, 0f, 0)));
+    }
+
+    /// <summary>Dais 경로 메타 조회는 바인딩 전에는 멈추고 바인딩 뒤에는 같은 값으로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisPathMetadataUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.FindDaisPathMetadata(7));
+        Assert.Contains("Path 메타", error.Message);
+        int actualSid = 0;
+        var expected = new RawPathStartType(10f, 20f, 3);
+        session.BindDaisPathMetadata(sid => { actualSid = sid; return expected; });
+        Assert.Equal(expected, session.FindDaisPathMetadata(7));
+        Assert.Equal(7, actualSid);
+    }
+
     /// <summary>Dais 위치 음향 바인딩은 빈 값과 중복을 거부한다.</summary>
     /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다.
