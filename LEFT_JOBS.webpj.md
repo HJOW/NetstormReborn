@@ -369,7 +369,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 길게 누르기 설정 E1906 | 새 설정/백업/Reset 집중20/20·Node22 새 설정5/5·Electron 연관7/7·popup 연관19/19·양쪽 lint/build·번들 일치/분리3/3·대응표/경계 | WB-LPRC-1a 완료. Options는 E1907 완료, 실제 입력 변환은 후속 |
 | Native 건설 저장소 E1905 | 저장소/typed25/25·Node22 25/25·제품 위임12/12·설치6/6/Node22 6/6·실제 인수/복원/받침3/3·빌드 후 Node22 받침1/1·최종 웹 번들1/1·양쪽 lint/build·대응표/경계 | i3a2b1 완료. 현재 Player/Native 본체·전역은 남음; 선행 길게 누르기 작업을 진행 중 |
 | E1887~E1904 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 단위별 수치는 단위 문서와 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905) 0.1 표 | a~h·i1·i2·i3a1·i3a2a 완료 |
-| Electron 전체 E2019 | 3,246/3,246 | 215,900.3746ms·실패/취소/skip/todo0. 다음 정기 E2022. |
+| Electron 전체 E2019 | 3,246/3,246 | 215,900.3746ms·실패/취소/skip/todo0. 정기 E2022 첫 실행은 LAN 시험 1건 실패(3,245/3,246); 단독 5/5 후 전체 재실행 중이다. |
 | 웹 Node26 E2019, v26.13.0 | 7,337/7,337 | 181,892.3098ms·실패/취소/skip/todo0. 다음 정기 E2023(4단위 주기). |
 | 웹 Node22 E2019, v22.23.5 | 7,337/7,337 | 232,648.8647ms·실패/취소/skip/todo0. 다음 정기 E2027(8단위 주기). |
 | 고정 시각 L2/L3 E1876·E1881~E1884 | E1876 고정 시각 Chromium 24통과·33건너뜀·9실패(작업 전 소스와 같은 수치) → 9건을 원인/허용 범위 집중 재생으로 마감(AI1/1·대기4/4·Tutorial2·3 2/2·Tutorial6 2/2) | 전 구간 재실행 아님 |
@@ -854,6 +854,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - [ ] **EL-7 4차 MCP(WebMCP 우선, 미지원 시 electron-mcp-server).** 수정 AGENTS.md 29286ba26와 2026-12-01 사용자 지시(E1515)를 따른다. [대안 확정 근거](docs/elecpj-webmcp-fallback-20261201.md)
   - [x] EL-7a 지원 판정(E2021) — Electron 45.5.0 실제 앱에서 기본·기능 플래그를 시험했다. 기존 앱 주소는 출처 격리 부족으로 등록이 거부되고 격리 헤더를 추가한 시험 복사본도 정상 시작되지 않아 현재 구성은 미지원으로 판정했다. 범위와 별도 Electron 결함 보고는 [실험 기록](docs/elecpj-webmcp-capability-2021-20261212.md)을 따른다.
   - [ ] EL-7b 연결 — 지원하면 웹 방식을 재사용하고, 미지원이면 [ohah/electron-mcp-server](https://github.com/ohah/electron-mcp-server)를 고정 버전의 로컬 설치/동봉으로 연결한다. Netstorm 전용 대상·로컬 통신·Node 격리·실행 중 자동 다운로드 금지를 지킨다. 대안 선택을 다시 묻지 않는다.
+    - 완료(E2022): 고정 포트의 Netstorm 게임 문서·같은 로컬 CDP WebSocket만 발견하도록 하는 독립 조회 경계와 Node26/22 집중 검사를 마련했다. 고정 서버 설치와 실제 연결은 남는다([근거](docs/elecpj-mcp-target-2022-20261212.md)).
   - [ ] EL-7c 실제 검증/문서 — 선택한 경로로 게임 조작·화면 캡처·소리 포함 녹화와 웹 도구 계약 대응을 확인하고 실행/종료/설정 사용법을 기록한다.
 - [ ] **EL-8 Edit(5차 맵 목록·9차).** 완료 기준: cpppj와 같은 fort/english 파일 왕복, Test Battle 진입·복귀.
   - 완료: EL-8a 맵 목록·파일(E1526~E1530; 기존 폴더와 사용자 `CustomMaps` 두 경로·무제한 목록·50행 두 열/작은 화면 스크롤·실제 영어/한국어503개 목록, a1 보호 파일 E1526·a2a 목록/메타 E1527·a2b 이관 장부 E1528·a3a 목록 IPC E1529·a3b `LoadEditable` 두 열 스크롤 E1530) · EL-8c 저장(E1602 CPP 양방향 교차, 전체7,269자산/896다리; `RawCampaignNewFort.inc` port, `NativeFortSnapshot.cpp`는 E1754에서 port, 실제 LAN/메타 caller 완료는 별도) · EL-8d Test Battle·편집 복귀(E1619~E1620, TEST01·English 없는 새 맵의 기본 English 생성·왕복/재열기) · EL-8e 시나리오 편집 UI(E1621~E1625, 초기 SP·기술·한글 AI·동맹·브리핑과 English 저장·Test Battle 반영, CPP 저장 바이트 대조) · <a id="el-edit-first-load"></a>**EL-EDLOAD 첫 Edit 목록 로딩창**(E1604~E1606, 공유 메뉴 진입점·실제 이관 계측·첫0%/4파일마다 진행률·재진입/재시작 표시, 두 열 목록은 원본 배치, [공통 계약](LEFT_JOBS.md#edit-first-load)) · EL-8f 같은 앱 재초기화의 편집 소비자 수명(E1717, 개발/새 x64의 Edit→메뉴→재초기화→Edit). [목록](docs/elecpj-editor-list-ui-20261201.md) · [교차](docs/elecpj-fort-cpp-cross-20261202.md) · [Test Battle](docs/elecpj-editor-test-battle-return-1620-20261203.md) · [시나리오](docs/elecpj-editor-scenario-product-1624-20261203.md) · [로딩창](docs/elecpj-editor-loading-1606-20261202.md) · [수명](docs/elecpj-editor-client-lifecycle-1717-20261204.md)
