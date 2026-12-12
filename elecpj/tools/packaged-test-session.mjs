@@ -1,0 +1,68 @@
+// 실제 배포 실행 파일의 격리된 로컬 CDP 렌더러에 검사 프로세스를 연결한다.
+/* global window */
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { verifyPackage } from './package.mjs';
+
+// 앱 Worker 준비 전 자동 부착을 피하고 실제 렌더러 준비만 로컬 CDP로 조회한다.
+async function waitForRenderer(endpoint, child) {
+    const socket = new WebSocket(endpoint), pending = new Map(); let sequence = 0;
+    await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
+    socket.addEventListener('message', event => { const message = JSON.parse(event.data), entry = pending.get(message.id); if (!entry) return; pending.delete(message.id); message.error ? entry.reject(new Error(message.error.message)) : entry.resolve(message.result); });
+    // 각 요청은 독립 제한 시간을 갖고 자신의 소켓에만 전송한다.
+    const request = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+        const id = ++sequence, timer = setTimeout(() => { pending.delete(id); reject(new Error('배포 렌더러 조회 시간 초과')); }, 60000);
+        pending.set(id, { resolve: value => { clearTimeout(timer); resolve(value); }, reject: error => { clearTimeout(timer); reject(error); } });
+        socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    });
+    try {
+        const deadline = Date.now() + 180000;
+        // 첫 문서 교체 동안에는 같은 앱 페이지의 준비 상태를 다시 읽는다.
+        while (Date.now() < deadline && child.exitCode === null) {
+            const targets = await request('Target.getTargets'), page = targets.targetInfos.find(target => target.type === 'page' && (!target.url || target.url.startsWith('netstorm-app://game/')));
+            if (page) {
+                const { sessionId } = await request('Target.attachToTarget', { targetId: page.targetId, flatten: true });
+                try {
+                    const result = await request('Runtime.evaluate', { expression: "({ready:Boolean(window.netstorm?._mods?.store?.loaded),error:window.netstorm?.state==='error'?String(window.netstorm?._loadError?.message):null})", returnByValue: true }, sessionId);
+                    const state = result.result?.value; if (state?.error) throw new Error(state.error); if (state?.ready) return;
+                } catch (error) { if (!/context.*destroyed|context.*not found|navigat/iu.test(error.message)) throw error; }
+                finally { await request('Target.detachFromTarget', { sessionId }); }
+            }
+            await new Promise(resolve => setTimeout(resolve, 250));
+        }
+        throw new Error('배포 렌더러 준비 시간 초과');
+    } finally { socket.close(); }
+}
+
+// 검증된 압축 해제 배포판과 별도 사용자 폴더만 받아 게임 창 및 종료 경계를 돌려준다.
+export async function launchPackagedTest(directory, user) {
+    const verified = verifyPackage(path.resolve(directory), process.platform), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+    const { chromium } = createRequire(path.join(root, '../webpj/package.json'))('playwright');
+    const env = { ...process.env, NETSTORM_USER_DATA: path.resolve(user) }; delete env.NODE_OPTIONS;
+    const child = spawn(verified.executable, ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1'], { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: false });
+    let browser, stderr = ''; child.stdout.on('data', () => {});
+    const exited = new Promise(resolve => { child.once('exit', (code, signal) => resolve({ code, signal })); child.once('error', error => resolve({ error: error.message })); });
+    try {
+        const endpoint = await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('배포 CDP 시작 시간 초과: ' + stderr)), 60000);
+            child.stderr.on('data', bytes => { stderr = (stderr + bytes).slice(-32768); const found = /DevTools listening on (ws:\/\/[^\s]+)/u.exec(stderr); if (found) { clearTimeout(timer); resolve(found[1]); } });
+            exited.then(result => { clearTimeout(timer); reject(new Error('배포 게임 조기 종료: ' + JSON.stringify(result))); });
+        });
+        await waitForRenderer(endpoint, child); browser = await chromium.connectOverCDP(endpoint);
+        const page = browser.contexts()[0].pages()[0];
+        return {
+            // 개발 실행과 같은 창 조회 인터페이스다.
+            firstWindow: async () => page,
+            // 게임의 원래 종료를 먼저 요청하고 이번 자식 프로세스만 정리한다.
+            close: async () => {
+                if (child.exitCode === null) await page.evaluate(() => window.netstorm.quit()).catch(() => {});
+                await browser.close().catch(() => {});
+                const result = await Promise.race([exited, new Promise(resolve => { const timer = setTimeout(() => resolve({ timeout: true }), 30000); exited.then(() => clearTimeout(timer)); })]);
+                if (result.timeout && child.exitCode === null) { child.kill(); await exited; }
+                if (result.code !== 0) throw new Error('배포 게임 정상 종료 실패: ' + JSON.stringify(result));
+            },
+        };
+    } catch (error) { await browser?.close().catch(() => {}); if (child.exitCode === null) child.kill(); await exited; throw error; }
+}

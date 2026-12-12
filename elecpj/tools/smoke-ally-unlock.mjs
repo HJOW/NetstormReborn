@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+import { launchPackagedTest } from './packaged-test-session.mjs';
 
 // 過去の自然勝利ファイルと今回の新しい証拠を別々に指定する。
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json'));
@@ -26,7 +27,7 @@ try {
     report.before = store.getItem('netstorm.progress');
     const completed = text => Object.entries(JSON.parse(text ?? '{}').values ?? {}).find(([key]) => key.toLowerCase() === 'donethewarbegins')?.[1];
     assert.equal(String(completed(report.before)), '1');
-    application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    application = process.env.NETSTORM_TEST_PACKAGE ? await launchPackagedTest(process.env.NETSTORM_TEST_PACKAGE, user) : await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
     const page = await application.firstWindow(); page.setDefaultTimeout(120000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });

@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { RawMissionAiSettings, MISSION_AI_SETTINGS_SIZE } from '../../webpj/www/core/raw-mission-ai-settings.js';
 import { AI_SETTINGS_ALLY_MASK_OFFSET } from '../../webpj/www/core/ai-alliance-side.js';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+import { launchPackagedTest } from './packaged-test-session.mjs';
 
 // 기본 AI 설정 바이트는 제품과 같은 초기화기로 만들며 사용자와 적 설정은 바꾸지 않는다.
 const settings = new Uint8Array(MISSION_AI_SETTINGS_SIZE);
@@ -19,7 +20,12 @@ const { _electron: electron } = webRequire('playwright'), { OptionsFileStore } =
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'ally-campaign-' + Date.now()));
 const mode = process.argv[3] || 'short'; if (!['short', 'victory'].includes(mode)) throw new Error('지원하지 않는 검사 모드입니다.');
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
-const user = path.join(output, 'UserData'), report = { mode, errors: [], external: [], result: null }; let application;
+const user = path.join(output, 'UserData'), packageDirectory = process.env.NETSTORM_TEST_PACKAGE || '', report = { mode, packageDirectory: packageDirectory || null, errors: [], external: [], result: null }; let application;
+
+// 지정된 배포판 또는 개발 실행을 같은 격리 사용자 경로로 연다.
+async function launch() {
+    return packageDirectory ? launchPackagedTest(packageDirectory, user) : electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+}
 
 // 현재 대화상자의 실제 버튼 위치를 마우스로 누른다.
 async function clickLabel(page, label) {
@@ -29,7 +35,7 @@ async function clickLabel(page, label) {
 
 try {
     const store = new OptionsFileStore(user); store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
-    application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    application = await launch();
     const page = await application.firstWindow(); page.setDefaultTimeout(120000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
@@ -97,7 +103,7 @@ try {
         fs.writeFileSync(path.join(output, 'victory.json'), JSON.stringify({ activation, terminal: report.last, saved: report.saved }, null, 2), 'utf8');
         // 실제 프로세스를 닫고 같은 사용자 파일로 다시 시작한다.
         await application.close(); application = null;
-        application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+        application = await launch();
         const reopened = await application.firstWindow(); reopened.setDefaultTimeout(120000);
         reopened.on('pageerror', error => report.errors.push(error.stack ?? error.message)); reopened.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
         reopened.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
