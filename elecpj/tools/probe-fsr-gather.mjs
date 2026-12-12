@@ -1,5 +1,5 @@
 // 같은 실제 화면과 C++ 기준으로 표본 좌표의 양자화 후보를 독립적으로 비교한다.
-// 사용: node elecpj/tools/probe-fsr-gather.mjs <메뉴 PNG> <C++ RGBA> <새 결과 폴더>.
+// 사용: node elecpj/tools/probe-fsr-gather.mjs <메뉴 PNG> <C++ RGBA> <새 결과 폴더> [--easu].
 /* global document, Image */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,8 +13,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'package.json'));
 const webRequire = createRequire(path.join(root, '../webpj/package.json'));
 const { _electron: electron } = webRequire('playwright');
-const [input, reference, outputArgument] = process.argv.slice(2);
+const [input, reference, outputArgument, mode] = process.argv.slice(2);
 if (!input || !reference || !outputArgument) throw new Error('메뉴 PNG, C++ RGBA, 새 결과 폴더가 필요합니다.');
+if (mode && mode !== '--easu') throw new Error('알 수 없는 검사 모드입니다.');
 const output = path.resolve(outputArgument);
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
 fs.mkdirSync(output, { recursive: true });
@@ -24,14 +25,17 @@ const source = fs.readFileSync(path.join(root, 'src/platform/fsr-upscaler.js'), 
 const headers = fs.readFileSync(path.join(root, 'src/platform/fsr-headers.generated.js'));
 const marker = 'floor(p*vec2(s)-0.5)';
 assert.equal(source.split(marker).length, 2);
-const variants = { original: '0.0', plus_small: '0.0001', minus_small: '-0.0001', plus_half256: '0.001953125', minus_half256: '-0.001953125', sensitivity_control: '0.55' };
+const sharpen = 'FsrRcasF(result.r,result.g,result.b,uvec2(uint(gl_FragCoord.x),uint(outputSize.y-gl_FragCoord.y)),c);';
+assert.equal(source.split(sharpen).length, 2);
+const candidateSource = mode === '--easu' ? source.replace(sharpen, 'result=fetchTop(ivec2(int(gl_FragCoord.x),int(outputSize.y-gl_FragCoord.y))).rgb;') : source;
+const variants = mode === '--easu' ? { original: '0.0', sensitivity_control: '0.55' } : { original: '0.0', plus_small: '0.0001', minus_small: '-0.0001', plus_half256: '0.001953125', minus_half256: '-0.001953125', sensitivity_control: '0.55' };
 const report = { errors: [], variants: null }; let server, application;
 try {
     server = http.createServer((request, response) => {
         const match = /^\/(\w+)\/fsr-upscaler\.js$/u.exec(request.url);
         if (match && Object.hasOwn(variants, match[1])) {
             response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
-            response.end(source.replace(marker, `floor(p*vec2(s)-0.5+(${variants[match[1]]}))`));
+            response.end(candidateSource.replace(marker, `floor(p*vec2(s)-0.5+(${variants[match[1]]}))`));
         } else if (request.url.endsWith('/fsr-headers.generated.js')) {
             response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); response.end(headers);
         } else { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); response.end('<!doctype html><title>FSR 좌표 검사</title>'); }
