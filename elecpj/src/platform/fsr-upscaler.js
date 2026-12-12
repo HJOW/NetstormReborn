@@ -2,6 +2,27 @@
 // 사용: createFsrUpscaler(document)의 render(원본 Canvas, 출력 폭, 출력 높이)와 dispose()를 호출한다.
 import { FSR_COMMON, FSR_CORE } from './fsr-headers.generated.js';
 
+// C++ FsrEasuCon CPU 경로처럼 각 연산을 단정도로 반올림해 네 uint4 상수를 만든다.
+// 사용: computeFsrEasuConstants(입력 폭, 입력 높이, 출력 폭, 출력 높이)를 uniform4uiv에 전달한다.
+// GPU의 역수 최적화로 3배 확대 좌표가 달라지는 것을 방지한다.
+export function computeFsrEasuConstants(sourceWidth, sourceHeight, outputWidth, outputHeight) {
+    // 크기는 실제 픽셀 수이며 Infinity·소수·0은 공식 함수의 입력이 될 수 없다.
+    const dimensions = [sourceWidth, sourceHeight, outputWidth, outputHeight];
+    if (!dimensions.every(value => Number.isSafeInteger(value) && value > 0)) throw new RangeError('FSR 상수의 크기는 양의 정수여야 합니다.');
+    // CPU float 나눗셈과 후속 곱셈의 중간 반올림을 따로 보존한다.
+    const f = Math.fround, [inputX, inputY, outputX, outputY] = dimensions.map(f);
+    const reciprocalX = f(1 / inputX), reciprocalY = f(1 / inputY);
+    const scaleX = f(inputX * f(1 / outputX)), scaleY = f(inputY * f(1 / outputY));
+    // 같은 64바이트를 float32로 채우고 복사 없이 원본 uint 비트로 전달한다.
+    const constants = new Float32Array([
+        scaleX, scaleY, f(f(f(0.5 * inputX) * f(1 / outputX)) - 0.5), f(f(f(0.5 * inputY) * f(1 / outputY)) - 0.5),
+        reciprocalX, reciprocalY, reciprocalX, f(-reciprocalY),
+        f(-reciprocalX), f(2 * reciprocalY), reciprocalX, f(2 * reciprocalY),
+        0, f(4 * reciprocalY), 0, 0,
+    ]);
+    return new Uint32Array(constants.buffer);
+}
+
 // 버퍼 없이 전체 화면 삼각형을 그리는 정점 셰이더다.
 const VERTEX_SHADER = `#version 300 es
 precision highp float;
@@ -25,14 +46,15 @@ precision highp int;
 uniform sampler2D image;
 vec4 fetchTop(ivec2 p){ivec2 s=textureSize(image,0);p=clamp(p,ivec2(0),s-1);return texelFetch(image,ivec2(p.x,s.y-1-p.y),0);}
 ` + gather('FsrEasuRF', 'r') + gather('FsrEasuGF', 'g') + gather('FsrEasuBF', 'b') + `
-AF4 FsrRcasLoadF(ASU2 p){return fetchTop(p);}
+// Direct3D Texture2D.Load와 같이 범위 밖 정수 표본은 0이며 gather의 clamp와 구분한다.
+AF4 FsrRcasLoadF(ASU2 p){ivec2 s=textureSize(image,0);return any(lessThan(p,ivec2(0)))||any(greaterThanEqual(p,s))?vec4(0.0):fetchTop(p);}
 void FsrRcasInputF(inout AF1 r,inout AF1 g,inout AF1 b){}
 ` + FSR_CORE;
 
 // C++ 출력기와 같은 EASU 확대와 RCAS 선명도 0.2 패스다.
 const EXPAND_SHADER = PREFIX + `
-uniform vec2 sourceSize; uniform vec2 outputSize; out vec4 color;
-void main(){uvec4 a,b,c,d;FsrEasuCon(a,b,c,d,sourceSize.x,sourceSize.y,sourceSize.x,sourceSize.y,outputSize.x,outputSize.y);vec3 result;FsrEasuF(result,uvec2(uint(gl_FragCoord.x),uint(outputSize.y-gl_FragCoord.y)),a,b,c,d);color=vec4(result,1.0);}`;
+uniform uvec4 easuConstants[4]; uniform vec2 outputSize; out vec4 color;
+void main(){vec3 result;FsrEasuF(result,uvec2(uint(gl_FragCoord.x),uint(outputSize.y-gl_FragCoord.y)),easuConstants[0],easuConstants[1],easuConstants[2],easuConstants[3]);color=vec4(result,1.0);}`;
 const SHARPEN_SHADER = PREFIX + `
 uniform vec2 outputSize; out vec4 color;
 void main(){uvec4 c;FsrRcasCon(c,0.2);vec3 result;FsrRcasF(result.r,result.g,result.b,uvec2(uint(gl_FragCoord.x),uint(outputSize.y-gl_FragCoord.y)),c);color=vec4(result,1.0);}`;
@@ -105,7 +127,7 @@ export class FsrUpscaler {
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.#framebuffer); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.#middle, 0);
         if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('업스케일 프레임 버퍼가 불완전합니다.');
         if (resized) { this.#width = width; this.#height = height; }
-        gl.useProgram(this.#expand); gl.bindTexture(gl.TEXTURE_2D, this.#source); gl.uniform1i(gl.getUniformLocation(this.#expand, 'image'), 0); gl.uniform2f(gl.getUniformLocation(this.#expand, 'sourceSize'), source.width, source.height); gl.uniform2f(gl.getUniformLocation(this.#expand, 'outputSize'), width, height); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.useProgram(this.#expand); gl.bindTexture(gl.TEXTURE_2D, this.#source); gl.uniform1i(gl.getUniformLocation(this.#expand, 'image'), 0); gl.uniform4uiv(gl.getUniformLocation(this.#expand, 'easuConstants[0]'), computeFsrEasuConstants(source.width, source.height, width, height)); gl.uniform2f(gl.getUniformLocation(this.#expand, 'outputSize'), width, height); gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.#sharpen); gl.bindTexture(gl.TEXTURE_2D, this.#middle); gl.uniform1i(gl.getUniformLocation(this.#sharpen, 'image'), 0); gl.uniform2f(gl.getUniformLocation(this.#sharpen, 'outputSize'), width, height); gl.drawArrays(gl.TRIANGLES, 0, 3);
         const error = gl.getError(); if (error !== gl.NO_ERROR) throw new Error('업스케일 그래픽 처리 오류: ' + error);
         return this.#canvas;

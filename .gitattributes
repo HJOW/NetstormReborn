@@ -3275,3 +3275,6 @@ cpppj/*deck-columns*.json text eol=lf
 
 # 실제 LAN 시험에서 생성한 fort 기준의 바이너리 바이트를 보존한다.
 elecpj/tests/fixtures/nb14-generated-multiplayer.fort -text
+
+# 공식 CPU FSR 상수의 관측 바이트와 해시를 체크아웃 간에 보존한다.
+elecpj/tests/fixtures/fsr-easu-cpu-e2192.tsv text eol=lf

@@ -1,0 +1,16 @@
+{
+  "kind": "C++ actual ComputeFsrEasuConstants using AMD CPU header; no window or GPU",
+  "host": "HJOW-ATHLON",
+  "cases": 19,
+  "sha256": "51bfa4c30fc42596508bec297a04a8698f614264099526259935c5377a334107",
+  "sources": {
+    "cpppj/src/client/FsrConstants.cpp": "4956e14caac456eb3b6ef76c7cdf86d3e78ebc923d265039bb4ec5107390db76",
+    "cpppj/src/client/FsrConstants.h": "10633b8ce8fc027a1ac9638309eb8fbccf804fde793ef8bac0f84fd4d1aea839",
+    "cpppj/third_party/fsr1/ffx_a.h": "f60e2722fcd13989523b9164d776ab382b3692791767f3bf8bb19967f763f3fb",
+    "cpppj/third_party/fsr1/ffx_fsr1.h": "93c3922362ea7fc99cbcc698ca30c98de4f8c246d1fbb0b09e015ddef38ce3a5",
+    "elecpj/tools/fsr-constants-oracle.cpp": "a59132fcc5b42f46d48f425f82019f6d553d9762fa53384ec007b022e794fa00",
+    "elecpj/tools/fsr-image-oracle/CMakeLists.txt": "781f53cd1def5a289ca436390c2dde4d9a39c913f3840812d1c44ae76280c0a4"
+  },
+  "librarySha256": "32c4353227cb9c612dd9be2194825d71bf3bce37dbf05070c22a8e14739c318d",
+  "executableSha256": "68f1b453a2ccf00431d68f9c835b7db51340ea6a2a28a505149c7c2493e9453c"
+}

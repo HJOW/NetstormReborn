@@ -7,6 +7,13 @@ get_filename_component(REPOSITORY_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSO
 set(NETSTORM_CPP_BUILD "${REPOSITORY_ROOT}/cpppj/build" CACHE PATH "cpppj 빌드 경로")
 option(FSR_EASU_ONLY "RCAS 대신 같은 크기 복사를 사용해 EASU 중간 출력을 관찰" OFF)
 add_executable(fsr_image_oracle "${CMAKE_CURRENT_LIST_DIR}/../fsr-image-oracle.cpp")
+# 창 없는 상수 검사기는 같은 제품 CPU 함수를 링크한다.
+add_executable(fsr_constants_oracle "${CMAKE_CURRENT_LIST_DIR}/../fsr-constants-oracle.cpp")
+target_include_directories(fsr_constants_oracle PRIVATE "${REPOSITORY_ROOT}/cpppj/src")
+target_link_libraries(fsr_constants_oracle PRIVATE "${NETSTORM_CPP_BUILD}/lib/Release/netstorm.lib")
+if(MSVC)
+    target_compile_options(fsr_constants_oracle PRIVATE /utf-8)
+endif()
 if(FSR_EASU_ONLY)
     # 제품 파일은 수정하지 않고 검사 빌드에만 C++ 출력기의 사본을 만든다.
     set(presenter "${REPOSITORY_ROOT}/cpppj/src/client/GpuPresenter.cpp")

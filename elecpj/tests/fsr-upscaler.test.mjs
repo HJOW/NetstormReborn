@@ -52,13 +52,16 @@ test('FSR Canvas 출력은 C++ 기준과 가깝고 재사용과 반납이 가능
         device.dispose(); device.dispose(); try { device.render(source, 48, 36); } catch (error) { disposed = /반납/u.test(error.message); }
         return { images, allowed, tooLarge, size, invalid, disposed, selected, handled, controllerImage };
     });
-    // C++ 기준의 알파를 포함한 모든 바이트 차이를 비교한다.
+    // C++ 기준의 알파를 포함한 모든 바이트 차이를 모아 네 입력의 오차를 함께 보고한다.
+    const comparisons = [];
     for (const [name, values] of Object.entries(result.images)) {
         const expected = fs.readFileSync(new URL(`./fixtures/fsr-cpp-2111/${name}.rgba`, import.meta.url));
         assert.equal(values.length, expected.length); let sum = 0, max = 0;
         for (let i = 0; i < values.length; i++) { const difference = Math.abs(values[i] - expected[i]); sum += difference; max = Math.max(max, difference); }
-        assert.ok(max <= 8 && sum / values.length <= 0.5, `${name}: 최대 ${max}, 평균 ${sum / values.length}`);
+        comparisons.push({ name, max, mean: sum / values.length });
     }
+    // 독립 소프트웨어 GPU의 단정도 연산 차이와 RGBA8 반올림은 최대 4단계까지 허용한다.
+    assert.ok(comparisons.every(row => row.max <= 4 && row.mean <= 0.2), JSON.stringify(comparisons));
     assert.equal(result.allowed, true); assert.equal(result.tooLarge, false); assert.deepEqual(result.size, [96, 72]); assert.equal(result.invalid, true); assert.equal(result.disposed, true);
     assert.equal(result.selected, true); assert.equal(result.handled, true); assert.deepEqual(result.controllerImage, result.images.diagonal);
 });

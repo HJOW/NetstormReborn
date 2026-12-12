@@ -1,5 +1,5 @@
 // 같은 실제 화면과 C++ 기준으로 표본 좌표의 양자화 후보를 독립적으로 비교한다.
-// 사용: node elecpj/tools/probe-fsr-gather.mjs <메뉴 PNG> <C++ RGBA> <새 결과 폴더> [--easu].
+// 사용: node elecpj/tools/probe-fsr-gather.mjs <메뉴 PNG> <C++ RGBA> <새 결과 폴더> [--easu] [--size=폭x높이] [--software].
 /* global document, Image */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,9 +13,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'package.json'));
 const webRequire = createRequire(path.join(root, '../webpj/package.json'));
 const { _electron: electron } = webRequire('playwright');
-const [input, reference, outputArgument, mode] = process.argv.slice(2);
+const [input, reference, outputArgument, ...options] = process.argv.slice(2);
 if (!input || !reference || !outputArgument) throw new Error('메뉴 PNG, C++ RGBA, 새 결과 폴더가 필요합니다.');
-if (mode && mode !== '--easu') throw new Error('알 수 없는 검사 모드입니다.');
+// 출력 크기와 독립 소프트웨어 GPU 선택은 결과에 함께 기록한다.
+const mode = options.includes('--easu') ? '--easu' : null, software = options.includes('--software');
+const size = options.find(value => /^--size=\d+x\d+$/u.test(value)) ?? '--size=3840x2160';
+const [width, height] = size.slice(7).split('x').map(Number);
+if (options.some(value => !['--easu', '--software', size].includes(value)) || ![width, height].every(value => Number.isSafeInteger(value) && value >= 1 && value <= 8192)) throw new Error('알 수 없거나 잘못된 검사 옵션입니다.');
 const output = path.resolve(outputArgument);
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
 fs.mkdirSync(output, { recursive: true });
@@ -29,7 +33,7 @@ const sharpen = 'FsrRcasF(result.r,result.g,result.b,uvec2(uint(gl_FragCoord.x),
 assert.equal(source.split(sharpen).length, 2);
 const candidateSource = mode === '--easu' ? source.replace(sharpen, 'result=fetchTop(ivec2(int(gl_FragCoord.x),int(outputSize.y-gl_FragCoord.y))).rgb;') : source;
 const variants = mode === '--easu' ? { original: '0.0', sensitivity_control: '0.55' } : { original: '0.0', plus_small: '0.0001', minus_small: '-0.0001', plus_half256: '0.001953125', minus_half256: '-0.001953125', sensitivity_control: '0.55' };
-const report = { errors: [], variants: null }; let server, application;
+const report = { errors: [], outputSize: [width, height], software, variants: null }; let server, application;
 try {
     server = http.createServer((request, response) => {
         const match = /^\/(\w+)\/fsr-upscaler\.js$/u.exec(request.url);
@@ -41,17 +45,17 @@ try {
         } else { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); response.end('<!doctype html><title>FSR 좌표 검사</title>'); }
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-    application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'UserData') }, timeout: 60000 });
+    application = await electron.launch({ executablePath: require('electron'), args: [root, ...(software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])], env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'UserData') }, timeout: 60000 });
     const pending = application.waitForEvent('window');
     await application.evaluate(({ BrowserWindow }, url) => { const window = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } }); window.loadURL(url); }, `http://127.0.0.1:${server.address().port}/`);
     const page = await pending; await page.waitForLoadState('load'); page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
-    report.variants = await page.evaluate(async ({ menuBase64, cppBase64, names }) => {
+    report.variants = await page.evaluate(async ({ menuBase64, cppBase64, names, width, height }) => {
         const image = new Image(); image.src = 'data:image/png;base64,' + menuBase64; await image.decode();
         const inputCanvas = document.createElement('canvas'); inputCanvas.width = image.width; inputCanvas.height = image.height; inputCanvas.getContext('2d').drawImage(image, 0, 0);
         const binary = atob(cppBase64), referenceBytes = new Uint8Array(binary.length);
         // 참조 RGBA의 각 바이트를 브라우저 배열로 변환한다.
         for (let i = 0; i < binary.length; i++) referenceBytes[i] = binary.charCodeAt(i);
-        const width = 3840, height = 2160, result = {};
+        const result = {};
         if (referenceBytes.length !== width * height * 4) throw new Error('C++ 출력 크기가 다릅니다.');
         // 각 후보를 같은 입력·해상도에서 렌더링하고 RGB 오차를 센다.
         for (const name of names) {
@@ -67,7 +71,9 @@ try {
             result[name] = { mean: sum / (width * height * 3), max, over7, over16 }; device.dispose();
         }
         return result;
-    }, { menuBase64: menu, cppBase64: cpp, names: Object.keys(variants) });
+    }, { menuBase64: menu, cppBase64: cpp, names: Object.keys(variants), width, height });
+    // 같은 렌더러의 실제 WebGL 공급자를 기록해 다른 GPU 대조와 구분한다.
+    report.renderer = await page.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info'); return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null; });
     assert.deepEqual(report.errors, []);
     assert.notDeepEqual(report.variants.sensitivity_control, report.variants.original);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
