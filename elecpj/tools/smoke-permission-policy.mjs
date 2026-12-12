@@ -34,8 +34,8 @@ try {
     await page.evaluate(() => { const button = document.querySelector('#permission-test'); button.replaceWith(button.cloneNode(true)); document.querySelector('#permission-test').addEventListener('click', () => document.body.requestPointerLock()); });
     await page.locator('#permission-test').click(); await page.waitForFunction(() => Boolean(document.pointerLockElement));
     report.pointerLock = await page.evaluate(() => { const value = Boolean(document.pointerLockElement); document.exitPointerLock(); return value; });
-    report.permissionQuery = await page.evaluate(async () => ({ clipboardRead: (await navigator.permissions.query({ name: 'clipboard-read' })).state, geolocation: (await navigator.permissions.query({ name: 'geolocation' })).state }));
-    assert.equal(report.permissionQuery.geolocation, 'denied');
+    report.permissionQuery = await page.evaluate(async () => ({ clipboardRead: (await navigator.permissions.query({ name: 'clipboard-read' })).state, clipboardWrite: (await navigator.permissions.query({ name: 'clipboard-write' })).state, geolocation: (await navigator.permissions.query({ name: 'geolocation' })).state }));
+    assert.equal(report.permissionQuery.clipboardRead, 'granted'); assert.equal(report.permissionQuery.clipboardWrite, 'granted'); assert.equal(report.permissionQuery.geolocation, 'denied');
     await page.evaluate(() => { const frame = document.createElement('iframe'); frame.id = 'permission-child'; frame.style.cssText = 'position:fixed;left:200px;top:50px;z-index:2147483647'; frame.sandbox = 'allow-scripts allow-pointer-lock'; frame.allow = 'fullscreen'; frame.allowFullscreen = true; frame.srcdoc = '<button id="child">test</button><script>document.querySelector("button").onclick=()=>document.body.requestPointerLock().catch(()=>{})</script>'; document.body.append(frame); });
     const child = page.frameLocator('#permission-child').locator('#child'); await child.click(); await page.waitForTimeout(500);
     report.childLocked = await page.frameLocator('#permission-child').locator('body').evaluate(() => Boolean(document.pointerLockElement)); assert.equal(report.childLocked, false);

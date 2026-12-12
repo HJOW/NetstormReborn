@@ -216,7 +216,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **E2177:** Electron CSP를 추가하고 실제 모드·캠페인의 위반0과 HTTP 차단을 확인했다. 현재 모드 호환을 위한 인라인/eval 허용의 한계는 별도로 기록했다([근거](docs/elecpj-content-security-policy-2177-20261212.md)).
 
-### 0.1 현재 값 (2026-12-12 E2177)
+**E2178:** 실제 Electron 창에서 탐색·새 창 차단과 허용 링크 전달, 네 권한의 허용 및 하위 프레임 거부를 확인했다([근거](docs/elecpj-navigation-permission-2178-20261212.md)).
+
+### 0.1 현재 값 (2026-12-12 E2178)
 
 **현재 위치(2026-12-12 E2080, 작업 진행 중).** 웹 생산 덱과 Electron 편집·일반 실제 창 검증을 완료하고 단독 로그인 오류를 수정했다. Electron 전체 복원 i3a2d2b의 실제 단일 저장 항목과 변환표·두 항목 부분 대조를 마쳤고 전체 장면·비항등 변환과 재계산 비교가 남는다. 지난 정리(E1905) 뒤 E1906~E2051 146단위를 진행했고 묶음은 2절 표 끝의 일곱 행이다: 길게 눌러 오른쪽 클릭 WB-LPRC-1~3·EL-LPRC-1·2a(E1906~E1924), Native 건설·Carrier 장기 결선 `EL-9e3c1i3a2b`·`i3a2c`(E1925~E1975), 한 프로세스 두/세 Native Client 비교와 복구 자료 CPP 교차(E1976~E1990), 실제 두 Electron 창 LAN Start·전투·재접속(E1991~E2004·E2014~E2020), 세 Client 동일 조건 C++ 부분 대조 `i3a2d2`(E2005~E2048), 로컬 MCP EL-7(E2021~E2028), 생산 덱 E2050과 정기 회귀 단위. 단위별 완료 문단과 검증 수치 원문은 [E2051 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261212-through-wb04-e2051)에 있다. 재개 순서는 [다음 작업](#next)이다.
 
@@ -241,9 +243,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2176 | 3,328/3,328 | 214,248.9453ms·실패/취소/skip/todo0. 비회귀 작업 1/3(E2177). |
-| 웹 Node26 E2174, v26.13.0 | 7,344/7,344 | 176,252.6242ms·실패/취소/skip/todo0. 비회귀 작업 2/4(E2175·E2177). |
-| 웹 Node22 E2171, v22.23.5 | 7,344/7,344 | 205,751.5687ms·실패/취소/skip/todo0. 비회귀 작업 4/8(E2172·E2173·E2175·E2177). |
+| Electron 전체 E2176 | 3,328/3,328 | 214,248.9453ms·실패/취소/skip/todo0. 비회귀 작업 2/3(E2177·E2178). |
+| 웹 Node26 E2174, v26.13.0 | 7,344/7,344 | 176,252.6242ms·실패/취소/skip/todo0. 비회귀 작업 3/4(E2175·E2177·E2178). |
+| 웹 Node22 E2171, v22.23.5 | 7,344/7,344 | 205,751.5687ms·실패/취소/skip/todo0. 비회귀 작업 5/8(E2172·E2173·E2175·E2177·E2178). |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E1906~E2050 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2051 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261212-through-wb04-e2051) 0.1 표 | — |
 
@@ -898,7 +900,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
     - [ ] EL-11d2 압축 해제 실행 — 완료 기준: Apple Silicon에서 메뉴·미션·저장·정상 종료, 앱 아이콘 실제 표시 확인.
 - [ ] **EL-12 보안·외부 접속.** CSP(모드 iframe·Worker 호환), 창 이동/새 창 차단 검증, 권한 목록, 외부 접속 문서(AGENTS 외부 접속 규칙). 완료 기준: 검사와 문서.
   - [x] EL-12a CSP — 실제 모드 iframe·Worker와 캠페인 실행 중 위반0 및 HTTP 차단을 확인했다(E2177). 인라인/eval 허용 제약은 [기록](docs/elecpj-content-security-policy-2177-20261212.md)에 명시했다.
-  - [ ] EL-12b 탐색·권한 — `will-navigate`·`setWindowOpenHandler` 차단과 권한4종(`fullscreen`·`pointerLock`·`clipboard-read`·`clipboard-sanitized-write`)의 출처별 검사. 요청·사전 조회 정책과 실제 최상위·하위 프레임 일부는 E2175 완료; 탐색·새 창과 나머지 실제 권한은 남는다. [권한](docs/elecpj-permission-origin-2175-20261212.md)
+  - [x] EL-12b 탐색·권한 — 실제 창의 외부 이동·새 창 차단, 허용 링크 전달과 네 권한의 요청/조회·하위 프레임 거부를 확인했다(E2175·E2178). [권한](docs/elecpj-permission-origin-2175-20261212.md) · [실제 창](docs/elecpj-navigation-permission-2178-20261212.md)
   - [ ] EL-12c 외부 접속 문서 — 로컬 서버 접속 외 외부 접속 기능(세 링크 프로토콜, EL-7 CDP/MCP 로컬 한정, E1703 LAN 이름 조회의 OS resolver 사용 — [기록](docs/elecpj-lan-name-external-access-1703-20261204.md))을 문서화. 완료 기준: 문서와 정적 감사.
 - [ ] **EL-13 문서·기술 도움말.** Netstorm.exe 외 실행 파일 여부·사용법, README 공통 상태(일괄 갱신 때). host판정의 TechnicalHelp2는 임의 외부 실행기 대신 앱 내부 기술 정보/도움말로 대체한다. 완료 기준: 기능·사용법·문서 갱신.
   - 완료: EL-13b elecpj README 현행화(E1722, 2026-12-05; 실제 `main/`·preload API·`src/*`·tools와 package 명령을 대조해 폴더 구조·빌드 명령·기능 경계 갱신, 현재 단계 줄은 이후 단위·README 최신화 때 갱신). [README](elecpj/README.md)
