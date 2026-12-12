@@ -735,12 +735,12 @@ public sealed class HostSessionDaisTests
         Assert.Equal(0.3f, handler(sid, 42, 0, 0.3f));
     }
 
-    /// <summary>Dais Damageable 피해 사건은 지면 충돌 본체를 거쳐 HP 본체에서 멈춘다.</summary>
-    /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가하고 2.034에서 지면 충돌 본체 결선으로 전진했다.
-    /// 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립과 RawCampaignSession.cpp 1557행의 MakeAssetGunImpactHooks 조립이다.
-    /// 피해 연쇄가 지면 충돌 본체를 지나 HP 본체 관문에 도달함을 고정한다. HP 예약 피해 분배는 후속에서 잇는다.</remarks>
+    /// <summary>Dais Damageable 피해 사건은 지면 충돌 본체를 거쳐 피해 분배 본체에서 멈춘다.</summary>
+    /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가하고 2.034에서 지면 충돌 본체 결선으로, 2.037에서 HP 분배 결선으로 전진했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립과 RawCampaignSession.cpp 1557행·1558~31행의 지면·HP 조립이다.
+    /// 피해 연쇄가 지면 충돌 본체와 HP 분배 갈고리를 지나 실제 피해 분배 본체 관문에 도달함을 고정한다. 분배 본체 설치는 적재 장면(건설·피해 사슬)에서 잇는다.</remarks>
     [Fact]
-    public void DaisDamageableDamageEventNeedsHitPointsBody()
+    public void DaisDamageableDamageEventNeedsDamageBindings()
     {
         (HostSession session, _) = BuildDaisScene();
         session.BuildGunImpactDevices((_, _) => { });
@@ -748,7 +748,7 @@ public sealed class HostSessionDaisTests
         RegularHandler? handler = session.PlayerProcesses.Regular();
         Assert.NotNull(handler);
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => handler(sid, 6699, 0, 0.7f));
-        Assert.Contains("HP", error.Message);
+        Assert.Contains("피해 분배", error.Message);
     }
 
     /// <summary>Dais Damageable 건설 사건은 abstract 표시가 없으면 0을 돌려준다.</summary>

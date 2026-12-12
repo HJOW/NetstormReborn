@@ -72,6 +72,30 @@ public sealed partial class RawCampaignHitBindings
     }
     /// <summary>불워크가 도달한 같은 실제 일반 피해의 bool 반환을 원문 DWORD0/1로 전달한다.</summary>
     private uint GeneralHit(int victim, int amount, uint owner, int attacker) => _generalDamage.Hit(victim, amount, owner, attacker) ? 1u : 0u;
+    /// <summary>예약 피해(가상98)의 실제 여섯 몸체를 호출자가 준 소유자 그대로 분배한다.</summary>
+    /// <param name="victim">피해자 부모 번호다.</param>
+    /// <param name="amount">피해량이다.</param>
+    /// <param name="owner">피해 원인의 현재 소유자 번호다(사건 count 상위 2바이트).</param>
+    /// <param name="attacker">피해 원인의 현재 부모 번호다. 모르면 0이다.</param>
+    /// <returns>살아 있으면 1, 파괴됐으면 0이다.</returns>
+    /// <remarks>2026-12-13 2.037에서 R4-4 잔여 연결 Dais 자산 HP 분배용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 1558~31행의 asset regular hitPoints 조립이다.
+    /// DamageResult의 가상표→주소 대응을 빌리되 소유자는 슬롯 조회가 아니라 호출자가 준 값을 그대로 쓴다.
+    /// 제단은 cpp 자산 경로에 없으나 DN 대응표에 있어 DamageResult와 같이 AltarHit으로 처리한다.</remarks>
+    public uint AssetHitResult(int victim, int amount, uint owner, int attacker)
+    {
+        if (attacker is < 0 or > 65535) throw new ArgumentOutOfRangeException(nameof(attacker), "예약 피해의 공격자 SID 범위 오류");
+        return Address(BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(victim))) switch
+        {
+            0x4add10 => _generalDamage.BaseHit(victim, amount, owner, attacker) ? 1u : 0u,
+            0x44c8e0 => GeneralHit(victim, amount, owner, attacker),
+            0x494380 => _priestDamage.Hit(victim, amount, owner, attacker) ? 1u : 0u,
+            0x4dba40 => RawSpecialDamage.Vortex(Pool, victim, amount, owner, attacker, _vortex) ? 1u : 0u,
+            0x48ef20 => RawBulwarkHit.Run(Pool, _types, victim, amount, owner, attacker, GeneralHit),
+            0x448b70 => AltarHit(victim, amount, owner, attacker),
+            _ => throw new InvalidOperationException("현재target+98의 실제 반환형 피해 장치 미연결"),
+        };
+    }
     /// <summary>현재 target VT 뒤 현재 source ownerBYTE를 읽어 실제 반환형 여섯 몸체를 선택한다.</summary>
     public uint DamageResult(int victim, int amount, int attacker)
     {

@@ -1,8 +1,10 @@
+using System.Buffers.Binary;
 using Netstorm.Assets;
 using Netstorm.Client;
 using Netstorm.Client.Host;
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
 
 namespace Netstorm.Client.Tests;
 
@@ -217,5 +219,41 @@ public sealed class HostSessionMissionFortBuilderTests
         BuildMotionChain(session, surface, types, definitions);
         session.BuildMissionFortBuilderDevices(BuilderDoubles(owner, definitions));
         hooks.Builder!();
+    }
+
+    /// <summary>Dais 부모 슬롯을 할당하고 가상표·타입을 채운다.</summary>
+    /// <param name="session">피해 사슬이 연결된 세션이다.</param>
+    /// <returns>채운 Dais 부모 번호다.</returns>
+    private static int PrepareDaisSid(HostSession session)
+    {
+        int sid = session.Pool.Allocate(SidAllocation.Client);
+        Span<byte> raw = session.Pool.AllocatedBytes(sid);
+        raw.Fill(0);
+        Put(raw, 0, 0x00507950u);
+        raw[RawSidPool.TypeOffset] = 165;
+        return sid;
+    }
+
+    /// <summary>값을 리틀 엔디언으로 슬롯에 쓴다.</summary>
+    /// <param name="bytes">대상 슬롯 바이트다.</param>
+    /// <param name="offset">쓰기 시작 위치다.</param>
+    /// <param name="value">쓸 값이다.</param>
+    private static void Put(Span<byte> bytes, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(bytes[offset..], value);
+
+    /// <summary>적재 사슬의 피해 분배는 Dais 지면 사건을 HP까지 처리한다.</summary>
+    /// <remarks>2026-12-13 2.037에서 R4-4 잔여 연결 Dais 자산 HP 분배용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 1558~31행의 asset regular hitPoints 조립이다.
+    /// 지면 충돌·HP 분배·일반 피격·파괴가 같은 세션 본체로 이어져 6699가 -1을 돌려줌을 고정한다.</remarks>
+    [Fact]
+    public void BuilderDamageChainHandlesDaisGroundEvent()
+    {
+        (HostSession session, ClientSurfaceGlobals surface, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, _) = BuildBuilderScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        BuildMotionChain(session, surface, types, definitions);
+        session.BuildGunImpactDevices((_, _) => { });
+        int sid = PrepareDaisSid(session);
+        RegularHandler? handler = session.PlayerProcesses.Regular();
+        Assert.NotNull(handler);
+        Assert.Equal(-1.0f, handler(sid, 6699, 0, 0.7f));
     }
 }
