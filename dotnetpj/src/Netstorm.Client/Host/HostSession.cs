@@ -3634,11 +3634,11 @@ public sealed partial class HostSession
         RawTempleRitual? ritual = null;
         var templeHooks = new TempleRitualHooks
         {
-            Create = (_, _) => throw new InvalidOperationException("Dais 의식 Rune 생성 미연결(R6)"),
-            SetHitPoints = (_, _) => throw new InvalidOperationException("Dais 의식 Rune HP 미연결(R6)"),
-            SetOwner = (_, _) => throw new InvalidOperationException("Dais 의식 Rune 소유자 미연결(R6)"),
-            Pop = (_, _, _, _) => throw new InvalidOperationException("Dais 의식 Rune 배치 미연결(R6)"),
-            PlayAt = (_, _, _, _) => throw new InvalidOperationException("Dais 의식 위치 음향 미연결(R6)"),
+            Create = (type, flags) => (_terrainFactory ?? throw new InvalidOperationException("Dais 의식 Rune 생성 공장 미연결(R6)")).Create(type, (SidAllocation)flags),
+            SetHitPoints = (sid, value) => RawSquidHitPoints.Set(Pool, sid, value),
+            SetOwner = (sid, owner) => (_islandOwner ?? throw new InvalidOperationException("Dais 의식 Rune 소유자 미연결(R6)")).Set(sid, owner),
+            Pop = (sid, x, y, flags) => TerrainPopObject(sid, x, y, flags),
+            PlayAt = (x, y, name, loop) => PlayDaisSoundAt(x, y, name, loop),
             ReserveShared = () => ReserveDaisRitual(),
             AddShared = (sid, @event, payload) => AddDaisRitual(sid, @event, payload),
             Count = sid => ritual!.Count(sid),
@@ -3686,7 +3686,7 @@ public sealed partial class HostSession
 
     /// <summary>실제 세션 신전 의식 본체를 빌려준다. Dais 정기 장치 연결 전에는 명시 오류다.</summary>
     /// <returns>같은 풀·해시·TYPE·프레임의 실제 의식 본체다.</returns>
-    /// <remarks>2026-11-25 1.034에서 WP-1 Cleanup 상위 설치용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3819행의 effects.cleanup.ritual이 쓰는 같은 templeRitual이다. Rune 생성·HP·소유자·배치·위치 음향 하위는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-25 1.034에서 WP-1 Cleanup 상위 설치용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3819행의 effects.cleanup.ritual이 쓰는 같은 templeRitual이다. 2026-12-13 2.022에서 Rune 생성·HP·소유자·배치·위치 음향을 실제 장치에 이었다.</remarks>
     public RawTempleRitual TempleRitual => _templeRitual ?? throw new InvalidOperationException("실제 세션 신전 의식 미연결");
 
     /// <summary>같은 세션 Dais 사운드 서비스의 위치 음향 장치다. 바인딩 전에는 null이며 실제 장면 소리 본체는 후속에서 잇는다.</summary>

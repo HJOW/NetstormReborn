@@ -62,6 +62,21 @@ public sealed class HostSessionDaisTests
         return sid;
     }
 
+    /// <summary>신전 부모 슬롯을 할당하고 가상표·타입·중앙 좌표를 채운다. 2.022에서 추가했다.</summary>
+    /// <param name="session">Dais 장치가 연결된 세션이다.</param>
+    /// <returns>채운 신전 부모 번호다.</returns>
+    private static int PrepareTempleSid(HostSession session)
+    {
+        int sid = session.Pool.Allocate(SidAllocation.Client);
+        Span<byte> raw = session.Pool.AllocatedBytes(sid);
+        raw.Fill(0);
+        Put(raw, 0, 0x005076B8u);
+        raw[RawSidPool.TypeOffset] = 165;
+        BinaryPrimitives.WriteSingleLittleEndian(raw[14..], 128f);
+        BinaryPrimitives.WriteSingleLittleEndian(raw[18..], 128f);
+        return sid;
+    }
+
     /// <summary>Dais 비정기 사건을 세션 처리기로 보내면 그대로 돌려준다.</summary>
     [Fact]
     public void DaisRegularRoutesNonRitualEventThroughSession()
@@ -655,5 +670,43 @@ public sealed class HostSessionDaisTests
         Assert.True(session.ReserveDaisRitual());
         session.AddDaisRitual(sid, 0x305, 0.7f);
         Assert.NotNull(session.PlayerProcesses.FindEvent(sid, 0x305));
+    }
+
+    /// <summary>신전 룬 생성은 실제 공장·HP·소유자·단계를 거쳐 룬 Pop 관문까지 도달한다.</summary>
+    /// <remarks>2026-12-13 2.022에서 R4-4남음2 Dais 제단 합성용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 20~30행의 temple 생성·HP·owner·Pop 조립이다.
+    /// 세션 신전 본체의 생성·HP·소유자·단계 갈고리가 같은 실제 장치로 이어짐을 고정한다.
+    /// Pop은 룬 가상 후처리 몸체 미복원(R4-4 남음1·룬 잔여)에서 멈추므로 후속에서 잇는다.</remarks>
+    [Fact]
+    public void TempleSpawnRuneReachesRunePopGate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int temple = PrepareTempleSid(session);
+        Assert.False(session.TempleRitual.HasAbstractRune(temple));
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TempleRitual.SpawnRune(temple));
+        Assert.Contains("가상 후처리 몸체 미복원", error.Message);
+    }
+
+    /// <summary>신전 0단계 의식은 실제 프레임 경로까지 도달하고 Unpop 관문에서 멈춘다.</summary>
+    /// <remarks>2026-12-13 2.022에서 R4-4남음2 Dais 제단 합성용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 20~30행의 temple 0단계 의식 조립이다.
+    /// 사제 의식 본체가 같은 실제 프레임 장치로 이어짐을 고정한다.
+    /// 위치 음향·0x307 예약은 Unpop 표시 몸체 미복원(R4-4 남음1) 뒤에 실제 종단 검증을 잇는다.</remarks>
+    [Fact]
+    public void TempleRitualModeZeroReachesFrameUnpopGate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        session.ConnectDaisRitualBodies();
+        int temple = PrepareTempleSid(session);
+        uint stage = session.TempleRitual.Stage(temple);
+        TempleRitualPoint point = session.TempleRitual.StagePoint(temple, stage);
+        int priest = session.Pool.Allocate(SidAllocation.Client);
+        Span<byte> raw = session.Pool.AllocatedBytes(priest);
+        raw.Fill(0);
+        raw[RawSidPool.TypeOffset] = 158;
+        BinaryPrimitives.WriteSingleLittleEndian(raw[14..], point.X);
+        BinaryPrimitives.WriteSingleLittleEndian(raw[18..], point.Y);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TempleRitual.Ritual(temple, priest, 0));
+        Assert.Contains("Unpop의 현재 파생 표시 갱신 미복원", error.Message);
     }
 }
