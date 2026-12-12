@@ -1,0 +1,557 @@
+{
+  "kind": "actual C++ main and netstorm.lib; read-only MCP SessionStateDump bridge only; OS time; three independent windows",
+  "node": "v26.13.0",
+  "exeSha256": "6481d2dd8688e2e5e0dd0ad10f65008b73e8fc7e8de5116389840897bb16d177",
+  "librarySha256": "32c4353227cb9c612dd9be2194825d71bf3bce37dbf05070c22a8e14739c318d",
+  "generatedMcpSha256": "f87e6e517bfa40ab1e9a173d0959c3f5bdfddde5b0e52bb8a962b48cf98c4992",
+  "sources": {
+    "cpppj/src/app/main.cpp": "36cf3226a7ec7bbf082d982c01560924656cfb05416cfbdebb5d148e541414cd",
+    "cpppj/src/app/McpServer.cpp": "3ee01439ab77c07f3f8a7edaeee48f039d5035877d446616dee5a24bc4a85b66",
+    "cpppj/src/client/SessionStateDump.cpp": "79e6bf7a61f3261528640590982e42bd7ba413fe9d0caab9f09d69d89bfeea62",
+    "cpppj/src/client/SessionStateDump.h": "9bc0bd0509bc8d67603d6b56f596edb4efb5999bf715c9e43d006e008c82f0dc",
+    "tools/cpp_lan_opponent.py": "a040f00126b336f0865caef59a41615255089a35bf99d7d13a7d539f973ce8e4",
+    "webpj/tools/session-dump-compare.mjs": "a93d6a8cd32c1eb2ae81ce8e5a8d5d6526d6c06679f359d6caec6e204c1bcdd5",
+    "webpj/www/assets/fort.js": "051759016eb04265413baa02ceaa477ee231b2b58d2cf5bf323094670ae746bb",
+    "elecpj/tools/analyze-three-initial.mjs": "785328c62118419d5fbc683d95177c2142e2c6b7eff81c93fd68ed2b38656264",
+    "elecpj/tools/lan-scene-oracle/CMakeLists.txt": "e5a59255ecd68a57bfada0ca39a749fdad4d132f1757d6a0dcb5f9437aa75480",
+    "elecpj/tools/capture-cpp-lan-scene.py": "0cc0148d16c4cb1e6cec53e2bafc469c4e52611658e7504f30bd260a6a7d6c28",
+    "elecpj/tools/finish-cpp-lan-scene.mjs": "238dc134a248126c694e9afe14bb913f0e2486eee2c6e83b0ba885ea7745af80"
+  },
+  "observations": [
+    {
+      "role": "host",
+      "sha256": "835c1a5857aa9cee8b979b78a7bd6ed6ac0596dd90dde314309393750bf0bcfc",
+      "bytes": 1166073,
+      "slots": 7245,
+      "pool": [
+        "32768",
+        "50",
+        "25523",
+        "15378",
+        "138",
+        "6730",
+        "5370af75d0de878b"
+      ],
+      "frame": [
+        "1769",
+        "4686422880581446533"
+      ],
+      "random": [
+        "4210870583",
+        "3131560599"
+      ],
+      "selectedAllocatedSlots": 7240,
+      "gzipSha256": "2d2e6774b34fd550149d3c7243c7bdbc3e2c085f92ff83f71efcf0ebd171e608"
+    },
+    {
+      "role": "peer",
+      "sha256": "2bef23e94abe36fa6e79071fece7443516cb73e71b56fead8b02d2cdeed97756",
+      "bytes": 1166075,
+      "slots": 7245,
+      "pool": [
+        "32768",
+        "50",
+        "25901",
+        "15000",
+        "138",
+        "6730",
+        "e0e42e2b246c3897"
+      ],
+      "frame": [
+        "1035",
+        "4686422910096461791"
+      ],
+      "random": [
+        "1314814744",
+        "2586735106"
+      ],
+      "selectedAllocatedSlots": 7240,
+      "gzipSha256": "a8db3a2577c63e3feff6e19abbba761394fdb982ac10b52ceb6c492fe4cf1686"
+    },
+    {
+      "role": "remote",
+      "sha256": "da6f9453de51a03cd90b3afa28368fc4bb544468537198e6fbad3219cf39b4f4",
+      "bytes": 1166083,
+      "slots": 7245,
+      "pool": [
+        "32768",
+        "50",
+        "25901",
+        "15000",
+        "138",
+        "6730",
+        "2e8d6fc605e84019"
+      ],
+      "frame": [
+        "313",
+        "4686422932980047544"
+      ],
+      "random": [
+        "3949404019",
+        "852522860"
+      ],
+      "selectedAllocatedSlots": 7240,
+      "gzipSha256": "078723c87f3f6051dbe1a6456ded7edb4aaefd728d3a4935d4d058b933702124"
+    }
+  ],
+  "fortFiles": [
+    {
+      "role": "host",
+      "path": "extracted\\e2193-cpp-three-initial\\host\\UserData\\CustomMaps\\D\\SceneHost.fort",
+      "sha256": "0a3f008c3abd09d46308e05945d6c7ccd4b7a7aacf37046a52da5a1364c8b34b",
+      "bytes": 1336,
+      "flag": 0,
+      "trailingBytes": 5,
+      "sections": [
+        {
+          "name": "Subscriber",
+          "bytes": 15
+        },
+        {
+          "name": "State",
+          "bytes": 28
+        },
+        {
+          "name": "Mission",
+          "bytes": 0
+        },
+        {
+          "name": "CoreData",
+          "bytes": 276
+        },
+        {
+          "name": "Chaff",
+          "bytes": 769
+        },
+        {
+          "name": "Badges",
+          "bytes": 1
+        },
+        {
+          "name": "Territory",
+          "bytes": 120
+        },
+        {
+          "name": "TypeNames",
+          "bytes": 0
+        },
+        {
+          "name": "CompressedData",
+          "bytes": 0
+        },
+        {
+          "name": "Technology",
+          "bytes": 10
+        },
+        {
+          "name": "Money",
+          "bytes": 4
+        },
+        {
+          "name": "Deck",
+          "bytes": 1,
+          "hex": "00"
+        },
+        {
+          "name": "Reserved2",
+          "bytes": 0
+        },
+        {
+          "name": "Reserved3",
+          "bytes": 0
+        },
+        {
+          "name": "Reserved4",
+          "bytes": 0
+        },
+        {
+          "name": "Terr00",
+          "bytes": 16
+        },
+        {
+          "name": "Terr01",
+          "bytes": 1
+        },
+        {
+          "name": "Terr02",
+          "bytes": 1
+        },
+        {
+          "name": "Terr03",
+          "bytes": 1
+        },
+        {
+          "name": "Terr04",
+          "bytes": 1
+        },
+        {
+          "name": "Terr05",
+          "bytes": 1
+        },
+        {
+          "name": "Terr06",
+          "bytes": 1
+        },
+        {
+          "name": "Terr07",
+          "bytes": 1
+        },
+        {
+          "name": "Terr08",
+          "bytes": 1
+        },
+        {
+          "name": "Terr09",
+          "bytes": 1
+        },
+        {
+          "name": "Terr10",
+          "bytes": 1
+        },
+        {
+          "name": "Terr11",
+          "bytes": 1
+        },
+        {
+          "name": "Terr12",
+          "bytes": 1
+        },
+        {
+          "name": "Terr13",
+          "bytes": 1
+        },
+        {
+          "name": "Terr14",
+          "bytes": 1
+        },
+        {
+          "name": "Terr15",
+          "bytes": 1
+        },
+        {
+          "name": "Terr16",
+          "bytes": 1
+        },
+        {
+          "name": "Terr17",
+          "bytes": 1
+        },
+        {
+          "name": "Terr18",
+          "bytes": 1
+        },
+        {
+          "name": "Terr19",
+          "bytes": 1
+        }
+      ]
+    },
+    {
+      "role": "peer",
+      "path": "extracted\\e2193-cpp-three-initial\\peer\\UserData\\CustomMaps\\D\\ScenePeer.fort",
+      "sha256": "1943d4ccce1c7adbb1ca390dc0804cc3e0da8ee81b31415a50115983c5cfdc10",
+      "bytes": 1336,
+      "flag": 0,
+      "trailingBytes": 5,
+      "sections": [
+        {
+          "name": "Subscriber",
+          "bytes": 15
+        },
+        {
+          "name": "State",
+          "bytes": 28
+        },
+        {
+          "name": "Mission",
+          "bytes": 0
+        },
+        {
+          "name": "CoreData",
+          "bytes": 276
+        },
+        {
+          "name": "Chaff",
+          "bytes": 769
+        },
+        {
+          "name": "Badges",
+          "bytes": 1
+        },
+        {
+          "name": "Territory",
+          "bytes": 120
+        },
+        {
+          "name": "TypeNames",
+          "bytes": 0
+        },
+        {
+          "name": "CompressedData",
+          "bytes": 0
+        },
+        {
+          "name": "Technology",
+          "bytes": 10
+        },
+        {
+          "name": "Money",
+          "bytes": 4
+        },
+        {
+          "name": "Deck",
+          "bytes": 1,
+          "hex": "00"
+        },
+        {
+          "name": "Reserved2",
+          "bytes": 0
+        },
+        {
+          "name": "Reserved3",
+          "bytes": 0
+        },
+        {
+          "name": "Reserved4",
+          "bytes": 0
+        },
+        {
+          "name": "Terr00",
+          "bytes": 16
+        },
+        {
+          "name": "Terr01",
+          "bytes": 1
+        },
+        {
+          "name": "Terr02",
+          "bytes": 1
+        },
+        {
+          "name": "Terr03",
+          "bytes": 1
+        },
+        {
+          "name": "Terr04",
+          "bytes": 1
+        },
+        {
+          "name": "Terr05",
+          "bytes": 1
+        },
+        {
+          "name": "Terr06",
+          "bytes": 1
+        },
+        {
+          "name": "Terr07",
+          "bytes": 1
+        },
+        {
+          "name": "Terr08",
+          "bytes": 1
+        },
+        {
+          "name": "Terr09",
+          "bytes": 1
+        },
+        {
+          "name": "Terr10",
+          "bytes": 1
+        },
+        {
+          "name": "Terr11",
+          "bytes": 1
+        },
+        {
+          "name": "Terr12",
+          "bytes": 1
+        },
+        {
+          "name": "Terr13",
+          "bytes": 1
+        },
+        {
+          "name": "Terr14",
+          "bytes": 1
+        },
+        {
+          "name": "Terr15",
+          "bytes": 1
+        },
+        {
+          "name": "Terr16",
+          "bytes": 1
+        },
+        {
+          "name": "Terr17",
+          "bytes": 1
+        },
+        {
+          "name": "Terr18",
+          "bytes": 1
+        },
+        {
+          "name": "Terr19",
+          "bytes": 1
+        }
+      ]
+    },
+    {
+      "role": "remote",
+      "path": "extracted\\e2193-cpp-three-initial\\remote\\UserData\\CustomMaps\\D\\SceneRemote.fort",
+      "sha256": "0a7dfc3210d951a60053b6f13b255c4633115486c278999e225bd726bbc5cba0",
+      "bytes": 1338,
+      "flag": 0,
+      "trailingBytes": 5,
+      "sections": [
+        {
+          "name": "Subscriber",
+          "bytes": 17
+        },
+        {
+          "name": "State",
+          "bytes": 28
+        },
+        {
+          "name": "Mission",
+          "bytes": 0
+        },
+        {
+          "name": "CoreData",
+          "bytes": 276
+        },
+        {
+          "name": "Chaff",
+          "bytes": 769
+        },
+        {
+          "name": "Badges",
+          "bytes": 1
+        },
+        {
+          "name": "Territory",
+          "bytes": 120
+        },
+        {
+          "name": "TypeNames",
+          "bytes": 0
+        },
+        {
+          "name": "CompressedData",
+          "bytes": 0
+        },
+        {
+          "name": "Technology",
+          "bytes": 10
+        },
+        {
+          "name": "Money",
+          "bytes": 4
+        },
+        {
+          "name": "Deck",
+          "bytes": 1,
+          "hex": "00"
+        },
+        {
+          "name": "Reserved2",
+          "bytes": 0
+        },
+        {
+          "name": "Reserved3",
+          "bytes": 0
+        },
+        {
+          "name": "Reserved4",
+          "bytes": 0
+        },
+        {
+          "name": "Terr00",
+          "bytes": 16
+        },
+        {
+          "name": "Terr01",
+          "bytes": 1
+        },
+        {
+          "name": "Terr02",
+          "bytes": 1
+        },
+        {
+          "name": "Terr03",
+          "bytes": 1
+        },
+        {
+          "name": "Terr04",
+          "bytes": 1
+        },
+        {
+          "name": "Terr05",
+          "bytes": 1
+        },
+        {
+          "name": "Terr06",
+          "bytes": 1
+        },
+        {
+          "name": "Terr07",
+          "bytes": 1
+        },
+        {
+          "name": "Terr08",
+          "bytes": 1
+        },
+        {
+          "name": "Terr09",
+          "bytes": 1
+        },
+        {
+          "name": "Terr10",
+          "bytes": 1
+        },
+        {
+          "name": "Terr11",
+          "bytes": 1
+        },
+        {
+          "name": "Terr12",
+          "bytes": 1
+        },
+        {
+          "name": "Terr13",
+          "bytes": 1
+        },
+        {
+          "name": "Terr14",
+          "bytes": 1
+        },
+        {
+          "name": "Terr15",
+          "bytes": 1
+        },
+        {
+          "name": "Terr16",
+          "bytes": 1
+        },
+        {
+          "name": "Terr17",
+          "bytes": 1
+        },
+        {
+          "name": "Terr18",
+          "bytes": 1
+        },
+        {
+          "name": "Terr19",
+          "bytes": 1
+        }
+      ]
+    }
+  ],
+  "exitCodes": {
+    "host": 0,
+    "peer": 0,
+    "remote": 0
+  }
+}

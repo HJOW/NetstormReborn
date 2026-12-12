@@ -3278,3 +3278,10 @@ elecpj/tests/fixtures/nb14-generated-multiplayer.fort -text
 
 # 공식 CPU FSR 상수의 관측 바이트와 해시를 체크아웃 간에 보존한다.
 elecpj/tests/fixtures/fsr-easu-cpu-e2192.tsv text eol=lf
+
+# 실제 C++ LAN 장면과 자연 저장 Fort는 원래 압축/바이너리 바이트를 보존한다.
+elecpj/tests/fixtures/cpp-lan-scene-e2193/*.gz -text
+elecpj/tests/fixtures/cpp-lan-scene-e2193/*.fort -text
+elecpj/tests/fixtures/cpp-lan-scene-e2193/*.dat* -text
+elecpj/tests/fixtures/cpp-lan-scene-e2193/*.cfg -text
+elecpj/tests/fixtures/cpp-lan-scene-e2193/*.json text eol=lf

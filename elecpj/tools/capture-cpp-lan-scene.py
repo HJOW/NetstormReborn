@@ -1,0 +1,158 @@
+"""실제 C++ 세 Client의 로비·전투와 전체 Session을 읽기 전용 MCP로 수집한다.
+
+사용: python -X utf8 elecpj/tools/capture-cpp-lan-scene.py --exe <관측용 Netstorm.exe>
+      --game <게임 자료> --output <extracted 안 새 폴더>
+게임 창 세 개를 실행하므로 AGENTS.md의 실행 확인/호스트 예외 규칙을 적용한다.
+"""
+import argparse
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import socket
+import subprocess
+import sys
+import threading
+
+# 검증된 공통 MCP 입출력·종료/실패 수집만 재사용하며 기존 도구는 수정하지 않는다.
+REPOSITORY = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPOSITORY / "tools"))
+from cpp_lan_opponent import Peer, battle_ready  # noqa: E402
+
+
+class ScenePeer(Peer):
+    """원본 봇의 MCP 장치를 빌리되 세 고유 참가자와 격리된 새 사용자 루트를 선택한다."""
+
+    def __init__(self, exe, game, output, index, lobby_port, game_port):
+        """성공 상태를 주입하지 않고 실제 프로그램 인수·설정만 준비해 실행한다."""
+        self.role = ("host", "peer", "remote")[index]  # 이 실행만 소유한 관측/PID의 역할이다.
+        self.output = output / self.role  # 다른 채팅·이전 결과의 파일은 열지 않는다.
+        self.output.mkdir()
+        self.user = self.output / "UserData"  # 실제 사용자 Saved Games와 분리한다.
+        self.name = ("SceneHost", "ScenePeer", "SceneRemote")[index]  # 실제 이름 입력창으로 전달한다.
+        self.game_port, self.simulconnect = game_port, None  # 원본 기본 동시 접속 옵션은 유지한다.
+        self.next_id, self.exit_code, self.mod_probe = 0, None, None  # 상속한 MCP 수명 장치의 초기 상태다.
+        self.replies, self.transcript = queue.Queue(), []  # 실제 응답·관측 기록이며 결과값을 생성하지 않는다.
+        settings = (f"SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;tracelevel=1;"
+                    f"lanLobbyPort={lobby_port};gameServerPort={game_port};lanServerAddress=127.0.0.1;"
+                    f"registeredSubId={0x610001 + index};lastMultiplayerFort={self.name}")  # 세 고유 ID/새 Fort를 선택한다.
+        command = [str(exe), "--run", str(game), "--mcp", "--window", "--no-audio", "--set", settings]  # 실제 OS 시계·정상 전투 입력만 쓴다.
+        self.stderr = (self.output / "stderr.log").open("wb")  # stdio MCP와 게임 진단을 분리한다.
+        self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.stderr,
+                                        env=dict(os.environ, NETSTORM_USER_DATA=str(self.user)),
+                                        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+        self.reader = threading.Thread(target=self._read, daemon=True)  # 큰 전체 덤프도 같은 JSON 경계로 읽는다.
+        self.reader.start()
+
+    def prepare(self):
+        """세 참가자의 실제 이름·Fort와 Host/Join 메뉴 입력을 수행한다."""
+        self.request("initialize", dict(protocolVersion="2025-06-18", capabilities={}, clientInfo=dict(name="cpp-lan-scene", version="1")))
+        tools = self.request("tools/list")["tools"]  # 관측 실행본인지 확인한 뒤 전체 덤프를 요청한다.
+        if sum(item["name"] == "netstorm_session_dump" for item in tools) != 1:
+            raise RuntimeError("읽기 전용 Session 관측 도구가 정확히 하나 필요합니다")
+        self.wait(lambda text: "phase\t0\n" in text, "메인 메뉴")
+        self.action("click", "Multiplayer", 30)
+        self.action("text", self.name)
+        self.action("click", "screen:480,420", 15)
+        self.observe("fort")
+        self.action("click", "screen:40,746")
+        self.action("click", "Host Local Battle" if self.role == "host" else "Join Local Battle", 12)
+
+    def capture(self, label):
+        """현재 전체 50바이트 슬롯과 원래 보고·화면을 바꾸지 않고 저장한다."""
+        self.observe(label)
+        text = self.call("netstorm_session_dump")["content"][0]["text"]  # 기존 제품 SessionStateDump만 호출한다.
+        lines = [line.split("\t") for line in text.splitlines()]  # 판번호·물리 폭을 독립 검증한다.
+        if lines[0] != ["netstorm_session_dump", "1"] or ["world", "1"] not in lines:
+            raise RuntimeError("실제 전투 Session 전체 덤프가 아닙니다")
+        pool = next(row for row in lines if row[0] == "pool")  # 원문 풀 메타를 문자열 그대로 남긴다.
+        slots = [row for row in lines if row[0] == "slot"]  # free를 제외한 원문 전체 슬롯이다.
+        if int(pool[2]) != 50 or any(len(bytes.fromhex(row[2])) != 50 for row in slots):
+            raise RuntimeError("PATCH 10.78의 실제 50바이트 물리가 아닙니다")
+        data = text.encode("utf8")  # gzip 앞 실제 TSV의 해시를 보존한다.
+        with (self.output / (label + ".session.tsv.gz")).open("xb") as target:
+            target.write(gzip.compress(data, mtime=0))
+        return dict(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data), slots=len(slots), pool=pool[1:],
+                    frame=next(row[1:] for row in lines if row[0] == "frame"),
+                    random=next(row[1:] for row in lines if row[0] == "random"))
+
+
+def choose_ports(count):
+    """같은 PC의 TCP/UDP 양쪽에서 비어 있는 서로 다른 로컬 포트를 선택한다."""
+    held, ports = [], []  # 전부 선택할 때까지 예약해 이 호출 안의 중복을 막는다.
+    try:
+        # 필요한 로비·게임 포트만 OS에 요청한다. 이미 점유된 다른 프로세스는 건드리지 않는다.
+        while len(ports) < count:
+            tcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)  # 실제 TCP 예약 소켓이다.
+            tcp.bind(("127.0.0.1", 0))
+            port = tcp.getsockname()[1]  # OS가 선택한 현재 포트다.
+            udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # 같은 번호의 UDP 점유도 확인한다.
+            try:
+                udp.bind(("127.0.0.1", port))
+            except OSError:
+                tcp.close()
+                udp.close()
+                continue
+            held.extend((tcp, udp))
+            ports.append(port)
+        return ports
+    finally:
+        # 실제 제품 listener를 만들기 전에 이 도구의 예약만 반납한다.
+        for handle in held:
+            handle.close()
+
+
+def main():
+    """실제 로비 Start·Ready·전체 관측·정상 종료를 실행하고 모든 실패도 기록한다."""
+    parser = argparse.ArgumentParser(description=__doc__)  # 명시한 실행본/자료와 새 결과 경로만 받는다.
+    parser.add_argument("--exe", type=Path, required=True)
+    parser.add_argument("--game", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    args.exe, args.game, args.output = args.exe.resolve(strict=True), args.game.resolve(strict=True), args.output.resolve()
+    allowed = (REPOSITORY / "extracted").resolve()  # 사용자 저장소·이전 결과 밖 새 작업 루트만 허용한다.
+    if not args.output.is_relative_to(allowed) or args.output == allowed:
+        parser.error("결과는 저장소 extracted 하위의 새 폴더여야 합니다")
+    args.output.mkdir(parents=True, exist_ok=False)
+    ports, peers = choose_ports(4), []  # 새 소켓 번호와 이 호출이 소유한 프로세스 목록이다.
+    result = dict(passed=False, exeSha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(), ports=ports, clients=[])
+    try:
+        # 각 Client의 일반 메뉴와 원래 로비 경로를 순서대로 준비한다.
+        for index in range(3):
+            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1])
+            peers.append(peer)
+            peer.prepare()
+        # 실제로 수신한 세 이름이 각 로비 명단에 모두 있어야 Start를 누른다.
+        for peer in peers:
+            peer.wait(lambda text: all(side.name in text for side in peers), "실제 세 참가자 로비 명단")
+            peer.observe("roster")
+        peers[0].action("click", "Start Battle", 10)
+        # 각 Client의 원래 로그인 완료를 기다린 뒤 현재 장면 전체를 읽는다.
+        for peer in peers:
+            peer.wait(battle_ready, "실제 전투14·PlayerKnown", seconds=60)
+            result["clients"].append(dict(role=peer.role, begin=peer.capture("begin")))
+        # 원문 프레임으로 조금 더 기다린 별도 시점도 관측하며 같은 시각이라고 가정하지 않는다.
+        for peer, row in zip(peers, result["clients"]):
+            peer.call("netstorm_wait_frames", frames=30)
+            row["settled"] = peer.capture("settled")
+        result["passed"] = True
+    except Exception as error:
+        result["failure"] = repr(error)
+    finally:
+        # 같은 호출에서 생성한 PID만 정상 종료를 우선하며 최종 코드를 기록한다.
+        for peer in reversed(peers):
+            try:
+                peer.close()
+            except Exception as error:
+                result.setdefault("closeErrors", []).append(dict(role=peer.role, error=repr(error)))
+        result["exitCodes"] = {peer.role: peer.exit_code for peer in peers}
+        result["passed"] = result["passed"] and len(peers) == 3 and all(peer.exit_code == 0 for peer in peers) and not result.get("closeErrors")
+        (args.output / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+        print(json.dumps(result, ensure_ascii=False))
+    return 0 if result["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

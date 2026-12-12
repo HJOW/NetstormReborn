@@ -1,0 +1,241 @@
+{
+  "kind": "Actual C++ three-client LAN scene; independent live OS clocks, sequential MCP snapshots; not a same-input JS oracle",
+  "host": "HJOW-Athlon",
+  "files": {
+    "host.session.tsv.gz": "2d2e6774b34fd550149d3c7243c7bdbc3e2c085f92ff83f71efcf0ebd171e608",
+    "host.fort": "0a3f008c3abd09d46308e05945d6c7ccd4b7a7aacf37046a52da5a1364c8b34b",
+    "peer.session.tsv.gz": "a8db3a2577c63e3feff6e19abbba761394fdb982ac10b52ceb6c492fe4cf1686",
+    "peer.fort": "1943d4ccce1c7adbb1ca390dc0804cc3e0da8ee81b31415a50115983c5cfdc10",
+    "remote.session.tsv.gz": "078723c87f3f6051dbe1a6456ded7edb4aaefd728d3a4935d4d058b933702124",
+    "remote.fort": "0a7dfc3210d951a60053b6f13b255c4633115486c278999e225bd726bbc5cba0",
+    "pools.json.gz": "293618f4ef661059fc670dc18cf9f804aee53fe891c19bc150e53e46b4345154",
+    "summary.json": "a6c747a8a5f46b1222f0905b89b520bd7ad0a3526d3d1dc36dea61f9b7319e50",
+    "evidence.json": "c8cfd210973622ef634d6a899e4e352e2b3995e12d79afc9abbcfca8d65e1b32",
+    "host.state.dat": "0c7ef5749dda4ffceeeea6ff8f29bb3bba9b629468aefd8177ef66f1867bf381",
+    "host.state.dat.lan": "22d054c1df28724eca5989461db4a087125e27ade1ae4ef309e3dcaa8ffdfb0e",
+    "host.options.cfg": "d163666febb8c9110423b9323e87f8be34adc3eeb168eabc1d3bc9ce56f6a643",
+    "peer.state.dat": "7b51ac2a03b4b43bf22456d653df22d674ee638ee366c6682d98f0c0c6905dfd",
+    "peer.state.dat.lan": "b7229f0bd2da8563c4f78fc621683fac221aec9a9e643a08923701eec4a8d215",
+    "peer.options.cfg": "51cd44125126b1ad0476fab1d1e702affb2f004321f25cf117f7c959df75e516",
+    "remote.state.dat": "c9ac244c0d9ce1a5cb41170a1c1b28ef80866a9c10851d7fc886008bfd5ed435",
+    "remote.state.dat.lan": "d7bdba817963d1c9ff392e876815b3839ad66e49de98136b2ed42aa640f01e30",
+    "remote.options.cfg": "7d0d6b89b498163658479ebf80743748b741b6ba6e5b6b18ee5f9ca29d25b467"
+  },
+  "captureResult": {
+    "passed": true,
+    "exeSha256": "6481d2dd8688e2e5e0dd0ad10f65008b73e8fc7e8de5116389840897bb16d177",
+    "ports": [
+      60492,
+      60493,
+      60494,
+      60495
+    ],
+    "clients": [
+      {
+        "role": "host",
+        "begin": {
+          "sha256": "e3bd1c2a627235563c5ee56acf8a31e622e76126cb912b8af57b9d9b0cbd76e5",
+          "bytes": 817544,
+          "slots": 5066,
+          "pool": [
+            "32768",
+            "50",
+            "27702",
+            "15002",
+            "17",
+            "5048",
+            "d4b12a3a477634e1"
+          ],
+          "frame": [
+            "1682",
+            "4686422814438950175"
+          ],
+          "random": [
+            "1515121336",
+            "438333030"
+          ]
+        },
+        "settled": {
+          "sha256": "835c1a5857aa9cee8b979b78a7bd6ed6ac0596dd90dde314309393750bf0bcfc",
+          "bytes": 1166073,
+          "slots": 7245,
+          "pool": [
+            "32768",
+            "50",
+            "25523",
+            "15378",
+            "138",
+            "6730",
+            "5370af75d0de878b"
+          ],
+          "frame": [
+            "1769",
+            "4686422880581446533"
+          ],
+          "random": [
+            "4210870583",
+            "3131560599"
+          ]
+        }
+      },
+      {
+        "role": "peer",
+        "begin": {
+          "sha256": "ba30b78d0fd7e6b33fa3be244b5eecf44449dc36f7b340ad63003ef19025cb01",
+          "bytes": 1088644,
+          "slots": 6760,
+          "pool": [
+            "32768",
+            "50",
+            "26014",
+            "15000",
+            "25",
+            "6730",
+            "3a1a861c75f14f5a"
+          ],
+          "frame": [
+            "953",
+            "4686422843610368049"
+          ],
+          "random": [
+            "328674144",
+            "3120809592"
+          ]
+        },
+        "settled": {
+          "sha256": "2bef23e94abe36fa6e79071fece7443516cb73e71b56fead8b02d2cdeed97756",
+          "bytes": 1166075,
+          "slots": 7245,
+          "pool": [
+            "32768",
+            "50",
+            "25901",
+            "15000",
+            "138",
+            "6730",
+            "e0e42e2b246c3897"
+          ],
+          "frame": [
+            "1035",
+            "4686422910096461791"
+          ],
+          "random": [
+            "1314814744",
+            "2586735106"
+          ]
+        }
+      },
+      {
+        "role": "remote",
+        "begin": {
+          "sha256": "7c374875a717411d54d5ac4ca839b4725d2a079b75f8b63cce0b513d20b49643",
+          "bytes": 1088653,
+          "slots": 6760,
+          "pool": [
+            "32768",
+            "50",
+            "26014",
+            "15000",
+            "25",
+            "6730",
+            "60dee9f43f03f9e"
+          ],
+          "frame": [
+            "195",
+            "4686422853265454531"
+          ],
+          "random": [
+            "2658693587",
+            "297904680"
+          ]
+        },
+        "settled": {
+          "sha256": "da6f9453de51a03cd90b3afa28368fc4bb544468537198e6fbad3219cf39b4f4",
+          "bytes": 1166083,
+          "slots": 7245,
+          "pool": [
+            "32768",
+            "50",
+            "25901",
+            "15000",
+            "138",
+            "6730",
+            "2e8d6fc605e84019"
+          ],
+          "frame": [
+            "313",
+            "4686422932980047544"
+          ],
+          "random": [
+            "3949404019",
+            "852522860"
+          ]
+        }
+      }
+    ],
+    "exitCodes": {
+      "host": 0,
+      "peer": 0,
+      "remote": 0
+    }
+  },
+  "uiObservations": {
+    "host": {
+      "begin": {
+        "sha256": "52104cc3d6813dcd4598202068890e7b4192c6eab861887c2ea80e124b319185",
+        "rows": [
+          "raw_mission_loading\t936\t868\t1003\t0\t354\t299\t754\t469",
+          "world\t5050\t0",
+          "raw_input\t0\t0\t14\t14",
+          "raw_session\t1\t1"
+        ]
+      },
+      "settled": {
+        "sha256": "8e8ba9a429eaace5ed614e31cb802ac5b9306f7f8b1f0a98fc915ca1180d1a83",
+        "rows": [
+          "world\t7182\t0",
+          "raw_input\t0\t0\t14\t30",
+          "raw_session\t1\t1"
+        ]
+      }
+    },
+    "peer": {
+      "begin": {
+        "sha256": "3b573a2be928d2ad08903de73e27b6a6fbd2a98786d9dd028fbd6c1ea0e36f49",
+        "rows": [
+          "raw_mission_loading\t1289\t1185\t1356\t0\t354\t299\t754\t469",
+          "world\t6736\t0",
+          "raw_input\t0\t0\t14\t30",
+          "raw_session\t2\t1"
+        ]
+      },
+      "settled": {
+        "sha256": "8196f76ece743f639e88c30e31aa1a286c744d152ddb26f58b28cee8532381e4",
+        "rows": [
+          "world\t7182\t0",
+          "raw_input\t0\t0\t14\t110",
+          "raw_session\t2\t1"
+        ]
+      }
+    },
+    "remote": {
+      "begin": {
+        "sha256": "b1520e7b489a2f6db03700a89e273994241c7d8d38d6586fce053f11f4504bc2",
+        "rows": [
+          "raw_mission_loading\t1278\t1175\t1553\t0\t354\t299\t754\t469",
+          "world\t6736\t0",
+          "raw_input\t0\t0\t14\t29",
+          "raw_session\t3\t1"
+        ]
+      },
+      "settled": {
+        "sha256": "be030c5955c240a2657cb80f9ce954ee6edf621945a5aa03916f6c19779945fd",
+        "rows": [
+          "world\t7182\t0",
+          "raw_input\t0\t0\t14\t109",
+          "raw_session\t3\t1"
+        ]
+      }
+    }
+  }
+}
