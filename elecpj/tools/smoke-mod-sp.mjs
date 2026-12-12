@@ -15,7 +15,7 @@ const web = process.argv.includes('--web'), empty = process.argv.includes('--emp
 const output = path.resolve(process.argv.slice(2).find(value => !value.startsWith('--')) || path.join(root, 'out', `mod-sp-${Date.now()}`));
 const require = createRequire(path.join(root, '../webpj/package.json'));
 const { chromium, _electron: electron } = require('playwright');
-const report = { web, empty, output, errors: [], consoleErrors: [], warnings: [], logs: [], samples: [] };
+const report = { web, empty, output, errors: [], consoleErrors: [], warnings: [], cspViolations: [], logs: [], samples: [] };
 // 이 도구가 만든 앱/서버만 반납한다.
 let application, browser, server, page;
 fs.mkdirSync(output, { recursive: true });
@@ -45,7 +45,9 @@ try {
     }
     page.setDefaultTimeout(120000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
-    page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); if (message.type() === 'warning') report.warnings.push(message.text()); if (message.text().includes('[mod:')) report.logs.push(message.text()); });
+    page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); if (message.type() === 'warning') report.warnings.push(message.text()); if (message.text().startsWith('[CSP] ')) report.cspViolations.push(message.text()); if (message.text().includes('[mod:')) report.logs.push(message.text()); });
+    // 최상위와 모드 프레임에 실제 CSP 위반이 발생하면 그 지시어와 차단 주소를 기록한다.
+    await page.addInitScript(() => window.addEventListener('securitypolicyviolation', event => console.warn('[CSP] ' + event.effectiveDirective + ' ' + event.blockedURI)));
     const base = web ? 'http://localhost:9803/debug.html' : 'netstorm-app://game/index.html';
     await page.goto(`${base}?mute&lang=en&aspect=4:3&title=0`);
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
@@ -112,7 +114,7 @@ try {
     await page.evaluate(() => window.netstorm._leaveCampaignMission());
     await page.evaluate(() => window.netstorm._mods.whenIdle());
     if (!empty) assert.ok(report.logs.some(value => value.includes('sp-end')));
-    assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); report.ok = true;
+    assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.cspViolations, []); report.ok = true;
 } catch (error) {
     report.ok = false; report.failure = error.stack ?? String(error); process.exitCode = 1;
     if (page && !page.isClosed()) report.failureState = await page.evaluate(() => ({ state: window.netstorm?.state, modes: window.netstorm?._mods?.store.list() })).catch(() => null);
