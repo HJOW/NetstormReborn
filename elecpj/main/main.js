@@ -151,10 +151,6 @@ const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await pr
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
-// 렌더러가 요청할 때 허용하는 권한 이름이다. 전체화면·포인터 잠금·채팅 복사/붙여넣기만 허용하고 나머지(카메라·위치 등)는 거부한다.
-// 실제 필요 목록은 EL-1 실행 검증에서 확정한다. (2026-12-01 WB04-E1506)
-const ALLOWED_PERMISSIONS = new Set(['fullscreen', 'pointerLock', 'clipboard-read', 'clipboard-sanitized-write']);
-
 // 앱 전용 주소 체계를 표준·보안 출처로 등록한다. app 준비 전에 한 번만 불러야 한다(Electron 규칙). (2026-12-01 WB04-E1506)
 protocol.registerSchemesAsPrivileged([{ scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
@@ -181,7 +177,9 @@ function registerAppProtocol(roots) {
 
 // 렌더러의 권한 요청을 허용 목록으로 판정한다. (2026-12-01 WB04-E1506)
 function registerPermissionPolicy() {
-    session.defaultSession.setPermissionRequestHandler((contents, permission, callback) => callback(ALLOWED_PERMISSIONS.has(permission)));
+    const policy = require('./permission-policy.js').makePermissionPolicy(() => mainWindow); // 현재 창과 실제 요청 프레임을 매번 확인한다.
+    session.defaultSession.setPermissionCheckHandler(policy.check);
+    session.defaultSession.setPermissionRequestHandler(policy.request);
     session.defaultSession.on('will-download', makeDownloadHandler({ root: USER_DATA_ROOT, isTrusted: (contents) => Boolean(contents && isAppUrl(contents.getURL())), onError: (error) => errorLog.record('error', 'capture', '캡처 파일 저장 실패', { error }) }));
 }
 
