@@ -58,20 +58,22 @@ function configuration(bytes) {
     return config;
 }
 
-// SCREENW/SCREENH는 CPP Config의 부호 있는 정수 읽기와 같은 문법으로 해독하고 미지원 출력을 정규화한다.
-export function readDisplayOptions(bytes) {
+// SCREENW/SCREENH는 CPP 정수 문법으로 읽는다. 업스케일 허용은 호출자가 명시한 경우에만 적용한다.
+export function readDisplayOptions(bytes, upscale = false) {
+    if (typeof upscale !== 'boolean') throw new TypeError('업스케일 해상도 허용은 불리언이어야 합니다.');
     const config = configuration(bytes);
     // CPP ReadInt와 같은32비트 해석이며 없는 축은 최초 기본 크기를 유지한다.
     const integer = (key, fallback) => { const raw = config.getRaw(key); return raw === null ? fallback : configParseLong(raw); };
-    try { return normalizeResolution(integer('SCREENW', 1024), integer('SCREENH', 768)); }
+    try { return normalizeResolution(integer('SCREENW', 1024), integer('SCREENH', 768), upscale); }
     finally { config.dispose(); }
 }
 
-// 두 축을 한 cfg 게시로 바꾼다. 고해상도는 별도 연결 전까지 거부하고 기존 확대 선택은 보존한다.
-export function writeDisplayOptions(bytes, width, height) {
-    if (!supportedResolution(width, height)) throw new RangeError('지원하지 않는 화면 해상도입니다.');
+// 두 축을 한 cfg 게시로 바꾼다. 허용된 큰 출력은 같은 게시에서 확대를 자동으로 켠다.
+export function writeDisplayOptions(bytes, width, height, upscale = false) {
+    if (typeof upscale !== 'boolean') throw new TypeError('업스케일 해상도 허용은 불리언이어야 합니다.');
+    if (!supportedResolution(width, height, upscale)) throw new RangeError('지원하지 않는 화면 해상도입니다.');
     const config = configuration(bytes);
-    try { config.set('SCREENW', String(width)); config.set('SCREENH', String(height)); return encodeOptionsText(config.text); }
+    try { config.set('SCREENW', String(width)); config.set('SCREENH', String(height)); if (width > 1280) config.set('fsr1', '1'); return encodeOptionsText(config.text); }
     finally { config.dispose(); }
 }
 
