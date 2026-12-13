@@ -167,10 +167,10 @@ async function startFromMenu(s) {
     app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
     app._runScriptCommand({ name: 'Connect', argument: '1' }); app._runCampaignInputFrame();
     app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '2' }); app._runCampaignInputFrame();
-    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState(); return app._mainMenu.dialog?.buttons?.some(button => button.command.argument === '5'); });
+    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); return app._mainMenu.dialog?.buttons?.some(button => button.command.argument === '5'); });
     app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); app._runCampaignInputFrame();
     let pending;
-    await untilLobby(() => { app._gameClock.captureFrame(); const value = s.poll(); if (value?.then) pending = value; return Boolean(pending); });
+    await untilLobby(() => { app._gameClock.captureFrame(); const value = s.poll(); if (value?.then) pending = value; else s.network.pumpState(); return Boolean(pending); });
     assert.equal(typeof pending.then, 'function'); await pending; return app._campaignWorld;
 }
 

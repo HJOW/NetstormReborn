@@ -25,7 +25,7 @@ function scene(t,id=12345,name='Host'){
     app._mods=manager(t);s.host.lan.open=async(token)=>{opens++;const {port1,port2}=new MessageChannel();sessions.push(new LanSocketSession(mainPort(port1)));for(const listener of s.listeners.get('message')??[])listener({source:app._view(),origin:app._view().location.origin,data:{type:'netstorm:lan-port',token},ports:[port2]});}; // 원래 보호 인계 callback의 같은 실제 포트다.
     app._gameData.set('registeredSubId',id);app._gameData.set('lastMultiplayerFort','LobbyFort');app._runScriptCommand({name:'Connect',argument:'0'});frame(app);s.poll();acceptPlayerName(app,name);frame(app);
     finish=async()=>{await s.finish();await Promise.all(sessions.map((session)=>session.dispose()));};
-    return{...s,finish,sessions,installPoll:s.poll,opens:()=>opens,ui:()=>s.network.lanLobby(),poll:()=>{app._gameClock.captureFrame();s.network.pollState();}};
+    return{...s,finish,sessions,installPoll:s.poll,opens:()=>opens,ui:()=>s.network.lanLobby(),poll:()=>{app._gameClock.captureFrame();s.network.pollState();s.network.pumpState();}};
 }
 // 같은 플랫폼의 일반 입력 프레임과 HTML callback/Connect 큐를 사용한다.
 function frame(app){return app.platform.extensions.invoke('input.frame',()=>assert.fail('실제 입력 프레임 필요'),app);}
@@ -34,6 +34,17 @@ function choose(s,value){s.app._mainMenu.dialog.onCommand({name:'Connect',argume
 function open(s){s.app._runScriptCommand({name:'Connect',argument:'1'});s.app._runCampaignInputFrame();}
 // 다음 실제 OS 콜백과 같은 Poll로 정상 명단/실패 화면을 기다린다.
 async function shown(s,read=()=>Boolean(s.app._mainMenu.dialog)){return untilLobby(()=>{s.poll();return read();});}
+
+test('대기실은 실제 State slot2에서 진행하지 않고 패킷 slot4에서 다음 Tick의 요청만 예약한다',async(t)=>{
+    const s=scene(t),port=await chooseLobbyPort();s.app._gameData.setInt('lanLobbyPort',port);open(s);choose(s,2);await s.ui().pendingInput();
+    const lobby=s.ui().current(),poll=lobby.poll.bind(lobby),current=s.app._clientLocal.state().current[0];let calls=0; // 같은 실제 TCP Poll의 호출 위치만 관측하며 수신·성공 결과는 원래 본체가 결정한다.
+    lobby.poll=()=>{calls++;return poll();};s.app._gameClock.captureFrame();
+    assert.equal(s.network.pollState(),false);assert.equal(calls,0);assert.equal(s.app._clientLocal.state().next[0],0);
+    assert.equal(s.network.pumpState(),false);assert.equal(calls,1);assert.equal(s.app._clientLocal.state().next[0],0);
+    choose(s,5);await s.ui().pendingInput();s.network.pollState();assert.equal(calls,1);assert.equal(s.app._clientLocal.state().next[0],0);
+    await untilLobby(()=>{s.network.pumpState();return Boolean(s.ui().battleRequest());});
+    assert.equal(s.app._clientLocal.state().next[0],7);assert.equal(s.app._clientLocal.state().current[0],current);assert.equal(s.app._clientLocal.state().phase[0],6); // 같은 slot4는 실제 다음 상태를 확정하지 않는다.
+});
 
 test('실제 두 Client의 Host/Join 명단은 같은 HTML을 유지하며 ACK/drain 뒤 next7과 소유 Zone을 한 번 인계한다',async(t)=>{
     const a=scene(t,12345,'Host'),b=scene(t,56789,'Peer'),port=await chooseLobbyPort();

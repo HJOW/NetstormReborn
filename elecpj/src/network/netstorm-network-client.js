@@ -267,10 +267,10 @@ export class NetstormNetworkClient {
         pending.then(()=>{if(this.#activating===pending)this.#activating=null;},()=>{if(this.#activating===pending)this.#activating=null;});return pending;
     }
     // 플랫폼 slot2/slot4가 같은 실제 Client의 활성 상태만 조회한다.
-    pollState() { this.#live();this.#lanUi?.poll();return this.#state?.poll()??false; }
+    pollState() { this.#live();return this.#state?.poll()??false; }
     // 일반 Fort/Guide의 실제 부모가 같은 next를 소비하도록 번호만 빌린다. 상태/소켓을 먼저 변경하지 않는다.
     stateDestination() { this.#live();return this.#state?.destination()??0; }
-    pumpState() { this.#live();return this.#state?.active()?this.#runtime.pumpAsync().then(()=>true):false; }
+    pumpState() { this.#live();this.#lanUi?.poll();return this.#state?.active()?this.#runtime.pumpAsync().then(()=>true):false; } // C++ PollMissionPackets처럼 대기실은 State 확정 뒤 slot4에서 다음 Tick의 요청만 예약한다.
     // 현재 입력이 시작한 LAN 준비만 같은 프레임의 입력 뒤쪽에서 기다린다. 새 UI/채널을 만들지 않는다.
     pendingInput() { this.#live();return this.#lanUi?.pendingInput()??null; }
     // UI 종료는 비동기 수신의 실제 Raw 복귀만 기다리고 앱 프레임 Promise는 기다리지 않는다.

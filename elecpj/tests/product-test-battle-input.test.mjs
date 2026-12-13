@@ -128,7 +128,7 @@ async function soloBattleWorld(t, holder) {
     const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
     app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
     await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true);
-    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState(); return s.network.lanLobby().battleRequest(); });
+    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); return s.network.lanLobby().battleRequest(); });
     await app.platform.extensions.invoke('battle.startLan', () => assert.fail('제품 일반 준비 API'), app, s.network.lanLobby().battleRequest());
     assert.ok(app._campaignWorld); assert.equal(app._campaignWorld.connecting, true);
     return s;

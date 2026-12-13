@@ -289,9 +289,9 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     }
     for (const side of scenes.slice(1)) { side.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); side.app._gameData.set('lanServerAddress', '127.0.0.1'); }
     for (const [index, s] of scenes.entries()) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(index === 0 ? 2 : 3) }); s.app._runCampaignInputFrame(); }
-    await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === clientCount); });
+    await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === clientCount); });
     host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
-    await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+    await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
     if (lobbyOnly) return { host, peer, remote, scenes, generationScope };
     if (process.env.NETSTORM_THREE_INITIAL_TRACE === '1') {
         // 일반 전투 전환 전에 같은 장기 Host의 Regular 생성 호출만 읽기 전용으로 감싼다.
@@ -567,7 +567,7 @@ test('살아 있는 전투는 끊김 없이 인계를 요청하지 않는다', a
         const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
         app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
         await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true);
-        await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState(); return s.network.lanLobby().battleRequest(); });
+        await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); return s.network.lanLobby().battleRequest(); });
         await s.poll();
         const world = app._campaignWorld;
         // 살아 있는 연결에서는 Session의 서버 인수 경로가 호출되면 안 된다(EL-9e3c1a: 주입 대신 실제 Session 메서드 감시).
@@ -638,7 +638,7 @@ test('World 없이 인계하면 cold 거절로 끝나고 상태를 되돌린다'
         const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
         app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
         await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true);
-        await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState(); return s.network.lanLobby().battleRequest(); });
+        await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); return s.network.lanLobby().battleRequest(); });
         await s.poll();
         app._gameData.setInt('minBattlePlayers', 1);
         for (let count = 0; count < 400 && !app._campaignWorld.session().localConnectionReady(); count += 1) { app._gameClock.captureFrame(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
@@ -816,7 +816,7 @@ async function waitingHost(t) {
     const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort); // 두 실제 소켓에 서로 다른 임시 포트를 선택한다.
     app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
     await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true);
-    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState(); return s.network.lanLobby().battleRequest(); }); await s.poll();
+    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); return s.network.lanLobby().battleRequest(); }); await s.poll();
     for (let frame = 0; frame < 400 && app._clientLocal.state().phase[0] !== 14; frame++) { // 현재 State/실제 소켓만 진행하며 타이머를 별도로 호출하지 않는다.
         app._gameClock.captureFrame(); await s.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); await new Promise(resolve => setTimeout(resolve, 10));
     }
