@@ -76,6 +76,8 @@ public sealed partial class ClientHostGame
         if (!ReferenceEquals(session, _missionSession)) throw new InvalidOperationException("State 반납의 실제 현재 Session 불일치");
         session.EnsureStateRuntimeIdle();
         if (!session.ProcessBindingsReturned()) throw new InvalidOperationException("State 미션 장치 반납 전 실제 Kernel 반납 필요");
+        // 현재 Guide가 빌린 튜토리얼 프레임을 실제 세션보다 먼저 반납한다.
+        ReleaseNativeTutorialFrame();
         // 실제 수신 콜백을 세션 물리보다 먼저 반납한다.
         ReleaseNativeEditorPackets();
         _sessionDump?.UnbindSession(session);

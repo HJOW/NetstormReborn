@@ -39,7 +39,7 @@ public sealed class ClientHostGameGuideStageTests
         Set("_mainMenu", menu); Set("_htmlWindows", windows); Set("_htmlText", text); Set("_htmlMenus", menus); Set("_htmlFactory", factory); Set("_menuInput", menuInput);
         game.BindNativeMapView(() => menu.CurrentMapView); game.BindNativeGuideCommands();
         startup.Configuration.Set("missionSpec", "test.{currentLanguage}");
-        byte[] source = Encoding.Latin1.GetBytes("[Header]\nmissionType=\"Tutorial\"\n[A.]\nGuide body<br>\n$Button=OK,Tell,Blank\n[END]\n");
+        byte[] source = Encoding.Latin1.GetBytes("[Header]\nmissionType=\"Tutorial\"\n[A.]\nGuide body<br>\n$Button=OK,Tell,Blank\n[A1.]\nNext body<br>\n[END]\n");
         var storage = (CampaignGuideMissionStorage)typeof(ClientHostGame).GetField("_nativeGuide", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         var owner = (GuideMissionOwner)typeof(ClientHostGame).GetField("_nativeGuideOwner", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         GuideMissionRuntime runtime;
@@ -59,6 +59,8 @@ public sealed class ClientHostGameGuideStageTests
             menuInput.Dispatch(new InputEvent(MissionGuideInput.FirstCommand, 0, 0));
             Assert.Equal(1u, runtime.StageShown); Assert.Equal(1u, runtime.Gate.ScriptPaused); Assert.True(game.NativeGamePaused);
             Assert.NotEqual(0u, windows.State.Instances);
+            // 안내 버튼이 예약한 일반 Tell도 같은 현재 미션의 다음 섹션을 찾는다.
+            Assert.True(menuInput.TryShowTell("A1."));
         }
         finally
         {

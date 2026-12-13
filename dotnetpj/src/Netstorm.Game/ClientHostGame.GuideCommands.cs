@@ -43,7 +43,7 @@ public sealed partial class ClientHostGame
         _nativeGuideOwner = new GuideMissionOwner(startup.Configuration, _driver.Input, _scriptStrings, players, start,
             _stateResources.Tutorial, _nativeGuideGlobals, new GuideMissionOwnerHooks
             {
-                ReleaseFortRequest = () => MissionFortRequest.ReleaseLoad(_nativeTransitions, ref _nativeGuideFortRequest),
+                ReleaseFortRequest = () => { ReleaseNativeTutorialFrame(); MissionFortRequest.ReleaseLoad(_nativeTransitions, ref _nativeGuideFortRequest); },
                 SetAllowAll = allow => TotalMade.SetAllowAll(_gameplay.ProductionRestrictions, unchecked((int)allow)),
                 Tell = target => menuInput.ShowTell(target),
                 ShowStage = () => ShowNativeGuideStage(_nativeGuideOwner?.Runtime, _nativeGuideOwner?.Mission),
@@ -56,13 +56,17 @@ public sealed partial class ClientHostGame
                     if (!runtime.Guided) _nativeTransitions.Post(new ClientDialogAction { Command = "LoadMissionWorld", Argument = _nativeGuideOwner?.Mission?.FortName() ?? runtime.Init.Name });
                 },
             });
+        // Tell 명령과 미션 안내 버튼은 현재 Guide 대본을 같은 조회 경로에서 읽는다.
+        menuInput.MissionSection = name => (_nativeGuideOwner?.Mission ?? CurrentMissionScript)?.Section(name);
         menuInput.GuideCommand = input =>
         {
             var owner = _nativeGuideOwner ?? throw new InvalidOperationException("Guide 명령의 실제 owner 미연결");
             // 직접 진입이 소유한 Guide도 First를 실제 같은 미션 상태에서 소비한다.
             if (owner.Runtime is null && CurrentMissionGuide is { Guided: true } direct &&
                 MissionGuideInput.DispatchFirst(input, () => MissionGuideInput.MissionFirst(direct.State, () => ShowNativeGuideStage(direct, CurrentMissionScript)))) return true;
-            return owner.Dispatch(input);
+            if (owner.Dispatch(input)) return true;
+            // 현재 Guide의 원본 튜토리얼 사건은 일반 Gump보다 먼저 같은 입력을 받는다.
+            return (CurrentNativeTutorialFrame()?.Event(input) ?? 0) != 0;
         };
         // 원문 매 프레임의 Guide 현재 조회·대기 관문·단계 반복을 같은 순서로 잇는다.
         // 근거: cpppj `UberGump.cpp` 523~547행의 guideHooks(current·pending·dialogsClear·stage·postpone·release·invalidStage)와

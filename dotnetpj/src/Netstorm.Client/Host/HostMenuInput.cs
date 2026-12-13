@@ -57,6 +57,8 @@ public sealed class HostMenuInput
     public Action<string?>? ScriptWarning { get; set; }
     /// <summary>Tell 명령의 장기 정적 토큰을 현재 문자열로 해석한다. 다른 토큰은 null이다.</summary>
     public Func<uint, string?>? StaticTellText { get; set; }
+    /// <summary>일반 Tell이 현재 미션의 섹션을 조회한다. 미션이 없으면 null을 돌려준다.</summary>
+    public Func<string, string?>? MissionSection { get; set; }
     /// <summary>현재 포인터 프레임의 Pan이 일반 입력 큐를 소비해야 하는지다.</summary>
     public bool CameraPanConsumed { get; private set; }
     /// <summary>공통 포인터 처리 뒤 현재 실제 커서를 갱신한다.</summary>
@@ -188,19 +190,19 @@ public sealed class HostMenuInput
         if (_popup?.TrySetLongPressMs(target) == true) return; // 기준 시간도 같은 메인 메뉴 제한을 적용한다.
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return; // 폐기한 숫자 FPS는 상태를 바꾸지 않고 소비한다.
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) _windows.RequestCloseAll();
-        else if (!_factory.ShowTell(target).Found) throw new InvalidOperationException("Tell 섹션 없음: " + target);
+        else if (!_factory.ShowTell(target, 0, MissionSection).Found) throw new InvalidOperationException("Tell 섹션 없음: " + target);
         _changed();
     }
 
     /// <summary>버전 차이 Tell을 실제 HTML 공장에 알린다. 없으면 거짓만 돌려주고 예외로 꾸미지 않는다.</summary>
-    public bool TryShowTell(string target)
+    public bool TryShowTell(string target, bool globalOnly = false)
     {
         if (_popup?.TrySetDifficulty(target) == true) return true; // 큐/직접 Tell도 동일한 메인 메뉴 제한을 적용한다.
         if (_popup?.TrySetLongPress(target) == true) return true;
         if (_popup?.TrySetLongPressMs(target) == true) return true;
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS는 소비만 한다.
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) { _windows.RequestCloseAll(); _changed(); return true; }
-        var (found, _) = _factory.ShowTell(target);
+        var (found, _) = _factory.ShowTell(target, 0, globalOnly ? null : MissionSection);
         if (found) _changed();
         return found;
     }

@@ -53,10 +53,10 @@ public sealed partial class ClientHostGame
             TellGlobal = (name, mode) =>
             {
                 if (mode != 1) throw new InvalidOperationException("Guide Tell의 원문 인자 위반");
-                _ = menuInput.TryShowTell(name);
+                _ = menuInput.TryShowTell(name, globalOnly: true);
             },
             Start = StartOwnedNativeMission,
-            Frame = () => throw new InvalidOperationException("미션 단계 프레임 미연결(R6)"),
+            Frame = () => (CurrentNativeTutorialFrame() ?? throw new InvalidOperationException("Guide의 실제 튜토리얼 프레임 없음")).Frame(),
             ShowStage = () => ShowNativeGuideStage(runtime, _nativeGuideOwner?.Mission),
             TellMission = section => ShowNativeMissionSection(_nativeGuideOwner?.Mission, section),
             CloseTransient = CloseNativeGuidePopups,
