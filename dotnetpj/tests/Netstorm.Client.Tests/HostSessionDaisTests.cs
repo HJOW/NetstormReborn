@@ -101,6 +101,24 @@ public sealed class HostSessionDaisTests
         return sid;
     }
 
+    /// <summary>사제 부모 슬롯을 할당하고 가상표·타입·소유자를 채운다. 2.041에서 추가했다.</summary>
+    /// <param name="session">사제 장치가 연결된 세션이다.</param>
+    /// <param name="owner">사제 소유자 번호(1..8)다.</param>
+    /// <returns>채운 사제 부모 번호다.</returns>
+    private static int PreparePriestSid(HostSession session, uint owner)
+    {
+        int sid = session.Pool.Allocate(SidAllocation.Client);
+        Span<byte> raw = session.Pool.AllocatedBytes(sid);
+        raw.Fill(0);
+        Put(raw, 0, 0x0050f210u);
+        raw[RawSidPool.TypeOffset] = 158;
+        raw[34] = (byte)owner;
+        BinaryPrimitives.WriteUInt16LittleEndian(raw[12..], (ushort)owner);
+        BinaryPrimitives.WriteSingleLittleEndian(raw[14..], 128f);
+        BinaryPrimitives.WriteSingleLittleEndian(raw[18..], 128f);
+        return sid;
+    }
+
     /// <summary>Dais 비정기 사건을 세션 처리기로 보내면 그대로 돌려준다.</summary>
     [Fact]
     public void DaisRegularRoutesNonRitualEventThroughSession()
@@ -714,7 +732,7 @@ public sealed class HostSessionDaisTests
     /// <remarks>2026-12-13 2.022에서 R4-4남음2 Dais 제단 합성용으로 추가하고 2.027에서 Unpop 표시 검증, 2.029에서 사제 Pop 분배까지 이었다.
     /// 근거: cpppj src/client/RawCampaignRitual.inc 20~30행의 temple 0단계 의식 조립이다.
     /// 사제 후처리 몸체(접두·Carrier·상태·후반)의 실제 분배로 이어짐을 고정한다.
-    /// 낙하·보호막 실제 종단은 사제 사슬(남음1 사제 월드) 뒤에 잇는다.</remarks>
+    /// 낙하·보호막 실제 종단은 사제 사슬(남음1 사제 월드) 뒤에 잇는다. 2026-12-13 2.041에서 Dais 후반 낙하를 같은 사제 월드에 이어 낙하 관문이 사제 월드 관문으로 이동했다.</remarks>
     [Fact]
     public void TempleRitualModeZeroReachesPriestFallGate()
     {
@@ -731,7 +749,7 @@ public sealed class HostSessionDaisTests
         BinaryPrimitives.WriteSingleLittleEndian(raw[14..], point.X);
         BinaryPrimitives.WriteSingleLittleEndian(raw[18..], point.Y);
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TempleRitual.Ritual(temple, priest, 0));
-        Assert.Contains("낙하", error.Message);
+        Assert.Contains("사제 월드", error.Message);
     }
 
     /// <summary>Dais Damageable 일반 사건은 자산 본체를 거쳐 payload를 돌려준다.</summary>
@@ -912,5 +930,48 @@ public sealed class HostSessionDaisTests
         BinaryPrimitives.WriteSingleLittleEndian(rraw[18..], 128f);
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TerrainPostPop.PostPopVirtual(rune, 2));
         Assert.Contains("건설 진행", error.Message);
+    }
+
+    /// <summary>Dais 사제 후처리는 이동 가능 사제의 보호막 해제를 같은 사제 월드에 잇는다.</summary>
+    /// <remarks>2026-12-13 2.041에서 R4-4 잔여 연결 Dais 사제 보호막 해제 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawPriestWorldBindings.cpp 131~132행의 tail 조립이다.
+    /// HP가 충분하고 지면 받침이 있는 사제는 이동 가능 판정을 받아 보호막 해제 갈고리까지 이어지고 사제 월드 관문에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void DaisPriestTailClearsShieldWithoutWorld()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int priest = PreparePriestSid(session, 1);
+        Span<byte> raw = session.Pool.AllocatedBytes(priest);
+        BinaryPrimitives.WriteInt32LittleEndian(raw[26..], 1000000);
+        session.TerrainPopSpots![128 * 256 + 128] |= 6;
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TerrainPostPop.PostPopVirtual(priest, 1));
+        Assert.Contains("사제 월드", error.Message);
+    }
+
+    /// <summary>Dais 사제 후처리는 이동 불가 사제의 보호막 확보를 같은 사제 월드에 잇는다.</summary>
+    /// <remarks>2026-12-13 2.041에서 R4-4 잔여 연결 Dais 사제 보호막 확보 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawPriestWorldBindings.cpp 131~132행의 tail 조립이다.
+    /// 0x800 flags는 낙하 분기를 건너뛰고 보호막 확보 갈고리로 이어져 사제 월드 관문에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void DaisPriestTailEnsuresShieldWithoutWorld()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int priest = PreparePriestSid(session, 1);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TerrainPostPop.PostPopVirtual(priest, 0x801));
+        Assert.Contains("사제 월드", error.Message);
+    }
+
+    /// <summary>Dais 사제 후처리는 구멍 위 사제의 낙하를 같은 사제 월드에 잇는다.</summary>
+    /// <remarks>2026-12-13 2.041에서 R4-4 잔여 연결 Dais 사제 낙하 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawPriestWorldBindings.cpp 131~132행의 tail 조립이다.
+    /// 빈 지형의 사제는 낙하 갈고리까지 이어져 사제 월드 관문에서 멈춤을 고정한다. 방향 9(착지 진행 중)에서는 낙하를 건너뛰고 보호막 확보로 이어진다.</remarks>
+    [Fact]
+    public void DaisPriestTailFallsWithoutWorld()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int priest = PreparePriestSid(session, 1);
+        Assert.NotEqual(9, RawPathAnimation.Direction(session.WorldFrames[158], 0));
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TerrainPostPop.PostPopVirtual(priest, 1));
+        Assert.Contains("사제 월드", error.Message);
     }
 }

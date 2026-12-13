@@ -3602,7 +3602,7 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <exception cref="InvalidOperationException">Dais 정기 분배의 프로세스·프레임·해시·장소·공통 후처리 장치가 미연결이다.</exception>
     /// <exception cref="ArgumentException">Dais 정기 TYPE이 지형 Pop 장치와 다르다.</exception>
-    /// <remarks>2026-11-23 0.895에서 R4-4 Dais 정기용으로 추가했다. 근거: cpppj client/RawCampaignSession.cpp 2654행의 typed 경로 Dais 조립이다. 사제/룬 조회는 실제 본체를 쓰고 의식·건설 예약은 실제 Host에 부착한다. 2026-11-25 0.996에서 로컬 SP 가산과 0x307 공유 부착을 실제 장치로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 243~245행의 MakeDaisRegularHooks(Frame/Host/로컬 SP)와 신전 0x307 AddSharedRegular. 2026-12-13 2.025에서 Damageable을 세션 자산 정기 본체에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다. 2026-12-13 2.034에서 DamageGround를 지면 충돌 본체에 이었다. 근거: cpppj src/client/RawCampaignSession.cpp 1557행의 MakeAssetGunImpactHooks 조립이다. 2026-12-13 2.037에서 HitPoints를 실제 피해 분배에 이었다. 근거: cpppj src/client/RawCampaignSession.cpp 1558~31행의 asset regular hitPoints 조립이다. 2026-12-13 2.038에서 FindAttached를 내용물 조회에, StartConstruction을 건설 진행 시작에 이었다. 근거: cpppj src/client/RawCampaignAssetBindings.cpp 169행의 findAttached 조립과 RawCampaignSession.cpp 33~35행의 startConstruction 조립이다. 2026-12-13 2.039에서 룬 StartConstruction을 건설 진행 시작에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 93행의 rune startConstruction 조립이다.</remarks>
+    /// <remarks>2026-11-23 0.895에서 R4-4 Dais 정기용으로 추가했다. 근거: cpppj client/RawCampaignSession.cpp 2654행의 typed 경로 Dais 조립이다. 사제/룬 조회는 실제 본체를 쓰고 의식·건설 예약은 실제 Host에 부착한다. 2026-11-25 0.996에서 로컬 SP 가산과 0x307 공유 부착을 실제 장치로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 243~245행의 MakeDaisRegularHooks(Frame/Host/로컬 SP)와 신전 0x307 AddSharedRegular. 2026-12-13 2.025에서 Damageable을 세션 자산 정기 본체에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다. 2026-12-13 2.034에서 DamageGround를 지면 충돌 본체에 이었다. 근거: cpppj src/client/RawCampaignSession.cpp 1557행의 MakeAssetGunImpactHooks 조립이다. 2026-12-13 2.037에서 HitPoints를 실제 피해 분배에 이었다. 근거: cpppj src/client/RawCampaignSession.cpp 1558~31행의 asset regular hitPoints 조립이다. 2026-12-13 2.038에서 FindAttached를 내용물 조회에, StartConstruction을 건설 진행 시작에 이었다. 근거: cpppj src/client/RawCampaignAssetBindings.cpp 169행의 findAttached 조립과 RawCampaignSession.cpp 33~35행의 startConstruction 조립이다. 2026-12-13 2.039에서 룬 StartConstruction을 건설 진행 시작에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 93행의 rune startConstruction 조립이다. 2026-12-13 2.041에서 Dais 사제 후반의 낙하·보호막 확보·해제를 같은 사제 월드에 이었다. 근거: cpppj src/client/RawPriestWorldBindings.cpp 131~132행의 tail 조립이다.</remarks>
     public void BuildDaisRegularDevices(IReadOnlyList<OriginalTypeRecord> types)
     {
         ArgumentNullException.ThrowIfNull(types);
@@ -3672,9 +3672,9 @@ public sealed partial class HostSession
             var priestBody = new RawPriestPostPopTail(Pool, priestPrefix, priestCarrier,
                 new RawPriestState(Pool, reward, types, spots), WorldFrames, spots, new PriestPostPopTailHooks
                 {
-                    Fall = _ => throw new InvalidOperationException("Dais 사제 낙하 미연결(R6)"),
-                    EnsureShield = _ => throw new InvalidOperationException("Dais 사제 보호막 확보 미연결(R6)"),
-                    ClearShield = _ => throw new InvalidOperationException("Dais 사제 보호막 해제 미연결(R6)"),
+                    Fall = sid => PriestWorld.BeginPriestFall(sid),
+                    EnsureShield = sid => PriestWorld.EnsurePriestShield(sid),
+                    ClearShield = sid => { int found = PriestWorld.Forcefield.Find(sid); if (found > 0 && found < Pool.Capacity) DestroyWorldObject(found, 0); },
                 });
             terrainPostPop.SetPriestPostPop(priestBody);
         }

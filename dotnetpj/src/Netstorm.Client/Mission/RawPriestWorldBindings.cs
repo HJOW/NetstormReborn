@@ -301,6 +301,14 @@ public sealed class RawPriestWorldBindings : IDisposable
     public bool CheckCarrier(int sid) => CarrierCheck.Check(sid);
     /// <summary>사제의 실제 낙하 또는 다른 이동 유닛의 외부 몸체를 실행한다.</summary>
     public bool FallWalker(int sid) => RawPriestFall.MakePriestFallWalker(_core.Pool, _fall, _effects.OtherWalkerFall)(sid);
+    /// <summary>사제의 실제 낙하를 시작한다. Dais 후반 갈고리가 같은 사제 월드에 이어진다.</summary>
+    /// <param name="sid">낙하할 사제 번호다.</param>
+    /// <remarks>2026-12-13 2.041에서 R4-4 잔여 연결 Dais 사제 낙하 결선용으로 추가했다. 근거: cpppj src/client/RawPriestWorldBindings.cpp 131~132행의 tail 조립이다.</remarks>
+    public void BeginPriestFall(int sid) => _fall.Begin(sid);
+    /// <summary>사제 후반의 이동 불가 분기에서 현재 보호막을 확보한다. Dais 후반 갈고리가 같은 사제 월드에 이어진다.</summary>
+    /// <param name="sid">보호막을 확보할 사제 번호다.</param>
+    /// <remarks>2026-12-13 2.041에서 R4-4 잔여 연결 Dais 사제 보호막 결선용으로 추가했다. 근거: cpppj src/client/RawPriestWorldBindings.cpp 131~132행의 tail 조립이다.</remarks>
+    public void EnsurePriestShield(int sid) => _shield.Ensure(sid);
     /// <summary>현재 TYPE·프로세스 상자를 호출마다 읽는다.</summary>
     public uint MovementProcessType(uint type) => RawMovementProcessTypes.Select(_core.Pool.Edition, _core.Types, _state.Movement, type);
     /// <summary>다리 대피가 사제 이동 선택과 같은 현재 TYPE 역할을 빌린다.</summary>
