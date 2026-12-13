@@ -1,5 +1,7 @@
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
+using System.Buffers.Binary;
+using System.Text;
 
 namespace Netstorm.Client.Host; // 실제 Game·Session·공통 Gump의 메뉴 조립 경계다.
 
@@ -12,6 +14,49 @@ public sealed partial class ClientHostGame
     private readonly PlayerMenuState _nativePlayerMenuState = new();
     /// <summary>현재 게임 메뉴의 마지막 생성순번이며 아직 만들지 않았으면 0이다.</summary>
     public uint NativeGameMenuSerial => _nativeGameMenuBar?.MenuSerial ?? 0;
+
+    /// <summary>현재 참가자의 이름을 실제 Chat 식별자로 풀어 같은 입력창의 귓속말 대상을 조회한다.</summary>
+    private byte NativePlayerWhispered(uint subscriber)
+    {
+        byte[] record = new byte[PlayerIdentityValues.RecordBytes]; RawPlayerIdentity.Initialize(record, 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(4, 4), subscriber);
+        if (!ResolveNativeChatIdentity(record)) return 0;
+        int end = record.AsSpan(8, 41).IndexOf((byte)0);
+        if (end < 0) throw new InvalidOperationException("참가자 귓속말 이름의 실제 NUL 없음");
+        string name = Encoding.Latin1.GetString(record, 8, end);
+        return NativeChatWindows.Window.ContainsRecipient(_chatWindowGlobals.Current.Value, name) ? (byte)1 : (byte)0;
+    }
+
+    /// <summary>현재 controlled 스택에 같은 실제 세션의 개별 참가자 하위를 작성한다.</summary>
+    /// <param name="subscriber">하위를 작성할 현재 구독자다.</param>
+    /// <returns>완성된 controlled 자식 메뉴 토큰이다.</returns>
+    /// <remarks>주소 파서와 현재 메타 40행은 아직 연결되지 않아 해당 갈래에서 명시 실패한다.</remarks>
+    public uint BuildNativePlayerMenu(uint subscriber)
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("참가자 메뉴의 현재 실제 Session 없음");
+        HostHtmlMenus menus = _htmlMenus ?? throw new InvalidOperationException("참가자 메뉴의 실제 Gump 장치 없음");
+        if (!ReferenceEquals(session.Gameplay, _gameplay)) throw new InvalidOperationException("참가자 메뉴의 다른 Game/Session 상태");
+        var presentation = new GameMenuGameHooks(); BindNativeGameMenuPresentation(presentation);
+        var hooks = new PlayerMenuHooks
+        {
+            Translate = presentation.Translate, Print = PlayerMenuText.Format,
+            AllowSend = () => session.BattleOptions[13] != 0,
+            AllowOffer = () => session.BattleOptions[11] != 0,
+            AllowBreak = () => session.BattleOptions[12] != 0,
+            Ignored = _chatWindowGlobals.Ignored.Contains, Whispered = NativePlayerWhispered,
+            ParseAddress = (_, _) => throw new InvalidOperationException("참가자 메뉴의 실제 주소 파서 미연결"),
+            Reliability = _ => throw new InvalidOperationException("참가자 메뉴의 실제 메타 신뢰도 미연결"),
+            Assertion = kind => ErrorLog.Note("참가자 메뉴 원본 진단: " + kind)
+        };
+        PlayerMenuControlsBinding.Bind(hooks, menus.Widgets, menus.Controls, menus.Menu);
+        var identity = new PlayerIdentityReads
+        {
+            Address = () => _gameplay.LocalAddress.Value,
+            UnknownName = () => "SOMEONE",
+            MetaRecords = () => throw new InvalidOperationException("참가자 메뉴의 현재 메타 40행 미연결")
+        };
+        return session.OpenSessionPlayerMenu(subscriber, [], _chatGlobals.Records, identity, _nativePlayerMenuState, hooks);
+    }
 
     /// <summary>현재 적재된 미션·편집 세션의 게임 메뉴를 같은 실제 Gump 루트에 작성한다.</summary>
     /// <param name="playerList">참이면 원본처럼 중앙 참가자 목록을 직접 작성한다.</param>
@@ -31,7 +76,7 @@ public sealed partial class ClientHostGame
             var hooks = new GameMenuGameHooks(); BindNativeGameMenuOuter(hooks);
             GameMenuControlsBinding.Bind(hooks, menus.Widgets, menus.Controls, menus.Menu, _scriptStrings.Store);
             hooks.Node = menus.Tree.Node;
-            hooks.PlayerMenu = _ => throw new InvalidOperationException("게임 메뉴의 실제 개별 참가자 하위 미연결");
+            hooks.PlayerMenu = BuildNativePlayerMenu;
             session.BindGameMenuSession(hooks);
             if (playerList) return new RawGameMenuPlayers(hooks).Open(true);
             Func<uint, uint> globals = hooks.Global!;
