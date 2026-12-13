@@ -29,6 +29,8 @@ public sealed class GuideMissionRuntime
     public MissionStartState State { get; } = new();
     /// <summary>같은 대본과 상태로 시간 안내를 갱신하는 시작 본체다. 시작 전에는 없다.</summary>
     public RawMissionStart? StartBody { get; internal set; }
+    /// <summary>시작 본체가 빌린 실제 대본의 정체성이다. 시작 전에는 없다.</summary>
+    public MissionScript? StartScript { get; internal set; }
     /// <summary>현재 단계 Tell이 마지막으로 만든 실제 창 결과다.</summary>
     public uint StageShown { get; set; }
     /// <summary>같은 미션의 초기화 이름·지역 저장소이며 flags와 demo는 위 필드를 공유한다.</summary>

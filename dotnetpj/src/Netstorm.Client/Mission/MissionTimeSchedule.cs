@@ -17,6 +17,6 @@ public static class MissionTimeSchedule
             new MissionStartHooks { Get = key => script.Get(key) ?? "" });
         _ = script.Set("tellAtList", script.SectionNames("@"));
         start.RefreshTellAt();
-        runtime.StartBody = start;
+        runtime.StartScript = script; runtime.StartBody = start;
     }
 }
