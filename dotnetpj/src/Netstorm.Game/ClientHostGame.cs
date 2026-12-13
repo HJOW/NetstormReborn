@@ -436,6 +436,7 @@ public sealed partial class ClientHostGame : Game
         // 참가자 메뉴의 정적 송금 토큰은 입력 고리 대신 같은 장기 버퍼에서 읽는다.
         _scriptStrings.ReserveToken(_nativePlayerMenuState.MissionTextToken);
         _scriptStrings.ReserveToken(_nativePlayerMenuState.LobbyTextToken);
+        _scriptStrings.ReserveToken(NativeKnowledgeThemeHelpToken);
         _menuInput.StaticTellText = _nativePlayerMenuState.ResolveText;
         // Warning 명령은 같은 장기 메시지 게시판과 실제 문자열 고리를 사용한다.
         _menuInput.ScriptWarning = text => { if (text is null) NativeWarnings.AddNull(); else NativeWarnings.Add(text); };
@@ -519,6 +520,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.GamePauseCommand = DispatchNativeGameMenuPause;
         _menuInput.GameQuitRequest = DispatchNativeGameQuitRequest;
         _menuInput.GameViewCommand = DispatchNativeGameMenuView;
+        _menuInput.GameKnowledgeCommand = DispatchNativeKnowledgeCommand;
         _menuInput.GameCameraArrow = DispatchNativeCameraArrow;
         _menuInput.GameSelectionKey = DispatchNativeMissionSelectionKey;
         // DI-4d: 이동 전용 경로는 미션 세션의 Pan에, 숫자·기호 입력은 저장 카메라 분배에 맡긴다. 미션 없으면 거짓으로 종전 흐름을 유지한다.

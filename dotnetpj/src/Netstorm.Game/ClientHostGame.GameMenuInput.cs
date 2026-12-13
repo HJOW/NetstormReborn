@@ -1,10 +1,48 @@
 using Netstorm.Client.Input;
+using Netstorm.Client.Gump;
+using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Host; // 현재 Game의 ESC 문자 사건을 같은 월드와 메뉴에 연결한다.
 
 /// <summary>cpppj UberGump.cpp의 미션·메타 ESC 사건을 실제 Game 장치로 분배한다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>지식 화면의 정적 themeHelp 문자열을 대표하는 장기 토큰이다.</summary>
+    private const uint NativeKnowledgeThemeHelpToken = 0x61000001u;
+
+    /// <summary>기술 화면의 세 일반 명령을 현재 세션과 공통 Gump에 전달한다.</summary>
+    /// <param name="input">현재 일반 입력 사건이다.</param>
+    /// <returns>지식 화면 명령이면 참이다.</returns>
+    public bool DispatchNativeKnowledgeCommand(InputEvent input)
+    {
+        uint code = input.Code & 0x03ffffffu;
+        if (code is not (KnowledgeMenuScript.ShowTechnologyCommand or GameMenuCommands.ShowTecSideMenuCommand or GameMenuCommands.ShowTecMenu2Command)) return false;
+        if ((input.Code & InputCode.Release) != 0) return true;
+        HostSession? session = _missionSession;
+        if (_nativeLoadingActive || !NativeGameMenuSessionReady(session)) return true;
+        HostSession current = session ?? throw new InvalidOperationException("지식 화면의 실제 Session 없음");
+        var menus = _htmlMenus ?? throw new InvalidOperationException("지식 화면의 실제 메뉴 없음");
+        var startup = _startup ?? throw new InvalidOperationException("지식 화면의 실제 시작 장치 없음");
+        var storage = _surfaceGlobals.Storage;
+        if (current.MissionPlayer.PlayerKnown != 0 && !current.OwnerMode.Challenge && !current.HasCursorRuntimeForState)
+        {
+            if (!current.HasActiveSelection) _ = EnsureNativeUserSelection(current, storage.Types, storage);
+            PrepareNativeCursorWorld(current);
+        }
+        var definitions = (storage.Source() as IRawSurfaceSpellAssetSource ?? throw new InvalidOperationException("지식 화면의 실제 TYPE 정의 없음")).Definitions;
+        var state = new KnowledgeMenuState
+        {
+            Width = _driver.Screen.Width, Height = _driver.Screen.Height,
+            Language = ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage") ?? "english")
+        };
+        KnowledgeMenuKind kind = code == GameMenuCommands.ShowTecSideMenuCommand ? KnowledgeMenuKind.Side
+            : code == GameMenuCommands.ShowTecMenu2Command ? KnowledgeMenuKind.World : KnowledgeMenuKind.Storm;
+        _ = menus.OpenKnowledge(current, state, definitions, _surfaceGlobals.Construction.ConstructionExcludedTypes, kind,
+            TranslateNativeChatText, type => type < storage.Types.Count ? TranslateNativeChatText(storage.Types[(int)type].Description)
+                : throw new ArgumentOutOfRangeException(nameof(type), "지식 화면 TYPE 범위 오류"),
+            NativeKnowledgeThemeHelpToken, command => _stateResources.Popup.Mark(command), () => _menuDirty = true);
+        return true;
+    }
     /// <summary>현재 공개된 월드가 게임 메뉴의 실제 세션 조회를 사용할 수 있는지 확인한다.</summary>
     private bool NativeGameMenuSessionReady(HostSession? session)
     {

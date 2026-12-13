@@ -103,4 +103,27 @@ public sealed class MissionSelectionKeyGameTests
         }
     }
 
+    /// <summary>일반 기술 명령의 누름은 실제 현재 카드와 팝업 기록에 도달하고 뗌은 생성하지 않는다.</summary>
+    [Theory]
+    [InlineData(0x020000a0u)]
+    [InlineData(0x02000132u)]
+    [InlineData(0x02000133u)]
+    public void KnowledgeCommandOpensCardsInCurrentGame(uint command)
+    {
+        MethodInfo prepare = typeof(ClientHostGameAiSessionEntryGameTests).GetMethod("PrepareGeneralBattleSession", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var prepared = ((EditorTempRoot Temp, ClientHostGame Game, HostSession Battle))prepare.Invoke(null, null)!;
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            _ = CompleteLoginUi(prepared.Game, prepared.Battle); prepared.Battle.MissionPlayer.PlayerKnown = 1;
+            var menus = (HostHtmlMenus)typeof(ClientHostGame).GetField("_htmlMenus", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            var resources = (ClientStateResources)typeof(ClientHostGame).GetField("_stateResources", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            uint before = menus.Popup;
+            Assert.False(prepared.Game.DispatchNativeKnowledgeCommand(new InputEvent(0x020000aeu, 0, 0)));
+            Assert.True(prepared.Game.DispatchNativeKnowledgeCommand(new InputEvent(command | InputCode.Release, 0, 0)));
+            Assert.Equal(before, menus.Popup);
+            Assert.True(prepared.Game.DispatchNativeKnowledgeCommand(new InputEvent(command, 0, 0)));
+            Assert.NotEqual(0u, menus.Popup); Assert.Equal(command, resources.Popup.Command);
+        }
+    }
 }
