@@ -168,6 +168,21 @@ public sealed class ClientStaticStrings
         return bytes;
     }
 
+    /// <summary>게임 메뉴의 표시 바이트 서식과 한 signed 정수를 원본 256바이트 경계에서 결합한다.</summary>
+    /// <param name="pattern">첫 NUL 앞까지 사용할 현재 번역 표시 바이트다.</param>
+    /// <param name="value">원문이 전달한 signed 정수다.</param>
+    /// <returns>종료 NUL을 제외한 결과 표시 바이트다.</returns>
+    public static string FormatGameMenuInteger(string pattern, int value)
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        int end = pattern.IndexOf('\0');
+        string source = end < 0 ? pattern : pattern[..end];
+        if (source.Any(character => character > byte.MaxValue)) throw new ArgumentException("게임 메뉴 서식의 실제 표시 바이트 범위 오류", nameof(pattern));
+        string result = FormatSingleInteger(source, value);
+        if (result.Length >= 256) throw new ArgumentOutOfRangeException(nameof(pattern), "게임 메뉴 숫자 서식의 256바이트 범위 초과");
+        return result;
+    }
+
     /// <summary>한 정수 외 CRT 서식은 연결하지 않으며 값인자 하나 초과도 거부한다.</summary>
     /// <param name="pattern">첫 NUL 앞 서식 문자열이다.</param>
     /// <param name="value">값인자다.</param>
@@ -265,7 +280,8 @@ public sealed class ClientStaticStrings
                 digits = unchecked((uint)value).ToString("X");
                 break;
             case 'c':
-                return ((char)value).ToString();
+                string character = ((char)unchecked((byte)value)).ToString();
+                return left ? character.PadRight(width) : character.PadLeft(width);
             default: throw new InvalidOperationException("임시 고리 한 정수 외 CRT 서식 미연결");
         }
 

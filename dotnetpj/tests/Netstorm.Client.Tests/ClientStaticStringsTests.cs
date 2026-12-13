@@ -63,6 +63,22 @@ public sealed class ClientStaticStringsTests
         Assert.Throws<InvalidOperationException>(() => { owner.FormatInteger(32, "%d %d"u8.ToArray(), 1); });
     }
 
+    /// <summary>게임 메뉴 숫자 서식은 원본 NUL·정수·리터럴 퍼센트와 256바이트 경계를 유지한다.</summary>
+    [Fact]
+    public void GameMenuIntegerUsesDisplayBytesAndFixedBuffer()
+    {
+        Assert.Equal("rank -004 / %", ClientStaticStrings.FormatGameMenuInteger("rank %04d / %%\0ignored", -4));
+        string koreanBytes = Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText("레벨 %d"));
+        string formatted = ClientStaticStrings.FormatGameMenuInteger(koreanBytes, 7);
+        Assert.Equal("레벨 7", ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(formatted)));
+        Assert.Equal("4", ClientStaticStrings.FormatGameMenuInteger("%c", 0x1234));
+        Assert.Equal("  4", ClientStaticStrings.FormatGameMenuInteger("%3c", 0x1234));
+        Assert.Equal(new string('a', 255), ClientStaticStrings.FormatGameMenuInteger(new string('a', 255), 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ClientStaticStrings.FormatGameMenuInteger(new string('a', 256), 1));
+        Assert.Throws<InvalidOperationException>(() => ClientStaticStrings.FormatGameMenuInteger("%s", 1));
+        Assert.Throws<ArgumentException>(() => ClientStaticStrings.FormatGameMenuInteger("한%d", 1));
+    }
+
     /// <summary>완료 안내는 고정 Wrote 서식으로 두 파일명을 쓴다.</summary>
     [Fact]
     public void FormatCaptureRangeWritesFixedMessage()

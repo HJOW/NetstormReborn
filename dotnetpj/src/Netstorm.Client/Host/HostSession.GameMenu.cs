@@ -66,6 +66,7 @@ public sealed partial class HostSession
         hooks.OtherRitual = () => CurrentBattleCompletion().FlagFinished(0) ? 1u : 0u;
         hooks.RefreshPriest = RefreshPriestParticipation;
         hooks.Rank = slot => BattleOptionSlots.BattleSlotRank(BattleOptions, unchecked((int)slot));
+        hooks.Format = ClientStaticStrings.FormatGameMenuInteger;
         hooks.Level = owner => owner < 9
             ? ClientMetaCoreWeight.Weight(PlayerRecords.AsSpan(checked((int)owner * 180 + 0x6c), 10),
                 () => (_terrainPopTypes ?? throw new InvalidOperationException("게임 메뉴의 현재 TYPE 미연결")).Count,

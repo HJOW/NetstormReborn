@@ -90,6 +90,8 @@ public sealed class HostSessionGameMenuTests
         Assert.Equal(15, hooks.Rank!(2));
         session.BattleOptions[0x4f + 2] = 23;
         Assert.Equal(100, hooks.Rank(2)); Assert.Equal(0, hooks.Rank(8));
+        Assert.Equal(", Level 17", hooks.Format!(", Level %d", 17));
+        Assert.Throws<ArgumentOutOfRangeException>(() => hooks.Format(new string('x', 256), 17));
         session.PlayerRecords[2 * 180 + 0x6c + 5] = 7;
         Assert.Equal(7, hooks.Level!(2));
         session.PlayerRecords[2 * 180 + 0x6c + 5] = 9;
