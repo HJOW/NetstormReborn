@@ -17,8 +17,24 @@ public sealed class ScriptStringRing
     public int Index { get; private set; }
     /// <summary>Begin의 signed 인자&gt;100 관문을 만족하는 호스트 일련번호.</summary>
     private uint _serial = 100;
+    /// <summary>다른 장기 문자열 소유자가 사용하는 토큰이며 새 고리 칸에 발급하지 않는다.</summary>
+    private readonly HashSet<uint> _reservedTokens = [];
+    /// <summary>현재 고리와 충돌하지 않는 장기 토큰을 예약한다.</summary>
+    public void ReserveToken(uint token)
+    {
+        if (token <= 100 || token > int.MaxValue || _slots.Any(slot => slot.Token == token))
+            throw new ArgumentOutOfRangeException(nameof(token), "스크립트 문자열의 장기 토큰 충돌");
+        _reservedTokens.Add(token);
+    }
     /// <summary>다음 칸의 이전 수명을 비운 뒤 첫 NUL 앞을 복사한다. 같은 문자열도 새 칸을 소비한다.</summary>
-    public uint Store(string text) { Index = (Index + 1) % _slots.Length; var slot = _slots[Index]; slot.Text = ""; slot.Token = 0; if (_serial == 0x7fffffff) throw new OverflowException("스크립트 문자열의 양수 주소 토큰 수명 소진"); int end = text.IndexOf('\0'); slot.Text = end < 0 ? text : text[..end]; slot.Token = ++_serial; return slot.Token; }
+    public uint Store(string text)
+    {
+        Index = (Index + 1) % _slots.Length; var slot = _slots[Index]; slot.Text = ""; slot.Token = 0;
+        // 다른 장기 문자열 주소는 건너뛰고 고유한 양수 토큰을 발급한다.
+        do { if (_serial == 0x7fffffff) throw new OverflowException("스크립트 문자열의 양수 주소 토큰 수명 소진"); _serial++; }
+        while (_reservedTokens.Contains(_serial));
+        int end = text.IndexOf('\0'); slot.Text = end < 0 ? text : text[..end]; slot.Token = _serial; return slot.Token;
+    }
     /// <summary>현재80칸 안에 살아 있는 실제 토큰만 해석한다.</summary>
     public string Resolve(uint token) {
         // 현재 칸만 순회하며 덮어쓴 이전 토큰을 새 문자열로 바꾸지 않는다.

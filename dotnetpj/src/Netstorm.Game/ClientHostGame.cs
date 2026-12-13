@@ -433,6 +433,10 @@ public sealed partial class ClientHostGame : Game
         InstallClientPacketDispatch();
         _menuInput = new HostMenuInput(_mainMenu, _htmlWindows, _htmlFactory, _driver.Input, _scriptStrings,
             () => _menuDirty = true, DispatchNativeMainMenuCommand);
+        // 참가자 메뉴의 정적 송금 토큰은 입력 고리 대신 같은 장기 버퍼에서 읽는다.
+        _scriptStrings.ReserveToken(_nativePlayerMenuState.MissionTextToken);
+        _scriptStrings.ReserveToken(_nativePlayerMenuState.LobbyTextToken);
+        _menuInput.StaticTellText = _nativePlayerMenuState.ResolveText;
         // Warning 명령은 같은 장기 메시지 게시판과 실제 문자열 고리를 사용한다.
         _menuInput.ScriptWarning = text => { if (text is null) NativeWarnings.AddNull(); else NativeWarnings.Add(text); };
         _menuInput.BindNativeIntro(_localState.State);

@@ -40,6 +40,17 @@ public sealed class PlayerMenuState
     public uint RequestAlliance { get; set; } = 0x020000fb;
     /// <summary>동맹 해제 명령이다.</summary>
     public uint BreakAlliance { get; set; } = 0x020000fa;
+
+    /// <summary>두 정적 토큰을 현재 실제 NUL 종료 표시 문자열로 해석한다.</summary>
+    /// <param name="token">메뉴가 명령에 전달한 원본 정적 토큰이다.</param>
+    /// <returns>일치하는 현재 문자열이며 다른 토큰은 null이다.</returns>
+    public string? ResolveText(uint token)
+    {
+        byte[]? bytes = token == MissionTextToken ? SendMission : token == LobbyTextToken ? SendLobby : null;
+        if (bytes is null) return null;
+        int end = Array.IndexOf(bytes, (byte)0);
+        return end >= 0 ? Encoding.Latin1.GetString(bytes, 0, end) : throw new ArgumentException("참가자 메뉴 정적 문자열 NUL 없음");
+    }
 }
 
 /// <summary>참가자 메뉴가 실제 선택 위치에서 빌리는 상태·통신·메뉴 작성 장치다.</summary>
@@ -193,9 +204,7 @@ public sealed class RawPlayerMenu
     /// <summary>정적 토큰을 현재 갱신된 실제 문자열로 해석한다.</summary>
     public string TextParameter(uint token)
     {
-        byte[] bytes = token == _state.MissionTextToken ? _state.SendMission : token == _state.LobbyTextToken ? _state.SendLobby
-            : throw new ArgumentOutOfRangeException(nameof(token), "참가자 메뉴 정적 토큰 오류");
-        return Text(bytes, 0, bytes.Length);
+        return _state.ResolveText(token) ?? throw new ArgumentOutOfRangeException(nameof(token), "참가자 메뉴 정적 토큰 오류");
     }
     /// <summary>원본 다섯 송금 행의 상태·색·정적 문자열을 실제 순서대로 작성한다.</summary>
     private void SendMoney(uint subscriber, uint owner)

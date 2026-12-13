@@ -44,6 +44,8 @@ public sealed class HostMenuInput
     public Func<bool>? PointerHostOverlayAllowed { get; set; }
     /// <summary>스크립트 경고의 현재 문자열 또는 원문 NULL을 실제 메시지 게시판에 전달한다.</summary>
     public Action<string?>? ScriptWarning { get; set; }
+    /// <summary>Tell 명령의 장기 정적 토큰을 현재 문자열로 해석한다. 다른 토큰은 null이다.</summary>
+    public Func<uint, string?>? StaticTellText { get; set; }
     /// <summary>현재 포인터 프레임의 Pan이 일반 입력 큐를 소비해야 하는지다.</summary>
     public bool CameraPanConsumed { get; private set; }
     /// <summary>공통 포인터 처리 뒤 현재 실제 커서를 갱신한다.</summary>
@@ -246,7 +248,11 @@ public sealed class HostMenuInput
             }
             return false;
         }
-        if (code == 0x02000095) { if (!released) ShowTell(_strings.Resolve(unchecked((uint)input.Y))); return false; }
+        if (code == 0x02000095)
+        {
+            if (!released) { uint token = unchecked((uint)input.Y); ShowTell(StaticTellText?.Invoke(token) ?? _strings.Resolve(token)); }
+            return false;
+        }
         if (code == 0x0200006d)
         {
             if (!released && input.Y != 0) _factory.ApplyConfig(_strings.Resolve(unchecked((uint)input.Y)));

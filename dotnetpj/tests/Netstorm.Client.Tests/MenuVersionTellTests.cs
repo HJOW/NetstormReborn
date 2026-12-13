@@ -4,6 +4,7 @@ using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
+using System.Text;
 
 namespace Netstorm.Client.Tests;
 
@@ -88,5 +89,38 @@ public sealed class MenuVersionTellTests
     {
         using var scene = new Scene();
         Assert.True(scene.MenuInput.TryShowTell("Credits"));
+    }
+
+    /// <summary>Tell 입력은 참가자 정적 토큰의 현재 값을 쓰며 나머지는 기존 고리에서 읽는다.</summary>
+    [Fact]
+    public void TellCommandResolvesCurrentPlayerStaticTextAndRing()
+    {
+        var state = new PlayerMenuState(); Encoding.Latin1.GetBytes("Credits\0").CopyTo(state.SendMission, 0);
+        using (var scene = new Scene())
+        {
+            scene.MenuInput.StaticTellText = state.ResolveText;
+            Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x02000095, 0, unchecked((int)state.MissionTextToken))));
+            Assert.True(scene.Html.State.Instances > 0);
+        }
+        Encoding.Latin1.GetBytes("Blank\0").CopyTo(state.SendMission, 0);
+        Assert.Equal("Blank", state.ResolveText(state.MissionTextToken));
+        using (var scene = new Scene())
+        {
+            scene.MenuInput.StaticTellText = state.ResolveText; uint token = scene.Strings.Store("Credits");
+            Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x02000095, 0, unchecked((int)token))));
+            Assert.True(scene.Html.State.Instances > 0);
+        }
+        Assert.Null(state.ResolveText(123));
+        Array.Fill(state.SendLobby, (byte)1);
+        Assert.Throws<ArgumentException>(() => state.ResolveText(state.LobbyTextToken));
+    }
+
+    /// <summary>정적 토큰 예약은 새 고리 칸과의 충돌을 막고 기존 칸을 변경하지 않는다.</summary>
+    [Fact]
+    public void ScriptRingSkipsReservedStaticToken()
+    {
+        var strings = new ScriptStringRing(); strings.ReserveToken(101);
+        uint token = strings.Store("Credits"); Assert.Equal(102u, token); Assert.Equal("Credits", strings.Resolve(token));
+        Assert.Throws<ArgumentOutOfRangeException>(() => strings.ReserveToken(token));
     }
 }

@@ -8,6 +8,8 @@ public sealed partial class ClientHostGame
 {
     /// <summary>현재 세션과 같은 SP 검산 주소를 빌린 가로 메뉴 상태다.</summary>
     private GameMenuBarState? _nativeGameMenuBar;
+    /// <summary>참가자 메뉴를 닫거나 세션을 교체해도 유지할 정적 송금 문자열이다.</summary>
+    private readonly PlayerMenuState _nativePlayerMenuState = new();
     /// <summary>현재 게임 메뉴의 마지막 생성순번이며 아직 만들지 않았으면 0이다.</summary>
     public uint NativeGameMenuSerial => _nativeGameMenuBar?.MenuSerial ?? 0;
 
