@@ -1,3 +1,4 @@
+import { pollNetstormBattleCompletion } from '../../../webpj/www/core/netstorm-menu-frame.js'; // 원문의 같은 Client 종료 프레임을 전투 부모에 연결한다.
 // 실제 앱의 편집 State1/2 설치와 다음 Poll4를 같은 Native 분배기/Client 수명에 연결한다. 프레임 호출 위치는 플랫폼이 제공한다.
 import { CampaignGameWorld } from '../../../webpj/www/core/campaign-game-world.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../../webpj/www/core/raw-local-mission-state.js';
@@ -275,6 +276,17 @@ export class NetstormEditorState {
         const app = this.#live(), world = app._campaignWorld;
         if (!world || !app._surfaceStorage.ownerMode.battle) return false;
         world.session().pollReconnectSave(); return true;
+    }
+    // CPP 자원/주기 저장 뒤의 일반 전투 종료 판정이다. 입력/Callback 안에서 반복 실행하지 않는다.
+    pollBattleCompletion() {
+        const app=this.#live(),world=app._campaignWorld;if(!world||!app._surfaceStorage.ownerMode.battle)return false;
+        if(world.session().connectionCallbackActive())throw new Error('전투 종료 프레임의 수신 callback 재진입');
+        const resultState={ // 같은 Client 수명의 원래 결과 DWORD를 복사하지 않고 빌린다.
+            get value(){return app._clientSceneMusicState.resultState;}, // 현재 장면 결과를 선택 지점에서 읽는다.
+            set value(value){app._clientSceneMusicState.resultState=value;}, // 원문 종료 판정의 실제 결과 쓰기를 같은 장면에 반영한다.
+        };
+        pollNetstormBattleCompletion(app,{resultState,currentDialog:()=>app._clientGump.lifetimeState().currentDialog,deleteSavedState:()=>this.deleteSavedState()});
+        return true;
     }
     // Native State가 반납한 같은 Session의 실제 방도 닫아 다음 시작의 listener를 남기지 않는다.
     #cleanupLanWorld(reason) {

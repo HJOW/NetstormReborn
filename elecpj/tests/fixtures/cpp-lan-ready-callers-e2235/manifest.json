@@ -1,0 +1,205 @@
+{
+  "format": 1,
+  "capture": "E2235",
+  "host": "HJOW-Athlon",
+  "exeSha256": "802c8888a9c0c432a6d5abb503a7d39a3912285ac2a61a51723d9fd6ffddccea",
+  "selection": {
+    "state": 14,
+    "phase": 2,
+    "frame": "first"
+  },
+  "modes": [
+    {
+      "role": "host",
+      "file": "host.callers.tsv",
+      "state": 14,
+      "frame": 1569,
+      "calls": 10,
+      "exitCode": 0,
+      "frameBoundaries": [
+        [
+          "2",
+          "277934066",
+          "1569",
+          "4689103021142873997",
+          "4689103021142873997",
+          "4585348967801290752",
+          "4162724104",
+          "3941847142",
+          "0",
+          "0",
+          "14"
+        ],
+        [
+          "1",
+          "277934077",
+          "1569",
+          "4689103021142873997",
+          "4689103021142873997",
+          "4585348967801290752",
+          "3016037388",
+          "3941847142",
+          "0",
+          "0",
+          "14"
+        ]
+      ]
+    },
+    {
+      "role": "peer",
+      "file": "peer.callers.tsv",
+      "state": 14,
+      "frame": 838,
+      "calls": 11,
+      "exitCode": 0,
+      "frameBoundaries": [
+        [
+          "2",
+          "183282024",
+          "838",
+          "4689103033117242819",
+          "4689103033117242819",
+          "4579224072327528448",
+          "2597505416",
+          "3493937073",
+          "0",
+          "0",
+          "14"
+        ],
+        [
+          "1",
+          "183282036",
+          "838",
+          "4689103033117242819",
+          "4689103033117242819",
+          "4579224072327528448",
+          "2539499731",
+          "3493937073",
+          "0",
+          "0",
+          "14"
+        ]
+      ]
+    },
+    {
+      "role": "remote",
+      "file": "remote.callers.tsv",
+      "state": 14,
+      "frame": 154,
+      "calls": 10,
+      "exitCode": 0,
+      "frameBoundaries": [
+        [
+          "2",
+          "85398044",
+          "154",
+          "4689103033065703211",
+          "4689103033065703211",
+          "4579224072327528448",
+          "323403324",
+          "2282396347",
+          "0",
+          "0",
+          "14"
+        ],
+        [
+          "1",
+          "85398055",
+          "154",
+          "4689103033065703211",
+          "4689103033065703211",
+          "4579224072327528448",
+          "351655832",
+          "2282396347",
+          "0",
+          "0",
+          "14"
+        ]
+      ]
+    }
+  ],
+  "sources": {
+    "extracted/e2235-ready-callers-scene/host/UserData/Diagnostics/lan-scene-frames.tsv": {
+      "bytes": 554097,
+      "sha256": "56e39f185b670dcdb759e383ed89e758d0c2ac222c690d86f52a712d464ad54d"
+    },
+    "extracted/e2235-ready-callers-scene/host/UserData/Diagnostics/lan-title-callers.tsv": {
+      "bytes": 989,
+      "sha256": "a6f3bcb74a5d46d1fe953bbe83b023dfd9bb0d1bd710697e6cd41f8027657358"
+    },
+    "extracted/e2235-ready-callers-scene/peer/UserData/Diagnostics/lan-scene-frames.tsv": {
+      "bytes": 307740,
+      "sha256": "5f74bdcd97777c99f277f046503cd4475949dc268357f56aedd0352cbdf933c1"
+    },
+    "extracted/e2235-ready-callers-scene/peer/UserData/Diagnostics/lan-title-callers.tsv": {
+      "bytes": 1103,
+      "sha256": "fdb1547bb64356348056b1978f9df61964b04bcf43d633dd232f43552cf2924e"
+    },
+    "extracted/e2235-ready-callers-scene/remote/UserData/Diagnostics/lan-scene-frames.tsv": {
+      "bytes": 102182,
+      "sha256": "f73dbf9f1c83fd82c5382a4c222cd1dd71ae5d3a6b0da4cada79af9971f92a1f"
+    },
+    "extracted/e2235-ready-callers-scene/remote/UserData/Diagnostics/lan-title-callers.tsv": {
+      "bytes": 986,
+      "sha256": "c7318d9599c335c182a40cd2c33529d29a5d3d8d52c9a2ea3fb0e1f48346412c"
+    },
+    "elecpj/tools/lan-scene-oracle/CMakeLists.txt": {
+      "bytes": 13217,
+      "sha256": "36c2f87a7125f7e2cd85cf0ec516abbebfe500ae3d05957d641e2c95bd8f7604"
+    },
+    "elecpj/tools/lan-scene-oracle/observed-time.cpp": {
+      "bytes": 6148,
+      "sha256": "e3def71db3b5c70909b22c532a71709f6c0f5d620cc33fdcc68bc454a9ed74c7"
+    },
+    "elecpj/tools/lan-scene-oracle/observed-frames.cpp": {
+      "bytes": 4443,
+      "sha256": "51605e515b094ba1745afbe5578f0e8ab7b342bfbd8b3f3e4da1f0cb30862dd5"
+    },
+    "elecpj/tools/lan-scene-oracle/observed-title-callers.cpp": {
+      "bytes": 6327,
+      "sha256": "8c7745deac04c1b7823060fa9d38339713645e5f90792623e0a10741b52fce56"
+    },
+    "elecpj/tools/lan-scene-oracle/observed-title-callers.h": {
+      "bytes": 795,
+      "sha256": "ad67626e96aa150ca6aad8d1e6bb0b10a39a7a1d10f443188d3ddbccc031d5ad"
+    },
+    "cpppj/src/client/ClientMain.cpp": {
+      "bytes": 174416,
+      "sha256": "bcaea507cbd3c5239ee3bd5b4a992e2d6bf389d5bf14b66ab78d4536d70fe582"
+    },
+    "cpppj/src/client/UberGump.cpp": {
+      "bytes": 311820,
+      "sha256": "832221fbc567c0cc2baedd8b374dfd5a61ddb8d5a351c172f6814ff728987e0e"
+    },
+    "cpppj/src/o/RawBattleCompletion.cpp": {
+      "bytes": 8730,
+      "sha256": "5d44c6a4d0994ac723d8a5835f03830bfffc184d6d02a74ca42428fa1f530d90"
+    },
+    "extracted\\e2235-ready-callers-vs18\\title-callers.map": {
+      "bytes": 55849664,
+      "sha256": "7534804eae2d159be50d56f8b9050fce1ff2af5ea06e2f5287b1274b982f37d5"
+    }
+  },
+  "files": {
+    "result.json": {
+      "bytes": 3414,
+      "sha256": "7fc8c4f3fbce696cdee46bed8512869bf687314d3301959a4424b67321b1b818"
+    },
+    "symbols.tsv": {
+      "bytes": 4015,
+      "sha256": "8a5895c1dfb5fbb9240513d0eff5bd1e2666933a8e7ef4182f7809a8adee6ac6"
+    },
+    "host.callers.tsv": {
+      "bytes": 989,
+      "sha256": "a6f3bcb74a5d46d1fe953bbe83b023dfd9bb0d1bd710697e6cd41f8027657358"
+    },
+    "peer.callers.tsv": {
+      "bytes": 1103,
+      "sha256": "fdb1547bb64356348056b1978f9df61964b04bcf43d633dd232f43552cf2924e"
+    },
+    "remote.callers.tsv": {
+      "bytes": 986,
+      "sha256": "c7318d9599c335c182a40cd2c33529d29a5d3d8d52c9a2ea3fb0e1f48346412c"
+    }
+  }
+}

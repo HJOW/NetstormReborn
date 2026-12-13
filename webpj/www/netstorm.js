@@ -2551,7 +2551,7 @@ export class Netstorm {
         world.prepareKernelFrame(); kernel.runFrame(); world.runBattleResources(); world.finishKernelFrame();
         if (!this._surfaceStorage.ownerMode.battle) pollNetstormNonBattleCompletion(this); // 비전투 Fort/Editor도 같은 현재 Player의 원문 SID 진단을 실행한다.
         // 원본 00439b39: Kernel 뒤/시간 안내 앞의 전투 주기 재접속 저장이다. 전투 World에서만 실제 wall로 만료를 검사하며 파일 저장은 제품 Login 장치가 맡는다. 웹은 기존 분기로 둔다. (2026-12-09 WB04-E1857)
-        if (this._surfaceStorage.ownerMode.battle) this.platform.extensions.invoke('battle.pollReconnectSave', () => false, this);
+        if (this._surfaceStorage.ownerMode.battle) { this.platform.extensions.invoke('battle.pollReconnectSave', () => false, this); this.platform.extensions.invoke('battle.pollCompletion', () => false, this); } // 일반 전투 종료 판정도 주기 저장 뒤 원래 위치에서 실행한다.
         // 원본 `00439b43..64`: 전투 모드이고 T 키로 켠 게임 시간 표시 값이 있으면 매 프레임 Game Time 안내(종류 16, 0.1초 기한)를 같은 20칸 표에 요청한다. (2026-11-20 WB04-E1097)
         if (this._surfaceStorage.ownerMode.battle && this._clientGameplay.showGameTime().value) this._campaignProduction?.ui?.warnings()?.gameTimeStatus();
     }
@@ -4897,10 +4897,8 @@ export class Netstorm {
         return this._onFrameAfterNetworkPump(now, hostPacketsHandled);
     }
 
-    // slot4 메타 대기 뒤의 World 패킷·Guide·입력·Kernel 꼬리다. 같은 프레임의 Poll/소리/메타 수신을 반복하지 않는다.
-    _onFrameAfterNetworkPump(now, hostPacketsHandled) {
-        const packetWorld = this._campaignWorld;
-        if (!hostPacketsHandled && packetWorld && !packetWorld.session().connectionCallbackActive()) packetWorld.session().pumpLocalConnection();
+    // 같은 패킷 처리 뒤 Ready/Session·HUD 준비만 실행한다. 재생기도 캡처/입력/Guide를 반복하지 않고 같은 부모를 호출한다.
+    _prepareFrameWorldAfterNetwork() {
         // Ready인 같은 미션에 Start·Tutorial을 준비한 뒤 World 연결 관문을 연다.
         const readyWorld = this._campaignWorld;
         if (this._state === AppState.MAIN_MENU && readyWorld?.connecting && !readyWorld.session().connectionCallbackActive() && readyWorld.session().localConnectionReady()) {
@@ -4912,6 +4910,13 @@ export class Netstorm {
         // State7에서 생성한 HUD의 실제 Session/Form 도킹은 FinishMissionWorldLoad 위치에서 수행한다. Guide의 기술 추가보다 패널 Form(SID 순서)이 먼저다. (E1305·E1383)
         if (this._campaignDisplayActive() && !this._campaignProduction?.maintenance) this._prepareCampaignProduction();
         if (this._campaignDisplayActive() && !this._campaignProduction.worldBound) this._prepareCampaignProductionUi();
+    }
+
+    // slot4 메타 대기 뒤의 World 패킷·Guide·입력·Kernel 꼬리다. 같은 프레임의 Poll/소리/메타 수신을 반복하지 않는다.
+    _onFrameAfterNetworkPump(now, hostPacketsHandled) {
+        const packetWorld = this._campaignWorld;
+        if (!hostPacketsHandled && packetWorld && !packetWorld.session().connectionCallbackActive()) packetWorld.session().pumpLocalConnection();
+        this._prepareFrameWorldAfterNetwork();
         // 원본 루프 8번의 Guide를 상태·패킷 처리 뒤, 입력 처리보다 먼저 실행한다.
         this._clientGuide?.run();
         this._mods?.beforeInput();
@@ -4964,7 +4969,7 @@ export class Netstorm {
         else if (this._state === AppState.MAIN_MENU && this._campaignWorld && !this._campaignWorld.session().connectionCallbackActive()) {
             this.platform.extensions.invoke('battle.idleWaiting', () => false, this); this._campaignWorld.runBattleResources();
             // 일반 LAN은 로그인 대기에도 자원 프레임 뒤 실제 재접속 저장 기한을 갱신한다. 웹 기본 장치는 효과가 없다.
-            if(this._surfaceStorage?.ownerMode.battle)this.platform.extensions.invoke('battle.pollReconnectSave', () => false, this);
+            if(this._surfaceStorage?.ownerMode.battle){this.platform.extensions.invoke('battle.pollReconnectSave', () => false, this);this.platform.extensions.invoke('battle.pollCompletion', () => false, this);} // 로그인 대기도 원래 종료 프레임의 현재 State 관문을 실행한다.
         }
         else if (this._state === AppState.MAIN_MENU && !this._campaignWorld) runNetstormMenuKernelFrame(this);
         this._syncDialogToMapView();

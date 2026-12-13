@@ -28,6 +28,12 @@ export function pollNetstormNonBattleCompletion(app) {
     pollClientBattleCompletion(client(app, true));
 }
 
+// 일반 전투도 같은 장기 Client/Player/State의 종료 프레임을 실행한다. 선택된 결과/파일 장치는 호스트가 제공한다.
+export function pollNetstormBattleCompletion(app, devices) {
+    if(!app._surfaceStorage?.ownerMode.battle)throw new Error('일반 전투 완료 프레임의 실제 전투 모드 필요');
+    pollClientBattleCompletion(client(app,true),devices);
+}
+
 // 주변음/바람 뒤·SceneMusic 앞의 원래 위치다. 실제 후보만 현재 gameplay의 Session 칸 처리기에 전달한다.
 export function runNetstormMenuBridgeDecay(app) { runClientBridgeDecay(client(app)); }
 

@@ -28,7 +28,7 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 LAN 앱은 별도 CRT 입력으로 첫 Native Ready 입력 직전까지 C++ 경계와 같다', async () => {
+test('실제 세 LAN 앱은 별도 CRT 입력으로 첫 Ready 프레임 종료까지 C++ 경계와 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
@@ -91,8 +91,8 @@ test('실제 세 LAN 앱은 별도 CRT 입력으로 첫 Native Ready 입력 직�
                 const connectFrame=client.actions.find(action=>action.argument===(client.role==='host'?'Host Local Battle':'Join Local Battle')).frame; // 같은 실행의 Host71·Join70 입력을 서로 바꾸지 않는다.
                 await state.poll(); app._clientSoundPlayer.recount();
                 if (!await app.platform.extensions.invoke('network.pump', () => assert.fail('실제 Fort slot4 미연결'), app)) app._campaignWorld.session().pumpLocalConnection();
+                if(app._surfaceStorage.ownerMode.battle)app._prepareFrameWorldAfterNetwork(); // 실제 일반 Ready/표시 준비만 같은 부모로 실행한다.
                 app._clientGuide.run(); tape.frameBoundary(2); assertBoundary(app, tape, rows[at + 1]);
-                if(client.role==='host'&&frame===1716){assert.equal(app._campaignWorld.session().localConnectionReady(),true);return;} // 실제 Native Ready14 입력 직전에서 멈추며 표시/완료 인계는 후속 범위다.
                 const source = actions.clients.find(value => value.role === client.role), action = source.actions.find(value => value.frame === frame);
                 if (action?.operation === 'text') assert.equal(queueCommittedText(app._clientInputQueue, action.argument), true);
                 else if (action) {
@@ -124,16 +124,16 @@ test('실제 세 LAN 앱은 별도 CRT 입력으로 첫 Native Ready 입력 직�
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'host', stopFrame: 1716 }); // 새 실행의 실제 Start1711 뒤 첫 Host Ready1716 입력 직전까지며 표시 후반/다른 역할의 Ready는 후속 범위다.
+            const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'host', stopFrame: 1716 }); // 새 실행의 실제 Start1711 뒤 첫 Host Ready1716 프레임 종료까지며 다른 역할의 Ready/이후 프레임은 후속 범위다.
             assert.equal(plan.jobs.length,2498);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
             }
-            assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 1]); assert.equal(clients[0].app._clientLocal.state().phase[0],14); assert.deepEqual(clients.map(value=>crtReplays.get(value.client.role).progress().consumed),[2,0,0]);
+            assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 1]); assert.equal(clients[0].app._clientLocal.state().phase[0],14); assert.equal(clients[0].app._campaignWorld.connecting,false);
             
-            for (const current of clients) { // 완료 프레임과 마지막 Host1716의0→2 API/CRT를 소비하고 이후 표시/후반 입력은 미소비로 남긴다.
-                const {source}=replays.get(current.client.role),frame=current.app._gameClock.time().number,partial=current.client.role==='host'&&frame===1716,wanted=current.client.socketTable.rows.filter(row=>row.frame<frame||(partial&&row.frame===frame&&row.phase===0)).length;
+            for (const current of clients) { // 선택한 완료 프레임의 API/CRT를 소비하고 이후 프레임은 미소비로 남긴다.
+                const {source}=replays.get(current.client.role),frame=current.app._gameClock.time().number,wanted=current.client.socketTable.rows.filter(row=>row.frame<frame).length;
                 assert.equal(source.progress().consumed,wanted);assert.ok(source.progress().remaining>0);const crt=crtReplays.get(current.client.role);assert.equal(crt.progress().consumed,current.client.crtClock.rows.filter(row=>row.offset<current.tape.position().consumed).length);assert.ok(crt.progress().remaining>0);if(current.network.lanLobby().current())assert.equal(current.network.lanLobby().current().failed(),false);
             }
         });

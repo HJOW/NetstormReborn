@@ -57,11 +57,13 @@ test('전투 주기 저장은 Ready 뒤 실제 프레임에서 사용자 !state.
         const file = s.host.savedState.path();
         try { fs.rmSync(file); } catch { /* 이전 단계의 실제 저장과 무관하게 이 검사의 쓰기만 본다. */ }
         const local = app._clientLocal;
+        const aux=app._clientGameplay.gameAux(),finishFrames=aux.battleFinishFrames,captureEnd=local.captureEnd().value;assert.ok(captureEnd>0); // 실제 Reply가 예약한 포획 기한과 아직 판정 전의 대기 프레임이다.
         // 미래 기한이면 실제 wall을 읽되 저장을 건너뛴다.
         local.reconnectSaveEnd().value = 1e12;
         app._runCampaignKernelFrame();
         assert.equal(fs.existsSync(file), false);
         assert.equal(local.reconnectSaveEnd().value, 1e12);
+        assert.equal(local.captureEnd().value,captureEnd);assert.equal(aux.battleFinishFrames,finishFrames+1); // 아직 미래인 실제 기한은 유지하고 종료 판정 대기만 진행한다. 승리 강제 재현은 하지 않는다.
         // 만료 기한이면 실제 전투 파일을 쓰고 다음 만료를 10초 뒤로 잡는다.
         local.reconnectSaveEnd().value = 0;
         const before = app._gameClock.wallSeconds();
@@ -74,6 +76,7 @@ test('전투 주기 저장은 Ready 뒤 실제 프레임에서 사용자 !state.
         app._runCampaignKernelFrame();
         assert.equal(local.reconnectSaveEnd().value, deadline);
         assert.equal(fs.statSync(file).mtimeMs, stamp);
+        assert.equal(aux.battleFinishFrames,finishFrames+3);
     } catch (error) { failure = error; }
     finally { try { await s.finish(); } catch (error) { cleanupFailure = error; } }
     if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;

@@ -3310,3 +3310,6 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2229/** -text
 
 # CRT clock을 게임 시각과 별도로 보존한 새 실행 원문 해시를 유지한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2233/** -text
+
+# 세 역할의 첫 Ready 입력 후 실제 호출자/기호 원문 해시를 보존한다.
+elecpj/tests/fixtures/cpp-lan-ready-callers-e2235/** -text

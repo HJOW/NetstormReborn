@@ -49,19 +49,22 @@ function present(app, lastDraw, draw) {
     return { lastDraw: displayedAt, waitQueries, sleepHints, rendered: app._surface.pixels.some(value => value !== 0), random: { game: app._clientRandom.game.state, crt: app._clientRandom.crt.state }, frame: { ...clock.time() } };
 }
 
-// 실제 일반 LAN 대기의 입력 뒤 제품 본문을 실행한다. 마지막 C++ 표시 장치와 다음 rAF 예약만 감싼다.
-export async function replayCppRuntimeLanWaitingFrame(app,{lastDraw}={}) {
+// 실제 일반 LAN의 입력 뒤 제품 본문을 실행한다. 마지막 C++ 표시 장치와 다음 rAF 예약만 감싼다.
+export async function replayCppRuntimeLanFrame(app,{lastDraw}={}) {
     const world=app._campaignWorld,clock=app._gameClock;
-    if(!world||!world.connecting||!world.session().loaded||!app._surfaceStorage.ownerMode.battle||!Number.isFinite(lastDraw))throw new Error('C++ 일반 대기 프레임의 실제 World/표시 수명 누락');
+    if(!world||(!world.connecting&&!app._campaignDisplayActive())||!world.session().loaded||!app._surfaceStorage.ownerMode.battle||!Number.isFinite(lastDraw))throw new Error('C++ 일반 대기 프레임의 실제 World/표시 수명 누락');
     if(app.options.fixedFrameMs||app._gameData.readInt('frameQuality',0).value)throw new Error('C++ 일반 대기 프레임의 기본 OS 시각/표시 계약');
     app._mods?.beforeInput();app._updateLongPress();
     if(!app.platform.extensions.invoke('input.frame',()=>false,app)&&app._campaignDisplayActive())app._runCampaignInputFrame();
     const pending=app.platform.extensions.invoke('input.pending',()=>null,app);if(pending?.then)await pending;
     const render=app._render,loop=app._startFrameLoop,frame=clock.time().number;let result; // 실제 같은 캡처의 표시 반환과 원래 장치만 보관한다.
-    app._render=()=>{result=present(app,lastDraw,()=>app._mainMenu.render(app._surface));};app._startFrameLoop=()=>{}; // 마지막 CPU 합성은 실행하며 다음 브라우저 프레임만 예약하지 않는다.
+    app._render=()=>{result=present(app,lastDraw,()=>{if(app._campaignDisplayActive())app._drawCampaignRendererFrame();else app._mainMenu.render(app._surface);});if(app._campaignDisplayActive())app._campaignCameraDevice().applyCameraFrame();};app._startFrameLoop=()=>{}; // 마지막 CPU 합성은 실행하며 다음 브라우저 프레임만 예약하지 않는다.
     try {
         const value=app._onFrameAfterInput(0);if(value?.then)await value;
         if(app._stateFrame||app._campaignWorld!==world||app._gameClock!==clock||clock.time().number!==frame||!result)throw new Error('C++ 일반 대기 본문의 비동기/캡처/World 교체 또는 표시 누락');
         return result;
     } finally {app._render=render;app._startFrameLoop=loop;}
 }
+
+// 이전 대기 접두도 동일한 실제 일반 프레임 본문을 사용한다.
+export {replayCppRuntimeLanFrame as replayCppRuntimeLanWaitingFrame};
