@@ -29,7 +29,7 @@ export function cleanupNetstormStateWorld(app, reason, { saveFort, saveBattle } 
     const audio = {
         writeSongEndBits: (bits) => { if (app._clientSceneMusicState) writeSceneMusicSongEndBits(app._clientSceneMusicState, bits); else if (app._sceneMusic) app._sceneMusic.writeSongEndBits(bits); },
         popMute: () => { app._clientSoundPlayer.popMute(); app._audio?.popMute(); },
-        startScene: (battle) => { if (battle) app._beginSceneMusic(); else app._endSceneMusic(); },
+        startScene: (battle) => app._startClientSceneMusicForState(Boolean(battle)),
         sounds: () => app._clientSoundPlayer,
     };
     // 각 장치는 현재 실제 Client 저장소를 사용하며 조회용 대체 Session을 만들지 않는다.

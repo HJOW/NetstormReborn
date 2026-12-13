@@ -346,9 +346,11 @@ test('실제 앱의 기존/신규 편집 요청은 다음 Poll1에서 전체 설
         const s = scene(t), blocks = s.app._clientLocal.state();
         try {
             blocks.next[7] = 0x12345678; s.app._clientSceneMusicState.songEnd = 123.5; s.state.request(name); assert.equal(blocks.next[0], 1); assert.equal(s.app._campaignWorld, null); assert.equal(s.app._clientFort.pending(), name);
-            assert.equal(s.state.poll(), true); const world = s.app._campaignWorld;
+            const beforePoll = s.app._gameClock.wallSeconds(); assert.equal(s.state.poll(), true); const world = s.app._campaignWorld;
             assert.equal(world.session().loaded, true); assert.equal(world.connecting, false); assert.equal(blocks.phase[0], 1); assert.equal(blocks.phase[7], 0x12345678); assert.equal(blocks.current[0], 0); assert.equal(blocks.next[0], 4);
-            assert.equal(s.app._clientSceneMusicState.songEnd, 0); // 원문 wide(565e68,0)는 구동기 없이도 같은 Client의 실제 기한을 지운다.
+            // wide(565e68,0) 뒤 실제 StartScene은 출력이 없어도 메뉴 곡의180초 기한을 다시 설정한다.
+            const deadline = s.app._clientSceneMusicState.songEnd, afterPoll = s.app._gameClock.wallSeconds();
+            assert.ok(deadline >= beforePoll + 180 && deadline <= afterPoll + 180, '실제 Poll 중 선택된 메뉴 곡의180초 기한'); assert.equal(s.app._sceneMusic.outputDisabled, true); assert.equal(s.app._sceneMusic.selected, 'ser22.mus');
             assert.equal(s.app._campaignProduction.worldBound, true); assert.equal(s.buttons.length, 1); assert.equal(s.app._clientGameplay.requireSession(), world.session());
             const mods = s.app._mods; s.app._mods = { end: () => assert.fail('같은 World의 State4 UI 마무리에서 현재 VM을 종료하면 안 됩니다.') }; // 실제 설치된 World의 UI continuation은 종료 경계가 아니다.
             try { assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4); assert.equal(blocks.next[0], 0); assert.equal(s.state.poll(), false); }
@@ -408,7 +410,7 @@ test('실제 편집 No 복귀는 같은 Client에서 월드를 반납하고 Stat
         assert.throws(() => world.session().loaded, /반납/); assert.equal(app._surfaceStorage.borrowed, false); assert.equal(app._clientGameplay.world.editor, 0);
         assert.equal(app._clientFort.current(), ''); assert.equal(app._clientFort.pending(), ''); assert.equal(app._clientGuide.current(), null);
         assert.notEqual(app._campaignProduction, previousHud); assert.equal(app._campaignProduction.worldBound, false); assert.equal(app._campaignProduction.session, null);
-        assert.equal(app._clientSceneMusicState, music); assert.equal(music.battle, 0); assert.equal(app._sceneMusic, null); assert.equal(app._clientLocal.firstMenuPending().value, 0); assert.deepEqual(s.files.source.tryRead('d/TEST01.fort'), before);
+        assert.equal(app._clientSceneMusicState, music); assert.equal(music.battle, 0); assert.equal(app._sceneMusic.outputDisabled, true); assert.equal(app._sceneMusic.selected, 'ser22.mus'); assert.equal(app._clientLocal.firstMenuPending().value, 0); assert.deepEqual(s.files.source.tryRead('d/TEST01.fort'), before);
         assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4); assert.equal(blocks.next[0], 0); assert.equal(s.state.poll(), false);
         s.state.request('AfterMenu'); assert.equal(s.state.poll(), true); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientFort.current(), 'AfterMenu'); assert.equal(s.state.poll(), true);
     } finally { s.state.dispose(); }

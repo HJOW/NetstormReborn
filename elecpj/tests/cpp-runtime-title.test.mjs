@@ -25,8 +25,8 @@ test('실제 앱 세 시작의 제목42→41→3은 C++ 같은 프레임 시각 
             const result = await replayCppRuntimeStartup(client, {
                 prepareAssets(app) {
                     attachNetstormEditorClientScene(scope, app, { width: 1024, height: 768 });
-                    // capture-cpp-lan-scene.py가 새 디렉터리에서 --set으로 전달한 시작 설정이다. 최종 저장 cfg를 역으로 주입하지 않는다.
-                    for (const [key, value] of Object.entries({ SCREENW: 1024, SCREENH: 768, WelcomeGiven: 1, autoDemo: 0, tellTips: 0, tracelevel: 1,
+                    // capture-cpp-lan-scene.py의 --set과 E2203에서 보존한 최초 이관 cfg의 복구0 설정이다. 최종 저장 cfg를 역으로 주입하지 않는다.
+                    for (const [key, value] of Object.entries({ SCREENW: 1024, SCREENH: 768, WelcomeGiven: 1, autoDemo: 0, tellTips: 0, tracelevel: 1, startupStateCheck: 0,
                         registeredSubId: 0x610001 + index, lastMultiplayerFort: ['SceneHost', 'ScenePeer', 'SceneRemote'][index] })) app._gameData.set(key, value);
                     const io = editorFileIpcScene(scope), saved = new SavedStateFile(io.metadataRoot); scope.after(() => saved.dispose());
                     // 같은 실제 소프트웨어 커서·Native 완료 장치를 연결하며 시간/난수는 읽거나 쓰지 않는다.
@@ -53,8 +53,8 @@ test('실제 앱 세 시작의 제목42→41→3은 C++ 같은 프레임 시각 
             assert.equal(body.pumps, [397697826, 395981073, 396567724][index]); assert.equal(body.walls, body.pumps + 5);
             assert.equal(body.presentations.length, 4); assert.ok(body.presentations.slice(0, 3).every(pixels => pixels.some(value => value !== 0)));
             assert.ok(body.presentations[3].every(value => value === 0));
-            // Tick의 남은 표시/입력 앞단 밀리초3건은 아직 연결하지 않았다. 경계를 임의로 소비해 전체 본문 완료로 만들지 않는다.
-            assert.equal(body.position.consumed, expected.offset - 4); assert.equal(body.position.nextKind, 1);
+            // E2203 실제 초기 cfg의 복구0과 음악 감독을 연결했다. Blank 메뉴 구성의 밀리초1건과 경계 표지는 아직 남긴다.
+            assert.equal(body.position.consumed, expected.offset - 2); assert.equal(body.position.nextKind, 1);
         } finally {
             // 실제 부모부터 반납하고 앱 저장소·보호 파일의 생성 역순으로 수명을 끝낸다.
             for (const cleanup of cleanups.reverse()) await cleanup();

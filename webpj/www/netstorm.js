@@ -4042,7 +4042,9 @@ export class Netstorm {
     // 그렇게 하면 미션 이후의 난수열(게임 난수 모드 0 은 고정 시드)이 원본과 한 칸 어긋난다. 곡 받기 실패는 오류로 기록하되 게임은 계속한다. (2026-11-20 WB04-E1119, 2026-11-23 WB04-E1258: 공유 게임 난수로 교체)
     _beginSceneMusic() {
         const audio = this._audio;
-        if (!audio || audio.closed || !this.options.audio || !this._gameClock || !this._assetLoader) return;
+        if (!this._gameClock || !this._clientSceneMusicState || !this._clientRandom) return;
+        if (!audio || audio.closed || !this.options.audio) { this._startClientSceneMusicForState(true); return; }
+        if (!this._assetLoader) return;
         this._endSceneMusic();
         const loader = this._missionAudioLoader();
         this._sceneMusic = new SceneMusicDriver({
@@ -4056,6 +4058,18 @@ export class Netstorm {
             onError: (error, name) => { if (this._audio === audio) reportGameError('scene-music', error, { state: this._state, asset: name }); },
         });
         this._sceneMusic.begin();
+    }
+
+    // 실제 State 정리/전투 시작은 출력 장치가 없어도 같은 장면 감독을 실행한다. 재생 가능한 장치의 기존 적재 수명은 유지한다.
+    _startClientSceneMusicForState(battle) {
+        const audio = this._audio;
+        if (audio && !audio.closed && this.options.audio) { if (battle) this._beginSceneMusic(); else this._endSceneMusic(); return; }
+        if (!this._gameClock || !this._clientSceneMusicState || !this._clientRandom) throw new Error('비활성 장면 음악의 실제 Client 수명 누락');
+        if (!this._sceneMusic?.outputDisabled) this._sceneMusic = new SceneMusicDriver({ audio: null, state: this._clientSceneMusicState,
+            wallSeconds: () => this._gameClock.wallSeconds(), random: { next: limit => this._clientRandom.game.next(limit) },
+            weatherSound: name => this._clientSoundPlayer?.playByName(name, 0, 0, 0, 0, 0), thunderFlash: () => this._startThunderFlash(0),
+        });
+        this._sceneMusic.startForState(battle);
     }
 
     // 미션을 떠날 때 장면 음악 구동기를 끝내고 메뉴 곡으로 돌아간 뒤 비운다. 시작하지 않았으면 아무 일도 없다. (2026-11-20 WB04-E1119)

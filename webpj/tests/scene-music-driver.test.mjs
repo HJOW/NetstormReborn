@@ -204,3 +204,15 @@ test('곡 기한: 음악이나 소리를 끈 동안은 곡 길이 대신 180초 
         off.clock.now = 100 + 181; off.driver.frame(); assert.ok(off.prepared.length > 0 || off.audio.played.length > 0, `${name}: 180초 뒤 다음 곡`);
     }
 });
+
+// 실제 출력 없음도 C++ StartScene처럼 선택/기한/공유 난수 판단을 실행하며 적재 장치를 빈 성공 함수로 채우지 않는다.
+test('출력 없는 음악 감독은 메뉴 시작3조회와 전투 난수를 보존하고 같은 Client의 선택을 이어 받는다', () => {
+    const state = new SceneMusicState(); let calls = 0, randomCalls = 0;
+    const devices = { audio: null, state, wallSeconds: () => { calls++; return 100; }, random: { next: limit => { assert.equal(limit, 4000); randomCalls++; return 2000; } } };
+    const driver = new SceneMusicDriver(devices);
+    assert.equal(driver.outputDisabled, true); assert.equal(driver.selected, ''); driver.startForState(false); assert.equal(driver.selected, 'ser22.mus'); assert.equal(state.songEnd, 280); assert.equal(calls, 2);
+    driver.startForState(false); assert.equal(calls, 3); assert.equal(randomCalls, 0);
+    driver.startForState(true); assert.equal(randomCalls, 1); assert.equal(driver.selected, 'sun22.mus'); assert.equal(state.songEnd, 280);
+    const replacement = new SceneMusicDriver(devices); assert.equal(replacement.selected, 'sun22.mus'); replacement.startForState(false);
+    assert.equal(replacement.selected, 'ser22.mus'); assert.equal(randomCalls, 1); assert.throws(() => replacement.startForState(0), /불리언/u);
+});

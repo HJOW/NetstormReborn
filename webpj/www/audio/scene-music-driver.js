@@ -38,13 +38,14 @@ export class SceneMusicDriver {
     #audio; #prepare; #release; #weatherSound; #thunderFlash; #onError; #state; #scene; #selected = MENU_TRACK; #active = false;
 
     // 장치를 받아 감독을 만든다. 필수 장치가 없으면 원본처럼 조용히 건너뛰지 않고 오류를 던진다. (2026-11-20 WB04-E1119, 2026-11-24 WB04-E1329: thunderFlash 연결)
-    // 인자: audio(AudioSystem), prepare(이름)→Promise, release(이름), wallSeconds()→초, random.next(n)→정수, weatherSound(이름), thunderFlash(), onError(오류, 곡 이름). state는 같은 Client가 소유한 선택적 SceneMusicState다.
+    // 인자: audio(AudioSystem 또는 실제 출력 장치가 없는 null), prepare(이름)→Promise, release(이름), wallSeconds()→초, random.next(n)→정수, weatherSound(이름), thunderFlash(), onError(오류, 곡 이름). null 출력은 적재/반납 장치를 요구하지 않는다. state는 같은 Client가 소유한 선택적 SceneMusicState다.
     constructor({ audio, prepare, release, wallSeconds, random, weatherSound = () => {}, thunderFlash = () => {}, onError = () => {}, state = new SceneMusicState() } = {}) {
-        if (!audio || !(audio.music instanceof Map) || typeof audio.playMusic !== 'function' || typeof prepare !== 'function' || typeof release !== 'function'
+        if ((audio !== null && (!audio || !(audio.music instanceof Map) || typeof audio.playMusic !== 'function' || typeof prepare !== 'function' || typeof release !== 'function'))
             || typeof wallSeconds !== 'function' || typeof random?.next !== 'function' || typeof weatherSound !== 'function' || typeof thunderFlash !== 'function' || typeof onError !== 'function') throw new TypeError('장면 음악 구동기의 재생기·적재기·시계·난수 장치 누락');
         this.#audio = audio; this.#prepare = prepare; this.#release = release; this.#weatherSound = weatherSound; this.#thunderFlash = thunderFlash; this.#onError = onError;
         if (!(state instanceof SceneMusicState)) throw new TypeError('장면 음악 구동기의 실제 Client 상태 누락');
         this.#state = state;
+        if (audio === null) this.#selected = ''; // 실제 no-audio Client도 최초 선택 이름은 비어 있고 감독은 살아 있다.
         const previous = CLIENT_SELECTION.get(state); if (previous?.audio === audio) this.#selected = previous.name; // 결과 잠금 중 새 미션 감독이 초기 메뉴 이름으로 우회하지 않게 한다.
         this.#scene = new SceneMusic(this.#state, random, {
             wallSeconds, currentName: () => this.#selected, select: (name) => this.#select(name), duration: () => this.#musicAudible() ? musicSeconds(this.#selected) : 0,
@@ -56,6 +57,8 @@ export class SceneMusicDriver {
 
     // 미션 장면 음악이 돌고 있는지(begin 뒤 end 전)이다. 앱은 이 동안 메뉴 곡을 다시 틀지 않는다. (2026-11-20 WB04-E1119)
     get active() { return this.#active; }
+    // 출력 장치가 없는 실제 감독인지 조회한다. 닫힌 이전 오디오 장치를 새 비활성 Client에 재사용하지 않게 한다.
+    get outputDisabled() { return this.#audio === null; }
     // 선택한 현재 곡 이름이다. 시험과 진단에 쓴다. (2026-11-20 WB04-E1119)
     get selected() { return this.#selected; }
 
@@ -69,6 +72,12 @@ export class SceneMusicDriver {
     beginMenu() {
         if (this.#active) return;
         this.#active = true; this.#state.battle = 0; this.#scene.start();
+    }
+
+    // Native StartScene은 이전 활성 여부와 무관하게 같은 감독을 실행한다. 비활성 출력도 시계·공유 난수·선택 기한을 보존한다.
+    startForState(battle) {
+        if (typeof battle !== 'boolean') throw new TypeError('장면 시작의 전투 선택은 불리언이어야 합니다.');
+        this.#active = true; this.#state.battle = battle ? 1 : 0; this.#scene.start();
     }
 
     // 매 프레임 불러 곡 기한이 지났으면 다음 원소 곡으로 넘긴다. 미션 장면이 아니면 아무 일도 없다. (2026-11-20 WB04-E1119)
@@ -99,6 +108,7 @@ export class SceneMusicDriver {
     #select(name) {
         this.#selected = name;
         CLIENT_SELECTION.set(this.#state, { audio: this.#audio, name });
+        if (this.#audio === null) return; // 실제 출력 장치가 없으므로 파일/버퍼는 열지 않고 선택만 보존한다.
         if (this.#audio.music.has(name.toLowerCase())) { this.#start(name); return; }
         this.#load(name).then(() => this.#start(name)).catch((error) => this.#onError(error, name));
     }
@@ -114,7 +124,7 @@ export class SceneMusicDriver {
 
     // 음악이 실제로 열릴 수 있는 상태(소리·음악 옵션이 켜짐)인지이다. 원본 MusicChannelDuration 은 주 채널이 파일을 연 적이 없거나 닫았으면(소리·음악을 끈 상태) 0 을 돌려주고, 감독은 길이 0 을 180초 뒤 재확인으로 처리한다.
     // 그래서 음악을 끈 동안의 곡 기한(날씨·천둥 주기 포함)은 곡 길이 표가 아니라 180초이다. 시험용 대역 재생기처럼 속성이 없으면 켜짐으로 본다. (2026-11-23 WB04-E1258)
-    #musicAudible() { return this.#audio.musicEnabled !== false && this.#audio.soundEnabled !== false; }
+    #musicAudible() { return this.#audio !== null && this.#audio.musicEnabled !== false && this.#audio.soundEnabled !== false; }
 
     // 선택이 여전히 이 곡이면 재생을 요청하고 다음 원소 곡을 미리 받는다. 재생기가 닫혔으면 아무 일도 없다. (2026-11-20 WB04-E1119)
     #start(name) {
@@ -140,6 +150,7 @@ export class SceneMusicDriver {
 
     // 지금 곡·다음 곡·메뉴 곡 말고는 해독 버퍼를 놓는다. 미션이 아닐 때는 메뉴 곡만 남긴다. (2026-11-20 WB04-E1119)
     #trim() {
+        if (this.#audio === null) return; // 장치 없는 Client는 소유한 해독 버퍼가 없다.
         const current = CLIENT_SELECTION.get(this.#state); if (current && current.audio !== this.#audio) return; // 교체된 음향 장치의 버퍼를 이전 감독이 정리하지 않는다.
         const selected = current?.name ?? this.#selected, keep = new Set([MENU_TRACK, selected.toLowerCase()]);
         const next = (this.#active || this.#state.battle) && TRACKS.includes(selected) ? TRACKS[(this.#state.index + 1) % TRACKS.length] : null;
