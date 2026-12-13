@@ -9,6 +9,25 @@ namespace Netstorm.Client.Tests;
 /// <summary>창 없는 실제 장치 조합이며 실제 Game의 비행 Pop/자연 공격 재현과 구별한다.</summary>
 public sealed partial class HostPriestWorldLiveTests
 {
+    /// <summary>도움말은 자산 원본이 아닌 현재 월드의 사거리·피해 표를 사용하고 반납 뒤 거부한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void QuickHelpReadsLiveGunRangeAndDamageTables()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session;
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
+        Assert.Throws<InvalidOperationException>(() => session.ReadCurrentQuickHelpType(definitions, 71));
+        PrepareFlyerWorld(scene);
+        session.WorldGunTargetTypes[71].Range = 123.5f; session.WorldGunHitTypes[71].DamagePerSecond = 17.25f;
+        scene.Types[71].Cost = 55f;
+        var info = session.ReadCurrentQuickHelpType(definitions, 71);
+        Assert.Equal(123.5f, info.Range); Assert.Equal(17.25f, info.Damage); Assert.Equal(55f, info.Cost);
+        session.WorldGunTargetTypes[71].Range = 88f; session.WorldGunHitTypes[71].DamagePerSecond = 3f;
+        info = session.ReadCurrentQuickHelpType(definitions, 71); Assert.Equal(88f, info.Range); Assert.Equal(3f, info.Damage);
+        Assert.Throws<ArgumentOutOfRangeException>(() => session.ReadCurrentQuickHelpType(definitions, 188));
+        session.ReleasePlayerRecordViews(); Assert.Throws<ObjectDisposedException>(() => session.ReadCurrentQuickHelpType(definitions, 71));
+    }
+
     /// <summary>현재 표적과 같은 실제 음향 owner의 비행 장치만 준비한다.</summary>
     private static void PrepareFlyerWorld(BombStrikeContext scene)
     {

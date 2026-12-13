@@ -61,6 +61,20 @@ public sealed partial class HostSession
     public RawCampaignProductionBindings WorldProduction => _worldProduction ?? throw new InvalidOperationException("호스트 생산 재계산 미연결");
     /// <summary>현재 생산/Player 부모로 기술을 표시한다. loaded/known/TYPE/phase의 새 관문을 추가하지 않는다.</summary>
     public void IndicateTechnology(uint type) => WorldProduction.IndicateTechnology(type);
+    /// <summary>현재 월드의 TYPE·사거리·피해 표와 자산 정의로 전용 도움말 정보를 읽는다.</summary>
+    /// <param name="definitions">현재 TYPE에 대응하는 실제 자산 정의다.</param>
+    /// <param name="type">현재 실제 TYPE 번호다.</param>
+    /// <returns>현재 세션의 테마·비용·에너지·사거리·피해·분류다.</returns>
+    public QuickHelpTypeInfo ReadCurrentQuickHelpType(IReadOnlyList<RiftTypeDefinition> definitions, uint type)
+    {
+        ArgumentNullException.ThrowIfNull(definitions); RequireWorldEffectLifetime();
+        var types = (_surfaceStorage ?? throw new InvalidOperationException("도움말의 실제 표면 없음")).Types;
+        if (type >= (uint)types.Count) throw new ArgumentOutOfRangeException(nameof(type), "도움말의 현재 TYPE 범위 오류");
+        var ranges = WorldGunTargetTypes; var damage = WorldGunHitTypes;
+        QuickHelpTypeInfo result = QuickHelpHtml.ReadCommonQuickHelpType(types, definitions, type);
+        result.Range = ranges[(int)type].Range; result.Damage = damage[(int)type].DamagePerSecond;
+        return result;
+    }
     /// <summary>현재 기술·내용물·에너지·생산 덱과 금지 목록을 같은 세션 지식 화면에 연결한다.</summary>
     /// <param name="state">호출자의 실제 화면·언어 설정이다. 신전 기본 생산 타입은 현재 세션에서 읽는다.</param>
     /// <param name="display">번역과 Gump 작성에 쓰는 실제 표시 장치다.</param>
