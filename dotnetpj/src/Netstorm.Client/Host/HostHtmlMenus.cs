@@ -2,6 +2,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
+using System.Text;
 
 namespace Netstorm.Client.Host; // HTML 창과 같은 실제 트리의 controlled 메뉴 열 소유 영역이다.
 
@@ -155,6 +156,50 @@ public sealed class HostHtmlMenus
         if (root != 0 && (_tree.Node(root) is not MenuGumpNode node || node.Parent != _tree.Create.Collection.Root))
             throw new InvalidOperationException("객체 메뉴가 실제 루트에 부착되지 않았다");
         Popup = root; changed();
+    }
+    /// <summary>현재 세션 지식 카드를 공통 Gump 트리에 작성하고 같은 팝업 수명에 부착한다.</summary>
+    /// <param name="session">현재 Player·내용물·덱을 소유한 실제 세션이다.</param>
+    /// <param name="state">현재 화면 크기와 언어다.</param>
+    /// <param name="definitions">실제 TYPE의 자산 정의다.</param>
+    /// <param name="excluded">같은 건설 소유자의 금지 타입 목록이다.</param>
+    /// <param name="kind">Storm·World·측면 카드 종류다.</param>
+    /// <param name="translate">원본 표시 바이트로 번역하는 함수다.</param>
+    /// <param name="description">현재 TYPE의 번역된 표시 바이트 설명이다.</param>
+    /// <param name="themeHelp">화면 수명 동안 유지되는 정적 themeHelp 문자열 토큰이다.</param>
+    /// <param name="mark">같은 실제 마지막 팝업 명령을 기록한다.</param>
+    /// <param name="changed">같은 화면의 메뉴 변경을 알린다.</param>
+    /// <returns>생성해 루트에 붙인 실제 카드 토큰들이다.</returns>
+    public IReadOnlyList<uint> OpenKnowledge(HostSession session, KnowledgeMenuState state, IReadOnlyList<RiftTypeDefinition> definitions,
+        RawPostPopList excluded, KnowledgeMenuKind kind, Func<string, string> translate, Func<uint, string> description,
+        uint themeHelp, Action<uint> mark, Action changed)
+    {
+        ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(state); ArgumentNullException.ThrowIfNull(definitions);
+        ArgumentNullException.ThrowIfNull(excluded); ArgumentNullException.ThrowIfNull(translate); ArgumentNullException.ThrowIfNull(description);
+        ArgumentNullException.ThrowIfNull(mark); ArgumentNullException.ThrowIfNull(changed);
+        if (session.MissionPlayer.PlayerKnown == 0 || session.OwnerMode.Challenge) return [];
+        List<uint> cards = []; int created = 0;
+        OpenAttached(() =>
+        {
+            var display = new KnowledgeMenuHooks
+            {
+                Translate = translate, Description = description,
+                Begin = () =>
+                {
+                    if (created++ == 0) { RequestClosePopups(changed); _tree.Lifetime.Cleanup(); }
+                    return Widgets.BeginVertical(0);
+                },
+                Node = token => _tree.Node(token) as MenuGumpNode ?? throw new InvalidOperationException("지식 화면의 실제 메뉴 노드 없음"),
+                Title = value => Controls.AddTitle(Encoding.Latin1.GetBytes(value)), Separator = Controls.AddSeparator,
+                Item = (text, command, parameter, enabled) => Controls.AddText(Encoding.Latin1.GetBytes(text), command,
+                    parameter.IsNumber ? parameter.Number : parameter.Text == "themeHelp" ? themeHelp : throw new InvalidOperationException("지식 화면 정적 도움말 토큰 오류"), true, enabled, false),
+                Attach = (x, y) => Menu.AttachCurrent(x, y, MenuRoot), Push = _tree.Tree.Push,
+                Pop = token => { var node = _tree.Node(token) ?? throw new InvalidOperationException("지식 화면 크기 노드 없음"); _tree.TreeHooks.Attach!(token, node.X, node.Y, 0, 0); },
+                Width = Menu.SetWidth, Height = Menu.SetHeight, Position = _tree.Collection.Position, Mark = mark,
+            };
+            cards = session.ShowKnowledge(state, display, definitions, excluded, kind);
+            return cards.Count == 0 ? 0 : cards[0];
+        }, changed, closeExisting: false);
+        return cards;
     }
     /// <summary>같은 현재 메뉴 생성문맥의 흰글씨/음영만 교체한다. Form/항목/노드/스타일 조각은 보존한다.</summary>
     public void SetPalette(PaletteColorTable palette)

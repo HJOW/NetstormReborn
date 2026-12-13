@@ -1,6 +1,9 @@
 using System.Reflection;
+using Netstorm.Client;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
+using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Tests; // 실제 미션 선택 키의 입력 큐와 UI 관문을 검사한다.
 
@@ -75,4 +78,29 @@ public sealed class MissionSelectionKeyGameTests
             prepared.Battle.Gameplay.World.Editor = 0; Assert.True(driver.Input.Empty);
         }
     }
+
+    /// <summary>실제 세션의 지식 카드들이 공통 Gump 루트에 부착되고 팝업 정리로 반납된다.</summary>
+    [Fact]
+    public void KnowledgeCardsUseActualSessionAndMenuTree()
+    {
+        MethodInfo prepare = typeof(ClientHostGameAiSessionEntryGameTests).GetMethod("PrepareGeneralBattleSession", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var prepared = ((EditorTempRoot Temp, ClientHostGame Game, HostSession Battle))prepare.Invoke(null, null)!;
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            var main = CompleteLoginUi(prepared.Game, prepared.Battle);
+            var menus = (HostHtmlMenus)typeof(ClientHostGame).GetField("_htmlMenus", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(surface.Storage.Source()).Definitions;
+            prepared.Battle.MissionPlayer.PlayerKnown = 1; uint marked = 0;
+            IReadOnlyList<uint> cards = menus.OpenKnowledge(prepared.Battle, new KnowledgeMenuState { Width = 1024, Height = 768 }, definitions,
+                surface.Construction.ConstructionExcludedTypes, KnowledgeMenuKind.Storm, text => text, type => surface.Storage.Types[(int)type].Description,
+                0x61000001u, command => marked = command, () => { });
+            Assert.True(cards.Count >= 4); Assert.Equal(cards[0], menus.Popup); Assert.Equal(0x020000a0u, marked);
+            Assert.All(cards, token => Assert.Equal(menus.MenuRoot, Assert.IsType<MenuGumpNode>(main.Tree.Node(token)).Parent));
+            Assert.Equal(0u, menus.State.Index); menus.RequestClosePopups(() => { }); main.Tree.Lifetime.Cleanup();
+            Assert.All(cards, token => Assert.Null(main.Tree.Node(token)));
+        }
+    }
+
 }
