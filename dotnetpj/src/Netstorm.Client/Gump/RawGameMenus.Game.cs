@@ -11,7 +11,10 @@ public readonly record struct GameMenuParameter(uint Number, string? Text)
     public static GameMenuParameter String(string text) => new(0, text ?? throw new ArgumentNullException(nameof(text)));
 }
 
-/// <summary>Game·Edit 하위 메뉴가 선택한 시점에 요구하는 실제 게임과 GUI 장치다.</summary>
+/// <summary>메뉴 설정을 원본처럼 누락 시 기존 값을 유지하며 읽는다.</summary>
+public delegate void GameMenuReadInt(string key, ref int value);
+
+/// <summary>Game·Edit·View 하위 메뉴가 선택한 시점에 요구하는 실제 게임과 GUI 장치다.</summary>
 public sealed class GameMenuGameHooks
 {
     /// <summary>편집기 시나리오 추가 행의 실제 명령이며 없으면 원본 메뉴다.</summary>
@@ -20,6 +23,10 @@ public sealed class GameMenuGameHooks
     public Func<uint, uint>? Global { get; set; }
     /// <summary>표시 라벨의 현재 번역을 읽는다.</summary>
     public Func<string, string>? Translate { get; set; }
+    /// <summary>현재 설정 정수를 읽는다.</summary>
+    public Func<string, int>? Config { get; set; }
+    /// <summary>누락이면 기존 값을 보존하며 설정 정수를 읽는다.</summary>
+    public GameMenuReadInt? ReadInt { get; set; }
     /// <summary>지정 소유자의 같은 Player 180바이트를 읽는다.</summary>
     public Func<uint, ReadOnlyMemory<byte>>? Player { get; set; }
     /// <summary>현재 편집 미션 여부를 읽는다.</summary>
@@ -83,6 +90,66 @@ public sealed class RawGameMenuEdit
         Need(_hooks.Vertical)(); Item("Cracked", 0x542a4c); Item("Normal", 0x542a4c, GameMenuParameter.Numeric(1));
         Item("Hard", 0x542a4c, GameMenuParameter.Numeric(2));
         uint bridge = Need(_hooks.Take)(); Need(_hooks.Submenu)("Set All Bridge", bridge, 1, 0);
+        return Need(_hooks.Take)();
+    }
+}
+
+/// <summary>원본 004ca4d0 View 하위 메뉴의 현재 모드·설정과 행을 작성한다.</summary>
+public sealed class RawGameMenuView
+{
+    /// <summary>같은 현재 게임과 GUI의 조회 장치다.</summary>
+    private readonly GameMenuGameHooks _hooks;
+    /// <summary>실제로 선택된 장치만 요구한다.</summary>
+    private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("보기 하위 메뉴 실제 장치 미연결");
+    /// <summary>현재 게임과 메뉴의 장치를 빌린다.</summary>
+    public RawGameMenuView(GameMenuGameHooks hooks) => _hooks = hooks ?? throw new ArgumentNullException(nameof(hooks));
+    /// <summary>원본 주소의 현재 전역을 조회한다.</summary>
+    private uint Global(uint address) => Need(_hooks.Global)(address);
+    /// <summary>번역 결과의 첫 NUL 앞을 현재 라벨로 보존한다.</summary>
+    private string Text(string key)
+    {
+        string text = Need(_hooks.Translate)(key); int end = text.IndexOf('\0'); return end < 0 ? text : text[..end];
+    }
+    /// <summary>번역 뒤 현재 명령을 읽어 일반 행을 작성한다.</summary>
+    private void Item(string key, uint address, GameMenuParameter parameter = default)
+    {
+        string text = Text(key); Need(_hooks.Item)(text, Global(address), parameter, 1, 1);
+    }
+    /// <summary>이미 번역한 라벨과 현재 명령으로 체크 행을 작성한다.</summary>
+    private void Check(uint check, string label, uint address, GameMenuParameter parameter = default)
+        => Need(_hooks.Checked)(check, label, Global(address), parameter, 1);
+    /// <summary>설정 반전 문자열과 번역·현재 체크값을 원본 순서로 조회한다.</summary>
+    private void Toggle(string key, string label)
+    {
+        string parameter = key + (Need(_hooks.Config)(key) != 0 ? "=0" : "=1");
+        string text = Text(label); uint command = Global(0x5428ac); int check = Need(_hooks.Config)(key);
+        Need(_hooks.Checked)(unchecked((uint)check), text, command, GameMenuParameter.String(parameter), 1);
+    }
+    /// <summary>현재 게임 상태에 맞는 보기 메뉴를 작성하고 controlled 토큰을 반환한다.</summary>
+    public uint Open()
+    {
+        Need(_hooks.Vertical)();
+        // 원본은 번역 뒤 현재 미션 상태를 다시 조회해 채팅 행의 포함 여부를 결정한다.
+        void Chat()
+        {
+            string text = Text("Hide/Show chat - ~iF3~."); uint include = Global(0x594fa4) == 0 ? 1u : 0u;
+            Need(_hooks.Item)(text, Global(0x542914), GameMenuParameter.Numeric(2), include, 1);
+        }
+        if (Global(0x594fc8) != 0) { Chat(); Item("Refresh Zones - ~iF9~.", 0x542a0c); }
+        if (Global(0x594fb8) != 0 || Global(0x594fbc) != 0)
+        {
+            Need(_hooks.Separator)(); string label = Text("Hide buildings - ~iF2~."); Check(Global(0x59a8ac), label, 0x542ab8);
+            int islands = 0; Need(_hooks.ReadInt)("theammode", ref islands);
+            label = Text("Hide/Show Island Themes - ~iShift F3~.");
+            Check(islands == 0 ? 1u : 0u, label, 0x542948, GameMenuParameter.String(islands != 0 ? "SetIslands(0)" : "SetIslands(1)"));
+            Chat(); Item("View Home Temple - ~iF4~.", 0x5429ac);
+            label = Text("View Your Priest - ~iF5~."); uint owner = Global(0x540c70);
+            Need(_hooks.Item)(label, Global(0x5429d4), GameMenuParameter.Numeric(owner), 1, 1);
+            if (Global(0x5c85a4) == 0) Item("View Netstorm Knowledge - ~iF6~.", 0x542974);
+            Toggle("useBanners", "Hide Island Ownership - ~iF7~.");
+            if (Global(0x594fa0) != 0) Item("Review Mission Objectives - ~iF8~.", 0x542938);
+            Item("View Player List - ~iF9~.", 0x542ab4, GameMenuParameter.Numeric(1));
+        }
         return Need(_hooks.Take)();
     }
 }
