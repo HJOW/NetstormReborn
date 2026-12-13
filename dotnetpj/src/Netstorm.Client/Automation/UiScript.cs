@@ -238,7 +238,7 @@ public sealed class UiScriptRunner
         if (!_input.TryPushBatch(events)) throw new ArgumentException("text 입력은 공간 부족 시 한 번에 최대 39문자");
     }
 
-    /// <summary>key·keyup 단계: 한 글자는 WM_CHAR처럼 아래 코드로, 이름은 실제 가상 키 번호를 위로 밀어 넣는다. shift+ 접두는 Shift 비트만 더한다.</summary>
+    /// <summary>key·keyup 단계: 한 글자는 WM_CHAR처럼 아래 코드로, 이름은 실제 가상 키 번호를 위로 밀어 넣는다. shift+·ctrl+ 접두는 각 수정키 비트를 더한다.</summary>
     private void Key(UiStep step)
     {
         uint release = step.Operation == "keyup" ? InputCode.Release : 0;
@@ -247,10 +247,19 @@ public sealed class UiScriptRunner
             _input.Push(step.Argument[0] | release, 0, 0); // 가상 키 번호로 바꾸지 않는다.
             return;
         }
-        bool shifted = step.Argument.StartsWith("shift+", StringComparison.Ordinal);
-        string name = shifted ? step.Argument[6..] : step.Argument;
+        uint modifiers = 0;
+        string name = step.Argument;
+        // 수정키를 순서와 무관하게 읽되 중복 입력은 거부한다.
+        while (name.StartsWith("shift+", StringComparison.Ordinal) || name.StartsWith("ctrl+", StringComparison.Ordinal))
+        {
+            bool shifted = name.StartsWith("shift+", StringComparison.Ordinal);
+            uint modifier = shifted ? InputCode.Shift : InputCode.Control;
+            if ((modifiers & modifier) != 0) throw new ArgumentException("중복 UI 수정키: " + step.Argument);
+            modifiers |= modifier;
+            name = name[(shifted ? 6 : 5)..];
+        }
         if (!VirtualKeys.TryGetValue(name, out uint virtualKey)) throw new ArgumentException("Unknown UI key: " + step.Argument);
-        _input.Push((virtualKey << InputCode.VirtualKeyShift) | (shifted ? InputCode.Shift : 0) | release, 0, 0);
+        _input.Push((virtualKey << InputCode.VirtualKeyShift) | modifiers | release, 0, 0);
     }
 
     /// <summary>마우스 단계: 좌표는 "screen:x,y" 또는 컨트롤 라벨이다. 일반 입력 큐에만 보내고 폴링 상태를 같은 위치로 맞춘다.</summary>

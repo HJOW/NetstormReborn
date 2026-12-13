@@ -119,19 +119,24 @@ public sealed class CaptureAndScriptTests
         return events;
     }
 
-    /// <summary>esc·key·keyup은 원래 사건 코드(글자는 아래 비트, 가상 키는 위 비트, shift+ 접두)를 큐에 넣는다. 알 수 없는 키는 거부한다.</summary>
+    /// <summary>esc·key·keyup은 원래 사건 코드와 Shift·Ctrl 조합을 큐에 넣고 잘못된 키를 거부한다.</summary>
     [Fact]
     public void RunnerPushesKeyEvents()
     {
         var input = new InputQueue();
-        var runner = new UiScriptRunner(UiScript.Parse(["1\tesc", "1\tkey\ta", "1\tkeyup\ta", "1\tkey\tshift+left", "1\tkey\thome"]), input, new Screen(8, 8));
+        var runner = new UiScriptRunner(UiScript.Parse(["1\tesc", "1\tkey\ta", "1\tkeyup\ta", "1\tkey\tshift+left", "1\tkey\thome", "1\tkey\tctrl+priest", "1\tkeyup\tshift+ctrl+priest", "1\tkey\tctrl+shift+priest"]), input, new Screen(8, 8));
         runner.BeforeInput(1);
         Assert.Equal(
             [new InputEvent(0x1b, 0, 0), new InputEvent('a', 0, 0), new InputEvent('a' | InputCode.Release, 0, 0),
-             new InputEvent((0x25u << 16) | InputCode.Shift, 0, 0), new InputEvent(0x73u << 16, 0, 0)],
+             new InputEvent((0x25u << 16) | InputCode.Shift, 0, 0), new InputEvent(0x73u << 16, 0, 0),
+             new InputEvent((0x74u << 16) | InputCode.Control, 0, 0),
+             new InputEvent((0x74u << 16) | InputCode.Control | InputCode.Shift | InputCode.Release, 0, 0),
+             new InputEvent((0x74u << 16) | InputCode.Control | InputCode.Shift, 0, 0)],
             Drain(input));
         var bad = new UiScriptRunner(UiScript.Parse(["1\tkey\tnope"]), new InputQueue(), new Screen(8, 8));
         Assert.Throws<ArgumentException>(() => bad.BeforeInput(1));
+        var repeated = new UiScriptRunner(UiScript.Parse(["1\tkey\tctrl+ctrl+priest"]), new InputQueue(), new Screen(8, 8));
+        Assert.Throws<ArgumentException>(() => repeated.BeforeInput(1));
     }
 
     /// <summary>좌표 클릭은 누름·뗌 두 사건을, right는 오른쪽 버튼 두 사건을, down은 누름만, up은 뗌만 넣고 폴링 포인터를 같은 위치로 맞춘다.</summary>
