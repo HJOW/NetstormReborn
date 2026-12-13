@@ -4,6 +4,8 @@
     <None Include="../../../cpppj/tests/fixtures/game-menu-bar-x86.tsv" Link="X86/game-menu-bar-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- 게임 하위 메뉴의 원본 918행 중 Game 부모를 우선 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/game-menus-x86.tsv" Link="X86/game-menus-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 참가자 목록의 원본 530행을 사본 없이 같은 소비자에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/player-list-menu-x86.tsv" Link="X86/player-list-menu-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- cpppj 메타 구역 슬롯 좌표의 독립 504관측을 이 소비자에서 대조한다. -->
     <None Update="Fixtures/native-meta-scene-position-cpp.tsv" TargetPath="X86/native-meta-scene-position-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- cpppj 메타 구역 링 배치의 독립 768관측을 이 소비자에서 대조한다. -->

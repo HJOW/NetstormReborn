@@ -16,7 +16,7 @@ public readonly record struct GameMenuParameter(uint Number, string? Text)
 /// <summary>메뉴 설정을 원본처럼 누락 시 기존 값을 유지하며 읽는다.</summary>
 public delegate void GameMenuReadInt(string key, ref int value);
 
-/// <summary>Game·Edit·View 하위 메뉴가 선택한 시점에 요구하는 실제 게임과 GUI 장치다.</summary>
+/// <summary>게임 하위 메뉴가 선택한 시점에 요구하는 실제 게임과 GUI 장치다.</summary>
 public sealed class GameMenuGameHooks
 {
     /// <summary>편집기 시나리오 추가 행의 실제 명령이며 없으면 원본 메뉴다.</summary>
@@ -63,6 +63,28 @@ public sealed class GameMenuGameHooks
     public Action<uint, string, uint, GameMenuParameter, uint>? Checked { get; set; }
     /// <summary>현재 메뉴에 자식 메뉴를 붙인다.</summary>
     public Action<string, uint, uint, uint>? Submenu { get; set; }
+    /// <summary>중앙 표시용 fancy 메뉴를 생성한다.</summary>
+    public Action? Fancy { get; set; }
+    /// <summary>현재 메뉴에 제목을 작성한다.</summary>
+    public Action<string>? Title { get; set; }
+    /// <summary>현재 controlled 메뉴 토큰을 읽는다.</summary>
+    public Func<uint>? Current { get; set; }
+    /// <summary>현재 메뉴의 실제 기본 노드를 조회한다.</summary>
+    public Func<uint, GumpCreateNode?>? Node { get; set; }
+    /// <summary>현재 메뉴를 지정 좌표와 루트에 부착한다.</summary>
+    public Action<int, int, uint>? AttachCurrent { get; set; }
+    /// <summary>현재 소유자의 사제 참여 상태를 갱신한다.</summary>
+    public Action<uint>? RefreshPriest { get; set; }
+    /// <summary>현재 참가자의 랭크를 읽는다.</summary>
+    public Func<uint, int>? Rank { get; set; }
+    /// <summary>현재 소유자의 기술 레벨을 읽는다.</summary>
+    public Func<uint, int>? Level { get; set; }
+    /// <summary>현재 랭크의 그림 표시 바이트를 만든다.</summary>
+    public Func<int, string>? RankPicture { get; set; }
+    /// <summary>번역된 숫자 서식과 현재 값을 결합한다.</summary>
+    public Func<string, int, string>? Format { get; set; }
+    /// <summary>현재 subscriber의 개별 메뉴를 만든다.</summary>
+    public Func<uint, uint>? PlayerMenu { get; set; }
 }
 
 /// <summary>원본 004cb9c0 Edit 하위 메뉴의 행과 다리 상태 선택을 작성한다.</summary>
@@ -250,6 +272,10 @@ public static class GameMenuControlsBinding
         hooks.Item = (text, code, parameter, include, enabled) => controls.AddText(System.Text.Encoding.Latin1.GetBytes(text), code, Parameter(parameter), include != 0, enabled != 0, false);
         hooks.Checked = (check, text, code, parameter, enabled) => controls.AddChecked(check != 0, System.Text.Encoding.Latin1.GetBytes(text), code, Parameter(parameter), true, enabled != 0);
         hooks.Submenu = (text, child, enabled, check) => controls.AddSubmenu(System.Text.Encoding.Latin1.GetBytes(text), child, enabled != 0, check != 0);
+        hooks.Fancy = () => _ = widgets.BeginFancy();
+        hooks.Title = text => controls.AddTitle(System.Text.Encoding.Latin1.GetBytes(text));
+        hooks.Current = menus.Current;
+        hooks.AttachCurrent = menus.AttachCurrent;
     }
 }
 
@@ -338,5 +364,80 @@ public sealed class RawGameMenuOptions
             Check(unchecked((uint)passed), label, 0x542948, GameMenuParameter.String("ChangeFirewall"));
         }
         return Need(_hooks.Take)();
+    }
+}
+
+/// <summary>원본 004cbf10의 현재 참가자 목록과 선택 메뉴를 작성한다.</summary>
+public sealed class RawGameMenuPlayers
+{
+    /// <summary>같은 현재 게임·Player와 GUI의 조회 장치다.</summary>
+    private readonly GameMenuGameHooks _hooks;
+    /// <summary>실제로 선택한 장치만 요구한다.</summary>
+    private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("플레이어 메뉴 실제 장치 미연결");
+    /// <summary>현재 게임과 메뉴의 장치를 빌린다.</summary>
+    public RawGameMenuPlayers(GameMenuGameHooks hooks) => _hooks = hooks ?? throw new ArgumentNullException(nameof(hooks));
+    /// <summary>원본 주소의 현재 전역을 조회한다.</summary>
+    private uint Global(uint address) => Need(_hooks.Global)(address);
+    /// <summary>현재 Player의 비정렬 DWORD를 읽는다.</summary>
+    private uint PlayerWord(uint owner, int offset)
+    {
+        ReadOnlySpan<byte> player = Need(_hooks.Player)(owner).Span;
+        if (player.Length < 180 || offset < 0 || offset > 176) throw new ArgumentOutOfRangeException(nameof(offset), "플레이어 메뉴 기록 범위 오류");
+        return BinaryPrimitives.ReadUInt32LittleEndian(player.Slice(offset, 4));
+    }
+    /// <summary>원본 C 문자열의 첫 NUL 앞을 반환한다.</summary>
+    private static string CString(string text) { int end = text.IndexOf('\0'); return end < 0 ? text : text[..end]; }
+    /// <summary>현재 번역의 첫 NUL 앞을 반환한다.</summary>
+    private string Text(string key) => CString(Need(_hooks.Translate)(key));
+    /// <summary>원본 메타맵 진단을 지킨 뒤 소유자 번호의 하위 바이트를 읽는다.</summary>
+    private uint Number(uint owner)
+    {
+        if (Global(0x594fc8) != 0) throw new InvalidOperationException("메타맵의 플레이어 메뉴 번호 진단"); return owner & 255;
+    }
+    /// <summary>원본 ftol의 signed 64비트 절삭 뒤 하위 DWORD를 반환한다.</summary>
+    private static int Ftol(double value)
+    {
+        if (!double.IsFinite(value) || value < -9223372036854775808.0 || value >= 9223372036854775808.0) return 0;
+        return unchecked((int)(uint)(long)value);
+    }
+    /// <summary>현재 참가자 목록을 작성하고 일반은 꺼내며 fancy는 실제 중앙에 부착한다.</summary>
+    public uint Open(bool fancy = false)
+    {
+        if (Global(0x594fc8) != 0) return 0;
+        if (fancy) { Need(_hooks.Fancy)(); Need(_hooks.Title)(Text("Player List\n")); } else Need(_hooks.Vertical)();
+        // 실제 Player 1~8을 순회하며 subscriber가 없는 기록은 갱신하지 않는다.
+        for (uint owner = 1; owner <= 8; owner++)
+        {
+            if (PlayerWord(owner, 0x2c) == 0) continue;
+            Need(_hooks.RefreshPriest)(owner); uint check = PlayerWord(owner, 0x50) & 0x21;
+            string label = "";
+            if (Global(0x594fa4) == 0) label = CString(Need(_hooks.RankPicture)(Need(_hooks.Rank)(Number(owner) - 1)));
+            ReadOnlySpan<byte> player = Need(_hooks.Player)(owner).Span;
+            if (player.Length < 180) throw new ArgumentOutOfRangeException(nameof(owner), "플레이어 이름 기록 범위 오류");
+            int length = player.Slice(0x0c, 32).IndexOf((byte)0);
+            if (length < 0) throw new ArgumentException("플레이어 이름 NUL 없음");
+            label += System.Text.Encoding.Latin1.GetString(player.Slice(0x0c, length));
+            if (Global(0x594fa4) == 0)
+            {
+                string pattern = Text(", Level %d"); label += CString(Need(_hooks.Format)(pattern, (byte)Need(_hooks.Level)(owner)));
+                if (Global(0x594fa4) == 0)
+                {
+                    if ((PlayerWord(owner, 0x50) & 8) != 0) label += Text(" - SERVER");
+                    if (Global(0x594fa4) == 0 && Global(0x52f81e + Number(owner)) != 0) label += Text(" OBSERVER");
+                }
+            }
+            uint enabled = Global(0x52f81e + Number(owner)) == 0 ? 1u : 0u;
+            uint child = Need(_hooks.PlayerMenu)(PlayerWord(owner, 0x2c));
+            Need(_hooks.Submenu)(label, child, enabled, check);
+        }
+        uint menu = Need(_hooks.Current)();
+        if (!fancy) return Need(_hooks.Take)();
+        uint parent = Global(0x563e38); int height = unchecked((int)Global(0x531864));
+        GumpCreateNode node = Need(_hooks.Node)(menu) ?? throw new InvalidOperationException("플레이어 메뉴 높이 조회 전 소멸");
+        int y = Ftol(height / 2 - (double)node.BaseHeight * 0.5);
+        int width = unchecked((int)Global(0x531860));
+        node = Need(_hooks.Node)(menu) ?? throw new InvalidOperationException("플레이어 메뉴 폭 조회 전 소멸");
+        int x = Ftol(width / 2 - (double)node.BaseWidth * 0.5);
+        Need(_hooks.AttachCurrent)(x, y, parent); return menu;
     }
 }
