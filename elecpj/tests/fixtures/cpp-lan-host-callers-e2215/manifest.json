@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "capture": "E2215",
+  "date": "2026-12-14",
+  "host": "HJOW-Athlon",
+  "productBase": "6ad791534",
+  "cppProductBase": "e2b0cf431",
+  "exeSha256": "31927a53fa2bcea4551139c391d2c48136a7de8a66da1a1028c35cab0082c4dd",
+  "mapSha256": "10686c8632c5286562bc7efd32f065964e24991b422a70454754fc147a3631d5",
+  "selection": {
+    "state": 6,
+    "frame": 70,
+    "prefixLimit": 3,
+    "scope": "phase2 BeforeInput prefix, not whole frame"
+  },
+  "exitCode": 0,
+  "ports": [
+    57355,
+    57356
+  ],
+  "frameBoundaries": [
+    [
+      "2",
+      "87159795",
+      "70",
+      "4688748181562037633",
+      "4688748181562037633",
+      "4574720472666603520",
+      "1293638067",
+      "810181646",
+      "0",
+      "0",
+      "6"
+    ],
+    [
+      "1",
+      "87269908",
+      "70",
+      "4688748181562037633",
+      "4688748181562037633",
+      "4574720472666603520",
+      "1090850076",
+      "810181646",
+      "0",
+      "0",
+      "6"
+    ]
+  ],
+  "symbols": 18,
+  "origins": {
+    "extracted\\e2215-host-callers-live\\host\\mcp.json": {
+      "bytes": 165554,
+      "sha256": "8b89257bb20e1053ecc9100926f25306c56a9e134f4a00e6515feecc9bc4911a"
+    },
+    "extracted\\e2215-host-callers-live\\host\\UserData\\Diagnostics\\lan-scene-frames.tsv": {
+      "bytes": 25489,
+      "sha256": "1d68e9186f9431130e4bd6d94316feb269dd5e7c4dc2fe669c0e9a3bdf9dbbf1"
+    },
+    "extracted\\e2215-host-callers-live\\host\\UserData\\Diagnostics\\lan-scene-time.dat": {
+      "bytes": 44332,
+      "sha256": "c812135c1ca728a470393cea8ca18d79d597059901c24ff9fb8c2b2cf93f7df0"
+    }
+  },
+  "sourceSha256": {
+    "elecpj/tools/lan-scene-oracle/observed-title-callers.cpp": "8a7548d65c5e641c94dee66519e0ea87965d08371c2d526bf614b94491d07e43",
+    "elecpj/tools/lan-scene-oracle/observed-title-callers.h": "ac0d0253a35e9a7e3742bd006c5fb41ff208113bf28efc33c547da5719007f5c",
+    "elecpj/tools/lan-scene-oracle/observed-frames.cpp": "a02bdb34b0e8f6a0155a25f56e5f2067b4ebb85926806bf7b1ac24362eb0c769"
+  },
+  "files": {
+    "host70.tsv": {
+      "bytes": 342,
+      "sha256": "b4583ecca70e64f538bf0beae65899de8a674511eedfafcc9d0335524d61aa75"
+    },
+    "input.json": {
+      "bytes": 622,
+      "sha256": "be5a303657b2904e5401f19033abd50a9fbd7ddf619d17d18dc8a0635cf4fd35"
+    },
+    "symbols.tsv": {
+      "bytes": 1312,
+      "sha256": "e8a26ef696efd2b727a52f451fad6c748e2dfba28d5777702bbd753b8a2a508e"
+    }
+  }
+}

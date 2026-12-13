@@ -1,0 +1,20 @@
+netstorm_title_symbols	1
+1c070	?RunClient@?A0x644e53db@@YAHV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$shared_ptr@VRawFileName@o@netstorm@@@3@V?$optional@Vpath@filesystem@std@@@3@@Z
+2f4e0	main
+443e0	?ClientMilliseconds@client@netstorm@@YAIXZ
+44420	?ClientUnixSeconds@client@netstorm@@YAHXZ
+5b3f0	?Run@Client@client@netstorm@@QEAAHXZ
+61ca0	?WallSeconds@Client@client@netstorm@@QEBANXZ
+ff650	?Event@UberGump@client@netstorm@@QEAAXUInputEvent@23@@Z
+10c1a0	?Input@UberGump@client@netstorm@@QEAA_NXZ
+1197c0	?MultiplayerOptionsEvent@UberGump@client@netstorm@@AEAA_NAEBUInputEvent@23@@Z
+12e880	?StartLanLobby@UberGump@client@netstorm@@AEAAX_N0@Z
+47c360	?Handle@Impl@RawButtonControls@client@netstorm@@QEAAIIIII@Z
+47f600	?RouteInput@RawButtonControls@client@netstorm@@QEAA?AURawButtonInputResult@23@UInputEvent@23@@Z
+7572a0	?Deliver@GumpEvents@client@netstorm@@AEBAIIIII_NAEAV?$vector@IV?$allocator@I@std@@@std@@@Z
+757650	?Dispatch@GumpEvents@client@netstorm@@QEBAIIIII_N@Z
+758630	?Route@GumpInput@client@netstorm@@QEBAIIII_N@Z
+7cf460	?Handle@ButtonGump@client@netstorm@@QEBAIIIII@Z
+7cfbf0	?ResetDeadlines@ButtonGump@client@netstorm@@AEBAXI@Z
+9044c0	?__scrt_common_main_seh@@YAHXZ
+end
