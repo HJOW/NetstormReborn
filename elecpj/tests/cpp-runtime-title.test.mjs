@@ -8,7 +8,7 @@ import { MULTIPLAYER_CONNECT } from '../src/editor/netstorm-multiplayer-fort-ui.
 import { readCppLanReplayInput } from '../tools/cpp-lan-replay-input.mjs';
 import { withCppRuntimeClockSources, startupDoubleBits } from '../tools/cpp-runtime-startup-replay.mjs';
 import { replayCppRuntimeTitle } from '../tools/cpp-runtime-title-replay.mjs';
-import { replayCppRuntimeMenuFrame } from '../tools/cpp-runtime-menu-frame.mjs';
+import { replayCppRuntimeMenuFrame, replayCppRuntimeFortFrame } from '../tools/cpp-runtime-menu-frame.mjs';
 
 // 새 임시 사용자 디렉터리의 고정 reader만 사용한다. C++에서 전투 뒤 저장한 checkpoint를 부팅 입력으로 바꾸지 않는다.
 const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-frame-input-e2199/', import.meta.url)));
@@ -21,7 +21,7 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 LAN 앱의 제목·연속 메뉴·Multiplayer 큐·첫 Fort 입력 앞2가 C++와 같다', async () => {
+test('실제 세 LAN 앱의 제목·연속 메뉴·정식 이름 입력과 첫 Fort 종료/다음0이 C++와 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
@@ -72,6 +72,11 @@ test('실제 세 LAN 앱의 제목·연속 메뉴·Multiplayer 큐·첫 Fort 입
                 app._clientGuide.run(); tape.frameBoundary(2); assertBoundary(app, tape, client.frameTable.rows[10]);
                 assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._surfaceStorage.ownerMode.fort, true);
                 assert.equal(app._clientGameplay.world.editor, 0); assert.equal(app.platform.extensions.invoke('network.client', () => assert.fail('같은 LAN owner 미연결'), app), network);
+                const current = clients.find(value => value.app === app), ending = replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw });
+                assert.equal(ending.waitQueries, 1); assert.equal(ending.sleepHints, 0); assert.equal(ending.rendered, true);
+                assert.ok(app.platform.extensions.invoke('input.dialog', () => assert.fail('정식 이름 입력 창 미연결'), app));
+                tape.frameBoundary(1); assertBoundary(app, tape, client.frameTable.rows[11]);
+                app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, client.frameTable.rows[12]);
             }
         });
     } finally {

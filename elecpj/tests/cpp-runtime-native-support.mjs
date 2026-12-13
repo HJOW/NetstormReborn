@@ -16,10 +16,10 @@ export function attachCppRuntimeNativeScene(scope, app, client, devices = {}) {
     // 원래 수집기의 --set과 E2203 최초 이관 cfg다. 전투 뒤 저장 cfg를 부팅 상태로 대입하지 않는다.
     for (const [key, value] of Object.entries({ SCREENW: 1024, SCREENH: 768, WelcomeGiven: 1, autoDemo: 0, tellTips: 0, tracelevel: 1, startupStateCheck: 0,
         registeredSubId: 0x610001 + index, lastMultiplayerFort: ['SceneHost', 'ScenePeer', 'SceneRemote'][index] })) app._gameData.set(key, value);
-    const io = devices.io ?? editorFileIpcScene(scope), saved = new SavedStateFile(io.metadataRoot); scope.after(() => saved.dispose());
-    for (const [name, hook] of Object.entries(createSoftwareCursorExtensions())) app.platform.extensions.register(name, hook); // 같은 실제 커서 장치만 연결한다.
-    app.platform.extensions.register('title.complete', () => netstormNativeTitle(app)?.finish() ?? false);
+    const io = devices.io ?? editorFileIpcScene(scope), saved = devices.saved ?? new SavedStateFile(io.metadataRoot); if (!devices.saved) scope.after(() => saved.dispose());
+    for (const [name, hook] of Object.entries(createSoftwareCursorExtensions())) if (!app.platform.extensions.has(name)) app.platform.extensions.register(name, hook); // 정식 호스트가 있으면 같은 실제 제공자를 보존한다.
+    if (!app.platform.extensions.has('title.complete')) app.platform.extensions.register('title.complete', () => netstormNativeTitle(app)?.finish() ?? false);
     if (devices.prepareClient) devices.prepareClient(app); // 실제 LAN owner는 자산 뒤·Native 부모 앞에 생성/반납 순서를 등록한다.
-    const state = new NetstormEditorState(app, io.files, saved); scope.after(() => state.dispose());
+    const state = devices.createState ? devices.createState(app) : new NetstormEditorState(app, io.files, saved); scope.after(() => state.dispose());
     requestInitialTitleBitmap(app._clientLocal.state().next); return state; // CPP 시작의 next42 요청만 수행하고 phase/current는 Poll이 쓴다.
 }

@@ -80,9 +80,9 @@ export class SceneMusicDriver {
         this.#active = true; this.#state.battle = battle ? 1 : 0; this.#scene.start();
     }
 
-    // 매 프레임 불러 곡 기한이 지났으면 다음 원소 곡으로 넘긴다. 미션 장면이 아니면 아무 일도 없다. (2026-11-20 WB04-E1119)
+    // 실제 출력 owner가 있을 때만 원래 SceneFrame을 실행한다. 무출력 Native Start는 별도로 시계/난수 수명을 보존한다.
     frame() {
-        if (this.#active) this.#scene.frame();
+        if (this.#active && this.#audio !== null) this.#scene.frame();
     }
 
     // 미션 중 특정 곡을 요청한다(희생 의식의 sacrifice.mus 등). 같은 곡이거나 결과 곡 잠금·승리 관문에 걸리면 감독이 무시한다. 미션 장면이 아니면 아무 일도 없다. (2026-11-20 WB04-E1120)

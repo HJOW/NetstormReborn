@@ -55,6 +55,8 @@ export function createEditorExtensions(host) {
         }, follow: (sid) => state(app).state.followObjectOwner(sid),
     });
     return { ...catalog,
+        // 명시 Native 시작 재생은 같은 지연 부모를 준비한다. next/phase/World/시각은 생성 때문에 앞당기지 않는다.
+        'client.prepareNativeState': app => { state(app); },
         'client.assertCanDispose': assertCanDispose,
         'client.awaitCallbacks': app => states.get(app)?.state.pendingConnectionWork(), // 실제 State15 OS 완료도 Client 반납 전에 기다린다.
         'input.suspended': app => Boolean(states.get(app)?.state.pendingConnectionWork()), // 새 입력은 미완료 상태를 앞질러 실행하지 않는다.

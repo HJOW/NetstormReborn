@@ -215,4 +215,6 @@ test('출력 없는 음악 감독은 메뉴 시작3조회와 전투 난수를 �
     driver.startForState(true); assert.equal(randomCalls, 1); assert.equal(driver.selected, 'sun22.mus'); assert.equal(state.songEnd, 280);
     const replacement = new SceneMusicDriver(devices); assert.equal(replacement.selected, 'sun22.mus'); replacement.startForState(false);
     assert.equal(replacement.selected, 'ser22.mus'); assert.equal(randomCalls, 1); assert.throws(() => replacement.startForState(0), /불리언/u);
+    const before = [calls, randomCalls, state.songEnd, replacement.selected]; // 무음 Start 뒤의 실제 Frame 선택은 조회/난수/기한을 전진시키지 않는다.
+    driver.frame(); replacement.frame(); assert.deepEqual([calls, randomCalls, state.songEnd, replacement.selected], before);
 });

@@ -107,7 +107,7 @@ import { RawContainedFinder } from './core/raw-contained-finder.js';
 import { PRODUCTION_BRIDGE_COMMAND, PRODUCTION_REPEAT_COMMAND } from './core/production-shortcuts.js';
 import { ProductionControlContext } from './core/production-control-context.js';
 import { cleanupNetstormStateWorld } from './core/netstorm-state-world.js';
-import { runNetstormMenuBridgeDecay, runNetstormMenuKernelFrame } from './core/netstorm-menu-frame.js';
+import { pollNetstormMenuConnectionHealth, pollNetstormNonBattleCompletion, runNetstormMenuBridgeDecay, runNetstormMenuKernelFrame } from './core/netstorm-menu-frame.js';
 import { CLIENT_PARTICLE_PALETTE_INPUT } from './core/client-particle-palette-input.js';
 import { ProductionMaintenanceGlobals, ProductionMaintenancePanel } from './core/raw-production-maintenance.js';
 import { GameMenuActions } from './core/game-menu-actions.js';
@@ -2548,6 +2548,7 @@ export class Netstorm {
         if (!world || !kernel || world.connecting || world.session().connectionCallbackActive()) throw new Error('미션 Kernel 프레임의 현재 World·Kernel 수명 오류');
         // 원본 주 루프의 PollBattleResources(614)는 Kernel 뒤에 간헐천 보충·스펠 소비를 한다. 웹의 finishKernelFrame 은 객체 보기를 다시 읽는 일이라 새로 생긴 간헐천이 같은 프레임에 보이도록 그 앞에 둔다. (2026-11-22 WB04-E1232)
         world.prepareKernelFrame(); kernel.runFrame(); world.runBattleResources(); world.finishKernelFrame();
+        if (!this._surfaceStorage.ownerMode.battle) pollNetstormNonBattleCompletion(this); // 비전투 Fort/Editor도 같은 현재 Player의 원문 SID 진단을 실행한다.
         // 원본 00439b39: Kernel 뒤/시간 안내 앞의 전투 주기 재접속 저장이다. 전투 World에서만 실제 wall로 만료를 검사하며 파일 저장은 제품 Login 장치가 맡는다. 웹은 기존 분기로 둔다. (2026-12-09 WB04-E1857)
         if (this._surfaceStorage.ownerMode.battle) this.platform.extensions.invoke('battle.pollReconnectSave', () => false, this);
         // 원본 `00439b43..64`: 전투 모드이고 T 키로 켠 게임 시간 표시 값이 있으면 매 프레임 Game Time 안내(종류 16, 0.1초 기한)를 같은 20칸 표에 요청한다. (2026-11-20 WB04-E1097)
@@ -4929,6 +4930,7 @@ export class Netstorm {
         }
         // 원본439ad8의 연결 감시/로그인 타이머는 입력 뒤·Ambient/Wind 앞이다. 기본 플랫폼은 기존 프레임을 유지한다.
         const owner = { root: this._root, generation: this._loadGeneration, clock: this._gameClock, local: this._clientLocal, canvas: this._canvas }; // 호스트의 동기 접두도 원래 앱 세대를 바꿀 수 있으므로 호출 전에 보관한다.
+        if (this._state === AppState.MAIN_MENU && !this._surfaceStorage.ownerMode.battle) pollNetstormMenuConnectionHealth(this); // 같은 비전투 메뉴/Fort도 원래 heartbeat 기한과 로그인 타이머를 갱신한다.
         const pending = this.platform.extensions.invoke('battle.pollConnectionHealth', () => false, this); // 실제 서버 인수 완료 전 Kernel/RNG/다음 입력을 진행하지 않는다.
         if (pending?.then) return this._waitForStateFrame(pending.then(() => false), now, owner, 'connection');
         return this._onFrameAfterConnectionHealth(now);
