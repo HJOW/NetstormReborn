@@ -143,6 +143,16 @@ public sealed class ClientNativeMetaCursorGameTests
         }
     }
 
+    /// <summary>메타의 정지 안내는 참가자 0 진단 후 실제 게시판에서 열고 닫는다.</summary>
+    [Fact]
+    public void MetaPauseStatusContinuesAfterParticipantDiagnostic()
+    {
+        using var scene = new Scene();
+        scene.Game.NativeWarnings.PauseStatus(true);
+        Assert.NotEqual(0u, scene.Game.NativeWarnings.Serials[0]);
+        scene.Game.NativeWarnings.PauseStatus(false);
+    }
+
     /// <summary>커서 갈고리가 실제 세션 장치에 닿는다(R6 명시 실패 없음).</summary>
     [Fact]
     public void CursorHooksReachSessionDevices()

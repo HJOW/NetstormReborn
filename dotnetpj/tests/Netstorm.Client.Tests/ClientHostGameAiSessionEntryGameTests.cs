@@ -96,6 +96,25 @@ public sealed class ClientHostGameAiSessionEntryGameTests
         return (temp, game, battle);
     }
 
+    /// <summary>정지 명령이 실제 현재 월드와 시계·음향의 깊이를 왕복한다.</summary>
+    [Fact]
+    public void GamePauseUsesCurrentWorldClockAndAudio()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            prepared.Battle.WorldGlobals.MissionPost = true;
+            bool before = prepared.Game.NativeGamePaused;
+            Assert.True(prepared.Game.DispatchNativeGameMenuPause(new InputEvent(0x020000cf, 0, 0)));
+            Assert.NotEqual(before, prepared.Game.NativeGamePaused);
+            Assert.True(prepared.Game.DispatchNativeGameMenuPause(new InputEvent(0x820000cf, 0, 0)));
+            Assert.NotEqual(before, prepared.Game.NativeGamePaused);
+            Assert.True(prepared.Game.DispatchNativeGameMenuPause(new InputEvent(0x020000cf, 0, 0)));
+            Assert.Equal(before, prepared.Game.NativeGamePaused);
+        }
+    }
+
     /// <summary>제품 세션이 6종 진입점을 모두 바인딩했는지 중복 거부로 확인한다.</summary>
     [Fact]
     public void ProductBattleSessionBindsAllSixAiEntryPoints()

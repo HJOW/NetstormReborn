@@ -91,6 +91,8 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? GamePlayerListKey { get; set; }
     /// <summary>참가자 목록 명령 누름을 현재 월드의 중앙 목록에 전달한다.</summary>
     public Action? GamePlayerList { get; set; }
+    /// <summary>정지 명령을 현재 월드·시계·음향 장치에 전달한다.</summary>
+    public Func<InputEvent, bool>? GamePauseCommand { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
     public Func<InputEvent, bool>? CameraPan { get; set; }
     /// <summary>실제 숫자·기호 입력의 저장 카메라 분배를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d 저장 카메라용으로 추가했다.</summary>
@@ -221,6 +223,8 @@ public sealed class HostMenuInput
             if (!released) { (GamePlayerList ?? throw new InvalidOperationException("플레이어 목록의 실제 메뉴 미연결"))(); _changed(); }
             return false;
         }
+        // 원본 정지 명령은 실제 모드 관문과 뗌을 전용 본체에서 처리한다.
+        if (GamePauseCommand?.Invoke(input) == true) { _changed(); return false; }
         // e8 영역 하강은 누름에만 현재 부호 있는 번호의 확인 Tell을 시도하고 뗌은 소비만 한다.
         // 근거: cpppj/src/client/UberGump.cpp 1742행의 DispatchNativeMetaZoneRequest. 없는 섹션은 TryShowTell이 조용히 넘겨 원문의 누락 로그와 같이 둔다. 1.815 본체를 같은 일반 입력 꼬리에 연결한다(H-1f3a3c).
         if (NativeMetaObjectInput.DispatchZoneRequest(input, section => { _ = TryShowTell(section); })) return false;

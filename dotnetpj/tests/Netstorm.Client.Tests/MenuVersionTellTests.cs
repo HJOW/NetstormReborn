@@ -148,4 +148,18 @@ public sealed class MenuVersionTellTests
         Assert.False(scene.MenuInput.Dispatch(command)); Assert.Equal(1, opened);
         Assert.False(scene.MenuInput.Dispatch(command with { Code = command.Code | InputCode.Release })); Assert.Equal(1, opened);
     }
+
+    /// <summary>Shift+F9가 예약한 정지 명령을 일반 메뉴 입력이 실제 소비자에 전달한다.</summary>
+    [Fact]
+    public void ShiftPlayerListKeyRoutesPauseCommand()
+    {
+        using var scene = new Scene(); int calls = 0;
+        scene.MenuInput.GamePlayerListKey = input => GameMenuCommands.QueuePlayerListKey(input, scene.Queue);
+        scene.MenuInput.GamePauseCommand = input => GameMenuPause.Dispatch(input, new GameMenuPauseHooks
+        { Mission = () => 0, Editor = () => 0 });
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent((0x78u << InputCode.VirtualKeyShift) | InputCode.Shift, 0, 0)));
+        InputEvent command = scene.Queue.Pop(false); Assert.Equal(0x020000cfu, command.Code);
+        scene.MenuInput.GamePauseCommand = input => { calls++; return GameMenuPause.Dispatch(input, new() { Mission = () => 0, Editor = () => 0 }); };
+        Assert.False(scene.MenuInput.Dispatch(command)); Assert.Equal(1, calls);
+    }
 }

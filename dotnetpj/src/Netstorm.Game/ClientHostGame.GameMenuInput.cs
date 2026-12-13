@@ -16,6 +16,20 @@ public sealed partial class ClientHostGame
             && GameMenuCommands.QueuePlayerListKey(input, _driver.Input);
     }
 
+    /// <summary>게임 정지 명령을 같은 현재 월드·게시판·시계·음향에 전달한다.</summary>
+    /// <param name="input">일반 Gump가 소비하지 않은 실제 입력이다.</param>
+    /// <returns>정지 명령을 소비했으면 참이다.</returns>
+    public bool DispatchNativeGameMenuPause(InputEvent input) => GameMenuPause.Dispatch(input, new GameMenuPauseHooks
+    {
+        Mission = () => _gameplay.World.MissionPost ? 1u : 0u,
+        Editor = () => _gameplay.World.Editor,
+        Paused = () => _clientClock.Clock.IsPaused(),
+        Status = enabled => NativeWarnings.PauseStatus(enabled),
+        CancelCursor = () => (_missionSession ?? throw new InvalidOperationException("게임 정지의 실제 Session 없음")).CancelCursorForState(),
+        PauseClock = PushNativeGamePause, ResumeClock = PopNativeGamePause,
+        MuteSound = () => NativeStateAudio.PushMute(), ResumeSound = () => NativeStateAudio.PopMute()
+    });
+
     /// <summary>현재 월드의 ESC 문자 사건을 실제 선택·커서·메뉴에 전달한다.</summary>
     /// <param name="input">일반 Gump와 명령 뒤 남은 실제 입력이다.</param>
     /// <returns>월드 ESC가 소비했으면 참이다.</returns>

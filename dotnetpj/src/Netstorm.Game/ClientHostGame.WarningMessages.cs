@@ -23,8 +23,9 @@ public sealed partial class ClientHostGame
         return _gameplay.RequireSession().PlayerRecords.AsMemory(owner * 180 + 12, 32);
     }
     /// <summary>현재 CS의 참가자 진단/active와 같은 실제 이름 주소를 조회한다.</summary>
+    /// <remarks>원본 표시 진단이 복귀하면 같은 참가자 조회를 계속한다. 정지 안내의 참가자 0도 이 경로를 거친다.</remarks>
     private ReadOnlyMemory<byte> NativeWarningChallengeName(int owner) => _challenge.ParticipantNameBytes(owner,
-        (expression, line) => throw new InvalidOperationException($"메시지 참가자 원문 진단:{expression} \\Ns\\O\\Ch.cpp:{line:x}"));
+        (expression, line) => _surfaceGlobals.Storage.AssertDisplay(expression, @"\Ns\O\Ch.cpp", line));
     /// <summary>현재 언어 번역을 기존 표시 BYTE 인코딩으로 전달한다.</summary>
     private string TranslateNativeWarning(string value)
     {
