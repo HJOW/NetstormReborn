@@ -60,7 +60,7 @@ public sealed partial class ClientHostGame
                 return (BitConverter.SingleToUInt32Bits(worldX), BitConverter.SingleToUInt32Bits(worldY));
             },
             // 같은 실제 운반체 입력 본체에 이동 강조를 잇는다. 입력 본체가 설치된 뒤에만 호출한다.
-            Move = (sid, x, y, force) => session.WorldCarrierInput.Highlight(sid, new RawPathPoint(BitConverter.UInt32BitsToSingle(x), BitConverter.UInt32BitsToSingle(y)), force),
+            Move = (sid, x, y, force) => { EnsureNativeCarrierInput(session); session.WorldCarrierInput.Highlight(sid, new RawPathPoint(BitConverter.UInt32BitsToSingle(x), BitConverter.UInt32BitsToSingle(y)), force); },
         });
         // 실제 표시 갱신을 같은 장기 저장소에 연결한다.
         void Refresh(int sid) => storage.DisplayExecutor().Update(session.Pool.Slot(sid));
@@ -152,5 +152,27 @@ public sealed partial class ClientHostGame
         // 강한 참조를 놓으면 다음 GC 뒤 Session의 약한 연결이 만료된다.
         _nativeUserSelection = null;
         _nativeUserHighlight = null;
+    }
+
+    /// <summary>현재 선택이 처음 이동 강조를 요구할 때 같은 미션의 실제 Carrier 입력과 음향 장치를 설치한다.</summary>
+    private void EnsureNativeCarrierInput(HostSession session)
+    {
+        if (session.HasCarrierInputWorld) return;
+        if (!ReferenceEquals(_missionSession, session)) throw new InvalidOperationException("운반체 입력의 현재 미션 Session 불일치");
+        var storage = _surfaceGlobals.Storage;
+        var assets = storage.Source() as IRawSurfaceSpellAssetSource ?? throw new InvalidOperationException("운반체 입력의 실제 TYPE 정의 없음");
+        var audio = _missionAudio ?? throw new InvalidOperationException("운반체 입력의 실제 미션 음향 없음");
+        audio.BindCarrierInputWorld(session, assets.Definitions, new CarrierInputHooks
+        {
+            SelectCursor = SelectNativeCursor,
+            Highlight = mode => (_nativeUserHighlight ?? throw new InvalidOperationException("운반체 입력의 실제 강조 없음")).Highlight(mode),
+            Multiple = () => session.Gameplay.Selection.MultipleCount.Value > 0 ? 1u : 0u,
+            Assertion = line => storage.AssertDisplay("Carrier input", @"\Ns\O\Carrier.cpp", line),
+            EarlyLocal = () => (_menuInput ?? throw new InvalidOperationException("운반체 입력의 실제 안내 메뉴 없음")).ShowTell("EarlySacrifice"),
+            EarlyRemote = _ => throw new InvalidOperationException("운반체 입력의 원격 조기 희생 통지 미연결"),
+            Marker = (_, _) => throw new InvalidOperationException("운반체 입력의 이동 진단 표시 미연결"),
+            RefreshCursor = () => throw new InvalidOperationException("운반체 입력의 진단 커서 표시 미연결"),
+            ShowSacrifice = _ => throw new InvalidOperationException("운반체 입력의 일반 전투 희생 메뉴 미연결")
+        }, _surfaceGlobals.Construction);
     }
 }

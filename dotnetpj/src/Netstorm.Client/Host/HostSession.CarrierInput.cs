@@ -18,6 +18,8 @@ public sealed partial class HostSession
     public RawCarrierInput WorldCarrierInput { get { RequireCarrierInputWorld(); return _worldCarrierInput!; } }
     /// <summary>실제 운반체 입력 상태만 반환한다.</summary>
     public CarrierInputState WorldCarrierInputState { get { RequireCarrierInputWorld(); return _worldCarrierInputState!; } }
+    /// <summary>현재 살아 있는 월드에 운반체 입력 본체가 이미 설치됐는지 확인한다.</summary>
+    public bool HasCarrierInputWorld { get { RequireWorldEffectLifetime(); return _worldCarrierInput is not null; } }
 
     /// <summary>같은 실제 사제·경로·음향·건설 장치로 운반체 입력 본체를 한 번 연결한다. 호출자 갈고리(커서·강조·희생 UI)는 그대로 빌린다.</summary>
     /// <param name="caller">호출자가 묶은 커서·강조·희생 UI 갈고리다. 비어 있으면 실제 효과 때 거부한다.</param>

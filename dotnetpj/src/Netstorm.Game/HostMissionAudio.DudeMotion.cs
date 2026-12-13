@@ -1,4 +1,5 @@
 using Netstorm.Core.Original;
+using Netstorm.Client.Input;
 
 // RawCampaignSession의 Dude 대피가 같은 실제 Motion/음향·밀어내기를 사용하게 한다.
 namespace Netstorm.Client.Host;
@@ -6,6 +7,13 @@ namespace Netstorm.Client.Host;
 /// <summary>현재 속도 metadata·장기 정지/도착과 실제 소리/공간 경계를 조립한다.</summary>
 public sealed partial class HostMissionAudio
 {
+    /// <summary>현재 미션의 실제 음향 이름표와 재생기를 운반체 사용자 입력에 연결한다.</summary>
+    public void BindCarrierInputWorld(HostSession session, IReadOnlyList<RiftTypeDefinition> definitions, CarrierInputHooks caller, ClientConstructionGlobals owner)
+    {
+        if (!ReferenceEquals(session, _soundSession)) throw new InvalidOperationException("운반체 입력의 같은 실제 음향 Session 필요");
+        IReadOnlyList<CarrierInputType> audio = CarrierInputAudio.Build(definitions, session.Pool.Edition == OriginalEdition.Patch1078 ? 188 : 171, _list.Lookup);
+        session.BuildCarrierInputWorldDevices(caller, audio, _list.Lookup, sound => { _ = _player.Play(sound, 0, 0, 0, 1, 0); }, owner);
+    }
     /// <summary>같은 실제 Session의 기존 Motion 부모에 Dude/음향·현재 건설 밀어내기만 결합한다.</summary>
     public void BindDudeMotion(HostSession session, IReadOnlyList<RiftTypeDefinition> definitions)
     {

@@ -30,17 +30,17 @@ public sealed partial class HostPriestWorldLiveTests
     public void NativeCarrierInputPreparationPreservesWorldAndLifetime()
     {
         if (!OperatingSystem.IsWindows()) return;
-        using var scene = new BombStrikeContext(); var session = scene.Session; Assert.Throws<InvalidOperationException>(() => session.WorldCarrierInput);
+        using var scene = new BombStrikeContext(); var session = scene.Session; Assert.False(session.HasCarrierInputWorld); Assert.Throws<InvalidOperationException>(() => session.WorldCarrierInput);
         IReadOnlyList<RiftTypeDefinition> definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
         var owner = PrepareCarrierInput(scene, definitions);
         IReadOnlyList<CarrierInputType> audio = CarrierInputAudio.Build(definitions, scene.Types.Count, _ => 0u);
         byte[] players = session.PlayerRecords.ToArray(); uint random = session.Game.State(), free = session.Pool.FreeCount; int size = session.Kernel.Size();
         Assert.Throws<ArgumentException>(() => session.BuildCarrierInputWorldDevices(CarrierInputCaller(), audio, _ => 0u, _ => { }, new(scene.Surface.Storage, session.Game, scene.Surface.WallSeconds)));
         session.BuildCarrierInputWorldDevices(CarrierInputCaller(), audio, _ => 0u, _ => { }, owner);
-        Assert.NotNull(session.WorldCarrierInput); Assert.Equal(session.PriestWorld.Movement.Priest, session.WorldCarrierInputState.PriestType);
+        Assert.True(session.HasCarrierInputWorld); Assert.NotNull(session.WorldCarrierInput); Assert.Equal(session.PriestWorld.Movement.Priest, session.WorldCarrierInputState.PriestType);
         Assert.Equal(players, session.PlayerRecords); Assert.Equal(random, session.Game.State()); Assert.Equal(free, session.Pool.FreeCount); Assert.Equal(size, session.Kernel.Size());
         Assert.Throws<InvalidOperationException>(() => session.BuildCarrierInputWorldDevices(CarrierInputCaller(), audio, _ => 0u, _ => { }, owner));
-        session.ReleasePlayerRecordViews(); Assert.Throws<ObjectDisposedException>(() => session.WorldCarrierInput);
+        session.ReleasePlayerRecordViews(); Assert.Throws<ObjectDisposedException>(() => session.WorldCarrierInput); Assert.Throws<ObjectDisposedException>(() => session.HasCarrierInputWorld);
     }
 
     /// <summary>상태의 사제·골렘 번호가 현재 실제 표와 같다.</summary>
