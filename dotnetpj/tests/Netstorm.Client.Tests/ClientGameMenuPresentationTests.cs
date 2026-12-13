@@ -22,7 +22,7 @@ public sealed class ClientGameMenuPresentationTests
         var startup = new HostStartupScene(data); var screen = new Screen(1024, 768);
         using var game = new ClientHostGame(new HostFrameDriver(screen, new InputQueue()), HostOptions.Parse([]), startup);
         typeof(ClientHostGame).GetMethod("PrepareNativeAssetTables", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
-        var hooks = new GameMenuGameHooks(); game.BindNativeGameMenuPresentation(hooks);
+        var hooks = new GameMenuGameHooks(); game.BindNativeGameMenuOuter(hooks);
         Assert.True(game.AssetTables.IconFrameCount((byte)'B') > 1);
         Assert.Contains("~[Iicon.B", hooks.RankPicture!(1));
         startup.Configuration.SetInt("edgeScroll", 1); Assert.Equal(1, hooks.Config!("edgeScroll"));
@@ -30,5 +30,12 @@ public sealed class ClientGameMenuPresentationTests
         int value = 23; hooks.ReadInt!("없는_설정", ref value); Assert.Equal(23, value);
         string encoded = Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText("메뉴 검사"));
         Assert.Equal("메뉴 검사", ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(hooks.Translate!(encoded))));
+        Assert.Equal(1024u, hooks.Global!(0x531860)); Assert.Equal(768u, hooks.Global(0x531864));
+        Assert.Equal(1u, hooks.Global(0x5c7910)); Assert.Equal(0u, hooks.Global(0x5c7b14));
+        Assert.Equal(5u, hooks.Global(0x531900));
+        startup.Configuration.SetInt("soundVolume", 3); Assert.Equal(3u, hooks.Global(0x531900));
+        Assert.Equal(GameMenuCommands.GameMenuCommandValue(0x542928), hooks.Global(0x542928));
+        Assert.Equal(0u, hooks.EditingMission!()); Assert.Equal(0u, hooks.Demo!());
+        Assert.Throws<ArgumentOutOfRangeException>(() => hooks.Global(0xffffffff));
     }
 }

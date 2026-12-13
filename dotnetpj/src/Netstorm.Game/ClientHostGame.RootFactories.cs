@@ -1,6 +1,8 @@
 using System.Text;
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
+using Netstorm.Client.Audio;
+using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Host;
@@ -174,6 +176,31 @@ public sealed partial class ClientHostGame
         hooks.Config = key => startup.Configuration.GetInt(key);
         hooks.ReadInt = (string key, ref int value) => startup.Configuration.ReadInt(key, ref value);
         hooks.RankPicture = RankPicture;
+    }
+
+    /// <summary>게임 메뉴가 같은 Game의 화면·음향·명령·미션 상태를 현재 시점에 조회하게 한다.</summary>
+    /// <param name="hooks">세션이 자기 전역을 덧붙일 동일 메뉴 장치다.</param>
+    /// <remarks>cpppj UberGump::CurrentGameMenuHooks의 Game 소유 조회다. 메뉴 생성과 입력 분배는 호출자가 맡는다.</remarks>
+    public void BindNativeGameMenuOuter(GameMenuGameHooks hooks)
+    {
+        BindNativeGameMenuPresentation(hooks);
+        var startup = _startup ?? throw new InvalidOperationException("게임 메뉴의 실제 시작 설정 미연결");
+        hooks.Global = address => GameMenuCommands.GameMenuCommandValue(address) ?? address switch
+        {
+            0x563e38 => (_mainMenu ?? throw new InvalidOperationException("게임 메뉴의 실제 루트 미연결")).Tree.Create.Entries[0],
+            0x531860 or 0x5c78f0 => unchecked((uint)_driver.Screen.Width),
+            0x531864 or 0x5c78f4 => unchecked((uint)_driver.Screen.Height),
+            0x5c78d4 => _driver.Screen.Flags,
+            0x5c7910 => 1u,
+            0x5c7b14 => _missionAudio?.DeviceReady == true ? 1u : 0u,
+            0x531900 => unchecked((uint)ClientAudioOptions.Read(startup.Configuration).SoundVolumeStep),
+            0x531904 => unchecked((uint)ClientAudioOptions.Read(startup.Configuration).MusicVolumeStep),
+            0x55b4b0 => _clientClock.Clock.IsPaused() ? 1u : 0u,
+            0x59a8ac => _gameplay.HideBuildings.Value,
+            _ => throw new ArgumentOutOfRangeException(nameof(address), "게임 메뉴의 다른 실제 전역 미연결")
+        };
+        hooks.EditingMission = () => CurrentMissionGuide?.Mode ?? 0u;
+        hooks.Demo = () => CurrentMissionGuide?.Gate.Demo ?? 0u;
     }
 
     /// <summary>같은 TYPE 설명을 번역과 설정 치환으로 만든다. 80BYTE를 넘기면 거부한다.</summary>
