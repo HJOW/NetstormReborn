@@ -80,11 +80,60 @@ public sealed partial class HostSession
             DefaultFrame = type => storage.Types[checked((int)type)].DefaultFrame,
             CastTime = type => storage.BombCastTimes()[checked((int)type)],
             Create = (type, flags) => storage.FactoryExecutor().Create(type, (Netstorm.Core.Simulation.SidAllocation)flags),
-            SetWord = storage.SetAssetKind, SetOwner = storage.SetAssetOwner, Pop = storage.PopAsset,
+            SetWord = storage.SetAssetKind, SetOwner = SetContentPreviewOwner, Pop = storage.PopAsset,
+            AllocateTimer = AllocateContentPreview, ConstructTimer = ConstructContentPreview,
             Refresh = parent => storage.DisplayExecutor().Update(Pool.Slot(parent)),
             Damageable = storage.ResourceDamageableRegular
         });
         return _carrierResourceRegular.Handle(sid, @event, count, payload);
+    }
+
+    /// <summary>아직 부착되지 않은 같은 내용물 표시 타이머 할당이다.</summary>
+    private ContentPreviewProcess? _pendingContentPreview;
+    /// <summary>현재 세션의 실제 시계·풀·삭제와 같은 내용물 표시 본체다.</summary>
+    private RawContentPreviewProcess? _contentPreviewBody;
+
+    /// <summary>사제·신전의 실제 전용 소유자와 그 밖의 장기 자산 소유자를 원본 가상 표로 구별한다.</summary>
+    private void SetContentPreviewOwner(int sid, uint owner)
+    {
+        uint table = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
+        if (table == 0x50f210 || RawVortexOwner.HandlesRawVortexOwner(Pool, sid)) SetFortObjectOwner(sid, owner);
+        else (_surfaceStorage ?? throw new InvalidOperationException("내용물 표시의 실제 표면 없음")).SetAssetOwner(sid, owner);
+    }
+
+    /// <summary>같은 Session의 ProcessForm 부착과 실제 가상 삭제를 지연 연결한다.</summary>
+    private RawContentPreviewProcess CurrentContentPreview()
+    {
+        RequireWorldEffectLifetime();
+        RawSurfaceStorage storage = _surfaceStorage ?? throw new InvalidOperationException("내용물 미리보기의 실제 표면 없음");
+        return _contentPreviewBody ??= new RawContentPreviewProcess(Pool, () => ProcessTime.Value, () => GameAux.SoundProcessTypeBox.Value,
+            new ContentPreviewHooks
+            {
+                Attach = (fields, parent, type, flags) =>
+                {
+                    ContentPreviewProcess pending = _pendingContentPreview ?? throw new InvalidOperationException("내용물 미리보기의 실제 예약 객체 없음");
+                    if (!ReferenceEquals(fields, pending.Fields)) throw new InvalidOperationException("내용물 미리보기의 같은 필드 필요");
+                    _pendingContentPreview = null;
+                    _ = PlayerProcesses.Attach(pending, type, parent, flags);
+                },
+                Destroy = (parent, flags) => { _ = storage.DestroyAsset(parent, flags); },
+                Assertion = () => storage.AssertDisplay("parent->getHead() != 0", @"\Ns\O\Baseprocess.cpp", 0xa4)
+            });
+    }
+
+    /// <summary>원본 할당 시점에 실제 미부착 타이머를 확보한다.</summary>
+    private bool AllocateContentPreview()
+    {
+        if (_pendingContentPreview is not null) throw new InvalidOperationException("내용물 미리보기의 중복 예약");
+        try { _pendingContentPreview = new ContentPreviewProcess(CurrentContentPreview()); return true; }
+        catch (OutOfMemoryException) { return false; }
+    }
+
+    /// <summary>확보한 같은 객체에 현재 기한을 쓰고 실제 부모에 부착한다.</summary>
+    private void ConstructContentPreview(int parent, float duration)
+    {
+        ContentPreviewProcess pending = _pendingContentPreview ?? throw new InvalidOperationException("내용물 미리보기 생성 전 예약 없음");
+        CurrentContentPreview().Construct(pending.Fields, parent, duration);
     }
 
 }

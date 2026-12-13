@@ -12,6 +12,8 @@ public sealed partial class RawSurfaceStorage
     /// <summary>실제 +5c가0044b900인14개 VT만 같은 Damageable 본문으로 보낸다.</summary>
     private static readonly uint[] DamageableRegularVtables = [0x501ea0, 0x509930, 0x5099e8, 0x509aa0, 0x50a1e8, 0x50a388, 0x50b6e8,
         0x50b7c0, 0x50b888, 0x50b9b8, 0x50bad0, 0x50e940, 0x50ea08, 0x50ead0];
+    /// <summary>보호 PE에서 Carrier 42a750을 직접 사용하는 여섯 가상 표다.</summary>
+    private static readonly uint[] CarrierRegularVtables = [0x503d80, 0x503e50, 0x503f20, 0x503ff0, 0x5040c0, 0x50e568];
 
     /// <summary>현재 raw VT로 실제 본체를 고르며 아직 없는 전용 본문을 기본 반환으로 대신하지 않는다.</summary>
     public float HandleDefaultRegular(int sid, uint @event, uint count, float payload)
@@ -35,6 +37,8 @@ public sealed partial class RawSurfaceStorage
         if (table == 0x50a050) return WindFlyer().Handle((ushort)sid, @event, count, payload);
         if (HasBombRegular(sid)) return BombRegular().Handle(sid, @event, count, payload);
         if (table == 0x509470) return FenceRegular().Handle(sid, @event, count, payload);
+        if (Array.IndexOf(CarrierRegularVtables, table) >= 0)
+            return (_resourceDevices.CarrierRegular ?? throw new InvalidOperationException("장기 Carrier의 실제 정기 몸체 미연결"))(sid, @event, count, payload);
         if (Array.IndexOf(DamageableRegularVtables, table) >= 0) return ResourceDamageableRegular(sid, @event, count, payload);
         if (Array.IndexOf(BaseRegularVtables, table) >= 0) return payload;
         throw new InvalidOperationException($"World 없는 현재 VT 0x{table:x8}의 전용 Regular 몸체 미설치");

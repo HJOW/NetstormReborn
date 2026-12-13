@@ -144,6 +144,77 @@ public sealed class ClientHostGameAiSessionEntryGameTests
         }
     }
 
+    /// <summary>제품 Session의 미리보기 예약이 같은 Kernel에 붙고 실제 기한에 부모와 Form을 해제한다.</summary>
+    [Fact]
+    public void CarrierPreviewUsesActualSessionClockAndKernel()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            HostSession battle = prepared.Battle;
+            var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            int ghost = surface.Storage.FactoryExecutor().Create(battle.GameAux.NuggetType, SidAllocation.Client);
+            battle.Pool.PhysicalMemory.Span[ghost * RawSidPool.Stride + 40] |= 8;
+            var allocate = typeof(HostSession).GetMethod("AllocateContentPreview", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var construct = typeof(HostSession).GetMethod("ConstructContentPreview", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            Assert.True((bool)allocate.Invoke(battle, null)!);
+            var timer = (ContentPreviewProcess)typeof(HostSession).GetField("_pendingContentPreview", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle)!;
+            construct.Invoke(battle, [ghost, 0.2f]);
+            int form = timer.Form(); Assert.NotEqual(0, form); Assert.Equal(ghost, timer.Parent());
+            Assert.Same(timer, battle.PlayerProcesses.FromForm(form));
+            battle.ProcessTime.Value = timer.Fields.Deadline; timer.RunFrame();
+            Assert.NotEqual(0, battle.Pool.Slot(ghost)[11] & RawSidPool.FreeBit);
+            Assert.NotEqual(0, battle.Pool.Slot(form)[11] & RawSidPool.FreeBit);
+        }
+    }
+
+    /// <summary>실제 사제의 너겟 내용물에서 Carrier 정기가 표시 자산과 만료 프로세스를 생성한다.</summary>
+    [Fact]
+    public void CarrierRegularCreatesPreviewForActualContainedNugget()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            HostSession battle = prepared.Battle;
+            var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            int priest = surface.Storage.FactoryExecutor().Create(158, SidAllocation.Server);
+            Span<byte> raw = battle.Pool.PhysicalMemory.Span.Slice(priest * RawSidPool.Stride, RawSidPool.Stride);
+            raw[34] = 1; BinaryPrimitives.WriteSingleLittleEndian(raw[14..], 120f); BinaryPrimitives.WriteSingleLittleEndian(raw[18..], 110f);
+            battle.SetWorldLoadingDepth(1);
+            try { _ = battle.WorldContentCreate.Create(priest, battle.GameAux.NuggetType, 11, 0x20, 0, 0); }
+            finally { battle.SetWorldLoadingDepth(0); }
+            var prior = new HashSet<ContentPreviewProcess>();
+            // 현재 Kernel에 이미 있던 미리보기는 이번 호출의 생성으로 세지 않는다.
+            for (uint pid = 1; pid <= battle.Kernel.Capacity(); pid++) if (battle.Kernel.Get(pid) is ContentPreviewProcess old) prior.Add(old);
+            Assert.Equal(0.2f, battle.HandleCarrierResourceRegular(priest, 0x491, 1, 0.2f));
+            var created = new List<ContentPreviewProcess>();
+            // 원본 프로세스 종류 47로 같은 Kernel에 들어온 새 객체만 찾는다.
+            for (uint pid = 1; pid <= battle.Kernel.Capacity(); pid++) if (battle.Kernel.Get(pid) is ContentPreviewProcess current && !prior.Contains(current)) created.Add(current);
+            ContentPreviewProcess timer = Assert.Single(created); int ghost = timer.Parent(); int form = timer.Form();
+            Assert.Equal(battle.GameAux.NuggetType, (uint)battle.Pool.Slot(ghost)[10]); Assert.NotEqual(0, battle.Pool.Slot(ghost)[40] & 8);
+            battle.ProcessTime.Value = timer.Fields.Deadline; timer.RunFrame();
+            Assert.NotEqual(0, battle.Pool.Slot(ghost)[11] & RawSidPool.FreeBit); Assert.NotEqual(0, battle.Pool.Slot(form)[11] & RawSidPool.FreeBit);
+        }
+    }
+
+    /// <summary>직접 Carrier 가상 표가 현재 장기 표면에서 같은 Session의 정기 본체로 분배된다.</summary>
+    [Fact]
+    public void NativeSurfaceDispatchesDirectCarrierRegular()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            HostSession battle = prepared.Battle;
+            var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            int carrier = surface.Storage.FactoryExecutor().Create(158, SidAllocation.Server);
+            BinaryPrimitives.WriteUInt32LittleEndian(battle.Pool.PhysicalMemory.Span.Slice(carrier * RawSidPool.Stride), 0x503d80);
+            Assert.Equal(0f, surface.Storage.HandleDefaultRegular(carrier, 0x491, 0, 0.2f));
+        }
+    }
+
     /// <summary>제품 세션이 6종 진입점을 모두 바인딩했는지 중복 거부로 확인한다.</summary>
     [Fact]
     public void ProductBattleSessionBindsAllSixAiEntryPoints()
