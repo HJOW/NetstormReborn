@@ -74,12 +74,12 @@ public sealed class HostHtmlMenus
     /// <summary>004c8d90처럼 현재 인자의 serial만 찾아 지연 Kill한 뒤 그 DWORD를0으로 쓰고 변경을 알린다.</summary>
     public void CloseHtmlSerial(UIntBox serial, Action changed)
     {
-        uint token = ReferenceLiveHtmlSerial(serial.Value); if (token != 0) _tree.Lifetime.Kill(token);
+        uint token = ReferenceLiveSerial(serial.Value); if (token != 0) _tree.Lifetime.Kill(token);
         serial.Value = 0; changed();
     }
 
     /// <summary>RawMenuControls의 전용 참조처럼 루트 칸0과 죽은 노드를 제외하고 현재 전체 등록표를 조회한다.</summary>
-    private uint ReferenceLiveHtmlSerial(uint serial)
+    public uint ReferenceLiveSerial(uint serial)
     {
         if (serial == 0) return 0;
         // 일반 Gump 참조와 달리 같은 serial의 삭제 대기 노드 뒤에 있는 살아 있는 창을 찾는다.
