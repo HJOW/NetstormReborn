@@ -163,6 +163,19 @@ public sealed partial class ClientHostGame
         return Encoding.Latin1.GetString(end < 0 ? result : result[..end]);
     }
 
+    /// <summary>게임 메뉴가 현재 언어·설정과 같은 실제 랭크 아이콘 자산을 조회하게 한다.</summary>
+    /// <param name="hooks">세션과 Gump가 나머지 장치를 연결할 같은 메뉴 장치다.</param>
+    /// <remarks>cpppj UberGump::CurrentGameMenuHooks와 RawCampaignSession::BindGameMenus의 표시 경계다. 메뉴를 열거나 세션을 생성하지 않는다.</remarks>
+    public void BindNativeGameMenuPresentation(GameMenuGameHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(hooks);
+        var startup = _startup ?? throw new InvalidOperationException("게임 메뉴의 실제 시작 설정 미연결");
+        hooks.Translate = text => TranslateNativeChatText(ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(text)));
+        hooks.Config = key => startup.Configuration.GetInt(key);
+        hooks.ReadInt = (string key, ref int value) => startup.Configuration.ReadInt(key, ref value);
+        hooks.RankPicture = RankPicture;
+    }
+
     /// <summary>같은 TYPE 설명을 번역과 설정 치환으로 만든다. 80BYTE를 넘기면 거부한다.</summary>
     /// <param name="startup">같은 실제 설정 owner다.</param>
     /// <param name="storage">같은 실제 자산 저장소다.</param>
