@@ -51,12 +51,13 @@ export class LanSocketPort {
     }
 }
 
-// 하나의 실제 host 소켓을 게임의 동기 partial IO 계약에 맞춘다. 완료 대기는 프레임 사이 MessagePort가 수행한다.
+// 하나의 실제 host 소켓에 동기 partial IO와 명시한 같은 Poll의 비동기 완료 대기를 제공한다.
 class PortTcpSocket {
     // 실제 opaque ID/현재 OS 관측 사본과 고정 연산 closure다.
     #id;#listener;#state;#request;#make;#release;#error=0;#failure=null;#closed=false;
     // 한 번의 실제 read/write/status/accept만 진행하며 임의 성공/무제한 바이트를 만들지 않는다.
     #input=[];#inputBytes=0;#read=null;#write=null;#status=null;#accept=null;#accepted=[];#acceptError=null;#eof=false;#closing=null;
+    #readWaiting=false;#writeWaiting=false;#acceptWaiting=false; // 같은 비동기 작업의 중복/동기 혼용으로 완료 바이트나 소켓을 두 번 소비하지 않는다.
     // state는 같은 host의 완료 응답이며 renderer가 socket ID를 직접 고르지 않는다.
     constructor(state,listener,request,make,release) { this.#id=state.socket;this.#listener=listener;this.#state={...state,address:bytes(state.address,20),local:bytes(state.local,20)};this.#error=state.error;this.#request=request;this.#make=make;this.#release=release; }
     // 비동기 경계의 실제 오류는 다음 선택한 IO에서 같은 오류로 드러낸다.
@@ -81,28 +82,53 @@ class PortTcpSocket {
         if(this.#read||this.#closed||this.#eof||this.#inputBytes)return;
         const pending=this.#request({op:'read',socket:this.#id,size:READ_LIMIT}).then((value)=>{if(this.#closed)return;if(!Number.isInteger(value.count)||value.count< -1||value.count>READ_LIMIT||!(value.bytes instanceof Uint8Array)||value.bytes.length!==Math.max(0,value.count))throw new RangeError('LAN host 실제 read 응답 범위');this.#error=value.error;if(value.count<0)this.#eof=true;else if(value.count){this.#input.push(value.bytes.slice());this.#inputBytes+=value.count;}}).catch((error)=>{if(!this.#closed)this.#failure=error;}).finally(()=>{if(this.#read===pending)this.#read=null;});this.#read=pending;
     }
-    // 미도착/진행 중은0이며 실제 host EOF/오류만-1이다. 입력은 호출자가 요청한 BYTE 수만 소비한다.
-    receive(output) {
+    // 이미 도착한 실제 BYTE/EOF만 소비한다. 새 OS 요청은 시작하지 않는다.
+    #receiveAvailable(output) {
         this.#check();if(!(output instanceof Uint8Array)||!output.length)throw new RangeError('LAN 실제 수신 버퍼 필요');if(this.#closed){this.#error=10038;return-1;}
         let count=0;while(count<output.length&&this.#input.length){ // 실제 도착한 선행 BYTE를 각 frame의 필요한 폭만큼만 복사한다.
             const chunk=this.#input[0],size=Math.min(output.length-count,chunk.length);output.set(chunk.subarray(0,size),count);count+=size;this.#inputBytes-=size;if(size===chunk.length)this.#input.shift();else this.#input[0]=chunk.subarray(size);
         }
-        if(count)return count;if(this.#eof)return-1;this.#fetch();return 0;
+        if(count)return count;if(this.#eof)return-1;return 0;
+    }
+    // 미도착/진행 중은0이며 실제 host EOF/오류만-1이다. 기존 동기 프레임 계약을 보존한다.
+    receive(output) { if(this.#readWaiting)throw new Error('LAN 수신 완료 대기 중 동기 IO 혼용');const count=this.#receiveAvailable(output);if(!count)this.#fetch();return count; }
+    // 실제 host read 한 번의 응답까지만 기다린다.0 응답을 다음 요청/가짜 바이트로 대체하지 않는다.
+    async receiveAsync(output) {
+        if(this.#readWaiting)throw new Error('LAN 수신 완료 대기 중복');this.#readWaiting=true;
+        try{const count=this.#receiveAvailable(output);if(count)return count;this.#fetch();if(this.#read)await this.#read;return this.#receiveAvailable(output);}finally{this.#readWaiting=false;}
     }
     // 첫 요청은 would-block으로 남기고 실제 host write 완료 다음 호출에서만 같은 접두의 양수 BYTE를 소비한다.
-    send(input) {
+    #sendOnce(input) {
         this.#check();if(!(input instanceof Uint8Array)||!input.length)throw new RangeError('LAN 실제 송신 BYTE 필요');if(this.#closed){this.#error=10038;return-1;}
         if(this.#write){
             const writing=this.#write;if(!samePrefix(input,writing.bytes))throw new Error('LAN 진행 중 송신 잔량의 BYTE가 바뀌었습니다.');
             if(!writing.done){this.#error=WOULD_BLOCK;return 0;}this.#write=null;this.#error=writing.result.error;return writing.result.count;
         }
-        const writing={bytes:input.slice(0,WRITE_LIMIT),done:false,result:null};this.#write=writing;
-        this.#request({op:'write',socket:this.#id,bytes:writing.bytes}).then((value)=>{if(this.#closed)return;if(!Number.isInteger(value.count)||value.count< -1||value.count>writing.bytes.length)throw new RangeError('LAN host 실제 write 응답 범위');writing.result=value;writing.done=true;}).catch((error)=>{if(!this.#closed)this.#failure=error;});this.#error=WOULD_BLOCK;return 0;
+        const writing={bytes:input.slice(0,WRITE_LIMIT),done:false,result:null,pending:null};this.#write=writing; // pending은 실제 한 write 요청이며 완료 길이는 result만 결정한다.
+        writing.pending=this.#request({op:'write',socket:this.#id,bytes:writing.bytes}).then((value)=>{if(this.#closed)return;if(!Number.isInteger(value.count)||value.count< -1||value.count>writing.bytes.length)throw new RangeError('LAN host 실제 write 응답 범위');writing.result=value;writing.done=true;}).catch((error)=>{if(!this.#closed)this.#failure=error;});this.#error=WOULD_BLOCK;return 0;
+    }
+    // 동기 송신은 기존 would-block/같은 접두 소비 계약을 유지한다.
+    send(input) { if(this.#writeWaiting)throw new Error('LAN 송신 완료 대기 중 동기 IO 혼용');return this.#sendOnce(input); }
+    // 이미 진행 중인 같은 접두 또는 새 host write 한 번만 실제 완료 길이로 소비한다.
+    async sendAsync(input) {
+        if(this.#writeWaiting)throw new Error('LAN 송신 완료 대기 중복');this.#writeWaiting=true;
+        try{const count=this.#sendOnce(input),writing=this.#write;if(count||!writing)return count;await writing.pending;return this.#sendOnce(input);}finally{this.#writeWaiting=false;}
+    }
+    // 이미 수락한 장치/실제 오류만 꺼내며 비동기 요청이나 새 성공을 만들지 않는다.
+    #acceptedResult() {
+        if(!this.#listener||this.#closed)return{result:-1};if(this.#acceptError!==null){this.#error=this.#acceptError;this.#acceptError=null;return{result:-1};}const accepted=this.#accepted.shift();return accepted?{result:1,device:accepted}:null;
     }
     // 실제 수락 완료를 다음 Poll에만 공개한다. 아직 없는 peer는 pending 성공으로 만들지 않는다.
-    accept() {
-        this.#check();if(!this.#listener||this.#closed)return{result:-1};if(this.#acceptError!==null){this.#error=this.#acceptError;this.#acceptError=null;return{result:-1};}const accepted=this.#accepted.shift();if(accepted)return{result:1,device:accepted};
+    #acceptOnce() {
+        this.#check();const result=this.#acceptedResult();if(result)return result;
         if(!this.#accept){const pending=this.#request({op:'accept',socket:this.#id}).then((value)=>{if(!Number.isInteger(value.count)||value.count< -1||value.count>1)throw new RangeError('LAN host 실제 accept 응답 범위');if(value.count===1){const device=this.#make(value);if(this.#closed)device.close().catch((error)=>{this.#failure??=error;});else this.#accepted.push(device);}else if(!this.#closed){this.#error=value.error;if(value.count<0)this.#acceptError=value.error;}}).catch((error)=>{if(!this.#closed)this.#failure=error;}).finally(()=>{if(this.#accept===pending)this.#accept=null;});this.#accept=pending;}return{result:0};
+    }
+    // 동기 수락은 원래 다음 Poll 공개 계약을 유지한다.
+    accept() { if(this.#acceptWaiting)throw new Error('LAN 수락 완료 대기 중 동기 IO 혼용');return this.#acceptOnce(); }
+    // 실제 host accept 응답 하나를 같은 호출에서 소비한다. 준비0이면 새 accept를 반복하지 않는다.
+    async acceptAsync() {
+        if(this.#acceptWaiting)throw new Error('LAN 수락 완료 대기 중복');this.#acceptWaiting=true;
+        try{const result=this.#acceptOnce();if(result.result)return result;if(this.#accept)await this.#accept;this.#check();return this.#acceptedResult()??{result:0};}finally{this.#acceptWaiting=false;}
     }
     // 현재 wire가 아직 소비하지 않은 host write 요청/완료가 있는지 보며 수신 분배와 buffered 재초기화의 순서를 지킨다.
     hasPendingWrite() { this.#check();return this.#write!==null; }

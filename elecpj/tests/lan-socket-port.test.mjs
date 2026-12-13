@@ -30,3 +30,36 @@ test('listener 논리 반납은 실제 accepted peer를 보존하고 renderer �
 test('문서 반납은 미완료 상태 요청을 거부하고 같은 실제 장치를 다음 IO에서 무효화한다',async(t)=>{const s=await pair(t),pending=s.client.pollStatus();s.b.client.dispose();await assert.rejects(pending,/종료/u);assert.throws(()=>s.client.receive(new Uint8Array(4)),/종료/u);assert.throws(()=>s.client.send(Uint8Array.of(1,6,4,0)),/종료/u);await s.b.session.dispose();});
 
 test('renderer 요청도 host의 잘못된 포트/외부 IP 거부를 그대로 받고64 진행 요청 상한을 유지한다',async(t)=>{const s=scene(t);await assert.rejects(()=>s.client.listen(0),/포트/u);await assert.rejects(()=>s.client.connect(new RootAddressCodec().parse('tcp,8.8.8.8:1234,c')),/IPv4/u);const values=await Promise.allSettled(Array.from({length:65},()=>s.client.listen(0)));assert.equal(values.filter((value)=>value.status==='rejected').length,65);assert.equal(values.filter((value)=>value.status==='rejected'&&/진행 요청/u.test(value.reason.message)).length,1);});
+
+test('같은 호출의 비동기 accept/read/write는 실제 OS 응답·부분 BYTE와 준비0·EOF를 보존한다',async(t)=>{
+    const a=scene(t),b=scene(t),port=await choosePort(),listener=await a.client.listen(port);assert.deepEqual(await listener.acceptAsync(),{result:0});
+    const client=await b.client.connect(new RootAddressCodec().parse('tcp,127.0.0.1:'+port+',c')),result=await listener.acceptAsync();assert.equal(result.result,1);const peer=result.device;
+    assert.equal(await peer.receiveAsync(new Uint8Array(4)),0);const input=Uint8Array.of(1,65,6,0,7,8);assert.equal(await client.sendAsync(input),6);assert.equal(client.hasPendingWrite(),false);
+    const first=new Uint8Array(3),last=new Uint8Array(3);assert.equal(await until(()=>peer.receiveAsync(first)),3);assert.equal(await peer.receiveAsync(last),3);assert.deepEqual([...first,...last],[...input]);
+    assert.equal(await peer.receiveAsync(new Uint8Array(2)),0);await client.close();assert.equal(await until(async()=>{const count=await peer.receiveAsync(new Uint8Array(2));return count<0?count:0;}),-1);
+});
+
+test('실제 비동기 완료 대기 중 같은 작업의 중복과 동기 혼용은 바이트/수락을 소비하지 않고 거부한다',async(t)=>{
+    const s=await pair(t),input=Uint8Array.of(1,6,4,0);assert.equal(s.client.send(input),0);const writing=s.client.sendAsync(input);
+    assert.throws(()=>s.client.send(input),/혼용/u);await assert.rejects(s.client.sendAsync(input),/중복/u);assert.equal(await writing,4);
+    const output=new Uint8Array(4),reading=s.accepted.receiveAsync(output);assert.throws(()=>s.accepted.receive(output),/혼용/u);await assert.rejects(s.accepted.receiveAsync(output),/중복/u);assert.equal(await reading,4);assert.deepEqual(output,input);
+    const accepting=s.listener.acceptAsync();assert.throws(()=>s.listener.accept(),/혼용/u);await assert.rejects(s.listener.acceptAsync(),/중복/u);assert.deepEqual(await accepting,{result:0});
+    assert.equal(await s.accepted.receiveAsync(output),0); // 완료0 뒤 작업 관문도 반납돼 다음 요청이 가능하다.
+});
+
+test('비동기 대기 중 문서 반납은 실제 accept/read/write 요청을 모두 종료 오류로 거부한다',async(t)=>{
+    const s=await pair(t),reading=s.accepted.receiveAsync(new Uint8Array(4)),writing=s.client.sendAsync(Uint8Array.of(1,6,4,0)),accepting=s.listener.acceptAsync();
+    s.a.client.dispose();s.b.client.dispose();await Promise.all([assert.rejects(reading,/종료/u),assert.rejects(writing,/종료/u),assert.rejects(accepting,/종료/u)]);
+});
+
+test('listener 논리 종료 중 늦은 실제 수락은 새 장치를 반환하지 않고 상대 소켓까지 닫는다',async(t)=>{
+    const a=scene(t),b=scene(t),port=await choosePort(),listener=await a.client.listen(port),client=await b.client.connect(new RootAddressCodec().parse('tcp,127.0.0.1:'+port+',c'));
+    const accepting=listener.acceptAsync(),closing=listener.close();assert.deepEqual(await accepting,{result:-1});await closing;assert.equal(await until(async()=>{const count=await client.receiveAsync(new Uint8Array(4));return count<0?count:0;}),-1); // 원격 종료는 실제 EOF로 확인하며 writable 상태를 종료로 오인하지 않는다.
+});
+
+test('비동기 송수신도 host 한도와 여러 TCP 부분 read를 거쳐 원래100007바이트를 한 번 전달한다',async(t)=>{
+    const s=await pair(t),input=Uint8Array.from({length:100007},(_,index)=>index%251),output=new Uint8Array(100007);let sent=0,received=0; // 실제 양수 완료 길이만 잔량에서 뺀다.
+    while(sent<input.length){const count=await s.client.sendAsync(input.subarray(sent));assert.ok(count>0&&count<=100000);sent+=count;} // 실제 두 write 이상으로 host 한도를 지킨다.
+    await until(async()=>{const buffer=new Uint8Array(output.length-received),count=await s.accepted.receiveAsync(buffer);assert.ok(count>=0&&count<=65535);if(count){output.set(buffer.subarray(0,count),received);received+=count;}return received===output.length;});
+    assert.deepEqual(output,input);assert.equal(await s.accepted.receiveAsync(new Uint8Array(1)),0);assert.equal(s.client.hasPendingWrite(),false);
+});
