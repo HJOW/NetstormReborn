@@ -51,7 +51,7 @@ export class NetstormLanChoice {
     // 마지막 자기 창만 진단에 공개하며 새 창/State를 만들지 않는다.
     current() { this.#live();return this.#dialog; }
     // 일반 선택의 Kill과 달리 실제 World/HUD 교체 전에 소유 부품도 반납한다.
-    retire() { this.close();this.#window?.dispose();this.#window=null; }
+    retire() { this.close();this.#actions.retire?.();this.#window?.dispose();this.#window=null; }
     // 같은 Client보다 먼저 자기 창 참조를 반납한다. 반복 반납은 효과가 없다.
     dispose() { if(this.#disposed)return;this.retire();this.#disposed=true;this.#app=this.#local=this.#actions=null; }
 }

@@ -181,7 +181,7 @@ export class NetstormNetworkClient {
     // 일반 Fort/다른 World에서는 null이며 대기실의 다음 설정을 현재 전투로 오인하지 않는다.
     lanBattleContext(){this.#live();return generalBattleRecoveryContext(this.#app._campaignWorld);}
     // 미선택 Client에서는 LAN owner를 생성하지 않는다.
-    closeLobby(){
+    closeLobby(retire=false){
         this.#live();
         // CPP CloseLanLobby처럼 실행 전 자기 복구 게시만 취소하며 현재7이나 다른 전환은 보존한다.
         const request=this.#reconnectRequest,local=this.#context.local,state=local.state();
@@ -190,7 +190,7 @@ export class NetstormNetworkClient {
             if(state.next[0]===7){state.next[0]=0;local.zonePending().value=0;}
             this.#reconnectRequest=null;
         }
-        this.#lanUi?.close();
+        if(retire)this.#lanUi?.retire();else this.#lanUi?.close(); // World/HUD 반납 때만 표시 부품까지 해제한다.
     }
     // 원문이 쓴 next 전체/Zone을 대기실 반납에서 보존하고 공통 큐에 다음 Tick의 설치를 게시한다.
     // 반환 요청은 실제 소비자가 같은 객체로 준비하며 조회/게시 중 World나 소켓을 만들지 않는다.

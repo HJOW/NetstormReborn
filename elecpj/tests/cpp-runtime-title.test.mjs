@@ -25,7 +25,7 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 LAN 앱의 제목·Fort·이름·Native Connect와 Host/Join이 C++ 프레임71 캡처까지 같다', async () => {
+test('실제 세 LAN 앱의 제목·Fort·이름·Native Connect와 Host/Join이 C++ 프레임72 캡처까지 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
@@ -83,7 +83,7 @@ test('실제 세 LAN 앱의 제목·Fort·이름·Native Connect와 Host/Join이
                 tape.frameBoundary(1); assertBoundary(app, tape, client.frameTable.rows[11]);
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, client.frameTable.rows[12]);
             }
-            for (let frame = 6; frame <= 70; frame++) { // 같은 실행의 Connect63·Native Host/Join70까지 모든 경계를 실행한다.
+            for (let frame = 6; frame <= 71; frame++) { // 같은 실행의 Native Host/Join70 뒤 유지71·Capture72까지 실행한다. Remote72 slot4의 실제 수신 순서 대조는 후속 범위다.
                 for (const current of frame === 70 ? clients : order) { // 실제 Host의 listener를 먼저 열고 두 Join이 같은 OS 포트에 연결한다.
                     const { app, tape, state, client } = current, rows = client.frameTable.rows, at = (frame - 2) * 3;
                     await state.poll(); app._clientSoundPlayer.recount();
@@ -114,6 +114,7 @@ test('실제 세 LAN 앱의 제목·Fort·이름·Native Connect와 Host/Join이
                     }
                     if (frame >= 63 && frame < 70) { assert.ok(app._mainMenu.controlPoint('Host Local Battle')); assert.equal(current.openedSessions(), 0); }
                     if (frame === 70) { assert.equal(current.openedSessions(), 1); assert.ok(current.network.lanLobby().current()); assert.equal(current.network.lanLobby().current().isHost(), client.role === 'host'); }
+                    if (frame === 71) { const lobby = current.network.lanLobby().current(); console.info('LAN 재생 수신 관측', JSON.stringify({ role: client.role, frame, failed: lobby?.failed(), error: lobby?.error(), participants: lobby?.participants() })); } // 경계 일치와 실제 명단/전송 상태를 구분해 후속 수신 대조에 남긴다.
                     app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
                 }
             }

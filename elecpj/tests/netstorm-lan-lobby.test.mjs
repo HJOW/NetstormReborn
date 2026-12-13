@@ -12,6 +12,7 @@ import {readModPackage} from '../../webpj/www/modding/mod-package.js';
 import {freezeNetstormModLanSnapshot} from '../src/network/netstorm-mod-lan-snapshot.js';
 import {freezeModLanSnapshot} from '../src/network/mod-lan-snapshot.js';
 import {NetstormLanBattleRequest} from '../src/network/netstorm-lan-battle-request.js';
+import {InputCode} from '../../webpj/www/core/input-queue.js'; // 원시 포인터와 프로그램 Connect 명령을 구분한다.
 // 제품 main의 실제 TCP 세션과 공통 구문 검증기만 빌린다.
 const require=createRequire(import.meta.url),{LanSocketSession}=require('../main/lan-socket-session.js'),{parse}=require('../../webpj/node_modules/acorn');
 // Electron의 data 외형만 맞추며 실제 OS의 포트/완료는 제품 세션이 결정한다.
@@ -30,6 +31,14 @@ function scene(t,id=12345,name='Host'){
 // 같은 플랫폼의 일반 입력 프레임과 HTML callback/Connect 큐를 사용한다.
 function frame(app){return app.platform.extensions.invoke('input.frame',()=>assert.fail('실제 입력 프레임 필요'),app);}
 function choose(s,value){s.app._mainMenu.dialog.onCommand({name:'Connect',argument:String(value)});s.app._runCampaignInputFrame();}
+// 현재 실제 Native 단추의 좌표/원시 포인터 큐를 사용하고 기한 조회도 같은 입력 부모에 맡긴다.
+function pressNative(s,label,value){
+    const app=s.app,root=app._clientGump,node=root.node(root.lifetimeState().currentDialog),dialog=app._mainMenu.dialog,point=app._mainMenu.controlPoint(label);
+    assert.equal(node.vtable,0x515e7c);assert.deepEqual(dialog.requested,{width:440,height:0});assert.ok(point);
+    assert.ok(node.controls.slice(0,node.controlCount).some(row=>row.command===0x020000c4&&row.parameter===value));
+    Object.assign(app._input.pointer,{x:point.x,y:point.y,inside:true,buttons:0});dialog.pointerDown(point.x,point.y);dialog.pointerUp(point.x,point.y);
+    assert.equal(app._clientInputQueue.peek().code&0x03ffffff,InputCode.leftButton);app._runCampaignInputFrame();
+}
 // Connect1 선택도 실제 parser/큐를 거쳐 열며 Node에서 이벤트를 직접 대기실로 보내지 않는다.
 function open(s){s.app._runScriptCommand({name:'Connect',argument:'1'});s.app._runCampaignInputFrame();}
 // 다음 실제 OS 콜백과 같은 Poll로 정상 명단/실패 화면을 기다린다.
@@ -41,7 +50,7 @@ test('대기실은 실제 State slot2에서 진행하지 않고 패킷 slot4에�
     lobby.poll=()=>{calls++;return poll();};s.app._gameClock.captureFrame();
     assert.equal(s.network.pollState(),false);assert.equal(calls,0);assert.equal(s.app._clientLocal.state().next[0],0);
     assert.equal(s.network.pumpState(),false);assert.equal(calls,1);assert.equal(s.app._clientLocal.state().next[0],0);
-    choose(s,5);await s.ui().pendingInput();s.network.pollState();assert.equal(calls,1);assert.equal(s.app._clientLocal.state().next[0],0);
+    pressNative(s,'Start Battle',5);await s.ui().pendingInput();s.network.pollState();assert.equal(calls,1);assert.equal(s.app._clientLocal.state().next[0],0);
     await untilLobby(()=>{s.network.pumpState();return Boolean(s.ui().battleRequest());});
     assert.equal(s.app._clientLocal.state().next[0],7);assert.equal(s.app._clientLocal.state().current[0],current);assert.equal(s.app._clientLocal.state().phase[0],6); // 같은 slot4는 실제 다음 상태를 확정하지 않는다.
 });
@@ -56,7 +65,7 @@ test('실제 두 Client의 Host/Join 명단은 같은 HTML을 유지하며 ACK/d
     await shown(a);assert.deepEqual(a.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['5','6']);choose(b,3);
     await untilLobby(()=>{a.poll();b.poll();return a.ui().current()?.participants().length===2&&b.ui().current()?.participants().length===2;});
     const dialog=a.app._mainMenu.dialog;a.poll();assert.equal(a.app._mainMenu.dialog,dialog);assert.match(dialog.content.styleText,/2\. Peer 127\.0\.0\.1:6802/u);assert.match(b.app._mainMenu.dialog.content.styleText,/Waiting for host/u);
-    choose(a,5);assert.match(a.app._mainMenu.dialog.content.styleText,/Waiting for all players/u);assert.deepEqual(a.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['6']);assert.equal(a.ui().battleRequest(),null);await untilLobby(()=>{a.poll();b.poll();return a.ui().battleRequest()&&b.ui().battleRequest();});
+    pressNative(a,'Start Battle',5);assert.match(a.app._mainMenu.dialog.content.styleText,/Waiting for all players/u);assert.deepEqual(a.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['6']);assert.equal(a.ui().battleRequest(),null);await untilLobby(()=>{a.poll();b.poll();return a.ui().battleRequest()&&b.ui().battleRequest();});
     const request=a.ui().battleRequest(),peer=b.ui().battleRequest(),local=a.app._clientLocal,state=local.state();assert.equal(state.next[0],7);assert.equal(state.next[31],6801);assert.ok(request.zoneToken);assert.equal(state.next[32],request.zoneToken);assert.equal(local.zonePending().value,1);assert.equal(local.zonePackets().acquire(request.zoneToken),request.zone);assert.equal(request.zone.length,157);assert.equal(peer.host,false);assert.equal(peer.gamePort,6801);assert.equal(peer.zone.length,0);assert.equal(b.app._clientLocal.zonePending().value,0);assert.equal(request.mods.config.packages.length,0);assert.equal(a.app._mainMenu.dialog,null);assert.equal(a.app._campaignWorld,aw);assert.equal(b.app._campaignWorld,bw);assert.deepEqual(a.app._clientPlayers.records(),players);
     a.poll();b.poll();assert.equal(a.ui().battleRequest(),request);assert.equal(local.zonePackets().size,1);assert.equal(a.opens(),1);assert.equal(b.opens(),1);
     await a.finish();await b.finish();assert.equal(local.zonePackets().size,0);assert.equal(state.next[0],0);
@@ -64,13 +73,13 @@ test('실제 두 Client의 Host/Join 명단은 같은 HTML을 유지하며 ACK/d
 });
 
 test('대기실 취소/재호스트는 자기 창·소켓만 닫고 같은 Client 채널을 재사용한다',async(t)=>{
-    const s=scene(t),app=s.app,port=await chooseLobbyPort();app._gameData.setInt('lanLobbyPort',port);open(s);choose(s,2);await shown(s);const first=app._mainMenu.dialog;choose(s,6);assert.equal(first.closed,true);assert.equal(app._mainMenu.dialog,null);assert.equal(s.ui().current(),null);assert.equal(app._clientLocal.state().next[0],0);
+    const s=scene(t),app=s.app,port=await chooseLobbyPort();app._gameData.setInt('lanLobbyPort',port);open(s);choose(s,2);await shown(s);const first=app._mainMenu.dialog;pressNative(s,'Cancel',6);assert.equal(first.closed,true);assert.equal(app._mainMenu.dialog,null);assert.equal(s.ui().current(),null);assert.equal(app._clientLocal.state().next[0],0);
     open(s);choose(s,2);await shown(s);assert.ok(s.ui().current());assert.equal(s.opens(),1);app._openTell('Credits');const foreign=app._mainMenu.dialog;s.network.closeLobby();assert.equal(foreign.closed,false);assert.equal(app._mainMenu.dialog,foreign);
 });
 
 test('실제 bind 실패는 Back을 표시하며 같은 선택/포트의 후속 재시도를 성공으로 꾸미지 않는다',async(t)=>{
     const a=scene(t),b=scene(t,78901,'Second'),port=await chooseLobbyPort();for(const s of [a,b])s.app._gameData.setInt('lanLobbyPort',port);
-    open(a);choose(a,2);await shown(a);open(b);choose(b,2);await shown(b);assert.equal(b.ui().current(),null);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['1']);assert.match(b.app._mainMenu.dialog.content.styleText,/LAN/u);assert.equal(b.app._clientLocal.state().next[0],0);choose(b,1);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['2','3','4','6']);await a.finish();choose(b,2);await shown(b);assert.ok(b.ui().current());
+    open(a);choose(a,2);await shown(a);open(b);choose(b,2);await shown(b);assert.equal(b.ui().current(),null);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['1']);assert.match(b.app._mainMenu.dialog.content.styleText,/LAN/u);assert.equal(b.app._clientLocal.state().next[0],0);pressNative(b,'Back',1);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['2','3','4','6']);await a.finish();choose(b,2);await shown(b);assert.ok(b.ui().current());
 });
 
 test('새 Fort 설치는 현재 대기실 창/소켓을 먼저 닫고 같은 포트로 다음 host를 열 수 있다',async(t)=>{
