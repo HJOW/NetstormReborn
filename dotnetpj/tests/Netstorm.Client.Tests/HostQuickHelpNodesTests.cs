@@ -1,3 +1,4 @@
+using System.Text;
 using Netstorm.Assets;
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
@@ -10,6 +11,36 @@ namespace Netstorm.Client.Tests; // 전용 도움말 창의 실제 크기별 할
 [Collection("ErrorLogSerial")]
 public sealed class HostQuickHelpNodesTests
 {
+    /// <summary>전용 창은 실제 자식과 본문을 생성·배치하고 원본 도움말 파서 결과를 표시한다.</summary>
+    [Fact]
+    public void WindowConstructsLaysOutAndShowsActualBody()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        var menu = new HostMainMenu(startup, screen, new GumpButtonTreeHooks
+        { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+        var windows = new HostHtmlWindows(menu, new InputQueue(), () => 1, _ => { }); windows.BindParser(startup, _ => { });
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
+        var bodies = new HostQuickHelpBodies(menu, windows, text, screen); var nodes = new HostQuickHelpNodes(menu.Tree, bodies);
+        var parser = new HostQuickHelpParser(bodies, menu.Tree, new()); HostQuickHelpWindow? help = null;
+        help = new HostQuickHelpWindow(menu, text, screen, nodes, bodies, new(), new()
+        {
+            Translate = value => value, Config = _ => "help.dat", Substitute = value => value,
+            Load = _ => "<a name=\"introHelp\">Hello</a>", LoadError = _ => throw new InvalidOperationException("예상 밖 도움말 파일 오류"),
+            Scripted = () => false, HelpFrame = _ => null, Picture = (_, _, _, _) => throw new InvalidOperationException("예상 밖 도움말 그림"),
+            Render = (body, type, topic, _, stream) => parser.Render(body, type, topic, stream != 0,
+                help!.State.HelpData ?? throw new InvalidOperationException("실제 도움말 캐시 없음"), help.State.HtmlMode, new(), new(), new())
+        });
+        uint token = help.Construct(0); var node = Assert.IsType<QuickHelpContentNode>(menu.Tree.Node(token));
+        Assert.NotEqual(0u, help.State.Id); Assert.NotEqual(0u, node.Body); Assert.NotEqual(0u, node.LearnButton); Assert.NotEqual(0u, node.BackButton);
+        uint root = menu.Tree.Create.Entries[0]; help.Attach(token, 20, 40, root); help.Show(token, 0, "introHelp"); help.Attach(token, 20, 40, root);
+        var bodyNode = Assert.IsType<HtmlBodyGumpNode>(menu.Tree.Node(node.Body));
+        string body = Encoding.Latin1.GetString(bodyNode.Body, 0, Array.IndexOf(bodyNode.Body, (byte)0));
+        Assert.Contains("Hello", body); Assert.NotEqual(0u, bodyNode.Text); Assert.Equal(root, node.Parent);
+        uint bodyToken = node.Body; nodes.CloseAll(); Assert.Null(menu.Tree.Node(token)); Assert.Null(menu.Tree.Node(bodyToken)); Assert.NotNull(menu.Tree.Node(root));
+    }
+
     /// <summary>원본 크기마다 실제 노드 종류와 본문 소유자를 구분하고 미등록 노드를 반환한다.</summary>
     [Fact]
     public void AllocatesActualDerivedNodesAndReleasesPartialConstruction()

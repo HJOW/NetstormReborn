@@ -7,6 +7,8 @@ public sealed class HostQuickHelpNodes
 {
     /// <summary>다른 창과 공유하는 실제 Gump 트리다.</summary>
     private readonly GumpButtonTree _tree;
+    /// <summary>같은 창·본문 트리인지 확인할 때 공통 소유자를 빌린다.</summary>
+    internal GumpButtonTree Tree => _tree;
     /// <summary>HTML 본문의 별도 소유·표시 장치다.</summary>
     private readonly HostQuickHelpBodies _bodies;
     /// <summary>이 창 할당자가 확보한 본문만 추적해 다른 창의 본문은 보존한다.</summary>
