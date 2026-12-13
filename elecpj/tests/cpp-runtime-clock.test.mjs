@@ -6,6 +6,7 @@ import { Netstorm } from '../../webpj/www/netstorm.js';
 import { ClientTimeSource } from '../../webpj/www/core/client-time-source.js';
 import { CppTimeTapeSource } from '../tools/cpp-time-tape.mjs';
 import { readCppLanReplayInput } from '../tools/cpp-lan-replay-input.mjs';
+import { replayCppRuntimeStartup } from '../tools/cpp-runtime-startup-replay.mjs'; // 실제 첫 캡처의 OS 준비와 게임 갱신을 구별한다.
 
 test('JS 실제 Runtime과 지연 원점 준비는 세 C++ 시작의 SP 난수·시각 호출 순서를 보존한다', async () => {
     const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-frame-input-e2199/', import.meta.url)));
@@ -28,4 +29,20 @@ test('JS 실제 Runtime과 지연 원점 준비는 세 C++ 시작의 SP 난수·
             assert.equal(app._gameClock.time().game, app._gameClock.time().wall);
         }
     } finally { Object.assign(ClientTimeSource.prototype, original); }
+});
+
+test('실제 JS 첫 주루프 캡처의 세 시각 비트·프레임·난수는 C++ 세 시작과 같다', async () => {
+    const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-frame-input-e2199/', import.meta.url)));
+    const originals = Object.fromEntries(['milliseconds', 'unixSeconds', 'advanceFixed'].map(name => [name, ClientTimeSource.prototype[name]]));
+    // 서로 다른 세 실행의 처음 관측을 합치지 않고 각각 전체 비트와 소비 위치를 확인한다.
+    for (const client of input.clients) {
+        const result = await replayCppRuntimeStartup(client), first = client.frameTable.rows[0];
+        assert.equal(result.frame.number, first.frame); assert.deepEqual(result.bits, [first.gameBits, first.wallBits, first.deltaBits]);
+        assert.deepEqual(result.random, { game: first.gameRandom, crt: first.crtRandom }); assert.equal(result.position.consumed, first.offset);
+        assert.equal(result.origin.number, 1); assert.ok(result.windowsPrelude.length >= 2);
+    }
+    // 실패 경로에서도 같은 원래 공급 장치로 되돌아가 후속 앱에 기록 시각이 새지 않아야 한다.
+    const invalid = { ...input.clients[0], frameTable: { rows: [{ ...input.clients[0].frameTable.rows[0], offset: 4 }] } };
+    await assert.rejects(replayCppRuntimeStartup(invalid), /위치를 넘었습니다/u);
+    assert.deepEqual(Object.fromEntries(Object.keys(originals).map(name => [name, ClientTimeSource.prototype[name]])), originals);
 });
