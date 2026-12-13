@@ -3012,3 +3012,5 @@ cpppj/src/client/RawGameMenuBar.cpp	Netstorm.Client/Gump/RawGameMenuBar.cs	5adcf
 cpppj/src/client/RawGameMenuBar.h	Netstorm.Client/Gump/RawGameMenuBar.cs	5adcf532b7704c1173f20c500ea7994249978a4d	L1
 cpppj/src/client/RawGameMenus.cpp	Netstorm.Client/Gump/RawGameMenus.Game.cs	b72689dfc5329720e79c67999c562342609ceabf	L1
 cpppj/src/client/RawGameMenus.h	Netstorm.Client/Gump/RawGameMenus.Game.cs	b72689dfc5329720e79c67999c562342609ceabf	L1
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GameMenu.cs	bd0661f36702d785b4f35845b01dded6f750f37a	port
+cpppj/src/client/RawCampaignSession.h	Netstorm.Client/Host/HostSession.GameMenu.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
