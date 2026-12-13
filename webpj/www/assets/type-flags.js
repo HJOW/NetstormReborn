@@ -307,13 +307,13 @@ function postProcess(record) {
     if (record.number === COST_EXEMPT_PRIEST_TYPE || (finalFlags2 & 0x400) !== 0) record.cost = 0;
 }
 
-// 비어 있는 타입 레코드(모든 필드 0, 그룹 없음)를 만든다. (2026-11-01 WB03-U)
+// 비어 있는 타입 레코드를 만든다. 기술 비트는 원문 TYPE+1ec의 -1이며 생략된 기술을 비트0으로 취급하지 않는다.
 function emptyRecord(number) {
     return {
         number, name: '', assetName: null, description: '', hasDescription: false, fromAsset: false,
         flags1: 0, flags2: 0, containerListFlags: 0, contentListFlags: 0, group: NO_GROUP, footX: 0, footY: 0,
-        // 2026-11-10 WB04-E265: 원본 전체 TYPE 초기화(0 으로 지우고 +98 에 패치 5)와 RiftTypeTable 의 나머지 필드. 수치는 float32/int32 로 저장된 값이다.
-        maxHitPoints: 0, zOrder: 0, cost: 0, range: 0, damagePerSecond: 0, useAirDamage: 0, airDamagePerSecond: 0, damageEffect: 0, techBitIndex: 0,
+        // 원본 전체 TYPE 초기화는 0으로 지운 뒤 +98에 패치5, +1ec에 기술 비트-1을 쓴다. 수치는 float32/int32로 저장된다.
+        maxHitPoints: 0, zOrder: 0, cost: 0, range: 0, damagePerSecond: 0, useAirDamage: 0, airDamagePerSecond: 0, damageEffect: 0, techBitIndex: -1,
         minUsage: [0, 0, 0], maxUsage: [0, 0, 0], level: 0, theme: 5, hotspotX: 0, hotspotY: 0, defaultFrame: 0, directions: 0, frameCount: 0, kind: '',
         constructorAddress: 0,
     };

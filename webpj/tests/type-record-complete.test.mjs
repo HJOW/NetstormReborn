@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { readFileSync } from 'node:fs'; // 첫 주석 행에 보존된 원본188필드도 검사한다.
 import { REPO_ROOT } from './helpers.mjs';
 import { readRows, floatToBits } from './raw-support.mjs';
 import { realCaptureAssets } from './capture-assets-support.mjs';
@@ -28,6 +29,35 @@ const bits = (text) => Number(BigInt(text) & 0xffffffffn);
 const firstOnly = (definition) => TYPE_LOAD_ORDER.map((_, index) => (index === 0 ? definition : EMPTY));
 // 지정 번호의 자산에만 정의를 주는 전체 로더 입력이다. (2026-11-10 WB04-E265)
 const only = (number, definition) => TYPE_LOAD_ORDER.map((_, index) => (index + 70 === number ? definition : EMPTY));
+
+// 원문4BYTE 덤프의 little endian signedDWORD를 읽는다. JS의 결과로 기대값을 생성하지 않는다.
+const signedNative = (hex) => Buffer.from(hex, 'hex').readInt32LE(0);
+
+// 초기화·중복 속성·CRT 절삭의 원본27사례와 전체188칸을 함께 대조한다.
+test('타입 로더: 생략 기술 비트와 숫자 속성은 원본27사례의 초기188필드·최종필드와 같다', () => {
+    const rows = fixture('type-tech-bit-x86.tsv');
+    assert.equal(rows.length, 27);
+    for (const row of rows) { // 각 원본 AST의 float32 비트를 그대로 parser 입력 숫자로 복원한다.
+        const properties = JSON.parse(row[0]).map(([name, bits]) => { // AST는 BYTE 문자열이 아닌 unsigned float32 비트 숫자를 저장한다.
+            const bytes = Buffer.alloc(4); bytes.writeUInt32LE(bits, 0); return { name, value: bytes.readFloatLE(0) };
+        });
+        const records = buildTypeRecords(only(71, { ...EMPTY, properties }));
+        assert.equal(records[71].techBitIndex, signedNative(row[3]));
+        for (let number = 0; number < records.length; number++) { // 속성이 적용되지 않은 칸은 원본 초기DWORD와 비교한다.
+            if (number !== 71) assert.equal(records[number].techBitIndex, signedNative(row[1].slice(number * 8, number * 8 + 8)));
+        }
+    }
+});
+
+// 실제 보호 자산116정의와 내장/빈칸까지 포함한 원문188DWORD를 독립 기대값으로 사용한다.
+test('타입 로더: 실제 자산의 기술 비트188칸이 원본 현재 TYPE 덤프와 같다', () => {
+    const lines = readFileSync(path.join(REPO_ROOT, 'cpppj/tests/fixtures/type-tech-bit-assets-x86.tsv'), 'utf8').trim().split(/\r?\n/u);
+    const native = lines[0].split('\t')[1], { types } = realCaptureAssets();
+    assert.equal(native.length, 188 * 8); assert.equal(types.length, 188);
+    for (let number = 0; number < types.length; number++) { // 실제 로더 결과를 원본 같은 번호의 signedDWORD와 비교한다.
+        assert.equal(types[number].techBitIndex, signedNative(native.slice(number * 8, number * 8 + 8)), 'TYPE ' + number);
+    }
+});
 
 // .type 의 HP/깊이가 레코드에 연결되고 Factory 가 새 슬롯에 쓰는지 본다(CreationTests, 패치판).
 test('타입 로더: maxHitPoints·zorder(이름+오프셋/숫자)·생성자 주소가 Factory 새 SID 초기화에 연결된다', () => {
