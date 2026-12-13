@@ -58,7 +58,18 @@ async function acceptName(page,name){await page.waitForFunction(()=>Boolean(wind
 // 같은 정상 프레임과 실제 MessagePort/OS 콜백의 완료만 유한 기한 기다린다.
 async function until(read,timeout=20000,interval=25){const end=performance.now()+timeout;while(performance.now()<end){if(await read())return;await new Promise((resolve)=>setTimeout(resolve,interval));}throw new Error('제품 관측 기한 초과');} // 각 순회에 실제 창 프레임이 진행할 기회를 준다.
 // 현재 제품 World와 실제 Native Client 준비만 읽는다. 상태나 준비 신호를 쓰지 않는다.
-async function battleState(page){return page.evaluate(()=>{const app=window.netstorm,world=app._campaignWorld;if(!world)return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:false};const session=world.session(),gump=app._clientGump;return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:true,loaded:session.loaded,ready:session.localConnectionReady(),connecting:world.connecting,owner:app._clientGameplay.player.battleOwner,gumps:[...gump.createState().entries].filter(Boolean).map(token=>gump.node(token)?.constructor.name).filter(Boolean)};});}
+async function battleState(page) {
+    return page.evaluate(() => {
+        const app = window.netstorm, world = app._campaignWorld;
+        if (!world) return { phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], world: false };
+        const session = world.session(), gump = app._clientGump, owner = app._clientGameplay.player.battleOwner, records = app._clientPlayers.records(), panel = app._campaignProduction?.ui?.node();
+        const technology = new DataView(records.buffer, records.byteOffset + owner * 180 + 0x9c, 4).getUint32(0, true);
+        // 실제 두 격자와 같은 Form 호스트의 현재 종속 부모만 관측하며 패널/슬롯을 변경하지 않는다.
+        const productionGrids = panel ? [panel.bridge, panel.teleport].map(token => { const node = gump.node(token); return { id: node.id, object: node.object, form: node.form, parent: node.form ? gump.formHost().parent(node.form) : 0 }; }) : [];
+        return { phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], world: true, loaded: session.loaded, ready: session.localConnectionReady(), connecting: world.connecting, owner, technology, productionGrids,
+            gumps: [...gump.createState().entries].filter(Boolean).map(token => gump.node(token)?.constructor.name).filter(Boolean) };
+    });
+}
 // 실제 전송 역할·현재 게임 수명과 자금을 읽는다. 상태를 직접 변경하지 않는다.
 async function takeoverState(page){return page.evaluate(()=>{const app=window.netstorm,world=app._campaignWorld;if(!world)return{world:false,phase:app._clientLocal.state().phase[0]};const session=world.session(),wire=session.sharedConnectionTransport(),owner=app._clientGameplay.player.battleOwner,sid=session.findPriestParticipation(owner),raw=sid?session.core().pool.slot(sid):null,view=raw?new DataView(raw.buffer,raw.byteOffset,raw.byteLength):null,priest=raw?{sid,type:raw[10],owner:raw[34],x:view.getFloat32(14,true),y:view.getFloat32(18,true)}:null;return{world:true,sameWorld:world===window.__lanTakeoverWorld,phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],role:wire.role,listener:wire.role==='LanHost'&&wire.sharedNetwork().tcp.isListening(),own9:wire.exists(9),ready:session.localConnectionReady(),owner,sp:session.sp(owner),savedGame:app._clientLocal.savedGame().value,priest};});}
 // 서버 SID의 실제 TYPE·소유자·좌표 비트만 읽는다. 나머지 슬롯 바이트의 일치는 주장하지 않는다.
@@ -295,6 +306,8 @@ try{
     // 시각 동기화가 시작된 뒤에도 실제 프레임을 잠시 진행하고 두 World의 준비를 다시 확인한다.
     await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'동기화 뒤 World 유지 실패: '+JSON.stringify(states));
+    assert.ok(states.every(state=>state.technology>0&&state.productionGrids.length===2&&state.productionGrids.every(grid=>grid.object===state.technology&&grid.form>0&&grid.parent===state.technology)),'두 실제 생산 격자의 기술 부모/Form 누락: '+JSON.stringify(states)); // 늦게 받은 기술도 정상 Idle에서 두 실제 Form에 연결돼야 한다.
+    report.productionParents=states.map(({owner,technology,productionGrids})=>({owner,technology,productionGrids})); // 동기화 뒤 읽은 같은 실제 연결을 결과에도 보존한다.
     if(testGameTime){for(const app of [host,peer]){const row=report.gameTime.find(value=>value.app===app.name);row.after=await gameTimeState(app);const elapsed=row.after.seconds-row.before.seconds;assert.ok(elapsed>=3&&elapsed<=30,'5초 유지 중 실제 CRT 경과');assert.notEqual(row.after.shown,0);report.stages.push({name:'game-time',...row});}} // 자연 대기 뒤 같은 표시/장기 시계가 계속 전진함을 확인한다.
     if(testResolution){await changeBattleResolution(peer,800,600);await changeBattleResolution(host,1280,720);await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'해상도 변경 뒤 LAN 연결 유지');await movePriest(peer,host,states[1].owner);} // 변경 후 실제 이동을 상대에게 배송한다.
     if(testSpell)await castPreparedSpell(host,peer,states[0].owner);

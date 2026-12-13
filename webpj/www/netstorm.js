@@ -2312,7 +2312,7 @@ export class Netstorm {
         const production = this._campaignProduction, world = this._campaignWorld, globals = this._clientProductionGlobals;
         if (!production || !world || world.connecting || production.session !== world.session() || !globals || !this._gameData || !this._surfaceStorage) throw new Error('미션 생산 프레임의 현재 수명 오류');
         globals.stockEnabled = this._gameData.readInt('useProductTimers', 1).value >>> 0; globals.bridgeType = this._surfaceStorage.links.bridgeType;
-        production.session.updateProductionContents(); production.maintenance.run();
+        production.session.updateProductionContents(); production.ui.synchronizeTechnologyParent(); production.maintenance.run();
     }
 
     // 생산 패널의 원본 슬롯 명령을 현재 기술 내용물과 실제 커서에 전달한다.

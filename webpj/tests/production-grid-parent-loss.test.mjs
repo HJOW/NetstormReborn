@@ -26,7 +26,7 @@ import { realCaptureAssets } from './capture-assets-support.mjs';
 const data = realCaptureAssets(), game = new GameAssets(data.table, data.database, GamePalette.parse(readData('d/GIFCLOUD.COL')));
 
 // 생산 패널의 실제 두 격자를 TYPE80 부모에 붙인다. 화면·예산 출력은 검사하지 않는다.
-function scene() {
+function scene({ lateTechnology = false } = {}) {
     const root = new ClientGumpRoot(1024, 768, () => 0, () => {});
     const gameplay = new ClientGameplayGlobals(), players = new ClientPlayerRecords(); players.initialize(() => {});
     const assets = new CampaignSessionAssets(game, { read() { throw new Error('미선택 파일 읽기'); } });
@@ -56,13 +56,15 @@ function scene() {
     const divider = new ClientHudDivider(root, { background, backgroundColor: () => 35, dividerColor: () => 55, closePopups() {} });
     // 예산 글자와 선택은 이번 수명 검사의 외부 경계다. 격자·패널은 제품 구현이다.
     const budget = { create(parent) { const token = root.createBase(0, 20, 10, 1, () => 0); root.attach(token, 0, 0, parent, 2); return token; } };
-    let technology = factory.create(80, 2);
+    let technology = lateTechnology ? 0 : factory.create(80, 2);
     const globals = new ProductionMaintenanceGlobals(); globals.backgroundType = 92;
     const panel = new ClientProductionPanel(root, context, { grid, background, divider, budget, selection: {}, now: () => 0, technology: () => technology, changed() {} }, globals, new ProductionMaintenancePanel());
     panel.construct(); panel.handleHudMode(3);
     const tokens = [panel.node().bridge, panel.node().teleport];
     const oldParent = technology, oldForms = tokens.map(token => root.node(token).form);
-    return { root, pool, forms, factory, panel, tokens, notices, oldParent, oldForms,
+    return { root, pool, forms, factory, panel, tokens, notices, oldParent, oldForms, context,
+        // 실제 부모의 도착만 바꾸고 격자/Form 연결은 제품 프레임 동작에 맡긴다.
+        arrive() { technology = factory.create(80, 2); return technology; },
         // 실제 공통 삭제가 부모 통지와 종속 반납을 순서대로 실행한다.
         lose() { destroy.destroy(oldParent, 0, forms.hooks()); },
         // HUD 모드 처리기를 통해 살아 있는 새 기술 부모를 연결한다.
@@ -115,5 +117,29 @@ test('생산 격자 부모 소실: 일반 bindObject의 부모 0 무동작 보�
     // 같은 격자라도 일반 API 호출은 소유 표시·부모·Form·할당 상태를 바꾸지 않는다.
     for (const token of s.tokens) s.root.bindObject(token, 0);
     assert.deepEqual(states(s), before); assert.ok(s.oldForms.every(form => !(s.pool.slot(form)[11] & 1)));
+    s.panel.close(); s.root.dispose();
+});
+
+// Ready 뒤 기술이 늦게 도착한 경우 실제 두 Form을 만들고 반복 프레임은 같은 번호를 보존한다.
+test('생산 격자 Idle: 늦은 기술 부모를 한 번 연결하고 부모 변경을 반영한다', () => {
+    const s = scene({ lateTechnology: true }); s.context.storage.ownerMode.battle = true;
+    assert.deepEqual(states(s), [[0, 0, 0], [0, 0, 0]]);
+    s.panel.synchronizeTechnologyParent(); assert.deepEqual(states(s), [[0, 0, 0], [0, 0, 0]]);
+    const parent = s.arrive(); s.panel.synchronizeTechnologyParent();
+    const bound = states(s); assert.ok(bound.every(([flags, owner, form]) => flags === 0x40 && owner === parent && s.forms.parent(form) === parent));
+    s.panel.synchronizeTechnologyParent(); assert.deepEqual(states(s), bound);
+    const next = s.arrive(); s.panel.synchronizeTechnologyParent();
+    assert.ok(states(s).every(([flags, owner, form], index) => flags === 0x40 && owner === next && form !== bound[index][2] && s.forms.parent(form) === next));
+    s.panel.close(); s.root.dispose();
+});
+
+// 편집·메타·모드 없음은 생산 부모 교체 대상에서 제외하고 다음 정상 전투 프레임에 연결한다.
+test('생산 격자 Idle: 편집과 메타 및 비전투 모드의 연결 관문', () => {
+    const s = scene({ lateTechnology: true }), parent = s.arrive(), mode = s.context.storage.ownerMode;
+    s.panel.synchronizeTechnologyParent(); assert.deepEqual(states(s), [[0, 0, 0], [0, 0, 0]]);
+    mode.battle = true; mode.challenge = true; s.panel.synchronizeTechnologyParent(); assert.deepEqual(states(s), [[0, 0, 0], [0, 0, 0]]);
+    mode.challenge = false; s.context.gameplay.world.editor = 1; s.panel.synchronizeTechnologyParent(); assert.deepEqual(states(s), [[0, 0, 0], [0, 0, 0]]);
+    s.context.gameplay.world.editor = 0; mode.battle = false; mode.fort = true; s.panel.synchronizeTechnologyParent();
+    assert.ok(states(s).every(([flags, owner, form]) => flags === 0x40 && owner === parent && s.forms.parent(form) === parent));
     s.panel.close(); s.root.dispose();
 });

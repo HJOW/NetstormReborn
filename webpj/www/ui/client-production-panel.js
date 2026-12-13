@@ -87,6 +87,17 @@ export class ClientProductionPanel {
         root.bindObject(n.bridge, technology); root.bindObject(n.teleport, technology);
         if (first === 1) synchronizeProductionControlContents(this.#context);
     }
+    // 원본43ef10 Idle처럼 실제 기술 부모가 바뀐 격자만 Push·Bind·재부착한다. 편집 모드와 미참여/메타 상태는 현재 연결을 보존한다.
+    synchronizeTechnologyParent() {
+        const root = this.#root, node = this.node(), context = this.#context, mode = context.storage.ownerMode, parent = this.#parts.technology();
+        if (!parent || (!mode.fort && !mode.battle) || mode.challenge || context.gameplay.world.editor) return;
+        // 원본 순서인 다리·텔레포트 격자 각각의 현재 부모를 확인하며 같은 부모의 Form은 다시 만들지 않는다.
+        for (const token of [node.bridge, node.teleport]) {
+            const grid = root.node(token);
+            if (grid.object === parent) continue;
+            root.tree().push(token); root.bindObject(token, parent); root.attach(token, grid.x, grid.y, 0, 0);
+        }
+    }
     // 준비된 같은 HUD의 원본 명령 분배를 선택한다. 기본 직접 설치/보통 캠페인의 순서는 호출자가 유지한다.
     routeHudModeCommands(enabled) { this.#routeHudMode = Boolean(enabled); }
     // Uber HUD가 도킹을 끝낸 뒤 설치된 현재 내용물을 실제 격자로 다시 부착한다(원본 `Open`의 마지막 단계). (2026-11-20 WB04-E1082)
