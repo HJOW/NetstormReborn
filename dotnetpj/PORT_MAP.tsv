@@ -259,6 +259,8 @@ cpppj/src/client/GumpTree.cpp	Netstorm.Client/Gump/GumpTree.cs	a84c02c69ef027fd2
 cpppj/src/client/GumpTree.h	Netstorm.Client/Gump/GumpTree.cs	a84c02c69ef027fd2009f0ebe841761adc02ec4c	port
 cpppj/src/client/GumpVisual.cpp	Netstorm.Client/Gump/GumpVisual.cs	39bc55e914fa14eddeba3641b757ec689abb7a95	port
 cpppj/src/client/GumpVisual.h	Netstorm.Client/Gump/GumpVisual.cs	39bc55e914fa14eddeba3641b757ec689abb7a95	port
+cpppj/src/client/HelpLinkPolicy.cpp	Netstorm.Client/Gump/HelpLinkPolicy.cs	8f85465da23382ca710ff56d9642f93984f8c328	port
+cpppj/src/client/HelpLinkPolicy.h	Netstorm.Client/Gump/HelpLinkPolicy.cs	8f85465da23382ca710ff56d9642f93984f8c328	port
 cpppj/src/client/HtmlBodyGump.cpp	Netstorm.Client/Gump/HtmlBodyGump.cs	ecb9802a88b7de3f5740f3a1cda95c21ea982c24	L1
 cpppj/src/client/HtmlBodyGump.cpp	Netstorm.Client/Host/HostQuickHelpBodies.cs	2e2b24f2cb42c085e27979bf7237139dd79966f8	port
 cpppj/src/client/HtmlBodyGump.h	Netstorm.Client/Gump/HtmlBodyGump.cs	ecb9802a88b7de3f5740f3a1cda95c21ea982c24	L1
