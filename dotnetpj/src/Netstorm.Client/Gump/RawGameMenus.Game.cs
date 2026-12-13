@@ -232,3 +232,21 @@ public sealed class RawGameMenuGame
         Need(_hooks.Separator)(); Item("Quit Game", 0x542944); return Need(_hooks.Take)();
     }
 }
+
+/// <summary>현재 controlled 메뉴와 문자열 고리에 게임 하위 메뉴 작성 장치를 연결한다.</summary>
+public static class GameMenuControlsBinding
+{
+    /// <summary>숫자 인자는 그대로 두고 문자열 인자만 같은 실제 고리에 보관한다.</summary>
+    public static void Bind(GameMenuGameHooks hooks, MenuGumpWidgets widgets, MenuGumpControls controls,
+        MenuGump menus, Func<string, uint> storeText)
+    {
+        ArgumentNullException.ThrowIfNull(hooks); ArgumentNullException.ThrowIfNull(widgets);
+        ArgumentNullException.ThrowIfNull(controls); ArgumentNullException.ThrowIfNull(menus); ArgumentNullException.ThrowIfNull(storeText);
+        // 같은 controlled 스택과 원본 Gump 작성기를 사용한다.
+        uint Parameter(GameMenuParameter value) => value.Text is null ? value.Number : storeText(value.Text);
+        hooks.Vertical = () => _ = widgets.BeginVertical(); hooks.Separator = controls.AddSeparator; hooks.Take = menus.TakeCurrent;
+        hooks.Item = (text, code, parameter, include, enabled) => controls.AddText(System.Text.Encoding.Latin1.GetBytes(text), code, Parameter(parameter), include != 0, enabled != 0, false);
+        hooks.Checked = (check, text, code, parameter, enabled) => controls.AddChecked(check != 0, System.Text.Encoding.Latin1.GetBytes(text), code, Parameter(parameter), true, enabled != 0);
+        hooks.Submenu = (text, child, enabled, check) => controls.AddSubmenu(System.Text.Encoding.Latin1.GetBytes(text), child, enabled != 0, check != 0);
+    }
+}
