@@ -1,3 +1,5 @@
+using Netstorm.Core.Simulation;
+
 namespace Netstorm.Client.Mission;
 
 /// <summary>
@@ -73,6 +75,34 @@ public static class TutorialObjectiveCatalog
         // 원문 순서대로 같은 미션/단계를 찾는다.
         foreach (Entry entry in Entries)
             if (entry.Tutorial == tutorial && entry.Stage == key) return entry.Key;
+        return null;
+    }
+
+    /// <summary>공식 초기 미션의 현재 단계·예약을 읽어 표시할 조건 또는 대기 문구를 선택한다.</summary>
+    /// <param name="mission">현재 미션의 실제 이름이다.</param>
+    /// <param name="gate">현재 미션이 진행에 사용하는 게이트다.</param>
+    /// <param name="editing">원본 미션 편집 모드다.</param>
+    /// <returns>현재 번역 키이며 표시 대상이 아니면 null이다.</returns>
+    public static string? CurrentKey(string mission, MissionFrameGateState gate, uint editing)
+    {
+        ArgumentNullException.ThrowIfNull(mission); ArgumentNullException.ThrowIfNull(gate);
+        if (editing != 0 || gate.Demo != 0 || gate.Started == 0 || gate.TutorialNumber is < 1 or > 6) return null;
+        string expected = "tutorial" + gate.TutorialNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (mission.Length != expected.Length) return null;
+        // 원본처럼 ASCII 대문자만 바꿔 공식 미션 이름을 비교한다.
+        for (int index = 0; index < mission.Length; index++)
+        {
+            char value = mission[index];
+            if (value is >= 'A' and <= 'Z') value = (char)(value + 32);
+            if (value != expected[index]) return null;
+        }
+        // 실제 단계의 원본 문자만 찾고 조회가 게이트 값을 변경하지 않는다.
+        foreach (Entry entry in Entries)
+        {
+            if (entry.Tutorial != gate.TutorialNumber || entry.Stage != gate.Stage) continue;
+            bool timed = gate.TimerSeconds != 0 && ((entry.Tutorial == 2 && (entry.Stage is 'F' or 'H')) || (entry.Tutorial == 5 && entry.Stage == 'C'));
+            return gate.LockFrames > 0 || timed ? WaitingKey : entry.Key;
+        }
         return null;
     }
 }

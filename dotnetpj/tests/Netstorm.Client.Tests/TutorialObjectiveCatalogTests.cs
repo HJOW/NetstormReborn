@@ -1,4 +1,5 @@
 using Netstorm.Client.Mission;
+using Netstorm.Core.Simulation;
 
 // Early Missions Tutorial1~6의 40단계/39키 대응을 검사한다.
 namespace Netstorm.Client.Tests;
@@ -39,5 +40,38 @@ public sealed class TutorialObjectiveCatalogTests
         Assert.Equal(TutorialObjectiveCatalog.Find(3, 'G'), TutorialObjectiveCatalog.Find(4, 'E'));
         Assert.Null(TutorialObjectiveCatalog.Find(1, 'G'));
         Assert.Null(TutorialObjectiveCatalog.Find(7, 'A'));
+    }
+
+    /// <summary>공식 미션의 40단계와 종료·데모·편집 관문을 실제 게이트로 읽는다.</summary>
+    [Fact]
+    public void CurrentKeyUsesOnlyStartedOfficialTutorial()
+    {
+        var gate = new MissionFrameGateState { Started = 1, LockFrames = 0 };
+        // 모든 원본 행을 실제 번호와 단계로 조회하며 비공식 이름은 거부한다.
+        foreach (var entry in TutorialObjectiveCatalog.Entries)
+        {
+            gate.TutorialNumber = (uint)entry.Tutorial; gate.Stage = entry.Stage;
+            Assert.Equal(entry.Key, TutorialObjectiveCatalog.CurrentKey("Tutorial" + entry.Tutorial, gate, 0));
+            Assert.Null(TutorialObjectiveCatalog.CurrentKey("other" + entry.Tutorial, gate, 0));
+        }
+        gate.TutorialNumber = 1; gate.Stage = 'a'; Assert.Null(TutorialObjectiveCatalog.CurrentKey("tutorial1", gate, 0));
+        gate.Stage = 'A'; Assert.Null(TutorialObjectiveCatalog.CurrentKey("tutorial2", gate, 0));
+        Assert.Null(TutorialObjectiveCatalog.CurrentKey("tutorial1", gate, 1));
+        gate.Demo = 1; Assert.Null(TutorialObjectiveCatalog.CurrentKey("tutorial1", gate, 0));
+        gate.Demo = 0; gate.Started = 0; Assert.Null(TutorialObjectiveCatalog.CurrentKey("tutorial1", gate, 0));
+        gate.Started = 1; gate.TutorialNumber = 7; Assert.Null(TutorialObjectiveCatalog.CurrentKey("tutorial7", gate, 0));
+    }
+
+    /// <summary>단계 잠금과 지정 세 단계의 타이머만 대기 문구로 바꾸고 원본 상태는 보존한다.</summary>
+    [Fact]
+    public void CurrentKeyDistinguishesStageDelayFromOtherTimers()
+    {
+        var gate = new MissionFrameGateState { Started = 1, TutorialNumber = 2, Stage = 'F', LockFrames = 0, TimerSeconds = 42.5 };
+        Assert.Equal(TutorialObjectiveCatalog.WaitingKey, TutorialObjectiveCatalog.CurrentKey("tutorial2", gate, 0));
+        gate.Stage = 'H'; Assert.Equal(TutorialObjectiveCatalog.WaitingKey, TutorialObjectiveCatalog.CurrentKey("tutorial2", gate, 0));
+        gate.Stage = 'C'; Assert.Equal(TutorialObjectiveCatalog.Find(2, 'C'), TutorialObjectiveCatalog.CurrentKey("tutorial2", gate, 0));
+        gate.TutorialNumber = 5; gate.Stage = 'C'; Assert.Equal(TutorialObjectiveCatalog.WaitingKey, TutorialObjectiveCatalog.CurrentKey("tutorial5", gate, 0));
+        gate.TimerSeconds = 0; gate.LockFrames = 10; Assert.Equal(TutorialObjectiveCatalog.WaitingKey, TutorialObjectiveCatalog.CurrentKey("tutorial5", gate, 0));
+        Assert.Equal(0, gate.TimerSeconds); Assert.Equal(10, gate.LockFrames); Assert.Equal((int)'C', gate.Stage);
     }
 }
