@@ -1,6 +1,8 @@
 using System.Buffers.Binary;
 using System.Runtime.Versioning;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
@@ -117,5 +119,33 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(0u, session.Gameplay.ContentMoneyChecksBox.Value); Assert.Equal(23u, session.Gameplay.PatchDiagnostic.Value);
         session.WorldProduction.IndicateTechnology(71); Assert.Single(handled);
         session.WorldProductionTotals.Allow(71, 0); Assert.Equal(1u, session.Gameplay.ProductionRestrictions[71]);
+    }
+
+    /// <summary>지식 화면이 실제 Player 기술·내용물·에너지·생산 덱과 현재 금지 목록을 읽는다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void KnowledgeHooksReadCurrentProductionAndTechnologyOwners()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session;
+        int parent = session.BuildPlayerWorldHooks().Create!(152, 2);
+        BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(180 + 0x9c), (uint)parent);
+        session.BuildProductionWorldDevices(ProductionDevices());
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
+        var excluded = new RawPostPopList { Entries = [71, 72], Count = 1 };
+        var state = new KnowledgeMenuState();
+        var hooks = session.BindKnowledgeWorldHooks(state, new KnowledgeMenuHooks(), definitions, excluded);
+        Assert.Equal(session.GameAux.TempleProductTypeBox.Value, state.TempleProduct);
+        Assert.False(hooks.Blocked!()); Assert.Equal((uint)parent, hooks.CurrentTechnology!());
+        Assert.False(hooks.Owns!((uint)parent, 71));
+        // 미션 적재 중의 실제 내용물 생성·정렬·통지 경계를 사용한다.
+        session.WorldLoadBypassesContentPin = true; session.SetWorldLoadingDepth(1);
+        session.WorldContentCreate.Create(parent, 71, 0, 4, 0x10, 0);
+        session.SetWorldLoadingDepth(0); session.WorldLoadBypassesContentPin = false;
+        Assert.True(hooks.Owns!((uint)parent, 71));
+        Assert.Equal(AiTypeRequiredEnergy.BindAiTypeRequiredEnergy(scene.Types, definitions)(71), hooks.Mana!(71));
+        Assert.Equal(session.WorldProduction.Contains(71), hooks.InProduction!(71));
+        Assert.True(hooks.Excluded!(71)); Assert.False(hooks.Excluded!(72)); excluded.Count = 2; Assert.True(hooks.Excluded!(72));
+        Assert.Throws<ArgumentOutOfRangeException>(() => hooks.Owns!(65536, 71));
+        session.ReleasePlayerRecordViews(); Assert.Throws<ObjectDisposedException>(() => hooks.Excluded!(71));
     }
 }

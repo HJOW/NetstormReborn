@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using TotalMadeView = Netstorm.Core.Simulation.TotalMade;
@@ -60,6 +61,58 @@ public sealed partial class HostSession
     public RawCampaignProductionBindings WorldProduction => _worldProduction ?? throw new InvalidOperationException("호스트 생산 재계산 미연결");
     /// <summary>현재 생산/Player 부모로 기술을 표시한다. loaded/known/TYPE/phase의 새 관문을 추가하지 않는다.</summary>
     public void IndicateTechnology(uint type) => WorldProduction.IndicateTechnology(type);
+    /// <summary>현재 기술·내용물·에너지·생산 덱과 금지 목록을 같은 세션 지식 화면에 연결한다.</summary>
+    /// <param name="state">호출자의 실제 화면·언어 설정이다. 신전 기본 생산 타입은 현재 세션에서 읽는다.</param>
+    /// <param name="display">번역과 Gump 작성에 쓰는 실제 표시 장치다.</param>
+    /// <param name="definitions">현재 TYPE에 대응하는 실제 자산 정의다.</param>
+    /// <param name="excluded">같은 건설 소유자의 현재 금지 타입 목록이다.</param>
+    /// <returns>같은 세션 월드와 전달받은 표시 장치를 함께 빌리는 갈고리다.</returns>
+    public KnowledgeMenuHooks BindKnowledgeWorldHooks(KnowledgeMenuState state, KnowledgeMenuHooks display, IReadOnlyList<RiftTypeDefinition> definitions, RawPostPopList excluded)
+    {
+        ArgumentNullException.ThrowIfNull(state); ArgumentNullException.ThrowIfNull(display); ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(excluded);
+        RequireWorldEffectLifetime();
+        var storage = _surfaceStorage ?? throw new InvalidOperationException("지식 화면의 실제 표면 없음");
+        Func<uint, string> energy = AiTypeRequiredEnergy.BindAiTypeRequiredEnergy(storage.Types, definitions);
+        state.TempleProduct = GameAux.TempleProductTypeBox.Value;
+        return new KnowledgeMenuHooks
+        {
+            Blocked = () => { RequireWorldEffectLifetime(); return OwnerMode.Challenge; },
+            Cancel = CancelCursor,
+            CurrentTechnology = () => { RequireWorldEffectLifetime(); return PlayerWorld.CurrentTechnology(); },
+            Owns = (parent, type) =>
+            {
+                RequireWorldEffectLifetime();
+                if (parent > ushort.MaxValue) throw new ArgumentOutOfRangeException(nameof(parent), "지식 화면 기술 부모 SID 범위 오류");
+                return PriestWorld.Carrier.FindContained((int)parent, 4, type, 0) != 0;
+            },
+            Mana = type => { RequireWorldEffectLifetime(); return energy(type); },
+            InProduction = type => { RequireWorldEffectLifetime(); return WorldProduction.Contains(type); },
+            Excluded = type => { RequireWorldEffectLifetime(); return excluded.Items().Contains(type); },
+            Description = display.Description, Translate = display.Translate, Begin = display.Begin, Node = display.Node,
+            Title = display.Title, Separator = display.Separator, Item = display.Item, Attach = display.Attach,
+            Push = display.Push, Pop = display.Pop, Width = display.Width, Height = display.Height,
+            Position = display.Position, Mark = display.Mark,
+        };
+    }
+    /// <summary>현재 월드 조회와 표시 장치로 선택한 원본 지식 메뉴를 작성한다.</summary>
+    /// <param name="state">호출자의 실제 화면·언어 설정이다.</param>
+    /// <param name="display">번역과 Gump 작성에 쓰는 실제 표시 장치다.</param>
+    /// <param name="definitions">현재 TYPE에 대응하는 실제 자산 정의다.</param>
+    /// <param name="excluded">같은 건설 소유자의 현재 금지 타입 목록이다.</param>
+    /// <param name="kind">Storm·World·측면 중 열 화면이다.</param>
+    /// <returns>생성된 같은 Gump 토큰 목록이다.</returns>
+    public List<uint> ShowKnowledge(KnowledgeMenuState state, KnowledgeMenuHooks display, IReadOnlyList<RiftTypeDefinition> definitions, RawPostPopList excluded, KnowledgeMenuKind kind)
+    {
+        KnowledgeMenuHooks hooks = BindKnowledgeWorldHooks(state, display, definitions, excluded);
+        var types = (_surfaceStorage ?? throw new InvalidOperationException("지식 화면의 실제 표면 없음")).Types;
+        return kind switch
+        {
+            KnowledgeMenuKind.Storm => RawKnowledgeMenu.ShowKnowledgeMenu(types, state, hooks),
+            KnowledgeMenuKind.World => RawKnowledgeMenu.ShowWorldKnowledgeMenu(types, state, hooks),
+            KnowledgeMenuKind.Side => RawKnowledgeMenu.ShowKnowledgeSideMenu(state, hooks),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), "지식 화면 종류 오류")
+        };
+    }
     /// <summary>같은 실제 연구 입력/수신/부모 통지다.</summary>
     public RawFactoryResearch WorldResearch => _worldResearch ?? throw new InvalidOperationException("호스트 시설 연구 미연결");
     /// <summary>현재 같은 Carrier 내용물 본체를 실제 통지 소비자에게 빌린다.</summary>
