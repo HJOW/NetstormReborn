@@ -63,3 +63,8 @@ test('비동기 송수신도 host 한도와 여러 TCP 부분 read를 거쳐 원
     await until(async()=>{const buffer=new Uint8Array(output.length-received),count=await s.accepted.receiveAsync(buffer);assert.ok(count>=0&&count<=65535);if(count){output.set(buffer.subarray(0,count),received);received+=count;}return received===output.length;});
     assert.deepEqual(output,input);assert.equal(await s.accepted.receiveAsync(new Uint8Array(1)),0);assert.equal(s.client.hasPendingWrite(),false);
 });
+
+test('실제 보호 TCP의 비동기 wire는 ff 집합 헤더/본문을 같은 응답 경계로 전달한다',async(t)=>{
+    const s=await pair(t),failures=[],tx=new TcpWireBuffer({io:s.client,active:()=>s.client.isOpen(),ready:()=>s.client.status()===1,failed:code=>failures.push(code)}),rx=new TcpWireBuffer({io:s.accepted,active:()=>s.accepted.isOpen(),ready:()=>s.accepted.status()===1,failed:code=>failures.push(code)}),input=Uint8Array.of(1,65,6,0,7,8);
+    tx.send(input,true);tx.finalize();await tx.drainAsync(()=>{});assert.equal(tx.queuedBytes(),0);const frame=await until(()=>rx.receiveAsync(()=>{}));assert.deepEqual(frame,Uint8Array.of(255,4,10,0,...input));assert.equal(await rx.receiveAsync(()=>{}),null);assert.deepEqual(failures,[]);
+});

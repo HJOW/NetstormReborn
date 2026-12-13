@@ -8,6 +8,43 @@ import {TcpWireBuffer,retiredTcpFrame} from '../src/network/tcp-wire-buffer.js';
 import {RootAddressCodec} from '../src/root/address-codec.js';
 // 실제 OS 소켓은 renderer 밖 검사 장치에서만 생성한다.
 const require=createRequire(import.meta.url),{RootSocketDevice}=require('../main/root-socket-device.js');
+// 원래 독립 부분 IO 사례에 비동기 응답 경계만 붙이고 BYTE/실패 값은 같은 입력이 결정한다.
+function asyncScene() { const s=scene();s.io.receiveAsync=async output=>s.io.receive(output);s.io.sendAsync=async input=>s.io.send(input);return s; }
+
+test('비동기 wire도 부분 헤더/본문·would-block과 송신 커서를 보존한다',async()=>{
+    const s=asyncScene(),input=packet(),guard=()=>{};
+    for(const part of [input.subarray(0,1),input.subarray(1,4),input.subarray(4,5)]){s.input.push(part);assert.equal(await s.wire.receiveAsync(guard),null);} // 실제 준비0까지 읽되 미완성 프레임을 전달하지 않는다.
+    assert.equal(s.wire.inputBytes(),5);s.input.push(input.subarray(5));assert.deepEqual(await s.wire.receiveAsync(guard),input);assert.equal(s.wire.inputBytes(),0);
+    assert.equal(s.wire.send(input,true),true);s.wire.finalize();s.plan.push(3,0);await s.wire.drainAsync(guard);assert.equal(s.wire.queuedBytes(),7);await s.wire.drainAsync(guard);
+    assert.equal(s.wire.queuedBytes(),0);assert.deepEqual(Buffer.concat(s.written),Buffer.from([255,4,10,0,...input]));assert.deepEqual(s.failures,[]);
+});
+
+test('비동기 wire의 소유자 교체·중복/동기 혼용은 이전 응답을 새 입력/커서에 적용하지 않는다',async()=>{
+    const s=asyncScene();let release,live=true;const gate=new Promise(resolve=>{release=resolve;}),guard=()=>{if(!live)throw new Error('바뀐 실제 owner');}; // 실제 await 전후 같은 소유자만 유효하다.
+    s.input.push(packet());s.io.receiveAsync=async output=>{await gate;return s.io.receive(output);};const receiving=s.wire.receiveAsync(guard);
+    assert.throws(()=>s.wire.receive(),/혼용/u);assert.throws(()=>s.wire.appendInput(Uint8Array.of(1)),/대기 중/u);await assert.rejects(s.wire.receiveAsync(guard),/중복/u);live=false;release();await assert.rejects(receiving,/바뀐 실제 owner/u);assert.equal(s.wire.inputBytes(),0);
+    const tx=asyncScene();let finish;const pending=new Promise(resolve=>{finish=resolve;});tx.wire.send(packet(),true);tx.wire.finalize();tx.io.sendAsync=async bytes=>{await pending;return bytes.length;};live=true;const sending=tx.wire.drainAsync(guard);
+    assert.throws(()=>tx.wire.drain(),/혼용/u);assert.throws(()=>tx.wire.resetOutput(),/대기 중/u);assert.throws(()=>tx.wire.send(packet()),/대기 중/u);assert.throws(()=>tx.wire.finalize(),/대기 중/u);await assert.rejects(tx.wire.drainAsync(guard),/중복/u);
+    live=false;finish();await assert.rejects(sending,/바뀐 실제 owner/u);assert.equal(tx.wire.queuedBytes(),10);assert.deepEqual(tx.failures,[]);
+});
+
+test('실제 비동기 장치/동기 소유자 검사 누락과 잘못된 완료 길이는 효과 전에 거부한다',async()=>{
+    const s=scene();await s.wire.drainAsync(()=>{});s.wire.appendInput(packet());assert.deepEqual(await s.wire.receiveAsync(()=>{}),packet());await assert.rejects(s.wire.receiveAsync(()=>{}),/비동기 수신 장치/u);s.wire.send(packet(),true);s.wire.finalize();await assert.rejects(s.wire.drainAsync(()=>{}),/비동기 송신 장치/u);assert.deepEqual(s.calls(),{reads:0,writes:0});
+    const a=asyncScene();await assert.rejects(a.wire.receiveAsync(async()=>{}),/소유자 검사는 동기/u);assert.deepEqual(a.calls(),{reads:0,writes:0});a.io.receiveAsync=async()=>5;await assert.rejects(a.wire.receiveAsync(()=>{}),/반환 범위/u);assert.equal(a.wire.inputBytes(),0);
+    a.wire.send(packet(),true);a.wire.finalize();a.io.sendAsync=async()=>11;await assert.rejects(a.wire.drainAsync(()=>{}),/반환 범위/u);assert.equal(a.wire.queuedBytes(),10);assert.deepEqual(a.failures,[]);
+});
+
+test('비동기 송신 실패 콜백의 새 작업은 이전 finally 뒤에도 같은 중복 관문을 유지한다',async()=>{
+    let release,next,failed=0;const io={receive:()=>0,send:()=>0,lastError:()=>10054,sendAsync:async()=>-1},wire=new TcpWireBuffer({io,active:()=>true,ready:()=>true,failed:()=>{failed++;io.sendAsync=bytes=>new Promise(resolve=>{release=()=>resolve(bytes.length);});next=wire.drainAsync(()=>{});}}); // 실패 콜백에서 시작한 새 작업의 수명을 독립 검증한다.
+    wire.send(packet(),true);wire.finalize();await wire.drainAsync(()=>{});assert.equal(failed,1);assert.throws(()=>wire.drain(),/혼용/u);await assert.rejects(wire.drainAsync(()=>{}),/중복/u);release();await next;assert.equal(wire.queuedBytes(),0);
+});
+
+test('같은 소유자의 입장 준비가 await 뒤 해제돼도 이미 읽고 쓴 양수 BYTE는 접두/커서에 남는다',async()=>{
+    const s=asyncScene(),failures=[];let ready=true,first=true;const wire=new TcpWireBuffer({io:s.io,active:()=>true,ready:()=>ready,failed:code=>failures.push(code)}),input=packet();s.input.push(input);
+    s.io.receiveAsync=async output=>{const count=s.io.receive(output);if(first){first=false;ready=false;}return count;};assert.equal(await wire.receiveAsync(()=>{}),null);assert.equal(wire.inputBytes(),4);ready=true;assert.deepEqual(await wire.receiveAsync(()=>{}),input);
+    wire.send(input,true);wire.finalize();s.plan.push(3);s.io.sendAsync=async bytes=>{const count=s.io.send(bytes);ready=false;return count;};await wire.drainAsync(()=>{});assert.equal(wire.queuedBytes(),7);ready=true;await wire.drainAsync(()=>{});assert.equal(wire.queuedBytes(),0);
+    assert.deepEqual(Buffer.concat(s.written),Buffer.from([255,4,10,0,...input]));assert.deepEqual(failures,[]);
+});
 // 기대 wire는 고정 헤더/원문 선언 길이로 독립 작성한다.
 function packet(size=6,type=0x41,version=1) { const bytes=new Uint8Array(size);bytes.set([version,type,size&255,size>>>8]);for(let i=4;i<size;i++)bytes[i]=i&255;return bytes; }
 // 명시 부분 입출력만 공급하며 실제 실패가 선택되면 같은 현재 생존 관문을 닫는다.
