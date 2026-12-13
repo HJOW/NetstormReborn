@@ -3008,3 +3008,5 @@ cpppj/src/client/RawCampaignRitual.inc	Netstorm.Game/ClientHostGame.AiSession.cs
 cpppj/src/o/RawNuggetReplenish.cpp	Netstorm.Game/ClientHostGame.AiSession.cs	e399628766918336e8cf3188f9dfe4eec3161b58	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.DaisSession.cs	bd0661f36702d785b4f35845b01dded6f750f37a	session
 cpppj/src/client/RawCampaignRitual.inc	Netstorm.Game/ClientHostGame.DaisSession.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session
+cpppj/src/client/RawGameMenuBar.cpp	Netstorm.Client/Gump/RawGameMenuBar.cs	5adcf532b7704c1173f20c500ea7994249978a4d	L1
+cpppj/src/client/RawGameMenuBar.h	Netstorm.Client/Gump/RawGameMenuBar.cs	5adcf532b7704c1173f20c500ea7994249978a4d	L1
