@@ -5,6 +5,17 @@ using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Host; // 메인 메뉴의 실제 Gump와 일반 명령 큐를 분배한다.
 
+/// <summary>방향키를 현재 세계에서 받거나 일반 UI에만 전달할지 나타낸다.</summary>
+public enum CameraArrowRouting
+{
+    /// <summary>현재 세계 방향키가 아니므로 기존 입력을 진행한다.</summary>
+    Unrelated,
+    /// <summary>세계 입력에서 처리해 일반 UI에 보내지 않는다.</summary>
+    WorldHandled,
+    /// <summary>열린 입력 UI에는 전달하되 세계로는 보내지 않는다.</summary>
+    UiOnly
+}
+
 /// <summary>메인 버튼의 다음 Tick 명령과 HTML 창의 일반 입력을 같은 트리·큐에 연결한다.
 /// 근거: cpppj/src/client/UberGump.cpp의 ActivatePageAction·Event·Tick.</summary>
 public sealed class HostMenuInput
@@ -93,6 +104,8 @@ public sealed class HostMenuInput
     public Action? GamePlayerList { get; set; }
     /// <summary>정지 명령을 현재 월드·시계·음향 장치에 전달한다.</summary>
     public Func<InputEvent, bool>? GamePauseCommand { get; set; }
+    /// <summary>방향키의 현재 세계·UI 우선순위를 공통 Gump 라우팅 전에 선택한다.</summary>
+    public Func<InputEvent, CameraArrowRouting>? GameCameraArrow { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
     public Func<InputEvent, bool>? CameraPan { get; set; }
     /// <summary>실제 숫자·기호 입력의 저장 카메라 분배를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d 저장 카메라용으로 추가했다.</summary>
@@ -180,7 +193,11 @@ public sealed class HostMenuInput
         if (_menu.Tree.LifeState.DialogCount == 0 && ChatToggleKey?.Invoke(input) == true) { _changed(); return false; } // 모달을 보존하면서 F3가 활성 채팅 입력줄에 갇히지 않게 한다.
         // 원문 Guide 제어 사건은 일반 Gump 입력보다 먼저 소비한다(위 1.864 remark).
         if (GuideCommand?.Invoke(input) == true) { _changed(); return false; }
+        CameraArrowRouting arrow = GameCameraArrow?.Invoke(input) ?? CameraArrowRouting.Unrelated;
+        if (arrow == CameraArrowRouting.WorldHandled) { _changed(); return false; }
         if (_menu.Route(input) != 0) { _changed(); return false; }
+        // 열린 UI가 소비하지 않은 방향키도 같은 사건을 세계에 재진입시키지 않는다.
+        if (arrow == CameraArrowRouting.UiOnly) return false;
         if (_editor?.Dispatch(input) == true) { _changed(); return false; }
         // 원문 Guide/Gump/편집 처리 뒤·Console/공통 정지 앞의 AI/간헐천 세 명령이다.
         if (AiUtilityCommand?.Invoke(input) == true) return false;

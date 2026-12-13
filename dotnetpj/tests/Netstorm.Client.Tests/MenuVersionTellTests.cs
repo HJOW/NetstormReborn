@@ -162,4 +162,16 @@ public sealed class MenuVersionTellTests
         scene.MenuInput.GamePauseCommand = input => { calls++; return GameMenuPause.Dispatch(input, new() { Mission = () => 0, Editor = () => 0 }); };
         Assert.False(scene.MenuInput.Dispatch(command)); Assert.Equal(1, calls);
     }
+
+    /// <summary>세계에서 처리한 키와 UI에만 넘긴 키는 뒤쪽 월드 명령에 다시 도달하지 않는다.</summary>
+    [Fact]
+    public void CameraArrowRoutingStopsAfterWorldOrUi()
+    {
+        using var scene = new Scene(); int calls = 0;
+        scene.MenuInput.GameCameraArrow = _ => { calls++; return CameraArrowRouting.WorldHandled; };
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x260000u, 0, 0)));
+        scene.MenuInput.GameCameraArrow = _ => { calls++; return CameraArrowRouting.UiOnly; };
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x260000u, 0, 0)));
+        Assert.Equal(2, calls);
+    }
 }
