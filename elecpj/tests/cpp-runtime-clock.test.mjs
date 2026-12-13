@@ -6,7 +6,7 @@ import { Netstorm } from '../../webpj/www/netstorm.js';
 import { ClientTimeSource } from '../../webpj/www/core/client-time-source.js';
 import { CppTimeTapeSource } from '../tools/cpp-time-tape.mjs';
 import { readCppLanReplayInput } from '../tools/cpp-lan-replay-input.mjs';
-import { replayCppRuntimeStartup } from '../tools/cpp-runtime-startup-replay.mjs'; // 실제 첫 캡처의 OS 준비와 게임 갱신을 구별한다.
+import { replayCppRuntimeStartup, withCppRuntimeClockSources } from '../tools/cpp-runtime-startup-replay.mjs'; // 실제 첫 캡처의 OS 준비와 게임 갱신을 구별한다.
 
 test('JS 실제 Runtime과 지연 원점 준비는 세 C++ 시작의 SP 난수·시각 호출 순서를 보존한다', async () => {
     const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-frame-input-e2199/', import.meta.url)));
@@ -55,5 +55,31 @@ test('실제 앱/자산 재생 장치의 오류와 중첩 대여는 원래 시�
     await assert.rejects(replayCppRuntimeStartup(client, { prepareAssets: async () => {
         await assert.rejects(replayCppRuntimeStartup(client), /중첩 대여/u); throw new Error('실제 자산 오류');
     } }), /실제 자산 오류/u);
+    assert.equal(ClientTimeSource.prototype.milliseconds, original);
+});
+
+
+test('다중 Runtime의 미등록 공급원과 종료된 범위는 다른 Client의 시각/앱을 소비하지 않는다', async () => {
+    const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-frame-input-e2199/', import.meta.url)));
+    const original = ClientTimeSource.prototype.milliseconds; let savedScope, constructed = 0;
+    await assert.rejects(withCppRuntimeClockSources(null), /실행 장치 계약/u);
+    await withCppRuntimeClockSources(async scope => {
+        savedScope = scope;
+        const clients = []; // 실제 Runtime을 먼저 모두 생성하고 반대 순서의 실제 OS 전진 공급원을 관찰한다.
+        for (const client of input.clients) clients.push(await scope.start(client, { afterCapture: (app, tape) => ({ app, tape }) }));
+        const positions = clients.map(result => result.body.tape.position().consumed);
+        assert.throws(() => new ClientTimeSource().unixSeconds(), /등록되지 않은 실제 공급원/u);
+        assert.deepEqual(clients.map(result => result.body.tape.position().consumed), positions);
+        for (const index of [2, 0, 1]) {
+            const before = clients.map(result => result.body.tape.position().consumed);
+            assert.equal(clients[index].body.tape.position().nextKind, 3);
+            clients[index].body.app._modTimeSource.advanceFixed();
+            assert.deepEqual(clients.map(result => result.body.tape.position().consumed), before.map((position, other) => position + Number(index === other)));
+        }
+    });
+    assert.equal(ClientTimeSource.prototype.milliseconds, original);
+    assert.throws(() => savedScope.start(input.clients[0], { createApp: () => { constructed++; return new Netstorm(); } }), /종료된 범위/u);
+    assert.equal(constructed, 0); // 종료된 범위는 새 실제 앱 생성보다 먼저 거부한다.
+    await assert.rejects(withCppRuntimeClockSources(() => { throw new Error('세 앱 범위 오류'); }), /세 앱 범위 오류/u);
     assert.equal(ClientTimeSource.prototype.milliseconds, original);
 });
