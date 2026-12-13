@@ -80,4 +80,24 @@ public sealed class HostSessionGameMenuTests
         Assert.Throws<ArgumentOutOfRangeException>(() => hooks.PriestBusy!(65536));
         Assert.Null(hooks.TempleCost);
     }
+
+    /// <summary>참가자의 랭크와 기술 합계는 현재 전투 옵션과 Player 바이트를 다시 읽는다.</summary>
+    [Fact]
+    public void BoundPlayersReadCurrentRankAndTechnologyBytes()
+    {
+        var session = Scene(); Publish(session); var hooks = new GameMenuGameHooks(); session.BindGameMenuSession(hooks);
+        session.BattleOptions[0x4f + 2] = 11;
+        Assert.Equal(15, hooks.Rank!(2));
+        session.BattleOptions[0x4f + 2] = 23;
+        Assert.Equal(100, hooks.Rank(2)); Assert.Equal(0, hooks.Rank(8));
+        session.PlayerRecords[2 * 180 + 0x6c + 5] = 7;
+        Assert.Equal(7, hooks.Level!(2));
+        session.PlayerRecords[2 * 180 + 0x6c + 5] = 9;
+        Assert.Equal(9, hooks.Level(2));
+        session.PlayerRecords[2 * 180 + 0x6c + 6] = 1;
+        Assert.Throws<InvalidOperationException>(() => hooks.Level(2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => hooks.Level(9));
+        Assert.NotNull(hooks.RefreshPriest);
+        Assert.Throws<ObjectDisposedException>(() => hooks.RefreshPriest(2));
+    }
 }

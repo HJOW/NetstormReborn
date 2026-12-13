@@ -58,5 +58,12 @@ public sealed partial class HostSession
             : throw new ArgumentOutOfRangeException(nameof(sid), "게임 메뉴 사제 SID 범위 오류");
         hooks.Ritual = () => CurrentBattleCompletion().TeamFinished() ? 1u : 0u;
         hooks.OtherRitual = () => CurrentBattleCompletion().FlagFinished(0) ? 1u : 0u;
+        hooks.RefreshPriest = RefreshPriestParticipation;
+        hooks.Rank = slot => BattleOptionSlots.BattleSlotRank(BattleOptions, unchecked((int)slot));
+        hooks.Level = owner => owner < 9
+            ? ClientMetaCoreWeight.Weight(PlayerRecords.AsSpan(checked((int)owner * 180 + 0x6c), 10),
+                () => (_terrainPopTypes ?? throw new InvalidOperationException("게임 메뉴의 현재 TYPE 미연결")).Count,
+                index => { OriginalTypeRecord type = (_terrainPopTypes ?? throw new InvalidOperationException("게임 메뉴의 현재 TYPE 미연결"))[index]; return (type.TechBitIndex, type.Level); })
+            : throw new ArgumentOutOfRangeException(nameof(owner), "게임 메뉴 Player 범위 오류");
     }
 }
