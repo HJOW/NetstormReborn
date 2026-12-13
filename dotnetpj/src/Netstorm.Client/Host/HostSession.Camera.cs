@@ -160,4 +160,15 @@ public sealed partial class HostSession
     /// <param name="height">현재 논리 화면 높이다.</param>
     public void RequestCameraDelta(int dx, int dy, int height) =>
         RawCameraPan.RequestCameraDelta(Gameplay.Camera.RendererView, Gameplay.Camera.Target, height, dx, dy, LocalState.MetaRebuild);
+
+    /// <summary>방향키 반복은 이전 목표에서 누적해 같은 세션의 카메라 목표를 갱신한다.</summary>
+    /// <param name="dx">논리 화면 X 이동량이다.</param>
+    /// <param name="dy">논리 화면 Y 이동량이다.</param>
+    /// <param name="height">현재 논리 화면 높이다.</param>
+    public void RequestCameraKeyDelta(int dx, int dy, int height)
+    {
+        var origin = new RawCameraViewState();
+        origin.Pixels[0] = Gameplay.Camera.Target.Pixels[0]; origin.Pixels[1] = Gameplay.Camera.Target.Pixels[1];
+        RawCameraPan.RequestCameraDelta(origin, Gameplay.Camera.Target, height, dx, dy, LocalState.MetaRebuild);
+    }
 }
