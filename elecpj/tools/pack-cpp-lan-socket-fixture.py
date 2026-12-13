@@ -8,6 +8,7 @@ import gzip
 import hashlib
 import json
 import platform
+import re
 from pathlib import Path
 
 # 읽기 출처와 신규 출력의 허용 범위를 정하는 저장소 루트다.
@@ -25,7 +26,10 @@ def main():
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--build", type=Path, required=True)
+    parser.add_argument("--capture", default="E2226", help="같은 실행을 식별할 작업 번호(기본 E2226)")
     args = parser.parse_args()
+    if not re.fullmatch(r"E[1-9][0-9]*", args.capture):
+        parser.error("수집 작업 번호 형식 오류")
     source, output, build = args.source.resolve(strict=True), args.output.resolve(), args.build.resolve(strict=True)  # 상대 경로 우회 전에 절대 경로를 확인한다.
     if not any(output.is_relative_to(root) and output != root for root in [(REPOSITORY / "extracted").resolve(), (REPOSITORY / "elecpj/tests/fixtures").resolve()]):
         parser.error("출력은 extracted 또는 elecpj/tests/fixtures 하위 새 폴더여야 합니다")
@@ -53,6 +57,22 @@ def main():
         mcp = (root / "mcp.json").read_bytes()  # 입력 선택 전 전체 출처를 검증 가능하게 한다.
         origins[role] = {"source": str((root / "mcp.json").relative_to(REPOSITORY)), "bytes": len(mcp), "sha256": digest(mcp)}
         actions[role] = [row for row in json.loads(mcp) if row.get("request", {}).get("params", {}).get("name") == "netstorm_input"]
+        startup = root / "startup.json"  # 새 수집만 부팅 전 설정/CLI 증거를 추가한다. 옛 자료에 없는 원문을 합성하지 않는다.
+        if startup.exists():
+            original = startup.read_bytes()
+            record = json.loads(original)
+            if record.get("format") != 2 or record.get("userDataExisted") is not False or record.get("verifiedUnchangedOnExit") is not True:
+                parser.error("부팅 전 격리/설정 원문 안정성 관측이 필요합니다")
+            files[f"{role}.startup.json"] = original
+            for name, expected in record["files"].items():  # 실제로 존재했던 초기 후보만 해당 원문 해시와 함께 복사한다.
+                if expected["existed"]:
+                    snapshot = expected.get("snapshot")
+                    if not isinstance(snapshot, str) or not re.fullmatch(r"startup\.[0-5]\.cfg", snapshot):
+                        parser.error("부팅 설정 원문 파일명 오류")
+                    data = (root / snapshot).read_bytes()
+                    if len(data) != expected["bytes"] or digest(data) != expected["sha256"]:
+                        parser.error("부팅 설정 원문 해시 불일치")
+                    files[f"{role}.{snapshot}"] = data
     files["actions.json"] = (json.dumps(actions, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     sources = {}  # 검사 사본과 원래 제품 파일의 출처만 기록하며 해당 파일들은 수정하지 않는다.
     for item in ["elecpj/tools/lan-scene-oracle/CMakeLists.txt", "elecpj/tools/lan-scene-oracle/observed-time.cpp", "elecpj/tools/lan-scene-oracle/observed-frames.cpp", "elecpj/tools/lan-scene-oracle/observed-sockets.cpp", "elecpj/tools/lan-scene-oracle/observed-sockets.h", "elecpj/tools/capture-cpp-lan-scene.py", "cpppj/src/client/LocalTcpTransport.cpp", "cpppj/src/client/ClientMain.cpp"]:
@@ -60,7 +80,7 @@ def main():
     for name in ["LocalTcpTransportScene.cpp", "ClientTimeSourceScene.cpp", "ClientMainScene.cpp"]:  # 실제 빌드된 생성 사본의 해시다.
         original = build / name
         sources[str(original.relative_to(REPOSITORY)).replace("\\", "/")] = digest(original.read_bytes())
-    manifest = {"format": 1, "capture": "E2226", "host": platform.node(), "roles": roles, "source": str(source.relative_to(REPOSITORY)), "exeSha256": result["exeSha256"], "origins": origins, "raw": summary, "sources": sources, "files": {name: digest(data) for name, data in files.items()}}
+    manifest = {"format": 1, "kind": "cpp-lan-sockets", "capture": args.capture, "host": platform.node(), "roles": roles, "source": str(source.relative_to(REPOSITORY)), "exeSha256": result["exeSha256"], "origins": origins, "raw": summary, "sources": sources, "files": {name: digest(data) for name, data in files.items()}}
     output.mkdir(parents=True, exist_ok=False)
     for name, data in files.items():  # 기존 자료를 덮어쓰지 않고 원문 바이트만 새 파일로 생성한다.
         with (output / name).open("xb") as target:

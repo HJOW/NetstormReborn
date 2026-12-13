@@ -5,17 +5,21 @@ import {gunzipSync} from 'node:zlib';
 import {readCppLanReplayInput,replayInputHash} from './cpp-lan-replay-input.mjs';
 import {parseCppLanActions} from './cpp-lan-action-input.mjs';
 import {parseCppSocketTable} from './cpp-socket-table.mjs';
+import {parseCppStartupConfig} from './cpp-startup-config.mjs'; // 새 관측만 부팅 전 실제 입력을 독립 검증한다.
 
 // 새 관측의 실제 IO를 이전 Canonical 입력과 혼합하지 않고 독립 실행으로 반환한다.
 export function readCppLanSocketInput(folder){
-    const replay=readCppLanReplayInput(folder),manifest=replay.manifest;if(manifest.capture!=='E2226'||!replay.clockTapeAvailable||!replay.frameScheduleAvailable)throw new Error('C++ 소켓 입력의 같은 실행/시각/프레임 선언 오류');
+    const replay=readCppLanReplayInput(folder),manifest=replay.manifest;if((manifest.capture!=='E2226'&&manifest.kind!=='cpp-lan-sockets')||!replay.clockTapeAvailable||!replay.frameScheduleAvailable)throw new Error('C++ 소켓 입력의 같은 실행/시각/프레임 선언 오류');
     const read=name=>{const bytes=fs.readFileSync(path.join(folder,name));if(replayInputHash(bytes)!==manifest.files[name])throw new Error('C++ 소켓 입력 파일 해시 불일치:'+name);return bytes;}; // 내부에서 정한 단일 파일명만 열고 해시부터 검증한다.
     const actions=JSON.parse(read('actions.json').toString('utf8'));
     const clients=replay.clients.map(client=>{ // 각 역할의 전체 입력과 소켓 기록을 같은 실제 프레임에 묶는다.
         const {role,timeTape,frameTable}=client,bytes=gunzipSync(read(role+'.sockets.tsv.gz')),raw=manifest.raw?.[role]?.['sockets.tsv'],origin=manifest.origins?.[role];
         if(!raw||bytes.length!==raw.bytes||replayInputHash(bytes)!==raw.sha256||!origin||!Number.isSafeInteger(origin.bytes)||origin.bytes<1||!/^[0-9a-f]{64}$/u.test(origin.sha256))throw new Error('C++ 소켓 입력 원시 출처/해시 불일치');
         for(const [name,data] of [['time.dat',timeTape],['frames.tsv',Buffer.from(gunzipSync(read(role+'.frames.tsv.gz')))]] ){const expected=manifest.raw[role][name];if(data.length!==expected?.bytes||replayInputHash(data)!==expected.sha256)throw new Error('C++ 소켓 입력 시각/프레임 원시 해시 불일치');} // 압축 앞 원문도 독립 검증한다.
-        return{...client,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role)};
+        const startupName=role+'.startup.json',startup=Object.hasOwn(manifest.files,startupName)?parseCppStartupConfig(read(startupName).toString('utf8'),name=>read(role+'.'+name)):null;
+        if(manifest.capture!=='E2226'&&!startup)throw new Error('C++ 새 소켓 입력의 부팅 원문 누락');
+        if(startup&&(Number(startup.values.registeredSubId)!==0x610001+client.owner-1||Number(startup.values.lanLobbyPort)!==replay.result.ports[0]||Number(startup.values.gameServerPort)!==replay.result.ports[client.owner]||startup.values.lastMultiplayerFort!==['SceneHost','ScenePeer','SceneRemote'][client.owner-1]))throw new Error('C++ 부팅 입력과 같은 역할/포트 불일치');
+        return{...client,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
     });
     return{...replay,clients};
 }

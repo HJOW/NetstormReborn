@@ -3305,3 +3305,5 @@ elecpj/tests/fixtures/cpp-lan-host-callers-e2215/** -text whitespace=-blank-at-e
 elecpj/tests/fixtures/cpp-lan-before-input-e2219/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 # 별도 세 창의 실제 소켓/시각/프레임·입력·저장 원문 해시를 개행 변환 없이 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2226/** -text
+# 부팅 전 후보 설정/CLI·환경·불변 확인을 포함한 새 실제 실행의 원문 해시를 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2229/** -text

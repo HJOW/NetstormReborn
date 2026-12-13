@@ -40,12 +40,47 @@ class ScenePeer(Peer):
                     f"lanLobbyPort={lobby_port};gameServerPort={game_port};lanServerAddress=127.0.0.1;"
                     f"registeredSubId={0x610001 + index};lastMultiplayerFort={self.name}")  # 세 고유 ID/새 Fort를 선택한다.
         command = [str(exe), "--run", str(game), "--mcp", "--window", "--no-audio", "--set", settings]  # 실제 OS 시계·정상 전투 입력만 쓴다.
+        if self.user.exists():
+            raise RuntimeError("실제 수집의 사용자 디렉터리는 부팅 전에 없어야 합니다")
+        environment = {name: os.environ.get(name) for name in ["IDENTITY", "USER"]}  # 실제 C++가 선택하는 두 환경 값만 보존한다.
+        identity = environment["IDENTITY"] or environment["USER"] or ""
+        if any(character in identity for character in "/\\:"):
+            raise RuntimeError("경로가 포함된 identity 설정 파일의 관측은 지원하지 않습니다")
+        names = ([identity + ".cfg"] if identity else []) + ["user.cfg", "options.cfg", "dev.cfg", "guild.cfg", "setup.cfg"]  # 실제 ConfigInterface::Startup의 우선순위다. demo.cfg는 로드하지 않는다.
+        self.startup_sources = {name: game / "d" / name for name in names}  # 실제 기본/이관 후보의 경로이며 원본은 읽기만 한다.
+        self.startup = {"format": 2, "userDataExisted": False, "command": command[1:], "environment": environment, "files": {}}  # 실제 Popen 인수와 최초 파일 존재/원문이다.
+        for index, (name, original) in enumerate(self.startup_sources.items()):  # Native 프로세스가 뜨기 전에 원문 바이트를 별도 새 관측 파일로 보존한다.
+            exists = original.is_file()
+            data = original.read_bytes() if exists else None
+            snapshot = f"startup.{index}.cfg" if exists else None  # 환경 값이 출력 경로에 들어가지 않는 고정 숫자 파일명이다.
+            self.startup["files"][name] = {"existed": exists, "bytes": len(data) if data is not None else None, "sha256": hashlib.sha256(data).hexdigest() if data is not None else None, "snapshot": snapshot}
+            if data is not None:
+                with (self.output / snapshot).open("xb") as target:
+                    target.write(data)
+        (self.output / "startup.json").write_text(json.dumps(self.startup, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         self.stderr = (self.output / "stderr.log").open("wb")  # stdio MCP와 게임 진단을 분리한다.
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.stderr,
                                         env=dict(os.environ, NETSTORM_USER_DATA=str(self.user)),
                                         creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
         self.reader = threading.Thread(target=self._read, daemon=True)  # 큰 전체 덤프도 같은 JSON 경계로 읽는다.
         self.reader.start()
+
+    def close(self):
+        """자기 실제 프로세스를 종료한 뒤 최초 원본 설정의 존재/바이트 불변을 독립 확인한다."""
+        try:
+            super().close()
+        finally:
+            unchanged = True  # 새 관측의 원본 설정 안정성 결과이며 게임 성공을 만들지 않는다.
+            for name, original in self.startup_sources.items():  # 종료 전후의 실제 원본 파일을 읽기만 하고 덮어쓰기/삭제하지 않는다.
+                before = self.startup["files"][name]
+                data = original.read_bytes() if original.is_file() else None
+                after = {"existed": data is not None, "bytes": len(data) if data is not None else None, "sha256": hashlib.sha256(data).hexdigest() if data is not None else None}
+                before["after"] = after
+                unchanged = unchanged and all(before[key] == after[key] for key in ["existed", "bytes", "sha256"])
+            self.startup["verifiedUnchangedOnExit"] = unchanged
+            (self.output / "startup.json").write_text(json.dumps(self.startup, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            if not unchanged:
+                raise RuntimeError("실제 수집 전후의 원본 설정이 달라졌습니다")
 
     def prepare(self):
         """세 참가자의 실제 이름·Fort와 Host/Join 메뉴 입력을 수행한다."""
