@@ -278,7 +278,7 @@ try{
     while(selected.size<3)selected.add(await choosePort());
     const [port,hostGamePort,peerGamePort]=[...selected];report.port=port;report.gamePorts=[hostGamePort,peerGamePort];
     const host=await launch('Host',port),peer=await launch('Peer',port);
-    for(const [app,gamePort] of [[host,hostGamePort],[peer,peerGamePort]])await app.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._clientGameplay.gameServerPort().value=value;},gamePort); // 사용자 설정에 해당하는 실제 게임 포트 입력이다.
+    for(const [app,gamePort] of [[host,hostGamePort],[peer,peerGamePort]])await app.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();if(current._clientGameplay.gameServerPort().value!==value)throw new Error('실제 설정 해석의 LAN 게임 포트 불일치');},gamePort); // 사용자 설정을 같은 정식 옵션 해석으로 반영하며 전역에 포트를 직접 쓰지 않는다.
     await connect(host);await click(host.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(host.page)).participants.length));await observe(host,'host-lobby');
     await connect(peer);await click(peer.page,'Join Local Battle');await until(async()=>(await lobbyState(host.page)).participants.length===2&&(await lobbyState(peer.page)).participants.length===2);await observe(host,'two-player-host');await observe(peer,'two-player-peer');
     await click(host.page,'Start Battle');

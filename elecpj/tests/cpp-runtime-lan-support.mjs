@@ -2,29 +2,45 @@
 import { Netstorm } from '../../webpj/www/netstorm.js';
 import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { createRequire } from 'node:module';
+import { MessageChannel } from 'node:worker_threads';
 import { createElectronPlatform } from '../src/platform/game-platform.js';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { attachCppRuntimeNativeScene } from './cpp-runtime-native-support.mjs';
+import { ModManager } from '../../webpj/www/modding/mod-manager.js';
+import { ModStore } from '../../webpj/www/modding/mod-store.js';
+import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
+import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 
 // 정식 Editor 제공자도 같은 실제 보호 파일을 읽고 쓰며 별도 임시 saved owner를 만들지 않는다.
-const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
+const require = createRequire(import.meta.url), { SavedStateFile } = require('../main/saved-state-file.js'), { OptionsFileStore } = require('../main/options-file-store.js'),
+    { LanSocketSession } = require('../main/lan-socket-session.js'), { parse } = require('../../webpj/node_modules/acorn');
 
 // scope.after는 실제 Client→보호 파일→자산을 생성 역순으로 반납한다. 선택되지 않은 전송 장치는 호출 지점에서 거부한다.
-export function cppRuntimeLanScene(scope, client) {
+export function cppRuntimeLanScene(scope, client, { ports = null } = {}) {
+    if (ports && (ports.length !== 4 || new Set(ports).size !== 4 || ports.some(port => !Number.isInteger(port) || port < 1 || port > 65535))) throw new TypeError('C++ 재생의 실제 대기실/세 게임 포트 필요');
     const io = editorFileIpcScene(scope), saved = new SavedStateFile(io.metadataRoot); scope.after(() => saved.dispose());
+    const sessions = []; let application = null; // 각 보호 포트와 실제 OS 세션은 현재 앱만 소유하고 Client 뒤에 반납한다.
+    scope.after(() => Promise.all(sessions.map(session => session.dispose())));
     const unused = () => { throw new Error('C++ Fort 재생에서 아직 선택하지 않은 실제 OS 전송 장치'); };
     const host = { ...io.host, screenMode: undefined, savedState: saved,
         editorCatalog: { list: input => io.device.list(input), needsImport: () => io.device.needsImport(), startImport: input => io.device.startImport(input), stepImport: () => io.device.stepImport(), cancelImport: () => io.device.cancelImport() },
-        storage: { getItem: unused, setItem: unused, removeItem: unused }, resetAll: unused, quit: unused, display: { read: () => ({ width: 1024, height: 768 }), apply: unused },
-        lan: { open: unused }, rootServers: { load: unused, save: unused }, packetRecord: { open: unused, write: unused, close: unused } };
+        storage: new OptionsFileStore(io.metadataRoot), resetAll: unused, quit: unused, display: { read: () => ({ width: 1024, height: 768 }), apply: unused },
+        lan: { open: async token => {
+            const { port1, port2 } = new MessageChannel(), view = application._view(), event = new Event('message');
+            sessions.push(new LanSocketSession(mainPort(port1))); // 실제 전송/실패/완료는 제품 main 장치가 결정한다.
+            Object.defineProperties(event, { source: { value: view }, origin: { value: view.location.origin }, data: { value: { type: 'netstorm:lan-port', token } }, ports: { value: [port2] } }); view.dispatchEvent(event);
+        } }, rootServers: { load: unused, save: unused }, packetRecord: { open: unused, write: unused, close: unused } };
     let state = null, network = null; // 실제 앱별 Native 부모/장기 네트워크 owner이며 준비 전에 조회하면 거부한다.
     return {
         // 실제 LAN 전역 공급자는 Runtime을 만들기 전에 등록한다. OS 전송은 아직 선택하지 않는다.
-        createApp: () => new Netstorm({ platform: { ...createElectronPlatform(host), createColorMapFiles: () => new MemoryColorMapFiles() } }),
+        createApp: () => application = new Netstorm({ platform: { ...createElectronPlatform(host), createColorMapFiles: () => new MemoryColorMapFiles() } }),
         // 실제 자산 뒤 네트워크 owner를 만들고 같은 Native 부모를 설치한다.
         prepareAssets(app) {
             state = attachCppRuntimeNativeScene(scope, app, client, { io, saved, prepareClient(current) {
                 attachMenuButtonDocument(current);
+                if (ports) { current._gameData.setInt('lanLobbyPort', ports[0]); current._gameData.setInt('gameServerPort', ports[client.owner]); current._gameData.set('lanServerAddress', '127.0.0.1'); } // 수집 CLI의 같은 초기 설정이며 최종 cfg/장기 전역을 대입하지 않는다.
+                const store = new ModStore({ storage: host.storage, validatePackage: text => readModPackage(text, { parse }) }), mods = new ModManager({ host: new ModGameHost(current), source: current._modTimeSource, store, createWorker: unused });
+                current._mods = mods; scope.after(() => mods.dispose()); // 실제 보호 저장소의 부재를 읽으며 미선택 guest 실행은 거부한다.
                 network = current.platform.extensions.invoke('client.ready', unused, current);
                 current.platform.extensions.invoke('client.prepareNativeState', unused, current);
             }, createState(current) { // 정식 제공자가 소유한 같은 Native 부모만 공개 호출로 진행한다.
@@ -37,7 +53,16 @@ export function cppRuntimeLanScene(scope, client) {
         state: () => { if (!state) throw new Error('C++ Fort 재생의 Native 부모 준비 전'); return state; },
         // 설치한 같은 장기 LAN Client를 빌린다.
         network: () => { if (!network) throw new Error('C++ Fort 재생의 LAN Client 준비 전'); return network; },
+        // 실제 Host/Join 입력 전에는 보호 전송도 열리지 않았는지 관측한다.
+        openedSessions: () => sessions.length,
     };
+}
+
+// Electron의 event.data 외형만 어댑트하고 실제 Node MessagePort/소켓 완료는 원문 장치에 위임한다.
+function mainPort(port) {
+    const listeners = new Map(); // 실제 listener 정체성을 반납 때까지 보관한다.
+    return { on: (name, listener) => { const wrapped = name === 'message' ? data => listener({ data }) : listener; listeners.set(listener, wrapped); port.on(name, wrapped); },
+        off: (name, listener) => { port.off(name, listeners.get(listener)); listeners.delete(listener); }, start: () => port.start(), postMessage: value => port.postMessage(value), close: () => port.close() };
 }
 
 // 제품의 웹 Menu DOM 단추만 담는 표시 장치다. 게임 입력/성공 상태/시각은 구현하거나 대신 진행하지 않는다.

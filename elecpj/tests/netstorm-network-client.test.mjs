@@ -429,3 +429,14 @@ test('검색 팔레트는 현재 Client 화면에 설정된 chalPal을 적용한
         app._changeClientFortPalette=(name)=>{names.push(name);return transition(name);};client.changeFortPalette();assert.deepEqual(names,[expected]);assert.ok(app._clientPaletteScreen.palette().some((value)=>value!==0));
     }finally{await s.finish();}
 });
+
+test('설정의 게임 포트는 실제 같은 DWORD에 signed 비트로 반영하고 누락 시 보존하며 소켓을 열지 않는다',async(t)=>{
+    const s=scene(t),data=s.app._gameData,port=s.app._clientGameplay.gameServerPort(),before=s.app._clientRandom.crt.state;
+    try{
+        data.setInt('gameServerPort',60023);s.owner.interpretOptions();assert.equal(port.value,60023);
+        data.setInt('gameServerPort',-1);s.owner.interpretOptions();assert.equal(port.value,0xffffffff);
+        const read=data.readInt.bind(data);data.readInt=(key,current)=>key==='gameServerPort'?{changed:false,value:current}:read(key,current);
+        s.owner.interpretOptions();assert.equal(port.value,0xffffffff);assert.equal(s.app._clientRandom.crt.state,before);assert.equal(s.view.listeners.size,0);
+        assert.equal(s.owner.client().gameplayGlobals().gameServerPort(),port);
+    }finally{await s.finish();}
+});

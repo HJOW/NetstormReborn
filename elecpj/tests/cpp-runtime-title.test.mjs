@@ -25,16 +25,16 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 LAN 앱의 제목·Fort 연속 프레임·원래 이름 입력/확인이 C++ 프레임63 캡처까지 같다', async () => {
+test('실제 세 LAN 앱의 제목·Fort·이름·Connect가 C++ 프레임70 캡처까지 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
             const clients = []; // 실제 세 앱과 각자의 공급원/Native 부모를 함께 살려 역할이 바뀌어도 시계를 재결속하지 않는다.
             for (const client of input.clients) {
-                const scene = cppRuntimeLanScene(lifetime, client);
+                const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports });
                 const result = await scope.start(client, {
                     createApp: scene.createApp, prepareAssets: scene.prepareAssets,
-                    afterCapture(app, tape) { assertBoundary(app, tape, client.frameTable.rows[0]); return { app, tape, state: scene.state(), network: scene.network() }; },
+                    afterCapture(app, tape) { assertBoundary(app, tape, client.frameTable.rows[0]); assert.equal(app._clientGameplay.gameServerPort().value, input.result.ports[client.owner]); return { app, tape, state: scene.state(), network: scene.network(), openedSessions: scene.openedSessions }; },
                 });
                 clients.push({ ...result.body, client, lastDraw: 0 });
             }
@@ -83,8 +83,8 @@ test('실제 세 LAN 앱의 제목·Fort 연속 프레임·원래 이름 입력/
                 tape.frameBoundary(1); assertBoundary(app, tape, client.frameTable.rows[11]);
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, client.frameTable.rows[12]);
             }
-            for (let frame = 6; frame <= 62; frame++) { // Connect63 앞까지 모든 실제 Fort 프레임을 실행하고 경계를 건너뛰지 않는다.
-                for (const current of order) {
+            for (let frame = 6; frame <= 69; frame++) { // 같은 실행의 Connect63 뒤 모든 Fort 경계를 Host/Join70 입력 앞까지 실행한다.
+                for (const current of order) { // 생성과 다른 역할 순서를 유지해 세 공급원을 구별한다.
                     const { app, tape, state, client } = current, rows = client.frameTable.rows, at = (frame - 2) * 3;
                     await state.poll(); app._clientSoundPlayer.recount();
                     if (!await app.platform.extensions.invoke('network.pump', () => assert.fail('실제 Fort slot4 미연결'), app)) app._campaignWorld.session().pumpLocalConnection();
@@ -92,16 +92,21 @@ test('실제 세 LAN 앱의 제목·Fort 연속 프레임·원래 이름 입력/
                     const source = actions.clients.find(value => value.role === client.role), action = source.actions.find(value => value.frame === frame);
                     if (action?.operation === 'text') assert.equal(queueCommittedText(app._clientInputQueue, action.argument), true);
                     else if (action) {
-                        assert.equal(action.operation, 'click'); assert.equal(action.argument, 'screen:480,420');
-                        Object.assign(app._input.pointer, { x: 480, y: 420, inside: true, buttons: 0 }); // 원래 MCP scriptPointer는 같은 확인 위치의 release 폴링을 보존한다.
-                        app._clientInputQueue.push(InputCode.leftButton, 480, 420); app._clientInputQueue.push((InputCode.leftButton | InputCode.release) >>> 0, 480, 420);
+                        assert.equal(action.operation, 'click');
+                        assert.ok(action.argument.startsWith('screen:'));
+                        const [x, y] = action.argument.slice(7).split(',').map(Number); // 원래 MCP 좌표의 down/up과 같은 release 포인터를 보존한다.
+                        Object.assign(app._input.pointer, { x, y, inside: true, buttons: 0 }); app._clientInputQueue.push(InputCode.leftButton, x, y); app._clientInputQueue.push((InputCode.leftButton | InputCode.release) >>> 0, x, y);
                     }
-                    const ending = await replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw }); current.lastDraw = ending.lastDraw;
+                    let ending; // 실패한 실제 입력/준비 위치의 표시 문맥만 읽고 시각/수신/성공 상태는 변경하지 않는다.
+                    try { ending = await replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw }); }
+                    catch (error) { throw new Error(client.role + ' frame' + frame + ' dialog=' + app._mainMenu.dialog?.content?.styleText, { cause: error }); }
+                    current.lastDraw = ending.lastDraw;
                     tape.frameBoundary(1); assertBoundary(app, tape, rows[at + 2]);
                     if (frame >= 42) {
                         const bytes = app._clientSubscriber.handle(), name = String.fromCharCode(...bytes.subarray(0, bytes.indexOf(0)));
                         assert.equal(name, source.actions[1].argument); assert.equal(app.platform.extensions.invoke('input.dialog', () => assert.fail('실제 이름 입력 창 미연결'), app), 0);
                     }
+                    if (frame >= 63 && frame < 70) { assert.ok(app._mainMenu.controlPoint('Host Local Battle')); assert.equal(current.openedSessions(), 0); }
                     app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
                 }
             }
@@ -114,4 +119,12 @@ test('실제 세 LAN 앱의 제목·Fort 연속 프레임·원래 이름 입력/
 
 test('같은 실제 Native42 대기 없이 제목 재생을 요청하면 부작용 전에 거부한다', () => {
     assert.throws(() => replayCppRuntimeTitle({}), /수명 누락/u);
+});
+
+test('실제 재생 장치는 새 보호 MessagePort를 명시 요청 때 한 번 인계하고 같은 채널을 재사용·반납한다', async t => {
+    const scene = cppRuntimeLanScene(t, input.clients[0], { ports: input.result.ports }), app = scene.createApp();
+    app._initializeClientRuntime(false); scene.prepareAssets(app); // 실제 OS 시계를 쓰는 장치 검사이며 C++ 기록 경계 일치로 세지 않는다.
+    assert.equal(scene.openedSessions(), 0); assert.equal(scene.network().pendingInput(), null);
+    const first = await scene.network().ensureChannel(), second = await scene.network().ensureChannel();
+    assert.equal(first, second); assert.equal(scene.openedSessions(), 1); assert.equal(scene.network().pendingInput(), null);
 });
