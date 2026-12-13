@@ -27,4 +27,24 @@ public sealed partial class HostPriestWorldLiveTests
         try { first.Level = 7; Assert.Equal(11, hooks.Level(1)); }
         finally { first.Level = oldLevel; }
     }
+
+    /// <summary>신전 비용은 같은 현재 전역과 실제 TYPE의 비용을 다시 읽는다.</summary>
+    [Fact]
+    public void GameMenuTempleCostReadsActualCurrentType()
+    {
+        var (session, types) = Scene();
+        session.Load(new HostSessionLoadHooks
+        {
+            Building = () => { }, Motion = () => { }, RuntimeLoad = () => { }, Devastation = () => { },
+            CarrierDrop = () => { }, PriestPrayer = () => { }, Builder = () => { }, Placement = () => { }, Cursor = () => { }
+        });
+        var hooks = new GameMenuGameHooks(); session.BindGameMenuSession(hooks);
+        Assert.Equal(types[123].Cost, hooks.TempleCost!());
+        session.GameAux.TempleTypes[0] = 124;
+        float oldCost = types[124].Cost;
+        try { types[124].Cost = 456.5f; Assert.Equal(456.5f, hooks.TempleCost()); }
+        finally { types[124].Cost = oldCost; }
+        session.GameAux.TempleTypes[0] = uint.MaxValue;
+        Assert.Throws<ArgumentOutOfRangeException>(() => hooks.TempleCost());
+    }
 }

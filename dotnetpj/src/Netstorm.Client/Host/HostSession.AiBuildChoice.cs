@@ -64,13 +64,8 @@ public sealed partial class HostSession
                 CollectorType = () => GameAux.TempleProductTypeBox.Value,
                 DaisType = () => GameAux.DaisTypeBox.Value,
                 Workshops = workshops,
-                Temple = index => index switch
-                {
-                    0u => 123u,
-                    1u => 124u,
-                    2u => 125u,
-                    _ => throw new ArgumentOutOfRangeException(nameof(index), "AI 건설 선택 신전 theme 범위"),
-                },
+                Temple = index => index < GameAux.TempleTypes.Length ? GameAux.TempleTypes[index]
+                    : throw new ArgumentOutOfRangeException(nameof(index), "AI 건설 선택 신전 theme 범위"),
             },
             new AiBuildChoiceHooks
             {

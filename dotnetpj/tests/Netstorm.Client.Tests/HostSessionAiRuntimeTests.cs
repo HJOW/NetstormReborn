@@ -1480,6 +1480,8 @@ public sealed class HostSessionAiRuntimeTests
         Put(session.AiBrainMemory.Bytes(brain), 0x390, 0u);
         Put(session.AiBrainMemory.Bytes(brain), 0x2d8, 1000000u);
         Assert.Equal(123u, session.AiBuildChoice.Select(brain));
+        session.GameAux.TempleTypes[0] = 124u;
+        Assert.Equal(124u, session.AiBuildChoice.TempleType(0));
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 

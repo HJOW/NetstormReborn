@@ -269,6 +269,10 @@ public sealed partial class RawGameAuxState
     /// <summary>005412ec의 현재 받침 TYPE이며 HP 검사 예외가 읽는다.</summary>
     public UIntBox DaisTypeBox { get; } = new() { Value = 165u };
 
+    /// <summary>00541244·48·4c의 현재 신전 TYPE이며 AI 건설과 메뉴가 같은 세 값을 읽는다.</summary>
+    /// <remarks>cpppj RawCampaignSession의 tutorialTypes를 공통 전역 소유자에 둔다.</remarks>
+    public uint[] TempleTypes { get; } = [123u, 124u, 125u];
+
     /// <summary>0054126c의현재133이며 신전 기본제품/이동 선택이 같은 장기 주소를 빌린다.</summary>
     public UIntBox TempleProductTypeBox { get; } = new() { Value = 133u };
 

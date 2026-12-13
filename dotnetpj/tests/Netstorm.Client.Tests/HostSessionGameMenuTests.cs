@@ -78,7 +78,7 @@ public sealed class HostSessionGameMenuTests
         session.OwnerMode.Battle = false;
         Assert.Equal(0u, hooks.Ritual!()); Assert.Equal(0u, hooks.OtherRitual!());
         Assert.Throws<ArgumentOutOfRangeException>(() => hooks.PriestBusy!(65536));
-        Assert.Null(hooks.TempleCost);
+        Assert.Throws<InvalidOperationException>(() => hooks.TempleCost!());
     }
 
     /// <summary>참가자의 랭크와 기술 합계는 현재 전투 옵션과 Player 바이트를 다시 읽는다.</summary>

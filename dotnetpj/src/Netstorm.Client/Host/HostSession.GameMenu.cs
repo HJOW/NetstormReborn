@@ -54,6 +54,12 @@ public sealed partial class HostSession
         hooks.Priest = owner => new RawPriestLookup(Pool, PriestState.Priests).Find(owner);
         hooks.Captured = owner => AiPriestCaptured(owner) ? 1u : 0u;
         hooks.Money = owner => BitConverter.UInt32BitsToSingle(Sp.Get(owner));
+        hooks.TempleCost = () =>
+        {
+            uint type = GameAux.TempleTypes[0];
+            var types = _terrainPopTypes ?? throw new InvalidOperationException("게임 메뉴의 현재 신전 TYPE 미연결");
+            return type < types.Count ? types[(int)type].Cost : throw new ArgumentOutOfRangeException(nameof(type), "게임 메뉴의 현재 신전 TYPE 범위");
+        };
         hooks.PriestBusy = sid => sid <= ushort.MaxValue ? (PriestWorld.PriestState.GroundImmobile(unchecked((int)sid)) ? 1u : 0u)
             : throw new ArgumentOutOfRangeException(nameof(sid), "게임 메뉴 사제 SID 범위 오류");
         hooks.Ritual = () => CurrentBattleCompletion().TeamFinished() ? 1u : 0u;
