@@ -40,6 +40,8 @@ public sealed class GumpEvents
     private readonly GumpCollection _collection;
     /// <summary>현재 노드와 가상 사건 경계.</summary>
     private readonly GumpEventHooks _hooks;
+    /// <summary>입력 선택에서만 제외하는 현재 표시 전용 토큰과 생성 serial이다.</summary>
+    private readonly HashSet<(uint Token, uint Serial)> _displayOnly = [];
 
     /// <summary>같은 생성/수명/선택/위치 저장소를 빌린다. 노드 조회만 필수이며 전달에서만 처리기를 요구한다.</summary>
     public GumpEvents(GumpCreateState create, GumpLifetimeState lifetime, GumpEventState state, GumpCollection collection, GumpEventHooks hooks)
@@ -52,6 +54,19 @@ public sealed class GumpEvents
 
     /// <summary>없는 토큰은 원본 유효 포인터 계약 밖이므로 거부한다.</summary>
     private GumpCreateNode Node(uint token) => (token != 0 ? _hooks.Node!(token) : null) ?? throw new InvalidOperationException("Gump 이벤트 토큰 없음");
+
+    /// <summary>같은 생성 serial의 표시 전용 노드만 포인터 선택에서 제외하거나 해제한다.</summary>
+    /// <param name="token">공통 등록표의 노드다.</param><param name="serial">해당 생성의 현재 serial이다.</param>
+    /// <param name="enabled">참이면 제외하고 거짓이면 기존 표식만 지운다.</param>
+    public void SetDisplayOnly(uint token, uint serial, bool enabled)
+    {
+        if (enabled)
+        {
+            if (Node(token).Serial != serial) throw new InvalidOperationException("표시 전용 Gump의 생성 serial 불일치");
+            _displayOnly.Add((token, serial));
+        }
+        else _displayOnly.Remove((token, serial));
+    }
 
     /// <summary>왼쪽/위 포함, 오른쪽/아래 제외의 원본 커서 경계다.</summary>
     private static bool Contains(ScreenRect rect, ScreenPoint point) => rect.Left <= point.X && point.X < rect.Right && rect.Top <= point.Y && point.Y < rect.Bottom;
@@ -81,7 +96,7 @@ public sealed class GumpEvents
         for (uint child = Node(_create.Entries[0]).Child; child != 0; child = Node(child).Next)
         {
             Enter(siblings, child); ScreenRect bounds = _collection.Bounds(child); GumpCreateNode node = Node(child);
-            if (Contains(bounds, point) && unchecked((int)node.Depth) < depth && (node.Flags & 1) != 0 && (node.Flags & 0x10000) == 0)
+            if (Contains(bounds, point) && unchecked((int)node.Depth) < depth && (node.Flags & 1) != 0 && (node.Flags & 0x10000) == 0 && !_displayOnly.Contains((child, node.Serial)))
             {
                 depth = unchecked((int)node.Depth); selected = child;
             }
@@ -106,7 +121,7 @@ public sealed class GumpEvents
             Enter(siblings, child); ScreenRect bounds = _collection.Bounds(child); bool inside = Contains(bounds, _state.Point); GumpCreateNode node = Node(child);
             if (((node.Flags & 0x20) != 0 || inside) && (node.Flags & 1) != 0 && (node.Flags & (0x10000 | 8)) == 0)
             {
-                if (inside && unchecked((int)node.Depth) < unchecked((int)_state.BestDepth) && (_state.Mask == 0 || (node.Flags & _state.Mask) != 0))
+                if (inside && !_displayOnly.Contains((child, node.Serial)) && unchecked((int)node.Depth) < unchecked((int)_state.BestDepth) && (_state.Mask == 0 || (node.Flags & _state.Mask) != 0))
                 {
                     _state.BestDepth = node.Depth; _state.Selected = child;
                 }

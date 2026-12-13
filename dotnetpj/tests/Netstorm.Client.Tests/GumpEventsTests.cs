@@ -52,6 +52,22 @@ public sealed class GumpEventsTests
         Assert.Equal(3U, events.Pick(new(12, 12), 0)); Assert.Equal(0U, scene.Rig.LifeState.CurrentDialog); Assert.Equal(2U, scene.Rig.LifeState.KillCount);
     }
 
+    /// <summary>표시 전용 노드는 선택만 통과시키고 자식 탐색과 재사용 serial을 보존한다.</summary>
+    [Fact]
+    public void DisplayOnlyExcludesOnlyMatchingNodeAndSerial()
+    {
+        var scene = new GumpEventRig(); GumpEvents events = scene.Events();
+        scene.Rig.Nodes[3].Depth = 4; scene.Rig.Nodes[2].Depth = 5; scene.Rig.Nodes[4].Depth = 3;
+        scene.Rig.Nodes[3].Serial = 30; scene.Rig.Nodes[4].Serial = 40;
+        events.SetDisplayOnly(3, 30, true);
+        Assert.Equal(2u, events.PickTopLevel(new(12, 12))); Assert.Equal(4u, events.Pick(new(12, 12), 0));
+        events.SetDisplayOnly(4, 40, true); Assert.Equal(2u, events.Pick(new(12, 12), 0));
+        scene.Rig.Nodes[3].Serial = 31; Assert.Equal(3u, events.PickTopLevel(new(12, 12)));
+        Assert.Throws<InvalidOperationException>(() => events.SetDisplayOnly(3, 30, true));
+        events.SetDisplayOnly(4, 40, false); Assert.Equal(4u, events.Pick(new(12, 12), 0));
+        events.SetDisplayOnly(99, 99, false);
+    }
+
     /// <summary>전달은 visible만 제한하고 선택은 dead/void를 제외한다. Dispatch 성공 토큰과 Bubble raw 반환을 구별한다.</summary>
     [Fact]
     public void DispatchUsesItsOwnFlagsAndReturnContract()
