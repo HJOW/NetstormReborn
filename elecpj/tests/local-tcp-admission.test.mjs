@@ -37,6 +37,34 @@ function endpoint(t,server) {
 async function connect(t,{clientOffer=offer(),serverOffer=offer(),clientRules={},serverRules={},clientPolicy=true,serverPolicy=true,prepare=()=>{}}={}) { const server=endpoint(t,true),client=endpoint(t,false);prepare(client,server);if(serverPolicy)server.policy(serverOffer,serverRules);if(clientPolicy)client.policy(clientOffer,clientRules);const port=await choosePort();await server.owner.listen(port);assert.equal(await client.owner.connect('127.0.0.1',port,9,initial()),true);return{client,server,port}; }
 // 양쪽 실제 Poll/Flush만 프레임 사이에 진행한다.
 function cycle(pair) { pair.server.owner.poll();pair.client.owner.poll();pair.server.owner.flush();pair.client.owner.flush(); }
+// 같은 실제 두 끝의 IO 응답과 Raw Run을 각 순회 안에서 기다린다.
+async function cycleIo(pair) { await pair.server.owner.pollIoAsync(()=>0,()=>{});await pair.client.owner.pollIoAsync(()=>0,()=>{});await pair.server.owner.flushIoAsync(()=>{});await pair.client.owner.flushIoAsync(()=>{}); }
+
+test('실제 IO Poll의 MOD 합의는 Native1/초기63h 전에 끝나고 callback 직접 재진입도 한 번만 분배한다',async(t)=>{
+    const peer=offer();peer.seed=0;const pair=await connect(t,{clientOffer:peer,prepare:(client,server)=>{client.state.probe=server.state.probe=true;}}),{client,server}=pair;
+    await until(async()=>{await cycleIo(pair);return server.state.received===1;});for(const side of [client,server]){assert.equal(side.state.accepted,1);assert.equal(side.state.connects,1);assert.equal(side.state.rejected,0);assert.ok(side.state.nested>=2);assert.equal(side.ledger.read().nodes[0].nativeConnect,1n);assert.ok(side.state.trace.indexOf('admitted')<side.state.trace.indexOf('native1'));}
+    assert.equal(server.state.received,1);assert.equal(client.state.seed,12345);await cycleIo(pair);assert.equal(server.state.received,1);
+});
+
+test('실제 IO Poll의 다른 MOD 구성은 합의/Native1/초기 복제를 성공으로 만들지 않는다',async(t)=>{
+    const pair=await connect(t,{clientOffer:other(2),clientRules:{sendEmptyProfile:true}});await until(async()=>{await cycleIo(pair);return pair.client.state.rejected&&pair.server.state.rejected;});
+    for(const side of [pair.client,pair.server]){assert.equal(side.state.connects,0);assert.equal(side.state.received,0);assert.equal(side.state.closed,1);assert.equal(side.state.released,1);assert.equal(side.ledger.read().nodes[0].nativeConnect,0n);assert.equal(side.ledger.read().nodes[0].rejected,true);}
+});
+
+test('실제 IO Poll은 한 바이트씩 완료되는 MOD 제어도 한 노드당8회까지만 시도한다',async(t)=>{
+    let operations=0;const pair=await connect(t,{prepare:client=>{const connect=client.channel.beginConnect.bind(client.channel);client.channel.beginConnect=async(...args)=>{const device=await connect(...args),send=device.sendAsync.bind(device),receive=device.receiveAsync.bind(device);device.sendAsync=async bytes=>{operations++;return send(bytes.subarray(0,1));};device.receiveAsync=async bytes=>{operations++;return receive(bytes.subarray(0,1));};return device;};}});
+    await until(()=>pair.client.owner.status(9)===1);await pair.client.owner.pollIoAsync(()=>0,()=>{});assert.equal(operations,8);assert.equal(pair.client.state.connects,0);assert.equal(pair.client.state.accepted,0);assert.equal(pair.client.state.received,0);assert.equal(pair.client.ledger.read().nodes[0].nativeConnect,0n);
+});
+
+test('실제 IO Poll의 accepted 취소는 Native1/최초 복제 진입 전에 자기 노드만 닫는다',async(t)=>{
+    const pair=await connect(t,{prepare:client=>{client.state.closeOnAccept=true;}});await until(async()=>{await cycleIo(pair);return pair.client.state.closed===1;});
+    assert.equal(pair.client.state.accepted,1);assert.equal(pair.client.state.connects,0);assert.equal(pair.client.state.received,0);assert.equal(pair.client.state.released,1);assert.equal(pair.client.owner.registry.cleanup().buffers[9],0);assert.equal(pair.client.ledger.read().nodes[0].nativeConnect,0n);
+});
+
+test('실제 IO Poll의 offer 대기와 정확한 입장 제한은 Native 진입 없이 자기 최초 복제를 반납한다',async(t)=>{
+    const pair=await connect(t,{prepare:client=>{client.state.ready=false;}});await cycleIo(pair);assert.equal(pair.client.state.connects,0);assert.equal(pair.client.state.accepted,0);assert.ok(pair.client.owner.registry.cleanup().buffers[9]);
+    pair.client.state.ms=15000;await pair.client.owner.pollIoAsync(()=>null,()=>{});assert.equal(pair.client.state.connects,0);assert.equal(pair.client.state.rejected,1);assert.equal(pair.client.owner.lastModAdmissionError(),'modAdmissionTimeout');assert.equal(pair.client.owner.registry.cleanup().buffers[9],0);assert.equal(pair.client.state.closed,1);
+});
 
 test('실제 TCP 합의가 Native1/초기63h보다 먼저 완료되고 첫 seed/장부가 같은 세대로 유지된다',async(t)=>{
     const peer=offer();peer.seed=0;const pair=await connect(t,{clientOffer:peer}),{client,server}=pair;assert.equal(client.state.connects,0);assert.equal(client.owner.modAdmissionReady(9),false);assert.equal(client.owner.admissionStatus(9),0);assert.equal(client.owner.send(9,initial()),false);assert.ok(client.owner.registry.cleanup().buffers[9]);await until(()=>{cycle(pair);return server.state.received===1;});assert.equal(client.state.connects,1);assert.equal(server.state.connects,1);assert.equal(client.state.accepted,1);assert.equal(server.state.accepted,1);assert.equal(client.state.seed,12345);assert.equal(client.owner.modAdmissionReady(9),true);assert.equal(client.owner.admissionStatus(9),1);assert.equal(client.owner.registry.cleanup().buffers[9],0);assert.equal(client.state.trace[0],'admitted');assert.equal(server.state.trace[0],'admitted');const node=client.ledger.read().nodes[0];assert.equal(node.admissionRequired,true);assert.equal(node.admissionReady,true);assert.equal(node.nativeConnect,1n);assert.equal(node.connectPacketStored,1n);assert.equal(node.rejected,false);

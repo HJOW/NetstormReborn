@@ -29,6 +29,42 @@ async function pair(t) { const a=scene(t,true),b=scene(t,false),port=await choos
 // 같은 두 owner의 실제 Poll/Flush를 프레임 사이 진행한다.
 function cycle(s) { s.a.owner.poll();s.b.owner.poll();s.a.owner.flush();s.b.owner.flush(); }
 
+test('실제 IO Poll은 같은 호출에서 소켓을 수락하고 한 번 Native1 뒤 원래 BYTE를 분배한다',async(t)=>{
+    const ledger=new PacketExecutionLedger(),a=scene(t,true,null,ledger),b=scene(t,false,null,ledger),port=await choosePort(),received=[];await a.owner.listen(port);await b.owner.connect('127.0.0.1',port);
+    await a.owner.pollIoAsync(()=>0,()=>{});assert.ok(a.owner.hasConnection(-1));const node=a.owner.connection(-1);assert.equal(a.time.value,3);assert.equal(node.flags,4);a.owner.assignConnection(-1,1);a.players[180+0x50]=1;
+    await b.owner.pollIoAsync(()=>0,()=>{});assert.equal(b.time.value,3);assert.equal(b.owner.connection(9).flags,6);a.owner.dispatch.register(TYPE,(sender,current,bytes)=>received.push([sender,current===node,[...bytes]]));
+    const bytes=Uint8Array.of(1,TYPE,7,0,4,128,255);assert.equal(b.owner.send(9,bytes),true);await b.owner.flushIoAsync(()=>{});await until(async()=>{await a.owner.pollIoAsync(()=>0,()=>{});return received.length===1;});
+    assert.deepEqual(received,[[1,true,[...bytes]]]);assert.equal(b.owner.queuedBytes(),0);assert.ok(ledger.read().nodes.every(entry=>entry.nativeConnect===1n));await a.owner.pollIoAsync(()=>0,()=>{});assert.equal(received.length,1);
+});
+
+test('실제 accept 대기 중 Poll/반납은 거부하고 바뀐 소유자의 늦은 수락은 게시하지 않는다',async(t)=>{
+    const a=scene(t,true),b=scene(t),listen=a.channel.listenClient.bind(a.channel);let release,live=true;const gate=new Promise(resolve=>{release=resolve;}),guard=()=>{if(!live)throw new Error('교체한 실제 TCP owner');};
+    a.channel.listenClient=async(...args)=>{const device=await listen(...args),accept=device.acceptAsync.bind(device);device.acceptAsync=async()=>{await gate;return accept();};return device;};
+    const port=await choosePort();await a.owner.listen(port);await b.owner.connect('127.0.0.1',port);const pending=a.owner.pollIoAsync(()=>0,guard);
+    assert.throws(()=>a.owner.poll(),/중첩/u);assert.throws(()=>a.owner.dispose(),/반납 금지/u);await assert.rejects(a.owner.flushIoAsync(guard),/중첩/u);live=false;release();await assert.rejects(pending,/교체한 실제 TCP owner/u);
+    assert.equal(a.owner.registry.cleanup().pendingCount.value,0);assert.equal(a.time.value,0);await until(async()=>{await b.owner.pollIoAsync(()=>0,()=>{});return b.owner.connection(9)===null;});
+});
+
+test('실제 수신 완료 대기 중 명시한 Node 닫기는 응답을 분배하지 않고 한 번만 반납한다',async(t)=>{
+    const a=scene(t,true),b=scene(t),listen=a.channel.listenClient.bind(a.channel);let release,entered=false;const gate=new Promise(resolve=>{release=resolve;});
+    a.channel.listenClient=async(...args)=>{const device=await listen(...args),accept=device.acceptAsync.bind(device);device.acceptAsync=async()=>{const result=await accept();if(result.result===1){const receive=result.device.receiveAsync.bind(result.device);result.device.receiveAsync=async output=>{entered=true;await gate;return receive(output);};}return result;};return device;};
+    const port=await choosePort();await a.owner.listen(port);await b.owner.connect('127.0.0.1',port);const pending=a.owner.pollIoAsync(()=>0,()=>{});await until(()=>entered);a.owner.close(-1);release();assert.equal(await pending,0);assert.equal(a.owner.hasConnection(-1),false);
+    assert.equal(a.events.filter(row=>row[1]==='close').length,1);assert.equal(a.events.filter(row=>row[1]==='release').length,1);assert.equal(a.events.filter(row=>row[1]==='terminate').length,0);
+});
+
+test('실제 IO Poll의 비동기 소유자 검사/상태 조회 누락은 소켓 효과 전에 거부한다',async(t)=>{
+    const s=scene(t);await assert.rejects(s.owner.pollIoAsync(null,()=>{}),/상태 조회/u);await assert.rejects(s.owner.pollIoAsync(()=>0,async()=>{}),/검사는 동기/u);await assert.rejects(s.owner.flushIoAsync(async()=>{}),/검사는 동기/u);assert.equal(s.time.value,0);assert.equal(s.owner.registry.cleanup().pendingCount.value,0);
+});
+
+test('실제 IO Poll의 지연 FIFO는 보류 Raw Run과 같은 주소/depth를 유지한 뒤 다음 F로 진행한다',async(t)=>{
+    const s=await pair(t),globals=new PacketDelayGlobals(),seen=[];let wall=0,pending=null,release;const task=new Promise(resolve=>{release=resolve;});globals.wall=()=>wall;globals.random=()=>0;s.a.owner.rebindHooks({...s.a.hooks,delay:globals});
+    s.a.owner.dispatch.registerCanonicalDirect(TYPE,0x49cb50,(_sender,node,bytes)=>{seen.push(bytes[4]);assert.equal(node,s.pending);assert.equal(node.depth,1);if(bytes[4]===1)pending=task;});
+    for(const value of [1,2])s.b.owner.send(9,Uint8Array.of(1,TYPE,5,0,value)); // 실제 두 프레임을 같은 장치로 전달하고 원래 F 큐가 게시한다.
+    await s.b.owner.flushIoAsync(()=>{});await until(async()=>{await s.a.owner.pollIoAsync(()=>pending,()=>{});return s.pending.delayQueue?.pending()===2;});assert.deepEqual(seen,[]);wall=1;
+    const pumping=s.a.owner.pollIoAsync(()=>pending,()=>{});await until(()=>seen.length===1);assert.equal(s.pending.depth,1);assert.equal(s.pending.delayQueue.pending(),2);assert.throws(()=>s.a.owner.dispose(),/반납 금지/u);
+    pending=null;release();await pumping;assert.deepEqual(seen,[1,2]);assert.equal(s.pending.depth,0);assert.equal(s.pending.delayQueue.pending(),0);
+});
+
 test('TCP owner 생성/실제 접속·pending 재배치는 Player 성공 값을 쓰지 않고 같은 물리/token을 유지한다',async(t)=>{const fresh=scene(t);assert.equal(fresh.time.value,0);assert.equal(fresh.owner.registry.cleanup().pendingCount.value,0);assert.equal(fresh.owner.isListening(),false);const s=await pair(t);assert.equal(s.b.owner.connection(9),s.before);assert.equal(s.before.flags,6);assert.equal(s.a.owner.registry.cleanup().pendingCount.value,0);assert.equal(s.a.owner.connection(-1),null);assert.equal(s.pending.flags,6);assert.equal(s.pending.sender,1);assert.equal(s.pending.address[0],2);assert.equal(s.pending.address[16],16);assert.ok(s.a.owner.ownsConnection(s.pending));assert.equal(s.a.owner.ownsConnection(s.before),false);assert.ok(s.b.players.every((value)=>value===0));assert.equal(s.a.owner.listeningPort(),s.port);});
 
 test('TCP 실제 Byte 왕복은 현재 observer/기록/수신기를 같은 Registry/Node로 한 번 실행한다',async(t)=>{const s=await pair(t),received=[];s.b.owner.dispatch.observePacket(TYPE,(bytes,sending)=>{s.b.events.push(['observer',sending]);if(sending)bytes[4]=0xaa;});s.a.owner.dispatch.observePacket(TYPE,(bytes,sending)=>{s.a.events.push(['observer',sending]);});s.a.owner.dispatch.register(TYPE,(sender,node,bytes)=>received.push({sender,same:node===s.pending,bytes:[...bytes]}));const packet=Uint8Array.of(1,TYPE,7,0,0,128,255);assert.equal(s.b.owner.sendMutable(9,packet),true);assert.equal(packet[4],0xaa);await until(()=>{cycle(s);return received.length===1;});assert.deepEqual(received,[{sender:1,same:true,bytes:[1,TYPE,7,0,170,128,255]}]);assert.equal(s.b.events.filter((row)=>row[1]==='sent'&&row[3]?.[1]===TYPE).length,1);assert.equal(s.a.events.filter((row)=>row[0]==='observer'&&row[1]===0).length,1);assert.equal(s.b.owner.queuedBytes(),0);const reply=[];s.b.owner.dispatch.register(TYPE,(sender,node,bytes)=>reply.push([sender,node===s.before,[...bytes]]));assert.equal(s.a.owner.send(1,Uint8Array.of(1,TYPE,5,0,9)),true);await until(()=>{cycle(s);return reply.length===1;});assert.deepEqual(reply,[[9,true,[1,TYPE,5,0,9]]]);});

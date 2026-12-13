@@ -1,6 +1,7 @@
 // LocalTcpTransport.cpp의 현재 노드/Registry·observer·부분 frame·수명 순서를 브라우저 LAN 장치에 연결한다.
 // 사용: 실제 Player9/현재 server/다섯 hook과 LanSocketPort를 빌린다. listen/connect와 메타 pollAsync는 await, 기존 poll/send는 동기 계약이다.
 // pollAsync는 같은 FIFO 배송·현재 Node·원문 ID 순회를 실제 Raw Run 완료까지 보유한다.
+// pollIoAsync/flushIoAsync는 보호 장치 IO 응답도 기다린다. pendingState는 현재 Raw Run의 Promise/null을 반환하고 assertCurrent는 동기 소유자 검사다.
 import {ModLanAdmission,modAdmissionRules,MOD_ADMISSION_TIMEOUT} from './mod-lan-admission.js';
 import {SocketPacketDispatch} from './socket-packet-dispatch.js';
 import {preparePacketDelay} from './raw-packet-delay.js';
@@ -72,6 +73,41 @@ export class LocalTcpTransport {
             }
         }catch(error){console.error('MOD TCP admission',error);this.#rejectAdmission(node,'modAdmissionLocalError');}return false;
     }
+    // 같은 최대8회 제어 IO를 실제 응답으로 진행하며 새 게임 프레임이나 Native 성공을 만들지 않는다.
+    async #completeAdmissionIo(node,assertCurrent) {
+        if(node.admissionDone)return true;
+        try{assertDeliveryOwner(assertCurrent);const now=this.#admissionMilliseconds(node);if(this.#admissionExpired(node,now)){this.#rejectAdmission(node,'modAdmissionTimeout','',10060);return false;}
+            if(!node.admission){const offer=node.admissionPolicy.offer(node.incoming);assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED)||offer==null)return false;const rules=node.admissionPolicy.rulesFor?node.admissionPolicy.rulesFor(node.incoming):node.admissionPolicy.rules;assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED))return false;node.admission=new ModLanAdmission(node.incoming,offer,rules,node.admissionStarted);}
+            for(let step=0;step<=8;step++){ // 여덟 번째 실제 응답 뒤 Ready/Failed만 소비하며 아홉 번째 IO는 하지 않는다.
+                assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED))return false;
+                node.admission.tick(this.#admissionMilliseconds(node));if(node.admission.failed()){const failure=node.admission.failure();this.#rejectAdmission(node,failure.code,failure.id);return false;}
+                if(node.admission.ready()){const accepted=node.admission.accepted();node.wire.appendInput(node.admission.takeNativePrefix());node.admissionDone=true;node.connection.execution.ready();node.admissionPolicy.accepted?.(node.incoming,accepted);assertDeliveryOwner(assertCurrent);return!node.retired&&!(node.connection.flags&CLOSED);}if(step===8)return false;
+                const outgoing=node.admission.outgoing();
+                if(outgoing.length){
+                    if(typeof node.device.sendAsync!=='function')throw new TypeError('MOD 실제 비동기 송신 장치 누락');const count=await node.device.sendAsync(outgoing);assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED))return false;
+                    if(count<=0){const error=node.device.lastError();if(error===10035)return false;this.#rejectAdmission(node,'modAdmissionIoError','',count===0?10054:error);return false;}node.admission.sent(count);
+                }else{
+                    const wanted=node.admission.wanted();if(!wanted)return false;if(typeof node.device.receiveAsync!=='function')throw new TypeError('MOD 실제 비동기 수신 장치 누락');const bytes=new Uint8Array(Math.min(wanted,4096)),count=await node.device.receiveAsync(bytes);assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED))return false;
+                    if(count<0){const error=node.device.lastError();this.#rejectAdmission(node,error?'modAdmissionIoError':'modAdmissionClosed','',error);return false;}if(!count)return false;node.admission.received(bytes.subarray(0,count));
+                }
+            }
+        }catch(error){assertDeliveryOwner(assertCurrent);console.error('MOD TCP admission',error);this.#rejectAdmission(node,'modAdmissionLocalError');}return false;
+    }
+    // 보호 채널의 실제 상태 응답을 기다리고 원문 준비 음수의 같은 소켓/오류만 반납한다.
+    async #readinessIo(node,assertCurrent) {
+        assertDeliveryOwner(assertCurrent);if(node.retired||!node.device.isOpen())return 0;const status=await node.device.pollStatus();assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED))return 0;
+        if(status<0){node.error=this.#lastError=node.device.lastError();this.#closeSocket(node);}return status;
+    }
+    // 같은 노드의 입장 대여를 await 동안 유지하고 합의가 끝난 뒤 한 번만 Native1을 분배한다.
+    async #completeIo(node,assertCurrent) {
+        assertDeliveryOwner(assertCurrent);if(node.admissionPolicy&&node.connectionDepth)return false;node.connectionDepth++;
+        try{if(node.retired||(node.connection.flags&CLOSED))return false;if(node.failure)throw node.failure;if(!node.device.isOpen()){this.#fail(node,node.device.lastError());return false;}
+            if(node.admissionPolicy&&!node.admissionDone&&this.#admissionExpired(node,this.#admissionMilliseconds(node))){this.#rejectAdmission(node,'modAdmissionTimeout','',10060);return false;}
+            if(node.connecting){const ready=await this.#readinessIo(node,assertCurrent);assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED))return false;if(ready<0){this.#fail(node,node.device.lastError());return false;}if(!ready)return false;node.connecting=false;node.connected=true;}
+            if(!await this.#completeAdmissionIo(node,assertCurrent))return false;assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED))return false;
+            if(!node.notified){node.notified=true;node.connection.flags&=~CONNECTING;this.#notify(node,1);}return!node.retired&&!(node.connection.flags&CLOSED);
+        }finally{node.connectionDepth--;}
+    }
     // 같은 callback의 동기 대여 동안 Poll/물리 수거 재진입을 막는다.
     #call(body) { this.#active++;try{return body();}finally{this.#active--;} }
     // 현재 자기 할당만 찾아 다른 전송 노드/이전 token을 Source 정체성으로 대신하지 않는다.
@@ -139,8 +175,21 @@ export class LocalTcpTransport {
     }
     // FIFO 이후의 실제 현재 Node/부분 wire 처리는 두 Poll 진입점이 공유한다.
     #receiveAfterDelay(node) {
-        if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult();}if(!this.#complete(node))return transportPollResult();node.wire.drain();if(node.retired||(node.connection.flags&CLOSED)||node.device.hasPendingWrite())return transportPollResult();const frame=node.wire.receive();if(!frame)return transportPollResult();node.version=frame[0];if(frame[1]===0x7f||frame[1]===0x80)return transportPollResult(true,true);if(!this.dispatch.validate(frame))return transportPollResult(true,false);
+        if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult();}if(!this.#complete(node))return transportPollResult();node.wire.drain();if(node.retired||(node.connection.flags&CLOSED)||node.device.hasPendingWrite())return transportPollResult();return this.#dispatchReceived(node,node.wire.receive());
+    }
+    // 동기/실제 IO 대기 경로가 같은 검증·observer·pin·현재 노드와 분배 효과를 공유한다.
+    #dispatchReceived(node,frame) {
+        if(!frame)return transportPollResult();node.version=frame[0];if(frame[1]===0x7f||frame[1]===0x80)return transportPollResult(true,true);if(!this.dispatch.validate(frame))return transportPollResult(true,false);
         const registration=this.dispatch.registration(frame[1]).clone(),pin=registration.pin();try{if(frame[1]!==4)registration.notifyObserver(frame,0);if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult(true,false);}return transportPollResult(true,this.#dispatcher.dispatchFrame(node.connection,frame)&&!node.retired);}finally{pin.release();}
+    }
+    // 현재 실제 ID에서 고른 한 노드를 await 동안 보유하며 FIFO→입장→wire→분배 순서를 지킨다.
+    async #receiveIoOne(id,pendingState,assertCurrent) {
+        assertDeliveryOwner(assertCurrent);const node=this.#current(id);if(!node)return transportPollResult();preparePacketDelay(node.connection,this.#hooks.delay);
+        if(node.connection.delayQueue){await node.connection.delayQueue.pumpAsync(node.connection,pendingState,assertCurrent);assertDeliveryOwner(assertCurrent);}
+        if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult();}if(!await this.#completeIo(node,assertCurrent))return transportPollResult();assertDeliveryOwner(assertCurrent);
+        await node.wire.drainAsync(assertCurrent);assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED)||node.device.hasPendingWrite())return transportPollResult();
+        const frame=await node.wire.receiveAsync(assertCurrent);assertDeliveryOwner(assertCurrent);if(node.retired||(node.connection.flags&CLOSED))return transportPollResult();const result=this.#dispatchReceived(node,frame);
+        assertDeliveryOwner(assertCurrent);await node.wire.drainAsync(assertCurrent);assertDeliveryOwner(assertCurrent);return result;
     }
     // source Player/현재 칸→observer→다시 현재 칸→선언 길이→실제 복사 순서를 지킨다.
     #sendPacket(destination,packet,writable,direct=null) {
@@ -160,6 +209,13 @@ export class LocalTcpTransport {
     flush() { return this.#call(()=>{for(let id=0;id<22;id++)this.flushOne(id);}); } // 원문 현재 칸별 FlushOne을 호출한다.
     // 선택한 실제 정상 Node만 집합 확정/부분 송신한다.
     flushOne(id) { if(!Number.isInteger(id)||id<0||id>=22)throw new RangeError('TCP flush 정상22 범위');this.#call(()=>{const node=this.#current(id);if(node){node.wire.finalize();node.wire.drain();}}); }
+    // 실제 정상22칸의 확정/송신을 같은 순서로 기다리고 이전 Node의 응답을 다음 칸에 적용하지 않는다.
+    async flushIoAsync(assertCurrent) {
+        assertDeliveryOwner(assertCurrent);if(this.#disposed||this.#polling||this.#active)throw new Error('TCP 실제 IO flush 중첩/반납 owner');this.#active++;
+        try{for(let id=0;id<22;id++){ // 각 현재 슬롯은 그 차례에 한 번만 선택한다.
+            assertDeliveryOwner(assertCurrent);const node=this.#current(id);if(!node)continue;node.wire.finalize();await node.wire.drainAsync(assertCurrent);assertDeliveryOwner(assertCurrent);
+        }}finally{this.#active--;}
+    }
     // 이전 callback의 closed/depth0만 정리하고 Poll 중첩/대여 중 수거를 막는다.
     beginPoll() { if(this.#disposed||this.#polling||this.#active)throw new Error('TCP Poll 중첩/반납 owner');this.#polling=true;try{for(const node of this.#nodes)this.#closeReady(node);}catch(error){this.#polling=false;throw error;} } // 이전 실제 Node를 같은 순서로 확인한다.
     // 실제 host 수락 결과가 있는 경우에만 현재 첫 pending에 공개한다.
@@ -189,6 +245,25 @@ export class LocalTcpTransport {
             for(let id=0;id<22;id++) { for(;;) { const result=await this.#receiveOneAsync(id,pendingState,assertCurrent);if(result.consumed)count++;if(!result.again)break; } }
             return count;
         } finally { this.endPoll(); }
+    }
+    // 원문 listener 수락의 실제 응답을 같은 Poll에서 기다리며 늦은 수락은 새 세대에 게시하지 않는다.
+    async #acceptPendingIo(assertCurrent) {
+        if(!this.#polling)throw new Error('TCP 실제 accept Poll 대여 필요');const listener=this.#listener;if(!listener)return;
+        while(this.#registry.canAccept()){ // 현재31 pending 관문과 실제 준비0을 매 응답 뒤 다시 읽는다.
+            assertDeliveryOwner(assertCurrent);if(typeof listener.acceptAsync!=='function')throw new TypeError('TCP 실제 비동기 수락 장치 누락');const result=await listener.acceptAsync();
+            try{assertDeliveryOwner(assertCurrent);}catch(error){if(result.result===1)this.#trackClose(result.device.close());throw error;}
+            if(listener!==this.#listener||this.#disposed||!this.#registry.canAccept()){if(result.result===1)this.#trackClose(result.device.close());return;}if(result.result!==1)return;
+            const address=result.device.peerAddress();address.fill(0,16);address[16]=0x10;this.#adopt(result.device,-1,false,false,address);
+        }
+    }
+    // 실제 OS 응답과 Raw Run을 같은 pending한번/정상again 순회에서 기다린다. 기존 두 Poll 계약은 보존한다.
+    async pollIoAsync(pendingState,assertCurrent) {
+        if(typeof pendingState!=='function')throw new TypeError('TCP 실제 IO Poll의 현재 상태 조회 필요');assertDeliveryOwner(assertCurrent);this.beginPoll();this.#active++;let count=0;
+        try{await this.#acceptPendingIo(assertCurrent);assertDeliveryOwner(assertCurrent);
+            for(let id=-1;id>-32;id--){const result=await this.#receiveIoOne(id,pendingState,assertCurrent);if(result.consumed)count++;} // pending은 같은 현재 ID를 한 번만 처리한다.
+            for(let id=0;id<22;id++){for(;;){const result=await this.#receiveIoOne(id,pendingState,assertCurrent);if(result.consumed)count++;if(!result.again)break;}} // 정상 칸은 실제 again이 끝나야 다음 칸으로 간다.
+            return count;
+        }finally{this.#active--;this.endPoll();}
     }
     // 자기 현재 ID만 closed로 표시하며 borrowed depth의 실제 반납은 미룬다.
     close(id) { const node=this.#current(id);if(node){node.connection.flags|=CLOSED;this.#closeReady(node);} }
