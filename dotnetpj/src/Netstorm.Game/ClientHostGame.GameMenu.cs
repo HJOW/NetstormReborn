@@ -30,7 +30,7 @@ public sealed partial class ClientHostGame
     /// <summary>현재 controlled 스택에 같은 실제 세션의 개별 참가자 하위를 작성한다.</summary>
     /// <param name="subscriber">하위를 작성할 현재 구독자다.</param>
     /// <returns>완성된 controlled 자식 메뉴 토큰이다.</returns>
-    /// <remarks>주소 파서와 현재 메타 40행은 아직 연결되지 않아 해당 갈래에서 명시 실패한다.</remarks>
+    /// <remarks>주소는 외부 DNS 호출 없이 해석한다. 현재 메타 40행은 아직 연결되지 않아 해당 갈래에서 명시 실패한다.</remarks>
     public uint BuildNativePlayerMenu(uint subscriber)
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("참가자 메뉴의 현재 실제 Session 없음");
@@ -44,7 +44,7 @@ public sealed partial class ClientHostGame
             AllowOffer = () => session.BattleOptions[11] != 0,
             AllowBreak = () => session.BattleOptions[12] != 0,
             Ignored = _chatWindowGlobals.Ignored.Contains, Whispered = NativePlayerWhispered,
-            ParseAddress = (_, _) => throw new InvalidOperationException("참가자 메뉴의 실제 주소 파서 미연결"),
+            ParseAddress = (text, port) => _ = ClientPlayerMenuAddress.Parse(text, unchecked((int)port)),
             Reliability = _ => throw new InvalidOperationException("참가자 메뉴의 실제 메타 신뢰도 미연결"),
             Assertion = kind => ErrorLog.Note("참가자 메뉴 원본 진단: " + kind)
         };
