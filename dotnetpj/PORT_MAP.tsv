@@ -3110,4 +3110,5 @@ cpppj/src/client/RawCampaignTutorialOneBindings.cpp	Netstorm.Client/Mission/Miss
 cpppj/src/client/RawCampaignTutorialOneBindings.cpp	Netstorm.Client/Mission/MissionTellAt.cs	29d4682f8128dc221b791e2c107f6075f3d0d8bc	session
 cpppj/src/client/RawCampaignMissionStartBindings.cpp	Netstorm.Client/Mission/MissionTimeSchedule.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	session
 cpppj/src/o/RawTutorialOne.cpp	Netstorm.Core/Simulation/TutorialOne.cs	c3a294ed320e6624b1cf55d68b2efae24b157d84	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.TutorialOne.cs	bd0661f36702d785b4f35845b01dded6f750f37a	session
 cpppj/src/client/RawCampaignTutorialOneBindings.h	Netstorm.Client/Mission/MissionTutorialFrame.cs	29d4682f8128dc221b791e2c107f6075f3d0d8bc	session
