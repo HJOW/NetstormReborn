@@ -16,10 +16,11 @@ const require = createRequire(import.meta.url), { SavedStateFile } = require('..
     { LanSocketSession } = require('../main/lan-socket-session.js'), { parse } = require('../../webpj/node_modules/acorn');
 
 // scope.after는 실제 Client→보호 파일→자산을 생성 역순으로 반납한다. 선택되지 않은 전송 장치는 호출 지점에서 거부한다.
-export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay = null, crtReplay = null, startupStateCheck = 0 } = {}) {
+export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay = null, crtReplay = null, stateAllocationReplay = null, startupStateCheck = 0 } = {}) {
     if (ports && (ports.length !== 4 || new Set(ports).size !== 4 || ports.some(port => !Number.isInteger(port) || port < 1 || port > 65535))) throw new TypeError('C++ 재생의 실제 대기실/세 게임 포트 필요');
     if (socketReplay !== null && typeof socketReplay !== 'function') throw new TypeError('C++ 실제 소켓 재생 결속 함수 필요');
     if (crtReplay !== null && typeof crtReplay !== 'function') throw new TypeError('C++ 실제 CRT 재생 결속 함수 필요');
+    if (stateAllocationReplay !== null && typeof stateAllocationReplay !== 'function') throw new TypeError('C++ 실제 State 할당 입력 결속 함수 필요');
     const io = editorFileIpcScene(scope), saved = new SavedStateFile(io.metadataRoot); scope.after(() => saved.dispose());
     const sessions = []; let application = null; // 각 보호 포트와 실제 OS 세션은 현재 앱만 소유하고 Client 뒤에 반납한다.
     scope.after(() => Promise.all(sessions.map(session => session.dispose())));
@@ -40,6 +41,20 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
         // 실제 자산 뒤 네트워크 owner를 만들고 같은 Native 부모를 설치한다.
         prepareAssets(app, tape) {
             if (crtReplay) { const device = crtReplay({ app, tape, client }); if (!device || device.then || typeof device.clock !== 'function') throw new TypeError('C++ CRT 장치의 실제 동기 반환 필요'); readCrt = () => device.clock(); }
+            let restoreStateAllocation = null; // 접두 뒤 정리는 원래 제품의 입력 장치로 돌린다.
+            if (stateAllocationReplay) {
+                const device = stateAllocationReplay({ app, tape, client }), original = app._campaignGameplayServices; // 결과 State가 아닌 기존 할당 입력 장치만 빌린다.
+                if (!device || device.then || typeof device.fill !== 'function') throw new TypeError('C++ State 할당의 실제 동기 장치 필요');
+                let active = true; // 이미 생성된 Session의 입력 closure도 접두 반납 뒤 원래 장치를 사용한다.
+                app._campaignGameplayServices = (...args) => {
+                    const services = original.apply(app, args); // 나머지 파일/월드/게임 장치는 원래 제품 부모가 구성한다.
+                    if (typeof services.templateStateBytes !== 'function') throw new Error('C++ State 할당의 기존 제품 입력 장치 누락');
+                    const fallback = services.templateStateBytes; // 같은 제품 입력 장치를 Session 수명 동안 보관한다.
+                    services.templateStateBytes = bytes => active ? device.fill(bytes, 1, 0xffffffff) : fallback(bytes); // 관측한 Session site1의 실제 입력만 초기화 전에 공급한다.
+                    return services;
+                };
+                restoreStateAllocation = () => { active = false; app._campaignGameplayServices = original; }; // 같은 함수 정체성과 기존 Session의 입력까지 복구한다.
+            }
             state = attachCppRuntimeNativeScene(scope, app, client, { io, saved, startupStateCheck, prepareClient(current) {
                 attachMenuButtonDocument(current);
                 if (ports) { current._gameData.setInt('lanLobbyPort', ports[0]); current._gameData.setInt('gameServerPort', ports[client.owner]); current._gameData.set('lanServerAddress', '127.0.0.1'); } // 수집 CLI의 같은 초기 설정이며 최종 cfg/장기 전역을 대입하지 않는다.
@@ -57,6 +72,7 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
                     dispose: () => current.platform.extensions.invoke('client.dispose', unused, current) };
             } });
             if (crtReplay) scope.after(() => { readCrt = () => Math.trunc(performance.now()); }); // prefix 밖 정리는 CRT 기록을 소비하지 않고 원래 장치를 사용한다.
+            if (restoreStateAllocation) scope.after(restoreStateAllocation); // Native 반납 전에 실제 기록 장치 대여를 끝낸다.
             if (socketReplay) scope.after(() => replayOwner?.abort()); // 접두 정리에서는 Client보다 먼저 기록 장치를 중단하며 후반 IO 완료로 세지 않는다.
         },
         // 설치한 같은 Native 상태 분배기를 빌린다.

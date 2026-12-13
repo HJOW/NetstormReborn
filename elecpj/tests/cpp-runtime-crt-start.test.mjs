@@ -7,6 +7,7 @@ import { cppRuntimeLanScene } from './cpp-runtime-lan-support.mjs';
 import { MULTIPLAYER_CONNECT } from '../src/editor/netstorm-multiplayer-fort-ui.js';
 import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';
 import {CppCrtClockTapeSource} from '../tools/cpp-crt-clock-table.mjs'; // 실제 CRT 입력은 게임 시각과 독립된 공급원에 결속한다.
+import {CppStateAllocationTapeSource} from '../tools/cpp-state-allocation-table.mjs'; // 빈 State의 실제 할당 입력만 기존 제품 장치에 공급한다.
 import { CppSocketTapeSource } from '../tools/cpp-socket-tape-source.mjs';
 import { CppSocketReplayDevices } from '../tools/cpp-socket-replay-devices.mjs';
 import { queueCommittedText } from '../../webpj/www/core/display-text-input.js';
@@ -16,10 +17,6 @@ import { planCppLanFrameOrder } from '../tools/cpp-lan-frame-order.mjs'; // 실�
 import { replayCppRuntimeTitle } from '../tools/cpp-runtime-title-replay.mjs';
 import { replayCppRuntimeMenuFrame, replayCppRuntimeFortFrame, replayCppRuntimeLanWaitingFrame } from '../tools/cpp-runtime-menu-frame.mjs';
 
-// 새 E2233의 부팅 전 setup/CLI·환경에서 읽은 실제 초기 값을 사용한다. 최종 cfg/checkpoint나 옛 실행 값을 섞지 않는다.
-const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2233', import.meta.url)));
-const actions = {clients:input.clients}; // 같은 실행의 실제 문자/확인 동작 프레임이다.
-
 // 실제 공유 프레임·난수·Native 상태를 해당 C++ 경계와 비교한다. 기록 위치를 맞추려고 시각을 읽지 않는다.
 function assertBoundary(app, tape, row) {
     const frame = app._gameClock.time(), state = app._clientLocal.state();
@@ -28,13 +25,17 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 LAN 앱은 별도 CRT 입력과 집합 지연을 공유해 Peer929까지 C++ 경계와 같다', async () => {
+// 각 독립 실행의 부팅/IO/CRT·할당 입력을 섞지 않고 같은 실제 부모로 각각 재생한다.
+for (const capture of ['e2233', 'e2238']) {
+const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-' + capture, import.meta.url)));
+const actions = {clients:input.clients}; // 같은 실행의 실제 문자/확인 동작 프레임이다.
+test('실제 세 LAN 앱의 독립 입력 ' + capture + '는 연속 프레임/Ready의 C++ 경계와 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
-            const clients = [], replays = new Map(), crtReplays = new Map(); // 실제 세 앱과 각자의 공급원/Native 부모를 함께 살려 역할이 바뀌어도 시계를 재결속하지 않는다.
+            const clients = [], replays = new Map(), crtReplays = new Map(), allocationReplays = new Map(); // 같은 역할의 시계/할당 입력과 Native 부모 수명이다.
             for (const client of input.clients) {
-                let phase = 0; const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports, startupStateCheck: client.startup.startupStateCheck, crtReplay({app,tape}) { const source=new CppCrtClockTapeSource(client.crtClock,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));crtReplays.set(client.role,source);return source; }, socketReplay(channel, { app, tape }) { const source = new CppSocketTapeSource(client.socketTable, () => ({ frame: app._gameClock.time().number, phase, offset: tape.position().consumed })), replay = new CppSocketReplayDevices(source); replay.bind(channel); replays.set(client.role,{source,replay}); return replay; } });
+                let phase = 0; const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports, startupStateCheck: client.startup.startupStateCheck, stateAllocationReplay: client.stateAllocation ? ({app,tape}) => { const source = new CppStateAllocationTapeSource(client.stateAllocation,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));allocationReplays.set(client.role,source);return source; } : null, crtReplay({app,tape}) { const source=new CppCrtClockTapeSource(client.crtClock,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));crtReplays.set(client.role,source);return source; }, socketReplay(channel, { app, tape }) { const source = new CppSocketTapeSource(client.socketTable, () => ({ frame: app._gameClock.time().number, phase, offset: tape.position().consumed })), replay = new CppSocketReplayDevices(source); replay.bind(channel); replays.set(client.role,{source,replay}); return replay; } });
                 const result = await scope.start(client, {
                     createApp: scene.createApp, prepareAssets: scene.prepareAssets,
                     afterCapture(app, tape) { const boundary = tape.frameBoundary.bind(tape); tape.frameBoundary = value => { boundary(value); phase = value; }; assertBoundary(app, tape, client.frameTable.rows[0]); assert.equal(app._clientGameplay.gameServerPort().value, input.result.ports[client.owner]); return { app, tape, state: scene.state(), network: scene.network(), openedSessions: scene.openedSessions }; },
@@ -124,14 +125,18 @@ test('실제 세 LAN 앱은 별도 CRT 입력과 집합 지연을 공유해 Peer
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'peer', stopFrame: 929 }); // Peer923 실제 집합 수신의 CRT를 대조하고 다음 Ready/Host1726 송신 앞까지 진행한다.
-            assert.equal(plan.jobs.length,2606);
+            const stopFrame = capture === 'e2233' ? 929 : 983, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'peer', stopFrame }); // 옛 접두와 새 세 Ready 완료까지의 각 실제 범위다.
+            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : 2667);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
             }
             assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 1]); assert.equal(clients[0].app._clientLocal.state().phase[0],14); assert.equal(clients[0].app._campaignWorld.connecting,false);
-            assert.equal(clients[1].app._gameClock.time().number,930); assert.equal(clients[1].app._clientLocal.state().phase[0],10); // 같은 실제 참가자는 다음 Ready 프레임 캡처를 끝냈으며 입력은 아직 소비하지 않았다.
+            assert.equal(clients[1].app._gameClock.time().number,stopFrame+1);
+            if (capture === 'e2233') assert.equal(clients[1].app._clientLocal.state().phase[0],10); // 옛 실행은 다음 Ready 입력 전까지의 증거만 유지한다.
+            else for (const current of clients) { // 새 실행은 세 역할 모두 실제 완료하며 할당 입력도 완전 소비한다.
+                assert.equal(current.app._clientLocal.state().phase[0],14);assert.equal(current.app._campaignWorld.connecting,false);allocationReplays.get(current.client.role).assertComplete();
+            }
             
             for (const current of clients) { // 선택한 완료 프레임의 API/CRT를 소비하고 이후 프레임은 미소비로 남긴다.
                 const {source}=replays.get(current.client.role),frame=current.app._gameClock.time().number,wanted=current.client.socketTable.rows.filter(row=>row.frame<frame).length;
@@ -143,4 +148,5 @@ test('실제 세 LAN 앱은 별도 CRT 입력과 집합 지연을 공유해 Peer
         for (const cleanup of cleanups.reverse()) await cleanup();
     }
 });
+}
 
