@@ -7,6 +7,9 @@
 #include <fstream>
 #include <limits>
 #include <stdexcept>
+#ifdef LAN_SCENE_TITLE_CALLERS
+#include "observed-title-callers.h" // 선택한 검사 빌드만 첫 제목의 후반 호출자를 읽는다.
+#endif
 
 namespace netstorm::client { // 원래 제품 함수는 검사 빌드 사본에서 이름만 달리 링크한다.
 std::uint32_t ObservedRealClientMilliseconds(); // 원래 OS/고정 시각 몸체를 그대로 실행한다.
@@ -55,11 +58,23 @@ public:
 TimeTape& Tape() { static TimeTape tape;return tape; }
 }
 // 원래 함수가 한 번 반환한 결과만 기록하며 다시 OS 시계를 조회하지 않는다.
-std::uint32_t ClientMilliseconds() { const auto value=ObservedRealClientMilliseconds();Tape().Record(1,value);return value; }
+std::uint32_t ClientMilliseconds() { const auto value=ObservedRealClientMilliseconds();Tape().Record(1,value);
+#ifdef LAN_SCENE_TITLE_CALLERS
+    RecordObservedTitleCaller(1,value,Tape().Calls()); // 같은 반환값·관측 위치의 스택만 추가로 읽는다.
+#endif
+    return value; }
 // 오류는 원래 몸체에서 그대로 전파하고 유효한 time32 반환만 기록한다.
-std::int32_t ClientUnixSeconds() { const auto value=ObservedRealClientUnixSeconds();Tape().Record(2,static_cast<std::uint32_t>(value));return value; }
+std::int32_t ClientUnixSeconds() { const auto value=ObservedRealClientUnixSeconds();Tape().Record(2,static_cast<std::uint32_t>(value));
+#ifdef LAN_SCENE_TITLE_CALLERS
+    RecordObservedTitleCaller(2,static_cast<std::uint32_t>(value),Tape().Calls()); // 재시드 조회도 실제 선택된 경우에만 읽는다.
+#endif
+    return value; }
 // 꺼진 고정 시각의 no-op도 실제 프레임 경계로 기록하고 가상 시각 전진을 추가하지 않는다.
-void AdvanceFixedClientTime() { ObservedRealAdvanceFixedClientTime();Tape().Record(3,0); }
+void AdvanceFixedClientTime() { ObservedRealAdvanceFixedClientTime();Tape().Record(3,0);
+#ifdef LAN_SCENE_TITLE_CALLERS
+    RecordObservedTitleCaller(3,0,Tape().Calls()); // 메시지 펌프의 no-op도 실제 호출자로 구별한다.
+#endif
+}
 // 선택된 실제 프레임 경계를4번 사건으로 기록하고 같은 위치를 별도 프레임 표에 제공한다.
 std::uint64_t RecordObservedFrameBoundary(std::uint32_t phase) { Tape().Record(4,phase);return Tape().Calls(); }
 }

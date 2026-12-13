@@ -3293,3 +3293,5 @@ elecpj/tests/fixtures/cpp-lan-packets-e2194/*.json text eol=lf
 # 자연 저장 주기 뒤의 C++ checkpoint와 복구 기록 바이트를 보존한다.
 elecpj/tests/fixtures/cpp-lan-checkpoint-e2195/*.dat* -text
 elecpj/tests/fixtures/cpp-lan-checkpoint-e2195/*.json text eol=lf
+# 실제 제목 호출자·링커 기호·초기 cfg의 SHA-256을 Windows 체크아웃에서도 그대로 보존한다.
+elecpj/tests/fixtures/cpp-title-callers-e2203/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

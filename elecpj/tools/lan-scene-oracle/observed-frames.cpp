@@ -9,6 +9,9 @@
 #include <cstdio>
 #include <fstream>
 #include <stdexcept>
+#ifdef LAN_SCENE_TITLE_CALLERS
+#include "observed-title-callers.h" // 제목 후반의 소수 시각 호출을 첫 입력 관측에서 마감한다.
+#endif
 
 namespace netstorm::client { // 이 검사 실행본의 시각 관측과 같은 순서/수명을 사용한다.
 std::uint64_t RecordObservedFrameBoundary(std::uint32_t phase); // 실제 경계를 기록하고 전체 호출 순번을 반환한다.
@@ -39,5 +42,9 @@ public:
 };
 }
 // 하나의 실제 프레임 시작과 종료를 명시 순서대로 기록하며 게임 결과는 변경하지 않는다.
-void RecordObservedClientFrame(const Client& client,std::uint32_t phase) { static FrameTable table;table.Record(client,phase); }
+void RecordObservedClientFrame(const Client& client,std::uint32_t phase) { static FrameTable table;table.Record(client,phase);
+#ifdef LAN_SCENE_TITLE_CALLERS
+    if(phase==2)EndObservedTitleCallers(); // 입력 도구/렌더링 이후 호출을 같은 꼬리로 합치지 않는다.
+#endif
+}
 }

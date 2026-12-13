@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "capture": "E2203",
+  "host": "HJOW-Athlon",
+  "result": {
+    "menu": true,
+    "pid": 33768,
+    "exeSha256": "e06596ac85a104326116a138786b3bc51bf790403f6bd98120d84d8e28572c92",
+    "ports": [
+      51749,
+      51750
+    ],
+    "exitCode": 0
+  },
+  "mapSha256": "cc8b43be7790c9c3149e898f7d397c9613f88ea0cbd614911fa299a1cf206a45",
+  "files": {
+    "callers.tsv": "10f80083465cb80561da01b52e157ed34bc1615867d25255c1026cf3fd562cfd",
+    "startup-options.cfg": "3259a45c9fdd9783ac8ade92c9230af722161e70e3727afbd078891210135328",
+    "symbols.tsv": "c2b360f82b7a5688da37730993b094892b7bd16f89e1ae6669b159630451f56c"
+  },
+  "sources": {
+    "elecpj/tools/lan-scene-oracle/CMakeLists.txt": "b63ac9b749259c2634d9aac86815bcdbfd0c28748c6b74ee16137054fdd3dc27",
+    "elecpj/tools/lan-scene-oracle/observed-time.cpp": "7b86ba268287622af0ad6513a96b1fd1b09d49e7f01283cb8c595ab713128206",
+    "elecpj/tools/lan-scene-oracle/observed-frames.cpp": "c362ade7fdb21ec451c9f7ad3b1eeaaa77c5ead18bc626c7254997b0f3e1c83d",
+    "elecpj/tools/lan-scene-oracle/observed-title-callers.cpp": "0fff6bc1633a94967d983b46c429636b98dfd85cf38aaf1a8ffb586c83670126",
+    "cpppj/src/client/ClientTitleBitmaps.cpp": "e12442bb02b4396d6a8497a36a0e145051d6928ce3ff9e5bd8541ad46c51fd92",
+    "cpppj/src/client/NativeMainMenuState.cpp": "b0caacb2a99d86980b11332c29fd4556955e969d1e342ce453b1c638d6994d9f",
+    "elecpj/tools/capture-cpp-lan-scene.py": "5b02def772f6ee54295fbaa52eaa867c3d83b129813ef69bfee9dcd14e0a2745"
+  }
+}
