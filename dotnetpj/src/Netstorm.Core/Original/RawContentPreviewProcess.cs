@@ -38,6 +38,8 @@ public sealed class RawContentPreviewProcess
     private readonly Func<uint> _processType;
     /// <summary>선택된 실제 부착·삭제·진단·해제 장치다.</summary>
     private readonly ContentPreviewHooks _hooks;
+    /// <summary>같은 Host와 부모가 공유해야 하는 실제 풀이다.</summary>
+    public RawSidPool Pool => _pool;
     /// <summary>같은 PATCH 풀과 시계·타입·효과를 빌린다.</summary>
     public RawContentPreviewProcess(RawSidPool pool, Func<double> now, Func<uint> processType, ContentPreviewHooks hooks)
     {
@@ -72,4 +74,29 @@ public sealed class RawContentPreviewProcess
         BinaryPrimitives.WriteUInt32LittleEndian(raw, 0x5019ec); BinaryPrimitives.WriteUInt32LittleEndian(raw[4..], 0xffffcfc7); BinaryPrimitives.WriteUInt32LittleEndian(raw[8..], 0xffffcfc7);
         if ((flags & 1) != 0) Need(_hooks.Release)(fields);
     }
+}
+
+/// <summary>같은 Host의 내용물 그림을 기한에 삭제하는 실제 프로세스다.</summary>
+public sealed class ContentPreviewProcess : SquidProcess
+{
+    /// <summary>같은 현재 풀·시각·하위 장치를 사용하는 원본 몸체다.</summary>
+    private readonly RawContentPreviewProcess _logic;
+    /// <summary>생성·부착·실행·소멸이 공유하는 유일한 필드다.</summary>
+    public ContentPreviewFields Fields { get; } = new();
+    /// <summary>확보한 객체를 초기화하며 생성과 부착은 호출자가 별도로 실행한다.</summary>
+    public ContentPreviewProcess(RawContentPreviewProcess logic) => _logic = logic ?? throw new ArgumentNullException(nameof(logic));
+    /// <summary>실제 Host가 확정한 Form과 부모를 같은 원본 필드에 쓴다.</summary>
+    public override void OnAttached()
+    {
+        SquidProcessHost host = Host() ?? throw new InvalidOperationException("내용물 미리보기의 실제 Host 미부착");
+        if (!ReferenceEquals(host.Pool(), _logic.Pool)) throw new InvalidOperationException("내용물 미리보기의 Host/풀 불일치");
+        BinaryPrimitives.WriteUInt32LittleEndian(Fields.Bytes.AsSpan(4), checked((uint)Form()));
+        BinaryPrimitives.WriteUInt32LittleEndian(Fields.Bytes.AsSpan(8), checked((uint)Parent()));
+    }
+    /// <summary>현재 기한에 도달하면 같은 부모를 삭제하며 그 뒤 자기 필드를 읽지 않는다.</summary>
+    public override void RunFrame() { if (Host() is not null) _logic.Run(Fields); }
+    /// <summary>원본의 빈 가상 통지를 전달한다.</summary>
+    public override void Notify(uint code, uint info, uint value) => RawContentPreviewProcess.Notify(Fields, code, info, value);
+    /// <summary>Kernel 소유권 반납에서 원본 기본 소멸 필드를 쓴다.</summary>
+    public override void Dispose() => _logic.Destruct(Fields, 0);
 }

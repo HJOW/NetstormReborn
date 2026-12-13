@@ -47,4 +47,45 @@ public sealed class ContentPreviewProcessTests
         }
         Assert.Equal(957, count);
     }
+    /// <summary>실제 Kernel·Form에서 미리보기 두 개를 붙이고 만료 또는 외부 부모 삭제로 함께 반납한다.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ActualHostReleasesBothPreviewsWithParent(bool external)
+    {
+        var pool = new RawSidPool(24000); var types = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray();
+        types[2].ConstructorAddress = OriginalConstructors.Address(OriginalEdition.Patch1078, 2);
+        var kernel = new Kernel(8); var state = new SquidProcessState();
+        var destroy = new RawSquidDestroy(pool, new RawUnpop(pool, new RawSquidHash(), new byte[65536]), types);
+        var host = new SquidProcessHost(pool, types, kernel, destroy, state, null, new()
+        {
+            Selected = () => 0,
+            Emit = effect =>
+            {
+                if (effect.Effect == SquidDestroyEffect.PreDestroy) destroy.CompletePreDestroy();
+                else if (effect.Effect == SquidDestroyEffect.PostDestroy) destroy.CompletePostDestroy();
+                else throw new InvalidOperationException("미리보기 장면에 없는 자산 삭제 효과");
+            }
+        });
+        int parent = pool.Allocate(Netstorm.Core.Simulation.SidAllocation.Client); Span<byte> raw = pool.RawSlot(parent);
+        raw.Clear(); BinaryPrimitives.WriteUInt32LittleEndian(raw, 0x501dd0); raw[10] = 82; raw[11] = 4; raw[40] = 8;
+        double now = 16777217.25; int deletes = 0; uint lastFlags = 0; ContentPreviewProcess? pending = null;
+        var logic = new RawContentPreviewProcess(pool, () => now, () => 47, new ContentPreviewHooks
+        {
+            Attach = (fields, sid, type, flags) => { Assert.Same(pending!.Fields, fields); Assert.Same(pending, host.Attach(pending, type, sid, flags)); },
+            Destroy = (sid, flags) => { deletes++; lastFlags = flags; destroy.Destroy(sid, flags, host.Hooks()); },
+            Assertion = () => throw new InvalidOperationException("미리보기 부모의 실제 종속 머리 누락")
+        });
+        pending = new ContentPreviewProcess(logic); ContentPreviewProcess first = pending; logic.Construct(first.Fields, parent, 0.2f);
+        int firstForm = first.Form(); double deadline = first.Fields.Deadline;
+        pending = new ContentPreviewProcess(logic); ContentPreviewProcess second = pending; logic.Construct(second.Fields, parent, 0.8f);
+        int secondForm = second.Form(); Assert.Equal(2, kernel.Size());
+        now = Math.BitDecrement(deadline); kernel.RunFrame(); Assert.Equal(0, deletes); Assert.Equal(2, kernel.Size());
+        if (external) destroy.Destroy(parent, 0, host.Hooks());
+        else { now = deadline; kernel.RunFrame(); }
+        Assert.Equal(0, kernel.Size()); Assert.NotEqual(0, pool.Slot(parent)[11] & 1);
+        Assert.NotEqual(0, pool.Slot(firstForm)[11] & 1); Assert.NotEqual(0, pool.Slot(secondForm)[11] & 1);
+        Assert.Equal(external ? 0 : 1, deletes); if (!external) Assert.Equal(0x400000u, lastFlags);
+    }
+
 }
