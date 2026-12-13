@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "capture": "E2194",
+  "prepared": "E2196",
+  "host": "HJOW-Athlon",
+  "roles": [
+    "host",
+    "peer",
+    "remote"
+  ],
+  "source": "extracted/e2194-cpp-three-packets",
+  "exeSha256": "67830266208844f153c86932efce8543210f0bed27afa8162f7d6b7cc9af984b",
+  "files": {
+    "result.json": "f8fa8ea42873184e833424f809a833c13a82827ed3a412f371c52e1e07d7e4ca",
+    "host.begin.tsv.gz": "8ef781d602d292a30530b06a7a52360081d3bff4fa22149015fd8f7ec3450866",
+    "host.settled.tsv.gz": "d149b9aa73ce11989561a4900c69160da7f8d03249d78e695327359db8ccef91",
+    "host.fort": "a5469a479ff02f406ecab231955ec302dec71b32a087fb734c6da7ef90d55748",
+    "host.state.dat": "b21c02dc731597d7fe001a477e1310916f074788c2bf5f9e3489195c46c718d6",
+    "host.options.cfg": "d163666febb8c9110423b9323e87f8be34adc3eeb168eabc1d3bc9ce56f6a643",
+    "host.dat": "8b3b400f7f37be00c619918764693adcd1c1430863ab8c72a536d8b3174ee08f",
+    "peer.begin.tsv.gz": "506a60a9a23bc3e08c5e664f14a8861335262ff754c621c9a05bd5e7abe7e827",
+    "peer.settled.tsv.gz": "6120ffc15e519b7da76e2c158b42853b45b04aba4440850e5c4ea94b6fa5e7bb",
+    "peer.fort": "5edac04f466129a50c32dd4281d01d52391f247259c9883a31737de2d95cd28b",
+    "peer.state.dat": "f894feb777888bdac131b02946c304110acd0d411378bc7e87b9d7fe26c0e456",
+    "peer.options.cfg": "51cd44125126b1ad0476fab1d1e702affb2f004321f25cf117f7c959df75e516",
+    "peer.dat": "d60b22e2e030c128aa062bc16be479a1bccdb53da7ba291e1adee4cc77f92eeb",
+    "remote.begin.tsv.gz": "4cca383739e620633793c75ab3680413f919cc5953228e70f1ebbb1fed56024b",
+    "remote.settled.tsv.gz": "997034ab974937367cd361642901ef6504a620f3bbc0f145e9ae860e9962a84f",
+    "remote.fort": "6b31161d2d0dbbb6d19d2e59272c163ad11a5ecee0089091dde95bc39a7272f4",
+    "remote.state.dat": "a7e02046cebec2407ac6377eac858c4e9e82376a53ddee407814035524b0cce7",
+    "remote.options.cfg": "7d0d6b89b498163658479ebf80743748b741b6ba6e5b6b18ee5f9ca29d25b467",
+    "remote.dat": "1b70365af5c264948b5dfc4c2d9c4b85e8f353a64c29d23472008b3b94a62c71"
+  }
+}
