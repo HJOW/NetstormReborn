@@ -308,6 +308,9 @@ public sealed partial class ClientHostGame : Game
             // 객체 안내의 Form과 노드를 공통 트리와 실제 Form보다 먼저 반납한다.
             _nativeObjectHints?.Dispose(); _nativeObjectHints = null;
             DisposeNativeMissionLoading();
+            // 전용 도움말 그림과 노드는 공통 HTML과 트리보다 먼저 반환한다.
+            _quickHelpNodes?.CloseAll(); _quickHelpNodes = null;
+            _quickHelpPictures?.Dispose(); _quickHelpPictures = null;
             _htmlWindows?.CloseAll();
             _gumpFormRuntime?.Dispose(); _gumpFormRuntime = null;
             // 객체 출력기는 빌린 세션·색표보다 먼저 반납한다.
@@ -521,6 +524,9 @@ public sealed partial class ClientHostGame : Game
         _menuInput.GameQuitRequest = DispatchNativeGameQuitRequest;
         _menuInput.GameViewCommand = DispatchNativeGameMenuView;
         _menuInput.GameKnowledgeCommand = DispatchNativeKnowledgeCommand;
+        // 전용 도움말은 같은 공통 메뉴·본문·입력과 현재 TYPE을 빌린다.
+        InitializeNativeQuickHelp();
+        _menuInput.QuickHelpCommand = DispatchNativeQuickHelp;
         _menuInput.GameCameraArrow = DispatchNativeCameraArrow;
         _menuInput.GameSelectionKey = DispatchNativeMissionSelectionKey;
         // DI-4d: 이동 전용 경로는 미션 세션의 Pan에, 숫자·기호 입력은 저장 카메라 분배에 맡긴다. 미션 없으면 거짓으로 종전 흐름을 유지한다.

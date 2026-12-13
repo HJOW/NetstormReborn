@@ -110,6 +110,8 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? GameViewCommand { get; set; }
     /// <summary>기술 화면 명령을 현재 세션과 같은 메뉴에 전달한다.</summary>
     public Func<InputEvent, bool>? GameKnowledgeCommand { get; set; }
+    /// <summary>도움말 명령을 현재 전용 창과 같은 입력으로 전달한다.</summary>
+    public Func<InputEvent, bool>? QuickHelpCommand { get; set; }
     /// <summary>방향키의 현재 세계·UI 우선순위를 공통 Gump 라우팅 전에 선택한다.</summary>
     public Func<InputEvent, CameraArrowRouting>? GameCameraArrow { get; set; }
     /// <summary>일반 미션의 선택·고향·사제 단축키를 현재 월드에 전달한다.</summary>
@@ -219,6 +221,8 @@ public sealed class HostMenuInput
         // 숨은 입력줄의 문자 Enter는 실제 Chat 창의 표시·열기가 먼저 소비한다. 표시 중이면 아래로 넘긴다.
         if (_chatEnter?.Invoke(input) == true) { _changed(); return false; }
         uint code = input.Code & 0x03ffffff; bool released = (input.Code & InputCode.Release) != 0;
+        // 원본 F1은 같은 일반 입력 큐에 정적 도움말 주제를 예약한다.
+        if (code == 0x700000 && !released && QuickHelpCommand is not null) { _queue.PushCommand(0x02000017, 0, 0x61000003); return false; }
         // 원본 F9 예약은 일반 Gump 뒤이면서 공통 월드 정지 관문보다 앞이다.
         if (GamePlayerListKey?.Invoke(input) == true) return false;
         // F8의 편집 강조는 원본에서 정지 검사보다 앞서 실행된다.
@@ -254,6 +258,7 @@ public sealed class HostMenuInput
         if (GamePauseCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameViewCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameKnowledgeCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (QuickHelpCommand?.Invoke(input) == true) { _changed(); return false; }
         // e8 영역 하강은 누름에만 현재 부호 있는 번호의 확인 Tell을 시도하고 뗌은 소비만 한다.
         // 근거: cpppj/src/client/UberGump.cpp 1742행의 DispatchNativeMetaZoneRequest. 없는 섹션은 TryShowTell이 조용히 넘겨 원문의 누락 로그와 같이 둔다. 1.815 본체를 같은 일반 입력 꼬리에 연결한다(H-1f3a3c).
         if (NativeMetaObjectInput.DispatchZoneRequest(input, section => { _ = TryShowTell(section); })) return false;
@@ -271,7 +276,7 @@ public sealed class HostMenuInput
                 (input.Y == 0 ? null : _strings.Resolve(unchecked((uint)input.Y)));
             _changed(); return false;
         }
-        // Help 팝업의 실제 행 명령이다. 0x17 도움말 주제 창은 R3 잔여, 0x49 기술 도움말 외부 실행은 외부 경계라 명시 예외다.
+        // Help 장치가 아직 없으면 주제 창을 거부하고 기술 도움말 외부 실행도 별도 경계로 둔다.
         // 근거: cpppj/src/client/UberGump.cpp 1223~1224행과 TechnicalHelp.cpp 32행(0.383에서 행을 실제 구성으로 바꿈).
         if (code == 0x02000017) { if (!released) throw new InvalidOperationException("도움말 주제 창 미연결(R3 잔여)"); return false; }
         if (code == 0x02000049) { if (!released) throw new InvalidOperationException("기술 도움말 실행 미연결(외부 실행 경계)"); return false; }

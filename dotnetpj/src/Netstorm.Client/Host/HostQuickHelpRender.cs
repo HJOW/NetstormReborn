@@ -109,7 +109,7 @@ public sealed class HostQuickHelpRender
             PaneScroll = value => _text.Text.RequestScroll(pane, value), PanePush = () => _tree.Tree.Push(pane),
             PaneAttach = () => { var node = _tree.Node(pane) ?? throw new InvalidOperationException("도움말 정보 pane 없음"); _tree.TreeHooks.Attach!(pane, node.X, node.Y, 0, 0); }
         };
-        _parser.Render(body, type, topic, stream != 0, state.HelpData ?? throw new InvalidOperationException("도움말 실제 파일 캐시 없음"),
+        _parser.Render(body, type, topic, stream != 0, state.HelpData ?? "",
             state.HtmlMode, new ManaPictureState { Type = _devices.ManaType() }, hooks, _basic);
     }
 }

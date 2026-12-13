@@ -149,6 +149,20 @@ public sealed class MenuVersionTellTests
         Assert.False(scene.MenuInput.Dispatch(command with { Code = command.Code | InputCode.Release })); Assert.Equal(1, opened);
     }
 
+    /// <summary>F1은 원본 도움말 명령을 큐에 예약하고 실제 명령 인자를 소비자에 보존한다.</summary>
+    [Fact]
+    public void HelpKeyQueuesAndRoutesActualCommand()
+    {
+        using var scene = new Scene(); var calls = new List<InputEvent>();
+        scene.MenuInput.QuickHelpCommand = input => { if ((input.Code & 0x03ffffffu) != 0x02000017u) return false; calls.Add(input); return true; };
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x70u << InputCode.VirtualKeyShift, 0, 0)));
+        Assert.False(scene.Queue.Empty); InputEvent command = scene.Queue.Pop(false);
+        Assert.Equal(0x02000017u, command.Code); Assert.Equal(0x61000003, command.Y);
+        Assert.False(scene.MenuInput.Dispatch(command)); Assert.Equal(command, Assert.Single(calls));
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent((0x70u << InputCode.VirtualKeyShift) | InputCode.Release, 0, 0)));
+        Assert.True(scene.Queue.Empty);
+    }
+
     /// <summary>Shift+F9가 예약한 정지 명령을 일반 메뉴 입력이 실제 소비자에 전달한다.</summary>
     [Fact]
     public void ShiftPlayerListKeyRoutesPauseCommand()
