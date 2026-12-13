@@ -76,6 +76,7 @@ public sealed partial class ClientHostGame
             // 현재 메타 Session의 카메라 Reset이 같은 화면과 Renderer에 즉시 반영된다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, menu, assets); pendingSurface = null;
+            session.EnablePreparedMetaGameMenus(); // 실제 메타 표면·Player·사제 준비 뒤 같은 메뉴 관문을 연다.
             _missionSession = session; _missionRuntime = runtime;
             return session;
         }

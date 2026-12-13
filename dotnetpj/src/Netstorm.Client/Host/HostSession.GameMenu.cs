@@ -7,14 +7,31 @@ namespace Netstorm.Client.Host; // 실제 세션과 게임 메뉴가 같은 SP �
 /// <summary>적재된 미션·전투 세션의 게임 메뉴 준비와 공유 검산 주소를 제공한다.</summary>
 public sealed partial class HostSession
 {
-    /// <summary>메뉴가 실제 적재 완료 세션만 소비하도록 확인한다.</summary>
+    /// <summary>실제 State19 메타 월드의 준비를 끝낸 뒤에만 켜지는 메뉴 관문이다.</summary>
+    private bool _preparedMetaGameMenus;
+
+    /// <summary>실제 표면·Player·사제 준비를 끝낸 메타 Session에서만 메뉴 관문을 연다.</summary>
+    /// <remarks>cpppj RawCampaignSession의 MetaMap 설치 모드에 대응하며 NativeLoaded나 로그인 성공을 쓰지 않는다.</remarks>
+    public void EnablePreparedMetaGameMenus()
+    {
+        if (_preparedMetaGameMenus || NativeLoaded || PlayerRecordViewsReleased || !OwnerMode.Challenge
+            || _surfaceStorage is not { } storage || !storage.UsesNativeTransmissionDevices() || !storage.Borrowed()
+            || !ReferenceEquals(Pool, storage.Pool) || !ReferenceEquals(_terrainPopTypes, storage.Types)
+            || _priests is null || !ReferenceEquals(PlayerRecordsOwner, Gameplay.PlayerRecords) || !Sp.Initialized)
+            throw new InvalidOperationException("메타 게임 메뉴의 실제 표면·Player·사제·SP 준비 필요");
+        _preparedMetaGameMenus = true;
+    }
+
+    /// <summary>메뉴가 적재 완료 또는 실제 준비된 메타 세션만 소비하도록 확인한다.</summary>
     private void RequireLoadedGameMenuSession()
     {
-        if (!NativeLoaded) throw new InvalidOperationException("게임 메뉴의 적재된 실제 세션 없음");
+        if (PlayerRecordViewsReleased) throw new ObjectDisposedException(nameof(HostSession), "게임 메뉴의 실제 Player 수명 반납");
+        if (!NativeLoaded && !(_preparedMetaGameMenus && OwnerMode.Challenge))
+            throw new InvalidOperationException("게임 메뉴의 적재 또는 준비된 실제 세션 없음");
     }
 
     /// <summary>게임 메뉴 작성 전 실제 공유 SP 배열을 원본처럼 한 번 회전한다.</summary>
-    /// <remarks>cpppj RawCampaignSession::PrepareGameMenus의 00491680 호출이다. 미적재 메타 세션 경로는 별도 결선이 필요하다.</remarks>
+    /// <remarks>cpppj RawCampaignSession::PrepareGameMenus의 00491680 호출이다. 실제 준비된 메타도 같은 장기 SP를 사용한다.</remarks>
     public void PrepareGameMenus()
     {
         RequireLoadedGameMenuSession(); Sp.Rotate();
@@ -29,7 +46,7 @@ public sealed partial class HostSession
 
     /// <summary>메뉴가 현재 세션의 모드·Player·로그인·사제·SP를 같은 실제 저장소에서 읽게 한다.</summary>
     /// <param name="hooks">화면·설정·GUI 등 다른 소유자의 기존 조회를 보존할 장치다.</param>
-    /// <remarks>cpppj RawCampaignSession::BindGameMenus의 세션 조회 중 실제 소유자가 확인된 부분이다. 신전 비용과 미적재 메타는 후속이다.</remarks>
+    /// <remarks>cpppj RawCampaignSession::BindGameMenus의 세션 조회 중 실제 소유자가 확인된 부분이다.</remarks>
     public void BindGameMenuSession(GameMenuGameHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks); RequireLoadedGameMenuSession();

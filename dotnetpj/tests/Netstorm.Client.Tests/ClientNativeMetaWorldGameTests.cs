@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Reflection;
 using Netstorm.Assets;
 using Netstorm.Client.Display;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Client.Player;
@@ -65,6 +66,15 @@ public sealed class ClientNativeMetaWorldGameTests
             Assert.Same(session, gameplay.RequireSession()); Assert.Same(surface.Storage.Pool, session.Pool);
             Assert.Same(resources.Templates, session.Templates); Assert.True(core.Equals(gameplay.CoreData.Current));
             Assert.Equal(players, gameplay.PlayerRecords.Records.ToArray()); Assert.False(session.NativeLoaded);
+            Assert.Same(session.Sp.TrackingOffsetCurrent, session.GameMenuTrackingOffset());
+            uint offsetBefore = session.Sp.Offset; session.PrepareGameMenus();
+            Assert.NotEqual(offsetBefore, session.Sp.Offset); Assert.False(session.NativeLoaded);
+            var gameMenus = new GameMenuGameHooks(); session.BindGameMenuSession(gameMenus);
+            Assert.Equal(1u, gameMenus.Global!(0x594fc8)); Assert.Equal(180, gameMenus.Player!(1).Length);
+            local.HelpWord.Interpret("NetStorm Help"); uint gameMenu = game.OpenNativeGameMenu();
+            var gameMenuNode = Assert.IsType<MenuGumpNode>(menu.Tree.Node(gameMenu));
+            Assert.Equal(menu.Tree.Create.Entries[0], gameMenuNode.Parent); Assert.Equal(gameMenuNode.Serial, game.NativeGameMenuSerial);
+            Assert.False(session.NativeLoaded); menu.Tree.Lifetime.Kill(gameMenu); menu.Tree.Lifetime.Cleanup();
             // State28도 부르는 현재 메타 카메라 초기화가 같은 Renderer에 즉시 반영된다.
             gameplay.Camera.Target.Limits[0] = 2048; gameplay.Camera.Target.Limits[1] = 1024;
             gameplay.Camera.Target.Zoom = 32768; game.ResetNativeMetaCamera();
@@ -137,7 +147,8 @@ public sealed class ClientNativeMetaWorldGameTests
             game.NativeRenderer.InvalidateAll();
             typeof(ClientHostGame).GetMethod("RenderMissionWorldFrame", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
             session.DestroyWorldObject((int)sid, 0);
-            transport.CloseRoom(); session.ReleasePlayerRecordViews(); transport.Dispose();
+            transport.CloseRoom(); session.ReleasePlayerRecordViews();
+            Assert.Throws<ObjectDisposedException>(session.GameMenuTrackingOffset); transport.Dispose();
         }
         finally { game.Dispose(); }
     });
