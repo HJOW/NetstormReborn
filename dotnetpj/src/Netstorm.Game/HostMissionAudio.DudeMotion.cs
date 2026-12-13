@@ -24,6 +24,8 @@ public sealed partial class HostMissionAudio
                 StepSound = (_, x, y, token) => _player.PlayOnceAt(x, y, token, 0, 0),
                 StartBlocked = (point, type, owner) => { _ = session.DisplaceConstructionUnits(point.X, point.Y, type, owner); },
                 ArrivalBlocked = (_, point, type, owner) => { session.DisplaceConstructionUnits(point.X, point.Y, type, owner); },
+                // 벌룬 화염은 같은 장기 음향의 위치 재생에 잇는다. 근거: cpppj RawCampaignSession.cpp 3821행 balloonFlame 조립.
+                BalloonFlame = (x, y) => _player.PlayOnceAt(x, y, _list.Lookup("balloonFlame.wav"), 0, 0),
             },
         });
     }

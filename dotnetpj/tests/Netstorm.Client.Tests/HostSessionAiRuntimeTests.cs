@@ -1902,19 +1902,26 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Equal(0, session.Kernel.Size());
     }
 
-    /// <summary>미션 프레임 실행은 준비 완료 brain이 있어도 AI 프레임을 돌리지 않는다.</summary>
-    /// <remarks>2026-11-25 1.031에서 R4-5e1 프레임 부착용으로 추가했다. 실제 틱 결선(매 프레임 호출)은 Drops·Bridges와 함께 R6에서 잇는다.</remarks>
+    /// <summary>미션 프레임 실행은 AI 런타임이 설치된 세션에서 AI 프레임을 함께 돌린다. 원문 PrepareFrame 순서다.</summary>
+    /// <remarks>2026-12-13 R6-G4에서 실제 틱을 부착했다. 근거: cpppj RawCampaignSession.cpp 4569행의 if (!paused) aiRuntime->Frame()이다.
+    /// 빈 장면이라 적·포획 조회가 범위를 벗어나 benign 진단 2건이 남으며, 실제 미션에서는 적 구성이 채운다.</remarks>
     [Fact]
-    public void MissionFrameDefersAiFrameUntilR6()
+    public void MissionFrameRunsAiFrameWithRuntime()
     {
         (HostSession session, _) = BuildScene();
+        session.BindSpReseed(() => 0x12345678u);
         uint brain = PrepareBrain(session, 2);
         Put(session.PlayerRecords, 2 * 180 + 0xb0, brain);
+        Put(session.PlayerRecords, 0 * 180 + 0x78, 127u);
+        Put(session.PlayerRecords, 2 * 180 + 0x78, 127u);
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 1u;
         Put(session.AiBrainMemory.Bytes(brain), 0x258, 1u);
         uint before = session.Game.State();
         session.RunMissionFrame();
-        Assert.Equal(before, session.Game.State());
-        Assert.Empty(session.AiRuntimeLogs);
-        Assert.Empty(session.AiRuntimeDiagnostics);
+        Assert.NotEqual(before, session.Game.State());
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x3f0, 4)));
+        Assert.Equal(2, session.AiRuntimeDiagnostics.Count);
+        Assert.All(session.AiRuntimeDiagnostics, text => Assert.Contains("layerId", text));
     }
 }

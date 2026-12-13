@@ -67,9 +67,10 @@ public sealed partial class HostSession
         (_aiRuntime ?? throw new InvalidOperationException("AI 전체 프레임 미연결")).Frame();
     }
 
-    /// <summary>같은 현재 시각/Player 모드를 Gun에 준비하고 Kernel을 한 번 실행한다. 시계를 전진하지 않는다.</summary>
-    /// <remarks>2026-11-19 0.629에서 추가했다. AI 전체 프레임의 실제 틱 결선은 Drops·Bridges와 함께 R6에서 잇는다.</remarks>
-    public void RunMissionFrame() { if (_gunProcess is not null) PrepareGunFrame(); Kernel.RunFrame(); }
+    /// <summary>같은 현재 시각/Player 모드를 Gun에 준비하고 실제 AI 전체 프레임 뒤 Kernel을 한 번 실행한다. 시계를 전진하지 않는다.</summary>
+    /// <remarks>2026-11-19 0.629에서 추가했다. 2026-12-13 R6-G4에서 AI live tick을 원문 PrepareFrame(4569행 if (!paused) aiRuntime->Frame()) 순서로 이었다.
+    /// AI 런타임이 설치된 세션에서만 실행하며(메뉴·검사 조합의 미설치 세션은 종전대로 Kernel만 실행), 일시정지(paused) threading은 메뉴 정지가 생기면 잇는다.</remarks>
+    public void RunMissionFrame() { if (_gunProcess is not null) PrepareGunFrame(); if (_aiRuntime is not null) RunAiFrame(false); Kernel.RunFrame(); }
 
     /// <summary>화신의 실제 부모 체인·커널 등록을 처리하는 호스트다.</summary>
     public SquidProcessHost PlayerProcesses { get; private set; } = null!;

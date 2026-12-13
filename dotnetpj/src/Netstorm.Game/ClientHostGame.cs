@@ -744,6 +744,9 @@ public sealed partial class ClientHostGame : Game
             session.BuildWorldGraphDevices(storage.Types);
             // R4-2 그래프 per-Pop 번호 부여. 같은 호출의 공간 등록 뒤 영역 무효화·표면 추가와 ResetGraph가 실행된다.
             session.WireTerrainPostPopGraph();
+            // R6-G4: 미션 게임 배치 파이프라인 설치. live AI의 배치 판정(MayPlace)이 같은 장기 파이프라인에 닿는다.
+            // 근거: AI 배치·선택·스캔·평가 갈고리의 MayPlaceMissionFortGameplay 호출이다. 설치만 하고 풀·난수를 건드리지 않아 시작 덤프에는 닿지 않는다.
+            session.BuildMissionFortPlacementDevices(storage.Types, worldDefinitions, popShapes);
             // 같은 Player·공통 Pop·프로세스에 실제 사제/보호막 후처리를 등록한다.
             if (_missionAudio is null) throw new InvalidOperationException("미션의 실제 장기 WorldAudio 미설치");
             if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 미션 연소 장치는 Windows 전용이다");
@@ -938,14 +941,34 @@ public sealed partial class ClientHostGame : Game
                 difficulty: (owner, settings) => session.ResolveMissionAiDifficulty(difficulty, owner, settings));
             // R6-G1: AI 세션 진입점 6종을 실제 Game 장치에 잇는다. 개발용 직접 진입 경로도 같은 제품 결선을 공유한다.
             BindNativeAiSessionEntryPoints(session, _missionAudio ?? throw new InvalidOperationException("미션 AI 진입점의 실제 장기 음향 미설치"));
-            // WP-2 제품 Root의 전체 Path/Start/Motion 설치. 본체·API·Host·30h는 0.801에서 완료했다.
-            // 입력·음향·포획 갈고리는 명시 거부하며 미션 진입·대기 덤프에는 닿지 않는다.
+            // WP-2 제품 Root의 전체 Path/Start/Motion 설치. R6-G4에서 Dude 대피 결선으로 실제 정지/도착·음향·밀어내기를 함께 잇는다.
+            // 입력·포획 갈고리는 명시 거부하며 미션 진입·대기 덤프에는 닿지 않는다.
             // 근거: cpppj RawCampaignSession.cpp 3806~3807행의 anchorState와 3929행의 motion 조립이다.
-            session.BuildMotionRootDevices(worldDefinitions);
             // R6-G2: Dais·룬 진입점을 실제 Game 장치에 잇고 의식 수명을 연결한다. 원문 ConnectRitual() 위치(3939행, motion 조립 직후)에 대응한다.
             BindNativeDaisSessionEntryPoints(session, _missionAudio ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 장기 음향 미설치"), _menuInput ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 메뉴 입력 미설치"), worldDefinitions);
+            // R6-G4: 주변 Dude 대피의 실제 속도·정지/도착·음향·밀어내기를 같은 로컬 경로에 잇는다. 일반 전투 Motion 모듈과 같은 결선이다.
+            // 근거: cpppj CampaignClientServices.cpp 317행의 motion path stepSound와 RawCampaignSession.cpp 3939행 ConnectRitual 전 motion 조립이다.
+            session.BuildDudeNoticeWorldDevices(worldDefinitions);
+            (_missionAudio ?? throw new InvalidOperationException("미션 Dude 이동 소리의 실제 장기 음향 미설치")).BindDudeMotion(session, worldDefinitions);
             // 일반 미션의 운반체 도착도 같은 현재 Motion과 공간의 회피를 사용한다.
             session.BuildCarrierEscapeWorldDevices();
+            // R6-G4: 미션 경로의 실제 건설 본체(보상·에너지·총표적·취소·배치·통지·확정·요청·명령·운반) 설치. live AI 배치가 로컬 건설 본체에 닿는다.
+            // 근거: 일반 전투 CarrierDrop 모듈과 Devastation 비행 기반의 같은 설치 순서다. 설치만 하고 풀·난수를 건드리지 않아 시작 덤프에는 닿지 않는다.
+            session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
+            session.BuildGunTargetWorldDevices(worldDefinitions);
+            session.BuildConstructionFailureWorldDevices(_surfaceGlobals.Construction);
+            session.BuildConstructionPlaceWorldDevices(_surfaceGlobals.Construction, NativeConstructionFinancial());
+            session.BuildConstructionNoticeWorldDevices(_surfaceGlobals.Construction, () => NativeRenderer.InvalidateAll());
+            ClientConstructionGlobals replayOwner = _surfaceGlobals.Construction;
+            session.BuildConstructionConfirmWorldDevices(replayOwner, replayOwner.ReplayEffects(
+                (x, y) => { float limit = _gameplay.WorldCells.Value; return 0f < x && x < limit && 0f < y && y < limit; },
+                null));
+            session.BuildConstructionRequestWorldDevices(_surfaceGlobals.Construction);
+            session.BuildConstructionCommandWorldDevices();
+            // R6-G4: 건설 운반 Builder 설치. live AI 사제 이동의 운반 본체가 실제 경로에 닿는다.
+            // 근거: 일반 전투 Builder 모듈과 같은 설치 순서다. 에너지는 같은 Native 공급 본체로 먼저 잇는다.
+            session.BuildNativeEnergyWorldDevices(worldDefinitions);
+            session.BuildConstructionBuilderWorldDevices(_surfaceGlobals.Construction, worldDefinitions);
             // WP-3 MetaZone 전체 Native World 자산 가상 삭제 분배 설치. MetaZone 마커 삭제가 이 분배를 사용한다.
             // 근거: cpppj src/client/RawSurfaceWorld.cpp 373행의 BindDeletion이다.
             // 감시 쌍·프로세스와 같은 장기 Gump·내용물 Form을 등록한다.
