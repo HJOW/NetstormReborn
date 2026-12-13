@@ -3099,3 +3099,5 @@ cpppj/src/o/RawMissionOutcome.cpp	Netstorm.Core/Simulation/MissionOutcomeEvent.c
 cpppj/src/o/RawMissionOutcome.h	Netstorm.Core/Simulation/MissionOutcomeEvent.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
 cpppj/src/o/RawMissionOutcome.cpp	Netstorm.Core/Simulation/MissionOutcomePriest.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
 cpppj/src/o/RawMissionOutcome.h	Netstorm.Core/Simulation/MissionOutcomePriest.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
+cpppj/src/o/RawMissionOutcome.cpp	Netstorm.Core/Simulation/MissionOutcomeObjects.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
+cpppj/src/o/RawMissionOutcome.h	Netstorm.Core/Simulation/MissionOutcomeObjects.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
