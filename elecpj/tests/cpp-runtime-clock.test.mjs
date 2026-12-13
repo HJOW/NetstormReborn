@@ -1,0 +1,31 @@
+// 실제 JS Client 초기화의 SP·시계 준비를 같은 실행의 C++ 최초 시각 호출과 대조한다. 게임/창을 열지 않는다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { Netstorm } from '../../webpj/www/netstorm.js';
+import { ClientTimeSource } from '../../webpj/www/core/client-time-source.js';
+import { CppTimeTapeSource } from '../tools/cpp-time-tape.mjs';
+import { readCppLanReplayInput } from '../tools/cpp-lan-replay-input.mjs';
+
+test('JS 실제 Runtime과 지연 원점 준비는 세 C++ 시작의 SP 난수·시각 호출 순서를 보존한다', async () => {
+    const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-frame-input-e2199/', import.meta.url)));
+    const methods = ['milliseconds', 'unixSeconds', 'advanceFixed'], original = Object.fromEntries(methods.map(name => [name, ClientTimeSource.prototype[name]]));
+    try {
+        // 각 실제 시작의 공급원을 하나씩 빌리고 모든 원본 함수는 마지막에 복구한다.
+        for (const client of input.clients) {
+            const tape = new CppTimeTapeSource(client.timeTape), app = new Netstorm();
+            // 새 ClientTimeSource도 같은 관측을 소비하게 하되 결과·SP·시드·프레임은 직접 쓰지 않는다.
+            for (const name of methods) ClientTimeSource.prototype[name] = function () { return tape[name](); };
+            app._initializeClientRuntime(false, true);
+            assert.equal(tape.position().consumed, 1); assert.equal(tape.position().nextKind, 3);
+            assert.throws(() => app._gameClock.captureFrame(), /원점 준비 전/u); assert.equal(tape.position().consumed, 1);
+            // 원본 창 준비에서 실행한 두 OS 메시지 펌프 사건은 바깥 드라이버가 명시 소비한다. JS 게임 프레임으로 세지 않는다.
+            tape.advanceFixed(); tape.advanceFixed();
+            assert.equal(await app._gameClock.prepareOrigin({ wait: async () => {} }), true);
+            assert.equal(app._gameClock.time().number, 1); assert.equal(tape.position().nextKind, 3);
+            const first = client.frameTable.rows[0]; // C++ 첫 주루프 갱신 전의 원문 두 난수 상태다.
+            assert.deepEqual([app._clientRandom.game.state, app._clientRandom.crt.state], [first.gameRandom, first.crtRandom]);
+            assert.equal(app._gameClock.time().game, app._gameClock.time().wall);
+        }
+    } finally { Object.assign(ClientTimeSource.prototype, original); }
+});

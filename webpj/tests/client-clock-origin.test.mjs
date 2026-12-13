@@ -13,6 +13,29 @@ function seconds(now, origin, base, ticks = 0) {
     return Number(value / 1000n) + Number(value % 1000n) * 0.001;
 }
 
+test('지연 원점 시계는 준비 전 OS 조회·프레임을 실행하지 않고 취소 뒤 재시도할 수 있다', async () => {
+    let utc = CLIENT_CLOCK_EPOCH + 10, milliseconds = 1000; const calls = [];
+    const source = new ClientTimeSource({ hostMilliseconds: () => { calls.push('ms'); return milliseconds; }, hostUnixSeconds: () => { calls.push('utc'); return utc; } });
+    const clock = new ClientFrameClock(source, { value: 0 }, { deferOrigin: true });
+    assert.deepEqual(calls, []); assert.deepEqual(clock.time(), { game: 0, wall: 0, delta: 0, number: 0 });
+    assert.throws(() => clock.captureFrame(), /원점 준비 전/u); assert.deepEqual(calls, []);
+    assert.equal(await clock.prepareOrigin({ cancelled: () => true }), false); assert.deepEqual(calls, []);
+    assert.equal(await clock.prepareOrigin({ wait: async () => { milliseconds += 8; utc++; } }), true);
+    assert.deepEqual(calls, ['ms', 'utc', 'utc', 'utc', 'ms', 'utc', 'ms']);
+    assert.deepEqual(clock.time(), { game: 11, wall: 11, delta: 11, number: 1 });
+    milliseconds += 25; clock.captureFrame(); assert.equal(clock.time().number, 2); assert.ok(Math.abs(clock.time().delta - 0.025) < 1e-12);
+});
+
+test('지연 선택에서도 고정 시각의 생성 원점·4틱 전진과 첫 프레임을 유지한다', async () => {
+    const source = new ClientTimeSource(); source.enableFixed({ frameMilliseconds: 25 });
+    const clock = new ClientFrameClock(source, { value: 0 }, { deferOrigin: true });
+    // 실제 앱이 생성 뒤 실행하는 네 시작 틱을 유지하며 비고정 원점 대기를 추가하지 않는다.
+    for (let tick = 0; tick < 4; tick++) source.advanceFixed();
+    assert.equal(await clock.prepareOrigin({ wait: () => assert.fail('고정 시각의 원점 대기') }), true);
+    assert.deepEqual(clock.captureFrame(), { game: 0.125, wall: 0.125, delta: 0.125, number: 1 });
+    assert.throws(() => new ClientFrameClock(source, { value: 0 }, { deferOrigin: 1 }), /불리언/u);
+});
+
 // epoch*1000도32비트로 먼저 감기며 현재 보정은Game만 적용한다. 큰epoch를double초에 나중에 더하는 변형을 검출한다.
 test('GameClock 초기 초: DWORD 곱셈/덧셈·밀리초 래핑·현재 동기화', () => {
     for (const base of [0, 1, 4294967, 0x80000001, 0xffffffff]) for (const [origin, now] of [[0, 123], [0xfffffff0, 9], [5000, 4000]]) {

@@ -7,13 +7,16 @@ import { prepareClientClockOrigin } from './client-clock-origin.js';
 export class ClientFrameClock {
     // 같은 시각 공급원·게임 시계와 주소가 바뀌지 않는 현재 프레임이다.
     #source; #clock; #synchronizationTicks; #frame = { game: 0, wall: 0, delta: 0, number: 0 };
+    #originPending; // 실제 앱의 화면/자산 준비 뒤 원점 설정까지 임시 시계가 OS 밀리초를 먼저 읽지 않게 한다.
 
-    // 시각 원점을 현재 밀리초에서 읽고 기존 Client의 보정 상자를 그대로 빌린다.
-    constructor(source, synchronizationTicks) {
+    // 독립 시계는 생성 시 원점을 읽는다. 실제 앱은 deferOrigin:true로 화면 준비 뒤 prepareOrigin에서만 원점을 읽고 같은 보정 상자를 빌린다.
+    constructor(source, synchronizationTicks, { deferOrigin = false } = {}) {
         if (!source || ['milliseconds', 'unixSeconds', 'advanceFixed'].some((name) => typeof source[name] !== 'function')) throw new TypeError('Client 시각 공급원 누락');
+        if (typeof deferOrigin !== 'boolean') throw new TypeError('Client 시계 원점 지연 선택은 불리언이어야 합니다.');
         this.#source = source;
         this.#synchronizationTicks = synchronizationTicks;
-        this.#clock = new GameClock(source.milliseconds());
+        this.#originPending = deferOrigin && !source.fixedEnabled;
+        this.#clock = new GameClock(this.#originPending ? 0 : source.milliseconds());
         this.#clock.bindSynchronizationTicks(synchronizationTicks);
     }
 
@@ -27,11 +30,11 @@ export class ClientFrameClock {
         Object.assign(this.#frame, clock.capture(this.#source.milliseconds())); clock.bindSynchronizationTicks(this.#synchronizationTicks);
         // 초기 창 비활성이 보유한 모든 정지 깊이를 현재 시계로 옮긴다. 게임/오디오의 새 정지를 만들지 않는다.
         for (let index = 0; index < depth; index += 1) clock.pause(this.#source.milliseconds());
-        this.#clock = clock; return true;
+        this.#clock = clock; this.#originPending = false; return true;
     }
 
     // 고정 시각 검사는 먼저 한 프레임 전진하고 현재 밀리초를 한 번 읽어 같은 프레임 객체를 갱신한다.
-    captureFrame() { this.#source.advanceFixed(); Object.assign(this.#frame, this.#clock.capture(this.#source.milliseconds())); return this.#frame; }
+    captureFrame() { if (this.#originPending) throw new Error('Client 시계 원점 준비 전 프레임 캡처'); this.#source.advanceFixed(); Object.assign(this.#frame, this.#clock.capture(this.#source.milliseconds())); return this.#frame; }
     // 고정 시각 검사 전용: 프레임을 고정하지 않고(프레임 번호·게임/벽 시각·시간차를 갱신하지 않고) 가상 시계만 한 프레임 전진한다. 원본 시작 그림 구간은 시각만 흐르고 주 루프 프레임으로는 세지 않는 것을 맞추려는 것이다. (2026-11-23 WB04-E1271)
     advanceWithoutCapture() { this.#source.advanceFixed(); }
     // 현재 프레임은 새 시계를 읽지 않고 같은 장기 객체를 빌린다.
