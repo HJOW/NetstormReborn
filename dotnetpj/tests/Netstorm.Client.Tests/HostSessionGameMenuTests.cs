@@ -102,4 +102,44 @@ public sealed class HostSessionGameMenuTests
         Assert.NotNull(hooks.RefreshPriest);
         Assert.Throws<ObjectDisposedException>(() => hooks.RefreshPriest(2));
     }
+
+    /// <summary>개별 참가자 메뉴는 실제 세션의 Player·동맹·사제·현재 SP를 다시 읽는다.</summary>
+    [Fact]
+    public void PlayerMenuUsesActualSessionRecordsAndMoney()
+    {
+        var random = new GameRandom(71); var sp = new ClientSpGlobals(random, new(), new(), () => 946684800);
+        var subscribers = new ClientSubscriberGlobals(); subscribers.MySubscriber.Value = 101;
+        var session = new HostSession(new Kernel(), random, new CrtRandom(), sharedSp: sp.Store,
+            sharedGameplay: new ClientGameplayGlobals(subscribers));
+        Publish(session); session.OwnerMode.Battle = true; session.OwnerMode.Challenge = false;
+        session.WorldGlobals.MissionPost = true; session.BridgeState.Mission = false; session.MissionPlayer.BattleOwner = 1;
+        BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(180 + 0x2c, 4), 101);
+        BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 180 + 0x2c, 4), 202);
+        System.Text.Encoding.ASCII.GetBytes("Local\0").CopyTo(session.PlayerRecords, 180 + 0x0c);
+        System.Text.Encoding.ASCII.GetBytes("Enemy\0").CopyTo(session.PlayerRecords, 2 * 180 + 0x0c);
+        session.PlayerRecords[180 + 0x50] = 0x23; session.PlayerRecords[2 * 180 + 0x50] = 0x23;
+        session.Alliances[2 * 9 + 1] = 1; session.PriestState.Priests.GetOwnerState()[2] = 1;
+        session.Sp.Set(1, BitConverter.SingleToUInt32Bits(500));
+        var headers = new List<string>(); var items = new List<string>(); uint next = 0;
+        var hooks = new PlayerMenuHooks
+        {
+            Mission = () => false, Fort = () => true, Money = _ => throw new InvalidOperationException("기존 SP 사용 오류"),
+            AllowSend = () => true, AllowOffer = () => true, AllowBreak = () => true,
+            Translate = text => text, Print = PlayerMenuText.Format, Assertion = _ => { },
+            BeginFancy = () => { }, BeginVertical = () => { }, Separator = () => { }, Title = _ => { }, Header = headers.Add,
+            Item = (text, _, _, _, _) => items.Add(text), Checked = (_, _, _, _) => { },
+            TakeMenu = () => ++next, Submenu = (_, _) => { }
+        };
+        var identity = new PlayerIdentityReads { Address = () => 0, UnknownName = () => "SOMEONE" };
+        var state = new PlayerMenuState();
+        Assert.NotEqual(0u, session.OpenSessionPlayerMenu(202, [], new byte[4800], identity, state, hooks));
+        Assert.Contains(headers, text => text.Contains("Captured")); Assert.Contains(headers, text => text.Contains("Local"));
+        Assert.Contains(items, text => text.Contains("~r700")); Assert.DoesNotContain(items, text => text.Contains("~r300"));
+        headers.Clear(); items.Clear(); session.Alliances[2 * 9 + 1] = 0; session.PriestState.Priests.GetOwnerState()[2] = 0;
+        session.Sp.Set(1, BitConverter.SingleToUInt32Bits(1000));
+        Assert.NotEqual(0u, session.OpenSessionPlayerMenu(202, [], new byte[4800], identity, state, hooks));
+        Assert.Contains(headers, text => text.Contains("Alive")); Assert.Contains(headers, text => text.Contains("nobody"));
+        Assert.DoesNotContain(items, text => text.Contains("~r700"));
+        Assert.Equal("asksend(2)", System.Text.Encoding.Latin1.GetString(state.SendMission.AsSpan(0, 10)));
+    }
 }

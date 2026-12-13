@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 using Netstorm.Client.Gump;
+using System.Text;
 
 namespace Netstorm.Client.Host; // 실제 세션과 게임 메뉴가 같은 SP 소유자를 공유한다.
 
@@ -72,5 +73,38 @@ public sealed partial class HostSession
                 () => (_terrainPopTypes ?? throw new InvalidOperationException("게임 메뉴의 현재 TYPE 미연결")).Count,
                 index => { OriginalTypeRecord type = (_terrainPopTypes ?? throw new InvalidOperationException("게임 메뉴의 현재 TYPE 미연결"))[index]; return (type.TechBitIndex, type.Level); })
             : throw new ArgumentOutOfRangeException(nameof(owner), "게임 메뉴 Player 범위 오류");
+    }
+
+    /// <summary>현재 적재 세션의 식별자·동맹·사제·SP를 빌려 개별 참가자 메뉴를 작성한다.</summary>
+    /// <param name="subscriber">실제 대상 구독자다.</param>
+    /// <param name="meta">현재 메타 기록 또는 메타 조회를 사용하지 않을 때 빈 배열이다.</param>
+    /// <param name="chat">같은 Client의 실제 채팅 100행이다.</param>
+    /// <param name="identity">주소·실패 이름·선택적 현재 메타 공급자를 보유한 Client 장치다.</param>
+    /// <param name="state">메뉴 종료 뒤에도 정적 송금 문자열을 유지할 Client 소유자다.</param>
+    /// <param name="hooks">GUI·채팅·허용 조건 등 Client 소유 조회를 보존할 장치다.</param>
+    /// <remarks>cpppj RawCampaignSession::MakeObjectMenus의 Player 식별자와 메뉴 세션 경계를 호출 기간에만 조립한다.</remarks>
+    public uint OpenSessionPlayerMenu(uint subscriber, byte[] meta, byte[] chat, PlayerIdentityReads identity,
+        PlayerMenuState state, PlayerMenuHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(meta); ArgumentNullException.ThrowIfNull(chat);
+        ArgumentNullException.ThrowIfNull(identity); ArgumentNullException.ThrowIfNull(state); ArgumentNullException.ThrowIfNull(hooks);
+        RequireLoadedGameMenuSession();
+        var reads = new PlayerIdentityReads
+        {
+            Address = identity.Address, UnknownName = identity.UnknownName, MetaRecords = identity.MetaRecords,
+            LocalOwner = () => MissionPlayer.BattleOwner,
+            Subscriber = () => (Gameplay.Subscribers ?? throw new InvalidOperationException("참가자 메뉴의 실제 구독자 미연결")).MySubscriber.Value,
+            Name = () =>
+            {
+                int end = Array.IndexOf(HandleBuffer, (byte)0);
+                return end >= 0 ? Encoding.Latin1.GetString(HandleBuffer, 0, end) : throw new InvalidOperationException("참가자 메뉴의 현재 이름 NUL 없음");
+            },
+            Battle = () => OwnerMode.Battle, Editor = () => WorldGlobals.Editor != 0, Metamap = () => OwnerMode.Challenge
+        };
+        var actualIdentity = new RawPlayerIdentity(Pool.Edition, PlayerRecords, meta, chat, reads);
+        hooks.Mission = () => WorldGlobals.MissionPost;
+        hooks.Fort = () => BridgeState.Mission;
+        hooks.Money = owner => BitConverter.UInt32BitsToSingle(Sp.Get(owner));
+        return new RawPlayerMenu(actualIdentity, Alliances, HiddenPlayers, PriestState.Priests.GetOwnerState(), state, hooks).Open(subscriber);
     }
 }
