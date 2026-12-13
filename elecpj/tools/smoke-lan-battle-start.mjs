@@ -19,6 +19,7 @@ const testMovement=process.env.NETSTORM_LAN_TEST_MOVEMENT==='1'; // 선택한 �
 const testRemoteView=process.env.NETSTORM_LAN_TEST_REMOTE_VIEW==='1'; // 미니맵으로 상대 사제를 화면에 올리는 선택적 실물 검사다.
 const constructionChoice=process.env.NETSTORM_LAN_TEST_CONSTRUCTION; // 선택한 검사에서만 실제 사제 건설 메뉴와 배치를 사용한다.
 const testConstruction=constructionChoice==='1'||constructionChoice==='temple'||constructionChoice==='altar'||constructionChoice==='both';
+const testGameTime=process.env.NETSTORM_LAN_TEST_GAME_TIME==='1'; // 실제 T 입력과 같은 CRT 시간 표시의 경과/원점을 관찰한다.
 const testAudio=process.env.NETSTORM_LAN_TEST_AUDIO==='1'; // 명시한 검사만 소리/음악 옵션을 켜고 실제 열린 출력 장치도 확인한다.
 const testProduction=process.env.NETSTORM_LAN_TEST_PRODUCTION==='1'; // 신전·작업장과 실제 생산 메뉴의 선택적 검사다.
 const traceProduction=process.env.NETSTORM_LAN_TRACE_PRODUCTION==='1'; // 요청한 경우 실제 공장 입력의 생산 재계산을 별도로 관측한다.
@@ -43,6 +44,8 @@ if(fs.existsSync(output))throw new Error('새 대기실 결과 폴더가 필요�
 async function choosePort(){const socket=new RootSocketDevice();assert.equal(await socket.listen(0),true);const address=socket.localAddress(),port=(address[2]<<8)|address[3];socket.close();await socket.waitClosed();return port;}
 // 같은 게임의 공개 검사 조회기는 원래 Client 대기실만 읽고 상태/Player를 변경하지 않는다.
 async function lobbyState(page){return page.evaluate(()=>{const app=window.netstorm,ui=app.platform.extensions.invoke('network.client',()=>{throw new Error('현재 Client 미준비');},app).lanLobby(),lobby=ui.current(),root=app._clientGump,node=root.node(root.lifetimeState().currentDialog),native=node?{vtable:node.vtable,width:node.requestedWidth,height:node.requestedHeight,commands:node.controls?.slice(0,node.controlCount).map(row=>[row.command,row.parameter])}:null;return{native,participants:lobby?.participants()??[],failed:lobby?.failed()??false,error:lobby?.error()??'',request:Boolean(ui.battleRequest()),phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],dialog:app._mainMenu.dialog?.content.styleText??null};});}
+// 현재 표시 부모가 실제 CRT 장치로 계산한 값만 읽는다. 게임 시각/원점/성공 상태는 쓰지 않는다.
+async function gameTimeState(app){return app.page.evaluate(()=>{const app=window.netstorm,game=app._clientGameplay,seconds=app._campaignWarningDevices(app._campaignProduction).context.gameTimeSeconds();return{seconds,stamp:game.battleClockStamp().value,origin:game.battleClockOrigin().value,shown:game.showGameTime().value,frame:app._gameClock.time().number};});}
 // 현재 메뉴/HTML 배치의 버튼 중심만 실제 마우스로 누른다.
 async function click(page,label){await page.waitForFunction((label)=>Boolean(window.netstorm._mainMenu.controlPoint(label)),label);const point=await page.evaluate((label)=>{const app=window.netstorm,p=app._mainMenu.controlPoint(label),rect=app.canvas.getBoundingClientRect();return{x:rect.left+p.x*rect.width/app._layout.logicalWidth,y:rect.top+p.y*rect.height/app._layout.logicalHeight};},label);await page.mouse.click(point.x,point.y,{delay:70});}
 // 원문 옵션의 실제 Gump/하위 돌 버튼 경계를 읽어 같은 포인터 입력으로 선택한다.
@@ -288,9 +291,11 @@ try{
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0),'두 World 준비 실패: '+JSON.stringify(states));
     assert.ok(states.every(state=>['MinimapNode','ProductionPanelNode','HudChatNode'].every(name=>state.gumps.includes(name))),'두 실제 전투 HUD 누락');
     assert.notEqual(states[0].owner,states[1].owner);await observeBattle(host,'battle-ready-host');await observeBattle(peer,'battle-ready-peer');
+    if(testGameTime){report.gameTime=[];for(const app of [host,peer]){await app.page.bringToFront();await app.page.keyboard.press('t');await app.page.waitForFunction(()=>window.netstorm._clientGameplay.showGameTime().value!==0);const before=await gameTimeState(app);assert.ok(Number.isInteger(before.seconds)&&before.seconds>=0&&before.seconds<60,'실제 초기 CRT 경과 초');report.gameTime.push({app:app.name,before});}} // 각 실제 창의 T 입력만 사용한다.
     // 시각 동기화가 시작된 뒤에도 실제 프레임을 잠시 진행하고 두 World의 준비를 다시 확인한다.
     await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'동기화 뒤 World 유지 실패: '+JSON.stringify(states));
+    if(testGameTime){for(const app of [host,peer]){const row=report.gameTime.find(value=>value.app===app.name);row.after=await gameTimeState(app);const elapsed=row.after.seconds-row.before.seconds;assert.ok(elapsed>=3&&elapsed<=30,'5초 유지 중 실제 CRT 경과');assert.notEqual(row.after.shown,0);report.stages.push({name:'game-time',...row});}} // 자연 대기 뒤 같은 표시/장기 시계가 계속 전진함을 확인한다.
     if(testResolution){await changeBattleResolution(peer,800,600);await changeBattleResolution(host,1280,720);await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'해상도 변경 뒤 LAN 연결 유지');await movePriest(peer,host,states[1].owner);} // 변경 후 실제 이동을 상대에게 배송한다.
     if(testSpell)await castPreparedSpell(host,peer,states[0].owner);
     if(testLocalName){

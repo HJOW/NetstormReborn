@@ -1,3 +1,4 @@
+import { readClientCrtClock } from './core/client-crt-clock.js'; // 별도 CRT 시각 장치와 기존 호출자별 기본값을 연결한다.
 // NetStorm 웹 클론(webpj)의 앱 수명·장면 전환 모듈이다.
 // 브라우저 안에 게임 Canvas 를 만들고, 컨테이너 크기·화면비(4:3, 16:10, 16:9)·기기 픽셀 비율에 맞춰
 // Canvas 의 크기와 위치를 계산·적용하며, 포인터·키보드 입력을 게임 논리 좌표로 바꾸고,
@@ -1624,8 +1625,8 @@ export class Netstorm {
             // 프레임 고정값과 달리 요청 순간의 벽시각과 게임 시각을 각각 읽는다.
             wallSeconds: () => this._gameClock.wallSeconds(),
             gameSeconds: () => this._gameClock.gameSeconds(),
-            // 브라우저에는 C 런타임 clock()이 없어 같은 Client의 단조 밀리초를 사용한다.
-            clock: () => this._gameClock.milliseconds(),
+            // CRT clock은 호스트 독립 장치가 있으면 그 값을 쓰고 기본 경로는 같은 Client의 기존 밀리초를 유지한다.
+            clock: () => readClientCrtClock(this, () => this._gameClock.milliseconds()),
             // 공통 로그인/타이머 갱신은 메뉴와 화면을 무효화한다. SP 전용 재부착은 같은 Session의 services.refreshSp를 사용한다. (WB04-E1325)
             refresh: () => { if (this._mainMenu) this._mainMenu.dirty = true; this._displayDirty = true; },
             // 비전투·미션·대본 중단을 먼저 제외한 뒤 현재 Session의 전투 종료를 확인한다.
@@ -2004,7 +2005,7 @@ export class Netstorm {
                 playerText: (owner) => owner <= 0 || owner >= 9 ? empty : this._clientPlayers.records().subarray(owner * 180 + 12, owner * 180 + 44),
                 challengePlayerName: (owner) => invokeHostExtension(this.platform?.extensions, 'campaign.warning.challengePlayerName', meta, owner),
                 challengePlayerText: (owner) => invokeHostExtension(this.platform?.extensions, 'campaign.warning.challengePlayerText', meta, owner),
-                gameTimeSeconds: () => readGameTimeSeconds(game().battleClockStamp(), () => game().battleClockOrigin().value, () => Math.trunc(performance.now())) } };
+                gameTimeSeconds: () => readGameTimeSeconds(game().battleClockStamp(), () => game().battleClockOrigin().value, () => readClientCrtClock(this, () => Math.trunc(performance.now()))) } };
     }
 
     // 게임 메뉴 Pause(Shift-F9)를 실행한다. 원본 `GameMenuActions` 의 Pause 분기가 정지 여부를 읽어 시계·소리를 멈추거나 되돌리고 'Game Paused!' 안내를 만들거나 지운다. 정지·음소거 깊이는 미션을 떠날 때 되돌리도록 센다. (2026-11-20 WB04-E1089)
@@ -2239,7 +2240,7 @@ export class Netstorm {
     _dispatchCampaignAlliance(event) {
         const world = this._campaignWorld; if (!world || !this._clientPlayers || !this._clientChatWindows || !this._clientGameplay) throw new Error('동맹 입력의 실제 월드·Player·채팅 수명 누락');
         handleAllianceRequestInput(event.code, event.y | 0, this._clientChatWindows.allianceRequests, this._clientPlayers.records(), {
-            clock: () => Math.trunc(performance.now()) >>> 0, localOwner: () => this._clientGameplay.player.battleOwner,
+            clock: () => readClientCrtClock(this, () => Math.trunc(performance.now())), localOwner: () => this._clientGameplay.player.battleOwner,
             send: (packet) => world.session().sendMutableLocalPacket(9, packet), tell: (text) => this._openTell(text) });
     }
 

@@ -16,9 +16,10 @@ const require = createRequire(import.meta.url), { SavedStateFile } = require('..
     { LanSocketSession } = require('../main/lan-socket-session.js'), { parse } = require('../../webpj/node_modules/acorn');
 
 // scope.after는 실제 Client→보호 파일→자산을 생성 역순으로 반납한다. 선택되지 않은 전송 장치는 호출 지점에서 거부한다.
-export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay = null, startupStateCheck = 0 } = {}) {
+export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay = null, crtReplay = null, startupStateCheck = 0 } = {}) {
     if (ports && (ports.length !== 4 || new Set(ports).size !== 4 || ports.some(port => !Number.isInteger(port) || port < 1 || port > 65535))) throw new TypeError('C++ 재생의 실제 대기실/세 게임 포트 필요');
     if (socketReplay !== null && typeof socketReplay !== 'function') throw new TypeError('C++ 실제 소켓 재생 결속 함수 필요');
+    if (crtReplay !== null && typeof crtReplay !== 'function') throw new TypeError('C++ 실제 CRT 재생 결속 함수 필요');
     const io = editorFileIpcScene(scope), saved = new SavedStateFile(io.metadataRoot); scope.after(() => saved.dispose());
     const sessions = []; let application = null; // 각 보호 포트와 실제 OS 세션은 현재 앱만 소유하고 Client 뒤에 반납한다.
     scope.after(() => Promise.all(sessions.map(session => session.dispose())));
@@ -31,12 +32,14 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
             sessions.push(new LanSocketSession(mainPort(port1))); // 실제 전송/실패/완료는 제품 main 장치가 결정한다.
             Object.defineProperties(event, { source: { value: view }, origin: { value: view.location.origin }, data: { value: { type: 'netstorm:lan-port', token } }, ports: { value: [port2] } }); view.dispatchEvent(event);
         } }, rootServers: { load: unused, save: unused }, packetRecord: { open: unused, write: unused, close: unused } };
+    let readCrt = unused; // 실제 CRT 재생 결속 전의 조회를 거부하며 접두 반납 뒤 원래 Renderer 장치로 돌린다.
     let state = null, network = null, replayOwner = null; // 실제 앱별 Native 부모/장기 네트워크 owner이며 준비 전에 조회하면 거부한다.
     return {
         // 실제 LAN 전역 공급자는 Runtime을 만들기 전에 등록한다. OS 전송은 아직 선택하지 않는다.
-        createApp: () => application = new Netstorm({ platform: { ...createElectronPlatform(host), createColorMapFiles: () => new MemoryColorMapFiles() } }),
+        createApp: () => application = new Netstorm({ platform: { ...createElectronPlatform(host, crtReplay ? { readCrtClock: () => readCrt() } : {}), createColorMapFiles: () => new MemoryColorMapFiles() } }),
         // 실제 자산 뒤 네트워크 owner를 만들고 같은 Native 부모를 설치한다.
         prepareAssets(app, tape) {
+            if (crtReplay) { const device = crtReplay({ app, tape, client }); if (!device || device.then || typeof device.clock !== 'function') throw new TypeError('C++ CRT 장치의 실제 동기 반환 필요'); readCrt = () => device.clock(); }
             state = attachCppRuntimeNativeScene(scope, app, client, { io, saved, startupStateCheck, prepareClient(current) {
                 attachMenuButtonDocument(current);
                 if (ports) { current._gameData.setInt('lanLobbyPort', ports[0]); current._gameData.setInt('gameServerPort', ports[client.owner]); current._gameData.set('lanServerAddress', '127.0.0.1'); } // 수집 CLI의 같은 초기 설정이며 최종 cfg/장기 전역을 대입하지 않는다.
@@ -53,6 +56,7 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
                     multiplayerFrame: () => current.platform.extensions.invoke('input.frame', unused, current),
                     dispose: () => current.platform.extensions.invoke('client.dispose', unused, current) };
             } });
+            if (crtReplay) scope.after(() => { readCrt = () => Math.trunc(performance.now()); }); // prefix 밖 정리는 CRT 기록을 소비하지 않고 원래 장치를 사용한다.
             if (socketReplay) scope.after(() => replayOwner?.abort()); // 접두 정리에서는 Client보다 먼저 기록 장치를 중단하며 후반 IO 완료로 세지 않는다.
         },
         // 설치한 같은 Native 상태 분배기를 빌린다.

@@ -1,3 +1,4 @@
+import { readClientCrtClock } from '../../../webpj/www/core/client-crt-clock.js'; // Subscriber도 게임 밀리초와 독립된 실제 CRT 장치를 사용한다.
 // 실제 앱 Client·보호 파일 namespace와 기존 편집 checkpoint를 연결한다. World/State 완료는 기존 부모에 맡긴다.
 import { displayTextCodec } from '../../../webpj/www/assets/display-text.js';
 import { currentAllocationBytes } from '../../../webpj/www/core/current-allocation-bytes.js';
@@ -27,12 +28,12 @@ export function makeNetstormEditorServices(app, context, adoptMainMenuFort = fal
     const editor = context.editor;
     editor.fortTypeConversion ??= new FortTypeConversionStorage(); // 같은 앱의 다음 편집 Session도 같은 실제 변환표를 빌린다.
     const subscriber = makeSubscriberClientServices({ configuration: app._gameData, random: app._clientRandom, surface: app._surfaceStorage,
-        unixSeconds: () => app._gameClock.unixSeconds(), clock: () => app._gameClock.milliseconds(), diagnosticLog: (channel, value) => diagnostic(channel, value) });
+        unixSeconds: () => app._gameClock.unixSeconds(), clock: () => readClientCrtClock(app, () => app._gameClock.milliseconds()), diagnosticLog: (channel, value) => diagnostic(channel, value) });
     return makePreparedEditorClientServices(context, {
         ...app._campaignGameplayServices(), ...app._campaignSharedServices(), install: app._campaignInstallServices(), missionFortRequest: undefined,
         adoptMainMenuFort,
         prepareGameplayPlacement: adoptMainMenuFort ? prepareSessionFortGameplayPlacement : undefined,
-        fortTypeConversion: editor.fortTypeConversion, subscriber: { ...subscriber, clock: () => app._gameClock.milliseconds() | 0 },
+        fortTypeConversion: editor.fortTypeConversion, subscriber: { ...subscriber, clock: () => readClientCrtClock(app, () => app._gameClock.milliseconds()) | 0 },
         fortTechnologyUi: () => refreshClientChatRankPrefix(app._campaignChatClient(), app._gameAssets, app._surfaceStorage),
         cameraCommit: (camera) => app._commitCampaignCamera(camera),
         editorIslandGreen: () => app._clientPaletteScreen.colors().basic[2], // 최초 섬 bitmap 분류 때 현재 실제 GREEN 팔레트만 조회한다.

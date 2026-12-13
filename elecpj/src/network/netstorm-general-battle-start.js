@@ -1,3 +1,4 @@
+import { readClientCrtClock } from '../../../webpj/www/core/client-crt-clock.js'; // Subscriber도 게임 밀리초와 독립된 실제 CRT 장치를 사용한다.
 // 제품 Client의 같은 파일/장기 자료로 일반 World를 만들고 외부 비동기 State7/8 부모에 연결한다.
 import { CampaignGameWorld } from '../../../webpj/www/core/campaign-game-world.js';
 import { runCampaignMissionStartingAsync } from '../../../webpj/www/core/campaign-client-services.js';
@@ -28,7 +29,7 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
     if (app._campaignWorld || app._clientLocal !== context.local || context.local.state().current[0] !== 7 || !request.starting || request.consumed) throw new Error('제품 일반 World의 같은 현재 State7/정리/요청 계약');
     const paths = context.editor.paths, conversion = context.editor.fortTypeConversion, names = context.editor.fileNames, base = app._campaignGameplayServices();
     if (!paths || !conversion || !names || !app._clientFortBadges) throw new Error('제품 일반 World의 현재 Fort 파일/변환표/장부/이름 고리 누락');
-    const subscriber = makeSubscriberClientServices({ configuration: app._gameData, random: app._clientRandom, surface: app._surfaceStorage, unixSeconds: () => app._gameClock.unixSeconds(), clock: () => app._gameClock.milliseconds(), diagnosticLog: diagnostic });
+    const subscriber = makeSubscriberClientServices({ configuration: app._gameData, random: app._clientRandom, surface: app._surfaceStorage, unixSeconds: () => app._gameClock.unixSeconds(), clock: () => readClientCrtClock(app, () => app._gameClock.milliseconds()), diagnosticLog: diagnostic });
     // CPP CampaignClientServices.cpp:337처럼 Login reconnectFile을 LanRecovery().NewSession()의 hooks로 바꾼다. 세션이 없으면(Legacy) 원래 파일 factory를 유지한다. (2026-12-09 WB04-E1869)
     const baseReconnect = { wallSeconds: () => app._gameClock.wallSeconds(), assertion: (expression, line) => diagnostic(line, expression) };
     let reconnectFile = null, recoverySession = null;
@@ -50,7 +51,7 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
         // 이동·줍기·회수는 설치 때 송신 함수를 보관하므로 Login 준비 전부터 같은 World의 실제 Login으로 지연 전달한다.
         carrierRequest: (target, packet) => { if (!world || app._campaignWorld !== world) throw new Error('일반 전투 요청의 현재 World 미연결'); world.session().sendLocalPacket(target, packet); },
         adoptPreparedWorld: true, adoptInitializedPlayers: true, worldInstall: install, missionFortRequest: undefined, recoverySession,
-        fortBadges: app._clientFortBadges, fortTypeConversion: conversion, subscriber: { ...subscriber, clock: () => app._gameClock.milliseconds() | 0 },
+        fortBadges: app._clientFortBadges, fortTypeConversion: conversion, subscriber: { ...subscriber, clock: () => readClientCrtClock(app, () => app._gameClock.milliseconds()) | 0 },
         fortTechnologyUi: () => refreshClientChatRankPrefix(app._campaignChatClient(), app._gameAssets, app._surfaceStorage), cameraCommit: camera => app._commitCampaignCamera(camera),
         missionFortFileSelect: () => { const path = paths.prepareCurrent(); return { fileName: rawPath(path), read: () => paths.read(path) }; },
         missionFortLoad: paths.bindLoad({ wrongName: () => diagnostic('load', '파일명 불일치'), tooManyTypes: () => diagnostic('load', 'TYPE 개수'), rejectFile: raw => files.work.remove(decodeEditorManagerName(raw)) }),

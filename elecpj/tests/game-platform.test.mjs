@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElectronPlatform, createLocalJapaneseGlyphRasterizer } from '../src/platform/game-platform.js';
+import { createGamePlatform } from '../../webpj/www/platform/game-platform.js'; // 실제 앱과 같은 등록소로 선택적 장치를 결속한다.
+import { Netstorm } from '../../webpj/www/netstorm.js'; // 같은 제품 Login의 실제 clock 선택을 검사한다.
 
 // FontFace와 Canvas의 공개 인터페이스만 제공한다. OS 글꼴/네트워크를 대신 검증했다고 세지 않는다.
 function fontDocument({ loadError = false, canvasError = false } = {}) {
@@ -22,6 +24,19 @@ test('Electron은 연결한 종료/해상도를 광고하고 일본어를 로컬
     assert.equal(platform.kind, 'electron'); assert.equal(platform.capabilities.canQuit, true);
     assert.equal(platform.capabilities.hasDisplayModes, true);
     assert.equal(platform.createJapaneseGlyphRasterizer, createLocalJapaneseGlyphRasterizer);
+});
+
+test('서로 다른 Electron Client의 실제 Login CRT 장치는 게임 시계와 독립이고 생성 때 조회하지 않는다', () => {
+    const host = { display: { read: () => ({ width: 1024, height: 768 }), apply: () => ({}) }, storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, resetAll: () => {}, quit: () => {} }, values = [123, 456, 3123];
+    let firstCalls = 0, secondCalls = 0;
+    const first = { platform: createGamePlatform(createElectronPlatform(host, { readCrtClock: () => { firstCalls++; return values.shift(); } })), _gameClock: { milliseconds: () => assert.fail('첫 앱 게임 시각 조회') } },
+        second = { platform: createGamePlatform(createElectronPlatform(host, { readCrtClock: () => { secondCalls++; return -1; } })), _gameClock: { milliseconds: () => assert.fail('둘째 앱 게임 시각 조회') } };
+    assert.deepEqual([firstCalls, secondCalls], [0, 0]);
+    assert.equal(Netstorm.prototype._campaignLoginServices.call(first).clock(), 123); assert.equal(Netstorm.prototype._campaignLoginServices.call(second).clock(), 0xffffffff); assert.equal(Netstorm.prototype._campaignLoginServices.call(first).clock(), 456);
+    assert.deepEqual([firstCalls, secondCalls], [2, 1]);
+    const stamp={value:0},origin={value:123};first._clientGameplay={battleClockStamp:()=>stamp,battleClockOrigin:()=>origin}; // 같은 Login 원점과 실제 시간 표시 부모를 이어 서로 다른 시계가 섞이지 않게 검사한다.
+    assert.equal(Netstorm.prototype._campaignWarningDevices.call(first,null).context.gameTimeSeconds(),3);assert.equal(stamp.value,3123);assert.equal(firstCalls,3);
+    assert.throws(() => createElectronPlatform(host, { readCrtClock: null }), /CRT/u);
 });
 
 test('실제 LAN 역할만 비동기 로컬 상태 Poll에 넘기고 현재 World 교체는 거절한다', async () => {
