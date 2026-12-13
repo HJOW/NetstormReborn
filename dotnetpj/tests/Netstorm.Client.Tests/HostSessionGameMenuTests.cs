@@ -73,6 +73,11 @@ public sealed class HostSessionGameMenuTests
         Assert.Throws<ArgumentOutOfRangeException>(() => hooks.Player(9));
         Assert.Equal(0u, hooks.Priest!(2));
         session.Sp.Set(2, BitConverter.SingleToUInt32Bits(1234.5f)); Assert.Equal(1234.5f, hooks.Money!(2));
-        Assert.Null(hooks.TempleCost); Assert.Null(hooks.Ritual); Assert.Null(hooks.OtherRitual); Assert.Null(hooks.PriestBusy);
+        session.Gameplay.UserCheat.Value = 0x88; session.HiddenPlayers.Span[2] = 0x81;
+        Assert.Equal(0x88u, hooks.Global(0x5cab30)); Assert.Equal(0x81u, hooks.Global(0x52f820));
+        session.OwnerMode.Battle = false;
+        Assert.Equal(0u, hooks.Ritual!()); Assert.Equal(0u, hooks.OtherRitual!());
+        Assert.Throws<ArgumentOutOfRangeException>(() => hooks.PriestBusy!(65536));
+        Assert.Null(hooks.TempleCost);
     }
 }

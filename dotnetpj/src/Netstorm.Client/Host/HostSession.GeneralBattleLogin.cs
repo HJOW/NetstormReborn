@@ -73,9 +73,8 @@ public sealed partial class HostSession
         return (PlayerRecords[(int)owner * 180 + 0x50] & 0x22) == 0 || PriestState.Priests.GetOwnerState()[owner] == 2;
     }
 
-    /// <summary>00449200의 팀/플래그 종료 관문을 현재 Session의 실제 Player·동맹·옵션·연결로 판정한다.</summary>
-    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 `2bh` `PlayerUiBusy` 원문 결선을 위해 추가했다.</remarks>
-    public bool BattleFinished() => new RawBattleCompletion(new BattleCompletionGlobals
+    /// <summary>현재 Session의 실제 Player·동맹·옵션·연결을 빌리는 전투 종료 관문을 만든다.</summary>
+    private RawBattleCompletion CurrentBattleCompletion() => new(new BattleCompletionGlobals
     {
         Players = PlayerRecords,
         Options = BattleOptions,
@@ -90,7 +89,11 @@ public sealed partial class HostSession
         ServerConnection = () => CampaignTransport.Exists(9),
         PriestDead = MissionPriestDead,
         CurrentPlayers = () => PlayerRecords,
-    }).Finished();
+    });
+
+    /// <summary>00449200의 팀/플래그 종료 관문을 현재 Session의 실제 Player·동맹·옵션·연결로 판정한다.</summary>
+    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 `2bh` `PlayerUiBusy` 원문 결선을 위해 추가했다.</remarks>
+    public bool BattleFinished() => CurrentBattleCompletion().Finished();
 
     /// <summary>cpppj `LocalConnectionReady`와 같이 실제 Phase14·적재 완료·PlayerKnown·접속 플래그1을 모두 만족할 때만 참을 반환한다.</summary>
     /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 로그인 완료 관문 확인을 위해 추가했다.

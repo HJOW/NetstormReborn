@@ -3,6 +3,8 @@ using System.Buffers.Binary;
 namespace Netstorm.Client.Gump; // 원본 게임 하위 메뉴와 실제 설정·세션 조회 경계다.
 
 /// <summary>메뉴 명령의 숫자 DWORD와 문자열 인자를 구별한다.</summary>
+/// <param name="Number">문자열이 없을 때 전달할 숫자 DWORD다.</param>
+/// <param name="Text">문자열 인자이며 숫자 인자는 null이다.</param>
 public readonly record struct GameMenuParameter(uint Number, string? Text)
 {
     /// <summary>숫자 인자를 만든다.</summary>

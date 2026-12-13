@@ -28,7 +28,7 @@ public sealed partial class HostSession
 
     /// <summary>메뉴가 현재 세션의 모드·Player·로그인·사제·SP를 같은 실제 저장소에서 읽게 한다.</summary>
     /// <param name="hooks">화면·설정·GUI 등 다른 소유자의 기존 조회를 보존할 장치다.</param>
-    /// <remarks>cpppj RawCampaignSession::BindGameMenus의 세션 조회 중 실제 소유자가 확인된 부분이다. 비용·의식과 미적재 메타는 후속이다.</remarks>
+    /// <remarks>cpppj RawCampaignSession::BindGameMenus의 세션 조회 중 실제 소유자가 확인된 부분이다. 신전 비용과 미적재 메타는 후속이다.</remarks>
     public void BindGameMenuSession(GameMenuGameHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks); RequireLoadedGameMenuSession();
@@ -44,6 +44,8 @@ public sealed partial class HostSession
             0x595344 => MissionPlayer.PlayerKnown,
             0x540c70 => MissionPlayer.BattleOwner,
             0x59507c => unchecked((uint)Gameplay.DenyAscendBox.Value),
+            0x5cab30 => Gameplay.UserCheat.Value,
+            >= 0x52f81e and < 0x52f827 => HiddenPlayers.Span[checked((int)(address - 0x52f81e))],
             _ => (otherGlobal ?? throw new InvalidOperationException("게임 메뉴의 다른 현재 전역 미연결"))(address)
         };
         hooks.Player = owner => owner < 9 ? PlayerRecords.AsMemory(checked((int)owner * 180), 180)
@@ -52,5 +54,9 @@ public sealed partial class HostSession
         hooks.Priest = owner => new RawPriestLookup(Pool, PriestState.Priests).Find(owner);
         hooks.Captured = owner => AiPriestCaptured(owner) ? 1u : 0u;
         hooks.Money = owner => BitConverter.UInt32BitsToSingle(Sp.Get(owner));
+        hooks.PriestBusy = sid => sid <= ushort.MaxValue ? (PriestWorld.PriestState.GroundImmobile(unchecked((int)sid)) ? 1u : 0u)
+            : throw new ArgumentOutOfRangeException(nameof(sid), "게임 메뉴 사제 SID 범위 오류");
+        hooks.Ritual = () => CurrentBattleCompletion().TeamFinished() ? 1u : 0u;
+        hooks.OtherRitual = () => CurrentBattleCompletion().FlagFinished(0) ? 1u : 0u;
     }
 }

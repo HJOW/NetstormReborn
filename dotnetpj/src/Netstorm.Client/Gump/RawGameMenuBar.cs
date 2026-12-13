@@ -4,9 +4,39 @@ using System.Text;
 namespace Netstorm.Client.Gump; // 원본 게임 가로 메뉴의 현재 전역과 공통 작성 경계다.
 
 /// <summary>게임 메뉴가 각 접근 시 다시 읽는 전역 종류다.</summary>
-public enum GameMenuBarValue { Editor, Battle, Cheat, Mission, Width, Left, Root }
+public enum GameMenuBarValue
+{
+    /// <summary>현재 편집 모드다.</summary>
+    Editor,
+    /// <summary>현재 전투 모드다.</summary>
+    Battle,
+    /// <summary>현재 치트 허용 상태다.</summary>
+    Cheat,
+    /// <summary>현재 미션 모드다.</summary>
+    Mission,
+    /// <summary>논리 화면 폭이다.</summary>
+    Width,
+    /// <summary>현재 지도 영역의 왼쪽 좌표다.</summary>
+    Left,
+    /// <summary>현재 공통 Gump 루트다.</summary>
+    Root
+}
 /// <summary>공통 controlled 스택에 작성하는 하위 메뉴 종류다.</summary>
-public enum GameMenuBarChild { Game, Edit, View, Options, Players, Cheat }
+public enum GameMenuBarChild
+{
+    /// <summary>게임 동작 하위다.</summary>
+    Game,
+    /// <summary>편집 동작 하위다.</summary>
+    Edit,
+    /// <summary>보기 동작 하위다.</summary>
+    View,
+    /// <summary>옵션 하위다.</summary>
+    Options,
+    /// <summary>참가자 목록 하위다.</summary>
+    Players,
+    /// <summary>편집 모드의 치트 하위다.</summary>
+    Cheat
+}
 
 /// <summary>실제 SP 추적 주소와 메뉴 생성순번을 같은 수명에서 보유한다.</summary>
 public sealed class GameMenuBarState
