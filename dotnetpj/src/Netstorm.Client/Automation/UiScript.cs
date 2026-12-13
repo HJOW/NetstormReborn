@@ -73,7 +73,7 @@ public sealed class UiScriptRunner
     /// <summary>키 이름 → Win32 가상 키 번호. 검사도 실제 가상 키 번호를 같은 큐에 넣는다.</summary>
     private static readonly Dictionary<string, uint> VirtualKeys = new()
     {
-        ["left"] = 0x25, ["up"] = 0x26, ["right"] = 0x27, ["down"] = 0x28, ["f1"] = 0x70, ["f2"] = 0x71, ["home"] = 0x73, ["priest"] = 0x74, ["f6"] = 0x75, ["f9"] = 0x78,
+        ["left"] = 0x25, ["up"] = 0x26, ["right"] = 0x27, ["down"] = 0x28, ["f1"] = 0x70, ["f2"] = 0x71, ["home"] = 0x73, ["priest"] = 0x74, ["f6"] = 0x75, ["f7"] = 0x76, ["f9"] = 0x78,
     };
 
     /// <summary>실행할 단계들(프레임 오름차순).</summary>

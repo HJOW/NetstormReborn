@@ -114,7 +114,7 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? GameAddSpCommand { get; set; }
     /// <summary>게임 메뉴의 건물 숨김 명령을 현재 표시 전역에 전달한다.</summary>
     public Func<InputEvent, bool>? GameHideBuildingsCommand { get; set; }
-    /// <summary>일반 미션의 F2 표시 키를 현재 월드에 전달한다.</summary>
+    /// <summary>일반 미션의 F2·F7 표시 키를 현재 월드에 전달한다.</summary>
     public Func<InputEvent, bool>? GameViewKey { get; set; }
     /// <summary>도움말 명령을 현재 전용 창과 같은 입력으로 전달한다.</summary>
     public Func<InputEvent, bool>? QuickHelpCommand { get; set; }

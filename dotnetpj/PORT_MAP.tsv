@@ -2561,6 +2561,8 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Cursor.
 cpppj/src/client/ViewKeyInput.cpp	Netstorm.Client/Input/ViewKeyInput.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	L1
 cpppj/src/client/ViewKeyInput.h	Netstorm.Client/Input/ViewKeyInput.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	L1
 cpppj/src/client/ViewKeyInput.cpp	Netstorm.Game/ClientHostGame.ViewKeys.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	session
+cpppj/src/client/ViewKeyInput.cpp	Netstorm.Client/Input/MissionBannerKey.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	session
+cpppj/src/client/ViewKeyInput.cpp	Netstorm.Game/ClientHostGame.BannerKey.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	session
 cpppj/src/client/NativeMetaSpriteDraw.cpp	Netstorm.Client/NativeMetaSpriteDraw.cs	be336598d83e9e32b0be470033afb3ebdd8e41d8	port
 cpppj/src/client/ClientMetaSpriteDraw.cpp	Netstorm.Client/ClientMetaSpriteDraw.cs	be336598d83e9e32b0be470033afb3ebdd8e41d8	port
 cpppj/src/client/ClientMetaSpriteDraw.cpp	Netstorm.Game/ClientHostGame.WorldDrawing.cs	be336598d83e9e32b0be470033afb3ebdd8e41d8	session

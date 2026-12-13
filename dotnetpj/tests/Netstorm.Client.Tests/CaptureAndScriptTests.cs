@@ -124,14 +124,14 @@ public sealed class CaptureAndScriptTests
     public void RunnerPushesKeyEvents()
     {
         var input = new InputQueue();
-        var runner = new UiScriptRunner(UiScript.Parse(["1\tesc", "1\tkey\ta", "1\tkeyup\ta", "1\tkey\tshift+left", "1\tkey\thome", "1\tkey\tctrl+priest", "1\tkeyup\tshift+ctrl+priest", "1\tkey\tctrl+shift+priest", "1\tkey\tf6", "1\tkey\tf1", "1\tkey\tf2"]), input, new Screen(8, 8));
+        var runner = new UiScriptRunner(UiScript.Parse(["1\tesc", "1\tkey\ta", "1\tkeyup\ta", "1\tkey\tshift+left", "1\tkey\thome", "1\tkey\tctrl+priest", "1\tkeyup\tshift+ctrl+priest", "1\tkey\tctrl+shift+priest", "1\tkey\tf6", "1\tkey\tf1", "1\tkey\tf2", "1\tkey\tf7"]), input, new Screen(8, 8));
         runner.BeforeInput(1);
         Assert.Equal(
             [new InputEvent(0x1b, 0, 0), new InputEvent('a', 0, 0), new InputEvent('a' | InputCode.Release, 0, 0),
              new InputEvent((0x25u << 16) | InputCode.Shift, 0, 0), new InputEvent(0x73u << 16, 0, 0),
              new InputEvent((0x74u << 16) | InputCode.Control, 0, 0),
              new InputEvent((0x74u << 16) | InputCode.Control | InputCode.Shift | InputCode.Release, 0, 0),
-             new InputEvent((0x74u << 16) | InputCode.Control | InputCode.Shift, 0, 0), new InputEvent(0x75u << 16, 0, 0), new InputEvent(0x70u << 16, 0, 0), new InputEvent(0x71u << 16, 0, 0)],
+             new InputEvent((0x74u << 16) | InputCode.Control | InputCode.Shift, 0, 0), new InputEvent(0x75u << 16, 0, 0), new InputEvent(0x70u << 16, 0, 0), new InputEvent(0x71u << 16, 0, 0), new InputEvent(0x76u << 16, 0, 0)],
             Drain(input));
         var bad = new UiScriptRunner(UiScript.Parse(["1\tkey\tnope"]), new InputQueue(), new Screen(8, 8));
         Assert.Throws<ArgumentException>(() => bad.BeforeInput(1));
