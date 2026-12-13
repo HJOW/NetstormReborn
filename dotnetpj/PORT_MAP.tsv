@@ -3016,4 +3016,6 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GameMen
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Core/Original/RawGameAuxState.cs	bd0661f36702d785b4f35845b01dded6f750f37a	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ClientStaticStrings.cs	bd0661f36702d785b4f35845b01dded6f750f37a	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GameMenu.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/RawPlayerMenu.cpp	Netstorm.Client/Gump/RawPlayerMenu.cs	6f25a98e6fb0a817ac16c685a3e1452d558bcc6d	port
+cpppj/src/client/RawPlayerMenu.h	Netstorm.Client/Gump/RawPlayerMenu.cs	6f25a98e6fb0a817ac16c685a3e1452d558bcc6d	port
 cpppj/src/client/RawCampaignSession.h	Netstorm.Client/Host/HostSession.GameMenu.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
