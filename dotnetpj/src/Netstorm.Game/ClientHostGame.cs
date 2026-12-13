@@ -513,6 +513,9 @@ public sealed partial class ClientHostGame : Game
         _menuInput.EditorViewKey = DispatchNativeEditorViewKey;
         // 원본 ESC 문자 사건은 같은 현재 선택·커서·게임 메뉴 수명에 전달한다.
         _menuInput.GameEscape = DispatchNativeGameMenuEscape;
+        // F9는 현재 세션의 명령 큐에 예약하고 목록 명령은 같은 중앙 메뉴를 연다.
+        _menuInput.GamePlayerListKey = QueueNativePlayerListKey;
+        _menuInput.GamePlayerList = () => _ = OpenNativeGameMenu(true);
         // DI-4d: 이동 전용 경로는 미션 세션의 Pan에, 숫자·기호 입력은 저장 카메라 분배에 맡긴다. 미션 없으면 거짓으로 종전 흐름을 유지한다.
         _menuInput.CameraPan = pointer => _missionSession?.ProcessCameraPan(pointer) == true;
         _menuInput.SavedCameraKey = input => _missionSession?.DispatchSavedCameraKey(input) == true;

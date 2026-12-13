@@ -5,6 +5,17 @@ namespace Netstorm.Client.Host; // 현재 Game의 ESC 문자 사건을 같은 �
 /// <summary>cpppj UberGump.cpp의 미션·메타 ESC 사건을 실제 Game 장치로 분배한다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>현재 미션·준비된 메타 월드의 F9를 같은 입력 큐에 예약한다.</summary>
+    /// <param name="input">일반 Gump가 소비하지 않은 실제 키 사건이다.</param>
+    /// <returns>명령을 예약했으면 참이다.</returns>
+    public bool QueueNativePlayerListKey(InputEvent input)
+    {
+        HostSession? session = _missionSession;
+        return !_nativeLoadingActive && session is not null && !session.PlayerRecordViewsReleased
+            && (session.NativeLoaded || session.OwnerMode.Challenge)
+            && GameMenuCommands.QueuePlayerListKey(input, _driver.Input);
+    }
+
     /// <summary>현재 월드의 ESC 문자 사건을 실제 선택·커서·메뉴에 전달한다.</summary>
     /// <param name="input">일반 Gump와 명령 뒤 남은 실제 입력이다.</param>
     /// <returns>월드 ESC가 소비했으면 참이다.</returns>

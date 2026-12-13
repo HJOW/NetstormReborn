@@ -87,6 +87,10 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? EditorViewKey { get; set; }
     /// <summary>일반 Gump·명령 뒤 현재 월드의 ESC 문자 사건을 처리한다.</summary>
     public Func<InputEvent, bool>? GameEscape { get; set; }
+    /// <summary>현재 월드의 F9 사건을 정지 판정 전에 실제 명령 큐에 예약한다.</summary>
+    public Func<InputEvent, bool>? GamePlayerListKey { get; set; }
+    /// <summary>참가자 목록 명령 누름을 현재 월드의 중앙 목록에 전달한다.</summary>
+    public Action? GamePlayerList { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
     public Func<InputEvent, bool>? CameraPan { get; set; }
     /// <summary>실제 숫자·기호 입력의 저장 카메라 분배를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d 저장 카메라용으로 추가했다.</summary>
@@ -188,6 +192,8 @@ public sealed class HostMenuInput
         // 숨은 입력줄의 문자 Enter는 실제 Chat 창의 표시·열기가 먼저 소비한다. 표시 중이면 아래로 넘긴다.
         if (_chatEnter?.Invoke(input) == true) { _changed(); return false; }
         uint code = input.Code & 0x03ffffff; bool released = (input.Code & InputCode.Release) != 0;
+        // 원본 F9 예약은 일반 Gump 뒤이면서 공통 월드 정지 관문보다 앞이다.
+        if (GamePlayerListKey?.Invoke(input) == true) return false;
         // F8의 편집 강조는 원본에서 정지 검사보다 앞서 실행된다.
         if (_menu.Tree.LifeState.DialogCount == 0 && !released && code == 0x770000 && EditorViewKey?.Invoke(input) == true) { _changed(); return false; }
         // 원본 공통 관문은 정지 중 월드 커서를 건드리지 않으며 마우스 사건은 소비한다.
@@ -209,6 +215,12 @@ public sealed class HostMenuInput
         if (code == 0x020000e4) { if (!released) { (_acceptScreen ?? throw new InvalidOperationException("화면 모드 확인 미연결"))(); ShowTell("AdjustDirectDraw"); } return false; }
         if (code == 0x020000be) { _windows.RequestCloseAll(); _changed(); return false; }
         if (code == 0x02000089) return false;
+        // 목록 명령의 뗌은 효과 없이 소비하고 누름은 실제 현재 Session에 전달한다.
+        if (code == 0x020000f0)
+        {
+            if (!released) { (GamePlayerList ?? throw new InvalidOperationException("플레이어 목록의 실제 메뉴 미연결"))(); _changed(); }
+            return false;
+        }
         // e8 영역 하강은 누름에만 현재 부호 있는 번호의 확인 Tell을 시도하고 뗌은 소비만 한다.
         // 근거: cpppj/src/client/UberGump.cpp 1742행의 DispatchNativeMetaZoneRequest. 없는 섹션은 TryShowTell이 조용히 넘겨 원문의 누락 로그와 같이 둔다. 1.815 본체를 같은 일반 입력 꼬리에 연결한다(H-1f3a3c).
         if (NativeMetaObjectInput.DispatchZoneRequest(input, section => { _ = TryShowTell(section); })) return false;

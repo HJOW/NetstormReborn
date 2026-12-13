@@ -133,4 +133,19 @@ public sealed class MenuVersionTellTests
         Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x1b, 0, 0))); Assert.Equal(1, called);
         Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x1b | InputCode.Release, 0, 0))); Assert.Equal(1, called);
     }
+
+    /// <summary>F9는 정지 중에도 먼저 예약하고 목록 명령의 누름만 실제 장치에 전달한다.</summary>
+    [Fact]
+    public void PlayerListKeyAndCommandUseQueueBeforePause()
+    {
+        using var scene = new Scene(); int opened = 0;
+        scene.MenuInput.CursorInputPaused = () => true;
+        scene.MenuInput.GamePlayerListKey = input => GameMenuCommands.QueuePlayerListKey(input, scene.Queue);
+        scene.MenuInput.GamePlayerList = () => opened++;
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x78u << InputCode.VirtualKeyShift, 0, 0)));
+        Assert.False(scene.Queue.Empty); InputEvent command = scene.Queue.Pop(false);
+        Assert.Equal(0x020000f0u, command.Code);
+        Assert.False(scene.MenuInput.Dispatch(command)); Assert.Equal(1, opened);
+        Assert.False(scene.MenuInput.Dispatch(command with { Code = command.Code | InputCode.Release })); Assert.Equal(1, opened);
+    }
 }
