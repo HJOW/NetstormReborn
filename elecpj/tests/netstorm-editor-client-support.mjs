@@ -21,12 +21,17 @@ const files = readDataMap(manifest.files.filter((item) => item.bundle === 'menu'
 // 시작 루프 없이 실제 앱이 제공하는 장기 Client·색표·Root/HUD를 설치한다.
 export function netstormEditorClientScene(t, options = {}) {
     const app = new Netstorm(options); app._initializeClientRuntime(false);
+    return attachNetstormEditorClientScene(t, app);
+}
+
+// 원점 준비를 이미 실행한 실제 앱에도 같은 자산/장기 UI를 설치한다. Clock·난수·State를 새로 만들거나 성공값으로 쓰지 않는다.
+export function attachNetstormEditorClientScene(t, app, { width = 1280, height = 720 } = {}) {
     const hooks = Object.fromEntries(['status', 'play', 'setPosition', 'setVolume', 'setPan', 'stop', 'duplicate', 'load'].map((name) => [name, () => { throw new Error('선택되지 않은 음향 장치:' + name); }]));
     app._clientSoundPlayer = new SoundPlayer(app._clientSoundNames, createSoundState(), hooks);
     app._gameData = GameData.build({ files, language: 'english' }); app._root = { ownerDocument: { title: 'before' } }; app._resources = buildMenuResources(files);
     app._initializeClientWorldStorage(game, app._gameData.files); app._initializeClientGuide();
-    app._layout = { logicalWidth: 1280, logicalHeight: 720, visible: false }; app._surface = new IndexedSurface(1280, 720); app._presenter = new IndexedPresenter(null);
-    app._mainMenu = new MainMenuScreen({ resources: app._resources }); app._mainMenu.resize(1280, 720);
+    app._layout = { logicalWidth: width, logicalHeight: height, visible: false }; app._surface = new IndexedSurface(width, height); app._presenter = new IndexedPresenter(null);
+    app._mainMenu = new MainMenuScreen({ resources: app._resources }); app._mainMenu.resize(width, height);
     app._initializeClientPalette(game); app._initializeClientPaletteCache(game); app._initializeClientGump(); app._initializeClientRendererView();
     const editor = { transport: null }, bindings = makeNetstormEditorClient(app, editor);
     t.after(() => { app._campaignWorld?.dispose(); app._campaignWorld = null; editor.transport?.closeOwnedConnections(); editor.transport?.closeListener(); editor.transport?.dispose(); app._clientGuide.dispose(); app._clientGump.dispose(); app._surfaceStorage.dispose(); });

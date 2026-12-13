@@ -46,3 +46,14 @@ test('실제 JS 첫 주루프 캡처의 세 시각 비트·프레임·난수는 
     await assert.rejects(replayCppRuntimeStartup(invalid), /위치를 넘었습니다/u);
     assert.deepEqual(Object.fromEntries(Object.keys(originals).map(name => [name, ClientTimeSource.prototype[name]])), originals);
 });
+
+test('실제 앱/자산 재생 장치의 오류와 중첩 대여는 원래 시각 공급원을 보존한다', async () => {
+    const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-frame-input-e2199/', import.meta.url))), client = input.clients[0];
+    const original = ClientTimeSource.prototype.milliseconds;
+    await assert.rejects(replayCppRuntimeStartup(client, { createApp: () => ({}) }), /실제 Netstorm/u);
+    await assert.rejects(replayCppRuntimeStartup(client, { prepareAssets: true }), /장치 계약/u);
+    await assert.rejects(replayCppRuntimeStartup(client, { prepareAssets: async () => {
+        await assert.rejects(replayCppRuntimeStartup(client), /중첩 대여/u); throw new Error('실제 자산 오류');
+    } }), /실제 자산 오류/u);
+    assert.equal(ClientTimeSource.prototype.milliseconds, original);
+});
