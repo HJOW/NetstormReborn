@@ -3025,4 +3025,5 @@ cpppj/src/client/NativeMetaPlayerMenu.cpp	Netstorm.Client/ClientMetaPlayerReliab
 cpppj/src/client/NativeMetaPlayerMenu.h	Netstorm.Client/ClientMetaPlayerReliability.cs	a487fc199b667c61e8bcecb984b2c2ccb83e5b4d	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GameMenuToggle.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Input/GameMenuEscape.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GameMenuInput.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawCampaignSession.h	Netstorm.Client/Host/HostSession.GameMenu.cs	452b8a9d4122f8104060daeb6d202a639041b463	port

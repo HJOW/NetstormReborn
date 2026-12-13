@@ -85,6 +85,8 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? WorldObjectPickup { get; set; }
     /// <summary>공통 모달 뒤 정지 판정 전에 F8 표시 키를 처리한다.</summary>
     public Func<InputEvent, bool>? EditorViewKey { get; set; }
+    /// <summary>일반 Gump·명령 뒤 현재 월드의 ESC 문자 사건을 처리한다.</summary>
+    public Func<InputEvent, bool>? GameEscape { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
     public Func<InputEvent, bool>? CameraPan { get; set; }
     /// <summary>실제 숫자·기호 입력의 저장 카메라 분배를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d 저장 카메라용으로 추가했다.</summary>
@@ -260,6 +262,7 @@ public sealed class HostMenuInput
         }
         if (code == 0x02000094) { if (!released) _queue.PushCommand(0x02000001, 0, 99); return false; }
         if (code == 0x02000001) { if (!released && input.Y != 99) throw new InvalidOperationException("종료 명령 인자 오류"); return !released; }
+        if (GameEscape?.Invoke(input) == true) { _changed(); return false; }
         if ((input.Code & InputCode.Command) != 0) _unhandled(new MainMenuAction("Command", code.ToString("x8")));
         return false;
     }

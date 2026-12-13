@@ -1,0 +1,32 @@
+using Netstorm.Client.Input;
+
+namespace Netstorm.Client.Host; // 현재 Game의 ESC 문자 사건을 같은 월드와 메뉴에 연결한다.
+
+/// <summary>cpppj UberGump.cpp의 미션·메타 ESC 사건을 실제 Game 장치로 분배한다.</summary>
+public sealed partial class ClientHostGame
+{
+    /// <summary>현재 월드의 ESC 문자 사건을 실제 선택·커서·메뉴에 전달한다.</summary>
+    /// <param name="input">일반 Gump와 명령 뒤 남은 실제 입력이다.</param>
+    /// <returns>월드 ESC가 소비했으면 참이다.</returns>
+    /// <remarks>준비된 미션 또는 메타의 같은 Session을 사용하며, 모달과 로딩은 월드 분기로 넘기지 않는다.</remarks>
+    public bool DispatchNativeGameMenuEscape(InputEvent input)
+    {
+        HostSession? session = _missionSession;
+        return GameMenuEscape.Dispatch(input, new GameMenuEscapeHooks
+        {
+            Blocked = () => _nativeLoadingActive,
+            WorldAvailable = () => session is not null && !session.PlayerRecordViewsReleased && (session.NativeLoaded || session.OwnerMode.Challenge),
+            PopupEmpty = () => (_mainMenu ?? throw new InvalidOperationException("게임 ESC의 실제 루트 없음")).Tree.LifeState.DialogCount == 0,
+            ResetSelection = () =>
+            {
+                HostSession current = session ?? throw new InvalidOperationException("게임 ESC의 실제 Session 없음");
+                if (!current.HasActiveSelection) _ = EnsureNativeUserSelection(current, _surfaceGlobals.Storage.Types, _surfaceGlobals.Storage);
+                _ = current.SelectViaActiveSelection(0, 0, 0);
+            },
+            CursorLockDepth = () => (session ?? throw new InvalidOperationException("게임 ESC의 실제 Session 없음")).Gameplay.Cursor.LockDepth,
+            CancelCursor = () => (session ?? throw new InvalidOperationException("게임 ESC의 실제 Session 없음")).CancelCursorForState(),
+            ClosePopups = () => (_htmlMenus ?? throw new InvalidOperationException("게임 ESC의 실제 메뉴 장치 없음")).RequestClosePopups(() => _menuDirty = true),
+            ToggleMenu = ToggleNativeGameMenu
+        });
+    }
+}

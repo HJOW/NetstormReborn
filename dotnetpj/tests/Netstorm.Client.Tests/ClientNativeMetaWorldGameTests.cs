@@ -39,7 +39,7 @@ public sealed class ClientNativeMetaWorldGameTests
             var strings = Field<ScriptStringRing>("_scriptStrings"); var windows = new HostHtmlWindows(menu, input, () => 1, _ => { });
             windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, input, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
             var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
-            var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+            var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { }); menus.BindInput(input, _ => { }, (_, _) => { });
             var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
             void SetField(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
             SetField("_htmlWindows", windows); SetField("_htmlText", text); SetField("_htmlMenus", menus); SetField("_htmlFactory", factory);
@@ -75,6 +75,15 @@ public sealed class ClientNativeMetaWorldGameTests
             var gameMenuNode = Assert.IsType<MenuGumpNode>(menu.Tree.Node(gameMenu));
             Assert.Equal(menu.Tree.Create.Entries[0], gameMenuNode.Parent); Assert.Equal(gameMenuNode.Serial, game.NativeGameMenuSerial);
             Assert.False(session.NativeLoaded); menu.Tree.Lifetime.Kill(gameMenu); menu.Tree.Lifetime.Cleanup();
+            Assert.True(game.DispatchNativeGameMenuEscape(new InputEvent(0x1b, 0, 0))); Assert.True(game.NativeGameMenuOpen());
+            Assert.True(game.DispatchNativeGameMenuEscape(new InputEvent(0x1b, 0, 0))); Assert.False(game.NativeGameMenuOpen());
+            menus.OpenAttached(() =>
+            {
+                menus.Widgets.BeginVertical(); menus.Controls.AddText("Other"u8, 0x02000095);
+                uint popup = menus.Menu.TakeCurrent(); menus.Widgets.Attach(popup, 0, 0, menus.MenuRoot, 0); return popup;
+            }, () => { }, false);
+            Assert.True(game.DispatchNativeGameMenuEscape(new InputEvent(0x1b, 0, 0))); Assert.True(game.NativeGameMenuOpen());
+            Assert.True(game.DispatchNativeGameMenuEscape(new InputEvent(0x1b, 0, 0))); Assert.False(game.NativeGameMenuOpen());
             // State28도 부르는 현재 메타 카메라 초기화가 같은 Renderer에 즉시 반영된다.
             gameplay.Camera.Target.Limits[0] = 2048; gameplay.Camera.Target.Limits[1] = 1024;
             gameplay.Camera.Target.Zoom = 32768; game.ResetNativeMetaCamera();

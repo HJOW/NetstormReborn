@@ -123,4 +123,14 @@ public sealed class MenuVersionTellTests
         uint token = strings.Store("Credits"); Assert.Equal(102u, token); Assert.Equal("Credits", strings.Resolve(token));
         Assert.Throws<ArgumentOutOfRangeException>(() => strings.ReserveToken(token));
     }
+
+    /// <summary>일반 메뉴 입력의 ESC 문자는 실제 월드 분배 장치에 전달된다.</summary>
+    [Fact]
+    public void InputRoutesEscapeCharacterToWorldHandler()
+    {
+        using var scene = new Scene(); int called = 0;
+        scene.MenuInput.GameEscape = input => { if (GameMenuCommands.IsEscapeKeyPress(input)) { called++; return true; } return false; };
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x1b, 0, 0))); Assert.Equal(1, called);
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x1b | InputCode.Release, 0, 0))); Assert.Equal(1, called);
+    }
 }
