@@ -1,0 +1,2424 @@
+{
+  "unit": "2.058",
+  "product": "2.056",
+  "date": "2026-12-13",
+  "mission": "dissolvedalliance",
+  "source_head": "4e619bb61827ed0bd6295c10da0a5ec27c3dca5b",
+  "cases": {
+    "base": {
+      "cpp_reports": {
+        "1": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "0.125",
+            "0.1"
+          ],
+          "mission_start": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "2": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.15",
+            "9.15"
+          ],
+          "mission_start": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "3": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.175",
+            "9.175"
+          ],
+          "mission_start": [
+            "0",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "4": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.2"
+          ],
+          "mission_start": [
+            "0",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "5": {
+          "phase": [
+            "3"
+          ],
+          "page": [
+            "A."
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.225"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "29": {
+          "phase": [
+            "3"
+          ],
+          "page": [
+            "A."
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.825"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "30": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.85"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "31": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.875"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "2",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "32": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.9"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "4",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "33": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.925"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "6",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "34": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.2",
+            "9.95"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "35": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.225",
+            "9.975"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "36": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.25",
+            "10"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "40": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.35",
+            "10.1"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "60": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.85",
+            "10.6"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "64": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.95",
+            "10.7"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "65": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.975",
+            "10.725"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "70": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "10.1",
+            "10.85"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        }
+      },
+      "runs": {
+        "cpp": {
+          "argv": [
+            "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+            "--run",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-oracle-data",
+            "--mission",
+            "dissolvedalliance",
+            "--window",
+            "--mute-audio",
+            "--frames",
+            "70",
+            "--fixed-frame-ms",
+            "25",
+            "--fixed-unix-seconds",
+            "1760000000",
+            "--set",
+            "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+            "--ui-script",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-base\\cpp\\steps.tsv",
+            "--ui-report",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-base\\cpp\\report.tsv"
+          ],
+          "host": "HJOW-Athlon",
+          "requested_frames": 70,
+          "exe_sha256": "8f3650b6064bb8d4a7ec23a8099d3e669671cd5249d98c2bd18b9324f9f998fa",
+          "managed_sha256": {},
+          "exit_code": 0
+        },
+        "dn": {
+          "argv": [
+            "H:\\Workspace\\git\\NetstormReborn\\dotnetpj\\src\\Netstorm.Game\\bin\\Release\\net10.0\\Netstorm.exe",
+            "--mission",
+            "dissolvedalliance",
+            "--handle",
+            "Youpson",
+            "--window",
+            "--mute-audio",
+            "--frames",
+            "70",
+            "--fixed-frame-ms",
+            "25",
+            "--fixed-unix-seconds",
+            "1760000000",
+            "--set",
+            "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+            "--ui-script",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-base\\dn\\steps.tsv",
+            "--ui-report",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-base\\dn\\report.tsv"
+          ],
+          "host": "HJOW-Athlon",
+          "requested_frames": 70,
+          "exe_sha256": "84ff87baec14929ed2493f3350d1ee9461d62f4c153e438d1d99b4be0d30971f",
+          "managed_sha256": {
+            "Netstorm.Assets.dll": "98260cefc96178f73e3dc7ed87b208b49c38376f63f60b54b1a687f8c74fdee0",
+            "Netstorm.Client.dll": "f23abade7a96329a1d20b691d8377c2a1a5120d44302ea8ae676db3664088df4",
+            "Netstorm.Core.dll": "4510a65700938d09ad2a547c5af0e14136eea6964b1b456cde98255f90ffc67b",
+            "Netstorm.dll": "61b66bb583c36be0675fbe5cf07080b7ea4bd2450be7244dcb39556dd10607c4",
+            "Netstorm.Net.dll": "e4f56839592215afa0242984a8b990e5c7687338a3bebb640a9322613455bbf7",
+            "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+          },
+          "exit_code": 0
+        }
+      },
+      "protected": {
+        "protected-both.json": {
+          "files": 1817,
+          "unchanged": true,
+          "changed": []
+        }
+      }
+    },
+    "delay": {
+      "cpp_reports": {
+        "1": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "0.125",
+            "0.1"
+          ],
+          "mission_start": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "2": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.15",
+            "9.15"
+          ],
+          "mission_start": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "3": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.175",
+            "9.175"
+          ],
+          "mission_start": [
+            "0",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "4": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.2"
+          ],
+          "mission_start": [
+            "0",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "5": {
+          "phase": [
+            "3"
+          ],
+          "page": [
+            "A."
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.225"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "30": {
+          "phase": [
+            "3"
+          ],
+          "page": [
+            "A."
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.85"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "34": {
+          "phase": [
+            "3"
+          ],
+          "page": [
+            "A."
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.95"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "35": {
+          "phase": [
+            "3"
+          ],
+          "page": [
+            "A."
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "9.975"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "40": {
+          "phase": [
+            "3"
+          ],
+          "page": [
+            "A."
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "10.1"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "59": {
+          "phase": [
+            "3"
+          ],
+          "page": [
+            "A."
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "10.575"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "60": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "10.6"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "61": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "10.625"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "2",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "62": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "10.65"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "4",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "63": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.2",
+            "10.675"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "6",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "64": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.2",
+            "10.7"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "65": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.225",
+            "10.725"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "70": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.35",
+            "10.85"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.2",
+            "369.2"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        }
+      },
+      "runs": {
+        "cpp": {
+          "argv": [
+            "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+            "--run",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-oracle-data",
+            "--mission",
+            "dissolvedalliance",
+            "--window",
+            "--mute-audio",
+            "--frames",
+            "70",
+            "--fixed-frame-ms",
+            "25",
+            "--fixed-unix-seconds",
+            "1760000000",
+            "--set",
+            "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+            "--ui-script",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-delay\\cpp\\steps.tsv",
+            "--ui-report",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-delay\\cpp\\report.tsv"
+          ],
+          "host": "HJOW-Athlon",
+          "requested_frames": 70,
+          "exe_sha256": "8f3650b6064bb8d4a7ec23a8099d3e669671cd5249d98c2bd18b9324f9f998fa",
+          "managed_sha256": {},
+          "exit_code": 0
+        }
+      },
+      "protected": {
+        "protected-cpp.json": {
+          "files": 1817,
+          "unchanged": true,
+          "changed": []
+        }
+      }
+    },
+    "ten": {
+      "cpp_reports": {
+        "1": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "0.05",
+            "0.04"
+          ],
+          "mission_start": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "2": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.06",
+            "9.06"
+          ],
+          "mission_start": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "3": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.07",
+            "9.07"
+          ],
+          "mission_start": [
+            "0",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "4": {
+          "phase": [
+            "2"
+          ],
+          "page": [
+            "loading"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.08",
+            "9.08"
+          ],
+          "mission_start": [
+            "0",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "10",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "5": {
+          "phase": [
+            "3"
+          ],
+          "page": [
+            "A."
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.08",
+            "9.09"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.08",
+            "369.08"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "30": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "1"
+          ],
+          "time": [
+            "9.08",
+            "9.34"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.08",
+            "369.08"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "34": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.08",
+            "9.38"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.08",
+            "369.08"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "35": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.09",
+            "9.39"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.08",
+            "369.08"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "40": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.14",
+            "9.44"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.08",
+            "369.08"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "60": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.34",
+            "9.64"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.08",
+            "369.08"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "64": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.38",
+            "9.68"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.08",
+            "369.08"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "65": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.39",
+            "9.69"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.08",
+            "369.08"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "70": {
+          "phase": [
+            "4"
+          ],
+          "page": [
+            "mission"
+          ],
+          "paused": [
+            "0"
+          ],
+          "time": [
+            "9.44",
+            "9.74"
+          ],
+          "mission_start": [
+            "1",
+            "4",
+            "0",
+            "9.08",
+            "369.08"
+          ],
+          "mission_gate": [
+            "0",
+            "65",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ]
+        }
+      },
+      "runs": {
+        "cpp": {
+          "argv": [
+            "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+            "--run",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-oracle-data",
+            "--mission",
+            "dissolvedalliance",
+            "--window",
+            "--mute-audio",
+            "--frames",
+            "70",
+            "--fixed-frame-ms",
+            "10",
+            "--fixed-unix-seconds",
+            "1760000000",
+            "--set",
+            "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+            "--ui-script",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-ten\\cpp\\steps.tsv",
+            "--ui-report",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-ten\\cpp\\report.tsv"
+          ],
+          "host": "HJOW-Athlon",
+          "requested_frames": 70,
+          "exe_sha256": "8f3650b6064bb8d4a7ec23a8099d3e669671cd5249d98c2bd18b9324f9f998fa",
+          "managed_sha256": {},
+          "exit_code": 0
+        },
+        "dn": {
+          "argv": [
+            "H:\\Workspace\\git\\NetstormReborn\\dotnetpj\\src\\Netstorm.Game\\bin\\Release\\net10.0\\Netstorm.exe",
+            "--mission",
+            "dissolvedalliance",
+            "--handle",
+            "Youpson",
+            "--window",
+            "--mute-audio",
+            "--frames",
+            "70",
+            "--fixed-frame-ms",
+            "10",
+            "--fixed-unix-seconds",
+            "1760000000",
+            "--set",
+            "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+            "--ui-script",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-ten\\dn\\steps.tsv",
+            "--ui-report",
+            "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-ten\\dn\\report.tsv"
+          ],
+          "host": "HJOW-Athlon",
+          "requested_frames": 70,
+          "exe_sha256": "84ff87baec14929ed2493f3350d1ee9461d62f4c153e438d1d99b4be0d30971f",
+          "managed_sha256": {
+            "Netstorm.Assets.dll": "98260cefc96178f73e3dc7ed87b208b49c38376f63f60b54b1a687f8c74fdee0",
+            "Netstorm.Client.dll": "f23abade7a96329a1d20b691d8377c2a1a5120d44302ea8ae676db3664088df4",
+            "Netstorm.Core.dll": "4510a65700938d09ad2a547c5af0e14136eea6964b1b456cde98255f90ffc67b",
+            "Netstorm.dll": "61b66bb583c36be0675fbe5cf07080b7ea4bd2450be7244dcb39556dd10607c4",
+            "Netstorm.Net.dll": "e4f56839592215afa0242984a8b990e5c7687338a3bebb640a9322613455bbf7",
+            "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+          },
+          "exit_code": 0
+        }
+      },
+      "protected": {
+        "protected-both.json": {
+          "files": 1817,
+          "unchanged": true,
+          "changed": []
+        }
+      }
+    }
+  },
+  "continuous_step": {
+    "cpp": {
+      "transitions": 565,
+      "min": 0.02499999999999858,
+      "max": 0.02500000000000213,
+      "outside_1e_12": 0
+    },
+    "dn": {
+      "transitions": 565,
+      "min": 0.02499999999999858,
+      "max": 0.025000000000000355,
+      "outside_1e_12": 0
+    }
+  },
+  "relative_checkpoints": {
+    "40": {
+      "cpp_frame": 40,
+      "dn_frame": 6,
+      "cpp_elapsed": 0.15000000000000036,
+      "dn_elapsed": 0.15,
+      "elapsed_difference": 3.608224830031759e-16,
+      "relative_time_equal_1e_12": true,
+      "l2": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 40,
+          "game_bits": 4621453200119247667,
+          "game_seconds": 9.35
+        },
+        "dn_clock": {
+          "frame": 6,
+          "game_bits": 4594572339843380019,
+          "game_seconds": 0.15
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3469,
+        "dn_slots": 3412,
+        "common_slots": 3412,
+        "cpp_only": 57,
+        "dn_only": 0,
+        "type_equal": 3088,
+        "owner_equal": 3176,
+        "frame_equal": 2609,
+        "slot_equal": 2359,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "826870908",
+          "296677442"
+        ],
+        "dn_random": [
+          "25786147",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 58205,
+        "top": 474,
+        "deck": 276,
+        "minimap": 0,
+        "world": 56888,
+        "bottom": 567
+      }
+    },
+    "60": {
+      "cpp_frame": 60,
+      "dn_frame": 26,
+      "cpp_elapsed": 0.6500000000000004,
+      "dn_elapsed": 0.65,
+      "elapsed_difference": 3.3306690738754696e-16,
+      "relative_time_equal_1e_12": true,
+      "l2": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 60,
+          "game_bits": 4621734675095958323,
+          "game_seconds": 9.85
+        },
+        "dn_clock": {
+          "frame": 26,
+          "game_bits": 4604029899060858061,
+          "game_seconds": 0.65
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3470,
+        "dn_slots": 3412,
+        "common_slots": 3412,
+        "cpp_only": 58,
+        "dn_only": 0,
+        "type_equal": 3088,
+        "owner_equal": 3176,
+        "frame_equal": 2609,
+        "slot_equal": 2359,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "264374392",
+          "296677442"
+        ],
+        "dn_random": [
+          "3593877335",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 58315,
+        "top": 109,
+        "deck": 458,
+        "minimap": 0,
+        "world": 57214,
+        "bottom": 534
+      }
+    },
+    "90": {
+      "cpp_frame": 90,
+      "dn_frame": 56,
+      "cpp_elapsed": 1.4000000000000004,
+      "dn_elapsed": 1.4,
+      "elapsed_difference": 4.440892098500626e-16,
+      "relative_time_equal_1e_12": true,
+      "l2": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 90,
+          "game_bits": 4622156887561024307,
+          "game_seconds": 10.6
+        },
+        "dn_clock": {
+          "frame": 56,
+          "game_bits": 4608983858650965606,
+          "game_seconds": 1.4
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3471,
+        "dn_slots": 3412,
+        "common_slots": 3412,
+        "cpp_only": 59,
+        "dn_only": 0,
+        "type_equal": 3088,
+        "owner_equal": 3176,
+        "frame_equal": 2612,
+        "slot_equal": 2359,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "118480448",
+          "296677442"
+        ],
+        "dn_random": [
+          "2968568963",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 58701,
+        "top": 56,
+        "deck": 813,
+        "minimap": 0,
+        "world": 57296,
+        "bottom": 536
+      }
+    },
+    "120": {
+      "cpp_frame": 120,
+      "dn_frame": 86,
+      "cpp_elapsed": 2.1500000000000004,
+      "dn_elapsed": 2.15,
+      "elapsed_difference": 4.440892098500626e-16,
+      "relative_time_equal_1e_12": true,
+      "l2": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 120,
+          "game_bits": 4622579100026090291,
+          "game_seconds": 11.35
+        },
+        "dn_clock": {
+          "frame": 86,
+          "game_bits": 4612023788399440691,
+          "game_seconds": 2.15
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3471,
+        "dn_slots": 3412,
+        "common_slots": 3412,
+        "cpp_only": 59,
+        "dn_only": 0,
+        "type_equal": 3088,
+        "owner_equal": 3176,
+        "frame_equal": 2609,
+        "slot_equal": 2359,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "2190138839",
+          "296677442"
+        ],
+        "dn_random": [
+          "212769400",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 58053,
+        "top": 104,
+        "deck": 813,
+        "minimap": 0,
+        "world": 56596,
+        "bottom": 540
+      }
+    },
+    "240": {
+      "cpp_frame": 240,
+      "dn_frame": 206,
+      "cpp_elapsed": 5.15,
+      "dn_elapsed": 5.15,
+      "elapsed_difference": 0.0,
+      "relative_time_equal_1e_12": true,
+      "l2": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 240,
+          "game_bits": 4624267949886354227,
+          "game_seconds": 14.35
+        },
+        "dn_clock": {
+          "frame": 206,
+          "game_bits": 4617484402947627418,
+          "game_seconds": 5.15
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3499,
+        "dn_slots": 3440,
+        "common_slots": 3427,
+        "cpp_only": 72,
+        "dn_only": 13,
+        "type_equal": 3090,
+        "owner_equal": 3190,
+        "frame_equal": 2623,
+        "slot_equal": 2360,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "4179597435",
+          "296677442"
+        ],
+        "dn_random": [
+          "3689684900",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 57386,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 0,
+        "world": 54907,
+        "bottom": 596
+      }
+    },
+    "360": {
+      "cpp_frame": 360,
+      "dn_frame": 326,
+      "cpp_elapsed": 8.150000000000002,
+      "dn_elapsed": 8.15,
+      "elapsed_difference": 1.7763568394002505e-15,
+      "relative_time_equal_1e_12": true,
+      "l2": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 360,
+          "game_bits": 4625576808528058778,
+          "game_seconds": 17.35
+        },
+        "dn_clock": {
+          "frame": 326,
+          "game_bits": 4620777660175142093,
+          "game_seconds": 8.15
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3505,
+        "dn_slots": 3430,
+        "common_slots": 3416,
+        "cpp_only": 89,
+        "dn_only": 14,
+        "type_equal": 3091,
+        "owner_equal": 3179,
+        "frame_equal": 2616,
+        "slot_equal": 2361,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "682443848",
+          "296677442"
+        ],
+        "dn_random": [
+          "1243871504",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 59889,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 0,
+        "world": 57484,
+        "bottom": 522
+      }
+    },
+    "480": {
+      "cpp_frame": 480,
+      "dn_frame": 446,
+      "cpp_elapsed": 11.150000000000002,
+      "dn_elapsed": 11.15,
+      "elapsed_difference": 1.7763568394002505e-15,
+      "relative_time_equal_1e_12": true,
+      "l2": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 480,
+          "game_bits": 4626421233458190746,
+          "game_seconds": 20.35
+        },
+        "dn_clock": {
+          "frame": 446,
+          "game_bits": 4622466510035406029,
+          "game_seconds": 11.15
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3497,
+        "dn_slots": 3430,
+        "common_slots": 3418,
+        "cpp_only": 79,
+        "dn_only": 12,
+        "type_equal": 3092,
+        "owner_equal": 3181,
+        "frame_equal": 2619,
+        "slot_equal": 2362,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "2183994563",
+          "296677442"
+        ],
+        "dn_random": [
+          "2492323092",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 60172,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 0,
+        "world": 57405,
+        "bottom": 884
+      }
+    },
+    "600": {
+      "cpp_frame": 600,
+      "dn_frame": 566,
+      "cpp_elapsed": 14.150000000000002,
+      "dn_elapsed": 14.15,
+      "elapsed_difference": 1.7763568394002505e-15,
+      "relative_time_equal_1e_12": true,
+      "l2": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 600,
+          "game_bits": 4627265658388322714,
+          "game_seconds": 23.35
+        },
+        "dn_clock": {
+          "frame": 566,
+          "game_bits": 4624155359895669965,
+          "game_seconds": 14.15
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3504,
+        "dn_slots": 3426,
+        "common_slots": 3421,
+        "cpp_only": 83,
+        "dn_only": 5,
+        "type_equal": 3095,
+        "owner_equal": 3183,
+        "frame_equal": 2619,
+        "slot_equal": 2362,
+        "graph_equal": 252,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "3465009616",
+          "296677442"
+        ],
+        "dn_random": [
+          "1911912100",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 62856,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 7,
+        "world": 60116,
+        "bottom": 850
+      }
+    }
+  },
+  "checks": {
+    "core_passed": 30,
+    "client_passed": 46,
+    "failed": 0
+  },
+  "artifacts": "extracted/dotnet-clock-2058-*",
+  "absolute_offset": {
+    "min": 8.349999999999998,
+    "max": 8.350000000000001
+  },
+  "decomposition": {
+    "after_clock_startup_pumps": 3,
+    "title_pumps": 361,
+    "pump_ms": 25,
+    "extra_wall_seconds": 9.1,
+    "pause_seconds": 0.75,
+    "net_absolute_offset_seconds": 8.35,
+    "battle_start_cpp": 9.2,
+    "battle_start_dn": 0,
+    "post_resume_frame_offset": 34,
+    "method": "초기화 펌프3회는 정적 호출 위치, 타이틀361회 상당은 벽시각 관측과25ms 전진 구조로 유도했다"
+  },
+  "relative_run": {
+    "argv": [
+      "H:\\Workspace\\git\\NetstormReborn\\dotnetpj\\src\\Netstorm.Game\\bin\\Release\\net10.0\\Netstorm.exe",
+      "--mission",
+      "dissolvedalliance",
+      "--handle",
+      "Youpson",
+      "--window",
+      "--mute-audio",
+      "--frames",
+      "600",
+      "--fixed-frame-ms",
+      "25",
+      "--fixed-unix-seconds",
+      "1760000000",
+      "--set",
+      "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+      "--ui-script",
+      "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-relative\\dn\\steps.tsv",
+      "--ui-report",
+      "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-clock-2058-relative\\dn\\report.tsv"
+    ],
+    "host": "HJOW-Athlon",
+    "requested_frames": 600,
+    "exe_sha256": "84ff87baec14929ed2493f3350d1ee9461d62f4c153e438d1d99b4be0d30971f",
+    "managed_sha256": {
+      "Netstorm.Assets.dll": "98260cefc96178f73e3dc7ed87b208b49c38376f63f60b54b1a687f8c74fdee0",
+      "Netstorm.Client.dll": "f23abade7a96329a1d20b691d8377c2a1a5120d44302ea8ae676db3664088df4",
+      "Netstorm.Core.dll": "4510a65700938d09ad2a547c5af0e14136eea6964b1b456cde98255f90ffc67b",
+      "Netstorm.dll": "61b66bb583c36be0675fbe5cf07080b7ea4bd2450be7244dcb39556dd10607c4",
+      "Netstorm.Net.dll": "e4f56839592215afa0242984a8b990e5c7687338a3bebb640a9322613455bbf7",
+      "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+    },
+    "exit_code": 0
+  },
+  "relative_protected": {
+    "files": 1817,
+    "unchanged": true,
+    "changed": []
+  },
+  "actual_title_pump_probe": {
+    "calls": 10,
+    "rows": [
+      {
+        "frame": 10,
+        "before": 1000250,
+        "after": 1000250,
+        "game": 0.25,
+        "wall": 0.25,
+        "paused": false
+      },
+      {
+        "frame": 11,
+        "before": 1000275,
+        "after": 1000275,
+        "game": 0.275,
+        "wall": 0.275,
+        "paused": false
+      }
+    ],
+    "protected": {
+      "files": 1817,
+      "unchanged": true
+    }
+  },
+  "limitations": [
+    "고정 시각 비교이며 실시간 FPS 성능 시험이 아니다.",
+    "절대 게임 시각 정렬과 전투 시작 경과 정렬 모두 시작 상태·난수·입력 동등성을 별도로 확인해야 한다.",
+    "초기 DN f1 덤프에는 실제 frame2가 들어가 첫 관측 합침이 있다.",
+    "제품 시계·진입 경로는 수정하지 않았다."
+  ],
+  "initial_unplaced_still_void_at_relative_dn566": 50
+}

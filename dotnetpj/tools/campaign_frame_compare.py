@@ -55,9 +55,11 @@ def capture(engine, args, out):
     steps = []
     # 같은 프레임의 입력을 관측보다 앞에 배치하고 파일명은 프레임 번호를 그대로 쓴다.
     for frame in range(1, args.frames + 1):
-        if engine == "cpp" and frame in (5, 30, 60):
+        if engine == "cpp" and frame in args.play_frames:
             steps.append(f"{frame}\tclick-if\tPlay Mission")
         steps.append(f"{frame}\tsession-dump\t{(dest / f'f{frame:04d}.tsv').as_posix()}")
+        if engine == "cpp" and frame in args.reports:
+            steps.append(f"{frame}\treport\tclock{frame}")
         if frame in EARLY_SHOTS or frame in args.shots or frame % 60 == 0 or frame == args.frames:
             steps.append(f"{frame}\tsnapshot\t{(dest / f'f{frame:04d}.bmp').as_posix()}")
     script = dest / "steps.tsv"
@@ -69,7 +71,7 @@ def capture(engine, args, out):
     if engine == "dn":
         command += ["--handle", "Youpson"]
     command += ["--window", "--mute-audio", "--frames", str(args.frames),
-                "--fixed-frame-ms", "25", "--fixed-unix-seconds", str(args.seed),
+                "--fixed-frame-ms", str(args.frame_ms), "--fixed-unix-seconds", str(args.seed),
                 "--set", l2_compare.OPTIONS, "--ui-script", str(script),
                 "--ui-report", str(dest / "report.tsv")]
     # DN의 EXE는 apphost이므로 실행 로직을 담은 같은 디렉터리 DLL도 식별한다.
@@ -113,9 +115,10 @@ def pixel_diff(left, right):
 
 
 def analyze(out, dn_dir=None, report_name="comparison.json"):
-    """같은 호스트 프레임과 같은 게임 시각의 상태를 별도 표로 기록한다."""
+    """같은 호스트 프레임과 같은 절대 게임 시각을 기록한다. 전투 시작 경과의 동등성을 뜻하지 않는다."""
     indexes, summary = {}, {"engines": {}, "same_frame": {}, "same_game_time": {},
-                           "pixels": {}, "same_game_time_pixels": {}}
+                           "pixels": {}, "same_game_time_pixels": {},
+                           "same_game_time_scope": "클라이언트 절대 게임 시각이며 전투 시작 경과는 별도로 정렬해야 한다"}
     # 양쪽 종료 상태와 실제 미션 덤프 범위를 먼저 확인한다.
     for engine in ("cpp", "dn"):
         directory = dn_dir if engine == "dn" and dn_dir is not None else out / engine
@@ -124,6 +127,8 @@ def analyze(out, dn_dir=None, report_name="comparison.json"):
         summary["engines"][engine] = {
             "run": json.loads(run.read_text(encoding="utf-8")) if run.exists() else None,
             "world_frames": len(indexes[engine]), "nonworld_frames": nonworld,
+            "frame_label_mismatches": [frame for frame, row in indexes[engine].items()
+                                       if frame != row["clock"]["frame"]],
             "first": next((row["clock"] for row in indexes[engine].values()), None),
             "last": next((row["clock"] for row in reversed(indexes[engine].values())), None),
         }
@@ -170,6 +175,9 @@ def main():
     parser.add_argument("--engine", choices=("cpp", "dn", "both"), default="both")
     parser.add_argument("--mission", default="dissolvedalliance", choices=l2_compare.MISSIONS)
     parser.add_argument("--frames", type=int, default=600)
+    parser.add_argument("--frame-ms", type=int, default=25, help="고정 가상 시계의 프레임당 밀리초")
+    parser.add_argument("--play-frames", default="5,30,60", help="CPP 미션 시작 조건부 클릭의 프레임 번호")
+    parser.add_argument("--reports", default="", help="CPP의 벽시각·정지 상태도 관측할 프레임 번호")
     parser.add_argument("--seed", type=int, default=1760000000)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--dn-dir", type=Path, help="재수집한 DN 자료 경로로 기존 CPP와 게임 시각을 맞춰 분석한다")
@@ -177,8 +185,12 @@ def main():
     parser.add_argument("--report", default="comparison.json", help="출력 디렉터리 안에 쓸 JSON 파일명")
     args = parser.parse_args()
     args.shots = {int(frame) for frame in args.shots.split(",") if frame}
+    args.play_frames = {int(frame) for frame in args.play_frames.split(",") if frame}
+    args.reports = {int(frame) for frame in args.reports.split(",") if frame}
     if args.frames < 1:
         parser.error("프레임 수는 1 이상이어야 한다")
+    if not 1 <= args.frame_ms <= 60000:
+        parser.error("고정 시각 간격은 1~60000ms이어야 한다")
     if Path(args.report).name != args.report:
         parser.error("보고서는 경로 대신 파일명만 지정한다")
     out = args.out.resolve()
