@@ -16,7 +16,7 @@ public sealed partial class HostSession
     private RawFlyerTarget? _worldFlyerTarget;
     /// <summary>같은 현재 총 압축 시각/가상 피격 본체다.</summary>
     private RawGunHit? _worldGunHit;
-    /// <summary>원문 Session의 값 복사 보충표이며 현재 표 변경을 본체가 직접 읽는다.</summary>
+    /// <summary>원문 Session의 총 피해 보충표이며 표적 준비 때 만들고 비행 본체도 공유한다.</summary>
     private GunHitType[]? _worldGunHitTypes;
     /// <summary>재진입 가능한 finder 교체에서도 현재 단일 커서를 보존한다.</summary>
     private RawSquidFinder? _worldFlyerFinder;
@@ -35,7 +35,7 @@ public sealed partial class HostSession
     /// <summary>같은 총 피격/시간 본체를 관측한다. 실행은 수명을 검사하는 래퍼를 사용한다.</summary>
     public RawGunHit WorldGunHit { get { RequireFlyerWorld(); return _worldGunHit!; } }
     /// <summary>원문 vector와 같이 현재 DPS 변경을 공유하는188칸이다.</summary>
-    public IReadOnlyList<GunHitType> WorldGunHitTypes { get { RequireFlyerWorld(); return _worldGunHitTypes!; } }
+    public IReadOnlyList<GunHitType> WorldGunHitTypes { get { RequireGunTargetWorld(); return _worldGunHitTypes ?? throw new InvalidOperationException("실제 총 피해 표 미설치"); } }
     /// <summary>준비 전/실제 Host·Player 반납 뒤 첫 비행 효과를 거부한다.</summary>
     private void RequireFlyerWorld()
     {
@@ -75,16 +75,16 @@ public sealed partial class HostSession
         storage.BindAttackSound(names, sound);
         _worldFlyerSoundNames = names;
         IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes!;
-        var hitTypes = new GunHitType[types.Count]; var frames = new FlyerFrameType[types.Count]; var bombs = new SunFlyerFrameType[types.Count]; var ranges = new float[types.Count];
-        // 원문 보충 vector를 같은 TYPE 번호에서 값 복사하고 내장 타입도 빠뜨리지 않는다.
+        var hitTypes = _worldGunHitTypes ?? throw new InvalidOperationException("비행의 실제 총 피해 표 미설치"); var frames = new FlyerFrameType[types.Count]; var bombs = new SunFlyerFrameType[types.Count]; var ranges = new float[types.Count];
+        // 표적 준비 때 만든 현재 피해 표를 보존하고 비행 프레임만 같은 TYPE 번호로 조립한다.
         for (int type = 0; type < types.Count; type++)
         {
-            OriginalTypeRecord record = types[type]; hitTypes[type] = new() { DamagePerSecond = record.DamagePerSecond, SpecialFlyerDamage = record.UseAirDamage != 0, FlyerDamagePerSecond = record.AirDamagePerSecond }; uint token = 0;
+            uint token = 0;
             if (type >= 70 && type - 70 < source.Definitions.Count) { string? name = source.Definitions[type - 70].String("firingSound"); if (!string.IsNullOrEmpty(name)) token = names.Lookup(name); }
             ranges[type] = WorldGunTargetTypes[type].Range; frames[type] = new(ranges[type], token); bombs[type] = new(WorldFrames[type].Run((byte)'A').Count, WorldFrames[type].Run((byte)'B').First, WorldFrames[type].Run((byte)'B').Count, token);
         }
         var hitHooks = WorldDamageBindings.DamageHooks(new() { NotifySurface = sid => { RequireFlyerWorld(); FixedPacketNeed(_fortBuilding).NotifySurface(sid); }, ApplyOverride = ApplyWorldFlyerHit });
-        _worldGunHitTypes = hitTypes; _worldGunHit = new(Pool, types, hitTypes, hitHooks);
+        _worldGunHit = new(Pool, types, hitTypes, hitHooks);
         var hooks = new FlyerFrameHooks
         {
             Assertion = line => throw new InvalidOperationException($"실제 비행 원문 진단:{line:x}"), Robust = RobustWorldFlyer, SidRobust = (sid, live) => CurrentWorldSidRobust(sid, live),
@@ -155,5 +155,5 @@ public sealed partial class HostSession
         RainAviaryBody.FlyerDied(process.Fields, Game, fields => { if (PlayerProcesses.FromForm(fields.Form()) is not RainAviaryProcess current || !ReferenceEquals(current.Fields, fields)) throw new InvalidOperationException("Rain 홈 현재 Host/raw 이미지 불일치"); PlayerProcesses.RefreshForm(current); });
     }
     /// <summary>Host 자식 정리 뒤 비행 장치의 비소유 참조만 지운다.</summary>
-    private void ReleaseFlyerWorld() { _worldFlyerFinder = null; _worldFlyerTarget = null; _worldSunFlyerFrame = null; _worldFlyerFrame = null; _worldGunHit = null; _worldGunHitTypes = null; _worldFlyerSoundNames = null; }
+    private void ReleaseFlyerWorld() { _worldFlyerFinder = null; _worldFlyerTarget = null; _worldSunFlyerFrame = null; _worldFlyerFrame = null; _worldGunHit = null; _worldFlyerSoundNames = null; }
 }

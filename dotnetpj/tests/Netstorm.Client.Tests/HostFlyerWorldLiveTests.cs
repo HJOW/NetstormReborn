@@ -17,11 +17,13 @@ public sealed partial class HostPriestWorldLiveTests
         using var scene = new BombStrikeContext(); HostSession session = scene.Session;
         var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
         Assert.Throws<InvalidOperationException>(() => session.ReadCurrentQuickHelpType(definitions, 71));
-        PrepareFlyerWorld(scene);
+        PrepareWindWorld(scene);
         session.WorldGunTargetTypes[71].Range = 123.5f; session.WorldGunHitTypes[71].DamagePerSecond = 17.25f;
         scene.Types[71].Cost = 55f;
         var info = session.ReadCurrentQuickHelpType(definitions, 71);
         Assert.Equal(123.5f, info.Range); Assert.Equal(17.25f, info.Damage); Assert.Equal(55f, info.Cost);
+        var damage = session.WorldGunHitTypes; scene.Audio.BindFlyerWorld(session, () => false);
+        Assert.Same(damage, session.WorldGunHitTypes); Assert.Equal(17.25f, session.ReadCurrentQuickHelpType(definitions, 71).Damage);
         session.WorldGunTargetTypes[71].Range = 88f; session.WorldGunHitTypes[71].DamagePerSecond = 3f;
         info = session.ReadCurrentQuickHelpType(definitions, 71); Assert.Equal(88f, info.Range); Assert.Equal(3f, info.Damage);
         Assert.Throws<ArgumentOutOfRangeException>(() => session.ReadCurrentQuickHelpType(definitions, 188));

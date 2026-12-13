@@ -39,9 +39,13 @@ public sealed partial class HostSession
         RequireWorldEffectLifetime(); ArgumentNullException.ThrowIfNull(definitions); if (_worldGunTarget is not null) throw new InvalidOperationException("실제 총 표적 중복 설치");
         var storage = _surfaceStorage ?? throw new InvalidOperationException("총 표적 실제 Native Surface 미연결"); var types = _terrainPopTypes ?? throw new InvalidOperationException("총 표적 현재TYPE 미연결"); var shapes = _terrainPopShapes ?? throw new InvalidOperationException("총 표적 실제SHP 미연결"); var hash = _terrainHash ?? throw new InvalidOperationException("총 표적 현재해시 미연결");
         if (!storage.UsesNativeTransmissionDevices() || storage.Source() is not IRawSurfaceSpellAssetSource source || !ReferenceEquals(definitions, source.Definitions) || types.Count != 188 || definitions.Count + 70 > types.Count) throw new ArgumentException("총 표적의 같은 실제188TYPE/정의 owner 필요", nameof(definitions));
-        var details = new GunTargetType[types.Count];
+        var details = new GunTargetType[types.Count]; var hitTypes = new GunHitType[types.Count];
         // 내장TYPE를 포함한현재테마/사거리를같은번호보충표로만든다.
-        for (int type = 0; type < details.Length; type++) details[type] = new() { Theme = types[type].Theme, Range = types[type].Range };
+        for (int type = 0; type < details.Length; type++)
+        {
+            var record = types[type]; details[type] = new() { Theme = record.Theme, Range = record.Range };
+            hitTypes[type] = new() { DamagePerSecond = record.DamagePerSecond, SpecialFlyerDamage = record.UseAirDamage != 0, FlyerDamagePerSecond = record.AirDamagePerSecond };
+        }
         // 실제자산의높이와L/M/N/O첫번호만보충하고없는Run의−1도보존한다.
         for (int block = 0; block < definitions.Count; block++)
         {
@@ -52,7 +56,7 @@ public sealed partial class HostSession
         GunTargetState state = _worldGunTargetState ?? new GunTargetState(); state.FriendlyFire = new(() => GameAux.MissionSettings[3]); state.Checking = new(() => AiChecking.Read()); state.Angles = storage.AngleDiagnostics();
         state.AllyMaskRead = owner => { RequireGunTargetWorld(); return BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan(checked((int)owner * 180 + 0x54))); };
         state.PlayerFlagsRead = owner => { RequireGunTargetWorld(); return PlayerRecords[checked((int)owner * 180 + 0x50)]; };
-        _worldGunTargetTypes = details; _worldGunMode = new(Pool, WorldFrames, GameAux.WindArcherTypeBox); _worldGunTarget = new(Pool, hash, types, details, shapes, state); _worldGunTargetState = state;
+        _worldGunTargetTypes = details; _worldGunHitTypes = hitTypes; _worldGunMode = new(Pool, WorldFrames, GameAux.WindArcherTypeBox); _worldGunTarget = new(Pool, hash, types, details, shapes, state); _worldGunTargetState = state;
     }
     /// <summary>준비 전/실제 Host/Player 반납 뒤 첫표적 조회를 거부한다.</summary>
     private void RequireGunTargetWorld() { RequireWorldEffectLifetime(); if (_worldGunTarget is null || _worldGunMode is null) throw new InvalidOperationException("실제 총 표적 미설치"); }
@@ -63,7 +67,7 @@ public sealed partial class HostSession
         return _worldGunTarget.MayTarget(new() { X = BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), Y = BinaryPrimitives.ReadSingleLittleEndian(raw[18..]), CenterX = center.X, CenterY = center.Y, Type = raw[10], Direction = unchecked((int)_worldGunMode!.Get(checked((ushort)source))), Owner = raw[34], Frame = BinaryPrimitives.ReadInt32LittleEndian(raw[36..]) }, target);
     }
     /// <summary>실제Kernel 자식정리뒤 이Session의 비소유 참조만 반납한다.</summary>
-    private void ReleaseGunTargetWorld() { _worldGunTarget = null; _worldGunMode = null; _worldGunTargetTypes = null; _aiGroundTarget = null; _aiGunBlocker = null; }
+    private void ReleaseGunTargetWorld() { _worldGunTarget = null; _worldGunMode = null; _worldGunTargetTypes = null; _worldGunHitTypes = null; _aiGroundTarget = null; _aiGunBlocker = null; }
     /// <summary>같은 실제 총 표적 월드에 AI 배치 별도 지상 검색 본체를 연결한다.</summary>
     /// <returns>조립한 지상 검색 본체다.</returns>
     /// <remarks>2026-12-10 1.989에서 R6-live4c22 지상 검색 세션 결선용으로 추가했다.
