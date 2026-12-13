@@ -1,11 +1,33 @@
 using System.Text;
 using Netstorm.Client.Gump;
+using Netstorm.Core.Original;
 
 namespace Netstorm.Tests; // 실제 링크 소유/표시 적중과 전용 Help의 현재 효과 경계를 검사한다.
 
 /// <summary>독립 원문 대조 외 실제 저장소/StyleText/픽셀과 콜백 뒤 현재 상태를 확인한다.</summary>
 public sealed class QuickHelpHtmlTests
 {
+    /// <summary>월드 설치 전 TYPE 정보는 현재 표와 해당 자산의 원문 속성·NUL 경계를 읽는다.</summary>
+    [Fact]
+    public void AssetHelpTypeReadsCurrentRecordsAndDefinitionBoundaries()
+    {
+        var types = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray();
+        var definitions = Enumerable.Range(0, 116).Select(_ => new RiftTypeDefinition()).ToArray();
+        types[70].Group = 10; types[70].Theme = 3; types[70].Flags1 = 0x12; types[70].Flags2 = 0x34; types[70].Cost = 42;
+        definitions[0].Properties.Add(new("range", 8.5)); definitions[0].Properties.Add(new("hpPerSec", 3.25));
+        definitions[0].Properties.Add(new("class", "Sky\0ignored"));
+        QuickHelpTypeInfo result = QuickHelpHtml.ReadAssetQuickHelpType(types, definitions, 70);
+        Assert.Equal(3, result.Theme); Assert.Equal(0x12u, result.Flags1); Assert.Equal(0x34u, result.Flags2);
+        Assert.Equal(42f, result.Cost); Assert.Equal(8.5f, result.Range); Assert.Equal(3.25f, result.Damage); Assert.Equal("Sky", result.Classification);
+        types[70].Cost = 17; definitions[0].Properties.Add(new("range", 11));
+        result = QuickHelpHtml.ReadAssetQuickHelpType(types, definitions, 70);
+        Assert.Equal(17f, result.Cost); Assert.Equal(11f, result.Range);
+        result = QuickHelpHtml.ReadAssetQuickHelpType(types, definitions, 5);
+        Assert.Equal(0f, result.Range); Assert.Equal(0f, result.Damage); Assert.Equal("", result.Classification);
+        definitions[0].Properties.Add(new("class", new string('x', 24)));
+        Assert.Throws<ArgumentException>(() => QuickHelpHtml.ReadAssetQuickHelpType(types, definitions, 70));
+        Assert.Throws<ArgumentOutOfRangeException>(() => QuickHelpHtml.ReadAssetQuickHelpType(types, definitions, 188));
+    }
     /// <summary>비활성 상태도 실제 링크 helper를 연결하여 원문 null 저장소 분기를 실행한다.</summary>
     private static HtmlTextParserHooks Basic(HtmlLinkTextState links) { var hooks = new HtmlTextParserHooks(); HtmlLinkText.BindHtmlLinkText(hooks, links); return hooks; }
     /// <summary>첫#만 생략하고 원문 BYTE·연속 NUL·닫힘/인용 없음의 무소비를 유지한다.</summary>

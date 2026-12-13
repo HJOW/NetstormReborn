@@ -1,3 +1,6 @@
+using System.Text;
+using Netstorm.Assets;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Gump; // 같은 기본 HTML/링크와 현재 도움말 주제/동적 정보 pane을 결합한다.
@@ -92,6 +95,32 @@ public sealed class QuickHelpHtmlHooks
 /// <summary>cpppj/src/client/QuickHelpHtml.h/.cpp의 마나/전용 주제/동적 정보/중첩 HTML 순서.</summary>
 public sealed class QuickHelpHtml
 {
+    /// <summary>월드 설치 전 실제 TYPE와 자산 정의에서 전용 도움말의 현재 정보를 읽는다.</summary>
+    /// <param name="types">현재 패치판 TYPE 표다.</param>
+    /// <param name="definitions">TYPE 70부터 대응하는 실제 자산 정의다.</param>
+    /// <param name="type">읽을 현재 TYPE 번호다.</param>
+    /// <returns>테마·플래그·비용·에너지와 자산별 사거리·피해·분류다.</returns>
+    public static QuickHelpTypeInfo ReadAssetQuickHelpType(IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, uint type)
+    {
+        ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(definitions);
+        if (type >= (uint)types.Count) throw new ArgumentOutOfRangeException(nameof(type), "월드 설치 전 도움말 TYPE 범위 오류");
+        OriginalTypeRecord current = types[(int)type];
+        var result = new QuickHelpTypeInfo
+        {
+            Theme = current.Theme, Flags1 = current.Flags1, Flags2 = current.Flags2, Cost = current.Cost,
+            Mana = AiTypeRequiredEnergy.BindAiTypeRequiredEnergy(types, definitions)(type)
+        };
+        if (type >= 70 && type - 70 < (uint)definitions.Count)
+        {
+            RiftTypeDefinition definition = definitions[(int)type - 70];
+            result.Range = (float)(definition.Number("range") ?? 0); result.Damage = (float)(definition.Number("hpPerSec") ?? 0);
+            string classification = definition.String("class") ?? ""; int end = classification.IndexOf('\0');
+            if (end >= 0) classification = classification[..end];
+            result.Classification = Encoding.Latin1.GetString(OriginalText.EncodeWindows1252(classification));
+            if (result.Classification.Length > 23) throw new ArgumentException("월드 설치 전 도움말 TYPE class 23바이트 초과", nameof(definitions));
+        }
+        return result;
+    }
     /// <summary>실제542444의 첫5개 원소 이름.</summary>
     private static readonly string[] Themes = ["Wind", "Rain", "Thunder", "Sun", "Energy"];
     /// <summary>같은 기본 파서 객체.</summary>
