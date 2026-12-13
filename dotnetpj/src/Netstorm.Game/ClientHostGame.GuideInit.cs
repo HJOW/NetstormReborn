@@ -57,6 +57,10 @@ public sealed partial class ClientHostGame
             },
             Start = StartOwnedNativeMission,
             Frame = () => throw new InvalidOperationException("미션 단계 프레임 미연결(R6)"),
+            ShowStage = () => ShowNativeGuideStage(runtime, _nativeGuideOwner?.Mission),
+            TellMission = section => ShowNativeMissionSection(_nativeGuideOwner?.Mission, section),
+            CloseTransient = CloseNativeGuidePopups,
+            Pause = () => GuideStagePresentation.PauseForDialog(runtime.Gate, () => _clientClock.Clock.IsPaused(), PushNativeGamePause),
         });
     }
 

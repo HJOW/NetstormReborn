@@ -46,6 +46,7 @@ public sealed partial class ClientHostGame
                 ReleaseFortRequest = () => MissionFortRequest.ReleaseLoad(_nativeTransitions, ref _nativeGuideFortRequest),
                 SetAllowAll = allow => TotalMade.SetAllowAll(_gameplay.ProductionRestrictions, unchecked((int)allow)),
                 Tell = target => menuInput.ShowTell(target),
+                ShowStage = () => ShowNativeGuideStage(_nativeGuideOwner?.Runtime, _nativeGuideOwner?.Mission),
                 // <c>CreateMission</c>의 이식 가능한 효과다. 일시 정지만 풀고 장면·표시·개시는 Start에서 잇는다.
                 // 비튜토리얼 미션은 단계 반복을 타지 않으므로 전환을 여기서 예고한다. 설치는 다음 루프의 같은 부모가 수행한다(H-3a3).
                 // 원문은 대본의 Fort 이름을 읽는다(`mission_->FortName()`).
@@ -55,7 +56,14 @@ public sealed partial class ClientHostGame
                     if (!runtime.Guided) _nativeTransitions.Post(new ClientDialogAction { Command = "LoadMissionWorld", Argument = _nativeGuideOwner?.Mission?.FortName() ?? runtime.Init.Name });
                 },
             });
-        menuInput.GuideCommand = input => (_nativeGuideOwner ?? throw new InvalidOperationException("Guide 명령의 실제 owner 미연결")).Dispatch(input);
+        menuInput.GuideCommand = input =>
+        {
+            var owner = _nativeGuideOwner ?? throw new InvalidOperationException("Guide 명령의 실제 owner 미연결");
+            // 직접 진입이 소유한 Guide도 First를 실제 같은 미션 상태에서 소비한다.
+            if (owner.Runtime is null && CurrentMissionGuide is { Guided: true } direct &&
+                MissionGuideInput.DispatchFirst(input, () => MissionGuideInput.MissionFirst(direct.State, () => ShowNativeGuideStage(direct, CurrentMissionScript)))) return true;
+            return owner.Dispatch(input);
+        };
         // 원문 매 프레임의 Guide 현재 조회·대기 관문·단계 반복을 같은 순서로 잇는다.
         // 근거: cpppj `UberGump.cpp` 523~547행의 guideHooks(current·pending·dialogsClear·stage·postpone·release·invalidStage)와
         // `RawMissionGuide.Run`의 진행(현재→Flags&8 반납→대기 관문→Flags&1 전진→단계→6 종료) 순서다.

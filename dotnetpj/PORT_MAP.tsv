@@ -346,6 +346,7 @@ cpppj/src/client/MissionFortRequest.cpp	Netstorm.Client/Mission/MissionFortReque
 cpppj/src/client/MissionFortSource.h	Netstorm.Client/Host/MissionFortLoad.cs	d22a1b5817bef1b794b14e1d114827bc12cc162f	port
 cpppj/src/client/MissionFortSource.h	Netstorm.Client/Mission/MissionFortSource.cs	8db90513e0a5cb2bca376cd61a6c5aa5670c8f10	port
 cpppj/src/client/MissionGuideInput.cpp	Netstorm.Client/Mission/MissionGuideInput.cs	def7d68a5afaa14543d90fe634b23224b8bc11d5	port
+cpppj/src/client/MissionGuideInput.cpp	Netstorm.Client/Mission/GuideStagePresentation.cs	def7d68a5afaa14543d90fe634b23224b8bc11d5	session
 cpppj/src/client/MissionGuideInput.h	Netstorm.Client/Mission/MissionGuideInput.cs	def7d68a5afaa14543d90fe634b23224b8bc11d5	port
 cpppj/src/client/MissionLifecycle.cpp	Netstorm.Client/Mission/MissionLifecycle.cs	3f7b990a7af3c2ad8d71669e5e6c44b08cba7300	L1
 cpppj/src/client/MissionLifecycle.h	Netstorm.Client/Mission/MissionLifecycle.cs	3f7b990a7af3c2ad8d71669e5e6c44b08cba7300	L1
@@ -2986,6 +2987,7 @@ cpppj/src/app/main.cpp	Netstorm.Game/ClientHostGame.MenuMultiplayer.cs	d00b85970
 cpppj/src/client/NativeMetaState.cpp	Netstorm.Game/ClientHostGame.MenuMultiplayer.cs	8efc76eb4034eebae91db18dc3707e2496aea969	port
 cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Game/ClientHostGame.MetaPick.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GuideCommands.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GuideStage.cs	8b3b4957476e3850185e7a3643bac79fc9277760	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GuideInit.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.MetaEdit.cs	d00b85970c0a60a496b5a3c98a01e3ecb139ffe4	port
 cpppj/src/o/RawBridgeEditor.cpp	Netstorm.Client/Host/HostSession.MetaEdit.cs	ea21e0e8a2e79db0e2ca5424bd053c65d8c8e4ad	port

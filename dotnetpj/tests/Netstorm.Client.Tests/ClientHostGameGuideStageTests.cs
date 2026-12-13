@@ -1,0 +1,70 @@
+using System.Reflection;
+using System.Text;
+using Netstorm.Assets;
+using Netstorm.Client;
+using Netstorm.Client.Display;
+using Netstorm.Client.Gump;
+using Netstorm.Client.Host;
+using Netstorm.Client.Input;
+using Netstorm.Client.Mission;
+using Netstorm.Client.Scripting;
+using MissionScript = Netstorm.Client.Mission.MissionScript;
+
+namespace Netstorm.Client.Tests; // 실제 제품 입력과 미션 HTML 안내를 한 트리에서 검사한다.
+
+/// <summary>직접 미션의 First가 실제 현재 대본과 창에 닿는지 확인한다.</summary>
+[Collection("ErrorLogSerial")]
+public sealed class ClientHostGameGuideStageTests
+{
+    /// <summary>직접 또는 메뉴 소유 Guide의 First는 같은 대본 섹션과 창을 표시한다.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DirectMissionFirstShowsCurrentGuideSection(bool owned)
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        var input = new InputQueue();
+        using var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+        var strings = new ScriptStringRing(); var windows = new HostHtmlWindows(menu, input, () => 42, _ => { });
+        windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, input, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
+        var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { }); menus.BindInput(input, _ => { }, (_, _) => { });
+        var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 42, _ => 0, _ => { });
+        var menuInput = new HostMenuInput(menu, windows, factory, input, strings, () => { }, action => throw new InvalidOperationException(action.ToString()));
+        // 제품 Game과 같은 트리·창·문자열 장치를 공유한다.
+        void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        Set("_mainMenu", menu); Set("_htmlWindows", windows); Set("_htmlText", text); Set("_htmlMenus", menus); Set("_htmlFactory", factory); Set("_menuInput", menuInput);
+        game.BindNativeMapView(() => menu.CurrentMapView); game.BindNativeGuideCommands();
+        startup.Configuration.Set("missionSpec", "test.{currentLanguage}");
+        byte[] source = Encoding.Latin1.GetBytes("[Header]\nmissionType=\"Tutorial\"\n[A.]\nGuide body<br>\n$Button=OK,Tell,Blank\n[END]\n");
+        var storage = (CampaignGuideMissionStorage)typeof(ClientHostGame).GetField("_nativeGuide", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        var owner = (GuideMissionOwner)typeof(ClientHostGame).GetField("_nativeGuideOwner", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        GuideMissionRuntime runtime;
+        if (owned)
+        {
+            owner.Begin("one", source: _ => source);
+            runtime = owner.Runtime ?? throw new InvalidOperationException("Guide 생성 실패");
+        }
+        else
+        {
+            var script = new MissionScript(startup.Configuration, "one", source: _ => source); uint token = 0;
+            runtime = GuideMissionRuntime.Create(script, 0, 0, ref token); storage.Script = script; storage.Runtime = runtime;
+        }
+        runtime.State.Sequence = 4;
+        try
+        {
+            menuInput.Dispatch(new InputEvent(MissionGuideInput.FirstCommand, 0, 0));
+            Assert.Equal(1u, runtime.StageShown); Assert.Equal(1u, runtime.Gate.ScriptPaused); Assert.True(game.NativeGamePaused);
+            Assert.NotEqual(0u, windows.State.Instances);
+        }
+        finally
+        {
+            // 이 검사에서 게시한 대본은 실패 시에도 Game 정리 전에 소유권을 반납한다.
+            if (owned) owner.Release();
+            storage.Runtime = null; storage.Script = null;
+        }
+    }
+}
