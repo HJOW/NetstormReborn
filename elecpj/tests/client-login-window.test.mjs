@@ -14,6 +14,20 @@ function scene(t) { const cleanups = [], s = netstormEditorClientScene({ after: 
 // 기존 입력 큐의 순서와 DWORD를 그대로 읽는다.
 function events(queue) { const result = []; while (!queue.empty) result.push(queue.pop(false)); return result; }
 
+test('일반 HTML의 실제 Native 버튼은 두 독립 기한을 예약하고 뗌 뒤 같은 Connect 명령만 큐에 남긴다', t => {
+    const { app, owner, root } = scene(t), wall = app._gameClock.wallSeconds.bind(app._gameClock), calls = []; events(app._clientInputQueue);
+    app._gameClock.wallSeconds = () => { const value = wall(); calls.push(value); return value; }; // 실제 OS 시계 반환을 그대로 관측하며 값을 대체하지 않는다.
+    const serial = owner.showHtml('<h2>Local TCP/IP Battle</h2>\n$Button=Host Local Battle,Connect,2\n$Button=Cancel,Connect,6\n', 440, 0), token = owner.reference(serial), node = root.node(token), presenter = app._mainMenu.dialog;
+    assert.equal(node.requestedWidth, 440); assert.equal(node.requestedHeight, 0); assert.equal(node.controlCount, 2); assert.equal(app._clientHtml.window.transientSerial, 0);
+    const button = root.node(node.controls[0].child), point = presenter.controlPoint('Host Local Battle'); assert.ok(point); assert.equal(button.buttonFlags & 4, 0);
+    Object.assign(app._input.pointer, { x: point.x, y: point.y, inside: true, buttons: 0 }); calls.length = 0;
+    presenter.pointerDown(point.x, point.y); assert.equal(calls.length, 0); owner.inputFrame(0, () => null);
+    assert.equal(calls.length, 2); assert.equal(button.firstDeadline, calls[0] + 0.4); assert.equal(button.repeatDeadline, calls[1] + 0.05); assert.equal(button.pressed, 1); assert.equal(app._clientInputQueue.empty, true);
+    presenter.pointerUp(point.x, point.y); owner.inputFrame(0, () => null);
+    assert.equal(owner.reference(serial), 0); assert.deepEqual(events(app._clientInputQueue), [{ code: 0x020000c4, x: 2, y: 2 }]);
+    root.lifetime().cleanup(); assert.equal(app._clientHtml.window.instances, 0); assert.equal(root.lifetimeState().currentDialog, 0);
+});
+
 test('로그인 표시기의 직접 큐 사건은 길게 누르기로 보류하거나 변환하지 않는다', t => {
     const { app, owner } = scene(t); events(app._clientInputQueue); app._resetLongPressInput();
     app._clientNativeInputEnabled = false; owner.show('Waiting.'); const presenter = app._mainMenu.dialog;

@@ -165,6 +165,12 @@ export class ClientLoginWindow {
             body: (token, text) => this.#window.setBody(token, text), create: (...args) => this.#factory.show(...args) });
         this.#presenter ??= new ClientLoginWindowPresenter(app, root, this); this.#presenter.present(); app._displayDirty = true; return serial;
     }
+    // 일반 HTML은 같은 Native 공장·버튼·모달/serial을 사용한다. 진행 안내의 Cancel이나400×30 크기를 덧붙이지 않는다.
+    showHtml(value, width = 0, height = 0) {
+        this.#live(); const serial = this.#factory.show(narrow(value), false, width, height);
+        if (serial) { this.#visibleSerial = serial; this.#presenter ??= new ClientLoginWindowPresenter(this.#app, this.#root, this); this.#presenter.present(); this.#app._displayDirty = true; }
+        return serial;
+    }
     // 일반 Tell은 같은 지역 param/현재 설정·미션 본문과 Native HTML 공장을 사용하며 진행 Cancel을 덧붙이지 않는다.
     tell(name) {
         this.#live(); const app = this.#app, data = app._gameData, parameters = new Config(data.registry, 'param');
@@ -172,9 +178,7 @@ export class ClientLoginWindow {
             const section = parseTellParameters(name, { substitute: text => data.substitute(text), append: line => parameters.append(line) });
             const body = data.findTellSection(section, key => app._clientGuide?.current()?.script.section(key) ?? null);
             if (body === null) { console.info(`TELL cannot find "${section}".`); return 0; }
-            const serial = this.#factory.show(narrow(data.presentTellBody(section, body)), false, 0, 0);
-            if (serial) { this.#visibleSerial = serial; this.#presenter ??= new ClientLoginWindowPresenter(app, this.#root, this); this.#presenter.present(); app._displayDirty = true; }
-            return serial;
+            return this.showHtml(data.presentTellBody(section, body));
         } finally { parameters.dispose(); }
     }
     // 일반 Tell의 실제 창/메뉴 표시만 닫으며 로그인 transient serial은 덮어쓰지 않는다.
