@@ -12,6 +12,15 @@ public sealed partial class GumpButtonTree
     private readonly Dictionary<uint, string> _helpStrings = [];
     /// <summary>정적61000001..5/기본HTML61010000/전용HTML과 구별하는 CPP의 동일 별칭 시작이다.</summary>
     private uint _nextHelpString = 0x61100000;
+    /// <summary>전용 도움말 본문마다 따로 할당하는 실제 링크 별칭의 다음 주소다.</summary>
+    private uint _nextQuickHelpLink = 0x62000000;
+    /// <summary>원본 도움말 본문의 8192바이트 링크 영역에 겹치지 않는 토큰 범위를 예약한다.</summary>
+    /// <returns>현재 본문이 소유하는 링크 범위의 시작 토큰이다.</returns>
+    public uint AllocateQuickHelpLinkBase()
+    {
+        if (_nextQuickHelpLink > 0x6fffc000u) throw new OverflowException("도움말 링크 토큰 범위 소진");
+        uint result = _nextQuickHelpLink; _nextQuickHelpLink += HtmlBodyGumpNode.Capacity; return result;
+    }
     /// <summary>다른 UI의 동기 생성에서 같은 저장소/공통 노드는 공유하되 닫기 소유권은 구별한다.</summary>
     public T WithNodeOwner<T>(object owner, Func<T> action)
     {

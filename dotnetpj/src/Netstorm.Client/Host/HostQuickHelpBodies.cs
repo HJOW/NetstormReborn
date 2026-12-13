@@ -8,12 +8,16 @@ public sealed class HostQuickHelpBodies
 {
     /// <summary>다른 창과 공유하는 실제 Gump 트리다.</summary>
     private readonly GumpButtonTree _tree;
+    /// <summary>같은 본문 트리인지 검사할 때만 공통 소유자를 빌린다.</summary>
+    internal GumpButtonTree Tree => _tree;
     /// <summary>현재 화면 크기와 색을 읽는 같은 본문 전역이다.</summary>
     private readonly HtmlBodyGumpState _state;
     /// <summary>생성 시점의 실제 화면 크기와 팔레트를 제공한다.</summary>
     private readonly Screen _screen;
     /// <summary>현재 본문 생성·표시·부착을 수행하는 원본 본체다.</summary>
     private readonly HtmlBodyGump _body;
+    /// <summary>같은 소유 본문의 원본 파서 입구를 도움말 해석기가 빌린다.</summary>
+    internal HtmlBodyGump Body => _body;
 
     /// <summary>공통 트리와 같은 다중 줄 장치를 빌리고 본문 가상 부착을 연결한다.</summary>
     /// <param name="menu">실제 공통 트리를 소유하는 메뉴다.</param>
