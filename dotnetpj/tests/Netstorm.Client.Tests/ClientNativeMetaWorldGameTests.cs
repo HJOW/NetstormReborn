@@ -71,7 +71,12 @@ public sealed class ClientNativeMetaWorldGameTests
             Assert.NotEqual(offsetBefore, session.Sp.Offset); Assert.False(session.NativeLoaded);
             var gameMenus = new GameMenuGameHooks(); session.BindGameMenuSession(gameMenus);
             Assert.Equal(1u, gameMenus.Global!(0x594fc8)); Assert.Equal(180, gameMenus.Player!(1).Length);
-            local.HelpWord.Interpret("NetStorm Help"); uint gameMenu = game.OpenNativeGameMenu();
+            local.HelpWord.Interpret("NetStorm Help");
+            // 실제 상위 메뉴 예약이 다음 Tick에 현재 메타 세션의 가로 메뉴를 연다.
+            var menuInput = new HostMenuInput(menu, windows, factory, input, strings, () => { }, game.DispatchNativeMainMenuCommand);
+            menuInput.Post(new MainMenuAction("Menu", "GaMe")); Assert.False(game.NativeGameMenuOpen());
+            menuInput.Tick(); Assert.True(game.NativeGameMenuOpen());
+            uint gameMenu = menu.Tree.Create.Entries.Single(token => menu.Tree.Node(token)?.Serial == game.NativeGameMenuSerial);
             var gameMenuNode = Assert.IsType<MenuGumpNode>(menu.Tree.Node(gameMenu));
             Assert.Equal(menu.Tree.Create.Entries[0], gameMenuNode.Parent); Assert.Equal(gameMenuNode.Serial, game.NativeGameMenuSerial);
             Assert.False(session.NativeLoaded); menu.Tree.Lifetime.Kill(gameMenu); menu.Tree.Lifetime.Cleanup();

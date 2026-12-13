@@ -45,6 +45,15 @@ public sealed partial class ClientHostGame
     /// </remarks>
     public void DispatchNativeMainMenuCommand(MainMenuAction action)
     {
+        // 원본 메뉴 이름은 대소문자를 구분하지 않으며 현재 미션·메타 세션을 빌린다.
+        if (string.Equals(action.Command, "Menu", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(action.Argument, "game", StringComparison.OrdinalIgnoreCase)
+            && _missionSession is not null)
+        {
+            _ = OpenNativeGameMenu();
+            return;
+        }
+
         if (string.Equals(action.Command, "Multiplayer", StringComparison.OrdinalIgnoreCase))
         {
             RequestNativeLocalServerSelection();
