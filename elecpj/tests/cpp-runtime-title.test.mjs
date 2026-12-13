@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { netstormNativeTitle } from '../src/editor/netstorm-native-title.js';
-import { attachCppRuntimeNativeScene } from './cpp-runtime-native-support.mjs';
+import { cppRuntimeLanScene } from './cpp-runtime-lan-support.mjs';
+import { MULTIPLAYER_CONNECT } from '../src/editor/netstorm-multiplayer-fort-ui.js';
 import { readCppLanReplayInput } from '../tools/cpp-lan-replay-input.mjs';
 import { withCppRuntimeClockSources, startupDoubleBits } from '../tools/cpp-runtime-startup-replay.mjs';
 import { replayCppRuntimeTitle } from '../tools/cpp-runtime-title-replay.mjs';
@@ -20,16 +21,16 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 앱을 교대로 실행해 메뉴 첫0/2/1부터 State4·후속 메뉴와 Fort 앞0까지 C++와 대조한다', async () => {
+test('실제 세 LAN 앱의 제목·연속 메뉴·Multiplayer 큐·첫 Fort 입력 앞2가 C++와 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
             const clients = []; // 실제 세 앱과 각자의 공급원/Native 부모를 함께 살려 역할이 바뀌어도 시계를 재결속하지 않는다.
             for (const client of input.clients) {
-                let state;
+                const scene = cppRuntimeLanScene(lifetime, client);
                 const result = await scope.start(client, {
-                    prepareAssets(app) { state = attachCppRuntimeNativeScene(lifetime, app, client); },
-                    afterCapture(app, tape) { assertBoundary(app, tape, client.frameTable.rows[0]); return { app, tape, state }; },
+                    createApp: scene.createApp, prepareAssets: scene.prepareAssets,
+                    afterCapture(app, tape) { assertBoundary(app, tape, client.frameTable.rows[0]); return { app, tape, state: scene.state(), network: scene.network() }; },
                 });
                 clients.push({ ...result.body, client, lastDraw: 0 });
             }
@@ -51,6 +52,11 @@ test('실제 세 앱을 교대로 실행해 메뉴 첫0/2/1부터 State4·후속
                     if (at) state.poll(); // 다음4는 원래 공통 확정이며 이후 next0의 Poll은 실제 아무 작업 없이 반환한다.
                     app._clientSoundPlayer.recount(); app._clientGuide.run();
                     assert.equal(tape.position().consumed, rows[at + 1].offset - 1); tape.frameBoundary(2); assertBoundary(app, tape, rows[at + 1]);
+                    if (at === 6) { // C++ 수집기의 같은 프레임4 입력 위치에서 실제 Multiplayer 명령을 소비한다.
+                        app._clientInputQueue.pushCommand(MULTIPLAYER_CONNECT, 0, 0); assert.equal(state.multiplayerFrame(), true);
+                        assert.equal(app._clientFort.pending(), ['SceneHost', 'ScenePeer', 'SceneRemote'][client.owner - 1]); assert.equal(app._clientLocal.state().next[0], 6);
+                        assert.equal(app._clientInputQueue.empty, true); assert.equal(app._campaignWorld, null);
+                    }
                     const ending = replayCppRuntimeMenuFrame(app, { lastDraw: current.lastDraw });
                     current.lastDraw = ending.lastDraw; assert.equal(ending.rendered, true);
                     if (!at) { assert.equal(ending.waitQueries, 1); assert.equal(ending.sleepHints, 0); }
@@ -58,6 +64,14 @@ test('실제 세 앱을 교대로 실행해 메뉴 첫0/2/1부터 State4·후속
                     tape.frameBoundary(1); assertBoundary(app, tape, rows[at + 2]);
                     app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
                 }
+            }
+            for (const { app, tape, state, client, network } of order) { // 실제 다음 Poll이 Fort/옵션을 설치한 뒤 원래 slot3/4/8을 실행한다.
+                assert.equal(await state.poll(), true); app._clientSoundPlayer.recount();
+                const handled = await app.platform.extensions.invoke('network.pump', () => assert.fail('실제 LAN slot4 미연결'), app);
+                if (!handled) app._campaignWorld.session().pumpLocalConnection();
+                app._clientGuide.run(); tape.frameBoundary(2); assertBoundary(app, tape, client.frameTable.rows[10]);
+                assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._surfaceStorage.ownerMode.fort, true);
+                assert.equal(app._clientGameplay.world.editor, 0); assert.equal(app.platform.extensions.invoke('network.client', () => assert.fail('같은 LAN owner 미연결'), app), network);
             }
         });
     } finally {
