@@ -110,6 +110,8 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? GameViewCommand { get; set; }
     /// <summary>방향키의 현재 세계·UI 우선순위를 공통 Gump 라우팅 전에 선택한다.</summary>
     public Func<InputEvent, CameraArrowRouting>? GameCameraArrow { get; set; }
+    /// <summary>일반 미션의 선택·고향·사제 단축키를 현재 월드에 전달한다.</summary>
+    public Func<InputEvent, bool>? GameSelectionKey { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
     public Func<InputEvent, bool>? CameraPan { get; set; }
     /// <summary>실제 숫자·기호 입력의 저장 카메라 분배를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d 저장 카메라용으로 추가했다.</summary>
@@ -229,6 +231,8 @@ public sealed class HostMenuInput
         if (!cursorPaused && CursorDrop?.Invoke(input) == true) { _changed(); return false; }
         // DI-4d: 숫자·기호 입력은 저장 카메라 분배가 먼저 소비한다. 미연결·미소비면 종전 흐름을 유지한다.
         if (SavedCameraKey?.Invoke(input) == true) { _changed(); return false; }
+        // 공통 Gump와 저장 카메라 뒤에 실제 미션의 선택 키를 처리한다.
+        if (GameSelectionKey?.Invoke(input) == true) { _changed(); return false; }
         // 월드 취득은 공통 GUI·활성 커서와 정지 관문 뒤의 좌클릭 누름만 받는다.
         if (!cursorPaused && !released && code == InputCode.LeftButton && WorldObjectPickup?.Invoke(input) == true) { _changed(); return false; }
         if (code == HostPopupMenu.QueuedSelectCommand && _popup != null) { if (!released) Post(_popup.Select(unchecked((uint)input.Y))); return false; }

@@ -3038,3 +3038,6 @@ cpppj/src/o/RawCarrierRegular.h	Netstorm.Core/Original/RawCarrierRegular.cs	d376
 cpppj/src/o/RawContentPreviewProcess.cpp	Netstorm.Core/Original/RawContentPreviewProcess.cs	2c79a9b8070f55b951ffe5c28c421ccefd706cf3	port
 cpppj/src/o/RawContentPreviewProcess.h	Netstorm.Core/Original/RawContentPreviewProcess.cs	2c79a9b8070f55b951ffe5c28c421ccefd706cf3	port
 cpppj/src/client/RawSurfaceCarrier.cpp	Netstorm.Client/Host/HostSession.ResourceDevices.cs	9a52071f16e8311a180fd1d889562c37718b1f81	session
+cpppj/src/client/UserInput.cpp	Netstorm.Game/ClientHostGame.MissionSelectionKeys.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	session
+cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Game/ClientHostGame.MissionSelectionKeys.cs	8b3b4957476e3850185e7a3643bac79fc9277760	session
+cpppj/src/client/SelectionKeyInput.cpp	Netstorm.Game/ClientHostGame.MissionSelectionKeys.cs	74c9383bf70055846c9d179b8c25b5dd3726637d	session
