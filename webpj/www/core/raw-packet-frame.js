@@ -1,6 +1,6 @@
 // 단일·집합 패킷 프레임을 같은 등록 표와 실제 연결에 분배한다(cpppj o/RawPacketFrame.cpp, 225553df).
 // 사용: dispatchPacketFrame(dispatch, connection, frame, hooks). frame은 관찰기와 수신기가 함께 쓰는 변경 가능한 Uint8Array다.
-// 소켓 지연 FIFO는 웹 범위 밖이며 선택된 수신기가 있는 지연 연결은 RawPacketDispatch가 거부한다.
+// 지연 FIFO는 등록된 장치가 처리하며 같은 집합에서는 첫 선택 지연을 뒤 수신기에 전달한다.
 
 // 원본 공통 헤더 폭과 집합 타입, 연결 종료 비트다.
 const HEADER = 4;
@@ -20,6 +20,7 @@ export function dispatchPacketFrame(dispatch, connection, frame, hooks) {
     if (connection.flags & CLOSED) return false;
     const total = word(frame, 2);
     let cursor = HEADER;
+    let delay = -1; // 같은 집합의 선택 지연이며 빈 수신기의0도 뒤 패킷에 적용한다.
     if (total > frame.length) { hooks.terminate(connection); return false; }
     // 각 내부 패킷은 선언 범위와 등록 정책을 통과한 뒤 순서대로 소비한다.
     while (cursor < total) {
@@ -42,7 +43,8 @@ export function dispatchPacketFrame(dispatch, connection, frame, hooks) {
         try {
             hooks.record(connection, packet, length);
             dispatch.registration(type).notifyObserver(packet, 0);
-            dispatch.deliverReceiver(type, connection, packet);
+            const selectedDelay = dispatch.deliverReceiver(type, connection, packet, delay); // observer 전 선택한 타입의 현재 수신기만 호출한다.
+            if (selectedDelay >= 0) delay = selectedDelay;
         } finally { pin.release(); }
     }
     if (cursor !== total) { hooks.terminate(connection); return false; }

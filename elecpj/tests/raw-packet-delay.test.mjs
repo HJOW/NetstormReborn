@@ -15,6 +15,24 @@ function packet(value=null) { return value===null?Uint8Array.of(1,0x27,4,0):Uint
 // 실제 상태 완료만 외부에서 지연하고 FIFO 확정/주소/깊이는 제품 몸체가 실행한다.
 function deferred() { let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject}; }
 
+// 집합 안의 세 실제 수신기는 한 지연을 공유하며 빈 heartbeat의0도 뒤 예약에 전달된다.
+test('집합 프레임은 첫 지연을 공유하고 같은 strict 기한에 세 고정 F를 FIFO로 배송한다',()=>{
+    for(const heartbeat of [false,true]) { // 수신기가 있는 첫 패킷과 NULL 수신기 선행의 두 원문 경로다.
+        const s=scene(),seen=[],directions=[],random=[0,37,5,8];let next=0;
+        s.globals.random=()=>{s.state.draws++;assert.ok(next<random.length);return random[next++];};
+        s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(_sender,_node,bytes)=>seen.push(bytes[4]));
+        s.dispatch.observePacket(0x27,(_bytes,sending)=>directions.push(sending));
+        const packets=[...(heartbeat?[Uint8Array.of(0,6,4,0)]:[]),packet(1),packet(2),packet(3)],length=4+packets.reduce((size,bytes)=>size+bytes.length,0),frame=new Uint8Array(length); // 실제 외부4헤더와 연속 내부 선언 길이를 작성한다.
+        frame.set([1,4,length&255,length>>>8]);let at=4;
+        for(const bytes of packets){frame.set(bytes,at);at+=bytes.length;} // 현재 내부 순서와 mutable frame을 보존한다.
+        assert.equal(s.dispatch.dispatchFrame(s.connection,frame),true);
+        assert.equal(s.state.draws,heartbeat?3:4);assert.equal(s.connection.delayQueue.pending(),3);assert.deepEqual(seen,[]);
+        assert.deepEqual(directions,[0,1,0,1,0,1]);s.state.wall=heartbeat?0:0.037;
+        assert.equal(s.connection.delayQueue.pump(s.connection),0);s.state.wall+=0.001;
+        assert.equal(s.connection.delayQueue.pump(s.connection),3);assert.deepEqual(seen,[1,2,3]);assert.equal(s.connection.delayQueue.pending(),0);
+    }
+});
+
 test('비동기 FIFO는 실제 Run 완료 전 다음 F를 막고 같은 주소/depth·선두를 유지한다',async()=>{
     const s=scene(),task=deferred(),seen=[];let pending=null;
     s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(_sender,node,bytes)=>{seen.push(bytes[4]);if(bytes[4]===1)pending=task.promise;assert.equal(node.depth,1);});

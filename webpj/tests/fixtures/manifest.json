@@ -41827,6 +41827,68 @@
       "fixtureCommit": "3daf357cf",
       "webCommit": "3daf357cf",
       "cpppjBasis": {}
+    },
+    {
+      "kind": "original-x86",
+      "edition": "10.78",
+      "required": true,
+      "unit": "WB04-E2236",
+      "id": "typetechbit",
+      "path": "cpppj/tests/fixtures/type-tech-bit-x86.tsv",
+      "producer": "cpppj 기존 원문 TYPE 초기화/techBit callback의 제한 x86 관측27사례",
+      "consumers": [
+        "webpj/tests/type-record-complete.test.mjs"
+      ],
+      "modules": [
+        "webpj/www/assets/type-flags.js"
+      ],
+      "doc": "docs/elecpj-type-tech-default-2236-20261214.md",
+      "cpppjSources": [
+        "cpppj/src/o/RiftType.h",
+        "cpppj/src/o/RiftTypeTable.cpp"
+      ],
+      "scope": "원본27AST 입력의 초기188DWORD와 선택71번 최종 DWORD 전부",
+      "text": true,
+      "sha256": "69ec4da6107b9169c078ddf248d359e64394e18fad41a2b7533ede69837be9b7",
+      "bytes": 179849,
+      "lines": 28,
+      "fixtureCommit": "adb9739e6",
+      "webCommit": "812ee837d",
+      "cpppjBasis": {
+        "cpppj/src/o/RiftType.h": "513b6e85b",
+        "cpppj/src/o/RiftTypeTable.cpp": "513b6e85b"
+      }
+    },
+    {
+      "kind": "original-x86",
+      "edition": "10.78",
+      "required": true,
+      "unit": "WB04-E2236",
+      "id": "typetechbitassets",
+      "path": "cpppj/tests/fixtures/type-tech-bit-assets-x86.tsv",
+      "producer": "cpppj 기존 원문 보호 자산23속성·현재 TYPE188필드의 독립 x86 관측",
+      "consumers": [
+        "webpj/tests/type-record-complete.test.mjs"
+      ],
+      "modules": [
+        "webpj/www/assets/type-flags.js"
+      ],
+      "doc": "docs/elecpj-type-tech-default-2236-20261214.md",
+      "cpppjSources": [
+        "cpppj/src/o/RiftType.h",
+        "cpppj/src/o/RiftTypeTable.cpp"
+      ],
+      "scope": "보호 자산116정의·내장/빈칸을 포함한188필드 전부",
+      "text": true,
+      "sha256": "0b9a94a945c114abc2a96b06c028b8d60744c32ea0e90931216969138d79c492",
+      "bytes": 13126,
+      "lines": 118,
+      "fixtureCommit": "adb9739e6",
+      "webCommit": "812ee837d",
+      "cpppjBasis": {
+        "cpppj/src/o/RiftType.h": "513b6e85b",
+        "cpppj/src/o/RiftTypeTable.cpp": "513b6e85b"
+      }
     }
   ]
 }

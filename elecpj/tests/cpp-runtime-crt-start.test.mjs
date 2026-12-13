@@ -28,7 +28,7 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 LAN 앱은 별도 CRT 입력과 첫 Fort 송신 뒤 Peer922까지 C++ 경계와 같다', async () => {
+test('실제 세 LAN 앱은 별도 CRT 입력과 집합 지연을 공유해 Peer929까지 C++ 경계와 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
@@ -124,14 +124,14 @@ test('실제 세 LAN 앱은 별도 CRT 입력과 첫 Fort 송신 뒤 Peer922까�
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'peer', stopFrame: 922 }); // 첫 Host Ready와 Peer907의 실제 Fort 송신 이후까지며 Peer923 입력/다른 역할 Ready는 후속 범위다.
-            assert.equal(plan.jobs.length,2593);
+            const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'peer', stopFrame: 929 }); // Peer923 실제 집합 수신의 CRT를 대조하고 다음 Ready/Host1726 송신 앞까지 진행한다.
+            assert.equal(plan.jobs.length,2606);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
             }
             assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 1]); assert.equal(clients[0].app._clientLocal.state().phase[0],14); assert.equal(clients[0].app._campaignWorld.connecting,false);
-            assert.equal(clients[1].app._gameClock.time().number,923); assert.equal(clients[1].app._clientLocal.state().phase[0],10); // 송신을 통과한 실제 참가자는 아직 다음 Ready 입력 전이다.
+            assert.equal(clients[1].app._gameClock.time().number,930); assert.equal(clients[1].app._clientLocal.state().phase[0],10); // 같은 실제 참가자는 다음 Ready 프레임 캡처를 끝냈으며 입력은 아직 소비하지 않았다.
             
             for (const current of clients) { // 선택한 완료 프레임의 API/CRT를 소비하고 이후 프레임은 미소비로 남긴다.
                 const {source}=replays.get(current.client.role),frame=current.app._gameClock.time().number,wanted=current.client.socketTable.rows.filter(row=>row.frame<frame).length;
