@@ -94,7 +94,8 @@ public sealed partial class ConfigInterface
     /// <summary>파일이 있으면 읽어 설정 객체에 더한다(원본 FUN_00440380).</summary>
     /// <param name="config">읽어 넣을 객체.</param>
     /// <param name="path">게임 경로.</param>
-    private void LoadFile(Config config, string path)
+    /// <remarks>2026-12-13 2.046에서 cpppj `ConfigInterface::LoadFile`과 같은 공개 입구로 열었다. TellSection의 임시 tell 적재가 같은 경로를 쓴다.</remarks>
+    public void LoadFile(Config config, string path)
     {
         if (_reader == null)
         {

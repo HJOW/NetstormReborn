@@ -64,9 +64,11 @@ public static class TellSection
     /// <summary>ASCII 문자만 소문자로 바꿔 원본 이력 이름을 비교한다.</summary>
     private static string Lower(string text) => string.Concat(text.Select(c => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c));
     /// <summary>원본 BYTE 표현을 설정의 유니코드 경계로 변환한다.</summary>
-    private static string Decode(string raw) => OriginalText.DecodeWindows1252(Encoding.Latin1.GetBytes(raw));
+    /// <remarks>2026-12-13 2.046에서 cpppj `DecodeDisplayText`와 같게 고쳤다. 한글 등 확장 시퀀스를 한 문자로 읽는다.</remarks>
+    private static string Decode(string raw) => ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(raw));
     /// <summary>설정의 치환 결과를 원본 BYTE 표현으로 변환한다.</summary>
-    private static string Encode(string value) => Encoding.Latin1.GetString(OriginalText.EncodeWindows1252(value));
+    /// <remarks>2026-12-13 2.046에서 cpppj `EncodeDisplayText`와 같게 고쳤다. 한글 등 확장 대상은 4바이트 시퀀스로 만든다.</remarks>
+    private static string Encode(string value) => Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(value));
 
     /// <summary>이름을 먼저 저장하고 등록된 접두·미션·fallback 순으로 본문을 선택한다.</summary>
     public static string? Find(TellSectionState state, string name, TellSectionHooks hooks)
@@ -86,6 +88,7 @@ public static class TellSection
     }
 
     /// <summary>동일 Config 등록부와 파일 reader로 섹션을 찾는다. 빈 본문과 누락은 구분한다.</summary>
+    /// <remarks>2026-12-13 2.046에서 임시 tell 적재를 `ConfigInterface.LoadFile`과 같은 공개 입구로 바꿨다. `Reader` 직접 호출과 같은 바이트를 읽는다.</remarks>
     public static string? FindInConfig(TellSectionState state, string name, ConfigInterface config, Func<string, string?>? mission)
     {
         ArgumentNullException.ThrowIfNull(config);
@@ -98,7 +101,7 @@ public static class TellSection
             {
                 using var temporary = new Config(config.Registry, "tell");
                 string path = config.PathSpec("missionSpec", "tell");
-                if (config.Reader?.Invoke(path) is { } bytes) temporary.LoadBytes(bytes);
+                config.LoadFile(temporary, path);
                 return temporary.Section(Decode(target));
             }
         });

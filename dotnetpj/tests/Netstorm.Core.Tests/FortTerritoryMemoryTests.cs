@@ -60,4 +60,31 @@ public sealed class FortTerritoryMemoryTests
             }));
         Assert.All(output, value => Assert.Equal(0xa5, value)); Assert.Equal(0u, stream.Position);
     }
+
+    /// <summary>CD에서 깊이 통지 장치가 없으면 깊이를 건드리기 전에 한 번에 거부한다. (2.046, CP1448 선행 관문)</summary>
+    [Fact]
+    public void SharedReaderRejectsMissingDepthDeviceBeforeChangingDepth()
+    {
+        uint depth = 7; var stream = new FortTerritoryStream { Bytes = new byte[120], End = 120 }; byte[] output = new byte[120];
+        Assert.Throws<ArgumentException>(() => RawFortWorldLoad.ReadTerritory(OriginalEdition.Cd1072, 1, output,
+            () => depth, value => depth = value, new()
+            {
+                TemplatePresent = _ => true, Territory = _ => stream, Assertion = _ => throw new IOException("장치 누락 앞 미선택 진단"),
+            }));
+        Assert.Equal(7u, depth); Assert.Equal(0u, stream.Position);
+    }
+
+    /// <summary>CD에서 조회 장치가 없으면 깊이 증감을 실행하지 않고 거부한다. (2.046, CP1448 선행 관문)</summary>
+    [Fact]
+    public void SharedReaderRejectsMissingLookupDeviceBeforeChangingDepth()
+    {
+        uint depth = 5; List<uint> changes = []; byte[] output = new byte[120];
+        Assert.Throws<ArgumentException>(() => RawFortWorldLoad.ReadTerritory(OriginalEdition.Cd1072, 1, output,
+            () => depth, value => depth = value, new()
+            {
+                LoadingDepthChanged = changes.Add, Territory = _ => throw new IOException("장치 누락 앞 미선택 stream"),
+                Assertion = _ => throw new IOException("장치 누락 앞 미선택 진단"),
+            }));
+        Assert.Equal(5u, depth); Assert.Empty(changes);
+    }
 }

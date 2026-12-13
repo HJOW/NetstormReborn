@@ -95,4 +95,16 @@ public sealed class TellSectionTests
         Assert.Equal((true, 42u), result); Assert.Equal(before, config.Registry.Objects.Count); Assert.Equal("outer", config.SubstituteLocal("{param.1}"));
         Assert.Null(TellSection.FindInConfig(state, "missing", config, null)); Assert.Equal("SETSIZE", config.SubstituteLocal("{global.priorTell}")); Assert.Equal(2, reads);
     }
+
+    /// <summary>표시 부호화로 한글 섹션을 임시 tell 파일에서 찾는다. (2.046, CP 6차 표시 경계)</summary>
+    [Fact]
+    public void DisplayEncodingFindsKoreanSectionThroughPublicLoadFile()
+    {
+        byte[] body = [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes("[가]\n한글본문\n[END]\n")];
+        var config = new ConfigInterface(path => path == "d/tell.english" ? body : null);
+        config.Configuration.Assign("missionSpec=d/{local.1}.english\n");
+        var state = new TellSectionState();
+        string displayName = Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText("가"));
+        Assert.Equal("한글본문\n", TellSection.FindInConfig(state, displayName, config, null));
+    }
 }

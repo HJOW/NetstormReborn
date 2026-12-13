@@ -195,6 +195,7 @@ public sealed class RawFortWorldLoad
         => ReadTerritory(_pool.Edition, templateSlot, output, _getLoadingDepth, _setLoadingDepth, _hooks);
 
     /// <summary>같은 원문120BYTE 읽기를 World 생성 없이 현재 Template/깊이에 적용한다. 기존 World 입구도 이 본체를 사용한다.</summary>
+    /// <remarks>2026-12-13 2.046에서 cpppj CP1448(`ReadFortWorldTerritory`)의 장치 누락 선행 거부와 같게 고쳤다. CD 깊이 증감 전에 읽기·진단 장치 유무를 먼저 판정해 깊이를 바꾸지 않고 거부한다.</remarks>
     public static void ReadTerritory(OriginalEdition edition, uint templateSlot, Span<byte> output,
         Func<uint> getLoadingDepth, Action<uint> setLoadingDepth, FortWorldLoadHooks hooks)
     {
@@ -203,21 +204,27 @@ public sealed class RawFortWorldLoad
         {
             throw new ArgumentException("output은 120바이트여야 합니다.", nameof(output));
         }
+        // 원문 `ReadFortWorldTerritory`의 선행 관문과 같다. CD 깊이를 건드리기 전에 장치 누락을 한 번에 거부한다
+        if (hooks.TemplatePresent is null || hooks.Territory is null || hooks.Assertion is null
+            || (edition == OriginalEdition.Cd1072 && hooks.LoadingDepthChanged is null))
+        {
+            throw new ArgumentException("Fort Territory 실제 읽기/진단 장치 미연결");
+        }
         if (edition == OriginalEdition.Cd1072)
         {
             uint inc = unchecked(getLoadingDepth() + 1u);
             setLoadingDepth(inc);
-            (hooks.LoadingDepthChanged ?? throw new InvalidOperationException("Territory 실제 깊이 통지 미연결"))(inc);
+            hooks.LoadingDepthChanged!(inc);
             uint dec = unchecked(getLoadingDepth() - 1u);
             setLoadingDepth(dec);
-            (hooks.LoadingDepthChanged ?? throw new InvalidOperationException("Territory 실제 깊이 통지 미연결"))(dec);
+            hooks.LoadingDepthChanged!(dec);
         }
-        if (!(hooks.TemplatePresent ?? throw new InvalidOperationException("Territory 실제 Template 조회 미연결"))(templateSlot))
+        if (!hooks.TemplatePresent!(templateSlot))
         {
-            (hooks.Assertion ?? throw new InvalidOperationException("Territory 실제 진단 미연결"))(FortWorldLoadAssertion.MissingTerritoryTemplate);
+            hooks.Assertion!(FortWorldLoadAssertion.MissingTerritoryTemplate);
         }
 
-        FortTerritoryStream stream = (hooks.Territory ?? throw new InvalidOperationException("Territory 실제 stream 선택 미연결"))(templateSlot);
+        FortTerritoryStream stream = hooks.Territory!(templateSlot);
         uint position = stream.Position;
         ReadOnlySpan<byte> bytes = stream.Bytes.Span;
         if (position > (uint)bytes.Length || (uint)bytes.Length - position < (uint)output.Length)
@@ -233,7 +240,7 @@ public sealed class RawFortWorldLoad
         stream.Position = unchecked(position + 120u);
         if (unchecked((int)stream.End) < unchecked((int)stream.Position))
         {
-            (hooks.Assertion ?? throw new InvalidOperationException("Territory 실제 진단 미연결"))(FortWorldLoadAssertion.TerritoryPastEnd);
+            hooks.Assertion!(FortWorldLoadAssertion.TerritoryPastEnd);
         }
     }
 

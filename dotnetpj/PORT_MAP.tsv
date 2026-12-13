@@ -1331,9 +1331,9 @@ cpppj/src/o/RawFortTerritorySave.cpp	Netstorm.Core/Original/RawFortTerritorySave
 cpppj/src/o/RawFortTerritorySave.h	Netstorm.Core/Original/RawFortTerritorySave.cs	a8f87f6223e70e11d2f17b1cf0e6bb32258df766	L1
 cpppj/src/o/RawFortTypeNamesLoad.cpp	Netstorm.Core/Original/RawFortTypeNamesLoad.cs	be8f80f909787e5304bce1b926596031a452c71f	L1
 cpppj/src/o/RawFortTypeNamesLoad.h	Netstorm.Core/Original/RawFortTypeNamesLoad.cs	be8f80f909787e5304bce1b926596031a452c71f	L1
-cpppj/src/o/RawFortWorldLoad.cpp	Netstorm.Core/Original/RawFortWorldLoad.cs	2a8f937e141ff4c68d760259bb4cb6fb9ff226cc	L1
+cpppj/src/o/RawFortWorldLoad.cpp	Netstorm.Core/Original/RawFortWorldLoad.cs	36f16c42a285efc7b229db46d170b5198a4756b8	L1
 cpppj/src/o/RawFortWorldLoad.h	Netstorm.Core/Original/FortStreamCursors.cs	860030e73e9e11599c89334b2e6ab4b0c6e1702d	port
-cpppj/src/o/RawFortWorldLoad.h	Netstorm.Core/Original/RawFortWorldLoad.cs	2a8f937e141ff4c68d760259bb4cb6fb9ff226cc	L1
+cpppj/src/o/RawFortWorldLoad.h	Netstorm.Core/Original/RawFortWorldLoad.cs	36f16c42a285efc7b229db46d170b5198a4756b8	L1
 cpppj/src/o/RawFrameAdvance.cpp	Netstorm.Core/Original/RawFrameAdvance.cs	73e3b8ba3d23f966439a41f0217d11231c208139	port
 cpppj/src/o/RawFrameAdvance.h	Netstorm.Core/Original/RawFrameAdvance.cs	73e3b8ba3d23f966439a41f0217d11231c208139	port
 cpppj/src/o/RawFrameChoose.cpp	Netstorm.Core/Original/RawFrameChoose.cs	df7902e70c389c825a65b8ba70a48de6891905ad	L1
@@ -2996,8 +2996,8 @@ cpppj/src/o/RawSpriteRegular.cpp	Netstorm.Core/Original/RawSpriteRegular.cs	2c6a
 cpppj/src/o/RawSpriteRegular.h	Netstorm.Core/Original/RawSpriteRegular.cs	2c6ab7cc1851d34a9e936af1d4333d2bf5155d38	port
 cpppj/src/o/RawTutorialMissionRelease.cpp	Netstorm.Core/Original/RawTutorialMissionRelease.cs	3cea1b14a937109676b906df56dbac84187d91c8	port
 cpppj/src/o/RawTutorialMissionRelease.h	Netstorm.Core/Original/RawTutorialMissionRelease.cs	3cea1b14a937109676b906df56dbac84187d91c8	port
-cpppj/src/client/TellSection.cpp	Netstorm.Client/Gump/TellSection.cs	6dd8d803ba116c37846053d8b4864ab1c03349f8	port
-cpppj/src/client/TellSection.h	Netstorm.Client/Gump/TellSection.cs	6dd8d803ba116c37846053d8b4864ab1c03349f8	port
+cpppj/src/client/TellSection.cpp	Netstorm.Client/Gump/TellSection.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	port
+cpppj/src/client/TellSection.h	Netstorm.Client/Gump/TellSection.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	port
 cpppj/src/o/TypeLoadOrder.cpp	Netstorm.Assets/TypeLoadOrder.cs	128f8b956fdf190b9bbf716c5f7a334b2c905893	port
 cpppj/src/o/RawAssetRegular.cpp	Netstorm.Core/Original/RawAssetRegular.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
 cpppj/src/o/RawAssetRegular.h	Netstorm.Core/Original/RawAssetRegular.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
