@@ -30,6 +30,7 @@ public sealed class HostSessionGameMenuTests
         Assert.Throws<InvalidOperationException>(session.PrepareGameMenus);
         Assert.Throws<InvalidOperationException>(session.GameMenuTrackingOffset);
         Assert.Throws<InvalidOperationException>(() => session.BindGameMenuSession(new()));
+        Assert.Throws<InvalidOperationException>(session.EnablePreparedMissionGameMenus);
         session.OwnerMode.Challenge = true;
         Assert.Throws<InvalidOperationException>(session.EnablePreparedMetaGameMenus);
         Assert.Throws<InvalidOperationException>(session.GameMenuTrackingOffset);

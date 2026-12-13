@@ -88,7 +88,8 @@ public sealed partial class ClientHostGame
             {
                 Prepare = session.PrepareGameMenus,
                 Translate = hooks.Translate,
-                About = () => _localState.HelpWord.Value ?? throw new InvalidOperationException("게임 메뉴의 현재 도움말 문구 미연결"),
+                // 출하 설정에 helpWord가 없으면 캐시를 바꾸지 않고 현재 언어의 기본 제목을 표시한다.
+                About = () => _localState.HelpWord.Value ?? TranslateNativeChatText("Help"),
                 TechnicalHelp = () =>
                 {
                     string? executable = startup.Configuration.Configuration.Get("techHelpExe");

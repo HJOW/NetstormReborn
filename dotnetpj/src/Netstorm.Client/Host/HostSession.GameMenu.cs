@@ -9,6 +9,20 @@ public sealed partial class HostSession
 {
     /// <summary>실제 State19 메타 월드의 준비를 끝낸 뒤에만 켜지는 메뉴 관문이다.</summary>
     private bool _preparedMetaGameMenus;
+    /// <summary>공개된 직접 미션 월드가 실제 메뉴 조회 장치를 준비했는지다.</summary>
+    private bool _preparedMissionGameMenus;
+
+    /// <summary>같은 실제 미션 표면·Player·사제·SP가 준비된 경우 메뉴 조회를 허용한다.</summary>
+    /// <remarks>전체 Native Load를 합성하지 않으며 호출자는 공개된 같은 미션 Runtime을 먼저 확인한다.</remarks>
+    public void EnablePreparedMissionGameMenus()
+    {
+        if (PlayerRecordViewsReleased || OwnerMode.Challenge || _surfaceStorage is not { } storage || !storage.Borrowed()
+            || !ReferenceEquals(Pool, storage.Pool) || !ReferenceEquals(_terrainPopTypes, storage.Types)
+            || _priests is null || !ReferenceEquals(PlayerRecordsOwner, Gameplay.PlayerRecords) || !Sp.Initialized
+            || !ReferenceEquals(Gameplay.RequireSession(), this))
+            throw new InvalidOperationException("미션 게임 메뉴의 실제 표면·Player·사제·SP 준비 필요");
+        _preparedMissionGameMenus = true;
+    }
 
     /// <summary>실제 표면·Player·사제 준비를 끝낸 메타 Session에서만 메뉴 관문을 연다.</summary>
     /// <remarks>cpppj RawCampaignSession의 MetaMap 설치 모드에 대응하며 NativeLoaded나 로그인 성공을 쓰지 않는다.</remarks>
@@ -26,7 +40,7 @@ public sealed partial class HostSession
     private void RequireLoadedGameMenuSession()
     {
         if (PlayerRecordViewsReleased) throw new ObjectDisposedException(nameof(HostSession), "게임 메뉴의 실제 Player 수명 반납");
-        if (!NativeLoaded && !(_preparedMetaGameMenus && OwnerMode.Challenge))
+        if (!NativeLoaded && !(_preparedMetaGameMenus && OwnerMode.Challenge) && !(_preparedMissionGameMenus && !OwnerMode.Challenge))
             throw new InvalidOperationException("게임 메뉴의 적재 또는 준비된 실제 세션 없음");
     }
 

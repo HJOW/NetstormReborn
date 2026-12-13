@@ -5,14 +5,25 @@ namespace Netstorm.Client.Host; // 현재 Game의 ESC 문자 사건을 같은 �
 /// <summary>cpppj UberGump.cpp의 미션·메타 ESC 사건을 실제 Game 장치로 분배한다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>현재 공개된 월드가 게임 메뉴의 실제 세션 조회를 사용할 수 있는지 확인한다.</summary>
+    private bool NativeGameMenuSessionReady(HostSession? session)
+    {
+        if (session is null || session.PlayerRecordViewsReleased) return false;
+        if (session.NativeLoaded || session.OwnerMode.Challenge) return true;
+        if (_missionRuntime is null || _missionRuntime.Released || !ReferenceEquals(_missionRuntime.Session, session)) return false;
+        session.EnablePreparedMissionGameMenus(); return true;
+    }
+
     /// <summary>현재 미션·준비된 메타 월드의 F9를 같은 입력 큐에 예약한다.</summary>
     /// <param name="input">일반 Gump가 소비하지 않은 실제 키 사건이다.</param>
     /// <returns>명령을 예약했으면 참이다.</returns>
     public bool QueueNativePlayerListKey(InputEvent input)
     {
+        // 실제 F9 누름이 아니면 세션 조회나 준비 플래그를 변경하지 않는다.
+        if ((input.Code & (InputCode.Release | InputCode.Control)) != 0
+            || (input.Code & 0x03ffffffu) != (0x78u << InputCode.VirtualKeyShift)) return false;
         HostSession? session = _missionSession;
-        return !_nativeLoadingActive && session is not null && !session.PlayerRecordViewsReleased
-            && (session.NativeLoaded || session.OwnerMode.Challenge)
+        return !_nativeLoadingActive && NativeGameMenuSessionReady(session)
             && GameMenuCommands.QueuePlayerListKey(input, _driver.Input);
     }
 
@@ -40,7 +51,7 @@ public sealed partial class ClientHostGame
         return GameMenuEscape.Dispatch(input, new GameMenuEscapeHooks
         {
             Blocked = () => _nativeLoadingActive,
-            WorldAvailable = () => session is not null && !session.PlayerRecordViewsReleased && (session.NativeLoaded || session.OwnerMode.Challenge),
+            WorldAvailable = () => NativeGameMenuSessionReady(session),
             PopupEmpty = () => (_mainMenu ?? throw new InvalidOperationException("게임 ESC의 실제 루트 없음")).Tree.LifeState.DialogCount == 0,
             ResetSelection = () =>
             {
