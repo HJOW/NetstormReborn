@@ -5,6 +5,7 @@ import {RawConnectionRegistry} from '../../../webpj/www/core/raw-connection-regi
 import {PacketExecutionLedger} from './packet-execution-ledger.js';
 import {decodeOriginalText} from '../../../webpj/www/assets/text-encoding.js';
 import {LanBattleRoutes} from './lan-battle-routes.js';
+import {assertDeliveryOwner} from './delivery-owner.js'; // 실제 완료 전후 같은 Client/World의 동기 소유자를 검사한다.
 import {LobbyCommand as CMD,LOBBY_PACKET_TYPE as TYPE,LOBBY_ENVELOPE_BYTES as HEAD,LOBBY_ZONE_HEADER_BYTES as ZONE_HEAD,LOBBY_ZONE_CLIENT_BYTES as ZONE_CLIENT,readLobbyWord as read,putLobbyWord as put,readLobbyText as text,copyLobbyText as copy,validateLobbyName as nameInput,validateLobbyPorts as portsInput,encodeLobbyEnvelope,lobbyPeerText,lobbyAdvertisedPort} from './lan-lobby-wire.js';
 // 공개 명단은 원문 const span의 값만 빌리며 caller가 현재 합의를 변경하지 못한다.
 const roster=(entries)=>Object.freeze(entries.map((entry)=>Object.freeze({...entry})));
@@ -18,6 +19,7 @@ export class LanBattleLobby {
     #tokens=new Map();#peerGamePorts=new Map();#acknowledged=new Set();#rejecting=new Set();#pendingSince=new Map(); // 현재 실제 token/슬롯/광고 값과 ACK/최초 관측 시각이다.
     #frozenZone=new Uint8Array(0);#frozenRoutes=null;#deadline=0; // Start에서 고정한 요청과 원문 벽시각 마감이다.
     #opening=null;#polling=false;#disposed=false;#disposal=null; // 비동기 OS 준비/현재 Poll/최종 반납의 JS 대여다.
+    #ioPoll=null; // 실제 한 순회의 완료 Promise이며 중복 caller와 최종 종료가 같은 대여를 기다린다.
     // 생성은 현재 주소/owner/실제 벽시계만 확인한다. 채널은 Client가 소유하고 이 객체는 자기 소켓만 반납한다.
     constructor(players,lifetime,wallSeconds,channel,mods=null,execution=null){
         if(!(players instanceof Uint8Array)||players.length!==1620||!lifetime||typeof wallSeconds!=='function'||!(channel instanceof LanSocketPort)||(execution!==null&&!(execution instanceof PacketExecutionLedger))||(mods!==null&&!mods.config))throw new TypeError('LAN 대기실의 실제 Player/장기 owner/벽시계/채널 누락');
@@ -77,7 +79,7 @@ export class LanBattleLobby {
     // 실제 비동기 접속/MOD 합의 전에는 Join을 보내지 않는다. 로컬 게임 포트와 host 대상 포트를 분리한다.
     async join(subscriber,name,address,lobbyPort,gamePort){this.#live();nameInput(name);portsInput(lobbyPort,gamePort);if(!Number.isInteger(subscriber)||subscriber<1||subscriber>0xffffffff)throw new TypeError('LAN client Fort ID DWORD 범위');if(this.#tcp||this.#open)throw new Error('LAN client 새 대기실 수명 필요');this.#subscriber=subscriber;this.#name=name;this.#gamePort=gamePort;this.#prepare();this.#deadline=this.#now()+30;await this.#openDevice(this.#tcp.connect(address,lobbyPort,9));}
     // 현재 합의 명단/경로를 먼저 고정하고 실제 각 원격 ACK를 기다린다.
-    start(){this.#live();if(!this.#open||!this.#host||this.#starting||this.#error)throw new Error('LAN 시작의 정상 host 대기실 필요');this.#frozenZone=this.#zone();this.#frozenRoutes=this.#freezeRoutes();this.#starting=true;this.#deadline=this.#now()+20;for(const token of this.#tokens.values())this.#send(token,CMD.Start,this.#frozenZone);}
+    start(){this.#live();if(this.#polling)throw new Error('LAN Start의 실제 Poll 완료 필요');if(!this.#open||!this.#host||this.#starting||this.#error)throw new Error('LAN 시작의 정상 host 대기실 필요');this.#frozenZone=this.#zone();this.#frozenRoutes=this.#freezeRoutes();this.#starting=true;this.#deadline=this.#now()+20;for(const token of this.#tokens.values())this.#send(token,CMD.Start,this.#frozenZone);}
     // 실제 수신 callback 바깥에서만 ready/timeout을 확정한다. World/Native State는 예약하지 않는다.
     poll(){
         this.#live();if(!this.#open||this.#error||this.#taken)return;if(this.#polling||this.#opening)throw new Error('LAN Poll 재진입/OS 준비 중');this.#polling=true;
@@ -88,6 +90,26 @@ export class LanBattleLobby {
             if(!this.#ready&&this.#deadline!==0&&this.#deadline<=this.#now())this.#error='LAN 대기실 연결 또는 시작 확인 시간이 초과됐습니다.';
         }finally{this.#polling=false;}
     }
+    // 실제 IO 응답과 Raw Run을 같은 순회에서 기다린다. 준비0/ACK/drain·다음 전투 예약은 합성하지 않는다.
+    pollIoAsync(pendingState,assertCurrent){
+        this.#live();if(this.#ioPoll)return this.#ioPoll;if(!this.#open||this.#error||this.#taken)return null;if(this.#polling||this.#opening)throw new Error('LAN 실제 IO Poll 재진입/OS 준비 중');
+        if(typeof pendingState!=='function')throw new TypeError('LAN 실제 Raw Run 대기 조회 필요');assertDeliveryOwner(assertCurrent);this.#polling=true;
+        const current=()=>{assertDeliveryOwner(assertCurrent);this.#live();if(!this.#open||this.#taken)throw new Error('닫힌 LAN 실제 IO Poll');}; // 취소/다른 World의 늦은 응답은 상태/명단에 적용하지 않는다.
+        const pending=(async()=>{
+            try{await this.#tcp.flushIoAsync(current);await this.#tcp.pollIoAsync(pendingState,current);current();
+                if(this.#host){this.#retireDisconnected();const waiting=this.#registry.cleanup().pending,now=this.#now();
+                    for(let index=1;index<waiting.length;index++){const token=waiting[index];if(!token)continue;if(!this.#pendingSince.has(token))this.#pendingSince.set(token,now);if(this.#pendingSince.get(token)+30<=now)this.#tcp.close(-index);} // 같은 실제 pending의 최초 관측/30초 제한이다.
+                    for(const token of this.#pendingSince.keys())if(!this.#registry.owns(token))this.#pendingSince.delete(token); // 반납한 원래 token만 제거한다.
+                }else if(await this.#tcp.statusIoAsync(9,current)<0||!this.#tcp.isOpen(9)){if(!this.#ackSent&&!this.#error)this.#error='LAN 대기실 서버 연결이 끊겼습니다.';}
+                else if(!this.#joinSent&&await this.#tcp.statusIoAsync(9,current)===1&&(!this.#mods||this.#tcp.modAdmissionReady(9))){this.#serverAddress=this.#tcp.address(9);const payload=new Uint8Array(36);put(payload,0,this.#subscriber);copy(payload,4,32,this.#name);this.#send(this.#registry.tokenFor(this.#tcp.connection(9)),CMD.Join,payload);this.#joinSent=true;}
+                current();await this.#tcp.flushIoAsync(current);current();
+                if(this.#tcp.queuedBytes()===0){for(const token of this.#rejecting)if(this.#registry.owns(token))this.#tcp.close(this.#registry.node(token).sender|0);this.#rejecting.clear();if(this.#starting&&!this.#error&&(this.#host?this.#acknowledged.size===this.#tokens.size:this.#ackSent))this.#ready=true;} // 실제 ACK/송신 큐가 끝난 뒤만 인계 가능하다.
+                if(!this.#ready&&this.#deadline!==0&&this.#deadline<=this.#now())this.#error='LAN 대기실 연결 또는 시작 확인 시간이 초과됐습니다.';
+            }catch(error){if(!this.#disposed&&this.#open&&!this.#taken)throw error;}finally{this.#polling=false;}
+        })();this.#ioPoll=pending;pending.then(()=>{if(this.#ioPoll===pending)this.#ioPoll=null;},()=>{if(this.#ioPoll===pending)this.#ioPoll=null;});return pending;
+    }
+    // 조회는 새 IO/프레임을 시작하지 않고 같은 진행 순회만 빌린다. 닫는 caller도 반납을 기다릴 수 있다.
+    pendingIo(){return this.#ioPoll;}
     // 자기 제어 소켓만 닫고 Native 게임 연결표/Player/요청은 건드리지 않는다.
     close(){if(this.#tcp)this.#tcp.closeAll();this.#open=false;}
     isHost(){this.#live();return this.#host;} // 실제 제어 역할만 읽는다.
@@ -97,6 +119,6 @@ export class LanBattleLobby {
     error(){this.#live();return this.#error||this.#warning;} // 실제 실패/개별 거부 원인을 숨기지 않는다.
     // 실제 ACK/drain이 끝난 같은 요청만 한 번 인계하고 Node/Player 상태를 합성하지 않는다.
     takeBattle(){this.#live();if(!this.#ready||this.#taken||this.#error)return null;if((!this.#host&&this.#hostGamePort===null)||!this.#frozenRoutes)throw new Error('LAN start has no host game port/routes');const result={host:this.#host,zone:this.#host?this.#frozenZone.slice():new Uint8Array(0),serverAddress:this.#host?new Uint8Array(20):this.#serverAddress.slice(),gamePort:this.#host?this.#gamePort:this.#hostGamePort,mods:this.#mods,battleId:this.#zoneId,routes:this.#frozenRoutes};this.#taken=true;return result;}
-    // 비동기 OS 준비도 끝까지 기다린 뒤 자기 TCP를 먼저 반납하고 장기 Client 참조를 놓는다.
-    dispose(){if(this.#disposal)return this.#disposal;if(this.#polling)throw new Error('LAN 실제 Poll/callback 반납 전 최종 종료');this.#disposed=true;this.close();const opening=this.#opening;this.#disposal=(async()=>{if(opening)try{await opening;}catch{/* 최초 OS 준비 오류는 Host/Join caller에 보존한다. */}await this.#tcp?.dispose();this.#lifetime=null;})();return this.#disposal;}
+    // OS 준비/실제 IO 순회를 취소 후 끝까지 기다리고 자기 TCP부터 반납한다. 동기 callback 안의 최종 종료는 계속 거부한다.
+    dispose(){if(this.#disposal)return this.#disposal;if(this.#polling&&!this.#ioPoll)throw new Error('LAN 실제 Poll/callback 반납 전 최종 종료');this.#disposed=true;this.close();const opening=this.#opening,io=this.#ioPoll;this.#disposal=(async()=>{if(opening)try{await opening;}catch{/* 최초 OS 준비 오류는 Host/Join caller에 보존한다. */}if(io)await Promise.allSettled([io]);await this.#tcp?.dispose();this.#lifetime=null;})();return this.#disposal;}
 }

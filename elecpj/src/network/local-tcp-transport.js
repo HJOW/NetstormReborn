@@ -277,6 +277,11 @@ export class LocalTcpTransport {
     isOpen(id) { const node=this.#current(id);return Boolean(node&&!node.retired&&node.device.isOpen()&&!(node.connection.flags&CLOSED)); }
     // Source OS 준비의 마지막 실제 관측이며 새 조회는 비동기 host가 진행한다.
     status(id) { const node=this.#current(id);return node?this.#readiness(node):0; }
+    // 현재 슬롯의 실제 상태 응답을 한 번 기다린다. 조회 때문에 다른 Node/성공을 만들지 않는다.
+    async statusIoAsync(id,assertCurrent) {
+        assertDeliveryOwner(assertCurrent);if(this.#disposed||this.#polling||this.#active)throw new Error('TCP 실제 상태 IO 중첩/반납 owner');this.#active++;
+        try{const node=this.#current(id);return node?await this.#readinessIo(node,assertCurrent):0;}finally{this.#active--;}
+    }
     // 호출마다 같은 현재 Player/슬롯 gate를 읽는 원문 BattlePacketSend closure다.
     peer(owner) { return(packet)=>{this.send(owner|0,packet);}; }
     // 현재 소켓의 입장 합의/Native1 완료는 실제 OS 준비와 구별한다.

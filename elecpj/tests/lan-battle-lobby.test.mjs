@@ -6,6 +6,56 @@ import {freezeModLanSnapshot} from '../src/network/mod-lan-snapshot.js';
 import {encodeLobbyEnvelope,putLobbyWord,copyLobbyText} from '../src/network/lan-lobby-wire.js';
 // 시작/합의는 현재 제어 연결과 실제 송신 drain 뒤에만 얻는다.
 async function startPair(pair){pair.a.owner.start();let host=null,client=null;await untilLobby(()=>{cycleLobby(pair.a,pair.b);host??=pair.a.owner.takeBattle();client??=pair.b.owner.takeBattle();return host&&client;});return{host,client};}
+// 실제 IO 응답을 같은 대기실 순회 안에서 기다리며 Raw Run이 없는 검사 입력은 null이다.
+async function cycleIoLobby(...scenes){for(const scene of scenes)await scene.owner.pollIoAsync(()=>null,()=>{});}
+
+for(const mode of ['native','emptyMods','enabledMods']){ // 기존 C++ 제어와 같은 세 구성 모두 실제 보호 TCP에서 실행한다.
+    test('실제 IO 대기실 '+mode+'는 명단·ACK/drain 뒤에만 같은 전투 요청을 한 번 인계한다',async(t)=>{
+        const mods=mode==='native'?null:mode==='emptyMods'?freezeModLanSnapshot([],{}):knownLobbyMods(),a=lobbyScene(t,{mods}),b=lobbyScene(t,{mods}),port=await chooseLobbyPort(),beforeA=a.players.slice(),beforeB=b.players.slice();
+        await a.owner.host(1234,'Host',port,6801,0x11223344);await b.owner.join(5678,'Peer','127.0.0.1',port,6802);await untilLobby(async()=>{await cycleIoLobby(a,b);return a.owner.participants().length===2&&b.owner.participants().length===2;});assert.deepEqual(a.owner.participants(),b.owner.participants());
+        a.owner.start();assert.equal(a.owner.takeBattle(),null);assert.equal(b.owner.takeBattle(),null);let host=null,client=null;await untilLobby(async()=>{await cycleIoLobby(a,b);host??=a.owner.takeBattle();client??=b.owner.takeBattle();return host&&client;});
+        assert.equal(host.host,true);assert.equal(client.host,false);assert.equal(host.gamePort,6801);assert.equal(client.gamePort,6801);assert.equal(host.battleId,0x11223344);assert.equal(client.battleId,host.battleId);assert.equal(client.zone.length,0);assert.deepEqual(host.routes.entries(),[{subscriber:1234,port:6801},{subscriber:5678,port:6802}]);assert.deepEqual(client.routes.entries(),host.routes.entries());
+        assert.equal(a.owner.takeBattle(),null);assert.equal(b.owner.takeBattle(),null);assert.deepEqual(a.players,beforeA);assert.deepEqual(b.players,beforeB);assert.equal(a.owner.pendingIo(),null);assert.equal(b.owner.pendingIo(),null);
+        for(const side of [a,b]){const state=side.execution.read();assert.equal(state.nodes[0].nativeConnect,1n);assert.equal(state.guestCreateEntered,0n);assert.equal(state.guestStartEntered,0n);} // 실제 제어 수신만 장부에 남고 게임/guest 성공은 없다.
+    });
+}
+
+test('실제 IO 대기실의 같은 순회는 합쳐 기다리고 진행 중 종료는 늦은 응답/소켓 반납까지 기다린다',async(t)=>{
+    const s=lobbyScene(t),listen=s.channel.listenClient.bind(s.channel);let entered=false,release;const gate=new Promise(resolve=>{release=resolve;});s.channel.listenClient=async(...args)=>{const device=await listen(...args),accept=device.acceptAsync.bind(device);device.acceptAsync=async()=>{entered=true;await gate;return accept();};return device;};
+    const port=await chooseLobbyPort();await s.owner.host(1234,'Host',port,6801,7);const pending=s.owner.pollIoAsync(()=>null,()=>{});assert.equal(s.owner.pendingIo(),pending);assert.equal(s.owner.pollIoAsync(()=>null,()=>{}),pending);await untilLobby(()=>entered);assert.throws(()=>s.owner.poll(),/재진입/u);assert.throws(()=>s.owner.start(),/Poll 완료/u);
+    const closing=s.owner.dispose();assert.equal(s.owner.dispose(),closing);release();await Promise.all([pending,closing]);assert.equal(s.owner.pendingIo(),null);assert.throws(()=>s.owner.participants(),/반납/u);
+    const {LanBattleLobby}=await import('../src/network/lan-battle-lobby.js'),next=new LanBattleLobby(s.players,s.lifetime,()=>0,s.channel);try{await next.host(1234,'Next',port,6801,7);assert.equal(next.failed(),false);}finally{await next.dispose();}
+});
+
+test('실제 IO 대기실의 외부 소유자 교체는 늦은 accept를 명단/전투로 게시하지 않는다',async(t)=>{
+    const a=lobbyScene(t),b=lobbyScene(t),listen=a.channel.listenClient.bind(a.channel);let entered=false,release,live=true;const gate=new Promise(resolve=>{release=resolve;}),guard=()=>{if(!live)throw new Error('교체한 실제 대기실 owner');};
+    a.channel.listenClient=async(...args)=>{const device=await listen(...args),accept=device.acceptAsync.bind(device);device.acceptAsync=async()=>{entered=true;await gate;return accept();};return device;};
+    const port=await chooseLobbyPort();await a.owner.host(1234,'Host',port,6801,7);await b.owner.join(5678,'Peer','127.0.0.1',port,6802);const pending=a.owner.pollIoAsync(()=>null,guard);await untilLobby(()=>entered);live=false;release();await assert.rejects(pending,/교체한 실제 대기실 owner/u);
+    assert.equal(a.owner.participants().length,1);assert.equal(a.owner.takeBattle(),null);assert.equal(a.owner.pendingIo(),null);assert.equal(a.owner.failed(),false);
+});
+
+test('실제 IO 대기실의 중복 ID 거부와 host 이탈은 실제 수신 뒤 실패이며 Native 성공을 만들지 않는다',async(t)=>{
+    const a=lobbyScene(t),b=lobbyScene(t),port=await chooseLobbyPort();await a.owner.host(1234,'Host',port,6801,7);await b.owner.join(1234,'Duplicate','127.0.0.1',port,6802);await untilLobby(async()=>{await cycleIoLobby(a,b);return b.owner.failed();});assert.match(b.owner.error(),/동일한 Fort ID/u);assert.equal(a.owner.failed(),false);assert.equal(b.owner.takeBattle(),null);
+    const c=lobbyScene(t);await c.owner.join(9012,'Other','127.0.0.1',port,6803);await untilLobby(async()=>{await cycleIoLobby(a,c);return c.owner.participants().length===2;});a.owner.close();await untilLobby(async()=>{await c.owner.pollIoAsync(()=>null,()=>{});return c.owner.failed();});assert.equal(c.owner.takeBattle(),null);assert.match(c.owner.error(),/연결이 끊/u);
+});
+
+test('실제 IO 대기실의 단독 시작과20초 제한은 실제 drain/현재 시각으로만 확정한다',async(t)=>{
+    const a=lobbyScene(t),b=lobbyScene(t),port=await chooseLobbyPort();await a.owner.host(1234,'Host',port,6801,7);await b.owner.join(5678,'Peer','127.0.0.1',port,6802);await untilLobby(async()=>{await cycleIoLobby(a,b);return a.owner.participants().length===2;});a.owner.start();a.clock.value=20;await a.owner.pollIoAsync(()=>null,()=>{});assert.equal(a.owner.failed(),true);assert.equal(a.owner.takeBattle(),null);
+    const solo=lobbyScene(t);await solo.owner.host(9012,'Solo',await chooseLobbyPort(),6803,9);solo.owner.start();await solo.owner.pollIoAsync(()=>null,()=>{});const battle=solo.owner.takeBattle();assert.equal(battle.host,true);assert.equal(battle.gamePort,6803);assert.equal(solo.owner.takeBattle(),null);
+});
+
+test('실제 IO 세 참가자는228BYTE Zone·세 경로와 실제 모든 ACK 뒤 한 번씩 인계한다',async(t)=>{
+    const mods=freezeModLanSnapshot([],{}),sides=[lobbyScene(t,{mods}),lobbyScene(t,{mods}),lobbyScene(t,{mods})],port=await chooseLobbyPort(),subscribers=[1234,5678,9012];await sides[0].owner.host(subscribers[0],'Host',port,6801,7);
+    for(let index=1;index<sides.length;index++)await sides[index].owner.join(subscribers[index],'Peer'+index,'127.0.0.1',port,6801+index); // 원래 실제 세 ID/서로 다른 광고 포트다.
+    await untilLobby(async()=>{await cycleIoLobby(...sides);return sides.every(side=>side.owner.participants().length===3);});sides[0].owner.start();const battles=[null,null,null];
+    await untilLobby(async()=>{await cycleIoLobby(...sides);for(let index=0;index<sides.length;index++)battles[index]??=sides[index].owner.takeBattle();return battles.every(Boolean);}); // 실제 각 수신/ACK/drain 뒤의 단일 요청만 조회한다.
+    assert.equal(battles[0].zone.length,228);const routes=subscribers.map((subscriber,index)=>({subscriber,port:6801+index}));
+    for(let index=0;index<sides.length;index++){assert.deepEqual(battles[index].routes.entries(),routes);assert.equal(battles[index].gamePort,6801);assert.equal(sides[index].owner.takeBattle(),null);assert.ok(sides[index].players.every(value=>value===0));} // Native Player/게임 성공을 생성하지 않는다.
+});
+
+test('실제 IO client30초 제한은 응답하지 않는 실제 host에서 전투 인계 없이 만료한다',async(t)=>{
+    const a=lobbyScene(t),b=lobbyScene(t),port=await chooseLobbyPort();await a.owner.host(1234,'Host',port,6801,7);await b.owner.join(5678,'Waiting','127.0.0.1',port,6802);b.clock.value=30;await b.owner.pollIoAsync(()=>null,()=>{});assert.equal(b.owner.failed(),true);assert.match(b.owner.error(),/시간이 초과/u);assert.equal(b.owner.takeBattle(),null);assert.equal(a.owner.participants().length,1);
+});
 
 test('대기실 생성은 소켓/Player/장부를 변경하지 않고 이름/포트 실패 뒤 같은 새 owner로 시작할 수 있다',async(t)=>{
     const s=lobbyScene(t),before=s.players.slice();assert.equal(s.owner.isHost(),false);assert.equal(s.owner.starting(),false);assert.equal(s.owner.failed(),false);assert.equal(s.owner.error(),'');assert.deepEqual(s.owner.participants(),[]);assert.equal(s.owner.takeBattle(),null);assert.equal(s.execution.read().count,0);await assert.rejects(s.owner.host(1,'A'.repeat(32),1,2,0),TypeError);await assert.rejects(s.owner.host(1,'A',6801,6801,0),TypeError);assert.equal(s.execution.read().count,0);assert.throws(()=>s.owner.start(),/정상 host/u);assert.deepEqual(s.players,before);
