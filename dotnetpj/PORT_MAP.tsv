@@ -3097,3 +3097,5 @@ cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Game/ClientHostGame.Mission
 cpppj/src/client/SelectionKeyInput.cpp	Netstorm.Game/ClientHostGame.MissionSelectionKeys.cs	74c9383bf70055846c9d179b8c25b5dd3726637d	session
 cpppj/src/o/RawMissionOutcome.cpp	Netstorm.Core/Simulation/MissionOutcomeEvent.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
 cpppj/src/o/RawMissionOutcome.h	Netstorm.Core/Simulation/MissionOutcomeEvent.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
+cpppj/src/o/RawMissionOutcome.cpp	Netstorm.Core/Simulation/MissionOutcomePriest.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
+cpppj/src/o/RawMissionOutcome.h	Netstorm.Core/Simulation/MissionOutcomePriest.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
