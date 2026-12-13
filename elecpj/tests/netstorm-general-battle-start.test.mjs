@@ -37,7 +37,7 @@ async function scene(t, reserve = true, subscriber = 12345, options = {}) {
     const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort); // 실제 OS에서 두 독립 포트를 고른다.
     app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
     let request = null;
-    if (reserve) { await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true); await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); return s.network.lanLobby().battleRequest(); }); request = s.network.lanLobby().battleRequest(); }
+    if (reserve) { await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true); await untilLobby(async () => { app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); return s.network.lanLobby().battleRequest(); }); request = s.network.lanLobby().battleRequest(); }
     return { ...s, sessions, request, gamePort, finish, start: () => app.platform.extensions.invoke('battle.startLan', () => assert.fail('제품 일반 준비 API'), app, request) };
 }
 
@@ -180,10 +180,10 @@ test('대기 창의 화면비 변경은 같은 Native HTML Fit/실제 버튼/픽
 async function startFromMenu(s) {
     const app = s.app; app._runScriptCommand({ name: 'Connect', argument: '1' }); app._runCampaignInputFrame();
     app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '2' }); app._runCampaignInputFrame();
-    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); return s.network.lanLobby().current() && app._mainMenu.dialog?.buttons?.some(button => button.command.argument === '5'); });
+    await untilLobby(async () => { app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); return s.network.lanLobby().current() && app._mainMenu.dialog?.buttons?.some(button => button.command.argument === '5'); });
     app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); app._runCampaignInputFrame();
     let pending;
-    await untilLobby(() => { app._gameClock.captureFrame(); const value = s.poll(); if (value?.then) pending = value; else s.network.pumpState(); return Boolean(pending); });
+    await untilLobby(async () => { app._gameClock.captureFrame(); const value = s.poll(); if (value?.then) pending = value; else await s.network.pumpState(); return Boolean(pending); });
     assert.equal(typeof pending.then, 'function'); await pending; return app._campaignWorld;
 }
 
@@ -213,9 +213,9 @@ test('일반 로그인의 실제 만료 중단은 저장 삭제/next6을 원래 
     const s = await scene(t, false), peer = await scene(t, false, 12346), app = s.app;
     peer.app._gameData.setInt('lanLobbyPort', app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
     await s.network.lanLobby().start(true, false); await peer.network.lanLobby().start(false, false);
-    await untilLobby(() => { s.network.pollState();s.network.pumpState(); peer.network.pollState();peer.network.pumpState(); return s.network.lanLobby().current()?.participants().length === 2; });
+    await untilLobby(async () => { await s.network.pollState();await s.network.pumpState(); await peer.network.pollState();await peer.network.pumpState(); return s.network.lanLobby().current()?.participants().length === 2; });
     await s.network.lanLobby().start(true, true);
-    await untilLobby(() => { s.network.pollState();s.network.pumpState(); peer.network.pollState();peer.network.pumpState(); return s.network.pendingLanBattle() && peer.network.pendingLanBattle(); });
+    await untilLobby(async () => { await s.network.pollState();await s.network.pumpState(); await peer.network.pollState();await peer.network.pumpState(); return s.network.pendingLanBattle() && peer.network.pendingLanBattle(); });
     await peer.finish(); app._gameData.setInt('loginTimeout', 0); await app.platform.extensions.invoke('battle.startLan', () => assert.fail('실제 두 참가자 시작'), app, s.network.pendingLanBattle()); const world = app._campaignWorld, session = world.session();
     // 실제 OS 배송과 만료 판단만 사용하고 Begin/로그인/결과를 직접 바꾸지 않는다.
     for (let count = 0; count < 400 && app._clientLocal.state().next[0] !== 6; count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
@@ -227,9 +227,9 @@ test('상대 리스너보다 이른 메뉴 Start의 실제 실패/재시도는 �
     peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
     // 두 실제 앱의 메뉴/입력 큐에서 Host/Join을 선택한다.
     for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
-    await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
+    await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
     host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
-    await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+    await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
     const app = peer.app, local = app._clientLocal, state = local.state(); await peer.poll(); // 상대는 아직 일반 Fort이므로 실제 게임 listener가 없다.
     const world = app._campaignWorld, wire = world.session().sharedConnectionTransport(); assert.equal(state.phase[0], 8); assert.equal(state.next[0], 9); assert.equal(wire.isOpen(9), false); assert.equal(host.app._surfaceStorage.ownerMode.fort, true);
     const failed = peer.poll(); try { assert.equal(typeof failed.then, 'function'); assert.equal(state.current[0], 8); assert.equal(state.next[0], 0); assert.equal(state.phase[0], 9); assert.throws(() => peer.poll(), /재진입/u); assert.throws(() => app.platform.extensions.invoke('client.assertCanDispose', () => {}, app), /callback/u); } finally { await failed; } assert.equal(state.next[0], 9); // State9를 확정한 뒤 즉시8의 OS 완료를 기다리며 실패도 원문 순서로8을 확정한다.
@@ -273,9 +273,9 @@ test('두 제품 Client의 실제 TCP27h는 원격 Fort를 사용자 작업 name
         peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
         // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
         for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
-        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
+        await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
         host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
-        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+        await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
         await host.poll(); await peer.poll();
         // 실제 Native 수신 외곽의 현재 Runtime pin과 TCP 노드 지연 큐만 관측하고 원래 본문을 그대로 호출한다.
         for (const s of scenes) { const world = s.app._campaignWorld, session = world.session(), tcp = session.sharedConnectionTransport().sharedNetwork().tcp, receive = session.receiveFixedLoginPacket;
@@ -303,9 +303,9 @@ test('두 Native 제품 Client는 전체 Login 뒤 함께 Ready가 되고 HUD·�
         peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
         // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
         for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
-        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
+        await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
         host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
-        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+        await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
         await host.poll(); await peer.poll();
         // 실제 Native 수신 외곽의 현재 Runtime pin과 고정 진입값만 관측하고 원래 본문을 그대로 호출한다.
         for (const s of scenes) { const world = s.app._campaignWorld, session = world.session(), login = session.receiveFixedLoginPacket, gameplay = session.receiveFixedGameplayPacket;
@@ -339,11 +339,11 @@ test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 �
         peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
         // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
         for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
-        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
+        await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
         // 입장·명단 합의가 양쪽에 보인다.
         for (const s of scenes) assert.equal(s.network.lanLobby().current()?.participants().length, 2);
         host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
-        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState();s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+        await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
         const note = (name, app) => { const state = app._clientLocal.state(); phases[name].add(`${state.phase[0]}/${state.current[0]}/${state.next[0]}`); };
         for (const [name, s] of [['host', host], ['peer', peer]]) note(name, s.app);
         await host.poll(); await peer.poll();

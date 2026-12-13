@@ -9,6 +9,8 @@ import {NetstormLanBattleRequest} from './netstorm-lan-battle-request.js';
 export class NetstormLanLobbyUi {
     #app;#local;#network;#requests;#lobby=null;#world=null;#dialog=null;#body=''; // 같은 Client와 자기 표시/시작 요청이다.
     #window=null; // 현재 HUD의 같은 Native HTML 부품이며 World가 교체되기 전에 반납한다.
+    #polling=null; // 같은 캡처의 실제 IO/Raw Run 순회이며 후속 프레임과 종료가 실제 완료를 기다린다.
+    #disposal=null; // 반복 종료도 같은 실제 IO/OS 반납 완료를 기다린다.
     #generation=0;#opening=null;#preparing=new Set();#closing=new Set();#disposed=false; // 늦은 준비·종료를 실제 소켓 반납까지 추적한다.
     // 생성은 창·소켓·State·MOD 저장소를 열지 않는다.
     constructor(app,network){this.#app=app;this.#local=app._clientLocal;this.#network=network;this.#requests=new NetstormLanBattleRequest(this.#local);}
@@ -59,12 +61,16 @@ export class NetstormLanLobbyUi {
         if(!lobby.failed()){if(lobby.starting())body+='<p>'+lanHtmlText(tr('Waiting for all players...'));else if(lobby.isHost())body+='\n$Button='+tr('Start Battle')+',Connect,5\n';else body+='<p>'+lanHtmlText(tr('Waiting for host...'));}
         this.#show(body+'\n$Button='+tr('Cancel')+',Connect,6\n');
     }
-    // 실제 Poll·ACK/drain 뒤 TakeBattle 한 번만 같은 next7/소유 Zone에 인계한다.
+    // 실제 IO/ACK/drain 뒤 같은 캡처에서 한 번만 next7/소유 Zone에 인계한다. 조회로 새 owner를 만들지 않는다.
     poll(){
-        if(this.#disposed)return;if(this.#world&&this.#world!==this.#app._campaignWorld){this.close();return;}
-        const lobby=this.#lobby;if(!lobby||this.#opening)return;lobby.poll();const battle=lobby.takeBattle();
-        if(battle){this.#requests.reserve(battle,this.#app._clientSubscriber.handle().slice());this.close(true);return;}
-        this.#showLobby();
+        if(this.#disposed)return null;if(this.#polling)return this.#polling;if(this.#world&&this.#world!==this.#app._campaignWorld){this.close();return null;}
+        const lobby=this.#lobby;if(!lobby||this.#opening)return null;const app=this.#app,world=this.#world,generation=this.#generation,clock=app._gameClock,frame=clock.time().number,root=app._clientGump;
+        const current=()=>!this.#disposed&&this.#generation===generation&&app._clientLocal===this.#local&&app._campaignWorld===world&&app._clientGump===root&&app._gameClock===clock; // 명시 취소/새 World/Client/루트만 이전 순회를 무효화한다.
+        const assertCurrent=()=>{if(!current())throw new Error('반납/교체한 실제 LAN 프레임');if(clock.time().number!==frame)throw new Error('LAN 실제 IO 완료 전에 다음 캡처 진행');};
+        const pending=(async()=>{try{
+            await lobby.pollIoAsync(()=>this.#network.pendingRawRun(),assertCurrent);assertCurrent();const battle=lobby.takeBattle();
+            if(battle){this.#requests.reserve(battle,app._clientSubscriber.handle().slice());this.close(true);return;}this.#showLobby();
+        }catch(error){if(current())throw error;}})();this.#polling=pending;pending.then(()=>{if(this.#polling===pending)this.#polling=null;},()=>{if(this.#polling===pending)this.#polling=null;});return pending;
     }
     // 후속 State7 부모는 같은 실제 예약을 조회하며 다음 프레임 전에 성공값을 합성하지 않는다.
     battleRequest(){return this.#requests.current();}
@@ -72,6 +78,8 @@ export class NetstormLanLobbyUi {
     current(){return this.#lobby;}
     // 같은 입력이 시작한 MOD 고정/채널/Host·Join 완료만 빌린다. 조회로 새 준비를 시작하지 않는다.
     pendingInput(){return this.#opening;}
+    // 반납/프레임 가드는 현재 실제 순회만 빌리며 새 IO를 시작하지 않는다.
+    pendingPoll(){return this.#polling;}
     // 준비 중 취소의 늦은 TCP도 반납한 뒤 UI의 Client 참조를 놓는다.
-    async dispose(){if(this.#disposed)return;this.retire();this.#disposed=true;await Promise.all([...this.#preparing]);await Promise.all([...this.#closing]);this.#app=this.#local=this.#network=null;}
+    dispose(){if(this.#disposal)return this.#disposal;const polling=this.#polling;this.retire();this.#disposed=true;this.#disposal=(async()=>{if(polling)await Promise.allSettled([polling]);await Promise.all([...this.#preparing]);await Promise.all([...this.#closing]);this.#app=this.#local=this.#network=null;})();return this.#disposal;}
 }

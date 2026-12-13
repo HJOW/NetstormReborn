@@ -270,13 +270,15 @@ export class NetstormNetworkClient {
     pollState() { this.#live();return this.#state?.poll()??false; }
     // 일반 Fort/Guide의 실제 부모가 같은 next를 소비하도록 번호만 빌린다. 상태/소켓을 먼저 변경하지 않는다.
     stateDestination() { this.#live();return this.#state?.destination()??0; }
-    pumpState() { this.#live();this.#lanUi?.poll();return this.#state?.active()?this.#runtime.pumpAsync().then(()=>true):false; } // C++ PollMissionPackets처럼 대기실은 State 확정 뒤 slot4에서 다음 Tick의 요청만 예약한다.
+    pumpState() { this.#live();const polling=this.#lanUi?.poll(),after=()=>{this.#live();return this.#state?.active()?this.#runtime.pumpAsync().then(()=>true):false;};return polling?.then?polling.then(after):after(); } // 같은 slot4의 실제 IO/Raw Run이 끝난 뒤 다음 Tick만 예약한다.
+    // 같은 실제 메타 Run의 대여만 조회한다. 대기실 때문에 새 상태 owner를 생성하지 않는다.
+    pendingRawRun() { this.#live();return this.#state?.pending()??null; }
     // 현재 입력이 시작한 LAN 준비만 같은 프레임의 입력 뒤쪽에서 기다린다. 새 UI/채널을 만들지 않는다.
     pendingInput() { this.#live();return this.#lanUi?.pendingInput()??null; }
-    // UI 종료는 비동기 수신의 실제 Raw 복귀만 기다리고 앱 프레임 Promise는 기다리지 않는다.
-    waitForCallbacks() { if(this.#closing)return this.#closing;this.#live();return this.#runtime?.waitForCallbacks()??null; }
+    // UI 종료는 실제 Raw 복귀·같은 캡처의 IO·입력 준비를 기다리며 새 프레임을 시작하지 않는다.
+    waitForCallbacks() { if(this.#closing)return this.#closing;this.#live();const pending=[this.#runtime?.waitForCallbacks(),this.#lanUi?.pendingPoll(),this.#lanUi?.pendingInput()].filter(value=>value?.then);return pending.length?Promise.all(pending).then(()=>{}):null; }
     // 편집 소비자도 정리하기 전 같은 Native 표와 메타 callback 대여를 효과 없이 검사한다.
-    assertCanDispose() { if(this.#closing)return;this.#live();this.#runtime?.assertCanDispose();assertClientConnectionIdle(this.#context.connections); }
+    assertCanDispose() { if(this.#closing)return;this.#live();if(this.#lanUi?.pendingPoll())throw new Error('LAN 실제 프레임 순회 반납 전 Client 종료');this.#runtime?.assertCanDispose();assertClientConnectionIdle(this.#context.connections); }
     // Native Client는 현재 상태로 유지하고 Source/Node/listener만 먼저 닫는다. World snapshot은 그 뒤 같은 Client를 빌린다.
     shutdownForWorldRetirement() { this.assertCanDispose(); if(!this.#devicesShutdown){this.#context.connections.shutdownDevices();this.#devicesShutdown=true;} }
     // 최종 Client 전용이다. callback/등록 대여가 살아 있으면 어떤 종료 store도 앞당기지 않는다.
