@@ -3297,3 +3297,5 @@ elecpj/tests/fixtures/cpp-lan-checkpoint-e2195/*.json text eol=lf
 elecpj/tests/fixtures/cpp-title-callers-e2203/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 # Native 메뉴/Fort 입력 후 호출자 원문과 실제 링커 기호의 해시를 보존한다.
 elecpj/tests/fixtures/cpp-frame-callers-e2209/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+# 같은 E2199 실행에서 선택한 MCP 입력/응답 기록의 해시를 보존한다.
+elecpj/tests/fixtures/cpp-lan-actions-e2211/** -text

@@ -6,12 +6,16 @@ import { netstormNativeTitle } from '../src/editor/netstorm-native-title.js';
 import { cppRuntimeLanScene } from './cpp-runtime-lan-support.mjs';
 import { MULTIPLAYER_CONNECT } from '../src/editor/netstorm-multiplayer-fort-ui.js';
 import { readCppLanReplayInput } from '../tools/cpp-lan-replay-input.mjs';
+import { readCppLanActionInput } from '../tools/cpp-lan-action-input.mjs';
+import { queueCommittedText } from '../../webpj/www/core/display-text-input.js';
+import { InputCode } from '../../webpj/www/core/input-queue.js';
 import { withCppRuntimeClockSources, startupDoubleBits } from '../tools/cpp-runtime-startup-replay.mjs';
 import { replayCppRuntimeTitle } from '../tools/cpp-runtime-title-replay.mjs';
 import { replayCppRuntimeMenuFrame, replayCppRuntimeFortFrame } from '../tools/cpp-runtime-menu-frame.mjs';
 
 // 새 임시 사용자 디렉터리의 고정 reader만 사용한다. C++에서 전투 뒤 저장한 checkpoint를 부팅 입력으로 바꾸지 않는다.
 const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-frame-input-e2199/', import.meta.url)));
+const actions = readCppLanActionInput(fileURLToPath(new URL('./fixtures/cpp-lan-actions-e2211/', import.meta.url)), input); // 같은 실행의 실제 문자/확인 동작 프레임이다.
 
 // 실제 공유 프레임·난수·Native 상태를 해당 C++ 경계와 비교한다. 기록 위치를 맞추려고 시각을 읽지 않는다.
 function assertBoundary(app, tape, row) {
@@ -21,7 +25,7 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 LAN 앱의 제목·연속 메뉴·정식 이름 입력과 첫 Fort 종료/다음0이 C++와 같다', async () => {
+test('실제 세 LAN 앱의 제목·Fort 연속 프레임·원래 이름 입력/확인이 C++ 프레임63 캡처까지 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
@@ -73,10 +77,33 @@ test('실제 세 LAN 앱의 제목·연속 메뉴·정식 이름 입력과 첫 F
                 assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._surfaceStorage.ownerMode.fort, true);
                 assert.equal(app._clientGameplay.world.editor, 0); assert.equal(app.platform.extensions.invoke('network.client', () => assert.fail('같은 LAN owner 미연결'), app), network);
                 const current = clients.find(value => value.app === app), ending = replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw });
+                current.lastDraw = ending.lastDraw;
                 assert.equal(ending.waitQueries, 1); assert.equal(ending.sleepHints, 0); assert.equal(ending.rendered, true);
                 assert.ok(app.platform.extensions.invoke('input.dialog', () => assert.fail('정식 이름 입력 창 미연결'), app));
                 tape.frameBoundary(1); assertBoundary(app, tape, client.frameTable.rows[11]);
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, client.frameTable.rows[12]);
+            }
+            for (let frame = 6; frame <= 62; frame++) { // Connect63 앞까지 모든 실제 Fort 프레임을 실행하고 경계를 건너뛰지 않는다.
+                for (const current of order) {
+                    const { app, tape, state, client } = current, rows = client.frameTable.rows, at = (frame - 2) * 3;
+                    await state.poll(); app._clientSoundPlayer.recount();
+                    if (!await app.platform.extensions.invoke('network.pump', () => assert.fail('실제 Fort slot4 미연결'), app)) app._campaignWorld.session().pumpLocalConnection();
+                    app._clientGuide.run(); tape.frameBoundary(2); assertBoundary(app, tape, rows[at + 1]);
+                    const source = actions.clients.find(value => value.role === client.role), action = source.actions.find(value => value.frame === frame);
+                    if (action?.operation === 'text') assert.equal(queueCommittedText(app._clientInputQueue, action.argument), true);
+                    else if (action) {
+                        assert.equal(action.operation, 'click'); assert.equal(action.argument, 'screen:480,420');
+                        Object.assign(app._input.pointer, { x: 480, y: 420, inside: true, buttons: 0 }); // 원래 MCP scriptPointer는 같은 확인 위치의 release 폴링을 보존한다.
+                        app._clientInputQueue.push(InputCode.leftButton, 480, 420); app._clientInputQueue.push((InputCode.leftButton | InputCode.release) >>> 0, 480, 420);
+                    }
+                    const ending = replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw }); current.lastDraw = ending.lastDraw;
+                    tape.frameBoundary(1); assertBoundary(app, tape, rows[at + 2]);
+                    if (frame >= 42) {
+                        const bytes = app._clientSubscriber.handle(), name = String.fromCharCode(...bytes.subarray(0, bytes.indexOf(0)));
+                        assert.equal(name, source.actions[1].argument); assert.equal(app.platform.extensions.invoke('input.dialog', () => assert.fail('실제 이름 입력 창 미연결'), app), 0);
+                    }
+                    app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
+                }
             }
         });
     } finally {

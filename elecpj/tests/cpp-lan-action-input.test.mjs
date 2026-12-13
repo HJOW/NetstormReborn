@@ -1,0 +1,32 @@
+// 같은 E2199 실행의 동작 원문·응답 프레임을 후속 재생과 연결한다. 게임/창을 열지 않는다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readCppLanReplayInput } from '../tools/cpp-lan-replay-input.mjs';
+import { parseCppLanActions, readCppLanActionInput } from '../tools/cpp-lan-action-input.mjs';
+
+// 이전 전체 시각/패킷과 같은 실행본 해시를 확인한 뒤 별도 선택 기록을 읽는다.
+const replay = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-frame-input-e2199/', import.meta.url)));
+const folder = fileURLToPath(new URL('./fixtures/cpp-lan-actions-e2211/', import.meta.url));
+
+test('세 원래 MCP 입력은 문자35·확인42·Connect63·Host/Join70과 호스트 Start1669를 보존한다', () => {
+    const result = readCppLanActionInput(folder, replay); assert.equal(result.manifest.sourceCapture, 'E2199');
+    for (const [index, client] of result.clients.entries()) { // 세 고유 이름과 호스트/참가자 선택을 혼합하지 않는다.
+        const expected = index === 0 ? [3, 35, 42, 63, 70, 1669] : [3, 35, 42, 63, 70];
+        assert.deepEqual(client.actions.map(action => action.frame), expected);
+        assert.deepEqual(client.actions.slice(0, 5).map(action => action.argument), ['Multiplayer', ['SceneHost', 'ScenePeer', 'SceneRemote'][index], 'screen:480,420', 'screen:40,746', index === 0 ? 'Host Local Battle' : 'Join Local Battle']);
+        assert.equal(client.actions[1].operation, 'text'); assert.equal(client.actions[1].responseFrame, 40); assert.equal(client.actions[1].waitFrames, 5);
+        if (index === 0) assert.equal(client.actions[5].argument, 'Start Battle');
+    }
+    assert.throws(() => readCppLanActionInput(folder, { ...replay, manifest: { ...replay.manifest, exeSha256: '0'.repeat(64) } }), /같은 실행/u);
+});
+
+test('잘못된 동작 수명·오류 응답·프레임 역행은 입력을 진행하지 않고 거부한다', () => {
+    const original = JSON.parse(fs.readFileSync(new URL('./fixtures/cpp-lan-actions-e2211/actions.json', import.meta.url), 'utf8')).host;
+    const invalid = structuredClone(original); invalid[1].result.isError = true;
+    assert.throws(() => parseCppLanActions(JSON.stringify(invalid), 'host'), /수명/u);
+    const reversed = structuredClone(original); reversed[1].result.content[0].text = JSON.stringify({ frame: 6, screen: { width: 1024, height: 768 } });
+    assert.throws(() => parseCppLanActions(JSON.stringify(reversed), 'host'), /순서/u);
+    assert.throws(() => parseCppLanActions('[]', 'host'), /배열/u);
+});

@@ -4930,7 +4930,7 @@ export class Netstorm {
         }
         // 원본439ad8의 연결 감시/로그인 타이머는 입력 뒤·Ambient/Wind 앞이다. 기본 플랫폼은 기존 프레임을 유지한다.
         const owner = { root: this._root, generation: this._loadGeneration, clock: this._gameClock, local: this._clientLocal, canvas: this._canvas }; // 호스트의 동기 접두도 원래 앱 세대를 바꿀 수 있으므로 호출 전에 보관한다.
-        if (this._state === AppState.MAIN_MENU && !this._surfaceStorage.ownerMode.battle) pollNetstormMenuConnectionHealth(this); // 같은 비전투 메뉴/Fort도 원래 heartbeat 기한과 로그인 타이머를 갱신한다.
+        if (this._state === AppState.MAIN_MENU && this._surfaceStorage && !this._surfaceStorage.ownerMode.battle) pollNetstormMenuConnectionHealth(this); // 실제 자산 소유자가 준비된 비전투 메뉴/Fort에서 원래 heartbeat와 로그인 타이머를 갱신한다.
         const pending = this.platform.extensions.invoke('battle.pollConnectionHealth', () => false, this); // 실제 서버 인수 완료 전 Kernel/RNG/다음 입력을 진행하지 않는다.
         if (pending?.then) return this._waitForStateFrame(pending.then(() => false), now, owner, 'connection');
         return this._onFrameAfterConnectionHealth(now);
