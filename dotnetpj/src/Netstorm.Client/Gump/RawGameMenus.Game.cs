@@ -250,3 +250,91 @@ public static class GameMenuControlsBinding
         hooks.Submenu = (text, child, enabled, check) => controls.AddSubmenu(System.Text.Encoding.Latin1.GetBytes(text), child, enabled != 0, check != 0);
     }
 }
+
+/// <summary>원본 004ca850 Options 하위 메뉴의 기본 행과 현재 설정을 작성한다.</summary>
+public sealed class RawGameMenuOptions
+{
+    /// <summary>원본 세 가지 4:3 논리 해상도다.</summary>
+    private static readonly (uint Width, uint Height)[] OriginalResolutions = [(640, 480), (800, 600), (1024, 768)];
+    /// <summary>같은 현재 게임과 GUI의 조회 장치다.</summary>
+    private readonly GameMenuGameHooks _hooks;
+    /// <summary>실제로 선택한 장치만 요구한다.</summary>
+    private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("옵션 하위 메뉴 실제 장치 미연결");
+    /// <summary>현재 게임과 메뉴의 장치를 빌린다.</summary>
+    public RawGameMenuOptions(GameMenuGameHooks hooks) => _hooks = hooks ?? throw new ArgumentNullException(nameof(hooks));
+    /// <summary>원본 주소의 현재 전역을 조회한다.</summary>
+    private uint Global(uint address) => Need(_hooks.Global)(address);
+    /// <summary>번역 결과의 첫 NUL 앞을 라벨로 보존한다.</summary>
+    private string Text(string key)
+    {
+        string text = Need(_hooks.Translate)(key); int end = text.IndexOf('\0'); return end < 0 ? text : text[..end];
+    }
+    /// <summary>번역 뒤 현재 명령을 읽어 일반 행을 작성한다.</summary>
+    private void Item(string key, uint address, GameMenuParameter parameter = default)
+    {
+        string text = Text(key); Need(_hooks.Item)(text, Global(address), parameter, 1, 1);
+    }
+    /// <summary>이미 번역한 라벨과 현재 명령으로 체크 행을 작성한다.</summary>
+    private void Check(uint check, string label, uint address, GameMenuParameter parameter = default)
+        => Need(_hooks.Checked)(check, label, Global(address), parameter, 1);
+    /// <summary>반전할 설정을 먼저 결정하고 번역과 현재 명령·활성·체크 상태를 순서대로 읽는다.</summary>
+    private void Toggle(string key, string label, uint enabledAddress = 0)
+    {
+        string parameter = key + (Need(_hooks.Config)(key) != 0 ? "=0" : "=1");
+        string text = Text(label); uint enabled = enabledAddress != 0 ? Global(enabledAddress) : 1u;
+        uint command = Global(0x5428ac); int check = Need(_hooks.Config)(key);
+        Need(_hooks.Checked)(unchecked((uint)check), text, command, GameMenuParameter.String(parameter), enabled);
+    }
+    /// <summary>원본 옵션의 선택 조건과 controlled 하위 메뉴를 순서대로 작성한다.</summary>
+    public uint Open()
+    {
+        Need(_hooks.Vertical)();
+        if ((Global(0x5c78d4) & 1) == 0)
+        {
+            string fullscreen = Text("Direct Draw / Full Screen"); uint enabled = Global(0x5c7910);
+            Need(_hooks.Item)(fullscreen, Global(0x542948), GameMenuParameter.String("DirectDrawManager"), 1, enabled);
+        }
+        else { Item("Adjust Direct Draw", 0x542948, GameMenuParameter.String("AdjustDirectDraw")); Item("Window Mode", 0x5427b8, GameMenuParameter.Numeric(10)); }
+        Need(_hooks.Vertical)();
+        // 현재 폭이 일치하는 경우에만 높이를 조회하는 원본 단락 순서다.
+        foreach (var size in OriginalResolutions)
+        {
+            bool selected = Global(0x531860) == size.Width && Global(0x531864) == size.Height;
+            string resolution = Text($"{size.Width} by {size.Height}");
+            Check(selected ? 1u : 0u, resolution, 0x542948, GameMenuParameter.String($"SETSIZE({size.Width},{size.Height})"));
+        }
+        string label = Text("Resolution"); uint child = Need(_hooks.Take)(); Need(_hooks.Submenu)(label, child, 1, 0);
+        Need(_hooks.Separator)();
+        Toggle("sound", "Sound On", 0x5c7b14); Toggle("music", "Play Music", 0x5c7b14);
+        Toggle("playWind", "Wind Noise", 0x5c7b14); Toggle("swapLeftRightSpeakers", "Speaker Swap L/R", 0x5c7b14);
+        // 음향 두 채널의 다섯 단계마다 현재 음량을 다시 읽는다.
+        for (uint channel = 0; channel < 2; channel++)
+        {
+            Need(_hooks.Vertical)();
+            // 각 단계의 라벨 번역 뒤 현재 볼륨과 명령을 순서대로 조회한다.
+            for (uint volume = 1; volume <= 5; volume++)
+            {
+                label = Text("Volume " + volume);
+                Check(Global(channel != 0 ? 0x531904u : 0x531900u) == volume ? 1u : 0u, label,
+                    channel != 0 ? 0x542a90u : 0x542a8cu, GameMenuParameter.Numeric(volume));
+            }
+            label = Text(channel != 0 ? "Music Volume" : "Sound Effect Volume"); child = Need(_hooks.Take)();
+            Need(_hooks.Submenu)(label, child, Global(0x5c7b14), 0);
+        }
+        Need(_hooks.Separator)(); Toggle("edgeScroll", "Edge Scroll in Fullscreen");
+        if (Global(0x594fbc) != 0 || Global(0x5c85a4) != 0) Toggle("cursorSnapToGrid", "Cursor Snap To Grid");
+        Toggle("autoDemo", "Auto-Demo"); Toggle("tellTips", "Tell Tips at Startup");
+        if (Global(0x594fa4) != 0 || Global(0x5c85a4) != 0)
+        {
+            label = Text("Pause - ~iShift-F9~."); Check(unchecked((int)Global(0x55b4b0)) > 0 ? 1u : 0u, label, 0x542a30);
+        }
+        Need(_hooks.Separator)();
+        if (Global(0x594fb8) == 0 && Global(0x594fc8) == 0) Toggle("rotmode", "Counterclockwise Piece Rotation - ~iC~.");
+        else
+        {
+            int passed = 0; Need(_hooks.ReadInt)("passedDiags", ref passed); label = Text("Pass Server Diagnostic ");
+            Check(unchecked((uint)passed), label, 0x542948, GameMenuParameter.String("ChangeFirewall"));
+        }
+        return Need(_hooks.Take)();
+    }
+}

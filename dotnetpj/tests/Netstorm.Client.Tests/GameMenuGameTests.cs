@@ -32,7 +32,9 @@ public sealed class GameMenuGameTests
             int[] indices = [1, 2, 3, 4, 5, 6, 9, 10];
             // 서로 다른 원본 전역과 현재 입력을 주소별로 보존한다.
             for (int index = 0; index < addresses.Length; index++) _globals[addresses[index]] = _input[indices[index]];
-            _globals[0x540c70] = 1; _globals[0x59a8ac] = 1;
+            _globals[0x540c70] = 1; _globals[0x59a8ac] = 1; _globals[0x5c7910] = 1;
+            _globals[0x531860] = _input[11]; _globals[0x531864] = _input[12]; _globals[0x5c78d4] = _input[13];
+            _globals[0x5c7b14] = _input[14]; _globals[0x531900] = _input[15]; _globals[0x531904] = _input[16]; _globals[0x55b4b0] = _input[17];
             _globals[0x5429fc] = 0x020000c2; _globals[0x542948] = 0x02000095;
             _globals[0x542938] = 0x02000091; _globals[0x542928] = 0x0200008d;
             _globals[0x542924] = 0x0200008c; _globals[0x542a60] = 0x020000db;
@@ -41,6 +43,7 @@ public sealed class GameMenuGameTests
             _globals[0x542914] = 0x02000088; _globals[0x542a0c] = 0x020000c6; _globals[0x542ab8] = 0x020000f1;
             _globals[0x5429ac] = 0x020000ae; _globals[0x5429d4] = 0x020000b8; _globals[0x542974] = 0x020000a0;
             _globals[0x5428ac] = 0x0200006d; _globals[0x542ab4] = 0x020000f0;
+            _globals[0x5427b8] = 0x02000030; _globals[0x542a8c] = 0x020000e6; _globals[0x542a90] = 0x020000e7; _globals[0x542a30] = 0x020000cf;
         }
         /// <summary>라벨의 원본 바이트를 관측과 같은 소문자 16진수로 바꾼다.</summary>
         private static string Hex(string text) => Convert.ToHexStringLower(Encoding.Latin1.GetBytes(text));
@@ -49,18 +52,24 @@ public sealed class GameMenuGameTests
         /// <summary>원본 설정 비트와 현재 조회 횟수에 따른 변이를 계산한다.</summary>
         private int Config(string key)
         {
-            int index = key switch { "theammode" => 0, "useBanners" => 1, _ => throw new ArgumentOutOfRangeException(nameof(key)) };
+            int index = key switch
+            {
+                "theammode" => 0, "useBanners" => 1, "sound" => 2, "music" => 3, "playWind" => 4,
+                "swapLeftRightSpeakers" => 5, "edgeScroll" => 6, "cursorSnapToGrid" => 7, "autoDemo" => 8,
+                "tellTips" => 9, "rotmode" => 10, "passedDiags" => 11, _ => throw new ArgumentOutOfRangeException(nameof(key))
+            };
             uint count = _reads.GetValueOrDefault(key) + 1; _reads[key] = count;
             return unchecked((int)(((_input[18] >> index) & 1u) ^ ((_input[19] & 4) != 0 ? (count - 1) & 1u : 0u)));
         }
         /// <summary>관측의 실제 게임과 UI 장치를 만든다.</summary>
         private GameMenuGameHooks Hooks() => new()
         {
-            Global = address => _globals[address], Player = owner => _players[checked((int)owner)],
+            Global = address => { if (address == 0x55b4b0) _trace.Add("PA"); return _globals[address]; }, Player = owner => _players[checked((int)owner)],
             Translate = text =>
             {
                 _trace.Add("T," + Hex(text));
                 if ((_input[19] & 1) != 0 && text == "Hide/Show chat - ~iF3~.") _globals[0x594fa4] ^= 1;
+                if ((_input[19] & 2) != 0 && text == "Direct Draw / Full Screen") _globals[0x5c7910] ^= 1;
                 if ((_input[19] & 8) != 0 && text == "View Your Priest - ~iF5~.") _globals[0x540c70] = 2;
                 return text;
             },
@@ -87,6 +96,8 @@ public sealed class GameMenuGameTests
         }
         /// <summary>보기 부모의 토큰과 호출 순서를 원본 관측 형식으로 돌려준다.</summary>
         public string RunView() => new RawGameMenuView(Hooks()).Open() + "|" + string.Join(';', _trace);
+        /// <summary>옵션 부모의 토큰과 호출 순서를 원본 관측 형식으로 돌려준다.</summary>
+        public string RunOptions() => new RawGameMenuOptions(Hooks()).Open() + "|" + string.Join(';', _trace);
     }
 
     /// <summary>미션·편집·전투 조건의 Game 하위 198행을 원본과 비교한다.</summary>
@@ -120,5 +131,13 @@ public sealed class GameMenuGameTests
     {
         string[][] rows = X86Fixture.Read("game-menus").Where(row => row[1].StartsWith("2,", StringComparison.Ordinal)).ToArray();
         Assert.Equal(168, rows.Length); X86Fixture.CheckRows(rows, row => new Scene(row[1]).RunView() == row[2]);
+    }
+
+    /// <summary>화면·음량·설정의 원본 Options 부모 384행을 비교한다.</summary>
+    [Fact]
+    public void OptionsMenuMatchesNative384()
+    {
+        string[][] rows = X86Fixture.Read("game-menus").Where(row => row[1].StartsWith("3,", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(384, rows.Length); X86Fixture.CheckRows(rows, row => new Scene(row[1]).RunOptions() == row[2]);
     }
 }
