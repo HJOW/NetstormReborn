@@ -107,6 +107,7 @@ import { RawContainedFinder } from './core/raw-contained-finder.js';
 import { PRODUCTION_BRIDGE_COMMAND, PRODUCTION_REPEAT_COMMAND } from './core/production-shortcuts.js';
 import { ProductionControlContext } from './core/production-control-context.js';
 import { cleanupNetstormStateWorld } from './core/netstorm-state-world.js';
+import { runNetstormMenuBridgeDecay, runNetstormMenuKernelFrame } from './core/netstorm-menu-frame.js';
 import { CLIENT_PARTICLE_PALETTE_INPUT } from './core/client-particle-palette-input.js';
 import { ProductionMaintenanceGlobals, ProductionMaintenancePanel } from './core/raw-production-maintenance.js';
 import { GameMenuActions } from './core/game-menu-actions.js';
@@ -4939,6 +4940,7 @@ export class Netstorm {
         // 원본 주 루프는 주변음·바람 뒤에 RunClientBridgeDecay(00422bc0)와 SceneFrame(469f60: 미션 장면 음악의 곡 기한을 확인해 다음 원소 곡으로 넘김)을 이 순서로 하고, 그 뒤에 미니맵 갱신·Gump 정리·Kernel 이 온다.
         // 장면 음악이 곡을 고를 때 쓰는 Game 난수는 주변음·바람과 같은 줄이라 이 순서가 난수열을 정한다. 이전에는 장면 음악을 입력보다 앞에서 했고 다리 붕괴는 Kernel 준비 안에 있었다. (2026-11-23 WB04-E1266, 장면 음악 연결 2026-11-20 WB04-E1119)
         if (this._campaignDisplayActive()) this._campaignWorld.runBridgeDecay();
+        else if (this._state === AppState.MAIN_MENU && !this._campaignWorld) runNetstormMenuBridgeDecay(this);
         this._sceneMusic?.frame();
         // 원본 Kernel 단계에서 같은 현재 World를 준비하고 단일 Client Kernel을 실행한다.
         // 원본 메인 루프는 Gump Idle(464170) 앞에서 죽은 Gump 정리(004662b0 cleanupGumps)를 매 프레임 한 번 실행한다. 이 정리가 없으면 만료된 안내(Game Time 등)가 Kill 큐에만 쌓이고 등록표에서 빠지지 않아
@@ -4949,6 +4951,7 @@ export class Netstorm {
         else if (this._state === AppState.MAIN_MENU && this._campaignWorld && !this._campaignWorld.session().connectionCallbackActive()) {
             this.platform.extensions.invoke('battle.idleWaiting', () => false, this); this._campaignWorld.runBattleResources();
         }
+        else if (this._state === AppState.MAIN_MENU && !this._campaignWorld) runNetstormMenuKernelFrame(this);
         this._syncDialogToMapView();
         this._render(now);
         // 원본 주 루프 13번(439c33): 화면을 그린 뒤 Player 결과 알림을 한다. known 이고 전투 모드일 때만 Session 이 필요하다. (2026-11-22 WB04-E1233)
