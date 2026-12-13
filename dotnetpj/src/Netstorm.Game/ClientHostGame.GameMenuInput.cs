@@ -7,6 +7,11 @@ namespace Netstorm.Client.Host; // 현재 Game의 ESC 문자 사건을 같은 �
 /// <summary>cpppj UberGump.cpp의 미션·메타 ESC 사건을 실제 Game 장치로 분배한다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>원본 게임 메뉴의 SP 가산을 현재 모드와 같은 로컬 장부에 전달한다.</summary>
+    private bool DispatchNativeGameMenuAddSp(InputEvent input) => GameMenuAddSp.Dispatch(input,
+        () => _gameplay.World.Editor, () => _gameplay.World.MissionPost,
+        amount => _surfaceGlobals.Storage.Reward().AddSp(_gameplay.Player.BattleOwner, amount));
+
     /// <summary>지식 화면의 정적 themeHelp 문자열을 대표하는 장기 토큰이다.</summary>
     private const uint NativeKnowledgeThemeHelpToken = 0x61000001u;
 

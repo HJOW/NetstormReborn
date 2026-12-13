@@ -163,6 +163,19 @@ public sealed class MenuVersionTellTests
         Assert.True(scene.Queue.Empty);
     }
 
+    /// <summary>Cheat 하위는 controlled 스택을 바꾸지 않고 실제 1만 SP 명령 행을 소유한다.</summary>
+    [Fact]
+    public void CheatChildUsesActualMenuAndPreservesControlledStack()
+    {
+        using var scene = new Scene(); uint index = scene.Menus.State.Index; uint before = scene.Menus.State.Instances;
+        uint token = scene.Menus.CreateCheatMenu(value => value, () => 0x02000061u);
+        var menu = Assert.IsType<MenuGumpNode>(scene.Menu.Tree.Node(token));
+        Assert.Equal(index, scene.Menus.State.Index); Assert.Equal(before + 1, scene.Menus.State.Instances);
+        Assert.Equal(0x80000u, menu.MenuFlags); Assert.Equal(1u, menu.ItemCount);
+        Assert.Equal(0x02000061u, menu.Items[0].Command); Assert.Equal(10000u, menu.Items[0].Parameter);
+        Assert.Equal("Get 10,000", Encoding.Latin1.GetString(menu.Items[0].Label).TrimEnd('\0'));
+    }
+
     /// <summary>Shift+F9가 예약한 정지 명령을 일반 메뉴 입력이 실제 소비자에 전달한다.</summary>
     [Fact]
     public void ShiftPlayerListKeyRoutesPauseCommand()

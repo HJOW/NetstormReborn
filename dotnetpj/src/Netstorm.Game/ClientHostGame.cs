@@ -524,6 +524,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.GameQuitRequest = DispatchNativeGameQuitRequest;
         _menuInput.GameViewCommand = DispatchNativeGameMenuView;
         _menuInput.GameKnowledgeCommand = DispatchNativeKnowledgeCommand;
+        _menuInput.GameAddSpCommand = DispatchNativeGameMenuAddSp;
         // 전용 도움말은 같은 공통 메뉴·본문·입력과 현재 TYPE을 빌린다.
         InitializeNativeQuickHelp();
         _menuInput.QuickHelpCommand = DispatchNativeQuickHelp;

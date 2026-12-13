@@ -103,6 +103,18 @@ public sealed class HostHtmlMenus
         _windows.TrackChild(token); return token;
     }
 
+    /// <summary>원본 Cheat 하위를 controlled 스택에 넣지 않고 실제 단일 명령 메뉴로 생성한다.</summary>
+    /// <param name="translate">현재 언어의 표시 바이트 번역이다.</param>
+    /// <param name="command">현재 원본 SP 가산 명령을 읽는다.</param>
+    /// <returns>공통 수명에 속한 실제 하위 메뉴 토큰이다.</returns>
+    public uint CreateCheatMenu(Func<string, string> translate, Func<uint> command)
+    {
+        ArgumentNullException.ThrowIfNull(translate); ArgumentNullException.ThrowIfNull(command);
+        uint token = Allocate(0xb90); string label = translate("Get 10,000");
+        var entry = new MenuGumpConstructionEntry(new MenuGumpConstructionText(Encoding.Latin1.GetBytes(label)), 0x10181u, command(), 10000u, 1u);
+        return Widgets.Construct(token, [entry], 0x80000u);
+    }
+
     /// <summary>HTML 메타의 일반·체크 열 작성이 이 소유자의 같은 controlled 스택을 사용하게 한다.</summary>
     public void BindMetadata(HtmlWindowMetadataHooks hooks)
     {

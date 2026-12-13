@@ -115,7 +115,7 @@ public sealed partial class ClientHostGame
                     GameMenuBarChild.View => new RawGameMenuView(hooks).Open(),
                     GameMenuBarChild.Options => new RawGameMenuOptions(hooks).Open(),
                     GameMenuBarChild.Players => new RawGameMenuPlayers(hooks).Open(),
-                    GameMenuBarChild.Cheat => throw new InvalidOperationException("게임 메뉴의 실제 치트 하위 미연결"),
+                    GameMenuBarChild.Cheat => menus.CreateCheatMenu(hooks.Translate ?? throw new InvalidOperationException("치트 메뉴의 실제 번역 없음"), () => globals(0x54287c)),
                     _ => throw new ArgumentOutOfRangeException(nameof(child), "게임 메뉴의 실제 하위 종류 오류")
                 }
             };
