@@ -1,0 +1,1803 @@
+{
+  "unit": "2.057",
+  "product": "2.056",
+  "date": "2026-12-13",
+  "mission": "dissolvedalliance",
+  "campaign": "1-6 Dissolved Alliance",
+  "source_head": "7f019398e62bb9ef29f930ff59c9813dd773059d",
+  "conditions": {
+    "host": "HJOW-Athlon",
+    "window": [
+      1024,
+      768
+    ],
+    "fixed_frame_ms": 25,
+    "fixed_unix_seconds": 1760000000,
+    "options": "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+    "ally_test_ai": false,
+    "audio_muted": true
+  },
+  "engines": {
+    "cpp": {
+      "run": {
+        "argv": [
+          "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+          "--run",
+          "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-oracle-data",
+          "--mission",
+          "dissolvedalliance",
+          "--window",
+          "--mute-audio",
+          "--frames",
+          "600",
+          "--fixed-frame-ms",
+          "25",
+          "--fixed-unix-seconds",
+          "1760000000",
+          "--set",
+          "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+          "--ui-script",
+          "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-campaign-2057-600\\cpp\\steps.tsv",
+          "--ui-report",
+          "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-campaign-2057-600\\cpp\\report.tsv"
+        ],
+        "host": "HJOW-Athlon",
+        "exe_sha256": "8f3650b6064bb8d4a7ec23a8099d3e669671cd5249d98c2bd18b9324f9f998fa",
+        "exit_code": 0
+      },
+      "world_frames": 597,
+      "nonworld_frames": 3,
+      "first": {
+        "frame": 4,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "last": {
+        "frame": 600,
+        "game_bits": 4627265658388322714,
+        "game_seconds": 23.35
+      }
+    },
+    "dn": {
+      "run": {
+        "argv": [
+          "H:\\Workspace\\git\\NetstormReborn\\dotnetpj\\src\\Netstorm.Game\\bin\\Release\\net10.0\\Netstorm.exe",
+          "--mission",
+          "dissolvedalliance",
+          "--handle",
+          "Youpson",
+          "--window",
+          "--mute-audio",
+          "--frames",
+          "600",
+          "--fixed-frame-ms",
+          "25",
+          "--fixed-unix-seconds",
+          "1760000000",
+          "--set",
+          "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+          "--ui-script",
+          "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-campaign-2057-600\\dn\\steps.tsv",
+          "--ui-report",
+          "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-campaign-2057-600\\dn\\report.tsv"
+        ],
+        "host": "HJOW-Athlon",
+        "exe_sha256": "84ff87baec14929ed2493f3350d1ee9461d62f4c153e438d1d99b4be0d30971f",
+        "exit_code": 0
+      },
+      "world_frames": 600,
+      "nonworld_frames": 0,
+      "first": {
+        "frame": 2,
+        "game_bits": 4587366580439587226,
+        "game_seconds": 0.05
+      },
+      "last": {
+        "frame": 600,
+        "game_bits": 4624633867356078080,
+        "game_seconds": 15.0
+      }
+    }
+  },
+  "dn_time_run": {
+    "run": {
+      "argv": [
+        "H:\\Workspace\\git\\NetstormReborn\\dotnetpj\\src\\Netstorm.Game\\bin\\Release\\net10.0\\Netstorm.exe",
+        "--mission",
+        "dissolvedalliance",
+        "--handle",
+        "Youpson",
+        "--window",
+        "--mute-audio",
+        "--frames",
+        "934",
+        "--fixed-frame-ms",
+        "25",
+        "--fixed-unix-seconds",
+        "1760000000",
+        "--set",
+        "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+        "--ui-script",
+        "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-campaign-2057-time\\dn\\steps.tsv",
+        "--ui-report",
+        "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-campaign-2057-time\\dn\\report.tsv"
+      ],
+      "host": "HJOW-Athlon",
+      "exe_sha256": "84ff87baec14929ed2493f3350d1ee9461d62f4c153e438d1d99b4be0d30971f",
+      "exit_code": 0
+    },
+    "world_frames": 934,
+    "nonworld_frames": 0,
+    "first": {
+      "frame": 2,
+      "game_bits": 4587366580439587226,
+      "game_seconds": 0.05
+    },
+    "last": {
+      "frame": 934,
+      "game_bits": 4627265658388322714,
+      "game_seconds": 23.35
+    }
+  },
+  "managed_sha256": {
+    "Netstorm.Assets.dll": "98260cefc96178f73e3dc7ed87b208b49c38376f63f60b54b1a687f8c74fdee0",
+    "Netstorm.Client.dll": "f23abade7a96329a1d20b691d8377c2a1a5120d44302ea8ae676db3664088df4",
+    "Netstorm.Core.dll": "4510a65700938d09ad2a547c5af0e14136eea6964b1b456cde98255f90ffc67b",
+    "Netstorm.dll": "61b66bb583c36be0675fbe5cf07080b7ea4bd2450be7244dcb39556dd10607c4",
+    "Netstorm.Net.dll": "e4f56839592215afa0242984a8b990e5c7687338a3bebb640a9322613455bbf7",
+    "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+  },
+  "same_frame_pairs": 597,
+  "same_game_time_pairs": 585,
+  "checkpoints": {
+    "40": {
+      "same_frame": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 40,
+          "game_bits": 4621453200119247667,
+          "game_seconds": 9.35
+        },
+        "dn_clock": {
+          "frame": 40,
+          "game_bits": 4607182418800017408,
+          "game_seconds": 1.0
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3469,
+        "dn_slots": 3412,
+        "common_slots": 3412,
+        "cpp_only": 57,
+        "dn_only": 0,
+        "type_equal": 3088,
+        "owner_equal": 3176,
+        "frame_equal": 2609,
+        "slot_equal": 2359,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "826870908",
+          "296677442"
+        ],
+        "dn_random": [
+          "795672028",
+          "296677442"
+        ]
+      },
+      "same_frame_pixels": {
+        "full": 57872,
+        "top": 101,
+        "deck": 276,
+        "minimap": 0,
+        "world": 56928,
+        "bottom": 567
+      },
+      "same_time": {
+        "dn_frame": 374,
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 40,
+          "game_bits": 4621453200119247667,
+          "game_seconds": 9.35
+        },
+        "dn_clock": {
+          "frame": 374,
+          "game_bits": 4621453200119247667,
+          "game_seconds": 9.35
+        },
+        "game_time_bits_equal": true,
+        "cpp_slots": 3469,
+        "dn_slots": 3424,
+        "common_slots": 3415,
+        "cpp_only": 54,
+        "dn_only": 9,
+        "type_equal": 3090,
+        "owner_equal": 3178,
+        "frame_equal": 2617,
+        "slot_equal": 2362,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "826870908",
+          "296677442"
+        ],
+        "dn_random": [
+          "3395093360",
+          "296677442"
+        ]
+      },
+      "same_time_pixels": {
+        "dn_frame": 374,
+        "full": 57527,
+        "top": 62,
+        "deck": 276,
+        "minimap": 0,
+        "world": 56654,
+        "bottom": 535
+      }
+    },
+    "90": {
+      "same_frame": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 90,
+          "game_bits": 4622156887561024307,
+          "game_seconds": 10.6
+        },
+        "dn_clock": {
+          "frame": 90,
+          "game_bits": 4612248968380809216,
+          "game_seconds": 2.25
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3471,
+        "dn_slots": 3412,
+        "common_slots": 3412,
+        "cpp_only": 59,
+        "dn_only": 0,
+        "type_equal": 3088,
+        "owner_equal": 3176,
+        "frame_equal": 2611,
+        "slot_equal": 2359,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "118480448",
+          "296677442"
+        ],
+        "dn_random": [
+          "2725104104",
+          "296677442"
+        ]
+      },
+      "same_frame_pixels": {
+        "full": 58728,
+        "top": 43,
+        "deck": 813,
+        "minimap": 0,
+        "world": 57336,
+        "bottom": 536
+      },
+      "same_time": {
+        "dn_frame": 424,
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 90,
+          "game_bits": 4622156887561024307,
+          "game_seconds": 10.6
+        },
+        "dn_clock": {
+          "frame": 424,
+          "game_bits": 4622156887561024307,
+          "game_seconds": 10.6
+        },
+        "game_time_bits_equal": true,
+        "cpp_slots": 3471,
+        "dn_slots": 3432,
+        "common_slots": 3415,
+        "cpp_only": 56,
+        "dn_only": 17,
+        "type_equal": 3090,
+        "owner_equal": 3178,
+        "frame_equal": 2616,
+        "slot_equal": 2362,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "118480448",
+          "296677442"
+        ],
+        "dn_random": [
+          "3385144699",
+          "296677442"
+        ]
+      },
+      "same_time_pixels": {
+        "dn_frame": 424,
+        "full": 58941,
+        "top": 118,
+        "deck": 813,
+        "minimap": 0,
+        "world": 57465,
+        "bottom": 545
+      }
+    },
+    "120": {
+      "same_frame": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 120,
+          "game_bits": 4622579100026090291,
+          "game_seconds": 11.35
+        },
+        "dn_clock": {
+          "frame": 120,
+          "game_bits": 4613937818241073152,
+          "game_seconds": 3.0
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3471,
+        "dn_slots": 3412,
+        "common_slots": 3412,
+        "cpp_only": 59,
+        "dn_only": 0,
+        "type_equal": 3088,
+        "owner_equal": 3176,
+        "frame_equal": 2610,
+        "slot_equal": 2359,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "2190138839",
+          "296677442"
+        ],
+        "dn_random": [
+          "1202842835",
+          "296677442"
+        ]
+      },
+      "same_frame_pixels": {
+        "full": 57983,
+        "top": 0,
+        "deck": 813,
+        "minimap": 0,
+        "world": 56630,
+        "bottom": 540
+      },
+      "same_time": {
+        "dn_frame": 454,
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 120,
+          "game_bits": 4622579100026090291,
+          "game_seconds": 11.35
+        },
+        "dn_clock": {
+          "frame": 454,
+          "game_bits": 4622579100026090291,
+          "game_seconds": 11.35
+        },
+        "game_time_bits_equal": true,
+        "cpp_slots": 3471,
+        "dn_slots": 3424,
+        "common_slots": 3416,
+        "cpp_only": 55,
+        "dn_only": 8,
+        "type_equal": 3090,
+        "owner_equal": 3179,
+        "frame_equal": 2616,
+        "slot_equal": 2362,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "2190138839",
+          "296677442"
+        ],
+        "dn_random": [
+          "3781400591",
+          "296677442"
+        ]
+      },
+      "same_time_pixels": {
+        "dn_frame": 454,
+        "full": 58079,
+        "top": 0,
+        "deck": 813,
+        "minimap": 0,
+        "world": 56718,
+        "bottom": 548
+      }
+    },
+    "240": {
+      "same_frame": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 240,
+          "game_bits": 4624267949886354227,
+          "game_seconds": 14.35
+        },
+        "dn_clock": {
+          "frame": 240,
+          "game_bits": 4618441417868443648,
+          "game_seconds": 6.0
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3499,
+        "dn_slots": 3428,
+        "common_slots": 3416,
+        "cpp_only": 83,
+        "dn_only": 12,
+        "type_equal": 3090,
+        "owner_equal": 3179,
+        "frame_equal": 2618,
+        "slot_equal": 2360,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "4179597435",
+          "296677442"
+        ],
+        "dn_random": [
+          "3975269027",
+          "296677442"
+        ]
+      },
+      "same_frame_pixels": {
+        "full": 57420,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 0,
+        "world": 54941,
+        "bottom": 596
+      },
+      "same_time": {
+        "dn_frame": 574,
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 240,
+          "game_bits": 4624267949886354227,
+          "game_seconds": 14.35
+        },
+        "dn_clock": {
+          "frame": 574,
+          "game_bits": 4624267949886354227,
+          "game_seconds": 14.35
+        },
+        "game_time_bits_equal": true,
+        "cpp_slots": 3499,
+        "dn_slots": 3426,
+        "common_slots": 3422,
+        "cpp_only": 77,
+        "dn_only": 4,
+        "type_equal": 3096,
+        "owner_equal": 3184,
+        "frame_equal": 2620,
+        "slot_equal": 2362,
+        "graph_equal": 252,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "4179597435",
+          "296677442"
+        ],
+        "dn_random": [
+          "3664950164",
+          "296677442"
+        ]
+      },
+      "same_time_pixels": {
+        "dn_frame": 574,
+        "full": 57694,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 3,
+        "world": 55201,
+        "bottom": 607
+      }
+    },
+    "360": {
+      "same_frame": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 360,
+          "game_bits": 4625576808528058778,
+          "game_seconds": 17.35
+        },
+        "dn_clock": {
+          "frame": 360,
+          "game_bits": 4621256167635550208,
+          "game_seconds": 9.0
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3505,
+        "dn_slots": 3428,
+        "common_slots": 3416,
+        "cpp_only": 89,
+        "dn_only": 12,
+        "type_equal": 3091,
+        "owner_equal": 3179,
+        "frame_equal": 2617,
+        "slot_equal": 2361,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "682443848",
+          "296677442"
+        ],
+        "dn_random": [
+          "526378851",
+          "296677442"
+        ]
+      },
+      "same_frame_pixels": {
+        "full": 59923,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 0,
+        "world": 57518,
+        "bottom": 522
+      },
+      "same_time": {
+        "dn_frame": 694,
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 360,
+          "game_bits": 4625576808528058778,
+          "game_seconds": 17.35
+        },
+        "dn_clock": {
+          "frame": 694,
+          "game_bits": 4625576808528058778,
+          "game_seconds": 17.35
+        },
+        "game_time_bits_equal": true,
+        "cpp_slots": 3505,
+        "dn_slots": 3428,
+        "common_slots": 3422,
+        "cpp_only": 83,
+        "dn_only": 6,
+        "type_equal": 3096,
+        "owner_equal": 3184,
+        "frame_equal": 2622,
+        "slot_equal": 2363,
+        "graph_equal": 252,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "682443848",
+          "296677442"
+        ],
+        "dn_random": [
+          "3968736388",
+          "296677442"
+        ]
+      },
+      "same_time_pixels": {
+        "dn_frame": 694,
+        "full": 60370,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 3,
+        "world": 57945,
+        "bottom": 539
+      }
+    },
+    "480": {
+      "same_frame": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 480,
+          "game_bits": 4626421233458190746,
+          "game_seconds": 20.35
+        },
+        "dn_clock": {
+          "frame": 480,
+          "game_bits": 4622945017495814144,
+          "game_seconds": 12.0
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3497,
+        "dn_slots": 3420,
+        "common_slots": 3417,
+        "cpp_only": 80,
+        "dn_only": 3,
+        "type_equal": 3092,
+        "owner_equal": 3180,
+        "frame_equal": 2620,
+        "slot_equal": 2362,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "2183994563",
+          "296677442"
+        ],
+        "dn_random": [
+          "2636725327",
+          "296677442"
+        ]
+      },
+      "same_frame_pixels": {
+        "full": 60206,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 0,
+        "world": 57439,
+        "bottom": 884
+      },
+      "same_time": {
+        "dn_frame": 814,
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 480,
+          "game_bits": 4626421233458190746,
+          "game_seconds": 20.35
+        },
+        "dn_clock": {
+          "frame": 814,
+          "game_bits": 4626421233458190746,
+          "game_seconds": 20.35
+        },
+        "game_time_bits_equal": true,
+        "cpp_slots": 3497,
+        "dn_slots": 3446,
+        "common_slots": 3426,
+        "cpp_only": 71,
+        "dn_only": 20,
+        "type_equal": 3099,
+        "owner_equal": 3188,
+        "frame_equal": 2621,
+        "slot_equal": 2362,
+        "graph_equal": 252,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "2183994563",
+          "296677442"
+        ],
+        "dn_random": [
+          "744736728",
+          "296677442"
+        ]
+      },
+      "same_time_pixels": {
+        "dn_frame": 814,
+        "full": 60579,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 5,
+        "world": 57788,
+        "bottom": 903
+      }
+    },
+    "600": {
+      "same_frame": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 600,
+          "game_bits": 4627265658388322714,
+          "game_seconds": 23.35
+        },
+        "dn_clock": {
+          "frame": 600,
+          "game_bits": 4624633867356078080,
+          "game_seconds": 15.0
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3504,
+        "dn_slots": 3426,
+        "common_slots": 3421,
+        "cpp_only": 83,
+        "dn_only": 5,
+        "type_equal": 3095,
+        "owner_equal": 3183,
+        "frame_equal": 2620,
+        "slot_equal": 2362,
+        "graph_equal": 252,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "3465009616",
+          "296677442"
+        ],
+        "dn_random": [
+          "2994406351",
+          "296677442"
+        ]
+      },
+      "same_frame_pixels": {
+        "full": 62901,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 7,
+        "world": 60161,
+        "bottom": 850
+      },
+      "same_time": {
+        "dn_frame": 934,
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 600,
+          "game_bits": 4627265658388322714,
+          "game_seconds": 23.35
+        },
+        "dn_clock": {
+          "frame": 934,
+          "game_bits": 4627265658388322714,
+          "game_seconds": 23.35
+        },
+        "game_time_bits_equal": true,
+        "cpp_slots": 3504,
+        "dn_slots": 3434,
+        "common_slots": 3425,
+        "cpp_only": 79,
+        "dn_only": 9,
+        "type_equal": 3098,
+        "owner_equal": 3187,
+        "frame_equal": 2618,
+        "slot_equal": 2361,
+        "graph_equal": 252,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "3465009616",
+          "296677442"
+        ],
+        "dn_random": [
+          "1181703668",
+          "296677442"
+        ]
+      },
+      "same_time_pixels": {
+        "dn_frame": 934,
+        "full": 63062,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 9,
+        "world": 60311,
+        "bottom": 859
+      }
+    }
+  },
+  "placement_probe": {
+    "frame": 40,
+    "hide_buildings": 0,
+    "skipped": 50,
+    "unplaced": 50,
+    "connected_asset": 41,
+    "connected_carrier": 7,
+    "types": [
+      {
+        "type": 71,
+        "name": "sunArcher",
+        "count": 11,
+        "asset_body": 11,
+        "carrier_body": 0
+      },
+      {
+        "type": 75,
+        "name": "windBattery",
+        "count": 2,
+        "asset_body": 2,
+        "carrier_body": 0
+      },
+      {
+        "type": 76,
+        "name": "rainBattery",
+        "count": 4,
+        "asset_body": 4,
+        "carrier_body": 0
+      },
+      {
+        "type": 77,
+        "name": "thunderBattery",
+        "count": 11,
+        "asset_body": 11,
+        "carrier_body": 0
+      },
+      {
+        "type": 112,
+        "name": "buried",
+        "count": 2,
+        "asset_body": 0,
+        "carrier_body": 0
+      },
+      {
+        "type": 128,
+        "name": "sunCannon",
+        "count": 1,
+        "asset_body": 1,
+        "carrier_body": 0
+      },
+      {
+        "type": 131,
+        "name": "thunderCannon",
+        "count": 5,
+        "asset_body": 5,
+        "carrier_body": 0
+      },
+      {
+        "type": 133,
+        "name": "sunWalker",
+        "count": 6,
+        "asset_body": 0,
+        "carrier_body": 6
+      },
+      {
+        "type": 135,
+        "name": "bulf",
+        "count": 1,
+        "asset_body": 0,
+        "carrier_body": 1
+      },
+      {
+        "type": 140,
+        "name": "windArcher",
+        "count": 2,
+        "asset_body": 2,
+        "carrier_body": 0
+      },
+      {
+        "type": 142,
+        "name": "windBlocker",
+        "count": 5,
+        "asset_body": 5,
+        "carrier_body": 0
+      }
+    ],
+    "skips": [
+      "skip sid=15000 type=133 vtable=0050E568 flags=00000009 dedicated-r6",
+      "skip sid=15003 type=140 vtable=0050B6E8 flags=00000009 dedicated-r6",
+      "skip sid=15004 type=142 vtable=0050EAD0 flags=00000009 dedicated-r6",
+      "skip sid=15005 type=75 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15006 type=75 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15008 type=140 vtable=0050B6E8 flags=00000009 dedicated-r6",
+      "skip sid=15009 type=142 vtable=0050EAD0 flags=00000009 dedicated-r6",
+      "skip sid=15010 type=142 vtable=0050EAD0 flags=00000009 dedicated-r6",
+      "skip sid=15011 type=142 vtable=0050EAD0 flags=00000009 dedicated-r6",
+      "skip sid=15012 type=142 vtable=0050EAD0 flags=00000009 dedicated-r6",
+      "skip sid=15014 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15015 type=133 vtable=0050E568 flags=00000009 dedicated-r6",
+      "skip sid=15016 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15017 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15021 type=112 vtable=0050A748 flags=00000009 dedicated-r6",
+      "skip sid=15022 type=133 vtable=0050E568 flags=00000009 dedicated-r6",
+      "skip sid=15023 type=133 vtable=0050E568 flags=00000009 dedicated-r6",
+      "skip sid=15025 type=76 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15026 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15027 type=128 vtable=0050B9B8 flags=00000009 dedicated-r6",
+      "skip sid=15028 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15029 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15031 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15035 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15036 type=133 vtable=0050E568 flags=00000009 dedicated-r6",
+      "skip sid=15037 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15038 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15040 type=131 vtable=0050BAD0 flags=00000009 dedicated-r6",
+      "skip sid=15041 type=131 vtable=0050BAD0 flags=00000009 dedicated-r6",
+      "skip sid=15042 type=131 vtable=0050BAD0 flags=00000009 dedicated-r6",
+      "skip sid=15043 type=133 vtable=0050E568 flags=00000009 dedicated-r6",
+      "skip sid=15044 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15045 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15047 type=112 vtable=0050A748 flags=00000009 dedicated-r6",
+      "skip sid=15048 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15050 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15051 type=135 vtable=00503E50 flags=00000009 dedicated-r6",
+      "skip sid=15052 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15053 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15056 type=131 vtable=0050BAD0 flags=00000009 dedicated-r6",
+      "skip sid=15057 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15058 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15118 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15119 type=76 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15154 type=76 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15182 type=76 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15240 type=71 vtable=0050B888 flags=00000009 dedicated-r6",
+      "skip sid=15287 type=131 vtable=0050BAD0 flags=00000009 dedicated-r6",
+      "skip sid=15288 type=77 vtable=00501EA0 flags=00000009 dedicated-r6",
+      "skip sid=15293 type=77 vtable=00501EA0 flags=00000009 dedicated-r6"
+    ],
+    "unplaced_rows": [
+      {
+        "sid": 15000,
+        "type": 133,
+        "vtable": "0050E568",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": false,
+        "carrierBodyConnected": true,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15003,
+        "type": 140,
+        "vtable": "0050B6E8",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15004,
+        "type": 142,
+        "vtable": "0050EAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15005,
+        "type": 75,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15006,
+        "type": 75,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15008,
+        "type": 140,
+        "vtable": "0050B6E8",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15009,
+        "type": 142,
+        "vtable": "0050EAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15010,
+        "type": 142,
+        "vtable": "0050EAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15011,
+        "type": 142,
+        "vtable": "0050EAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15012,
+        "type": 142,
+        "vtable": "0050EAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15014,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15015,
+        "type": 133,
+        "vtable": "0050E568",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": false,
+        "carrierBodyConnected": true,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15016,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15017,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15021,
+        "type": 112,
+        "vtable": "0050A748",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": false,
+        "carrierBodyConnected": false,
+        "needsDedicated": false
+      },
+      {
+        "sid": 15022,
+        "type": 133,
+        "vtable": "0050E568",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": false,
+        "carrierBodyConnected": true,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15023,
+        "type": 133,
+        "vtable": "0050E568",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": false,
+        "carrierBodyConnected": true,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15025,
+        "type": 76,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15026,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15027,
+        "type": 128,
+        "vtable": "0050B9B8",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15028,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15029,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15031,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15035,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15036,
+        "type": 133,
+        "vtable": "0050E568",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": false,
+        "carrierBodyConnected": true,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15037,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15038,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15040,
+        "type": 131,
+        "vtable": "0050BAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15041,
+        "type": 131,
+        "vtable": "0050BAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15042,
+        "type": 131,
+        "vtable": "0050BAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15043,
+        "type": 133,
+        "vtable": "0050E568",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": false,
+        "carrierBodyConnected": true,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15044,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15045,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15047,
+        "type": 112,
+        "vtable": "0050A748",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": false,
+        "carrierBodyConnected": false,
+        "needsDedicated": false
+      },
+      {
+        "sid": 15048,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15050,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15051,
+        "type": 135,
+        "vtable": "00503E50",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": false,
+        "carrierBodyConnected": true,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15052,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15053,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15056,
+        "type": 131,
+        "vtable": "0050BAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15057,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15058,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15118,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15119,
+        "type": 76,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15154,
+        "type": 76,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15182,
+        "type": 76,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15240,
+        "type": 71,
+        "vtable": "0050B888",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15287,
+        "type": 131,
+        "vtable": "0050BAD0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15288,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      },
+      {
+        "sid": 15293,
+        "type": 77,
+        "vtable": "00501EA0",
+        "flags": 4,
+        "x": 0,
+        "y": 0,
+        "assetBodyConnected": true,
+        "carrierBodyConnected": false,
+        "needsDedicated": true
+      }
+    ],
+    "initial_unplaced_still_void_at_dn600": 50,
+    "initial_unplaced_still_void_at_dn934": 50
+  },
+  "protected_audits": {
+    "extracted\\dotnet-campaign-2057-600\\protected-both.json": {
+      "files": 1817,
+      "unchanged": true,
+      "changed": []
+    },
+    "extracted\\dotnet-campaign-2057-time\\protected-dn.json": {
+      "files": 1817,
+      "unchanged": true,
+      "changed": []
+    },
+    "extracted\\dotnet-2057-placement-probe\\protected.json": {
+      "files": 1817,
+      "unchanged": true
+    }
+  },
+  "checks": {
+    "release_build": {
+      "errors": 0,
+      "warnings": 116
+    },
+    "managed_passed": 395,
+    "python_passed": 13,
+    "failures": 0,
+    "independent_numpy_pixel_difference_at_same_time600": 63062
+  },
+  "limitations": [
+    "초반 무입력 진입·대기 비교이며 실제 플레이·승리·음향 검증이 아니다.",
+    "CPP/DN의 같은 호스트 프레임은 게임 시각이 다르다. 같은 시각은 별도 열만 사용한다.",
+    "48개 후처리 연결 확인은 전투·수명 전체 동작의 완료 판정이 아니다.",
+    "buried 2개는 지원표/장기 자원 분배를 별도로 확인해야 한다."
+  ]
+}
