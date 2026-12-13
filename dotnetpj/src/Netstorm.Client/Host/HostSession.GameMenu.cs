@@ -1,4 +1,5 @@
 using Netstorm.Core.Original;
+using Netstorm.Client.Gump;
 
 namespace Netstorm.Client.Host; // 실제 세션과 게임 메뉴가 같은 SP 소유자를 공유한다.
 
@@ -23,5 +24,33 @@ public sealed partial class HostSession
     public IntBox GameMenuTrackingOffset()
     {
         RequireLoadedGameMenuSession(); return Sp.TrackingOffsetCurrent;
+    }
+
+    /// <summary>메뉴가 현재 세션의 모드·Player·로그인·사제·SP를 같은 실제 저장소에서 읽게 한다.</summary>
+    /// <param name="hooks">화면·설정·GUI 등 다른 소유자의 기존 조회를 보존할 장치다.</param>
+    /// <remarks>cpppj RawCampaignSession::BindGameMenus의 세션 조회 중 실제 소유자가 확인된 부분이다. 비용·의식과 미적재 메타는 후속이다.</remarks>
+    public void BindGameMenuSession(GameMenuGameHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(hooks); RequireLoadedGameMenuSession();
+        Func<uint, uint>? otherGlobal = hooks.Global;
+        hooks.Global = address => address switch
+        {
+            0x5c85a4 => WorldGlobals.Editor,
+            0x594fbc => OwnerMode.Battle ? 1u : 0u,
+            0x594fa4 => WorldGlobals.MissionPost ? 1u : 0u,
+            0x594fb8 => OwnerMode.Fort ? 1u : 0u,
+            0x594fc8 => OwnerMode.Challenge ? 1u : 0u,
+            0x594fa0 => BridgeState.Mission ? 1u : 0u,
+            0x595344 => MissionPlayer.PlayerKnown,
+            0x540c70 => MissionPlayer.BattleOwner,
+            0x59507c => unchecked((uint)Gameplay.DenyAscendBox.Value),
+            _ => (otherGlobal ?? throw new InvalidOperationException("게임 메뉴의 다른 현재 전역 미연결"))(address)
+        };
+        hooks.Player = owner => owner < 9 ? PlayerRecords.AsMemory(checked((int)owner * 180), 180)
+            : throw new ArgumentOutOfRangeException(nameof(owner), "게임 메뉴 Player 범위 오류");
+        hooks.LoggedIn = () => new MissionLoginPlayerCounts(OriginalEdition.Patch1078, PlayerRecords).LoggedIn();
+        hooks.Priest = owner => new RawPriestLookup(Pool, PriestState.Priests).Find(owner);
+        hooks.Captured = owner => AiPriestCaptured(owner) ? 1u : 0u;
+        hooks.Money = owner => BitConverter.UInt32BitsToSingle(Sp.Get(owner));
     }
 }

@@ -1,6 +1,7 @@
 using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
+using System.Buffers.Binary;
 
 namespace Netstorm.Client.Tests; // 게임 메뉴 준비가 실제 세션의 장기 SP를 사용하는지 확인한다.
 
@@ -14,6 +15,13 @@ public sealed class HostSessionGameMenuTests
         return new HostSession(new Kernel(), random, new CrtRandom(), sharedSp: sp.Store);
     }
 
+    /// <summary>검사에 필요한 적재 공개 관문을 실제 Session 본체에서 통과한다.</summary>
+    private static void Publish(HostSession session) => session.Load(new HostSessionLoadHooks
+    {
+        Building = () => { }, Motion = () => { }, RuntimeLoad = () => { }, Devastation = () => { },
+        CarrierDrop = () => { }, PriestPrayer = () => { }, Builder = () => { }, Placement = () => { }, Cursor = () => { }
+    });
+
     /// <summary>적재 전 메뉴 준비와 검산 주소를 요청해도 SP 초기화가 발생하지 않는다.</summary>
     [Fact]
     public void UnloadedSessionRejectsMenuBeforeTouchingSp()
@@ -21,6 +29,7 @@ public sealed class HostSessionGameMenuTests
         var session = Scene();
         Assert.Throws<InvalidOperationException>(session.PrepareGameMenus);
         Assert.Throws<InvalidOperationException>(session.GameMenuTrackingOffset);
+        Assert.Throws<InvalidOperationException>(() => session.BindGameMenuSession(new()));
         Assert.False(session.Sp.Initialized);
     }
 
@@ -30,11 +39,7 @@ public sealed class HostSessionGameMenuTests
     {
         var session = Scene();
         // 적재 관문의 순서와 공개를 실제 Session 본체로 실행하며 각 하위 장치는 이 단위에서 검증하지 않는다.
-        session.Load(new HostSessionLoadHooks
-        {
-            Building = () => { }, Motion = () => { }, RuntimeLoad = () => { }, Devastation = () => { },
-            CarrierDrop = () => { }, PriestPrayer = () => { }, Builder = () => { }, Placement = () => { }, Cursor = () => { }
-        });
+        Publish(session);
         session.Sp.Initialize(); session.Sp.Set(1, BitConverter.SingleToUInt32Bits(1234.5f));
         uint[] amounts = Enumerable.Range(0, 9).Select(index => session.Sp.Get((uint)index)).ToArray();
         uint offset = session.Sp.Offset, advanced = offset + 3; uint[] pools = session.Sp.Pools.ToArray();
@@ -47,5 +52,27 @@ public sealed class HostSessionGameMenuTests
         Assert.Equal(before, tracking.Value); Assert.Same(session.Sp.TrackingOffsetCurrent, tracking);
         var menu = new GameMenuBarState(tracking); menu.Checksum.Value = unchecked(before + 3);
         Assert.Equal(unchecked(before + 3), session.Sp.TrackingOffsetCurrent.Value);
+    }
+
+    /// <summary>바인딩한 메뉴 조회는 실제 세션의 현재 전역과 Player·SP 변경을 즉시 관측한다.</summary>
+    [Fact]
+    public void BoundSessionReadsCurrentPlayersModesAndMoney()
+    {
+        var session = Scene(); Publish(session);
+        var hooks = new GameMenuGameHooks { Global = _ => 0x12345678, EditingMission = () => 33, Demo = () => 44 };
+        session.BindGameMenuSession(hooks);
+        Assert.Equal(0x12345678u, hooks.Global!(0x531860)); Assert.Equal(33u, hooks.EditingMission!()); Assert.Equal(44u, hooks.Demo!());
+        session.WorldGlobals.Editor = 7; session.WorldGlobals.MissionPost = true; session.MissionPlayer.PlayerKnown = 3;
+        session.MissionPlayer.BattleOwner = 2; session.Gameplay.DenyAscendBox.Value = -17;
+        Assert.Equal(7u, hooks.Global(0x5c85a4)); Assert.Equal(1u, hooks.Global(0x594fa4));
+        Assert.Equal(3u, hooks.Global(0x595344)); Assert.Equal(2u, hooks.Global(0x540c70)); Assert.Equal(unchecked((uint)-17), hooks.Global(0x59507c));
+        ReadOnlyMemory<byte> record = hooks.Player!(2); Assert.Equal(180, record.Length);
+        BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 180 + 0x2c, 4), 808);
+        BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 180 + 0x50, 4), 3);
+        Assert.Equal(808u, BinaryPrimitives.ReadUInt32LittleEndian(record.Span.Slice(0x2c, 4))); Assert.Equal(1u, hooks.LoggedIn!());
+        Assert.Throws<ArgumentOutOfRangeException>(() => hooks.Player(9));
+        Assert.Equal(0u, hooks.Priest!(2));
+        session.Sp.Set(2, BitConverter.SingleToUInt32Bits(1234.5f)); Assert.Equal(1234.5f, hooks.Money!(2));
+        Assert.Null(hooks.TempleCost); Assert.Null(hooks.Ritual); Assert.Null(hooks.OtherRitual); Assert.Null(hooks.PriestBusy);
     }
 }
