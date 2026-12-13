@@ -942,6 +942,8 @@ public sealed partial class ClientHostGame : Game
             // 입력·음향·포획 갈고리는 명시 거부하며 미션 진입·대기 덤프에는 닿지 않는다.
             // 근거: cpppj RawCampaignSession.cpp 3806~3807행의 anchorState와 3929행의 motion 조립이다.
             session.BuildMotionRootDevices(worldDefinitions);
+            // R6-G2: Dais·룬 진입점을 실제 Game 장치에 잇고 의식 수명을 연결한다. 원문 ConnectRitual() 위치(3939행, motion 조립 직후)에 대응한다.
+            BindNativeDaisSessionEntryPoints(session, _missionAudio ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 장기 음향 미설치"), _menuInput ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 메뉴 입력 미설치"), worldDefinitions);
             // 일반 미션의 운반체 도착도 같은 현재 Motion과 공간의 회피를 사용한다.
             session.BuildCarrierEscapeWorldDevices();
             // WP-3 MetaZone 전체 Native World 자산 가상 삭제 분배 설치. MetaZone 마커 삭제가 이 분배를 사용한다.

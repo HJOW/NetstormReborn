@@ -146,6 +146,9 @@ public sealed partial class ClientHostGame
             // R6-G1: AI 세션 진입점 6종을 실제 Game 장치에 잇는다. 본체가 아직 없는 갈래(건설 요청·장면 소리·너겟 보충)는 호출 시 명시 실패를 유지한다.
             // 근거: cpppj RawCampaignSession.cpp 2886~2965행 조립·RawCampaignRitual.inc 160행·원본 00485e40 전역 보충 부모.
             BindNativeAiSessionEntryPoints(session, audio);
+            // R6-G2: Dais·룬 진입점을 실제 Game 장치에 잇고 의식 수명을 연결한다. 설치 사슬 안이 아니라 게임 플로우 위치에서 부른다.
+            // 근거: cpppj RawCampaignSession.cpp 3939행 ConnectRitual() 위치(2.035 기각 판정).
+            BindNativeDaisSessionEntryPoints(session, audio, _menuInput ?? throw new InvalidOperationException("Dais 진입점의 실제 메뉴 입력 미설치"), assets.Definitions);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

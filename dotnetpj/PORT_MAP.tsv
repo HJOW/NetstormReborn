@@ -3006,3 +3006,5 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsWindowIcon.cs	8b3b4957476e3
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.AiSession.cs	bd0661f36702d785b4f35845b01dded6f750f37a	session
 cpppj/src/client/RawCampaignRitual.inc	Netstorm.Game/ClientHostGame.AiSession.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session
 cpppj/src/o/RawNuggetReplenish.cpp	Netstorm.Game/ClientHostGame.AiSession.cs	e399628766918336e8cf3188f9dfe4eec3161b58	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.DaisSession.cs	bd0661f36702d785b4f35845b01dded6f750f37a	session
+cpppj/src/client/RawCampaignRitual.inc	Netstorm.Game/ClientHostGame.DaisSession.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session

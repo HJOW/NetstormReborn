@@ -1,0 +1,253 @@
+using System.Buffers.Binary;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Text;
+using Netstorm.Assets;
+using Netstorm.Client.Display;
+using Netstorm.Client.Host;
+using Netstorm.Client.Gump;
+using Netstorm.Client.Input;
+using Netstorm.Client.Player;
+using Netstorm.Client.Scripting;
+using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
+using Netstorm.Net;
+
+namespace Netstorm.Client.Tests;
+
+/// <summary>R6-G2 Dais·룬 진입점의 제품 결선을 검사한다.
+/// 근거: cpppj RawCampaignSession.cpp 3772행·3824~3825행·3939행 ConnectRitual 위치와 RawCampaignRitual.inc 92~159행 조립.
+/// 2026-12-13 R6-G2에서 추가했다.</summary>
+[Collection("ErrorLogSerial")]
+public sealed class ClientHostGameDaisSessionEntryGameTests
+{
+    /// <summary>일반 전투 State7 진입으로 제품 세션을 만들고 하네스 장치를 함께 돌려준다. 같은 하네스는 ClientNativeBattleWorldFrameTests의 진입부를 따른다.</summary>
+    private static (EditorTempRoot Temp, ClientHostGame Game, HostSession Battle, HostMainMenu Menu, InputQueue Input) PrepareGeneralBattleSession()
+    {
+        var temp = new EditorTempRoot();
+        var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        const string fortName = "KQ98";
+        byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; temp.Seed("d/" + fortName + ".fort", fort);
+        startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
+        startup.Configuration.SetInt("tracelevel", 29);
+        using var diagnostics = new MemoryStream();
+        var input = new InputQueue(); var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        game.NativeOptions.Trace.Log.Stream = diagnostics;
+        startup.Configuration.SetInt("SCREENW", 1024); startup.Configuration.SetInt("SCREENH", 768);
+        game.NativeOptions.Window.LogicalWidth = 1024; game.NativeOptions.Window.LogicalHeight = 768;
+        game.NativeOptions.Window.PresentWidth = 1024; game.NativeOptions.Window.PresentHeight = 768;
+        T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        Init("PrepareNativeAssetTables");
+        var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+        Set("_mainMenu", menu); var strings = Field<ScriptStringRing>("_scriptStrings"); var windows = new HostHtmlWindows(menu, input, () => 1, _ => { });
+        windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, input, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
+        var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+        var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
+        Set("_htmlWindows", windows); Set("_htmlText", text); Set("_htmlMenus", menus); Set("_htmlFactory", factory); menus.BindInput(input, _ => { }, (_, _) => { });
+        Set("_menuInput", new HostMenuInput(menu, windows, factory, input, strings, () => { }, action => throw new InvalidOperationException(action.ToString())));
+        Init("InitializeNativeWarningMessages");
+        var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
+        var colors = game.ColorSortInput; colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
+        colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new()); colors.Rebuild(0);
+        Set("_textEntry", new HostTextEntry(menu, windows, text, screen, () => 1, (_, _) => { }));
+        Init("InitializeNativeChatEditing"); Init("InitializeNativeChatGeometry");
+        game.BindNativeMapView(() => menu.CurrentMapView); Init("PrepareNativeRenderer"); Init("InitializeNativeGumpForms"); Init("InitializeNativeTextPictures");
+        Init("InitializeNativeProductionContext"); Init("InitializeNativeChatWindows"); Init("InitializeNativeMinimap"); Init("InitializeNativeHudDock");
+        Init("InitializeNativeUberRoot"); Init("InstallClientPacketDispatch"); Init("InitializeNativeObjectHints"); Init("InitializeNativeFloatingSp");
+        var resources = Field<ClientStateResources>("_stateResources");
+        var audio = new HostMissionAudio(startup, () => 1, resources.Music); audio.PushMute(); Set("_missionAudio", audio); Init("BindNativeSceneMusic");
+        var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), temp.Work);
+        var editor = new HostEditorSelection(startup, strings, _ => { }, workspace: workspace, sharedTemplates: resources.Templates, fortNames: resources.FortNames);
+        Set("_editor", editor); Encoding.ASCII.GetBytes(fortName + "\0").CopyTo(resources.FortNames.CurrentBytes());
+        var gameplay = Field<ClientGameplayGlobals>("_gameplay");
+        var local = Field<ClientLocalStateGlobals>("_localState");
+        var state = local.State; ClientPlayerRuntime.Initialize(gameplay);
+        using var listener = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+        listener.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true); listener.Bind(new IPEndPoint(IPAddress.Any, 0));
+        Field<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = ((IPEndPoint)listener.LocalEndPoint!).Port;
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 19); BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x44..], uint.MaxValue);
+        Init("PrepareNativeFrameInput");
+        var transport = game.EnsureNativeMetaTransport();
+        var connections = Field<ClientConnectionGlobals>("_connections");
+        var source = connections.PacketSources.Resolve(transport.Udp.Connection(12)!);
+        Assert.NotNull(source);
+        byte[] zone = new byte[86];
+        zone[14] = 1; zone[15] = 1; zone[20] = 1;
+        BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(16), 0x11223344);
+        BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(4), 0x89abcdef);
+        BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(10), 0x12345678);
+        Encoding.Latin1.GetBytes(" A%.B \0").CopyTo(zone, 24); Encoding.Latin1.GetBytes("Guild\0").CopyTo(zone, 56);
+        uint zoneToken = local.ZonePackets.Adopt(zone);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 7);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x80..], zoneToken);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x84..], 0);
+        local.ZonePending.Value = 1;
+        byte[] handle = Field<ClientSubscriberGlobals>("_subscriberGlobals").Handle;
+        Array.Clear(handle); Encoding.Latin1.GetBytes("Player\0").CopyTo(handle, 0);
+        game.DispatchOwnedNativeBattleStart(source, false);
+        Init("PrepareNativeFrameInput");
+        HostSession battle = gameplay.RequireSession();
+        Assert.True(battle.NativeLoaded);
+        return (temp, game, battle, menu, input);
+    }
+
+    /// <summary>제품 세션이 Dais 17종·룬 2종 진입점을 모두 바인딩했는지 중복 거부로 확인한다.</summary>
+    [Fact]
+    public void ProductBattleSessionBindsAllDaisEntryPoints()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            HostSession battle = prepared.Battle;
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisSoundAt((_, _, _, _) => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisStopVoice((_, _, _) => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisChatNotice(_ => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisLocalType(_ => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisRefreshLocal(() => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisNormalizeForeignSp(_ => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisGrantForeignType((_, _) => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisProcessType(_ => 0));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisPathMetadata(_ => default));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisClearBlocked((_, _, _) => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisRitualReserve(() => true));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisRitualAdd((_, _, _) => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisReserveSound(() => true));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisLoadSound((_, _, _) => 0));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisAttachSound((_, _, _, _) => 0));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisSetSoundStart((_, _) => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindDaisWallSeconds(() => 0));
+            Assert.Throws<InvalidOperationException>(() => battle.BindRuneRitualReserve(() => true));
+            Assert.Throws<InvalidOperationException>(() => battle.BindRuneRitualAdd((_, _, _) => { }));
+        }
+    }
+
+    /// <summary>제품 세션에서 의식 수명 호출자가 공유 슬롯을 연결해 예약을 바로 쓸 수 있다. Dais·룬이 같은 pending 슬롯을 공유하므로 예약 뒤 부착 순서로 확인한다.</summary>
+    [Fact]
+    public void ProductBattleSessionConnectsRitualBodies()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            HostSession battle = prepared.Battle;
+            Assert.True(battle.ReserveDaisRitual());
+            var nested = Assert.Throws<InvalidOperationException>(() => battle.ReserveRuneRegular());
+            Assert.Contains("중첩 예약", nested.Message);
+            int sid = battle.Pool.Allocate(SidAllocation.Client);
+            battle.AddDaisRitual(sid, 0x306, 1.5f);
+            Assert.NotNull(battle.PlayerProcesses.FindEvent(sid, 0x306));
+            Assert.True(battle.ReserveRuneRegular());
+            battle.AddRuneRegular(sid, 0x307, 0.5f);
+            Assert.NotNull(battle.PlayerProcesses.FindEvent(sid, 0x307));
+        }
+    }
+
+    /// <summary>위치 음향은 미연결이 아니라 실제 음향 장치에 넘어간다.</summary>
+    [Fact]
+    public void SoundAtDelegatesToAudioWithoutUnboundError()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            try { prepared.Battle.PlayDaisSoundAt(10, 20, "collapse.wav", 0); }
+            catch (InvalidOperationException error) { Assert.DoesNotContain("미연결(R6)", error.Message); }
+        }
+    }
+
+    /// <summary>희생 종료 음성은 입력 큐에 cue 명령을 넣는다.</summary>
+    [Fact]
+    public void StopVoicePushesCommandToInputQueue()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            while (!prepared.Input.Empty) prepared.Input.Pop(false);
+            prepared.Battle.StopDaisVoice(0xdf, 7, 8);
+            InputEvent pushed = prepared.Input.Pop(false);
+            Assert.Equal(0x020000dfu, pushed.Code);
+            Assert.Equal(7, pushed.X);
+            Assert.Equal(8, pushed.Y);
+        }
+    }
+
+    /// <summary>희생 안내는 Stormpower·Upgrade 키의 실제 Tell 창을 연다. 다른 종류는 원문처럼 거부한다.</summary>
+    [Fact]
+    public void ChatNoticeOpensTellForStormpowerAndUpgrade()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            prepared.Battle.NotifyDaisChat(new DaisChat { Kind = DaisChatKind.Stormpower });
+            Assert.NotEqual(0u, prepared.Menu.Tree.LifeState.CurrentDialog);
+            var other = Assert.Throws<InvalidOperationException>(() => prepared.Battle.NotifyDaisChat(new DaisChat { Kind = DaisChatKind.LocalPriestDead }));
+            Assert.Contains("멀티플레이 희생 사망 안내 미연결", other.Message);
+        }
+    }
+
+    /// <summary>경로 조회는 미연결이 아니라 실제 사제 월드·자산 정의에 넘어간다. 메타 조회는 유효한 타입의 새 슬롯으로 확인한다.</summary>
+    [Fact]
+    public void PathQueriesDelegateToPriestWorldAndDefinitions()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            try { _ = prepared.Battle.FindDaisProcessType(85); }
+            catch (InvalidOperationException error) { Assert.DoesNotContain("미연결(R6)", error.Message); }
+            bool resolved = false;
+            for (uint type = 70; type < 160 && !resolved; type++)
+            {
+                int sid = prepared.Battle.Pool.Allocate(SidAllocation.Client);
+                prepared.Battle.Pool.AllocatedBytes(sid).Fill(0);
+                prepared.Battle.Pool.AllocatedBytes(sid)[RawSidPool.TypeOffset] = (byte)type;
+                try { _ = prepared.Battle.FindDaisPathMetadata(sid); resolved = true; }
+                catch (InvalidOperationException error) { Assert.DoesNotContain("미연결(R6)", error.Message); resolved = true; }
+                catch (Exception) { }
+            }
+            Assert.True(resolved);
+        }
+    }
+
+    /// <summary>경로 막힘 정리는 미연결이 아니라 실제 건설 밀어내기에 넘어간다.</summary>
+    [Fact]
+    public void ClearBlockedDelegatesToDisplaceWithoutUnboundError()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            try { prepared.Battle.ClearDaisBlocked(new RawPathPoint(10, 20), 85, 1); }
+            catch (InvalidOperationException error) { Assert.NotEqual("Dais 경로 막힘 정리 미연결(R6)", error.Message); }
+        }
+    }
+
+    /// <summary>본체가 아직 없는 갈래는 명시 실패를 유지한다. 후속 단위에서 실제 본체를 잇는다.</summary>
+    [Fact]
+    public void MissingBodiesKeepExplicitFailures()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            HostSession battle = prepared.Battle;
+            Assert.Equal("Dais 로컬 기술 획득 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.LearnDaisLocalType(1)).Message);
+            Assert.Equal("Dais 의식 뒤 갱신 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.RefreshDaisLocal()).Message);
+            Assert.Equal("Dais 비로컬 SP 변환 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.NormalizeDaisForeignSp(1)).Message);
+            Assert.Equal("Dais 비로컬 타입 획득 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.GrantDaisForeignType(1, 2)).Message);
+            Assert.Equal("Dais 지연 소리 예약 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.ReserveDaisSound()).Message);
+            Assert.Equal("Dais 지연 소리 조회 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.LoadDaisSound("x", 0, 0)).Message);
+            Assert.Equal("Dais 지연 소리 부착 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.AttachDaisSound(1, 2, 0, 0)).Message);
+            Assert.Equal("Dais 지연 시각 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.SetDaisSoundStart(1, 2)).Message);
+            Assert.Equal("Dais 벽시계 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.ReadDaisWallSeconds()).Message);
+        }
+    }
+}
