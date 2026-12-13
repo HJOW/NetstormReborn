@@ -21,6 +21,8 @@ public sealed partial class ClientHostGame
     /// <summary>현재 실제 SDL 메시지를 처리하고 같은 입력 큐에 현재 키/마우스를 넣는다.</summary>
     private void PumpNativeTitleMessages()
     {
+        // 메인 프레임 밖 동기 대기에서도 고정 시계의 벽시각 기한을 전진시킨다. 일반 OS 시계에는 효과가 없다.
+        _clock.Advance();
         (_nativeTitlePump ??= new(this)).Pump(); PumpKeyboard(); PumpMouse();
         if (_nativeTitlePump.TakeExposure() && _nativeTitleBitmaps?.Active == true) _nativeTitleBitmaps.Redraw();
     }
