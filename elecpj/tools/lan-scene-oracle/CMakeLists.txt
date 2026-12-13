@@ -5,6 +5,7 @@ get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLU
 set(NETSTORM_CPP_BUILD "${NETSTORM_REPO}/cpppj/build" CACHE PATH "기존 cpppj Release 빌드")
 option(LAN_SCENE_RECORD_PACKETS "기존 ClientPacketRecord로 실제 송수신 패킷을 관측" OFF)
 option(LAN_SCENE_RECORD_TIME "기존 OS 시각 반환값과 프레임 경계만 순서대로 관측" OFF)
+option(LAN_SCENE_RECORD_FRAMES "실제 주루프 프레임 시작/종료 상태를 읽기만 함" OFF)
 set(protocol "${NETSTORM_REPO}/cpppj/src/app/McpServer.cpp")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${protocol}")
 file(READ "${protocol}" scene_protocol)
@@ -82,5 +83,25 @@ if(LAN_SCENE_RECORD_TIME)
     endforeach()
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ClientTimeSourceScene.cpp" "${time_source}")
     target_sources(lan_scene_oracle PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/ClientTimeSourceScene.cpp" observed-time.cpp)
+endif()
+if(LAN_SCENE_RECORD_FRAMES)
+    if(NOT LAN_SCENE_RECORD_TIME)
+        message(FATAL_ERROR "프레임 관측에는 같은 실행의 시각 관측이 필요함")
+    endif()
+    # 이미 파일에 쓴 MCP 사본과 별도로 ClientMain 사본의 읽기 관측 두 지점만 추가한다.
+    set(client_source_path "${NETSTORM_REPO}/cpppj/src/client/ClientMain.cpp")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${client_source_path}")
+    file(READ "${client_source_path}" scene_protocol)
+    scene_replace_once([=[#include "client/ClientMain.h"]=] [=[#include "client/ClientMain.h"
+#include "observed-frames.h" // 검사 사본의 현재 프레임 읽기 관측이다.]=])
+    scene_replace_once([=[        *time_ = clock_->Capture(ClientMilliseconds());]=] [=[        *time_ = clock_->Capture(ClientMilliseconds());
+        RecordObservedClientFrame(*this,0); // 실제 Capture 뒤/게임 갱신 전 상태만 읽는다.]=])
+    scene_replace_once([=[        if (afterFrame) afterFrame(*this);]=] [=[        RecordObservedClientFrame(*this,1); // 실제 게임/표시 뒤/MCP 입력 처리 전 상태만 읽는다.
+        if (afterFrame) afterFrame(*this);]=])
+    scene_replace_once([=[        if (beforeInput) {]=] [=[        if (beforeInput) {
+            RecordObservedClientFrame(*this,2); // MissionFrame 뒤/MCP 요청을 읽기 직전이다.]=])
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ClientMainScene.cpp" "${scene_protocol}")
+    target_include_directories(lan_scene_oracle PRIVATE "${CMAKE_CURRENT_LIST_DIR}")
+    target_sources(lan_scene_oracle PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/ClientMainScene.cpp" observed-frames.cpp)
 endif()
 add_custom_command(TARGET lan_scene_oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_CPP_BUILD}/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:lan_scene_oracle>/NetstormSmacker.dll")

@@ -17,6 +17,7 @@ class TimeTape {
     std::ofstream file_; // 격리된 Diagnostics에만 쓰는 바이너리 출력이다.
     std::uint8_t firstKind_{}, secondKind_{}, pendingKind_{}; // 연속 두 호출과 아직 짝이 없는 호출의 종류다(1=밀리초·2=유닉스초·3=전진).
     std::uint32_t firstValue_{}, secondValue_{}, pendingValue_{}, count_{}; // 순서가 같은 두 호출 묶음의 값·반복 횟수다.
+    std::uint64_t calls_{}; // 압축 여부와 무관한 전체 실제 호출 수이며 프레임 관측이 같은 위치를 읽는다.
     // 반복 중인 두 호출을14BYTE로 기록해 시작 화면 바쁜 대기의3/1 교대를 손실 없이 압축한다.
     void Flush() {
         if (!count_) return;
@@ -42,10 +43,13 @@ public:
     ~TimeTape() { try { Flush();if (pendingKind_) { firstKind_=pendingKind_;firstValue_=pendingValue_;secondKind_=0;secondValue_=0;count_=1;Flush(); }std::array<char,14> end{};end[0]=127;file_.write(end.data(),end.size());file_.close(); } catch (...) { std::fputs("LAN 시각 관측 파일 마감 실패\n",stderr); } }
     // 인접한 같은 두 호출 묶음만 합친다. 호출·반복 횟수·프레임 사이 순서는 모두 보존한다.
     void Record(std::uint8_t kind,std::uint32_t value) {
+        ++calls_;
         if (!pendingKind_) { pendingKind_=kind;pendingValue_=value;return; }
         if (count_ && (firstKind_!=pendingKind_ || firstValue_!=pendingValue_ || secondKind_!=kind || secondValue_!=value || count_==(std::numeric_limits<std::uint32_t>::max)())) Flush();
         firstKind_=pendingKind_;firstValue_=pendingValue_;secondKind_=kind;secondValue_=value;++count_;pendingKind_=0;
     }
+    // 프레임 표가 현재 시각 기록 위치를 연결할 때 읽으며 시각/난수를 소비하지 않는다.
+    std::uint64_t Calls() const { return calls_; }
 };
 // 같은 한스레드 Client의 최초 호출부터 종료까지 단일 관측 순서를 유지한다.
 TimeTape& Tape() { static TimeTape tape;return tape; }
@@ -56,4 +60,6 @@ std::uint32_t ClientMilliseconds() { const auto value=ObservedRealClientMillisec
 std::int32_t ClientUnixSeconds() { const auto value=ObservedRealClientUnixSeconds();Tape().Record(2,static_cast<std::uint32_t>(value));return value; }
 // 꺼진 고정 시각의 no-op도 실제 프레임 경계로 기록하고 가상 시각 전진을 추가하지 않는다.
 void AdvanceFixedClientTime() { ObservedRealAdvanceFixedClientTime();Tape().Record(3,0); }
+// 선택된 실제 프레임 경계를4번 사건으로 기록하고 같은 위치를 별도 프레임 표에 제공한다.
+std::uint64_t RecordObservedFrameBoundary(std::uint32_t phase) { Tape().Record(4,phase);return Tape().Calls(); }
 }

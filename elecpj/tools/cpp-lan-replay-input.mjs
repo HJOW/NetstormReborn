@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { parseSessionDump } from '../../webpj/tools/session-dump-compare.mjs';
 import { parseCppPacketRecords, nativeBeginPackets } from './cpp-packet-records.mjs';
 import { parseCppTimeTape } from './cpp-time-tape.mjs'; // 선택된 같은 실행의 시각 호출도 정상 마감까지 검증한다.
+import { parseCppFrameTable } from './cpp-frame-table.mjs'; // 실제 캡처 프레임과 전진 호출을 구별하는 같은 실행의 표다.
 
 // 압축 전후의 원래 바이트를 식별한다.
 export function replayInputHash(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
@@ -44,10 +45,11 @@ export function readCppLanReplayInput(folder) {
         if (fort[0] !== 0x46 || checkpoint.length !== 976) throw new Error('C++ 재생 입력 Fort·checkpoint 형식 오류');
         const timeName = role + '.time.dat.gz', timeTape = Object.hasOwn(manifest.files, timeName) ? gunzipSync(read(timeName)) : null; // 시각 기록이 없는 옛 관측은 없는 그대로 유지한다.
         if (timeTape) parseCppTimeTape(timeTape);
-        return { role, owner: index + 1, packets, begin: begin[0], snapshots, fort, checkpoint, options, timeTape };
+        const frameName = role + '.frames.tsv.gz', frameTable = Object.hasOwn(manifest.files, frameName) ? parseCppFrameTable(gunzipSync(read(frameName)).toString('utf8'), timeTape) : null; // 옛 관측에 프레임 경계를 합성하지 않는다.
+        return { role, owner: index + 1, packets, begin: begin[0], snapshots, fort, checkpoint, options, timeTape, frameTable };
     });
     const sent = nativeBeginPackets(clients[0].packets).filter(row => row.outgoing);
     if (sent.length !== 3 || clients.some(client => sent.filter(row => row.owner === client.owner && row.packet === client.begin.packet).length !== 1)) throw new Error('C++ 재생 입력의 호스트/수신 LoginBegin 불일치');
     // 패킷의 프레임 사이에는 원래 프레임 시각·입력 사건이 없으므로 전체 시계 재생 완료로 간주하지 않는다.
-    return { manifest, result, clients, clockTapeAvailable: clients.every(client => client.timeTape !== null), frameScheduleAvailable: false };
+    return { manifest, result, clients, clockTapeAvailable: clients.every(client => client.timeTape !== null), frameScheduleAvailable: clients.every(client => client.frameTable !== null) };
 }

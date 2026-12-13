@@ -15,8 +15,8 @@ export function parseCppTimeTape(input) {
             if (value || secondKind || secondValue || count || at + 14 !== bytes.length) throw new Error('C++ 시각 기록 종료 표지 오류');
             finished = true; break;
         }
-        if (kind < 1 || kind > 3 || !count || (kind === 2 && value > 0x7fffffff) || (kind === 3 && value)) throw new Error('C++ 시각 기록 종류·값·반복 수 오류');
-        if (secondKind > 3 || (secondKind === 2 && secondValue > 0x7fffffff) || (secondKind === 3 && secondValue) || (!secondKind && (secondValue || count !== 1 || at + 28 !== bytes.length))) throw new Error('C++ 시각 기록 두 번째 호출 오류');
+        if (kind < 1 || kind > 4 || !count || (kind === 2 && value > 0x7fffffff) || (kind === 3 && value) || (kind === 4 && value > 2)) throw new Error('C++ 시각 기록 종류·값·반복 수 오류');
+        if (secondKind > 4 || (secondKind === 2 && secondValue > 0x7fffffff) || (secondKind === 3 && secondValue) || (secondKind === 4 && secondValue > 2) || (!secondKind && (secondValue || count !== 1 || at + 28 !== bytes.length))) throw new Error('C++ 시각 기록 두 번째 호출 오류');
         segments.push({ first: { kind, value }, second: secondKind ? { kind: secondKind, value: secondValue } : null, count }); calls += count * (secondKind ? 2 : 1);
         if (!Number.isSafeInteger(calls)) throw new RangeError('C++ 시각 기록 전체 호출 수 범위');
     }
@@ -37,9 +37,9 @@ export class CppTimeTapeSource {
     // 소비 수와 다음 종류를 진단에 제공한다. 내부 구간을 반환하지 않는다.
     position() { const row = this.#segments[this.#segment]; return { consumed: this.#consumed, segment: this.#segment, within: this.#within, nextKind: row ? (this.#within % 2 ? row.second.kind : row.first.kind) : null }; }
     // 종류 불일치는 상태를 유지한 채 실패해 정확히 같은 경계에서 원인을 조사하게 한다.
-    #take(kind) {
+    #take(kind, expectedValue = undefined) {
         const row = this.#segments[this.#segment], event = row ? (this.#within % 2 ? row.second : row.first) : null;
-        if (!event || event.kind !== kind) throw new Error(`C++ 시각 재생 순서 불일치: 호출${this.#consumed}, 요청${kind}, 관측${event?.kind ?? '끝'}`);
+        if (!event || event.kind !== kind || (expectedValue !== undefined && event.value !== expectedValue)) throw new Error(`C++ 시각 재생 순서 불일치: 호출${this.#consumed}, 요청${kind}, 관측${event?.kind ?? '끝'}`);
         this.#consumed++; this.#within++;
         if (this.#within === row.count * (row.second ? 2 : 1)) { this.#within = 0; this.#segment++; }
         return event.value;
@@ -50,4 +50,6 @@ export class CppTimeTapeSource {
     unixSeconds() { return this.#take(2); }
     // 원래 Client의 전진 호출 한 번만 소비한다. 메시지 펌프에서도 호출되므로 캡처 프레임 수로 해석하지 않는다.
     advanceFixed() { this.#take(3); }
+    // 별도 프레임 표에 기록된 실제 시작0/종료1 경계만 소비한다. 메시지 펌프 전진과 구별한다.
+    frameBoundary(phase) { if (phase !== 0 && phase !== 1 && phase !== 2) throw new RangeError('실제 프레임 경계 종류 오류'); this.#take(4, phase); }
 }

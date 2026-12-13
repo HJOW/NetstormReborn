@@ -1,0 +1,43 @@
+// 같은 Client의 실제 캡처 프레임·난수·State를 시각 기록의 호출 위치와 함께 읽는다.
+#include "observed-frames.h"
+#include "client/ClientMain.h"
+#include "client/ClientRandomGlobals.h"
+#include "client/ClientLocalStateGlobals.h"
+#include "platform/UserDataRoot.h"
+#include <bit>
+#include <cstdlib>
+#include <cstdio>
+#include <fstream>
+#include <stdexcept>
+
+namespace netstorm::client { // 이 검사 실행본의 시각 관측과 같은 순서/수명을 사용한다.
+std::uint64_t RecordObservedFrameBoundary(std::uint32_t phase); // 실제 경계를 기록하고 전체 호출 순번을 반환한다.
+namespace { // 자동 파일은 명시 격리된 사용자 Diagnostics에만 생성한다.
+// 기존 파일을 덮지 않고 정상 종료에서 마감 표지를 쓰는 이 프로세스의 관측 owner다.
+class FrameTable {
+    std::ofstream file_; // 현재 실행의 원시 double 비트/난수/State를 담는 UTF-8 TSV다.
+public:
+    // 실제 사용자 경로의 우연한 사용과 이전 관측 덮어쓰기를 거부한다.
+    FrameTable() {
+        const auto* isolated=std::getenv("NETSTORM_USER_DATA"); // 수집기가 지정한 격리 루트의 존재를 확인한다.
+        if (!isolated || !*isolated) throw std::runtime_error("프레임 관측에는 사용자 데이터 격리가 필요합니다");
+        const auto user=platform::UserDataRoot::Resolve(); // 같은 제품 경로 정책을 빌린다.
+        platform::UserDataRoot::EnsureDirectory(user.Diagnostics());
+        const auto output=user.Diagnostics()/L"lan-scene-frames.tsv"; // 이 호출이 소유한 새 관측 파일이다.
+        if (std::filesystem::exists(output)) throw std::runtime_error("기존 프레임 관측은 덮어쓰지 않습니다");
+        file_.exceptions(std::ios::badbit|std::ios::failbit);file_.open(output,std::ios::binary);file_<<"netstorm_frame_table\t1\n";
+    }
+    // 불완전 종료를 완성 자료로 오인하지 않게 마지막 표지를 기록한다.
+    ~FrameTable() { try { file_<<"end\n";file_.close(); } catch (...) { std::fputs("LAN 프레임 표 마감 실패\n",stderr); } }
+    // getter만 호출하고 프레임 전진·State 확정·난수 소비는 하지 않는다.
+    void Record(const Client& client,std::uint32_t phase) {
+        const auto& time=client.Time();const auto& random=*client.RandomGlobals();const auto local=client.LocalStateGlobals(); // 현재 장기 owner의 같은 물리다.
+        const auto offset=RecordObservedFrameBoundary(phase); // 이 읽기 경계를 시각 기록의 정확한 위치에 연결한다.
+        const auto state=local->State(); // 다섯 블록의 복제 대신 실제 현재 블록 참조를 읽는다.
+        file_<<phase<<'\t'<<offset<<'\t'<<time.number<<'\t'<<std::bit_cast<std::uint64_t>(time.game)<<'\t'<<std::bit_cast<std::uint64_t>(time.wall)<<'\t'<<std::bit_cast<std::uint64_t>(time.delta)<<'\t'<<random.Game().State()<<'\t'<<random.CrtState()<<'\t'<<local->GameTicks()<<'\t'<<state.current[0]<<'\t'<<state.phase[0]<<'\n';
+    }
+};
+}
+// 하나의 실제 프레임 시작과 종료를 명시 순서대로 기록하며 게임 결과는 변경하지 않는다.
+void RecordObservedClientFrame(const Client& client,std::uint32_t phase) { static FrameTable table;table.Record(client,phase); }
+}

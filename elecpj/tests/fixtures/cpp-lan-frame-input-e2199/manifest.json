@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "capture": "E2199",
+  "host": "HJOW-Athlon",
+  "roles": [
+    "host",
+    "peer",
+    "remote"
+  ],
+  "source": "extracted\\e2199-cpp-three-frame-input",
+  "exeSha256": "ce0c525a66fe46a78383ae0855279f8e5680a06d401f38f2c8b7b8b4aa047061",
+  "frameSummary": {
+    "host": {
+      "timeBytes": 323996,
+      "timeSha256": "705acb838569e06e36411aa01e76176148ee634e62c391daea6063d02de0e0ac",
+      "frameBytes": 590416,
+      "frameSha256": "4dcc364357d83e113cd062432f679e776c3945af4246189963591aab129c9dc6",
+      "boundaries": 5659,
+      "completedFrames": 1886,
+      "inputBoundaries": 1886,
+      "firstFrame": 2,
+      "lastFrame": 1888,
+      "incompleteLastFrame": true
+    },
+    "peer": {
+      "timeBytes": 295100,
+      "timeSha256": "11275289076cbd2dee58ba7f85fd82913307d25fdf52da85a0af9b111e6108d3",
+      "frameBytes": 338560,
+      "frameSha256": "9cab7ce7cce547d98b9a3909232eb307245a21bda7e68ff56a6c5cb1fd7642d2",
+      "boundaries": 3295,
+      "completedFrames": 1098,
+      "inputBoundaries": 1098,
+      "firstFrame": 2,
+      "lastFrame": 1100,
+      "incompleteLastFrame": true
+    },
+    "remote": {
+      "timeBytes": 176408,
+      "timeSha256": "e2f5882d9063608b75692cbde27945874bc7f15217740836f6bd764f9b82f452",
+      "frameBytes": 96987,
+      "frameSha256": "3a4f51ff8f6ee0bdc0d5524dc52f83624751ff786939727b0a296d4d55a6dc03",
+      "boundaries": 922,
+      "completedFrames": 307,
+      "inputBoundaries": 307,
+      "firstFrame": 2,
+      "lastFrame": 309,
+      "incompleteLastFrame": true
+    }
+  },
+  "sources": {
+    "elecpj/tools/lan-scene-oracle/observed-time.cpp": "f7feb74a48cca880505e59b6891fdc9424b74752b81512302467a2f2ce1bb5f7",
+    "elecpj/tools/lan-scene-oracle/observed-frames.cpp": "324736ad03eb3116fdbb514ca8e1e91ac088a28f36b9159982e044e297f762e0",
+    "elecpj/tools/lan-scene-oracle/CMakeLists.txt": "ff039b5ae4a00dd3a94fd1c7b27f7eb461f826abbdccd58944ebc63b5418fa90",
+    "cpppj/src/client/ClientMain.cpp": "bcaea507cbd3c5239ee3bd5b4a992e2d6bf389d5bf14b66ab78d4536d70fe582",
+    "extracted/e2199-frame-scene-build/ClientMainScene.cpp": "d2ce84bc831be6b8cd756e3ff45857abc97bcc4a0dd7c8d747d71926012d07e0"
+  },
+  "files": {
+    "result.json": "5d0b86a52332bd16fddad103bb85a8b0c3957ec58a4a173c8715f1e2d8edda20",
+    "host.begin.tsv.gz": "3bafd36d25c7a913f627dfa0a1264fce24a7341dde7ee6c4dfe82d698e22abbc",
+    "host.settled.tsv.gz": "5e4da23778d3e68c72dc7fffc91ef9c65e06e984fb97997011eed3239f7fac50",
+    "host.fort": "628d8bb2825cfa3b42484ae5480b67715357701ae8744c3c530db9ac110c7412",
+    "host.state.dat": "1b39600d652ff11c6815f1c5892f34f2dedfa82087413b9cc121092ef21ae1ff",
+    "host.options.cfg": "d163666febb8c9110423b9323e87f8be34adc3eeb168eabc1d3bc9ce56f6a643",
+    "host.dat": "84448fb7c361029874aebd69429fa3da00b600165595a56ca33db8476d3a64fb",
+    "host.time.dat.gz": "993499dfdc7b97e737a157c2667f3f1e0235f9a908ad36b6a40ceedf00798224",
+    "host.frames.tsv.gz": "ff8f3fe27f2ba7a11b397ad4a74bdfb0aeb036322bc0d0f9536cbf0de86288cc",
+    "peer.begin.tsv.gz": "e671cfc1cfdc85b273e68a45484c56e9c30af962bfb5f9a1c3c709a183daf18c",
+    "peer.settled.tsv.gz": "fc68ef0137997a7a4ebc2225baebdb976a5584303f5da8fbaf2f50a894f2f47f",
+    "peer.fort": "f4967ea022304af93bf3ad047fbbe7262bfd9877ecd76d76c04ef7cd223fe5c9",
+    "peer.state.dat": "18d32be6da67ff900ae087470d08ec107aba4471fa4f70aec781d59d8cddc558",
+    "peer.options.cfg": "51cd44125126b1ad0476fab1d1e702affb2f004321f25cf117f7c959df75e516",
+    "peer.dat": "967c60293a9cc7412c27412e1a54e3e7238b41d7b27eee4497c404c07b00356a",
+    "peer.time.dat.gz": "eeeebe9bbb27cf0785e0f0829a7dd2bf5816b97312c635fb17854ea556384f2a",
+    "peer.frames.tsv.gz": "c4014d3a9b1712bf1f772892ee983921cc77f1edb3730adcf68ce7e16215d7b1",
+    "remote.begin.tsv.gz": "ec6bd2d3654e516cdbef39684c47d6a8e9bf3fb7ce6c9c4d6a14162778d61f7b",
+    "remote.settled.tsv.gz": "709a9e143407098b2e6445e670975c72f2ee897d8bc01e1c2c7897c258e52f2f",
+    "remote.fort": "f4d8f882122138603dc56ef011b0e0703381f30ac8ff9a0fc0913654d99f10dd",
+    "remote.state.dat": "9127e7955293726c039c5158f29651097fc796a71d4d6aedb606ffb570eb5cec",
+    "remote.options.cfg": "7d0d6b89b498163658479ebf80743748b741b6ba6e5b6b18ee5f9ca29d25b467",
+    "remote.dat": "1808f6267d0d3466903b82302fc3720a2696df0390381aca3e511ec5e21486b2",
+    "remote.time.dat.gz": "23d466901a3c146a60e0cba5f037b595ed3e882de2b2fe52d27bcadb0f392246",
+    "remote.frames.tsv.gz": "46f41bd200919ab99e56fda91a21e1e8f4d9549d782ae195fd1e555285a796b3"
+  }
+}
