@@ -45,7 +45,20 @@ async function launch(name,port){
     state.authority=await page.evaluate(()=>({process:typeof window.process,require:typeof window.require,lan:Object.keys(window.netstormHost.lan)}));assert.deepEqual(state.authority,{process:'undefined',require:'undefined',lan:['open']});await observe(state,'multiplayer-options');return state;
 }
 // 실제 옵션 Connect부터 동일 LAN 선택을 연다. 원문 Cancel 뒤 Fort를 보존한 재진입은 Connect0 parser를 사용한다.
-async function connect(app,reopen=false){if(reopen){await app.page.evaluate(()=>window.netstorm._runScriptCommand({name:'Connect',argument:'0'}));await app.page.waitForFunction(()=>window.netstorm._clientLocal.state().next[0]===0);}await option(app.page,'connect');await app.page.waitForFunction(()=>window.netstorm._mainMenu.dialog?.buttons.some((button)=>button.command.argument==='2'));}
+async function connect(app,reopen=false){if(reopen){await app.page.evaluate(()=>window.netstorm._runScriptCommand({name:'Connect',argument:'0'}));await app.page.waitForFunction(()=>window.netstorm._clientLocal.state().next[0]===0);}await option(app.page,'connect');await app.page.waitForFunction(()=>window.netstorm._mainMenu.dialog?.buttons.some((button)=>button.command.argument==='2'));await nativeChoice(app);}
+// 메뉴 사본 대신 실제 현재 Native HTML 노드/제어행을 읽고 같은 화면을 보존한다.
+async function nativeChoice(app){
+    const native=await app.page.evaluate(()=>{const current=window.netstorm,root=current._clientGump,token=root.lifetimeState().currentDialog,node=root.node(token);return{token,serial:node.serial,vtable:node.vtable,width:node.requestedWidth,height:node.requestedHeight,commands:node.controls.slice(0,node.controlCount).map(row=>[row.command,row.parameter]),text:current._mainMenu.dialog.content.styleText};});
+    assert.equal(native.vtable,0x515e7c);assert.equal(native.width,440);assert.equal(native.height,0);assert.deepEqual(native.commands,[2,3,4,6].map(value=>[0x020000c4,value]));
+    app.nativeChoiceCount=(app.nativeChoiceCount??0)+1;await observe(app,'native-lan-choice-'+app.nativeChoiceCount);report.stages.at(-1).native=native;
+}
+// 실제 주소 입력의 전체 선택/확정·취소를 수행하고 같은 Native 선택 창의 복귀만 기다린다.
+async function address(app,value,cancel=false){
+    await click(app.page,'Server Address');await app.page.waitForFunction(()=>Boolean(window.netstorm._campaignInputDialogOpen()));
+    await app.page.keyboard.press('Home');await app.page.keyboard.down('Shift');await app.page.keyboard.press('End');await app.page.keyboard.up('Shift');await app.page.keyboard.type(value,{delay:15});
+    if(cancel){const point=await app.page.evaluate(()=>{const current=window.netstorm,root=current._clientGump,node=root.node(current._campaignInputDialogOpen()),box=root.collection().bounds(node.cancel),rect=current.canvas.getBoundingClientRect();return{x:rect.left+(box.left+box.right)*.5*rect.width/current._layout.logicalWidth,y:rect.top+(box.top+box.bottom)*.5*rect.height/current._layout.logicalHeight};});await app.page.mouse.click(point.x,point.y,{delay:70});}else await app.page.keyboard.press('Enter'); // 원문 취소는 실제 Cancel 단추 경계로 수행한다.
+    await app.page.waitForFunction(()=>!window.netstorm._campaignInputDialogOpen()&&Boolean(window.netstorm._mainMenu.controlPoint('Host Local Battle')));await nativeChoice(app);
+}
 // 정상 종료30초를 지키며 지연 시 CDP 분리 전/후 OS 창/종료를 구분해서 기록한다.
 async function quit(app){
     const at=performance.now();await app.page.evaluate(()=>window.netstorm.quit()).catch((error)=>{if(!/closed|destroyed/u.test(error.message))throw error;});let timer;
@@ -57,7 +70,9 @@ async function quit(app){
 try{
     const port=await choosePort();report.port=port;const host=await launch('Host',port),peer=await launch('Peer',port);
     await option(host.page,'cancel');await host.page.waitForFunction(()=>{const root=window.netstorm._clientGump;return ![...root.createState().entries].some((token)=>token&&root.node(token)?.constructor.name==='MultiplayerOptionsWindowNode'&&!(root.node(token).flags&0x10004));});await observe(host,'options-cancel');
-    await connect(host,true);await click(host.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(host.page)).participants.length));await observe(host,'host-lobby');
+    await connect(host,true);await address(host,'127.0.0.2');assert.equal(await host.page.evaluate(()=>window.netstorm._gameData.get('lanServerAddress')),'127.0.0.2');
+    await address(host,'127.0.0.3',true);assert.equal(await host.page.evaluate(()=>window.netstorm._gameData.get('lanServerAddress')),'127.0.0.2');await address(host,'127.0.0.1');
+    await click(host.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(host.page)).participants.length));await observe(host,'host-lobby');
     await connect(peer);await click(peer.page,'Join Local Battle');await until(async()=>(await lobbyState(host.page)).participants.length===2&&(await lobbyState(peer.page)).participants.length===2);await observe(host,'two-player-host');await observe(peer,'two-player-peer');
     await click(peer.page,'Cancel');await until(async()=>(await lobbyState(host.page)).participants.length===1);await observe(host,'peer-left');await connect(peer);await click(peer.page,'Join Local Battle');await until(async()=>(await lobbyState(peer.page)).participants.length===2);await observe(peer,'join-retry');
     await click(host.page,'Cancel');await until(async()=>(await lobbyState(peer.page)).failed);await observe(peer,'host-left-failure');await click(peer.page,'Cancel');

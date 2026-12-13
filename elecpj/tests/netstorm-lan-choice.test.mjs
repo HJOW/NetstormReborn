@@ -19,6 +19,17 @@ function open(app) { const root=app._clientGump,token=[...root.createState().ent
 // 현재 HTML 입력의 실제 취소 버튼 serial을 눌러 동일 공통 취소 부모를 사용한다.
 function cancelInput(app) { const root=app._clientGump,token=app._campaignInputDialogOpen(),node=root.node(token);assert.ok(node);root.handle(token,0x0200002c,root.node(node.cancel).serial,0);frame(app); }
 
+test('Native 주소 버튼 뒤 죽은 Tell은 같은 프레임에서 반납하고 실제 취소 버튼은 선택 창으로 돌아온다',async(t)=>{
+    const s=scene(t),app=s.app;try{
+        app._gameData.set('lanServerAddress','127.0.0.2');const first=open(app),point=app._mainMenu.controlPoint('Server Address');assert.ok(point);
+        Object.assign(app._input.pointer,{x:point.x,y:point.y,inside:true,buttons:0});first.pointerDown(point.x,point.y);first.pointerUp(point.x,point.y);app._runCampaignInputFrame();
+        assert.ok(app._campaignInputDialogOpen());assert.equal(first.closed,true);assert.equal(app._mainMenu.dialog,first);
+        app._mainMenu.update(app._frameSeconds,app._input.pointer);assert.equal(app._mainMenu.dialog,null);assert.equal(app._tellDialog,null);
+        assert.equal(app._escapeCloseTell(),false);cancelInput(app); // 닫힌 이전 Tell이 현재 입력의 키를 가로채지 않으며 원문의 실제 취소 부모를 사용한다.
+        assert.equal(app._campaignInputDialogOpen(),0);assert.equal(app._gameData.get('lanServerAddress'),'127.0.0.2');assert.notEqual(app._mainMenu.dialog,first);assert.ok(app._mainMenu.controlPoint('Host Local Battle'));
+    }finally{await s.finish();}
+});
+
 test('같은 Fort의 LAN 선택은 네 실제 Connect 단추·기본 주소를 표시하고 주소 확정 뒤 같은 World로 복귀한다',async(t)=>{
     const s=scene(t),app=s.app,world=app._campaignWorld,local=app._clientLocal,players=app._clientPlayers,queue=app._clientInputQueue;
     try {

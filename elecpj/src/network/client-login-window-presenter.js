@@ -12,6 +12,22 @@ export class ClientLoginWindowPresenter {
     screen = null; // 메뉴 인터페이스의 보기 메타데이터이며 실제 배치는 Native HTML Fit이 계산한다.
     // 생성은 표시/배치/입력 효과를 수행하지 않는다.
     constructor(app, root, window) { this.#app = app; this.#root = root; this.#window = window; }
+    // 닫힘은 실제 Native serial의 생존 여부다. 반납한 표시기의 조회는 이미 닫힌 것으로 반환한다.
+    get closed() { return this.#detached || this.#app._clientGump !== this.#root || !this.#window.currentToken(); }
+    // 메뉴의 읽기 인터페이스에 현재 Native 제어행만 공개한다.
+    get buttons() { this.#live(); return this.#window.buttons(); }
+    // 기존 크기 조회도 별도 호스트 사각형이 아닌 같은 Native 요청 필드다.
+    get requested() { this.#live(); return this.#window.requested(); }
+    // 기존 메뉴 진단의 styleText 이름에는 실제 본문 문자만 제공한다. 별도 표시 모형/스타일을 소유하지 않는다.
+    get content() { this.#live(); return { styleText: this.#window.textContent() }; }
+    // 메뉴의 닫기도 같은 Native Kill/후속 Cleanup을 사용하고 OnExit를 미리 실행하지 않는다.
+    close() { if (this.#detached) return null; this.#live(); this.#window.dismissTell(); return null; }
+    // 명시 스크립트/조회한 Native 명령은 같은 큐로 예약한다. 물리 누름/뗌은 원래 포인터 경로만 사용한다.
+    onCommand(command) {
+        if (this.closed) return; this.#live(); const app = this.#app; this.close();
+        if (Number.isInteger(command?.code)) { const parameter = command.parameter | 0; app._clientInputQueue.pushCommand(command.code, parameter, parameter); }
+        else app._runDialogCommand(command);
+    }
     // 반납한 Client/Root를 표시기로 재사용하지 않는다.
     #live() { if (this.#detached || this.#app._clientGump !== this.#root) throw new Error('반납/교체한 로그인 표시기'); }
     // 현재 화면과 Native 지도 영역이 바뀐 경우만 가상 Fit을 다시 요청한다.
@@ -22,8 +38,8 @@ export class ClientLoginWindowPresenter {
     fit() { this.#live(); const size = this.#geometry(); if (size.width !== this.#width || size.height !== this.#height || size.view !== this.#view) { this.#window.fitForViewport(); this.#width = size.width; this.#height = size.height; this.#view = size.view; } }
     // Native Fit이 위치도 함께 계산하므로 별도 호스트 좌표를 쓰지 않는다.
     place() { this.#live(); }
-    // 현재 Gump 갱신은 같은 메뉴의 다시 그리기만 요청한다. 기한/소멸은 원래 Client 프레임이 처리한다.
-    update() { this.fit(); return true; }
+    // Native Kill 뒤에는 메뉴/Tell 표시 슬롯만 반납한다. 실제 기한/소멸은 원래 Client 프레임이 처리한다.
+    update() { this.#live(); if (!this.#window.currentToken()) { this.#window.dismissTell(); return true; } this.fit(); return true; }
     // 실제 공통 수집 목록을 원문 CRT 정렬로 정렬한 뒤 같은 클립·8비트 출력기에 제출한다.
     draw(surface) {
         this.#live(); const root = this.#root, view = { left: 0, top: 0, right: surface.width, bottom: surface.height }, bytes = new Uint8Array(1000 * 16), count = root.collection().collect(view, bytes, 1000), data = new DataView(bytes.buffer), entries = [];
@@ -67,5 +83,5 @@ export class ClientLoginWindowPresenter {
     // Client의 원래 Gump Cleanup/Idle 위치에서만 실제 기한/소멸을 실행한다.
     idleFrame() { this.#live(); this.#root.lifetime().cleanup(); this.#root.idle(); }
     // 같은 메뉴 슬롯만 반납하며 Native 창/다른 대화상자를 여기서 닫지 않는다.
-    detach() { if (this.#detached) return; if (this.#app._mainMenu?.dialog === this) this.#app._mainMenu.setDialog(null); this.#detached = true; }
+    detach() { if (this.#detached) return; if (this.#app._mainMenu?.dialog === this) this.#app._mainMenu.setDialog(null); if (this.#app._tellDialog === this) { this.#app._tellDialog = null; this.#app._tellBriefing = false; } this.#detached = true; }
 }

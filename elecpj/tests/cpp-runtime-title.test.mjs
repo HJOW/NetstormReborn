@@ -25,7 +25,7 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 LAN 앱의 제목·Fort·이름·Connect가 C++ 프레임70 캡처까지 같다', async () => {
+test('실제 세 LAN 앱의 제목·Fort·이름·Native Connect와 Host/Join이 C++ 프레임71 캡처까지 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
@@ -83,8 +83,8 @@ test('실제 세 LAN 앱의 제목·Fort·이름·Connect가 C++ 프레임70 캡
                 tape.frameBoundary(1); assertBoundary(app, tape, client.frameTable.rows[11]);
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, client.frameTable.rows[12]);
             }
-            for (let frame = 6; frame <= 69; frame++) { // 같은 실행의 Connect63 뒤 모든 Fort 경계를 Host/Join70 입력 앞까지 실행한다.
-                for (const current of order) { // 생성과 다른 역할 순서를 유지해 세 공급원을 구별한다.
+            for (let frame = 6; frame <= 70; frame++) { // 같은 실행의 Connect63·Native Host/Join70까지 모든 경계를 실행한다.
+                for (const current of frame === 70 ? clients : order) { // 실제 Host의 listener를 먼저 열고 두 Join이 같은 OS 포트에 연결한다.
                     const { app, tape, state, client } = current, rows = client.frameTable.rows, at = (frame - 2) * 3;
                     await state.poll(); app._clientSoundPlayer.recount();
                     if (!await app.platform.extensions.invoke('network.pump', () => assert.fail('실제 Fort slot4 미연결'), app)) app._campaignWorld.session().pumpLocalConnection();
@@ -93,9 +93,15 @@ test('실제 세 LAN 앱의 제목·Fort·이름·Connect가 C++ 프레임70 캡
                     if (action?.operation === 'text') assert.equal(queueCommittedText(app._clientInputQueue, action.argument), true);
                     else if (action) {
                         assert.equal(action.operation, 'click');
-                        assert.ok(action.argument.startsWith('screen:'));
-                        const [x, y] = action.argument.slice(7).split(',').map(Number); // 원래 MCP 좌표의 down/up과 같은 release 포인터를 보존한다.
-                        Object.assign(app._input.pointer, { x, y, inside: true, buttons: 0 }); app._clientInputQueue.push(InputCode.leftButton, x, y); app._clientInputQueue.push((InputCode.leftButton | InputCode.release) >>> 0, x, y);
+                        if (action.argument.startsWith('screen:')) {
+                            const [x, y] = action.argument.slice(7).split(',').map(Number); // 원래 MCP 좌표의 down/up과 같은 release 포인터를 보존한다.
+                            Object.assign(app._input.pointer, { x, y, inside: true, buttons: 0 }); app._clientInputQueue.push(InputCode.leftButton, x, y); app._clientInputQueue.push((InputCode.leftButton | InputCode.release) >>> 0, x, y);
+                        } else {
+                            assert.equal(frame, 70); assert.equal(action.argument, client.role === 'host' ? 'Host Local Battle' : 'Join Local Battle');
+                            const point = app._mainMenu.controlPoint(action.argument); assert.ok(point); Object.assign(app._input.pointer, { x: point.x, y: point.y, inside: true, buttons: 0 });
+                            app._mainMenu.pointerDown(point.x, point.y); app._mainMenu.pointerUp(point.x, point.y); // 표시기는 같은 raw 입력만 예약하고 Native 버튼이 실제 기한/명령을 만든다.
+                            assert.equal(app._clientInputQueue.peek()?.code, InputCode.leftButton);
+                        }
                     }
                     let ending; // 실패한 실제 입력/준비 위치의 표시 문맥만 읽고 시각/수신/성공 상태는 변경하지 않는다.
                     try { ending = await replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw }); }
@@ -107,6 +113,7 @@ test('실제 세 LAN 앱의 제목·Fort·이름·Connect가 C++ 프레임70 캡
                         assert.equal(name, source.actions[1].argument); assert.equal(app.platform.extensions.invoke('input.dialog', () => assert.fail('실제 이름 입력 창 미연결'), app), 0);
                     }
                     if (frame >= 63 && frame < 70) { assert.ok(app._mainMenu.controlPoint('Host Local Battle')); assert.equal(current.openedSessions(), 0); }
+                    if (frame === 70) { assert.equal(current.openedSessions(), 1); assert.ok(current.network.lanLobby().current()); assert.equal(current.network.lanLobby().current().isHost(), client.role === 'host'); }
                     app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
                 }
             }

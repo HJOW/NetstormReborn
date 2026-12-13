@@ -63,7 +63,7 @@ export class NetstormMultiplayerFortUi {
     // World 반납/부분 실패 전에 모달과 문자 분배를 원래 상태로 돌린다.
     closeInput(){this.#resumeLan=false;if(this.#nativeInputPrevious!==null){if(this.#app._canvas&&this.#app._layout.visible)this.#app._deactivateClientTextInput();this.#app._clientNativeInputEnabled=this.#nativeInputPrevious;this.#nativeInputPrevious=null;}this.#dialog?.close();this.#dialog=null;this.#inputWorld=null;}
     // World가 교체되기 전에 입력/자기 LAN 창을 함께 정리한다. 옵션 공장 소유 창은 별도로 남긴다.
-    close(){this.closeInput();this.#lan.close();}
+    close(){this.closeInput();this.#lan.retire();}
     // 같은 Root에 실제 생성한 마지막 토큰이며 새 창을 만들지 않는다.
     current() { this.#live();return this.#token; }
     // Gump 노드는 실제 Client 옵션 공장이 반납한다. 이 비소유 선택 장치만 먼저 닫는다.

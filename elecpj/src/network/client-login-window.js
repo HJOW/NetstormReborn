@@ -171,6 +171,36 @@ export class ClientLoginWindow {
         if (serial) { this.#visibleSerial = serial; this.#presenter ??= new ClientLoginWindowPresenter(this.#app, this.#root, this); this.#presenter.present(); this.#app._displayDirty = true; }
         return serial;
     }
+    // 현재 Native 제어행의 표시/원시 명령만 읽는다. 별도 버튼 상태나 동작 모델은 만들지 않는다.
+    buttons() {
+        this.#live(); const token = this.currentToken(), node = token ? this.#root.node(token) : null; if (!node) return [];
+        const result = []; // 조회 결과만 복사하며 실제 입력/그리기는 같은 Native 노드를 사용한다.
+        for (let index = 0; index < node.controlCount; index++) {
+            const row = node.controls[index], button = this.#root.node(row.child); if (!button || button.flags & 0x10000) continue;
+            const end = button.label.indexOf(0), label = displayTextCodec.decode(button.label.subarray(0, end < 0 ? button.label.length : end));
+            result.push({ label, command: { code: row.command >>> 0, parameter: row.parameter >>> 0, argument: String(row.parameter >>> 0) } });
+        }
+        return result;
+    }
+    // 현재 Native HTML의 원문 요청 크기만 조회한다. 실제 배치는 같은 가상 Fit이 계산한다.
+    requested() { this.#live(); const token = this.currentToken(), node = token ? this.#root.node(token) : null; return node ? { width: node.requestedWidth, height: node.requestedHeight } : { width: 0, height: 0 }; }
+    // 현재 표시 본문의 실제 입력 줄/문자 조각을 읽는다. 줄바꿈·문자만 반환하며 표시 스타일/픽셀을 다시 계산하지 않는다.
+    textContent() {
+        this.#live(); const token = this.currentToken(), node = token ? this.#root.node(token) : null; if (!node?.body) return '';
+        const shared = this.#app._clientChatWindows.uiOwner, body = this.#root.node(node.body), state = shared.buffers.binding(body.buffer).state, fragments = shared.text.styleState().fragments, lines = [];
+        for (let index = 0; index <= state.lineCount; index++) { // 실제 hardLines의 소유 순서를 보존한다.
+            if (index >= state.hardLines.length) throw new Error('Native HTML 본문 줄 저장소 범위');
+            let current = state.hardLines[index], text = ''; const seen = new Set();
+            while (current) { // 순환/반납한 조각을 정상 빈 본문으로 바꾸지 않는다.
+                if (seen.has(current)) throw new Error('Native HTML 본문 문자 체인 순환'); seen.add(current);
+                const fragment = fragments.get(current); if (!fragment) throw new Error('Native HTML 본문 실제 문자 조각 누락');
+                if (fragment.text) { const end = fragment.text.indexOf(0), bytes = fragment.text.subarray(0, end < 0 ? fragment.text.length : end); text += bytes instanceof Uint16Array ? Array.from(bytes, code => String.fromCharCode(code)).join('') : displayTextCodec.decode(bytes); }
+                current = fragment.next;
+            }
+            lines.push(text);
+        }
+        return lines.join('\n');
+    }
     // 일반 Tell은 같은 지역 param/현재 설정·미션 본문과 Native HTML 공장을 사용하며 진행 Cancel을 덧붙이지 않는다.
     tell(name) {
         this.#live(); const app = this.#app, data = app._gameData, parameters = new Config(data.registry, 'param');

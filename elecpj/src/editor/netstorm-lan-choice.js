@@ -1,7 +1,5 @@
 // 같은 일반 Fort의 로컬 LAN 선택 창만 소유한다. TCP 대기실과 전투 World의 수명은 후속 부모가 맡는다.
-import {prepareDialogContent} from '../../../webpj/www/ui/html-text.js';
-import {TellWindow} from '../../../webpj/www/ui/tell-window.js';
-import {BUTTON_SOUND_NAME} from '../../../webpj/www/assets/menu-assets.js';
+import {ClientLoginWindow} from '../network/client-login-window.js';
 
 // CPP LanHtmlText와 같은 네 기호를 본문 문자로 보호한다.
 export function lanHtmlText(value) {
@@ -11,6 +9,7 @@ export function lanHtmlText(value) {
 // 실제 앱/Client를 빌리고 자신이 만든 창과 주소 입력의 복귀 대상만 기억한다.
 export class NetstormLanChoice {
     #app;#local;#actions;#world=null;#dialog=null;#choosing=false;#disposed=false; // 자기 창/World 세대와 최종 반납 관문이다.
+    #window=null; // 같은 현재 HUD/Client의 실제 Native HTML 공장이며 월드 교체 전에 반납한다.
     // 생성은 실제 창·큐·설정·파일·소켓을 변경하지 않는다.
     constructor(app,actions) { this.#app=app;this.#local=app._clientLocal;this.#actions=actions; }
     // 반납/Client 교체 뒤 이전 창을 새 세대의 입력으로 사용할 수 없다.
@@ -28,11 +27,9 @@ export class NetstormLanChoice {
         const world=this.#fort(),app=this.#app;this.close();this.#world=world;this.#choosing=true;
         const tr=(text)=>app._resources.translate(text),address=app._gameData.get('lanServerAddress')||'127.0.0.1'; // 미설정/빈 주소만 CPP loopback 기본값으로 보인다.
         const body='<h2>'+lanHtmlText(tr('Local TCP/IP Battle'))+'</h2><p>'+lanHtmlText(tr('Server'))+': '+lanHtmlText(address)+'\n$Button='+tr('Host Local Battle')+',Connect,2\n$Button='+tr('Join Local Battle')+',Connect,3\n$Button='+tr('Server Address')+',Connect,4\n$Button='+tr('Cancel')+',Connect,6\n';
-        const view=world.mapView(),content=prepareDialogContent(body,{substitute:(text)=>app._gameData.substitute(text),okButton:app._gameData.get('OkButton')??undefined});
         try {
-            const dialog=new TellWindow({resources:app._resources,content,screen:{left:view.left,top:view.top,width:view.right-view.left,height:view.bottom-view.top},requested:{width:440,height:0},nowSeconds:app._frameSeconds,now:()=>app._frameSeconds,
-                onCommand:(command)=>app._onDialogCommand(command),onSound:()=>app._audio?.playSound(BUTTON_SOUND_NAME)});
-            this.#dialog=dialog;dialog.fit();dialog.place();app._mainMenu.setDialog(dialog);app._tellDialog=dialog;app._tellBriefing=false;app._displayDirty=true;return dialog;
+            this.#window??=new ClientLoginWindow(app);const serial=this.#window.showHtml(body,440,0);if(!serial)throw new Error('LAN 선택의 실제 Native HTML serial 누락');
+            const dialog=app._mainMenu.dialog;this.#dialog=dialog;app._tellDialog=dialog;app._tellBriefing=false;app._displayDirty=true;return dialog;
         } catch(error) { this.close();throw error; }
     }
     // 주소 입력에서 돌아올 때만 같은 선택을 다시 만든다. 옵션의 독립 주소 입력에는 적용하지 않는다.
@@ -53,6 +50,8 @@ export class NetstormLanChoice {
     choosing() { this.#live();return this.#choosing; }
     // 마지막 자기 창만 진단에 공개하며 새 창/State를 만들지 않는다.
     current() { this.#live();return this.#dialog; }
+    // 일반 선택의 Kill과 달리 실제 World/HUD 교체 전에 소유 부품도 반납한다.
+    retire() { this.close();this.#window?.dispose();this.#window=null; }
     // 같은 Client보다 먼저 자기 창 참조를 반납한다. 반복 반납은 효과가 없다.
-    dispose() { if(this.#disposed)return;this.close();this.#disposed=true;this.#app=this.#local=this.#actions=null; }
+    dispose() { if(this.#disposed)return;this.retire();this.#disposed=true;this.#app=this.#local=this.#actions=null; }
 }
