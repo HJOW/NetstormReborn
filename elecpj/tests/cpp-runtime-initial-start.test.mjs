@@ -27,7 +27,7 @@ function assertBoundary(app, tape, row) {
     assert.deepEqual([state.current[0], state.phase[0]], [row.current, row.statePhase]); assert.equal(tape.position().consumed, row.offset);
 }
 
-test('실제 세 LAN 앱은 E2229 초기 설정/기록 IO로 Start 뒤까지 C++ 경계와 같다', async () => {
+test('실제 세 LAN 앱은 E2229 초기 설정/기록 IO로 Start와 첫 State7 입력 직전까지 C++ 경계와 같다', async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
     try {
         await withCppRuntimeClockSources(async scope => {
@@ -90,6 +90,7 @@ test('실제 세 LAN 앱은 E2229 초기 설정/기록 IO로 Start 뒤까지 C++
                 await state.poll(); app._clientSoundPlayer.recount();
                 if (!await app.platform.extensions.invoke('network.pump', () => assert.fail('실제 Fort slot4 미연결'), app)) app._campaignWorld.session().pumpLocalConnection();
                 app._clientGuide.run(); tape.frameBoundary(2); assertBoundary(app, tape, rows[at + 1]);
+                if(client.role==='peer'&&frame===892){assert.equal(app._campaignWorld.connecting,true);assert.equal(app._clientGameplay.player.playerKnown,0);return;} // 실제 첫 State7/8과 게임 listener/connect 뒤 입력 직전에서 멈춘다. 전투 대기 본문은 후속 범위다.
                 const source = actions.clients.find(value => value.role === client.role), action = source.actions.find(value => value.frame === frame);
                 if (action?.operation === 'text') assert.equal(queueCommittedText(app._clientInputQueue, action.argument), true);
                 else if (action) {
@@ -121,17 +122,17 @@ test('실제 세 LAN 앱은 E2229 초기 설정/기록 IO로 Start 뒤까지 C++
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'host', stopFrame: 1672 }); // 새 실행의 실제 Start1671 뒤 Host1672까지며 다음 State7/게임 전송은 후속 범위다.
-            assert.equal(plan.jobs.length,2456);
+            const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'peer', stopFrame: 892 }); // 새 실행의 실제 Start1671 뒤 Peer892의 State7/8 입력 직전까지며 이후 대기 본문/Ready는 후속 범위다.
+            assert.equal(plan.jobs.length,2460);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
             }
             assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 1]); assert.equal(clients[0].network.lanLobby().current().starting(),true);
             
-            for (const current of clients) { // 선택한 완료 프레임 안의 실제 API를 전부 소비하고 후반 State7/게임 전송/close는 미소비로 남긴다.
-                const {source}=replays.get(current.client.role),done=current.app._gameClock.time().number-1,wanted=current.client.socketTable.rows.filter(row=>row.frame<=done).length;
-                assert.equal(source.progress().consumed,wanted);assert.ok(source.progress().remaining>0);assert.equal(current.network.lanLobby().current().failed(),false);
+            for (const current of clients) { // 완료 프레임과 마지막 Peer892의0→2 실제 API를 소비하고 입력 후 대기/후반 IO는 미소비로 남긴다.
+                const {source}=replays.get(current.client.role),frame=current.app._gameClock.time().number,partial=current.client.role==='peer'&&frame===892,wanted=current.client.socketTable.rows.filter(row=>row.frame<frame||(partial&&row.frame===frame&&row.phase===0)).length;
+                assert.equal(source.progress().consumed,wanted);assert.ok(source.progress().remaining>0);if(current.network.lanLobby().current())assert.equal(current.network.lanLobby().current().failed(),false);
             }
         });
     } finally {

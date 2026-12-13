@@ -136,7 +136,8 @@ export class NetstormEditorState {
             },
             // 광학 드라이브/CD 확인은 Electron 제외 정책이다(PORT_MAP CdPresence). 미제공 기능을 성공으로 표시하지 않는다.
             cdPresent:()=>0,commandGump:this.#devices.commandGump,bubbleGump:this.#devices.bubbleGump,
-            startScene:()=>app._beginSceneMusic(),currentWorld:()=>app._campaignWorld,
+            // UberLan 앞단의 선택적 Audio() 호출이다. 공통 정리의 WorldAudio()는 무출력에서도 별도로 실행된다.
+            startScene:()=>{if(app._audio&&!app._audio.closed&&app.options.audio)app._beginSceneMusic();},currentWorld:()=>app._campaignWorld,
             ensureFortFiles:()=>{if(!this.#editor.paths)throw new Error('LAN State7의 현재 Fort 파일 장치 누락');return this.#editor.paths;},
         });
     }
