@@ -6,6 +6,7 @@ import {readCppLanReplayInput,replayInputHash} from './cpp-lan-replay-input.mjs'
 import {parseCppLanActions} from './cpp-lan-action-input.mjs';
 import {parseCppSocketTable} from './cpp-socket-table.mjs';
 import {parseCppCrtClockTable} from './cpp-crt-clock-table.mjs'; // CRT 반환은 게임 시각/IO와 별도 입력으로 검증한다.
+import {parseCppStateAllocationTable} from './cpp-state-allocation-table.mjs'; // 빈 State 할당 입력은 결과 이미지와 구분한다.
 import {parseCppStartupConfig} from './cpp-startup-config.mjs'; // 새 관측만 부팅 전 실제 입력을 독립 검증한다.
 
 // 새 관측의 실제 IO를 이전 Canonical 입력과 혼합하지 않고 독립 실행으로 반환한다.
@@ -23,7 +24,10 @@ export function readCppLanSocketInput(folder){
         if(Object.hasOwn(manifest.files,role+'.crt-clock.tsv.gz')!==(manifest.crtClock===true))throw new Error('C++ CRT clock 선언/원문 존재 불일치');
         let crtClock=null; // 기존 실행에 없는 외부 값을 새로 합성하지 않는다.
         if(manifest.crtClock===true){const raw=gunzipSync(read(role+'.crt-clock.tsv.gz')),expected=manifest.raw[role]['crt-clock.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ CRT clock 원시 해시 불일치');crtClock=parseCppCrtClockTable(raw,{timeTape,frameTable});}
-        return{...client,crtClock,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
+        if(Object.hasOwn(manifest.files,role+'.state-allocation.tsv.gz')!==(manifest.stateAllocation===true)||manifest.stateAllocation===true&&manifest.crtClock!==true)throw new Error('C++ State 할당 선언/원문 존재 불일치');
+        let stateAllocation=null; // 옛 실행에 없는 할당 입력을 결과 파일에서 생성하지 않는다.
+        if(manifest.stateAllocation===true){const raw=gunzipSync(read(role+'.state-allocation.tsv.gz')),expected=manifest.raw[role]['state-allocation.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ State 할당 원시 해시 불일치');stateAllocation=parseCppStateAllocationTable(raw,{timeTape,frameTable});}
+        return{...client,crtClock,stateAllocation,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
     });
     return{...replay,clients};
 }

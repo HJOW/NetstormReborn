@@ -28,7 +28,10 @@ def main():
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--capture", default="E2226", help="같은 실행을 식별할 작업 번호(기본 E2226)")
     parser.add_argument("--crt-clock", action="store_true", help="같은 실행의 별도 실제 CRT clock 기록도 필수로 보존")
+    parser.add_argument("--state-allocation", action="store_true", help="빈 State의 실제 현재 할당 입력도 같은 실행으로 보존")
     args = parser.parse_args()
+    if args.state_allocation and not args.crt_clock:
+        parser.error("State 할당 입력에는 같은 실행 CRT 관측이 필요합니다")
     if not re.fullmatch(r"E[1-9][0-9]*", args.capture):
         parser.error("수집 작업 번호 형식 오류")
     source, output, build = args.source.resolve(strict=True), args.output.resolve(), args.build.resolve(strict=True)  # 상대 경로 우회 전에 절대 경로를 확인한다.
@@ -51,7 +54,7 @@ def main():
         for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
             files[f"{role}.{extension}"] = original.read_bytes()  # 최종 cfg/checkpoint를 초기 입력으로 바꾸지 않는다.
         summary[role] = {}
-        for name in ["time.dat", "frames.tsv", "sockets.tsv"] + (["crt-clock.tsv"] if args.crt_clock else []):  # 전체 호출/프레임/소켓의 원시 해시와 무손실 압축 바이트를 함께 남긴다.
+        for name in ["time.dat", "frames.tsv", "sockets.tsv"] + (["crt-clock.tsv"] if args.crt_clock else []) + (["state-allocation.tsv"] if args.state_allocation else []):  # 같은 실행의 실제 원시 입력과 무손실 압축을 보존한다.
             data = (user / ("Diagnostics/lan-scene-" + name)).read_bytes()
             files[f"{role}.{name}.gz"] = gzip.compress(data, mtime=0)
             summary[role][name] = {"bytes": len(data), "sha256": digest(data)}
@@ -81,10 +84,15 @@ def main():
     if args.crt_clock:
         for item in ["elecpj/tools/lan-scene-oracle/observed-crt-clock.cpp", "elecpj/tools/lan-scene-oracle/observed-crt-clock.h", "cpppj/src/client/CampaignClientServices.cpp", "cpppj/src/client/UberGump.cpp"]:  # 새 실제 CRT 경계의 원문/관측기 출처다.
             sources[item] = digest((REPOSITORY / item).read_bytes())
-    for name in ["LocalTcpTransportScene.cpp", "ClientTimeSourceScene.cpp", "ClientMainScene.cpp"] + (["CampaignClientServicesCrtScene.cpp", "UberGumpCrtScene.cpp"] if args.crt_clock else []):  # 실제 빌드된 생성 사본의 해시다.
+    if args.state_allocation:
+        for item in ["elecpj/tools/lan-scene-oracle/observed-state-allocation.cpp", "elecpj/tools/lan-scene-oracle/observed-state-allocation.h", "cpppj/src/client/NativeFortSnapshot.cpp", "cpppj/src/client/CurrentAllocationBytes.h"]:  # 초기화 전 할당 입력의 원문/관측기 출처다.
+            sources[item] = digest((REPOSITORY / item).read_bytes())
+    for name in ["LocalTcpTransportScene.cpp", "ClientTimeSourceScene.cpp", "ClientMainScene.cpp"] + (["CampaignClientServicesCrtScene.cpp", "UberGumpCrtScene.cpp"] if args.crt_clock else []) + (["NativeFortSnapshotAllocationScene.cpp"] if args.state_allocation else []):  # 실제 빌드된 생성 사본의 해시다.
         original = build / name
         sources[str(original.relative_to(REPOSITORY)).replace("\\", "/")] = digest(original.read_bytes())
     manifest = {"format": 1, "kind": "cpp-lan-sockets", "capture": args.capture, "crtClock": args.crt_clock, "host": platform.node(), "roles": roles, "source": str(source.relative_to(REPOSITORY)), "exeSha256": result["exeSha256"], "origins": origins, "raw": summary, "sources": sources, "files": {name: digest(data) for name, data in files.items()}}
+    if args.state_allocation:
+        manifest["stateAllocation"] = True  # 실제 원문이 있는 새 실행만 선언한다.
     output.mkdir(parents=True, exist_ok=False)
     for name, data in files.items():  # 기존 자료를 덮어쓰지 않고 원문 바이트만 새 파일로 생성한다.
         with (output / name).open("xb") as target:
