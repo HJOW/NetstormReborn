@@ -177,6 +177,20 @@ public sealed class PriestWorldBindingsTests
         scene.Pool.AllocatedBytes(field).Clear(); Assert.Equal(9, world.RegularHandler()(field, 0, 0, 9));
     }
 
+    /// <summary>사제 고유 사건은 유지하고 그 밖의 정기는 별도 Carrier 부모에 전달한다.</summary>
+    [Fact]
+    public void PriestRegularUsesDedicatedCarrierParent()
+    {
+        var scene = new Scene(); using var world = new RawPriestWorldBindings(scene.Core, scene.State, scene.Effects);
+        int priest = scene.Slot(158, 0x50f210); var calls = new List<string>();
+        var handler = world.RegularHandler((_, _, _, _) => 7,
+            (sid, code, count, payload) => { calls.Add($"{sid}:{code}:{count}:{payload}"); return 2.5f; });
+        Assert.Equal(2.5f, handler(priest, 0x491, 3, 1f));
+        Assert.Equal($"{priest}:1169:3:1", Assert.Single(calls));
+        Assert.Equal(7, handler(priest, 604, 2, 0));
+        Assert.Single(calls);
+    }
+
     /// <summary>free와 damageEffect0은 자연 반환하고 원래 burning 경계와 외부 함수 사본을 보존한다.</summary>
     [Fact]
     public void RefreshAndOwnerUseCurrentDataWithFunctionSnapshots()

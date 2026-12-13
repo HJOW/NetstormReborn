@@ -58,14 +58,33 @@ public sealed partial class HostSession
         AiWorld.Geyser(token, sid, operation);
     }
 
-    /// <summary>Client가 pin한 현재 전체 Runtime의 기존 본체만 실행한다. 0.901에서 추가됐다.</summary>
+    /// <summary>같은 현재 풀과 Native 표면을 사용하는 장기 Carrier 정기 본체다.</summary>
+    private RawCarrierRegular? _carrierResourceRegular;
+
+    /// <summary>Client가 pin한 현재 Runtime에서 Carrier 정기를 실제 내용물 조회와 기본 피해 처리에 전달한다.</summary>
     /// <param name="sid">부모 번호다.</param>
     /// <param name="event">사건 번호다.</param>
     /// <param name="count">개수다.</param>
     /// <param name="payload">실수 인자다.</param>
     public float HandleCarrierResourceRegular(int sid, uint @event, uint count, float payload)
     {
-        // 근거: cpppj RawCampaignSession.cpp 4712행. 실제 Carrier Regular 설치 전 호출은 거부한다.
-        throw new InvalidOperationException("호스트 운반체 자원 정기의 실제 Carrier 본체 미연결(R6)");
+        // 아직 월드를 만들기 전과 이미 반납한 월드의 수명 오류를 구별한다.
+        if (_playerProcessRuntime is null && !_playerRecordsReleased && !ProcessBindingsReturned())
+            throw new InvalidOperationException("운반체 정기의 실제 World 미준비");
+        RequireWorldEffectLifetime();
+        RawSurfaceStorage storage = _surfaceStorage ?? throw new InvalidOperationException("운반체 정기의 실제 표면 없음");
+        if (!storage.UsesNativeTransmissionDevices() || !ReferenceEquals(storage.Pool, Pool)) throw new InvalidOperationException("운반체 정기의 같은 Native 풀 필요");
+        _carrierResourceRegular ??= new RawCarrierRegular(Pool, storage.Types, () => Gameplay.Authority.Boss, new CarrierRegularHooks
+        {
+            Find = (parent, mask, kind, index) => storage.CarrierPre().FindContained(parent, mask, kind, index),
+            DefaultFrame = type => storage.Types[checked((int)type)].DefaultFrame,
+            CastTime = type => storage.BombCastTimes()[checked((int)type)],
+            Create = (type, flags) => storage.FactoryExecutor().Create(type, (Netstorm.Core.Simulation.SidAllocation)flags),
+            SetWord = storage.SetAssetKind, SetOwner = storage.SetAssetOwner, Pop = storage.PopAsset,
+            Refresh = parent => storage.DisplayExecutor().Update(Pool.Slot(parent)),
+            Damageable = storage.ResourceDamageableRegular
+        });
+        return _carrierResourceRegular.Handle(sid, @event, count, payload);
     }
+
 }

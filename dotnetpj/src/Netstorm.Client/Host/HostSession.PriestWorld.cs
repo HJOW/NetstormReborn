@@ -112,7 +112,8 @@ public sealed partial class HostSession
         bound.BindProcesses(PlayerProcesses); bound.BindAuthority(Gameplay.Authority);
         bound.BindPlayerRecords(PlayerRecords); bound.SetLocalPlayer(MissionPlayer.BattleOwner);
         bound.SetLoadingDepth(_worldLoadingDepth);
-        PlayerProcesses.SetRegularHandler(bound.RegularHandler(_beforePriestRegular));
+        PlayerProcesses.SetRegularHandler(bound.RegularHandler(_beforePriestRegular,
+            _surfaceStorage is { } carrierStorage && carrierStorage.UsesNativeTransmissionDevices() ? HandleCarrierResourceRegular : null));
         _priests = bound;
         return bound;
     }

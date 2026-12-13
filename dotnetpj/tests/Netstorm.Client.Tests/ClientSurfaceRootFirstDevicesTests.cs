@@ -268,5 +268,6 @@ public sealed partial class ClientSurfaceRootFirstDevicesTests
         Assert.Throws<InvalidOperationException>(() => session.DestroyResourceObject(3, 0));
         Assert.Throws<InvalidOperationException>(() => session.HandleCarrierResourceRegular(3, 0, 0, 0f));
         session.ReleasePlayerRecordViews();
+        Assert.Throws<ObjectDisposedException>(() => session.HandleCarrierResourceRegular(3, 0, 0, 0f));
     }
 }
