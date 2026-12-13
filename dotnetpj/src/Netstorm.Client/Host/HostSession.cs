@@ -1629,6 +1629,12 @@ public sealed partial class HostSession
             TerrainPopObject(sid, x, y, flags);
             return true;
         }
+        // 현재 지형 분배에 전용 Carrier 몸체가 연결된 객체는 실제 후처리와 함께 배치한다.
+        if (_terrainPostPop.HandlesCarrier(sid))
+        {
+            TerrainPopObject(sid, x, y, flags);
+            return true;
+        }
         // 전용 파생 후처리가 필요한 종류는 R6 본체를 기다린다.
         if (RawPostPop.RequiresDedicatedPostPop(Pool, sid))
         {

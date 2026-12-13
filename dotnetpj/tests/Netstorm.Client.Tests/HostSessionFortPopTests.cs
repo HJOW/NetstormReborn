@@ -105,6 +105,23 @@ public sealed class HostSessionFortPopTests
         Assert.Equal(first.Pool.Bytes.ToArray(), second.Pool.Bytes.ToArray());
     }
 
+    /// <summary>실제 미션 요새의 운반체는 설치된 후처리를 거쳐 원래 좌표에 배치된다.</summary>
+    [Fact]
+    public void FortCarrierUsesInstalledPostPopInsteadOfRemainingVoid()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        MissionFortLoadResult fort = MissionFortLoad.Load(startup, "bc1menu76");
+        HostSession session = BuildFortScene(startup, fort);
+        session.LoadFortObjects(fort.Fort, 1u);
+        // 원본 TYPE의 운반체가 미배치 목록에 남지 않고 같은 풀에 놓였는지 확인한다.
+        var carriers = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => (session.Pool.Slot(sid)[11] & RawSidPool.FreeBit) == 0 && session.Pool.Slot(sid)[10] is 133 or 135).ToArray();
+        Assert.NotEmpty(carriers);
+        Assert.All(carriers, sid => Assert.Equal(0, session.Pool.Slot(sid)[11] & RawSidPool.VoidBit));
+        Assert.DoesNotContain(session.FortPopSkips, entry => entry.Contains("type=133 ") || entry.Contains("type=135 "));
+    }
+
     /// <summary>TotalMade 세 표의 합계를 구한다. 비용 0 타입의 등록도 센다.</summary>
     /// <param name="made">덤프한 TotalMade 세 표다.</param>
     /// <returns>세 표 합계다.</returns>
