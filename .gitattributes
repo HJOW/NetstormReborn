@@ -3301,3 +3301,5 @@ elecpj/tests/fixtures/cpp-frame-callers-e2209/** -text whitespace=-blank-at-eol,
 elecpj/tests/fixtures/cpp-lan-actions-e2211/** -text
 # 별도 Host70 관측의 호출 접두·링커 기호·MCP 입력과 출처 해시를 보존한다.
 elecpj/tests/fixtures/cpp-lan-host-callers-e2215/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+# 별도 LAN72 입력 직전 관측의 원시 스택·실제 기호/입력 해시를 보존한다.
+elecpj/tests/fixtures/cpp-lan-before-input-e2219/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

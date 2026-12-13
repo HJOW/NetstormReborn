@@ -1,0 +1,197 @@
+{
+  "format": 1,
+  "capture": "E2219",
+  "host": "HJOW-Athlon",
+  "productBase": "5ae352604",
+  "cppProductBase": "e2b0cf431",
+  "exeSha256": "8c0fb6f4ea1034cad94ce5beaffdd276f4a2ba6b4e61738a8d727edeecf05523",
+  "mapSha256": "f25ee52a9b9efb1aee71b9ec9ffc0d6ae12957df5dae3e2ce6cfaadb55f87a8f",
+  "imageSize": 16760832,
+  "selection": {
+    "state": 6,
+    "frame": 72,
+    "phase": 0
+  },
+  "ports": [
+    51910,
+    51911,
+    51912,
+    51913
+  ],
+  "exitCodes": {
+    "host": 0,
+    "peer": 0,
+    "remote": 0
+  },
+  "clients": {
+    "host": {
+      "boundaries": [
+        [
+          "0",
+          "104970677",
+          "72",
+          "4688816539402527310",
+          "4688816539402527310",
+          "4577494690055585792",
+          "3404325764",
+          "959497681",
+          "0",
+          "0",
+          "6"
+        ],
+        [
+          "2",
+          "104970679",
+          "72",
+          "4688816539402527310",
+          "4688816539402527310",
+          "4577494690055585792",
+          "3404325764",
+          "959497681",
+          "0",
+          "0",
+          "6"
+        ]
+      ],
+      "queries": 1
+    },
+    "peer": {
+      "boundaries": [
+        [
+          "0",
+          "103483584",
+          "72",
+          "4688816726611561808",
+          "4688816726611561808",
+          "4577494690055585792",
+          "3742041374",
+          "4200295444",
+          "0",
+          "0",
+          "6"
+        ],
+        [
+          "2",
+          "103483586",
+          "72",
+          "4688816726611561808",
+          "4688816726611561808",
+          "4577494690055585792",
+          "3742041374",
+          "4200295444",
+          "0",
+          "0",
+          "6"
+        ]
+      ],
+      "queries": 1
+    },
+    "remote": {
+      "boundaries": [
+        [
+          "0",
+          "126461325",
+          "72",
+          "4688816915126266364",
+          "4688816915126266364",
+          "4577494690055585792",
+          "2768327838",
+          "3146125911",
+          "0",
+          "0",
+          "6"
+        ],
+        [
+          "2",
+          "126461328",
+          "72",
+          "4688816915126266364",
+          "4688816915126266364",
+          "4577494690055585792",
+          "2768327838",
+          "3146125911",
+          "0",
+          "0",
+          "6"
+        ]
+      ],
+      "queries": 2
+    }
+  },
+  "origins": {
+    "extracted/e2219-before-input-live/host/mcp.json": {
+      "bytes": 349551,
+      "sha256": "67378bb08d3518d6131a8f9f7e4612f591014939be3eba85509b12b7caa4e317"
+    },
+    "extracted/e2219-before-input-live/host/UserData/Diagnostics/lan-scene-frames.tsv": {
+      "bytes": 512734,
+      "sha256": "a8f6871e0c0786e74218c6c7fd8976aace71d26a8a35a4b37dc41c132d157a5f"
+    },
+    "extracted/e2219-before-input-live/host/UserData/Diagnostics/lan-scene-time.dat": {
+      "bytes": 302856,
+      "sha256": "13cb8d34aade94f2082f94cb4840e5f5dfcd48e5f78c7b6d3a443fcc756261ba"
+    },
+    "extracted/e2219-before-input-live/peer/mcp.json": {
+      "bytes": 294660,
+      "sha256": "44f5b0e4cb0ae12ae9ac8fbebf5fa7791d3367a14941efc3d2ba66d8311a1a25"
+    },
+    "extracted/e2219-before-input-live/peer/UserData/Diagnostics/lan-scene-frames.tsv": {
+      "bytes": 272501,
+      "sha256": "f7c847cb0958ffe42cdb7d200cacb059e45864106822888712beac397f29e91f"
+    },
+    "extracted/e2219-before-input-live/peer/UserData/Diagnostics/lan-scene-time.dat": {
+      "bytes": 256264,
+      "sha256": "e409fec21e780d05886ffbe2ede523da904d6e639dabaa33899201778607a6a9"
+    },
+    "extracted/e2219-before-input-live/remote/mcp.json": {
+      "bytes": 323152,
+      "sha256": "7036afcf4cd54af46ccb1c2ebe6e35d4b90778f52124f44078b864487fcd972a"
+    },
+    "extracted/e2219-before-input-live/remote/UserData/Diagnostics/lan-scene-frames.tsv": {
+      "bytes": 26859,
+      "sha256": "f7d7e568a733b09a12260da4fe90670fe614827914ad88598ac4ca941501b290"
+    },
+    "extracted/e2219-before-input-live/remote/UserData/Diagnostics/lan-scene-time.dat": {
+      "bytes": 138860,
+      "sha256": "12d5a13ed0bf8a115869b5d1acc085cd4456469d61121fef54a069e0ab7d122f"
+    }
+  },
+  "sourceSha256": {
+    "elecpj/tools/lan-scene-oracle/observed-title-callers.cpp": "8c7745deac04c1b7823060fa9d38339713645e5f90792623e0a10741b52fce56",
+    "elecpj/tools/lan-scene-oracle/observed-title-callers.h": "ad67626e96aa150ca6aad8d1e6bb0b10a39a7a1d10f443188d3ddbccc031d5ad",
+    "elecpj/tools/lan-scene-oracle/observed-frames.cpp": "a02bdb34b0e8f6a0155a25f56e5f2067b4ebb85926806bf7b1ac24362eb0c769",
+    "elecpj/tools/lan-scene-oracle/CMakeLists.txt": "f8053c4b6ef5cfa1fa79f333587832dc427919a1ca2737645a0c29278331313c",
+    "elecpj/tools/capture-cpp-lan-callers.py": "64ae8cd2bc891888aac0fc72fb09da38b8320829720ddab17c15a0a1c88d534a"
+  },
+  "symbols": 19,
+  "files": {
+    "host-input.json": {
+      "bytes": 593,
+      "sha256": "5528b4c20d1b34720ca9feb7c48a5efc002f2de386c0a2a61626fc39914f3efb"
+    },
+    "host72.tsv": {
+      "bytes": 133,
+      "sha256": "191d4039c1e7afaba8103908c4de91051e02490630fb26ffb7a80679727867fc"
+    },
+    "peer-input.json": {
+      "bytes": 593,
+      "sha256": "450bf204f6467395f068dc96c8874c41b384f871f98047b73c07054deec44588"
+    },
+    "peer72.tsv": {
+      "bytes": 133,
+      "sha256": "105012d0614bf3191b515d78032d8a162dec48889c99c3fb77969551b25403d7"
+    },
+    "remote-input.json": {
+      "bytes": 592,
+      "sha256": "17e36ac5a76b6806129184e134b411460aa68cb99bc88e6421e6345323454699"
+    },
+    "remote72.tsv": {
+      "bytes": 239,
+      "sha256": "f3891d9f453bbd96c41699149db58b432173d7fc1f669ed59edf46dafc7f6846"
+    },
+    "symbols.tsv": {
+      "bytes": 1559,
+      "sha256": "d0f5bb82e8fa460a96a258637d336471e59f46ebceaec5ebe891c00776ce596d"
+    }
+  }
+}

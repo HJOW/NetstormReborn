@@ -1,0 +1,21 @@
+netstorm_title_symbols	1
+1c070	?RunClient@?A0x644e53db@@YAHV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$shared_ptr@VRawFileName@o@netstorm@@@3@V?$optional@Vpath@filesystem@std@@@3@@Z
+2f4e0	main
+44460	?ClientMilliseconds@client@netstorm@@YAIXZ
+5b470	?Run@Client@client@netstorm@@QEAAHXZ
+61d20	?WallSeconds@Client@client@netstorm@@QEBANXZ
+121690	?PollLanLobby@UberGump@client@netstorm@@AEAAXXZ
+121840	?PollMissionPackets@UberGump@client@netstorm@@QEAAXXZ
+44a4a0	?CompleteConnection@LocalTcpTransport@client@netstorm@@AEAA_NAEAUNode@123@@Z
+44cba0	?Notify@LocalTcpTransport@client@netstorm@@AEAAXAEAUNode@123@E@Z
+44cdb0	?Poll@LocalTcpTransport@client@netstorm@@QEAA_KXZ
+44d070	?ReceiveOne@LocalTcpTransport@client@netstorm@@AEAA_NAEAUNode@123@PEA_N@Z
+44d4b0	?ReceiveOne@LocalTcpTransport@client@netstorm@@QEAA?AUTransportPollResult@o@3@H@Z
+50eef0	?Poll@LanBattleLobby@client@netstorm@@QEAAXXZ
+512a10	?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Prepare@Impl@LanBattleLobby@client@netstorm@@QEAAXXZ@I$$V@std@@EEAAIXZ
+5c7c40	?Dispatch@RawPacketDispatch@o@netstorm@@QEBA_NAEAUPacketConnection@23@V?$span@$$CBE$0?0@std@@@Z
+5f1dd0	?DispatchFrame@LocalMissionTransport@zacket@netstorm@@QEAA_NAEAUPacketConnection@o@3@V?$span@$$CBE$0?0@std@@@Z
+803250	?DispatchPacketFrame@o@netstorm@@YA_NAEAVRawPacketDispatch@12@AEAUPacketConnection@12@V?$span@$$CBE$0?0@std@@AEBUPacketDispatchHooks@12@@Z
+904540	?__scrt_common_main_seh@@YAHXZ
+ffc000	outside_image
+end

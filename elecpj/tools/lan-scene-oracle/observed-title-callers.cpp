@@ -1,4 +1,4 @@
-// 첫 타이틀의 바쁜 대기를 기록하지 않고 정상 종료 뒤의 소수 호출만 원인 판정에 남긴다.
+// 제목 뒤 또는 선택 프레임의 소수 시각 호출만 실제 스택과 함께 원인 판정에 남긴다.
 #include "observed-title-callers.h"
 #include "platform/UserDataRoot.h"
 #include <windows.h>
@@ -13,6 +13,7 @@ namespace { // 한 프로세스의 진단 파일을 제품의 장기 소유권�
 class TitleCallers { // 새 격리 파일·최초 종료/관측 단계·실제 출력 수를 관리한다.
     std::ofstream file_;bool active_{},finished_{};std::uint32_t calls_{},target_{},limit_{}; // 진단 수명·선택 Native 상태와 명시 접두 호출 수다. limit0은 기존 전체 구간/128건 가드다.
     std::uint64_t frame_{}; // 선택한 실제 프레임 번호이며0은 해당 Native의 첫 프레임이다. 게임 프레임을 전진시키지 않는다.
+    std::uint32_t phase_{2}; // 기본2→1 입력 뒤 관측이며 명시0은 같은 프레임의 Capture 뒤→입력 직전2를 관측한다.
 public:
     // 생성만으로 파일은 열지 않고 첫 실제 타이틀 종료까지 기다린다.
     TitleCallers() {
@@ -31,16 +32,20 @@ public:
             if(!target_||!*value||*end||number<1||number>128)throw std::runtime_error("호출자 접두 관측 LIMIT에는 선택 Native 상태와1..128 정수가 필요합니다");
             limit_=static_cast<std::uint32_t>(number);
         }
+        if(const auto* value=std::getenv("NETSTORM_CALLERS_PHASE")) {
+            if(!target_||!frame_||(value[0]!='0'&&value[0]!='2')||value[1]!='\0')throw std::runtime_error("호출자 PHASE에는 선택 STATE/FRAME과0 또는2가 필요합니다");
+            phase_=static_cast<std::uint32_t>(value[0]-'0');
+        }
     }
     // 미완료 프로세스 종료를 정상 관측 마감으로 바꾸지 않는다.
     ~TitleCallers() { try { if(file_.is_open())file_.close(); } catch (...) { std::fputs("제목 호출자 파일 반납 실패\n",stderr); } }
     // 재생한 Intro나 같은 파일을 덮지 않고 최초 실제 제목의 꼬리만 연다.
     void Begin() { if(!target_)Open(); }
-    // 기본 제목 모드는 첫2에서 닫고, 선택 Native 모드는 해당 첫2에서 열어 같은1에서 닫는다.
+    // 제목은 첫2에서 닫는다. 선택 Native는 기본2→1 또는 명시한 같은 프레임0→2만 관측한다.
     void Boundary(std::uint32_t state,std::uint32_t phase,std::uint64_t frame) {
         if(!target_) { if(phase==2)End();return; }
-        if(phase==2&&state==target_&&(!frame_||frame_==frame))Open();
-        else if(phase==1)End();
+        if(phase==phase_&&state==target_&&(!frame_||frame_==frame))Open();
+        else if(phase==(phase_==0?2U:1U))End();
     }
     // 기존 호환 파일 형식을 유지한다. 선택 지점은 실행 인수와 별도 프레임 표로 식별한다.
     void Open() {

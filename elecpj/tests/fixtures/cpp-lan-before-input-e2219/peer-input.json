@@ -1,0 +1,30 @@
+{
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "method": "tools/call",
+    "params": {
+      "name": "netstorm_input",
+      "arguments": {
+        "actions": [
+          {
+            "op": "click",
+            "arg": "Join Local Battle"
+          }
+        ],
+        "wait_frames": 12,
+        "screenshot": false
+      }
+    }
+  },
+  "result": {
+    "content": [
+      {
+        "text": "{\"frame\":82,\"page\":\"lan\",\"phase\":\"1\",\"screen\":{\"height\":768,\"width\":1024}}",
+        "type": "text"
+      }
+    ],
+    "isError": false
+  },
+  "seconds": 1797178499.3906038
+}
