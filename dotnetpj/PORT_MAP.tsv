@@ -3035,3 +3035,5 @@ cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GameMenuInput.cs	8b3b
 cpppj/src/client/RawCampaignSession.h	Netstorm.Client/Host/HostSession.GameMenu.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
 cpppj/src/o/RawCarrierRegular.cpp	Netstorm.Core/Original/RawCarrierRegular.cs	d3767242feff49f4e7c9a1814168d8f6a6725b18	port
 cpppj/src/o/RawCarrierRegular.h	Netstorm.Core/Original/RawCarrierRegular.cs	d3767242feff49f4e7c9a1814168d8f6a6725b18	port
+cpppj/src/o/RawContentPreviewProcess.cpp	Netstorm.Core/Original/RawContentPreviewProcess.cs	2c79a9b8070f55b951ffe5c28c421ccefd706cf3	port
+cpppj/src/o/RawContentPreviewProcess.h	Netstorm.Core/Original/RawContentPreviewProcess.cs	2c79a9b8070f55b951ffe5c28c421ccefd706cf3	port

@@ -3,6 +3,8 @@
     <!-- 운반체 정기의 독립 원본 관측과 가상 표를 사본 없이 공유한다. -->
     <None Include="../../../cpppj/tests/fixtures/carrier-regular-x86.tsv" Link="X86/carrier-regular-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/carrier-regular-vtables.tsv" Link="X86/carrier-regular-vtables.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 내용물 미리보기 수명의 독립 원본 관측이다. -->
+    <None Include="../../../cpppj/tests/fixtures/content-preview-process-x86.tsv" Link="X86/content-preview-process-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <!-- Dude 정지/공간/도착/목록의 원문410입력을 사본 없이 공유한다. -->
