@@ -4782,7 +4782,7 @@ export class Netstorm {
 
     // 같은 앱/Client/시계가 살아 있을 때만 완료한 Poll 뒤쪽을 한 번 실행한다. 숨김/종료/모드 대기는 기존 프레임 정책을 따른다.
     _finishStateFrame(frame) {
-        if (this._stateFrame !== frame || this._root !== frame.root || this._loadGeneration !== frame.generation || this._gameClock !== frame.clock || this._clientLocal !== frame.local || this._canvas !== frame.canvas) {
+        if (this._stateFrame !== frame || this._root !== frame.root || this._loadGeneration !== frame.generation || this._gameClock !== frame.clock || this._clientLocal !== frame.local || this._canvas !== frame.canvas || (frame.stage === 'input' && this._campaignWorld !== frame.world)) {
             if (this._stateFrame === frame) this._stateFrame = null;
             frame.resolve(false); return;
         }
@@ -4791,7 +4791,7 @@ export class Netstorm {
         try {
             if (frame.failed) throw frame.error;
             if (typeof frame.handled !== 'boolean') throw new TypeError('비동기 호스트 프레임 경계의 실제 불리언 완료 필요');
-            const continuation = frame.stage === 'connection' ? this._onFrameAfterConnectionHealth(frame.now) : frame.stage === 'network' ? this._onFrameAfterNetworkPump(frame.now, frame.handled) : frame.stage === 'localState' ? this._onFrameAfterLocalStatePoll(frame.now) : this._onFrameAfterStatePoll(frame.now, frame.handled);
+            const continuation = frame.stage === 'input' ? this._onFrameAfterInput(frame.now) : frame.stage === 'connection' ? this._onFrameAfterConnectionHealth(frame.now) : frame.stage === 'network' ? this._onFrameAfterNetworkPump(frame.now, frame.handled) : frame.stage === 'localState' ? this._onFrameAfterLocalStatePoll(frame.now) : this._onFrameAfterStatePoll(frame.now, frame.handled);
             frame.resolve(continuation?.then ? continuation : true);
         } catch (error) { this._reportFrameError(error, frame.now); frame.resolve(false); }
     }
@@ -4803,7 +4803,7 @@ export class Netstorm {
         Promise.resolve(result).then((handled) => { frame.handled = handled; frame.ready = true; this._finishStateFrame(frame); }, (error) => { frame.error = error; frame.failed = true; frame.ready = true; this._finishStateFrame(frame); });
         this._finishStateFrame(frame); // Poll의 동기 접두가 이미 앱을 반납/교체했으면 기다림이나 그리기도 시작하지 않는다.
         if (this._stateFrame !== frame) return frame.promise;
-        try { this._render(now); this._startFrameLoop(); }
+        try { if (stage !== 'input') this._render(now); this._startFrameLoop(); } // 동기 C++ 입력의 OS 준비 중에는 기존 출력만 유지해 추가 Renderer/RNG를 실행하지 않는다.
         catch (error) { this._cancelStateFrame(); throw error; }
         return frame.promise;
     }
@@ -4826,7 +4826,7 @@ export class Netstorm {
         if (this._stateFrame) {
             const frame = this._stateFrame;
             this._finishStateFrame(frame);
-            if (this._stateFrame === frame) { this._render(this._frameSeconds * 1000); this._startFrameLoop(); }
+            if (this._stateFrame === frame) { if (frame.stage !== 'input') this._render(this._frameSeconds * 1000); this._startFrameLoop(); }
             else if (!frame.ready) this._startFrameLoop();
             return frame.promise;
         }
@@ -4918,6 +4918,16 @@ export class Netstorm {
         // 같은 입력 단계에서 호스트 모달이 큐를 맡으면 월드 입력으로 중복 전달하지 않는다.
         const hostInputHandled = this.platform.extensions.invoke('input.frame', () => false, this);
         if (!hostInputHandled && this._campaignDisplayActive()) this._runCampaignInputFrame();
+        const pendingInput = this.platform.extensions.invoke('input.pending', () => null, this);
+        if (pendingInput?.then) {
+            const owner = { root: this._root, generation: this._loadGeneration, clock: this._gameClock, local: this._clientLocal, canvas: this._canvas, world: this._campaignWorld }; // 실제 입력을 소비한 같은 앱/World만 준비 뒤 재개할 수 있다.
+            return this._waitForStateFrame(Promise.resolve(pendingInput).then(() => false), now, owner, 'input');
+        }
+        return this._onFrameAfterInput(now);
+    }
+
+    // 실제 입력의 비동기 MOD/OS 준비 뒤쪽이다. Capture·State Poll·Guide·입력을 다시 실행하지 않는다.
+    _onFrameAfterInput(now) {
         if (this._state === AppState.MAIN_MENU) {
             // 원본 UserInput 은 매 프레임 마우스 위치를 폴링해 Gump 에 알린다. 그래서 포인터가 멈춰 있어도 그 아래에 새로 열린 펼침 메뉴 행이 바로 강조된다
             // (cpppj 오라클 help-popup/options-popup 관측). 브라우저는 포인터가 움직일 때만 사건을 주므로 마지막 포인터 위치를 매 프레임 다시 알린다. (2026-11-07 WB02-H)

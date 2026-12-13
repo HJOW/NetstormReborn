@@ -39,7 +39,10 @@ test('실제 두 Client의 Host/Join 명단은 같은 HTML을 유지하며 ACK/d
     const a=scene(t,12345,'Host'),b=scene(t,56789,'Peer'),port=await chooseLobbyPort();
     for(const s of [a,b]){s.app._gameData.setInt('lanLobbyPort',port);s.app._gameData.set('lanServerAddress','127.0.0.1');open(s);} // 같은 제어 포트와 실제 다른 광고 게임 포트를 명시한다.
     a.app._clientGameplay.gameServerPort().value=6801;b.app._clientGameplay.gameServerPort().value=6802;
-    const aw=a.app._campaignWorld,bw=b.app._campaignWorld,players=a.app._clientPlayers.records().slice();choose(a,2);await shown(a);assert.deepEqual(a.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['5','6']);choose(b,3);
+    const aw=a.app._campaignWorld,bw=b.app._campaignWorld,players=a.app._clientPlayers.records().slice();choose(a,2);
+    const pending=a.app.platform.extensions.invoke('input.pending',()=>assert.fail('실제 LAN 입력 대기 미연결'),a.app); // 실제 MOD·보호 포트·Host 입력의 같은 완료를 빌린다.
+    assert.equal(pending,a.ui().pendingInput());assert.ok(pending?.then);await pending;assert.equal(a.app.platform.extensions.invoke('input.pending',()=>assert.fail('실제 LAN 입력 대기 미연결'),a.app),null);
+    await shown(a);assert.deepEqual(a.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['5','6']);choose(b,3);
     await untilLobby(()=>{a.poll();b.poll();return a.ui().current()?.participants().length===2&&b.ui().current()?.participants().length===2;});
     const dialog=a.app._mainMenu.dialog;a.poll();assert.equal(a.app._mainMenu.dialog,dialog);assert.match(dialog.content.styleText,/2\. Peer 127\.0\.0\.1:6802/u);assert.match(b.app._mainMenu.dialog.content.styleText,/Waiting for host/u);
     choose(a,5);assert.match(a.app._mainMenu.dialog.content.styleText,/Waiting for all players/u);assert.deepEqual(a.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['6']);assert.equal(a.ui().battleRequest(),null);await untilLobby(()=>{a.poll();b.poll();return a.ui().battleRequest()&&b.ui().battleRequest();});

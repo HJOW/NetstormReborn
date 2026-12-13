@@ -26,6 +26,27 @@ function scene(poll, fixed = false, networkPump = () => false) {
     return { app, local, events, document, source };
 }
 
+test('입력의 실제 LAN 준비는 같은 캡처/Guide/입력을 보존하고 Renderer 없이 완료 뒤쪽만 한 번 실행한다', async () => {
+    const device = deferred(), s = scene(() => false); let preparing = true;
+    s.app.platform.extensions.register('input.pending', () => preparing ? device.promise : null);
+    s.app._onFrameAfterConnectionHealth = () => s.events.push('후반');
+    const pending = s.app._onFrame(100); assert.equal(s.app._stateFrame.stage, 'input');
+    assert.equal(s.app._gameClock.time().number, 1); assert.ok(!s.events.includes('후반'));
+    s.app._onFrame(125); assert.equal(s.app._gameClock.time().number, 1);
+    assert.equal(s.events.filter(event => Array.isArray(event) && event[0] === '그리기').length, 0);
+    preparing = false; device.resolve(); assert.equal(await pending, true);
+    assert.equal(s.events.filter(event => event === 'Poll').length, 1); assert.equal(s.events.filter(event => event === 'Guide').length, 1);
+    assert.equal(s.events.filter(event => event === '입력').length, 1); assert.equal(s.events.filter(event => event === '후반').length, 1);
+});
+
+test('입력 준비 중 같은 World가 교체되면 완료한 이전 입력의 뒤쪽을 새 World에서 실행하지 않는다', async () => {
+    const device = deferred(), s = scene(() => false);
+    s.app.platform.extensions.register('input.pending', () => device.promise); s.app._onFrameAfterConnectionHealth = () => assert.fail('교체한 World의 이전 입력 재개');
+    const pending = s.app._onFrame(100); s.app._campaignWorld = {};
+    device.resolve(); assert.equal(await pending, false); assert.equal(s.app._gameClock.time().number, 1); assert.equal(s.app._stateFrame, null);
+    assert.equal(s.events.filter(event => event === 'Guide').length, 1); assert.equal(s.events.filter(event => event === '입력').length, 1);
+});
+
 // 같은 실제 Player/메타 전역의 큰 부모를 비동기 공통 실행기에 연결한다.
 test('실제 Raw 상태34→35 확정 뒤에만 같은 캡처 프레임의 패킷·Guide·입력을 한 번 실행한다', async () => {
     const device = deferred(), s = scene((app) => machine.pollAsync(() => assert.equal(app._clientLocal, s.local)).then(() => true));

@@ -69,6 +69,8 @@ export class NetstormLanLobbyUi {
     battleRequest(){return this.#requests.current();}
     // 현재 자기 TCP만 진단/집중 검사에 빌린다. 새 대기실을 만들지 않는다.
     current(){return this.#lobby;}
+    // 같은 입력이 시작한 MOD 고정/채널/Host·Join 완료만 빌린다. 조회로 새 준비를 시작하지 않는다.
+    pendingInput(){return this.#opening;}
     // 준비 중 취소의 늦은 TCP도 반납한 뒤 UI의 Client 참조를 놓는다.
     async dispose(){if(this.#disposed)return;this.close();this.#disposed=true;await Promise.all([...this.#preparing]);await Promise.all([...this.#closing]);this.#app=this.#local=this.#network=null;}
 }

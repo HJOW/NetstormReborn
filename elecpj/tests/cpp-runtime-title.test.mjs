@@ -76,7 +76,7 @@ test('실제 세 LAN 앱의 제목·Fort 연속 프레임·원래 이름 입력/
                 app._clientGuide.run(); tape.frameBoundary(2); assertBoundary(app, tape, client.frameTable.rows[10]);
                 assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._surfaceStorage.ownerMode.fort, true);
                 assert.equal(app._clientGameplay.world.editor, 0); assert.equal(app.platform.extensions.invoke('network.client', () => assert.fail('같은 LAN owner 미연결'), app), network);
-                const current = clients.find(value => value.app === app), ending = replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw });
+                const current = clients.find(value => value.app === app), ending = await replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw });
                 current.lastDraw = ending.lastDraw;
                 assert.equal(ending.waitQueries, 1); assert.equal(ending.sleepHints, 0); assert.equal(ending.rendered, true);
                 assert.ok(app.platform.extensions.invoke('input.dialog', () => assert.fail('정식 이름 입력 창 미연결'), app));
@@ -96,7 +96,7 @@ test('실제 세 LAN 앱의 제목·Fort 연속 프레임·원래 이름 입력/
                         Object.assign(app._input.pointer, { x: 480, y: 420, inside: true, buttons: 0 }); // 원래 MCP scriptPointer는 같은 확인 위치의 release 폴링을 보존한다.
                         app._clientInputQueue.push(InputCode.leftButton, 480, 420); app._clientInputQueue.push((InputCode.leftButton | InputCode.release) >>> 0, 480, 420);
                     }
-                    const ending = replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw }); current.lastDraw = ending.lastDraw;
+                    const ending = await replayCppRuntimeFortFrame(app, { lastDraw: current.lastDraw }); current.lastDraw = ending.lastDraw;
                     tape.frameBoundary(1); assertBoundary(app, tape, rows[at + 2]);
                     if (frame >= 42) {
                         const bytes = app._clientSubscriber.handle(), name = String.fromCharCode(...bytes.subarray(0, bytes.indexOf(0)));

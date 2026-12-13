@@ -15,12 +15,14 @@ export function replayCppRuntimeMenuFrame(app, { lastDraw = 0 } = {}) {
 }
 
 // 실제 입력 뒤 일반 Fort의 같은 생산/Gump/Kernel/자원/진단을 진행하고 원본 표시 장치에 넘긴다.
-export function replayCppRuntimeFortFrame(app, { lastDraw } = {}) {
+export async function replayCppRuntimeFortFrame(app, { lastDraw } = {}) {
     const world = app._campaignWorld;
     if (!world || !app._campaignDisplayActive() || !world.session().loaded || !app._surfaceStorage.ownerMode.fort || app._surfaceStorage.ownerMode.battle || !Number.isFinite(lastDraw)) throw new Error('C++ Fort 프레임의 실제 설치/표시 수명 누락');
     if (app.options.fixedFrameMs || app._gameData.readInt('frameQuality', 0).value) throw new Error('C++ Fort 프레임의 기본 OS 시각/기본 표시 계약');
     app._updateLongPress();
     if (!app.platform.extensions.invoke('input.frame', () => { throw new Error('C++ Fort의 실제 Editor 입력 제공자 누락'); }, app)) app._runCampaignInputFrame();
+    const inputWorld = app._campaignWorld, input = app.platform.extensions.invoke('input.pending', () => null, app);
+    if (input?.then) { await input; if (app._campaignWorld !== inputWorld) throw new Error('C++ Fort 입력 준비 중 실제 World 교체'); } // 같은 실제 OS 준비가 끝나기 전 감시/주변음/표시를 실행하지 않는다.
     pollNetstormMenuConnectionHealth(app);
     const pending = app.platform.extensions.invoke('battle.pollConnectionHealth', () => false, app);
     if (pending?.then) throw new Error('C++ 일반 Fort 프레임에서 비동기 전투 서버 인수 선택');
