@@ -3103,3 +3103,5 @@ cpppj/src/o/RawMissionOutcome.cpp	Netstorm.Core/Simulation/MissionOutcomeObjects
 cpppj/src/o/RawMissionOutcome.h	Netstorm.Core/Simulation/MissionOutcomeObjects.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
 cpppj/src/o/RawMissionOutcome.cpp	Netstorm.Core/Simulation/MissionOutcomeEvaluation.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
 cpppj/src/o/RawMissionOutcome.h	Netstorm.Core/Simulation/MissionOutcomeEvaluation.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
+cpppj/src/o/RawRegionOwner.cpp	Netstorm.Core/Original/RawRegionOwner.cs	cbafd5fec45c43063cc3467892685d261dd68c0b	port
+cpppj/src/o/RawRegionOwner.h	Netstorm.Core/Original/RawRegionOwner.cs	cbafd5fec45c43063cc3467892685d261dd68c0b	port
