@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "capture": "E2198",
+  "host": "HJOW-Athlon",
+  "roles": [
+    "host",
+    "peer",
+    "remote"
+  ],
+  "source": "extracted\\e2198-cpp-three-time-v2",
+  "exeSha256": "14944e9d4377530b96fb138daec7ae21086f01fcba08645aa14c71664d2de152",
+  "timeSummary": {
+    "host": {
+      "bytes": 253408,
+      "sha256": "2df56d71e3457dea2a4cf47598314f29d228f44157a0eaf9fbfef57066498b10",
+      "segments": 18099,
+      "calls": 1024367382
+    },
+    "peer": {
+      "bytes": 261836,
+      "sha256": "7c020424ecda3c3ee964b150f47360e2f81b398376b36532f733f2568e8a00f5",
+      "segments": 18701,
+      "calls": 961361667
+    },
+    "remote": {
+      "bytes": 165110,
+      "sha256": "787de92e584a1993648014dfbaa20ed424a90463bca2d61579b7b7055020ff46",
+      "segments": 11792,
+      "calls": 824360087
+    }
+  },
+  "sources": {
+    "elecpj/tools/lan-scene-oracle/observed-time.cpp": "bd2ffd4ee8d958371395560b9cd66b85ab29bf88de5fe086cf0cb45be0a29beb",
+    "elecpj/tools/lan-scene-oracle/CMakeLists.txt": "8cf61adee0ed069c07c02d60b0675f9ac35566515451cdf8733e58de16a65bea",
+    "cpppj/src/client/ClientTimeSource.cpp": "0b08c92ef8501ee9b510df961e00ab77cc2e3685b5344af64b6f4f4ca73062f9",
+    "extracted/e2198-time-scene-build/ClientTimeSourceScene.cpp": "451630ed82308e373a6799254a462b706b1717f7499f03cd5985cc65f676b8f3"
+  },
+  "files": {
+    "result.json": "054f7d03acc72717e6a97c9004b93a7b0cecc009f2639f616ef194373daadaba",
+    "host.begin.tsv.gz": "98ce90853ee3d523f85c7b95488e04025eeeceaa413ae7240168f56980bf5cfe",
+    "host.settled.tsv.gz": "46ea9a2f64c2c97c1fe1fbe7c3a28974dbd3aade345689d851c4984e96e61465",
+    "host.fort": "aaaf04c01d17a2d5357a79e64f1c3ff9cd3b36eb69286448bb0966706a58f0cb",
+    "host.state.dat": "42045df65869421763142055e86fbce2b1aaf224e0f99e4ff7a940fbdf6278a1",
+    "host.options.cfg": "d163666febb8c9110423b9323e87f8be34adc3eeb168eabc1d3bc9ce56f6a643",
+    "host.dat": "eadb107b59a1bcfe2c34d45764083c3dc9dc396d4d3c4ee37705cf4ea3a799ce",
+    "host.time.dat.gz": "fb8a9f2a0f2c2f7a7e3665a42269a354f8b2c3003c7d5e09656a37f1de9cc818",
+    "peer.begin.tsv.gz": "be0208e9d8950ca5fb086457e7125e8495dac6cccdb326304eb656bd7b1f7d22",
+    "peer.settled.tsv.gz": "9fc2e72f3557e3acf31c8d42592ca0f4ae1057b1fde0477d9e7bc775df46542f",
+    "peer.fort": "7055ed51f7823e05a20d57f9a93c001470cf9b4c2edb879be038d0a66f690ee1",
+    "peer.state.dat": "a20c4153f5a09356539a9d2a3367012ccb8682135f4499dce4e6e6ab0b570131",
+    "peer.options.cfg": "51cd44125126b1ad0476fab1d1e702affb2f004321f25cf117f7c959df75e516",
+    "peer.dat": "fcecaef5d7aab97ed2672a0315777fc8f6790afd813b75405604b19e1049b1ed",
+    "peer.time.dat.gz": "54d6cfa7905cc17c0e8d90766028e8ff5a2e21fe7f745252372d3430a907cbed",
+    "remote.begin.tsv.gz": "1e01a4c192efc023867b4e560300db9a2007cd512b2acb7723e66876051674bb",
+    "remote.settled.tsv.gz": "b7cdeb060049619ed6ec5b648c1fb5fff1fad34f1948f3f36a117948a70828a0",
+    "remote.fort": "c630be868dbf58c338794661d885f43b8c0597ef1aa14421e0b17b8f0463732b",
+    "remote.state.dat": "72abad89f3bcc0a1b9dddce8da62670fe598841677254d62fe868f1d1b2833c7",
+    "remote.options.cfg": "7d0d6b89b498163658479ebf80743748b741b6ba6e5b6b18ee5f9ca29d25b467",
+    "remote.dat": "6fcc4d05242592a78f80cf6c4e72aaf126397d83cf7166df11170642e6132137",
+    "remote.time.dat.gz": "ad59533a9d921bed576282a1cf80020ce6dd5a9f51f250baa02de9f564e688f8"
+  }
+}

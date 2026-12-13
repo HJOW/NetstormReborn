@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { parseSessionDump } from '../../webpj/tools/session-dump-compare.mjs';
 import { parseCppPacketRecords, nativeBeginPackets } from './cpp-packet-records.mjs';
+import { parseCppTimeTape } from './cpp-time-tape.mjs'; // 선택된 같은 실행의 시각 호출도 정상 마감까지 검증한다.
 
 // 압축 전후의 원래 바이트를 식별한다.
 export function replayInputHash(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
@@ -13,7 +14,7 @@ export function replayInputHash(bytes) { return createHash('sha256').update(byte
 // 선언된 단일 실행만 읽고 반환 사본의 변경이 fixture 파일에 영향을 주지 않게 한다.
 export function readCppLanReplayInput(folder) {
     const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'manifest.json'), 'utf8'));
-    if (manifest.format !== 1 || manifest.capture !== 'E2194' || manifest.roles?.join(',') !== 'host,peer,remote') throw new Error('C++ 재생 입력 실행 선언 오류');
+    if (manifest.format !== 1 || !/^E[1-9][0-9]*$/u.test(manifest.capture) || manifest.roles?.join(',') !== 'host,peer,remote') throw new Error('C++ 재생 입력 실행 선언 오류');
     // 파일명은 fixture 바로 아래만 허용하고 실제 전체 해시를 매번 검증한다.
     const read = name => {
         if (path.basename(name) !== name || !/^[a-z0-9.-]+$/u.test(name)) throw new Error('C++ 재생 입력 파일명 오류');
@@ -41,10 +42,12 @@ export function readCppLanReplayInput(folder) {
         }
         const fort = read(role + '.fort'), checkpoint = read(role + '.state.dat'), options = read(role + '.options.cfg');
         if (fort[0] !== 0x46 || checkpoint.length !== 976) throw new Error('C++ 재생 입력 Fort·checkpoint 형식 오류');
-        return { role, owner: index + 1, packets, begin: begin[0], snapshots, fort, checkpoint, options };
+        const timeName = role + '.time.dat.gz', timeTape = Object.hasOwn(manifest.files, timeName) ? gunzipSync(read(timeName)) : null; // 시각 기록이 없는 옛 관측은 없는 그대로 유지한다.
+        if (timeTape) parseCppTimeTape(timeTape);
+        return { role, owner: index + 1, packets, begin: begin[0], snapshots, fort, checkpoint, options, timeTape };
     });
     const sent = nativeBeginPackets(clients[0].packets).filter(row => row.outgoing);
     if (sent.length !== 3 || clients.some(client => sent.filter(row => row.owner === client.owner && row.packet === client.begin.packet).length !== 1)) throw new Error('C++ 재생 입력의 호스트/수신 LoginBegin 불일치');
     // 패킷의 프레임 사이에는 원래 프레임 시각·입력 사건이 없으므로 전체 시계 재생 완료로 간주하지 않는다.
-    return { manifest, result, clients, frameScheduleAvailable: false };
+    return { manifest, result, clients, clockTapeAvailable: clients.every(client => client.timeTape !== null), frameScheduleAvailable: false };
 }
