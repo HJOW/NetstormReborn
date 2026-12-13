@@ -198,7 +198,7 @@ public sealed class HostMissionTransitionTests
     /// 사용법은 실제 메뉴 입력 분배 뒤 프레임 입력만 호출한다. 원문 `UberGump::LoadMissionWorld`의 10.78 분기 중
     /// 요청 확인·next7→current7 확정·State7 앞부분·이전 Session 부재 관문·월드 본체 설치와 단계 3 Start의
     /// 개시·로딩 공개·순번 전진을 실제 Game 장치로 확인한다. BC1Menu에는 "init" 안내 섹션이 없어 TellGlobal이
-    /// 조용히 넘어가 같은 프레임에 Start까지 돈다. 단계 4의 실제 프레임은 R6에서 잇는다.
+    /// 조용히 넘어가 같은 프레임에 Start와 단계 4의 실제 프레임까지 돈다.
     /// </remarks>
     [Fact]
     public void RealFrameConsumesLoadMissionFortThroughState7Parent()
@@ -226,9 +226,8 @@ public sealed class HostMissionTransitionTests
         Assert.True(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
         // 셋째 프레임: 전환을 다음 루프에 소비해 next7을 확정하고 State7 앞부분 뒤 월드 본체를 설치한다.
         // 이어서 단계 2 TellGlobal("init" 섹션이 없어 조용히 넘김)과 단계 3 Start가 같은 프레임에 돌고,
-        // 단계 4의 실제 프레임은 R6에서 이으므로 명시 실패로 끝난다.
-        var staged = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", staged.InnerException?.Message ?? "");
+        // 단계 4의 실제 프레임도 예외 없이 진행한다.
+        scene.Frame();
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span));
         Assert.False(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
@@ -326,9 +325,8 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        // 셋째 프레임은 설치·Start까지 돌고 단계 4에서 멈춘다. 세션은 살아 있다.
-        var staged = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", staged.InnerException?.Message ?? "");
+        // 셋째 프레임에서 설치·Start와 단계 4를 진행한 세션을 검사한다.
+        scene.Frame();
         var session = (HostSession)Raw("_missionSession")!;
         var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
         for (int region = 0; region < 9; region++)
@@ -371,8 +369,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         object? first = Raw("_missionSession");
         Assert.NotNull(first);
         Assert.Equal(2, AdditionalPairs());
@@ -385,8 +382,7 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(2, AdditionalPairs());
         Assert.Same(first, Raw("_missionSession"));
         // 다음 루프 설치: 정리가 이전 Runtime·미니맵 대여를 반납하고 새 세션에 결속한다.
-        var installedAgain = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installedAgain.InnerException?.Message ?? "");
+        scene.Frame();
         object? second = Raw("_missionSession");
         Assert.NotNull(second);
         Assert.NotSame(first, second);
@@ -412,8 +408,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
         // H-3a 설치는 Load9(아홉 하위 단계)를 타지 않으므로 완전 적재 표시는 거짓이다(모듈 준비·로그인 완료와 구별).
         Assert.False(session.NativeLoaded);
@@ -459,8 +454,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         uint after = menu.Tree.Create.Entries[0];
         Assert.NotEqual(before, after);
         Assert.IsType<UberRootNode>(menu.Tree.Node(after));
@@ -495,8 +489,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
         var collected = session.CollectWorldDrawing(new(0, 0, 1024, 768));
         Assert.NotEmpty(collected.Entries);
@@ -533,8 +526,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
         var menu = (HostMainMenu)typeof(ClientHostGame).GetField("_mainMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         var burning = Assert.IsType<HostMissionBurning>(Raw("_missionBurning"));
@@ -593,8 +585,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
         var runtime = Assert.IsType<HostMissionRuntime>(Raw("_missionRuntime"));
 
@@ -629,8 +620,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
         Assert.True(session.HasCampaignTransport);
 
@@ -669,8 +659,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
         var local = (ClientLocalStateGlobals)typeof(ClientHostGame).GetField("_localState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
 
@@ -722,8 +711,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
         Assert.Equal(8u, session.LocalConnectionPhase);
         session.ConnectMissionFortLogin(new byte[20], 6799u);
@@ -770,8 +758,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
 
         // 설치 직후(단계 8·미완료 적재)는 Ready 전이므로 부착 없이 거짓으로 돌아간다
@@ -800,8 +787,7 @@ public sealed class HostMissionTransitionTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
         Assert.False(game.TryFinishOwnedNativeMissionWorldLoad());
 

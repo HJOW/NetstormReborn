@@ -63,7 +63,18 @@ public sealed partial class ClientHostGame
             GuideTell = name => ShowNativeMissionSection(script, name) != 0,
             OutcomeTell = name => ShowNativeMissionSection(script, name) != 0,
             OutcomeBlocked = () => (_mainMenu ?? throw new InvalidOperationException("미션 사건 모달 트리 없음")).Tree.LifeState.CurrentDialog != 0 ? 1u : 0u,
-            CloseTransient = CloseNativeGuidePopups
+            CloseTransient = CloseNativeGuidePopups,
+            Selected = () => _gameplay.Selection.Selected.Value,
+            ResetSelection = () =>
+            {
+                if (!session.HasActiveSelection) _ = EnsureNativeUserSelection(session, _surfaceGlobals.Storage.Types, _surfaceGlobals.Storage);
+                _ = session.SelectViaActiveSelection(0, 0, 0); _menuDirty = true;
+            },
+            ClearSelection = () =>
+            {
+                if (!session.HasActiveSelection) _ = EnsureNativeUserSelection(session, _surfaceGlobals.Storage.Types, _surfaceGlobals.Storage);
+                NativeUserSelection.Clear(); _menuDirty = true;
+            }
         });
         _nativeTutorialSession = session; _nativeTutorialRuntime = runtime; _nativeTutorialFrame = frame;
     }

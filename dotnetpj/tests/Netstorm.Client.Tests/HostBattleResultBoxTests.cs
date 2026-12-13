@@ -198,8 +198,7 @@ public sealed class HostBattleResultBoxTests
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();
         scene.Frame();
-        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        scene.Frame();
         Assert.NotNull(Raw("_missionSession"));
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span));
         // 3) 이탈 정리: 전투 중 중단은 같은 상자에 3을 쓰고 다음 6을 예약한다.
