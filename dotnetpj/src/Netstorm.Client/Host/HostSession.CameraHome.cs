@@ -62,15 +62,16 @@ public sealed partial class HostSession
     /// <param name="sid">선택된 현재 실제 객체 번호다. 0은 아무 작업도 하지 않는다.</param>
     /// <param name="width">현재 논리 화면 폭이다.</param>
     /// <param name="height">현재 논리 화면 높이다.</param>
-    public void CenterMenuObject(uint sid, int width, int height)
+    /// <param name="commit">같은 현재 카메라와 변경된 월드 뷰를 적용한다.</param>
+    public void CenterMenuObject(uint sid, int width, int height, Action commit)
     {
         if (sid == 0) return;
-        RequireWorldEffectLifetime();
+        ArgumentNullException.ThrowIfNull(commit); RequireWorldEffectLifetime();
         if (sid > ushort.MaxValue || sid >= Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(sid), "메뉴 카메라의 실제 SID 범위 오류");
         var storage = _surfaceStorage ?? throw new InvalidOperationException("메뉴 카메라의 실제 표면 없음");
         var state = new CameraHomeState { Width = width, Height = height };
         new RawCameraHome(Pool, storage.Types, state,
-            (x, y) => Gameplay.Camera.CenterImmediately(x, y, width, height, CameraWorldRedraw, LocalState.MetaRebuild, CommitCameraNow), new()
+            (x, y) => Gameplay.Camera.CenterImmediately(x, y, width, height, CameraWorldRedraw, LocalState.MetaRebuild, commit), new()
         {
             SuppressionDepth = () => _islandLoadingDepth.Value, SetSuppressionDepth = SetWorldLoadingDepth,
             ContentPreview = target => RawSquidSelection.StartContentPreview(Pool, target, _islandLoadingDepth.Value,
@@ -83,10 +84,11 @@ public sealed partial class HostSession
     /// <param name="owner">조회할 실제 소유자다.</param>
     /// <param name="width">현재 논리 화면 폭이다.</param>
     /// <param name="height">현재 논리 화면 높이다.</param>
-    public void ViewMenuPriest(uint owner, int width, int height)
+    /// <param name="commit">같은 현재 카메라와 변경된 월드 뷰를 적용한다.</param>
+    public void ViewMenuPriest(uint owner, int width, int height, Action commit)
     {
         uint sid = FindPriestParticipation(owner);
-        if (sid != 0) CenterMenuObject(sid, width, height);
+        if (sid != 0) CenterMenuObject(sid, width, height, commit);
     }
 
 }

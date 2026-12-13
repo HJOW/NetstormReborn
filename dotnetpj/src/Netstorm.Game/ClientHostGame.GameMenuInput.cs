@@ -63,10 +63,35 @@ public sealed partial class ClientHostGame
         LocalOwner = () => _gameplay.Player.BattleOwner,
         Player = owner => owner < 9 ? (_missionSession ?? throw new InvalidOperationException("보기 명령의 실제 Session 없음")).PlayerRecords.AsMemory(checked((int)owner * 180), 180)
             : throw new ArgumentOutOfRangeException(nameof(owner), "보기 명령의 현재 Player 범위 오류"),
-        CenterObject = sid => (_missionSession ?? throw new InvalidOperationException("보기 명령의 실제 Session 없음")).CenterMenuObject(sid, _driver.Screen.Width, _driver.Screen.Height),
-        ViewPriest = owner => (_missionSession ?? throw new InvalidOperationException("사제 보기 명령의 실제 Session 없음")).ViewMenuPriest(owner, _driver.Screen.Width, _driver.Screen.Height),
+        CenterObject = CenterNativeGameMenuObject,
+        ViewPriest = ViewNativeGameMenuPriest,
         Assertion = line => _surfaceGlobals.Storage.AssertDisplay("local player", @"\Ns\O\Uber.cpp", line)
     });
+
+    /// <summary>현재 SID를 같은 Session의 즉시 카메라와 월드 뷰로 전달한다.</summary>
+    private void CenterNativeGameMenuObject(uint sid)
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("보기 명령의 실제 Session 없음");
+        session.CenterMenuObject(sid, _driver.Screen.Width, _driver.Screen.Height, () => CommitNativeGameMenuCamera(session));
+    }
+
+    /// <summary>현재 사제 참여 대상을 같은 Session의 즉시 카메라와 월드 뷰로 전달한다.</summary>
+    private void ViewNativeGameMenuPriest(uint owner)
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("사제 보기 명령의 실제 Session 없음");
+        session.ViewMenuPriest(owner, _driver.Screen.Width, _driver.Screen.Height, () => CommitNativeGameMenuCamera(session));
+    }
+
+    /// <summary>실제 지도 영역으로 즉시 적용하고 변경된 뷰를 표면·효과·음향에 전파한다.</summary>
+    private void CommitNativeGameMenuCamera(HostSession session)
+    {
+        var view = _gameplay.Camera.RendererView; int beforeX = view.Pixels[0], beforeY = view.Pixels[1]; uint beforeZoom = view.Zoom;
+        ConfigureMissionCameraViewport(session); session.CommitCameraNow();
+        if (beforeX != view.Pixels[0] || beforeY != view.Pixels[1] || beforeZoom != view.Zoom)
+        {
+            PublishNativeCameraWorldView(session); _menuDirty = true;
+        }
+    }
 
     /// <summary>현재 월드의 ESC 문자 사건을 실제 선택·커서·메뉴에 전달한다.</summary>
     /// <param name="input">일반 Gump와 명령 뒤 남은 실제 입력이다.</param>
