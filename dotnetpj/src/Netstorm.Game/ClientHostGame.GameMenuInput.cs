@@ -41,6 +41,18 @@ public sealed partial class ClientHostGame
         MuteSound = () => NativeStateAudio.PushMute(), ResumeSound = () => NativeStateAudio.PopMute()
     });
 
+    /// <summary>종료 요청을 같은 현재 모드의 확인창과 실제 입력 큐에 전달한다.</summary>
+    /// <param name="input">현재 일반 입력 사건이다.</param>
+    /// <returns>종료 요청을 소비했으면 참이다.</returns>
+    public bool DispatchNativeGameQuitRequest(InputEvent input) => GameMenuQuitRequest.Dispatch(input, new GameMenuQuitRequestHooks
+    {
+        Editor = () => _gameplay.World.Editor,
+        Fort = () => _surfaceGlobals.Storage.OwnerMode.Fort ? 1u : 0u,
+        Challenge = () => _surfaceGlobals.Storage.OwnerMode.Challenge ? 1u : 0u,
+        Tell = target => (_menuInput ?? throw new InvalidOperationException("종료 요청의 실제 Tell 미연결")).ShowTell(target),
+        Queue = (code, first, second) => _driver.Input.PushCommand(code, first, second)
+    });
+
     /// <summary>현재 월드의 ESC 문자 사건을 실제 선택·커서·메뉴에 전달한다.</summary>
     /// <param name="input">일반 Gump와 명령 뒤 남은 실제 입력이다.</param>
     /// <returns>월드 ESC가 소비했으면 참이다.</returns>

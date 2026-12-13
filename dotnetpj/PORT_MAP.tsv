@@ -2605,6 +2605,7 @@ cpppj/src/client/SpecialPointerTrace.h	Netstorm.Client/Input/SpecialPointerTrace
 cpppj/src/client/ObjectOwnerCommands.cpp	Netstorm.Client/Input/ObjectOwnerCommands.cs	ea21e0e8a2e79db0e2ca5424bd053c65d8c8e4ad	port
 cpppj/src/client/ObjectOwnerCommands.h	Netstorm.Client/Input/ObjectOwnerCommands.cs	ea21e0e8a2e79db0e2ca5424bd053c65d8c8e4ad	port
 cpppj/src/client/UserInput.cpp	Netstorm.Client/Input/CameraArrowInput.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	L1
+cpppj/src/client/GameMenuActions.cpp	Netstorm.Client/Input/GameMenuQuitRequest.cs	8409894332724caef005db97a049499f912f98cb	L1
 cpppj/src/client/GameMenuActions.cpp	Netstorm.Client/Input/GameMenuPause.cs	8409894332724caef005db97a049499f912f98cb	L1
 cpppj/src/client/GameMenuActions.h	Netstorm.Client/Input/GameMenuPause.cs	8409894332724caef005db97a049499f912f98cb	L1
 cpppj/src/client/GameMenuCommands.cpp	Netstorm.Client/Input/GameMenuCommands.cs	8defb347c7c894599f1c9ebf1ad7d55c98f35df0	port

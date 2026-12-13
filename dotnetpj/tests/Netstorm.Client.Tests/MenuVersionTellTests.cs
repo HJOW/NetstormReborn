@@ -174,4 +174,18 @@ public sealed class MenuVersionTellTests
         Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x260000u, 0, 0)));
         Assert.Equal(2, calls);
     }
+
+    /// <summary>미션 종료 요청은 실제 Tell 확인창을 열고 즉시 종료 명령을 예약하지 않는다.</summary>
+    [Fact]
+    public void QuitRequestOpensActualConfirmation()
+    {
+        using var scene = new Scene();
+        scene.MenuInput.GameQuitRequest = input => GameMenuQuitRequest.Dispatch(input, new()
+        {
+            Editor = () => 0, Fort = () => 0, Challenge = () => 0,
+            Tell = scene.MenuInput.ShowTell, Queue = scene.Queue.PushCommand
+        });
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x02000094u, 0, 0)));
+        Assert.True(scene.Html.State.Instances > 0); Assert.True(scene.Queue.Empty);
+    }
 }

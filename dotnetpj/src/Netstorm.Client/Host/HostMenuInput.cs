@@ -104,6 +104,8 @@ public sealed class HostMenuInput
     public Action? GamePlayerList { get; set; }
     /// <summary>정지 명령을 현재 월드·시계·음향 장치에 전달한다.</summary>
     public Func<InputEvent, bool>? GamePauseCommand { get; set; }
+    /// <summary>종료 요청을 현재 모드의 확인창 또는 종료 예약으로 전달한다.</summary>
+    public Func<InputEvent, bool>? GameQuitRequest { get; set; }
     /// <summary>방향키의 현재 세계·UI 우선순위를 공통 Gump 라우팅 전에 선택한다.</summary>
     public Func<InputEvent, CameraArrowRouting>? GameCameraArrow { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
@@ -293,6 +295,7 @@ public sealed class HostMenuInput
             if (!released && input.Y != 0) _factory.ApplyConfig(_strings.Resolve(unchecked((uint)input.Y)));
             if (!released) _changed(); return false;
         }
+        if (GameQuitRequest?.Invoke(input) == true) { _changed(); return false; }
         if (code == 0x02000094) { if (!released) _queue.PushCommand(0x02000001, 0, 99); return false; }
         if (code == 0x02000001) { if (!released && input.Y != 99) throw new InvalidOperationException("종료 명령 인자 오류"); return !released; }
         if (GameEscape?.Invoke(input) == true) { _changed(); return false; }
