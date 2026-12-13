@@ -1,3 +1,5 @@
+using Netstorm.Core.Original;
+
 namespace Netstorm.Core.Simulation;
 
 /// <summary>
@@ -6,14 +8,24 @@ namespace Netstorm.Core.Simulation;
 /// </summary>
 public sealed class TutorialOneState
 {
+    /// <summary>독립 판정에 쓰는 기본 소유자다.</summary>
+    private uint _localPlayer = 1;
+    /// <summary>독립 판정에 쓰는 기본 SP 조회 허용 값이다.</summary>
+    private uint _battleShown;
     /// <summary>현재 단계 글자(전역 005ca8e8, 'A'~'F')를 돌려주는 조회. 미션 게이트와 같은 저장소를 읽는다.</summary>
     public Func<int>? Stage { get; init; }
 
     /// <summary>현재 로컬 플레이어 번호(00540c70). 신전 조회·SP 조회·간헐천 연결 비교에 쓴다.</summary>
-    public uint LocalPlayer { get; set; } = 1;
+    public uint LocalPlayer { get => CurrentLocalPlayer?.Invoke() ?? _localPlayer; set => _localPlayer = value; }
+
+    /// <summary>연결된 실제 세션의 현재 소유자를 읽는다. 독립 검사는 생략한다.</summary>
+    public Func<uint>? CurrentLocalPlayer { get; init; }
 
     /// <summary>SP 조회 허용 전역(00595344). 0이면 단계 E·F 의 SP 조건을 보지 않는다.</summary>
-    public uint BattleShown { get; set; }
+    public uint BattleShown { get => CurrentBattleShown?.Invoke() ?? _battleShown; set => _battleShown = value; }
+
+    /// <summary>연결된 실제 세션의 현재 SP 조회 허용을 읽는다. 독립 검사는 생략한다.</summary>
+    public Func<uint>? CurrentBattleShown { get; init; }
 
     /// <summary>F4(섬으로 복귀) 명령 토큰(005429ac). 단계 A 가 현재 사건의 하위 26비트와 비교한다.</summary>
     public uint HomeCommand { get; set; }
@@ -52,11 +64,36 @@ public sealed class TutorialOneHooks
 /// </summary>
 public sealed class RecentGeyserList
 {
-    /// <summary>미리 확보한 항목 배열(개수보다 길 수 있다).</summary>
+    /// <summary>실제 표면 목록이다. 독립 검사는 사용하지 않는다.</summary>
+    private readonly RawPostPopList? _current;
+    /// <summary>독립 목록의 현재 개수다.</summary>
+    private uint _count;
+
+    /// <summary>독립 시험 목록을 만든다.</summary>
+    public RecentGeyserList() { }
+    /// <summary>실제 표면의 현재 목록을 복사 없이 빌린다.</summary>
+    /// <param name="current">월드가 보유하는 최근 간헐천 목록이다.</param>
+    public RecentGeyserList(RawPostPopList current) => _current = current ?? throw new ArgumentNullException(nameof(current));
+
+    /// <summary>독립 입력이 소유하는 항목 목록이다.</summary>
     public List<uint> Entries { get; } = [];
 
     /// <summary>현재 유효한 항목 수(부호 있는 DWORD 로 해석한다).</summary>
-    public uint Count { get; set; }
+    public uint Count { get => _current?.Count ?? _count; set { if (_current is null) _count = value; else _current.Count = value; } }
+
+    /// <summary>현재 실제 배열이나 독립 목록에서 지정 항목을 읽는다.</summary>
+    /// <param name="index">원본이 현재 개수와 비교한 항목 인덱스다.</param>
+    public uint At(int index)
+    {
+        if (_current is not null)
+        {
+            Span<uint> entries = _current.Storage;
+            if ((uint)index >= (uint)entries.Length) throw new InvalidDataException("튜토리얼 1 의 간헐천 목록이 물리 범위를 벗어났습니다.");
+            return entries[index];
+        }
+        if ((uint)index >= (uint)Entries.Count) throw new InvalidDataException("튜토리얼 1 의 간헐천 목록이 물리 범위를 벗어났습니다.");
+        return Entries[index];
+    }
 }
 
 /// <summary>
@@ -154,8 +191,7 @@ public sealed class TutorialOne
                 // 매 반복마다 현재 부호 있는 개수를 다시 읽고 일치하는 모든 항목에 Advance 를 요청한다.
                 for (int index = 0; index < unchecked((int)_geysers.Count); index++)
                 {
-                    if (index >= _geysers.Entries.Count) throw new InvalidDataException("튜토리얼 1 의 간헐천 목록이 물리 범위를 벗어났습니다.");
-                    if (_hooks.GraphFor!(_geysers.Entries[index]) == graph) _hooks.Advance!();
+                    if (_hooks.GraphFor!(_geysers.At(index)) == graph) _hooks.Advance!();
                 }
                 break;
             }
