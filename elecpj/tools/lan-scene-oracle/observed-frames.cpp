@@ -13,6 +13,10 @@
 #include "observed-title-callers.h" // 제목 후반의 소수 시각 호출을 첫 입력 관측에서 마감한다.
 #endif
 
+#ifdef LAN_SCENE_CRT_CLOCK
+#include "observed-crt-clock.h" // 같은 프레임 위치만 별도 CRT 기록기와 공유한다.
+#endif
+
 namespace netstorm::client { // 이 검사 실행본의 시각 관측과 같은 순서/수명을 사용한다.
 std::uint64_t RecordObservedFrameBoundary(std::uint32_t phase); // 실제 경계를 기록하고 전체 호출 순번을 반환한다.
 #ifdef LAN_SCENE_SOCKETS
@@ -41,6 +45,9 @@ public:
         const auto offset=RecordObservedFrameBoundary(phase); // 이 읽기 경계를 시각 기록의 정확한 위치에 연결한다.
 #ifdef LAN_SCENE_SOCKETS
         SetObservedSocketFrame(time.number,phase); // 같은 캡처/입력/종료 위치이며 시계·게임 결과를 수정하지 않는다.
+#endif
+#ifdef LAN_SCENE_CRT_CLOCK
+        SetObservedCrtClockFrame(time.number,phase); // 추가 시각/게임 상태 쓰기 없이 현재 위치만 공유한다.
 #endif
         const auto state=local->State(); // 다섯 블록의 복제 대신 실제 현재 블록 참조를 읽는다.
         file_<<phase<<'\t'<<offset<<'\t'<<time.number<<'\t'<<std::bit_cast<std::uint64_t>(time.game)<<'\t'<<std::bit_cast<std::uint64_t>(time.wall)<<'\t'<<std::bit_cast<std::uint64_t>(time.delta)<<'\t'<<random.Game().State()<<'\t'<<random.CrtState()<<'\t'<<local->GameTicks()<<'\t'<<state.current[0]<<'\t'<<state.phase[0]<<'\n';

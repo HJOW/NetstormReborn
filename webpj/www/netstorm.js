@@ -4963,7 +4963,7 @@ export class Netstorm {
         else if (this._state === AppState.MAIN_MENU && this._campaignWorld && !this._campaignWorld.session().connectionCallbackActive()) {
             this.platform.extensions.invoke('battle.idleWaiting', () => false, this); this._campaignWorld.runBattleResources();
             // 일반 LAN은 로그인 대기에도 자원 프레임 뒤 실제 재접속 저장 기한을 갱신한다. 웹 기본 장치는 효과가 없다.
-            if(this._surfaceStorage.ownerMode.battle)this.platform.extensions.invoke('battle.pollReconnectSave', () => false, this);
+            if(this._surfaceStorage?.ownerMode.battle)this.platform.extensions.invoke('battle.pollReconnectSave', () => false, this);
         }
         else if (this._state === AppState.MAIN_MENU && !this._campaignWorld) runNetstormMenuKernelFrame(this);
         this._syncDialogToMapView();

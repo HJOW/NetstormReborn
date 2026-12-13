@@ -3307,3 +3307,6 @@ elecpj/tests/fixtures/cpp-lan-before-input-e2219/** -text whitespace=-blank-at-e
 elecpj/tests/fixtures/cpp-lan-socket-input-e2226/** -text
 # 부팅 전 후보 설정/CLI·환경·불변 확인을 포함한 새 실제 실행의 원문 해시를 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2229/** -text
+
+# CRT clock을 게임 시각과 별도로 보존한 새 실행 원문 해시를 유지한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2233/** -text

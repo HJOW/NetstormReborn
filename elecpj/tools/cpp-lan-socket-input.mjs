@@ -5,6 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import {readCppLanReplayInput,replayInputHash} from './cpp-lan-replay-input.mjs';
 import {parseCppLanActions} from './cpp-lan-action-input.mjs';
 import {parseCppSocketTable} from './cpp-socket-table.mjs';
+import {parseCppCrtClockTable} from './cpp-crt-clock-table.mjs'; // CRT 반환은 게임 시각/IO와 별도 입력으로 검증한다.
 import {parseCppStartupConfig} from './cpp-startup-config.mjs'; // 새 관측만 부팅 전 실제 입력을 독립 검증한다.
 
 // 새 관측의 실제 IO를 이전 Canonical 입력과 혼합하지 않고 독립 실행으로 반환한다.
@@ -19,7 +20,10 @@ export function readCppLanSocketInput(folder){
         const startupName=role+'.startup.json',startup=Object.hasOwn(manifest.files,startupName)?parseCppStartupConfig(read(startupName).toString('utf8'),name=>read(role+'.'+name)):null;
         if(manifest.capture!=='E2226'&&!startup)throw new Error('C++ 새 소켓 입력의 부팅 원문 누락');
         if(startup&&(Number(startup.values.registeredSubId)!==0x610001+client.owner-1||Number(startup.values.lanLobbyPort)!==replay.result.ports[0]||Number(startup.values.gameServerPort)!==replay.result.ports[client.owner]||startup.values.lastMultiplayerFort!==['SceneHost','ScenePeer','SceneRemote'][client.owner-1]))throw new Error('C++ 부팅 입력과 같은 역할/포트 불일치');
-        return{...client,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
+        if(Object.hasOwn(manifest.files,role+'.crt-clock.tsv.gz')!==(manifest.crtClock===true))throw new Error('C++ CRT clock 선언/원문 존재 불일치');
+        let crtClock=null; // 기존 실행에 없는 외부 값을 새로 합성하지 않는다.
+        if(manifest.crtClock===true){const raw=gunzipSync(read(role+'.crt-clock.tsv.gz')),expected=manifest.raw[role]['crt-clock.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ CRT clock 원시 해시 불일치');crtClock=parseCppCrtClockTable(raw,{timeTape,frameTable});}
+        return{...client,crtClock,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
     });
     return{...replay,clients};
 }
