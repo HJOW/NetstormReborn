@@ -1,0 +1,132 @@
+using System.Buffers.Binary;
+
+namespace Netstorm.Client.Gump; // 원본 게임 하위 메뉴와 실제 설정·세션 조회 경계다.
+
+/// <summary>메뉴 명령의 숫자 DWORD와 문자열 인자를 구별한다.</summary>
+public readonly record struct GameMenuParameter(uint Number, string? Text)
+{
+    /// <summary>숫자 인자를 만든다.</summary>
+    public static GameMenuParameter Numeric(uint number = 0) => new(number, null);
+    /// <summary>문자열 인자를 만든다.</summary>
+    public static GameMenuParameter String(string text) => new(0, text ?? throw new ArgumentNullException(nameof(text)));
+}
+
+/// <summary>Game 하위 메뉴가 선택한 시점에 요구하는 실제 게임과 GUI 장치다.</summary>
+public sealed class GameMenuGameHooks
+{
+    /// <summary>서로 다른 원본 주소의 현재 전역을 읽는다.</summary>
+    public Func<uint, uint>? Global { get; set; }
+    /// <summary>표시 라벨의 현재 번역을 읽는다.</summary>
+    public Func<string, string>? Translate { get; set; }
+    /// <summary>지정 소유자의 같은 Player 180바이트를 읽는다.</summary>
+    public Func<uint, ReadOnlyMemory<byte>>? Player { get; set; }
+    /// <summary>현재 편집 미션 여부를 읽는다.</summary>
+    public Func<uint>? EditingMission { get; set; }
+    /// <summary>현재 데모 여부를 읽는다.</summary>
+    public Func<uint>? Demo { get; set; }
+    /// <summary>현재 로그인 수를 읽는다.</summary>
+    public Func<uint>? LoggedIn { get; set; }
+    /// <summary>소유자의 현재 사제를 조회한다.</summary>
+    public Func<uint, uint>? Priest { get; set; }
+    /// <summary>사제의 현재 점유 여부를 읽는다.</summary>
+    public Func<uint, uint>? PriestBusy { get; set; }
+    /// <summary>소유자의 현재 포획 여부를 읽는다.</summary>
+    public Func<uint, uint>? Captured { get; set; }
+    /// <summary>소유자의 현재 SP를 읽는다.</summary>
+    public Func<uint, float>? Money { get; set; }
+    /// <summary>현재 신전 타입의 비용을 읽는다.</summary>
+    public Func<float>? TempleCost { get; set; }
+    /// <summary>현재 의식 여부를 읽는다.</summary>
+    public Func<uint>? Ritual { get; set; }
+    /// <summary>다른 의식 여부를 읽는다.</summary>
+    public Func<uint>? OtherRitual { get; set; }
+    /// <summary>세로 메뉴를 생성한다.</summary>
+    public Action? Vertical { get; set; }
+    /// <summary>현재 메뉴에 구분선을 작성한다.</summary>
+    public Action? Separator { get; set; }
+    /// <summary>현재 controlled 메뉴를 꺼낸다.</summary>
+    public Func<uint>? Take { get; set; }
+    /// <summary>현재 메뉴에 번역된 일반 행을 작성한다.</summary>
+    public Action<string, uint, GameMenuParameter, uint, uint>? Item { get; set; }
+    /// <summary>현재 메뉴에 번역된 체크 행을 작성한다.</summary>
+    public Action<uint, string, uint, GameMenuParameter, uint>? Checked { get; set; }
+}
+
+/// <summary>원본 004cbb80 Game 하위 메뉴의 조건과 현재 조회 순서를 복원한다.</summary>
+public sealed class RawGameMenuGame
+{
+    /// <summary>동일 세션과 GUI를 호출 시점마다 읽는 장치다.</summary>
+    private readonly GameMenuGameHooks _hooks;
+    /// <summary>실제로 선택된 장치만 요구한다.</summary>
+    private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("게임 하위 메뉴 실제 장치 미연결");
+    /// <summary>현재 게임과 메뉴의 장치를 빌린다.</summary>
+    public RawGameMenuGame(GameMenuGameHooks hooks) => _hooks = hooks ?? throw new ArgumentNullException(nameof(hooks));
+    /// <summary>원본 주소의 현재 전역을 조회한다.</summary>
+    private uint Global(uint address) => Need(_hooks.Global)(address);
+    /// <summary>원본 Player의 지정 DWORD를 현재 몸체에서 읽는다.</summary>
+    private uint PlayerWord(uint owner, int offset)
+    {
+        ReadOnlySpan<byte> player = Need(_hooks.Player)(owner).Span;
+        if (player.Length < 180 || offset < 0 || offset > 176) throw new ArgumentOutOfRangeException(nameof(offset), "게임 메뉴 Player 범위 오류");
+        return BinaryPrimitives.ReadUInt32LittleEndian(player.Slice(offset, 4));
+    }
+    /// <summary>번역 결과의 첫 NUL 앞만 현재 표시 라벨로 보존한다.</summary>
+    private string Text(string key)
+    {
+        string text = Need(_hooks.Translate)(key); int end = text.IndexOf('\0'); return end < 0 ? text : text[..end];
+    }
+    /// <summary>번역 뒤 명령 전역을 읽고 일반 행을 작성한다.</summary>
+    private void Item(string key, uint address, GameMenuParameter parameter = default)
+    {
+        string label = Text(key); Need(_hooks.Item)(label, Global(address), parameter, 1, 1);
+    }
+    /// <summary>미션·편집·전투의 Game 하위 메뉴를 작성하고 controlled 토큰을 반환한다.</summary>
+    public uint Open()
+    {
+        Need(_hooks.Vertical)();
+        if (Global(0x5c85a4) != 0)
+        {
+            Item("Test Battle", 0x5429fc); Need(_hooks.Separator)(); Item("Main Menu", 0x542948, GameMenuParameter.String("LeaveEditMode"));
+        }
+        else if (Global(0x594fa4) != 0)
+        {
+            if (Need(_hooks.EditingMission)() != 0) { Item("Return to Editing", 0x5429fc, GameMenuParameter.Numeric(1)); Need(_hooks.Separator)(); }
+            if (Need(_hooks.Demo)() == 0)
+            {
+                Item("Review Mission Objectives - ~iF8~.", 0x542938); Need(_hooks.Separator)();
+                Item("Restart Mission", 0x542928); Item("Leave Mission", 0x542924);
+            }
+            else { Item("Restart Demo", 0x542928); Item("Exit Demo", 0x542924, GameMenuParameter.Numeric(1)); }
+        }
+        if (Global(0x59507c) == 0)
+        {
+            if (Global(0x594fbc) != 0 && Global(0x594fa4) == 0)
+            {
+                // 원본은 반환값을 쓰지 않아도 1~8 소유자의 같은 Player 필드를 순서대로 조회한다.
+                for (uint playerIndex = 1; playerIndex <= 8; playerIndex++) _ = PlayerWord(playerIndex, 0x54) & 0x400;
+                bool shame = false;
+                if (unchecked((int)Need(_hooks.LoggedIn)()) >= 2 && Need(_hooks.Priest)(Global(0x540c70)) != 0)
+                {
+                    bool mayLeave = PlayerWord(Global(0x540c70), 0x7c) != 0;
+                    if (!mayLeave)
+                    {
+                        float funds = Global(0x595344) != 0 ? Need(_hooks.Money)(Global(0x540c70)) : 0f;
+                        float cost = Need(_hooks.TempleCost)();
+                        if (!(funds < cost)) mayLeave = Need(_hooks.PriestBusy)(Need(_hooks.Priest)(Global(0x540c70))) == 0;
+                    }
+                    if (mayLeave && Need(_hooks.Ritual)() == 0 && Need(_hooks.OtherRitual)() == 0) shame = true;
+                }
+                Item(shame ? "Leave Battle In Shame" : "Leave Battle Honorably", 0x542948,
+                    GameMenuParameter.String(shame ? "LeaveEarly" : "LeaveNormal"));
+                string label = Text("Declare a Draw"); uint owner = Global(0x540c70);
+                ReadOnlyMemory<byte> player = Need(_hooks.Player)(owner);
+                if (player.Length < 180) throw new ArgumentOutOfRangeException(nameof(owner), "Draw Player 범위 오류");
+                uint enabled = Need(_hooks.Captured)(owner) == 0 ? 1u : 0u;
+                uint check = (uint)player.Span[0x50] & 0x80;
+                Need(_hooks.Checked)(check, label, Global(0x542a60), GameMenuParameter.Numeric(), enabled);
+            }
+            if (Global(0x594fc8) != 0) Item("Main Menu", 0x542a08, GameMenuParameter.Numeric(1));
+        }
+        Need(_hooks.Separator)(); Item("Quit Game", 0x542944); return Need(_hooks.Take)();
+    }
+}
