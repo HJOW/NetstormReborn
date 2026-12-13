@@ -3798,7 +3798,7 @@ export class Netstorm {
     _idleMainMenuActivity() {
         const menu = this._mainMenu, settings = this._settings, state = this._mainMenuActivity;
         if (!menu || !settings || this._campaignDisplayActive()) { state.armed = false; return; }
-        const now = () => this._frameSeconds, here = this._input.pointer;
+        const now = () => this.platform.extensions.invoke('mainMenu.activityNow', () => this._frameSeconds, this), here = this._input.pointer;
         if (!state.armed) { state.armed = true; state.deadline = now() + 45; state.pointer = { x: here.x, y: here.y }; }
         let demo = false;
         idleMainMenuActivity(state, () => settings.get('autoDemo') === 1, () => menu.dialog || this._settingsPanel ? 1 : 0, () => this._input.pointer, () => menu.dialog || this._settingsPanel ? 1 : 0, 0,

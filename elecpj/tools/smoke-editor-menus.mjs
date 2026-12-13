@@ -106,9 +106,25 @@ async function leaveEditor(choice, startup = false) {
     await page.screenshot({ path: path.join(output, 'Leave-' + choice + '.png') }); await clickLabel(choice);
     if (choice === 'Cancel') { await page.waitForFunction(() => !window.netstorm._mainMenu.dialog); return; }
     await page.waitForFunction(() => { const app = window.netstorm; return !app._campaignWorld && !app._clientGameplay.world.editor && app._clientLocal.state().phase[0] === 4; });
-    const state = await page.evaluate(() => { const app = window.netstorm; return { choice: null, world: Boolean(app._campaignWorld), borrowed: app._surfaceStorage.borrowed, phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], fort: app._clientFort.current(), pending: app._clientFort.pending(), editor: app._clientGameplay.world.editor, guide: Boolean(app._clientGuide.current()), firstMenu: app._firstMenuPending, worldBound: app._campaignProduction.worldBound, musicBattle: app._clientSceneMusicState.battle, sceneDriver: Boolean(app._sceneMusic), sceneActive: Boolean(app._sceneMusic?.active) }; });
+    const state = await page.evaluate(() => { const app = window.netstorm; return { choice: null, world: Boolean(app._campaignWorld), borrowed: app._surfaceStorage.borrowed, phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], fort: app._clientFort.current(), pending: app._clientFort.pending(), editor: app._clientGameplay.world.editor, guide: Boolean(app._clientGuide.current()), firstMenu: app._firstMenuPending, worldBound: app._campaignProduction.worldBound, musicBattle: app._clientSceneMusicState.battle, sceneDriver: Boolean(app._sceneMusic), sceneActive: Boolean(app._sceneMusic?.active), menuActivity: { ...app._mainMenuActivity, pointer: { ...app._mainMenuActivity.pointer } }, wall: app._gameClock.wallSeconds() }; });
     state.choice = choice; report.stages.push(state); assert.equal(state.borrowed, false); assert.equal(state.fort, ''); if (!startup) assert.equal(state.pending, ''); assert.equal(state.next, 0); assert.equal(state.guide, false); assert.equal(state.worldBound, false); assert.equal(state.musicBattle, 0); if (state.sceneDriver) assert.equal(state.sceneActive, true); // Native 메뉴가 결과 곡 감독을 유지하는 정상 경로도 허용한다.
+    // Native 메인 부모가 실제 벽시계로45초 기한을 만들었는지 확인한다. 표시용 UI 초를 대신 쓰면 이 조건을 통과하지 못한다.
+    assert.equal(state.menuActivity.armed, true); assert.ok(state.menuActivity.deadline > state.wall && state.menuActivity.deadline <= state.wall + 45);
     await page.screenshot({ path: path.join(output, 'MainMenu-' + choice + '.png') });
+}
+
+// 빈 신규 맵에서 자동으로 열린 섬 창은 실제 Done 버튼으로 닫는다. 다른 모달을 성공으로 간주하거나 배치 입력을 만들지 않는다.
+async function closeInitialIslandDialog() {
+    const opened = await page.evaluate(() => { const root = window.netstorm._clientGump; return root.node(root.lifetimeState().currentDialog)?.vtable; });
+    if (opened === undefined) return;
+    assert.equal(opened, 0x50d308);
+    await page.waitForFunction(() => { const root = window.netstorm._clientGump, node = root.node(root.lifetimeState().currentDialog); return node?.vtable === 0x50d308 && node.ready && !node.interaction.drag; });
+    const point = await page.evaluate(() => {
+        const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), bounds = root.collection().bounds(node.layout.done), rect = app.canvas.getBoundingClientRect();
+        return { x: rect.left + (bounds.left + bounds.right) * 0.5 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) * 0.5 * rect.height / app._layout.logicalHeight };
+    });
+    await page.mouse.click(point.x, point.y, { delay: 60 }); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
+    report.stages.push({ stage: 'InitialIslandDialogClosed', point });
 }
 
 // 시험 전용 사용자 루트의 실제 고정 checkpoint에 현재 게임 시계90초 전 기록만 작성한다.
@@ -881,7 +897,7 @@ try {
     assert.deepEqual(bar.rows, ['Game', 'Edit', 'View', 'Options', 'About']);
     const edit = await clickMenuRow(bar.token, bar.rows.indexOf('Edit'));
     const rows = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit);
-    assert.deepEqual(rows, ['Save as...', 'Add Island', 'Set All Bridge']); await page.screenshot({ path: path.join(output, 'EditorMenus.png') });
+    assert.deepEqual(rows, ['Save as...', 'Add Island', 'Scenario...', 'Set All Bridge']); await page.screenshot({ path: path.join(output, 'EditorMenus.png') });
     await clickMenuRow(edit, rows.indexOf('Save as...'));
     await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
     await page.screenshot({ path: path.join(output, 'SaveAsDialog.png') });
@@ -902,7 +918,7 @@ try {
     await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
     await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift');
     await page.keyboard.type('LiveExitFresh', { delay: 40 }); await page.keyboard.press('Enter'); await observe('LiveExitFresh');
-    await leaveEditor('Yes'); await openMap('LiveExitFresh'); await leaveEditor('No');
+    await closeInitialIslandDialog(); await leaveEditor('Yes'); await openMap('LiveExitFresh'); await closeInitialIslandDialog(); await leaveEditor('No');
     }
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.requests.filter((url) => /^https?:/iu.test(url)), []);
     console.log(JSON.stringify({ stages: report.stages, errors: report.errors, consoleErrors: report.consoleErrors }, null, 2));

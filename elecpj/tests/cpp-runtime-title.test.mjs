@@ -40,6 +40,9 @@ test('실제 앱 세 시작의 제목42→41→3은 C++ 같은 프레임 시각 
                     assert.equal(tape.position().consumed, client.frameTable.rows[0].offset);
                     const title = replayCppRuntimeTitle(app), titleEnd = tape.position().consumed;
                     assert.equal(state.poll(), true);
+                    app._clientGuide.run(); // CPP MissionFrame과 같은 입력 직전 위치에서 실제 비활성 Guide를 실행한다.
+                    assert.equal(tape.position().consumed, client.frameTable.rows[1].offset - 1);
+                    tape.frameBoundary(2); // 실제 입력 앞단의 관측 표지만 소비한다. 시각 호출을 보충하지 않는다.
                     const blocks = app._clientLocal.state(), frame = app._gameClock.time();
                     return { titleEnd, pumps: title.pumps, walls: title.walls, presentations: title.presentations, bits: [frame.game, frame.wall, frame.delta].map(startupDoubleBits),
                         random: [app._clientRandom.game.state, app._clientRandom.crt.state], state: [blocks.current[0], blocks.phase[0], blocks.next[0]], position: tape.position() };
@@ -53,8 +56,8 @@ test('실제 앱 세 시작의 제목42→41→3은 C++ 같은 프레임 시각 
             assert.equal(body.pumps, [397697826, 395981073, 396567724][index]); assert.equal(body.walls, body.pumps + 5);
             assert.equal(body.presentations.length, 4); assert.ok(body.presentations.slice(0, 3).every(pixels => pixels.some(value => value !== 0)));
             assert.ok(body.presentations[3].every(value => value === 0));
-            // E2203 실제 초기 cfg의 복구0과 음악 감독을 연결했다. Blank 메뉴 구성의 밀리초1건과 경계 표지는 아직 남긴다.
-            assert.equal(body.position.consumed, expected.offset - 2); assert.equal(body.position.nextKind, 1);
+            // 실제 메인 부모의 활동 기한 생성까지 연결한 뒤 C++ 첫 입력 경계의 정확한 소비 위치를 확인한다.
+            assert.equal(body.position.consumed, expected.offset); assert.equal(body.position.nextKind, 1);
         } finally {
             // 실제 부모부터 반납하고 앱 저장소·보호 파일의 생성 역순으로 수명을 끝낸다.
             for (const cleanup of cleanups.reverse()) await cleanup();

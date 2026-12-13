@@ -17,6 +17,7 @@ import { MULTIPLAYER_CONNECT } from '../editor/netstorm-multiplayer-fort-ui.js';
 import { READ_FORT } from '../editor/fort-selection.js'; // 일반 Fort도 기존 원문 ReadFort 번호/문자열 고리를 사용한다.
 import { STATE_RECONNECT, FORCE_SERVER_DEATH } from '../network/battle-reconnect-input.js';
 import { netstormNativeTitle } from '../editor/netstorm-native-title.js';
+import { nativeMainMenuActivityNow } from '../editor/native-main-menu-activity.js'; // 실제 메인 부모만 생성과 같은 벽시계로 Idle한다.
 import { editorIceDeleteInput } from '../editor/ice-tower-delete-input.js';
 import { technicalHelpInput } from './technical-help.js';
 
@@ -87,6 +88,7 @@ export function createEditorExtensions(host) {
         'battle.idleWaiting': app => states.get(app)?.state.lanWaitingIdle() ?? false,
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
         'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
+        'mainMenu.activityNow': (app) => nativeMainMenuActivityNow(app), // 메인 부모가 현재 HUD에 있으면 실제 벽시계로 활동을 판정한다.
         'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,
         'title.suspendFrame': (app) => netstormNativeTitle(app)?.suspendFrame(),
         'frame.continueCapture': (app) => netstormNativeTitle(app)?.continueCapture() ?? false,
