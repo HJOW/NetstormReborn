@@ -10,6 +10,27 @@ namespace Netstorm.Client.Tests;
 /// <summary>장기 섬 물리의 준비 대여·현재 표면 owner·정리 이후 재사용을 확인한다.</summary>
 public sealed partial class HostSharedSurfaceStorageTests
 {
+    /// <summary>일반 전투 모드(false 3종)는 다른 참가자의 같은 Terr를 소비하지 않아 Fort 범위 오류가 나지 않는다. (2.047, CP1367)</summary>
+    [Fact]
+    public void GeneralBattleModesRejectCrossOwnerTerritory()
+    {
+        var (surface, templates) = Owner(true);
+        var session = new HostSession(surface.Kernel, new(17), new(23), sharedSurface: surface, sharedTemplates: templates);
+        var islands = session.BuildIslands(new()
+        {
+            Assertion = _ => throw new IOException("유효 섬 진단 선택 금지"),
+            SetResidenceOwner = (_, _) => throw new IOException("빈 목록의 거주 구역 선택 금지"),
+        });
+        islands.Add(1, 7); islands.Bounds(0, new(10, 10, 20, 20)); islands.Owner(0, 1);
+        // 이전 Fort가 남긴 공유 모드(true)면 owner 검사를 생략해 다른 참가자의 같은 Terr까지 읽는다(CP1367 실패 stream1/pos21/size21).
+        surface.IslandModes.ChaffMode = true; surface.IslandModes.Special = false; surface.IslandModes.Fort = false;
+        Assert.True(islands.Matches(0, 2, 7));
+        // 일반 전투 모드(false 3종)면 owner를 검사해 다른 참가자의 Terr를 소비하지 않는다.
+        surface.IslandModes.ChaffMode = false; surface.IslandModes.Special = false; surface.IslandModes.Fort = false;
+        Assert.True(islands.Matches(0, 1, 7)); Assert.False(islands.Matches(0, 2, 7));
+        session.ReleasePlayerRecordViews();
+    }
+
     /// <summary>현재 모드 변경을 이미 만든 섬 본체가 즉시 읽고 Session 교체 뒤에도 같은 상태를 빌린다.</summary>
     [Theory]
     [InlineData(false)] [InlineData(true)]

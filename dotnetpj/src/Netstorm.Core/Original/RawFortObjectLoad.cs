@@ -824,6 +824,7 @@ public sealed class RawFortObjectLoad
     /// </summary>
     /// <param name="token">읽을 stream 토큰이다.</param>
     /// <param name="hooks">실제 장치다.</param>
+    /// <remarks>2026-12-13 2.047에서 cpppj CP1367의 진단 문구와 같게 고쳤다. 부분 객체·커서를 유지하며 실패한 실제 읽기 위치를 로그에 남긴다.</remarks>
     private static uint StreamByte(uint token, FortObjectStreamHooks hooks)
     {
         uint value = 0;
@@ -833,7 +834,7 @@ public sealed class RawFortObjectLoad
             ReadOnlySpan<byte> bytes = NeedStream(memory.Buffer)(StreamDword(fields, 0));
             if (position >= (uint)bytes.Length)
             {
-                throw new ArgumentOutOfRangeException(nameof(token), position, "Fort Objects 직접 BYTE 물리범위");
+                throw new ArgumentOutOfRangeException(nameof(token), position, "Fort Objects 직접 BYTE 물리범위: stream=" + token + " pos=" + position + " size=" + bytes.Length);
             }
             value = bytes[(int)position];
             StreamPut(fields, 4, position + 1u);

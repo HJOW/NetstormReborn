@@ -1038,4 +1038,26 @@ public sealed partial class FortObjectLoadTests
         Assert.Equal(2, scene.Pool.Slot(100)[34]);
         Assert.Equal(100, scene.Pool.Slot(101)[10]);
     }
+
+    /// <summary>직접 BYTE 물리 범위 진단에 실제 stream/pos/size를 남긴다. (2.047, CP1367)</summary>
+    [Fact]
+    public void DirectByteRangeReportsActualStreamPositionAndSize()
+    {
+        var method = typeof(RawFortObjectLoad).GetMethod("StreamByte", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        var hooks = new FortObjectStreamHooks
+        {
+            Access = (token, operation) =>
+            {
+                Assert.Equal(1u, token);
+                Span<byte> fields = new byte[16];
+                fields[4] = 21;
+                System.BitConverter.TryWriteBytes(fields[..4], 99u);
+                var memory = new MemStreamHooks { Buffer = _ => new byte[21] };
+                operation(fields, memory);
+            },
+        };
+        var failure = Assert.Throws<System.Reflection.TargetInvocationException>(() => method.Invoke(null, [1u, hooks]));
+        var range = Assert.IsType<ArgumentOutOfRangeException>(failure.InnerException);
+        Assert.Contains("stream=1", range.Message); Assert.Contains("pos=21", range.Message); Assert.Contains("size=21", range.Message);
+    }
 }
