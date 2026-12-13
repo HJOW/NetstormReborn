@@ -69,6 +69,21 @@ public static class ProductPresentation
             return PatchCreditsJapaneseBody;
         }
         string body = original;
+        // 버전 창의 기존 저작권과 확인 버튼을 보존하면서 제품 패치 정보를 한 번만 추가한다.
+        if (Lower(target) == "about" && !body.Contains("Copyright 2026 HJOW", StringComparison.Ordinal))
+        {
+            string patch = language switch
+            {
+                2 => "NetStorm Patch 11.01 par HJOW.<br>\n",
+                3 => "NetStorm 11.01 Patch von HJOW.<br>\n",
+                4 => "NetStorm Parche 11.01 de HJOW.<br>\n",
+                KoreanLanguage => "NetStorm 11.01 패치: HJOW.<br>\n",
+                JapaneseLanguage => "NetStorm 11.01 パッチ: HJOW。<br>\n",
+                _ => "NetStorm 11.01 Patch by HJOW.<br>\n"
+            };
+            int buttons = body.IndexOf("$Button=", StringComparison.Ordinal);
+            body = body.Insert(buttons < 0 ? body.Length : buttons, patch + "Copyright 2026 HJOW<br>\n");
+        }
         // 12차 스커미시: Campaign 목록에 Skirmish 항목을 더한다(원문 목록과 Back 버튼 사이)
         if (IsUCampaign(target))
         {

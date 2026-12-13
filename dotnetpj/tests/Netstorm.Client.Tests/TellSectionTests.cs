@@ -7,6 +7,20 @@ namespace Netstorm.Tests;
 /// <summary>원본 Tell 매개변수와 섹션 이력·실제 Config 수명을 검사한다.</summary>
 public sealed class TellSectionTests
 {
+    /// <summary>실제 Tell 조회가 현재 설정 언어를 매번 읽어 버전 창 본문에 전달한다.</summary>
+    [Fact]
+    public void AboutUsesCurrentLanguageInActualTellPath()
+    {
+        var config = new ConfigInterface(_ => Encoding.UTF8.GetBytes("[About]\nOriginal 10.78<br>\n$Button=OK,Tell,Blank\n[END]\n"));
+        config.Configuration.Assign("missionSpec=d/{local.1}.english\ncurrentLanguage=english\n");
+        var state = new TellSectionState();
+        Assert.Contains("NetStorm 11.01 Patch by HJOW.", TellSection.FindInConfig(state, "About", config, null));
+        config.Set("currentLanguage", "korean");
+        string korean = Assert.IsType<string>(TellSection.FindInConfig(state, "About", config, null));
+        Assert.Contains("NetStorm 11.01 패치: HJOW.", korean);
+        Assert.Contains("Original 10.78<br>\n", korean);
+        Assert.Contains("Copyright 2026 HJOW<br>\n$Button=OK", korean);
+    }
     /// <summary>원본 BYTE 문자열을 fixture의 소문자 hex로 바꾼다.</summary>
     private static string Hex(string text) => Convert.ToHexStringLower(Encoding.Latin1.GetBytes(text));
     /// <summary>현재 배열 전체의 원본 FNV 지문이다.</summary>

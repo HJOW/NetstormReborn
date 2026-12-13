@@ -9,6 +9,22 @@ namespace Netstorm.Client.Tests;
 /// <remarks>2026-11-03 11.01 요구에서 추가했다. 원본 fixture가 없는 직역이라 PORT_MAP 상태는 port다.</remarks>
 public sealed class ProductPresentationTests
 {
+    /// <summary>버전 창의 기존 본문과 버튼 사이에 현재 언어의 패치 정보를 한 번만 넣는다.</summary>
+    [Theory]
+    [InlineData(0u, "NetStorm 11.01 Patch by HJOW.")]
+    [InlineData(2u, "NetStorm Patch 11.01 par HJOW.")]
+    [InlineData(3u, "NetStorm 11.01 Patch von HJOW.")]
+    [InlineData(4u, "NetStorm Parche 11.01 de HJOW.")]
+    [InlineData(5u, "NetStorm 11.01 パッチ: HJOW。")]
+    [InlineData(7u, "NetStorm 11.01 패치: HJOW.")]
+    public void AboutPreservesOriginalAndInsertsLocalizedCopyright(uint language, string patch)
+    {
+        const string original = "Original 1997<br>\nTiconderoga 10.78<br>\n$Button=OK,Tell,Blank\n";
+        string actual = ProductPresentation.TellBody("ABOUT", original, language);
+        Assert.Equal("Original 1997<br>\nTiconderoga 10.78<br>\n" + patch + "<br>\nCopyright 2026 HJOW<br>\n$Button=OK,Tell,Blank\n", actual);
+        Assert.Equal(actual, ProductPresentation.TellBody("About", actual, language));
+        Assert.EndsWith("Copyright 2026 HJOW<br>\n", ProductPresentation.TellBody("About", "Original\n", language));
+    }
     /// <summary>새 제품의 정수 주·부 버전과 표시 문자열이다.</summary>
     [Fact]
     public void ProductVersionKeepsLeadingZero()
