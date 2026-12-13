@@ -430,4 +430,45 @@ public static class ClientMetaPointerInput
             highlight(selected, new RawPathPoint(truncatedX, truncatedY), 0);
         }
     }
+
+    /// <summary>원문 LongPressAt의 메타 사실 조회다.</summary>
+    /// <param name="evt">이번 입력 사건이다.</param>
+    /// <param name="view">현재 메타 지도 영역이다.</param>
+    /// <param name="mode">현재 선택 모드다.</param>
+    /// <param name="paused">현재 정지 여부다.</param>
+    /// <param name="special">현재 특수 추상 값이다.</param>
+    /// <param name="editor">현재 편집 모드이다.</param>
+    /// <param name="challenge">현재 챌린지 모드인가.</param>
+    /// <param name="playerKnown">현재 참가자 인식이 됐는가.</param>
+    /// <param name="ownBattleFlag">내 참가자 기록 +0xa4이며 전투 중이면 0이 아니다.</param>
+    /// <param name="lockDepth">조각을 든 깊이다. 0이고 미리보기가 있으면 조각을 든 상태다.</param>
+    /// <param name="preview">현재 커서 미리보기 값이다.</param>
+    /// <param name="pick">Ctrl 강제를 반영한 실제 객체 선택이다.</param>
+    /// <param name="valid">실제 SID 물리 범위 판정이다.</param>
+    /// <returns>판정에 필요한 사실만 채운다. 선택·메뉴·통신은 실행하지 않는다.</returns>
+    /// <remarks>사용법은 길게 누르기 판정 때 실제 Pick/항해 관문만 읽는다. cpppj client/ClientMetaPointerInput.cpp의 LongPressAt과 같고 2026-12-13 DN-LPRC-3b에서 추가됐다.</remarks>
+    public static LongPressFacts QueryMetaLongPressFacts(InputEvent evt, ScreenRect view, int mode, bool paused, uint special, uint editor, bool challenge, bool playerKnown, uint ownBattleFlag, uint lockDepth, uint preview, Func<InputEvent, uint, uint> pick, Func<uint, bool> valid)
+    {
+        ArgumentNullException.ThrowIfNull(pick);
+        ArgumentNullException.ThrowIfNull(valid);
+        var facts = new LongPressFacts();
+        if (!IsInsideMetaView(view, evt.X, evt.Y))
+        {
+            return facts;
+        }
+
+        facts.Surface = LongPressSurface.Meta;
+        facts.InputMode = unchecked((uint)mode);
+        facts.PieceHeld = lockDepth == 0 && preview != 0;
+        if (paused || facts.InputMode != 0)
+        {
+            return facts;
+        }
+
+        bool control = (evt.Code & InputCode.Control) != 0;
+        uint force = control && (special != 0 || editor != 0) ? 1u : 0u;
+        facts.PickedObject = valid(pick(evt, force));
+        facts.MetaSailMenu = challenge && playerKnown && ownBattleFlag == 0;
+        return facts;
+    }
 }

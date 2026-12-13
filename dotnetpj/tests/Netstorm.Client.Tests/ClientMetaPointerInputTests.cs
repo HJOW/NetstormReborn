@@ -543,4 +543,87 @@ public sealed class ClientMetaPointerInputTests
         bool consumed = ClientMetaPointerInput.DispatchMetaEarlyGuards(evt, false, _ => 0, _ => { }, _ => { }, 1, 0, () => Assert.Fail("내려놓기가 호출되면 안 된다"), _ => Assert.Fail("회전이 호출되면 안 된다"), () => Assert.Fail("취소가 호출되면 안 된다"), () => Assert.Fail("팝업 닫기가 호출되면 안 된다"), production, selection);
         Assert.False(consumed);
     }
+
+    /// <summary>원문 LongPressAt의 영역 밖은 빈 사실을 돌린다.</summary>
+    [Fact]
+    public void QueryMetaLongPressFacts_OutsideViewReturnsEmpty()
+    {
+        var view = new ScreenRect(10, 20, 110, 120);
+        LongPressFacts facts = ClientMetaPointerInput.QueryMetaLongPressFacts(
+            new InputEvent(InputCode.LeftButton, 0, 0), view, 0, false, 0, 0, false, false, 0, 1, 0,
+            (e, force) => { Assert.Fail("영역 밖 Pick이 호출되면 안 된다"); return 0; },
+            _ => { Assert.Fail("영역 밖 Valid가 호출되면 안 된다"); return false; });
+        Assert.Equal(LongPressSurface.None, facts.Surface);
+        Assert.False(facts.PickedObject);
+        Assert.False(facts.MetaSailMenu);
+    }
+
+    /// <summary>원문 LongPressAt의 정지·모드는 Pick 없이 사실만 돌린다.</summary>
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 2)]
+    public void QueryMetaLongPressFacts_PausedOrModeSkipsPick(bool paused, int mode)
+    {
+        var view = new ScreenRect(0, 0, 1024, 768);
+        LongPressFacts facts = ClientMetaPointerInput.QueryMetaLongPressFacts(
+            new InputEvent(InputCode.LeftButton, 100, 200), view, mode, paused, 0, 0, true, true, 0, 1, 0,
+            (e, force) => { Assert.Fail("관문 뒤 Pick이 호출되면 안 된다"); return 0; },
+            _ => { Assert.Fail("관문 뒤 Valid가 호출되면 안 된다"); return false; });
+        Assert.Equal(LongPressSurface.Meta, facts.Surface);
+        Assert.Equal(unchecked((uint)mode), facts.InputMode);
+        Assert.False(facts.PickedObject);
+        Assert.False(facts.MetaSailMenu);
+    }
+
+    /// <summary>원문 LongPressAt의 조각 보유는 잠금 해제 미리보기로만 판정한다.</summary>
+    [Theory]
+    [InlineData(0u, 5u, true)]
+    [InlineData(1u, 5u, false)]
+    [InlineData(0u, 0u, false)]
+    public void QueryMetaLongPressFacts_PieceHeldNeedsUnlockedPreview(uint lockDepth, uint preview, bool expected)
+    {
+        var view = new ScreenRect(0, 0, 1024, 768);
+        LongPressFacts facts = ClientMetaPointerInput.QueryMetaLongPressFacts(
+            new InputEvent(InputCode.LeftButton, 100, 200), view, 2, false, 0, 0, false, false, 0, lockDepth, preview,
+            (e, force) => { Assert.Fail("모드 뒤 Pick이 호출되면 안 된다"); return 0; },
+            _ => { Assert.Fail("모드 뒤 Valid가 호출되면 안 된다"); return false; });
+        Assert.Equal(expected, facts.PieceHeld);
+    }
+
+    /// <summary>원문 LongPressAt의 일반 조회는 Pick·항해 관문만 읽는다.</summary>
+    [Fact]
+    public void QueryMetaLongPressFacts_ReadsOnlyPickAndSailGates()
+    {
+        var view = new ScreenRect(0, 0, 1024, 768);
+        var evt = new InputEvent(InputCode.LeftButton | InputCode.Control, 100, 200);
+        List<(InputEvent Event, uint Force)> picks = [];
+        LongPressFacts facts = ClientMetaPointerInput.QueryMetaLongPressFacts(
+            evt, view, 0, false, 1, 0, true, true, 0, 1, 0,
+            (e, force) => { picks.Add((e, force)); return 9; },
+            sid => sid == 9);
+        Assert.Equal(LongPressSurface.Meta, facts.Surface);
+        Assert.Equal(0u, facts.InputMode);
+        Assert.False(facts.PieceHeld);
+        Assert.Single(picks);
+        Assert.Equal(1u, picks[0].Force);
+        Assert.True(facts.PickedObject);
+        Assert.True(facts.MetaSailMenu);
+    }
+
+    /// <summary>원문 LongPressAt의 항해 관문은 세 조건이 모두 참일 때만 선다.</summary>
+    [Theory]
+    [InlineData(true, true, 0u, true)]
+    [InlineData(false, true, 0u, false)]
+    [InlineData(true, false, 0u, false)]
+    [InlineData(true, true, 5u, false)]
+    public void QueryMetaLongPressFacts_SailGateNeedsAllConditions(bool challenge, bool known, uint flag, bool expected)
+    {
+        var view = new ScreenRect(0, 0, 1024, 768);
+        LongPressFacts facts = ClientMetaPointerInput.QueryMetaLongPressFacts(
+            new InputEvent(InputCode.LeftButton, 100, 200), view, 0, false, 0, 0, challenge, known, flag, 1, 0,
+            (e, force) => { Assert.Equal(0u, force); return 0; },
+            _ => false);
+        Assert.Equal(expected, facts.MetaSailMenu);
+        Assert.False(facts.PickedObject);
+    }
 }
