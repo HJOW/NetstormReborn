@@ -21,6 +21,8 @@ public sealed partial class ClientHostGame
     private HostQuickHelpRender? _quickHelpRender;
     /// <summary>현재 전용 창과 언어별 파일 캐시다.</summary>
     private HostQuickHelpWindow? _quickHelpWindow;
+    /// <summary>현재 전용 도움말 파일 캐시의 언어 이름이다.</summary>
+    private string? _quickHelpLanguage;
 
     /// <summary>현재 문자열을 원본 표시 바이트 문자열로 인코딩한다.</summary>
     private static string QuickHelpBytes(string value) => Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(value));
@@ -45,7 +47,7 @@ public sealed partial class ClientHostGame
     private string? ReadNativeQuickHelpFile(string name)
     {
         var startup = _startup ?? throw new InvalidOperationException("도움말 파일의 실제 시작 장치 없음");
-        byte[]? bytes = startup.Files.TryReadAllBytes(QuickHelpText(name)); if (bytes is null) return null;
+        byte[]? bytes = QuickHelpLocalizedFile.Read(startup.Files, QuickHelpText(name), AppContext.BaseDirectory); if (bytes is null) return null;
         return bytes.AsSpan().StartsWith(new byte[] { 0xef, 0xbb, 0xbf }) ? QuickHelpBytes(OriginalText.Decode(bytes)) : Encoding.Latin1.GetString(bytes);
     }
 
@@ -56,10 +58,23 @@ public sealed partial class ClientHostGame
         {
             Script = raw => ScriptCommand.QueueScriptCommand(raw, _driver.Input, _scriptStrings,
                 new ScriptCommandHooks { Lookup = DialogScriptCommands.Lookup, Unknown = name => System.Diagnostics.Debug.WriteLine("도움말 스크립트 미연결: " + name) }),
-            Help = (topic, mode, learn) => { uint token = _scriptStrings.Store(topic); if (token > 0x0fffffffu) throw new OverflowException("도움말 문자열 별칭 범위 초과");
+            Help = (topic, mode, learn) => { RefreshNativeQuickHelpLanguage(); uint token = _scriptStrings.Store(topic); if (token > 0x0fffffffu) throw new OverflowException("도움말 문자열 별칭 범위 초과");
                 (_quickHelpInput ?? throw new InvalidOperationException("도움말 실제 입력 없음")).Open(0x70000000u | token, (int)mode, learn); },
             External = (_, _, _) => throw new InvalidOperationException("도움말 외부 프로토콜 실행 미연결")
         });
+    }
+
+    /// <summary>현재 언어가 바뀌면 이전 창과 파일 캐시를 함께 반납한다.</summary>
+    private void RefreshNativeQuickHelpLanguage()
+    {
+        string current = (_startup ?? throw new InvalidOperationException("도움말 현재 언어 설정 없음")).Configuration.Configuration.Get("currentLanguage") ?? "english";
+        if (string.Equals(current, _quickHelpLanguage, StringComparison.OrdinalIgnoreCase)) return;
+        if (_quickHelpLanguage is not null)
+        {
+            (_quickHelpNodes ?? throw new InvalidOperationException("도움말 언어 변경의 실제 노드 없음")).CloseAll();
+            (_quickHelpWindow ?? throw new InvalidOperationException("도움말 언어 변경의 실제 창 없음")).InvalidateCache();
+        }
+        _quickHelpLanguage = current;
     }
 
     /// <summary>같은 Client의 공통 트리·파일·현재 TYPE와 도움말 창을 연결한다.</summary>
@@ -120,7 +135,10 @@ public sealed partial class ClientHostGame
     {
         uint code = input.Code & 0x03ffffffu; if (code is not (0x02000017u or 0x02000057u)) return false;
         if ((input.Code & InputCode.Release) == 0)
+        {
+            RefreshNativeQuickHelpLanguage();
             (_quickHelpInput ?? throw new InvalidOperationException("도움말 실제 입력 미설치")).Open(unchecked((uint)(input.Y != 0 ? input.Y : input.X)), code == 0x02000057u ? 0 : 1, 0);
+        }
         return true;
     }
 }

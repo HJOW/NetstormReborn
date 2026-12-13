@@ -301,6 +301,8 @@ cpppj/src/client/ImageGump.cpp	Netstorm.Client/Gump/ImageGump.cs	9813ecd5dfbbb30
 cpppj/src/client/ImageGump.cpp	Netstorm.Client/Host/HostQuickHelpPictures.cs	cd2b9d516ff4268cd00d69f3ee0823c2cc708521	port
 cpppj/src/client/ImageGump.h	Netstorm.Client/Gump/ImageGump.cs	9813ecd5dfbbb30c4ca9d0ee6e3e8027b81e3d2f	L1
 cpppj/src/client/ImageGump.h	Netstorm.Client/Host/HostQuickHelpPictures.cs	cd2b9d516ff4268cd00d69f3ee0823c2cc708521	port
+cpppj/src/client/KoreanResources.cpp	Netstorm.Game/QuickHelpLocalizedFile.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
+cpppj/src/client/KoreanResources.h	Netstorm.Game/QuickHelpLocalizedFile.cs	5238ee833eb7727736fe86971ee8fb27c772c87e	port
 cpppj/src/client/InputEvent.cpp	Netstorm.Client/Host/HostInputMapper.cs	8f8ddf6c22931cb635cd2e6dec97a1d93ba5e478	port
 cpppj/src/client/InputEvent.cpp	Netstorm.Client/Input/InputEvent.cs	af7e11ff1dfb2feb4a84a55ac911dbd690c3c942	port
 cpppj/src/client/InputEvent.h	Netstorm.Client/Input/InputEvent.cs	af7e11ff1dfb2feb4a84a55ac911dbd690c3c942	port
@@ -398,7 +400,9 @@ cpppj/src/client/QuickHelpControl.cpp	Netstorm.Client/Host/HostQuickHelpInput.cs
 cpppj/src/client/QuickHelpControl.h	Netstorm.Client/Gump/QuickHelpControl.cs	2aef224eb823c7fe91c431edd11f35b5e0ae0697	L1
 cpppj/src/client/QuickHelpControl.h	Netstorm.Client/Host/HostQuickHelpInput.cs	088b3900ce65ef0a875e1301b4fec052c367adf0	port
 cpppj/src/client/QuickHelpFileRead.cpp	Netstorm.Game/ClientHostGame.QuickHelp.cs	1d5b1f43700cd3c74f048bf791c460bc2f23f154	port
+cpppj/src/client/QuickHelpFileRead.cpp	Netstorm.Game/QuickHelpLocalizedFile.cs	1d5b1f43700cd3c74f048bf791c460bc2f23f154	port
 cpppj/src/client/QuickHelpFileRead.h	Netstorm.Game/ClientHostGame.QuickHelp.cs	ccf24cba565d7cfdc989a63041c7b5fcd0c2992a	port
+cpppj/src/client/QuickHelpFileRead.h	Netstorm.Game/QuickHelpLocalizedFile.cs	ccf24cba565d7cfdc989a63041c7b5fcd0c2992a	port
 cpppj/src/client/QuickHelpHtml.cpp	Netstorm.Client/Gump/QuickHelpHtml.cs	c58ddc1f7a2e1e9cc2e97500bc06a51bb36fc817	L1
 cpppj/src/client/QuickHelpHtml.cpp	Netstorm.Client/Host/HostQuickHelpParser.cs	acc2813f6752f96e69b568ea6aa642977fc5228f	port
 cpppj/src/client/QuickHelpHtml.cpp	Netstorm.Client/Host/HostQuickHelpRender.cs	acc2813f6752f96e69b568ea6aa642977fc5228f	port

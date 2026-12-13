@@ -39,6 +39,9 @@
   <ItemGroup>
     <!-- 한국어 글꼴과 라이선스는 실행 파일에 내장하지 않고 외부 fonts에 배치한다. -->
     <None Include="../../../fonts/Galmuri11Bitmap-Regular-2.40.4.ttf;../../../fonts/Galmuri11Bitmap-Bold-2.40.4.ttf;../../../fonts/Galmuri11-LICENSE.txt" Link="fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- 번역 도움말은 실행 파일에 내장하지 않고 언어별 외부 파일로 함께 배포한다. -->
+    <Content Include="../../../assets/lang/korean/d/help.korean" Link="lang/korean/d/help.korean" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../../assets/lang/japanese/d/help.japanese" Link="lang/japanese/d/help.japanese" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- 분석 원본 대신 관리 게임 자료를 개발/배포 출력에 함께 복사한다. -->
     <ManagedGameData Include="$(GameDataSourceDirectory)/**/*" Exclude="$(GameDataSourceDirectory)/MOVIE/*.smk" />
     <Content Include="@(ManagedGameData)" Link="game-data/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

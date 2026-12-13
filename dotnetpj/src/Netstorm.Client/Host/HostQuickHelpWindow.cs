@@ -96,6 +96,9 @@ public sealed class HostQuickHelpWindow
     /// <param name="topic">표시할 원본 주제 이름이다.</param>
     public void Show(uint token, uint type, string topic) => _tree.WithNodeOwner(_nodes, () => { _window.Show(token, type, topic); return 0; });
 
+    /// <summary>언어가 바뀌면 이전 도움말 파일 캐시만 반납한다.</summary>
+    public void InvalidateCache() => _window.InvalidateCache();
+
     /// <summary>현재 전용 창을 실제 부모에 붙이고 원본 자식 배치를 수행한다.</summary>
     /// <param name="token">현재 전용 창 토큰이다.</param>
     /// <param name="x">부모 기준 가로 위치다.</param>
