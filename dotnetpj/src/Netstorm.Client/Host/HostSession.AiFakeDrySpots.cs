@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
 
 namespace Netstorm.Client.Host;
 
@@ -20,7 +22,7 @@ public sealed partial class HostSession
     /// <summary>같은 실제 지도·부족 좌표·평가 거리에 가짜 탐색·갱신 본체를 연결한다.</summary>
     /// <remarks>2026-12-10 1.969에서 R6-live4c3 가짜 부족 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2992~2994행의 탐색·가짜 조립이다.
-    /// 탐색 표식 생성·WORD·Pop·삭제의 실제 월드 수명은 R6 후속에서 잇는다(디버그 29가 꺼진 검사 경로에서는 호출하지 않음).
+    /// 표식 생성·WORD·Pop·삭제의 실제 월드 수명은 2026-12-13 2.042에서 같은 세션 공장·소유자·공간·삭제에 이었다. 근거: 같은 위치 2992~2993행의 geometry create·word·pop·destroy 조립이다.
     /// 가짜 갱신의 점수· QED 중심·후보·추가·제거·seed·표식·로그는 실제 장치에 잇는다.</remarks>
     private void BuildAiFakeDrySpotsDevice()
     {
@@ -40,10 +42,15 @@ public sealed partial class HostSession
             new AiDryGeometryHooks
             {
                 Surface = (x, y) => hash.Cell(0, x, y),
-                Create = (_, _) => throw new InvalidOperationException("AI 가짜 표식 생성 미연결(R6): 월드 생성"),
-                Word = (_, _) => throw new InvalidOperationException("AI 가짜 표식 WORD 미연결(R6): 월드 통지"),
-                Pop = (_, _, _) => throw new InvalidOperationException("AI 가짜 표식 Pop 미연결(R6): 월드 배치"),
-                Destroy = (_, _) => throw new InvalidOperationException("AI 가짜 표식 삭제 미연결(R6): 월드 삭제"),
+                Create = (type, flags) => new Sid(unchecked((ushort)((_fortFactory ?? throw new InvalidOperationException("AI 가짜 표식 실제 공장 미연결")).Create(type, (SidAllocation)flags)))),
+                Word = (sid, word) =>
+                {
+                    Span<byte> raw = Pool.AllocatedBytes(sid.Value);
+                    BinaryPrimitives.WriteUInt16LittleEndian(raw[12..], word);
+                    if (raw[RawSidPool.TypeOffset] == BridgeState.BridgeType) (_fortBuilding ?? throw new InvalidOperationException("AI 가짜 표식 실제 표면 통지 미연결")).NotifySurface(sid.Value);
+                },
+                Pop = (sid, point, flags) => PopWorldObject(sid.Value, point.X, point.Y, flags),
+                Destroy = (sid, flags) => DestroyWorldObject(sid.Value, flags),
             });
         var fake = new RawAiFakeDrySpots(AiBrainMemory, Pool,
             new AiFakeDryGlobals

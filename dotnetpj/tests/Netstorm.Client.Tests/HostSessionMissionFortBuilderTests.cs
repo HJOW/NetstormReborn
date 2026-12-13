@@ -253,6 +253,43 @@ public sealed class HostSessionMissionFortBuilderTests
         return sid;
     }
 
+    /// <summary>표식된 가짜 부족 좌표를 센다. 2.042에서 추가했다.</summary>
+    /// <param name="session">가짜 부족 장치가 연결된 세션이다.</param>
+    /// <returns>살아 있는 104번 표식 수다.</returns>
+    private static int CountDryMarkers(HostSession session)
+    {
+        int found = 0;
+        for (int sid = 1; sid < session.Pool.Capacity; sid++)
+        {
+            ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
+            if ((raw[RawSidPool.StateOffset] & RawSidPool.FreeBit) == 0 && raw[RawSidPool.TypeOffset] == 104
+                && (raw[12] | (raw[13] << 8)) == 93)
+            {
+                found++;
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>가짜 부족 표식 정리는 같은 풀의 표식을 실제 삭제로 지운다.</summary>
+    /// <remarks>2026-12-13 2.042에서 R4-4 잔여 연결 가짜 표식 월드 수명 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2992~2993행의 탐색·가짜 조립이다.
+    /// Mark로 남긴 표식이 ClearMarkers 뒤에 풀에서 사라짐을 고정한다. 삭제 분배는 적재 장면에서 잇는다.</remarks>
+    [Fact]
+    public void BuilderFakeDryClearMarkersRemovesMarkedSids()
+    {
+        (HostSession session, ClientSurfaceGlobals surface, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, _) = BuildBuilderScene();
+        session.BuildRegionOwnershipDevices(types, () => 1u);
+        session.BindSquidPacketDevices(surface.Storage, new RawSquidName(session.Pool, types, new() { Language = () => 0, Substitute = text => text.ToArray() }), new());
+        session.BuildWorldDeletionRootDevices();
+        Assert.Equal(0, CountDryMarkers(session));
+        session.AiDryGeometry.Mark(new RawPathPoint(128f, 128f));
+        Assert.Equal(1, CountDryMarkers(session));
+        session.AiDryGeometry.ClearMarkers();
+        Assert.Equal(0, CountDryMarkers(session));
+    }
+
     /// <summary>적재 사슬의 룬 후처리는 소유 Dais의 건설을 시작한다.</summary>
     /// <remarks>2026-12-13 2.039에서 R4-4 잔여 연결 룬 건설 시작용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignRitual.inc 93행의 rune startConstruction 조립이다.

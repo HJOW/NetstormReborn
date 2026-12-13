@@ -264,4 +264,37 @@ public sealed class HostSessionAiDropsTests
         // 승인·표적을 거쳐 최종 재검사에서 거부됐으므로 배치 성공 기록이 없다.
         Assert.Contains(session.AiRuntimeLogs, text => text.Contains(":drop:Target:150"));
     }
+
+    /// <summary>표식된 가짜 부족 좌표를 센다. 2.042에서 추가했다.</summary>
+    /// <param name="session">가짜 부족 장치가 연결된 세션이다.</param>
+    /// <returns>살아 있는 104번 표식 수다.</returns>
+    private static int CountDryMarkers(HostSession session)
+    {
+        int found = 0;
+        for (int sid = 1; sid < session.Pool.Capacity; sid++)
+        {
+            ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
+            if ((raw[RawSidPool.StateOffset] & RawSidPool.FreeBit) == 0 && raw[RawSidPool.TypeOffset] == 104
+                && (raw[12] | (raw[13] << 8)) == 93)
+            {
+                found++;
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>가짜 부족 표식은 실제 생성·WORD·Pop으로 공간에 남는다.</summary>
+    /// <remarks>2026-12-13 2.042에서 R4-4 잔여 연결 가짜 표식 월드 수명 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2992~2993행의 탐색·가짜 조립이다.
+    /// 디버그 29와 무관한 Mark 직접 호출이 생성·WORD·Pop을 거쳐 풀에 표식을 남김을 고정한다.
+    /// 삭제는 실제 가상 삭제 분배가 필요하므로 적재 장면 검사에서 잇는다.</remarks>
+    [Fact]
+    public void FakeDryMarkCreatesPopsAndWordsMarker()
+    {
+        (HostSession session, _) = BuildScene();
+        Assert.Equal(0, CountDryMarkers(session));
+        session.AiDryGeometry.Mark(new RawPathPoint(128f, 128f));
+        Assert.Equal(1, CountDryMarkers(session));
+    }
 }
