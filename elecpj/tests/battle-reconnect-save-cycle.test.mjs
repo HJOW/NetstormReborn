@@ -78,3 +78,21 @@ test('전투 주기 저장은 Ready 뒤 실제 프레임에서 사용자 !state.
     finally { try { await s.finish(); } catch (error) { cleanupFailure = error; } }
     if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
 });
+
+// 실제 대기 프레임은 아직 알려지지 않은 Player의 파일을 만들지 않으면서 저장 기한은 예약해야 한다.
+test('일반 Login 대기 프레임은 Ready 전 저장 없이 실제 10초 기한을 예약하고 유지한다', async t => {
+    const s=await scene(t),app=s.app;
+    try {
+        app._state=AppState.MAIN_MENU;await startFromMenu(s);
+        const world=app._campaignWorld,local=app._clientLocal,file=s.host.savedState.path(),before=fs.existsSync(file)?fs.readFileSync(file):null;
+        assert.equal(world.connecting,true);assert.equal(app._clientGameplay.player.playerKnown,0);assert.equal(world.session().localConnectionReady(),false);
+        local.reconnectSaveEnd().value=0;
+        const render=app._render,loop=app._startFrameLoop;app._render=()=>{};app._startFrameLoop=()=>{}; // 최종 Canvas 표시/다음 rAF만 장치 경계에 남기고 실제 주변음·Gump·자원/저장 본문은 실행한다.
+        try {
+            const now=app._gameClock.wallSeconds();app._onFrameAfterConnectionHealth(0);assert.ok(local.reconnectSaveEnd().value>=now+10);
+            const deadline=local.reconnectSaveEnd().value;app._onFrameAfterConnectionHealth(0);assert.equal(local.reconnectSaveEnd().value,deadline);
+        } finally {app._render=render;app._startFrameLoop=loop;}
+        assert.equal(app._campaignWorld,world);assert.equal(world.connecting,true);assert.equal(app._clientGameplay.player.playerKnown,0);assert.equal(world.session().localConnectionReady(),false);
+        assert.deepEqual(fs.existsSync(file)?fs.readFileSync(file):null,before);
+    } finally {await s.finish();}
+});

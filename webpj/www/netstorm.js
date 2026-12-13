@@ -4962,6 +4962,8 @@ export class Netstorm {
         // 로그인 중에도 원본 자원 프레임의 기한 예약을 실행한다. 활성 월드는 위 Kernel 프레임에서 이미 호출했다. (WB04-E1313)
         else if (this._state === AppState.MAIN_MENU && this._campaignWorld && !this._campaignWorld.session().connectionCallbackActive()) {
             this.platform.extensions.invoke('battle.idleWaiting', () => false, this); this._campaignWorld.runBattleResources();
+            // 일반 LAN은 로그인 대기에도 자원 프레임 뒤 실제 재접속 저장 기한을 갱신한다. 웹 기본 장치는 효과가 없다.
+            if(this._surfaceStorage.ownerMode.battle)this.platform.extensions.invoke('battle.pollReconnectSave', () => false, this);
         }
         else if (this._state === AppState.MAIN_MENU && !this._campaignWorld) runNetstormMenuKernelFrame(this);
         this._syncDialogToMapView();
