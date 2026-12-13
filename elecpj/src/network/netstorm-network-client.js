@@ -160,8 +160,8 @@ export class NetstormNetworkClient {
     createFortProductionDeck(restrictions) { this.#live();if(!(restrictions instanceof Uint32Array)||restrictions.length!==256)throw new TypeError('Native Deck의 같은256DWORD 금지표 필요');const {storage,gameplay,players}=this.#context;return new NativeFortProductionDeck(this.#client,storage,gameplay,players,restrictions,()=>gameplay.finder.containedType); }
     // 같은 Client 기록 owner이며 자동 open이나 성공 비트를 만들지 않는다.
     packetRecord() { this.#live();return this.#record; }
-    // 옵션 해석은 현재 게임 포트 DWORD/lag/검색 포트/저장 정책을 갱신하고 기록 요청 DWORD만0으로 쓴다. 누락된 설정은 기존 값을 보존한다.
-    interpretOptions() { this.#live();const {connections,data,ns,gameplay}=this.#context;gameplay.gameServerPort().value=data.readInt('gameServerPort',gameplay.gameServerPort().value|0).value>>>0;connections.packetDelays().selectLag(data.getInt('lag'));this.#readOnlyForts=data.readInt('readOnlyForts',this.#readOnlyForts|0).value>>>0;ns.rootServerBroadcastPort=data.readInt('rootServerBroadcastPort',ns.rootServerBroadcastPort).value;this.#record.requested=0; }
+    // 옵션 해석은 같은 게임 포트/동시 접속 bool·lag/검색/저장 정책을 갱신한다. 누락 값은 보존하고 기록 요청만0으로 쓴다.
+    interpretOptions() { this.#live();const {connections,data,ns,gameplay,local}=this.#context;gameplay.gameServerPort().value=data.readInt('gameServerPort',gameplay.gameServerPort().value|0).value>>>0;local.simulconnect().value=data.readInt('simulconnect',local.simulconnect().value?1:0).value!==0;connections.packetDelays().selectLag(data.getInt('lag'));this.#readOnlyForts=data.readInt('readOnlyForts',this.#readOnlyForts|0).value>>>0;ns.rootServerBroadcastPort=data.readInt('rootServerBroadcastPort',ns.rootServerBroadcastPort).value;this.#record.requested=0; }
     // 메타와 대기실은 같은 보호 채널을 최초 한 번만 열며 서로의 자식 소켓은 소유하지 않는다.
     ensureChannel(){
         this.#live();if(this.#channel)return Promise.resolve(this.#channel);if(this.#channelOpening)return this.#channelOpening;

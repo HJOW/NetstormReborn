@@ -440,3 +440,11 @@ test('설정의 게임 포트는 실제 같은 DWORD에 signed 비트로 반영�
         assert.equal(s.owner.client().gameplayGlobals().gameServerPort(),port);
     }finally{await s.finish();}
 });
+
+test('동시 접속 옵션은 같은 Client bool에 비영을 반영하고 누락 시 보존하며 준비/난수를 실행하지 않는다',async(t)=>{
+    const s=scene(t),data=s.app._gameData,local=s.app._clientLocal,random=s.app._clientRandom.crt.state;
+    try{
+        for(const [value,expected] of [[0,false],[1,true],[-1,true],[0,false]]){data.setInt('simulconnect',value);s.owner.interpretOptions();assert.equal(local.simulconnect().value,expected);} // C++ ReadInt 뒤 비0 bool 판정과 같은 장기 저장소를 확인한다.
+        local.simulconnect().value=true;const read=data.readInt.bind(data);data.readInt=(key,current)=>key==='simulconnect'?{changed:false,value:current}:read(key,current);s.owner.interpretOptions();assert.equal(local.simulconnect().value,true);assert.equal(s.app._clientRandom.crt.state,random);assert.equal(s.view.listeners.size,0);
+    }finally{await s.finish();}
+});
