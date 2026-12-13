@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "capture": "E2209",
+  "host": "HJOW-Athlon",
+  "productBase": "4e619bb61",
+  "exeSha256": "8eca8fede779f2b74d8ba4df0d114e4fb2ba9be1517a67acf045baf1a8778926",
+  "mapSha256": "a8206f641829a4be110e89035fad61ceff983b416e2e2e2e63f736aad8363e83",
+  "sourceSha256": {
+    "elecpj/tools/lan-scene-oracle/observed-title-callers.cpp": "9995a8de96029b586d8874a76bb1dbc547fc7e4413bf17fa0fb251e3ff70f2e2",
+    "elecpj/tools/lan-scene-oracle/observed-title-callers.h": "d9cf08cf61e86ee12e39d28d3943ed1e818686f33f60cfb421167e63e0b9c876",
+    "elecpj/tools/lan-scene-oracle/observed-frames.cpp": "801feef03952abe358b0355742bf904c57c0bfaf745d06ceea79b54b58bb1728"
+  },
+  "modes": [
+    {
+      "state": 3,
+      "file": "state3.tsv",
+      "calls": 6,
+      "source": "extracted\\e2209-state-callers-live-3\\host\\UserData\\Diagnostics\\lan-title-callers.tsv",
+      "frameBoundaries": [
+        [
+          "2",
+          "99145755",
+          "2",
+          "4688620770910525194",
+          "4688620770790266110",
+          "4591726064878747648",
+          "3640670496",
+          "1023717656",
+          "0",
+          "0",
+          "3"
+        ],
+        [
+          "1",
+          "99145762",
+          "2",
+          "4688620770910525194",
+          "4688620770790266110",
+          "4591726064878747648",
+          "4156883500",
+          "1023717656",
+          "0",
+          "0",
+          "3"
+        ]
+      ],
+      "exitCode": 0,
+      "timeSha256": "08655293f1995acc09b8fff481153b4fa7a839103b0ecd3011d51d5a1b8d95b8",
+      "framesSha256": "80b0dc92fa73dc823b7062f25e0daebb4a2ce65afb85c4d290ee988566bd4a85"
+    },
+    {
+      "state": 6,
+      "file": "state6.tsv",
+      "calls": 9,
+      "source": "extracted\\e2209-state-callers-live-6\\host\\UserData\\Diagnostics\\lan-title-callers.tsv",
+      "frameBoundaries": [
+        [
+          "2",
+          "98621976",
+          "5",
+          "4688620206362843939",
+          "4688620206362843939",
+          "4578071150801715200",
+          "365000190",
+          "2785572662",
+          "0",
+          "0",
+          "6"
+        ],
+        [
+          "1",
+          "98621986",
+          "5",
+          "4688620206362843939",
+          "4688620206362843939",
+          "4578071150801715200",
+          "1394803077",
+          "2785572662",
+          "0",
+          "0",
+          "6"
+        ]
+      ],
+      "exitCode": 0,
+      "timeSha256": "5fdb0b59985f7b85e8491ef7f9c30115aa0cd6bca7f1e23075c7be64af6d0e4b",
+      "framesSha256": "603a6aada1d08a33e95f5a1eb843aedd25493ec8dd3d697fef6b51e3528fd949"
+    }
+  ],
+  "files": {
+    "state3.tsv": {
+      "bytes": 583,
+      "sha256": "a9a497842a56a53ff704a274c696cb8478134395f4d8dbc8715044700b8434ec"
+    },
+    "state6.tsv": {
+      "bytes": 903,
+      "sha256": "42ae732b537ecf56085b6dbfaa84398f327f6c433d3cdbc8296553d3dd6c57ba"
+    },
+    "symbols.tsv": {
+      "bytes": 2592,
+      "sha256": "e8a6dff25f0b0cdd03acc3bcd71929f6e2088f0f2726750427aa13f4ba7c5c19"
+    }
+  }
+}

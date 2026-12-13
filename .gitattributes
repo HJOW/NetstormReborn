@@ -3295,3 +3295,5 @@ elecpj/tests/fixtures/cpp-lan-checkpoint-e2195/*.dat* -text
 elecpj/tests/fixtures/cpp-lan-checkpoint-e2195/*.json text eol=lf
 # 실제 제목 호출자·링커 기호·초기 cfg의 SHA-256을 Windows 체크아웃에서도 그대로 보존한다.
 elecpj/tests/fixtures/cpp-title-callers-e2203/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+# Native 메뉴/Fort 입력 후 호출자 원문과 실제 링커 기호의 해시를 보존한다.
+elecpj/tests/fixtures/cpp-frame-callers-e2209/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

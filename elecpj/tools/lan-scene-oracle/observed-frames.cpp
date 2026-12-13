@@ -44,7 +44,7 @@ public:
 // 하나의 실제 프레임 시작과 종료를 명시 순서대로 기록하며 게임 결과는 변경하지 않는다.
 void RecordObservedClientFrame(const Client& client,std::uint32_t phase) { static FrameTable table;table.Record(client,phase);
 #ifdef LAN_SCENE_TITLE_CALLERS
-    if(phase==2)EndObservedTitleCallers(); // 입력 도구/렌더링 이후 호출을 같은 꼬리로 합치지 않는다.
+    ObserveClientCallersBoundary(client.LocalStateGlobals()->State().phase[0],phase); // 기본은 제목 뒤→2, 선택 Native는 첫2→1만 관측한다.
 #endif
 }
 }

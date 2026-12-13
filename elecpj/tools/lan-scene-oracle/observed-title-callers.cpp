@@ -11,14 +11,28 @@
 namespace netstorm::client { // 이 프로세스가 실제로 실행한 시각 조회의 읽기 관측만 소유한다.
 namespace { // 한 프로세스의 진단 파일을 제품의 장기 소유권과 분리한다.
 class TitleCallers { // 새 격리 파일·최초 종료/관측 단계·실제 출력 수를 관리한다.
-    std::ofstream file_;bool active_{},finished_{};std::uint32_t calls_{}; // 시간·게임 프레임과 독립된 진단 수명이다.
+    std::ofstream file_;bool active_{},finished_{};std::uint32_t calls_{},target_{}; // 시간·게임 프레임과 독립된 진단 수명과 선택 Native 상태다.
 public:
     // 생성만으로 파일은 열지 않고 첫 실제 타이틀 종료까지 기다린다.
-    TitleCallers()=default;
+    TitleCallers() {
+        if(const auto* value=std::getenv("NETSTORM_CALLERS_STATE")) {
+            char* end{};const auto number=std::strtoul(value,&end,10);
+            if(!*value||*end||number<1||number>43)throw std::runtime_error("호출자 관측 Native 상태는1..43 정수여야 합니다");
+            target_=static_cast<std::uint32_t>(number);
+        }
+    }
     // 미완료 프로세스 종료를 정상 관측 마감으로 바꾸지 않는다.
     ~TitleCallers() { try { if(file_.is_open())file_.close(); } catch (...) { std::fputs("제목 호출자 파일 반납 실패\n",stderr); } }
     // 재생한 Intro나 같은 파일을 덮지 않고 최초 실제 제목의 꼬리만 연다.
-    void Begin() {
+    void Begin() { if(!target_)Open(); }
+    // 기본 제목 모드는 첫2에서 닫고, 선택 Native 모드는 해당 첫2에서 열어 같은1에서 닫는다.
+    void Boundary(std::uint32_t state,std::uint32_t phase) {
+        if(!target_) { if(phase==2)End();return; }
+        if(phase==2&&state==target_)Open();
+        else if(phase==1)End();
+    }
+    // 기존 호환 파일 형식을 유지한다. 선택 지점은 실행 인수와 별도 프레임 표로 식별한다.
+    void Open() {
         if(active_||finished_)return;
         const auto* isolated=std::getenv("NETSTORM_USER_DATA");if(!isolated||!*isolated)throw std::runtime_error("제목 호출자 관측에는 사용자 데이터 격리가 필요합니다");
         const auto user=platform::UserDataRoot::Resolve();platform::UserDataRoot::EnsureDirectory(user.Diagnostics());
@@ -42,5 +56,6 @@ TitleCallers& Callers() { static TitleCallers callers;return callers; } // 같�
 }
 void BeginObservedTitleCallers() { Callers().Begin(); } // 실제 원문 정상 반환 위치에서만 호출한다.
 void EndObservedTitleCallers() { Callers().End(); } // 같은 주루프의 실제 BeforeInput 위치다.
+void ObserveClientCallersBoundary(std::uint32_t state,std::uint32_t phase) { Callers().Boundary(state,phase); } // 추가 시각/난수 조회 없이 실제 상태 경계만 전달한다.
 void RecordObservedTitleCaller(std::uint32_t kind,std::uint32_t value,std::uint64_t offset) { Callers().Record(kind,value,offset); } // 기록기의 반환값을 재조회하지 않는다.
 }

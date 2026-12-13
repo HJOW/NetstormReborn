@@ -6,7 +6,7 @@ set(NETSTORM_CPP_BUILD "${NETSTORM_REPO}/cpppj/build" CACHE PATH "기존 cpppj R
 option(LAN_SCENE_RECORD_PACKETS "기존 ClientPacketRecord로 실제 송수신 패킷을 관측" OFF)
 option(LAN_SCENE_RECORD_TIME "기존 OS 시각 반환값과 프레임 경계만 순서대로 관측" OFF)
 option(LAN_SCENE_RECORD_FRAMES "실제 주루프 프레임 시작/종료 상태를 읽기만 함" OFF)
-option(LAN_SCENE_RECORD_TITLE_CALLERS "첫 제목 종료 뒤 입력 직전까지 실제 시각 호출자를 읽음" OFF)
+option(LAN_SCENE_RECORD_TITLE_CALLERS "제목 후반 또는 선택 Native 상태의 실제 시각 호출자를 읽음" OFF)
 set(protocol "${NETSTORM_REPO}/cpppj/src/app/McpServer.cpp")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${protocol}")
 file(READ "${protocol}" scene_protocol)
