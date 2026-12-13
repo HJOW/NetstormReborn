@@ -37,13 +37,13 @@ public sealed partial class HostSession
     /// <summary>전개가 호출자에게 빌리는 실제 로컬 건설자 이동 플래그다.</summary>
     private bool _aiMoveLocalBuilder;
 
-    /// <summary>같은 세션 배치 송신 서비스의 건설 요청 장치다. 바인딩 전에는 null이며 실제 건설 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 배치 송신 서비스의 건설 요청 장치다. 바인딩 전에는 null이며 실제 건설 본체는 R6-G3에서 이었다.</summary>
     /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다.</remarks>
     private Action<ConstructionConfirmRequest>? _aiDeploySendRequest;
 
     /// <summary>같은 세션 배치 송신 서비스의 건설 요청기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="send">같은 건설 본체에 확인 요청을 보내는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다. 실제 건설 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다. 실제 건설 본체는 2026-12-13 R6-G3에서 이었다.</remarks>
     public void BindAiDeploySendRequest(Action<ConstructionConfirmRequest> send)
     {
         ArgumentNullException.ThrowIfNull(send);
@@ -57,7 +57,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 배치 송신 서비스로 건설 요청을 송신한다. 바인딩 전에는 명시 오류다.</summary>
     /// <param name="request">보낼 건설 확인 요청이다.</param>
-    /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다. 배치 송신 갈고리와 검사가 같은 진입점을 공유하며 실제 건설 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다. 배치 송신 갈고리와 검사가 같은 진입점을 공유하며 실제 건설 본체는 2026-12-13 R6-G3에서 이었다.</remarks>
     public void SendAiDeployRequest(ConstructionConfirmRequest request)
     {
         (_aiDeploySendRequest ?? throw new InvalidOperationException("AI 배치 송신 미연결(R11)"))(request);

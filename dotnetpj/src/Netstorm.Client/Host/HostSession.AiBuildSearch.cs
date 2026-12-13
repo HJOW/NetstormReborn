@@ -15,7 +15,7 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <remarks>2026-12-10 1.967에서 R6-live4c 배치 탐색 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2975행의 <c>AiBuildSearchHooks</c> 조립과 367행의 <c>kAiSearchTypeBase</c>(0x6b000000)다.
-    /// 벽시각은 DN 런타임과 같이 게임 시각(<c>ProcessTime.Value</c>)을 쓴다. 원문 배치 직전 <c>PrepareConstruction</c> 호출은 DN에 아직 없어 후속에서 잇는다(수집자·선택과 같은 수준).</remarks>
+    /// 벽시각은 DN 런타임과 같이 게임 시각(<c>ProcessTime.Value</c>)을 쓴다. MayPlace 갈래는 장기 owner가 호출마다 새로고침하므로 별도 준비가 없고, 원문 배치 직전 <c>PrepareConstruction</c>의 요청 행은 2026-12-13 R6-G3에서 <c>PrepareWorldConstructionRequest</c>로 이었다.</remarks>
     private void BuildAiBuildSearchDevice(IReadOnlyList<OriginalTypeRecord> types)
     {
         if (_aiBuildSearch is not null)

@@ -38,6 +38,18 @@ public sealed partial class HostSession
     }
     /// <summary>현재 권한·배치·충돌·확정을 원문 순서로 실행한다.</summary>
     public bool RequestWorldConstruction(ConstructionConfirmRequest request) { RequireConstructionRequestWorld(); return _worldConstructionRequest!.Request(request); }
+    /// <summary>원문 PrepareConstruction의 요청 행을 현재 여덟 역할로 새로고침한다.</summary>
+    /// <remarks>2026-12-13 R6-G3 배치 건설 본체용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2714~2726행의 PrepareConstruction과 2889행의 deployment request 조립이다.
+    /// 원문은 배치 직전에 확정 패턴 4종을 현재 piece/다리/island/noIsland로 두고 clear·place·request에 복사한다.
+    /// DN은 배치·확정·통지의 나머지 행을 실제 조회기(공유 상자·FailureWorld·장기 owner)로 살리므로 요청 상태의 정적 여덟 역할만 같은 현재 FailureWorld로 맞춘다.
+    /// 커서 로컬 예측은 같은 복사를 호출 위치에서 수행한다(HostSession.Cursor.cs). 설치 전에는 요청 본체와 같은 명시 실패를 유지한다.</remarks>
+    public void PrepareWorldConstructionRequest()
+    {
+        RequireConstructionRequestWorld();
+        ConstructionFailureWorld world = _worldConstructionFailureOwner!.FailureWorld();
+        world.PatternTypes.Span.CopyTo(_worldConstructionRequestState!.PatternTypes);
+    }
     /// <summary>준비 전과 Session 반납 뒤 요청 본체를 거부한다.</summary>
     private void RequireConstructionRequestWorld() { RequireConstructionConfirmWorld(); if (_worldConstructionRequest is null) throw new InvalidOperationException("실제 건설 요청 미설치"); }
     /// <summary>Host 자식 반납 뒤 해당 Session의 요청 참조만 해제한다.</summary>

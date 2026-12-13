@@ -41,9 +41,12 @@ public sealed partial class ClientHostGame
     /// <summary>AI 배치 확인 요청을 같은 세션의 실제 건설 요청 본체로 보낸다. 본체 설치 전에는 명시 실패한다.</summary>
     /// <param name="session">건설 요청 본체를 빌릴 미션 세션이다.</param>
     /// <param name="request">보낼 건설 확인 요청이다.</param>
+    /// <remarks>2026-12-13 R6-G3에서 배치 직전 PrepareConstruction 대응을 이었다.
+    /// 근거: cpppj RawCampaignSession.cpp 2889행 deployment request 조립이다.</remarks>
     private static void SendNativeAiDeployRequest(HostSession session, ConstructionConfirmRequest request)
     {
         ArgumentNullException.ThrowIfNull(session);
+        session.PrepareWorldConstructionRequest();
         _ = session.RequestWorldConstruction(request);
     }
 }

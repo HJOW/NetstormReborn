@@ -297,4 +297,75 @@ public sealed class HostSessionAiDropsTests
         session.AiDryGeometry.Mark(new RawPathPoint(128f, 128f));
         Assert.Equal(1, CountDryMarkers(session));
     }
+
+    /// <summary>서버 권한의 전개는 요청 송신 갈래에 닿는다. 단일 미션 서버에서 비서버 갈래에 닿지 않음을 고정한다.</summary>
+    /// <remarks>2026-12-13 R6-G3 tick 부착 선행 재판정용으로 추가했다.
+    /// 근거: cpppj <c>src/o/RawAiDeployment.cpp</c> 62~64행의 권한 분기다.
+    /// 단위 장면은 배치 송신이 미연결이므로 요청문 앞에서 멈추며, R11 수송 본문에는 닿지 않는다.</remarks>
+    [Fact]
+    public void DeploymentPlaceServerReachesRequestGate()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        Assert.True(session.Gameplay.Authority.Server);
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 1u;
+        uint brain = PrepareBrain(session, 1);
+        Put(session.AiBrainMemory.Bytes(brain), 0x260, 1u);
+        uint safeType = 0u;
+        for (uint candidate = 1; candidate < (uint)types.Count; candidate++)
+        {
+            if ((types[(int)candidate].Flags2 & 0x74A00u) == 0)
+            {
+                safeType = candidate;
+                break;
+            }
+        }
+
+        Assert.NotEqual(0u, safeType);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiDeployment.Place(brain, safeType, 11f, 12f, 0, 2));
+        Assert.Equal("AI 배치 송신 미연결(R11)", error.Message);
+    }
+
+    /// <summary>비서버 권한의 전개는 로컬 예측 갈래에 닿는다. 단일 미션 서버 권한에서는 도달 불가이므로 R11에서 잇는다.</summary>
+    /// <remarks>2026-12-13 R6-G3 tick 부착 선행 재판정용으로 추가했다.
+    /// 근거: cpppj <c>src/o/RawAiDeployment.cpp</c> 64행의 비서버 갈래와 RawCampaignSession.cpp 2889행의 localPlace(0x4433b0 커서) 조립이다.
+    /// 단위 장면은 커서 로컬 건설이 미설치이므로 로컬문 앞에서 멈추며, 요청 본문에는 닿지 않는다.</remarks>
+    [Fact]
+    public void DeploymentPlaceNonServerReachesLocalGate()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 1u;
+        session.Gameplay.Authority.Server = false;
+        uint brain = PrepareBrain(session, 1);
+        Put(session.AiBrainMemory.Bytes(brain), 0x260, 1u);
+        int technology = EmptySlot(session, 0);
+        Put(session.PlayerRecords, 1 * 180 + 0x9c, (uint)technology);
+        uint safeType = 0u;
+        for (uint candidate = 1; candidate < (uint)types.Count; candidate++)
+        {
+            if ((types[(int)candidate].Flags2 & 0x74A00u) == 0)
+            {
+                safeType = candidate;
+                break;
+            }
+        }
+
+        Assert.NotEqual(0u, safeType);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiDeployment.Place(brain, safeType, 11f, 12f, 0, 2));
+        Assert.Contains("커서 로컬 건설", error.Message);
+        Assert.DoesNotContain("AI 배치 송신", error.Message);
+    }
+
+    /// <summary>요청 상태 새로고침은 건설 요청 본체가 없으면 같은 명시 실패를 유지한다.</summary>
+    /// <remarks>2026-12-13 R6-G3 배치 건설 본체용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2889행의 배치 직전 PrepareConstruction 호출이다.
+    /// 단위 장면은 확정·요청 본체가 없으므로 요청과 같은 관문에서 멈춘다.</remarks>
+    [Fact]
+    public void PrepareConstructionRequestRequiresRequestWorld()
+    {
+        (HostSession session, _) = BuildScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.PrepareWorldConstructionRequest());
+        Assert.Contains("미설치", error.Message);
+    }
 }
