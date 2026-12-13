@@ -409,6 +409,29 @@ public sealed class HostStartupSceneTests
         Assert.Null(menu.Tree.Node(unfinished)); Assert.Equal(initial, menu.Tree.Create.Count); Assert.Empty(text.Fragments.Fragments);
     }
 
+    /// <summary>한국어 제품 Tell의 확장 표시 문자가 실제 HTML 공장과 두 파서를 통과한다.</summary>
+    [Fact]
+    public void HostHtmlFactoryPreservesKoreanAboutText()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data); startup.Configuration.Set("currentLanguage", "korean");
+        var screen = new Screen(1024, 768); Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        var menu = new HostMainMenu(startup, screen, new GumpButtonTreeHooks
+        {
+            Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0
+        });
+        var queue = new InputQueue(); var strings = new ScriptStringRing();
+        var windows = new HostHtmlWindows(menu, queue, () => 1, _ => { }); windows.BindParser(startup, _ => { });
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { });
+        text.Bind(windows); var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+        using var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, queue, strings, () => 1, _ => 0, _ => { });
+        var result = factory.ShowTell("About", mission: name => name == "About" ? "Original 10.78<br>\n$Button=OK,Tell,Blank\n" : null);
+        Assert.True(result.Found); Assert.NotEqual(0u, result.Serial);
+        byte[] patch = Netstorm.Core.Original.ExtendedText.EncodeDisplayText("패치");
+        Assert.Contains(text.Fragments.Fragments.Values, fragment => fragment.Text.AsSpan().IndexOf(patch) >= 0);
+        windows.CloseAll();
+    }
+
     /// <summary>실제 Credits Tell을 전체 창 생성기로 읽어 모달과 본문을 만들고 Enter로 닫는다.</summary>
     [Fact]
     public void HostHtmlFactoryShowsActualCreditsAndClosesThroughInput()

@@ -73,7 +73,8 @@ public sealed class HostHtmlWindows
     {
         ArgumentNullException.ThrowIfNull(startup); ArgumentNullException.ThrowIfNull(command);
         if (_parser is not null) throw new InvalidOperationException("HTML 파서가 이미 연결되었다");
-        var globals = new HtmlTextParserGlobals();
+        // 실제 제품 파서는 한글·일본어 표시 시퀀스를 네 바이트 단위로 보존한다.
+        var globals = new HtmlTextParserGlobals { ExtendedText = true };
         var hooks = new HtmlTextParserHooks { Command = (_, raw) => command(raw) };
         HtmlConditionEffect.BindHtmlConditionConfig(hooks, startup.Configuration);
         HtmlTextParser.BindHtmlPictureText(hooks); HtmlTextParser.BindHtmlBackground(hooks, globals);

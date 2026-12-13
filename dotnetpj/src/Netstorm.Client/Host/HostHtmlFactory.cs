@@ -5,6 +5,7 @@ using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Client.Scripting;
+using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Host; // 실제 Tell과 HTML 전체 창 생성의 공통 소유 영역이다.
 
@@ -74,10 +75,10 @@ public sealed class HostHtmlFactory : IDisposable
         Factory = new HtmlWindowFactory(windows.State, hooks);
     }
 
-    /// <summary>원본 BYTE 표현을 Config의 문자열로 해독한다.</summary>
-    private static string Text(string raw) => OriginalText.DecodeWindows1252(Encoding.Latin1.GetBytes(raw));
-    /// <summary>Config의 문자열을 원본 BYTE 표현으로 바꾼다.</summary>
-    private static string Raw(string text) => Encoding.Latin1.GetString(OriginalText.EncodeWindows1252(text));
+    /// <summary>원본 및 확장 표시 BYTE를 Config의 유니코드 문자열로 해독한다.</summary>
+    private static string Text(string raw) => ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(raw));
+    /// <summary>Config 문자열을 원본 및 확장 표시 BYTE 표현으로 바꾼다.</summary>
+    private static string Raw(string text) => Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(text));
 
     /// <summary>원본 BYTE 설정 명령을 같은 실제 Config에 적용한다.</summary>
     public void ApplyConfig(string source) => ScriptCommand.ApplyScriptConfig(source,
