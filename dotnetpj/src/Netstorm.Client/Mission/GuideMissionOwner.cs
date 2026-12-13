@@ -27,6 +27,8 @@ public sealed class GuideMissionRuntime
     public MissionFrameGateState Gate { get; } = new();
     /// <summary>공통 Start와 가상 단계가 공유하는 상태.</summary>
     public MissionStartState State { get; } = new();
+    /// <summary>같은 대본과 상태로 시간 안내를 갱신하는 시작 본체다. 시작 전에는 없다.</summary>
+    public RawMissionStart? StartBody { get; internal set; }
     /// <summary>현재 단계 Tell이 마지막으로 만든 실제 창 결과다.</summary>
     public uint StageShown { get; set; }
     /// <summary>같은 미션의 초기화 이름·지역 저장소이며 flags와 demo는 위 필드를 공유한다.</summary>

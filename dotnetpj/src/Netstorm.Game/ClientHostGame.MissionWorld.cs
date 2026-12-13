@@ -199,6 +199,8 @@ public sealed partial class ClientHostGame
         start.Aux.OrdinaryGeysers = Netstorm.Assets.ConfigNumbers.ParseLong(Get("moreGeysers")) == 0 ? 1u : 0u;
         int demoTimer = Netstorm.Assets.ConfigNumbers.ParseLong(Get("demoRestartTimer"));
         if (demoTimer != 0) runtime.Gate.DemoEndSeconds = (double)demoTimer + _clientClock.Frame.Value.Game;
+        // 같은 미션 대본의 시간 안내 섹션과 첫 상대 기한을 원본 Start 위치에서 준비한다.
+        MissionTimeSchedule.Initialize(script, runtime, start);
         // 로딩 공개: 진행 창을 닫고 미션 장면을 연다. 브리핑 표시는 R6에서 잇는다.
         CloseNativeLoadingAtGate();
         runtime.Gate.StartSeconds = _clientClock.Frame.Value.Game;
