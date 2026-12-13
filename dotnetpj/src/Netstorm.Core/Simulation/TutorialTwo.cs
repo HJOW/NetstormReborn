@@ -15,6 +15,8 @@ public sealed class TutorialTwoState
     public required Func<uint> ArcherType { get; init; }
     /// <summary>현재 회수 완료 명령이다.</summary>
     public required Func<uint> SalvageCommand { get; init; }
+    /// <summary>실제 세션을 빌릴 때 판정 전 수명을 확인한다. 독립 검사는 생략한다.</summary>
+    public Action? RequireCurrent { get; init; }
 }
 
 /// <summary>튜토리얼 2의 현재 시계·선택·생산·안내 장치다.</summary>
@@ -85,6 +87,7 @@ public sealed class TutorialTwo
     /// <param name="input">현재 원본 입력 코드다.</param>
     public uint Handle(uint input)
     {
+        _state.RequireCurrent?.Invoke();
         MissionFrameGateState mission = _gate.State;
         switch (mission.Stage)
         {
