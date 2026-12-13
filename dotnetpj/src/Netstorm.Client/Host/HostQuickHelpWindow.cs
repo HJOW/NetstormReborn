@@ -30,6 +30,8 @@ public sealed class HostQuickHelpWindowDevices
 /// <summary>QuickHelpWindow 본체를 실제 공통 트리·본문·버튼·다중 줄에 연결한다.</summary>
 public sealed class HostQuickHelpWindow
 {
+    /// <summary>입력 장치와 공유하는 현재 공통 트리다.</summary>
+    internal GumpButtonTree Tree => _tree;
     /// <summary>창이 사용하는 실제 공통 Gump 트리다.</summary>
     private readonly GumpButtonTree _tree;
     /// <summary>창의 실제 파생 노드 소유자다.</summary>

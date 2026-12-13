@@ -11,6 +11,44 @@ namespace Netstorm.Client.Tests; // 전용 도움말 창의 실제 크기별 할
 [Collection("ErrorLogSerial")]
 public sealed class HostQuickHelpNodesTests
 {
+    /// <summary>전용 도움말을 실제 모달로 열고 재사용한 뒤 버튼 입력으로 닫는다.</summary>
+    [Fact]
+    public void InputOpensReusesAndClosesActualModal()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        var menu = new HostMainMenu(startup, screen, new GumpButtonTreeHooks
+        { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+        var queue = new InputQueue(); var windows = new HostHtmlWindows(menu, queue, () => 1, _ => { }); windows.BindParser(startup, _ => { });
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
+        var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { }); menus.BindInput(queue, _ => { }, (_, _) => { });
+        var bodies = new HostQuickHelpBodies(menu, windows, text, screen); var nodes = new HostQuickHelpNodes(menu.Tree, bodies);
+        var parser = new HostQuickHelpParser(bodies, menu.Tree, new()); var popup = new QuickHelpPopupState(); HostQuickHelpWindow? help = null;
+        help = new HostQuickHelpWindow(menu, text, screen, nodes, bodies, popup, new()
+        {
+            Translate = value => value, Config = _ => "help.dat", Substitute = value => value,
+            Load = _ => "<a name=\"introHelp\">Hello</a>", LoadError = _ => throw new InvalidOperationException("예상 밖 도움말 파일 오류"),
+            Scripted = () => false, HelpFrame = _ => null, Picture = (_, _, _, _) => throw new InvalidOperationException("예상 밖 도움말 그림"),
+            Render = (body, type, topic, _, stream) => parser.Render(body, type, topic, stream != 0,
+                help!.State.HelpData ?? throw new InvalidOperationException("실제 도움말 캐시 없음"), help.State.HtmlMode, new(), new(), new())
+        });
+        int changes = 0; var input = new HostQuickHelpInput(menus, help, nodes, text, screen, popup, new()
+        {
+            TypeName = _ => "", Translate = value => value, Text = _ => "", Lookup = _ => -1,
+            Link = _ => { }, Learn = _ => { }, Queue = (_, _, _) => { }, Battle = () => false, Challenge = () => false,
+            ScriptName = () => "", AlternateSerial = () => 0, Changed = () => changes++
+        });
+        uint token = input.Open(0, 0, 0); var node = Assert.IsType<QuickHelpContentNode>(menu.Tree.Node(token));
+        Assert.Equal(token, menu.Tree.LifeState.CurrentDialog);
+        var body = Assert.IsType<HtmlBodyGumpNode>(menu.Tree.Node(node.Body));
+        Assert.Contains("Hello", Encoding.Latin1.GetString(body.Body));
+        Assert.Equal(token, input.Open(0, 0, 0));
+        uint serial = Assert.IsAssignableFrom<GumpCreateNode>(menu.Tree.Node(node.LearnButton)).Serial;
+        Assert.Equal(1u, menu.Tree.EventHooks.Handle!(token, 0x0200002c, serial, 0));
+        Assert.True(changes >= 3); menu.Tree.Lifetime.Cleanup(); Assert.Null(menu.Tree.Node(token));
+    }
+
     /// <summary>전용 창은 실제 자식과 본문을 생성·배치하고 원본 도움말 파서 결과를 표시한다.</summary>
     [Fact]
     public void WindowConstructsLaysOutAndShowsActualBody()
