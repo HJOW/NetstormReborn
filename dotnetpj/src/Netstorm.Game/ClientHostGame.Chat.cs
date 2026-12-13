@@ -47,10 +47,11 @@ public sealed partial class ClientHostGame
     /// <summary>대상 검사 binding에서 받은 같은 현재 표시 BYTE 번역이다.</summary>
     private Func<string, string>? _nativeChatRecipientTranslate;
     /// <summary>현재 이름/번역과 실제 Root의 같은 Identity 저장소를 연결한다. CS 장치는 메타 분기에서만 필요하다.</summary>
-    public void BindNativeChatRecipients(Func<string> currentName, Func<string, string> translate, Func<byte[]>? metaRecords = null)
+    public void BindNativeChatRecipients(Func<string> currentName, Func<string, string> translate, Func<byte[]>? metaRecords = null, Func<ReadOnlyMemory<byte>>? metaView = null)
     {
         ArgumentNullException.ThrowIfNull(translate);
-        var identity = new ClientChatIdentityRuntime(_gameplay, _surfaceGlobals, _subscriberGlobals, _chatGlobals, currentName, metaRecords);
+        metaView ??= metaRecords is null ? NativeMetaParticipantRecords : null;
+        var identity = new ClientChatIdentityRuntime(_gameplay, _surfaceGlobals, _subscriberGlobals, _chatGlobals, currentName, metaRecords, metaView);
         _nativeChatIdentity = identity; _nativeChatRecipientTranslate = translate;
     }
     /// <summary>설치한 같은 현재 Identity에60BYTE 지역을 전달한다.</summary>

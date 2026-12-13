@@ -21,13 +21,15 @@ public sealed class ClientChatIdentityRuntime
     private readonly Func<string> _currentName;
     /// <summary>실제 메타 분기에서만 요구하는 현재 CS40행 제공자다.</summary>
     private readonly Func<byte[]>? _metaRecords;
+    /// <summary>실제 CS의 현재 메타 40행 부분 뷰다.</summary>
+    private readonly Func<ReadOnlyMemory<byte>>? _metaView;
     /// <summary>주소 정체성과 필수 현재 이름만 연결하며 Player/meta/이름을 선행 조회하지 않는다.</summary>
     public ClientChatIdentityRuntime(ClientGameplayGlobals game, ClientSurfaceGlobals surface, ClientSubscriberGlobals subscribers,
-        ClientChatGlobals chat, Func<string> currentName, Func<byte[]>? metaRecords = null)
+        ClientChatGlobals chat, Func<string> currentName, Func<byte[]>? metaRecords = null, Func<ReadOnlyMemory<byte>>? metaView = null)
     {
         _game = game ?? throw new ArgumentNullException(nameof(game)); _surface = surface ?? throw new ArgumentNullException(nameof(surface));
         _subscribers = subscribers ?? throw new ArgumentNullException(nameof(subscribers)); _chat = chat ?? throw new ArgumentNullException(nameof(chat));
-        _currentName = currentName ?? throw new ArgumentNullException(nameof(currentName)); _metaRecords = metaRecords;
+        _currentName = currentName ?? throw new ArgumentNullException(nameof(currentName)); _metaRecords = metaRecords; _metaView = metaView;
         if (!ReferenceEquals(surface.Gameplay, game) || !ReferenceEquals(game.Subscribers, subscribers)) throw new ArgumentException("Chat Identity의 실제 같은 Game/Surface/Subscriber 필요");
     }
     /// <summary>현재 Core Player 뷰의 정확한 실제 배열만 빌리며 복사로 현재 물리를 대신하지 않는다.</summary>
@@ -46,6 +48,7 @@ public sealed class ClientChatIdentityRuntime
         Battle = () => _surface.Storage.OwnerMode.Battle, Editor = () => _game.World.Editor != 0, Metamap = () => _surface.Storage.OwnerMode.Challenge,
         UnknownName = () => "SOMEONE",
         MetaRecords = () => (_metaRecords ?? throw new InvalidOperationException("Chat Identity의 실제 현재 CS40행 미연결"))(),
+        MetaView = _metaView,
     });
     /// <summary>현재 이름과 Player 배열을 매진입 다시 빌리고 기존 원문60BYTE 본체를 그대로 사용한다.</summary>
     public bool Resolve(byte[] record)

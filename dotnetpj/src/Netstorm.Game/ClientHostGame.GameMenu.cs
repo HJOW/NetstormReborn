@@ -12,6 +12,10 @@ public sealed partial class ClientHostGame
     private GameMenuBarState? _nativeGameMenuBar;
     /// <summary>참가자 메뉴를 닫거나 세션을 교체해도 유지할 정적 송금 문자열이다.</summary>
     private readonly PlayerMenuState _nativePlayerMenuState = new();
+
+    /// <summary>현재 CS의 같은 참가자 40행을 복사 없이 빌린다.</summary>
+    private ReadOnlyMemory<byte> NativeMetaParticipantRecords() => _challenge.Bytes.Slice(RawChallengeState.ParticipantOffset,
+        RawChallengeState.ParticipantCount * RawChallengeState.ParticipantBytes);
     /// <summary>현재 게임 메뉴의 마지막 생성순번이며 아직 만들지 않았으면 0이다.</summary>
     public uint NativeGameMenuSerial => _nativeGameMenuBar?.MenuSerial ?? 0;
 
@@ -30,7 +34,7 @@ public sealed partial class ClientHostGame
     /// <summary>현재 controlled 스택에 같은 실제 세션의 개별 참가자 하위를 작성한다.</summary>
     /// <param name="subscriber">하위를 작성할 현재 구독자다.</param>
     /// <returns>완성된 controlled 자식 메뉴 토큰이다.</returns>
-    /// <remarks>주소는 외부 DNS 호출 없이 해석한다. 현재 메타 40행은 아직 연결되지 않아 해당 갈래에서 명시 실패한다.</remarks>
+    /// <remarks>주소는 외부 DNS 호출 없이 해석하며 메타 기록은 현재 CS의 실제 부분 뷰를 빌린다.</remarks>
     public uint BuildNativePlayerMenu(uint subscriber)
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("참가자 메뉴의 현재 실제 Session 없음");
@@ -45,7 +49,7 @@ public sealed partial class ClientHostGame
             AllowBreak = () => session.BattleOptions[12] != 0,
             Ignored = _chatWindowGlobals.Ignored.Contains, Whispered = NativePlayerWhispered,
             ParseAddress = (text, port) => _ = ClientPlayerMenuAddress.Parse(text, unchecked((int)port)),
-            Reliability = _ => throw new InvalidOperationException("참가자 메뉴의 실제 메타 신뢰도 미연결"),
+            Reliability = participant => ClientMetaPlayerReliability.Calculate(session.OwnerMode.Challenge, participant, index => _challenge.Participant(index)),
             Assertion = kind => ErrorLog.Note("참가자 메뉴 원본 진단: " + kind)
         };
         PlayerMenuControlsBinding.Bind(hooks, menus.Widgets, menus.Controls, menus.Menu);
@@ -53,7 +57,7 @@ public sealed partial class ClientHostGame
         {
             Address = () => _gameplay.LocalAddress.Value,
             UnknownName = () => "SOMEONE",
-            MetaRecords = () => throw new InvalidOperationException("참가자 메뉴의 현재 메타 40행 미연결")
+            MetaView = NativeMetaParticipantRecords
         };
         return session.OpenSessionPlayerMenu(subscriber, [], _chatGlobals.Records, identity, _nativePlayerMenuState, hooks);
     }

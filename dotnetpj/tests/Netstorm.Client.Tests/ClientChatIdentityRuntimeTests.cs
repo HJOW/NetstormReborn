@@ -32,7 +32,7 @@ public sealed class ClientChatIdentityRuntimeTests
             if (initialize) ClientPlayerRuntime.Initialize(Game); Game.Player.BattleOwner = 1; Subscribers.MySubscriber.Value = 100; Game.LocalAddress.Value = 0x11223344;
         }
         /// <summary>생성은 이름/Player/메타를 읽지 않는 실제 facade다.</summary>
-        public ClientChatIdentityRuntime Identity(Func<byte[]>? meta = null) => new(Game, Surface, Subscribers, Chat, () => { NameReads++; return Name; }, meta);
+        public ClientChatIdentityRuntime Identity(Func<byte[]>? meta = null, Func<ReadOnlyMemory<byte>>? view = null) => new(Game, Surface, Subscribers, Chat, () => { NameReads++; return Name; }, meta, view);
     }
     /// <summary>현재 조회 입력을 만드는 같은60BYTE sparse 초기화다.</summary>
     private static byte[] Record(uint subscriber = 0, string? name = null, uint mode = 0)
@@ -66,6 +66,21 @@ public sealed class ClientChatIdentityRuntimeTests
     {
         var scene = new Scene(); scene.Chat.Channels.Add(200, "Peer", 0); var identity = scene.Identity(() => throw new IOException("일반조회중Meta선택")); byte[] record = Record(name: "Peer"); Assert.True(identity.Resolve(record)); Assert.Equal(200u, BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4, 4))); Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(record));
         scene.Surface.Storage.OwnerMode.Challenge = true; Assert.Throws<InvalidOperationException>(() => scene.Identity().Resolve(Record(name: "missing")));
+    }
+
+    /// <summary>메타 선택 때만 현재 CS의 실제 부분 뷰를 읽고 후속 변경을 반영한다.</summary>
+    [Fact]
+    public void ChatIdentityReadsCurrentSharedMetaViewLazily()
+    {
+        var scene = new Scene(); byte[] storage = new byte[11 + 40 * 460]; int reads = 0;
+        var identity = scene.Identity(view: () => { reads++; return storage.AsMemory(11, 40 * 460); });
+        byte[] local = Record(100); Assert.True(identity.Resolve(local)); Assert.Equal(0, reads);
+        int start = 11 + 2 * 460; BinaryPrimitives.WriteUInt32LittleEndian(storage.AsSpan(start, 4), 2);
+        BinaryPrimitives.WriteUInt32LittleEndian(storage.AsSpan(start + 4, 4), 202); storage[start + 100] = 1;
+        Encoding.Latin1.GetBytes("Peer\0").CopyTo(storage, start + 38); scene.Surface.Storage.OwnerMode.Challenge = true;
+        byte[] record = Record(202); Assert.True(identity.Resolve(record)); Assert.Equal("Peer", Encoding.Latin1.GetString(record, 8, 4));
+        Encoding.Latin1.GetBytes("New\0").CopyTo(storage, start + 38); record = Record(202);
+        Assert.True(identity.Resolve(record)); Assert.Equal("New", Encoding.Latin1.GetString(record, 8, 3)); Assert.Equal(2, reads);
     }
     /// <summary>실제 이름 복사는 일부 주소 밖의 꼬리를 보존하고 미조회는 원문 SOMEONE으로 쓴다.</summary>
     [Fact]
