@@ -11,9 +11,11 @@ public readonly record struct GameMenuParameter(uint Number, string? Text)
     public static GameMenuParameter String(string text) => new(0, text ?? throw new ArgumentNullException(nameof(text)));
 }
 
-/// <summary>Game 하위 메뉴가 선택한 시점에 요구하는 실제 게임과 GUI 장치다.</summary>
+/// <summary>Game·Edit 하위 메뉴가 선택한 시점에 요구하는 실제 게임과 GUI 장치다.</summary>
 public sealed class GameMenuGameHooks
 {
+    /// <summary>편집기 시나리오 추가 행의 실제 명령이며 없으면 원본 메뉴다.</summary>
+    public uint? ScenarioCommand { get; set; }
     /// <summary>서로 다른 원본 주소의 현재 전역을 읽는다.</summary>
     public Func<uint, uint>? Global { get; set; }
     /// <summary>표시 라벨의 현재 번역을 읽는다.</summary>
@@ -50,6 +52,39 @@ public sealed class GameMenuGameHooks
     public Action<string, uint, GameMenuParameter, uint, uint>? Item { get; set; }
     /// <summary>현재 메뉴에 번역된 체크 행을 작성한다.</summary>
     public Action<uint, string, uint, GameMenuParameter, uint>? Checked { get; set; }
+    /// <summary>현재 메뉴에 자식 메뉴를 붙인다.</summary>
+    public Action<string, uint, uint, uint>? Submenu { get; set; }
+}
+
+/// <summary>원본 004cb9c0 Edit 하위 메뉴의 행과 다리 상태 선택을 작성한다.</summary>
+public sealed class RawGameMenuEdit
+{
+    /// <summary>같은 실제 메뉴와 명령 전역의 장치다.</summary>
+    private readonly GameMenuGameHooks _hooks;
+    /// <summary>실제로 선택된 장치만 요구한다.</summary>
+    private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("편집 하위 메뉴 실제 장치 미연결");
+    /// <summary>현재 게임과 메뉴의 장치를 빌린다.</summary>
+    public RawGameMenuEdit(GameMenuGameHooks hooks) => _hooks = hooks ?? throw new ArgumentNullException(nameof(hooks));
+    /// <summary>번역 결과의 첫 NUL 앞을 현재 라벨로 보존한다.</summary>
+    private string Text(string key)
+    {
+        string text = Need(_hooks.Translate)(key); int end = text.IndexOf('\0'); return end < 0 ? text : text[..end];
+    }
+    /// <summary>번역 뒤 명령 전역을 읽어 일반 행을 작성한다.</summary>
+    private void Item(string key, uint address, GameMenuParameter parameter = default)
+    {
+        string label = Text(key); Need(_hooks.Item)(label, Need(_hooks.Global)(address), parameter, 1, 1);
+    }
+    /// <summary>편집 메뉴와 다리 상태 하위를 작성하고 controlled 토큰을 반환한다.</summary>
+    public uint Open()
+    {
+        Need(_hooks.Vertical)(); Item("Save as...", 0x5428dc, GameMenuParameter.Numeric(1)); Item("Add Island", 0x542780);
+        if (_hooks.ScenarioCommand is uint command) Need(_hooks.Item)(Text("Scenario..."), command, GameMenuParameter.Numeric(), 1, 1);
+        Need(_hooks.Vertical)(); Item("Cracked", 0x542a4c); Item("Normal", 0x542a4c, GameMenuParameter.Numeric(1));
+        Item("Hard", 0x542a4c, GameMenuParameter.Numeric(2));
+        uint bridge = Need(_hooks.Take)(); Need(_hooks.Submenu)("Set All Bridge", bridge, 1, 0);
+        return Need(_hooks.Take)();
+    }
 }
 
 /// <summary>원본 004cbb80 Game 하위 메뉴의 조건과 현재 조회 순서를 복원한다.</summary>

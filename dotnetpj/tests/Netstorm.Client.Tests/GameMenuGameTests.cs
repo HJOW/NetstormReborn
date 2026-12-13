@@ -16,8 +16,10 @@ public sealed class GameMenuGameTests
         private readonly Dictionary<uint, uint> _globals = [];
         /// <summary>같은 현재 Player의 원시 몸체다.</summary>
         private readonly byte[][] _players = Enumerable.Range(0, 9).Select(_ => new byte[180]).ToArray();
-        /// <summary>현재 controlled 생성과 꺼내기의 수다.</summary>
+        /// <summary>현재 controlled 생성 수다.</summary>
         private uint _created;
+        /// <summary>현재 controlled 메뉴의 생성 순서 스택이다.</summary>
+        private readonly Stack<uint> _stack = new();
         /// <summary>실제 호출 순서다.</summary>
         private readonly List<string> _trace = [];
         /// <summary>독립 관측의 입력과 보호 PE 명령 전역을 준비한다.</summary>
@@ -33,6 +35,7 @@ public sealed class GameMenuGameTests
             _globals[0x542938] = 0x02000091; _globals[0x542928] = 0x0200008d;
             _globals[0x542924] = 0x0200008c; _globals[0x542a60] = 0x020000db;
             _globals[0x542a08] = 0x020000c5; _globals[0x542944] = 0x02000094;
+            _globals[0x5428dc] = 0x02000079; _globals[0x542780] = 0x02000022; _globals[0x542a4c] = 0x020000d6;
         }
         /// <summary>라벨의 원본 바이트를 관측과 같은 소문자 16진수로 바꾼다.</summary>
         private static string Hex(string text) => Convert.ToHexStringLower(Encoding.Latin1.GetBytes(text));
@@ -43,10 +46,11 @@ public sealed class GameMenuGameTests
         {
             Global = address => _globals[address], Player = owner => _players[checked((int)owner)],
             Translate = text => { _trace.Add("T," + Hex(text)); return text; },
-            Vertical = () => { _trace.Add("V"); _created++; }, Separator = () => _trace.Add("X"),
-            Take = () => { _trace.Add("Q"); return 0x01001000u + _created * 0x100; },
+            Vertical = () => { _trace.Add("V"); _stack.Push(0x01001000u + ++_created * 0x100); }, Separator = () => _trace.Add("X"),
+            Take = () => { _trace.Add("Q"); return _stack.Pop(); },
             Item = (text, code, parameter, include, enabled) => _trace.Add($"I,{Hex(text)},{code},{Parameter(parameter)},{include},{enabled},0"),
             Checked = (check, text, code, parameter, enabled) => _trace.Add($"K,{check},{Hex(text)},{code},{Parameter(parameter)},1,{enabled}"),
+            Submenu = (text, child, enabled, check) => _trace.Add($"S,{Hex(text)},{child},{enabled},{check}"),
             EditingMission = () => { _trace.Add("E"); return _input[7]; }, Demo = () => { _trace.Add("D"); return _input[8]; },
             LoggedIn = () => { _trace.Add("L"); return 2; }, Priest = owner => { _trace.Add("P," + owner); return 99; },
             Money = owner => { _trace.Add("M," + owner); return 10000; }, TempleCost = () => { _trace.Add("COST"); return 1500; },
@@ -55,6 +59,12 @@ public sealed class GameMenuGameTests
         };
         /// <summary>제품 본체의 토큰과 호출 순서를 원본 관측 형식으로 돌려준다.</summary>
         public string Run() => new RawGameMenuGame(Hooks()).Open() + "|" + string.Join(';', _trace);
+        /// <summary>편집 부모의 토큰과 호출 순서를 원본 관측 형식으로 돌려준다.</summary>
+        public string RunEdit(uint? scenario = null)
+        {
+            GameMenuGameHooks hooks = Hooks(); hooks.ScenarioCommand = scenario;
+            return new RawGameMenuEdit(hooks).Open() + "|" + string.Join(';', _trace);
+        }
     }
 
     /// <summary>미션·편집·전투 조건의 Game 하위 198행을 원본과 비교한다.</summary>
@@ -63,5 +73,22 @@ public sealed class GameMenuGameTests
     {
         string[][] rows = X86Fixture.Read("game-menus").Where(row => row[1].StartsWith("0,", StringComparison.Ordinal)).ToArray();
         Assert.Equal(198, rows.Length); X86Fixture.CheckRows(rows, row => new Scene(row[1]).Run() == row[2]);
+    }
+
+    /// <summary>편집 메뉴와 다리 상태 하위의 독립 원본 168행을 비교한다.</summary>
+    [Fact]
+    public void EditMenuMatchesNative168()
+    {
+        string[][] rows = X86Fixture.Read("game-menus").Where(row => row[1].StartsWith("1,", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(168, rows.Length); X86Fixture.CheckRows(rows, row => new Scene(row[1]).RunEdit() == row[2]);
+    }
+
+    /// <summary>시나리오 명령을 명시한 편집기만 추가 행을 출력한다.</summary>
+    [Fact]
+    public void EditMenuAddsScenarioOnlyWhenRequested()
+    {
+        const string input = "1,0,0,0,0,0,0,0,0,0,1,1024,768,0,1,3,4,0,0,0";
+        Assert.DoesNotContain("5363656e6172696f2e2e2e", new Scene(input).RunEdit());
+        Assert.Contains("I,5363656e6172696f2e2e2e,123,n0,1,1,0", new Scene(input).RunEdit(123));
     }
 }
