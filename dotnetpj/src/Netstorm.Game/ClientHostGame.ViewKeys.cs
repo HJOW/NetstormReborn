@@ -30,13 +30,14 @@ public sealed partial class ClientHostGame
         HostSession? session = _missionSession; if (_nativeLoadingActive || !NativeGameMenuSessionReady(session)) return false;
         return ViewKeyInput.Dispatch(input, _gameplay.HideBuildings, _surfaceGlobals.WorldRedraw, new() { Paused = () => _clientClock.Clock.IsPaused() });
     }
-    /// <summary>공통 모달 뒤 F8을 원본 표시 키 본체에 전달한다.</summary>
+    /// <summary>공통 모달 뒤 준비된 미션·편집 세션의 F8을 원본 표시 키 본체에 전달한다.</summary>
     /// <param name="input">현재 원본 큐의 F8 사건이다.</param>
     /// <returns>공개된 세션의 표시 키가 사건을 소비했으면 참이다.</returns>
     private bool DispatchNativeEditorViewKey(InputEvent input)
     {
         HostSession? session = _missionSession;
-        if (session is null || !session.NativeLoaded) return false;
+        if (_nativeLoadingActive || !NativeGameMenuSessionReady(session)) return false;
+        if (session is null) throw new InvalidOperationException("표시 키의 실제 Session 없음");
         using var pin = _gameplay.PinCurrentRuntime(session);
         var startup = _startup ?? throw new InvalidOperationException("표시 키의 실제 설정 없음");
         var hooks = new ViewKeyInputHooks
