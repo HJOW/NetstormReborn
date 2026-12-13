@@ -12,6 +12,9 @@ public sealed partial class ClientHostGame
         () => _gameplay.World.Editor, () => _gameplay.World.MissionPost,
         amount => _surfaceGlobals.Storage.Reward().AddSp(_gameplay.Player.BattleOwner, amount));
 
+    /// <summary>게임 메뉴의 건물 숨김 명령을 현재 표시·월드 갱신 전역에 전달한다.</summary>
+    private bool DispatchNativeGameMenuHideBuildings(InputEvent input) => GameMenuHideBuildings.Dispatch(input, _gameplay.HideBuildings, _surfaceGlobals.WorldRedraw);
+
     /// <summary>지식 화면의 정적 themeHelp 문자열을 대표하는 장기 토큰이다.</summary>
     private const uint NativeKnowledgeThemeHelpToken = 0x61000001u;
 
