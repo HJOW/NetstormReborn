@@ -2653,6 +2653,8 @@ cpppj/src/client/ObjectOwnerCommands.h	Netstorm.Client/Input/ObjectOwnerCommands
 cpppj/src/client/UserInput.cpp	Netstorm.Client/Input/CameraArrowInput.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	L1
 cpppj/src/client/GameMenuActions.cpp	Netstorm.Client/Input/GameMenuAddSp.cs	8409894332724caef005db97a049499f912f98cb	port
 cpppj/src/client/GameMenuActions.cpp	Netstorm.Client/Input/GameMenuHideBuildings.cs	8409894332724caef005db97a049499f912f98cb	port
+cpppj/src/client/GameMenuActions.cpp	Netstorm.Client/Input/GameMenuReloadThemes.cs	8409894332724caef005db97a049499f912f98cb	port
+cpppj/src/client/GameMenuActions.cpp	Netstorm.Client/Host/HostSession.ReloadThemes.cs	8409894332724caef005db97a049499f912f98cb	session
 cpppj/src/client/GameMenuActions.h	Netstorm.Client/Input/GameMenuAddSp.cs	8409894332724caef005db97a049499f912f98cb	port
 cpppj/src/client/GameMenuActions.h	Netstorm.Client/Input/GameMenuHideBuildings.cs	8409894332724caef005db97a049499f912f98cb	port
 cpppj/src/client/GameMenuActions.cpp	Netstorm.Client/Input/GameMenuQuitRequest.cs	8409894332724caef005db97a049499f912f98cb	L1

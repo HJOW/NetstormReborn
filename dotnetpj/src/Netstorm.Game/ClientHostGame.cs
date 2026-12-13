@@ -526,6 +526,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.GameKnowledgeCommand = DispatchNativeKnowledgeCommand;
         _menuInput.GameAddSpCommand = DispatchNativeGameMenuAddSp;
         _menuInput.GameHideBuildingsCommand = DispatchNativeGameMenuHideBuildings;
+        _menuInput.GameReloadThemesCommand = DispatchNativeReloadThemes;
         _menuInput.GameViewKey = DispatchNativeMissionViewKey;
         // 전용 도움말은 같은 공통 메뉴·본문·입력과 현재 TYPE을 빌린다.
         InitializeNativeQuickHelp();

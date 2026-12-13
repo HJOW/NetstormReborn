@@ -114,8 +114,10 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? GameAddSpCommand { get; set; }
     /// <summary>게임 메뉴의 건물 숨김 명령을 현재 표시 전역에 전달한다.</summary>
     public Func<InputEvent, bool>? GameHideBuildingsCommand { get; set; }
-    /// <summary>일반 미션의 F2·F7 표시 키를 현재 월드에 전달한다.</summary>
+    /// <summary>일반 미션의 F2·Shift+F3·F7 표시 키를 현재 월드에 전달한다.</summary>
     public Func<InputEvent, bool>? GameViewKey { get; set; }
+    /// <summary>현재 세션의 지형 테마 재장전 명령을 전달한다.</summary>
+    public Func<InputEvent, bool>? GameReloadThemesCommand { get; set; }
     /// <summary>도움말 명령을 현재 전용 창과 같은 입력으로 전달한다.</summary>
     public Func<InputEvent, bool>? QuickHelpCommand { get; set; }
     /// <summary>방향키의 현재 세계·UI 우선순위를 공통 Gump 라우팅 전에 선택한다.</summary>
@@ -267,6 +269,7 @@ public sealed class HostMenuInput
         if (GameKnowledgeCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameAddSpCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameHideBuildingsCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (GameReloadThemesCommand?.Invoke(input) == true) { _changed(); return false; }
         if (QuickHelpCommand?.Invoke(input) == true) { _changed(); return false; }
         // e8 영역 하강은 누름에만 현재 부호 있는 번호의 확인 Tell을 시도하고 뗌은 소비만 한다.
         // 근거: cpppj/src/client/UberGump.cpp 1742행의 DispatchNativeMetaZoneRequest. 없는 섹션은 TryShowTell이 조용히 넘겨 원문의 누락 로그와 같이 둔다. 1.815 본체를 같은 일반 입력 꼬리에 연결한다(H-1f3a3c).

@@ -7,6 +7,14 @@ namespace Netstorm.Client.Host; // 현재 Game의 ESC 문자 사건을 같은 �
 /// <summary>cpppj UberGump.cpp의 미션·메타 ESC 사건을 실제 Game 장치로 분배한다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>원본 테마 재장전의 뗌·메타맵 관문 뒤에 같은 실제 세션을 조회한다.</summary>
+    private bool DispatchNativeReloadThemes(InputEvent input)
+    {
+        if ((input.Code & 0x03ffffffu) != 0x02000123u) return false;
+        if ((input.Code & InputCode.Release) != 0 || _surfaceGlobals.Storage.OwnerMode.Challenge) return true;
+        return (_missionSession ?? throw new InvalidOperationException("테마 재장전의 실제 Session 없음")).DispatchReloadThemes(input);
+    }
+
     /// <summary>원본 게임 메뉴의 SP 가산을 현재 모드와 같은 로컬 장부에 전달한다.</summary>
     private bool DispatchNativeGameMenuAddSp(InputEvent input) => GameMenuAddSp.Dispatch(input,
         () => _gameplay.World.Editor, () => _gameplay.World.MissionPost,
