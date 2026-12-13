@@ -3114,4 +3114,5 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Tutoria
 cpppj/src/client/RawCampaignTutorialOneBindings.cpp	Netstorm.Client/Host/HostSession.TutorialFrame.cs	29d4682f8128dc221b791e2c107f6075f3d0d8bc	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.TutorialFrame.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawButtonControls.cpp	Netstorm.Game/ClientHostGame.TutorialFrame.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/o/RawTutorialTwo.cpp	Netstorm.Core/Simulation/TutorialTwo.cs	95f879a02d2f9a9b031586614082a57697f0e54a	port
 cpppj/src/client/RawCampaignTutorialOneBindings.h	Netstorm.Client/Mission/MissionTutorialFrame.cs	29d4682f8128dc221b791e2c107f6075f3d0d8bc	session
