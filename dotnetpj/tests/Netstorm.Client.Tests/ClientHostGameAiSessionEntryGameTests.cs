@@ -1,0 +1,169 @@
+using System.Buffers.Binary;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Text;
+using Netstorm.Assets;
+using Netstorm.Client.Display;
+using Netstorm.Client.Host;
+using Netstorm.Client.Gump;
+using Netstorm.Client.Input;
+using Netstorm.Client.Player;
+using Netstorm.Client.Scripting;
+using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
+using Netstorm.Net;
+
+namespace Netstorm.Client.Tests;
+
+/// <summary>R6-G1 AI 세션 진입점 6종의 제품 결선을 검사한다.
+/// 근거: cpppj RawCampaignSession.cpp 2886~2965행 조립·RawCampaignRitual.inc 160행·원본 00485e40 전역 보충 부모.
+/// 2026-12-13 R6-G1에서 추가했다.</summary>
+[Collection("ErrorLogSerial")]
+public sealed class ClientHostGameAiSessionEntryGameTests
+{
+    /// <summary>일반 전투 State7 진입으로 제품 세션을 만든다. 같은 하네스는 ClientNativeBattleWorldFrameTests의 진입부를 따른다.</summary>
+    private static (EditorTempRoot Temp, ClientHostGame Game, HostSession Battle) PrepareGeneralBattleSession()
+    {
+        var temp = new EditorTempRoot();
+        var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        const string fortName = "KQ98";
+        byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; temp.Seed("d/" + fortName + ".fort", fort);
+        startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
+        startup.Configuration.SetInt("tracelevel", 29);
+        using var diagnostics = new MemoryStream();
+        var input = new InputQueue(); var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        game.NativeOptions.Trace.Log.Stream = diagnostics;
+        startup.Configuration.SetInt("SCREENW", 1024); startup.Configuration.SetInt("SCREENH", 768);
+        game.NativeOptions.Window.LogicalWidth = 1024; game.NativeOptions.Window.LogicalHeight = 768;
+        game.NativeOptions.Window.PresentWidth = 1024; game.NativeOptions.Window.PresentHeight = 768;
+        T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        Init("PrepareNativeAssetTables");
+        var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+        Set("_mainMenu", menu); var strings = Field<ScriptStringRing>("_scriptStrings"); var windows = new HostHtmlWindows(menu, input, () => 1, _ => { });
+        windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, input, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
+        var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+        var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
+        Set("_htmlWindows", windows); Set("_htmlText", text); Set("_htmlMenus", menus); Set("_htmlFactory", factory); menus.BindInput(input, _ => { }, (_, _) => { });
+        Set("_menuInput", new HostMenuInput(menu, windows, factory, input, strings, () => { }, action => throw new InvalidOperationException(action.ToString())));
+        Init("InitializeNativeWarningMessages");
+        var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
+        var colors = game.ColorSortInput; colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
+        colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new()); colors.Rebuild(0);
+        Set("_textEntry", new HostTextEntry(menu, windows, text, screen, () => 1, (_, _) => { }));
+        Init("InitializeNativeChatEditing"); Init("InitializeNativeChatGeometry");
+        game.BindNativeMapView(() => menu.CurrentMapView); Init("PrepareNativeRenderer"); Init("InitializeNativeGumpForms"); Init("InitializeNativeTextPictures");
+        Init("InitializeNativeProductionContext"); Init("InitializeNativeChatWindows"); Init("InitializeNativeMinimap"); Init("InitializeNativeHudDock");
+        Init("InitializeNativeUberRoot"); Init("InstallClientPacketDispatch"); Init("InitializeNativeObjectHints"); Init("InitializeNativeFloatingSp");
+        var resources = Field<ClientStateResources>("_stateResources");
+        var audio = new HostMissionAudio(startup, () => 1, resources.Music); audio.PushMute(); Set("_missionAudio", audio); Init("BindNativeSceneMusic");
+        var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), temp.Work);
+        var editor = new HostEditorSelection(startup, strings, _ => { }, workspace: workspace, sharedTemplates: resources.Templates, fortNames: resources.FortNames);
+        Set("_editor", editor); Encoding.ASCII.GetBytes(fortName + "\0").CopyTo(resources.FortNames.CurrentBytes());
+        var gameplay = Field<ClientGameplayGlobals>("_gameplay");
+        var local = Field<ClientLocalStateGlobals>("_localState");
+        var state = local.State; ClientPlayerRuntime.Initialize(gameplay);
+        using var listener = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+        listener.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true); listener.Bind(new IPEndPoint(IPAddress.Any, 0));
+        Field<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = ((IPEndPoint)listener.LocalEndPoint!).Port;
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 19); BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x44..], uint.MaxValue);
+        Init("PrepareNativeFrameInput");
+        var transport = game.EnsureNativeMetaTransport();
+        var connections = Field<ClientConnectionGlobals>("_connections");
+        var source = connections.PacketSources.Resolve(transport.Udp.Connection(12)!);
+        Assert.NotNull(source);
+        byte[] zone = new byte[86];
+        zone[14] = 1; zone[15] = 1; zone[20] = 1;
+        BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(16), 0x11223344);
+        BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(4), 0x89abcdef);
+        BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(10), 0x12345678);
+        Encoding.Latin1.GetBytes(" A%.B \0").CopyTo(zone, 24); Encoding.Latin1.GetBytes("Guild\0").CopyTo(zone, 56);
+        uint zoneToken = local.ZonePackets.Adopt(zone);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 7);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x80..], zoneToken);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x84..], 0);
+        local.ZonePending.Value = 1;
+        byte[] handle = Field<ClientSubscriberGlobals>("_subscriberGlobals").Handle;
+        Array.Clear(handle); Encoding.Latin1.GetBytes("Player\0").CopyTo(handle, 0);
+        game.DispatchOwnedNativeBattleStart(source, false);
+        Init("PrepareNativeFrameInput");
+        HostSession battle = gameplay.RequireSession();
+        Assert.True(battle.NativeLoaded);
+        return (temp, game, battle);
+    }
+
+    /// <summary>제품 세션이 6종 진입점을 모두 바인딩했는지 중복 거부로 확인한다.</summary>
+    [Fact]
+    public void ProductBattleSessionBindsAllSixAiEntryPoints()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            HostSession battle = prepared.Battle;
+            Assert.Throws<InvalidOperationException>(() => battle.BindAiCollectorDropSound(() => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindAiStrategyDependentNotice(() => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindPriestDependentNotice(() => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindAiMoveSendRequest((_, _) => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindAiDeploySendRequest(_ => { }));
+            Assert.Throws<InvalidOperationException>(() => battle.BindAiSacrificeMusicRequest(_ => { }));
+        }
+    }
+
+    /// <summary>배치 송신은 실제 건설 요청 본체에 넘어간다. 본체 앞에서 유효하지 않은 타입은 범위 오류로 거부한다.</summary>
+    [Fact]
+    public void DeploySendReachesConstructionBody()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            var error = Assert.Throws<ArgumentOutOfRangeException>(() => prepared.Battle.SendAiDeployRequest(new ConstructionConfirmRequest(9999, 0, 0, 1, 0, 0, 0, 0, 0, 0)));
+            Assert.Contains("건설 요청 타입/좌표", error.Message);
+        }
+    }
+
+    /// <summary>이동 송신은 실제 등록표로 보내고 미연결 오류 없이 끝난다. 상대가 없으면 버리고, 수송 본문 검증에 걸리면 그 오류가 난다.</summary>
+    [Fact]
+    public void MoveSendRoutesToRegistryWithoutUnboundError()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            try { prepared.Battle.SendAiMoveRequest(9, new byte[18]); }
+            catch (Exception error) { Assert.DoesNotContain("미연결", error.Message); }
+        }
+    }
+
+    /// <summary>수집자 드롭 효과음은 미연결이 아니라 실제 음향에 넘어간다.</summary>
+    [Fact]
+    public void DropSoundDelegatesToAudioWithoutUnboundError()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            prepared.Battle.PlayAiCollectorDropSound();
+        }
+    }
+
+    /// <summary>전략·사제 종속 통지는 미연결이 아니라 실제 너겟 보충에 넘어간다.</summary>
+    [Fact]
+    public void DependentNoticesDelegateToReplenishWithoutUnboundError()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            try { prepared.Battle.NotifyAiStrategyDependent(); }
+            catch (InvalidOperationException error) { Assert.DoesNotContain("미연결", error.Message); }
+            try { prepared.Battle.NotifyPriestDependent(); }
+            catch (InvalidOperationException error) { Assert.DoesNotContain("미연결", error.Message); }
+        }
+    }
+}

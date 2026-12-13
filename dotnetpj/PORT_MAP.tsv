@@ -3003,3 +3003,6 @@ cpppj/src/o/RawAssetRegular.cpp	Netstorm.Core/Original/RawAssetRegular.cs	c102cd
 cpppj/src/o/RawAssetRegular.h	Netstorm.Core/Original/RawAssetRegular.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
 cpppj/src/o/RawAssetRegular.h	Netstorm.Core/Original/RawAssetRegular.Types.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsWindowIcon.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.AiSession.cs	bd0661f36702d785b4f35845b01dded6f750f37a	session
+cpppj/src/client/RawCampaignRitual.inc	Netstorm.Game/ClientHostGame.AiSession.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session
+cpppj/src/o/RawNuggetReplenish.cpp	Netstorm.Game/ClientHostGame.AiSession.cs	e399628766918336e8cf3188f9dfe4eec3161b58	session

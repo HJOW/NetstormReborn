@@ -143,6 +143,9 @@ public sealed partial class ClientHostGame
             // 에너지와 Builder 본체는 checkpoint 뒤 실제 UI 준비의 Builder 단계에서 설치한다.
             // 통지의 현재 사제·이력·경로와 실제 화면 갱신을 같은 Session에 준비한다.
             session.BuildConstructionNoticeWorldDevices(_surfaceGlobals.Construction, () => NativeRenderer.InvalidateAll());
+            // R6-G1: AI 세션 진입점 6종을 실제 Game 장치에 잇는다. 본체가 아직 없는 갈래(건설 요청·장면 소리·너겟 보충)는 호출 시 명시 실패를 유지한다.
+            // 근거: cpppj RawCampaignSession.cpp 2886~2965행 조립·RawCampaignRitual.inc 160행·원본 00485e40 전역 보충 부모.
+            BindNativeAiSessionEntryPoints(session, audio);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);
