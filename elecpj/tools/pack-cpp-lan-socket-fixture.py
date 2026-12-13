@@ -1,0 +1,73 @@
+"""정상 종료한 같은 세 C++ 실행의 소켓/시각/프레임·패킷·저장·입력을 새 fixture로 보존한다.
+
+사용: python -X utf8 elecpj/tools/pack-cpp-lan-socket-fixture.py --source extracted/<실제 수집> --output elecpj/tests/fixtures/<새 폴더> --build extracted/<검사 빌드>
+게임을 실행하지 않으며 기존 결과와 원본 디렉터리는 수정하지 않는다.
+"""
+import argparse
+import gzip
+import hashlib
+import json
+import platform
+from pathlib import Path
+
+# 읽기 출처와 신규 출력의 허용 범위를 정하는 저장소 루트다.
+REPOSITORY = Path(__file__).resolve().parents[2]
+
+
+def digest(data):
+    """실제 파일 바이트의 SHA-256을 반환하며 텍스트 개행을 변환하지 않는다."""
+    return hashlib.sha256(data).hexdigest()
+
+
+def main():
+    """한 실행의 자료를 해시로 묶고 이전 fixture와 격리된 새 폴더에만 쓴다."""
+    parser = argparse.ArgumentParser(description=__doc__)  # 실행/출력 경로를 명시하게 한다.
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--build", type=Path, required=True)
+    args = parser.parse_args()
+    source, output, build = args.source.resolve(strict=True), args.output.resolve(), args.build.resolve(strict=True)  # 상대 경로 우회 전에 절대 경로를 확인한다.
+    if not any(output.is_relative_to(root) and output != root for root in [(REPOSITORY / "extracted").resolve(), (REPOSITORY / "elecpj/tests/fixtures").resolve()]):
+        parser.error("출력은 extracted 또는 elecpj/tests/fixtures 하위 새 폴더여야 합니다")
+    result_bytes = (source / "result.json").read_bytes()  # 결과 원문 바이트도 그대로 보존한다.
+    result = json.loads(result_bytes)
+    roles = ["host", "peer", "remote"]  # 실제 생성/입장 역할의 원래 순서다.
+    if not result["passed"] or [row["role"] for row in result["clients"]] != roles or any(result["exitCodes"][role] != 0 for role in roles):
+        parser.error("세 실제 창의 정상 종료/완료 자료가 필요합니다")
+    executable = build / "Release/Netstorm.exe"  # 수집에 쓴 실제 검사 실행본의 해시를 재확인한다.
+    if digest(executable.read_bytes()) != result["exeSha256"]:
+        parser.error("수집 실행본과 빌드 실행본이 다릅니다")
+    files, origins, summary, actions = {"result.json": result_bytes}, {}, {}, {}  # 검증을 끝낸 뒤 한 번 생성할 새 파일들이다.
+    for role in roles:  # 세 역할의 원문을 섞지 않고 같은 실행의 대응 이름으로 보관한다.
+        root = source / role
+        user = root / "UserData"
+        for label in ["begin", "settled"]:  # 서로 다른 두 관측 시점을 같은 시각으로 간주하지 않는다.
+            files[f"{role}.{label}.tsv.gz"] = (root / f"{label}.session.tsv.gz").read_bytes()
+        for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
+            files[f"{role}.{extension}"] = original.read_bytes()  # 최종 cfg/checkpoint를 초기 입력으로 바꾸지 않는다.
+        summary[role] = {}
+        for name in ["time.dat", "frames.tsv", "sockets.tsv"]:  # 전체 호출/프레임/소켓의 원시 해시와 무손실 압축 바이트를 함께 남긴다.
+            data = (user / ("Diagnostics/lan-scene-" + name)).read_bytes()
+            files[f"{role}.{name}.gz"] = gzip.compress(data, mtime=0)
+            summary[role][name] = {"bytes": len(data), "sha256": digest(data)}
+        mcp = (root / "mcp.json").read_bytes()  # 입력 선택 전 전체 출처를 검증 가능하게 한다.
+        origins[role] = {"source": str((root / "mcp.json").relative_to(REPOSITORY)), "bytes": len(mcp), "sha256": digest(mcp)}
+        actions[role] = [row for row in json.loads(mcp) if row.get("request", {}).get("params", {}).get("name") == "netstorm_input"]
+    files["actions.json"] = (json.dumps(actions, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    sources = {}  # 검사 사본과 원래 제품 파일의 출처만 기록하며 해당 파일들은 수정하지 않는다.
+    for item in ["elecpj/tools/lan-scene-oracle/CMakeLists.txt", "elecpj/tools/lan-scene-oracle/observed-time.cpp", "elecpj/tools/lan-scene-oracle/observed-frames.cpp", "elecpj/tools/lan-scene-oracle/observed-sockets.cpp", "elecpj/tools/lan-scene-oracle/observed-sockets.h", "elecpj/tools/capture-cpp-lan-scene.py", "cpppj/src/client/LocalTcpTransport.cpp", "cpppj/src/client/ClientMain.cpp"]:
+        sources[item] = digest((REPOSITORY / item).read_bytes())
+    for name in ["LocalTcpTransportScene.cpp", "ClientTimeSourceScene.cpp", "ClientMainScene.cpp"]:  # 실제 빌드된 생성 사본의 해시다.
+        original = build / name
+        sources[str(original.relative_to(REPOSITORY)).replace("\\", "/")] = digest(original.read_bytes())
+    manifest = {"format": 1, "capture": "E2226", "host": platform.node(), "roles": roles, "source": str(source.relative_to(REPOSITORY)), "exeSha256": result["exeSha256"], "origins": origins, "raw": summary, "sources": sources, "files": {name: digest(data) for name, data in files.items()}}
+    output.mkdir(parents=True, exist_ok=False)
+    for name, data in files.items():  # 기존 자료를 덮어쓰지 않고 원문 바이트만 새 파일로 생성한다.
+        with (output / name).open("xb") as target:
+            target.write(data)
+    (output / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"output": str(output), "files": len(files), "bytes": sum(map(len, files.values()))}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

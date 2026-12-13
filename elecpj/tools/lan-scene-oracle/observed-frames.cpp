@@ -15,6 +15,9 @@
 
 namespace netstorm::client { // 이 검사 실행본의 시각 관측과 같은 순서/수명을 사용한다.
 std::uint64_t RecordObservedFrameBoundary(std::uint32_t phase); // 실제 경계를 기록하고 전체 호출 순번을 반환한다.
+#ifdef LAN_SCENE_SOCKETS
+void SetObservedSocketFrame(std::uint32_t frame,std::uint32_t phase); // Winsock 헤더 없이 같은 실제 프레임의 읽기 위치만 공유한다.
+#endif
 namespace { // 자동 파일은 명시 격리된 사용자 Diagnostics에만 생성한다.
 // 기존 파일을 덮지 않고 정상 종료에서 마감 표지를 쓰는 이 프로세스의 관측 owner다.
 class FrameTable {
@@ -36,6 +39,9 @@ public:
     void Record(const Client& client,std::uint32_t phase) {
         const auto& time=client.Time();const auto& random=*client.RandomGlobals();const auto local=client.LocalStateGlobals(); // 현재 장기 owner의 같은 물리다.
         const auto offset=RecordObservedFrameBoundary(phase); // 이 읽기 경계를 시각 기록의 정확한 위치에 연결한다.
+#ifdef LAN_SCENE_SOCKETS
+        SetObservedSocketFrame(time.number,phase); // 같은 캡처/입력/종료 위치이며 시계·게임 결과를 수정하지 않는다.
+#endif
         const auto state=local->State(); // 다섯 블록의 복제 대신 실제 현재 블록 참조를 읽는다.
         file_<<phase<<'\t'<<offset<<'\t'<<time.number<<'\t'<<std::bit_cast<std::uint64_t>(time.game)<<'\t'<<std::bit_cast<std::uint64_t>(time.wall)<<'\t'<<std::bit_cast<std::uint64_t>(time.delta)<<'\t'<<random.Game().State()<<'\t'<<random.CrtState()<<'\t'<<local->GameTicks()<<'\t'<<state.current[0]<<'\t'<<state.phase[0]<<'\n';
     }

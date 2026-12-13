@@ -77,4 +77,6 @@ void AdvanceFixedClientTime() { ObservedRealAdvanceFixedClientTime();Tape().Reco
 }
 // 선택된 실제 프레임 경계를4번 사건으로 기록하고 같은 위치를 별도 프레임 표에 제공한다.
 std::uint64_t RecordObservedFrameBoundary(std::uint32_t phase) { Tape().Record(4,phase);return Tape().Calls(); }
+// 소켓 관측은 이미 소비한 기록 위치만 읽고 새 시각/경계 사건을 만들지 않는다.
+std::uint64_t PeekObservedTimeCalls() { return Tape().Calls(); }
 }
