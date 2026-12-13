@@ -518,6 +518,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.GamePlayerList = () => _ = OpenNativeGameMenu(true);
         _menuInput.GamePauseCommand = DispatchNativeGameMenuPause;
         _menuInput.GameQuitRequest = DispatchNativeGameQuitRequest;
+        _menuInput.GameViewCommand = DispatchNativeGameMenuView;
         _menuInput.GameCameraArrow = DispatchNativeCameraArrow;
         // DI-4d: 이동 전용 경로는 미션 세션의 Pan에, 숫자·기호 입력은 저장 카메라 분배에 맡긴다. 미션 없으면 거짓으로 종전 흐름을 유지한다.
         _menuInput.CameraPan = pointer => _missionSession?.ProcessCameraPan(pointer) == true;

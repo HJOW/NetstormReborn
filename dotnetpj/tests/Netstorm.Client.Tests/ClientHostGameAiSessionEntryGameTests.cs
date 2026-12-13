@@ -115,6 +115,35 @@ public sealed class ClientHostGameAiSessionEntryGameTests
         }
     }
 
+    /// <summary>고향 보기 사건이 현재 플레이어의 객체를 읽어 실제 카메라에 즉시 적용한다.</summary>
+    [Fact]
+    public void GameMenuViewUsesCurrentPlayerAndImmediateCamera()
+    {
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            HostSession battle = prepared.Battle;
+            var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            int type = Enumerable.Range(0, Math.Min(256, surface.Storage.Types.Count)).First(i => (surface.Storage.Types[i].Flags2 & 0x30000) == 0);
+            const int sid = 1;
+            Span<byte> slot = battle.Pool.PhysicalMemory.Span.Slice(sid * RawSidPool.Stride, RawSidPool.Stride);
+            slot[10] = (byte)type; slot[11] = 0;
+            BinaryPrimitives.WriteSingleLittleEndian(slot[14..], 120f);
+            BinaryPrimitives.WriteSingleLittleEndian(slot[18..], 110f);
+            battle.MissionPlayer.PlayerKnown = 1; battle.MissionPlayer.BattleOwner = 1;
+            BinaryPrimitives.WriteUInt32LittleEndian(battle.PlayerRecords.AsSpan(180 + 0x7c, 4), sid);
+            battle.CameraViewport = new RawCameraCommitGlobals(0, 15, 1024, 768, new(0, 0, 1024, 768), new(0, 0, 1024, 768), new(5, 6));
+            uint revision = battle.LocalState.MetaRebuild.Value;
+            uint redraw = battle.CameraWorldRedraw.Value;
+            Assert.True(prepared.Game.DispatchNativeGameMenuView(new InputEvent(0x020000ae, 0, 0)));
+            Assert.Equal(unchecked(revision + 1), battle.LocalState.MetaRebuild.Value);
+            Assert.True(battle.CameraWorldRedraw.Value > redraw);
+            Assert.True(prepared.Game.DispatchNativeGameMenuView(new InputEvent(0x820000ae, 0, 0)));
+            Assert.Equal(unchecked(revision + 1), battle.LocalState.MetaRebuild.Value);
+        }
+    }
+
     /// <summary>제품 세션이 6종 진입점을 모두 바인딩했는지 중복 거부로 확인한다.</summary>
     [Fact]
     public void ProductBattleSessionBindsAllSixAiEntryPoints()

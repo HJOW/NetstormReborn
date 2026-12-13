@@ -58,4 +58,35 @@ public sealed partial class HostSession
         }).Reset();
     }
 
+    /// <summary>현재 실제 SID의 발자국 중심으로 카메라를 즉시 옮기고 운반체 내용물 표시도 연결한다.</summary>
+    /// <param name="sid">선택된 현재 실제 객체 번호다. 0은 아무 작업도 하지 않는다.</param>
+    /// <param name="width">현재 논리 화면 폭이다.</param>
+    /// <param name="height">현재 논리 화면 높이다.</param>
+    public void CenterMenuObject(uint sid, int width, int height)
+    {
+        if (sid == 0) return;
+        RequireWorldEffectLifetime();
+        if (sid > ushort.MaxValue || sid >= Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(sid), "메뉴 카메라의 실제 SID 범위 오류");
+        var storage = _surfaceStorage ?? throw new InvalidOperationException("메뉴 카메라의 실제 표면 없음");
+        var state = new CameraHomeState { Width = width, Height = height };
+        new RawCameraHome(Pool, storage.Types, state,
+            (x, y) => Gameplay.Camera.CenterImmediately(x, y, width, height, CameraWorldRedraw, LocalState.MetaRebuild, CommitCameraNow), new()
+        {
+            SuppressionDepth = () => _islandLoadingDepth.Value, SetSuppressionDepth = SetWorldLoadingDepth,
+            ContentPreview = target => RawSquidSelection.StartContentPreview(Pool, target, _islandLoadingDepth.Value,
+                (parent, @event, payload) => { _ = PlayerProcesses.AddRegular(parent, @event, payload); },
+                () => throw new InvalidOperationException("메뉴 카메라 내용물 표시의 실제 Form 진단")),
+        }).CenterOn(unchecked((int)sid));
+    }
+
+    /// <summary>현재 사제 참여 조회의 실제 SID를 같은 카메라로 본다.</summary>
+    /// <param name="owner">조회할 실제 소유자다.</param>
+    /// <param name="width">현재 논리 화면 폭이다.</param>
+    /// <param name="height">현재 논리 화면 높이다.</param>
+    public void ViewMenuPriest(uint owner, int width, int height)
+    {
+        uint sid = FindPriestParticipation(owner);
+        if (sid != 0) CenterMenuObject(sid, width, height);
+    }
+
 }

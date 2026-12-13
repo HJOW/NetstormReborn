@@ -53,6 +53,21 @@ public sealed partial class ClientHostGame
         Queue = (code, first, second) => _driver.Input.PushCommand(code, first, second)
     });
 
+    /// <summary>고향·사제 보기 명령을 같은 현재 Player와 즉시 카메라에 연결한다.</summary>
+    /// <param name="input">현재 일반 입력 사건이다.</param>
+    /// <returns>보기 명령을 소비했으면 참이다.</returns>
+    public bool DispatchNativeGameMenuView(InputEvent input) => GameMenuViewCommands.Dispatch(input, new GameMenuViewHooks
+    {
+        PlayerKnown = () => _gameplay.Player.PlayerKnown,
+        Challenge = () => _surfaceGlobals.Storage.OwnerMode.Challenge ? 1u : 0u,
+        LocalOwner = () => _gameplay.Player.BattleOwner,
+        Player = owner => owner < 9 ? (_missionSession ?? throw new InvalidOperationException("보기 명령의 실제 Session 없음")).PlayerRecords.AsMemory(checked((int)owner * 180), 180)
+            : throw new ArgumentOutOfRangeException(nameof(owner), "보기 명령의 현재 Player 범위 오류"),
+        CenterObject = sid => (_missionSession ?? throw new InvalidOperationException("보기 명령의 실제 Session 없음")).CenterMenuObject(sid, _driver.Screen.Width, _driver.Screen.Height),
+        ViewPriest = owner => (_missionSession ?? throw new InvalidOperationException("사제 보기 명령의 실제 Session 없음")).ViewMenuPriest(owner, _driver.Screen.Width, _driver.Screen.Height),
+        Assertion = line => _surfaceGlobals.Storage.AssertDisplay("local player", @"\Ns\O\Uber.cpp", line)
+    });
+
     /// <summary>현재 월드의 ESC 문자 사건을 실제 선택·커서·메뉴에 전달한다.</summary>
     /// <param name="input">일반 Gump와 명령 뒤 남은 실제 입력이다.</param>
     /// <returns>월드 ESC가 소비했으면 참이다.</returns>
