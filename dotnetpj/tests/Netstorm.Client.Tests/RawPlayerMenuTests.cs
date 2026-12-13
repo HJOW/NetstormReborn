@@ -17,7 +17,9 @@ public sealed class RawPlayerMenuTests
         /// <summary>원본 Player 9개의 공유 바이트다.</summary>
         private readonly byte[] _players = new byte[1620];
         /// <summary>원본 메타 참가자 40개의 공유 바이트다.</summary>
-        private readonly byte[] _meta = new byte[40 * 460];
+        private readonly byte[] _meta;
+        /// <summary>CS의 실제 부분 뷰가 시작하는 바이트 위치다.</summary>
+        private readonly int _metaOffset;
         /// <summary>원본 채팅 기록이다.</summary>
         private readonly byte[] _chat = new byte[4800];
         /// <summary>방향별 동맹 상태다.</summary>
@@ -42,8 +44,9 @@ public sealed class RawPlayerMenuTests
         private readonly List<string> _trace = [];
 
         /// <summary>독립 입력으로 같은 실제 기록과 조회를 구성한다.</summary>
-        public Scene(string[] row)
+        public Scene(string[] row, bool slicedMeta = false)
         {
+            _metaOffset = slicedMeta ? 11 : 0; _meta = new byte[_metaOffset + 40 * 460 + (slicedMeta ? 7 : 0)];
             _input = row.Take(13).Select(X86Fixture.UInt).ToArray();
             _owner = _input[0] == 0 ? 1u : 2u;
             _subscriber = _input[0] == 0 ? 0xfedcba98u : _input[0] == 1 ? 0x80000002u : 0xdeadbeefu;
@@ -58,7 +61,7 @@ public sealed class RawPlayerMenuTests
             // 두 메타 기록의 버전·이름·주소를 원본 배치에 쓴다.
             for (int index = 1; index <= 2; index++)
             {
-                int start = index * 460; Put(_meta, start, (uint)index); Put(_meta, start + 4, index == 1 ? 0xfedcba98u : 0x80000002u);
+                int start = _metaOffset + index * 460; Put(_meta, start, (uint)index); Put(_meta, start + 4, index == 1 ? 0xfedcba98u : 0x80000002u);
                 Text(_meta, start + 38, index == 1 ? "LocalUser" : "Meta2"); _meta[start + 100] = 1;
                 Put(_meta, start + 176, 1, 2); Put(_meta, start + 178, 78, 2); Put(_meta, start + 84, _input[10], 2); Text(_meta, start + 416, "udp,127.0.0.1:6800");
             }
@@ -69,7 +72,8 @@ public sealed class RawPlayerMenuTests
                 Battle = () => (_input[1] & 1) != 0, Editor = () => (_input[1] & 8) != 0,
                 Metamap = () => (_input[1] & 4) != 0, UnknownName = () => "SOMEONE"
             };
-            _identity = new RawPlayerIdentity(OriginalEdition.Patch1078, _players, _meta, _chat, reads);
+            if (slicedMeta) reads.MetaView = () => _meta.AsMemory(_metaOffset, 40 * 460);
+            _identity = new RawPlayerIdentity(OriginalEdition.Patch1078, _players, slicedMeta ? [] : _meta, _chat, reads);
             Array.Fill(_state.SendMission, (byte)0xa5); Array.Fill(_state.SendLobby, (byte)0x5a);
             Text(_state.SendMission, 0, "OLD_MISSION"); Text(_state.SendLobby, 0, "OLD_LOBBY");
             _hooks = new PlayerMenuHooks
@@ -82,7 +86,7 @@ public sealed class RawPlayerMenuTests
                 Ignored = value => { Add("G," + value); return _input[8] != 0; },
                 Whispered = value => { Add("W," + value); return (byte)_input[9]; },
                 Money = value => { Add("$," + value); if ((_input[12] & 4) != 0) { _players[(int)_owner * 180 + 80] = 0; _input[6] &= ~1u; } return BitConverter.UInt32BitsToSingle(_input[7]); },
-                Translate = key => { Add("T," + Hex(key)); if ((_input[12] & 1) != 0 && key == "Allied with ~i%s~.") Text(_players, 3 * 180 + 12, "Changed"); if ((_input[12] & 2) != 0 && key == "Version: ~i%d.%d~.\n") Put(_meta, (int)_owner * 460 + 176, 9, 2); return key; },
+                Translate = key => { Add("T," + Hex(key)); if ((_input[12] & 1) != 0 && key == "Allied with ~i%s~.") Text(_players, 3 * 180 + 12, "Changed"); if ((_input[12] & 2) != 0 && key == "Version: ~i%d.%d~.\n") Put(_meta, _metaOffset + (int)_owner * 460 + 176, 9, 2); return key; },
                 Print = PlayerMenuText.Format, BeginFancy = () => Add("F"), BeginVertical = () => Add("V"), Separator = () => Add("X"),
                 Title = text => Add("D," + Hex(text)), Header = text => Add("H," + Hex(text)),
                 Item = (text, command, parameter, include, enabled) => Add($"I,{Hex(text)},{command},{parameter},{include},{enabled}"),
@@ -125,13 +129,20 @@ public sealed class RawPlayerMenuTests
 
     /// <summary>원본 292행의 반환·정적 버퍼와 모든 조회·작성 효과를 대조한다.</summary>
     [Fact]
-    public void PlayerMenuMatchesNative292()
+    public void PlayerMenuMatchesNative292() => CheckNativeRows(false);
+
+    /// <summary>CS 부분 뷰도 사본 없이 같은 원본 292행의 현재 조회와 변이를 보존한다.</summary>
+    [Fact]
+    public void PlayerMenuSharedMetaSliceMatchesNative292() => CheckNativeRows(true);
+
+    /// <summary>선택한 실제 메타 저장소로 원본 효과를 일괄 대조한다.</summary>
+    private static void CheckNativeRows(bool slicedMeta)
     {
         string[][] rows = X86Fixture.Read("player-menu").Skip(1).ToArray(); Assert.Equal(292, rows.Length);
         // 첫 실패도 입력과 실제 효과를 함께 제공해 호출 순서를 추적한다.
         foreach (string[] row in rows)
         {
-            var actual = new Scene(row).Run();
+            var actual = new Scene(row, slicedMeta).Run();
             Assert.True(actual.Result.ToString() == row[13] && actual.Buffers == row[14] && actual.Trace == row[15],
                 $"입력 {string.Join(',', row.Take(13))}\n실제 결과 {actual.Result}\n실제 버퍼 {actual.Buffers}\n실제 효과 {actual.Trace}\n원본 효과 {row[15]}");
         }

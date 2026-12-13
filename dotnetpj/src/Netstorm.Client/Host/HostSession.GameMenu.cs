@@ -91,7 +91,7 @@ public sealed partial class HostSession
         RequireLoadedGameMenuSession();
         var reads = new PlayerIdentityReads
         {
-            Address = identity.Address, UnknownName = identity.UnknownName, MetaRecords = identity.MetaRecords,
+            Address = identity.Address, UnknownName = identity.UnknownName, MetaRecords = identity.MetaRecords, MetaView = identity.MetaView,
             LocalOwner = () => MissionPlayer.BattleOwner,
             Subscriber = () => (Gameplay.Subscribers ?? throw new InvalidOperationException("참가자 메뉴의 실제 구독자 미연결")).MySubscriber.Value,
             Name = () =>

@@ -2,6 +2,7 @@
 // 근거: cpppj `src/o/RawPlayerIdentity.h`·`RawPlayerIdentity.cpp`(PATCH004841c0/CD00401610 계열).
 // 2026-11-11 F3 Player 식별자 본체 이식에서 추가됐다.
 using System.Text;
+using System.Runtime.InteropServices;
 
 namespace Netstorm.Core.Original;
 
@@ -70,6 +71,9 @@ public sealed class PlayerIdentityReads
 
     /// <summary>실제 메타 분기에서만 현재 기록을 빌린다. 미공급이면 고정 저장소를 유지한다. 2026-11-11 F3 Player 식별자 본체 이식에서 추가됐다.</summary>
     public Func<byte[]>? MetaRecords { get; set; }
+
+    /// <summary>실제 CS 안쪽의 현재 메타 40행 부분 뷰다. 제공되면 배열 공급보다 우선한다.</summary>
+    public Func<ReadOnlyMemory<byte>>? MetaView { get; set; }
 }
 
 // PATCH004841c0/CD00401610과 실제 초기화/네 getter다. 채팅·Player·metamap 기록을 직접 빌린다. 2026-11-11 F3 Player 식별자 본체 이식에서 추가됐다.
@@ -136,7 +140,7 @@ public sealed class RawPlayerIdentity
     /// <summary>원본 little endian DWORD를 부호 변경 없이 읽는다. 2026-11-11 F3 Player 식별자 본체 이식에서 추가됐다.</summary>
     /// <param name="bytes">읽을 물리다.</param>
     /// <param name="offset">읽을 바이트 위치다.</param>
-    private static uint Read(byte[] bytes, int offset)
+    private static uint Read(ReadOnlySpan<byte> bytes, int offset)
     {
         if (offset < 0 || offset + 4 > bytes.Length)
         {
@@ -175,20 +179,20 @@ public sealed class RawPlayerIdentity
     /// <param name="bytes">읽을 물리다.</param>
     /// <param name="offset">읽을 바이트 위치다.</param>
     /// <param name="capacity">읽을 폭이다.</param>
-    private static string Text(byte[] bytes, int offset, int capacity)
+    private static string Text(ReadOnlySpan<byte> bytes, int offset, int capacity)
     {
         if (offset < 0 || capacity < 0 || offset + capacity > bytes.Length)
         {
             throw new ArgumentOutOfRangeException(nameof(offset), "Player 식별자 문자열 범위 오류");
         }
 
-        int end = Array.IndexOf(bytes, (byte)0, offset, capacity);
+        int end = bytes.Slice(offset, capacity).IndexOf((byte)0);
         if (end < 0)
         {
             throw new InvalidOperationException("Player 식별자 NUL 없는 문자열");
         }
 
-        return Encoding.Latin1.GetString(bytes, offset, end - offset);
+        return Encoding.Latin1.GetString(bytes.Slice(offset, end));
     }
 
     /// <summary>원본 strcpy처럼 최대 40바이트 이름과 종결자만 쓴다. 40바이트 이름의 NUL은 인접 주소 첫 바이트이며 기존 60바이트 물리 안이다. 2026-11-11 F3 Player 식별자 본체 이식에서 추가됐다.</summary>
@@ -316,7 +320,7 @@ public sealed class RawPlayerIdentity
 
         if (Need(_reads.Metamap)())
         {
-            byte[] meta = MetaRecords();
+            ReadOnlySpan<byte> meta = MetaMemory().Span;
             if (meta.Length == 0)
             {
                 throw new InvalidOperationException("실제 metamap 식별자 기록 미연결");
@@ -433,6 +437,16 @@ public sealed class RawPlayerIdentity
     /// <summary>현재 조회가 실제로 도달한 때만 읽는다. 고정 저장소의 기존 독립 계약도 유지한다. 2026-11-11 F3 Player 식별자 본체 이식에서 추가됐다.</summary>
     public byte[] MetaRecords()
     {
+        if (_reads.MetaView is not null)
+        {
+            ReadOnlyMemory<byte> view = _reads.MetaView();
+            int actualStride = _edition == OriginalEdition.Patch1078 ? 460 : 296;
+            if (view.Length != 0 && view.Length != PlayerIdentityValues.MetaCount * actualStride)
+                throw new ArgumentException("현재 Player 식별자 메타 부분 뷰의 실제 40기록 물리 크기 오류");
+            if (MemoryMarshal.TryGetArray(view, out ArraySegment<byte> segment) && segment.Array is not null
+                && segment.Offset == 0 && segment.Count == segment.Array.Length) return segment.Array;
+            throw new InvalidOperationException("Player 식별자의 부분 메타 뷰는 배열로 빌릴 수 없음");
+        }
         byte[] bytes = _reads.MetaRecords is not null ? _reads.MetaRecords() : _meta;
         int stride = _edition == OriginalEdition.Patch1078 ? 460 : 296;
         if (bytes.Length != 0 && bytes.Length != PlayerIdentityValues.MetaCount * stride)
@@ -440,6 +454,16 @@ public sealed class RawPlayerIdentity
             throw new ArgumentException("현재 Player 식별자 메타 40기록 물리 크기 오류", nameof(bytes));
         }
 
+        return bytes;
+    }
+
+    /// <summary>현재 CS 부분 뷰 또는 기존 배열을 복사 없이 빌리고 판본별 40행 폭을 확인한다.</summary>
+    public ReadOnlyMemory<byte> MetaMemory()
+    {
+        ReadOnlyMemory<byte> bytes = _reads.MetaView is not null ? _reads.MetaView() : MetaRecords();
+        int stride = _edition == OriginalEdition.Patch1078 ? 460 : 296;
+        if (bytes.Length != 0 && bytes.Length != PlayerIdentityValues.MetaCount * stride)
+            throw new ArgumentException("현재 Player 식별자 메타 부분 뷰의 실제 40기록 물리 크기 오류");
         return bytes;
     }
 

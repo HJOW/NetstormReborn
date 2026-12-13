@@ -134,6 +134,28 @@ public sealed class RawPlayerIdentityTests
         Assert.Empty(emptyMeta.MetaRecords());
     }
 
+    /// <summary>CS 안쪽 40행 부분 뷰를 복사하지 않고 현재 변경과 교체를 다시 읽는다.</summary>
+    [Fact]
+    public void ResolveUsesCurrentSharedMetaSlice()
+    {
+        var scene = new IdentityScene(); scene.Reads.Metamap = () => true;
+        byte[] first = new byte[11 + 40 * 460 + 7]; byte[] second = new byte[first.Length]; byte[] current = first;
+        scene.Reads.MetaView = () => current.AsMemory(11, 40 * 460);
+        scene.Reads.MetaRecords = () => throw new InvalidOperationException("부분 뷰보다 앞선 배열 조회 오류");
+        void Set(byte[] bytes, string name)
+        {
+            int start = 11 + 460; IdentityScene.Put(bytes, start, 1); IdentityScene.Put(bytes, start + 4, 123);
+            IdentityScene.Text(bytes, start + 38, name); bytes[start + 100] = 1;
+        }
+        Set(first, "First"); Set(second, "Second"); var identity = scene.Runtime();
+        Assert.Equal("First", identity.NameForSubscriber(123));
+        IdentityScene.Text(first, 11 + 460 + 38, "Changed"); Assert.Equal("Changed", identity.NameForSubscriber(123));
+        current = second; Assert.Equal("Second", identity.NameForSubscriber(123));
+        Assert.Throws<InvalidOperationException>(() => identity.MetaRecords());
+        scene.Reads.MetaView = () => current.AsMemory(11, 40 * 460 - 1);
+        Assert.Throws<ArgumentException>(() => identity.NameForSubscriber(123));
+    }
+
     /// <summary>로컬 소유자 일치는 현재 이름·주소·구독자·소유자로 덮어쓴다. 2026-11-11 F3 Player 식별자 본체 이식에서 추가됐다.</summary>
     [Fact]
     public void ResolveLocalOwnerCopiesCurrent()

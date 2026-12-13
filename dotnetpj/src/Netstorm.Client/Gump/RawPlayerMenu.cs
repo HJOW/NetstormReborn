@@ -151,9 +151,9 @@ public sealed class RawPlayerMenu
     /// <summary>현재 메타 기록의 실제 460바이트를 빌린다.</summary>
     private ReadOnlySpan<byte> Metadata(uint index)
     {
-        byte[] meta = _identity.MetaRecords();
+        ReadOnlyMemory<byte> meta = _identity.MetaMemory();
         if (meta.Length != 40 * 460 || index >= 40) throw new ArgumentOutOfRangeException(nameof(index), "참가자 메뉴 메타 기록 범위 오류");
-        return meta.AsSpan(checked((int)index * 460), 460);
+        return meta.Span.Slice(checked((int)index * 460), 460);
     }
     /// <summary>비정렬 WORD 또는 DWORD를 원본 폭으로 읽는다.</summary>
     private static uint Read(ReadOnlySpan<byte> bytes, int offset, int width = 4) => width switch
