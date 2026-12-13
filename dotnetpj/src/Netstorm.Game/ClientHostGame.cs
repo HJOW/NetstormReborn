@@ -341,6 +341,7 @@ public sealed partial class ClientHostGame : Game
     }
 
     /// <summary>창 크기와 모드를 정한다. 시작 모드는 인자가 정한다.</summary>
+    /// <remarks>2026-12-13 2.050에서 Windows 창 아이콘 지정을 추가했다. SDL 창의 타이틀 바·작업 표시줄에 실행 파일과 같은 Netstorm 아이콘을 붙여 cpppj Win32 창과 같게 한다. 실패해도 초기화는 계속한다.</remarks>
     protected override void Initialize()
     {
         _windowedSize = new Point(_driver.Screen.Width, _driver.Screen.Height);
@@ -351,6 +352,12 @@ public sealed partial class ClientHostGame : Game
         else
         {
             ApplyWindowed();
+        }
+        // 실행 파일 아이콘은 0.807에서 맞췄고 여기서는 실제 창의 표시 아이콘만 붙인다.
+        if (OperatingSystem.IsWindows())
+        {
+            try { WindowsWindowIcon.TryApply(Window.Handle); }
+            catch (Exception) { }
         }
         base.Initialize();
     }

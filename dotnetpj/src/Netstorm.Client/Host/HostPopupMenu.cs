@@ -232,13 +232,17 @@ public sealed class HostPopupMenu
         {
             // 근거: cpppj RawGameMenus.cpp 148~150행의 Check(…,0x542a8c,음량)과 GameMenuCommands.cpp의 (0x00542a8c→0x020000e6) 대응이다.
             // 원문 전역 0x542a8c를 읽으면 실제 음량 명령 0x020000e6이 나오므로 DN도 자식 행에 그 값을 직접 적는다.
-            for (int i = 1; i <= 5; i++) ChildChecked(Get("soundVolume") == i, Utf8($"Volume {i}"), 0x020000e6U, (uint)i);
+            // 설정 키가 없으면 원문 초기값 5에 체크한다(CP1314, ClientAudioOptions.Read와 같은 기본값). 저장된 값은 그대로 쓴다.
+            int current = GetOr("soundVolume", 5);
+            for (int i = 1; i <= 5; i++) ChildChecked(current == i, Utf8($"Volume {i}"), 0x020000e6U, (uint)i);
         });
         ParentSubmenu(Utf8("Sound Effect Volume"), soundVolume, ready);
         uint musicVolume = TakeChild(() =>
         {
             // 근거: cpppj의 (0x00542a90→0x020000e7) 대응이다. 위와 같은 실제 음악 음량 명령이다.
-            for (int i = 1; i <= 5; i++) ChildChecked(Get("musicVolume") == i, Utf8($"Volume {i}"), 0x020000e7U, (uint)i);
+            // 설정 키가 없으면 원문 초기값 5에 체크한다(CP1314, ClientAudioOptions.Read와 같은 기본값). 저장된 값은 그대로 쓴다.
+            int current = GetOr("musicVolume", 5);
+            for (int i = 1; i <= 5; i++) ChildChecked(current == i, Utf8($"Volume {i}"), 0x020000e7U, (uint)i);
         });
         ParentSubmenu(Utf8("Music Volume"), musicVolume, ready);
         ParentGap();

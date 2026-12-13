@@ -838,4 +838,134 @@ public sealed class HostStartupSceneTests
         windows.CloseAll();
     }
 
+    /// <summary>음량 하위 메뉴는 설정이 없으면 Volume 5에, 저장값이 있으면 그 값에 체크한다. (2.050, CP1314)</summary>
+    [Theory]
+    [InlineData(null, 5)]
+    [InlineData(3, 3)]
+    public void HostOptionsVolumeSubmenuChecksDefaultFiveAndPreservesSaved(int? saved, int expected)
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        // 저장된 값이 있으면 그대로 읽고, 없으면 원문 초기값 5를 쓴다. 파일 쓰기는 하지 않는다.
+        if (saved.HasValue) { startup.Configuration.Set("soundVolume", saved.Value.ToString()); startup.Configuration.Set("musicVolume", saved.Value.ToString()); }
+        HostMenuInput? router = null;
+        var menu = new HostMainMenu(startup, screen, new GumpButtonTreeHooks
+        { Now = () => 1, Poll = _ => new(InputCode.Release, 0, 0), Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 }, action => router!.Post(action));
+        var queue = new InputQueue(); var strings = new ScriptStringRing();
+        var windows = new HostHtmlWindows(menu, queue, () => 1, _ => throw new InvalidOperationException());
+        windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, queue, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => throw new InvalidOperationException() }));
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
+        var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { }); menus.BindInput(queue, _ => { }, (_, _) => { });
+        using var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, queue, strings, () => 1, _ => 0, _ => throw new InvalidOperationException());
+        router = new HostMenuInput(menu, windows, factory, queue, strings, () => { }, action => throw new InvalidOperationException(action.ToString()));
+        var popup = new HostPopupMenu(menu, windows, menus, screen, startup, () => { }, () => { }, strings);
+        router.BindPopup(popup);
+        router.BindScreenMode(() => screen.Flags, (mode, remember) => Assert.True(screen.SetMode(mode)), () => { });
+        var driver = new HostFrameDriver(screen, queue); driver.BindInputHandler(router.Dispatch);
+        // 효과음 Volume 2행과 음악 Volume 2행을 각각 펼쳐 체크된 1행을 확인한다.
+        AssertVolumeChecked(router, driver, menu, queue, windows, 10, 0x020000e6U, expected);
+        AssertVolumeChecked(router, driver, menu, queue, windows, 11, 0x020000e7U, expected);
+        windows.CloseAll();
+    }
+
+    /// <summary>부모 열의 자식 펼침에서 음량 5행의 체크 위치를 확인한다.</summary>
+    /// <param name="router">실제 메뉴 입력 분배기.</param><param name="driver">실제 입력 큐 처리기.</param><param name="menu">같은 공통 트리의 메인 메뉴.</param><param name="queue">실제 입력 큐.</param><param name="windows">같은 트리의 HTML 소유자. 이전 펼침을 정리한다.</param><param name="parentRow">부모 열의 행 번호.</param><param name="command">자식 열의 실제 명령.</param><param name="expected">체크될 Volume 번호.</param>
+    /// <remarks>2026-12-13 2.050에서 추가했다. 이전 펼침이 남으면 부모 21행이 두 개가 되어 `Assert.Single`이 깨지므로(`ClientMenuLocalSearchGameTests.OpenParent`와 같은 `windows.CloseAll` 선행) 매 펼침 전에 정리한다.</remarks>
+    private static void AssertVolumeChecked(HostMenuInput router, HostFrameDriver driver, HostMainMenu menu, InputQueue queue, HostHtmlWindows windows, int parentRow, uint command, int expected)
+    {
+        windows.CloseAll();
+        router.Post(new("Menu", "options")); router.Tick();
+        var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 21);
+        var position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]);
+        int x = position.X + 8, y = position.Y + (int)column.Offsets[parentRow] + 3;
+        router.NotifyPointer(new(0, x, y)); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput()); router.Tick(); router.FinishFrame();
+        var child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node is MenuGumpNode candidate && ((GumpCreateNode)candidate).Flags == 0 ? false : (((GumpCreateNode)node).Flags & 1U) != 0 && node.ItemCount == 5 && node.Items[0].Command == command);
+        int checkedCount = 0;
+        for (int i = 0; i < 5; i++)
+        {
+            bool check = (child.Items[i].Flags & 4u) != 0;
+            if (check) checkedCount++;
+            Assert.Equal(i == expected - 1, check);
+        }
+        Assert.Equal(1, checkedCount);
+    }
+
+    /// <summary>최초 Options는 소리·음악·바람·가장자리·자동 데모·팁이 켜지고 스피커 교환·AA는 꺼진다. (2.050, CP1314·원본 setup.cfg)</summary>
+    /// <remarks>2026-12-13 2.050에서 추가했다. 설치 `setup.cfg`의 `sound=1·music=1·playWind=1·edgeScroll=1·autoDemo=1·tellTips=1`을 읽어 토글 체크를 확인한다. 음량 5 기본은 위 볼륨 검사에서 닫았고 해상도 800×600·전체화면 요청은 설치 기본이며 메뉴 일치 시험의 1024×768 창 모드는 시험 조건이다.</remarks>
+    [Fact]
+    public void HostOptionsTogglesDefaultOnAndSwapOff()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        HostMenuInput? router = null;
+        var menu = new HostMainMenu(startup, screen, new GumpButtonTreeHooks
+        { Now = () => 1, Poll = _ => new(InputCode.Release, 0, 0), Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 }, action => router!.Post(action));
+        var queue = new InputQueue(); var strings = new ScriptStringRing();
+        var windows = new HostHtmlWindows(menu, queue, () => 1, _ => throw new InvalidOperationException());
+        windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, queue, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => throw new InvalidOperationException() }));
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
+        var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { }); menus.BindInput(queue, _ => { }, (_, _) => { });
+        using var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, queue, strings, () => 1, _ => 0, _ => throw new InvalidOperationException());
+        router = new HostMenuInput(menu, windows, factory, queue, strings, () => { }, action => throw new InvalidOperationException(action.ToString()));
+        var popup = new HostPopupMenu(menu, windows, menus, screen, startup, () => { }, () => { }, strings);
+        router.BindPopup(popup);
+        router.BindScreenMode(() => screen.Flags, (mode, remember) => Assert.True(screen.SetMode(mode)), () => { });
+        var driver = new HostFrameDriver(screen, queue); driver.BindInputHandler(router.Dispatch);
+        windows.CloseAll();
+        router.Post(new("Menu", "options")); router.Tick();
+        var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 21);
+        // 부모 21행 중 토글 8행의 체크 상태를 원문 setup 기본과 대조한다. 6 Sound On·7 Play Music·8 Wind·13 Edge·14 Auto-Demo·15 Tips는 켜짐, 9 Swap·16 AA는 꺼짐이다.
+        bool Checked(int row) => (column.Items[row].Flags & 4u) != 0;
+        Assert.True(Checked(6)); Assert.True(Checked(7)); Assert.True(Checked(8)); Assert.False(Checked(9));
+        Assert.True(Checked(13)); Assert.True(Checked(14)); Assert.True(Checked(15)); Assert.False(Checked(16));
+        windows.CloseAll();
+    }
+
+    /// <summary>최상위 모달 HTML 창의 돌 버튼 라벨로 실제 클릭 좌표를 찾는다. (2.050, CP RawMenuControls::Point 1186~1188행)</summary>
+    /// <remarks>2026-12-13 2.050에서 추가했다. 원문은 최상위 모달 HTML 부모의 `controlCount` 안에서 돌 버튼 라벨을 먼저 찾는다. DN이 메인 메뉴 여덟 버튼만 보던 탓에 Welcome2의 "Main Menu" 라벨 클릭이 `UI control not found`로 떨어지던 결함을 재현·고정한다.</remarks>
+    [Fact]
+    public void HostMainMenuControlPointFindsModalHtmlButtons()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        HostMenuInput? router = null;
+        var menu = new HostMainMenu(startup, screen, new GumpButtonTreeHooks
+        { Now = () => 1, Poll = _ => new(InputCode.Release, 0, 0), Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 }, action => router!.Post(action));
+        // 모달이 없을 때는 메인 메뉴 라벨이 그대로 나온다.
+        Assert.NotNull(menu.ControlPoint("Campaign"));
+        var queue = new InputQueue(); var strings = new ScriptStringRing();
+        var windows = new HostHtmlWindows(menu, queue, () => 1, _ => throw new InvalidOperationException());
+        windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, queue, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => throw new InvalidOperationException() }));
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
+        var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { }); menus.BindInput(queue, _ => { }, (_, _) => { });
+        using var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, queue, strings, () => 1, _ => 0, _ => throw new InvalidOperationException());
+        router = new HostMenuInput(menu, windows, factory, queue, strings, () => { }, action => throw new InvalidOperationException(action.ToString()));
+        // Credits 창의 Cancel 돌 버튼을 현재 공통 경계로 읽는다.
+        router.Post(new("Tell", "Credits")); router.Tick();
+        uint dialog = menu.Tree.LifeState.CurrentDialog; Assert.NotEqual(0U, dialog);
+        var node = Assert.IsType<HtmlWindowGumpNode>(menu.Tree.Node(dialog));
+        Assert.True(node.ControlCount >= 1);
+        ScreenRect bounds = menu.Tree.Collection.Bounds(node.Controls[0].Child);
+        var expected = new ScreenPoint(unchecked((bounds.Left + bounds.Right) / 2), unchecked((bounds.Top + bounds.Bottom) / 2));
+        Assert.Equal(expected, menu.ControlPoint("Cancel"));
+        Assert.Null(menu.ControlPoint("cancel")); Assert.Null(menu.ControlPoint("Missing"));
+        windows.CloseAll();
+        // Welcome2 창의 두 돌 버튼도 같은 경로로 읽는다.
+        router.Post(new("Tell", "WELCOME2")); router.Tick();
+        dialog = menu.Tree.LifeState.CurrentDialog; Assert.NotEqual(0U, dialog);
+        node = Assert.IsType<HtmlWindowGumpNode>(menu.Tree.Node(dialog));
+        Assert.True(node.ControlCount >= 2);
+        ScreenPoint? early = menu.ControlPoint("Play Early Missions");
+        ScreenPoint? main = menu.ControlPoint("Main Menu");
+        Assert.NotNull(early); Assert.NotNull(main); Assert.NotEqual(early, main);
+        // Welcome2의 $config는 같은 큐에 ScriptConfig로 들어가 다음 입력 분배에서 적용된다.
+        var driver = new HostFrameDriver(screen, queue); driver.BindInputHandler(router.Dispatch); driver.BindControlLocator(menu);
+        Assert.False(queue.Empty);
+        Assert.False(driver.ProcessInput());
+        Assert.Equal(1, startup.Configuration.GetInt("welcomeGiven"));
+        windows.CloseAll();
+    }
 }

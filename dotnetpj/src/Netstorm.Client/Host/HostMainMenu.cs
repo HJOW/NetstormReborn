@@ -138,8 +138,26 @@ public sealed class HostMainMenu : IUiControlLocator
 
     /// <summary>현재 메뉴에서 일치하는 첫 버튼의 실제 Gump 경계 중심을 찾는다. 이름은 원본처럼 대소문자를 구분한다.</summary>
     /// <param name="label">찾을 버튼 라벨.</param>
+    /// <remarks>2026-12-13 2.050에서 cpppj `RawMenuControls.cpp` 1186~1188행의 최상위 모달 HTML 부모 조회를 반영했다.
+    /// 원문은 최상위 모달 HTML 부모의 `controlCount` 안에서 돌 버튼 라벨을 먼저 찾고, 없으면 메인 메뉴 여덟 버튼으로 떨어진다(`UberGump.cpp` 2397~2400행 순서와 같음). DN도 같은 트리의 최상위 대화창이 HTML 창이면 그 자식 돌 버튼부터 조회한다.</remarks>
     public ScreenPoint? ControlPoint(string label)
     {
+        // 최상위 모달 HTML 부모의 돌 버튼을 현재 공통 경계로 먼저 읽는다.
+        if (_tree.LifeState.DialogCount != 0)
+        {
+            uint dialog = _tree.LifeState.Dialogs[_tree.LifeState.DialogCount - 1];
+            if (_tree.Node(dialog) is HtmlWindowGumpNode html)
+            {
+                for (uint i = 0; i < html.ControlCount; i++)
+                {
+                    uint child = html.Controls[i].Child;
+                    if (_tree.Node(child) is not StoneButtonGumpNode stone) continue;
+                    if (!LabelEquals(stone.Label, label)) continue;
+                    ScreenRect bounds = _tree.Collection.Bounds(child);
+                    return new(unchecked(bounds.Left + bounds.Right) / 2, unchecked(bounds.Top + bounds.Bottom) / 2);
+                }
+            }
+        }
         // 원본 제어 영역 순서로 첫 일치 항목을 선택한다.
         for (int index = 0; index < _labels.Length; index++)
         {
@@ -149,6 +167,19 @@ public sealed class HostMainMenu : IUiControlLocator
             return new(unchecked(bounds.Left + bounds.Right) / 2, unchecked(bounds.Top + bounds.Bottom) / 2);
         }
         return null;
+    }
+
+    /// <summary>돌 버튼의 원본 64바이트 라벨이 찾는 이름과 같은지 확인한다. 첫 NUL 앞에서 자른다.</summary>
+    /// <param name="raw">저장된 원본 라벨 바이트.</param><param name="label">찾을 버튼 라벨.</param>
+    /// <returns>같으면 참이다.</returns>
+    /// <remarks>2026-12-13 2.050에서 cpppj `RawMenuControls.cpp` 1187행의 `node->label` 비교를 반영하려고 추가했다. 원문은 NUL 종료된 바이트 비교이며 DN도 같은 경계로 읽는다.</remarks>
+    private static bool LabelEquals(byte[] raw, string label)
+    {
+        ArgumentNullException.ThrowIfNull(raw); ArgumentNullException.ThrowIfNull(label);
+        int end = Array.IndexOf(raw, (byte)0);
+        int length = end < 0 ? raw.Length : end;
+        string text = Encoding.Latin1.GetString(raw, 0, length);
+        return string.Equals(text, label, StringComparison.Ordinal);
     }
 
     /// <summary>현재 메뉴에서 일치하는 첫 버튼의 실제 Gump 경계를 찾는다. 팝업 앵커 계산용이다.</summary>

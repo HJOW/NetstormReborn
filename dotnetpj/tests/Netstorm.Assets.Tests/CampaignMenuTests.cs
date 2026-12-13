@@ -43,7 +43,7 @@ public sealed class CampaignMenuTests
             unopened.Items.Select(item => item.Argument));
         Assert.All(unopened.Items, item => Assert.False(item.Checked));
         Assert.True(unopened.Items[0].Enabled);
-        Assert.False(unopened.Items[1].Enabled);
+        Assert.All(unopened.Items.Skip(1), item => Assert.False(item.Enabled));
 
         resources.SetScriptValue("DoneTheWarBegins", "1");
         CampaignPage afterFirstWin = Assert.IsType<CampaignPage>(CampaignMenu.Open(resources, "offical3.overview"));

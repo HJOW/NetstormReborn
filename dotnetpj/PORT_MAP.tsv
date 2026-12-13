@@ -3002,3 +3002,4 @@ cpppj/src/o/TypeLoadOrder.cpp	Netstorm.Assets/TypeLoadOrder.cs	128f8b956fdf190b9
 cpppj/src/o/RawAssetRegular.cpp	Netstorm.Core/Original/RawAssetRegular.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
 cpppj/src/o/RawAssetRegular.h	Netstorm.Core/Original/RawAssetRegular.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
 cpppj/src/o/RawAssetRegular.h	Netstorm.Core/Original/RawAssetRegular.Types.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	L1
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsWindowIcon.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
