@@ -82,7 +82,7 @@ export class CppSocketReplayDevices{
     bind(channel){
         this.#live();if(!(channel instanceof LanSocketPort)||this.#bound)throw new TypeError('C++ 기록의 새 실제 LanSocketPort 필요');this.#bound=channel;
         const unsupported=()=>{throw new Error('C++ 소켓 관측에 없는 전송 장치');}; // 없는 실제 OS 결과를 준비/성공으로 추정하지 않는다.
-        Object.assign(channel,{listenClient:(...args)=>this.listenClient(...args),beginConnect:peer=>this.beginConnect(peer),connect:peer=>this.beginConnect(peer),listen:unsupported,openDatagram:unsupported,resolveName:unsupported,resolveLocalAddress:unsupported});return channel;
+        Object.assign(channel,{monotonicMilliseconds:()=>this.milliseconds(),listenClient:(...args)=>this.listenClient(...args),beginConnect:peer=>this.beginConnect(peer),connect:peer=>this.beginConnect(peer),listen:unsupported,openDatagram:unsupported,resolveName:unsupported,resolveLocalAddress:unsupported});return channel;
     }
     // 실제 기록의 끝과 모든 물리 close를 함께 확인한다.
     assertComplete(){if(this.#aborted)throw new Error('중단한 C++ 소켓 재생은 정상 완료가 아니다');this.#source.assertComplete();if(this.#devices.size)throw new Error('C++ 소켓 기록의 미반납 핸들:'+this.#devices.size);}

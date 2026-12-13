@@ -26,7 +26,7 @@ test('실제 Host TCP 본문은 준비0을 보존하고854 수락 뒤 두 시각
     const now=()=>{const event=eventAt(where.offset+1);assert.equal(event.kind,1);where.offset++;return Math.trunc(event.value/1000)>>>0;}; // 현재 TCP 함수/호스트 기한 구간의 기록된 조회만 실행한다.
     const owner=new LocalTcpTransport(players,true,{now,record:()=>{},terminate:()=>{},close:()=>{},release:()=>{},execution:ledger},channel);
     t.after(async()=>{replay.abort();await owner.dispose();channel.dispose();port1.close();}); // 미소비 후반은 완료로 세지 않고 실제 MessagePort만 반납한다.
-    owner.setModAdmission({rules:{verifyBattle:false,verifySeed:false,sendEmptyProfile:true},offer:()=>({config:makeModLanConfig([]),battleId,seed:0}),milliseconds:()=>replay.milliseconds()});await owner.listen(input.result.ports[0]);
+    owner.setModAdmission({rules:{verifyBattle:false,verifySeed:false,sendEmptyProfile:true},offer:()=>({config:makeModLanConfig([]),battleId,seed:0})});await owner.listen(input.result.ports[0]);
     for(let frame=71;frame<=accepted.frame;frame++){ // 같은 실행의 최초 실제 수락까지 각 TCP 함수 구간만 독립 대조한다.
         const capture=client.frameTable.rows.find(row=>row.frame===frame&&row.phase===0);Object.assign(where,{frame,phase:0,offset:capture.offset});await owner.pollIoAsync(()=>null,()=>{});now();const beforeInput=client.frameTable.rows.find(row=>row.frame===frame&&row.phase===2);assert.equal(where.offset,beforeInput.offset-1);
         assert.equal(owner.hasConnection(-1),frame===accepted.frame);
@@ -54,7 +54,7 @@ test(`실제 TCP/MOD 본문은 ${role}의 미도착을 유지하고${readyFrame}
     const now=()=>{const event=eventAt(where.offset+1);assert.equal(event.kind,1,'관측된 TCP 구간의 실제 게임 밀리초 조회');where.offset++;queries.push([where.frame,where.offset]);return Math.trunc(event.value/1000)>>>0;}; // 같은 함수 구간의 실제 기록값이며 다른 앱 본문을 실행한 것으로 세지 않는다.
     const owner=new LocalTcpTransport(new Uint8Array(1620),false,{now,record:()=>{},terminate:()=>{},close:()=>{},release:()=>{},execution:ledger},channel);
     t.after(async()=>{replay.abort();await owner.dispose();channel.dispose();port1.close();}); // 접두 검사 정리는 원래 close/전체 재생 완료로 합산하지 않는다.
-    owner.setModAdmission({rules:{verifyBattle:false,verifySeed:false,sendEmptyProfile:true},offer:()=>({config:makeModLanConfig([]),battleId:0,seed:0}),milliseconds:()=>replay.milliseconds()});
+    owner.setModAdmission({rules:{verifyBattle:false,verifySeed:false,sendEmptyProfile:true},offer:()=>({config:makeModLanConfig([]),battleId:0,seed:0})});
     assert.equal(await owner.connect('127.0.0.1',input.result.ports[0]),true);assert.equal(queries.length,2);
     for(let frame=71;frame<readyFrame;frame++){ // 실제 C++의 미완료 Poll 구간과 대기실의 두 상태 조회를 같은 위치에서 실행한다.
         const capture=client.frameTable.rows.find(row=>row.frame===frame&&row.phase===0);Object.assign(where,{frame,phase:0,offset:capture.offset});await owner.pollIoAsync(()=>null,()=>{});await owner.statusIoAsync(9,()=>{});await owner.statusIoAsync(9,()=>{});now();

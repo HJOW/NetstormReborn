@@ -17,6 +17,8 @@ export class LanSocketPort {
         if(!port||['addEventListener','removeEventListener','postMessage','start','close'].some((key)=>typeof port[key]!=='function'))throw new TypeError('LAN 실제 브라우저 MessagePort 필요');
         this.#port=port;this.#message=(event)=>this.#reply(event.data);this.#error=()=>this.dispose(new Error('LAN MessagePort 복제/접속 실패'));port.addEventListener('message',this.#message);port.addEventListener('messageerror',this.#error);port.start();
     }
+    // MOD 입장 제한은 게임 Clock과 독립적인 같은 채널의 OS 단조 밀리초를 사용한다.
+    monotonicMilliseconds() { return Math.floor(performance.now()); }
     // host의 같은 현재 연산만 요청한다. 활성 요청64/WORD ID가 소진되면 임의 재사용하지 않는다.
     #request(message) {
         if(this.#closed)return Promise.reject(new Error('LAN MessagePort가 종료됐습니다.'));if(this.#pending.size>=REQUEST_LIMIT||this.#next>0xffffffff)return Promise.reject(new RangeError('LAN 진행 요청/식별자 상한'));
