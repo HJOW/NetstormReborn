@@ -395,8 +395,10 @@ cpppj/src/client/QuickHelpControl.h	Netstorm.Client/Gump/QuickHelpControl.cs	2ae
 cpppj/src/client/QuickHelpControl.h	Netstorm.Client/Host/HostQuickHelpInput.cs	088b3900ce65ef0a875e1301b4fec052c367adf0	port
 cpppj/src/client/QuickHelpHtml.cpp	Netstorm.Client/Gump/QuickHelpHtml.cs	c58ddc1f7a2e1e9cc2e97500bc06a51bb36fc817	L1
 cpppj/src/client/QuickHelpHtml.cpp	Netstorm.Client/Host/HostQuickHelpParser.cs	acc2813f6752f96e69b568ea6aa642977fc5228f	port
+cpppj/src/client/QuickHelpHtml.cpp	Netstorm.Client/Host/HostQuickHelpRender.cs	acc2813f6752f96e69b568ea6aa642977fc5228f	port
 cpppj/src/client/QuickHelpHtml.h	Netstorm.Client/Gump/QuickHelpHtml.cs	c58ddc1f7a2e1e9cc2e97500bc06a51bb36fc817	L1
 cpppj/src/client/QuickHelpHtml.h	Netstorm.Client/Host/HostQuickHelpParser.cs	acc2813f6752f96e69b568ea6aa642977fc5228f	port
+cpppj/src/client/QuickHelpHtml.h	Netstorm.Client/Host/HostQuickHelpRender.cs	acc2813f6752f96e69b568ea6aa642977fc5228f	port
 cpppj/src/client/QuickHelpRequest.cpp	Netstorm.Client/Gump/QuickHelpRequest.cs	2aef224eb823c7fe91c431edd11f35b5e0ae0697	L1
 cpppj/src/client/QuickHelpRequest.cpp	Netstorm.Client/Host/HostQuickHelpInput.cs	fa97b47f667c3720fc327e12bd1ce7c48d549455	port
 cpppj/src/client/QuickHelpRequest.h	Netstorm.Client/Gump/QuickHelpRequest.cs	2aef224eb823c7fe91c431edd11f35b5e0ae0697	L1
@@ -576,6 +578,7 @@ cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostQuickHelpInput.cs	
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostQuickHelpNodes.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostQuickHelpParser.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostQuickHelpPictures.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostQuickHelpRender.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostQuickHelpWindow.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostNsInfoRootDevices.cs	30fab7faaf831fd7282d5e09ee3812a846d1d329	port
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostNsInfoWindows.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
@@ -592,6 +595,7 @@ cpppj/src/client/RawMenuControls.h	Netstorm.Client/Host/HostQuickHelpInput.cs	8b
 cpppj/src/client/RawMenuControls.h	Netstorm.Client/Host/HostQuickHelpNodes.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawMenuControls.h	Netstorm.Client/Host/HostQuickHelpParser.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawMenuControls.h	Netstorm.Client/Host/HostQuickHelpPictures.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/RawMenuControls.h	Netstorm.Client/Host/HostQuickHelpRender.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawMenuControls.h	Netstorm.Client/Host/HostQuickHelpWindow.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawMenuControls.h	Netstorm.Client/Host/HostNsInfoWindows.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
 cpppj/src/client/RawMenuControls.h	Netstorm.Client/Host/HostPopupMenu.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
