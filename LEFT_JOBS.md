@@ -10,6 +10,8 @@
 
 ## 0. 현재 작업판
 
+**2026-12-15 사용자 요청 — 인게임 Options 비교 fixture 재생성.** 원본 x86 918행은 보존하고 C++ 호환 해상도·언어 관측 384행을 별도 표식으로 추가했다. C++ 검사 8건과 C# 기존 메뉴 검사 5건 통과, C# 호환 행 이식은 남음. [생성 방법·차이](docs/exe/cpp-game-menus-fixture-20261215.md).
+
 ### 0.1 현재 위치와 재개 기준
 
 **사용자 제보/결정(2026-12-12) — CP-DECKCOL-1 생산 덱 최소2열, cpppj 완료(1464~1465)·webpj·elecpj 완료(E2053~E2062).** 원본 x86도 높은 화면/작은 다리 영역에서 유닛48개를 1열로 배치한다. 사용자 결정으로 **실제 표시 유닛24개 초과 시 최소2열**로 개선하며(원본과의 승인된 차이) **cpppj·dotnetpj·webpj·elecpj 모두 적용**한다. 기존3열 이상·24개 이하·고정 다리2/4/6은 유지한다. [공통 규칙·근거](docs/production-deck-columns-20261212.md). DN은 [DN-DECKCOL-1](LEFT_JOBS.dotnetpj.md#dn-deck-columns), WB/EL은 [WB-DECKCOL-1·EL-DECKCOL-1](LEFT_JOBS.webpj.md#wb-el-deck-columns)로 등록했다(WB/EL은 E2050의 칸 높이 기준 두 열 규칙을 개수 기준으로 바꾸는 WB-DECKCOL-1a/1b(E2053~E2056)·EL-DECKCOL-1a/1b(E2057~E2062)로 완료했고, DN은 DN-DECKCOL-1a~1c로 나눠 미착수다).

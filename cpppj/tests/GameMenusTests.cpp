@@ -2,6 +2,8 @@
 #include "DudeSpawnSupport.h"
 #include "client/RawGameMenus.h"
 #include "client/GameMenuCommands.h"
+#include "client/ScreenResolutions.h" // 호환 해상도 입력을 실제 제품 목록과 공유한다.
+#include "o/OriginalText.h" // 언어 이름을 제품과 같은 표시 바이트로 바꾼다.
 #include <map>
 using namespace netstorm::client;
 namespace {
@@ -69,6 +71,22 @@ struct GameMenusScene {
         CHECK(stack.empty());return std::to_string(token)+'|'+trace;
     }
 };
+// 인게임 Options의 호환 해상도와 여섯 언어를 명시한 C++ 관측 장치다.
+struct CompatibilityMenuScene:GameMenusScene {
+    std::uint32_t language; // 현재 선택된 언어 번호다.
+    // 기존 원본 입력과 현재 언어를 사용해 독립 장면을 준비한다.
+    CompatibilityMenuScene(std::string_view values,std::uint32_t current):GameMenusScene(values),language(current) { globals[0x542988]=0x020000a5U; }
+    // 실제 표시 인코딩으로 메뉴 항목 이름을 변환한다.
+    static std::string FontBytes(std::string_view text) { const auto bytes=netstorm::o::EncodeDisplayText(text);return {bytes.begin(),bytes.end()}; }
+    // 게임 중 사용하는 호환 해상도와 언어 목록만 제공한다.
+    GameMenusHooks Hooks() {
+        auto hooks=GameMenusScene::Hooks();hooks.compatibilityResolutions=kCompatibilityScreenResolutions;
+        hooks.compatibilityLanguages={{FontBytes("English"),0U,language==0 || language==1},{FontBytes("한국어"),7U,language==7},{FontBytes("日本語"),5U,language==5},{FontBytes("Deutsch"),3U,language==3},{FontBytes("Français"),2U,language==2},{FontBytes("Español"),4U,language==4}};
+        return hooks;
+    }
+    // 제품 옵션 메뉴의 전체 경계 호출과 반환 토큰을 기록한다.
+    std::string Run() { RawGameMenus menus(Hooks());const auto token=menus.Options();CHECK(stack.empty());return std::to_string(token)+'|'+trace; }
+};
 // 같은현재Player원시몸체와명시사제/랭크/GUI를추가한목록검사장치다.
 struct PlayerListMenuScene:GameMenusScene {
     GumpCreateNode menuNode; // 명시GUI생성이공급하는현재기본폭/높이다.
@@ -101,11 +119,23 @@ struct PlayerListMenuScene:GameMenusScene {
     std::string Run() { RawGameMenus menus(Hooks());const auto token=menus.Players(input[7]!=0);CHECK(stack.empty());return std::to_string(token)+'|'+trace; }
 };
 }
+// 별도 표식의 C++ 확장 관측은 원본 918행과 구분해 재현한다.
+TEST_CASE(GameMenus_Compatibility384) {
+    const auto rows=LoadFixture(NETSTORM_GAME_MENUS_FIXTURE).rows;std::size_t count{};
+    for (const auto& row:rows) { // C++ 행만 골라 현재 언어와 원본 입력을 분리한다.
+        if (!row[0].starts_with("cpp-")) continue;
+        const auto split=row[1].rfind(',');CHECK(split!=std::string::npos);
+        auto input=row[1].substr(0,split);CHECK(input.starts_with("4,"));input[0]='3';
+        CompatibilityMenuScene scene(input,Number(row[1].substr(split+1)));CHECK(scene.Run()==row[2]);++count;
+    }
+    CHECK(count==384);
+}
 // 네부모의모든모드와체크·하위메뉴·현재조회효과를918실제원문관측과비교한다.
 TEST_CASE(GameMenus_Native918) {
-    const auto rows=LoadFixture(NETSTORM_GAME_MENUS_FIXTURE).rows;CHECK(rows.size()==918);
+    const auto rows=LoadFixture(NETSTORM_GAME_MENUS_FIXTURE).rows;std::size_t nativeCount{};
     // 각원문행을새로운장치/같은공개C++몸체로독립실행한다.
-    for (const auto& row:rows) { CHECK(row.size()==3);GameMenusScene scene(row[1]);CHECK(scene.Run()==row[2]); }
+    for (const auto& row:rows) { CHECK(row.size()==3);if (row[0].starts_with("cpp-")) continue; ++nativeCount;GameMenusScene scene(row[1]);CHECK(scene.Run()==row[2]); }
+    CHECK(nativeCount==918);
 }
 // 빈/교차/전체현재목록·관전·미션·사제갱신과fancy위치의530원문관측을대조한다.
 TEST_CASE(PlayerListMenu_Native530) {

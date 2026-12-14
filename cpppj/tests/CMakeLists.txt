@@ -4125,6 +4125,12 @@ target_link_libraries(netstorm_campaign_game_menu_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_campaign_game_menu_tests)
 target_compile_definitions(netstorm_campaign_game_menu_tests PRIVATE ${_netstorm_menu_session_definitions})
 
+# 원본 행을 보존하며 호환 메뉴 관측만 별도 파일에 재생성한다.
+add_executable(netstorm_generate_game_menus_fixture GenerateGameMenusFixture.cpp)
+target_link_libraries(netstorm_generate_game_menus_fixture PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_generate_game_menus_fixture)
+target_compile_definitions(netstorm_generate_game_menus_fixture PRIVATE "NETSTORM_GAME_MENUS_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/game-menus-x86.tsv\"" "NETSTORM_PLAYER_LIST_MENU_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/player-list-menu-x86.tsv\"")
+
 # RGB 타이틀의 색/가림/부재/출력 경계를 실제 제품 라이브러리로 검사한다.
 target_sources(netstorm_main_popup_tests PRIVATE MenuTitleColorTests.cpp)
 target_sources(netstorm_tests PRIVATE MenuTitleColorTests.cpp)
