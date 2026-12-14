@@ -3125,3 +3125,7 @@ cpppj/src/client/TutorialObjective.cpp	Netstorm.Client/Mission/TutorialObjective
 cpppj/src/client/TutorialObjective.h	Netstorm.Client/Mission/TutorialObjectiveWrap.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
 cpppj/src/client/TutorialObjective.cpp	Netstorm.Client/Mission/TutorialObjectiveGump.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
 cpppj/src/client/TutorialObjective.h	Netstorm.Client/Mission/TutorialObjectiveGump.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Mission/TutorialObjectiveFrame.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
+cpppj/src/client/UberGump.h	Netstorm.Client/Mission/TutorialObjectiveFrame.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.TutorialObjective.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
+cpppj/src/client/UberGump.h	Netstorm.Game/ClientHostGame.TutorialObjective.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port

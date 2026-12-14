@@ -1125,6 +1125,8 @@ public sealed partial class ClientHostGame : Game
         // 메뉴의 번개/장기 프로세스도 같은 원문 Kernel 위치에서 실행한다. Movie 잠금은 그대로 건너뛴다.
         else if (_clientClock.Initialized && !movieLocked) _kernel.RunFrame();
         bool menuDrew = false;
+        // 튜토리얼 목표 표시: 원본 Frame·Compose 끝의 두 호출과 같은 그리기 전 위치에서 갱신한다.
+        UpdateNativeTutorialObjective();
         if (_menuDirty && _gumpDrawing is not null && _startup is not null)
         {
             // R5-4c: 타이틀 화면은 메뉴에서만 그리고 미션에서는 월드·임무 UI만 그린다.
