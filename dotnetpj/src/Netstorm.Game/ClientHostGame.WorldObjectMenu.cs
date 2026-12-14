@@ -5,6 +5,7 @@ using Netstorm.Client;
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Host;
@@ -15,6 +16,9 @@ public sealed partial class ClientHostGame
     /// <summary>메뉴에서 선택한 사제 건설을 같은 실제 Session의 미리보기 커서로 넘긴다. 메뉴가 닫힌 뒤에도 같은 세션 수명을 공유한다.</summary>
     /// <remarks>사용법은 메뉴 명령 입력에서 원문 0x02000060 사건을 받았을 때 호출한다. 근거: cpppj src/client/CampaignObjectMenuClient.cpp 183~194행의 사제 건설 분기다. 2026-12-14 R6-G5c2b2에서 추가했다.</remarks>
     private RawWorldPriestMenu? _worldPriestMenu;
+    /// <summary>메뉴에서 선택한 공장 항목을 같은 실제 Session에서 연다. 메뉴가 닫힌 뒤에도 같은 세션 수명을 공유한다.</summary>
+    /// <remarks>2026-12-14 R6-G5c2b3에서 추가했다.</remarks>
+    private RawWorldFactoryMenu? _worldFactoryMenu;
     /// <summary>오른쪽 누름을 원문 순서대로 분배하고 메뉴용 SID를 조회한다.</summary>
     /// <param name="input">공통 GUI와 활성 커서가 소비하지 않은 현재 입력이다.</param>
     /// <returns>우클릭을 소비했으면 참이다.</returns>
@@ -200,7 +204,40 @@ public sealed partial class ClientHostGame
                 Separator = () => menus.Controls.AddSeparator(),
             });
             _worldPriestMenu = priestMenu;
-            _worldPriestMenu = priestMenu;
+            var factoryState = new WorldFactoryMenuState();
+            var factoryMenu = new RawWorldFactoryMenu(session.Pool, types, session.ProductionFinder, _surfaceGlobals.Construction.ConstructionExcludedTypes, factoryState, new WorldFactoryMenuHooks
+            {
+                LocalOwner = () => session.MissionPlayer.BattleOwner,
+                Editor = () => session.Gameplay.World.Editor != 0,
+                TechnologyType = (parent, index) =>
+                {
+                    int found = session.PriestWorld.Carrier.FindContained(parent, 4, 0, index);
+                    return found != 0 ? BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(found)[18..]) : 0u;
+                },
+                Capacity = target => session.WorldProduction.FactoryCapacity(target),
+                Level = target => unchecked((int)virtuals.Level(unchecked((uint)target))),
+                Allowed = type => session.WorldProduction.Allowed(unchecked((int)type)),
+                InProduction = type => session.WorldProduction.Contains(type),
+                Cost = type => session.Reward.TypeCostUnits(type),
+                Money = owner => BitConverter.UInt32BitsToSingle(session.Sp.Get(owner)),
+                Description = type => type < (uint)types.Count ? TranslateNativeChatText(types[(int)type].Description) : throw new ArgumentOutOfRangeException(nameof(type), "월드 공장 실제 TYPE 범위"),
+                Mana = AiTypeRequiredEnergy.BindAiTypeRequiredEnergy(types, definitions),
+                HelpWord = () => _localState.HelpWord.Value ?? throw new InvalidOperationException("월드 공장 메뉴의 실제 도움말 없음"),
+                Format = PlayerMenuText.Format,
+                BeginFancy = () => menus.Widgets.BeginFancy(),
+                Title = value => menus.Controls.AddTitle(Encoding.Latin1.GetBytes(value)),
+                Header = value => menus.Controls.AddHeader(Encoding.Latin1.GetBytes(value)),
+                TakeMenu = () => menus.Menu.TakeCurrent(),
+                Submenu = (label, child) => menus.Controls.AddSubmenu(Encoding.Latin1.GetBytes(label), child, true, false),
+                Item = (label, command, parameter, include, enabled) =>
+                {
+                    uint encoded = parameter is WorldObjectMenuParameter.Number number ? number.Value : _scriptStrings.Store(((WorldObjectMenuParameter.Text)parameter).Value);
+                    menus.Controls.AddText(Encoding.Latin1.GetBytes(label), command, encoded, include, enabled, false);
+                },
+                CurrentTechnology = () => session.PlayerWorld.CurrentTechnology(),
+                BaseMenu = target => worldObject.OpenDamageable(target),
+            });
+            _worldFactoryMenu = factoryMenu;
             var variants = new RawWorldObjectMenuVariants(session.Pool, new WorldObjectMenuVariantHooks
             {
                 Global = address => address switch
@@ -229,14 +266,28 @@ public sealed partial class ClientHostGame
             });
             var opener = new RawWorldObjectMenuOpen(session.Pool, types, new WorldObjectMenuOpenHooks
             {
-                Altar = _ => throw new InvalidOperationException("월드 객체 메뉴의 제단 조회 미연결(R6-G5c2b2)"),
+                Altar = target =>
+                {
+                    var altarNeighbors = new RawSquidNeighbors(session.Pool, storage.Hash, storage.Spots, storage.Types, new RiftFrameCodeTables(session.WorldFrames));
+                    altarNeighbors.BindCurrentTypes(storage.Types);
+                    float[] center = altarNeighbors.Center(target);
+                    var finder = new RawSquidFinder(session.Pool, storage.Hash, storage.Types);
+                    int snappedX = unchecked((int)center[0]);
+                    int snappedY = unchecked((int)center[1]);
+                    for (int found = finder.Begin(new SquidSearchArea(unchecked(snappedX - 3), unchecked(snappedY - 3), unchecked(snappedX + 3), unchecked(snappedY + 3)), 1); found != 0; found = finder.Next())
+                    {
+                        uint type = session.Pool.Slot(found)[10];
+                        if (type < (uint)storage.Types.Count && (storage.Types[(int)type].Flags2 & 0x400000u) != 0) return found;
+                    }
+                    return 0;
+                },
                 Delegate = (altar, evt2) => OpenNativeWorldObjectMenu(session, altar, evt2),
                 BeginFancy = () => menus.Widgets.BeginFancy(),
                 Summary = target => info.Summary(target),
-                Populate = target => DispatchWorldObjectMenuPopulate(session, target, slot.Populate, worldObject, variants, priestMenu, carrierMenu),
+                Populate = target => DispatchWorldObjectMenuPopulate(session, target, slot.Populate, worldObject, variants, priestMenu, carrierMenu, factoryMenu),
                 Project = (x, y) => { var projected = RawCameraView.Project(session.Gameplay.Camera.Snapshot, x, y); return new float[] { projected.X, projected.Y }; },
                 Content = target => session.PriestWorld.Carrier.FindContained(target, 1, 0, 0),
-                Range = _ => throw new InvalidOperationException("월드 객체 메뉴의 사정거리 조회 미연결(R6-G5c2b2)"),
+                Range = kind => kind < (uint)types.Count ? types[(int)kind].Range : throw new ArgumentOutOfRangeException(nameof(kind), "월드 객체 메뉴의 실제 TYPE 범위"),
                 MenuWidth = () =>
                 {
                     uint token = menus.Menu.Current();
@@ -278,7 +329,7 @@ public sealed partial class ClientHostGame
         }
     }
 
-    /// <summary>같은 populate(+a8) 분배로 파생 항목을 작성한다. 공장 체인은 c2b-3에서 잇는다.</summary>
+    /// <summary>같은 populate(+a8) 분배로 파생 항목을 작성한다.</summary>
     /// <param name="session">같은 실제 Game에 공개된 현재 미션 Session이다.</param>
     /// <param name="sid">파생 항목을 작성할 객체 SID다.</param>
     /// <param name="body">원문 populate(+a8) 주소다.</param>
@@ -286,18 +337,20 @@ public sealed partial class ClientHostGame
     /// <param name="variants">같은 실제 파생 메뉴다.</param>
     /// <param name="priest">같은 실제 사제 메뉴다.</param>
     /// <param name="carrier">같은 실제 운반체 메뉴다.</param>
-    /// <remarks>사용법은 공통 열기의 Populate 갈고리에서 호출한다. 근거: cpppj src/client/CampaignObjectMenuClient.cpp 94~107행의 분배다. 공장(0x454c00)은 c2b-2에서 공통 메뉴로 대신하고 c2b-3에서 실제 체인으로 교체한다. 2026-12-14 R6-G5c2b1에서 추가했고 2.163에서 사제·운반체를 이었다.</remarks>
-    private void DispatchWorldObjectMenuPopulate(HostSession session, int sid, uint body, RawWorldObjectMenu worldObject, RawWorldObjectMenuVariants variants, RawWorldPriestMenu priest, RawWorldCarrierMenu carrier)
+    /// <param name="factory">같은 실제 공장 메뉴다.</param>
+    /// <remarks>사용법은 공통 열기의 Populate 갈고리에서 호출한다. 근거: cpppj src/client/CampaignObjectMenuClient.cpp 94~107행의 분배다. 2026-12-14 R6-G5c2b1에서 추가했고 2.163~2.164에서 사제·운반체·공장을 이었다.</remarks>
+    private void DispatchWorldObjectMenuPopulate(HostSession session, int sid, uint body, RawWorldObjectMenu worldObject, RawWorldObjectMenuVariants variants, RawWorldPriestMenu priest, RawWorldCarrierMenu carrier, RawWorldFactoryMenu factory)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(worldObject);
-        ArgumentNullException.ThrowIfNull(variants); ArgumentNullException.ThrowIfNull(priest); ArgumentNullException.ThrowIfNull(carrier);
+        ArgumentNullException.ThrowIfNull(variants); ArgumentNullException.ThrowIfNull(priest);
+        ArgumentNullException.ThrowIfNull(carrier); ArgumentNullException.ThrowIfNull(factory);
         switch (body)
         {
             case 0x004b1270u: worldObject.Open(sid); return;
             case 0x0044cbd0u: worldObject.OpenDamageable(sid); return;
             case 0x00494870u: priest.Open(sid); return;
             case 0x004288f0u: carrier.Open(sid); return;
-            case 0x00454c00u: worldObject.Open(sid); return;
+            case 0x00454c00u: factory.Open(sid); return;
             default: variants.Open(sid, body); return;
         }
     }
