@@ -3836,9 +3836,14 @@ struct RawCampaignSession::Impl {
             return Sid{};
         };
         FillMissing(effects.carrier.cdPriestPickupPriest);
+        // 호출 시점의 현재 전송을 사용한다. 일반 Login::Begin은 모듈 설치 뒤 송신을 연결하므로 빈/이전 함수를 값 복사하지 않는다(CP1467).
+        const auto sendCurrentCarrierRequest=[this](std::int32_t target,std::span<const std::uint8_t> packet) {
+            if (!services.carrierRequest) throw std::logic_error("운반체의 현재 요청 송신 미연결");
+            services.carrierRequest(target,packet);
+        };
         CarrierPickupHooks pickup;
         pickup.candidate=[this](Sid sid,float x,float y) { if (!motion) throw std::logic_error("이동설치전포획후보조회");return motion->CarrierArrival().PickupCandidate(sid,x,y); };
-        pickup.send=services.carrierRequest;
+        pickup.send=sendCurrentCarrierRequest;
         pickup.assertion=[](std::uint32_t line) { throw std::logic_error("원본Carrier.cpp 포획권한진단 "+std::to_string(line)); };
         pickup.reveal=[this](Sid sid) { return gemReward->Reveal(sid); }; //같은실제보상선택/생성/Pop/원오벨리스크삭제다.
         pickup.queue=[this](std::uint32_t command,std::int32_t target,std::int32_t parent) { if (!services.assets.queueCommand) throw std::logic_error("포획실제입력큐미연결");services.assets.queueCommand(command,target,parent); };
@@ -3942,7 +3947,7 @@ struct RawCampaignSession::Impl {
         salvage.daisAt=[this](Sid sid) { return altarSacrifice->DaisAt(sid); };
         salvage.tell=[this](std::string_view key) { if (!services.priest.shield.tell) throw std::logic_error("회수 금지의 실제 Tell 소비자 미연결");services.priest.shield.tell(key); };
         salvage.assertion=[](std::uint32_t line) { throw std::logic_error("원본 회수 명령 진단 "+std::to_string(line)); };
-        salvage.send=services.carrierRequest;
+        salvage.send=sendCurrentCarrierRequest;
         salvage.refund=[this](Sid sid,std::uint32_t owner,bool value) { static_cast<void>(hp.Refund(sid,owner,value)); };
         salvage.destroy=[this](Sid sid,std::uint32_t flags) { static_cast<void>(world.Destroy(sid,flags)); };
         salvageCommand=std::make_unique<RawSalvageCommand>(core.pool,core.types,*salvageState,std::move(salvage));
@@ -3953,7 +3958,7 @@ struct RawCampaignSession::Impl {
         move.connected=[this](RawPathPoint source,RawPathPoint destination) { const auto first=anchor->GraphAt(source.x,source.y);return first==anchor->GraphAt(destination.x,destination.y); };
         move.movement=[this](std::uint32_t kind) { return priests->MovementProcessType(kind); };
         move.path=[this](Sid parent,std::uint32_t kind)->RawPathRuntime* { const auto form=FindAttachedProcess(core.pool,parent,kind);if (!form.value) return nullptr;auto* path=dynamic_cast<RawPathProcess*>(core.processes.FromForm(form));if (!path) throw std::logic_error("이동 요청의 현재 종속/Host 경로 불일치");return &path->Runtime(); };
-        move.send=services.carrierRequest;
+        move.send=sendCurrentCarrierRequest;
         move.regular=[this](Sid parent,std::uint32_t event) { return core.processes.FindEvent(parent,event)!=nullptr; };
         move.candidate=[this](Sid parent,RawPathPoint point) { return motion->CarrierArrival().PickupCandidate(parent,point.x,point.y); };
         move.returnPlace=[this](RawPathPoint point) { return motion->Cleanup().ReturnPlaceAt(point.x,point.y,0); };
