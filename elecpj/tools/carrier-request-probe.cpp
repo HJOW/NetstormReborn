@@ -19,9 +19,15 @@ bool Invoked(const Sender& send,std::span<const std::uint8_t> packet) {
     try { send(9,packet);return true; } catch (const std::exception&) { return false; }
 }
 
+// 신구 제품 본문에서 같은 현재 도착 권한을 읽는다. 옛 bool을 검사 쪽에서 보정하지 않는다.
+template<class State> bool CurrentArrivalBoss(const State& state) {
+    if constexpr (requires { state.Boss(); }) return state.Boss();
+    else return state.boss;
+}
+
 // 같은 실제 일반 전투 생성/모듈 설치 후, Login이 바꾸는 현재 서비스만 명시 입력으로 교체한다.
 bool Run(const std::filesystem::path& root,const GameAssets& assets,const BaseFileSystem& files,
-    unsigned kind,bool initialSender) {
+    unsigned kind,bool initialSender,bool authorityOnly=false) {
     ClientOptions options;options.gameDirectory=root;options.noAudio=true;options.forceModsOff=true;
     Client client(std::move(options));InitializeClientPlayerRecords(client);
     const auto game=client.GameplayGlobals();game->world.editor=0;game->world.missionPost=false;
@@ -62,6 +68,16 @@ bool Run(const std::filesystem::path& root,const GameAssets& assets,const BaseFi
     if (initialSender) s.carrierRequest=receiver(a);
     RawCampaignSession session(assets,files,{},"",std::move(s));auto& impl=*session.impl_;
     impl.ConnectBuilding();impl.ConnectMotion();
+    if (authorityOnly) {
+        auto& authority=*game->Authority();const auto saved=authority.boss; // 실제 Login과 같은 장기 권한의 주소다.
+        std::array<bool,4> observed{};const std::array<bool,4> requested{false,true,false,true}; // 재구성 없이 인수인계/복귀 변화를 입력한다.
+        for (std::size_t index=0;index<requested.size();++index) { // 매 변경 뒤 실제 Session의 같은 상태 조회를 수행한다.
+            authority.boss=requested[index];observed[index]=CurrentArrivalBoss(impl.motionState.carrier);
+        }
+        authority.boss=saved;const bool passed=observed==requested;
+        std::cout<<"{\"authority\":["<<observed[0]<<','<<observed[1]<<','<<observed[2]<<','<<observed[3]<<"],\"passed\":"<<passed<<"}\n";
+        return passed;
+    }
     const Sender& boundary=kind==0 ? impl.carrierMove->hooks_.send :
         kind==1 ? impl.carrierPickup->hooks_.send : impl.salvageCommand->hooks_.send;
     const auto random=client.RandomGlobals()->Game().State();const auto free=surface->pool.FreeCount();
@@ -85,9 +101,10 @@ bool Run(const std::filesystem::path& root,const GameAssets& assets,const BaseFi
 // 실제 모듈의 여섯 독립 사례만 실행한다. Client::Run·창·소켓·게임 승패는 실행하지 않는다.
 int main(int argc,char** argv) {
     try {
-        if (argc!=2) throw std::invalid_argument("읽기 전용 게임 자료 루트 필요");
+        if (argc!=2 && !(argc==3 && std::string_view(argv[2])=="--authority")) throw std::invalid_argument("읽기 전용 게임 자료 루트와 선택 --authority 필요");
         const std::filesystem::path root=argv[1];BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");
         GameAssets assets(files,OriginalEdition::Patch1078);bool passed=true;
+        if (argc==3) return Run(root,assets,files,0,false,true) ? 0:1;
         // 이동·내용물 요청·회수와 최초 송신 장치 유무를 각각 새 실제 Session에서 검사한다.
         for (unsigned kind=0;kind<3;++kind) for (const bool initial:{false,true}) passed=Run(root,assets,files,kind,initial) && passed;
         return passed ? 0 : 1;

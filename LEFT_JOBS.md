@@ -14,6 +14,8 @@
 
 ### 0.1 현재 위치와 재개 기준
 
+**CP1468 완료 / WB E2303 마감 중.** CarrierArrival의 기본true 권한 사본을 현재 Client 권한에 연결했다. Session 조회0/1/0/1·도착5/5(양판본406입력 포함)·관련10/10·송신6/6과 제품/R 빌드 성공이다. 새 실제 세 Client는 소유자2 SP1100→1300(+200)·수입 할당1회·종료0/0/0·FATAL/할당 진단0·설정 불변3/3을 확인했다. WB는 같은 입력56파일 fixture와 공유 권한 반영을 마감 중이며 c2b JS 재생은 남았다. 다른 이동 상태(halt·priest·cleanup)의 권한 판정은 d2b 잔여, DN은 해당 조립 이식 시 CP1467~1468을 기준으로 한다(현 코드 변경 없음). 현재/마지막 디컴파일 PC HJOW-Athlon·원문 변경 없음. [실제 결과·해시](docs/exe/cpp-carrier-arrival-authority-1468-20261215.md).
+
 **2026-12-15 CP1467 / WB E2301 반영 완료.** 세 운반체 경계를 호출 시점의 현재 송신 조회로 바꾸고 제품/R 빌드·실제 결선6/6·연관10/10과 실제 peer→host 동일18바이트 이동 요청을 확인했다. 광범위 Session 검사는 수정 전/후 같은 CHECK20개와 `0xc0000005`라 통과로 세지 않는다. 실제 수집은 이후 peer/remote의 별도 `contained 생성 SID 범위 오류`·종료0/1/1로 미완료이며 **CP1468**에서 선행 조사한다(UTF-8 로그 원문으로 ‘부모’ 표기 정정). WB는 공유 세 경계의 교체/해제 의미를 웹②·EL②로 맞추고 Node26·22 관련 각51/51·일반 제품21/21/집중1/1·양쪽 빌드/관문을 통과했다. DN은 해당 조립 이식 시 CP1467 적용(현 코드 변경 없음). 현재/마지막 디컴파일 PC HJOW-Athlon 일치·원문 변경 없음. [검사·실패·해시](docs/exe/cpp-current-carrier-sender-1467-20261215.md) · [WB 반영](docs/elecpj-current-carrier-sender-2301-20261215.md).
 
 **사용자 제보/결정(2026-12-12) — CP-DECKCOL-1 생산 덱 최소2열, cpppj 완료(1464~1465)·webpj·elecpj 완료(E2053~E2062).** 원본 x86도 높은 화면/작은 다리 영역에서 유닛48개를 1열로 배치한다. 사용자 결정으로 **실제 표시 유닛24개 초과 시 최소2열**로 개선하며(원본과의 승인된 차이) **cpppj·dotnetpj·webpj·elecpj 모두 적용**한다. 기존3열 이상·24개 이하·고정 다리2/4/6은 유지한다. [공통 규칙·근거](docs/production-deck-columns-20261212.md). DN은 [DN-DECKCOL-1](LEFT_JOBS.dotnetpj.md#dn-deck-columns), WB/EL은 [WB-DECKCOL-1·EL-DECKCOL-1](LEFT_JOBS.webpj.md#wb-el-deck-columns)로 등록했다(WB/EL은 E2050의 칸 높이 기준 두 열 규칙을 개수 기준으로 바꾸는 WB-DECKCOL-1a/1b(E2053~E2056)·EL-DECKCOL-1a/1b(E2057~E2062)로 완료했고, DN은 DN-DECKCOL-1a~1c로 나눠 미착수다).
@@ -31,8 +33,8 @@
 
 | 구분 | 현재 기준 / 다음 행동 |
 | --- | --- |
-| 제품·배포 | **제품1465/11.01**: 생산 덱 실제 유닛24개 초과 최소2열([근거](docs/production-deck-columns-20261212.md)·[해시/검증](cpppj/deck-columns-1465.json)). 최신 ZIP1431은 제품1428이라1433 이후 수정을 포함하지 않는다. 다음 ZIP은0.5의 제품1465 EXE를 쓴다. |
-| 현재 작업 | **CP1467 완료, 다음 CP1468 contained 생성 SID 오류 조사**(WB E2301 실제 수집 종료0/1/1). 원격 수입은 미완료다. 광범위 Session 검사의 기선 동일 CHECK20개/충돌도 별도 잔여로 보존한다. CP-LPRC-5(D11)·D1/D8 보류와 사용자 확인·D13 결정은 유지한다. WB·DN 후속은 각 인계가 기준이다. |
+| 제품·배포 | **제품1468/11.01**: CP1467 현재 운반체 송신·CP1468 도착 권한 결선을 포함한다([해시·검증](docs/exe/cpp-carrier-arrival-authority-1468-20261215.md)). 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 다음 ZIP 생성 시 제품1468 이상 EXE를 사용한다. |
+| 현재 작업 | **CP1467~1468 완료**, 실제 원격 수입 SP+200·종료0/0/0 확인. WB는 c2a fixture/반영 마감 뒤 c2b 재생을 잇는다. 광범위 Session 검사의 기선 동일 CHECK20개/충돌은 별도 잔여로 보존한다. CP-LPRC-5(D11)·D1/D8 보류와 사용자 확인·D13 결정은 유지한다. WB·DN 후속은 각 인계가 기준이다. |
 | 사용자 결정(2026-11-29) | ① **출력 프레임 기본/향상:** CP1390·배포1391, WB E1503 완료, DN-FR-1~4 미구현([0.9](#output-frame-quality)). ② **6개 언어:** CP1392~1394, WB E1504 완료, DN-LANG-1~4 미구현([2.2](#language-expansion)). ③ **QuickJS 모딩:** CP-MOD-1~5 완료1396~1429, WB 계약/기준 구현 E1470~E1484 완료, DN은 MOD-1 계약만 완료(WB E1470)·MOD-2~5 미구현(D7). elecpj는 공유 소스로 WB 결과를 쓴다([WB 7절](LEFT_JOBS.webpj.md#elecpj)). |
 | LAN | 상대 봇1364~1370·골렘1373·추가 건설1374·기존 ID 복구1375·최신 제품 재확인1380(공유7,305/로컬51·SP 일치·세 종료0)을 마쳤다. **D9: 원본대로 전투 중 새 ID 참가를 추가하지 않는다.** elecpj의 LAN·내장 로컬 서버는 이 cpppj 구현을 분석 기준으로 삼는다(TCP가 어려우면 외부 서버 없는 대체 통신·elecpj끼리 호환만 허용, AGENTS). [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
 | 기존 관문 | 최신 M8 관문1327(제품1326)·일본어 최종 관문1362는 당시 범위의 완료 기록으로 유지한다. 이후 집중/실행 검증을 전수 관문 재실행으로 세지 않는다. [3절](#final-gate)·[검사 기준선](#baselines) |

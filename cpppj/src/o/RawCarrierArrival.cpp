@@ -93,33 +93,33 @@ std::uint32_t RawCarrierArrival::Arrival(Sid sid,std::uint32_t targetA,std::uint
     if (!currentPath || !currentPath->MoveAwayDepth()) {
         if (!(types_[pool_.Slot(sid)[10]].flags1&0x1000000) && pickup.first.value && (pickup.second || !currentContent.value)) hooks_.pickup(sid);
         else if (dais.value) {
-            if (state_.boss) {
+            if (state_.Boss()) {
                 if (captured.value && Allied(Owner(sid),Owner(dais)) && !carrier_.FindContained(dais,kNuggetMask,state_.priestType,0).value) { create_.Create(dais,state_.priestType,Read(pool_.Slot(captured),12,2),kNuggetMask,0,0);hooks_.destroy(captured,0); }
                 static_cast<void>(hooks_.escape(sid,5.0F,0));return kReplaced;
             }
             if (patch) return CheckedDone(sid);
         } else if (!place.value || !nugget.value) {
             if (ground.value && anchor_.GraphFor(ground.value)==anchor_.GraphFor(sid.value)) {
-                if (patch && !state_.boss) return CheckedDone(sid);bool replaced=false;
-                if (state_.boss && !Controlled(sid)) {
+                if (patch && !state_.Boss()) return CheckedDone(sid);bool replaced=false;
+                if (state_.Boss() && !Controlled(sid)) {
                     if (!targetB || !ValidReturn(sid,Sid{static_cast<std::uint16_t>(targetB)})) targetB=hooks_.chooseReturn(sid).value;
                     SetTargets(sid,ground.value,targetB);if (targetB) { replaced=true;hooks_.goReturn(sid,Sid{static_cast<std::uint16_t>(targetB)}); }
                 }
-                if (state_.boss && !nugget.value && Read(pool_.Slot(ground),12,2)) { create_.Create(sid,state_.NuggetType(),0,kNuggetMask,0,0);hooks_.minedPacket(ground); }
+                if (state_.Boss() && !nugget.value && Read(pool_.Slot(ground),12,2)) { create_.Create(sid,state_.NuggetType(),0,kNuggetMask,0,0);hooks_.minedPacket(ground); }
                 if (replaced) return kReplaced;
             }
         } else if (Owner(place)==Owner(sid) && anchor_.GraphFor(place.value)==anchor_.GraphFor(sid.value)) {
             if (!patch) {
                 const auto kind=Read(pool_.Slot(nugget),18,2);if (kind>=types_.size() || !std::isfinite(types_[kind].cost)) throw std::out_of_range("CD 너겟 현재 비용 범위");const double cost=types_[kind].cost;if (cost<-2147483648.0 || cost>=2147483648.0) throw std::out_of_range("CD 너겟 비용 절삭 범위");
-                hooks_.cdAddSp(Owner(sid),static_cast<std::int32_t>(cost));hooks_.cdOwnerPacket(Owner(sid));const auto center=footprint_.Center(place);hooks_.playAt(center[0],center[1],"guy.wav",0);if (state_.boss) hooks_.destroy(nugget,0);
-            } else if (!state_.boss) return CheckedDone(sid);
-            if (state_.boss && !Controlled(sid)) {
+                hooks_.cdAddSp(Owner(sid),static_cast<std::int32_t>(cost));hooks_.cdOwnerPacket(Owner(sid));const auto center=footprint_.Center(place);hooks_.playAt(center[0],center[1],"guy.wav",0);if (state_.Boss()) hooks_.destroy(nugget,0);
+            } else if (!state_.Boss()) return CheckedDone(sid);
+            if (state_.Boss() && !Controlled(sid)) {
                 if (!targetA || !ValidGeyser(sid,Sid{static_cast<std::uint16_t>(targetA)})) { targetA=hooks_.chooseGeyser(sid).value;SetTargets(sid,targetA,0); }
                 if (targetA) { hooks_.goGeyser(sid,Sid{static_cast<std::uint16_t>(targetA)});return kReplaced; }
             }
         }
     }
-    if (state_.boss) {
+    if (state_.Boss()) {
         point=Position(sid);
         if (!(Genus(sid)&kPriest) || !cleanup_.NearbyType(point[0],point[1],1,state_.daisType).value) {
             const auto x=Cell(point[0]),y=Cell(point[1]);RawSquidFinder finder(pool_,hash_,types_);

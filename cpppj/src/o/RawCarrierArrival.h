@@ -21,6 +21,8 @@ struct CarrierArrivalState {
     std::uint32_t GeyserType() const { return sharedGeyserType ? *sharedGeyserType : geyserType; } // 선행 효과 뒤 현재 TYPE를 다시 읽는다.
     const std::uint32_t* sharedNuggetType{}; // 실제005412c0의 같은 장기 owner를 내용물 검색/너겟 생성이 공유한다.
     const std::uint32_t& NuggetType() const { return sharedNuggetType ? *sharedNuggetType : nuggetType; } // 원문 위치마다 현재 번호를 읽고 독립/CD의 값형 입력은 유지한다.
+    const bool* sharedBoss{}; // 실제 Client의 같은 장기 권한 주소이며 독립 원문 입력은 기존 boss를 사용한다.
+    bool Boss() const { return sharedBoss ? *sharedBoss : boss; } // 선행 효과·호스트 인수 뒤 매 원문 판정 위치의 현재 권한을 읽는다.
 };
 // 각 큰 운반/포획/경제/프로토콜/회피 몸체는 호출되면 필수 실제 효과를 공급해야 한다.
 struct CarrierArrivalHooks {
