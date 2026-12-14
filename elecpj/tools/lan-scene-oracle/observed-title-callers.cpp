@@ -11,7 +11,7 @@
 namespace netstorm::client { // 이 프로세스가 실제로 실행한 시각 조회의 읽기 관측만 소유한다.
 namespace { // 한 프로세스의 진단 파일을 제품의 장기 소유권과 분리한다.
 class TitleCallers { // 새 격리 파일·최초 종료/관측 단계·실제 출력 수를 관리한다.
-    std::ofstream file_;bool active_{},finished_{};std::uint32_t calls_{},target_{},limit_{}; // 진단 수명·선택 Native 상태와 명시 접두 호출 수다. limit0은 기존 전체 구간/128건 가드다.
+    std::ofstream file_;bool active_{},finished_{},due_{};std::uint32_t calls_{},target_{},limit_{}; // 진단 수명·실제 기한 선택과 명시 접두 호출 수다. limit0은 기존 전체 구간/128건 가드다.
     std::uint64_t frame_{}; // 선택한 실제 프레임 번호이며0은 해당 Native의 첫 프레임이다. 게임 프레임을 전진시키지 않는다.
     std::uint32_t phase_{2}; // 기본2→1 입력 뒤 관측이며 명시0은 같은 프레임의 Capture 뒤→입력 직전2를 관측한다.
 public:
@@ -36,15 +36,20 @@ public:
             if(!target_||!frame_||(value[0]!='0'&&value[0]!='2')||value[1]!='\0')throw std::runtime_error("호출자 PHASE에는 선택 STATE/FRAME과0 또는2가 필요합니다");
             phase_=static_cast<std::uint32_t>(value[0]-'0');
         }
+        if(const auto* value=std::getenv("NETSTORM_CALLERS_DUE")) {
+            if(value[0]!='1'||value[1]!='\0'||target_!=14||phase_!=2)throw std::runtime_error("기한 호출자 선택은 STATE14·PHASE2·값1이 필요합니다");
+            due_=true; // 선택 시 FRAME은 정확한 프레임이 아닌 최소 프레임이다.
+        }
     }
     // 미완료 프로세스 종료를 정상 관측 마감으로 바꾸지 않는다.
     ~TitleCallers() { try { if(file_.is_open())file_.close(); } catch (...) { std::fputs("제목 호출자 파일 반납 실패\n",stderr); } }
     // 재생한 Intro나 같은 파일을 덮지 않고 최초 실제 제목의 꼬리만 연다.
     void Begin() { if(!target_)Open(); }
-    // 제목은 첫2에서 닫는다. 선택 Native는 기본2→1 또는 명시한 같은 프레임0→2만 관측한다.
-    void Boundary(std::uint32_t state,std::uint32_t phase,std::uint64_t frame) {
+    // 제목은 첫2에서 닫는다. 선택 Native는 지정 프레임 또는 두 기한 도달의 첫2→1과 명시0→2만 관측한다.
+    void Boundary(std::uint32_t state,std::uint32_t phase,std::uint64_t frame,bool deadlinesDue) {
         if(!target_) { if(phase==2)End();return; }
-        if(phase==phase_&&state==target_&&(!frame_||frame_==frame))Open();
+        const bool selectedFrame=!frame_||(due_ ? frame>=frame_ : frame_==frame); // 기존 선택은 정확 일치로 유지한다.
+        if(phase==phase_&&state==target_&&selectedFrame&&(!due_||deadlinesDue))Open();
         else if(phase==(phase_==0?2U:1U))End();
     }
     // 기존 호환 파일 형식을 유지한다. 선택 지점은 실행 인수와 별도 프레임 표로 식별한다.
@@ -73,6 +78,6 @@ TitleCallers& Callers() { static TitleCallers callers;return callers; } // 같�
 }
 void BeginObservedTitleCallers() { Callers().Begin(); } // 실제 원문 정상 반환 위치에서만 호출한다.
 void EndObservedTitleCallers() { Callers().End(); } // 같은 주루프의 실제 BeforeInput 위치다.
-void ObserveClientCallersBoundary(std::uint32_t state,std::uint32_t phase,std::uint64_t frame) { Callers().Boundary(state,phase,frame); } // 추가 시각/난수 조회 없이 실제 상태/프레임 경계만 전달한다.
+void ObserveClientCallersBoundary(std::uint32_t state,std::uint32_t phase,std::uint64_t frame,bool deadlinesDue) { Callers().Boundary(state,phase,frame,deadlinesDue); } // 추가 시각/난수 조회 없이 실제 상태/프레임 경계만 전달한다.
 void RecordObservedTitleCaller(std::uint32_t kind,std::uint32_t value,std::uint64_t offset) { Callers().Record(kind,value,offset); } // 기록기의 반환값을 재조회하지 않는다.
 }

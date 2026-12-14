@@ -3331,3 +3331,6 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2251/** -text
 
 # 번개와 저장이 같은 프레임에 발생한 실제 LAN 입력의 원문을 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2252/** -text
+
+# 번개·저장 동시 기한의 C++ 호출자와 같은 실행 입력 원문을 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2253/** -text

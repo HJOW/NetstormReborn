@@ -79,7 +79,9 @@ public:
 // 하나의 실제 프레임 시작과 종료를 명시 순서대로 기록하며 게임 결과는 변경하지 않는다.
 void RecordObservedClientFrame(const Client& client,std::uint32_t phase) { static FrameTable table;table.Record(client,phase);
 #ifdef LAN_SCENE_TITLE_CALLERS
-    ObserveClientCallersBoundary(client.LocalStateGlobals()->State().phase[0],phase,client.Time().number); // 같은 프레임 번호를 읽기만 하며 선택 Native/프레임의 호출자를 관측한다.
+    const auto local=client.LocalStateGlobals();const auto wall=client.Time().wall; // 이미 고정된 벽시각과 같은 Client 기한만 읽는다.
+    const bool deadlinesDue=local->ActivityEnd()!=0.0&&local->ReconnectSaveEnd()!=0.0&&local->ActivityEnd()<=wall&&local->ReconnectSaveEnd()<=wall;
+    ObserveClientCallersBoundary(local->State().phase[0],phase,client.Time().number,deadlinesDue); // 추가 시계 조회나 상태 쓰기 없이 선택 경계를 전달한다.
 #endif
 }
 }
