@@ -39,7 +39,7 @@ public:
 };
 AllocationTable& Table() { static AllocationTable table; return table; } // 최초 호출부터 정상 종료까지 소유한다.
 }
-void SetObservedIncomeAllocationFrame(std::uint32_t frame,std::uint32_t phase) { currentFrame=frame; currentPhase=phase; } // 기존 프레임 상태를 바꾸지 않는다.
+void SetObservedIncomeAllocationFrame(std::uint32_t frame,std::uint32_t phase) { const AllocationErrors errors; static_cast<void>(Table()); currentFrame=frame; currentPhase=phase; } // 첫 프레임부터 빈 관측을 열어 미설치와 호출 0을 구별한다.
 void ReadObservedIncomeAllocation(std::span<std::uint8_t> bytes) {
     if(bytes.size()!=8) throw std::logic_error("수입 할당의 실제 크기는 8바이트여야 합니다");
     CurrentAllocationBytes(bytes); const AllocationErrors errors; Table().Record(bytes); // 원래 공급자를 정확히 한 번 호출한다.
