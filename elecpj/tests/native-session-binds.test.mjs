@@ -27,7 +27,7 @@ const game = new GameAssets(data.table, data.database, GamePalette.parse(readDat
 
 const BASE = ['PlayerTablesAndPackets', 'IslandsAndPriests', 'PlayersAndOwnership', 'BodiesAndTypeTables', 'GunAndCursorViews', 'HitBodies', 'GunBodies', 'Particles', 'Teleport', 'Combat', 'Vortex', 'Assets', 'WorldRuntimeHooks', 'ContentNotices', 'ContentLifetime', 'Production', 'Factories', 'Flare', 'Construction', 'Damageable', 'IceTower', 'CarrierSteal', 'BombPostPop', 'AcidZap', 'AcidFence', 'CarrierRegular', 'SunAviary', 'WindAviary', 'RainAviary', 'ArcSpire', 'Flyer', 'Fence', 'GemReward', 'WorldDeletion', 'WorldRegular', 'WorldTransmission', 'Terrain'];
 
-function scene() {
+function scene(queueCommand = undefined) {
     // 첫 World 전에 실제 Client 전역·난수·SP·직렬화 owner를 준비한다.
     const gameplayGlobals = new ClientGameplayGlobals(), randomGlobals = new ClientRandomGlobals();
     const spGlobals = new ClientSpGlobals(randomGlobals, () => 1700000000), templateStorage = new CampaignTemplateStorage();
@@ -53,7 +53,7 @@ function scene() {
         gameplayGlobals, randomGlobals, spGlobals, templateStorage, playerRecords, kencloudGlobals, constructionGlobals, missionOptions: gameplayGlobals.battleOptionsOwner(),
         unixSeconds: () => 1700000000, soundNames: new SoundList(),
         sound: { wallSeconds: () => 0, play: forbidden, playOnceAt: forbidden, playLoopAt: forbidden, stop: forbidden, isPlaying: forbidden },
-        carrierRequest: () => {}, deletion: { selected: () => 0 }, surfaceStorage: storage,
+        carrierRequest: () => {}, deletion: { selected: () => 0 }, surfaceStorage: storage, assets: { queueCommand },
     });
     try {
         o.initializePlayersAndSp();
@@ -97,6 +97,20 @@ test('Native Session의 Gump 유형은 같은 표면 저장소를 양방향으�
         s.storage.containedUiEvent = 0x02000040;
         assert.equal(s.o.contentUnpopEvent, 0x02000039); // Session의 별도 이벤트는 표면 이벤트와 합치지 않는다.
     } finally { s.o.dispose(); s.storage.dispose(); }
+});
+
+test('Native Session의 내용물 UI 사건은 표면 사건과 독립적으로 현재 입력 큐에 전달된다', () => {
+    const commands = [], s = scene((...args) => commands.push(args)), pool = s.storage.pool;
+    const parent = 16000, child = 16001, parentRaw = pool.physical(parent), childRaw = pool.physical(child);
+    const oldParent = parentRaw.slice(), oldChild = childRaw.slice();
+    try {
+        parentRaw.fill(0); childRaw.fill(0); parentRaw[6] = child & 255; parentRaw[7] = child >>> 8;
+        childRaw[10] = s.o.contentGumpType; // 실제 Session 종단이 Gump 종속을 찾도록 지정한다.
+        s.storage.containedUiEvent = 0x02000040; s.o.contentUnpopEvent = 0x02000041;
+        s.o.containedUnpop.notifyUi(parent);
+        s.o.contentUnpopEvent = 0x02000042; s.o.containedUnpop.notifyUi(parent);
+        assert.deepEqual(commands, [[0x02000041, parent, 0], [0x02000042, parent, 0]]);
+    } finally { parentRaw.set(oldParent); childRaw.set(oldChild); s.o.dispose(); s.storage.dispose(); }
 });
 
 test('Native Session은 C++ 지정 21개 가상 표의 사건과 인수를 같은 장기 처리기에 보낸다', () => {
