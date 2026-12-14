@@ -34,3 +34,23 @@ test('E2254 세 실제 할당 입력으로 JS 최초 SP 물리와 난수 상태�
         assert.deepEqual([...sp.store().pools()], actual.words); assert.equal(random.game.state, actual.game); assert.equal(random.crt.state, actual.crt); assert.equal(random.gameMode, actual.mode);
     }
 });
+
+test('실제 최초 입력과 웹 0은 쓰기 전 값이 다를 수 있지만 같은 쓰기·회전 후 값 비트는 보존된다', () => {
+    const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2254/', import.meta.url)));
+    for (const client of input.clients) { // 같은 역할의 시각과 실제 입력으로 두 저장소만 비교한다.
+        const random = new ClientRandomGlobals(), zeroRandom = new ClientRandomGlobals(); let row = 0;
+        const actual = new ClientSpGlobals(random, () => client.spAllocation.unixSeconds, bytes => bytes.set(client.spAllocation.allocations[row++])).store();
+        const zero = new ClientSpGlobals(zeroRandom, () => client.spAllocation.unixSeconds).store();
+        actual.initialize(); zero.initialize();
+        assert.ok(Array.from({ length: 9 }, (_, owner) => actual.get(owner)).some(value => value !== 0)); // 초기 Get 전에 0 적응이 보편적으로 같은 것은 아니다.
+        for (let owner = 0; owner < 9; owner++) { const bits = (0x31415926 ^ Math.imul(owner, 0x9e3779b9)) >>> 0; actual.set(owner, bits); zero.set(owner, bits); } // 모든 소유자의 값 비트만 같은 값으로 덮는다.
+        for (let step = 0; step < 40; step++) { // 회전과 일부 재기록의 같은 순서에서 실제 Get과 난수 상태를 함께 확인한다.
+            actual.rotate(); zero.rotate();
+            const owner = step % 9, bits = Math.imul(step + 1, 0x1234567) >>> 0;
+            actual.set(owner, bits); zero.set(owner, bits);
+            for (let current = 0; current < 9; current++) assert.equal(actual.get(current), zero.get(current)); // 다른 잡음 비트는 값으로 해석하지 않는다.
+            assert.equal(random.game.state, zeroRandom.game.state); assert.equal(actual.offset, zero.offset);
+        }
+        assert.ok(actual.pools().some((word, index) => word !== zero.pools()[index])); // 같은 값이라도 실제 원시 물리 차이를 지우지 않는다.
+    }
+});

@@ -1025,15 +1025,15 @@ export class Netstorm {
         } catch (error) { reportGameError('webmcp-initialize', error, { state: this._state }); }
     }
 
-    // 원본 공통 시작의 SP 초기화와 게임 시계를 같은 Client에 연결한다. 실제 init은 deferClockOrigin:true로 화면 준비 뒤 원점을 설정하며 독립 장면은 즉시 원점을 선택할 수 있다.
-    _initializeClientRuntime(hidden, deferClockOrigin = false) {
+    // 원본 공통 시작의 SP와 게임 시계를 연결한다. deferClockOrigin은 화면 준비 뒤 원점을 잡고 선택 할당은 실제 입력 재생에만 사용한다.
+    _initializeClientRuntime(hidden, deferClockOrigin = false, spAllocation = null) {
         this._clientTrace = new ClientTraceGlobals();
         this._clientProductionGlobals = new ProductionMaintenanceGlobals();
         const nativeSource = new ClientTimeSource(), random = new ClientRandomGlobals();
         // 고정 시각 모드이면 시각 공급원이 프레임마다 정해진 밀리초만 전진한다(난수 초기화 전에 켜서 유닉스 초도 같은 값에서 시작한다). (2026-11-23 WB04-E1271)
         if (this.options.fixedFrameMs > 0) nativeSource.enableFixed({ frameMilliseconds: this.options.fixedFrameMs });
         const source = new ModTimeSource(nativeSource); this._modTimeSource = source;
-        const sp = new ClientSpGlobals(random, () => source.unixSeconds()); sp.store().initialize();
+        const sp = new ClientSpGlobals(random, () => source.unixSeconds(), spAllocation); sp.store().initialize();
         const local = new ClientLocalStateGlobals(), clock = new ClientFrameClock(source, local.gameTicks(), { deferOrigin: deferClockOrigin }); // 실제 앱은 자산/화면 준비 뒤 원점을 설정하고 독립 장면은 생성 시 원점을 사용할 수 있다.
         // 고정 시각 모드: cpppj 고정 실행은 첫 주 루프 프레임 전에 시계가 4틱(0.1초) 흘러 첫 프레임의 게임 시각이 0.125초다. 시계 원점은 위에서 이미 잡았으므로 그 뒤에 4틱 전진해 같은 출발 시각으로 맞춘다. (2026-11-23 WB04-E1281)
         if (this.options.fixedFrameMs > 0) for (let tick = 0; tick < 4; tick += 1) source.advanceFixed();

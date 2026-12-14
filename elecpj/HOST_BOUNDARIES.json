@@ -172,7 +172,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "a20f2af63eb74815a016fa6098f182f132cd1cca9dff5232ce111501b408bb51"
+      "sha256": "cb30f6560e01028fc1a1b0083fd41c267f464660eb923c0535c94da72a8ef55c"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",

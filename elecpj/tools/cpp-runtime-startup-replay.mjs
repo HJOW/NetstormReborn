@@ -37,10 +37,16 @@ export async function withCppRuntimeClockSources(run) {
     } finally { active = false; pending = null; Object.assign(ClientTimeSource.prototype, original); borrowed = false; }
 
     // 새 Runtime의 동기 SP 생성만 결속한다. 이후 await/본문은 이미 등록된 자기 공급원으로만 시각을 읽는다.
-    function initialize(app, tape) {
+    function initialize(app, tape, allocationRows) {
         if (!active || pending) throw new Error('C++ Runtime 시각의 종료된 범위/동기 생성 재진입');
         pending = tape;
-        try { app._initializeClientRuntime(false, true); if (pending) throw new Error('C++ Runtime SP의 최초 Unix 공급원 미등록'); }
+        try {
+            let next = 0; // 같은 Client의 실제 최초 할당만 원래 초기화 순서에 제공한다.
+            const allocation = allocationRows ? bytes => { if (bytes.length !== 36 || next >= allocationRows.length) throw new Error('C++ Runtime SP 최초 할당 순서 오류'); bytes.set(allocationRows[next++]); } : null;
+            app._initializeClientRuntime(false, true, allocation);
+            if (allocation && next !== 32) throw new Error('C++ Runtime SP 최초 할당 소비 누락');
+            if (pending) throw new Error('C++ Runtime SP의 최초 Unix 공급원 미등록');
+        }
         finally { pending = null; }
     }
 }
@@ -53,7 +59,8 @@ async function prepareRuntime(client, { createApp = () => new Netstorm(), prepar
     if (first.phase !== 0 || first.offset < 4) throw new Error('C++ 첫 캡처 경계 오류');
     const tape = new CppTimeTapeSource(client.timeTape);
     const windowsPrelude = []; // JS 게임 프레임 밖에서 소비한 원본 OS 호출을 종류/값/위치 그대로 보존한다.
-    const app = createApp(); if (!(app instanceof Netstorm)) throw new TypeError('C++ Runtime 재생의 실제 Netstorm 앱 필요'); initialize(app, tape);
+    const app = createApp(); if (!(app instanceof Netstorm)) throw new TypeError('C++ Runtime 재생의 실제 Netstorm 앱 필요');
+    initialize(app, tape, client.spAllocation?.allocations ?? null); // 관측한 같은 실행에만 최초 입력을 제공한다.
     if (tape.position().consumed !== 1) throw new Error('C++ 시작 SP 초기화의 Unix 조회 수 불일치');
     // 원본 창 준비의 두 메시지 펌프를 게임 프레임으로 계산하지 않고 실제 순서대로 소비한다.
     for (let index = 0; index < 2; index++) { const before = tape.position(); tape.advanceFixed(); windowsPrelude.push({ stage: 'beforeOrigin', kind: 3, offset: before.consumed + 1, value: 0 }); }
