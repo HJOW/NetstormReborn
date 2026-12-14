@@ -26,6 +26,7 @@ class LinuxPackageZipTests(unittest.TestCase):
         (self.package / "resources").mkdir(parents=True)
         (self.package / "Netstorm").write_bytes(b"game")
         (self.package / "chrome-sandbox").write_bytes(b"sandbox")
+        (self.package / "run-netstorm.sh").write_bytes(b"launcher")
         (self.package / "resources" / "data.txt").write_bytes(b"data")
 
     def test_archive_preserves_content_and_execution_modes(self):
@@ -37,6 +38,7 @@ class LinuxPackageZipTests(unittest.TestCase):
             self.assertEqual(archive.read("resources/data.txt"), b"data")
             self.assertEqual(stat.S_IMODE(archive.getinfo("Netstorm").external_attr >> 16), 0o755)
             self.assertEqual(stat.S_IMODE(archive.getinfo("chrome-sandbox").external_attr >> 16), 0o755)
+            self.assertEqual(stat.S_IMODE(archive.getinfo("run-netstorm.sh").external_attr >> 16), 0o755)
             self.assertEqual(stat.S_IMODE(archive.getinfo("resources/data.txt").external_attr >> 16), 0o644)
 
     def test_existing_output_and_outside_package_are_rejected(self):

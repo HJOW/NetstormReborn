@@ -96,6 +96,18 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
     return { stage, application, data, editorMaps, server, electronVersion: manifest.devDependencies.electron };
 }
 
+// 맥 번들의 실행 파일 아키텍처(thin arm64 Mach-O), Info.plist가 가리키는 원본 아이콘, 11.01 버전 표기를 확인한다.
+// 사용: verifyMacBundle(packageLayout(폴더, 'darwin'), 'arm64'). 서명은 macOS의 codesign이 따로 확인한다(2026-12-14 EL-11d1).
+export function verifyMacBundle(layout, arch) {
+    const plist = fs.readFileSync(path.join(path.dirname(layout.resources), 'Info.plist'), 'utf8'); // packager가 쓰는 XML 속성 목록이다.
+    const value = (key) => new RegExp(`<key>${key}</key>\\s*<string>([^<]*)</string>`, 'u').exec(plist)?.[1]; // 문자열 키 하나의 값만 읽는다.
+    if (value('CFBundleShortVersionString') !== '11.01') throw new Error('맥 번들의 버전 표기가 11.01이 아닙니다.');
+    const icon = value('CFBundleIconFile');
+    if (!icon || !fs.readFileSync(path.join(layout.resources, icon)).equals(fs.readFileSync(path.join(ROOT, 'app', 'icon.icns')))) throw new Error('맥 번들 아이콘이 원본과 다릅니다.');
+    const executable = fs.readFileSync(layout.executable); // 64비트 little-endian Mach-O의 magic과 cputype이다.
+    if (arch === 'arm64' && (executable.readUInt32LE(0) !== 0xfeedfacf || executable.readUInt32LE(4) !== 0x0100000c)) throw new Error('배포 실행 파일의 macOS 아키텍처가 다릅니다.');
+}
+
 // 실제 실행 폴더의 필수 자료·아이콘·외장 글꼴과 개발 파일 비포함을 검증한다.
 export function verifyPackage(directory, platform, arch) {
     const layout = packageLayout(directory, platform), application = path.join(layout.resources, 'app');
@@ -129,6 +141,12 @@ export function verifyPackage(directory, platform, arch) {
             if (!icons.some((icon) => icon.equals(source.subarray(offset, offset + size)))) throw new Error('실행 파일 아이콘이 원본과 다릅니다.');
         }
     }
+    if (platform === 'darwin') verifyMacBundle(layout, arch);
+    // 실행 도우미가 빠지거나 Windows 줄바꿈으로 바뀌면 Linux에서 실행되지 않는다.
+    if (platform === 'linux') {
+        const launcher = fs.readFileSync(path.join(directory, 'run-netstorm.sh'));
+        if (launcher.includes(13) || !launcher.equals(fs.readFileSync(path.join(ROOT, 'tools', 'linux', 'run-netstorm.sh')))) throw new Error('Linux 실행 도우미가 소스와 다르거나 줄바꿈이 바뀌었습니다.');
+    }
     for (const name of ['node_modules', 'out', 'tests', 'tools', 'src']) if (fs.existsSync(path.join(application, name))) throw new Error('개발 파일이 배포판에 포함됐습니다: ' + name); // 실행에 필요 없는 디렉터리를 차단한다.
     return { directory, platform, ...(arch ? { arch } : {}), ...layout };
 }
@@ -140,9 +158,11 @@ export async function buildPackage({ platform = process.platform, arch = process
     const input = stageApplication();
     fs.mkdirSync(out, { recursive: true });
     const destination = fs.mkdtempSync(path.join(path.resolve(out), 'build-')); // 기존 배포판을 덮지 않는 출력 소유권이다.
+    // 맥은 appVersion이 그대로 Info.plist의 표시 버전이 되므로 11.01을 직접 쓴다. Windows는 아래 resedit이 표시 문자열을 고친다.
+    const appVersion = platform === 'darwin' ? '11.01' : '11.1.0', buildVersion = platform === 'darwin' ? '11.01' : '11.1.0.0';
     const paths = await packager({
         dir: input.application, out: destination, name: 'Netstorm', executableName: 'Netstorm', platform, arch, electronVersion: input.electronVersion,
-        asar: false, prune: false, overwrite: false, appVersion: '11.1.0', buildVersion: '11.1.0.0', appCopyright: 'Copyright 2026 HJOW',
+        asar: false, prune: false, overwrite: false, appVersion, buildVersion, appCopyright: 'Copyright 2026 HJOW',
         icon: path.join(ROOT, 'app', platform === 'win32' ? 'favicon.ico' : platform === 'darwin' ? 'icon.icns' : 'icon.png'),
         win32metadata: { CompanyName: 'HJOW', FileDescription: 'NetStorm 11.01', ProductName: 'NetStorm 11.01', OriginalFilename: 'Netstorm.exe' },
         extraResource: [input.data, input.editorMaps, input.server],
@@ -152,6 +172,11 @@ export async function buildPackage({ platform = process.platform, arch = process
     copyTree(path.join(REPOSITORY, 'fonts'), layout.fonts);
     fs.copyFileSync(path.join(REPOSITORY, 'LICENSE'), path.join(directory, 'LICENSE-Netstorm.txt'), fs.constants.COPYFILE_EXCL); // Electron의 LICENSE를 보존하고 게임 복원 코드의 허가문도 별도로 둔다.
     copyLicenseNotices(directory);
+    // ZIP이 담지 못하는 chrome-sandbox 권한 안내용 실행 도우미를 게임 실행 파일 옆에 둔다(EL-11c3a).
+    if (platform === 'linux') {
+        const launcher = path.join(directory, 'run-netstorm.sh');
+        fs.copyFileSync(path.join(ROOT, 'tools', 'linux', 'run-netstorm.sh'), launcher, fs.constants.COPYFILE_EXCL); fs.chmodSync(launcher, 0o755);
+    }
     if (platform === 'win32') await resedit(layout.executable, { fileVersion: '11.01', productVersion: '11.01' }); // 고정 정수 버전과 사용자에게 보이는 버전 문자열을 함께 설정한다.
     return verifyPackage(directory, platform, arch);
 }

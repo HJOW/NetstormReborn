@@ -10,8 +10,8 @@ import sys
 import tempfile
 import zipfile
 
-# Electron이 Linux에서 직접 실행하는 바이너리에만 실행 권한을 부여한다.
-EXECUTABLES = frozenset({"Netstorm", "chrome-sandbox", "chrome_crashpad_handler"})
+# Electron이 Linux에서 직접 실행하는 바이너리와 실행 도우미에만 실행 권한을 부여한다.
+EXECUTABLES = frozenset({"Netstorm", "chrome-sandbox", "chrome_crashpad_handler", "run-netstorm.sh"})
 
 
 def publish_archive(temporary, output):

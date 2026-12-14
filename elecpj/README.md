@@ -90,6 +90,10 @@ x64 ZIP 압축 해제 후 실제 실행과 ARM64 ZIP 압축 해제 정적 검사
 
 Linux ZIP은 `./elecpj/package-linux-x64.sh "/경로/Netstorm.zip"` 또는 `./elecpj/package-linux-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 인수 없이 실행하면 저장 파일을 묻고 빈 입력은 취소한다. Python 3.9 이상이 필요하며 `zip` 명령은 필요하지 않다. x64는 WSLg에서 압축 해제 후 실행을 확인했고 ARM64 실기기와 이름공간 제한 환경은 아직 남는다. [Linux 배포 검증](../docs/elecpj-linux-distribution-2185-20261212.md)
 
+Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-netstorm.sh`로 실행한다. 비특권 사용자 이름공간을 만들 수 없는 환경이면 `chrome-sandbox`를 root 소유 4755로 바꾸는 두 명령을 안내한다. 샌드박스를 끄거나 `sudo`를 대신 실행하지 않는다. 실제 제한 환경에서는 아직 확인하지 않았다.
+
+맥(Apple Silicon) ZIP은 macOS에서 `./elecpj/package-mac-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 저장 위치 입력·빈 값 취소·기존 파일 보존 규칙은 위와 같고 `codesign`·`ditto`로 ad-hoc 서명(공증 없음)과 압축을 한다. 받은 사람은 압축 해제 뒤 `xattr -dr com.apple.quarantine Netstorm.app`을 실행하거나 시스템 설정의 개인정보 보호 및 보안에서 열기를 허용해야 할 수 있다. 이 스크립트는 아직 macOS에서 실행하지 않았다. [맥 스크립트·Linux 안내](../docs/elecpj-deploy-scripts-2270-20261214.md)
+
 ## 실행 경로와 저장
 
 - 편집용 기존 loose 맵/시나리오는 배포판 `resources/editor-maps/d`(개발은 보호된 `originals/d`)에서 읽고 사용자 `CustomMaps/d`에 최초 이관한다. 일반 미션 자료 `resources/data`와 분리돼 있다. 목록 IPC·이관 장부/삭제 표식과 종료 때 lease 반납을 확인했고, 메뉴 연결(E1530)과 최초 이관 로딩창·진행률(E1606)도 마쳤다. [목록 IPC 검증](../docs/elecpj-editor-catalog-ipc-20261201.md)

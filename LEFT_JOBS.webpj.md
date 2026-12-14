@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-14 E2269 완료, 다음 번호 E2270.** Native Session의 C++ 지정21VT 장기 분배와 Runtime pin9범위의 정상·예외 반납을 복원했다. Node26·22 집중 각775/775와 E2267 실제 입력의 여섯 Session/전역 재생이 통과했다. [완료 기록](docs/elecpj-native-regular-pin-2269-20261214.md) · [중단 당시 기록](docs/elecpj-native-regular-handoff-2269-20261214.md). 2026-12-13 정리(E2195) 뒤 재개된 /goal에서 E2196~E2248을 진행했다. elecpj LAN 동일 조건 대조(i3a2d2)에서 같은 실행의 실제 C++ 입력·시각·IO를 JS 세 Client의 시작 경로에 공급해 E2240에서 세 역할 begin/settled 전체 Session을 무시0/차이0으로 맞췄고(b8, 공유 웹 소스 교정 포함), E2241~E2245에서 Client 간 차이의 원인을 판정했으며(b9a·b9b), E2246~E2248에서 덤프 밖 장기 지형·SP 관측과 시작3관측 접두 대조(b9c3a)까지 마쳤다. E2249에서 Peer1380의 JS 호출 순서와 별도 C++ 실행의 호출자 접두를 보존했다. E2250의 별도 동일 입력은 시작·안정화 여섯 Session과 Peer1379 호출자16개를 C++와 맞췄다. E2251은 별도 동일 실행의 세 기한·주변음 상태를 13,940경계에서 맞췄다. E2252에서 번개의 프레임 시각 연결을 고쳐 E2247 안정화까지 재생했다. E2253에서 별도 동일 실행의 번개·저장 동시 기한 프레임에서 C++ 호출자 11개와 JS의 위치·경로·시각 비트를 대조했다. 단위별 문장은 [E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248) 머리와 각 단위 문서에 있다. 재개 시 [다음 작업](#next)의 webpj·elecpj **자율 진행 순서**를 따르고, 사용자 결정·직접 확인·장치가 필요한 일은 [사용자 개입 목록](#user-needed)에 모았다. 실제 공격/사제 포획·희생/승리와 편집기 유닛·다리 배치의 기존 사용자 제한은 유지한다.
+**2026-12-14 E2270, 다음 번호 E2271.** 사용자 지정으로 EL-11을 먼저 진행해 맥 배포 스크립트와 Linux 실행 도우미를 만들었다(맥·이름공간 제한 Linux 실행 확인은 남음, [E2270](docs/elecpj-deploy-scripts-2270-20261214.md)). 직전 E2269는 Native Session의 C++ 지정21VT 장기 분배와 Runtime pin9범위의 정상·예외 반납을 복원했다. Node26·22 집중 각775/775와 E2267 실제 입력의 여섯 Session/전역 재생이 통과했다. [완료 기록](docs/elecpj-native-regular-pin-2269-20261214.md) · [중단 당시 기록](docs/elecpj-native-regular-handoff-2269-20261214.md). 2026-12-13 정리(E2195) 뒤 재개된 /goal에서 E2196~E2248을 진행했다. elecpj LAN 동일 조건 대조(i3a2d2)에서 같은 실행의 실제 C++ 입력·시각·IO를 JS 세 Client의 시작 경로에 공급해 E2240에서 세 역할 begin/settled 전체 Session을 무시0/차이0으로 맞췄고(b8, 공유 웹 소스 교정 포함), E2241~E2245에서 Client 간 차이의 원인을 판정했으며(b9a·b9b), E2246~E2248에서 덤프 밖 장기 지형·SP 관측과 시작3관측 접두 대조(b9c3a)까지 마쳤다. E2249에서 Peer1380의 JS 호출 순서와 별도 C++ 실행의 호출자 접두를 보존했다. E2250의 별도 동일 입력은 시작·안정화 여섯 Session과 Peer1379 호출자16개를 C++와 맞췄다. E2251은 별도 동일 실행의 세 기한·주변음 상태를 13,940경계에서 맞췄다. E2252에서 번개의 프레임 시각 연결을 고쳐 E2247 안정화까지 재생했다. E2253에서 별도 동일 실행의 번개·저장 동시 기한 프레임에서 C++ 호출자 11개와 JS의 위치·경로·시각 비트를 대조했다. 단위별 문장은 [E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248) 머리와 각 단위 문서에 있다. 재개 시 [다음 작업](#next)의 webpj·elecpj **자율 진행 순서**를 따르고, 사용자 결정·직접 확인·장치가 필요한 일은 [사용자 개입 목록](#user-needed)에 모았다. 실제 공격/사제 포획·희생/승리와 편집기 유닛·다리 배치의 기존 사용자 제한은 유지한다.
 
 - **시험 제한:** 사제 포획/희생·특정 적 공격·시나리오 승리는 캠페인 1-1~1-5 및 스커미시에서 아군 AI로만 시험한다. 그 밖의 해당 구간과 커스텀 맵 편집기 유닛·다리 배치는 사용자가 직접 확인한다. 단순 미션 진입·대기·생산·건설은 허용된다. 실제 창에서는 AGENTS.md의 확인 규칙/호스트 예외를 따르고 `NETSTORM_USER_DATA`를 격리한다.
 - **회귀 주기:** 회귀 전용 작업은 다른 회귀 주기의 작업 횟수에 넣지 않는다. 현재 각 주기의 수치는 0.1 표를 따른다.
@@ -14,7 +14,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.1 현재 값 (2026-12-14 E2269)
 
-**현재 위치(2026-12-14 E2269, 다음 번호 E2270).** E2269에서 Native 지정21VT 장기 분배와 pin9범위 반납을 복원하고 E2267 동일 입력의 시작·안정화 여섯 Session/전역을 Node26·22에서 맞췄다. [분배·수명](docs/elecpj-native-regular-pin-2269-20261214.md)  E2247 Peer1380 시각 불일치는 번개 효과가 C++의 고정 프레임 벽시각 대신 OS 벽시각을 두 번 조회하던 웹 연결에서 비롯됐다. E2252에서 공유 연결을 고쳐 원래 E2247 입력의 4,375작업과 여섯 Session/지형·분류·SP 메타데이터 관측을 차이/무시0으로 맞췄다. 별도 실제 E2252 Remote714의 번개·저장 동시 발생도 수정 전 실패, 수정 후 안정화까지 일치했다. E2253은 별도 실제 동일 실행에서 번개·저장 동시 기한의 C++ 호출자 11개와 JS의 위치·경로·시각 비트를 맞춰 b9c3b1을 마감했다. E2256에서 Native 애시드 대상의 누락된 네 TYPE을 공통 전역에 연결하고 원본 관측 1,125행을 통과했다. E2257에서는 Native Session의 세 비행체 역할도 같은 공통 전역에 연결했다. E2258에서는 덤프 밖 장기 전역과 실제 비교가 필요한 범위를 목록화했다. E2259에서는 새 실제 LAN 실행의 같은 Session 요청에서 GameAux 103필드를 수집했고 E2260에서 같은 입력의 여섯 관측을 모두 차이0으로 재생했다. [재생 대조](docs/elecpj-game-aux-replay-2260-20261214.md) E2261에서는 별도 실제 세 Client의 같은 요청에서 다섯 장기 배열을 수집했고 E2262에서 같은 입력의 여섯 시점 배열·전역·Session을 차이0으로 재생했다. [배열 재생](docs/elecpj-game-aux-arrays-replay-2262-20261214.md) [배열 수집](docs/elecpj-game-aux-arrays-capture-2261-20261214.md) E2263에서는 Native Session의 Gump TYPE이 표면 저장소와 분리된 결함을 수정했다. [Gump 공유](docs/elecpj-native-gump-shared-type-2263-20261214.md) E2264에서는 별도 실제 실행의 같은 요청에서 송신 헤더와 버퍼 전체를 수집했고 E2265에서 같은 입력의 여섯 시점을 차이0으로 재생했다. [송신 재생](docs/elecpj-game-aux-wire-replay-2265-20261214.md) [송신 관측](docs/elecpj-game-aux-wire-capture-2264-20261214.md) E2266에서는 Native 원격 수입의 현재 헤더 연결을 복원했다. [수입 헤더](docs/elecpj-native-content-income-header-2266-20261214.md) E2267에서 별도 소유자를 실제 같은 요청에서 수집했고 E2268에서 Native 거주 사건의 장기 소유자 누락을 고쳐 대응 8값을 같은 입력으로 맞췄다. 기록 재생 경로는 미구현이다. [거주 소유자](docs/elecpj-native-residence-owner-2268-20261214.md) [소유자 수집](docs/elecpj-game-aux-owners-capture-2267-20261214.md) [보조 전역 수집](docs/elecpj-game-aux-capture-2259-20261214.md) [전역 범위](docs/elecpj-client-globals-scope-2258-20261214.md) [비행체 전역](docs/elecpj-native-flyer-shared-types-2257-20261214.md) [애시드 수정](docs/elecpj-acid-shared-types-2256-20261214.md) E2254의 최초36BYTE×32 실제 입력을 E2255에서 전체 LAN에 재생해 시작·안정화의 Session과 장기 SP 물리까지 모두 맞췄다. 같은 기록에 웹 기본 0을 적용하면 현재 값 비트는 같고 잡음 물리만 다르다. 과거 E2247 최초 입력은 미관측이며 다른 시작의 쓰기 전 읽기는 b9c3d2에서 확인한다. [SP 차이 판정](docs/elecpj-sp-allocation-replay-2255-20261214.md) [최초 입력](docs/elecpj-sp-allocation-input-2254-20261214.md) [원인·검증](docs/elecpj-thunder-frame-clock-2252-20261214.md) · [실제 호출자](docs/elecpj-thunder-native-callers-2253-20261214.md)
+**현재 위치(2026-12-14 E2270, 다음 번호 E2271).** E2270은 EL-11d1·c3a의 코드와 Windows 대역 검사까지이며 두 항목은 실행 확인 전이라 열려 있다([배포 스크립트](docs/elecpj-deploy-scripts-2270-20261214.md)). E2269에서 Native 지정21VT 장기 분배와 pin9범위 반납을 복원하고 E2267 동일 입력의 시작·안정화 여섯 Session/전역을 Node26·22에서 맞췄다. [분배·수명](docs/elecpj-native-regular-pin-2269-20261214.md)  E2247 Peer1380 시각 불일치는 번개 효과가 C++의 고정 프레임 벽시각 대신 OS 벽시각을 두 번 조회하던 웹 연결에서 비롯됐다. E2252에서 공유 연결을 고쳐 원래 E2247 입력의 4,375작업과 여섯 Session/지형·분류·SP 메타데이터 관측을 차이/무시0으로 맞췄다. 별도 실제 E2252 Remote714의 번개·저장 동시 발생도 수정 전 실패, 수정 후 안정화까지 일치했다. E2253은 별도 실제 동일 실행에서 번개·저장 동시 기한의 C++ 호출자 11개와 JS의 위치·경로·시각 비트를 맞춰 b9c3b1을 마감했다. E2256에서 Native 애시드 대상의 누락된 네 TYPE을 공통 전역에 연결하고 원본 관측 1,125행을 통과했다. E2257에서는 Native Session의 세 비행체 역할도 같은 공통 전역에 연결했다. E2258에서는 덤프 밖 장기 전역과 실제 비교가 필요한 범위를 목록화했다. E2259에서는 새 실제 LAN 실행의 같은 Session 요청에서 GameAux 103필드를 수집했고 E2260에서 같은 입력의 여섯 관측을 모두 차이0으로 재생했다. [재생 대조](docs/elecpj-game-aux-replay-2260-20261214.md) E2261에서는 별도 실제 세 Client의 같은 요청에서 다섯 장기 배열을 수집했고 E2262에서 같은 입력의 여섯 시점 배열·전역·Session을 차이0으로 재생했다. [배열 재생](docs/elecpj-game-aux-arrays-replay-2262-20261214.md) [배열 수집](docs/elecpj-game-aux-arrays-capture-2261-20261214.md) E2263에서는 Native Session의 Gump TYPE이 표면 저장소와 분리된 결함을 수정했다. [Gump 공유](docs/elecpj-native-gump-shared-type-2263-20261214.md) E2264에서는 별도 실제 실행의 같은 요청에서 송신 헤더와 버퍼 전체를 수집했고 E2265에서 같은 입력의 여섯 시점을 차이0으로 재생했다. [송신 재생](docs/elecpj-game-aux-wire-replay-2265-20261214.md) [송신 관측](docs/elecpj-game-aux-wire-capture-2264-20261214.md) E2266에서는 Native 원격 수입의 현재 헤더 연결을 복원했다. [수입 헤더](docs/elecpj-native-content-income-header-2266-20261214.md) E2267에서 별도 소유자를 실제 같은 요청에서 수집했고 E2268에서 Native 거주 사건의 장기 소유자 누락을 고쳐 대응 8값을 같은 입력으로 맞췄다. 기록 재생 경로는 미구현이다. [거주 소유자](docs/elecpj-native-residence-owner-2268-20261214.md) [소유자 수집](docs/elecpj-game-aux-owners-capture-2267-20261214.md) [보조 전역 수집](docs/elecpj-game-aux-capture-2259-20261214.md) [전역 범위](docs/elecpj-client-globals-scope-2258-20261214.md) [비행체 전역](docs/elecpj-native-flyer-shared-types-2257-20261214.md) [애시드 수정](docs/elecpj-acid-shared-types-2256-20261214.md) E2254의 최초36BYTE×32 실제 입력을 E2255에서 전체 LAN에 재생해 시작·안정화의 Session과 장기 SP 물리까지 모두 맞췄다. 같은 기록에 웹 기본 0을 적용하면 현재 값 비트는 같고 잡음 물리만 다르다. 과거 E2247 최초 입력은 미관측이며 다른 시작의 쓰기 전 읽기는 b9c3d2에서 확인한다. [SP 차이 판정](docs/elecpj-sp-allocation-replay-2255-20261214.md) [최초 입력](docs/elecpj-sp-allocation-input-2254-20261214.md) [원인·검증](docs/elecpj-thunder-frame-clock-2252-20261214.md) · [실제 호출자](docs/elecpj-thunder-native-callers-2253-20261214.md)
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
@@ -36,9 +36,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2268 | 3,486/3,486 | 1,071,775.0889ms·실패/취소/skip/todo0. E2266~E2268 세 단위 뒤 정기 성공. 비회귀 작업 1/3(E2269). |
-| 웹 Node26 E2269 뒤 정기, v26.13.0 | 7,359/7,359 | 190,254.8936ms·실패/취소/skip/todo0. E2266~E2269 네 단위 뒤 정기 성공. 비회귀 작업 0/4. |
-| 웹 Node22 E2267 뒤 정기, v22.23.5 | 7,359/7,359 | 210,952.6956ms·실패/취소/skip/todo0. E2260~E2267 여덟 비회귀 단위 뒤 정기 성공. 비회귀 작업 2/8(E2268~E2269). |
+| Electron 전체 E2268 | 3,486/3,486 | 1,071,775.0889ms·실패/취소/skip/todo0. E2266~E2268 세 단위 뒤 정기 성공. 비회귀 작업 2/3(E2269~E2270). |
+| 웹 Node26 E2269 뒤 정기, v26.13.0 | 7,359/7,359 | 190,254.8936ms·실패/취소/skip/todo0. E2266~E2269 네 단위 뒤 정기 성공. 비회귀 작업 1/4(E2270). |
+| 웹 Node22 E2267 뒤 정기, v22.23.5 | 7,359/7,359 | 210,952.6956ms·실패/취소/skip/todo0. E2260~E2267 여덟 비회귀 단위 뒤 정기 성공. 비회귀 작업 3/8(E2268~E2270). |
 | E2247 Runtime 시작·안정화 여섯 관측 | E2252 Node26/22 집중 검사 | Peer1380을 넘어 전체 Session 차이/무시0. E2247 최초 할당 입력은 미관측이며 관측 시점의 차이는 Get 값 비트 밖이다(E2255). |
 | E2250 같은 실행의 여섯 관측·호출자 | Node26/22 선택 각1/1 | 85,689.2439/96,227.3993ms·실패/취소/skip/todo0. E2247 불일치는 E2252에서 수정, SP 물리는 미완료. |
 | E2251 같은 실행의 프레임별 기한 | Node26/22 선택 각1/1 | 79,147.0929/99,434.4169ms·실패/취소/skip/todo0, 13,940경계. E2247 불일치는 E2252에서 수정, 별도 동일 실행의 실제 C++ 호출 스택은 E2253에서 확인. |
@@ -58,10 +58,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**E2269 Native Regular·pin 완료.** 다음 E2270은 `d2a3c2c2c`의 별도 Session 사건·원격 수입 최초 할당·실제 건설 기록 재생을 나누어 확인한 뒤 아래 순서를 잇는다. [E2269 결과·남은 범위](docs/elecpj-native-regular-pin-2269-20261214.md). webpj 고정 기준선의 이식 잔여는 없고(partial/todo0) 남은 구현은 elecpj에 있다. 공유 웹 소스를 바꾸는 elecpj 단위는 webpj 관문(0.5절 2·6)도 함께 통과해야 한다.
+**E2270 EL-11 코드 작성 완료(실행 확인 남음).** 다음 EL-11 착수는 Linux를 띄울 수 있을 때의 c3a·c3b다(2026-12-14 이 PC의 WSL은 `ERROR_NO_SYSTEM_RESOURCES`로 시작 실패). 그 밖의 자율 진행에서 E2271은 `d2a3c2c2c`의 별도 Session 사건·원격 수입 최초 할당·실제 건설 기록 재생을 나누어 확인한 뒤 아래 순서를 잇는다. [E2269 결과·남은 범위](docs/elecpj-native-regular-pin-2269-20261214.md). webpj 고정 기준선의 이식 잔여는 없고(partial/todo0) 남은 구현은 elecpj에 있다. 공유 웹 소스를 바꾸는 elecpj 단위는 webpj 관문(0.5절 2·6)도 함께 통과해야 한다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 현재 Electron1/3·웹 Node26 0/4·Node22 2/8(E2269 뒤)이다. 다음 비회귀 완료2단위 뒤 Electron,4단위 뒤 웹 Node26,6단위 뒤 웹 Node22를 순차 실행한다. 이후에도 Electron3·Node26 4·Node22 8단위 주기를 지킨다(회귀만 한 단위와 주기 정정은 세지 않음).
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 현재 Electron2/3·웹 Node26 1/4·Node22 3/8(E2270 뒤)이다. 다음 비회귀 완료1단위 뒤 Electron,3단위 뒤 웹 Node26,5단위 뒤 웹 Node22를 순차 실행한다. 이후에도 Electron3·Node26 4·Node22 8단위 주기를 지킨다(회귀만 한 단위와 주기 정정은 세지 않음).
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
@@ -80,7 +80,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 10. **멀티 버그 `EL-10b` 7건** — b1 NB09·b2 NB12·b3~b5 NB15~17·b6 NB30·b8 NB34. 완료 기준: 건별 재현/수정 검사. [EL-10b](#el-10b)
 11. **종료 지연 원인 `EL-5a1b`** — LAN 실물 검증 마감 전 재감사. 완료 기준: 새 지연의 원인 구분 기록(미재현만으로 완료하지 않음). [EL-5](#el-5)
 12. **FSR·표시 품질** — EL-6a1b8b1 SwiftShader 4K 잔여 원인/허용 근거 → EL-6a1b8b2 다른 실제 게임 장면의 AMD C++ 대조 → EL-6a1b9a 이 PC 전투 장면 연속 프레임 → EL-6a3d1 WebGL 미지원 별도 프로세스 시작. 완료 기준: 각 하위 기준(7.4절). [EL-6](#el-6)
-13. **Linux 배포 잔여 `EL-11c3a`·`EL-11c3b`** — 이름공간 제한 환경 대응·실제 창 아이콘. 완료 기준: 각 확인 기록(`--no-sandbox` 우회 없음). [EL-11](#el-11)
+13. **Linux 배포 잔여 `EL-11c3a`·`EL-11c3b`** — 이름공간 제한 환경 대응(E2270에서 실행 도우미 작성, 실제 환경 확인 남음)·실제 창 아이콘. 완료 기준: 각 확인 기록(`--no-sandbox` 우회 없음). [EL-11](#el-11)
 14. **편집기 원본 동일 장면 `EL-8b3b2b1`·`EL-8b3b2b2`** — 원본 10.78 편집기로 간헐천 중립화·회복 주문 유지/삭제를 같은 맵·위치에서 관측한다. 완료 기준: 일치 또는 차이 판정 기록. [EL-8b3b2](#el-8b3b2)
 15. **안티앨리어싱 `EL-6b1`·`EL-6b2`(AGENTS 후순위)** — cpppj `antiAliasing` 옵션과 `PSAntiAlias` 대응 표시 경로. 완료 기준: 기본 꺼짐·`options.cfg` 호환·C++ 출력 대조·화면 확인과 `GpuPresenter.cpp` 행 판정. [EL-6](#el-6)
 16. **최종 보안 재감사 `EL-12d`** — 위 기능을 마친 뒤. 완료 기준: CSP·IPC/preload·권한·외부 접속 최종 감사 기록. [EL-12d](#el-12d)
@@ -123,7 +123,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
   - EL-6a1b8b3·EL-6a1b9b 다른 물리 GPU/기기 — 다른 GPU 장치. [EL-6](#el-6)
   - EL-9e4c6b2 다른 LAN PC 이름 — 같은 LAN의 이름 있는 다른 PC. [EL-9e4](#el-9e4)
   - EL-11b3 Windows ARM64·EL-11c2 Linux ARM64 실제 실행 — ARM64 장치. [EL-11](#el-11)
-  - EL-11d1·EL-11d2 맥 패키징·ad-hoc 서명·실행 — macOS(Apple Silicon) 장치에서의 스크립트 실행. [EL-11](#el-11)
+  - EL-11d1·EL-11d2 맥 패키징·ad-hoc 서명·실행 — macOS(Apple Silicon) 장치에서 `./elecpj/package-mac-arm64.sh`(E2270) 실행과 결과. [EL-11](#el-11)
   - 시작 화면 배포본 처음 방문(E1300·E1308) — 공개 배포 주소에서의 첫 방문 확인. [3.5](#wb-user-checks)
 - **자료**
   - 10차 NB 자료 미확정14건(3.7절 10차) — 재현 자료·제보.
@@ -538,7 +538,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(목록·로딩창·편집 Session·저장/cpppj 교차·제품 진입/복귀·객체/섬/지형 편집·Test Battle 왕복·시나리오 UI E1526~E1625, 특별 복귀 EL-8b3a(E1626~E1631·E2012·E2018·E2020), 편집 Client 수명 E1717·결과별 LAN 복구 기록 삭제 E1870, 새 맵 객체 삭제 EL-8b4d E2076, 편집 중 건설·간헐천·주문 저장 EL-8b3b2a E2136~E2144 완료; 원본 동일 장면 직접 대조 EL-8b3b2b와 유닛·다리 배치 사용자 확인 EL-8b3b2c·EL-8b4e 남음) |
 | EL-9 | LAN 멀티(3차·로컬 서버) | 진행 중(E1632~E2248: 서버·Client 전송/수명·대기실(EL-9c4)·일반 전투 시작·Native 장기 송신과 제품 활성화·LAN 전송(EL-9e1c3)·MOD 전투·저장(EL-9e2, E2195 마감)·복구 모듈·재접속 결정/인계·제품 배선 a~h·Native 건설/Carrier(i3a2a~c)·실제 두 창 Start/전투(EL-9e4a/b·c1~c5g)·실제 두 창 재접속(EL-9e3c2)·복구 자료 C++ 교차(EL-9g2c)·세 Client C++ 부분 대조(E2005~E2075)·C++ 세 창 전체 장면/패킷 수집(E2193~E2194)·같은 입력 JS 재생의 세 역할 전체 Session 일치(E2196~E2240)·Client 간 차이 원인 판정(E2241~E2245)·NB31 두 창(E2173) 완료, 묶음은2절; 재접속 전체 복원(i3a2d2의 덤프 밖 전역 b9c·자연 저장 Deck b10·다른 Factory b11, i3a3c·i3b·i3c)·메타 Source/장면·두 창 잔여(주문 자연 획득·다른 PC 이름·Fort 순서)·검색 두 앱 마감·행별 판정·교차 검증 남음) |
 | EL-10 | 10차 멀티·Edit 관련 버그 | 일부(EL-10a Edit·UCM 5건 E2152~E2172·NB31 EL-10b7 E2173 완료, 멀티 7건 EL-10b는 EL-9 뒤) |
-| EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525와 Linux x64 c1 E2185 완료; Windows ARM64 b3·Linux ARM64 c2 실제 실행, sandbox/아이콘 c3, 맥 d 남음) |
+| EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525와 Linux x64 c1 E2185 완료; Windows ARM64 b3·Linux ARM64 c2 실제 실행, sandbox/아이콘 c3 확인, 맥 d 실행 남음 — c3a·d1 코드는 E2270) |
 | EL-12 | 보안·CSP·외부 접속 문서 | 일부(EL-0 보안 기본값, E1703 LAN 이름 조회 접속 기록, CSP·탐색/권한·외부 접속 문서 EL-12a~c E2175~E2179 완료; 최종 재감사 EL-12d 남음) |
 | EL-13 | 문서·사용법 | **완료(E1722·E2182~E2183, README·실행 파일/도구 사용법·기술 도움말)** |
 
@@ -791,10 +791,10 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
     - 완료: EL-11c1 리눅스 x64 sh(E2185; `package-linux-x64.sh`·`package-linux-arm64.sh`의 인수·입력·빈 값 취소·기존 파일 보존, x64 압축 해제본의 WSLg 실제 메뉴·1-1·저장·종료0, `--no-sandbox` 미사용). [근거](docs/elecpj-linux-distribution-2185-20261212.md)
     - [ ] EL-11c2 리눅스 ARM64 sh — E2185에서 ZIP 생성·AArch64 ELF·무결성을 확인했다. ARM64 장치 실제 실행은 남는다.
     - [ ] EL-11c3 sandbox·아이콘 — E2185의 사용자 이름공간 허용 WSL에서는 샌드박스를 끄지 않고 실행했다. 이름공간 제한 환경 대응과 실제 창 아이콘 확인은 남는다.
-      - [ ] EL-11c3a 이름공간 제한 환경 — 완료 기준: 비특권 user namespace를 막은 Linux(WSL 설정 재현 등)에서 ZIP 실행의 `chrome-sandbox` 권한·안내 대응과 결과 기록(`--no-sandbox`로 우회하지 않음).
+      - [ ] EL-11c3a 이름공간 제한 환경 — E2270에서 Linux ZIP의 `run-netstorm.sh` 안내(실패하고 샌드박스를 쓸 수 없을 때 `chown`·`chmod` 두 명령)를 만들고 대역 검사 3/3을 마쳤다. 실제 환경 확인은 남는다. [E2270](docs/elecpj-deploy-scripts-2270-20261214.md). 완료 기준: 비특권 user namespace를 막은 Linux(WSL 설정 재현 등)에서 ZIP 실행의 `chrome-sandbox` 권한·안내 대응과 결과 기록(`--no-sandbox`로 우회하지 않음).
       - [ ] EL-11c3b 실제 창 아이콘 — 완료 기준: Linux 데스크톱(WSLg 포함) 실제 창의 원본 아이콘 표시 확인 기록.
   - [ ] EL-11d 맥 arm64 sh — macOS에서 아래 두 단위로 진행한다.
-    - [ ] EL-11d1 패키징/서명 — 완료 기준: 매개변수·저장 위치 입력·빈 값 취소·ZIP 생성, ad-hoc 서명과 외장 글꼴/아이콘 경로 확인.
+    - [ ] EL-11d1 패키징/서명 — E2270에서 `package-mac-arm64.sh`·`tools/package-mac.sh`, 11.01 표시 버전, 맥 번들의 버전·아이콘·arm64 검증을 만들었다(대역 검사 5/5·합성 번들1/1). macOS 실행 전이다. [E2270](docs/elecpj-deploy-scripts-2270-20261214.md). 완료 기준: 매개변수·저장 위치 입력·빈 값 취소·ZIP 생성, ad-hoc 서명과 외장 글꼴/아이콘 경로 확인.
     - [ ] EL-11d2 압축 해제 실행 — 완료 기준: Apple Silicon에서 메뉴·미션·저장·정상 종료, 앱 아이콘 실제 표시 확인.
 - [ ] **EL-12 보안·외부 접속.** CSP·창 이동/새 창·권한 검사와 외부 접속 감사의 세부 단위는 완료했다. 남은 기능을 구현할 때마다 보안을 확인하고 마지막에 최종 재감사한다. 모드 호환을 위한 CSP 인라인/eval 허용 제약은 EL-12a 문서에 기록했다.
   - 완료: EL-12a CSP(E2177; 실제 모드 iframe·Worker와 캠페인 실행 중 위반0·HTTP 차단, 인라인/eval 허용 제약 기록) · EL-12b 탐색·권한(E2175·E2178; 외부 이동·새 창 차단, 허용 링크 전달, 네 권한의 요청/조회·하위 프레임 거부) · EL-12c 외부 접속 문서(E2179; 링크·OS resolver·LAN·로컬 MCP·글꼴·구 검증 경로 정적 감사). E2179에서 한때 닫은 상위는 E2180에서 최종 재감사 조건으로 다시 열었다. [CSP](docs/elecpj-content-security-policy-2177-20261212.md) · [권한](docs/elecpj-permission-origin-2175-20261212.md) · [실제 창](docs/elecpj-navigation-permission-2178-20261212.md) · [외부 접속](docs/elecpj-external-access-2179-20261212.md)
