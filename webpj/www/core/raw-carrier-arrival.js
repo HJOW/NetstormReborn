@@ -1,7 +1,7 @@
 // 실제 Carrier(운반체) 도착(00429800)의 현재 경로/내용물/다이스/운반 분기와 끝의 회피 검색 순서를 옮긴 모듈이다(cpppj `o/RawCarrierArrival.cpp/.h`, 10.78).
 //  - createCarrierArrivalState(): 도착 권한(boss)·패치 Robust 검사(debug)·친구 사제 pickup 허용(allowAlliedPickup)·원래 mutable 타입 getter 값(priestType 158·nuggetType 154·daisType 165·geyserType 122·outpostType 126·isleStalagType 84)·
 //    방향을 보존하는 9×9 동맹표(alliances[운반체 소유자×9+후보 소유자])·독립 재생용 Player AI 존재(controlledOwners[9])와 실제 세션의 공유 getter(sharedAllowAlliedPickup·sharedGeyserType·sharedNuggetType)를 만든다.
-//    공유 getter 는 선행 효과 뒤에도 현재 값을 다시 읽는다. allowAlliedPickupNow/geyserTypeNow/nuggetTypeNow(state)가 현재 값을 돌려준다.
+//    공유 getter 는 선행 효과 뒤에도 현재 값을 다시 읽는다. carrierArrivalBossNow/allowAlliedPickupNow/geyserTypeNow/nuggetTypeNow(state)가 현재 값을 돌려준다.
 //  - new RawCarrierArrival(pool, hash, types, carrier, cleanup, priest, anchor, create, footprint, state, hooks): 모든 풀/해시/타입/하위 처리기 참조와 mutable 상태는 이 객체보다 오래 살아야 한다.
 //    hooks = { path(sid)→RawPathRuntime|null, genusAt(x, y, genus)→SID, pickup(sid), escape(sid, delay, event)→반환, chooseReturn(sid)→SID, chooseGeyser(sid)→SID, goReturn(sid, target), goGeyser(sid, target),
 //    minedPacket(sid), destroy(sid, flags), robust(sid)→bool, (선택) currentControlled(owner)→bool, currentAlliance(first, second)→DWORD } 이며 도달한 큰 운반/포획/경제/프로토콜/회피 몸체는 필수 실제 효과를 공급해야 한다.
@@ -38,8 +38,13 @@ export function createCarrierArrivalState() {
         boss: true, debug: 0, allowAlliedPickup: false,
         priestType: 158, nuggetType: 154, daisType: 165, geyserType: 122, outpostType: 126, isleStalagType: 84,
         alliances: new Uint32Array(81), controlledOwners: Array(9).fill(false),
-        sharedAllowAlliedPickup: null, sharedGeyserType: null, sharedNuggetType: null
+        sharedAllowAlliedPickup: null, sharedGeyserType: null, sharedNuggetType: null, sharedBoss: null
     };
+}
+
+// 실제 Client의 권한은 Login·인수·선행 효과 뒤마다 읽고 독립 원문 입력의 bool은 유지한다(CP1468).
+export function carrierArrivalBossNow(state) {
+    return typeof state.sharedBoss === 'function' ? !!state.sharedBoss() : !!state.boss;
 }
 
 // 실제 capture DWORD 의 0/비0 를 bool 로 alias 하지 않고 현재 비0 를 판정한다. (2026-11-09 WB04-E160)
@@ -215,7 +220,7 @@ export class RawCarrierArrival {
         if (!currentPath || !currentPath.moveAwayDepth) {
             if ((this.#types[pool.slot(sid)[TYPE]].flags1 & 0x1000000) === 0 && pickup.sid !== 0 && (pickup.flag || !currentContent)) hooks.pickup(sid);
             else if (dais) {
-                if (state.boss) {
+                if (carrierArrivalBossNow(state)) {
                     if (captured && this.#allied(this.#owner(sid), this.#owner(dais)) && !this.#carrier.findContained(dais, NUGGET_MASK, state.priestType, 0)) {
                         this.#create.create(dais, state.priestType, word(pool.slot(captured), 12), NUGGET_MASK, 0, 0);
                         hooks.destroy(captured, 0);
@@ -226,22 +231,22 @@ export class RawCarrierArrival {
                 return this.#checkedDone(sid);
             } else if (!place || !nugget) {
                 if (ground && this.#anchor.graphFor(ground) === this.#anchor.graphFor(sid)) {
-                    if (!state.boss) return this.#checkedDone(sid);
+                    if (!carrierArrivalBossNow(state)) return this.#checkedDone(sid);
                     let replaced = false;
-                    if (state.boss && !this.#controlled(sid)) {
+                    if (carrierArrivalBossNow(state) && !this.#controlled(sid)) {
                         if (!targetB || !this.validReturn(sid, targetB)) targetB = hooks.chooseReturn(sid);
                         this.#setTargets(sid, ground, targetB);
                         if (targetB) { replaced = true; hooks.goReturn(sid, targetB); }
                     }
-                    if (state.boss && !nugget && word(pool.slot(ground), 12)) {
+                    if (carrierArrivalBossNow(state) && !nugget && word(pool.slot(ground), 12)) {
                         this.#create.create(sid, nuggetTypeNow(state), 0, NUGGET_MASK, 0, 0);
                         hooks.minedPacket(ground);
                     }
                     if (replaced) return REPLACED;
                 }
             } else if (this.#owner(place) === this.#owner(sid) && this.#anchor.graphFor(place) === this.#anchor.graphFor(sid)) {
-                if (!state.boss) return this.#checkedDone(sid);
-                if (state.boss && !this.#controlled(sid)) {
+                if (!carrierArrivalBossNow(state)) return this.#checkedDone(sid);
+                if (carrierArrivalBossNow(state) && !this.#controlled(sid)) {
                     if (!targetA || !this.validGeyser(sid, targetA)) {
                         targetA = hooks.chooseGeyser(sid);
                         this.#setTargets(sid, targetA, 0);
@@ -250,7 +255,7 @@ export class RawCarrierArrival {
                 }
             }
         }
-        if (state.boss) {
+        if (carrierArrivalBossNow(state)) {
             point = this.#position(sid);
             if ((this.#genus(sid) & PRIEST) === 0 || !this.#cleanup.nearbyType(point.x, point.y, 1, state.daisType)) {
                 const x = cell(point.x);

@@ -175,6 +175,25 @@ test('운반체 도착: 값형 Player AI 표 대신 실제 현재 Player 조회 
     assert.ok(checked === 203 && queries > 0, `${checked}/${queries}`);
 });
 
+test('운반체 도착: 낡은 권한 사본 대신 현재 권한으로 원본203행을 재생한다', () => {
+    assert.equal(rows.length, 203);
+    for (const row of rows) { // 기존 원문 기대와 전체 raw를 보존하고 공유 권한 입력만 연결한다.
+        const scene = new ArrivalScene(row[1]); let current = !scene.state.boss;
+        scene.state.sharedBoss = () => current; scene.state.boss = !scene.state.boss; current = scene.value('boss') !== 0;
+        assert.equal(scene.arrival.arrival(PARENT, 0, 0), Number(row[2]), row[1]);
+        assert.equal(scene.effectsText(), row[3]); assert.equal(hex(scene.pool.slot(PARENT)), row[4]);
+    }
+});
+
+test('운반체 도착: 현재 Player 조회가 권한을 반납하면 서버 너겟을 생성하지 않는다', () => {
+    const row = rows.find(value => { const input = JSON.parse(value[1]); return !input.scene && input.owner === 1 && !input.helper && !input.depth; });
+    assert.ok(row); let current = true, queries = 0;
+    const scene = new ArrivalScene(row[1], () => { queries++; current = false; return true; });
+    scene.types[158].flags2 = 0x10000; scene.add(CANDIDATE, 122, 20.75, 21.9, 1); scene.types[122].flags2 = 0x10000000;
+    put(scene.pool.physical(CANDIDATE), 12, 600, 2); scene.state.boss = true; scene.state.sharedBoss = () => current;
+    assert.equal(scene.arrival.arrival(PARENT, 0, 0), 1000); assert.equal(current, false); assert.equal(queries, 1); assert.equal(scene.effectsText(), '-');
+});
+
 test('운반체 도착: 같은 capture DWORD 의 0/음수 비0 가 건강한 동맹 사제 pickup 을 즉시 바꾼다', () => {
     const row = rows.find((candidate) => JSON.parse(candidate[1]).scene === 1);
     assert.ok(row);

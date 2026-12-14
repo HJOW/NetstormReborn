@@ -25,6 +25,18 @@ function scene(extra = {}) { return new RawCampaignSessionOwners(game, files, 't
 // 관측이 허용되지 않은 효과는 시험에서 선택 시 실패한다.
 function forbidden() { throw new Error('이 공유 입력 검사에서 선택되지 않아야 하는 효과'); }
 
+test('Session 운반체 도착: 설치 때 권한을 보관하지 않고 현재 Client 권한을 따른다', () => {
+    const o = scene(), authority = o.gameplayGlobals.authority(), state = o.state.motionState.carrier;
+    try {
+        const before = o.core.pool.bytes(), seed = o.random.state;
+        for (const boss of [false, true, false, true]) { // 같은 Session을 다시 만들지 않고 호스트 인수·반납 변화를 공급한다.
+            authority.boss = boss; state.boss = !boss;
+            assert.equal(typeof state.sharedBoss === 'function' ? state.sharedBoss() : state.boss, boss);
+        }
+        assert.deepEqual(o.core.pool.bytes(), before); assert.equal(o.random.state, seed);
+    } finally { o.dispose(); }
+});
+
 // 실제 typed Session의 Residence는 다른 복구 소비자와 동일한 Client 상자를 빌리며 false도 직접 반영한다.
 test('Session 거주 구역 상태: World/Contents와 같은 현재 savedGame 상자를 빌린다', () => {
     const o = scene();

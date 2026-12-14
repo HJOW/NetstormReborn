@@ -14,7 +14,7 @@
 
 ### 0.1 현재 위치와 재개 기준
 
-**CP1468 완료 / WB E2303 마감 중.** CarrierArrival의 기본true 권한 사본을 현재 Client 권한에 연결했다. Session 조회0/1/0/1·도착5/5(양판본406입력 포함)·관련10/10·송신6/6과 제품/R 빌드 성공이다. 새 실제 세 Client는 소유자2 SP1100→1300(+200)·수입 할당1회·종료0/0/0·FATAL/할당 진단0·설정 불변3/3을 확인했다. WB는 같은 입력56파일 fixture와 공유 권한 반영을 마감 중이며 c2b JS 재생은 남았다. 다른 이동 상태(halt·priest·cleanup)의 권한 판정은 d2b 잔여, DN은 해당 조립 이식 시 CP1467~1468을 기준으로 한다(현 코드 변경 없음). 현재/마지막 디컴파일 PC HJOW-Athlon·원문 변경 없음. [실제 결과·해시](docs/exe/cpp-carrier-arrival-authority-1468-20261215.md).
+**CP1468 / WB E2303 반영·수집 완료.** CarrierArrival의 기본true 권한 사본을 현재 Client 권한에 연결했다. Session 조회0/1/0/1·도착5/5(양판본406입력 포함)·관련10/10·송신6/6과 제품/R 빌드 성공이다. 새 실제 세 Client는 소유자2 SP1100→1300(+200)·수입 할당1회·종료0/0/0·FATAL/할당 진단0·설정 불변3/3을 확인했다. WB는 같은 입력56파일 fixture와 공유 권한·두 대응 행 반영을 마쳤고 Node26·22 관련각27/27·수입자료각7/7·일반제품21/21/집중1/1·기존 전체 장면 재생1/1·양쪽 빌드/관문을 통과했다. c2b JS 재생은 남았다. 다른 이동 상태(halt·priest·cleanup)의 권한 판정은 d2b 잔여, DN은 해당 조립 이식 시 CP1467~1468을 기준으로 한다(현 코드 변경 없음). 현재/마지막 디컴파일 PC HJOW-Athlon·원문 변경 없음. [실제 결과·해시](docs/exe/cpp-carrier-arrival-authority-1468-20261215.md) · [WB·fixture](docs/elecpj-carrier-arrival-authority-2303-20261215.md).
 
 **2026-12-15 CP1467 / WB E2301 반영 완료.** 세 운반체 경계를 호출 시점의 현재 송신 조회로 바꾸고 제품/R 빌드·실제 결선6/6·연관10/10과 실제 peer→host 동일18바이트 이동 요청을 확인했다. 광범위 Session 검사는 수정 전/후 같은 CHECK20개와 `0xc0000005`라 통과로 세지 않는다. 실제 수집은 이후 peer/remote의 별도 `contained 생성 SID 범위 오류`·종료0/1/1로 미완료이며 **CP1468**에서 선행 조사한다(UTF-8 로그 원문으로 ‘부모’ 표기 정정). WB는 공유 세 경계의 교체/해제 의미를 웹②·EL②로 맞추고 Node26·22 관련 각51/51·일반 제품21/21/집중1/1·양쪽 빌드/관문을 통과했다. DN은 해당 조립 이식 시 CP1467 적용(현 코드 변경 없음). 현재/마지막 디컴파일 PC HJOW-Athlon 일치·원문 변경 없음. [검사·실패·해시](docs/exe/cpp-current-carrier-sender-1467-20261215.md) · [WB 반영](docs/elecpj-current-carrier-sender-2301-20261215.md).
 

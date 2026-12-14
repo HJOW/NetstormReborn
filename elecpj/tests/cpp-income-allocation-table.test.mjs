@@ -77,3 +77,19 @@ test('LAN fixture는 관측 부재와 실제 빈 기록을 구분하고 파일 �
     delete manifest.files['host.income-allocation.tsv.gz']; fs.writeFileSync(filename, JSON.stringify(manifest));
     assert.throws(() => readCppLanSocketInput(fixture), /수입/u);
 });
+
+test('E2303 실제 원격 수입은 호스트 할당1회와 같은 미작성 바이트의 실제 송수신을 보존한다', () => {
+    const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2303', import.meta.url)));
+    assert.equal(input.manifest.capture, 'E2303'); assert.equal(input.result.passed, true);
+    assert.deepEqual(input.result.exitCodes, { host: 0, peer: 0, remote: 0 });
+    assert.deepEqual(input.clients.map(client => client.incomeAllocation.calls), [1, 0, 0]);
+    const row = input.clients[0].incomeAllocation.rows[0], income = input.result.remoteIncome;
+    assert.deepEqual(row, { sequence: 1, frame: 7288, phase: 2, offset: 1190610796, data: '0103000041030000' });
+    assert.equal(income.owner, 2); assert.equal(income.beforeSp, 1100); assert.equal(income.afterSp, 1300); assert.equal(income.credited, 200);
+    const packets = input.clients.map(client => client.packets.filter(record => record.packet[1] === 0x5a));
+    assert.deepEqual(packets.map(records => records.length), [1, 1, 0]);
+    assert.equal(packets[0][0].outgoing, true); assert.equal(packets[0][0].sender, 2); assert.equal(packets[0][0].frame, row.frame);
+    assert.equal(packets[1][0].outgoing, false); assert.equal(packets[1][0].sender, 9);
+    assert.equal(packets[0][0].packet.toString('hex'), '015a050041'); assert.deepEqual(packets[0][0].packet, packets[1][0].packet);
+    assert.equal(packets[0][0].packet[4], Buffer.from(row.data, 'hex')[4]); // 최초 할당의 미작성 다섯째 바이트를 실제 통신이 그대로 보존한다.
+});
