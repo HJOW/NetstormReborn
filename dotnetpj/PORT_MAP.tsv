@@ -3144,3 +3144,7 @@ cpppj/src/client/RawObjectMenu.cpp	Netstorm.Client/Input/RawWorldObjectMenu.cs	c
 cpppj/src/client/RawObjectMenu.h	Netstorm.Client/Input/RawWorldObjectMenu.cs	c551d159d8ba9b69ab082e6f4adf3930667a1e98	port
 cpppj/src/client/RawObjectMenuVariants.cpp	Netstorm.Client/Input/RawWorldObjectMenuVariants.cs	83ac911295f160b065177feda9f477147ce73fe8	port
 cpppj/src/client/RawObjectMenuVariants.h	Netstorm.Client/Input/RawWorldObjectMenuVariants.cs	83ac911295f160b065177feda9f477147ce73fe8	port
+cpppj/src/client/RawPriestMenu.cpp	Netstorm.Client/Input/RawWorldPriestMenu.cs	a550c7f0fe6972b012c242243ab5cfd2d83d7511	port
+cpppj/src/client/RawPriestMenu.h	Netstorm.Client/Input/RawWorldPriestMenu.cs	a550c7f0fe6972b012c242243ab5cfd2d83d7511	port
+cpppj/src/client/RawCarrierMenu.cpp	Netstorm.Client/Input/RawWorldCarrierMenu.cs	8c10b36a227d04c5947c15a69eff79d04876ba8a	port
+cpppj/src/client/RawCarrierMenu.h	Netstorm.Client/Input/RawWorldCarrierMenu.cs	8c10b36a227d04c5947c15a69eff79d04876ba8a	port

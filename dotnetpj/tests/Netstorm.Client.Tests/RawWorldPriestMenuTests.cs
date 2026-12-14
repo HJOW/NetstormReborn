@@ -1,0 +1,149 @@
+// 월드 사제 메뉴의 순수 판정을 검사한다.
+using System.Runtime.InteropServices;
+using Netstorm.Client.Gump;
+using Netstorm.Client.Input;
+using Netstorm.Core.Original;
+
+namespace Netstorm.Client.Tests;
+
+/// <summary>cpppj 사제 메뉴 본체의 DN 순수 판정을 확인한다.</summary>
+/// <remarks>2026-12-14 R6-G5c2b2에서 추가했다. 근거: cpppj src/client/RawPriestMenu.cpp 75~137행이다. 제품 호출자 결선과 실제 창 확인은 단위 문서에 둔다.</remarks>
+public sealed class RawWorldPriestMenuTests
+{
+    /// <summary>검사 풀·TYPE·프레임·Player·제외목을 만든다.</summary>
+    private sealed class Scene
+    {
+        /// <summary>같은 실제 풀이다.</summary>
+        public readonly RawSidPool Pool = new(24000, true);
+        /// <summary>같은 현재 TYPE 표다.</summary>
+        public readonly OriginalTypeRecord[] Types = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray();
+        /// <summary>같은 물리프레임 표다.</summary>
+        public readonly RiftTypeFrames[] Frames = new RiftTypeFrames[188];
+        /// <summary>같은 9×180 Player 기록이다.</summary>
+        public readonly byte[] Players = new byte[9 * 180];
+        /// <summary>실제 제외목이다.</summary>
+        public readonly RawPostPopList Excluded = new();
+        /// <summary>같은 내용물 전역이다.</summary>
+        public readonly ContainedFinderState Contained = new();
+        /// <summary>호출 기록이다.</summary>
+        public readonly List<string> Calls = [];
+        /// <summary>현재 기술 SID다.</summary>
+        public uint TechnologySid;
+        /// <summary>현재 SP·비용이다.</summary>
+        public float Money = 1000f;
+        /// <summary>현재 비용이다.</summary>
+        public int Cost;
+        /// <summary>현재 허용 여부다.</summary>
+        public bool AllowedValue = true;
+
+        /// <summary>슬롯을 쓴다.</summary>
+        public void Put(int sid, int offset, uint value, int width = 4)
+        {
+            Span<byte> raw = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(Pool.Slot(sid)), Pool.SlotStride);
+            for (int i = 0; i < width; i++) raw[offset + i] = (byte)(value >> (8 * i));
+        }
+
+        /// <summary>기본 갈고리를 만든다.</summary>
+        public WorldPriestMenuHooks Hooks() => new()
+        {
+            HasEvent = (_, _) => false,
+            Immobile = _ => false,
+            CurrentTechnology = () => TechnologySid,
+            ContainedType = (_, _, _) => 0u,
+            Allowed = _ => AllowedValue,
+            Cost = _ => Cost,
+            Money = _ => Money,
+            Description = type => "Type" + type,
+            Format = (key, values) => { Calls.Add($"format:{key}"); return PlayerMenuText.Format(key, values); },
+            BeginFancy = () => Calls.Add("beginFancy"),
+            BeginVertical = () => Calls.Add("beginVertical"),
+            Title = text => Calls.Add($"title:{text}"),
+            TakeMenu = () => { Calls.Add("takeMenu"); return 77u; },
+            Submenu = (label, _, _) => Calls.Add($"submenu:{label}"),
+            Item = (label, command, _, _) => Calls.Add($"item:{label},{command:X8}"),
+            BaseMenu = sid => Calls.Add($"base:{sid}"),
+            Tell = key => Calls.Add($"tell:{key}"),
+            CreatePreview = (_, _) => 9,
+            TakePreview = (form, flags) => Calls.Add($"take:{form},{flags:X}"),
+            Separator = () => Calls.Add("separator"),
+        };
+
+        /// <summary>프레임 표를 채운다.</summary>
+        public void FillFrames()
+        {
+            for (int i = 0; i < Frames.Length; i++) Frames[i] = new RiftTypeFrames([new RiftFrameCode((byte)'A', 0, 0, 0)]);
+        }
+    }
+
+    /// <summary>소유가 다르면 기본 메뉴만 호출한다.</summary>
+    [Fact]
+    public void ForeignPriestFallsBackToBase()
+    {
+        var scene = new Scene(); scene.FillFrames();
+        scene.Put(5, 10, 70, 1); scene.Put(5, 34, 2, 1);
+        var state = new WorldPriestMenuState();
+        new RawWorldPriestMenu(scene.Pool, scene.Types, scene.Frames, scene.Players, scene.Excluded, scene.Contained, state, scene.Hooks()).Open(5);
+        Assert.Equal(["base:5"], scene.Calls);
+    }
+
+    /// <summary>소유 사제는 건설 메뉴를 작성하고 기본 메뉴로 끝낸다.</summary>
+    [Fact]
+    public void OwnedPriestBuildsMenu()
+    {
+        var scene = new Scene(); scene.FillFrames();
+        scene.Put(5, 10, 70, 1); scene.Put(5, 34, 1, 1); scene.Put(5, 36, 0, 4);
+        var state = new WorldPriestMenuState();
+        new RawWorldPriestMenu(scene.Pool, scene.Types, scene.Frames, scene.Players, scene.Excluded, scene.Contained, state, scene.Hooks()).Open(5);
+        Assert.Contains("title:Construct Building\n", scene.Calls);
+        Assert.Contains(scene.Calls, c => c.StartsWith("submenu:") && c.Contains("Temple"));
+        Assert.Contains("base:5", scene.Calls);
+    }
+
+    /// <summary>금액 부족은 안내 뒤 거짓이다.</summary>
+    [Fact]
+    public void SelectBuildWithoutBucksFails()
+    {
+        var scene = new Scene(); scene.FillFrames(); scene.Cost = 100; scene.Money = 0f;
+        scene.Put(5, 10, 70, 1);
+        var state = new WorldPriestMenuState();
+        Assert.False(new RawWorldPriestMenu(scene.Pool, scene.Types, scene.Frames, scene.Players, scene.Excluded, scene.Contained, state, scene.Hooks()).SelectBuild(70, 5));
+        Assert.Contains("tell:BuildNoBucks", scene.Calls);
+    }
+
+    /// <summary>성공하면 미리보기를 커서로 넘기고 참이다.</summary>
+    [Fact]
+    public void SelectBuildTakesPreview()
+    {
+        var scene = new Scene(); scene.FillFrames(); scene.Cost = 0;
+        var state = new WorldPriestMenuState();
+        Assert.True(new RawWorldPriestMenu(scene.Pool, scene.Types, scene.Frames, scene.Players, scene.Excluded, scene.Contained, state, scene.Hooks()).SelectBuild(70, 5));
+        Assert.Contains("take:9,160", scene.Calls);
+    }
+
+    /// <summary>내용물 없는 운반체는 Damageable만 작성한다.</summary>
+    [Fact]
+    public void EmptyCarrierWritesDamageableOnly()
+    {
+        var scene = new Scene(); scene.FillFrames();
+        scene.Put(8, 10, 70, 1); scene.Put(8, 34, 1, 1);
+        var state = new WorldCarrierMenuState();
+        var hooks = new WorldCarrierMenuHooks
+        {
+            GroundImmobile = _ => false,
+            MovementType = _ => 0u,
+            FindPath = (_, _) => 0,
+            PathActive = _ => false,
+            DropPoint = (_, _) => new float[] { 10f, 20f },
+            Description = type => "Type" + type,
+            Format = (key, values) => PlayerMenuText.Format(key, values),
+            Header = value => scene.Calls.Add($"header:{value}"),
+            Item = (label, command, _, _) => scene.Calls.Add($"item:{label},{command:X8}"),
+            DamageableMenu = target => scene.Calls.Add($"damageable:{target}"),
+            HasEvent = (_, _) => false,
+            PatchCost = _ => 0,
+            Money = _ => 1000f,
+        };
+        new RawWorldCarrierMenu(scene.Pool, scene.Types, scene.Contained, state, hooks).Open(8);
+        Assert.Equal(["damageable:8"], scene.Calls);
+    }
+}

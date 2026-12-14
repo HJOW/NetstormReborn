@@ -99,6 +99,9 @@ public sealed class HostMenuInput
     /// <summary>활성 커서 뒤 실제 월드 우클릭 Pick 관문을 처리한다.</summary>
     /// <remarks>2026-12-14 R6-G5c1에서 추가했다. 근거: cpppj src/client/UserInput.cpp 64~70행의 오른쪽 갈래다. 객체 메뉴 열기는 2.161 R6-G5c2a에서 이었다(파생 항목은 c2b).</remarks>
     public Func<InputEvent, bool>? WorldObjectMenu { get; set; }
+    /// <summary>메뉴에서 선택한 사제 건설 명령을 실제 미리보기 커서로 넘긴다.</summary>
+    /// <remarks>2026-12-14 R6-G5c2b2에서 추가했다. 근거: cpppj src/client/CampaignObjectMenuClient.cpp 183~194행의 사제 건설 분기다.</remarks>
+    public Func<InputEvent, bool>? PriestBuildCommand { get; set; }
     /// <summary>공통 모달 뒤 정지 판정 전에 F8 표시 키를 처리한다.</summary>
     public Func<InputEvent, bool>? EditorViewKey { get; set; }
     /// <summary>일반 Gump·명령 뒤 현재 월드의 ESC 문자 사건을 처리한다.</summary>
@@ -257,6 +260,8 @@ public sealed class HostMenuInput
         if (!cursorPaused && !released && code == InputCode.LeftButton && WorldObjectPickup?.Invoke(input) == true) { _changed(); return false; }
         // 월드 우클릭은 같은 관문 뒤의 오른쪽 누름만 받는다. 객체 메뉴 공통 열기는 2.161 R6-G5c2a에서 잇는다(파생 항목은 c2b).
         if (!cursorPaused && !released && code == InputCode.RightButton && WorldObjectMenu?.Invoke(input) == true) { _changed(); return false; }
+        // 메뉴 사제 건설은 일반 명령 꼬리에서 원문 순서대로 처리한다.
+        if (!released && PriestBuildCommand?.Invoke(input) == true) { _changed(); return false; }
         if (code == HostPopupMenu.QueuedSelectCommand && _popup != null) { if (!released) Post(_popup.Select(unchecked((uint)input.Y))); return false; }
         if (code == 0x02000079) { if (!released) { (_newFort ?? throw new InvalidOperationException("새 Fort 이름 창 미연결"))(unchecked((uint)input.Y)); _changed(); } return false; }
         if (code == 0x02000030) { if (!released) { (_changeScreen ?? throw new InvalidOperationException("화면 모드 장치 미연결"))(unchecked((uint)input.Y), true); _changed(); } return false; }

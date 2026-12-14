@@ -518,6 +518,8 @@ public sealed partial class ClientHostGame : Game
         _menuInput.WorldObjectPickup = HandleNativeEditorObjectPickup;
         // 오른쪽 누름 Pick 관문은 같은 활성 커서·정지 관문 뒤에 연결한다. 메뉴 열기는 R6-G5c2다.
         _menuInput.WorldObjectMenu = HandleNativeWorldObjectMenu;
+        // 메뉴 사제 건설은 같은 일반 명령 꼬리에 연결한다. 근거: cpppj CampaignObjectMenuClient.cpp 183~194행이다.
+        _menuInput.PriestBuildCommand = HandleNativePriestBuildCommand;
         _menuInput.EditorViewKey = DispatchNativeEditorViewKey;
         // 원본 ESC 문자 사건은 같은 현재 선택·커서·게임 메뉴 수명에 전달한다.
         _menuInput.GameEscape = DispatchNativeGameMenuEscape;
