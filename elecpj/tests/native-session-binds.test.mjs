@@ -75,6 +75,17 @@ test('Native 경로 송신 헤더는 장기 writer로 설치된다', () => {
     } finally { s.o.dispose(); s.storage.dispose(); }
 });
 
+test('Native Session의 세 비행체 역할은 같은 장기 게임 전역을 양방향으로 사용한다', () => {
+    const s = scene(), aux = s.storage.gameAux;
+    try {
+        assert.equal(aux, s.o.gameplayGlobals.gameAux());
+        aux.sunFlyerType = 72; aux.windFlyerType = 137; aux.rainFlyerType = 143;
+        assert.deepEqual([s.o.sunFlyerType, s.o.windFlyerType, s.o.rainFlyerType], [72, 137, 143]); // 현재 장기 전역의 변경이 기존 Session에 보인다.
+        s.o.sunFlyerType = 74; s.o.windFlyerType = 139; s.o.rainFlyerType = 145;
+        assert.deepEqual([aux.sunFlyerType, aux.windFlyerType, aux.rainFlyerType], [74, 139, 145]); // Session의 쓰기도 같은 세 칸에 도달한다.
+    } finally { s.o.dispose(); s.storage.dispose(); }
+});
+
 test('Native 주문 spawns는 장기 현재 값을 빌린다', () => {
     const s = scene();
     try {

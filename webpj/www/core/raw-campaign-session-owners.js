@@ -95,6 +95,8 @@ import { SquidReward, SquidRewardState } from './squid-reward.js';
 
 // Impl 멤버의 참조 이름과 장기 GameAux 칸이다. getter/setter는 주소 역할만 하며 값 사본을 만들지 않는다.
 const ROLE_ALIASES = Object.freeze({ terrainType: 'terrainType', geyserType: 'geyserType', freeTechnologyType: 'freeTechnologyType', templeProduct: 'templeProductType', flareType: 'bombFlareType', fenceShieldType: 'fenceShieldType', fenceNodeType: 'fenceMarkerType', sunAviaryType: 'sunAviaryProcessType', windAviaryType: 'windAviaryProcessType', rainAviaryType: 'rainAviaryProcessType' });
+// Native 전송 장치가 연결된 Session만 이 세 비행체 TYPE을 같은 장기 전역에서 빌린다.
+const NATIVE_FLYER_ROLES = Object.freeze(['sunFlyerType', 'windFlyerType', 'rainFlyerType']);
 
 // 원문 CampaignLinks의 실제 초기 다리/섬 종류와 캠페인 모드다.
 function campaignLinks() { return Object.assign(new BridgeConnectState(), { bridgeType: 82, islandType: 94, stalagType: 95, connectorType: 155, noIslandType: 157, battle: true, mission: true }); }
@@ -424,6 +426,10 @@ export class RawCampaignSessionOwners {
             if (!(this.restrictions instanceof Uint32Array) || this.restrictions.length !== 256) throw new TypeError('Session의 실제 금지256DWORD 필요');
             // 멤버 선언의 참조는 장기 owner의 현재 칸에 직접 읽고 쓴다.
             for (const [name, key] of Object.entries(ROLE_ALIASES)) Object.defineProperty(this, name, { enumerable: true, get: () => aux[key], set: (value) => { aux[key] = value; } });
+            if (this.world.storage.usesNativeTransmissionDevices()) {
+                // Native는 같은 현재 TYPE을 생산·공격과 공유하고 독립 typed 경로는 기존 지역 값을 유지한다.
+                for (const name of NATIVE_FLYER_ROLES) Object.defineProperty(this, name, { enumerable: true, get: () => aux[name], set: (value) => { aux[name] = value; } });
+            }
             this.state = new RawCampaignSessionState(this);
             // Residence 잔여 프레임도 World/Contents/Login과 같은005c85d4 복구 상자를 통지 뒤에 조회한다.
             this.state.assetState.sharedSavedGame = this.localStateGlobals.savedGame();

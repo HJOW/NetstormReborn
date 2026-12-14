@@ -80,6 +80,9 @@ test('Session 공유 자료: 같은 장기 owner/옵션·금지 표와 멤버 �
         o.freeTechnologyType = 180; o.templeProduct = 179; o.flareType = 178; assert.deepEqual([s.gameAux.freeTechnologyType, s.gameAux.templeProductType, s.gameAux.bombFlareType], [180, 179, 178]);
         s.gameAux.fenceMarkerType = 177; assert.equal(o.fenceNodeType, 177); s.gameAux.priestType = 159; assert.equal(o.priestState.movement.priest, 159);
         assert.deepEqual([o.piece, o.dudeProviderIndex, o.windFlyerType, o.rainFlyerType, o.sunFlyerType], [107, 0, 138, 144, 73]);
+        s.gameAux.sunFlyerType = 74; s.gameAux.windFlyerType = 137; s.gameAux.rainFlyerType = 143;
+        assert.deepEqual([o.sunFlyerType, o.windFlyerType, o.rainFlyerType], [73, 138, 144]); // 독립 typed Session은 기존 지역 상태를 유지한다.
+        o.sunFlyerType = 72; assert.equal(s.gameAux.sunFlyerType, 74); // 별도 지역 쓰기로 장기 전역을 바꾸지 않는다.
     } finally { o.dispose(); }
     assert.equal(s.gameAux.freeTechnologyType, 180); assert.equal(s.gameAux.fenceMarkerType, 177); returned(gameplayGlobals, o.playerRecords, s);
 });
