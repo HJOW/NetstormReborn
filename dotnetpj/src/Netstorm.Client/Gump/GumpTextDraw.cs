@@ -10,6 +10,8 @@ public sealed class GumpGlyphHooks
     public Action<byte>? Color { get; set; }
     /// <summary>실제 저장소의 글꼴 객체/코드/기준점 출력.</summary>
     public Action<BitmapFont, byte, ScreenPoint>? Glyph { get; set; }
+    /// <summary>확장 문자(한글 등)의 실제 글리프/기준점 출력이다. 없는 문자는 폭만 전진한다.</summary>
+    public Action<FontGlyph, ScreenPoint>? ExtendedGlyph { get; set; }
     /// <summary>불법 스타일을normal 슬롯0으로 대체하기 전 진단.</summary>
     public Action? IllegalStyle { get; set; }
 }
@@ -24,7 +26,8 @@ public sealed class GumpGlyphColorState
 }
 
 /// <summary>원본의 그림자/외곽선/본문 반복과 현재 Gump 위치를 같은 글꼴/표면에 연결한다.
-/// 근거: cpppj/src/client/GumpTextDraw.h/.cpp, 004a3f70·004a3430/CD004260f0·00426250.</summary>
+/// 근거: cpppj/src/client/GumpTextDraw.h/.cpp, 004a3f70·004a3430/CD004260f0·00426250.
+/// 2026-12-14 2.154에서 cpppj 1322의 확장 글리프 표시 경로를 DN에 옮겼다.</summary>
 public sealed class GumpTextDraw
 {
     /// <summary>위→오른쪽→아래→왼쪽의 원본 외곽선 고정 순서.</summary>
@@ -42,14 +45,24 @@ public sealed class GumpTextDraw
         ArgumentNullException.ThrowIfNull(fonts); ArgumentNullException.ThrowIfNull(hooks); if (hooks.Color is null || hooks.Glyph is null) throw new ArgumentException("Gump 색/글리프 출력 경계 필요"); _fonts = fonts; _hooks = hooks; _edition = edition;
     }
 
-    /// <summary>각 패스의 색을 설치하고 포인터가 있는 글자만 출력/셋째 폭 전진한다.</summary>
+    /// <summary>각 패스의 색을 설치하고 포인터가 있는 글자만 출력/셋째 폭 전진한다. 확장 lead라도 설정 없거나 해독 실패면 원본 글자로 읽는다.</summary>
     private static void Pass(ReadOnlySpan<byte> bytes, BitmapFont? font, ScreenPoint position, ScreenPoint offset, uint color, GumpGlyphHooks hooks)
     {
         hooks.Color!(unchecked((byte)color)); ScreenPoint at = new(unchecked(position.X + offset.X), unchecked(position.Y + offset.Y));
         // 특수 빈 프레임도 포인터가 있으므로 콜백과 전진을 수행한다. 첫 폭/ABC A는 쓰지 않는다.
-        foreach (byte code in bytes)
+        for (int i = 0; i < bytes.Length; i++)
         {
-            if (font is null) continue; FontGlyph glyph = font.Glyph(code); if (glyph.Shape is null) continue;
+            if (font is null) continue;
+            byte code = bytes[i];
+            // 4바이트 확장 시퀀스는 한 글리프로 그리고 같은 폭을 전진한다.
+            if (code == ExtendedText.ExtendedTextLead && font.HasExtended() && ExtendedText.DecodeExtendedSequence(bytes, i) is uint point)
+            {
+                FontGlyph? extended = font.ExtendedGlyph(point);
+                if (extended is not null && extended.Shape is not null && hooks.ExtendedGlyph is not null) hooks.ExtendedGlyph(extended, at);
+                at = new(unchecked(at.X + (extended is null ? font.ExtendedAdvance() : extended.DrawAdvance)), at.Y);
+                i += ExtendedText.ExtendedTextLength - 1; continue;
+            }
+            FontGlyph glyph = font.Glyph(code); if (glyph.Shape is null) continue;
             hooks.Glyph!(font, code, at); at = new(unchecked(at.X + glyph.DrawAdvance), at.Y);
         }
     }
@@ -100,6 +113,11 @@ public sealed class GumpTextDraw
         Glyph = (font, code, at) =>
         {
             ShapeDatabase shape = font.Glyph(code).Shape!; ShapeFrame frame = shape.Blocks()[0].Frames[0];
+            if (!frame.IsSpecial()) target.Image(shape.Decode(0, 0), new(unchecked(at.X + frame.Rect.Left), unchecked(at.Y + frame.Rect.Top)), state.VfxColors);
+        },
+        ExtendedGlyph = (glyph, at) =>
+        {
+            ShapeDatabase shape = glyph.Shape!; ShapeFrame frame = shape.Blocks()[0].Frames[0];
             if (!frame.IsSpecial()) target.Image(shape.Decode(0, 0), new(unchecked(at.X + frame.Rect.Left), unchecked(at.Y + frame.Rect.Top)), state.VfxColors);
         },
     };

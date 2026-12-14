@@ -399,6 +399,8 @@ public sealed partial class ClientHostGame : Game
             HandleBase = (_, _, _, _) => 0
         }, action => (_menuInput ?? throw new InvalidOperationException("메인 메뉴 입력 소유자 미연결")).Post(action), introAvailable: _localState.IntroAvailable.Value != 0,
             invalidateDecoration: rect => { NativeRenderer.Invalidate(rect); _menuDirty = true; });
+        // 유일한 Game 경로의 8비트 출력에 갈무리11 비트맵 글리프를 적용한다. 원본 1252 글자는 기존 .chfnt, 확장 글자만 갈무리11로 그린다.
+        _mainMenu.Tree.Fonts.SetExtendedFace(KoreanFontFamily.Name, KoreanFontFamily.RegularFile, KoreanFontFamily.BoldFile);
         InitializeNativeGumpForms();
         _htmlWindows = new HostHtmlWindows(_mainMenu, _driver.Input, () => _clock.NowSeconds,
             _ => throw new InvalidOperationException("HTML 링크 명령 소비자 미연결"));

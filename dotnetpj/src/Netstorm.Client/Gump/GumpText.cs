@@ -4,7 +4,8 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Gump; // 원본 바이트 문자열 측정과 기본 문맥 해석 영역이다.
 
 /// <summary>글꼴 첫 폭 표와 별도 논리 높이의 원본 쓰기 순서다.
-/// 근거: cpppj/src/client/GumpText.h/.cpp, 004a3df0/CD00425f90. ref 출력 alias도 허용한다.</summary>
+/// 근거: cpppj/src/client/GumpText.h/.cpp, 004a3df0/CD00425f90. ref 출력 alias도 허용한다.
+/// 2026-12-14 2.154에서 cpppj 1322의 확장 폭(lead=전진·숫자=0) 규칙을 DN에 옮겼다.</summary>
 public sealed class GumpText
 {
     /// <summary>현재 파일 캐시/플랫폼 생성의 같은 글꼴 저장소.</summary>
@@ -37,7 +38,7 @@ public sealed class GumpText
         if (words.Length != 8) throw new ArgumentException("Gump 글자 문맥 크기 오류"); return new(words[0], words[1], words[2], words[3], words[4], words[5], unchecked((int)words[6]), unchecked((int)words[7]));
     }
 
-    /// <summary>불법 스타일은 폭만normal 슬롯0으로 대체하고 높이는 요청 슬롯을 쓴다. 비어 있는 조합의 폭은0이다.</summary>
+    /// <summary>불법 스타일은 폭만normal 슬롯0으로 대체하고 높이는 요청 슬롯을 쓴다. 비어 있는 조합의 폭은0이다. 확장 lead는 전진·숫자는 0으로 둬 4바이트가 한 글자 폭이 된다.</summary>
     public void Measure(ReadOnlySpan<byte> bytes, GumpTextContext context, ref int width, ref int height, int length = -1)
     {
         int heightSlot = unchecked((int)context.Font), logicalHeight = FontStore.LogicalHeight(heightSlot); uint maximum = _edition == OriginalEdition.Patch1078 ? 4U : 2U;
@@ -48,6 +49,13 @@ public sealed class GumpText
             BitmapFont font = _fonts.Get(slot, style);
             // 첫 측정 폭만 복사한다. ABC A/셋째 폭/캐시 높이를 섞지 않는다.
             for (int i = 0; i < widths.Length; i++) widths[i] = font.Glyph((byte)i).Advance;
+            // 확장 시퀀스의 lead 바이트만 전진 폭을 갖고 숫자 3바이트는 0이다.
+            if (font.HasExtended())
+            {
+                widths[ExtendedText.ExtendedTextLead] = font.ExtendedAdvance();
+                // 숫자 바이트는 폭 0으로 다뤄 lead와 합쳐 한 글자가 된다.
+                for (int i = 0; i < widths.Length; i++) if (ExtendedText.IsExtendedTextDigit((byte)i)) widths[i] = 0;
+            }
         }
         MeasureGumpText(bytes, widths, logicalHeight, context, ref width, ref height, length, _edition);
     }

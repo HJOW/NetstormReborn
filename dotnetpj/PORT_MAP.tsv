@@ -17,9 +17,9 @@ cpppj/src/client/AiTypeRequiredEnergy.h	Netstorm.Client/Mission/AiTypeRequiredEn
 cpppj/src/client/BackgroundGifGump.cpp	Netstorm.Client/Gump/BackgroundGifGump.cs	a168082548e090f2f191e4b83106e7351fbc00ba	L1
 cpppj/src/client/BackgroundGifGump.h	Netstorm.Client/Gump/BackgroundGifGump.cs	a168082548e090f2f191e4b83106e7351fbc00ba	L1
 cpppj/src/client/BitmapFont.cpp	Netstorm.Assets/BitmapFont.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	L1
-cpppj/src/client/BitmapFont.cpp	Netstorm.Client/Display/BitmapFont.cs	e074cad7f385caf5973f0ae4ee6ee824981e06f9	port
+cpppj/src/client/BitmapFont.cpp	Netstorm.Client/Display/BitmapFont.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
 cpppj/src/client/BitmapFont.cpp	Netstorm.Game/WindowsBitmapFont.cs	e074cad7f385caf5973f0ae4ee6ee824981e06f9	port
-cpppj/src/client/BitmapFont.h	Netstorm.Client/Display/BitmapFont.cs	e074cad7f385caf5973f0ae4ee6ee824981e06f9	port
+cpppj/src/client/BitmapFont.h	Netstorm.Client/Display/BitmapFont.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
 cpppj/src/client/BitmapFont.h	Netstorm.Game/WindowsBitmapFont.cs	e074cad7f385caf5973f0ae4ee6ee824981e06f9	port
 cpppj/src/client/BurningFrameCapture.cpp	Netstorm.Client/Display/BurningFrameCapture.cs	ab9361f11f2bc7618251f17d047f6d601c5c08fc	port
 cpppj/src/client/BurningFrameCapture.h	Netstorm.Client/Display/BurningFrameCapture.cs	ab9361f11f2bc7618251f17d047f6d601c5c08fc	port
@@ -251,10 +251,10 @@ cpppj/src/client/GumpLifetime.cpp	Netstorm.Client/Gump/GumpLifetime.cs	6f2b5101b
 cpppj/src/client/GumpLifetime.h	Netstorm.Client/Gump/GumpLifetime.cs	6f2b5101bae0957a7a616a2f65325223961c62be	port
 cpppj/src/client/GumpRedraw.cpp	Netstorm.Client/Gump/GumpRedraw.cs	350ebc500902ce2b8c352858877afea2450be9b0	port
 cpppj/src/client/GumpRedraw.h	Netstorm.Client/Gump/GumpRedraw.cs	350ebc500902ce2b8c352858877afea2450be9b0	port
-cpppj/src/client/GumpText.cpp	Netstorm.Client/Gump/GumpText.cs	0a1a709127ad291d47289a9957e142feb04981a5	port
-cpppj/src/client/GumpText.h	Netstorm.Client/Gump/GumpText.cs	0a1a709127ad291d47289a9957e142feb04981a5	port
-cpppj/src/client/GumpTextDraw.cpp	Netstorm.Client/Gump/GumpTextDraw.cs	e074cad7f385caf5973f0ae4ee6ee824981e06f9	port
-cpppj/src/client/GumpTextDraw.h	Netstorm.Client/Gump/GumpTextDraw.cs	e074cad7f385caf5973f0ae4ee6ee824981e06f9	port
+cpppj/src/client/GumpText.cpp	Netstorm.Client/Gump/GumpText.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	port
+cpppj/src/client/GumpText.h	Netstorm.Client/Gump/GumpText.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	port
+cpppj/src/client/GumpTextDraw.cpp	Netstorm.Client/Gump/GumpTextDraw.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	port
+cpppj/src/client/GumpTextDraw.h	Netstorm.Client/Gump/GumpTextDraw.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	port
 cpppj/src/client/GumpTree.cpp	Netstorm.Client/Gump/GumpTree.cs	a84c02c69ef027fd2009f0ebe841761adc02ec4c	port
 cpppj/src/client/GumpTree.h	Netstorm.Client/Gump/GumpTree.cs	a84c02c69ef027fd2009f0ebe841761adc02ec4c	port
 cpppj/src/client/GumpVisual.cpp	Netstorm.Client/Gump/GumpVisual.cs	39bc55e914fa14eddeba3641b757ec689abb7a95	port

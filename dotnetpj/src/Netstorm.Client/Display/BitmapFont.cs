@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Display; // 원본 비트맵 글꼴 캐시와 플랫폼 생성 경계 영역이다.
 
@@ -32,7 +33,8 @@ public sealed class FontGlyph
 }
 
 /// <summary>원본 .chfnt의 네 정수 표와256개 독립 VFX를 그대로 보존한다.
-/// 근거: cpppj/src/client/BitmapFont.cpp, 004a3240/CD00425980. GDI 생성은 Windows 호스트에 둔다.</summary>
+/// 근거: cpppj/src/client/BitmapFont.cpp, 004a3240/CD00425980. GDI 생성은 Windows 호스트에 둔다.
+/// 2026-12-14 2.154에서 cpppj 1322의 외부 갈무리11 비트맵 확장 글리프 경로를 DN에 옮겼다.</summary>
 public sealed class BitmapFont
 {
     /// <summary>NUL을 포함하는16바이트 원본 캐시 서명.</summary>
@@ -43,6 +45,10 @@ public sealed class BitmapFont
     public const int TableBytes = 1024;
     /// <summary>네 표 뒤 첫 글리프 블록.</summary>
     public const int PayloadStart = 4132;
+    /// <summary>원본 투명 바탕 색 번호다.</summary>
+    private const byte FontBackground = 32;
+    /// <summary>원본 글자 색 번호다.</summary>
+    private const byte FontInk = 100;
     /// <summary>파일의 실제 tmHeight.</summary>
     private readonly int _height;
     /// <summary>파일의 실제 tmAscent.</summary>
@@ -51,6 +57,26 @@ public sealed class BitmapFont
     private readonly int _descent;
     /// <summary>0~255바이트에 직접 대응하는 안정된 글리프 표.</summary>
     private readonly FontGlyph[] _glyphs = new FontGlyph[256];
+    /// <summary>확장 글리프의 표시 family 이름이다. 비어 있으면 확장을 끈다.</summary>
+    private string _extendedFace = string.Empty;
+    /// <summary>확장 비트맵 외부 글꼴 파일의 실행 파일 상대 경로다.</summary>
+    private string _extendedFile = string.Empty;
+    /// <summary>굵기 700 이상에서 쓸 실제 굵은 외부 글꼴 파일이다. 비어 있으면 일반 파일을 공유한다.</summary>
+    private string _extendedBoldFile = string.Empty;
+    /// <summary>확장 글리프의 논리 높이·굵기다.</summary>
+    private int _extendedHeight;
+    /// <summary>확장 글리프의 논리 굵기다.</summary>
+    private int _extendedWeight;
+    /// <summary>확장 글리프의 기울임 여부다.</summary>
+    private bool _extendedItalic;
+    /// <summary>확장 글리프의 밑줄 여부다.</summary>
+    private bool _extendedUnderline;
+    /// <summary>확장 글리프의 취소선 여부다.</summary>
+    private bool _extendedStrikeout;
+    /// <summary>이미 만든 확장 코드 포인트의 보관 표다.</summary>
+    private readonly Dictionary<uint, FontGlyph> _extendedGlyphs = [];
+    /// <summary>확장 전진 폭 보관 값이다. -1이면 아직 계산하지 않았다.</summary>
+    private int _extendedAdvanceCache = -1;
 
     /// <summary>비정렬 DWORD를 읽고 잘린 입력은 C++ runtime_error와 같은 파일 오류로 거부한다.</summary>
     private static uint Read32(ReadOnlySpan<byte> bytes, int offset)
@@ -82,12 +108,184 @@ public sealed class BitmapFont
         if (position != bytes.Length) throw new InvalidDataException("글꼴 뒤 불필요한 바이트");
     }
 
-    /// <summary>Windows-1252 바이트의 첫 폭 표를 합한다. Gump 측정의 DWORD 감김과 별개인 C++ 안전 폭 API다.</summary>
+    /// <summary>확장 글리프를 지원하는지 판정한다. face가 비어 있으면 끈다.</summary>
+    /// <returns>확장 family가 설정됐으면 참이다.</returns>
+    public bool HasExtended() => !string.IsNullOrEmpty(_extendedFace);
+
+    /// <summary>외부 비트맵 확장 글꼴 명세를 설정하고 기존 보관 글리프를 비운다.</summary>
+    /// <param name="face">확장 글리프 family 이름이다. 비어 있으면 확장을 끈다.</param>
+    /// <param name="fontFile">외부 글꼴 파일의 실행 파일 상대 경로다.</param>
+    /// <param name="height">논리 높이이며 비트맵 정수 배율 기준이다.</param>
+    /// <param name="weight">논리 굵기이며 굵은 파일 선택에 쓴다.</param>
+    /// <param name="italic">기울임 여부다.</param>
+    /// <param name="underline">밑줄 여부다.</param>
+    /// <param name="strikeout">취소선 여부다.</param>
+    /// <param name="boldFile">굵기 700 이상용 실제 굵은 파일이다. 비어 있으면 일반 파일을 공유한다.</param>
+    public void ConfigureExtended(string face, string fontFile, int height, int weight, bool italic, bool underline, bool strikeout, string boldFile = "")
+    {
+        ArgumentNullException.ThrowIfNull(face); ArgumentNullException.ThrowIfNull(fontFile); ArgumentNullException.ThrowIfNull(boldFile);
+        _extendedFace = face; _extendedFile = fontFile; _extendedHeight = height; _extendedWeight = weight;
+        _extendedItalic = italic; _extendedUnderline = underline; _extendedStrikeout = strikeout; _extendedBoldFile = boldFile;
+        _extendedGlyphs.Clear(); _extendedAdvanceCache = -1;
+    }
+
+    /// <summary>같은 12칸 격자의 확장 전진 폭을 돌려준다. 설정이 없으면 0이다.</summary>
+    /// <returns>대표 한글 '가'의 전진 폭이며 없으면 0이다.</returns>
+    public int ExtendedAdvance()
+    {
+        // 대표 문자로 격자 폭을 한 번만 확정한다.
+        if (!HasExtended()) return 0;
+        if (_extendedAdvanceCache < 0)
+        {
+            FontGlyph? glyph = ExtendedGlyph(0xac00u);
+            _extendedAdvanceCache = glyph is null ? 0 : glyph.Advance;
+        }
+        return _extendedAdvanceCache;
+    }
+
+    /// <summary>외부 비트맵에서 코드 포인트의 확장 글리프를 만들어 보관한다.</summary>
+    /// <param name="codePoint">유니코드 BMP 문자다.</param>
+    /// <returns>설정/글자가 없으면 null이다.</returns>
+    public FontGlyph? ExtendedGlyph(uint codePoint)
+    {
+        // 설정 없음·BMP 밖은 원본처럼 지원하지 않는다.
+        if (!HasExtended() || codePoint > 0xffffu) return null;
+        if (_extendedGlyphs.TryGetValue(codePoint, out FontGlyph? cached)) return cached;
+        string file = _extendedWeight >= 700 && !string.IsNullOrEmpty(_extendedBoldFile) ? _extendedBoldFile : _extendedFile;
+        string full = Path.IsPathRooted(file) ? file : Path.Combine(AppContext.BaseDirectory, file.Replace('/', Path.DirectorySeparatorChar));
+        EmbeddedBitmapFont? loader;
+        try { loader = EmbeddedBitmapFont.Load(full); }
+        catch (Exception) { return null; }
+        if (loader is null) return null;
+        EmbeddedBitmapGlyph? bitmap = loader.Glyph(codePoint);
+        // 굵은 파일에 없는 옛 호환 자모 등은 같은 갈무리11 일반 파일에서 찾는다.
+        if (bitmap is null && file == _extendedBoldFile && !string.IsNullOrEmpty(_extendedFile))
+        {
+            string regular = Path.IsPathRooted(_extendedFile) ? _extendedFile : Path.Combine(AppContext.BaseDirectory, _extendedFile.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                EmbeddedBitmapFont? fallback = EmbeddedBitmapFont.Load(regular);
+                bitmap = fallback?.Glyph(codePoint);
+            }
+            catch (Exception) { return null; }
+        }
+        // 없는 문자는 다른 시스템 글꼴로 대체하지 않는다.
+        if (bitmap is null) return null;
+        EmbeddedBitmapGlyph glyph = bitmap.Value;
+        int scale = Math.Max(1, (_extendedHeight + glyph.Ppem / 2) / glyph.Ppem);
+        // 정수 배율을 벗어나면 원본처럼 범위로 거부한다.
+        if (scale > 16) throw new InvalidOperationException("외부 비트맵 글꼴의 정수 확대 범위 초과");
+        int shift = Math.Max(0, _ascent - glyph.BearingY * scale);
+        int left = Math.Min(0, glyph.BearingX * scale);
+        int slant = _extendedItalic ? glyph.Height * scale / 4 : 0;
+        int cell = glyph.Advance * scale;
+        int width = Math.Max(cell, glyph.BearingX * scale + glyph.Width * scale + slant) - left + 2;
+        int height = Math.Max(Math.Max(_height, shift + glyph.Height * scale), _ascent + 2) + 1;
+        // 잘못된 크기는 원본처럼 거부한다.
+        if (cell <= 0 || width > 4096 || height > 4096) throw new InvalidOperationException("외부 비트맵 글리프의 크기 범위 오류");
+        byte[] pixels = new byte[width * height];
+        // 바탕 32로 채운다.
+        for (int i = 0; i < pixels.Length; i++) pixels[i] = FontBackground;
+        // 정수 배율로 같은 원본 행을 반복해 획 두께를 유지한다.
+        for (int y = 0; y < glyph.Height * scale; y++)
+        {
+            int shear = _extendedItalic ? (glyph.Height * scale - 1 - y) / 4 : 0;
+            // 각 반복은 원본 한 행의 같은 열을 복제한다.
+            for (int x = 0; x < glyph.Width * scale; x++)
+            {
+                if (glyph.Pixels[(y / scale) * glyph.Width + x / scale] != 0)
+                    pixels[(y + shift) * width + x + glyph.BearingX * scale - left + shear] = FontInk;
+            }
+        }
+        // 두 스타일을 함께 요청해도 각각의 선을 보존한다.
+        foreach (bool underline in new[] { false, true })
+        {
+            if (!(underline ? _extendedUnderline : _extendedStrikeout)) continue;
+            int row = underline ? _ascent + 1 : Math.Max(0, _ascent - 5 * scale);
+            // 같은 줄의 셀 폭을 글자 색으로 채운다.
+            for (int x = 0; x < cell; x++) pixels[row * width - left + x] = FontInk;
+        }
+        byte[] shape = EncodeGlyph(pixels, width, width, height);
+        int bearing = left;
+        // 음수 bearing도 실제 VFX 위치에 보존한다.
+        if (left != 0)
+        {
+            uint originalLeft = BinaryPrimitives.ReadUInt32LittleEndian(shape.AsSpan(24));
+            uint originalRight = BinaryPrimitives.ReadUInt32LittleEndian(shape.AsSpan(32));
+            if (originalLeft != 0x7fffffffu)
+            {
+                BinaryPrimitives.WriteUInt32LittleEndian(shape.AsSpan(24), unchecked(originalLeft + (uint)left));
+                BinaryPrimitives.WriteUInt32LittleEndian(shape.AsSpan(32), unchecked(originalRight + (uint)left));
+            }
+        }
+        var result = new FontGlyph { Advance = cell, Bearing = bearing, DrawAdvance = cell, Shape = new ShapeDatabase(shape) };
+        // 보관 뒤 같은 참조를 돌려준다.
+        _extendedGlyphs[codePoint] = result;
+        return result;
+    }
+
+    /// <summary>바탕32가 아닌 최소 영역을 원본100색 투명 skip/반복 run으로 저장한다.</summary>
+    /// <param name="pixels">행 간격 pitch의 8비트 픽셀이다.</param>
+    /// <param name="pitch">한 행의 바이트 간격이다.</param>
+    /// <param name="width">요청 폭이다.</param>
+    /// <param name="height">요청 높이이다.</param>
+    /// <returns>단일 블록/프레임 셰이프 바이트다.</returns>
+    private static byte[] EncodeGlyph(byte[] pixels, int pitch, int width, int height)
+    {
+        int left = width, top = height, right = -1, bottom = -1;
+        // 실제 글자의 최소 사각형을 행 순서로 찾는다.
+        for (int y = 0; y < height; y++)
+        {
+            // 원본 DIB 행 간격 안의 요청 폭만 읽는다.
+            for (int x = 0; x < width; x++) if (pixels[y * pitch + x] != FontBackground) { left = Math.Min(left, x); top = Math.Min(top, y); right = Math.Max(right, x); bottom = Math.Max(bottom, y); }
+        }
+        var shape = new List<byte>(new byte[40]); Put(shape, 0, 0x30312e31); Put(shape, 4, 1); Put(shape, 8, 16); Put(shape, 16, (uint)(height - 1), 2); Put(shape, 18, (uint)(width - 1), 2);
+        if (right < 0) { Put(shape, 24, 0x7fffffff); Put(shape, 28, 0x7fffffff); Put(shape, 32, 0x80000001); Put(shape, 36, 0x80000001); return shape.ToArray(); }
+        Put(shape, 24, (uint)left); Put(shape, 28, (uint)top); Put(shape, 32, (uint)right); Put(shape, 36, (uint)bottom);
+        // 압축 영역의 각 행을 원본 RLE 형식으로 기록한다.
+        for (int y = top; y <= bottom; y++)
+        {
+            int x = left;
+            // 같은 종류의 구간을127픽셀까지 묶는다.
+            while (x <= right)
+            {
+                bool ink = pixels[y * pitch + x] != FontBackground; int count = 1;
+                // 다음 픽셀도 같은 투명/불투명 종류인지 검사한다.
+                while (count < 127 && x + count <= right && (pixels[y * pitch + x + count] != FontBackground) == ink) count++;
+                shape.Add((byte)(ink ? count * 2 : 1)); shape.Add((byte)(ink ? FontInk : count)); x += count;
+            }
+            shape.Add(0);
+        }
+        return shape.ToArray();
+    }
+
+    /// <summary>캐시/셰이프의 WORD/DWORD를 명시 리틀 엔디언으로 쓴다.</summary>
+    /// <param name="bytes">쓸 바이트 목록이다.</param>
+    /// <param name="offset">쓸 위치다.</param>
+    /// <param name="value">쓸 값이다.</param>
+    /// <param name="size">쓸 바이트 수다.</param>
+    private static void Put(List<byte> bytes, int offset, uint value, int size = 4)
+    {
+        // 정렬과 무관하게 원본 하위 바이트 순서로 쓴다.
+        for (int i = 0; i < size; i++) bytes[offset + i] = unchecked((byte)(value >> (i * 8)));
+    }
+
+    /// <summary>원본 바이트와 확장 시퀀스를 같은 전진 폭으로 합한다. 확장 lead라도 설정 없거나 해독 실패면 원본 글자로 읽는다.</summary>
+    /// <param name="bytes">표시 바이트다.</param>
+    /// <returns>전체 전진 폭이다.</returns>
     public int Measure(ReadOnlySpan<byte> bytes)
     {
         long width = 0;
-        // UTF-8 변환은 호출자가 맡으며 모든 바이트를 부호 없이 읽는다.
-        foreach (byte code in bytes) width += _glyphs[code].Advance;
+        // 확장 시퀀스는 한 글자로 읽고 위치를 3바이트 건너뛴다.
+        for (int position = 0; position < bytes.Length; position++)
+        {
+            byte code = bytes[position];
+            if (code == ExtendedText.ExtendedTextLead && HasExtended() && ExtendedText.DecodeExtendedSequence(bytes, position) is not null)
+            {
+                width += ExtendedAdvance(); position += ExtendedText.ExtendedTextLength - 1; continue;
+            }
+            width += _glyphs[code].Advance;
+        }
         if (width < int.MinValue || width > int.MaxValue) throw new OverflowException("글꼴 측정 폭 초과"); return (int)width;
     }
     /// <summary>코드의 안정된 글리프 객체.</summary>
@@ -121,6 +319,12 @@ public sealed class FontStore
     /// <summary>005accd8의 현재 요청 이름이다. GDI가 대신 고른 물리 글꼴 이름과 구별한다.</summary>
     /// <remarks>사용법은 설정 기록 때 읽는다. 생성/캐시가 모두 자연 반환한 뒤에만 바뀐다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public string CurrentFace { get; private set; } = string.Empty;
+    /// <summary>확장 글리프의 family 이름이다. 비어 있으면 확장을 끈다.</summary>
+    private string _extendedFace = string.Empty;
+    /// <summary>확장 비트맵 외부 글꼴 파일의 실행 파일 상대 경로다.</summary>
+    private string _extendedFile = string.Empty;
+    /// <summary>굵기 700 이상용 실제 굵은 외부 글꼴 파일이다.</summary>
+    private string _extendedBoldFile = string.Empty;
 
     /// <summary>읽기/생성 경계를 빌린다. 생성 결과를 원본 캐시에 쓰지 않는다.</summary>
     public FontStore(Func<string, byte[]?> read, string face, Func<string, int, int, FontStyle, BitmapFont> generate)
@@ -150,7 +354,29 @@ public sealed class FontStore
             font ??= _generate(slot == 1 ? "Courier New" : _face, Heights[slot], style == FontStyle.Bold ? Weights[slot] + (slot == 0 ? 100 : 700) : Weights[slot], style);
             _fonts[slot, index] = font;
         }
+        // 같은 높이/굵기/스타일로 확장 글꼴을 맞춘다.
+        if (!string.IsNullOrEmpty(_extendedFace) && !font.HasExtended())
+        {
+            int weight = style == FontStyle.Bold ? Weights[slot] + (slot == 0 ? 100 : 700) : Weights[slot];
+            string file = weight >= 700 && !string.IsNullOrEmpty(_extendedBoldFile) ? _extendedBoldFile : _extendedFile;
+            font.ConfigureExtended(_extendedFace, file, Heights[slot], weight, style == FontStyle.Italic, style == FontStyle.Underline, style == FontStyle.Strikeout, _extendedBoldFile);
+        }
         return font;
+    }
+
+    /// <summary>일반/굵은 외부 글꼴을 설정하고 기존 슬롯도 갱신한다.</summary>
+    /// <param name="face">확장 글리프 family 이름이다. 비어 있으면 확장을 끈다.</param>
+    /// <param name="fontFile">외부 글꼴 파일의 실행 파일 상대 경로다.</param>
+    /// <param name="boldFile">굵기 700 이상용 실제 굵은 파일이다. 비어 있으면 일반 파일을 공유한다.</param>
+    public void SetExtendedFace(string face, string fontFile, string boldFile = "")
+    {
+        ArgumentNullException.ThrowIfNull(face); ArgumentNullException.ThrowIfNull(fontFile); ArgumentNullException.ThrowIfNull(boldFile);
+        _extendedFace = face; _extendedFile = fontFile; _extendedBoldFile = boldFile;
+        // 기존 글꼴의 명세를 비워 다음 Get이 새 글꼴로 다시 설정하게 한다.
+        foreach (BitmapFont? font in _fonts)
+        {
+            if (font is not null) font.ConfigureExtended(string.Empty, string.Empty, 0, 0, false, false, false);
+        }
     }
 
     /// <summary>모든 이전 글리프를 먼저 반납하고 같은 저장소 참조 아래 18개 유효 캐시를 원문 순서로 다시 읽는다.</summary>
