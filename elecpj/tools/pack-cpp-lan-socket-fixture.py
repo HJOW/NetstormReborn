@@ -36,6 +36,7 @@ def main():
     parser.add_argument("--game-aux-arrays", action="store_true", help="같은 요청의 실제 GameAux 배열도 보존")
     parser.add_argument("--game-aux-wire", action="store_true", help="같은 요청의 실제 GameAux 헤더·전송도 보존")
     parser.add_argument("--game-aux-owners", action="store_true", help="같은 요청의 실제 별도 표면·finder·진단도 보존")
+    parser.add_argument("--session-event", action="store_true", help="같은 요청의 Session 별도 사건도 보존")
     parser.add_argument("--deadlines", action="store_true", help="같은 프레임 경계에서 읽은 실제 기한 원문도 보존")
     args = parser.parse_args()
     if args.state_allocation and not args.crt_clock:
@@ -48,6 +49,8 @@ def main():
         parser.error("GameAux 송신 관측에는 같은 요청의 배열이 필요합니다")
     if args.game_aux_owners and not args.game_aux_wire:
         parser.error("별도 소유자 관측에는 같은 요청의 송신 물리가 필요합니다")
+    if args.session_event and not args.game_aux_owners:
+        parser.error("Session 사건 관측에는 같은 요청의 별도 소유자가 필요합니다")
     if not re.fullmatch(r"E[1-9][0-9]*", args.capture):
         parser.error("수집 작업 번호 형식 오류")
     source, output, build = args.source.resolve(strict=True), args.output.resolve(), args.build.resolve(strict=True)  # 상대 경로 우회 전에 절대 경로를 확인한다.
@@ -73,7 +76,7 @@ def main():
                 expected = next(row for row in result["clients"] if row["role"] == role)[label].get("clientGlobals")
                 if not expected or len(data) != expected["bytes"] or digest(data) != expected["sha256"]:
                     parser.error("같은 요청의 Client 전역 원문 해시 불일치")
-                if not data.startswith(f"netstorm_client_globals\t{5 if args.game_aux_owners else 4 if args.game_aux_wire else 3 if args.game_aux_arrays else 2 if args.game_aux else 1}\n".encode("ascii")):
+                if not data.startswith(f"netstorm_client_globals\t{6 if args.session_event else 5 if args.game_aux_owners else 4 if args.game_aux_wire else 3 if args.game_aux_arrays else 2 if args.game_aux else 1}\n".encode("ascii")):
                     parser.error("실제 Client 전역의 GameAux 판번호 불일치")
                 files[f"{role}.{label}.globals.tsv.gz"] = packed
         for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
@@ -149,6 +152,12 @@ def main():
     if args.game_aux_owners:
         manifest["gameAuxOwners"] = True  # 실제 표면·finder·진단 원문이 있는 실행에만 선언한다.
         sources["cpppj/src/client/RawSurfaceWorld.h"] = digest((REPOSITORY / "cpppj/src/client/RawSurfaceWorld.h").read_bytes())
+    if args.session_event:
+        manifest["sessionEvent"] = True  # 같은 요청에서 실제 Session 사건을 선택한 실행만 선언한다.
+        for item in ["elecpj/tools/lan-scene-oracle/observed-session-event.cpp", "elecpj/tools/lan-scene-oracle/observed-session-event.h", "cpppj/src/client/RawCampaignSession.cpp"]:
+            sources[item] = digest((REPOSITORY / item).read_bytes())
+        scene = build / "RawCampaignSessionEventScene.cpp"  # 실제 빌드한 검사 사본의 출처도 포함한다.
+        sources[str(scene.relative_to(REPOSITORY)).replace("\\", "/")] = digest(scene.read_bytes())
     if args.deadlines:
         manifest["deadlines"] = True  # 실제 기한 원문이 있는 실행에서만 선언한다.
     if args.client_globals:

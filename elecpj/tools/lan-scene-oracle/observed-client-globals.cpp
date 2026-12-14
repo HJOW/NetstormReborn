@@ -27,7 +27,9 @@ std::string DumpClientGlobals(const client::Client& client) {
     const auto& bitmap=gameplay->TerrainBitmaps(); // 기존255BYTE 분류 저장소다.
     const auto& sp=client.SpGlobals()->Store(); // Get 대신 순수 물리 접근자를 쓴다.
     std::ostringstream out; // 게임 저장소와 별도인 출력 버퍼다.
-#ifdef LAN_SCENE_GAME_AUX_OWNERS
+#ifdef LAN_SCENE_SESSION_EVENT
+    out<<"netstorm_client_globals\t6\n"; // 같은 요청의 Session 별도 사건이 뒤에 이어진다.
+#elif defined(LAN_SCENE_GAME_AUX_OWNERS)
     out<<"netstorm_client_globals\t5\n"; // 별도 표면·finder·진단을 같은 요청에서 읽는다.
 #elif defined(LAN_SCENE_GAME_AUX_WIRE)
     out<<"netstorm_client_globals\t4\n"; // 송신 물리까지 같은 요청에 포함된 실행이다.

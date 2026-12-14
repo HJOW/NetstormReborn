@@ -16,6 +16,7 @@ option(LAN_SCENE_RECORD_GAME_AUX "같은 Session 요청에서 실제 GameAux 필
 option(LAN_SCENE_RECORD_GAME_AUX_ARRAYS "같은 요청에서 GameAux 배열의 원래 물리를 읽음" OFF)
 option(LAN_SCENE_RECORD_GAME_AUX_WIRE "같은 요청에서 GameAux 송신 헤더와 버퍼를 읽음" OFF)
 option(LAN_SCENE_RECORD_GAME_AUX_OWNERS "같은 요청에서 별도 표면·finder·진단 소유자를 읽음" OFF)
+option(LAN_SCENE_RECORD_SESSION_EVENT "같은 Session 덤프 요청에서 별도 내용물 UI 사건을 읽음" OFF)
 option(LAN_SCENE_RECORD_SOCKETS "실제 Winsock 결과/부분 BYTE를 같은 시각/프레임 위치에 기록" OFF)
 set(protocol "${NETSTORM_REPO}/cpppj/src/app/McpServer.cpp")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${protocol}")
@@ -49,6 +50,15 @@ scene_replace_once([=[    Json reportProperties;]=] [=[    tools.Push(Tool("nets
 scene_replace_once([=[            else if (call.name == "netstorm_watch_bridge")]=] [=[            else if (call.name == "netstorm_session_dump") Send(McpProtocol::TextResult(call.id, client.Menu() ? client.Menu()->SessionStateDump() : netstorm::client::DumpSessionState(client, nullptr)));
             else if (call.name == "netstorm_session_with_globals") Send(McpProtocol::TextResult(call.id, (client.Menu() ? client.Menu()->SessionStateDump() : netstorm::client::DumpSessionState(client, nullptr)) + netstorm::observation::DumpClientGlobals(client)));
             else if (call.name == "netstorm_watch_bridge")]=])
+if(LAN_SCENE_RECORD_SESSION_EVENT)
+    if(NOT LAN_SCENE_RECORD_GAME_AUX_OWNERS)
+        message(FATAL_ERROR "Session 사건 관측에는 같은 요청의 별도 소유자 관측이 필요합니다")
+    endif()
+    # 한 요청 안의 실제 덤프 중 Core 조회만 관측하고 예외에서도 관측 범위를 닫는다.
+    scene_replace_once([=[#include "observed-client-globals.h"]=] [=[#include "observed-client-globals.h"
+#include "observed-session-event.h"]=])
+    scene_replace_once([=[(client.Menu() ? client.Menu()->SessionStateDump() : netstorm::client::DumpSessionState(client, nullptr)) + netstorm::observation::DumpClientGlobals(client)]=] [=[([&] { netstorm::client::BeginObservedSessionEvent(); try { auto dump=client.Menu() ? client.Menu()->SessionStateDump() : netstorm::client::DumpSessionState(client, nullptr); auto event=netstorm::client::FinishObservedSessionEvent(); return dump+netstorm::observation::DumpClientGlobals(client)+event; } catch (...) { netstorm::client::CancelObservedSessionEvent(); throw; } }())]=])
+endif()
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/McpServerScene.cpp" "${scene_protocol}")
 
 # 라이브러리의 원래 MCP 번역 단위 대신 관측 분배기만 링크하며 게임 본문은 수정하지 않는다.
@@ -70,6 +80,11 @@ target_compile_features(income_allocation_probe PRIVATE cxx_std_20)
 target_compile_options(income_allocation_probe PRIVATE /utf-8)
 target_include_directories(income_allocation_probe PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${NETSTORM_REPO}/cpppj/src")
 target_link_libraries(income_allocation_probe PRIVATE shell32 ole32)
+# 요청 단위 사건 관측의 소유자와 실패 복구를 별도 창 없이 검사한다.
+add_executable(session_event_probe EXCLUDE_FROM_ALL session-event-probe.cpp observed-session-event.cpp)
+target_compile_features(session_event_probe PRIVATE cxx_std_20)
+target_compile_options(session_event_probe PRIVATE /utf-8)
+target_include_directories(session_event_probe PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 if(LAN_SCENE_RECORD_GAME_AUX_ARRAYS AND NOT LAN_SCENE_RECORD_GAME_AUX)
     message(FATAL_ERROR "GameAux 배열 관측에는 GameAux 필드 관측이 필요합니다")
 endif()
@@ -95,6 +110,19 @@ endif()
 if(LAN_SCENE_RECORD_GAME_AUX_OWNERS)
     # 다른 장기 소유자까지 읽는 실행만 판번호5를 사용한다.
     target_compile_definitions(lan_scene_oracle PRIVATE LAN_SCENE_GAME_AUX_OWNERS)
+endif()
+if(LAN_SCENE_RECORD_SESSION_EVENT)
+    # 제품 번역 단위는 보존하고 Core 조회의 같은 Session 사건만 검사 사본에서 읽는다.
+    set(source "${NETSTORM_REPO}/cpppj/src/client/RawCampaignSession.cpp")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
+    file(READ "${source}" scene_protocol)
+    scene_replace_once([=[#include "client/RawCampaignSession.h"]=] [=[#include "client/RawCampaignSession.h"
+#include "observed-session-event.h"]=])
+    scene_replace_once([=[RawWorldCore RawCampaignSession::Core() { return impl_->core; }]=] [=[RawWorldCore RawCampaignSession::Core() { RecordObservedSessionEvent(this,impl_->contentUnpopEvent); return impl_->core; }]=])
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/RawCampaignSessionEventScene.cpp" "${scene_protocol}")
+    target_sources(lan_scene_oracle PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/RawCampaignSessionEventScene.cpp" observed-session-event.cpp)
+    target_include_directories(lan_scene_oracle PRIVATE "${NETSTORM_REPO}/cpppj/src/client") # 사본에서도 원본의 같은 지역 inc를 찾는다.
+    target_compile_definitions(lan_scene_oracle PRIVATE LAN_SCENE_SESSION_EVENT)
 endif()
 if(LAN_SCENE_RECORD_TITLE_CALLERS)
     if(NOT LAN_SCENE_RECORD_TIME OR NOT LAN_SCENE_RECORD_FRAMES)

@@ -35,10 +35,10 @@ export function parseCppClientGlobals(text) {
     if (typeof text !== 'string' || !text.endsWith('\n') || text.includes('\r')) throw new Error('Client 전역 TSV 줄 형식 오류');
     const rows = text.slice(0, -1).split('\n').map(line => line.split('\t')); // 마지막 LF만 제거해 빈 중간 행도 검증한다.
     const version = rows[0].join('\t'), number = Number(rows[0][1]);
-    if (!['netstorm_client_globals\t1', 'netstorm_client_globals\t2', 'netstorm_client_globals\t3', 'netstorm_client_globals\t4', 'netstorm_client_globals\t5'].includes(version) || rows.length !== SCHEMA.length + 1 + Number(number >= 2) + (number >= 3 ? AUX_ARRAY_SCHEMA.length : 0) + (number >= 4 ? AUX_WIRE_SCHEMA.length : 0) + (number === 5 ? AUX_OWNER_SCHEMA.length : 0)) throw new Error('Client 전역 TSV 판번호/행 수 오류');
+    if (!['netstorm_client_globals\t1', 'netstorm_client_globals\t2', 'netstorm_client_globals\t3', 'netstorm_client_globals\t4', 'netstorm_client_globals\t5', 'netstorm_client_globals\t6'].includes(version) || rows.length !== SCHEMA.length + 1 + Number(number >= 2) + (number >= 3 ? AUX_ARRAY_SCHEMA.length : 0) + (number >= 4 ? AUX_WIRE_SCHEMA.length : 0) + (number >= 5 ? AUX_OWNER_SCHEMA.length : 0) + Number(number === 6)) throw new Error('Client 전역 TSV 판번호/행 수 오류');
     const result = {}; // 검증된 독립 숫자 배열만 반환한다.
     // 고정 스키마 순서를 따라 중복·누락·미지 행과 잘못된 폭을 모두 거부한다.
-    for (const [index, [name, width, [minimum, maximum]]] of [...SCHEMA, ...(number >= 3 ? AUX_ARRAY_SCHEMA : []), ...(number >= 4 ? AUX_WIRE_SCHEMA : []), ...(number === 5 ? AUX_OWNER_SCHEMA : [])].entries()) {
+    for (const [index, [name, width, [minimum, maximum]]] of [...SCHEMA, ...(number >= 3 ? AUX_ARRAY_SCHEMA : []), ...(number >= 4 ? AUX_WIRE_SCHEMA : []), ...(number >= 5 ? AUX_OWNER_SCHEMA : [])].entries()) {
         const [key, ...values] = rows[index + 1 + Number(number >= 2 && index >= SCHEMA.length)]; // 보조 필드 행 다음에 배열이 온다.
         if (key !== name || (width !== null && values.length !== width)) throw new Error('Client 전역 TSV 행/폭 오류: ' + name);
         if (values.some(value => !/^(?:0|-?[1-9][0-9]*)$/u.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < minimum || Number(value) > maximum)) throw new Error('Client 전역 TSV 정수 범위 오류: ' + name);
@@ -61,7 +61,12 @@ export function parseCppClientGlobals(text) {
         if ([1, 2, 8].some(index => result.wireHeaderValues[index] > 65535) || [3, 4, 6, 7].some(index => result.wireHeaderValues[index] > 255)) throw new Error('Client 송신 헤더 폭 오류');
         if (result.transmissionHeaders.some((value, index) => index % 3 !== 2 ? value > 255 : index !== 14 && value > 65535)) throw new Error('Client 전송 헤더 폭 오류');
     }
-    if (number === 5 && (result.ownerValues[6] > 255 || result.ownerValues[7] > 255 || result.ownerValues[8] > 65535)) throw new Error('Client 별도 소유자 헤더 폭 오류');
+    if (number >= 5 && (result.ownerValues[6] > 255 || result.ownerValues[7] > 255 || result.ownerValues[8] > 65535)) throw new Error('Client 별도 소유자 헤더 폭 오류');
+    if (number === 6) { // Session 부재와 실제 DWORD 0도 구별한다.
+        const row = rows.at(-1), present = row[1];
+        if (row[0] !== 'sessionEvent' || !((present === '0' && row.length === 2) || (present === '1' && row.length === 3 && /^(?:0|[1-9][0-9]*)$/u.test(row[2]) && Number(row[2]) <= 0xffffffff))) throw new Error('Client Session 사건 형식/폭 오류');
+        result.sessionEvent = present === '1' ? Number(row[2]) : null;
+    }
     return result;
 }
 

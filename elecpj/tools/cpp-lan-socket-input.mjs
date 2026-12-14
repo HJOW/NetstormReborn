@@ -20,6 +20,7 @@ export function readCppLanSocketInput(folder){
     if(manifest.gameAuxArrays===true&&manifest.gameAux!==true)throw new Error('C++ GameAux 배열의 필드 선언 누락');
     if(manifest.gameAuxWire===true&&manifest.gameAuxArrays!==true)throw new Error('C++ GameAux 송신의 배열 선언 누락');
     if(manifest.gameAuxOwners===true&&manifest.gameAuxWire!==true)throw new Error('C++ 별도 소유자의 송신 선언 누락');
+    if(manifest.sessionEvent===true&&manifest.gameAuxOwners!==true)throw new Error('C++ Session 사건의 별도 소유자 선언 누락');
     const read=name=>{const bytes=fs.readFileSync(path.join(folder,name));if(replayInputHash(bytes)!==manifest.files[name])throw new Error('C++ 소켓 입력 파일 해시 불일치:'+name);return bytes;}; // 내부에서 정한 단일 파일명만 열고 해시부터 검증한다.
     const actions=JSON.parse(read('actions.json').toString('utf8'));
     const clients=replay.clients.map(client=>{ // 각 역할의 전체 입력과 소켓 기록을 같은 실제 프레임에 묶는다.
@@ -55,6 +56,7 @@ export function readCppLanSocketInput(folder){
                 const request=manifest.clientGlobalsRequests?.[role]?.[label]; // 패커가 원래 MCP 응답과 대조한 결합 해시다.
                 if(!Number.isSafeInteger(request?.requestId)||request.requestId<1||replayInputHash(Buffer.concat([Buffer.from(client.snapshots[label].text,'utf8'),raw]))!==request.sha256)throw new Error('C++ Client 전역의 동일 MCP 응답 불일치');
                 const data=parseCppClientGlobals(raw.toString('utf8'));if(Object.hasOwn(data,'gameAux')!==(manifest.gameAux===true)||Object.hasOwn(data,'missionSettings')!==(manifest.gameAuxArrays===true)||Object.hasOwn(data,'transmissionBuffer')!==(manifest.gameAuxWire===true)||Object.hasOwn(data,'ownerValues')!==(manifest.gameAuxOwners===true))throw new Error('C++ GameAux 선언/원문 존재 불일치'); // 같은 실제 요청의 판번호를 선언과 함께 검증한다.
+                if(Object.hasOwn(data,'sessionEvent')!==(manifest.sessionEvent===true))throw new Error('C++ Session 사건 선언/원문 존재 불일치');
                 clientGlobals??={};clientGlobals[label]={text:raw.toString('utf8'),data};
             }
         }
