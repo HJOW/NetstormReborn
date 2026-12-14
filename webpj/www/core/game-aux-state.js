@@ -249,6 +249,8 @@ export class GameAuxState {
     #packet0cHeader = Uint8Array.of(0x0c, 1); #packet0cLength = new Uint16Array(1);
     // 0052ed78/79/7c의 직접1bh 생성자 헤더다. 수신 등록표와 독립이며 같은 Client에서 현재 값을 유지한다.
     #battleStartPeerHeader = { message: 0x1b, protocol: 1, length: 38 };
+    // 0052ee2e/2f/30의 원격 수입 BYTE/BYTE/WORD는 Client 수명에 같은 현재 헤더를 유지한다.
+    #contentIncomeHeader = { message: 0x5a, protocol: 1, length: 5 };
 
     // 필드 값을 읽는다(접근자 공통 구현).
     #read(name) { if (name === 'savedGeyserCount') return this.#savedGeyserWord.getUint32(0, true); if (name === 'lostX') return this.#lostPosition[0]; if (name === 'lostY') return this.#lostPosition[1]; if (this.#wideValues.has(name)) return this.#wideValues.get(name)[0]; return this.#values.get(name); }
@@ -275,6 +277,9 @@ export class GameAuxState {
 
     // JoinTestBattle의 지역 패킷 생성자가 읽는 같은 BYTE/BYTE/WORD owner를 빌린다.
     battleStartPeerHeader() { return this.#battleStartPeerHeader; }
+
+    // 원격 수입 송신이 호출마다 읽는 현재 BYTE/BYTE/WORD owner를 빌린다.
+    get contentIncomeHeader() { return this.#contentIncomeHeader; }
 
     // 로컬 예측 배치와 실제 요청 생성자가 같은 현재 BYTE 두 개와 길이WORD를 읽는다. (2026-11-16 WB04-E569)
     get constructionRequestHeader() { return this.#constructionRequestHeader; }

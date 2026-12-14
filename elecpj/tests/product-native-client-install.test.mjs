@@ -214,3 +214,20 @@ test('제품 Native 전송은 설치 뒤 현재 Player 활성 비트를 같은 �
         assert.equal(devices.transmission.connected(2), false);
     } finally { storage.dispose(); }
 });
+
+test('제품 Native 원격 수입은 호출 시점의 장기 헤더를 읽어 전송한다', () => {
+    const app = makeApp({ nativeClientDevices: true }); app._canMultiplayer = () => true;
+    const storage = initStorage(app), connections = app._clientConnections, previous = connections.sendMutableNative, sent = [];
+    try {
+        const aux = app._clientGameplay.gameAux();
+        const header = aux.contentIncomeHeader, devices = buildProductNativeClientDevices(app, storage);
+        assert.deepEqual(header, { message: 0x5a, protocol: 1, length: 5 }); // 제품 장기 소유자의 실제 초기값을 요구한다.
+        connections.sendMutableNative = (target, packet, records) => { sent.push({ target, bytes: [...packet], sameRecords: records === app._clientPlayers.records() }); };
+        devices.content.effects.remoteNotice(1);
+        Object.assign(header, { message: 0xab, protocol: 0xf2, length: 0x1234 }); devices.content.effects.remoteNotice(2);
+        Object.assign(header, { message: 0x36, protocol: 0x80, length: 3 }); devices.content.effects.remoteNotice(3);
+        assert.deepEqual(sent.map(row => [row.target, row.bytes.length, row.bytes.slice(0, 4), row.sameRecords]), [
+            [1, 8, [1, 0x5a, 5, 0], true], [2, 8, [0x72, 0xab, 0x34, 0x12], true], [3, 8, [0, 0x36, 3, 0], true],
+        ]); // 선언 길이는 최소4로 보정하지 않고 마지막4BYTE의 미관측 값은 주장하지 않는다.
+    } finally { connections.sendMutableNative = previous; storage.dispose(); }
+});

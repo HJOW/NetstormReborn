@@ -27,6 +27,16 @@ const ORIGINAL_EXE = path.join(REPO_ROOT, 'originals', 'Netstorm.exe');
 // 원본 10.78 실행 파일의 SHA-256 이다(현재 저장소 보호 원본). 다른 판본으로 대조하지 않도록 확인한다. (2026-11-05 WB04-C2)
 const ORIGINAL_EXE_SHA256 = 'a305414cfe0b94494bb32fef2b359e920e9daba225e0821b76aea1f9f8e7d236';
 
+// 원격 수입 생성자 헤더는 보호 PE 초기값과 같고 월드 준비 뒤에도 같은 Client에 남는다.
+test('GameAuxState: 원격 수입 헤더의 PE 값과 독립 장기 수명', () => {
+    const aux = new GameAuxState(), other = new GameAuxState(), header = aux.contentIncomeHeader;
+    assert.deepEqual(header, { message: 0x5a, protocol: 1, length: 5 });
+    if (fs.existsSync(ORIGINAL_EXE)) { const bytes = fs.readFileSync(ORIGINAL_EXE); assert.equal(sha256(bytes), ORIGINAL_EXE_SHA256); assert.deepEqual([...peReader(bytes)(0x0052ee2e, 4).bytes], [0x5a, 1, 5, 0]); }
+    header.message = 0x33; header.protocol = 0x81; header.length = 3; aux.resetForGeneralWorld();
+    assert.equal(aux.contentIncomeHeader, header); assert.deepEqual(aux.contentIncomeHeader, { message: 0x33, protocol: 0x81, length: 3 });
+    assert.notEqual(other.contentIncomeHeader, header); assert.deepEqual(other.contentIncomeHeader, { message: 0x5a, protocol: 1, length: 5 });
+});
+
 // 독립 typed Session 역할도 보호 PE의 같은 현재 TYPE 기본값이며 Map/필드는 각 owner가 따로 소유한다(WB04-E622).
 test('Session tutorial 역할: 보호 PE의15주소·기본 사제 기술과 인스턴스 독립', () => {
     const roles = createCampaignTutorialRoles(); const other = createCampaignTutorialRoles();

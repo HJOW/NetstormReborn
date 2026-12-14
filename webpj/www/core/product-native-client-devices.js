@@ -263,8 +263,8 @@ export function buildProductNativeClientDevices(app, storage) {
                 localNotice: (command) => { inputQueue.pushCommand(command, 0, 0); },
                 // 실제 원격 수입 8바이트를 같은 현재 연결표·기록으로 전송한다. 값 복사가 아니라 호출 시점의 현재 표를 읽는다. (2026-12-09 WB04-E1846)
                 remoteNotice: (player) => {
-                    const target = player | 0, packet = new Uint8Array(8);
-                    packet[0] = 1 & 0x7f; packet[1] = 0x5a; packet[2] = 5; packet[3] = 0;
+                    const target = player | 0, packet = new Uint8Array(8), header = gameplay.gameAux().contentIncomeHeader;
+                    packet[0] = header.protocol & 0x7f; packet[1] = header.message; packet[2] = header.length; packet[3] = header.length >>> 8; // 현재 선언 WORD를 최소 길이 보정 없이 쓴다.
                     const cleanup = connections.cleanup();
                     if (target >= 0 && target < cleanup.transceivers.length) {
                         const token = cleanup.transceivers[target];
