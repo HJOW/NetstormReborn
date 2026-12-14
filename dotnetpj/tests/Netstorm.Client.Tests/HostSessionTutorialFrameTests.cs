@@ -68,4 +68,104 @@ public sealed partial class HostPriestWorldLiveTests
         runtime.Gate.LockFrames = 0; scene.Surface.Storage.Types[85].Flags2 |= 0x4000; session.TotalMade.LocalSecondaryCounts[85] = 1;
         frame.Frame(); Assert.Equal((int)'C', runtime.Gate.Stage); Assert.Equal(1, reset); Assert.Equal(1, clear);
     }
+
+    /// <summary>튜토리얼 3도 같은 프레임에서 사거리 사건을 전용 판정기에 전달한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void TutorialThreeFrameRoutesRangeCommandToLaterJudge()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); PrepareDudeMotion(scene); var session = scene.Session;
+        var config = new ConfigInterface(_ => Encoding.Latin1.GetBytes("missionType=Tutorial\n[A.]\nstart\n"));
+        config.Configuration.Assign("missionSpec=mission\n"); using var script = new MissionScript(config, "three");
+        uint token = 0; var runtime = GuideMissionRuntime.Create(script, 0, 0, ref token);
+        runtime.Gate.TutorialNumber = 3; runtime.Gate.Started = 1; runtime.Gate.LockFrames = 0;
+        MissionTimeSchedule.Initialize(script, runtime, new());
+        var frame = session.MakeTutorialFrame(runtime, script, new()
+        {
+            Frame = new()
+            {
+                GameSeconds = () => 10, Paused = () => false, DialogsClear = () => true, KnowledgeOpen = () => false,
+                GuideOpen = () => false, BlockingGumpOpen = () => false, EndDemo = () => { }, Pause = () => { }, Resume = () => { }
+            },
+            GuideTell = _ => false, OutcomeTell = _ => false, OutcomeBlocked = () => 1, CloseTransient = () => { },
+            Selected = () => 0, ResetSelection = () => { }, ClearSelection = () => { }
+        });
+        Assert.Equal(0u, frame.Event(new InputEvent(0x020000b4, 10, 20)));
+        Assert.Equal((int)'B', runtime.Gate.Stage); Assert.Equal(2, session.BattleOptions[2]);
+    }
+
+    /// <summary>튜토리얼 4도 같은 프레임에서 전역/로컬 장부 비교로 전진한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void TutorialFourFrameAdvancesOnSharedTotals()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); PrepareDudeMotion(scene); var session = scene.Session;
+        var config = new ConfigInterface(_ => Encoding.Latin1.GetBytes("missionType=Tutorial\n[A.]\nstart\n"));
+        config.Configuration.Assign("missionSpec=mission\n"); using var script = new MissionScript(config, "four");
+        uint token = 0; var runtime = GuideMissionRuntime.Create(script, 0, 0, ref token);
+        runtime.Gate.TutorialNumber = 4; runtime.Gate.Started = 1; runtime.Gate.LockFrames = 0; runtime.Gate.Stage = 'B';
+        MissionTimeSchedule.Initialize(script, runtime, new());
+        session.TotalMade.GlobalCounts[128] = 0; session.TotalMade.LocalCounts[128] = 0;
+        var frame = session.MakeTutorialFrame(runtime, script, new()
+        {
+            Frame = new()
+            {
+                GameSeconds = () => 10, Paused = () => false, DialogsClear = () => true, KnowledgeOpen = () => false,
+                GuideOpen = () => false, BlockingGumpOpen = () => false, EndDemo = () => { }, Pause = () => { }, Resume = () => { }
+            },
+            GuideTell = _ => false, OutcomeTell = _ => false, OutcomeBlocked = () => 1, CloseTransient = () => { },
+            Selected = () => 0, ResetSelection = () => { }, ClearSelection = () => { }
+        });
+        frame.Frame(); Assert.Equal((int)'C', runtime.Gate.Stage);
+    }
+
+    /// <summary>튜토리얼 5도 같은 프레임에서 기술 사건의 두 인자를 전용 판정기에 전달한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void TutorialFiveFrameRoutesTechnologyCommandToLaterJudge()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); PrepareDudeMotion(scene); var session = scene.Session;
+        var config = new ConfigInterface(_ => Encoding.Latin1.GetBytes("missionType=Tutorial\n[A.]\nstart\n"));
+        config.Configuration.Assign("missionSpec=mission\n"); using var script = new MissionScript(config, "five");
+        uint token = 0; var runtime = GuideMissionRuntime.Create(script, 0, 0, ref token);
+        runtime.Gate.TutorialNumber = 5; runtime.Gate.Started = 1; runtime.Gate.LockFrames = 0;
+        MissionTimeSchedule.Initialize(script, runtime, new());
+        var frame = session.MakeTutorialFrame(runtime, script, new()
+        {
+            Frame = new()
+            {
+                GameSeconds = () => 10, Paused = () => false, DialogsClear = () => true, KnowledgeOpen = () => false,
+                GuideOpen = () => false, BlockingGumpOpen = () => false, EndDemo = () => { }, Pause = () => { }, Resume = () => { }
+            },
+            GuideTell = _ => false, OutcomeTell = _ => false, OutcomeBlocked = () => 1, CloseTransient = () => { },
+            Selected = () => 0, ResetSelection = () => { }, ClearSelection = () => { }
+        });
+        Assert.Equal(0u, frame.Event(new InputEvent(0x020000b5, 132, 78)));
+        Assert.Equal((int)'B', runtime.Gate.Stage); Assert.Equal(2, session.BattleOptions[2]);
+    }
+
+    /// <summary>튜토리얼 6도 같은 프레임에서 전역 제작수로 전진한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void TutorialSixFrameAdvancesOnSharedTotals()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); PrepareDudeMotion(scene); var session = scene.Session;
+        var config = new ConfigInterface(_ => Encoding.Latin1.GetBytes("missionType=Tutorial\n[A.]\nstart\n"));
+        config.Configuration.Assign("missionSpec=mission\n"); using var script = new MissionScript(config, "six");
+        uint token = 0; var runtime = GuideMissionRuntime.Create(script, 0, 0, ref token);
+        runtime.Gate.TutorialNumber = 6; runtime.Gate.Started = 1; runtime.Gate.LockFrames = 0;
+        MissionTimeSchedule.Initialize(script, runtime, new());
+        session.TotalMade.GlobalCounts[141] = 1; session.TotalMade.GlobalCounts[75] = 1;
+        var frame = session.MakeTutorialFrame(runtime, script, new()
+        {
+            Frame = new()
+            {
+                GameSeconds = () => 10, Paused = () => false, DialogsClear = () => true, KnowledgeOpen = () => false,
+                GuideOpen = () => false, BlockingGumpOpen = () => false, EndDemo = () => { }, Pause = () => { }, Resume = () => { }
+            },
+            GuideTell = _ => false, OutcomeTell = _ => false, OutcomeBlocked = () => 1, CloseTransient = () => { },
+            Selected = () => 0, ResetSelection = () => { }, ClearSelection = () => { }
+        });
+        frame.Frame(); Assert.Equal((int)'B', runtime.Gate.Stage);
+    }
 }

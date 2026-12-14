@@ -39,7 +39,7 @@ public sealed partial class HostSession
             hooks.OutcomeTell is null || hooks.OutcomeBlocked is null || hooks.CloseTransient is null)
             throw new InvalidOperationException("튜토리얼 프레임의 현재 미션·화면 미연결");
         MissionFrameGateHooks source = hooks.Frame;
-        MissionTutorialFrame? frame = null; TutorialOne? tutorial = null; TutorialTwo? tutorialTwo = null;
+        MissionTutorialFrame? frame = null; TutorialOne? tutorial = null; TutorialTwo? tutorialTwo = null; TutorialLater? tutorialLater = null;
         // 콜백은 생성 중 실행되지 않으므로 생성 뒤 같은 게이트를 빌릴 수 있다.
         MissionFrameGate CurrentGate() => (frame ?? throw new InvalidOperationException("튜토리얼 공통 게이트 미연결")).Gate;
         frame = new MissionTutorialFrame(runtime.State, runtime.Gate, new()
@@ -65,6 +65,7 @@ public sealed partial class HostSession
             {
                 1 when tutorial is not null => tutorial.Handle(input.Code),
                 2 when tutorialTwo is not null => tutorialTwo.Handle(input.Code),
+                3 or 4 or 5 or 6 when tutorialLater is not null => tutorialLater.Handle(number, input.Code, unchecked((uint)input.X), unchecked((uint)input.Y)),
                 _ => throw new InvalidOperationException("현재 튜토리얼 전용 판정 미연결")
             }
         });
@@ -74,6 +75,16 @@ public sealed partial class HostSession
             if (source.GameSeconds is null || hooks.Selected is null || hooks.ResetSelection is null || hooks.ClearSelection is null)
                 throw new InvalidOperationException("튜토리얼 2의 실제 선택·시계 미연결");
             tutorialTwo = MakeTutorialTwo(frame.Gate, new()
+            {
+                GameSeconds = source.GameSeconds, Selected = hooks.Selected, ResetSelection = hooks.ResetSelection,
+                ClearSelection = hooks.ClearSelection, Tell = hooks.GuideTell, CloseTransient = hooks.CloseTransient
+            });
+        }
+        else if (runtime.Gate.Demo == 0 && runtime.Gate.TutorialNumber is >= 3 and <= 6)
+        {
+            if (source.GameSeconds is null || hooks.Selected is null || hooks.ResetSelection is null || hooks.ClearSelection is null)
+                throw new InvalidOperationException("튜토리얼 3~6의 실제 선택·시계 미연결");
+            tutorialLater = MakeTutorialLater(frame.Gate, new()
             {
                 GameSeconds = source.GameSeconds, Selected = hooks.Selected, ResetSelection = hooks.ResetSelection,
                 ClearSelection = hooks.ClearSelection, Tell = hooks.GuideTell, CloseTransient = hooks.CloseTransient
