@@ -33,11 +33,14 @@ function(scene_replace_once original replacement)
 endfunction()
 
 scene_replace_once([=[#include "client/UberGump.h"]=] [=[#include "client/UberGump.h"
-#include "client/SessionStateDump.h" // 검사 실행본의 읽기 전용 전체 Session 관측이다.]=])
-scene_replace_once([=["netstorm_quit", "netstorm_watch_bridge"};]=] [=["netstorm_quit", "netstorm_watch_bridge", "netstorm_session_dump"};]=])
+#include "client/SessionStateDump.h" // 검사 실행본의 읽기 전용 전체 Session 관측이다.
+#include "observed-client-globals.h" // 같은 요청에서 장기 Client 물리를 읽는다.]=])
+scene_replace_once([=["netstorm_quit", "netstorm_watch_bridge"};]=] [=["netstorm_quit", "netstorm_watch_bridge", "netstorm_session_dump", "netstorm_session_with_globals"};]=])
 scene_replace_once([=[    Json reportProperties;]=] [=[    tools.Push(Tool("netstorm_session_dump", "현재 실제 Session 전체를 기존 TSV 형식으로 읽기만 한다.", Json::MakeObject()));
+    tools.Push(Tool("netstorm_session_with_globals", "같은 입력 직전의 Session과 장기 Client 지형/SP를 읽기만 한다.", Json::MakeObject()));
     Json reportProperties;]=])
 scene_replace_once([=[            else if (call.name == "netstorm_watch_bridge")]=] [=[            else if (call.name == "netstorm_session_dump") Send(McpProtocol::TextResult(call.id, client.Menu() ? client.Menu()->SessionStateDump() : netstorm::client::DumpSessionState(client, nullptr)));
+            else if (call.name == "netstorm_session_with_globals") Send(McpProtocol::TextResult(call.id, (client.Menu() ? client.Menu()->SessionStateDump() : netstorm::client::DumpSessionState(client, nullptr)) + netstorm::observation::DumpClientGlobals(client)));
             else if (call.name == "netstorm_watch_bridge")]=])
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/McpServerScene.cpp" "${scene_protocol}")
 
@@ -45,12 +48,13 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/McpServerScene.cpp" "${scene_protocol}")
 add_executable(lan_scene_oracle
     "${NETSTORM_REPO}/cpppj/src/app/main.cpp"
     "${CMAKE_CURRENT_BINARY_DIR}/McpServerScene.cpp"
+    observed-client-globals.cpp
     "${NETSTORM_REPO}/cpppj/src/app/ProductVersion.rc"
     "${NETSTORM_REPO}/cpppj/src/app/NetstormCpp.manifest")
 set_target_properties(lan_scene_oracle PROPERTIES OUTPUT_NAME Netstorm)
 target_compile_features(lan_scene_oracle PRIVATE cxx_std_20)
 target_compile_options(lan_scene_oracle PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/utf-8> $<$<COMPILE_LANGUAGE:CXX>:/bigobj>)
-target_include_directories(lan_scene_oracle PRIVATE "${NETSTORM_REPO}/cpppj/src" "${NETSTORM_REPO}/cpppj/src/app")
+target_include_directories(lan_scene_oracle PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${NETSTORM_REPO}/cpppj/src" "${NETSTORM_REPO}/cpppj/src/app")
 target_link_directories(lan_scene_oracle PRIVATE "${NETSTORM_CPP_BUILD}/lib/Release")
 target_link_libraries(lan_scene_oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
 if(LAN_SCENE_RECORD_TITLE_CALLERS)
