@@ -49,7 +49,7 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>미션 진입에 미니맵을 실제 HUD 왼쪽 아래에 부착하고 현재 지형으로 갱신해 그린다.</summary>
-    /// <remarks>2026-11-26 1.080에서 R5-4c3용으로 추가했다. 근거: cpppj RawMinimapControls.cpp의 Open 뒤 80×75 부착과 HudDock.cpp의 왼쪽 아래 도킹이다. 처음 부착은 Push 없이 Attach하며(Construct 직후 void), 이후 크기 변경은 Resize(Push→부착)를 쓴다. 선택 이동은 R6에서 잇는다. 시작 덤프에는 닿지 않는다.</remarks>
+    /// <remarks>2026-11-26 1.080에서 R5-4c3용으로 추가했다. 근거: cpppj RawMinimapControls.cpp의 Open 뒤 80×75 부착과 HudDock.cpp의 왼쪽 아래 도킹이다. 처음 부착은 Push 없이 Attach하며(Construct 직후 void), 이후 크기 변경은 Resize(Push→부착)를 쓴다. 선택 이동은 R6에서 잇는다. 시작 덤프에는 닿지 않는다. 2026-12-14 DN-DECK-VISUAL-1에서 전체 HUD의 첫 도킹(모드3)을 추가했다. 근거: cpppj UberHud.inc InstallHud의 첫 World 대여 `0x0200003d, 3`이며, 빠지면 State 정리가 새로 만든 HUD의 구분선이 y=400에 남는다.</remarks>
     private void EnsureMissionMinimap()
     {
         var minimap = _nativeMinimap ?? throw new InvalidOperationException("미션 미니맵의 실제 공장 없음");
@@ -58,8 +58,13 @@ public sealed partial class ClientHostGame
         {
             // 별도로 닫은 미니맵은 CurrentRoot의 원문 관문을 따르고 다시 열지 않는다.
             if (minimap.RootToken != 0)
-                HostUberRoot.RequireChild((_mainMenu ?? throw new InvalidOperationException("미니맵 실제 트리 없음")).Tree,
-                    native, native.Minimap, minimap.RootToken, minimap);
+            {
+                var tree = (_mainMenu ?? throw new InvalidOperationException("미니맵 실제 트리 없음")).Tree;
+                HostUberRoot.RequireChild(tree, native, native.Minimap, minimap.RootToken, minimap);
+                // 이 미션 World의 첫 대여다. 생성 직후의 구분선을 왼쪽 80·아래 80으로 도킹하고 편집 모드는 그대로 둔다.
+                if (_gameplay.World.Editor == 0)
+                    _ = NativeUberRoot.Handle(tree.Create.Entries[0], 0x0200003d, 3, 0);
+            }
             minimap.Refresh();
             _menuDirty = true;
             return;

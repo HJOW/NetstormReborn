@@ -328,6 +328,16 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
   - [ ] **DN-DECKCOL-1b 정책 이식·집중 검사.** 완료 기준: `InventoryGridNode.MinimumTwoColumns`(기본false, `ConstructGrid`가 되돌림)와 `AttachGrid`의 실제 항목 수 세기(24개 초과 시 열 하한2, 3열 이상·`Fixed` 불변)를 넣고 `TeleportGrid`만 켠다. CP1465의 `InventoryGump_DenseUnitDeckPolicy`·`InventoryGump_DensePolicyIgnoresFixedBridgeGridAndResets`·`InventoryGump_DenseRebuildAndResize` 대응 DN 검사가 통과하고, 대조한 PORT_MAP 행 base를 `e2b0cf431c9d4e14c4f667d736149a2705753217`로 올린다.
   - [ ] **DN-DECKCOL-1c 실제 Game 확인([R5-4c4](#r5-detail) 생산 덱 내용물 경로 뒤).** 완료 기준: DN 실제 미션(가능하면 Edit도) 생산 덱의 유닛48/다리6이 CP1465의 화면 범위에서 2열이고, 두 열 클릭·취득/반납·재고와 크기 변경 재배치가 맞다.
 
+<a id="dn-deck-visual"></a>
+
+### 0.11 사용자 제보 — 미션 왼쪽 덱 미도킹(DN-DECK-VISUAL-1, 2026-12-14)
+
+- [x] **DN-DECK-VISUAL-1 미션 진입 때 전체 HUD 최초 도킹(2026-12-14 수정).** 사용자가 미션 안내창 화면에서 왼쪽 덱의 미니맵이 화면 중앙(y=405, 높이128)에 있고 아래에 이전 화면 픽셀이 남는 것을 제보했다. 2026-12-14 23:43 `Netstorm.exe --ui-script extracted/dn-a1-2181-f3/steps.tsv` 창으로 재현됐고 같은 실행의 `mission160.bmp`·`closed.bmp`에도 남는다(안내창을 닫은 뒤에도 유지, Git 제외 자료).
+  - **원인.** `PrepareOwnedNativeBattleStarting`의 State 정리가 `ReplaceNativeUberRoot`로 전체 HUD를 새로 만든다(미니맵 구분선 초기 y=400). 뒤의 `EnsureMissionHudDividers`는 전체 HUD가 있으면 바로 돌아가 임시 HUD용 도킹을 건너뛰고, `EnsureMissionMinimap`은 `Refresh`만 한다. 메뉴 미션 경로(`LoadOwnedNativeMissionWorld`→`TryFinishOwnedNativeMissionWorldLoad`)에는 HUD 모드3 호출이 없다(모드3은 `InstallNativeEditorHud`에만 있다). cpppj는 `UberGump.cpp`의 화면 루프가 World 접속 완료 뒤 `InstallHud`를 불러 첫 미니맵 World 대여 때 `0x0200003d, 3`을 보낸다.
+  - **수정.** `ClientHostGame.Minimap.cs`의 `EnsureMissionMinimap`이 전체 HUD의 첫 미니맵 World 대여에서 편집 모드가 아니면 HUD 모드3(`0x0200003d, 3, 0`)을 한 번 보낸다(cpppj `UberHud.inc` `InstallHud`와 같은 조건).
+  - **확인.** 메뉴→튜토리얼 2 진입 1024×768 실제 창에서 덱 영역(x 0~84, y 22~767)이 기존 cpppj 캡처(`extracted/cpp-followups-1328/ja-1335-image-final-tutorial2-a1.bmp`)와 차이0픽셀이다(수정 전29,129픽셀). F3 채팅 열기·닫기 뒤에도 유지된다. HUD·미니맵·미션 전환·채팅 창 시험138/138(작업 트리에 있던 2.181 미커밋 변경 포함). 자료 `extracted/dn-deck-visual/`(Git 제외). [근거](docs/elecpj-hud-minimap-diagnosis-2289-20261214.md#dn-finding)
+- [ ] **DN-DECK-VISUAL-2 다른 진입·전환의 덱 도킹 확인.** 다음 미션 전환과 크기 변경은 코드 경로만 확인했고, LAN 전투 World(`LoadOwnedNativeBattleWorld`)는 `EnsureMissionMinimap`을 거치지 않아 도킹 여부를 확인하지 않았다. 완료 기준: 두 경로의 실제 화면에서 구분선 (0,688)·미니맵 (0,693,80,75) 또는 해당 해상도의 같은 배치를 확인하고, 다르면 고친다.
+
 ## 1. 단계별 작업과 완료 기준
 
 | 단계 | 현행 상태와 완료 기준 |
