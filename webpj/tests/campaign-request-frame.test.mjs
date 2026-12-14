@@ -338,10 +338,13 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         // 실제 생산 유지 장치가 현재 기술 내용물에 다리를 공급한다.
         const production = app._campaignProduction, technology = session.currentTechnologyParent(); assert.ok(production?.ui); assert.ok(technology);
         // 같은 Client 비용 표시가 실제 텍스트와 시계로 생성되고 반납된다.
-        const beforeCost = app._gameClock.gameSeconds(), costToken = production.ui.showSp(5000, 300, 320, 0), costNode = gump.node(costToken);
-        const afterCost = app._gameClock.gameSeconds();
+        const frameCostTime = app._gameClock.time().game, oldGameSeconds = app._gameClock.gameSeconds; // 생성과 idle은 새 OS 시각을 읽지 않는다.
+        app._gameClock.gameSeconds = () => { throw new Error('비용 표시의 추가 게임 시각 조회'); };
+        let costToken, costNode;
+        try { costToken = production.ui.showSp(5000, 300, 320, 0); costNode = gump.node(costToken); gump.idle(); }
+        finally { app._gameClock.gameSeconds = oldGameSeconds; }
         assert.equal(costNode.vtable, 0x0050688c); assert.ok(costNode.head); assert.equal(costNode.acceleration, -2);
-        assert.ok(costNode.stamp >= beforeCost && costNode.stamp <= afterCost);
+        assert.equal(costNode.stamp, frameCostTime); assert.equal(costNode.velocity, 0);
         // 비용 표시의 이전·현재 범위가 실제 Renderer dirty에 들어간다.
         renderer.clearDirty(); const costBounds = gump.collection().bounds(costToken); gump.redraw(costToken, false);
         assert.ok(renderer.cameraDirtyEntries().some((entry) => entry.rect.left === costBounds.left && entry.rect.top === costBounds.top));
