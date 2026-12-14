@@ -72,6 +72,21 @@ test('선택한 GameAux 배열은 순서와 중앙 좌표의 원래 비트를 �
     assert.throws(() => parseCppClientGlobals(text.replace('netstorm_client_globals\t3', 'netstorm_client_globals\t2')), /판번호/u);
 });
 
+test('선택한 송신 관측은 현재 헤더·signed 압축과 버퍼 잔여를 보존한다', () => {
+    const gameplay = new ClientGameplayGlobals(), aux = gameplay.gameAux(), random = new ClientRandomGlobals(), tx = aux.squidTransmission;
+    const sp = new ClientSpGlobals(random, () => assert.fail('관측 시 시각 조회')).store();
+    aux.gunProcessHeader[0] = 254; aux.constructionRequestLength = 65535; aux.pathPacketHeader.packetLength = 0xffffffff;
+    tx.compressed.length = 0xffffffff; tx.compress = -1; tx.deletion.sid = 0x87654321; tx.buffer[0] = 1; tx.buffer[2047] = 255;
+    const options = { gameAux: true, gameAuxArrays: true, gameAuxWire: true }, text = dumpCppComparableClientGlobals(gameplay, sp, options), parsed = parseCppClientGlobals(text);
+    assert.deepEqual([parsed.wireHeaderBytes.length, parsed.wireHeaderValues.length, parsed.transmissionHeaders.length, parsed.transmissionState.length, parsed.transmissionBuffer.length], [24, 9, 18, 9, 2048]);
+    assert.deepEqual([parsed.wireHeaderBytes[0], parsed.wireHeaderValues[1], parsed.wireHeaderValues[5], parsed.transmissionHeaders[14], parsed.transmissionState[0], parsed.transmissionState[2], parsed.transmissionBuffer[0], parsed.transmissionBuffer[2047]], [254, 65535, 0xffffffff, 0xffffffff, 0x87654321, 0xffffffff, 1, 255]);
+    assert.equal(dumpCppComparableClientGlobals(gameplay, sp, options), text); assert.equal(sp.initialized, false);
+    assert.throws(() => dumpCppComparableClientGlobals(gameplay, sp, { gameAuxWire: true }), /배열/u);
+    assert.throws(() => parseCppClientGlobals(text.replace('wireHeaderBytes\t254', 'wireHeaderBytes\t256')), /정수 범위/u);
+    assert.throws(() => parseCppClientGlobals(text.replace('wireHeaderValues\t0\t65535', 'wireHeaderValues\t0\t65536')), /헤더 폭/u);
+    tx.compress = NaN; assert.throws(() => dumpCppComparableClientGlobals(gameplay, sp, options), /압축/u);
+});
+
 test('E2259의 세 역할과 두 관측은 같은 실제 요청의 GameAux 원문을 보존한다', () => {
     const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2259/', import.meta.url)));
     assert.equal(input.manifest.gameAux, true); assert.deepEqual(input.clients.map(client => client.role), ['host', 'peer', 'remote']);
@@ -94,6 +109,20 @@ test('E2261의 여섯 실제 요청은 배열 전체와 같은 요청의 GameAux
             const globals = client.clientGlobals[label];
             assert.ok(globals.text.startsWith('netstorm_client_globals\t3\n')); assert.equal(globals.data.gameAux.length, 103);
             assert.deepEqual(['missionSettings', 'worldDecorationTypes', 'manoSpellTypes', 'centralPosition', 'typeUse'].map(name => globals.data[name].length), [7, 4, 3, 2, 256]);
+            assert.equal(globals.data.gameAux[CPP_GAME_AUX_FIELDS.findIndex(field => field.name === 'totalCost')], String(client.snapshots[label].dump.rows.get('totals')[1] >>> 0));
+        }
+    }
+});
+
+test('E2264의 여섯 실제 요청은 헤더와 송신 버퍼 전체를 보존한다', () => {
+    const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2264/', import.meta.url)));
+    assert.equal(input.manifest.gameAuxWire, true); assert.deepEqual(input.clients.map(client => client.role), ['host', 'peer', 'remote']);
+    for (const client of input.clients) { // 각 역할의 자체 SP 최초 입력과 같은 요청만 검사한다.
+        assert.ok(client.spAllocation);
+        for (const label of ['begin', 'settled']) { // 송신 길이 뒤 버퍼도 누락하지 않는다.
+            const globals = client.clientGlobals[label];
+            assert.ok(globals.text.startsWith('netstorm_client_globals\t4\n')); assert.equal(globals.data.gameAux.length, 103);
+            assert.deepEqual(['wireHeaderBytes','wireHeaderValues','transmissionHeaders','transmissionState','transmissionBuffer'].map(name=>globals.data[name].length), [24, 9, 18, 9, 2048]);
             assert.equal(globals.data.gameAux[CPP_GAME_AUX_FIELDS.findIndex(field => field.name === 'totalCost')], String(client.snapshots[label].dump.rows.get('totals')[1] >>> 0));
         }
     }

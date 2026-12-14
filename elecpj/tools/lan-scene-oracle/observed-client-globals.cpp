@@ -24,7 +24,9 @@ std::string DumpClientGlobals(const client::Client& client) {
     const auto& bitmap=gameplay->TerrainBitmaps(); // 기존255BYTE 분류 저장소다.
     const auto& sp=client.SpGlobals()->Store(); // Get 대신 순수 물리 접근자를 쓴다.
     std::ostringstream out; // 게임 저장소와 별도인 출력 버퍼다.
-#ifdef LAN_SCENE_GAME_AUX_ARRAYS
+#ifdef LAN_SCENE_GAME_AUX_WIRE
+    out<<"netstorm_client_globals\t4\n"; // 송신 물리까지 같은 요청에 포함된 실행이다.
+#elif defined(LAN_SCENE_GAME_AUX_ARRAYS)
     out<<"netstorm_client_globals\t3\n"; // 배열 관측도 같은 요청에 포함된 실행이다.
 #elif defined(LAN_SCENE_GAME_AUX)
     out<<"netstorm_client_globals\t2\n"; // 추가 관측이 있는 실행을 기존 판번호와 구별한다.
@@ -48,6 +50,9 @@ std::string DumpClientGlobals(const client::Client& client) {
 #endif
 #ifdef LAN_SCENE_GAME_AUX_ARRAYS
     out<<DumpObservedGameAuxArrays(*gameplay->GameAux()); // 같은 요청에서 실제 배열을 복제 없이 읽는다.
+#endif
+#ifdef LAN_SCENE_GAME_AUX_WIRE
+    out<<DumpObservedGameAuxWire(*gameplay->GameAux()); // 같은 요청에서 송신 직렬화 전역과 전체 버퍼를 읽는다.
 #endif
     return out.str();
 }

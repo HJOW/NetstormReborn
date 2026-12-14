@@ -13,6 +13,7 @@ option(LAN_SCENE_RECORD_STATE_ALLOCATION "빈 State의 실제 현재 할당 입�
 option(LAN_SCENE_RECORD_SP_ALLOCATION "최초 SP의 실제 현재 할당 입력과 초기 물리를 기록" OFF)
 option(LAN_SCENE_RECORD_GAME_AUX "같은 Session 요청에서 실제 GameAux 필드를 읽음" OFF)
 option(LAN_SCENE_RECORD_GAME_AUX_ARRAYS "같은 요청에서 GameAux 배열의 원래 물리를 읽음" OFF)
+option(LAN_SCENE_RECORD_GAME_AUX_WIRE "같은 요청에서 GameAux 송신 헤더와 버퍼를 읽음" OFF)
 option(LAN_SCENE_RECORD_SOCKETS "실제 Winsock 결과/부분 BYTE를 같은 시각/프레임 위치에 기록" OFF)
 set(protocol "${NETSTORM_REPO}/cpppj/src/app/McpServer.cpp")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${protocol}")
@@ -64,6 +65,9 @@ target_link_libraries(lan_scene_oracle PRIVATE netstorm NetstormQuickJs Netstorm
 if(LAN_SCENE_RECORD_GAME_AUX_ARRAYS AND NOT LAN_SCENE_RECORD_GAME_AUX)
     message(FATAL_ERROR "GameAux 배열 관측에는 GameAux 필드 관측이 필요합니다")
 endif()
+if(LAN_SCENE_RECORD_GAME_AUX_WIRE AND NOT LAN_SCENE_RECORD_GAME_AUX_ARRAYS)
+    message(FATAL_ERROR "GameAux 송신 관측에는 같은 요청의 배열 관측이 필요합니다")
+endif()
 if(LAN_SCENE_RECORD_GAME_AUX)
     # 검사 실행본만 같은 장기 owner의 현재 비트를 읽는다.
     target_sources(lan_scene_oracle PRIVATE observed-game-aux.cpp)
@@ -72,6 +76,10 @@ endif()
 if(LAN_SCENE_RECORD_GAME_AUX_ARRAYS)
     # 독립된 선택 관측이므로 기존 판번호2의 기록을 바꾸지 않는다.
     target_compile_definitions(lan_scene_oracle PRIVATE LAN_SCENE_GAME_AUX_ARRAYS)
+endif()
+if(LAN_SCENE_RECORD_GAME_AUX_WIRE)
+    # 독립 선택 관측만 판번호4를 쓰며 기존 자료는 수정하지 않는다.
+    target_compile_definitions(lan_scene_oracle PRIVATE LAN_SCENE_GAME_AUX_WIRE)
 endif()
 if(LAN_SCENE_RECORD_TITLE_CALLERS)
     if(NOT LAN_SCENE_RECORD_TIME OR NOT LAN_SCENE_RECORD_FRAMES)

@@ -21,16 +21,21 @@ const AUX_ARRAY_SCHEMA = Object.freeze([
     ['missionSettings', 7, [0, 4294967295]], ['worldDecorationTypes', 4, [0, 4294967295]],
     ['manoSpellTypes', 3, [0, 4294967295]], ['centralPosition', 2, [0, 4294967295]], ['typeUse', 256, [0, 255]],
 ]);
+// 생성자 헤더와 송신 물리의 행·폭이며 각 필드의 작은 폭은 추가 검사한다.
+const AUX_WIRE_SCHEMA = Object.freeze([
+    ['wireHeaderBytes', 24, [0, 255]], ['wireHeaderValues', 9, [0, 4294967295]],
+    ['transmissionHeaders', 18, [0, 4294967295]], ['transmissionState', 9, [0, 4294967295]], ['transmissionBuffer', 2048, [0, 255]],
+]);
 
 // 판번호·순서·폭·정수 범위를 검사한다. 손상 자료를 정상 배열이나 빈 캐시로 바꾸지 않는다.
 export function parseCppClientGlobals(text) {
     if (typeof text !== 'string' || !text.endsWith('\n') || text.includes('\r')) throw new Error('Client 전역 TSV 줄 형식 오류');
     const rows = text.slice(0, -1).split('\n').map(line => line.split('\t')); // 마지막 LF만 제거해 빈 중간 행도 검증한다.
     const version = rows[0].join('\t'), number = Number(rows[0][1]);
-    if (!['netstorm_client_globals\t1', 'netstorm_client_globals\t2', 'netstorm_client_globals\t3'].includes(version) || rows.length !== SCHEMA.length + 1 + Number(number >= 2) + (number === 3 ? AUX_ARRAY_SCHEMA.length : 0)) throw new Error('Client 전역 TSV 판번호/행 수 오류');
+    if (!['netstorm_client_globals\t1', 'netstorm_client_globals\t2', 'netstorm_client_globals\t3', 'netstorm_client_globals\t4'].includes(version) || rows.length !== SCHEMA.length + 1 + Number(number >= 2) + (number >= 3 ? AUX_ARRAY_SCHEMA.length : 0) + (number === 4 ? AUX_WIRE_SCHEMA.length : 0)) throw new Error('Client 전역 TSV 판번호/행 수 오류');
     const result = {}; // 검증된 독립 숫자 배열만 반환한다.
     // 고정 스키마 순서를 따라 중복·누락·미지 행과 잘못된 폭을 모두 거부한다.
-    for (const [index, [name, width, [minimum, maximum]]] of [...SCHEMA, ...(number === 3 ? AUX_ARRAY_SCHEMA : [])].entries()) {
+    for (const [index, [name, width, [minimum, maximum]]] of [...SCHEMA, ...(number >= 3 ? AUX_ARRAY_SCHEMA : []), ...(number === 4 ? AUX_WIRE_SCHEMA : [])].entries()) {
         const [key, ...values] = rows[index + 1 + Number(number >= 2 && index >= SCHEMA.length)]; // 보조 필드 행 다음에 배열이 온다.
         if (key !== name || (width !== null && values.length !== width)) throw new Error('Client 전역 TSV 행/폭 오류: ' + name);
         if (values.some(value => !/^(?:0|-?[1-9][0-9]*)$/u.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < minimum || Number(value) > maximum)) throw new Error('Client 전역 TSV 정수 범위 오류: ' + name);
@@ -49,6 +54,10 @@ export function parseCppClientGlobals(text) {
         }
         result.gameAux = values;
     }
+    if (number === 4) { // 각 생성자와 Form의 BYTE·WORD·DWORD 길이를 원래 폭으로 검사한다.
+        if ([1, 2, 8].some(index => result.wireHeaderValues[index] > 65535) || [3, 4, 6, 7].some(index => result.wireHeaderValues[index] > 255)) throw new Error('Client 송신 헤더 폭 오류');
+        if (result.transmissionHeaders.some((value, index) => index % 3 !== 2 ? value > 255 : index !== 14 && value > 65535)) throw new Error('Client 전송 헤더 폭 오류');
+    }
     return result;
 }
 
@@ -63,12 +72,13 @@ function gameAuxBits(aux, field) {
 }
 
 // 같은 실제 Client 전역을 조회한다. SP Get·난수·시각·캐시 생성기는 호출하지 않는다.
-export function dumpCppComparableClientGlobals(gameplay, sp, { gameAux = false, gameAuxArrays = false } = {}) {
+export function dumpCppComparableClientGlobals(gameplay, sp, { gameAux = false, gameAuxArrays = false, gameAuxWire = false } = {}) {
     if (!(gameplay instanceof ClientGameplayGlobals) || !(sp instanceof ScrambledSpStore)) throw new TypeError('실제 Client 지형/SP 소유자 누락');
     if (gameAuxArrays && !gameAux) throw new TypeError('배열 관측에는 같은 GameAux 필드가 필요하다');
+    if (gameAuxWire && !gameAuxArrays) throw new TypeError('송신 관측에는 같은 GameAux 배열이 필요하다');
     const stamp = gameplay.terrainStamp(), bitmap = gameplay.terrainBitmaps(); // 생성자에서 확보한 같은 장기 객체다.
     const rows = [
-        ['netstorm_client_globals', gameAuxArrays ? 3 : gameAux ? 2 : 1],
+        ['netstorm_client_globals', gameAuxWire ? 4 : gameAuxArrays ? 3 : gameAux ? 2 : 1],
         ['terrainStamp', stamp.islandType, stamp.edgeType, stamp.fringeType, stamp.noRegion, stamp.fringePrefixFlags],
         ['terrainVariants', stamp.variants === null ? 0 : 1, ...(stamp.variants ?? [])],
         ['terrainBitmap', bitmap.initialized, bitmap.fringeType],
@@ -81,6 +91,14 @@ export function dumpCppComparableClientGlobals(gameplay, sp, { gameAux = false, 
     if (gameAuxArrays) { // 같은 장기 객체의 실제 배열을 전체 읽고 부동소수는 저장 비트 그대로 출력한다.
         const aux = gameplay.gameAux(), central = aux.centralPosition(), bits = new DataView(central.buffer, central.byteOffset, central.byteLength);
         rows.push(['missionSettings', ...aux.missionSettings()], ['worldDecorationTypes', ...aux.worldDecorationTypes], ['manoSpellTypes', ...aux.manoSpellTypes], ['centralPosition', bits.getUint32(0, true), bits.getUint32(4, true)], ['typeUse', ...aux.typeUse()]);
+    }
+    if (gameAuxWire) { // 같은 장기 헤더·압축·삭제 상태와 반환 크기 뒤까지 전송 버퍼를 읽는다.
+        const aux=gameplay.gameAux(), tx=aux.squidTransmission, path=aux.pathPacketHeader, battle=aux.battleStartPeerHeader();
+        if (!Number.isInteger(tx.compress) || tx.compress < -0x80000000 || tx.compress > 0x7fffffff) throw new RangeError('Client 전송 압축 signed DWORD 오류');
+        const headers=[aux.gunProcessHeader,aux.flyerProcessHeader,aux.sunAviaryHeader,aux.windAviaryHeader,aux.rainAviaryHeader,aux.bombTimerHeader,aux.daisProcessHeader,aux.constructionHeader,aux.rotateAnimationHeader,aux.fireAnimationHeader,aux.constructionRequestHeader,aux.packet0cHeader()];
+        const triples=[tx.forms.dependency,tx.forms.content,tx.forms.deletion,tx.update,tx.compressed,tx.sharedRegular];
+        rows.push(['wireHeaderBytes',...headers.flatMap(header=>[...header])], ['wireHeaderValues',aux.bombTimerInitialLength,aux.constructionRequestLength,aux.packet0cInitialLength,path.packetId,path.packetFlags,path.packetLength,battle.message,battle.protocol,battle.length],
+            ['transmissionHeaders',...triples.flatMap(header=>[header.message,header.protocol,header.length])], ['transmissionState',tx.deletion.sid,tx.deletion.token,tx.compress>>>0,tx.clientSidAllowed,tx.sameOwnerEnabled,tx.lastOwner,tx.compressedCount,tx.compressedBytes,tx.syncTarget], ['transmissionBuffer',...tx.buffer]);
     }
     const text = rows.map(row => row.join('\t')).join('\n') + '\n'; // C++ 관측기와 같은 십진 TSV다.
     parseCppClientGlobals(text); // 잘못된 JS 상태를 비교 가능한 정상 덤프로 발행하지 않는다.

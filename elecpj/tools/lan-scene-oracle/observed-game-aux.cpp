@@ -128,4 +128,27 @@ std::string DumpObservedGameAuxArrays(o::RawGameAuxState& aux) {
     for (const auto value : aux.TypeUse()) out<<'\t'<<+value; // NUL 뒤를 생략하지 않고 256BYTE를 모두 보존한다.
     out<<'\n'; return out.str();
 }
+// 각 생성자와 공통 전송이 실제로 보유한 헤더·길이·상태 및 버퍼 전체를 읽는다.
+std::string DumpObservedGameAuxWire(o::RawGameAuxState& aux) {
+    std::ostringstream out; out<<"wireHeaderBytes";
+    // 각 헤더의 현재 두 BYTE를 실제 생성자 순서로 보존한다.
+    const auto appendBytes=[&](const auto& bytes) { for (const auto value : bytes) out<<'\t'<<+value; };
+    appendBytes(aux.GunProcessHeader()); appendBytes(aux.FlyerProcessHeader()); appendBytes(aux.SunAviaryHeader());
+    appendBytes(aux.WindAviaryHeader()); appendBytes(aux.RainAviaryHeader()); appendBytes(aux.BombTimerHeader());
+    appendBytes(aux.DaisProcessHeader()); appendBytes(aux.ConstructionHeader()); appendBytes(aux.RotateAnimationHeader());
+    appendBytes(aux.FireAnimationHeader()); appendBytes(aux.ConstructionRequestHeader()); appendBytes(aux.Packet0cHeader());
+    const auto& path=aux.PathPacketHeader(); const auto& battle=aux.BattleStartPeerHeader();
+    out<<"\nwireHeaderValues\t"<<aux.BombTimerInitialLength()<<'\t'<<aux.ConstructionRequestLength()<<'\t'<<aux.Packet0cInitialLength()
+       <<'\t'<<+path.packetId<<'\t'<<+path.packetFlags<<'\t'<<path.packetLength<<'\t'<<+battle.message<<'\t'<<+battle.protocol<<'\t'<<battle.length;
+    auto& tx=aux.SquidTransmission(); out<<"\ntransmissionHeaders";
+    // 서로 다른 선언 길이를 반환 패킷 크기로 대체하지 않는다.
+    const auto appendHeader=[&](const auto& header) { out<<'\t'<<+header.message<<'\t'<<+header.protocol<<'\t'<<header.length; };
+    appendHeader(tx.forms.dependency); appendHeader(tx.forms.content); appendHeader(tx.forms.deletion);
+    appendHeader(tx.update); appendHeader(tx.compressed); appendHeader(tx.sharedRegular);
+    out<<"\ntransmissionState\t"<<tx.deletion.sid<<'\t'<<tx.deletion.token<<'\t'<<static_cast<std::uint32_t>(tx.compress)
+       <<'\t'<<tx.clientSidAllowed<<'\t'<<tx.sameOwnerEnabled<<'\t'<<tx.lastOwner<<'\t'<<tx.compressedCount<<'\t'<<tx.compressedBytes<<'\t'<<tx.syncTarget;
+    out<<"\ntransmissionBuffer";
+    for (const auto value : tx.buffer) out<<'\t'<<+value; // 최종 송신 길이 뒤의 잔여 바이트도 숨기지 않는다.
+    out<<'\n'; return out.str();
+}
 }
