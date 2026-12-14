@@ -24,6 +24,75 @@ namespace Netstorm.Client.Tests;
 [Collection("ErrorLogSerial")]
 public sealed class HostMissionTransitionTests
 {
+    /// <summary>세 비행 시설이 포함된 실제 요새도 적재 후처리의 재등록·프로세스 생성까지 진행한다.</summary>
+    [Theory]
+    [InlineData("tutorial5")]
+    [InlineData("bc5walkers76")]
+    [InlineData("bc8fury76")]
+    public void FortFacilitiesUseActualInstalledPostPop(string mission)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, [mission, "Player", null])!;
+        // 별도 미복원 Crab 등의 경계와 구별해 이미 설치된 생산 시설·풍선의 미배치만 거부한다.
+        Assert.DoesNotContain(session.FortPopSkips, entry => entry.Contains("type=89 ") || entry.Contains("type=122 ")
+            || entry.Contains("type=123 ") || entry.Contains("type=124 ") || entry.Contains("type=111 ")
+            || entry.Contains("type=141 ") || entry.Contains("type=146 "));
+    }
+
+    /// <summary>실제 직접 미션 적재가 기존 파생 몸체를 사용하고 등록한 자식도 가상 삭제로 반납한다.</summary>
+    [Fact]
+    public void DissolvedAllianceFortPlacesAllFiftyPreviouslySkippedAssets()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["dissolvedalliance", "Player", null])!;
+        Assert.Empty(session.FortPopSkips);
+        // 적재된 포탑의 실제 주그림·추가 그림을 연소/파편 캡처에도 같은 몸체로 전달한다.
+        var burning = (HostMissionBurning)typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        // 원인 조사에서 미배치였던 실제 출하 요새의 열한 TYPE·50개를 적재 직후 확인한다.
+        var expected = new Dictionary<byte, int> { [71] = 11, [75] = 2, [76] = 4, [77] = 11,
+            [128] = 1, [131] = 5, [140] = 2, [142] = 5, [133] = 6, [135] = 1, [112] = 2 };
+        var parents = new List<int>();
+        // 같은 실제 풀에서 free/void 상태와 원래 좌표·buried 두 예약을 읽는다.
+        foreach (var entry in expected)
+        {
+            int[] slots = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+                .Where(sid => (session.Pool.Slot(sid)[11] & RawSidPool.FreeBit) == 0 && session.Pool.Slot(sid)[10] == entry.Key).ToArray();
+            Assert.Equal(entry.Value, slots.Length);
+            foreach (int sid in slots)
+            {
+                ReadOnlySpan<byte> raw = session.Pool.Slot(sid); Assert.Equal(0, raw[11] & RawSidPool.VoidBit);
+                Assert.True(BinaryPrimitives.ReadSingleLittleEndian(raw[14..]) > 0);
+                Assert.True(BinaryPrimitives.ReadSingleLittleEndian(raw[18..]) > 0);
+                if (entry.Key is 71 or 131)
+                {
+                    ConstructionVisualImage image = burning.Capture.Capture(sid);
+                    Assert.Contains(image.Pixels, pixel => pixel != 255);
+                }
+                if (entry.Key == 112)
+                {
+                    Assert.Equal(0f, Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(sid, 0)).Payload());
+                    Assert.Equal(.01f, Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(sid, 1)).Payload());
+                    parents.Add(sid);
+                }
+                if (entry.Key == 131) parents.Add(sid);
+            }
+        }
+        Assert.Equal(50, expected.Values.Sum());
+        // 파편 캡처도 실제 표시 장치의 현재 카메라·viewport를 빌리도록 첫 표시 위치를 준비한다.
+        burning.BindCurrentView(new(80, 30, 1024, 672));
+        // 적재로 새로 등록된 총·buried의 자식을 실제 가상 삭제가 모두 회수해야 한다.
+        foreach (int sid in parents)
+        {
+            session.DestroyWorldObject(sid, 0);
+            Assert.NotEqual(0, session.Pool.Slot(sid)[11] & RawSidPool.FreeBit);
+            Assert.Null(session.PlayerProcesses.FindEvent(sid, 0)); Assert.Null(session.PlayerProcesses.FindEvent(sid, 1));
+        }
+    }
+
     /// <summary>실제 Game의 메뉴 입력·문자열 고리·설정·자산을 빌려 미션 전환 소비를 묶는다.</summary>
     private sealed class TransitionScene : IDisposable
     {

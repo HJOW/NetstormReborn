@@ -67,6 +67,11 @@ public sealed class HostMissionBurning : IDisposable
         var factory = new RawFactoryDraw(session.Pool, session.WorldFrames);
         var bridge = new RawBridgeDraw(session.Pool, () => session.Gameplay.BridgeLifeNumbers.Value);
         var database = new Netstorm.Client.Display.ShapeDatabase(shp);
+        // 연소도 화면 표시와 같은 실제 가상 프레임 조회를 사용한다.
+        var virtualFrames = new SpriteVirtualFrames(session.Pool, definitions, session.WorldFrames);
+        // 정상 생성자의 TYPE/VT 쌍만 새 가상 캡처에 허용하며 손상된 타입 치환은 거부한다.
+        bool MatchesCaptureConstructor(ReadOnlySpan<byte> raw) => raw[10] < types.Count
+            && OriginalConstructors.Recipe(types[raw[10]].ConstructorAddress)?.Vtable == System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(raw);
         var captureState = new ShapeToBufferState
         {
             AddTypeHotspot = true, CurrentOwnerTypeMaps = () => ownerTables.Tokens,
@@ -81,7 +86,16 @@ public sealed class HostMissionBurning : IDisposable
                 ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
                 if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(raw) == RawBridgeDraw.Vtable) return bridge.MainFrame(sid);
                 if (factory.Handles(sid)) return factory.MainFrame(sid);
-                if (!RawPlainUnitCapture.Matches(raw) && !RawPlainBuildingCapture.Matches(raw)) throw new InvalidOperationException("연소 다른 파생의 실제 주그림 캡처 미연결(R5)");
+                if (!RawPlainUnitCapture.Matches(raw) && !RawPlainBuildingCapture.Matches(raw))
+                {
+                    if (!MatchesCaptureConstructor(raw)) throw new InvalidOperationException("연소 다른 파생의 실제 주그림 TYPE/VT 불일치");
+                    // 빈 추가 그림은 독립 검증된 plain 지원표만 허용하고 다른 TYPE로 일반화하지 않는다.
+                    uint additionalAddress = SpriteVtableLookup.Read(session.Pool, sid).Additional;
+                    if (additionalAddress == 0x0041c100) throw new InvalidOperationException("연소 다른 파생의 실제 주그림 미연결");
+                    // 다이스의 기본 캡처는 비어 있고 확인된 추가 그림만 그리는 원문 경로다.
+                    if (additionalAddress == 0x004484b0) return -1;
+                    return virtualFrames.Read(sid);
+                }
                 return definitions[raw[10] - 70].SpecialFrames.BaseFrame;
             },
             Additional = (sid, image, x, y) =>
@@ -98,7 +112,18 @@ public sealed class HostMissionBurning : IDisposable
                     return;
                 }
                 ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
-                if (!RawPlainUnitCapture.Matches(raw) && !RawPlainBuildingCapture.Matches(raw)) throw new InvalidOperationException("연소 다른 파생의 실제 추가그림 캡처 미연결(R5)");
+                if (!RawPlainUnitCapture.Matches(raw) && !RawPlainBuildingCapture.Matches(raw))
+                {
+                    if (!MatchesCaptureConstructor(raw)) throw new InvalidOperationException("연소 다른 파생의 실제 추가그림 TYPE/VT 불일치");
+                    // 확인된 +a4의 동일 본체를 캡처 버퍼에 그리며 미복원·추상 경계를 일반 그림으로 대신하지 않는다.
+                    var additional = new SpriteVirtualAdditional(session.Pool, session.WorldFrames, request =>
+                    {
+                        if (request.Mode != SpriteShapeMode.Plain) throw new InvalidOperationException("연소 파생 캡처의 추상 색상 미연결");
+                        VfxDraw.DrawShape(image.Pixels, image.Width, image.Height, database, checked((int)request.Type) - 70,
+                            checked((int)request.Frame), request.Position.X, request.Position.Y, new(0, 0, image.Width - 1, image.Height - 1));
+                    }, types: types, definitions: definitions, localOwner: () => unchecked((uint)session.MissionPlayer.BattleOwner), shapes: shapes);
+                    additional.Draw(sid, new(x, y));
+                }
                 // 원문이 명시한 유닛/건물의+a4=41c100은 인자를 읽지 않는 빈ret8이다.
             },
         };

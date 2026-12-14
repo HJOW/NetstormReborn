@@ -1,0 +1,2928 @@
+{
+  "unit": "2.152",
+  "task": "DN-FORTPOP-1",
+  "routes": {
+    "tutorial1": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 843,
+      "dn_slots": 838,
+      "common_slots": 838,
+      "cpp_only": 5,
+      "dn_only": 0,
+      "type_equal": 838,
+      "owner_equal": 838,
+      "frame_equal": 768,
+      "slot_equal": 761,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          33,
+          32,
+          63,
+          61,
+          694
+        ]
+      ],
+      "cpp_random": [
+        "4288219168",
+        "296677442"
+      ],
+      "dn_random": [
+        "1713634252",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "tutorial2": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 838,
+      "dn_slots": 835,
+      "common_slots": 835,
+      "cpp_only": 3,
+      "dn_only": 0,
+      "type_equal": 835,
+      "owner_equal": 835,
+      "frame_equal": 764,
+      "slot_equal": 758,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          33,
+          32,
+          63,
+          61,
+          694
+        ]
+      ],
+      "cpp_random": [
+        "436991967",
+        "296677442"
+      ],
+      "dn_random": [
+        "3874891851",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "tutorial3": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 1882,
+      "dn_slots": 1877,
+      "common_slots": 1874,
+      "cpp_only": 8,
+      "dn_only": 3,
+      "type_equal": 1874,
+      "owner_equal": 1075,
+      "frame_equal": 861,
+      "slot_equal": 854,
+      "graph_equal": 254,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          98,
+          128,
+          143,
+          157,
+          798
+        ],
+        [
+          112,
+          80,
+          143,
+          111,
+          718
+        ]
+      ],
+      "cpp_random": [
+        "3137395543",
+        "296677442"
+      ],
+      "dn_random": [
+        "2873982528",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "tutorial4": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2032,
+      "dn_slots": 2018,
+      "common_slots": 2015,
+      "cpp_only": 17,
+      "dn_only": 3,
+      "type_equal": 1991,
+      "owner_equal": 1105,
+      "frame_equal": 842,
+      "slot_equal": 809,
+      "graph_equal": 254,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          96,
+          128,
+          143,
+          159,
+          902
+        ],
+        [
+          113,
+          64,
+          143,
+          94,
+          718
+        ]
+      ],
+      "cpp_random": [
+        "3243745027",
+        "296677442"
+      ],
+      "dn_random": [
+        "4229022976",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "tutorial5": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2745,
+      "dn_slots": 2722,
+      "common_slots": 2722,
+      "cpp_only": 23,
+      "dn_only": 0,
+      "type_equal": 2709,
+      "owner_equal": 2716,
+      "frame_equal": 2432,
+      "slot_equal": 2382,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          112,
+          114,
+          159,
+          159,
+          1637
+        ],
+        [
+          116,
+          64,
+          142,
+          94,
+          604
+        ]
+      ],
+      "cpp_random": [
+        "1737817255",
+        "296677442"
+      ],
+      "dn_random": [
+        "3242069428",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "tutorial6": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2366,
+      "dn_slots": 2349,
+      "common_slots": 2339,
+      "cpp_only": 27,
+      "dn_only": 10,
+      "type_equal": 2223,
+      "owner_equal": 2318,
+      "frame_equal": 1963,
+      "slot_equal": 1823,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          96,
+          49,
+          126,
+          79,
+          688
+        ],
+        [
+          128,
+          82,
+          175,
+          127,
+          1014
+        ]
+      ],
+      "cpp_random": [
+        "1947089027",
+        "296677442"
+      ],
+      "dn_random": [
+        "2001391640",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "bc1menu76": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 952,
+      "dn_slots": 956,
+      "common_slots": 941,
+      "cpp_only": 11,
+      "dn_only": 15,
+      "type_equal": 866,
+      "owner_equal": 895,
+      "frame_equal": 794,
+      "slot_equal": 657,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          115,
+          112,
+          143,
+          141,
+          615
+        ]
+      ],
+      "cpp_random": [
+        "4157751204",
+        "296677442"
+      ],
+      "dn_random": [
+        "1582527300",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "bc2bridging76": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 4232,
+      "dn_slots": 4219,
+      "common_slots": 4219,
+      "cpp_only": 13,
+      "dn_only": 0,
+      "type_equal": 4210,
+      "owner_equal": 4213,
+      "frame_equal": 3652,
+      "slot_equal": 3602,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          51,
+          115,
+          175,
+          175,
+          1919
+        ],
+        [
+          96,
+          208,
+          143,
+          236,
+          817
+        ],
+        [
+          113,
+          16,
+          141,
+          46,
+          692
+        ]
+      ],
+      "cpp_random": [
+        "3789527031",
+        "296677442"
+      ],
+      "dn_random": [
+        "4202413363",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "bc3acid_bar76": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 3133,
+      "dn_slots": 3115,
+      "common_slots": 3115,
+      "cpp_only": 18,
+      "dn_only": 0,
+      "type_equal": 3008,
+      "owner_equal": 3046,
+      "frame_equal": 2603,
+      "slot_equal": 2503,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          112,
+          81,
+          159,
+          127,
+          953
+        ],
+        [
+          113,
+          192,
+          158,
+          223,
+          827
+        ]
+      ],
+      "cpp_random": [
+        "3971960176",
+        "296677442"
+      ],
+      "dn_random": [
+        "693178395",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "bc4bow_rush76": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 3376,
+      "dn_slots": 3383,
+      "common_slots": 3375,
+      "cpp_only": 1,
+      "dn_only": 8,
+      "type_equal": 3322,
+      "owner_equal": 3370,
+      "frame_equal": 2879,
+      "slot_equal": 2771,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          49,
+          193,
+          92,
+          207,
+          409
+        ],
+        [
+          96,
+          160,
+          143,
+          191,
+          883
+        ],
+        [
+          98,
+          97,
+          142,
+          127,
+          577
+        ],
+        [
+          144,
+          193,
+          190,
+          223,
+          610
+        ]
+      ],
+      "cpp_random": [
+        "4153885456",
+        "296677442"
+      ],
+      "dn_random": [
+        "176699028",
+        "296677442"
+      ],
+      "unplaced_assets": {
+        "156": 3
+      },
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "bc5walkers76": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2358,
+      "dn_slots": 2280,
+      "common_slots": 2280,
+      "cpp_only": 78,
+      "dn_only": 0,
+      "type_equal": 2123,
+      "owner_equal": 2205,
+      "frame_equal": 1770,
+      "slot_equal": 1697,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          98,
+          81,
+          141,
+          127,
+          983
+        ],
+        [
+          114,
+          176,
+          141,
+          207,
+          583
+        ]
+      ],
+      "cpp_random": [
+        "750480704",
+        "296677442"
+      ],
+      "dn_random": [
+        "3759431736",
+        "296677442"
+      ],
+      "unplaced_assets": {
+        "156": 1
+      },
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "bc6mows76": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 7340,
+      "dn_slots": 7362,
+      "common_slots": 7331,
+      "cpp_only": 9,
+      "dn_only": 31,
+      "type_equal": 7105,
+      "owner_equal": 7190,
+      "frame_equal": 5954,
+      "slot_equal": 5629,
+      "graph_equal": 253,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          16,
+          128,
+          62,
+          157,
+          759
+        ],
+        [
+          80,
+          128,
+          127,
+          159,
+          825
+        ],
+        [
+          96,
+          208,
+          141,
+          222,
+          495
+        ],
+        [
+          97,
+          32,
+          141,
+          79,
+          1656
+        ],
+        [
+          129,
+          128,
+          175,
+          159,
+          913
+        ],
+        [
+          192,
+          128,
+          239,
+          158,
+          653
+        ]
+      ],
+      "cpp_random": [
+        "3604046096",
+        "296677442"
+      ],
+      "dn_random": [
+        "2885459020",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "bc7sun_bars76": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 5899,
+      "dn_slots": 5979,
+      "common_slots": 5899,
+      "cpp_only": 0,
+      "dn_only": 80,
+      "type_equal": 5890,
+      "owner_equal": 5891,
+      "frame_equal": 5298,
+      "slot_equal": 5217,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          32,
+          112,
+          79,
+          157,
+          1172
+        ],
+        [
+          113,
+          112,
+          159,
+          156,
+          1642
+        ],
+        [
+          116,
+          48,
+          159,
+          78,
+          876
+        ],
+        [
+          128,
+          192,
+          158,
+          223,
+          613
+        ],
+        [
+          192,
+          128,
+          222,
+          159,
+          613
+        ]
+      ],
+      "cpp_random": [
+        "4257888232",
+        "296677442"
+      ],
+      "dn_random": [
+        "2541357551",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "bc8fury76": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 6509,
+      "dn_slots": 6539,
+      "common_slots": 6508,
+      "cpp_only": 1,
+      "dn_only": 31,
+      "type_equal": 6499,
+      "owner_equal": 6500,
+      "frame_equal": 5880,
+      "slot_equal": 5778,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          50,
+          144,
+          95,
+          191,
+          1055
+        ],
+        [
+          64,
+          96,
+          110,
+          127,
+          898
+        ],
+        [
+          113,
+          192,
+          143,
+          220,
+          635
+        ],
+        [
+          128,
+          80,
+          174,
+          111,
+          898
+        ],
+        [
+          176,
+          146,
+          220,
+          191,
+          1500
+        ]
+      ],
+      "cpp_random": [
+        "3891290796",
+        "296677442"
+      ],
+      "dn_random": [
+        "1421320499",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "bc9ssun_bars76": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 3973,
+      "dn_slots": 3947,
+      "common_slots": 3947,
+      "cpp_only": 26,
+      "dn_only": 0,
+      "type_equal": 3624,
+      "owner_equal": 3827,
+      "frame_equal": 2971,
+      "slot_equal": 2746,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          52,
+          128,
+          95,
+          158,
+          876
+        ],
+        [
+          179,
+          112,
+          223,
+          159,
+          1649
+        ]
+      ],
+      "cpp_random": [
+        "3595312415",
+        "296677442"
+      ],
+      "dn_random": [
+        "370954167",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "thewarbegins": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 1941,
+      "dn_slots": 1922,
+      "common_slots": 1922,
+      "cpp_only": 19,
+      "dn_only": 0,
+      "type_equal": 1843,
+      "owner_equal": 1885,
+      "frame_equal": 1547,
+      "slot_equal": 1475,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          80,
+          97,
+          125,
+          143,
+          853
+        ],
+        [
+          128,
+          112,
+          158,
+          142,
+          500
+        ]
+      ],
+      "cpp_random": [
+        "440667292",
+        "296677442"
+      ],
+      "dn_random": [
+        "649004119",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "masterofwhirligigs": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 1807,
+      "dn_slots": 1797,
+      "common_slots": 1797,
+      "cpp_only": 10,
+      "dn_only": 0,
+      "type_equal": 1794,
+      "owner_equal": 1795,
+      "frame_equal": 1594,
+      "slot_equal": 1573,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          32,
+          33,
+          63,
+          63,
+          678
+        ],
+        [
+          33,
+          96,
+          79,
+          124,
+          675
+        ]
+      ],
+      "cpp_random": [
+        "601525907",
+        "296677442"
+      ],
+      "dn_random": [
+        "2108336152",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "savetheisland": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2926,
+      "dn_slots": 2874,
+      "common_slots": 2873,
+      "cpp_only": 53,
+      "dn_only": 1,
+      "type_equal": 2671,
+      "owner_equal": 2753,
+      "frame_equal": 2286,
+      "slot_equal": 2029,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          80,
+          80,
+          125,
+          127,
+          1261
+        ],
+        [
+          161,
+          96,
+          190,
+          124,
+          628
+        ]
+      ],
+      "cpp_random": [
+        "4257890891",
+        "296677442"
+      ],
+      "dn_random": [
+        "2900528876",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "fragilefortune": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2945,
+      "dn_slots": 2910,
+      "common_slots": 2900,
+      "cpp_only": 45,
+      "dn_only": 10,
+      "type_equal": 2575,
+      "owner_equal": 2818,
+      "frame_equal": 2125,
+      "slot_equal": 1920,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          81,
+          96,
+          111,
+          127,
+          479
+        ],
+        [
+          129,
+          96,
+          175,
+          142,
+          1284
+        ]
+      ],
+      "cpp_random": [
+        "3538576467",
+        "296677442"
+      ],
+      "dn_random": [
+        "2471732503",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "thunderingpower": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2490,
+      "dn_slots": 2505,
+      "common_slots": 2487,
+      "cpp_only": 3,
+      "dn_only": 18,
+      "type_equal": 2483,
+      "owner_equal": 2485,
+      "frame_equal": 2196,
+      "slot_equal": 2159,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          96,
+          97,
+          143,
+          126,
+          759
+        ],
+        [
+          97,
+          112,
+          143,
+          156,
+          1090
+        ]
+      ],
+      "cpp_random": [
+        "1171643899",
+        "296677442"
+      ],
+      "dn_random": [
+        "137704504",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "dissolvedalliance": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 3471,
+      "dn_slots": 3416,
+      "common_slots": 3416,
+      "cpp_only": 55,
+      "dn_only": 0,
+      "type_equal": 3144,
+      "owner_equal": 3211,
+      "frame_equal": 2663,
+      "slot_equal": 2494,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          64,
+          113,
+          109,
+          142,
+          808
+        ],
+        [
+          112,
+          112,
+          143,
+          143,
+          547
+        ],
+        [
+          160,
+          96,
+          205,
+          143,
+          1029
+        ]
+      ],
+      "cpp_random": [
+        "118480448",
+        "296677442"
+      ],
+      "dn_random": [
+        "2086468076",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "thenoose": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2814,
+      "dn_slots": 2813,
+      "common_slots": 2810,
+      "cpp_only": 4,
+      "dn_only": 3,
+      "type_equal": 2507,
+      "owner_equal": 2706,
+      "frame_equal": 1811,
+      "slot_equal": 1607,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          96,
+          113,
+          127,
+          142,
+          642
+        ],
+        [
+          144,
+          112,
+          190,
+          143,
+          851
+        ]
+      ],
+      "cpp_random": [
+        "630873959",
+        "296677442"
+      ],
+      "dn_random": [
+        "636457383",
+        "296677442"
+      ],
+      "unplaced_assets": {
+        "156": 3
+      },
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "rainvsrain": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2024,
+      "dn_slots": 2008,
+      "common_slots": 2008,
+      "cpp_only": 16,
+      "dn_only": 0,
+      "type_equal": 2003,
+      "owner_equal": 2006,
+      "frame_equal": 1787,
+      "slot_equal": 1739,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          65,
+          112,
+          111,
+          143,
+          817
+        ],
+        [
+          144,
+          113,
+          174,
+          143,
+          679
+        ]
+      ],
+      "cpp_random": [
+        "3358244615",
+        "296677442"
+      ],
+      "dn_random": [
+        "3610816388",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "runforit": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2144,
+      "dn_slots": 2154,
+      "common_slots": 2140,
+      "cpp_only": 4,
+      "dn_only": 14,
+      "type_equal": 2137,
+      "owner_equal": 2138,
+      "frame_equal": 1925,
+      "slot_equal": 1896,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          66,
+          112,
+          111,
+          141,
+          882
+        ],
+        [
+          128,
+          80,
+          158,
+          111,
+          675
+        ]
+      ],
+      "cpp_random": [
+        "1331683068",
+        "296677442"
+      ],
+      "dn_random": [
+        "4200277172",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "guardmyback": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 3792,
+      "dn_slots": 3769,
+      "common_slots": 3768,
+      "cpp_only": 24,
+      "dn_only": 1,
+      "type_equal": 3598,
+      "owner_equal": 3698,
+      "frame_equal": 3010,
+      "slot_equal": 2681,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          112,
+          112,
+          157,
+          143,
+          665
+        ],
+        [
+          113,
+          96,
+          157,
+          111,
+          532
+        ],
+        [
+          114,
+          160,
+          158,
+          191,
+          608
+        ],
+        [
+          128,
+          48,
+          159,
+          79,
+          681
+        ]
+      ],
+      "cpp_random": [
+        "3107759176",
+        "296677442"
+      ],
+      "dn_random": [
+        "1645013160",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "surrounded": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 6420,
+      "dn_slots": 6408,
+      "common_slots": 6408,
+      "cpp_only": 12,
+      "dn_only": 0,
+      "type_equal": 6400,
+      "owner_equal": 6401,
+      "frame_equal": 5689,
+      "slot_equal": 5629,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          48,
+          97,
+          95,
+          143,
+          961
+        ],
+        [
+          96,
+          161,
+          143,
+          191,
+          868
+        ],
+        [
+          112,
+          64,
+          159,
+          107,
+          924
+        ],
+        [
+          113,
+          112,
+          143,
+          142,
+          701
+        ],
+        [
+          160,
+          112,
+          203,
+          159,
+          1434
+        ]
+      ],
+      "cpp_random": [
+        "65182096",
+        "296677442"
+      ],
+      "dn_random": [
+        "672338744",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "breakingthrough": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 3340,
+      "dn_slots": 3324,
+      "common_slots": 3324,
+      "cpp_only": 16,
+      "dn_only": 0,
+      "type_equal": 3044,
+      "owner_equal": 3223,
+      "frame_equal": 2633,
+      "slot_equal": 2452,
+      "graph_equal": 254,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          80,
+          113,
+          111,
+          143,
+          678
+        ],
+        [
+          144,
+          96,
+          189,
+          143,
+          1666
+        ]
+      ],
+      "cpp_random": [
+        "2168405027",
+        "296677442"
+      ],
+      "dn_random": [
+        "1898551828",
+        "296677442"
+      ],
+      "unplaced_assets": {
+        "165": 1
+      },
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "totherescue": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 4420,
+      "dn_slots": 4387,
+      "common_slots": 4380,
+      "cpp_only": 40,
+      "dn_only": 7,
+      "type_equal": 4038,
+      "owner_equal": 4140,
+      "frame_equal": 3396,
+      "slot_equal": 3135,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          80,
+          81,
+          110,
+          110,
+          675
+        ],
+        [
+          98,
+          128,
+          127,
+          157,
+          470
+        ],
+        [
+          129,
+          80,
+          175,
+          127,
+          880
+        ],
+        [
+          145,
+          144,
+          191,
+          169,
+          839
+        ]
+      ],
+      "cpp_random": [
+        "568878520",
+        "296677442"
+      ],
+      "dn_random": [
+        "1958131075",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "vicious": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621368757626234470,
+        "game_seconds": 9.2
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2156,
+      "dn_slots": 2145,
+      "common_slots": 2145,
+      "cpp_only": 11,
+      "dn_only": 0,
+      "type_equal": 2143,
+      "owner_equal": 2144,
+      "frame_equal": 1901,
+      "slot_equal": 1884,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          98,
+          128,
+          127,
+          158,
+          614
+        ],
+        [
+          128,
+          96,
+          175,
+          123,
+          894
+        ]
+      ],
+      "cpp_random": [
+        "2615156328",
+        "296677442"
+      ],
+      "dn_random": [
+        "1766358719",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "enemyterritory": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 6317,
+      "dn_slots": 6304,
+      "common_slots": 6299,
+      "cpp_only": 18,
+      "dn_only": 5,
+      "type_equal": 6286,
+      "owner_equal": 6291,
+      "frame_equal": 5607,
+      "slot_equal": 5472,
+      "graph_equal": 254,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          17,
+          128,
+          62,
+          143,
+          537
+        ],
+        [
+          65,
+          112,
+          111,
+          156,
+          986
+        ],
+        [
+          112,
+          192,
+          143,
+          223,
+          707
+        ],
+        [
+          128,
+          33,
+          158,
+          63,
+          490
+        ],
+        [
+          130,
+          112,
+          175,
+          158,
+          1432
+        ],
+        [
+          177,
+          128,
+          222,
+          143,
+          537
+        ]
+      ],
+      "cpp_random": [
+        "2695518911",
+        "296677442"
+      ],
+      "dn_random": [
+        "176642452",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "finalconfrontation": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622156887561024307,
+        "game_seconds": 10.6
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 5243,
+      "dn_slots": 5217,
+      "common_slots": 5186,
+      "cpp_only": 57,
+      "dn_only": 31,
+      "type_equal": 4768,
+      "owner_equal": 4785,
+      "frame_equal": 3912,
+      "slot_equal": 3634,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          67,
+          80,
+          94,
+          109,
+          577
+        ],
+        [
+          97,
+          128,
+          143,
+          159,
+          707
+        ],
+        [
+          98,
+          48,
+          127,
+          77,
+          470
+        ],
+        [
+          144,
+          177,
+          221,
+          223,
+          1579
+        ]
+      ],
+      "cpp_random": [
+        "1742647599",
+        "296677442"
+      ],
+      "dn_random": [
+        "2339869567",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "demo-demostormrages": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621425052621576602,
+        "game_seconds": 9.3
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 2909,
+      "dn_slots": 2886,
+      "common_slots": 2886,
+      "cpp_only": 23,
+      "dn_only": 0,
+      "type_equal": 2828,
+      "owner_equal": 2868,
+      "frame_equal": 2565,
+      "slot_equal": 2495,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          66,
+          64,
+          110,
+          110,
+          1409
+        ],
+        [
+          82,
+          100,
+          127,
+          143,
+          946
+        ]
+      ],
+      "cpp_random": [
+        "563564508",
+        "296677442"
+      ],
+      "dn_random": [
+        "768151672",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "demo-guardmyback": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4621425052621576602,
+        "game_seconds": 9.3
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 3771,
+      "dn_slots": 3769,
+      "common_slots": 3760,
+      "cpp_only": 11,
+      "dn_only": 9,
+      "type_equal": 3591,
+      "owner_equal": 3696,
+      "frame_equal": 2995,
+      "slot_equal": 2672,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          112,
+          112,
+          157,
+          143,
+          665
+        ],
+        [
+          113,
+          96,
+          157,
+          111,
+          532
+        ],
+        [
+          114,
+          160,
+          158,
+          191,
+          608
+        ],
+        [
+          128,
+          48,
+          159,
+          79,
+          681
+        ]
+      ],
+      "cpp_random": [
+        "3500287891",
+        "296677442"
+      ],
+      "dn_random": [
+        "1645013160",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    },
+    "demo-dissolvedalliance": {
+      "l2_equal": false,
+      "cpp_clock": {
+        "frame": 90,
+        "game_bits": 4622508731281912627,
+        "game_seconds": 11.225
+      },
+      "dn_clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "game_time_bits_equal": false,
+      "cpp_slots": 3470,
+      "dn_slots": 3416,
+      "common_slots": 3416,
+      "cpp_only": 54,
+      "dn_only": 0,
+      "type_equal": 3144,
+      "owner_equal": 3211,
+      "frame_equal": 2669,
+      "slot_equal": 2486,
+      "graph_equal": 255,
+      "graph_rows": 255,
+      "terrain_bounds": [
+        [
+          64,
+          113,
+          109,
+          142,
+          808
+        ],
+        [
+          112,
+          112,
+          143,
+          143,
+          547
+        ],
+        [
+          160,
+          96,
+          205,
+          143,
+          1029
+        ]
+      ],
+      "cpp_random": [
+        "3015107116",
+        "296677442"
+      ],
+      "dn_random": [
+        "2086468076",
+        "296677442"
+      ],
+      "unplaced_assets": {},
+      "managed_sha256": {
+        "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+        "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+        "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+        "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+        "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+        "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+      }
+    }
+  },
+  "capture_root": "extracted\\dotnet-fortpop-2152-closed",
+  "route_root": "extracted\\dotnet-l2-2152-closed",
+  "samples": {
+    "6": {
+      "clock": {
+        "frame": 6,
+        "game_bits": 4594572339843380019,
+        "game_seconds": 0.15
+      },
+      "types": {
+        "71": {
+          "count": 11,
+          "void": 0
+        },
+        "75": {
+          "count": 2,
+          "void": 0
+        },
+        "76": {
+          "count": 4,
+          "void": 0
+        },
+        "77": {
+          "count": 11,
+          "void": 0
+        },
+        "128": {
+          "count": 1,
+          "void": 0
+        },
+        "131": {
+          "count": 5,
+          "void": 0
+        },
+        "140": {
+          "count": 2,
+          "void": 0
+        },
+        "142": {
+          "count": 5,
+          "void": 0
+        },
+        "133": {
+          "count": 6,
+          "void": 0
+        },
+        "135": {
+          "count": 1,
+          "void": 0
+        },
+        "112": {
+          "count": 2,
+          "void": 0
+        }
+      },
+      "unplaced_assets": {}
+    },
+    "40": {
+      "clock": {
+        "frame": 40,
+        "game_bits": 4607182418800017408,
+        "game_seconds": 1.0
+      },
+      "types": {
+        "71": {
+          "count": 11,
+          "void": 0
+        },
+        "75": {
+          "count": 2,
+          "void": 0
+        },
+        "76": {
+          "count": 4,
+          "void": 0
+        },
+        "77": {
+          "count": 11,
+          "void": 0
+        },
+        "128": {
+          "count": 1,
+          "void": 0
+        },
+        "131": {
+          "count": 5,
+          "void": 0
+        },
+        "140": {
+          "count": 2,
+          "void": 0
+        },
+        "142": {
+          "count": 5,
+          "void": 0
+        },
+        "133": {
+          "count": 6,
+          "void": 0
+        },
+        "135": {
+          "count": 1,
+          "void": 0
+        },
+        "112": {
+          "count": 2,
+          "void": 0
+        }
+      },
+      "unplaced_assets": {}
+    },
+    "90": {
+      "clock": {
+        "frame": 90,
+        "game_bits": 4612248968380809216,
+        "game_seconds": 2.25
+      },
+      "types": {
+        "71": {
+          "count": 11,
+          "void": 0
+        },
+        "75": {
+          "count": 2,
+          "void": 0
+        },
+        "76": {
+          "count": 4,
+          "void": 0
+        },
+        "77": {
+          "count": 11,
+          "void": 0
+        },
+        "128": {
+          "count": 1,
+          "void": 0
+        },
+        "131": {
+          "count": 5,
+          "void": 0
+        },
+        "140": {
+          "count": 2,
+          "void": 0
+        },
+        "142": {
+          "count": 5,
+          "void": 0
+        },
+        "133": {
+          "count": 6,
+          "void": 0
+        },
+        "135": {
+          "count": 1,
+          "void": 0
+        },
+        "112": {
+          "count": 2,
+          "void": 0
+        }
+      },
+      "unplaced_assets": {}
+    },
+    "566": {
+      "clock": {
+        "frame": 566,
+        "game_bits": 4624155359895669965,
+        "game_seconds": 14.15
+      },
+      "types": {
+        "71": {
+          "count": 12,
+          "void": 0
+        },
+        "75": {
+          "count": 2,
+          "void": 0
+        },
+        "76": {
+          "count": 4,
+          "void": 0
+        },
+        "77": {
+          "count": 11,
+          "void": 0
+        },
+        "128": {
+          "count": 1,
+          "void": 0
+        },
+        "131": {
+          "count": 5,
+          "void": 0
+        },
+        "140": {
+          "count": 2,
+          "void": 0
+        },
+        "142": {
+          "count": 5,
+          "void": 0
+        },
+        "133": {
+          "count": 6,
+          "void": 0
+        },
+        "135": {
+          "count": 1,
+          "void": 0
+        },
+        "112": {
+          "count": 2,
+          "void": 0
+        }
+      },
+      "unplaced_assets": {}
+    },
+    "600": {
+      "clock": {
+        "frame": 600,
+        "game_bits": 4624633867356078080,
+        "game_seconds": 15.0
+      },
+      "types": {
+        "71": {
+          "count": 12,
+          "void": 0
+        },
+        "75": {
+          "count": 2,
+          "void": 0
+        },
+        "76": {
+          "count": 4,
+          "void": 0
+        },
+        "77": {
+          "count": 11,
+          "void": 0
+        },
+        "128": {
+          "count": 1,
+          "void": 0
+        },
+        "131": {
+          "count": 5,
+          "void": 0
+        },
+        "140": {
+          "count": 2,
+          "void": 0
+        },
+        "142": {
+          "count": 5,
+          "void": 0
+        },
+        "133": {
+          "count": 6,
+          "void": 0
+        },
+        "135": {
+          "count": 1,
+          "void": 0
+        },
+        "112": {
+          "count": 2,
+          "void": 0
+        }
+      },
+      "unplaced_assets": {}
+    },
+    "934": {
+      "clock": {
+        "frame": 934,
+        "game_bits": 4627265658388322714,
+        "game_seconds": 23.35
+      },
+      "types": {
+        "71": {
+          "count": 12,
+          "void": 0
+        },
+        "75": {
+          "count": 2,
+          "void": 0
+        },
+        "76": {
+          "count": 4,
+          "void": 0
+        },
+        "77": {
+          "count": 11,
+          "void": 0
+        },
+        "128": {
+          "count": 2,
+          "void": 0
+        },
+        "131": {
+          "count": 5,
+          "void": 0
+        },
+        "140": {
+          "count": 2,
+          "void": 0
+        },
+        "142": {
+          "count": 5,
+          "void": 0
+        },
+        "133": {
+          "count": 6,
+          "void": 0
+        },
+        "135": {
+          "count": 1,
+          "void": 0
+        },
+        "112": {
+          "count": 2,
+          "void": 0
+        }
+      },
+      "unplaced_assets": {}
+    }
+  },
+  "comparisons": {
+    "same_frame_600": {
+      "state": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 600,
+          "game_bits": 4627265658388322714,
+          "game_seconds": 23.35
+        },
+        "dn_clock": {
+          "frame": 600,
+          "game_bits": 4624633867356078080,
+          "game_seconds": 15.0
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3504,
+        "dn_slots": 3453,
+        "common_slots": 3434,
+        "cpp_only": 70,
+        "dn_only": 19,
+        "type_equal": 3148,
+        "owner_equal": 3226,
+        "frame_equal": 2665,
+        "slot_equal": 2496,
+        "graph_equal": 254,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "3465009616",
+          "296677442"
+        ],
+        "dn_random": [
+          "3189410559",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 43587,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 9,
+        "world": 40845,
+        "bottom": 850
+      }
+    },
+    "same_absolute_time_23_35": {
+      "state": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 600,
+          "game_bits": 4627265658388322714,
+          "game_seconds": 23.35
+        },
+        "dn_clock": {
+          "frame": 934,
+          "game_bits": 4627265658388322714,
+          "game_seconds": 23.35
+        },
+        "game_time_bits_equal": true,
+        "cpp_slots": 3504,
+        "dn_slots": 3477,
+        "common_slots": 3444,
+        "cpp_only": 60,
+        "dn_only": 33,
+        "type_equal": 3147,
+        "owner_equal": 3228,
+        "frame_equal": 2661,
+        "slot_equal": 2494,
+        "graph_equal": 253,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "3465009616",
+          "296677442"
+        ],
+        "dn_random": [
+          "2653180255",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 45847,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 13,
+        "world": 43092,
+        "bottom": 859
+      }
+    },
+    "same_battle_elapsed_14_15": {
+      "state": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 600,
+          "game_bits": 4627265658388322714,
+          "game_seconds": 23.35
+        },
+        "dn_clock": {
+          "frame": 566,
+          "game_bits": 4624155359895669965,
+          "game_seconds": 14.15
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3504,
+        "dn_slots": 3453,
+        "common_slots": 3434,
+        "cpp_only": 70,
+        "dn_only": 19,
+        "type_equal": 3148,
+        "owner_equal": 3225,
+        "frame_equal": 2663,
+        "slot_equal": 2496,
+        "graph_equal": 254,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "3465009616",
+          "296677442"
+        ],
+        "dn_random": [
+          "1867708475",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 43455,
+        "top": 0,
+        "deck": 1883,
+        "minimap": 9,
+        "world": 40713,
+        "bottom": 850
+      }
+    },
+    "same_battle_elapsed_0_15": {
+      "state": {
+        "l2_equal": false,
+        "cpp_clock": {
+          "frame": 40,
+          "game_bits": 4621453200119247667,
+          "game_seconds": 9.35
+        },
+        "dn_clock": {
+          "frame": 6,
+          "game_bits": 4594572339843380019,
+          "game_seconds": 0.15
+        },
+        "game_time_bits_equal": false,
+        "cpp_slots": 3469,
+        "dn_slots": 3416,
+        "common_slots": 3416,
+        "cpp_only": 53,
+        "dn_only": 0,
+        "type_equal": 3144,
+        "owner_equal": 3211,
+        "frame_equal": 2661,
+        "slot_equal": 2494,
+        "graph_equal": 255,
+        "graph_rows": 255,
+        "terrain_bounds": [
+          [
+            64,
+            113,
+            109,
+            142,
+            808
+          ],
+          [
+            112,
+            112,
+            143,
+            143,
+            547
+          ],
+          [
+            160,
+            96,
+            205,
+            143,
+            1029
+          ]
+        ],
+        "cpp_random": [
+          "826870908",
+          "296677442"
+        ],
+        "dn_random": [
+          "3215504011",
+          "296677442"
+        ]
+      },
+      "pixels": {
+        "full": 36659,
+        "top": 474,
+        "deck": 276,
+        "minimap": 0,
+        "world": 35342,
+        "bottom": 567
+      }
+    }
+  },
+  "audits": {
+    "routes": {
+      "files": 1817,
+      "unchanged": true
+    },
+    "campaign": {
+      "files": 1817,
+      "unchanged": true,
+      "changed": []
+    }
+  },
+  "initial_fixed_assets": {
+    "cpp_count": 43,
+    "dn_count": 43,
+    "same_type_owner_position": 43,
+    "cpp_only": 0,
+    "dn_only": 0
+  },
+  "campaign_run": {
+    "argv": [
+      "H:\\Workspace\\git\\NetstormReborn\\dotnetpj\\src\\Netstorm.Game\\bin\\Release\\net10.0\\Netstorm.exe",
+      "--mission",
+      "dissolvedalliance",
+      "--handle",
+      "Youpson",
+      "--window",
+      "--mute-audio",
+      "--frames",
+      "934",
+      "--fixed-frame-ms",
+      "25",
+      "--fixed-unix-seconds",
+      "1760000000",
+      "--set",
+      "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+      "--ui-script",
+      "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-fortpop-2152-closed\\dn\\steps.tsv",
+      "--ui-report",
+      "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-fortpop-2152-closed\\dn\\report.tsv"
+    ],
+    "host": "HJOW-Athlon",
+    "requested_frames": 934,
+    "exe_sha256": "84ff87baec14929ed2493f3350d1ee9461d62f4c153e438d1d99b4be0d30971f",
+    "managed_sha256": {
+      "Netstorm.Assets.dll": "0b807d775bc5d44323a73020b6ae9707e92c03363d9ec9707b600e5562bfac57",
+      "Netstorm.Client.dll": "2b7d049f6fda6a0b6d3a4452cc59d3b6bebf6383dd1bae561b5403725fa059c6",
+      "Netstorm.Core.dll": "fd831488f8aa7684e3d96d2a8beb4d47f393cd79a162ecc2295adf7fba975e22",
+      "Netstorm.dll": "5adea054fd0d9e35fe35316c0161e87b700e30d77e4b2a7df393684684a8c226",
+      "Netstorm.Net.dll": "ab139feaecc53e90c3850cd44050278705a7de5063ab2c419cd15da731d33b9c",
+      "NetstormSmacker.dll": "50b8dc517d194170e63bcf233e5cfd9db416caae30ab55b7c7ff7c1e670c7d4e"
+    },
+    "exit_code": 0
+  },
+  "cpp_reference_run": {
+    "argv": [
+      "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+      "--run",
+      "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-oracle-data",
+      "--mission",
+      "dissolvedalliance",
+      "--window",
+      "--mute-audio",
+      "--frames",
+      "600",
+      "--fixed-frame-ms",
+      "25",
+      "--fixed-unix-seconds",
+      "1760000000",
+      "--set",
+      "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english",
+      "--ui-script",
+      "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-campaign-2057-600\\cpp\\steps.tsv",
+      "--ui-report",
+      "H:\\Workspace\\git\\NetstormReborn\\extracted\\dotnet-campaign-2057-600\\cpp\\report.tsv"
+    ],
+    "host": "HJOW-Athlon",
+    "exe_sha256": "8f3650b6064bb8d4a7ec23a8099d3e669671cd5249d98c2bd18b9324f9f998fa",
+    "exit_code": 0
+  },
+  "product_source_sha256": {
+    "dotnetpj/src/Netstorm.Client/Host/HostSession.cs": "da704a7e0f5b596e2e7421c541210ad1b7dfc9af6dcca532a521d4ba29eb3718",
+    "dotnetpj/src/Netstorm.Client/Host/HostSession.Runtime.cs": "94a5c596fd05ec8f8b7efa7b4ebc940dc472e1d047be6c671fd63686778cfb07",
+    "dotnetpj/src/Netstorm.Client/Host/HostSession.Motion.cs": "e1897275bd234468427cf27c99d6cdf37fbe1cd960f91d9543cd143d8829dddb",
+    "dotnetpj/src/Netstorm.Client/Host/HostSession.GeyserMined.cs": "36961b9935d14dbe1ea59722644a63752209fc2fc4fb729d1e947840c980a012",
+    "dotnetpj/src/Netstorm.Client/Host/HostSession.ConstructionPlace.cs": "b4318e8f1bdad2c2121648068753ef9fbb842197aa456e9015ad80d957d3a03e",
+    "dotnetpj/src/Netstorm.Core/Original/RawPostPop.Dispatch.cs": "16b6f1a2a1224adaef92d83eca88ae159c0ffacb9d9e26aad122320c5a3f1cc3",
+    "dotnetpj/src/Netstorm.Core/Original/RawCarrierMining.cs": "d239b0c1c9fa8d1731b7574f71d2340aee5848f6de41a76749d1f17bb4352aac",
+    "dotnetpj/src/Netstorm.Game/ClientHostGame.cs": "4383864966d8237aa140c7242e3786488eea988207e5f10ef907a1ff60879300",
+    "dotnetpj/src/Netstorm.Game/HostMissionAudio.DudeMotion.cs": "7926a37757746b4b4c32e9a9f512803775a665fa6a01c41d2359ba951dfed6f8",
+    "dotnetpj/src/Netstorm.Game/HostMissionBurning.cs": "68630442f114ef840fa823e25be7d3f64e89aef641f643a289df94116c1972ac"
+  },
+  "source_hash_newlines": "LF",
+  "first_observation_boundary": "f0001 파일이 실제 frame2를 담는 기존 합침은 2.058 경계로 유지하며 표본 비교는 f6 이후를 사용한다.",
+  "validation": {
+    "Assets": {
+      "trx": "dotnetpj/tests/Netstorm.Assets.Tests/TestResults/dotnet-2152-final_net10.0_20261214093755.trx",
+      "counters": {
+        "total": "383",
+        "executed": "383",
+        "passed": "383",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    "Core": {
+      "trx": "dotnetpj/tests/Netstorm.Core.Tests/TestResults/dotnet-2152-final_net10.0_20261214094038.trx",
+      "counters": {
+        "total": "4772",
+        "executed": "4772",
+        "passed": "4772",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    "Client": {
+      "trx": "dotnetpj/tests/Netstorm.Client.Tests/TestResults/dotnet-2152-closed-client_net10.0_20261214102132.trx",
+      "counters": {
+        "total": "5642",
+        "executed": "5640",
+        "passed": "5640",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    "audio_hardware_not_run": 2
+  }
+}

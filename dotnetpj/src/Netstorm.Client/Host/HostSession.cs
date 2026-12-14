@@ -1629,8 +1629,9 @@ public sealed partial class HostSession
             TerrainPopObject(sid, x, y, flags);
             return true;
         }
-        // 현재 지형 분배에 전용 Carrier 몸체가 연결된 객체는 실제 후처리와 함께 배치한다.
-        if (_terrainPostPop.HandlesCarrier(sid))
+        // 현재 분배기에 실제 파생 몸체가 설치된 Asset·Carrier·buried 등은 같은 Pop으로 배치한다.
+        // 좌표·공간 등록 뒤 선택된 전체 후처리가 공통 장부를 한 번 실행하며 미설치 몸체는 아래에서 거부한다.
+        if (_terrainPostPop.HandlesDerived(sid) || _terrainPostPop.HandlesDefaultResource(sid))
         {
             TerrainPopObject(sid, x, y, flags);
             return true;

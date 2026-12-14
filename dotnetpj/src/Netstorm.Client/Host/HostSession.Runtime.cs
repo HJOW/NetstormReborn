@@ -23,6 +23,8 @@ public sealed partial class HostSession
     private RawPostPop TrackPostPopRuntime(RawPostPop body)
     {
         ArgumentNullException.ThrowIfNull(body); _runtimePostPops.Add(new(body));
+        // 지형·공통 부모 모두 같은 Native 장기 자원 분배를 빌려 풍선 등의 최초 적재를 처리한다.
+        if (_surfaceStorage is { } storage && storage.UsesNativeTransmissionDevices()) storage.BindNativeDefaultResourcePostPop(body);
         if (_worldFlyerPostPop is not null) body.SetFlyerPostPop(_worldFlyerPostPop);
         if (_worldBuriedPostPop is not null) body.SetBuriedPostPop(_worldBuriedPostPop);
         if (_worldStreak is not null) body.SetTeleportPrefix(TeleportPostPopPrefix);

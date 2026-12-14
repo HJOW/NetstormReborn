@@ -800,6 +800,36 @@ public sealed partial class ClientHostGame : Game
             // RU-3b Root와 메시지 공장과 바깥 UI 장치를 실제 미션 Root가 만들고 소유한다. 생산 공장은 위 세션 장치, 채팅 공장은 메뉴 경로로 이미 소유한다.
             // 근거: 0.987. 미션 진입 경로에서 NSInfo 창 생성과 메시지 공장 공유를 집중 검사로 확인한다.
             HostRootFactorySet rootFactories = EnsureRootFactories(storage);
+            // 요새의 비행 생산 시설도 적재 중 실제 PostPop을 호출하므로 수신/공장 부모를 먼저 공개한다.
+            // RU-2 나머지: 고정 26F가 Root 공급값으로 실제 수신을 마친다.
+            // 근거: cpppj RawCampaignSession.cpp 5325~5562행의 ReceiveFixedGameplayPacket과 CampaignClientServices 112·114·190행의 names/screenSize 공급.
+            // 언어/이름은 같은 실제 설정 owner, 화면은 같은 실제 Screen, Tell/Log/명령은 같은 실제 로그·입력 owner를 빌린다.
+            // FormPacket은 같은 세션 수명 동안 실제 바이트를 보관한다. Gun/Flyer/Aviary 등 큰 본체와 장면음악·색표7·zone·InBattle 완전 결선은 R5/R6에서 잇는다.
+            {
+                string rootLanguage = _startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
+                var rootNames = new RawSquidName(session.Pool, storage.Types, new SquidNameHooks
+                {
+                    Language = () => ClientSurfaceGlobals.RootLanguageNumber(rootLanguage),
+                    Substitute = bytes => ExtendedText.EncodeDisplayText(_startup.Configuration.SubstituteLocal(ExtendedText.DecodeDisplayText(bytes.Span))),
+                });
+                var formPackets = new List<byte[]>();
+                session.BindSquidPacketDevices(storage, rootNames, new HostSquidPacketEffects
+                {
+                    Tell = bytes => ShowNativeConstructionTell(System.Text.Encoding.Latin1.GetString(bytes.Span)),
+                    Log = (level, text) => ErrorLog.Note($"원본 로그 {level}: {text}"),
+                    Command = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)first), unchecked((int)second)),
+                    ScreenSize = () => ClientSurfaceGlobals.RootScreenSize(_driver.Screen),
+                    FormPacket = buffer => formPackets.Add(buffer.ToArray()),
+                    ConstructionMoney = (player, notice) => ClientConstructionPacketSender.SendMoney(_gameplay, _surfaceGlobals, _connections, player, notice),
+                    ConstructionFinancial = NativeConstructionFinancial(),
+                    // WP-4a 파생 수신·변경·원격 삭제는 같은 Host의 전체 가상 삭제 분배로 보낸다. 일반 삭제 Pre/Post로 대신하지 않는다.
+                    // 근거: cpppj RawCampaignSession.cpp의 고정 수신 2d/2e/65·53h·62h와 개발자 destroy·간헐천 채집 삭제가 같은 세션 분배를 쓴다.
+                    // 호출 시점에 WP-3 분배가 설치되어 있으므로 지연 조회로 잇는다.
+                    VirtualDestroy = (sid, flags) => session.DestroyWorldObject(sid, flags),
+                    // 실제 채취 통지가 기존 간헐천 본체의 위치 음향까지 도달하도록 연결한다.
+                    PlayAtFile = (x, y, name, flags) => stealAudio.PlayEffectAt(x, y, name, flags),
+                });
+            }
             // 지형 바인딩 조립. 세션 저장소를 묶고 생성 입력을 바인딩한다. 진단 저널 연결은 7차 로그 배선 단위에서 잇는다.
             session.TerrainDiagnostics.Context = _ => { };
             session.TerrainDiagnostics.Stamp = _ => { };
@@ -819,6 +849,9 @@ public sealed partial class ClientHostGame : Game
                 _startup.Configuration.ReadInt("theammode", ref mode);
                 return unchecked((uint)mode);
             });
+            // 요새의 buried도 최초 적재 때 같은 장기 몸체로 두 정기를 예약한다.
+            // 보상 선택은 현재 로딩 깊이 관문이 막으며 장치를 적재 뒤에 공개하지 않는다.
+            session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
             var worldOrder = new List<string>();
             RawCampaignWorldLoad worldLoad = session.BuildWorldLoad(
                 new IslandRuntimeHooks
@@ -915,6 +948,10 @@ public sealed partial class ClientHostGame : Game
                     refreshProduction: null,
                     log: (kind, text) => ErrorLog.Note($"미션 사제 배치 종류{kind}: {text}")),
                 });
+            // 요새의 장기 후처리도 적재 중 현재 Session을 조회하므로 실제 준비 Runtime을 먼저 공개한다.
+            // NativeLoaded는 변경하지 않으며 실패 시 기존 catch가 프로세스·장치·대여를 순서대로 회수한다.
+            pendingRuntime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, pendingBurning!, _missionAudio!, _mainMenu!, productionUi, _nativeChatWindows ?? throw new InvalidOperationException("미션 채팅의 실제 공장 없음"), rootFactories);
+            pendingSurface = null;
             // 적재 중 내용물 통지는 pin 없이 진행한다. 본체 설치 뒤 Runtime이 pin을 넘겨받는다.
             // 근거: 세션 `WorldLoadBypassesContentPin`(H-3a2).
             session.WorldLoadBypassesContentPin = true;
@@ -926,40 +963,10 @@ public sealed partial class ClientHostGame : Game
             {
                 session.WorldLoadBypassesContentPin = false;
             }
-            // RU-2 나머지: 고정 26F가 Root 공급값으로 실제 수신을 마친다.
-            // 근거: cpppj RawCampaignSession.cpp 5325~5562행의 ReceiveFixedGameplayPacket과 CampaignClientServices 112·114·190행의 names/screenSize 공급.
-            // 언어/이름은 같은 실제 설정 owner, 화면은 같은 실제 Screen, Tell/Log/명령은 같은 실제 로그·입력 owner를 빌린다.
-            // FormPacket은 같은 세션 수명 동안 실제 바이트를 보관한다. Gun/Flyer/Aviary 등 큰 본체와 장면음악·색표7·zone·InBattle 완전 결선은 R5/R6에서 잇는다.
-            {
-                string rootLanguage = _startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
-                var rootNames = new RawSquidName(session.Pool, storage.Types, new SquidNameHooks
-                {
-                    Language = () => ClientSurfaceGlobals.RootLanguageNumber(rootLanguage),
-                    Substitute = bytes => ExtendedText.EncodeDisplayText(_startup.Configuration.SubstituteLocal(ExtendedText.DecodeDisplayText(bytes.Span))),
-                });
-                var formPackets = new List<byte[]>();
-                session.BindSquidPacketDevices(storage, rootNames, new HostSquidPacketEffects
-                {
-                    Tell = bytes => ShowNativeConstructionTell(System.Text.Encoding.Latin1.GetString(bytes.Span)),
-                    Log = (level, text) => ErrorLog.Note($"원본 로그 {level}: {text}"),
-                    Command = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)first), unchecked((int)second)),
-                    ScreenSize = () => ClientSurfaceGlobals.RootScreenSize(_driver.Screen),
-                    FormPacket = buffer => formPackets.Add(buffer.ToArray()),
-                    ConstructionMoney = (player, notice) => ClientConstructionPacketSender.SendMoney(_gameplay, _surfaceGlobals, _connections, player, notice),
-                    ConstructionFinancial = NativeConstructionFinancial(),
-                    // WP-4a 파생 수신·변경·원격 삭제는 같은 Host의 전체 가상 삭제 분배로 보낸다. 일반 삭제 Pre/Post로 대신하지 않는다.
-                    // 근거: cpppj RawCampaignSession.cpp의 고정 수신 2d/2e/65·53h·62h와 개발자 destroy·간헐천 채집 삭제가 같은 세션 분배를 쓴다.
-                    // 호출 시점에 WP-3 분배가 설치되어 있으므로 지연 조회로 잇는다.
-                    VirtualDestroy = (sid, flags) => session.DestroyWorldObject(sid, flags),
-                });
-            }
             // 미션 시작의 AI 생성 시 난이도 옵션을 읽어 적 AI에만 적용한다. 0.641에서 옵션을 연결했다.
             int difficultyValue = 0;
             _startup.Configuration.ReadInt(AiDifficulty.DifficultyConfigKey, ref difficultyValue);
             AiDifficultyLevel difficulty = AiDifficulty.FromValue(unchecked((uint)difficultyValue));
-            // 첫 AI 기술 내용물 부착 전에 같은 실제 장치/준비 대여를 공개한다. NativeLoaded는 변경하지 않는다.
-            pendingRuntime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, pendingBurning!, _missionAudio!, _mainMenu!, productionUi, _nativeChatWindows ?? throw new InvalidOperationException("미션 채팅의 실제 공장 없음"), rootFactories);
-            pendingSurface = null;
             session.CreateMissionAiBrains(
                 players, types, worldDefinitions,
                 () => System.Text.Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(_startup.Configuration.PathSpec("defaultAiName"))),
@@ -980,8 +987,16 @@ public sealed partial class ClientHostGame : Game
             session.BuildCarrierEscapeWorldDevices();
             // R6-G4: 미션 경로의 실제 건설 본체(보상·에너지·총표적·취소·배치·통지·확정·요청·명령·운반) 설치. live AI 배치가 로컬 건설 본체에 닿는다.
             // 근거: 일반 전투 CarrierDrop 모듈과 Devastation 비행 기반의 같은 설치 순서다. 설치만 하고 풀·난수를 건드리지 않아 시작 덤프에는 닿지 않는다.
-            session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
             session.BuildGunTargetWorldDevices(worldDefinitions);
+            // 생산 시설이 만드는 비행체의 피격·낙하도 Editor와 같은 실제 피해 부모를 빌린다.
+            session.BuildDudeSpawnTaskDevices();
+            session.BuildGunImpactDevices();
+            session.BindNativeDamageableWorld();
+            session.BuildDamageOwnerWorldDevices(WriteNativeDiagnosticLog);
+            session.BuildPriestDamageWorldDevices();
+            BindNativeGeneralDamageWorld(session);
+            // 요새의 생산 시설이 첫 프레임에 만드는 비행체도 현재 전체 후처리와 음향을 사용한다.
+            stealAudio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
             session.BuildConstructionFailureWorldDevices(_surfaceGlobals.Construction);
             session.BuildConstructionPlaceWorldDevices(_surfaceGlobals.Construction, NativeConstructionFinancial());
             session.BuildConstructionNoticeWorldDevices(_surfaceGlobals.Construction, () => NativeRenderer.InvalidateAll());

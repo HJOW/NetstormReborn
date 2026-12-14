@@ -118,6 +118,10 @@ public sealed partial class HostSession
             GoReturn = (parent, target) => { _ = AiCarrierTarget.GoReturn(new Sid(unchecked((ushort)parent)), new Sid(unchecked((ushort)target))); },
             GoGeyser = (parent, target) => { _ = AiCarrierTarget.GoGeyser(new Sid(unchecked((ushort)parent)), new Sid(unchecked((ushort)target))); },
         });
+        // 도착의 채취 통지는 실제 연결 표로 송신한 뒤 같은 현재 지면을 로컬 처리한다.
+        var mining = new RawCarrierMining(Pool, () => CarrierMiningHeader,
+            packet => { RequireWorldEffectLifetime(); FixedPacketNeed(_surfaceStorage).BroadcastAssetPacket(packet); },
+            packet => { RequireWorldEffectLifetime(); GeyserMined.HandlePacket(packet); });
         return new HostMotionEffects
         {
             Cleanup = new() { ReserveShared = rootCleanup.ReserveShared, Ritual = rootCleanup.Ritual },
@@ -134,7 +138,7 @@ public sealed partial class HostSession
                 ChooseGeyser = sid => AiCarrierChoice.ChooseGeyser(new Sid(unchecked((ushort)sid))).Value,
                 GoReturn = (sid, place) => { _ = AiCarrierTarget.GoReturn(new Sid(unchecked((ushort)sid)), new Sid(unchecked((ushort)place))); },
                 GoGeyser = (sid, geyser) => { _ = AiCarrierTarget.GoGeyser(new Sid(unchecked((ushort)sid)), new Sid(unchecked((ushort)geyser))); },
-                MinedPacket = _ => throw Missing("채굴 통지"),
+                MinedPacket = sid => mining.Notify(checked((ushort)sid)),
                 Destroy = destroy,
                 CdPriestPickupPriest = () => throw Unported("CD 사제 포획 설정"),
                 CdAddSp = (_, _) => throw Unported("CD SP 가산"),

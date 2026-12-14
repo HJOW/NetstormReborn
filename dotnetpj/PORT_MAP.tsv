@@ -3117,3 +3117,5 @@ cpppj/src/client/RawButtonControls.cpp	Netstorm.Game/ClientHostGame.TutorialFram
 cpppj/src/o/RawTutorialTwo.cpp	Netstorm.Core/Simulation/TutorialTwo.cs	95f879a02d2f9a9b031586614082a57697f0e54a	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.TutorialTwo.cs	bd0661f36702d785b4f35845b01dded6f750f37a	session
 cpppj/src/client/RawCampaignTutorialOneBindings.h	Netstorm.Client/Mission/MissionTutorialFrame.cs	29d4682f8128dc221b791e2c107f6075f3d0d8bc	session
+cpppj/src/o/RawCarrierMining.cpp	Netstorm.Core/Original/RawCarrierMining.cs	850ae8679846c68b43feb61824a6bf8718eed036	port
+cpppj/src/o/RawCarrierMining.h	Netstorm.Core/Original/RawCarrierMining.cs	850ae8679846c68b43feb61824a6bf8718eed036	port

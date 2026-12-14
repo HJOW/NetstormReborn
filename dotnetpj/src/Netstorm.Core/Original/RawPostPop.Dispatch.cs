@@ -149,6 +149,9 @@ public sealed partial class RawPostPop
     {
         RequirePatch(); ArgumentNullException.ThrowIfNull(body); _defaultResourcePostPop = body;
     }
+    /// <summary>장기 자원 분배가 설치됐고 실제 지원표의 자원 가상표일 때만 최초 적재를 허용한다.</summary>
+    public bool HandlesDefaultResource(int sid) => _defaultResourcePostPop is not null
+        && PatchResourceTables.Contains(Read(_pool.Slot(sid), 0, 4));
     /// <summary>같은 실제 풀의 주문 접두를 명시 등록하거나 null로 반납한다.</summary>
     public void SetBombPostPop(RawBombPostPop? body)
     {

@@ -42,7 +42,8 @@ public sealed partial class HostSession
             Take = (type, sid) => { RequireConstructionPlaceWorld(); return factory.Take(type, sid); },
             NotifySurface = sid => { RequireConstructionPlaceWorld(); FixedPacketNeed(_fortBuilding).NotifySurface(sid); },
             SetOwner = (sid, player) => { RequireConstructionPlaceWorld(); SetWorldObjectOwner(sid, player); },
-            Pop = (sid, x, y, flags) => { RequireConstructionPlaceWorld(); storage.PopAsset(sid, x, y, flags); },
+            // 실제 건설도 CPP runtime.pop처럼 현재 월드의 Gun·Asset 전체 후처리를 거친다.
+            Pop = (sid, x, y, flags) => { RequireConstructionPlaceWorld(); PopWorldObject(sid, x, y, flags); },
             Assertion = (expression, file, line) => { RequireConstructionPlaceWorld(); storage.AssertDisplay(expression, file, line); },
         };
         var place = new RawConstructionPlace(Pool, world.Types, world.Frames, state, Reward, hooks);
