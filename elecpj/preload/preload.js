@@ -43,6 +43,8 @@ const IPC_LOCAL_ROOT = 'netstorm:local-root';
 const IPC_ROOT_SERVERS = 'netstorm:root-servers';
 // 사용자 Diagnostics 기록의 세대/고정 연산만 전달한다.
 const IPC_PACKET_RECORD = 'netstorm:packet-record';
+// 경로를 받지 않고 고정 건설 기록만 읽는 통로다.
+const IPC_BUILD_REPLAY = 'netstorm:build-replay';
 // Node 객체 대신 현재 문서의 실제 transferable MessagePort만 전달한다.
 const IPC_LAN_OPEN = 'netstorm:lan-open';
 const IPC_LAN_PORT = 'netstorm:lan-port';
@@ -84,6 +86,8 @@ async function localRootRequest(request) { const result = await ipcRenderer.invo
 function rootServerListRequest(request) { const result=ipcRenderer.sendSync(IPC_ROOT_SERVERS,request);if(!result?.ok)throw new Error(result?.error||'Client 서버 목록 응답 실패');return result.value; }
 // 실제 파일 완료/실패만 복귀하며 descriptor/경로를 공개하지 않는다.
 function packetRecordRequest(request) { const result=ipcRenderer.sendSync(IPC_PACKET_RECORD,request);if(!result?.ok)throw new Error(result?.error||'Client 패킷 기록 응답 실패');return result.value; }
+// 고정 기록의 바이트 또는 부재만 동기로 반환하고 실제 읽기 실패는 전달한다.
+function buildReplayRequest() { const result = ipcRenderer.sendSync(IPC_BUILD_REPLAY); if (!result?.ok) throw new Error(result?.error || '건설 기록 읽기 응답 실패'); return result.value; }
 
 // 요청한 UUID의 실제 포트만 같은 최상위 window로 넘기며 Electron 사건/IPC 권한은 공개하지 않는다.
 const lanPortPending = new Map(); let lanPortListener = false;
@@ -115,6 +119,8 @@ const netstormHost = Object.freeze({
     rootServers: Object.freeze({load:()=>rootServerListRequest({op:'load'}),save:(rows)=>rootServerListRequest({op:'save',rows})}),
     // ID는 Client 세대이며 Node 권한/임의 IPC를 뜻하지 않는다.
     packetRecord: Object.freeze({open:(id,name)=>packetRecordRequest({op:'open',id,name}),write:(id,record)=>packetRecordRequest({op:'write',id,record}),close:(id)=>packetRecordRequest({op:'close',id})}),
+    // 임의 파일명·경로 없이 마지막 연속 기록만 읽는다.
+    buildReplay: Object.freeze({ loadLatest: () => buildReplayRequest() }),
     // 실제 포트는 같은 window의 netstorm:lan-port 메시지로 받는다. 임의 IPC/소켓/코드를 전달하지 않는다.
     lan: Object.freeze({ open: (token) => openLanPort(token) }),
     // 서버 설정 경로/worker/Node API 대신 현재 상태·실제 존재 불리언·두 유효 포트만 전달한다.

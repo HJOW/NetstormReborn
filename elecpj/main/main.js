@@ -54,6 +54,8 @@ const { rootPresenceRoot } = require('./root-presence-root.js'); // 게임 프�
 const { ClientRootServerListFile, makeClientRootServerListHandler } = require('./client-root-server-list.js');
 // Client 세대별 패킷 기록은 사용자 Diagnostics의 실제 FILE만 보유한다.
 const { ClientPacketRecordFiles, makeClientPacketRecordHandler } = require('./client-packet-record.js');
+// 건설 기록은 사용자 Captures의 고정 번호 파일만 읽는다.
+const { BuildReplayFile, makeBuildReplayHandler } = require('./build-replay-file.js');
 // 최상위 게임 문서 하나의 실제 LAN MessagePort/소켓을 같은 앱 수명으로 보유한다.
 const { LanPortController } = require('./lan-port-controller.js');
 // 이름 해석은 현재 PC와 localhost만 동기로 조회하며 외부 DNS를 호출하지 않는다.
@@ -101,6 +103,8 @@ const IPC_LOCAL_ROOT = 'netstorm:local-root';
 const IPC_ROOT_SERVERS = 'netstorm:root-servers';
 // 기록 owner ID·파일 leaf·현재 프레임/패킷의 고정 schema만 받는다.
 const IPC_PACKET_RECORD = 'netstorm:packet-record';
+// 임의 경로·인수 없이 마지막 연속 건설 기록만 읽는다.
+const IPC_BUILD_REPLAY = 'netstorm:build-replay';
 // 보호 요청과 실제 transferable 포트 전달은 서로 다른 고정 통로다.
 const IPC_LAN_OPEN = 'netstorm:lan-open';
 const IPC_LAN_PORT = 'netstorm:lan-port';
@@ -135,6 +139,8 @@ const savedStateFile = new SavedStateFile(USER_DATA_ROOT);
 const lanRecoveryService = new LanRecoveryHostService(savedStateFile, { ...builtLanRecoveryValidation(), onFailure: (scope, message) => errorLog.record('error', scope, message) });
 // 생성은 파일/폴더를 만들지 않고 최초 명시 open까지 기다린다.
 const packetRecordFiles = new ClientPacketRecordFiles(USER_DATA_ROOT);
+// 기록 경로는 Client 사용자 루트와 같고 생성 시 파일에 접근하지 않는다.
+const buildReplayFile = new BuildReplayFile(USER_DATA_ROOT);
 // 생성은 채널/OS를 열지 않는다. 유효한 현재 최상위 문서 요청에서만 실제 포트를 만든다.
 const lanPorts = new LanPortController({
     createChannel: () => new MessageChannelMain(),
@@ -233,6 +239,7 @@ function registerIpcHandlers() {
     let clientRootList = null; // 첫 유효 요청 전에는 사용자/설치 파일을 열지 않는 같은 앱 owner다.
     ipcMain.on(IPC_ROOT_SERVERS, makeClientRootServerListHandler({ getFile: () => clientRootList ??= new ClientRootServerListFile(USER_DATA_ROOT, rootListData), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'root-servers.request', 'Client 서버 목록 파일 요청 실패', { error }) }));
     ipcMain.on(IPC_PACKET_RECORD, makeClientPacketRecordHandler({ getFiles: () => packetRecordFiles, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'packet-record.request', 'Client 패킷 기록 요청 실패', { error }) }));
+    ipcMain.on(IPC_BUILD_REPLAY, makeBuildReplayHandler({ getFile: () => buildReplayFile, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'build-replay.read', '건설 기록 읽기 실패', { error }) }));
     ipcMain.handle(IPC_LAN_OPEN, (event, ...values) => lanPorts.open(event, ...values));
     ipcMain.handle(IPC_LOCAL_ROOT, makeLocalRootHandler({ getService: getLocalRootService, findServer: () => findLocalRoot(ROOT_PRESENCE_DATA_ROOT), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved, onError: (error) => errorLog.record('error', 'local-root.request', '로컬 서버 요청 실패', { error }) }));
     currentDisplay = store.getDisplay(true); // 큰 저장 크기는 렌더러가 장치 준비 뒤 다시 확인하고 미지원이면 복구한다.

@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "host": "HJOW-Athlon",
+  "source": "elecpj/tools/build-replay-text-probe.cpp",
+  "source_sha256": "fa6062eaae3b4320312d344e8e401e6e20f9a880ecd65c1768a885a5fcfe7d56",
+  "cases": [
+    {
+      "name": "crlf-ctrlz",
+      "input": [
+        65,
+        13,
+        10,
+        66,
+        13,
+        67,
+        0,
+        26,
+        68
+      ],
+      "output": [
+        65,
+        10,
+        66,
+        13,
+        67,
+        0
+      ]
+    },
+    {
+      "name": "adjacent-cr",
+      "input": [
+        13,
+        13,
+        10,
+        26,
+        13,
+        10
+      ],
+      "output": [
+        13,
+        10
+      ]
+    },
+    {
+      "name": "first-eof",
+      "input": [
+        26,
+        65
+      ],
+      "output": []
+    },
+    {
+      "name": "raw-bytes",
+      "input": [
+        0,
+        128,
+        255,
+        13,
+        10,
+        66
+      ],
+      "output": [
+        0,
+        128,
+        255,
+        10,
+        66
+      ]
+    },
+    {
+      "name": "no-ending",
+      "input": [
+        65,
+        13
+      ],
+      "output": [
+        65,
+        13
+      ]
+    }
+  ]
+}

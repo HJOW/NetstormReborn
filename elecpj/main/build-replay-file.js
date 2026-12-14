@@ -1,0 +1,63 @@
+// 사용자 Captures의 번호별 건설 기록만 읽으며 임의 경로를 렌더러에 노출하지 않는다.
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+
+// 원본 FILE 텍스트 모드의 CRLF 변환과 Ctrl-Z EOF를 바이트 단위로 적용한다.
+function windowsTextBytes(bytes) {
+    const output = [];
+    // 각 바이트는 원본 순서대로 한 번만 소비한다.
+    for (let index = 0; index < bytes.length; index += 1) {
+        const value = bytes[index]; if (value === 0x1a) break;
+        if (value === 13 && bytes[index + 1] === 10) { output.push(10); index += 1; } else output.push(value);
+    }
+    return Uint8Array.from(output);
+}
+
+// 고정된 사용자 루트의 최신 연속 번호를 선택한다. 생성은 I/O를 하지 않는다.
+class BuildReplayFile {
+    // 사용자 루트에서 시작하는 네 고정 부모와 실제 파일 장치다.
+    #parents; #io;
+    // 선택적 I/O는 독립 오류 경로 검사에만 쓰며 제품은 Node fs를 쓴다.
+    constructor(root, { io = fs } = {}) {
+        const base = path.resolve(root), captures = path.join(base, 'Captures'), records = path.join(captures, 'BuildRecords');
+        this.#parents = [base, captures, records, path.join(records, 'd')]; this.#io = io;
+    }
+    // 부재만 null이며 다른 오류는 그대로 전달한다.
+    #status(name) { try { return this.#io.lstatSync(name); } catch (error) { if (error.code === 'ENOENT') return null; throw error; } }
+    // 0부터 첫 빈 번호 전까지 확인하고 마지막 파일의 텍스트 바이트를 반환한다.
+    loadLatest() {
+        // 부모 부재는 기록 없음이며 심볼릭 링크나 다른 파일 종류는 고정 경계 밖이므로 거부한다.
+        for (const directory of this.#parents) {
+            const status = this.#status(directory); if (!status) return null;
+            if (!status.isDirectory() || status.isSymbolicLink()) throw new Error('건설 기록 디렉터리 종류 오류');
+        }
+        const directory = this.#parents.at(-1); let number = 0;
+        // 첫 공백에서 바로 멈추므로 뒤에 있는 번호는 조회하거나 선택하지 않는다.
+        for (;;) {
+            const file = path.join(directory, String(number | 0) + '.rec'), status = this.#status(file);
+            if (!status) break;
+            if (status.isSymbolicLink()) throw new Error('건설 기록 링크 거부');
+            number = (number + 1) >>> 0;
+            if (number === 0) throw new RangeError('건설 기록 번호 공간 소진');
+        }
+        if (number === 0) return null;
+        const file = path.join(directory, String((number - 1) | 0) + '.rec'), status = this.#status(file);
+        if (!status || !status.isFile() || status.isSymbolicLink()) throw new Error('현재 건설 기록 파일 열기 실패');
+        return windowsTextBytes(this.#io.readFileSync(file));
+    }
+}
+
+// 인수가 없는 고정 읽기만 최상위 신뢰 문서에 제공한다.
+function makeBuildReplayHandler({ getFile, isTrustedSender, onError = null }) {
+    return (event, ...args) => {
+        try {
+            if (!isTrustedSender(event) || args.length !== 0) throw new Error('건설 기록 호출자/인수 거부');
+            event.returnValue = { ok: true, value: getFile().loadLatest() };
+        } catch (error) {
+            try { onError?.(error); } catch { /* 로그 실패가 실제 파일 오류를 덮지 않는다. */ }
+            event.returnValue = { ok: false, error: String(error?.message ?? error).slice(0, 2048) };
+        }
+    };
+}
+module.exports = { BuildReplayFile, makeBuildReplayHandler, windowsTextBytes };
