@@ -100,4 +100,68 @@ public sealed class RawWorldLongPressTests
         Assert.True(decision.Hold);
         Assert.Equal(expected, decision.Reason);
     }
+
+    /// <summary>오른쪽 클릭과 길게 누르기는 같은 강제 Pick 규칙을 쓴다.</summary>
+    /// <remarks>양쪽 cpp 원문(`UserInput.cpp:64~70`·`UberGump.cpp:2001~2003`)의 강제식이 같음을 고정한다. 2026-12-14 R6-G5c3c에서 추가했다.</remarks>
+    [Theory]
+    [InlineData(InputCode.Control, 1u, 0u, 1u)]
+    [InlineData(InputCode.Control, 0u, 1u, 1u)]
+    [InlineData(InputCode.Control, 0u, 0u, 0u)]
+    [InlineData(0u, 1u, 1u, 0u)]
+    public void ForceRuleMatchesRightClick(uint modifiers, uint special, uint editor, uint expected)
+    {
+        var view = new ScreenRect(0, 0, 1024, 768);
+        List<uint> longForces = [];
+        _ = RawWorldLongPress.QueryWorldLongPressFacts(
+            new InputEvent(InputCode.LeftButton | modifiers, 100, 200), view, 0, false, false, false, special, editor,
+            (e, force) => { longForces.Add(force); return 5; });
+        Assert.Single(longForces);
+        Assert.Equal(expected, longForces[0]);
+        var calls = new List<string>();
+        var hooks = new RawWorldRightClickHooks
+        {
+            InputMode = () => 0,
+            Special = () => special,
+            Editor = () => editor,
+            Challenge = () => 0,
+            PlayerKnown = () => 1,
+            Pick = (x, y, force) => { calls.Add($"pick:{x},{y},{force}"); return 5; },
+            Highlight = _ => { },
+            Select = (_, _, _) => 0,
+            Follow = _ => { },
+        };
+        Assert.Equal(5u, RawWorldRightClick.Dispatch(new(InputCode.RightButton | modifiers, 100, 200), hooks));
+        Assert.Contains($"pick:100,200,{expected}", calls);
+    }
+
+    /// <summary>대표 대상에서 오른쪽 클릭 SID와 길게 누름 보류가 일치한다.</summary>
+    /// <remarks>Pick 자체는 종류를 가리지 않고 SID만 돌려주며, 종류별 메뉴 분배는 c2b1(83행·8갈래)·c2b2·c2b3에서 이미 고정했다. 사제(5)·사원(17)·일반(34)·빈곳(0)으로 공유 경로를 확인한다. 2026-12-14 R6-G5c3c에서 추가했다.</remarks>
+    [Theory]
+    [InlineData(5u, true)]
+    [InlineData(17u, true)]
+    [InlineData(34u, true)]
+    [InlineData(0u, false)]
+    public void PickedSidAgreesWithRightClick(uint sid, bool expectedHold)
+    {
+        var view = new ScreenRect(0, 0, 1024, 768);
+        LongPressFacts facts = RawWorldLongPress.QueryWorldLongPressFacts(
+            new InputEvent(InputCode.LeftButton, 100, 200), view, 0, false, false, false, 0, 0,
+            (e, force) => sid);
+        facts.Enabled = true;
+        facts.Physical = true;
+        Assert.Equal(expectedHold, LongPress.Decide(facts).Hold);
+        var hooks = new RawWorldRightClickHooks
+        {
+            InputMode = () => 0,
+            Special = () => 0,
+            Editor = () => 0,
+            Challenge = () => 0,
+            PlayerKnown = () => 1,
+            Pick = (_, _, _) => sid,
+            Highlight = _ => { },
+            Select = (_, _, _) => 0,
+            Follow = _ => { },
+        };
+        Assert.Equal(sid, RawWorldRightClick.Dispatch(new(InputCode.RightButton, 100, 200), hooks));
+    }
 }
