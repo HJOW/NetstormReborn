@@ -15,7 +15,7 @@ public sealed partial class ClientHostGame
     /// <summary>오른쪽 누름을 원문 순서대로 분배하고 메뉴용 SID를 조회한다.</summary>
     /// <param name="input">공통 GUI와 활성 커서가 소비하지 않은 현재 입력이다.</param>
     /// <returns>우클릭을 소비했으면 참이다.</returns>
-    /// <remarks>사용법은 활성 커서 내려놓기 뒤·저장 카메라 앞에 호출한다. 근거: cpppj src/client/UserInput.cpp 28~33행(뗌·정지·활성 커서 선행)과 64~70행(오른쪽 갈래)이다. 입력 모드가 0이 아니면 강조 초기화와 선택 초기화를 수행한다. 취득이 있으면 편집 모드에서만 선택과 따라가기를 수행하고 SID를 돌려준다. 비어 있으면 도전이 아니거나 PlayerKnown이 0일 때 선택을 초기화한다. 객체 메뉴 열기 자체는 R6-G5c2에서 잇는다.</remarks>
+    /// <remarks>사용법은 활성 커서 내려놓기 뒤·저장 카메라 앞에 호출한다. 근거: cpppj src/client/UserInput.cpp 28~33행(뗌·정지·활성 커서 선행)과 64~70행(오른쪽 갈래)이다. 입력 모드가 0이 아니면 강조 초기화와 선택 초기화를 수행한다. 취득이 있으면 편집 모드에서만 선택과 따라가기를 수행하고 SID를 돌려준다. 비어 있으면 도전이 아니거나 PlayerKnown이 0일 때 선택을 초기화한다. 메뉴 열기는 2.161 R6-G5c2a에서 이었다(파생 항목은 c2b).</remarks>
     private bool HandleNativeWorldObjectMenu(InputEvent input)
     {
         if (!RawWorldRightClick.IsRightPress(input)) return false;
@@ -53,7 +53,7 @@ public sealed partial class ClientHostGame
     /// <param name="sid">열 대상 객체 SID다.</param>
     /// <param name="evt">이번 입력 사건이다.</param>
     /// <returns>cpp 원문 가상+ac의 실제 반환값이다. 메뉴를 열면 비영이다.</returns>
-    /// <remarks>사용법은 우클릭 Pick 뒤에 호출한다. 원문 `UberGump::OpenObjectMenu`(1575행)의 실제 객체 확인과 `CampaignObjectMenuClient::Open`의 슬롯 분배·`RawObjectMenuOpen`의 공통 열기·위치·음향을 같은 DN 장치에 연결한다. 근거: cpppj src/client/UberGump.cpp 1575행·src/client/CampaignObjectMenuClient.cpp 128~142행·src/client/RawObjectMenuOpen.cpp 9~12행이다. 파생 항목 작성(Populate 체인)은 c2b에서 잇는다. 2026-12-14 R6-G5c2a에서 추가했다.</remarks>
+    /// <remarks>사용법은 우클릭 Pick 뒤에 호출한다. 원문 `UberGump::OpenObjectMenu`(1575행)의 실제 객체 확인과 `CampaignObjectMenuClient::Open`의 슬롯 분배·`RawObjectMenuOpen`의 공통 열기·위치·음향을 같은 DN 장치에 연결한다. 근거: cpppj src/client/UberGump.cpp 1575행·src/client/CampaignObjectMenuClient.cpp 128~142행·src/client/RawObjectMenuOpen.cpp 9~12행이다. 파생 항목 작성은 c2b-1에서 잇는다(사제·운반체·공장 체인은 c2b-2). 2026-12-14 R6-G5c2a에서 추가했다.</remarks>
     public uint OpenNativeWorldObjectMenu(HostSession session, int sid, InputEvent evt)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -91,16 +91,81 @@ public sealed partial class ClientHostGame
                 Title = value => menus.Controls.AddTitle(Encoding.Latin1.GetBytes(value)),
                 Header = value => menus.Controls.AddHeader(Encoding.Latin1.GetBytes(value)),
             });
+            var objectState = new WorldObjectMenuState();
+            var worldObject = new RawWorldObjectMenu(session.Pool, types, objectState, new WorldObjectMenuHooks
+            {
+                HasHitPoints = target => session.Reward.HasHitPoints(target),
+                Count = target => virtuals.Level(unchecked((uint)target)),
+                SalvageRefund = (target, type, count) => session.Reward.SalvageRefund(target, type, unchecked((int)count)),
+                Format = PlayerMenuText.Format,
+                ItemCount = () => menus.Menu.ItemCount(),
+                Separator = () => menus.Controls.AddSeparator(),
+                Item = (label, command, parameter) =>
+                {
+                    uint encoded = parameter is WorldObjectMenuParameter.Number number ? number.Value : _scriptStrings.Store(((WorldObjectMenuParameter.Text)parameter).Value);
+                    menus.Controls.AddText(Encoding.Latin1.GetBytes(label), command, encoded, true, true, false);
+                },
+                Submenu = (label, child) => menus.Controls.AddSubmenu(Encoding.Latin1.GetBytes(label), child, true, false),
+                SetConfig = (key, value) => startup.Configuration.Set(key, value),
+                OwnerSubscriber = owner => new RawPlayerIdentity(OriginalEdition.Patch1078, session.PlayerRecords, [], _chatGlobals.Records, new PlayerIdentityReads
+                {
+                    Address = () => _gameplay.LocalAddress.Value,
+                    UnknownName = () => "SOMEONE",
+                    LocalOwner = () => session.MissionPlayer.BattleOwner,
+                    Subscriber = () => (session.Gameplay.Subscribers ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 구독자 없음")).MySubscriber.Value,
+                    Name = () =>
+                    {
+                        int end = Array.IndexOf(session.HandleBuffer, (byte)0);
+                        return end >= 0 ? Encoding.Latin1.GetString(session.HandleBuffer, 0, end) : throw new InvalidOperationException("월드 객체 메뉴의 현재 이름 NUL 없음");
+                    },
+                    Battle = () => session.OwnerMode.Battle,
+                    Editor = () => session.Gameplay.World.Editor != 0,
+                    Metamap = () => session.OwnerMode.Challenge,
+                }).SubscriberForOwner(owner),
+                PlayerMenu = (subscriber, _, _) => BuildNativePlayerMenu(subscriber),
+            });
+            objectState.LocalOwnerRead = () => session.MissionPlayer.BattleOwner;
+            objectState.EditorRead = () => session.Gameplay.World.Editor != 0;
+            objectState.SpecialRead = () => session.Gameplay.World.Editor != 0 && session.Gameplay.Player.Special != 0;
+            objectState.ChargeBlockedRead = () => session.Gameplay.World.MissionPost;
+            objectState.DenySalvageRead = () => unchecked((uint)session.Gameplay.DenySalvageBox.Value);
+            objectState.HelpWordRead = () => _localState.HelpWord.Value;
+            var variants = new RawWorldObjectMenuVariants(session.Pool, new WorldObjectMenuVariantHooks
+            {
+                Global = address => address switch
+                {
+                    0x594fa4u => session.Gameplay.World.MissionPost ? 1u : 0u,
+                    0x5c85a4u => session.Gameplay.World.Editor,
+                    0x55a480u => session.Gameplay.Player.Special,
+                    0x540c70u => session.MissionPlayer.BattleOwner,
+                    _ => WorldObjectMenuVariantCommands.CommandValue(address) ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 파생 전역 미연결(R6-G5c2b)"),
+                },
+                LocalOwner = () => session.MissionPlayer.BattleOwner,
+                MaximumHp = target => session.Reward.MaxHitPoints(target),
+                EventZero = target => session.PlayerProcesses.FindEvent(target, 0) is not null,
+                HasBrain = target => target is >= 0 and < 9 && session.PlayerRecords[checked((int)target * 180 + 0xb0)] != 0,
+                AiMenu = _ => throw new InvalidOperationException("월드 객체 메뉴의 AI 메뉴 미연결(R6-G5c2b)"),
+                Count = target => virtuals.Level(unchecked((uint)target)),
+                Translate = TranslateBytes,
+                HelpWord = () => _localState.HelpWord.Value ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 도움말 없음"),
+                Format = (pattern, value) => PlayerMenuText.Format(pattern, [value]),
+                Header = value => menus.Controls.AddHeader(Encoding.Latin1.GetBytes(value)),
+                Item = (label, command, parameter, include, enabled) => menus.Controls.AddText(Encoding.Latin1.GetBytes(label), command, parameter, include, enabled, false),
+                Separator = () => menus.Controls.AddSeparator(),
+                Object = target => worldObject.Open(target),
+                Damageable = target => worldObject.OpenDamageable(target),
+                Salvage = (target, type, count) => worldObject.AddSalvage(target, type, count),
+            });
             var opener = new RawWorldObjectMenuOpen(session.Pool, types, new WorldObjectMenuOpenHooks
             {
-                Altar = _ => throw new InvalidOperationException("월드 객체 메뉴의 제단 조회 미연결(R6-G5c2b)"),
+                Altar = _ => throw new InvalidOperationException("월드 객체 메뉴의 제단 조회 미연결(R6-G5c2b2)"),
                 Delegate = (altar, evt2) => OpenNativeWorldObjectMenu(session, altar, evt2),
                 BeginFancy = () => menus.Widgets.BeginFancy(),
                 Summary = target => info.Summary(target),
-                Populate = _ => { },
+                Populate = target => DispatchWorldObjectMenuPopulate(session, target, slot.Populate, worldObject, variants),
                 Project = (x, y) => { var projected = RawCameraView.Project(session.Gameplay.Camera.Snapshot, x, y); return new float[] { projected.X, projected.Y }; },
                 Content = target => session.PriestWorld.Carrier.FindContained(target, 1, 0, 0),
-                Range = _ => throw new InvalidOperationException("월드 객체 메뉴의 사정거리 조회 미연결(R6-G5c2b)"),
+                Range = _ => throw new InvalidOperationException("월드 객체 메뉴의 사정거리 조회 미연결(R6-G5c2b2)"),
                 MenuWidth = () =>
                 {
                     uint token = menus.Menu.Current();
@@ -138,7 +203,28 @@ public sealed partial class ClientHostGame
             case 0x0041e660u:
                 _ = session.SelectViaActiveSelection(unchecked((uint)sid), 0, 1);
                 return opener.Open(sid, evt);
-            default: throw new InvalidOperationException("월드 객체 메뉴의 실제 파생 열기 미연결(R6-G5c2b)");
+            default: throw new InvalidOperationException("월드 객체 메뉴의 실제 파생 열기 미연결(R6-G5c2b2)");
+        }
+    }
+
+    /// <summary>같은 populate(+a8) 분배로 파생 항목을 작성한다. 사제·운반체·공장은 c2b-2 체인에서 잇는다.</summary>
+    /// <param name="session">같은 실제 Game에 공개된 현재 미션 Session이다.</param>
+    /// <param name="sid">파생 항목을 작성할 객체 SID다.</param>
+    /// <param name="body">원문 populate(+a8) 주소다.</param>
+    /// <param name="worldObject">같은 실제 공통 객체 메뉴다.</param>
+    /// <param name="variants">같은 실제 파생 메뉴다.</param>
+    /// <remarks>사용법은 공통 열기의 Populate 갈고리에서 호출한다. 근거: cpppj src/client/CampaignObjectMenuClient.cpp 94~107행의 분배다. 사제(0x494870)·운반체(0x4288f0)·공장(0x454c00)은 c2b-1에서 공통 메뉴로 대신하고 c2b-2에서 실제 체인으로 교체한다. 2026-12-14 R6-G5c2b1에서 추가했다.</remarks>
+    private void DispatchWorldObjectMenuPopulate(HostSession session, int sid, uint body, RawWorldObjectMenu worldObject, RawWorldObjectMenuVariants variants)
+    {
+        ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(worldObject); ArgumentNullException.ThrowIfNull(variants);
+        switch (body)
+        {
+            case 0x004b1270u: worldObject.Open(sid); return;
+            case 0x0044cbd0u: worldObject.OpenDamageable(sid); return;
+            case 0x00494870u:
+            case 0x004288f0u:
+            case 0x00454c00u: worldObject.Open(sid); return;
+            default: variants.Open(sid, body); return;
         }
     }
 
