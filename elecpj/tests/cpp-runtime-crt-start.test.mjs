@@ -28,6 +28,7 @@ import { replayCppLanScreenInput } from '../tools/cpp-lan-screen-input.mjs'; // 
 import { findCppLanMenuPoint } from '../tools/cpp-lan-menu-point.mjs'; // 표시 중인 원래 메뉴의 실제 행 좌표만 읽는다.
 import { findCppLanProductionPoint } from '../tools/cpp-lan-production-point.mjs'; // 생산 내용물의 이미지 적중 좌표만 읽는다.
 import { ClientImageGump } from '../../webpj/www/ui/client-image-gump.js'; // 실제 게임 자산으로 이미지 적중을 검사한다.
+import { findCppLanBridgeReachPoint } from '../tools/cpp-lan-bridge-reach-point.mjs'; // 현재 다리 패턴의 실제 허용 위치를 읽는다.
 
 // 선택한 호출 스택에서 실제 시계 조회를 요청한 가장 구체적인 경로를 판별한다.
 function runtimeCaller(stack) {
@@ -209,6 +210,11 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                         const image = new ClientImageGump(app._clientGump, app._gameAssets, { localOwner: 0, ownerMaps: new Uint32Array(188), shadowOffset: { x: 5, y: 5 } }, () => { throw new Error('생산 적중의 색표 호출'); }, () => 0);
                         const point = findCppLanProductionPoint(app._clientGump, app._surfaceStorage.pool, image, type); assert.ok(point, action.argument);
                         replayCppLanScreenInput(app, { operation: 'click', argument: `screen:${point.x},${point.y}` });
+                    } else if (capture === 'e2303' && client.role === 'peer' && action.argument.startsWith('placement-reach:')) { // 현재 커서·월드로 원본 다리 배치점을 찾는다.
+                        const match = /^placement-reach:(\d+),(\d+)$/u.exec(action.argument); assert.ok(match);
+                        const session = app._campaignWorld.session(), core = session.core(), camera = app._clientGameplay.camera().snapshot().pixels;
+                        const point = findCppLanBridgeReachPoint({ cursor: session.cursor(), drop: session.cursorDropSettings(), world: session.world(), frames: core.frames, bridgeType: core.bridgeState.bridgeType, camera, width: app._layout.logicalWidth, height: app._layout.logicalHeight, targetX: Number(match[1]), targetY: Number(match[2]) });
+                        assert.ok(point, action.argument); replayCppLanScreenInput(app, { operation: 'click', argument: `screen:${point.x},${point.y}` });
                     } else if (capture === 'e2303' && client.role === 'peer' && frame >= 1011) { // 실제 메뉴의 현재 행만 찾아 같은 마우스 사건을 보낸다.
                         const match = /^menu-command:([0-9a-f]+),([0-9a-f]+)$/u.exec(action.argument);
                         const selector = match ? { command: Number.parseInt(match[1], 16), parameter: Number.parseInt(match[2], 16) } : { label: action.argument };
@@ -240,6 +246,10 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     }
                     callerChecked = true;
                 }
+                if (capture === 'e2303' && client.role === 'peer' && frame === 1999) { // 다리 생산 클릭 뒤 현재 미리보기의 실제 TYPE을 확인한다.
+                    const session = app._campaignWorld.session(), preview = session.cursorDropSettings().preview; assert.ok(preview);
+                    const raw = session.core().pool.slot(preview); assert.equal(raw[18] | (raw[19] << 8), 82);
+                }
                 if (capture === 'e2303' && client.role === 'peer' && frame === 1795) { // 실제 생산 클릭 뒤의 미리보기 TYPE을 해당 프레임에서 확인한다.
                     const session = app._campaignWorld.session(), preview = session.cursorDropSettings().preview; assert.ok(preview);
                     const raw = session.core().pool.slot(preview); assert.equal(raw[18] | (raw[19] << 8), 133);
@@ -258,8 +268,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 1900 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' || capture === 'e2303' ? 'peer' : 'remote', stopFrame }); // E2303은 같은 실제 신전 완성 뒤 골렘 배치까지 진행한다.
-            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 5509 : 4278);
+            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 2130 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' || capture === 'e2303' ? 'peer' : 'remote', stopFrame }); // E2303은 골렘 배치 뒤 다리 배치 입력까지 진행한다.
+            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 6233 : 4278);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
@@ -284,6 +294,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 assert.deepEqual([...snapshots].sort(), ['host:begin', 'peer:begin', 'remote:begin']);
                 assert.deepEqual(auxDifferences, []); assert.deepEqual(arrayDifferences, []); assert.deepEqual(wireDifferences, []); assert.deepEqual(ownerDifferences, []);
                 assert.equal(ownerObservations.length, 3);
+                const bridge = clients[1].app._campaignWorld.session().world().objects().find(value => value.sid === 15372); assert.ok(bridge, '원래 다리');
+                assert.deepEqual([bridge.object.type, bridge.object.owner, bridge.object.x, bridge.object.y], [82, 2, 114, 48]); // 실제 수집의 첫 다리 칸을 같은 SID와 좌표로 확인한다.
                 for (const current of clients) { // 원래 수집의 같은 SID·소유자·TYPE과 완성 HP다.
                     const session = current.app._campaignWorld.session(), temple = session.world().objects().find(value => value.sid === 15369);
                     assert.ok(temple, current.client.role); assert.deepEqual([temple.object.type, temple.object.owner], [123, 2]);
