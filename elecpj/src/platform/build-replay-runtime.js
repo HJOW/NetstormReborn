@@ -50,10 +50,16 @@ export function dispatchElectronBuildReplayKey(app, event, host) {
     const gameplay = app._clientGameplay, storage = app._surfaceStorage;
     if (app._gameClock.paused() || !gameplay?.specialAuxiliary || storage?.ownerMode.challenge) return false;
     if (code & InputCode.shift) { app._clientInputQueue.pushCommand(0x020000d3, 0, 0); return true; }
-    const bytes = host.buildReplay.loadLatest(); if (bytes === null) return true;
-    if (!(bytes instanceof Uint8Array)) throw new TypeError('건설 기록의 실제 파일 바이트 필요');
-    const { hooks, devices } = replayDevices(app);
-    startClientBuildReplay(app._clientTrace.buildReplay, bytes, hooks, devices); return true;
+    const leased = typeof host.buildReplay.openLatest === 'function' && typeof host.buildReplay.release === 'function';
+    const lease = leased ? host.buildReplay.openLatest() : null;
+    try {
+        const bytes = leased ? lease?.bytes ?? null : host.buildReplay.loadLatest(); if (bytes === null) return true;
+        if (!(bytes instanceof Uint8Array)) throw new TypeError('건설 기록의 실제 파일 바이트 필요');
+        const { hooks, devices } = replayDevices(app);
+        startClientBuildReplay(app._clientTrace.buildReplay, bytes, hooks, devices); return true;
+    } finally {
+        if (lease !== null) host.buildReplay.release(lease.token);
+    }
 }
 
 // 실제 보호 파일 API가 있는 Electron에서만 기존 입력 분기 앞에 장치를 제공한다.

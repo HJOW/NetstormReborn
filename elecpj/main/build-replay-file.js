@@ -2,6 +2,8 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+// 렌더러에는 OS descriptor 대신 이 장치가 발급한 불투명 대여 번호만 전달한다.
+const { randomUUID } = require('node:crypto');
 
 // 원본 FILE 텍스트 모드의 CRLF 변환과 Ctrl-Z EOF를 바이트 단위로 적용한다.
 function windowsTextBytes(bytes) {
@@ -18,6 +20,8 @@ function windowsTextBytes(bytes) {
 class BuildReplayFile {
     // 사용자 루트에서 시작하는 네 고정 부모와 실제 파일 장치다.
     #parents; #io;
+    // 한 번의 동기 재생 부착 동안만 열린 파일과 대여 번호를 보유한다.
+    #lease = null;
     // 선택적 I/O는 독립 오류 경로 검사에만 쓰며 제품은 Node fs를 쓴다.
     constructor(root, { io = fs } = {}) {
         const base = path.resolve(root), captures = path.join(base, 'Captures'), records = path.join(captures, 'BuildRecords');
@@ -25,8 +29,8 @@ class BuildReplayFile {
     }
     // 부재만 null이며 다른 오류는 그대로 전달한다.
     #status(name) { try { return this.#io.lstatSync(name); } catch (error) { if (error.code === 'ENOENT') return null; throw error; } }
-    // 0부터 첫 빈 번호 전까지 확인하고 마지막 파일의 텍스트 바이트를 반환한다.
-    loadLatest() {
+    // 0부터 첫 빈 번호 전까지 확인하고 마지막 고정 파일 경로만 선택한다.
+    #latestPath() {
         // 부모 부재는 기록 없음이며 심볼릭 링크나 다른 파일 종류는 고정 경계 밖이므로 거부한다.
         for (const directory of this.#parents) {
             const status = this.#status(directory); if (!status) return null;
@@ -44,16 +48,48 @@ class BuildReplayFile {
         if (number === 0) return null;
         const file = path.join(directory, String((number - 1) | 0) + '.rec'), status = this.#status(file);
         if (!status || !status.isFile() || status.isSymbolicLink()) throw new Error('현재 건설 기록 파일 열기 실패');
-        return windowsTextBytes(this.#io.readFileSync(file));
+        return file;
+    }
+    // 판독부터 실제 ProcessForm 부착까지 파일을 유지한다. 부재는 대여를 만들지 않는다.
+    openLatest() {
+        if (this.#lease) throw new Error('건설 기록 파일이 이미 대여 중입니다');
+        const file = this.#latestPath(); if (file === null) return null;
+        const descriptor = this.#io.openSync(file, 'r'); let retained = false;
+        try {
+            if (!this.#io.fstatSync(descriptor).isFile()) throw new Error('열린 건설 기록 파일 종류 오류');
+            const bytes = windowsTextBytes(this.#io.readFileSync(descriptor)), token = randomUUID();
+            this.#lease = { descriptor, token }; retained = true; return { token, bytes };
+        } finally {
+            if (!retained) this.#io.closeSync(descriptor);
+        }
+    }
+    // 현재 문서가 받은 대여만 닫는다. 잘못된 번호가 살아 있는 다른 파일을 닫지 않는다.
+    release(token) {
+        if (typeof token !== 'string' || !this.#lease || this.#lease.token !== token) throw new Error('건설 기록 파일 대여 번호 불일치');
+        const { descriptor } = this.#lease; this.#lease = null; this.#io.closeSync(descriptor); return true;
+    }
+    // 단순 조회 소비자는 기존 API를 유지하되 복귀 전에 실제 파일을 반납한다.
+    loadLatest() {
+        const lease = this.openLatest(); if (lease === null) return null;
+        try { return lease.bytes; } finally { this.release(lease.token); }
+    }
+    // 문서 교체·충돌·앱 종료에서 렌더러가 반납하지 못한 파일도 닫는다.
+    dispose() {
+        if (this.#lease) this.release(this.#lease.token);
     }
 }
 
-// 인수가 없는 고정 읽기만 최상위 신뢰 문서에 제공한다.
+// 고정 읽기·불투명 대여의 열기/반납만 최상위 신뢰 문서에 제공한다.
 function makeBuildReplayHandler({ getFile, isTrustedSender, onError = null }) {
     return (event, ...args) => {
         try {
-            if (!isTrustedSender(event) || args.length !== 0) throw new Error('건설 기록 호출자/인수 거부');
-            event.returnValue = { ok: true, value: getFile().loadLatest() };
+            if (!isTrustedSender(event) || args.length > 1) throw new Error('건설 기록 호출자/인수 거부');
+            const request = args[0]; let value;
+            if (args.length === 0) value = getFile().loadLatest();
+            else if (request && typeof request === 'object' && request.op === 'openLatest' && Object.keys(request).length === 1) value = getFile().openLatest();
+            else if (request && typeof request === 'object' && request.op === 'release' && Object.keys(request).length === 2 && typeof request.token === 'string') value = getFile().release(request.token);
+            else throw new Error('건설 기록 호출자/인수 거부');
+            event.returnValue = { ok: true, value };
         } catch (error) {
             try { onError?.(error); } catch { /* 로그 실패가 실제 파일 오류를 덮지 않는다. */ }
             event.returnValue = { ok: false, error: String(error?.message ?? error).slice(0, 2048) };

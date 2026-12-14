@@ -151,7 +151,7 @@ const lanPorts = new LanPortController({
 // 클라이언트 실제 TCP를 먼저 반납해 서버의 대기 수신도 깨운 뒤 내부 서버 종료를 기다린다.
 async function prepareNetworkQuit() { await lanPorts.dispose(); packetRecordFiles.dispose(); await localRootService?.stop(); }
 // 문서 교체/창 소멸은 이전 문서의 실제 OS만 반납하며 새 문서의 재연결은 허용한다.
-function releaseLanDocument() { packetRecordFiles.dispose(); void lanPorts.release().catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
+function releaseLanDocument() { packetRecordFiles.dispose(); disposeBuildReplayFile(); void lanPorts.release().catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
 const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await prepareNetworkQuit(); rootCloseApproved = true; await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
@@ -203,6 +203,10 @@ function isTrustedSender(event) {
     return Boolean(frame && frame.parent === null && isAppUrl(frame.url));
 }
 
+// 재생 부착 전 렌더러가 소멸해도 열린 기록 파일을 반납하고 OS 오류는 기존 로그에 남긴다.
+function disposeBuildReplayFile() {
+    try { buildReplayFile.dispose(); } catch (error) { errorLog.record('error', 'build-replay.dispose', '건설 기록 파일 반납 실패', { error }); }
+}
 // 자기 목록 owner만 한 번 반납하고 실패 원인도 기존 공통 로그에 남긴다.
 function disposeEditorCatalog() {
     const current = editorCatalog; editorCatalog = null;
@@ -341,6 +345,7 @@ app.whenReady().then(async () => {
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', disposeEditorCatalog);
 app.on('will-quit', disposeSavedStateFile);
+app.on('will-quit', disposeBuildReplayFile);
 // 렌더러 소멸/비정상 종료 경로도 현재 기록 descriptor를 남기지 않는다.
 app.on('will-quit', () => packetRecordFiles.dispose());
 // GPU/유틸리티 자식 종료와 정상 종료 직전 활동도 같은 프로세스 로그에 남긴다.

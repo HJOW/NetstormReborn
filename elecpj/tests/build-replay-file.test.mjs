@@ -63,7 +63,46 @@ test('건설 기록 preload는 고정된 읽기만 노출하고 응답 오류를
     vm.runInNewContext(fs.readFileSync(new URL('../preload/preload.js', import.meta.url), 'utf8'), {
         require: () => ({ contextBridge: { exposeInMainWorld: (_name, value) => { host = value; } }, ipcRenderer: { sendSync: (channel, ...args) => { calls.push([channel, args]); const event = {}; handler(event, ...args); return event.returnValue; } } }), console,
     });
-    assert.equal(Object.isFrozen(host.buildReplay), true); assert.deepEqual(Object.keys(host.buildReplay), ['loadLatest']);
+    assert.equal(Object.isFrozen(host.buildReplay), true); assert.deepEqual(Object.keys(host.buildReplay), ['loadLatest', 'openLatest', 'release']);
     assert.deepEqual([...host.buildReplay.loadLatest()], [7, 8]); assert.deepEqual(calls, [['netstorm:build-replay', []]]);
     fail = true; assert.throws(() => host.buildReplay.loadLatest(), /실제 읽기 실패/);
+});
+
+// 실제 OS descriptor는 대여 중에만 유효하고 틀린 대여 번호로 닫을 수 없다.
+test('건설 기록은 대여 반납·문서 정리까지 실제 파일을 열어 둔다', t => {
+    const { root, directory } = scene(t); fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, '0.rec'), 'gun\r\n');
+    let descriptor; const file = new BuildReplayFile(root, { io: { ...fs, openSync: (...args) => { descriptor = fs.openSync(...args); return descriptor; } } });
+    const lease = file.openLatest(); assert.equal(Buffer.from(lease.bytes).toString(), 'gun\n');
+    assert.ok(fs.fstatSync(descriptor).isFile()); assert.throws(() => file.openLatest(), /대여 중/);
+    assert.throws(() => file.release('wrong'), /번호 불일치/); assert.ok(fs.fstatSync(descriptor).isFile());
+    assert.equal(file.release(lease.token), true); assert.throws(() => fs.fstatSync(descriptor), { code: 'EBADF' });
+    assert.throws(() => file.release(lease.token), /번호 불일치/);
+    file.openLatest(); assert.ok(fs.fstatSync(descriptor).isFile()); file.dispose(); file.dispose();
+    assert.throws(() => fs.fstatSync(descriptor), { code: 'EBADF' });
+});
+
+// 열린 뒤 판독이 실패해도 OS 파일은 누수시키지 않고 원래 오류를 전달한다.
+test('건설 기록 읽기 실패는 실제 파일을 닫고 다음 시도를 허용한다', t => {
+    const { root, directory } = scene(t); fs.mkdirSync(directory, { recursive: true }); fs.writeFileSync(path.join(directory, '0.rec'), 'x');
+    let descriptor, fail = true;
+    const file = new BuildReplayFile(root, { io: { ...fs,
+        openSync: (...args) => { descriptor = fs.openSync(...args); return descriptor; },
+        readFileSync: (...args) => { if (fail) throw new Error('읽기 실패'); return fs.readFileSync(...args); },
+    } });
+    assert.throws(() => file.openLatest(), /읽기 실패/); assert.throws(() => fs.fstatSync(descriptor), { code: 'EBADF' });
+    fail = false; const lease = file.openLatest(); assert.equal(Buffer.from(lease.bytes).toString(), 'x'); file.release(lease.token);
+});
+
+// 대여 통로도 인수 없는 기존 읽기와 같은 최상위 문서 승인 및 고정 연산만 허용한다.
+test('건설 기록 IPC 대여는 경로·추가 인수·다른 호출자를 거부한다', t => {
+    const { directory, file } = scene(t); fs.mkdirSync(directory, { recursive: true }); fs.writeFileSync(path.join(directory, '0.rec'), 'x');
+    let trusted = true; const handler = makeBuildReplayHandler({ getFile: () => file, isTrustedSender: () => trusted }), event = {};
+    handler(event, { op: 'openLatest', path: 'other' }); assert.equal(event.returnValue.ok, false);
+    trusted = false; handler(event, { op: 'openLatest' }); assert.equal(event.returnValue.ok, false);
+    trusted = true; handler(event, { op: 'openLatest' }); assert.equal(event.returnValue.ok, true);
+    const { token, bytes } = event.returnValue.value; assert.deepEqual([...bytes], [120]);
+    handler(event, { op: 'release', token, extra: 1 }); assert.equal(event.returnValue.ok, false);
+    handler(event, { op: 'release', token: 'wrong' }); assert.equal(event.returnValue.ok, false);
+    handler(event, { op: 'release', token }); assert.deepEqual(event.returnValue, { ok: true, value: true });
 });

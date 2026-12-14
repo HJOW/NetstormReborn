@@ -98,7 +98,7 @@ test('고정 사용자 기록이 preload를 거쳐 실제 Kernel과 Session 송�
     t.after(() => { assert.equal(path.dirname(root), parent); assert.ok(path.basename(root).startsWith('netstorm-build-replay-runtime-')); fs.rmSync(root, { recursive: true, force: true }); });
     const directory = path.join(root, 'Captures', 'BuildRecords', 'd'); fs.mkdirSync(directory, { recursive: true });
     fs.writeFileSync(path.join(directory, '0.rec'), 'gun (1.25, 2.5) canon=4660 rotation=3 delta=0.5\r\n');
-    const handler = makeBuildReplayHandler({ getFile: () => new BuildReplayFile(root), isTrustedSender: () => true }); let host;
+    const file = new BuildReplayFile(root), handler = makeBuildReplayHandler({ getFile: () => file, isTrustedSender: () => true }); let host;
     vm.runInNewContext(fs.readFileSync(new URL('../preload/preload.js', import.meta.url), 'utf8'), {
         require: () => ({ contextBridge: { exposeInMainWorld: (_name, value) => { host = value; } }, ipcRenderer: { sendSync: (channel, ...args) => { assert.equal(channel, 'netstorm:build-replay'); const event = {}; handler(event, ...args); return structuredClone(event.returnValue); } } }), console,
     });
@@ -112,4 +112,26 @@ test('고정 사용자 기록이 preload를 거쳐 실제 Kernel과 Session 송�
     assert.equal(app._clientInputQueue.empty, true); assert.equal(s.kernel.size, 1);
     s.setTime(11); s.kernel.runFrame(); assert.equal(s.sent.length, 1); assert.equal(s.sent[0][0], 9); assert.equal(s.sent[0][1][4], 44);
     s.kernel.runFrame(); assert.equal(s.kernel.size, 0); assert.equal(s.app._clientTrace.buildReplay.playing, 0);
+});
+
+// 파일 열기→동기 판독→현재 Player 조회→실제 Host 부착→닫기의 C++ 순서를 확인한다.
+test('기록 파일의 실제 OS 수명은 ProcessForm 부착 복귀까지 유지된다', t => {
+    const parent = path.resolve(os.tmpdir()), root = fs.mkdtempSync(path.join(parent, 'netstorm-replay-lease-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const directory = path.join(root, 'Captures', 'BuildRecords', 'd'); fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, '0.rec'), 'gun (1.25, 2.5) canon=0 rotation=0 delta=0\n');
+    let descriptor; const order = [];
+    const file = new BuildReplayFile(root, { io: { ...fs,
+        openSync: (...args) => { order.push('open'); descriptor = fs.openSync(...args); return descriptor; },
+        closeSync: fd => { order.push('close'); return fs.closeSync(fd); },
+    } });
+    const s = scene(), attach = s.storage.processes.host.attach.bind(s.storage.processes.host);
+    s.host.buildReplay = { openLatest: () => file.openLatest(), release: token => file.release(token) };
+    s.storage.processes.host.attach = (...args) => { assert.ok(fs.fstatSync(descriptor).isFile()); order.push('attach'); return attach(...args); };
+    assert.equal(dispatchElectronBuildReplayKey(s.app, { code: 0x760000 | InputCode.control }, s.host), true);
+    assert.deepEqual(order, ['open', 'attach', 'close']); assert.throws(() => fs.fstatSync(descriptor), { code: 'EBADF' });
+    s.kernel.clear();
+    s.app._clientPlayers.records = () => { assert.ok(fs.fstatSync(descriptor).isFile()); throw new Error('현재 Player 조회 실패'); };
+    assert.throws(() => dispatchElectronBuildReplayKey(s.app, { code: 0x760000 | InputCode.control }, s.host), /Player 조회 실패/);
+    assert.deepEqual(order, ['open', 'attach', 'close', 'open', 'close']); assert.throws(() => fs.fstatSync(descriptor), { code: 'EBADF' });
 });
