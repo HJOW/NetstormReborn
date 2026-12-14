@@ -1,5 +1,5 @@
 // 독립 NoWorld/typed 생성자1757..1814의 전체 Regular 조립이다(225553df, WB04-E615).
-// 사용: 자산 삭제 결선 뒤 bind. Native 장기 Regular 분배와 실제 Runtime 게시1825는 후속이다.
+// 사용: 자산 삭제 결선 뒤 bind. Native 지정 사건은 같은 장기 저장소에 분배하고 독립 typed 본문은 유지한다.
 import { RawBuriedRegular } from './raw-buried-regular.js';
 import { RawFrameAdvance } from './raw-frame-advance.js';
 import { makeBridgeRegularHandler } from './raw-bridge-events.js';
@@ -83,7 +83,7 @@ export class RawCampaignSessionRegular {
             this.#live();
             try {
                 const vt = table(c.pool.slot(sid));
-                if (vt === 0x50f540 && o.world.storage.usesNativeTransmissionDevices()) return o.world.storage.residenceRegular(sid, event, count, payload); // Native 거주 사건은 같은 장기 조사 전역을 사용한다.
+                if (o.world.storage.usesNativeTransmissionDevices() && o.world.storage.handlesNativeSessionRegular(vt)) return o.world.storage.nativeSessionRegular(sid, event, count, payload); // C++ 지정 사건은 현재 World에서도 같은 장기 전역·본문을 사용한다.
                 if (vt === 0x50a820 || vt === 0x50a8e8) return runDecorationRegular(c.pool, () => o.state.assetState.readBoss(), sid, event, count, payload, decoration);
                 if (vt === 0x502cf0 || vt === 0x502db0) return handleHealBurstRegular(c.pool, c.frames, c.frame, c.processes, refresh, destroy, sid, count, payload);
                 if (vt === 0x502c38) return handleGravityBurstRegular(c.pool, c.frames, c.frame, c.processes, refresh, destroy, sid, count, payload);

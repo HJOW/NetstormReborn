@@ -2,6 +2,7 @@
 import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { observeRuntimePins } from './runtime-pin-support.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
@@ -252,6 +253,7 @@ for (const row of rows) {
             const dude = dudeRuntime(s, dudeMode);
             if (dudeMode !== 0) owner.bindDudeRuntime(dude);
             const attack = attackRuntime(s, attackMode);
+            const dudePins = observeRuntimePins(dude), attackPins = observeRuntimePins(attack); // 실제 보유 수와 반환 균형도 같은 C++ 입력에서 관측한다.
             if (attackMode !== 0) owner.bindAttackRuntime(attack);
             if (soundMode !== 0) {
                 const names = { lookup: name => 7 };
@@ -280,6 +282,7 @@ for (const row of rows) {
             s.trace = '';
             const error = capture(() => process.runFrame());
             void dude; void attack; void windDummy;
+            dudePins.assertReleased(); attackPins.assertReleased();
             assert.deepEqual([Boolean(error), s.trace, stateAll(s, parent, event)], [row[7] !== '-', decode(row[8]), row[9]], `${mode}: ${error}`);
             if (error) assert.equal(error, decode(row[7]));
         } finally { s.use?.release(); owner.dispose(); }

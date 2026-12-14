@@ -2,6 +2,7 @@
 import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { observeRuntimePins } from './runtime-pin-support.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
@@ -260,22 +261,26 @@ for (const row of rows) {
         const isFactory = FACTORY_TABLES.has(table);
         const binds = row[6].split('').map(Number);
         const s = scene('full'), owner = s.storage;
+        let pins; // 선택된 거주·Factory·Player 후단의 실제 발급 수를 관측한다.
         try {
             if (isResidence) {
                 const [r, d] = binds;
                 const residence = residenceRuntime(s, r);
+                pins = observeRuntimePins(residence);
                 if (r !== 0) owner.bindResidenceRuntime(residence);
                 if (d !== 0) owner.bindResidenceDevices({ fringeType: 102 }, () => (d === 1 ? 1 : 0));
                 void residence;
             } else if (isFactory) {
                 const [f] = binds;
                 const factory = factoryRuntime(s, f);
+                pins = observeRuntimePins(factory);
                 if (f !== 0) owner.bindFactoryRegularRuntime(factory);
                 void factory;
             } else {
                 const [pstate, pruntime] = binds;
                 if (pstate !== 0) owner.bindPlayerRegularState({ battleOwner: 1, templateOwner: 1 });
                 const player = playerRuntime(s, pruntime);
+                pins = observeRuntimePins(player);
                 if (pruntime !== 0) owner.bindPlayerRegularRuntime(player);
                 void player;
             }
@@ -289,6 +294,7 @@ for (const row of rows) {
             applyPokes(s, parent, row[5]);
             s.trace = '';
             const error = capture(() => process.runFrame());
+            pins.assertReleased();
             assert.deepEqual([Boolean(error), s.trace, stateAll(s, parent, event)], [row[7] !== '-', decode(row[8]), row[9]], `${mode}: ${error}`);
             if (error) assert.equal(normalizeError(error), normalizeError(decode(row[7])));
         } finally { s.use?.release(); owner.dispose(); }

@@ -2,6 +2,7 @@
 import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { observeRuntimePins } from './runtime-pin-support.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
@@ -115,6 +116,7 @@ function scene(setup = 'full') {
             mayTarget: (source, target) => { s.trace += `may:${source}:${target};`; return true; },
             pin: () => s,
         };
+        s.attackPins = observeRuntimePins(s.attack); // 아크/애시드 후단의 실제 발급 핸들도 같은 C++ 입력으로 검사한다.
         s.attackUse = storage.bindAttackRuntime(s.attack);
     }
     return s;
@@ -202,6 +204,7 @@ for (const row of rows) {
             applyPokes(s, parent, row[5]);
             s.trace = '';
             const error = capture(() => process.runFrame());
+            s.attackPins.assertReleased();
             assert.deepEqual([Boolean(error), s.trace, stateAll(s, parent, event)], [row[7] !== '-', decode(row[8]), row[9]], `${mode}: ${error}`);
             if (error) assert.equal(normalizeError(error), normalizeError(decode(row[7])));
         } finally { s.attackUse?.release(); s.use?.release(); owner.dispose(); }

@@ -99,6 +99,26 @@ test('Native Session의 Gump 유형은 같은 표면 저장소를 양방향으�
     } finally { s.o.dispose(); s.storage.dispose(); }
 });
 
+test('Native Session은 C++ 지정 21개 가상 표의 사건과 인수를 같은 장기 처리기에 보낸다', () => {
+    const s = scene(), storage = s.storage, raw = storage.pool.physical(0), original = raw.slice(0, 4), regular = storage.nativeSessionRegular, seen = [];
+    // RawCampaignSession.cpp의 Native 직접 분배 목록이다. 장기 본문의 정확성은 별도 C++ fixture와 실제 LAN 입력으로 대조한다.
+    const tables = [0x5196f0, 0x5197a8, 0x519860, 0x519918, 0x50a050, 0x50e668, 0x50e738, 0x50ee08, 0x50f210, 0x5075d8, 0x5076b8, 0x507770, 0x507950, 0x508cc8, 0x50f540, 0x509148, 0x509210, 0x509758, 0x50b570, 0x50a820, 0x50a8e8];
+    try {
+        storage.nativeSessionRegular = (...args) => { seen.push(args); return 12.5; }; // 실제 Session이 고른 저장소 경계와 인수만 관측한다.
+        for (const table of tables) { // 각 현재 가상 표에서 SID·사건·횟수·payload와 반환을 보존한다.
+            new DataView(raw.buffer, raw.byteOffset, 4).setUint32(0, table, true);
+            assert.equal(s.o.regularModules.regular(0, 123, 7, -2.25), 12.5, table.toString(16));
+        }
+        assert.deepEqual(seen, tables.map(() => [0, 123, 7, -2.25]));
+        storage.nativeSessionRegular = regular;
+        for (const table of [0x502cf0, 0x502db0, 0x502c38, 0x5034c8, 0x50cc08, 0xffffffff]) { // 별도 Session 경로와 미지 가상 표는 직접 분배 계약 밖이다.
+            assert.equal(storage.handlesNativeSessionRegular(table), false);
+            new DataView(raw.buffer, raw.byteOffset, 4).setUint32(0, table, true);
+            assert.throws(() => storage.nativeSessionRegular(0, 123, 7, -2.25), /가상 표 계약/u);
+        }
+    } finally { raw.set(original, 0); storage.nativeSessionRegular = regular; s.o.dispose(); storage.dispose(); }
+});
+
 test('Native 주문 spawns는 장기 현재 값을 빌린다', () => {
     const s = scene();
     try {

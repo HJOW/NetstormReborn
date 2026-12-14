@@ -2,6 +2,7 @@
 import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { observeRuntimePins } from './runtime-pin-support.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
@@ -248,9 +249,11 @@ for (const row of rows) {
         const isRitual = RITUAL_TABLES.has(table);
         const [bindA, bindB] = row[6].split('').map(Number);
         const s = scene('full'), owner = s.storage;
+        let pins; // 선택된 의식/신전 대여의 실제 발급 수를 관측한다.
         try {
             if (isRitual) {
                 const ritual = ritualRuntime(s, bindA);
+                pins = observeRuntimePins(ritual);
                 if (bindA !== 0) owner.bindRitualRuntime(ritual);
                 if (bindB !== 0) owner.bindFlareDevices({ suppression: { value: 0 }, sound: (x, y, name, flags) => { s.trace += `flareSnd:${bits(x)},${bits(y)},${name},${flags};`; } });
                 void ritual;
@@ -261,6 +264,7 @@ for (const row of rows) {
                     islandNumber: (x, y) => { s.trace += `island:${bits(x)}:${bits(y)};`; return 3; },
                 });
                 const vortex = vortexRuntime(s, bindB);
+                pins = observeRuntimePins(vortex);
                 if (bindB !== 0) owner.bindVortexRuntime(vortex);
                 void vortex;
             }
@@ -273,6 +277,7 @@ for (const row of rows) {
             applyPokes(s, parent, row[5]);
             s.trace = '';
             const error = capture(() => process.runFrame());
+            pins.assertReleased();
             assert.deepEqual([Boolean(error), s.trace, stateAll(s, parent, event)], [row[7] !== '-', decode(row[8]), row[9]], `${mode}: ${error}`);
             if (error) assert.equal(normalizeError(error), normalizeError(decode(row[7])));
         } finally { s.use?.release(); owner.dispose(); }

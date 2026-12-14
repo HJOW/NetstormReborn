@@ -205,6 +205,9 @@ const FENCE_REGULAR_VTABLES = new Set([0x509470]);
 const RITUAL_REGULAR_VTABLES = new Set([0x5075d8, 0x5076b8, 0x507770, 0x507950]);
 // 보호 PE 의 실제 신전 4VT이다. 공통 4dc220/thunk 를 같은 장기 현재 본문에 분배한다. (2026-12-08 WB04-E1830)
 const VORTEX_REGULAR_VTABLES = new Set([0x5196f0, 0x5197a8, 0x519860, 0x519918]);
+// C++ Native Session이 현재 World에서도 장기 본문으로 직접 보내는 21개 가상 표다. 나머지 정기는 기존 Session 분배를 사용한다.
+const NATIVE_SESSION_REGULAR_VTABLES = new Set([...VORTEX_REGULAR_VTABLES, ...RITUAL_REGULAR_VTABLES, ...RESIDENCE_REGULAR_VTABLES, ...FACTORY_REGULAR_VTABLES, ...PLAYER_REGULAR_VTABLES,
+    0x50a050, 0x50e668, 0x50e738, 0x50f210, 0x508cc8, 0x509758, 0x50b570, 0x50a820, 0x50a8e8]);
 
 // 증빙 객체를 이 모듈 밖에서 만들지 못하게 하는 비공개 표식이다(C++ 의 private Use 생성자). (2026-11-11 WB04-E298)
 const TOKEN = Symbol('RawSurfaceStorage lease');
@@ -1944,9 +1947,11 @@ export class RawSurfaceStorage {
         if (typeof pin !== 'function') throw new Error('선택된 큰 후단의 실제 전체 Runtime pin 미연결');
         const owner = pin();
         if (!owner) throw new Error('선택된 큰 후단의 실제 전체 Runtime owner 반납');
-        const call = current[name];
-        if (typeof call !== 'function') throw new Error('Carrier의 선택된 실제 큰 본문 미연결');
-        return call(...args);
+        try {
+            const call = current[name];
+            if (typeof call !== 'function') throw new Error('Carrier의 선택된 실제 큰 본문 미연결');
+            return call(...args);
+        } finally { releaseRuntimePin(owner); } // 운반·낙하 후단도 선택 실패와 예외를 포함해 발급 보유를 반납한다.
     }
 
     // Carrier 직접 6VT 의 장기 Regular(42a750)를 처음 한 번 구성한다. 현재 TYPE/권한/내용물 조회·공장·공간·표시·Damageable 부모와 같은 Host 의 미리보기 타이머를 그대로 쓰고, 큰 이동/낙하만 현재 World 대여를 요구한다. (2026-12-08 WB04-E1827)
@@ -2005,9 +2010,11 @@ export class RawSurfaceStorage {
         if (typeof pin !== 'function') throw new Error('Dude의 실제 전체 pin 미연결');
         const hold = pin();
         if (!hold) throw new Error('Dude의 실제 전체 owner 반납');
-        const call = current[name];
-        if (typeof call !== 'function') throw new Error('Dude의 선택된 실제 이동 본문 미연결');
-        return call(...args);
+        try {
+            const call = current[name];
+            if (typeof call !== 'function') throw new Error('Dude의 선택된 실제 이동 본문 미연결');
+            return call(...args);
+        } finally { releaseRuntimePin(hold); } // 선택 실패·본문 예외도 발급된 보유만 반납한다.
     }
 
     // 원문 DudeAssert와 같은 식/파일/행으로 장기 공통 진단에 보고한다. (2026-12-08 WB04-E1829)
@@ -2124,9 +2131,11 @@ export class RawSurfaceStorage {
         if (typeof pin !== 'function') throw new Error('아크/애시드의 실제 전체 pin 미연결');
         const hold = pin();
         if (!hold) throw new Error('아크/애시드의 실제 전체 owner 반납');
-        const call = current[name];
-        if (typeof call !== 'function') throw new Error('아크/애시드의 선택된 큰 본문 미연결');
-        return call(...args);
+        try {
+            const call = current[name];
+            if (typeof call !== 'function') throw new Error('아크/애시드의 선택된 큰 본문 미연결');
+            return call(...args);
+        } finally { releaseRuntimePin(hold); } // 현재 공격 후단의 성공·실패가 같은 보유 범위를 닫는다.
     }
 
     // 첫 Session 전에 같은 실제 이름표 정체성과 위치 소리 장치만 결합한다. 현재 TYPE 토큰은 최초 한 번만 적재한다. (2026-12-08 WB04-E1829)
@@ -2207,9 +2216,11 @@ export class RawSurfaceStorage {
         if (typeof pin !== 'function') throw new Error('의식의 실제 전체 Runtime pin 미연결');
         const hold = pin();
         if (!hold) throw new Error('의식의 실제 전체 Runtime owner 반납');
-        const call = current[name];
-        if (typeof call !== 'function') throw new Error('의식의 선택된 실제 큰 본문 미연결');
-        return call(...args);
+        try {
+            const call = current[name];
+            if (typeof call !== 'function') throw new Error('의식의 선택된 실제 큰 본문 미연결');
+            return call(...args);
+        } finally { releaseRuntimePin(hold); } // 의식 후단 누락·예외도 실제 발급 보유를 남기지 않는다.
     }
 
     // 현재 큰 의식 후단만 약하게 빌린다. 순수 장기 분기 본문은 초기화하지 않는다. (2026-12-08 WB04-E1830)
@@ -2364,9 +2375,11 @@ export class RawSurfaceStorage {
         if (typeof pin !== 'function') throw new Error('신전의 실제 전체 pin 미연결');
         const hold = pin();
         if (!hold) throw new Error('신전의 실제 전체 owner 반납');
-        const call = current[name];
-        if (typeof call !== 'function') throw new Error('신전의 선택된 큰 후단 미연결');
-        return call(...args);
+        try {
+            const call = current[name];
+            if (typeof call !== 'function') throw new Error('신전의 선택된 큰 후단 미연결');
+            return call(...args);
+        } finally { releaseRuntimePin(hold); } // 신전 후단의 함수 선택부터 복귀까지 보유한다.
     }
 
     // 신전 네 VT의 공통 4dc220/thunk 를 같은 장기 현재 본문에 분배한다. (2026-12-08 WB04-E1830)
@@ -2418,6 +2431,16 @@ export class RawSurfaceStorage {
     // Native Session도 World 없는 Host와 같은 장기 거주 구역 본문을 실행한다.
     residenceRegular(sid, event, count, payload) { return this.#residenceRegular(sid, event, count, payload); }
 
+    // Native Session이 장기 본문으로 보낼 현재 가상 표인지 확인한다. 미지 가상 표와 힐 등 별도 Session 사건은 포함하지 않는다.
+    handlesNativeSessionRegular(table) { return NATIVE_SESSION_REGULAR_VTABLES.has(table >>> 0); }
+
+    // Native Session의 지정 사건만 World 없는 Host와 같은 장기 처리기로 보낸다. 사용: 현재 SID와 원래 사건·횟수·payload를 전달한다.
+    nativeSessionRegular(sid, event, count, payload) {
+        const raw = this.pool.slot(sid), table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+        if (!this.usesNativeTransmissionDevices() || !this.handlesNativeSessionRegular(table)) throw new Error('Native Session의 장기 Regular 가상 표 계약 불일치');
+        return this.#handleDefaultRegular(sid, event, count, payload);
+    }
+
     // 첫 메뉴 전 실제 현재 지형/테마 장치만 결합한다. 게임 상태·난수는 초기화하지 않는다. (2026-12-08 WB04-E1831)
     bindResidenceDevices(terrain, theme) {
         if (!this.usesNativeTransmissionDevices() || !terrain || typeof terrain !== 'object' || typeof theme !== 'function' || this.#residenceTerrain || this.#residenceTheme) throw new TypeError('거주 구역의 실제 최초 장치 계약');
@@ -2438,9 +2461,11 @@ export class RawSurfaceStorage {
         if (typeof pin !== 'function') throw new Error('거주 구역 Dude의 실제 전체 pin 미연결');
         const hold = pin();
         if (!hold) throw new Error('거주 구역 Dude의 실제 전체 owner 반납');
-        const call = current[name];
-        if (typeof call !== 'function') throw new Error('거주 구역 Dude의 선택된 실제 본문 미연결');
-        return call(...args);
+        try {
+            const call = current[name];
+            if (typeof call !== 'function') throw new Error('거주 구역 Dude의 선택된 실제 본문 미연결');
+            return call(...args);
+        } finally { releaseRuntimePin(hold); } // 주민 생성·이동 후단의 예외에서도 같은 보유를 반납한다.
     }
 
     // 거주 구역(Residence) 1VT의 같은 장기 본문을 현재 주민/장식/지면 장치와 Fort 전용 Dude 부모에 연결한다. (2026-12-08 WB04-E1831)
@@ -2494,9 +2519,11 @@ export class RawSurfaceStorage {
         if (typeof pin !== 'function') throw new Error('Factory의 실제 전체 pin 미연결');
         const hold = pin();
         if (!hold) throw new Error('Factory의 실제 전체 owner 반납');
-        const call = current[name];
-        if (typeof call !== 'function') throw new Error('Factory의 선택된 실제 큰 본문 미연결');
-        return call(...args);
+        try {
+            const call = current[name];
+            if (typeof call !== 'function') throw new Error('Factory의 선택된 실제 큰 본문 미연결');
+            return call(...args);
+        } finally { releaseRuntimePin(hold); } // 업그레이드 후단의 정상·예외 복귀를 같은 범위로 닫는다.
     }
 
     // 현재 레벨의 글자 구간(TYPE+130/+170)을 읽는다. 범위를 벗어난 레벨은 원문과 같은 문구로 거부한다. (2026-12-08 WB04-E1831)
@@ -2584,14 +2611,16 @@ export class RawSurfaceStorage {
                 if (typeof pin !== 'function') throw new Error('Player Template의 실제 전체 Runtime pin 미연결');
                 const hold = pin();
                 if (!hold) throw new Error('Player Template의 실제 전체 Runtime owner 반납');
-                const read = current.state;
-                if (typeof read !== 'function') throw new Error('Player 정기의 실제 현재 State getter 미연결');
-                const bytes = read(state.templateOwner);
-                if (!bytes || bytes.length === 0) throw new RangeError('Player 실제Template State BYTE 누락');
-                bytes[0] |= 4;
-                const changed = current.changed;
-                if (typeof changed !== 'function') throw new Error('Player 정기의 실제 현재 Template Notify 미연결');
-                changed(state.templateOwner);
+                try {
+                    const read = current.state;
+                    if (typeof read !== 'function') throw new Error('Player 정기의 실제 현재 State getter 미연결');
+                    const bytes = read(state.templateOwner);
+                    if (!bytes || bytes.length === 0) throw new RangeError('Player 실제Template State BYTE 누락');
+                    bytes[0] |= 4;
+                    const changed = current.changed;
+                    if (typeof changed !== 'function') throw new Error('Player 정기의 실제 현재 Template Notify 미연결');
+                    changed(state.templateOwner);
+                } finally { releaseRuntimePin(hold); } // State 읽기와 통지가 끝날 때까지 하나의 실제 보유를 유지한다.
             }
             return 0.0;
         }
@@ -2864,9 +2893,11 @@ export class RawSurfaceStorage {
                 if (typeof pin !== 'function') throw new Error('사제 고유 정기의 실제 pin 미연결');
                 const hold = pin();
                 if (!hold) throw new Error('사제 고유 정기의 실제 owner 반납');
-                const call = current.unique;
-                if (typeof call !== 'function') throw new Error('사제 고유 정기의 실제 본문 미연결');
-                return call(parent, code, number, value);
+                try {
+                    const call = current.unique;
+                    if (typeof call !== 'function') throw new Error('사제 고유 정기의 실제 본문 미연결');
+                    return call(parent, code, number, value);
+                } finally { releaseRuntimePin(hold); } // 602~605의 정상·선택 실패·예외 뒤 callback 활성 수를 반납한다.
             },
         });
     }

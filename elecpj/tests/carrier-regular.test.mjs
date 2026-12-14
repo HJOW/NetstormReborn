@@ -2,6 +2,8 @@
 import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRuntimePin } from '../../webpj/www/core/runtime-pin.js';
+import { observeRuntimePins } from './runtime-pin-support.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
@@ -234,6 +236,7 @@ for (const row of rows) {
             const carrier = carrierRuntime(s, carrierMode, pathFlag === 1);
             if (carrierMode !== 0) owner.bindCarrierRuntime(carrier);
             const priest = priestRuntime(s, priestMode);
+            const carrierPins = observeRuntimePins(carrier), priestPins = observeRuntimePins(priest); // 실제 발급 핸들의 정상/누락 본문 반납도 같은 C++ 입력에서 검사한다.
             if (priestMode !== 0) owner.bindPriestRuntime(priest);
             const parent = owner.pool.allocate(2), raw = owner.pool.allocated(parent);
             raw.fill(0); put(raw, 0, table); raw[10] = typeFor(owner, table); put(raw, 14, bits(100)); put(raw, 18, bits(100)); // 기본 좌표(100,100)이며 입력이 덮어쓸 수 있다.
@@ -249,9 +252,36 @@ for (const row of rows) {
                 error += '/' + capture(() => owner.processes.kernel.runFrame());
             }
             void carrier; void priest; // 약한 대여가 호출 동안 살아 있게 장면 끝까지 유지한다.
+            carrierPins.assertReleased(); priestPins.assertReleased();
             assert.deepEqual([Boolean(error), normalizeTrace(s.trace), stateAll(s, parent, event)], [row[7] !== '-', normalizeTrace(decode(row[8])), row[9]], `${mode}: ${error}`);
             // 선택된 효과의 오류는 문구까지 같다(공통 후처리의 옛 공백 표기만 허용한다).
             if (error) assert.equal(normalizeError(error), normalizeError(decode(row[7])));
+        } finally { s.use?.release(); owner.dispose(); }
+    });
+}
+
+// 실제 사제602의 초기 회복 사건으로 발급 핸들의 정상·누락·본문/선택 getter 예외를 각각 재현한다.
+for (const mode of ['normal', 'missing', 'throw', 'getter']) {
+    test('사제602 Runtime pin은 ' + mode + ' 복귀에서 실제 핸들을 반납한다', () => {
+        const s = scene('full'), owner = s.storage, failure = new Error('선택된 사제602 실패');
+        // 실제 발급 수·반납 수·활성 수와 보유 중 선택 여부를 별도로 관측한다.
+        let active = 0, issued = 0, returned = 0;
+        const runtime = { pin: () => { active++; issued++; return createRuntimePin(s, () => { active--; returned++; }); } };
+        if (mode === 'getter') Object.defineProperty(runtime, 'unique', { get() { assert.equal(active, 1); throw failure; } });
+        else if (mode !== 'missing') runtime.unique = (...args) => {
+            assert.equal(active, 1); assert.deepEqual(args, [parent, 602, 0, 8]);
+            if (mode === 'throw') throw failure;
+            return 8;
+        };
+        const parent = owner.pool.allocate(2), raw = owner.pool.allocated(parent);
+        raw.fill(0); put(raw, 0, 0x50f210); raw[10] = typeFor(owner, 0x50f210); // 기존 C++ 정기 fixture와 같은 생존 부모다.
+        try {
+            owner.bindPriestRuntime(runtime);
+            const process = owner.processes.host.addRegular(parent, 602, 8);
+            if (mode === 'normal') process.runFrame();
+            else if (mode === 'missing') assert.throws(() => process.runFrame(), /사제 고유 정기의 실제 본문 미연결/u);
+            else assert.throws(() => process.runFrame(), error => error === failure);
+            assert.equal(issued, 1); assert.equal(returned, 1); assert.equal(active, 0);
         } finally { s.use?.release(); owner.dispose(); }
     });
 }
