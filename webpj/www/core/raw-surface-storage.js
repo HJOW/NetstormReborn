@@ -2412,6 +2412,12 @@ export class RawSurfaceStorage {
         return runVortexRegular(this.pool, this.frames, state, hooks, devices, (parent, code, times, value) => this.#resourceDamageableRegular(parent, code, times, value), sid, event, count, payload);
     }
 
+    // 거주 구역의 장기 조사 최대값을 변경이나 새 조사 없이 읽는다.
+    get residenceMaximumScan() { return this.#residenceMaximumScan; }
+
+    // Native Session도 World 없는 Host와 같은 장기 거주 구역 본문을 실행한다.
+    residenceRegular(sid, event, count, payload) { return this.#residenceRegular(sid, event, count, payload); }
+
     // 첫 메뉴 전 실제 현재 지형/테마 장치만 결합한다. 게임 상태·난수는 초기화하지 않는다. (2026-12-08 WB04-E1831)
     bindResidenceDevices(terrain, theme) {
         if (!this.usesNativeTransmissionDevices() || !terrain || typeof terrain !== 'object' || typeof theme !== 'function' || this.#residenceTerrain || this.#residenceTheme) throw new TypeError('거주 구역의 실제 최초 장치 계약');

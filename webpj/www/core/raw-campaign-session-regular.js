@@ -83,6 +83,7 @@ export class RawCampaignSessionRegular {
             this.#live();
             try {
                 const vt = table(c.pool.slot(sid));
+                if (vt === 0x50f540 && o.world.storage.usesNativeTransmissionDevices()) return o.world.storage.residenceRegular(sid, event, count, payload); // Native 거주 사건은 같은 장기 조사 전역을 사용한다.
                 if (vt === 0x50a820 || vt === 0x50a8e8) return runDecorationRegular(c.pool, () => o.state.assetState.readBoss(), sid, event, count, payload, decoration);
                 if (vt === 0x502cf0 || vt === 0x502db0) return handleHealBurstRegular(c.pool, c.frames, c.frame, c.processes, refresh, destroy, sid, count, payload);
                 if (vt === 0x502c38) return handleGravityBurstRegular(c.pool, c.frames, c.frame, c.processes, refresh, destroy, sid, count, payload);

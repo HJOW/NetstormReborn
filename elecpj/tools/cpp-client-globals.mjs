@@ -2,6 +2,7 @@
 import { ClientGameplayGlobals } from '../../webpj/www/core/client-gameplay-globals.js';
 import { ScrambledSpStore } from '../../webpj/www/core/sp-store.js';
 import { GAME_AUX_FIELDS } from '../../webpj/www/core/game-aux-state.js';
+import { RawSurfaceStorage } from '../../webpj/www/core/raw-surface-storage.js';
 
 // C++ GameAux와 소유자가 다른 세 필드는 같은 객체의 값으로 추정하지 않는다.
 export const CPP_GAME_AUX_FIELDS = Object.freeze(GAME_AUX_FIELDS.filter(field => !['gumpFormType', 'contentFormType', 'contentUnpopEvent'].includes(field.name)));
@@ -72,6 +73,17 @@ function gameAuxBits(aux, field) {
     if (field.kind === 'bool') { if (typeof value !== 'boolean') throw new TypeError('Client GameAux bool 누락: ' + field.name); return String(Number(value)); }
     if (!Number.isInteger(value) || value < (field.kind === 'i32' ? -0x80000000 : 0) || value > (field.kind === 'i32' ? 0x7fffffff : field.kind === 'u8' ? 0xff : 0xffffffff)) throw new RangeError('Client GameAux 정수 범위 오류: ' + field.name);
     return String(value >>> 0);
+}
+
+// 실제 표면·finder·진단·수입 헤더의 여덟 대응 값을 읽는다. 미연결 건설 기록 TYPE은 만들지 않는다.
+export function readCppComparableClientOwners(gameplay, storage) {
+    if (!(gameplay instanceof ClientGameplayGlobals) || !(storage instanceof RawSurfaceStorage) || gameplay.gameAux() !== storage.gameAux) throw new TypeError('Client 별도 소유자의 같은 실제 전역 필요');
+    const income=gameplay.gameAux().contentIncomeHeader;
+    const values=[storage.containedGumpType,storage.containedUiEvent,storage.contentType,gameplay.finder.containedType,storage.residenceMaximumScan,income.message,income.protocol,income.length];
+    // 잘못되거나 누락된 값이 비트 연산으로 0이 되지 않도록 원래 폭을 먼저 검사한다.
+    const limits=[[0,0xffffffff],[0,0xffffffff],[0,0xffffffff],[0,0xffffffff],[-0x80000000,0x7fffffff],[0,255],[0,255],[0,65535]];
+    for (const [index,value] of values.entries()) if (!Number.isInteger(value) || value < limits[index][0] || value > limits[index][1]) throw new RangeError('Client 별도 소유자의 원래 폭 오류: '+index); // 각 값의 해당 범위를 개별 판정한다.
+    return values.map(value=>value>>>0);
 }
 
 // 같은 실제 Client 전역을 조회한다. SP Get·난수·시각·캐시 생성기는 호출하지 않는다.
