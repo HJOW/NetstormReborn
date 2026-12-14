@@ -3125,10 +3125,10 @@ cpppj/src/client/TutorialObjective.cpp	Netstorm.Client/Mission/TutorialObjective
 cpppj/src/client/TutorialObjective.h	Netstorm.Client/Mission/TutorialObjectiveWrap.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
 cpppj/src/client/TutorialObjective.cpp	Netstorm.Client/Mission/TutorialObjectiveGump.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
 cpppj/src/client/TutorialObjective.h	Netstorm.Client/Mission/TutorialObjectiveGump.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
-cpppj/src/client/UberGump.cpp	Netstorm.Client/Mission/TutorialObjectiveFrame.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
-cpppj/src/client/UberGump.h	Netstorm.Client/Mission/TutorialObjectiveFrame.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
-cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.TutorialObjective.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
-cpppj/src/client/UberGump.h	Netstorm.Game/ClientHostGame.TutorialObjective.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Mission/TutorialObjectiveFrame.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.h	Netstorm.Client/Mission/TutorialObjectiveFrame.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.TutorialObjective.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.h	Netstorm.Game/ClientHostGame.TutorialObjective.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/UserInput.cpp	Netstorm.Client/Input/RawWorldRightClick.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	port
 cpppj/src/client/GameWorldInput.inc	Netstorm.Client/Input/RawWorldRightClick.cs	13a00522332e2c8e60ed2f8c3fdb1430a94c8fc7	port
 cpppj/src/client/UserInput.cpp	Netstorm.Game/ClientHostGame.WorldObjectMenu.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	session
@@ -3153,3 +3153,5 @@ cpppj/src/client/RawFactoryMenu.h	Netstorm.Client/Input/RawWorldFactoryMenu.cs	0
 cpppj/src/o/RawTutorialLater.cpp	Netstorm.Core/Simulation/TutorialLater.cs	400aaefb8e4f20e43ff444516f83510e294376b0	port
 cpppj/src/o/RawTutorialLater.h	Netstorm.Core/Simulation/TutorialLater.cs	400aaefb8e4f20e43ff444516f83510e294376b0	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.TutorialLater.cs	bd0661f36702d785b4f35845b01dded6f750f37a	session
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Input/RawWorldLongPress.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.h	Netstorm.Client/Input/RawWorldLongPress.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
