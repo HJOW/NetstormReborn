@@ -11,6 +11,11 @@ import { readData } from '../../webpj/tests/helpers.mjs';
 import { buildProductConstructionDevices } from '../../webpj/www/core/product-client-construction-devices.js';
 import { RawCampaignSessionOwners } from '../../webpj/www/core/raw-campaign-session-owners.js';
 import { ClientBuildReplayGlobals } from '../../webpj/www/core/client-build-replay.js';
+import { installCppIncomeReplay } from '../tools/cpp-income-device-replay.mjs';
+import { CppIncomeAllocationTapeSource } from '../tools/cpp-income-allocation-table.mjs';
+import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';
+import { fileURLToPath } from 'node:url';
+import { RawSurfaceStorage } from '../../webpj/www/core/raw-surface-storage.js';
 import {
     buildProductNativeClientDevices,
     tryInstallProductNativeClientDevices,
@@ -233,6 +238,37 @@ test('제품 Native 원격 수입은 호출 시점의 장기 헤더를 읽어 �
         assert.deepEqual(allocations, [8, 8, 8]);
         assert.deepEqual(sent.map(row => row.bytes.slice(4)), [[0xa6, 0xa6, 0xa6, 0xa6], [0xa7, 0xa7, 0xa7, 0xa7], [0xa8, 0xa8, 0xa8, 0xa8]]);
     } finally { connections.sendMutableNative = previous; storage.dispose(); }
+});
+
+// 실제 E2303 최초 할당 입력을 제품 장치의 헤더 작성 이전에 공급한다. 자연 게임 재생은 별도다.
+test('C++ 수입 할당 대여는 같은 제품 설치와 실제 기록의 남은 바이트를 사용하고 설치 함수를 복원한다', () => {
+    const client = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2303/', import.meta.url))).clients[0];
+    const row = client.incomeAllocation.rows[0], where = { frame: row.frame, phase: row.phase, offset: row.offset };
+    const source = new CppIncomeAllocationTapeSource(client.incomeAllocation, () => where), app = makeApp({ nativeClientDevices: true });
+    app._canMultiplayer = () => true;
+    const prototype = RawSurfaceStorage.prototype, original = prototype.bindContentDevices, connections = app._clientConnections, previousSend = connections.sendMutableNative;
+    let installed = null, storage = null, lease = null; const sent = []; // 설치 실제 장치와 전송 원문을 읽기만 한다.
+    prototype.bindContentDevices = function (devices) { installed = devices; return original.call(this, devices); };
+    try {
+        lease = installCppIncomeReplay(app, source, () => initStorage(app)); storage = lease.result;
+        assert.equal(prototype.bindContentDevices === original, false); // 바깥 관측 장치가 복구됐다.
+        connections.sendMutableNative = (target, packet) => sent.push({ target, packet: Buffer.from(packet) });
+        installed.effects.remoteNotice(2);
+        assert.equal(sent[0].target, 2); assert.equal(sent[0].packet.toString('hex'), '015a050041030000');
+        source.assertComplete();
+        assert.throws(() => installed.effects.remoteNotice(2), /불일치/u);
+        lease.release(); installed.effects.remoteNotice(2); // 반납 뒤에는 기록이 아니라 원래 JS 할당 장치를 쓴다.
+        assert.equal(sent[1].packet.toString('hex'), '015a050000000000');
+    } finally { lease?.release(); connections.sendMutableNative = previousSend; storage?.dispose(); prototype.bindContentDevices = original; }
+});
+
+// 실패한 설치도 prototype을 돌려놓아 다른 Client를 오염시키지 않는다.
+test('C++ 수입 대여는 설치 오류와 미설치 반환 뒤 원래 메서드를 복구한다', () => {
+    const original = RawSurfaceStorage.prototype.bindContentDevices, app = makeApp(), source = { fill() {} };
+    assert.throws(() => installCppIncomeReplay(app, source, () => { throw new Error('설치 실패'); }), /설치 실패/u);
+    assert.equal(RawSurfaceStorage.prototype.bindContentDevices, original);
+    assert.throws(() => installCppIncomeReplay(app, source, () => 1), /설치 누락/u);
+    assert.equal(RawSurfaceStorage.prototype.bindContentDevices, original);
 });
 
 test('원격 수입은 최초 할당 입력이 헤더를 바꾸어도 할당 전 값을 보낸다', () => {

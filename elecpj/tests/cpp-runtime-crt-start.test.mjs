@@ -13,6 +13,7 @@ import { MULTIPLAYER_CONNECT } from '../src/editor/netstorm-multiplayer-fort-ui.
 import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';
 import {CppCrtClockTapeSource} from '../tools/cpp-crt-clock-table.mjs'; // 실제 CRT 입력은 게임 시각과 독립된 공급원에 결속한다.
 import {CppStateAllocationTapeSource} from '../tools/cpp-state-allocation-table.mjs'; // 빈 State의 실제 할당 입력만 기존 제품 장치에 공급한다.
+import { CppIncomeAllocationTapeSource } from '../tools/cpp-income-allocation-table.mjs'; // 같은 실행 수입의 최초 할당 입력을 대여한다.
 import { CppSocketTapeSource } from '../tools/cpp-socket-tape-source.mjs';
 import { CppSocketReplayDevices } from '../tools/cpp-socket-replay-devices.mjs';
 import { queueCommittedText } from '../../webpj/www/core/display-text-input.js';
@@ -66,9 +67,9 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
     }
     try {
         await withCppRuntimeClockSources(async scope => {
-            const clients = [], replays = new Map(), crtReplays = new Map(), allocationReplays = new Map(), snapshots = new Set(), auxDifferences = [], arrayDifferences = [], wireDifferences = [], ownerDifferences = [], ownerObservations = []; // 같은 역할의 시계/할당 입력과 Native 부모 수명이다.
+            const clients = [], replays = new Map(), crtReplays = new Map(), allocationReplays = new Map(), incomeReplays = new Map(), snapshots = new Set(), auxDifferences = [], arrayDifferences = [], wireDifferences = [], ownerDifferences = [], ownerObservations = []; // 같은 역할의 시계/할당 입력과 Native 부모 수명이다.
             for (const client of input.clients) {
-                let phase = 0; const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports, startupStateCheck: client.startup.startupStateCheck, stateAllocationReplay: client.stateAllocation ? ({app,tape}) => { const source = new CppStateAllocationTapeSource(client.stateAllocation,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));allocationReplays.set(client.role,source);return source; } : null, crtReplay({app,tape}) { const source=new CppCrtClockTapeSource(client.crtClock,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));crtReplays.set(client.role,source);return source; }, socketReplay(channel, { app, tape }) { const source = new CppSocketTapeSource(client.socketTable, () => ({ frame: app._gameClock.time().number, phase, offset: tape.position().consumed })), replay = new CppSocketReplayDevices(source); replay.bind(channel); replays.set(client.role,{source,replay}); return replay; } });
+                let phase = 0; const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports, startupStateCheck: client.startup.startupStateCheck, incomeAllocationReplay: capture === 'e2286' ? ({app,tape}) => { const source = new CppIncomeAllocationTapeSource(client.incomeAllocation,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed})); incomeReplays.set(client.role,source); return source; } : null, stateAllocationReplay: client.stateAllocation ? ({app,tape}) => { const source = new CppStateAllocationTapeSource(client.stateAllocation,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));allocationReplays.set(client.role,source);return source; } : null, crtReplay({app,tape}) { const source=new CppCrtClockTapeSource(client.crtClock,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));crtReplays.set(client.role,source);return source; }, socketReplay(channel, { app, tape }) { const source = new CppSocketTapeSource(client.socketTable, () => ({ frame: app._gameClock.time().number, phase, offset: tape.position().consumed })), replay = new CppSocketReplayDevices(source); replay.bind(channel); replays.set(client.role,{source,replay}); return replay; } });
                 const result = await scope.start(client, {
                     createApp: scene.createApp, prepareAssets: scene.prepareAssets,
                     afterCapture(app, tape) { const boundary = tape.frameBoundary.bind(tape); tape.frameBoundary = value => { boundary(value); phase = value; }; assertBoundary(app, tape, client.frameTable.rows[0]); assert.equal(app._clientGameplay.gameServerPort().value, input.result.ports[client.owner]); clockObservation?.watch(client.role,app,tape,()=>phase); return { app, tape, state: scene.state(), network: scene.network(), openedSessions: scene.openedSessions }; },
@@ -245,6 +246,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
             }
             assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 1]); assert.equal(clients[0].app._clientLocal.state().phase[0],14); assert.equal(clients[0].app._campaignWorld.connecting,false);
+            if (capture === 'e2286') for (const source of incomeReplays.values()) source.assertComplete(); // 빈 실제 관측은 호출 0을 요구하며 수입 발생으로 세지 않는다.
             assert.equal(clients[capture === 'e2233' ? 1 : 2].app._gameClock.time().number,stopFrame+1);
             if (capture === 'e2233') assert.equal(clients[1].app._clientLocal.state().phase[0],10); // 옛 실행은 다음 Ready 입력 전까지의 증거만 유지한다.
             else for (const current of clients) { // 새 실행은 세 역할 모두 실제 완료하며 할당 입력도 완전 소비한다.

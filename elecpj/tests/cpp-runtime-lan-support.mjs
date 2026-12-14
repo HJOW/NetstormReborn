@@ -10,17 +10,19 @@ import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+import { installCppIncomeReplay } from '../tools/cpp-income-device-replay.mjs'; // 제품 Content 설치에서 실제 수입 할당 입력만 대여한다.
 
 // 정식 Editor 제공자도 같은 실제 보호 파일을 읽고 쓰며 별도 임시 saved owner를 만들지 않는다.
 const require = createRequire(import.meta.url), { SavedStateFile } = require('../main/saved-state-file.js'), { OptionsFileStore } = require('../main/options-file-store.js'),
     { LanSocketSession } = require('../main/lan-socket-session.js'), { parse } = require('../../webpj/node_modules/acorn');
 
 // scope.after는 실제 Client→보호 파일→자산을 생성 역순으로 반납한다. 선택되지 않은 전송 장치는 호출 지점에서 거부한다.
-export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay = null, crtReplay = null, stateAllocationReplay = null, startupStateCheck = 0 } = {}) {
+export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay = null, crtReplay = null, stateAllocationReplay = null, incomeAllocationReplay = null, startupStateCheck = 0 } = {}) {
     if (ports && (ports.length !== 4 || new Set(ports).size !== 4 || ports.some(port => !Number.isInteger(port) || port < 1 || port > 65535))) throw new TypeError('C++ 재생의 실제 대기실/세 게임 포트 필요');
     if (socketReplay !== null && typeof socketReplay !== 'function') throw new TypeError('C++ 실제 소켓 재생 결속 함수 필요');
     if (crtReplay !== null && typeof crtReplay !== 'function') throw new TypeError('C++ 실제 CRT 재생 결속 함수 필요');
     if (stateAllocationReplay !== null && typeof stateAllocationReplay !== 'function') throw new TypeError('C++ 실제 State 할당 입력 결속 함수 필요');
+    if (incomeAllocationReplay !== null && typeof incomeAllocationReplay !== 'function') throw new TypeError('C++ 실제 수입 할당 입력 결속 함수 필요');
     const io = editorFileIpcScene(scope), saved = new SavedStateFile(io.metadataRoot); scope.after(() => saved.dispose());
     const sessions = []; let application = null; // 각 보호 포트와 실제 OS 세션은 현재 앱만 소유하고 Client 뒤에 반납한다.
     scope.after(() => Promise.all(sessions.map(session => session.dispose())));
@@ -55,7 +57,8 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
                 };
                 restoreStateAllocation = () => { active = false; app._campaignGameplayServices = original; }; // 같은 함수 정체성과 기존 Session의 입력까지 복구한다.
             }
-            state = attachCppRuntimeNativeScene(scope, app, client, { io, saved, startupStateCheck, prepareClient(current) {
+            const incomeSource = incomeAllocationReplay?.({ app, tape, client }); // 해당 Client의 실제 기록만 같은 설치에 연결한다.
+            const attach = () => attachCppRuntimeNativeScene(scope, app, client, { io, saved, startupStateCheck, prepareClient(current) {
                 attachMenuButtonDocument(current);
                 if (ports) { current._gameData.setInt('lanLobbyPort', ports[0]); current._gameData.setInt('gameServerPort', ports[client.owner]); current._gameData.set('lanServerAddress', '127.0.0.1'); } // 수집 CLI의 같은 초기 설정이며 최종 cfg/장기 전역을 대입하지 않는다.
                 const store = new ModStore({ storage: host.storage, validatePackage: text => readModPackage(text, { parse }) }), mods = new ModManager({ host: new ModGameHost(current), source: current._modTimeSource, store, createWorker: unused });
@@ -71,6 +74,8 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
                     multiplayerFrame: () => current.platform.extensions.invoke('input.frame', unused, current),
                     dispose: () => current.platform.extensions.invoke('client.dispose', unused, current) };
             } });
+            if (incomeAllocationReplay) { const lease = installCppIncomeReplay(app, incomeSource, attach); state = lease.result; scope.after(lease.release); }
+            else state = attach();
             if (crtReplay) scope.after(() => { readCrt = () => Math.trunc(performance.now()); }); // prefix 밖 정리는 CRT 기록을 소비하지 않고 원래 장치를 사용한다.
             if (restoreStateAllocation) scope.after(restoreStateAllocation); // Native 반납 전에 실제 기록 장치 대여를 끝낸다.
             if (socketReplay) scope.after(() => replayOwner?.abort()); // 접두 정리에서는 Client보다 먼저 기록 장치를 중단하며 후반 IO 완료로 세지 않는다.
