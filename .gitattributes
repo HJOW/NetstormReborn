@@ -3340,3 +3340,6 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2254/** -text whitespace=-blank-at-e
 
 # 같은 요청의 GameAux 비트와 LAN 입력 원문 해시를 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2259/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+
+# 같은 요청의 GameAux 배열과 LAN 입력 원문 해시를 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2261/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

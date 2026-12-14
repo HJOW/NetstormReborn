@@ -32,12 +32,15 @@ def main():
     parser.add_argument("--sp-allocation", action="store_true", help="최초 SP 실제 할당 입력과 직후 물리도 같은 실행으로 보존")
     parser.add_argument("--client-globals", action="store_true", help="같은 요청의 장기 지형/SP 원문·해시도 보존")
     parser.add_argument("--game-aux", action="store_true", help="같은 요청의 실제 GameAux 필드도 보존")
+    parser.add_argument("--game-aux-arrays", action="store_true", help="같은 요청의 실제 GameAux 배열도 보존")
     parser.add_argument("--deadlines", action="store_true", help="같은 프레임 경계에서 읽은 실제 기한 원문도 보존")
     args = parser.parse_args()
     if args.state_allocation and not args.crt_clock:
         parser.error("State 할당 입력에는 같은 실행 CRT 관측이 필요합니다")
     if args.game_aux and not args.client_globals:
         parser.error("GameAux 관측에는 같은 요청의 Client 전역이 필요합니다")
+    if args.game_aux_arrays and not args.game_aux:
+        parser.error("GameAux 배열 관측에는 같은 요청의 GameAux 필드가 필요합니다")
     if not re.fullmatch(r"E[1-9][0-9]*", args.capture):
         parser.error("수집 작업 번호 형식 오류")
     source, output, build = args.source.resolve(strict=True), args.output.resolve(), args.build.resolve(strict=True)  # 상대 경로 우회 전에 절대 경로를 확인한다.
@@ -63,7 +66,7 @@ def main():
                 expected = next(row for row in result["clients"] if row["role"] == role)[label].get("clientGlobals")
                 if not expected or len(data) != expected["bytes"] or digest(data) != expected["sha256"]:
                     parser.error("같은 요청의 Client 전역 원문 해시 불일치")
-                if not data.startswith(f"netstorm_client_globals\t{2 if args.game_aux else 1}\n".encode("ascii")):
+                if not data.startswith(f"netstorm_client_globals\t{3 if args.game_aux_arrays else 2 if args.game_aux else 1}\n".encode("ascii")):
                     parser.error("실제 Client 전역의 GameAux 판번호 불일치")
                 files[f"{role}.{label}.globals.tsv.gz"] = packed
         for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
@@ -127,6 +130,8 @@ def main():
         manifest["gameAux"] = True  # 실제 같은 요청에서 수집한 새 실행에만 선언한다.
         for item in ["elecpj/tools/lan-scene-oracle/observed-game-aux.cpp", "elecpj/tools/lan-scene-oracle/observed-game-aux.h", "cpppj/src/o/RawGameAuxState.h"]:  # 실제 추가 필드와 검사 본문의 출처다.
             sources[item] = digest((REPOSITORY / item).read_bytes())
+    if args.game_aux_arrays:
+        manifest["gameAuxArrays"] = True  # 같은 요청에 실제 배열 원문이 있을 때만 선언한다.
     if args.deadlines:
         manifest["deadlines"] = True  # 실제 기한 원문이 있는 실행에서만 선언한다.
     if args.client_globals:

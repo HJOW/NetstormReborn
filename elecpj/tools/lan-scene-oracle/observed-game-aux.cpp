@@ -113,4 +113,19 @@ std::string DumpObservedGameAux(o::RawGameAuxState& aux) {
     out<<'\t'<<static_cast<std::uint32_t>(aux.PriestQuarterHp()); // priestQuarterHp: 실제 bool 비트다.
     out<<'\n'; return out.str();
 }
+// 원래 배열 전체를 각 이름의 독립 TSV 행에 쓰고 중앙 좌표는 f32 원문 비트로 출력한다.
+std::string DumpObservedGameAuxArrays(o::RawGameAuxState& aux) {
+    std::ostringstream out;
+    out<<"missionSettings";
+    for (const auto value : aux.MissionSettings()) out<<'\t'<<value; // 미션 설정의 실제 순서다.
+    out<<"\nworldDecorationTypes";
+    for (const auto value : aux.WorldDecorationTypes()) out<<'\t'<<value; // 네 장식의 실제 순서다.
+    out<<"\nmanoSpellTypes";
+    for (std::size_t index=0; index<3; ++index) out<<'\t'<<aux.ManoSpellType(index); // 세 주문 TYPE를 현재 장기 저장소에서 읽는다.
+    out<<"\ncentralPosition";
+    for (const auto value : aux.CentralPosition()) out<<'\t'<<std::bit_cast<std::uint32_t>(value); // 숫자 변환 없이 실제 좌표 비트다.
+    out<<"\ntypeUse";
+    for (const auto value : aux.TypeUse()) out<<'\t'<<+value; // NUL 뒤를 생략하지 않고 256BYTE를 모두 보존한다.
+    out<<'\n'; return out.str();
+}
 }

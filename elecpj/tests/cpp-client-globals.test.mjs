@@ -57,6 +57,21 @@ test('선택한 GameAux 103필드는 C++ 접근 순서와 현재 원문 비트�
     assert.throws(() => parseCppClientGlobals(text.replace('netstorm_client_globals\t2', 'netstorm_client_globals\t1')), /판번호/u);
 });
 
+test('선택한 GameAux 배열은 순서와 중앙 좌표의 원래 비트를 전부 보존한다', () => {
+    const gameplay = new ClientGameplayGlobals(), aux = gameplay.gameAux(), random = new ClientRandomGlobals();
+    const sp = new ClientSpGlobals(random, () => assert.fail('관측 시 시각 조회')).store(), central = aux.centralPosition();
+    aux.missionSettings()[6] = 0xffffffff; aux.worldDecorationTypes[3] = 1234; aux.manoSpellTypes[2] = 5678; aux.typeUse()[255] = 255;
+    new DataView(central.buffer, central.byteOffset).setUint32(0, 0x80000000, true); // 음수 0의 비트를 숫자 문자열 변환으로 잃지 않는다.
+    const options = { gameAux: true, gameAuxArrays: true }, text = dumpCppComparableClientGlobals(gameplay, sp, options), parsed = parseCppClientGlobals(text);
+    assert.deepEqual([parsed.missionSettings.length, parsed.worldDecorationTypes.length, parsed.manoSpellTypes.length, parsed.centralPosition.length, parsed.typeUse.length], [7, 4, 3, 2, 256]);
+    assert.deepEqual([parsed.missionSettings[6], parsed.worldDecorationTypes[3], parsed.manoSpellTypes[2], parsed.centralPosition[0], parsed.typeUse[255]], [0xffffffff, 1234, 5678, 0x80000000, 255]);
+    assert.equal(dumpCppComparableClientGlobals(gameplay, sp, options), text); assert.equal(sp.initialized, false);
+    assert.throws(() => dumpCppComparableClientGlobals(gameplay, sp, { gameAuxArrays: true }), /필드/u);
+    assert.throws(() => parseCppClientGlobals(text.replace('typeUse\t', 'typeUse\t256\t')), /행\/폭/u);
+    assert.throws(() => parseCppClientGlobals(text.replace('centralPosition\t2147483648', 'centralPosition\t4294967296')), /정수 범위/u);
+    assert.throws(() => parseCppClientGlobals(text.replace('netstorm_client_globals\t3', 'netstorm_client_globals\t2')), /판번호/u);
+});
+
 test('E2259의 세 역할과 두 관측은 같은 실제 요청의 GameAux 원문을 보존한다', () => {
     const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2259/', import.meta.url)));
     assert.equal(input.manifest.gameAux, true); assert.deepEqual(input.clients.map(client => client.role), ['host', 'peer', 'remote']);
@@ -65,6 +80,20 @@ test('E2259의 세 역할과 두 관측은 같은 실제 요청의 GameAux 원�
         for (const label of ['begin', 'settled']) { // 같은 MCP 응답의 추가 전역은 정확히 103개다.
             const globals = client.clientGlobals[label];
             assert.ok(globals.text.startsWith('netstorm_client_globals\t2\n')); assert.equal(globals.data.gameAux.length, 103);
+            assert.equal(globals.data.gameAux[CPP_GAME_AUX_FIELDS.findIndex(field => field.name === 'totalCost')], String(client.snapshots[label].dump.rows.get('totals')[1] >>> 0));
+        }
+    }
+});
+
+test('E2261의 여섯 실제 요청은 배열 전체와 같은 요청의 GameAux를 보존한다', () => {
+    const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2261/', import.meta.url)));
+    assert.equal(input.manifest.gameAuxArrays, true); assert.deepEqual(input.clients.map(client => client.role), ['host', 'peer', 'remote']);
+    for (const client of input.clients) { // 다른 실행이나 역할의 배열을 합성하지 않는다.
+        assert.ok(client.spAllocation);
+        for (const label of ['begin', 'settled']) { // 같은 요청에 Session과 다섯 배열이 모두 있다.
+            const globals = client.clientGlobals[label];
+            assert.ok(globals.text.startsWith('netstorm_client_globals\t3\n')); assert.equal(globals.data.gameAux.length, 103);
+            assert.deepEqual(['missionSettings', 'worldDecorationTypes', 'manoSpellTypes', 'centralPosition', 'typeUse'].map(name => globals.data[name].length), [7, 4, 3, 2, 256]);
             assert.equal(globals.data.gameAux[CPP_GAME_AUX_FIELDS.findIndex(field => field.name === 'totalCost')], String(client.snapshots[label].dump.rows.get('totals')[1] >>> 0));
         }
     }

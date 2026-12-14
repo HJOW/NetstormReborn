@@ -16,17 +16,22 @@ const SCHEMA = Object.freeze([
     ['spPermutation', 32, [-32768, 32767]],
     ['spPools', 288, [0, 4294967295]],
 ]);
+// 장기 배열의 실제 순서·폭이다. 중앙 좌표는 f32를 정수 비트로 보존한다.
+const AUX_ARRAY_SCHEMA = Object.freeze([
+    ['missionSettings', 7, [0, 4294967295]], ['worldDecorationTypes', 4, [0, 4294967295]],
+    ['manoSpellTypes', 3, [0, 4294967295]], ['centralPosition', 2, [0, 4294967295]], ['typeUse', 256, [0, 255]],
+]);
 
 // 판번호·순서·폭·정수 범위를 검사한다. 손상 자료를 정상 배열이나 빈 캐시로 바꾸지 않는다.
 export function parseCppClientGlobals(text) {
     if (typeof text !== 'string' || !text.endsWith('\n') || text.includes('\r')) throw new Error('Client 전역 TSV 줄 형식 오류');
     const rows = text.slice(0, -1).split('\n').map(line => line.split('\t')); // 마지막 LF만 제거해 빈 중간 행도 검증한다.
-    const version = rows[0].join('\t');
-    if (!['netstorm_client_globals\t1', 'netstorm_client_globals\t2'].includes(version) || rows.length !== SCHEMA.length + 1 + Number(version.endsWith('\t2'))) throw new Error('Client 전역 TSV 판번호/행 수 오류');
+    const version = rows[0].join('\t'), number = Number(rows[0][1]);
+    if (!['netstorm_client_globals\t1', 'netstorm_client_globals\t2', 'netstorm_client_globals\t3'].includes(version) || rows.length !== SCHEMA.length + 1 + Number(number >= 2) + (number === 3 ? AUX_ARRAY_SCHEMA.length : 0)) throw new Error('Client 전역 TSV 판번호/행 수 오류');
     const result = {}; // 검증된 독립 숫자 배열만 반환한다.
     // 고정 스키마 순서를 따라 중복·누락·미지 행과 잘못된 폭을 모두 거부한다.
-    for (const [index, [name, width, [minimum, maximum]]] of SCHEMA.entries()) {
-        const [key, ...values] = rows[index + 1]; // 현재 행의 원문 토큰이다.
+    for (const [index, [name, width, [minimum, maximum]]] of [...SCHEMA, ...(number === 3 ? AUX_ARRAY_SCHEMA : [])].entries()) {
+        const [key, ...values] = rows[index + 1 + Number(number >= 2 && index >= SCHEMA.length)]; // 보조 필드 행 다음에 배열이 온다.
         if (key !== name || (width !== null && values.length !== width)) throw new Error('Client 전역 TSV 행/폭 오류: ' + name);
         if (values.some(value => !/^(?:0|-?[1-9][0-9]*)$/u.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < minimum || Number(value) > maximum)) throw new Error('Client 전역 TSV 정수 범위 오류: ' + name);
         result[name] = values.map(Number);
@@ -35,8 +40,8 @@ export function parseCppClientGlobals(text) {
     if (!((variants[0] === 0 && variants.length === 1) || (variants[0] === 1 && variants.length === 100))) throw new Error('Client 전역 TSV 캐시 길이 오류');
     if (![physical[0], physical[3]].every(value => value === 0 || value === 1) || physical[1] < 0 || physical[2] > 2147483647
         || result.terrainStamp.slice(0, 3).some(value => value < 0) || result.terrainStamp[3] > 2147483647 || result.terrainStamp[4] < 0 || result.terrainStamp[4] > 255) throw new Error('Client 전역 TSV 필드 범위 오류');
-    if (version.endsWith('\t2')) {
-        const [name, ...values] = rows.at(-1); // 같은 요청의 각 필드를 원문 unsigned 비트 문자열로 보존한다.
+    if (number >= 2) {
+        const [name, ...values] = rows[SCHEMA.length + 1]; // 같은 요청의 각 필드를 원문 unsigned 비트 문자열로 보존한다.
         if (name !== 'gameAux' || values.length !== CPP_GAME_AUX_FIELDS.length) throw new Error('Client GameAux 행/폭 오류');
         for (const [index, field] of CPP_GAME_AUX_FIELDS.entries()) { // double을 안전하지 않은 JS 숫자로 변환하지 않는다.
             const value = values[index], limit = field.kind === 'f64' ? 0xffffffffffffffffn : field.kind === 'bool' ? 1n : field.kind === 'u8' ? 255n : 0xffffffffn;
@@ -58,11 +63,12 @@ function gameAuxBits(aux, field) {
 }
 
 // 같은 실제 Client 전역을 조회한다. SP Get·난수·시각·캐시 생성기는 호출하지 않는다.
-export function dumpCppComparableClientGlobals(gameplay, sp, { gameAux = false } = {}) {
+export function dumpCppComparableClientGlobals(gameplay, sp, { gameAux = false, gameAuxArrays = false } = {}) {
     if (!(gameplay instanceof ClientGameplayGlobals) || !(sp instanceof ScrambledSpStore)) throw new TypeError('실제 Client 지형/SP 소유자 누락');
+    if (gameAuxArrays && !gameAux) throw new TypeError('배열 관측에는 같은 GameAux 필드가 필요하다');
     const stamp = gameplay.terrainStamp(), bitmap = gameplay.terrainBitmaps(); // 생성자에서 확보한 같은 장기 객체다.
     const rows = [
-        ['netstorm_client_globals', gameAux ? 2 : 1],
+        ['netstorm_client_globals', gameAuxArrays ? 3 : gameAux ? 2 : 1],
         ['terrainStamp', stamp.islandType, stamp.edgeType, stamp.fringeType, stamp.noRegion, stamp.fringePrefixFlags],
         ['terrainVariants', stamp.variants === null ? 0 : 1, ...(stamp.variants ?? [])],
         ['terrainBitmap', bitmap.initialized, bitmap.fringeType],
@@ -72,6 +78,10 @@ export function dumpCppComparableClientGlobals(gameplay, sp, { gameAux = false }
         ['spPools', ...sp.pools()],
     ]; // 모든 실제 물리 원소를 생략·해시화 없이 보존한다.
     if (gameAux) rows.push(['gameAux', ...CPP_GAME_AUX_FIELDS.map(field => gameAuxBits(gameplay.gameAux(), field))]); // 명시 관측한 실행에서만 같은 현재 보조 전역을 읽는다.
+    if (gameAuxArrays) { // 같은 장기 객체의 실제 배열을 전체 읽고 부동소수는 저장 비트 그대로 출력한다.
+        const aux = gameplay.gameAux(), central = aux.centralPosition(), bits = new DataView(central.buffer, central.byteOffset, central.byteLength);
+        rows.push(['missionSettings', ...aux.missionSettings()], ['worldDecorationTypes', ...aux.worldDecorationTypes], ['manoSpellTypes', ...aux.manoSpellTypes], ['centralPosition', bits.getUint32(0, true), bits.getUint32(4, true)], ['typeUse', ...aux.typeUse()]);
+    }
     const text = rows.map(row => row.join('\t')).join('\n') + '\n'; // C++ 관측기와 같은 십진 TSV다.
     parseCppClientGlobals(text); // 잘못된 JS 상태를 비교 가능한 정상 덤프로 발행하지 않는다.
     return text;
