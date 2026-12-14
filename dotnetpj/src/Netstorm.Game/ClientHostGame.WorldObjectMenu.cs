@@ -358,7 +358,7 @@ public sealed partial class ClientHostGame
     /// <summary>같은 메뉴 명령 입력의 사제 건설을 실제 미리보기 커서로 넘긴다.</summary>
     /// <param name="input">일반 Gump가 소비하지 않은 현재 입력이다.</param>
     /// <returns>사제 건설 명령을 소비했으면 참이다.</returns>
-    /// <remarks>사용법은 월드 우클릭 관문과 같은 입력 꼬리에 연결한다. 근거: cpppj src/client/UserInput.cpp의 일반 입력 꼬리와 src/client/CampaignObjectMenuClient.cpp 183~194행의 `Command` 분기다. 인자 y의 상위 WORD가 TYPE, 하위 WORD가 사제 SID다. 2026-12-14 R6-G5c2b2에서 추가했다.</remarks>
+    /// <remarks>사용법은 월드 우클릭 관문과 같은 입력 꼬리에 연결한다. 근거: cpppj src/client/UserInput.cpp의 일반 입력 꼬리와 src/client/CampaignObjectMenuClient.cpp 183~194행의 `Command` 분기다. 인자 y의 상위 WORD가 TYPE, 하위 WORD가 사제 SID다. 2026-12-14 R6-G5c2b2에서 추가했다. 미션 월드는 커서 장치가 늦게 준비되므로 `HasCursorRuntimeForState`가 거짓이면 같은 미션 Runtime으로 준비한다(R6-G5c2b4).</remarks>
     private bool HandleNativePriestBuildCommand(InputEvent input)
     {
         if ((input.Code & 0x03ffffffu) != 0x02000060u || (input.Code & InputCode.Release) != 0) return false;
@@ -366,6 +366,17 @@ public sealed partial class ClientHostGame
         if (session is null || session.PlayerRecordViewsReleased || session.OwnerMode.Challenge) return false;
         if (_nativeLoadingActive) return false;
         if (_worldPriestMenu is null) return false;
+        if (!session.HasCursorRuntimeForState)
+        {
+            var storage = _surfaceGlobals.Storage;
+            if (!session.HasActiveSelection) _ = EnsureNativeUserSelection(session, storage.Types, storage);
+            PrepareNativeCursorWorld();
+        }
+        // 사원 미리보기는 마나·사정거리 표시 프로세스를 요구하므로 미션 월드에서 늦게 준비한다. 이미 설치됐으면 중복 설치하지 않는다. 근거: `PrepareNativeCarrierDropWorld`의 마나·사정거리 순서와 R6-G5c2b4 실제 창 `실제 커서 마나 미설치` 해소다. 2026-12-14 R6-G5c2b4에서 추가했다.
+        try { _ = session.WorldCursorMana; }
+        catch (InvalidOperationException) { session.BuildCursorManaWorldDevices(); }
+        try { _ = session.WorldCursorRange; }
+        catch (InvalidOperationException) { session.BuildCursorRangeWorldDevices((color, text) => WriteNativeDiagnosticLog(unchecked((int)color), text)); }
         uint parameter = unchecked((uint)input.Y);
         uint type = parameter >> 16; int priest = unchecked((int)(parameter & 0xffffu));
         _ = _worldPriestMenu.SelectBuild(type, priest);

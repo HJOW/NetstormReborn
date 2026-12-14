@@ -120,6 +120,57 @@ public sealed class RawWorldPriestMenuTests
         Assert.Contains("take:9,160", scene.Calls);
     }
 
+    /// <summary>건설 명령 인자는 상위 TYPE·하위 사제 SID다. 8060929는 사제 1이며 사제 5의 올바른 값은 8060933이다.</summary>
+    /// <remarks>2.164 실제 창에서 8060929(사제 1, 빈 슬롯 VT:0)로 `내용물 부모의 미복원 VT: 0`이 났다. 2026-12-14 R6-G5c2b4에서 추가했다.</remarks>
+    [Fact]
+    public void PriestBuildCommandEncodesTypeAndPriest()
+    {
+        uint correct = unchecked((123u << 16) | 5u);
+        Assert.Equal(8060933u, correct);
+        Assert.Equal(123u, correct >> 16);
+        Assert.Equal(5u, correct & 0xffffu);
+        uint wrong = 8060929u;
+        Assert.Equal(123u, wrong >> 16);
+        Assert.Equal(1u, wrong & 0xffffu);
+    }
+
+    /// <summary>사제 SID를 미리보기 생성 부모로 그대로 전달한다.</summary>
+    /// <remarks>부모가 바뀌면 빈 슬롯(VT:0)에 부착해 내용물 통지가 실패한다. 2026-12-14 R6-G5c2b4에서 추가했다.</remarks>
+    [Fact]
+    public void SelectBuildPassesPriestSidToCreatePreview()
+    {
+        var scene = new Scene(); scene.FillFrames(); scene.Cost = 0;
+        var state = new WorldPriestMenuState();
+        int seenParent = 0; uint seenType = 0;
+        WorldPriestMenuHooks hooks = new()
+        {
+            HasEvent = (_, _) => false,
+            Immobile = _ => false,
+            CurrentTechnology = () => scene.TechnologySid,
+            ContainedType = (_, _, _) => 0u,
+            Allowed = _ => true,
+            Cost = _ => scene.Cost,
+            Money = _ => scene.Money,
+            Description = type => "Type" + type,
+            Format = (key, values) => PlayerMenuText.Format(key, values),
+            BeginFancy = () => { },
+            BeginVertical = () => { },
+            Title = _ => { },
+            TakeMenu = () => 77u,
+            Submenu = (_, _, _) => { },
+            Item = (_, _, _, _) => { },
+            BaseMenu = _ => { },
+            Tell = _ => { },
+            CreatePreview = (parent, type) => { seenParent = parent; seenType = type; return 9; },
+            TakePreview = (form, flags) => scene.Calls.Add($"take:{form},{flags:X}"),
+            Separator = () => { },
+        };
+        Assert.True(new RawWorldPriestMenu(scene.Pool, scene.Types, scene.Frames, scene.Players, scene.Excluded, scene.Contained, state, hooks).SelectBuild(123, 5));
+        Assert.Equal(5, seenParent);
+        Assert.Equal(123u, seenType);
+        Assert.Contains("take:9,160", scene.Calls);
+    }
+
     /// <summary>내용물 없는 운반체는 Damageable만 작성한다.</summary>
     [Fact]
     public void EmptyCarrierWritesDamageableOnly()

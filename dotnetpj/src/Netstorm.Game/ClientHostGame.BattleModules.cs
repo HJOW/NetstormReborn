@@ -26,6 +26,8 @@ public sealed partial class ClientHostGame
             || !ReferenceEquals(_gameplay.RequireSession(), session) || session.PlayerRecordViewsReleased)
             throw new InvalidOperationException(module + " 준비의 같은 완료 checkpoint와 Runtime 필요");
         if (session.GeneralBattleModulesPreparing) { session.RequireGeneralBattleModuleScope(); return session; }
+        // 메뉴 경로 미션 월드(튜토리얼 등)는 캠페인 전체 적재(Load)나 Editor checkpoint를 거치지 않으므로 같은 Runtime 공개를 미션 모듈 범위로 허용한다. Editor 월드(적재됨)는 기존 checkpoint 관문을 유지한다. 근거: `NativeGameMenuSessionReady`의 미션 Runtime 분기와 R6-G5c2b4 실제 창 `세션 커서 수명 미연결` 해소다. 2026-12-14 R6-G5c2b4에서 추가했다.
+        if (!session.OwnerMode.Challenge && !session.EditorWorldLoaded) return session;
         if (!session.EditorCheckpointReady || session.EditorCheckpointRunning || !session.EditorWorldLoaded)
             throw new InvalidOperationException(module + " 준비의 같은 완료 checkpoint와 Runtime 필요");
         return session;
