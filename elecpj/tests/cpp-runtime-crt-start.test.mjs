@@ -26,6 +26,8 @@ import { parseCppTitleCallers } from '../tools/cpp-title-callers.mjs'; // 같은
 import { replayInputHash } from '../tools/cpp-lan-replay-input.mjs';
 import { replayCppLanScreenInput } from '../tools/cpp-lan-screen-input.mjs'; // 기록된 화면 입력은 같은 큐와 폴링 상태로 전달한다.
 import { findCppLanMenuPoint } from '../tools/cpp-lan-menu-point.mjs'; // 표시 중인 원래 메뉴의 실제 행 좌표만 읽는다.
+import { findCppLanProductionPoint } from '../tools/cpp-lan-production-point.mjs'; // 생산 내용물의 이미지 적중 좌표만 읽는다.
+import { ClientImageGump } from '../../webpj/www/ui/client-image-gump.js'; // 실제 게임 자산으로 이미지 적중을 검사한다.
 
 // 선택한 호출 스택에서 실제 시계 조회를 요청한 가장 구체적인 경로를 판별한다.
 function runtimeCaller(stack) {
@@ -202,7 +204,12 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 if (action?.operation === 'text') assert.equal(queueCommittedText(app._clientInputQueue, action.argument), true);
                 else if (action && !replayCppLanScreenInput(app, action)) {
                     assert.equal(action.operation, 'click');
-                    if (capture === 'e2303' && client.role === 'peer' && frame >= 1011) { // 실제 메뉴의 현재 행만 찾아 같은 마우스 사건을 보낸다.
+                    if (capture === 'e2303' && client.role === 'peer' && action.argument.startsWith('production:')) { // 현재 생산 아이콘의 실제 적중점에 같은 클릭을 보낸다.
+                        const type = Number(action.argument.slice('production:'.length));
+                        const image = new ClientImageGump(app._clientGump, app._gameAssets, { localOwner: 0, ownerMaps: new Uint32Array(188), shadowOffset: { x: 5, y: 5 } }, () => { throw new Error('생산 적중의 색표 호출'); }, () => 0);
+                        const point = findCppLanProductionPoint(app._clientGump, app._surfaceStorage.pool, image, type); assert.ok(point, action.argument);
+                        replayCppLanScreenInput(app, { operation: 'click', argument: `screen:${point.x},${point.y}` });
+                    } else if (capture === 'e2303' && client.role === 'peer' && frame >= 1011) { // 실제 메뉴의 현재 행만 찾아 같은 마우스 사건을 보낸다.
                         const match = /^menu-command:([0-9a-f]+),([0-9a-f]+)$/u.exec(action.argument);
                         const selector = match ? { command: Number.parseInt(match[1], 16), parameter: Number.parseInt(match[2], 16) } : { label: action.argument };
                         const point = findCppLanMenuPoint(app._clientGump, app._clientChatWindows.uiOwner.text.styleState().fragments, selector); assert.ok(point, action.argument);
@@ -247,8 +254,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 1788 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' || capture === 'e2303' ? 'peer' : 'remote', stopFrame }); // E2303은 같은 실제 신전 완성 뒤 골렘 생산 직전이다.
-            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 5098 : 4278);
+            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 1795 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' || capture === 'e2303' ? 'peer' : 'remote', stopFrame }); // E2303은 같은 실제 신전 완성 뒤 골렘 생산 입력까지 진행한다.
+            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 5118 : 4278);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
@@ -273,6 +280,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 assert.deepEqual([...snapshots].sort(), ['host:begin', 'peer:begin', 'remote:begin']);
                 assert.deepEqual(auxDifferences, []); assert.deepEqual(arrayDifferences, []); assert.deepEqual(wireDifferences, []); assert.deepEqual(ownerDifferences, []);
                 assert.equal(ownerObservations.length, 3);
+                const peerSession = clients[1].app._campaignWorld.session(), preview = peerSession.cursorDropSettings().preview; // 실제 생산 클릭 결과의 내용물 TYPE을 읽는다.
+                assert.ok(preview); const previewRaw = peerSession.core().pool.slot(preview); assert.equal(previewRaw[18] | (previewRaw[19] << 8), 133);
                 for (const current of clients) { // 원래 수집의 같은 SID·소유자·TYPE과 완성 HP다.
                     const session = current.app._campaignWorld.session(), temple = session.world().objects().find(value => value.sid === 15369);
                     assert.ok(temple, current.client.role); assert.deepEqual([temple.object.type, temple.object.owner], [123, 2]);
