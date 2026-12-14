@@ -3346,3 +3346,6 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2261/** -text whitespace=-blank-at-e
 
 # 같은 요청의 송신 헤더·버퍼와 LAN 입력 원문 해시를 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2264/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+
+# 같은 요청의 별도 소유자와 LAN 입력 원문 해시를 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2267/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

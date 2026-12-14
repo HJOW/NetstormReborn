@@ -26,13 +26,14 @@ from cpp_lan_opponent import Peer, battle_ready  # noqa: E402
 class ScenePeer(Peer):
     """원본 봇의 MCP 장치를 빌리되 세 고유 참가자와 격리된 새 사용자 루트를 선택한다."""
 
-    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False):
+    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False, game_aux_owners=False):
         """성공 상태를 주입하지 않고 실제 프로그램 인수·설정만 준비해 실행한다."""
         self.role = ("host", "peer", "remote")[index]  # 이 실행만 소유한 관측/PID의 역할이다.
         self.client_globals = client_globals  # 같은 요청의 장기 지형/SP 관측을 명시 선택한다.
         self.game_aux = game_aux  # 같은 응답에 보조 전역이 포함된 검사 실행만 선택한다.
         self.game_aux_arrays = game_aux_arrays  # 같은 응답의 장기 배열 관측도 명시적으로 선택한다.
         self.game_aux_wire = game_aux_wire  # 같은 응답의 헤더·전송 버퍼 관측을 선택한다.
+        self.game_aux_owners = game_aux_owners  # 같은 응답의 별도 장기 소유자 관측을 선택한다.
         self.output = output / self.role  # 다른 채팅·이전 결과의 파일은 열지 않는다.
         self.output.mkdir()
         self.user = self.output / "UserData"  # 실제 사용자 Saved Games와 분리한다.
@@ -108,7 +109,7 @@ class ScenePeer(Peer):
         text = self.call("netstorm_session_with_globals" if self.client_globals else "netstorm_session_dump")["content"][0]["text"]  # 전역 선택 시 같은 요청의 실제 Session 뒤에만 전역이 온다.
         globals_record = None  # 구 실행에 없는 장기 전역을 합성하지 않는다.
         if self.client_globals:
-            version = 4 if self.game_aux_wire else 3 if self.game_aux_arrays else 2 if self.game_aux else 1  # 추가 전역의 유무를 다른 실행에서 합성하지 않는다.
+            version = 5 if self.game_aux_owners else 4 if self.game_aux_wire else 3 if self.game_aux_arrays else 2 if self.game_aux else 1  # 추가 전역의 유무를 다른 실행에서 합성하지 않는다.
             text, marker, globals_text = text.partition(f"netstorm_client_globals\t{version}\n")
             if not marker or "netstorm_client_globals" in globals_text:
                 raise RuntimeError("원자적 Client 전역의 판번호/유일성 오류")
@@ -168,6 +169,7 @@ def main():
     parser.add_argument("--game-aux", action="store_true", help="같은 요청에서 실제 GameAux 필드도 함께 관측")
     parser.add_argument("--game-aux-arrays", action="store_true", help="같은 요청에서 실제 GameAux 배열도 함께 관측")
     parser.add_argument("--game-aux-wire", action="store_true", help="같은 요청에서 실제 GameAux 헤더·전송도 함께 관측")
+    parser.add_argument("--game-aux-owners", action="store_true", help="같은 요청에서 실제 별도 표면·finder·진단도 관측")
     args = parser.parse_args()
     if not 0 <= args.steady_seconds <= 30:
         parser.error("자연 진행 대기는0~30초여야 합니다")
@@ -177,6 +179,8 @@ def main():
         parser.error("GameAux 배열 관측에는 같은 요청의 GameAux 필드가 필요합니다")
     if args.game_aux_wire and not args.game_aux_arrays:
         parser.error("GameAux 송신 관측에는 같은 요청의 배열이 필요합니다")
+    if args.game_aux_owners and not args.game_aux_wire:
+        parser.error("별도 소유자 관측에는 같은 요청의 송신 물리가 필요합니다")
     args.exe, args.game, args.output = args.exe.resolve(strict=True), args.game.resolve(strict=True), args.output.resolve()
     allowed = (REPOSITORY / "extracted").resolve()  # 사용자 저장소·이전 결과 밖 새 작업 루트만 허용한다.
     if not args.output.is_relative_to(allowed) or args.output == allowed:
@@ -187,7 +191,7 @@ def main():
     try:
         # 각 Client의 일반 메뉴와 원래 로비 경로를 순서대로 준비한다.
         for index in range(3):
-            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire)
+            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire, args.game_aux_owners)
             peers.append(peer)
             peer.prepare()
         # 실제로 수신한 세 이름이 각 로비 명단에 모두 있어야 Start를 누른다.

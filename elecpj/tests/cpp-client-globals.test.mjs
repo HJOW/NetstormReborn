@@ -87,6 +87,17 @@ test('선택한 송신 관측은 현재 헤더·signed 압축과 버퍼 잔여�
     tx.compress = NaN; assert.throws(() => dumpCppComparableClientGlobals(gameplay, sp, options), /압축/u);
 });
 
+test('별도 소유자 관측은 원래 폭과 각 독립 값을 검증한다', () => {
+    const gameplay = new ClientGameplayGlobals(), random = new ClientRandomGlobals();
+    const sp = new ClientSpGlobals(random, () => assert.fail('관측 시 시각 조회')).store();
+    const base = dumpCppComparableClientGlobals(gameplay, sp, { gameAux: true, gameAuxArrays: true, gameAuxWire: true });
+    const text = base.replace('netstorm_client_globals\t4', 'netstorm_client_globals\t5') + 'ownerValues\t3\t33554489\t6\t6\t4294967295\t49\t90\t1\t5\n';
+    assert.deepEqual(parseCppClientGlobals(text).ownerValues, [3, 33554489, 6, 6, 4294967295, 49, 90, 1, 5]);
+    assert.throws(() => parseCppClientGlobals(text.replace('\t90\t1\t5\n', '\t256\t1\t5\n')), /헤더 폭/u);
+    assert.throws(() => parseCppClientGlobals(text.replace('\t90\t1\t5\n', '\t90\t1\t65536\n')), /헤더 폭/u);
+    assert.throws(() => parseCppClientGlobals(text.replace('ownerValues\t3', 'ownerValues\t3\t0')), /행\/폭/u);
+});
+
 test('E2259의 세 역할과 두 관측은 같은 실제 요청의 GameAux 원문을 보존한다', () => {
     const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2259/', import.meta.url)));
     assert.equal(input.manifest.gameAux, true); assert.deepEqual(input.clients.map(client => client.role), ['host', 'peer', 'remote']);
@@ -123,6 +134,20 @@ test('E2264의 여섯 실제 요청은 헤더와 송신 버퍼 전체를 보존�
             const globals = client.clientGlobals[label];
             assert.ok(globals.text.startsWith('netstorm_client_globals\t4\n')); assert.equal(globals.data.gameAux.length, 103);
             assert.deepEqual(['wireHeaderBytes','wireHeaderValues','transmissionHeaders','transmissionState','transmissionBuffer'].map(name=>globals.data[name].length), [24, 9, 18, 9, 2048]);
+            assert.equal(globals.data.gameAux[CPP_GAME_AUX_FIELDS.findIndex(field => field.name === 'totalCost')], String(client.snapshots[label].dump.rows.get('totals')[1] >>> 0));
+        }
+    }
+});
+
+test('E2267의 여섯 실제 요청은 별도 소유자의 원래 값을 보존한다', () => {
+    const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2267/', import.meta.url)));
+    assert.equal(input.manifest.gameAuxOwners, true); assert.deepEqual(input.clients.map(client => client.role), ['host', 'peer', 'remote']);
+    for (const client of input.clients) { // 역할별 실제 요청과 SP 최초 할당을 합치지 않는다.
+        assert.ok(client.spAllocation);
+        for (const label of ['begin', 'settled']) { // 표면과 finder를 서로 덮어쓰지 않고 둘 다 검사한다.
+            const globals = client.clientGlobals[label];
+            assert.ok(globals.text.startsWith('netstorm_client_globals\t5\n')); assert.equal(globals.data.ownerValues.length, 9);
+            assert.equal(globals.data.ownerValues[2], globals.data.ownerValues[3]); // 해당 실제 Native 장면에서 표면은 같은 finder를 빌린다.
             assert.equal(globals.data.gameAux[CPP_GAME_AUX_FIELDS.findIndex(field => field.name === 'totalCost')], String(client.snapshots[label].dump.rows.get('totals')[1] >>> 0));
         }
     }
