@@ -1,6 +1,7 @@
-// ClientBuildReplay의 장기 전역/현재 context·라벨 두 부모만 옮긴다(225553df, WB04-E601).
-// FILE 판독/최신 rec 선택·실제 ProcessForm 설치/키 입력은 Client 연결 단계에 남는다.
-import { BuildReplayState, isBuildReplayLabel, notifyBuildReplayLabel } from './raw-build-replay.js';
+// ClientBuildReplay의 장기 전역·현재 context와 재생 프로세스 수명이다.
+// 최신 rec 선택·제품 ProcessForm 부착/키 입력은 Client 연결 단계에 남는다.
+import { BuildReplayState, isBuildReplayLabel, notifyBuildReplayLabel, readBuildReplay, runBuildReplayFrame } from './raw-build-replay.js';
+import { SquidProcess } from './squid-process.js';
 
 // Client의 실제 playing DWORD와 현재 context 약한 대여다. 반납이 playing을 임의로0으로 바꾸지 않는다.
 export class ClientBuildReplayGlobals {
@@ -20,6 +21,41 @@ export class ClientBuildReplayContext {
     dispose() { this.#disposed = true; }
     // 현재 weak 참조가 남아도 호스트 소유가 끝났는지 판단한다.
     get disposed() { return this.#disposed; }
+}
+
+// 같은 Kernel/Form이 소유하는 기록 재생 프로세스다. 생성 중 실제 현재 객체를 공개하고 바이트를 읽는다.
+// 사용: new ClientBuildReplayProcess(globals, bytes, hooks)를 실제 host.attach로 부착한다.
+export class ClientBuildReplayProcess extends SquidProcess {
+    // 프로세스가 강하게 보유하는 Client 전역·상태와 C++ 호스트의 25바이트 송신 물리다.
+    #globals; #context; #packet = new Uint8Array(25);
+    // 프레임 도중 Kill이 소유권을 반납해도 현재 호출의 context는 복귀까지 유지한다.
+    #active = 0; #destroyed = false;
+
+    // 실제 publish와 playing=1은 입력 판독 전에 일어난다. 판독 예외 시 context만 반납한다.
+    constructor(globals, bytes, hooks) {
+        super();
+        if (!(globals instanceof ClientBuildReplayGlobals)) throw new TypeError('건설 재생 현재 전역 미설치');
+        this.#globals = globals; this.#context = new ClientBuildReplayContext(); this.#context.hooks = { ...hooks };
+        globals.current = new WeakRef(this.#context); globals.playing = 1;
+        try { readBuildReplay(bytes, this.#context.state, this.#context.hooks); }
+        catch (error) { this.#context.dispose(); throw error; }
+    }
+
+    // 한 프레임은 현재 context를 보유하고 원문 Run의 종료·송신을 실제 호스트에 전달한다.
+    runFrame() {
+        if (this.#destroyed) throw new Error('반납된 건설 재생 프로세스 실행');
+        const context = this.#context, globals = this.#globals, process = this;
+        const playing = { get value() { return globals.playing; }, set value(value) { globals.playing = value; } };
+        this.#active += 1;
+        try {
+            runBuildReplayFrame(context.state, playing, this.#packet, { ...context.hooks, kill: () => {
+                if (!process.host) throw new Error('재생 Run의 실제 Host 미설치'); process.host.kill(process, 0);
+            } });
+        } finally { this.#active -= 1; if (this.#destroyed && !this.#active) context.dispose(); }
+    }
+
+    // Kernel 소멸은 playing을 바꾸지 않으며 실행 중 context는 해당 호출이 끝난 뒤 반납한다.
+    destroy() { if (this.#destroyed) return; this.#destroyed = true; if (!this.#active) this.#context.dispose(); }
 }
 
 // 매 호출의 현재 weak 포인터를 잠가 같은 호출 동안 강하게 보유한다. stale을 빈 이벤트로 대체하지 않는다.
