@@ -11,7 +11,7 @@ public sealed partial class ClientHostGame
     {
         var startup = _startup ?? throw new InvalidOperationException("실제 창 제목의 시작 설정 없음");
         string fort = _stateResources.FortNames.Current(); bool editor = _gameplay.World.Editor != 0, mission = _gameplay.World.MissionPost;
-        var guide = CurrentMissionGuide; var script = CurrentMissionScript;
+        var guide = CurrentMissionGuide; var script = _nativeGuideOwner?.Mission ?? CurrentMissionScript;
         if (script is not null && mission && guide?.Guided != true) fort = script.FortName();
         bool present = false, readOnly = false;
         if (!editor && !mission && fort.Length != 0)

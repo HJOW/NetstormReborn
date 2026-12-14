@@ -209,5 +209,14 @@ public sealed partial class ClientHostGame
         runtime.Gate.Started = 1;
         runtime.State.Sequence++;
         runtime.State.Flags &= ~1u;
+        // 살아난 월드를 현재 게임 전역에 미션으로 빌린다. 원본 대여의 editor=0·missionPost=true
+        // (ClientGameplayGlobals.cpp 36행)에 대응한다. 적재 중 Pop은 이전 값을 쓰고, 살아난 뒤 건설·간헐천·채팅·제목이
+        // 미션 값을 읽는다. Editor 플래그는 편집 흐름이 관리하므로 건드리지 않는다.
+        // 2026-12-15 2.194 DN-DECK-VISUAL-3에서 추가했다.
+        _gameplay.World.MissionPost = true;
+        // 미션이 살아난 뒤 창 제목을 실제 미션으로 갱신한다. 메뉴 표시 때의 요새 제목이 남지 않게 한다.
+        // 원문 적재 완료의 RefreshWindowTitle(UberGump.cpp 1291행)에 대응한다.
+        // 2026-12-15 2.194 DN-DECK-VISUAL-3에서 추가했다.
+        RefreshNativeWindowTitle();
     }
 }
