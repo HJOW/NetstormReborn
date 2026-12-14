@@ -3328,3 +3328,6 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2250/** -text
 
 # 프레임별 실제 기한을 포함한 독립 LAN 실행의 원문 해시를 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2251/** -text
+
+# 번개와 저장이 같은 프레임에 발생한 실제 LAN 입력의 원문을 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2252/** -text

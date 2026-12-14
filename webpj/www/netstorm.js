@@ -4994,7 +4994,7 @@ export class Netstorm {
         if (!parent) return;
         if (parent > 65535 || parent >= storage.pool.capacity) throw new RangeError('번개 기술 부모의 실제 SID 범위');
         const process = new ThunderProcess(this._hostScreenMode()?.fullScreen ?? false, {
-            wallSeconds: () => clock.wallSeconds(),
+            wallSeconds: () => clock.time().wall, // 번개 초기화와 진행은 C++처럼 현재 프레임에 고정한 벽시각을 공유한다.
             fullScreen: () => this._hostScreenMode()?.fullScreen ?? false,
             readPalette: (start, count, destination) => {
                 const pal = screen.palette();
