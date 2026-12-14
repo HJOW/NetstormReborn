@@ -14,7 +14,7 @@ public sealed partial class HostSession
     /// <remarks>cpppj RawCampaignSession::MakeObjectMenus의 정보 부분이며 다른 객체 메뉴 본체는 포함하지 않는다.</remarks>
     public RawObjectMenuInfo MakeObjectMenuInfo(IReadOnlyList<RiftTypeDefinition> definitions, ObjectMenuInfoHooks ui)
     {
-        if (!_nativeLoaded) throw new InvalidOperationException("설치 전 실제 Session 객체 메뉴 요청");
+        if (!_nativeLoaded && !(_preparedMissionGameMenus && !OwnerMode.Challenge)) throw new InvalidOperationException("설치 전 실제 Session 객체 메뉴 요청");
         ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(ui);
         IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes ?? throw new InvalidOperationException("객체 정보 현재 TYPE 미연결");
         if (types.Count != 188 || (long)RiftTypeTable.FirstAssetTypeNumber + definitions.Count > types.Count) throw new ArgumentException("객체 정보 실제 TYPE 정의 개수 오류", nameof(definitions));

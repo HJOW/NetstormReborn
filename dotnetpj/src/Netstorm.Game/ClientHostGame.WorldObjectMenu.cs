@@ -1,5 +1,9 @@
-// 원문 우클릭 월드 객체 메뉴 관문을 실제 Game 장치에 연결한다.
+// 원문 우클릭 월드 객체 메뉴 관문과 열기를 실제 Game 장치에 연결한다.
+using System.Buffers.Binary;
+using System.Text;
+using Netstorm.Client;
 using Netstorm.Client.Display;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
@@ -40,9 +44,102 @@ public sealed partial class ClientHostGame
             Follow = sid => session.FollowObjectOwner(sid),
         };
         uint picked = RawWorldRightClick.Dispatch(input, hooks);
-        // 객체 메뉴 열기(R6-G5c2) 전까지는 SID를 소비만 하고 메뉴를 열지 않는다.
-        _ = picked;
+        if (picked != 0) _ = OpenNativeWorldObjectMenu(session, unchecked((int)picked), input);
         return true;
+    }
+
+    /// <summary>같은 실제 미션 Session의 객체 메뉴를 열고 수락 값을 돌려준다.</summary>
+    /// <param name="session">같은 실제 Game에 공개된 현재 미션 Session이다.</param>
+    /// <param name="sid">열 대상 객체 SID다.</param>
+    /// <param name="evt">이번 입력 사건이다.</param>
+    /// <returns>cpp 원문 가상+ac의 실제 반환값이다. 메뉴를 열면 비영이다.</returns>
+    /// <remarks>사용법은 우클릭 Pick 뒤에 호출한다. 원문 `UberGump::OpenObjectMenu`(1575행)의 실제 객체 확인과 `CampaignObjectMenuClient::Open`의 슬롯 분배·`RawObjectMenuOpen`의 공통 열기·위치·음향을 같은 DN 장치에 연결한다. 근거: cpppj src/client/UberGump.cpp 1575행·src/client/CampaignObjectMenuClient.cpp 128~142행·src/client/RawObjectMenuOpen.cpp 9~12행이다. 파생 항목 작성(Populate 체인)은 c2b에서 잇는다. 2026-12-14 R6-G5c2a에서 추가했다.</remarks>
+    public uint OpenNativeWorldObjectMenu(HostSession session, int sid, InputEvent evt)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (sid <= 0 || sid >= session.Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(sid), "월드 객체 메뉴의 실제 SID 물리 범위");
+        if (!ReferenceEquals(session, _gameplay.RequireSession())) throw new InvalidOperationException("월드 객체 메뉴의 실제 현재 Runtime 미공개");
+        HostStartupScene startup = _startup ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 시작 장치 없음");
+        HostHtmlMenus menus = _htmlMenus ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 메뉴 없음");
+        HostMissionAudio audio = _missionAudio ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 미션 음향 없음");
+        var storage = _surfaceGlobals.Storage;
+        if (!ReferenceEquals(session.Pool, storage.Pool) || !storage.UsesNativeTransmissionDevices())
+            throw new InvalidOperationException("월드 객체 메뉴의 같은 실제 Native 풀 필요");
+        ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
+        uint vtable = BinaryPrimitives.ReadUInt32LittleEndian(raw);
+        WorldObjectMenuSlot slot = RawWorldObjectMenuSlots.ForVtable(vtable);
+        if (slot.Open is 0x004789b0u or 0x00479390u) throw new InvalidOperationException("월드 객체 메뉴의 메타 VT 미지원(R6-G5c2b)");
+        if (!session.HasActiveSelection) _ = EnsureNativeUserSelection(session, storage.Types, storage);
+        session.EnablePreparedMissionGameMenus();
+        var definitions = (storage.Source() as IRawSurfaceSpellAssetSource)?.Definitions
+            ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 TYPE 정의 없음");
+        var types = storage.Types;
+        string TranslateBytes(string value) => TranslateNativeChatText(ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(value)));
+        uint accepted = 0;
+        uint attachedRoot = 0;
+        menus.OpenAttached(() =>
+        {
+            var virtuals = new NativeFortSaveVirtual(_surfaceGlobals);
+            var info = session.MakeObjectMenuInfo(definitions, new ObjectMenuInfoHooks
+            {
+                Count = target => virtuals.Level(unchecked((uint)target)),
+                Description = type => type < (uint)types.Count ? TranslateNativeChatText(types[(int)type].Description) : throw new ArgumentOutOfRangeException(nameof(type), "월드 객체 메뉴의 실제 TYPE 범위"),
+                OwnerName = owner => (_nativeChatIdentity ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 소유자 이름 없음")).NameForOwner(owner),
+                Translate = TranslateBytes,
+                Substitute = value => Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(startup.Configuration.SubstituteLocal(ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(value))))),
+                Print = PlayerMenuText.Format,
+                Title = value => menus.Controls.AddTitle(Encoding.Latin1.GetBytes(value)),
+                Header = value => menus.Controls.AddHeader(Encoding.Latin1.GetBytes(value)),
+            });
+            var opener = new RawWorldObjectMenuOpen(session.Pool, types, new WorldObjectMenuOpenHooks
+            {
+                Altar = _ => throw new InvalidOperationException("월드 객체 메뉴의 제단 조회 미연결(R6-G5c2b)"),
+                Delegate = (altar, evt2) => OpenNativeWorldObjectMenu(session, altar, evt2),
+                BeginFancy = () => menus.Widgets.BeginFancy(),
+                Summary = target => info.Summary(target),
+                Populate = _ => { },
+                Project = (x, y) => { var projected = RawCameraView.Project(session.Gameplay.Camera.Snapshot, x, y); return new float[] { projected.X, projected.Y }; },
+                Content = target => session.PriestWorld.Carrier.FindContained(target, 1, 0, 0),
+                Range = _ => throw new InvalidOperationException("월드 객체 메뉴의 사정거리 조회 미연결(R6-G5c2b)"),
+                MenuWidth = () =>
+                {
+                    uint token = menus.Menu.Current();
+                    var node = menus.Tree.Node(token) as MenuGumpNode ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 current 없음");
+                    return node.BaseWidth;
+                },
+                ScreenWidth = () => _driver.Screen.Width,
+                Attach = (target, x, y) =>
+                {
+                    uint token = menus.Menu.Current();
+                    _ = target;
+                    menus.Widgets.Attach(token, x, y, menus.MenuRoot, 0);
+                    attachedRoot = menus.Menu.TakeCurrent();
+                    _menuDirty = true;
+                },
+            });
+            accepted = RawWorldObjectMenuOpen.OpenWithSound(() => DispatchWorldObjectMenuOpen(session, slot, opener, sid, evt), name => audio.PlayGlobal(name));
+            return attachedRoot;
+        }, () => _menuDirty = true);
+        return accepted;
+    }
+
+    /// <summary>같은 슬롯 분배로 선택·공통·공장 열기를 실행한다.</summary>
+    private uint DispatchWorldObjectMenuOpen(HostSession session, WorldObjectMenuSlot slot, RawWorldObjectMenuOpen opener, int sid, InputEvent evt)
+    {
+        ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(opener);
+        switch (slot.Open)
+        {
+            case 0x004adb30u: return opener.Open(sid, evt);
+            case 0x004754b0u: return opener.OpenFactory(sid, evt);
+            case 0x004268c0u:
+            case 0x00492080u:
+                _ = session.SelectViaActiveSelection(unchecked((uint)sid), 0, 0);
+                return opener.Open(sid, evt);
+            case 0x0041e660u:
+                _ = session.SelectViaActiveSelection(unchecked((uint)sid), 0, 1);
+                return opener.Open(sid, evt);
+            default: throw new InvalidOperationException("월드 객체 메뉴의 실제 파생 열기 미연결(R6-G5c2b)");
+        }
     }
 
     /// <summary>현재 미션 지도 안의 화면점에 있는 객체를 원본 후보 순서와 픽셀 판정으로 고른다.</summary>

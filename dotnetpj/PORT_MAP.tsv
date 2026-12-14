@@ -3133,3 +3133,10 @@ cpppj/src/client/UserInput.cpp	Netstorm.Client/Input/RawWorldRightClick.cs	d2bce
 cpppj/src/client/GameWorldInput.inc	Netstorm.Client/Input/RawWorldRightClick.cs	13a00522332e2c8e60ed2f8c3fdb1430a94c8fc7	port
 cpppj/src/client/UserInput.cpp	Netstorm.Game/ClientHostGame.WorldObjectMenu.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	session
 cpppj/src/client/GameWorld.cpp	Netstorm.Game/ClientHostGame.WorldObjectMenu.cs	a3bea51fa0729e30332302799c4fdedf16effe93	session
+cpppj/src/client/ObjectMenuSlots.inc	Netstorm.Client/Input/RawWorldObjectMenuSlots.cs	3d1fe1466c6d45325d49cf33627bb1f702764457	port
+cpppj/src/client/RawObjectMenuSlots.cpp	Netstorm.Client/Input/RawWorldObjectMenuSlots.cs	01cc839599ad07166f584fd1923d55b4ed08e133	port
+cpppj/src/client/RawObjectMenuSlots.h	Netstorm.Client/Input/RawWorldObjectMenuSlots.cs	01cc839599ad07166f584fd1923d55b4ed08e133	port
+cpppj/src/client/RawObjectMenuOpen.cpp	Netstorm.Client/Input/RawWorldObjectMenuOpen.cs	9271152fe7274ad6fb45fcd37e4403995b0eb1cd	port
+cpppj/src/client/RawObjectMenuOpen.h	Netstorm.Client/Input/RawWorldObjectMenuOpen.cs	9271152fe7274ad6fb45fcd37e4403995b0eb1cd	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.WorldObjectMenu.cs	8b3b4957476e3850185e7a3643bac79fc9277760	session
+cpppj/src/client/CampaignObjectMenuClient.cpp	Netstorm.Game/ClientHostGame.WorldObjectMenu.cs	c551d159d8ba9b69ab082e6f4adf3930667a1e98	session
