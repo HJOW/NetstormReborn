@@ -323,4 +323,57 @@ public sealed class TutorialDialogScriptTests
         // 미션 치환 층은 섹션을 준비한 뒤 남지 않는다
         Assert.Equal(layersBefore, resources.Settings.LayerCount);
     }
+
+    /// <summary>원본 튜토리얼 3~5의 오프닝은 MORE→A1.[BACK,OK]→OK 닫기·F8 A. 재표시 순서다.</summary>
+    /// <remarks>2026-12-14 2.173에서 R6-G5b2b2 미션별 대화상자 버튼 규명을 고정하려고 추가했다. 근거: tarc의 tutorial3~5.english [A.]·[A1.] $Button과 격리 실제 창 dn-b2b-2173-t3/t4/t5 관측이다.</remarks>
+    [Theory]
+    [InlineData("tutorial3")]
+    [InlineData("tutorial4")]
+    [InlineData("tutorial5")]
+    public void OriginalTutorialsThreeToFive_MoreBackOkCloseAndReview(string mission)
+    {
+        var resources = new GameResources(GameFileSystem.Open(OriginalData.RequireDirectory()), "english");
+        LoadedMission loaded = Assert.IsType<LoadedMission>(resources.TryLoadMission(mission));
+        var dialog = new TutorialDialogScript(loaded.Script, resources.Settings);
+
+        Assert.True(dialog.OpenStage("A."));
+        Assert.Equal(["MORE"], dialog.Current!.Buttons.Select(button => button.Label));
+        Assert.Equal(TutorialDialogActionKind.Navigate, dialog.Choose(0).Kind);
+        Assert.Equal("A1.", dialog.Current!.Section);
+        Assert.Equal(["BACK", "OK"], dialog.Current.Buttons.Select(button => button.Label));
+        Assert.Equal(TutorialDialogActionKind.Navigate, dialog.Choose(0).Kind);
+        Assert.Equal("A.", dialog.Current!.Section);
+        Assert.True(dialog.OpenStage("A."));
+        Assert.Equal(TutorialDialogActionKind.Navigate, dialog.Choose(0).Kind);
+        Assert.Equal(TutorialDialogActionKind.Close, dialog.Choose(1).Kind);
+        Assert.Null(dialog.Current);
+        Assert.True(dialog.Review());
+        Assert.Equal("A.", dialog.Current!.Section);
+    }
+
+    /// <summary>원본 튜토리얼 6의 오프닝은 MORE 3연속→A3.[BACK,OK]→OK 닫기·F8 A. 재표시 순서다.</summary>
+    /// <remarks>2026-12-14 2.173에서 R6-G5b2b2 미션별 대화상자 버튼 규명을 고정하려고 추가했다. 근거: tarc의 tutorial6.english [A.]·[A1.]·[A2.]·[A3.] $Button과 격리 실제 창 dn-b2b-2173-t6 관측이다.</remarks>
+    [Fact]
+    public void OriginalTutorialSix_ThreeMoreThenOkCloseAndReview()
+    {
+        var resources = new GameResources(GameFileSystem.Open(OriginalData.RequireDirectory()), "english");
+        LoadedMission loaded = Assert.IsType<LoadedMission>(resources.TryLoadMission("tutorial6"));
+        var dialog = new TutorialDialogScript(loaded.Script, resources.Settings);
+
+        Assert.True(dialog.OpenStage("A."));
+        Assert.Equal(["MORE"], dialog.Current!.Buttons.Select(button => button.Label));
+        Assert.Equal(TutorialDialogActionKind.Navigate, dialog.Choose(0).Kind);
+        Assert.Equal("A1.", dialog.Current!.Section);
+        Assert.Equal(["BACK", "MORE"], dialog.Current.Buttons.Select(button => button.Label));
+        Assert.Equal(TutorialDialogActionKind.Navigate, dialog.Choose(1).Kind);
+        Assert.Equal("A2.", dialog.Current!.Section);
+        Assert.Equal(["BACK", "MORE"], dialog.Current.Buttons.Select(button => button.Label));
+        Assert.Equal(TutorialDialogActionKind.Navigate, dialog.Choose(1).Kind);
+        Assert.Equal("A3.", dialog.Current!.Section);
+        Assert.Equal(["BACK", "OK"], dialog.Current.Buttons.Select(button => button.Label));
+        Assert.Equal(TutorialDialogActionKind.Close, dialog.Choose(1).Kind);
+        Assert.Null(dialog.Current);
+        Assert.True(dialog.Review());
+        Assert.Equal("A.", dialog.Current!.Section);
+    }
 }
