@@ -3322,3 +3322,6 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2247/** -text
 
 # 별도 전투 프레임의 실제 호출자와 링커 기호 해시를 그대로 보존한다.
 elecpj/tests/fixtures/cpp-lan-late-callers-e2249/** -text
+
+# 같은 실행의 LAN 시각·소켓·호출자 입력과 해시를 개행 변환 없이 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2250/** -text
