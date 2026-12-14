@@ -23,6 +23,7 @@ import { replayCppRuntimeTitle } from '../tools/cpp-runtime-title-replay.mjs';
 import { replayCppRuntimeMenuFrame, replayCppRuntimeFortFrame, replayCppRuntimeLanWaitingFrame } from '../tools/cpp-runtime-menu-frame.mjs';
 import { parseCppTitleCallers } from '../tools/cpp-title-callers.mjs'; // 같은 실행의 실제 링크 스택을 재생 호출자와 대조한다.
 import { replayInputHash } from '../tools/cpp-lan-replay-input.mjs';
+import { replayCppLanScreenInput } from '../tools/cpp-lan-screen-input.mjs'; // 기록된 화면 입력은 같은 큐와 폴링 상태로 전달한다.
 
 // 선택한 호출 스택에서 실제 시계 조회를 요청한 가장 구체적인 경로를 판별한다.
 function runtimeCaller(stack) {
@@ -197,17 +198,12 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 }
                 const source = actions.clients.find(value => value.role === client.role), action = source.actions.find(value => value.frame === frame);
                 if (action?.operation === 'text') assert.equal(queueCommittedText(app._clientInputQueue, action.argument), true);
-                else if (action) {
+                else if (action && !replayCppLanScreenInput(app, action)) {
                     assert.equal(action.operation, 'click');
-                    if (action.argument.startsWith('screen:')) {
-                        const [x, y] = action.argument.slice(7).split(',').map(Number); // 원래 MCP 좌표의 down/up과 같은 release 포인터를 보존한다.
-                        Object.assign(app._input.pointer, { x, y, inside: true, buttons: 0 }); app._clientInputQueue.push(InputCode.leftButton, x, y); app._clientInputQueue.push((InputCode.leftButton | InputCode.release) >>> 0, x, y);
-                    } else {
                         if (action.argument === 'Start Battle') assert.equal(client.role,'host'); else { assert.equal(frame, connectFrame); assert.equal(action.argument, client.role === 'host' ? 'Host Local Battle' : 'Join Local Battle'); }
                         const point = app._mainMenu.controlPoint(action.argument); assert.ok(point); Object.assign(app._input.pointer, { x: point.x, y: point.y, inside: true, buttons: 0 });
                         app._mainMenu.pointerDown(point.x, point.y); app._mainMenu.pointerUp(point.x, point.y); // 표시기는 같은 raw 입력만 예약하고 Native 버튼이 실제 기한/명령을 만든다.
                         assert.equal(app._clientInputQueue.peek()?.code, InputCode.leftButton);
-                    }
                 }
                 let ending; // 실패한 실제 입력/준비 위치의 표시 문맥만 읽고 시각/수신/성공 상태는 변경하지 않는다.
                 const observeCallers = (capture === 'e2250' && client.role === 'peer' && frame === 1379) || (capture === 'e2253' && client.role === 'host' && frame === 2285), clock = app._gameClock, originalWall = clock.wallSeconds, calls = []; // 반환을 변경하지 않고 선택한 접두만 읽는다.
