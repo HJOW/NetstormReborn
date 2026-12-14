@@ -81,6 +81,9 @@ public sealed partial class ClientHostGame
             GameMenuControlsBinding.Bind(hooks, menus.Widgets, menus.Controls, menus.Menu, _scriptStrings.Store);
             hooks.Node = menus.Tree.Node;
             hooks.PlayerMenu = BuildNativePlayerMenu;
+            hooks.CompatibilityResolutions = GameMenuCompatibility.Resolutions;
+            hooks.CompatibilityLanguages = GameMenuCompatibility.LanguageChoices(
+                ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage")));
             session.BindGameMenuSession(hooks);
             if (playerList) return new RawGameMenuPlayers(hooks).Open(true);
             Func<uint, uint> globals = hooks.Global!;

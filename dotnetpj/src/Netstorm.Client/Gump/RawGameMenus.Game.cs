@@ -16,6 +16,13 @@ public readonly record struct GameMenuParameter(uint Number, string? Text)
 /// <summary>메뉴 설정을 원본처럼 누락 시 기존 값을 유지하며 읽는다.</summary>
 public delegate void GameMenuReadInt(string key, ref int value);
 
+/// <summary>호환 Language 하위 메뉴의 한 행이다. 라벨은 번역하지 않고 각 언어 자신의 표기를 쓴다.</summary>
+/// <param name="Label">표시 라벨이다. 원문 글꼴 바이트 그대로다.</param>
+/// <param name="Number">원문 SetLanguage 명령(0x542988)에 보낼 언어 번호다.</param>
+/// <param name="Checked">현재 언어이면 참이다.</param>
+/// <remarks>사용법은 Options 작성이 호환 언어 목록을 빌릴 때 쓴다. 근거: cpppj RawGameMenus.h의 GameMenuLanguage다.</remarks>
+public readonly record struct GameMenuLanguage(string Label, uint Number, bool Checked);
+
 /// <summary>게임 하위 메뉴가 선택한 시점에 요구하는 실제 게임과 GUI 장치다.</summary>
 public sealed class GameMenuGameHooks
 {
@@ -85,6 +92,18 @@ public sealed class GameMenuGameHooks
     public Func<string, int, string>? Format { get; set; }
     /// <summary>현재 subscriber의 개별 메뉴를 만든다.</summary>
     public Func<uint, uint>? PlayerMenu { get; set; }
+    /// <summary>원본 세 행 뒤에 추가하는 Windows10/11 호환 해상도다. 비어 있으면 원문 동작을 유지한다.</summary>
+    /// <remarks>사용법은 Options 작성이 호환 해상도 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 compatibilityResolutions다.</remarks>
+    public IReadOnlyList<(uint Width, uint Height)> CompatibilityResolutions { get; set; } = [];
+    /// <summary>FSR 1.0으로 만드는 표시 해상도다. 후처리 장치가 있을 때만 채우며 비면 원문 구성 그대로다.</summary>
+    /// <remarks>사용법은 Options 작성이 FSR 해상도 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 fsrResolutions다. DN 8차에서 잇는다.</remarks>
+    public IReadOnlyList<(uint Width, uint Height)> FsrResolutions { get; set; } = [];
+    /// <summary>현재 표시(목표) 크기다. 있으면 호환·FSR 해상도의 체크를 논리 화면 크기 대신 이 값으로 한다.</summary>
+    /// <remarks>사용법은 Options 작성이 체크 판정 때 빌린다. 근거: cpppj RawGameMenus.h의 presentSize다. DN 8차에서 잇는다.</remarks>
+    public Func<(uint Width, uint Height)>? PresentSize { get; set; }
+    /// <summary>원본에 없는 Language 하위 메뉴 항목이다. 비어 있으면 하위 메뉴를 만들지 않아 원문 메뉴 구성·조회 순서를 그대로 둔다.</summary>
+    /// <remarks>사용법은 Options 작성이 호환 언어 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 compatibilityLanguages다.</remarks>
+    public IReadOnlyList<GameMenuLanguage> CompatibilityLanguages { get; set; } = [];
 }
 
 /// <summary>원본 004cb9c0 Edit 하위 메뉴의 행과 다리 상태 선택을 작성한다.</summary>
@@ -305,6 +324,17 @@ public sealed class RawGameMenuOptions
     /// <summary>이미 번역한 라벨과 현재 명령으로 체크 행을 작성한다.</summary>
     private void Check(uint check, string label, uint address, GameMenuParameter parameter = default)
         => Need(_hooks.Checked)(check, label, Global(address), parameter, 1);
+    /// <summary>표시 크기가 있으면 그 값으로, 없으면 논리 화면 크기로 해상도 체크 행을 작성한다.</summary>
+    /// <param name="width">확인할 폭이다.</param>
+    /// <param name="height">확인할 높이이다.</param>
+    /// <remarks>사용법은 원본에 없던 호환·FSR 해상도 행이 쓸 때 호출한다. 7차: 표시 크기가 있으면 그 값으로 체크한다(논리 크기와 같은 해상도에서는 결과가 같다). 근거: cpppj RawGameMenus.cpp 117행이다.</remarks>
+    private void CheckResolution(uint width, uint height)
+    {
+        (uint presentWidth, uint presentHeight) = _hooks.PresentSize is { } present ? present() : (Global(0x531860), Global(0x531864));
+        bool selected = presentWidth == width && presentHeight == height;
+        string resolution = Text($"{width} by {height}");
+        Check(selected ? 1u : 0u, resolution, 0x542948, GameMenuParameter.String($"SETSIZE({width},{height})"));
+    }
     /// <summary>반전할 설정을 먼저 결정하고 번역과 현재 명령·활성·체크 상태를 순서대로 읽는다.</summary>
     private void Toggle(string key, string label, uint enabledAddress = 0)
     {
@@ -331,7 +361,20 @@ public sealed class RawGameMenuOptions
             string resolution = Text($"{size.Width} by {size.Height}");
             Check(selected ? 1u : 0u, resolution, 0x542948, GameMenuParameter.String($"SETSIZE({size.Width},{size.Height})"));
         }
+        // 원본에 없던 화면비는 같은 현재 폭/높이 체크와 원본 확인·저장·종료 Tell을 사용한다.
+        foreach (var size in _hooks.CompatibilityResolutions ?? []) CheckResolution(size.Width, size.Height);
+        // 같은 SETSIZE 흐름으로 1280 폭의 화면을 해당 화면비의 FSR 출력으로 확대한다.
+        foreach (var size in _hooks.FsrResolutions ?? []) CheckResolution(size.Width, size.Height);
         string label = Text("Resolution"); uint child = Need(_hooks.Take)(); Need(_hooks.Submenu)(label, child, 1, 0);
+        var languages = _hooks.CompatibilityLanguages ?? [];
+        if (languages.Count != 0)
+        {
+            // 6차 한국어: 원본에 없는 Language 하위 메뉴이며 항목마다 현재 언어에 체크하고 원문 SetLanguage 명령(0x542988)에 언어 번호를 보낸다.
+            Need(_hooks.Vertical)();
+            foreach (var language in languages)
+                Check(language.Checked ? 1u : 0u, language.Label, 0x542988, GameMenuParameter.Numeric(language.Number));
+            label = Text("Language"); child = Need(_hooks.Take)(); Need(_hooks.Submenu)(label, child, 1, 0);
+        }
         Need(_hooks.Separator)();
         Toggle("sound", "Sound On", 0x5c7b14); Toggle("music", "Play Music", 0x5c7b14);
         Toggle("playWind", "Wind Noise", 0x5c7b14); Toggle("swapLeftRightSpeakers", "Speaker Swap L/R", 0x5c7b14);

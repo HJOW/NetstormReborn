@@ -22,12 +22,19 @@ public sealed class GameMenuGameTests
         private readonly Stack<uint> _stack = new();
         /// <summary>실제 호출 순서다.</summary>
         private readonly List<string> _trace = [];
+        /// <summary>같은 현재 언어의 표시 번역이다. 독립 원본 행은 그대로 둔다.</summary>
+        private readonly Func<string, string> _translate;
+        /// <summary>C++ 호환 관측이면 참이다. 원본 행은 거짓으로 둔다.</summary>
+        private readonly bool _compat;
+        /// <summary>C++ 호환 관측의 현재 언어 번호다.</summary>
+        private readonly uint _language;
         /// <summary>설정별 현재 조회 횟수다.</summary>
         private readonly Dictionary<string, uint> _reads = [];
         /// <summary>독립 관측의 입력과 보호 PE 명령 전역을 준비한다.</summary>
-        public Scene(string input)
+        public Scene(string input, Func<string, string>? translate = null, uint language = 0, bool compat = false)
         {
             _input = input.Split(',').Select(X86Fixture.UInt).ToArray(); Assert.Equal(20, _input.Length);
+            _translate = translate ?? (text => text); _language = language; _compat = compat;
             uint[] addresses = [0x5c85a4, 0x594fbc, 0x594fa4, 0x594fb8, 0x594fc8, 0x594fa0, 0x59507c, 0x595344];
             int[] indices = [1, 2, 3, 4, 5, 6, 9, 10];
             // 서로 다른 원본 전역과 현재 입력을 주소별로 보존한다.
@@ -44,6 +51,7 @@ public sealed class GameMenuGameTests
             _globals[0x5429ac] = 0x020000ae; _globals[0x5429d4] = 0x020000b8; _globals[0x542974] = 0x020000a0;
             _globals[0x5428ac] = 0x0200006d; _globals[0x542ab4] = 0x020000f0;
             _globals[0x5427b8] = 0x02000030; _globals[0x542a8c] = 0x020000e6; _globals[0x542a90] = 0x020000e7; _globals[0x542a30] = 0x020000cf;
+            _globals[0x542988] = 0x020000a5;
         }
         /// <summary>라벨의 원본 바이트를 관측과 같은 소문자 16진수로 바꾼다.</summary>
         private static string Hex(string text) => Convert.ToHexStringLower(Encoding.Latin1.GetBytes(text));
@@ -64,13 +72,16 @@ public sealed class GameMenuGameTests
         /// <summary>관측의 실제 게임과 UI 장치를 만든다.</summary>
         private GameMenuGameHooks Hooks() => new()
         {
+            CompatibilityResolutions = _compat ? GameMenuCompatibility.Resolutions : [],
+            CompatibilityLanguages = _compat ? GameMenuCompatibility.LanguageChoices(_language) : [],
             Global = address => { if (address == 0x55b4b0) _trace.Add("PA"); return _globals[address]; }, Player = owner => _players[checked((int)owner)],
             Translate = text =>
             {
-                _trace.Add("T," + Hex(text));
+                // 조회 중 변이는 원문 키로 판정한 뒤 번역한다. 번역된 키로는 변이가 걸리지 않는다.
                 if ((_input[19] & 1) != 0 && text == "Hide/Show chat - ~iF3~.") _globals[0x594fa4] ^= 1;
                 if ((_input[19] & 2) != 0 && text == "Direct Draw / Full Screen") _globals[0x5c7910] ^= 1;
                 if ((_input[19] & 8) != 0 && text == "View Your Priest - ~iF5~.") _globals[0x540c70] = 2;
+                text = _translate(text); _trace.Add("T," + Hex(text));
                 return text;
             },
             Config = key => { _trace.Add("G," + key); return Config(key); },
@@ -140,4 +151,33 @@ public sealed class GameMenuGameTests
         string[][] rows = X86Fixture.Read("game-menus").Where(row => row[1].StartsWith("3,", StringComparison.Ordinal)).ToArray();
         Assert.Equal(384, rows.Length); X86Fixture.CheckRows(rows, row => new Scene(row[1]).RunOptions() == row[2]);
     }
+
+    /// <summary>C++ 호환 관측의 Options 부모 384행을 비교한다.</summary>
+    /// <remarks>입력 첫 값 4는 C++ 관측 표식이며 앞 20개에서 첫 값만 3으로 바꾸면 기존 Options 입력 형식, 마지막 21번째 값은 현재 언어 번호다. 근거: docs/exe/cpp-game-menus-fixture-20261215.md. 2026-12-15 R6-G5a1d에서 추가했다.</remarks>
+    [Fact]
+    public void OptionsMenuMatchesCppCompat384()
+    {
+        string[][] rows = X86Fixture.Read("game-menus").Where(row => row[1].StartsWith("4,", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(384, rows.Length);
+        X86Fixture.CheckRows(rows, row =>
+        {
+            uint language = CompatLanguage(row[1]);
+            return new Scene(CompatInput(row[1]), null, language, compat: true).RunOptions() == row[2];
+        });
+    }
+
+    /// <summary>C++ 호환 입력 21값을 기존 Options 입력 20값으로 바꾼다.</summary>
+    /// <param name="input">첫 값 4·마지막 언어 번호의 21값 입력이다.</param>
+    /// <returns>첫 값 3의 20값 입력이다.</returns>
+    private static string CompatInput(string input)
+    {
+        string[] values = input.Split(','); Assert.Equal(21, values.Length);
+        values[0] = "3"; return string.Join(',', values, 0, 20);
+    }
+
+    /// <summary>C++ 호환 행의 언어 번호를 읽는다.</summary>
+    /// <param name="input">마지막 값이 현재 언어 번호인 21값 입력이다.</param>
+    /// <returns>현재 언어 번호다. T 라벨 번역에는 쓰지 않는다.</returns>
+    /// <remarks>호환 관측의 T 라벨은 전 언어에서 영어 원문 그대로이므로 Translate 갈고리는 그대로 둔다. 언어 번호는 호환 언어 체크에만 쓴다. 근거: docs/exe/cpp-game-menus-fixture-20261215.md. 2026-12-15 R6-G5a1d에서 추가했다.</remarks>
+    private static uint CompatLanguage(string input) => X86Fixture.UInt(input.Split(',')[20]);
 }

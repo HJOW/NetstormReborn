@@ -3159,3 +3159,6 @@ cpppj/src/client/SendMoneyInput.cpp	Netstorm.Client/Input/PlayerSendMoneyInput.c
 cpppj/src/client/SendMoneyInput.h	Netstorm.Client/Input/PlayerSendMoneyInput.cs	ae3236e45b26ba9bfe6c16ed55241f966ccf9eb8	port
 cpppj/src/client/RawPlayerMenu.h	Netstorm.Client/Input/PlayerIgnoreInput.cs	6f25a98e6fb0a817ac16c685a3e1452d558bcc6d	port
 cpppj/src/client/RawPlayerMenu.h	Netstorm.Client/Input/PlayerWhisperInput.cs	6f25a98e6fb0a817ac16c685a3e1452d558bcc6d	port
+cpppj/src/client/ScreenResolutions.h	Netstorm.Client/Gump/GameMenuCompatibility.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	port
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Gump/GameMenuCompatibility.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/RawGameMenus.h	Netstorm.Client/Gump/GameMenuCompatibility.cs	b72689dfc5329720e79c67999c562342609ceabf	port
