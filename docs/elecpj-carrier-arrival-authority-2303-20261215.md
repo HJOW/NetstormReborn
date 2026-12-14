@@ -27,4 +27,4 @@ C++ 도착 집중5/5·관련10/10·송신6/6과 실제 Session 권한0/1/0/1·�
 - `pack-cpp-lan-socket-fixture.py --capture E2303 --crt-clock --state-allocation --sp-allocation --income-allocation --client-globals --game-aux --game-aux-arrays --game-aux-wire --game-aux-owners --session-event`로 같은 실행 **56파일·3,326,656바이트**를 `elecpj/tests/fixtures/cpp-lan-socket-input-e2303/`에 보존했다.
 - 전체 해시·같은 프레임/시각·호출 수와 실제 송수신의 독립 판독을 포함한 Node26·22 관련 **각7/7**이 통과했다. 성공한 수입/할당을 재생 코드에서 직접 만들지 않았다.
 
-따라서 **c2a 완료, c2b 미완료**다. 다음은 차례가 된 Electron 전체 회귀 E2304, 이후 E2305에서 E2303 입력 소비자의 right/pointer/esc·메뉴/생산/월드 입력 경계를 확장하고 실제 수입 할당 공급원을 연결해 같은 입력을 재생한다. 기존 E2286 재생 성공을 E2303 재생 성공으로 바꾸지 않는다.
+따라서 **c2a 완료, c2b 미완료**다. 후속 Electron 전체 회귀 E2304는3,531/3,531로 마쳤으며 사용자 요청에 따라 그 시점에 중지했다([인계](elecpj-regression-stop-2304-20261215.md)). 재개 요청 뒤 E2305에서 E2303 입력 소비자의 right/pointer/esc·메뉴/생산/월드 입력 경계를 확장하고 실제 수입 할당 공급원을 연결해 같은 입력을 재생한다. 기존 E2286 재생 성공을 E2303 재생 성공으로 바꾸지 않는다.
