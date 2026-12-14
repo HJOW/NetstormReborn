@@ -3155,3 +3155,7 @@ cpppj/src/o/RawTutorialLater.h	Netstorm.Core/Simulation/TutorialLater.cs	400aaef
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.TutorialLater.cs	bd0661f36702d785b4f35845b01dded6f750f37a	session
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Input/RawWorldLongPress.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/UberGump.h	Netstorm.Client/Input/RawWorldLongPress.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/SendMoneyInput.cpp	Netstorm.Client/Input/PlayerSendMoneyInput.cs	ae3236e45b26ba9bfe6c16ed55241f966ccf9eb8	port
+cpppj/src/client/SendMoneyInput.h	Netstorm.Client/Input/PlayerSendMoneyInput.cs	ae3236e45b26ba9bfe6c16ed55241f966ccf9eb8	port
+cpppj/src/client/RawPlayerMenu.h	Netstorm.Client/Input/PlayerIgnoreInput.cs	6f25a98e6fb0a817ac16c685a3e1452d558bcc6d	port
+cpppj/src/client/RawPlayerMenu.h	Netstorm.Client/Input/PlayerWhisperInput.cs	6f25a98e6fb0a817ac16c685a3e1452d558bcc6d	port

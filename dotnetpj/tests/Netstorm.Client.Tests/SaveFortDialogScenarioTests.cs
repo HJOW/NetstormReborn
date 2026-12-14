@@ -86,4 +86,25 @@ public sealed class SaveFortDialogScenarioTests
         Assert.Throws<InvalidOperationException>(() =>
             SaveFortDialogContext.AcceptWithReport(null, () => throw new InvalidOperationException("원문 계약")));
     }
+
+    /// <summary>확정 장치가 있으면 본문으로 송금하고 그 결과를 돌려준다.</summary>
+    [Fact]
+    public void AcceptSendMoneyCallsDeviceAndReturnsResult()
+    {
+        string seen = "";
+        var context = new SaveFortDialogContext { SendMoneyAccept = text => { seen = text; return 7u; } };
+        Assert.True(SaveFortDialogContext.TryAcceptSendMoney(context, "500", out uint result));
+        Assert.Equal(7u, result);
+        Assert.Equal("500", seen);
+    }
+
+    /// <summary>확정 장치가 없으면 일반 경로로 돌려보낸다.</summary>
+    [Fact]
+    public void AcceptSendMoneyWithoutDeviceReturnsFalse()
+    {
+        Assert.False(SaveFortDialogContext.TryAcceptSendMoney(new SaveFortDialogContext(), "500", out uint result));
+        Assert.Equal(0u, result);
+        Assert.False(SaveFortDialogContext.TryAcceptSendMoney(null, "500", out result));
+        Assert.Equal(0u, result);
+    }
 }

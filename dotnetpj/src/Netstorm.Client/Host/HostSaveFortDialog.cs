@@ -78,6 +78,10 @@ public sealed class HostSaveFortDialog
     }
     /// <summary>현재 Fort 이름으로 이름 모달을 열고 실제 부모 토큰을 돌려준다.</summary>
     public uint Show(uint mode, uint canCancel, string current) => _dialog.Show(mode, canCancel, current);
+    /// <summary>송금 대상을 보유하는 숫자 입력 모달을 열고 실제 부모 토큰을 돌려준다.</summary>
+    /// <param name="target">송금 대상 소유자다. 원문처럼 FortMode 자리에 둔다.</param>
+    /// <remarks>사용법은 송금 X 입력이 숫자 창을 열 때 호출한다. 확정은 BindScenario으로 묶은 문맥의 송금 분기가 처리한다.</remarks>
+    public uint ShowMoney(uint target) => _dialog.ShowMoney(target);
 
     /// <summary>토큰에 시나리오·오류 문맥을 묶는다. R7 Edit 조립에서 Scenario 입력창 생성 뒤 호출한다.</summary>
     /// <param name="token">이름 모달 부모 토큰이다.</param>
@@ -112,6 +116,14 @@ public sealed class HostSaveFortDialog
             var root = _tree.Node(token) as SaveFortNameDialogNode ?? throw new InvalidOperationException("Fort 이름 창 없음");
             string text = _entries.ReadEntryText(root.Entry);
             return scenario.EditorAccept(text) ? 1u : 0u;
+        }
+
+        // 송금 숫자 확정이 있으면 같은 편집 본문으로 송금하고 1을 돌려준다.
+        // 근거: cpppj RawMenuSaveFort.inc 24행의 sendMoney 분기다. 숫자 창 식별은 생성 때 적은 money Vtable로 한다.
+        var moneyRoot = _tree.Node(token) as SaveFortNameDialogNode ?? throw new InvalidOperationException("Fort 이름 창 없음");
+        if (moneyRoot.Vtable == 0x00517ca0u && SaveFortDialogContext.TryAcceptSendMoney(_scenarios.GetValueOrDefault(token), _entries.ReadEntryText(moneyRoot.Entry), out uint sent))
+        {
+            return sent;
         }
 
         // 일반 확인은 파일 실패 안내가 있으면 같은 창에 띄우고 0을 돌려준다.

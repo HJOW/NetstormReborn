@@ -8,6 +8,10 @@ public sealed class SaveFortDialogContext
     /// <summary>클론 Scenario 전용 확정이다. 거짓이면 같은 편집창을 유지한다.</summary>
     public Func<string, bool>? EditorAccept { get; init; }
 
+    /// <summary>송금 숫자 창의 실제 확인이다. 원문 004c9350처럼 자금 판정 뒤 송금하고 1을 돌려준다.</summary>
+    /// <remarks>사용법은 숫자 창의 OK가 편집 본문으로 확정할 때 호출한다. 근거: cpppj RawMenuSaveFort.inc 24행의 sendMoney 분기이며 2026-12-15 R6-G5a1c에서 추가했다.</remarks>
+    public Func<string, uint>? SendMoneyAccept { get; init; }
+
     /// <summary>Scenario 취소 뒤 실제 패널로 돌아가는 일반 명령을 예약한다.</summary>
     public Action? EditorCancel { get; init; }
 
@@ -31,6 +35,23 @@ public sealed class SaveFortDialogContext
         }
 
         result = context.EditorAccept(text) ? 1u : 0u;
+        return true;
+    }
+
+    /// <summary>송금 숫자 확인 분기를 판정한다. 확정 장치가 있으면 본문으로 송금하고 1을 돌려준다.</summary>
+    /// <param name="context">토큰에 묶은 문맥이다. 없거나 확정 장치가 없으면 거짓이다.</param>
+    /// <param name="text">실제 편집 버퍼의 전체 본문이다.</param>
+    /// <param name="result">확정 결과다. 원문처럼 항상 1이며 같은 편집창을 닫는다.</param>
+    /// <returns>송금 분기로 처리했으면 참이다.</returns>
+    public static bool TryAcceptSendMoney(SaveFortDialogContext? context, string text, out uint result)
+    {
+        if (context?.SendMoneyAccept is null)
+        {
+            result = 0;
+            return false;
+        }
+
+        result = context.SendMoneyAccept(text);
         return true;
     }
 

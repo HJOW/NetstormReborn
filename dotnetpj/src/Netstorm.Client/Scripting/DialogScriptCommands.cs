@@ -1,3 +1,4 @@
+using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 
 namespace Netstorm.Client.Scripting; // 전체 HTML과 메타가 공유하는 원본 명령 이름 표다.
@@ -17,7 +18,10 @@ public static class DialogScriptCommands
         {
             "tell" => 0x02000095, "donothing" => 0x02000089, "startdemo" => 0x020000c0, "playintro" => RawIntroMenu.PlayIntroCommand,
             "config" => 0x0200006d, "warning" => 0x02000102, "viewspot" => 0x020000d9,
-            "setowner" => 0x020000cc, "salvage" => 0x0200005d, "sendallbucks" => 0x02000118,
+            "setowner" => 0x020000cc, "salvage" => 0x0200005d,
+            "send300bucks" => PlayerSendMoneyInput.SendFixed300Command, "send700bucks" => PlayerSendMoneyInput.SendFixed700Command,
+            "sendbucks" => PlayerSendMoneyInput.SendFixed1000Command, "sendxbucks" => PlayerSendMoneyInput.SendCustomCommand,
+            "sendallbucks2" => PlayerSendMoneyInput.SendAskAllCommand, "sendallbucks" => PlayerSendMoneyInput.SendConfirmAllCommand,
             "askeditfort" => 0x020000c9, "readfort" => 0x020000ca,
             "showtechnology" => 0x020000a0, "cheatalltechnology" => 0x02000028,
             "quitapp" => 0x02000001, "requestquitapp" => 0x02000094, "menujustclosed" => 0x020000be,

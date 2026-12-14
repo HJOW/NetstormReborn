@@ -124,6 +124,9 @@ public sealed class HostMenuInput
     /// <summary>참가자 하위의 귓속말 토글(0x27 추가·0x101 해제)을 현재 채팅 창에 전달한다.</summary>
     /// <remarks>2026-12-15 R6-G5a1c에서 추가했다. 근거: cpppj RawPlayerMenu.cpp 123행의 Whisper To 행과 같은 상태 명령이며, 채팅창 ChatWindow.Handle의 추가·제거 갈래(0042e9e0 접두 검사)에 잇는다.</remarks>
     public Func<InputEvent, bool>? PlayerWhisperCommand { get; set; }
+    /// <summary>참가자 하위의 송금 여섯 명령을 현재 세션의 실제 경제·창 장치에 전달한다.</summary>
+    /// <remarks>2026-12-15 R6-G5a1c에서 추가했다. 근거: cpppj UberGump.cpp 1707행의 송금 일반 입력 결선이며 고정·X·All 묻기·All 확정을 같은 세션에 잇는다.</remarks>
+    public Func<InputEvent, bool>? PlayerSendMoneyCommand { get; set; }
     /// <summary>기술 화면 명령을 현재 세션과 같은 메뉴에 전달한다.</summary>
     public Func<InputEvent, bool>? GameKnowledgeCommand { get; set; }
     /// <summary>원본 게임 메뉴의 SP 가산 명령을 현재 장부에 전달한다.</summary>
@@ -292,6 +295,7 @@ public sealed class HostMenuInput
         if (GameDrawCommand?.Invoke(input) == true) { _changed(); return false; }
         if (PlayerIgnoreCommand?.Invoke(input) == true) { _changed(); return false; }
         if (PlayerWhisperCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (PlayerSendMoneyCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameKnowledgeCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameAddSpCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameHideBuildingsCommand?.Invoke(input) == true) { _changed(); return false; }

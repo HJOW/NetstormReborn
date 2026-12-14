@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Netstorm.Client.Input;
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
@@ -163,6 +164,64 @@ public sealed partial class ClientHostGame
     public bool DispatchNativePlayerWhisperCommand(InputEvent input)
     {
         return PlayerWhisperInput.Dispatch(input, NativeChatWindows.BubblePlayerWhisper);
+    }
+
+    /// <summary>참가자 하위의 송금 명령을 현재 세션의 실제 경제·창 장치에 전달한다.</summary>
+    /// <param name="input">현재 일반 입력 사건이다. Y가 대상 소유자다.</param>
+    /// <returns>송금 명령을 소비했으면 참이다.</returns>
+    /// <remarks>cpppj UberGump.cpp 1707~1711행의 송금 일반 입력 결선이다. 2026-12-15 R6-G5a1c에서 추가했다.</remarks>
+    public bool DispatchNativePlayerSendMoneyCommand(InputEvent input)
+    {
+        if (!PlayerSendMoneyInput.IsSendMoneyCommand(input.Code)) return false;
+        HostSession session = _missionSession ?? throw new InvalidOperationException("송금 일반 입력의 실제 Session 없음");
+        if (!ReferenceEquals(session.Gameplay, _gameplay)) throw new InvalidOperationException("송금의 다른 Game/Session 상태");
+        return PlayerSendMoneyInput.Dispatch(input, MoneyInputHooks(session));
+    }
+
+    /// <summary>같은 실제 세션의 현재 SP·Player·AI 지갑·로컬 송신을 송금 입력에 빌린다.</summary>
+    /// <param name="session">현재 전투 세션이다.</param>
+    /// <returns>메뉴·숫자 창이 같은 실제 장치를 쓰는 송금 갈고리다.</returns>
+    /// <remarks>사용법은 일반 송금 분배와 숫자 창 확정이 호출한다. 근거: cpppj RawCampaignSession.cpp 4733행의 MoneyInputHooks와 같다.</remarks>
+    private PlayerSendMoneyHooks MoneyInputHooks(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        byte[] players = session.PlayerRecords;
+        return new PlayerSendMoneyHooks
+        {
+            Local = () => session.MissionPlayer.BattleOwner,
+            Known = () => session.MissionPlayer.PlayerKnown,
+            Editor = () => _gameplay.World.Editor,
+            Mission = () => _gameplay.World.MissionPost,
+            Checking = () => unchecked((uint)_gameplay.AiDebug.Checking.Value),
+            Money = () => BitConverter.UInt32BitsToSingle(session.Sp.Get(session.MissionPlayer.BattleOwner)),
+            CanAfford = amount => _gameplay.World.Editor != 0 || amount <= BitConverter.UInt32BitsToSingle(session.Sp.Get(session.MissionPlayer.BattleOwner)),
+            Flags = owner => owner >= 9 ? throw new ArgumentOutOfRangeException(nameof(owner), "송금 대상 Player 범위 오류")
+                : BinaryPrimitives.ReadUInt32LittleEndian(players.AsSpan(checked((int)owner * 180 + 0x50), 4)),
+            AddLocal = amount => _surfaceGlobals.Storage.Reward().AddSp(session.MissionPlayer.BattleOwner, amount),
+            AddOwner = (owner, amount) => _surfaceGlobals.Storage.Reward().AddSp(owner, amount),
+            Wallet = (owner, amount) => _surfaceGlobals.Storage.Reward().CreditWallet(owner, amount),
+            Send = packet => { _ = session.CampaignTransport.SendMutable(9, new Memory<byte>(packet)); },
+            NumberDialog = ShowNativeSendMoneyDialog,
+            AskAll = target => (_menuInput ?? throw new InvalidOperationException("송금 묻기의 실제 Tell 미연결")).ShowTell($"asksend({target})"),
+            Assertion = () => ErrorLog.Note("송금 inSingle 원문 진단"),
+            AssertionAt = (expression, file, line) => ErrorLog.Note($"송금 원문 진단: {expression} ({file}:{line})"),
+        };
+    }
+
+    /// <summary>원본 송금 숫자 창을 같은 실제 저장 창에 열고 현재 세션 경제로 확정한다.</summary>
+    /// <param name="target">송금 대상 소유자다.</param>
+    /// <remarks>사용법은 송금 X 입력의 숫자 창 갈고리다. 근거: cpppj UberGump.cpp 1709~1710행·UberEditor.inc 38행의 OpenSendMoneyDialog와 같다.</remarks>
+    private void ShowNativeSendMoneyDialog(uint target)
+    {
+        var dialog = _saveFortDialog ?? throw new InvalidOperationException("송금 숫자 창의 실제 저장 창 미연결");
+        HostSession session = _missionSession ?? throw new InvalidOperationException("송금 숫자 창의 실제 Session 없음");
+        if (!ReferenceEquals(session.Gameplay, _gameplay)) throw new InvalidOperationException("송금 숫자 창의 다른 Game/Session 상태");
+        uint token = dialog.ShowMoney(target);
+        dialog.BindScenario(token, new SaveFortDialogContext
+        {
+            SendMoneyAccept = text => PlayerSendMoneyInput.ConfirmSendMoney(target, text, MoneyInputHooks(session)),
+        });
+        _menuDirty = true;
     }
 
     /// <summary>무승부 선언 명령을 현재 세션의 실제 참가자 송신에 전달한다.</summary>
