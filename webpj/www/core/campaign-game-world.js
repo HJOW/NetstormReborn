@@ -64,6 +64,8 @@ export class CampaignGameWorld {
             } } };
         try {
             this.#session = new RawCampaignSession(assets, files, fort, mission, input);
+            // Native 단독 로그인도 첫 Regular보다 먼저 같은 World 전체 수명을 공개한다. 준비형 설치는 기존 명시 부모가 공개한다.
+            if (storage?.usesNativeTransmissionDevices() && !services?.deferInstallation) this.#gameplay.bindRuntimeOwner(this.#session, this);
             this.#factoryDisplay = new RawCampaignFactoryDisplay(this.#session.core(), assets, (sid, frame) => this.#session.drawTemple(sid, frame), this.#gameplay.patchDiagnostic());
             if (services?.ownerColorTables) this.#factoryDisplay.bindOwnerColors(services.ownerColorTables);
             let palette;
