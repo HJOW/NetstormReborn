@@ -7,6 +7,15 @@
 // (2026-11-08 WB04-E50: RawAcidFence 이식으로 추가)
 import { RawArcSpire } from './raw-arc-spire.js';
 
+// 같은 Client의 비행체·풍선 TYPE을 매 후보마다 현재 값으로 읽는 역할 뷰를 만든다.
+export function createAcidFenceTypeRoles(aux) {
+    if (!aux || typeof aux !== 'object') throw new TypeError('애시드 대상의 게임 보조 전역이 필요합니다.');
+    return {
+        get rainFlyer() { return aux.rainFlyerType; }, get sunFlyer() { return aux.sunFlyerType; }, get windFlyer() { return aux.windFlyerType; },
+        get rainBalloon() { return aux.rainBalloonType; }, get windBalloon() { return aux.windBalloonType; }, get sunBalloon() { return aux.sunBalloonType; },
+    }; // 값 사본을 만들지 않아 효과 중 바뀐 역할도 다음 후보가 읽는다.
+}
+
 // 슬롯 필드 위치와 개수 상수이다. (2026-11-08 WB04-E50)
 const TYPE_OFFSET = 10;
 const STATE_OFFSET = 11;

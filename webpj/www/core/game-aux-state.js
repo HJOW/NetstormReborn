@@ -70,6 +70,8 @@ export const GAME_AUX_FIELDS = Object.freeze([
     ['geyserType', 0x00541240, 'u32', 122, 'geyser', '현재 간헐천 TYPE'],
     // 생성·프레임·수신 공장이 같은 장기 DWORD를 매번 읽는 세 애니메이션 부모 TYPE이다. (2026-11-16 WB04-E567)
     ['sunArcherType', 0x00541174, 'u32', 71, 'sunArcher', '썬 디스크 발사기의 현재 TYPE'],
+    // 애시드 탐색과 비행체가 공유하는 썬 비행체의 장기 TYPE이다.
+    ['sunFlyerType', 0x0054117c, 'u32', 73, 'sunFlyer', '현재 썬 비행체 TYPE'],
     ['sunCannonType', 0x00541258, 'u32', 128, 'sunCannon', '썬 캐논의 현재 TYPE'],
     // 상태 타이머의 펜스 재구성이 같은 장기 DWORD를 재조회한다. (2026-11-16 WB04-E585)
     ['sunFenceType', 0x00541278, 'u32', 136, 'sunFence', '썬 바리케이드의 현재 TYPE'],
@@ -82,6 +84,10 @@ export const GAME_AUX_FIELDS = Object.freeze([
     ['windArcherType', 0x00541288, 'u32', 140, 'windArcher', '크로스보우의 현재 TYPE'],
     // 주문과 다른 비행 소비자가 장기 보조 owner의 같은 번호를 읽는다.
     ['rainFlyerType', 0x00541298, 'u32', 144, 'rainFlyer', '현재 맨 오 워 TYPE'],
+    // 운반체 세 종류는 애시드의 높이별 영역 탐색이 각각 현재 값을 읽는다.
+    ['sunBalloonType', 0x00541214, 'u32', 111, 'sunBalloon', '현재 썬 풍선 TYPE'],
+    ['windBalloonType', 0x0054128c, 'u32', 141, 'windBalloon', '현재 윈드 풍선 TYPE'],
+    ['rainBalloonType', 0x005412a0, 'u32', 146, 'rainBalloon', '현재 레인 풍선 TYPE'],
     ['bulfType', 0x00541274, 'u32', 135, 'bulf', '현재 벌프 TYPE'],
     ['rainWalkerType', 0x005412c8, 'u32', 156, 'rainWalker', '현재 크리스탈 크랩 TYPE'],
     ['priestForcefieldType', 0x005412f4, 'u32', 167, 'forceField', '현재 사제 보호막 TYPE'],

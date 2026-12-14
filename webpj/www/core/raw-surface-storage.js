@@ -145,7 +145,7 @@ import { runFactoryRegular } from './raw-factory-regular.js';
 import { rawPathSurfaceAt } from './raw-path-surface.js';
 import { RawBridgeEvents, makeBridgeNeighborHooks } from './raw-bridge-events.js';
 import { RawArcSpire } from './raw-arc-spire.js';
-import { RawAcidFence } from './raw-acid-fence.js';
+import { RawAcidFence, createAcidFenceTypeRoles } from './raw-acid-fence.js';
 import { RawAcidZap } from './raw-acid-zap.js';
 import { RawFenceRegular } from './raw-fence-regular.js';
 import { RawTempleRitual } from './raw-temple-ritual.js';
@@ -2664,14 +2664,7 @@ export class RawSurfaceStorage {
             const alliances = this.#playerAllianceTable;
             if (!alliances) throw new Error('애시드 실제 고정 동맹 owner 미연결');
             const aux = this.#gameAux;
-            const special = {
-                get rainFlyer() { return aux.rainFlyerType; },
-                get sunFlyer() { return aux.sunFlyerType; },
-                get windFlyer() { return aux.windFlyerType; },
-                get rainBalloon() { return aux.rainBalloonType; },
-                get windBalloon() { return aux.windBalloonType; },
-                get sunBalloon() { return aux.sunBalloonType; },
-            };
+            const special = createAcidFenceTypeRoles(aux); // 실제 공격과 원본 관측 검사가 같은 장기 TYPE 뷰를 사용한다.
             const zapState = {
                 get altar() { return aux.altarType; },
                 get growingIceTower() { return aux.growingRainBlockerType; },

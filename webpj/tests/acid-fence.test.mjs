@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
-import { postPopAcidFence, RawAcidFence } from '../www/core/raw-acid-fence.js';
+import { postPopAcidFence, RawAcidFence, createAcidFenceTypeRoles } from '../www/core/raw-acid-fence.js';
+import { GameAuxState } from '../www/core/game-aux-state.js';
 import { RawAcidZap } from '../www/core/raw-acid-zap.js';
 import { SidPool } from '../www/core/sid-pool.js';
 import { REPO_ROOT } from './helpers.mjs';
@@ -130,7 +131,7 @@ function replay() {
         frames[145] = new Array(total).fill({ side: 65 });
         let effects = '';
         let scans = 0;
-        const special = { rainFlyer: 144, sunFlyer: 73, windFlyer: 138, rainBalloon: 146, windBalloon: 141, sunBalloon: 111 };
+        const aux = new GameAuxState(), special = createAcidFenceTypeRoles(aux); // 실제 장기 전역 뷰로 원문 관측을 재생한다.
         // 원본이 받은 인수의 전체 DWORD 와 순서를 남긴다.
         const event = (name, values = []) => {
             if (effects) effects += ';';
@@ -168,7 +169,7 @@ function replay() {
                     put(writable(parent), 18, floatToBits(12.5), 4);
                 }
                 if (mutation === 5 && scans === 13) writable(70)[10] = 158;
-                if (mutation === 9 && scans === 1) special.rainFlyer = 0;
+                if (mutation === 9 && scans === 1) aux.rainFlyerType = 0; // 앞선 후보 효과 뒤 같은 전역이 바뀐 경우다.
                 // 정확한 후보 순서만 주며 필터를 대체하지 않는다.
                 for (const sid of victims) consume(sid);
             },
@@ -237,6 +238,15 @@ function replay() {
 test('acid-fence: 최초 0.3 예약·Regular·Attack·13영역 Strike·송신/수신·효과 뒤 재조회를 원본 1125행과 대조한다', () => {
     const kinds = replay();
     assert.deepEqual(Object.fromEntries([...kinds].sort()), { A: 43, B: 43, C: 2, P: 50, R: 84, S: 903 });
+});
+
+test('애시드 대상 역할은 같은 Client의 여섯 TYPE을 읽고 변경·일반 초기화 뒤에도 현재 값을 따른다', () => {
+    const aux = new GameAuxState(), roles = createAcidFenceTypeRoles(aux), other = createAcidFenceTypeRoles(new GameAuxState());
+    assert.deepEqual([roles.rainFlyer, roles.sunFlyer, roles.windFlyer, roles.rainBalloon, roles.windBalloon, roles.sunBalloon], [144, 73, 138, 146, 141, 111]);
+    aux.sunFlyerType = 72; aux.rainBalloonType = 145; aux.windBalloonType = 140; aux.sunBalloonType = 110; aux.resetForGeneralWorld();
+    assert.deepEqual([roles.sunFlyer, roles.rainBalloon, roles.windBalloon, roles.sunBalloon], [72, 145, 140, 110]);
+    assert.deepEqual([other.sunFlyer, other.rainBalloon, other.windBalloon, other.sunBalloon], [73, 146, 141, 111]);
+    assert.throws(() => createAcidFenceTypeRoles(null), /보조 전역/u);
 });
 
 // 계약 시험용 최소 구성이다. 부모(50)와 이웃(60) 슬롯을 만들고 호출 기록 훅을 연결한다. (2026-11-08 WB04-E50)
