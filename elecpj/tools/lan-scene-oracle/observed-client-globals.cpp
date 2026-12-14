@@ -6,6 +6,9 @@
 #include "o/RawTerrainStamp.h"
 #include "o/RawTerrainBitmap.h"
 #include <sstream>
+#ifdef LAN_SCENE_GAME_AUX
+#include "observed-game-aux.h" // 선택된 검사 실행본만 같은 요청의 보조 전역을 읽는다.
+#endif
 namespace netstorm::observation { // 제품 전역에 쓰지 않는 관측 범위다.
 // 정수 배열의 실제 순서와 폭을 십진 TSV 한 행으로 보존한다.
 template<class Values> void ArrayRow(std::ostringstream& out,const char* name,const Values& values) {
@@ -21,7 +24,11 @@ std::string DumpClientGlobals(const client::Client& client) {
     const auto& bitmap=gameplay->TerrainBitmaps(); // 기존255BYTE 분류 저장소다.
     const auto& sp=client.SpGlobals()->Store(); // Get 대신 순수 물리 접근자를 쓴다.
     std::ostringstream out; // 게임 저장소와 별도인 출력 버퍼다.
+#ifdef LAN_SCENE_GAME_AUX
+    out<<"netstorm_client_globals\t2\n"; // 추가 관측이 있는 실행을 기존 판번호와 구별한다.
+#else
     out<<"netstorm_client_globals\t1\n";
+#endif
     out<<"terrainStamp\t"<<stamp.islandType<<'\t'<<stamp.edgeType<<'\t'<<stamp.fringeType<<'\t'<<stamp.noRegion<<'\t'<<+stamp.fringePrefixFlags<<'\n';
     out<<"terrainVariants\t"<<(stamp.variants ? 1:0);
     if(stamp.variants) {
@@ -34,6 +41,9 @@ std::string DumpClientGlobals(const client::Client& client) {
     out<<"spPhysical\t"<<sp.Initialized()<<'\t'<<sp.Offset()<<'\t'<<sp.TrackingOffsetCurrent()<<'\t'<<(sp.FirstPoolCurrent()!=nullptr)<<'\n';
     ArrayRow(out,"spPermutation",sp.Permutation());
     ArrayRow(out,"spPools",sp.Pools());
+#ifdef LAN_SCENE_GAME_AUX
+    out<<DumpObservedGameAux(*gameplay->GameAux()); // 다른 요청이나 새 시각 없이 같은 기존 소유자를 읽는다.
+#endif
     return out.str();
 }
 }

@@ -15,6 +15,7 @@ import {parseCppSpAllocation} from './cpp-sp-allocation-table.mjs'; // 최초 SP
 // 새 관측의 실제 IO를 이전 Canonical 입력과 혼합하지 않고 독립 실행으로 반환한다.
 export function readCppLanSocketInput(folder){
     const replay=readCppLanReplayInput(folder),manifest=replay.manifest;if((manifest.capture!=='E2226'&&manifest.kind!=='cpp-lan-sockets')||!replay.clockTapeAvailable||!replay.frameScheduleAvailable)throw new Error('C++ 소켓 입력의 같은 실행/시각/프레임 선언 오류');
+    if(manifest.gameAux===true&&manifest.clientGlobals!==true)throw new Error('C++ GameAux의 같은 Client 전역 선언 누락');
     const read=name=>{const bytes=fs.readFileSync(path.join(folder,name));if(replayInputHash(bytes)!==manifest.files[name])throw new Error('C++ 소켓 입력 파일 해시 불일치:'+name);return bytes;}; // 내부에서 정한 단일 파일명만 열고 해시부터 검증한다.
     const actions=JSON.parse(read('actions.json').toString('utf8'));
     const clients=replay.clients.map(client=>{ // 각 역할의 전체 입력과 소켓 기록을 같은 실제 프레임에 묶는다.
@@ -46,7 +47,8 @@ export function readCppLanSocketInput(folder){
                 if(raw.length!==expected.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ Client 전역 원시 해시 불일치');
                 const request=manifest.clientGlobalsRequests?.[role]?.[label]; // 패커가 원래 MCP 응답과 대조한 결합 해시다.
                 if(!Number.isSafeInteger(request?.requestId)||request.requestId<1||replayInputHash(Buffer.concat([Buffer.from(client.snapshots[label].text,'utf8'),raw]))!==request.sha256)throw new Error('C++ Client 전역의 동일 MCP 응답 불일치');
-                clientGlobals??={};clientGlobals[label]={text:raw.toString('utf8'),data:parseCppClientGlobals(raw.toString('utf8'))};
+                const data=parseCppClientGlobals(raw.toString('utf8'));if(Object.hasOwn(data,'gameAux')!==(manifest.gameAux===true))throw new Error('C++ GameAux 선언/원문 존재 불일치'); // 같은 실제 요청의 판번호를 선언과 함께 검증한다.
+                clientGlobals??={};clientGlobals[label]={text:raw.toString('utf8'),data};
             }
         }
         return{...client,crtClock,stateAllocation,spAllocation,deadlines,clientGlobals,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};

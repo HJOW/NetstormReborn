@@ -1,10 +1,13 @@
 // 실제 장기 소유자의 관측이 초기화/난수/시각을 쓰지 않고 전체 물리를 보존하는지 검사한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { ClientGameplayGlobals } from '../../webpj/www/core/client-gameplay-globals.js';
 import { ClientSpGlobals } from '../../webpj/www/core/client-sp-globals.js';
 import { ClientRandomGlobals } from '../../webpj/www/core/random.js';
-import { dumpCppComparableClientGlobals, parseCppClientGlobals } from '../tools/cpp-client-globals.mjs';
+import { CPP_GAME_AUX_FIELDS, dumpCppComparableClientGlobals, parseCppClientGlobals } from '../tools/cpp-client-globals.mjs';
+import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';
+import { fileURLToPath } from 'node:url';
 
 test('미초기화 장기 지형/SP 조회는 초기화·시각·난수·할당을 실행하지 않는다', () => {
     const gameplay = new ClientGameplayGlobals(), random = new ClientRandomGlobals(); // 실제 Client 장기 소유자다.
@@ -35,4 +38,34 @@ test('생성된99캐시·255분류·288물리DWORD와 순열은 독립 배열로
     assert.throws(() => parseCppClientGlobals(text.replace('spPools\t', 'spPermutation\t')), /행\/폭/u);
     assert.throws(() => parseCppClientGlobals(text.replace('spPhysical\t1\t', 'spPhysical\t2\t')), /필드 범위/u);
     assert.throws(() => parseCppClientGlobals(text.trimEnd()), /줄 형식/u);
+});
+
+test('선택한 GameAux 103필드는 C++ 접근 순서와 현재 원문 비트를 보존한다', () => {
+    const source = fs.readFileSync(new URL('../tools/lan-scene-oracle/observed-game-aux.cpp', import.meta.url), 'utf8');
+    const names = [...source.matchAll(/\/\/ (\w+): 실제 (\w+) 비트다\./gu)].map(match => [match[1], match[2]]); // C++ 관측의 각 접근 순서를 실제 JS 필드 표와 대조한다.
+    assert.equal(CPP_GAME_AUX_FIELDS.length, 103); assert.deepEqual(names, CPP_GAME_AUX_FIELDS.map(field => [field.name, field.kind]));
+    const gameplay = new ClientGameplayGlobals(), aux = gameplay.gameAux(), random = new ClientRandomGlobals();
+    const sp = new ClientSpGlobals(random, () => assert.fail('관측 시 시각 조회')).store();
+    aux.resourcePool = -5; aux.writeWideBits('spellDeadline', 0x7ff8000000000001n);
+    const positions = aux.lostPosition(); new DataView(positions.buffer, positions.byteOffset).setUint32(0, 0x80000000, true);
+    const before = random.game.state, text = dumpCppComparableClientGlobals(gameplay, sp, { gameAux: true }), parsed = parseCppClientGlobals(text);
+    const at = name => CPP_GAME_AUX_FIELDS.findIndex(field => field.name === name); // 선택한 원문 필드의 위치만 찾는다.
+    assert.equal(parsed.gameAux[at('resourcePool')], '4294967291'); assert.equal(parsed.gameAux[at('spellDeadline')], '9221120237041090561'); assert.equal(parsed.gameAux[at('lostX')], '2147483648');
+    assert.equal(random.game.state, before); assert.equal(sp.initialized, false); assert.equal(dumpCppComparableClientGlobals(gameplay, sp, { gameAux: true }), text);
+    assert.throws(() => parseCppClientGlobals(text.replace(/gameAux\t/u, 'gameAux\t18446744073709551616\t')), /행\/폭/u);
+    assert.throws(() => parseCppClientGlobals(text.replace('9221120237041090561', '18446744073709551616')), /비트 범위/u);
+    assert.throws(() => parseCppClientGlobals(text.replace('netstorm_client_globals\t2', 'netstorm_client_globals\t1')), /판번호/u);
+});
+
+test('E2259의 세 역할과 두 관측은 같은 실제 요청의 GameAux 원문을 보존한다', () => {
+    const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2259/', import.meta.url)));
+    assert.equal(input.manifest.gameAux, true); assert.deepEqual(input.clients.map(client => client.role), ['host', 'peer', 'remote']);
+    for (const client of input.clients) { // 서로 다른 역할·시점의 입력을 합치지 않는다.
+        assert.ok(client.spAllocation); // 최초 SP 할당도 이 실행의 실제 원문이다.
+        for (const label of ['begin', 'settled']) { // 같은 MCP 응답의 추가 전역은 정확히 103개다.
+            const globals = client.clientGlobals[label];
+            assert.ok(globals.text.startsWith('netstorm_client_globals\t2\n')); assert.equal(globals.data.gameAux.length, 103);
+            assert.equal(globals.data.gameAux[CPP_GAME_AUX_FIELDS.findIndex(field => field.name === 'totalCost')], String(client.snapshots[label].dump.rows.get('totals')[1] >>> 0));
+        }
+    }
 });

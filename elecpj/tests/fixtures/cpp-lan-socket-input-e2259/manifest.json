@@ -1,0 +1,237 @@
+{
+  "format": 1,
+  "kind": "cpp-lan-sockets",
+  "capture": "E2259",
+  "crtClock": true,
+  "host": "HJOW-Athlon",
+  "roles": [
+    "host",
+    "peer",
+    "remote"
+  ],
+  "source": "extracted\\e2259-aux-scene-a",
+  "exeSha256": "fe0b9f66995b5d3585b3f554bdc1c01a808290d2f4b7378a8bf46b7b24a2a6bc",
+  "origins": {
+    "host": {
+      "source": "extracted\\e2259-aux-scene-a\\host\\mcp.json",
+      "bytes": 6586462,
+      "sha256": "eecae73662d5fb4189201a43d277155266bc504e2c21e88a8d8d41fca47990cc"
+    },
+    "peer": {
+      "source": "extracted\\e2259-aux-scene-a\\peer\\mcp.json",
+      "bytes": 7129871,
+      "sha256": "06e74848907bae0cf760e4ad6bbfd390eb24d61e632d3c763edd0214958b8d95"
+    },
+    "remote": {
+      "source": "extracted\\e2259-aux-scene-a\\remote\\mcp.json",
+      "bytes": 7077490,
+      "sha256": "0d64f437ffacd3cd50538e72992a6615352c0562af94a94f06be0a76b8bf1e9d"
+    }
+  },
+  "raw": {
+    "host": {
+      "time.dat": {
+        "bytes": 471192,
+        "sha256": "f57bbcb239b0a7e33f2993740ed2d8c8ede28a2dd36f286ad2570d59c8422c1b"
+      },
+      "frames.tsv": {
+        "bytes": 721289,
+        "sha256": "30de6ecb8d892447080a796035884eb1400173490b2cf43a057eb7685a1de130"
+      },
+      "sockets.tsv": {
+        "bytes": 283425,
+        "sha256": "99c3f1b45ff0558cdce45d64004e855f8962b3cb3b9e18919b4a55c386e4c81b"
+      },
+      "crt-clock.tsv": {
+        "bytes": 1371,
+        "sha256": "15a4ace425500ee1c22cc10fe02f905fd11016d911a6b573271f87f9d579a41c"
+      },
+      "state-allocation.tsv": {
+        "bytes": 123,
+        "sha256": "2a383a599a5e56d91f324b9706b42adaec911d12e4eae1cebb202164e309b9e6"
+      },
+      "sp-allocation.tsv": {
+        "bytes": 5004,
+        "sha256": "d69b99271b5952782c05cd8d04e5222e66db3f3a78f65b9482012e55f103b820"
+      }
+    },
+    "peer": {
+      "time.dat": {
+        "bytes": 373584,
+        "sha256": "9f4419145fd5a84900ac700ebd98a6cd1f477f6ed22f4cccc2df4bf44e61f2b9"
+      },
+      "frames.tsv": {
+        "bytes": 485820,
+        "sha256": "3660c19ebea9dbe91626d63fdf691b1fc5ad645f5b38c02756aaf6206828f9d6"
+      },
+      "sockets.tsv": {
+        "bytes": 190535,
+        "sha256": "e71cdf6c27ba80a5dead613601b3b394e2b2e4a0f5e37b5dfb5aa3d971a01723"
+      },
+      "crt-clock.tsv": {
+        "bytes": 1610,
+        "sha256": "4012c1bb206238d3542df59b25ab55c5fe5af779eda743fe024981adc20b9da5"
+      },
+      "state-allocation.tsv": {
+        "bytes": 123,
+        "sha256": "5fd3af2e6383aeba712172dc2a6bd18698c13251d8b95c35bd9d870adda5d40d"
+      },
+      "sp-allocation.tsv": {
+        "bytes": 5002,
+        "sha256": "817c01629c1a3fa400b51b1237093030805fe1a5d88402192ec2562e6cb725aa"
+      }
+    },
+    "remote": {
+      "time.dat": {
+        "bytes": 254794,
+        "sha256": "23664706ad240d82363305a6f9013bfff1ef7195646fdb5bb95fcac3b2c50e7c"
+      },
+      "frames.tsv": {
+        "bytes": 240586,
+        "sha256": "5daa9cb06d08047835706f389fb6345fa848fd6c92719c1c115b50852b00767a"
+      },
+      "sockets.tsv": {
+        "bytes": 98183,
+        "sha256": "7e51da3dec075583c8d9d09836f52557f5dd87fd3fa1ece99d704b25ac296a7b"
+      },
+      "crt-clock.tsv": {
+        "bytes": 1819,
+        "sha256": "57b033fa2398f656a941ccfca70474dfcb41e019173d5f38f66b22a4632b6594"
+      },
+      "state-allocation.tsv": {
+        "bytes": 123,
+        "sha256": "197189baf3a97e54243b6fd7aaf55c72cfb9ac83989ee93985977da46df1bf64"
+      },
+      "sp-allocation.tsv": {
+        "bytes": 5001,
+        "sha256": "674fd5f706752935cf5eb42c7697f21815b935b7e443834aefd65b7dcb4eb5d2"
+      }
+    }
+  },
+  "sources": {
+    "elecpj/tools/lan-scene-oracle/CMakeLists.txt": "810caefecb25ba469f5580090b6d1f5fe43446782fafd53bce5428cc2713c95c",
+    "elecpj/tools/lan-scene-oracle/observed-time.cpp": "e3def71db3b5c70909b22c532a71709f6c0f5d620cc33fdcc68bc454a9ed74c7",
+    "elecpj/tools/lan-scene-oracle/observed-frames.cpp": "cbbfe4e69039bf070df7ef39dfecef03abefc8846d3dc3172e16a1b7054593e2",
+    "elecpj/tools/lan-scene-oracle/observed-sockets.cpp": "51096c701ec7166656ae18101cb0fe4a597cd53b85be85536ce82059ea17ddc0",
+    "elecpj/tools/lan-scene-oracle/observed-sockets.h": "a857ca16bcd864273e64749f7de1a4acae20511c3692b5753716d983e51300ff",
+    "elecpj/tools/capture-cpp-lan-scene.py": "4dc38140a3a90110d3f9bdd985eec5cb0fb7a265ba6b69a3a3644d922904e61b",
+    "cpppj/src/client/LocalTcpTransport.cpp": "b0a7ee830fe455c8bef16bee4b9fce7b2bef54c1f8df9c8a18347b44d7a72729",
+    "cpppj/src/client/ClientMain.cpp": "bcaea507cbd3c5239ee3bd5b4a992e2d6bf389d5bf14b66ab78d4536d70fe582",
+    "elecpj/tools/lan-scene-oracle/observed-crt-clock.cpp": "e89c7792a5437e875e14e25877a7622f292bd92462811a12fd43868dd8669fec",
+    "elecpj/tools/lan-scene-oracle/observed-crt-clock.h": "d071809895e94f8447d634e23dfa4f49ee7024892aa7a12d3f2c148ab0cbc473",
+    "cpppj/src/client/CampaignClientServices.cpp": "2190b286090ed1573e0374c4dd022700ddbb297fe4d75e44c9398ca882b15d26",
+    "cpppj/src/client/UberGump.cpp": "832221fbc567c0cc2baedd8b374dfd5a61ddb8d5a351c172f6814ff728987e0e",
+    "elecpj/tools/lan-scene-oracle/observed-state-allocation.cpp": "4eea6ba9f5363ac17dd77584179b4ef705e4fad85e689f7fc06e8a9694c1cb4d",
+    "elecpj/tools/lan-scene-oracle/observed-state-allocation.h": "1e2e8ab305d43bc100a8a954226ba4807596fac4bb90acc697708176739f02ec",
+    "cpppj/src/client/NativeFortSnapshot.cpp": "eb7a84440f198337f996a3ea8cc8cf3dfe867c159aeba4e22fd65dc6ea5e01a1",
+    "cpppj/src/client/CurrentAllocationBytes.h": "1bd329bde4832cab2eea9143497466f566bdaa4f1f7a537daad2d27cad0d63a6",
+    "elecpj/tools/lan-scene-oracle/observed-sp-allocation.cpp": "130fc92b7e81985f4f564f7081e618b9498f1a73b7cdc7f42c40e7c4f713364f",
+    "elecpj/tools/lan-scene-oracle/observed-sp-allocation.h": "9a1f47f8db5b43418f0e67ecccd92ce2da6d2b6d067f3ebd38aaecf9315323fd",
+    "cpppj/src/client/ClientSpGlobals.cpp": "26a4a488f169af75bf7927059acbf1ccb20bffd312610d84d3cc399b66537198",
+    "cpppj/src/o/SpStore.cpp": "0566deece7680abe4db78789c414b2771dece15c11a843e9df24e9feecf914e4",
+    "extracted/e2259-lan-oracle/LocalTcpTransportScene.cpp": "c4f3d0e6b94b5088dd01e97eff8f2627321a1ab7f6213b50d4d5bbee93d7818d",
+    "extracted/e2259-lan-oracle/ClientTimeSourceScene.cpp": "451630ed82308e373a6799254a462b706b1717f7499f03cd5985cc65f676b8f3",
+    "extracted/e2259-lan-oracle/ClientMainScene.cpp": "d750e896a1dc544629967e5002433d164c41e4233e906affae109d0d912a6893",
+    "extracted/e2259-lan-oracle/CampaignClientServicesCrtScene.cpp": "7182a26be25e40870576e17ecd07cbd78ada3dac131073158420e2d8cd52344d",
+    "extracted/e2259-lan-oracle/UberGumpCrtScene.cpp": "9f06934a3b379fc6539df604c8444e8b7e6da8735dcb6c9b6f97543da7c6dd23",
+    "extracted/e2259-lan-oracle/NativeFortSnapshotAllocationScene.cpp": "6ae6be77bda8e856937baf310ca7590668501548221bfa7d7b5b43e81f134a34",
+    "extracted/e2259-lan-oracle/ClientSpGlobalsAllocationScene.cpp": "98027b6e7dd6671ea1b9a407cff20e16599ce228608ea3186854cf7d2f9d261e",
+    "elecpj/tools/lan-scene-oracle/observed-game-aux.cpp": "f0d61fd24142fc283b6f27fd95afa9786f6c4d2bdd4967e78ce6c9e29bd1911d",
+    "elecpj/tools/lan-scene-oracle/observed-game-aux.h": "46a28011961c146d2a8743e6fa369f78b3490ca580779d86002152afe6de4f97",
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "elecpj/tools/lan-scene-oracle/observed-client-globals.cpp": "ec6f5f66f1c75577e31cacb2a43328fadd5ee154eb8cc95b20019882e5e50866",
+    "elecpj/tools/lan-scene-oracle/observed-client-globals.h": "7cc8e17438006caf0a68ea54140dd2ec8ad4ae8860051bda29cd08a7446371ab",
+    "extracted/e2259-lan-oracle/McpServerScene.cpp": "030ea133c4bffcfa540b516b383e4b2bdb2ece692a4f59635b8242cf031edb49"
+  },
+  "files": {
+    "result.json": "60b86c32d0cc0e0a254e5893cf12722f0984a65bf2ca5e5c7826ca9528956bd7",
+    "host.begin.tsv.gz": "ffc6dbd03cda2be49eaf13b6ff69f92a8a54b10771282d5532034f1572c6ff02",
+    "host.begin.globals.tsv.gz": "9771fb4f999ed5450d83dad917efd87531b091d3dc34e9a63570047874028fd5",
+    "host.settled.tsv.gz": "a0e35bcb06f61489573f74b015bde66460508d69797337877ffd253d0f14ebfd",
+    "host.settled.globals.tsv.gz": "efc5d6cd0d22769a09e4f3c5c440200c7ec5e3c39b53bb1d522f406e13345de6",
+    "host.fort": "c8bc3b6e642342822883126d0d11f9d95e404222889b4e8470231f6c885984b3",
+    "host.state.dat": "14ab565de5ac4c7474e498c0bfeda9636c6ac22f790b1707de6a6fb1299e0710",
+    "host.options.cfg": "d163666febb8c9110423b9323e87f8be34adc3eeb168eabc1d3bc9ce56f6a643",
+    "host.dat": "70f1ab190196918946908c6e816f396de0ef3e91b0dab2c9e0cdf4575c121403",
+    "host.time.dat.gz": "0e54f9a8e14d2e5f69f2598046728e0b28a3898ecfc48ba89c04e28d27aa975e",
+    "host.frames.tsv.gz": "38fec53e8d8cf73308a3bd461ab21b17d23ccd4981dcab8ad3439b781fd0f15c",
+    "host.sockets.tsv.gz": "192523a9e48ff6811a4ea78f3e9904de3f09a94786d92bb8866c0dd1487bddaa",
+    "host.crt-clock.tsv.gz": "7af2e3ecd10c8e085912549248d9a0171507e36a95a38e3b0f0fe1b7fb83bbcc",
+    "host.state-allocation.tsv.gz": "49f737163af5c90e631ec197c43b4820963869a182e5285ae3b98127dd1de8c9",
+    "host.sp-allocation.tsv.gz": "04bbdb1838551bd93c311b853ddc1d6f68f2d4b3ec3d952534f7bf5baf98efe5",
+    "host.startup.json": "41138632d2625af6e7b8e1376b1f3e5278da4763a02a9576a6323d23ee0f6527",
+    "host.startup.1.cfg": "3259a45c9fdd9783ac8ade92c9230af722161e70e3727afbd078891210135328",
+    "host.startup.4.cfg": "bd79e34635ba284036638461d9f0532de99e38c48887c1791abfa08c6fd052b3",
+    "peer.begin.tsv.gz": "a8d22a4c207b1f81c4a982661f5063a84efd146da8210fff39ddf12264549bac",
+    "peer.begin.globals.tsv.gz": "6246183b7c2a7ce8abc404d28585cde95e964b53952ae73a34769feb914ef778",
+    "peer.settled.tsv.gz": "9f01fab6f6268df599fdfbd24476a661d20178a5bfd952baead2cc6544e69fa9",
+    "peer.settled.globals.tsv.gz": "67f058e405662d82cc122aca95eb837a8fdf87093e53c0eed3549fc7d78c0e3c",
+    "peer.fort": "71268fcb69d5aabb5ef5c14bd79a39078f87a4f76f320b073f0619eb9c0531a8",
+    "peer.state.dat": "4aacb4412f633f50952a51e163b00cb9bf7abe8e84dc0b3bd4d838b2e49ab072",
+    "peer.options.cfg": "51cd44125126b1ad0476fab1d1e702affb2f004321f25cf117f7c959df75e516",
+    "peer.dat": "b648fc43396b2029d6c2a4386b6edc3fa51d2b1e958dfdaf76e05417992e5181",
+    "peer.time.dat.gz": "82d8a18b8043563bc292d3296cbf73204ac459871d1c22522804ae5c9fff17c7",
+    "peer.frames.tsv.gz": "ebe8b67f75a20e81c04e259af6d9a17bf1a2195486582ef2de6df2f03aa6d239",
+    "peer.sockets.tsv.gz": "054958b987af05ad95ce8abb9a6cbd8b978bed08c21289c8289a9798cd7da037",
+    "peer.crt-clock.tsv.gz": "80433c3be4c83bf4912b228b2a9d59f0f0deed876ccdf1d53632157815bc5dd8",
+    "peer.state-allocation.tsv.gz": "dfac614c3cc74e9384a62089cda6e152c37aae1a2e2b16aedfbd1670d6cd0ff1",
+    "peer.sp-allocation.tsv.gz": "0c016edfb2f405e42bf5a99090abb48c426342106433171a35d61fc320284af3",
+    "peer.startup.json": "d7328d63b0409a89e62654bcfc328e1488378fe37533f559886932b31dfc088f",
+    "peer.startup.1.cfg": "3259a45c9fdd9783ac8ade92c9230af722161e70e3727afbd078891210135328",
+    "peer.startup.4.cfg": "bd79e34635ba284036638461d9f0532de99e38c48887c1791abfa08c6fd052b3",
+    "remote.begin.tsv.gz": "c61471245ee75a0d6a07763da3271e2d8133bb40ce877723c274496b96f719c3",
+    "remote.begin.globals.tsv.gz": "bc09c2fca664a325e5e6402ff786ba43268d487ea5713fcbedbc8a692a85b623",
+    "remote.settled.tsv.gz": "2f1e316580d3814bec1b28b4eeaeb519a7f2f5f8e7f3c8a17ae7efc1d854b190",
+    "remote.settled.globals.tsv.gz": "43dbbdc0c83805e6ecb8178f8c58f9e3963531913db9d0ad848a9456ea232d16",
+    "remote.fort": "8c0ff292e700ba955690db39046ccdb2f705a3b7e0fe40af6ae985a667cf27b4",
+    "remote.state.dat": "e40354995c6484deb5600f8f269b11e783cbd26162e2bb7fbdd29f4d1b5ccd82",
+    "remote.options.cfg": "7d0d6b89b498163658479ebf80743748b741b6ba6e5b6b18ee5f9ca29d25b467",
+    "remote.dat": "0bde79809e007bb49477c6f651833d8a7bf86fb98b1eadd23ef3fe4a1a648e87",
+    "remote.time.dat.gz": "1ecd4cbcceb9301b45a699bd27c09010f0ae8e4827f47785897a2b3592958bea",
+    "remote.frames.tsv.gz": "460820f580d7a2cfa89d5c936ddb2371624858bc9bf57b7887c336ab9e932616",
+    "remote.sockets.tsv.gz": "32df9aa9af77101077677c31083f66e1e27d6360b41c705d8c2c3c34be976352",
+    "remote.crt-clock.tsv.gz": "4b1d2f05d9e15a36c272af7baf55f82e7f4ee9650322604d588a1987a455fb69",
+    "remote.state-allocation.tsv.gz": "7fb02d41a8332b12d404403d824923b3ff16f153929e9feff6786aecbfc44ba5",
+    "remote.sp-allocation.tsv.gz": "eefe537365c58e9b97ab34768e343d2bd1981222a77563cc46c39f9f852006f4",
+    "remote.startup.json": "50c07ef757d97e1a94c798e4adf81b42a0b057425213447ca457859e1f91fbbe",
+    "remote.startup.1.cfg": "3259a45c9fdd9783ac8ade92c9230af722161e70e3727afbd078891210135328",
+    "remote.startup.4.cfg": "bd79e34635ba284036638461d9f0532de99e38c48887c1791abfa08c6fd052b3",
+    "actions.json": "8a8665a6091b7ed56b9db3623e6472573a9275ed9f5bb8c33658e839c5888b78"
+  },
+  "stateAllocation": true,
+  "spAllocation": true,
+  "gameAux": true,
+  "clientGlobals": true,
+  "clientGlobalsRequests": {
+    "host": {
+      "begin": {
+        "requestId": 18,
+        "sha256": "ccb5cecc43d602bca02c3f694e0acabb2b0d0ac718ef861e35da9b4ac24f10c5"
+      },
+      "settled": {
+        "requestId": 30,
+        "sha256": "fd58a9ea652fe7562e93707873c8f901aa6e7e7f9297878755f962078170a2a6"
+      }
+    },
+    "peer": {
+      "begin": {
+        "requestId": 17,
+        "sha256": "babcf2c2c98fa2372fc86051b5558d38855426265f438871402633183b6ce426"
+      },
+      "settled": {
+        "requestId": 29,
+        "sha256": "f07879e2a7e565eec28bdc8b4e1a672493d2972839afbe281e46cbabebdd1aad"
+      }
+    },
+    "remote": {
+      "begin": {
+        "requestId": 17,
+        "sha256": "7f21644dbe1c1922624225785242f135fbda8a42b85e7c38ae3601e0a0fa7450"
+      },
+      "settled": {
+        "requestId": 29,
+        "sha256": "27a0c58ca96719ac7979636b414f104d024964143cddcdf830d415efff29715e"
+      }
+    }
+  }
+}
