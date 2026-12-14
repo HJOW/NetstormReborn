@@ -63,7 +63,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **E2270 EL-11 코드 작성 완료(실행 확인 남음).** 다음 EL-11 착수는 Linux를 띄울 수 있을 때의 c3a·c3b다(2026-12-14 이 PC의 WSL은 `ERROR_NO_SYSTEM_RESOURCES`로 시작 실패). 그 밖의 자율 진행에서 E2271은 `d2a3c2c2c`의 별도 Session 사건·원격 수입 최초 할당·실제 건설 기록 재생을 나누어 확인한 뒤 아래 순서를 잇는다. [E2269 결과·남은 범위](docs/elecpj-native-regular-pin-2269-20261214.md). webpj 고정 기준선의 이식 잔여는 없고(partial/todo0) 남은 구현은 elecpj에 있다. 공유 웹 소스를 바꾸는 elecpj 단위는 webpj 관문(0.5절 2·6)도 함께 통과해야 한다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** E2271 뒤 Electron3/3으로 전체 회귀가 필요하며, 웹 Node26 2/4·Node22 4/8이다. Electron 전체 뒤 웹 Node26은 비회귀 2단위, Node22는 4단위 뒤 실행한다. 이후에도 Electron3·Node26 4·Node22 8단위 주기를 지킨다(회귀만 한 단위와 주기 정정은 세지 않음).
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** E2271 뒤 Electron 전체 3,492/3,492 통과(1,140,763.0588ms, 실패·취소·skip·todo 0; `extracted/e2271-electron-full.log`). 현재 Electron0/3·웹 Node26 2/4·Node22 4/8이다. 웹 Node26은 비회귀 2단위, Electron은 3단위, Node22는 4단위 뒤 실행한다. 이후에도 Electron3·Node26 4·Node22 8단위 주기를 지킨다(회귀만 한 단위와 주기 정정은 세지 않음).
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
