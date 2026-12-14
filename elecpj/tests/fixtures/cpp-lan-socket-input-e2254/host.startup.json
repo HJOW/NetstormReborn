@@ -1,0 +1,75 @@
+{
+  "format": 2,
+  "userDataExisted": false,
+  "command": [
+    "--run",
+    "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-reset-all-1325\\game",
+    "--mcp",
+    "--window",
+    "--no-audio",
+    "--set",
+    "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;tracelevel=1;lanLobbyPort=63288;gameServerPort=63289;lanServerAddress=127.0.0.1;registeredSubId=6356993;lastMultiplayerFort=SceneHost"
+  ],
+  "environment": {
+    "IDENTITY": null,
+    "USER": null
+  },
+  "files": {
+    "user.cfg": {
+      "existed": false,
+      "bytes": null,
+      "sha256": null,
+      "snapshot": null,
+      "after": {
+        "existed": false,
+        "bytes": null,
+        "sha256": null
+      }
+    },
+    "options.cfg": {
+      "existed": true,
+      "bytes": 175,
+      "sha256": "3259a45c9fdd9783ac8ade92c9230af722161e70e3727afbd078891210135328",
+      "snapshot": "startup.1.cfg",
+      "after": {
+        "existed": true,
+        "bytes": 175,
+        "sha256": "3259a45c9fdd9783ac8ade92c9230af722161e70e3727afbd078891210135328"
+      }
+    },
+    "dev.cfg": {
+      "existed": false,
+      "bytes": null,
+      "sha256": null,
+      "snapshot": null,
+      "after": {
+        "existed": false,
+        "bytes": null,
+        "sha256": null
+      }
+    },
+    "guild.cfg": {
+      "existed": false,
+      "bytes": null,
+      "sha256": null,
+      "snapshot": null,
+      "after": {
+        "existed": false,
+        "bytes": null,
+        "sha256": null
+      }
+    },
+    "setup.cfg": {
+      "existed": true,
+      "bytes": 17433,
+      "sha256": "bd79e34635ba284036638461d9f0532de99e38c48887c1791abfa08c6fd052b3",
+      "snapshot": "startup.4.cfg",
+      "after": {
+        "existed": true,
+        "bytes": 17433,
+        "sha256": "bd79e34635ba284036638461d9f0532de99e38c48887c1791abfa08c6fd052b3"
+      }
+    }
+  },
+  "verifiedUnchangedOnExit": true
+}

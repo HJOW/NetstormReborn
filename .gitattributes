@@ -3334,3 +3334,6 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2252/** -text
 
 # 번개·저장 동시 기한의 C++ 호출자와 같은 실행 입력 원문을 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2253/** -text
+
+# 최초 SP 할당과 같은 실행의 시각·상태 원문 해시를 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2254/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
