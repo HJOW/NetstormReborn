@@ -26,9 +26,10 @@ from cpp_lan_opponent import Peer, battle_ready  # noqa: E402
 class ScenePeer(Peer):
     """원본 봇의 MCP 장치를 빌리되 세 고유 참가자와 격리된 새 사용자 루트를 선택한다."""
 
-    def __init__(self, exe, game, output, index, lobby_port, game_port):
+    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False):
         """성공 상태를 주입하지 않고 실제 프로그램 인수·설정만 준비해 실행한다."""
         self.role = ("host", "peer", "remote")[index]  # 이 실행만 소유한 관측/PID의 역할이다.
+        self.client_globals = client_globals  # 같은 요청의 장기 지형/SP 관측을 명시 선택한다.
         self.output = output / self.role  # 다른 채팅·이전 결과의 파일은 열지 않는다.
         self.output.mkdir()
         self.user = self.output / "UserData"  # 실제 사용자 Saved Games와 분리한다.
@@ -88,6 +89,8 @@ class ScenePeer(Peer):
         tools = self.request("tools/list")["tools"]  # 관측 실행본인지 확인한 뒤 전체 덤프를 요청한다.
         if sum(item["name"] == "netstorm_session_dump" for item in tools) != 1:
             raise RuntimeError("읽기 전용 Session 관측 도구가 정확히 하나 필요합니다")
+        if self.client_globals and sum(item["name"] == "netstorm_session_with_globals" for item in tools) != 1:
+            raise RuntimeError("원자적 Session/Client 전역 관측 도구가 정확히 하나 필요합니다")
         self.wait(lambda text: "phase\t0\n" in text, "메인 메뉴")
         self.action("click", "Multiplayer", 30)
         self.action("text", self.name)
@@ -99,7 +102,16 @@ class ScenePeer(Peer):
     def capture(self, label):
         """현재 전체 50바이트 슬롯과 원래 보고·화면을 바꾸지 않고 저장한다."""
         self.observe(label)
-        text = self.call("netstorm_session_dump")["content"][0]["text"]  # 기존 제품 SessionStateDump만 호출한다.
+        text = self.call("netstorm_session_with_globals" if self.client_globals else "netstorm_session_dump")["content"][0]["text"]  # 전역 선택 시 같은 요청의 실제 Session 뒤에만 전역이 온다.
+        globals_record = None  # 구 실행에 없는 장기 전역을 합성하지 않는다.
+        if self.client_globals:
+            text, marker, globals_text = text.partition("netstorm_client_globals\t1\n")
+            if not marker or "netstorm_client_globals" in globals_text:
+                raise RuntimeError("원자적 Client 전역의 판번호/유일성 오류")
+            globals_data = (marker + globals_text).encode("utf8")  # 같은 응답을 분리할 뿐 두 번째 MCP 요청은 하지 않는다.
+            with (self.output / (label + ".globals.tsv.gz")).open("xb") as target:
+                target.write(gzip.compress(globals_data, mtime=0))
+            globals_record = dict(sha256=hashlib.sha256(globals_data).hexdigest(), bytes=len(globals_data))
         lines = [line.split("\t") for line in text.splitlines()]  # 판번호·물리 폭을 독립 검증한다.
         if lines[0] != ["netstorm_session_dump", "1"] or ["world", "1"] not in lines:
             raise RuntimeError("실제 전투 Session 전체 덤프가 아닙니다")
@@ -112,7 +124,8 @@ class ScenePeer(Peer):
             target.write(gzip.compress(data, mtime=0))
         return dict(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data), slots=len(slots), pool=pool[1:],
                     frame=next(row[1:] for row in lines if row[0] == "frame"),
-                    random=next(row[1:] for row in lines if row[0] == "random"))
+                    random=next(row[1:] for row in lines if row[0] == "random"),
+                    **({"clientGlobals": globals_record} if self.client_globals else {}))
 
 
 def choose_ports(count):
@@ -147,6 +160,7 @@ def main():
     parser.add_argument("--game", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--steady-seconds", type=float, default=0, help="로컬 로그인 뒤 자연 진행 대기(0~30초, 기본0)")
+    parser.add_argument("--client-globals", action="store_true", help="같은 MCP 요청에서 Session·장기 지형/SP를 함께 관측")
     args = parser.parse_args()
     if not 0 <= args.steady_seconds <= 30:
         parser.error("자연 진행 대기는0~30초여야 합니다")
@@ -160,7 +174,7 @@ def main():
     try:
         # 각 Client의 일반 메뉴와 원래 로비 경로를 순서대로 준비한다.
         for index in range(3):
-            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1])
+            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals)
             peers.append(peer)
             peer.prepare()
         # 실제로 수신한 세 이름이 각 로비 명단에 모두 있어야 Start를 누른다.

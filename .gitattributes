@@ -3316,3 +3316,6 @@ elecpj/tests/fixtures/cpp-lan-ready-callers-e2235/** -text
 
 # 빈 State의 실제 현재 할당 입력을 같은 실행으로 보존한 원문 해시를 유지한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2238/** -text
+
+# 같은 MCP 요청의 Session·장기 지형/SP와 실제 입력을 묶은 원문 해시를 유지한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2247/** -text

@@ -29,6 +29,7 @@ def main():
     parser.add_argument("--capture", default="E2226", help="같은 실행을 식별할 작업 번호(기본 E2226)")
     parser.add_argument("--crt-clock", action="store_true", help="같은 실행의 별도 실제 CRT clock 기록도 필수로 보존")
     parser.add_argument("--state-allocation", action="store_true", help="빈 State의 실제 현재 할당 입력도 같은 실행으로 보존")
+    parser.add_argument("--client-globals", action="store_true", help="같은 요청의 장기 지형/SP 원문·해시도 보존")
     args = parser.parse_args()
     if args.state_allocation and not args.crt_clock:
         parser.error("State 할당 입력에는 같은 실행 CRT 관측이 필요합니다")
@@ -45,12 +46,19 @@ def main():
     executable = build / "Release/Netstorm.exe"  # 수집에 쓴 실제 검사 실행본의 해시를 재확인한다.
     if digest(executable.read_bytes()) != result["exeSha256"]:
         parser.error("수집 실행본과 빌드 실행본이 다릅니다")
-    files, origins, summary, actions = {"result.json": result_bytes}, {}, {}, {}  # 검증을 끝낸 뒤 한 번 생성할 새 파일들이다.
+    files, origins, summary, actions, global_requests = {"result.json": result_bytes}, {}, {}, {}, {}  # 검증을 끝낸 뒤 한 번 생성할 새 파일들이다.
     for role in roles:  # 세 역할의 원문을 섞지 않고 같은 실행의 대응 이름으로 보관한다.
         root = source / role
         user = root / "UserData"
         for label in ["begin", "settled"]:  # 서로 다른 두 관측 시점을 같은 시각으로 간주하지 않는다.
             files[f"{role}.{label}.tsv.gz"] = (root / f"{label}.session.tsv.gz").read_bytes()
+            if args.client_globals:
+                packed = (root / f"{label}.globals.tsv.gz").read_bytes()  # 같은 요청에서 분리한 실제 원문이다.
+                data = gzip.decompress(packed)
+                expected = next(row for row in result["clients"] if row["role"] == role)[label].get("clientGlobals")
+                if not expected or len(data) != expected["bytes"] or digest(data) != expected["sha256"]:
+                    parser.error("같은 요청의 Client 전역 원문 해시 불일치")
+                files[f"{role}.{label}.globals.tsv.gz"] = packed
         for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
             files[f"{role}.{extension}"] = original.read_bytes()  # 최종 cfg/checkpoint를 초기 입력으로 바꾸지 않는다.
         summary[role] = {}
@@ -61,6 +69,16 @@ def main():
         mcp = (root / "mcp.json").read_bytes()  # 입력 선택 전 전체 출처를 검증 가능하게 한다.
         origins[role] = {"source": str((root / "mcp.json").relative_to(REPOSITORY)), "bytes": len(mcp), "sha256": digest(mcp)}
         actions[role] = [row for row in json.loads(mcp) if row.get("request", {}).get("params", {}).get("name") == "netstorm_input"]
+        if args.client_globals:
+            requests = [row for row in json.loads(mcp) if row.get("request", {}).get("params", {}).get("name") == "netstorm_session_with_globals"]  # 실제 도구 요청/응답만 선택한다.
+            if len(requests) != 2:
+                parser.error("같은 요청의 시작/안정화 관측이 각각 하나 필요합니다")
+            global_requests[role] = {}
+            for label, request in zip(["begin", "settled"], requests):  # 같은 원문 응답이 분리된 두 파일과 바이트 단위로 같아야 한다.
+                combined = gzip.decompress(files[f"{role}.{label}.tsv.gz"]) + gzip.decompress(files[f"{role}.{label}.globals.tsv.gz"])
+                if request["result"]["content"][0]["text"].encode("utf8") != combined:
+                    parser.error("Session/Client 전역이 같은 실제 MCP 응답이 아닙니다")
+                global_requests[role][label] = {"requestId": request["request"]["id"], "sha256": digest(combined)}
         startup = root / "startup.json"  # 새 수집만 부팅 전 설정/CLI 증거를 추가한다. 옛 자료에 없는 원문을 합성하지 않는다.
         if startup.exists():
             original = startup.read_bytes()
@@ -93,6 +111,12 @@ def main():
     manifest = {"format": 1, "kind": "cpp-lan-sockets", "capture": args.capture, "crtClock": args.crt_clock, "host": platform.node(), "roles": roles, "source": str(source.relative_to(REPOSITORY)), "exeSha256": result["exeSha256"], "origins": origins, "raw": summary, "sources": sources, "files": {name: digest(data) for name, data in files.items()}}
     if args.state_allocation:
         manifest["stateAllocation"] = True  # 실제 원문이 있는 새 실행만 선언한다.
+    if args.client_globals:
+        manifest["clientGlobals"] = True  # 관측하지 않은 실행에는 선언/전역 파일을 만들지 않는다.
+        manifest["clientGlobalsRequests"] = global_requests  # 같은 MCP 응답 원문의 ID와 결합 해시다.
+        for item in ["elecpj/tools/lan-scene-oracle/observed-client-globals.cpp", "elecpj/tools/lan-scene-oracle/observed-client-globals.h"]:  # 실제 검사 본문의 출처다.
+            sources[item] = digest((REPOSITORY / item).read_bytes())
+        sources[str((build / "McpServerScene.cpp").relative_to(REPOSITORY)).replace("\\", "/")] = digest((build / "McpServerScene.cpp").read_bytes())
     output.mkdir(parents=True, exist_ok=False)
     for name, data in files.items():  # 기존 자료를 덮어쓰지 않고 원문 바이트만 새 파일로 생성한다.
         with (output / name).open("xb") as target:
