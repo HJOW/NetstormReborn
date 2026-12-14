@@ -130,6 +130,7 @@ try {
     await page.keyboard.press('Escape'); await frames(4);
     assert.equal(await page.evaluate(() => window.netstorm._campaignWorld.session().cursorDropSettings().preview), 0);
     report.before = await buildingState(plan.type);
+    fs.writeFileSync(path.join(output, 'before.session.tsv'), await page.evaluate(() => window.netstorm.sessionDump()), 'utf8');
     const record = `${plan.name} (${plan.x}, ${plan.y}) canon=${plan.argument | 0} rotation=${plan.direction | 0} delta=0\r\nRLbuilding (0, 0) canon=-1 rotation=-1 delta=1\r\n`;
     fs.mkdirSync(directory, { recursive: true }); fs.writeFileSync(path.join(directory, '0.rec'), record, { flag: 'wx' });
     report.record = { text: record, sha256: createHash('sha256').update(record).digest('hex') };
@@ -139,13 +140,16 @@ try {
         session.sendLocalPacket = function (target, packet) { if (packet[1] === 0x3e) window.replayPackets.push({ target, bytes: [...packet] }); return send.call(this, target, packet); };
     });
     await page.keyboard.down('Control'); await page.keyboard.press('F7'); await page.keyboard.up('Control');
-    const previous = new Set(report.before.objects.map(object => object.sid)); let finished = null, signature = '';
+    const previous = new Set(report.before.objects.map(object => object.sid)); let finished = null, signature = '', initialSaved = false;
     report.timeline = [];
     // 제단의 비활성 HP는0이므로 실제 VT·Player 등록과 미완성 표식 해제로 완성을 확인한다.
     for (let frame = 0; frame < 2400; frame += 4) {
         await frames(4); const current = await buildingState(plan.type), built = completedReplayDais(previous, current);
         const next = JSON.stringify({ busy: current.builderBusy, playing: current.playing, objects: current.objects });
         if (next !== signature) { report.timeline.push(current); signature = next; }
+        if (!initialSaved && current.objects.some(object => !previous.has(object.sid))) {
+            fs.writeFileSync(path.join(output, 'initial.session.tsv'), await page.evaluate(() => window.netstorm.sessionDump()), 'utf8'); initialSaved = true;
+        }
         if (built && current.playing === 0) { finished = { ...current, built }; break; }
     }
     report.after = finished ?? await buildingState(plan.type);
@@ -162,6 +166,10 @@ try {
     assert.equal(finished.built.vtable, 0x00507950); assert.equal(finished.built.hasHitPoints, false); assert.equal(finished.built.maximum, 0);
     assert.equal(finished.selected, finished.built.sid, '기록 라벨의 실제 건물 선택');
     report.costDelta = report.before.sp - finished.sp; // 재생의 실제 차감과 UI 단가의 동일성은 C++ 같은 기록 대조에서 따로 판정한다.
+    // 완성 직후 남는 건설 시각 효과의 실제 후속 반납도 관측하며 최초 완성 덤프는 보존한다.
+    await frames(120); report.settled = await buildingState(plan.type);
+    fs.writeFileSync(path.join(output, 'settled.session.tsv'), await page.evaluate(() => window.netstorm.sessionDump()), 'utf8');
+    assert.ok(report.settled.objects.some(object => object.sid === finished.built.sid && !(object.flags & 9)));
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
 } catch (error) {
     report.failure = error.stack ?? String(error); process.exitCode = 1;

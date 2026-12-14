@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "capture": "E2296",
+  "scope": "같은 .rec의 요청과 완성된 제단 물리 대조. 전체 Session은 서로 다른 시작 경로/프레임이므로 동일하지 않음.",
+  "record": "dais (89, 123) canon=3 rotation=0 delta=0\r\nRLbuilding (0, 0) canon=-1 rotation=-1 delta=1\r\n",
+  "recordSha256": "6180509603d3a3a8aa24c27eb6ca1bd923ad6421dfbfe1fb3a88b71fef1e91e8",
+  "cppExeSha256": "7ee00a58ca636649e9450959da24d90bd380ddc5d1b1d5b8d51a2445d5bd584f",
+  "source": {
+    "cpp": "extracted/e2296-cpp-build-replay",
+    "electron": "extracted/e2296-elec-build-replay",
+    "comparison": "extracted/e2296-build-replay-comparison.json"
+  },
+  "request": {
+    "cppOutgoingFrame": 201,
+    "cppIncomingFrame": 202,
+    "cpp": "013e1900a50000b2420000f642030000000000000000000000",
+    "cppReceived": "013e1900a50000b2420000f642030000000000000000000000",
+    "electron": "013e1900a50000b2420000f642030000000000000000000000"
+  },
+  "cpp": {
+    "sid": 15187,
+    "selected": 15187,
+    "registered": [15187, 15187, 15187, 15187],
+    "ownerSpBits": 1161527296,
+    "initialHp": 0,
+    "initialFlags": 133,
+    "raw": "507950009a3a00000000a50003000000b2420000f64290054905dc0500000000000301000300000084000000000000000000",
+    "exitCode": 0
+  },
+  "electron": {
+    "sid": 15186,
+    "selected": 15186,
+    "registered": [15186, 15186, 15186, 15186],
+    "ownerSpBits": 1161527296,
+    "initialHp": 0,
+    "initialFlags": 133,
+    "raw": "507950009a3a00000000a50003000000b2420000f64290054905dc0500000000000301000300000084000000000000000000",
+    "exitCode": 0
+  },
+  "wholeSession": {
+    "beforeDifferences": 573,
+    "afterDifferences": 610,
+    "ignored": [],
+    "cppBeforeFrame": 180,
+    "cppBeforeGameTime": 10.85,
+    "electronBeforeFrame": 67,
+    "electronBeforeGameTime": 1.6749999999999998,
+    "cppAfterSha256": "9339139faf5675e9d242947b597fcb5c80ac1e136461ad86ed98f241de5c63b0",
+    "electronAfterSha256": "8a56db66e7d0cf1a376e106731547985851ba6bd7867a35958dd77b750991bf0"
+  }
+}
