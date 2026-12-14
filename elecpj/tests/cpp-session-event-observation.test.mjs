@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
 import { parseCppClientGlobals } from '../tools/cpp-client-globals.mjs';
+import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';
 
 // 기존 실제 판번호5 관측을 복사해 새 판번호의 합성 사건 행만 덧붙인다.
 const original = gunzipSync(fs.readFileSync(new URL('./fixtures/cpp-lan-socket-input-e2267/host.begin.globals.tsv.gz', import.meta.url))).toString('utf8');
@@ -23,4 +25,13 @@ test('Session 사건은 잘못된 폭·표식·행 순서와 미완성 원문을
         assert.throws(() => parseCppClientGlobals(observation(row)), /Client/u);
     }
     assert.throws(() => parseCppClientGlobals(observation('sessionEvent\t1\t5').slice(0, -1)), /Client/u);
+});
+
+test('E2286 실제 세 Client의 같은 요청은 Session 사건과 호출 0 수입 관측을 보존한다', () => {
+    const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2286', import.meta.url)));
+    assert.equal(input.manifest.sessionEvent, true); assert.equal(input.manifest.incomeAllocation, true);
+    for (const client of input.clients) { // 각 역할의 서로 다른 시작·안정화 요청을 분리한다.
+        assert.equal(client.incomeAllocation.calls, 0);
+        for (const label of ['begin', 'settled']) assert.equal(client.clientGlobals[label].data.sessionEvent, 0x02000039);
+    }
 });
