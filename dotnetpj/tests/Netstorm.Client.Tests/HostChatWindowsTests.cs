@@ -163,6 +163,16 @@ public sealed class HostChatWindowsTests
             dock.Handle(0x02000088, 0, 0);
             Assert.Equal(768, tree.Node(divider)!.Y);
             Assert.Equal(768, tree.TreeState.MapView.Bottom);
+            // 제품의 전체 HUD 루트처럼 명령 사건을 받게 한다(UberRootGump의 0x800). 빠지면 GUI 경로가 루트에 닿지 않아 이중 토글을 놓친다.
+            tree.Node(tree.Create.Entries[0])!.Flags |= 0x800;
+            // View 메뉴의 "Hide/Show chat"은 토글 명령을 대기열로 보낸다. 공통 GUI 경로의 HUD 루트가 한 번만 토글하고
+            // 일반 명령 꼬리는 상위 경계로 넘기지 않아야 한다(2.181 R6-G5a1, 넘기면 제품이 종료된다).
+            Assert.False(input.Dispatch(new InputEvent(InputCode.Command | 0x02000088, 0, 2)));
+            Assert.Equal(672, tree.Node(divider)!.Y);
+            Assert.Equal(672, tree.TreeState.MapView.Bottom);
+            Assert.False(input.Dispatch(new InputEvent(InputCode.Command | 0x02000088, 0, 2)));
+            Assert.Equal(768, tree.Node(divider)!.Y);
+            Assert.Equal(768, tree.TreeState.MapView.Bottom);
             Assert.False(input.Dispatch(new InputEvent(13, 0, 0)));
             Assert.Equal(672, tree.Node(divider)!.Y);
             Assert.Equal(672, tree.TreeState.MapView.Bottom);

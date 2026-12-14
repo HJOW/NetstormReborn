@@ -269,6 +269,9 @@ public sealed class HostMenuInput
         if (code == 0x020000e4) { if (!released) { (_acceptScreen ?? throw new InvalidOperationException("화면 모드 확인 미연결"))(); ShowTell("AdjustDirectDraw"); } return false; }
         if (code == 0x020000be) { _windows.RequestCloseAll(); _changed(); return false; }
         if (code == 0x02000089) return false;
+        // 아래쪽 표시(채팅) 전환은 위의 공통 GUI 경로에서 HUD 루트가 이미 한 번 처리했으므로 여기서는 소비만 한다. 다시 토글하면 상쇄되고,
+        // 넘기면 상위 명령 미연결로 종료된다. View 메뉴의 "Hide/Show chat" 행이 이 명령을 보낸다. 2026-12-15 2.181 R6-G5a1에서 추가했다.
+        if (code == 0x02000088) return false;
         // 목록 명령의 뗌은 효과 없이 소비하고 누름은 실제 현재 Session에 전달한다.
         if (code == 0x020000f0)
         {
