@@ -20,6 +20,7 @@ import { ClientPlayerRecords } from '../../webpj/www/core/client-player-records.
 import { ClientKencloudGlobals } from '../../webpj/www/core/client-kencloud-globals.js';
 import { ClientConstructionBodyOwner, ClientConstructionDevices } from '../../webpj/www/core/client-construction-backing.js';
 import { RawCampaignConstructionState } from '../../webpj/www/core/raw-campaign-construction-bindings.js';
+import { RawPathProcess } from '../../webpj/www/core/raw-path-process.js';
 
 const forbidden = () => { throw new Error('unselected'); };
 const data = realCaptureAssets();
@@ -68,11 +69,20 @@ function scene(queueCommand = undefined) {
     } catch (error) { o.dispose(); storage.dispose(); throw error; }
 }
 
-test('Native 경로 송신 헤더는 장기 writer로 설치된다', () => {
-    const s = scene();
+test('Native 경로 writer와 방송은 같은 장기 버퍼를 사용한다', () => {
+    const s = scene(), storage = s.storage, original = storage.serializeProcessForm, shared = storage.gameAux.squidTransmission.buffer;
     try {
-        assert.ok(s.o.motionRuntimeModules.pathTransmission);
-    } finally { s.o.dispose(); s.storage.dispose(); }
+        const type = s.o.priests.movementProcessType(158), path = s.o.motion.paths.createByConstructor(s.o.core.types[type].constructorAddress);
+        assert.ok(path instanceof RawPathProcess);
+        storage.serializeProcessForm = (actual, buffer, changed, force) => { // 실제 설치된 writer에 전달되는 버퍼를 관측한다.
+            assert.equal(actual, path); assert.equal(buffer, shared); assert.equal(changed, true); assert.equal(force, 0);
+            buffer.set([1, 0x30, 24, 0]); return 24;
+        };
+        const wire = s.o.motionRuntimeModules.pathTransmission, length = wire.writeData(path, true);
+        assert.equal(length, 24); wire.transmit(length);
+        assert.equal(s.sent.length, 1); assert.equal(s.sent[0], shared); assert.deepEqual([...s.sent[0].subarray(0, 4)], [1, 0x30, 24, 0]);
+        assert.throws(() => wire.transmit(shared.length + 1), /길이/u);
+    } finally { storage.serializeProcessForm = original; s.o.dispose(); storage.dispose(); }
 });
 
 test('Native Session의 세 비행체 역할은 같은 장기 게임 전역을 양방향으로 사용한다', () => {

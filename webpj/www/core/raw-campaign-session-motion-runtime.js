@@ -576,14 +576,16 @@ export class RawCampaignSessionMotionRuntime {
         this.#live(); const o = this.#owner, c = o.core;
         if (!this.aiRuntimeHooks || this.pathTransmission) throw new Error('Session 경로 송신 설치 순서 오류');
         const native = o.world.storage.usesNativeTransmissionDevices?.() ?? false;
+        const header = native ? o.world.storage.gameAux.pathPacketHeader : this.pathHeader; // Native는 같은 Client의 장기 Path 헤더를 빌린다.
+        const buffer = native ? o.world.storage.gameAux.squidTransmission.buffer : this.pathBuffer; // Native writer와 방송은 같은 2048바이트를 사용한다.
         const send = (length) => {
             this.#live();
-            if (!Number.isInteger(length) || length <= 0 || length > this.pathBuffer.length) throw new RangeError('세션 Path 송신 길이 오류');
+            if (!Number.isInteger(length) || length <= 0 || length > buffer.length) throw new RangeError('세션 Path 송신 길이 오류');
             if (native) { o.world.storage.broadcastProcessForm(length); return; }
             if (typeof o.services.pathPacket !== 'function') throw new Error('세션 Path 실제 송신 미연결');
-            o.services.pathPacket(this.pathBuffer.subarray(0, length));
+            o.services.pathPacket(buffer.subarray(0, length));
         };
-        const path = o.motion.paths.transmission(this.pathHeader, this.pathBuffer, send);
+        const path = o.motion.paths.transmission(header, buffer, send);
         c.processes.setFormTransmit(o.transmissionModules.transmission(path));
         this.pathTransmission = path;
     }
