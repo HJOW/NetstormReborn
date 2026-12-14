@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -823,6 +824,7 @@ public sealed partial class ClientHostGame : Game
                 var rootNames = new RawSquidName(session.Pool, storage.Types, new SquidNameHooks
                 {
                     Language = () => ClientSurfaceGlobals.RootLanguageNumber(rootLanguage),
+                    Translate = bytes => Encoding.Latin1.GetBytes(TranslateNativeChatText(ExtendedText.DecodeDisplayText(bytes.Span))),
                     Substitute = bytes => ExtendedText.EncodeDisplayText(_startup.Configuration.SubstituteLocal(ExtendedText.DecodeDisplayText(bytes.Span))),
                 });
                 var formPackets = new List<byte[]>();

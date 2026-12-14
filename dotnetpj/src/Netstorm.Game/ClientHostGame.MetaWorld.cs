@@ -63,6 +63,7 @@ public sealed partial class ClientHostGame
             var metaNames = new RawSquidName(session.Pool, storage.Types, new SquidNameHooks
             {
                 Language = () => ClientSurfaceGlobals.RootLanguageNumber(_startup.Configuration.Configuration.Get("currentLanguage") ?? "english"),
+                Translate = bytes => Encoding.Latin1.GetBytes(TranslateNativeChatText(ExtendedText.DecodeDisplayText(bytes.Span))),
                 Substitute = bytes => ExtendedText.EncodeDisplayText(_startup.Configuration.SubstituteLocal(ExtendedText.DecodeDisplayText(bytes.Span))),
             });
             session.BindSquidPacketDevices(storage, metaNames, new HostSquidPacketEffects

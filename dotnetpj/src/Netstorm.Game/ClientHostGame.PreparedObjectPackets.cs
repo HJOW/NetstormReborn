@@ -1,4 +1,5 @@
 using Netstorm.Core.Original;
+using System.Text;
 
 // 준비된 Native Session도 같은 실제 객체/프로세스 수신 본체를 보유하게 한다.
 namespace Netstorm.Client.Host;
@@ -14,6 +15,7 @@ public sealed partial class ClientHostGame
         var names = new RawSquidName(session.Pool, _surfaceGlobals.Storage.Types, new()
         {
             Language = () => ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage") ?? "english"),
+            Translate = bytes => Encoding.Latin1.GetBytes(TranslateNativeChatText(ExtendedText.DecodeDisplayText(bytes.Span))),
             Substitute = bytes => ExtendedText.EncodeDisplayText(startup.Configuration.SubstituteLocal(ExtendedText.DecodeDisplayText(bytes.Span))),
         });
         session.BindSquidPacketDevices(_surfaceGlobals.Storage, names, new()
