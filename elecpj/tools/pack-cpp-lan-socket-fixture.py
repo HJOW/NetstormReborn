@@ -119,6 +119,9 @@ def main():
     sources = {}  # 검사 사본과 원래 제품 파일의 출처만 기록하며 해당 파일들은 수정하지 않는다.
     for item in ["elecpj/tools/lan-scene-oracle/CMakeLists.txt", "elecpj/tools/lan-scene-oracle/observed-time.cpp", "elecpj/tools/lan-scene-oracle/observed-frames.cpp", "elecpj/tools/lan-scene-oracle/observed-sockets.cpp", "elecpj/tools/lan-scene-oracle/observed-sockets.h", "elecpj/tools/capture-cpp-lan-scene.py", "cpppj/src/client/LocalTcpTransport.cpp", "cpppj/src/client/ClientMain.cpp"]:
         sources[item] = digest((REPOSITORY / item).read_bytes())
+    if result.get("remoteIncome"):
+        item = "elecpj/tools/cpp_remote_income.py"  # 원격 자원 반납에 실제 사용한 입력 시나리오 출처다.
+        sources[item] = digest((REPOSITORY / item).read_bytes())
     if args.crt_clock:
         for item in ["elecpj/tools/lan-scene-oracle/observed-crt-clock.cpp", "elecpj/tools/lan-scene-oracle/observed-crt-clock.h", "cpppj/src/client/CampaignClientServices.cpp", "cpppj/src/client/UberGump.cpp"]:  # 새 실제 CRT 경계의 원문/관측기 출처다.
             sources[item] = digest((REPOSITORY / item).read_bytes())

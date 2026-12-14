@@ -13,7 +13,7 @@ export function parseCppLanActions(text, role) {
             || !Array.isArray(args?.actions) || args.actions.length !== 1 || !Number.isSafeInteger(args.wait_frames) || args.wait_frames < 0 || args.screenshot !== false || response?.isError !== false
             || !Array.isArray(response.content) || response.content.length !== 1 || response.content[0]?.type !== 'text' || !Number.isFinite(entry.seconds) || entry.seconds < previousSeconds) throw new Error('C++ 동작 호출/응답 수명 오류');
         const action = args.actions[0], status = JSON.parse(response.content[0].text);
-        if (!['click', 'text'].includes(action.op) || typeof action.arg !== 'string' || !action.arg || !Number.isSafeInteger(status.frame) || status.frame <= args.wait_frames || status.screen?.width !== 1024 || status.screen?.height !== 768) throw new Error('C++ 동작/화면 프레임 오류');
+        if (!['click', 'text', 'right', 'pointer'].includes(action.op) || typeof action.arg !== 'string' || !action.arg || !Number.isSafeInteger(status.frame) || status.frame <= args.wait_frames || status.screen?.width !== 1024 || status.screen?.height !== 768) throw new Error('C++ 동작/화면 프레임 오류');
         const frame = status.frame - args.wait_frames;
         if (frame <= previousFrame) throw new Error('C++ 동작 프레임 순서 오류');
         previousFrame = frame; previousId = request.id; previousSeconds = entry.seconds;

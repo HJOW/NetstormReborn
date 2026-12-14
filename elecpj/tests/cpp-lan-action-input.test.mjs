@@ -30,3 +30,15 @@ test('잘못된 동작 수명·오류 응답·프레임 역행은 입력을 진�
     assert.throws(() => parseCppLanActions(JSON.stringify(reversed), 'host'), /순서/u);
     assert.throws(() => parseCppLanActions('[]', 'host'), /배열/u);
 });
+
+// 실제 생산·건설 수집의 우클릭과 미리보기 이동도 종류·인수를 바꾸지 않고 보존한다.
+test('자원 반납 수집의 우클릭·포인터 입력을 좌클릭으로 정규화하지 않는다', () => {
+    const original = JSON.parse(fs.readFileSync(new URL('./fixtures/cpp-lan-actions-e2211/actions.json', import.meta.url), 'utf8')).host;
+    const records = structuredClone(original.slice(0, 2));
+    records[0].request.params.arguments.actions[0] = { op: 'right', arg: 'screen:520,383' };
+    records[1].request.params.arguments.actions[0] = { op: 'pointer', arg: '0,600,420' };
+    const parsed = parseCppLanActions(JSON.stringify(records), 'peer');
+    assert.deepEqual(parsed.map(action => [action.operation, action.argument]), [['right', 'screen:520,383'], ['pointer', '0,600,420']]);
+    records[0].request.params.arguments.actions[0].op = 'inject';
+    assert.throws(() => parseCppLanActions(JSON.stringify(records), 'peer'), /동작/u);
+});

@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-15 E2291 원격 수입 실제 입력 수집기 준비·실패 경계 확인.** 세 차례 실제 C++ 수집을 진행했으나 수입 발생 자료는 아직 없다. 마지막 실행은 골렘 선택에서 `운반체 이동의 실제 하위 미연결`로 peer 종료1(host/remote0)이어서 성공 fixture로 보존하지 않았다. [결과·원시 자료·검사](docs/elecpj-remote-income-capture-2291-20261215.md). `c2a/c2b`는 열어 두고 선행 C++ 장치를 조사한다. 독립된 건설 기록 파일 수명 `c3a`는 E2292로 진행 중이다.
+
 **2026-12-15 E2290 재개·웹 Node26 정기 회귀 완료.** HJOW-Athlon, Node v26.13.0에서 고정 소스 전체 7,367/7,367·실패/취소/skip/todo0, 203,408.3385ms를 확인했다(`extracted/e2290-web26-full.log`). 제품 소스·번들 변경과 실제 창 실행은 없었다. 다음 구현 번호는 E2291이며 아래 elecpj 순서1부터 잇는다. 사용자 결정·물리 장치·직접 확인 항목은 계속 미완료로 유지한다.
 
 **2026-12-14 E2289 (마지막 단위, 사용자 요청 중지 뒤 별도 제보 분석).** E2249~E2269는 elecpj LAN 동일 조건 대조(i3a2d2)의 덤프 밖 장기 전역을 이어 Peer1380 번개 프레임 시각 결함을 고치고(E2252) SP 최초 할당·GameAux 필드/배열/송신/별도 소유자를 같은 실제 입력으로 맞췄으며, Native 전역 결선 누락 다섯 곳과 Regular 분배·Runtime pin 반납을 복원했다(E2256~E2269). E2270은 사용자 지정으로 EL-11을 먼저 진행해 맥 배포 스크립트와 Linux 실행 도우미를 만들었다(macOS·이름공간 제한 Linux 실행 확인은 남음). E2271~E2287은 `d2a3c2c2c`의 원격 수입 할당 관측 준비, 건설 기록 재생의 Ctrl+F7 제품 연결(그 과정의 Native 단독 캠페인 Runtime pin 누락 수정 E2279), 실제 Session 사건의 같은 입력 일치(E2287)를 진행했다. E2288은 사용자 중지 요청에 따른 고정 소스 전체 회귀, E2289는 사용자 덱 외관 제보 분석이며 제보 화면이 dotnetpj 시험 창으로 확인돼 DN 결함으로 정정됐다(0.12). 단위별 문장은 [E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289) 머리와 각 단위 문서에 있다.
@@ -16,9 +18,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-15 E2290)
+### 0.1 현재 값 (2026-12-15 E2291)
 
-**현재 위치(2026-12-15 E2290, 다음 번호 E2291; 사용자 목표로 재개).** 밀린 웹 Node26 정기를 마쳤다. 마지막 구현 단위 E2287은 실제 C++ 세 Client의 같은 요청 Session 사건 여섯 값(E2286)을 같은 입력의 JS 세 Client에 공급해 9,161작업을 재생했고, 시작·안정화 여섯 시점의 전체 Session·관측 장기 전역·배열·송신 물리·별도 소유자·Session 사건이 모두 일치했다([동일 입력](docs/elecpj-session-event-replay-2287-20261214.md)). 같은 실행의 원격 수입 관측은 세 역할 모두 호출0이라 최초 할당 바이트는 아직 대조하지 못했다. 건설 기록 재생은 실제 1-1 창에서 Ctrl+F7로 건설 요청 한 건의 송신까지 확인했다([입력·실제 창](docs/elecpj-build-replay-product-2280-20261214.md)). E2270의 EL-11d1·c3a는 코드와 Windows 대역 검사까지이며 실행 확인 전이라 열려 있다([배포 스크립트](docs/elecpj-deploy-scripts-2270-20261214.md)). E2249~E2287의 단위별 결과는 2절 끝 세 행과 [E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289) 0.1·7.4절에 있다.
+**현재 위치(2026-12-15 E2291, 진행 중 E2292; 사용자 목표로 재개).** 밀린 웹 Node26 정기를 E2290에서 마쳤고 E2291의 수입 수집은 위 C++ 선택/이동 예외로 미완료다. 마지막 동일 입력 대조 E2287은 실제 C++ 세 Client의 같은 요청 Session 사건 여섯 값(E2286)을 같은 입력의 JS 세 Client에 공급해 9,161작업을 재생했고, 시작·안정화 여섯 시점의 전체 Session·관측 장기 전역·배열·송신 물리·별도 소유자·Session 사건이 모두 일치했다([동일 입력](docs/elecpj-session-event-replay-2287-20261214.md)). 같은 실행의 원격 수입 관측은 세 역할 모두 호출0이라 최초 할당 바이트는 아직 대조하지 못했다. 건설 기록 재생은 실제 1-1 창에서 Ctrl+F7로 건설 요청 한 건의 송신까지 확인했다([입력·실제 창](docs/elecpj-build-replay-product-2280-20261214.md)). E2270의 EL-11d1·c3a는 코드와 Windows 대역 검사까지이며 실행 확인 전이라 열려 있다([배포 스크립트](docs/elecpj-deploy-scripts-2270-20261214.md)). E2249~E2287의 단위별 결과는 2절 끝 세 행과 [E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289) 0.1·7.4절에 있다.
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
@@ -40,9 +42,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2287 고정 소스(E2288 사용자 요청) | 3,519/3,519 | 1,423,704.6512ms·실패/취소/skip/todo0. 비회귀 작업 1/3(E2289). |
-| 웹 Node26 E2290 재개 정기, v26.13.0 | 7,367/7,367 | 203,408.3385ms·실패/취소/skip/todo0. `extracted/e2290-web26-full.log`·비회귀 작업 0/4. E2277 뒤 밀렸던 회차를 완료했다. |
-| 웹 Node22 E2287 고정 소스(E2288 사용자 요청), v22.23.5 | 7,367/7,367 | 443,972.5639ms·실패/취소/skip/todo0. 비회귀 작업 1/8(E2289). |
+| Electron 전체 E2287 고정 소스(E2288 사용자 요청) | 3,519/3,519 | 1,423,704.6512ms·실패/취소/skip/todo0. 비회귀 작업 2/3(E2289·E2291). |
+| 웹 Node26 E2290 재개 정기, v26.13.0 | 7,367/7,367 | 203,408.3385ms·실패/취소/skip/todo0. `extracted/e2290-web26-full.log`·비회귀 작업 1/4(E2291). E2277 뒤 밀렸던 회차를 완료했다. |
+| 웹 Node22 E2287 고정 소스(E2288 사용자 요청), v22.23.5 | 7,367/7,367 | 443,972.5639ms·실패/취소/skip/todo0. 비회귀 작업 2/8(E2289·E2291). |
 | E2287 실제 Session 사건 같은 입력 재생 | Node26/22 선택 각1/1 | 147,205.9313/169,510.6889ms·실패/취소/skip/todo0. 9,161작업, 여섯 시점의 전체 Session·관측 전역·배열·송신·별도 소유자·사건 일치. [근거](docs/elecpj-session-event-replay-2287-20261214.md) |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2287 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
@@ -708,7 +710,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                                                 - [ ] d2a3c2c2c 별도 Session 사건·수입 할당·기록 — Session 사건·원격 수입 할당·건설 기록 재생 전역을 같은 실행에서 판정한다. 아래 셋으로 나눴다(2026-12-15 정리, E2271~E2287 문서의 남은 범위).
                                                   - 완료: d2a3c2c2c1 Session 사건(E2274·E2285~E2287; 결선 검사 E2274 · C++ 선택 관측 장치/판독 E2285 · 실제 세 Client 여섯 요청 수집, `contentUnpopEvent` 모두 `0x02000039` E2286 · 같은 입력 JS 재생9,161작업에서 전체 Session·관측 전역·사건 일치 E2287). [결선](docs/elecpj-session-content-event-2274-20261214.md) · [관측](docs/elecpj-session-event-observer-2285-20261214.md) · [수집](docs/elecpj-session-event-capture-2286-20261214.md) · [동일 입력](docs/elecpj-session-event-replay-2287-20261214.md)
                                                   - [ ] d2a3c2c2c2 원격 수입 할당 — 입력 경계·헤더 복사 순서(E2271~E2272)와 C++ 선택 관측 장치(E2281)·판독/공급기(E2282)·호출0과 관측 미설치 구분(E2283)·fixture 보존(E2284)은 준비됐다. E2286 실제 실행은 세 역할 모두 호출0이었다. [경계](docs/elecpj-income-allocation-2271-20261214.md) · [헤더](docs/elecpj-income-header-order-2272-20261214.md) · [관측 장치](docs/elecpj-income-allocation-observer-2281-20261214.md) · [판독·공급](docs/elecpj-income-allocation-tape-2282-20261214.md) · [빈 관측](docs/elecpj-income-allocation-empty-2283-20261214.md) · [fixture](docs/elecpj-income-allocation-fixture-2284-20261214.md)
-                                                    - [ ] d2a3c2c2c2a 실제 수입 발생 수집 — 완료 기준: 원격 수입 호출이 한 번 이상 일어나는 실제 C++ 세 Client LAN 실행의 할당 8바이트·시각·소켓 입력을 `--income-allocation` fixture로 보존한 기록(합성 입력 없음).
+                                                    - [ ] d2a3c2c2c2a 실제 수입 발생 수집 — 완료 기준: 원격 수입 호출이 한 번 이상 일어나는 실제 C++ 세 Client LAN 실행의 할당 8바이트·시각·소켓 입력을 `--income-allocation` fixture로 보존한 기록(합성 입력 없음). E2291은 실제 자원 반납 입력 수집기를 추가했지만 C++ 골렘 선택에서 `운반체 이동의 실제 하위 미연결`이 발생해 미완료다([실패 근거](docs/elecpj-remote-income-capture-2291-20261215.md)). 이 선행을 조사하고 독립된 c3a를 먼저 잇는다.
                                                     - [ ] d2a3c2c2c2b 같은 입력 재생 — 완료 기준: c2a 입력을 JS 세 Client에 공급해 수입 패킷·헤더·전체 Session의 차이0 또는 원인 판정 기록.
                                                   - [ ] d2a3c2c2c3 건설 기록 재생 — 장기 TYPE(E2273)·바이트 판독(E2275)·Kernel/Form 프로세스(E2276)·현재 Player 부착(E2277)·고정 기록 파일/IPC(E2278)·Ctrl+F7 제품 입력과 실제 1-1 요청 전달(E2280; 그 과정의 Native 단독 Runtime pin 수정 E2279)까지 연결했다. [TYPE](docs/elecpj-build-replay-type-2273-20261214.md) · [판독](docs/elecpj-build-replay-reader-2275-20261214.md) · [프로세스](docs/elecpj-build-replay-process-2276-20261214.md) · [부착](docs/elecpj-build-replay-attach-2277-20261214.md) · [파일 장치](docs/elecpj-build-replay-file-2278-20261214.md) · [pin 수정](docs/elecpj-native-solo-runtime-pin-2279-20261214.md) · [입력·실제 창](docs/elecpj-build-replay-product-2280-20261214.md)
                                                     - [ ] d2a3c2c2c3a 파일 수명 — 완료 기준: E2278의 차이(원문은 열린 FILE을 부착 완료까지 유지, Electron은 바이트를 읽은 즉시 닫음)를 C++ 순서와 대조해 허용 근거 또는 수정을 기록.
