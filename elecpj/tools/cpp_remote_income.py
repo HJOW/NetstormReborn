@@ -21,6 +21,42 @@ def own_point(peer, asset):
     return f"screen:{round(item['x'] * 16) - camera[0] - 8},{round(item['y'] * 11) - camera[1] - 12}"
 
 
+def cancel_active_preview(peer):
+    """실제 미리보기가 있을 때만 Escape로 취소하고, 없으면 게임 메뉴를 열지 않는다."""
+    report = peer.report()
+    cursor = fields(report, "raw_cursor")
+    if len(cursor) != 1 or len(cursor[0]) != 11:
+        raise AssertionError("실제 커서 보고 형식 오류")
+    if int(cursor[0][3]) != 0:
+        peer.action("esc", "", 5)
+        report = peer.report()
+        cursor = fields(report, "raw_cursor")
+        if len(cursor) != 1 or int(cursor[0][3]) != 0:
+            raise AssertionError("실제 미리보기 취소가 완료되지 않았습니다")
+    return report
+
+
+def select_own_object(peer, asset):
+    """실제 선택을 읽고 이미 선택된 자기 유닛을 다시 눌러 이동 명령으로 오인하지 않는다."""
+    report = peer.report()
+    owner = int(fields(report, "raw_session")[0][0])
+    objects = owned_objects(report, asset, owner)
+    if len(objects) != 1:
+        raise AssertionError(f"자기 {asset} 객체를 하나로 구별할 수 없습니다")
+    sid = objects[0]["sid"]
+    selected = int(fields(report, "selected")[0][0])
+    if selected == sid:
+        return sid
+    if selected:
+        peer.action("right", own_point(peer, asset), 5)
+        if int(fields(peer.report(), "selected")[0][0]) != 0:
+            raise AssertionError("이전 유닛 선택 해제가 완료되지 않았습니다")
+    peer.action("click", own_point(peer, asset), 5)
+    if int(fields(peer.report(), "selected")[0][0]) != sid:
+        raise AssertionError("실제 자기 유닛 선택을 확인하지 못했습니다")
+    return sid
+
+
 def remote_collector_income(peers):
     """두 번째 참가자를 정상 UI로 조작하고 호스트가 받은 실제 SP 증가를 기다린다."""
     host, peer = peers[:2]  # 제삼 참가자는 원래 소켓·프레임으로 계속 진행한다.
@@ -60,8 +96,9 @@ def remote_collector_income(peers):
     for attempt in range(4):
         peer.action("click", "production:82", 10)
         peer.action("click", f"placement-reach:{math.ceil(target['x'])},{math.ceil(target['y'])}", 120)
-        peer.action("right", "screen:900,600", 5)
-        peer.action("click", own_point(peer, "sunWalker"), 10)
+        cancel_active_preview(peer)
+        select_own_object(peer, "sunWalker")
+        peer.observe(f"income-selected-{attempt + 1}")
         peer.action("click", f"cell:{math.ceil(target['x'])},{math.ceil(target['y'])}", 10)
         peer.observe(f"income-order-{attempt + 1}")
         deadline = time.monotonic() + 20  # 자연 이동·수확·반납을 실제 OS 경과 안에서 관측한다.

@@ -42,3 +42,15 @@ test('자원 반납 수집의 우클릭·포인터 입력을 좌클릭으로 정
     records[0].request.params.arguments.actions[0].op = 'inject';
     assert.throws(() => parseCppLanActions(JSON.stringify(records), 'peer'), /동작/u);
 });
+
+// Escape의 빈 인수는 실제 취소이며 임의 문자열/빈 클릭으로 바꾸지 않는다.
+test('실제 미리보기 취소 Escape의 빈 인수를 보존하고 잘못된 인수는 거부한다', () => {
+    const original = JSON.parse(fs.readFileSync(new URL('./fixtures/cpp-lan-actions-e2211/actions.json', import.meta.url), 'utf8')).host;
+    const records = structuredClone(original.slice(0, 1));
+    records[0].request.params.arguments.actions[0] = { op: 'esc', arg: '' };
+    assert.deepEqual(parseCppLanActions(JSON.stringify(records), 'peer').map(value => [value.operation, value.argument]), [['esc', '']]);
+    records[0].request.params.arguments.actions[0].arg = 'other';
+    assert.throws(() => parseCppLanActions(JSON.stringify(records), 'peer'), /동작/);
+    records[0].request.params.arguments.actions[0] = { op: 'click', arg: '' };
+    assert.throws(() => parseCppLanActions(JSON.stringify(records), 'peer'), /동작/);
+});
