@@ -162,4 +162,46 @@ public sealed class TutorialObjectiveGumpTests
         gump.Sync(fake.Hosts(), 7, font, Encoding.ASCII.GetBytes("Reach 200 Storm Power."), new ScreenRect(0, 0, 10, 10), 3, 4);
         Assert.Empty(fake.Created); Assert.Empty(fake.DisplayOnly); Assert.Empty(gump.Text());
     }
+
+    /// <summary>지도 영역이 바뀌면 이전 줄을 지우고 새 우측 하단에 다시 붙인다. 2026-12-15 2.192 DN-TUT-3c에서 추가했다.</summary>
+    [Fact]
+    public void ViewportChangeRecreatesNodesAtNewCorner()
+    {
+        BitmapFont font = LoadSlotZero();
+        var fake = new FakeHosts();
+        var gump = new TutorialObjectiveGump();
+        byte[] bytes = Encoding.ASCII.GetBytes("Press F4 to return to your island, or place a bridge.");
+        var wide = new ScreenRect(0, 0, 1024, 768);
+        var narrow = new ScreenRect(0, 0, 800, 600);
+        gump.Sync(fake.Hosts(), 7, font, bytes, wide, 3, 4);
+        uint oldToken = fake.Created[0];
+        float oldX = fake.Attached[0].X;
+        gump.Sync(fake.Hosts(), 7, font, bytes, narrow, 3, 4);
+        Assert.Contains(oldToken, fake.Killed);
+        Assert.DoesNotContain(fake.DisplayOnly, pair => pair.Token == oldToken);
+        Assert.Equal(2, fake.Created.Count); Assert.Single(fake.DisplayOnly);
+        Assert.Equal(bytes, gump.Text());
+        Assert.True(fake.Attached[1].X < oldX);
+    }
+
+    /// <summary>영역을 되돌리면 원래 자리에 다시 붙고 쌓인 노드가 없다. 2026-12-15 2.192 DN-TUT-3c에서 추가했다.</summary>
+    [Fact]
+    public void ViewportChangeBackRestoresOriginalCorner()
+    {
+        BitmapFont font = LoadSlotZero();
+        var fake = new FakeHosts();
+        var gump = new TutorialObjectiveGump();
+        byte[] bytes = Encoding.ASCII.GetBytes("Press F4 to return to your island, or place a bridge.");
+        var wide = new ScreenRect(0, 0, 1024, 768);
+        var narrow = new ScreenRect(0, 0, 800, 600);
+        gump.Sync(fake.Hosts(), 7, font, bytes, wide, 3, 4);
+        float firstX = fake.Attached[0].X;
+        gump.Sync(fake.Hosts(), 7, font, bytes, narrow, 3, 4);
+        gump.Sync(fake.Hosts(), 7, font, bytes, wide, 3, 4);
+        Assert.Equal(3, fake.Created.Count);
+        Assert.Contains(fake.Created[0], fake.Killed); Assert.Contains(fake.Created[1], fake.Killed);
+        Assert.Single(fake.DisplayOnly);
+        Assert.Equal(bytes, gump.Text());
+        Assert.Equal(firstX, fake.Attached[2].X);
+    }
 }
