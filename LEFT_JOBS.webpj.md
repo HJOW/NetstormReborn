@@ -38,7 +38,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2274 | 3,494/3,494 | 1,137,536.9213ms·실패/취소/skip/todo0. 비회귀 작업 3/3(E2275~E2277), 전체 회귀 대기. |
+| Electron 전체 E2277 | 3,496/3,496 | 1,139,439.5753ms·실패/취소/skip/todo0. 비회귀 작업 0/3. |
 | 웹 Node26 E2277 뒤 정기, v26.13.0 | 7,366/7,366 | 228,415.3716ms·실패/취소/skip/todo0. 비회귀 작업 0/4. |
 | 웹 Node22 E2275 뒤 정기, v22.23.5 | 7,360/7,360 | 232,259.7978ms·실패/취소/skip/todo0. 비회귀 작업 2/8(E2276~E2277). |
 | E2247 Runtime 시작·안정화 여섯 관측 | E2252 Node26/22 집중 검사 | Peer1380을 넘어 전체 Session 차이/무시0. E2247 최초 할당 입력은 미관측이며 관측 시점의 차이는 Get 값 비트 밖이다(E2255). |
@@ -63,7 +63,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **E2277 현재 Player/Form 부착 경계까지 완료(제품 파일 선택·재생 남음).** 다음은 `d2a3c2c2c`의 별도 Session 사건·원격 수입 실제 최초 할당 수집·실제 건설 기록 재생을 나누어 확인한 뒤 아래 순서를 잇는다. E2270의 EL-11 코드는 작성됐으며 Linux를 띄울 수 있을 때 c3a·c3b 실행 확인이 남는다(2026-12-14 이 PC의 WSL은 `ERROR_NO_SYSTEM_RESOURCES`로 시작 실패). [E2269 결과·남은 범위](docs/elecpj-native-regular-pin-2269-20261214.md). webpj 고정 기준선의 이식 잔여는 없고(partial/todo0) 남은 구현은 elecpj에 있다. 공유 웹 소스를 바꾸는 elecpj 단위는 webpj 관문(0.5절 2·6)도 함께 통과해야 한다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** E2274 뒤 Electron 전체 3,494/3,494 통과(1,137,536.9213ms; `extracted/e2274-electron-full.log`), E2273 뒤 웹 Node26 전체 7,360/7,360 통과(211,424.2722ms; `extracted/e2273-web26-full.log`). 두 검사 모두 실패·취소·skip·todo 0이다. E2275 뒤 Node22 전체 7,360/7,360 통과(232,259.7978ms, 실패·취소·skip·todo 0; `extracted/e2275-web22-full.log`). E2277 뒤 웹 Node26 전체 7,366/7,366 통과(228,415.3716ms·실패/취소/skip/todo 0; `extracted/e2277-web26-full.log`). Electron3/3 전체 회귀를 실행 중이며 웹 Node26 0/4·Node22 2/8이다. 회귀만 한 단위와 주기 정정은 세지 않는다.
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** E2274 뒤 Electron 전체 3,494/3,494 통과(1,137,536.9213ms; `extracted/e2274-electron-full.log`), E2273 뒤 웹 Node26 전체 7,360/7,360 통과(211,424.2722ms; `extracted/e2273-web26-full.log`). 두 검사 모두 실패·취소·skip·todo 0이다. E2275 뒤 Node22 전체 7,360/7,360 통과(232,259.7978ms, 실패·취소·skip·todo 0; `extracted/e2275-web22-full.log`). E2277 뒤 웹 Node26 전체 7,366/7,366 통과(228,415.3716ms·실패/취소/skip/todo 0; `extracted/e2277-web26-full.log`). Electron 전체 3,496/3,496 통과(1,139,439.5753ms·실패/취소/skip/todo 0; `extracted/e2277-electron-full.log`). 현재 Electron0/3·웹 Node26 0/4·Node22 2/8이다. 회귀만 한 단위와 주기 정정은 세지 않는다.
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
