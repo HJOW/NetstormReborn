@@ -1,6 +1,8 @@
 // 같은 C++ 실행의 실제 앱·자산·입력과 기록 IO를 대조한다. 성공/시각/난수를 대입하거나 실제 TCP를 다시 열지 않는다.
 import test from 'node:test';
 import { compareSessionDumps } from '../../webpj/tools/session-dump-compare.mjs'; // 같은 실행의 전체 Session 행을 무시 항목 없이 비교한다.
+import { observeCppRuntimeClockSynchronization, cppRecordedClockWallSeconds } from '../tools/cpp-runtime-clock-observation.mjs'; // 실제 수신/Poll의 결과와 기록 위치만 읽는다.
+import { cppFrameWallSeconds } from '../tools/cpp-lan-frame-order.mjs'; // 같은 C++ 프레임의 게임/벽시각 차이를 밀리초로 비교한다.
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { netstormNativeTitle } from '../src/editor/netstorm-native-title.js';
@@ -31,7 +33,7 @@ for (const capture of ['e2233', 'e2238']) {
 const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-' + capture, import.meta.url)));
 const actions = {clients:input.clients}; // 같은 실행의 실제 문자/확인 동작 프레임이다.
 test('실제 세 LAN 앱의 독립 입력 ' + capture + '는 연속 프레임/Ready의 C++ 경계와 같다', async () => {
-    const cleanups = [], lifetime = { after: callback => cleanups.push(callback) };
+    const cleanups = [], lifetime = { after: callback => cleanups.push(callback) }, clockObservation = capture === 'e2238' ? observeCppRuntimeClockSynchronization() : null;
     try {
         await withCppRuntimeClockSources(async scope => {
             const clients = [], replays = new Map(), crtReplays = new Map(), allocationReplays = new Map(), snapshots = new Set(); // 같은 역할의 시계/할당 입력과 Native 부모 수명이다.
@@ -39,7 +41,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + capture + '는 연속 프레임/Re
                 let phase = 0; const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports, startupStateCheck: client.startup.startupStateCheck, stateAllocationReplay: client.stateAllocation ? ({app,tape}) => { const source = new CppStateAllocationTapeSource(client.stateAllocation,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));allocationReplays.set(client.role,source);return source; } : null, crtReplay({app,tape}) { const source=new CppCrtClockTapeSource(client.crtClock,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));crtReplays.set(client.role,source);return source; }, socketReplay(channel, { app, tape }) { const source = new CppSocketTapeSource(client.socketTable, () => ({ frame: app._gameClock.time().number, phase, offset: tape.position().consumed })), replay = new CppSocketReplayDevices(source); replay.bind(channel); replays.set(client.role,{source,replay}); return replay; } });
                 const result = await scope.start(client, {
                     createApp: scene.createApp, prepareAssets: scene.prepareAssets,
-                    afterCapture(app, tape) { const boundary = tape.frameBoundary.bind(tape); tape.frameBoundary = value => { boundary(value); phase = value; }; assertBoundary(app, tape, client.frameTable.rows[0]); assert.equal(app._clientGameplay.gameServerPort().value, input.result.ports[client.owner]); return { app, tape, state: scene.state(), network: scene.network(), openedSessions: scene.openedSessions }; },
+                    afterCapture(app, tape) { const boundary = tape.frameBoundary.bind(tape); tape.frameBoundary = value => { boundary(value); phase = value; }; assertBoundary(app, tape, client.frameTable.rows[0]); assert.equal(app._clientGameplay.gameServerPort().value, input.result.ports[client.owner]); clockObservation?.watch(client.role,app,tape,()=>phase); return { app, tape, state: scene.state(), network: scene.network(), openedSessions: scene.openedSessions }; },
                 });
                 clients.push({ ...result.body, client, lastDraw: 0 });
             }
@@ -148,12 +150,34 @@ test('실제 세 LAN 앱의 독립 입력 ' + capture + '는 연속 프레임/Re
             }
             
             if (capture === 'e2238') assert.deepEqual([...snapshots].sort(), ['host:begin','host:settled','peer:begin','peer:settled','remote:begin','remote:settled']);
+            if (clockObservation) {
+                const observations=clockObservation.records(),changes=observations.filter(row=>row.kind==='poll');
+                assert.deepEqual(['host','peer','remote'].map(role=>observations.filter(row=>row.kind==='receive'&&row.role===role).length),[0,10,10]);
+                console.info('실제 Runtime 시간 관측',JSON.stringify(observations)); // 실제 원문/위치만 검사 로그에 남긴다.
+                // 시간 응답의 앞24BYTE는 실제 Native 원문이며 수신 시각은 같은 C++ OS 조회의 정확한 WallSeconds다.
+                for(const received of observations.filter(row=>row.kind==='receive')){
+                    const current=clients.find(value=>value.client.role===received.role),sample=Buffer.from(received.sample,'hex');
+                    const native=current.client.packets.find(row=>!row.outgoing&&row.packet[1]===5&&row.packet.subarray(0,24).equals(sample.subarray(0,24)));
+                    assert.ok(native);assert.ok(received.frame>=native.frame);
+                    assert.equal(startupDoubleBits(sample.readDoubleLE(24)),startupDoubleBits(cppRecordedClockWallSeconds(current.client,received)));
+                }
+                // 실제 Poll의 마지막 보정은 다음 같은 C++ 캡처의 게임/벽시각 차이와 같아야 한다.
+                for(const change of changes){
+                    const current=clients.find(value=>value.client.role===change.role),next=current.client.frameTable.rows.find(row=>row.phase===0&&row.offset>change.offset);
+                    assert.ok(next);assert.equal(Math.round((cppFrameWallSeconds(next.wallBits)-cppFrameWallSeconds(next.gameBits))*1000),change.next|0);
+                }
+                // 역할별 C++ 전이 프레임을 비교한다. 서로 다른 역할의 콜백 순서는 실제 관측 로그에 보존한다.
+                assert.deepEqual(['host','peer','remote'].map(role=>changes.filter(row=>row.role===role).map(row=>[row.frame,row.next|0])),[
+                    [], [[1027,238],[1037,-3],[1183,-16],[1240,5],[1307,-6],[1367,8],[1431,-1],[1498,14],[1542,17]], [[160,-28],[351,-9],[489,-14],[608,-7],[751,3]],
+                ]);
+            }
             for (const current of clients) { // 선택한 완료 프레임의 API/CRT를 소비하고 이후 프레임은 미소비로 남긴다.
                 const {source}=replays.get(current.client.role),frame=current.app._gameClock.time().number,wanted=current.client.socketTable.rows.filter(row=>row.frame<frame).length;
                 assert.equal(source.progress().consumed,wanted);assert.ok(source.progress().remaining>0);const crt=crtReplays.get(current.client.role);assert.equal(crt.progress().consumed,current.client.crtClock.rows.filter(row=>row.offset<current.tape.position().consumed).length);if(capture === 'e2238')crt.assertComplete();else assert.ok(crt.progress().remaining>0);if(current.network.lanLobby().current())assert.equal(current.network.lanLobby().current().failed(),false);
             }
         });
     } finally {
+        clockObservation?.stop(); // 대조 기록을 닫은 뒤 정리 중의 정상 배송은 원래 제품 메서드로 수행한다.
         // 기록 재생 범위를 끝낸 뒤 실제 부모부터 생성 역순으로 반납한다. 정리 시계는 다음 C++ 프레임으로 세지 않는다.
         for (const cleanup of cleanups.reverse()) await cleanup();
     }
