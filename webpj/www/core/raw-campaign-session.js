@@ -153,6 +153,8 @@ export class RawCampaignSession {
 
     // 같은 실제 World/Core를 빌리는 최소 공개 조회다. 나머지 공개 API는4D-6c에서 옮긴다.
     world() { return this.#live().world; }
+    // 이 Session이 내용물 UI 해제에 쓰는 현재 사건 DWORD를 표면 전역과 구별해 조회한다.
+    contentUnpopEvent() { return this.#live().contentUnpopEvent; }
     // C++ Core의 값형 aggregate를 돌려주되 Pool/권한/장부의 실제 참조는 그대로 빌린다(6382).
     core() { return { ...this.#live().core }; }
     // 현재 Session이 빌린 같은 Player 물리이며 복사하지 않는다.
