@@ -1,5 +1,15 @@
 # E2289 — 덱 중앙 미니맵 현상 분석
 
+<a id="dn-finding"></a>
+
+## 정정 — 제보 화면은 dotnetpj (2026-12-14 후속 확인)
+
+아래 E2289 분석은 제보 화면을 Electron 판으로 가정했으나, **사용자가 본 창은 dotnetpj였다.** 사용자가 문제를 다시 본 직후 창의 프로세스를 확인하니 `dotnetpj/src/Netstorm.Game/bin/Release/net10.0/Netstorm.exe --window ... --ui-script extracted/dn-a1-2181-f3/steps.tsv`였고, 병행 중인 DN 작업이 시험용으로 띄운 것이었다. 창 제목 `NetStorm Multiplayer Game "SecretWorkshop" owner: Not Registered`, 오른쪽 위 `☰ Menu` 단추 없음(webpj·elecpj에는 있음), 같은 실행의 `mission160.bmp`·`closed.bmp`에 남은 덱 모양이 모두 일치한다. Electron 자동 검사는 게임 창을 띄우지 않는다.
+
+원인은 DN의 메뉴 미션 경로에 전체 HUD의 최초 도킹(HUD 모드3)이 빠진 것이다. 2026-12-14에 DN에서 고쳤고, 수정 후 덱 영역은 cpppj 캡처와 차이0픽셀이다. 확인 범위와 남은 항목은 [DN-DECK-VISUAL-1·2](../LEFT_JOBS.dotnetpj.md#dn-deck-visual)에 있다. 창 제목이 미션용 문구가 아닌 점은 따로 확인하지 않았다.
+
+아래의 Electron 관찰(강제 재생성 때의 배치, 로딩 중 임시 HUD)은 사실로 남지만 사용자 제보의 원인은 아니다. `## 다음 수정 작업`의 항목은 이 제보의 작업으로는 진행하지 않는다. 단독 재생성 뒤 다시 도킹하지 않는 동작은 cpppj `UberHud.inc`의 조건(첫 World 대여만 모드3)과 코드상 같다.
+
 사용자는 Electron 회귀 중 게임 창의 왼쪽 덱에서 미니맵이 화면 중앙에 있었고 아래에 이상한 이미지가 보였다고 제보했다. 아래 진단 화면의 **미니맵 위치는 같지만 아래쪽은 다른 이미지**였다고 사용자가 확인했다. 이후 다시 나타났을 때는 **튜토리얼 1의 첫 미션 안내창이 뜬 뒤**였으며, 아래 이미지는 **메인 메뉴 뒷배경처럼 보였다**고 추가 확인했다. 이는 사용자 관찰이며 당시 이미지 원본이나 픽셀을 확보한 것은 아니다.
 
 이후 사용자가 첨부한 `problem.png`에는 창 제목 `NetStorm Multiplayer Game "SecretWorkshop" owner: Not Registered`, 안내창 `Buildings, Part 2`, 왼쪽 중간의 검은 미니맵과 그 아래 섬 그림이 보인다. 제목의 `SecretWorkshop`은 프로젝트의 [튜토리얼 2 설정](../webpj/www/data/d/Tutorial2.korean)에서 `loadFort`로 지정되며 튜토리얼 1의 `BridgeTheGap`과 다르다. 따라서 이 캡처는 앞서 사용자가 말한 튜토리얼 1 장면과 별도로 기록한다. 제목만으로 실행 파일 종류나 미션 플래그를 확정하지 않는다. 첨부 이미지는 대화에서 육안 확인했으나 지정된 `C:\Users\BUZZ\Desktop\problem.png`는 이 작업 환경에서 열리지 않아 원본 픽셀 분석이나 저장소 사본은 수행하지 못했다.
