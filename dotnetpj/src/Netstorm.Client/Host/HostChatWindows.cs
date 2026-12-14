@@ -154,6 +154,18 @@ public sealed class HostChatWindows : IDisposable
         () => Geometry.SetInputVisible(_globals.Current.Value, 1), () => Show());
     /// <summary>사용 시점의 현재 root를 같은 실제 부모 체인에 전달한다.</summary>
     public void Show() { uint token = _globals.Current.Value; if (token != 0) _tree.Events.Bubble(token, 0x02000088, 0, 1); }
+    /// <summary>참가자 하위의 귓속말 토글을 현재 채팅 창의 실제 추가·제거 갈래에 전달한다.</summary>
+    /// <param name="code">원문 귓속말 명령(0x27 추가·0x101 해제)이다.</param>
+    /// <param name="subscriber">대상 구독자다. 채팅창이 실제 식별자에서 이름을 조회한다.</param>
+    /// <returns>항상 참이며 채팅창 Handle이 소비한다.</returns>
+    /// <remarks>사용법은 같은 실제 Game의 참가자 메뉴 결선이 호출한다. 근거: 채팅 도우미 버튼과 같은 ChatWindow.Handle 추가·제거 갈래(cpp RawPlayerMenu.cpp 123행의 Whisper To 행)이며, 조회 실패는 같은 "Could not lookup a name" 진단만 남긴다. Bubble이 아니라 노드 직접 호출인 이유: Bubble은 부모 체인에만 전달하고 채팅 root 자체는 호출하지 않기 때문이다. 2026-12-15 R6-G5a1c에서 추가했다.</remarks>
+    public bool BubblePlayerWhisper(uint code, uint subscriber)
+    {
+        uint token = _globals.Current.Value;
+        if (token == 0) throw new InvalidOperationException("귓속말 전달의 실제 Chat 창 없음");
+        _ = (_tree.EventHooks.Handle ?? throw new InvalidOperationException("귓속말 전달의 실제 사건 처리기 없음"))(token, code, subscriber, subscriber);
+        return true;
+    }
     /// <summary>수정키 없는 F3로 채팅창을 열고 닫는다. 작성 중인 입력 버퍼는 보존하며 뗌은 전환하지 않는다.</summary>
     public bool ToggleKey(InputEvent input)
     {

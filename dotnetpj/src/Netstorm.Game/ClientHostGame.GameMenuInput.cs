@@ -147,6 +147,24 @@ public sealed partial class ClientHostGame
         }
     }
 
+    /// <summary>참가자 하위의 채팅 무시 토글을 같은 Client의 장기 무시 목록에 전달한다.</summary>
+    /// <param name="input">현재 일반 입력 사건이다. Y가 대상 구독자다.</param>
+    /// <returns>무시 명령을 소비했으면 참이다.</returns>
+    /// <remarks>cpp RawPlayerMenu.cpp 122행 Ignore chat 행의 상태 명령(0xee 추가·0xef 해제)이다. 2026-12-15 R6-G5a1c에서 추가했다.</remarks>
+    public bool DispatchNativePlayerIgnoreCommand(InputEvent input)
+    {
+        return PlayerIgnoreInput.Dispatch(input, _chatWindowGlobals.Ignored);
+    }
+
+    /// <summary>참가자 하위의 귓속말 토글을 현재 채팅 창의 실제 수신자 접두에 전달한다.</summary>
+    /// <param name="input">현재 일반 입력 사건이다. Y가 대상 구독자다.</param>
+    /// <returns>귓속말 명령을 소비했으면 참이다.</returns>
+    /// <remarks>cpp RawPlayerMenu.cpp 123행 Whisper To 행의 상태 명령(0x27 추가·0x101 해제)이다. 2026-12-15 R6-G5a1c에서 추가했다.</remarks>
+    public bool DispatchNativePlayerWhisperCommand(InputEvent input)
+    {
+        return PlayerWhisperInput.Dispatch(input, NativeChatWindows.BubblePlayerWhisper);
+    }
+
     /// <summary>무승부 선언 명령을 현재 세션의 실제 참가자 송신에 전달한다.</summary>
     /// <param name="input">현재 일반 입력 사건이다.</param>
     /// <returns>무승부 명령을 소비했으면 참이다.</returns>

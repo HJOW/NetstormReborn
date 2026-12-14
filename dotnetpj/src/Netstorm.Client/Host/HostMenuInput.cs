@@ -118,6 +118,12 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? GameViewCommand { get; set; }
     /// <summary>무승부 선언 명령을 현재 세션의 실제 참가자 송신에 전달한다.</summary>
     public Func<InputEvent, bool>? GameDrawCommand { get; set; }
+    /// <summary>참가자 하위의 채팅 무시 토글(0xee 추가·0xef 해제)을 현재 무시 목록에 전달한다.</summary>
+    /// <remarks>2026-12-15 R6-G5a1c에서 추가했다. 근거: cpppj RawPlayerMenu.cpp 122행의 Ignore chat 행과 같은 상태 명령이며, 원문 0042e300 수신 필터·0042e390 조회가 읽는 같은 장기 목록을 쓴다.</remarks>
+    public Func<InputEvent, bool>? PlayerIgnoreCommand { get; set; }
+    /// <summary>참가자 하위의 귓속말 토글(0x27 추가·0x101 해제)을 현재 채팅 창에 전달한다.</summary>
+    /// <remarks>2026-12-15 R6-G5a1c에서 추가했다. 근거: cpppj RawPlayerMenu.cpp 123행의 Whisper To 행과 같은 상태 명령이며, 채팅창 ChatWindow.Handle의 추가·제거 갈래(0042e9e0 접두 검사)에 잇는다.</remarks>
+    public Func<InputEvent, bool>? PlayerWhisperCommand { get; set; }
     /// <summary>기술 화면 명령을 현재 세션과 같은 메뉴에 전달한다.</summary>
     public Func<InputEvent, bool>? GameKnowledgeCommand { get; set; }
     /// <summary>원본 게임 메뉴의 SP 가산 명령을 현재 장부에 전달한다.</summary>
@@ -284,6 +290,8 @@ public sealed class HostMenuInput
         if (GamePauseCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameViewCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameDrawCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (PlayerIgnoreCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (PlayerWhisperCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameKnowledgeCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameAddSpCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameHideBuildingsCommand?.Invoke(input) == true) { _changed(); return false; }

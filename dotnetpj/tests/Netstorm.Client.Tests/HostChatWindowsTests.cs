@@ -51,7 +51,7 @@ public sealed class HostChatWindowsTests
         /// <summary>현재 실제 공통 트리다.</summary>
         public GumpButtonTree Tree => Menu.Tree;
         /// <summary>기존 장치를 조립하고 실제 TYPE/SHP 프레임을 사용한다.</summary>
-        public Scene(bool submit = true, Func<string, bool>? recipient = null)
+        public Scene(bool submit = true, Func<string, bool>? recipient = null, Func<byte[], bool>? resolve = null)
         {
             string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data); var startup = Startup = new HostStartupScene(data); Screen = new(1024, 768); Assert.True(Screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(Screen);
             Menu = new(startup, Screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -69,6 +69,7 @@ public sealed class HostChatWindowsTests
                 FrameCount = type => type >= 70 && type - 70 < _assets.Definitions.Count ? _assets.Definitions[(int)type - 70].Clusters.Count : 0,
                 FrameHeight = (type, frame) => BinaryPrimitives.ReadInt16LittleEndian(_shapes.SquidHeader((int)type - 70, (int)frame).AsSpan(0x1a, 2)),
                 Recipient = recipient ?? (value => value is "" or "allies"), SendChat = submit ? (manager, value) => Sent.Add((manager, value)) : null,
+                Resolve = resolve ?? (_ => throw new InvalidOperationException("검사에 없는 실제 식별자 조회")),
                 Config = startup.Configuration.GetInt, BaseHandle = help.Handle,
             });
         }
@@ -87,6 +88,24 @@ public sealed class HostChatWindowsTests
         Assert.Equal("BATTLE :hello", scene.Entry.ReadEntryText(node.Console));
         ClientMetaBattleChat.RefreshMode(challenge, game, scene.Globals, 0, value => value, scene.Chat.Window.ChangeRecipient, () => refreshed++);
         Assert.Equal("hello", scene.Entry.ReadEntryText(node.Console)); Assert.Equal(2, refreshed);
+    }
+    /// <summary>참가자 하위의 귓속말 토글이 같은 실제 식별자 조회·접두 갱신에 이어짐을 확인한다.</summary>
+    [Fact]
+    public void PlayerWhisperToggleChangesActualChatRecipient()
+    {
+        // 같은 실제 60바이트 식별자에서 구독자 2번만 Jailer로 푼다.
+        static bool ResolveJailer(byte[] record)
+        {
+            if (BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4, 4)) != 2) return false;
+            Encoding.Latin1.GetBytes("Jailer").CopyTo(record, 8); record[8 + 6] = 0; return true;
+        }
+        using var scene = new Scene(recipient: value => value is "" or "allies" or "Jailer" or "Jailer ", resolve: ResolveJailer);
+        uint root = scene.Chat.Create(); var node = Assert.IsType<HudChatNode>(scene.Tree.Node(root));
+        // 0x27 누름은 같은 수신자 접두를 더하고 0x101 누름은 지운다.
+        Assert.True(scene.Chat.BubblePlayerWhisper(PlayerWhisperInput.WhisperCommand, 2));
+        Assert.Equal("Jailer :", scene.Entry.ReadEntryText(node.Console));
+        Assert.True(scene.Chat.BubblePlayerWhisper(PlayerWhisperInput.UnwhisperCommand, 2));
+        Assert.Equal("", scene.Entry.ReadEntryText(node.Console));
     }
     /// <summary>전체 실제 자식 생성/가상 부착/그리기·입력·controlled payload와 HTML 닫기 경계를 확인한다.</summary>
     [Fact]

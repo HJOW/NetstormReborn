@@ -530,6 +530,8 @@ public sealed partial class ClientHostGame : Game
         _menuInput.GameQuitRequest = DispatchNativeGameQuitRequest;
         _menuInput.GameViewCommand = DispatchNativeGameMenuView;
         _menuInput.GameDrawCommand = DispatchNativeGameMenuDraw;
+        _menuInput.PlayerIgnoreCommand = DispatchNativePlayerIgnoreCommand;
+        _menuInput.PlayerWhisperCommand = DispatchNativePlayerWhisperCommand;
         _menuInput.GameKnowledgeCommand = DispatchNativeKnowledgeCommand;
         _menuInput.GameAddSpCommand = DispatchNativeGameMenuAddSp;
         _menuInput.GameHideBuildingsCommand = DispatchNativeGameMenuHideBuildings;
