@@ -240,6 +240,10 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     }
                     callerChecked = true;
                 }
+                if (capture === 'e2303' && client.role === 'peer' && frame === 1795) { // 실제 생산 클릭 뒤의 미리보기 TYPE을 해당 프레임에서 확인한다.
+                    const session = app._campaignWorld.session(), preview = session.cursorDropSettings().preview; assert.ok(preview);
+                    const raw = session.core().pool.slot(preview); assert.equal(raw[18] | (raw[19] << 8), 133);
+                }
                 current.lastDraw = ending.lastDraw;
                 tape.frameBoundary(1); assertBoundary(app, tape, rows[at + 2]); checkDeadline(at + 2);
                 if (frame >= 42) {
@@ -254,8 +258,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 1795 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' || capture === 'e2303' ? 'peer' : 'remote', stopFrame }); // E2303은 같은 실제 신전 완성 뒤 골렘 생산 입력까지 진행한다.
-            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 5118 : 4278);
+            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 1900 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' || capture === 'e2303' ? 'peer' : 'remote', stopFrame }); // E2303은 같은 실제 신전 완성 뒤 골렘 배치까지 진행한다.
+            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 5509 : 4278);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
@@ -280,12 +284,11 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 assert.deepEqual([...snapshots].sort(), ['host:begin', 'peer:begin', 'remote:begin']);
                 assert.deepEqual(auxDifferences, []); assert.deepEqual(arrayDifferences, []); assert.deepEqual(wireDifferences, []); assert.deepEqual(ownerDifferences, []);
                 assert.equal(ownerObservations.length, 3);
-                const peerSession = clients[1].app._campaignWorld.session(), preview = peerSession.cursorDropSettings().preview; // 실제 생산 클릭 결과의 내용물 TYPE을 읽는다.
-                assert.ok(preview); const previewRaw = peerSession.core().pool.slot(preview); assert.equal(previewRaw[18] | (previewRaw[19] << 8), 133);
                 for (const current of clients) { // 원래 수집의 같은 SID·소유자·TYPE과 완성 HP다.
                     const session = current.app._campaignWorld.session(), temple = session.world().objects().find(value => value.sid === 15369);
                     assert.ok(temple, current.client.role); assert.deepEqual([temple.object.type, temple.object.owner], [123, 2]);
                     const raw = session.core().pool.slot(temple.sid); assert.equal(new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getInt32(26, true), 5000);
+                    const golem = session.world().objects().find(value => value.sid === 15371); assert.ok(golem, current.client.role + ' 골렘'); assert.deepEqual([golem.object.type, golem.object.owner], [133, 2]); // 같은 실제 골렘 SID·TYPE·소유자를 세 Client에서 확인한다.
                 }
             }
             if (capture === 'e2259' || capture === 'e2261' || capture === 'e2264' || capture === 'e2267' || capture === 'e2286') { // 실제 같은 요청의 103필드와 여섯 Session을 모두 확인한다.
