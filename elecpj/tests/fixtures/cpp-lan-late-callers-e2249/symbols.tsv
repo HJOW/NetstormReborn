@@ -1,0 +1,25 @@
+netstorm_title_symbols	1
+1c070	?RunClient@?A0x644e53db@@YAHV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$shared_ptr@VRawFileName@o@netstorm@@@3@V?$optional@Vpath@filesystem@std@@@3@@Z
+2f4e0	main
+44460	?ClientMilliseconds@client@netstorm@@YAIXZ
+53a00	?Frame@Client@client@netstorm@@AEAAXXZ
+5b470	?Run@Client@client@netstorm@@QEAAHXZ
+60fa0	?UpdateAmbientSound@Client@client@netstorm@@QEAAXXZ
+61bd0	?WaitPresentation@Client@client@netstorm@@AEAAXN@Z
+61d20	?WallSeconds@Client@client@netstorm@@QEBANXZ
+64260	?_Do_call@?$_Func_impl_no_alloc@V<lambda_7>@?N@??InitializeNativeAudio@Client@client@netstorm@@QEAAXXZ@N$$V@std@@EEAANXZ
+10bd00	?IdleGumps@UberGump@client@netstorm@@QEAAXXZ
+11f600	?PollBattleCompletion@UberGump@client@netstorm@@QEAAXXZ
+120820	?PollConnectionHealth@UberGump@client@netstorm@@QEAAXXZ
+2a2b70	?PollReconnectSave@RawCampaignSession@client@netstorm@@QEAAXXZ
+333510	?StepAmbientSound@o@netstorm@@YAXUAmbientSoundGlobals@12@AEAVGameRandom@12@AEBUAmbientSoundHooks@12@@Z
+474410	??$?RI@<lambda_21>@?1???0Impl@RawButtonControls@client@netstorm@@QEAA@W4OriginalEdition@o@4@URawButtonHooks@34@PEAI@Z@QEBA?A_PI@Z
+47c870	?IdleGumps@RawButtonControls@client@netstorm@@QEAA_NXZ
+4f6ae0	?Idle@WarningMessages@client@netstorm@@QEAAXI@Z
+527d40	?PollConnectionHealth@o@netstorm@@YA_NUConnectionHealthGlobals@12@AEBUConnectionHealthHooks@12@@Z
+529e10	?Frame@RawBattleCompletion@o@netstorm@@QEBAXUBattleCompletionFrameGlobals@23@AEBUBattleCompletionFrameHooks@23@@Z
+5ec6f0	?PollSavedStateWrite@o@netstorm@@YAXAEB_NAEANAEBV?$function@$$A6ANXZ@std@@AEBV?$function@$$A6AXXZ@4@@Z
+785860	?Idle@TextEntryGump@client@netstorm@@QEBAXI@Z
+7ce7d0	?Idle@GumpFrame@client@netstorm@@QEBAXXZ
+904540	?__scrt_common_main_seh@@YAHXZ
+end
