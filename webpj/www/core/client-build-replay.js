@@ -58,6 +58,26 @@ export class ClientBuildReplayProcess extends SquidProcess {
     destroy() { if (this.#destroyed) return; this.#destroyed = true; if (!this.#active) this.#context.dispose(); }
 }
 
+// 판독 후 현재 Player source와 TYPE을 조회해 원문의 flags 0x10으로 실제 호스트에 부착한다.
+// 사용: startClientBuildReplay(globals, bytes, hooks, { records, battleOwner, processType, host, kernel }).
+export function startClientBuildReplay(globals, bytes, hooks, devices) {
+    const process = new ClientBuildReplayProcess(globals, bytes, hooks);
+    try {
+        const records = devices.records(), owner = devices.battleOwner() >>> 0, offset = owner * 180 + 0x9c;
+        if (!(records instanceof Uint8Array) || offset + 4 > records.length) throw new RangeError('건설 재생 현재 Player 물리 범위');
+        const source = new DataView(records.buffer, records.byteOffset, records.byteLength).getUint32(offset, true);
+        if (source > 65535) throw new RangeError('기록 재생 현재 source SID의 WORD 범위');
+        const type = devices.processType() >>> 0, attached = devices.host().attach(process, type, source, 0x10);
+        if (!attached) process.destroy(); // 부모가 비활성이면 C++의 미인계 unique_ptr이 소멸한다.
+        return attached;
+    } catch (error) {
+        const kernel = devices?.kernel;
+        // Kernel 등록 전 실패만 호출자가 반납한다. 등록 후 부분 실패는 Kernel의 실제 소유권을 보존한다.
+        if (!kernel || typeof kernel.find !== 'function' || typeof kernel.get !== 'function' || (kernel.find(process) === 0 && kernel.get(0) !== process)) process.destroy();
+        throw error;
+    }
+}
+
 // 매 호출의 현재 weak 포인터를 잠가 같은 호출 동안 강하게 보유한다. stale을 빈 이벤트로 대체하지 않는다.
 function current(globals) {
     if (!globals) throw new Error('현재 건설 재생 전역 미연결');
