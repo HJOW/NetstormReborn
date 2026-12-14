@@ -3162,3 +3162,5 @@ cpppj/src/client/RawPlayerMenu.h	Netstorm.Client/Input/PlayerWhisperInput.cs	6f2
 cpppj/src/client/ScreenResolutions.h	Netstorm.Client/Gump/GameMenuCompatibility.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	port
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Gump/GameMenuCompatibility.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawGameMenus.h	Netstorm.Client/Gump/GameMenuCompatibility.cs	b72689dfc5329720e79c67999c562342609ceabf	port
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Mission/TutorialObjectiveGates.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.h	Netstorm.Client/Mission/TutorialObjectiveGates.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
