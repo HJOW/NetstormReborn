@@ -1,6 +1,6 @@
 # CP1467 / WB E2301 — 운반체 현재 송신 경계
 
-**CP1467 완료.** 제품 빌드·관련10건·결선6건과 실제 LAN의 이동 요청 송수신을 확인했다. 이후 별도의 contained 부모 SID 오류가 발생했으므로 원격 수입 수집은 미완료다. 현재/마지막 디컴파일 PC는 HJOW-Athlon이고 디컴파일 원문은 변경하지 않았다.
+**CP1467 완료.** 제품 빌드·관련10건·결선6건과 실제 LAN의 이동 요청 송수신을 확인했다. 이후 별도의 contained 생성 SID 오류가 발생했으므로 원격 수입 수집은 미완료다. 현재/마지막 디컴파일 PC는 HJOW-Athlon이고 디컴파일 원문은 변경하지 않았다.
 
 ## 원인과 수정
 
@@ -32,7 +32,7 @@
 
 - 미리보기 취소·골렘 SID15380 실제 선택 뒤 이동 입력이 예외 없이 복귀했다(`peer/income-selected-1.tsv`·`peer/income-order-1.tsv`).
 - 실제 peer 프레임2175 송신·host 프레임2995 수신의 요청은 모두 `01401200143c00000f4300005c4200000000`(18바이트)다. 읽기 전용 판독 요약은 `extracted/e2301-move-wire.json`이다.
-- 이후 peer/remote가 `contained 부모 SID 범위 오류`로 종료해 세 종료코드는 **0/1/1**이다. `result.json`의 MCP 오류 `OSError(22)`만 원인으로 삼지 않고 두 Client의 FATAL을 구분했다.
+- 이후 peer/remote가 `contained 생성 SID 범위 오류`로 종료해 세 종료코드는 **0/1/1**이다. `result.json`의 MCP 오류 `OSError(22)`만 원인으로 삼지 않고 두 Client의 FATAL을 구분했다. 첫 콘솔 해독에서 ‘부모’로 잘못 적은 것을 UTF-8 원문(`peer` 로그124행)으로 정정했다.
 - 이 실패는 **CP1468 선행 조사**로 남긴다. 자원 반납/원격 수입 호출을 확인하지 않았으며 성공 fixture를 생성하지 않았다.
 
 ## webpj·elecpj·DN 영향

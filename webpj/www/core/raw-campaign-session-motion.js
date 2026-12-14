@@ -67,7 +67,8 @@ export class RawCampaignSessionMotion {
         const pickup = this.pickupHooks = {
             // 웹 도착 getter의 객체 반환을 기존 줍기 모듈의 pair 배열 계약으로 옮긴다.
             candidate: (sid, x, y) => { const found = this.#body('motion', '이동 설치 전 줍기 후보 조회').carrierArrival.pickupCandidate(sid, x, y); return [found.sid, found.flag]; },
-            send: o.services.carrierRequest,
+            // Login의 늦은 설치·교체·해제를 같은 호출 시점에 조회한다(CP1467).
+            send: (target, packet) => { this.#live(); if (typeof o.services.carrierRequest !== 'function') throw new Error('줍기 실제 송신 미연결'); o.services.carrierRequest(target, packet); },
             assertion: (line) => { this.#live(); throw new Error(`원본 Carrier.cpp 줍기 권한 진단 ${line}`); },
             reveal: (sid) => { this.#live(); return o.gemReward.reveal(sid); },
             queue: (command, target, parent) => { this.#live(); if (typeof o.services.assets.queueCommand !== 'function') throw new Error('줍기 실제 입력 큐 미연결'); o.services.assets.queueCommand(command, target, parent); },

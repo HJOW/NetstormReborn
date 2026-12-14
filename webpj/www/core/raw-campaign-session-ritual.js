@@ -252,12 +252,12 @@ export class RawCampaignSessionRitual {
             get nuggetType() { return currentNuggetType(s.motionState.cleanup); },
             request,
         };
-        const send = o.services.carrierRequest;
         const hooks = {
             daisAt: (sid) => { this.#live(); return o.altarSacrifice.daisAt(sid); },
             tell: (key) => { this.#live(); if (!o.services.priest.shield.tell) throw new Error('회수 금지의 실제 Tell 소비자 미연결'); o.services.priest.shield.tell(key); },
             assertion: (line) => { this.#live(); throw new Error(`원본 회수 명령 진단 ${line}`); },
-            send: (target, packet) => { this.#live(); if (!send) throw new Error('회수 명령 실제 송신 미연결'); send(target, packet); },
+            // 현재 서비스의 설치·교체·해제를 그대로 따르며 전송 내용은 변경하지 않는다(CP1467).
+            send: (target, packet) => { this.#live(); if (typeof o.services.carrierRequest !== 'function') throw new Error('회수 명령 실제 송신 미연결'); o.services.carrierRequest(target, packet); },
             refund: (sid, owner, salvage) => { this.#live(); o.hp.refund(sid, owner, salvage); },
             destroy: (sid, flags) => { this.#live(); o.world.destroy(sid, flags); },
         };

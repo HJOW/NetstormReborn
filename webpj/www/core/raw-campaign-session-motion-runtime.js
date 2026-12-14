@@ -144,7 +144,7 @@ export class RawCampaignSessionMotionRuntime {
     bindCarrierMove() {
         this.#live(); const o = this.#owner, c = o.core;
         if (!o.salvageCommand || this.moveState || o.carrierMove) throw new Error('Session 운반 이동 설치 순서 오류');
-        const state = new CarrierMoveState(), send = o.services.carrierRequest;
+        const state = new CarrierMoveState();
         const hooks = {
             selected: () => { this.#live(); if (!o.services.deletion.selected) throw new Error('이동 요청의 현재 선택 조회 미연결'); return o.services.deletion.selected(); },
             select: (sid, force, activate) => { this.#live(); const selection = o.activeSelection?.deref()?.selection; if (!selection) throw new Error('이동 요청의 현재 선택 수명 미연결'); selection.select(sid, force, activate); },
@@ -152,7 +152,8 @@ export class RawCampaignSessionMotionRuntime {
             connected: (a, b) => { this.#live(); return o.anchor.graphAt(a.x, a.y) === o.anchor.graphAt(b.x, b.y); },
             movement: (kind) => { this.#live(); return o.priests.movementProcessType(kind); },
             path: (parent, kind) => { this.#live(); const form = findAttachedProcess(c.pool, parent, kind); if (!form) return null; const process = c.processes.fromForm(form); if (!(process instanceof RawPathProcess)) throw new Error('이동 요청의 현재 종속/Host 경로 불일치'); return process.runtime; },
-            send: (target, packet) => { this.#live(); if (!send) throw new Error('이동 요청 실제 송신 미연결'); send(target, packet); },
+            // 설치 당시 함수 대신 현재 Login 송신을 조회해 뒤늦은 설치·교체·해제를 반영한다(CP1467).
+            send: (target, packet) => { this.#live(); if (typeof o.services.carrierRequest !== 'function') throw new Error('이동 요청 실제 송신 미연결'); o.services.carrierRequest(target, packet); },
             regular: (parent, event) => { this.#live(); return Boolean(c.processes.findEvent(parent, event)); },
             candidate: (parent, point) => { this.#live(); return o.motion.carrierArrival.pickupCandidate(parent, point.x, point.y); },
             returnPlace: (point) => { this.#live(); return o.motion.cleanup.returnPlaceAt(point.x, point.y, 0); },
