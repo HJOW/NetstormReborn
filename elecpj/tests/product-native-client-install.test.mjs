@@ -220,7 +220,8 @@ test('제품 Native 원격 수입은 호출 시점의 장기 헤더를 읽어 �
     const storage = initStorage(app), connections = app._clientConnections, previous = connections.sendMutableNative, sent = [];
     try {
         const aux = app._clientGameplay.gameAux();
-        const header = aux.contentIncomeHeader, devices = buildProductNativeClientDevices(app, storage);
+        const allocations = []; // 호출별 최초 입력과 이후 전송 바이트의 관계를 확인한다.
+        const header = aux.contentIncomeHeader, devices = buildProductNativeClientDevices(app, storage, bytes => { allocations.push(bytes.length); bytes.fill(0xa5 + allocations.length); });
         assert.deepEqual(header, { message: 0x5a, protocol: 1, length: 5 }); // 제품 장기 소유자의 실제 초기값을 요구한다.
         connections.sendMutableNative = (target, packet, records) => { sent.push({ target, bytes: [...packet], sameRecords: records === app._clientPlayers.records() }); };
         devices.content.effects.remoteNotice(1);
@@ -228,6 +229,8 @@ test('제품 Native 원격 수입은 호출 시점의 장기 헤더를 읽어 �
         Object.assign(header, { message: 0x36, protocol: 0x80, length: 3 }); devices.content.effects.remoteNotice(3);
         assert.deepEqual(sent.map(row => [row.target, row.bytes.length, row.bytes.slice(0, 4), row.sameRecords]), [
             [1, 8, [1, 0x5a, 5, 0], true], [2, 8, [0x72, 0xab, 0x34, 0x12], true], [3, 8, [0, 0x36, 3, 0], true],
-        ]); // 선언 길이는 최소4로 보정하지 않고 마지막4BYTE의 미관측 값은 주장하지 않는다.
+        ]); // 선언 길이는 최소4로 보정하지 않는다.
+        assert.deepEqual(allocations, [8, 8, 8]);
+        assert.deepEqual(sent.map(row => row.bytes.slice(4)), [[0xa6, 0xa6, 0xa6, 0xa6], [0xa7, 0xa7, 0xa7, 0xa7], [0xa8, 0xa8, 0xa8, 0xa8]]);
     } finally { connections.sendMutableNative = previous; storage.dispose(); }
 });

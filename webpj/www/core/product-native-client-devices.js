@@ -12,6 +12,7 @@ import { RawGeyserAiRegistration } from './raw-geyser-ai-registration.js'; // �
 import { RawUserSelection } from './raw-user-selection.js'; // 기억점 TYPE 관문을 같은 현재 선택 상태에 직접 둔다. (2026-12-09 WB04-E1846)
 import { cancelClientCursorForState } from './client-cursor-state-cleanup.js'; // Session 없는 메뉴 커서 취소를 같은 현재 전역에 둔다. (2026-12-09 WB04-E1846)
 import { ClientConstructionBodyOwner } from './client-construction-backing.js';
+import { currentAllocationBytes } from './current-allocation-bytes.js';
 
 // 제품 장기 9기록 1칸 크기다. (2026-12-09 WB04-E1839)
 const PRODUCT_PLAYER_STRIDE = 0xb4;
@@ -67,9 +68,10 @@ function wrapLiveTransmissionRecords(players, live, devices) {
 }
 
 // 같은 앱의 현재 전역/owner에서 설치용 24종 장치를 만든다. 부족하면 명시 오류를 던진다. (2026-12-09 WB04-E1839)
-// 사용: const devices = buildProductNativeClientDevices(app, storage). 두 번째 호출도 같은 값을 만든다.
-export function buildProductNativeClientDevices(app, storage) {
+// 사용: buildProductNativeClientDevices(app, storage, allocationBytes?)는 수입 패킷의 최초 할당 입력을 선택적으로 받는다.
+export function buildProductNativeClientDevices(app, storage, allocationBytes = currentAllocationBytes) {
     if (!app || typeof app !== 'object' || !storage || typeof storage !== 'object') throw new TypeError('제품 Native 장치의 실제 앱/저장소 계약 누락');
+    if (typeof allocationBytes !== 'function') throw new TypeError('원격 수입의 최초 할당 입력 함수가 필요합니다');
     // 같은 Client 수명의 실제 장기 전역만 빌리며 게임 값은 쓰거나 초기화하지 않는다. (2026-12-09 WB04-E1839)
     const gameplay = app._clientGameplay, local = app._clientLocal, players = app._clientPlayers;
     const connections = app._clientConnections, clock = app._gameClock, randomGlobals = app._clientRandom;
@@ -264,6 +266,7 @@ export function buildProductNativeClientDevices(app, storage) {
                 // 실제 원격 수입 8바이트를 같은 현재 연결표·기록으로 전송한다. 값 복사가 아니라 호출 시점의 현재 표를 읽는다. (2026-12-09 WB04-E1846)
                 remoteNotice: (player) => {
                     const target = player | 0, packet = new Uint8Array(8), header = gameplay.gameAux().contentIncomeHeader;
+                    allocationBytes(packet); // 헤더를 쓰기 전 원본 스택의 최초 입력을 공급한다.
                     packet[0] = header.protocol & 0x7f; packet[1] = header.message; packet[2] = header.length; packet[3] = header.length >>> 8; // 현재 선언 WORD를 최소 길이 보정 없이 쓴다.
                     const cleanup = connections.cleanup();
                     if (target >= 0 && target < cleanup.transceivers.length) {
