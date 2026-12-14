@@ -83,6 +83,7 @@ test('Session 공유 자료: 같은 장기 owner/옵션·금지 표와 멤버 �
         s.gameAux.sunFlyerType = 74; s.gameAux.windFlyerType = 137; s.gameAux.rainFlyerType = 143;
         assert.deepEqual([o.sunFlyerType, o.windFlyerType, o.rainFlyerType], [73, 138, 144]); // 독립 typed Session은 기존 지역 상태를 유지한다.
         o.sunFlyerType = 72; assert.equal(s.gameAux.sunFlyerType, 74); // 별도 지역 쓰기로 장기 전역을 바꾸지 않는다.
+        s.containedGumpType = 9; assert.equal(o.contentGumpType, 3); o.contentGumpType = 8; assert.equal(s.containedGumpType, 9); // 독립 typed Session은 자체 Gump 유형을 유지한다.
     } finally { o.dispose(); }
     assert.equal(s.gameAux.freeTechnologyType, 180); assert.equal(s.gameAux.fenceMarkerType, 177); returned(gameplayGlobals, o.playerRecords, s);
 });

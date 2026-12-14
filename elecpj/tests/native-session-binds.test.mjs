@@ -86,6 +86,19 @@ test('Native Session의 세 비행체 역할은 같은 장기 게임 전역을 �
     } finally { s.o.dispose(); s.storage.dispose(); }
 });
 
+test('Native Session의 Gump 유형은 같은 표면 저장소를 양방향으로 사용한다', () => {
+    const s = scene();
+    try {
+        assert.equal(s.o.contentFinder, s.o.gameplayGlobals.finder); // 내용물 유형은 별도 finder 소유자다.
+        s.storage.containedGumpType = 0x12345678;
+        assert.equal(s.o.contentGumpType, 0x12345678); // 기존 Session의 통지·해제 소비자가 표면의 현재 DWORD를 읽는다.
+        s.o.contentGumpType = 0x87654321;
+        assert.equal(s.storage.containedGumpType, 0x87654321); // Session 쓰기도 같은 장기 물리에 도달한다.
+        s.storage.containedUiEvent = 0x02000040;
+        assert.equal(s.o.contentUnpopEvent, 0x02000039); // Session의 별도 이벤트는 표면 이벤트와 합치지 않는다.
+    } finally { s.o.dispose(); s.storage.dispose(); }
+});
+
 test('Native 주문 spawns는 장기 현재 값을 빌린다', () => {
     const s = scene();
     try {

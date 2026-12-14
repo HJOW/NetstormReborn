@@ -429,6 +429,9 @@ export class RawCampaignSessionOwners {
             if (this.world.storage.usesNativeTransmissionDevices()) {
                 // Native는 같은 현재 TYPE을 생산·공격과 공유하고 독립 typed 경로는 기존 지역 값을 유지한다.
                 for (const name of NATIVE_FLYER_ROLES) Object.defineProperty(this, name, { enumerable: true, get: () => aux[name], set: (value) => { aux[name] = value; } });
+                // Native 내용물 통지와 해제는 표면 저장소의 같은 Gump TYPE DWORD를 읽고 쓴다.
+                const storage = this.world.storage;
+                Object.defineProperty(this, 'contentGumpType', { enumerable: true, get: () => storage.containedGumpType, set: (value) => { storage.containedGumpType = value; } });
             }
             this.state = new RawCampaignSessionState(this);
             // Residence 잔여 프레임도 World/Contents/Login과 같은005c85d4 복구 상자를 통지 뒤에 조회한다.
