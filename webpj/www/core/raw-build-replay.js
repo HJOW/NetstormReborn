@@ -1,5 +1,5 @@
 // RawBuildReplay의 200행 실제 물리·한 프레임 실행/라벨 조회·통지를 옮긴다(225553df, WB04-E601).
-// 사용: 호출자가 현재 상태/playing 상자·패킷과 실제 hooks를 준다. FILE 판독 어댑터는 후속 Client 설치 구간이다.
+// 사용: 호출자가 FILE 바이트와 상태를 판독한 뒤 현재 playing 상자·패킷과 실제 hooks로 프레임을 실행한다. 파일 선택·Client 설치는 후속 구간이다.
 
 // 원문 고정 행 수·행 크기와 C++ 상태의 실제 이벤트/시각·인덱스/개수 크기다.
 export const BUILD_REPLAY_EVENT_LIMIT = 200;
@@ -47,6 +47,130 @@ export class BuildReplayState {
     get previousTime() { return this.#view.getFloat64(EVENTS_BYTES, true); } set previousTime(value) { this.#view.setFloat64(EVENTS_BYTES, value, true); }
     get current() { return this.#view.getUint32(EVENTS_BYTES + 8, true); } set current(value) { this.#view.setUint32(EVENTS_BYTES + 8, value, true); }
     get count() { return this.#view.getUint32(EVENTS_BYTES + 12, true); } set count(value) { this.#view.setUint32(EVENTS_BYTES + 12, value, true); }
+}
+
+// C 런타임의 공백은 ASCII 여섯 문자이며 기록 이름의 바이트 판독에도 사용한다.
+function replaySpace(code) { return code === 32 || (code >= 9 && code <= 13); }
+
+// 양의 유리수를 지정된 이진 자리에서 짝수 우선으로 반올림한다.
+function replayRoundRatio(numerator, denominator, shift) {
+    if (shift >= 0) numerator <<= BigInt(shift); else denominator <<= BigInt(-shift);
+    const quotient = numerator / denominator, remainder = numerator % denominator, twice = remainder * 2n;
+    return quotient + (twice > denominator || (twice === denominator && (quotient & 1n) !== 0n) ? 1n : 0n);
+}
+
+// 정확한 양의 유리수를 IEEE 단정도 비트로 반올림한다. double 중간 반올림을 거치지 않는다.
+function replayFloatBits(numerator, denominator, negative) {
+    const sign = negative ? 0x80000000 : 0;
+    if (numerator === 0n) return sign >>> 0;
+    let exponent = numerator.toString(2).length - denominator.toString(2).length;
+    if (exponent >= 0 ? numerator < (denominator << BigInt(exponent)) : (numerator << BigInt(-exponent)) < denominator) exponent -= 1;
+    if (exponent > 127) return (sign | 0x7f800000) >>> 0;
+    if (exponent < -126) {
+        const mantissa = replayRoundRatio(numerator, denominator, 149);
+        return (sign | Number(mantissa)) >>> 0;
+    }
+    let mantissa = replayRoundRatio(numerator, denominator, 23 - exponent);
+    if (mantissa === 0x1000000n) { mantissa >>= 1n; exponent += 1; }
+    if (exponent > 127) return (sign | 0x7f800000) >>> 0;
+    return (sign | ((exponent + 127) << 23) | (Number(mantissa) & 0x7fffff)) >>> 0;
+}
+
+// 숫자 토큰을 정확한 유리수로 변환한 뒤 원문 float의 비트를 계산한다.
+function replayNumericFloatBits(token) {
+    const negative = token.startsWith('-'), unsigned = token.replace(/^[+-]/u, '');
+    if (/^inf/iu.test(unsigned)) return negative ? 0xff800000 : 0x7f800000;
+    if (/^nan/iu.test(unsigned)) return negative ? 0xffffffff : 0x7fffffff;
+    const hex = /^0x([0-9a-f]*)(?:\.([0-9a-f]*))?(?:p([+-]?\d+))?$/iu.exec(unsigned);
+    if (hex) {
+        const digits = (hex[1] + (hex[2] || '')).replace(/^0+/u, '') || '0';
+        const exponent = Number(hex[3] || 0) - 4 * (hex[2] || '').length;
+        if (digits === '0') return negative ? 0x80000000 : 0;
+        if (exponent + 4 * digits.length > 132) return negative ? 0xff800000 : 0x7f800000;
+        if (exponent + 4 * digits.length < -150) return negative ? 0x80000000 : 0;
+        const value = BigInt('0x' + digits);
+        return replayFloatBits(exponent >= 0 ? value << BigInt(exponent) : value, exponent < 0 ? 1n << BigInt(-exponent) : 1n, negative);
+    }
+    const parts = /^(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/iu.exec(unsigned);
+    const digits = (parts[1] + (parts[2] || '')).replace(/^0+/u, '') || '0';
+    const exponent = Number(parts[3] || 0) - (parts[2] || '').length;
+    if (digits === '0') return negative ? 0x80000000 : 0;
+    if (exponent + digits.length > 39) return negative ? 0xff800000 : 0x7f800000;
+    if (exponent + digits.length < -45) return negative ? 0x80000000 : 0;
+    const value = BigInt(digits);
+    return replayFloatBits(exponent >= 0 ? value * 10n ** BigInt(exponent) : value, exponent < 0 ? 10n ** BigInt(-exponent) : 1n, negative);
+}
+
+// 기록 FILE의 현재 커서를 소유하며 scanf의 필드별 부분 쓰기를 유지한다.
+class BuildReplayScanner {
+    // bytes는 호출자가 소유한 원래 FILE 바이트이며 position은 다음 판독 위치다.
+    constructor(bytes) {
+        this.bytes = bytes; this.position = 0; this.text = '';
+        // 전체 파일을 매 숫자마다 다시 변환하지 않도록 원시 바이트를 한 번만 보관한다.
+        for (let at = 0; at < bytes.length; at += 8192) this.text += String.fromCharCode(...bytes.subarray(at, at + 8192));
+    }
+    // 공백 서식과 숫자 변환 앞에서 현재 ASCII 공백을 소비한다.
+    space() { while (this.position < this.bytes.length && replaySpace(this.bytes[this.position])) this.position += 1; }
+    // 지정한 리터럴을 순서대로 소비하며 처음 다른 바이트에서 멈춘다.
+    literal(text) {
+        for (const char of text) { if (this.bytes[this.position] !== char.charCodeAt(0)) return false; this.position += 1; }
+        return true;
+    }
+    // 나머지 원시 바이트를 한 바이트 문자로 읽어 숫자 토큰을 판별한다.
+    tail() { return this.text.slice(this.position); }
+    // scanf %d의 부호 있는 32비트 결과를 같은 필드에 쓴다.
+    integer(event, field) {
+        this.space(); const match = /^[+-]?\d+/u.exec(this.tail()); if (!match) return false;
+        this.position += match[0].length;
+        let value = BigInt(match[0]); // CRT의 64비트 변환이 넘치면 먼저 signed64 한계로 포화한다.
+        if (value > 0x7fffffffffffffffn) value = 0x7fffffffffffffffn;
+        if (value < -0x8000000000000000n) value = -0x8000000000000000n;
+        event[field] = Number(BigInt.asIntN(32, value)); return true;
+    }
+    // scanf %f의 decimal·hex·무한대·NaN을 원문 단정도 필드에 쓴다.
+    float(event, offset) {
+        this.space(); const tail = this.tail();
+        const match = /^[+-]?(?:(?:inf(?:inity)?)|(?:nan(?:\([a-z0-9_]*\))?)|(?:0x(?:[0-9a-f]+(?:\.[0-9a-f]*)?|\.[0-9a-f]+)(?:p[+-]?\d+)?)|(?:(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?))/iu.exec(tail);
+        if (!match) return false;
+        const token = match[0], following = tail[token.length];
+        // CRT는 시작한 지수를 완성하지 못하면 해당 숫자 변환 전체를 실패한다.
+        if (((following === 'e' || following === 'E') && !/^[-+]?0x/iu.test(token)) || ((following === 'p' || following === 'P') && /^[-+]?0x/iu.test(token))) return false;
+        if (/^[+-]?nan$/iu.test(token) && following === '(') return false; // 닫히지 않은 NaN payload도 전체 변환 실패다.
+        this.position += token.length;
+        new DataView(event.raw.buffer, event.raw.byteOffset, event.raw.byteLength).setUint32(offset, replayNumericFloatBits(token), true); return true;
+    }
+    // 한 행의 이름과 다섯 필드를 C++ 판독 순서대로 쓴다. EOF는 -1이다.
+    event(event) {
+        this.space(); if (this.position >= this.bytes.length) return -1;
+        let size = 0;
+        while (size < 19 && this.position < this.bytes.length && !replaySpace(this.bytes[this.position])) { event.name[size] = this.bytes[this.position]; size += 1; this.position += 1; }
+        event.name[size] = 0;
+        if (this.position < this.bytes.length && !replaySpace(this.bytes[this.position])) throw new RangeError('건설 재생 이름의 원문20BYTE 범위 초과');
+        this.space(); if (!this.literal('(') || !this.float(event, 20) || !this.literal(',') || !this.float(event, 24) || !this.literal(')')) return 1;
+        this.space(); if (!this.literal('canon=') || !this.integer(event, 'argument')) return 1;
+        this.space(); if (!this.literal('rotation=') || !this.integer(event, 'rotation')) return 1;
+        this.space(); if (!this.literal('delta=') || !this.float(event, 36)) return 1;
+        this.space(); return 6;
+    }
+}
+
+// 4955b0: 기록의 완전한 행만 세고 부분 행에 이미 쓴 바이트와 실패 접두를 보존한다.
+// 사용: readBuildReplay(bytes, state, { now, assertion }); 200행 이후 진단과 실제 EOF도 처리한다.
+export function readBuildReplay(bytes, state, hooks) {
+    if (!(bytes instanceof Uint8Array) || !(state instanceof BuildReplayState)) throw new TypeError('건설 기록의 FILE 바이트와 실제 상태 필요');
+    const scanner = new BuildReplayScanner(bytes); let count = 0;
+    // 완전한 행만 누적하고 한도 도달 시 진단 후 EOF를 한 번 더 확인한다.
+    for (;;) {
+        if (count >= BUILD_REPLAY_EVENT_LIMIT) {
+            need(hooks.assertion)('i < NUM_EVENTS', '.\\Recorder.cpp', 0x69);
+            const overflow = new BuildReplayEvent(new Uint8Array(BUILD_REPLAY_EVENT_BYTES));
+            if (scanner.event(overflow) !== -1) throw new RangeError('건설 기록의 원문200행 밖 부분 scanf 쓰기');
+            break;
+        }
+        if (scanner.event(state.events[count]) !== 6) break;
+        count += 1;
+    }
+    state.current = 0; state.count = count; state.previousTime = need(hooks.now)();
 }
 
 // count 이후라도 같은200행 물리는 조회하고, 실제 배열 밖 주소만 거부한다.
