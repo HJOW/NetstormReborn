@@ -139,6 +139,19 @@ public sealed class CaptureAndScriptTests
         Assert.Throws<ArgumentException>(() => repeated.BeforeInput(1));
     }
 
+    /// <summary>enter·return은 가상 키가 아니라 문자 Enter(13) 사건으로 큐에 들어간다.</summary>
+    /// <remarks>2026-12-14 R6-G5a2에서 채팅 입력줄 열림 중 UI 전달의 실제 창 확인용으로 추가했다. 원문 채팅 입력줄 열기는 문자 Enter만 소비한다.</remarks>
+    [Fact]
+    public void RunnerPushesEnterCharEvent()
+    {
+        var input = new InputQueue();
+        var runner = new UiScriptRunner(UiScript.Parse(["1\tkey\tenter", "1\tkeyup\tenter", "1\tkey\treturn"]), input, new Screen(8, 8));
+        runner.BeforeInput(1);
+        Assert.Equal(
+            [new InputEvent(13, 0, 0), new InputEvent(13 | InputCode.Release, 0, 0), new InputEvent(13, 0, 0)],
+            Drain(input));
+    }
+
     /// <summary>좌표 클릭은 누름·뗌 두 사건을, right는 오른쪽 버튼 두 사건을, down은 누름만, up은 뗌만 넣고 폴링 포인터를 같은 위치로 맞춘다.</summary>
     [Fact]
     public void RunnerPushesPointerEvents()

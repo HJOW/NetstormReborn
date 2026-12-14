@@ -249,6 +249,9 @@ public sealed class UiScriptRunner
         }
         uint modifiers = 0;
         string name = step.Argument;
+        // Enter는 가상 키가 아니라 문자 사건(13)으로 그대로 넣는다. 원문 채팅 입력줄 열기는 문자 Enter만 소비한다.
+        // 2026-12-14 R6-G5a2에서 채팅 입력줄 열림 중 UI 전달의 실제 창 확인용으로 추가했다.
+        if (name is "enter" or "return") { _input.Push(13u | release, 0, 0); return; }
         // 수정키를 순서와 무관하게 읽되 중복 입력은 거부한다.
         while (name.StartsWith("shift+", StringComparison.Ordinal) || name.StartsWith("ctrl+", StringComparison.Ordinal))
         {
