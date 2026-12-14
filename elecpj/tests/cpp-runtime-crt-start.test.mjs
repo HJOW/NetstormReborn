@@ -173,9 +173,9 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                         if(Object.hasOwn(wanted,'ownerValues')){ // 실제 별도 저장소의 여덟 값과 미연결 기록 TYPE을 분리한다.
                             const native=wanted.ownerValues, actual=readCppComparableClientOwners(app._clientGameplay,app._surfaceStorage), indices=[0,1,2,3,4,6,7,8];
                             assert.equal(native.length,9); assert.equal(actual.length,8);
-                            assert.equal(native[5],49); assert.equal(app._clientGameplay.gameAux().buildReplayProcessType,undefined); // 이 실행은 건설 기록 재생 경로를 구현하거나 실행하지 않았다.
+                            assert.equal(app._clientGameplay.gameAux().buildReplayProcessType,native[5]); // 현재 TYPE을 비교하며 재생 경로 실행 여부는 별도로 남긴다.
                             for(const [position,index] of indices.entries()) if(native[index]!==actual[position]) ownerDifferences.push({role:client.role,label,frame,index,expected:native[index],actual:actual[position]}); // 대응하는 여덟 원소를 각각 보존한다.
-                            ownerObservations.push({role:client.role,label,frame,unimplementedBuildReplayType:native[5]});
+                            ownerObservations.push({role:client.role,label,frame,buildReplayType:native[5]});
                             assert.deepEqual(readCppComparableClientOwners(app._clientGameplay,app._surfaceStorage),actual); assertBoundary(app,tape,rows[at+1]);
                         }
                         assert.deepEqual(differences.filter(value=>value.name!=='spPools'&&value.name!=='gameAux'&&!arrayNames.includes(value.name)&&!wireNames.includes(value.name)),[],client.role+' '+label+' 장기 지형/SP 메타데이터');

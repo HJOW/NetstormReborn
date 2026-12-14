@@ -27,6 +27,16 @@ const ORIGINAL_EXE = path.join(REPO_ROOT, 'originals', 'Netstorm.exe');
 // 원본 10.78 실행 파일의 SHA-256 이다(현재 저장소 보호 원본). 다른 판본으로 대조하지 않도록 확인한다. (2026-11-05 WB04-C2)
 const ORIGINAL_EXE_SHA256 = 'a305414cfe0b94494bb32fef2b359e920e9daba225e0821b76aea1f9f8e7d236';
 
+// 건설 기록 TYPE은 Client 수명 동안 유지하며 각 Client가 따로 소유한다.
+test('GameAuxState: 건설 기록 TYPE의 보호 PE 값과 장기 수명', () => {
+    const aux = new GameAuxState(), other = new GameAuxState();
+    assert.equal(aux.buildReplayProcessType, 49);
+    if (fs.existsSync(ORIGINAL_EXE)) { const bytes = fs.readFileSync(ORIGINAL_EXE); assert.equal(sha256(bytes), ORIGINAL_EXE_SHA256); assert.equal(peReader(bytes)(0x00541134, 4).bytes.readUInt32LE(0), 49); }
+    aux.buildReplayProcessType = 51; aux.resetForGeneralWorld();
+    assert.equal(aux.buildReplayProcessType, 51); assert.equal(other.buildReplayProcessType, 49);
+    assert.throws(() => { aux.buildReplayProcessType = -1; }, RangeError);
+});
+
 // 원격 수입 생성자 헤더는 보호 PE 초기값과 같고 월드 준비 뒤에도 같은 Client에 남는다.
 test('GameAuxState: 원격 수입 헤더의 PE 값과 독립 장기 수명', () => {
     const aux = new GameAuxState(), other = new GameAuxState(), header = aux.contentIncomeHeader;
@@ -230,8 +240,8 @@ test('GameAuxState: 초기값이 원본10.78 PE 의 .data/BSS 와 같다', (t) =
         if (value !== aux.manoSpellTypes[index]) mismatches.push(`주문@${address.toString(16)}: ${value} ≠ ${aux.manoSpellTypes[index]}`);
     }
     assert.deepEqual(mismatches, []);
-    // 애시드의 비행체·풍선 역할까지 각 초기값을 위에서 실제 PE와 대조한다.
-    assert.deepEqual([GAME_AUX_FIELDS.length, WORLD_DECORATION_FIELDS.length], [106, 4]);
+    // 건설 재생 TYPE을 포함한 각 초기값을 위에서 실제 PE와 대조한다.
+    assert.deepEqual([GAME_AUX_FIELDS.length, WORLD_DECORATION_FIELDS.length], [107, 4]);
 });
 
 // 전투 종료 대기 BYTE는 일반 월드 초기화로 지우지 않으며 원본 폭만 허용한다.

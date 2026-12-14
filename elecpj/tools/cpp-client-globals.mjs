@@ -4,8 +4,8 @@ import { ScrambledSpStore } from '../../webpj/www/core/sp-store.js';
 import { GAME_AUX_FIELDS } from '../../webpj/www/core/game-aux-state.js';
 import { RawSurfaceStorage } from '../../webpj/www/core/raw-surface-storage.js';
 
-// C++ GameAux와 소유자가 다른 세 필드는 같은 객체의 값으로 추정하지 않는다.
-export const CPP_GAME_AUX_FIELDS = Object.freeze(GAME_AUX_FIELDS.filter(field => !['gumpFormType', 'contentFormType', 'contentUnpopEvent'].includes(field.name)));
+// 기존 관측의 GameAux 행은 고정 폭이다. 세 별도 소유자와 별도 ownerValues로 수집한 재생 TYPE은 이 행에서 제외한다.
+export const CPP_GAME_AUX_FIELDS = Object.freeze(GAME_AUX_FIELDS.filter(field => !['gumpFormType', 'contentFormType', 'contentUnpopEvent', 'buildReplayProcessType'].includes(field.name)));
 
 // 행별 값 수와 원문 정수 범위다. NULL 캐시는 terrainVariants의 별도 길이 규칙으로 검사한다.
 const SCHEMA = Object.freeze([
@@ -75,7 +75,7 @@ function gameAuxBits(aux, field) {
     return String(value >>> 0);
 }
 
-// 실제 표면·finder·진단·수입 헤더의 여덟 대응 값을 읽는다. 미연결 건설 기록 TYPE은 만들지 않는다.
+// 실제 표면·finder·진단·수입 헤더의 여덟 대응 값을 읽는다. 건설 기록 TYPE은 별도 비교한다.
 export function readCppComparableClientOwners(gameplay, storage) {
     if (!(gameplay instanceof ClientGameplayGlobals) || !(storage instanceof RawSurfaceStorage) || gameplay.gameAux() !== storage.gameAux) throw new TypeError('Client 별도 소유자의 같은 실제 전역 필요');
     const income=gameplay.gameAux().contentIncomeHeader;

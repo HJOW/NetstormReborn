@@ -114,6 +114,7 @@ export const GAME_AUX_FIELDS = Object.freeze([
     ['fenceMarkerType', 0x005411c0, 'u32', 90, 'fencemark', '배리어의 현재 내부 표식 TYPE'],
     ['fenceShieldType', 0x00541300, 'u32', 170, 'fenceShield', '현재 배리어 포스 필드 TYPE'],
     ['sunAviaryProcessType', 0x005410f0, 'u32', 32, 'sunAviaryProcessType', '훨리베이스의 현재 프로세스 TYPE'],
+    ['buildReplayProcessType', 0x00541134, 'u32', 49, null, '건설 기록 재생 프로세스의 현재 TYPE'],
     ['windAviaryProcessType', 0x0054115c, 'u32', 59, 'windAviaryProcessType', '데빌메이커의 현재 프로세스 TYPE'],
     ['rainAviaryProcessType', 0x00541160, 'u32', 60, 'rainAviaryProcessType', '맨 오 워 메이커의 현재 프로세스 TYPE'],
     ['emptyGeyserType', 0x005411a8, 'u32', 84, 'emptyGeyser', '고갈된 간헐천의 현재 TYPE'],
