@@ -94,4 +94,18 @@ public sealed class MenuGumpInputTests
     {
         var s = new MenuInputScene(); s.View.Begin(); s.Ui.Control.Controls.AddText("A"u8, 77); s.View.Attach(); s.Hooks.Sound = null; Assert.Throws<ArgumentException>(() => s.Click()); Assert.Single(s.Commands); Assert.Equal(0, s.Ui.Menu.Node.Selection); Assert.NotEqual(0U, s.Ui.Menu.Node.Items[0].Flags & 8); s.Ui.Menu.Node.Items[0].Flags = 0x20; s.Ui.Menu.Node.Items[0].ChildId = 1000; Assert.Throws<InvalidOperationException>(() => s.Input.Close(40, true)); Assert.Equal(0U, s.Ui.Menu.Node.Items[0].Flags & 8); s.Ui.Menu.Node.Items[0].Flags = 0; s.Ui.Menu.Node.ItemCount = 41; Assert.Throws<ArgumentOutOfRangeException>(() => s.Input.Close(40, true));
     }
+    /// <summary>팝업 항목 안쪽 클릭은 사제 건설 명령을 실제 명령 큐에 전달한다.</summary>
+    /// <remarks>2026-12-14 2.171에서 R6-G5b2b1 메뉴 항목 클릭 전달을 고정하려고 추가했다. 근거: 격리 실제 창 dn-probe-build의 3단 클릭(875,403→940,403→917,405)에서 마지막 446행이 명령 0x02000060 인자 8075929((123&lt;&lt;16)|15001)를 발사해 사원을 배치한 관측이다.</remarks>
+    [Fact]
+    public void PopupBuildRowClickInsideBoundsFiresPriestBuildCommand()
+    {
+        var s = new MenuInputScene(); s.View.Begin(); s.Ui.Control.Controls.AddText("Build"u8, 0x02000060, 8075929); s.View.Attach(); uint id = s.Ui.Menu.Node.Id; s.Motion(3, 4); Assert.Equal(0, s.Ui.Menu.Node.Selection); Assert.Equal(40U, s.Click()); Assert.Equal((0x02000060U, id, 8075929U), Assert.Single(s.Commands));
+    }
+    /// <summary>팝업 제목 영역 클릭은 항목 선택 없이 소비되며 명령을 발사하지 않는다.</summary>
+    /// <remarks>2026-12-14 2.171에서 R6-G5b2b1 클릭 빗나감 원인을 고정하려고 추가했다. 근거: 격리 실제 창의 제목 영역(y~341) 클릭이 노드 원점(y395) 위라 국부 Y가 음수가 되어 선택 없이 소비된 관측이다.</remarks>
+    [Fact]
+    public void PopupTitleAreaClickMissesAndFiresNothing()
+    {
+        var s = new MenuInputScene(); s.View.Begin(); s.Ui.Control.Controls.AddText("Build"u8, 0x02000060, 8075929); s.View.Attach(); s.Motion(3, 2); Assert.Equal(-1, s.Ui.Menu.Node.Selection); Assert.Equal(0U, s.Click(3, 2)); Assert.Empty(s.Commands);
+    }
 }
