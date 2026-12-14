@@ -1,0 +1,180 @@
+// 격리한 캠페인1-1에서 실제 합법 위치의 제단 기록을 Ctrl+F7로 재생해 완공을 확인한다.
+// 사용: node elecpj/tools/smoke-build-replay-complete.mjs 새결과폴더. AGENTS 창 실행 규칙 대상이다.
+/* global window */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+import { completedReplayDais } from './build-replay-completion.mjs';
+
+// 실제 Electron과 제품 저장소, 이 실행만의 신규 결과·사용자 경로다.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(path.join(root, 'package.json'));
+const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright');
+const { OptionsFileStore } = require('./main/options-file-store.js');
+const output = path.resolve(process.argv[2] || path.join(root, 'out', 'build-replay-complete-' + Date.now()));
+if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
+fs.mkdirSync(output, { recursive: true });
+const user = path.join(output, 'UserData'), directory = path.join(user, 'Captures', 'BuildRecords', 'd');
+const report = { errors: [], external: [], stages: [] }; let application, page;
+
+// 고정 프레임을 원래 제품 루프에서 진행한다. 시각·성공 상태를 직접 쓰지 않는다.
+async function frames(count = 1) { await page.evaluate(value => window.netstorm.stepFixedFrames(value), count); }
+
+// 현재 메인/브리핑 대화창의 실제 단추를 클릭한다.
+async function clickLabel(label) {
+    const point = await page.evaluate(text => {
+        const app = window.netstorm, point = app._mainMenu.controlPoint(text), rect = app.canvas.getBoundingClientRect();
+        if (!point) throw new Error('실제 단추 없음: ' + text);
+        return { x: rect.left + point.x * rect.width / app._layout.logicalWidth, y: rect.top + point.y * rect.height / app._layout.logicalHeight };
+    }, label);
+    await page.mouse.click(point.x, point.y); await frames(4);
+}
+
+// 현재 사제 팝업의 표시 문자열과 실제 하위 메뉴 번호를 읽는다.
+async function menuRows(token) {
+    return page.evaluate(token => {
+        const app = window.netstorm, root = app._clientGump, node = root.node(token), fragments = app._clientChatWindows.uiOwner.text.styleState().fragments;
+        return node.items.slice(0, node.itemCount).map(item => {
+            let text = '';
+            // 현재 스타일 조각의 원래 연결 순서대로 글자만 읽는다.
+            for (let head = item.styled; head;) { const fragment = fragments.get(head); text += String.fromCharCode(...fragment.text).split('\0')[0]; head = fragment.next; }
+            return { text, flags: item.flags, childId: item.childId };
+        });
+    }, token);
+}
+
+// 보고된 실제 메뉴 행을 클릭하며 건설 명령을 직접 호출하지 않는다.
+async function clickMenuRow(token, index) {
+    const point = await page.evaluate(({ token, index }) => {
+        const app = window.netstorm, root = app._clientGump, node = root.node(token), bounds = root.collection().bounds(token), rect = app.canvas.getBoundingClientRect();
+        if (!node.items[index]) throw new Error('실제 메뉴 행 없음');
+        return { child: node.items[index].childId ? root.createState().entries[node.items[index].childId] : 0, x: rect.left + (bounds.left + 20) * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[index] + node.heights[index] / 2) * rect.height / app._layout.logicalHeight };
+    }, { token, index });
+    await page.mouse.move(point.x, point.y); await page.mouse.click(point.x, point.y); await frames(12); return point.child;
+}
+
+// 같은 현재 Session에서 대상 종류의 실체·체력·건설 상태와 자원만 복사한다.
+async function buildingState(type) {
+    return page.evaluate(type => {
+        const app = window.netstorm, session = app._campaignWorld.session(), core = session.core(), owner = app._clientGameplay.player.battleOwner;
+        const records = session.playerRecords(), players = new DataView(records.buffer, records.byteOffset, records.byteLength);
+        const priest = session.findPriestParticipation(owner);
+        return { frame: app._gameClock.time().number, owner, sp: session.sp(owner), playing: app._clientTrace.buildReplay.playing, selected: app._clientGameplay.selection.selected, builderBusy: Boolean(priest && core.processes.findEvent(priest, 0x25d)), registered: [0x8c, 0x90, 0x94, 0x98].map(offset => players.getUint32(owner * 180 + offset, true)), objects: session.world().objects().filter(({ object }) => object.type === type && object.owner === owner).map(({ sid, object }) => {
+            const raw = core.pool.slot(sid), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+            return { sid, type: object.type, x: object.x, y: object.y, state: raw[11], flags: raw[40], vtable: view.getUint32(0, true), hp: view.getUint32(26, true), maximum: session.hitPoints().maxHitPoints(sid), typeHp: session.hitPoints().typeHitPoints(object.type), hasHitPoints: session.hitPoints().hasHitPoints(sid) };
+        }) };
+    }, type);
+}
+
+try {
+    const store = new OptionsFileStore(user);
+    store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
+    application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    page = await application.firstWindow(); page.setDefaultTimeout(120000);
+    page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
+    page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
+    page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
+    await page.goto('netstorm-app://game/index.html?fixed=25&mute&lang=en&aspect=4:3'); await enterMainMenu(page);
+    await page.evaluate(async () => { await window.netstorm._prepareCampaignAudio(); await window.netstorm.stepFixedFrames(1); window.netstorm._beginCampaignFromDialog('TheWarBegins'); });
+    let briefing = false;
+    // 실제 브리핑까지만 진행하며 미션 성공이나 다음 단계는 강제하지 않는다.
+    for (let index = 0; index < 1200; index++) {
+        await frames(); briefing = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.some(button => button.label === 'Play Mission') ?? false);
+        if (briefing) break;
+    }
+    assert.equal(briefing, true); await clickLabel('Play Mission'); await frames(10);
+    const priest = await page.evaluate(() => {
+        const app = window.netstorm, session = app._campaignWorld.session(), owner = app._clientGameplay.player.battleOwner, sid = session.findPriestParticipation(owner), world = app._campaignWorld, bounds = world.mapView(), rect = app.canvas.getBoundingClientRect();
+        // 원래 Pick이 자기 사제를 반환하는 실제 그림 내부만 고른다.
+        for (let y = bounds.top; y < bounds.bottom; y += 3) for (let x = bounds.left; x < bounds.right; x += 3) if (world.pick(x, y, 0) === sid) return { sid, x: rect.left + x * rect.width / app._layout.logicalWidth, y: rect.top + y * rect.height / app._layout.logicalHeight };
+        throw new Error('실제 사제 화면점 없음');
+    });
+    await page.mouse.click(priest.x, priest.y, { button: 'right' }); await frames(8);
+    let menu = await page.evaluate(sid => {
+        const root = window.netstorm._clientGump;
+        // 현재 사제의 보이는 원래 객체 메뉴만 선택한다.
+        for (let token = root.root().child; token; token = root.node(token).next) { const node = root.node(token); if (node.command === 26 && node.object === sid && !(node.flags & 0x10000)) return token; }
+        return 0;
+    }, priest.sid);
+    assert.ok(menu); let rows = await menuRows(menu); report.stages.push({ name: 'priest-menu', rows });
+    let index = rows.findIndex(row => row.text === 'Construct'); assert.ok(index >= 0); menu = await clickMenuRow(menu, index);
+    rows = await menuRows(menu); report.stages.push({ name: 'construct-menu', rows });
+    index = rows.findIndex(row => row.text.includes('Altar')); assert.ok(index >= 0 && !(rows[index].flags & 0x200));
+    await clickMenuRow(menu, index);
+    let plan = null; const candidates = [[400, 550], [380, 530], [420, 550], [400, 520], [420, 320], [460, 360], [600, 320], [650, 360], [540, 420], [500, 420], [560, 400], [480, 440]];
+    // 좁은 섬에서 고정 후보가 막히면 같은 실제 화면의 안쪽 격자를 추가로 조사한다.
+    for (let y = 280; y <= 640; y += 20) for (let x = 300; x <= 820; x += 24) candidates.push([x, y]);
+    report.probes = [];
+    // 실제 포인터가 합법이라고 판정한 자기 섬의 위치를 기록 입력으로 사용한다.
+    for (const [x, y] of candidates) {
+        await page.mouse.move(x, y); await frames(3);
+        const probe = await page.evaluate(() => {
+            const app = window.netstorm, session = app._campaignWorld.session(), drop = session.cursorDropSettings();
+            const placement = session.cursor().placement;
+            return { x: drop.x, y: drop.y, type: drop.type, preview: drop.preview, legal: drop.legal, gump: drop.legalGump, description: placement.descriptionAllowed, space: placement.placementAllowed, source: placement.sourceAllowed, argument: drop.argument, direction: drop.direction, name: session.core().types[drop.type].name, cost: session.hitPoints().typeCostUnits(drop.type) };
+        });
+        report.probes.push({ mouse: [x, y], ...probe });
+        if (probe.preview && probe.legal && !probe.gump) plan = probe;
+        if (plan) break;
+    }
+    report.context = await page.evaluate(() => {
+        const app = window.netstorm, session = app._campaignWorld.session(), type = session.core().types[session.cursorDropSettings().type], placement = app._clientConstruction.placement(), state = placement.state();
+        return { type: { name: type.name, footX: type.footX, footY: type.footY, flags1: type.flags1, flags2: type.flags2 }, owner: app._clientGameplay.player.battleOwner, mission: app._clientGameplay.world.missionPost, islands: Array.from(app._surfaceStorage.islands.subarray(0, 68)), regions: placement.regions().slice(0, 4), state: { placement: state.placement, permission: state.permission, anchor: state.anchor, relations: state.relations }, cursor: session.cursor().lifecycle };
+    });
+    assert.ok(plan); assert.equal(plan.type, 165); report.plan = plan;
+    await page.screenshot({ path: path.join(output, 'legal-preview.png') });
+    await page.keyboard.press('Escape'); await frames(4);
+    assert.equal(await page.evaluate(() => window.netstorm._campaignWorld.session().cursorDropSettings().preview), 0);
+    report.before = await buildingState(plan.type);
+    const record = `${plan.name} (${plan.x}, ${plan.y}) canon=${plan.argument | 0} rotation=${plan.direction | 0} delta=0\r\nRLbuilding (0, 0) canon=-1 rotation=-1 delta=1\r\n`;
+    fs.mkdirSync(directory, { recursive: true }); fs.writeFileSync(path.join(directory, '0.rec'), record, { flag: 'wx' });
+    report.record = { text: record, sha256: createHash('sha256').update(record).digest('hex') };
+    await page.evaluate(() => {
+        const app = window.netstorm, session = app._campaignWorld.session(), send = session.sendLocalPacket;
+        app._clientGameplay.writeDebugWord(0x55a484, 1); window.replayPackets = [];
+        session.sendLocalPacket = function (target, packet) { if (packet[1] === 0x3e) window.replayPackets.push({ target, bytes: [...packet] }); return send.call(this, target, packet); };
+    });
+    await page.keyboard.down('Control'); await page.keyboard.press('F7'); await page.keyboard.up('Control');
+    const previous = new Set(report.before.objects.map(object => object.sid)); let finished = null, signature = '';
+    report.timeline = [];
+    // 제단의 비활성 HP는0이므로 실제 VT·Player 등록과 미완성 표식 해제로 완성을 확인한다.
+    for (let frame = 0; frame < 2400; frame += 4) {
+        await frames(4); const current = await buildingState(plan.type), built = completedReplayDais(previous, current);
+        const next = JSON.stringify({ busy: current.builderBusy, playing: current.playing, objects: current.objects });
+        if (next !== signature) { report.timeline.push(current); signature = next; }
+        if (built && current.playing === 0) { finished = { ...current, built }; break; }
+    }
+    report.after = finished ?? await buildingState(plan.type);
+    report.packets = await page.evaluate(() => window.replayPackets);
+    fs.writeFileSync(path.join(output, 'after.session.tsv'), await page.evaluate(() => window.netstorm.sessionDump()), 'utf8');
+    await page.screenshot({ path: path.join(output, 'completed.png') });
+    assert.ok(finished, '기록 재생의 실제 건물 완공');
+    const started = report.timeline.flatMap(value => value.objects).find(object => object.sid === finished.built.sid && (object.flags & 1) && object.maximum > 0);
+    assert.ok(started, '실제 미완성 제단에서 시작한 건설'); assert.equal(started.hp, 0);
+    assert.equal(finished.built.hp, started.maximum, '건설 중 최대HP에 도달한 뒤 비활성 제단으로 완성');
+    report.construction = { initial: started, final: finished.built };
+    assert.equal(report.packets.length, 1); assert.equal(report.packets[0].target, 9);
+    assert.equal(finished.built.x, plan.x); assert.equal(finished.built.y, plan.y);
+    assert.equal(finished.built.vtable, 0x00507950); assert.equal(finished.built.hasHitPoints, false); assert.equal(finished.built.maximum, 0);
+    assert.equal(finished.selected, finished.built.sid, '기록 라벨의 실제 건물 선택');
+    report.costDelta = report.before.sp - finished.sp; // 재생의 실제 차감과 UI 단가의 동일성은 C++ 같은 기록 대조에서 따로 판정한다.
+    assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
+} catch (error) {
+    report.failure = error.stack ?? String(error); process.exitCode = 1;
+    if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
+    if (page && !page.isClosed()) {
+        const dump = await page.evaluate(() => window.netstorm?.sessionDump()).catch(() => null);
+        if (dump) fs.writeFileSync(path.join(output, 'failure.session.tsv'), dump, 'utf8');
+    }
+} finally {
+    if (application) {
+        const child = application.process(); await application.close(); report.exit = { code: child.exitCode, signal: child.signalCode };
+        if (report.exit.code !== 0) { report.failure ??= '실제 Electron 종료 코드: ' + JSON.stringify(report.exit); process.exitCode = 1; }
+    }
+    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+    console.log(JSON.stringify({ output, plan: report.plan, before: report.before, after: report.after, exit: report.exit, failure: report.failure, errors: report.errors }));
+}
