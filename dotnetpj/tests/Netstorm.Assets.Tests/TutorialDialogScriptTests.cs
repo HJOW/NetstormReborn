@@ -298,6 +298,27 @@ public sealed class TutorialDialogScriptTests
         Assert.Equal(TutorialDialogActionKind.RestartMission, dialog.Choose(1).Kind);
     }
 
+    /// <summary>진단 전환 섹션은 설정값 유무에 따라 passedDiags를 뒤집어 저장한다.</summary>
+    /// <remarks>2026-12-14 2.178에서 R6-G5a1 외부 진단 비활성 유지를 고정하려고 추가했다. 근거: tarc tell.english [ToggleMyFirewall]의 조건 분기와 격리 실제 창 dn-a1-2178-diag2 관측(Yes 뒤 passedDiags=1 저장·외부 접속 없음)이다.</remarks>
+    [Fact]
+    public void ToggleMyFirewall_FlipsPassedDiagsSetting()
+    {
+        const string scriptText = "[ToggleMyFirewall]\n<?{passedDiags}>\n<$Config,passedDiags=0>\n</?>\n<?!{passedDiags}>\n<$Config,passedDiags=1>\n</?>\n<$GoMultiplayer>\n";
+        var first = new Dictionary<string, string>();
+        var fresh = new TutorialDialogScript(new MissionScript(scriptText), new ConfigStore());
+        fresh.ConfigHandler = (key, value) => first[key] = value;
+        Assert.True(fresh.OpenSection("ToggleMyFirewall"));
+        Assert.Equal("1", first["passedDiags"]);
+        Assert.Equal(TutorialDialogActionKind.Close, fresh.Choose(0).Kind);
+        Assert.Null(fresh.Current);
+        var toggled = new Dictionary<string, string>();
+        var settings = new ConfigStore(); settings.Push(new ConfigText("passedDiags = 1\n"));
+        var second = new TutorialDialogScript(new MissionScript(scriptText), settings);
+        second.ConfigHandler = (key, value) => toggled[key] = value;
+        Assert.True(second.OpenSection("ToggleMyFirewall"));
+        Assert.Equal("0", toggled["passedDiags"]);
+    }
+
     /// <summary>
     /// 실패 창의 Continue(Tell,TryAgain)는 미션 스크립트가 아니라 공용 tell.english 의 섹션을 연다.
     /// 제목에는 현재 미션 이름이 들어가고 버튼은 Replay Mission(MissionRestart)·Leave Missions(MissionAbort,1)다.
