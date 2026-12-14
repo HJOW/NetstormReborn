@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-14 E2271:** 원격 수입 패킷의 최초 할당 입력 경계를 복원했다. 실제 C++ 입력 수집·제품 재생은 미완료이며 아래 d2a3c2c2c를 열어 둔다. [근거](docs/elecpj-income-allocation-2271-20261214.md)
+**2026-12-14 E2272:** 원격 수입 패킷의 최초 할당 입력 경계(E2271)와 할당 전 헤더 값 복사 순서(E2272)를 복원했다. 실제 C++ 입력 수집·제품 재생은 미완료이며 아래 d2a3c2c2c를 열어 둔다. [할당](docs/elecpj-income-allocation-2271-20261214.md) · [헤더 순서](docs/elecpj-income-header-order-2272-20261214.md)
 
 **2026-12-14 E2270, 다음 번호 E2271.** 사용자 지정으로 EL-11을 먼저 진행해 맥 배포 스크립트와 Linux 실행 도우미를 만들었다(맥·이름공간 제한 Linux 실행 확인은 남음, [E2270](docs/elecpj-deploy-scripts-2270-20261214.md)). 직전 E2269는 Native Session의 C++ 지정21VT 장기 분배와 Runtime pin9범위의 정상·예외 반납을 복원했다. Node26·22 집중 각775/775와 E2267 실제 입력의 여섯 Session/전역 재생이 통과했다. [완료 기록](docs/elecpj-native-regular-pin-2269-20261214.md) · [중단 당시 기록](docs/elecpj-native-regular-handoff-2269-20261214.md). 2026-12-13 정리(E2195) 뒤 재개된 /goal에서 E2196~E2248을 진행했다. elecpj LAN 동일 조건 대조(i3a2d2)에서 같은 실행의 실제 C++ 입력·시각·IO를 JS 세 Client의 시작 경로에 공급해 E2240에서 세 역할 begin/settled 전체 Session을 무시0/차이0으로 맞췄고(b8, 공유 웹 소스 교정 포함), E2241~E2245에서 Client 간 차이의 원인을 판정했으며(b9a·b9b), E2246~E2248에서 덤프 밖 장기 지형·SP 관측과 시작3관측 접두 대조(b9c3a)까지 마쳤다. E2249에서 Peer1380의 JS 호출 순서와 별도 C++ 실행의 호출자 접두를 보존했다. E2250의 별도 동일 입력은 시작·안정화 여섯 Session과 Peer1379 호출자16개를 C++와 맞췄다. E2251은 별도 동일 실행의 세 기한·주변음 상태를 13,940경계에서 맞췄다. E2252에서 번개의 프레임 시각 연결을 고쳐 E2247 안정화까지 재생했다. E2253에서 별도 동일 실행의 번개·저장 동시 기한 프레임에서 C++ 호출자 11개와 JS의 위치·경로·시각 비트를 대조했다. 단위별 문장은 [E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248) 머리와 각 단위 문서에 있다. 재개 시 [다음 작업](#next)의 webpj·elecpj **자율 진행 순서**를 따르고, 사용자 결정·직접 확인·장치가 필요한 일은 [사용자 개입 목록](#user-needed)에 모았다. 실제 공격/사제 포획·희생/승리와 편집기 유닛·다리 배치의 기존 사용자 제한은 유지한다.
 
@@ -60,10 +60,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**E2270 EL-11 코드 작성 완료(실행 확인 남음).** 다음 EL-11 착수는 Linux를 띄울 수 있을 때의 c3a·c3b다(2026-12-14 이 PC의 WSL은 `ERROR_NO_SYSTEM_RESOURCES`로 시작 실패). 그 밖의 자율 진행에서 E2271은 `d2a3c2c2c`의 별도 Session 사건·원격 수입 최초 할당·실제 건설 기록 재생을 나누어 확인한 뒤 아래 순서를 잇는다. [E2269 결과·남은 범위](docs/elecpj-native-regular-pin-2269-20261214.md). webpj 고정 기준선의 이식 잔여는 없고(partial/todo0) 남은 구현은 elecpj에 있다. 공유 웹 소스를 바꾸는 elecpj 단위는 webpj 관문(0.5절 2·6)도 함께 통과해야 한다.
+**E2272 원격 수입 할당·헤더 순서 경계 완료(실제 입력 대조 남음).** 다음은 `d2a3c2c2c`의 별도 Session 사건·원격 수입 실제 최초 할당 수집·실제 건설 기록 재생을 나누어 확인한 뒤 아래 순서를 잇는다. E2270의 EL-11 코드는 작성됐으며 Linux를 띄울 수 있을 때 c3a·c3b 실행 확인이 남는다(2026-12-14 이 PC의 WSL은 `ERROR_NO_SYSTEM_RESOURCES`로 시작 실패). [E2269 결과·남은 범위](docs/elecpj-native-regular-pin-2269-20261214.md). webpj 고정 기준선의 이식 잔여는 없고(partial/todo0) 남은 구현은 elecpj에 있다. 공유 웹 소스를 바꾸는 elecpj 단위는 webpj 관문(0.5절 2·6)도 함께 통과해야 한다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** E2271 뒤 Electron 전체 3,492/3,492 통과(1,140,763.0588ms, 실패·취소·skip·todo 0; `extracted/e2271-electron-full.log`). 현재 Electron0/3·웹 Node26 2/4·Node22 4/8이다. 웹 Node26은 비회귀 2단위, Electron은 3단위, Node22는 4단위 뒤 실행한다. 이후에도 Electron3·Node26 4·Node22 8단위 주기를 지킨다(회귀만 한 단위와 주기 정정은 세지 않음).
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** E2271 뒤 Electron 전체 3,492/3,492 통과(1,140,763.0588ms, 실패·취소·skip·todo 0; `extracted/e2271-electron-full.log`). E2272 뒤 Electron1/3·웹 Node26 3/4·Node22 5/8이다. 웹 Node26은 비회귀 1단위, Electron은 2단위, Node22는 3단위 뒤 실행한다. 이후에도 Electron3·Node26 4·Node22 8단위 주기를 지킨다(회귀만 한 단위와 주기 정정은 세지 않음).
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>

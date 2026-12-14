@@ -234,3 +234,15 @@ test('제품 Native 원격 수입은 호출 시점의 장기 헤더를 읽어 �
         assert.deepEqual(sent.map(row => row.bytes.slice(4)), [[0xa6, 0xa6, 0xa6, 0xa6], [0xa7, 0xa7, 0xa7, 0xa7], [0xa8, 0xa8, 0xa8, 0xa8]]);
     } finally { connections.sendMutableNative = previous; storage.dispose(); }
 });
+
+test('원격 수입은 최초 할당 입력이 헤더를 바꾸어도 할당 전 값을 보낸다', () => {
+    const app = makeApp({ nativeClientDevices: true }); app._canMultiplayer = () => true;
+    const storage = initStorage(app), connections = app._clientConnections, previous = connections.sendMutableNative, sent = [];
+    try {
+        const header = app._clientGameplay.gameAux().contentIncomeHeader;
+        const devices = buildProductNativeClientDevices(app, storage, bytes => { bytes.fill(0xa5); Object.assign(header, { message: 0xab, protocol: 2, length: 7 }); });
+        connections.sendMutableNative = (_target, packet) => { sent.push([...packet]); };
+        devices.content.effects.remoteNotice(1); devices.content.effects.remoteNotice(1);
+        assert.deepEqual(sent, [[1, 0x5a, 5, 0, 0xa5, 0xa5, 0xa5, 0xa5], [2, 0xab, 7, 0, 0xa5, 0xa5, 0xa5, 0xa5]]);
+    } finally { connections.sendMutableNative = previous; storage.dispose(); }
+});
