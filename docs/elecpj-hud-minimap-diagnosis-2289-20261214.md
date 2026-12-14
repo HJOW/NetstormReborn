@@ -1,0 +1,27 @@
+# E2289 — 덱 중앙 미니맵 현상 분석
+
+사용자는 Electron 회귀 중 게임 창의 왼쪽 덱에서 미니맵이 화면 중앙에 있었고 아래에 이상한 이미지가 보였다고 제보했다. 아래 진단 화면의 **미니맵 위치는 같지만 아래쪽은 다른 이미지**였다고 사용자가 확인했다. 이후 다시 나타났을 때는 **튜토리얼 1 진입 중**이었다고 추가 확인했다.
+
+## cpppj와 화면 비교
+
+기존 1024×768 TheWarBegins 장면의 cpppj 캡처 `extracted/cpp-m8-1327/entries/mission-/TheWarBegins/ingame.png`와 Electron 캡처 `extracted/e2279-native-pin-confirm/scene.png`는 정상 게임 화면에서 덱 경계가 x=80 부근이고 미니맵은 왼쪽 맨 아래에 있다. Electron의 정상 실제 노드 값은 구분선 `(0,688,80,5)`, 미니맵 `(0,693,80,75)`다. 두 캡처는 실행 시점이 달라 지도 안 색·점의 차이를 픽셀 동등성 결함으로 판단하지 않는다. 원본 스크린샷 `screenShots/The War Begins! - Started.png`도 정상 미니맵이 하단에 있는 참고 자료다.
+
+## 재현과 원인 범위
+
+HJOW-Athlon의 새 격리 사용자 루트로 실제 Electron 캠페인 1-1에 들어간 뒤, 조사 목적으로 실행 중인 HUD의 `recreateForState()`를 **직접 호출**했다. 이는 실제 패킷 수신을 자연 재현한 시험이 아니다. 재생성 후 3프레임의 값은 구분선 `(0,400,80,5)`, 미니맵 `(0,405,80,363)`이었고 실제 창에서 미니맵이 덱 중앙으로 이동했다. 이어 같은 HUD에서 `dockForWorld()`와 refresh를 직접 호출하자 구분선 `(0,688,80,5)`, 미니맵 `(0,693,80,75)`로 돌아왔다. 오류·외부 HTTP 요청은 0이다. 화면과 수치는 Git 제외 `extracted/e2289-hud-redock-observe/before.png`, `after.png`, `redocked.png`, `report.json`에 있다.
+
+추가 제보 뒤 실제 Electron 튜토리얼 1을 새 격리 루트로 시작하며 프레임별 상태를 읽었다. 프레임 4는 `connecting=true`, `worldBound=false`에서 구분선 y=400·미니맵 y=405/높이363이었고, 프레임 5는 준비 완료 뒤 y=693/높이75였다. 프레임 9에는 튜토리얼 `MORE` 안내가 나타났다. 이 실행은 오류·외부 HTTP 요청 없이 종료했으며 `extracted/e2289-tutorial-transitions/report.json`과 `frame-4.png`·`frame-5.png`에 보존했다. 프레임 4의 실제 화면은 시작 로딩 이미지가 HUD를 가리므로, **중앙 미니맵과 이상 이미지가 노출된 사용자의 화면을 이 자연 실행에서 재현한 것은 아니다.** 앞선 별도 튜토리얼 진입 시도는 캠페인용 `Play Mission` 버튼을 기다리는 잘못된 검사 때문에 종료됐으며 성공으로 세지 않는다.
+
+코드상 원인은 두 단계 배치의 **임시 생성 상태가 표시될 수 있는 수명 경계와 재생성 후 도킹 누락 가능 경로**다. [Uber 루트 생성](../webpj/www/ui/uber-root-gump.js#L92)은 구분선을 y=400에 두고, [HUD 재생성](../webpj/www/ui/client-uber-hud.js#L122)은 새 루트를 만든 후 도킹 완료 상태를 해제한다. 정상 도킹은 [dockForWorld](../webpj/www/ui/client-uber-hud.js#L130)가 수행한다. 튜토리얼을 포함한 State 정리는 [새 HUD를 먼저 생성](../webpj/www/core/netstorm-state-world.js#L58)하고, 준비된 미션 World의 [후속 프레임](../webpj/www/netstorm.js#L4901)에서 World 연결과 도킹을 수행한다. 따라서 둘 사이에 중간 크기의 HUD가 실제로 존재한다. 이 상태가 사용자가 본 창에서 화면에 노출된 정확한 표시 경로와 조건은 미확인이다.
+
+별도로 [Electron 67h HUD 재생성](../elecpj/src/network/netstorm-network-client.js#L109)의 기본 경로는 재생성만 호출하며 이 자리에서 도킹을 호출하지 않는다. [67h 옵션 수신](../webpj/www/core/raw-mission-client-packets.js#L123)은 전투·**비미션**·저장 상태에서 이 재생성을 선택한다. 튜토리얼 1 진입 제보를 이 67h 분기로 설명할 수는 없으며, 두 진입 경로를 별도로 확인해야 한다.
+
+높이 363은 단순히 미니맵을 위로 이동하는 것에 그치지 않는다. 미니맵 내부 원본 비트맵은 128×128이고 [그리기](../webpj/www/ui/raw-minimap-controls.js#L103)는 실제 비트맵 범위만 복사하므로, 확대된 노드의 나머지 하단을 미니맵 픽셀로 채우지 않는다. 이 불일치는 아래 영역의 빈 화면이나 이전 표시가 보일 수 있는 구체적인 경로이지만, 사용자가 본 **특정 이미지의 출처**는 아직 재현·확인하지 못했다.
+
+cpppj도 [UberRootGump](../cpppj/src/client/UberRootGump.cpp)의 초기 구분선과 [HUD 재생성](../cpppj/src/client/RawUberRootControls.cpp#L77)을 사용하므로, y=400 생성 자체를 Electron만의 차이라고 단정할 수 없다. cpppj의 [InstallHud](../cpppj/src/client/UberHud.inc#L113)는 현재 World와 미니맵 대여 상태에 따라 첫 도킹과 재결합을 구별한다. 같은 67h/재접속·월드 수명 조건의 cpppj 실제 화면 및 자동 복귀 여부는 아직 직접 대조하지 않았다.
+
+## 다음 수정 작업
+
+1. 튜토리얼 1 진입의 프레임·비동기 로딩·로딩 화면 표시/해제 및 HUD 도킹 순서를 실제 화면 녹화와 함께 관측해 임시 HUD 노출 조건과 아래 이미지의 출처를 확인한다. 별도로 Electron 일반 전투/재접속의 67h 수신과 HUD·World 세대, 도킹 상태, 구분선·미니맵 크기 및 아래 영역의 픽셀 변화를 자연 관측한다. 같은 조건의 cpppj도 함께 관측한다.
+2. 살아 있는 World에서 HUD 재생성 뒤 필요한 도킹·미니맵 World 재결합·팔레트/dirty 및 전체 화면 갱신을 해당 실제 수명에서 복구한다. 일반 시작, 미션, 편집, 메타, World 없는 준비/실패와 중복 Ready에 임의의 도킹을 추가하지 않도록 기존 C++ 동작과 구별한다.
+3. 1024×768과 1280×720 이상에서 재생성 직후·다음 프레임·재접속 완료의 덱 위치, 미니맵 내용, 덱 하단과 채팅 영역을 비교한다. 재생성 전후 및 미연결·반납·오류 수명을 자동 검사하고 공유 소스 변경에 필요한 webpj·elecpj 양쪽 관문을 실행한다. 사용자가 직접 본 다른 이미지의 원인과 재현은 별도로 닫는다.
