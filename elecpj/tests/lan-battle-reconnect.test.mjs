@@ -416,6 +416,21 @@ function threeBattleFundsAndClock(side) {
     return { owner: app._clientGameplay.player.battleOwner, funds: Array.from({ length: 9 }, (_, owner) => session.spStorage().get(owner)), ticks: app._clientLocal.clockSynchronization().gameTicks };
 }
 
+// 단계14와 별개로 원래 SP 수신 본문·압축 객체 배송이 모두 끝났는지 판정한다.
+function reconnectRestoreDeliveryComplete(sent, received, spPackets) {
+    return sent.length > 0 && spPackets.length > 0 && received.length === sent.reduce((sum, item) => sum + item.ids.length, 0);
+}
+
+// 실제 복원 비교가 Ready 또는 일부 객체만 보고 앞당겨지지 않게 관문의 독립 조건을 고정한다.
+test('재접속 복원 비교는 SP 패킷과 압축 객체 배송을 모두 요구한다', () => {
+    const sent = [{ owner: 3, ids: [15000, 15001] }], sp = [{}];
+    assert.equal(reconnectRestoreDeliveryComplete([], [], sp), false);
+    assert.equal(reconnectRestoreDeliveryComplete(sent, [15000, 15001], []), false);
+    assert.equal(reconnectRestoreDeliveryComplete(sent, [15000], sp), false);
+    assert.equal(reconnectRestoreDeliveryComplete(sent, [15000, 15001], sp), true);
+    assert.equal(reconnectRestoreDeliveryComplete(sent, [15000, 15001, 15002], sp), false);
+});
+
 // 실제 OS TCP 포트의 사용 여부를 별도 임시 장치로 확인하고 그 장치를 반드시 반납한다.
 async function probeTcpPort(port) {
     const device = new RootSocketDevice(); // 제품 listener와 독립된 실제 OS 장치다.
@@ -438,7 +453,7 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         const terrainCaches = survivors.map(side => side.app._clientGameplay.terrainStamp().variants); // 각 실제 Client의 장기99개 프레임 캐시다.
         for (const cache of terrainCaches) assert.ok(cache instanceof Int32Array && cache.length === 99); // 생성된 실제 캐시만 비교한다.
         const terrainValues = terrainCaches.map(cache => cache.slice()); // 재생성 뒤 동일 내용인지 확인할 사본이다.
-        const sent = [], received = [], beginSeeds = [], residences = []; let watchedSession = null; // 실제 동기화 writer와 배송의 완료만 기록한다.
+        const sent = [], received = [], beginSeeds = [], residences = [], spPackets = []; let watchedSession = null; // 실제 동기화 writer와 배송의 완료만 기록한다.
         const surface = oldPeerWorld.session().world(), sync = surface.synchronizePeer.bind(surface);
         surface.synchronizePeer = owner => { // 같은 writer가 반환한 압축 객체 SID를 원래 순서대로 보관한다.
             const writer = surface.storage.transmission, write = writer.write.bind(writer), ids = [];
@@ -459,7 +474,12 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
                 return result;
             };
             const login = session.receiveFixedLoginPacket.bind(session); // 실제 LoginBegin의 패킷과 원본 본문을 그대로 쓴다.
-            session.receiveFixedLoginPacket = (entry, sender, connection, packet) => { const result = login(entry, sender, connection, packet); if (entry === 0x004b3b40) beginSeeds.push(new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint32(30, true)); return result; };
+            session.receiveFixedLoginPacket = (entry, sender, connection, packet) => {
+                const result = login(entry, sender, connection, packet);
+                if (entry === 0x004b3b40) beginSeeds.push(new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint32(30, true));
+                if (entry === 0x004b3e90) spPackets.push({ frame: remote.app._gameClock.time().number, packet: Buffer.from(packet).toString('hex'), after: threeBattleFundsAndClock(remote) });
+                return result;
+            };
         };
         for (const side of survivors) side.app._clientConnectionActivity.autoRestart().value = 1; // 제품 자동 재접속 옵션만 켠다.
         await host.finish(); // 실제 호스트 소켓과 제품 Client를 종료한다.
@@ -484,16 +504,20 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         assert.deepEqual(beginSeeds, [battleSeed]); // 실제 LoginBegin +30에 선출된 호스트의 비영 seed가 들어 있다.
         assert.equal(peer.app._clientGameplay.gameAux().resourcePoolBits, battleSeed);
         assert.equal(remote.app._clientGameplay.gameAux().resourcePoolBits, battleSeed);
-        assert.deepEqual(survivors.map(threeBattleFundsAndClock), beforeFundsAndClock); // 양쪽 Client의 아홉 소유자 SP의 원본 비트와 게임 시각이 유지된다.
+        const fundsAtReady = survivors.map(threeBattleFundsAndClock); // 단계14 관측 시점과 뒤늦은 패킷 적용을 구별한다.
         for (const [index, side] of survivors.entries()) { // World 교체 뒤에도 같은 Client 캐시의 객체와 99개 원소가 유지된다.
             const cache = side.app._clientGameplay.terrainStamp().variants;
             assert.equal(cache, terrainCaches[index]); assert.deepEqual(cache, terrainValues[index]);
         }
-        // 실제 후속 프레임에서 전송된 압축 객체의 수신 완료를 기다린다.
-        for (let frame = 0; frame < 300 && (!sent.length || received.length < sent.reduce((sum, item) => sum + item.ids.length, 0)); frame++) {
+        // 원래 후속 프레임에서 SP 수신 본문과 모든 압축 객체의 실제 배송 완료를 기다린다.
+        for (let frame = 0; frame < 300 && !reconnectRestoreDeliveryComplete(sent, received, spPackets); frame++) {
             for (const side of survivors) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
             await new Promise(resolve => setTimeout(resolve, 10));
         }
+        assert.equal(reconnectRestoreDeliveryComplete(sent, received, spPackets), true, 'SP/압축 객체의 실제 수신 완료 누락');
+        const fundsAfterDelivery = survivors.map(threeBattleFundsAndClock); // 원래 복원 패킷을 모두 소비한 시점의 비트와 시각이다.
+        if (process.env.NETSTORM_RECONNECT_SP_TRACE === '1') console.info('재접속 SP 시점 진단', JSON.stringify({ beforeFundsAndClock, fundsAtReady, after: fundsAfterDelivery, spPackets, sent: sent.map(value => ({ owner: value.owner, count: value.ids.length })), received: received.length }));
+        assert.deepEqual(fundsAfterDelivery, beforeFundsAndClock); // 아홉 소유자 SP 원본 비트와 게임 시각의 동일성 조건은 완화하지 않는다.
         assert.deepEqual(sent.map(item => item.owner), [remote.app._clientGameplay.player.battleOwner]);
         assert.ok(sent[0].ids.length > 0); assert.deepEqual(received, sent[0].ids); // writer와 실제 정상 배송의 SID 및 순서가 모두 같아야 한다.
         assert.ok(residences.length > 0); // 실제 새로 생성된 거주 구역이 저장 게임 경로를 거친다.
