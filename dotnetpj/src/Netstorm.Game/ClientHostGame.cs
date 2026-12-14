@@ -516,6 +516,8 @@ public sealed partial class ClientHostGame : Game
         };
         // 빈 커서의 편집 선택 모드만 같은 현재 월드의 객체 취득으로 전달한다.
         _menuInput.WorldObjectPickup = HandleNativeEditorObjectPickup;
+        // 오른쪽 누름 Pick 관문은 같은 활성 커서·정지 관문 뒤에 연결한다. 메뉴 열기는 R6-G5c2다.
+        _menuInput.WorldObjectMenu = HandleNativeWorldObjectMenu;
         _menuInput.EditorViewKey = DispatchNativeEditorViewKey;
         // 원본 ESC 문자 사건은 같은 현재 선택·커서·게임 메뉴 수명에 전달한다.
         _menuInput.GameEscape = DispatchNativeGameMenuEscape;

@@ -3129,3 +3129,7 @@ cpppj/src/client/UberGump.cpp	Netstorm.Client/Mission/TutorialObjectiveFrame.cs	
 cpppj/src/client/UberGump.h	Netstorm.Client/Mission/TutorialObjectiveFrame.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.TutorialObjective.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
 cpppj/src/client/UberGump.h	Netstorm.Game/ClientHostGame.TutorialObjective.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
+cpppj/src/client/UserInput.cpp	Netstorm.Client/Input/RawWorldRightClick.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	port
+cpppj/src/client/GameWorldInput.inc	Netstorm.Client/Input/RawWorldRightClick.cs	13a00522332e2c8e60ed2f8c3fdb1430a94c8fc7	port
+cpppj/src/client/UserInput.cpp	Netstorm.Game/ClientHostGame.WorldObjectMenu.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	session
+cpppj/src/client/GameWorld.cpp	Netstorm.Game/ClientHostGame.WorldObjectMenu.cs	a3bea51fa0729e30332302799c4fdedf16effe93	session

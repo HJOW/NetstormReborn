@@ -96,6 +96,9 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? EditorSaveGoMain { get; set; }
     /// <summary>활성 커서 뒤 선택 모드의 실제 월드 객체 취득을 처리한다.</summary>
     public Func<InputEvent, bool>? WorldObjectPickup { get; set; }
+    /// <summary>활성 커서 뒤 실제 월드 우클릭 Pick 관문을 처리한다.</summary>
+    /// <remarks>2026-12-14 R6-G5c1에서 추가했다. 근거: cpppj src/client/UserInput.cpp 64~70행의 오른쪽 갈래다. 객체 메뉴 열기(R6-G5c2) 전까지 SID를 소비만 한다.</remarks>
+    public Func<InputEvent, bool>? WorldObjectMenu { get; set; }
     /// <summary>공통 모달 뒤 정지 판정 전에 F8 표시 키를 처리한다.</summary>
     public Func<InputEvent, bool>? EditorViewKey { get; set; }
     /// <summary>일반 Gump·명령 뒤 현재 월드의 ESC 문자 사건을 처리한다.</summary>
@@ -252,6 +255,8 @@ public sealed class HostMenuInput
         if (GameSelectionKey?.Invoke(input) == true) { _changed(); return false; }
         // 월드 취득은 공통 GUI·활성 커서와 정지 관문 뒤의 좌클릭 누름만 받는다.
         if (!cursorPaused && !released && code == InputCode.LeftButton && WorldObjectPickup?.Invoke(input) == true) { _changed(); return false; }
+        // 월드 우클릭은 같은 관문 뒤의 오른쪽 누름만 받는다. 객체 메뉴 열기 전까지 SID를 소비만 한다.
+        if (!cursorPaused && !released && code == InputCode.RightButton && WorldObjectMenu?.Invoke(input) == true) { _changed(); return false; }
         if (code == HostPopupMenu.QueuedSelectCommand && _popup != null) { if (!released) Post(_popup.Select(unchecked((uint)input.Y))); return false; }
         if (code == 0x02000079) { if (!released) { (_newFort ?? throw new InvalidOperationException("새 Fort 이름 창 미연결"))(unchecked((uint)input.Y)); _changed(); } return false; }
         if (code == 0x02000030) { if (!released) { (_changeScreen ?? throw new InvalidOperationException("화면 모드 장치 미연결"))(unchecked((uint)input.Y), true); _changed(); } return false; }
