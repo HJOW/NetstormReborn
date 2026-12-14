@@ -1,6 +1,7 @@
 // 같은 C++ 실행의 실제 앱·자산·입력과 기록 IO를 대조한다. 성공/시각/난수를 대입하거나 실제 TCP를 다시 열지 않는다.
 import test from 'node:test';
 import { compareSessionDumps } from '../../webpj/tools/session-dump-compare.mjs'; // 같은 실행의 전체 Session 행을 무시 항목 없이 비교한다.
+import { dumpCppComparableClientGlobals, parseCppClientGlobals } from '../tools/cpp-client-globals.mjs'; // 같은 입력 직전의 장기 지형/SP 전체를 대조한다.
 import { observeCppRuntimeClockSynchronization, cppRecordedClockWallSeconds } from '../tools/cpp-runtime-clock-observation.mjs'; // 실제 수신/Poll의 결과와 기록 위치만 읽는다.
 import { cppFrameWallSeconds } from '../tools/cpp-lan-frame-order.mjs'; // 같은 C++ 프레임의 게임/벽시각 차이를 밀리초로 비교한다.
 import assert from 'node:assert/strict';
@@ -29,10 +30,10 @@ function assertBoundary(app, tape, row) {
 }
 
 // 각 독립 실행의 부팅/IO/CRT·할당 입력을 섞지 않고 같은 실제 부모로 각각 재생한다.
-for (const capture of ['e2233', 'e2238']) {
+for (const capture of ['e2233', 'e2238', 'e2247']) {
 const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-' + capture, import.meta.url)));
 const actions = {clients:input.clients}; // 같은 실행의 실제 문자/확인 동작 프레임이다.
-test('실제 세 LAN 앱의 독립 입력 ' + capture + '는 연속 프레임/Ready의 C++ 경계와 같다', async () => {
+test('실제 세 LAN 앱의 독립 입력 ' + capture + '는 연속 프레임/Ready의 C++ 경계와 같다' + (capture==='e2247'?' (시작3관측 접두, SP 초기 물리 입력 미관측)':''), async () => {
     const cleanups = [], lifetime = { after: callback => cleanups.push(callback) }, clockObservation = capture === 'e2238' ? observeCppRuntimeClockSynchronization() : null;
     try {
         await withCppRuntimeClockSources(async scope => {
@@ -98,11 +99,32 @@ test('실제 세 LAN 앱의 독립 입력 ' + capture + '는 연속 프레임/Re
                 if(app._surfaceStorage.ownerMode.battle)app._prepareFrameWorldAfterNetwork(); // 실제 일반 Ready/표시 준비만 같은 부모로 실행한다.
                 app._clientGuide.run(); tape.frameBoundary(2); assertBoundary(app, tape, rows[at + 1]);
                 // MCP가 원래 덤프를 읽은 입력 직전2에서 같은 실제 API를 두 번 읽고 시각/난수/기록 위치 보존도 확인한다.
-                if (capture === 'e2238') for (const label of ['begin', 'settled']) {
+                if (capture !== 'e2233') for (const label of ['begin', 'settled']) {
                     const expected = client.snapshots[label];
                     if (frame !== Number(expected.dump.rows.get('frame')[1])) continue;
                     const actual = app.sessionDump(); assert.equal(actual, app.sessionDump()); assertBoundary(app, tape, rows[at + 1]);
                     assert.deepEqual(compareSessionDumps(expected.text, actual), { differences: [], ignored: [] }, client.role + ' ' + label + ' 전체 Session');
+                    if(client.clientGlobals){
+                        const globals=dumpCppComparableClientGlobals(app._clientGameplay,app._clientSp.store()),parsed=parseCppClientGlobals(globals),wanted=client.clientGlobals[label].data; // 실제 공개 저장소의 원소만 읽는다.
+                        assert.equal(dumpCppComparableClientGlobals(app._clientGameplay,app._clientSp.store()),globals);assertBoundary(app,tape,rows[at+1]);
+                        const differences=[]; // 어떤 물리 원소도 비교에서 빼지 않는다.
+                        for(const name of Object.keys(wanted)){ // 원문 행의 정수 배열을 끝까지 비교한다.
+                            for(let index=0;index<Math.max(wanted[name].length,parsed[name].length);index++){ // 폭 차이도 같은 위치의 오류로 남긴다.
+                                if(wanted[name][index]!==parsed[name][index])differences.push({name,index,expected:wanted[name][index],actual:parsed[name][index]});
+                            }
+                        }
+                        console.info('실제 Runtime 장기 전역',JSON.stringify({role:client.role,label,frame,differences: differences.length,first:differences.slice(0,12)}));
+                        assert.deepEqual(differences.filter(value=>value.name!=='spPools'),[],client.role+' '+label+' 장기 지형/SP 메타데이터');
+                        assert.equal(differences.length,{host:236,peer:253,remote:255}[client.role],client.role+' 최초 할당 미관측 SP 원시 차이 수');
+                        // E2247에는 최초 malloc36BYTE×32 입력이 없다. 원시 차이는 위 로그에 유지하고 실제 Get이 읽는 비트만 독립 검증한다.
+                        for(let bit=0;bit<32;bit++){ // 같은 현재 offset의 값 비트32개를 모든 소유자에 적용한다.
+                            const mask=(1<<((wanted.spPhysical[1]+bit)&31))>>>0; // 원문 Get의 현재 값 비트다.
+                            for(let owner=0;owner<9;owner++){ // 잡음과 분리된 실제9소유자의 값 비트는 모두 같아야 한다.
+                                const index=wanted.spPermutation[bit]*9+owner; // 같은 실제 순열이 고른 물리 DWORD다.
+                                assert.equal((wanted.spPools[index]&mask)>>>0,(parsed.spPools[index]&mask)>>>0,client.role+' '+label+' SP 값 비트 '+bit+'/'+owner);
+                            }
+                        }
+                    }
                     snapshots.add(client.role + ':' + label);
                 }
                 const source = actions.clients.find(value => value.role === client.role), action = source.actions.find(value => value.frame === frame);
@@ -136,20 +158,21 @@ test('실제 세 LAN 앱의 독립 입력 ' + capture + '는 연속 프레임/Re
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const stopFrame = capture === 'e2233' ? 929 : 788, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' ? 'peer' : 'remote', stopFrame }); // 옛 접두와 새 여섯 전체 장면까지의 실제 범위다.
-            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : 4568);
+            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : 1379, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2238' ? 'remote' : 'peer', stopFrame }); // E2247은 미해결 Peer1380 표시 호출 전의 실제 접두만 검증한다.
+            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : 3971);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
             }
             assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 1]); assert.equal(clients[0].app._clientLocal.state().phase[0],14); assert.equal(clients[0].app._campaignWorld.connecting,false);
-            assert.equal(clients[capture === 'e2233' ? 1 : 2].app._gameClock.time().number,stopFrame+1);
+            assert.equal(clients[capture === 'e2238' ? 2 : 1].app._gameClock.time().number,stopFrame+1);
             if (capture === 'e2233') assert.equal(clients[1].app._clientLocal.state().phase[0],10); // 옛 실행은 다음 Ready 입력 전까지의 증거만 유지한다.
             else for (const current of clients) { // 새 실행은 세 역할 모두 실제 완료하며 할당 입력도 완전 소비한다.
                 assert.equal(current.app._clientLocal.state().phase[0],14);assert.equal(current.app._campaignWorld.connecting,false);allocationReplays.get(current.client.role).assertComplete();
             }
             
             if (capture === 'e2238') assert.deepEqual([...snapshots].sort(), ['host:begin','host:settled','peer:begin','peer:settled','remote:begin','remote:settled']);
+            if (capture === 'e2247') assert.deepEqual([...snapshots].sort(), ['host:begin','peer:begin','remote:begin']); // 이후 세 안정화 관측은 재개 작업이며 완료로 세지 않는다.
             if (clockObservation) {
                 const observations=clockObservation.records(),changes=observations.filter(row=>row.kind==='poll');
                 assert.deepEqual(['host','peer','remote'].map(role=>observations.filter(row=>row.kind==='receive'&&row.role===role).length),[0,10,10]);
@@ -173,7 +196,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + capture + '는 연속 프레임/Re
             }
             for (const current of clients) { // 선택한 완료 프레임의 API/CRT를 소비하고 이후 프레임은 미소비로 남긴다.
                 const {source}=replays.get(current.client.role),frame=current.app._gameClock.time().number,wanted=current.client.socketTable.rows.filter(row=>row.frame<frame).length;
-                assert.equal(source.progress().consumed,wanted);assert.ok(source.progress().remaining>0);const crt=crtReplays.get(current.client.role);assert.equal(crt.progress().consumed,current.client.crtClock.rows.filter(row=>row.offset<current.tape.position().consumed).length);if(capture === 'e2238')crt.assertComplete();else assert.ok(crt.progress().remaining>0);if(current.network.lanLobby().current())assert.equal(current.network.lanLobby().current().failed(),false);
+                assert.equal(source.progress().consumed,wanted);assert.ok(source.progress().remaining>0);const crt=crtReplays.get(current.client.role);assert.equal(crt.progress().consumed,current.client.crtClock.rows.filter(row=>row.offset<current.tape.position().consumed).length);if(capture === 'e2238')crt.assertComplete();else if(capture === 'e2233')assert.ok(crt.progress().remaining>0);if(current.network.lanLobby().current())assert.equal(current.network.lanLobby().current().failed(),false);
             }
         });
     } finally {
