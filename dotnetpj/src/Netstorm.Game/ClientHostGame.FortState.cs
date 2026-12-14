@@ -276,7 +276,16 @@ public sealed partial class ClientHostGame
                     return startup.Files.TryReadAllBytes("d/" + name + ".gif") is null ? null : name;
                 },
                 LeaveBattle = SendNativeBattleLeaveForState,
-                Prefix = () => PrepareNativeFortState(false),
+                // 전투 종료 뒤 Fort 진입 전에 미션 대본을 반납한다. 원본 MainMenu의 ClearWorld→ReleaseCurrentGuideMission→Fort 설정 순서와 같다.
+                // 반납하지 않으면 InstallFort의 Editor 진입 관문(Links.Mission 미해제)이 명시 실패한다. 미션이 없으면 아무 일도 하지 않는다.
+                // 2026-12-15 R6-G5a1b에서 단일 미션 Leave 확인 중 발견해 연결했다.
+                Prefix = () =>
+                {
+                    PrepareNativeFortState(false);
+                    ReleaseNativeGuideMissionData();
+                    _nativeGuideOwner?.Release();
+                    _surfaceGlobals.Storage.Links.Mission = false;
+                },
                 InstallFort = saved =>
                 {
                     _ = PrepareNativeExistingEditorSession();

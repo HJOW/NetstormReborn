@@ -147,6 +147,24 @@ public sealed partial class ClientHostGame
         }
     }
 
+    /// <summary>무승부 선언 명령을 현재 세션의 실제 참가자 송신에 전달한다.</summary>
+    /// <param name="input">현재 일반 입력 사건이다.</param>
+    /// <returns>무승부 명령을 소비했으면 참이다.</returns>
+    /// <remarks>cpppj UberGump.cpp 1753~1757행의 HandleAllianceRequestInput 결선을 DN 세션 전송에 잇는다. 2026-12-15 R6-G5a1b에서 추가했다.</remarks>
+    public bool DispatchNativeGameMenuDraw(InputEvent input)
+    {
+        if ((input.Code & 0x03ffffffu) != GameMenuCommands.DeclareDrawCommand) return false;
+        if ((input.Code & InputCode.Release) != 0) return true;
+        HostSession session = _missionSession ?? throw new InvalidOperationException("무승부 선언의 실제 Session 없음");
+        return RawPlayerParticipation.HandleAllianceRequestInput(input.Code, input.Y, _chatWindowGlobals.AllianceRequests, session.PlayerRecords.AsSpan(), new AllianceRequestInputHooks
+        {
+            Clock = () => unchecked((uint)Environment.TickCount),
+            Tell = text => (_menuInput ?? throw new InvalidOperationException("무승부 안내의 실제 Tell 없음")).ShowTell(text),
+            LocalOwner = () => session.MissionPlayer.BattleOwner,
+            Send = packet => { _ = session.CampaignTransport.SendMutable(9, new Memory<byte>(packet)); },
+        });
+    }
+
     /// <summary>현재 월드의 ESC 문자 사건을 실제 선택·커서·메뉴에 전달한다.</summary>
     /// <param name="input">일반 Gump와 명령 뒤 남은 실제 입력이다.</param>
     /// <returns>월드 ESC가 소비했으면 참이다.</returns>

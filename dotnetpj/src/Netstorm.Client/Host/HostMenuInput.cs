@@ -116,6 +116,8 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? GameQuitRequest { get; set; }
     /// <summary>고향·사제 보기 명령을 현재 Player와 카메라에 전달한다.</summary>
     public Func<InputEvent, bool>? GameViewCommand { get; set; }
+    /// <summary>무승부 선언 명령을 현재 세션의 실제 참가자 송신에 전달한다.</summary>
+    public Func<InputEvent, bool>? GameDrawCommand { get; set; }
     /// <summary>기술 화면 명령을 현재 세션과 같은 메뉴에 전달한다.</summary>
     public Func<InputEvent, bool>? GameKnowledgeCommand { get; set; }
     /// <summary>원본 게임 메뉴의 SP 가산 명령을 현재 장부에 전달한다.</summary>
@@ -281,6 +283,7 @@ public sealed class HostMenuInput
         // 원본 정지 명령은 실제 모드 관문과 뗌을 전용 본체에서 처리한다.
         if (GamePauseCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameViewCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (GameDrawCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameKnowledgeCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameAddSpCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameHideBuildingsCommand?.Invoke(input) == true) { _changed(); return false; }

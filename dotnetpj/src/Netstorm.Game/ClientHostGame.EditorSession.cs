@@ -13,10 +13,20 @@ public sealed partial class ClientHostGame
         var storage = _surfaceGlobals.Storage;
         if (_missionSession is not null || _missionRuntime is not null || _gameplay.Borrowed() || storage.Borrowed())
             throw new InvalidOperationException("Editor Session의 이전 실제 Runtime 반납 필요");
-        if (!storage.UsesNativeTransmissionDevices() || !storage.OwnerMode.Fort || storage.OwnerMode.Battle || storage.OwnerMode.Challenge
-            || storage.Links.Battle || storage.Links.Mission || !_gameplay.Player.FortMode || _gameplay.Player.PlayerKnown == 0
-            || _gameplay.Player.BattleOwner != 1 || _gameplay.Player.TemplateOwner != 1)
-            throw new InvalidOperationException("Editor Session의 실제 공통 Fort prefix 필요");
+        // 관문 실패 시 어느 전제가 깨졌는지 남긴다. 전투 이탈 복귀처럼 미션 대본이 살아 있으면 Links.Mission이 남는다.
+        string unmet = !storage.UsesNativeTransmissionDevices() ? "전송장치"
+            : !storage.OwnerMode.Fort ? "Fort모드"
+            : storage.OwnerMode.Battle ? "전투모드잔존"
+            : storage.OwnerMode.Challenge ? "메타맵모드잔존"
+            : storage.Links.Battle ? "전투연결잔존"
+            : storage.Links.Mission ? "미션연결잔존"
+            : !_gameplay.Player.FortMode ? "Fort플레이어모드"
+            : _gameplay.Player.PlayerKnown == 0 ? "플레이어식별"
+            : _gameplay.Player.BattleOwner != 1 ? "전투소유자"
+            : _gameplay.Player.TemplateOwner != 1 ? "템플릿소유자"
+            : "";
+        if (unmet.Length != 0)
+            throw new InvalidOperationException("Editor Session의 실제 공통 Fort prefix 필요(" + unmet + ")");
         // CPP adoptPreparedWorld가 요구하는 실제 Player1의 Core10BYTE 별칭을 확인하며 선택/초기화를 다시 실행하지 않는다.
         var players = _gameplay.PlayerRecords.Records;
         if (players.Length != 9 * 180 || !_gameplay.CoreData.Players.Equals(players)

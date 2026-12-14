@@ -118,6 +118,10 @@ public static class GameMenuCommands
     /// <remarks>사용법은 주소표 조회 때 사용한다. cpppj GameMenuCommands.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public const uint ViewPriestCommand = 0x020000b8u;
 
+    /// <summary>00542a60의 실제 무승부 선언 명령이다.</summary>
+    /// <remarks>사용법은 게임 메뉴 무승부 행의 실제 분배 때 사용한다. cpppj GameMenuCommands.cpp와 같고 2026-12-15 R6-G5a1b에서 추가됐다.</remarks>
+    public const uint DeclareDrawCommand = 0x020000dbu;
+
     /// <summary>00542xxx는 원문 주소 식별자다. 런타임 호스트 포인터로 역참조하지 않는다.</summary>
     /// <remarks>사용법은 주소 조회 때 순서대로 비교한다. 64쌍이며 cpppj GameMenuCommands.cpp와 같은 순서다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     private static readonly (uint Address, uint Command)[] Commands =
@@ -174,7 +178,7 @@ public static class GameMenuCommands
         (0x00542a30u, 0x020000cfu),
         (0x00542a28u, 0x020000cdu),
         (0x00542a4cu, 0x020000d6u),
-        (0x00542a60u, 0x020000dbu),
+        (0x00542a60u, DeclareDrawCommand),
         (0x00542ae0u, 0x020000fbu),
         (0x00542adcu, 0x020000fau),
         (0x005428f0u, 0x0200007eu),

@@ -529,6 +529,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.GamePauseCommand = DispatchNativeGameMenuPause;
         _menuInput.GameQuitRequest = DispatchNativeGameQuitRequest;
         _menuInput.GameViewCommand = DispatchNativeGameMenuView;
+        _menuInput.GameDrawCommand = DispatchNativeGameMenuDraw;
         _menuInput.GameKnowledgeCommand = DispatchNativeKnowledgeCommand;
         _menuInput.GameAddSpCommand = DispatchNativeGameMenuAddSp;
         _menuInput.GameHideBuildingsCommand = DispatchNativeGameMenuHideBuildings;
@@ -590,6 +591,7 @@ public sealed partial class ClientHostGame : Game
         input.ForceBattleStart = () => _localState.Begin.Value = 1;
         input.LeaveBattle = eventInput =>
         {
+            HostSession? battleSession = _missionSession;
             RawBattleLeave.PrepareLeave(eventInput.Y, new BattleLeaveStateGlobals
             {
                 Abort = new BattleAbortStateGlobals
@@ -613,7 +615,9 @@ public sealed partial class ClientHostGame : Game
                     _ = SavedStateFiles.DeleteSavedStateFile(startup.Files.BaseDirectory, _staticStrings.FileNames(),
                         Path.Combine(UserDataRoot.Resolve().Saves(), "!state.dat"));
                 }
-            });
+            },
+            // 원문 SendBattleLeaveForState와 같이 항상 로컬 9번에 이탈 패킷을 보낸다. 상대가 없어도 보내며, 세션이 없으면 명시 실패한다.
+            () => RawBattleLeave.SendForState((target, bytes) => { _ = (battleSession ?? throw new InvalidOperationException("전투 이탈 송신의 실제 Session 없음")).CampaignTransport.Send(target, bytes); }));
             return true;
         };
     }
