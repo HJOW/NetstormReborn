@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--crt-clock", action="store_true", help="같은 실행의 별도 실제 CRT clock 기록도 필수로 보존")
     parser.add_argument("--state-allocation", action="store_true", help="빈 State의 실제 현재 할당 입력도 같은 실행으로 보존")
     parser.add_argument("--client-globals", action="store_true", help="같은 요청의 장기 지형/SP 원문·해시도 보존")
+    parser.add_argument("--deadlines", action="store_true", help="같은 프레임 경계에서 읽은 실제 기한 원문도 보존")
     args = parser.parse_args()
     if args.state_allocation and not args.crt_clock:
         parser.error("State 할당 입력에는 같은 실행 CRT 관측이 필요합니다")
@@ -62,7 +63,7 @@ def main():
         for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
             files[f"{role}.{extension}"] = original.read_bytes()  # 최종 cfg/checkpoint를 초기 입력으로 바꾸지 않는다.
         summary[role] = {}
-        for name in ["time.dat", "frames.tsv", "sockets.tsv"] + (["crt-clock.tsv"] if args.crt_clock else []) + (["state-allocation.tsv"] if args.state_allocation else []):  # 같은 실행의 실제 원시 입력과 무손실 압축을 보존한다.
+        for name in ["time.dat", "frames.tsv", "sockets.tsv"] + (["crt-clock.tsv"] if args.crt_clock else []) + (["state-allocation.tsv"] if args.state_allocation else []) + (["deadlines.tsv"] if args.deadlines else []):  # 같은 실행의 실제 원시 입력과 무손실 압축을 보존한다.
             data = (user / ("Diagnostics/lan-scene-" + name)).read_bytes()
             files[f"{role}.{name}.gz"] = gzip.compress(data, mtime=0)
             summary[role][name] = {"bytes": len(data), "sha256": digest(data)}
@@ -111,6 +112,8 @@ def main():
     manifest = {"format": 1, "kind": "cpp-lan-sockets", "capture": args.capture, "crtClock": args.crt_clock, "host": platform.node(), "roles": roles, "source": str(source.relative_to(REPOSITORY)), "exeSha256": result["exeSha256"], "origins": origins, "raw": summary, "sources": sources, "files": {name: digest(data) for name, data in files.items()}}
     if args.state_allocation:
         manifest["stateAllocation"] = True  # 실제 원문이 있는 새 실행만 선언한다.
+    if args.deadlines:
+        manifest["deadlines"] = True  # 실제 기한 원문이 있는 실행에서만 선언한다.
     if args.client_globals:
         manifest["clientGlobals"] = True  # 관측하지 않은 실행에는 선언/전역 파일을 만들지 않는다.
         manifest["clientGlobalsRequests"] = global_requests  # 같은 MCP 응답 원문의 ID와 결합 해시다.

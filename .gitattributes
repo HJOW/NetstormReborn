@@ -3325,3 +3325,6 @@ elecpj/tests/fixtures/cpp-lan-late-callers-e2249/** -text
 
 # 같은 실행의 LAN 시각·소켓·호출자 입력과 해시를 개행 변환 없이 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2250/** -text
+
+# 프레임별 실제 기한을 포함한 독립 LAN 실행의 원문 해시를 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2251/** -text
