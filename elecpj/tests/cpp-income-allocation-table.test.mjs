@@ -1,7 +1,14 @@
 // 수입 관측 원문과 같은 위치의 입력 공급을 실제 결과와 구분한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { parseCppIncomeAllocationTable, CppIncomeAllocationTapeSource } from '../tools/cpp-income-allocation-table.mjs';
+import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';
+import { replayInputHash } from '../tools/cpp-lan-replay-input.mjs';
 
 // 두 관측 호출이 같은 프레임 내에서 다른 시각 위치를 사용하는 합성 원문이다.
 const text = 'netstorm_income_allocation\t1\n1\t5\t0\t2\t00010203aabbccdd\n2\t5\t2\t5\tffeeddccbbaa9988\nend\t2\n';
@@ -49,4 +56,24 @@ test('프레임 전 실제 위치와 정상 마감한 빈 기록은 구별한다
 test('동일 시각 테이프의 호출 수를 벗어나는 입력은 거부한다', () => {
     assert.equal(parseCppIncomeAllocationTable(Buffer.from(text), { timeTape: timeTape(), frameTable }).calls, 2);
     assert.throws(() => parseCppIncomeAllocationTable(Buffer.from(text.replace('2\t5\t2\t5', '2\t5\t2\t99')), { timeTape: timeTape(), frameTable }), /수입/u);
+});
+
+test('LAN fixture는 관측 부재와 실제 빈 기록을 구분하고 파일 및 원문 해시를 확인한다', t => {
+    const original = fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2267', import.meta.url));
+    assert.ok(readCppLanSocketInput(original).clients.every(client => client.incomeAllocation === null));
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'netstorm-income-fixture-')), fixture = path.join(directory, 'fixture');
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true })); fs.cpSync(original, fixture, { recursive: true });
+    const filename = path.join(fixture, 'manifest.json'), manifest = JSON.parse(fs.readFileSync(filename, 'utf8'));
+    const raw = Buffer.from('netstorm_income_allocation\t1\nend\t0\n'), packed = gzipSync(raw); // 다른 실제 실행을 가장하지 않는 임시 합성 빈 표다.
+    manifest.incomeAllocation = true;
+    for (const role of ['host', 'peer', 'remote']) { // 세 역할 각각 같은 명시 형식과 독립 해시를 기록한다.
+        const name = `${role}.income-allocation.tsv.gz`; fs.writeFileSync(path.join(fixture, name), packed);
+        manifest.files[name] = replayInputHash(packed); manifest.raw[role]['income-allocation.tsv'] = { bytes: raw.length, sha256: replayInputHash(raw) };
+    }
+    fs.writeFileSync(filename, JSON.stringify(manifest));
+    assert.ok(readCppLanSocketInput(fixture).clients.every(client => client.incomeAllocation.calls === 0));
+    const damaged = structuredClone(manifest); damaged.raw.peer['income-allocation.tsv'].sha256 = '0'.repeat(64); fs.writeFileSync(filename, JSON.stringify(damaged));
+    assert.throws(() => readCppLanSocketInput(fixture), /수입/u);
+    delete manifest.files['host.income-allocation.tsv.gz']; fs.writeFileSync(filename, JSON.stringify(manifest));
+    assert.throws(() => readCppLanSocketInput(fixture), /수입/u);
 });

@@ -11,6 +11,7 @@ import {parseCppStartupConfig} from './cpp-startup-config.mjs'; // 새 관측만
 import {parseCppClientGlobals} from './cpp-client-globals.mjs'; // 같은 요청의 장기 지형/SP는 Session 결과와 별도로 읽는다.
 import {parseCppFrameDeadlines} from './cpp-frame-deadlines.mjs'; // 선택한 실제 프레임 기한을 같은 시각 경계와 대조한다.
 import {parseCppSpAllocation} from './cpp-sp-allocation-table.mjs'; // 최초 SP 할당은 결과 관측과 구별한다.
+import {parseCppIncomeAllocationTable} from './cpp-income-allocation-table.mjs'; // 수입 할당도 같은 실행의 최초 입력만 읽는다.
 
 // 새 관측의 실제 IO를 이전 Canonical 입력과 혼합하지 않고 독립 실행으로 반환한다.
 export function readCppLanSocketInput(folder){
@@ -37,6 +38,9 @@ export function readCppLanSocketInput(folder){
         if(Object.hasOwn(manifest.files,role+'.sp-allocation.tsv.gz')!==(manifest.spAllocation===true))throw new Error('C++ SP 할당 선언/원문 존재 불일치');
         let spAllocation=null; // 실제 관측하지 않은 옛 실행에는 할당 입력을 합성하지 않는다.
         if(manifest.spAllocation===true){const raw=gunzipSync(read(role+'.sp-allocation.tsv.gz')),expected=manifest.raw[role]['sp-allocation.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ SP 할당 원시 해시 불일치');spAllocation=parseCppSpAllocation(raw.toString('utf8'),timeTape);}
+        if(Object.hasOwn(manifest.files,role+'.income-allocation.tsv.gz')!==(manifest.incomeAllocation===true))throw new Error('C++ 수입 할당 선언/원문 존재 불일치');
+        let incomeAllocation=null; // 관측이 없었던 실행은 호출 0과 구별한다.
+        if(manifest.incomeAllocation===true){const raw=gunzipSync(read(role+'.income-allocation.tsv.gz')),expected=manifest.raw[role]['income-allocation.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ 수입 할당 원시 해시 불일치');incomeAllocation=parseCppIncomeAllocationTable(raw,{timeTape,frameTable});}
         if(Object.hasOwn(manifest.files,role+'.deadlines.tsv.gz')!==(manifest.deadlines===true))throw new Error('C++ 기한 관측 선언/원문 존재 불일치');
         let deadlines=null; // 실제 관측이 없는 옛 실행에 새 기한을 합성하지 않는다.
         if(manifest.deadlines===true){const raw=gunzipSync(read(role+'.deadlines.tsv.gz')),expected=manifest.raw[role]['deadlines.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ 기한 관측 원시 해시 불일치');deadlines=parseCppFrameDeadlines(raw.toString('utf8'),frameTable);}
@@ -54,7 +58,7 @@ export function readCppLanSocketInput(folder){
                 clientGlobals??={};clientGlobals[label]={text:raw.toString('utf8'),data};
             }
         }
-        return{...client,crtClock,stateAllocation,spAllocation,deadlines,clientGlobals,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
+        return{...client,crtClock,stateAllocation,spAllocation,incomeAllocation,deadlines,clientGlobals,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
     });
     return{...replay,clients};
 }
