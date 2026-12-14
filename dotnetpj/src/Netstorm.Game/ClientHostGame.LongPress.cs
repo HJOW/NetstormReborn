@@ -40,8 +40,47 @@ public sealed partial class ClientHostGame
         _longPressPump.Tick(_clock.NowSeconds, _driver.Input);
     }
 
-    // 왼쪽 누름 좌표의 UI 사실을 만든다. 설정·물리 표식은 펌프가 덧쓴다.
-    private LongPressFacts QueryLongPressFacts(int x, int y) => _longPressUi.Query(x, y);
+    // 왼쪽 누름 좌표의 UI·월드 사실을 만든다. 설정·물리 표식은 펌프가 덧쓴다. 메타는 R11에서 잇는다.
+    // 근거: cpppj src/client/UberGump.cpp 1995~2008행의 UI→월드→메타 순서다. 2026-12-14 R6-G5c3a에서 월드를 이었다.
+    private LongPressFacts QueryLongPressFacts(int x, int y)
+    {
+        LongPressFacts ui = _longPressUi.Query(x, y);
+        if (ui.Surface == LongPressSurface.Ui || ui.Captured || ui.PieceHeld) return ui;
+        return QueryWorldLongPressFacts(x, y);
+    }
+
+    // 미션·편집 월드의 지도 영역에서 원문 Pick 관문만 읽는다. 선택·메뉴·통신은 실행하지 않는다.
+    private LongPressFacts QueryWorldLongPressFacts(int x, int y)
+    {
+        var none = new LongPressFacts { Surface = LongPressSurface.None };
+        HostSession? session = _missionSession;
+        if (session is null || session.PlayerRecordViewsReleased) return none;
+        var storage = _surfaceGlobals.Storage;
+        if (!ReferenceEquals(session.Pool, storage.Pool) || !storage.UsesNativeTransmissionDevices()) return none;
+        ScreenRect view;
+        try { view = NativeMapView(); }
+        catch (InvalidOperationException) { return none; }
+        uint modifiers = CurrentMouseModifiers();
+        var evt = new InputEvent(InputCode.LeftButton | modifiers, x, y);
+        bool paused = _clientClock.Clock.IsPaused();
+        bool modal = (_mainMenu?.Tree.LifeState.CurrentDialog ?? 0) != 0
+            || (_htmlMenus?.State.Instances ?? 0) != 0
+            || NativeArrowHelpOpen()
+            || (_nativeChatGeometry?.InputVisible() ?? 0) != 0;
+        bool pieceHeld = _gameplay.Cursor.Preview != 0;
+        uint inputMode = session.Gameplay.Selection.Mode.Value;
+        uint special = session.Gameplay.Player.Special;
+        uint editor = session.Gameplay.World.Editor;
+        try
+        {
+            return RawWorldLongPress.QueryWorldLongPressFacts(evt, view, inputMode, paused, modal, pieceHeld, special, editor,
+                (pressed, force) => unchecked((uint)PickNativeMissionWorldObject(pressed.X, pressed.Y, force)));
+        }
+        catch (InvalidOperationException)
+        {
+            return none;
+        }
+    }
 
     // 실제 공통 트리에서 UI 적중을 조회한다. 대상 조회는 입력 부작용을 실행하지 않는다.
     private LongPressUiHit HitLongPressUi(int x, int y)
