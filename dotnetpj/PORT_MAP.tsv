@@ -3150,3 +3150,6 @@ cpppj/src/client/RawCarrierMenu.cpp	Netstorm.Client/Input/RawWorldCarrierMenu.cs
 cpppj/src/client/RawCarrierMenu.h	Netstorm.Client/Input/RawWorldCarrierMenu.cs	8c10b36a227d04c5947c15a69eff79d04876ba8a	port
 cpppj/src/client/RawFactoryMenu.cpp	Netstorm.Client/Input/RawWorldFactoryMenu.cs	05df64c0813645883be86297f145b7252672dd75	port
 cpppj/src/client/RawFactoryMenu.h	Netstorm.Client/Input/RawWorldFactoryMenu.cs	05df64c0813645883be86297f145b7252672dd75	port
+cpppj/src/o/RawTutorialLater.cpp	Netstorm.Core/Simulation/TutorialLater.cs	400aaefb8e4f20e43ff444516f83510e294376b0	port
+cpppj/src/o/RawTutorialLater.h	Netstorm.Core/Simulation/TutorialLater.cs	400aaefb8e4f20e43ff444516f83510e294376b0	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.TutorialLater.cs	bd0661f36702d785b4f35845b01dded6f750f37a	session

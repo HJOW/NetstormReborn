@@ -2,6 +2,8 @@
   <ItemGroup>
     <!-- 10.78 튜토리얼 2의 독립 원본 관측을 같은 파일에서 읽는다. -->
     <None Include="../../../cpppj/tests/fixtures/tutorial-two-x86.tsv" Link="X86/tutorial-two-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 10.78 튜토리얼 3~6의 독립 원본 관측을 같은 파일에서 읽는다. -->
+    <None Include="../../../cpppj/tests/fixtures/tutorial-later-x86.tsv" Link="X86/tutorial-later-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- 두 판본의 지면 소유자와 좌표 변환 원본 관측이다. -->
     <None Include="../../../cpppj/tests/fixtures/region-owner-x86.tsv" Link="X86/region-owner-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
