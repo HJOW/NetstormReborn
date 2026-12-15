@@ -103,6 +103,8 @@ export class ClientUberHud {
             attach: (child, x, y, parent, mode) => root.attach(child, x, y, parent, mode), move: (token, x, y, parent) => root.move(token, x, y, parent),
             push: (token) => root.tree().push(token), registerSlave: (master, slave, flags) => devices.divider.registerSlave(master, slave, flags),
             createMinimap: () => devices.createMinimap(), createProduction: () => devices.createProduction(),
+            // 호스트가 실제 지식 패널 공장을 제공한 경우에만 생산 패널 뒤에 같은 소유자의 자식을 만든다.
+            ...(devices.createKnowledge ? { createKnowledge: () => devices.createKnowledge() } : {}),
             // 채팅 창 공장(`createChat`)과 번역·도움말 훅이다. 장치가 없으면 채팅 자식·도움말·기술 접두 갱신을 함께 건너뛴다. type 은 원본처럼 TYPE 범위만 검사한다. (2026-11-22 WB04-E1169)
             ...(devices.chat ? { type: (value) => { if ((value >>> 0) >= devices.assets.types().length) throw new RangeError('전체 Uber 실제 TYPE 범위'); return (0x100000 + (value >>> 0)) >>> 0; },
                 createChat: () => devices.chat.create(), translate: (text) => devices.translate ? devices.translate(text) : text, help: (token, text) => devices.setNodeHelp?.(token, text, false), helpWord: (token, word) => devices.setNodeHelp?.(token, word, true), refreshTechnology: () => devices.chat.refreshTechnology?.() } : {}),

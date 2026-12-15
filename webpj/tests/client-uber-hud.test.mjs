@@ -13,7 +13,7 @@ import { HudDividerNode } from '../www/ui/hud-dock.js';
 class PanelNode extends GumpCreateNode {}
 
 // 1024×768 실제 루트와 구분선 공장, 자식 공장 두 개로 HUD를 구성한다.
-function scene(width = 1024, height = 768, failure = null) {
+function scene(width = 1024, height = 768, failure = null, knowledge = false) {
     const calls = [], root = new ClientGumpRoot(width, height, () => 0, () => {});
     let minimaps = 0, productions = 0; // 독립 생성 장치의 호출 차수를 세어 두 번째 생성의 예외만 선택한다.
     const divider = new ClientHudDivider(root, { backgroundColor: () => 35, dividerColor: () => 55, closePopups: () => calls.push('popups'), baseHandle: () => 0, menuInstances: () => 0, poll: () => ({ code: 0 }) });
@@ -24,6 +24,8 @@ function scene(width = 1024, height = 768, failure = null) {
     };
     const hud = new ClientUberHud(root, { assets: { find: () => ({ block: -70 }) }, panelGlobals: { backgroundType: 0, backgroundFrame: 0, panelFrame: 0 }, divider,
         fullDeck: () => ({ value: 0 }), mapRevision: () => ({ value: 0 }),
+        // 지식 공장이 있는 호스트의 생성 순서와 실제 자식 수명을 관측한다.
+        ...(knowledge ? { createKnowledge: () => { calls.push('knowledge'); return make(width, height); } } : {}),
         createMinimap: () => { failure?.('minimap', ++minimaps); return make(128, 128); }, createProduction: () => { failure?.('production', ++productions); return make(40, height); },
         closePopups: () => calls.push('popups'), baseHandle: () => 0, invalidate: (rect, flags) => calls.push(['invalidate', { ...rect }, flags]), finishResize: () => calls.push('finish') });
     return { root, hud, calls };
@@ -118,4 +120,15 @@ test('Uber HUD 두 단계 수명: 생성은 World 후처리를 미루고 최초 
     const next = hud.createForState(); assert.notEqual(next, token);
     assert.equal(hud.dockForWorld(), next);
     hud.close(); root.dispose();
+});
+
+// 실제 공장을 제공할 때에만 지식 자식을 생성하고 동일한 HUD 수명에서 반납한다.
+test('Uber HUD 선택 지식 공장: 생성과 재생성 및 종료에서 자식 수명을 보존한다', () => {
+    const { root, hud, calls } = scene(1024, 768, null, true);
+    const first = hud.createForState(), child = hud.node().knowledge;
+    assert.ok(child); assert.equal(root.node(child).parent, first); assert.deepEqual(calls.filter(value => value === 'knowledge'), ['knowledge']);
+    const second = hud.recreateForState(), replacement = hud.node().knowledge;
+    assert.notEqual(replacement, child); assert.equal(root.node(child), null); assert.equal(root.node(replacement).parent, second);
+    assert.deepEqual(calls.filter(value => value === 'knowledge'), ['knowledge', 'knowledge']);
+    hud.close(); assert.equal(root.node(replacement), null); root.dispose();
 });
