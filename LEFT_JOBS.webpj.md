@@ -16,7 +16,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.1 현재 값 (2026-12-15 E2323, 작업 진행 중)
 
-**현재 위치(2026-12-15 E2323).** 원격 수입 EL-9-01은 완료했다. E2303 같은 입력의 자연 반납·수입 송신/할당·전체 Session/기존 관측 전역을 세 역할에서 일치시켰다. 새 미관측 Gameplay·표면/건설·State/연결·Player/Fort/UI 전역(EL-9-02~05)은 아직 남았으며, 다음은 EL-9-02다. 최신 정기 전체는 Electron E2324 3,541건·웹 Node26 E2322와 Node22 E2314 각7,376건 통과다. 사용자 확인·장치·D11·Linux 복구 보류는 유지한다.
+**현재 위치(2026-12-15 E2325).** LAN 10행 정적 판정 EL-9-37을 마쳤고 Players 표시 누락 EL-9-42를 추가했다.  원격 수입 EL-9-01은 완료했다. E2303 같은 입력의 자연 반납·수입 송신/할당·전체 Session/기존 관측 전역을 세 역할에서 일치시켰다. 새 미관측 Gameplay·표면/건설·State/연결·Player/Fort/UI 전역(EL-9-02~05)은 아직 남았으며, 다음은 EL-9-02다. 최신 정기 전체는 Electron E2324 3,541건·웹 Node26 E2322와 Node22 E2314 각7,376건 통과다. 사용자 확인·장치·D11·Linux 복구 보류는 유지한다.
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
@@ -38,9 +38,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2324 고정 소스 정기 | 3,541/3,541 | 1,503,944.7032ms·실패/취소/skip/todo0. `extracted/e2324-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2324-electron-user-data`격리. 비회귀 작업 0/3. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2322 정기, v26.13.0 | 7,376/7,376 | 195,243.3606ms·실패/취소/skip/todo0. `extracted/e2322-web26-full.log`·비회귀 작업 1/4(E2323). 회귀 전용 E2322는 다른 주기에서도 제외. |
-| 웹 Node22 E2314 정기, v22.23.5 | 7,376/7,376 | 198,693.5003ms·실패/취소/skip/todo0. `extracted/e2314-web22-full.log`·비회귀 작업 6/8(E2315·E2317·E2318·E2320·E2321·E2323). |
+| Electron 전체 E2324 고정 소스 정기 | 3,541/3,541 | 1,503,944.7032ms·실패/취소/skip/todo0. `extracted/e2324-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2324-electron-user-data`격리. 비회귀 작업 1/3(E2325). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2322 정기, v26.13.0 | 7,376/7,376 | 195,243.3606ms·실패/취소/skip/todo0. `extracted/e2322-web26-full.log`·비회귀 작업 2/4(E2323·E2325). 회귀 전용 E2322는 다른 주기에서도 제외. |
+| 웹 Node22 E2314 정기, v22.23.5 | 7,376/7,376 | 198,693.5003ms·실패/취소/skip/todo0. `extracted/e2314-web22-full.log`·비회귀 작업 7/8(E2315·E2317·E2318·E2320·E2321·E2323·E2325). |
 | E2323 원격 수입 같은 입력 재생(EL-9-01 완료) | Node26/22 각1/1·연관 각163/163 | 219,327.5982/276,100.2331ms. E2303 입력20,384작업·remote6440, 전체 Session6개·관측 전역 차이0, 수입 할당1회·세 Client SP1300. 양쪽 lint/build·웹 관문10건·대응표/경계 통과. [근거](docs/elecpj-native-content-income-2323-20261215.md) |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2320 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
@@ -54,7 +54,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **E2323 뒤 다음 작업.** EL-9-01 원격 수입 같은 입력 재생을 마감했다. E2324 Electron 전체 회귀를 마쳤으며 EV-1의 미관측 전역(EL-9-02~05)을 필요한 관측을 묶어 확장한 한 번의 C++ 수집으로 대조한다. 다른 이동 상태(halt·priest·cleanup)의 현재 권한도 EL-9-02에서 판정한다. 이어 EV-2(다른 시작·자연 Deck·다른 Factory, EL-9-06~10)로 간다. 사용자 제보·EL-11 실행 전·보류 조건과 공유 웹 소스 변경 관문은 유지한다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). E2324 회귀 뒤 다음 차례는 웹 Node22(6/8, 비회귀 2단위 뒤)·웹 Node26(1/4, 3단위 뒤)·Electron(0/3, 3단위 뒤)다. 회귀만 한 단위와 주기 정정은 세지 않는다. 지난 회차 누락(E2281 뒤 Node26)·혼합 트리 결과(E2280 Electron) 사례는 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320) 0.1절에 있다.
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). E2325 판정 뒤 다음 차례는 웹 Node22(7/8, 비회귀 1단위 뒤)·웹 Node26(2/4, 2단위 뒤)·Electron(1/3, 2단위 뒤)다. 회귀만 한 단위와 주기 정정은 세지 않는다. 지난 회차 누락(E2281 뒤 Node26)·혼합 트리 결과(E2280 Electron) 사례는 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320) 0.1절에 있다.
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
@@ -67,7 +67,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 4. **메타 장면 구현 EL-9-17 → 18 → 19 → 20 → 21 → 22 → 23 → 24 → 25 → 26 → 27**(옛 EL-9d·EL-9e1c1b) — 이어서 EL-9-13(EV-3). 완료 기준: 각 항목 기준. [C 묶음](#el-9d)
 5. **실제 메타 두 앱 EV-4: EL-9-28·29·30·EL-LPRC-2-01**(EL-9-17~27의 실제 장면 기준 포함) — 완료 기준: 실제 로컬 TCP 메타의 진입·표시·입력·우클릭/길게 누르기·접속 인계 관측. [EL-LPRC-2](#long-press-right-click)
 6. **실제 두 창 잔여 EV-5: EL-9-32(구현) → 31·34·35·36** — 완료 기준: 개발/배포 두 실행 형태의 관측·판정 기록(EL-9-33 실제 다른 PC는 UV-5). [E 묶음](#el-9e4)
-7. **LAN 10행 판정 EL-9-37(EV-8)** — 창 실행 없는 정적 판정이라 어느 때든 할 수 있다. 완료 기준: 단위 문서와 Electron 대응표 note의 10행 판정. [EL-9-37](#el-9f)
+7. **LAN 10행 판정 완료(E2325)** — 일반 LAN 반영·기존 메타/재접속 잔여를 10행 각각 기록했다. 발견한 비미션 Players 표기 누락은 EL-9-42에서 구현하고 EV-5에서 확인한다. [근거](docs/elecpj-lan-delta-audit-2325-20261215.md)
 8. **cpppj 교차 접속 EV-6: EL-9-38·39** — 완료 기준: 순서별 검색·입장·Start 결과. [F 묶음](#el-9g)
 9. **사용자 확인 준비 EL-9-40** — 완료 기준: 사용자가 따라 할 개발/배포 LAN 확인 절차(입장·Start·전투·재접속)가 단위 문서와 elecpj README에 있다(→ UV-2).
 10. **멀티 버그 EV-7: EL-10-01~07** — 완료 기준: 건별 재현/수정 검사. [EL-10](#el-10b)
@@ -246,7 +246,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | EV-2 새 C++ 세 창 수집: 다른 시작·자연 Deck·Factory 조합 | EL-9-06~10 | EL-9-09로 조합을 정한 뒤 다른 시작 상태(첫 SP 읽기/쓰기 순서)·항목 있는 자연 저장 Deck·Factory/상태 조합을 한 번의 새 실제 C++ 세 창 수집 계획(`capture-cpp-lan-scene.py`·`finish-cpp-lan-scene.mjs` 전체 장면, `cpp_remote_income.py` 계열 입력 수집)에 넣고 같은 입력 JS 재생으로 대조한다 | 항목별 무시0/차이0 또는 원인 판정(합성 Deck 없음) | EV-1(재생 경로·관측기 확정) | 자율 |
 | EV-3 재접속 세 Client C++↔JS | EL-9-11~15 | 호스트 끊김→선출 인수/원격 재입장 장면을 실제 C++ 세 창에서 MOD 끔/켬 두 구성으로 수집하고(초안 `extracted/lan-battle-reconnect-three-draft-1903.mjs`를 i3a1 시간 소켓 검사와 합침) 같은 입력 JS 세 Client로 재생한다 | 항목별 차이0 또는 원인 판정, 포트/수명 반납(차이 임의 마스킹·성공 주입 없음) | EV-1의 재생 장치, EL-9-13은 EL-9-17 | 자율 |
 | EV-4 실제 로컬 TCP 메타 두 앱 | EL-9-17~27의 실제 장면 기준·EL-9-28~30·EL-LPRC-2-01 | 내장 서버의 개발/배포 두 앱으로 메타 진입·표시·참가자/전투 목록·항해·챌린지 링 우클릭·길게 누르기3종·메타 진입 전체 저장/State 인계를 한 세션군에서 관측한다(`smoke-multiplayer-lobby.mjs`·`packaged-test-session.mjs` 계열 실제 창 도구) | 항목별 기준과 Client 종료0·포트 반납 | EL-9-17~27 구현 | 자율 |
-| EV-5 실제 elecpj 두 창 LAN 잔여 | EL-9-31·32·34·35·36·EL-5-01 | 개발/새 배포 두 실행본(`smoke-lan-battle-start.mjs`·`packaged-test-session.mjs`·`native-test-window.mjs`)으로 검색34/35 재송신·만료·실패·중복·재시도, Start 직후 Fort 준비 순서, 전투 중 주문 자연 획득, 로컬 이름 해석(모의 대상)을 관측하고 모든 종료 시간을 기록한다 | 항목별 기준. EL-5-01은 EV-5~EV-7의 실제 창 종료 기록으로 원인 구분 | EL-9-32 구현 | 자율 |
+| EV-5 실제 elecpj 두 창 LAN 잔여 | EL-9-31·32·34·35·36·42·EL-5-01 | 개발/새 배포 두 실행본(`smoke-lan-battle-start.mjs`·`packaged-test-session.mjs`·`native-test-window.mjs`)으로 검색34/35 재송신·만료·실패·중복·재시도, Start 직후 Fort 준비 순서, 전투 중 주문 자연 획득, 로컬 이름 해석(모의 대상)과 Players 막대/F9 표시를 관측하고 모든 종료 시간을 기록한다 | 항목별 기준. EL-5-01은 EV-5~EV-7의 실제 창 종료 기록으로 원인 구분 | EL-9-32·42 구현 | 자율 |
 | EV-6 cpppj 교차 접속 | EL-9-38·39 | 현재 CPP 제품 R.exe/Netstorm.exe(격리 사용자 자료)와 elecpj 내장 서버/Client를 서버 선기동·Client 선기동 두 순서로 교차한다 | 순서별 검색·입장·Start 결과 | EV-5(검색 마감) | 자율 |
 | EV-7 멀티 버그 재현·수정 | EL-10-01~07 | NB별 재현 시나리오를 두 창(필요하면 C++ 대조)으로 한 번에 수집해 재현/미재현을 판정하고 결함은 고친 뒤 같은 시나리오를 다시 실행한다. 공격·포획 등 사용자 제한 검사에 걸리는지 먼저 확인한다 | 건별 재현/수정 검사 | EL-9 A~E 묶음 | 자율 |
 | EV-8 대응표 정적 판정 | EL-9-16·EL-9-37 | `npm --prefix elecpj run port-map`·Electron 대응표 note·단위 문서의 행별 판정(창 실행 없음) | 행 판정 기록 | EL-9-16은 EV-3, EL-9-37은 없음 | 자율 |
@@ -645,11 +645,12 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-35 검색34/35 재송신·만료**<a id="el-9c3a"></a> (EL-9c3a2) [검증] — 같은 Client CRT·현재 NSInfo broadcast port/두 기한·실제 UDP open/broadcast·선택한 실제 서버 존재 조회/팔레트(`ClientChallengeGlobals` 등 실제 선행은 이식 때 세분화). 완료 기준: 실제 Root 찾기·재송신/만료와 실패/수명 경계(임의 존재/성공값 대체 없음). EV-5. [검색](docs/elecpj-local-search-runtime-1725-20261205.md)
   - [ ] **EL-9-36 공통 확정 프레임의 두 창 마감** (EL-9c3a3) [검증] — 다섯144BYTE Request/Poll/Run의 순서와 비동기 부모 재개를 실제 화면/입력에 결합해 정상 앱 검색34/35 재송신·만료·발견/실패·중복 수신·종료/재시도를 개발/배포에서 확인한다(26 이후 메타 본문은 EV-4와 함께 판정). 완료 기준: phase/old·즉시/다음 예약·재진입/종료/재시도 관측. EV-5. [프레임/수신](docs/elecpj-native-frame-receive-1733-20261205.md)
   - <a id="el-9g"></a>**F. 판정·교차 접속·사용자 확인(옛 EL-9f·EL-9g, EV-8·EV-6·UV-2).** 교차 접속은 추가 확인이다(D-EL-6 서버 UDP 첫 bind 공유, CP1446~1447 반영 완료).
-  - [ ] **EL-9-37 LAN 10행 elecpj 판정**<a id="el-9f"></a> (EL-9f1) [판정] — E1511 LAN/TCP/재접속 10행(웹①)의 elecpj 판정. 완료 기준: 해당 이식 단위 문서와 Electron 대응표 note에 10행 판정 기록. EV-8.
+  - <a id="el-9f"></a>완료(EL-9-37, E2325): E1511 LAN 10행의 oldBase→base와 현재 제품 caller를 대조해 웹10행·Electron 담당3행 note에 개별 판정을 기록했다. 일반 LAN 반영과 기존 메타/재접속 잔여를 구분했으며 새 누락은 EL-9-42다. [근거](docs/elecpj-lan-delta-audit-2325-20261215.md).
   - [ ] **EL-9-38 CPP 서버 ↔ elecpj Client** (EL-9g2a) [검증] — 현재 CPP 제품 R.exe 선기동/Client 선기동 두 순서의 검색·입장·Start. 완료 기준: 순서별 결과 기록. EV-6. [CPP 수정](docs/exe/cpp-lan-udp-reuse-1447-20261205.md)
   - [ ] **EL-9-39 elecpj 내장 서버 ↔ CPP Netstorm.exe** (EL-9g2b) [검증] — 같은 두 순서. 완료 기준: 순서별 결과 기록. EV-6.
   - [ ] **EL-9-40 사용자 확인 절차 준비** (EL-9g1a) [문서] — EV-5 뒤 개발/배포 실행 절차와 확인 항목(입장·Start·전투·재접속)을 단위 문서와 elecpj README에 정리한다. 완료 기준: 사용자가 따라 할 절차 문서. UV-2 선행.
   - [ ] **EL-9-41 두 elecpj 실행본 LAN 전투 확인** (EL-9g1b) [사용자] — 완료 기준: 사용자 확인 결과와 지적 반영 단위 기록. UV-2.
+  - [ ] **EL-9-42 일반 LAN Players 표시** (E2325 신규) [구현·검증] — CPP RawGameMenus::Players의 현재 rank/level/rankPicture/format 및 SERVER/OBSERVER를 Electron 부모에 연결한다. 막대 Players와 F9 모두 같은 부모를 선택하며 getter/번역 효과 뒤 현재값 재조회 순서를 보존한다. 완료 기준: 원문 집중 대조·공유 웹 비회귀와 개발/배포 일반 LAN 메뉴 관측. EV-5.
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
   - [x] EL-10a Edit·UCM 5건(E2152~E2172) — EL-10a1 NB07 새 맵 이름 중복 안내·기존 맵 미열기(E2152) · EL-10a2 NB08 User Made Campaign 열거/IPC/Tell/제품 목록, 영어·한국어 68개 링크(E2154~E2159) · EL-10a3 NB14 MP fort의 목록 제외·직접 열기 거부(E2163~E2164) · EL-10a4 NB24 긴 제목 표시79바이트·문자 경계(E2162) · EL-10a5 NB33 아이스 타워 섬 정리와 두 기존 맵 삭제·저장/재열기(E2166~E2172). [NB07](docs/elecpj-editor-duplicate-nb07-2152-20261212.md) · [NB08](docs/elecpj-user-campaign-product-2159-20261212.md) · [NB14](docs/elecpj-editor-multiplayer-guard-2164-20261212.md) · [NB24](docs/elecpj-user-campaign-long-title-2162-20261212.md) · [NB33](docs/elecpj-editor-ice-delete-fix-2172-20261212.md)
   - 완료: EL-10b7 NB31 해상도 재시작 뒤 로그인 잔류(E2173; 공식 존 재시작 경로는 해당 없음, 실제 LAN 두 창에서 즉시 해상도 변경 뒤 연결·이동 전달·종료와 포트 반납). 남은 멀티 7건은 EL-9 뒤 EV-7이다. [판정](docs/elecpj-lan-resolution-nb31-2173-20261212.md) · [NB 판정표](docs/webpj-known-bugs-scope-audit-20261127.md)
@@ -700,7 +701,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 **2026-12-15 E2320 뒤 문서 정리·구조 재편.** AGENTS.md 정리 규칙1~3과 사용자 지적(작업 단위의 깊이가 너무 깊어 읽기 어렵고, 대부분인 검증은 한 번에 할 수 있는 것끼리 묶을 것)을 적용했다. 정리 전 저장소 원문 236,907바이트·SHA-256 `6f45b634fda46a2aeb0540c7aceaf743e7f8c9f1633962f553a472d1b2f5d3fa`을 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)에 보존했다. 지난 정리 `37eebbc1f` 뒤 `bbfb7f816`까지47커밋(WB31: E2290~E2320 각1커밋, E번호 공백 없음 — 정기 회귀 E2290·E2295·E2298·E2300·E2302는 단위 문서 없음; CP3: CP1467·CP1468·C++ 인게임 옵션 fixture 재생성; DN13)이다. AGENTS.md 변경이 없어(마지막 `309ffd034`) 7.1 요약은 현행과 맞다.
 
 - **평탄화 규칙:** 체크 목록은 최대 2단계(상위 `EL-n`·`M4`·`WB-…` 또는 M5 목록 → 작업 항목)이고 그 아래는 설명 bullet 1단계만 둔다. 끝난 중간 노드·경과는 보관본에 두고 본문에는 상위별 ‘완료(…)’ 요약 줄과 남은 항목만 둔다. 목록 최대 들여쓰기는 28단계(54칸)에서 2단계(2칸, 체크는 2단계)로 줄었다.
-- **새 ID:** `<상위 ID>-NN`(상위마다 두 자리 일련번호): EL-5-01~02·EL-6-01~09·EL-8-01~04·EL-9-01~41·EL-10-01~07·EL-11-01~07·EL-12-01·EL-LPRC-2-01, M4-01~06·M5-01~04·WB-UC-01~02·WB-MOD-01~02·WB-L13-01~03. 상위 ID(EL-0~13·M4·M5·WB-LPRC-4·EL-LPRC-2)와 (n/m) 계수는 그대로다. 옛 ID → 새 ID·묶음·상태는 [ID 대응표](docs/elecpj-task-id-map-20261215.md)에 있다(원문 열린 체크 193개 누락0·중복0을 조립 스크립트로 확인).
+- **새 ID:** `<상위 ID>-NN`(상위마다 두 자리 일련번호): EL-5-01~02·EL-6-01~09·EL-8-01~04·EL-9-01~42·EL-10-01~07·EL-11-01~07·EL-12-01·EL-LPRC-2-01, M4-01~06·M5-01~04·WB-UC-01~02·WB-MOD-01~02·WB-L13-01~03. 상위 ID(EL-0~13·M4·M5·WB-LPRC-4·EL-LPRC-2)와 (n/m) 계수는 그대로다. 옛 ID → 새 ID·묶음·상태는 [ID 대응표](docs/elecpj-task-id-map-20261215.md)에 있다(원문 열린 체크 193개 누락0·중복0을 조립 스크립트로 확인).
 - **검증 묶음:** [0.13](#verification-bundles)에 EV-1~12(elecpj 자율)·WV-1(webpj)·UV-1~5(사용자·장치)를 두고 항목마다 [구현]/[검증]/[판정]/[문서]/[사용자]/[장치]를 붙였다. 자율 진행 순서(17단계)·사용자 개입 목록을 새 ID·묶음으로 다시 썼다.
 - **분할(③):** 옛 EL-9d3a의 배정 행 가운데 정보창 입력·송신5단위를 EL-9-25로 나눴다. 중간 노드(옛 EL-9e3c1i·i3a2d2·b9c3d2·d2a3c2c2c 등)는 상위 EL-9의 A~F 묶음 설명으로 바꿨다.
 - **이관:** 머리 E2290~E2320 단락31개(→ 현행 요약), 0.1 E2287 재생 행, 0.1 정기 회귀 경과 문장, 3.1 M4·3.7 모딩 `[x]` 세부, 7.4의 깊은 체크 구조 전체와 끝난 `[x]` 체크(c2a·c3·c3a~c3c·c3c1·c3c2)·‘완료:’ 세부 줄(→ 상위별 요약), 8절 E2289 기록.
