@@ -1,0 +1,18 @@
+{
+  "kind": "CPP LocalState observer initial and explicit input; no game window or LAN scene",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "observations": 2,
+  "sha256": "7d45d7a5fbd00490218364a559c1098925e34dc9930ddbab1695109be61b4f8e",
+  "executableSha256": "9f3aef5179dc5d580bb59b06b9649ae79be801efdddc36b30d1514241ea77f52",
+  "sources": {
+    "cpppj/src/client/ClientLocalStateGlobals.h": "a9d2516c69b55dc4f32fd6351f2c7b4a4c1da3cf1c6516faaeeba888f6c1c1d5",
+    "cpppj/src/client/ClientConnectionActivityGlobals.h": "7d2174088b823bd79beb8cc0e3e075169f5e66194abb9ec92cfa189c8ab67954",
+    "cpppj/src/client/ClientRandomGlobals.h": "48e8113ab3c7c59d19851b82cab893805db0651ebc09360ddb4c8f7c694ed4b0",
+    "cpppj/build/lib/Release/netstorm.lib": "f87ce0cce8a57200c9c57317ee9ee0bd2eb08a8c5fc344c6bfdb4ca827bbca59",
+    "elecpj/tools/lan-scene-oracle/observed-local-state.cpp": "c79c92a7bf4299643d72bc049eb55059e71f8261eaa6242cfed7769179a58acc",
+    "elecpj/tools/lan-scene-oracle/observed-local-state.h": "2552f18147d51c2247fb5e00da36791f37756d27c440705f5ed96efdcf7f6e4d",
+    "elecpj/tools/observed-local-state-probe.cpp": "59dcba29ea77f875b0799f24f03e2370e5008110e4cf2e92e046999529d25f41",
+    "elecpj/tools/observed-local-state-oracle/CMakeLists.txt": "adcd8e9b3a36fe62293d4075ccf2d4e623a70113e9c003becbb3617fd4d06190"
+  }
+}
