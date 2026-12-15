@@ -47,13 +47,13 @@ bool RawPriestArrival::NearTemple(Sid sid,Sid temple) const {
 }
 // 저HP중립의 현재 섬복귀/내용물 생성→자기삭제, 절반이상중립 귀환, 일반 Carrier 위임 순서다.
 std::uint32_t RawPriestArrival::Arrival(Sid sid,std::uint32_t targetA,std::uint32_t targetB) const {
-    if (state_.boss) {
+    if (state_.Boss()) {
         if (priest_.CurrentHitPoints(sid)<hitPoints_.MaxHitPoints(sid) && NeutralEligible(sid)) {
             const auto point=Position(sid);const auto temple=TempleAt(point[0],point[1]);
             if (temple.value && Owner(temple)==Owner(sid) && NearTemple(sid,temple)) { const auto raw=pool_.Slot(sid);create_.Create(temple,raw[10],Read(raw,12,2),kCaptureMask,0,0);hooks_.destroy(sid,0);return kReplaced; }
         }
     }
-    if (state_.boss && NeutralEligible(sid) && priest_.CurrentHitPoints(sid)>=hitPoints_.MaxHitPoints(sid)/2) { hooks_.neutralReturn(sid);return kReplaced; }
+    if (state_.Boss() && NeutralEligible(sid) && priest_.CurrentHitPoints(sid)>=hitPoints_.MaxHitPoints(sid)/2) { hooks_.neutralReturn(sid);return kReplaced; }
     return carrier_.Arrival(sid,targetA,targetB);
 }
 // 실제 부모 path가 같은 풀의 사제 wrapper인지 검증할 때 사용한다.

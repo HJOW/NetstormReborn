@@ -84,7 +84,7 @@ void RawPathCleanup::AfterSpatial(RawPathRuntime& runtime,Sid parent) const {
         const auto nugget=hooks_.contained(parent,kNuggetMask,state_.NuggetType(),0);
         if (place.value && nugget.value && Owner(place)==Owner(parent)) {
             const auto parentGraph=hooks_.graphFor(parent),placeGraph=hooks_.graphFor(place);
-            if (placeGraph==parentGraph && state_.boss) hooks_.destroy(nugget,0);
+            if (placeGraph==parentGraph && state_.Boss()) hooks_.destroy(nugget,0);
         }
     }
     if (pool_.Slot(parent)[10]==state_.priestType) {
@@ -92,7 +92,7 @@ void RawPathCleanup::AfterSpatial(RawPathRuntime& runtime,Sid parent) const {
         if (temple.value && !(Extra(temple)&8)) hooks_.ritual(temple,parent,0);
     }
     const auto remaining=runtime.Helper();
-    if (state_.boss && remaining) {
+    if (state_.Boss() && remaining) {
         if (remaining>=pool_.Capacity()) throw std::out_of_range("cleanup 남은 helper SID 범위");const Sid target{static_cast<std::uint16_t>(remaining)};
         if (!(pool_.Slot(target)[11]&1)) {
             if (!(Extra(target)&1) || !(Genus(target)&kHelperGenus)) {

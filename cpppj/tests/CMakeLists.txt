@@ -2616,6 +2616,11 @@ target_link_libraries(netstorm_world_generation_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_world_generation_tests)
 target_compile_definitions(netstorm_world_generation_tests PRIVATE ${_netstorm_menu_session_definitions})
 
+# 창 없이 두 판본 사제 정지·경로 정리와 실제 사제 도착의 현재 권한을 집중 검사한다.
+add_executable(netstorm_motion_authority_tests FocusedTestMain.cpp PriestHaltTests.cpp PathCleanupTests.cpp PriestPathArrivalHostTests.cpp)
+target_link_libraries(netstorm_motion_authority_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_motion_authority_tests)
+
 # 창 없이 같은 두 판본 Native 입력으로 현재 운반체 도착 권한과 기존 조회를 집중 재생한다.
 add_executable(netstorm_carrier_authority_tests FocusedTestMain.cpp CarrierArrivalTests.cpp)
 target_link_libraries(netstorm_carrier_authority_tests PRIVATE netstorm)

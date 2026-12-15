@@ -70,12 +70,14 @@ bool Run(const std::filesystem::path& root,const GameAssets& assets,const BaseFi
     impl.ConnectBuilding();impl.ConnectMotion();
     if (authorityOnly) {
         auto& authority=*game->Authority();const auto saved=authority.boss; // 실제 Login과 같은 장기 권한의 주소다.
-        std::array<bool,4> observed{};const std::array<bool,4> requested{false,true,false,true}; // 재구성 없이 인수인계/복귀 변화를 입력한다.
-        for (std::size_t index=0;index<requested.size();++index) { // 매 변경 뒤 실제 Session의 같은 상태 조회를 수행한다.
+        std::array<bool,4> observed{},halt{},priest{},cleanup{};const std::array<bool,4> requested{false,true,false,true}; // 같은 실제 owner에 네 번의 권한 변화를 입력한다.
+        for (std::size_t index=0;index<requested.size();++index) { // 생성자/ConnectMotion을 다시 호출하지 않고 네 상태를 읽는다.
             authority.boss=requested[index];observed[index]=CurrentArrivalBoss(impl.motionState.carrier);
+            halt[index]=CurrentArrivalBoss(impl.motionState.halt);priest[index]=CurrentArrivalBoss(impl.motionState.priest);cleanup[index]=CurrentArrivalBoss(impl.motionState.cleanup);
         }
-        authority.boss=saved;const bool passed=observed==requested;
-        std::cout<<"{\"authority\":["<<observed[0]<<','<<observed[1]<<','<<observed[2]<<','<<observed[3]<<"],\"passed\":"<<passed<<"}\n";
+        authority.boss=saved;const bool passed=observed==requested && halt==requested && priest==requested && cleanup==requested;
+        const auto values=[](const auto& value) { std::ostringstream out;out<<'['<<value[0]<<','<<value[1]<<','<<value[2]<<','<<value[3]<<']';return out.str(); }; // 실제 관측 배열만 JSON으로 쓴다.
+        std::cout<<"{\"authority\":"<<values(observed)<<",\"halt\":"<<values(halt)<<",\"priest\":"<<values(priest)<<",\"cleanup\":"<<values(cleanup)<<",\"passed\":"<<passed<<"}\n";
         return passed;
     }
     const Sender& boundary=kind==0 ? impl.carrierMove->hooks_.send :

@@ -1031,7 +1031,7 @@ struct RawCampaignSession::Impl {
         missionStart.sharedDenySalvage=&gameplayGlobals->DenySalvage();missionStart.sharedDenyAscend=&gameplayGlobals->DenyAscend(); // Start·회수·메뉴와 World 없는 Guide 해제가 같은 장기 전역을 빌린다. 근거: docs/exe/cpp-guide-release-20261101.md.
         missionStart.sharedAllowAnyCapture=&gameplayGlobals->GameAux()->AllowAnyCapture();missionStart.sharedOrdinaryGeysers=&gameplayGlobals->GameAux()->OrdinaryGeysers(); // Start 출력과 pickup을 같은 DWORD에 연결한다.
         motionState.carrier.sharedAllowAlliedPickup=&gameplayGlobals->GameAux()->AllowAnyCapture();motionState.carrier.sharedGeyserType=&geyserType;carrierState.sharedGeyserType=&geyserType;constructionState.geyser.sharedGeyserType=&geyserType; // 실제 생성/로딩/도착을 같은 TYPE에 연결한다.
-        motionState.carrier.sharedBoss=&gameplayGlobals->Authority()->boss; // 운반체 도착의 서버 전용 생성은 Login·인수 뒤에도 같은 현재 권한을 읽는다(CP1468).
+        motionState.halt.sharedBoss=motionState.priest.sharedBoss=motionState.cleanup.sharedBoss=motionState.carrier.sharedBoss=&gameplayGlobals->Authority()->boss; // 운반체·사제 정지/도착·경로 정리가 Login·인수와 선행 효과 뒤에도 같은 현재 권한을 읽는다.
         carrierState.sharedBoss=&gameplayGlobals->Authority()->boss;contentFinder.sharedBoss=&gameplayGlobals->Authority()->boss; // 공통 캐리어와 생산·Damageable 검색도 사제 네 소비자와 같은 실제 권한을 빌린다.
         carrierState.sharedLoadingDepth=&objectState.loadingDepth;priestState.carrier.sharedLoadingDepth=&objectState.loadingDepth;priestState.carrier.sharedGeyserType=&geyserType; //두실제Carrier몸체가같은로딩/간헐천TYPE DWORD를읽는다.
         priestDamageState.sharedBoss=damageablePostState.sharedBoss=contentLifetimeState.sharedBoss=&gameplayGlobals->Authority()->boss; // 피격·삭제·중첩 커서 취소가 같은 현재 권한을 읽는다.

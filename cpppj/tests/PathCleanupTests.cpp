@@ -18,12 +18,17 @@ namespace {
 // 원본 격리 입력 좌표이며 범위/분기를 여기서 예측하지 않는다.
 constexpr std::array<RawPathPoint,3> kCleanupCoordinates{{{40.75F,41.25F},{40.00004959106445F,41.00004959106445F},{40.000003814697266F,41.000003814697266F}}};
 // 동일 raw/hash 입력과 실제 contained/Graph 소비자를 한 수명 안에 둔다.
+// 신구 몸체를 같은 원본 입력으로 비교하며 현재 owner를 검사 쪽에서 옛 bool에 복사하지 않는다.
+template<class State> void BindCleanupBoss(State& state,const bool& current) { if constexpr (requires { state.sharedBoss=&current; }) state.sharedBoss=&current; }
+// 이전 State는 값형 읽기로 남겨 수정 전 실제 실패를 드러낸다.
+template<class State> bool CleanupBoss(const State& state) { if constexpr (requires { state.Boss(); }) return state.Boss();else return state.boss; }
 struct CleanupScene {
     OriginalEdition edition; // 원본 raw 슬롯/타입 폭을 선택한다.
     SidPool pool; // 부모/보조/nugget/신전/표면의 유일한 슬롯 저장소다.
     SquidHash hash; // 네 실제 일반 finder와 Graph 표면 조회의 같은 지도다.
     std::vector<RiftTypeRecord> types; // 합성 등록 입력의 현재 genus/발자국/표면 플래그다.
     RawPathRuntime runtime; // 실제 helper 필드 외 다른 경로 바이트를 보존한다.
+    bool currentBoss{},sharedBossInput{}; // 실제 현재 권한과 독립 입력 방식을 구별한다.
     PathCleanupState state; // callback 뒤 현재 권한을 다시 읽는다.
     ContainedFinderState containedState; // 실제 기존 contained 커서의 현재 타입/권한이다.
     SquidPostPopState book; // Graph 모듈 연결에 필요한 공유 장부이며 목록 조회를 실행하지 않는다.
@@ -37,7 +42,7 @@ struct CleanupScene {
     std::unique_ptr<RawPathCleanup> cleanup; // 새 cleanup 이후 몸체다.
 
     // native와 같은 슬롯/타입/버킷/종속 입력만 만든다. 기대 출력은 계산하지 않는다.
-    CleanupScene(OriginalEdition selected,std::array<std::uint32_t,8> values):edition(selected),pool(selected,24000,true),types(::netstorm::test::MakeFormTypeInputs(selected==OriginalEdition::Patch1078 ? 188 : 171)),runtime(selected,true,0xaa),input(values) {
+    CleanupScene(OriginalEdition selected,std::array<std::uint32_t,8> values,bool shared=false):edition(selected),pool(selected,24000,true),types(::netstorm::test::MakeFormTypeInputs(selected==OriginalEdition::Patch1078 ? 188 : 171)),runtime(selected,true,0xaa),input(values) {
         // 5..11을 실제 client free list에서 확보한 뒤 입력 바이트를0으로 채운다.
         for (std::uint16_t sid=5;sid<=11;++sid) { CHECK(pool.Allocate(2)==Sid{sid});slots[sid]=pool.AllocatedBytes(Sid{sid});std::fill(slots[sid].begin(),slots[sid].end(),std::uint8_t{}); }
         const auto profile=input[0],coordinate=input[7];const auto point=kCleanupCoordinates.at(coordinate);const bool helper=profile==1 || profile==2 || profile==3 || profile==4 || profile==5 || profile==6 || profile==7 || profile==14 || profile==15 || profile==16;
@@ -50,7 +55,7 @@ struct CleanupScene {
         hash.Cell(0,coordinate==0 ? 41 : 40,coordinate==0 ? 42 : 41)=11;
         auto parent=slots[5];Put(parent,0,kVtable);parent[10]=input[3] ? 158 : 133;parent[11]=input[2] ? 2 : 0;Put(parent,14,std::bit_cast<std::uint32_t>(point.x));Put(parent,18,std::bit_cast<std::uint32_t>(point.y));parent[edition==OriginalEdition::Patch1078 ? 34 : 32]=1;Put(parent,6,10,2);
         slots[10][10]=54;Put(slots[10],4,place ? 8 : 0,2);Put(slots[8],0,kVtable);slots[8][10]=6;Put(slots[8],18,154,2);Put(slots[8],20,32,2);
-        runtime.SetAttachment(Sid{10},Sid{5});runtime.SetCommandFields(helper ? 6 : 0,0x87654321,0xabcdef01,{17,19});state.boss=input[1]!=0;state.checking=input[5]!=0;
+        runtime.SetAttachment(Sid{10},Sid{5});runtime.SetCommandFields(helper ? 6 : 0,0x87654321,0xabcdef01,{17,19});state.boss=input[1]!=0;state.checking=input[5]!=0;currentBoss=state.boss;sharedBossInput=shared;if(shared) { state.boss=!currentBoss;BindCleanupBoss(state,currentBoss); }
         CarrierPreDestroyHooks carrierHooks;
         carrierHooks.validateDamageable=[](Sid,std::uint32_t) { throw std::logic_error("cleanup 독립 조회는 Damageable Validate를 실행하지 않는다"); };
         carrierHooks.damageablePre=[](Sid,std::uint32_t) { throw std::logic_error("cleanup 독립 조회는 Damageable PreDestroy를 실행하지 않는다"); };
@@ -69,10 +74,10 @@ struct CleanupScene {
     PathCleanupHooks Hooks() {
         PathCleanupHooks hooks;
         hooks.reserveShared=[this] { effects.push_back("N:40");return input[4]!=0; };
-        hooks.addShared=[this](Sid sid,std::uint32_t event,float payload) { CHECK(sid==Sid{6} && event==0x1a2c && payload==1);effects.push_back("S:"+std::to_string(event)+','+std::to_string(sid.value)+','+std::to_string(std::bit_cast<std::uint32_t>(payload)));if (input[6]==1) state.boss=input[1]==0; };
-        hooks.contained=[this](Sid sid,std::uint32_t mask,std::uint32_t kind,std::uint32_t index) { containedState.boss=state.boss;containedState.checkingDead=state.checking;return carrier->FindContained(sid,mask,kind,index); };
+        hooks.addShared=[this](Sid sid,std::uint32_t event,float payload) { CHECK(sid==Sid{6} && event==0x1a2c && payload==1);effects.push_back("S:"+std::to_string(event)+','+std::to_string(sid.value)+','+std::to_string(std::bit_cast<std::uint32_t>(payload)));if (input[6]==1) { if(sharedBossInput) currentBoss=input[1]==0;else state.boss=input[1]==0; } };
+        hooks.contained=[this](Sid sid,std::uint32_t mask,std::uint32_t kind,std::uint32_t index) { containedState.boss=sharedBossInput ? currentBoss : state.boss;containedState.checkingDead=state.checking;return carrier->FindContained(sid,mask,kind,index); };
         hooks.graphFor=[this](Sid sid) { return anchor->GraphFor(sid.value); };
-        hooks.ritual=[this](Sid temple,Sid parent,std::uint32_t flags) { CHECK(temple==Sid{9} && parent==Sid{5} && flags==0);effects.push_back("R:9,5,0");if (input[6]==2) state.boss=!state.boss; };
+        hooks.ritual=[this](Sid temple,Sid parent,std::uint32_t flags) { CHECK(temple==Sid{9} && parent==Sid{5} && flags==0);effects.push_back("R:9,5,0");if (input[6]==2) { if(sharedBossInput) currentBoss=!currentBoss;else state.boss=!state.boss; } };
         hooks.refund=[this](std::uint32_t type,std::uint32_t owner) { effects.push_back("F:"+std::to_string(type)+','+std::to_string(owner)); };
         hooks.destroy=[this](Sid sid,std::uint32_t flags) { CHECK((sid==Sid{6} || sid==Sid{8}) && flags==0);effects.push_back("D:"+std::to_string(sid.value)+",0");slots[sid.value][11]|=2; };
         return hooks;
@@ -97,7 +102,7 @@ struct CleanupScene {
 TEST_CASE(rawPathCleanup_native_body_and_queries) {
     const auto fixture=LoadFixture(NETSTORM_PATHCLEANUP_FIXTURE);std::size_t count=0,queries=0;
     // 각 고유 입력마다 같은 풀/hash를 새로 만든다. 기대 분기나 효과를 다시 계산하지 않는다.
-    for (const auto& row:fixture.rows) {
+    for (const bool shared:{false,true}) for (const auto& row:fixture.rows) { // 같은 원본 행의 현재 owner/독립 값형 입력이다.
         CHECK(row.size()==7);const auto values=Split(row[1],',');const auto edition=row[0]=="originals" ? OriginalEdition::Patch1078 : OriginalEdition::Cd1072;
         if (values[0]=="Q") {
             CHECK(values.size()==5);const auto profile=Number(values[1]),coordinate=Number(values[2]),radius=Number(values[3]),type=Number(values[4]);CleanupScene scene(edition,{profile,1,0,1,1,0,0,coordinate});const auto point=kCleanupCoordinates.at(coordinate);
@@ -106,11 +111,11 @@ TEST_CASE(rawPathCleanup_native_body_and_queries) {
         }
         CHECK(values.size()==8);std::array<std::uint32_t,8> input{};
         // native 입력 필드를 원본 DWORD 값 그대로 읽는다.
-        for (std::size_t i=0;i<input.size();++i) input[i]=Number(values[i]);CleanupScene scene(edition,input);
+        for (std::size_t i=0;i<input.size();++i) input[i]=Number(values[i]);CleanupScene scene(edition,input,shared);
         const std::vector<std::uint8_t> before(scene.runtime.Bytes().begin(),scene.runtime.Bytes().end());
         if (row[3].ends_with(";A") || row[3]=="A") { CHECK(Throws([&] { scene.cleanup->AfterSpatial(scene.runtime,Sid{5}); }));scene.effects.push_back("A"); }
         else scene.cleanup->AfterSpatial(scene.runtime,Sid{5});
-        CHECK(scene.Effects()==row[3] && scene.runtime.Helper()==Number(row[4]) && scene.state.boss==(Number(row[5])!=0));scene.CheckSlots(row[6]);const auto after=scene.runtime.Bytes();const auto offset=RawPathRuntime::Layout(edition).helper;
+        CHECK(scene.Effects()==row[3] && scene.runtime.Helper()==Number(row[4]) && CleanupBoss(scene.state)==(Number(row[5])!=0));scene.CheckSlots(row[6]);const auto after=scene.runtime.Bytes();const auto offset=RawPathRuntime::Layout(edition).helper;
         CHECK(std::equal(before.begin(),before.begin()+offset,after.begin()) && std::equal(before.begin()+offset+4,before.end(),after.begin()+offset+4));++count;
     }
     CHECK(count>500 && queries>250);

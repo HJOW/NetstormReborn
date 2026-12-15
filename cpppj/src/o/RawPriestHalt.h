@@ -9,6 +9,8 @@ namespace netstorm::o {
 struct PriestHaltState {
     bool battle{},boss{true}; // 00594fbc/CD00540a20 및 실제 공간 권한00540bc4/CD00540a2c다.
     std::uint32_t carrierType{156},nuggetCarrierType{187}; // 패치의 두 특정 타입이며 CD는 carrierType만 조회한다.
+    const bool* sharedBoss{}; // 실제 Client 권한의 같은 장기 주소이며 독립 원본 입력은 기존 bool을 쓴다.
+    bool Boss() const { return sharedBoss ? *sharedBoss : boss; } // 각 원문 관문에서 선행 효과 뒤 현재 권한을 읽는다.
 };
 // 큰 운반체 포획/너겟 전달 몸체는 빈 효과로 대체하지 않는 필수 하위 경계다.
 struct PriestHaltHooks {

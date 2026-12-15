@@ -44,10 +44,10 @@ std::uint32_t RawPriestHalt::Halt(Sid sid) const {
         const auto x=Cell(initial[0],kGroundBias),y=Cell(initial[1],kGroundBias);
         const bool ground=(spots_[static_cast<std::size_t>(y*256+x)]&6)!=0;
         if (!ground) {
-            if (state_.boss) { hooks_.unpop(sid,0);hooks_.pop(sid,static_cast<float>(Cell(initial[0],kSnapBias)),static_cast<float>(Cell(initial[1],kSnapBias)),0); }
+            if (state_.Boss()) { hooks_.unpop(sid,0);hooks_.pop(sid,static_cast<float>(Cell(initial[0],kSnapBias)),static_cast<float>(Cell(initial[1],kSnapBias)),0); }
             return kStopped;
         }
-        if (priest_.CurrentHitPoints(sid)<hitPoints_.MaxHitPoints(sid)/2 && state_.boss) {
+        if (priest_.CurrentHitPoints(sid)<hitPoints_.MaxHitPoints(sid)/2 && state_.Boss()) {
             hooks_.unpop(sid,0);hooks_.pop(sid,static_cast<float>(Cell(initial[0],kSnapBias)),static_cast<float>(Cell(initial[1],kSnapBias)),0);return kStopped;
         }
     }

@@ -15,6 +15,8 @@ TEST_CASE(rawPriestArrival_real_path_step_parent_halt_arrival_cleanup_same_host)
     // 양 판본은 자체 실제 풀/Kernel/시계/사제 후처리/현재 경로를 사용한다.
     for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
         ArrivalScene scene(edition,"{\"boss\":1,\"controlled\":0,\"depth\":1,\"genus\":2162688,\"helper\":0,\"owner\":1,\"path\":1,\"reply\":1001,\"scene\":0}");const bool patch=edition==OriginalEdition::Patch1078;scene.hash.Reset();scene.types[158].flags1=16;scene.types[158].constructorAddress=TypeConstructorAddress(edition,158);scene.types[158].group=0;
+        // 경로 Host가 생성하는 네 Form에도 보호 PE의 실제 생성자 메타데이터를 공급한다.
+        for (const auto type:{1U,2U,3U,6U}) scene.types[type].constructorAddress=TypeConstructorAddress(edition,type);
         // 실제 사제 생성자에 같은 시작HP/owner/표시억제 입력만 준비한다.
         // Native용 슬롯은 Allocate의 void4를 지웠으므로 같은 풀을 재설정하고 실제5..49 할당 뒤 Factory.Create로 부모50을 만든다.
         SquidFactory factory(scene.pool,scene.types);scene.pool.Reset();for (std::uint16_t sid=5;sid<50;++sid) CHECK(scene.pool.Allocate(2)==Sid{sid});CHECK(factory.Create(158,2)==Sid{50});auto raw=scene.pool.AllocatedBytes(Sid{50});Put(raw,26,200,patch ? 4 : 2);raw[patch ? 34 : 32]=1;raw[patch ? 40 : 35]=0x80;Put(raw,patch ? 36 : 34,0,patch ? 4 : 1);scene.frames[158]=RiftTypeFrames({{'C','P',1,0},{'C','P',2,0}});
@@ -38,5 +40,22 @@ TEST_CASE(rawPriestArrival_real_path_step_parent_halt_arrival_cleanup_same_host)
         // span 입력의 수명을 유지하는 실제 두 점/방향/시각 배열이며 이전 입력 비트는 그대로다.
         auto owned=std::make_unique<RawPathProcess>(scene.pool,scene.hash,scene.types,scene.frames,shapes,scene.spots,pathState,std::move(hooks),true);const std::array<RawPathPoint,2> pathPoints{{{20.75F,21.9F},{21.75F,21.9F}}};const std::array<std::int32_t,2> pathDirections{{2,2}};const std::array<double,2> pathTimes{{0,0}};owned->Runtime().SetPath(pathPoints,pathDirections,pathTimes);owned->Runtime().SetMoveAwayDepth(1);owned->Prepare(0,1,90);auto* process=RawPathProcess::Attach(host,std::move(owned),Sid{50},0x10);CHECK(process);const auto form=process->Form();CHECK(scene.actualPath(Sid{50})==&process->Runtime());
         clock.now=0.5;process->RunFrame();process->RunFrame();CHECK(std::bit_cast<float>(Get(scene.pool.Slot(Sid{50}),14))==21.25F);CHECK(arrivals==0 && cleanups==0);clock.now=1;process->RunFrame();CHECK(std::bit_cast<float>(Get(scene.pool.Slot(Sid{50}),14))==21.75F);CHECK(std::bit_cast<float>(Get(scene.pool.Slot(Sid{50}),18))==21.9F);CHECK(halts==4 && arrivals==1 && cleanups==1);CHECK(!host.FromForm(form) && !lookup.Find(Sid{50},54).value && (scene.pool.Slot(form)[11]&1));CHECK(scene.actualPath(Sid{50})==nullptr && kernel.Size()==0);CHECK(shieldQueries>=5 && scene.book.depth==0 && scene.effects.empty());kernel.Clear();
+    }
+}
+
+// 독립 값형 입력을 반대로 둬도 실제 현재 권한이 중립 귀환/Carrier 위임을 선택한다.
+TEST_CASE(PriestArrival_CurrentAuthorityOverridesStaleSnapshot) {
+    for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) for (const bool currentValue:{false,true}) { // 두 판본의 같은 실제 HP/Carrier/섬 모듈이다.
+        ArrivalScene scene(edition,"{\"boss\":0,\"controlled\":0,\"depth\":1,\"genus\":2162688,\"helper\":0,\"owner\":0,\"path\":0,\"reply\":1000,\"scene\":0}");
+        const bool patch=edition==OriginalEdition::Patch1078;auto raw=scene.pool.AllocatedBytes(Sid{50});Put(raw,26,200,patch ? 4 : 2);raw[patch ? 34 : 32]=0;scene.types[158].maxHitPoints=200; // 전체 HP의 중립 사제를 명시 입력으로 만든다.
+        CanonPlacementTerrainState terrainState;std::vector<PriestPlainCanonType> plain(scene.types.size());CanonPlacementTerrainHooks terrainHooks; // 이 HP 분기에서는 지역/배치 순회를 실행하지 않는다.
+        terrainHooks.candidatePermission=ArrivalForbidden<bool,const CanonPlacementQuery&,Sid>();terrainHooks.shapePermission=ArrivalForbidden<bool,const CanonPlacementQuery&,const CanonPlacementCell&>();terrainHooks.finishRelations=ArrivalForbidden<bool,const CanonPlacementQuery&,CanonPlacementTerrainState&>();
+        RawCanonPlacementTerrain terrain(scene.pool,scene.types,plain,scene.hash.Entries(0),terrainState,std::move(terrainHooks));std::vector<std::uint8_t> islandBytes(RawIslandRuntime::kBytes);FortFinishOwnerState modes;SquidPostPopList residences;std::uint32_t revision{},changed{};IslandRuntimeHooks islandHooks; // 같은 Pool의 실제 읽기 본체다.
+        islandHooks.setResidenceOwner=ArrivalForbidden<void,Sid,std::uint32_t>();islandHooks.assertion=ArrivalForbidden<void,IslandRuntimeAssertion>();RawIslandRuntime islands(scene.pool,scene.hash,islandBytes,modes,residences,revision,changed,std::move(islandHooks));
+        bool current=!currentValue;PriestArrivalState state;state.boss=!currentValue; // 생성 뒤 owner 변경도 현재 조회에 반영한다.
+        const auto bind=[]<class State>(State& selected,const bool& value) { if constexpr (requires { selected.sharedBoss=&value; }) selected.sharedBoss=&value; }; // 수정 전에도 컴파일해 실제 반환 실패를 확인한다.
+        bind(state,current);std::uint32_t returns{};PriestArrivalHooks hooks;hooks.destroy=ArrivalForbidden<void,Sid,std::uint32_t>();hooks.neutralReturn=[&](Sid sid) { CHECK(sid==Sid{50});++returns; }; // 중립 귀환 요청만 관측한다.
+        RawPriestArrival arrival(scene.pool,*scene.priest,*scene.reward,terrain,islands,*scene.footprint,*scene.create,*scene.arrival,state,std::move(hooks));current=currentValue;
+        CHECK(arrival.Arrival(Sid{50},7,8)==(currentValue ? 1001U : 1000U));CHECK(returns==(currentValue ? 1U : 0U));
     }
 }
