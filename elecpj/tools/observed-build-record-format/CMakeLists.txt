@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(observed_build_record_format LANGUAGES CXX)
+add_executable(record-float-corpus float-corpus.cpp)
+add_executable(record-float-special float-special.cpp)
+add_executable(record-line line.cpp)
+target_compile_features(record-float-corpus PRIVATE cxx_std_20)
+target_compile_features(record-float-special PRIVATE cxx_std_20)
+target_compile_features(record-line PRIVATE cxx_std_20)

@@ -1,0 +1,11 @@
+{
+  "format": "netstorm-build-record-format-oracle",
+  "version": 1,
+  "platform": "Windows x64 MSVC CRT",
+  "basis": "cpppj/src/client/ClientDiagnostics.cpp의 건설 기록 fprintf 인자와 형식",
+  "samples": {
+    "random.tsv": { "rows": 4096, "sha256": "cef2f5dfbec12fbc0023404ab0b1adf066cf95bb664dd49687fb1fc72862f455", "source": "float-corpus.cpp", "observedExecutableSha256": "6e90cc5cda4a88553c66b4350ec3a4ec03e91b4bf56d4d3ec71bc7466678663f" },
+    "special.tsv": { "rows": 12, "sha256": "a4ebd2d174926526101205a9a1aa53818ef7a1f3b5e89b027488f4628029599a", "source": "float-special.cpp", "observedExecutableSha256": "532451f47a58ec8aeca909799bb4e79cd4a10c27335bcdb5b193f16a5f19133c" },
+    "records.bin": { "rows": 4, "sha256": "a5c87b156da41c53c2aefad75efa9c64acc6906043dea0a8469a87e0d477257d", "source": "line.cpp", "observedExecutableSha256": "976a8e94c7b866f54c721ee75f82712fa6397ec1e24d18d51016763ac4a66415" }
+  }
+}
