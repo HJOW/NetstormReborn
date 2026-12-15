@@ -27,6 +27,8 @@ import { ClientKnowledgeMenu } from './client-knowledge-menu.js';
 import { ClientWarnings } from './client-warnings.js';
 import { ClientMoneyDialog } from './client-money-dialog.js';
 import { ClientChatWindow } from './client-chat-window.js';
+import { createMixedGumpTextMeasure } from './client-text-entry-controls.js';
+import { decodeGumpTextContext } from '../render/gump-text-draw.js';
 
 // 공유 채팅 로그의 글자·그림 조각과 버퍼를 Client 수명에 보관한다. 현재 장치는 미션마다 교체해 이전 Session을 붙잡지 않는다.
 function clientMenuText(root, game, fonts, screen, colors, devices) {
@@ -55,9 +57,11 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
     Object.assign(scrollState, { clickEvent: 0x0200002c, repeatEvent: 0x0200002f, stepEvent: 0x0200002e, changeEvent: 0x02000036 });
     stoneState.color = 49; stoneState.palette = { black: screen.colors().basic[0], white: screen.colors().basic[7], edge: screen.colors().basic[8] };
     stoneState.backgroundType = backgroundType; stoneState.backgroundFrame = 1; widgetState.defaultType = backgroundType;
+    const measureStone = createMixedGumpTextMeasure(fonts);
     const scroll = new ClientScrollControls(root, { buttonState, stoneState, scrollState, widgetState, backgroundColor: () => 35,
         type: (type) => assets.type(type), frame: (...args) => assets.frame(...args), output: { fonts, background },
-        now: devices.now, poll: devices.poll, sound: () => devices.sound('button.wav'), baseEvent: devices.baseHandle }); // Gump 버튼 본체는 인자 없이 소리를 요청하므로 원본 button.wav 이름을 채운다. (2026-11-22 WB04-E1168)
+        now: devices.now, poll: devices.poll, sound: () => devices.sound('button.wav'), baseEvent: devices.baseHandle,
+        measure: (_token, label, context, output, maximum) => { const [width, height] = measureStone(label, decodeGumpTextContext(context), maximum | 0); output.width = width; output.height = height; } }); // 같은 글꼴로 돌 버튼 표시 폭과 높이를 계산한다.
     const titleState = new ScrollingTextGumpWidgetState(); Object.assign(titleState, { changeEvent: 0x02000036, stepEvent: 0x0200002e });
     const title = new ClientScrollingText(root, fonts, text, buffers, scroll, markup, titleState, devices.cursor);
     const decoration = new ClientGumpDecoration(root, game, background, createClientDecorationState(backgroundType), devices.baseHandle, devices.invalidate);
@@ -113,7 +117,7 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
     // 우클릭 빠른 도움말 팝업(원본 BaseHelp: 세로 메뉴 시작→제목→Help 항목→현재 루트에 부착)을 같은 메뉴 작성기로 만드는 장치이다. (2026-11-22 WB04-E1236)
     const helpMenu = { begin: (flags) => menu.beginVertical(flags), title: (value) => menu.title(value), entry: (value, command, topic) => menu.entry(value, command, topic, true, true, false), attach: (x, y, parent) => menu.attach({ x, y }, parent) };
     // NSInfo는 공유 메뉴와 같은 현재 글자·배경 장치만 메뉴 수명 동안 빌린다.
-    const nsInfoParts = Object.freeze({ scrolling: title, text, buffers, scroll, background, menu });
+    const nsInfoParts = Object.freeze({ scrolling: title, text, buffers, scroll, background, menu, stones: scroll.stones(), buttonState, titleState });
     // 현재 메뉴가 열려 있을 때 같은 장치 묶음을 반환하고 종료 뒤 새 대여를 거부한다.
     function borrowNsInfoParts() { if (closed) throw new Error('반납된 공유 메뉴의 NSInfo 장치'); return nsInfoParts; }
     return { borrowNsInfoParts, helpMenu, gameMenu, get knowledge() { return knowledge; }, warnings, chat, bindWorld, worldBound: () => bound,

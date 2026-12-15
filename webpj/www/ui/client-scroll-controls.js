@@ -59,6 +59,8 @@ export class ClientScrollControls {
     construct(token, width, height, type, frame) { return this.#widgets.construct(token, width, height, type, frame); }
     // 같은 실제 배경 생성기를 TextEntry가 빌린다.
     background() { return this.#stones.background(); }
+    // 메뉴 수명 안에서 같은 돌 버튼 공장을 NSInfo가 빌린다. 반납은 Slider 소유자가 맡는다.
+    stones() { return this.#stones; }
     // 같은 실제 Slider 값 처리기를 TextEntry가 빌린다.
     backend() { return this.#slider; }
     // 현재 파생 노드를 같은 Client 저장소에서 조회한다.
