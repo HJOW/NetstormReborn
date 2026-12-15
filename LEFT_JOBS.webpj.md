@@ -1,6 +1,8 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-16 E2444 — Electron 정기 전체 회귀 실패.** 3,664/3,665, LAN 대기실의 취소 후 같은 포트 재할당 검사에서 Winsock 10048이 발생했다. 단독 60회는 통과해 원인을 확정할 수 없으며 재발 시 포트를 알 수 있도록 해당 실패 진단을 추가했다. 정기 완료로 세지 않고 새 격리 경로에서 전체를 다시 실행한다. [근거](docs/elecpj-electron-regression-failure-2444-20261216.md).
+**2026-12-16 E2445 — Electron 정기 전체 재회귀 완료.** 고정 소스 `ebe2ebb13`에서 3,665/3,665 통과, 실패·취소·skip·todo 0 및 종료 코드 0이다. E2444의 포트 검사는 이번에 통과했지만 당시 충돌 원인은 미확정이라 EL-9-54로 추적한다. 다음은 EL-9-46 실제 HUD 결선이다. [근거](docs/elecpj-electron-regression-2445-20261216.md).
+
+**2026-12-16 E2444 — Electron 정기 전체 회귀 실패.** 3,664/3,665, LAN 대기실의 취소 후 같은 포트 재할당 검사에서 Winsock 10048이 발생했다. 단독 60회는 통과해 원인을 확정할 수 없으며 재발 시 포트를 알 수 있도록 해당 실패 진단을 추가했다. 정기 완료로 세지 않고 새 격리 경로의 전체 재실행은 E2445에서 통과했다. [근거](docs/elecpj-electron-regression-failure-2444-20261216.md).
 
 **2026-12-16 E2443 — 웹 Node26 정기 전체 회귀 완료.** 고정 소스 `58e317a5a`에서 7,398/7,398 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 다음은 Electron 정기 전체 회귀다. [근거](docs/webpj-node26-regression-2443-20261216.md).
 
@@ -73,7 +75,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2438 고정 소스 정기, v26.13.0 | 3,660/3,660 | 1,502,721.2615ms·실패/취소/skip/todo0·종료0. `extracted/e2438-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2438-electron-user-data` 격리, 소스 `b318a6326` 고정. 비회귀 작업 3/3(E2439·E2440·E2442), 정기 차례. E2436은 중단되어 완료로 세지 않으며 이번에 처음부터 재실행했다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2445 고정 소스 정기, v26.13.0 | 3,665/3,665 | 1,486,340.3928ms·실패/취소/skip/todo0·종료0. `extracted/e2445-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2445-electron-user-data` 격리, 소스 `ebe2ebb13` 고정. 비회귀 작업 0/3. E2444 실패는 별도 기록하며 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2443 정기, v26.13.0 | 7,398/7,398 | 179,815.9922ms·실패/취소/skip/todo0·종료0. `extracted/e2443-web26-full.log`·사용자 자료 격리, 소스 `58e317a5a` 고정. 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서 제외. |
 | 웹 Node22 E2441 정기, v22.23.3 | 7,398/7,398 | 214,047.5668ms·실패/취소/skip/todo0·종료0. `extracted/e2441-web22-full.log`·사용자 자료 격리, 소스 `493967699` 고정. 비회귀 작업 1/8(E2442). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
@@ -662,6 +664,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-50 `replaceUber` 경로 판정** [판정] — `cleanupNetstormStateWorld`의 `replaceUber`도 `_createCampaignProductionHud`를 호출해 World 도킹 전 HUD를 만들 수 있다. 완료 기준: 실제 LAN 초기 State에서 이 경로가 언제 선택되는지(코드 경로·관측)와 NSInfo 공장 생성 시점에 미치는 영향 판정 기록. EV-1.
   - [ ] **EL-9-51 E2396 재생 진행창 재대조** [검증] — EL-9-43~46·50 뒤 `elecpj/tests/fixtures/cpp-lan-socket-input-e2396` 입력을 다시 재생한다. E2418 Gump 보고(`elecpj/tests/fixtures/cpp-lan-gump-reports-e2396`, host frame57 201/592·대기 192/644·시작 175/947)와 JS 관측이 같은 처리 단계인지 먼저 확인하고 count/serial을 비교한다. 완료 기준: host·peer·remote의 Fort·대기·시작·안정화 시점 차이0 또는 원인 판정(임의 보정 없음)과 이어지는 재생 범위 기록. EV-1. [E2412](docs/elecpj-build-recorder-owner-2412-20261216.md) · [E2418](docs/elecpj-gump-report-2418-20261216.md)
   - [ ] **EL-9-52 건설 기록 자연 배치** [검증] — E2406~E2419는 CRT 서식·파일·preload·기록기 수명·전투/메뉴 Ctrl+F6까지이며 특수 권한·레이블은 합성이다(`elecpj/tools/smoke-build-record.mjs`). 완료 기준: 허용 미션의 실제 건설 배치가 기록 줄로 남는 것과 C++ 같은 기록 서식의 대조(편집기 유닛·다리 배치 제외, 특수 권한 설정 방식 명시). EV-1. [전투 입력](docs/elecpj-build-record-input-2414-20261216.md) · [실제 창 도구](docs/elecpj-build-record-smoke-2419-20261216.md)
+  - [ ] **EL-9-54 대기실 포트 반납 간헐 충돌** [판정·검증] — E2444 전체 회귀의 취소 뒤 같은 포트 재할당에서 Winsock 10048이 발생했다. 단독 60회와 E2445 전체 재회귀는 통과했으나 포트 점유와 listener 반납 지연은 구별하지 못했다. 완료 기준: 재현 또는 원인 판정과 필요한 수정·회귀. EV-5. [E2444](docs/elecpj-electron-regression-failure-2444-20261216.md) · [E2445](docs/elecpj-electron-regression-2445-20261216.md).
   - [ ] **EL-9-06 다른 시작 상태** (옛 d2f) [검증] — 첫 SP 읽기와 쓰기의 순서를 포함해 다른 실제 시작 상태를 골라 같은 입력 결과와 관측 범위를 판정한다. 완료 기준: 판정 기록. EV-2.
   - [ ] **EL-9-07 자연 저장 Deck C++ 입력 수집** (옛 b10a) [검증] — E2193 세 본문은00이었다. 완료 기준: 실제 C++ 세 창 LAN 전투에서 비어 있지 않은 Deck이 자연 저장되는 같은 실행의 입력/시각/IO·전체 장면을 독립 자료로 보존한 기록(합성 Deck 없음). EV-2.
   - [ ] **EL-9-08 자연 저장 Deck 같은 입력 JS 대조** (옛 b10b) [검증] — 완료 기준: EL-9-07 입력의 일반 로드·전체 Session을 JS 세 Client로 재생해 무시0/차이0 또는 원인 판정 기록. EV-2.
