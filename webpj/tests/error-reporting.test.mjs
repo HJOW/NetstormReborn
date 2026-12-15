@@ -3,6 +3,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Netstorm } from '../www/netstorm.js';
 import { reportGameError } from '../www/platform/error-reporting.js';
+import { ARCHIVE_PATH, GameData, SETUP_PATH } from '../www/assets/game-data.js';
+import { readData } from './helpers.mjs';
+
+// 적재 실패만 분리하되 메뉴 앞에서 필요한 실제 장기 Client와 설정은 준비한다.
+function prepareLoadedClient(app) {
+    app._initializeClientRuntime(false);
+    app._gameData = GameData.build({ files: new Map([[ARCHIVE_PATH, readData(ARCHIVE_PATH)], [SETUP_PATH, readData(SETUP_PATH)]]), language: 'english' });
+    app._resources = {}; app._surfaceStorage = {}; app._clientGuide = {}; app._clientPaletteScreen = {}; app._clientColorSort = { mapsReady: true, ownerTables: { setEnabled() {} } }; app._clientGump = {};
+}
 
 // 선택한 콘솔 수준의 출력을 수집하고 검사 뒤 복원한다. (2026-11-19 WB04-E945)
 async function captureErrors(action, level = 'error') {
@@ -50,7 +59,7 @@ test('현재 세대의 적재 실패를 보고하고 오류 상태를 유지한�
     await captureErrors(async (entries) => {
         const app = new Netstorm({ prepare: async () => { throw error; } });
         // 준비 훅의 오류만 검사하도록 앞선 자산·팔레트 단계가 끝난 상태를 둔다.
-        app._resources = {}; app._surfaceStorage = {}; app._clientGuide = {}; app._clientPaletteScreen = {}; app._clientColorSort = { mapsReady: true }; app._clientGump = {};
+        prepareLoadedClient(app);
         await app._load();
         assert.equal(app._state, 'error');
         assert.equal(app._loadError, error);
@@ -68,7 +77,7 @@ test('이전 적재 세대의 실패는 무시한다', async () => {
     await captureErrors(async (entries) => {
         const app = new Netstorm({ prepare: () => new Promise((resolve, reject) => { rejectPreparation = reject; }) });
         // 준비 훅이 실제로 대기하도록 앞선 적재 단계의 완료 상태를 둔다.
-        app._resources = {}; app._surfaceStorage = {}; app._clientGuide = {}; app._clientPaletteScreen = {}; app._clientColorSort = { mapsReady: true }; app._clientGump = {};
+        prepareLoadedClient(app);
         const loading = app._load();
         app._loadGeneration += 1;
         rejectPreparation(new Error('취소된 적재'));
@@ -84,7 +93,7 @@ test('모드 초기 적재를 기다린 뒤 현재 준비 실패의 객체와 �
     const waiting = new Promise((resolve) => { release = resolve; });
     await captureErrors(async (entries) => {
         const app = new Netstorm({ prepare: async () => { order.push('prepare'); throw error; } });
-        app._resources = {}; app._surfaceStorage = {}; app._clientGuide = {}; app._clientPaletteScreen = {}; app._clientColorSort = { mapsReady: true }; app._clientGump = {};
+        prepareLoadedClient(app);
         app._mods = { load: () => { order.push('mods'); return waiting; } };
         const loading = app._load(); assert.deepEqual(order, ['mods']); assert.equal(app._state, 'loading'); release(); await loading;
         assert.deepEqual(order, ['mods', 'prepare']); assert.equal(app._state, 'error'); assert.equal(app._loadError, error); assert.equal(entries.length, 1); assert.equal(entries[0][1].phase, 'asset-loading'); assert.equal(entries[0][1].generation, 1); assert.equal(entries[0][2], error);
