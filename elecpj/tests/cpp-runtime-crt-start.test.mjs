@@ -2,6 +2,7 @@
 import test from 'node:test';
 import { compareSessionDumps } from '../../webpj/tools/session-dump-compare.mjs'; // 같은 실행의 전체 Session 행을 무시 항목 없이 비교한다.
 import { CPP_GAME_AUX_FIELDS, dumpCppComparableClientGlobals, parseCppClientGlobals, readCppComparableClientOwners } from '../tools/cpp-client-globals.mjs'; // 같은 입력 직전의 장기 지형/SP 전체를 대조한다.
+import { compareCppGameplayObservations } from '../tools/cpp-runtime-gameplay-observation.mjs'; // 같은 요청의 Gameplay 두 관측을 현재 저장소와 비교한다.
 import { observeCppRuntimeClockSynchronization, cppRecordedClockWallSeconds } from '../tools/cpp-runtime-clock-observation.mjs'; // 실제 수신/Poll의 결과와 기록 위치만 읽는다.
 import { cppFrameWallSeconds } from '../tools/cpp-lan-frame-order.mjs'; // 같은 C++ 프레임의 게임/벽시각 차이를 밀리초로 비교한다.
 import assert from 'node:assert/strict';
@@ -151,6 +152,9 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     if (frame !== Number(expected.dump.rows.get('frame')[1])) continue;
                     const actual = app.sessionDump(); assert.equal(actual, app.sessionDump()); assertBoundary(app, tape, rows[at + 1]);
                     assert.deepEqual(compareSessionDumps(expected.text, actual), { differences: [], ignored: [] }, client.role + ' ' + label + ' 전체 Session');
+                    const gameplayDifferences = compareCppGameplayObservations(app._clientGameplay, client, label); // 원래 두 시점의 관측만 같은 실제 owner에서 읽는다.
+                    assert.deepEqual(gameplayDifferences, [], client.role + ' ' + label + ' Gameplay 전역');
+                    assertBoundary(app, tape, rows[at + 1]);
                     if(client.clientGlobals){
                         const wanted=client.clientGlobals[label].data, options={gameAux:Object.hasOwn(wanted,'gameAux'),gameAuxArrays:Object.hasOwn(wanted,'missionSettings'),gameAuxWire:Object.hasOwn(wanted,'transmissionBuffer')}, globals=dumpCppComparableClientGlobals(app._clientGameplay,app._clientSp.store(),options),parsed=parseCppClientGlobals(globals); // 실제 공개 저장소의 원소만 읽는다.
                         assert.equal(dumpCppComparableClientGlobals(app._clientGameplay,app._clientSp.store(),options),globals);assertBoundary(app,tape,rows[at+1]);
