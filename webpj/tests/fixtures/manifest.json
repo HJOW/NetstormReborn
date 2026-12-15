@@ -41889,6 +41889,37 @@
         "cpppj/src/o/RiftType.h": "513b6e85b",
         "cpppj/src/o/RiftTypeTable.cpp": "513b6e85b"
       }
+    },
+    {
+      "kind": "cpppj-oracle",
+      "edition": "10.78",
+      "required": true,
+      "unit": "WB04-E2379",
+      "id": "config-string-bytes-cpp-20261215",
+      "path": "webpj/tests/fixtures/config-string-bytes-cpp-20261215.tsv",
+      "producer": "독립 C++ ConfigInterface 관측 실행본의 고정 BYTE 문자열 읽기 결과",
+      "consumers": [
+        "webpj/tests/config-string-bytes.test.mjs"
+      ],
+      "modules": [
+        "webpj/www/assets/game-data.js"
+      ],
+      "doc": "docs/webpj-config-string-bytes-2379-20261215.md",
+      "cpppjSources": [
+        "cpppj/src/o/ConfigInterface.cpp",
+        "cpppj/src/o/ConfigInterface.h"
+      ],
+      "scope": "누락·동일·복사·범위 실패 전 부분 쓰기 등 6행 전체",
+      "text": true,
+      "sha256": "f57efaf6fce2a240ca7e58653fc0c1017018c6cb87281c61e60b2db6654d8350",
+      "bytes": 148,
+      "lines": 6,
+      "fixtureCommit": "38b20eb06",
+      "webCommit": "38b20eb06",
+      "cpppjBasis": {
+        "cpppj/src/o/ConfigInterface.cpp": "86b37fff4",
+        "cpppj/src/o/ConfigInterface.h": "86b37fff4"
+      }
     }
   ]
 }

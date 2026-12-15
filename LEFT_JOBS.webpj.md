@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-15 E2383 — 웹 Node22 회귀 실패와 자료 목록 교정.** 고정 소스 `58ac2ff57`에서 7,385/7,386, 실패1·종료1이었다. E2379의 C++ BYTE 문자열 자료가 fixture 목록에서 빠진 것이 원인이며 자료 출처·해시·소비 검사를 등록해 Node26/22 관련 각6/6 통과했다. 실패 로그 `extracted/e2383-web22-full.log`, 같은 기준에서 전체 회귀 재실행이 필요하다. 자료 목록 교정은 회귀 주기 작업 수에 넣지 않는다.
+
 **2026-12-15 E2382 — Client 시간 감시 설정 연결.** 설정 해석마다 AutoRestart와 monitor/alert를 실제 장기 상태에 반영하고 누락·기한을 보존한다. 웹 Node26/22 각8/8·Electron 각35/35, 양쪽 lint/build·대응표/경계·웹 번들 일치 통과. 프레임별 알림·실제 재생 차이는 남았다. [근거](docs/webpj-monitor-options-2382-20261215.md).
 
 **2026-12-15 E2381 — Electron 정기 전체 회귀.** 고정 소스 `6983fbb62`에서 3,596/3,596 통과, 실패·취소·skip·todo 0, 1,514,245.4771ms·종료0. `NETSTORM_USER_DATA=extracted/e2381-electron-user-data`로 격리했고 로그는 `extracted/e2381-electron-full.log`다. 실제 E2374 재생의 차이는 별도로 남았다.
@@ -129,7 +131,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1471 `c13ecf66b`(사제 이동 현재 모드·두 TYPE;1470 현재 권한·1468 운반체 도착·1467 현재 송신); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1471의 Session/Halt/Priest3행은 E2332 웹②·EL②로 반영했고 PathCleanup은 CP1470 base다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-15 E2320 뒤 정리 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. CP1468의 `RawCarrierArrival`·CP1470의 경로 정리·CP1471의 Session/사제 이동 세 행 base를 올려 판정 필요0행(① 자동5행만)이며 대응표 밖51파일은3.6절에 있다. |
 | Electron 대응표 | 228행: port120·adapt30·partial11·todo54·skip12·-1(E2195 저장 두 행 adapt 판정 뒤 변동 없음, 2026-12-15 E2320 뒤 정리에서 `port-map` 원천 일치 재확인). host는 adapt10·partial1·skip12·todo14(E2190 `FsrConstants` adapt·`GpuPresenter`는 안티앨리어싱 EL-6b가 남아 partial, E2183 `TechnicalHelp`·`TechnicalHelpClient` adapt), root57은 port45·adapt12로 완료. `port-map --check`는 원천과의 행 일치만 보므로 기능을 끝낸 단위가 해당 행의 status·메모를 직접 갱신한다(E2190이 E2123 뒤 누락을 교정). |
-| 번들·자료 | 웹 커밋 번들6,147,736바이트(E2382 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2382 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,349항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
+| 번들·자료 | 웹 커밋 번들6,147,736바이트(E2382 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2382 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,350항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
