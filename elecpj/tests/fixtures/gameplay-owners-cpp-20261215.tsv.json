@@ -1,0 +1,24 @@
+{
+  "kind": "CPP Gameplay owners observer initial and explicit input; no game window or LAN scene",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "observations": 2,
+  "sha256": "e19e6030e9509dadd8af87da943894e019425ea3777e44b46cd5602a68569fb9",
+  "executableSha256": "3466a0c9b62ab46e3c3a65b99c808395f9ebaa9b2393ef4376bbe1bd87d06478",
+  "sources": {
+    "cpppj/src/client/ClientGameplayGlobals.h": "e224863a2a89a858823e24fe0fc9e78f4ecf3c344a942fdea500a19099873315",
+    "cpppj/src/client/ClientGameplayGlobals.cpp": "db27e8a7376fabde91719a24235a28ff7db3e10835cdbbadf0932b8ab14b5b14",
+    "cpppj/src/client/ClientCursorGlobals.h": "41b64e96fe7a438c3dc106f7036b6ff6eac92959f673c4a03468fc20dd5ab825",
+    "cpppj/src/client/RawCursorDrop.h": "5536ae96bf9c8b5a8a041d74816adb279b280e9822870ed98d82def0e41b3b89",
+    "cpppj/src/client/RawCursorLifecycle.h": "145dcab073b3f1057a58594f95a8c824927d5511b6a9c558fc611bba4d772e73",
+    "cpppj/src/client/RawCursorPlacement.h": "ebbfaf7cd09aa3e15b77fd03e50c6c134458b1382d7469e471af75193ac65bb9",
+    "cpppj/src/client/ClientUserSelectionGlobals.h": "c0fe77ba0bcdaea5abf294355d3f49015370f4be9294dbf80ce2127dfce0c927",
+    "cpppj/src/client/ClientCameraGlobals.h": "1af8750a56373d3c5a447c4c9437ce3aef9e724fdfb4e3fddaca0e06b5edf6d7",
+    "cpppj/src/client/ClientAiDebugGlobals.h": "242bdf6eb78a24fe59aadad1fcd0cdfcf6e452b314878f20ca2a6e50a8e383b0",
+    "cpppj/build/lib/Release/netstorm.lib": "f87ce0cce8a57200c9c57317ee9ee0bd2eb08a8c5fc344c6bfdb4ca827bbca59",
+    "elecpj/tools/lan-scene-oracle/observed-gameplay-owners.cpp": "6e8367fe1e78591c102976d4cc1823e03ab7edfb19a499905ce2c6e0e04d680a",
+    "elecpj/tools/lan-scene-oracle/observed-gameplay-owners.h": "97eb57bf566ccd8b2b81e3aa8233a850b96b0cd812268fff1fa863033463bfe5",
+    "elecpj/tools/gameplay-owners-probe.cpp": "3c284de74490f9ee057c255b1b6a7ec371825ca85fc184a7cc0f34975714c7dd",
+    "elecpj/tools/gameplay-owners-oracle/CMakeLists.txt": "19fc9521c44da88c9cd4d0ca8ef7a02842a177683009a5d4a6d0496ae4bc877c"
+  }
+}
