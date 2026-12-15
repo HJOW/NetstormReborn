@@ -19,7 +19,7 @@ function scene(t) {
 // 번호의 빈칸을 배타 생성하고 Windows 텍스트 변환과 기존 재생을 함께 검증한다.
 test('기존 기록은 보존하고 첫 빈 번호에 실제 파일을 기록한다',(t)=>{
     const {root,directory,file}=scene(t);fs.mkdirSync(directory,{recursive:true});fs.writeFileSync(path.join(directory,'0.rec'),'old');fs.writeFileSync(path.join(directory,'2.rec'),'later');
-    const record=file.startRecord();assert.equal(record.number,1);assert.throws(()=>file.startRecord(),/이미 열려/u);
+    const record=file.startRecord();assert.equal(record.number,1);
     assert.throws(()=>file.appendRecord('wrong',Uint8Array.of(1)),/번호 불일치/u);
     assert.equal(file.appendRecord(record.token,Uint8Array.of(65,10,66,13,10)),true);
     assert.throws(()=>file.stopRecord('wrong'),/번호 불일치/u);assert.equal(file.stopRecord(record.token),true);
@@ -124,4 +124,23 @@ test('논리 4096바이트 경계는 다음 기록 전까지 남고 닫을 때 �
         if(index===82) assert.equal(fs.statSync(second).size,8273);
     }
     file.stopRecord(another.token);assert.equal(fs.statSync(second).size,10100);
+});
+
+// 로그 실패 뒤 새 파일을 먼저 열어 교체하는 원본 순서를 지원한다.
+test('기존 기록과 새 기록의 겹친 수명은 독립적으로 닫힌다',(t)=>{
+    const {file,directory}=scene(t),first=file.startRecord(),second=file.startRecord();
+    assert.equal(first.number,0);assert.equal(second.number,1);assert.throws(()=>file.startRecord(),/한도 초과/u);
+    file.appendRecord(first.token,Uint8Array.of(65));file.appendRecord(second.token,Uint8Array.of(66));
+    assert.equal(file.stopRecord(first.token),true);file.dispose();
+    assert.deepEqual([...fs.readFileSync(path.join(directory,'0.rec'))],[65]);
+    assert.deepEqual([...fs.readFileSync(path.join(directory,'1.rec'))],[66]);
+});
+
+// 문서 반납의 오류 콜백이 다른 대여를 닫거나 새 대여를 열려 해도 누수를 만들지 않는다.
+test('반납 오류의 재진입에서도 다른 대여와 새 열기를 통제한다',(t)=>{
+    const {root}=scene(t),io={...fs,writeSync:()=>{throw new Error('쓰기 실패');}};let file,second;const attempts=[];
+    file=new BuildReplayFile(root,{io,onWriteError:()=>{if(second){file.stopRecord(second.token);second=null;}try{file.startRecord();}catch(error){attempts.push(error.message);}}});
+    const first=file.startRecord();second=file.startRecord();file.appendRecord(first.token,Uint8Array.of(65));file.dispose();
+    assert.deepEqual(attempts,['건설 기록 반납 중에는 열 수 없습니다']);
+    assert.throws(()=>file.stopRecord(first.token),/번호 불일치/u);assert.equal(file.startRecord().number,2);file.dispose();
 });

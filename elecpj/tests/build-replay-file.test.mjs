@@ -56,14 +56,14 @@ test('건설 기록 IPC는 신뢰된 최상위 문서의 인수 없는 읽기만
     trusted = true; handler(event); assert.equal(event.returnValue.ok, true); assert.deepEqual([...event.returnValue.value], [1, 2]); assert.equal(calls, 1);
 });
 
-// 실제 sandbox preload의 고정 메서드가 경로 인수 없이 위 IPC를 호출한다.
-test('건설 기록 preload는 고정된 읽기만 노출하고 응답 오류를 전달한다', () => {
+// 실제 sandbox preload의 고정 통로와 읽기 요청·오류 응답을 검사한다.
+test('건설 기록 preload는 고정된 통로와 읽기 응답 오류를 보존한다', () => {
     let host, fail = false; const calls = [];
     const handler = makeBuildReplayHandler({ isTrustedSender: () => true, getFile: () => ({ loadLatest: () => { if (fail) throw new Error('실제 읽기 실패'); return Uint8Array.of(7, 8); } }) });
     vm.runInNewContext(fs.readFileSync(new URL('../preload/preload.js', import.meta.url), 'utf8'), {
         require: () => ({ contextBridge: { exposeInMainWorld: (_name, value) => { host = value; } }, ipcRenderer: { sendSync: (channel, ...args) => { calls.push([channel, args]); const event = {}; handler(event, ...args); return event.returnValue; } } }), console,
     });
-    assert.equal(Object.isFrozen(host.buildReplay), true); assert.deepEqual(Object.keys(host.buildReplay), ['loadLatest', 'openLatest', 'release']);
+    assert.equal(Object.isFrozen(host.buildReplay), true); assert.deepEqual(Object.keys(host.buildReplay), ['loadLatest', 'openLatest', 'release', 'startRecord', 'appendRecord', 'stopRecord']);
     assert.deepEqual([...host.buildReplay.loadLatest()], [7, 8]); assert.deepEqual(calls, [['netstorm:build-replay', []]]);
     fail = true; assert.throws(() => host.buildReplay.loadLatest(), /실제 읽기 실패/);
 });

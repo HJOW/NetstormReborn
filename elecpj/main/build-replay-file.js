@@ -22,8 +22,8 @@ class BuildReplayFile {
     #parents; #io; #onWriteError;
     // 한 번의 동기 재생 부착 동안만 열린 파일과 대여 번호를 보유한다.
     #lease = null;
-    // 현재 기록의 OS 파일과 렌더러에 전달할 불투명 식별자다.
-    #record = null;
+    // 교체 중인 최대 두 기록의 OS 파일과 불투명 식별자 및 반납 상태다.
+    #records = new Map(); #disposing = false;
     // 선택적 I/O는 독립 오류 경로 검사에만 쓰며 제품은 Node fs를 쓴다.
     constructor(root, { io = fs, onWriteError = null } = {}) {
         const base = path.resolve(root), captures = path.join(base, 'Captures'), records = path.join(captures, 'BuildRecords');
@@ -80,7 +80,8 @@ class BuildReplayFile {
     }
     // 같은 고정 루트의 첫 빈 번호를 배타 생성하고 실제 파일의 대여를 유지한다.
     startRecord() {
-        if (this.#record) throw new Error('건설 기록이 이미 열려 있습니다');
+        if (this.#disposing) throw new Error('건설 기록 반납 중에는 열 수 없습니다');
+        if (this.#records.size >= 2) throw new Error('건설 기록 대여 한도 초과');
         for (const directory of this.#parents) { // 각 부모의 링크와 종류를 검사하며 필요한 디렉터리만 만든다.
             let status = this.#status(directory);
             if (!status) {
@@ -98,7 +99,7 @@ class BuildReplayFile {
                     const descriptor = this.#io.openSync(file, 'wx'); let retained = false;
                     try {
                         if (!this.#io.fstatSync(descriptor).isFile()) throw new Error('열린 건설 기록 파일 종류 오류');
-                        const token = randomUUID(); this.#record = { descriptor, token, pending: Buffer.alloc(0) }; retained = true; return { token, number: number | 0, displayName: file };
+                        const token = randomUUID(); this.#records.set(token, { descriptor, token, pending: Buffer.alloc(0) }); retained = true; return { token, number: number | 0, displayName: file };
                     } finally { if (!retained) this.#io.closeSync(descriptor); }
                 } catch (error) { if (error.code !== 'EEXIST') throw error; }
             }
@@ -106,46 +107,52 @@ class BuildReplayFile {
         }
     }
     // 논리 버퍼를 실제 파일로 내보내며 실패를 반환하고 원문처럼 다음 fprintf를 허용한다.
-    #writeRecord(bytes) {
+    #writeRecord(record, bytes) {
         const output = []; for (const byte of bytes) { if (byte === 10) output.push(13); output.push(byte); } // CRT 텍스트 모드는 LF마다 CR을 앞에 쓴다.
         const data = Buffer.from(output); let offset = 0;
         while (offset < data.length) { // 실제 부분 쓰기는 끝까지 이어가며 0 반환을 오류로 처리한다.
-            let count;try { count = this.#io.writeSync(this.#record.descriptor, data, offset, data.length - offset); } catch (error) { this.#record.error = error; return false; }
-            if (!Number.isSafeInteger(count) || count <= 0 || count > data.length - offset) { this.#record.error = new Error('건설 기록 실제 쓰기 길이 오류'); return false; }
+            let count;try { count = this.#io.writeSync(record.descriptor, data, offset, data.length - offset); } catch (error) { record.error = error; return false; }
+            if (!Number.isSafeInteger(count) || count <= 0 || count > data.length - offset) { record.error = new Error('건설 기록 실제 쓰기 길이 오류'); return false; }
             offset += count;
         }
         return true;
     }
     // 현재 기록 대여에 논리 BYTE를 저장하며 4096BYTE를 넘길 때 가득 찬 버퍼를 내보낸다.
     appendRecord(token, bytes) {
-        if (typeof token !== 'string' || !this.#record || token !== this.#record.token) throw new Error('건설 기록 대여 번호 불일치');
+        const record = typeof token === 'string' ? this.#records.get(token) : null;
+        if (!record) throw new Error('건설 기록 대여 번호 불일치');
         if (!(bytes instanceof Uint8Array) || bytes.length > 4096) throw new TypeError('건설 기록 BYTE 범위 오류');
-        const data = Buffer.concat([this.#record.pending, bytes]); let offset = 0;
+        const data = Buffer.concat([record.pending, bytes]); let offset = 0;
         while (data.length - offset > 4096) { // 정확히 가득 찬 버퍼도 다음 문자가 올 때까지 보유한다.
-            if (!this.#writeRecord(data.subarray(offset, offset + 4096))) {
-                const error = this.#record.error; this.#record.pending = Buffer.alloc(0); this.#reportWriteError(error); return false;
+            if (!this.#writeRecord(record, data.subarray(offset, offset + 4096))) {
+                const error = record.error; record.pending = Buffer.alloc(0); this.#reportWriteError(error); return false;
             }
             offset += 4096;
         }
-        this.#record.pending = Buffer.from(data.subarray(offset));
+        record.pending = Buffer.from(data.subarray(offset));
         return true;
     }
     // 같은 기록 대여만 닫으며 다른 열린 파일은 건드리지 않는다.
     stopRecord(token) {
-        if (typeof token !== 'string' || !this.#record || token !== this.#record.token) throw new Error('건설 기록 대여 번호 불일치');
-        const { descriptor, pending } = this.#record;let ok=this.#writeRecord(pending),error=ok?null:this.#record.error;this.#record = null;
+        const record = typeof token === 'string' ? this.#records.get(token) : null;
+        if (!record) throw new Error('건설 기록 대여 번호 불일치');
+        const { descriptor, pending } = record;let ok=this.#writeRecord(record, pending),error=ok?null:record.error;this.#records.delete(token);
         try { this.#io.closeSync(descriptor); } catch (failure) { error??=failure;ok=false; }
         if(error)this.#reportWriteError(error); // 파일과 대여를 닫은 뒤 진단해 콜백 재진입을 허용한다.
         return ok;
     }
     // 문서 교체·충돌·앱 종료에서 렌더러가 반납하지 못한 파일도 닫는다.
     dispose() {
-        if (this.#record) this.stopRecord(this.#record.token);
-        if (this.#lease) this.release(this.#lease.token);
+        if (this.#disposing) return;
+        this.#disposing = true;
+        try {
+            for (const token of [...this.#records.keys()]) if (this.#records.has(token)) this.stopRecord(token); // 같은 문서의 열린 기록만 모두 닫는다.
+            if (this.#lease) this.release(this.#lease.token);
+        } finally { this.#disposing = false; }
     }
 }
 
-// 고정 읽기·불투명 대여의 열기/반납만 최상위 신뢰 문서에 제공한다.
+// 고정 경로 읽기·쓰기와 불투명 대여만 최상위 신뢰 문서에 제공한다.
 function makeBuildReplayHandler({ getFile, isTrustedSender, onError = null }) {
     return (event, ...args) => {
         try {
