@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-15 E2323 — EL-9-01 원격 수입 같은 입력 재생 완료.** Native 내용물 정렬·상태·수명·HP/보상과 World 공통 삭제의 장기 소유자 누락을 수정했다. E2303 실제 입력 20,384작업을 remote6440까지 재생해 시작/안정화 Session6개·관측 전역 차이0, 수입 할당1회와 세 Client의 소유자2 SP1300을 Node26·22에서 확인했다. [E2323 근거](docs/elecpj-native-content-income-2323-20261215.md). 최신 전체 회귀는 Electron E2329·웹 Node26 E2330·Node22 E2327다. 다음은 [EL-9-02~05](#next-elecpj)다. E2290~E2320 단위 기록은 [보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)에 있다.
+**2026-12-15 E2331 — 사제 이동·경로 정리 현재 권한 판정/수정.** CP1470과 공유 JS의 halt·priest·cleanup을 실제 Client 권한에 연결했다. Node26/22 집중각28·관련각48, E2303 같은 입력 재생1/1·관문18건과 양쪽 lint/build가 통과했다. [E2331 근거](docs/elecpj-motion-current-authority-2331-20261215.md). EL-9-01은 E2323 완료, EL-9-37은 E2325 완료다. 다음은 EL-9-02~05의 하위 owner/나머지 전역·모드 관측이며 실제 수집은 한 번으로 묶는다. 최신 정기는 Electron E2329·웹 Node26 E2330·Node22 E2327이다.
 
 **2026-12-15 구조 재편.** 남은 체크는 깊이 2단계(상위 → 작업 항목)와 평면 ID `<상위 ID>-NN`(예 `EL-9-01`·`M4-03`)으로 다시 붙였고, 검증은 [0.13 검증 묶음](#verification-bundles)(EV·WV·UV)으로 묶었다. 옛 ID(`d2a3c2c2c2b`·`i3a2d2b2b3c3b2b3b2b2b9`·`EL-9e3c1i`·`EL-6a1b8b1` 등)는 [ID 대응표](docs/elecpj-task-id-map-20261215.md)에서 새 ID·묶음·상태로 찾는다.
 
@@ -14,9 +14,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-15 E2323, 작업 진행 중)
+### 0.1 현재 값 (2026-12-15 E2331, 작업 진행 중)
 
-**현재 위치(2026-12-15 E2331 진행 중).** CP1470의 halt·priest·cleanup 현재 권한을 반영했고 Node26/22 집중각28·관련각48, E2303 재생1/1을 통과했다. CPP 선행 커밋 뒤 대응표 base·번들·문서 마감이 남았다. **현재 위치(2026-12-15 E2328).** EL-9-01 원격 수입 재생(E2323)과 EL-9-37 LAN10행 판정(E2325)을 마쳤다. Gameplay22필드·권한·배열의 원시 비트 관측기(E2326), 같은 응답 수집·패커·입력 판독(E2328)은 준비했으나 하위 owner·다른 전역·실제 값 대조 EL-9-02~05는 남았다. 필요한 관측을 준비한 뒤 새 C++ 수집 한 번으로 묶는다. Players 표시 누락 EL-9-42도 남았다. 최신 정기 전체는 Electron E2329 3,547건·웹 Node26 E2330/Node22 E2327 각7,376건 통과다. 다음은 EL-9-02의 나머지 이동 상태 현재 권한 판정·수정과 하위 전역 관측 준비다. 사용자 확인·장치·D11·Linux 복구 보류는 유지한다.
+**현재 위치(2026-12-15 E2331).** EL-9-01 원격 수입 재생과 EL-9-37 LAN10행 판정은 완료했다. Gameplay22필드·권한·배열 관측기와 수집/보존 연결(E2326·E2328)을 준비했고 세 이동 상태의 현재 권한을 CP1470/E2331에서 수정했다. 하위 owner·나머지 모드/전역과 새 같은 입력 대조 EL-9-02~05는 남았다. 필요한 관측 뒤 새 C++ 수집 한 번으로 묶는다. Players 표시 EL-9-42도 남았다. 최신 정기는 Electron E2329 3,547건·웹 Node26 E2330/Node22 E2327 각7,376건 통과다. 사용자 확인·장치·D11·Linux 복구 보류는 유지한다.
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
@@ -30,17 +30,17 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 기준 값 | 최신 근거 |
 | --- | --- |
-| cpppj | 제품1468 `db18ae19b`(현재 도착 권한;1467 현재 운반체 송신·1465 생산 덱 최소2열); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1467 한 행·1468 두 행은 E2301·E2303에서 웹②·EL②로 반영했다. |
-| 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-15 E2320 뒤 정리 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. CP1468의 `RawCampaignSession`·`RawCarrierArrival` base를 올려 판정 필요0행(① 자동5행만)이며 대응표 밖51파일은3.6절에 있다. |
+| cpppj | 제품1470 `bca1adb10`(사제 이동/경로 정리 현재 권한;1468 운반체 도착·1467 현재 송신·1465 생산 덱 최소2열); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1467/1468은 E2301/E2303, CP1470 네 공유 행은 E2331에서 웹②·EL②로 반영했다. |
+| 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-15 E2320 뒤 정리 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. CP1468의 `RawCarrierArrival`과 CP1470의 Session·사제 이동·경로 정리 네 행 base를 올려 판정 필요0행(① 자동5행만)이며 대응표 밖51파일은3.6절에 있다. |
 | Electron 대응표 | 228행: port120·adapt30·partial11·todo54·skip12·-1(E2195 저장 두 행 adapt 판정 뒤 변동 없음, 2026-12-15 E2320 뒤 정리에서 `port-map` 원천 일치 재확인). host는 adapt10·partial1·skip12·todo14(E2190 `FsrConstants` adapt·`GpuPresenter`는 안티앨리어싱 EL-6b가 남아 partial, E2183 `TechnicalHelp`·`TechnicalHelpClient` adapt), root57은 port45·adapt12로 완료. `port-map --check`는 원천과의 행 일치만 보므로 기능을 끝낸 단위가 해당 행의 status·메모를 직접 갱신한다(E2190이 E2123 뒤 누락을 교정). |
-| 번들·자료 | 웹 커밋 번들6,144,705바이트(E2323 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2323 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,349항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
+| 번들·자료 | 웹 커밋 번들6,145,235바이트(E2331 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2331 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,349항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2329 고정 소스 정기 | 3,547/3,547 | 1,551,615.3781ms·실패/취소/skip/todo0. `extracted/e2329-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2329-electron-user-data`격리. 비회귀 작업 0/3. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2330 정기, v26.13.0 | 7,376/7,376 | 180,514.8837ms·실패/취소/skip/todo0. `extracted/e2330-web26-full.log`·비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2327 정기, v22.23.5 | 7,376/7,376 | 234,287.7486ms·실패/취소/skip/todo0. `extracted/e2327-web22-full.log`·비회귀 작업 1/8(E2328). 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2329 고정 소스 정기 | 3,547/3,547 | 1,551,615.3781ms·실패/취소/skip/todo0. `extracted/e2329-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2329-electron-user-data`격리. 비회귀 작업 1/3(E2331). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2330 정기, v26.13.0 | 7,376/7,376 | 180,514.8837ms·실패/취소/skip/todo0. `extracted/e2330-web26-full.log`·비회귀 작업 1/4(E2331). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2327 정기, v22.23.5 | 7,376/7,376 | 234,287.7486ms·실패/취소/skip/todo0. `extracted/e2327-web22-full.log`·비회귀 작업 2/8(E2328·E2331). 회귀 전용 단위는 다른 주기에서도 제외. |
 | E2323 원격 수입 같은 입력 재생(EL-9-01 완료) | Node26/22 각1/1·연관 각163/163 | 219,327.5982/276,100.2331ms. E2303 입력20,384작업·remote6440, 전체 Session6개·관측 전역 차이0, 수입 할당1회·세 Client SP1300. 양쪽 lint/build·웹 관문10건·대응표/경계 통과. [근거](docs/elecpj-native-content-income-2323-20261215.md) |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2320 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
@@ -51,10 +51,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**E2330 뒤 다음 작업.** EL-9-01 원격 수입 같은 입력 재생과 E2329/E2330 정기 회귀를 마쳤다. 다음은 EV-1의 미관측 전역(EL-9-02~05)을 필요한 관측을 묶어 확장한 한 번의 C++ 수집으로 대조한다. 다른 이동 상태(halt·priest·cleanup)의 현재 권한도 EL-9-02에서 판정한다. 이어 EV-2(다른 시작·자연 Deck·다른 Factory, EL-9-06~10)로 간다. 사용자 제보·EL-11 실행 전·보류 조건과 공유 웹 소스 변경 관문은 유지한다.
+**E2331 뒤 다음 작업.** EL-9-01 원격 수입 같은 입력 재생과 E2329/E2330 정기 회귀를 마쳤다. 다음은 EV-1의 미관측 전역(EL-9-02~05)을 필요한 관측을 묶어 확장한 한 번의 C++ 수집으로 대조한다. halt·priest·cleanup 현재 권한은 E2331에서 마쳤고 남은 모드/TYPE·하위 owner를 EL-9-02에서 판정한다. 이어 EV-2(다른 시작·자연 Deck·다른 Factory, EL-9-06~10)로 간다. 사용자 제보·EL-11 실행 전·보류 조건과 공유 웹 소스 변경 관문은 유지한다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). E2330 웹 Node26 회귀 뒤 다음 차례는 Electron(0/3, 비회귀 3단위 뒤)·웹 Node26(0/4, 4단위 뒤)·웹 Node22(1/8, 7단위 뒤)다. 회귀만 한 단위와 주기 정정은 세지 않는다. 지난 회차 누락(E2281 뒤 Node26)·혼합 트리 결과(E2280 Electron) 사례는 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320) 0.1절에 있다.
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). E2331 뒤 다음 차례는 Electron(1/3, 비회귀 2단위 뒤)·웹 Node26(1/4, 3단위 뒤)·웹 Node22(2/8, 6단위 뒤)다. CPP 선행1470과 공유 반영은 같은 WB E2331 작업의 단계로1회 센다. 회귀만 한 단위와 주기 정정은 세지 않는다. 지난 회차 누락(E2281 뒤 Node26)·혼합 트리 결과(E2280 Electron) 사례는 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320) 0.1절에 있다.
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
@@ -83,7 +83,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **webpj 자율 진행 순서** (고정 기준선 이식 잔여0, 단독 구현 단위 없음)
 
-1. **정기 웹 전체 회귀** — 위 차례대로 Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). E2323 뒤 Node26은 비회귀 3단위 뒤, Node22는 2단위 뒤가 차례다. 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
+1. **정기 웹 전체 회귀** — 위 차례대로 Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). E2331 뒤 Node26은 비회귀 3단위 뒤, Node22는 6단위 뒤가 차례다. 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
 2. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
 3. **cpppj 새 변경 판정** — 새 CP 커밋이 `cpppj/src`를 바꾸면 웹①②③과 elecpj 판정을 남긴다. 완료 기준: `port-map` 판정 필요0행. [3.6](#cpp-delta)
 4. **대응표 밖51파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — 모드 단독/관리11·LAN14·진단8·기존 판정14·메뉴 RGB2·길게 누르기2파일을 `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다(공통 인계 WB 행의 남은 일). 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
@@ -380,7 +380,7 @@ M1 → 4-D L2 → M2 → M3 → M4 → M5 순으로 진행했다. 9단계(M5)는
 
 ### 3.4 cpppj 현황과 기준선 관계
 
-cpppj는 제품1468·최신 ZIP1431(제품1428)이고 웹 기준선은 제품1313 `225553df`다. 전역 기준선/오라클은 유지하며 행별 base로 판정한다(3.6절). [공통 인계](LEFT_JOBS.md)
+cpppj는 제품1470·최신 ZIP1431(제품1428)이고 웹 기준선은 제품1313 `225553df`다. 전역 기준선/오라클은 유지하며 행별 base로 판정한다(3.6절). [공통 인계](LEFT_JOBS.md)
 
 - **기준선 뒤 CP 변경 판정은 모두 소비했다(웹·Electron):** CP1467·1468 현재 운반체 송신·도착 권한(3.6절, E2301·E2303) · CP1464~1465 생산 덱 최소2열(1464 원본 x86 196입력 비교, 1465 `InventoryGridNode.minimumTwoColumns`; 웹 두 행 E2056, Electron [EL-DECKCOL-1](#wb-el-deck-columns) E2057~E2062) · CP1450~1456 길게 누르기 CP-LPRC-1~4와 `RawCampaignSession::ObjectBaseName` 결선 교정(판정 필요9행은 E1907·E1909·E1910·E2011에서 소비, 구현은 [0.10](#long-press-right-click)과 3.6절 WB/EL-CP1456-1, 메타맵 EL-LPRC-2-01·EL-9-28(옛 EL-LPRC-2b·EL-CP1456-1b)은 메타 입력 EL-9-24 뒤; CP1451은 `prepare-assets`로 `webpj/www/data`의 번역 사본4개·manifest만 갱신) · CP1458~1462 사용자 제보 대응([0.11](#user-reports-20261210), 1458·1459는 `cpppj/src` 변경 없음, 대응표 판정은 3.6절) · CP1448 Surrounded 영역 읽기 관문(E1774, 웹 `readFortWorldTerritory`, `RawFortWorldLoad.cpp` base `36f16c42a`) · CP1446~1447 UDP 첫 bind 공유·strict compact 지연·메타 삭제(E1731, 실제 교차 접속은 EL-9g2). 항목별 원문은 [E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195) 3.4절. [생산 덱](docs/production-deck-columns-20261212.md) · [길게 누르기](docs/long-press-right-click-20261206.md) · [제보](docs/user-reports-sendall-ai-energy-20261210.md) · [CP1448](docs/exe/cpp-surrounded-territory-reader-1448-20261206.md) · [CP1447](docs/exe/cpp-lan-udp-reuse-1447-20261205.md)
 - CP1433~1444의 사제 훈련 완료 키·타이틀 높이/RGB·Edit 첫 이관 로딩·아크 스파이어 예외와 앞선 모딩/언어/출력 판정의 경과는 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 3.4·3.6절에 있다. LAN 모딩/복구 변경은 Electron EL-9의 입력으로 남긴다.
@@ -406,7 +406,8 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 
 ### 3.6 cpppj 변경 재반영
 
-- **CP1468 웹②·EL② 완료(E2303):** `RawCampaignSession`·`RawCarrierArrival` 두 행 base를 `db18ae19b`로 올리고 도착 권한의 실제 Client 연결·매 원문 위치 재조회를 반영했다. 신규3검사·관련 Node26·22 각27/27과 실제 수입 c2a·기존 E2286 재생으로 검증했다. 다른 이동 상태와 c2b는 남는다. [근거](docs/elecpj-carrier-arrival-authority-2303-20261215.md).
+- **CP1470 웹②·EL② 완료(E2331):** RawPriestHalt·RawPriestArrival·RawPathCleanup과 Session의 현재 권한 결선을 반영하고 cpp+h 전체 diff를 대조해 네 공유 행 base를 `bca1adb10`로 올렸다. Node26/22 집중각28·관련각48, E2303 재생1/1·Session/전역 차이0·관문18건과 양쪽 lint/build 통과. 실제 새 수집/다른 전역은 EL-9-02~05에 남음. [근거](docs/elecpj-motion-current-authority-2331-20261215.md)
+- **CP1468 웹②·EL② 완료(E2303):** `RawCampaignSession`·`RawCarrierArrival` 두 행 base를 `db18ae19b`로 올리고 도착 권한의 실제 Client 연결·매 원문 위치 재조회를 반영했다. 신규3검사·관련 Node26·22 각27/27과 실제 수입 c2a·기존 E2286 재생으로 검증했다. c2b는 E2323, 세 이동 상태 권한은 E2331에서 마쳤다. 나머지 전역 관측은 남는다. [근거](docs/elecpj-carrier-arrival-authority-2303-20261215.md).
 - **CP1467 웹②·EL② 완료(E2301):** `RawCampaignSession.cpp` base를 `8a8f78f8d`로 올리고 공유 줍기·회수·이동 송신이 호출 시점의 현재 서비스를 조회하도록 맞췄다. 설치 전 빈 송신·교체·해제·반납 실제 모듈6건(수정 전0/6→후6/6), Node26·22 관련 각51/51과 일반 제품 Login 송신으로 검증했다. CPP의 이후 contained 생성 SID 오류는 CP1468 선행이며 c2a/c2b는 미완료다. [범위·검사](docs/elecpj-current-carrier-sender-2301-20261215.md).
 
 - **E1878 에너지 변경 판정 보완:** CP1460(`c079c3601`) 저장 후보는 E1876 이식을 재대조해 `RawAiDropActions` 행 base를 보완했다. CP1461(`bd0661f36`) 수집자 본섬 공급 검사는 이번 공유 구현과 함께 `RawAiCollectors` 행 base를 올렸다(각 웹②·EL②). `RawCampaignSession`의 두 에너지 결선도 ②로 기록했고, 해당 행 base는 CP1456 판정과 함께 E2011에서 `bd0661f36`으로 올렸다. CP1462 MOD 공개 SP는 WB-MODSP-1(E1880)에서 공유 호스트 사본(`www/modding/mod-game-host.js`)으로 반영·검증했다(CPP `ClientMods.cpp`·새 `ModStormPower.h`는 대응표 밖). CP1458·1459는 `cpppj/src` 변경이 없다.
@@ -606,7 +607,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - 완료(판정·교차 자료): 대응표 밖 LAN14파일 7쌍(EL-9f2, E1700~E1987)·복구 자료 C++ 교차(EL-9g2c, E1988~E1990)·메타 그림 삭제 대조(EL-CP1447-META, E1731)·<a id="el-mp-unassigned"></a>미배정 mp todo13행 담당 배정(EL-9d-ASSIGN-13, E2197; status todo 유지, 배정 행은 아래 C 묶음 항목에 적음). 서버의 첫 bind 공유 정책(D-EL-6)과 과거 Windows10013/10048 관측은 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 7.4절에 있다. [복구 판정](docs/elecpj-lan-recovery-audit-1987-20261212.md) · [Client 교차](docs/elecpj-recovery-client-cross-1990-20261212.md) · [배정](docs/elecpj-meta-todo-assignment-2197-20261213.md)
   - <a id="el-9e3c1i"></a>**A. 같은 조건 C++↔JS 전체 LAN 장면(옛 i3a2d2, EV-1·EV-2).** 완료 기준: 서버 +4/+6/+36/+42·예측 영역·Client 시계 차이와 덤프 밖 전역이 로컬 장식·시간차·실제 결함으로 원인별 판정되고 결함은 수정된다. C++↔JS 같은 역할 일치를 Client 간 동일성으로, 합성 지도·Deck·외부 장치 대조를 전체 장면 일치로 세지 않는다.
   - 완료(EL-9-01, E2323): E2303 실제 세 Client 입력의 두 번째/세 번째 다리·이동·자연 수입을 remote6440까지20,384작업 재생했다. Native 내용물·HP/보상·공통 삭제의 장기 소유자 누락 수정 후 Node26/22의 전체 Session6개·기존 관측 전역 차이0, 수입 할당1회·SP1100→1300을 확인했다. [근거](docs/elecpj-native-content-income-2323-20261215.md).
-  - [ ] **EL-9-02 Gameplay 전역** (옛 d2b) [검증] — E2326의22필드·권한·마나/옵션/사제 기한 관측기와 E2328 수집기/패커 sidecar 연결은 준비했으며 하위 owner와 실제 수집은 아직이다. 22필드·권한·옵션·마나·사제 기한과 Player/커서/선택/finder/world/에너지·카메라/진단의 필요 값, CP1468 뒤 남은 다른 이동 상태(halt·priest·cleanup)의 현재 권한 판정. 완료 기준: 같은 입력 C++↔JS 대조 기록. EV-1.
+  - [ ] **EL-9-02 Gameplay 전역** (옛 d2b) [검증] — E2326의22필드·권한·마나/옵션/사제 기한 관측기와 E2328 수집기/패커 sidecar 연결은 준비했으며 하위 owner와 실제 수집은 아직이다. 22필드·권한·옵션·마나·사제 기한과 Player/커서/선택/finder/world/에너지·카메라/진단의 필요 값, halt·priest·cleanup 현재 권한은 CP1470/E2331 완료이며 halt.battle·priest.loading/suppressNeutralReturn 등 나머지 모드/TYPE와 하위 owner·실제 관측은 남는다. 완료 기준: 같은 입력 C++↔JS 대조 기록. EV-1.
   - [ ] **EL-9-03 표면·건설 전역** (옛 d2c) [검증] — Session 덤프 밖 가변 TYPE·공간·섬/목록·배치·도장/투표·보상의 필요 물리와 대여 수명. 완료 기준: 같은 입력 대조 기록. EV-1.
   - [ ] **EL-9-04 State·연결 전역** (옛 d2d) [검증] — LocalState·시계·복구와 현재 LAN 연결/활동·패킷 장부의 필요 값을 비교하고 재접속/메타 잔여와 구분한다. 완료 기준: 같은 입력 대조 기록. EV-1.
   - [ ] **EL-9-05 Player·Fort·UI 전역** (옛 d2e) [검증] — Player/Core/Fort/변환/배지와 해당 장면에서 활성인 입력·창·문자 전역. 표시·오디오·미사용 메타는 기존 별도 작업에 연결한다. 완료 기준: 같은 입력 대조 기록. EV-1.

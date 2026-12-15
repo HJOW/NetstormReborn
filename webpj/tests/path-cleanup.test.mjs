@@ -65,7 +65,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 // 동일 raw/hash 입력과 기존 contained/Graph 소비자를 한 수명 안에 두는 시험 장면이다. (2026-11-09 WB04-E159)
 class CleanupScene {
     // native 와 같은 슬롯/타입/버킷/종속 입력만 만든다. 기대 출력은 계산하지 않는다.
-    constructor(input) {
+    constructor(input, shared = false) {
         this.input = input;
         this.pool = new SidPool(CAPACITY, { server: true });
         this.hash = new SquidHash();
@@ -110,6 +110,8 @@ class CleanupScene {
         this.runtime.setAttachment(10, 5);
         this.runtime.setCommandFields(helper ? 6 : 0, 0x87654321, 0xabcdef01, { x: 17, y: 19 });
         this.state.boss = input[1] !== 0;
+        this.sharedBossInput = shared; this.currentBoss = this.state.boss; // 현재 권한과 의도적으로 반대인 예전 bool을 구별한다.
+        if (shared) { this.state.boss = !this.currentBoss; this.state.sharedBoss = () => this.currentBoss; }
         this.state.checking = checking !== 0 ? 1 : 0;
         this.carrier = new RawCarrierPreDestroy(this.pool, this.containedState, {
             validateDamageable: () => { throw new Error('cleanup 독립 조회는 Damageable Validate를 실행하지 않는다'); },
@@ -150,10 +152,10 @@ class CleanupScene {
             addShared: (sid, event, payload) => {
                 assert.ok(sid === 6 && event === 0x1a2c && payload === 1);
                 this.effects.push(`S:${event},${sid},${floatToBits(payload)}`);
-                if (mutation === 1) this.state.boss = this.input[1] === 0;
+                if (mutation === 1) { if (this.sharedBossInput) this.currentBoss = this.input[1] === 0; else this.state.boss = this.input[1] === 0; }
             },
             contained: (sid, mask, kind, index) => {
-                this.containedState.boss = this.state.boss;
+                this.containedState.boss = this.sharedBossInput ? this.currentBoss : this.state.boss;
                 this.containedState.checkingDead = this.state.checking;
                 return this.carrier.findContained(sid, mask, kind, index);
             },
@@ -161,7 +163,7 @@ class CleanupScene {
             ritual: (temple, parent, flags) => {
                 assert.ok(temple === 9 && parent === 5 && flags === 0);
                 this.effects.push('R:9,5,0');
-                if (mutation === 2) this.state.boss = !this.state.boss;
+                if (mutation === 2) { if (this.sharedBossInput) this.currentBoss = !this.currentBoss; else this.state.boss = !this.state.boss; }
             },
             refund: (type, owner) => { this.effects.push(`F:${type},${owner}`); },
             destroy: (sid, flags) => {
@@ -192,7 +194,7 @@ test('경로 정리: 원본 10.78 관측 866행의 효과 순서·남은 helper�
     let queries = 0;
     let rejected = 0;
     // 각 고유 입력마다 같은 풀/hash 를 새로 만든다. 기대 분기나 효과를 다시 계산하지 않는다.
-    for (const row of rows) {
+    for (const [shared, row] of rows.flatMap(row => [[false, row], [true, row]])) { // 같은 원본 행을 두 현재 권한 연결 방식으로 대조한다.
         assert.equal(row.length, 7);
         const values = row[1].split(',');
         const where = row.slice(0, 2).join(' ');
@@ -210,7 +212,7 @@ test('경로 정리: 원본 10.78 관측 866행의 효과 순서·남은 helper�
         }
         assert.equal(values.length, 8);
         const input = values.map(Number);
-        const scene = new CleanupScene(input);
+        const scene = new CleanupScene(input, shared);
         const before = Uint8Array.from(scene.runtime.bytes);
         if (row[3].endsWith(';A') || row[3] === 'A') {
             assert.ok(throws(() => scene.cleanup.afterSpatial(scene.runtime, 5)), where);
@@ -219,7 +221,7 @@ test('경로 정리: 원본 10.78 관측 866행의 효과 순서·남은 helper�
         } else scene.cleanup.afterSpatial(scene.runtime, 5);
         assert.equal(scene.effectsText(), row[3], where);
         assert.equal(scene.runtime.helper, Number(row[4]), where);
-        assert.equal(scene.state.boss, Number(row[5]) !== 0, where);
+        assert.equal(scene.sharedBossInput ? scene.currentBoss : scene.state.boss, Number(row[5]) !== 0, where);
         scene.checkSlots(row[6], where);
         const after = scene.runtime.bytes;
         const offset = PATH_LAYOUT.helper;
@@ -227,7 +229,7 @@ test('경로 정리: 원본 10.78 관측 866행의 효과 순서·남은 helper�
         assert.ok(Buffer.compare(Buffer.from(before.subarray(offset + 4)), Buffer.from(after.subarray(offset + 4))) === 0, where);
         count += 1;
     }
-    assert.ok(count === 704 && queries === 162 && rejected > 0, `${count}/${queries}/${rejected}`);
+    assert.ok(count === 1408 && queries === 324 && rejected > 0, `${count}/${queries}/${rejected}`);
 });
 
 test('경로 정리: 필수 하위 경계·경로 이미지 폭·남은 helper 범위를 거부한다', () => {

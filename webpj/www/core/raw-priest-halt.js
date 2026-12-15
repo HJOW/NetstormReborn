@@ -23,9 +23,14 @@ const Y_OFFSET = 18;
 export class PriestHaltState {
     battle = false;
     boss = true;
+    // 현재 Client 권한 getter이며 독립 입력의 기존 bool과 구별한다.
+    sharedBoss = null;
     carrierType = 156;
     nuggetCarrierType = 187;
 }
+
+// 각 원문 관문에서 현재 권한을 읽으며 독립 원본 입력은 값형 bool을 유지한다.
+export function priestHaltBossNow(state) { return typeof state.sharedBoss === 'function' ? !!state.sharedBoss() : !!state.boss; }
 
 // 비트 보존을 위해 정렬되지 않은 좌표를 단정도로 읽는다. (2026-11-08 WB04-E66)
 function floatAt(raw, offset) {
@@ -99,10 +104,10 @@ export class RawPriestHalt {
             const y = cell(initial[1], GROUND_BIAS);
             const ground = (this.#spots[y * WORLD_CELLS + x] & GROUND) !== 0;
             if (!ground) {
-                if (this.#state.boss) this.#snap(sid, initial);
+                if (priestHaltBossNow(this.#state)) this.#snap(sid, initial);
                 return STOPPED;
             }
-            if (this.#priest.currentHitPoints(sid) < Math.trunc(this.#hitPoints.maxHitPoints(sid) / 2) && this.#state.boss) {
+            if (this.#priest.currentHitPoints(sid) < Math.trunc(this.#hitPoints.maxHitPoints(sid) / 2) && priestHaltBossNow(this.#state)) {
                 this.#snap(sid, initial);
                 return STOPPED;
             }

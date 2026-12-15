@@ -1,5 +1,5 @@
 // 사제 실제 +3c(도착)의 중립 회복/내용물 부착·삭제와 공통 Carrier 도착 위임을 옮긴 모듈이다(cpppj `o/RawPriestArrival.cpp/.h`, 10.78: 패치 00491f70).
-//  - createPriestArrivalState(): { boss(00540bc4, 기본 참), loading(005c89b8), suppressNeutralReturn(00594fa4) } — 권한/로딩/중립 재배치 억제는 하위 효과 뒤에도 매번 다시 읽는다.
+//  - createPriestArrivalState(): { boss(00540bc4, 기본 참), loading(005c89b8), suppressNeutralReturn(00594fa4), sharedBoss(현재 권한 getter 또는 null) } — 권한/로딩/중립 재배치 억제는 하위 효과 뒤에도 매번 다시 읽는다.
 //  - new RawPriestArrival(pool, priest, hitPoints, terrain, islands, footprint, create, carrier, state, hooks): 모든 참조는 같은 월드(풀)의 기존 모듈이다 — priest(RawPriestState: 현재 signed HP), hitPoints(SquidReward: 최대 HP),
 //    terrain(RawCanonPlacementTerrain: 현재 지면 WORD/지역 getter), islands(RawIslandRuntime: 섬 Temple), footprint(RawSquidNeighbors: float 발자국), create(RawContainedCreate: 내용물 부착), carrier(RawCarrierArrival: 일반 부모 도착).
 //    hooks = { destroy(sid, flags)(실제 사제 가상 +10 의 flags 0 자기 삭제), neutralReturn(sid)(00491db0 속도/귀환/임의 위치 이동 몸체) } 둘 다 필수이며 빈 효과로 완료 처리하지 않는다.
@@ -16,7 +16,10 @@ const NEAR_LIMIT = 1;
 const OWNER = 34;
 
 // 사제 도착 처리가 읽는 전역을 원본 초기값으로 만든다. (2026-11-09 WB04-E162)
-export function createPriestArrivalState() { return { boss: true, loading: false, suppressNeutralReturn: false }; }
+export function createPriestArrivalState() { return { boss: true, loading: false, suppressNeutralReturn: false, sharedBoss: null }; }
+
+// 각 원문 관문에서 현재 권한을 읽으며 독립 원본 입력은 값형 bool을 유지한다.
+export function priestArrivalBossNow(state) { return typeof state.sharedBoss === 'function' ? !!state.sharedBoss() : !!state.boss; }
 
 // 원본 비정렬 raw 값을 지정 폭으로 읽는다(지정 필드 밖의 stale 바이트는 섞지 않는다). (2026-11-09 WB04-E162)
 function read(raw, offset, width) {
@@ -101,7 +104,7 @@ export class RawPriestArrival {
     // 저 HP 중립의 현재 섬 복귀/내용물 생성→자기 삭제, 절반 이상 중립 귀환, 일반 Carrier 위임 순서이다. (2026-11-09 WB04-E162)
     arrival(sid, targetA, targetB) {
         const state = this.#state;
-        if (state.boss) {
+        if (priestArrivalBossNow(state)) {
             if (this.#priest.currentHitPoints(sid) < this.#hitPoints.maxHitPoints(sid) && this.#neutralEligible(sid)) {
                 const point = this.#position(sid);
                 const temple = this.templeAt(point.x, point.y);
@@ -113,7 +116,7 @@ export class RawPriestArrival {
                 }
             }
         }
-        if (state.boss && this.#neutralEligible(sid) && this.#priest.currentHitPoints(sid) >= Math.trunc(this.#hitPoints.maxHitPoints(sid) / 2)) {
+        if (priestArrivalBossNow(state) && this.#neutralEligible(sid) && this.#priest.currentHitPoints(sid) >= Math.trunc(this.#hitPoints.maxHitPoints(sid) / 2)) {
             this.#hooks.neutralReturn(sid);
             return REPLACED;
         }

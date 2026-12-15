@@ -1,6 +1,6 @@
 // PathProcess 삭제 통지의 공간 접두 뒤 실제 예약·운반 nugget·신전 의식·건설 helper 정리를 옮긴 모듈이다(cpppj `o/RawPathCleanup.cpp/.h`, 10.78). 부모 공간 접두는 기존 경로 프로세스의 OnFormDestroy 가 수행하고
 // 이 객체는 그 다음 몸체(패치 0048aa00 의 공간 접두 이후)만 실행한다.
-//  - createPathCleanupState(): { boss(권한), checking(패치 assert 켜짐 DWORD), priestType(158), daisType(165), outpostType(126), nuggetType(154), helperEvent(0x1a2c), sharedNuggetType(실제 005412c0 의 같은 번호를 빌리는 getter 또는 null) }.
+//  - createPathCleanupState(): { boss(권한), checking(패치 assert 켜짐 DWORD), priestType(158), daisType(165), outpostType(126), nuggetType(154), helperEvent(0x1a2c), sharedNuggetType(실제 005412c0 의 같은 번호를 빌리는 getter 또는 null), sharedBoss(현재 권한 getter 또는 null) }.
 //    권한/타입/이벤트는 하위 효과 뒤에도 현재 값을 다시 읽는다. currentNuggetType(state)는 공유 getter 가 있으면 그 값을 쓴다.
 //  - new RawPathCleanup(pool, hash, types, state, hooks): hooks = { reserveShared() → bool(원본 new(0x28)의 성공/실패), addShared(sid, event, payload), contained(sid, mask, kind, index), graphFor(sid), ritual(temple, parent, flags),
 //    refund(type, owner), destroy(sid, flags) } 일곱 모두 필수이다(조회는 기존 실제 모듈, 의식/삭제/할당은 실행 경계).
@@ -31,8 +31,11 @@ const HOOK_NAMES = ['reserveShared', 'addShared', 'contained', 'graphFor', 'ritu
 
 // 경로 정리가 읽는 전역을 원본 초기값으로 만든다. (2026-11-09 WB04-E159)
 export function createPathCleanupState() {
-    return { boss: true, checking: 0, priestType: 158, daisType: 165, outpostType: 126, nuggetType: 154, helperEvent: 0x1a2c, sharedNuggetType: null };
+    return { boss: true, checking: 0, priestType: 158, daisType: 165, outpostType: 126, nuggetType: 154, helperEvent: 0x1a2c, sharedNuggetType: null, sharedBoss: null };
 }
+
+// 각 원문 관문에서 현재 권한을 읽으며 독립 원본 입력은 값형 bool을 유지한다.
+export function pathCleanupBossNow(state) { return typeof state.sharedBoss === 'function' ? !!state.sharedBoss() : !!state.boss; }
 
 // 내용물 검색 위치의 현재 nugget 타입이다. 공유 getter 가 있으면 그 값을 쓴다. (2026-11-09 WB04-E159)
 export function currentNuggetType(state) {
@@ -143,7 +146,7 @@ export class RawPathCleanup {
             if (place !== 0 && nugget !== 0 && this.#owner(place) === this.#owner(parent)) {
                 const parentGraph = hooks.graphFor(parent);
                 const placeGraph = hooks.graphFor(place);
-                if (placeGraph === parentGraph && state.boss) hooks.destroy(nugget, 0);
+                if (placeGraph === parentGraph && pathCleanupBossNow(state)) hooks.destroy(nugget, 0);
             }
         }
         if (pool.slot(parent)[TYPE] === state.priestType) {
@@ -152,7 +155,7 @@ export class RawPathCleanup {
             if (temple !== 0 && (this.#extra(temple) & 8) === 0) hooks.ritual(temple, parent, 0);
         }
         const remaining = runtime.helper;
-        if (state.boss && remaining !== 0) {
+        if (pathCleanupBossNow(state) && remaining !== 0) {
             if (remaining >= pool.capacity) throw new RangeError('cleanup 남은 helper SID 범위');
             const target = remaining;
             if ((pool.slot(target)[STATE] & 1) === 0) {

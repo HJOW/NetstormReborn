@@ -42,7 +42,7 @@ const haltTypes = () => Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0,
 test('PriestHalt: 원본 10.78 432행의 반환 코드·호출 순서·슬롯 50 raw 가 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let checked = 0;
     // 각 원본 입력은 독립 상태와 실제 raw client 슬롯을 사용한다.
-    for (const row of rows) {
+    for (const [shared, row] of rows.flatMap(row => [[false, row], [true, row]])) {
         assert.equal(row.length, 5);
         const input = JSON.parse(row[1]);
         const pool = new SidPool(24000, { server: true });
@@ -85,6 +85,7 @@ test('PriestHalt: 원본 10.78 432행의 반환 코드·호출 순서·슬롯 50
         const state = new PriestHaltState();
         state.battle = input.battle !== 0;
         state.boss = input.boss !== 0;
+        if (shared) { const current = input.boss !== 0; state.boss = !current; state.sharedBoss = () => current; } // 반대 사본 대신 현재 owner를 읽는 같은 원본 입력이다.
         const hooks = {
             unpop: (sid, flags) => {
                 assert.ok(sid === PRIEST && flags === 0);
@@ -112,7 +113,7 @@ test('PriestHalt: 원본 10.78 432행의 반환 코드·호출 순서·슬롯 50
         assert.equal(hex(pool.slot(PRIEST)), row[4], `행 ${checked}: ${row[1]}`);
         checked += 1;
     }
-    assert.equal(checked, ROWS);
+    assert.equal(checked, ROWS * 2);
 });
 
 test('PriestHalt: 다른 풀·표/지도 크기·누락 훅은 첫 몸체 실행 전에 거부한다', () => {

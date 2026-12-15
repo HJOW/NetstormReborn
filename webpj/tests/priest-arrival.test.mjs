@@ -153,3 +153,17 @@ test('사제 도착: 지역 조회·Temple SID·좌표 범위·필수 연결을 
     assert.ok(throws(() => make({ hooks: { neutralReturn: () => {} } })));
     assert.equal(scene.arrival.pool, scene.pool);
 });
+
+// 초기 권한 사본과 반대인 실제 getter만 바꾸며 기존 독립 경로와 같은 반환/효과를 확인한다.
+test('사제 도착: 현재 권한이 낡은 사본을 무시하고 선행 지역 효과 뒤에도 다시 읽힌다', () => {
+    for (const hp of [50, 100, 200]) for (const current of [false, true]) { // 저HP/절반/최대HP의 기존 중립 도착 분기다.
+        const expected = makeScene(), actual = makeScene(); // 기존 값형 입력과 같은 실제 신규 조회 입력을 분리한다.
+        expected.hp = actual.hp = hp; expected.state.boss = current; actual.state.boss = !current; actual.state.sharedBoss = () => current;
+        assert.equal(actual.arrival.arrival(PRIEST, 7, 8), expected.arrival.arrival(PRIEST, 7, 8));
+        assert.deepEqual(actual.events, expected.events);
+    }
+    const scene = makeScene(); let current = true; // 진입 뒤 지역 조회가 실제 권한을 반납한다.
+    scene.hp = 150; scene.state.boss = true; scene.state.sharedBoss = () => current;
+    scene.terrain.regionAt = () => { current = false; return 127; };
+    assert.equal(scene.arrival.arrival(PRIEST, 7, 8), 1000); assert.deepEqual(scene.events, [`A:${PRIEST},7,8`]);
+});
