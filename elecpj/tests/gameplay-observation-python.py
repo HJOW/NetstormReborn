@@ -45,6 +45,7 @@ class GameplayObservationTests(unittest.TestCase):
         calls = []  # 한 번의 요청에서 세 원문이 분리되는지 확인한다.
         peer = module.ScenePeer.__new__(module.ScenePeer)
         peer.client_globals = peer.game_aux = peer.game_aux_arrays = peer.game_aux_wire = peer.game_aux_owners = peer.session_event = peer.gameplay_globals = True
+        peer.gameplay_owners = False
         peer.observe = lambda label: None
 
         def call(name):

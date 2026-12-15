@@ -13,6 +13,10 @@ option(LAN_SCENE_RECORD_STATE_ALLOCATION "빈 State의 실제 현재 할당 입�
 option(LAN_SCENE_RECORD_SP_ALLOCATION "최초 SP의 실제 현재 할당 입력과 초기 물리를 기록" OFF)
 option(LAN_SCENE_RECORD_INCOME_ALLOCATION "원격 수입 패킷의 실제 최초 할당 입력을 기록" OFF)
 option(LAN_SCENE_RECORD_GAMEPLAY "같은 요청에서 Gameplay22필드·권한·배열의 실제 비트를 읽음" OFF)
+option(LAN_SCENE_RECORD_GAMEPLAY_OWNERS "같은 요청 끝에서 Gameplay 하위 owner를 읽음" OFF)
+if(LAN_SCENE_RECORD_GAMEPLAY_OWNERS AND NOT LAN_SCENE_RECORD_GAMEPLAY)
+    message(FATAL_ERROR "Gameplay 하위 owner 관측에는 같은 요청의 Gameplay 관측이 필요합니다")
+endif()
 option(LAN_SCENE_RECORD_GAME_AUX "같은 Session 요청에서 실제 GameAux 필드를 읽음" OFF)
 option(LAN_SCENE_RECORD_GAME_AUX_ARRAYS "같은 요청에서 GameAux 배열의 원래 물리를 읽음" OFF)
 option(LAN_SCENE_RECORD_GAME_AUX_WIRE "같은 요청에서 GameAux 송신 헤더와 버퍼를 읽음" OFF)
@@ -70,6 +74,12 @@ if(LAN_SCENE_RECORD_GAMEPLAY)
         scene_replace_once([=[netstorm::observation::DumpClientGlobals(client)]=] [=[(netstorm::observation::DumpClientGlobals(client)+netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals()))]=])
     endif()
 endif()
+if(LAN_SCENE_RECORD_GAMEPLAY_OWNERS)
+    # 기존 형식은 유지하고 같은 응답 끝에만 별도 owner 꼬리를 덧붙인다.
+    scene_replace_once([=[#include "observed-gameplay.h"]=] [=[#include "observed-gameplay.h"
+#include "observed-gameplay-owners.h"]=])
+    scene_replace_once([=[netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals())]=] [=[(netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals())+netstorm::observation::DumpObservedGameplayOwners(*client.GameplayGlobals()))]=])
+endif()
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/McpServerScene.cpp" "${scene_protocol}")
 
 # 라이브러리의 원래 MCP 번역 단위 대신 관측 분배기만 링크하며 게임 본문은 수정하지 않는다.
@@ -82,6 +92,9 @@ add_executable(lan_scene_oracle
 set_target_properties(lan_scene_oracle PROPERTIES OUTPUT_NAME Netstorm)
 if(LAN_SCENE_RECORD_GAMEPLAY)
     target_sources(lan_scene_oracle PRIVATE observed-gameplay.cpp)
+endif()
+if(LAN_SCENE_RECORD_GAMEPLAY_OWNERS)
+    target_sources(lan_scene_oracle PRIVATE observed-gameplay-owners.cpp)
 endif()
 target_compile_features(lan_scene_oracle PRIVATE cxx_std_20)
 target_compile_options(lan_scene_oracle PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/utf-8> $<$<COMPILE_LANGUAGE:CXX>:/bigobj>)

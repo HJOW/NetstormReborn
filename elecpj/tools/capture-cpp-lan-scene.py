@@ -20,6 +20,7 @@ import time  # 실제 저장 주기가 지나도록 기다릴 때 OS 경과만 �
 # 검증된 공통 MCP 입출력·종료/실패 수집만 재사용하며 기존 도구는 수정하지 않는다.
 REPOSITORY = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPOSITORY / "tools"))
+from cpp_gameplay_owners_observation import split_gameplay_owners_sidecar  # 먼저 마지막 하위 owner 꼬리를 분리한다.
 from cpp_gameplay_observation import split_gameplay_sidecar  # 같은 응답의 읽기 전용 Gameplay 분리다.
 from cpp_lan_opponent import Peer, battle_ready  # noqa: E402
 
@@ -27,9 +28,10 @@ from cpp_lan_opponent import Peer, battle_ready  # noqa: E402
 class ScenePeer(Peer):
     """원본 봇의 MCP 장치를 빌리되 세 고유 참가자와 격리된 새 사용자 루트를 선택한다."""
 
-    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False, game_aux_owners=False, session_event=False, gameplay_globals=False):
+    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False, game_aux_owners=False, session_event=False, gameplay_globals=False, gameplay_owners=False):
         """성공 상태를 주입하지 않고 실제 프로그램 인수·설정만 준비해 실행한다."""
         self.role = ("host", "peer", "remote")[index]  # 이 실행만 소유한 관측/PID의 역할이다.
+        self.gameplay_owners = gameplay_owners  # 같은 요청 끝의 별도 하위 owner를 선택한다.
         self.gameplay_globals = gameplay_globals  # 같은 요청 끝의 Gameplay 원시 비트를 선택한다.
         self.client_globals = client_globals  # 같은 요청의 장기 지형/SP 관측을 명시 선택한다.
         self.game_aux = game_aux  # 같은 응답에 보조 전역이 포함된 검사 실행만 선택한다.
@@ -110,6 +112,13 @@ class ScenePeer(Peer):
         """현재 전체 50바이트 슬롯과 원래 보고·화면을 바꾸지 않고 저장한다."""
         self.observe(label)
         text = self.call("netstorm_session_with_globals" if self.client_globals else "netstorm_session_dump")["content"][0]["text"]  # 전역 선택 시 같은 요청의 실제 Session 뒤에만 전역이 온다.
+        text, owners_text = split_gameplay_owners_sidecar(text, self.gameplay_owners)
+        owners_record = None  # 실제 관측하지 않은 입력에는 새 자료를 만들지 않는다.
+        if owners_text is not None:
+            owners_data = owners_text.encode("utf8")  # 같은 응답에서 분리한 원래 BYTE다.
+            with (self.output / (label + ".gameplay-owners.tsv.gz")).open("xb") as target:
+                target.write(gzip.compress(owners_data, mtime=0))
+            owners_record = dict(sha256=hashlib.sha256(owners_data).hexdigest(), bytes=len(owners_data))
         text, gameplay_text = split_gameplay_sidecar(text, self.gameplay_globals)
         gameplay_record = None  # 관측하지 않은 이전 실행은 원문을 합성하지 않는다.
         if gameplay_text is not None:
@@ -145,7 +154,8 @@ class ScenePeer(Peer):
                     frame=next(row[1:] for row in lines if row[0] == "frame"),
                     random=next(row[1:] for row in lines if row[0] == "random"),
                     **({"clientGlobals": globals_record} if self.client_globals else {}),
-                    **({"gameplayGlobals": gameplay_record} if self.gameplay_globals else {}))
+                    **({"gameplayGlobals": gameplay_record} if self.gameplay_globals else {}),
+                    **({"gameplayOwners": owners_record} if self.gameplay_owners else {}))
 
 
 def choose_ports(count):
@@ -180,6 +190,7 @@ def main():
     parser.add_argument("--game", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--steady-seconds", type=float, default=0, help="로컬 로그인 뒤 자연 진행 대기(0~30초, 기본0)")
+    parser.add_argument("--gameplay-owners", action="store_true", help="같은 MCP 응답의 실제 Gameplay 하위 owner도 관측")
     parser.add_argument("--gameplay-globals", action="store_true", help="같은 MCP 응답 끝의 Gameplay 원시 비트도 관측")
     parser.add_argument("--client-globals", action="store_true", help="같은 MCP 요청에서 Session·장기 지형/SP를 함께 관측")
     parser.add_argument("--game-aux", action="store_true", help="같은 요청에서 실제 GameAux 필드도 함께 관측")
@@ -191,6 +202,8 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.steady_seconds <= 30:
         parser.error("자연 진행 대기는0~30초여야 합니다")
+    if args.gameplay_owners and not args.gameplay_globals:
+        parser.error("Gameplay 하위 owner에는 같은 요청의 Gameplay 관측이 필요합니다")
     if args.gameplay_globals and not args.client_globals:
         parser.error("Gameplay 관측에는 같은 요청의 Client 전역이 필요합니다")
     if args.game_aux and not args.client_globals:
@@ -213,7 +226,7 @@ def main():
     try:
         # 각 Client의 일반 메뉴와 원래 로비 경로를 순서대로 준비한다.
         for index in range(3):
-            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire, args.game_aux_owners, args.session_event, args.gameplay_globals)
+            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire, args.game_aux_owners, args.session_event, args.gameplay_globals, args.gameplay_owners)
             peers.append(peer)
             peer.prepare()
         # 실제로 수신한 세 이름이 각 로비 명단에 모두 있어야 Start를 누른다.
