@@ -3367,3 +3367,7 @@ elecpj/tests/fixtures/surface-spatial-cpp-20261215.tsv.gz.json text eol=lf
 # State 독립 관측의 빈 마지막 필드와 원문 해시를 보존한다.
 elecpj/tests/fixtures/local-state-cpp-20261215.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/local-state-cpp-20261215.tsv.json text eol=lf
+
+# 연결 Registry 독립 관측 원문과 메타데이터 해시를 보존한다.
+elecpj/tests/fixtures/connection-registry-cpp-20261215.tsv -text
+elecpj/tests/fixtures/connection-registry-cpp-20261215.tsv.json text eol=lf

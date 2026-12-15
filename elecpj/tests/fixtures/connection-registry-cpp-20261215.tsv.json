@@ -1,0 +1,18 @@
+{
+  "kind": "CPP ConnectionRegistry observer initial and explicit input; no game window or LAN scene",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "observations": 2,
+  "sha256": "8a3294868cfe942d7b8c272c415d4a40a49e0bc7d6434b1fc4fdc635b73a02b4",
+  "executableSha256": "d6a5d29e1999f2ea4f92951582d5ded8eabbedd6e9f7034ed4b4d1aa6376f822",
+  "sources": {
+    "cpppj/src/o/RawConnectionRegistry.h": "c22ca2fef12effec7146ba29fbab06dd7860b763ee90113fed89d7e932cf869d",
+    "cpppj/src/o/RawConnectionRegistry.cpp": "164e96e8d3ecf0acbcbb5dc04856eb697599f52537cb9320bf87b688008631a0",
+    "cpppj/src/o/RawPacketDispatch.h": "6c6b81e88add4136aacc36b3053b76824a5c2def6e182036344ee71fd4447d5b",
+    "cpppj/build/lib/Release/netstorm.lib": "f87ce0cce8a57200c9c57317ee9ee0bd2eb08a8c5fc344c6bfdb4ca827bbca59",
+    "elecpj/tools/lan-scene-oracle/observed-connection-registry.cpp": "f2a0cf5c5ba3c6179ea9d54ba06a0f0226f429718350e694c64364c257c68b1c",
+    "elecpj/tools/lan-scene-oracle/observed-connection-registry.h": "53cffe0c5b0f315aeaf941dad943d71fc631a738f47b732cded0bac02f5ceb20",
+    "elecpj/tools/observed-connection-registry-probe.cpp": "412db3e19d5b375dbafeab2de647f74c76f53f0e01f7332164f6d5cd9e180b40",
+    "elecpj/tools/observed-connection-registry-oracle/CMakeLists.txt": "285e3bfe0f78f3e6f79662bcc43c19edbade5e9068beb89b6cc44723b2e3abb5"
+  }
+}
