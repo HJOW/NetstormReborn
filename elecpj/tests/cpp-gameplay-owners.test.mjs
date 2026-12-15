@@ -55,3 +55,12 @@ test('Gameplay 하위 엄격 판독은 순서·폭·길이·문자열 손상을 
     for(const value of invalid) assert.throws(()=>parseCppGameplayOwners(value),/Gameplay 하위 관측/); // 변형한 행을 정렬/정규화해 맞추지 않는다.
     assert.throws(()=>dumpCppGameplayOwners({}),/실제 owner/);const g=new ClientGameplayGlobals();g.cursor.x=undefined;assert.throws(()=>dumpCppGameplayOwners(g),/실제 float/);
 });
+
+// 실제 미션 상태는 차단값을 boolean으로 쓸 수 있으나 정수 물리는 그대로 보존한다.
+test('커서 차단 boolean과 DWORD는 원래 비트로 관측한다',()=>{
+    const g=new ClientGameplayGlobals();
+    for(const [value,expected] of [[false,'0'],[true,'1'],[0xffffffff,'4294967295']]) { // 실제 미션과 명시 숫자 입력을 구별한다.
+        g.cursor.blocked=value;assert.equal(parseCppGameplayOwners(dumpCppGameplayOwners(g)).gameplayCursorDrop[12],expected);
+    }
+    g.cursor.blocked=null;assert.throws(()=>dumpCppGameplayOwners(g),/DWORD/u); // 없는 물리를 임의로 0으로 만들지 않는다.
+});

@@ -53,7 +53,7 @@ export function dumpCppGameplayOwners(g) { // 실제 소유자의 주소/배열�
     const rows=[['netstorm_gameplay_owners',1]]; // 게임 장면과 구별하는 관측 판번호다.
     rows.push(['gameplayPlayer',...[g.player.playerKnown,g.player.battleOwner,g.player.templateOwner,g.player.playerType,g.player.special,g.specialAuxiliary].map(word)]); // 현재 gameplayPlayer 순서다.
     rows.push(['gameplayPlayerFlags',...[Number(g.player.fortMode)].map(word)]); // 현재 gameplayPlayerFlags 순서다.
-    rows.push(['gameplayCursorDrop',...[d.lockDepth,d.legal,d.type,d.argument,d.direction,d.inputFlags,d.costFlags,d.preview,f32(d.x),f32(d.y),d.recording,d.battle,d.blocked,d.localPlayer,d.screenX,d.screenY,d.cursorWidth].map(word)]); // 현재 gameplayCursorDrop 순서다.
+    rows.push(['gameplayCursorDrop',...[d.lockDepth,d.legal,d.type,d.argument,d.direction,d.inputFlags,d.costFlags,d.preview,f32(d.x),f32(d.y),d.recording,d.battle,typeof d.blocked==='boolean'?Number(d.blocked):d.blocked,d.localPlayer,d.screenX,d.screenY,d.cursorWidth].map(word)]); // 현재 gameplayCursorDrop 순서다.
     rows.push(['gameplayCursorTokens',...[Number(d.legalGump!==0),Number(d.cursorGump!==0),Number(d.recorder!==0)].map(word)]); // 현재 gameplayCursorTokens 순서다.
     rows.push(['gameplayCursorLife',...[l.abstractType,l.directionArgument,l.previewCount,l.warningFont,l.costFont,l.costType,l.teleportBlocked,l.warningWidth,l.warningHeight,l.costTextWidth,l.costHeight,l.costHotspotX,l.costHotspotY,l.imageHeight,l.checkingValue(),g.cursorGlobals().snapToGrid().value,g.cursorGlobals().rotationMode().value].map(word)]); // 현재 gameplayCursorLife 순서다.
     rows.push(['gameplayCursorLifeFlags',...[Number(l.currentGump!==0),Number(l.costImage!==0),Number(l.checking!==null)].map(word)]); // 현재 gameplayCursorLifeFlags 순서다.
