@@ -85,7 +85,7 @@ test('PriestHalt: 원본 10.78 432행의 반환 코드·호출 순서·슬롯 50
         const state = new PriestHaltState();
         state.battle = input.battle !== 0;
         state.boss = input.boss !== 0;
-        if (shared) { const current = input.boss !== 0; state.boss = !current; state.sharedBoss = () => current; } // 반대 사본 대신 현재 owner를 읽는 같은 원본 입력이다.
+        if (shared) { const current = input.boss !== 0; state.boss = !current; state.sharedBoss = () => current; state.battle = !input.battle; state.sharedBattle = () => Boolean(input.battle); state.carrierType = state.nuggetCarrierType = 0; state.sharedCarrierType = () => 156; state.sharedNuggetCarrierType = () => 187; } // 반대 사본 대신 현재 owner를 읽는 같은 원본 입력이다.
         const hooks = {
             unpop: (sid, flags) => {
                 assert.ok(sid === PRIEST && flags === 0);

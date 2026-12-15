@@ -167,3 +167,18 @@ test('사제 도착: 현재 권한이 낡은 사본을 무시하고 선행 지�
     scene.terrain.regionAt = () => { current = false; return 127; };
     assert.equal(scene.arrival.arrival(PRIEST, 7, 8), 1000); assert.deepEqual(scene.events, [`A:${PRIEST},7,8`]);
 });
+
+// 초기 사본과 반대인 현재 로딩 DWORD/미션 플래그를 읽고 선행 지역 조회 뒤에도 갱신을 확인한다.
+test('사제 도착: 현재 로딩 깊이와 귀환 억제가 독립 사본과 효과 뒤 재진입을 제어한다', () => {
+    for (const key of ['loading', 'suppressNeutralReturn']) for (const hp of [50, 150, 200]) for (const blocked of [false, true]) { // 두 모드와 세 HP 분기를 같은 기존 값형 입력에 대조한다.
+        const expected = makeScene(), actual = makeScene(); // 실제 분기 기대값은 기존 값형 장면에서 얻는다.
+        expected.hp = actual.hp = hp; expected.state[key] = blocked; actual.state[key] = !blocked;
+        actual.state[key === 'loading' ? 'sharedLoadingDepth' : 'sharedSuppressNeutralReturn'] = () => key === 'loading' ? (blocked ? 0x80000000 : 0) : blocked;
+        assert.equal(actual.arrival.arrival(PRIEST, 7, 8), expected.arrival.arrival(PRIEST, 7, 8)); assert.deepEqual(actual.events, expected.events);
+    }
+    for (const key of ['sharedLoadingDepth', 'sharedSuppressNeutralReturn']) { // 첫 중립 검사 뒤 지역 효과가 현재 모드를 바꾼다.
+        const scene = makeScene(); let blocked = false; // 생성 후 바뀌는 장기 owner의 명시 입력이다.
+        scene.hp = 150; scene.state[key] = () => blocked; scene.terrain.regionAt = () => { blocked = true; return 127; };
+        assert.equal(scene.arrival.arrival(PRIEST, 7, 8), 1000); assert.deepEqual(scene.events, [`A:${PRIEST},7,8`]);
+    }
+});

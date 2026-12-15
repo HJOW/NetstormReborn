@@ -10,6 +10,8 @@ import { RawGeyserMined } from '../www/core/raw-geyser-mined.js';
 import { RawGunTarget } from '../www/core/raw-gun-target.js';
 import { currentForcePlacement } from '../www/core/raw-canon-placement.js';
 import { allowAlliedPickupNow, geyserTypeNow, nuggetTypeNow } from '../www/core/raw-carrier-arrival.js';
+import { priestHaltBattleNow, priestHaltCarrierTypeNow, priestHaltNuggetCarrierTypeNow } from '../www/core/raw-priest-halt.js';
+import { priestArrivalLoadingNow, priestArrivalSuppressedNow } from '../www/core/raw-priest-arrival.js';
 import { currentNuggetType } from '../www/core/raw-path-cleanup.js';
 import { createMissionFrameGateState } from '../www/core/raw-mission-frame-gate.js';
 import { RawMissionStart, createMissionStartState } from '../www/core/raw-mission-start.js';
@@ -197,5 +199,18 @@ test('Session 연결 활동 부분 실패: 도달한 필수 장치만 요구하�
     try {
         const body = o.state.connectionActivity; assert.throws(() => body.receive(4), /벽시각 미연결/); o.services.sound = { wallSeconds: () => 77.5 }; assert.throws(() => body.receive(4), /프레임 조회 미연결/); assert.equal(body.tables.wallSeconds[4], 0);
         o.services.connectionFrameNumber = () => 99; o.globals.missionPost = false; assert.throws(() => body.receive(4), /삭제 미연결/); assert.equal(body.tables.wallSeconds[4], 77); assert.equal(body.tables.frames[4], 99);
+    } finally { o.dispose(); }
+});
+
+// 실제 Session 생성 후 같은 현재 모드와 전체 DWORD TYPE만 변경하며 상태 재생성 없이 대조한다.
+test('Session 사제 이동: 현재 전투·로딩 깊이·미션 억제·두 TYPE를 계속 빌린다', () => {
+    const o = scene(); const state = o.state.motionState, aux = o.gameplayGlobals.gameAux(); // 독립 값형 사본과 현재 owner를 분리한다.
+    try {
+        for (const index of [0, 1, 2, 3]) { // 비영 로딩 DWORD와 BYTE 밖 TYPE도 좁히지 않는다.
+            o.core.ownerMode.battle = Boolean(index & 1); o.objectState.loadingDepth = index === 1 ? 0x80000000 : index === 2 ? 1 : 0; o.globals.missionPost = !(index & 1);
+            aux.rainWalkerType = 0x80000000 + index; aux.emptyCarrierType = 0xffffffff - index;
+            assert.equal(priestHaltBattleNow(state.halt), o.core.ownerMode.battle); assert.equal(priestArrivalLoadingNow(state.priest), Boolean(o.objectState.loadingDepth)); assert.equal(priestArrivalSuppressedNow(state.priest), o.globals.missionPost);
+            assert.equal(priestHaltCarrierTypeNow(state.halt), aux.rainWalkerType); assert.equal(priestHaltNuggetCarrierTypeNow(state.halt), aux.emptyCarrierType);
+        }
     } finally { o.dispose(); }
 });

@@ -16,10 +16,15 @@ const NEAR_LIMIT = 1;
 const OWNER = 34;
 
 // 사제 도착 처리가 읽는 전역을 원본 초기값으로 만든다. (2026-11-09 WB04-E162)
-export function createPriestArrivalState() { return { boss: true, loading: false, suppressNeutralReturn: false, sharedBoss: null }; }
+export function createPriestArrivalState() { return { boss: true, loading: false, suppressNeutralReturn: false, sharedBoss: null, sharedLoadingDepth: null, sharedSuppressNeutralReturn: null }; }
 
 // 각 원문 관문에서 현재 권한을 읽으며 독립 원본 입력은 값형 bool을 유지한다.
 export function priestArrivalBossNow(state) { return typeof state.sharedBoss === 'function' ? !!state.sharedBoss() : !!state.boss; }
+
+// 실제 로딩 깊이는 전체 DWORD의 비영 여부만 판단하고 중립 귀환 억제는 같은 현재 미션 플래그를 읽는다.
+export function priestArrivalLoadingNow(state) { return typeof state.sharedLoadingDepth === 'function' ? !!state.sharedLoadingDepth() : !!state.loading; }
+// 두 중립 판정 관문에서 같은 현재 미션 후처리 억제 플래그를 읽는다.
+export function priestArrivalSuppressedNow(state) { return typeof state.sharedSuppressNeutralReturn === 'function' ? !!state.sharedSuppressNeutralReturn() : !!state.suppressNeutralReturn; }
 
 // 원본 비정렬 raw 값을 지정 폭으로 읽는다(지정 필드 밖의 stale 바이트는 섞지 않는다). (2026-11-09 WB04-E162)
 function read(raw, offset, width) {
@@ -81,7 +86,7 @@ export class RawPriestArrival {
     #owner(sid) { return this.#pool.slot(sid)[OWNER]; }
 
     // 실제 loading 부터 검사하며 패치 wrapper 도 같은 세 입력(loading·중립 owner 0·억제)을 읽는다. (2026-11-09 WB04-E162)
-    #neutralEligible(sid) { return !this.#state.loading && this.#owner(sid) === 0 && !this.#state.suppressNeutralReturn; }
+    #neutralEligible(sid) { return !priestArrivalLoadingNow(this.#state) && this.#owner(sid) === 0 && !priestArrivalSuppressedNow(this.#state); }
 
     // 0046f950: 현재 지면이 없으면 sentinel 127 → Temple 0 이며 실제 섬 getter 를 재사용한다. (2026-11-09 WB04-E162)
     templeAt(x, y) {

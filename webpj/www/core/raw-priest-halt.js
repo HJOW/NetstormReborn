@@ -25,12 +25,23 @@ export class PriestHaltState {
     boss = true;
     // 현재 Client 권한 getter이며 독립 입력의 기존 bool과 구별한다.
     sharedBoss = null;
+    // 현재 전투 모드·두 운반체 TYPE를 독립 입력의 값형 필드와 구별해 빌린다.
+    sharedBattle = null;
+    sharedCarrierType = null;
+    sharedNuggetCarrierType = null;
     carrierType = 156;
     nuggetCarrierType = 187;
 }
 
 // 각 원문 관문에서 현재 권한을 읽으며 독립 원본 입력은 값형 bool을 유지한다.
 export function priestHaltBossNow(state) { return typeof state.sharedBoss === 'function' ? !!state.sharedBoss() : !!state.boss; }
+
+// 매 관문에서 현재 모드와 전체 TYPE DWORD를 읽으며 값형 원본 입력은 그대로 쓴다.
+export function priestHaltBattleNow(state) { return typeof state.sharedBattle === 'function' ? !!state.sharedBattle() : !!state.battle; }
+// finder 각 후보에서 현재 크리스탈 크랩 TYPE DWORD를 읽는다.
+export function priestHaltCarrierTypeNow(state) { return typeof state.sharedCarrierType === 'function' ? state.sharedCarrierType() : state.carrierType; }
+// 선행 포획 효과 뒤에도 현재 빈 운반체 TYPE DWORD를 다시 읽는다.
+export function priestHaltNuggetCarrierTypeNow(state) { return typeof state.sharedNuggetCarrierType === 'function' ? state.sharedNuggetCarrierType() : state.nuggetCarrierType; }
 
 // 비트 보존을 위해 정렬되지 않은 좌표를 단정도로 읽는다. (2026-11-08 WB04-E66)
 function floatAt(raw, offset) {
@@ -99,7 +110,7 @@ export class RawPriestHalt {
     // 실제 사제 가상 +38 이다. 지면 모드/저 HP 보정 다음 공통 Carrier Halt 로 위임한다. (2026-11-08 WB04-E66)
     halt(sid) {
         const initial = this.#position(sid);
-        if (this.#state.battle) {
+        if (priestHaltBattleNow(this.#state)) {
             const x = cell(initial[0], GROUND_BIAS);
             const y = cell(initial[1], GROUND_BIAS);
             const ground = (this.#spots[y * WORLD_CELLS + x] & GROUND) !== 0;
@@ -125,9 +136,9 @@ export class RawPriestHalt {
         // 기본 finder 의 0단계/버킷 순서와 buried 제외를 그대로 재사용한다.
         for (let candidate = finder.begin({ left: x, top: y, right: x, bottom: y }); candidate; candidate = finder.next()) {
             const type = this.#pool.slot(candidate)[TYPE_OFFSET];
-            if (candidate !== sid && type === this.#state.carrierType) {
+            if (candidate !== sid && type === priestHaltCarrierTypeNow(this.#state)) {
                 if (this.#hooks.carrierPickup(candidate) === CHANGED) return CHANGED;
-            } else if (candidate !== sid && type === this.#state.nuggetCarrierType) {
+            } else if (candidate !== sid && type === priestHaltNuggetCarrierTypeNow(this.#state)) {
                 if (this.#hooks.nuggetTransfer(candidate) === CHANGED) return CHANGED;
             }
         }

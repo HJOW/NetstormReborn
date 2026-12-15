@@ -174,6 +174,8 @@ export class RawCampaignSessionState {
         this.missionStart.shared = { denySalvage: g.denySalvage(), denyAscend: g.denyAscend(), allowAnyCapture: reference(aux, 'allowAnyCapture'), ordinaryGeysers: reference(aux, 'ordinaryGeysers') };
         this.motionState.carrier.sharedAllowAlliedPickup = () => aux.allowAnyCapture; this.motionState.carrier.sharedGeyserType = geyser; this.carrierState.sharedGeyserType = geyser; if (!nativeConstruction) this.constructionState.geyser.sharedGeyserType = geyser;
         this.motionState.halt.sharedBoss = this.motionState.priest.sharedBoss = this.motionState.cleanup.sharedBoss = this.motionState.carrier.sharedBoss = boss; // 운반체·사제 정지/도착·경로 정리가 같은 현재 Client 권한을 매 관문에서 읽는다.
+        this.motionState.halt.sharedBattle = () => core.ownerMode.battle; this.motionState.halt.sharedCarrierType = () => aux.rainWalkerType; this.motionState.halt.sharedNuggetCarrierType = () => aux.emptyCarrierType; // 같은 현재 전투·TYPE 전역을 생성 뒤에도 다시 읽는다.
+        this.motionState.priest.sharedLoadingDepth = () => o.objectState.loadingDepth; this.motionState.priest.sharedSuppressNeutralReturn = () => o.globals.missionPost; // 로딩 깊이와 미션 억제를 현재 owner에서 빌린다.
         this.carrierState.sharedBoss = boss; o.contentFinder.bindBoss(g.boss()); this.carrierState.sharedLoadingDepth = () => o.objectState.loadingDepth;
         o.priestState.carrier.sharedLoadingDepth = () => o.objectState.loadingDepth; o.priestState.carrier.sharedGeyserType = geyser;
         this.priestDamageState.sharedBoss = boss; this.damageablePostState.bindBoss(g.boss()); this.contentLifetimeState.currentBoss = boss;
