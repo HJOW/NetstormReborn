@@ -114,6 +114,8 @@ export class ClientProductionPanel {
         const node = this.node(), value = Math.fround(height - 80); if (node.baseHeight === value) return;
         node.baseHeight = node.height = value; this.#root.tree().push(this.#token); this.#root.attach(this.#token, 0, 0, this.#root.createState().collection.root, 0);
     }
+    // NSInfo가 같은 메뉴 수명에 속한 실제 글자·스크롤 장치를 빌린다.
+    borrowNsInfoParts() { if (!this.#parts.borrowNsInfoParts) throw new Error('NSInfo의 공유 메뉴 미연결'); return this.#parts.borrowNsInfoParts(); }
     // 같은 공유 메뉴·Chat을 보존하며 현재 실제 World 전용 어댑터를 Ready 시점에 연결한다.
     bindWorld(session, devices) { return this.#parts.bindWorld?.(session, devices) ?? false; }
     // 실제 사제 메뉴 열기 장치는 같은 패널 수명에 연결되어 있다.

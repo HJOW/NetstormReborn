@@ -112,7 +112,11 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
             clipboardRead: devices.chat.clipboardRead, clipboardWrite: devices.chat.clipboardWrite, setNodeHelp: devices.setNodeHelp }) : null;
     // 우클릭 빠른 도움말 팝업(원본 BaseHelp: 세로 메뉴 시작→제목→Help 항목→현재 루트에 부착)을 같은 메뉴 작성기로 만드는 장치이다. (2026-11-22 WB04-E1236)
     const helpMenu = { begin: (flags) => menu.beginVertical(flags), title: (value) => menu.title(value), entry: (value, command, topic) => menu.entry(value, command, topic, true, true, false), attach: (x, y, parent) => menu.attach({ x, y }, parent) };
-    return { helpMenu, gameMenu, get knowledge() { return knowledge; }, warnings, chat, bindWorld, worldBound: () => bound,
+    // NSInfo는 공유 메뉴와 같은 현재 글자·배경 장치만 메뉴 수명 동안 빌린다.
+    const nsInfoParts = Object.freeze({ scrolling: title, text, buffers, scroll, background, menu });
+    // 현재 메뉴가 열려 있을 때 같은 장치 묶음을 반환하고 종료 뒤 새 대여를 거부한다.
+    function borrowNsInfoParts() { if (closed) throw new Error('반납된 공유 메뉴의 NSInfo 장치'); return nsInfoParts; }
+    return { borrowNsInfoParts, helpMenu, gameMenu, get knowledge() { return knowledge; }, warnings, chat, bindWorld, worldBound: () => bound,
         // Player 메뉴의 정적 문자열 토큰 조회다. World 미연결이거나 정적 토큰이 아니면 undefined 다. (2026-12-10 WB04-E1875)
         playerStaticText: (token) => playerStatic?.(token),
         open: (item, point) => { requireWorld(); return about.open(item, point); },
