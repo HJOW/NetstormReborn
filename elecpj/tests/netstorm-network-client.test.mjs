@@ -448,3 +448,15 @@ test('동시 접속 옵션은 같은 Client bool에 비영을 반영하고 누�
         local.simulconnect().value=true;const read=data.readInt.bind(data);data.readInt=(key,current)=>key==='simulconnect'?{changed:false,value:current}:read(key,current);s.owner.interpretOptions();assert.equal(local.simulconnect().value,true);assert.equal(s.app._clientRandom.crt.state,random);assert.equal(s.view.listeners.size,0);
     }finally{await s.finish();}
 });
+
+// 설정 주소는 같은 Client 고정 배열에 쓰며 기존 꼬리와 누락 키를 보존한다.
+test('테스트 전투 주소 옵션은 실제 Client BYTE 저장소를 갱신한다',async(t)=>{
+    const s=scene(t),data=s.app._gameData,local=s.app._clientLocal,address=local.testBattleAddress(),random=s.app._clientRandom.crt.state;
+    try {
+        address.fill(0x7a);data.set('testBattleAddress','127.0.0.1');s.owner.interpretOptions();
+        assert.equal(local.testBattleAddress(),address);assert.deepEqual([...address.slice(0,10)],[49,50,55,46,48,46,48,46,49,0]);assert.equal(address[10],0x7a);
+        data.set('testBattleAddress','');s.owner.interpretOptions();assert.equal(address[0],0);assert.equal(address[1],50);
+        const read=data.configuration.get.bind(data.configuration);data.configuration.get=(key)=>key==='testBattleAddress'?null:read(key);
+        address[0]=81;s.owner.interpretOptions();assert.equal(address[0],81);assert.equal(s.app._clientRandom.crt.state,random);assert.equal(s.view.listeners.size,0);
+    } finally { await s.finish(); }
+});
