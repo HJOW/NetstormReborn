@@ -29,6 +29,8 @@ import { RootAddressCodec } from '../root/address-codec.js';
 import { openTechnicalHelp } from './technical-help.js';
 // 고정 사용자 기록의 Ctrl+F7 재생을 실제 Client 입력에 연결한다.
 import { createBuildReplayExtensions } from './build-replay-runtime.js';
+// 최초 UI 뒤 같은 Client의 장기 건설 기록기를 설치한다.
+import { createBuildRecordRuntime } from './build-record-runtime.js';
 
 // 글꼴 요청은 앱 주소의 fonts로만 간다. 메인 프로세스가 개발/배포판의 외장 fonts 폴더에 대응시킨다.
 const JAPANESE_FONT_FILE = 'data/fonts/NotoSansJP-VariableFont_wght.ttf';
@@ -49,7 +51,7 @@ export async function createLocalJapaneseGlyphRasterizer({ document }) {
 export function createElectronPlatform(host = electronHost(), { createUpscaler = null, report = reportGameError, readCrtClock = () => Math.trunc(performance.now()) } = {}) {
     if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
     if (typeof readCrtClock !== 'function') throw new TypeError('Electron CRT clock의 실제 동기 장치 필요');
-    const editor=createEditorExtensions(host),network=createNetworkClientExtensions(host),playerAddresses=new RootAddressCodec({ resolveLocalName: name => typeof host.localName === 'function' ? host.localName(name) : null }); // 이름 실패도 원문처럼 주소 없음이며 외부 DNS를 부르지 않는다.
+    const editor=createEditorExtensions(host),network=createNetworkClientExtensions(host),recording=createBuildRecordRuntime(host),playerAddresses=new RootAddressCodec({ resolveLocalName: name => typeof host.localName === 'function' ? host.localName(name) : null }); // 이름 실패도 원문처럼 주소 없음이며 외부 DNS를 부르지 않는다.
     // 현재 앱 수명의 출력 장치와 실제 표시 설정을 서로 빌린다. 웹 플랫폼에는 설치되지 않는다.
     let activeOutput = null, activeApp = null, activeDocument = null;
     const displayError = error => report('upscale-display', error, {}, '업스케일 화면 설정을 복구하지 못했습니다.');
@@ -76,6 +78,7 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
     const dispose=(app)=>{
         assertCanDispose(app);app._mods?.end('destroy');app._campaignWorld?.session().retireRecovery();network['client.shutdownDevices']?.(app);let failure; // MOD 종료 뒤 저장 세대를 닫고 Native 장치를 종료한다. 파일/장부 조회는 World 반납까지 유지한다.
         try{editor['client.dispose']?.(app);}catch(error){failure=error;}
+        try{recording.dispose(app);}catch(error){failure??=error;} // Client 진단 FILE도 같은 수명에서 반납한다.
         const pending=network['client.dispose']?.(app);
         if(failure){pending?.catch?.(error=>console.error('World 반납 실패 뒤 네트워크 최종 종료:',error));throw failure;} // 첫 동기 실패를 보존하면서 이미 시작한 OS 종료도 마친다.
         return pending;
@@ -120,5 +123,5 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
         const pending=awaitCallbacks(app);return pending?.then?pending.then(end):end();
     };
     // Renderer 단조 시각은 게임 정지/보정 시계와 독립이며 Node API를 노출하지 않는다.
-    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...display, ...createUpscaleMenuExtensions({ report, isForced: () => display['display.currentSize']().width > 1280 }), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...createBuildReplayExtensions(host), ...editor, ...network, 'client.crtClock': () => readCrtClock(), 'presentation.technicalHelpAvailable': () => true, 'presentation.technicalHelp': openTechnicalHelp, 'presentation.createOutput':createOutput, 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'network.parsePlayerAddress': (_app, address, port) => playerAddresses.parse(address, port), 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
+    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...display, ...createUpscaleMenuExtensions({ report, isForced: () => display['display.currentSize']().width > 1280 }), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...createBuildReplayExtensions(host), ...editor, ...network, 'client.ready': (app) => { const owner=network['client.ready']?.(app); recording.ready(app); return owner; }, 'client.crtClock': () => readCrtClock(), 'presentation.technicalHelpAvailable': () => true, 'presentation.technicalHelp': openTechnicalHelp, 'presentation.createOutput':createOutput, 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'network.parsePlayerAddress': (_app, address, port) => playerAddresses.parse(address, port), 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
 }
