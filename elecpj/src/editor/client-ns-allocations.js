@@ -22,7 +22,9 @@ export class ClientNsInfoAllocations {
   const root=this.#root,events=this.#events;let token=0;
   token=root.allocateDerived(node,(event,first,second)=>events.handle(kind,token,event,first,second),
    (current,flags)=>{const value=root.lifetime().deleteScalar(current,flags);if(flags&1)this.#owned.delete(current);return value;},
-   attach?(current,x,y,parent,mode)=>events.attach(kind,current,x,y,parent,mode):null);
+   attach?(current,x,y,parent,mode)=>events.attach(kind,current,x,y,parent,mode):null,
+   (current,event,first,second)=>{if(kind==='button')return this.#parts.stones.buttons().broadcast(current,event,first,second);},
+   current=>{if(kind==='button')return this.#parts.stones.buttons().idle(current);});
   try{root.bindDraw(token,(current,target,clip)=>events.draw(kind,current,target,clip));return token;}
   catch(error){try{root.discardUnregistered(token);}catch(cleanup){try{console.error('NSInfo 미등록 할당 반납 실패:',cleanup);}catch{/* 진단 실패도 최초 오류를 유지한다. */}}throw error;} // 반납 실패가 최초 출력 오류를 덮지 않는다.
  }

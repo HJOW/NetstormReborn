@@ -26,6 +26,17 @@ test('같은 크기의 루트·스크롤과 각 자식은 실제 등록표에 �
  assert.equal(root.createState().count,before+8);allocator.dispose();assert.equal(root.createState().count,before);allocator.dispose();
 });
 
+// 실제 프레임의 방송·idle은 특수 버튼만 공통 버튼 장치에 전달하고 기본 파생은 빈 처리를 한다.
+test('NSInfo 특수 버튼은 실제 프레임 통지와 idle을 공통 버튼 장치에 위임한다',(t)=>{
+ const {root,parts,events}=scene(t),calls=[];
+ parts.stones.buttons=()=>({broadcast:(...args)=>calls.push(['broadcast',...args]),idle:(...args)=>calls.push(['idle',...args])});
+ const allocator=new ClientNsInfoAllocations(root,parts,{handle:()=>0,attach:()=>{},draw:()=>{}});
+ const button=allocator.allocate(0xc8),player=allocator.allocate(0xbc);
+ for(const token of [button,player]){root.factory().construct(token,0,1,1,1);root.node(token).flags|=0x100;root.lifetime().setIdle(token,true);} // 실제 등록표의 통지·idle 관문을 연다.
+ try{root.broadcast(7,8,9);root.idle();assert.deepEqual(calls,[['broadcast',button,7,8,9],['idle',button]]);assert.deepEqual(events,[]);}
+ finally{allocator.dispose();}
+});
+
 // 부분 생성 중 예외는 다음 루트 문맥을 막지 않고 이미 예약한 물리를 반납한다.
 test('부분 생성 예외와 미등록 노드도 반납한다',(t)=>{
  const {root,allocator}=scene(t),before=root.createState().count;let first;
