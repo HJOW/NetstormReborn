@@ -3371,3 +3371,7 @@ elecpj/tests/fixtures/local-state-cpp-20261215.tsv.json text eol=lf
 # 연결 Registry 독립 관측 원문과 메타데이터 해시를 보존한다.
 elecpj/tests/fixtures/connection-registry-cpp-20261215.tsv -text
 elecpj/tests/fixtures/connection-registry-cpp-20261215.tsv.json text eol=lf
+
+# 표면 SID 목록·섬 독립 관측의 원문 해시와 메타데이터를 체크아웃 간에 보존한다.
+elecpj/tests/fixtures/surface-lists-cpp-20261215.tsv -text
+elecpj/tests/fixtures/surface-lists-cpp-20261215.tsv.json text eol=lf
