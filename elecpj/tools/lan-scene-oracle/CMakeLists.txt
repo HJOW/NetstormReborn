@@ -14,6 +14,10 @@ option(LAN_SCENE_RECORD_SP_ALLOCATION "최초 SP의 실제 현재 할당 입력�
 option(LAN_SCENE_RECORD_INCOME_ALLOCATION "원격 수입 패킷의 실제 최초 할당 입력을 기록" OFF)
 option(LAN_SCENE_RECORD_GAMEPLAY "같은 요청에서 Gameplay22필드·권한·배열의 실제 비트를 읽음" OFF)
 option(LAN_SCENE_RECORD_GAMEPLAY_OWNERS "같은 요청 끝에서 Gameplay 하위 owner를 읽음" OFF)
+option(LAN_SCENE_RECORD_SURFACE_TYPES "같은 요청 끝에서 표면 TYPE 원시 물리를 읽음" OFF)
+if(LAN_SCENE_RECORD_SURFACE_TYPES AND NOT LAN_SCENE_RECORD_GAMEPLAY_OWNERS)
+    message(FATAL_ERROR "표면 TYPE 관측에는 같은 요청의 Gameplay 하위 owner 관측이 필요합니다")
+endif()
 if(LAN_SCENE_RECORD_GAMEPLAY_OWNERS AND NOT LAN_SCENE_RECORD_GAMEPLAY)
     message(FATAL_ERROR "Gameplay 하위 owner 관측에는 같은 요청의 Gameplay 관측이 필요합니다")
 endif()
@@ -80,6 +84,14 @@ if(LAN_SCENE_RECORD_GAMEPLAY_OWNERS)
 #include "observed-gameplay-owners.h"]=])
     scene_replace_once([=[netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals())]=] [=[(netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals())+netstorm::observation::DumpObservedGameplayOwners(*client.GameplayGlobals()))]=])
 endif()
+if(LAN_SCENE_RECORD_SURFACE_TYPES)
+    # lazy 생성 없이 현재 표면만 읽고 같은 요청의 마지막에 별도 TYPE 표를 붙인다.
+    scene_replace_once([=[#include "observed-gameplay-owners.h"]=] [=[#include "observed-gameplay-owners.h"
+#include "observed-surface-types.h"
+#include "client/RawSurfaceWorld.h"
+#include <stdexcept>]=])
+    scene_replace_once([=[netstorm::observation::DumpObservedGameplayOwners(*client.GameplayGlobals())]=] [=[(netstorm::observation::DumpObservedGameplayOwners(*client.GameplayGlobals())+([&] { const auto& surface=client.SurfaceStorageIfInitialized(); if(!surface) throw std::runtime_error("실제 표면 TYPE 미초기화"); return netstorm::observation::DumpObservedSurfaceTypes(surface->types); }()))]=])
+endif()
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/McpServerScene.cpp" "${scene_protocol}")
 
 # 라이브러리의 원래 MCP 번역 단위 대신 관측 분배기만 링크하며 게임 본문은 수정하지 않는다.
@@ -95,6 +107,9 @@ if(LAN_SCENE_RECORD_GAMEPLAY)
 endif()
 if(LAN_SCENE_RECORD_GAMEPLAY_OWNERS)
     target_sources(lan_scene_oracle PRIVATE observed-gameplay-owners.cpp)
+endif()
+if(LAN_SCENE_RECORD_SURFACE_TYPES)
+    target_sources(lan_scene_oracle PRIVATE observed-surface-types.cpp)
 endif()
 target_compile_features(lan_scene_oracle PRIVATE cxx_std_20)
 target_compile_options(lan_scene_oracle PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/utf-8> $<$<COMPILE_LANGUAGE:CXX>:/bigobj>)

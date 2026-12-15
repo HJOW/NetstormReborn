@@ -50,6 +50,7 @@ class GameplayOwnersObservationTests(unittest.TestCase):
         peer = module.ScenePeer.__new__(module.ScenePeer)
         peer.client_globals = peer.game_aux = peer.game_aux_arrays = peer.game_aux_wire = peer.game_aux_owners = peer.session_event = peer.gameplay_globals = True
         peer.gameplay_owners = True  # 실제 생성자 대신 필요한 새 선택값도 명시한다.
+        peer.surface_types = False  # 기존 합성 봉투에는 TYPE 꼬리가 없다.
         peer.observe = lambda label: None
 
         def call(name):

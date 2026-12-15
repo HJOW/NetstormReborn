@@ -46,6 +46,7 @@ class GameplayObservationTests(unittest.TestCase):
         peer = module.ScenePeer.__new__(module.ScenePeer)
         peer.client_globals = peer.game_aux = peer.game_aux_arrays = peer.game_aux_wire = peer.game_aux_owners = peer.session_event = peer.gameplay_globals = True
         peer.gameplay_owners = False
+        peer.surface_types = False  # 생성자를 생략한 기존 입력에 새 관측을 만들지 않는다.
         peer.observe = lambda label: None
 
         def call(name):
