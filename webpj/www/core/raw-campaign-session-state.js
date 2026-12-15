@@ -138,6 +138,8 @@ export class RawCampaignSessionState {
     // 기반 owner의 동일 참조를 사용하며 Player/시계/SP를 초기화하지 않는다.
     constructor(owner) {
         this.#owner = owner;
+        // Native 내용물 수입은 같은 장기 커서·로컬 소유자·사건을 빌리며 지역 상태로 덮어쓰지 않는다.
+        if (owner.world.storage.usesNativeTransmissionDevices()) this.contentLifetimeState = owner.world.storage.contentState;
         if (owner.services.constructionGlobals) {
             const construction = owner.services.constructionGlobals;
             this.constructionState = construction.constructionState();
@@ -161,13 +163,13 @@ export class RawCampaignSessionState {
         this.manaArrivalState.currentRegularType = () => aux.regularProcessType; this.manaArrivalState.currentSharedRegularType = () => aux.sharedRegularProcessType;
         const camera = g.camera().snapshot(); // contentCamera는 분수 월드 비트를 원래 snapshot 주소에서 읽는 const 참조다.
         o.contentCamera = Object.freeze({ get 0() { return camera.data.getUint32(0, true); }, get 1() { return camera.data.getUint32(4, true); } });
-        o.rewardState.bindGameAux(aux); o.rewardState.share('halfHealthMode', core.ownerMode, 'battle'); o.rewardState.share('priestType', o.priestState.movement, 'priest');
+        o.rewardState.bindGameAux(aux); o.rewardState.share('halfHealthMode', core.ownerMode, 'battle'); o.rewardState.share('priestType', o.world.storage.usesNativeTransmissionDevices() ? aux : o.priestState.movement, o.world.storage.usesNativeTransmissionDevices() ? 'priestType' : 'priest');
         this.runeState.sharedRuneType = () => aux.runeType; this.ritualState.sharedRuneType = reference(aux, 'runeType'); this.runeState.sharedSuppressedDuration = () => o.globals.missionPost;
         this.runeState.sharedAltarType = () => aux.altarType; this.runeState.sharedDaisType = () => aux.daisType;
         this.damageablePostState.bindSilentSurfaceType(reference(aux, 'rainBlockerType'));
         this.contentLifetimeState.currentNuggetType = nugget; this.carrierTransferState.sharedNuggetType = nugget; borrowRead(this.geyserMinedState, 'nuggetType', nugget);
         this.motionState.carrier.sharedNuggetType = nugget; this.motionState.cleanup.sharedNuggetType = nugget; if (!nativeConstruction) this.constructionState.place.sharedNuggetType = nugget;
-        o.hp.bindCurrentTypes(core.types); o.hp.bindLoadedCosts(o.assets.loadedTypes);
+        if (!o.world.storage.usesNativeTransmissionDevices()) { o.hp.bindCurrentTypes(core.types); o.hp.bindLoadedCosts(o.assets.loadedTypes); } // 장기 Native 보상은 최초 TYPE·비용 결선을 유지한다.
         o.priestState.regen.patch.sharedChangedSample = g.patchDiagnostic(); o.priestState.regen.patch.sharedSample = g.patchSample(); this.motionState.search.sharedPolicySelector = g.patchDiagnostic(); o.priestState.regen.sharedPriestType = () => aux.priestType;
         this.missionStart.shared = { denySalvage: g.denySalvage(), denyAscend: g.denyAscend(), allowAnyCapture: reference(aux, 'allowAnyCapture'), ordinaryGeysers: reference(aux, 'ordinaryGeysers') };
         this.motionState.carrier.sharedAllowAlliedPickup = () => aux.allowAnyCapture; this.motionState.carrier.sharedGeyserType = geyser; this.carrierState.sharedGeyserType = geyser; if (!nativeConstruction) this.constructionState.geyser.sharedGeyserType = geyser;
@@ -239,7 +241,8 @@ export class RawCampaignSessionState {
         core.unpop.bindDiagnostics({ checking, types: core.types, assertion: assertion(o, 'Unpop', true) });
         core.pop.bindDiagnostics({ checking, types: core.types, metamap: () => storage.ownerMode.challenge, trace: (level, text) => storage.traceGraph(level, text), assertion: assertion(o, 'Pop', true), worldCells: () => g.worldCells().value });
         core.factory.bindDiagnostics({ types: core.types, assertion: assertion(o, 'Take/postTake', true), detail: (text) => storage.recordAssertionDetail(text), checking });
-        o.hp.bindHitPointDiagnostics(assertion(o, '보상 TYPE HP', true)); core.building.bindNotifyDiagnostics(checking, assertion(o, '지면 통지', true));
+        if (!storage.usesNativeTransmissionDevices()) o.hp.bindHitPointDiagnostics(assertion(o, '보상 TYPE HP', true)); // Native 진단에 짧은 Session 콜백을 설치하지 않는다.
+        core.building.bindNotifyDiagnostics(checking, assertion(o, '지면 통지', true));
         core.graph.bindDiagnostics({ checking, assertion: assertion(o, 'Graph 참조') }); if (!o.services.constructionGlobals) this.anchorState.graphAssertion = assertion(o, 'Graph SID 조회'); this.placement.anchor.graphAssertion = this.anchorState.graphAssertion;
         this.assetState.sharedAuthority = this.gunState.sharedAuthority = this.regularState.sharedAuthority = g.authority(); this.assetState.inBattle = true; this.assetState.localOwner = 1;
         this.#diagnosticsBound = true;

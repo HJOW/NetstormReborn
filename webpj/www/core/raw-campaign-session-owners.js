@@ -398,8 +398,9 @@ export class RawCampaignSessionOwners {
             this.randomGlobals = input.randomGlobals ?? { crt: new CrtRandom(0), game: new GameRandom(0), gameMode: 0 };
             this.random = this.randomGlobals.game; this.particleCrt = this.randomGlobals.crt;
             this.localSp = input.spGlobals ? null : new ScrambledSpStore(this.random, () => this.seed.reseed()); this.sp = input.spGlobals ? input.spGlobals.store() : this.localSp;
-            this.rewardState = new SquidRewardState();
-            this.hp = new SquidReward(this.core.pool, this.core.types, this.core.bookkeeping, this.rewardState, this.sp, {
+            const nativeReward = this.world.storage.usesNativeTransmissionDevices(); // Native 내용물·피해·보상은 같은 장기 HP와 지갑을 사용한다.
+            this.rewardState = nativeReward ? this.world.storage.rewardState : new SquidRewardState();
+            this.hp = nativeReward ? this.world.storage.reward : new SquidReward(this.core.pool, this.core.types, this.core.bookkeeping, this.rewardState, this.sp, {
                 virtualCount: (sid) => { if (typeof this.rewardCount !== 'function') throw new Error('Session의 실제 가상80 분배 미연결'); return this.rewardCount(sid); }, refreshSp: input.refreshSp,
             });
             this.alliances = this.playerRecords.alliances(); this.battleOptions = input.missionOptions ?? new Uint8Array(87);

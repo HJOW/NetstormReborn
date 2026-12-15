@@ -109,14 +109,15 @@ export class RawCampaignSessionContents {
         const o = this.#owner; const c = o.core; const g = o.gameplayGlobals; const s = o.state;
         if (this.#disposed || !this.#noticesReady || this.#lifetimeStarted) throw new Error('Session 내용물 수명의 초기화 전/반복 결선');
         this.#lifetimeStarted = true;
-        o.contentForms = new ContentFormHost(c.pool, c.types, (parent, form, reason) => { this.#live(); o.contentNotice.notice(parent, form, reason); }, {
+        const native = o.world.storage.usesNativeTransmissionDevices(); // Native 정렬의 최초 장기 콜백과 원격 수입 송신을 보존한다.
+        o.contentForms = native ? o.world.storage.contentForms : new ContentFormHost(c.pool, c.types, (parent, form, reason) => { this.#live(); o.contentNotice.notice(parent, form, reason); }, {
             transmit: o.services.dependencyTransmit, state: o.contentFormState,
             captured: (parent, previous) => { this.#live(); o.priestTakenNotice.notify(parent, previous); },
         });
         o.contentForms.bindCurrentTypes(c.types);
         const effects = { ...o.services.contentLifetime }; this.lifetimeEffects = effects;
         effects.cancelCursor = () => { this.#live(); if (!o.cursor) throw new Error('현재 ContentForm 커서 수명 미설치'); o.cursor.cancel(); };
-        s.contentLifetimeState.currentCursor = () => o.cursorDrop.preview;
+        if (!native) s.contentLifetimeState.currentCursor = () => o.cursorDrop.preview;
         if (!effects.localNotice) effects.localNotice = missing(3060);
         if (!effects.remoteNotice) effects.remoteNotice = (owner) => {
             this.#live(); if (owner >= o.services.battlePeers.length) throw new RangeError('너겟 수입 송신 Player 범위');
@@ -125,7 +126,7 @@ export class RawCampaignSessionContents {
         };
         // 세 누락은 실제 선택 위치까지 지연하며 같은 SquidReward가 지갑/SP를 맡는다.
         for (const key of ['wallet', 'addSp', 'sound']) if (!effects[key]) effects[key] = missing(3066);
-        s.contentLifetimeState.localOwner = o.playerState.battleOwner & 0xff; s.contentLifetimeState.notice = 0x020000b4;
+        if (!native) { s.contentLifetimeState.localOwner = o.playerState.battleOwner & 0xff; s.contentLifetimeState.notice = 0x020000b4; }
         const carrier = { ...o.services.carrierContent }; this.carrierEffects = carrier;
         carrier.center = (parent) => { this.#live(); return o.gunTarget.center(parent); };
         carrier.checkCarrier = (parent) => { this.#live(); startSelectionContentPreview(c.pool, parent, o.objectState.loadingDepth, (sid, event, payload) => { c.processes.addRegular(sid, event, payload); }, missing(3072)); };
@@ -181,6 +182,7 @@ export class RawCampaignSessionContents {
             checking: () => g.aiDebug().checking().value, inMetamapMode: () => c.ownerMode.challenge, boss: () => g.authority().boss,
         }, this.unpopHooks);
         o.world.bindContainedUnpop(o.containedUnpop);
+        if (!native) { // Native 정렬에는 짧은 Session 콜백을 설치하지 않는다.
         o.contentForms.bindPop((sid, flags) => c.factory.popForm(sid, flags)); o.contentForms.bindUnpop((sid) => c.factory.unpopForm(sid));
         o.contentForms.bindReattach((sid, parent, flags) => {
             this.#live(); const raw = c.pool.slot(sid); const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
@@ -189,6 +191,7 @@ export class RawCampaignSessionContents {
             for (const kind of ['depend', 'process', 'gump']) if (table === SQUID_FORM_VTABLES[kind]) { c.factory.attachForm(sid, parent, flags); return; }
             throw new Error('Content Regular의 현재 가상+50 미연결');
         });
+        }
         o.contained = new RawContainedCreate(c.pool, { containedType: () => o.contentFinder.containedType, bridgeType: () => o.world.storage.links.bridgeType }, o.contentForms.bindCreate(c.factory, { notifySurface: (sid) => c.building.notifySurface(sid) }));
         this.#lifetimeReady = true;
     }

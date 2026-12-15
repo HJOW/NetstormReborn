@@ -251,6 +251,10 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     callerChecked = true;
                 }
                 if (capture === 'e2303' && client.role === 'peer' && frame === 2145) assert.equal(app._campaignWorld.selected(), 15371); // 원래 선택 관측과 같은 골렘을 월드 입력으로 선택한다.
+                if (capture === 'e2303' && client.role === 'peer' && frame === 2130) { // 첫 다리가 자연 소멸하기 전의 실제 생성 경계에서만 검사한다.
+                    const bridge = app._campaignWorld.session().world().objects().find(value => value.sid === 15372); assert.ok(bridge, '원래 첫 다리');
+                    assert.deepEqual([bridge.object.type, bridge.object.owner, bridge.object.x, bridge.object.y], [82, 2, 114, 48]);
+                }
                 if (capture === 'e2303' && client.role === 'peer' && frame === 1999) { // 다리 생산 클릭 뒤 현재 미리보기의 실제 TYPE을 확인한다.
                     const session = app._campaignWorld.session(), preview = session.cursorDropSettings().preview; assert.ok(preview);
                     const raw = session.core().pool.slot(preview); assert.equal(raw[18] | (raw[19] << 8), 82);
@@ -273,16 +277,16 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 3543 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' || capture === 'e2303' ? 'peer' : 'remote', stopFrame }); // E2303은 두 번째 다리 생산 직전까지 첫 이동의 실제 시각·소켓 경계를 대조한다.
-            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 10608 : 4278);
+            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 6440 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' ? 'peer' : 'remote', stopFrame }); // E2303은 자연 수입 뒤 세 역할의 안정화 관측까지 실제 시각·소켓 경계를 대조한다.
+            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 20384 : 4278);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
             }
             assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 1]); assert.equal(clients[0].app._clientLocal.state().phase[0],14); assert.equal(clients[0].app._campaignWorld.connecting,false);
-            if (capture === 'e2286') for (const source of incomeReplays.values()) source.assertComplete(); // 빈 실제 관측은 호출 0을 요구하며 수입 발생으로 세지 않는다.
-            if (capture === 'e2303') assert.deepEqual([...incomeReplays.values()].map(source => source.progress()), [{ consumed: 0, remaining: 1 }, { consumed: 0, remaining: 0 }, { consumed: 0, remaining: 0 }]); // 수입 발생 전 접두와 전체 소비를 구별한다.
-            assert.equal(clients[capture === 'e2233' || capture === 'e2303' ? 1 : 2].app._gameClock.time().number,stopFrame+1);
+            if (capture === 'e2286' || capture === 'e2303') for (const source of incomeReplays.values()) source.assertComplete(); // 빈 관측은 호출0, 실제 수입 관측은 기록된 최초 할당1회를 모두 요구한다.
+            if (capture === 'e2303') assert.deepEqual([...incomeReplays.values()].map(source => source.progress()), [{ consumed: 1, remaining: 0 }, { consumed: 0, remaining: 0 }, { consumed: 0, remaining: 0 }]); // 호스트만 실제 수입 패킷의 최초 할당을 한 번 소비한다.
+            assert.equal(clients[capture === 'e2233' ? 1 : 2].app._gameClock.time().number,stopFrame+1);
             if (capture === 'e2233') assert.equal(clients[1].app._clientLocal.state().phase[0],10); // 옛 실행은 다음 Ready 입력 전까지의 증거만 유지한다.
             else for (const current of clients) { // 새 실행은 세 역할 모두 실제 완료하며 할당 입력도 완전 소비한다.
                 assert.equal(current.app._clientLocal.state().phase[0],14);assert.equal(current.app._campaignWorld.connecting,false);allocationReplays.get(current.client.role).assertComplete();
@@ -295,14 +299,13 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
             if (capture === 'e2252') { assert.equal(thunderChecked, true); assert.equal(deadlineChecks, (192 + plan.jobs.length) * 2); assert.deepEqual([...snapshots].sort(), ['host:begin','host:settled','peer:begin','peer:settled','remote:begin','remote:settled']); }
             if (capture === 'e2253') { assert.equal(callerChecked, true); assert.equal(thunderChecked, true); assert.equal(deadlineChecks, (192 + plan.jobs.length) * 2); assert.deepEqual([...snapshots].sort(), ['host:begin','host:settled','peer:begin','peer:settled','remote:begin','remote:settled']); }
             if (capture === 'e2254') assert.deepEqual([...snapshots].sort(), ['host:begin','host:settled','peer:begin','peer:settled','remote:begin','remote:settled']); // 같은 최초 할당을 포함한 여섯 전역 물리를 모두 비교한다.
-            if (capture === 'e2303') { // 세 시작 관측과 같은 신전이 세 실제 Client에서 완성된 상태를 확인한다.
-                assert.deepEqual([...snapshots].sort(), ['host:begin', 'peer:begin', 'remote:begin']);
+            if (capture === 'e2303') { // 수입 뒤 여섯 전체 관측과 같은 장기 소유자를 확인한다.
+                assert.deepEqual([...snapshots].sort(), ['host:begin', 'host:settled', 'peer:begin', 'peer:settled', 'remote:begin', 'remote:settled']);
                 assert.deepEqual(auxDifferences, []); assert.deepEqual(arrayDifferences, []); assert.deepEqual(wireDifferences, []); assert.deepEqual(ownerDifferences, []);
-                assert.equal(ownerObservations.length, 3);
-                const bridge = clients[1].app._campaignWorld.session().world().objects().find(value => value.sid === 15372); assert.ok(bridge, '원래 다리');
-                assert.deepEqual([bridge.object.type, bridge.object.owner, bridge.object.x, bridge.object.y], [82, 2, 114, 48]); // 실제 수집의 첫 다리 칸을 같은 SID와 좌표로 확인한다.
+                assert.equal(ownerObservations.length, 6);
                 for (const current of clients) { // 원래 수집의 같은 SID·소유자·TYPE과 완성 HP다.
                     const session = current.app._campaignWorld.session(), temple = session.world().objects().find(value => value.sid === 15369);
+                    assert.equal(session.sp(input.result.remoteIncome.owner), input.result.remoteIncome.afterSp); // 실제 자원 반납 뒤 소유자2의 SP1300을 세 Client에서 확인한다.
                     assert.ok(temple, current.client.role); assert.deepEqual([temple.object.type, temple.object.owner], [123, 2]);
                     const raw = session.core().pool.slot(temple.sid); assert.equal(new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getInt32(26, true), 5000);
                     const golem = session.world().objects().find(value => value.sid === 15371); assert.ok(golem, current.client.role + ' 골렘'); assert.deepEqual([golem.object.type, golem.object.owner], [133, 2]); // 같은 실제 골렘 SID·TYPE·소유자를 세 Client에서 확인한다.

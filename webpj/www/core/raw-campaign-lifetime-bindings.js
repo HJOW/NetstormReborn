@@ -6,8 +6,8 @@
 //   lifetime.contents() · lifetime.pool. 모듈 함수: bindPlayerContentNoticeGumps(registry, events, hooks) · makeCampaignDeletionEffects(effects, unitLost).
 // 구성: ContentFormLifetime(TYPE 6 의 실제 pre/Unpop/부모 알림/post/SID 반납)을 `forms`·`state`·`reward` 와 월드의 삭제기/Form 분배 훅으로 한 번 만들어 Form 분배기에 등록한다.
 //   세션이 해제되기 전에 World.clearProcesses 를 실행해야 하며(등록 콜백이 이 객체를 가리킨다) 새 보상/Player/공통 삭제 state 사본은 만들지 않는다.
-// **옮기지 않은 것:** cpppj 의 Native 장기 Storage 경로(`UsesNativeTransmissionDevices`, Client 수명이 이미 같은 본문을 등록한 경우)는 웹 `RawSurfaceStorage`에 대응 개념이 없다. 웹은 항상 독립(typed) 경로이며
-//   Client 장기 소유자(`ClientMain`)가 생길 때 같은 자리에 추가한다(4-D 구획 E). 이 모듈은 DOM 을 쓰지 않는다. 기준선 뒤 cpppj 변경(+9줄)은 Native 경로의 소유자 확인이라 웹 결과에 영향이 없다(3.6절 ①).
+// Native 장기 Storage에서는 이미 등록된 정렬·상태·보상의 정체성을 확인해 같은 ContentLifetime을 빌린다. 독립 typed 경로는 지역 본문을 등록한다.
+// 이 모듈은 DOM을 쓰지 않는다. Native 소유자 재사용은 원격 수입 송신과 Session 교체 뒤 장기 콜백을 보존한다(2026-12-15 E2323).
 // (2026-11-15 WB04-E521: 4-D C 구획 RawCampaignLifetimeBindings 이식)
 import { ContentFormLifetime } from './content-form-lifetime.js';
 import { SQUID_DELETION_EFFECT } from './squid-destroy-lifecycle.js';
@@ -81,8 +81,15 @@ export class RawCampaignLifetimeBindings {
         this.#core = core;
         this.#player = player;
         this.#fallbackParent = fallbackParent;
-        // 기존 Form 분배기의 타입 6 만 등록하며 다른 Host/감시/프로세스 경로를 덮어쓰지 않는다.
-        this.#contents = new ContentFormLifetime(core.pool, core.types, forms, core.destroy, state, effects, core.forms.hooks(), reward);
+        const storage = world.storage; // 같은 월드가 빌린 장기 Native 소유자를 확인한다.
+        if (storage.usesNativeTransmissionDevices()) {
+            if (forms !== storage.contentForms || state !== storage.contentState || reward !== storage.reward) throw new TypeError('Native Content의 같은 실제 정렬/상태/보상 owner 필요');
+            this.#contents = storage.contentLifetime;
+        } else {
+            // 독립 typed 경로만 지역 본문을 만든다.
+            this.#contents = new ContentFormLifetime(core.pool, core.types, forms, core.destroy, state, effects, core.forms.hooks(), reward);
+        }
+        // JS의 World별 분배기에는 같은 본문을 등록한다. Native 장기 분배기·장치는 교체하지 않는다.
         core.forms.bind(this.#contents);
     }
 

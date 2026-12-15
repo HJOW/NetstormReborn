@@ -88,7 +88,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session-state.js",
-      "sha256": "db9948b48557f58802768ab88e739ebf94a3583ffc6ba4fedf5b550635329d56"
+      "sha256": "610ab3fe982a4a13d1c167a2f13b668a58dc54baf08b8420629974ccc05436cd"
     },
     {
       "module": "webpj/www/core/raw-campaign-vortex.js",

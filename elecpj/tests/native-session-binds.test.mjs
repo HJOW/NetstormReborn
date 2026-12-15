@@ -69,6 +69,21 @@ function scene(queueCommand = undefined) {
     } catch (error) { o.dispose(); storage.dispose(); throw error; }
 }
 
+test('Native Session은 장기 Content 정렬·상태·수명을 교체하지 않고 빌린다', () => {
+    const s = scene(); // 원격 수입도 같은 장기 장치로 이어지는 실제 Session을 구성한다.
+    try {
+        assert.equal(s.o.contentForms, s.storage.contentForms);
+        assert.equal(s.o.state.contentLifetimeState, s.storage.contentState);
+        assert.equal(s.o.lifetime.contents(), s.storage.contentLifetime);
+        assert.equal(s.o.hp, s.storage.reward);
+        assert.equal(s.o.rewardState, s.storage.rewardState);
+        assert.equal(s.o.world.commonDeletion, s.storage.commonDeletion);
+        assert.equal(s.o.world.deletionState, s.storage.deletionState);
+        s.storage.contentState.notice = 0x020000b5;
+        assert.equal(s.o.state.contentLifetimeState.notice, 0x020000b5); // 기존 세션의 입력 소비자도 같은 현재 사건을 읽는다.
+    } finally { s.o.dispose(); s.storage.dispose(); }
+});
+
 test('Native 경로 writer와 방송은 같은 장기 버퍼를 사용한다', () => {
     const s = scene(), storage = s.storage, original = storage.serializeProcessForm, shared = storage.gameAux.squidTransmission.buffer;
     try {

@@ -163,6 +163,8 @@ export class RawSurfaceWorld {
     // Native 장기 대여 15종의 release 증빙과 pin 전파용 실제 묶음이다(CPP 순서 유지). typed 판본에는 만들지 않는다. (2026-12-09 WB04-E1833)
     #nativeUses = null;
     #nativeRuntimes = null;
+    // Native 공통 삭제의 파생 전달을 현재 World 수명 동안만 빌리고 명시 반납한다.
+    #deletionRuntime = null; #deletionUse = null;
     #legacyHost = null;
     #legacyReclaim = null;
     #host;
@@ -217,7 +219,7 @@ export class RawSurfaceWorld {
         this.#terrainType = terrain;
         this.#bookkeeping = storage.postPopState;
         const book = this.#bookkeeping;
-        this.#deletion = new SquidDeletionState();
+        this.#deletion = storage.usesNativeTransmissionDevices() ? storage.deletionState : new SquidDeletionState();
         this.#deletion.sharedLostX = auxBox(aux, 'lostX');
         this.#deletion.sharedLostY = auxBox(aux, 'lostY');
         this.#mode = { ...DEFAULT_BRIDGE_DECAY_MODE };
@@ -492,6 +494,7 @@ export class RawSurfaceWorld {
         if (this.#nativeUses) for (const use of this.#nativeUses) use?.release?.();
         this.#nativeUses = null;
         this.#nativeRuntimes = null;
+        this.#deletionUse?.release(); this.#deletionUse = null; this.#deletionRuntime = null;
         this.#containedUse?.release();
         this.#sessionContainedUnpop = null;
         this.#displayUse?.release();
@@ -634,7 +637,7 @@ export class RawSurfaceWorld {
         if (pin && binding && typeof binding.bindRuntimePin !== 'function') throw new TypeError('종속 Unpop 실제 Runtime pin 장치 미연결');
         this.#runtimePin = pin;
         // 자기 대여만 갱신하며 다른 World의 현재 장기 묶음을 재조회하거나 바꾸지 않는다.
-        for (const runtime of [this.#factoryRuntime, this.#displayRuntime, this.#popRuntime, this.#processRuntime]) if (runtime) runtime.pin = pin;
+        for (const runtime of [this.#factoryRuntime, this.#displayRuntime, this.#popRuntime, this.#processRuntime, this.#deletionRuntime]) if (runtime) runtime.pin = pin;
         // Native 장기 대여도 같은 실제 전체 Runtime 공개/반납을 따른다. (2026-12-09 WB04-E1833)
         for (const runtime of Object.values(this.#nativeRuntimes ?? {})) runtime.pin = pin;
         this.#legacyHost?.bindRuntimePin(pin); this.#postPop.bindRuntimePin(pin); binding?.bindRuntimePin?.(pin);
@@ -660,8 +663,15 @@ export class RawSurfaceWorld {
             if (!(pool.slot(id)[SLOT_STATE] & 1)) throw new Error('공통 삭제 실제 소비자 설치 전 객체가 존재합니다');
         }
         if (!reward || typeof selected !== 'function' || !hooks?.emit || !hooks.forward) throw new TypeError('공통 삭제의 실제 보상/선택/효과/파생 경계 누락');
-        const replacement = new SquidDestroyLifecycle(pool, this.#storage.types, this.#bookkeeping, this.#deletion, this.#baseDestroy, hooks, this.#graph, reward);
-        this.#common = replacement;
+        if (this.#storage.usesNativeTransmissionDevices()) {
+            const storage = this.#storage; // 같은 장기 보상·현재 로컬 소유자·전체 선택 DWORD를 사용하는 본문을 빌린다.
+            if (reward !== storage.reward) throw new TypeError('Native 공통 삭제의 같은 장기 HP/보상 계약');
+            this.#deletionRuntime = { hooks: { ...hooks, selectedRaw: () => storage.currentProcessSelection() }, pin: this.#runtimePin };
+            this.#deletionUse = storage.bindDeletionRuntime(this.#deletionRuntime);
+            this.#common = storage.commonDeletion;
+        } else {
+            this.#common = new SquidDestroyLifecycle(pool, this.#storage.types, this.#bookkeeping, this.#deletion, this.#baseDestroy, hooks, this.#graph, reward);
+        }
         this.#deletionSelected = selected;
         this.#deletionBound = true;
     }
