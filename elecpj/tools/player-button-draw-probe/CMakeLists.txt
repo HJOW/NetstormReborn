@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(player_button_draw_probe LANGUAGES CXX)
+add_executable(player-button-draw-probe probe.cpp "${REPO}/cpppj/src/client/HudPlayerButtonDraw.cpp")
+target_include_directories(player-button-draw-probe PRIVATE "${REPO}/cpppj/src")
+target_compile_features(player-button-draw-probe PRIVATE cxx_std_20)
+target_compile_options(player-button-draw-probe PRIVATE /utf-8)

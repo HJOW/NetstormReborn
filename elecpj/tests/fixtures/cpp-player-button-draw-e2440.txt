@@ -1,0 +1,29 @@
+0 bounds
+0 node
+0 read 6072612
+0 read 6072608
+0 background 0 0 10 10 65273856 5 4
+0 fill 2 2 8 8 3
+0 read 5509576
+0 type 6
+0 firstL 12
+1 bounds
+1 node
+1 read 6072612
+1 read 6072608
+1 background 11 9 2 0 65273856 5 4
+1 fill 13 11 0 -2 8
+1 read 5509576
+1 type 6
+1 firstL 12
+1 shape 12 5 7 5
+2 bounds
+2 node
+2 read 6072612
+2 read 6072608
+2 background 2147483647 0 2147483647 8 65273856 5 4
+2 fill -2147483647 2 2147483645 6 3
+2 read 5509576
+2 type 6
+2 firstL 12
+2 shape 12 4294967295 2147483647 4

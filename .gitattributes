@@ -3405,3 +3405,6 @@ elecpj/tools/battle-settings-probe/observed.tsv -text whitespace=-blank-at-eol,-
 elecpj/tests/fixtures/player-input-cpp-20261216/observed.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/player-input-cpp-20261216/observed.tsv.json text eol=lf
 elecpj/tools/player-input-probe/probe.cpp text eol=lf
+
+# C++ 참가자 버튼 출력 관측의 원본 바이트를 보존한다.
+elecpj/tests/fixtures/cpp-player-button-draw-e2440.txt -text
