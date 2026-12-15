@@ -38,9 +38,16 @@ test('연결 비교는 token 재번호를 허용하고 alias 변경과 미관측
     rows[4][2]=remap(rows[4][2]);
     for(let i=5;i<60;i+=1) rows[i][3]=remap(rows[i][3]); // 노드 목록도 같은 관계로 바꾼다.
     const changed=rows.map(row=>row.join('\t')).join('\n')+'\n',result=compareCppConnectionRegistry(snapshots[1],changed);
-    assert.equal(result.differences,0);assert.equal(result.unresolved.length,1);assert.equal(result.unresolved[0].kind,'buffer-content');
+    assert.equal(result.differences,0);assert.ok(result.unresolved.some(item=>item.kind==='buffer-content'));assert.ok(result.unresolved.some(item=>item.kind==='unregistered-connection'));
     const registry=new RawConnectionRegistry();applyConnectionRegistryInput(registry);const view=registry.cleanup();view.pending[2]=view.pending[1];
     assert.ok(compareCppConnectionRegistry(snapshots[1],dumpCppConnectionRegistry(registry)).differences>0);
     registry.node(view.pending[1]).delayQueue={}; // 소유 큐의 내부가 이 관측에 없음을 확인한다.
     assert.ok(compareCppConnectionRegistry(snapshots[1],dumpCppConnectionRegistry(registry)).unresolved.some(item=>item.kind==='delay-queue-content'));
+});
+
+// 양쪽에서 같은 미등록 노드라도 그 대상의 물리는 미관측으로 남긴다.
+test('미등록 노드는 별칭 일치만으로 물리 일치로 판정하지 않는다',()=>{
+    const result=compareCppConnectionRegistry(snapshots[1],snapshots[1]);
+    assert.equal(result.differences,0);
+    assert.ok(result.unresolved.some(item=>item.kind==='unregistered-connection'&&item.slot===25));
 });

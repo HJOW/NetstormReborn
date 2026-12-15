@@ -25,6 +25,7 @@ export function compareCppConnectionRegistry(leftText,rightText) {
     }
     const unresolved=[]; // 현재 공개 API로 buffer 소유 바이트는 관측하지 못한다.
     for(let i=0;i<22;i+=1) if(leftBuffers[i]!=='0'||rightBuffers[i]!=='0') unresolved.push({kind:'buffer-content',slot:i,left:leftBuffers[i],right:rightBuffers[i]});
+    for(let i=5;i<60;i+=1) if(left[i][4]==='1'||right[i][4]==='1') unresolved.push({kind:'unregistered-connection',slot:i-5,left:left[i][3],right:right[i][3]}); // 수명 물리를 더 이상 조회할 수 없는 현재 토큰이다.
     for(let i=5;i<60;i+=1) if(left[i][11]==='1'||right[i][11]==='1') unresolved.push({kind:'delay-queue-content',slot:i-5,left:left[i][3],right:right[i][3]}); // 실제 큐 바이트는 이 관측 범위에 없다.
     return {differences,examples,unresolved,connectionTokens:leftNodes.map((token,index)=>({left:token,right:rightNodes[index]})),bufferTokens:leftBuffers.map((token,index)=>({left:token,right:rightBuffers[index]}))};
 }
