@@ -9,6 +9,7 @@ import {parseCppCrtClockTable} from './cpp-crt-clock-table.mjs'; // CRT 반환�
 import {parseCppStateAllocationTable} from './cpp-state-allocation-table.mjs'; // 빈 State 할당 입력은 결과 이미지와 구분한다.
 import {parseCppStartupConfig} from './cpp-startup-config.mjs'; // 새 관측만 부팅 전 실제 입력을 독립 검증한다.
 import {parseCppClientGlobals} from './cpp-client-globals.mjs'; // 같은 요청의 장기 지형/SP는 Session 결과와 별도로 읽는다.
+import {parseCppLocalState} from './cpp-local-state.mjs'; // 같은 요청의 실제 상태 원문이다.
 import {parseCppSurfaceSpatial} from './cpp-surface-spatial.mjs'; // 같은 실제 요청의 전체 풀·해시다.
 import {parseCppSurfaceTypes} from './cpp-surface-types.mjs'; // 같은 실제 응답의 마지막 TYPE 표다.
 import {parseCppGameplayOwners} from './cpp-gameplay-owners.mjs'; // 같은 응답의 실제 하위 owner만 읽는다.
@@ -26,6 +27,7 @@ export function readCppLanSocketInput(folder){
     if(manifest.gameAuxOwners===true&&manifest.gameAuxWire!==true)throw new Error('C++ 별도 소유자의 송신 선언 누락');
     if(manifest.sessionEvent===true&&manifest.gameAuxOwners!==true)throw new Error('C++ Session 사건의 별도 소유자 선언 누락');
     if(manifest.gameplayGlobals===true&&manifest.clientGlobals!==true)throw new Error('C++ Gameplay의 같은 Client 전역 선언 누락');
+    if(manifest.localState===true&&manifest.surfaceSpatial!==true)throw new Error('C++ State의 같은 공간 선언 누락');
     if(manifest.surfaceSpatial===true&&manifest.surfaceTypes!==true)throw new Error('C++ 공간의 같은 TYPE 선언 누락');
     if(manifest.surfaceTypes===true&&manifest.gameplayOwners!==true)throw new Error('C++ TYPE의 같은 Gameplay 하위 owner 선언 누락');
     if(manifest.gameplayOwners===true&&manifest.gameplayGlobals!==true)throw new Error('C++ Gameplay 하위 owner의 같은 Gameplay 선언 누락');
@@ -53,9 +55,17 @@ export function readCppLanSocketInput(folder){
         if(Object.hasOwn(manifest.files,role+'.deadlines.tsv.gz')!==(manifest.deadlines===true))throw new Error('C++ 기한 관측 선언/원문 존재 불일치');
         let deadlines=null; // 실제 관측이 없는 옛 실행에 새 기한을 합성하지 않는다.
         if(manifest.deadlines===true){const raw=gunzipSync(read(role+'.deadlines.tsv.gz')),expected=manifest.raw[role]['deadlines.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ 기한 관측 원시 해시 불일치');deadlines=parseCppFrameDeadlines(raw.toString('utf8'),frameTable);}
-        let clientGlobals=null,gameplayGlobals=null,gameplayOwners=null,surfaceTypes=null,surfaceSpatial=null; // 옛 실행에 없는 전역을 다른 실행에서 가져오지 않는다.
+        let clientGlobals=null,gameplayGlobals=null,gameplayOwners=null,surfaceTypes=null,surfaceSpatial=null,localState=null; // 옛 실행에 없는 전역을 다른 실행에서 가져오지 않는다.
         // 두 Session 시점마다 실제 파일과 같은 응답에서 기록한 해시 선언을 함께 검증한다.
         for(const label of ['begin','settled']){
+            const localName=role+'.'+label+'.local-state.tsv.gz',localExpected=replay.result.clients.find(value=>value.role===role)[label].localState; // 같은 요청의 실제 State다.
+            if(Object.hasOwn(manifest.files,localName)!==(manifest.localState===true)||Boolean(localExpected)!==(manifest.localState===true))throw new Error('C++ State 선언/원문 존재 불일치');
+            let localRaw=Buffer.alloc(0); // 기존 수집에 State를 합성하지 않는다.
+            if(manifest.localState===true){
+                localRaw=gunzipSync(read(localName));
+                if(localRaw.length!==localExpected.bytes||replayInputHash(localRaw)!==localExpected.sha256)throw new Error('C++ State 원시 해시 불일치');
+                localState??={};localState[label]={text:localRaw.toString('utf8'),data:parseCppLocalState(localRaw.toString('utf8'))};
+            }
             const spatialName=role+'.'+label+'.surface-spatial.tsv.gz',spatialExpected=replay.result.clients.find(value=>value.role===role)[label].surfaceSpatial; // 같은 요청 끝의 실제 공간 물리다.
             if(Object.hasOwn(manifest.files,spatialName)!==(manifest.surfaceSpatial===true)||Boolean(spatialExpected)!==(manifest.surfaceSpatial===true))throw new Error('C++ 공간 선언/원문 존재 불일치');
             let spatialRaw=Buffer.alloc(0); // 이전 수집에는 공간 관측을 합성하지 않는다.
@@ -95,13 +105,13 @@ export function readCppLanSocketInput(folder){
                 const raw=gunzipSync(read(name)); // 압축 파일 해시와 원문 해시를 모두 검사한다.
                 if(raw.length!==expected.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ Client 전역 원시 해시 불일치');
                 const request=manifest.clientGlobalsRequests?.[role]?.[label]; // 패커가 원래 MCP 응답과 대조한 결합 해시다.
-                if(!Number.isSafeInteger(request?.requestId)||request.requestId<1||replayInputHash(Buffer.concat([Buffer.from(client.snapshots[label].text,'utf8'),raw,gameplayRaw,gameplayOwnersRaw,surfaceRaw,spatialRaw]))!==request.sha256)throw new Error('C++ Client 전역의 동일 MCP 응답 불일치');
+                if(!Number.isSafeInteger(request?.requestId)||request.requestId<1||replayInputHash(Buffer.concat([Buffer.from(client.snapshots[label].text,'utf8'),raw,gameplayRaw,gameplayOwnersRaw,surfaceRaw,spatialRaw,localRaw]))!==request.sha256)throw new Error('C++ Client 전역의 동일 MCP 응답 불일치');
                 const data=parseCppClientGlobals(raw.toString('utf8'));if(Object.hasOwn(data,'gameAux')!==(manifest.gameAux===true)||Object.hasOwn(data,'missionSettings')!==(manifest.gameAuxArrays===true)||Object.hasOwn(data,'transmissionBuffer')!==(manifest.gameAuxWire===true)||Object.hasOwn(data,'ownerValues')!==(manifest.gameAuxOwners===true))throw new Error('C++ GameAux 선언/원문 존재 불일치'); // 같은 실제 요청의 판번호를 선언과 함께 검증한다.
                 if(Object.hasOwn(data,'sessionEvent')!==(manifest.sessionEvent===true))throw new Error('C++ Session 사건 선언/원문 존재 불일치');
                 clientGlobals??={};clientGlobals[label]={text:raw.toString('utf8'),data};
             }
         }
-        return{...client,crtClock,stateAllocation,spAllocation,incomeAllocation,deadlines,clientGlobals,gameplayGlobals,gameplayOwners,surfaceTypes,surfaceSpatial,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
+        return{...client,crtClock,stateAllocation,spAllocation,incomeAllocation,deadlines,clientGlobals,gameplayGlobals,gameplayOwners,surfaceTypes,surfaceSpatial,localState,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
     });
     return{...replay,clients};
 }
