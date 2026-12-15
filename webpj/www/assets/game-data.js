@@ -15,7 +15,7 @@
 import { Config, ConfigRegistry, asciiLower, configParseLong, sectionRange } from './config.js';
 import { GameFiles } from './game-files.js';
 import { PRODUCT_CREDITS_OBJECT, PRODUCT_MAJOR_VERSION, PRODUCT_MINOR_VERSION, PRODUCT_VERSION_VALUE, productCreditsText, productTellBody } from './product.js';
-import { decodeOriginalText } from './text-encoding.js';
+import { decodeOriginalText, encodeOriginalText } from './text-encoding.js';
 
 // 데이터 폴더 기준 TAFF 아카이브 경로이다. (2026-10-28 WB02-D)
 export const ARCHIVE_PATH = 'netstorm.tarc';
@@ -220,6 +220,23 @@ export class GameData {
         const text = this.configuration.get(key);
         if (text === null || text === undefined || text === current) return { changed: false, value: current };
         return { changed: true, value: text };
+    }
+
+    // 원본 ReadStringBytes는 키가 없거나 첫 NUL까지 같으면 쓰지 않는다. 다르면 처음부터 NUL까지 실제 대상에 쓰며 범위 실패 이전의 부분 쓰기는 보존한다.
+    readStringBytes(key, destination) {
+        const text = this.configuration.get(key); if (text === null || text === undefined) return false;
+        if (!(destination instanceof Uint8Array)) throw new TypeError('설정 문자열의 실제 BYTE 대상 누락');
+        const bytes = encodeOriginalText(text);
+        for (let index = 0; ; index += 1) { // 원문 strcmp처럼 첫 다른 BYTE 또는 NUL에서 비교를 멈춘다.
+            const incoming = index < bytes.length ? bytes[index] : 0;
+            if (index >= destination.length) throw new RangeError('설정 문자열 비교의 실제 대상 물리 부족');
+            if (destination[index] !== incoming) break; if (incoming === 0) return false;
+        }
+        for (let index = 0; ; index += 1) { // 원문 strcpy처럼 범위 오류 전의 실제 접두 쓰기를 되돌리지 않는다.
+            const incoming = index < bytes.length ? bytes[index] : 0;
+            if (index >= destination.length) throw new RangeError('설정 문자열 복사의 실제 대상 물리 부족');
+            destination[index] = incoming; if (incoming === 0) return true;
+        }
     }
 
     // 원본 IntEquals(00441470): 지역 변수 초기값 0 에서 ReadInt 가 값을 바꿨고 그 값이 expected 면 참이다. 그래서 expected 가 0 이면 항상 거짓이다(원본 그대로). (2026-11-10 WB04-E268)

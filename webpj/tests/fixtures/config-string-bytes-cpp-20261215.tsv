@@ -1,0 +1,6 @@
+missing	0	65	0	77	88	99
+equal	0	65	0	77	88	99
+replace	1	65	66	0	88	99
+cp1252	1	128	0	0	88	99
+short-compare	range	65	66	67
+short-copy	range	65	66	67

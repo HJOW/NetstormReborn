@@ -3378,3 +3378,7 @@ elecpj/tests/fixtures/surface-lists-cpp-20261215.tsv.json text eol=lf
 
 # 실제 세 참가자의 같은 응답과 입력 파일 원문 해시를 모든 체크아웃에서 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2374/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+
+# 독립 설정 BYTE 관측의 원문과 메타데이터 개행을 보존한다.
+webpj/tests/fixtures/config-string-bytes-cpp-20261215.tsv -text
+webpj/tests/fixtures/config-string-bytes-cpp-20261215.tsv.json text eol=lf

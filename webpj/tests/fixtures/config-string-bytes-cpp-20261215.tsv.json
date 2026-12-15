@@ -1,0 +1,13 @@
+{
+  "kind": "C++ ConfigInterface ReadStringBytes; no game window",
+  "host": "HJOW-Athlon",
+  "sha256": "f57efaf6fce2a240ca7e58653fc0c1017018c6cb87281c61e60b2db6654d8350",
+  "executableSha256": "a3815b03f99fdb454240795143cff8764080ecf2ccd72a003bf027bf2f72806d",
+  "sources": {
+    "cpppj/src/o/ConfigInterface.cpp": "5568a0f09e0e4dbdefc641f78e6c0a74ff2bb4b8365bcc49ab6cdd9633951fb9",
+    "cpppj/src/o/ConfigInterface.h": "ffeb09375b9d6091681a32304deae92595fcbf7fa1605ab265f0b7976f86b952",
+    "cpppj/build/lib/Release/netstorm.lib": "f87ce0cce8a57200c9c57317ee9ee0bd2eb08a8c5fc344c6bfdb4ca827bbca59",
+    "webpj/tools/config-bytes-probe.cpp": "1c9c81b5d86ae63c9603a0d2b4949fe2a300e44c34c683c0e1e694de5366991e",
+    "webpj/tools/config-bytes-oracle/CMakeLists.txt": "5d9ad414bb0025d6798e5997a579ce18b6070184ad65795dcabf5e96a270773d"
+  }
+}
