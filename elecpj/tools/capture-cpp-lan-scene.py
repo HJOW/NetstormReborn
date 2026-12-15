@@ -20,6 +20,7 @@ import time  # 실제 저장 주기가 지나도록 기다릴 때 OS 경과만 �
 # 검증된 공통 MCP 입출력·종료/실패 수집만 재사용하며 기존 도구는 수정하지 않는다.
 REPOSITORY = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPOSITORY / "tools"))
+from cpp_surface_lists_observation import split_surface_lists_sidecar  # 마지막 목록 관측부터 분리한다.
 from cpp_connection_registry_observation import split_connection_registry_sidecar  # 마지막 연결 관측부터 분리한다.
 from cpp_local_state_observation import split_local_state_sidecar  # 마지막 State 원문부터 분리한다.
 from cpp_surface_spatial_observation import split_surface_spatial_sidecar  # 같은 응답의 마지막 공간 꼬리를 먼저 떼어낸다.
@@ -32,9 +33,10 @@ from cpp_lan_opponent import Peer, battle_ready  # noqa: E402
 class ScenePeer(Peer):
     """원본 봇의 MCP 장치를 빌리되 세 고유 참가자와 격리된 새 사용자 루트를 선택한다."""
 
-    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False, game_aux_owners=False, session_event=False, gameplay_globals=False, gameplay_owners=False, surface_types=False, surface_spatial=False, local_state=False, connection_registry=False):
+    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False, game_aux_owners=False, session_event=False, gameplay_globals=False, gameplay_owners=False, surface_types=False, surface_spatial=False, local_state=False, connection_registry=False, surface_lists=False):
         """성공 상태를 주입하지 않고 실제 프로그램 인수·설정만 준비해 실행한다."""
         self.role = ("host", "peer", "remote")[index]  # 이 실행만 소유한 관측/PID의 역할이다.
+        self.surface_lists = surface_lists  # 같은 요청의 표면 목록 원문을 선택한다.
         self.connection_registry = connection_registry  # 같은 요청의 Registry 원문을 선택한다.
         self.local_state = local_state  # 같은 요청의 State 원문을 명시한다.
         self.surface_spatial = surface_spatial  # 같은 요청 끝의 전체 공간 물리를 선택한다.
@@ -120,6 +122,14 @@ class ScenePeer(Peer):
         """현재 전체 50바이트 슬롯과 원래 보고·화면을 바꾸지 않고 저장한다."""
         self.observe(label)
         text = self.call("netstorm_session_with_globals" if self.client_globals else "netstorm_session_dump")["content"][0]["text"]  # 전역 선택 시 같은 요청의 실제 Session 뒤에만 전역이 온다.
+        lists_enabled = getattr(self, "surface_lists", False)  # 이전 수집 시험은 기본 OFF다.
+        text, lists_text = split_surface_lists_sidecar(text, lists_enabled)
+        lists_record = None  # 관측하지 않은 이전 실행의 목록을 만들지 않는다.
+        if lists_text is not None:
+            lists_data = lists_text.encode("utf8")
+            with (self.output / (label + ".surface-lists.tsv.gz")).open("xb") as target:
+                target.write(gzip.compress(lists_data, mtime=0))
+            lists_record = dict(sha256=hashlib.sha256(lists_data).hexdigest(), bytes=len(lists_data))
         registry_enabled = getattr(self, "connection_registry", False)  # 이전 collector 시험에서는 기본 OFF다.
         text, registry_text = split_connection_registry_sidecar(text, registry_enabled)
         registry_record = None  # 실제로 관측하지 않은 원문은 만들지 않는다.
@@ -200,7 +210,8 @@ class ScenePeer(Peer):
                     **({"surfaceTypes": surface_record} if self.surface_types else {}),
                     **({"surfaceSpatial": spatial_record} if self.surface_spatial else {}),
                     **({"localState": local_record} if local_state_enabled else {}),
-                    **({"connectionRegistry": registry_record} if registry_enabled else {}))
+                    **({"connectionRegistry": registry_record} if registry_enabled else {}),
+                    **({"surfaceLists": lists_record} if lists_enabled else {}))
 
 
 def choose_ports(count):
@@ -235,6 +246,7 @@ def main():
     parser.add_argument("--game", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--steady-seconds", type=float, default=0, help="로컬 로그인 뒤 자연 진행 대기(0~30초, 기본0)")
+    parser.add_argument("--surface-lists", action="store_true", help="같은 MCP 응답의 SID 목록·섬 원문도 관측")
     parser.add_argument("--connection-registry", action="store_true", help="같은 MCP 응답의 연결 Registry도 관측")
     parser.add_argument("--local-state", action="store_true", help="같은 MCP 응답의 State와 연결 활동도 관측")
     parser.add_argument("--surface-spatial", action="store_true", help="같은 MCP 응답의 실제 공간 물리도 관측")
@@ -251,6 +263,8 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.steady_seconds <= 30:
         parser.error("자연 진행 대기는0~30초여야 합니다")
+    if args.surface_lists and not args.connection_registry:
+        parser.error("표면 목록에는 같은 요청의 연결 Registry가 필요합니다")
     if args.connection_registry and not args.local_state:
         parser.error("연결 Registry에는 같은 요청의 State가 필요합니다")
     if args.local_state and not args.surface_spatial:
@@ -283,7 +297,7 @@ def main():
     try:
         # 각 Client의 일반 메뉴와 원래 로비 경로를 순서대로 준비한다.
         for index in range(3):
-            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire, args.game_aux_owners, args.session_event, args.gameplay_globals, args.gameplay_owners, args.surface_types, args.surface_spatial, args.local_state, args.connection_registry)
+            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire, args.game_aux_owners, args.session_event, args.gameplay_globals, args.gameplay_owners, args.surface_types, args.surface_spatial, args.local_state, args.connection_registry, args.surface_lists)
             peers.append(peer)
             peer.prepare()
         # 실제로 수신한 세 이름이 각 로비 명단에 모두 있어야 Start를 누른다.

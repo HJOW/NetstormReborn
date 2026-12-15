@@ -10,6 +10,7 @@ import json
 import platform
 import re
 from pathlib import Path
+from cpp_surface_lists_observation import parse_surface_lists  # 같은 요청의 실제 표면 목록이다.
 from cpp_connection_registry_observation import parse_connection_registry  # 같은 응답의 실제 연결 Registry다.
 from cpp_local_state_observation import parse_local_state  # 같은 응답의 실제 State 원문이다.
 from cpp_surface_spatial_observation import parse_surface_spatial  # 같은 응답의 실제 공간 원문이다.
@@ -37,6 +38,7 @@ def main():
     parser.add_argument("--state-allocation", action="store_true", help="빈 State의 실제 현재 할당 입력도 같은 실행으로 보존")
     parser.add_argument("--sp-allocation", action="store_true", help="최초 SP 실제 할당 입력과 직후 물리도 같은 실행으로 보존")
     parser.add_argument("--income-allocation", action="store_true", help="원격 수입의 실제 최초 할당 입력을 같은 실행으로 보존")
+    parser.add_argument("--surface-lists", action="store_true", help="같은 응답의 SID 목록·섬 원문도 보존")
     parser.add_argument("--connection-registry", action="store_true", help="같은 응답의 연결 Registry 원문도 보존")
     parser.add_argument("--local-state", action="store_true", help="같은 응답의 State 원문도 보존")
     parser.add_argument("--surface-spatial", action="store_true", help="같은 응답의 표면 공간 원문도 보존")
@@ -53,6 +55,8 @@ def main():
     args = parser.parse_args()
     if args.state_allocation and not args.crt_clock:
         parser.error("State 할당 입력에는 같은 실행 CRT 관측이 필요합니다")
+    if args.surface_lists and not args.connection_registry:
+        parser.error("표면 목록에는 같은 요청의 연결 Registry가 필요합니다")
     if args.connection_registry and not args.local_state:
         parser.error("연결 Registry에는 같은 요청의 State가 필요합니다")
     if args.local_state and not args.surface_spatial:
@@ -103,6 +107,16 @@ def main():
                 if not data.startswith(f"netstorm_client_globals\t{6 if args.session_event else 5 if args.game_aux_owners else 4 if args.game_aux_wire else 3 if args.game_aux_arrays else 2 if args.game_aux else 1}\n".encode("ascii")):
                     parser.error("실제 Client 전역의 GameAux 판번호 불일치")
                 files[f"{role}.{label}.globals.tsv.gz"] = packed
+            expected_lists = next(row for row in result["clients"] if row["role"] == role)[label].get("surfaceLists")  # 같은 응답의 목록이다.
+            if bool(expected_lists) != args.surface_lists or (root / f"{label}.surface-lists.tsv.gz").exists() != args.surface_lists:
+                parser.error("표면 목록 선언/원문 존재 불일치")
+            if args.surface_lists:
+                packed = (root / f"{label}.surface-lists.tsv.gz").read_bytes()
+                data = gzip.decompress(packed)
+                parse_surface_lists(data.decode("utf8"))
+                if len(data) != expected_lists["bytes"] or digest(data) != expected_lists["sha256"]:
+                    parser.error("표면 목록 원시 해시 불일치")
+                files[f"{role}.{label}.surface-lists.tsv.gz"] = packed
             expected_registry = next(row for row in result["clients"] if row["role"] == role)[label].get("connectionRegistry")  # 같은 응답의 Registry다.
             if bool(expected_registry) != args.connection_registry or (root / f"{label}.connection-registry.tsv.gz").exists() != args.connection_registry:
                 parser.error("연결 Registry 선언/원문 존재 불일치")
@@ -196,6 +210,8 @@ def main():
                     combined += gzip.decompress(files[f"{role}.{label}.local-state.tsv.gz"])  # 같은 응답의 마지막 State다.
                 if args.connection_registry:
                     combined += gzip.decompress(files[f"{role}.{label}.connection-registry.tsv.gz"])  # 마지막 Registry 원문이다.
+                if args.surface_lists:
+                    combined += gzip.decompress(files[f"{role}.{label}.surface-lists.tsv.gz"])  # 같은 응답의 마지막 목록 원문이다.
                 if request["result"]["content"][0]["text"].encode("utf8") != combined:
                     parser.error("Session/Client 전역이 같은 실제 MCP 응답이 아닙니다")
                 global_requests[role][label] = {"requestId": request["request"]["id"], "sha256": digest(combined)}
@@ -244,6 +260,10 @@ def main():
         manifest["spAllocation"] = True  # 관측하지 않은 실행에는 선언하지 않는다.
     if args.income_allocation:
         manifest["incomeAllocation"] = True  # 세 역할의 실제 기록이 모두 있을 때만 선언한다.
+    if args.surface_lists:
+        manifest["surfaceLists"] = True  # 여섯 원문과 같은 응답을 검증했다.
+        for item in ["elecpj/tools/lan-scene-oracle/observed-surface-lists.cpp", "elecpj/tools/lan-scene-oracle/observed-surface-lists.h", "elecpj/tools/cpp_surface_lists_observation.py", "elecpj/tools/cpp-surface-lists.mjs", "cpppj/src/o/RawStateSidLists.h", "cpppj/src/o/RawIslandRuntime.h"]:  # 실제 관측 및 파서의 출처다.
+            sources[item] = digest((REPOSITORY / item).read_bytes())
     if args.connection_registry:
         manifest["connectionRegistry"] = True  # 모든 같은 요청의 원문/관계를 검증했다.
         for item in ["elecpj/tools/lan-scene-oracle/observed-connection-registry.cpp", "elecpj/tools/lan-scene-oracle/observed-connection-registry.h", "elecpj/tools/cpp_connection_registry_observation.py", "elecpj/tools/cpp-connection-registry.mjs", "cpppj/src/o/RawConnectionRegistry.h"]:  # 관측과 parser의 실제 출처다.
