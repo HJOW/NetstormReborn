@@ -2149,11 +2149,18 @@ export class Netstorm {
         return Number.parseInt(String(stored), 10) | 0;
     }
 
+    // 같은 Client의 최초 점 명령과 Chat manager를 자산/설정 준비 뒤 한 번만 설치한다.
+    _ensureClientChatInitialized() {
+        if (this._clientChatInitialized) return;
+        if (!this._gameData || !this._clientChatManager || !this._clientDotCommands || !this._clientCoreData || !this._clientSubscriber) throw new Error('Chat 최초 Client/설정 수명 누락');
+        const client = this._campaignChatClient(); initializeClientIssueCommands(client); initializeClientChatManager(client); this._clientChatInitialized = true;
+    }
+
     // 미션 채팅 창의 제출·수신·옵션 장치 묶음이다(원본 `UberGump::MakeChatContext`). 제출은 원본 파이프라인(대상 해석→점 명령 분배→say→패킷)을 쓰고, 단독 미션은 로컬 서버(9)를 거쳐 41h 수신으로 돌아와 로그에 나온다. (2026-11-22 WB04-E1172)
     _campaignChatDevices(production, getUi) {
         const client = this._campaignChatClient(), surface = this._surfaceStorage;
         // Client 수명에 한 번만 점 명령 네 개와 chat manager 를 초기화한다.
-        if (!this._clientChatInitialized) { initializeClientIssueCommands(client); initializeClientChatManager(client); this._clientChatInitialized = true; }
+        this._ensureClientChatInitialized();
         const byteString = (text) => Array.from(displayTextCodec.encode(text), (byte) => String.fromCharCode(byte)).join('');
         const nameText = () => { const bytes = this._clientSubscriber.handle(), end = bytes.indexOf(0); return String.fromCharCode(...bytes.subarray(0, end < 0 ? bytes.length : end)); };
         const nameBytes = () => Uint8Array.from([...nameText()].map((letter) => letter.charCodeAt(0) & 0xff).concat(0));
@@ -2818,6 +2825,7 @@ export class Netstorm {
             this._syncClientOwnerColorOptions(); this._syncClientCursorOptions(); this._syncClientMonitorOptions(); this._syncClientMainMenuOptions();
             if (!this._clientGump) this._initializeClientGump();
             if (!this._clientGuide) this._initializeClientGuide();
+            this._ensureClientChatInitialized(); // 원본 map mode는 메뉴/World 첫 프레임 전에 같은 장기 Chat 소유자를 구성한다.
             // 자산·같은 Player/Core·현재 UI가 준비된 Client만 호스트의 장기 전송에 공개한다.
             this.platform.extensions.invoke('client.ready', () => {}, this);
             await this.options.prepare(this);
