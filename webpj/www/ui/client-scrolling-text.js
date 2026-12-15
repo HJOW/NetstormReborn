@@ -44,6 +44,8 @@ export class ClientScrollingText {
     fitHeight(token) { this.#body.fitHeight(token); }
     // 현재 다중 줄 표시기의 원본 스크롤 요청을 전달한다.
     requestScroll(token, position) { this.#body.requestScroll(token, position); }
+    // 실제 다중 줄 버퍼의 줄바꿈 여부를 원본과 같은 값으로 바꾼다.
+    setWrap(token, value) { this.#widgets.setWrap(token, value); }
     // 현재 Slider 표시 여부를 원본 가상 부착으로 적용한다.
     setSlider(token, enabled) { this.#widgets.setSlider(token, enabled ? 1 : 0); }
     // 로그 본문 전체를 바이트 문자열로 바꾼다(원본 `ReplaceText`, 점 명령 `.clear` 가 빈 문자열로 비운다). (2026-11-22 WB04-E1172)

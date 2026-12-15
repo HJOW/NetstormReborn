@@ -597,6 +597,9 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         const scrollWidgetState = new ScrollingTextGumpWidgetState(); Object.assign(scrollWidgetState, { changeEvent: 0x02000036, stepEvent: 0x0200002e });
         const multi = new ClientScrollingText(gump, app._resources.fonts, bufferText, buffers, scroll, bufferMarkup, scrollWidgetState, (number) => { app._campaignCursor = number; });
         const multiToken = multi.allocate(); multi.construct(multiToken, 160, 60, 0, 241); gump.attach(multiToken, 600, 300); multi.style(multiToken, 'A~[I92.3]B\n');
+        // 실제 다중 줄 자식의 버퍼에서 원문 줄바꿈 비트를 바꾸고 기존 텍스트·수명을 유지한다.
+        const multiBuffer = buffers.binding(gump.node(multiToken).buffer); multi.setWrap(multiToken, 0); assert.equal(multiBuffer.state.noWrap, 1);
+        multi.setWrap(multiToken, 5); assert.equal(multiBuffer.state.noWrap, 0);
         const multiPixels = new Uint8Array(logicalWidth * logicalHeight).fill(255); gump.draw(multiToken, draw, new GumpPixelTarget(multiPixels, logicalWidth, logicalHeight, draw));
         assert.ok(multiPixels.some((value) => value !== 255)); multi.setSlider(multiToken, true);
         const sliderNode = gump.node(gump.node(multiToken).slider), scrollPixels = new Uint8Array(logicalWidth * logicalHeight).fill(255), scrollTarget = new GumpPixelTarget(scrollPixels, logicalWidth, logicalHeight, draw);
