@@ -1434,6 +1434,8 @@ export class Netstorm {
             return this._clientInputQueue;
         } }, services);
         services.assets.queueCommand = services.developerQueue;
+        // 기록 레이블은 선택된 호스트의 같은 Client 파일에만 쓴다.
+        services.developerRecordLabel = (name) => this.platform.extensions.invoke('developer.recordLabel', () => { throw new Error('개발자 addLabel의 실제 기록 파일 미연결'); }, this, name);
         // 건설17의 검증된 CPP x64 할당 입력을 Session에 명시한다. 원본 공통 입자 상수로 일반화하지 않는다.
         services.particlePaletteInput = CLIENT_PARTICLE_PALETTE_INPUT;
         // 객체 소멸 통지는 같은 Client의 현재 Gump 등록 ID에 전달한다.
@@ -1815,7 +1817,9 @@ export class Netstorm {
         const session = world.session(), cursor = session.cursor(); gump.setFormHost(session.gumpFormHost());
         const client = { getRenderer: () => this._clientRenderer, fonts: () => this._resources.fonts,
             translate: (text) => this._resources.translate(text), poll: (code) => this._clientInputPoll.poll(code),
-            getCursor: () => ({ set: (number) => { this._campaignCursor = number >>> 0; this._applyCursor(); } }) };
+            getCursor: () => ({ set: (number) => { this._campaignCursor = number >>> 0; this._applyCursor(); } }),
+            // 실제 기록을 선택한 때만 현재 호스트의 동일 Client 장치를 빌린다.
+            recordDeveloperBuildPlacement: (...args) => this.platform.extensions.invoke('cursor.recordDeveloperBuildPlacement', () => { throw new Error('커서의 실제 건설 기록 장치 미연결'); }, this, ...args) };
         const node = (token) => { const current = gump.node(token); if (!current) throw new Error('미션 커서의 실제 Gump 토큰 누락'); return current; };
         const controls = { pickGump: (point) => gump.events().pickTopLevel(point),
             dispatchGump: (token, ...args) => gump.events().dispatch(token, ...args), gumpParentSid: (token) => node(token).object,
@@ -2491,9 +2495,12 @@ export class Netstorm {
             // 원본 ESC: 선택을 먼저 정리하고 조각을 들고 있으면(커서 잠금 0) 취소, 아니면 가로 게임 메뉴막대를 열거나 닫는다. (2026-11-20 WB04-E1084)
             else if (cursorCancel && !release && !this._mainMenu?.dialog && world.session().cursorDropSettings().lockDepth !== 0) { world.resetSelection(); this._toggleCampaignGameMenu(); }
             else if ((code === MISSION_F4 || code === MISSION_F5 || code === MISSION_F6 || selectionKey || productionKey || cursorCancel || code === InputCode.rightButton) && !release && !this._mainMenu?.dialog) {
-                const picked = user.event(event);
-                if (code === InputCode.rightButton && picked) {
-                    const ui = this._campaignProduction?.ui; if (ui && !ui.openPriest(picked, event) && !ui.openFactory(picked, event)) ui.openObject(picked, event);
+                if (code === MISSION_F6 && this.platform.extensions.invoke('input.buildRecordKey', () => false, this, event)) { /* 선택된 호스트만 Ctrl+F6을 소비한다. */ }
+                else {
+                    const picked = user.event(event);
+                    if (code === InputCode.rightButton && picked) {
+                        const ui = this._campaignProduction?.ui; if (ui && !ui.openPriest(picked, event) && !ui.openFactory(picked, event)) ui.openObject(picked, event);
+                    }
                 }
             }
             else if (code === 0x02000017 && !release && !this._mainMenu?.dialog) {

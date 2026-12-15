@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2414 — 전투 건설 기록 입력 연결.** Guide/Gump 뒤 Ctrl+F6과 현재 커서·레이블을 같은 Electron 기록기에 연결했다. Node26/22 Electron 각11/11·웹 각20/20·양쪽 lint/build·웹 관문12/12·Electron 대응표/경계 통과. 실제 1-1의 인위 권한·레이블과 키 시작/종료, Chromium 최초 실행을 확인했다. 메뉴 입력·자연 배치·LAN 전체 재생은 남았다. [근거](docs/elecpj-build-record-input-2414-20261216.md).
+
 **2026-12-16 E2413 — 웹 Node22 정기 전체 회귀.** 고정 소스 `0ea549fb3`, Node v22.23.3에서 7,397/7,397 통과, 실패·취소·skip·todo 0, 227,613.3388ms·종료0. 로그 `extracted/e2413-web22-full.log`. 회귀 전용 단위는 다른 주기에 넣지 않는다.
 
 **2026-12-16 E2412 — Electron Client 기록기 수명.** 실제 Client 준비·World 교체·종료에 기록기를 연결했다. Node26/22 연관 각16/16·Electron lint/build·대응표/경계·실제 메뉴 소유자 검사 통과. E2396 실제 재생은 recorder 가정 없이 Gameplay·host begin 청크를 지나 진행창 serial 868/312에서 실패했다. 입력·배치/레이블과 나머지 재생은 남았다. [근거](docs/elecpj-build-recorder-owner-2412-20261216.md).
@@ -191,14 +193,14 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1471 `c13ecf66b`(사제 이동 현재 모드·두 TYPE;1470 현재 권한·1468 운반체 도착·1467 현재 송신); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1471의 Session/Halt/Priest3행은 E2332 웹②·EL②로 반영했고 PathCleanup은 CP1470 base다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-15 E2320 뒤 정리 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. CP1468의 `RawCarrierArrival`·CP1470의 경로 정리·CP1471의 Session/사제 이동 세 행 base를 올려 판정 필요0행(① 자동5행만)이며 대응표 밖51파일은3.6절에 있다. |
 | Electron 대응표 | 228행: port120·adapt30·partial11·todo54·skip12·-1(E2195 저장 두 행 adapt 판정 뒤 변동 없음, 2026-12-15 E2320 뒤 정리에서 `port-map` 원천 일치 재확인). host는 adapt10·partial1·skip12·todo14(E2190 `FsrConstants` adapt·`GpuPresenter`는 안티앨리어싱 EL-6b가 남아 partial, E2183 `TechnicalHelp`·`TechnicalHelpClient` adapt), root57은 port45·adapt12로 완료. `port-map --check`는 원천과의 행 일치만 보므로 기능을 끝낸 단위가 해당 행의 status·메모를 직접 갱신한다(E2190이 E2123 뒤 누락을 교정). |
-| 번들·자료 | 웹 커밋 번들6,151,378바이트(E2404 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2404 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,350항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
+| 번들·자료 | 웹 커밋 번들6,151,826바이트(E2414 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2414 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,350항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2410 고정 소스 정기 | 3,619/3,619 | 1,485,719.278ms·실패/취소/skip/todo0·종료0. `extracted/e2410-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2410-electron-user-data` 격리. 비회귀 작업 2/3(E2411·E2412). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2408 정기, v26.13.0 | 7,397/7,397 | 195,099.0023ms·실패/취소/skip/todo0·종료0. `extracted/e2408-web26-full.log`·비회귀 작업 3/4(E2409·E2411·E2412). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2413 정기, v22.23.3 | 7,397/7,397 | 227,613.3388ms·실패/취소/skip/todo0·종료0. `extracted/e2413-web22-full.log`·비회귀 작업 0/8. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2410 고정 소스 정기 | 3,619/3,619 | 1,485,719.278ms·실패/취소/skip/todo0·종료0. `extracted/e2410-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2410-electron-user-data` 격리. 비회귀 작업 3/3(E2411·E2412·E2414), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2408 정기, v26.13.0 | 7,397/7,397 | 195,099.0023ms·실패/취소/skip/todo0·종료0. `extracted/e2408-web26-full.log`·비회귀 작업 4/4(E2409·E2411·E2412·E2414), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2413 정기, v22.23.3 | 7,397/7,397 | 227,613.3388ms·실패/취소/skip/todo0·종료0. `extracted/e2413-web22-full.log`·비회귀 작업 1/8(E2414). 회귀 전용 단위는 다른 주기에서도 제외. |
 | E2351 Linux 검증·Wayland 시작 수정 | Node16/16·Python7/7, 새 ZIP 실제 창3구성 통과 | Wayland·X11/공백 경로, 실제 이름공간 제한 후 권한 설정/Wayland 실행·저장·종료0, 아이콘 차이0. [근거](docs/elecpj-linux-verification-2351-20261215.md) |
 | E2323 원격 수입 같은 입력 재생(EL-9-01 완료) | Node26/22 각1/1·연관 각163/163 | 219,327.5982/276,100.2331ms. E2303 입력20,384작업·remote6440, 전체 Session6개·관측 전역 차이0, 수입 할당1회·세 Client SP1300. 양쪽 lint/build·웹 관문10건·대응표/경계 통과. [근거](docs/elecpj-native-content-income-2323-20261215.md) |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
