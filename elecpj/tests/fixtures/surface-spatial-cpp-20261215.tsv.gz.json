@@ -1,0 +1,17 @@
+{
+  "kind": "독립 C++ 풀/해시 명시 입력; 실제 LAN 수집 아님",
+  "rawBytes": 2703981,
+  "rawSha256": "6467b311f17106a0ddd4f758b9e566112b0b0d7ce5121d014d27b7cb188e3255",
+  "gzipBytes": 61305,
+  "gzipSha256": "b4459593315c3997248381bc8051ab0c101b51ce75caef92f3cecd087fcf8fe4",
+  "executableSha256": "d71855eaddfb76ca2725223ae3db50272205bb07ec3a50ee254d57eef53c6291",
+  "sources": {
+    "elecpj/tools/observed-surface-spatial-probe.cpp": "9862a2d4d577f6ac8be348176b333f26fa7e05e72e17f35c18132a092dc28825",
+    "elecpj/tools/lan-scene-oracle/observed-surface-spatial.cpp": "d270718ec2b36bdedd0d26ed7c91e9da2089d2a275a5ed767cce38e37b97bd37",
+    "elecpj/tools/lan-scene-oracle/observed-surface-spatial.h": "b58f0b8bdc530c14be9d51258daedab18e665c8c8925ff2ca29f69a95dcbe985",
+    "cpppj/src/o/SidPool.h": "8e61d3adc9492f9a413486c308755057e4a732c4352d5af977752248e419a049",
+    "cpppj/src/o/SquidHash.h": "91fa921e3a1e0799e6503d6bad0bb86dedab8a8304dbb3b8ed3beca278b1ab27"
+  },
+  "probeSeconds": 0.1299,
+  "pythonParseSeconds": 0.1578
+}
