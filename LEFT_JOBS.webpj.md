@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-15 E2381 — Electron 정기 전체 회귀.** 고정 소스 `6983fbb62`에서 3,596/3,596 통과, 실패·취소·skip·todo 0, 1,514,245.4771ms·종료0. `NETSTORM_USER_DATA=extracted/e2381-electron-user-data`로 격리했고 로그는 `extracted/e2381-electron-full.log`다. 실제 E2374 재생의 차이는 별도로 남았다.
+
 **2026-12-15 E2380 — 테스트 전투 주소 설정 연결.** Electron의 네트워크 설정 해석이 같은 Client 64BYTE 주소를 갱신한다. Node26/22 네트워크 각3·Native Join/자료 각4, Electron lint/build·대응표/경계 통과. 실제 재생의 다른 차이는 남았다. [근거](docs/elecpj-test-battle-address-2380-20261215.md).
 
 **2026-12-15 E2379 — 고정 BYTE 설정 문자열 읽기.** 누락·동일·NUL 복사·실패 전 부분 쓰기를 C++와 같이 보존한다. 독립 C++ 6행·웹 Node26/22 각6/6·Electron 각3/3, 양쪽 lint/build·대응표/경계·번들·체크아웃 원문 통과. 실제 접속 주소 전역 연결은 남았다. [근거](docs/webpj-config-string-bytes-2379-20261215.md).
@@ -130,7 +132,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2376 고정 소스 정기 | 3,595/3,595 | 1,537,472.4695ms·실패/취소/skip/todo0·종료0. `extracted/e2376-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2376-electron-user-data` 격리. 비회귀 작업 3/3(E2377·E2379·E2380), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2381 고정 소스 정기 | 3,596/3,596 | 1,514,245.4771ms·실패/취소/skip/todo0·종료0. `extracted/e2381-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2381-electron-user-data` 격리. 비회귀 작업 0/3. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2378 정기, v26.13.0 | 7,381/7,381 | 196,523.0686ms·실패/취소/skip/todo0·종료0. `extracted/e2378-web26-full.log`·비회귀 작업 2/4(E2379·E2380). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node22 E2369 정기, v22.23.5 | 7,379/7,379 | 216,538.4383ms·실패/취소/skip/todo0·종료0. `extracted/e2369-web22-full.log`·비회귀 작업 7/8(E2370·E2373·E2374·E2375·E2377·E2379·E2380). 회귀 전용 단위는 다른 주기에서도 제외. |
 | E2351 Linux 검증·Wayland 시작 수정 | Node16/16·Python7/7, 새 ZIP 실제 창3구성 통과 | Wayland·X11/공백 경로, 실제 이름공간 제한 후 권한 설정/Wayland 실행·저장·종료0, 아이콘 차이0. [근거](docs/elecpj-linux-verification-2351-20261215.md) |
