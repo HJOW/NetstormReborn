@@ -26,3 +26,14 @@ test('직접 설정과 모드 변경은 원문 반환 및 현재 위치를 사�
  trace.length=0; assert.equal(handleNativeBattleInfo(2,node,2,0,5,h),0); assert.equal(node.mode,5); assert.deepEqual(trace,['push','attach:2:7:4']);
  assert.throws(()=>handleNativeBattleInfo(2,node,-1,0,0,h),/DWORD 범위/u);
 });
+
+// 독립 C++ 입력 관측의 분기·반환·효과와 옵션 87BYTE를 비교한다.
+test('cpppj 전투 정보 입력 아홉 분기와 일치한다',async()=>{
+ const {readFile} = await import('node:fs/promises'); const lines=(await readFile(new URL('./fixtures/cpp-battle-input-e2464.tsv',import.meta.url),'utf8')).trim().split(/\r?\n/u);
+ const inputs=[[1,19,24],[1,19,1],[3,0,65538],[4,0,7],[5,0,7],[2,0,5],[4,0,8],[1,19,24],[1,19,27]]; assert.equal(lines.length,inputs.length);
+ for (const line of lines) { // 각각 별도 물리와 현재 장치를 사용한다.
+  const [id,result,trace,mode,options]=line.split('\t'), scenario=Number(id), state=setup();
+  if (scenario===6) state.node.changed=0; if (scenario===7) state.battle[0]=0;
+  assert.equal(handleNativeBattleInfo(2,state.node,...inputs[scenario],state.h),Number(result)); assert.equal(state.trace.join(';'),trace); assert.equal(state.node.mode,Number(mode)); assert.equal([...state.battle.subarray(0x59)].join(','),options);
+ }
+});

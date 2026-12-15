@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2464 — BattleInfo 입력 C++ 독립 대조.** 실제 cpppj 입력 9개에서 반환·호출 순서·옵션 87BYTE가 JavaScript와 일치했다. 다른 입력 경계와 실제 HUD/메뉴 결선은 남는다. 다음은 웹 Node26 및 Electron 정기 전체 회귀다. [근거](docs/elecpj-battle-input-probe-2464-20261216.md).
+
 **2026-12-16 E2463 — 관측기 경로 교정.** E2462에서 기존 동명 도구를 덮은 것을 복원하고 새 도구를 별도 경로로 분리했다. 분리 후 다시 빌드해 같은 관측 파일과 바이트 일치를 확인했다. 형식 교정으로 정기 주기에는 포함하지 않는다.
 
 **2026-12-16 E2462 — 전투 기본 설정 C++ 독립 대조.** 실제 cpppj 함수의 6가지 전투 종류·각 22쌍이 같은 JavaScript 입력 결과와 일치한다. BattleInfo 입력·옵션 변경 대조와 HUD 결선은 남는다. [근거](docs/elecpj-battle-settings-probe-2462-20261216.md).
@@ -111,9 +113,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2460 고정 소스 정기, v26.13.0 | 3,678/3,678 | 1,464,479.3661ms·실패/취소/skip/todo0·종료0. `extracted/e2460-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2460-electron-user-data` 격리, 소스 `a1a7923e3` 고정. 비회귀 작업 2/3(E2461·E2462). E2444 실패는 별도 기록하며 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2458 정기, v26.13.0 | 7,398/7,398 | 170,751.9937ms·실패/취소/skip/todo0·종료0. `extracted/e2458-web26-full.log`·사용자 자료 격리, 소스 `f3aed750b` 고정. 비회귀 작업 3/4(E2459·E2461·E2462). 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2456 정기, v22.23.3 | 7,398/7,398 | 216,567.8872ms·실패/취소/skip/todo0·종료0. `extracted/e2456-web22-full.log`·사용자 자료 격리, 소스 `a2758accf` 고정. 비회귀 작업 4/8(E2457·E2459·E2461·E2462). 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2460 고정 소스 정기, v26.13.0 | 3,678/3,678 | 1,464,479.3661ms·실패/취소/skip/todo0·종료0. `extracted/e2460-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2460-electron-user-data` 격리, 소스 `a1a7923e3` 고정. 비회귀 작업 3/3(E2461·E2462·E2464), 정기 차례. E2444 실패는 별도 기록하며 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2458 정기, v26.13.0 | 7,398/7,398 | 170,751.9937ms·실패/취소/skip/todo0·종료0. `extracted/e2458-web26-full.log`·사용자 자료 격리, 소스 `f3aed750b` 고정. 비회귀 작업 4/4(E2459·E2461·E2462·E2464), 정기 차례. 회귀 전용 단위는 다른 주기에서 제외. |
+| 웹 Node22 E2456 정기, v22.23.3 | 7,398/7,398 | 216,567.8872ms·실패/취소/skip/todo0·종료0. `extracted/e2456-web22-full.log`·사용자 자료 격리, 소스 `a2758accf` 고정. 비회귀 작업 5/8(E2457·E2459·E2461·E2462·E2464). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
