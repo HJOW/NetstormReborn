@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2452 — NSInfo HUD 선택 공장·수명.** 호스트 공장이 있으면 생산 뒤 같은 HUD에 자식을 만들고 재생성·종료·부분 실패에서 공유 메뉴보다 먼저 반납한다. 시험 공장으로 실제 HUD 수명을 검증했으며 Electron 실제 NSInfo 공장 등록과 입력·출력은 EL-9-46에 남는다. [근거](docs/webpj-ns-info-hud-extension-2452-20261216.md).
+
 **2026-12-16 E2451 — 웹 Node26 정기 전체 회귀 완료.** 고정 소스 `fb0a074fc`에서 7,398/7,398 통과, 실패·취소·skip·todo 0 및 종료 코드 0이다. 다음은 EL-9-46 실제 NSInfo HUD 결선이다. [근거](docs/webpj-node26-regression-2451-20261216.md).
 
 **2026-12-16 E2450 — 공유 돌 글꼴 측정 지연 초기화.** E2448이 메뉴 생성 때 추가로 요구한 측정 API를 실제 돌 버튼 측정 시점에만 요구하도록 고쳤다. 기존 초기화와 NSInfo 측정 양쪽을 검사했다. 다음은 웹 Node26 정기 전체 회귀다. [근거](docs/webpj-ns-stone-lazy-measure-2450-20261216.md).
@@ -82,14 +84,14 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1471 `c13ecf66b`(사제 이동 현재 모드·두 TYPE;1470 현재 권한·1468 운반체 도착·1467 현재 송신); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1471의 Session/Halt/Priest3행은 E2332 웹②·EL②로 반영했고 PathCleanup은 CP1470 base다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-16 E2425 뒤 정리 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. CP1468의 `RawCarrierArrival`·CP1470의 경로 정리·CP1471의 Session/사제 이동 세 행 base를 올려 판정 필요0행(① 자동5행만)이며 대응표 밖51파일은3.6절에 있다. |
 | Electron 대응표 | 228행: port120·adapt30·partial11·todo54·skip12·-1(E2195 저장 두 행 adapt 판정 뒤 변동 없음, 2026-12-16 E2425 뒤 정리에서 `port-map` 원천 일치 재확인). host는 adapt10·partial1·skip12·todo14(E2190 `FsrConstants` adapt·`GpuPresenter`는 안티앨리어싱 EL-6-08·09가 남아 partial, E2183 `TechnicalHelp`·`TechnicalHelpClient` adapt), root57은 port45·adapt12로 완료. `port-map --check`는 원천과의 행 일치만 보므로 기능을 끝낸 단위가 해당 행의 status·메모를 직접 갱신한다(E2190이 E2123 뒤 누락을 교정). E2421·E2423의 NSInfo 부품은 아직 시험에서만 호출되어 해당 행(`NativeNsInfoInput` 등)은 todo다. |
-| 번들·자료 | 웹 커밋 번들6,153,012바이트(E2450 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2450 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,350항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
+| 번들·자료 | 웹 커밋 번들6,153,727바이트(E2452 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2452 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,350항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2449 고정 소스 정기, v26.13.0 | 3,668/3,668 | 1,369,061.3203ms·실패/취소/skip/todo0·종료0. `extracted/e2449-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2449-electron-user-data` 격리, 소스 `750d45791` 고정. 비회귀 작업 1/3(E2450). E2444 실패는 별도 기록하며 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2451 정기, v26.13.0 | 7,398/7,398 | 171,067.9672ms·실패/취소/skip/todo0·종료0. `extracted/e2451-web26-full.log`·사용자 자료 격리, 소스 `fb0a074fc` 고정. 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2441 정기, v22.23.3 | 7,398/7,398 | 214,047.5668ms·실패/취소/skip/todo0·종료0. `extracted/e2441-web22-full.log`·사용자 자료 격리, 소스 `493967699` 고정. 비회귀 작업 5/8(E2442·E2446·E2447·E2448·E2450). 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2449 고정 소스 정기, v26.13.0 | 3,668/3,668 | 1,369,061.3203ms·실패/취소/skip/todo0·종료0. `extracted/e2449-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2449-electron-user-data` 격리, 소스 `750d45791` 고정. 비회귀 작업 2/3(E2450·E2452). E2444 실패는 별도 기록하며 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2451 정기, v26.13.0 | 7,398/7,398 | 171,067.9672ms·실패/취소/skip/todo0·종료0. `extracted/e2451-web26-full.log`·사용자 자료 격리, 소스 `fb0a074fc` 고정. 비회귀 작업 1/4(E2452). 회귀 전용 단위는 다른 주기에서 제외. |
+| 웹 Node22 E2441 정기, v22.23.3 | 7,398/7,398 | 214,047.5668ms·실패/취소/skip/todo0·종료0. `extracted/e2441-web22-full.log`·사용자 자료 격리, 소스 `493967699` 고정. 비회귀 작업 6/8(E2442·E2446·E2447·E2448·E2450·E2452). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 

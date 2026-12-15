@@ -53,7 +53,7 @@ export function cleanupNetstormStateWorld(app, reason, { saveFort, saveBattle } 
         killGumps: () => gump.lifetime().killExceptType(() => 11),
         cleanupGumps: () => {
             app._gameMenuButton?.destroy(); app._gameMenuButton = null;
-            app._campaignProduction?.ui?.close(); app._campaignProduction?.hud?.close();
+            app._campaignProduction?.knowledge?.dispose(); app._campaignProduction?.ui?.close(); app._campaignProduction?.hud?.close();
             gump.lifetime().cleanup(); gump.releaseFormHost(); app._campaignProduction = null;
         },
         replaceUber: () => {

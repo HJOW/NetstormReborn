@@ -1777,7 +1777,7 @@ export class Netstorm {
         // 원본 State 월드 정리는 0059a8ac(건물 숨김, F2·View 메뉴)을 0 으로 되돌린다. 되돌리지 않으면 미션에서 켠 건물 숨김이 다음 미션에도 남아 처음부터 건물이 숨겨졌다. (2026-11-22 WB04-E1230)
         if (this._clientGameplay) this._clientGameplay.hideBuildings().value = 0;
         this._gameMenuButton?.destroy(); this._gameMenuButton = null; this._releaseCampaignPause();
-        this._campaignProduction?.ui?.close(); this._campaignProduction?.hud?.close(); this._clientGump?.releaseFormHost(); this._campaignWorld?.dispose(); this._campaignWorld = null; this._campaignWorldMissionToken = 0; this._campaignUserInput = null; this._campaignProduction = null; this._campaignCursor = CURSOR_NORMAL;
+        this._campaignProduction?.knowledge?.dispose(); this._campaignProduction?.ui?.close(); this._campaignProduction?.hud?.close(); this._clientGump?.releaseFormHost(); this._campaignWorld?.dispose(); this._campaignWorld = null; this._campaignWorldMissionToken = 0; this._campaignUserInput = null; this._campaignProduction = null; this._campaignCursor = CURSOR_NORMAL;
     }
 
     // 로그인된 현재 World와 Guide의 실제 미션 Start를 같은 Client 수명에 준비한다.
@@ -1931,11 +1931,19 @@ export class Netstorm {
             createMinimap: () => minimap.create(),
             createProduction: () => {
                 // 재생성에서는 이미 삭제된 옛 자식의 호스트 장치를 반납하고 현재 생산 UI 별칭을 새 실제 조립물로 바꾼다.
-                ui?.close(); ui = createClientProductionAssembly(root, context, this._gameAssets, this._resources.fonts, screen, this._clientColorSort, this._clientProductionGlobals, production.panel, devices);
+                production.knowledge?.dispose(); production.knowledge = null; ui?.close(); ui = createClientProductionAssembly(root, context, this._gameAssets, this._resources.fonts, screen, this._clientColorSort, this._clientProductionGlobals, production.panel, devices);
                 const token = ui.construct(); production.ui = ui;
                 if (production.worldBound) ui.bindWorld(production.session); // 같은 살아 있는 World의 메뉴 장치만 다시 대여하며 새 World/Ready를 만들지 않는다.
                 return token;
             },
+            // 호스트가 제공할 때만 같은 생산 메뉴를 빌려 지식 자식을 만든다. 실패한 부분 소유자는 정리 뒤 원래 오류를 전달한다.
+            ...(this.platform.extensions.has('hud.createNsInfo') ? { createKnowledge: () => {
+                const owner = this.platform.extensions.invoke('hud.createNsInfo', () => null, this, root, ui, devices);
+                if (!owner || typeof owner.create !== 'function' || typeof owner.dispose !== 'function') throw new TypeError('NSInfo HUD의 실제 공장·수명 필요');
+                production.knowledge = owner;
+                try { const token = owner.create(); if (!Number.isInteger(token) || token <= 0 || token > 0xffffffff || !root.node(token)) throw new TypeError('NSInfo HUD의 실제 생성 토큰 필요'); return token; }
+                catch (error) { try { owner.dispose(); } catch (cleanup) { try { console.error('NSInfo 부분 생성 정리 실패:', cleanup); } catch { /* 진단 오류가 최초 실패를 덮지 않는다. */ } } production.knowledge = null; throw error; }
+            } } : {}),
             closePopups: () => this._closeCampaignPopups(), baseHandle: devices.baseHandle, invalidate: (rect, flags) => this._clientRenderer.invalidate(rect, flags),
             finishResize: () => { this._clientKencloud.worldRedraw().value = 1; this._campaignWorld?.resize(this._layout.logicalWidth, this._layout.logicalHeight); this._clientRenderer.invalidateAll(); this._displayDirty = true; } });
         production.hud = hud; production.minimap = minimap; hud.createForState(); production.ui = ui; return ui;
