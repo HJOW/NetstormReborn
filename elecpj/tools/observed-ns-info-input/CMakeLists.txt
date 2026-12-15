@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(ns_input_observer LANGUAGES CXX)
+add_executable(ns-input-probe probe.cpp "${REPO}/cpppj/src/client/NativeNsInfoInput.cpp")
+target_include_directories(ns-input-probe PRIVATE "${REPO}/cpppj/src")
+target_compile_features(ns-input-probe PRIVATE cxx_std_20)
+if(MSVC)
+  target_compile_options(ns-input-probe PRIVATE /utf-8)
+endif()

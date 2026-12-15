@@ -1,0 +1,13 @@
+menu	2449473793	2	ok:1	cmd:5515152;roster:2;participant:3;mouse;menu:3:12:-3	aaaaaaaaaaaaaaaaaaaaaaaa
+center	33554690	2	ok:1	cmd:5515152;cmd:5515148;roster:2;participant:3;center:1985229328	aaaaaaaaaaaaaaaaaaaaaaaa
+kick	33554691	2	ok:1	cmd:5515152;cmd:5515148;cmd:5515740;participant:2;status;sound;send	aaaaaaaa7856341208000000
+inactive	33554689	2	ok:7	cmd:5515152;roster:2;participant:3;cmd:5515148;cmd:5515740;base:33554689:9:2	aaaaaaaaaaaaaaaaaaaaaaaa
+inactiveHigh	2449473793	2	ok:7	cmd:5515152;roster:2;participant:3;cmd:5515148;cmd:5515740;base:2449473793:9:2	aaaaaaaaaaaaaaaaaaaaaaaa
+mutate	33554691	2	ok:1	cmd:5515152;cmd:5515148;cmd:5515740;participant:2;status;sound;send	aaaaaaaa4256341208000000
+zero	33554689	0	ok:7	cmd:5515152;cmd:5515148;cmd:5515740;base:33554689:9:0	aaaaaaaaaaaaaaaaaaaaaaaa
+negative	33554690	4294967295	ok:7	cmd:5515152;cmd:5515148;cmd:5515740;base:33554690:9:4294967295	aaaaaaaaaaaaaaaaaaaaaaaa
+unknown	33556889	3	ok:7	cmd:5515152;cmd:5515148;cmd:5515740;base:33556889:9:3	aaaaaaaaaaaaaaaaaaaaaaaa
+rosterwrap	33554689	2	ok:1	cmd:5515152;roster:2;participant:4294967295;mouse;menu:4294967295:12:-3	aaaaaaaaaaaaaaaaaaaaaaaa
+short	33554689	2	error:NSInfo 루트 입력의 실제 CS flag BYTE 부족	cmd:5515152;roster:2;participant:3	aaaaaaaaaaaaaaaaaaaaaaaa
+missing	33554690	2	error:NSInfo 루트 입력의 실제 장치 미연결	cmd:5515152;cmd:5515148;roster:2;participant:3	aaaaaaaaaaaaaaaaaaaaaaaa
+throw	33554691	2	error:sound failure	cmd:5515152;cmd:5515148;cmd:5515740;participant:2;status;sound	aaaaaaaa7856341208000000

@@ -1,0 +1,14 @@
+{
+  "kind": "독립 cpppj NSInfo 루트 입력 관측: 실제 게임 창이나 LAN 장면 아님",
+  "host": "HJOW-ATHLON",
+  "compiler": "MSVC 19.52.37032.0 /utf-8",
+  "observations": 13,
+  "sha256": "200d3442539816c1dd4e1b1987b319632297c66ef28e1df4d4756b3b08ef1fae",
+  "executableSha256": "a75583fd775ab59fcde1284473c55168b88673e57dfc24f8a4f2fec3efdfe7ae",
+  "sources": {
+    "cpppj/src/client/NativeNsInfoInput.cpp": "fc74ca159cf2a3d399870e2077e0350f14777655bb89fe415f4c01d89d842dc7",
+    "cpppj/src/client/NativeNsInfoInput.h": "45ebdb2269e53274e49716b66b93100222bbf48146abb56534cebb7470511864",
+    "elecpj/tools/observed-ns-info-input/probe.cpp": "6c7d69ec8151675185da2c7a91f5da49263270692dd5f9d7f86c6b1ea892d2bf",
+    "elecpj/tools/observed-ns-info-input/CMakeLists.txt": "1d54ea8f668ed64e8870e44d245f64464b2656858aedd64d606cdd1e56bf091f"
+  }
+}
