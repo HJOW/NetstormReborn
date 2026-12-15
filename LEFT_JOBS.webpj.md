@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-15 E2360 — Electron 정기 전체 회귀.** 고정 소스 `f70537ad8`에서 3,583/3,583 통과, 실패·취소·skip·todo 0, 1,466,306.9084ms·종료0. `NETSTORM_USER_DATA=extracted/e2360-electron-user-data`로 격리했고 로그는 `extracted/e2360-electron-full.log`다. 회귀 전용 단위는 다른 주기에 넣지 않는다.
+
 **2026-12-15 E2359 — Registry 같은 응답 수집·보존.** State와 Registry를 순서대로 분리하고 동기화 token·원문·결합 해시를 검증한다. 독립 C++ fixture의 합성 봉투와 기존 State·공간 검사 Node26·22 각 6/6, lint·대응표·경계 통과. 첫 실행은 Python 판독 모듈 누락으로 실패해 추가 후 재검사했다. 실제 LAN·재생은 남았다. [근거](docs/elecpj-registry-capture-2359-20261215.md).
 
 **2026-12-15 E2358 — 연결 Registry C++ 같은 요청 결선.** State 뒤 실제 Registry를 선택적으로 덧붙이는 관측 실행본을 Release 빌드했다. 선행 옵션 거부·기본 OFF 불변·lint·대응표·경계 통과. 수집·재생과 실제 LAN은 남았다. [근거](docs/elecpj-registry-cpp-integration-2358-20261215.md).
@@ -64,9 +66,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-15 E2359)
+### 0.1 현재 값 (2026-12-15 E2360)
 
-**현재 위치(2026-12-15 E2359).** E2359에서 Registry 수집·패커·reader를 연결했다.  E2358에서 Registry의 C++ 같은 요청 결선을 빌드했다.  E2357 웹 Node26 전체 회귀 7,379건을 통과했다.  E2356에서 미등록 Registry 노드의 미관측 물리를 미해결로 분리했다.  E2355 웹 Node22 전체 회귀 7,379건을 통과했다.  E2354 Electron 전체 회귀 3,580건을 통과했다.  E2353에서 State 재생 비교를 연결했다.  E2352에서 State 같은 응답 수집·보존·판독을 연결했다. 새 실제 수집과 대조는 남았다.  EL-9-01 원격 수입 재생·EL-9-37 LAN10행 판정, Gameplay22필드/배열 관측·수집(E2326·E2328), 이동 현재 권한/모드/두 TYPE(CP1470·1471/E2331·2332), 하위 owner 독립 관측기(E2333)를 마쳤다. EL-9-02 전체·EL-9-03~05 실제 대조·Players EL-9-42는 남았다. Electron E2354 3,580건·웹 Node26 E2357 7,379건·Node22 E2355 7,379건이 최신 정기다. 새 사용자 지시로 재개해 E2335에서 하위 owner 수집·보존·판독을 연결했다. E2337에서 재생 비교 경로를, E2338에서 표면 TYPE 독립 관측, E2340에서 같은 응답 수집·보존·재생 연결, E2342에서 공간 독립 관측, E2344에서 같은 응답 수집·보존·재생 결선을, E2346에서 LocalState·활동, E2347에서 연결 Registry의 독립 관측을, E2348에서 State C++ 같은 요청 결선을 준비했다. 새 실제 수집과 그 자료의 재생 대조는 아직이다. 사용자 지시로 E2351 Linux 검증을 먼저 진행했고 EL-11-03~05를 마쳤다. 새 ZIP의 기본 Wayland 창 표시 수정·X11 아이콘 차이0·실제 이름공간 제한/권한 설정 뒤 실행을 확인했다. 남은 Linux 경로 제한은 EL-11-08이며 사용자 확인·다른 장치·D11과 기존 Windows PC의 WSL 복구 보류는 유지한다.
+**현재 위치(2026-12-15 E2360).** E2360 Electron 전체 회귀 3,583건을 통과했다.  E2359에서 Registry 수집·패커·reader를 연결했다.  E2358에서 Registry의 C++ 같은 요청 결선을 빌드했다.  E2357 웹 Node26 전체 회귀 7,379건을 통과했다.  E2356에서 미등록 Registry 노드의 미관측 물리를 미해결로 분리했다.  E2355 웹 Node22 전체 회귀 7,379건을 통과했다.  E2354 Electron 전체 회귀 3,580건을 통과했다.  E2353에서 State 재생 비교를 연결했다.  E2352에서 State 같은 응답 수집·보존·판독을 연결했다. 새 실제 수집과 대조는 남았다.  EL-9-01 원격 수입 재생·EL-9-37 LAN10행 판정, Gameplay22필드/배열 관측·수집(E2326·E2328), 이동 현재 권한/모드/두 TYPE(CP1470·1471/E2331·2332), 하위 owner 독립 관측기(E2333)를 마쳤다. EL-9-02 전체·EL-9-03~05 실제 대조·Players EL-9-42는 남았다. Electron E2360 3,583건·웹 Node26 E2357 7,379건·Node22 E2355 7,379건이 최신 정기다. 새 사용자 지시로 재개해 E2335에서 하위 owner 수집·보존·판독을 연결했다. E2337에서 재생 비교 경로를, E2338에서 표면 TYPE 독립 관측, E2340에서 같은 응답 수집·보존·재생 연결, E2342에서 공간 독립 관측, E2344에서 같은 응답 수집·보존·재생 결선을, E2346에서 LocalState·활동, E2347에서 연결 Registry의 독립 관측을, E2348에서 State C++ 같은 요청 결선을 준비했다. 새 실제 수집과 그 자료의 재생 대조는 아직이다. 사용자 지시로 E2351 Linux 검증을 먼저 진행했고 EL-11-03~05를 마쳤다. 새 ZIP의 기본 Wayland 창 표시 수정·X11 아이콘 차이0·실제 이름공간 제한/권한 설정 뒤 실행을 확인했다. 남은 Linux 경로 제한은 EL-11-08이며 사용자 확인·다른 장치·D11과 기존 Windows PC의 WSL 복구 보류는 유지한다.
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
@@ -88,7 +90,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2354 고정 소스 정기 | 3,580/3,580 | 1,472,069.8335ms·실패/취소/skip/todo0·종료0. `extracted/e2354-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2354-electron-user-data` 격리. 비회귀 작업 3/3(E2356·E2358·E2359), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2360 고정 소스 정기 | 3,583/3,583 | 1,466,306.9084ms·실패/취소/skip/todo0·종료0. `extracted/e2360-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2360-electron-user-data` 격리. 비회귀 작업 0/3. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2357 정기, v26.13.0 | 7,379/7,379 | 190,841.5754ms·실패/취소/skip/todo0·종료0. `extracted/e2357-web26-full.log`·비회귀 작업 2/4(E2358·E2359). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node22 E2355 정기, v22.23.5 | 7,379/7,379 | 222,530.0731ms·실패/취소/skip/todo0·종료0. `extracted/e2355-web22-full.log`·비회귀 작업 3/8(E2356·E2358·E2359). 회귀 전용 단위는 다른 주기에서도 제외. |
 | E2351 Linux 검증·Wayland 시작 수정 | Node16/16·Python7/7, 새 ZIP 실제 창3구성 통과 | Wayland·X11/공백 경로, 실제 이름공간 제한 후 권한 설정/Wayland 실행·저장·종료0, 아이콘 차이0. [근거](docs/elecpj-linux-verification-2351-20261215.md) |
@@ -102,12 +104,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**재개 인계(2026-12-15 E2359).** 새 사용자 목표에 따라 LAN 작업을 재개했다. 웹 Node26 E2349와 Electron E2350은 모두 통과했다. E2351에서 사용자 요청 Linux 검증을 먼저 마쳤다. LAN 작업 재개 시 E2359 Registry 수집·판독 뒤 Electron 정기 회귀를 수행하고, State·Registry의 재생 관계를 연결하고, 연결 Registry의 재생과 동기화 관계·미등록 노드 및 미관측 buffer/지연 큐를 이어서 확인한다. 이어 EL-9-03 표면·건설 나머지와 EL-9-04~05를 준비한 뒤 새 C++ 세 창 수집과 같은 입력 JS 대조로 EV-1을 진행한다. EL-9-02~05 전체는 미완료다.
+**재개 인계(2026-12-15 E2360).** 새 사용자 목표에 따라 LAN 작업을 재개했다. 웹 Node26 E2349와 Electron E2350은 모두 통과했다. E2351에서 사용자 요청 Linux 검증을 먼저 마쳤다. LAN 작업 재개 시 E2360 Electron 정기 회귀 뒤 State·Registry의 재생 관계를 연결하고, 연결 Registry의 재생과 동기화 관계·미등록 노드 및 미관측 buffer/지연 큐를 이어서 확인한다. 이어 EL-9-03 표면·건설 나머지와 EL-9-04~05를 준비한 뒤 새 C++ 세 창 수집과 같은 입력 JS 대조로 EV-1을 진행한다. EL-9-02~05 전체는 미완료다.
 
-회귀 중 추적하지 않는 `extracted/e2351-integration-draft/PLAN.md`, `extracted/e2347-registry-draft/PLAN.md`, `extracted/e2353-subscriber-draft/PLAN.md`, `extracted/e2354-badges-draft/PLAN.md`에 수집·판독·연결·Subscriber·배지 관측 초안과 합성 검사 결과를 남겼다. 임시 초안은 커밋에 포함되지 않으며 실제 LAN 수집·C++ 결합 빌드·제품 구현 완료가 아니다. 재개 시 해당 파일의 존재와 최신 추적 소스 차이를 확인하고, 초안이 없으면 E2346~E2348의 관측기와 문서를 기준으로 다시 준비한다. `extracted/e2351-integration-draft`의 State 수집 초안은 독립 C++ fixture를 사용한 합성 봉투로 Node26/22 각2/2를 확인했으나 실제 추적 경로 적용·기존 검사·재생 결선은 남았다. Registry 초안은 같은 요청의 동기화 관계를 합성 확인했으나 실제 결합 빌드와 수집은 남았다. Subscriber·배지는 JS 합성 점검만 했으며 C++ 원문 대조 전이다.
+회귀 중 추적하지 않는 `extracted/e2355-registry-review/PLAN.md`와 `extracted/e2362-surface-lists-draft/PLAN.md`에 State·Registry 재생 및 표면 목록·섬 관측 초안과 합성 검사 결과를 남겼다. 추적 소스 적용·실제 C++ fixture/LAN 대조는 남았다. 회귀 중 추적하지 않는 `extracted/e2351-integration-draft/PLAN.md`, `extracted/e2347-registry-draft/PLAN.md`, `extracted/e2353-subscriber-draft/PLAN.md`, `extracted/e2354-badges-draft/PLAN.md`에 수집·판독·연결·Subscriber·배지 관측 초안과 합성 검사 결과를 남겼다. 임시 초안은 커밋에 포함되지 않으며 실제 LAN 수집·C++ 결합 빌드·제품 구현 완료가 아니다. 재개 시 해당 파일의 존재와 최신 추적 소스 차이를 확인하고, 초안이 없으면 E2346~E2348의 관측기와 문서를 기준으로 다시 준비한다. `extracted/e2351-integration-draft`의 State 수집 초안은 독립 C++ fixture를 사용한 합성 봉투로 Node26/22 각2/2를 확인했으나 실제 추적 경로 적용·기존 검사·재생 결선은 남았다. Registry 초안은 같은 요청의 동기화 관계를 합성 확인했으나 실제 결합 빌드와 수집은 남았다. Subscriber·배지는 JS 합성 점검만 했으며 C++ 원문 대조 전이다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). E2359 뒤 Electron은 3/3, 웹 Node26은 2/4, Node22는 3/8이다. CPP 선행1470/1471과 각 공유 반영은 각각 같은 WB E2331/E2332의 단계로1회씩 센다. 회귀만 한 단위와 주기 정정은 세지 않는다. 지난 회차 누락(E2281 뒤 Node26)·혼합 트리 결과(E2280 Electron) 사례는 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320) 0.1절에 있다.
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). E2360 뒤 Electron은 0/3, 웹 Node26은 2/4, Node22는 3/8이다. CPP 선행1470/1471과 각 공유 반영은 각각 같은 WB E2331/E2332의 단계로1회씩 센다. 회귀만 한 단위와 주기 정정은 세지 않는다. 지난 회차 누락(E2281 뒤 Node26)·혼합 트리 결과(E2280 Electron) 사례는 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320) 0.1절에 있다.
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
