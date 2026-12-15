@@ -214,6 +214,11 @@ test('SquidPostPopList: 같은 실제 저장소/행 정체성의 기존 getter �
     plain.bindCurrent(binding({ sourceOwner: undefined, sourceSlot: undefined }));
     assert.equal(plain.matchesCurrentSource(undefined, undefined), false);
     assert.equal(plain.matchesCurrentSource(owner, 3), false);
+    const probe = new SquidPostPopList(); // 결합 여부 조회는 실제 저장소 callback을 실행하지 않는다.
+    assert.equal(probe.hasCurrentBinding(), false);
+    const forbidden = () => { throw new Error('결합 조회의 불필요한 callback'); };
+    probe.bindCurrent({ storage: forbidden, capacity: forbidden, readCount: forbidden, writeCount: forbidden });
+    assert.equal(probe.hasCurrentBinding(), true);
 });
 
 // ---- 3-A~3-C 에서 옮긴 몸체의 연결 (2026-11-10 WB04-E258) ----

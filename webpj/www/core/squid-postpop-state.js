@@ -32,6 +32,9 @@ export class SquidPostPopList {
         return Boolean(owner) && this.#current !== null && this.#current.sourceOwner === owner && this.#current.sourceSlot === slot;
     }
 
+    // 실제 저장소 조회 콜백을 실행하지 않고 현재 외부 물리 결합 여부만 반환한다.
+    hasCurrentBinding() { return this.#current !== null; }
+
     // 빈 독립 목록에 같은 실제 저장소의 조회/쓰기를 연결한다. 이미 자료가 있거나 이미 연결됐거나 장치가 빠졌으면 숨은 사본을 남기지 않고 거부한다.
     bindCurrent(binding) {
         if (this.#current !== null || this.entries.length !== 0 || this.count !== 0 || typeof binding?.storage !== 'function' ||

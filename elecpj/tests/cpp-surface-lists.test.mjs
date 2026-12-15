@@ -17,3 +17,12 @@ test('정적 목록의 전체 물리와 섬 padding을 보존한다',()=>{
     assert.throws(()=>parseCppSurfaceLists(text.replace('list\tfactories\t1\t500','list\tfactories\t4294967296\t500')),/목록/u);
     assert.equal(parseCppSurfaceLists(text.replace('list\tfactories\t1\t500','list\tfactories\t4294967295\t500'))[2][2],'4294967295'); // 손상된 count도 관측 원문으로 보존한다.
 });
+
+// 정적 목록에 다른 물리가 연결된 경우 콜백을 실행하지 않고 거부한다.
+test('연결된 목록은 물리 조회 콜백 전에 거부한다',()=>{
+    const lists=new RawStateSidLists(),islands=new Uint8Array(3204),list=lists.factories;let calls=0;
+    list.entries=[];list.bindCurrent({storage:()=>{calls+=1;return [];},capacity:()=>{calls+=1;return 500;},readCount:()=>{calls+=1;return 0;},writeCount:()=>{calls+=1;}});
+    assert.throws(()=>dumpCppSurfaceLists(lists,islands),/독립 물리/u);assert.equal(calls,0);
+    list.entries=new Array(500).fill(0); // 잘못 변경된 독립 배열도 실제 결합을 숨기지 않는다.
+    assert.throws(()=>dumpCppSurfaceLists(lists,islands),/독립 물리/u);assert.equal(calls,0);
+});

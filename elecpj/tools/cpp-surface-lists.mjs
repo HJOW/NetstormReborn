@@ -25,7 +25,7 @@ export function dumpCppSurfaceLists(lists,islands) {
     const rows=[['netstorm_surface_lists',1],['registry',20,...lists.registeredHeaders]];
     for(const [name,capacity] of LISTS) { // 현재 정적 저장소와 전체 물리만 순서대로 빌린다.
         const list=lists[name];
-        if(list.storage()!==list.entries||list.entries.length!==capacity||list.readCount()!==list.count) throw new Error('정적 SID 목록 독립 물리 누락');
+        if(list.hasCurrentBinding()||list.entries.length!==capacity) throw new Error('정적 SID 목록 독립 물리 누락');
         rows.push(['list',name,list.count,capacity,...list.entries]);
     }
     rows.push(['islands',islands.length,Buffer.from(islands).toString('hex')]);
