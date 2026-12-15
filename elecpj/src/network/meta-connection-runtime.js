@@ -15,6 +15,7 @@ import {LocalMissionParentResult} from '../../../webpj/www/core/raw-local-missio
 import {initializeClientChatManager} from '../../../webpj/www/core/client-chat-runtime.js'; // 현재 Chat manager를 원문 위치에서 다시 생성한다.
 import {runMetaLoginStateAsync} from './meta-login-state.js'; // 같은20~27 현재 블록과 실제 OS 완료를 공유한다.
 import {installClientChallengeReplyReceiver} from './client-challenge-login-reply.js'; // 실제1Dh는 현재28/12의 Raw Run에 전달한다.
+import {sendClientMetaData} from './client-meta-send.js'; // 전투 옵션은 현재 연결표의 실제 67h 송신을 사용한다.
 // 지정한 x86 폭의 바이트만 쓴다. 현재 packet의 미작성 뒤 scratch를 지우지 않는다.
 function put(bytes,at,value,width=4) { if(at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 요청 실제 쓰기 물리 부족');for(let byte=0;byte<width;byte++)bytes[at+byte]=value>>>(8*byte); } // 낮은 BYTE부터 지정 폭만 덮는다.
 // 실제 존재 조회의 불리언만 허용한다. 미완료 Promise나 형식 오류를 서버 존재/부재로 간주하지 않는다.
@@ -66,6 +67,13 @@ export class MetaConnectionRuntime {
     }
     // 원문 MetaRefresh(c6)는 별도 상태 요청/성공 ACK 없이 현재11로 같은 요청을 전송한다.
     refreshZones() { return this.sendRootLogin(11); }
+    // 같은 12BYTE 헤더를 쓴 뒤 호출자의 부분 효과를 실행하고 현재 메타 TCP11로 송신한다.
+    sendMetaStatus(writePayload) {
+        this.#live();this.#active++;
+        try{const packet=new Uint8Array(12);currentAllocationBytes(packet);put(packet,0,1,1);put(packet,1,0x1f,1);put(packet,2,12,2);if(typeof writePayload!=='function')throw new TypeError('메타 상태의 실제 payload writer 필요');writePayload(packet);this.#tcp.sendMutable(11,packet);}finally{this.#active--;}
+    }
+    // 같은 Client의 현재 연결표를 선택하며 이 Meta의 옛 TCP를 고정하지 않는다.
+    sendMetaData(key,data,count) { this.#live();this.#active++;try{sendClientMetaData(this.#client,key,data,count);}finally{this.#active--;} }
     // 현재 Chat 재생성 뒤300BYTE의 작성 필드만 쓰고 같은11의 실제 observer가 길이를 확정한다.
     sendChallengeLogin() {
         this.#live();this.#active++;

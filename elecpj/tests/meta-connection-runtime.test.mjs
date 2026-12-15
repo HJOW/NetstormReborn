@@ -58,6 +58,27 @@ test('실제 TCP10은 같은 Client 등록/Node를 유지하고18BYTE Root 요�
     const s=scene(t),listener=s.socket();assert.equal(await listener.listen(0),true);const address=listener.localAddress(),port=address[2]<<8|address[3],runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui));assert.equal(s.connections.bindings.size,0);assert.equal(runtime.options,s.options);runtime.progress('Searching for local %s server.',true);assert.deepEqual(s.progress,['Searching for local TCP/IP server.']);assert.equal(await runtime.connect('tcp,127.0.0.1:'+port+',cn',0,0),true);const peer=s.adopt(await until(()=>{const result=listener.accept();return result.result===1?result.device:null;})),network=runtime.sharedNetwork(),node=network.tcp.connection(10);assert.ok(node);assert.equal(network.lifetime,runtime);s.ns.loadServerNames(new Uint8Array(Buffer.from('tcp,127.0.0.1;test;42\n')));await until(()=>{runtime.pump();return network.tcp.status(10)>0;});const originalObserver=runtime.dispatch.registration(22).clone();runtime.dispatch.observePacket(22,(bytes,sending)=>{if(sending)assert.throws(()=>runtime.dispose(),/callback/u);originalObserver.notifyObserver(bytes,sending);});assert.equal(runtime.sendRootLogin(10),true);const input=new Uint8Array(128),bytes=[];await until(()=>{runtime.pump();const count=peer.receive(input);if(count>0)bytes.push(...input.subarray(0,count));return bytes.length>=22;});assert.deepEqual(bytes.slice(4),[1,22,18,0,0,1,42,0,0,0,6,0,0,0,4,3,2,1]);assert.equal(network.tcp.connection(10),node);assert.equal(runtime.ownsConnection(node),true);assert.equal(runtime.callbackActive(),false);assert.equal(s.game.player.playerKnown,0);assert.equal(s.game.server().value,s.serverBefore);assert.deepEqual(s.players.records(),s.playersBefore);assert.ok(s.logs.length===0);assert.equal(await runtime.connect('8.8.8.8',123,0),true);assert.equal(network.tcp.connection(10),node);assert.equal(await runtime.connect('8.8.8.8',123,1),false);
 });
 
+// 실제 메타 TCP11과 같은 Client 연결표를 통해 상태·자료 패킷을 전송한다.
+test('메타 상태와 자료는 실제 TCP11과 현재 연결표에서 원문 바이트로 송신된다',async(t)=>{
+    const s=scene(t),listener=s.socket();assert.equal(await listener.listen(0),true);
+    const address=listener.localAddress(),port=address[2]<<8|address[3],runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui));
+    assert.equal(await runtime.connect('127.0.0.1',port,1),true);
+    const peer=s.adopt(await until(()=>{const result=listener.accept();return result.result===1?result.device:null;})),network=runtime.sharedNetwork();
+    await until(()=>{runtime.pump();return network.tcp.status(11)>0;});
+    let called=0;runtime.sendMetaStatus(packet=>{called++;assert.deepEqual([...packet.subarray(0,4)],[1,0x1f,12,0]);assert.throws(()=>runtime.dispose(),/callback/u);packet.set([4,3,2,1,8,0,0,0],4);});
+    const options=Uint8Array.from({length:87},(_,index)=>index);runtime.sendMetaData(0x102,options,87);
+    const received=[],pending=[],buffer=new Uint8Array(256);await until(()=>{
+        runtime.pump();const count=peer.receive(buffer);if(count>0)pending.push(...buffer.subarray(0,count));
+        while(pending.length>=4){const size=pending[2]|pending[3]<<8;if(size<4)throw new Error('메타 실제 TCP 프레임 길이 오류');if(pending.length<size)break;received.push(...pending.splice(0,size).slice(4));} // 하나 또는 여러 실제 프레임을 순서대로 소비한다.
+        return received.length>=106;
+    });
+    assert.equal(called,1);assert.deepEqual(received.slice(0,12),[1,0x1f,12,0,4,3,2,1,8,0,0,0]);
+    assert.deepEqual(received.slice(12,19),[1,0x67,94,0,2,87,0]);assert.deepEqual(received.slice(19,106),[...options]);
+    assert.throws(()=>runtime.sendMetaStatus(null),/writer/u);assert.throws(()=>runtime.sendMetaData(1,new Uint8Array(3),4),/DWORD/u);
+    assert.throws(()=>runtime.sendMetaData(1,new Uint8Array(4),5),/BYTE/u);assert.throws(()=>runtime.sendMetaData(1,options,0xffffffff),/음수/u);
+    assert.doesNotThrow(()=>runtime.sendMetaData(1,null,160));assert.equal(s.game.player.playerKnown,0);
+});
+
 test('실제 UDP66h는 같은 Client 현재 State와 recvfrom 주소를 쓰고 미연결 State Run 실패를 보존한다',async(t)=>{
     const s=scene(t),runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui)),udp=runtime.sharedNetwork().udp,peer=s.socket();assert.equal(await udp.open(0),true);assert.equal(await peer.openDatagram(0),true);const bound=udp.boundAddress(),destination=bound.slice(),source=peer.localAddress(),node=udp.connection(),state=s.local.state();destination.set([127,0,0,1],4);assert.equal(runtime.dispatch.registration(0x66).canonicalReceive.nativeEntry,0x004b8a10);assert.equal(udp.dispatch.registrations,runtime.dispatch.registrations);
     assert.equal(await peer.sendTo(makeLocalServerDiscoveryPacket(0,0x80000000),destination),12);await until(()=>{runtime.pump();return s.local.localServerSearchEnd().value!==0;});assert.ok(s.local.localServerSearchEnd().value>performance.now()/1000+11);assert.equal(state.current[0],0);assert.equal(s.local.localServerToken().value,0);
