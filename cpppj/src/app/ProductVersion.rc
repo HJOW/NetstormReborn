@@ -32,3 +32,5 @@ END
 LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 102 ICON "app/Netstorm-32.ico"
 144 ICON "app/Netstorm-16.ico"
+// 원본 RT_BITMAP147의 DIB 바이트를 보존한 초기 로딩 그림이다. 원본 EXE를 동봉하지 않은 설치에서 대체 리소스로 쓴다.
+147 BITMAP "app/Loading-147.bmp"

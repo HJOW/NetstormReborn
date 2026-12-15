@@ -183,6 +183,8 @@ public:
     void Clear(ScreenRect rect, std::uint8_t color);
     // 원본 FUN_004a1800의 창 모드 경로: 그리기 표면의 사각형을 창으로 복사한다.
     void Update(ScreenRect rect);
+    // 동기식 시작 화면처럼 일반 프레임 끝으로 돌아오기 전에 보여야 하는 완성 DIB를 즉시 출력한다.
+    void PresentIndependentFrame();
     // 기본/향상 출력만 바꾼다. 논리 프레임/시계와 기존 설정의 커서 숨김 깊이는 유지한다.
     void SetFrameQuality(bool enhanced);
     // 한 논리 프레임 동안의 부분·팔레트 출력을 모아 완성 화면 한 장으로 준비한다.

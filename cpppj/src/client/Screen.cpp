@@ -504,6 +504,11 @@ void Screen::Update(ScreenRect rect) {
     }
     if (primarySurface_ && drawSurface_) primarySurface_->BlitFrom(rect.left, rect.top, *drawSurface_, rect.left, rect.top, rect.right, rect.bottom);
 }
+// 동기식 타이틀은 Tick 안에서 대기하므로 향상 모드의 일반 프레임 보류를 풀고 같은 전체 화면·보간 출력기를 사용한다.
+void Screen::PresentIndependentFrame() {
+    if (frameOutput_) frameOutput_->deferred=false; // 다음 일반 루프의 BeginFrameOutput은 원래대로 부분 출력을 다시 모은다.
+    PresentPaletteClear();
+}
 // 모드를 바꿀 때만 이력과 표시 통계를 초기화한다. 원본 커서 숨김 깊이는 건드리지 않는다.
 void Screen::SetFrameQuality(bool enhanced) {
     if (!frameOutput_ && !enhanced) return;

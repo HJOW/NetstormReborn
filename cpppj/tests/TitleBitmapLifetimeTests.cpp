@@ -8,8 +8,30 @@
 #include "client/GifFileRead.h"
 #include "FileProbeTestSupport.h"
 #include "o/BaseFile.h"
+#include "client/Screen.h"
 #include <sstream>
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
 using namespace netstorm::client;
+
+// 창 없이 실제 DIB 출력 보류를 재현한다. 동기식 스플래시는 즉시 표시하고 다음 일반 프레임은 다시 보류해야 한다.
+TEST_CASE(TitleBitmapLifetime_IndependentFrameEscapesEnhancedDeferral) {
+    const auto dc=CreateCompatibleDC(nullptr); // 검사 전용 메모리 DC이며 사용자 창이나 바탕 화면에 그리지 않는다.
+    CHECK(dc!=nullptr);if (!dc) return;
+    {
+        Screen screen(nullptr,dc,8,8);screen.Init();screen.InitDibSection();screen.SetFrameQuality(true);
+        screen.SetClip(1,2,7,6);screen.BeginFrameOutput();screen.Update({0,0,8,8});
+        CHECK((screen.FrameOutputCounts()==std::array<std::uint64_t,3>{0,0,0}));
+        screen.SetClip(1,2,7,6);screen.PresentIndependentFrame();
+        CHECK((screen.FrameOutputCounts()==std::array<std::uint64_t,3>{1,1,1}));
+        CHECK(screen.Clip().left==1 && screen.Clip().top==2 && screen.Clip().right==7 && screen.Clip().bottom==6);
+        screen.BeginFrameOutput();screen.Update({0,0,8,8});
+        CHECK((screen.FrameOutputCounts()==std::array<std::uint64_t,3>{1,1,1}));
+        screen.PresentIndependentFrame();CHECK((screen.FrameOutputCounts()==std::array<std::uint64_t,3>{2,2,2}));
+    }
+    CHECK(DeleteDC(dc)!=0);
+}
 namespace { // 기대출력은최초Native fixture에서만읽는다.
 constexpr std::uint32_t kBase=0x12003000; //독립CPU의8칸bitmap불투명토큰시작이다.
 std::string Decimal(double value) { std::ostringstream out;out<<value;auto text=out.str();if (text.find('.')==text.npos) text+=".0";return text; } //NativePython의이분정확0/1.25배수표기를사용한다.

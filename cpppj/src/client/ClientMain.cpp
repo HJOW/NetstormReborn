@@ -379,6 +379,8 @@ int Client::Run() {
     MoveWindow(window, 0, 0, windowWidth_, windowWidth_, FALSE); // 원본은 높이 자리에도 폭을 넣는다.
     windowDc_ = GetDC(window);
     if (resources) loadingBitmap_ = LoadImageA(resources, MAKEINTRESOURCEA(kLoadingBitmapResource), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
+    // 원본 EXE가 없는 데이터 전용 설치에서도 같은 147번 두루마리를 자체 리소스에서 읽는다. 원본이 제공한 그림이 있으면 우선 사용한다.
+    if (!loadingBitmap_) loadingBitmap_ = LoadImageA(static_cast<HINSTANCE>(instance_), MAKEINTRESOURCEA(kLoadingBitmapResource), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
     loadingFont_ = CreateFontA(-MulDiv(kLoadingFontPoints, GetDeviceCaps(static_cast<HDC>(windowDc_), LOGPIXELSY), 72),
         0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, OUT_TT_ONLY_PRECIS, 0, 0, FF_SWISS, "Arial");
     // [원본] 레지스트리의 InstallMax·DiagResults 읽기는 별도 잔여다. CDDir 재귀와 다른 시작 CD 결과만 원문 위치에 기록한다.

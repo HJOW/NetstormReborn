@@ -245,6 +245,56 @@ TEST_CASE(EditorCatalogFiles_ExistingUnreadableLedgerNeverRevivesDeletedSource) 
     CHECK(ReadFileBytes(path)==before && ReadFileBytes(sourceRoot/"d/Deleted.fort")==bytes && !std::filesystem::exists(deleted));auto reopened=Workspace(work,sourceRoot,source);CHECK(!reopened->Read("d/Deleted.fort"));
 }
 
+// 설치 경로가 바뀌어도 기존 편집본·삭제 기록을 보존하고 새 원본 파일만 이관한다.
+TEST_CASE(EditorCatalogFiles_RelocatedInstallKeepsEditsAndTombstones) {
+    const auto root=NewRoot("relocated-install"),oldSource=root/"old-install",newSource=root/"new-install";
+    const auto original=Image(2),edited=Image(1,1);Seed(oldSource/"d/Kept.fort",original);Seed(oldSource/"d/Deleted.fort",original);
+    EditorFiles work(root/"work",{oldSource,newSource});BaseFileSystem oldFiles(oldSource);
+    { auto workspace=Workspace(work,oldSource,oldFiles);workspace->ImportDisk("d/*.fort");work.Write(workspace->Resolve("d/Kept.fort").string(),edited);work.Delete(workspace->Resolve("d/Deleted.fort").string()); }
+    const auto oldLedger=work.SiblingNamespace("-state").TryRead("catalog-v1.dat");
+    std::filesystem::rename(oldSource,newSource);Seed(newSource/"d/New.fort",original);BaseFileSystem newFiles(newSource);
+    { auto workspace=Workspace(work,newSource,newFiles);CHECK(workspace->NeedsImport("d/*.fort"));workspace->ImportDisk("d/*.fort");CHECK(workspace->Read("d/Kept.fort")==edited && workspace->Read("d/New.fort")==original && workspace->Deleted("d/Deleted.fort"));CHECK(!workspace->Read("d/Deleted.fort") && !workspace->NeedsImport("d/*.fort")); }
+    CHECK(work.SiblingNamespace("-state").TryRead("catalog-v1.dat")!=oldLedger);
+    auto restarted=Workspace(work,newSource,newFiles);CHECK(restarted->Read("d/Kept.fort")==edited && restarted->Deleted("d/Deleted.fort"));CHECK(ReadFileBytes(newSource/"d/Kept.fort")==original);
+}
+
+// 사용자 저장소 전체를 복사/이동한 경우에도 함께 옮겨진 장부를 안전하게 현재 root에 연결한다.
+TEST_CASE(EditorCatalogFiles_RelocatedUserRootKeepsCompletedDeletion) {
+    const auto root=NewRoot("relocated-user"),sourceRoot=root/"source",oldUser=root/"old-user",newUser=root/"new-user";
+    const auto bytes=Image(2);Seed(sourceRoot/"d/Deleted.fort",bytes);BaseFileSystem source(sourceRoot);
+    {
+        auto files=std::make_shared<EditorFiles>(oldUser/"CustomMaps",std::vector<std::filesystem::path>{sourceRoot});
+        EditorCatalogWorkspace workspace(files,{sourceRoot,{},oldUser/"Editor"});workspace.Prepare("d/Deleted.fort");files->Delete(workspace.Resolve("d/Deleted.fort").string());
+    }
+    std::filesystem::rename(oldUser,newUser);
+    auto files=std::make_shared<EditorFiles>(newUser/"CustomMaps",std::vector<std::filesystem::path>{sourceRoot});
+    EditorCatalogWorkspace workspace(files,{sourceRoot,{},newUser/"Editor"});
+    CHECK(!workspace.NeedsImport("d/*.fort") && workspace.Deleted("d/Deleted.fort") && !workspace.Read("d/Deleted.fort"));
+    CHECK(!std::filesystem::exists(oldUser) && ReadFileBytes(sourceRoot/"d/Deleted.fort")==bytes);
+}
+
+// 경로 변경을 손상 장부나 잘못된 상대 키의 초기화 구실로 사용하지 않는다.
+TEST_CASE(EditorCatalogFiles_RelocationStillRejectsCorruptionAndMissingPending) {
+    const auto root=NewRoot("relocated-invalid"),oldSource=root/"old-source",sourceRoot=root/"source";const auto bytes=Image(2);
+    Seed(sourceRoot/"d/Pending.fort",bytes);BaseFileSystem source(sourceRoot);EditorFiles work(root/"work",{sourceRoot});auto state=work.SiblingNamespace("-state");
+    auto broken=Ledger(work,oldSource,"d/pending.fort",2);broken.push_back(0xff);state.WriteAtomic("catalog-v1.dat",broken);
+    { auto workspace=Workspace(work,sourceRoot,source);CHECK(Rejects([&] { workspace->NeedsImport("d/*.fort"); }) && state.TryRead("catalog-v1.dat")==broken); }
+    const auto unsafe=Ledger(work,oldSource,"../escape.fort",2);state.WriteAtomic("catalog-v1.dat",unsafe);
+    { auto workspace=Workspace(work,sourceRoot,source);CHECK(Rejects([&] { workspace->Read("d/Pending.fort"); }) && state.TryRead("catalog-v1.dat")==unsafe); }
+    state.WriteAtomic("catalog-v1.dat",Ledger(work,oldSource,"d/pending.fort",1));
+    { auto workspace=Workspace(work,sourceRoot,source);CHECK(Rejects([&] { workspace->Prepare("d/Pending.fort"); }) && !std::filesystem::exists(work.ResolvePath("d/Pending.fort"))); }
+    CHECK(ReadFileBytes(sourceRoot/"d/Pending.fort")==bytes);
+}
+
+// 경로 갱신 저장에 실패하면 기존 장부와 작업본을 보존하고 같은 owner의 재사용도 거부한다.
+TEST_CASE(EditorCatalogFiles_RelocationWriteFailurePreservesLedger) {
+    const auto root=NewRoot("relocated-write-failure"),sourceRoot=root/"source";const auto bytes=Image(2);Seed(sourceRoot/"d/Deleted.fort",bytes);
+    BaseFileSystem source(sourceRoot);EditorFiles work(root/"work",{sourceRoot});auto state=work.SiblingNamespace("-state");
+    const auto previous=Ledger(work,root/"old-source","d/deleted.fort",2);state.WriteAtomic("catalog-v1.dat",previous);state.EnsureDirectory("catalog-v1.dat.pending");
+    auto workspace=Workspace(work,sourceRoot,source);CHECK(Rejects([&] { workspace->Read("d/Deleted.fort"); }));CHECK(Rejects([&] { workspace->Read("d/Deleted.fort"); }));
+    CHECK(state.TryRead("catalog-v1.dat")==previous && !std::filesystem::exists(work.ResolvePath("d/Deleted.fort")) && ReadFileBytes(sourceRoot/"d/Deleted.fort")==bytes);
+}
+
 // 분류 파일을 읽은 뒤 교체한 현재 work를 별도 메타 Template이 다시 읽어야 한다.
 TEST_CASE(EditorCatalogFiles_ClassificationAndMetadataStillRereadCurrentWork) {
     const auto root=NewRoot("current-reread"),sourceRoot=root/"source";const auto before=Image(2),after=Image(1,1);Seed(sourceRoot/"d/Current.fort",before);BaseFileSystem source(sourceRoot);EditorFiles work(root/"work",{sourceRoot});auto workspace=Workspace(work,sourceRoot,source);auto effects=Effects(workspace);std::size_t loads{};

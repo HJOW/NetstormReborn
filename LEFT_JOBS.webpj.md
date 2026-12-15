@@ -744,3 +744,10 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - **재검사:** 웹 대응표1,160행·오류0·partial/todo0·판정 필요0(① 자동5행)·대응표 밖51파일(`port-map` exit0, CP1470·1471 반영 확인), Electron228행 원천 일치(상태 변동 없음)·경계56파일·28곳/15파일, 웹 번들6,152,291바이트가 마지막 웹 소스 변경 E2424와 같은 커밋, 정기 차수(Electron 0/3·Node26 2/4·Node22 7/8)를 0.5 규칙으로 재계산해 일치. 제품 소스/번들 변경과 게임·창 실행은 없다.
 
 이전 정리(2026-12-15 E2320 뒤 구조 재편)의 기록은 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425) 8절, 그 앞(E2289 정리 기록)은 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320) 8절과 그 앞 날짜별 보관본을 따른다.
+
+<a id="el-cp1472"></a>
+
+### CP1472 사용자 제보 후속 — Edit 장부 경로 이동
+
+- [ ] **EL-CP1472-1 장부 이동 호환.** `elecpj/main/editor-catalog-workspace.js:#load`도 JSON 장부의 source/work identity 변경을 오류로 처리한다(2026-12-16 정적 확인). cpppj CP1472처럼 전체 장부를 검증한 뒤 현재 경로만 원자 갱신한다. 완료 기준: 설치 경로 변경·사용자 저장소 전체 이동 뒤 Edit 최초/재진입·재시작 성공, 편집본/삭제/Pending 보존, 손상/상대 경로 탈출/lease/쓰기 실패 거부 유지, 웹/Electron 관련 검사 통과. C++ 완료를 Electron 완료로 세지 않는다. 근거: [CP1472](docs/exe/cpp-startup-editor-fixes-1472-20261216.md).
+- webpj는 Edit 제외라 장부 수정 대상이 아니다. 시작 화면은 비동기 TITLE 상태의 Canvas 출력이고 향상 모드는 잠겨 있어 CPP 동기식 프레임 보류/GDI 리소스 의존과 같은 결함이 없다. WB/EL 기존 중지·재개 순서는 유지한다.

@@ -85,11 +85,19 @@ struct EditorCatalogWorkspace::Impl {
 #endif
         const auto bytes=metadata.TryRead(kLedger);if (!bytes) { if (std::filesystem::exists(metadata.ResolvePath(kLedger))) throw std::runtime_error("기존 편집 이관 장부 읽기 실패");loaded=true;return; } //존재/접근 오류와 실제 부재를 분리하여 tombstone을 새 빈 장부로 덮지 않는다.
         if (bytes->size()<kMagic.size() || !std::equal(kMagic.begin(),kMagic.end(),bytes->begin())) throw std::runtime_error("편집 이관 장부 버전/서명 손상");
-        LedgerReader read{*bytes,kMagic.size()};if (read.Text()!=Identity(sourceRoot) || read.Text()!=Identity(files->RootPath())) throw std::runtime_error("편집 이관 장부 root identity 불일치");const auto count=read.Word();std::map<std::string,std::uint8_t> current;
+        LedgerReader read{*bytes,kMagic.size()};
+        const auto previousSource=read.Text(),previousWork=read.Text(); // 이전 설치/사용자 경로는 진단에만 쓰며 파일 접근 경로로 사용하지 않는다.
+        const bool relocated=previousSource!=Identity(sourceRoot) || previousWork!=Identity(files->RootPath()); // 설치 이동·다른 배포본·사용자 폴더 이동을 구별하는 갱신 조건이다.
+        const auto count=read.Word();std::map<std::string,std::uint8_t> current; // 상대 키의 완료/삭제/Pending 기록은 이동 뒤에도 보존한다.
         for (std::uint32_t index=0;index<count;++index) { //전체 항목을 검사한 뒤에만 현재 장부를 채택한다.
             const auto key=read.Text();const auto state=read.Word();if ((state!=kPending && state!=kCompleted) || o::AsciiLower(Key(key))!=key || !current.emplace(key,static_cast<std::uint8_t>(state)).second) throw std::runtime_error("편집 이관 장부 항목 손상");
         }
-        if (read.at!=bytes->size()) throw std::runtime_error("편집 이관 장부 끝 범위 손상");entries=std::move(current);loaded=true;
+        if (read.at!=bytes->size()) throw std::runtime_error("편집 이관 장부 끝 범위 손상");
+        if (relocated) {
+            // 전체 항목 검증 뒤 현재 root만 원자적으로 갱신한다. 기존 작업본과 삭제 기록을 초기화하거나 원본을 재복사하지 않는다.
+            Persist(std::move(current));
+            std::clog<<"Edit catalog relocated: source="<<previousSource<<" -> "<<Identity(sourceRoot)<<" work="<<previousWork<<" -> "<<Identity(files->RootPath())<<'\n';
+        } else { entries=std::move(current);loaded=true; }
     }
     // durable 갱신 실패 뒤는 현재 owner도 계속 성공 처리하지 못하도록 loaded를 먼저 내린다.
     // 5차 배치: ImportDisk가 수백 개 파일을 이관할 때 항목마다 장부를 durable로 쓰면(쓰기 두 번×flush) 수십 초가 걸린다.

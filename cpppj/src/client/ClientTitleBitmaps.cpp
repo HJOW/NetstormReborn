@@ -42,7 +42,7 @@ TitleBitmapHooks ClientTitleBitmaps::Devices() { TitleBitmapHooks h;auto& screen
     h.pump=[this] { if (!client_.PumpMessages()) throw TitleBitmapQuit(); };h.input=[this] { return client_.input_.Pop(true).code; }; //실제WM_QUIT은게임오류대화창대신Run정상반환이며입력큐의release처리는별도다.
     h.game=[this] { return client_.clock_->GameSeconds(ClientMilliseconds()); };h.wall=[this] { return client_.WallSeconds(); }; //원문pause가능시각과벽시각을구별한다.
     h.clip=[&screen](auto rect) { screen.SetClip(rect.left,rect.top,rect.right,rect.bottom); };h.lock=[&screen] { screen.Lock(); };h.unlock=[&screen] { screen.Unlock(); };
-    h.present=[&screen] { screen.PresentPaletteClear(); };h.flip=[&screen] { screen.Flip(); }; //현재같은전체viewport/bit4관문을사용한다.
+    h.present=[&screen] { screen.PresentIndependentFrame(); };h.flip=[&screen] { screen.Flip(); }; //현재같은전체viewport/bit4관문을사용한다.
     h.load=[this](auto literal,auto& width,auto& height) { return Load(literal,width,height); };h.palette=[this](auto literal) { client_.LoadPaletteFile(Path(literal),1); }; //fortPal복구는State42바깥이담당한다.
     h.copy=[this](const auto& copy) { Copy(copy,false); };h.fill=[&screen](auto rect,auto color) { screen.FillRect(rect,color); };h.release=[this](auto token) { if (images_.erase(token)!=1) throw std::out_of_range("Title bitmap 같은할당반납누락"); }; //표의staleDWORD와살아있는할당을구별한다.
     h.frontLock=[&screen] { if ((screen.Flags()&3U)==3U) screen.Lock(); };h.frontUnlock=[&screen] { if ((screen.Flags()&3U)==3U) screen.Unlock(); };h.frontCopy=[this](const auto& copy) { Copy(copy,true); }; //4a17c0/17e0은bit1/2관문이며windowedDIBfrontcopy는자체잠금이다.
