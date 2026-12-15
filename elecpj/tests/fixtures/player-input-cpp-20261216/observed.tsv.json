@@ -1,0 +1,20 @@
+{
+  "kind": "독립 cpppj PlayerInfo 입력 관측; 실제 게임 창이나 LAN 장면 아님",
+  "host": "HJOW-ATHLON",
+  "compiler": "MSVC 19.52.37032.0 /utf-8",
+  "observations": 23,
+  "sha256": "af06fb1df0a60516165fc624ca1152f57ac08a8b91df551606f8b16f5f897b97",
+  "executableSha256": "98f4d6525545e95589f2e5fa9ad6c6cf172fc21f107e4fffe7b6f9d2b57fd851",
+  "sources": {
+    "cpppj\\src\\client\\NativePlayerInfoInput.cpp": "2c26ca2a4dbfe75befdc826bced33feec9af326a6657fd26fee222c16c0d897e",
+    "cpppj\\src\\client\\NativePlayerInfoInput.h": "f7b134acea59796eec18f941e9ec624095703f0df03dd7fc5edf3b023dd0d081",
+    "cpppj\\src\\o\\RawBattleOptionSlots.cpp": "510ba3587ec26c5b1f26a1adef1b126e670db35acfc5de09e5203072e9089dcb",
+    "extracted\\e243x-player-input-draft\\probe.cpp": "cf701bf288ccfc2c7f2a9c367362bb4bf9c84808f3fc8069cfe5748b792bc6d3",
+    "extracted\\e243x-player-input-draft\\CMakeLists.txt": "b4fe4f7cec3e78951859d826f34eb0e856d0ce7a8679dc1559f354494261bc94"
+  },
+  "preservedProbe": {
+    "path": "elecpj/tools/player-input-probe/probe.cpp",
+    "sha256": "035335d84bf22c78383f6d0eaedfb7bd0e3489d2f753f4b7b78325a1cc6de9e6",
+    "note": "주석만 정리한 보존본, 새 빌드 결과는 원문과 바이트 일치"
+  }
+}

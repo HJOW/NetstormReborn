@@ -3400,3 +3400,8 @@ elecpj/tests/fixtures/ns-info-input-cpp-20261216.tsv.json text eol=lf
 
 # 실제 cpppj 메타 전투 설정 관측의 바이트와 개행을 보존한다.
 elecpj/tools/battle-settings-probe/observed.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+
+# PlayerInfo 입력 관측의 원본 바이트와 메타데이터 개행을 보존한다.
+elecpj/tests/fixtures/player-input-cpp-20261216/observed.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/player-input-cpp-20261216/observed.tsv.json text eol=lf
+elecpj/tools/player-input-probe/probe.cpp text eol=lf

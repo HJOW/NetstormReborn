@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(player_input_probe LANGUAGES CXX)
+add_executable(player-input-probe probe.cpp "${REPO}/cpppj/src/client/NativePlayerInfoInput.cpp" "${REPO}/cpppj/src/o/RawBattleOptionSlots.cpp")
+target_include_directories(player-input-probe PRIVATE "${REPO}/cpppj/src")
+target_compile_features(player-input-probe PRIVATE cxx_std_20)
+if(MSVC)
+ target_compile_options(player-input-probe PRIVATE /utf-8)
+endif()

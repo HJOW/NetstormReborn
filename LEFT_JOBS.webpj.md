@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2434 — EL-9-48 완료.** PlayerInfo 입력 본문과 cpppj 독립 관측 23행을 보존하고 재빌드·대조했다. 실제 UI·CS·송신 연결은 EL-9-25에 남으며, NSInfo HUD 결선은 EL-9-46이다. 정기 Electron 및 Node26 전체 회귀 차례다. [근거](docs/elecpj-player-info-input-2434-20261216.md).
+
 **2026-12-16 E2433 — EL-9-53 완료.** Uber HUD가 선택 지식 공장을 기존 생산 뒤·채팅 앞에 전달하며 생성·재생성·정리를 검사했다. 실제 NSInfo 장치는 아직 연결하지 않았고 다음은 EL-9-46이다. [근거](docs/webpj-uber-knowledge-hook-2433-20261216.md).
 
 **2026-12-16 E2432 — EL-9-47 완료.** 기존 관측기의 여섯 미연결 참조를 현재 cpppj 정적 라이브러리와 Windows 시스템 라이브러리로 해결하고 새 빌드의 7행·688바이트 관측을 보존했다. 실제 UI 및 메타 배치 비교는 남는다. 다음은 EL-9-46 실제 HUD 결선이다. [근거](docs/elecpj-battle-settings-probe-2432-20261216.md).
@@ -51,9 +53,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2431 고정 소스 정기, v26.13.0 | 3,656/3,656 | 1,448,919.6743ms·실패/취소/skip/todo0·종료0. `extracted/e2431-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2431-electron-user-data` 격리, 소스 `45e3907b1` 고정. 비회귀 작업 2/3(E2432·E2433). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2429 정기, v26.13.0 | 7,397/7,397 | 177024.7169ms·실패/취소/skip/todo0·종료0. `extracted/e2429-web26-full.log`·사용자 자료 격리. 비회귀 작업 3/4(E2430·E2432·E2433). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2427 정기, v22.23.3 | 7,397/7,397 | 239,074.9617ms·실패/취소/skip/todo0·종료0. `extracted/e2427-web22-full.log`·사용자 자료 격리. 비회귀 작업 4/8(E2428·E2430·E2432·E2433). 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2431 고정 소스 정기, v26.13.0 | 3,656/3,656 | 1,448,919.6743ms·실패/취소/skip/todo0·종료0. `extracted/e2431-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2431-electron-user-data` 격리, 소스 `45e3907b1` 고정. 비회귀 작업 3/3(E2432·E2433·E2434), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2429 정기, v26.13.0 | 7,397/7,397 | 177024.7169ms·실패/취소/skip/todo0·종료0. `extracted/e2429-web26-full.log`·사용자 자료 격리. 비회귀 작업 4/4(E2430·E2432·E2433·E2434), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2427 정기, v22.23.3 | 7,397/7,397 | 239,074.9617ms·실패/취소/skip/todo0·종료0. `extracted/e2427-web22-full.log`·사용자 자료 격리. 비회귀 작업 5/8(E2428·E2430·E2432·E2433·E2434). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
@@ -635,7 +637,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [x] **EL-9-53 Uber HUD 선택 지식 공장(E2433 완료)** [구현] — 실제 장치를 제공할 자식 공장을 생산 뒤·채팅 앞에 전달하고 생성·재생성·해제를 검사했다. 실제 NSInfo 장치 결선은 EL-9-46에 남는다. [근거](docs/webpj-uber-knowledge-hook-2433-20261216.md).
   - [ ] **EL-9-46 NSInfo 실제 장치·HUD 결선** [구현] — `ClientUberHud`가 NSInfo 공장을 제공하고 가상 버튼 입력/특수 버튼 출력·번역/TYPE·그리기·같은 HUD 수명(생성·Kill·해제 순서)을 실제 장치에 연결한다(E2421 할당기·E2423 루트 입력은 현재 시험에서만 호출, E2424 줄바꿈 포함). 원문 루트·자식 처리와 버튼 생명주기를 대조한다. 완료 기준: 제품 호출자(grep)와 실제 이벤트/그리기/해제 순서의 cpppj 대조, Electron 대응표 해당 행 status·note 갱신. EV-1(EL-9-51). [E2421](docs/elecpj-ns-info-allocations-2421-20261216.md) · [E2423](docs/elecpj-ns-info-input-2423-20261216.md) · [E2424](docs/webpj-scroll-wrap-2424-20261216.md)
   - [x] **EL-9-47 메타 전투 설정 관측 빌드(E2432 완료)** [장치] — 현재 cpppj 정적 라이브러리로 링크해 새 빌드에 성공하고 7행 결과와 관측 소스를 보존했다. 실제 메타 배치 대조는 EL-9-22에 남는다. [근거](docs/elecpj-battle-settings-probe-2432-20261216.md).
-  - [ ] **EL-9-48 PlayerInfo 입력 초안 제품 이전** [구현] — 계획 `extracted/e243x-player-input-draft/PLAN.md`, 미러 `elecpj/src/editor/native-player-info-input.js`·`elecpj/tests/native-player-info-input-diagnostic.test.mjs`. 독립 MSVC cpppj 함수 관측23행·7,722바이트 SHA-256 `af06fb1df0a60516165fc624ca1152f57ac08a8b91df551606f8b16f5f897b97`(별도 재빌드 원문 동일, Node26/22 각2/2), 입력 서식은 원본 표시 BYTE를 담은 이진 문자열 계약이다. 완료 기준: 원문·C++ 재현 소스·메타데이터와 checkout 해시 보존, 제품 검사 뒤 별도 커밋(실제 UI/CS/송신은 EL-9-25, EV-4).
+  - [x] **EL-9-48 PlayerInfo 입력 초안 제품 이전(E2434 완료)** [구현] — cpppj 독립 관측23행과 비교하여 입력 본문·fixture·재현 probe를 보존했다. 실제 UI/CS/송신은 EL-9-25에 남는다. [근거](docs/elecpj-player-info-input-2434-20261216.md). EV-4.
   - [ ] **EL-9-49 BattleInfo 선행 전투 옵션 초안 제품 이전** [구현] — 계획 `extracted/e243x-battle-option-draft/PLAN.md`, 미러 `elecpj/src/network/raw-battle-option-mutation.js`·`elecpj/tests/raw-battle-option-mutation-diagnostic.test.mjs`. 독립 cpppj144행·27,614바이트 SHA-256 `f7d1ffc0253cac8d1eaf75448ff22f9ad73f0e06a7407a3ef1f34a29082c801f`(별도 재빌드 동일, Node26/22 각2/2). 완료 기준: EL-9-48과 같은 보존·제품 검사·별도 커밋(실제 메뉴·CS는 EL-9-23, EV-4).
   - [ ] **EL-9-50 `replaceUber` 경로 판정** [판정] — `cleanupNetstormStateWorld`의 `replaceUber`도 `_createCampaignProductionHud`를 호출해 World 도킹 전 HUD를 만들 수 있다. 완료 기준: 실제 LAN 초기 State에서 이 경로가 언제 선택되는지(코드 경로·관측)와 NSInfo 공장 생성 시점에 미치는 영향 판정 기록. EV-1.
   - [ ] **EL-9-51 E2396 재생 진행창 재대조** [검증] — EL-9-43~46·50 뒤 `elecpj/tests/fixtures/cpp-lan-socket-input-e2396` 입력을 다시 재생한다. E2418 Gump 보고(`elecpj/tests/fixtures/cpp-lan-gump-reports-e2396`, host frame57 201/592·대기 192/644·시작 175/947)와 JS 관측이 같은 처리 단계인지 먼저 확인하고 count/serial을 비교한다. 완료 기준: host·peer·remote의 Fort·대기·시작·안정화 시점 차이0 또는 원인 판정(임의 보정 없음)과 이어지는 재생 범위 기록. EV-1. [E2412](docs/elecpj-build-recorder-owner-2412-20261216.md) · [E2418](docs/elecpj-gump-report-2418-20261216.md)
