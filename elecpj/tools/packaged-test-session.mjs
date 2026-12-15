@@ -40,7 +40,7 @@ async function waitForRenderer(endpoint, child) {
 export async function launchPackagedTest(directory, user) {
     const verified = verifyPackage(path.resolve(directory), process.platform), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
     const { chromium } = createRequire(path.join(root, '../webpj/package.json'))('playwright');
-    const env = { ...process.env, NETSTORM_USER_DATA: path.resolve(user) }; delete env.NODE_OPTIONS;
+    const env = { ...process.env, NETSTORM_USER_DATA: path.resolve(user) }; delete env.NODE_OPTIONS; delete env.ELECTRON_RUN_AS_NODE; // IDE의 Node 실행 모드를 게임 프로세스에 전파하지 않는다.
     const child = spawn(verified.executable, ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1'], { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: false });
     let browser, stderr = ''; child.stdout.on('data', () => {});
     const exited = new Promise(resolve => { child.once('exit', (code, signal) => resolve({ code, signal })); child.once('error', error => resolve({ error: error.message })); });

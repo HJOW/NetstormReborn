@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-15 E2320, 사용자 요청으로 일시 중지): Electron 전체 3,540/3,540(E2319)·웹 Node26 7,376/7,376(E2316)·웹 Node22 7,376/7,376(E2314) 통과. 실제 Windows x64 개발·배포 창에서 1-1 아군 AI 승리와 진행 저장, 두 창 LAN 시작·이동·건설·생산 및 호스트 장애 뒤 재접속, FSR 1.0과 1920·2560·3840폭 고해상도 자동 확대(배포판 포함, 실제 메뉴는 cpppj와 차이 0), User Made Campaigns·기술 도움말·Edit 관련 10차 버그 5건을 확인했고, LAN 진행 상태 저장 계층을 실제 cpppj 저장 파일과 교차해 마쳤으며, 리눅스 x64 ZIP은 WSLg에서 실행했다. 같은 입력의 cpppj 세 창 begin/settled 전체 Session 여섯 관측은 E2240에서 무시0/차이0으로 확인했고, Client 간 차이의 원인은 E2241~E2245에서 판정했으며, 덤프 밖 장기 전역(물리 SP·GameAux 필드·배열·송신 버퍼·별도 소유자·Session 사건)도 같은 실제 입력으로 E2252~E2287에서 맞췄다(그 과정에서 Native 전역 결선 누락과 단독 캠페인 Runtime pin 누락을 고침). 건설 기록 재생은 cpppj 같은 기록의 요청·완성 결과를 대조하고 전체 차이의 원인을 판정했으며(E2292~E2297), cpppj의 운반체 현재 송신·도착 권한 수정(CP1467·1468)을 반영해 원격 수입의 실제 발생을 수집하고(E2303) 같은 입력 재생을 E2320까지 이었다. 맥 배포 스크립트와 Linux 샌드박스 안내 실행 도우미를 만들었다(E2270, macOS·제한 Linux 실행 전). 원격 수입 같은 입력 재생의 마무리와 나머지 장기 전역, 자연 저장 Deck·다른 Factory 대조, 재접속 전체 복원, 메타 장면·멀티 버그 7건, FSR의 다른 장면·GPU 잔여·연속 성능·다중 모니터, 편집기의 원본 대조와 사용자 직접 확인, Windows·리눅스 ARM64 실기기와 맥 실행 확인, 최종 보안 재감사는 미완료다. 현재 작업과 범위·검증 묶음은 [인계 문서](../LEFT_JOBS.webpj.md)를 따른다.
+> 현재 단계(2026-12-15 E2320, 사용자 요청으로 일시 중지): Electron 전체 3,540/3,540(E2319)·웹 Node26 7,376/7,376(E2316)·웹 Node22 7,376/7,376(E2314) 통과. 실제 Windows x64 개발·배포 창에서 1-1 아군 AI 승리와 진행 저장, 두 창 LAN 시작·이동·건설·생산 및 호스트 장애 뒤 재접속, FSR 1.0과 1920·2560·3840폭 고해상도 자동 확대(배포판 포함, 실제 메뉴는 cpppj와 차이 0), User Made Campaigns·기술 도움말·Edit 관련 10차 버그 5건을 확인했고, LAN 진행 상태 저장 계층을 실제 cpppj 저장 파일과 교차해 마쳤으며, 리눅스 x64 ZIP은 WSLg와 Debian Wayland/X11에서 실행했다(E2351, 기본 Wayland의 숨겨진 창 시작 문제 수정·실제 이름공간 제한/복구·아이콘 확인). 같은 입력의 cpppj 세 창 begin/settled 전체 Session 여섯 관측은 E2240에서 무시0/차이0으로 확인했고, Client 간 차이의 원인은 E2241~E2245에서 판정했으며, 덤프 밖 장기 전역(물리 SP·GameAux 필드·배열·송신 버퍼·별도 소유자·Session 사건)도 같은 실제 입력으로 E2252~E2287에서 맞췄다(그 과정에서 Native 전역 결선 누락과 단독 캠페인 Runtime pin 누락을 고침). 건설 기록 재생은 cpppj 같은 기록의 요청·완성 결과를 대조하고 전체 차이의 원인을 판정했으며(E2292~E2297), cpppj의 운반체 현재 송신·도착 권한 수정(CP1467·1468)을 반영해 원격 수입의 실제 발생을 수집하고(E2303) 같은 입력 재생을 E2320까지 이었다. 맥 배포 스크립트와 Linux 샌드박스 안내 실행 도우미를 만들었다(E2270, macOS 실행 전·Linux 제한 환경은 E2351 확인). 원격 수입 같은 입력 재생의 마무리와 나머지 장기 전역, 자연 저장 Deck·다른 Factory 대조, 재접속 전체 복원, 메타 장면·멀티 버그 7건, FSR의 다른 장면·GPU 잔여·연속 성능·다중 모니터, 편집기의 원본 대조와 사용자 직접 확인, Windows·리눅스 ARM64 실기기와 맥 실행 확인, 최종 보안 재감사는 미완료다. 현재 작업과 범위·검증 묶음은 [인계 문서](../LEFT_JOBS.webpj.md)를 따른다.
 
 ## 폴더 구조
 
@@ -75,7 +75,7 @@ node elecpj/tools/package.mjs --platform win32 --arch x64
 
 지원 조합은 `win32/x64`, `win32/arm64`, `linux/x64`, `linux/arm64`, `darwin/arm64`다. 맥 패키지는 macOS에서 만든다. 마지막 JSON의 `directory`가 `elecpj/out/packages/build-*/Netstorm-대상-아키텍처` 폴더를 가리킨다. 기존 폴더는 덮어쓰지 않는다. Windows에서는 폴더 전체를 옮겨 `Netstorm.exe`를 실행한다. `resources/data`와 실행 파일 옆 `fonts`도 필요하다(맥은 `Netstorm.app/Contents/Resources/fonts`). `licenses`·`LICENSE-Netstorm.txt`·Electron 고지와 글꼴 허가문을 함께 배포한다.
 
-도구는 자산 매니페스트 509개 파일의 크기·SHA-256, 글꼴 위치, 원본 ICO의 두 프레임과 Windows 실행 파일의 아이콘 바이트, PE 아키텍처, 개발 의존성 비포함을 검사한다. Windows x64의 실제 메뉴·1-1 진입·저장·종료를 확인했다. 다른 OS/아키텍처의 실제 실행은 후속 단계다. [검증 기록](../docs/elecpj-packaging-20261201.md)
+도구는 자산 매니페스트 509개 파일의 크기·SHA-256, 글꼴 위치, 원본 ICO의 두 프레임과 Windows 실행 파일의 아이콘 바이트, PE 아키텍처, 개발 의존성 비포함을 검사한다. Windows x64의 실제 메뉴·1-1 진입·저장·종료를 확인했다. Linux x64도 Debian Wayland/X11에서 메뉴·미션·저장·종료를 확인했다(E2351). ARM64와 macOS의 실제 실행은 후속 단계다. [검증 기록](../docs/elecpj-packaging-20261201.md)
 
 Windows ZIP은 다음 bat로 만든다. 파일명까지 포함한 저장 경로를 인수로 주거나, 인수 없이 실행해 입력한다. 입력이 비어 있으면 취소한다. 같은 이름의 파일이 있으면 보존하고 실패한다. 빌드 실패·패키징 실패·압축 실패도 종료코드1이다.
 
@@ -88,9 +88,9 @@ elecpj\package-windows-arm64.bat "H:\배포\Netstorm-arm64.zip"
 
 x64 ZIP 압축 해제 후 실제 실행과 ARM64 ZIP 압축 해제 정적 검사를 마쳤다. ARM64 실제 실행은 대상 장치 확인으로 남는다. [Windows 배포 검증](../docs/elecpj-windows-distribution-20261201.md)
 
-Linux ZIP은 `./elecpj/package-linux-x64.sh "/경로/Netstorm.zip"` 또는 `./elecpj/package-linux-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 인수 없이 실행하면 저장 파일을 묻고 빈 입력은 취소한다. Python 3.9 이상이 필요하며 `zip` 명령은 필요하지 않다. x64는 WSLg에서 압축 해제 후 실행을 확인했고 ARM64 실기기와 이름공간 제한 환경은 아직 남는다. [Linux 배포 검증](../docs/elecpj-linux-distribution-2185-20261212.md)
+Linux ZIP은 `./elecpj/package-linux-x64.sh "/경로/Netstorm.zip"` 또는 `./elecpj/package-linux-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 인수 없이 실행하면 저장 파일을 묻고 빈 입력은 취소한다. Python 3.9 이상이 필요하며 `zip` 명령은 필요하지 않다. x64는 WSLg와 Debian Wayland/X11에서 압축 해제 후 실행을 확인했다. 새 ZIP·실행 권한·실제 이름공간 제한/복구·원본 창 아이콘은 E2351에서 검증했으며 ARM64 실기기는 아직 남는다. [Linux 배포 검증](../docs/elecpj-linux-distribution-2185-20261212.md)
 
-Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-netstorm.sh`로 실행한다. 비특권 사용자 이름공간을 만들 수 없는 환경이면 `chrome-sandbox`를 root 소유 4755로 바꾸는 두 명령을 안내한다. 샌드박스를 끄거나 `sudo`를 대신 실행하지 않는다. 실제 제한 환경에서는 아직 확인하지 않았다.
+Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-netstorm.sh`로 실행한다. 비특권 사용자 이름공간을 만들 수 없는 환경이면 `chrome-sandbox`를 root 소유 4755로 바꾸는 두 명령을 안내한다. 샌드박스를 끄거나 `sudo`를 대신 실행하지 않는다. Debian의 시험용 사용자 이름공간에서 실제 생성 제한·실패133·안내·권한 설정 뒤 기본 Wayland 메뉴·1-1·저장·종료0과 커널 샌드박스를 확인했다. **setuid 도우미가 필요한 환경에서는 공백 없는 폴더에 압축 해제해야 한다.** 현재 Electron 런타임은 도우미 경로에 공백이 있으면 권한 설정 뒤에도 시작에 실패한다(EL-11-08). [검증과 제약](../docs/elecpj-linux-verification-2351-20261215.md)
 
 맥(Apple Silicon) ZIP은 macOS에서 `./elecpj/package-mac-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 저장 위치 입력·빈 값 취소·기존 파일 보존 규칙은 위와 같고 `codesign`·`ditto`로 ad-hoc 서명(공증 없음)과 압축을 한다. 받은 사람은 압축 해제 뒤 `xattr -dr com.apple.quarantine Netstorm.app`을 실행하거나 시스템 설정의 개인정보 보호 및 보안에서 열기를 허용해야 할 수 있다. 이 스크립트는 아직 macOS에서 실행하지 않았다. [맥 스크립트·Linux 안내](../docs/elecpj-deploy-scripts-2270-20261214.md)
 
@@ -98,7 +98,7 @@ Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-nets
 
 - 편집용 기존 loose 맵/시나리오는 배포판 `resources/editor-maps/d`(개발은 보호된 `originals/d`)에서 읽고 사용자 `CustomMaps/d`에 최초 이관한다. 일반 미션 자료 `resources/data`와 분리돼 있다. 목록 IPC·이관 장부/삭제 표식과 종료 때 lease 반납을 확인했고, 메뉴 연결(E1530)과 최초 이관 로딩창·진행률(E1606)도 마쳤다. [목록 IPC 검증](../docs/elecpj-editor-catalog-ipc-20261201.md)
 
-- 원본 ICO를 favicon과 Windows 창16/32픽셀 아이콘으로 사용한다. 실제 배포 창의 두 아이콘은 원본과 차이0픽셀이며 다른 플랫폼의 창은 원본32픽셀 PNG를 사용한다. [검증](../docs/elecpj-icons-20261201.md)
+- 원본 ICO를 favicon과 Windows 창16/32픽셀 아이콘으로 사용한다. 실제 배포 창의 두 아이콘은 원본과 차이0픽셀이며 다른 플랫폼의 창은 원본32픽셀 PNG를 사용한다. Linux X11 실제 창도 원본과 차이0픽셀이고, Wayland 제목 표시줄의 표시를 확인했다(E2351). [검증](../docs/elecpj-icons-20261201.md)
 
 - 렌더러 주소는 `netstorm-app://game/index.html` 이다. `/data/` 는 게임 자료(개발 실행은 `webpj/www/data` 를 그대로 읽음), `/data/fonts/` 는 글꼴(배포판은 실행 파일 옆 `fonts`, 맥은 `Netstorm.app/Contents/Resources/fonts`), 나머지는 `app/` 이다. 폴더 밖으로 나가는 주소는 404 다.
 - 사용자 데이터 루트는 Windows `%USERPROFILE%\Saved Games\Netstorm`, 리눅스·맥 `$HOME/.netstorm` 이다. Electron 자체 프로필(Chromium 캐시·저장소·충돌 덤프 폴더)도 그 아래 `ElectronProfile` 로 옮겼다(AGENTS 5차: 자동 생성 파일은 모두 이 루트 아래).
