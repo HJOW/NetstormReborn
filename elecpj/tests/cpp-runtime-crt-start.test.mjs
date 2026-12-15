@@ -4,6 +4,7 @@ import { compareSessionDumps } from '../../webpj/tools/session-dump-compare.mjs'
 import { CPP_GAME_AUX_FIELDS, dumpCppComparableClientGlobals, parseCppClientGlobals, readCppComparableClientOwners } from '../tools/cpp-client-globals.mjs'; // 같은 입력 직전의 장기 지형/SP 전체를 대조한다.
 import { compareCppRuntimeLocalStateObservations } from '../tools/cpp-runtime-local-state-observation.mjs'; // 같은 요청의 실제 State와 미해결 관계를 비교한다.
 import { compareCppRuntimeJoinedObservations } from '../tools/cpp-runtime-joined-observation.mjs'; // 같은 요청의 Registry와 State 토큰 관계를 함께 대조한다.
+import { compareCppChunkMapObservations } from '../tools/cpp-runtime-chunk-map-observation.mjs'; // 같은 요청의 실제 청크 전체를 비교한다.
 import { compareCppSurfaceListsObservations } from '../tools/cpp-runtime-surface-lists-observation.mjs'; // 같은 요청의 실제 정적 목록과 섬 원문을 비교한다.
 import { compareCppSurfaceSpatialObservations } from '../tools/cpp-runtime-spatial-observation.mjs'; // 같은 요청의 실제 풀·해시와 spot을 비교한다.
 import { compareCppSurfaceTypeObservations } from '../tools/cpp-runtime-surface-observation.mjs'; // 같은 요청의 실제 가변 TYPE을 현재 저장소와 비교한다.
@@ -165,6 +166,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     assert.deepEqual(spatialDifferences,{count:0,examples:[]},client.role+' '+label+' 표면 공간');
                     const listsDifferences=compareCppSurfaceListsObservations(app._surfaceStorage,client,label); // 관측이 있는 경우에만 실제 저장소 전체를 대조한다.
                     if(listsDifferences) assert.deepEqual(listsDifferences,{count:0,examples:[]},client.role+' '+label+' 표면 목록');
+                    const chunkDifferences=compareCppChunkMapObservations(app._surfaceStorage,client,label); // 관측이 있는 경우만 실제 전체 청크를 비교한다.
+                    if(chunkDifferences) assert.deepEqual(chunkDifferences,{count:0,examples:[]},client.role+' '+label+' 청크 지도');
                     if(client.connectionRegistry){ // 같은 요청에 Registry가 있으면 공유 토큰 관계와 모든 표를 함께 대조한다.
                         const joined=compareCppRuntimeJoinedObservations(app,client,label);
                         assert.deepEqual(joined.stateDifferences,[],client.role+' '+label+' State');
