@@ -3355,3 +3355,6 @@ elecpj/tests/fixtures/gameplay-globals-cpp-20261215.tsv* -text
 
 # Gameplay 하위 owner의 독립 관측 바이트와 해시를 유지한다.
 elecpj/tests/fixtures/gameplay-owners-cpp-20261215.tsv* -text
+
+# TYPE 독립 관측의 LF와 원문 해시를 운영체제 간에 보존한다.
+elecpj/tests/fixtures/surface-types-cpp-20261215.tsv* -text

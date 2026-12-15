@@ -1,0 +1,12 @@
+{
+  "kind": "독립 C++ TYPE 초기값 및 명시 입력; 실제 LAN 수집 아님",
+  "sha256": "ee10e031c90426549e661575198b64800156e588f1176380a176aebcbd1ba48e",
+  "bytes": 411,
+  "executableSha256": "41e0b4b81a2523f185c71ae2106428fd8c433f1209c1a22cc5abc1b8fa9eb167",
+  "sources": {
+    "elecpj/tools/surface-types-probe.cpp": "43295dbb236bd116b9cd4299f9a17141ce110ea9197508791db4d4ed004857df",
+    "elecpj/tools/lan-scene-oracle/observed-surface-types.cpp": "49ef187dc873bcf0c936308cb7327240bad64360755ca721973460e8f18bf807",
+    "elecpj/tools/lan-scene-oracle/observed-surface-types.h": "14a056dae0d8bd71fafb79660086d43e100f22600d15eb46fee092b9d79f83dc",
+    "cpppj/src/o/RiftType.h": "9d60d10981458b79a5dbd171cd73377c74aa81aae9d0408d38ef74f3e2cc84ab"
+  }
+}
