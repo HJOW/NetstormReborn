@@ -3357,7 +3357,9 @@ elecpj/tests/fixtures/gameplay-globals-cpp-20261215.tsv* -text
 elecpj/tests/fixtures/gameplay-owners-cpp-20261215.tsv* -text
 
 # TYPE 독립 관측의 LF와 원문 해시를 운영체제 간에 보존한다.
-elecpj/tests/fixtures/surface-types-cpp-20261215.tsv* -text
+elecpj/tests/fixtures/surface-types-cpp-20261215.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/surface-types-cpp-20261215.tsv.json text eol=lf
 
 # 표면 공간 독립 관측의 gzip 원문과 해시 메타데이터를 보존한다.
-elecpj/tests/fixtures/surface-spatial-cpp-20261215.tsv.gz* -text
+elecpj/tests/fixtures/surface-spatial-cpp-20261215.tsv.gz -text
+elecpj/tests/fixtures/surface-spatial-cpp-20261215.tsv.gz.json text eol=lf

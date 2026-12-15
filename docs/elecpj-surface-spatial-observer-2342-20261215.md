@@ -7,3 +7,5 @@ EL-9-03에서 Session 덤프가 전체 해시만 남기는 free 슬롯까지 SID
 기존 `surface-spatial-probe.cpp`·CMake와 이름이 겹친 것을 발견해 원래 파일을 복원하고 새 `observed-surface-spatial-*` 이름으로 분리·재빌드했다. 기존 Graph/Neighbors 검사도 양쪽 Node에서 통과했다. Session 덤프는 풀 전체 FNV-1a 해시와 free가 아닌 슬롯을 이미 출력하지만 해시만으로 각 free BYTE와 삭제 기록을 식별할 수 없어 이를 새 원문으로 보존한다.
 
 현재는 독립 관측기다. 실제 게임의 같은 MCP 응답 수집·보존·재생 결선, 큰 응답의 30초 제한/메모리 영향과 관측 중 할당 영향, 실제 세 창 차이 판정, 섬/목록/건설 전역은 남았다. 기존 fixture나 실제 LAN 관측으로 합성하지 않았다. 비회귀 한 단위 뒤 웹 Node26 정기 전체가 필요하다.
+
+후속 형식 교정: 두 독립 관측의 JSON 메타데이터를 LF로 통일하고, TYPE TSV의 의도된 빈 마지막 필드와 공간 gzip의 바이트 보존을 `.gitattributes`에 명시했다. fixture 원문이나 해시는 바꾸지 않는다. 이 교정은 비회귀 작업 단위로 세지 않는다.
