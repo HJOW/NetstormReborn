@@ -1106,9 +1106,17 @@ export class Netstorm {
         globals.rotationMode().value = this._gameData.readInt('rotmode', 0).value >>> 0;
     }
 
+    // 현재 Client의 메뉴 옵션 DWORD 세 개를 원본 ReadInt처럼 누락 시 보존하며 같은 저장소에 해석한다.
+    _syncClientMainMenuOptions() {
+        const local = this._clientLocal, data = this._gameData; if (!local || !data) return;
+        for (const [key, box] of [['tellTips', local.tellTips()], ['tipNumber', local.tipNumber()], ['autoDemo', local.autoDemo()]]) { // 원문 순서와 현재 DWORD를 사용한다.
+            box.value = data.readInt(key, box.value | 0).value >>> 0;
+        }
+    }
+
     // 전체 State 부모가 선택한 위치에서 현재 웹 설정의 기존 소비자들을 다시 해석한다.
     _interpretClientStateOptions() {
-        this._syncClientCloudOptions(); this._syncClientHelpWord(); this._syncClientOwnerColorOptions(); this._syncClientCursorOptions();
+        this._syncClientCloudOptions(); this._syncClientHelpWord(); this._syncClientOwnerColorOptions(); this._syncClientCursorOptions(); this._syncClientMainMenuOptions();
         this._surfaceStorage.transmission.state.compress = this._gameData.readInt('cs', this._surfaceStorage.transmission.state.compress).value | 0;
         if (this._clientTrace) this._clientTrace.log.level = this._gameData.readInt('tracelevel', this._clientTrace.log.level).value | 0;
         this._applySettings();
@@ -2799,7 +2807,7 @@ export class Netstorm {
             this._syncClientCloudOptions(); this._syncClientHelpWord();
             if (!this._clientPaletteScreen) this._initializeClientPalette(this._gameAssets);
             if (!this._clientColorSort.mapsReady) this._initializeClientPaletteCache(this._gameAssets);
-            this._syncClientOwnerColorOptions(); this._syncClientCursorOptions();
+            this._syncClientOwnerColorOptions(); this._syncClientCursorOptions(); this._syncClientMainMenuOptions();
             if (!this._clientGump) this._initializeClientGump();
             if (!this._clientGuide) this._initializeClientGuide();
             // 자산·같은 Player/Core·현재 UI가 준비된 Client만 호스트의 장기 전송에 공개한다.
@@ -3336,13 +3344,13 @@ export class Netstorm {
         if (key === 'sound' || key === 'music' || key === 'soundVolume' || key === 'musicVolume' || key === 'swapLeftRightSpeakers') this._applySettings();
         const value = this._settings?.get(key);
         if (value !== undefined) this._gameData?.set(key, value, { silent: true });
-        this._syncClientCloudOptions(); this._syncClientHelpWord(); this._syncClientOwnerColorOptions(); this._syncClientCursorOptions();
+        this._syncClientCloudOptions(); this._syncClientHelpWord(); this._syncClientOwnerColorOptions(); this._syncClientCursorOptions(); this._syncClientMainMenuOptions();
     }
 
     // 게임 데이터 설정 층에 쓴 값을 저장소로 옮긴다(원본에서는 메인 루프가 변경 표시를 보고 options.cfg 를 저장한다). 진행 값(`Done*`)은 진행 저장소에,
     // 설정 키(대소문자 무시)는 설정 저장소에 넣어 로컬 저장소에 바로 저장한다. 그 밖의 값(`global.` 실행 중 값 등)은 저장하지 않는다. (2026-10-30 WB03-H)
     _onConfigWrite(key, value) {
-        this._syncClientCloudOptions(); this._syncClientHelpWord(); this._syncClientOwnerColorOptions(); this._syncClientCursorOptions();
+        this._syncClientCloudOptions(); this._syncClientHelpWord(); this._syncClientOwnerColorOptions(); this._syncClientCursorOptions(); this._syncClientMainMenuOptions();
         if (isProgressKey(key)) {
             this._progress?.set(key, value);
             return;
@@ -3358,7 +3366,7 @@ export class Netstorm {
         if (!data || !this._settings || !this._progress) return;
         // 설정과 진행 값을 하나씩 옮긴다.
         for (const [key, value] of Object.entries({ ...this._settings.snapshot(), ...this._progress.snapshot() })) data.set(key, value, { silent: true });
-        this._syncClientCloudOptions(); this._syncClientHelpWord(); this._syncClientCursorOptions();
+        this._syncClientCloudOptions(); this._syncClientHelpWord(); this._syncClientCursorOptions(); this._syncClientMainMenuOptions();
     }
 
     // 현재 설정(소리 켜짐·음악 켜짐·음량 단계)을 재생기에 적용한다. 음악을 다시 켠 경우 메인 메뉴 곡을 이어 재생한다. (2026-10-29 WB03-F)
