@@ -45,17 +45,19 @@ TEST_CASE(rawPriestArrival_real_path_step_parent_halt_arrival_cleanup_same_host)
 
 // 독립 값형 입력을 반대로 둬도 실제 현재 권한이 중립 귀환/Carrier 위임을 선택한다.
 TEST_CASE(PriestArrival_CurrentAuthorityOverridesStaleSnapshot) {
-    for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) for (const bool currentValue:{false,true}) { // 두 판본의 같은 실제 HP/Carrier/섬 모듈이다.
+    for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) for (const bool currentValue:{false,true}) for (unsigned gate=0;gate<3;++gate) { // 권한/로딩/억제 각각의 현재 관문을 두 판본에서 검사한다.
         ArrivalScene scene(edition,"{\"boss\":0,\"controlled\":0,\"depth\":1,\"genus\":2162688,\"helper\":0,\"owner\":0,\"path\":0,\"reply\":1000,\"scene\":0}");
         const bool patch=edition==OriginalEdition::Patch1078;auto raw=scene.pool.AllocatedBytes(Sid{50});Put(raw,26,200,patch ? 4 : 2);raw[patch ? 34 : 32]=0;scene.types[158].maxHitPoints=200; // 전체 HP의 중립 사제를 명시 입력으로 만든다.
         CanonPlacementTerrainState terrainState;std::vector<PriestPlainCanonType> plain(scene.types.size());CanonPlacementTerrainHooks terrainHooks; // 이 HP 분기에서는 지역/배치 순회를 실행하지 않는다.
         terrainHooks.candidatePermission=ArrivalForbidden<bool,const CanonPlacementQuery&,Sid>();terrainHooks.shapePermission=ArrivalForbidden<bool,const CanonPlacementQuery&,const CanonPlacementCell&>();terrainHooks.finishRelations=ArrivalForbidden<bool,const CanonPlacementQuery&,CanonPlacementTerrainState&>();
         RawCanonPlacementTerrain terrain(scene.pool,scene.types,plain,scene.hash.Entries(0),terrainState,std::move(terrainHooks));std::vector<std::uint8_t> islandBytes(RawIslandRuntime::kBytes);FortFinishOwnerState modes;SquidPostPopList residences;std::uint32_t revision{},changed{};IslandRuntimeHooks islandHooks; // 같은 Pool의 실제 읽기 본체다.
         islandHooks.setResidenceOwner=ArrivalForbidden<void,Sid,std::uint32_t>();islandHooks.assertion=ArrivalForbidden<void,IslandRuntimeAssertion>();RawIslandRuntime islands(scene.pool,scene.hash,islandBytes,modes,residences,revision,changed,std::move(islandHooks));
-        bool current=!currentValue;PriestArrivalState state;state.boss=!currentValue; // 생성 뒤 owner 변경도 현재 조회에 반영한다.
+        bool current=!currentValue,suppressed=currentValue;std::uint32_t depth=currentValue ? 0x80000000U:0;PriestArrivalState state;state.boss=gate==0 ? !currentValue:true;state.loading=gate==1 && currentValue;state.suppressNeutralReturn=gate==2 && currentValue; // 생성 뒤 owner 변경도 현재 조회에 반영한다.
         const auto bind=[]<class State>(State& selected,const bool& value) { if constexpr (requires { selected.sharedBoss=&value; }) selected.sharedBoss=&value; }; // 수정 전에도 컴파일해 실제 반환 실패를 확인한다.
-        bind(state,current);std::uint32_t returns{};PriestArrivalHooks hooks;hooks.destroy=ArrivalForbidden<void,Sid,std::uint32_t>();hooks.neutralReturn=[&](Sid sid) { CHECK(sid==Sid{50});++returns; }; // 중립 귀환 요청만 관측한다.
-        RawPriestArrival arrival(scene.pool,*scene.priest,*scene.reward,terrain,islands,*scene.footprint,*scene.create,*scene.arrival,state,std::move(hooks));current=currentValue;
+        if(gate==0) bind(state,current);
+        const auto bindModes=[]<class State>(State& selected,unsigned gate,const std::uint32_t& loading,const bool& suppress) { if constexpr (requires { selected.sharedLoadingDepth=&loading;selected.sharedSuppressNeutralReturn=&suppress; }) { if(gate==1) selected.sharedLoadingDepth=&loading;if(gate==2) selected.sharedSuppressNeutralReturn=&suppress; } }; // 수정 전에도 실제 분기의 실패를 관측한다.
+        bindModes(state,gate,depth,suppressed);std::uint32_t returns{};PriestArrivalHooks hooks;hooks.destroy=ArrivalForbidden<void,Sid,std::uint32_t>();hooks.neutralReturn=[&](Sid sid) { CHECK(sid==Sid{50});++returns; }; // 중립 귀환 요청만 관측한다.
+        RawPriestArrival arrival(scene.pool,*scene.priest,*scene.reward,terrain,islands,*scene.footprint,*scene.create,*scene.arrival,state,std::move(hooks));current=currentValue;depth=currentValue ? 0:0x80000000U;suppressed=!currentValue;
         CHECK(arrival.Arrival(Sid{50},7,8)==(currentValue ? 1001U : 1000U));CHECK(returns==(currentValue ? 1U : 0U));
     }
 }

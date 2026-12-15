@@ -9,6 +9,10 @@ namespace netstorm::o {
 struct PriestArrivalState {
     bool boss{true},loading{},suppressNeutralReturn{}; //00540bc4/005c89b8/00594fa4 및 CD00540a2c/005178d4/0052e170이다.
     const bool* sharedBoss{}; // 실제 Client 권한의 같은 장기 주소이며 독립 원본 입력은 기존 bool을 쓴다.
+    const std::uint32_t* sharedLoadingDepth{}; // 실제 직렬화/공간 처리의 현재 로딩 깊이 DWORD다.
+    const bool* sharedSuppressNeutralReturn{}; // 같은 Client 미션 후처리 억제 플래그다.
+    bool Loading() const { return sharedLoadingDepth ? *sharedLoadingDepth!=0 : loading; } // 중립 조건마다 현재 비영 깊이를 읽는다.
+    bool SuppressNeutralReturn() const { return sharedSuppressNeutralReturn ? *sharedSuppressNeutralReturn : suppressNeutralReturn; } // 선행 지역 효과 뒤에도 현재 억제 값을 읽는다.
     bool Boss() const { return sharedBoss ? *sharedBoss : boss; } // 각 원문 관문에서 선행 효과 뒤 현재 권한을 읽는다.
 };
 // 선택된 부모 자기삭제/큰 귀환 몸체는 빈 효과로 완료 처리하지 않는다.

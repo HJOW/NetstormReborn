@@ -35,7 +35,7 @@ std::array<float,2> RawPriestArrival::Position(Sid sid) const { const auto raw=p
 // 중립0과 실제 owner BYTE를 효과 뒤 다시 읽는다.
 std::uint32_t RawPriestArrival::Owner(Sid sid) const { return pool_.Slot(sid)[pool_.Edition()==OriginalEdition::Patch1078 ? 34 : 32]; }
 // 실제 CD0040c3d0은 loading부터 검사하며 패치 wrapper도 같은 세 입력을 읽는다.
-bool RawPriestArrival::NeutralEligible(Sid sid) const { return !state_.loading && !Owner(sid) && !state_.suppressNeutralReturn; }
+bool RawPriestArrival::NeutralEligible(Sid sid) const { return !state_.Loading() && !Owner(sid) && !state_.SuppressNeutralReturn(); }
 // 현재 지면이 없으면 sentinel127→Temple0이며 실제 섬 getter를 재사용한다.
 Sid RawPriestArrival::TempleAt(float x,float y) const {
     const auto island=terrain_.RegionAt(Coordinate(x),Coordinate(y));if (island==kPriestNoIsland) return {};const auto temple=islands_.Temple(std::bit_cast<std::int32_t>(island));if (temple>=pool_.Capacity()) throw std::out_of_range("사제 도착 현재 섬 Temple SID");return Sid{static_cast<std::uint16_t>(temple)};

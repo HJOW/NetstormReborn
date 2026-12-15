@@ -40,7 +40,7 @@ std::int32_t RawPriestHalt::Cell(float coordinate,float bias) {
 // 원본 +38은 공간 callback 전에 최초 좌표를 보관하며 이후 raw 위치를 재조회하지 않는다.
 std::uint32_t RawPriestHalt::Halt(Sid sid) const {
     const auto initial=Position(sid);
-    if (state_.battle) {
+    if (state_.Battle()) {
         const auto x=Cell(initial[0],kGroundBias),y=Cell(initial[1],kGroundBias);
         const bool ground=(spots_[static_cast<std::size_t>(y*256+x)]&6)!=0;
         if (!ground) {
@@ -61,9 +61,9 @@ std::uint32_t RawPriestHalt::CommonHalt(Sid sid) const {
     // 기본 finder의0단계/버킷 순서와 buried 제외를 그대로 재사용한다.
     for (auto candidate=finder.Begin({x,y,x,y});candidate.value;candidate=finder.Next()) {
         const auto type=pool_.Slot(candidate)[10];
-        if (candidate!=sid && type==state_.carrierType) {
+        if (candidate!=sid && type==state_.CarrierType()) {
             const auto result=hooks_.carrierPickup(candidate);if (patch ? result==kChanged : result!=0) return kChanged;
-        } else if (patch && candidate!=sid && type==state_.nuggetCarrierType) {
+        } else if (patch && candidate!=sid && type==state_.NuggetCarrierType()) {
             if (hooks_.nuggetTransfer(candidate)==kChanged) return kChanged;
         }
     }

@@ -27,7 +27,7 @@ template<class State> bool CurrentArrivalBoss(const State& state) {
 
 // 같은 실제 일반 전투 생성/모듈 설치 후, Login이 바꾸는 현재 서비스만 명시 입력으로 교체한다.
 bool Run(const std::filesystem::path& root,const GameAssets& assets,const BaseFileSystem& files,
-    unsigned kind,bool initialSender,bool authorityOnly=false) {
+    unsigned kind,bool initialSender,unsigned authorityOnly=0) {
     ClientOptions options;options.gameDirectory=root;options.noAudio=true;options.forceModsOff=true;
     Client client(std::move(options));InitializeClientPlayerRecords(client);
     const auto game=client.GameplayGlobals();game->world.editor=0;game->world.missionPost=false;
@@ -68,6 +68,21 @@ bool Run(const std::filesystem::path& root,const GameAssets& assets,const BaseFi
     if (initialSender) s.carrierRequest=receiver(a);
     RawCampaignSession session(assets,files,{},"",std::move(s));auto& impl=*session.impl_;
     impl.ConnectBuilding();impl.ConnectMotion();
+    if (authorityOnly==2) {
+        const auto observe=[]<class Halt,class Priest>(const Halt& halt,const Priest& priest) { // 구제품에서도 실제 저장된 사본을 관측하며 기대값으로 보정하지 않는다.
+            std::array<std::uint32_t,5> value{halt.battle,priest.loading,priest.suppressNeutralReturn,halt.carrierType,halt.nuggetCarrierType};
+            if constexpr(requires { halt.Battle();priest.Loading();priest.SuppressNeutralReturn();halt.CarrierType();halt.NuggetCarrierType(); }) value={halt.Battle(),priest.Loading(),priest.SuppressNeutralReturn(),halt.CarrierType(),halt.NuggetCarrierType()};
+            return value;
+        };
+        bool passed=true; // 실제 같은 owner를 생성 후 여러 차례 변경한다.
+        for (unsigned index=0;index<4;++index) {
+            surface->ownerMode.battle=(index&1)!=0;impl.objectState.loadingDepth=index==1 ? 0x80000000U:index==2 ? 1U:0U;game->world.missionPost=(index&1)==0;
+            game->GameAux()->RainWalkerType()=0x80000000U+index;game->GameAux()->EmptyCarrierType()=0xffffffffU-index;
+            const auto actual=observe(impl.motionState.halt,impl.motionState.priest);const std::array<std::uint32_t,5> expected{surface->ownerMode.battle,impl.objectState.loadingDepth!=0,game->world.missionPost,game->GameAux()->RainWalkerType(),game->GameAux()->EmptyCarrierType()};
+            const bool equal=actual==expected;passed=passed && equal;std::cout<<"{\"modes\":["<<actual[0]<<','<<actual[1]<<','<<actual[2]<<','<<actual[3]<<','<<actual[4]<<"],\"passed\":"<<equal<<"}\n";
+        }
+        return passed;
+    }
     if (authorityOnly) {
         auto& authority=*game->Authority();const auto saved=authority.boss; // 실제 Login과 같은 장기 권한의 주소다.
         std::array<bool,4> observed{},halt{},priest{},cleanup{};const std::array<bool,4> requested{false,true,false,true}; // 같은 실제 owner에 네 번의 권한 변화를 입력한다.
@@ -103,10 +118,10 @@ bool Run(const std::filesystem::path& root,const GameAssets& assets,const BaseFi
 // 실제 모듈의 여섯 독립 사례만 실행한다. Client::Run·창·소켓·게임 승패는 실행하지 않는다.
 int main(int argc,char** argv) {
     try {
-        if (argc!=2 && !(argc==3 && std::string_view(argv[2])=="--authority")) throw std::invalid_argument("읽기 전용 게임 자료 루트와 선택 --authority 필요");
+        if (argc!=2 && !(argc==3 && (std::string_view(argv[2])=="--authority" || std::string_view(argv[2])=="--modes"))) throw std::invalid_argument("읽기 전용 게임 자료 루트와 선택 --authority/--modes 필요");
         const std::filesystem::path root=argv[1];BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");
         GameAssets assets(files,OriginalEdition::Patch1078);bool passed=true;
-        if (argc==3) return Run(root,assets,files,0,false,true) ? 0:1;
+        if (argc==3) return Run(root,assets,files,0,false,std::string_view(argv[2])=="--modes" ? 2U:1U) ? 0:1;
         // 이동·내용물 요청·회수와 최초 송신 장치 유무를 각각 새 실제 Session에서 검사한다.
         for (unsigned kind=0;kind<3;++kind) for (const bool initial:{false,true}) passed=Run(root,assets,files,kind,initial) && passed;
         return passed ? 0 : 1;
