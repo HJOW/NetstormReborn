@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2436 — 사용자 요청으로 목표 일시 중지.** Electron 정기 전체 회귀 도중 중단해 최종 집계가 없으며 통과로 세지 않는다(로그상 통과 표식 902·실패 표식 0). 재개 시 새 격리 경로에서 Electron 전체를 처음부터 재실행한 뒤 EL-9-46 실제 NSInfo HUD 결선을 잇는다. Electron 3/3·Node26 0/4·Node22 5/8이다. 다른 작업으로 보이는 cpppj 변경은 보존했다. [중단 인계](docs/elecpj-regression-interrupted-2436-20261216.md).
+
 **2026-12-16 E2435 — 웹 Node26 정기 전체 7,398/7,398 통과.** 실패·취소·skip·todo0, 고정 소스 E2434다. 다음은 Electron 정기 전체 회귀이며 실제 HUD 결선은 EL-9-46에 남는다. [근거](docs/webpj-node26-regression-2435-20261216.md).
 
 **2026-12-16 E2434 — EL-9-48 완료.** PlayerInfo 입력 본문과 cpppj 독립 관측 23행을 보존하고 재빌드·대조했다. 실제 UI·CS·송신 연결은 EL-9-25에 남으며, NSInfo HUD 결선은 EL-9-46이다. Electron 정기 전체 회귀 차례다(Node26은 E2435 완료). [근거](docs/elecpj-player-info-input-2434-20261216.md).
@@ -55,7 +57,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2431 고정 소스 정기, v26.13.0 | 3,656/3,656 | 1,448,919.6743ms·실패/취소/skip/todo0·종료0. `extracted/e2431-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2431-electron-user-data` 격리, 소스 `45e3907b1` 고정. 비회귀 작업 3/3(E2432·E2433·E2434), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2431 고정 소스 정기, v26.13.0 | 3,656/3,656 | 1,448,919.6743ms·실패/취소/skip/todo0·종료0. `extracted/e2431-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2431-electron-user-data` 격리, 소스 `45e3907b1` 고정. 비회귀 작업 3/3(E2432·E2433·E2434), 정기 차례. E2436은 사용자 요청 중단으로 미완료이며 새 격리 경로에서 다시 실행한다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2435 정기, v26.13.0 | 7,398/7,398 | 194,783.5122ms·실패/취소/skip/todo0·종료0. `extracted/e2435-web26-full.log`·사용자 자료 격리, 소스 `c6f2a0244`. 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서 제외. |
 | 웹 Node22 E2427 정기, v22.23.3 | 7,397/7,397 | 239,074.9617ms·실패/취소/skip/todo0·종료0. `extracted/e2427-web22-full.log`·사용자 자료 격리. 비회귀 작업 5/8(E2428·E2430·E2432·E2433·E2434). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
