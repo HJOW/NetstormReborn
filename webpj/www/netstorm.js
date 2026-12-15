@@ -5063,8 +5063,8 @@ export class Netstorm {
     // 번개 섬광(hooks.flash)은 원본 Client::RequestThunderFlash 처럼 창 모드에서도 실제 ThunderProcess(TYPE 55)를 부착해 SidPool·Kernel 수명을 맞춘다. (2026-11-22 WB04-E1234, 2026-11-24 WB04-E1329: ThunderProcess 연결)
     _runAmbientFrame() {
         const random = this._clientRandom?.game, local = this._clientLocal, clock = this._gameClock; if (!random || !local || !clock) return;
-        const state = this._ambientSound ??= { kind: 0, forced: 0 };
-        stepAmbientSound({ get deadline() { return local.activityEnd().value; }, set deadline(value) { local.activityEnd().value = value; }, get kind() { return state.kind; }, set kind(value) { state.kind = value; }, get forced() { return state.forced; } }, random, {
+        // 원본처럼 주변음의 기한·종류·강제를 모두 같은 장기 Client 물리에서 읽고 쓴다.
+        stepAmbientSound(local.ambientSound(), random, {
             wallSeconds: () => clock.wallSeconds(), currentDialog: () => (this._mainMenu?.dialog ? 1 : 0), flash: (brightness) => { this._startThunderFlash(brightness); },
             sound: (name, loop, volume, pan, priority, limit) => { this._clientSoundPlayer?.playByName(name, loop, volume, pan, priority, limit); },
         });

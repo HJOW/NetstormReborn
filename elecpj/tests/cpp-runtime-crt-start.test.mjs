@@ -137,7 +137,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 // 시각을 새로 조회하지 않고 같은 경계의 장기 기한과 주변음 선택값을 비트로 읽는다.
                 const checkDeadline = index => {
                     if (capture !== 'e2251' && capture !== 'e2252' && capture !== 'e2253') return;
-                    const expected = client.deadlines[index], local = app._clientLocal, ambient = app._ambientSound;
+                    const expected = client.deadlines[index], local = app._clientLocal, ambient = local.ambientSound();
                     const actual = [local.activityEnd().value, local.reconnectSaveEnd().value, local.captureEnd().value].map(startupDoubleBits);
                     assert.deepEqual(actual, [expected.activityBits, expected.saveBits, expected.captureBits], client.role+' frame'+frame+' phase'+expected.phase+' 기한');
                     assert.deepEqual([(ambient?.kind ?? 0) >>> 0, (ambient?.forced ?? 0) >>> 0], [expected.kind, expected.forced], client.role+' frame'+frame+' 주변음');
