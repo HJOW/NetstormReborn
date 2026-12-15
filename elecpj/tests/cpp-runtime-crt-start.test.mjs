@@ -215,6 +215,10 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                         const session = app._campaignWorld.session(), core = session.core(), camera = app._clientGameplay.camera().snapshot().pixels;
                         const point = findCppLanBridgeReachPoint({ cursor: session.cursor(), drop: session.cursorDropSettings(), world: session.world(), frames: core.frames, bridgeType: core.bridgeState.bridgeType, camera, width: app._layout.logicalWidth, height: app._layout.logicalHeight, targetX: Number(match[1]), targetY: Number(match[2]) });
                         assert.ok(point, action.argument); replayCppLanScreenInput(app, { operation: 'click', argument: `screen:${point.x},${point.y}` });
+                    } else if (capture === 'e2303' && client.role === 'peer' && action.argument.startsWith('cell:')) { // 원본과 같은 현재 카메라 투영으로 월드 칸 내부를 클릭한다.
+                        const match = /^cell:(\d+),(\d+)$/u.exec(action.argument); assert.ok(match);
+                        const point = app._clientGameplay.camera().snapshot().project(Number(match[1]) - 0.5, Number(match[2]) - 0.5);
+                        replayCppLanScreenInput(app, { operation: 'click', argument: `screen:${point.x},${point.y}` });
                     } else if (capture === 'e2303' && client.role === 'peer' && frame >= 1011) { // 실제 메뉴의 현재 행만 찾아 같은 마우스 사건을 보낸다.
                         const match = /^menu-command:([0-9a-f]+),([0-9a-f]+)$/u.exec(action.argument);
                         const selector = match ? { command: Number.parseInt(match[1], 16), parameter: Number.parseInt(match[2], 16) } : { label: action.argument };
@@ -246,6 +250,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     }
                     callerChecked = true;
                 }
+                if (capture === 'e2303' && client.role === 'peer' && frame === 2145) assert.equal(app._campaignWorld.selected(), 15371); // 원래 선택 관측과 같은 골렘을 월드 입력으로 선택한다.
                 if (capture === 'e2303' && client.role === 'peer' && frame === 1999) { // 다리 생산 클릭 뒤 현재 미리보기의 실제 TYPE을 확인한다.
                     const session = app._campaignWorld.session(), preview = session.cursorDropSettings().preview; assert.ok(preview);
                     const raw = session.core().pool.slot(preview); assert.equal(raw[18] | (raw[19] << 8), 82);
@@ -268,8 +273,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
                 for (const current of order) await fortFrame(current, frame);
             }
-            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 2130 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' || capture === 'e2303' ? 'peer' : 'remote', stopFrame }); // E2303은 골렘 배치 뒤 다리 배치 입력까지 진행한다.
-            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 6233 : 4278);
+            const stopFrame = capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2303' ? 2200 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: capture === 'e2233' || capture === 'e2303' ? 'peer' : 'remote', stopFrame }); // E2303은 첫 다리 배치 뒤 골렘 월드 이동 입력까지 진행한다.
+            assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2303' ? 6496 : 4278);
             for (const job of plan.jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
