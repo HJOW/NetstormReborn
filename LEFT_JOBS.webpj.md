@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2408 — 웹 Node26 정기 전체 회귀.** 고정 소스 `d28fd8b3b`, Node v26.13.0에서 7,397/7,397 통과, 실패·취소·skip·todo 0, 195,099.0023ms·종료0. 로그 `extracted/e2408-web26-full.log`. 회귀 전용 단위는 다른 주기에 넣지 않는다.
+
 **2026-12-16 E2407 — WebGL2 미지원 별도 프로세스 검증 완료.** 실제 새 Electron 프로세스의 WebGL2 부재, 1920×1080 저장값의 1280×720 복구·고해상도 선택 차단·종료0을 두 차례 확인했다. Electron lint·대응표·경계 통과. EL-6-06 완료, EV-9 나머지는 유지한다. [근거](docs/elecpj-webgl-unavailable-2407-20261216.md).
 
 **2026-12-16 E2406 — Electron 건설 기록 CRT 서식.** 독립 CRT float32 4,096개·특수12개·전체 기록 네 줄을 대조하고 재현 소스·원문을 보존했다. Node26/22 각4/4·Electron lint/build·대응표/경계·체크아웃 원문 일치. 실제 기록기·파일·입력·LAN 재생은 남았다. [근거](docs/elecpj-build-record-format-2406-20261216.md).
@@ -185,7 +187,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
 | Electron 전체 E2405 고정 소스 정기 | 3,604/3,604 | 1,475,498.0591ms·실패/취소/skip/todo0·종료0. `extracted/e2405-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2405-electron-user-data` 격리. 비회귀 작업 2/3(E2406·E2407). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2402 정기, v26.13.0 | 7,387/7,387 | 189,857.2435ms·실패/취소/skip/todo0·종료0. `extracted/e2402-web26-full.log`·비회귀 작업 4/4(E2403·E2404·E2406·E2407), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2408 정기, v26.13.0 | 7,397/7,397 | 195,099.0023ms·실패/취소/skip/todo0·종료0. `extracted/e2408-web26-full.log`·비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node22 E2399 정기, v22.23.3 | 7,387/7,387 | 246,156.2735ms·실패/취소/skip/todo0·종료0. `extracted/e2399-web22-full.log`·비회귀 작업 5/8(E2401·E2403·E2404·E2406·E2407). 회귀 전용 단위는 다른 주기에서도 제외. |
 | E2351 Linux 검증·Wayland 시작 수정 | Node16/16·Python7/7, 새 ZIP 실제 창3구성 통과 | Wayland·X11/공백 경로, 실제 이름공간 제한 후 권한 설정/Wayland 실행·저장·종료0, 아이콘 차이0. [근거](docs/elecpj-linux-verification-2351-20261215.md) |
 | E2323 원격 수입 같은 입력 재생(EL-9-01 완료) | Node26/22 각1/1·연관 각163/163 | 219,327.5982/276,100.2331ms. E2303 입력20,384작업·remote6440, 전체 Session6개·관측 전역 차이0, 수입 할당1회·세 Client SP1300. 양쪽 lint/build·웹 관문10건·대응표/경계 통과. [근거](docs/elecpj-native-content-income-2323-20261215.md) |
