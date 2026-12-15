@@ -1,0 +1,17 @@
+{
+  "kind": "CPP Gameplay observer initial and explicit input; no game window or LAN scene",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "observations": 2,
+  "sha256": "4302eeae14cf95e52c92bcd43ffe0c613c268a1922957e59531c85ee28434bf4",
+  "executableSha256": "d53577ee876c317f53c37868faf2853d707b8702b8f17f47061bc66c1ab6dd68",
+  "sources": {
+    "cpppj/src/client/ClientGameplayGlobals.h": "e224863a2a89a858823e24fe0fc9e78f4ecf3c344a942fdea500a19099873315",
+    "cpppj/src/client/ClientGameplayGlobals.cpp": "db27e8a7376fabde91719a24235a28ff7db3e10835cdbbadf0932b8ab14b5b14",
+    "cpppj/build/lib/Release/netstorm.lib": "ab901af2794e3ebb0bb8ab0d053b12ec73ce565adb82b16ccea82a6e63caff4c",
+    "elecpj/tools/lan-scene-oracle/observed-gameplay.cpp": "7a00f8564b3e5da7be125bed38b6152e3458364631c093ffd47d09f173ba3cda",
+    "elecpj/tools/lan-scene-oracle/observed-gameplay.h": "605368b6e04e5a8d017594dd50410b778a612ebd15b2413920bbf553d7fc9e74",
+    "elecpj/tools/gameplay-globals-probe.cpp": "8562fa1fb286bb242ac89390a2d904879a2d58537513b459d93bc87a79fc6bf0",
+    "elecpj/tools/gameplay-globals-oracle/CMakeLists.txt": "eb35556dd6557379d97adc63424853212896c50ad4f36f225ca416d02d769880"
+  }
+}

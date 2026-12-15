@@ -12,6 +12,7 @@ option(LAN_SCENE_RECORD_CRT_CLOCK "실제 CRT clock 반환을 별도 프레임/�
 option(LAN_SCENE_RECORD_STATE_ALLOCATION "빈 State의 실제 현재 할당 입력을 초기화 전에 기록" OFF)
 option(LAN_SCENE_RECORD_SP_ALLOCATION "최초 SP의 실제 현재 할당 입력과 초기 물리를 기록" OFF)
 option(LAN_SCENE_RECORD_INCOME_ALLOCATION "원격 수입 패킷의 실제 최초 할당 입력을 기록" OFF)
+option(LAN_SCENE_RECORD_GAMEPLAY "같은 요청에서 Gameplay22필드·권한·배열의 실제 비트를 읽음" OFF)
 option(LAN_SCENE_RECORD_GAME_AUX "같은 Session 요청에서 실제 GameAux 필드를 읽음" OFF)
 option(LAN_SCENE_RECORD_GAME_AUX_ARRAYS "같은 요청에서 GameAux 배열의 원래 물리를 읽음" OFF)
 option(LAN_SCENE_RECORD_GAME_AUX_WIRE "같은 요청에서 GameAux 송신 헤더와 버퍼를 읽음" OFF)
@@ -59,6 +60,12 @@ if(LAN_SCENE_RECORD_SESSION_EVENT)
 #include "observed-session-event.h"]=])
     scene_replace_once([=[(client.Menu() ? client.Menu()->SessionStateDump() : netstorm::client::DumpSessionState(client, nullptr)) + netstorm::observation::DumpClientGlobals(client)]=] [=[([&] { netstorm::client::BeginObservedSessionEvent(); try { auto dump=client.Menu() ? client.Menu()->SessionStateDump() : netstorm::client::DumpSessionState(client, nullptr); auto event=netstorm::client::FinishObservedSessionEvent(); return dump+netstorm::observation::DumpClientGlobals(client)+event; } catch (...) { netstorm::client::CancelObservedSessionEvent(); throw; } }())]=])
 endif()
+if(LAN_SCENE_RECORD_GAMEPLAY)
+    # 기존 Session/전역/사건 출력 뒤 같은 현재 소유자의 읽기 전용 sidecar만 붙인다.
+    scene_replace_once([=[#include "observed-client-globals.h"]=] [=[#include "observed-client-globals.h"
+#include "observed-gameplay.h"]=])
+    scene_replace_once([=[netstorm::observation::DumpClientGlobals(client)]=] [=[(netstorm::observation::DumpClientGlobals(client)+netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals()))]=])
+endif()
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/McpServerScene.cpp" "${scene_protocol}")
 
 # 라이브러리의 원래 MCP 번역 단위 대신 관측 분배기만 링크하며 게임 본문은 수정하지 않는다.
@@ -69,6 +76,9 @@ add_executable(lan_scene_oracle
     "${NETSTORM_REPO}/cpppj/src/app/ProductVersion.rc"
     "${NETSTORM_REPO}/cpppj/src/app/NetstormCpp.manifest")
 set_target_properties(lan_scene_oracle PROPERTIES OUTPUT_NAME Netstorm)
+if(LAN_SCENE_RECORD_GAMEPLAY)
+    target_sources(lan_scene_oracle PRIVATE observed-gameplay.cpp)
+endif()
 target_compile_features(lan_scene_oracle PRIVATE cxx_std_20)
 target_compile_options(lan_scene_oracle PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/utf-8> $<$<COMPILE_LANGUAGE:CXX>:/bigobj>)
 target_include_directories(lan_scene_oracle PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${NETSTORM_REPO}/cpppj/src" "${NETSTORM_REPO}/cpppj/src/app")

@@ -3349,3 +3349,6 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2264/** -text whitespace=-blank-at-e
 
 # 같은 요청의 별도 소유자와 LAN 입력 원문 해시를 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2267/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+
+# Gameplay 독립 관측의 원시 개행과 BYTE 해시를 다른 체크아웃에서도 보존한다.
+elecpj/tests/fixtures/gameplay-globals-cpp-20261215.tsv* -text

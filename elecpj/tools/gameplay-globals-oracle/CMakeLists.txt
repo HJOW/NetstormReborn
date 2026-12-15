@@ -1,0 +1,11 @@
+# Gameplay 관측만 창 없는 실제 CPP 라이브러리에 연결한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormGameplayGlobalsOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(gameplay-globals-oracle ../gameplay-globals-probe.cpp ../lan-scene-oracle/observed-gameplay.cpp)
+target_compile_features(gameplay-globals-oracle PRIVATE cxx_std_20)
+target_compile_options(gameplay-globals-oracle PRIVATE /utf-8 /W4)
+target_include_directories(gameplay-globals-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(gameplay-globals-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(gameplay-globals-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET gameplay-globals-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:gameplay-globals-oracle>/NetstormSmacker.dll")
