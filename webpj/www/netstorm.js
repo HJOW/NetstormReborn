@@ -49,6 +49,7 @@ const CHAT_OPTION_KEYS = new Set(['ShowBattle', 'ShowEveryone', 'ShowAllies', 'S
 import { ClientChatManagerGlobals, makeClientChatPacketHooks } from './core/client-chat-manager-globals.js';
 import { ClientDotCommandGlobals } from './ui/dot-command-globals.js';
 import { createRawChatWindowContext } from './ui/raw-chat-window-context.js';
+import { stepMonitorTime, monitorCalendarText, submitTemporaryChatFormat } from './core/raw-monitor-time.js'; // 시간 감시의 장기 상태와 실제 채팅 제출을 연결한다.
 import { dispatchChatPacket } from './ui/raw-chat-receive.js';
 import { bindClientChatMessage, bindClientChatRecipients, bindClientChatSubmit, findClientChatSenderOwner, initializeClientChatManager, initializeClientIssueCommands, refreshClientChatRankPrefix } from './core/client-chat-runtime.js';
 import { captureSessionStateDump, formatSessionStateDump } from './core/session-state-dump.js';
@@ -142,7 +143,7 @@ import { resolveMissionBeginName } from './core/mission-name-alias.js';
 import { WORLD_DESTINATION_SELECTED_COMMAND } from './core/raw-user-selection.js';
 import { ClientRandomGlobals } from './core/random.js';
 import { ClientSpGlobals } from './core/client-sp-globals.js';
-import { ClientSubscriberGlobals } from './core/client-subscriber-globals.js';
+import { ClientSubscriberGlobals, SUBSCRIBER_HANDLE_BYTES } from './core/client-subscriber-globals.js';
 import { ClientGameplayGlobals } from './core/client-gameplay-globals.js';
 import { ClientCoreDataGlobals } from './core/client-core-data-globals.js';
 import { ClientPlayerRecords } from './core/client-player-records.js';
@@ -1052,6 +1053,8 @@ export class Netstorm {
         this._clientRandom = random; this._clientSp = sp; this._clientLocal = local; this._gameClock = clock; this._hiddenGamePause = Boolean(hidden);
         bindClientMenuAudioState(this, local);
         this._clientKencloud = cloud; this._clientHtml = html; this._clientConnections = connections; this._clientConnectionActivity = activity;
+        // World가 없을 때 현재 메뉴에서 빌리는 독립 사용자 이름 사본이다.
+        this._clientMapUserName = new Uint8Array(SUBSCRIBER_HANDLE_BYTES);
         this._clientSubscriber = subscriber; this._clientGameplay = gameplay; this._clientCoreData = coreData; this._clientPlayers = players; this._clientTemplates = templates; this._clientFort = fort;
         this._clientSoundNames = soundNames;
         this._clientChatRecords = chatRecords; this._clientChatChannels = chatChannels; this._clientChatWindows = new ClientChatWindowGlobals();
@@ -2149,6 +2152,20 @@ export class Netstorm {
         return Number.parseInt(String(stored), 10) | 0;
     }
 
+    // 현재 World는 같은 Session 이름을 읽고 World가 없으면 마지막 메뉴 이름 사본을 읽는다.
+    _currentClientChatName() {
+        const bytes = this._campaignWorld ? this._clientSubscriber?.handle() : this._clientMapUserName;
+        if (!(bytes instanceof Uint8Array) || bytes.length !== SUBSCRIBER_HANDLE_BYTES) throw new Error('Chat 현재 이름의 실제 64BYTE 소유자 누락');
+        const end = bytes.indexOf(0); return String.fromCharCode(...bytes.subarray(0, end < 0 ? bytes.length : end));
+    }
+
+    // World를 반납하기 직전에 현재 이름만 별도 메뉴 사본으로 보존한다.
+    _rememberClientWorldName() {
+        if (!this._campaignWorld || !(this._clientMapUserName instanceof Uint8Array)) throw new Error('Chat 이름 복사의 실제 World 수명 누락');
+        const bytes = this._clientSubscriber.handle(), end = bytes.indexOf(0); this._clientMapUserName.fill(0);
+        this._clientMapUserName.set(bytes.subarray(0, end < 0 ? bytes.length : end));
+    }
+
     // 같은 Client의 최초 점 명령과 Chat manager를 자산/설정 준비 뒤 한 번만 설치한다.
     _ensureClientChatInitialized() {
         if (this._clientChatInitialized) return;
@@ -2162,13 +2179,14 @@ export class Netstorm {
         // Client 수명에 한 번만 점 명령 네 개와 chat manager 를 초기화한다.
         this._ensureClientChatInitialized();
         const byteString = (text) => Array.from(displayTextCodec.encode(text), (byte) => String.fromCharCode(byte)).join('');
-        const nameText = () => { const bytes = this._clientSubscriber.handle(), end = bytes.indexOf(0); return String.fromCharCode(...bytes.subarray(0, end < 0 ? bytes.length : end)); };
+        const nameText = () => this._currentClientChatName();
         const nameBytes = () => Uint8Array.from([...nameText()].map((letter) => letter.charCodeAt(0) & 0xff).concat(0));
         const context = createRawChatWindowContext({ translate: (text) => byteString(this._resources.translate(text)) });
         bindClientChatRecipients(context, client, surface, nameText);
+        const zeroAddress = new Uint8Array(20); // 로컬 fallback의 현재 IPv4 주소 물리다.
         const packet = { ...makeClientChatPacketHooks(this._clientChatManager), currentName: nameBytes, read: (address) => this._readChatGlobal(address),
             send: (target, bytes) => { if (!this._campaignWorld) throw new Error('일반 Chat 송신의 현재 실제 월드 없음'); this._campaignWorld.session().sendMutableLocalPacket(target, bytes); },
-            log: (level, text) => console.info(`Netstorm: ${String(text).trim()}`), zeroAddress: () => {}, localReceive: (bytes) => this._receiveCampaignChat(bytes) };
+            log: (level, text) => console.info(`Netstorm: ${String(text).trim()}`), zeroAddress: () => { zeroAddress.fill(0); zeroAddress[0] = 2; }, localReceive: (bytes) => { if (zeroAddress[0] !== 2) throw new Error('Chat 로컬 fallback의 현재 zero 주소 없음'); this._receiveCampaignChat(bytes); } };
         bindClientChatMessage(context, client, surface, nameText, packet); // 이름 getter 는 문자열이고, 패킷의 현재 이름만 NUL 포함 바이트이다.
         const menus = { chatGeometryBackend: () => getUi().chat().chatGeometryBackend(), invokeChatCommand: (callback) => getUi().chat().invokeChatCommand(callback), printChat: (text) => getUi().chat().printChat(text) };
         bindClientChatSubmit(context, client, menus);
@@ -2182,7 +2200,7 @@ export class Netstorm {
     // 41h 채팅 패킷 수신이다(원본 `ReceiveNativePacketChat`): 무시·채널·관계 옵션을 거쳐 로그에 줄을 더하고 필요하면 채팅 영역을 연다. 채팅 창이 없으면 아무것도 하지 않는다. (2026-11-22 WB04-E1172)
     _receiveCampaignChat(packet) {
         const chat = this._campaignProduction?.ui?.chat(); if (!chat?.current()) return;
-        const client = this._campaignChatClient(), name = () => { const bytes = this._clientSubscriber.handle(), end = bytes.indexOf(0); return String.fromCharCode(...bytes.subarray(0, end < 0 ? bytes.length : end)); };
+        const client = this._campaignChatClient(), name = () => this._currentClientChatName();
         dispatchChatPacket(packet, {
             read: (address) => this._readChatGlobal(address), ignored: (subscriber) => this._clientChatWindows.ignored.includes(subscriber), config: (key) => this._chatOption(key),
             owner: (subscriber) => findClientChatSenderOwner(client, this._surfaceStorage, name(), subscriber), wake: () => {}, sound: (file) => this._clientSoundPlayer?.play(this._clientSoundNames.lookup(file), 0, 0, 0, 0, 0),
@@ -2705,7 +2723,7 @@ export class Netstorm {
         this._clientChatRecords = null; this._clientChatChannels = null; this._clientChatWindows = null;
         this._clientChatManager = null; this._clientDotCommands = null; this._clientChatInitialized = false;
         this._clientPaletteScreen = null; this._clientColorSort = null; this._clientRenderer = null; this._clientSurfaceDisplay = null; this._clientRendererFrame = null;
-        this._clientTemplates = null; this._clientPlayers = null; this._clientCoreData = null; this._clientGameplay = null; this._clientSubscriber = null;
+        this._clientTemplates = null; this._clientPlayers = null; this._clientCoreData = null; this._clientGameplay = null; this._clientSubscriber = null; this._clientMapUserName = null;
         this._clientKernel = null; this._surfaceStorage = null; this._gameAssets = null; this._clientTrace = null; this._clientProductionGlobals = null; this._campaignCamera = null; this._clientMinimapState = null; this._clientMinimapGlobals = null;
         this._missionAudioAssets?.dispose(); this._missionAudioAssets = null;
         if (this._audio) {
@@ -5059,6 +5077,23 @@ export class Netstorm {
         }
     }
 
+    // Wind 뒤 장기 시간 감시와 실제 현재 Chat manager의 일반 제출을 호출한다.
+    _runClientMonitorFrame() {
+        const local = this._clientLocal, clock = this._gameClock;
+        if (!local || !clock) throw new Error('시간 감시의 실제 Client/시계 수명 누락');
+        stepMonitorTime(local.monitorTime(), {
+            wallSeconds: () => clock.wallSeconds(), calendar: () => monitorCalendarText(), handle: () => this._currentClientChatName(),
+            format: () => Array.from(displayTextCodec.encode(this._gameData.pathSpec('monitorFormat')), (byte) => String.fromCharCode(byte)).join(''),
+            submit: (format, line) => {
+                const manager = this._clientChatManager, devices = this._campaignChatDevices(this._campaignProduction, () => this._campaignProduction?.ui);
+                submitTemporaryChatFormat(manager.current(), format, line, 'patch1078', {
+                    memory: (token) => manager.bytes(token),
+                    submit: (token, value) => devices.sendChat(token, Uint8Array.from([...value].map((letter) => letter.charCodeAt(0)).concat(0))),
+                });
+            },
+        });
+    }
+
     // 원본 주 루프 603·604(00439aeb·00439af0): 주변음(먼 천둥·독수리·고래, 120초 주기)과 공유 바람을 매 프레임 갱신한다. 둘은 같은 Game 난수를 소비하므로 게임 정지·메뉴·음향 장치 유무와 무관하게 실행하고(장치가 없으면 소리만 건너뛴다),
     // 번개 섬광(hooks.flash)은 원본 Client::RequestThunderFlash 처럼 창 모드에서도 실제 ThunderProcess(TYPE 55)를 부착해 SidPool·Kernel 수명을 맞춘다. (2026-11-22 WB04-E1234, 2026-11-24 WB04-E1329: ThunderProcess 연결)
     _runAmbientFrame() {
@@ -5069,6 +5104,7 @@ export class Netstorm {
             sound: (name, loop, volume, pan, priority, limit) => { this._clientSoundPlayer?.playByName(name, loop, volume, pan, priority, limit); },
         });
         this._surfaceStorage?.updateAmbientWind(random);
+        this._runClientMonitorFrame(); // 원본은 같은 Wind 직후에 감시 관문을 실행한다.
     }
 
     // 미션 화면(HUD 도킹으로 지도 영역이 왼쪽 85px 줄어든 상태)이 준비된 뒤 이미 열려 있던 안내 창을 같은 지도 영역의 가운데로 다시 놓는다. 튜토리얼 첫 안내 창은 HUD 도킹보다 먼저 열리므로 화면 전체 가운데에 놓였다가 어긋났다.
