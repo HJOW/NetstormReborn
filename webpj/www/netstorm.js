@@ -4632,6 +4632,10 @@ export class Netstorm {
         }
         // 조합 중 Enter 등은 기존 메뉴 명령으로도 중복 실행하지 않는다.
         if (this._clientNativeInputEnabled && (this._clientComposing || event.isComposing)) return;
+        // World 없는 Electron 메뉴의 기록 키만 같은 Client 입력 큐에 넣는다. 웹은 기존 입력을 유지한다.
+        if (!this._clientNativeInputEnabled && !this._clientComposing && !event.isComposing && !this._modPanel && this._clientInputQueue && !this._campaignWorld && this._state === AppState.MAIN_MENU && !this._mainMenu?.dialog && event.code === 'F6' && event.ctrlKey && this.platform.extensions.invoke('input.menuBuildRecordEnabled', () => false, this)) {
+            event.preventDefault(); queueBrowserVirtualKeyEvent(this._clientInputQueue, event, this._input.pointer, false); this._retryAudioOnGesture(); return;
+        }
         if (!this._clientNativeInputEnabled && this._campaignDisplayActive() && !this._mainMenu?.dialog && (event.code === 'F4' || event.code === 'F5' || event.code === 'F6' || event.code === 'F2' || event.code === 'F3' || event.code === 'F7' || event.code === 'F8' || event.code === 'F9' || event.code === 'Pause' || event.code === 'ArrowLeft' || event.code === 'ArrowRight' || event.code === 'ArrowUp' || event.code === 'ArrowDown')) {
             event.preventDefault(); queueBrowserVirtualKeyEvent(this._clientInputQueue, event, this._input.pointer, false);
         }

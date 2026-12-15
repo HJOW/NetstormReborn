@@ -31,6 +31,8 @@ import { openTechnicalHelp } from './technical-help.js';
 import { createBuildReplayExtensions } from './build-replay-runtime.js';
 // 최초 UI 뒤 같은 Client의 장기 건설 기록기를 설치한다.
 import { createBuildRecordRuntime } from './build-record-runtime.js';
+// World 없는 메뉴의 실제 F6 큐 수신을 선택한다.
+import { dispatchMenuBuildRecordFrame } from './menu-build-record-input.js';
 
 // 글꼴 요청은 앱 주소의 fonts로만 간다. 메인 프로세스가 개발/배포판의 외장 fonts 폴더에 대응시킨다.
 const JAPANESE_FONT_FILE = 'data/fonts/NotoSansJP-VariableFont_wght.ttf';
@@ -83,6 +85,8 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
         if(failure){pending?.catch?.(error=>console.error('World 반납 실패 뒤 네트워크 최종 종료:',error));throw failure;} // 첫 동기 실패를 보존하면서 이미 시작한 OS 종료도 마친다.
         return pending;
     };
+    // 실제 편집 모달과 예약 입력을 먼저 처리하고 남은 메뉴 기록 키만 소비한다.
+    const inputFrame=(app)=>{const handled=editor['input.frame']?.(app)??false;return handled||dispatchMenuBuildRecordFrame(app,recording);};
     // 네트워크가 맡지 않은 실제 편집 Poll만 같은 위치에서 실행한다. Promise의 진릿값으로 소비 여부를 추정하지 않는다.
     const pollNative=(app)=>{
         const destination=network['network.stateDestination']?.(app)??0; // 실제 현재 메타가 예약한 같은 next만 다른 Native 부모에 넘긴다.
@@ -123,5 +127,5 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
         const pending=awaitCallbacks(app);return pending?.then?pending.then(end):end();
     };
     // Renderer 단조 시각은 게임 정지/보정 시계와 독립이며 Node API를 노출하지 않는다.
-    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...display, ...createUpscaleMenuExtensions({ report, isForced: () => display['display.currentSize']().width > 1280 }), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...createBuildReplayExtensions(host), ...editor, ...network, 'input.buildRecordKey': (app, event) => recording.key(app, event), 'cursor.recordDeveloperBuildPlacement': (app, ...args) => recording.record(app, ...args), 'developer.recordLabel': (app, name) => recording.label(app, name), 'client.ready': (app) => { const owner=network['client.ready']?.(app); recording.ready(app); return owner; }, 'client.crtClock': () => readCrtClock(), 'presentation.technicalHelpAvailable': () => true, 'presentation.technicalHelp': openTechnicalHelp, 'presentation.createOutput':createOutput, 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'network.parsePlayerAddress': (_app, address, port) => playerAddresses.parse(address, port), 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
+    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...display, ...createUpscaleMenuExtensions({ report, isForced: () => display['display.currentSize']().width > 1280 }), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...createBuildReplayExtensions(host), ...editor, ...network, 'input.frame': inputFrame, 'input.menuBuildRecordEnabled': () => true, 'input.buildRecordKey': (app, event) => recording.key(app, event), 'cursor.recordDeveloperBuildPlacement': (app, ...args) => recording.record(app, ...args), 'developer.recordLabel': (app, name) => recording.label(app, name), 'client.ready': (app) => { const owner=network['client.ready']?.(app); recording.ready(app); return owner; }, 'client.crtClock': () => readCrtClock(), 'presentation.technicalHelpAvailable': () => true, 'presentation.technicalHelp': openTechnicalHelp, 'presentation.createOutput':createOutput, 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'network.parsePlayerAddress': (_app, address, port) => playerAddresses.parse(address, port), 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
 }
