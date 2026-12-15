@@ -1,0 +1,17 @@
+{
+  "kind": "CPP chunk map observer initial and explicit input; no game window or LAN scene",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "observations": 2,
+  "sha256": "aa52c82c6245d3e7bd91ee28e5eff628304bf522c5227257179d37be23400473",
+  "executableSha256": "c7c4e7af389df9f57f5a96093ebfc24a50f154f014e901b03dd23cd59c8295b2",
+  "sources": {
+    "cpppj/src/o/ChunkMap.cpp": "a9673fca3f3048c8cc666b37fe9dbb012e8ce3b7677b6f615d6c013aa2f120dc",
+    "cpppj/src/o/ChunkMap.h": "9bc8daeb862c49abf2465ec729599426b052fb088ed0937cb7f31018283f7375",
+    "cpppj/build/lib/Release/netstorm.lib": "f87ce0cce8a57200c9c57317ee9ee0bd2eb08a8c5fc344c6bfdb4ca827bbca59",
+    "elecpj/tools/lan-scene-oracle/observed-chunk-map.cpp": "7853ec13fc7af377efee2199276f3bb44f28304157bfaec17d8c5227930f1a6c",
+    "elecpj/tools/lan-scene-oracle/observed-chunk-map.h": "51e9286d45f42c7be56bf7322bdc38a64e4a829381b94022b6e0bf19df4a2443",
+    "elecpj/tools/observed-chunk-map-probe.cpp": "4a1dd586c7889acb2eec806b68a95a11465d785d1815aa558149f76eb537e96a",
+    "elecpj/tools/observed-chunk-map-oracle/CMakeLists.txt": "000ec4965d30de21dc3725dad9ea3229ce338f9c6600b19aaa2586b703870871"
+  }
+}
