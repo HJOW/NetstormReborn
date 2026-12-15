@@ -64,7 +64,11 @@ if(LAN_SCENE_RECORD_GAMEPLAY)
     # 기존 Session/전역/사건 출력 뒤 같은 현재 소유자의 읽기 전용 sidecar만 붙인다.
     scene_replace_once([=[#include "observed-client-globals.h"]=] [=[#include "observed-client-globals.h"
 #include "observed-gameplay.h"]=])
-    scene_replace_once([=[netstorm::observation::DumpClientGlobals(client)]=] [=[(netstorm::observation::DumpClientGlobals(client)+netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals()))]=])
+    if(LAN_SCENE_RECORD_SESSION_EVENT)
+        scene_replace_once([=[dump+netstorm::observation::DumpClientGlobals(client)+event]=] [=[dump+netstorm::observation::DumpClientGlobals(client)+event+netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals())]=])
+    else()
+        scene_replace_once([=[netstorm::observation::DumpClientGlobals(client)]=] [=[(netstorm::observation::DumpClientGlobals(client)+netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals()))]=])
+    endif()
 endif()
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/McpServerScene.cpp" "${scene_protocol}")
 

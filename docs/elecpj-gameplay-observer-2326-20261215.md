@@ -11,3 +11,5 @@ EL-9-02의 현재 Gameplay22필드·권한2개·마나4float·전투 옵션87BYT
 검증은 Node26 집중/기존 전역14/14, Node22 신규4/4와 기존 전역10/10 통과, Electron lint 통과다. C++ 창 없는 프로브와 Gameplay+GameAux+별도 소유자+Session 사건을 켠 LAN 검사 실행본 빌드도 통과했다. 합성 프로브 일치를 실제 LAN 장면 일치로 세지 않는다.
 
 다음은 Gameplay 하위 Player/커서/선택/finder/world/에너지/카메라·진단과 EL-9-03~05의 필요한 관측을 추가하고, 수집기/패커/입력 판독기에 새 sidecar를 연결하는 일이다. 아직 수집기/패커는 새 sidecar를 모른다. 따라서 이 실행본으로 실제 수집을 먼저 하지 말고, 나머지 관측과 연결 검사를 준비한 뒤 한 번의 새 세 창 수집으로 묶는다. halt·priest·cleanup의 현재 권한 판정도 남아 있다.
+
+후속 E2328에서 수집기·패커·판독기 sidecar 연결과 사건 뒤 출력 순서를 마쳤다. [후속 근거](elecpj-gameplay-input-2328-20261215.md). 하위 owner와 실제 LAN 값 비교는 여전히 남았다.

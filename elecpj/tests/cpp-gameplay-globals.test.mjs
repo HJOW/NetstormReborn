@@ -16,7 +16,7 @@ test('C++ 관측 getter 순서는 JS 공개22필드와 같고 프레임/상태 �
     const source = fs.readFileSync(new URL('../tools/lan-scene-oracle/observed-gameplay.cpp', import.meta.url), 'utf8'), fields = source.split('fields{{')[1].split('}};')[0]; // C++ 실제 관측의 명시 getter만 선택한다.
     assert.deepEqual([...fields.matchAll(/gameplay\.(\w+)\(\)/gu)].map(match => match[1][0].toLowerCase() + match[1].slice(1)), CLIENT_GAMEPLAY_FIELDS.map(field => field.name));
     const cmake = fs.readFileSync(new URL('../tools/lan-scene-oracle/CMakeLists.txt', import.meta.url), 'utf8'); // 기존 Session 사건 관측 분기와 새 sidecar 조립을 함께 확인한다.
-    assert.ok(cmake.includes('option(LAN_SCENE_RECORD_GAMEPLAY')); assert.ok(cmake.includes('DumpClientGlobals(client)+netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals())'));
+    assert.ok(cmake.includes('option(LAN_SCENE_RECORD_GAMEPLAY')); assert.ok(cmake.includes('DumpClientGlobals(client)+event+netstorm::observation::DumpObservedGameplay(*client.GameplayGlobals())'));
 });
 
 test('실제 C++ 초기/명시 입력 관측은 JS 현재 저장소와 원래 비트가 같다', () => {

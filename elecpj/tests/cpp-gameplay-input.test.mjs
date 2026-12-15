@@ -1,0 +1,42 @@
+// 새 sidecar의 연결/손상 거부만 합성 임시 자료로 검사하며 실제 LAN 관측 완료로 세지 않는다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';
+import { replayInputHash } from '../tools/cpp-lan-replay-input.mjs';
+
+test('Python 수집기는 하나의 응답을 분리하며 잘못된 선언·폭·사건 순서를 거부한다', () => {
+    const result = spawnSync('python', ['-X', 'utf8', fileURLToPath(new URL('./gameplay-observation-python.py', import.meta.url))], { encoding: 'utf8', windowsHide: true }); // 창 없는 순수 파서/collector 시험이다.
+    assert.ifError(result.error); assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('입력 판독기는 Gameplay 원문·선언·같은 응답 해시를 전부 검증한다', () => {
+    const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'netstorm-gameplay-input-')); // 원본 fixture를 수정하지 않는 자기 임시 복사본이다.
+    try {
+        fs.cpSync(new URL('./fixtures/cpp-lan-socket-input-e2247/', import.meta.url), temporary, { recursive: true });
+        const manifestPath = path.join(temporary, 'manifest.json'), resultPath = path.join(temporary, 'result.json'), manifest = JSON.parse(fs.readFileSync(manifestPath)), result = JSON.parse(fs.readFileSync(resultPath)); // 기존 실제 입력에 명시 합성 sidecar를 붙이는 직렬화 시험이다.
+        const sidecar = Buffer.from('netstorm_gameplay_globals\t1\n' + fs.readFileSync(new URL('./fixtures/gameplay-globals-cpp-20261215.tsv', import.meta.url), 'utf8').split('netstorm_gameplay_globals\t1\n')[1]); // 창 없는 C++ 초기값이며 LAN 관측이 아니다.
+        manifest.gameplayGlobals = true;
+        for (const role of manifest.roles) for (const label of ['begin', 'settled']) { // 각 요청의 세 조각을 고유 결합 해시로 검증한다.
+            const name = `${role}.${label}.gameplay.tsv.gz`, packed = gzipSync(sidecar); fs.writeFileSync(path.join(temporary, name), packed); manifest.files[name] = replayInputHash(packed);
+            result.clients.find(client => client.role === role)[label].gameplayGlobals = { bytes: sidecar.length, sha256: replayInputHash(sidecar) };
+            const session = gunzipSync(fs.readFileSync(path.join(temporary, `${role}.${label}.tsv.gz`))), globals = gunzipSync(fs.readFileSync(path.join(temporary, `${role}.${label}.globals.tsv.gz`))); // 기존 두 원문도 같은 요청 순서로 결합한다.
+            manifest.clientGlobalsRequests[role][label].sha256 = replayInputHash(Buffer.concat([session, globals, sidecar]));
+        }
+        fs.writeFileSync(resultPath, JSON.stringify(result)); manifest.files['result.json'] = replayInputHash(fs.readFileSync(resultPath)); fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+        const loaded = readCppLanSocketInput(temporary); // 압축/원문/응답 해시가 전부 같을 때만 읽는다.
+        assert.equal(loaded.clients[2].gameplayGlobals.settled.text, sidecar.toString('utf8'));
+        assert.equal(loaded.clients[0].gameplayGlobals.begin.data.gameplayFields.length, 22);
+        const saved = JSON.stringify(manifest), change = work => { const copy = JSON.parse(saved); work(copy); fs.writeFileSync(manifestPath, JSON.stringify(copy)); }; // 손상마다 정상 선언에서 시작한다.
+        change(copy => { copy.gameplayGlobals = false; }); assert.throws(() => readCppLanSocketInput(temporary), /Gameplay 선언/u);
+        change(copy => { copy.clientGlobalsRequests.host.begin.sha256 = '0'.repeat(64); }); assert.throws(() => readCppLanSocketInput(temporary), /동일 MCP 응답/u);
+        change(copy => { copy.files['host.begin.gameplay.tsv.gz'] = '0'.repeat(64); }); assert.throws(() => readCppLanSocketInput(temporary), /파일 해시/u);
+        change(copy => { copy.clientGlobals = false; }); assert.throws(() => readCppLanSocketInput(temporary), /Gameplay의 같은 Client/u);
+        assert.equal(readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2247/', import.meta.url))).clients[0].gameplayGlobals, null);
+    } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
+});

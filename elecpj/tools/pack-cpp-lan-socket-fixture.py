@@ -10,6 +10,7 @@ import json
 import platform
 import re
 from pathlib import Path
+from cpp_gameplay_observation import parse_gameplay  # 새 sidecar의 실제 원문 폭을 확인한다.
 
 # 읽기 출처와 신규 출력의 허용 범위를 정하는 저장소 루트다.
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -31,6 +32,7 @@ def main():
     parser.add_argument("--state-allocation", action="store_true", help="빈 State의 실제 현재 할당 입력도 같은 실행으로 보존")
     parser.add_argument("--sp-allocation", action="store_true", help="최초 SP 실제 할당 입력과 직후 물리도 같은 실행으로 보존")
     parser.add_argument("--income-allocation", action="store_true", help="원격 수입의 실제 최초 할당 입력을 같은 실행으로 보존")
+    parser.add_argument("--gameplay-globals", action="store_true", help="같은 응답의 Gameplay 원시 비트·해시도 보존")
     parser.add_argument("--client-globals", action="store_true", help="같은 요청의 장기 지형/SP 원문·해시도 보존")
     parser.add_argument("--game-aux", action="store_true", help="같은 요청의 실제 GameAux 필드도 보존")
     parser.add_argument("--game-aux-arrays", action="store_true", help="같은 요청의 실제 GameAux 배열도 보존")
@@ -41,6 +43,8 @@ def main():
     args = parser.parse_args()
     if args.state_allocation and not args.crt_clock:
         parser.error("State 할당 입력에는 같은 실행 CRT 관측이 필요합니다")
+    if args.gameplay_globals and not args.client_globals:
+        parser.error("Gameplay 관측에는 같은 요청의 Client 전역이 필요합니다")
     if args.game_aux and not args.client_globals:
         parser.error("GameAux 관측에는 같은 요청의 Client 전역이 필요합니다")
     if args.game_aux_arrays and not args.game_aux:
@@ -79,6 +83,16 @@ def main():
                 if not data.startswith(f"netstorm_client_globals\t{6 if args.session_event else 5 if args.game_aux_owners else 4 if args.game_aux_wire else 3 if args.game_aux_arrays else 2 if args.game_aux else 1}\n".encode("ascii")):
                     parser.error("실제 Client 전역의 GameAux 판번호 불일치")
                 files[f"{role}.{label}.globals.tsv.gz"] = packed
+            expected_gameplay = next(row for row in result["clients"] if row["role"] == role)[label].get("gameplayGlobals")  # 선언만 믿지 않고 같은 응답의 실제 기록을 확인한다.
+            if bool(expected_gameplay) != args.gameplay_globals or (root / f"{label}.gameplay.tsv.gz").exists() != args.gameplay_globals:
+                parser.error("Gameplay 관측 선언/원문 존재 불일치")
+            if args.gameplay_globals:
+                packed = (root / f"{label}.gameplay.tsv.gz").read_bytes()  # 실제 같은 요청의 원문만 새 fixture에 넣는다.
+                data = gzip.decompress(packed)
+                parse_gameplay(data.decode("utf8"))
+                if len(data) != expected_gameplay["bytes"] or digest(data) != expected_gameplay["sha256"]:
+                    parser.error("Gameplay 관측 원시 해시 불일치")
+                files[f"{role}.{label}.gameplay.tsv.gz"] = packed
         for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
             files[f"{role}.{extension}"] = original.read_bytes()  # 최종 cfg/checkpoint를 초기 입력으로 바꾸지 않는다.
         summary[role] = {}
@@ -96,6 +110,8 @@ def main():
             global_requests[role] = {}
             for label, request in zip(["begin", "settled"], requests):  # 같은 원문 응답이 분리된 두 파일과 바이트 단위로 같아야 한다.
                 combined = gzip.decompress(files[f"{role}.{label}.tsv.gz"]) + gzip.decompress(files[f"{role}.{label}.globals.tsv.gz"])
+                if args.gameplay_globals:
+                    combined += gzip.decompress(files[f"{role}.{label}.gameplay.tsv.gz"])  # Session 사건 뒤 붙은 같은 응답의 끝부분이다.
                 if request["result"]["content"][0]["text"].encode("utf8") != combined:
                     parser.error("Session/Client 전역이 같은 실제 MCP 응답이 아닙니다")
                 global_requests[role][label] = {"requestId": request["request"]["id"], "sha256": digest(combined)}
@@ -144,6 +160,10 @@ def main():
         manifest["spAllocation"] = True  # 관측하지 않은 실행에는 선언하지 않는다.
     if args.income_allocation:
         manifest["incomeAllocation"] = True  # 세 역할의 실제 기록이 모두 있을 때만 선언한다.
+    if args.gameplay_globals:
+        manifest["gameplayGlobals"] = True  # 원문을 관측한 새 실행만 선언한다.
+        for item in ["elecpj/tools/lan-scene-oracle/observed-gameplay.cpp", "elecpj/tools/lan-scene-oracle/observed-gameplay.h", "cpppj/src/client/ClientGameplayGlobals.h", "elecpj/tools/cpp_gameplay_observation.py"]:  # 실제 관측과 검증의 원천이다.
+            sources[item] = digest((REPOSITORY / item).read_bytes())
     if args.game_aux:
         manifest["gameAux"] = True  # 실제 같은 요청에서 수집한 새 실행에만 선언한다.
         for item in ["elecpj/tools/lan-scene-oracle/observed-game-aux.cpp", "elecpj/tools/lan-scene-oracle/observed-game-aux.h", "cpppj/src/o/RawGameAuxState.h"]:  # 실제 추가 필드와 검사 본문의 출처다.
