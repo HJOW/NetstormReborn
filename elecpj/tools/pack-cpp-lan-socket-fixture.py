@@ -10,6 +10,7 @@ import json
 import platform
 import re
 from pathlib import Path
+from cpp_surface_spatial_observation import parse_surface_spatial  # 같은 응답의 실제 공간 원문이다.
 from cpp_surface_types_observation import parse_surface_types  # 같은 응답의 실제 TYPE 원문을 검사한다.
 from cpp_gameplay_owners_observation import parse_gameplay_owners  # 같은 응답의 하위 owner 원문도 엄격히 검사한다.
 from cpp_gameplay_observation import parse_gameplay  # 새 sidecar의 실제 원문 폭을 확인한다.
@@ -34,6 +35,7 @@ def main():
     parser.add_argument("--state-allocation", action="store_true", help="빈 State의 실제 현재 할당 입력도 같은 실행으로 보존")
     parser.add_argument("--sp-allocation", action="store_true", help="최초 SP 실제 할당 입력과 직후 물리도 같은 실행으로 보존")
     parser.add_argument("--income-allocation", action="store_true", help="원격 수입의 실제 최초 할당 입력을 같은 실행으로 보존")
+    parser.add_argument("--surface-spatial", action="store_true", help="같은 응답의 표면 공간 원문도 보존")
     parser.add_argument("--surface-types", action="store_true", help="같은 응답의 표면 TYPE 원문도 보존")
     parser.add_argument("--gameplay-owners", action="store_true", help="같은 응답의 Gameplay 하위 owner 원문·해시도 보존")
     parser.add_argument("--gameplay-globals", action="store_true", help="같은 응답의 Gameplay 원시 비트·해시도 보존")
@@ -47,6 +49,8 @@ def main():
     args = parser.parse_args()
     if args.state_allocation and not args.crt_clock:
         parser.error("State 할당 입력에는 같은 실행 CRT 관측이 필요합니다")
+    if args.surface_spatial and not args.surface_types:
+        parser.error("표면 공간에는 같은 요청의 TYPE 관측이 필요합니다")
     if args.surface_types and not args.gameplay_owners:
         parser.error("표면 TYPE에는 같은 요청의 Gameplay 하위 owner가 필요합니다")
     if args.gameplay_owners and not args.gameplay_globals:
@@ -91,6 +95,16 @@ def main():
                 if not data.startswith(f"netstorm_client_globals\t{6 if args.session_event else 5 if args.game_aux_owners else 4 if args.game_aux_wire else 3 if args.game_aux_arrays else 2 if args.game_aux else 1}\n".encode("ascii")):
                     parser.error("실제 Client 전역의 GameAux 판번호 불일치")
                 files[f"{role}.{label}.globals.tsv.gz"] = packed
+            expected_spatial = next(row for row in result["clients"] if row["role"] == role)[label].get("surfaceSpatial")  # 같은 요청의 실제 공간 선언이다.
+            if bool(expected_spatial) != args.surface_spatial or (root / f"{label}.surface-spatial.tsv.gz").exists() != args.surface_spatial:
+                parser.error("공간 선언/원문 존재 불일치")
+            if args.surface_spatial:
+                packed = (root / f"{label}.surface-spatial.tsv.gz").read_bytes()
+                data = gzip.decompress(packed)
+                parse_surface_spatial(data.decode("utf8"))
+                if len(data) != expected_spatial["bytes"] or digest(data) != expected_spatial["sha256"]:
+                    parser.error("공간 원시 해시 불일치")
+                files[f"{role}.{label}.surface-spatial.tsv.gz"] = packed
             expected_surface = next(row for row in result["clients"] if row["role"] == role)[label].get("surfaceTypes")  # 같은 요청의 실제 관측 선언이다.
             if bool(expected_surface) != args.surface_types or (root / f"{label}.surface-types.tsv.gz").exists() != args.surface_types:
                 parser.error("TYPE 선언/원문 존재 불일치")
@@ -144,6 +158,8 @@ def main():
                     combined += gzip.decompress(files[f"{role}.{label}.gameplay-owners.tsv.gz"])  # 기존 Gameplay 뒤 같은 응답 끝의 하위 owner다.
                 if args.surface_types:
                     combined += gzip.decompress(files[f"{role}.{label}.surface-types.tsv.gz"])  # 같은 MCP 응답의 마지막 TYPE이다.
+                if args.surface_spatial:
+                    combined += gzip.decompress(files[f"{role}.{label}.surface-spatial.tsv.gz"])  # 같은 MCP 응답의 마지막 공간 물리다.
                 if request["result"]["content"][0]["text"].encode("utf8") != combined:
                     parser.error("Session/Client 전역이 같은 실제 MCP 응답이 아닙니다")
                 global_requests[role][label] = {"requestId": request["request"]["id"], "sha256": digest(combined)}
@@ -192,6 +208,10 @@ def main():
         manifest["spAllocation"] = True  # 관측하지 않은 실행에는 선언하지 않는다.
     if args.income_allocation:
         manifest["incomeAllocation"] = True  # 세 역할의 실제 기록이 모두 있을 때만 선언한다.
+    if args.surface_spatial:
+        manifest["surfaceSpatial"] = True  # 여섯 요청 모두의 원문과 해시 검증이 끝난 경우다.
+        for item in ["elecpj/tools/lan-scene-oracle/observed-surface-spatial.cpp", "elecpj/tools/lan-scene-oracle/observed-surface-spatial.h", "elecpj/tools/cpp_surface_spatial_observation.py", "elecpj/tools/cpp-surface-spatial.mjs", "cpppj/src/o/SidPool.h", "cpppj/src/o/SquidHash.h"]:  # 물리 및 파서의 원천이다.
+            sources[item] = digest((REPOSITORY / item).read_bytes())
     if args.surface_types:
         manifest["surfaceTypes"] = True  # 여섯 요청 모두의 원문과 해시 검증이 끝난 경우다.
         for item in ["elecpj/tools/lan-scene-oracle/observed-surface-types.cpp", "elecpj/tools/lan-scene-oracle/observed-surface-types.h", "elecpj/tools/cpp_surface_types_observation.py", "elecpj/tools/cpp-surface-types.mjs", "cpppj/src/o/RiftType.h"]:  # 원래 필드와 독립 파서의 출처다.

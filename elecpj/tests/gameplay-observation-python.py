@@ -47,6 +47,7 @@ class GameplayObservationTests(unittest.TestCase):
         peer.client_globals = peer.game_aux = peer.game_aux_arrays = peer.game_aux_wire = peer.game_aux_owners = peer.session_event = peer.gameplay_globals = True
         peer.gameplay_owners = False
         peer.surface_types = False  # 생성자를 생략한 기존 입력에 새 관측을 만들지 않는다.
+        peer.surface_spatial = False  # 이 합성 봉투에는 공간 꼬리가 없다.
         peer.observe = lambda label: None
 
         def call(name):

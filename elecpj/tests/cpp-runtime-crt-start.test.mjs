@@ -2,6 +2,7 @@
 import test from 'node:test';
 import { compareSessionDumps } from '../../webpj/tools/session-dump-compare.mjs'; // 같은 실행의 전체 Session 행을 무시 항목 없이 비교한다.
 import { CPP_GAME_AUX_FIELDS, dumpCppComparableClientGlobals, parseCppClientGlobals, readCppComparableClientOwners } from '../tools/cpp-client-globals.mjs'; // 같은 입력 직전의 장기 지형/SP 전체를 대조한다.
+import { compareCppSurfaceSpatialObservations } from '../tools/cpp-runtime-spatial-observation.mjs'; // 같은 요청의 실제 풀·해시와 spot을 비교한다.
 import { compareCppSurfaceTypeObservations } from '../tools/cpp-runtime-surface-observation.mjs'; // 같은 요청의 실제 가변 TYPE을 현재 저장소와 비교한다.
 import { compareCppGameplayObservations } from '../tools/cpp-runtime-gameplay-observation.mjs'; // 같은 요청의 Gameplay 두 관측을 현재 저장소와 비교한다.
 import { observeCppRuntimeClockSynchronization, cppRecordedClockWallSeconds } from '../tools/cpp-runtime-clock-observation.mjs'; // 실제 수신/Poll의 결과와 기록 위치만 읽는다.
@@ -157,6 +158,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     assert.deepEqual(gameplayDifferences, [], client.role + ' ' + label + ' Gameplay 전역');
                     const surfaceDifferences = compareCppSurfaceTypeObservations(app._surfaceStorage?.types, client, label); // 같은 시점의 실제 TYPE만 비교한다.
                     assert.deepEqual(surfaceDifferences, [], client.role + ' ' + label + ' 표면 TYPE');
+                    const spatialDifferences=compareCppSurfaceSpatialObservations(app._surfaceStorage,client,label); // 같은 시점의 모든 공간 물리다.
+                    assert.deepEqual(spatialDifferences,{count:0,examples:[]},client.role+' '+label+' 표면 공간');
                     assertBoundary(app, tape, rows[at + 1]);
                     if(client.clientGlobals){
                         const wanted=client.clientGlobals[label].data, options={gameAux:Object.hasOwn(wanted,'gameAux'),gameAuxArrays:Object.hasOwn(wanted,'missionSettings'),gameAuxWire:Object.hasOwn(wanted,'transmissionBuffer')}, globals=dumpCppComparableClientGlobals(app._clientGameplay,app._clientSp.store(),options),parsed=parseCppClientGlobals(globals); // 실제 공개 저장소의 원소만 읽는다.
