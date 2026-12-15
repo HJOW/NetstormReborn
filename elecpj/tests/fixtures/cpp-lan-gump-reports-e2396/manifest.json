@@ -1,0 +1,65 @@
+{
+  "origin": "E2396 각 실제 MCP netstorm_report 응답 원문",
+  "files": {
+    "host.fort.report.tsv.gz": {
+      "requestId": 7,
+      "bytes": 123874,
+      "sha256": "6690cc5e23efb116ff6e0ba24dab1d2daccc2ed03614abcb4c052e5fcd509a67"
+    },
+    "host.roster.report.tsv.gz": {
+      "requestId": 12,
+      "bytes": 133507,
+      "sha256": "b5933cd2cc17a78c28d240aaa91631c5199e76ac06c3328733f7a28ecf323bf5"
+    },
+    "host.begin.report.tsv.gz": {
+      "requestId": 16,
+      "bytes": 778880,
+      "sha256": "12f5269efa2a95c92444940cec0be7bb1766c672d45790cb2085404e69c3df28"
+    },
+    "host.settled.report.tsv.gz": {
+      "requestId": 20,
+      "bytes": 1050012,
+      "sha256": "aeb62cfbb6ca6db278bfb85ce078692eecfc1586faba6431eb10c5b69b50a1e9"
+    },
+    "peer.fort.report.tsv.gz": {
+      "requestId": 7,
+      "bytes": 110596,
+      "sha256": "4cda584da88fb48822709282558df4441a6ad2aa75202fbad649d94d35b243e8"
+    },
+    "peer.roster.report.tsv.gz": {
+      "requestId": 12,
+      "bytes": 119706,
+      "sha256": "e17cbf92b4cd864c9fbe80d8307af68f8df67a1002b2c28ab0a05436af880457"
+    },
+    "peer.begin.report.tsv.gz": {
+      "requestId": 15,
+      "bytes": 991490,
+      "sha256": "b66cc0d7582883136a38028720f594c455190e5f3d26be8e429ffff5cd3afc76"
+    },
+    "peer.settled.report.tsv.gz": {
+      "requestId": 19,
+      "bytes": 1049850,
+      "sha256": "91bd32dc7174388db7f4bc04c1462b3188a513b3f2c135411241187be7082085"
+    },
+    "remote.fort.report.tsv.gz": {
+      "requestId": 7,
+      "bytes": 123560,
+      "sha256": "255fe4e15cef6c6a7db2f3b2ddf1d1b7cccbfba3b763093ba46f3db286370ccc"
+    },
+    "remote.roster.report.tsv.gz": {
+      "requestId": 12,
+      "bytes": 132652,
+      "sha256": "b0cc4967fd1f43b6b59605428e5182159a3e31dbeb37be8c6d9d701e5f79228d"
+    },
+    "remote.begin.report.tsv.gz": {
+      "requestId": 15,
+      "bytes": 1049834,
+      "sha256": "382622ccfd86ff386554e4e1e4d475e3f99a78bb98a60624e142356aff52db5c"
+    },
+    "remote.settled.report.tsv.gz": {
+      "requestId": 19,
+      "bytes": 1049859,
+      "sha256": "388c21f661ee518d7259ee1e1bb1cdf95a3c7529acc84158ff09b4913f824942"
+    }
+  }
+}
