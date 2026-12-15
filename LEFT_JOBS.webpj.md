@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2410 — Electron 정기 전체 회귀.** 고정 소스 `7d79d92ca`에서 3,619/3,619 통과, 실패·취소·skip·todo 0, 1,485,719.278ms·종료0. `NETSTORM_USER_DATA=extracted/e2410-electron-user-data`로 격리했고 로그는 `extracted/e2410-electron-full.log`다. 회귀 전용 단위는 다른 주기에 넣지 않는다.
+
 **2026-12-16 E2409 — Electron 건설 기록 파일 장치.** 고정 경로 번호별 배타 생성·CRT 버퍼/개행·대여 반납과 오류 로그를 추가했다. 독립 CRT 100행 원문 대조, Node26/22 연관 각22/22·Electron lint/build·대응표/경계 통과. 실제 입력·기록기·preload·LAN 재생은 남았다. [근거](docs/elecpj-build-record-file-2409-20261216.md).
 
 **2026-12-16 E2408 — 웹 Node26 정기 전체 회귀.** 고정 소스 `d28fd8b3b`, Node v26.13.0에서 7,397/7,397 통과, 실패·취소·skip·todo 0, 195,099.0023ms·종료0. 로그 `extracted/e2408-web26-full.log`. 회귀 전용 단위는 다른 주기에 넣지 않는다.
@@ -188,7 +190,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2405 고정 소스 정기 | 3,604/3,604 | 1,475,498.0591ms·실패/취소/skip/todo0·종료0. `extracted/e2405-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2405-electron-user-data` 격리. 비회귀 작업 3/3(E2406·E2407·E2409), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2410 고정 소스 정기 | 3,619/3,619 | 1,485,719.278ms·실패/취소/skip/todo0·종료0. `extracted/e2410-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2410-electron-user-data` 격리. 비회귀 작업 0/3. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2408 정기, v26.13.0 | 7,397/7,397 | 195,099.0023ms·실패/취소/skip/todo0·종료0. `extracted/e2408-web26-full.log`·비회귀 작업 1/4(E2409). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node22 E2399 정기, v22.23.3 | 7,387/7,387 | 246,156.2735ms·실패/취소/skip/todo0·종료0. `extracted/e2399-web22-full.log`·비회귀 작업 6/8(E2401·E2403·E2404·E2406·E2407·E2409). 회귀 전용 단위는 다른 주기에서도 제외. |
 | E2351 Linux 검증·Wayland 시작 수정 | Node16/16·Python7/7, 새 ZIP 실제 창3구성 통과 | Wayland·X11/공백 경로, 실제 이름공간 제한 후 권한 설정/Wayland 실행·저장·종료0, 아이콘 차이0. [근거](docs/elecpj-linux-verification-2351-20261215.md) |
@@ -236,7 +238,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **webpj 자율 진행 순서** (고정 기준선 이식 잔여0, 단독 구현 단위 없음)
 
-1. **정기 웹 전체 회귀** — 위 차례대로 Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). E2344 뒤 Node26은 세 비회귀 단위, Node22는 여섯 비회귀 단위 뒤가 차례다. 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
+1. **정기 웹 전체 회귀** — 위 차례대로 Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 최근 성공과 다음 차례는 위 0.1절 표를 따른다. 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
 2. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
 3. **cpppj 새 변경 판정** — 새 CP 커밋이 `cpppj/src`를 바꾸면 웹①②③과 elecpj 판정을 남긴다. 완료 기준: `port-map` 판정 필요0행. [3.6](#cpp-delta)
 4. **대응표 밖51파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — 모드 단독/관리11·LAN14·진단8·기존 판정14·메뉴 RGB2·길게 누르기2파일을 `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다(공통 인계 WB 행의 남은 일). 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
