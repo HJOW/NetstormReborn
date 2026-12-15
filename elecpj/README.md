@@ -79,6 +79,8 @@ node elecpj/tools/package.mjs --platform win32 --arch x64
 
 Windows ZIP은 다음 bat로 만든다. 파일명까지 포함한 저장 경로를 인수로 주거나, 인수 없이 실행해 입력한다. 입력이 비어 있으면 취소한다. 같은 이름의 파일이 있으면 보존하고 실패한다. 빌드 실패·패키징 실패·압축 실패도 종료코드1이다.
 
+매니페스트에 등록된 글꼴·허가문은 `webpj/www/data/fonts`의 검증된 바이트로 동봉하며, 추가 글꼴은 최상위 `fonts`에서 함께 복사한다. 이전 체크아웃의 `fonts/Galmuri11-LICENSE.txt`에 CRLF 줄바꿈이 남아 있어도 ZIP을 만들 수 있다. 공개 복사본이 손상된 경우에는 해시 검사 오류로 중단한다.
+
 ```powershell
 elecpj\package-windows-x64.bat "H:\배포\Netstorm-x64.zip"
 elecpj\package-windows-arm64.bat "H:\배포\Netstorm-arm64.zip"

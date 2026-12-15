@@ -56,6 +56,23 @@ function copyTree(source, destination, filter = () => true) {
     } else fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
 }
 
+// 매니페스트에 등록된 글꼴은 공개 자산의 확정 바이트를 사용하고 나머지 외장 글꼴도 함께 동봉한다.
+// fontRoot/dataRoot는 독립 검사에서 체크아웃 줄바꿈 차이를 재현할 때만 별도 경로로 지정한다.
+export function copyPackageFonts(destination, { fontRoot = path.join(REPOSITORY, 'fonts'), dataRoot = path.join(REPOSITORY, 'webpj', 'www', 'data') } = {}) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(dataRoot, 'manifest.json'), 'utf8'));
+    const fonts = manifest.files.filter(entry => entry.path.startsWith('fonts/'));
+    // 공개 복사본 자체가 손상됐으면 대체하거나 해시 검사를 생략하지 않고 배포를 거부한다.
+    for (const entry of fonts) {
+        const source = path.join(dataRoot, entry.path), status = fs.lstatSync(source);
+        if (status.isSymbolicLink() || !status.isFile()) throw new Error('공개 글꼴 자산이 일반 파일이 아닙니다: ' + entry.path);
+        const bytes = fs.readFileSync(source);
+        if (bytes.length !== entry.size || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) throw new Error('공개 글꼴 자산 바이트가 다릅니다: ' + entry.path);
+    }
+    copyTree(fontRoot, destination);
+    // 최상위 fonts의 오래된 CRLF 체크아웃 대신 매니페스트와 같은 공개 복사본을 배포 폴더에 쓴다.
+    for (const entry of fonts) fs.copyFileSync(path.join(dataRoot, entry.path), path.join(destination, entry.path.slice(6)));
+}
+
 // 선택된 대상의 실행 파일·resources·외장 fonts 경로를 계산한다. 실행 시 app-paths.js의 같은 계약을 따른다.
 export function packageLayout(directory, platform) {
     if (platform === 'darwin') {
@@ -169,7 +186,7 @@ export async function buildPackage({ platform = process.platform, arch = process
     });
     if (paths.length !== 1) throw new Error('배포판 출력 수가 올바르지 않습니다.');
     const directory = paths[0], layout = packageLayout(directory, platform);
-    copyTree(path.join(REPOSITORY, 'fonts'), layout.fonts);
+    copyPackageFonts(layout.fonts);
     fs.copyFileSync(path.join(REPOSITORY, 'LICENSE'), path.join(directory, 'LICENSE-Netstorm.txt'), fs.constants.COPYFILE_EXCL); // Electron의 LICENSE를 보존하고 게임 복원 코드의 허가문도 별도로 둔다.
     copyLicenseNotices(directory);
     // ZIP이 담지 못하는 chrome-sandbox 권한 안내용 실행 도우미를 게임 실행 파일 옆에 둔다(EL-11c3a).
