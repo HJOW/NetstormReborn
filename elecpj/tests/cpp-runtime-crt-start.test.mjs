@@ -2,6 +2,7 @@
 import test from 'node:test';
 import { compareSessionDumps } from '../../webpj/tools/session-dump-compare.mjs'; // 같은 실행의 전체 Session 행을 무시 항목 없이 비교한다.
 import { CPP_GAME_AUX_FIELDS, dumpCppComparableClientGlobals, parseCppClientGlobals, readCppComparableClientOwners } from '../tools/cpp-client-globals.mjs'; // 같은 입력 직전의 장기 지형/SP 전체를 대조한다.
+import { compareCppRuntimeLocalStateObservations } from '../tools/cpp-runtime-local-state-observation.mjs'; // 같은 요청의 실제 State와 미해결 관계를 비교한다.
 import { compareCppSurfaceSpatialObservations } from '../tools/cpp-runtime-spatial-observation.mjs'; // 같은 요청의 실제 풀·해시와 spot을 비교한다.
 import { compareCppSurfaceTypeObservations } from '../tools/cpp-runtime-surface-observation.mjs'; // 같은 요청의 실제 가변 TYPE을 현재 저장소와 비교한다.
 import { compareCppGameplayObservations } from '../tools/cpp-runtime-gameplay-observation.mjs'; // 같은 요청의 Gameplay 두 관측을 현재 저장소와 비교한다.
@@ -160,6 +161,11 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     assert.deepEqual(surfaceDifferences, [], client.role + ' ' + label + ' 표면 TYPE');
                     const spatialDifferences=compareCppSurfaceSpatialObservations(app._surfaceStorage,client,label); // 같은 시점의 모든 공간 물리다.
                     assert.deepEqual(spatialDifferences,{count:0,examples:[]},client.role+' '+label+' 표면 공간');
+                    const localState=compareCppRuntimeLocalStateObservations(app,client,label); // 미수집 자료는 대조를 만들지 않는다.
+                    if(localState){ // 연결 token은 Registry 결합 전까지 성공으로 간주하지 않는다.
+                        assert.deepEqual(localState.differences,[],client.role+' '+label+' State');
+                        assert.deepEqual(localState.unresolved,[],client.role+' '+label+' State 미해결 관계');
+                    }
                     assertBoundary(app, tape, rows[at + 1]);
                     if(client.clientGlobals){
                         const wanted=client.clientGlobals[label].data, options={gameAux:Object.hasOwn(wanted,'gameAux'),gameAuxArrays:Object.hasOwn(wanted,'missionSettings'),gameAuxWire:Object.hasOwn(wanted,'transmissionBuffer')}, globals=dumpCppComparableClientGlobals(app._clientGameplay,app._clientSp.store(),options),parsed=parseCppClientGlobals(globals); // 실제 공개 저장소의 원소만 읽는다.
