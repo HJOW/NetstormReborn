@@ -3388,3 +3388,5 @@ webpj/tests/fixtures/config-string-bytes-cpp-20261215.tsv.json text eol=lf
 # 독립 청크 지도 관측 원문과 메타데이터를 체크아웃 간에 보존한다.
 elecpj/tests/fixtures/chunk-map-cpp-20261215.tsv -text
 elecpj/tests/fixtures/chunk-map-cpp-20261215.tsv.json text eol=lf
+# 실제 CRT 기록 파일 관측의 원문 개행을 보존한다.
+elecpj/tests/fixtures/build-record-file-cpp-20261216/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

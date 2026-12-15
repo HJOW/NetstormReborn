@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(observed_build_record_file LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+foreach(probe buffer-boundary readonly-boundary readonly-close)
+    add_executable(${probe} ${probe}-probe.cpp)
+endforeach()

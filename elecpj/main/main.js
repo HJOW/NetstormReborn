@@ -140,7 +140,7 @@ const lanRecoveryService = new LanRecoveryHostService(savedStateFile, { ...built
 // 생성은 파일/폴더를 만들지 않고 최초 명시 open까지 기다린다.
 const packetRecordFiles = new ClientPacketRecordFiles(USER_DATA_ROOT);
 // 기록 경로는 Client 사용자 루트와 같고 생성 시 파일에 접근하지 않는다.
-const buildReplayFile = new BuildReplayFile(USER_DATA_ROOT);
+const buildReplayFile = new BuildReplayFile(USER_DATA_ROOT, { onWriteError: (error) => errorLog.record('error', 'build-record.write', '건설 기록 쓰기 실패', { error }) });
 // 생성은 채널/OS를 열지 않는다. 유효한 현재 최상위 문서 요청에서만 실제 포트를 만든다.
 const lanPorts = new LanPortController({
     createChannel: () => new MessageChannelMain(),
@@ -243,7 +243,7 @@ function registerIpcHandlers() {
     let clientRootList = null; // 첫 유효 요청 전에는 사용자/설치 파일을 열지 않는 같은 앱 owner다.
     ipcMain.on(IPC_ROOT_SERVERS, makeClientRootServerListHandler({ getFile: () => clientRootList ??= new ClientRootServerListFile(USER_DATA_ROOT, rootListData), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'root-servers.request', 'Client 서버 목록 파일 요청 실패', { error }) }));
     ipcMain.on(IPC_PACKET_RECORD, makeClientPacketRecordHandler({ getFiles: () => packetRecordFiles, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'packet-record.request', 'Client 패킷 기록 요청 실패', { error }) }));
-    ipcMain.on(IPC_BUILD_REPLAY, makeBuildReplayHandler({ getFile: () => buildReplayFile, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'build-replay.read', '건설 기록 읽기 실패', { error }) }));
+    ipcMain.on(IPC_BUILD_REPLAY, makeBuildReplayHandler({ getFile: () => buildReplayFile, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'build-replay.request', '건설 기록 파일 요청 실패', { error }) }));
     ipcMain.handle(IPC_LAN_OPEN, (event, ...values) => lanPorts.open(event, ...values));
     ipcMain.handle(IPC_LOCAL_ROOT, makeLocalRootHandler({ getService: getLocalRootService, findServer: () => findLocalRoot(ROOT_PRESENCE_DATA_ROOT), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved, onError: (error) => errorLog.record('error', 'local-root.request', '로컬 서버 요청 실패', { error }) }));
     currentDisplay = store.getDisplay(true); // 큰 저장 크기는 렌더러가 장치 준비 뒤 다시 확인하고 미지원이면 복구한다.

@@ -1,0 +1,8 @@
+{
+  "description": "Windows MSVC CRT 독립 파일 버퍼 관측 원문 SHA-256",
+  "files": {
+    "buffer-boundary-observation.tsv": "3ba8b8a2c5557757ef208616595c465bb8203172b3ca588b3d42728d61c66f56",
+    "readonly-boundary-observation.tsv": "07f4804f67265a6fd917eee654d7a0849a9619973eada68d341ef5d7ae6dcd3c",
+    "readonly-close-observation.tsv": "55383d3a0d5d785e94ea8e7104b45fa7694999e59e2712afcbe2750b8805d5f4"
+  }
+}
