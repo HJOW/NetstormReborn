@@ -20,8 +20,11 @@ export function dumpCppChunkMap(map) {
     if(!(map instanceof ChunkMap)||!Array.isArray(map.entries)||map.entries.length!==256) throw new TypeError('실제 청크 지도 소유자 누락');
     const rows=[['netstorm_chunk_map',1],['map',map.mode,map.xLength,map.yLength]];
     for(let index=0;index<256;index+=1) { // 대여 중인 고정 항목을 그대로 관측한다.
-        const item=map.entries[index];if(!item||typeof item.side!=='string'||item.side.length>1||!(item.record instanceof Uint8Array)||item.record.length!==6) throw new TypeError('청크 항목 물리 누락');
-        const side=item.side.length?item.side.charCodeAt(0):0;rows.push(['entry',index,item.island,side,...item.record,item.ordinal]);
+        const item=map.entries[index];if(!item||!(item.record instanceof Uint8Array)||item.record.length!==6) throw new TypeError('청크 항목 물리 누락');
+        // 일반 영역 배치의 문자와 Native 섬 빌더가 저장한 BYTE를 같은 물리로 읽는다.
+        const side=typeof item.side==='string'&&item.side.length<=1?(item.side.length?item.side.charCodeAt(0):0):item.side;
+        if(!Number.isInteger(side)||side<0||side>255) throw new TypeError('청크 항목 방향 BYTE 오류');
+        rows.push(['entry',index,item.island,side,...item.record,item.ordinal]);
     }
     const text=rows.map(row=>row.join('\t')).join('\n')+'\n';parseCppChunkMap(text);return text;
 }

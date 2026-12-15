@@ -14,4 +14,9 @@ test('청크 지도 전체 물리와 잘못된 원문을 구분한다',()=>{
     assert.throws(()=>parseCppChunkMap(text.replace('-2147483648','-2147483649')),/항목/u);
     assert.throws(()=>parseCppChunkMap(text.slice(0,-1)),/개행/u);
     last.side='가';assert.throws(()=>dumpCppChunkMap(map),/항목/u);
+    // Native 섬 배치가 남기는 숫자 BYTE도 문자열 방향과 같은 원문으로 보존한다.
+    last.side=70;assert.equal(parseCppChunkMap(dumpCppChunkMap(map))[257][3],'70');
+    last.side=256;assert.throws(()=>dumpCppChunkMap(map),/방향 BYTE/u);
+    last.side=-1;assert.throws(()=>dumpCppChunkMap(map),/방향 BYTE/u);
+    last.side=1.5;assert.throws(()=>dumpCppChunkMap(map),/방향 BYTE/u);
 });
