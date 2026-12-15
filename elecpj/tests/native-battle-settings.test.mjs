@@ -15,3 +15,14 @@ test('종류별 분기와 공통 설정, 미지정 슬롯을 유지한다', () =
  }
 });
 
+
+// 독립 빌드한 실제 C++ 함수의 모든 설정 쌍과 같은 입력을 비교한다.
+test('cpppj 전투 종류별 22쌍 관측과 일치한다',async()=>{
+ const {readFile} = await import('node:fs/promises');
+ const lines = (await readFile(new URL('./fixtures/cpp-battle-settings-e2462.tsv',import.meta.url),'utf8')).trim().split(/\r?\n/u); assert.equal(lines.length,6);
+ for (const line of lines) { // 서로 독립된 같은 초기 물리로 원본 관측을 재생한다.
+  const [kind,...expected] = line.split('\t'); const node = new HudBattleInfoNode();
+  for (const row of node.settings) { row[0]=77; row[1]=77; } // 원본 관측기의 초기값과 같다.
+  prepareMetaBattleSettings(node,Number(kind)); assert.deepEqual(node.settings.map(row=>row.join(',')),expected);
+ }
+});
