@@ -86,7 +86,12 @@ export function makeNetstormEditorUi(app, owner, checkpoint) {
             hud: (command) => app._clientGump.input().route(command, 1, 0, true), wallSeconds: () => app._gameClock.wallSeconds(),
             requestMusic: (name) => { music.request(name); music.restore(); },
             fortPalette: () => app._changeClientFortPalette(app._gameData.pathSpec('fortPal')), islandCount: () => owner.islands.count, battleOver, // 일반 State6만 선택하는 실제 결과/옵션 후반이다.
-        }, () => { bindNetstormWorldInput(app, world, owner); bindNetstormWorldCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
+        }, () => {
+            bindNetstormWorldInput(app, world, owner); bindNetstormWorldCursor(app, world);
+            // 원본처럼 첫 World HUD 도킹을 Fort tail의 현재 mode 명령보다 먼저 실행한다. 생산·Player UI 대여는 State 확정 뒤에 유지한다.
+            const hud = app._campaignProduction?.hud; if (!hud) throw new Error('Fort 설치의 실제 HUD 누락');
+            hud.dockForWorld(); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional();
+        }),
         complete: () => {
             world.completeDeferredInstallation(() => ui.commit(app._clientLocal));
             bindNetstormWorldProduction(app, world);

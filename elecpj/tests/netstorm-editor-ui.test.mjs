@@ -58,6 +58,15 @@ test('실제 기존/신규 앱 UI는 설치 범위에서 입력/커서/팔레트
     }
 });
 
+// 열린 대화창 없이 일반 Fort와 같은 fullDeck0 표시 조건에서 tail이 mode1을 전달한다.
+test('Fort HUD tail은 World 최초 도킹 뒤 지도 영역을 적용한다', (t) => {
+    const s=netstormEditorInstallScene(t,'HudOrder');menuDocument(s.app);
+    try {
+        s.install.install();s.app._clientGameplay.fullDeck().value=0;const ui=makeNetstormEditorUi(s.app,s.owner,s.install.checkpoint);prepare(s,ui); // 일반 Fort와 같은 표시 관문을 명시한다.
+        assert.equal(s.app._clientGump.mapView().left,0);ui.complete();assert.equal(s.app._clientGump.mapView().left,0);
+    } finally { cleanupNetstormStateWorld(s.app,0); }
+});
+
 test('실제 UI callback 중단도 설치 권한을 반납하고 같은 앱의 원문 전체 정리로 반납한다', (t) => {
     const s = netstormEditorInstallScene(t, 'UiPartial'); menuDocument(s.app);
     try {
