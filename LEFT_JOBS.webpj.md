@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2421 — Electron NSInfo 할당 경계.** 실제 Client Gump 표와 원문 크기별 파생 공장·부분 실패 정리를 연결했다. Node26/22 각7/7·기존 C++ 생성/부착 대조2/2·Electron lint/build·대응표/경계 통과. 하위 효과는 합성했으며 실제 HUD·입력·LAN 재생은 남았다. [근거](docs/elecpj-ns-info-allocations-2421-20261216.md).
+
 **2026-12-16 E2420 — Electron 정기 전체 회귀.** 고정 소스 `642a6801c`에서 3,643/3,643 통과, 실패·취소·skip·todo 0, 1,478,139.3824ms·종료0. `NETSTORM_USER_DATA=extracted/e2420-electron-user-data`로 격리했고 로그는 `extracted/e2420-electron-full.log`다. 회귀 전용 단위는 다른 주기에 넣지 않는다.
 
 **2026-12-16 E2419 — 전투 기록 실제 창 재현 도구.** 격리된 새 경로에서 캠페인 1-1·실제 Ctrl+F6·합성 권한/레이블·파일과 종료를 확인하는 도구를 추가해 실제 실행했다. Node26 연관7/7·Electron lint·대응표/경계 통과. 자연 배치 및 LAN 전체 재생은 남았다. [근거](docs/elecpj-build-record-smoke-2419-20261216.md).
@@ -210,9 +212,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2420 고정 소스 정기 | 3,643/3,643 | 1,478,139.3824ms·실패/취소/skip/todo0·종료0. `extracted/e2420-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2420-electron-user-data` 격리. 비회귀 작업 0/3. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2415 정기, v26.13.0 | 7,397/7,397 | 185,007.8323ms·실패/취소/skip/todo0·종료0. `extracted/e2415-web26-full.log`·비회귀 작업 3/4(E2417·E2418·E2419). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2413 정기, v22.23.3 | 7,397/7,397 | 227,613.3388ms·실패/취소/skip/todo0·종료0. `extracted/e2413-web22-full.log`·비회귀 작업 4/8(E2414·E2417·E2418·E2419). 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2420 고정 소스 정기 | 3,643/3,643 | 1,478,139.3824ms·실패/취소/skip/todo0·종료0. `extracted/e2420-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2420-electron-user-data` 격리. 비회귀 작업 1/3(E2421). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2415 정기, v26.13.0 | 7,397/7,397 | 185,007.8323ms·실패/취소/skip/todo0·종료0. `extracted/e2415-web26-full.log`·비회귀 작업 4/4(E2417·E2418·E2419·E2421), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2413 정기, v22.23.3 | 7,397/7,397 | 227,613.3388ms·실패/취소/skip/todo0·종료0. `extracted/e2413-web22-full.log`·비회귀 작업 5/8(E2414·E2417·E2418·E2419·E2421). 회귀 전용 단위는 다른 주기에서도 제외. |
 | E2351 Linux 검증·Wayland 시작 수정 | Node16/16·Python7/7, 새 ZIP 실제 창3구성 통과 | Wayland·X11/공백 경로, 실제 이름공간 제한 후 권한 설정/Wayland 실행·저장·종료0, 아이콘 차이0. [근거](docs/elecpj-linux-verification-2351-20261215.md) |
 | E2323 원격 수입 같은 입력 재생(EL-9-01 완료) | Node26/22 각1/1·연관 각163/163 | 219,327.5982/276,100.2331ms. E2303 입력20,384작업·remote6440, 전체 Session6개·관측 전역 차이0, 수입 할당1회·세 Client SP1300. 양쪽 lint/build·웹 관문10건·대응표/경계 통과. [근거](docs/elecpj-native-content-income-2323-20261215.md) |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
