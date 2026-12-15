@@ -1,0 +1,25 @@
+// 실제 Client·공유 메뉴·화면 장치의 NSInfo 조립을 창 없이 확인한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {netstormEditorClientScene} from './netstorm-editor-client-support.mjs';
+import {ProductionMaintenancePanel} from '../../webpj/www/core/raw-production-maintenance.js';
+import {GumpDrawState, GumpPixelTarget, setGumpDrawClip} from '../../webpj/www/render/gump-draw.js';
+import {ClientLanNsInfoGlobals} from '../src/network/client-lan-ns-info-globals.js';
+import {ClientNsHud} from '../src/editor/client-ns-hud.js';
+
+// 실제 글자·돌 버튼·배경과 현재 Client 전역을 쓰며 입력·메타 배치만 시험 장치다.
+test('NSInfo HUD 조립은 실제 자식 생성·버튼 출력·수명 정리를 수행한다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;let owner;
+ try{
+  app._createCampaignProductionHud(production);const root=app._clientGump,count=root.createState().count,calls=[];
+  owner=new ClientNsHud(app,root,production.ui,{handle:(...args)=>(calls.push(args),0),metamapLayout:()=>{throw new Error('선택되지 않은 메타 배치');}});
+  const token=owner.create(),info=root.node(token),player=root.node(info.players[0]),button=player.button;
+  assert.equal(app._clientNsInfo.current,token);assert.equal(root.createState().count,count+130);
+  root.handle(button,0x0200003d,1,2);assert.deepEqual(calls[0],['button',button,0x0200003d,1,2]);
+  const width=app._layout.logicalWidth,height=app._layout.logicalHeight,state=new GumpDrawState();setGumpDrawClip(state,{left:0,top:0,right:width,bottom:height});
+  const pixels=new Uint8Array(width*height).fill(255),target=new GumpPixelTarget(pixels,width,height,state);root.draw(button,state,target);assert.ok(pixels.some(value=>value!==255));
+  pixels.fill(255);root.draw(player.start,state,target);assert.ok(pixels.some(value=>value!==255)); // 실제 돌 버튼의 글자와 테두리 출력도 같은 표면이다.
+  owner.dispose();assert.equal(root.createState().count,count);assert.equal(root.node(token),null);assert.throws(()=>owner.create(),/반납된 NSInfo HUD/u);
+ }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;}
+});
