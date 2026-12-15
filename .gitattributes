@@ -3397,3 +3397,6 @@ elecpj/tests/fixtures/cpp-lan-gump-reports-e2396/** -text whitespace=-blank-at-e
 # NSInfo 루트 입력의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/ns-info-input-cpp-20261216.tsv -text
 elecpj/tests/fixtures/ns-info-input-cpp-20261216.tsv.json text eol=lf
+
+# 실제 cpppj 메타 전투 설정 관측의 바이트와 개행을 보존한다.
+elecpj/tools/battle-settings-probe/observed.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
