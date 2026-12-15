@@ -1,21 +1,22 @@
-// 원본 전투 종류별 현재 설정 쌍을 독립적으로 관측한다.
+// cpppj 실제 전투 설정 함수가 기존 필드를 어떻게 변경하는지 관측한다.
 #include "client/HudNsInfoMeta.h"
 #include <cstdint>
-#include <iostream>
+#include <cstdio>
 
-// 지정하지 않은 값의 보존도 확인하려고 모든 쌍을 같은 값으로 채운다.
+// 서로 다른 기존 값으로 일곱 게임 종류의 설정 쌍을 출력한다.
 int main() {
-    for (const std::uint32_t kind : {0U,1U,2U,3U,4U,99U}) { // 기본 분기와 모든 명시 분기를 각각 관측한다.
-        netstorm::client::HudBattleInfoNode node{};
-        for (auto& row : node.settings) row = {77U,77U}; // 기존 값은 원본 쓰기가 없을 때 유지된다.
-        netstorm::client::PrepareMetaBattleSettings(node,kind);
-        std::cout << kind;
-        for (const auto& row : node.settings) std::cout << '\t' << row[0] << ',' << row[1]; // 원래 22쌍을 순서대로 출력한다.
-        std::cout << '\n';
+    // 정상 범위와 범위 밖 종류를 각각 관측한다.
+    for (const std::uint32_t type : {0U, 1U, 2U, 3U, 4U, 5U, 0xffffffffU}) {
+        netstorm::client::HudBattleInfoNode node;
+        // 각 쌍을 다른 값으로 초기화해 보존된 필드를 구별한다.
+        for (std::size_t i = 0; i < node.settings.size(); ++i) {
+            node.settings[i][0] = 1000U + static_cast<std::uint32_t>(i) * 2;
+            node.settings[i][1] = 1001U + static_cast<std::uint32_t>(i) * 2;
+        }
+        netstorm::client::PrepareMetaBattleSettings(node, type);
+        std::printf("%u", type);
+        // 원문 호출 뒤 전체 설정 쌍을 순서대로 보존한다.
+        for (const auto& pair : node.settings) std::printf("\t%u,%u", pair[0], pair[1]);
+        std::printf("\n");
     }
 }
-
-// 이 관측기는 카메라를 사용하지 않으며 잘못 호출되면 즉시 중단한다.
-#include "client/RawCursorPosition.h"
-#include <stdexcept>
-std::array<std::uint32_t,2> netstorm::client::RawCursorPosition::CameraFromPixels(std::int32_t, std::int32_t) { throw std::logic_error("관측기에서 사용하지 않는 카메라"); }
