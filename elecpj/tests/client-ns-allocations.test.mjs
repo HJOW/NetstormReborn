@@ -57,3 +57,19 @@ test('반납 오류 진단 실패는 첫 출력 오류를 보존한다',(t)=>{
  const first=new Error('첫 오류');root.allocateDerived=(...args)=>{last=allocate(...args);return last;};root.bindDraw=()=>{throw first;};root.discardUnregistered=()=>{throw new Error('반납 오류');};console.error=()=>{throw new Error('진단 오류');};
  try{assert.throws(()=>allocator.createRoot(()=>allocator.allocate(0xd8)),error=>error===first);}finally{root.allocateDerived=allocate;root.bindDraw=bind;root.discardUnregistered=discard;console.error=log;if(root.node(last))discard(last);allocator.dispose();}
 });
+
+// 등록된 독립 노드를 모두 삭제 예약한 다음에야 실제 정리 큐를 소비한다.
+test('NSInfo는 전체 소유 노드를 먼저 예약하고 한 번에 정리한다',(t)=>{
+ const {root,allocator}=scene(t),first=allocator.createRoot(()=>allocator.allocate(0xd8)),second=allocator.allocate(0xbc),life=root.lifetime(),kill=life.kill.bind(life),cleanup=life.cleanup.bind(life),order=[];
+ for(const token of [second,first])root.factory().construct(token,0,1,1,1); // 할당 순서와 다른 실제 등록 순서다.
+ life.kill=token=>{order.push(['kill',token]);return kill(token);};life.cleanup=()=>{order.push(['cleanup']);return cleanup();};
+ try{allocator.dispose();assert.deepEqual(order,[['kill',second],['kill',first],['cleanup']]);assert.equal(root.node(first),null);assert.equal(root.node(second),null);}finally{life.kill=kill;life.cleanup=cleanup;}
+});
+
+// 이미 삭제 예약된 항목은 다시 예약하지 않고 나머지 뒤에 함께 정리한다.
+test('이미 죽은 소유 노드를 중복 예약하지 않는다',(t)=>{
+ const {root,allocator}=scene(t),first=allocator.createRoot(()=>allocator.allocate(0xd8)),second=allocator.allocate(0xbc),life=root.lifetime(),kill=life.kill.bind(life),cleanup=life.cleanup.bind(life),order=[];
+ for(const token of [first,second])root.factory().construct(token,0,1,1,1);life.kill(first);
+ life.kill=token=>{order.push(['kill',token]);return kill(token);};life.cleanup=()=>{order.push(['cleanup']);return cleanup();};
+ try{allocator.dispose();assert.deepEqual(order,[['kill',second],['cleanup']]);assert.equal(root.node(first),null);assert.equal(root.node(second),null);}finally{life.kill=kill;life.cleanup=cleanup;}
+});

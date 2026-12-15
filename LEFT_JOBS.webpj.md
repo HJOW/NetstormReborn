@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-16 E2425(마지막 단위) — 사용자 요청 일시 중지.** E2321~E2425(105단위, 정기 회귀42회와 회귀 실패·중단·자료 교정4건 포함)에서 원격 수입 같은 입력 재생(EL-9-01, E2323)과 LAN 10행 판정(EL-9-37, E2325)을 마쳤고 CP1470·1471의 사제 이동 현재 권한·모드를 반영했다(E2331·E2332). 이어 덤프 밖 전역(Gameplay·표면 TYPE/공간/목록·섬/청크·LocalState/Registry)의 독립 관측기·같은 응답 수집·같은 시점 재생 결선을 만들고(E2326~E2401) 실제 C++ 세 참가자 자료를 다시 수집했으며(E2374 표면 목록·E2396 청크), Fort HUD 초기 도킹 순서(E2390)와 Client 장기 설정·Chat·주변음·시간 감시(E2377~E2404)를 고쳤다. E2396 같은 입력 재생을 막던 건설 기록기는 서식·파일·수명·Ctrl+F6 입력까지 이식했고(E2406~E2419), 재생이 host begin을 지나 State 진행창 Gump serial(C++868/JS312)에서 멈춘 원인 후보인 NSInfo HUD를 부품부터 이식하던 중(E2421 할당·E2423 루트 입력·E2424 줄바꿈) 사용자 요청으로 멈췄다. 그 밖에 Linux 실제 검증 EL-11-03~05(E2351)·WebGL2 미지원 EL-6-06(E2407)을 마쳤다. 최신 정기 회귀는 Electron E2425·웹 Node26 E2422·Node22 E2413이다. 재개 지시를 받으면 [재개 전 확인](#resume-check)을 본 뒤 [elecpj 순서1](#next-elecpj)부터 잇는다. 단위별 문단과 일시 중지 인계 원문은 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425) 머리와 각 단위 문서에 있다.
+**2026-12-16 E2426 — 사용자 목표 지시로 재개.** EL-9-43 NSInfo 정리 순서를 제품에 적용했다([E2426](docs/elecpj-ns-info-cleanup-2426-20261216.md)); 다음은 Node22 정기 전체 회귀 후 EL-9-44다. 이전 중지 시점 경과: E2321~E2425(105단위, 정기 회귀42회와 회귀 실패·중단·자료 교정4건 포함)에서 원격 수입 같은 입력 재생(EL-9-01, E2323)과 LAN 10행 판정(EL-9-37, E2325)을 마쳤고 CP1470·1471의 사제 이동 현재 권한·모드를 반영했다(E2331·E2332). 이어 덤프 밖 전역(Gameplay·표면 TYPE/공간/목록·섬/청크·LocalState/Registry)의 독립 관측기·같은 응답 수집·같은 시점 재생 결선을 만들고(E2326~E2401) 실제 C++ 세 참가자 자료를 다시 수집했으며(E2374 표면 목록·E2396 청크), Fort HUD 초기 도킹 순서(E2390)와 Client 장기 설정·Chat·주변음·시간 감시(E2377~E2404)를 고쳤다. E2396 같은 입력 재생을 막던 건설 기록기는 서식·파일·수명·Ctrl+F6 입력까지 이식했고(E2406~E2419), 재생이 host begin을 지나 State 진행창 Gump serial(C++868/JS312)에서 멈춘 원인 후보인 NSInfo HUD를 부품부터 이식하던 중(E2421 할당·E2423 루트 입력·E2424 줄바꿈) 사용자 요청으로 멈췄다. 그 밖에 Linux 실제 검증 EL-11-03~05(E2351)·WebGL2 미지원 EL-6-06(E2407)을 마쳤다. 최신 정기 회귀는 Electron E2425·웹 Node26 E2422·Node22 E2413이다. 재개 지시를 받으면 [재개 전 확인](#resume-check)을 본 뒤 [elecpj 순서1](#next-elecpj)부터 잇는다. 단위별 문단과 일시 중지 인계 원문은 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425) 머리와 각 단위 문서에 있다.
 
 <a id="resume-check"></a>
 
@@ -23,9 +23,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-16 E2425, 일시 중지)
+### 0.1 현재 값 (2026-12-16 E2426, 재개)
 
-**현재 위치(2026-12-16 E2425, 사용자 요청 일시 중지).** 위 머리 요약과 같다. elecpj는 EV-1(EL-9-02~05)의 실제 세 참가자 같은 입력 재생을 NSInfo 실제 HUD(EL-9-43~52) 이식으로 잇던 중이고, EL-9-02~05 전체와 EL-9의 다른 묶음은 남았다. Linux EL-11-03~05(E2351)·WebGL2 미지원 EL-6-06(E2407)은 완료했고 E2325·E2351에 새로 등록한 EL-9-42·EL-11-08은 남았다. webpj는 고정 기준선 이식 잔여0이며, 공유 웹 소스는 E2321~E2425 가운데13커밋(E2323·E2331·E2332·E2367·E2377·E2379·E2382·E2397·E2403·E2404·E2414·E2417·E2424)이 바꿨고 모두 번들을 같은 커밋에 넣었다. 단위별 경과는 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425) 머리·0.1절에 있다.
+**현재 위치(2026-12-16 E2426, 재개).** EL-9-43 완료, Node22 정기 회귀 차례. 위 머리 요약과 같다. elecpj는 EV-1(EL-9-02~05)의 실제 세 참가자 같은 입력 재생을 NSInfo 실제 HUD(EL-9-43~52) 이식으로 잇던 중이고, EL-9-02~05 전체와 EL-9의 다른 묶음은 남았다. Linux EL-11-03~05(E2351)·WebGL2 미지원 EL-6-06(E2407)은 완료했고 E2325·E2351에 새로 등록한 EL-9-42·EL-11-08은 남았다. webpj는 고정 기준선 이식 잔여0이며, 공유 웹 소스는 E2321~E2425 가운데13커밋(E2323·E2331·E2332·E2367·E2377·E2379·E2382·E2397·E2403·E2404·E2414·E2417·E2424)이 바꿨고 모두 번들을 같은 커밋에 넣었다. 단위별 경과는 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425) 머리·0.1절에 있다.
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
@@ -47,9 +47,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2425 고정 소스 정기 | 3,652/3,652 | 1,487,775.2407ms·실패/취소/skip/todo0·종료0. `extracted/e2425-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2425-electron-user-data` 격리. 비회귀 작업 0/3. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2422 정기, v26.13.0 | 7,397/7,397 | 183,795.141ms·실패/취소/skip/todo0·종료0. `extracted/e2422-web26-full.log`·비회귀 작업 2/4(E2423·E2424). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2413 정기, v22.23.3 | 7,397/7,397 | 227,613.3388ms·실패/취소/skip/todo0·종료0. `extracted/e2413-web22-full.log`·비회귀 작업 7/8(E2414·E2417·E2418·E2419·E2421·E2423·E2424). 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2425 고정 소스 정기 | 3,652/3,652 | 1,487,775.2407ms·실패/취소/skip/todo0·종료0. `extracted/e2425-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2425-electron-user-data` 격리. 비회귀 작업 1/3(E2426). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2422 정기, v26.13.0 | 7,397/7,397 | 183,795.141ms·실패/취소/skip/todo0·종료0. `extracted/e2422-web26-full.log`·비회귀 작업 3/4(E2423·E2424·E2426). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2413 정기, v22.23.3 | 7,397/7,397 | 227,613.3388ms·실패/취소/skip/todo0·종료0. `extracted/e2413-web22-full.log`·비회귀 작업 8/8(E2414·E2417·E2418·E2419·E2421·E2423·E2424·E2426). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
@@ -104,7 +104,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **사용자 개입이 필요한 항목** (자동 검사 결과로 완료 처리하지 않는다)
 
 - **재개·착수 시점**
-  - 일시 중지 해제 — 2026-12-16 E2425 뒤 사용자 요청으로 멈춰 있다. 재개 지시를 받으면 [재개 전 확인](#resume-check)을 거쳐 elecpj 순서1(NSInfo 실제 HUD, EL-9-43~)부터 잇는다.
+  - 일시 중지 해제 완료 — 2026-12-16 사용자 목표 지시로 재개했다. EL-9-43(E2426)을 마쳤고 Node22 정기 전체 회귀 뒤 EL-9-44부터 잇는다.
   - dotnetpj 모딩 착수 — WV-1(WB-MOD-02)은 DN MOD-2~4(WB-MOD-01)가 있어야 한다. dotnetpj의 14차 모딩은 착수 시점을 사용자가 정한다([dotnetpj 사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)).
   - 기존 Windows PC의 WSL 복구 — 2026-12-14 자원 부족으로 시작에 실패해 2026-12-15 사용자가 복구를 보류했다. Linux 검증 자체는 Debian 예외 호스트에서 E2351에 EL-11-03~05를 마쳤으므로 환경 대기는 해소됐다. 공백 경로 EL-11-08은 해당 Linux에서 자율 진행할 수 있다.
 - **결정**
@@ -623,7 +623,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-04 State·연결 전역** (옛 d2d) [검증] — LocalState·시계·활동(E2346·E2348·E2352·E2353)과 연결 Registry(E2347·E2356·E2358·E2359·E2361)의 독립 관측·C++ 결선·수집·재생 결선을 마쳤다(미등록 노드 물리는 미해결, E2356). 남은 것은 실제 새 수집 자료 대조, 버퍼·지연 큐·패킷 장부·복구 원문(회귀 중 검토 초안 `extracted/e2355-registry-review/PLAN.md`)과 재접속/메타 잔여의 구분이다. Client 장기 설정·Chat·주변음·시간 감시 연결(E2377~E2404)은 E2396 진단 차이 해소의 일부다. 완료 기준: 같은 입력 대조 기록. EV-1.
   - [ ] **EL-9-05 Player·Fort·UI 전역** (옛 d2e) [검증] — Player/Core/Fort/변환/배지와 해당 장면에서 활성인 입력·창·문자 전역. Subscriber·배지는 회귀 중 JS 합성 초안만 있다(`extracted/e2353-subscriber-draft/PLAN.md`·`extracted/e2354-badges-draft/PLAN.md`, C++ 원문 대조 전). 표시·오디오·미사용 메타는 기존 별도 작업에 연결한다. 완료 기준: 같은 입력 대조 기록. EV-1.
   - <a id="el-9-nsinfo"></a>**A-1. NSInfo 실제 HUD와 E2396 재생 진행창 대조(2026-12-16 일시 중지 직전 진행, EV-1).** E2412 재생의 진행창 serial C++868/JS312 차이의 원인 후보다. 아래 ‘미러’는 Git 제외 임시 자료 `extracted/e2401-monitor-draft/mirror/`이며 2026-12-16 정리 때 `test -e`로 모든 파일이 있음을 확인했다. 적용 전 미러 파일과 모든 상위 경로의 `LinkType`(junction)을 확인하고 최신 제품 파일과 비교한다. 적용 단위마다 단위 문서·대응표 note·커밋을 남기며, 시험용 대역을 쓴 부분은 제품 화면·LAN 일치로 세지 않는다.
-  - [ ] **EL-9-43 NSInfo 정리 순서 적용** [구현] — 미러 `elecpj/src/editor/client-ns-allocations.js`·`elecpj/tests/client-ns-allocations-diagnostic.test.mjs`. cpppj `RawMenuControls.cpp`의 `CloseNsInfo`처럼 등록 순서로 살아 있는 소유 노드를 모두 Kill 예약한 다음 Cleanup하고 미등록 물리만 반납한다(실제 Client 등록표에서 등록 순서·기존 삭제 예약·부분 생성 Node26/22 각8/8). 완료 기준: 추적 제품 파일 적용, Node26/22 집중·Electron lint/build·대응표/경계 통과와 단위 문서·커밋(이 단위 뒤 Node22 정기 차례). EV-1(EL-9-51).
+  - [x] **EL-9-43 NSInfo 정리 순서 적용(E2426 완료)** [구현] — 미러 `elecpj/src/editor/client-ns-allocations.js`·`elecpj/tests/client-ns-allocations-diagnostic.test.mjs`. cpppj `RawMenuControls.cpp`의 `CloseNsInfo`처럼 등록 순서로 살아 있는 소유 노드를 모두 Kill 예약한 다음 Cleanup하고 미등록 물리만 반납한다(실제 Client 등록표에서 등록 순서·기존 삭제 예약·부분 생성 Node26/22 각8/8). 완료 기준: 추적 제품 파일 적용, Node26/22 집중·Electron lint/build·대응표/경계 통과와 단위 문서·커밋(이 단위 뒤 Node22 정기 차례). Node26/22 연관 각10/10·Electron lint/build·대응표/경계 통과. [완료 근거](docs/elecpj-ns-info-cleanup-2426-20261216.md). EV-1(EL-9-51).
   - [ ] **EL-9-44 NSInfo 메뉴 장치 대여(공유 웹 소스)** [구현] — 미러 `webpj/www/ui/client-production-menu.js`·`client-production-assembly.js`·`client-production-panel.js`·`elecpj/tests/ns-info-borrow-diagnostic.test.mjs`. World 없는 실제 HUD의 글자·스크롤·배경 장치 대여와 메뉴 종료 뒤 재대여 거부(Node26/22 각1/1). 완료 기준: 최신 제품 파일과 차이를 비교해 적용하고 웹 공유 소스 관문(lint·번들 같은 커밋·`port-map`·분리·`bundle-fresh`)·양쪽 build·Node26/22 집중 통과(웹 동작 불변). EV-1(EL-9-51).
   - [ ] **EL-9-45 NSInfo 실제 생성 조립** [구현] — 미러 `elecpj/src/editor/client-ns-create-controls.js`·`elecpj/tests/ns-info-real-parts-diagnostic.test.mjs`, 계획 `extracted/e2421-ns-allocator-draft/followup-actual-parts.md`. 실제 Client 글자·스크롤·돌 공장으로 Gump130개(count/serial 37/38→167/168)·별도 버퍼12개·플레이어8행·일반 기하·두 루트 교체·부분 실패 정리를 관찰했다(cpppj `NsInfoClientTests.cpp`와 같은 구성 수). 입력·번역·TYPE·그리기·메타 배치는 시험용 장치이고 C++ 토큰 간격142와 Gump serial은 다른 값이다. 완료 기준: 제품 적용·집중 검사와 대역 범위를 단위 문서에 명시(화면/LAN 일치로 세지 않음). EV-1(EL-9-51).
   - [ ] **EL-9-46 NSInfo 실제 장치·HUD 결선** [구현] — `ClientUberHud`가 NSInfo 공장을 제공하고 가상 버튼 입력/특수 버튼 출력·번역/TYPE·그리기·같은 HUD 수명(생성·Kill·해제 순서)을 실제 장치에 연결한다(E2421 할당기·E2423 루트 입력은 현재 시험에서만 호출, E2424 줄바꿈 포함). 원문 루트·자식 처리와 버튼 생명주기를 대조한다. 완료 기준: 제품 호출자(grep)와 실제 이벤트/그리기/해제 순서의 cpppj 대조, Electron 대응표 해당 행 status·note 갱신. EV-1(EL-9-51). [E2421](docs/elecpj-ns-info-allocations-2421-20261216.md) · [E2423](docs/elecpj-ns-info-input-2423-20261216.md) · [E2424](docs/webpj-scroll-wrap-2424-20261216.md)

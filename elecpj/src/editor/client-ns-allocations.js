@@ -43,10 +43,14 @@ export class ClientNsInfoAllocations {
  }
  // 부분 생성·이미 부모에서 반납된 노드를 구별해 자기 소유 토큰만 정리한다.
  dispose(){
-  if(this.#disposed)return;const root=this.#root;root.lifetime().cleanup();
-  for(const token of [...this.#owned]){ // 부모 삭제가 자식을 반납할 수 있어 매번 현재 물리를 다시 읽는다.
+  if(this.#disposed)return;const root=this.#root,life=root.lifetime(),entries=root.createState().entries;
+  for(let index=1;index<entries.length;index+=1){ // 원문처럼 등록 순서대로 죽지 않은 소유 노드를 먼저 예약한다.
+   const token=entries[index],node=this.#owned.has(token)?root.node(token):null;if(node&&!(node.flags&0x10000))life.kill(token);
+  }
+  life.cleanup(); // 모든 예약이 끝난 뒤 실제 자식 우선 소멸을 한 번에 진행한다.
+  for(const token of [...this.#owned]){ // 미등록 부분 생성만 남으며 이미 자식으로 제거됐다면 건너뛴다.
    const node=root.node(token);if(!node){this.#owned.delete(token);continue;}
-   if(root.createState().entries[node.id]===token)root.remove(token);else root.discardUnregistered(token);this.#owned.delete(token);
+   if(entries[node.id]===token)throw new Error('NSInfo 정리 뒤 실제 등록 객체가 남음');root.discardUnregistered(token);this.#owned.delete(token);
   }
   this.#disposed=true;
  }
