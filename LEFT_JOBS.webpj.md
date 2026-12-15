@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2420 — Electron 정기 전체 회귀.** 고정 소스 `642a6801c`에서 3,643/3,643 통과, 실패·취소·skip·todo 0, 1,478,139.3824ms·종료0. `NETSTORM_USER_DATA=extracted/e2420-electron-user-data`로 격리했고 로그는 `extracted/e2420-electron-full.log`다. 회귀 전용 단위는 다른 주기에 넣지 않는다.
+
 **2026-12-16 E2419 — 전투 기록 실제 창 재현 도구.** 격리된 새 경로에서 캠페인 1-1·실제 Ctrl+F6·합성 권한/레이블·파일과 종료를 확인하는 도구를 추가해 실제 실행했다. Node26 연관7/7·Electron lint·대응표/경계 통과. 자연 배치 및 LAN 전체 재생은 남았다. [근거](docs/elecpj-build-record-smoke-2419-20261216.md).
 
 **2026-12-16 E2418 — 실제 LAN UI 보고 보존·관측.** 세 참가자 네 시점의 MCP 원문12개·해시와 Gump/NSInfo 관측기를 보존했다. Node26/22 관련 각6/6·Electron lint/build·대응표/경계·체크아웃 원문13개 통과. NSInfo 생성 연결·정확한 관측 단계 대조와 LAN 일치는 남았다. [근거](docs/elecpj-gump-report-2418-20261216.md).
@@ -208,7 +210,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2416 고정 소스 정기 | 3,633/3,633 | 1,470,255.7833ms·실패/취소/skip/todo0·종료0. `extracted/e2416-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2416-electron-user-data` 격리. 비회귀 작업 3/3(E2417·E2418·E2419), 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2420 고정 소스 정기 | 3,643/3,643 | 1,478,139.3824ms·실패/취소/skip/todo0·종료0. `extracted/e2420-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2420-electron-user-data` 격리. 비회귀 작업 0/3. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2415 정기, v26.13.0 | 7,397/7,397 | 185,007.8323ms·실패/취소/skip/todo0·종료0. `extracted/e2415-web26-full.log`·비회귀 작업 3/4(E2417·E2418·E2419). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node22 E2413 정기, v22.23.3 | 7,397/7,397 | 227,613.3388ms·실패/취소/skip/todo0·종료0. `extracted/e2413-web22-full.log`·비회귀 작업 4/8(E2414·E2417·E2418·E2419). 회귀 전용 단위는 다른 주기에서도 제외. |
 | E2351 Linux 검증·Wayland 시작 수정 | Node16/16·Python7/7, 새 ZIP 실제 창3구성 통과 | Wayland·X11/공백 경로, 실제 이름공간 제한 후 권한 설정/Wayland 실행·저장·종료0, 아이콘 차이0. [근거](docs/elecpj-linux-verification-2351-20261215.md) |
