@@ -6,7 +6,7 @@
 
 - **시험 제한:** 사제 포획/희생·특정 적 공격·시나리오 승리는 캠페인 1-1~1-5 및 스커미시에서 아군 AI로만 시험한다. 그 밖의 해당 구간과 커스텀 맵 편집기 유닛·다리 배치는 사용자가 직접 확인한다. 단순 미션 진입·대기·생산·건설은 허용된다. 실제 창에서는 AGENTS.md의 확인 규칙/호스트 예외를 따르고 `NETSTORM_USER_DATA`를 격리한다.
 - **회귀 주기:** 회귀 전용 작업은 다른 회귀 주기의 작업 횟수에 넣지 않는다. 현재 각 주기의 수치는 0.1 표를 따른다.
-- **기존 사용자 자료:** E2050 실행에서 실제 사용자 저장 루트에 생긴 편집 자료와 다시 쓰인 `Saves/options.cfg`는 사용자 결정 대기다. 임의 삭제·복원하지 않는다([기록](LEFT_JOBS.md#decisions)).
+- **기존 사용자 자료(D13, 2026-12-15 정리):** 사용자 결정으로 실제 사용자 저장 루트의 `options.cfg`(기본 제공이 아니라 최초 실행 때 생성되어야 함)와 시험이 만든 `Saves/!state.dat`를 지워 폴더는 비어 있다. 실제 창·시험은 계속 `NETSTORM_USER_DATA` 격리 루트를 쓴다([기록](LEFT_JOBS.md#decisions)).
 
 webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다. 두 프로젝트의 커밋 코드는 WB다. 단위별 구현·검증은 `docs/webpj-*.md`·`docs/elecpj-*.md`와 각 [웹 대응표](webpj/PORT_MAP.tsv)·[Electron 대응표](elecpj/PORT_MAP.tsv)를 따른다. 정리 전 전문은 [E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)과 그 앞 날짜별 보관본에 보존했다. 공통·cpppj는 [LEFT_JOBS.md](LEFT_JOBS.md), dotnetpj는 [LEFT_JOBS.dotnetpj.md](LEFT_JOBS.dotnetpj.md)가 기준이다.
 
@@ -101,7 +101,6 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
   - Linux 실행 환경 — EV-10(EL-11-03~05)에 Linux가 필요하다. 이 PC WSL은 2026-12-14 자원 부족으로 시작에 실패했고 2026-12-15 사용자가 복구를 보류했다. 다른 Linux를 쓰거나 WSL을 복구하면 자율로 먼저 진행한다.
 - **결정**
   - D11 조각 회전 대체(WB-LPRC-4·CP-LPRC-5) — 사용자가 대체 방안을 정해 알려 줘야 착수한다. [0.10](#long-press-right-click)
-  - D13 사용자 실제 폴더 — E2050이 격리 없이 만든 `CustomMaps/d/`·Editor 카탈로그와 다시 쓴 `Saves/options.cfg`의 삭제·복원·유지를 정해야 한다. [결정 기록](LEFT_JOBS.md#decisions)
   - 기본값 유지 중인 선택(D-EL-1 elecpj 번들 Git 미추적·Credits AI 문구) — 바꾸고 싶을 때만 지시하면 된다.
 - **사용자 확인 묶음**(한 번의 세션에서 처리, 절차와 완료 기준은 [0.13](#verification-bundles) 표)
   - UV-1 웹 직접 플레이 — 공개 배포 주소 첫 방문(WB-UC-02)으로 시작해 튜토리얼 후반(M4-01·02)·캠페인3-2·3-5(M4-03)·사제 훈련 ‘비밀’(M4-04)을 한국어로 진행하며 중간 안내 화면(M4-05)을 보고, 원본 F1·정보 패널의 마나 아이콘(WB-UC-01)과 사용자 제보 2건(전체 보내기·AI 에너지 부족 건설, [0.11](#user-reports-20261210))을 확인한다. 알려 줄 것: 미션별 완료 창·다음 미션 해제·저장과 지적 목록. [M4](#wb-m4) · [3.5](#wb-user-checks)
