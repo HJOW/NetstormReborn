@@ -1,5 +1,18 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+## 2026-12-16 사용자 요청 일시 중지 인수인계
+
+- 사용자는 현재 실행 중인 작업을 마무리한 뒤 문서·커밋하고 목표를 일시 중지해 달라고 했다. 재개 전 새 작업을 시작하지 않는다. 원래 실제 플레이 제한, 작업 단위별 문서 갱신·커밋 규칙과 `AGENTS.md`의 실행 확인 규칙은 그대로 유효하다. `HJOW-Athlon / 192.168.0.94`의 실제 창 실행 예외와 격리 데이터 규칙도 유지한다. 편집기의 유닛·다리 실제 배치 테스트는 사용자 지시로 금지되어 있고 D11 회전 대안은 사용자 보류다.
+- E2424 뒤 Electron 전체 회귀 E2425는 고정 소스 `fb3a552fd`에서 `NETSTORM_USER_DATA=extracted/e2425-electron-user-data`로 실행했다. 최종 결과와 후속 정기 주기는 위 최신 검증 표를 확인한다. 회귀 도중 제품 추적 파일은 변경하지 않았다.
+- 현재까지 실제 제품에 커밋한 NSInfo 작업은 E2421 할당 경계, E2423 루트 입력 이식, E2424 다중 줄 줄바꿈 장치다. 실제 NSInfo 화면 생성·입력·메타 배치·LAN 전체 재생은 미완료다. E2396 실제 세 참가자의 같은 입력 재생은 진행창 Gump serial 차이에서 실패했으며 해결로 표시하지 않는다.
+- 정리 순서 초안: `extracted/e2401-monitor-draft/mirror/elecpj/src/editor/client-ns-allocations.js`, `.../tests/client-ns-allocations-diagnostic.test.mjs`. cpppj `RawMenuControls.cpp`의 `CloseNsInfo`처럼 등록 순서로 살아 있는 소유 노드를 모두 Kill 예약한 다음 Cleanup하고 미등록 물리만 반납한다. 실제 Client 등록표에서 등록 순서·기존 삭제 예약·부분 생성 등을 Node26/22 각8/8 확인했다. 이는 추적 제품 파일이 아니며 적용·제품 검사·문서·커밋이 필요하다. 적용 시 Node22 정기 회귀가 8/8 차례가 된다.
+- 실제 메뉴 장치 대여 초안: 같은 임시 미러의 `webpj/www/ui/client-production-menu.js`, `client-production-assembly.js`, `client-production-panel.js`, `elecpj/tests/ns-info-borrow-diagnostic.test.mjs`. World 없는 실제 HUD의 글자·스크롤·배경 장치 대여와 메뉴 종료 뒤 재대여 거부를 Node26/22 각1/1 확인했다. 실제 제품의 해당 최신 파일과 변경을 비교해 적용하고 공유 소스 관문과 두 플랫폼 빌드가 필요하다.
+- 실제 생성 조립 초안: 같은 미러의 `elecpj/src/editor/client-ns-create-controls.js`, `elecpj/tests/ns-info-real-parts-diagnostic.test.mjs`. 실제 Client 글자·스크롤·돌 공장으로 130개 Gump와 12개 별도 버퍼, 플레이어 8행, 일반 기하, 두 루트 교체·부분 실패 정리를 관찰했다. 이는 cpppj `NsInfoClientTests.cpp`의 같은 구성 수와 같다. 다만 입력·번역·TYPE·그리기·메타 배치에는 시험용 장치를 썼으므로 제품 화면이나 LAN 일치의 증거가 아니다. 특히 C++ 객체 토큰 차이 142와 Gump serial은 서로 다른 값이다. 실제 현재 장치, 가상 버튼 입력/출력, 수명, 메타/CS 연결을 구현·검증해야 한다. 세부 `extracted/e2421-ns-allocator-draft/followup-actual-parts.md`.
+- PlayerInfo 입력 초안: `extracted/e243x-player-input-draft/PLAN.md`와 같은 미러의 `elecpj/src/editor/native-player-info-input.js`, `.../tests/native-player-info-input-diagnostic.test.mjs`. 독립 MSVC cpppj 함수 관측 23행·7,722바이트 SHA-256 `af06fb1df0a60516165fc624ca1152f57ac08a8b91df551606f8b16f5f897b97`, 별도 재빌드 원문 동일, Node26/22 각2/2. 실제 UI/CS/송신 미연결이며 제품 이전 시 원문·C++ 재현 소스·메타데이터 및 checkout 해시를 보존하고 제품 검사 후 별도 커밋한다. 입력 서식은 원본 표시 BYTE를 담은 이진 문자열 계약이다.
+- BattleInfo 선행 전투 옵션 초안: `extracted/e243x-battle-option-draft/PLAN.md`와 같은 미러의 `elecpj/src/network/raw-battle-option-mutation.js`, `.../tests/raw-battle-option-mutation-diagnostic.test.mjs`. 독립 cpppj 144행·27,614바이트 SHA-256 `f7d1ffc0253cac8d1eaf75448ff22f9ad73f0e06a7407a3ef1f34a29082c801f`, 별도 재빌드 동일, Node26/22 각2/2. 실제 메뉴·CS 연결과 제품 이전·검증·커밋은 남았다.
+- 메타 전투 설정 관측은 `extracted/e243x-battle-settings-draft/`에서 독립 빌드를 시작했으나 `HudNsInfoMeta.cpp`의 카메라·CS·옵션 등 다른 참조 여섯 개가 미연결되어 링크에 실패했다. 제품 변경이나 통과 판정은 없다. 필요하면 실제 cpppj 라이브러리 연결을 확인하거나 해당 작업을 다시 설계한다.
+- 모든 `extracted/` 자료는 Git 미추적 임시 자료이며 영속 배포 자료가 아니다. 임시 미러는 일부 디렉터리가 junction이므로 어떤 파일을 쓰거나 복사하기 전에 해당 파일과 모든 상위 경로의 `LinkType`을 확인한다. 정기 전체 회귀가 진행될 때는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다. `cleanupNetstormStateWorld`의 `replaceUber`도 World 도킹 전 HUD를 생성할 수 있으나 실제 LAN 초기 State에서 언제 호출되는지는 미확인이다.
+
 **2026-12-16 E2425 — Electron 정기 전체 회귀.** 고정 소스 `fb3a552fd`에서 3,652/3,652 통과, 실패·취소·skip·todo 0, 1,487,775.2407ms·종료0. `NETSTORM_USER_DATA=extracted/e2425-electron-user-data`로 격리했고 로그는 `extracted/e2425-electron-full.log`다. 회귀 전용 단위는 다른 주기에 넣지 않는다.
 
 **2026-12-16 E2424 — Client 다중 줄 줄바꿈 제어.** NSInfo가 사용할 같은 글자 버퍼의 줄바꿈 설정을 노출했다. Node26/22 웹 각15/15·Electron 각9/9, 양쪽 lint/build·웹 관문12/12·Electron 대응표/경계 통과. 실제 NSInfo 화면 연결은 남았다. [근거](docs/webpj-scroll-wrap-2424-20261216.md).
