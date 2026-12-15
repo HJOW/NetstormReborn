@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {netstormEditorClientScene} from './netstorm-editor-client-support.mjs';
 import {ProductionMaintenancePanel} from '../../webpj/www/core/raw-production-maintenance.js';
 import {ClientNsCreateControls} from '../src/editor/client-ns-create-controls.js';
+import {ClientGumpBackground} from '../../webpj/www/ui/client-gump-background.js';
+import {createClientSharedProductionMenu} from '../../webpj/www/ui/client-production-menu.js';
 
 // World 없이 실제 생산 메뉴를 만들고 빌린 파생 자식과 소멸을 확인한다.
 test('NSInfo는 실제 생산 메뉴의 글자와 스크롤을 빌리고 종료 뒤 다시 빌리지 못한다',(t)=>{
@@ -35,4 +37,14 @@ test('NSInfo는 공유 돌 버튼 공장으로 생성하고 메뉴 종료 전에
   assert.ok(root.node(token));assert.equal(root.createState().count,count+130);ns.dispose();assert.equal(root.createState().count,count);
   production.ui.close();assert.throws(()=>production.ui.borrowNsInfoParts(),/반납된 공유 메뉴/u);
  }finally{ns?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;}
+});
+
+// 글자 측정을 사용하지 않는 기존 HUD 생성은 측정 API를 미리 요구하지 않는다.
+test('공유 돌 글꼴 측정 장치는 실제 측정 요청 전에는 필요하지 않다',(t)=>{
+ const {app}=netstormEditorClientScene(t),root=app._clientGump,screen=app._clientPaletteScreen,game=app._gameAssets,fonts=app._resources.fonts;
+ const unavailable=new Proxy(fonts,{get:(target,key,receiver)=>key==='measureFont'?undefined:Reflect.get(target,key,receiver)});
+ const base=()=>0,background=new ClientGumpBackground(root,game,()=>35,()=>screen.shadeMaps(),()=>screen.colors(),base),type=game.find('fortGump').block+70;
+ const devices={formHost:base,baseHandle:base,sound:base,translate:value=>value,ownerName:()=>'',helpWord:base,affordable:base,now:base,poll:base,cursor:base,command:base,invalidate:base};
+ const menu=createClientSharedProductionMenu(root,game,app._gameData,unavailable,screen,app._clientColorSort,background,type,devices);
+ try{assert.ok(menu.borrowNsInfoParts().stones);}finally{menu.close();}
 });

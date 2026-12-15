@@ -57,11 +57,11 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
     Object.assign(scrollState, { clickEvent: 0x0200002c, repeatEvent: 0x0200002f, stepEvent: 0x0200002e, changeEvent: 0x02000036 });
     stoneState.color = 49; stoneState.palette = { black: screen.colors().basic[0], white: screen.colors().basic[7], edge: screen.colors().basic[8] };
     stoneState.backgroundType = backgroundType; stoneState.backgroundFrame = 1; widgetState.defaultType = backgroundType;
-    const measureStone = createMixedGumpTextMeasure(fonts);
+    let measureStone = null; // 돌 버튼의 글자 측정을 실제로 요청할 때만 기존 글꼴 장치를 검사한다.
     const scroll = new ClientScrollControls(root, { buttonState, stoneState, scrollState, widgetState, backgroundColor: () => 35,
         type: (type) => assets.type(type), frame: (...args) => assets.frame(...args), output: { fonts, background },
         now: devices.now, poll: devices.poll, sound: () => devices.sound('button.wav'), baseEvent: devices.baseHandle,
-        measure: (_token, label, context, output, maximum) => { const [width, height] = measureStone(label, decodeGumpTextContext(context), maximum | 0); output.width = width; output.height = height; } }); // 같은 글꼴로 돌 버튼 표시 폭과 높이를 계산한다.
+        measure: (_token, label, context, output, maximum) => { measureStone ??= createMixedGumpTextMeasure(fonts); const [width, height] = measureStone(label, decodeGumpTextContext(context), maximum | 0); output.width = width; output.height = height; } }); // 같은 글꼴로 돌 버튼 표시 폭과 높이를 계산한다.
     const titleState = new ScrollingTextGumpWidgetState(); Object.assign(titleState, { changeEvent: 0x02000036, stepEvent: 0x0200002e });
     const title = new ClientScrollingText(root, fonts, text, buffers, scroll, markup, titleState, devices.cursor);
     const decoration = new ClientGumpDecoration(root, game, background, createClientDecorationState(backgroundType), devices.baseHandle, devices.invalidate);
