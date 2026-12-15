@@ -1,0 +1,488 @@
+{
+  "host": [
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "Multiplayer"
+              }
+            ],
+            "wait_frames": 30,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":33,\"page\":\"mission\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332140.7877812
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "text",
+                "arg": "SceneHost"
+              }
+            ],
+            "wait_frames": 5,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":40,\"page\":\"mission\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332140.8853788
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "screen:480,420"
+              }
+            ],
+            "wait_frames": 15,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":57,\"page\":\"mission\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332141.123134
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "screen:40,746"
+              }
+            ],
+            "wait_frames": 5,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":68,\"page\":\"lan\",\"phase\":\"1\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332141.2972667
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "Host Local Battle"
+              }
+            ],
+            "wait_frames": 12,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":82,\"page\":\"lan\",\"phase\":\"1\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332141.4925027
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "Start Battle"
+              }
+            ],
+            "wait_frames": 10,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":1674,\"page\":\"battle\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332164.029182
+    }
+  ],
+  "peer": [
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "Multiplayer"
+              }
+            ],
+            "wait_frames": 30,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":33,\"page\":\"mission\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332151.7110295
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "text",
+                "arg": "ScenePeer"
+              }
+            ],
+            "wait_frames": 5,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":39,\"page\":\"mission\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332151.794931
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "screen:480,420"
+              }
+            ],
+            "wait_frames": 15,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":56,\"page\":\"mission\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332152.0327458
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "screen:40,746"
+              }
+            ],
+            "wait_frames": 5,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":65,\"page\":\"lan\",\"phase\":\"1\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332152.183431
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "Join Local Battle"
+              }
+            ],
+            "wait_frames": 12,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":78,\"page\":\"lan\",\"phase\":\"1\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332152.3658996
+    }
+  ],
+  "remote": [
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "Multiplayer"
+              }
+            ],
+            "wait_frames": 30,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":33,\"page\":\"mission\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332162.7062714
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "text",
+                "arg": "SceneRemote"
+              }
+            ],
+            "wait_frames": 5,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":39,\"page\":\"mission\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332162.7903392
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "screen:480,420"
+              }
+            ],
+            "wait_frames": 15,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":56,\"page\":\"mission\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332163.028256
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "screen:40,746"
+              }
+            ],
+            "wait_frames": 5,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":67,\"page\":\"lan\",\"phase\":\"1\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332163.2020059
+    },
+    {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "netstorm_input",
+          "arguments": {
+            "actions": [
+              {
+                "op": "click",
+                "arg": "Join Local Battle"
+              }
+            ],
+            "wait_frames": 12,
+            "screenshot": false
+          }
+        }
+      },
+      "result": {
+        "content": [
+          {
+            "text": "{\"frame\":80,\"page\":\"lan\",\"phase\":\"1\",\"screen\":{\"height\":768,\"width\":1024}}",
+            "type": "text"
+          }
+        ],
+        "isError": false
+      },
+      "seconds": 1797332163.3847919
+    }
+  ]
+}

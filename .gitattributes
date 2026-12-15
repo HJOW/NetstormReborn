@@ -3375,3 +3375,6 @@ elecpj/tests/fixtures/connection-registry-cpp-20261215.tsv.json text eol=lf
 # 표면 SID 목록·섬 독립 관측의 원문 해시와 메타데이터를 체크아웃 간에 보존한다.
 elecpj/tests/fixtures/surface-lists-cpp-20261215.tsv -text
 elecpj/tests/fixtures/surface-lists-cpp-20261215.tsv.json text eol=lf
+
+# 실제 세 참가자의 같은 응답과 입력 파일 원문 해시를 모든 체크아웃에서 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2374/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
