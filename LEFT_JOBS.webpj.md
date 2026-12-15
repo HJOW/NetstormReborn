@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2444 — Electron 정기 전체 회귀 실패.** 3,664/3,665, LAN 대기실의 취소 후 같은 포트 재할당 검사에서 Winsock 10048이 발생했다. 단독 60회는 통과해 원인을 확정할 수 없으며 재발 시 포트를 알 수 있도록 해당 실패 진단을 추가했다. 정기 완료로 세지 않고 새 격리 경로에서 전체를 다시 실행한다. [근거](docs/elecpj-electron-regression-failure-2444-20261216.md).
+
 **2026-12-16 E2443 — 웹 Node26 정기 전체 회귀 완료.** 고정 소스 `58e317a5a`에서 7,398/7,398 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 다음은 Electron 정기 전체 회귀다. [근거](docs/webpj-node26-regression-2443-20261216.md).
 
 **2026-12-16 E2442 — 참가자 버튼 실제 표면 장치.** 같은 Client Gump·현재 클립·배경·TYPE/L 프레임·SHP 출력 장치를 연결하고 실제 표면의 단색·클립·활성 표식을 확인했다. HUD 호출은 남아 EL-9-46은 미완료다. Electron과 웹 Node26 정기 전체 회귀 차례다. [근거](docs/elecpj-player-button-output-2442-20261216.md).

@@ -92,7 +92,7 @@ test('잘못된 원격 Join은 실제 해당 TCP만 닫고 다른 host/Player를
 
 test('OS listen 준비 중 최종 반납은 늦은 listener까지 닫고 같은 채널/포트를 다음 owner에 돌려준다',async(t)=>{
     const s=lobbyScene(t),port=await chooseLobbyPort(),opening=s.owner.host(1234,'Pending',port,6801,7),rejected=assert.rejects(opening,/반납\/취소/u),disposing=s.owner.dispose();await Promise.all([rejected,disposing]);assert.throws(()=>s.owner.poll(),/반납/u);assert.equal(s.owner.dispose(),disposing);
-    const {LanBattleLobby}=await import('../src/network/lan-battle-lobby.js'),next=new LanBattleLobby(s.players,s.lifetime,()=>0,s.channel);try{await next.host(1234,'Next',port,6801,7);assert.equal(next.isHost(),true);assert.equal(next.failed(),false);}finally{await next.dispose();}
+    const {LanBattleLobby}=await import('../src/network/lan-battle-lobby.js'),next=new LanBattleLobby(s.players,s.lifetime,()=>0,s.channel);try{try{await next.host(1234,'Next',port,6801,7);}catch(error){console.error('반납 뒤 같은 포트 재할당 실패:',port);throw error;}assert.equal(next.isHost(),true);assert.equal(next.failed(),false);}finally{await next.dispose();}
 });
 
 // MOD 불일치는 Native2/게임 단계 이전 제어 합의에서만 거부하고 host의 정상 대기를 유지한다.
