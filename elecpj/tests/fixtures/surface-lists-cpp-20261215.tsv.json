@@ -1,0 +1,19 @@
+{
+  "kind": "CPP surface list observer initial and explicit input; no game window or LAN scene",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "observations": 2,
+  "sha256": "4fcfcfac60c9a68e86604bda0b27b2ebc01e436f2768aea000ac310ce0c2be0d",
+  "executableSha256": "b1bd500b012f6061ac0f31df72e7294888f355f0d8541685a664e2dd1e0ed570",
+  "sources": {
+    "cpppj/src/o/RawStateSidLists.cpp": "f2f8cf8fcc7857e7573835f3464f428fbfc515da55b8a407001bff05125e1b81",
+    "cpppj/src/o/RawStateSidLists.h": "4fd8d83f5f2a6834f67ae1935f5dfcfd05dbc943495bd5611e75f40b0e9ee376",
+    "cpppj/src/o/SquidPostPop.h": "712a8bf2bffcbc0a43208b3bcf66da5cef62f05c900ad7e43422619b4ad79842",
+    "cpppj/src/o/RawIslandRuntime.h": "37416eb514c026d733a75f2ee80292e85b3813d54f86be1fd207bebf0b37d781",
+    "cpppj/build/lib/Release/netstorm.lib": "f87ce0cce8a57200c9c57317ee9ee0bd2eb08a8c5fc344c6bfdb4ca827bbca59",
+    "elecpj/tools/lan-scene-oracle/observed-surface-lists.cpp": "e3fa8da63bd79a8ca1152238020d1235342d01dbff721b98a13c6bc902eac296",
+    "elecpj/tools/lan-scene-oracle/observed-surface-lists.h": "1554bc9abaa77a03a0c70bfa06f685a8b821a79eef422a77dff7f20c7364d789",
+    "elecpj/tools/observed-surface-lists-probe.cpp": "7b9c48df76b3b0e4257c22997920e052860c57a0beb5633627f91e389e7e4a8e",
+    "elecpj/tools/observed-surface-lists-oracle/CMakeLists.txt": "a61071459d533f8b131e85b67997f590ae0f2d6e957cc912c3164c0aae420907"
+  }
+}
