@@ -53,6 +53,7 @@ import { ClientObjectMenu } from '../www/ui/client-object-menu.js';
 import { ClientObjectMenuInfo } from '../www/ui/client-object-menu-info.js';
 import { ClientCarrierMenu } from '../www/ui/client-carrier-menu.js';
 import { RawPlayerIdentity } from '../www/core/raw-player-identity.js';
+import { createPlayerMenuState } from '../www/core/raw-player-menu.js';
 import { StyleTextFragmentKind } from '../www/ui/style-text-fragments.js';
 import { PriestPlacementAssets } from '../www/core/priest-placement-assets.js';
 import { RawCanonPixelShape } from '../www/core/raw-canon-pixel-shape.js';
@@ -742,6 +743,11 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
             } },
         });
         try {
+            // 별도 장기 메뉴 상태는 실제 Session을 빌리되 기존 Session 기본 상태와 섞이지 않는다.
+            const metaState = createPlayerMenuState(), metaMenu = session.makePlayerMenu(identity, {}, metaState), normalMenu = session.makePlayerMenu(identity);
+            assert.equal(metaMenu.state, metaState); assert.notEqual(normalMenu.state, metaState); assert.equal(session.makePlayerMenu(identity).state, normalMenu.state);
+            metaState.viewInfo = 0x02000042; assert.equal(metaMenu.state.viewInfo, 0x02000042); assert.notEqual(normalMenu.state.viewInfo, metaState.viewInfo);
+            assert.throws(() => session.makePlayerMenu(identity, {}, null), /실제 상태 필요/u);
             assert.equal(sharedMenu.worldBound(), false); assert.equal(sharedMenu.knowledge, null); assert.equal(sharedHostReads, 0);
             assert.throws(() => sharedMenu.open(aboutItem, { x: 750, y: 420 }), /현재 World 미연결/);
             const sharedChat = sharedMenu.chat, chatToken = sharedChat.create(), chatNode = sharedRoot.node(chatToken), consoleNode = sharedRoot.node(chatNode.console);

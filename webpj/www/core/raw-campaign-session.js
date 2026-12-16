@@ -1423,12 +1423,13 @@ export class RawCampaignSession {
         hooks.money = (owner) => this.sp(owner);
         return new RawPriestMenu(c.pool, c.types, c.frames, o.players, o.constructionExcludedTypes, o.contentFinder, state, hooks);
     }
-    // 같은 실제 Player·동맹·사제 상태와 미션·SP를 Player 메뉴에 빌려준다.
-    makePlayerMenu(identity, input = {}) {
+    // 같은 실제 Player·동맹·사제 상태와 미션·SP를 빌리며 지정된 장기 메뉴 상태도 허용한다.
+    makePlayerMenu(identity, input = {}, state = this.#playerMenuState) {
         const o = this.#live(); if (!o.loaded || identity?.playerRecords !== o.players) throw new Error('실제 Session Player 메뉴의 기록 수명 불일치');
+        if (!state || typeof state !== 'object') throw new TypeError('Player 메뉴의 실제 상태 필요');
         const hooks = { ...input, mission: () => this.#live().globals.missionPost,
             fort: () => this.#live().core.bridgeState.mission, money: (owner) => this.sp(owner) };
-        return new RawPlayerMenu(identity, o.alliances, o.hiddenPlayers, o.priestState.priests.currentOwnerState(), this.#playerMenuState, hooks);
+        return new RawPlayerMenu(identity, o.alliances, o.hiddenPlayers, o.priestState.priests.currentOwnerState(), state, hooks);
     }
     // 공통 객체 메뉴가 실제 현재 SID·체력·가상 개수·동일 Player 메뉴를 조회한다.
     makeObjectMenu(identity, players, input = {}) {
