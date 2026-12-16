@@ -19,6 +19,7 @@ import { finishNetstormEditorPrimarySelection } from './netstorm-editor-primary-
 import { setSessionObjectOwner, followSessionObjectOwner } from './session-object-owner.js';
 import { ClientEditorIslandWindow } from './client-editor-island-window.js';
 import { makeSessionEditorIslands } from './session-editor-islands.js';
+import { registerMetaImageSession } from '../network/session-meta-participant-image.js';
 import { dispatchEditorTestBattle } from './editor-test-battle.js';
 import { makeNetstormEditorTestGuide, runNetstormEditorTestBattleStarting } from './netstorm-editor-test-battle.js';
 import { runCampaignRequestFrame } from '../../../webpj/www/core/campaign-request-frame.js';
@@ -344,7 +345,7 @@ export class NetstormEditorState {
         services.worldInstall.configureOwner = (current) => { configure(current); owner = current; };
         services.editorPrimarySelection = (control) => finishNetstormEditorPrimarySelection(app, owner, control); // 실제 설치된 같은 owner만 후속 포인터 입력 시 빌린다.
         const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, { sections: [] }, app._clientFort.pending(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
-        app._campaignWorld = world; app._campaignWorldMissionToken = 0; this.#context.gameplay.bindRuntimeOwner(world.session(), world);
+        app._campaignWorld = world; app._campaignWorldMissionToken = 0; this.#context.gameplay.bindRuntimeOwner(world.session(), world);registerMetaImageSession(world.session(),owner);
         const install = makeNetstormEditorCheckpoint(app, owner, services.worldInstall.state, this.#files, { ...this.#controls, editor: this.#editor, savedState: this.#savedState,
             requestMission: this.#controls.requestMission ?? ((session) => requestNetstormGuideFort(app, this.#active, session)) });
         const ui = makeNetstormEditorUi(app, owner, install.checkpoint); this.#active = { world, owner, install, ui };
