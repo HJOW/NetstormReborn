@@ -2348,8 +2348,8 @@
       "path": "d/tell.korean",
       "source": "webpj/translations/tell.korean",
       "bundle": "korean",
-      "size": 32390,
-      "sha256": "0837e48316081dd4f174d2b510d570c6ee40da7ce89568d2a48765830c5562b9",
+      "size": 32735,
+      "sha256": "46bc0d198989c043908761984e6defd36e85f26dbcbc56393cf6d3e5b241c385",
       "use": "한국어 Tell 대화상자 본문(UTF-8, 부분 번역): 환영·팁·캠페인·크레딧·데모·버전·기술 지원 섹션과 팁 목록"
     },
     {

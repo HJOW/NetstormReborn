@@ -1495,3 +1495,8 @@ $Button=확인,DoNothing,0
 {version}입니다.
 $Button=확인,Tell,{global.priorTell}
 
+[PlacingIslands]
+{Text}
+왼쪽에는 이 맵의 전체 모습이 보입니다. 새 섬을 추가하려면 전체 보기 창 아래의 섬 중 하나를 왼쪽 클릭하십시오. 그런 다음 맵에서 다시 클릭하여 새 섬을 내려놓으십시오.
+<p>
+배치를 취소하려면 창 아래쪽의 섬 그림을 다시 클릭하십시오.

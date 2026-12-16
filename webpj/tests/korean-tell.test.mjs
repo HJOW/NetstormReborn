@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { DATA_ROOT, REPO_ROOT, readData, readDataMap } from './helpers.mjs';
 import { TaffArchive } from '../www/assets/taff.js';
 import { GameData } from '../www/assets/game-data.js';
+import { showEmbeddedTellInConfig } from '../www/ui/embedded-tell.js';
 import { decodeOriginalText } from '../www/assets/text-encoding.js';
 import { KOREAN_BUNDLE, KOREAN_LANGUAGE_PATHS, buildKoreanSupport } from '../www/assets/korean-assets.js';
 import { buildMenuResources } from '../www/assets/menu-assets.js';
@@ -390,4 +391,11 @@ test('한국어 도움말 창: 단추 번역·유니코드 글꼴·영어 도움
     assert.equal(missing.closed, false);
     missing.back();
     assert.equal(missing.closed, true);
+});
+
+// Electron 섬 배치 창이 현재 한국어 파일에서 실제 내장 설명을 읽을 수 있어야 한다.
+test('한국어 내장 Tell: 섬 배치 설명을 실제 Config에서 생성한다', () => {
+    const data = newData('korean'); let body = null;
+    const serial = showEmbeddedTellInConfig('PlacingIslands', data, null, { missing: () => { throw new Error('섬 배치 설명 없음'); }, construct: () => 41, setHtml: (_token, value) => { body = value; }, serial: () => 42 });
+    assert.equal(serial, 42); assert.match(body, /새 섬을 추가/u); assert.match(body, /배치를 취소/u);
 });

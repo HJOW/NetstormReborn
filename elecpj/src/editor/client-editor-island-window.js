@@ -20,7 +20,6 @@ import { GumpGlyphColorState, decodeGumpTextContext } from '../../../webpj/www/r
 import { HtmlBodyGump, HtmlBodyGumpNode, HtmlBodyGumpState } from '../../../webpj/www/ui/html-body-gump.js';
 import { HtmlTextParser, createHtmlTextParserState, htmlPictureTextRepaired } from '../../../webpj/www/ui/html-text-parser.js';
 import { showEmbeddedTellInConfig } from '../../../webpj/www/ui/embedded-tell.js';
-import { displayTextCodec } from '../../../webpj/www/assets/display-text.js';
 import { ChunkMap } from '../../../webpj/www/assets/territory.js';
 import { RawImage } from '../../../webpj/www/ui/raw-image.js';
 import { setModal } from '../../../webpj/www/ui/client-money-dialog.js';
@@ -76,7 +75,7 @@ export class ClientEditorIslandWindow {
         if (!information) throw new Error('섬 창의 실제 설명 팔레트 없음');
         this.#html = new HtmlBodyGump(new HtmlBodyGumpState(app._layout.logicalWidth, app._layout.logicalHeight, 20, information.index), { node: (token) => root.node(token), base: (token) => root.node(token),
             constructBase: (...args) => root.factory().construct(...args), allocate: () => this.#own(this.#title.allocate()), constructText: (...args) => this.#title.construct(...args), kill: (token) => root.lifetime().kill(token),
-            push: (token) => root.tree().push(token), attach: (...args) => root.attach(...args), baseAttach: (...args) => root.attachBase(...args), styled: (token, bytes) => this.#title.style(token, displayTextCodec.decode(Uint8Array.from(bytes, (c) => c.charCodeAt(0)))),
+            push: (token) => root.tree().push(token), attach: (...args) => root.attach(...args), baseAttach: (...args) => root.attachBase(...args), styled: (token, bytes) => this.#title.style(token, new TextDecoder('utf-8').decode(Uint8Array.from(bytes, (c) => c.charCodeAt(0)))),
             scroll: (...args) => this.#title.requestScroll(...args), slider: (...args) => this.#title.setSlider(...args), scrollable: (...args) => this.#title.setScrollable(...args) });
     }
     // 출력 밖에서 장식/그림의 현재 표면을 임의로 만들지 않는다.
@@ -100,7 +99,7 @@ export class ClientEditorIslandWindow {
             construct: () => { const token = this.#own(root.allocateDerived(new HtmlBodyGumpNode(), () => 0, (current, flags) => root.lifetime().deleteScalar(current, flags), (...args) => this.#html.attach(...args), () => {})); this.#html.construct(token); root.bindDraw(token, () => {}); return token; },
             setHtml: (token, source) => this.#html.setHtml(token, source, (input, body) => {
                 const parser = new HtmlTextParser(createHtmlTextParserState(), app._clientHtml.text, { picture: (_state, raw) => htmlPictureTextRepaired(raw) });
-                const bytes = app._resources.fonts.encode(app._gameData.substitute(input)), text = parser.parse(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
+                const bytes = new TextEncoder().encode(app._gameData.substitute(input)), text = parser.parse(Array.from(bytes, (byte) => String.fromCharCode(byte)).join('')); // HTML 파서가 제어 BYTE를 버리므로 UTF-8로 통과시켜 글자 장치에서 복원한다.
                 if (text.length >= body.length) throw new RangeError('섬 창 내장 설명8192BYTE 한도');
                 // 원문 파서가 만든 스타일 BYTE와 마지막 NUL만 같은 본문에 쓴다.
                 for (let index = 0; index < text.length; index += 1) body[index] = text.charCodeAt(index);
