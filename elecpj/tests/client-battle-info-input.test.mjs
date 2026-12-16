@@ -46,3 +46,29 @@ test('BattleInfo 정렬 입력은 실제 공유 메뉴 작성기를 사용한다
   assert.equal(root.handle(info.battle,parts.titleState.rightTagEvent,root.node(panel.title).serial,24),1);assert.equal(opened.length,1);assert.equal(root.node(opened[0]).itemCount,2);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });
+
+// 제외 목록은 같은 Client의 현재 전역 옵션과 Session TYPE·생산 장치를 사용한다.
+test('BattleInfo 제외 메뉴는 현재 TYPE과 전역 제외를 다시 읽는다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;
+ try{app._createCampaignProductionHud(production);const parts=production.ui.borrowNsInfoParts(),menu=parts.menu,items=[],reads=[],contains=[],original=app._clientGameplay.requireSession;
+  app._clientGameplay.requireSession=()=>({metaMenuType:address=>(reads.push(address),address===0x5412d0?71:0),production:()=>({contains:type=>(contains.push(type),false)})});
+  const options=app._clientGameplay.battleOptionsOwner();options[0x16]=1;options[0x17]=70;
+  const entry=menu.entry.bind(menu);menu.entry=(text,command,parameter,...rest)=>{items.push(parameter);return entry(text,command,parameter,...rest);};
+  const menus=createClientBattleOptionMenus(app,parts);menus.exclude();assert.ok(reads.includes(0x5412d0));assert.ok(contains.length>0);assert.ok(!contains.includes(70));assert.ok(!contains.includes(71));assert.ok(!items.includes(70));assert.ok(!items.includes(71));
+  options[0x16]=0;reads.length=0;contains.length=0;menus.exclude();assert.ok(contains.includes(70));assert.ok(!contains.includes(71));app._clientGameplay.requireSession=original;
+ }finally{production.ui?.close();production.hud?.close();app._campaignProduction=null;}
+});
+
+// 실제 Session이 없으면 임의 TYPE으로 제외 메뉴를 완성하지 않는다.
+test('BattleInfo 제외 메뉴는 현재 Session이 없으면 실패한다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;
+ try{app._createCampaignProductionHud(production);const menus=createClientBattleOptionMenus(app,production.ui.borrowNsInfoParts());assert.throws(()=>menus.exclude(),/현재 게임 Runtime 미연결/u);}finally{production.ui?.close();production.hud?.close();app._campaignProduction=null;}
+});
+
+// 원문 80BYTE 배열은 설정 치환 전과 후의 문자열을 각각 검사한다.
+test('BattleInfo 설명은 치환 전후의 80BYTE 범위를 검사한다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;
+ try{app._createCampaignProductionHud(production);const menus=createClientBattleOptionMenus(app,production.ui.borrowNsInfoParts());let substitutions=0;app._menuLabel=()=> 'x'.repeat(80);app._gameData.substitute=()=>{substitutions+=1;return 'ok';};assert.throws(()=>menus.remove(70),/설명 BYTE 범위/u);assert.equal(substitutions,0);app._menuLabel=()=> 'ok';app._gameData.substitute=()=> 'x'.repeat(80);assert.throws(()=>menus.remove(70),/설명 치환 BYTE 범위/u);
+ }finally{production.ui?.close();production.hud?.close();app._campaignProduction=null;}
+});
