@@ -14,6 +14,7 @@ import { editorCheckpointScene } from './editor-session-support.mjs';
 import { makeSessionEditorInstallUi } from '../src/editor/session-editor-install-ui.js';
 import { buildEditorIslandBitmap, readEditorIslandTexture } from '../src/editor/editor-island-bitmap.js';
 import { makeSessionEditorIslands } from '../src/editor/session-editor-islands.js';
+import { buildSessionMetaParticipantImage } from '../src/network/session-meta-participant-image.js';
 
 // 준비된 실제 SHP와 TYPE을 한 번만 읽는다. bitmap 기대값은 원본 관측 파일만 사용한다.
 const capture = realCaptureAssets(), assets = new GameAssets(capture.table, capture.database);
@@ -82,6 +83,10 @@ test('기존/신규 실제 Session의 지도·후보·shape는 World와 게임 �
             const pool = s.owner.core.pool.bytes(), chunks = structuredClone(s.owner.chunks.entries), islands = s.owner.islands.bytes.slice(), seed = s.owner.random.state, file = s.files.read(s.file).slice();
             const map = body.buildMapImage(preview); assert.equal(map.width, 224); assert.equal(map.height, 224); assert.equal(map.pixels.some(Boolean), kind === 'existing');
             const record = Uint8Array.of(0, 1, 0, 37, 0, 0), first = body.buildChoiceImage(record); assert.ok(first.pixels.some(Boolean)); assert.deepEqual(body.buildChoiceImage(record), first); assert.equal(greenCalls, 1);
+            // 메타용은 같은 bitmap이지만 편집·Fort 모드 관문을 요구하지 않는다.
+            const editor=s.owner.globals.editor,fort=s.owner.core.ownerMode.fort;s.owner.globals.editor=0;s.owner.core.ownerMode.fort=false;
+            try { assert.deepEqual(buildSessionMetaParticipantImage(s.owner,record),first);assert.throws(()=>buildSessionMetaParticipantImage(s.owner,new Uint8Array(5)),/6BYTE/u); }
+            finally { s.owner.globals.editor=editor;s.owner.core.ownerMode.fort=fort; }
             const mapShape = body.buildMapShape(preview), choiceShape = body.buildChoiceShape(record); assert.equal(mapShape.width(), 224); assert.equal(mapShape.height(), 224); assert.equal(mapShape.bits().length, 0); assert.ok(mapShape.shape().length >= 40); assert.ok(choiceShape.shape().length > 40); assert.ok(choiceShape.width() < 224);
             assert.deepEqual(s.owner.core.pool.bytes(), pool); assert.deepEqual(s.owner.chunks.entries, chunks); assert.deepEqual(s.owner.islands.bytes, islands); assert.equal(s.owner.random.state, seed); assert.deepEqual(s.files.read(s.file), file);
             assert.throws(() => body.buildMapImage(s.owner.chunks), /독립14/u); assert.throws(() => body.buildChoiceMap(record, new ChunkMap(13, 14)), /독립14/u);
