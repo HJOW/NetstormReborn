@@ -16,6 +16,18 @@ test('메타 이름표는 CPP 정상·긴 길드·경고·잘린 실패와 같�
  }
 });
 
+// 실제 CPP 수신 관측의 참가자 전체 기록과 하위 호출 순서를 대조한다.
+test('메타 이름 패킷은 CPP 성공·비활성·미발견·부분 복사와 같다',()=>{
+ const rows=fs.readFileSync(new URL('./fixtures/meta-participant-receive-cpp-20261217.tsv',import.meta.url),'utf8').trim().split(/\r?\n/u);assert.equal(rows.length,4);
+ for(const row of rows){ // 각 독립 CS의 최초 기록과 원문 길이만 그대로 만든다.
+  const [name,failed,expectedCalls,expectedBytes]=row.split('\t'),challenge=new ClientChallengeGlobals();challenge.prepare(()=>{});
+  try{const record=challenge.participant(2);record[0]=2;record[4]=77;record.set([66,111,98,0],0x26);record[0x64]=Number(name!=='inactive');record[0x58]=4;const packet=new Uint8Array(name==='truncated'?10:11);packet[4]=name==='missing'?123:77;packet[8]=65;packet[9]=66;let calls='',error=false;
+   try{receiveNativeMetaParticipantName(challenge,packet,{translate:value=>(calls+='T',value),weight:()=>(calls+='W',3),update:(participant,mask)=>{calls+=`U${participant}:${mask}`;},refreshInfo:()=>{calls+='R';}});}catch(caught){if(!(caught instanceof RangeError))throw caught;error=true;}
+   assert.equal(Number(error),Number(failed),name);assert.equal(calls||'-',expectedCalls,name);assert.equal(Buffer.from(record).toString('hex'),expectedBytes,name);
+  }finally{challenge.dispose();}
+ }
+});
+
 // 이름표는 긴 길드만 줄이며 실패한 작은 버퍼에도 잘린 출력을 남긴다.
 test('메타 이름표 길드 축소와 목적지 경계',()=>{
  const record=new Uint8Array(0xd8+80);record.set([66,111,98,0],0x26);const h={translate:x=>x,weight:()=>3};
