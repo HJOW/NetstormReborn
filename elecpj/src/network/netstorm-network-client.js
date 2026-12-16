@@ -5,6 +5,7 @@ import {refreshClientNsInfo} from '../editor/client-ns-info-refresh.js';
 import {calibrateClientMetaProjection,projectClientMetaObject} from './client-meta-projection.js';
 import {animateClientMetaCamera,startClientMetaIntroCamera} from './client-meta-camera-rig.js';
 import {refreshClientMetaParticipantCore} from './client-meta-participant-core.js';
+import {acquireClientMetaIslandRig} from './client-meta-island-rig.js';
 import {ProductLanRecoveryOwner} from './product-lan-recovery.js'; // CPP Client의 LanRecovery owner 지연 생성·반납·진단을 제품 Client에 둔다. (2026-12-09 WB04-E1868)
 import {deleteClientSavedState} from '../editor/client-saved-state-delete.js'; // 결과별·Reset All 삭제의 Native/기록 파일 거래를 제품 Client에 둔다. (2026-12-09 WB04-E1870)
 import {ClientPacketRecord} from './client-packet-record.js';
@@ -74,7 +75,9 @@ export class NetstormNetworkClient {
         // 실제 Client 수명이 끝나면 카메라 공장도 장기 전역을 다시 빌릴 수 없다.
         this.#client.animateMetaCamera=(...args)=>{this.#live();return animateClientMetaCamera(app,...args);};this.#client.startMetaIntroCamera=()=>{this.#live();return startClientMetaIntroCamera(app);};
         // 참가자 생성에 필요한 장기 Core 장부 갱신을 같은 Client 수명에서 제공한다.
-        this.#client.refreshMetaParticipantCore=()=>{this.#live();return refreshClientMetaParticipantCore(this.#client);};this.interpretOptions();
+        this.#client.refreshMetaParticipantCore=()=>{this.#live();return refreshClientMetaParticipantCore(this.#client);};
+        // 섬 Rig 공장도 같은 실제 Client 수명에서 현재 화면과 World를 빌린다.
+        this.#client.acquireMetaIslandRig=(...args)=>{this.#live();return acquireClientMetaIslandRig(app,...args);};this.interpretOptions();
     }
     // Native 활동 수신은 현재 실제 경고 owner에서만 해당 안내를 지운다. World/새 창을 만들지 않는다.
     removeNativePacketMessage(kind,player,value) { this.#live();const messages=this.#app._campaignProduction?.ui?.warnings();if(!messages)throw new Error('활동 안내 제거의 실제 현재 UI 미연결');return messages.remove(kind|0,player|0,value|0); }

@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-17 E2613 — 메타 섬 Rig Client 결선.** 실제 Client·Fort World의 Pool·Host·화면 장치로 부착·재사용·프레임·반납을 확인했다. Node26·22 관련 각 4/4, Electron lint·빌드·대응표·경계 통과. 실제 Gump·kill 및 메타 참가자 호출은 EL-9-20·22에 남으며 다음은 웹 Node26 정기 회귀다. [근거](docs/elecpj-meta-island-client-2613-20261217.md).
+
 **2026-12-17 E2612 — 웹 Node22 정기 전체 회귀 완료.** 격리된 사용자 자료와 기준 소스 `ddfa9ac1e`에서 7,406/7,406 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. [근거](docs/webpj-node22-regression-2612-20261217.md).
 
 **2026-12-17 E2611 — 섬 Rig Gump 분기 C++ 대조.** Gump 숨김·표시·삭제 요청의 호출과 물리가 세 경계에서 일치한다. Node26·22 각 3/3, Electron lint·대응표·경계 통과. 실제 Client 화면·World 결선은 EL-9-20에 남으며 다음은 웹 Node22 정기 회귀다. [근거](docs/elecpj-meta-island-gump-cpp-2611-20261217.md).
@@ -407,10 +409,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2610 고정 소스, v26.13.0 | 3,762/3,762 | 1,438,926.7402ms·실패/취소/skip/todo0·종료0. `extracted/e2610-electron-full.log`·사용자 자료 격리, 소스 `6b9fad406` 고정. 비회귀 작업 1/3(E2611). E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2610 고정 소스, v26.13.0 | 3,762/3,762 | 1,438,926.7402ms·실패/취소/skip/todo0·종료0. `extracted/e2610-electron-full.log`·사용자 자료 격리, 소스 `6b9fad406` 고정. 비회귀 작업 2/3(E2611·E2613). E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2607 정기, v26.13.0 | 7,406/7,406 | 165,713.4566ms·실패/취소/skip/todo0·종료0. `extracted/e2607-web26-full.log`·사용자 자료 격리, 소스 `a6d0d5f20` 고정. 비회귀 작업 3/4(E2608·E2609·E2611). 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2612 정기, v22.23.3 | 7,406/7,406 | 207,811.9879ms·실패/취소/skip/todo0·종료0. `extracted/e2612-web22-full.log`·사용자 자료 격리, 소스 `ddfa9ac1e` 고정. 비회귀 작업 0/8. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2607 정기, v26.13.0 | 7,406/7,406 | 165,713.4566ms·실패/취소/skip/todo0·종료0. `extracted/e2607-web26-full.log`·사용자 자료 격리, 소스 `a6d0d5f20` 고정. 비회귀 작업 4/4(E2608·E2609·E2611·E2613), 정기 회귀 차례. 회귀 전용 단위는 다른 주기에서 제외. |
+| 웹 Node22 E2612 정기, v22.23.3 | 7,406/7,406 | 207,811.9879ms·실패/취소/skip/todo0·종료0. `extracted/e2612-web22-full.log`·사용자 자료 격리, 소스 `ddfa9ac1e` 고정. 비회귀 작업 1/8(E2613). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
