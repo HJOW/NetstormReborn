@@ -73,7 +73,7 @@ cpppj/src/client/NativeMetaBattleOptions.cpp	mp	src/network/native-meta-battle-o
 cpppj/src/client/NativeMetaBattleRemove.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaConnectedState.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaDisplay.cpp	mp	src/editor/client-ns-info-refresh.js	aebe0f128	partial	[exclude-mp] E2574 실제 NSInfo 갱신만 제품 결선, 메타 객체·참가자 표시와 전체 Poll은 EL-9-22에 남음
-cpppj/src/client/NativeMetaGeometry.cpp	mp			todo	[exclude-mp]
+cpppj/src/client/NativeMetaGeometry.cpp	mp	src/network/native-meta-geometry.js	80abc3466	partial	[exclude-mp] E2578 수신 5사례 CPP 비트·부분 효과 대조, 송신 관측 계약 검사. 실제 26h 수신·Renderer 결선은 EL-9-19에 남음
 cpppj/src/client/NativeMetaObjectInput.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaParticipantCreate.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaParticipantMove.cpp	mp			todo	[exclude-mp]
