@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2482 — PlayerInfo 메타 배치 이식.** 빈 슬롯·준비·마스터와 아이콘·글자·자식 기하 본문을 이식했다. 다른 상태의 독립 C++ 대조와 실제 장치 결선은 남는다. [근거](docs/elecpj-player-info-layout-2482-20261216.md).
+
 **2026-12-16 E2481 — Electron 정기 전체 회귀 완료.** 고정 소스 `3c4ff3f48`에서 3,693/3,693 통과, 실패·취소·skip·todo 0 및 종료 코드 0. [근거](docs/elecpj-electron-regression-2481-20261216.md).
 
 **2026-12-16 E2480 — BattleInfo 배치 C++ 독립 대조.** 비활성·활성 전투의 출력·호출 순서·자식 기하가 실제 cpppj와 일치한다. 실제 장치 결선은 남으며 Electron 정기 회귀는 E2481에서 완료했다. [근거](docs/elecpj-battle-layout-probe-2480-20261216.md).
@@ -147,9 +149,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2481 고정 소스 정기, v26.13.0 | 3,693/3,693 | 1,491,604.8906ms·실패/취소/skip/todo0·종료0. `extracted/e2481-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2481-electron-user-data` 격리, 소스 `3c4ff3f48` 고정. 비회귀 작업 0/3. E2444 실패는 별도 기록하며 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2479 정기, v26.13.0 | 7,398/7,398 | 179,493.2569ms·실패/취소/skip/todo0·종료0. `extracted/e2479-web26-full.log`·사용자 자료 격리, 소스 `dbfefe86c` 고정. 비회귀 작업 1/4(E2480). 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2470 정기, v22.23.3 | 7,398/7,398 | 214,787.9384ms·실패/취소/skip/todo0·종료0. `extracted/e2470-web22-full.log`·사용자 자료 격리, 소스 `776751b8e` 고정. 비회귀 작업 6/8(E2472·E2474·E2475·E2477·E2478·E2480). 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2481 고정 소스 정기, v26.13.0 | 3,693/3,693 | 1,491,604.8906ms·실패/취소/skip/todo0·종료0. `extracted/e2481-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2481-electron-user-data` 격리, 소스 `3c4ff3f48` 고정. 비회귀 작업 1/3(E2482). E2444 실패는 별도 기록하며 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2479 정기, v26.13.0 | 7,398/7,398 | 179,493.2569ms·실패/취소/skip/todo0·종료0. `extracted/e2479-web26-full.log`·사용자 자료 격리, 소스 `dbfefe86c` 고정. 비회귀 작업 2/4(E2480·E2482). 회귀 전용 단위는 다른 주기에서 제외. |
+| 웹 Node22 E2470 정기, v22.23.3 | 7,398/7,398 | 214,787.9384ms·실패/취소/skip/todo0·종료0. `extracted/e2470-web22-full.log`·사용자 자료 격리, 소스 `776751b8e` 고정. 비회귀 작업 7/8(E2472·E2474·E2475·E2477·E2478·E2480·E2482). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
