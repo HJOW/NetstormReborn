@@ -9,6 +9,12 @@ import {createRequire} from 'node:module';
 import {MessageChannel} from 'node:worker_threads';
 import {createHash} from 'node:crypto';
 import {MetaConnectionRuntime} from '../src/network/meta-connection-runtime.js';
+
+// 실제 메타 Runtime 전송표에 참가자 추가의 관측·버전·가변 길이가 설치된다.
+test('메타 Runtime은 참가자 추가 송신 관측을 등록한다',t=>{
+ const s=scene(t),runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui)),registration=runtime.dispatch.registration(0x20),packet=new Uint8Array(19);packet[18]=6;
+ registration.packetObserver(packet,true);assert.equal(packet[2]|packet[3]<<8,59);assert.equal(registration.version,1);assert.equal(registration.length,0xffff);
+});
 import {ElectronCompositeMissionTransport} from '../src/network/composite-mission-transport.js';
 import {ClientLanNsInfoGlobals} from '../src/network/client-lan-ns-info-globals.js';
 import {PacketDelayGlobals,RawPacketDelayQueue} from '../src/network/raw-packet-delay.js';

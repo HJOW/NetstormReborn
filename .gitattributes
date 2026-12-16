@@ -3440,3 +3440,6 @@ elecpj/tests/fixtures/meta-camera-factory-cpp-20261217.tsv -text whitespace=cr-a
 
 # 메타 참가자 Core의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-participant-core-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# 메타 참가자 추가 송신 관측의 독립 C++ 원문을 보존한다.
+elecpj/tests/fixtures/meta-participant-observer-cpp-20261217.tsv -text whitespace=cr-at-eol

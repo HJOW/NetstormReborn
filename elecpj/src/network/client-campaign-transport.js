@@ -8,6 +8,7 @@ import { MissionNetwork } from './mission-network.js';
 import { installNativeLoginPacketReceivers, bindNativeLoginPacketReceiver } from './native-login-packet-receivers.js';
 import { installClientMetaBattleOptionsReceiver } from './client-meta-battle-options.js';
 import { installClientMetaGeometryReceiver } from './client-meta-geometry.js';
+import { installClientMetaParticipantObserver } from './client-meta-participant-observer.js';
 import { installNativeGameplayPacketReceivers, bindNativeGameplayPacketReceiver } from './native-gameplay-packet-receivers.js';
 import { installNativeConstructionPacketReceivers, bindNativeConstructionPacketReceiver } from './native-construction-packet-receivers.js';
 import { installNativeCarrierPacketReceivers, bindNativeCarrierPacketReceiver } from './native-carrier-packet-receivers.js';
@@ -41,6 +42,7 @@ export function makeClientCampaignTransport(client, role, world, clock, channel,
     installClientPacketDefaults(client, transport.dispatch); // bindSession보다 먼저 공통 기본 F/관찰기/metadata를 채운다.
     installClientMetaBattleOptionsReceiver(client, transport.dispatch);
     installClientMetaGeometryReceiver(client, transport.dispatch);
+    installClientMetaParticipantObserver(client, transport.dispatch);
     // 원문처럼 Native 장기 장치가 없는 저장소의 제품 전송에는 Native 수신기를 설치하지 않으며 typed 기본표만 둔다. (2026-12-09 WB04-E1840)
     if (client.surfaceStorage()?.usesNativeTransmissionDevices?.() ?? false) {
         installNativeLoginPacketReceivers(client, transport.dispatch);
