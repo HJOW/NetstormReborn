@@ -31,3 +31,14 @@ test('실제 PlayerInfo와 BattleInfo 부착은 숫자 종류로 메타 배치�
   assert.deepEqual(kinds,[0,1]);assert.equal(parts.buffers.binding(root.node(root.node(info.players[0]).text).buffer).state.lineCount,1);assert.equal(root.node(info.battle).bytes[0],1);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });
+
+// 별도 메타 대역 없이 HUD가 실제 공유 Client의 배치 장치를 빌린다.
+test('NSInfo HUD의 기본 메타 배치는 실제 자식 부착에 사용된다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();app._clientChallenge=new ClientChallengeGlobals();app._clientChallenge.prepare(()=>{});
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;let owner;
+ try{app._createCampaignProductionHud(production);const root=app._clientGump,parts=production.ui.borrowNsInfoParts();owner=new ClientNsHud(app,root,production.ui,{handle:()=>0});
+  const token=owner.create(),info=root.node(token);app._surfaceStorage.ownerMode.challenge=1;app._clientGameplay.player.playerKnown=1;
+  root.tree().push(info.players[0]);root.attach(info.players[0],0,0,info.background,0);root.tree().push(info.battle);root.attach(info.battle,0,0,info.background,0);
+  assert.equal(parts.buffers.binding(root.node(root.node(info.players[0]).text).buffer).state.lineCount,1);assert.equal(root.node(info.battle).bytes[0],1);
+ }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
+});
