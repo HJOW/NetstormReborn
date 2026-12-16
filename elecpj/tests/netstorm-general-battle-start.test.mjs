@@ -334,7 +334,7 @@ test('두 Native 제품 Client는 전체 Login 뒤 함께 Ready가 되고 HUD·�
 // 두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 월드 Ready·완료·반납을 공유한다. EL-9e1e·c4a·c4b3 제품 시작 기준이다. (2026-12-09 WB04-E1849)
 test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 월드 Ready·완료·반납을 공유한다', { timeout: 180000 }, async t => {
     const host = await scene(t, false, 12345, { nativeClientDevices: true }), peer = await scene(t, false, 12346, { nativeClientDevices: true }), scenes = [host, peer];
-    let failure, cleanupFailure; const phases = { host: new Set(), peer: new Set() };
+    let failure, cleanupFailure; const phases = { host: new Set(), peer: new Set() }, hudReplacements = [];
     try {
         peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
         // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
@@ -344,9 +344,16 @@ test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 �
         for (const s of scenes) assert.equal(s.network.lanLobby().current()?.participants().length, 2);
         host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
         await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+        // 실제 State7 정리의 HUD 공장 호출 시점과 이전 World·NSInfo 자식을 관측한다.
+        for (const [role, s] of [['host', host], ['peer', peer]]) {
+            const app = s.app, create = app._createCampaignProductionHud.bind(app), previousWorld = app._campaignWorld;
+            app._createCampaignProductionHud = production => { const before = { role, previousWorld, world: app._campaignWorld, phase: app._clientLocal.state().phase[0], current: app._clientLocal.state().current[0] }; const ui = create(production), token = production.hud.node().knowledge; hudReplacements.push({ ...before, token, currentToken: app._clientNsInfo.current, worldBound: production.worldBound, session: production.session, node: app._clientGump.node(token) }); return ui; };
+        }
         const note = (name, app) => { const state = app._clientLocal.state(); phases[name].add(`${state.phase[0]}/${state.current[0]}/${state.next[0]}`); };
         for (const [name, s] of [['host', host], ['peer', peer]]) note(name, s.app);
         await host.poll(); await peer.poll();
+        assert.equal(hudReplacements.length, 2);
+        for (const row of hudReplacements) { assert.equal(row.phase, 6); assert.equal(row.current, 7); assert.ok(row.previousWorld); assert.equal(row.world, row.previousWorld); assert.equal(row.worldBound, false); assert.equal(row.session, null); assert.ok(row.token && row.node); assert.equal(row.currentToken, row.token); }
         // State7 인계: 양쪽 요청이 소비되고 서로 다른 일반 World가 준비된다.
         assert.equal(host.network.pendingLanBattle().consumed, true);
         assert.equal(peer.network.pendingLanBattle().consumed, true);
