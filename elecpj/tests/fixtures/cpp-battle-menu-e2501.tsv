@@ -1,0 +1,5 @@
+0	F;T:Sort Game Options By|;I:Show Only Changed Options:5516160:1:0;I:Show All Options:5516160:2:1;A;
+1	F;T:Battle Options|;V;I:1:0:5516156:65536:1;I:1:1:5516156:65537:0;I:1:2:5516156:65538:1;S:Bridge Slots:77;A;
+2	F;T:Bridge Slots|;I:1:0:5516156:65536:1;I:1:1:5516156:65537:0;I:1:2:5516156:65538:1;A;
+3	F;T:Remove exclusion of 73?|;I:Yes:5515748:73:1;I:No:5515748:0:1;A;
+4	F;T:Exclude which unit:|;V;I:~y~E75:5515744:75:1;S:Spells:77;V;I:~y~E70:5515744:70:1;S:Sun:77;V;I:~y~E71:5515744:71:1;S:Wind:77;V;I:~y~E72:5515744:72:1;S:Rain:77;V;I:~y~E73:5515744:73:1;S:Thunder:77;A;
