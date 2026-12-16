@@ -117,10 +117,11 @@ export class RawPlayerIdentity {
             if (read(record, 0) && read(record, 4) && record[NAME]) return true;
         }
         if (required(reads.metamap, 'metamap')()) {
-            if (this.#meta.length === 0) throw new Error('실제 metamap 식별자 기록 미연결');
+            const meta = this.metaRecords;
+            if (meta.length === 0) throw new Error('실제 metamap 식별자 기록 미연결');
             // 실제 40개의 활성 기록만 subscriber 또는 이름으로 비교한다. owner 는 match 조건이 아니다.
             for (let index = 0; index < META_COUNT; index += 1) {
-                const entry = this.#meta.subarray(index * META_STRIDE, (index + 1) * META_STRIDE);
+                const entry = meta.subarray(index * META_STRIDE, (index + 1) * META_STRIDE);
                 const active = (entry[0x64] & 1) !== 0;
                 if (active && ((read(record, 4) && read(record, 4) === read(entry, 4)) || (record[NAME] && equal(text(record, NAME, TERMINATED_NAME_BYTES), text(entry, 0x26, 40))))) {
                     put(record, 0, read(entry, 0));
@@ -193,7 +194,12 @@ export class RawPlayerIdentity {
     // 실제 메뉴가 같은 기록/전역을 사용하도록 원본 참조를 빌려 준다(재복사하지 않음).
     get playerRecords() { return this.#players; }
 
-    get metaRecords() { return this.#meta; }
+    // 선택된 메타 조회에서만 현재 CS를 빌리고 기존 고정 배열 계약도 유지한다.
+    get metaRecords() {
+        const records = typeof this.#reads.metaRecords === 'function' ? this.#reads.metaRecords() : this.#meta;
+        if (!(records instanceof Uint8Array) || (records.length !== 0 && records.length !== META_COUNT * META_STRIDE)) throw new RangeError('현재 Player 식별자 메타40기록 물리 크기 오류');
+        return records;
+    }
 
     get currentInputs() { return this.#reads; }
 }

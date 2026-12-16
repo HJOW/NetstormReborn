@@ -14,6 +14,18 @@ import { RawPlayerIdentity } from '../www/core/raw-player-identity.js';
 const allRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'player-identity-x86.tsv'));
 const rows = allRows?.filter((row) => row[0] === 'originals') ?? null;
 
+// 메타 기록은 실제 메타 조회에 도달할 때만 현재 CS를 다시 빌린다.
+test('Player 식별자는 교체된 현재 메타 기록을 지연 조회한다', () => {
+    const players = new Uint8Array(9 * 180), chat = new Uint8Array(4800), first = new Uint8Array(40 * 460), second = new Uint8Array(40 * 460);
+    let current = first, calls = 0;
+    // 두 CS에 같은 subscriber의 서로 다른 현재 이름과 소유자를 쓴다.
+    for (const [bytes, owner, name] of [[first, 2, 'First'], [second, 3, 'Second']]) { put(bytes, 0, owner); put(bytes, 4, 77); bytes[0x64] = 1; for (let index = 0; index < name.length; index += 1) bytes[0x26 + index] = name.charCodeAt(index); }
+    const identity = new RawPlayerIdentity(players, new Uint8Array(0), chat, { localOwner: () => 1, subscriber: () => 12, address: () => 0, name: () => 'Me', battle: () => false, editor: () => false, metamap: () => true, unknownName: () => 'SOMEONE', metaRecords: () => { calls += 1; return current; } });
+    assert.equal(identity.nameForSubscriber(12), 'Me'); assert.equal(calls, 0);
+    assert.equal(identity.nameForSubscriber(77), 'First'); current = second; assert.equal(identity.nameForSubscriber(77), 'Second'); assert.equal(calls, 2);
+    assert.equal(identity.metaRecords, second); current = new Uint8Array(3); assert.throws(() => identity.metaRecords, /물리 크기 오류/u);
+});
+
 // fixture 13개 독립 입력 열의 위치이다. (2026-11-08 WB04-E4)
 const INPUT = Object.freeze({ modes: 0, table: 1, local: 2, subscriber: 3, address: 4, name: 5, queryOwner: 6, querySub: 7, queryAddress: 8, queryName: 9, argument: 10, rawOwner: 11, initMode: 12 });
 
