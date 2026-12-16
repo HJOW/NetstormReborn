@@ -1,6 +1,8 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-16 E2485 — Electron 한국어 섬 배치 대화상자 수정.** 한국어 `PlacingIslands` 누락으로 자동/메뉴 생성이 모두 예외로 중단되던 문제와 HTML 설명의 UTF-16 절단을 수정했다. 새 Windows x64 배포판의 한국어·영어 실제 창에서 신규 자동·메뉴 재열기·기존 맵 메뉴와 안내문을 확인했다. Node26 웹 및 Electron 정기 회귀 차례다. [근거](docs/elecpj-korean-island-dialog-2485-20261216.md).
+**2026-12-16 E2486 — 웹 Node26 정기 전체 회귀 완료.** 고정 소스 `ac8cec167`에서 7,399/7,399 통과, 실패·취소·skip·todo 0 및 종료 코드 0. Electron 정기 회귀 차례다. [근거](docs/webpj-node26-regression-2486-20261216.md).
+
+**2026-12-16 E2485 — Electron 한국어 섬 배치 대화상자 수정.** 한국어 `PlacingIslands` 누락으로 자동/메뉴 생성이 모두 예외로 중단되던 문제와 HTML 설명의 UTF-16 절단을 수정했다. 새 Windows x64 배포판의 한국어·영어 실제 창에서 신규 자동·메뉴 재열기·기존 맵 메뉴와 안내문을 확인했다. Node26 웹 회귀는 E2486에서 완료했고 Electron 정기 회귀가 남았다. [근거](docs/elecpj-korean-island-dialog-2485-20261216.md).
 
 **2026-12-16 E2484 — 웹 Node22 정기 전체 회귀 완료.** 고정 소스 `721b9ea06`에서 7,398/7,398 통과, 실패·취소·skip·todo 0 및 종료 코드 0. 사용자 보고 Electron 섬 배치 대화상자 문제는 E2485에서 수정했다. [근거](docs/webpj-node22-regression-2484-20261216.md).
 
@@ -156,7 +158,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
 | Electron 전체 E2481 고정 소스 정기, v26.13.0 | 3,693/3,693 | 1,491,604.8906ms·실패/취소/skip/todo0·종료0. `extracted/e2481-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2481-electron-user-data` 격리, 소스 `3c4ff3f48` 고정. 비회귀 작업 3/3(E2482·E2483·E2485), 정기 차례. E2444 실패는 별도 기록하며 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node26 E2479 정기, v26.13.0 | 7,398/7,398 | 179,493.2569ms·실패/취소/skip/todo0·종료0. `extracted/e2479-web26-full.log`·사용자 자료 격리, 소스 `dbfefe86c` 고정. 비회귀 작업 4/4(E2480·E2482·E2483·E2485), 정기 차례. 회귀 전용 단위는 다른 주기에서 제외. |
+| 웹 Node26 E2486 정기, v26.13.0 | 7,399/7,399 | 187,659.7738ms·실패/취소/skip/todo0·종료0. `extracted/e2486-web26-full.log`·사용자 자료 격리, 소스 `ac8cec167` 고정. 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서 제외. |
 | 웹 Node22 E2484 정기, v22.23.3 | 7,398/7,398 | 239,705.5764ms·실패/취소/skip/todo0·종료0. `extracted/e2484-web22-full.log`·사용자 자료 격리, 소스 `721b9ea06` 고정. 비회귀 작업 1/8(E2485). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
