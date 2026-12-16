@@ -9,7 +9,7 @@ function current(app){
  return {game,challenge,screen,root,storage,clock};
 }
 // 현재 Gump 등록 ID를 같은 실제 노드의 토큰으로 바꾼다.
-function token(root,id){const entries=root.createState().entries;if(id>=entries.length)return 0;return entries[id]||0;}
+function token(root,id){const entries=root.createState().entries;if(id>=entries.length)throw new RangeError('섬 Rig Gump 등록ID 물리 범위');return entries[id]||0;}
 // 실제 Client 장치의 현재 수명과 객체 Pool을 빌려 기존 Rig를 찾거나 부착한다.
 export function acquireClientMetaIslandRig(app,object,height,kill){
  const initial=current(app),kernel=app._clientKernel;if(!kernel)throw new Error('섬 Rig 실제 Kernel 없음');object>>>=0;if(object>65535||object>=initial.storage.pool.capacity)throw new RangeError('섬 Rig 실제 DWORD SID 범위');
