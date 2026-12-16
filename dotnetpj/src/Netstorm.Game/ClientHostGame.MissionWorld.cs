@@ -139,7 +139,7 @@ public sealed partial class ClientHostGame
     /// `UberGump::FinishMissionWorldLoad`의 앞부분 관문(`LocalConnectionReady` 뒤에만 완료 설치)을 잇는다.
     /// 입력·Tutorial·Start 소비자의 부착점은 기존 DN 소유자를 따른다(입력은 Game 구성 시 `_menuInput` 세션 콜백,
     /// Start는 단계 3 `StartOwnedNativeMission`, Tutorial/브리핑은 R6 단계 4). 자연 Tick이 Ready 뒤에 이 완료 설치를
-    /// 다시 부르면 소비자를 붙인다(R6 live Tick·SL-9d3). 지금은 게이트만 확인하고 Ready 전이면 부착 없이 거짓으로 돌아간다.
+    /// 다시 부르면 소비자를 붙인다(R6 live Tick·SL-9d3). Ready 뒤에는 9단계 Load와 생산 루트 Idle을 잇는다(R6-G6).
     /// </remarks>
     public bool TryFinishOwnedNativeMissionWorldLoad()
     {
@@ -151,6 +151,18 @@ public sealed partial class ClientHostGame
         // Ready 전에는 입력·Tutorial·Start 소비자를 붙이지 않는다
         if (!session.LocalConnectionReady())
             return false;
+
+        // 완전 적재 뒤 9단계 Load를 제품 경로에서 실행한다. 이미 공개된 세션은 다시 적재하지 않는다.
+        if (!session.NativeLoaded)
+        {
+            session.LoadMissionFortWorld(session.BuildMissionFortLoadHooks());
+        }
+
+        // 완전 적재 뒤 생산 루트 Idle을 자동 재개한다. 원문 Construct와 같은 자리이며 예산 Idle은 그대로 둔다.
+        if (_missionProduction is { RootToken: not 0 } panel && _mainMenu is not null)
+        {
+            _mainMenu.Tree.Lifetime.SetIdle(panel.RootToken, true);
+        }
 
         return true;
     }

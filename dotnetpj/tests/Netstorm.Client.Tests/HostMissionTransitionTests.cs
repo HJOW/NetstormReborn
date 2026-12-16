@@ -891,4 +891,47 @@ public sealed class HostMissionTransitionTests
         Assert.False(session.HasMissionFortLoginTimer);
     }
 
+    /// <summary>완료 설치 뒤 생산 루트 Idle이 자동 재개된다.</summary>
+    /// <remarks>2026-12-16 R6-G6에서 추가했다. 원문 Construct와 같은 자리이며 예산 Idle과 구별한다.</remarks>
+    [Fact]
+    public void RealMissionFinishReenablesProductionIdleAfterReady()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        session.BindTemplateSave(_ => { });
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        game.InstallNativeMissionFortLoginClockSync(session);
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        game.FillNativeMissionFortConnectedFortHooks(session, hooks);
+        game.FillNativeMissionFortConnectedTouchHooks(session, hooks);
+        game.FillNativeMissionFortConnectedInputHooks(hooks);
+        game.FillNativeMissionFortConnectedTimerHooks(session, hooks);
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        if (session.MissionPlayer.PlayerKnown == 0u)
+            session.MissionPlayer.PlayerKnown = 1u;
+        uint owner = session.MissionPlayer.BattleOwner;
+        session.PlayerRecords[unchecked((int)owner) * 180 + 0x50] |= 1;
+        typeof(HostSession).GetField("_nativeLoaded", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(session, true);
+        Assert.True(session.LocalConnectionReady());
+        Assert.True(game.TryFinishOwnedNativeMissionWorldLoad());
+        // 생산 패널 루트 Idle이 켜져 SP 표시 갱신이 돈다.
+        var panel = (HostProductionWindows)Raw("_missionProduction")!;
+        var menu = (HostMainMenu)Raw("_mainMenu")!;
+        Assert.NotEqual(0u, panel.RootToken);
+        Assert.Contains(menu.Tree.LifeState.Idle, value => value == panel.RootToken);
+    }
+
 }
