@@ -5,7 +5,8 @@ import { formatPlayerMenuText } from '../core/raw-player-menu.js';
 export class ClientPlayerMenu {
     // 반환된 메뉴와 두 정적 문자열 토큰의 수명을 유지한다.
     #menu;
-    constructor(session, identity, writer, devices) {
+    // 선택적 장기 상태가 있으면 같은 Session 메뉴에 빌리고 없으면 기존 기본 상태를 쓴다.
+    constructor(session, identity, writer, devices, state = undefined) {
         if (!session?.makePlayerMenu || !writer || !devices ||
             ['beginFancy', 'beginVertical', 'separator', 'title', 'header', 'takeCurrent', 'submenu', 'entry', 'checked'].some((name) => typeof writer[name] !== 'function') ||
             ['translate', 'assertion', 'parseAddress', 'reliability', 'ignored', 'whispered'].some((name) => typeof devices[name] !== 'function')) throw new TypeError('Player 메뉴의 실제 Session·Client 장치 누락');
@@ -20,7 +21,7 @@ export class ClientPlayerMenu {
             submenu: (text, child) => writer.submenu(text, child),
             item: (text, command, parameter, include, enabled) => writer.entry(text, command, parameter, Boolean(include), Boolean(enabled), false),
             checked: (checked, text, command, parameter) => writer.checked(Boolean(checked), text, command, parameter),
-        });
+        }, state);
     }
     // 대상 subscriber의 현재 Player 정보를 하위 메뉴로 작성해 토큰을 돌려준다.
     open(subscriber) { return this.#menu.open(subscriber); }
