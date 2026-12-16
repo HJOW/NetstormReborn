@@ -1,4 +1,5 @@
-// CPP NativeMetaProjection의 카메라/기준값 초기 물리다. 실제 투영·보정 계산은 EL-9d에서 연결한다.
+// CPP NativeMetaProjection의 카메라/기준값과 원근 좌표 계산이다.
+import {cameraFtolLow} from '../../../webpj/www/render/camera-view.js';
 const ANGLE=(()=>{const bytes=new DataView(new ArrayBuffer(8));bytes.setBigUint64(0,0x3fe921fb60000000n,true);return bytes.getFloat64(0,true);})(); //00501b18의 정확한 double 각도이며 수학 pi/4로 바꾸지 않는다.
 
 // 원문의 세 float32와 애니메이션 DWORD가 같은16BYTE를 사용한다.
@@ -36,4 +37,33 @@ export class MetaProjectionState {
     // 기준 배율도 float32로 저장하고 다른 필드와 별도로 보존한다.
     get referenceScale() { return this.#floats[2]; }
     set referenceScale(value) { this.#floats[2]=value; }
+}
+
+// 높이 20 미만에서만 원문의 double 계산과 signed64 절삭 하위 DWORD를 사용한다.
+export function metaProjectionDenominator(camera) {
+    return camera.height<20 ? cameraFtolLow((20-camera.height)*camera.sine+1) : 1;
+}
+
+// 현재 Renderer의 정수 원점과 float32 칸 크기로 중심을 월드 좌표로 바꾼다.
+function center(view,x,y) {
+    const data=view?.renderer?.data;if(!(data instanceof DataView)||data.byteLength<64)throw new TypeError('메타 투영의 현재 Renderer 필요');
+    return [Math.fround(((x+data.getInt32(28,true))|0)/data.getFloat32(36,true)),Math.fround(((y+data.getInt32(32,true))|0)/data.getFloat32(40,true))];
+}
+
+// viewport 경계의 DWORD 감김과 signed 나눗셈을 현재 Renderer에 적용한다.
+export function metaViewportCenter(view) {
+    const rect=view.viewport;return center(view,Math.trunc(((rect.left+rect.right)|0)/2),Math.trunc(((rect.top+rect.bottom)|0)/2));
+}
+
+// 화면 전체의 중심은 viewport 중심과 독립으로 계산한다.
+export function metaScreenCenter(view) {
+    return center(view,Math.trunc((view.width|0)/2),Math.trunc((view.height|0)/2));
+}
+
+// 입력은 float32로 받고 원문 저장 지점에서만 float32로 축소한다.
+export function projectMetaCoordinates(camera,view,x,y,z) {
+    x=Math.fround(x);y=Math.fround(y);z=Math.fround(z);
+    const viewport=metaViewportCenter(view),screen=metaScreenCenter(view),dx=x-viewport[0],dz=z-camera.height,dy=Math.fround((y-screen[1])+dz*camera.cosine),depth=dz*camera.sine;
+    if(depth<=-1)return {position:[Math.fround(viewport[0]+dx),Math.fround(dy+screen[1])],clipped:1,scale:0};
+    const divisor=depth+1;return {position:[Math.fround(dx/divisor+viewport[0]),Math.fround(dy/divisor+screen[1])],clipped:0,scale:Math.fround(1/divisor)};
 }

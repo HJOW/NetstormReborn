@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(meta_projection_probe LANGUAGES CXX)
+add_executable(meta-projection-probe probe.cpp)
+target_include_directories(meta-projection-probe PRIVATE "${REPO}/cpppj/src")
+target_compile_features(meta-projection-probe PRIVATE cxx_std_20)
+target_compile_options(meta-projection-probe PRIVATE /utf-8)
+target_link_libraries(meta-projection-probe PRIVATE "${REPO}/cpppj/build/lib/Release/netstorm.lib" ws2_32 winmm ddraw dxguid ole32 user32 gdi32 advapi32 shell32 dwmapi d3d11 d3dcompiler)
