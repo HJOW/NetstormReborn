@@ -3434,3 +3434,6 @@ elecpj/tests/fixtures/meta-spring-matrix-cpp-20261217.tsv -text
 
 # 메타 카메라 Rig의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-camera-rig-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# 메타 카메라 공장의 독립 C++ 관측 원문을 보존한다.
+elecpj/tests/fixtures/meta-camera-factory-cpp-20261217.tsv -text whitespace=cr-at-eol
