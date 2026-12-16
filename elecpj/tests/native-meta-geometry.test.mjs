@@ -24,3 +24,14 @@ test('메타 배치 송신 관측은 진단 복귀 뒤 현재 길이를 사용�
  observeNativeMetaGeometry(packet,true,(message,line)=>{calls.push([message,line]);if(line===0x5eb){packet[4]=3;packet[5]=0;}else packet[6]=4;});assert.deepEqual(calls,[['modLen != (unsigned short)-1',0x5eb],['contactLen != (unsigned char)-1',0x5ec]]);assert.equal(packet[2],16);assert.equal(packet[3],0);
  const before=packet.slice();observeNativeMetaGeometry(packet,false);assert.deepEqual(packet,before);
 });
+
+// 독립 CPP의 송수신 분기·진단·부분 패킷 전체를 같은 입력으로 비교한다.
+test('메타 배치 송신 관측은 CPP 진단과 패킷 바이트가 같다',()=>{
+ const rows=fs.readFileSync(new URL('./fixtures/meta-geometry-observer-cpp-20261217.tsv',import.meta.url),'utf8').trim().split(/\r?\n/u);assert.equal(rows.length,5);
+ for(const row of rows){ // 각 관측은 별도 패킷과 해당 진단 장치만 사용한다.
+  const [name,failed,trace,expected]=row.split('\t'),packet=new Uint8Array(name==='short'?5:12);packet[0]=1;packet[1]=0x26;packet[2]=42;packet[3]=43;packet[4]=name==='mutate'||name==='missing'?255:3;if(name!=='short'){packet[5]=name==='mutate'||name==='missing'?255:0;packet[6]=name==='mutate'?255:4;}let calls='',error=false;
+  const assertion=name==='missing'?undefined:(_message,line)=>{calls+=`${line},`;if(name==='mutate'&&line===0x5eb){packet[4]=3;packet[5]=0;}if(name==='mutate'&&line===0x5ec)packet[6]=4;};
+  try{observeNativeMetaGeometry(packet,name!=='receive',assertion);}catch(caught){if(!(caught instanceof Error))throw caught;error=true;}
+  assert.equal(Number(error),Number(failed),name);assert.equal(calls||'-',trace,name);assert.equal(Buffer.from(packet).toString('hex'),expected,name);
+ }
+});
