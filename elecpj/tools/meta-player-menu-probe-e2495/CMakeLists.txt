@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(meta_player_menu_probe LANGUAGES CXX)
+add_executable(meta-player-menu-probe probe.cpp "${REPO}/cpppj/src/client/NativeMetaPlayerMenu.cpp")
+target_include_directories(meta-player-menu-probe PRIVATE "${REPO}/cpppj/src")
+target_compile_features(meta-player-menu-probe PRIVATE cxx_std_20)
+target_compile_options(meta-player-menu-probe PRIVATE /utf-8)
