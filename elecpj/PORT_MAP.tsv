@@ -79,7 +79,7 @@ cpppj/src/client/NativeMetaParticipantCreate.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaParticipantMove.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaParticipantName.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaParticipantRemove.cpp	mp			todo	[exclude-mp]
-cpppj/src/client/NativeMetaPlayerMenu.cpp	mp			todo	[exclude-mp]
+cpppj/src/client/NativeMetaPlayerMenu.cpp	mp			partial	[exclude-mp] E2494 참가자 메뉴 부모·신뢰도 이식, 실제 메뉴 결선과 독립 C++ 대조 남음
 cpppj/src/client/NativeMetaProjection.cpp	mp	src/network/native-meta-projection.js;src/network/client-challenge-globals.js	aebe0f128aabbed592f132f57c5d8b87264ddacf	partial	[exclude-mp] E1737 EL-9c3b2b1: CreateMetaProjectionCamera/초기 MetaProjectionState의 실제 float32/DWORD 물리·각도3fe921fb60000000·같은 Client 참조 수명. 초기/변경/Reset의 CPP45사례 중 스칼라/투영 비트 대조. Denominator/Center/Project/Calibrate 계산과 표시 caller는 EL-9d 미완료. docs/elecpj-cs-queries-1737-20261205.md
 cpppj/src/client/NativeMetaSail.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaSailError.cpp	mp			todo	[exclude-mp]
