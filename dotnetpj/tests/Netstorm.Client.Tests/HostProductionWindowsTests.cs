@@ -107,6 +107,16 @@ public sealed partial class HostProductionWindowsTests
         for (int row = 0; row < height; row++) for (int column = width; column < s.Screen.Pitch; column++) Assert.Equal(pixels[row * s.Screen.Pitch + column], drawn[row * s.Screen.Pitch + column]);
         panel.Close(); Assert.False(panel.HasNodes); Assert.Equal(before, tree.Create.Entries.Count(value => value != 0)); Assert.Equal(strings, tree.OwnedTextCount); Assert.All(old, value => Assert.NotNull(tree.Node(value))); Assert.NotNull(tree.Node(tree.Create.Collection.Root));
     }
+    /// <summary>실제 유닛 덱에만 최소2열을 켜고 다리 격자는 원본 고정을 유지한다.</summary>
+    /// <remarks>2026-12-16 DN-DECKCOL-1c 제품 결선용으로 추가했다. CP1465 TeleportGrid만 true对应이다.</remarks>
+    [Fact]
+    public void TeleportGridEnablesMinimumTwoColumns()
+    {
+        using var s = new Scene(); var panel = s.NewPanel(); uint token = panel.Construct(); var root = Assert.IsType<ProductionRootNode>(panel.Node(token));
+        var bridge = Assert.IsType<InventoryGridNode>(panel.Node(root.BridgeGrid)); var teleport = Assert.IsType<InventoryGridNode>(panel.Node(root.TeleportGrid));
+        Assert.False(bridge.MinimumTwoColumns); Assert.True(teleport.MinimumTwoColumns);
+    }
+
     /// <summary>실제 Client SP와 예산 완급/fort 즉시 반영·일반 재부착의 같은 토큰을 검사한다.</summary>
     [Fact]
     public void BudgetUsesRealClientSpAndResizeKeepsSamePanel()
