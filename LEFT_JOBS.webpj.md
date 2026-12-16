@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2508 — E2507 TCP 종료 검사 경쟁 조건 수정.** Root 로그인 완료와 EOF 처리를 같은 시점으로 가정하던 검사를 수정했다. 실제 EOF 응답을 지연해 Root가 열린 채 Challenge 로그인까지 진행되는 조건을 재현하고, 전달 후 실제 Root Poll로 노드 정리를 기다린다. Node26·22 네트워크 Client 각36/36 통과. Electron 전체 재검사는 이어서 수행한다. [근거](docs/elecpj-root-eof-regression-2508-20261216.md).
+
 **2026-12-16 E2507 — 사용자 요청에 따른 일시 중지.** 진행 중 Electron 전체 회귀는 3,710/3,711 통과·실패 1로 종료했다. Root 조회 TCP10 종료 시점 단정이 실패했으며 단독 재실행 1/1 통과로 원인은 미확정이다. 재개 시 실패를 조사하고 전체 회귀를 다시 완료한 뒤 EL-9-46 NSInfo 실제 입력·메뉴/HUD 결선을 계속한다. Electron 3/3·웹 Node26 0/4·Node22 5/8이며 실패 실행은 정기 통과로 세지 않는다. [실행 근거](docs/elecpj-electron-regression-2507-20261216.md).
 
 **2026-12-16 E2506 — 웹 Node26 정기 전체 회귀 완료.** 고정 소스 `a7db2b64f`에서 7,399/7,399 통과, 실패·취소·skip·todo 0 및 종료 코드 0. [근거](docs/webpj-node26-regression-2506-20261216.md).
@@ -199,10 +201,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2502 고정 소스 정기, v26.13.0 | 3,708/3,708 | 1,510,414.3862ms·실패/취소/skip/todo0·종료0. `extracted/e2502-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2502-electron-user-data` 격리, 소스 `483ed714d` 고정. 비회귀 작업 3/3(E2503·E2504·E2505), 정기 차례. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
-| Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; 원인 미확정, 정기 회귀 재검사 필요. |
-| 웹 Node26 E2506 정기, v26.13.0 | 7,399/7,399 | 180,413.5267ms·실패/취소/skip/todo0·종료0. `extracted/e2506-web26-full.log`·사용자 자료 격리, 소스 `a7db2b64f` 고정. 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2498 정기, v22.23.3 | 7,399/7,399 | 237,807.3741ms·실패/취소/skip/todo0·종료0. `extracted/e2498-web22-full.log`·사용자 자료 격리, 소스 `1d6b628ee` 고정. 비회귀 작업 5/8(E2499·E2501·E2503·E2504·E2505). 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2502 고정 소스 정기, v26.13.0 | 3,708/3,708 | 1,510,414.3862ms·실패/취소/skip/todo0·종료0. `extracted/e2502-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2502-electron-user-data` 격리, 소스 `483ed714d` 고정. 비회귀 작업 4/3(E2503·E2504·E2505·E2508), E2507 실패 수정 후 재검사 차례. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 전체 회귀 재검사가 남았다. |
+| 웹 Node26 E2506 정기, v26.13.0 | 7,399/7,399 | 180,413.5267ms·실패/취소/skip/todo0·종료0. `extracted/e2506-web26-full.log`·사용자 자료 격리, 소스 `a7db2b64f` 고정. 비회귀 작업 1/4(E2508). 회귀 전용 단위는 다른 주기에서 제외. |
+| 웹 Node22 E2498 정기, v22.23.3 | 7,399/7,399 | 237,807.3741ms·실패/취소/skip/todo0·종료0. `extracted/e2498-web22-full.log`·사용자 자료 격리, 소스 `1d6b628ee` 고정. 비회귀 작업 6/8(E2499·E2501·E2503·E2504·E2505·E2508). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 

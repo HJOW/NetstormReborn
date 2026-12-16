@@ -25,12 +25,15 @@ function mainPort(port) { const listeners=new Map();return{on:(name,fn)=>{const 
 // 실제 시계 capture와 메시지/OS 콜백만 기한까지 진행한다.
 async function until(read) { const end=performance.now()+15000;while(performance.now()<end){const value=await read();if(value)return value;await new Promise((resolve)=>setTimeout(resolve,3));}throw new Error('자연 Client 실제 진행 기한 초과'); } // 각 순회에 실제 소켓/worker 콜백 기회를 준다.
 // 실제 앱·기존 Fort 전체 설치·같은 파일/포트 장치를 준비하고 Player/Core 성공 비트는 직접 쓰지 않는다.
-function scene(t,combined=false) {
+function scene(t,combined=false,{holdTcpEof=false}={}) {
+    const eofReplies=[]; // 실제 main이 반환한 TCP EOF 응답만 시험이 해제할 때까지 보유한다.
     let records,list,deliver;const sessions=[],host={editorFiles:{root:()=>{throw new Error('실제 파일 장치 준비 전');}},savedState:{path:()=>{throw new Error('실제 저장 장치 준비 전');}},resetAll:()=>{throw new Error('선택하지 않은 초기화');},quit:()=>{throw new Error('선택하지 않은 창 종료');},display:{read:()=>({width:1280,height:720}),apply:()=>{throw new Error('선택하지 않은 화면 변경');}},storage:Object.fromEntries(['getItem','setItem','removeItem'].map((name)=>[name,()=>{throw new Error('선택하지 않은 저장 장치:'+name);}])),lan:{open:(token)=>deliver(token)},packetRecord:{open:(...args)=>records.open(...args),write:(...args)=>records.write(...args),close:(...args)=>records.close(...args)},rootServers:{load:()=>list.load(),save:(rows)=>list.save(rows)}},extensions=createNetworkClientExtensions(host),s=netstormEditorInstallScene(t,'TEST01',0,()=>{},{platform:combined?{...createElectronPlatform(host),createColorMapFiles:()=>new MemoryColorMapFiles()}:{kind:'electron',capabilities:{canQuit:true},extensions}}),{app}=s,view={crypto:globalThis.crypto,location:{origin:'netstorm-app://game'},listeners:new Set(),addEventListener:(_name,listener)=>view.listeners.add(listener),removeEventListener:(_name,listener)=>view.listeners.delete(listener)};app._root.ownerDocument.defaultView=view;records=new ClientPacketRecordFiles(s.metadataRoot);list=new ClientRootServerListFile(s.metadataRoot,fileURLToPath(new URL('../../originals/d',import.meta.url)));
     host.editorFiles=s.host.editorFiles;host.savedState=s.savedState; // 같은 fixture가 준비한 실제 보호 파일/저장 장치를 지연 소비자에 연결한다.
-    deliver=async(token)=>{const {port1,port2}=new MessageChannel();sessions.push(new LanSocketSession(mainPort(port1)));for(const listener of [...view.listeners])listener({source:view,origin:view.location.origin,data:{type:'netstorm:lan-port',token},ports:[port2]});}; // 보호 인계 모양만 어댑트하며 실제 소켓 응답/접속 상태는 main이 결정한다.
+    deliver=async(token)=>{const {port1,port2}=new MessageChannel(),endpoint=mainPort(port1),send=endpoint.postMessage;endpoint.postMessage=(reply)=>{const result=reply.value;if(holdTcpEof&&reply.ok&&result?.count===-1&&result.error===0&&result.bytes instanceof Uint8Array&&result.bytes.length===0){eofReplies.push(()=>send(reply));return;}send(reply);};sessions.push(new LanSocketSession(endpoint));for(const listener of [...view.listeners])listener({source:view,origin:view.location.origin,data:{type:'netstorm:lan-port',token},ports:[port2]});}; // OS가 만든 EOF 응답의 전달만 늦추며 실제 소켓·패킷·접속 상태를 합성하지 않는다.
     const owner=app.platform.extensions.invoke('client.ready',()=>assert.fail('실제 Client ready 누락'),app),unsupported=()=>{throw new Error('이 검사에서 선택하지 않은 실제 메타 UI');},ui=Object.fromEntries(['progress','request','processState','tell','refreshInfo','recreateHud','battleState','chatReceive'].map((name)=>[name,unsupported]));
-    return{...s,host,owner,view,ui,step:(runtime)=>{app._gameClock.captureFrame();runtime.pump();},finish:async()=>{await owner.dispose();await Promise.all(sessions.map((session)=>session.dispose()));records.dispose();}};
+    // 지연한 실제 응답을 원래 순서로 해제하며 이후 EOF는 즉시 전달한다.
+    const releaseTcpEof=()=>{holdTcpEof=false;for(const send of eofReplies.splice(0))send();};
+    return{...s,host,owner,view,ui,pendingTcpEof:()=>eofReplies.length,releaseTcpEof,step:(runtime)=>{app._gameClock.captureFrame();runtime.pump();},finish:async()=>{releaseTcpEof();await owner.dispose();await Promise.all(sessions.map((session)=>session.dispose()));records.dispose();}};
 }
 
 // 서로 다른 실제 TCP/UDP 임시 포트를 예약·반납한 뒤 제품 worker를 시작한다.
@@ -143,7 +146,7 @@ test('자연 Client의26은 실제 Chat/Core/언어/이름의1Ch를 보내고 wo
 });
 
 test('실제 Root21→22→23/0Fh→24→25→26/1Ch→27은 같은 Client의 두 TCP와 현재 서버 행을 사용한다',async(t)=>{
-    const s=scene(t,true),root=await runningRoot(s),frames=prepareNetworkFrames(s,root),app=s.app,phases=[];
+    const s=scene(t,true,{holdTcpEof:true}),root=await runningRoot(s),frames=prepareNetworkFrames(s,root),app=s.app,phases=[];
     try {
         const driver=await s.owner.activateState(frames.ui),runtime=await s.owner.ensureMeta(),state=app._clientLocal.state();
         app._clientSubscriber.handle().fill(0);app._clientSubscriber.handle().set(new TextEncoder().encode('E1734Root'));
@@ -152,7 +155,16 @@ test('실제 Root21→22→23/0Fh→24→25→26/1Ch→27은 같은 Client의 �
         await assert.rejects(until(async()=>{app._gameClock.captureFrame();await driver.poll();phases.push(state.phase[0]);await runtime.pumpAsync();return false;}),/실제 부모 미연결:parentState/u);
         assert.ok(phases.includes(21));assert.ok(phases.includes(23));assert.ok(phases.includes(25));assert.ok(phases.includes(27));
         assert.equal(state.phase[0],27);assert.equal(state.old[0],26);assert.equal(state.current[0],28);assert.equal(state.current[0x38/4],1);
-        assert.equal(runtime.sharedNetwork().tcp.isOpen(10),false);assert.equal(runtime.sharedNetwork().tcp.isOpen(11),true); // Root 조회의 실제 일회 응답/닫힘과 Challenge의 지속 소켓을 구별한다.
+        const tcp=runtime.sharedNetwork().tcp,challenge=tcp.connection(11),current=state.current.slice();assert.equal(tcp.isOpen(11),true);
+        // State28 본문은 이 시험의 범위 밖이므로 중단된 Challenge 응답을 재생하지 않고 Root의 실제 Poll만 진행한다.
+        const pollRoot=()=>{app._gameClock.captureFrame();tcp.beginPoll();try{tcp.receiveOne(10);}finally{tcp.endPoll();}};
+        // 로그인 완료와 TCP EOF 수신은 별개다. 실제 EOF를 보유한 상태에서도 Challenge까지 진입함을 확인한다.
+        await until(()=>{pollRoot();return s.pendingTcpEof()>0;});
+        assert.equal(tcp.isOpen(10),true);assert.equal(tcp.connection(11),challenge);
+        s.releaseTcpEof();
+        // EOF 전달 뒤 실제 네트워크 Poll로 Root 노드가 정리될 때까지 기다린다. 고정 지연이나 강제 close로 대신하지 않는다.
+        await until(()=>{pollRoot();return !tcp.hasConnection(10);});
+        assert.equal(tcp.isOpen(10),false);assert.equal(tcp.isOpen(11),true);assert.equal(tcp.connection(11),challenge);assert.deepEqual(state.current,current);
         assert.ok(fs.existsSync(path.join(s.metadataRoot,'Saves','!rootservers.dat')));assert.ok(frames.events.includes('Contacting Root Server.'));assert.ok(frames.events.includes('Contacting Challenge Server.'));
     }finally{await s.finish();await root.service.stop();}
 });
