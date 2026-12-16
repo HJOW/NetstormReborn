@@ -934,4 +934,24 @@ public sealed class HostMissionTransitionTests
         Assert.Contains(menu.Tree.LifeState.Idle, value => value == panel.RootToken);
     }
 
+    /// <summary>제품 미션 세션의 회수·운반체 이동 수신은 아직 미연결이다.</summary>
+    /// <remarks>2026-12-16 R6 나머지 조각의 제품 결선 전 경계를 고정한다. 송신은 호출 시점에 조회하므로 값 복사를 하지 않는다.</remarks>
+    [Fact]
+    public void ProductMissionSalvageAndCarrierMoveAreUnbound()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => session.ReceiveWorldSalvage(1, new byte[8])).Message);
+        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => session.ReceiveWorldCarrierMove(1, new byte[18])).Message);
+    }
+
 }
