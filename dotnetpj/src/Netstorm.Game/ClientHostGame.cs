@@ -811,6 +811,9 @@ public sealed partial class ClientHostGame : Game
             // 크랩 수신도 같은 실제 내용물 Form과 전역 우선순위1 음향을 빌린다.
             HostMissionAudio stealAudio = _missionAudio;
             session.BuildCarrierStealReceiveWorldDevices(() => { _ = stealAudio.PlayAmbient("crabSteal.wav", 0, 0, 0, 1, 0); });
+            // R6 나머지 조각: 회수 수신 장치를 실제 장기 전역·보상·수송에 잇는다. 송신은 호출 시점에 조회한다.
+            // 근거: cpppj RawCampaignSession.cpp ConnectMotion의 salvage.send 호출 시점 조회(CP1467)와 원문 44c2f0 환불·4436f0 수신 순서다.
+            session.BuildProductSalvageCommandWorldDevices(storage.Types, ShowNativeConstructionTell);
             // RU-3b Root와 메시지 공장과 바깥 UI 장치를 실제 미션 Root가 만들고 소유한다. 생산 공장은 위 세션 장치, 채팅 공장은 메뉴 경로로 이미 소유한다.
             // 근거: 0.987. 미션 진입 경로에서 NSInfo 창 생성과 메시지 공장 공유를 집중 검사로 확인한다.
             HostRootFactorySet rootFactories = EnsureRootFactories(storage);

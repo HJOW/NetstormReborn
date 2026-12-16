@@ -934,10 +934,10 @@ public sealed class HostMissionTransitionTests
         Assert.Contains(menu.Tree.LifeState.Idle, value => value == panel.RootToken);
     }
 
-    /// <summary>제품 미션 세션의 회수·운반체 이동 수신은 아직 미연결이다.</summary>
-    /// <remarks>2026-12-16 R6 나머지 조각의 제품 결선 전 경계를 고정한다. 송신은 호출 시점에 조회하므로 값 복사를 하지 않는다.</remarks>
+    /// <summary>제품 미션 세션의 회수 수신은 실제 환불·가상 삭제로 라우팅된다.</summary>
+    /// <remarks>2026-12-16 R6 나머지 조각의 회수 제품 결선용으로 추가했다. 운반체 이동 수신은 아직 미연결이다. 송신은 호출 시점에 조회하므로 값 복사를 하지 않는다.</remarks>
     [Fact]
-    public void ProductMissionSalvageAndCarrierMoveAreUnbound()
+    public void ProductMissionSalvageRoutesToActualBody()
     {
         if (!OperatingSystem.IsWindows())
             return;
@@ -950,7 +950,21 @@ public sealed class HostMissionTransitionTests
         scene.Frame();
         scene.Frame();
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
-        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => session.ReceiveWorldSalvage(1, new byte[8])).Message);
+        session.Gameplay.Authority.Boss = true;
+        // 제품 세션에 적재된 실제 요새 객체 중 회수 가능한 것을 골라 실제 수신한다.
+        int sid = 0;
+        for (int i = 1; i < session.Pool.Capacity; i++)
+        {
+            System.ReadOnlySpan<byte> raw = session.Pool.Slot(i);
+            if ((raw[11] & 3) != 0 || raw[10] < 70) continue;
+            sid = i; break;
+        }
+        Assert.NotEqual(0, sid);
+        uint owner = session.Pool.Slot(sid)[34];
+        byte[] packet = [1, 0x54, 8, 0, 0, 0, 0x20, 0];
+        BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(4, 2), (ushort)sid);
+        session.ReceiveWorldSalvage(owner, packet);
+        Assert.NotEqual(0, session.Pool.Slot(sid)[11] & Netstorm.Core.Original.RawSidPool.FreeBit);
         Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => session.ReceiveWorldCarrierMove(1, new byte[18])).Message);
     }
 
