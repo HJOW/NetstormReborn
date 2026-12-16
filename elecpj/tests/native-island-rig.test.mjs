@@ -36,3 +36,13 @@ test('섬 Rig는 실제 공통 Host에서 이미지를 복사하고 완료 뒤 �
  const reused=findOrCreateNativeIslandRig(host,kernel,object,-12,0,globals,hooks);assert.equal(`reuse\t${Number(reused===rig)}`,rows[1]);enterNativeParticipantRig(rig,false,30);now=0.1;kernel.runFrame();assert.equal(`progress\t${Number(kernel.get(pid)===rig)}\t${Buffer.from(rig.fields()).toString('hex')}\t${Buffer.from(raw).toString('hex')}`,rows[2]);kernel.runFrame();assert.throws(()=>cs.arrayBytes(copy),/미등록/u);assert.equal(`done\t${Number(kernel.get(pid)===null)}\t${cs.arrayBytes(token)[0]}`,rows[3]);
  let destroyed=0;hooks.object.setKind=()=>{};hooks.object.destroy=()=>{destroyed+=1;};const dying=findOrCreateNativeIslandRig(host,kernel,object,0,0,globals,hooks);dying.setKill(1);assert.equal(`kill\t${Buffer.from(dying.fields()).toString('hex')}\t${Buffer.from(raw).toString('hex')}`,rows[4]);dying.runFrame();assert.equal(`destroy-request\t${destroyed}`,rows[5]);host.kill(dying,0);
 });
+
+// 원문 Gump finder가 동일한 Form을 숨기고 표시하고 삭제 요청하는지 대조한다.
+test('섬 Rig의 Gump 숨김·표시·삭제 요청은 CPP 효과와 같다',()=>{
+ const rows=fs.readFileSync(new URL('./fixtures/meta-island-gump-cpp-20261217.tsv',import.meta.url),'utf8').trim().split(/\r?\n/u),cs=new ClientChallengeGlobals(),renderer=new CameraView(),raw=new Uint8Array(50),child=new Uint8Array(50),node={flags:1};cs.prepare(()=>{});renderer.initialize();raw[10]=108;const data=new DataView(raw.buffer);data.setFloat32(0xe,2,true);data.setFloat32(0x12,3,true);data.setUint16(6,100,true);child[10]=3;new DataView(child.buffer).setUint32(0x12,9,true);
+ let now=0,trace='';const display={challenge:cs,capacity:32768,view:{renderer,viewport:{left:0,top:0,right:800,bottom:600},width:800,height:600}},globals=()=>({meta:{display,checking:0,metamap:true,boss:false,excludedType:0,processTypeEnd:70},spring:{now:()=>now,fast:()=>0,cameraHeight:()=>cs.projection().camera.height}}),hooks={object:{raw:id=>{trace+=`raw:${id};`;return id===100?child:raw;},unpop:()=>{trace+='unpop;';},move:()=>{trace+='move;';},findGump:id=>{trace+=`find:${id};`;return node;}},killGump:id=>{trace+=`kill:${id};`;}};
+ const rig=new NativeIslandRig(7,-12,0,globals,hooks);rig.target(0,0,0,8);trace='';
+ // 진단은 전체 Rig·객체 물리와 해당 Gump 플래그까지 관측한다.
+ const check=(index,label,current)=>{assert.equal(`${label}\t${trace}\t${node.flags}\t${Buffer.from(current.fields()).toString('hex')}\t${Buffer.from(raw).toString('hex')}`,rows[index]);trace='';};
+ now=0.1;rig.runFrame();check(0,'hide',rig);cs.projection().camera.height=-12;now=0.2;rig.runFrame();check(1,'show',rig);const dying=new NativeIslandRig(7,0,1,globals,hooks);check(2,'kill-gump',dying);rig.destroy();dying.destroy();
+});
