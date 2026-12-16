@@ -9,6 +9,7 @@ import {ClientNsHud} from '../src/editor/client-ns-hud.js';
 import {createClientBattleInfoInput} from '../src/editor/client-battle-info-input.js';
 import {ClientBattleInfoMenus} from '../src/editor/client-battle-info-menus.js';
 import {readClientNsInfo} from '../src/editor/client-ns-info-read.js';
+import {createClientBattleOptionMenus} from '../src/editor/client-battle-option-menus.js';
 
 // 실제 입력은 전투 옵션을 수정하고 현재 메타 송신 뒤 같은 Gump를 다시 부착한다.
 test('BattleInfo 옵션 입력은 현재 CS와 네트워크 및 Gump 수명을 사용한다',t=>{
@@ -20,6 +21,18 @@ test('BattleInfo 옵션 입력은 현재 CS와 네트워크 및 Gump 수명을 �
   unregister=app.platform.extensions.register('network.client',()=>({sendMetaData:(key,data,count)=>sent.push([key,Uint8Array.from(data),count])}));
   assert.equal(root.handle(info.battle,app._clientNsInfo.setOptionCommand,0,(1<<16)|1),0);assert.equal(record[0x5a],1);assert.equal(sent.length,1);assert.equal(sent[0][0],1);assert.equal(sent[0][1][1],1);assert.equal(sent[0][2],0x57);assert.ok(root.node(info.battle));
  }finally{unregister?.();owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
+});
+
+// 실제 선택 메뉴는 현재 BYTE에 해당하는 행만 비활성화하고 현재 선택 좌표에 부착한다.
+test('BattleInfo 실제 선택 메뉴는 현재 옵션과 좌표를 사용한다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;
+ try{app._createCampaignProductionHud(production);const root=app._clientGump,parts=production.ui.borrowNsInfoParts(),menu=parts.menu,opened=[],attach=menu.attach.bind(menu),options=new Uint8Array(87);
+  options[1]=1;app._input.pointer.x=1;app._input.pointer.y=2;app._clientGameplay.selection.mouse.x=20;app._clientGameplay.selection.mouse.y=30;
+  menu.attach=(point,parent)=>{opened.push(menu.current());assert.deepEqual(point,{x:20,y:30});return attach(point,parent);};const menus=createClientBattleOptionMenus(app,parts);menus.option(options,1);
+  const node=root.node(opened[0]);assert.equal(node.itemCount,3);assert.deepEqual(node.items.slice(0,3).map(item=>Boolean(item.flags&0x200)),[false,true,false]);assert.deepEqual(node.items.slice(0,3).map(item=>item.parameter),[65536,65537,65538]);
+  assert.throws(()=>menus.option(new Uint8Array(0),1),/BYTE 범위/u);
+ }finally{production.ui?.close();production.hud?.close();app._campaignProduction=null;}
 });
 
 // 실제 BattleInfo 제목 사건은 같은 공유 메뉴에 정렬 항목을 연다.
