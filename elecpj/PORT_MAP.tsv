@@ -85,7 +85,7 @@ cpppj/src/client/NativeMetaSail.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaSailError.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaScene.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaSpriteDraw.cpp	mp			todo	[exclude-mp]
-cpppj/src/client/NativeMetaSpriteRefresh.cpp	mp			todo	[exclude-mp]
+cpppj/src/client/NativeMetaSpriteRefresh.cpp	mp	src/network/native-meta-sprite-refresh.js	2c6ab7cc1	partial	[exclude-mp] E2627: 메타·일반 Sprite 영역·Form 갱신 본문과 CPP 여섯 사례 대조. 실제 Client 표시 장치·메타 장면 연결은 EL-9-26에 남음.
 cpppj/src/client/NativeMetaState.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeNsInfoInput.cpp	mp	elecpj/src/editor/native-ns-info-input.js;elecpj/src/editor/client-ns-input.js		partial	[exclude-mp] E2541 제품 HUD 입력 분배·독립 C++ 입력 관측 검사, 실제 메타 장면 종단 대조는 남음. E2197 담당 EL-9d3a-ns; 실제 호출 관계·완료 기준: docs/elecpj-meta-todo-assignment-2197-20261213.md; 구현/판정은 남음
 cpppj/src/client/NativePlayerInfoInput.cpp	mp			todo	[exclude-mp] E2197 담당 EL-9d3a-player; 실제 호출 관계·완료 기준: docs/elecpj-meta-todo-assignment-2197-20261213.md; 구현/판정은 남음 / E2434 EL-9-48: 입력 본문과 cpppj 독립 관측 23행 이식, 실제 UI·CS·송신 연결은 EL-9-25에 남아 todo 유지. docs/elecpj-player-info-input-2434-20261216.md
