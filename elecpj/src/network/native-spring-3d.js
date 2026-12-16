@@ -30,4 +30,25 @@ export class NativeSpring3d {
   if(this.#read(0x18)&8){this.#writeFloat(8,z);this.#writeFloat(0x48,this.#globals.fast()?12:0.5);if(z<this.#float(0x14))this.#writeFloat(0x48,-this.#float(0x48));this.#put(0x18,this.#read(0x18)&~HEIGHT_DONE);}
   this.#time(this.#globals.now());
  }
+ // 엄격히 1/30초를 초과한 구간만 현재 속도와 가속을 원문 저장 순서로 진행한다.
+ advance(){
+  const step=1/30,near=Math.fround(0.1818181872367859);let y=this.#float(0x10),z=this.#float(0x14);this.#put(0x58,this.#read(0x58)+1);let remaining=this.#globals.now()-this.#data.getFloat64(0x50,true),x=this.#float(0xc),advanced=false;
+  while(step<remaining){ // 원문에는 별도 반복 상한이나 시간 보정이 없다.
+   advanced=true;const flags=this.#read(0x18);
+   if(!(flags&HEIGHT_DONE))this.#put(0x38,this.#read(0x48));else{this.#put(0x38,0);this.#put(0x44,0);}
+   if(flags&HORIZONTAL_DONE){this.#put(0x40,0);this.#put(0x3c,0);this.#put(0x34,0);this.#put(0x30,0);}
+   x=Math.fround(this.#float(0x3c)*step+x);y=Math.fround(this.#float(0x40)*step+y);z=Math.fround(this.#float(0x44)*step+z);if(flags&0x10)z=Math.fround(this.#globals.cameraHeight());
+   const dx0=x-this.#float(0),dy0=y-this.#float(4),distance=Math.fround(Math.sqrt(dx0*dx0+dy0*dy0));
+   if(!(this.#read(0x18)&HORIZONTAL_DONE)&&distance<near){x=this.#float(0);y=this.#float(4);this.#put(0x18,this.#read(0x18)|HORIZONTAL_DONE);}
+   if(!(this.#read(0x18)&HEIGHT_DONE)&&((this.#float(0x38)<0&&z<=this.#float(8))||(this.#float(0x38)>0&&z>=this.#float(8))||this.#float(0x38)===0)){z=this.#float(8);this.#put(0x18,this.#read(0x18)|HEIGHT_DONE);}
+   if(!(this.#read(0x18)&HORIZONTAL_DONE)){
+    const vx=this.#float(0x30)*step+this.#float(0x3c),vy=this.#float(0x34)*step+this.#float(0x40);this.#writeFloat(0x3c,vx);this.#writeFloat(0x40,vy);
+    if(this.#float(0x20)<Math.hypot(vx,vy)){let nx=this.#float(0x3c),ny=this.#float(0x40);const length=Math.sqrt(nx*nx+ny*ny);if(length!==0){const inverse=1/length;nx=Math.fround(nx*inverse);ny=Math.fround(ny*inverse);}this.#writeFloat(0x3c,this.#float(0x20)*nx);this.#writeFloat(0x40,this.#float(0x20)*ny);}
+    const inverse=1/distance,dx=Math.fround((this.#float(0)-x)*inverse),dy=Math.fround((this.#float(4)-y)*inverse);let nx=this.#float(0x3c),ny=this.#float(0x40);this.#writeFloat(0x28,this.#float(0x1c));const pull=this.#float(0x1c)/this.#float(0x24),ax=Math.fround(dx*pull),ay=Math.fround(dy*pull);
+    const length=Math.sqrt(nx*nx+ny*ny);let normalizedY=ny;if(length!==0){const scale=1/length;nx=Math.fround(nx*scale);normalizedY=ny*scale;}const damping=this.#float(0x2c)/this.#float(0x24);nx=Math.fround(-(nx*damping));ny=-Math.fround(normalizedY*damping);this.#writeFloat(0x30,nx+ax);this.#writeFloat(0x34,ny+ay);
+   }
+   if(!(this.#read(0x18)&HEIGHT_DONE))this.#writeFloat(0x44,this.#float(0x38)*step+this.#float(0x44));remaining-=step;this.#time(this.#data.getFloat64(0x50,true)+step);
+  }
+  this.#writeFloat(0xc,x);this.#writeFloat(0x10,y);this.#writeFloat(0x14,z);return advanced;
+ }
 }

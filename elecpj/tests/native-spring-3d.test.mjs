@@ -12,3 +12,16 @@ test('메타 spring 초기화와 목표는 CPP 전체 필드와 같다',()=>{
   const [name,expected]=row.split('\t'),[flags,fast,target]=cases[name],fields=new Uint8Array(0x5c).fill(0xa5);let now=12.25;const spring=new NativeSpring3d(fields,{now:()=>now,fast:()=>fast,cameraHeight:()=>7});spring.initialize();if(target){now=42.5;spring.target(3.25,-4.5,-6.75,flags);}assert.equal(Buffer.from(fields).toString('hex'),expected,name);
  }
 });
+
+// 양의 double 바로 다음 비트를 사용해 엄격한 1/30초 경계를 재현한다.
+function nextDouble(value){const data=new DataView(new ArrayBuffer(8));data.setFloat64(0,value,true);data.setBigUint64(0,data.getBigUint64(0,true)+1n,true);return data.getFloat64(0,true);}
+
+// 시간 진행의 반환·가속·완료·높이 고정과 전체 92바이트를 CPP와 비교한다.
+test('메타 spring 시간 진행은 CPP 경계와 전체 필드가 같다',()=>{
+ const rows=fs.readFileSync(new URL('./fixtures/meta-spring-advance-cpp-20261217.tsv',import.meta.url),'utf8').trim().split(/\r?\n/u);assert.equal(rows.length,7);const step=1/30;
+ const cases={zero:[0,12,false,3.25,-4.5,2],exact:[step,12,false,3.25,-4.5,2],above:[nextDouble(step),12,false,3.25,-4.5,2],moving:[0.5,12,false,3.25,-4.5,2],fast:[2,12,true,3.25,-4.5,-6],near:[0.2,12,false,0.1,0.1,0],lock:[0.2,16,false,0,0,0]};
+ for(const row of rows){ // 각 입력의 장기 시각과 실제 원문 물리를 따로 보유한다.
+  const [name,advanced,expected]=row.split('\t'),[elapsed,flags,fast,x,y,z]=cases[name],fields=new Uint8Array(0x5c).fill(0xa5);let now=0;const spring=new NativeSpring3d(fields,{now:()=>now,fast:()=>fast,cameraHeight:()=>7});spring.initialize();spring.target(x,y,z,flags);now=elapsed;
+  assert.equal(Number(spring.advance()),Number(advanced),name);assert.equal(Buffer.from(fields).toString('hex'),expected,name);
+ }
+});
