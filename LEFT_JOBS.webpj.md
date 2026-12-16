@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2522 — Electron 정기 전체 회귀 완료.** 격리된 사용자 데이터와 로그를 지정해 기준 소스 `5690688d7`에서 3,718/3,718 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 다음은 CP1472 웹 대응표 판정과 EL-9-46 실제 HUD 결선이다. [근거](docs/elecpj-electron-regression-2522-20261216.md).
+
 **2026-12-16 E2521 — 웹 Node26 정기 전체 회귀 완료.** 격리된 사용자 데이터와 로그를 지정해 기준 소스 `a0252f9ab`에서 7,400/7,400 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 다음은 Electron 정기 전체 회귀다. [근거](docs/webpj-node26-regression-2521-20261216.md).
 
 **2026-12-16 E2520 — 메타 참가자 메뉴 Form 부착.** 공유 메뉴의 꺼낸 토큰을 실제 Form 생성·객체 연결·가상 부착 경로로 전달하고 Electron 타인 분기에 연결했다. Node26·22 웹 집중 각 3/3·Electron 각 5/5, 양쪽 lint·빌드와 웹 번들/분리 검사 통과. 제품 HUD와 실제 Player 메뉴 생성은 EL-9-46에 남는다. 웹 대응표의 CP1472 시작 화면 두 행은 별도 판정이 필요하며 Electron·Node26 정기 회귀 차례다. [근거](docs/elecpj-meta-menu-object-attach-2520-20261216.md).
@@ -227,7 +229,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2517 고정 소스, v26.13.0 | 3,716/3,716 | 1,428,103.4641ms·실패/취소/skip/todo0·종료0. `extracted/e2517-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2517-electron-user-data` 격리, 소스 `0241b5fb5` 고정. 비회귀 작업 3/3(E2518·E2519·E2520), 정기 회귀 차례. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2522 고정 소스, v26.13.0 | 3,718/3,718 | 1,440,666.1865ms·실패/취소/skip/todo0·종료0. `extracted/e2522-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2522-electron-user-data` 격리, 소스 `5690688d7` 고정. 비회귀 작업 0/3. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
 | 웹 Node26 E2521 정기, v26.13.0 | 7,400/7,400 | 177,353.4667ms·실패/취소/skip/todo0·종료0. `extracted/e2521-web26-full.log`·사용자 자료 격리, 소스 `a0252f9ab` 고정. 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서 제외. |
 | 웹 Node22 E2513 정기, v22.23.3 | 7,399/7,399 | 216,419.4067ms·실패/취소/skip/todo0·종료0. `extracted/e2513-web22-full.log`·사용자 자료 격리, 소스 `04251f555` 고정. 비회귀 작업 5/8(E2514·E2516·E2518·E2519·E2520). 회귀 전용 단위는 다른 주기에서도 제외. |
