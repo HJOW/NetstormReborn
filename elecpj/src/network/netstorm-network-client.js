@@ -7,6 +7,8 @@ import {animateClientMetaCamera,startClientMetaIntroCamera} from './client-meta-
 import {refreshClientMetaParticipantCore} from './client-meta-participant-core.js';
 import {acquireClientMetaIslandRig} from './client-meta-island-rig.js';
 import {buildClientMetaParticipantImage} from './session-meta-participant-image.js';
+import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
+import {constructClientMetaParticipant} from './client-meta-participant-create.js';
 import {ProductLanRecoveryOwner} from './product-lan-recovery.js'; // CPP Client의 LanRecovery owner 지연 생성·반납·진단을 제품 Client에 둔다. (2026-12-09 WB04-E1868)
 import {deleteClientSavedState} from '../editor/client-saved-state-delete.js'; // 결과별·Reset All 삭제의 Native/기록 파일 거래를 제품 Client에 둔다. (2026-12-09 WB04-E1870)
 import {ClientPacketRecord} from './client-packet-record.js';
@@ -80,7 +82,11 @@ export class NetstormNetworkClient {
         // 섬 Rig 공장도 같은 실제 Client 수명에서 현재 화면과 World를 빌린다.
         this.#client.acquireMetaIslandRig=(...args)=>{this.#live();return acquireClientMetaIslandRig(app,...args);};
         // 같은 Client 현재 Session의 실제 지형에서 참가자 bitmap을 생성한다.
-        this.#client.buildMetaParticipantImage=(record)=>{this.#live();return buildClientMetaParticipantImage(this.#client,record);};this.interpretOptions();
+        this.#client.buildMetaParticipantImage=(record)=>{this.#live();return buildClientMetaParticipantImage(this.#client,record);};
+        // 참가자 표시 소유자와 감시 장치는 실제 메타 장면 호출자가 같은 수명으로 제공한다.
+        this.#client.constructMetaParticipant=(gumps,record,packet,monitor)=>{this.#live();return constructClientMetaParticipant(app,this.#client,gumps,record,packet,monitor);};
+        // 같은 Client의 현재 메타 표시 장치를 World 수명과 별도로 설치한다.
+        bindClientMetaSpriteRefresh(app,()=>this.#live());this.interpretOptions();
     }
     // Native 활동 수신은 현재 실제 경고 owner에서만 해당 안내를 지운다. World/새 창을 만들지 않는다.
     removeNativePacketMessage(kind,player,value) { this.#live();const messages=this.#app._campaignProduction?.ui?.warnings();if(!messages)throw new Error('활동 안내 제거의 실제 현재 UI 미연결');return messages.remove(kind|0,player|0,value|0); }

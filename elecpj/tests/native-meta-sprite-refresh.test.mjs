@@ -25,4 +25,6 @@ test('Form 다음 SID는 갱신 효과 전에 저장하며 순환과 장치 누�
  const h={bounds:()=>({left:0,top:0,right:1,bottom:1}),dirty:()=>{},raw:id=>{visited.push(id);if(id===2)return new Uint8Array(50);return child;},redrawGump:()=>put(child,4,1,2)};
  refreshNativeMetaSprite(object,g,h);assert.deepEqual(visited,[1,2]);put(child,4,1,2);assert.throws(()=>refreshNativeMetaSprite(object,g,h),/순환/u);
  assert.throws(()=>refreshNativeMetaSprite(object,g,{bounds:h.bounds}),/dirty/u);
+ // 원문은 1배에서도 현재 메타 TYPE을 읽고 일반 Sprite에서는 읽지 않는다.
+ const unavailable={...g,challenge:{get battleType(){throw new Error('현재 TYPE 반납');}}};put(child,4,0,2);assert.throws(()=>refreshNativeMetaSprite(object,unavailable,h),/현재 TYPE 반납/u);assert.doesNotThrow(()=>refreshNativeSprite(object,unavailable,h));
 });
