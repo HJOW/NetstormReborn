@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(battle_option_probe LANGUAGES CXX)
+add_executable(battle-option-probe probe.cpp "${REPO}/cpppj/src/o/RawBattleOptionMutation.cpp" "${REPO}/cpppj/src/o/RawBattleOptionText.cpp")
+target_include_directories(battle-option-probe PRIVATE "${REPO}/cpppj/src")
+target_compile_features(battle-option-probe PRIVATE cxx_std_20)
+if(MSVC)
+ target_compile_options(battle-option-probe PRIVATE /utf-8)
+endif()

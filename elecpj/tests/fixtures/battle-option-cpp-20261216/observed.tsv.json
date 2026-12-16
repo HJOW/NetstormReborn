@@ -1,0 +1,16 @@
+{
+  "kind": "독립 cpppj 전투 옵션 선택 및 금지 목록 관측; 게임 창과 LAN 장면 아님",
+  "host": "HJOW-ATHLON",
+  "compiler": "MSVC 19.52.37032.0 /utf-8",
+  "observations": 144,
+  "sha256": "f7d1ffc0253cac8d1eaf75448ff22f9ad73f0e06a7407a3ef1f34a29082c801f",
+  "executableSha256": "85de6908b68a8606be7201f22733ff0873058ae6077a525e2999135e52b3fe07",
+  "sources": {
+    "cpppj/src/o/RawBattleOptionMutation.cpp": "d927f02fc5d075fa66bd903bccca79d8b0ff7d628b0d5c7163f27abd591bc76d",
+    "cpppj/src/o/RawBattleOptionText.cpp": "5cc20442ad0662d7df19a2bef463c14955b886094597af06696b9a01add9a8c4",
+    "extracted/e243x-battle-option-draft/probe.cpp": "e5fcd4ef3daa643a31563525e6da44065da948f09a0001f79c5dd850293a53fc",
+    "extracted/e243x-battle-option-draft/CMakeLists.txt": "5119394330ba0cd36d62c5007062277099b327019554a741fff2be2fcfaa03e4"
+  },
+  "preservedProbeSha256": "1af60a4aa51e5e74653fdad06def55b571fb1ad537c19133a0125a4572b1d5b4",
+  "preservedProbeNote": "재현 probe에 한국어 설명 주석만 추가했으며 관측 동작은 바꾸지 않았다."
+}
