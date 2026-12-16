@@ -24,6 +24,8 @@ export class ClientNsHud {
     constructor(app, root, ui, input) {
         if (!app || !root || !ui || typeof input?.handle !== 'function' || typeof input.metamapLayout !== 'function') throw new TypeError('NSInfo HUD의 실제 입력·메타 장치 필요');
         const parts = ui.borrowNsInfoParts(), stones = parts.stones, ns = app._clientNsInfo, storage = app._surfaceStorage;
+        // 실제 공유 ScrollingText 사건 전역을 원본 Client 초기값으로 설정한다.
+        Object.assign(parts.titleState, {cursorEvent: 0x0200003b, leftTagEvent: 0x02000025, rightTagEvent: 0x02000026});
         const read = address => readClientNsInfo(app, parts.buttonState, parts.titleState, address);
         const buttonOutput = new ClientPlayerButtonOutput(root, parts.background, app._gameAssets, storage, app._clientPaletteScreen, read);
         const glyphs = new GumpGlyphColorState();

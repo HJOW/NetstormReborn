@@ -14,6 +14,7 @@ test('NSInfo HUD 조립은 실제 자식 생성·버튼 출력·수명 정리를
  try{
   app._createCampaignProductionHud(production);const root=app._clientGump,count=root.createState().count,calls=[];
   owner=new ClientNsHud(app,root,production.ui,{handle:(...args)=>(calls.push(args),0),metamapLayout:()=>{throw new Error('선택되지 않은 메타 배치');}});
+  const events=production.ui.borrowNsInfoParts().titleState; assert.equal(events.cursorEvent,0x0200003b); assert.equal(events.leftTagEvent,0x02000025); assert.equal(events.rightTagEvent,0x02000026);
   const token=owner.create(),info=root.node(token),player=root.node(info.players[0]),button=player.button;
   assert.equal(app._clientNsInfo.current,token);assert.equal(root.createState().count,count+130);
   root.handle(button,0x0200003d,1,2);assert.deepEqual(calls[0],['button',button,0x0200003d,1,2]);
