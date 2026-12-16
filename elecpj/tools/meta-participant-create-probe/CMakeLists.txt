@@ -1,0 +1,10 @@
+# 실제 참가자 생성기를 제품 라이브러리에 연결한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormMetaParticipantCreateProbe LANGUAGES CXX)
+add_executable(meta-participant-create-probe probe.cpp)
+target_include_directories(meta-participant-create-probe PRIVATE "${REPO}/cpppj/src")
+target_compile_features(meta-participant-create-probe PRIVATE cxx_std_20)
+target_compile_options(meta-participant-create-probe PRIVATE /utf-8)
+target_link_directories(meta-participant-create-probe PRIVATE "${REPO}/cpppj/build/lib/Release")
+target_link_libraries(meta-participant-create-probe PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET meta-participant-create-probe POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:meta-participant-create-probe>/NetstormSmacker.dll")
