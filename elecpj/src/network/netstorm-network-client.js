@@ -1,6 +1,7 @@
 // 자연 Netstorm Client의 실제 장기 객체와 보호 MessagePort/메타 전송을 한 세대에 묶는다.
 import {ClientLanConnectionGlobals} from './client-lan-connection-globals.js';
 import {ClientLanNsInfoGlobals} from './client-lan-ns-info-globals.js';
+import {refreshClientNsInfo} from '../editor/client-ns-info-refresh.js';
 import {ProductLanRecoveryOwner} from './product-lan-recovery.js'; // CPP Client의 LanRecovery owner 지연 생성·반납·진단을 제품 Client에 둔다. (2026-12-09 WB04-E1868)
 import {deleteClientSavedState} from '../editor/client-saved-state-delete.js'; // 결과별·Reset All 삭제의 Native/기록 파일 거래를 제품 Client에 둔다. (2026-12-09 WB04-E1870)
 import {ClientPacketRecord} from './client-packet-record.js';
@@ -104,7 +105,7 @@ export class NetstormNetworkClient {
     multiplayerWindow() { this.#live();return this.#multiplayer??=makeNetstormMultiplayerWindow(this.#app); }
     // 한 동기 저장 호출의 순수 조회기를 같은 현재 저장소/보조 전역에서 만들며 World와 loaded를 요구하지 않는다.
     // 현재 메타 UI의 실제 NSInfo 갱신만 실행한다. 다른 모드에 임시 성공 장치를 만들지 않는다.
-    refreshNativePacketInfo() { this.#live();if(typeof this.#ui?.refreshInfo!=='function')throw new Error('메타 수신의 현재 NSInfo UI 없음');return this.#ui.refreshInfo(); }
+    refreshNativePacketInfo() { this.#live();if(typeof this.#ui?.refreshInfo==='function')return this.#ui.refreshInfo();return refreshClientNsInfo(this.#app); }
     // 메타가 소유한 재생성 또는 현재 전투의 실제 Uber HUD를 같은 Client Gump 위에서 다시 만든다.
     recreateNativePacketHud() { this.#live();if(typeof this.#ui?.recreateHud==='function')return this.#ui.recreateHud();const hud=this.#app._campaignProduction?.hud;if(!hud)throw new Error('67h 현재 HUD 재생성 UI 없음');return hud.recreateForState(); }
     createFortSaveVirtual() { this.#live();const storage=this.#context.storage;return new NativeFortSaveVirtual(storage,storage.gameAux); }
@@ -257,7 +258,7 @@ export class NetstormNetworkClient {
     }
     // 현재 UI/87BYTE 옵션과 실제 보호 포트가 준비된 뒤 같은 메타 Source를 한 번만 공개한다.
     ensureMeta(ui) {
-        this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options};
+        this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options,refreshInfo:ui?.refreshInfo??(()=>refreshClientNsInfo(this.#app))}; // 별도 제공자가 없으면 같은 Client의 실제 HUD를 사용한다.
         this.#opening=(async()=>{const channel=await this.ensureChannel();this.#live();loadClientRootServerList(this.#client,this.#host);const runtime=new MetaConnectionRuntime(this.#client,channel,this.#host,this.#ui);this.#runtime=runtime;this.#context.connections.packetSources().publishMeta(runtime);return runtime;})();const pending=this.#opening;pending.then(()=>{if(this.#opening===pending)this.#opening=null;},()=>{if(this.#opening===pending)this.#opening=null;});return pending;
     }
     // 실제 현재 메타 소유자가 없으면 생성하거나 송신 성공을 합성하지 않는다.
