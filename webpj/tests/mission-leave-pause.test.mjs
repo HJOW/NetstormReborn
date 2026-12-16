@@ -41,3 +41,16 @@ test('미션 떠나기: 떠날 미션이 없으면 false 이고 아무 정리도
     app._campaignWorld = null; app._clientGuide = { current: () => null, close: () => calls.push('guide.close') };
     assert.equal(Netstorm.prototype._leaveCampaignMission.call(app), false); assert.deepEqual(calls, []); assert.equal(gate.scriptPaused, 1);
 });
+
+// World 정리가 성공했을 때만 게임 중 표시를 해제하고 다른 상태와 필드는 유지한다.
+test('미션 떠나기: 정리 뒤 게임 중 단계만 해제한다', () => {
+    for (const [initial, expected] of [[14, 0], [29, 29]]) { // 다른 연결 상태는 미션 퇴장이 임의로 바꾸지 않는다.
+        const { app } = makeApp({ scriptPaused: 0 }), phase = Uint32Array.of(initial, 123);
+        app._clientLocal = { state: () => ({ phase }) };
+        assert.equal(Netstorm.prototype._leaveCampaignMission.call(app), true);
+        assert.deepEqual([...phase], [expected, 123]);
+    }
+    const { app } = makeApp({ scriptPaused: 0 }), phase = Uint32Array.of(14, 123);
+    app._clientLocal = { state: () => ({ phase }) }; app._releaseCampaignWorld = () => { throw new Error('정리 실패'); };
+    assert.throws(() => Netstorm.prototype._leaveCampaignMission.call(app), /정리 실패/u); assert.deepEqual([...phase], [14, 123]);
+});

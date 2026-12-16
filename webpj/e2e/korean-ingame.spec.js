@@ -84,7 +84,7 @@ test('한국어 미션 화면: ESC 막대·Game/View/Options 항목과 정지 �
   test.setTimeout(180000);
   const errors = []; page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } })));
-  await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/debug.html?lang=ko&aspect=4:3');
+  await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?lang=ko&aspect=4:3');
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, '캠페인'); await clickLabel(page, '자유를 위한 투쟁');
@@ -131,8 +131,19 @@ test('한국어 미션 화면: ESC 막대·Game/View/Options 항목과 정지 �
   token = await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().token());
   leaveGame = await clickRow(page, token, 0);
   await clickRow(page, leaveGame, (await labelsOf(page, leaveGame)).indexOf('미션 나가기'));
+  // 이탈 뒤에도 프레임이 계속 돌며 같은 오류를 반복하지 않는지 원래 오류 객체를 보관한다.
+  await page.evaluate(() => { const app = window.netstorm, report = app._reportFrameError.bind(app), leave = app._leaveCampaignMission.bind(app); window.leaveFrameErrors = []; window.leaveStates = []; app._reportFrameError = (error, now) => { if (window.leaveFrameErrors.length < 2) window.leaveFrameErrors.push(error?.stack ?? String(error)); return report(error, now); }; app._leaveCampaignMission = () => { const state = app._clientLocal.state(); window.leaveStates.push(['before', state.old[0], state.phase[0], state.immediate[0], state.current[0], state.next[0]]); const result = leave(); window.leaveStates.push(['after', state.old[0], state.phase[0], state.immediate[0], state.current[0], state.next[0]]); return result; }; });
   await clickLabel(page, '메인 메뉴');
   await page.waitForFunction(() => !window.netstorm._campaignWorld && window.netstorm.state === 'mainMenu');
+  await page.waitForTimeout(2000);
+  const leaveObservation = await page.evaluate(() => ({ errors: window.leaveFrameErrors, states: window.leaveStates }));
+  expect(leaveObservation.errors, JSON.stringify(leaveObservation.states)).toEqual([]);
+  expect(leaveObservation.states[0][2]).toBe(14); expect(leaveObservation.states[1][2]).toBe(0);
+  expect(leaveObservation.states[1].slice(3)).toEqual(leaveObservation.states[0].slice(3));
+  await clickLabel(page, '캠페인');
+  expect(await page.evaluate(() => Boolean(window.netstorm._mainMenu.controlPoint('자유를 위한 투쟁')))).toBe(true);
+  await clickLabel(page, '자유를 위한 투쟁'); await clickLabel(page, mission);
+  await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 50000 });
   expect(errors).toEqual([]);
 });
 

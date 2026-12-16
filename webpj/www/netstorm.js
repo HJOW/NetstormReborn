@@ -3906,6 +3906,9 @@ export class Netstorm {
         const gate = this._clientGuide?.current()?.runtime.gate;
         if (gate?.scriptPaused) { this._gameClock?.popGamePause(); gate.scriptPaused = 0; }
         this._closeCampaignPopups(); this._clientGuide?.close(); this._releaseCampaignWorld();
+        // 単独ミッションを直接返却した後は、既に存在しない World のゲーム中状態を残さない。
+        const phase = this._clientLocal?.state().phase;
+        if (phase?.[0] === 14) phase[0] = 0;
         this._mainMenu?.setDialog(null); this._ensureSurface(); if (this._mainMenu) this._mainMenu.dirty = true; this._displayDirty = true; this._applyCursor(); return true;
     }
 
