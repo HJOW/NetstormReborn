@@ -24,6 +24,8 @@ export class ClientPlayerMenu {
     }
     // 대상 subscriber의 현재 Player 정보를 하위 메뉴로 작성해 토큰을 돌려준다.
     open(subscriber) { return this.#menu.open(subscriber); }
+    // 자기 참가자 메뉴와 같은 현재 Player 메뉴의 정보 명령을 조회한다.
+    viewInfoCommand() { return this.#menu.state.viewInfo >>> 0; }
     // 원본 정적 asksend 토큰은 같은 메뉴의 현재 문자열로 조회한다.
     textParameter(token) { return this.#menu.textParameter(token); }
     // 명령 인자 token 이 두 정적 asksend 토큰 중 하나이면 현재 문자열을, 아니면 undefined 를 돌려준다. 문자열 고리 토큰과 섞인 명령 인자를 가를 때 쓴다.

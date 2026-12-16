@@ -71,7 +71,7 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
         // 원본(005c78d0)·cpppj RawMenuControls 는 메뉴 비활성 글자(하위 메뉴 `›` 포함)와 그림자 색을 같은 어두운 갈색 이름 색 (47,24,17) 로 둔다. 회색(basic[8])을 쓰면 비활성 `›` 가 석판 배경에 묻혀 보이지 않았다. (2026-11-21 WB04-E1136)
         foreground: screen.colors().basic[7], disabled: dimColor.index, shadow: dimColor.index,
         sound: devices.sound, command: devices.command, invalidate: devices.invalidate });
-    let about = null, priestOpen = null, factoryOpen = null, playerOpen = null, playerStatic = null, objectOpen = null, knowledge = null, bound = false, closed = false;
+    let about = null, priestOpen = null, factoryOpen = null, playerOpen = null, playerViewInfo = null, playerStatic = null, objectOpen = null, knowledge = null, bound = false, closed = false;
     // 같은 공유 작성기·Chat을 유지하며 현재 실제 World 전용 어댑터를 한 번 연결한다.
     function bindWorld(session, worldDevices = devices.objectMenu, knowledgeDevices = devices.knowledge) {
         if (closed || bound) throw new Error('공유 생산 메뉴의 World 연결 수명 오류');
@@ -80,7 +80,7 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
         if (worldDevices) {
             const current = worldDevices, player = new ClientPlayerMenu(session, current.identity, menu, current.player);
             const objects = new ClientObjectMenu(session, current.identity, player, menu, data, { translate: devices.translate, helpWord: devices.helpWord, staticText: current.staticText });
-            const carrier = new ClientCarrierMenu(session, menu, objects, devices.translate); playerOpen = (subscriber) => player.open(subscriber);
+            const carrier = new ClientCarrierMenu(session, menu, objects, devices.translate); playerOpen = (subscriber) => player.open(subscriber); playerViewInfo = () => player.viewInfoCommand();
             playerStatic = (token) => player.staticText(token);
             const priest = new ClientPriestMenu(session, menu, { translate: devices.translate, baseMenu: (sid) => carrier.open(sid), tell: current.tell });
             const summary = new ClientObjectMenuInfo(session, game, current.identity, menu, data, { translate: devices.translate, ownerName: devices.ownerName });
@@ -117,7 +117,10 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
     // 우클릭 빠른 도움말 팝업(원본 BaseHelp: 세로 메뉴 시작→제목→Help 항목→현재 루트에 부착)을 같은 메뉴 작성기로 만드는 장치이다. (2026-11-22 WB04-E1236)
     const helpMenu = { begin: (flags) => menu.beginVertical(flags), title: (value) => menu.title(value), entry: (value, command, topic) => menu.entry(value, command, topic, true, true, false), attach: (x, y, parent) => menu.attach({ x, y }, parent) };
     // NSInfo는 공유 메뉴와 같은 현재 글자·배경 장치만 메뉴 수명 동안 빌린다.
-    const nsInfoParts = Object.freeze({ scrolling: title, text, buffers, scroll, background, menu, stones: scroll.stones(), buttonState, titleState });
+    const nsInfoParts = Object.freeze({ scrolling: title, text, buffers, scroll, background, menu, stones: scroll.stones(), buttonState, titleState,
+        // World 연결 전과 메뉴 반납 뒤에는 현재 Player 메뉴를 대신 만들지 않는다.
+        playerMenu: (subscriber) => { if (closed || !playerOpen) throw new Error('NSInfo의 현재 Player 메뉴 미연결'); return playerOpen(subscriber); },
+        playerViewInfo: () => { if (closed || !playerViewInfo) throw new Error('NSInfo의 현재 Player 명령 미연결'); return playerViewInfo(); } });
     // 현재 메뉴가 열려 있을 때 같은 장치 묶음을 반환하고 종료 뒤 새 대여를 거부한다.
     function borrowNsInfoParts() { if (closed) throw new Error('반납된 공유 메뉴의 NSInfo 장치'); return nsInfoParts; }
     return { borrowNsInfoParts, helpMenu, gameMenu, get knowledge() { return knowledge; }, warnings, chat, bindWorld, worldBound: () => bound,
@@ -133,7 +136,7 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
         close: () => { if (closed) return; closed = true; chat?.close(); chatFormat?.close(); sendMoney?.close(); warnings?.close(); gameMenu?.close(); menu.close(); scroll.close();
             // 공유 조각만 남기고 이전 미션의 장치/색표 연결은 놓는다. 늦은 중복 close가 새 미션 장치를 지우지 않게 한다.
             if (textOwner.devices === devices) { textOwner.devices = null; textOwner.colors = null; }
-            about = priestOpen = factoryOpen = playerOpen = playerStatic = objectOpen = knowledge = null; bound = false; } };
+            about = priestOpen = factoryOpen = playerOpen = playerViewInfo = playerStatic = objectOpen = knowledge = null; bound = false; } };
 }
 
 // 기존 실제 Session 호출자는 같은 공유 생성과 World 연결을 연속 실행한다.

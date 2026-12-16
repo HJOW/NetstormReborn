@@ -736,11 +736,15 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
             assert.throws(() => sharedMenu.open(aboutItem, { x: 750, y: 420 }), /현재 World 미연결/);
             const sharedChat = sharedMenu.chat, chatToken = sharedChat.create(), chatNode = sharedRoot.node(chatToken), consoleNode = sharedRoot.node(chatNode.console);
             const blinkAt = consoleNode.blinkAt; assert.equal(blinkAt, 9.7); assert.equal(sharedHostReads, 0);
-            sharedNow = 9.225; sharedReady = true; assert.equal(sharedMenu.bindWorld(session), true);
+            const nsParts=sharedMenu.borrowNsInfoParts();assert.throws(()=>nsParts.playerViewInfo(),/Player 명령 미연결/u);assert.throws(()=>nsParts.playerMenu(subscriber),/Player 메뉴 미연결/u);
+            // 같은 실제 Session·World의 Player 메뉴와 명령을 공유 NSInfo 대여물에서 읽는다.
+            const nsWorld={identity,world:app._campaignWorld,staticText:value=>app._clientChatWindows.store(value),tell:()=>{},player:{translate:value=>app._resources.translate(value),assertion:()=>{},parseAddress:()=>0,reliability:()=>100,ignored:()=>false,whispered:()=>false},open:{altar:()=>0,delegate:()=>0,project:()=>[0,0],content:()=>0,range:()=>0,screenWidth:()=>screen.width}};
+            sharedNow = 9.225; sharedReady = true; assert.equal(sharedMenu.bindWorld(session,nsWorld), true);
             assert.equal(sharedMenu.worldBound(), true); assert.ok(sharedMenu.knowledge); assert.equal(sharedMenu.chat, sharedChat);
+            assert.equal(nsParts.playerViewInfo(),playerMenu.viewInfoCommand());const nsPlayerToken=nsParts.playerMenu(subscriber);assert.ok(sharedRoot.node(nsPlayerToken));nsParts.menu.attachObjectToken(nsPlayerToken,0,40,50,nsParts.menu.root(),0);
             assert.equal(sharedRoot.node(chatToken), chatNode); assert.equal(sharedRoot.node(chatNode.console), consoleNode); assert.equal(consoleNode.blinkAt, blinkAt);
             assert.equal(sharedHostReads, 0); assert.throws(() => sharedMenu.bindWorld(session), /연결 수명 오류/);
-            sharedMenu.close(); assert.equal(sharedGlobals.window.current, 0); assert.equal(sharedMenu.knowledge, null);
+            sharedMenu.close(); assert.equal(sharedGlobals.window.current, 0); assert.equal(sharedMenu.knowledge, null);assert.throws(()=>nsParts.playerViewInfo(),/Player 명령 미연결/u);assert.throws(()=>nsParts.playerMenu(subscriber),/Player 메뉴 미연결/u);
             assert.throws(() => sharedMenu.bindWorld(session), /연결 수명 오류/); sharedMenu.close();
         } finally { sharedMenu.close(); sharedRoot.dispose(); }
         // 사제 건설 명령의 packed TYPE/SID는 현재 Session 커서의 실제 미리보기를 만든다.

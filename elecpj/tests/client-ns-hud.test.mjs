@@ -53,6 +53,19 @@ test('NSInfo HUD 루트는 실제 자기 참가자 메뉴를 연다',t=>{
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });
 
+// 명령과 Player 메뉴 기본 경로는 빌린 공유 UI의 현재 함수를 사용한다.
+test('NSInfo 루트 메뉴 기본 장치는 공유 Player 메뉴와 명령을 조회한다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();app._clientChallenge=new ClientChallengeGlobals();app._clientChallenge.prepare(()=>{});
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;let owner;
+ try{app._createCampaignProductionHud(production);const root=app._clientGump,original=production.ui.borrowNsInfoParts(),menu=original.menu,calls=[];let command=0x0200009b;
+  const parts={...original,playerViewInfo:()=>{calls.push(['command',command]);return command;},playerMenu:subscriber=>{calls.push(['player',subscriber]);return 11;}};
+  const ui={borrowNsInfoParts:()=>parts},attach=menu.attachObject.bind(menu);menu.attachObject=(object,x,y)=>{calls.push(['self',object,x,y]);return attach(object,x,y);};menu.attachObjectToken=(...args)=>calls.push(['other',...args]);
+  const devices=createClientNsHudRootMenu(app,ui,{baseHandle:()=>0});owner=new ClientNsHud(app,root,ui,{devices});const token=owner.create(),record=app._clientChallenge.participant(3);record[0x64]=1;new DataView(record.buffer,record.byteOffset,record.byteLength).setUint32(4,7,true);record[0x26]=65;app._clientNsInfo.rosterOrder[2]=3;app._clientSubscriber.mySubscriber().value=7;app._input.pointer.x=0;app._input.pointer.y=0;
+  assert.equal(root.handle(token,0x02000025,0,2),1);assert.deepEqual(calls.slice(0,2),[['command',command],['self',0,0,0]]);command=0x02000042;app._clientSubscriber.mySubscriber().value=9;
+  assert.equal(root.handle(token,0x02000025,0,2),1);assert.deepEqual(calls.slice(2),[['player',7],['other',11,0,0,0,menu.root(),0]]);
+ }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
+});
+
 // 실제 생성된 루트 입력을 같은 Client 등록표의 분배기에 전달한다.
 test('NSInfo HUD는 종류별 장치가 있으면 실제 파생 입력으로 분배한다',t=>{
  const {app}=netstormEditorClientScene(t); app._ensureClientChatInitialized(); app._clientNsInfo=new ClientLanNsInfoGlobals();

@@ -14,12 +14,13 @@ test('NSInfo는 실제 생산 메뉴의 글자와 스크롤을 빌리고 종료 
  try {
   app._createCampaignProductionHud(production);const root=app._clientGump,ui=production.ui,parts=ui.borrowNsInfoParts();
   assert.strictEqual(parts,ui.borrowNsInfoParts());assert.ok(Object.isFrozen(parts));
+  assert.throws(()=>parts.playerMenu(7),/Player 메뉴 미연결/u);assert.throws(()=>parts.playerViewInfo(),/Player 명령 미연결/u);
   assert.strictEqual(parts.stones,parts.scroll.stones());assert.equal(parts.buttonState.clickEvent,0x0200002c);assert.equal(parts.titleState.changeEvent,0x02000036);
   const token=parts.scrolling.allocate();parts.scrolling.construct(token,40,40,0,0);parts.scrolling.setWrap(token,0);
   assert.equal(parts.buffers.binding(root.node(token).buffer).state.noWrap,1);parts.scrolling.setWrap(token,1);
   assert.equal(parts.buffers.binding(root.node(token).buffer).state.noWrap,0);root.remove(token);assert.equal(root.node(token),null);
   const text=parts.text.allocate();parts.text.construct(text,0,0,0,0);root.remove(text);assert.equal(root.node(text),null);
-  ui.close();assert.throws(()=>ui.borrowNsInfoParts(),/반납된 공유 메뉴/u);
+  ui.close();assert.throws(()=>ui.borrowNsInfoParts(),/반납된 공유 메뉴/u);assert.throws(()=>parts.playerMenu(7),/Player 메뉴 미연결/u);assert.throws(()=>parts.playerViewInfo(),/Player 명령 미연결/u);
  } finally {production.ui?.close();production.hud?.close();app._campaignProduction=null;}
 });
 
