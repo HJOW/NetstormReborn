@@ -51,5 +51,5 @@ export function layoutNativeMetaPlayerInfo(token,globals,h){
  }
  call(h,'attach',panel.button,0,0,0,0);call(h,'requestTop',panel.text);call(h,'fitContent',panel.text);const textWidth=panel.baseWidth-call(h,'node',panel.button).baseWidth-2;width(h,panel.text,textWidth);
  call(h,'attach',panel.text,Math.fround(call(h,'node',panel.button).baseWidth+2),0,0,0);call(h,'attach',panel.start,Math.fround((panel.baseWidth-call(h,'node',panel.start).baseWidth)*0.5),Math.fround(call(h,'node',panel.text).baseHeight+2),0,0);
- call(h,'attach',panel.master,0,Math.fround(call(h,'node',panel.text).baseHeight+2),0,0);const panelHeight=extraHeight+call(h,'node',panel.text).baseHeight+2;panel.baseHeight=Math.fround(panelHeight);panel.height=Math.fround(panelHeight*panel.scale);
+ call(h,'attach',panel.master,0,Math.fround(call(h,'node',panel.text).baseHeight+2),0,0);const panelHeight=extraHeight+call(h,'node',panel.text).baseHeight+2;const base=call(h,'node',token);base.baseHeight=Math.fround(panelHeight);base.height=Math.fround(panelHeight*base.scale);
 }
