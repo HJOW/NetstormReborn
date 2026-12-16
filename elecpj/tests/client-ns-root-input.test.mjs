@@ -12,12 +12,12 @@ test('실제 정렬 CS의 메뉴·중심 이동·추방은 현재 장치와 원�
 
 // 좌표·World·네트워크 소유자는 생성 시 복사하지 않고 선택된 입력에서 다시 읽는다.
 test('NSInfo 루트 장치는 현재 Client와 HUD 효과를 지연 조회한다',t=>{
- const {app}=netstormEditorClientScene(t),events=[],hud={baseHandle:(...args)=>(events.push(['base',...args]),7),sound:(...args)=>events.push(['sound',...args])};
+ const {app}=netstormEditorClientScene(t),events=[],hud={baseHandle:(...args)=>(events.push(['base',...args]),7)};app._clientSoundPlayer.playByName=(...args)=>events.push(['sound',...args]);
  let owner={id:1};const unregister=app.platform.extensions.register('network.client',current=>{assert.equal(current,app);return owner;});
  const devices=createClientNsRootDevices(app,hud,(...args)=>events.push(['menu',...args]));
  try{app._input.pointer.x=4;app._input.pointer.y=5;assert.deepEqual(devices.mouse(),{x:4,y:5});app._input.pointer.x=9;assert.equal(devices.mouse().x,9);
   assert.equal(devices.network(),owner);owner={id:2};assert.equal(devices.network(),owner);assert.throws(()=>devices.center(8),/World 중심/u);
-  app._campaignWorld={centerOnObject:sid=>events.push(['center',sid])};devices.center(8);devices.menu(3,{x:9,y:5});devices.sound('x');assert.equal(devices.base(1,2,3,4),7);
-  assert.deepEqual(events,[['center',8],['menu',3,{x:9,y:5}],['sound','x'],['base',1,2,3,4]]);
+  app._campaignWorld={centerOnObject:sid=>events.push(['center',sid])};devices.center(8);devices.menu(3,{x:9,y:5});devices.sound('chalKickedoff.wav',0,0,0,1,0);assert.equal(devices.base(1,2,3,4),7);
+  assert.deepEqual(events,[['center',8],['menu',3,{x:9,y:5}],['sound','chalKickedoff.wav',0,0,0,1,0],['base',1,2,3,4]]);
  }finally{app._campaignWorld=null;unregister();}
 });

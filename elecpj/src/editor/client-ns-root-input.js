@@ -4,7 +4,7 @@ import {readClientNsInfo} from './client-ns-info-read.js';
 // 현재 Client의 화면·World·네트워크와 HUD 기본 처리를 입력 시점에 빌린다.
 // menu는 같은 공유 메뉴에 참가자 메뉴를 여는 실제 호출자다.
 export function createClientNsRootDevices(app,hud,menu){
- if(!app||!hud||typeof hud.baseHandle!=='function'||typeof hud.sound!=='function'||typeof menu!=='function')throw new TypeError('NSInfo 루트의 실제 HUD 장치 필요');
+ if(!app||!hud||typeof hud.baseHandle!=='function'||typeof menu!=='function')throw new TypeError('NSInfo 루트의 실제 HUD 장치 필요');
  return {
   // 좌표는 클릭 당시의 현재 입력 상태를 사용한다.
   mouse:()=>({x:app._input.pointer.x|0,y:app._input.pointer.y|0}),
@@ -14,8 +14,10 @@ export function createClientNsRootDevices(app,hud,menu){
   center:sid=>{const world=app._campaignWorld;if(!world||typeof world.centerOnObject!=='function')throw new Error('NSInfo의 현재 World 중심 장치 미연결');return world.centerOnObject(sid);},
   // 연결 교체 후에도 실제 현재 네트워크 소유자를 조회한다.
   network:()=>app.platform.extensions.invoke('network.client',()=>{throw new Error('NSInfo의 현재 네트워크 Client 미연결');},app),
-  // 사운드와 처리하지 않은 입력은 같은 HUD 장치로 전달한다.
-  sound:(...args)=>hud.sound(...args),base:(...args)=>hud.baseHandle(...args),
+  // 원문 우선순위 등 여섯 음향 인자를 현재 음향 소유자에 그대로 전달한다.
+  sound:(...args)=>{const player=app._clientSoundPlayer;if(!player||typeof player.playByName!=='function')throw new Error('NSInfo의 현재 음향 장치 미연결');return player.playByName(...args);},
+  // 처리하지 않은 입력은 같은 HUD의 기본 처리에 전달한다.
+  base:(...args)=>hud.baseHandle(...args),
  };
 }
 
