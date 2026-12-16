@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2517 — Electron 정기 전체 회귀 완료.** 격리된 사용자 데이터와 로그를 지정해 기준 소스 `0241b5fb5`에서 3,716/3,716 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 다음은 EL-9-46 실제 NSInfo HUD·참가자 메뉴 결선이다. [근거](docs/elecpj-electron-regression-2517-20261216.md).
+
 **2026-12-16 E2516 — NSInfo 루트 현재 Client 장치.** 좌표·World·네트워크를 입력 시점에 조회하고 HUD 음향·기본 입력과 참가자 메뉴를 전달하는 장치를 준비했다. Node26·22 관련 각 4/4와 Electron lint·빌드·대응표·경계 통과. 제품 호출자·실제 참가자 메뉴 결선은 EL-9-46에 남으며 Electron 정기 회귀 차례다. [근거](docs/elecpj-ns-root-devices-2516-20261216.md).
 
 **2026-12-16 E2515 — 웹 Node26 정기 전체 회귀 완료.** 격리된 사용자 데이터와 로그를 지정해 기준 소스 `ee12e5b1c`에서 7,399/7,399 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 다음은 EL-9-46 실제 NSInfo HUD 결선이다. [근거](docs/webpj-node26-regression-2515-20261216.md).
@@ -217,7 +219,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2511 고정 소스, v26.13.0 | 3,713/3,713 | 1,469,380.3471ms·실패/취소/skip/todo0·종료0. `extracted/e2511-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2511-electron-user-data` 격리, 소스 `8f2a2702a` 고정. 비회귀 작업 3/3(E2512·E2514·E2516), 정기 회귀 차례. E2510 중단 회귀 재실행 완료. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2517 고정 소스, v26.13.0 | 3,716/3,716 | 1,428,103.4641ms·실패/취소/skip/todo0·종료0. `extracted/e2517-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2517-electron-user-data` 격리, 소스 `0241b5fb5` 고정. 비회귀 작업 0/3. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
 | 웹 Node26 E2515 정기, v26.13.0 | 7,399/7,399 | 178,906.7933ms·실패/취소/skip/todo0·종료0. `extracted/e2515-web26-full.log`·사용자 자료 격리, 소스 `ee12e5b1c` 고정. 비회귀 작업 1/4(E2516). 회귀 전용 단위는 다른 주기에서 제외. |
 | 웹 Node22 E2513 정기, v22.23.3 | 7,399/7,399 | 216,419.4067ms·실패/취소/skip/todo0·종료0. `extracted/e2513-web22-full.log`·사용자 자료 격리, 소스 `04251f555` 고정. 비회귀 작업 2/8(E2514·E2516). 회귀 전용 단위는 다른 주기에서도 제외. |
