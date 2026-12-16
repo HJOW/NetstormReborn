@@ -19,3 +19,15 @@ test('실제 빈 CS와 공유 UI에서 참가자·전투 메타 자식을 배치
   assert.throws(()=>meta.layout('invalid',token),/배치 종류/u);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });
+
+// 원문 생성기의 숫자 종류를 실제 가상 부착에서 메타 배치기로 전달한다.
+test('실제 PlayerInfo와 BattleInfo 부착은 숫자 종류로 메타 배치를 호출한다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();app._clientChallenge=new ClientChallengeGlobals();app._clientChallenge.prepare(()=>{});
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;let owner;
+ try{app._createCampaignProductionHud(production);const root=app._clientGump,parts=production.ui.borrowNsInfoParts(),meta=new ClientNsMetaLayout(app,root,parts),kinds=[];
+  owner=new ClientNsHud(app,root,production.ui,{handle:()=>0,metamapLayout:(kind,token)=>{kinds.push(kind);return meta.layout(kind,token);}});
+  const token=owner.create(),info=root.node(token);app._surfaceStorage.ownerMode.challenge=1;app._clientGameplay.player.playerKnown=1;
+  root.tree().push(info.players[0]);root.attach(info.players[0],0,0,info.background,0);root.tree().push(info.battle);root.attach(info.battle,0,0,info.background,0);
+  assert.deepEqual(kinds,[0,1]);assert.equal(parts.buffers.binding(root.node(root.node(info.players[0]).text).buffer).state.lineCount,1);assert.equal(root.node(info.battle).bytes[0],1);
+ }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
+});

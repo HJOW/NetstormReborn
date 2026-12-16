@@ -10,6 +10,7 @@ import {displayTextCodec} from '../../../webpj/www/assets/display-text.js';
 import {formatPlayerMenuText} from '../../../webpj/www/core/raw-player-menu.js';
 import {coreTechnologyWeight} from '../../../webpj/www/core/raw-player-notification.js';
 import {chatPrefixIcons} from '../../../webpj/www/core/raw-chat-manager-prefix.js';
+import {HudNsInfoChild} from '../../../webpj/www/ui/hud-ns-info-create.js';
 
 // 실제 현재 문자열의 원문 256BYTE 서식 범위를 유지한다.
 function limited(text,size){if(displayTextCodec.encode(text).length>=size)throw new RangeError('NSInfo 메타 실제 문자열 범위');return text;}
@@ -42,5 +43,5 @@ export class ClientNsMetaLayout {
   h.refreshRoster=token=>refreshNativeNsInfoRoster(token,globals,h);return h;
  }
  // 일반 부착의 메타 관문 뒤에 해당 실제 파생 배치만 호출한다.
- layout(kind,token){const globals=this.#globals(),h=this.#hooks(globals);if(kind==='root')return layoutNativeMetaNsInfo(token,globals,h);if(kind==='player')return layoutNativeMetaPlayerInfo(token,globals,h);if(kind==='battle')return layoutNativeMetaBattleInfo(token,h);throw new RangeError('NSInfo 메타 실제 배치 종류 오류');}
+ layout(kind,token){const globals=this.#globals(),h=this.#hooks(globals);if(kind==='root')return layoutNativeMetaNsInfo(token,globals,h);if(kind==='player'||kind===HudNsInfoChild.Player)return layoutNativeMetaPlayerInfo(token,globals,h);if(kind==='battle'||kind===HudNsInfoChild.Battle)return layoutNativeMetaBattleInfo(token,h);throw new RangeError('NSInfo 메타 실제 배치 종류 오류');}
 }
