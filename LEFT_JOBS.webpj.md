@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2526 — 웹 Node22 정기 전체 회귀 완료.** 격리된 사용자 데이터와 로그를 지정해 기준 소스 `bd02b8b76`에서 7,400/7,400 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 다음은 Electron 정기 전체 회귀다. [근거](docs/webpj-node22-regression-2526-20261216.md).
+
 **2026-12-16 E2525 — NSInfo 루트·참가자 메뉴 조립.** 실제 루트 행 입력에서 같은 Client의 자기 참가자 메뉴를 작성·부착했다. Node26·22 관련 각 9/9와 Electron lint·빌드·대응표·경계 통과. 명령·타인 메뉴는 시험 장치이며 제품 공장과 나머지 입력은 EL-9-46에 남는다. Electron·Node22 정기 회귀 차례다. [근거](docs/elecpj-ns-root-menu-2525-20261216.md).
 
 **2026-12-16 E2524 — NSInfo HUD 루트 입력 분배.** 실제 생성 루트에서 현재 정렬 CS·마우스 좌표와 기본 입력을 같은 장치에 전달했다. Node26·22 관련 각 7/7과 Electron lint·빌드·대응표·경계 통과. 메뉴는 시험 대역이며 제품 공장·PlayerInfo/BattleInfo 입력 결선은 EL-9-46에 남는다. [근거](docs/elecpj-ns-hud-root-input-2524-20261216.md).
@@ -238,7 +240,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | Electron 전체 E2522 고정 소스, v26.13.0 | 3,718/3,718 | 1,440,666.1865ms·실패/취소/skip/todo0·종료0. `extracted/e2522-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2522-electron-user-data` 격리, 소스 `5690688d7` 고정. 비회귀 작업 3/3(E2523·E2524·E2525), 정기 회귀 차례. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
 | 웹 Node26 E2521 정기, v26.13.0 | 7,400/7,400 | 177,353.4667ms·실패/취소/skip/todo0·종료0. `extracted/e2521-web26-full.log`·사용자 자료 격리, 소스 `a0252f9ab` 고정. 비회귀 작업 3/4(E2523·E2524·E2525). 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2513 정기, v22.23.3 | 7,399/7,399 | 216,419.4067ms·실패/취소/skip/todo0·종료0. `extracted/e2513-web22-full.log`·사용자 자료 격리, 소스 `04251f555` 고정. 비회귀 작업 8/8(E2514·E2516·E2518·E2519·E2520·E2523·E2524·E2525), 정기 회귀 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2526 정기, v22.23.3 | 7,400/7,400 | 214,441.7941ms·실패/취소/skip/todo0·종료0. `extracted/e2526-web22-full.log`·사용자 자료 격리, 소스 `bd02b8b76` 고정. 비회귀 작업 0/8. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
