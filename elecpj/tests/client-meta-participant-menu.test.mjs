@@ -21,7 +21,7 @@ test('실제 공유 메뉴에 자기 참가자 항목을 작성한다',t=>{
 test('타인 참가자 메뉴는 현재 값과 반환 토큰을 부착한다',t=>{
  const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;
  try{app._createCampaignProductionHud(production);const parts=production.ui.borrowNsInfoParts(),record=new Uint8Array(460),calls=[];put(record,4,7);put(record,0xb8,33);let subscriber=9;
-  const adapter=new ClientMetaParticipantMenu(parts,{participant:()=>record,subscriber:()=>subscriber,translate:text=>text,command:address=>address,playerMenu:id=>(calls.push(['player',id]),11),attachObject:(...args)=>calls.push(['attach',...args])});
+  parts.menu.attachObjectToken=(...args)=>calls.push(['attach',...args]);const adapter=new ClientMetaParticipantMenu(parts,{participant:()=>record,subscriber:()=>subscriber,translate:text=>text,command:address=>address,playerMenu:id=>(calls.push(['player',id]),11)});
   adapter.open(3,{x:4,y:5});assert.deepEqual(calls,[['player',7],['attach',11,33,4,5,parts.menu.root(),0]]);subscriber=7;parts.menu.attachObject=(...args)=>calls.push(['self',...args]);adapter.open(3,{x:6,y:8});assert.deepEqual(calls.at(-1),['self',33,6,8]);assert.throws(()=>adapter.open(3,{x:1.5,y:2}),/좌표/u);
  }finally{production.ui?.close();production.hud?.close();app._campaignProduction=null;}
 });

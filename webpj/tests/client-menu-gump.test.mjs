@@ -30,3 +30,10 @@ test('Client 메뉴 지연 Form: 생성 뒤 Ready가 된 현재 호스트로 실
  assert.deepEqual(s.calls,[['create',2],['owner',1001,node.id],['attach',1001,52,0]]);
  s.menu.close();s.root.lifetime().cleanup();assert.equal(s.root.node(token),null);assert.ok(s.calls.some(c=>c[0]==='destroy'&&c[1]===1001));s.root.dispose();
 });
+
+// 작성기에서 꺼낸 메뉴도 같은 실제 Form·가상 부착·공통 수명을 사용한다.
+test('Client 메뉴는 꺼낸 토큰을 현재 Form으로 객체에 부착한다',()=>{
+ const s=scene();const token=s.menu.beginVertical();assert.equal(s.menu.takeCurrent(),token);s.ready();s.menu.attachObjectToken(token,52,20,30,s.menu.root(),0);
+ const node=s.root.node(token);assert.equal(node.object,52);assert.equal(node.form,1001);assert.deepEqual(s.calls,[['create',2],['owner',1001,node.id],['attach',1001,52,0]]);
+ s.menu.close();s.root.lifetime().cleanup();assert.equal(s.root.node(token),null);assert.ok(s.calls.some(call=>call[0]==='destroy'&&call[1]===1001));s.root.dispose();
+});
