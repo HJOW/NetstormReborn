@@ -25,7 +25,8 @@ public sealed class ClientHostGameAiDeployConstructionTests
     /// <summary>일반 전투 State7 진입으로 제품 세션과 하네스 장치를 함께 돌려준다. 같은 하네스는 ClientHostGameDaisSessionEntryGameTests의 진입부를 따른다.</summary>
     private static (EditorTempRoot Temp, ClientHostGame Game, HostSession Battle, ClientSurfaceGlobals Surface) PrepareGeneralBattleSession()
     {
-        var temp = new EditorTempRoot();
+        // DN-ISO-1a에서 격리를 추가했다. 실제 사용자 폴더 대신 임시 폴더에 !state.dat를 쓰게 한다.
+        var temp = new EditorTempRoot(isolateUserData: true);
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
         const string fortName = "KQ98";

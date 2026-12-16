@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Netstorm.Client.Host;
 
 namespace Netstorm.Client.Tests;
 
@@ -20,8 +21,34 @@ internal sealed class EditorTempRoot : IDisposable
     /// <summary>쓰기 가능한 작업본 경로이며 만들지는 않는다.</summary>
     public string Work => Path.Combine(Root, "work");
 
+    /// <summary>이전에 설정된 격리 사용자 루트다. 격리를 쓰지 않으면 비어 있다.</summary>
+    private readonly string? _previousUserRoot;
+
+    /// <summary>이 임시 루트가 격리한 사용자 데이터 폴더다. 격리를 쓰지 않으면 비어 있다.</summary>
+    private readonly string _isolatedUserRoot = "";
+
+    /// <summary>이 임시 루트가 사용자 데이터 환경 변수를 격리하는지 여부다.</summary>
+    private readonly bool _isolatesUserData;
+
     /// <summary>루트 디렉터리를 만든다.</summary>
-    public EditorTempRoot() => Directory.CreateDirectory(Root);
+    /// <param name="isolateUserData">참이면 사용자 데이터 환경 변수를 이 임시 루트 아래로 격리한다. 실제 사용자 폴더 쓰기를 막는 검사 격리용이며 직렬 모음에서만 쓴다.</param>
+    /// <remarks>2026-12-16 DN-ISO-1a에서 추가했다. 실제 사용자 폴더에 !state.dat를 쓰던 세 하네스의 원인을 격리하기 위한 것이며 병렬 검사와 함께 쓰지 않는다.</remarks>
+    public EditorTempRoot(bool isolateUserData = false)
+    {
+        // 임시 루트를 먼저 만든다.
+        Directory.CreateDirectory(Root);
+        _isolatesUserData = isolateUserData;
+        if (!isolateUserData)
+        {
+            return;
+        }
+
+        // 같은 검사가 끝날 때까지 실제 사용자 폴더 대신 임시 폴더를 쓰게 한다.
+        _isolatedUserRoot = Path.Combine(Root, "user");
+        Directory.CreateDirectory(_isolatedUserRoot);
+        _previousUserRoot = Environment.GetEnvironmentVariable(UserDataRoot.OverrideVariable);
+        Environment.SetEnvironmentVariable(UserDataRoot.OverrideVariable, _isolatedUserRoot);
+    }
 
     /// <summary>원본 쪽에 검사용 파일을 만든다. 부모 폴더도 만든다.</summary>
     public string Seed(string relative, byte[] bytes)
@@ -41,14 +68,27 @@ internal sealed class EditorTempRoot : IDisposable
     /// <summary>접합은 대상을 지우지 않고 링크만 제거한 뒤 임시 루트 전체를 삭제한다.</summary>
     public void Dispose()
     {
-        string target = Path.GetFullPath(Root); string boundary = Path.GetFullPath(Parent) + Path.DirectorySeparatorChar;
-        if (!target.StartsWith(boundary, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("검사 디렉터리 경계 오류");
-        if (!Directory.Exists(target)) return;
-        // 접합은 먼저 링크로만 지운다.
-        foreach (string directory in Directory.EnumerateDirectories(target, "*", SearchOption.AllDirectories).ToArray())
-            if (Directory.Exists(directory) && (new DirectoryInfo(directory).Attributes & FileAttributes.ReparsePoint) != 0) Directory.Delete(directory);
-        // 읽기 전용으로 복사된 파일도 지울 수 있게 속성을 푼다.
-        foreach (string file in Directory.EnumerateFiles(target, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
-        Directory.Delete(target, true);
+        try
+        {
+            // 격리한 환경 변수를 먼저 되돌린다. 임시 폴더 삭제보다 먼저 해야 다음 검사가 영향을 받지 않는다.
+            if (_isolatesUserData)
+            {
+                Environment.SetEnvironmentVariable(UserDataRoot.OverrideVariable, _previousUserRoot);
+            }
+        }
+        finally
+        {
+            string target = Path.GetFullPath(Root); string boundary = Path.GetFullPath(Parent) + Path.DirectorySeparatorChar;
+            if (!target.StartsWith(boundary, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("검사 디렉터리 경계 오류");
+            if (Directory.Exists(target))
+            {
+                // 접합은 먼저 링크로만 지운다.
+                foreach (string directory in Directory.EnumerateDirectories(target, "*", SearchOption.AllDirectories).ToArray())
+                    if (Directory.Exists(directory) && (new DirectoryInfo(directory).Attributes & FileAttributes.ReparsePoint) != 0) Directory.Delete(directory);
+                // 읽기 전용으로 복사된 파일도 지울 수 있게 속성을 푼다.
+                foreach (string file in Directory.EnumerateFiles(target, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
+                Directory.Delete(target, true);
+            }
+        }
     }
 }
