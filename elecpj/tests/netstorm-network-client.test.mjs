@@ -478,3 +478,6 @@ test('메타 송신은 현재 Client Runtime에만 전달하고 조회로 생성
 
 // 메타 UI가 갱신을 별도로 제공하지 않아도 실제 Client HUD를 사용한다.
 test('메타 Runtime의 기본 NSInfo 갱신은 같은 현재 HUD를 사용한다',async t=>{const s=scene(t);try{const {refreshInfo,...ui}=s.ui;assert.equal(typeof refreshInfo,'function');await s.owner.ensureMeta(ui);const app=s.app,token=app._clientNsInfo.current,node=app._clientGump.node(token);assert.ok(app._campaignProduction?.ui&&node);node.flags&=~1;s.owner.refreshNativePacketInfo();assert.equal(node.flags&1,1);}finally{await s.finish();}});
+
+// 실제 메타 전송도 같은 26h 수신과 송신 관측을 장기 등록표에 설치한다.
+test('메타 Runtime은 26h 실제 배치 수신기를 설치한다',async t=>{const s=scene(t);try{const runtime=await s.owner.ensureMeta(s.ui),entry=runtime.dispatch.snapshotReceiver(0x26);assert.equal(entry.nativeEntry,0x004b45a0);assert.equal(typeof runtime.dispatch.registration(0x26).packetObserver,'function');const packet=Uint8Array.of(1,0x26,9,0,0,0,0,80,60);entry.invoke(0,null,packet);assert.equal(s.owner.client().challengeGlobals().geometryMode,0);}finally{await s.finish();}});
