@@ -645,6 +645,10 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         menus.attach({ x: 750, y: 420 }, menus.root()); gump.remove(priestRoot); menus.close(); scroll.close();
         assert.equal(bufferText.styleState().fragments.size, 0);
         // 같은 현재 Player와 동맹·사제 상태를 Client Player 하위 메뉴에 결합한다.
+        // 메타 제외 메뉴는 같은 Session·장기 전역의 현재 TYPE 별칭을 읽는다.
+        const aux=app._clientGameplay.gameAux(),originalPriest=aux.priestType;assert.equal(session.metaMenuType(0x5412d0),originalPriest);aux.priestType=17;assert.equal(session.metaMenuType(0x5412d0),17);aux.priestType=originalPriest;
+        assert.equal(session.metaMenuType(0x54126c),aux.templeProductType);assert.equal(session.metaMenuType(0x5411e8),aux.worldDecorationTypes[0]);assert.equal(session.metaMenuType(0x5411ec),aux.worldDecorationTypes[2]);
+        assert.equal(session.metaMenuType(0x5411f0),app._clientGameplay.terrainBitmaps().fringeType);assert.equal(session.metaMenuType(0x5411a8),84);assert.equal(session.metaMenuType(0x541240),aux.geyserType);assert.equal(session.metaMenuType(0x54123c),aux.edgeFarmType);assert.equal(session.metaMenuType(0x541280),aux.windFlyerType);assert.equal(session.metaMenuType(0x541298),aux.rainFlyerType);assert.equal(session.metaMenuType(0x5412b0),aux.growingRainBlockerType);assert.equal(session.metaMenuType(0x54117c),aux.sunFlyerType);assert.equal(session.metaMenuType(0x541214),aux.sunBalloonType);assert.equal(session.metaMenuType(0x54128c),aux.windBalloonType);assert.equal(session.metaMenuType(0x5412a0),aux.rainBalloonType);assert.equal(session.metaMenuType(0x5412f8),168);assert.throws(()=>session.metaMenuType(0),/TYPE 주소 범위/u);
         const identity = new RawPlayerIdentity(app._clientPlayers.records(), new Uint8Array(0), app._clientChatRecords, {
             localOwner: () => app._clientGameplay.player.battleOwner, subscriber: () => app._clientSubscriber.mySubscriber().value,
             address: () => app._clientGameplay.localAddress().value, name: () => { const bytes = app._clientSubscriber.handle(), end = bytes.indexOf(0); return String.fromCharCode(...bytes.subarray(0, end)); },

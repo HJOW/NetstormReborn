@@ -161,6 +161,18 @@ export class RawCampaignSession {
     playerRecords() { return this.#live().players; }
     // 원문 고정 TYPE 주소의 현재 매핑을 공통 상태/생산 소비자에 빌린다. 잘못된 주소와 반납한 Session은 거절한다.
     stateType(address) { const types = this.#live().tutorialTypes, key = address >>> 0; if (!types.has(key)) throw new RangeError('Session의 현재 TYPE 주소 범위'); return types.get(key); }
+    // 메타 제외 메뉴의 TYPE 별칭을 현재 Session과 장기 전역에서 사용 시점에 읽는다.
+    metaMenuType(address) {
+        const owner=this.#live(),game=owner.gameplayGlobals,aux=game.gameAux();
+        switch(address>>>0){
+        case 0x5412d0:return owner.priestState.movement.priest;case 0x54126c:return owner.templeProduct;
+        case 0x5411e8:return aux.worldDecorationTypes[0];case 0x5411ec:return aux.worldDecorationTypes[2];case 0x5411f0:return game.terrainBitmaps().fringeType;
+        case 0x5411a8:return owner.state.geyserMinedState.emptyGeyserType;case 0x541240:return aux.geyserType;case 0x54123c:return aux.edgeFarmType;
+        case 0x541280:return owner.windFlyerType;case 0x541298:return owner.rainFlyerType;case 0x5412b0:return aux.growingRainBlockerType;case 0x54117c:return owner.sunFlyerType;
+        case 0x541214:return aux.sunBalloonType;case 0x54128c:return aux.windBalloonType;case 0x5412a0:return aux.rainBalloonType;case 0x5412f8:return owner.state.carrierPickupState.silentType;
+        default:throw new RangeError('메타 제외 메뉴의 현재 TYPE 주소 범위');
+        }
+    }
     // 덤프와 실제 미션이 같은 SP 저장소를 조회한다. 조회만으로 초기화하지 않는다. (2026-11-19 WB04-E867)
     spStorage() { return this.#live().sp; }
     // 덤프가 다른 Client의 난수 소유자를 섞지 않도록 같은 장기 난수 전역을 빌린다. (2026-11-19 WB04-E867)
