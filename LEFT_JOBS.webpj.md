@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 E2527 — Electron 정기 전체 회귀 완료.** 격리된 사용자 데이터와 로그를 지정해 기준 소스 `d8b1b574f`에서 3,720/3,720 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 다음은 EL-9-46 실제 HUD·Player 메뉴 결선이다. [근거](docs/elecpj-electron-regression-2527-20261216.md).
+
 **2026-12-16 E2526 — 웹 Node22 정기 전체 회귀 완료.** 격리된 사용자 데이터와 로그를 지정해 기준 소스 `bd02b8b76`에서 7,400/7,400 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 다음은 Electron 정기 전체 회귀다. [근거](docs/webpj-node22-regression-2526-20261216.md).
 
 **2026-12-16 E2525 — NSInfo 루트·참가자 메뉴 조립.** 실제 루트 행 입력에서 같은 Client의 자기 참가자 메뉴를 작성·부착했다. Node26·22 관련 각 9/9와 Electron lint·빌드·대응표·경계 통과. 명령·타인 메뉴는 시험 장치이며 제품 공장과 나머지 입력은 EL-9-46에 남는다. Electron·Node22 정기 회귀 차례다. [근거](docs/elecpj-ns-root-menu-2525-20261216.md).
@@ -237,7 +239,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2522 고정 소스, v26.13.0 | 3,718/3,718 | 1,440,666.1865ms·실패/취소/skip/todo0·종료0. `extracted/e2522-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2522-electron-user-data` 격리, 소스 `5690688d7` 고정. 비회귀 작업 3/3(E2523·E2524·E2525), 정기 회귀 차례. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2527 고정 소스, v26.13.0 | 3,720/3,720 | 1,427,274.038ms·실패/취소/skip/todo0·종료0. `extracted/e2527-electron-full.log`·`NETSTORM_USER_DATA=extracted/e2527-electron-user-data` 격리, 소스 `d8b1b574f` 고정. 비회귀 작업 0/3. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
 | 웹 Node26 E2521 정기, v26.13.0 | 7,400/7,400 | 177,353.4667ms·실패/취소/skip/todo0·종료0. `extracted/e2521-web26-full.log`·사용자 자료 격리, 소스 `a0252f9ab` 고정. 비회귀 작업 3/4(E2523·E2524·E2525). 회귀 전용 단위는 다른 주기에서 제외. |
 | 웹 Node22 E2526 정기, v22.23.3 | 7,400/7,400 | 214,441.7941ms·실패/취소/skip/todo0·종료0. `extracted/e2526-web22-full.log`·사용자 자료 격리, 소스 `bd02b8b76` 고정. 비회귀 작업 0/8. 회귀 전용 단위는 다른 주기에서도 제외. |
