@@ -1,4 +1,4 @@
-// 격리한 캠페인1-1에서 실제 합법 위치의 제단 기록을 Ctrl+F7로 재생해 완공을 확인한다.
+// 격리한 캠페인1-1에서 합법 위치의 제단 기록 재생 또는 실제 배치 기록을 검사한다.
 // 사용: node elecpj/tools/smoke-build-replay-complete.mjs 새결과폴더. AGENTS 창 실행 규칙 대상이다.
 /* global window */
 import assert from 'node:assert/strict';
@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 import { completedReplayDais } from './build-replay-completion.mjs';
 
@@ -20,6 +21,8 @@ if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다
 fs.mkdirSync(output, { recursive: true });
 const user = path.join(output, 'UserData'), directory = path.join(user, 'Captures', 'BuildRecords', 'd');
 const report = { errors: [], external: [], stages: [] }; let application, page;
+// 별도 선택 시 실제 포인터 배치 기록을 검사하며 기본 재생 검사는 유지한다.
+const capturePlacement = process.env.NETSTORM_TEST_RECORD_PLACEMENT === '1';
 
 // 고정 프레임을 원래 제품 루프에서 진행한다. 시각·성공 상태를 직접 쓰지 않는다.
 async function frames(count = 1) { await page.evaluate(value => window.netstorm.stepFixedFrames(value), count); }
@@ -127,6 +130,36 @@ try {
     });
     assert.ok(plan); assert.equal(plan.type, 165); report.plan = plan;
     await page.screenshot({ path: path.join(output, 'legal-preview.png') });
+    if (capturePlacement) {
+        // 기록 관문인 특수 권한만 시험에서 켜고 실제 키·포인터 입력으로 배치한다.
+        await page.evaluate(() => { window.netstorm._clientGameplay.player.special = 1; });
+        await page.keyboard.press('Control+F6'); await frames(4);
+        assert.equal(await page.evaluate(() => window.netstorm._clientGameplay.cursor.recording), 1);
+        report.recordStart = await page.evaluate(() => window.netstorm._clientTrace.lastBuildRecordTime);
+        report.before = await buildingState(plan.type);
+        const [x, y] = report.probes.at(-1).mouse;
+        await page.mouse.click(x, y); await frames(8);
+        report.recordEnd = await page.evaluate(() => window.netstorm._clientTrace.lastBuildRecordTime);
+        report.after = await buildingState(plan.type);
+        await page.keyboard.press('Control+F6'); await frames(4);
+        assert.equal(await page.evaluate(() => window.netstorm._clientGameplay.cursor.recording), 0);
+        const file = path.join(directory, '0.rec');
+        report.record = fs.readFileSync(file, 'latin1');
+        assert.match(report.record, /^[^\r\n]+ \(-?\d+\.\d{6}, -?\d+\.\d{6}\) canon=-?\d+ rotation=-?\d+ delta=-?\d+\.\d{6}\r\n$/u);
+        // 관측한 실제 좌표·인자·시각만 별도 MSVC CRT 프로그램에 전달해 파일 전체를 대조한다.
+        const oracle = process.env.NETSTORM_RECORD_FORMAT_ORACLE;
+        if (!oracle) throw new Error('실제 CPP 기록 서식 관측기 경로 필요');
+        const bits = value => { const data = new DataView(new ArrayBuffer(4)); data.setFloat32(0, value, true); return data.getUint32(0, true).toString(16); };
+        const delta = Math.fround(report.recordEnd - report.recordStart);
+        const expected = spawnSync(oracle, [plan.name, bits(plan.x), bits(plan.y), (plan.argument >>> 0).toString(16), (plan.direction >>> 0).toString(16), bits(delta)]);
+        if (expected.error) throw expected.error;
+        assert.equal(expected.status, 0, 'CPP 서식 관측기 종료');
+        assert.deepEqual(fs.readFileSync(file), expected.stdout, '실제 CPP CRT 기록 바이트');
+        report.oracle = { delta, text: expected.stdout.toString('latin1'), exit: expected.status };
+        const old = new Set(report.before.objects.map(object => object.sid));
+        assert.ok(report.after.objects.some(object => !old.has(object.sid)), '실제 제단 배치');
+        assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
+    } else {
     await page.keyboard.press('Escape'); await frames(4);
     assert.equal(await page.evaluate(() => window.netstorm._campaignWorld.session().cursorDropSettings().preview), 0);
     report.before = await buildingState(plan.type);
@@ -171,6 +204,7 @@ try {
     fs.writeFileSync(path.join(output, 'settled.session.tsv'), await page.evaluate(() => window.netstorm.sessionDump()), 'utf8');
     assert.ok(report.settled.objects.some(object => object.sid === finished.built.sid && !(object.flags & 9)));
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
+    }
 } catch (error) {
     report.failure = error.stack ?? String(error); process.exitCode = 1;
     if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});

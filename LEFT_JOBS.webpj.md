@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-17 E2624 — 실제 제단 건설 기록 검증.** 격리 Electron 캠페인 1-1에서 실제 배치·파일과 같은 입력의 MSVC CRT 출력이 일치했다. 기본 기록 재생 완공도 확인했고 Node26·22 관련 각 9/9, Electron lint·대응표·경계 통과. EL-9-52 완료, E2396의 868/832 차이는 여전히 남는다. [근거](docs/elecpj-build-record-placement-2624-20261217.md).
+
 **2026-12-17 E2623 — 메타 참가자 입장 감시 본문.** 경고 우선 관문과 채팅 이름·256바이트 경계를 이식했다. Node26·22 관련 각 3/3, Electron lint·대응표·경계 통과. 실제 장치·CPP 직접 대조·수신 연결은 EL-9-20·22에 남는다. [근거](docs/elecpj-meta-participant-monitor-2623-20261217.md).
 
 **2026-12-17 E2622 — 참가자 bitmap Client·Session 결선.** 실제 일반 Fort Session과 같은 외곽 지형을 pin해 편집 모드 없이 bitmap을 만든다. Node26·22 일반 Fort 관련 각 9/9, Electron lint·빌드·대응표·경계 통과. 메타 World owner 등록과 20h 호출은 EL-9-17·20·22에 남는다. [근거](docs/elecpj-meta-participant-bitmap-client-2622-20261217.md).
@@ -429,10 +431,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2621 고정 소스, v26.13.0 | 3,766/3,766 | 1,400,085.2242ms·실패/취소/skip/todo0·종료0. `extracted/e2621-electron-full.log`·사용자 자료 격리, 소스 `849a474bd` 고정. 비회귀 작업 2/3(E2622·E2623). E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2621 고정 소스, v26.13.0 | 3,766/3,766 | 1,400,085.2242ms·실패/취소/skip/todo0·종료0. `extracted/e2621-electron-full.log`·사용자 자료 격리, 소스 `849a474bd` 고정. 비회귀 작업 3/3(E2622·E2623·E2624), 정기 회귀 차례다. E2444 충돌 원인은 EL-9-54에 남는다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2620 정기, v26.13.0 | 7,406/7,406 | 161,769.1071ms·실패/취소/skip/todo0·종료0. `extracted/e2620-web26-full.log`·사용자 자료 격리, 소스 `0e177f5ad` 고정. 비회귀 작업 2/4(E2622·E2623). 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2612 정기, v22.23.3 | 7,406/7,406 | 207,811.9879ms·실패/취소/skip/todo0·종료0. `extracted/e2612-web22-full.log`·사용자 자료 격리, 소스 `ddfa9ac1e` 고정. 비회귀 작업 7/8(E2613·E2615·E2617·E2618·E2619·E2622·E2623). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2620 정기, v26.13.0 | 7,406/7,406 | 161,769.1071ms·실패/취소/skip/todo0·종료0. `extracted/e2620-web26-full.log`·사용자 자료 격리, 소스 `0e177f5ad` 고정. 비회귀 작업 3/4(E2622·E2623·E2624). 회귀 전용 단위는 다른 주기에서 제외. |
+| 웹 Node22 E2612 정기, v22.23.3 | 7,406/7,406 | 207,811.9879ms·실패/취소/skip/todo0·종료0. `extracted/e2612-web22-full.log`·사용자 자료 격리, 소스 `ddfa9ac1e` 고정. 비회귀 작업 8/8(E2613·E2615·E2617·E2618·E2619·E2622·E2623·E2624), 정기 회귀 차례다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
@@ -1018,7 +1020,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [x] **EL-9-49 BattleInfo 선행 전투 옵션 관측 보존(E2551 완료)** [구현] — 독립 cpppj 144행·probe를 보존하고 기존 제품 구현의 전체 87BYTE·반환값·음향 순서를 Node26/22 각 8/8로 대조했다. 메타 장면의 메뉴·CS 종단은 EL-9-23·46에 남는다. [근거](docs/elecpj-battle-option-observation-2551-20261216.md). EV-4.
   - [x] **EL-9-50 `replaceUber` 경로 판정(E2553 완료)** [판정] — 실제 TCP 두 제품 Client의 State7 정리에서 이전 World 반납 전 새 NSInfo HUD를 생성하고 새 Session 도킹 전임을 Node26/22에서 관측했다. 실제 메타 장면과 C++ 전체 화면 대조는 EL-9-46·51에 남는다. [근거](docs/elecpj-lan-replace-uber-2553-20261216.md). EV-1.
   - [ ] **EL-9-51 E2396 재생 진행창 재대조** [검증] — EL-9-43~46·50 뒤 `elecpj/tests/fixtures/cpp-lan-socket-input-e2396` 입력을 다시 재생한다. E2418 Gump 보고(`elecpj/tests/fixtures/cpp-lan-gump-reports-e2396`, host frame57 201/592·대기 192/644·시작 175/947)와 JS 관측이 같은 처리 단계인지 먼저 확인하고 count/serial을 비교한다. 완료 기준: host·peer·remote의 Fort·대기·시작·안정화 시점 차이0 또는 원인 판정(임의 보정 없음)과 이어지는 재생 범위 기록. EV-1. [E2412](docs/elecpj-build-recorder-owner-2412-20261216.md) · [E2418](docs/elecpj-gump-report-2418-20261216.md)
-  - [ ] **EL-9-52 건설 기록 자연 배치** [검증] — E2406~E2419는 CRT 서식·파일·preload·기록기 수명·전투/메뉴 Ctrl+F6까지이며 특수 권한·레이블은 합성이다(`elecpj/tools/smoke-build-record.mjs`). 완료 기준: 허용 미션의 실제 건설 배치가 기록 줄로 남는 것과 C++ 같은 기록 서식의 대조(편집기 유닛·다리 배치 제외, 특수 권한 설정 방식 명시). EV-1. [전투 입력](docs/elecpj-build-record-input-2414-20261216.md) · [실제 창 도구](docs/elecpj-build-record-smoke-2419-20261216.md)
+  - [x] **EL-9-52 건설 기록 자연 배치(E2624 완료)** [검증] — 격리된 캠페인 1-1의 실제 사제 메뉴·제단 배치가 남긴 기록 전체 바이트를 같은 입력의 MSVC C++ CRT 출력과 대조했다. 특수 권한만 시험에서 설정했으며 편집기 유닛·다리 배치는 하지 않았다. EV-1. [완료 근거](docs/elecpj-build-record-placement-2624-20261217.md).
   - [ ] **EL-9-54 대기실 포트 반납 간헐 충돌** [판정·검증] — E2444 전체 회귀의 취소 뒤 같은 포트 재할당에서 Winsock 10048이 발생했다. 단독 60회와 E2445 전체 재회귀는 통과했으나 포트 점유와 listener 반납 지연은 구별하지 못했다. 완료 기준: 재현 또는 원인 판정과 필요한 수정·회귀. EV-5. [E2444](docs/elecpj-electron-regression-failure-2444-20261216.md) · [E2445](docs/elecpj-electron-regression-2445-20261216.md).
   - [ ] **EL-9-06 다른 시작 상태** (옛 d2f) [검증] — 첫 SP 읽기와 쓰기의 순서를 포함해 다른 실제 시작 상태를 골라 같은 입력 결과와 관측 범위를 판정한다. 완료 기준: 판정 기록. EV-2.
   - [ ] **EL-9-07 자연 저장 Deck C++ 입력 수집** (옛 b10a) [검증] — E2193 세 본문은00이었다. 완료 기준: 실제 C++ 세 창 LAN 전투에서 비어 있지 않은 Deck이 자연 저장되는 같은 실행의 입력/시각/IO·전체 장면을 독립 자료로 보존한 기록(합성 Deck 없음). EV-2.
