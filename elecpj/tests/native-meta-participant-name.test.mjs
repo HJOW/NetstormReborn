@@ -1,8 +1,20 @@
 // 실제 CS를 사용해 원본 메타 이름표의 버퍼·수신·갱신 순서를 검사한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {ClientChallengeGlobals} from '../src/network/client-challenge-globals.js';
 import {writeNativeMetaParticipantLabel,receiveNativeMetaParticipantName,refreshNativeMetaPlayers} from '../src/network/native-meta-participant-name.js';
+
+// 독립 cpppj 라이브러리가 출력한 목적지 전체 바이트와 호출 순서를 대조한다.
+test('메타 이름표는 CPP 정상·긴 길드·경고·잘린 실패와 같다',()=>{
+ const rows=fs.readFileSync(new URL('./fixtures/meta-participant-name-cpp-20261217.tsv',import.meta.url),'utf8').trim().split(/\r?\n/u);assert.equal(rows.length,4);
+ const inputs={normal:[80,'~aABC:',false],long:[80,`~a${'T'.repeat(200)}:`,false],warning:[100,'',true],short:[20,'',false]};
+ for(const row of rows){ // 각 관측의 실제 초기 바이트와 선택 장치만 준비한다.
+  const [name,failed,expectedCalls,expectedBytes]=row.split('\t'),[capacity,guild,warning]=inputs[name],record=new Uint8Array(0xd8+capacity);record.set([66,111,98,0],0x26);record[0x58]=4;if(warning)record[0x65]=8;record.fill(0xa5,0xd8);let calls='',error=false;
+  try{writeNativeMetaParticipantLabel(record,guild,{translate:value=>(calls+='T',value),weight:()=>(calls+='W',3)});}catch(caught){if(!(caught instanceof RangeError))throw caught;error=true;}
+  assert.equal(Number(error),Number(failed),name);assert.equal(calls,expectedCalls,name);assert.equal(Buffer.from(record.subarray(0xd8)).toString('hex'),expectedBytes,name);
+ }
+});
 
 // 이름표는 긴 길드만 줄이며 실패한 작은 버퍼에도 잘린 출력을 남긴다.
 test('메타 이름표 길드 축소와 목적지 경계',()=>{
