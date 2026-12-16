@@ -8,6 +8,7 @@ import {ClientLanNsInfoGlobals} from '../src/network/client-lan-ns-info-globals.
 import {ClientNsHud} from '../src/editor/client-ns-hud.js';
 import {ClientChallengeGlobals} from '../src/network/client-challenge-globals.js';
 import {createClientNsHudRootDevices} from '../src/editor/client-ns-root-input.js';
+import {createClientNsHudRootMenu} from '../src/editor/client-ns-hud-root-menu.js';
 
 // 실제 글자·돌 버튼·배경과 현재 Client 전역을 쓰며 입력·메타 배치만 시험 장치다.
 test('NSInfo HUD 조립은 실제 자식 생성·버튼 출력·수명 정리를 수행한다',t=>{
@@ -37,6 +38,18 @@ test('NSInfo HUD 루트 입력은 실제 CS와 현재 화면 좌표를 사용한
   const record=app._clientChallenge.participant(3);record[0x64]=1;app._clientNsInfo.rosterOrder[2]=3;app._input.pointer.x=41;app._input.pointer.y=53;
   assert.equal(root.handle(token,0x02000025,0,2),1);assert.deepEqual(calls,[['menu',3,{x:41,y:53}]]);
   assert.equal(root.handle(token,2,3,4),4);assert.deepEqual(calls.at(-1),['base',token,2,3,4]);
+ }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
+});
+
+// 실제 루트 행 사건에서 같은 Client의 자기 참가자 공유 메뉴를 작성한다.
+test('NSInfo HUD 루트는 실제 자기 참가자 메뉴를 연다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();app._clientChallenge=new ClientChallengeGlobals();app._clientChallenge.prepare(()=>{});
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;let owner;
+ try{app._createCampaignProductionHud(production);const root=app._clientGump,menu=production.ui.borrowNsInfoParts().menu,calls=[],attach=menu.attachObject.bind(menu);
+  menu.attachObject=(object,x,y)=>{calls.push([menu.current(),object,x,y]);return attach(object,x,y);};
+  const devices=createClientNsHudRootMenu(app,production.ui,{baseHandle:()=>0},{command:address=>address,playerMenu:()=>{throw new Error('타인 메뉴 불필요');}});owner=new ClientNsHud(app,root,production.ui,{devices});const token=owner.create();
+  const record=app._clientChallenge.participant(3);record[0x64]=1;new DataView(record.buffer,record.byteOffset,record.byteLength).setUint32(4,7,true);record[0x26]=65;app._clientSubscriber.mySubscriber().value=7;app._clientNsInfo.rosterOrder[2]=3;app._input.pointer.x=41;app._input.pointer.y=53;
+  assert.equal(root.handle(token,0x02000025,0,2),1);assert.equal(calls.length,1);const [opened,object,x,y]=calls[0];assert.deepEqual([object,x,y],[0,41,53]);assert.equal(root.node(opened).itemCount,1);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });
 
