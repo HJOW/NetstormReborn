@@ -62,6 +62,8 @@ export class ClientScrollingText {
     requestRelativeScroll(token, delta) { this.#body.requestRelativeScroll(token, delta); }
     // 스크롤 가능 비트의 최하위 비트를 바꾼다(원본 `SetScrollable`, 끄면서 Slider 만 켜져 있으면 Slider 도 끈다). (2026-11-22 WB04-E1169)
     setScrollable(token, value) { this.#widgets.setScrollable(token, value); }
+    // 현재 다중 줄 노드의 키보드 선택 가능 여부를 원본 위젯에 전달한다.
+    setSelectable(token, value) { this.#widgets.setSelectable(token, value); }
     // 현재 소유 버퍼를 놓고 다른 버퍼 토큰으로 바꾼다(원본 `ReplaceBuffer`, 채팅 창이 공유 로그 버퍼를 빌려 쓰게 한다). (2026-11-22 WB04-E1169)
     replaceBuffer(token, buffer, owns) { this.#widgets.replaceBuffer(token, buffer, owns); }
 }
