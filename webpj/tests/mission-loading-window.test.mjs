@@ -17,6 +17,43 @@ const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'
 const files = readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path));
 const resources = buildMenuResources(files);
 
+// 선택 직후 실제 진행 창을 먼저 그린 뒤 다음 프레임에서 미션 준비를 시작한다.
+test('미션 선택은 초기화보다 먼저 진행 창 한 프레임을 표시한다', () => {
+    const app = new Netstorm(), calls = [];
+    app._resources = resources; app._gameData = GameData.build({ files, language: 'english' });
+    app._mainMenu = new MainMenuScreen({ resources }); app._mainMenu.resize(1024, 768);
+    app._canvas = {}; app._layout = { visible: true }; app._clock = { tick: () => {} }; app._clientClockPreparing = true;
+    app._render = () => { assert.equal(app._mainMenu.dialog, app._missionLoadingWindow); calls.push('draw'); };
+    app._startFrameLoop = () => {}; app._beginCampaignFromDialog = (name) => { calls.push(name); return true; };
+    app._runDialogCommand({ name: 'MissionBegin', argument: 'Tutorial1' });
+    assert.ok(app._missionLoadingWindow); assert.deepEqual(calls, []);
+    app._onFrame(100); assert.deepEqual(calls, ['draw']);
+    app._onFrame(120); assert.deepEqual(calls, ['draw', 'Tutorial1', 'draw']);
+    app._closeMissionLoading();
+});
+
+// 표시 프레임 이전에 취소하면 예약된 미션 준비를 실행하지 않는다.
+test('미션 시작 대기 중 취소는 예약된 초기화를 지운다', () => {
+    const app = new Netstorm(); let started = false;
+    app._resources = resources; app._gameData = GameData.build({ files, language: 'english' });
+    app._mainMenu = new MainMenuScreen({ resources }); app._mainMenu.resize(1024, 768);
+    app._canvas = {}; app._layout = { visible: true }; app._startFrameLoop = () => {};
+    app._beginCampaignFromDialog = () => { started = true; return true; };
+    app._runDialogCommand({ name: 'MissionBegin', argument: 'Tutorial1' });
+    app._onDialogCommand({ name: 'DoNothing' });
+    assert.equal(app._missionStartPending, null); assert.equal(app._missionLoadingWindow, null); assert.equal(started, false);
+});
+
+// 비동기 스커미시 에셋 응답은 진행 창을 취소한 뒤에는 미션을 만들지 않는다.
+test('스커미시 에셋 대기 취소는 늦게 완료된 시작을 무시한다', async () => {
+    const app = new Netstorm(); let finish;
+    app._state = 'mainMenu'; app._clientGuide = {}; app._missionLoadingWindow = {};
+    app._assetLoader = { loadBundle: () => new Promise((resolve) => { finish = resolve; }) };
+    const loading = app._missionLoadingWindow, pending = app._beginSkirmish({}, loading);
+    app._missionLoadingWindow = null; finish(new Map());
+    assert.equal(await pending, false);
+});
+
 // 메뉴 안내는 cf570 최종 body의 원래 LF를 보존하고 미션 취소 명령을 생성하지 않는다.
 test('메뉴 작업 안내: 같은 돌 창·한국어·네 화면비·취소 없음', () => {
     const data = GameData.build({ files, language: 'english' });

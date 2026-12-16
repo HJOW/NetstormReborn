@@ -144,7 +144,12 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         app._mainMenu.pointerDown(campaignPoint.x, campaignPoint.y);
         const firstMission = app._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'Tutorial1');
         assert.ok(firstMission); const missionPoint = app._mainMenu.controlPoint(firstMission.label); assert.ok(missionPoint);
-        app._mainMenu.pointerDown(missionPoint.x, missionPoint.y); assert.ok(guide.current());
+        app._layout.visible = true;
+        app._mainMenu.pointerDown(missionPoint.x, missionPoint.y);
+        assert.equal(guide.current(), null); assert.ok(app._missionLoadingWindow);
+        app._onFrame(0); const pending = app._missionStartPending; assert.equal(pending.painted, true);
+        app._missionStartPending = null; assert.equal(pending.start(), true); assert.ok(guide.current());
+        app._closeMissionLoading(); app._layout.visible = false;
         let startedRuntime = guide.current().runtime;
         // 현재 미션이 있으면 먼저 떠난 뒤 새 미션을 시작한다(2026-11-20 WB04-E1085: 예전에는 거부했다). 마지막에 Tutorial1 로 되돌려 아래 흐름을 이어 간다.
         assert.equal(app._beginCampaignFromDialog('Tutorial2'), true); assert.notEqual(guide.current().runtime, startedRuntime); assert.equal(app._lastCampaignMission.name, 'Tutorial2');
@@ -152,7 +157,8 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         assert.equal(guide.current().runtime, startedRuntime);
         assert.ok(guide.current().script.section('A.').includes('NetStorm!')); assert.equal(app._openTell('A.'), true);
         assert.ok(app._mainMenu.dialog); app._mainMenu.setDialog(null);
-        guide.run(); guide.run();
+        // 진행 창은 실제 Guide 초기화의 모달 관문을 막지 않는다.
+        app._showMissionLoading('Starting Mission...'); guide.run(); guide.run();
         const request = guide.fortRequest(); assert.equal(request.fort, 'BridgeTheGap'); assert.equal(guide.pending().pending(), true);
         // 실제 앱 생성·도킹 사이의 Chat/Console 정체와 점멸 기한을 관찰한다. 도킹은 초기 생성물을 교체하면 안 된다.
         let createdHud = null;
@@ -789,5 +795,5 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         assert.equal(createdHud.world, retiringWorld); assert.equal(app._campaignProduction.ui, createdHud.ui);
         assert.equal(app._campaignProduction.session, null); assert.equal(app._campaignProduction.worldBound, false);
         assert.throws(() => session.core(), /반납/);
-    } finally { guide.dispose(); app._releaseCampaignWorld(); app._surfaceStorage.dispose(); app._clientSoundDevice.dispose(); app._missionAudioAssets.dispose(); }
+    } finally { guide.dispose(); app._releaseCampaignWorld(); app._surfaceStorage.dispose(); app._clientSoundDevice?.dispose(); app._missionAudioAssets?.dispose(); }
 });

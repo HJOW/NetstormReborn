@@ -766,6 +766,7 @@ export class Netstorm {
         this._campaignWorld = null; this._campaignWorldMissionToken = 0; this._campaignUserInput = null; this._campaignCursor = CURSOR_NORMAL; this._campaignCamera = null;
         // 현재 메뉴에 표시한 미션 진행 창의 소유 수명이다.
         this._missionLoadingWindow = null;
+        this._missionStartPending = null; // 선택 직후 진행 창을 한 번 표시한 뒤 미션 준비를 시작한다.
         // 메뉴 작업 안내의 소유 창이다. 미션 로그인 안내와 독립적으로 열고 닫는다.
         this._menuLoadingWindow = null;
         // 메뉴 작업 동안 빌린 게임 시계의 일시 정지만 반납한다.
@@ -1312,7 +1313,7 @@ export class Netstorm {
                 snapshot: () => fortSession().snapshot(), notify: (slot) => fortSession().notify(slot), state: (slot) => fortSession().state(slot) });
         this._clientGuide.bindTutorialInit({ templates: this._clientTemplates, local: this._clientLocal, subscriber: this._clientSubscriber, types: this._gameAssets.typeTable,
             selectFort: (name) => { this._selectCampaignFort(name); const bytes = this._clientFort.currentBytes(); return decodeWindows1252(bytes.subarray(0, bytes.indexOf(0))); } });
-        this._clientGuide.bindLoop({ dialogsClear: () => !this._mainMenu?.dialog, gameSeconds: () => this._gameClock.gameSeconds(),
+        this._clientGuide.bindLoop({ dialogsClear: () => !this._mainMenu?.dialog || this._mainMenu.dialog === this._missionLoadingWindow, gameSeconds: () => this._gameClock.gameSeconds(),
             worldConnecting: (token) => Boolean(this._campaignWorld?.connecting && token === this._campaignWorldMissionToken), tellGlobal: (name, mode) => { if (mode !== 1) throw new Error('Guide init Tell 인자 위반'); this._openTell(name, { suppressWindow: true }); } });
     }
 
@@ -1690,9 +1691,19 @@ export class Netstorm {
 
     // 다른 대화상자가 열린 경우에는 그 창을 건드리지 않고 진행 창 수명만 반납한다.
     _closeMissionLoading() {
+        this._missionStartPending = null;
         const window = this._missionLoadingWindow; if (!window) return;
         window.close(); this._missionLoadingWindow = null;
         if (this._mainMenu?.dialog === window) { this._mainMenu.setDialog(null); this._displayDirty = true; }
+    }
+
+    // 미션 선택의 무거운 준비 전에 기존 진행 창을 실제 표시 프레임에 먼저 그린다.
+    _queueMissionStart(start) {
+        if (typeof start !== 'function') throw new TypeError('미션 시작 함수 필요');
+        if (!this._canvas || !this._layout?.visible) return start();
+        this._showMissionLoading(this._resources.translate('Starting Mission...'));
+        this._missionStartPending = { start, window: this._missionLoadingWindow, painted: false };
+        this._startFrameLoop(); return true;
     }
 
     // 메뉴 작업 안내를 미션/Guide 설치 없이 표시한다. 안내 수명 동안 게임 프레임/시계를 멈추고 실제 작업 진행은 호출자가 맡는다.
@@ -3611,20 +3622,29 @@ export class Netstorm {
         if (!this._assetLoader || !this._clientGuide || !this._gameData || this._state !== AppState.MAIN_MENU) { console.warn('Netstorm: 스커미시 시작에 필요한 자료·Guide·메인 메뉴가 없습니다.'); return false; }
         const launch = buildSkirmishLaunch(settings, Math.floor(Math.random() * 0x100000000) >>> 0);
         if (!launch.islands.length) { console.warn('Netstorm: 스커미시 시작 섬 후보가 모자랍니다.'); return false; }
-        this._beginSkirmish(launch).catch((error) => { reportGameError('skirmish-start', error, { state: this._state }); });
-        return true;
+        return this._queueMissionStart(() => {
+            const loading = this._missionLoadingWindow;
+            this._beginSkirmish(launch, loading).then((started) => {
+                if (!started && loading && this._missionLoadingWindow === loading) this._closeMissionLoading();
+            }).catch((error) => {
+                if (loading && this._missionLoadingWindow === loading) this._closeMissionLoading();
+                reportGameError('skirmish-start', error, { state: this._state });
+            });
+            return true;
+        });
     }
 
     // 12차 스커미시: 시작 섬 fort 묶음을 받아 월드 계획과 가상 대본·빈 월드 fort 파일 읽기를 만들고 생성 미션 'Skirmish' 를 시작한다. 현재 미션이 있으면 먼저 떠난다. (2026-11-20 WB04-E1105)
-    async _beginSkirmish(launch) {
+    async _beginSkirmish(launch, loading = null) {
         const generation = this._loadGeneration, files = await this._assetLoader.loadBundle(SKIRMISH_BUNDLE);
-        if (generation !== this._loadGeneration || !this._clientGuide || this._state !== AppState.MAIN_MENU) return false; // 받는 동안 앱이 다시 시작됐거나 메인 메뉴를 떠났으면 그만둔다.
+        if (generation !== this._loadGeneration || !this._clientGuide || this._state !== AppState.MAIN_MENU || (loading && this._missionLoadingWindow !== loading)) return false; // 앱 교체·취소 또는 메뉴 이탈 뒤에는 시작하지 않는다.
         const plan = makeSkirmishWorldPlan(launch, (fort) => files.get(`d/${fort}.fort`) ?? null);
         const emptyWorld = makeSkirmishEmptyWorldFort(plan.islands[0].bytes);
         if (!emptyWorld.length) throw new Error(`스커미시 빈 월드 fort 를 만들 수 없음: ${plan.islands[0].fort}`);
         const data = this._gameData;
         const source = createSkirmishFileSource(launch.script, emptyWorld, data.pathSpec('missionSpec', SKIRMISH_MISSION_NAME), data.pathSpec('fortSpec', SKIRMISH_MISSION_NAME));
         if (this._campaignWorld || this._clientGuide.current()) this._leaveCampaignMission();
+        if (loading && this._missionLoadingWindow === loading && !this._mainMenu?.dialog) this._mainMenu.setDialog(loading);
         this._skirmishPlan = plan; this._markSkirmishRun(SKIRMISH_MISSION_NAME);
         this._lastCampaignMission = { name: SKIRMISH_MISSION_NAME, demo: 0, mode: 0, source };
         this._clientGuide.begin(SKIRMISH_MISSION_NAME, 0, 0, source);
@@ -3754,6 +3774,7 @@ export class Netstorm {
     // 닫는 창이 Tell 창이면 그 창의 브리핑 단계를 읽어 두었다가 이어서 열리는 Tell 에 넘긴다(원본 UberGump 의 `Tell` 명령은 현재 단계가 Briefing 이면 다음 창도 Briefing 으로 연다). (2026-11-23 WB04-E1264)
     _onDialogCommand(command) {
         const dialog = this._mainMenu?.dialog ?? null;
+        if (dialog && dialog === this._missionLoadingWindow) { this._missionStartPending = null; this._missionLoadingWindow = null; }
         const briefing = dialog !== null && dialog === this._tellDialog && this._tellBriefing === true;
         const onExit = dialog ? dialog.close() : null;
         this._mainMenu?.setDialog(null);
@@ -3819,14 +3840,14 @@ export class Netstorm {
         if (name === 'tell') this._openTell(command.argument, { briefing });
         else if (name === 'config') this._runScriptCommand(command);
         else if (name === 'telltip') this._runTellTip(command);
-        else if (name === 'missionbegin') this._beginCampaignFromDialog(command.argument);
+        else if (name === 'missionbegin') this._queueMissionStart(() => this._beginCampaignFromDialog(command.argument));
         // 데모 선택 창(Demoville)의 항목이다: 같은 Guide 에 데모 표시를 켜고 시작한다. (2026-11-20 WB04-E1092)
-        else if (name === 'startdemo') this._beginCampaignDemo(command.argument);
+        else if (name === 'startdemo') this._queueMissionStart(() => this._beginCampaignDemo(command.argument));
         // 미션 나가기 확인(ABORT)·완료 창의 버튼이다: LeaveBattle·MissionAbort 는 메인 메뉴로, MissionRestart 는 같은 미션 다시 시작이다. (2026-11-20 WB04-E1085)
         // MissionAbort 단추는 미션 중이면 원본처럼 명령 큐로 보낸다(인자 0 은 ABORT 확인 창 Main Menu/Replay Mission/Continue Mission, 그 밖은 LeaveBattle 예약). 이전에는 인자를 무시하고 곧바로 미션을 떠났다. (2026-11-22 WB04-E1231)
         else if (name === 'missionabort' && this._campaignWorld && this._clientInputQueue) { const argument = Number.parseInt(String(command.argument ?? '').trim(), 10) | 0; this._clientInputQueue.pushCommand(0x0200008c, argument, argument); }
         else if (name === 'leavebattle' || name === 'missionabort') this._leaveCampaignMission();
-        else if (name === 'missionrestart') this._restartCampaignMission();
+        else if (name === 'missionrestart') this._queueMissionStart(() => this._restartCampaignMission());
         // 안내 창 단추의 송금(SendAllBucks 등)·동맹(ConfirmAlliance 등) 이름은 원본 이름표로 명령 번호를 얻어 입력 큐에 올린다. 인자(대상 owner)는 정수로 읽어 두 인자에 같게 싣는다. (2026-11-20 WB04-E1126)
         else if (this._queueDialogPlayerCommand(command)) return;
         else if (name !== 'donothing') console.info(`Netstorm: 대화상자 명령 '${command.name}' 은(는) 아직 구현되지 않았습니다.`, command);
@@ -4894,6 +4915,16 @@ export class Netstorm {
         }
         // 메뉴 파일 작업은 출력만 반복하며 입력/Guide/Kernel/난수와 Native 프레임 번호를 추가 진행하지 않는다.
         if (this._menuLoadingWindow) { this._render(this._frameSeconds * 1000); this._startFrameLoop(); return; }
+        // 선택 직후 한 프레임은 진행 창만 그려 브라우저가 무거운 초기화 전에 화면을 갱신하게 한다.
+        if (this._missionStartPending) {
+            const pending = this._missionStartPending;
+            if (!pending.painted) { pending.painted = true; this._render(now); this._startFrameLoop(); return; }
+            this._missionStartPending = null;
+            try {
+                if (pending.start() === false) this._closeMissionLoading();
+                else if (this._missionLoadingWindow === pending.window && !this._mainMenu?.dialog) this._mainMenu.setDialog(pending.window);
+            } catch (error) { this._closeMissionLoading(); throw error; }
+        }
         // 해상도 미디어/resize 알림이 없어도 현재 기기 배율을 맞춘다. 게임 프레임 상한과 시계 처리 전에 표시만 복구한다.
         if (this._root && Number.isFinite(this._layout?.devicePixelRatio) && this._layout.devicePixelRatio > 0) {
             const ratio = this._view()?.devicePixelRatio;
