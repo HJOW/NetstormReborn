@@ -25,6 +25,9 @@ public sealed class InventoryGridNode : GumpCreateNode
     public uint Fixed { get; set; }
     /// <summary>비0일 때 항목 아이콘에 그대로 전달할 배율이다.</summary>
     public float ItemScale { get; set; }
+    /// <summary>호스트 전용 표시 정책이다. 참이면 실제 항목 24개 초과 시 최소 2열이다. 기본 거짓은 원본이며 원문 직렬화 필드가 아니다.</summary>
+    /// <remarks>2026-12-16 DN-DECKCOL-1b에서 추가했다. cpppj InventoryGump.h의 minimumTwoColumns를 이식한 것이며 실제 유닛 덱에만 켠다.</remarks>
+    public bool MinimumTwoColumns { get; set; }
 }
 
 /// <summary>원본0xc0 내용물 항목이다. 미작성 DWORD/WORD도 같은 객체에 보존한다.</summary>
@@ -138,7 +141,7 @@ public sealed class InventoryGump
     public uint ConstructGrid(uint token, int columns, int rows, uint mask)
     {
         var node = Grid(token); _factory.Construct(token, 0, 0, 0, 1); node.Vtable = 0x506800; if (columns == 0) Need(_hooks.Assertion)("_numSlotsX != 0");
-        node.Command = 12; node.MinimumColumns = columns; node.Flags |= 0xa00; node.AcceptedCursor = 0; node.ContentMask = mask; node.Fixed = 0; node.ItemScale = 0; node.MinimumRows = rows; node.RequireImageHit = 1; return token;
+        node.Command = 12; node.MinimumColumns = columns; node.Flags |= 0xa00; node.AcceptedCursor = 0; node.ContentMask = mask; node.Fixed = 0; node.ItemScale = 0; node.MinimumRows = rows; node.RequireImageHit = 1; node.MinimumTwoColumns = false; return token;
     }
     /// <summary>실제 내용물 flags200만 점멸을 시작하며 미작성+a4/+b2는 유지한다.</summary>
     public uint ConstructItem(uint token, float width, float height, uint content)
@@ -160,13 +163,16 @@ public sealed class InventoryGump
     /// <summary>기본 부착 뒤 같은 목록을 두 번 순회해 현재 슬롯/크기로 실제 항목을 만든다.</summary>
     public void AttachGrid(uint token, float x, float y, uint parent, uint mode)
     {
-        var node = Grid(token); Need(_hooks.ClearChildren)(token); Need(_hooks.BaseAttach)(token, x, y, parent, mode); var finder = new RawContainedFinder(_pool, _finder); uint maximum = 0;
-        // 첫 순회는 현재 mask와 일치하는 slot BYTE+1의 최댓값이다.
-        for (int sid = finder.Begin(node.Object != 0 ? Content(node.Object) : 0); sid != 0; sid = finder.Next()) if ((Flags(sid) & node.ContentMask) != 0) maximum = Math.Max(maximum, (uint)_pool.Slot(sid)[23] + 1);
+        var node = Grid(token); Need(_hooks.ClearChildren)(token); Need(_hooks.BaseAttach)(token, x, y, parent, mode); var finder = new RawContainedFinder(_pool, _finder); uint maximum = 0, contentCount = 0;
+        // 첫 순회는 mask에 맞는 슬롯 범위와 실제 표시 개수를 각각 센다. 빈 슬롯은 개수 하한과 별도로 원본 행 범위를 유지한다.
+        for (int sid = finder.Begin(node.Object != 0 ? Content(node.Object) : 0); sid != 0; sid = finder.Next()) if ((Flags(sid) & node.ContentMask) != 0) { maximum = Math.Max(maximum, (uint)_pool.Slot(sid)[23] + 1); contentCount++; }
         int columns = node.MinimumColumns, rows = node.MinimumRows;
         if (node.Fixed == 0)
         {
-            float count = maximum, root = MathF.Sqrt(count); columns = Math.Max(1, Ftol(Math.Ceiling(((double)node.BaseWidth / node.BaseHeight) * root))); rows = Math.Max(1, Ftol((double)count / columns));
+            float count = maximum, root = MathF.Sqrt(count); columns = Math.Max(1, Ftol(Math.Ceiling(((double)node.BaseWidth / node.BaseHeight) * root)));
+            // 실제 유닛 항목이 24개를 넘으면 최소 2열로 만든다. 기존 3열 이상·고정 격자와 기본 원본 경로는 유지한다(2026-12-12 공통 사용자 결정).
+            if (node.MinimumTwoColumns && contentCount > 24) columns = Math.Max(2, columns);
+            rows = Math.Max(1, Ftol((double)count / columns));
             if (unchecked(rows * columns) < (int)maximum) rows = unchecked(rows + 1); if (columns == 1 && rows < node.MinimumRows) rows = node.MinimumRows; if (rows == 1 && columns < node.MinimumColumns) columns = node.MinimumColumns;
         }
         if (columns == 0 || rows == 0) throw new DivideByZeroException("생산 격자 원본0열/행 나눗셈 경로"); node.CellWidth = (float)((double)node.Width / columns); node.CellHeight = (float)((double)node.Height / rows);

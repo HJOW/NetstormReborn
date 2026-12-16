@@ -308,8 +308,8 @@ cpppj/src/client/InputEvent.cpp	Netstorm.Client/Input/InputEvent.cs	af7e11ff1dfb
 cpppj/src/client/InputEvent.h	Netstorm.Client/Input/InputEvent.cs	af7e11ff1dfb2feb4a84a55ac911dbd690c3c942	port
 cpppj/src/client/InventoryAboutMenu.cpp	Netstorm.Client/Gump/InventoryAboutMenu.cs	4398ba2c388d556aa432163a52615aa2b2fdc0e1	port
 cpppj/src/client/InventoryAboutMenu.h	Netstorm.Client/Gump/InventoryAboutMenu.cs	4398ba2c388d556aa432163a52615aa2b2fdc0e1	port
-cpppj/src/client/InventoryGump.cpp	Netstorm.Client/Gump/InventoryGump.cs	087ff257743f8bccb1ef546140c31de888c6b158	port
-cpppj/src/client/InventoryGump.h	Netstorm.Client/Gump/InventoryGump.cs	087ff257743f8bccb1ef546140c31de888c6b158	port
+cpppj/src/client/InventoryGump.cpp	Netstorm.Client/Gump/InventoryGump.cs	e2b0cf431c9d4e14c4f667d736149a2705753217	port
+cpppj/src/client/InventoryGump.h	Netstorm.Client/Gump/InventoryGump.cs	e2b0cf431c9d4e14c4f667d736149a2705753217	port
 cpppj/src/client/InventoryItemGump.cpp	Netstorm.Client/Gump/InventoryItemGump.cs	167866d9c40cc4b5d6260ceb11934b4a2a218177	port
 cpppj/src/client/InventoryItemGump.h	Netstorm.Client/Gump/InventoryItemGump.cs	668d8aee854597cb7d7f64e77560c78cb95cee71	port
 cpppj/src/client/LanguageOptions.cpp	Netstorm.Client/ClientSurfaceGlobals.RootSupplyDevices.cs	372f6b4d759cde2ce935df93b3d3609882ba84bf	port
@@ -640,7 +640,7 @@ cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Gump/ProductionInvent
 cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Children.cs	0cca2c8dd36ebcc2f447722cf16cf35a41d3c31d	port
 cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Drawing.cs	4ee69f4f8f38835ce5b48213e55d98e162636aba	port
 cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Events.cs	4ee69f4f8f38835ce5b48213e55d98e162636aba	port
-cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Root.cs	4ee69f4f8f38835ce5b48213e55d98e162636aba	port
+cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Root.cs	e2b0cf431c9d4e14c4f667d736149a2705753217	port
 cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.cs	4ee69f4f8f38835ce5b48213e55d98e162636aba	port
 cpppj/src/client/RawProductionControls.h	Netstorm.Client/Gump/ProductionInventoryBindings.cs	b601503d0edaceed695568b843ef20b828463968	port
 cpppj/src/client/RawProductionControls.h	Netstorm.Client/Host/HostProductionWindows.cs	b601503d0edaceed695568b843ef20b828463968	port
