@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {netstormEditorClientScene} from './netstorm-editor-client-support.mjs';
 import {ProductionMaintenancePanel} from '../../webpj/www/core/raw-production-maintenance.js';
+import {ClientLanNsInfoGlobals} from '../src/network/client-lan-ns-info-globals.js';
+import {ClientChallengeGlobals} from '../src/network/client-challenge-globals.js';
+import {createNetworkClientExtensions} from '../src/platform/network-client.js';
 
 // 재생성·종료 시 빌린 메뉴보다 NSInfo 소유자를 먼저 반납한다.
 test('선택 NSInfo 공장은 실제 HUD 생성·재생성·반납 순서에 참여한다',t=>{
@@ -27,4 +30,13 @@ test('선택 NSInfo 생성 실패는 부분 소유자를 반납하고 오류를 
  const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;
  try{assert.throws(()=>app._createCampaignProductionHud(production),error=>error===first);assert.equal(disposed,1);assert.equal(production.knowledge,null);}
  finally{production.ui?.close();production.hud?.close();app._campaignProduction=null;off();}
+});
+
+// 제품 네트워크 확장 공장은 실제 NSInfo HUD의 생성·재생성·정리를 수행한다.
+test('제품 NSInfo 공장은 실제 HUD 수명에 참여한다',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();app._clientChallenge=new ClientChallengeGlobals();app._clientChallenge.prepare(()=>{});
+ const unused=()=>{throw new Error('선택하지 않은 실제 IO');};const extensions=createNetworkClientExtensions({lan:{open:unused},rootServers:{load:unused,save:unused},packetRecord:{open:unused,write:unused,close:unused}}),off=app.platform.extensions.register('hud.createNsInfo',extensions['hud.createNsInfo']);
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;
+ try{app._createCampaignProductionHud(production);const root=app._clientGump,first=production.hud.node().knowledge;assert.ok(first);assert.equal(app._clientNsInfo.current,first);assert.ok(root.node(first));production.hud.recreateForState();const second=production.hud.node().knowledge;assert.ok(second);assert.notEqual(second,first);assert.equal(root.node(first),null);assert.equal(app._clientNsInfo.current,second);app._releaseCampaignWorld();assert.equal(root.node(second),null);}
+ finally{production.knowledge?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;off();app._clientChallenge.dispose();}
 });
