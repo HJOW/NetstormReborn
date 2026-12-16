@@ -1,6 +1,7 @@
 // 같은 Client 전역·공유 메뉴·화면 장치로 NSInfo 생성과 출력을 조립한다.
 import {ClientNsCreateControls} from './client-ns-create-controls.js';
 import {ClientPlayerButtonOutput} from './client-player-button-output.js';
+import {ClientNsInput} from './client-ns-input.js';
 import {readClientNsInfo} from './client-ns-info-read.js';
 import {displayTextCodec} from '../../../webpj/www/assets/display-text.js';
 import {formatPlayerMenuText} from '../../../webpj/www/core/raw-player-menu.js';
@@ -22,10 +23,12 @@ export class ClientNsHud {
     #controls; #disposed = false;
     // 입력과 메타 배치는 호출자가 같은 Client의 실제 장치를 제공한다.
     constructor(app, root, ui, input) {
-        if (!app || !root || !ui || typeof input?.handle !== 'function' || typeof input.metamapLayout !== 'function') throw new TypeError('NSInfo HUD의 실제 입력·메타 장치 필요');
+        if (!app || !root || !ui || (!input?.devices && typeof input?.handle !== 'function') || typeof input.metamapLayout !== 'function') throw new TypeError('NSInfo HUD의 실제 입력·메타 장치 필요');
         const parts = ui.borrowNsInfoParts(), stones = parts.stones, ns = app._clientNsInfo, storage = app._surfaceStorage;
         // 실제 공유 ScrollingText 사건 전역을 원본 Client 초기값으로 설정한다.
         Object.assign(parts.titleState, {cursorEvent: 0x0200003b, leftTagEvent: 0x02000025, rightTagEvent: 0x02000026});
+        // 실제 종류별 장치가 있으면 같은 공유 버튼과 등록표의 분배기를 사용한다.
+        const dispatcher = input.devices ? new ClientNsInput(root, stones, input.devices) : input;
         const read = address => readClientNsInfo(app, parts.buttonState, parts.titleState, address);
         const buttonOutput = new ClientPlayerButtonOutput(root, parts.background, app._gameAssets, storage, app._clientPaletteScreen, read);
         const glyphs = new GumpGlyphColorState();
@@ -37,7 +40,7 @@ export class ClientNsHud {
             serverName: () => displayTextCodec.decode(ns.resolveServerName(source => displayTextCodec.encode(app._menuLabel(source)))),
             formatZone: (format, server, zone) => { const text = formatPlayerMenuText(format, [server, zone]); if (displayTextCodec.encode(text).length >= 256) throw new RangeError('NSInfo 제목의 실제 256BYTE 범위'); return text; },
             assertion: line => { throw new Error('NSInfo 원본 진단: ' + line); },
-            handle: (...args) => input.handle(...args), metamapLayout: (...args) => input.metamapLayout(...args),
+            handle: (...args) => dispatcher.handle(...args), metamapLayout: (...args) => input.metamapLayout(...args),
             // 공통 Gump는 빈 출력이고 배경·특수 버튼·돌 버튼만 같은 현재 표면에 그린다.
             draw: (kind, token, target, clip) => {
                 if (kind === 'background') parts.background.draw(token, target, clip);

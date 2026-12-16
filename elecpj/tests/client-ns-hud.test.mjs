@@ -24,3 +24,14 @@ test('NSInfo HUD 조립은 실제 자식 생성·버튼 출력·수명 정리를
   owner.dispose();assert.equal(root.createState().count,count);assert.equal(root.node(token),null);assert.throws(()=>owner.create(),/반납된 NSInfo HUD/u);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;}
 });
+
+// 실제 생성된 루트 입력을 같은 Client 등록표의 분배기에 전달한다.
+test('NSInfo HUD는 종류별 장치가 있으면 실제 파생 입력으로 분배한다',t=>{
+ const {app}=netstormEditorClientScene(t); app._ensureClientChatInitialized(); app._clientNsInfo=new ClientLanNsInfoGlobals();
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;let owner;
+ try {
+  app._createCampaignProductionHud(production);const root=app._clientGump,calls=[];
+  owner=new ClientNsHud(app,root,production.ui,{devices:{root:token=>({command:()=>99,base:(...args)=>(calls.push([token,...args]),4)})},metamapLayout:()=>{throw new Error('선택되지 않은 메타 배치');}});
+  const token=owner.create();assert.equal(root.handle(token,2,3,4),4);assert.deepEqual(calls,[[token,2,3,4]]);
+ } finally { owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null; }
+});
