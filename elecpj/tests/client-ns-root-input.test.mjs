@@ -1,0 +1,11 @@
+// 실제 Client CS·정렬표를 NSInfo 루트 사건과 현재 장치에 연결한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {netstormEditorClientScene} from './netstorm-editor-client-support.mjs';
+import {ProductionMaintenancePanel} from '../../webpj/www/core/raw-production-maintenance.js';
+import {ClientChallengeGlobals} from '../src/network/client-challenge-globals.js';
+import {ClientLanNsInfoGlobals} from '../src/network/client-lan-ns-info-globals.js';
+import {createClientNsRootInput} from '../src/editor/client-ns-root-input.js';
+import {handleNativeNsInfo} from '../src/editor/native-ns-info-input.js';
+
+test('실제 정렬 CS의 메뉴·중심 이동·추방은 현재 장치와 원문 패킷을 사용한다',t=>{const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();app._clientChallenge=new ClientChallengeGlobals();app._clientChallenge.prepare(()=>{});const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;try{app._createCampaignProductionHud(production);const parts=production.ui.borrowNsInfoParts(),record=app._clientChallenge.participant(3),view=new DataView(record.buffer,record.byteOffset,record.byteLength),events=[];record[0x64]=1;view.setUint32(4,55,true);view.setUint32(0xb8,99,true);app._clientNsInfo.rosterOrder[2]=3;parts.titleState.leftTagEvent=0x02000025;parts.titleState.rightTagEvent=0x02000026;const hooks=createClientNsRootInput(app,parts,{mouse:()=>({x:4,y:5}),menu:(...args)=>events.push(['menu',...args]),center:sid=>events.push(['center',sid]),network:()=>({sendMetaStatus:writer=>{const packet=new Uint8Array(12);writer(packet);events.push(['packet',...packet]);}}),sound:(...args)=>events.push(['sound',...args]),base:(...args)=>(events.push(['base',...args]),17)},123);assert.equal(handleNativeNsInfo(0x02000025,0,2,hooks),1);assert.equal(handleNativeNsInfo(0x02000026,0,2,hooks),1);assert.equal(handleNativeNsInfo(app._clientNsInfo.kickoffCommand,0,3,hooks),1);assert.equal(handleNativeNsInfo(0,4,5,hooks),17);assert.deepEqual(events,[['menu',3,{x:4,y:5}],['center',99],['sound','chalKickedoff.wav',0,0,0,1,0],['packet',0,0,0,0,55,0,0,0,8,0,0,0],['base',123,0,4,5]]);}finally{production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}});
