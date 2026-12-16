@@ -35,7 +35,7 @@ test('NSInfo HUD 루트 입력은 실제 CS와 현재 화면 좌표를 사용한
  const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;let owner;
  try{app._createCampaignProductionHud(production);const root=app._clientGump,calls=[],hud={baseHandle:(...args)=>(calls.push(['base',...args]),4)};
   const devices=createClientNsHudRootDevices(app,production.ui,hud,(...args)=>calls.push(['menu',...args]));owner=new ClientNsHud(app,root,production.ui,{devices});const token=owner.create();
-  const record=app._clientChallenge.participant(3);record[0x64]=1;app._clientNsInfo.rosterOrder[2]=3;app._input.pointer.x=41;app._input.pointer.y=53;
+  const record=app._clientChallenge.participant(3);record[0x64]=1;app._clientNsInfo.rosterOrder[2]=3;app._input.pointer.x=1;app._input.pointer.y=2;app._clientGameplay.selection.mouse.x=41;app._clientGameplay.selection.mouse.y=53;
   assert.equal(root.handle(token,0x02000025,0,2),1);assert.deepEqual(calls,[['menu',3,{x:41,y:53}]]);
   assert.equal(root.handle(token,2,3,4),4);assert.deepEqual(calls.at(-1),['base',token,2,3,4]);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
@@ -48,7 +48,7 @@ test('NSInfo HUD 루트는 실제 자기 참가자 메뉴를 연다',t=>{
  try{app._createCampaignProductionHud(production);const root=app._clientGump,menu=production.ui.borrowNsInfoParts().menu,calls=[],attach=menu.attachObject.bind(menu);
   menu.attachObject=(object,x,y)=>{calls.push([menu.current(),object,x,y]);return attach(object,x,y);};
   const devices=createClientNsHudRootMenu(app,production.ui,{baseHandle:()=>0},{command:address=>address,playerMenu:()=>{throw new Error('타인 메뉴 불필요');}});owner=new ClientNsHud(app,root,production.ui,{devices});const token=owner.create();
-  const record=app._clientChallenge.participant(3);record[0x64]=1;new DataView(record.buffer,record.byteOffset,record.byteLength).setUint32(4,7,true);record[0x26]=65;app._clientSubscriber.mySubscriber().value=7;app._clientNsInfo.rosterOrder[2]=3;app._input.pointer.x=41;app._input.pointer.y=53;
+  const record=app._clientChallenge.participant(3);record[0x64]=1;new DataView(record.buffer,record.byteOffset,record.byteLength).setUint32(4,7,true);record[0x26]=65;app._clientSubscriber.mySubscriber().value=7;app._clientNsInfo.rosterOrder[2]=3;app._input.pointer.x=1;app._input.pointer.y=2;app._clientGameplay.selection.mouse.x=41;app._clientGameplay.selection.mouse.y=53;
   assert.equal(root.handle(token,0x02000025,0,2),1);assert.equal(calls.length,1);const [opened,object,x,y]=calls[0];assert.deepEqual([object,x,y],[0,41,53]);assert.equal(root.node(opened).itemCount,1);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });
@@ -60,7 +60,7 @@ test('NSInfo 루트 메뉴 기본 장치는 공유 Player 메뉴와 명령을 �
  try{app._createCampaignProductionHud(production);const root=app._clientGump,original=production.ui.borrowNsInfoParts(),menu=original.menu,calls=[];let command=0x0200009b;
   const parts={...original,playerViewInfo:()=>{calls.push(['command',command]);return command;},playerMenu:subscriber=>{calls.push(['player',subscriber]);return 11;}};
   const ui={borrowNsInfoParts:()=>parts},attach=menu.attachObject.bind(menu);menu.attachObject=(object,x,y)=>{calls.push(['self',object,x,y]);return attach(object,x,y);};menu.attachObjectToken=(...args)=>calls.push(['other',...args]);
-  const devices=createClientNsHudRootMenu(app,ui,{baseHandle:()=>0});owner=new ClientNsHud(app,root,ui,{devices});const token=owner.create(),record=app._clientChallenge.participant(3);record[0x64]=1;new DataView(record.buffer,record.byteOffset,record.byteLength).setUint32(4,7,true);record[0x26]=65;app._clientNsInfo.rosterOrder[2]=3;app._clientSubscriber.mySubscriber().value=7;app._input.pointer.x=0;app._input.pointer.y=0;
+  const devices=createClientNsHudRootMenu(app,ui,{baseHandle:()=>0});owner=new ClientNsHud(app,root,ui,{devices});const token=owner.create(),record=app._clientChallenge.participant(3);record[0x64]=1;new DataView(record.buffer,record.byteOffset,record.byteLength).setUint32(4,7,true);record[0x26]=65;app._clientNsInfo.rosterOrder[2]=3;app._clientSubscriber.mySubscriber().value=7;app._input.pointer.x=91;app._input.pointer.y=92;app._clientGameplay.selection.mouse.x=0;app._clientGameplay.selection.mouse.y=0;
   assert.equal(root.handle(token,0x02000025,0,2),1);assert.deepEqual(calls.slice(0,2),[['command',command],['self',0,0,0]]);command=0x02000042;app._clientSubscriber.mySubscriber().value=9;
   assert.equal(root.handle(token,0x02000025,0,2),1);assert.deepEqual(calls.slice(2),[['player',7],['other',11,0,0,0,menu.root(),0]]);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}

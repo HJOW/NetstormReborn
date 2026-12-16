@@ -1,17 +1,21 @@
 // NSInfo 루트 입력이 같은 Client의 CS·정렬표·현재 전역을 빌리게 한다.
 import {readClientNsInfo} from './client-ns-info-read.js';
+import {createCameraHomeState} from '../../../webpj/www/core/camera-home.js';
 
 // 현재 Client의 화면·World·네트워크와 HUD 기본 처리를 입력 시점에 빌린다.
 // menu는 같은 공유 메뉴에 참가자 메뉴를 여는 실제 호출자다.
 export function createClientNsRootDevices(app,hud,menu){
  if(!app||!hud||typeof hud.baseHandle!=='function'||typeof menu!=='function')throw new TypeError('NSInfo 루트의 실제 HUD 장치 필요');
  return {
-  // 좌표는 클릭 당시의 현재 입력 상태를 사용한다.
-  mouse:()=>({x:app._input.pointer.x|0,y:app._input.pointer.y|0}),
+  // 원문은 브라우저 포인터가 아니라 현재 Client 선택 전역의 화면 좌표를 읽는다.
+  mouse:()=>({x:app._clientGameplay.selection.mouse.x|0,y:app._clientGameplay.selection.mouse.y|0}),
   // 참가자 메뉴는 현재 호출자에 전달한다.
   menu:(...args)=>menu(...args),
-  // 실제 World가 없는 메타 상태를 성공으로 처리하지 않는다.
-  center:sid=>{const world=app._campaignWorld;if(!world||typeof world.centerOnObject!=='function')throw new Error('NSInfo의 현재 World 중심 장치 미연결');return world.centerOnObject(sid);},
+  // 메타는 World가 없어도 현재 Session과 공통 카메라 적용 장치를 사용한다.
+  center:sid=>{const gameplay=app._clientGameplay,session=gameplay.requireSession(),screen=app._clientPaletteScreen,camera=gameplay.camera(),before=camera.rendererView().pixels,state=createCameraHomeState();state.width=screen.width;state.height=screen.height;
+   session.centerCameraOn(sid,state,()=>app._campaignCameraDevice().commitCameraNow());const after=camera.rendererView().pixels;
+   if(before.x!==after.x||before.y!==after.y){app._campaignWorld?.cameraApplied();app._displayDirty=true;}
+  },
   // 연결 교체 후에도 실제 현재 네트워크 소유자를 조회한다.
   network:()=>app.platform.extensions.invoke('network.client',()=>{throw new Error('NSInfo의 현재 네트워크 Client 미연결');},app),
   // 원문 우선순위 등 여섯 음향 인자를 현재 음향 소유자에 그대로 전달한다.

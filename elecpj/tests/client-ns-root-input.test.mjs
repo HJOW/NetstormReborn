@@ -15,9 +15,11 @@ test('NSInfo 루트 장치는 현재 Client와 HUD 효과를 지연 조회한다
  const {app}=netstormEditorClientScene(t),events=[],hud={baseHandle:(...args)=>(events.push(['base',...args]),7)};app._clientSoundPlayer.playByName=(...args)=>events.push(['sound',...args]);
  let owner={id:1};const unregister=app.platform.extensions.register('network.client',current=>{assert.equal(current,app);return owner;});
  const devices=createClientNsRootDevices(app,hud,(...args)=>events.push(['menu',...args]));
- try{app._input.pointer.x=4;app._input.pointer.y=5;assert.deepEqual(devices.mouse(),{x:4,y:5});app._input.pointer.x=9;assert.equal(devices.mouse().x,9);
-  assert.equal(devices.network(),owner);owner={id:2};assert.equal(devices.network(),owner);assert.throws(()=>devices.center(8),/World 중심/u);
-  app._campaignWorld={centerOnObject:sid=>events.push(['center',sid])};devices.center(8);devices.menu(3,{x:9,y:5});devices.sound('chalKickedoff.wav',0,0,0,1,0);assert.equal(devices.base(1,2,3,4),7);
-  assert.deepEqual(events,[['center',8],['menu',3,{x:9,y:5}],['sound','chalKickedoff.wav',0,0,0,1,0],['base',1,2,3,4]]);
- }finally{app._campaignWorld=null;unregister();}
+ try{app._input.pointer.x=99;app._input.pointer.y=98;app._clientGameplay.selection.mouse.x=4;app._clientGameplay.selection.mouse.y=5;assert.deepEqual(devices.mouse(),{x:4,y:5});app._clientGameplay.selection.mouse.x=9;assert.equal(devices.mouse().x,9);
+  assert.equal(devices.network(),owner);owner={id:2};assert.equal(devices.network(),owner);assert.throws(()=>devices.center(8));
+  const camera=app._clientGameplay.camera(),screen=app._clientPaletteScreen;app._clientGameplay.requireSession=()=>({centerCameraOn:(sid,state,apply)=>{events.push(['center',sid,state.width,state.height]);apply();}});
+  app._campaignCameraDevice=()=>({commitCameraNow:()=>{events.push(['commit']);camera.rendererView().setPixels(11,12);}});app._displayDirty=false;devices.center(8);assert.equal(app._displayDirty,true);
+  app._campaignWorld={cameraApplied:()=>events.push(['world'])};camera.rendererView().setPixels(0,0);devices.center(8);devices.menu(3,{x:9,y:5});devices.sound('chalKickedoff.wav',0,0,0,1,0);assert.equal(devices.base(1,2,3,4),7);
+  assert.deepEqual(events,[['center',8,screen.width,screen.height],['commit'],['center',8,screen.width,screen.height],['commit'],['world'],['menu',3,{x:9,y:5}],['sound','chalKickedoff.wav',0,0,0,1,0],['base',1,2,3,4]]);
+ }finally{app._campaignWorld=null;delete app._clientGameplay.requireSession;delete app._campaignCameraDevice;unregister();}
 });

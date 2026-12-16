@@ -25,7 +25,7 @@ export function createClientPlayerInfoInput(app,root,parts){
   // 서식은 BYTE 문자열을 유지하고 공유 메뉴에 넣을 때 표시 문자열로 해독한다.
   translate:text=>bytes(app._menuLabel(text)),beginMenu:()=>menu.beginFancy(),title:text=>menu.title(display(text)),
   item:(text,command,parameter)=>menu.entry(display(text),command,parameter,true,true,false),
-  // 현재 화면 좌표에서 같은 메뉴 스택을 실제 루트에 부착한다.
-  attachMenu:()=>menu.attach({x:app._input.pointer.x|0,y:app._input.pointer.y|0},menu.root()),
+  // 현재 Client 선택 전역의 화면 좌표에서 같은 메뉴 스택을 부착한다.
+  attachMenu:()=>menu.attach({x:app._clientGameplay.selection.mouse.x|0,y:app._clientGameplay.selection.mouse.y|0},menu.root()),
  };
 }
