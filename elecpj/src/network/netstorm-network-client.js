@@ -3,6 +3,7 @@ import {ClientLanConnectionGlobals} from './client-lan-connection-globals.js';
 import {ClientLanNsInfoGlobals} from './client-lan-ns-info-globals.js';
 import {refreshClientNsInfo} from '../editor/client-ns-info-refresh.js';
 import {calibrateClientMetaProjection,projectClientMetaObject} from './client-meta-projection.js';
+import {animateClientMetaCamera,startClientMetaIntroCamera} from './client-meta-camera-rig.js';
 import {ProductLanRecoveryOwner} from './product-lan-recovery.js'; // CPP Client의 LanRecovery owner 지연 생성·반납·진단을 제품 Client에 둔다. (2026-12-09 WB04-E1868)
 import {deleteClientSavedState} from '../editor/client-saved-state-delete.js'; // 결과별·Reset All 삭제의 Native/기록 파일 거래를 제품 Client에 둔다. (2026-12-09 WB04-E1870)
 import {ClientPacketRecord} from './client-packet-record.js';
@@ -68,7 +69,9 @@ export class NetstormNetworkClient {
         // 현재 논리 화면 크기를 매 수신 시 같은 Client 수명에서 읽는다.
         this.#client.screenWidth=()=>{this.#live();return app._layout.logicalWidth;};this.#client.screenHeight=()=>{this.#live();return app._layout.logicalHeight;};
         // 같은 장기 Client의 실제 카메라 보정과 객체 투영만 노출한다.
-        this.#client.calibrateMetaProjection=()=>{this.#live();return calibrateClientMetaProjection(app);};this.#client.projectMetaObject=(...args)=>{this.#live();return projectClientMetaObject(app,...args);};this.interpretOptions();
+        this.#client.calibrateMetaProjection=()=>{this.#live();return calibrateClientMetaProjection(app);};this.#client.projectMetaObject=(...args)=>{this.#live();return projectClientMetaObject(app,...args);};
+        // 실제 Client 수명이 끝나면 카메라 공장도 장기 전역을 다시 빌릴 수 없다.
+        this.#client.animateMetaCamera=(...args)=>{this.#live();return animateClientMetaCamera(app,...args);};this.#client.startMetaIntroCamera=()=>{this.#live();return startClientMetaIntroCamera(app);};this.interpretOptions();
     }
     // Native 활동 수신은 현재 실제 경고 owner에서만 해당 안내를 지운다. World/새 창을 만들지 않는다.
     removeNativePacketMessage(kind,player,value) { this.#live();const messages=this.#app._campaignProduction?.ui?.warnings();if(!messages)throw new Error('활동 안내 제거의 실제 현재 UI 미연결');return messages.remove(kind|0,player|0,value|0); }
