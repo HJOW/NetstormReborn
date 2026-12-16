@@ -16,6 +16,7 @@ import { createElectronPlatform } from '../src/platform/game-platform.js'; // �
 import { savedStateImage } from './saved-state-read-support.mjs';
 import { SET_OBJECT_OWNER_COMMAND } from '../../webpj/www/core/object-owner-commands.js';
 import { TYPE_LOAD_ORDER } from '../../webpj/www/assets/type-table.js';
+import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { openNetstormEditorObjectMenu } from '../src/editor/netstorm-editor-ui.js';
 import { ADD_ISLAND_COMMAND } from '../src/editor/editor-island-dialog.js';
 import { EditorIslandWindowNode } from '../src/editor/client-editor-island-window.js';
@@ -25,25 +26,24 @@ import { EDITOR_TEST_BATTLE } from '../src/editor/editor-test-battle.js';
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
 
 // 실제 메뉴 버튼의 외부 DOM 부착/반납만 제공한다. Gump/World/게임 입력은 앱 본문을 사용한다.
-function scene(t) {
-    const io = editorFileIpcScene(t), native = netstormEditorClientScene(t), { app } = native, buttons = [];
+function scene(t, makePlatform = null) {
+    const io = editorFileIpcScene(t), savedState = new SavedStateFile(io.metadataRoot); t.after(() => savedState.dispose());
+    const platform = makePlatform?.(io, savedState), native = netstormEditorClientScene(t, platform ? { platform } : {}), { app } = native, buttons = [];
     Object.assign(app._layout, { left: 0, top: 0, cssWidth: 1280, cssHeight: 720 }); app._root.clientWidth = 1280;
     app._root.ownerDocument.createElement = (tag) => {
         assert.equal(tag, 'button'); const button = { style: {}, setAttribute: () => {}, addEventListener: () => {}, removeEventListener: () => {}, getBoundingClientRect: () => ({ width: 70 }), remove: () => { const at = buttons.indexOf(button); if (at >= 0) buttons.splice(at, 1); } }; return button;
     };
     app._root.appendChild = (button) => buttons.push(button);
     app._gameData.set('startupStateCheck', 0); app._gameData.set('registeredSubId', 12345); app._gameData.set('newFort', 'Default'); app._clientLocal.state().phase[0] = 3;
-    const savedState = new SavedStateFile(io.metadataRoot); t.after(() => savedState.dispose());
     const state = new NetstormEditorState(app, io.files, savedState);
-    return { ...io, ...native, buttons, savedState, state };
+    return { ...io, ...native, buttons, savedState, state, platform };
 }
 
 test('실제 Electron 합성은 비활성 네트워크가 편집 Poll을 덮지 않고 같은 파일/Client에 World를 설치한다',(t)=>{
-    const s=scene(t),app=s.app,connections=app._clientConnections;
     // 이 검사에서 선택하지 않은 네트워크/OS 장치는 빈 성공을 반환하지 않는다.
     const unused=()=>{throw new Error('선택하지 않은 합성 호스트 장치');};
-    const platform=createElectronPlatform({...s.host,screenMode:undefined,savedState:s.savedState,storage:{getItem:unused,setItem:unused,removeItem:unused},resetAll:unused,quit:unused,display:{read:()=>({width:1280,height:720}),apply:unused},lan:{open:unused},rootServers:{load:unused,save:unused},packetRecord:{open:unused,write:unused,close:unused}});
-    app.platform=createGamePlatform(platform);
+    // Client 전역은 제품처럼 플랫폼 확장을 설치한 뒤 초기화한다.
+    const s=scene(t,(io,savedState)=>({...createElectronPlatform({...io.host,screenMode:undefined,savedState,storage:{getItem:unused,setItem:unused,removeItem:unused},resetAll:unused,quit:unused,display:{read:()=>({width:1280,height:720}),apply:unused},lan:{open:unused},rootServers:{load:unused,save:unused},packetRecord:{open:unused,write:unused,close:unused}}),createColorMapFiles:()=>new MemoryColorMapFiles()})),app=s.app,connections=app._clientConnections,platform=s.platform;
     try {
         platform.extensions['editor.command'](app,{name:'ReadFort',argument:'TEST01'});
         assert.equal(platform.extensions['state.poll'](app),true);assert.equal(platform.extensions['state.poll'](app),true);
