@@ -25,3 +25,16 @@ test('메타 spring 시간 진행은 CPP 경계와 전체 필드가 같다',()=>
   assert.equal(Number(spring.advance()),Number(advanced),name);assert.equal(Buffer.from(fields).toString('hex'),expected,name);
  }
 });
+
+// 독립 CPP가 같은 고정 입력 생성기로 관측한 두 차례 진행 결과를 전수 비교한다.
+test('메타 spring은 CPP 다양한 목표와 연속 진행 240사례가 같다',()=>{
+ const rows=fs.readFileSync(new URL('./fixtures/meta-spring-matrix-cpp-20261217.tsv',import.meta.url),'utf8').trim().split(/\r?\n/u);assert.equal(rows.length,240);let seed=0x12345678;
+ // 게임 난수와 별도인 관측 입력 생성기의 DWORD 감김을 유지한다.
+ const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed;};
+ for(let index=0;index<120;index++){ // 각 목표는 새 원문 물리에서 시작한다.
+  const fast=next()&1,camera=(next()%81-40)/4,x=(next()%801-400)/8,y=(next()%801-400)/8,z=(next()%321-160)/8,flags=(next()%4)*4,delta=(next()%121)/60,fields=new Uint8Array(0x5c).fill(0xa5);let now=0;const spring=new NativeSpring3d(fields,{now:()=>now,fast:()=>fast,cameraHeight:()=>camera});spring.initialize();spring.target(x,y,z,flags);
+  for(let pass=0;pass<2;pass++){ // 두 번째 실행은 첫 결과와 현재 시각을 그대로 이어 쓴다.
+   const [expectedIndex,expectedPass,advanced,expected]=rows[index*2+pass].split('\t');assert.equal(Number(expectedIndex),index);assert.equal(Number(expectedPass),pass);now+=delta;assert.equal(Number(spring.advance()),Number(advanced),`${index}:${pass}`);assert.equal(Buffer.from(fields).toString('hex'),expected,`${index}:${pass}`);
+  }
+ }
+});

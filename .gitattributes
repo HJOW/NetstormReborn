@@ -3430,3 +3430,4 @@ elecpj/tests/fixtures/meta-geometry-observer-cpp-20261217.tsv -text
 # 메타 spring의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-spring-target-cpp-20261217.tsv -text
 elecpj/tests/fixtures/meta-spring-advance-cpp-20261217.tsv -text
+elecpj/tests/fixtures/meta-spring-matrix-cpp-20261217.tsv -text

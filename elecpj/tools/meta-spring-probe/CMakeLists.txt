@@ -10,3 +10,8 @@ target_include_directories(meta-spring-advance-probe PRIVATE "${REPO}/cpppj/src"
 target_compile_features(meta-spring-advance-probe PRIVATE cxx_std_20)
 target_compile_options(meta-spring-advance-probe PRIVATE /utf-8)
 target_link_libraries(meta-spring-advance-probe PRIVATE "${REPO}/cpppj/build/lib/Release/netstorm.lib" ws2_32 winmm ddraw dxguid ole32 user32 gdi32 advapi32 shell32 dwmapi d3d11 d3dcompiler)
+add_executable(meta-spring-matrix-probe matrix.cpp)
+target_include_directories(meta-spring-matrix-probe PRIVATE "${REPO}/cpppj/src")
+target_compile_features(meta-spring-matrix-probe PRIVATE cxx_std_20)
+target_compile_options(meta-spring-matrix-probe PRIVATE /utf-8)
+target_link_libraries(meta-spring-matrix-probe PRIVATE "${REPO}/cpppj/build/lib/Release/netstorm.lib" ws2_32 winmm ddraw dxguid ole32 user32 gdi32 advapi32 shell32 dwmapi d3d11 d3dcompiler)
