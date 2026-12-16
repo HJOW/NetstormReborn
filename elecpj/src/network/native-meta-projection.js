@@ -67,3 +67,24 @@ export function projectMetaCoordinates(camera,view,x,y,z) {
     if(depth<=-1)return {position:[Math.fround(viewport[0]+dx),Math.fround(dy+screen[1])],clipped:1,scale:0};
     const divisor=depth+1;return {position:[Math.fround(dx/divisor+viewport[0]),Math.fround(dy/divisor+screen[1])],clipped:0,scale:Math.fround(1/divisor)};
 }
+
+// 최초 기준 투영이 완료된 뒤에만 배율·기준 높이·완료 플래그를 순서대로 쓴다.
+export function calibrateMetaProjection(state,view,assertion) {
+    if(state.calibrated)return;
+    const projected=projectMetaCoordinates(new MetaProjectionCamera(),view,0,0,4);
+    if(projected.clipped){if(typeof assertion!=='function')throw new Error('메타 기준 투영의 실제 clipped 진단 미연결');assertion('!clipped',0x439);}
+    state.referenceScale=projected.scale;state.referenceHeight=60;state.calibrated=1;
+}
+
+// 원문의 선택된 폭만 낮은 바이트부터 쓰고 범위 오류 전에 주변 필드를 건드리지 않는다.
+function put(raw,at,value,width){if(!(raw instanceof Uint8Array)||at>raw.length||width>raw.length-at)throw new RangeError('메타 투영의 실제 raw 저장 범위 부족');for(let i=0;i<width;i++)raw[at+i]=value>>>(8*i);} // 같은 값의 각 바이트를 원래 순서대로 쓴다.
+
+// 실제 객체의 배율 필드를 먼저 쓰고 후행 UI 배율 제한은 반환 클리핑에만 반영한다.
+export function projectMetaObject(raw,state,view,screenFlags,x,y,z,normalize) {
+    const result=projectMetaCoordinates(state.camera,view,x,y,z);
+    if(normalize&&(screenFlags&0x10))result.scale=Math.fround(result.scale/state.referenceScale);
+    const fixed=cameraFtolLow(result.scale*65536)>>>0;
+    put(raw,8,fixed,2);put(raw,0x1a,((fixed>>>16)&0x3fff)|(result.clipped?0x4000:0),4);
+    if((result.scale<0.9||result.scale>1.1)&&result.scale!==0)result.clipped=1;
+    return result;
+}

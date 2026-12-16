@@ -80,7 +80,7 @@ cpppj/src/client/NativeMetaParticipantMove.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaParticipantName.cpp	mp	src/network/native-meta-participant-name.js	b810ebe01	partial	[exclude-mp] E2562 이름표·88h 본문과 CS 검사, 실제 수신·표시 장치 결선은 EL-9-22에 남음
 cpppj/src/client/NativeMetaParticipantRemove.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaPlayerMenu.cpp	mp			partial	[exclude-mp] E2494 참가자 메뉴 부모·신뢰도 이식, 실제 메뉴 결선과 독립 C++ 대조 남음
-cpppj/src/client/NativeMetaProjection.cpp	mp	src/network/native-meta-projection.js;src/network/client-challenge-globals.js	aebe0f128aabbed592f132f57c5d8b87264ddacf	partial	[exclude-mp] E1737 초기 물리·Client 수명; E2576 Denominator/Center/Project 좌표와 CPP 6사례 float 비트 대조. Calibrate/객체 배율과 실제 표시 caller는 EL-9-19에 남음. docs/elecpj-cs-queries-1737-20261205.md;docs/elecpj-meta-projection-2576-20261217.md
+cpppj/src/client/NativeMetaProjection.cpp	mp	src/network/native-meta-projection.js;src/network/client-challenge-globals.js	aebe0f128aabbed592f132f57c5d8b87264ddacf	partial	[exclude-mp] E1737 초기 물리·Client 수명; E2576 좌표 6사례, E2577 보정/객체 배율 6사례의 CPP 관측 비트·raw 대조. 실제 표시 caller와 나머지 경계는 EL-9-19에 남음. docs/elecpj-meta-projection-2576-20261217.md;docs/elecpj-meta-projection-object-2577-20261217.md
 cpppj/src/client/NativeMetaSail.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaSailError.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaScene.cpp	mp			todo	[exclude-mp]

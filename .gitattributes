@@ -3421,3 +3421,4 @@ elecpj/tests/fixtures/meta-participant-receive-cpp-20261217.tsv -text
 
 # 메타 원근 투영의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-projection-cpp-20261217.tsv -text
+elecpj/tests/fixtures/meta-projection-object-cpp-20261217.tsv -text
