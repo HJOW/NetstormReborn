@@ -1,4 +1,5 @@
 // 일반 부착과 메타 관문 뒤 실제 PlayerInfo의 버튼·글자·기하를 작성한다.
+import {displayTextCodec} from '../../../webpj/www/assets/display-text.js';
 import {battleSlotRank} from '../../../webpj/www/core/raw-battle-option-slots.js';
 
 // 선택한 효과의 실제 장치만 요구한다.
@@ -8,7 +9,7 @@ function read(bytes,at,width=4){if(!(bytes instanceof Uint8Array)||at>bytes.leng
 // 현재 참가자 이름의 첫 NUL 앞 바이트를 보존한다.
 function name(bytes){if(!(bytes instanceof Uint8Array)||bytes.length<0x26)throw new RangeError('PlayerInfo 이름의 실제 CS 범위');const end=bytes.indexOf(0,0x26);if(end<0)throw new RangeError('PlayerInfo 이름의 실제 NUL 없음');let result='';for(let i=0x26;i<end;i+=1)result+=String.fromCharCode(bytes[i]);return result;} // 바이트를 순서대로 복사한다.
 // 원문 고정 256BYTE 서식 범위다.
-function format(text){if(typeof text!=='string'||[...text].some(ch=>ch.charCodeAt(0)>255)||text.length>=256)throw new RangeError('PlayerInfo 실제 256BYTE 서식 범위');return text;}
+function format(text){if(typeof text!=='string'||displayTextCodec.encode(text).length>=256)throw new RangeError('PlayerInfo 실제 256BYTE 서식 범위');return text;}
 // 현재 자식의 표시 비트만 갱신한다.
 function visible(h,token,value){const node=call(h,'node',token);node.flags=value?(node.flags|1)>>>0:(node.flags&0xfffffffe)>>>0;}
 // 계산값과 배율 결과를 각각 float로 저장한다.

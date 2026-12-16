@@ -1,4 +1,5 @@
 // 일반 부착과 메타 관문 뒤 실제 BattleInfo의 옵션·제외 목록을 배치한다.
+import {displayTextCodec} from '../../../webpj/www/assets/display-text.js';
 import {prepareMetaBattleSettings} from './native-battle-settings.js';
 
 // 선택한 실제 장치만 요구한다.
@@ -6,7 +7,7 @@ function call(h,name,...args){if(typeof h?.[name]!=='function')throw new Error('
 // 현재 전투 옵션의 선택된 BYTE만 읽는다.
 function byte(bytes,at){if(!(bytes instanceof Uint8Array)||at>=bytes.length)throw new RangeError('BattleInfo 배치의 실제 옵션 BYTE 범위');return bytes[at];}
 // 원문 256BYTE 서식 결과의 경계를 유지한다.
-function format(text){if(typeof text!=='string'||[...text].some(ch=>ch.charCodeAt(0)>255)||text.length>=256)throw new RangeError('BattleInfo 배치의 실제 256BYTE 서식 범위');return text;}
+function format(text){if(typeof text!=='string'||displayTextCodec.encode(text).length>=256)throw new RangeError('BattleInfo 배치의 실제 256BYTE 서식 범위');return text;}
 // 원문 옵션 범주의 실제 아이콘 문자열이다.
 function category(option){if(option>0&&option<5)return '~[I93.110]';if(option>4&&option<11)return '~[I93.117]';if(option>10&&option<14)return '~[I93.116]';if(option>=14&&option<=21)return '~[I93.115]';return '~[I93.112]';}
 // 원래 계산값의 기본 폭과 배율 결과를 따로 float로 저장한다.

@@ -32,3 +32,8 @@ test('cpppj 전투 정보 배치 두 분기와 일치한다',async()=>{
   layoutNativeMetaBattleInfo(9,h);assert.equal(trace,expectedTrace);assert.equal(`${flags[1].value}:${flags[3].value}:${panel.bytes[0]}`,expectedFlags);assert.equal(nodes.slice(1).map(node=>`${node.baseWidth}:${node.baseHeight}:${node.y}`).join(','),expectedNodes);
  }
 });
+
+// 현재 번역 문자열도 원문 표시 BYTE 크기 안에서 같은 파서에 전달한다.
+test('한국어 옵션 설명을 같은 메타 배치에 전달한다',()=>{
+ const {events,h}=setup(true);h.optionValue=()=> '보통';h.optionName=()=> '옵션';h.description=()=> '유닛';h.translate=()=> '추가';layoutNativeMetaBattleInfo(9,h);assert.ok(events.some(value=>value.includes('보통')));assert.ok(events.some(value=>value.includes('유닛')));
+});
