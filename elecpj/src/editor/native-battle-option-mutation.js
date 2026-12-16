@@ -1,11 +1,11 @@
-// 실제 전투 옵션 물리와 원문 선택 표의 크기를 사용한다.
-const maxima = [4,2,2,1,3,1,3,3,1,3,1,1,1,1,2,5,3,3,2,4,5,3];
+// 실제 전투 옵션 물리와 원문 선택 문자열 표를 공유한다.
+import {maximumBattleOptionChoice} from './native-battle-option-text.js';
 // 선택된 BYTE만 읽어 물리 범위를 확인한다.
 function read(options, at) { if (!(options instanceof Uint8Array) || at >= options.length) throw new RangeError('전투 옵션 BYTE 읽기 범위'); return options[at]; }
 // 선택된 BYTE만 저장한다.
 function write(options, at, value) { if (!(options instanceof Uint8Array) || at >= options.length) throw new RangeError('전투 옵션 BYTE 쓰기 범위'); options[at] = value; }
 // 원문 선택 문자열 표의 마지막 인덱스를 반환한다.
-function maximum(index) { const result = maxima[index >>> 0]; if (result === undefined) throw new RangeError('전투 옵션 선택 표 범위'); return result; }
+function maximum(index) { return maximumBattleOptionChoice(index); }
 // 해당 분기에 도달했을 때만 현재 소리 장치를 요구한다.
 function sound(play) { if (typeof play !== 'function') throw new Error('전투 옵션 실제 소리 장치 미연결'); play(); }
 // 현재 게임 종류 BYTE를 읽는다.
