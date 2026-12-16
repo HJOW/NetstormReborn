@@ -28,3 +28,16 @@ export function createClientNsRootInput(app,parts,devices,token){
  const need=(name,...args)=>{if(typeof devices[name]!=='function')throw new Error('NSInfo 루트의 실제 장치 미연결: '+name);return devices[name](...args);};
  return {command:address=>readClientNsInfo(app,parts.buttonState,parts.titleState,address),roster:index=>{const order=app._clientNsInfo.rosterOrder;if(!order||index>=order.length)throw new RangeError('NSInfo 현재 정렬표 범위');return order[index];},participant:index=>app._clientChallenge.participant(index),mouse:()=>need('mouse'),menu:(...args)=>need('menu',...args),center:sid=>need('center',sid),status:writer=>need('network').sendMetaStatus(writer),kickoffSound:()=>need('sound','chalKickedoff.wav',0,0,0,1,0),base:(event,first,second)=>need('base',token,event,first,second)};
 }
+
+// 같은 생산 메뉴를 빌려 NSInfo 분배기에 루트와 배경의 현재 입력 장치를 제공한다.
+// PlayerInfo·BattleInfo 장치는 호출자가 같은 분배기에 별도로 결합한다.
+export function createClientNsHudRootDevices(app,ui,hud,menu){
+ if(!ui||typeof ui.borrowNsInfoParts!=='function')throw new TypeError('NSInfo 루트의 공유 메뉴 필요');
+ const parts=ui.borrowNsInfoParts(),devices=createClientNsRootDevices(app,hud,menu);
+ return {
+  // 루트 토큰별 기본 입력은 실제 사건에서 같은 현재 Client를 조회한다.
+  root:token=>createClientNsRootInput(app,parts,devices,token),
+  // 배경은 원문의 기본 도움말 입력을 그대로 사용한다.
+  base:(...args)=>devices.base(...args),
+ };
+}
