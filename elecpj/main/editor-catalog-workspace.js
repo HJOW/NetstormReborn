@@ -20,6 +20,11 @@ function inside(root, candidate) { const relative = path.relative(root, candidat
 function processAlive(pid) { try { process.kill(pid, 0); return true; } catch (error) { return error.code !== 'ESRCH'; } }
 // 장부는 UTF-8 손상을 정상 대체 문자로 숨기지 않는다.
 function json(bytes) { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
+// 저장된 루트가 정규화된 절대 경로인지 확인한다. 이전 OS의 경로도 이동 대상이 될 수 있다.
+function validIdentity(value) {
+    if (typeof value !== 'string' || !value || value.includes('\0') || value !== fold(value)) return false;
+    return [path.posix, path.win32].some((format) => format.isAbsolute(value) && fold(format.normalize(value)) === value);
+}
 
 // source/work/metadata를 서로 다른 실제 namespace로 고정하고 한 owner의 장부를 유지한다.
 class EditorCatalogWorkspace {
@@ -94,12 +99,14 @@ class EditorCatalogWorkspace {
         if (bytes === null) { this.#loaded = true; return; }
         try {
             const record = json(bytes), next = new Map();
-            if (record.version !== 1 || record.source !== fold(this.#source.root) || record.work !== fold(this.#files.root) || !Array.isArray(record.entries)) throw new Error('편집 이관 장부 버전/root identity 손상');
+            if (!record || record.version !== 1 || !validIdentity(record.source) || !validIdentity(record.work) || !Array.isArray(record.entries)) throw new Error('편집 이관 장부 버전/root identity 손상');
             for (const entry of record.entries) { // 모든 항목을 검증하기 전에는 부분 장부를 공개하지 않는다.
                 if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'string' || ![PENDING, COMPLETED].includes(entry[1]) || fold(this.#key(entry[0])) !== entry[0] || next.has(entry[0])) throw new Error('편집 이관 장부 항목 손상');
                 next.set(entry[0], entry[1]);
             }
-            this.#entries = next; this.#loaded = true;
+            // 전체 검증 후에만 현재 위치를 원자적으로 게시한다. 실패하면 기존 장부와 owner 거부 상태를 유지한다.
+            if (record.source !== fold(this.#source.root) || record.work !== fold(this.#files.root)) this.#persist(next);
+            else { this.#entries = next; this.#loaded = true; }
         } catch (error) { this.#poisoned = true; throw error; }
     }
     // durable 게시 실패 owner는 중간 메모리로 계속 성공할 수 없다. 기존 장부는 파일 장치가 보존한다.

@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-16 — EL-CP1472-1 장부 이동 코드와 집중 검사.** 저장된 절대 경로의 형식과 전체 항목을 검사한 뒤 현재 source/work 경로를 원자적으로 게시한다. 설치·사용자 저장소 동시 이동 시 수정본·삭제·Pending·재시작과 손상·쓰기 실패를 임시 디스크에서 검사했다. Electron 집중 23/23, lint·경계 검사 통과. 실제 Edit 최초/재진입·프로세스 재시작과 웹 관련 검사는 아직 남아 있으므로 항목은 미완료다.
+
 **2026-12-16 E2509 — E2507 Electron 전체 회귀 실패 해결.** E2508의 EOF 검사 수정 소스 `d600404ba`에서 전체 3,711/3,711 통과, 실패·취소·skip·todo 0 및 종료 코드 0을 확인했다. 이번 요청 범위인 마지막 회귀 실패 건을 마감한다. 남은 NSInfo 실제 HUD 작업은 미완료 상태를 유지한다. [근거](docs/elecpj-electron-regression-2509-20261216.md).
 
 **2026-12-16 E2508 — E2507 TCP 종료 검사 경쟁 조건 수정.** Root 로그인 완료와 EOF 처리를 같은 시점으로 가정하던 검사를 수정했다. 실제 EOF 응답을 지연해 Root가 열린 채 Challenge 로그인까지 진행되는 조건을 재현하고, 전달 후 실제 Root Poll로 노드 정리를 기다린다. Node26·22 네트워크 Client 각36/36 통과. Electron 전체 재검사는 E2509에서 3,711/3,711 통과했다. [근거](docs/elecpj-root-eof-regression-2508-20261216.md).
@@ -895,5 +897,5 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 ### CP1472 사용자 제보 후속 — Edit 장부 경로 이동
 
-- [ ] **EL-CP1472-1 장부 이동 호환.** `elecpj/main/editor-catalog-workspace.js:#load`도 JSON 장부의 source/work identity 변경을 오류로 처리한다(2026-12-16 정적 확인). cpppj CP1472처럼 전체 장부를 검증한 뒤 현재 경로만 원자 갱신한다. 완료 기준: 설치 경로 변경·사용자 저장소 전체 이동 뒤 Edit 최초/재진입·재시작 성공, 편집본/삭제/Pending 보존, 손상/상대 경로 탈출/lease/쓰기 실패 거부 유지, 웹/Electron 관련 검사 통과. C++ 완료를 Electron 완료로 세지 않는다. 근거: [CP1472](docs/exe/cpp-startup-editor-fixes-1472-20261216.md).
+- [ ] **EL-CP1472-1 장부 이동 호환.** 전체 장부 검증 후 현재 경로 원자 갱신과 임시 디스크 집중 검사는 완료했다. 남은 완료 기준: 설치 경로 변경·사용자 저장소 전체 이동 뒤 실제 Edit 최초/재진입·프로세스 재시작 성공과 웹/Electron 관련 검사. C++ 완료를 Electron 완료로 세지 않는다. 근거: [CP1472](docs/exe/cpp-startup-editor-fixes-1472-20261216.md).
 - webpj는 Edit 제외라 장부 수정 대상이 아니다. 시작 화면은 비동기 TITLE 상태의 Canvas 출력이고 향상 모드는 잠겨 있어 CPP 동기식 프레임 보류/GDI 리소스 의존과 같은 결함이 없다. WB/EL 기존 중지·재개 순서는 유지한다.

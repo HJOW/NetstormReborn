@@ -55,12 +55,42 @@ test('Pending 작업본 있음은 완료로 복구하고 Pending missing은 원�
     const broken = env.open(); seedLedger(env, broken, [['d/pending.fort', 1]]); assert.throws(() => broken.read('d/Pending.fort'), /Pending/u); assert.equal(fs.existsSync(path.join(env.workRoot, 'd/Pending.fort')), false);
 });
 
-test('손상/다른 root/경로 이탈 장부는 그대로 보존하고 source 복사로 성공 처리하지 않는다', (t) => {
+test('손상/상대 root/경로 이탈 장부는 그대로 보존하고 source 복사로 성공 처리하지 않는다', (t) => {
     const env = environment(t); env.seed('d/Keep.fort');
     for (const changes of [{ version: 2 }, { source: '다른 설치' }, { entries: [['../outside.fort', 2]] }, { entries: [['d/keep.fort', 7]] }, { entries: [['d/keep.fort', 2], ['d/keep.fort', 2]] }]) { // 각 독립 손상 입력은 파일 복사 전에 거부한다.
         const owner = env.open(), bytes = seedLedger(env, owner, [], changes);
         assert.throws(() => owner.read('d/Keep.fort')); assert.deepEqual(fs.readFileSync(path.join(env.metadataRoot, EDITOR_LEDGER)), bytes); assert.equal(fs.existsSync(env.workRoot), false); owner.dispose();
     }
+});
+
+// 설치와 사용자 저장소를 함께 이동해도 수정본·삭제 표식·복구 대기 상태를 유지한다.
+test('장부 이동은 전체 검증 뒤 identity만 갱신하고 재시작에서도 상태를 보존한다', (t) => {
+    const env = environment(t), owner = env.open();
+    for (const name of ['Keep', 'Deleted', 'Pending']) env.seed(`d/${name}.fort`); // 서로 다른 이관 상태를 준비한다.
+    owner.prepare('d/Keep.fort'); owner.files.writeAtomic('d/Keep.fort', Buffer.from('수정본'));
+    owner.prepare('d/Deleted.fort'); owner.files.remove('d/Deleted.fort');
+    owner.files.prepare('d/Pending.fort', Buffer.from('복구본'));
+    seedLedger(env, owner, [['d/keep.fort', 2], ['d/deleted.fort', 2], ['d/pending.fort', 1]]); owner.dispose();
+    const movedSource = path.join(env.base, 'moved-install'), movedUser = path.join(env.base, 'moved-user');
+    fs.renameSync(env.sourceRoot, movedSource); fs.renameSync(path.dirname(env.workRoot), movedUser);
+    const moved = { sourceRoot: movedSource, workRoot: path.join(movedUser, 'CustomMaps'), metadataRoot: path.join(movedUser, 'Editor') };
+    const next = env.open(moved); assert.equal(next.read('d/Keep.fort').toString(), '수정본'); assert.equal(next.read('d/Deleted.fort'), null);
+    const record = JSON.parse(fs.readFileSync(path.join(moved.metadataRoot, EDITOR_LEDGER), 'utf8'));
+    assert.equal(record.source, fold(fs.realpathSync(movedSource))); assert.equal(record.work, fold(next.files.root)); assert.deepEqual(record.entries.find(([key]) => key === 'd/pending.fort'), ['d/pending.fort', 1]);
+    assert.equal(next.read('d/Pending.fort').toString(), '복구본'); next.dispose();
+    const restarted = env.open(moved); assert.equal(restarted.read('d/Keep.fort').toString(), '수정본'); assert.equal(restarted.read('d/Deleted.fort'), null); assert.equal(restarted.read('d/Pending.fort').toString(), '복구본');
+});
+
+// 이동 장부의 손상과 게시 실패는 이전 바이트를 보존하고 이관을 허용하지 않는다.
+test('이동 장부의 항목 손상과 원자 교체 실패는 기존 장부를 보존한다', (t) => {
+    const env = environment(t); env.seed('d/Keep.fort');
+    const owner = env.open(), oldSource = fold(path.join(env.base, 'old-install'));
+    const corrupt = seedLedger(env, owner, [['../outside', 2]], { source: oldSource });
+    assert.throws(() => owner.read('d/Keep.fort')); assert.deepEqual(fs.readFileSync(path.join(env.metadataRoot, EDITOR_LEDGER)), corrupt); owner.dispose();
+    const io = Object.create(fs); io.renameSync = () => { throw new Error('이동 장부 게시 거부'); };
+    const blocked = env.open({ io }), before = seedLedger(env, blocked, [['d/keep.fort', 2]], { source: oldSource });
+    assert.throws(() => blocked.read('d/Keep.fort'), /이동 장부 게시 거부/u); assert.throws(() => blocked.read('d/Keep.fort'), /재사용 금지/u);
+    assert.deepEqual(fs.readFileSync(path.join(env.metadataRoot, EDITOR_LEDGER)), before); assert.equal(fs.existsSync(env.workRoot), false);
 });
 
 test('장부 게시 실패는 owner를 중단시키고 기존 삭제 표식/권한 오류를 빈 장부로 바꾸지 않는다', (t) => {
