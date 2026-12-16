@@ -934,8 +934,8 @@ public sealed class HostMissionTransitionTests
         Assert.Contains(menu.Tree.LifeState.Idle, value => value == panel.RootToken);
     }
 
-    /// <summary>제품 미션 세션의 회수 수신은 실제 환불·가상 삭제로 라우팅된다.</summary>
-    /// <remarks>2026-12-16 R6 나머지 조각의 회수 제품 결선용으로 추가했다. 운반체 이동 수신은 아직 미연결이다. 송신은 호출 시점에 조회하므로 값 복사를 하지 않는다.</remarks>
+    /// <summary>제품 미션 세션의 회수·이동 수신은 실제 환불·경로 본체로 라우팅된다.</summary>
+    /// <remarks>2026-12-16 R6 나머지 조각의 회수·이동 제품 결선용으로 추가했다. 이동은 비운반체 조기 복귀까지만 고정한다. 송신은 호출 시점에 조회하므로 값 복사를 하지 않는다.</remarks>
     [Fact]
     public void ProductMissionSalvageRoutesToActualBody()
     {
@@ -965,7 +965,14 @@ public sealed class HostMissionTransitionTests
         BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(4, 2), (ushort)sid);
         session.ReceiveWorldSalvage(owner, packet);
         Assert.NotEqual(0, session.Pool.Slot(sid)[11] & Netstorm.Core.Original.RawSidPool.FreeBit);
-        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => session.ReceiveWorldCarrierMove(1, new byte[18])).Message);
+        // 같은 제품 세션의 이동 수신도 실제 본체에 이어져 비운반체는 조용히 돌아온다.
+        int fresh = session.Pool.Allocate(Netstorm.Core.Simulation.SidAllocation.Client);
+        byte[] move = new byte[18];
+        move[0] = 1; move[1] = 0x40;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(move.AsSpan(2, 2), 18);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(move.AsSpan(4, 2), (ushort)fresh);
+        var before = Assert.IsType<HostSession>(Raw("_missionSession"));
+        before.ReceiveWorldCarrierMove(1, move);
     }
 
 }

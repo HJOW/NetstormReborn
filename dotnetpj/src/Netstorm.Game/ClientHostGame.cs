@@ -1003,6 +1003,9 @@ public sealed partial class ClientHostGame : Game
             (_missionAudio ?? throw new InvalidOperationException("미션 Dude 이동 소리의 실제 장기 음향 미설치")).BindDudeMotion(session, worldDefinitions);
             // 일반 미션의 운반체 도착도 같은 현재 Motion과 공간의 회피를 사용한다.
             session.BuildCarrierEscapeWorldDevices();
+            // R6 나머지 조각: 이동 수신 장치를 실제 선택·경로·수송에 잇는다. 송신은 호출 시점에 조회한다.
+            // 근거: cpppj RawCampaignSession.cpp ConnectMotion의 이동 send 호출 시점 조회(CP1467)와 원문 428570 수신 순서다.
+            session.BuildProductCarrierMoveWorldDevices(storage.Types);
             // R6-G4: 미션 경로의 실제 건설 본체(보상·에너지·총표적·취소·배치·통지·확정·요청·명령·운반) 설치. live AI 배치가 로컬 건설 본체에 닿는다.
             // 근거: 일반 전투 CarrierDrop 모듈과 Devastation 비행 기반의 같은 설치 순서다. 설치만 하고 풀·난수를 건드리지 않아 시작 덤프에는 닿지 않는다.
             session.BuildGunTargetWorldDevices(worldDefinitions);
