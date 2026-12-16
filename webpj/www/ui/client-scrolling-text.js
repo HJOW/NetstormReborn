@@ -54,6 +54,10 @@ export class ClientScrollingText {
     atBottom(token) { return this.#body.atBottom(token); }
     // 맨 아래 보기를 다음 그리기 때 적용하도록 요청한다(원본 `RequestBottom`, extra 는 저장만 한다). (2026-11-22 WB04-E1169)
     requestBottom(token, extra = 0) { this.#body.requestBottom(token, extra); }
+    // 명시 문맥과 메타데이터로 같은 다중 줄 버퍼에 원문 글자 코드를 추가한다.
+    appendText(token, bytes, context, metadata = 0) { this.#body.appendText(token, bytes, context, -1, metadata); }
+    // 현재 기본 문맥의 사본과 메타데이터로 같은 버퍼에 원문 글자 코드를 추가한다.
+    appendTextDefault(token, bytes, metadata = 0) { this.#body.appendTextDefault(token, bytes, -1, metadata); }
     // 현재 위치에서 delta 만큼 상대 스크롤을 요청한다(음수는 0 으로 제한). (2026-11-22 WB04-E1169)
     requestRelativeScroll(token, delta) { this.#body.requestRelativeScroll(token, delta); }
     // 스크롤 가능 비트의 최하위 비트를 바꾼다(원본 `SetScrollable`, 끄면서 Slider 만 켜져 있으면 Slider 도 끈다). (2026-11-22 WB04-E1169)

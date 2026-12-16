@@ -17,6 +17,7 @@ test('NSInfo HUD 조립은 실제 자식 생성·버튼 출력·수명 정리를
   const events=production.ui.borrowNsInfoParts().titleState; assert.equal(events.cursorEvent,0x0200003b); assert.equal(events.leftTagEvent,0x02000025); assert.equal(events.rightTagEvent,0x02000026);
   const token=owner.create(),info=root.node(token),player=root.node(info.players[0]),button=player.button;
   assert.equal(app._clientNsInfo.current,token);assert.equal(root.createState().count,count+130);
+  const parts=production.ui.borrowNsInfoParts(),buffer=parts.buffers.binding(root.node(info.roster).buffer);parts.scrolling.appendText(info.roster,Uint8Array.of(65,10,0),Uint32Array.of(2,0,1,0,0,0,1,1),7);parts.scrolling.appendTextDefault(info.roster,Uint8Array.of(66,10,0),8);assert.equal(buffer.state.lineCount,2);assert.equal(buffer.state.dirty,1);
   root.handle(button,0x0200003d,1,2);assert.deepEqual(calls[0],['button',button,0x0200003d,1,2]);
   const width=app._layout.logicalWidth,height=app._layout.logicalHeight,state=new GumpDrawState();setGumpDrawClip(state,{left:0,top:0,right:width,bottom:height});
   const pixels=new Uint8Array(width*height).fill(255),target=new GumpPixelTarget(pixels,width,height,state);root.draw(button,state,target);assert.ok(pixels.some(value=>value!==255));
