@@ -260,6 +260,12 @@ export class NetstormNetworkClient {
         this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options};
         this.#opening=(async()=>{const channel=await this.ensureChannel();this.#live();loadClientRootServerList(this.#client,this.#host);const runtime=new MetaConnectionRuntime(this.#client,channel,this.#host,this.#ui);this.#runtime=runtime;this.#context.connections.packetSources().publishMeta(runtime);return runtime;})();const pending=this.#opening;pending.then(()=>{if(this.#opening===pending)this.#opening=null;},()=>{if(this.#opening===pending)this.#opening=null;});return pending;
     }
+    // 실제 현재 메타 소유자가 없으면 생성하거나 송신 성공을 합성하지 않는다.
+    #currentMeta() { this.#live();if(!this.#runtime)throw new Error('현재 메타 송신 Runtime 미준비');return this.#runtime; }
+    // 같은 현재 Runtime의 1fh 상태 송신에 원래 payload writer를 전달한다.
+    sendMetaStatus(writePayload) { return this.#currentMeta().sendMetaStatus(writePayload); }
+    // 같은 현재 Client의 연결표를 선택하는 67h 자료 송신을 전달한다.
+    sendMetaData(key,data,count) { return this.#currentMeta().sendMetaData(key,data,count); }
     // 메뉴 부모가 실제 UI를 준비한 뒤 활성화한다. 이미 존재하는 Runtime/소켓/등록표는 재생성하지 않는다.
     activateState(ui) {
         this.#live();if(this.#state)return Promise.resolve(this.#state);if(this.#activating)return this.#activating;

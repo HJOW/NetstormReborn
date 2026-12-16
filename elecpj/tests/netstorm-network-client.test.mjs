@@ -460,3 +460,6 @@ test('테스트 전투 주소 옵션은 실제 Client BYTE 저장소를 갱신�
         address[0]=81;s.owner.interpretOptions();assert.equal(address[0],81);assert.equal(s.app._clientRandom.crt.state,random);assert.equal(s.view.listeners.size,0);
     } finally { await s.finish(); }
 });
+
+// 제품 Client 송신은 준비된 같은 Runtime만 사용하고 미준비·종료 상태를 거절한다.
+test('메타 송신은 현재 Client Runtime에만 전달하고 조회로 생성하지 않는다',async(t)=>{const s=scene(t);try{const writer=()=>{},bytes=Uint8Array.of(1,2,3);assert.throws(()=>s.owner.sendMetaStatus(writer),/미준비/u);assert.throws(()=>s.owner.sendMetaData(8,bytes,3),/미준비/u);const runtime=await s.owner.ensureMeta(s.ui),calls=[];runtime.sendMetaStatus=value=>{calls.push(['status',value]);return 7;};runtime.sendMetaData=(...args)=>{calls.push(['data',...args]);return 8;};assert.equal(s.owner.sendMetaStatus(writer),7);assert.equal(s.owner.sendMetaData(8,bytes,3),8);assert.deepEqual(calls,[['status',writer],['data',8,bytes,3]]);await s.owner.dispose();assert.throws(()=>s.owner.sendMetaStatus(writer),/반납/u);}finally{await s.finish();}});
