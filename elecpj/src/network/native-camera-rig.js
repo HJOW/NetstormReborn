@@ -32,3 +32,27 @@ export class NativeCameraRig extends SquidProcess {
  // 진단은 물리 사본만 제공하고 프레임을 진행하지 않는다.
  fields(){return this.#fields.slice();}
 }
+
+// 현재 부모의 같은 TYPE Rig를 재사용하거나 두 번째 부모 조회 뒤 새 프로세스를 부착한다.
+export function retargetNativeCameraRig(initial,target,globals,hooks){
+ const owner=need(hooks,'currentObject')()>>>0;if(!owner)return;
+ const kernel=need(hooks,'kernel')();
+ // 현재 Kernel 슬롯과 Form TYPE을 매번 조회해 첫 같은 부모만 선택한다.
+ for(let pid=0;pid<=kernel.capacity;pid+=1){
+  const process=kernel.get(pid);if(!(process instanceof SquidProcess))continue;
+  const raw=need(hooks,'raw')(process.form);if(raw.length<11)throw new RangeError('CameraRig 현재 ProcessForm 물리 부족');
+  if(raw[10]!==globals.type())continue;
+  const selected=kernel.get(pid);if(!selected)need(hooks,'assertion')('p != NULL','.\\Animator3d.cpp',0x344);
+  if(!(selected instanceof NativeCameraRig))throw new Error('현재 CameraAnimator TYPE의 실제 클래스 미연결');
+  if(selected.parent===owner){selected.target(target);return;}
+ }
+ const rig=new NativeCameraRig(initial,target,globals,hooks);
+ try{
+  const current=need(hooks,'currentObject')()>>>0;if(!current)return;
+  if(current>65535)throw new RangeError('CameraRig 현재 DWORD owner의 WORD 물리 범위');
+  need(hooks,'host')().attach(rig,globals.type(),current,0x10);
+ }finally{
+  // 등록 전에 실패한 객체만 반환한다. 등록 후 오류는 실제 Kernel이 소유한다.
+  if(!kernel.find(rig)&&kernel.get(0)!==rig)rig.destroy();
+ }
+}
