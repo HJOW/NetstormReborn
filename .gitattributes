@@ -3500,3 +3500,6 @@ elecpj/tests/fixtures/meta-battle-add-cpp-20261217.tsv -text whitespace=cr-at-eo
 
 # 메타 Sprite 출력의 독립 C++ 호출 관측을 보존한다.
 elecpj/tests/fixtures/meta-sprite-draw-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# 메타 주기 갱신의 독립 C++ 객체 물리 관측을 보존한다.
+elecpj/tests/fixtures/meta-poll-cpp-20261217.tsv -text whitespace=cr-at-eol
