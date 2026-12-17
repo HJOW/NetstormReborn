@@ -1226,4 +1226,77 @@ public sealed class HostMissionTransitionTests
         Assert.Throws<ArgumentException>(() => surface.Storage.BindArcSpireAlliances(new uint[81]));
     }
 
+    /// <summary>실제 Vicious 요새와 제품 세션의 정기 피해로 세 적 건물을 자연 파괴한다.</summary>
+    /// <remarks>각 조합은 독립 세션에서 원본과 같은 배치와 25ms 커널 프레임을 사용한다. HP와 파괴 결과는 주입하지 않는다.</remarks>
+    [Theory]
+    [InlineData(86, 86)]
+    [InlineData(87, 88)]
+    [InlineData(88, 86)]
+    public void ViciousArcSpireNaturallyDestroysFactories(int firstType, int secondType)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["vicious", "Player", null])!;
+        var burning = (HostMissionBurning)typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        burning.BindCurrentView(new(80, 30, 1024, 672));
+        var world = session.BuildPlayerWorldHooks();
+
+        // 실제 생성자·소유자·Pop 후처리를 거쳐 원본 회귀와 같은 좌표에 배치한다.
+        int Place(uint type, uint owner, float x)
+        {
+            int sid = world.Create!(type, 2);
+            world.SetOwner!(sid, owner);
+            world.Pop!(sid, x, 240, 0);
+            Assert.Equal(0, session.Pool.Slot(sid)[11] & 7);
+            return sid;
+        }
+
+        int source = Place(149, 1, 180), other = Place(149, 1, 224);
+        int[] victims = [Place((uint)firstType, 2, 194), Place((uint)secondType, 2, 208), Place(75, 2, 216)];
+        Assert.NotNull(session.PlayerProcesses.FindEvent(source, 0));
+        var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        var candidates = new Sid[20]; uint count = 0;
+        Assert.True(surface.Storage.ArcSpire().Collect(new Sid((ushort)source), candidates, ref count, 224, 240, 149),
+            $"이웃 조회 실패 source={source} other={other} extra={session.Pool.Slot(other)[40]} spot={surface.Storage.Spots[240 * 256 + 224]}");
+        Assert.Equal(0, surface.Storage.Types[70].FootX);
+        Assert.Equal(0, surface.Storage.Types[70].FootY);
+        var attack = (RawSurfaceAttackBindings)typeof(ClientSurfaceGlobals).GetField("_nativeAttackBindings", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(surface)!;
+        Action<int, int> beam = attack.Beam!;
+        int beams = 0, dudeBeams = 0;
+        bool factoryDestroyed = false;
+        // 원래 제품 빔을 그대로 호출하면서 워크샾 파괴 뒤 TYPE70에 향한 요청만 관찰한다.
+        attack.Beam = (from, to) =>
+        {
+            beams++;
+            if (factoryDestroyed && session.Pool.Slot(to)[10] == 70) dudeBeams++;
+            beam(from, to);
+        };
+        try
+        {
+            // 제품 세션의 실제 Kernel과 시각만 전진하며 시각에 따른 표시 장치도 함께 갱신한다.
+            for (uint frame = 1; frame <= 6000; frame++)
+            {
+                burning.PrepareFrame(frame * .025, frame);
+                session.AdvanceMissionFrame(.025);
+                factoryDestroyed |= (session.Pool.Slot(victims[0])[11] & RawSidPool.FreeBit) != 0 ||
+                    (session.Pool.Slot(victims[1])[11] & RawSidPool.FreeBit) != 0;
+            }
+        }
+        finally { attack.Beam = beam; }
+        string details = $"시각={session.ProcessTime.Value} 정기={session.PlayerProcesses.FindEvent(source, 0)?.Count()} 동맹={session.Alliances[10]}/{session.Alliances[11]} " +
+            $"spot={surface.Storage.Spots[240 * 256 + 224]} range={surface.Storage.Types[149].Range} dmg={surface.Storage.Types[149].DamagePerSecond} " +
+            $"소유={session.Pool.Slot(source)[34]}/{session.Pool.Slot(other)[34]} 빔={beams} TYPE70빔={dudeBeams} " +
+            string.Join(" ", victims.Select(sid => $"sid={sid} type={session.Pool.Slot(sid)[10]} state={session.Pool.Slot(sid)[11]} hp={BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(sid)[26..])}"));
+        Assert.True(victims.All(sid => (session.Pool.Slot(sid)[11] & RawSidPool.FreeBit) != 0), details);
+        Assert.True(beams > 100 && dudeBeams > 0, details);
+        Assert.Equal(0, session.Pool.Slot(source)[11] & 7);
+        Assert.Equal(0, session.Pool.Slot(other)[11] & 7);
+        Assert.True(Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(source, 0)).Count() > 100);
+        Assert.NotNull(session.PlayerProcesses.FindEvent(other, 0));
+        Assert.Equal(0u, session.PlayerProcesses.Destroy().PreDepth);
+        Assert.Equal(0u, session.PlayerProcesses.Destroy().PostDepth);
+        Assert.Equal(0u, session.PostPopDepth);
+    }
+
 }

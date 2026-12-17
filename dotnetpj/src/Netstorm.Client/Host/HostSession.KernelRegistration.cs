@@ -26,7 +26,13 @@ public sealed partial class HostSession
         PlayerProcesses.SetRegularHandler((sid, ev, count, payload) =>
         {
             RequireWorldEffectLifetime();
-            try { return (_worldKernelRegularInner ?? throw new InvalidOperationException("Kernel 내부 정기 사슬 미연결"))(sid, ev, count, payload); }
+            try
+            {
+                // World 대여 중에는 장기 기본 처리기가 자동 선택되지 않으므로 아크 스파이어만 실제 VT 본체로 보낸다.
+                if (BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid)) == 0x50e668)
+                    return storage.HandleDefaultRegular(sid, ev, count, payload);
+                return (_worldKernelRegularInner ?? throw new InvalidOperationException("Kernel 내부 정기 사슬 미연결"))(sid, ev, count, payload);
+            }
             catch
             {
                 // 원문 LogRegularFailure는 noexcept다. 진단 장치 실패도 원래 게임 예외를 가리지 않는다.
