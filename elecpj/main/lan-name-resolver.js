@@ -26,9 +26,9 @@ function answer(bytes,remote,sourcePort,id,name,iface){
 // 각 실제 IPv4 인터페이스의 주소·마스크만 보관하며 중복과 외부 IP를 제외한다.
 function localInterfaces(inventory){const result=[],seen=new Set();/* 각 인터페이스와 그 주소를 검사한다. */for(const entries of Object.values(inventory))/* 각 주소의 로컬 서브넷을 검사한다. */for(const entry of entries??[]){const ip=address(entry.address),mask=address(entry.netmask);if(entry.family!=='IPv4'||entry.internal||!ip||!mask||!lan(ip)||seen.has(entry.address))continue;const bits=Buffer.from(mask).readUInt32BE(0),inverse=(~bits)>>>0;if(!bits||((inverse&(inverse+1))>>>0)!==0)continue;seen.add(entry.address);result.push({text:entry.address,ip,mask});}return result;}
 // 한 링크에만 TTL 1 멀티캐스트 질문을 보내고 정상 응답이나 제한 시간에서 소켓을 반납한다.
-function query(iface,name,protocol,{makeSocket=()=>dgram.createSocket('udp4'),timeout=800,random=()=>crypto.randomInt(1,65536)}={}){
+function query(iface,name,protocol,{makeSocket=()=>dgram.createSocket('udp4'),timeout=800,random=()=>crypto.randomInt(1,65536),signal}={}){
  const port=protocol==='llmnr'?5355:5353,target=protocol==='llmnr'?'224.0.0.252':'224.0.0.251',id=random(),packet=question(name,id);
- return new Promise(resolve=>{let socket,timer,done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);try{socket?.close();}catch{/* 이미 닫힌 소켓은 추가 반납할 필요가 없다. */}resolve(value);};try{socket=makeSocket();socket.once('error',()=>finish(null));socket.on('message',(data,remote)=>{const result=answer(data,remote,port,id,name,iface);if(result)finish(result);});timer=setTimeout(()=>finish(null),timeout);socket.bind(0,iface.text,()=>{if(done)return;try{socket.setMulticastTTL(1);socket.setMulticastInterface(iface.text);socket.send(packet,port,target,error=>{if(error)finish(null);});}catch{finish(null);}});}catch{finish(null);}});
+ return new Promise(resolve=>{let socket,timer,done=false;const abort=()=>finish(null),finish=value=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);if(!socket){resolve(value);return;}try{socket.close(()=>resolve(value));}catch{/* 아직 bind하지 않았거나 이미 닫힌 소켓은 추가 반납할 필요가 없다. */resolve(value);}};try{if(signal?.aborted){finish(null);return;}socket=makeSocket();signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted){finish(null);return;}socket.once('error',()=>finish(null));socket.on('message',(data,remote)=>{const result=answer(data,remote,port,id,name,iface);if(result)finish(result);});timer=setTimeout(()=>finish(null),timeout);socket.bind(0,iface.text,()=>{if(done)return;try{socket.setMulticastTTL(1);socket.setMulticastInterface(iface.text);socket.send(packet,port,target,error=>{if(error)finish(null);});}catch{finish(null);}});}catch{finish(null);}});
 }
 // 외부 DNS 조회를 하지 않고 숫자·자기 이름·링크 내 두 이름 프로토콜만 선택한다.
 async function resolveLanIpv4Name(value,devices={}){
@@ -40,6 +40,6 @@ async function resolveLanIpv4Name(value,devices={}){
  if(name===own||name===own+'.local')return local.length?{address:local[0].ip,error:0}:{address:null,error:11004};
  if(!local.length)return{address:null,error:11001};
  const llmnr=name.endsWith('.local')?name.slice(0,-6):name,mdns=llmnr+'.local',run=devices.query??query;
- const requests=local.flatMap(iface=>[run(iface,llmnr,'llmnr'),run(iface,mdns,'mdns')]),results=await Promise.all(requests);/* 인터페이스 우선 순서대로 처음의 유효한 응답을 반환한다. */for(const result of results)if(result)return{address:result,error:0};return{address:null,error:11001};
+ const requests=local.flatMap(iface=>[run(iface,llmnr,'llmnr',{signal:devices.signal}),run(iface,mdns,'mdns',{signal:devices.signal})]),results=await Promise.all(requests);/* 인터페이스 우선 순서대로 처음의 유효한 응답을 반환한다. */for(const result of results)if(result)return{address:result,error:0};return{address:null,error:11001};
 }
 module.exports={resolveLanIpv4Name,lan,normalized,question,readName,answer,localInterfaces,query,sameSubnet};

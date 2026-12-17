@@ -29,7 +29,7 @@ class FakeSocket extends EventEmitter{
  // 보낸 질문과 같은 정상 응답을 실제 wire로 전달한다.
  send(packet,port,target,callback){this.log.push(['send',port,target]);const id=packet.readUInt16BE(0),name=port===5355?'ally':'ally.local';queueMicrotask(()=>{callback(null);this.emit('message',reply(name,id),{address:'192.168.1.8',port});});}
  // 소켓 반납을 기록한다.
- close(){this.log.push(['close']);}
+ close(callback){this.log.push(['close']);queueMicrotask(callback);}
 }
 test('두 검색은 TTL 1과 고정 링크 멀티캐스트만 사용하고 소켓을 반납한다',async()=>{
  /* 두 링크 프로토콜의 송수신과 반납을 각각 검사한다. */for(const [name,protocol,port,target] of [['ally','llmnr',5355,'224.0.0.252'],['ally.local','mdns',5353,'224.0.0.251']]){const log=[],result=await query(iface,name,protocol,{makeSocket:()=>new FakeSocket(log),random:()=>123,timeout:200});assert.deepEqual([...result],[192,168,1,8]);assert.deepEqual(log,[['bind',0,'192.168.1.5'],['ttl',1],['interface','192.168.1.5'],['send',port,target],['close']]);}
@@ -46,4 +46,44 @@ test('한글 호스트 이름은 정규화된 UTF-8 질문과 응답을 사용�
 test('링크 조회의 시간 초과와 소켓 실패는 실패로 반환하고 소켓을 닫는다',async()=>{
  /* 제한 시간과 소켓 실패를 각각 검사한다. */for(const fail of [false,true]){const log=[];class SilentSocket extends FakeSocket{/* 응답하지 않거나 송신 오류를 반환한다. */send(_packet,port,target,callback){this.log.push(['send',port,target]);if(fail)queueMicrotask(()=>callback(new Error('전송 실패')));}}
   assert.equal(await query(iface,'ally','llmnr',{makeSocket:()=>new SilentSocket(log),random:()=>321,timeout:10}),null);assert.deepEqual(log.at(-1),['close']);}
+});
+// 실행 중 조회를 취소하면 실제 소켓 닫기 완료를 기다린다.
+test('조회 취소는 소켓 닫기 완료 뒤에만 결과를 반환한다',async()=>{
+ const log=[],controller=new AbortController();let closeDone,settled=false;
+ class DelayedSocket extends FakeSocket{
+  // 수신 없이 bind와 송신만 진행한다.
+  send(_packet,port,target,callback){this.log.push(['send',port,target]);queueMicrotask(()=>callback(null));}
+  // 실제 닫힘 완료를 시험이 명시한 시점에만 통지한다.
+  close(callback){this.log.push(['close']);closeDone=callback;}
+ }
+ const pending=query(iface,'ally','llmnr',{makeSocket:()=>new DelayedSocket(log),random:()=>321,timeout:500,signal:controller.signal});pending.then(()=>{settled=true;});await new Promise(resolve=>setImmediate(resolve));controller.abort();assert.deepEqual(log.at(-1),['close']);await Promise.resolve();assert.equal(settled,false);closeDone();assert.equal(await pending,null);assert.equal(settled,true);
+});
+// loopback의 실제 UDP 소켓도 취소 뒤 OS 닫힘을 완료한다.
+test('실제 loopback UDP 조회를 취소하면 닫힘 사건 뒤 반환한다',async()=>{
+ const dgram=await import('node:dgram'),controller=new AbortController(),local={text:'127.0.0.1',ip:Uint8Array.of(127,0,0,1),mask:Uint8Array.of(255,0,0,0)};let closed=false,notify;
+ const sent=new Promise(resolve=>{notify=resolve;}),pending=query(local,'closed-test','llmnr',{signal:controller.signal,timeout:500,makeSocket:()=>{const socket=dgram.createSocket('udp4');socket.on('close',()=>{closed=true;});socket.setMulticastInterface=()=>{};socket.send=(_packet,_port,_target,callback)=>{notify();callback(null);};return socket;}});await sent;assert.equal(closed,false);controller.abort();assert.equal(await pending,null);assert.equal(closed,true);
+});
+// 소켓 공장 재진입 중 취소도 놓치지 않고 bind 전에 닫는다.
+test('소켓 생성 중 취소도 bind 전에 반납한다',async()=>{
+ const controller=new AbortController(),log=[];const result=await query(iface,'ally','llmnr',{signal:controller.signal,makeSocket:()=>{const socket=new FakeSocket(log);controller.abort();return socket;}});assert.equal(result,null);assert.deepEqual(log,[['close']]);
+});
+// 실제 bind 직후 취소해도 소켓 닫힘을 기다리고 새로운 송신을 시작하지 않는다.
+test('실제 UDP bind 직후 취소도 닫힘을 기다린다',async()=>{
+ const dgram=await import('node:dgram'),controller=new AbortController(),local={text:'127.0.0.1',ip:Uint8Array.of(127,0,0,1),mask:Uint8Array.of(255,0,0,0)};let closed=false;
+ const pending=query(local,'closed-test','llmnr',{signal:controller.signal,timeout:500,makeSocket:()=>{const socket=dgram.createSocket('udp4');socket.on('close',()=>{closed=true;});return socket;}});controller.abort();assert.equal(await pending,null);assert.equal(closed,true);
+});
+// 미리 취소한 요청은 실제 소켓을 생성하지 않는다.
+test('이미 취소된 이름 조회는 소켓을 열지 않는다',async()=>{
+ const controller=new AbortController();controller.abort();let opened=false;assert.equal(await query(iface,'ally','llmnr',{signal:controller.signal,makeSocket:()=>{opened=true;return new FakeSocket([]);}}),null);assert.equal(opened,false);
+});
+// 취소 뒤 도착한 유효 응답도 이미 선택된 실패 결과를 바꾸지 않는다.
+test('반납 중 늦은 응답은 취소를 되돌리지 않는다',async()=>{
+ const controller=new AbortController(),log=[];let socket,closeDone;
+ class LateSocket extends FakeSocket{
+  // 송신 결과만 알리고 응답은 시험에서 나중에 전달한다.
+  send(_packet,_port,_target,callback){queueMicrotask(()=>callback(null));}
+  // 닫힘 완료를 시험이 직접 해제한다.
+  close(callback){closeDone=callback;}
+ }
+ const pending=query(iface,'ally','llmnr',{signal:controller.signal,random:()=>123,makeSocket:()=>{socket=new LateSocket(log);return socket;}});await new Promise(resolve=>setImmediate(resolve));controller.abort();socket.emit('message',reply('ally',123),{address:'192.168.1.8',port:5355});closeDone();assert.equal(await pending,null);
 });

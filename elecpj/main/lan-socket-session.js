@@ -46,10 +46,11 @@ function request(value) {
 
 // 하나의 최상위 renderer 문서만 실제 소켓을 소유한다. 다른 문서/세션의 숫자 ID를 공유하지 않는다.
 class LanSocketSession {
-    // 실제 포트/소켓과 아직 준비/닫힘 중 자원·중복 요청 대여를 별도로 소유한다.
-    #port;#sockets=new Map();#datagrams=new Set();#opening=new Set();#closing=new Set();#requests=new Set();#next=1;#disposed=false;#completion=null;#onMessage;#onClose;
+    // 실제 포트/소켓과 조회 취소·완료 및 준비/닫힘 중 자원·중복 요청을 별도로 소유한다.
+    #port;#resolver;#nameAbort=new AbortController();#nameRequests=new Set();#sockets=new Map();#datagrams=new Set();#opening=new Set();#closing=new Set();#requests=new Set();#next=1;#disposed=false;#completion=null;#onMessage;#onClose;
     // 생성은 MessagePort 수신만 등록하고 OS 소켓은 만들지 않는다.
-    constructor(port) {
+    constructor(port,{resolveName=resolveLanIpv4Name}={}) {
+        if(typeof resolveName!=='function')throw new TypeError('LAN 링크 이름 장치 필요');this.#resolver=resolveName;
         if(!port||['on','off','start','postMessage','close'].some((key)=>typeof port[key]!=='function'))throw new TypeError('LAN 실제 MessagePort 장치 필요');
         this.#port=port;this.#onMessage=(event)=>{void this.#message(event?.data);};this.#onClose=()=>{void this.dispose();};port.on('message',this.#onMessage);port.on('close',this.#onClose);port.start();
     }
@@ -68,14 +69,16 @@ class LanSocketSession {
             const success=await(message.op==='udpOpen'?socket.openDatagram(message.port,true):message.op==='listen'?socket.listen(message.port):message.op==='listenClient'?socket.listen(message.port,bindAddress(message.address),31):socket.connectStream(endpoint));if(this.#disposed)throw new Error('LAN 문서가 준비 중 종료됐습니다.');if(!success){const error=new Error('LAN '+message.op+' 실패 (Winsock '+socket.lastError()+')');error.code=socket.lastError();throw error;}const state=this.#publish(socket);if(message.op==='udpOpen')this.#datagrams.add(state.socket);return state;}
         catch(error){this.#close(socket);throw error;}finally{this.#opening.delete(socket);}
     }
+    // 현재 문서의 취소 신호와 실제 이름 소켓 완료를 같은 반납 수명에 묶는다.
+    #resolve(name) { const pending=Promise.resolve().then(()=>this.#resolver(name,{signal:this.#nameAbort.signal}));this.#nameRequests.add(pending);const done=()=>this.#nameRequests.delete(pending);pending.then(done,done);return pending; }
     // 실제 완료/실패만 응답하며 같은 request ID의 중첩과 무한 진행 요청은 포트 수명을 닫는다.
     async #message(value) {
         if(this.#disposed)return;let message;
         try{message=request(value);}catch(error){this.#reply(value?.id,{ok:false,error:error.message});return;}
         if(this.#requests.has(message.id)||this.#requests.size>=REQUEST_LIMIT){void this.dispose();return;}this.#requests.add(message.id);
         try{
-            let result;if(message.op==='resolveName')result=await resolveLanIpv4Name(message.name);
-            else if(message.op==='localAddress')result=await resolveLanIpv4Name(hostname());
+            let result;if(message.op==='resolveName')result=await this.#resolve(message.name);
+            else if(message.op==='localAddress')result=await this.#resolve(hostname());
             else if(message.op==='udpOpen'||message.op==='listen'||message.op==='listenClient'||message.op==='connect'||message.op==='beginConnect')result=await this.#open(message);
             else{const socket=this.#socket(message.socket);
                 if(message.op!=='status'&&message.op!=='close'&&message.op.startsWith('udp')!==this.#datagrams.has(message.socket))throw new TypeError('LAN TCP/UDP 소켓 종류가 연산과 다릅니다.');
@@ -94,12 +97,12 @@ class LanSocketSession {
     #reply(id,result) { if(this.#disposed)return;try{this.#port.postMessage({id:Number.isInteger(id)?id:0,...result});}catch{void this.dispose();} }
     // 문서/앱 반납은 준비 중 소켓까지 닫고 실제 OS 종료 전체를 기다린다. 다른 세션 소켓은 건드리지 않는다.
     dispose() {
-        if(this.#completion)return this.#completion;this.#disposed=true;
+        if(this.#completion)return this.#completion;this.#disposed=true;this.#nameAbort.abort();
         // 브라우저 MessagePort의 원격 close 사건에 기대지 않고 살아 있는 같은 문서 상대에게 종료를 먼저 알린다.
         try{this.#port.postMessage({event:'closed',error:'LAN 문서 소켓 세션이 종료됐습니다.'});}catch{ /* 이미 끊긴 상대에는 전달할 수 없으며 아래 실제 OS 반납은 계속한다. */ }this.#port.off('message',this.#onMessage);this.#port.off('close',this.#onClose);this.#port.close();
         for(const socket of this.#opening)this.#close(socket); // 현재 준비 중 OS 장치도 같은 수명에서 취소한다.
         for(const socket of this.#sockets.values())this.#close(socket); // 자기 문서가 발급한 실제 자원만 반납한다.
-        this.#sockets.clear();this.#datagrams.clear();this.#completion=(async()=>{while(this.#closing.size)await Promise.all([...this.#closing]);})();return this.#completion;
+        this.#sockets.clear();this.#datagrams.clear();this.#completion=(async()=>{/* 실제 소켓과 이름 조회가 모두 반납될 때까지 기다린다. */while(this.#closing.size||this.#nameRequests.size){await Promise.all([...this.#closing]);await Promise.allSettled([...this.#nameRequests]);}})();return this.#completion;
     }
 }
 module.exports={LanSocketSession}; // 검증된 main IPC가 연결하기 전에는 renderer에서 import하지 않는다.
