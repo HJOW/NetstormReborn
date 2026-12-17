@@ -219,6 +219,9 @@ public sealed partial class RawPostPop : IRawPopPostPop
     /// <remarks>2026-12-13 2.026에서 R4-4 잔여 연결 룬 가상 후처리 몸체 복원용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 15행의 runePostPop 조립과 o/SquidPostPop.cpp의 SetRunePostPop 상당 분배다.</remarks>
     private RawRunePostPop? _runePostPop;
 
+    /// <summary>같은 풀에 명시 등록한 다이스·제단 전체 후처리다.</summary>
+    private RawDaisPostPop? _daisPostPop;
+
     /// <summary>현재 보호막 최초 예약 접두이며 공통 깊이는 이 부모가 이어서 한 번 처리한다.</summary>
     private RawForcefieldPostPop? _forcefieldPostPop;
 
@@ -306,7 +309,7 @@ public sealed partial class RawPostPop : IRawPopPostPop
     /// <param name="sid">오브젝트 슬롯 번호.</param>
     public bool HandlesDerived(int sid) => HandlesBomb(sid) || HandlesBridge(sid) || HandlesIsland(sid) || HandlesSurface(sid)
         || HandlesPlayer(sid) || HandlesPriest(sid) || HandlesForcefield(sid)
-        || HandlesCarrier(sid) || HandlesDamageable(sid) || HandlesAsset(sid) || HandlesFactory(sid) || HandlesFence(sid) || HandlesFlyer(sid) || HandlesDude(sid) || HandlesBuried(sid) || HandlesRune(sid);
+        || HandlesCarrier(sid) || HandlesDamageable(sid) || HandlesAsset(sid) || HandlesFactory(sid) || HandlesFence(sid) || HandlesFlyer(sid) || HandlesDude(sid) || HandlesBuried(sid) || HandlesRune(sid) || HandlesDais(sid);
 
     /// <summary>
     /// 실제 Player 최초 기록·예약 몸체를 같은 풀에만 명시 등록한다. null이면 등록을 해제한다.
@@ -376,6 +379,17 @@ public sealed partial class RawPostPop : IRawPopPostPop
     /// <remarks>2026-12-13 2.026에서 R4-4 잔여 연결 룬 가상 후처리 몸체 복원용으로 추가했다.</remarks>
     public bool HandlesRune(int sid) => _runePostPop is not null && _runePostPop.Handles(unchecked((ushort)sid));
 
+    /// <summary>같은 풀의 다이스·제단 전체 후처리를 연결하며 null이면 현재 대여를 반납한다.</summary>
+    public void SetDaisPostPop(RawDaisPostPop? body)
+    {
+        if (body is not null && !ReferenceEquals(body.Pool, _pool))
+            throw new ArgumentException("다이스 Pop·후처리 풀 불일치", nameof(body));
+        _daisPostPop = body;
+    }
+
+    /// <summary>연결된 몸체가 현재 다이스 또는 제단 가상표를 처리하는지 확인한다.</summary>
+    public bool HandlesDais(int sid) => _daisPostPop is not null && _daisPostPop.Handles(sid);
+
     /// <summary>Pop 과 같은 해시·점유 지도를 보는지 확인한다. Graph 가 없으면 검사할 것이 없어 그대로 둔다.</summary>
     /// <param name="hash">Pop 이 쓰는 공간 해시.</param>
     /// <param name="spots">Pop 이 쓰는 칸별 점유 바이트 65,536개.</param>
@@ -418,6 +432,7 @@ public sealed partial class RawPostPop : IRawPopPostPop
             throw new InvalidOperationException("파생 postPop 미복원");
         }
         if (HandlesPriest(sid)) _priestPostPop!.Validate(sid);
+        if (HandlesDais(sid)) _daisPostPop!.Validate(sid, flags);
         // Dude는 idle·등록·I 프레임 쓰기 뒤 실제 공통 몸체를 검증한다. 근거: cpppj o/SquidPostPop.cpp 262행이다.
         // 1.038에서 WP-4b Dude 전용 PostPop용으로 추가했다.
         if (HandlesDude(sid)) _dudePostPop!.Validate(sid, flags);

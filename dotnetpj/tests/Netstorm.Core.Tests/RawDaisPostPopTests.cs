@@ -163,6 +163,32 @@ public sealed class RawDaisPostPopTests
                 players.Add($"{dais.GrantFlag(i)},{(bound ? field(0) : p.First)},{(bound ? field(4) : p.FirstMirror)},{(bound ? field(8) : p.Second)},{(bound ? field(12) : p.SecondMirror)}");
             }
             Assert.Equal(cells[4], string.Join(';', players));
+            if (rows == 0 || rows == 888)
+            {
+                // 같은 풀의 가상 분배는 두 가상표를 등록하고 전용 피해 경계에 한 번 도달한다.
+                var dispatch = new RawPostPop(pool, types, new RawPostPopState());
+                Assert.True(RawPostPop.RequiresDedicatedPostPop(pool, 5));
+                Assert.True(RawPostPop.RequiresDedicatedPostPop(pool, 7));
+                Assert.False(dispatch.HandlesDais(5));
+                dispatch.SetDaisPostPop(body);
+                Assert.True(dispatch.HandlesDerived(5)); Assert.True(dispatch.HandlesDerived(7));
+                dispatch.Validate(5, 0, default);
+                effects.Clear();
+                Assert.Throws<BoundaryException>(() => dispatch.PostPopVirtual(5, 0));
+                Assert.Equal(new[] { "postpop:5,0" }, effects);
+                if (patch)
+                {
+                    // PATCH 분배는 가상표로 선택하되 명시 사전 검사는 현재 TYPE을 확인한다.
+                    pool.RawSlot(5)[10] = 164;
+                    Assert.True(dispatch.HandlesDais(5));
+                    Assert.Throws<ArgumentException>(() => dispatch.Validate(5, 0, default));
+                    pool.RawSlot(5)[10] = 165;
+                }
+                var other = new RawPostPop(new RawSidPool(24000, false, edition: edition), types, new RawPostPopState());
+                Assert.Throws<ArgumentException>(() => other.SetDaisPostPop(body));
+                dispatch.ReleaseRuntimeBindings();
+                Assert.False(dispatch.HandlesDais(5)); Assert.False(dispatch.HandlesDais(7));
+            }
             if (bound)
             {
                 // grant와 SID 필드 이외의 실제 Player 바이트는 바뀌지 않아야 한다.

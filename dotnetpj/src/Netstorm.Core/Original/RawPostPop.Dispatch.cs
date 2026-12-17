@@ -61,6 +61,8 @@ public sealed partial class RawPostPop
         if (carriers.Contains(vtable) || damageables.Contains(vtable)) return true;
         // 전용 자산·순간이동은 전용 몸체가 맡는다.
         if (RawAssetPostPop.HasDedicatedVtable(pool.Edition, vtable)) return true;
+        // 다이스·제단도 실제 파생 몸체 없이 공통 성공으로 처리하지 않는다.
+        if (patch ? vtable is 0x00507950u or 0x005076b8u : vtable is 0x00504090u or 0x00504200u) return true;
         if (patch && vtable == 0x005070c0u) return true;
         return false;
     }
@@ -163,7 +165,7 @@ public sealed partial class RawPostPop
     public void ReleaseRuntimeBindings()
     {
         _runtimePin = null; _aiNotice = null; _selectionRecheck = null; _localOwner = null; _teleportPrefix = null;
-        _priestPostPop = null; _forcefieldPostPop = null; _carrierPostPop = null; _assetPostPop = null; _factoryPostPop = null; _fencePostPop = null; _dudePostPop = null; _playerPostPop = null; _flyerPostPop = null; _runePostPop = null;
+        _priestPostPop = null; _forcefieldPostPop = null; _carrierPostPop = null; _assetPostPop = null; _factoryPostPop = null; _fencePostPop = null; _dudePostPop = null; _playerPostPop = null; _flyerPostPop = null; _runePostPop = null; _daisPostPop = null;
         _bombPostPop = null; _buriedPostPop = null;
     }
     /// <summary>선택한 실제 가상 몸체 전체를 현재 Runtime pin 안에서 실행한다. 미구현 몸체는 도달 위치에서 실패한다.</summary>
@@ -191,6 +193,8 @@ public sealed partial class RawPostPop
             // Dude는 idle·population·I 프레임 뒤 자기 전체 몸체에서 공통 장부를 한 번 호출한다.
             // 1.038에서 WP-4b Dude 전용 PostPop용으로 추가했다. 근거: cpppj o/SquidPostPop.cpp 333~338행이다.
             if (HandlesDude(sid)) { RawDudePostPop selected = _dudePostPop!; selected.PostPop(sid, flags); return; }
+            // 다이스·제단은 전체 Damageable과 공통 장부를 내부에서 한 번 실행한다.
+            if (HandlesDais(sid)) { RawDaisPostPop selected = _daisPostPop!; selected.PostPop(sid, flags); return; }
             if (HandlesPriest(sid)) { RawPriestPostPopTail selected = _priestPostPop!; selected.PostPop(sid, flags); return; }
         if (HandlesRune(sid)) { RawRunePostPop selected = _runePostPop!; selected.PostPop(unchecked((ushort)sid), flags); return; }
             if (HandlesCarrier(sid) || HandlesDamageable(sid))
