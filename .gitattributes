@@ -3461,3 +3461,6 @@ elecpj/tests/fixtures/meta-island-gump-cpp-20261217.tsv -text whitespace=cr-at-e
 
 # 메타 그림 갱신의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-sprite-refresh-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# 메타 전투 표시의 독립 C++ 관측 원문을 보존한다.
+elecpj/tests/fixtures/meta-battle-display-cpp-20261217.tsv -text whitespace=cr-at-eol

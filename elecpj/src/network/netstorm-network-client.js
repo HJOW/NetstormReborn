@@ -10,6 +10,7 @@ import {buildClientMetaParticipantImage} from './session-meta-participant-image.
 import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
 import {constructClientMetaParticipant} from './client-meta-participant-create.js';
 import {monitorClientMetaParticipant} from './client-meta-participant-monitor.js';
+import {updateClientMetaBattle} from './client-meta-battle-display.js';
 import {ProductLanRecoveryOwner} from './product-lan-recovery.js'; // CPP Client의 LanRecovery owner 지연 생성·반납·진단을 제품 Client에 둔다. (2026-12-09 WB04-E1868)
 import {deleteClientSavedState} from '../editor/client-saved-state-delete.js'; // 결과별·Reset All 삭제의 Native/기록 파일 거래를 제품 Client에 둔다. (2026-12-09 WB04-E1870)
 import {ClientPacketRecord} from './client-packet-record.js';
@@ -88,6 +89,8 @@ export class NetstormNetworkClient {
         this.#client.constructMetaParticipant=(gumps,record,packet,monitor)=>{this.#live();return constructClientMetaParticipant(app,this.#client,gumps,record,packet,monitor??(name=>monitorClientMetaParticipant(app,this.#client,name)));};
         // 메타 입장 감시도 Client 반납 뒤 이전 전역을 다시 빌리지 않는다.
         this.#client.monitorMetaParticipant=name=>{this.#live();return monitorClientMetaParticipant(app,this.#client,name);};
+        // 전투섬 표시도 같은 Client와 현재 CS·Pool 수명에서 갱신한다.
+        this.#client.updateMetaBattle=battle=>{this.#live();return updateClientMetaBattle(app,this.#client,battle);};
         // 같은 Client의 현재 메타 표시 장치를 World 수명과 별도로 설치한다.
         bindClientMetaSpriteRefresh(app,()=>this.#live());this.interpretOptions();
     }
