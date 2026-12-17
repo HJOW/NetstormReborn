@@ -17,9 +17,9 @@ test('NSInfo 주소 조회는 같은 Client의 현재 필드와 팔레트를 읽
     assert.equal(read(0x5bec3c), app._clientPaletteScreen.colors().basic[8]);
     assert.equal(read(0x5accfc), app._clientPaletteScreen.colors().named[42].index);
     assert.equal(read(0x5c78cc), app._clientPaletteScreen.colors().named[57].index);
-    assert.equal(read(0x542790), title.leftTagEvent); assert.equal(read(0x5427a8), button.clickEvent);
+    assert.equal(read(0x54278c), title.leftTagEvent); assert.equal(read(0x542790), title.rightTagEvent); assert.equal(read(0x5427a8), button.clickEvent); // 원본 PE의 두 태그 전역
     app._clientLocal.metadataMode().value = 7; assert.equal(read(0x5c85c8), 7);
     ns.zone = 13; title.leftTagEvent = 44; app._clientProductionGlobals.backgroundFrame = 2;
-    assert.equal(read(0x5467b8), 13); assert.equal(read(0x542790), 44); assert.equal(read(0x5ca924), 2);
+    assert.equal(read(0x5467b8), 13); assert.equal(read(0x54278c), 44); assert.equal(read(0x5ca924), 2);
     assert.throws(() => read(0x5accfd), /미연결/u);
 });

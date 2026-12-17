@@ -18,7 +18,8 @@ function put(bytes,offset,value){if(!(bytes instanceof Uint8Array)||offset>bytes
 // 비교에만 26비트를 쓰고 기본 처리에는 수정하지 않은 원래 DWORD 세 개를 전달한다.
 export function handleNativeNsInfo(event,first,second,hooks){
  for(const value of [event,first,second])if(!Number.isInteger(value)||value<0||value>0xffffffff)throw new RangeError('NSInfo 입력 DWORD 범위 오류'); // 각 원문 인자는 부호 없는 DWORD다.
- const code=(event&0x03ffffff)>>>0,positive=(second|0)>0;
+ // 옵션/제외 행(23~1000)의 왼쪽 태그가 루트로 올라오면 원문은 40칸 정렬표 밖을 읽는다. cpppj의 at()처럼 멈추지 않고 참가자 처리를 건너뛴다(2026-12-18 E2779).
+ const code=(event&0x03ffffff)>>>0,positive=(second|0)>0&&(second|0)<40;
  if(code===returnedDword(call(hooks,'command',0x542790))&&positive){
   const index=returnedDword(call(hooks,'roster',second)),record=call(hooks,'participant',index);
   if(active(record)){const point=call(hooks,'mouse');if(!point||![point.x,point.y].every(value=>Number.isInteger(value)&&value>=-0x80000000&&value<=0x7fffffff))throw new TypeError('NSInfo 실제 화면 좌표 필요');call(hooks,'menu',index,{x:point.x,y:point.y});return 1;}

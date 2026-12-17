@@ -17,6 +17,6 @@ test('NSInfo 공장은 세 실제 입력을 한 HUD에 조립한다',t=>{
   player.player=3;participant[0x64]=1;app._clientGameplay.player.battleOwner=3;app._clientSubscriber.mySubscriber().value=42;root.node(player.button).value=1;
   assert.equal(root.handle(info.players[0],parts.buttonState.clickEvent,root.node(player.button).serial,0),1);assert.equal(new DataView(packets[0].buffer).getUint32(4,true),42);
   battle.battle=1;battle.changed=1;record[0]=1;app._surfaceStorage.ownerMode.challenge=1;app._clientGameplay.player.playerKnown=0;
-  assert.equal(root.handle(info.battle,app._clientNsInfo.setOptionCommand,0,(1<<16)|1),0);assert.equal(record[0x5a],1);assert.equal(packets[1][0],1);
+  assert.equal(root.handle(info.battle,app._clientNsInfo.setOptionCommand,0,(1<<16)|1),1); /* 재부착한 명령은 여기서 전달을 끝낸다. */assert.equal(record[0x5a],1);assert.equal(packets[1][0],1);
  }finally{unregister?.();owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });

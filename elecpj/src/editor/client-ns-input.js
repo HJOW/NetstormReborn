@@ -24,7 +24,11 @@ export class ClientNsInput {
   if (kind==='player' || kind==='battle') {
    const node=this.#root.node(token); if (!node) throw new Error('NSInfo 입력의 현재 파생 노드 없음');
    if (kind==='player') return handleNativePlayerInfo(node,event,first,second,this.#hooks('player',token));
-   return handleNativeBattleInfo(token,node,event,first,second,this.#hooks('battle',token));
+   // 정렬·설정·제외·복원 명령 뒤의 재부착은 현재 형제 순회를 머리로 되돌려 순환 검사에 걸린다(cpppj도 같음).
+   // 이 명령을 처리하는 것은 이 패널뿐이므로 재부착했다면 여기서 전달을 끝낸다(2026-12-18 E2779).
+   const hooks=this.#hooks('battle',token);let reattached=false;
+   const result=handleNativeBattleInfo(token,node,event,first,second,{...hooks,attach:(...args)=>{reattached=true;return hooks.attach(...args);}});
+   return result||(reattached?1:0);
   }
   if (kind==='background') { const base=this.#devices.base; if (typeof base !== 'function') throw new Error('NSInfo 입력의 실제 기본 장치 미연결'); return base(token,event,first,second); }
   throw new RangeError('NSInfo 입력의 실제 파생 종류 오류');

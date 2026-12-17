@@ -97,8 +97,29 @@ try {
     report.descriptions = [await describe(host), await describe(peer)];
     // 메타 채팅은 상대 화면의 로그에도 나와야 한다. 화면은 사람이 확인한다.
     await host.page.keyboard.type('hello meta', { delay: 45 }); await host.page.keyboard.press('Enter'); await host.page.waitForTimeout(3000); await observe(host, 'chat-host'); await observe(peer, 'chat-peer');
+    // 방장이 정보창의 Map Size 행을 눌러 옵션 메뉴를 열고 다른 값을 고르면 두 창의 전투 옵션 바이트가 같이 바뀐다.
+    const options = app => app.page.evaluate(battle => Array.from(window.netstorm.platform.extensions.invoke('network.client', () => null, window.netstorm).client().challengeGlobals().battle(battle).subarray(0x59, 0x59 + 87)), hostRing.battle);
+    report.optionsBefore = await options(host);
+    // 옵션 행의 왼쪽 태그 클릭이 값 선택 메뉴를 연다. 첫 항목을 고르면 두 창의 전투 옵션이 함께 바뀐다.
+    await host.page.mouse.click(85, 482, { delay: 120 }); await host.page.waitForTimeout(1500); await host.page.screenshot({ path: path.join(output, 'Host-option-menu.png') });
+    const choice = await host.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token); return { count: node.itemCount, x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[0] + node.heights[0] / 2) * rect.height / game._layout.logicalHeight }; } return null; });
+    report.optionMenu = choice; assert.ok(choice, '옵션 메뉴');
+    await host.page.mouse.click(choice.x, choice.y, { delay: 80 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-option-after.png') }); await peer.page.screenshot({ path: path.join(output, 'Peer-option-after.png') });
+    report.optionsAfter = [await options(host), await options(peer)];
+    // 금지 유닛 추가(Click To Add)도 같은 패널 메뉴로 처리한다.
+    await host.page.mouse.click(40, 617, { delay: 120 }); await host.page.waitForTimeout(1500); await host.page.screenshot({ path: path.join(output, 'Host-exclude-menu.png') });
+    const exclude = await host.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token); return { count: node.itemCount, x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[0] + node.heights[0] / 2) * rect.height / game._layout.logicalHeight }; } return null; });
+    report.excludeMenu = exclude; assert.ok(exclude, '금지 메뉴');
+    await host.page.mouse.click(exclude.x, exclude.y, { delay: 80 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-exclude-after.png') });
+    // 첫 분류의 하위 메뉴 첫 유닛(Bombardment)을 고른다.
+    await host.page.mouse.click(235, 470, { delay: 80 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-excluded.png') }); report.optionsExcluded = await options(host);
     const peerRing = await ringCenter(peer, hostRing.battle); report.peerRing = peerRing; assert.ok(peerRing, 'Peer 화면의 같은 전투 링');
     await peer.page.mouse.click(peerRing.x + 80, peerRing.y + 5, { delay: 80 }); await peer.page.waitForTimeout(8000); await observe(peer, 'peer-join'); await observe(host, 'host-sees-peer');
+    // 상대가 참가한 뒤에는 두 창의 전투 옵션이 같다.
+    report.optionsJoined = [await options(host), await options(peer)];
+    // 참가자 목록 이름의 왼쪽 클릭은 그 섬으로 중심 이동, 오른쪽 클릭은 참가자 메뉴이다.
+    await host.page.mouse.click(78, 45, { delay: 120 }); await host.page.waitForTimeout(1500); await host.page.screenshot({ path: path.join(output, 'Host-roster-left.png') });
+    await host.page.mouse.click(78, 86, { button: 'right', delay: 120 }); await host.page.waitForTimeout(1500); report.rosterMenu = await host.page.evaluate(() => { const root = window.netstorm._clientGump, menus = []; for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (node?.items && (node.flags & 1)) menus.push(node.itemCount); } return menus; }); await host.page.screenshot({ path: path.join(output, 'Host-roster-right.png') }); await host.page.keyboard.press('Escape'); await host.page.waitForTimeout(800);
     // Peer가 빈 바다를 클릭해 전투 이탈 질문을 받고 나간다.
     await peer.page.mouse.click(650, 500, { delay: 80 }); await peer.page.waitForTimeout(3000);
     const question = await observe(peer, 'leave-question');
@@ -114,11 +135,12 @@ try {
     report.zoneInfo = await host.page.evaluate(() => { const game = window.netstorm, client = game.platform.extensions.invoke('network.client', () => null, game).client(), cs = client.challengeGlobals(), records = client.localStateGlobals().metaZones().records, view = new DataView(records.buffer, records.byteOffset, records.byteLength), zones = []; for (let index = 0; index < 51; index += 1) { const at = index * 144; if (view.getUint32(at, true) || view.getUint32(at + 4, true)) zones.push({ index, id: view.getUint32(at, true), locked: view.getUint32(at + 0x84, true), x: view.getUint32(at + 0x88, true), y: view.getUint32(at + 0x8c, true) }); } const pool = game._campaignWorld.session().core().pool; let glyphs = 0; for (let sid = 1; sid < pool.capacity; sid += 1) if (pool.slot(sid)[10] === cs.zoneGlyphType) glyphs += 1; return { type: cs.zoneGlyphType, glyphs, zones: zones.slice(0, 12) }; });
     const zone = await zoneGlyph(host); report.zone = zone;
     if (zone) { await host.page.mouse.click(zone.x, zone.y, { delay: 80 }); await host.page.waitForTimeout(3000); const asked = await observe(host, 'descend-question'); if (asked.dialog?.length) { await click(host, asked.dialog[0]); await host.page.waitForTimeout(15000); } await observe(host, 'descended'); }
-    assert.deepEqual(report.descriptions, ['Reborn ring', 'Reborn ring']);
+    assert.ok(report.rosterMenu.length, '참가자 메뉴'); assert.deepEqual(report.descriptions, ['Reborn ring', 'Reborn ring']);
+    assert.notDeepEqual(report.optionsAfter[0], report.optionsBefore); assert.deepEqual(report.optionsJoined[0], report.optionsJoined[1]); assert.notDeepEqual(report.optionsExcluded, report.optionsAfter[0]); assert.deepEqual(report.optionsJoined[0], report.optionsExcluded);
     assert.deepEqual(report.apps.flatMap(app => app.errors), []); assert.deepEqual(report.apps.flatMap(app => app.external), []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
     for (const app of report.apps) { if (app.electron) { const process = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; } delete app.electron; delete app.page; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
-    console.log(JSON.stringify({ failure: report.failure ?? null, ringMenu: report.ringMenu, descriptions: report.descriptions, rings: [report.hostRing, report.peerRing], exits: report.apps.map(app => app.exitCode), errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 300))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}`) }, null, 2));
+    console.log(JSON.stringify({ rosterMenu: report.rosterMenu, optionMenu: report.optionMenu, excludeMenu: report.excludeMenu, failure: report.failure ?? null, ringMenu: report.ringMenu, descriptions: report.descriptions, rings: [report.hostRing, report.peerRing], exits: report.apps.map(app => app.exitCode), errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 300))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}`) }, null, 2));
 }

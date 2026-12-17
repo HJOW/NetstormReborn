@@ -29,6 +29,6 @@ test('PlayerInfo 추방 확인은 한국어 표시 부호화를 보존한다',t=
  try{app._createCampaignProductionHud(production);const root=app._clientGump,parts=production.ui.borrowNsInfoParts(),menu=parts.menu;owner=new ClientNsHud(app,root,production.ui,{handle:()=>0});const info=root.node(owner.create()),panel=root.node(info.players[0]),record=app._clientChallenge.participant(3),titles=[],attach=menu.attach.bind(menu),title=menu.title.bind(menu);
   panel.player=3;record.set(displayTextCodec.encode('가'),0x26);app._input.pointer.x=1;app._input.pointer.y=2;app._clientGameplay.selection.mouse.x=15;app._clientGameplay.selection.mouse.y=21;app._menuLabel=text=>({'Kickoff "%s"?\n':'"%s" 추방?\n',Yes:'예',No:'아니요'}[text]??text);
   menu.title=text=>{titles.push(text);return title(text);};menu.attach=(point,parent)=>{assert.deepEqual(point,{x:15,y:21});return attach(point,parent);};
-  const hooks=createClientPlayerInfoInput(app,root,parts);assert.equal(handleNativePlayerInfo(panel,parts.titleState.leftTagEvent,root.node(panel.text).serial,403,hooks),1);assert.deepEqual(titles,['"가" 추방?\n']);assert.equal(menu.instances()>0,true);
+  const hooks=createClientPlayerInfoInput(app,root,parts);assert.equal(handleNativePlayerInfo(panel,parts.titleState.rightTagEvent,root.node(panel.text).serial,403,hooks),1);assert.deepEqual(titles,['"가" 추방?\n']);assert.equal(menu.instances()>0,true);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });

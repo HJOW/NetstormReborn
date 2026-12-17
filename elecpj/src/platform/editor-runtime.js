@@ -27,7 +27,9 @@ import { gameMenuScriptCode } from '../../../webpj/www/core/game-menu-commands.j
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 // 메타 상태에서만 소비하는 항해·영역 요청 명령이다(NativeMetaSail·NativeMetaZoneInput, E2770).
 // 9b(Player 정보)는 cpppj에도 소비자가 없어 Guide/Gump 전달 뒤 버린다(E2772).
-const META_COMMANDS = new Set([0x0200006b, 0x0200006c, 0x020000e3, 0x020000fe, 0x020000e8, 0x0200009b, 0x020000a4, 0x020000c6, 0x020000f3]);
+const META_COMMANDS = new Set([0x0200006b, 0x0200006c, 0x020000e3, 0x020000fe, 0x020000e8, 0x0200009b, 0x020000a4, 0x020000c6, 0x020000f3,
+    // NSInfo 메뉴의 추방·정렬·설정·제외·복원 명령은 Gump 전달만으로 현재 정보창 노드가 소비한다(ClientLanNsInfoGlobals, 2026-12-18 E2779).
+    0x020000ba, 0x0200012d, 0x0200012e, 0x020000bb, 0x020000bc]);
 // 메타 Tell 단추의 원본 명령 이름이다. 선택한 숫자 인자를 두 인자에 같게 싣는다(cpppj QueueScriptCommand, 2026-12-18 E2775).
 const META_TELL_NAMES = new Set(['chalsailpos', 'chalsailjoinbattle', 'chalforcejoinbattle', 'chaljoinbattlenowarning', 'decendtochallevel', 'metarefresh']);
 export const SET_ALL_BRIDGE = 0x020000d6;

@@ -14,8 +14,9 @@ export function readClientNsInfo(app, buttonState, titleState, address) {
     case 0x540bac: return ns.zoneFormat >>> 0;
     case 0x593150: return ns.current >>> 0;
     case 0x542714: return ns.leaveMenuCommand >>> 0;
-    case 0x542790: return titleState.leftTagEvent >>> 0;
-    case 0x54278c: return titleState.rightTagEvent >>> 0;
+    // 원본 실행 파일의 초기값은 54278c=02000025(왼쪽 태그), 542790=02000026(오른쪽 태그)이다. cpppj 대응표는 둘이 뒤바뀌어 있다(2026-12-18 E2779).
+    case 0x54278c: return titleState.leftTagEvent >>> 0;
+    case 0x542790: return titleState.rightTagEvent >>> 0;
     case 0x5427a8: return buttonState.clickEvent >>> 0;
     case 0x5429dc: return ns.kickoffCommand >>> 0;
     case 0x542b80: return ns.sortOptionsCommand >>> 0;

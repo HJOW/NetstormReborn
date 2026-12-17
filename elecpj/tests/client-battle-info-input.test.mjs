@@ -19,7 +19,7 @@ test('BattleInfo 옵션 입력은 현재 CS와 네트워크 및 Gump 수명을 �
   owner=new ClientNsHud(app,root,production.ui,{devices:{battle:()=>createClientBattleInfoInput(app,root,parts,menus)}});const info=root.node(owner.create()),panel=root.node(info.battle),record=app._clientChallenge.battle(1),sent=[];
   panel.battle=1;panel.changed=1;record[0]=1;app._surfaceStorage.ownerMode.challenge=1;app._clientGameplay.player.playerKnown=0;
   unregister=app.platform.extensions.register('network.client',()=>({sendMetaData:(key,data,count)=>sent.push([key,Uint8Array.from(data),count])}));
-  assert.equal(root.handle(info.battle,app._clientNsInfo.setOptionCommand,0,(1<<16)|1),0);assert.equal(record[0x5a],1);assert.equal(sent.length,1);assert.equal(sent[0][0],1);assert.equal(sent[0][1][1],1);assert.equal(sent[0][2],0x57);assert.ok(root.node(info.battle));
+  assert.equal(root.handle(info.battle,app._clientNsInfo.setOptionCommand,0,(1<<16)|1),1); /* 재부착한 명령은 여기서 전달을 끝낸다. */assert.equal(record[0x5a],1);assert.equal(sent.length,1);assert.equal(sent[0][0],1);assert.equal(sent[0][1][1],1);assert.equal(sent[0][2],0x57);assert.ok(root.node(info.battle));
  }finally{unregister?.();owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });
 
@@ -43,7 +43,7 @@ test('BattleInfo 정렬 입력은 실제 공유 메뉴 작성기를 사용한다
   const menus=new ClientBattleInfoMenus(parts,{mouse:()=>({x:20,y:30}),translate:text=>text,read:address=>readClientNsInfo(app,parts.buttonState,parts.titleState,address)});
   menu.attach=(point,parent)=>{opened.push(menu.current());assert.deepEqual(point,{x:20,y:30});return attach(point,parent);};
   owner=new ClientNsHud(app,root,production.ui,{devices:{battle:()=>createClientBattleInfoInput(app,root,parts,menus)}});const info=root.node(owner.create()),panel=root.node(info.battle);panel.battle=1;app._clientChallenge.battle(1)[0]=1;app._surfaceStorage.ownerMode.challenge=1;
-  assert.equal(root.handle(info.battle,parts.titleState.rightTagEvent,root.node(panel.title).serial,24),1);assert.equal(opened.length,1);assert.equal(root.node(opened[0]).itemCount,2);
+  assert.equal(root.handle(info.battle,parts.titleState.leftTagEvent,root.node(panel.title).serial,24),1);assert.equal(opened.length,1);assert.equal(root.node(opened[0]).itemCount,2);
  }finally{owner?.dispose();production.ui?.close();production.hud?.close();app._campaignProduction=null;app._clientChallenge.dispose();}
 });
 
