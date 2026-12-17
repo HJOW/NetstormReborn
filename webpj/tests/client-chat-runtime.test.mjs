@@ -128,6 +128,8 @@ test('미연결 명령/desc/일반본문/표시 장치를 선택한 위치에서
 test('서버뉴스Runtime: 같은뉴스키·시각·Config해석기와 현재표시codec을 공유한다', () => {
     const r = runtimeScene(); r.config.set('ns_example_orgNewsTime', '-1'); loadClientSystemNewsTime(r.client); assert.equal(r.chat.newsTime, 0xffffffff); assert.equal(z(r.chat.newsKey), 'ns_example_orgNewsTime');
     r.chat.newsTime = 0x80000000; saveClientSystemNewsTime(r.client); assert.equal(r.config.get('ns_example_orgNewsTime'), '-2147483648'); r.state.server = 'café'; saveClientSystemNewsTime(r.client); assert.equal(r.config.get('caféNewsTime'), '-2147483648');
+    // 실제 ClientNsInfoGlobals는 NUL 앞 이름 BYTE 배열을 돌려주며 같은 표시 codec으로 키를 만든다(2026-12-18, Electron 메타 State19 실제 창에서 확인).
+    r.state.server = Uint8Array.of(76, 65, 78, 32, 0xe9); r.chat.newsTime = 7; saveClientSystemNewsTime(r.client); assert.equal(r.config.get('LAN éNewsTime'), '7');
 });
 test('제출→실제본문/패킷→로컬중계→수신필터에서같은owner와무시목록을쓴다', () => {
     const r = runtimeScene(); r.surface.ownerMode.battle = true; initializeClientChatManager(r.client); const context = r.context(); bindClientChatRecipients(context, r.client, r.surface, () => r.state.currentName); r.chat.window.current = 77;

@@ -64,7 +64,7 @@ function iconCount(assets, surface, letter) {
 function newsTimeHooks(client) {
     return {
         // 실제 ClientNsInfoGlobals는 NUL 앞 이름 BYTE를 돌려주므로 키 조립 전에 표시 문자열로 바꾼다(E2768, 메타 State19에서 처음 도달).
-        serverName: () => { const name = client.nsInfoGlobals().resolveServerName((source) => encode(client, client.translate(source))); return name instanceof Uint8Array ? decode(client, name) : name; },
+        serverName: () => { const name = client.nsInfoGlobals().resolveServerName((source) => encode(client, client.translate(source))); return name instanceof Uint8Array ? need(client.decodeDisplayText).call(client, name) : name; },
         read: (key) => configParseLong(client.configuration().get(decode(client, key)) ?? ''),
         configure: (expression) => { applyScriptConfig(decode(client, expression), (key, value) => client.configuration().set(key, value)); },
     };

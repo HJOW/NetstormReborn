@@ -77,3 +77,29 @@ test('State19는 현재 Fort 파일이 없으면 19를 확정하지 않고 World
         await network?.dispose(); channel.dispose(); await hostSession.dispose(); await scene.finish();
     }
 });
+
+test('전투 하강이 예약한 next19는 제품 프레임에서 자연 상태 분배기를 만들고 메타 장면까지 준비한다', { timeout: 60000 }, async t => {
+    const scene = multiplayerFortScene(t, { nativeClientDevices: true }), { app } = scene, sessions = [], errors = [];
+    // 프레임 오류는 앱이 console.error로 보고하므로 모아서 하나도 없어야 한다.
+    const original = console.error; console.error = (...args) => { errors.push(args.map(String).join(' ')); original(...args); };
+    t.after(() => { console.error = original; });
+    // 보호 preload처럼 요청 token의 실제 MessagePort를 같은 창 메시지로 인계한다.
+    scene.host.lan.open = async token => { const view = app._view(), { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of [...scene.listeners.get('message') ?? []]) listener({ source: view, origin: view.location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); };
+    scene.host.localRoot = { exists: () => false };
+    try {
+        app._gameData.set('lastMultiplayerFort', 'MetaDescendScene');
+        app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail(), app); scene.poll(); acceptPlayerName(app, 'Owner');
+        scene.host.rootServers.load = () => null;
+        app._state = AppState.MAIN_MENU; app._canvas = {}; app._render = () => {}; app._startFrameLoop = () => {};
+        const local = app._clientLocal, next = local.state().next;
+        next[0] = 19; next[0x44 / 4] = 0xffffffff; // 원문 RequestFortDescend의 로컬 LAN 선택(-1) 결과다.
+        let stamp = 0;
+        for (let index = 0; index < 40 && !app._campaignWorld; index += 1) { app._onFrame(stamp += 25); await new Promise(resolve => setImmediate(resolve)); }
+        for (let index = 0; index < 5; index += 1) { app._onFrame(stamp += 25); await new Promise(resolve => setImmediate(resolve)); }
+        assert.ok(app._campaignWorld, '자연 진입의 메타 World');
+        assert.equal(app._surfaceStorage.ownerMode.challenge, true);
+        assert.deepEqual(errors, []);
+    } finally {
+        await scene.finish(); await Promise.all(sessions.map(session => session.dispose()));
+    }
+});

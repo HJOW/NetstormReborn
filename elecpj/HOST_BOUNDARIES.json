@@ -28,7 +28,7 @@
     },
     {
       "module": "webpj/www/core/client-chat-runtime.js",
-      "sha256": "2d1e0f9d7830955ff05b7e1744921fed2be3138a78f850302bfdfce0aa1b0dd2"
+      "sha256": "60759c4ec6f93c8e1e42839fb21065232188762fdf94d220339710d0cecc5b9a"
     },
     {
       "module": "webpj/www/core/client-fort-globals.js",

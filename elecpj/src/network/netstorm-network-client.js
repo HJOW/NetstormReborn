@@ -38,6 +38,7 @@ import {loadClientRootServerList} from './root-server-list-disk.js';
 import {RawFileName} from '../../../webpj/www/core/raw-file-name.js';
 import {clearMetaZoneRecords,clearMetaZoneMarker} from '../../../webpj/www/core/raw-meta-zone-cleanup.js';
 import {assertClientConnectionIdle} from './client-disposal-guard.js';
+import {createCameraHomeState} from '../../../webpj/www/core/camera-home.js'; // 메타 홈 카메라의 원문 초기 상태다.
 import {NetstormNetworkState} from './netstorm-network-state.js'; // 같은 자연 Client의 Raw 상태와 프레임/수신 대여다.
 import {originalLanguageNumber} from '../../../webpj/www/platform/language-choice.js'; // 현재 로드한 언어를 기존 엔진 번호로 읽는다.
 import {ClientChallengeGlobals} from './client-challenge-globals.js'; // 같은 자연 Client가 소유한 실제 CS만 빌린다.
@@ -356,13 +357,46 @@ export class NetstormNetworkClient {
             const state=new NetstormNetworkState(this.#client,runtime,()=>this.#live(),this.#ui);this.#state=state;this.#ui.request=(value)=>state.request(value);this.#ui.processState=()=>state.run();this.#ui.pendingState=()=>state.pending();return state;})();this.#activating=pending;
         pending.then(()=>{if(this.#activating===pending)this.#activating=null;},()=>{if(this.#activating===pending)this.#activating=null;});return pending;
     }
+    // cpppj UberMeta의 ResetCamera(004340d0): 현재 참가자 TYPE과 카메라 목표 한계로 메타 홈 위치를 옮긴다.
+    #resetMetaCamera() {
+        this.#live();const app=this.#app,world=app._campaignWorld;if(!world)throw new Error('메타 ResetCamera의 실제 Session 없음');
+        const session=world.session(),camera=this.#client.gameplayGlobals().camera(),limits=camera.target().limits,state=createCameraHomeState();
+        state.width=app._layout.logicalWidth;state.height=app._layout.logicalHeight;state.challengeType=this.#client.challengeGlobals().participantType;state.worldWidth=limits[0];state.worldHeight=limits[1];
+        session.resetCamera(state,()=>{session.commitRequestedCamera(state.width,state.height);world.cameraApplied();});
+    }
     // 같은 Client의 State19 준비를 호스트 편집 owner에 맡기고 메타 World 설치 뒤 Commit을 돌려준다.
     #installMetaState() {
         this.#live();const app=this.#app;
         return app.platform.extensions.invoke('multiplayer.installMetaState',()=>{throw new Error('State19의 실제 편집 장기 문맥 미연결');},app,this,value=>this.#state.request(value));
     }
     // 플랫폼 slot2/slot4가 같은 실제 Client의 활성 상태만 조회한다.
-    pollState() { this.#live();return this.#state?.poll()??false; }
+    // 제품에서는 State 전투의 Descend/View Meta가 next19~38을 예약한 첫 프레임에 실제 UI 장치로 상태 분배기를 만든다(E2769).
+    pollState() {
+        this.#live();if(this.#state)return this.#state.poll();
+        const next=this.#context.local.state().next[0];if(next<19||next>38)return this.#activating?this.#activating.then(state=>state.poll()):false;
+        return this.activateState(this.#naturalUi()).then(state=>{this.#live();return state.poll();});
+    }
+    // 자연 진입의 진행/Tell/HUD/서버 존재 조회는 현재 앱과 보호 호스트만 빌린다. 원문 cpppj UberGump의 같은 이름 장치에 해당한다.
+    #naturalUi() {
+        const app=this.#app; // 서버 존재 조회는 런타임이 보호 host의 비동기 localRoot.exists를 직접 선택한다.
+        // 상태 실행 세 장치는 activateState가 실제 분배기로 바꾼다. 그 전 호출은 결선 오류다.
+        const early=()=>{throw new Error('자연 메타 상태 분배기 준비 전 호출');};
+        const serials=new WeakMap();let nextSerial=1;
+        const serialOf=dialog=>{if(!dialog)return 0;if(!serials.has(dialog))serials.set(dialog,nextSerial++);return serials.get(dialog);};
+        return {
+            request:early,processState:early,pendingState:()=>null,
+            progress:text=>app._showMissionLoading(text,app._clientGump.mapView()),
+            // 1ah/1bh 전투 인계와 서버 41h Chat은 메뉴와 같은 현재 Client 장치를 쓴다(cpppj EnsureMetaConnectionSource).
+            battleState:(source,direct)=>dispatchProductNativeBattleStart(source,direct),chatReceive:packet=>app._receiveCampaignChat(packet),refreshInfo:()=>refreshClientNsInfo(app),
+            // 32 대기는 31이 연 창이 그대로인지 비교하므로 창마다 고유 번호를 돌려준다(cpppj GumpSerial).
+            tell:section=>{app._openTell(section);return serialOf(app._mainMenu?.dialog);},
+            metaModalSerial:()=>{const dialog=app._mainMenu?.dialog;return dialog?serialOf(dialog):undefined;},
+            metaCloseProgress:()=>app._closeMissionLoading(),
+            metaResetCamera:()=>this.#resetMetaCamera(),
+            metaDisplay:()=>this.buildMetaScene(), // RefreshNativeMetaDisplay(true)의 전체 장면 생성이다.
+            recreateHud:()=>{const hud=app._campaignProduction?.hud;if(!hud)throw new Error('67h 현재 HUD 재생성 UI 없음');return hud.recreateForState();},
+        };
+    }
     // 일반 Fort/Guide의 실제 부모가 같은 next를 소비하도록 번호만 빌린다. 상태/소켓을 먼저 변경하지 않는다.
     stateDestination() { this.#live();return this.#state?.destination()??0; }
     pumpState() { this.#live();const polling=this.#lanUi?.poll(),after=()=>{this.#live();return this.#state?.active()?this.#runtime.pumpAsync().then(()=>true):false;};return polling?.then?polling.then(after):after(); } // 같은 slot4의 실제 IO/Raw Run이 끝난 뒤 다음 Tick만 예약한다.

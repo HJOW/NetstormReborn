@@ -31,13 +31,16 @@ function prepareMetaWorld(app, context, client) {
     install.configureOwner = current => { configure(current); owner = current; };
     const services = { ...app._campaignGameplayServices(), ...app._campaignSharedServices(), install: app._campaignInstallServices(), localLogin: undefined,
         adoptPreparedWorld: true, adoptInitializedPlayers: true, metaWorld: true, worldInstall: install, missionFortRequest: undefined,
-        challengeGlobals: client.challengeGlobals(), templateStorage: context.templates, cameraCommit: camera => app._commitCampaignCamera(camera) };
+        challengeGlobals: client.challengeGlobals(), templateStorage: context.templates, cameraCommit: camera => app._commitCampaignCamera(camera),
+        editorIslandGreen: () => app._clientPaletteScreen.colors().basic[2] }; // 참가자 섬 bitmap 분류의 현재 GREEN 팔레트다(편집 설치와 같은 조회).
     const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, {}, app._clientFort.current(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
     app._campaignWorld = world; app._campaignWorldMissionToken = 0; // 부분 설치 실패도 기존 World 정리 경로가 반납한다.
     context.gameplay.bindRuntimeOwner(world.session(), world); registerMetaImageSession(world.session(), owner);
     // 원문 metaInput처럼 메타 World의 선택·키 입력을 준비한다. 장면의 포인터 분배는 bindMetaPointer가 이 입력에 결속한다.
     if (app._campaignUserInput) throw new Error('메타 World의 이전 사용자 입력 수명 잔류');
     app._createCampaignUserInput(world, { gameplayServices: false });
+    // 메타 장면의 Gump Form은 같은 Session의 실제 Form 호스트를 빌린다(cpppj 메타 메뉴가 같은 Form을 쓰는 경계).
+    app._clientGump.setFormHost(world.session().gumpFormHost());
     return world;
 }
 
