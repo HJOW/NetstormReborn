@@ -5,6 +5,7 @@ import { ScriptStringRing } from '../../../webpj/www/ui/script-command.js'; // �
 import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
 import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
 import { EditorGameMenus, EditorTestBattleGameMenus } from '../editor/editor-game-menus.js';
+import { NativeGeneralGameMenus } from '../editor/general-game-menus.js'; // 비미션 Players의 현재 Client 장치다.
 import { SAVE_GO_MAIN } from '../editor/editor-save-go-main.js';
 import { DELETE_SAVED_STATE, dispatchSavedStateDelete } from '../editor/saved-state-delete-command.js';
 import { InputCode } from '../../../webpj/www/core/input-queue.js';
@@ -181,7 +182,10 @@ export function createEditorExtensions(host) {
         },
         // 같은 실제 Editor만 추가 부모를 쓴다. Save as/메인 메뉴 복귀를 활성화하고 미연결 편집 명령은 기존 가용성 판정을 지킨다.
         'gameMenu.parents': (app, hooks) => {
-            if (!app._clientGameplay.world.editor) return app._clientGuide?.current()?.runtime.mode64 === 1 ? new EditorTestBattleGameMenus({ ...hooks, editingMission: () => app._clientGuide?.current()?.runtime.mode64 === 1 }) : null;
+            if (!app._clientGameplay.world.editor) {
+                if (app._clientGuide?.current()?.runtime.mode64 === 1) return new EditorTestBattleGameMenus({ ...hooks, editingMission: () => app._clientGuide?.current()?.runtime.mode64 === 1 });
+                return app._clientGameplay.world.missionPost ? null : new NativeGeneralGameMenus(app, hooks);
+            }
             return new EditorGameMenus({ ...hooks, scenarioCommand: EditorScenarioCommand.Open, global: (address) => address === 0x59507c ? app._clientGameplay.denyAscend().value : hooks.global(address),
                 editorEnabled: (code) => code === EDITOR_TEST_BATTLE || code === 0x02000079 || code === 0x02000095 || code === ADD_ISLAND_COMMAND || code === SET_ALL_BRIDGE || (code === 0x02000094 && hooks.enabled(code)) });
         },

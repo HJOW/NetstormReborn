@@ -180,7 +180,7 @@
     },
     {
       "module": "webpj/www/ui/client-game-menu-bar.js",
-      "sha256": "5562a31826de518b954a149024ede9a39931b123999627b97cfe31c21e631552"
+      "sha256": "248e9c4787e74b23ef9a4108926a111b5c3c9c0244e5bb229df5df6d154d568e"
     },
     {
       "module": "webpj/www/ui/client-uber-hud.js",

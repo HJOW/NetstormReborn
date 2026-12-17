@@ -95,7 +95,8 @@ export class ClientGameMenuBar {
             player: (owner) => devices.player(owner), refreshPriest: (owner) => devices.refreshPriest(owner), playerMenu: (subscriber) => devices.playerMenu(subscriber), enabled: (code) => devices.enabled(code), configEnabled: (key) => devices.configEnabled?.(key) ?? true,
             // 선택 장치: Player 이름 바이트를 표시 문자열로 바꾼다(한국어·일본어 확장 문자). (2026-11-21 WB04-E1166)
             ...(typeof devices.decodeName === 'function' ? { decodeName: (bytes) => devices.decodeName(bytes) } : {}) });
-        return new RawGameMenus(menus).players(true);
+        // F9도 막대와 같은 호스트 부모를 선택하며 기본 웹은 그대로 공통 부모를 쓴다.
+        const parents = devices.createMenus?.(menus) ?? new RawGameMenus(menus); return parents.players(true);
     }
     // 열린 막대와 펼쳐진 하위 메뉴를 지운다. 열려 있지 않으면 아무것도 하지 않는다.
     close() {
