@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-17 E2672 — 웹 Node22 정기 전체 회귀 완료.** 고정 소스 `c951e92f9`, 격리 사용자 자료에서 7,407/7,407 통과, 실패·취소·skip·todo 0 및 종료0. 자연 메타 장면과 사용자 수동 확인은 이 자동 회귀로 대체하지 않는다. [근거](docs/webpj-node22-regression-2672-20261217.md).
+
 **2026-12-17 E2648 — 메타 방장 선택 본문.** 현재 전투 여덟 좌석의 첫 bit4 참가자와 로그인 사유 번역 순서를 CPP 13개 관측으로 대조했다. Node26·22 각 2/2, Electron lint·빌드·대응표·경계 통과. 실제 상태·소켓·화면 결선은 EL-9-17·20에 남으며 웹 Node22 정기 회귀 차례다. [근거](docs/elecpj-meta-master-2648-20261217.md).
 
 **2026-12-17 E2643 — 메타 참가자 88h 이름 수신 결선.** 현재 Client의 CS·번역·기술·참가자 표시와 두 실제 전송표를 연결하고 실제 일반 Fort Client의 합성 메타 참가자·Gump로 확인했다. Node26·22 전송 관련 각 35/35, Electron lint·빌드·대응표·경계 통과. 자연 메타 화면·TCP와 이동 수신은 EL-9-17·20·22에 남는다. [근거](docs/elecpj-meta-participant-name-client-2643-20261217.md).
@@ -492,7 +494,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
 | 웹 Node26 E2664 정기 재회귀, v26.13.0 | 7,407/7,407 | 178,004.1056ms·실패/취소/skip/todo0·종료0. `extracted/e2664-web26-full.log`·사용자 자료 격리, 소스 `e0674ec6b` 고정. 비회귀 작업 2/4(E2643·E2648). 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2650 정기, v22.23.5 | 7,406/7,406 | 220,267.6925ms·실패/취소/skip/todo0·종료0. `extracted/e2650-web22-full.log`·사용자 자료 격리, 소스 `c7f100f2f` 고정. 비회귀 작업 8/8(E2637·E2639·E2644·E2645·E2646·E2663·E2643·E2648), 정기 회귀 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2672 정기, v22.23.5 | 7,407/7,407 | 205,161.179ms·실패/취소/skip/todo0·종료0. `extracted/e2672-web22-full.log`·사용자 자료 격리, 소스 `c951e92f9` 고정. 비회귀 작업 0/8. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
