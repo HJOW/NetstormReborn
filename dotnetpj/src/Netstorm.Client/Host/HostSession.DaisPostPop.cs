@@ -16,6 +16,8 @@ public sealed partial class HostSession
     private AltarSacrificeState? _altarSacrificeState;
     /// <summary>두 후처리 분배기가 빌리는 같은 다이스·제단 본체다.</summary>
     private RawDaisPostPop? _daisPostPop;
+    /// <summary>현재 내용물 가상 부모 분배기가 빌리는 다이스 포획 통지다.</summary>
+    private RawDaisContentNotice? _worldDaisContent;
 
     /// <summary>의식 조립 뒤 실제 월드의 다이스·제단 후처리와 홈 섬 안내를 연결한다.</summary>
     /// <param name="virtualCount">같은 현재 Client의 가상 Count 분배다.</param>
@@ -68,9 +70,22 @@ public sealed partial class HostSession
             Tell = tell,
         };
         var body = new RawDaisPostPop(Pool, ritual, carrier, dais, state, hooks);
+        RawDaisRegular regular = _daisRegular ?? throw new InvalidOperationException("다이스 내용물 통지의 현재 다이스 미연결");
+        var notice = new RawDaisContentNotice(Pool, WorldFrames, 0x020000d7, new()
+        {
+            PriestType = () => GameAux.PriestTypeBox.Value,
+            LocalOwner = () => MissionPlayer.BattleOwner,
+            BridgeType = () => BridgeState.BridgeType,
+            FindAltar = regular.FindAltarAt,
+            Unpop = UnpopWorldObject,
+            Repop = RepopWorldObject,
+            StopVoice = StopDaisVoice,
+            NotifySurface = sid => (_fortBuilding ?? throw new InvalidOperationException("다이스 내용물 통지의 표면 미연결")).NotifySurface(sid),
+        });
         _daisVirtualCount = virtualCount;
         _altarSacrificeState = altar;
         _daisPostPop = body;
+        _worldDaisContent = notice;
         terrain.SetDaisPostPop(body);
         live.SetDaisPostPop(body);
         ConnectAltarRegularWorld(altar, virtualCount);

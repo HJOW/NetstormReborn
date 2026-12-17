@@ -270,7 +270,7 @@ public sealed partial class HostSession
         }
         catch { if (ownsNewDeck) deck.Dispose(); throw; }
     }
-    /// <summary>현재 실제 VT+24에 해당하는 연구/Mana/Player 본체만 실행하며 빈 통지는 상위 분배기가 처리한다.</summary>
+    /// <summary>현재 실제 VT+24에 해당하는 연구/Mana/Player/Carrier/다이스 본체를 실행하며 빈 통지는 상위 분배기가 처리한다.</summary>
     private void NotifyProductionParentContent(int parent, int form, uint reason)
     {
         uint entry = new RawContentParentNotice(Pool).NativeEntry(parent);
@@ -278,6 +278,7 @@ public sealed partial class HostSession
         if (entry == 0x475220) { WorldResearch.ManaNotice(parent, form, reason); return; }
         if (entry == 0x490750) { (_worldPlayerContent ?? throw new InvalidOperationException("호스트 실제 Player 내용물 통지 미연결")).Notify(parent, (uint)form, reason); return; }
         if (entry == 0x429560) { WorldCarrierContent.Notice(parent, form, reason); return; }
+        if (entry == 0x449660) { (_worldDaisContent ?? throw new InvalidOperationException("호스트 실제 다이스 내용물 통지 미연결")).Notice(parent, form, reason); return; }
         throw new InvalidOperationException($"현재 내용물 부모의 실제 가상24 미연결: 0x{entry:X8}");
     }
     /// <summary>기존 생성기를 유지하며 실제 내용물 가상 부착을 현재 설치된 정렬/통지 장치로 보낸다.</summary>
@@ -301,6 +302,6 @@ public sealed partial class HostSession
         if (_nativeContentRuntime is { } contentRuntime) { _surfaceStorage!.ReleaseContentRuntime(contentRuntime); _nativeContentRuntime = null; }
         deck.Dispose(); _worldProductionDeck = null; _worldProductionTotals = null; _worldProduction = null;
         _worldProductionSync = null; _productionCancelCursor = null;
-        _worldResearch = null; _worldPlayerContent = null; _worldCarrierContent = null; _worldContentForms = null; _worldContentDetach = null; _worldProductionFinder = null;
+        _worldResearch = null; _worldPlayerContent = null; _worldCarrierContent = null; _worldDaisContent = null; _worldContentForms = null; _worldContentDetach = null; _worldProductionFinder = null;
     }
 }

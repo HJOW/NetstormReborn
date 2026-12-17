@@ -1406,6 +1406,15 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(session.WorldFrames[164].Run((byte)'P').First, BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(altar)[36..]));
         Assert.Equal(dais, daisRegular.FindDaisAt(altar));
         Assert.Equal(0u, session.PostPopDepth);
+        // 제거 통지는 실제 부모 가상 분배를 거치되 내용물과 제단을 변경하지 않는다.
+        byte[] beforeNotice = session.Pool.Slot(altar).ToArray();
+        typeof(HostSession).GetMethod("NotifyProductionParentContent", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(session, [dais, 65535, 2u]);
+        Assert.Equal(beforeNotice, session.Pool.Slot(altar).ToArray());
+        // 사제가 아닌 내용물의 실제 Form 부착은 통지 분배만 통과하고 제단을 바꾸지 않는다.
+        Assert.NotEqual(71u, session.GameAux.PriestTypeBox.Value);
+        int ordinary = session.WorldContentCreate.Create(dais, 71, 0, 16, 16, 0);
+        Assert.NotEqual(0, ordinary);
+        Assert.Equal(beforeNotice, session.Pool.Slot(altar).ToArray());
     }
 
 }
