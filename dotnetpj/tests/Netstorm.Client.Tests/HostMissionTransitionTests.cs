@@ -1457,6 +1457,8 @@ public sealed class HostMissionTransitionTests
         var world = session.BuildPlayerWorldHooks();
         int dais = world.Create!(165, 2); world.SetOwner!(dais, 1); world.Pop!(dais, 240, 240, 0);
         int priest = world.Create!(158, 2); world.SetOwner!(priest, 1);
+        uint initialStage = session.TempleRitual.Stage(dais);
+        Assert.Equal(0u, initialStage);
         TempleRitualPoint point = session.TempleRitual.StagePoint(dais, session.TempleRitual.Stage(dais));
         world.Pop!(priest, point.X, point.Y, 0);
         session.TempleRitual.Ritual(dais, priest, 0);
@@ -1504,6 +1506,17 @@ public sealed class HostMissionTransitionTests
         Assert.NotEqual(0, session.Pool.Slot(rune)[11] & RawSidPool.FreeBit);
         Assert.False(session.TempleRitual.HasAbstractRune(dais));
         Assert.Null(session.PlayerProcesses.FindEvent(priest, 604));
+        // 룬 완료가 예약한 305를 합성하지 않고 실제 Kernel에서 다음 단계까지 진행한다.
+        RegularProcess collapse = Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(dais, 0x305));
+        Assert.True(collapse.Shared());
+        // 실제 정기가 끝나거나 제한 시간에 도달할 때까지 같은 미션 시계를 전진한다.
+        for (uint tick = 1301; tick <= 1500 && session.PlayerProcesses.FindEvent(dais, 0x305) is not null; tick++)
+        {
+            burning.PrepareFrame(session.ProcessTime.Value + .025, tick);
+            session.AdvanceMissionFrame(.025);
+        }
+        Assert.Null(session.PlayerProcesses.FindEvent(dais, 0x305));
+        Assert.Equal(initialStage + 1, session.TempleRitual.Stage(dais));
     }
 
 }
