@@ -155,6 +155,15 @@ export class RawChatChannels {
         }
     }
 
+    // 00445110: 0을 포함해 일치하는 모든 기록의 48BYTE를 지우며 추가 갱신은 없다.
+    forget(subscriber) {
+        const target = subscriber >>> 0;
+        // 현재 100기록을 순서대로 검사하며 첫 일치에서 멈추지 않는다.
+        for (let index = 0; index < CHAT_RECORD_COUNT; index += 1) {
+            if (this.#subscriber(index) === target) this.#records.fill(0, index * CHAT_RECORD_STRIDE, (index + 1) * CHAT_RECORD_STRIDE);
+        }
+    }
+
     // 00444ff0: 자기ID·0도 제외하지 않고 일치하는 모든 기록의 채널 BYTE만 지운다(C++1366).
     removeFromChannel(subscriber, mask) {
         // 다른 이름·채널·subscriber·미사용 BYTE는 그대로 보존한다.
