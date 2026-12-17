@@ -3637,7 +3637,8 @@ public sealed partial class HostSession
         RegularHandler? fallback = processes.Regular();
         var footprint = new RawSquidNeighbors(Pool, hash, spots, types, new RiftFrameCodeTables(WorldFrames));
         var reward = new RawSquidReward(Pool, types, TerrainBookkeeping, new SquidRewardState(), Sp);
-        var templeState = new TempleRitualState();
+        // 의식 후속 단계는 생성 시 사본이 아니라 같은 Client의 현재 권한과 사제 TYPE을 읽는다.
+        var templeState = new TempleRitualState { SharedAuthority = Gameplay.Authority, SharedPriestType = GameAux.PriestTypeBox };
         RawTempleRitual? ritual = null;
         var templeHooks = new TempleRitualHooks
         {

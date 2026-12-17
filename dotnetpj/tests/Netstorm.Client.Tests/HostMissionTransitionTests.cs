@@ -1299,4 +1299,42 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(0u, session.PostPopDepth);
     }
 
+    /// <summary>최초 Pop 전용 몸체가 아직 없는 다이스의 명시 상태에서 현재 의식 권한을 확인한다.</summary>
+    [Fact]
+    public void MissionRitualUsesCurrentBossForRuneCreation()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        var state = (TempleRitualState)typeof(RawTempleRitual).GetField("_state", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session.TempleRitual)!;
+        Assert.Same(session.Gameplay.Authority, state.SharedAuthority);
+        Assert.Same(session.GameAux.PriestTypeBox, state.SharedPriestType);
+        uint originalPriestType = session.GameAux.PriestTypeBox.Value;
+        session.GameAux.PriestTypeBox.Value = 159;
+        Assert.Equal(159u, state.PriestTypeCurrent());
+        session.GameAux.PriestTypeBox.Value = originalPriestType;
+        var world = session.BuildPlayerWorldHooks();
+        int dais = world.Create!(165, 2);
+        // C++ 명시 상태 회귀처럼 최초 Pop이 아닌 좌표·프레임 입력만 준비한다.
+        Span<byte> daisRaw = session.Pool.AllocatedBytes(dais);
+        daisRaw[11] &= 0xfb; daisRaw[34] = 1;
+        BinaryPrimitives.WriteSingleLittleEndian(daisRaw[14..], 100);
+        BinaryPrimitives.WriteSingleLittleEndian(daisRaw[18..], 110);
+        BinaryPrimitives.WriteInt32LittleEndian(daisRaw[36..], 3);
+        TempleRitualPoint point = session.TempleRitual.StagePoint(dais, 0);
+        int priest = world.Create!(158, 2);
+        Span<byte> priestRaw = session.Pool.AllocatedBytes(priest);
+        priestRaw[11] &= 0xfb; priestRaw[34] = 1;
+        BinaryPrimitives.WriteSingleLittleEndian(priestRaw[14..], point.X);
+        BinaryPrimitives.WriteSingleLittleEndian(priestRaw[18..], point.Y);
+        Assert.False(session.TempleRitual.HasAbstractRune(dais));
+        session.Gameplay.Authority.Boss = false;
+        session.TempleRitual.Ritual(dais, priest, 1);
+        Assert.False(session.TempleRitual.HasAbstractRune(dais));
+        session.Gameplay.Authority.Boss = true;
+        session.TempleRitual.Ritual(dais, priest, 1);
+        Assert.True(session.TempleRitual.HasAbstractRune(dais));
+    }
+
 }

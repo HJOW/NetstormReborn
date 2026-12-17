@@ -214,4 +214,22 @@ public sealed class RawTempleRitualTests
         Assert.Empty(diagnostics);
         kernel.DrainOwnedForShutdown();
     }
+    /// <summary>의식 권한은 실제 Client 소유자를 우선하고 독립 상자·기본값의 기존 계약도 보존한다.</summary>
+    [Fact]
+    public void RitualAuthorityReadsLiveOwnerAndPreservesFallbacks()
+    {
+        var state = new TempleRitualState { Boss = false };
+        Assert.False(state.BossCurrent());
+        var box = new BoolBox { Value = true };
+        state.SharedBoss = box;
+        Assert.True(state.BossCurrent());
+        var authority = new RawAuthorityState { Boss = false };
+        state.SharedAuthority = authority;
+        Assert.False(state.BossCurrent());
+        authority.Boss = true;
+        box.Value = false;
+        Assert.True(state.BossCurrent());
+        state.SharedAuthority = null;
+        Assert.False(state.BossCurrent());
+    }
 }

@@ -23,10 +23,12 @@ public sealed class TempleRitualState
     public UIntBox? SharedPriestType { get; set; }
     /// <summary>같은 Client의 현재 권한 주소다. 독립 구성은 현재 값을 쓴다.</summary>
     public BoolBox? SharedBoss { get; set; }
+    /// <summary>실제 Client 권한 소유자다. 공유 상자보다 우선하며 호출할 때마다 현재 값을 읽는다.</summary>
+    public RawAuthorityState? SharedAuthority { get; set; }
     /// <summary>일반 finder의 각 현재 후보에서 사제 번호를 읽는다. 참조형 소비자에 임시 값을 반환하지 않는다.</summary>
     public uint PriestTypeCurrent() => SharedPriestType?.Value ?? PriestType;
     /// <summary>사제 후속 효과가 돌아온 뒤 Rune 생성 가지의 현재 권한을 읽는다.</summary>
-    public bool BossCurrent() => SharedBoss?.Value ?? Boss;
+    public bool BossCurrent() => SharedAuthority?.Boss ?? SharedBoss?.Value ?? Boss;
     /// <summary>함수가 번호를 저장하는 위치는 기존 본문에 유지하며 현재 룬 번호를 읽는다.</summary>
     public uint RuneTypeCurrent() => SharedRuneType?.Value ?? RuneType;
 }
