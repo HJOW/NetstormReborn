@@ -55,6 +55,8 @@ public sealed partial class ClientGameplayGlobals
     public BoolBox SavedGameBox { get; } = new();
     /// <summary>005453e8의 현재 폭탄 획득 시각 효과 억제 DWORD다.</summary>
     public UIntBox ContentBombBlockedBox { get; } = new();
+    /// <summary>00595450의 이전 소유자별 사제 포획 안내 기한이다. 세션 교체에서 초기화하지 않는다.</summary>
+    public double[] PriestTakenDeadlines { get; } = new double[9];
     /// <summary>내용물 화면 투영이 읽는 현재59a91c/920의 두 픽셀 원점이다.</summary>
     public int[] ContentScreenOrigin => Camera.Snapshot.Pixels;
 

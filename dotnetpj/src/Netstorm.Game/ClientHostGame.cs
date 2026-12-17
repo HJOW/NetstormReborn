@@ -799,6 +799,7 @@ public sealed partial class ClientHostGame : Game
             var productionUi = (_mainMenu ?? throw new InvalidOperationException("미션 생산의 실제 Gump 소유자 미연결")).Tree;
             session.BuildProductionWorldDevices(new()
             {
+                CarrierContent = _missionAudio.CarrierContentHooks(session),
                 ConfigInt = key => _startup.Configuration.GetInt(key),
                 Gump = id => id < productionUi.Create.Entries.Length ? productionUi.Create.Entries[id]
                     : throw new ArgumentOutOfRangeException(nameof(id), "생산 Gump 등록ID 물리 범위"),
@@ -809,6 +810,7 @@ public sealed partial class ClientHostGame : Game
                 Command = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)first), unchecked((int)second)),
                 Log = (kind, text) => ErrorLog.Note($"미션 생산 종류{kind}: {text}"),
                 CancelCursor = session.CancelCursor,
+                PriestTaken = NativePriestTakenNoticeHooks(_missionAudio),
             });
             // 크랩 수신도 같은 실제 내용물 Form과 전역 우선순위1 음향을 빌린다.
             HostMissionAudio stealAudio = _missionAudio;

@@ -103,6 +103,35 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(0u, session.PostPopDepth);
     }
 
+    /// <summary>직접 구성한 Carrier 내용물이 제품 미션의 실제 이름·음향·Tell 안내에 도달한다.</summary>
+    [Fact]
+    public void MissionCarrierPriestContentUsesActualTakenNoticeDevices()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        Assert.True(session.WorldCarrierContentEffectsReady);
+        Assert.True(session.OwnerMode.Battle);
+        var world = session.BuildPlayerWorldHooks();
+        uint type = session.GameAux.BulfTypeBox.Value;
+        var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        Assert.NotEqual(0u, surface.Storage.Types[(int)type].Flags2 & 0x30000);
+        int carrier = world.Create!(type, 0);
+        world.SetOwner!(carrier, 2);
+        session.SetWorldLoadingDepth(1);
+        try
+        {
+            world.Pop!(carrier, 240, 240, 9);
+            session.Gameplay.PriestTakenDeadlines[1] = double.NegativeInfinity;
+            int content = session.WorldContentCreate.Create(carrier, session.GameAux.PriestTypeBox.Value, 0x81, 0x20, 0, 0);
+            Assert.Equal(content, session.PriestWorld.Carrier.FindContained(carrier, 0x20, session.GameAux.PriestTypeBox.Value, 0));
+            Assert.True(double.IsFinite(session.Gameplay.PriestTakenDeadlines[1]));
+        }
+        finally { session.SetWorldLoadingDepth(0); }
+        Assert.False(session.Gameplay.RuntimeCallActive(session));
+    }
+
     /// <summary>실제 직접 미션 적재가 기존 파생 몸체를 사용하고 등록한 자식도 가상 삭제로 반납한다.</summary>
     [Fact]
     public void DissolvedAllianceFortPlacesAllFiftyPreviouslySkippedAssets()

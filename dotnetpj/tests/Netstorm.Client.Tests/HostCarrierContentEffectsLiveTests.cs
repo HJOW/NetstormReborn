@@ -12,10 +12,10 @@ namespace Netstorm.Client.Tests;
 public sealed partial class HostPriestWorldLiveTests
 {
     /// <summary>기존 실제 이동/보상과 생산 부모에 제품 음향의 내용물 장치를 붙인다.</summary>
-    private static CarrierContentNoticeHooks PrepareCarrierContentEffects(BombStrikeContext scene, Action<CarrierContentNoticeHooks>? configure = null)
+    private static CarrierContentNoticeHooks PrepareCarrierContentEffects(BombStrikeContext scene, Action<CarrierContentNoticeHooks>? configure = null, PriestTakenNoticeHooks? taken = null)
     {
         PrepareBombTargets(scene); scene.Session.BuildGunTargetWorldDevices(Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions); _ = PrepareGemReward(scene); scene.Surface.Construction.BindPlayerBounds(scene.Session.Gameplay);
-        CarrierContentNoticeHooks hooks = scene.Audio.CarrierContentHooks(scene.Session); configure?.Invoke(hooks); var devices = ProductionDevices(); devices.CarrierContent = hooks; scene.Session.BuildProductionWorldDevices(devices); return hooks;
+        CarrierContentNoticeHooks hooks = scene.Audio.CarrierContentHooks(scene.Session); configure?.Invoke(hooks); var devices = ProductionDevices(); devices.CarrierContent = hooks; devices.PriestTaken = taken; scene.Session.BuildProductionWorldDevices(devices); return hooks;
     }
     /// <summary>실제 Kernel 전체에서 현재 부모의 Sound47 객체만 관측한다.</summary>
     private static SoundProcess[] CarrierContentSounds(HostSession session, int parent) => Enumerable.Range(1, checked((int)session.Kernel.Capacity())).Select(index => session.Kernel.Get((uint)index)).OfType<SoundProcess>().Where(process => process.Parent() == parent).ToArray();
@@ -67,5 +67,48 @@ public sealed partial class HostPriestWorldLiveTests
         session.ReceiveWorldCarrierPickup(0, 0, PickupPacket(session, parent, target)); int form = session.PriestWorld.Carrier.FindContained(parent, 0x20, session.GameAux.PriestTypeBox.Value, 0); Assert.NotEqual(0, form); Assert.NotEqual(0, session.Pool.Slot(target)[11] & 1);
         bool audible = hooks.GenusAt!(50, 60, 0x400000) == 0 && hooks.TypeAt!(50, 60, session.GameAux.RainWalkerTypeBox.Value) == 0; scene.Surface.Storage.ContentForms().Unpop(form);
         Assert.Equal(audible ? new[] { "priestFree.wav" } : Array.Empty<string>(), released); Assert.Equal(0, session.PriestWorld.Carrier.FindContained(parent, 0x20, session.GameAux.PriestTypeBox.Value, 0)); session.DestroyWorldObject(form, 0);
+    }
+
+    /// <summary>전투 중 실제 Carrier의 집기 수신이 참여 상태와 포획 안내를 같은 내용물 Runtime에서 실행한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeCarrierPickupRunsPriestTakenNoticeAfterAttachment()
+    {
+        using var scene = new BombStrikeContext();
+        var session = scene.Session;
+        var calls = new List<string>();
+        var taken = new PriestTakenNoticeHooks
+        {
+            WallSeconds = () => 42,
+            Name = owner => { calls.Add("name:" + owner); return "P" + owner; },
+            Sound = name => calls.Add("sound:" + name),
+            Tell = text => calls.Add("tell:" + text),
+        };
+        PrepareCarrierContentEffects(scene, taken: taken);
+        var input = new InputQueue();
+        session.BuildCarrierPickupWorldDevices(scene.Surface.Construction, input);
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
+        int target = PlacePriest(session, scene.Types, 0, 9);
+        uint carrierType = session.GameAux.BulfTypeBox.Value;
+        Assert.NotEqual(0u, scene.Types[(int)carrierType].Flags2 & 0x30000);
+        int parent = session.BuildPlayerWorldHooks().Create!(carrierType, 0);
+        session.PriestWorld.SetOwner(parent, 2);
+        session.SetWorldLoadingDepth(1);
+        session.PopWorldObject(parent, 50, 60, 9);
+        session.SetWorldLoadingDepth(0);
+        session.OwnerMode.Battle = true;
+        session.WorldGlobals.MissionPost = true;
+        session.PriestState.Priests.GetOwnerState()[1] = 0;
+
+        session.ReceiveWorldCarrierPickup(0, 0, PickupPacket(session, parent, target));
+
+        int form = session.PriestWorld.Carrier.FindContained(parent, 0x20, session.GameAux.PriestTypeBox.Value, 0);
+        Assert.NotEqual(0, form);
+        Assert.NotEqual(0, session.Pool.Slot(target)[11] & 1);
+        Assert.Equal(1u, session.PriestState.Priests.GetOwnerState()[1]);
+        Assert.Equal(62, session.Gameplay.PriestTakenDeadlines[1]);
+        Assert.Equal(new[] { "sound:ourPriestCaptured.wav", "name:1", "name:2",
+            "tell:WarnYourPriestTaken(1,P2,P1,~r,~l)" }, calls);
+        Assert.False(input.Empty);
+        Assert.False(session.Gameplay.RuntimeCallActive(session));
     }
 }

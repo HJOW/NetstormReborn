@@ -34,6 +34,7 @@ public sealed partial class HostSession
             Send = actual.Send,
             ResearchHelp = actual.ResearchHelp,
             CarrierContent = actual.CarrierContent,
+            PriestTaken = actual.PriestTaken,
             CancelCursor = actual.CancelCursor,
         });
     }
@@ -61,6 +62,8 @@ public sealed class MissionFortProductionHooks
     public Action<string, uint>? ResearchHelp { get; set; }
     /// <summary>실제 Carrier 내용물 장치다. 번개·음향·예약·공간을 같은 묶음으로 빌린다.</summary>
     public CarrierContentNoticeHooks? CarrierContent { get; set; }
+    /// <summary>사제 포획 안내의 실제 시계·이름·음향·Tell 장치다.</summary>
+    public PriestTakenNoticeHooks? PriestTaken { get; set; }
     /// <summary>실제 커서 취소다. 같은 Session 커서 부모의 Cancel을 빌린다.</summary>
     public Action? CancelCursor { get; set; }
 }

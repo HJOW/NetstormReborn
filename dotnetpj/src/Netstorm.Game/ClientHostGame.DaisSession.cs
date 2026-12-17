@@ -11,6 +11,19 @@ namespace Netstorm.Client.Host;
 /// 2026-12-13 R6-G2에서 추가했다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>같은 Client의 현재 벽시각·Player 이름·전역 음향·Tell을 사제 포획 안내에 연결한다.</summary>
+    private PriestTakenNoticeHooks NativePriestTakenNoticeHooks(HostMissionAudio audio)
+    {
+        ArgumentNullException.ThrowIfNull(audio);
+        return new()
+        {
+            WallSeconds = () => _surfaceGlobals.WallSeconds(),
+            Name = owner => (_nativeChatIdentity ?? throw new InvalidOperationException("사제 포획 안내의 실제 Player 이름 미설치")).NameForOwner(owner),
+            Sound = name => { _ = audio.PlayAmbient(name, 0, 0, 0, 1, 0); },
+            Tell = section => (_menuInput ?? throw new InvalidOperationException("사제 포획 안내의 실제 Tell 미설치")).ShowTell(section),
+        };
+    }
+
     /// <summary>Dais·룬 진입점을 실제 Game 장치에 결선하고 공유 의식 슬롯을 연결한다.
     /// 본체가 아직 없는 갈래(로컬 기술·의식 뒤 갱신·비로컬 SP/타입)는 호출 시 명시 실패를 유지한다.</summary>
     /// <param name="session">결선할 미션 세션이다.</param>

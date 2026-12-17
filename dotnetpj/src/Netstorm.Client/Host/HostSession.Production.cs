@@ -26,6 +26,8 @@ public sealed class CampaignProductionDevices
     public Action<string, uint>? ResearchHelp { get; set; }
     /// <summary>같은 Carrier의 실제 번개/음향/예약/공간 장치다.미설치 효과는 선택 시 실패한다.</summary>
     public CarrierContentNoticeHooks? CarrierContent { get; set; }
+    /// <summary>사제 포획 안내의 실제 벽시각·이름·음향·Tell이다. 참여 갱신은 세션이 연결한다.</summary>
+    public PriestTakenNoticeHooks? PriestTaken { get; set; }
     /// <summary>같은 실제 Session 커서 부모의 Cancel이다. 설치 전 호출은 별도 관문이 거부한다.</summary>
     public Action? CancelCursor { get; set; }
 }
@@ -210,9 +212,16 @@ public sealed partial class HostSession
             var contentState = new ContentFormState { ContentType = () => Gameplay.ContentFormTypeBox.Value,
                 Assertion = (text, file, line) => throw new InvalidOperationException($"내용물 부착 원본 진단: {text} {file}:{line}") };
             contentState.InBattleFlag.Bind(() => OwnerMode.Battle); contentState.CheckingLinksFlag.Bind(() => AiChecking.Read() != 0);
+            PriestTakenNoticeHooks? takenDevices = devices.PriestTaken;
+            RawPriestTakenNotice? taken = takenDevices is null ? null : new(Pool, () => MissionPlayer.BattleOwner, Gameplay.PriestTakenDeadlines, new()
+            {
+                Refresh = RefreshPriestParticipation, WallSeconds = takenDevices.WallSeconds,
+                Name = takenDevices.Name, Sound = takenDevices.Sound, Tell = takenDevices.Tell,
+            });
+            ContentPriestNotice? captured = taken is null ? null : taken.Notify;
             // Native는 같은 장기 Form/전송/Runtime pin을 빌린다. 지역 typed 모듈만 자체 Pop/Unpop을 연결한다.
             RawSurfaceStorage? nativeFormsStorage = _surfaceStorage is { } shared && shared.UsesNativeTransmissionDevices() ? shared : null;
-            var forms = nativeFormsStorage?.ContentForms() ?? new RawContentFormHost(Pool, types, parentNotice.Notice, state: contentState);
+            var forms = nativeFormsStorage?.ContentForms() ?? new RawContentFormHost(Pool, types, parentNotice.Notice, state: contentState, captured: captured);
             if (nativeFormsStorage is null) forms.BindCurrentTypes(types);
             var detach = new RawSquidContainedUnpop(Pool, new()
             {
@@ -245,7 +254,7 @@ public sealed partial class HostSession
                 UpgradeReceive = packet => WorldFactoryUpgradeCommand.Receive(packet),
                 Assertion = text => throw new InvalidOperationException($"연구 원본 진단: {text}"),
             });
-            // Native 저장소는 현재 세션 본체와 외곽 Runtime만 빌린다. 포획 안내는 미복원 상태를 유지한다.
+            // Native 저장소는 현재 세션 본체와 외곽 Runtime 및 선택된 포획 안내를 빌린다.
             if (_surfaceStorage is { } storage && storage.UsesNativeTransmissionDevices())
             {
                 // 적재 중(Runtime 미공개)에는 pin 없이 실행한다. 원문에 pin 개념이 없고 적재 중 반납 경로가 없기 때문이다.
@@ -254,6 +263,7 @@ public sealed partial class HostSession
                 var contentRuntime = new RawSurfaceContentBindings
                 {
                     Notice = NotifyProductionParentContent,
+                    Captured = captured,
                     Pin = () =>
                     {
                         if (_runtimePin is not null) return PinRuntime();

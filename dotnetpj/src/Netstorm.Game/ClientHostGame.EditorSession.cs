@@ -88,6 +88,7 @@ public sealed partial class ClientHostGame
                 Handle = (token, code, first, second) => (tree.EventHooks.Handle ?? throw new InvalidOperationException("Editor 생산 실제 Gump 가상 처리 없음"))(token, code, first, second),
                 Command = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)first), unchecked((int)second)),
                 Log = (kind, text) => WriteNativeDiagnosticLog(unchecked((int)kind), text), CancelCursor = session.CancelCursor,
+                PriestTaken = NativePriestTakenNoticeHooks(audio),
             });
             // 크랩 수신은 같은 실제 내용물 Form과 전역 우선순위1 음향을 빌린다.
             session.BuildCarrierStealReceiveWorldDevices(() => { _ = audio.PlayAmbient("crabSteal.wav", 0, 0, 0, 1, 0); });
