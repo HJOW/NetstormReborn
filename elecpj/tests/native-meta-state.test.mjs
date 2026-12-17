@@ -21,3 +21,6 @@ test('State19 CS 할당 실패는 후단 준비를 임의 중단하지 않는다
  const cs=new ClientChallengeGlobals({allocate:()=>null}),current=new Uint32Array(36),immediate=new Uint32Array(36);current[0]=19;current[17]=2;const calls=[],g={state:{current,immediate},background:Uint8Array.of(5),cdPresent:0,metamap:false,server:true,boss:true,pending:1,player:{templateOwner:1,playerKnown:1},hudCommand:9,activity:{deadline:0},challenge:cs},h={fortPalette:()=>'',applyPalette:()=>{},cleanup:()=>{},checkCd:()=>0,initializeRenderer:()=>{},request:n=>calls.push(n),selectCore:()=>{},currentFortPath:()=>'',loadFort:()=>{},loadCore:()=>{},hud:()=>calls.push('hud'),wallSeconds:()=>1,loadNewsTime:()=>{},battleChannel:()=>{},inputVisible:()=>{}};
  assert.equal(installNativeMetaState(g,h),'Commit');assert.equal(cs.current,0);assert.deepEqual(calls,[21,'hud']);assert.equal(g.activity.deadline,11);cs.dispose();
 });
+
+// 동기 준비에서 잘못 반환한 거절 Promise는 명시 오류로 끝내고 미처리 거절을 남기지 않는다.
+test('State19 동기 장치는 거절 Promise를 명시 거부한다',async()=>{const current=new Uint32Array(36);current[0]=19;const g={state:{current},background:Uint8Array.of(1)},h={fortPalette:()=>Promise.reject(new Error('실제 실패'))};assert.throws(()=>installNativeMetaState(g,h),/동기/u);await new Promise(setImmediate);assert.equal(g.background[0],0);});
