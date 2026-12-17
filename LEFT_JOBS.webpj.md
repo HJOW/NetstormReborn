@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-17 E2693 — 메타 이식 대응표 갱신.** 기존 CPP 대조와 Client 결선 네 행을 todo→partial로 반영하고 관련 메모를 현재 구현과 일치시켰다. 228행 집계는 port120·adapt30·partial32·todo33·skip12·제외1. Node26·22 대응표 검사 통과, 실제 메타 장면과 TCP 종단은 남는다. [근거](docs/elecpj-meta-port-map-2693-20261217.md).
+
 **2026-12-17 E2690 — Electron 정기 전체 회귀 완료.** 고정 소스 `3ebcda193`, 격리 사용자 자료에서 3,821/3,821 통과, 실패·취소·skip·todo 0 및 종료0. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. [근거](docs/elecpj-electron-regression-2690-20261217.md).
 
 **2026-12-17 E2682 — 메타 존 장면 본문.** 참가자·전투 선행 표시, 존 마커 정리·두 링 투영·이름표와 카메라 예약을 CPP 열여섯 사례의 존 표 전체·객체·호출 순서와 대조했다. Node26·22 관련 각 4/4, Electron lint·빌드·대응표·경계 통과. 실제 Client·Gump와 자연 메타 장면 결선은 EL-9-20에 남고 Electron 정기 회귀 차례다. [근거](docs/elecpj-meta-scene-2682-20261217.md).
@@ -507,18 +509,18 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- |
 | cpppj | 제품1471 `c13ecf66b`(사제 이동 현재 모드·두 TYPE;1470 현재 권한·1468 운반체 도착·1467 현재 송신); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1471의 Session/Halt/Priest3행은 E2332 웹②·EL②로 반영했고 PathCleanup은 CP1470 base다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-16 E2425 뒤 정리 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. CP1468의 `RawCarrierArrival`·CP1470의 경로 정리·CP1471의 Session/사제 이동 세 행 base를 올려 판정 필요0행(① 자동5행만)이며 대응표 밖51파일은3.6절에 있다. |
-| Electron 대응표 | 228행: port120·adapt30·partial11·todo54·skip12·-1(E2195 저장 두 행 adapt 판정 뒤 변동 없음, 2026-12-16 E2425 뒤 정리에서 `port-map` 원천 일치 재확인). host는 adapt10·partial1·skip12·todo14(E2190 `FsrConstants` adapt·`GpuPresenter`는 안티앨리어싱 EL-6-08·09가 남아 partial, E2183 `TechnicalHelp`·`TechnicalHelpClient` adapt), root57은 port45·adapt12로 완료. `port-map --check`는 원천과의 행 일치만 보므로 기능을 끝낸 단위가 해당 행의 status·메모를 직접 갱신한다(E2190이 E2123 뒤 누락을 교정). E2421·E2423의 NSInfo 부품은 아직 시험에서만 호출되어 해당 행(`NativeNsInfoInput` 등)은 todo다. |
+| Electron 대응표 | 228행: port120·adapt30·partial32·todo33·skip12·제외1(E2693). mp는 port39·adapt5·partial29·todo18, edit는 port36·adapt3·partial2·todo1, host는 adapt10·partial1·skip12·todo14, root는 port45·adapt12. `port-map --check`는 원천 행 일치만 확인하며 실제 메타 장면 및 종단은 미완료다. |
 | 번들·자료 | 웹 커밋 번들6,157,156바이트(E2687 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2452 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,350항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2690 정기, v26.13.0 | 3,821/3,821 | 1,514,528.7308ms·실패/취소/skip/todo0·종료0. `extracted/e2690-electron-full.log`·사용자 자료 격리, 소스 `3ebcda193` 고정. 비회귀 작업 0/3. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2690 정기, v26.13.0 | 3,821/3,821 | 1,514,528.7308ms·실패/취소/skip/todo0·종료0. `extracted/e2690-electron-full.log`·사용자 자료 격리, 소스 `3ebcda193` 고정. 비회귀 작업 1/3(E2693). E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2662 첫 실행 실패, v26.13.0 | 7,406/7,407 | 177,646.4322ms·실패1·종료1. 채팅 fixture 이식 목록 누락, E2663에서 등록·집중 검사 통과, E2664 전체 재회귀 통과. `extracted/e2662-web26-full.log`. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2688 정기, v26.13.0 | 7,409/7,409 | 185,611.6863ms·실패/취소/skip/todo0·종료0. `extracted/e2688-web26-full.log`·사용자 자료 격리, 소스 `4f4ea1a1a` 고정. 비회귀 작업 1/4(E2682). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2672 정기, v22.23.5 | 7,407/7,407 | 205,161.179ms·실패/취소/skip/todo0·종료0. `extracted/e2672-web22-full.log`·사용자 자료 격리, 소스 `c951e92f9` 고정. 비회귀 작업 7/8(E2647·E2668·E2679·E2674·E2686·E2687·E2682). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2688 정기, v26.13.0 | 7,409/7,409 | 185,611.6863ms·실패/취소/skip/todo0·종료0. `extracted/e2688-web26-full.log`·사용자 자료 격리, 소스 `4f4ea1a1a` 고정. 비회귀 작업 2/4(E2682·E2693). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2672 정기, v22.23.5 | 7,407/7,407 | 205,161.179ms·실패/취소/skip/todo0·종료0. `extracted/e2672-web22-full.log`·사용자 자료 격리, 소스 `c951e92f9` 고정. 비회귀 작업 8/8(E2647·E2668·E2679·E2674·E2686·E2687·E2682·E2693), 정기 회귀 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
@@ -1021,7 +1023,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·권한/외부 링크 정책·파일 저장/로그·종료/화면 IPC·Edit 장치, 내장 Root worker/존재 조회·LAN TCP/UDP MessagePort 세션·서버 목록/패킷 기록; Electron 프로필은 사용자 루트의 `ElectronProfile`), `elecpj/preload`(sandbox, `window.netstormHost`의 제한된 info/종료·storage/colorCache/log·display/screenMode·editorCatalog/editorFiles/savedState·rootServers/packetRecord/lan/localRoot·resetAll API 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import, `platform/`·`host/`·`editor/`·`network/`·`root/` 이식 모듈), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools`(대응표 `port-map-seed.mjs`·경계·패키징·실제 창 smoke 도구)와 Windows 배포 bat 둘.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 228행:** mp91(웹 분할18 포함)·edit42·host37·legacy1(이식 안 함)·root57(cpppj 로컬 서버). 원천은 webpj 제외 행, webpj에서는 port지만 LAN 분기가 남은 분할 단위(`elecpj/tools/port-map-seed.mjs`의 `WEB_SPLIT_UNITS`, 출처 태그 `[web-split]`; 2026-12-04 사용자 결정으로 `UberReconnect.inc` 추가, E1773 뒤 Native 전송/수신·저장소·Form/삭제 15단위, E1904 NativeConstruction·E1972 NativeCarrier 각1단위 추가), cpppj root다. 2026-12-16 E2425 뒤 정리 집계(E2195 뒤 변동 없음) port120·adapt30·partial11·todo54·skip12·-1이다(E2190 FsrConstants adapt·E2195 SavedStateFiles/FileWrite adapt; E2091이 `GpuPresenter`를 todo→partial, E2183이 `TechnicalHelp`·`TechnicalHelpClient`를 todo→adapt로 판정, E1825가 RawSurfaceDepend·Gump·Content 3행을 partial→port, E1871이 `RawBattleReconnect`를 todo→port, E1873이 `UberReconnect.inc`를 todo→partial로 판정, E1904 NativeConstruction·E1972 NativeCarrier 분할 각1행을 port로 추가; root57은 port45·adapt12, mp는 port39·adapt5·partial8·todo39, edit는 port36·adapt3·partial2·todo1, host는 adapt10·partial1·skip12·todo14). 원천 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 228행:** mp91·edit42·host37·legacy1·root57. E2693 집계는 port120·adapt30·partial32·todo33·skip12·제외1이며 mp는 port39·adapt5·partial29·todo18, edit는 port36·adapt3·partial2·todo1, host는 adapt10·partial1·skip12·todo14, root는 port45·adapt12다. 원천 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다. [E2693](docs/elecpj-meta-port-map-2693-20261217.md).
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
