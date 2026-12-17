@@ -214,10 +214,10 @@ export class RawCampaignFactoryDisplay {
         new SpriteDraw(core.pool, core.types, this.#views, state, hooks).draw(entry);
     }
     // 현재 메타 장치만 설치하며 설치 자체는 그림/선택을 실행하지 않는다.
-    bindMetaPixels(draw) { if (typeof draw !== 'function') throw new TypeError('현재 메타 선택 픽셀 장치 누락'); this.#metaPixels = draw; }
+    bindMetaPixels(draw) { if (typeof draw !== 'function') throw new TypeError('현재 메타 선택 픽셀 장치 누락'); this.#metaPixels = draw; return () => { if (this.#metaPixels === draw) this.#metaPixels = null; }; }
     // 통합kind0/지형 목록은 같은 현재 카메라/로컬소유자/메뉴값과 실제 추가Draw 장치를 사용한다.
     drawEntry(entry, pixels, pitch, height, clip, camera, localPlayer, hideBuildings, bridge, meta = null) {
-        Object.assign(this.#state, { cameraX: camera[0], cameraY: camera[1], localPlayer, specialMode: hideBuildings }); this.#draw(entry, pixels, pitch, height, clip, true, bridge, meta);
+        Object.assign(this.#state, { cameraX: camera[0], cameraY: camera[1], localPlayer, specialMode: hideBuildings }); const currentMeta = meta ?? (this.#metaPixels ? (sid, x, y) => this.#metaPixels(sid, { x, y }, pixels, pitch, height, clip) : null); this.#draw(entry, pixels, pitch, height, clip, true, bridge, currentMeta);
     }
     // 같은 Client의 현재557940/배너 DWORD를 빌리고 독립 색표는 반납한다.
     bindOwnerColors(owner) {

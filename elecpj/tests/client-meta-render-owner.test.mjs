@@ -1,0 +1,12 @@
+// 실제 장면 owner가 현재 World의 공통 Sprite 출력을 설치하고 반납한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {multiplayerFortScene,acceptPlayerName} from './netstorm-multiplayer-connect-support.mjs';
+import {receiveClientMetaBattleAdd} from '../src/network/client-meta-battle-add.js';
+// 같은 Client·실제 표시기에서 owner 전후의 출력 장치 수명을 확인한다.
+test('메타 장면 owner는 같은 World의 Sprite 출력을 연결하고 반납한다',async t=>{
+ const scene=multiplayerFortScene(t,{nativeClientDevices:true}),{app,network}=scene,client=network.client();let previous,world;
+ try{app._gameData.set('lastMultiplayerFort','MetaRenderOwner');app._runScriptCommand({name:'Connect',argument:'0'});app.platform.extensions.invoke('input.frame',()=>assert.fail(),app);scene.poll();acceptPlayerName(app,'Owner');const cs=client.challengeGlobals();cs.prepare(()=>{});previous=app._surfaceStorage.ownerMode.challenge;app._surfaceStorage.ownerMode.challenge=true;client.gameplayGlobals().player.playerKnown=1;client.gameplayGlobals().player.battleOwner=1;const zones=client.localStateGlobals().metaZones().records,zv=new DataView(zones.buffer,zones.byteOffset,zones.byteLength);zv.setUint32(144,1,true);zv.setUint32(288,2,true);zv.setUint32(292,4,true);zv.setUint32(296,17,true);zones[288+0x5c]=90;client.nsInfoGlobals().zone=1;world=app._campaignWorld;const display=world.factoryDisplay();
+ const packet=new Uint8Array(20);packet[4]=2;const pv=new DataView(packet.buffer);pv.setFloat32(12,20,true);pv.setFloat32(16,30,true);receiveClientMetaBattleAdd(app,client,packet);const battle=cs.battle(2),bv=new DataView(battle.buffer,battle.byteOffset,battle.byteLength),sid=bv.getUint32(0x20,true);bv.setUint32(0x1c,256,true);new DataView(app._surfaceStorage.pool.physical(sid).buffer,app._surfaceStorage.pool.physical(sid).byteOffset,50).setUint32(0x24,0,true);const entry=new Uint8Array(16),ev=new DataView(entry.buffer),clip={left:0,top:0,right:200,bottom:200};ev.setFloat32(0,20,true);ev.setFloat32(4,30,true);ev.setUint32(8,sid*50,true);const render=()=>{const pixels=new Uint8Array(40000);display.drawEntry(entry,pixels,200,200,clip,[220,230],1,0,null);return pixels;};assert.throws(render,/메타 섬 실제 추가Draw/u);network.buildMetaScene();assert.ok(render().some(value=>value!==0));network.shutdownForWorldRetirement();assert.throws(render,/메타 섬 실제 추가Draw/u);assert.throws(()=>network.buildMetaScene(),/반납 준비/u);
+ }finally{if(previous!==undefined)app._surfaceStorage.ownerMode.challenge=previous;await scene.finish();}
+});

@@ -8,6 +8,7 @@ import {refreshClientMetaParticipantCore} from './client-meta-participant-core.j
 import {acquireClientMetaIslandRig} from './client-meta-island-rig.js';
 import {buildClientMetaParticipantImage} from './session-meta-participant-image.js';
 import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
+import {drawClientMetaSprite} from './client-meta-sprite-draw.js'; // 현재 World의 원문 Sprite 출력이다.
 import {buildClientMetaScene} from './client-meta-scene.js'; // 현재 Client의 존 장면을 같은 수명으로 실행한다.
 import {ClientMetaSceneGumps} from '../editor/client-meta-scene-gumps.js'; // 실제 존 텍스트 소유자다.
 import {leaveClientMetaDisplay} from './client-meta-leave.js'; // 현재 Session의 실제 메타 객체를 반납한다.
@@ -122,12 +123,12 @@ export class NetstormNetworkClient {
     // 현재 Client의 메타 표시와 Session 객체를 원문 순서로 반납한다.
     leaveMetaDisplay() { this.#live();if(this.#metaBuilding)throw new Error('메타 장면 실행 중 이탈 금지');const result=leaveClientMetaDisplay(this.#app,this.#client);this.#retireMetaScene();return result; }
     // 현재 World의 존 이름표를 반납하고 다음 세대와 섞지 않는다.
-    #retireMetaScene() { if(this.#metaBuilding)throw new Error('메타 장면 실행 중 반납 금지');if(!this.#metaScene)return;this.#metaScene.gumps.dispose();this.#metaScene=null; }
+    #retireMetaScene() { if(this.#metaBuilding)throw new Error('메타 장면 실행 중 반납 금지');if(!this.#metaScene)return;this.#metaScene.gumps.dispose();this.#metaScene.release();this.#metaScene=null; }
     // 실제 Client·World·메뉴가 준비된 경우에만 같은 존 장면을 재구축한다.
     buildMetaScene() {
         this.#live();if(this.#devicesShutdown)throw new Error('메타 장면의 World 반납 준비 완료');if(this.#metaBuilding)throw new Error('메타 장면 중첩 실행 금지');const app=this.#app,world=app._campaignWorld,ui=app._campaignProduction?.ui;if(!world||!ui||!app._clientGump||!app._resources?.fonts)throw new Error('메타 장면의 현재 World/UI 미준비');
         if(this.#metaScene&&(this.#metaScene.world!==world||this.#metaScene.ui!==ui))throw new Error('이전 메타 장면을 반납하지 않은 World/UI 교체');
-        if(!this.#metaScene)this.#metaScene={world,ui,gumps:new ClientMetaSceneGumps(app._clientGump,ui,app._resources.fonts)};
+        if(!this.#metaScene){const gumps=new ClientMetaSceneGumps(app._clientGump,ui,app._resources.fonts),draw=(...args)=>{this.#live();if(this.#devicesShutdown||app._campaignWorld!==world||app._campaignProduction?.ui!==ui)throw new Error('메타 Sprite의 이전 World/UI 수명');return drawClientMetaSprite(app,this.#client,...args);},release=world.factoryDisplay().bindMetaPixels(draw);this.#metaScene={world,ui,gumps,release};}
         this.#metaBuilding=true;try{return buildClientMetaScene(app,this.#client,this.#metaScene.gumps);}finally{this.#metaBuilding=false;}
     }
     // 실제 현재 장기 조회 묶음이다. UI/전투 부모는 여기서 같은 Player/Core/표만 빌린다.
