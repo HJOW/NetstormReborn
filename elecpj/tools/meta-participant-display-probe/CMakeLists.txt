@@ -1,0 +1,10 @@
+# 실제 제품 라이브러리의 메타 참가자 표시를 독립 관측한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormMetaParticipantDisplayProbe LANGUAGES CXX)
+add_executable(meta-participant-display-probe probe.cpp)
+target_include_directories(meta-participant-display-probe PRIVATE "${REPO}/cpppj/src")
+target_compile_features(meta-participant-display-probe PRIVATE cxx_std_20)
+target_compile_options(meta-participant-display-probe PRIVATE /utf-8)
+target_link_directories(meta-participant-display-probe PRIVATE "${REPO}/cpppj/build/lib/Release")
+target_link_libraries(meta-participant-display-probe PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET meta-participant-display-probe POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:meta-participant-display-probe>/NetstormSmacker.dll")

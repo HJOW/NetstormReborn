@@ -3464,3 +3464,6 @@ elecpj/tests/fixtures/meta-sprite-refresh-cpp-20261217.tsv -text whitespace=cr-a
 
 # 메타 전투 표시의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-battle-display-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# 메타 참가자 표시의 독립 C++ 관측 원문을 보존한다.
+elecpj/tests/fixtures/meta-participant-display-cpp-20261217.tsv -text whitespace=cr-at-eol
