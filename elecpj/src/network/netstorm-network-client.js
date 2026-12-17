@@ -8,6 +8,8 @@ import {refreshClientMetaParticipantCore} from './client-meta-participant-core.j
 import {acquireClientMetaIslandRig} from './client-meta-island-rig.js';
 import {buildClientMetaParticipantImage} from './session-meta-participant-image.js';
 import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
+import {buildClientMetaScene} from './client-meta-scene.js'; // 현재 Client의 존 장면을 같은 수명으로 실행한다.
+import {ClientMetaSceneGumps} from '../editor/client-meta-scene-gumps.js'; // 실제 존 텍스트 소유자다.
 import {leaveClientMetaDisplay} from './client-meta-leave.js'; // 현재 Session의 실제 메타 객체를 반납한다.
 import {receiveClientMetaParticipantName} from './client-meta-participant-name.js'; // 현재 Client의 88h 이름 수신이다.
 import {receiveClientMetaBattleAdd} from './client-meta-battle-add.js'; // 같은 Client의 전투섬 생성 수신이다.
@@ -60,6 +62,7 @@ export class NetstormNetworkClient {
     #runtime=null;#ui=null;#channel=null;#opening=null;#closing=null;#disposed=false; // 실제 비동기 생성과 최종 반납을 같은 수명에 보유한다.
     #devicesShutdown=false; // 실제 Native 장치는 menu/World 반납 앞에서 한 번만 최종 종료한다.
     #state=null;#activating=null; // 명시 메타 UI가 준비한 실제 상태 어댑터이며 자동 LAN 진입은 하지 않는다.
+    #metaScene=null;#metaBuilding=false; // 현재 World·메뉴 세대와 존 장면 실행 수명을 함께 보관한다.
     #multiplayer=null; // 같은 Client 수명에 여러 옵션 창/부분 생성 자식을 보유하는 지연 UI owner다.
     #readOnlyForts=0; // 옵션 해석 때만 갱신하고 누락된 설정은 이전 DWORD를 유지하는 같은 Client의 저장 정책이다.
     #channelOpening=null;#lobbies=new Set();#lanUi=null; // 메타/LAN 공유 채널과 자기 제어 소켓의 반납 장부다.
@@ -117,7 +120,16 @@ export class NetstormNetworkClient {
     // 같은 앱 객체가 재초기화돼도 이전 Client 물리로 새 요청을 실행하지 않는다.
     #live() { if(this.#disposed||this.#app._clientConnections!==this.#context.connections||this.#app._clientLocal!==this.#context.local||this.#app._clientChallenge!==this.#context.challenge)throw new Error('반납/교체한 자연 Client 네트워크'); }
     // 현재 Client의 메타 표시와 Session 객체를 원문 순서로 반납한다.
-    leaveMetaDisplay() { this.#live();return leaveClientMetaDisplay(this.#app,this.#client); }
+    leaveMetaDisplay() { this.#live();if(this.#metaBuilding)throw new Error('메타 장면 실행 중 이탈 금지');const result=leaveClientMetaDisplay(this.#app,this.#client);this.#retireMetaScene();return result; }
+    // 현재 World의 존 이름표를 반납하고 다음 세대와 섞지 않는다.
+    #retireMetaScene() { if(this.#metaBuilding)throw new Error('메타 장면 실행 중 반납 금지');if(!this.#metaScene)return;this.#metaScene.gumps.dispose();this.#metaScene=null; }
+    // 실제 Client·World·메뉴가 준비된 경우에만 같은 존 장면을 재구축한다.
+    buildMetaScene() {
+        this.#live();if(this.#devicesShutdown)throw new Error('메타 장면의 World 반납 준비 완료');if(this.#metaBuilding)throw new Error('메타 장면 중첩 실행 금지');const app=this.#app,world=app._campaignWorld,ui=app._campaignProduction?.ui;if(!world||!ui||!app._clientGump||!app._resources?.fonts)throw new Error('메타 장면의 현재 World/UI 미준비');
+        if(this.#metaScene&&(this.#metaScene.world!==world||this.#metaScene.ui!==ui))throw new Error('이전 메타 장면을 반납하지 않은 World/UI 교체');
+        if(!this.#metaScene)this.#metaScene={world,ui,gumps:new ClientMetaSceneGumps(app._clientGump,ui,app._resources.fonts)};
+        this.#metaBuilding=true;try{return buildClientMetaScene(app,this.#client,this.#metaScene.gumps);}finally{this.#metaBuilding=false;}
+    }
     // 실제 현재 장기 조회 묶음이다. UI/전투 부모는 여기서 같은 Player/Core/표만 빌린다.
     client() { this.#live();return this.#client; }
     // 같은 Client 시계의 현재 { wall, number }를 빌린다. 연결 감시의 프레임 벽시각/번호 조회에 사용한다. (2026-12-09 WB04-E1874)
@@ -336,7 +348,7 @@ export class NetstormNetworkClient {
     // 편집 소비자도 정리하기 전 같은 Native 표와 메타 callback 대여를 효과 없이 검사한다.
     assertCanDispose() { if(this.#closing)return;this.#live();if(this.#lanUi?.pendingPoll())throw new Error('LAN 실제 프레임 순회 반납 전 Client 종료');this.#runtime?.assertCanDispose();assertClientConnectionIdle(this.#context.connections); }
     // Native Client는 현재 상태로 유지하고 Source/Node/listener만 먼저 닫는다. World snapshot은 그 뒤 같은 Client를 빌린다.
-    shutdownForWorldRetirement() { this.assertCanDispose(); if(!this.#devicesShutdown){this.#context.connections.shutdownDevices();this.#devicesShutdown=true;} }
+    shutdownForWorldRetirement() { this.assertCanDispose(); this.#retireMetaScene(); if(!this.#devicesShutdown){this.#context.connections.shutdownDevices();this.#devicesShutdown=true;} }
     // 최종 Client 전용이다. callback/등록 대여가 살아 있으면 어떤 종료 store도 앞당기지 않는다.
     dispose() {
         if(this.#closing)return this.#closing;this.assertCanDispose();const runtime=this.#runtime;this.shutdownForWorldRetirement();
