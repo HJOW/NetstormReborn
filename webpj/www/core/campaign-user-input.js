@@ -17,6 +17,9 @@ export class CampaignUserInput {
     // 생성할 때 현재 커서나 설정을 변경하지 않는다.
     constructor(world, config, services = {}) { this.#world = world; this.#config = config; this.#services = { ...services }; }
 
+    // 명시 호스트의 메타 포인터를 현재 입력 수명에만 연결하고 교체된 장치를 지우지 않는다.
+    bindMetaPointer(handler) { if (typeof handler !== 'function') throw new TypeError('메타 포인터의 실제 처리기 필요'); this.#services.metaPointer = handler; return () => { if (this.#services.metaPointer === handler) delete this.#services.metaPointer; }; }
+
     // 두 설정의 지역 기본값 0을 각각 읽고 같은 실제 커서 전역에 기록한다.
     readCursorOptions() {
         const snap = this.#config.readInt('cursorSnapToGrid', 0).value, cannotPlace = this.#config.readInt('cursorShowCannotPlace', 0).value;
@@ -30,7 +33,7 @@ export class CampaignUserInput {
     event(event) {
         if ((event.code & InputCode.release) || this.#paused()) return null;
         this.readCursorOptions();
-        if (this.#world.session().cursor().handleInput(event, this.#world.cursorRotationMode())) return null;
+        if ((!this.#services.metaPointer || !this.#world.session().cursorDropSettings().lockDepth) && this.#world.session().cursor().handleInput(event, this.#world.cursorRotationMode())) return null;
         // 11.01 방향키 카메라 이동: 활성 조각의 ←/→ 회전이 위에서 먼저 소비한 뒤 남은 방향키만 화면을 옮긴다. 누름·자동 반복마다 32논리픽셀을 목표에 누적한다(cpppj 1328). (2026-11-23 WB04-E1291)
         const step = ARROW_CAMERA_STEPS.get(event.code & 0x03ffffff);
         if (step) {
@@ -48,6 +51,8 @@ export class CampaignUserInput {
         const key = (event.code >>> InputCode.virtualKeyShift) & 255;
         if (key >= 8) return null;
         const mouse = (event.code & 0x03ffffff) >>> 0;
+        // 준비된 호스트만 같은 커서·단축키 처리 뒤 메타 포인터를 소비한다.
+        if ((mouse === InputCode.leftButton || mouse === InputCode.rightButton) && this.#services.metaPointer?.(event)) return null;
         if (mouse === InputCode.rightButton) {
             if (this.#world.inputMode() !== 0) { this.#world.highlight(0); this.#world.resetSelection(); return null; }
             const session = this.#world.session(), force = (event.code & InputCode.control) && (this.#world.specialSelection() || session.editor()) ? 1 : 0;
@@ -87,6 +92,6 @@ export class CampaignUserInput {
         this.#world.setMousePoint(mouse.x, mouse.y);
         if (mouse.code & InputCode.outside) return;
         if (this.#world.session().cursorDropSettings().lockDepth) { this.#world.updateMovementCursor(); return; }
-        this.readCursorOptions(); this.#world.session().cursor().update(mouse.x, mouse.y);
+        if (!this.#services.metaPointer) this.readCursorOptions(); this.#world.session().cursor().update(mouse.x, mouse.y);
     }
 }

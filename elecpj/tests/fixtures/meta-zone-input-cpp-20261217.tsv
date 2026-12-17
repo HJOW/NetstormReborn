@@ -1,0 +1,11 @@
+normal	-	1	B;XChallenge Area (id %d)|;TChallenge Area (id 123)|;XDecend to this Level;C5515924;IDecend to this Level:33554664:123;H;C5515092;H;IHelp:33554455:161;R7:7:8;	123
+scale	-	0	-	123
+range	range	0	B;	123
+help-recover	-	1	B;XChallenge Area (id %d)|;TChallenge Area (id 123)|;XDecend to this Level;C5515924;IDecend to this Level:33554664:123;H;A912:helpWord;C5515092;H;IHelp:33554455:161;R7:7:8;	123
+mutate	-	1	B;XChallenge Area (id %d)|;TChallenge Area (id 123)|;XDecend to this Level;C5515924;IDecend to this Level:33554664:99;H;C5515092;H;IHelp:33554455:161;R7:7:8;	99
+format	-	1	B;XChallenge Area (id %d)|;TArea 0123!|;XDecend to this Level;C5515924;IDecend to this Level:33554664:123;H;C5515092;H;IHelp:33554455:161;R7:7:8;	123
+too-long	length	0	B;XChallenge Area (id %d)|;	123
+help-null	메타 영역 진단복귀 뒤 Native NULL helpWord 접근	0	B;XChallenge Area (id %d)|;TChallenge Area (id 123)|;XDecend to this Level;C5515924;IDecend to this Level:33554664:123;H;A912:helpWord;C5515092;H;	123
+request	-	1	QQueryDecendToChalLevel(-3);	-
+release	-	1	-	-
+other	-	0	-	-

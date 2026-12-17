@@ -20,7 +20,7 @@
     },
     {
       "module": "webpj/www/core/campaign-user-input.js",
-      "sha256": "7ab232934e121e4967d083e6d0dd7dd0452c1144d192b2907946c4e062cb5df0"
+      "sha256": "fd73a2df0875f25eede3963a3c839f3c7282d78a239eb25bf220f17f6efbf1fa"
     },
     {
       "module": "webpj/www/core/client-campaign-transport.js",
@@ -270,12 +270,12 @@
     },
     {
       "module": "webpj/www/core/campaign-user-input.js",
-      "line": 57,
+      "line": 62,
       "expression": "new Error('웹 제외 편집 객체 메뉴 미연결')"
     },
     {
       "module": "webpj/www/core/campaign-user-input.js",
-      "line": 76,
+      "line": 81,
       "expression": "new Error('웹 제외 편집/항해 좌클릭 미연결')"
     },
     {

@@ -116,6 +116,8 @@ export class ClientProductionPanel {
     }
     // NSInfo가 같은 메뉴 수명에 속한 실제 글자·스크롤 장치를 빌린다.
     borrowNsInfoParts() { if (!this.#parts.borrowNsInfoParts) throw new Error('NSInfo의 공유 메뉴 미연결'); return this.#parts.borrowNsInfoParts(); }
+    // 같은 실제 생산 UI의 객체 안내와 Form을 빌린다.
+    showObjectHint(object, x, y, text) { if (typeof this.#parts.showObjectHint !== 'function') throw new Error('객체 안내의 실제 생산 장치 미연결'); return this.#parts.showObjectHint(object, x, y, text); }
     // 같은 공유 메뉴·Chat을 보존하며 현재 실제 World 전용 어댑터를 Ready 시점에 연결한다.
     bindWorld(session, devices) { return this.#parts.bindWorld?.(session, devices) ?? false; }
     // 실제 사제 메뉴 열기 장치는 같은 패널 수명에 연결되어 있다.

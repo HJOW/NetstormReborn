@@ -8,12 +8,15 @@ import {refreshClientMetaParticipantCore} from './client-meta-participant-core.j
 import {acquireClientMetaIslandRig} from './client-meta-island-rig.js';
 import {buildClientMetaParticipantImage} from './session-meta-participant-image.js';
 import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
+import {inputClientMetaPointer} from './client-meta-pointer.js'; // 현재 World의 메타 포인터다.
 import {drawClientMetaSprite} from './client-meta-sprite-draw.js'; // 현재 World의 원문 Sprite 출력이다.
 import {pollClientMetaDisplay} from './client-meta-poll.js'; // 현재 Client의 주기 표시를 같은 화면에 연결한다.
 import {buildClientMetaScene} from './client-meta-scene.js'; // 현재 Client의 존 장면을 같은 수명으로 실행한다.
 import {ClientMetaSceneGumps} from '../editor/client-meta-scene-gumps.js'; // 실제 존 텍스트 소유자다.
 import {leaveClientMetaDisplay} from './client-meta-leave.js'; // 현재 Session의 실제 메타 객체를 반납한다.
 import {receiveClientMetaParticipantMove} from './client-meta-participant-move.js'; // 현재 Client의 22h 이동 수신이다.
+import {receiveClientMetaSailError} from './client-meta-sail-error.js'; // 현재 Client의 25h 항해 실패다.
+import {receiveClientMetaBattleDescription} from './client-meta-battle-description.js'; // 현재 전투 설명과 실제 표시를 연결한다.
 import {receiveClientMetaParticipantName} from './client-meta-participant-name.js'; // 현재 Client의 88h 이름 수신이다.
 import {receiveClientMetaBattleRemove} from './client-meta-battle-remove.js'; // 같은 Client의 전투섬 제거 수신이다.
 import {receiveClientMetaBattleAdd} from './client-meta-battle-add.js'; // 같은 Client의 전투섬 생성 수신이다.
@@ -111,6 +114,8 @@ export class NetstormNetworkClient {
         this.#client.receiveMetaBattleAdd=packet=>{this.#live();return receiveClientMetaBattleAdd(app,this.#client,packet);};
         this.#client.receiveMetaBattleRemove=packet=>{this.#live();return receiveClientMetaBattleRemove(this.#client,packet);}; // 현재 Client의 메타 전투섬 제거다. // 현재 Client의 메타 전투섬 생성이다.
         this.#client.receiveMetaParticipantName=packet=>{this.#live();return receiveClientMetaParticipantName(this.#client,packet);};
+        this.#client.receiveMetaBattleDescription=packet=>{this.#live();return receiveClientMetaBattleDescription(app,this.#client,packet);}; // 현재 전투와 같은 가상 표시를 갱신한다.
+        this.#client.receiveMetaSailError=packet=>{this.#live();return receiveClientMetaSailError(app,this.#client,packet);}; // 현재 객체와 UI에 안내를 연결한다.
         this.#client.receiveMetaParticipantMove=packet=>{this.#live();return receiveClientMetaParticipantMove(app,this.#client,packet);}; // 같은 현재 Client와 mutable 패킷을 사용한다. // 각 호출에 현재 CS·번역·표시를 빌린다.
         // 제거 수신은 같은 현재 Client의 Chat·Rig를 빌린다.
         this.#client.receiveMetaParticipantRemove=packet=>{this.#live();return receiveClientMetaParticipantRemove(app,this.#client,packet);};
@@ -132,14 +137,14 @@ export class NetstormNetworkClient {
     // 현재 Client의 메타 표시와 Session 객체를 원문 순서로 반납한다.
     leaveMetaDisplay() { this.#live();if(this.#metaBuilding)throw new Error('메타 장면 실행 중 이탈 금지');const result=leaveClientMetaDisplay(this.#app,this.#client);this.#retireMetaScene();return result; }
     // 현재 World의 존 이름표를 반납하고 다음 세대와 섞지 않는다.
-    #retireMetaScene() { if(this.#metaBuilding)throw new Error('메타 장면 실행 중 반납 금지');if(!this.#metaScene)return;this.#metaScene.gumps.dispose();this.#metaScene.release();this.#metaScene=null; }
+    #retireMetaScene() { if(this.#metaBuilding)throw new Error('메타 장면 실행 중 반납 금지');if(!this.#metaScene)return;this.#metaScene.gumps.dispose();this.#metaScene.releasePointer();this.#metaScene.release();this.#metaScene=null; }
     // 실제 Client·World·메뉴가 준비된 경우에만 같은 존 장면을 재구축한다.
     // 현재 메타 World의 원문 주기 표시를 실행한다.
     pollMetaDisplay() { this.#live();if(this.#devicesShutdown)throw new Error('메타 Poll의 World 반납 준비 완료');if(this.#metaBuilding)throw new Error('메타 장면 실행 중 Poll 금지');this.#metaBuilding=true;try{return pollClientMetaDisplay(this.#app,this.#client);}finally{this.#metaBuilding=false;} }
     buildMetaScene() {
-        this.#live();if(this.#devicesShutdown)throw new Error('메타 장면의 World 반납 준비 완료');if(this.#metaBuilding)throw new Error('메타 장면 중첩 실행 금지');const app=this.#app,world=app._campaignWorld,ui=app._campaignProduction?.ui;if(!world||!ui||!app._clientGump||!app._resources?.fonts)throw new Error('메타 장면의 현재 World/UI 미준비');
-        if(this.#metaScene&&(this.#metaScene.world!==world||this.#metaScene.ui!==ui))throw new Error('이전 메타 장면을 반납하지 않은 World/UI 교체');
-        if(!this.#metaScene){const gumps=new ClientMetaSceneGumps(app._clientGump,ui,app._resources.fonts),draw=(...args)=>{this.#live();if(this.#devicesShutdown||app._campaignWorld!==world||app._campaignProduction?.ui!==ui)throw new Error('메타 Sprite의 이전 World/UI 수명');return drawClientMetaSprite(app,this.#client,...args);},release=world.factoryDisplay().bindMetaPixels(draw);this.#metaScene={world,ui,gumps,release};}
+        this.#live();if(this.#devicesShutdown)throw new Error('메타 장면의 World 반납 준비 완료');if(this.#metaBuilding)throw new Error('메타 장면 중첩 실행 금지');const app=this.#app,world=app._campaignWorld,ui=app._campaignProduction?.ui,input=app._campaignUserInput;if(!world||!ui||!input||typeof input.bindMetaPointer!=='function'||!app._clientGump||!app._resources?.fonts)throw new Error('메타 장면의 현재 World/UI 미준비');
+        if(this.#metaScene&&(this.#metaScene.world!==world||this.#metaScene.ui!==ui||this.#metaScene.input!==input))throw new Error('이전 메타 장면을 반납하지 않은 World/UI 교체');
+        if(!this.#metaScene){const gumps=new ClientMetaSceneGumps(app._clientGump,ui,app._resources.fonts),draw=(...args)=>{this.#live();if(this.#devicesShutdown||app._campaignWorld!==world||app._campaignProduction?.ui!==ui)throw new Error('메타 Sprite의 이전 World/UI 수명');return drawClientMetaSprite(app,this.#client,...args);},release=world.factoryDisplay().bindMetaPixels(draw);let releasePointer;try{releasePointer=input.bindMetaPointer(event=>{this.#live();if(this.#devicesShutdown||app._campaignWorld!==world||app._campaignProduction?.ui!==ui||app._campaignUserInput!==input)throw new Error('메타 포인터의 이전 World/UI 수명');return inputClientMetaPointer(app,this.#client,event);});}catch(error){release();throw error;}this.#metaScene={world,ui,input,gumps,release,releasePointer};}
         this.#metaBuilding=true;try{return buildClientMetaScene(app,this.#client,this.#metaScene.gumps);}finally{this.#metaBuilding=false;}
     }
     // 실제 현재 장기 조회 묶음이다. UI/전투 부모는 여기서 같은 Player/Core/표만 빌린다.
@@ -340,6 +345,8 @@ export class NetstormNetworkClient {
     sendMetaStatus(writePayload) { return this.#currentMeta().sendMetaStatus(writePayload); }
     // 같은 현재 Client의 연결표를 선택하는 67h 자료 송신을 전달한다.
     sendMetaData(key,data,count) { return this.#currentMeta().sendMetaData(key,data,count); }
+    // 현재 연결된 메타 owner에 실제 전투 설명 바이트를 전달한다.
+    sendMetaBattleDescription(bytes) { return this.#currentMeta().sendBattleDescription(bytes); }
     // 메뉴 부모가 실제 UI를 준비한 뒤 활성화한다. 이미 존재하는 Runtime/소켓/등록표는 재생성하지 않는다.
     activateState(ui) {
         this.#live();if(this.#state)return Promise.resolve(this.#state);if(this.#activating)return this.#activating;

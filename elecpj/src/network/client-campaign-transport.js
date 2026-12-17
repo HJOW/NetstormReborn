@@ -13,6 +13,8 @@ import {installClientMetaParticipantAddReceiver} from './client-meta-participant
 import {installClientMetaBattleAddReceiver} from './client-meta-battle-add.js';
 import {installClientMetaBattleRemoveReceiver} from './client-meta-battle-remove.js';
 import {installClientMetaParticipantNameReceiver} from './client-meta-participant-name.js';
+import {installClientMetaBattleDescriptionReceiver} from './client-meta-battle-description.js';
+import {installClientMetaSailErrorReceiver} from './client-meta-sail-error.js';
 import {installClientMetaParticipantMoveReceiver} from './client-meta-participant-move.js';
 import {installClientMetaParticipantRemoveReceiver} from './client-meta-participant-remove.js';
 import { installNativeGameplayPacketReceivers, bindNativeGameplayPacketReceiver } from './native-gameplay-packet-receivers.js';
@@ -48,7 +50,7 @@ export function makeClientCampaignTransport(client, role, world, clock, channel,
     installClientPacketDefaults(client, transport.dispatch); // bindSession보다 먼저 공통 기본 F/관찰기/metadata를 채운다.
     installClientMetaBattleOptionsReceiver(client, transport.dispatch);
     installClientMetaGeometryReceiver(client, transport.dispatch);
-    installClientMetaParticipantObserver(client, transport.dispatch);installClientMetaParticipantAddReceiver(client, transport.dispatch);installClientMetaBattleAddReceiver(client, transport.dispatch);installClientMetaBattleRemoveReceiver(client, transport.dispatch);installClientMetaParticipantNameReceiver(client, transport.dispatch);installClientMetaParticipantMoveReceiver(client, transport.dispatch);installClientMetaParticipantRemoveReceiver(client, transport.dispatch);
+    installClientMetaParticipantObserver(client, transport.dispatch);installClientMetaParticipantAddReceiver(client, transport.dispatch);installClientMetaBattleAddReceiver(client, transport.dispatch);installClientMetaBattleRemoveReceiver(client, transport.dispatch);installClientMetaParticipantNameReceiver(client, transport.dispatch);installClientMetaBattleDescriptionReceiver(client, transport.dispatch);installClientMetaSailErrorReceiver(client, transport.dispatch);installClientMetaParticipantMoveReceiver(client, transport.dispatch);installClientMetaParticipantRemoveReceiver(client, transport.dispatch);
     // 원문처럼 Native 장기 장치가 없는 저장소의 제품 전송에는 Native 수신기를 설치하지 않으며 typed 기본표만 둔다. (2026-12-09 WB04-E1840)
     if (client.surfaceStorage()?.usesNativeTransmissionDevices?.() ?? false) {
         installNativeLoginPacketReceivers(client, transport.dispatch);

@@ -1,0 +1,25 @@
+player	-	1	P2:7:8;
+scale	-	0	-
+occupied	-	1	J;F109;
+leave	-	1	J;F109;QQueryLeaveJoinChalBattle(516);
+closed	-	1	J;F109;
+menu-no-master	-	1	B;N;TBattle|;H;C5515092;H;IHelp:33554455:109;R7:7:8;
+menu-help-recover	-	1	B;N;TBattle|;H;A510:helpWord;C5515092;H;IHelp:33554455:109;D2;XChange Description...;C5515968;IChange Description...:33554675:1234;R7:7:8;
+menu-help-null	메타 제목 진단복귀 뒤 Native NULL helpWord 접근	0	B;N;TBattle|;H;A510:helpWord;C5515092;H;
+divide	divide	0	J;F109;
+menu-master	-	1	B;N;TBattle|;H;C5515092;H;IHelp:33554455:109;D2;XChange Description...;C5515968;IChange Description...:33554675:1234;R7:7:8;
+menu-mutate	-	1	B;N;TBattle|;H;C5515092;H;IHelp:33554455:108;D2;XChange Description...;C5515968;IChange Description...:33554675:1234;R7:7:8;
+seat-mutate	-	1	J;F109;QQueryLeaveJoinChalBattle(772);
+overflow-divide	divide	0	J;F109;
+long-title	length	0	B;N;
+seat0	-	1	J;F109;C5515428;W33554539:0:516;
+seat1	-	1	J;F109;C5515428;W33554539:0:513;
+seat2	-	1	J;F109;C5515428;W33554539:0:519;
+seat3	-	1	J;F109;C5515428;W33554539:0:514;
+seat4	-	1	J;F109;
+seat5	-	1	J;F109;C5515428;W33554539:0:515;
+seat6	-	1	J;F109;C5515428;W33554539:0:518;
+seat7	-	1	J;F109;C5515428;W33554539:0:512;
+seat8	-	1	J;F109;C5515428;W33554539:0:517;
+negative	-	1	J;F109;C5515428;W33554539:0:516;
+beyond	-	1	J;F109;C5515428;W33554539:0:517;

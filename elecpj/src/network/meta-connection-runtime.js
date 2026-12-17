@@ -15,6 +15,8 @@ import {installClientMetaParticipantAddReceiver} from './client-meta-participant
 import {installClientMetaBattleAddReceiver} from './client-meta-battle-add.js';
 import {installClientMetaBattleRemoveReceiver} from './client-meta-battle-remove.js';
 import {installClientMetaParticipantNameReceiver} from './client-meta-participant-name.js';
+import {installClientMetaBattleDescriptionReceiver} from './client-meta-battle-description.js';
+import {installClientMetaSailErrorReceiver} from './client-meta-sail-error.js';
 import {installClientMetaParticipantMoveReceiver} from './client-meta-participant-move.js';
 import {installClientMetaParticipantRemoveReceiver} from './client-meta-participant-remove.js';
 import {installClientLocalServerDiscovery} from './client-local-server-discovery.js';
@@ -26,6 +28,7 @@ import {initializeClientChatManager} from '../../../webpj/www/core/client-chat-r
 import {runNativeMetaConnectedStateAsync} from './native-meta-connected-state.js'; // 실제 연결 준비 상태를 같은 현재 Client에 연결한다.
 import {runMetaLoginStateAsync} from './meta-login-state.js'; // 같은20~27 현재 블록과 실제 OS 완료를 공유한다.
 import {installClientChallengeReplyReceiver} from './client-challenge-login-reply.js'; // 실제1Dh는 현재28/12의 Raw Run에 전달한다.
+import {sendNativeMetaBattleDescription} from './native-meta-description-send.js'; // 현재 방장 권한과 실제71h 송신이다.
 import {sendClientMetaData} from './client-meta-send.js'; // 전투 옵션은 현재 연결표의 실제 67h 송신을 사용한다.
 // 지정한 x86 폭의 바이트만 쓴다. 현재 packet의 미작성 뒤 scratch를 지우지 않는다.
 function put(bytes,at,value,width=4) { if(at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 요청 실제 쓰기 물리 부족');for(let byte=0;byte<width;byte++)bytes[at+byte]=value>>>(8*byte); } // 낮은 BYTE부터 지정 폭만 덮는다.
@@ -44,7 +47,7 @@ export class MetaConnectionRuntime {
         for(const name of ['progress','request','processState','tell','refreshInfo','recreateHud','battleState','chatReceive'])if(typeof ui?.[name]!=='function')throw new TypeError('메타 연결의 실제 UI/Run 장치 누락:'+name); // 원문 전체 callback owner를 같은 수명으로 보유한다.
         if(!(ui.options instanceof Uint8Array)||ui.options.length!==87||!client.playerRecords().initialized())throw new TypeError('메타 연결의 실제 Player/전역87BYTE 옵션 누락');this.#client=client;this.#ui=ui;
         const record=client.packetRecordOwner(),hooks={now:()=>client.wallSeconds()>>>0,players:()=>client.playerRecords().records(),delay:client.packetDelays(),execution:client.executionLedger(),executionChannel:'meta',record:(node,packet,length)=>record.write(false,node,packet,length),sent:(node,packet,length)=>record.write(true,node,packet,length),terminate:(node)=>{node.flags|=0x40;},close:()=>{},release:()=>{}}; // 현재 Client만 캡처하고 Meta/이전 World를 시계·기록 장치에 저장하지 않는다.
-        this.#tcp=new LocalTcpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals());this.#udp=new LocalUdpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals(),this.#tcp.dispatch.registrations);installClientPacketDefaults(client,this.#tcp.dispatch);installClientRootReplyReceiver(client,host,this.#tcp.dispatch);installClientMetaGeometryReceiver(client,this.#tcp.dispatch);installClientMetaParticipantObserver(client,this.#tcp.dispatch);installClientMetaParticipantAddReceiver(client,this.#tcp.dispatch);installClientMetaBattleAddReceiver(client,this.#tcp.dispatch);installClientMetaBattleRemoveReceiver(client,this.#tcp.dispatch);installClientMetaParticipantNameReceiver(client,this.#tcp.dispatch);installClientMetaParticipantMoveReceiver(client,this.#tcp.dispatch);installClientMetaParticipantRemoveReceiver(client,this.#tcp.dispatch);installClientLocalServerDiscovery(client,this.#tcp.dispatch);
+        this.#tcp=new LocalTcpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals());this.#udp=new LocalUdpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals(),this.#tcp.dispatch.registrations);installClientPacketDefaults(client,this.#tcp.dispatch);installClientRootReplyReceiver(client,host,this.#tcp.dispatch);installClientMetaGeometryReceiver(client,this.#tcp.dispatch);installClientMetaParticipantObserver(client,this.#tcp.dispatch);installClientMetaParticipantAddReceiver(client,this.#tcp.dispatch);installClientMetaBattleAddReceiver(client,this.#tcp.dispatch);installClientMetaBattleRemoveReceiver(client,this.#tcp.dispatch);installClientMetaParticipantNameReceiver(client,this.#tcp.dispatch);installClientMetaBattleDescriptionReceiver(client,this.#tcp.dispatch);installClientMetaSailErrorReceiver(client,this.#tcp.dispatch);installClientMetaParticipantMoveReceiver(client,this.#tcp.dispatch);installClientMetaParticipantRemoveReceiver(client,this.#tcp.dispatch);installClientLocalServerDiscovery(client,this.#tcp.dispatch);
         for(const [type,length] of [[0x16,0xffff],[0x1c,0xffff],[0x1f,12],[0x1e,14]]){this.#tcp.dispatch.version(type,1,0);this.#tcp.dispatch.requireLength(type,length);} // 공통 실제 observer/NULL receiver를 보존하고 메타의 길이/버전만 확정한다.
         installClientChallengeReplyReceiver(client,this.#tcp.dispatch);
     }
@@ -86,6 +89,8 @@ export class MetaConnectionRuntime {
     }
     // 같은 Client의 현재 연결표를 선택하며 이 Meta의 옛 TCP를 고정하지 않는다.
     sendMetaData(key,data,count) { this.#live();this.#active++;try{sendClientMetaData(this.#client,key,data,count);}finally{this.#active--;} }
+    // 현재 방장 권한과 TCP11의 송신 관찰기를 사용한다.
+    sendBattleDescription(bytes) { this.#live();this.#active++;try{const client=this.#client,game=client.gameplayGlobals();return sendNativeMetaBattleDescription(client.challengeGlobals(),{get localOwner(){return game.player.battleOwner;}},-1,bytes,0,{assertion:(...args)=>client.surfaceStorage().assertDisplay(...args),denied:()=>this.#ui.tell('MayNotBattleUpdate'),send:packet=>this.#tcp.sendMutable(11,packet)});}finally{this.#active--;} }
     // 현재 TCP9에 master와 자기 참가자의 7ch를 보낸다.
     sendMetaGameLogin() { this.#live();this.#active++;try{return sendClientMetaGameLogin(this.#client,(id,packet)=>this.#tcp.sendMutable(id,packet));}finally{this.#active--;} }
     // 현재 Client의 참가자 flags와 TCP11을 사용해 master를 통지한다.

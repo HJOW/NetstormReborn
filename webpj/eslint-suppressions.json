@@ -531,11 +531,6 @@
       "count": 1
     }
   },
-  "www/ui/client-production-hint.js": {
-    "no-unused-private-class-members": {
-      "count": 1
-    }
-  },
   "www/ui/client-scrolling-text.js": {
     "no-unused-private-class-members": {
       "count": 2
