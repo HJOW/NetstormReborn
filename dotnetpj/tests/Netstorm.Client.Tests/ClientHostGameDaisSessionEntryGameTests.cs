@@ -231,7 +231,7 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
         }
     }
 
-    /// <summary>본체가 아직 없는 갈래는 명시 실패를 유지하고 지연 소리 사슬은 실제 음향에 결선됐음을 확인한다.</summary>
+    /// <summary>본체가 아직 없는 갈래 없이 지연 소리·비로컬 SP/타입 콜백이 실제 제품 장치에 결선됐음을 확인한다.</summary>
     [Fact]
     public void MissingBodiesKeepExplicitFailures()
     {
@@ -240,10 +240,6 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
         using (prepared.Game)
         {
             HostSession battle = prepared.Battle;
-            Assert.Equal("Dais 로컬 기술 획득 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.LearnDaisLocalType(1)).Message);
-            Assert.Equal("Dais 의식 뒤 갱신 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.RefreshDaisLocal()).Message);
-            Assert.Equal("Dais 비로컬 SP 변환 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.NormalizeDaisForeignSp(1)).Message);
-            Assert.Equal("Dais 비로컬 타입 획득 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.GrantDaisForeignType(1, 2)).Message);
             // Dais 지연 소리 사슬은 실제 음향 프로세스로 예약·조회·부착·시작 시각·벽시계를 실행한다.
             Assert.True(battle.ReserveDaisSound());
             uint sound = battle.LoadDaisSound("dissolve.wav", 0, 0xc);
@@ -254,6 +250,24 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
             double wall = battle.ReadDaisWallSeconds();
             battle.SetDaisSoundStart(process, wall + 0.25);
             Assert.Equal(wall + 0.25, Assert.IsType<Netstorm.Client.Audio.SoundProcess>(battle.PlayerProcesses.FromForm((int)process)).StartTime());
+            // 의식 뒤 로컬 갱신·로컬 기술 획득은 실제 Fort Template가 있는 제품 미션 세션에서 확인한다.
+            // 비로컬 SP는 실제 분산 저장소에서 기존 값에 5000을 더한다.
+            battle.Sp.Set(2, BitConverter.SingleToUInt32Bits(100f));
+            battle.NormalizeDaisForeignSp(2);
+            Assert.Equal(5100f, BitConverter.UInt32BitsToSingle(battle.Sp.Get(2)));
+            // 비로컬 타입은 현재 Core 기록의 해당 기술 비트를 켠다.
+            var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            var gameplay = (ClientGameplayGlobals)typeof(ClientHostGame).GetField("_gameplay", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            uint type = 70;
+            while (type < (uint)surface.Storage.Types.Count && surface.Storage.Types[(int)type].TechBitIndex is < 0 or >= 32) type++;
+            Assert.True(type < (uint)surface.Storage.Types.Count);
+            int bit = surface.Storage.Types[(int)type].TechBitIndex;
+            ReadOnlySpan<byte> records = gameplay.CoreData.Records();
+            uint before = BinaryPrimitives.ReadUInt32LittleEndian(records[(2 * 16 + 10)..]);
+            battle.GrantDaisForeignType(2, type);
+            uint after = BinaryPrimitives.ReadUInt32LittleEndian(gameplay.CoreData.Records().AsSpan((2 * 16 + 10)..));
+            Assert.Equal(0u, before & (1u << bit));
+            Assert.NotEqual(0u, after & (1u << bit));
         }
     }
 }

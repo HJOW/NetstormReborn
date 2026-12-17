@@ -3164,3 +3164,9 @@ cpppj/src/client/UberGump.cpp	Netstorm.Client/Gump/GameMenuCompatibility.cs	8b3b
 cpppj/src/client/RawGameMenus.h	Netstorm.Client/Gump/GameMenuCompatibility.cs	b72689dfc5329720e79c67999c562342609ceabf	port
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Mission/TutorialObjectiveGates.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/UberGump.h	Netstorm.Client/Mission/TutorialObjectiveGates.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/o/RawNewTechnology.cpp	Netstorm.Core/Original/RawNewTechnology.cs	67cce492276e19b5c481e234b64fe5f874263043	port
+cpppj/src/o/RawNewTechnology.h	Netstorm.Core/Original/RawNewTechnology.cs	67cce492276e19b5c481e234b64fe5f874263043	port
+cpppj/src/o/RawRitualRefresh.cpp	Netstorm.Core/Original/RawRitualRefresh.cs	4e66a874347f32da6b365810834ac2c4a5b52e62	port
+cpppj/src/o/RawRitualRefresh.h	Netstorm.Core/Original/RawRitualRefresh.cs	4e66a874347f32da6b365810834ac2c4a5b52e62	port
+cpppj/src/o/RawForeignRitualReward.cpp	Netstorm.Core/Original/RawForeignRitualReward.cs	1a3ccedb702c4fa8d5b61250237a43841d58b048	port
+cpppj/src/o/RawForeignRitualReward.h	Netstorm.Core/Original/RawForeignRitualReward.cs	1a3ccedb702c4fa8d5b61250237a43841d58b048	port

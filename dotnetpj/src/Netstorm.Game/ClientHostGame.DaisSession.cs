@@ -1,6 +1,9 @@
+using System.Buffers.Binary;
+using System.Globalization;
+using System.Text;
 using Netstorm.Core.Original;
 
-// R6-G2 Dais·룬 진입점의 제품 결선이다.
+// R6-G2 Dais·룬 진입점의 제품 결선이다. 기술/SP/갱신 콜백은 2026-12-17 2.220에서 원문 공통 규칙에 잇는다.
 namespace Netstorm.Client.Host;
 
 /// <summary>Dais 진입점 17종·룬 진입점 2종을 실제 Game 장치에 잇고 의식 수명 2종을 연결한다.
@@ -40,11 +43,12 @@ public sealed partial class ClientHostGame
         });
         // Dais 경로 막힘 정리는 같은 실제 건설 밀어내기에 잇는다. 근거: cpppj 3824~3825행 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립.
         session.BindDaisClearBlocked((point, type, owner) => { _ = session.DisplaceConstructionUnits(point.X, point.Y, type, owner); });
-        // Dais·룬 의식 예약·부착의 실제 몸체가 없어 명시 실패를 유지한다. 근거: 학습·갱신·보충 본체는 후속 단위에서 잇는다.
-        session.BindDaisLocalType(_ => throw new InvalidOperationException("Dais 로컬 기술 획득 본체 미연결(R6 후속)"));
-        session.BindDaisRefreshLocal(() => throw new InvalidOperationException("Dais 의식 뒤 갱신 본체 미연결(R6 후속)"));
-        session.BindDaisNormalizeForeignSp(_ => throw new InvalidOperationException("Dais 비로컬 SP 변환 본체 미연결(R6 후속)"));
-        session.BindDaisGrantForeignType((_, _) => throw new InvalidOperationException("Dais 비로컬 타입 획득 본체 미연결(R6 후속)"));
+        // Dais 로컬 기술 획득·의식 뒤 갱신·비로컬 SP/타입을 원문 공통 규칙과 현재 제품 장치에 잇는다. 근거: RawCampaignRitual.inc 134~141행 dais 조립.
+        session.BindDaisLocalType(type => LearnNativeDaisLocalTechnology(session, type, menuInput));
+        session.BindDaisRefreshLocal(() => RefreshNativeLocalRitual(session));
+        session.BindDaisNormalizeForeignSp(owner => NormalizeNativeForeignRitualSp(session, owner));
+        session.BindDaisGrantForeignType((owner, type) => GrantNativeForeignRitualType(owner, type));
+        // 남은 LocalSpecial·MultiplayerStatus는 CPP도 SessionMissing으로 남긴 명시 실패 경계다.
         // Dais 지연 소리 사슬은 같은 장기 음향의 실제 SoundProcessSystem·이름표·벽시계에 잇는다. 근거: cpppj Ritual.inc 101행 dais 조립과 2026-12-17 2.219 결선.
         session.BindDaisReserveSound(() => audio.ReserveDaisSound(session));
         session.BindDaisLoadSound((name, alternate, flags) => audio.LoadDaisSound(session, name, alternate, flags));
@@ -54,5 +58,112 @@ public sealed partial class ClientHostGame
         // 의식 수명 호출자를 연결한다. 설치 사슬 안이 아니라 게임 플로우 위치에서 부른다. 근거: cpppj 3939행 ConnectRitual() 위치(2.035 기각 판정).
         session.ConnectDaisRitualBodies();
         session.ConnectRuneRegularBodies();
+    }
+
+    /// <summary>현재 로컬 기술 획득을 실제 기술 부모·내용물·snapshot·설정·Tell에 잇는다.</summary>
+    /// <param name="session">기술을 획득할 실제 제품 미션 Session이다.</param>
+    /// <param name="type">획득할 현재 TYPE 번호다.</param>
+    /// <param name="menuInput">NewTech Tell을 실제 안내 창에 전달하는 메뉴 입력이다.</param>
+    /// <remarks>2026-12-17 2.220에서 R4-4 남음 2b Dais 로컬 기술 획득 종단용으로 추가했다. 근거: RawCampaignSession.cpp LearnNewTechnology와 RawNewTechnology.cpp 갱신 순서다.</remarks>
+    private void LearnNativeDaisLocalTechnology(HostSession session, uint type, HostMenuInput menuInput)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(menuInput);
+        if (!session.NativeLoaded) throw new InvalidOperationException("기술 획득은 적재된 실제 Session에서만 실행한다");
+        IReadOnlyList<OriginalTypeRecord> types = _surfaceGlobals.Storage.Types;
+        RawNewTechnology.Acquire(OriginalEdition.Patch1078, type, new NewTechnologyHooks
+        {
+            TechnologyParent = () => session.PlayerWorld.CurrentTechnology(),
+            Find = (parent, mask, kind, index) =>
+            {
+                if (parent > 65535U || parent >= (uint)session.Pool.Capacity)
+                    throw new ArgumentOutOfRangeException(nameof(parent), "기술 획득의 현재 부모 SID 범위");
+                int found = session.PriestWorld.Carrier.FindContained((int)parent, mask, kind, index);
+                if (found == 0) return 0U;
+                ReadOnlySpan<byte> raw = session.Pool.Slot(found);
+                return (uint)(raw[18] | (raw[19] << 8));
+            },
+            Create = (parent, kind, argument, flags, attach, quality) =>
+            {
+                if (parent > 65535U || parent >= (uint)session.Pool.Capacity)
+                    throw new ArgumentOutOfRangeException(nameof(parent), "기술 획득의 실제 부모 SID 범위");
+                _ = session.WorldContentCreate.Create((int)parent, kind, argument, flags, attach, quality);
+            },
+            Snapshot = () =>
+            {
+                uint owner = session.MissionPlayer.TemplateOwner;
+                if (_surfaceGlobals.Storage.OwnerMode.Battle) SnapshotNativeBattle(owner);
+                if (_surfaceGlobals.Storage.OwnerMode.Fort) SnapshotNativeFort(owner);
+            },
+            Type = number => number < (uint)types.Count ? number : throw new ArgumentOutOfRangeException(nameof(number), "기술 획득의 현재 TYPE 물리 범위"),
+            Name = number =>
+            {
+                if (number >= (uint)types.Count) throw new ArgumentOutOfRangeException(nameof(number), "기술 획득 이름의 현재 TYPE 범위");
+                return TranslateNativeChatText(types[(int)number].Description);
+            },
+            Configure = (key, value) => { _ = (_startup ?? throw new InvalidOperationException("기술 획득의 실제 설정 미설치")).Configuration.Set(key, value); },
+            Format = (pattern, value) =>
+            {
+                string text = pattern.Replace("%d", value.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+                if (Encoding.Latin1.GetByteCount(text) >= 256) throw new ArgumentOutOfRangeException(nameof(pattern), "기술 획득 그림의 실제 지문 형식 범위");
+                return text;
+            },
+            Tell = key => menuInput.ShowTell(key),
+        });
+    }
+
+    /// <summary>의식 뒤 로컬 Core·CoreData·전체 snapshot을 실제 제품 장치로 갱신한다.</summary>
+    /// <param name="session">갱신할 실제 제품 미션 Session이다.</param>
+    /// <remarks>2026-12-17 2.220에서 R4-4 남음 2b Dais 의식 뒤 로컬 갱신 종단용으로 추가했다. 근거: RawCampaignRitual.inc 135행 refreshLocal과 RawRitualRefresh.cpp 순서다.</remarks>
+    private void RefreshNativeLocalRitual(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        RawRitualRefresh.RefreshLocalRitualData(OriginalEdition.Patch1078, new RitualRefreshHooks
+        {
+            Core = () => CreateNativeFortSnapshot().RefreshCurrentPlayerCore(),
+            TemplateOwner = () => session.MissionPlayer.TemplateOwner,
+            CoreData = owner => CreateNativeFortSnapshot().CoreData(owner, _spGlobals, _stateResources.FortCoreSeed),
+            Snapshot = () =>
+            {
+                uint owner = session.MissionPlayer.TemplateOwner;
+                if (_surfaceGlobals.Storage.OwnerMode.Battle) SnapshotNativeBattle(owner);
+                if (_surfaceGlobals.Storage.OwnerMode.Fort) SnapshotNativeFort(owner);
+            },
+        });
+    }
+
+    /// <summary>비로컬 희생 SP에 실제 분산 저장소를 통해 5000을 더한다.</summary>
+    /// <param name="session">SP를 갱신할 실제 제품 미션 Session이다.</param>
+    /// <param name="owner">보상받을 다른 owner 번호다.</param>
+    /// <remarks>2026-12-17 2.220에서 R4-4 남음 2b Dais 비로컬 SP 변환 종단용으로 추가했다. 근거: RawCampaignRitual.inc 136~139행 normalizeForeignSp다.</remarks>
+    private void NormalizeNativeForeignRitualSp(HostSession session, uint owner)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var reads = new PlayerSpSetReads
+        {
+            ClientActive = () => _gameplay.Player.PlayerKnown,
+            LocalOwner = () => _gameplay.Player.BattleOwner,
+            Editor = () => _gameplay.World.Editor != 0 ? 1U : 0U,
+        };
+        RawForeignRitualReward.GrantForeignRitualSp(owner,
+            player => RawFortMoneyLoad.ReadPlayerSpAmount(player, session.Sp, reads),
+            (player, amount) => RawFortMoneyLoad.SetPlayerSpAmount(player, amount, session.Sp, reads, RefreshNativeStormPower));
+    }
+
+    /// <summary>비로컬 의식으로 획득한 TYPE 기술 비트를 현재 Core 기록에 켠다.</summary>
+    /// <param name="owner">기술 비트를 받을 다른 owner 번호다.</param>
+    /// <param name="type">획득한 현재 TYPE 번호다.</param>
+    /// <remarks>2026-12-17 2.220에서 R4-4 남음 2b Dais 비로컬 타입 획득 종단용으로 추가했다. 근거: RawCampaignRitual.inc 140~144행 grantForeignType이다.</remarks>
+    private void GrantNativeForeignRitualType(uint owner, uint type)
+    {
+        IReadOnlyList<OriginalTypeRecord> types = _surfaceGlobals.Storage.Types;
+        RawForeignRitualReward.GrantForeignRitualType(
+            new PlayerCoreRecordsView { Bytes = _gameplay.CoreData.Records(), Origin = 0U }, owner, type,
+            selected =>
+            {
+                if (selected >= (uint)types.Count) throw new ArgumentOutOfRangeException(nameof(selected), "비로컬 의식의 현재 TYPE 물리 범위");
+                return types[(int)selected].TechBitIndex;
+            },
+            line => throw new InvalidOperationException("비로컬 의식 기술 비트 진단: " + line));
     }
 }

@@ -57,6 +57,10 @@ public sealed partial class NativeFortSnapshot
             Assertion = line => Surface.Storage.AssertDisplay("techBitIndex >= 0 && techBitIndex < 32", @"\Ns\O\Ch.cpp", line),
         });
     }
+
+    /// <summary>의식 뒤 현재 로컬 Player Core의 기술 bit와 다이스 count를 실제 Core 뷰에 갱신한다.</summary>
+    /// <remarks>2026-12-17 2.220에서 Dais 의식 뒤 로컬 갱신(RawRitualRefresh) 종단용으로 공개했다. 별도 사본이나 새 Pool을 만들지 않는다.</remarks>
+    public void RefreshCurrentPlayerCore() => RefreshCore();
     /// <summary>같은 stream의 인라인 SP writer에 같은 게임 난수와 선택된 현재 버퍼만 전달한다.</summary>
     private void Sp(uint token, float value, ClientSpGlobals sp)
     {

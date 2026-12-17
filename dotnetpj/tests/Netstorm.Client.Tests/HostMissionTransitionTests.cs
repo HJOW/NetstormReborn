@@ -1083,6 +1083,47 @@ public sealed class HostMissionTransitionTests
         Assert.Throws<InvalidOperationException>(() => session.AttachDaisSound(parent, sound, 0, 0xc));
     }
 
+    /// <summary>제품 미션 세션의 Dais 의식 뒤 갱신·로컬 기술 획득·비로컬 SP/타입 콜백이 실제 장치로 동작한다.</summary>
+    /// <remarks>2026-12-17 2.220에서 R4-4 남음 2b Dais 기술/SP/갱신 종단용으로 추가했다. 실제 Fort Template가 있는 제품 미션 세션에서 원문 공통 규칙을 실행한다.</remarks>
+    [Fact]
+    public void ProductMissionDaisTechnologyAndRefreshUseActualDevices()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        // 메뉴 경로 미션도 실제 Fort 적재가 끝난 상태를 만든다(State13 로그인은 별도 결선).
+        typeof(HostSession).GetField("_nativeLoaded", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(session, true);
+        Assert.True(session.NativeLoaded);
+        // 의식 뒤 로컬 Core·CoreData·전체 snapshot 갱신이 실제 Fort Template로 끝까지 돈다.
+        session.RefreshDaisLocal();
+        // 비로컬 SP 변환은 실제 분산 저장소에 5000을 더한다.
+        session.Sp.Set(2, BitConverter.SingleToUInt32Bits(250f));
+        session.NormalizeDaisForeignSp(2);
+        Assert.Equal(5250f, BitConverter.UInt32BitsToSingle(session.Sp.Get(2)));
+        // 비로컬 타입은 현재 Core 기록의 해당 기술 비트를 켠다.
+        var gameplay = (ClientGameplayGlobals)Raw("_gameplay")!;
+        var surface = (ClientSurfaceGlobals)Raw("_surfaceGlobals")!;
+        uint type = 70;
+        while (type < (uint)surface.Storage.Types.Count && surface.Storage.Types[(int)type].TechBitIndex is < 0 or >= 32) type++;
+        Assert.True(type < (uint)surface.Storage.Types.Count);
+        int bit = surface.Storage.Types[(int)type].TechBitIndex;
+        session.GrantDaisForeignType(2, type);
+        Assert.NotEqual(0u, BinaryPrimitives.ReadUInt32LittleEndian(gameplay.CoreData.Records().AsSpan((2 * 16 + 10)..)) & (1u << bit));
+        // 로컬 기술 획득은 실제 기술 부모 아래 내용물 추가·snapshot·설정·Tell을 실행한다.
+        session.LearnDaisLocalType(75);
+        var startup = (HostStartupScene)Raw("_startup")!;
+        Assert.False(string.IsNullOrEmpty(startup.Configuration.Configuration.Get("global.newTechName")));
+        Assert.False(string.IsNullOrEmpty(startup.Configuration.Configuration.Get("global.newTechPic")));
+    }
+
     /// <summary>제품 미션 세션의 동맹·커서·간헐천·다리 사건·Kernel 장치가 실제 본체로 설치된다.</summary>
     /// <remarks>2026-12-17 2.217에서 R6 나머지 조각의 미션 제품 장치 결선용으로 추가했다. 공개 본체와 Kernel 등록을 확인하고 동맹 0x6f 협상 수신을 실제 본문으로 통과시킨다.</remarks>
     [Fact]
