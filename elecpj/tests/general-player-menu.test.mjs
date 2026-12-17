@@ -15,3 +15,12 @@ test('현재 일반 World의 Player 목록은 실제 랭크·Core와 같은 메�
 });
 // 메타 관문은 World와 다른 장치를 읽기 전에 원문처럼 빈 토큰을 반환한다.
 test('메타 Players 조기 반환은 World 설치를 요구하지 않는다',()=>{const parent=new NativeGeneralGameMenus({}, {global:address=>{assert.equal(address,0x594fc8);return 1;}});assert.equal(parent.players(),0);});
+// 음수 아이콘 개수의 진단은 C++처럼 기록 후 진행하고 실제 0 나눗셈은 별도로 실패한다.
+test('랭크 진단은 기록 뒤 원문 나눗셈을 계속한다',()=>{
+ const records=new Uint8Array(1620),row=records.subarray(180,360),options=new Uint8Array(87),session={},labels=[],diagnostics=[];
+ new DataView(row.buffer,row.byteOffset,row.byteLength).setUint32(0x2c,1,true);row.set(new TextEncoder().encode('Player\0'),12);
+ let minor=-1;const storage={frames:Array.from({length:71},()=>null),types:[]};storage.frames[70]={run:letter=>({count:letter==='B'?minor:-1})};
+ const world={session:()=>session},game={requireSession:()=>session,battleOptionsOwner:()=>options},app={_surfaceStorage:storage,_campaignWorld:world,_clientGameplay:game,_gameAssets:{find:()=>({block:0})},_clientPlayers:{records:()=>records}};
+ const hooks={global:()=>0,translate:value=>value,player:owner=>records.subarray(owner*180,owner*180+180),refreshPriest:()=>{},vertical:()=>{},playerMenu:()=>1,submenu:label=>labels.push(label),current:()=>1,take:()=>1},previous=console.info;
+ try{console.info=(...args)=>diagnostics.push(args);assert.equal(new NativeGeneralGameMenus(app,hooks).players(),1);assert.deepEqual(diagnostics,[['Players 랭크 원문 진단:',0x9aa]]);assert.ok(labels[0].includes('~[Iicon.B0]Player, Level 0'));minor=0;assert.throws(()=>new NativeGeneralGameMenus(app,hooks).players(),/idiv fault/);assert.equal(diagnostics.length,2);}finally{console.info=previous;}
+});
