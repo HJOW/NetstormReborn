@@ -1218,6 +1218,9 @@ cpppj/src/o/RawDaisLifecycle.h	Netstorm.Core/Original/RawDaisPostPop.cs	4ee21387
 # 제단 정기와 이탈 프레임의 실제 세션 결선만 이식했다. 사제 해방과 삭제 본체는 남았다.
 cpppj/src/o/RawAltarSacrifice.cpp	Netstorm.Client/Host/HostSession.AltarRegular.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
 cpppj/src/o/RawAltarSacrifice.h	Netstorm.Client/Host/HostSession.AltarRegular.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
+# 패치판 해방 부모의 독립 장치 순서다. 사제 해방 본체와 세션 결선은 남았다.
+cpppj/src/o/RawAltarReleaseParent.cpp	Netstorm.Core/Original/RawAltarReleaseParent.cs	1e7bf89e3a82845d4b016bff0150c7ba42c8eecf	port
+cpppj/src/o/RawAltarReleaseParent.h	Netstorm.Core/Original/RawAltarReleaseParent.cs	1e7bf89e3a82845d4b016bff0150c7ba42c8eecf	port
 cpppj/src/o/RawDaisProcessData.cpp	Netstorm.Core/Original/RawDaisProcessData.cs	3f766a97f7c4d5b290c195754be66a7ee5b929be	port
 cpppj/src/o/RawDaisProcessData.h	Netstorm.Core/Original/RawDaisProcessData.cs	3f766a97f7c4d5b290c195754be66a7ee5b929be	port
 cpppj/src/o/RawDaisRegular.cpp	Netstorm.Core/Original/RawDaisRegular.Types.cs	aac622b873760691476162181c24a0badcf3a7ae	port
