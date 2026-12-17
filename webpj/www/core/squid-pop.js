@@ -161,7 +161,7 @@ export class SquidPop {
                 this.#building.popSide(cx, cy, buildingX, buildingY);
             },
             update: (object, requested) => {
-                const raw = pool.slot(object);
+                const raw = pool.physical(object); // 표시 가상 호출은 현재 실제 슬롯의 쓰기도 보존한다.
                 if (!supportsUnpopDisplay(vtableOf(raw), requested)) throw new Error('Pop 현재 파생 표시 갱신 미복원');
                 if (this.#display) this.#display.update(raw, requested);
             },
