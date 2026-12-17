@@ -1,0 +1,13 @@
+-1
+4
+3
+4
+-1
+-1	Unknown error;<Unknown error>;	<<Unknown error>>
+0	Unknown error;Unspecified reason;	<Unspecified reason>
+1	Unknown error;Login successful;	<Login successful>
+2	Unknown error;Initial info sent;	<Initial info sent>
+3	Unknown error;Player already logged in;	<Player already logged in>
+4	Unknown error;Name length is bad;	<Name length is bad>
+5	Unknown error;The server is full;	<The server is full>
+6	Unknown error;<Unknown error>;	<<Unknown error>>
