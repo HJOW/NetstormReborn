@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-17 E2647 — 메타 State19 준비 본문.** 요청 세 갈래의 파일·UI 호출 순서와 현재 owner 재조회 및 부분 물리를 CPP 세 관측과 대조했다. 할당 실패 후 진행·장치 누락도 확인했으며 Node26·22 각 3/3, Electron lint·빌드·대응표·경계 통과. 실제 비동기 장치와 상태 분배기 결선은 EL-9-17에 남고 Electron 정기 회귀 차례다. [근거](docs/elecpj-meta-state-2647-20261217.md).
+
 **2026-12-17 E2672 — 웹 Node22 정기 전체 회귀 완료.** 고정 소스 `c951e92f9`, 격리 사용자 자료에서 7,407/7,407 통과, 실패·취소·skip·todo 0 및 종료0. 자연 메타 장면과 사용자 수동 확인은 이 자동 회귀로 대체하지 않는다. [근거](docs/webpj-node22-regression-2672-20261217.md).
 
 **2026-12-17 E2648 — 메타 방장 선택 본문.** 현재 전투 여덟 좌석의 첫 bit4 참가자와 로그인 사유 번역 순서를 CPP 13개 관측으로 대조했다. Node26·22 각 2/2, Electron lint·빌드·대응표·경계 통과. 실제 상태·소켓·화면 결선은 EL-9-17·20에 남으며 웹 Node22 정기 회귀 차례다. [근거](docs/elecpj-meta-master-2648-20261217.md).
@@ -489,12 +491,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2665 정기, v26.13.0 | 3,792/3,792 | 1,444,478.6533ms·실패/취소/skip/todo0·종료0. `extracted/e2665-electron-full.log`·사용자 자료 격리, 소스 `d237baf9b` 고정. 비회귀 작업 2/3(E2643·E2648). E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2665 정기, v26.13.0 | 3,792/3,792 | 1,444,478.6533ms·실패/취소/skip/todo0·종료0. `extracted/e2665-electron-full.log`·사용자 자료 격리, 소스 `d237baf9b` 고정. 비회귀 작업 3/3(E2643·E2648·E2647), 정기 회귀 차례. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2662 첫 실행 실패, v26.13.0 | 7,406/7,407 | 177,646.4322ms·실패1·종료1. 채팅 fixture 이식 목록 누락, E2663에서 등록·집중 검사 통과, E2664 전체 재회귀 통과. `extracted/e2662-web26-full.log`. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2664 정기 재회귀, v26.13.0 | 7,407/7,407 | 178,004.1056ms·실패/취소/skip/todo0·종료0. `extracted/e2664-web26-full.log`·사용자 자료 격리, 소스 `e0674ec6b` 고정. 비회귀 작업 2/4(E2643·E2648). 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2672 정기, v22.23.5 | 7,407/7,407 | 205,161.179ms·실패/취소/skip/todo0·종료0. `extracted/e2672-web22-full.log`·사용자 자료 격리, 소스 `c951e92f9` 고정. 비회귀 작업 0/8. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2664 정기 재회귀, v26.13.0 | 7,407/7,407 | 178,004.1056ms·실패/취소/skip/todo0·종료0. `extracted/e2664-web26-full.log`·사용자 자료 격리, 소스 `e0674ec6b` 고정. 비회귀 작업 3/4(E2643·E2648·E2647). 회귀 전용 단위는 다른 주기에서 제외. |
+| 웹 Node22 E2672 정기, v22.23.5 | 7,407/7,407 | 205,161.179ms·실패/취소/skip/todo0·종료0. `extracted/e2672-web22-full.log`·사용자 자료 격리, 소스 `c951e92f9` 고정. 비회귀 작업 1/8(E2647). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
@@ -1095,7 +1097,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-15 복구 뒤 MOD 실행 수명** (옛 i3b2) [검증] — 완료 기준: 원격 입장·복구 뒤 MOD 실행·종료·오류 중지와 반납이 CPP와 같다. EV-3.
   - [ ] **EL-9-16 `UberReconnect.inc` 행 최종 판정** (옛 i3c) [판정] — A·B 결과와 B 완료 기준을 대조해 Electron 대응표 행(현재 partial, elec 칸 `netstorm-lan-reconnect.js` 등 E1885~E1886 등록)의 완료/잔여를 판정한다. 완료 기준: 행 판정 기록. EV-8.
   - <a id="el-9d"></a>**C. 메타 장면(옛 EL-9d·EL-9e1c1b, 구현 뒤 EV-4).** 완료 기준: 실제 로컬 TCP 메타 장면의 전환·표시·입력. 배정13행(E2197)은 구현 완료가 아니며 착수 때 실제 호출 관계를 다시 확인한다.
-  - [ ] **EL-9-17 메타 상태/연결 인계** (EL-9d1a) [구현] — `NativeMetaState`·`NativeMetaConnectedState`와 Runtime19/28~33. 완료 기준: 현재/다음 상태·전송/owner 인계와 실패/종료 검사.
+  - [ ] **EL-9-17 메타 상태/연결 인계** (EL-9d1a) [구현] — `NativeMetaState`·`NativeMetaConnectedState`와 Runtime19/28~33. E2647은 State19 동기 본문·CPP 세 사례만 완료했으며 비동기 장치·분배기는 남는다. 완료 기준: 현재/다음 상태·전송/owner 인계와 실패/종료 검사.
   - [ ] **EL-9-18 메타 Source 선택**<a id="el-9e1c"></a> (EL-9e1c1b1) [구현] — E1856 `currentNativeBattleSource()`가 명시 오류(`Native 전투의 실제 TCP/Meta Source 미연결(EL-9d)`)로 둔 메타 분기를 CPP `UberGump::CurrentNativeBattleSource`·`EnsureMetaConnectionSource`처럼 EL-9-17 위에 연결한다. 완료 기준: 메타 장면의 JoinTestBattle/ViewMeta Source가 실제 Meta owner와 같고 불일치·callback 예외가 CPP와 같다.
   - [ ] **EL-9-19 메타 기하/투영** (EL-9d1b) [구현] — `NativeMetaGeometry`·`NativeMetaProjection`의 실제 계산/보정과 배정 `NativeSpring3d`(같은0x5c 필드·float/시각 경계, EL-9-20 rig 소비). 완료 기준: CPP 좌표/float 비트·현재 CS 대조(초기 물리만으로 완료 처리하지 않음).
   - [ ] **EL-9-20 메타 장면/표시** (EL-9d1c) [구현] — `UberMeta.inc`·`NativeMetaScene`·`NativeMetaDisplay`와 배정 `NativeCameraRig`·`NativeIslandRig`(현재 Kernel/CS/이미지·입장/이동/종료 수명). 완료 기준: 실제 장면 진입/표시·창 수명·종료 검사.

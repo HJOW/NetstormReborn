@@ -3482,3 +3482,6 @@ webpj/tests/fixtures/chat-forget-cpp-20261217.tsv -text whitespace=cr-at-eol
 
 # 메타 master와 로그인 사유의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-master-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# 메타 State19의 독립 C++ 관측 원문을 보존한다.
+elecpj/tests/fixtures/meta-state-cpp-20261217.tsv -text whitespace=cr-at-eol
