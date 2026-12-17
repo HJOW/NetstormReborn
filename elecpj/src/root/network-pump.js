@@ -21,6 +21,10 @@ export class RootNetworkSocketSet {
     add(socket) { if(this.count<this.sockets.length)this.sockets[this.count++]=socket; }
 }
 
+// 쓰기 준비가 안 된 수신 연결 진단은 Node 비동기 펌프가 원문보다 훨씬 자주 돌아 로그가 분당 100MB로 불어나므로 같은 슬롯은 10초에 한 번만 남긴다. 판정과 대기 집합 추가는 그대로다(2026-12-18 E2782).
+const UNCONNECTED_LOG_MS=10000,unconnectedLogged=new WeakMap();
+// 슬롯별 마지막 진단 시각을 (매 순회 새로 만드는 hooks 대신) 같은 소유자의 log 함수마다 보관해 같은 슬롯의 반복 진단만 건너뛴다.
+function logUnconnected(hooks,index){const key=hooks.log,now=Date.now(),last=unconnectedLogged.get(key)??new Map();unconnectedLogged.set(key,last);if(now-(last.get(index)??-Infinity)<UNCONNECTED_LOG_MS)return;last.set(index,now);need(hooks.log)(0x27,'Root: unconnected incoming transceiver on '+index+'\n');}
 // 한 번 캡처한 now를 select/수신이 오래 걸려도 유지한다. Node 비동기 Select 뒤 나머지 원문 순회를 계속한다.
 export async function pumpRootNetwork(connections, state, waitSeconds, hooks) {
     const now=need(hooks.clock)()>>>0,sets={read:new RootNetworkSocketSet(),write:new RootNetworkSocketSet(),error:new RootNetworkSocketSet()},result={selected:0,sockets:0,challengeParticipants:0}; let maximum=0;
@@ -30,7 +34,7 @@ export async function pumpRootNetwork(connections, state, waitSeconds, hooks) {
         if(state.mainTimeout){const received=need(hooks.lastReceived)(current());if(expired(state.mainTimeout,now,received)&&!need(hooks.noMainTimeout)(current())&&!(need(hooks.socketFlags)(current())&0x80)){timeout(current(),'Main transceiver timeout ',hooks);await need(hooks.terminate)(current());continue;}}
         if(sets.read.count<64)sets.read.add(need(hooks.socket)(current()));if(sets.error.count<64)sets.error.add(need(hooks.socket)(current()));
         const compared=need(hooks.socket)(current());if(signedHandle(compared)>=signedHandle(maximum))maximum=need(hooks.socket)(current());result.sockets++;
-        if(!(need(hooks.socketFlags)(current())&0x80)&&!need(hooks.socketStatus)(current())){need(hooks.log)(0x27,'Root: unconnected incoming transceiver on '+index+'\n');if(sets.write.count<64)sets.write.add(need(hooks.socket)(current()));}
+        if(!(need(hooks.socketFlags)(current())&0x80)&&!need(hooks.socketStatus)(current())){logUnconnected(hooks,index);if(sets.write.count<64)sets.write.add(need(hooks.socket)(current()));}
         checkCount(result.sockets,1499+0x2e,hooks);
     }
     // 대기 집합 작성은0칸도 포함하지만 이후 수신 순회는1부터다.

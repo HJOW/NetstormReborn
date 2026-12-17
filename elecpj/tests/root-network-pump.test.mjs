@@ -92,3 +92,19 @@ test('NetworkPump가 같은 실제 UDP 소켓의 Select·수신·flush를 await�
     while(!received&&performance.now()<deadline){result=await pumpRootNetwork(c,state,1,hooks);if(!received)await new Promise((resolve)=>setTimeout(resolve,5));}
     assert.equal(received,payload.length);assert.deepEqual(output.subarray(0,received),payload);assert.equal(source[0],2);assert.equal(result.sockets,1);assert.deepEqual(trace.at(-1),['flush',1]);
 });
+
+test('쓰기 준비가 안 된 수신 연결 진단은 같은 슬롯에서 10초에 한 번만 남기고 대기 집합은 매번 채운다', async () => {
+    const { connections, state, trace, hooks } = scene();
+    // 같은 log 함수를 쓰는 소유자의 반복 순회를 흉내 낸다(순회마다 hooks 객체는 새로 만든다).
+    const log = (...args) => trace.push(['log', ...args]);
+    connections.transceivers[1] = 11;
+    const make = () => ({ ...hooks, log, socketStatus: () => 0 });
+    const before = trace.length;
+    await pumpRootNetwork(connections, state, 0, make());
+    await pumpRootNetwork(connections, state, 0, make());
+    const logs = trace.slice(before).filter(row => row[0] === 'log' && /unconnected incoming transceiver on 1/u.test(String(row[2])));
+    assert.equal(logs.length, 1);
+    const selects = trace.slice(before).filter(row => row[0] === 'select');
+    assert.equal(selects.length, 2);
+    assert.ok(selects.every(row => row[2].write.count === 1));
+});
