@@ -37,6 +37,9 @@ export class CameraView {
     // 현재 signed 픽셀 원점이다. 월드 float와 서로 구분한다.
     get pixels() { return { x: this.data.getInt32(28, true), y: this.data.getInt32(32, true) }; }
 
+    // 현재 Q16 배율 DWORD이며 픽셀·월드 좌표와 같은 64BYTE에서 읽는다.
+    get zoom() { return this.data.getUint32(24, true); }
+
     // 현재 float32 월드 원점이다. setWorld의 분수 부분을 보존한다.
     get world() { return { x: this.data.getFloat32(0, true), y: this.data.getFloat32(4, true) }; }
 
