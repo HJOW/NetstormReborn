@@ -51,6 +51,8 @@ export class ClientTextGump {
     construct(token, width, height, font, color) { return this.#body().construct(token, width, height, font, color); }
     // 현재 글꼴 인코딩과 노드의 실제 문맥으로 스타일 문자열을 추가한다.
     style(token, text) { const node = this.#root.node(token); if (!(node instanceof TextGumpNode)) throw new Error('Client 글자 Gump 노드 누락'); this.#style.parse(styleTextField(node, 'head'), this.#fonts.encode(text), node.textContext); }
+    // 현재 한 줄 Gump에 NUL 또는 명시 길이와 원문 문맥으로 글자 조각을 더한다.
+    appendText(token, bytes, context, length = -1) { return this.#body().appendText(token, bytes, context, length); }
     // 기존 스타일 조각을 실제 소멸하고 노드 머리를 비운다.
     clear(token) { this.#body().clear(token); }
     // 현재 조각 치수와 여백으로 원본 기본 크기를 계산한다.
