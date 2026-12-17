@@ -20,7 +20,7 @@ export function makeSquidFrameHooks(pool, types, display, unpop, pop) {
         // 현재 프레임의 실제 SHP 칸 크기가 다음 해시 단계 판단에 쓰인다.
         frameSize: (sid, frame) => display.frameSize(pool.slot(sid), frame),
         // 가상 +0x88/+0x8c 공통 경로를 실제 변경 영역 계산기로 이어 준다.
-        update: (sid, flags) => display.update(pool.slot(sid), flags),
+        update: (sid, flags) => display.update(pool.physical(sid), flags), // 표시 가상 경로가 같은 슬롯을 읽고 쓴다.
         // 옛 프레임으로 공간과 옛 표시 영역을 해제한다.
         unpop: (sid, flags) => {
             unpop.unpop(sid, recordOf(sid, '프레임 Unpop 타입 번호 범위 오류'), flags);
