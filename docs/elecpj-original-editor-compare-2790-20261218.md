@@ -14,7 +14,7 @@ AGENTS.md의 예외 호스트(HJOW-Athlon)에서 `analyzeManager`의 `start_sess
 
 - 저장 직후 파일은 같다. 원본 `116:1`, Electron `116:1`.
 - **원본은 저장본을 다시 열면 주문이 사라진다**(화면에서 확인, 간헐천은 남음). `originals/d/Lg.english`의 "주문 형태로 두고 편집을 끝내고 돌아오면 주문이 사라진다" 서술과 같다. Electron은 다시 열어도 주문이 남는다(E2142).
-- 원인 가설(미확정): cpppj와 Electron의 편집 진입(`UberEditor.inc` 71행·`native-fort-state.js`)은 Fort를 불러오기 **전에** `FortKeepGenus=0xffffffff`·`FullDeck=1`을 쓰므로 로더의 삭제 분기(`fort && !fullDeck`)를 건너뛴다. 원본은 불러오는 동안 기본 값(`fullDeck=0`, 유지 마스크 `0x40480002`, 주문 `flags2=0x100`은 제외)으로 삭제 분기를 평가한 뒤 편집 값을 쓰는 것으로 보인다. cpppj가 디컴파일 순서를 그대로 옮겼다면 cpppj도 같은 차이를 갖는다.
+- 원인 가설(수정): 처음 가설(불러오는 동안 `fullDeck=0`)은 디컴파일로 **기각**했다. `extracted/refined/originals/raw.c`의 상태 전이(약 138630행)는 편집 상태(1·2)에서 `FUN_004b2df0`(정리, `fullDeck=0`) 뒤 `DAT_00542640=0xffffffff`·`DAT_0054db14=1`을 쓰므로 cpppj·Electron과 같은 순서다. 또 기본 유지 마스크 `0x40480002`로는 재열기에서 간헐천(`flags2=0x10000010`)과 사제도 지워져야 하는데 원본에서 남았다. 따라서 주문 소실의 원인은 삭제 분기가 아니라 주문의 Pop 뒤 처리(힐 `RawBombPostPop`의 최초 Regular 예약→시전 `RawBombRegular`의 자기 종료)일 가능성이 높다. Electron에서는 다시 연 주문이 10초 뒤에도 남는다(`flags=128`).
 - 후속: LEFT_JOBS.webpj.md `EL-8-06`(원본이 불러올 때 지우는 TYPE 범위를 원본에서 몇 가지 더 관측해 확정한 뒤 로드 순서 수정), 공통 사항은 LEFT_JOBS.md에 기록했다.
 
 ## 후속 관측 시도 (EL-8-06)
