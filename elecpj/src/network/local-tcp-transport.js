@@ -157,6 +157,10 @@ export class LocalTcpTransport {
     }
     // 원문의 문자열 접두/쉼표/콜론은 재사용 관문 뒤에만 제거하고 이름은 같은 OS 첫 IPv4 경계로 전달한다.
     async connectPeerText(text,port,id=9,initialPacket=new Uint8Array(0)) { if(this.#disposed)throw new Error('TCP owner 반납 뒤 peer connect');if(this.#reuse(id))return true;if(typeof text!=='string')throw new TypeError('TCP 실제 peer 문자열 필요');text=text.split('\0')[0];if(text.startsWith('tcp,'))text=text.slice(4);text=text.split(',')[0].split(':')[0];return this.connect(text,port,id,initialPacket); }
+    // 현재 연결 재사용을 먼저 확인하며 실제 44BYTE 주소의 NUL은 새 연결일 때만 읽는다.
+    async connectPeerBytes(bytes,port,id=9,initialPacket=new Uint8Array(0)) {
+        if(this.#disposed)throw new Error('TCP owner 반납 뒤 peer connect');if(this.#reuse(id))return true;if(!(bytes instanceof Uint8Array))throw new TypeError('TCP 실제 peer 주소 물리 필요');const index=bytes.indexOf(0),end=index<0?bytes.length:index;let text=Array.from(bytes.subarray(0,end),value=>String.fromCharCode(value)).join('');if(text.startsWith('tcp,'))text=text.slice(4);text=text.split(',')[0].split(':')[0];return this.connect(text,port,id,initialPacket);
+    }
     // 일반 Assign은 현재 accepted 물리/불변 token을 보존하고 payload만 초기화한다.
     assignConnection(pending,owner) { const node=this.#current(pending);if(!node||pending>=0)throw new Error('TCP 현재 accepted 노드 필요');this.#registry.assign(pending,owner,this.#server()?1:0,(token)=>{if(token!==node.token||node.retired)throw new Error('TCP buffered 재배치 token 불일치');node.connection.flags|=BUFFERED;node.wire.clearAggregate();}); }
     // Native 진단 뒤 바뀔 수 있는 현재 token은 Registry의 실제 공통 buffered 장치가 선택한다.

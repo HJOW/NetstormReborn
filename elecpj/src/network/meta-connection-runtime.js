@@ -9,6 +9,8 @@ import {resolveRootServerEndpoint} from './root-server-endpoint.js';
 import {installClientRootReplyReceiver} from './client-root-reply-receiver.js';
 import {installClientMetaGeometryReceiver} from './client-meta-geometry.js';
 import {installClientMetaParticipantObserver} from './client-meta-participant-observer.js';
+import {sendClientMetaGameLogin} from './client-meta-game-login.js'; // 같은 현재 Client의 7ch 로그인이다.
+import {notifyClientMetaMaster} from './client-meta-master-notify.js'; // 현재 Client의 원문 master 통지다.
 import {installClientMetaParticipantAddReceiver} from './client-meta-participant-add.js';
 import {installClientMetaBattleAddReceiver} from './client-meta-battle-add.js';
 import {installClientMetaParticipantNameReceiver} from './client-meta-participant-name.js';
@@ -19,6 +21,7 @@ import {runLocalServerConnectionStateAsync} from './local-server-connection-stat
 import {localServerDiscoveryGlobals,startLocalServerSearchAsync,continueLocalServerSearchAsync} from './local-server-discovery.js'; // 같은 Client 검색 토큰과 비동기 장치를 빌린다.
 import {LocalMissionParentResult} from '../../../webpj/www/core/raw-local-mission-state.js'; // 공통 State 확정은 바깥 Run의 책임이다.
 import {initializeClientChatManager} from '../../../webpj/www/core/client-chat-runtime.js'; // 현재 Chat manager를 원문 위치에서 다시 생성한다.
+import {runNativeMetaConnectedStateAsync} from './native-meta-connected-state.js'; // 실제 연결 준비 상태를 같은 현재 Client에 연결한다.
 import {runMetaLoginStateAsync} from './meta-login-state.js'; // 같은20~27 현재 블록과 실제 OS 완료를 공유한다.
 import {installClientChallengeReplyReceiver} from './client-challenge-login-reply.js'; // 실제1Dh는 현재28/12의 Raw Run에 전달한다.
 import {sendClientMetaData} from './client-meta-send.js'; // 전투 옵션은 현재 연결표의 실제 67h 송신을 사용한다.
@@ -31,6 +34,7 @@ export class MetaConnectionRuntime {
     #client;#ui;#tcp;#udp;#host;#launching=false;#connectingState=false;#searching=false; // 현재 Client·UI/보호 서버 장치와 중복 상태 실행 guard다.
     #pumping=false;#active=0;#disposed=false;#pending=new Set();#disposal=null; // 수신 대여·동기 송신·비동기 OS 완료/최종 Client 반납을 구별한다.
     #asyncPump=null;#awaitingDelivery=false; // 실제 slot4 순회와 그 수신기가 기다리는 Raw 상태 완료다.
+    #connectedState=false; // 같은28~33 비동기 상태의 중첩 실행을 막는다.
     #loggingIn=false; // 같은20~27 접속 준비의 중첩 실행을 막는다.
     // 사용: new MetaConnectionRuntime(client,실제LanSocketPort,host,{progress,request,processState,tell,refreshInfo,options87,recreateHud,battleState,chatReceive}).
     constructor(client,channel,host,ui) {
@@ -80,6 +84,10 @@ export class MetaConnectionRuntime {
     }
     // 같은 Client의 현재 연결표를 선택하며 이 Meta의 옛 TCP를 고정하지 않는다.
     sendMetaData(key,data,count) { this.#live();this.#active++;try{sendClientMetaData(this.#client,key,data,count);}finally{this.#active--;} }
+    // 현재 TCP9에 master와 자기 참가자의 7ch를 보낸다.
+    sendMetaGameLogin() { this.#live();this.#active++;try{return sendClientMetaGameLogin(this.#client,(id,packet)=>this.#tcp.sendMutable(id,packet));}finally{this.#active--;} }
+    // 현재 Client의 참가자 flags와 TCP11을 사용해 master를 통지한다.
+    notifyMetaMaster() { this.#live();this.#active++;try{return notifyClientMetaMaster(this.#client);}finally{this.#active--;} }
     // 현재 Chat 재생성 뒤300BYTE의 작성 필드만 쓰고 같은11의 실제 observer가 길이를 확정한다.
     sendChallengeLogin() {
         this.#live();this.#active++;
@@ -133,6 +141,17 @@ export class MetaConnectionRuntime {
         this.#live();const state=this.#client.localStateGlobals().state();if(state.current[0]!==37||this.#launching)throw new Error('현재37/비중첩 로컬 서버 시작 계약');this.#launching=true;
         const pending=(async()=>{let port,broadcastPort;this.#active++;try{this.progress('Becoming local %s server.',true);this.#udp.close();this.#client.connectionGlobals().disconnect(13);port=this.#client.configuration().getInt('rootServerBasePort');broadcastPort=this.#client.configuration().getInt('rootServerBroadcastPort');}finally{this.#active--;}await this.startLocalRoot(port,broadcastPort);this.#live();if(this.#client.localStateGlobals().state()!==state||state.current[0]!==37)throw new Error('내부 서버 준비 중 현재 State37 교체');state.next[0]=38;return LocalMissionParentResult.Commit;})();
         const tracked=pending.finally(()=>{this.#launching=false;});return this.#track(tracked);
+    }
+    // 현재 Client·NSInfo·연결표와 선택된 실제 UI를 State28~33에 결합한다.
+    runConnectedState(selected) {
+        this.#live();if(this.#connectedState)throw new Error('메타 연결 상태 중첩 실행');const client=this.#client,local=client.localStateGlobals(),game=client.gameplayGlobals(),state=local.state(),ns=client.nsInfoGlobals(),ui=this.#ui;this.#connectedState=true;
+        const same=()=>{this.#live();if(client.localStateGlobals().state()!==state||state.current[0]!==selected)throw new Error('메타 연결 준비 중 현재 State 교체');};
+        const call=body=>{this.#active++;try{const value=body();same();return value;}finally{this.#active--;}};
+        const required=(name,...args)=>{if(typeof ui[name]!=='function')throw new Error('메타 연결의 실제 UI 미연결:'+name);return ui[name](...args);};
+        const cache={get index(){return local.cachedPeerIndex().value>>>0;},set index(v){local.cachedPeerIndex().value=v;},get value(){return local.cachedPeerValue().value>>>0;},set value(v){local.cachedPeerValue().value=v;},get battle(){return local.cachedPeerFieldA4().value>>>0;},set battle(v){local.cachedPeerFieldA4().value=v;},get slot(){return local.cachedPeerFieldA8().value>>>0;},set slot(v){local.cachedPeerFieldA8().value=v;}};
+        const g={state,challenge:client.challengeGlobals(),player:game.player,cache,get zone(){return ns.zone>>>0;},set zone(v){ns.zone=v>>>0;},get metadataMode(){return local.metadataMode().value>>>0;},set metadataMode(v){local.metadataMode().value=v;},get connected(){return local.metaConnected().value>>>0;},set connected(v){local.metaConnected().value=v;},get notified(){return local.connectionNotified().value>>>0;},set notified(v){local.connectionNotified().value=v;},get gamePort(){return game.gameServerPort().value>>>0;}};
+        const hooks={request:value=>call(()=>ui.request(value)),translate:text=>call(()=>client.translate(text)),progress:text=>call(()=>ui.progress(text)),tell:section=>call(()=>ui.tell(section)),modalSerial:()=>call(()=>required('metaModalSerial')),closeProgress:()=>call(()=>required('metaCloseProgress')),resetCamera:()=>call(()=>required('metaResetCamera')),display:()=>call(()=>required('metaDisplay')),rootLogin:id=>call(()=>this.sendRootLogin(id)),listen:port=>this.#tcp.listen(port),closePending:()=>call(()=>client.connectionGlobals().closePending()),closeConnection:id=>call(()=>client.connectionGlobals().disconnect(id)),open:id=>call(()=>this.#tcp.isOpen(id)),status:id=>call(()=>this.#tcp.status(id)),connect:(id,address,port)=>this.#tcp.connectPeerBytes(address,port,id),notifyMaster:()=>call(()=>this.notifyMetaMaster()),sendLogin:()=>call(()=>this.sendMetaGameLogin())};
+        const pending=runNativeMetaConnectedStateAsync(selected,g,hooks,same).finally(()=>{this.#connectedState=false;});return this.#track(pending);
     }
     // 같은 번역 결과에서 첫 고정 %s만 TCP/IP로 치환하고 실제 현재 HTML에 전달한다.
     progress(source,protocol=false) { this.#live();const text=this.#client.translate(source);this.#ui.progress(protocol?text.replace('%s','TCP/IP'):text); }

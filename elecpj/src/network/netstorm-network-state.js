@@ -23,6 +23,7 @@ export class NetstormNetworkState {
     #parent(selected) {
         this.#live();
         if(selected>=20&&selected<=27)return this.#runtime.runLoginState(selected);
+        if(selected>=28&&selected<=33)return this.#runtime.runConnectedState(selected);
         if(selected===34||selected===35)return this.#runtime.runLocalServerSearchState(selected);
         if(selected===36||selected===38)return this.#runtime.runLocalConnectionState(selected);
         if(selected===37)return this.#runtime.launchLocalServer();
