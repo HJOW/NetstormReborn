@@ -27,9 +27,12 @@ export class RawCampaignSessionTables {
         const o = this.#owner; const s = o.state; const services = o.services;
         if (!o.playersReady || this.#started) throw new Error('Session Player 테이블의 초기화 전/반복 결선');
         this.#started = true;
-        // 준비 대여는 앞선 prefix가 고른 같은 Player1의10BYTE를 검증하며 잘못된 Core를 다시 선택해 숨기지 않는다.
+        // 명시 설치가 선택한 물리 또는 기본 Player1의 10BYTE를 검증하며 Core를 다시 선택하지 않는다.
         if (services.adoptPreparedWorld) {
-            if (o.coreDataGlobals.current?.length !== 10 || o.coreDataGlobals.players?.length !== 1620 || !samePointer(o.coreDataGlobals.current, o.players.subarray(180 + 0x6c, 180 + 0x6c + 10)) || !samePointer(o.coreDataGlobals.players, o.players)) throw new Error('준비된 World의 실제 prefix Core 선택 불일치');
+            const selectCore = services.worldInstall?.preparedCore;
+            if (selectCore !== undefined && typeof selectCore !== 'function') throw new TypeError('준비 World의 실제 Core 선택 장치 필요');
+            const expected = selectCore ? selectCore(o) : o.players.subarray(180 + 0x6c, 180 + 0x6c + 10);
+            if (!(expected instanceof Uint8Array) || expected.length !== 10 || o.coreDataGlobals.current?.length !== 10 || o.coreDataGlobals.players?.length !== 1620 || !samePointer(o.coreDataGlobals.current, expected) || !samePointer(o.coreDataGlobals.players, o.players)) throw new Error('준비된 World의 실제 prefix Core 선택 불일치');
         } else if (services.coreDataGlobals) o.coreDataGlobals.select(o.playerState, Number(o.core.ownerMode.challenge), 1, 1);
         // 장기 상태에 짧은 Session 주소를 남기지 않고 실제 장기 전역 owner만 보관한다.
         const gameplay = o.gameplayGlobals;
