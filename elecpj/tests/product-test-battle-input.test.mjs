@@ -147,3 +147,16 @@ test('제품 JoinTestBattle 허용 이름은 실제 TCP Source를 선택하고 U
     const menu = app.platform.extensions.invoke('network.client', () => assert.fail('실제 자연 Client 미연결'), app).client().menu();
     assert.throws(() => menu.dispatchNativeBattleStart(source, true), /실제 State 부모 미연결/);
 });
+
+test('메타 장면의 Native 전투 Source는 현재 Meta Runtime의 SharedNetwork를 선택한다(EL-9-18)', (t) => {
+    const s = multiplayerFortScene(t), { app } = s;
+    const editorState = new NetstormEditorState(app, s.files, s.host.savedState);
+    // World·편집 전송이 없으면 원문 Source 부재 오류를 유지한다.
+    s.network.metaRuntime = () => null;
+    assert.throws(() => editorState.currentNativeBattleSource(), /TCP\/Meta Source 미연결/u);
+    // 현재 Meta Runtime이 있으면 같은 객체가 meta·device이고 network는 그 SharedNetwork다.
+    const shared = { tcp: {} }, meta = { sharedNetwork: () => shared };
+    s.network.metaRuntime = () => meta;
+    const source = editorState.currentNativeBattleSource();
+    assert.equal(source.network, shared); assert.equal(source.meta, meta); assert.equal(source.device, meta);
+});
