@@ -9,6 +9,7 @@ import {acquireClientMetaIslandRig} from './client-meta-island-rig.js';
 import {buildClientMetaParticipantImage} from './session-meta-participant-image.js';
 import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
 import {constructClientMetaParticipant} from './client-meta-participant-create.js';
+import {monitorClientMetaParticipant} from './client-meta-participant-monitor.js';
 import {ProductLanRecoveryOwner} from './product-lan-recovery.js'; // CPP Client의 LanRecovery owner 지연 생성·반납·진단을 제품 Client에 둔다. (2026-12-09 WB04-E1868)
 import {deleteClientSavedState} from '../editor/client-saved-state-delete.js'; // 결과별·Reset All 삭제의 Native/기록 파일 거래를 제품 Client에 둔다. (2026-12-09 WB04-E1870)
 import {ClientPacketRecord} from './client-packet-record.js';
@@ -83,8 +84,10 @@ export class NetstormNetworkClient {
         this.#client.acquireMetaIslandRig=(...args)=>{this.#live();return acquireClientMetaIslandRig(app,...args);};
         // 같은 Client 현재 Session의 실제 지형에서 참가자 bitmap을 생성한다.
         this.#client.buildMetaParticipantImage=(record)=>{this.#live();return buildClientMetaParticipantImage(this.#client,record);};
-        // 참가자 표시 소유자와 감시 장치는 실제 메타 장면 호출자가 같은 수명으로 제공한다.
-        this.#client.constructMetaParticipant=(gumps,record,packet,monitor)=>{this.#live();return constructClientMetaParticipant(app,this.#client,gumps,record,packet,monitor);};
+        // 참가자 표시 소유자는 메타 장면에서 빌리고 감시는 같은 현재 Client가 제공한다.
+        this.#client.constructMetaParticipant=(gumps,record,packet,monitor)=>{this.#live();return constructClientMetaParticipant(app,this.#client,gumps,record,packet,monitor??(name=>monitorClientMetaParticipant(app,this.#client,name)));};
+        // 메타 입장 감시도 Client 반납 뒤 이전 전역을 다시 빌리지 않는다.
+        this.#client.monitorMetaParticipant=name=>{this.#live();return monitorClientMetaParticipant(app,this.#client,name);};
         // 같은 Client의 현재 메타 표시 장치를 World 수명과 별도로 설치한다.
         bindClientMetaSpriteRefresh(app,()=>this.#live());this.interpretOptions();
     }

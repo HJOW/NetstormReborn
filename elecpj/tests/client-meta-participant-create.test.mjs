@@ -21,13 +21,14 @@ test('메타 참가자 생성은 실제 현재 Client의 화면과 지형을 사
  }finally{gumps?.dispose();await scene.finish();}
 });
 
-// 자기 참가자에는 실제 안내를 갱신하고 선택한 입장 감시 장치에 같은 이름을 넘긴다.
+// 자기 참가자에는 실제 안내를 갱신하고 현재 Client 입장 감시를 호출한다.
 test('자기 메타 참가자 생성은 현재 안내와 입장 감시를 실행한다',async t=>{
  const scene=multiplayerFortScene(t,{nativeClientDevices:true}),{app,network}=scene,client=network.client();let gumps;
  try{
   app._gameData.set('lastMultiplayerFort','MetaSelf');app._gameData.set('noShowChalIntro',1);app._runScriptCommand({name:'Connect',argument:'0'});app.platform.extensions.invoke('input.frame',()=>assert.fail('입력 장치 누락'),app);scene.poll();acceptPlayerName(app,'Owner');
   const cs=client.challengeGlobals();cs.prepare(()=>{});const record=cs.participant(2),packet=new Uint8Array(70),view=new DataView(packet.buffer);packet[4]=2;view.setUint32(5,456,true);packet.set([0,1,0,37,0,0],0x13);packet[0x23]=1;view.setFloat32(0x27,90,true);view.setFloat32(0x2b,125,true);packet.set([79,119,110,101,114,0],0x35);client.gameplayGlobals().subscribers().mySubscriber().value=456;
-  let seen='';gumps=new ClientMetaParticipantGumps(app._clientGump,app._campaignProduction.ui);client.constructMetaParticipant(gumps,record,packet,name=>{seen=String.fromCharCode(...name.subarray(0,name.indexOf(0)));});
-  assert.equal(seen,'Owner');assert.equal(client.gameplayGlobals().gameAux().subscriberMarker,1);assert.ok(new DataView(record.buffer,record.byteOffset,record.byteLength).getUint32(0xb8,true));
+  let focused=0;client.localStateGlobals().monitorTime().alert=1;app._root.ownerDocument.hasFocus=()=>false;app._root.ownerDocument.defaultView.focus=()=>{focused++;};
+  gumps=new ClientMetaParticipantGumps(app._clientGump,app._campaignProduction.ui);client.constructMetaParticipant(gumps,record,packet);
+  assert.equal(focused,1);assert.equal(client.gameplayGlobals().gameAux().subscriberMarker,1);assert.ok(new DataView(record.buffer,record.byteOffset,record.byteLength).getUint32(0xb8,true));
  }finally{gumps?.dispose();await scene.finish();}
 });
