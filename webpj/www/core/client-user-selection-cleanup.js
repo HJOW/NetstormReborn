@@ -14,10 +14,10 @@ export function clearClientUserSelection(gameplay, storage, selectCursor) {
         return core;
     };
     // 개별 갱신은 도달할 때마다 현재 Session을 다시 확인한다.
-    const refresh = (sid) => { const core = currentCore(); core.display.update(core.pool.slot(sid)); };
+    const refresh = (sid) => { const core = currentCore(); core.display.update(core.pool.physical(sid)); };
     const selection = new RawUserSelection(storage.pool, storage.types, owner.selectionState(), {
         enabled: () => owner.enabled, highlight: (mode) => highlight.highlight(mode),
-        selectNotice: (sid, on) => { const core = currentCore(); new RawSquidSelection(core.pool, (number) => core.display.update(core.pool.slot(number))).mark(sid, on); }, refresh,
+        selectNotice: (sid, on) => { const core = currentCore(); new RawSquidSelection(core.pool, (number) => core.display.update(core.pool.physical(number))).mark(sid, on); }, refresh,
     });
     selection.clear();
 }

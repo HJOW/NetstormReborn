@@ -313,7 +313,7 @@ export class RawCampaignSession {
     makeUserSelection(state, input = {}) {
         const o = this.#live(), c = o.core;
         if (!o.loaded && !campaignUiInstallationAllowed(o)) throw new Error('설치 전 실제 Session 선택 요청');
-        const live = () => this.#live(), refresh = (sid) => { live(); c.display.update(c.pool.slot(sid)); };
+        const live = () => this.#live(), refresh = (sid) => { live(); c.display.update(c.pool.physical(sid)); }; // 선택 표시 가상 호출은 현재 같은 슬롯을 빌린다.
         const marks = new RawSquidSelection(c.pool, refresh), previewAssertion = input.previewAssertion;
         const hooks = {
             ...input,
