@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-17 E2658 — 메타 전투섬 23h Client 결선.** 현재 Client의 전투 객체·Rig와 메타/일반 두 전송표를 연결했다. Node26·22 관련 각 37/37, Electron lint·빌드·대응표·경계 통과. 자연 메타 TCP와 다른 전투 수신은 EL-9-23에 남는다. [근거](docs/elecpj-meta-battle-add-client-2658-20261217.md).
+
 **2026-12-17 E2656 — 메타 전투섬 추가 본문.** CPP 다섯 사례의 실제 전투·객체·패킷과 호출 순서 및 값 인자 캡처를 대조했다. Node26·22 관련 각 4/4, Electron lint·빌드·대응표·경계 통과. 실제 Client·23h 전송표는 EL-9-23에 남는다. [근거](docs/elecpj-meta-battle-add-2656-20261217.md).
 
 **2026-12-17 E2699 — Electron 정기 전체 회귀 완료.** 고정 소스 `2b3b49895`, 격리 사용자 자료에서 3,824/3,824 통과, 실패·취소·skip·todo 0 및 종료0. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. [근거](docs/elecpj-electron-regression-2699-20261217.md).
@@ -527,12 +529,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2699 정기, v26.13.0 | 3,824/3,824 | 1,561,919.801ms·실패/취소/skip/todo0·종료0. `extracted/e2699-electron-full.log`·사용자 자료 격리, 소스 `2b3b49895` 고정. 비회귀 작업 1/3(E2656). E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2699 정기, v26.13.0 | 3,824/3,824 | 1,561,919.801ms·실패/취소/skip/todo0·종료0. `extracted/e2699-electron-full.log`·사용자 자료 격리, 소스 `2b3b49895` 고정. 비회귀 작업 2/3(E2656·E2658). E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2662 첫 실행 실패, v26.13.0 | 7,406/7,407 | 177,646.4322ms·실패1·종료1. 채팅 fixture 이식 목록 누락, E2663에서 등록·집중 검사 통과, E2664 전체 재회귀 통과. `extracted/e2662-web26-full.log`. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2698 정기, v26.13.0 | 7,409/7,409 | 201,922.4347ms·실패/취소/skip/todo0·종료0. `extracted/e2698-web26-full.log`·사용자 자료 격리, 소스 `bfe4c788a` 고정. 비회귀 작업 1/4(E2656). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2697 정기, v22.23.5 | 7,409/7,409 | 240,217.8661ms·실패/취소/skip/todo0·종료0. `extracted/e2697-web22-full.log`·사용자 자료 격리, 소스 `33ae2cfd8` 고정. 비회귀 작업 3/8(E2691·E2692·E2656). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2698 정기, v26.13.0 | 7,409/7,409 | 201,922.4347ms·실패/취소/skip/todo0·종료0. `extracted/e2698-web26-full.log`·사용자 자료 격리, 소스 `bfe4c788a` 고정. 비회귀 작업 2/4(E2656·E2658). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2697 정기, v22.23.5 | 7,409/7,409 | 240,217.8661ms·실패/취소/skip/todo0·종료0. `extracted/e2697-web22-full.log`·사용자 자료 격리, 소스 `33ae2cfd8` 고정. 비회귀 작업 4/8(E2691·E2692·E2656·E2658). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
@@ -1139,7 +1141,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-20 메타 장면/표시** (EL-9d1c) [구현] — `UberMeta.inc`·`NativeMetaScene`·`NativeMetaDisplay`와 배정 `NativeCameraRig`·`NativeIslandRig`(현재 Kernel/CS/이미지·입장/이동/종료 수명). E2679는 존 글리프 크기 계산과 실제 SHP 조회를, E2686은 Pop의 Sprite 실제 슬롯 전달을, E2682는 존 장면의 CPP 대조 본문을, E2691은 프레임 갱신을, E2692는 선택·다중 선택 정리의 실제 슬롯 전달을 완료했다. 그 밖의 표시 호출 경로는 확인이 남는다. 완료 기준: 실제 장면 진입/표시·창 수명·종료 검사.
   - [ ] **EL-9-21 State7 앞단 메타 정리·인계** (EL-9e1c1b2) [구현] — 메타 World/표시/입력 정리·장기 장치 인계·반납을 EL-9-20 장면 수명 뒤 같은 State7 앞단에 연결한다(값 경계의 Native token/현재 이름은 c1a 집중 검사에 포함했으며 실제 Meta 소비 완료로 세지 않음). 완료 기준: 정리/인계/반납 관측이 CPP와 같다.
   - [ ] **EL-9-22 메타 참가자** (EL-9d2a) [구현] — `NativeMetaParticipant*`4와 `ClientMetaPacketReceivers`의 해당 수신, 배정 `HudNsInfoMeta`(현재 정렬표/CS·참가자/전투 패널 배치·표시, EL-9-23과 공용). E2643은 88h 이름 수신을 두 전송표와 실제 Client/Gump에 결선했다. 완료 기준: 참가자 생성/이동/삭제의 현재 CS/표시 반영.
-  - [ ] **EL-9-23 메타 전투 목록** (EL-9d2b) [구현] — `NativeMetaBattle*`4·`ClientMetaBattle*`2와 해당 수신, 배정 `RawBattleOptionMutation`·`RawBattleOptionText`(87BYTE 변경과22레코드 표시/번역·포인터 식별). E2656은 전투 추가 본문과 CPP 다섯 관측을 완료했다. 완료 기준: 전투 목록 생성/변경/삭제 반영과 종료 정리.
+  - [ ] **EL-9-23 메타 전투 목록** (EL-9d2b) [구현] — `NativeMetaBattle*`4·`ClientMetaBattle*`2와 해당 수신, 배정 `RawBattleOptionMutation`·`RawBattleOptionText`(87BYTE 변경과22레코드 표시/번역·포인터 식별). E2656은 전투 추가 본문과 CPP 다섯 관측을 완료했다. E2658은 현재 Client 객체·Rig와 두 수신표를 연결했다. 완료 기준: 전투 목록 생성/변경/삭제 반영과 종료 정리.
   - [ ] **EL-9-24 메타 객체·포인터·플레이어 메뉴 입력** (EL-9d3a) [구현] — `ClientMetaObjectInput`·`ClientMetaPointerInput`·`ClientMetaPlayerMenu`·`NativeMetaObjectInput`·`NativeMetaPlayerMenu`와 배정 `RawNsInfoContext.h`(현재 Client/CS/번역/송신 대여·UI/World 교체 수명). 완료 기준: 실제 포인터/객체/플레이어 메뉴 입력 처리.
   - [ ] **EL-9-25 메타 정보창 입력·송신** (옛 EL-9d3a 배정 행, 2026-12-15 분할) [구현] — 배정 `HtmlZsend`(87h 274BYTE·RequestMenu/세 문자열·현재11번 송신)·`NativeNsInfoInput`·`NativePlayerInfoInput`(현재 선택/버튼·상태/옵션 송신·메뉴)·`NativeBattleInfoInput`·`NativeBattleInfoMenus`(실제 입력·5종 메뉴·옵션/제외·재부착/송신, EL-9-23 옵션과 연결). 완료 기준: 각 정보창 입력·메뉴·송신 처리.
   - [ ] **EL-9-26 메타 그림** (EL-9d3b) [구현] — `ClientMetaSprite*`2·`NativeMetaSprite*`2와 배정 `HudPlayerButtonDraw`·`NativeIslandRig` 표시/삭제. 완료 기준: 현재 CS/장면의 그림 생성·갱신·삭제 대조.

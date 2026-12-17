@@ -10,6 +10,7 @@ import {buildClientMetaParticipantImage} from './session-meta-participant-image.
 import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
 import {leaveClientMetaDisplay} from './client-meta-leave.js'; // 현재 Session의 실제 메타 객체를 반납한다.
 import {receiveClientMetaParticipantName} from './client-meta-participant-name.js'; // 현재 Client의 88h 이름 수신이다.
+import {receiveClientMetaBattleAdd} from './client-meta-battle-add.js'; // 같은 Client의 전투섬 생성 수신이다.
 import {constructClientMetaParticipant} from './client-meta-participant-create.js';
 import {receiveClientMetaParticipantRemove} from './client-meta-participant-remove.js'; // 현재 Client의 21h 이탈을 연결한다.
 import {receiveClientMetaParticipantAdd} from './client-meta-participant-add.js'; // 현재 Client의 20h 수신 본문을 연결한다.
@@ -96,6 +97,7 @@ export class NetstormNetworkClient {
         this.#client.constructMetaParticipant=(gumps,record,packet,monitor)=>{this.#live();return constructClientMetaParticipant(app,this.#client,gumps,record,packet,monitor??(name=>monitorClientMetaParticipant(app,this.#client,name)));};
         // 추가 수신은 현재 Client와 Gump 공장을 빌린다.
         this.#client.receiveMetaParticipantAdd=packet=>{this.#live();return receiveClientMetaParticipantAdd(app,this.#client,packet,()=>new ClientMetaParticipantGumps(app._clientGump,app._campaignProduction?.ui));};
+        this.#client.receiveMetaBattleAdd=packet=>{this.#live();return receiveClientMetaBattleAdd(app,this.#client,packet);}; // 현재 Client의 메타 전투섬 생성이다.
         this.#client.receiveMetaParticipantName=packet=>{this.#live();return receiveClientMetaParticipantName(this.#client,packet);}; // 각 호출에 현재 CS·번역·표시를 빌린다.
         // 제거 수신은 같은 현재 Client의 Chat·Rig를 빌린다.
         this.#client.receiveMetaParticipantRemove=packet=>{this.#live();return receiveClientMetaParticipantRemove(app,this.#client,packet);};
