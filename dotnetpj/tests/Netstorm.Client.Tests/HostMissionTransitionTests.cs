@@ -1382,9 +1382,22 @@ public sealed class HostMissionTransitionTests
             .Where(sid => !before.Contains(sid) && session.Pool.Slot(sid)[10] == 164 && (session.Pool.Slot(sid)[11] & 7) == 0).ToArray();
         int altar = Assert.Single(created);
         Assert.Equal(2, session.Pool.Slot(altar)[34]);
-        Assert.NotNull(session.PlayerProcesses.FindEvent(altar, 21));
+        var daisRegular = (RawDaisRegular)typeof(HostSession).GetField("_daisRegular", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        Assert.Equal(dais, daisRegular.FindDaisAt(altar));
+        var struggle = Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(altar, 21));
         Assert.Equal((uint)dais, BinaryPrimitives.ReadUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 0xb4 + 0x8c)));
         Assert.Equal((uint)dais, BinaryPrimitives.ReadUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 0xb4 + 0x90)));
+        Assert.Equal(0u, session.PostPopDepth);
+        // 제단을 저항 프레임으로 준비한 뒤 실제 Kernel의 21과 공유 20/22 예약을 실행한다.
+        var frame = (SquidFrame)typeof(HostSession).GetField("_terrainFrames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        frame.Set(altar, session.WorldFrames[164].Run((byte)'O').First, 0);
+        session.AdvanceMissionFrame(.025);
+        Assert.True(struggle.Count() > 0);
+        Assert.InRange(struggle.Payload(), 3.0f, 5.0f);
+        RegularProcess follow = session.PlayerProcesses.FindEvent(altar, 20) ?? session.PlayerProcesses.FindEvent(altar, 22)!;
+        Assert.NotNull(follow);
+        Assert.True(follow.Shared());
+        Assert.Equal(.08f, follow.Payload());
         Assert.Equal(0u, session.PostPopDepth);
     }
 

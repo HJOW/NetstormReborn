@@ -1212,9 +1212,12 @@ cpppj/src/o/RawCrossbowAnimation.cpp	Netstorm.Core/Original/CrossbowAnimation.cs
 cpppj/src/o/RawCrossbowAnimation.cpp	Netstorm.Core/Original/RawCrossbowAnimation.cs	03320991f3a43d13f5d3b0f2863351d38e6b0a4d	port
 cpppj/src/o/RawCrossbowAnimation.h	Netstorm.Core/Original/CrossbowAnimation.cs	03320991f3a43d13f5d3b0f2863351d38e6b0a4d	port
 cpppj/src/o/RawCrossbowAnimation.h	Netstorm.Core/Original/RawCrossbowAnimation.cs	03320991f3a43d13f5d3b0f2863351d38e6b0a4d	port
-# RawDaisLifecycle의 최초 후처리만 이식했다. 삭제·내용물 통지와 제품 결선은 남아 있다.
+# RawDaisLifecycle의 최초 후처리만 이식했다. 삭제·내용물 통지는 남아 있다.
 cpppj/src/o/RawDaisLifecycle.cpp	Netstorm.Core/Original/RawDaisPostPop.cs	4ee213870fe6716f970ee9df7c5c1effd7f85c13	port
 cpppj/src/o/RawDaisLifecycle.h	Netstorm.Core/Original/RawDaisPostPop.cs	4ee213870fe6716f970ee9df7c5c1effd7f85c13	port
+# 제단 정기와 이탈 프레임의 실제 세션 결선만 이식했다. 사제 해방과 삭제 본체는 남았다.
+cpppj/src/o/RawAltarSacrifice.cpp	Netstorm.Client/Host/HostSession.AltarRegular.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
+cpppj/src/o/RawAltarSacrifice.h	Netstorm.Client/Host/HostSession.AltarRegular.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
 cpppj/src/o/RawDaisProcessData.cpp	Netstorm.Core/Original/RawDaisProcessData.cs	3f766a97f7c4d5b290c195754be66a7ee5b929be	port
 cpppj/src/o/RawDaisProcessData.h	Netstorm.Core/Original/RawDaisProcessData.cs	3f766a97f7c4d5b290c195754be66a7ee5b929be	port
 cpppj/src/o/RawDaisRegular.cpp	Netstorm.Core/Original/RawDaisRegular.Types.cs	aac622b873760691476162181c24a0badcf3a7ae	port

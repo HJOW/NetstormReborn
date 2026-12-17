@@ -147,8 +147,8 @@ public sealed class RawDaisRegular
     {
         if (owner > PlayerCount) throw new ArgumentOutOfRangeException(nameof(owner), "Dais 현재 플레이어 범위");
     }
-    /// <summary>altar 이탈이 결과를 버리는 Dais typed lookup도 동일한 일반 finder에서 수행한다. buried 제외/버킷순서는기존일반몸체이며추가free/dead/owner필터를넣지않는다.</summary>
-    private int FindDaisAt(int sid)
+    /// <summary>제단의 Dais typed lookup을 동일한 일반 finder에서 수행한다. buried 제외/버킷 순서는 기존 몸체이며 추가 free/dead/owner 필터를 넣지 않는다.</summary>
+    public int FindDaisAt(int sid)
     {
         TempleRitualPoint point = Position(sid); uint type = _state.Rune.CurrentDaisType();
         if (type >= (uint)_types.Count) throw new ArgumentOutOfRangeException(nameof(sid), "Dais 현재 타입 범위");

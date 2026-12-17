@@ -73,5 +73,6 @@ public sealed partial class HostSession
         _daisPostPop = body;
         terrain.SetDaisPostPop(body);
         live.SetDaisPostPop(body);
+        ConnectAltarRegularWorld(altar, virtualCount);
     }
 }
