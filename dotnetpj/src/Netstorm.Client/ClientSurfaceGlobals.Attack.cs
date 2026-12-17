@@ -16,6 +16,7 @@ public sealed partial class ClientSurfaceGlobals
         {
             Pin = () => Gameplay.PinCurrentRuntime(Gameplay.RequireSession()), MayTarget = (source, target) => Gameplay.RequireSession().MayTargetWorldGun(source, target),
             Damage = (target, amount, owner, source) => (Gameplay.RequireSession().WorldDamageBindings.DamageHooks(new()).Damage ?? throw new InvalidOperationException("장기 공격의 현재 실제 가상98 미연결"))((ushort)target, amount, owner, (ushort)source),
+            Beam = (source, target) => { _ = Gameplay.RequireSession().AddWorldLightning(checked((ushort)source), checked((ushort)target), "shortZap.wav"); },
         };
         Storage.BindAttackRuntime(bindings); _nativeAttackBindings = bindings;
     }

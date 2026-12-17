@@ -16,6 +16,8 @@ public sealed class RawSurfaceAttackBindings
     public Func<int, int, bool>? MayTarget { get; set; }
     /// <summary>현재 표적 가상98의 실제 피해다.</summary>
     public Action<int, int, byte, int>? Damage { get; set; }
+    /// <summary>아크 스파이어의 실제 빔·위치 음향 생성이다.</summary>
+    public Action<int, int>? Beam { get; set; }
     /// <summary>실제 전체 Runtime을 정상/예외 복귀까지 보유한다.</summary>
     public Func<object?>? Pin { get; set; }
 }
@@ -32,8 +34,66 @@ public sealed partial class RawSurfaceStorage
     private Action<float, float, uint>? _attackSound;
     /// <summary>World 교체 뒤에도 같은 물리/장부를 사용하는 장기 Wind 본체다.</summary>
     private RawWindFlyer? _windFlyer;
+    /// <summary>같은 현재 TYPE·동맹·지면·공간 장치를 공유하는 장기 아크 스파이어 본체다.</summary>
+    private RawArcSpire? _arcSpire;
+    /// <summary>Player 소유의 고정 81칸 동맹 표 참조다. 2.222에서 추가했다.</summary>
+    private uint[]? _arcSpireAlliances;
     /// <summary>선택된 현재 함수 누락은 앞선 효과 뒤 명시 실패한다.</summary>
     private static T NeedAttack<T>(T? callback) where T : Delegate => callback ?? throw new InvalidOperationException("장기 공격의 실제 선택 하위 미연결");
+    /// <summary>아크 스파이어가 읽는 고정 81칸 동맹 표를 첫 조회 전에 한 번 연결한다.</summary>
+    /// <param name="alliances">같은 실제 Player 소유의 길이 81 동맹 배열이다.</param>
+    /// <remarks>2026-12-17 2.222에서 아크 스파이어 정기·빔 제품 결선용으로 추가했다. 근거는 cpppj RawSurfaceAttack.cpp ArcSpire가 PlayerRecords 동맹 표를 빌리는 계약이다.</remarks>
+    public void BindArcSpireAlliances(uint[] alliances)
+    {
+        ArgumentNullException.ThrowIfNull(alliances);
+        // Native 최초 대여 전에만 실제 Player 동맹 배열을 보관한다.
+        if (!UsesNativeTransmissionDevices() || _borrowed || _arcSpire is not null || _arcSpireAlliances is not null || alliances.Length != 81)
+            throw new ArgumentException("아크 스파이어의 실제 Native 동맹 표 계약", nameof(alliances));
+        _arcSpireAlliances = alliances;
+    }
+    /// <summary>현재 좌표의 typed 점을 같은 일반 finder로 찾는다.</summary>
+    private Sid FindTypeAtForArcSpire(float x, float y, uint type)
+    {
+        if (!float.IsFinite(x) || !float.IsFinite(y)) throw new ArgumentOutOfRangeException(nameof(x), "아크 스파이어 typed 조회 비유한 좌표");
+        if (type >= (uint)Types.Count) throw new ArgumentOutOfRangeException(nameof(type), "아크 스파이어 typed 조회 TYPE 범위 오류");
+        if (x < -2147483648f || x >= 2147483648f || y < -2147483648f || y >= 2147483648f) throw new ArgumentOutOfRangeException(nameof(x), "아크 스파이어 typed 조회 절삭 범위 오류");
+        int cellX = (int)x, cellY = (int)y;
+        var finder = new RawSquidFinder(Pool, Hash, Types);
+        // 현재 같은 위치에서 시작 게이트를 적용한 첫 일치만 반환한다.
+        for (int sid = finder.Begin(new SquidSearchArea(cellX, cellY, cellX, cellY), (Types[(int)type].Flags2 & 6u) == 0 ? 1u : 0u);
+            sid != 0; sid = finder.Next())
+            if (Pool.Slot(sid)[RawSidPool.TypeOffset] == type) return new Sid(unchecked((ushort)sid));
+        return new Sid(0);
+    }
+    /// <summary>현재 TYPE94와 고정 81동맹·지면·빔·피해를 같게 빌리는 아크 스파이어 본체를 조회한다.</summary>
+    /// <remarks>2026-12-17 2.222에서 DN-ARC0-3 선행 이식으로 추가했다. 근거는 cpppj RawSurfaceAttack.cpp ArcSpire 조립과 RawSurfaceStorage.cpp 기본 정기 분배다.</remarks>
+    public RawArcSpire ArcSpire()
+    {
+        if (!UsesNativeTransmissionDevices() || _rewardDevices.Editor is null || _arcSpireAlliances is null)
+            throw new InvalidOperationException("아크 스파이어의 실제 현재 회집 장치 미연결");
+        if (_arcSpire is null)
+        {
+            UIntBox editor = _rewardDevices.Editor;
+            var hooks = new ArcSpireHooks
+            {
+                Range = parent => Types[Pool.Slot(parent.Value)[10]].Range,
+                DamageRate = parent => Types[Pool.Slot(parent.Value)[10]].DamagePerSecond,
+                Find = FindTypeAtForArcSpire,
+                Iterate = (area, consume) =>
+                {
+                    var finder = new RawSquidFinder(Pool, Hash, Types);
+                    // 같은 공간 체인에서 매번 반환되는 객체를 소비자에게 그대로 전달한다.
+                    for (int current = finder.Begin(area, 1); current != 0; current = finder.Next()) consume(new Sid(unchecked((ushort)current)));
+                },
+                Beam = (source, target) => AttackCall(current => { NeedAttack(current.Beam)(source.Value, target.Value); return 0; }),
+                Damage = (target, amount, owner, source) => AttackCall(current => { NeedAttack(current.Damage)(target.Value, amount, owner, source.Value); return 0; }),
+                SetFrame = (parent, frame, flags) => FrameExecutor().Set(parent.Value, frame, flags),
+                Damageable = (parent, ev, count, payload) => ResourceDamageableRegular(parent.Value, ev, count, payload),
+            };
+            _arcSpire = new(Pool, Types, Frames, Spots, _arcSpireAlliances, editor, hooks);
+        }
+        return _arcSpire;
+    }
     /// <summary>후단 대여만 등록하며 순수 상태/본체는 초기화하지 않는다.</summary>
     public void BindAttackRuntime(RawSurfaceAttackBindings runtime)
     {

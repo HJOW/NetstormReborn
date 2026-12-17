@@ -35,6 +35,7 @@ public sealed partial class RawSurfaceStorage
         });
         if (table == 0x50e888) return IceTower().Handle(sid, @event, count, payload);
         if (table == 0x50a050) return WindFlyer().Handle((ushort)sid, @event, count, payload);
+        if (table == 0x50e668) return ArcSpire().Handle(new Sid(unchecked((ushort)sid)), @event, count, payload);
         if (HasBombRegular(sid)) return BombRegular().Handle(sid, @event, count, payload);
         if (table == 0x509470) return FenceRegular().Handle(sid, @event, count, payload);
         if (Array.IndexOf(CarrierRegularVtables, table) >= 0)

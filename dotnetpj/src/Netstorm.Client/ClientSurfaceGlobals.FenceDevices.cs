@@ -16,6 +16,8 @@ public sealed partial class ClientSurfaceGlobals
             if (row >= 9 || column >= 9) throw new ArgumentOutOfRangeException(nameof(row), "장기 펜스의 현재 동맹 행/열 범위");
             return current.Alliances[row * 9 + column];
         });
+        // 아크 스파이어도 같은 실제 Player 고정 동맹 표를 빌린다. (2026-12-17 2.222)
+        Storage.BindArcSpireAlliances(Gameplay.PlayerRecords.Alliances);
         Storage.BindFenceRebuildActualCreations();
         Storage.BindFenceLifetimeActuals();
         Storage.BindFenceRegularDevices(new() { Damageable = Storage.ResourceDamageableRegular });

@@ -680,7 +680,7 @@ cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Path.cs	14fd017c3b6ca87880374e044e3ac00bf0575c2e	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Process.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.ProcessSerialization.cs	1ca5743753f545595f1582a4e5d0f3ae4f35ee00	port
-cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Regular.cs	aba670c66e0475f43bb845cf029b23a93c863685	port
+cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Regular.cs	14fd017c3b6ca87880374e044e3ac00bf0575c2e	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Resources.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Space.cs	b1742e6dfd522500cb2433fed1bc3b76da49e41c	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.State.cs	b57e654b8740e2abfb692750cd85a1128be12a03	port
@@ -1023,7 +1023,7 @@ cpppj/src/o/RawAiWallet.cpp	Netstorm.Core/Original/RawAiWallet.cs	68fa942631ca0c
 cpppj/src/o/RawAiWallet.h	Netstorm.Core/Original/RawAiWallet.cs	68fa942631ca0c71da8b135339ac5bffc5aaa24f	port
 cpppj/src/o/RawAmbientWind.cpp	Netstorm.Core/Original/RawAmbientWind.cs	e5a198df450ae720da38f5110ebc611119ea2f38	L1
 cpppj/src/o/RawAmbientWind.h	Netstorm.Core/Original/RawAmbientWind.cs	e5a198df450ae720da38f5110ebc611119ea2f38	port
-cpppj/src/o/RawArcSpire.cpp	Netstorm.Core/Original/RawArcSpire.cs	9ed8bc636cac9d100dbddafa8b6b2d6efda971e6	L1
+cpppj/src/o/RawArcSpire.cpp	Netstorm.Core/Original/RawArcSpire.cs	eb739b8095351e2931be9af9aeec2fd95b1f9b05	port
 cpppj/src/o/RawArcherAnimation.cpp	Netstorm.Core/Original/ArcherAnimation.cs	6a12e1060cbec19f85bb3e3c11a0ca4d9d62b3a8	port
 cpppj/src/o/RawArcherAnimation.cpp	Netstorm.Core/Original/RawArcherAnimation.Fire.cs	6a12e1060cbec19f85bb3e3c11a0ca4d9d62b3a8	port
 cpppj/src/o/RawArcherAnimation.cpp	Netstorm.Core/Original/RawArcherAnimation.Types.cs	6a12e1060cbec19f85bb3e3c11a0ca4d9d62b3a8	port
@@ -2338,10 +2338,10 @@ cpppj/src/o/RawSunFlyerFrame.h	Netstorm.Core/Original/RawSunFlyerFrame.cs	422e99
 cpppj/src/client/SoundProcess.h	Netstorm.Core/Original/RawSoundProcessState.cs	2332c5811e6100c008549995508f16c922d5c74c	port
 cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Core/Original/RawSurfaceStorage.SoundState.cs	2332c5811e6100c008549995508f16c922d5c74c	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.SoundState.cs	2332c5811e6100c008549995508f16c922d5c74c	session
-cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Core/Original/RawSurfaceStorage.Attack.cs	946f283d735ba437ed5b44e66576edc69f992faa	port
+cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Core/Original/RawSurfaceStorage.Attack.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GunTargetWorld.cs	946f283d735ba437ed5b44e66576edc69f992faa	session
 cpppj/src/o/RawGunTarget.cpp	Netstorm.Client/Host/HostSession.GunTargetWorld.cs	946f283d735ba437ed5b44e66576edc69f992faa	port
-cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Client/ClientSurfaceGlobals.Attack.cs	946f283d735ba437ed5b44e66576edc69f992faa	session
+cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Client/ClientSurfaceGlobals.Attack.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FlyerWorld.cs	68d932853412cdc330c3293f7921d18ff6b0dae1	session
 cpppj/src/o/RawGunHit.cpp	Netstorm.Client/Host/HostSession.FlyerWorld.cs	68d932853412cdc330c3293f7921d18ff6b0dae1	port
 cpppj/src/o/RawFlyerFrame.cpp	Netstorm.Client/Host/HostSession.FlyerWorld.cs	68d932853412cdc330c3293f7921d18ff6b0dae1	port
@@ -3181,3 +3181,4 @@ cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Game/HostMissionDissolve.cs	2
 cpppj/src/client/RawCampaignParticles.h	Netstorm.Game/HostMissionDissolve.cs	247855746f40366e6c45c9c2b97dc378f0cb8bf8	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.AcidZap.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	session
 cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Game/ClientHostGame.AcidZap.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session
+cpppj/src/o/RawArcSpire.h	Netstorm.Core/Original/RawArcSpire.cs	eb739b8095351e2931be9af9aeec2fd95b1f9b05	port

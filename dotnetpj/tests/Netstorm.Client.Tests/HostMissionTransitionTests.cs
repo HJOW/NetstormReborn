@@ -1205,4 +1205,25 @@ public sealed class HostMissionTransitionTests
             })).Message);
     }
 
+    /// <summary>제품 미션 세션의 실제 저장소에 아크 스파이어 본체와 고정 동맹 표가 설치된다.</summary>
+    /// <remarks>2026-12-17 2.222에서 아크 스파이어 정기·빔 제품 결선을 확인하기 위해 추가했다. 실제 미션 Surface 장치에서 본체 조회와 동맹 표 중복 설치 거부를 확인한다.</remarks>
+    [Fact]
+    public void ProductMissionArcSpireWorldIsInstalled()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var surface = (ClientSurfaceGlobals)Raw("_surfaceGlobals")!;
+        // 아크 스파이어 본체가 실제 TYPE/동맹/지면/공격 후단을 빌려 준비된다.
+        Assert.NotNull(surface.Storage.ArcSpire());
+        Assert.Throws<ArgumentException>(() => surface.Storage.BindArcSpireAlliances(new uint[81]));
+    }
+
 }
