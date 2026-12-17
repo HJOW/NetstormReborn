@@ -1,5 +1,6 @@
 // 실제 앱 장기 소유자를 공통 State 정리 부모에 연결한다. 앱의 State7과 미션 이탈에서 사용한다.
 import { cleanupClientStateWorld } from './client-state-world-cleanup.js';
+import { invokeHostExtension } from '../platform/host-extensions.js'; // 웹 기본 오류와 Electron 현재 Client의 메타 이탈을 구분한다.
 import { cancelClientCursorForState } from './client-cursor-state-cleanup.js';
 import { ProductionMaintenancePanel } from './raw-production-maintenance.js';
 import { writeSceneMusicSongEndBits } from '../audio/scene-music.js';
@@ -50,6 +51,7 @@ export function cleanupNetstormStateWorld(app, reason, { saveFort, saveBattle } 
         assertion: (line) => { throw new Error(`원문 State 중복 모드 진단: ${line}`); },
         cancelInitialCursor: () => cancelClientCursorForState({ gameplayGlobals: () => gameplay, getRenderer: () => app._clientRenderer }, storage),
         refreshSp: () => app._refreshCampaignStormPower(), selectCursor: (number) => { app._campaignCursor = number; app._applyCursor(); },
+        leaveMetamap: () => invokeHostExtension(app.platform?.extensions, 'state.leaveMetamap', () => { throw new Error('전체 State 정리의 선택된 실제 외부 장치 누락'); }, app),
         killGumps: () => gump.lifetime().killExceptType(() => 11),
         cleanupGumps: () => {
             app._gameMenuButton?.destroy(); app._gameMenuButton = null;

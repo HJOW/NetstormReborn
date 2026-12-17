@@ -8,6 +8,7 @@ import {refreshClientMetaParticipantCore} from './client-meta-participant-core.j
 import {acquireClientMetaIslandRig} from './client-meta-island-rig.js';
 import {buildClientMetaParticipantImage} from './session-meta-participant-image.js';
 import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
+import {leaveClientMetaDisplay} from './client-meta-leave.js'; // 현재 Session의 실제 메타 객체를 반납한다.
 import {constructClientMetaParticipant} from './client-meta-participant-create.js';
 import {receiveClientMetaParticipantAdd} from './client-meta-participant-add.js'; // 현재 Client의 20h 수신 본문을 연결한다.
 import {ClientMetaParticipantGumps} from '../editor/client-meta-participant-gumps.js'; // 참가자 이름표는 같은 실제 Gump 장치가 소유한다.
@@ -107,6 +108,8 @@ export class NetstormNetworkClient {
     removeNativePacketMessage(kind,player,value) { this.#live();const messages=this.#app._campaignProduction?.ui?.warnings();if(!messages)throw new Error('활동 안내 제거의 실제 현재 UI 미연결');return messages.remove(kind|0,player|0,value|0); }
     // 같은 앱 객체가 재초기화돼도 이전 Client 물리로 새 요청을 실행하지 않는다.
     #live() { if(this.#disposed||this.#app._clientConnections!==this.#context.connections||this.#app._clientLocal!==this.#context.local||this.#app._clientChallenge!==this.#context.challenge)throw new Error('반납/교체한 자연 Client 네트워크'); }
+    // 현재 Client의 메타 표시와 Session 객체를 원문 순서로 반납한다.
+    leaveMetaDisplay() { this.#live();return leaveClientMetaDisplay(this.#app,this.#client); }
     // 실제 현재 장기 조회 묶음이다. UI/전투 부모는 여기서 같은 Player/Core/표만 빌린다.
     client() { this.#live();return this.#client; }
     // 같은 Client 시계의 현재 { wall, number }를 빌린다. 연결 감시의 프레임 벽시각/번호 조회에 사용한다. (2026-12-09 WB04-E1874)
