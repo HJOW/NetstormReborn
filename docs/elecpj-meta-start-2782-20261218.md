@@ -14,6 +14,6 @@
 
 ## 남은 일 (EL-9-29·30)
 
-1. **7c 수신기(`ReceiveClientMetaGameLogin`)**: cpppj `ClientCampaignTransport.cpp` 244~266행. 방장이 참가자의 7c를 검증해 연결을 배정(`DisconnectNative`·`AssignNative`)하고 응답하며, 응답 1이면 `NotifyClientMetaMaster`한다. Electron에는 송신(`client-meta-game-login.js`)만 있다.
+1. **7c 수신기(`ReceiveClientMetaGameLogin`) — E2785에 이식함**: `client-meta-game-login-receive.js`가 방장의 참가자 검증·응답(1/2)·연결 배정을 cpppj 순서대로 수행하고 메타 연결표에 등록한다(단위 시험 3건). 같은 PC에서는 접속이 성립하지 않아 실제 두 앱 관측은 못 했다.
 2. **1ah/1bh 시작 수신기와 `dispatchNativeBattleStart`**: cpppj `InstallClientStateBattleStartReceivers`와 `UberGump::DispatchNativeBattleStart`·`RunNativeBattleState`. Electron에는 1bh 본문(`receiveClientBattleStartPeer`)과 State7 앞단만 있고 제품 UI 부모가 없다.
 3. **같은 PC 시험의 한계**: 참가자는 방장에게 `자기 gameServerPort`로 접속하므로(`connectMasterSteps`) 두 앱이 같은 포트를 써야 하지만 같은 PC에서는 두 번째 앱이 포트를 열 수 없다(원본도 같은 한계). 실제 시작 인계는 두 대의 PC(예외 호스트 VM)에서 확인해야 한다.
