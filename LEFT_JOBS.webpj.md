@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-17 E2697 — 웹 Node22 정기 전체 회귀 완료.** 고정 소스 `33ae2cfd8`, 격리 사용자 자료에서 7,409/7,409 통과, 실패·취소·skip·todo 0 및 종료0. 실제 메타 장면과 사용자 수동 확인은 별도로 남는다. [근거](docs/webpj-node22-regression-2697-20261217.md).
+
 **2026-12-17 E2693 — 메타 이식 대응표 갱신.** 기존 CPP 대조와 Client 결선 네 행을 todo→partial로 반영하고 관련 메모를 현재 구현과 일치시켰다. 228행 집계는 port120·adapt30·partial32·todo33·skip12·제외1. Node26·22 대응표 검사 통과, 실제 메타 장면과 TCP 종단은 남는다. [근거](docs/elecpj-meta-port-map-2693-20261217.md).
 
 **2026-12-17 E2690 — Electron 정기 전체 회귀 완료.** 고정 소스 `3ebcda193`, 격리 사용자 자료에서 3,821/3,821 통과, 실패·취소·skip·todo 0 및 종료0. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. [근거](docs/elecpj-electron-regression-2690-20261217.md).
@@ -520,7 +522,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
 | 웹 Node26 E2688 정기, v26.13.0 | 7,409/7,409 | 185,611.6863ms·실패/취소/skip/todo0·종료0. `extracted/e2688-web26-full.log`·사용자 자료 격리, 소스 `4f4ea1a1a` 고정. 비회귀 작업 2/4(E2682·E2693). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2672 정기, v22.23.5 | 7,407/7,407 | 205,161.179ms·실패/취소/skip/todo0·종료0. `extracted/e2672-web22-full.log`·사용자 자료 격리, 소스 `c951e92f9` 고정. 비회귀 작업 8/8(E2647·E2668·E2679·E2674·E2686·E2687·E2682·E2693), 정기 회귀 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2697 정기, v22.23.5 | 7,409/7,409 | 240,217.8661ms·실패/취소/skip/todo0·종료0. `extracted/e2697-web22-full.log`·사용자 자료 격리, 소스 `33ae2cfd8` 고정. 비회귀 작업 0/8. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
