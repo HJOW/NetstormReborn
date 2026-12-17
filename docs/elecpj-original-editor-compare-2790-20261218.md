@@ -16,3 +16,7 @@ AGENTS.md의 예외 호스트(HJOW-Athlon)에서 `analyzeManager`의 `start_sess
 - **원본은 저장본을 다시 열면 주문이 사라진다**(화면에서 확인, 간헐천은 남음). `originals/d/Lg.english`의 "주문 형태로 두고 편집을 끝내고 돌아오면 주문이 사라진다" 서술과 같다. Electron은 다시 열어도 주문이 남는다(E2142).
 - 원인 가설(미확정): cpppj와 Electron의 편집 진입(`UberEditor.inc` 71행·`native-fort-state.js`)은 Fort를 불러오기 **전에** `FortKeepGenus=0xffffffff`·`FullDeck=1`을 쓰므로 로더의 삭제 분기(`fort && !fullDeck`)를 건너뛴다. 원본은 불러오는 동안 기본 값(`fullDeck=0`, 유지 마스크 `0x40480002`, 주문 `flags2=0x100`은 제외)으로 삭제 분기를 평가한 뒤 편집 값을 쓰는 것으로 보인다. cpppj가 디컴파일 순서를 그대로 옮겼다면 cpppj도 같은 차이를 갖는다.
 - 후속: LEFT_JOBS.webpj.md `EL-8-06`(원본이 불러올 때 지우는 TYPE 범위를 원본에서 몇 가지 더 관측해 확정한 뒤 로드 순서 수정), 공통 사항은 LEFT_JOBS.md에 기록했다.
+
+## 후속 관측 시도 (EL-8-06)
+
+같은 편집기에서 건물·유닛 아이콘 몇 개를 더 놓아 보려 했으나 모두 "Energy not satisfied"(발전기·다리 에너지 필요)로 놓이지 않았다. 건물류를 재열기 대조하려면 먼저 에너지원을 만드는 시나리오가 필요하다. 이번 대조에서 확인된 것은 간헐천(남음)과 회복 주문(사라짐)뿐이다.
