@@ -42,6 +42,26 @@ public sealed class HostMissionTransitionTests
             || entry.Contains("type=141 ") || entry.Contains("type=146 "));
     }
 
+    /// <summary>실제 출하 요새의 다이스가 미션 최초 적재에서 배치되고 같은 위치에 제단을 만든다.</summary>
+    [Fact]
+    public void BreakingThroughFortLoadsDaisAndAltarBeforeMissionStarts()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["breakingthrough", "Player", null])!;
+        Assert.DoesNotContain(session.FortPopSkips, entry => entry.Contains("type=165 "));
+        int dais = Assert.Single(Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => session.Pool.Slot(sid)[10] == session.GameAux.DaisTypeBox.Value &&
+                (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0));
+        var regular = (RawDaisRegular)typeof(HostSession).GetField("_daisRegular", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        int altar = regular.FindAltarAt(dais);
+        Assert.NotEqual(0, altar);
+        Assert.Equal(session.Pool.Slot(dais)[34], session.Pool.Slot(altar)[34]);
+        Assert.NotNull(session.PlayerProcesses.FindEvent(altar, 21));
+        Assert.Equal(0u, session.PostPopDepth);
+    }
+
     /// <summary>실제 직접 미션 적재가 기존 파생 몸체를 사용하고 등록한 자식도 가상 삭제로 반납한다.</summary>
     [Fact]
     public void DissolvedAllianceFortPlacesAllFiftyPreviouslySkippedAssets()

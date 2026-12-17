@@ -972,6 +972,9 @@ public sealed partial class ClientHostGame : Game
             // NativeLoaded는 변경하지 않으며 실패 시 기존 catch가 프로세스·장치·대여를 순서대로 회수한다.
             pendingRuntime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, pendingBurning!, _missionAudio!, _mainMenu!, productionUi, _nativeChatWindows ?? throw new InvalidOperationException("미션 채팅의 실제 공장 없음"), rootFactories);
             pendingSurface = null;
+            // 저장된 다이스·제단과 내용물이 최초 적재에서도 같은 실제 후처리를 쓰도록 월드 적재 전에 의식 장치를 연결한다.
+            // 근거: cpppj RawCampaignSession::Load의 ConnectMotion/ConnectRitual 뒤 runtime->Load 순서다.
+            BindNativeDaisSessionEntryPoints(session, _missionAudio ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 장기 음향 미설치"), _menuInput ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 메뉴 입력 미설치"), worldDefinitions);
             // 적재 중 내용물 통지는 pin 없이 진행한다. 본체 설치 뒤 Runtime이 pin을 넘겨받는다.
             // 근거: 세션 `WorldLoadBypassesContentPin`(H-3a2).
             session.WorldLoadBypassesContentPin = true;
@@ -997,8 +1000,6 @@ public sealed partial class ClientHostGame : Game
             // WP-2 제품 Root의 전체 Path/Start/Motion 설치. R6-G4에서 Dude 대피 결선으로 실제 정지/도착·음향·밀어내기를 함께 잇는다.
             // 입력·포획 갈고리는 명시 거부하며 미션 진입·대기 덤프에는 닿지 않는다.
             // 근거: cpppj RawCampaignSession.cpp 3806~3807행의 anchorState와 3929행의 motion 조립이다.
-            // R6-G2: Dais·룬 진입점을 실제 Game 장치에 잇고 의식 수명을 연결한다. 원문 ConnectRitual() 위치(3939행, motion 조립 직후)에 대응한다.
-            BindNativeDaisSessionEntryPoints(session, _missionAudio ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 장기 음향 미설치"), _menuInput ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 메뉴 입력 미설치"), worldDefinitions);
             // R6-G4: 주변 Dude 대피의 실제 속도·정지/도착·음향·밀어내기를 같은 로컬 경로에 잇는다. 일반 전투 Motion 모듈과 같은 결선이다.
             // 근거: cpppj CampaignClientServices.cpp 317행의 motion path stepSound와 RawCampaignSession.cpp 3939행 ConnectRitual 전 motion 조립이다.
             session.BuildDudeNoticeWorldDevices(worldDefinitions);
