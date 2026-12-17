@@ -481,3 +481,10 @@ test('메타 Runtime의 기본 NSInfo 갱신은 같은 현재 HUD를 사용한�
 
 // 실제 메타 전송도 같은 26h 수신과 송신 관측을 장기 등록표에 설치한다.
 test('메타 Runtime은 26h 실제 배치 수신기를 설치한다',async t=>{const s=scene(t);try{const runtime=await s.owner.ensureMeta(s.ui),entry=runtime.dispatch.snapshotReceiver(0x26);assert.equal(entry.nativeEntry,0x004b45a0);assert.equal(typeof runtime.dispatch.registration(0x26).packetObserver,'function');const packet=Uint8Array.of(1,0x26,9,0,0,0,0,80,60);entry.invoke(0,null,packet);assert.equal(s.owner.client().challengeGlobals().geometryMode,0);}finally{await s.finish();}});
+
+// 현재 Player가 알려졌을 때만 준비 전 Form 호스트를 거부하고 존 기록을 건드리지 않는다.
+test('메타 장면은 Form 호스트가 없는 World에서 부분 생성 전에 거부한다',async t=>{
+ const s=scene(t),{app,owner}=s,client=owner.client();let old;
+ try{const cs=client.challengeGlobals();cs.prepare(()=>{});old=app._surfaceStorage.ownerMode.challenge;app._surfaceStorage.ownerMode.challenge=true;client.gameplayGlobals().player.battleOwner=1;const local=client.localStateGlobals(),zones=local.metaZones().records,v=new DataView(zones.buffer,zones.byteOffset,zones.byteLength);v.setUint32(144,1,true);v.setUint32(288,2,true);v.setUint32(292,4,true);v.setUint32(296,17,true);client.nsInfoGlobals().zone=1;local.metaRefresh().value=1;client.gameplayGlobals().player.playerKnown=0;assert.doesNotThrow(()=>owner.buildMetaScene());client.gameplayGlobals().player.playerKnown=1;assert.throws(()=>owner.buildMetaScene(),/Form 호스트 미연결/u);assert.equal(v.getUint32(288+0x4c,true),0);assert.equal(local.metaRefresh().value,1);
+ }finally{if(old!==undefined)app._surfaceStorage.ownerMode.challenge=old;await s.finish();}
+});

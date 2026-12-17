@@ -9,6 +9,8 @@ export function buildClientMetaScene(app,client,gumps){
  // 각 선택된 효과 전에 같은 Client와 실제 현재 표면·World를 확인한다.
  const storage=()=>{client.gameplayGlobals();if(!held||app._surfaceStorage!==held||app._campaignWorld!==world)throw new Error('메타 장면의 현재 Client/World 교체');return held;};
  const session=()=>{storage();const value=game.requireSession();if(world?.session()!==value)throw new Error('메타 장면의 같은 Session 미연결');return value;};
+ // 표시 대상이 있을 때 객체 Form 생성과 삭제는 같은 현재 Session 호스트를 사용해야 한다.
+ if(display.playerKnown&&root.formHost()!==session().gumpFormHost())throw new Error('메타 장면의 현재 Gump Form 호스트 미연결');
  const destroy=(sid,flags)=>{const current=session(),pin=game.pinCurrentRuntime(current);try{return current.world().destroy(sid,flags);}finally{pin.release();}};
  const d={...hooks,destroy,denominator:value=>game.camera().selectDenominator(value,app._clientKencloud.worldRedraw())};
  const g={display,zones:local.metaZones().records,get zone(){return ns.zone>>>0;},target:game.camera().target(),get geometryMode(){return challenge.geometryMode;},get glyphType(){return challenge.zoneGlyphType;},get black(){return colors.basic[0];},get white(){return colors.basic[7];},get green(){return colors.basic[2];},get pending(){return local.metaPending().value;},set pending(value){local.metaPending().value=value;}};
