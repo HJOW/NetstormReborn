@@ -9,6 +9,7 @@ import {acquireClientMetaIslandRig} from './client-meta-island-rig.js';
 import {buildClientMetaParticipantImage} from './session-meta-participant-image.js';
 import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
 import {drawClientMetaSprite} from './client-meta-sprite-draw.js'; // 현재 World의 원문 Sprite 출력이다.
+import {pollClientMetaDisplay} from './client-meta-poll.js'; // 현재 Client의 주기 표시를 같은 화면에 연결한다.
 import {buildClientMetaScene} from './client-meta-scene.js'; // 현재 Client의 존 장면을 같은 수명으로 실행한다.
 import {ClientMetaSceneGumps} from '../editor/client-meta-scene-gumps.js'; // 실제 존 텍스트 소유자다.
 import {leaveClientMetaDisplay} from './client-meta-leave.js'; // 현재 Session의 실제 메타 객체를 반납한다.
@@ -125,6 +126,8 @@ export class NetstormNetworkClient {
     // 현재 World의 존 이름표를 반납하고 다음 세대와 섞지 않는다.
     #retireMetaScene() { if(this.#metaBuilding)throw new Error('메타 장면 실행 중 반납 금지');if(!this.#metaScene)return;this.#metaScene.gumps.dispose();this.#metaScene.release();this.#metaScene=null; }
     // 실제 Client·World·메뉴가 준비된 경우에만 같은 존 장면을 재구축한다.
+    // 현재 메타 World의 원문 주기 표시를 실행한다.
+    pollMetaDisplay() { this.#live();if(this.#devicesShutdown)throw new Error('메타 Poll의 World 반납 준비 완료');if(this.#metaBuilding)throw new Error('메타 장면 실행 중 Poll 금지');this.#metaBuilding=true;try{return pollClientMetaDisplay(this.#app,this.#client);}finally{this.#metaBuilding=false;} }
     buildMetaScene() {
         this.#live();if(this.#devicesShutdown)throw new Error('메타 장면의 World 반납 준비 완료');if(this.#metaBuilding)throw new Error('메타 장면 중첩 실행 금지');const app=this.#app,world=app._campaignWorld,ui=app._campaignProduction?.ui;if(!world||!ui||!app._clientGump||!app._resources?.fonts)throw new Error('메타 장면의 현재 World/UI 미준비');
         if(this.#metaScene&&(this.#metaScene.world!==world||this.#metaScene.ui!==ui))throw new Error('이전 메타 장면을 반납하지 않은 World/UI 교체');
@@ -320,7 +323,7 @@ export class NetstormNetworkClient {
     }
     // 현재 UI/87BYTE 옵션과 실제 보호 포트가 준비된 뒤 같은 메타 Source를 한 번만 공개한다.
     ensureMeta(ui) {
-        this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options,refreshInfo:ui?.refreshInfo??(()=>refreshClientNsInfo(this.#app))}; // 별도 제공자가 없으면 같은 Client의 실제 HUD를 사용한다.
+        this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options,refreshInfo:ui?.refreshInfo??(()=>refreshClientNsInfo(this.#app)),metaFirst:ui?.metaFirst??(()=>this.pollMetaDisplay()),metaSecond:ui?.metaSecond??(()=>this.buildMetaScene()),metaThird:ui?.metaThird??(()=>refreshClientNsInfo(this.#app))}; // 별도 제공자가 없으면 같은 Client의 실제 HUD를 사용한다.
         this.#opening=(async()=>{const channel=await this.ensureChannel();this.#live();loadClientRootServerList(this.#client,this.#host);const runtime=new MetaConnectionRuntime(this.#client,channel,this.#host,this.#ui);this.#runtime=runtime;this.#context.connections.packetSources().publishMeta(runtime);return runtime;})();const pending=this.#opening;pending.then(()=>{if(this.#opening===pending)this.#opening=null;},()=>{if(this.#opening===pending)this.#opening=null;});return pending;
     }
     // 실제 현재 메타 소유자가 없으면 생성하거나 송신 성공을 합성하지 않는다.
