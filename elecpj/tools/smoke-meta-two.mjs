@@ -117,6 +117,11 @@ try {
     await peer.page.mouse.click(peerRing.x + 80, peerRing.y + 5, { delay: 80 }); await peer.page.waitForTimeout(8000); await observe(peer, 'peer-join'); await observe(host, 'host-sees-peer');
     // 상대가 참가한 뒤에는 두 창의 전투 옵션이 같다.
     report.optionsJoined = [await options(host), await options(peer)];
+    // 정렬 메뉴(Sort By)에서 첫 항목(바뀐 옵션만 보기)을 골라 패널이 다시 만들어지는지 확인한다.
+    await host.page.mouse.click(115, 422, { delay: 120 }); await host.page.waitForTimeout(1500); await host.page.screenshot({ path: path.join(output, 'Host-sort-menu.png') });
+    const sort = await host.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token); return { count: node.itemCount, x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[0] + node.heights[0] / 2) * rect.height / game._layout.logicalHeight }; } return null; });
+    report.sortMenu = sort; assert.ok(sort, '정렬 메뉴');
+    await host.page.mouse.click(sort.x, sort.y, { delay: 80 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-sorted.png') });
     // 참가자 목록 이름의 왼쪽 클릭은 그 섬으로 중심 이동, 오른쪽 클릭은 참가자 메뉴이다.
     await host.page.mouse.click(78, 45, { delay: 120 }); await host.page.waitForTimeout(1500); await host.page.screenshot({ path: path.join(output, 'Host-roster-left.png') });
     await host.page.mouse.click(78, 86, { button: 'right', delay: 120 }); await host.page.waitForTimeout(1500); report.rosterMenu = await host.page.evaluate(() => { const root = window.netstorm._clientGump, menus = []; for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (node?.items && (node.flags & 1)) menus.push(node.itemCount); } return menus; }); await host.page.screenshot({ path: path.join(output, 'Host-roster-right.png') }); await host.page.keyboard.press('Escape'); await host.page.waitForTimeout(800);
@@ -142,5 +147,5 @@ try {
 finally {
     for (const app of report.apps) { if (app.electron) { const process = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; } delete app.electron; delete app.page; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
-    console.log(JSON.stringify({ rosterMenu: report.rosterMenu, optionMenu: report.optionMenu, excludeMenu: report.excludeMenu, failure: report.failure ?? null, ringMenu: report.ringMenu, descriptions: report.descriptions, rings: [report.hostRing, report.peerRing], exits: report.apps.map(app => app.exitCode), errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 300))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}`) }, null, 2));
+    console.log(JSON.stringify({ sortMenu: report.sortMenu, rosterMenu: report.rosterMenu, optionMenu: report.optionMenu, excludeMenu: report.excludeMenu, failure: report.failure ?? null, ringMenu: report.ringMenu, descriptions: report.descriptions, rings: [report.hostRing, report.peerRing], exits: report.apps.map(app => app.exitCode), errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 300))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}`) }, null, 2));
 }

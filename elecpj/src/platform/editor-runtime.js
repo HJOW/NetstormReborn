@@ -125,6 +125,8 @@ export function createEditorExtensions(host) {
             if (name === 'setallbridge') { app._clientInputQueue.pushCommand(SET_ALL_BRIDGE, 0, Number(command.argument) | 0); return true; }
             if (name === 'setowner') { app._clientInputQueue.pushCommand(SET_OBJECT_OWNER_COMMAND, 0, Number(command.argument) | 0); return true; }
             if (META_TELL_NAMES.has(name) && app._surfaceStorage?.ownerMode.challenge) { const value = Number.parseInt(String(command.argument ?? '').trim(), 10) | 0; app._clientInputQueue.pushCommand(gameMenuScriptCode(name), value, value); return true; }
+            // RequestMenu·RefreshPlayers는 입력 큐의 문자열 토큰 대신 같은 인자를 바로 현재 메타 owner에 넘긴다(cpppj 011c/011e, 2026-12-18 E2780).
+            if ((name === 'requestmenu' || name === 'refreshplayers') && app._surfaceStorage?.ownerMode.challenge) { const network = app.platform.extensions.invoke('network.client', () => { throw new Error('메타 대화 명령의 현재 Client 미준비'); }, app); if (name === 'requestmenu') network.requestMetaMenu(String(command.argument ?? '')); else network.refreshMetaPlayers(); return true; }
             if (name !== 'readfort') return false;
             if(catalog['editor.readMode']?.()===0)state(app).state.queueMultiplayerRead(String(command.argument??''));else state(app).state.request(String(command.argument??'')); return true;
         },
