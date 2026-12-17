@@ -33,6 +33,8 @@ public sealed class ClientHostGameAiSessionEntryGameTests
         byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; temp.Seed("d/" + fortName + ".fort", fort);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
         startup.Configuration.SetInt("tracelevel", 29);
+        // 다른 실행과 고정 포트를 공유하지 않되 실제 TCP 리스너는 그대로 연다.
+        startup.Configuration.SetInt("gameServerPort", 0);
         using var diagnostics = new MemoryStream();
         var input = new InputQueue(); var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
         game.NativeOptions.Trace.Log.Stream = diagnostics;
@@ -94,7 +96,34 @@ public sealed class ClientHostGameAiSessionEntryGameTests
         Init("PrepareNativeFrameInput");
         HostSession battle = gameplay.RequireSession();
         Assert.True(battle.NativeLoaded);
+        Assert.True(battle.CampaignTransport.Transport.SharedNetwork().Tcp.IsListening());
+        Assert.NotEqual(0u, battle.CampaignTransport.Transport.SharedNetwork().Tcp.ListeningPort());
         return (temp, game, battle);
+    }
+
+    /// <summary>기본 TCP 포트가 점유된 상태에서도 검사 세션은 별도의 실제 리스너를 연다.</summary>
+    [Fact]
+    public void BattleFixtureUsesAnotherPortWhenDefaultIsOccupied()
+    {
+        using var blocker = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        try
+        {
+            blocker.Bind(new IPEndPoint(IPAddress.Any, 6799));
+            blocker.Listen(1);
+        }
+        catch (SocketException error) when (error.SocketErrorCode == SocketError.AddressAlreadyInUse)
+        {
+            // 이미 다른 소켓이 기본 포트를 차지한 경우도 같은 충돌 조건이다.
+        }
+        var prepared = PrepareGeneralBattleSession();
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            var tcp = prepared.Battle.CampaignTransport.Transport.SharedNetwork().Tcp;
+            Assert.True(tcp.IsListening());
+            Assert.NotEqual(0u, tcp.ListeningPort());
+            Assert.NotEqual(6799u, tcp.ListeningPort());
+        }
     }
 
     /// <summary>정지 명령이 실제 현재 월드와 시계·음향의 깊이를 왕복한다.</summary>
