@@ -1,8 +1,8 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**현재(제품2.243·정기2.238 확정, 2.242 Client 재검사 필요) — R4 2/8·R5 3/5, R6 착수 단위 R6-G1~G5와 R6-G6a 체크(R6-G6b는 R4·R7 뒤로 연기), 아직 플레이 불가.** 2.243에서 제단·다이스 고유 삭제를 제품 분배에 연결해 포획 없는 임시 다이스/제단의 양쪽 삭제와 Player SID 정리를 확인했다. 24 Form 전체 희생·포획 사제 수명은 남았다([2.243](docs/dotnet-canon-2243-20261218.md)). 2.242는 소스 변경과 빌드 경합으로 Client 빌드가 실패해 재검사해야 한다. 패널 0픽셀·실제 최소2열([R6-G6b](#r6-flow))은 R4·R7 뒤다. L2는 0/34(2.152 재수집 기준), 정기 전체 회귀는 [5절](#regression-next)을 따른다.
+**현재(제품2.243·독립2.244·정기2.238 확정, 2.242 Client 재검사 중) — R4 2/8·R5 3/5, R6 착수 단위 R6-G1~G5와 R6-G6a 체크(R6-G6b는 R4·R7 뒤로 연기), 아직 플레이 불가.** 2.243에서 제단·다이스 고유 삭제를 제품 분배에 연결했고 2.244에서 24 Form 희생 완료의 두 판본 원본 96행을 독립 대조했다. 제품 자연 포획·희생과 룬 수명은 남았다([2.244](docs/dotnet-canon-2244-20261218.md)). 2.242는 소스 변경과 빌드 경합으로 Client 빌드가 실패해 깨끗한 산출물을 미리 빌드한 후 재검사 중이다. 패널 0픽셀·실제 최소2열([R6-G6b](#r6-flow))은 R4·R7 뒤다. L2는 0/34(2.152 재수집 기준), 정기 전체 회귀는 [5절](#regression-next)을 따른다.
 
-**다음 재개 지점.** 정기 **2.242**의 Client 전체를 깨끗한 별도 산출물에서 재검사해 [5절](#regression-next)에 확정한다. [자율 진행 순서](#autonomous-order) 2번 R6의 [2.243](docs/dotnet-canon-2243-20261218.md) 삭제 제품 분배에서 24 Form이 있는 원본 관측을 대조하고 사제 부착·해방과 적재 중 포획 내용물 통지, 실제 0x307·룬 수명을 확인한다. 실제 게임의 포획/희생·특정 적 공격·승리 시험은 캠페인 1-1~1-5와 스커미시의 아군 AI만 허용한다. 사용자 확인은 [목록](#user-needed)을 따른다.
+**다음 재개 지점.** 정기 **2.242**의 Client 전체는 깨끗한 별도 산출물 `extracted/dotnet-2242-client-retest`을 먼저 빌드하고 `--no-build`로 실행 중이다. 완료 통지와 TRX를 확인해 [5절](#regression-next)에 확정한다. [자율 진행 순서](#autonomous-order) 2번 R6의 [2.244](docs/dotnet-canon-2244-20261218.md) 독립 희생 대조 이후 제품 사제 부착·해방과 적재 중 포획 내용물 통지, 실제 0x307·룬 수명을 확인한다. 실제 게임의 포획/희생·특정 적 공격·승리 시험은 캠페인 1-1~1-5와 스커미시의 아군 AI만 허용한다. 사용자 확인은 [목록](#user-needed)을 따른다.
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 그때까지의 단위 연쇄는 [2.212·CP1472 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261217-through-2212-cp1472)(2026-12-17, 2.195~2.212)·[2.194·CP1471 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261216-through-2194-cp1471)(2026-12-16, DN 단위 변경 없음)·[2.194 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261215-through-2194)(2026-12-15 2차, 2.182~2.194)·[2.181 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261215-through-2181)(2026-12-15, 2.153~2.181)·[2.152 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261214-through-2152)(2026-12-14, 2.046~2.152)·[2.045 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261213-through-2045)(2.004~2.045·옛 0.1 현재 위치)·[2.003·CP1465 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261212-through-2003-cp1465)·[2.003 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261211-through-2003)(1.954~2.003)·[1.775 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775)(1.775 이전 상세 완료 이력)에 있고, 나머지(1.776~1.953 등)는 [old 문서 머리 색인](LEFT_JOBS.dotnetpj.old.md)에서 날짜/범위별로 찾는다. 이번 정리 판정은 [6절](#dotnet-archive-log)을 본다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`·`docs/dotnet-canon-2NNN-*.md`다(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md)). cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹·Electron은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -219,8 +219,9 @@
 | 제단 삭제 전처리 독립 이식(2.237) | 두 판본 원본 96행의 다이스·룬·공통 부모 요청과 현재 TYPE/부분 실패, Core 17/17 | 제품 분배는 2.243, 포획 내용물 삭제 검증은 남음 |
 | 다이스 Player 삭제 후처리 독립 이식(2.239) | 패치 원본 24행의 SID 쌍과 현재 owner/base 재조회·부분 실패, Core 17/17 | 제품 분배는 2.243, CD 후처리 계약은 별도 |
 | 제단 24 Form 순회 독립 이식(2.240) | 실제 Kernel의 일반·공유 24 선택, 링크·현재 TYPE 변경과 진단, Core 16/16 | 기존 희생 완료 결선은 2.243, 전체 희생 대조는 남음 |
-| 다이스 삭제 전처리 독립 이식(2.241) | 두 판본 빈 Form 원본 192행·실제 검색/Host, extra 단일 관문과 부분 실패, Core 20/20 | 제품 분배는 2.243, 24 Form 전체 희생 대조는 남음 |
-| 제단·다이스 제품 삭제 분배(2.243) | 같은 Runtime pin·Damageable·Player/의식 결선, 1-1 빈 내용물의 양쪽 삭제·SID 정리, Core 25/25·Client 65/65 | 24 Form 전체 희생·포획 내용물 자연 수명과 적재 경로 |
+| 다이스 삭제 전처리 독립 이식(2.241) | 두 판본 빈 Form 원본 192행·실제 검색/Host, extra 단일 관문과 부분 실패, Core 20/20 | 제품 분배는 2.243, 24 Form 원본 대조는 2.244 |
+| 제단·다이스 제품 삭제 분배(2.243) | 같은 Runtime pin·Damageable·Player/의식 결선, 1-1 빈 내용물의 양쪽 삭제·SID 정리, Core 25/25·Client 65/65 | 24 Form 원본 대조는 2.244, 제품 포획 내용물 자연 수명과 적재는 남음 |
+| 제단 24 Form 희생 완료 원본 대조(2.244) | 두 판본 원본 96행에서 실제 Host·의식 완료의 효과/슬롯/Player 대조, Core 20/20 | 제품 자연 포획·희생/해방, 0x307·룬 전체 수명 |
 
 2.225 최초 커밋의 fixture manifest 누락은 직후 보완하고 집중 6/6을 재검사했다. 정기 2.226 최초 Core에서 이전 manifest 누락 1건이 나와 등록 후 Core 전체를 다시 검사해 확정했다([2.226](docs/dotnet-canon-2226-20261218.md)).
 | 덱 외관 제보 DN-DECK-VISUAL-1(`045e96249`, 단위 번호 없음) | 메뉴 미션 경로의 전체 HUD 첫 도킹(HUD 모드3) 복원, 덱 영역 cpppj 캡처와 차이0 | [DN-DECK-VISUAL-2·3](#dn-deck-visual) |
