@@ -158,6 +158,8 @@ public sealed class RawDaisRegular
             if (_pool.Slot(current)[10] == type) return current;
         return 0;
     }
+    /// <summary>같은 현재 룬 조회 장치로 다이스 위치의 제단을 찾는다.</summary>
+    public int FindAltarAt(int sid) => _rune.AltarAt(checked((ushort)sid));
     /// <summary>실제 Regular 분배의 반환 지연을 원본 float 비트대로 유지한다. Rune304/Dais305·306·307 및 기존 fallback의 전체 분배다.</summary>
     public float Handle(int sid, uint @event, uint count, float payload)
     {

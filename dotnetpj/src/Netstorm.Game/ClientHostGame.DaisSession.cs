@@ -25,6 +25,9 @@ public sealed partial class ClientHostGame
         ArgumentNullException.ThrowIfNull(definitions);
         // Dais 위치 음향은 같은 장기 음향의 위치 재생에 잇는다. 근거: cpppj 3772행 hooks playAt 조립.
         session.BindDaisSoundAt((x, y, name, loop) => audio.PlayEffectAt(x, y, name, loop));
+        // 제단 사제 해방의 여섯 전역 음향 인자를 같은 실제 재생기에 전달한다.
+        session.BindAltarGlobalSound((name, loop, volume, pan, priority, limit) =>
+            { _ = audio.PlayAmbient(name, loop, unchecked((int)volume), unchecked((int)pan), priority, unchecked((int)limit)); });
         // Dais 희생 종료 음성은 같은 실제 입력 명령 큐에 cue를 넣는다. 근거: cpppj Ritual.inc 126행 dais stopVoice와 452fe0 입력 명령 큐다.
         session.BindDaisStopVoice((cue, first, second) => _driver.Input.PushCommand(cue, unchecked((int)first), unchecked((int)second)));
         // Dais 희생 안내는 같은 실제 Tell 소비자에 Stormpower/AltarUpgrade 키로 잇는다. 근거: cpppj Ritual.inc 130~132행 dais chat과 원본 4cf960 Tell wrapper.

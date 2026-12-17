@@ -1399,6 +1399,13 @@ public sealed class HostMissionTransitionTests
         Assert.True(follow.Shared());
         Assert.Equal(.08f, follow.Payload());
         Assert.Equal(0u, session.PostPopDepth);
+        // 포획을 만들지 않고 실제 제품 제단 해방 부모의 빈 내용물·공간 복귀를 검사한다.
+        Assert.Equal(altar, daisRegular.FindAltarAt(dais));
+        Assert.Equal(0, session.PriestWorld.Carrier.FindContained(dais, 0, session.GameAux.PriestTypeBox.Value, 0, false));
+        typeof(HostSession).GetMethod("ReleaseAltarPriest", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(session, [altar]);
+        Assert.Equal(session.WorldFrames[164].Run((byte)'P').First, BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(altar)[36..]));
+        Assert.Equal(dais, daisRegular.FindDaisAt(altar));
+        Assert.Equal(0u, session.PostPopDepth);
     }
 
 }
