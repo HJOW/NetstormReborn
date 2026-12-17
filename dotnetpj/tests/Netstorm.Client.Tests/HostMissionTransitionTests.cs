@@ -1046,4 +1046,33 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(5u, BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(free)[42..]));
     }
 
+    /// <summary>제품 미션 세션의 동맹·커서·간헐천·다리 사건·Kernel 장치가 실제 본체로 설치된다.</summary>
+    /// <remarks>2026-12-17 2.217에서 R6 나머지 조각의 미션 제품 장치 결선용으로 추가했다. 공개 본체와 Kernel 등록을 확인하고 동맹 0x6f 협상 수신을 실제 본문으로 통과시킨다.</remarks>
+    [Fact]
+    public void ProductMissionWorldDevicesAreInstalled()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        // 동맹·커서·간헐천·Kernel 장치가 모두 실제 제품 세션에 준비됐다.
+        Assert.NotNull(session.WorldCursorMana);
+        Assert.NotNull(session.WorldCursorRange);
+        Assert.NotNull(session.WorldLocalGeyser);
+        Assert.True(session.NativeKernelRegistered);
+        // 0x6f 동맹 요청은 상대가 로컬이 아니고 boss=false라 조기 복귀하지만 실제 동맹 본체를 거쳐야 한다.
+        session.Gameplay.Authority.Boss = false;
+        byte[] alliance = [1, 0x6f, 6, 0, 2, 2];
+        session.ReceiveFixedCarrierPacket(0x0048f7f0, 0, alliance);
+        // 다리 사건 장치는 중복 설치가 거부되어 이미 제품 세션에 설치됐음을 확인한다.
+        Assert.Throws<InvalidOperationException>(() => session.BuildBridgeEventWorldDevices());
+    }
+
 }

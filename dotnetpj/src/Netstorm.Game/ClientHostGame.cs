@@ -1050,6 +1050,23 @@ public sealed partial class ClientHostGame : Game
             // R6 나머지 조각: 운반물 투하(0x50) 요청·수신 본체를 실제 입력·선택·회피 장치에 잇는다.
             // 근거: cpppj RawCampaignSession.cpp ConnectCarrierDrop와 RawCampaignCarrierDrop 부모 결선이다. (2026-12-17 2.215)
             session.BuildCarrierDropWorldDevices(NativeCarrierDropPresentation(session));
+            // R6 나머지 조각: 동맹·커서(마나·사정거리)·로컬/월드 간헐천·다리 사건·Kernel을 실제 제품 미션 세션에 잇는다.
+            // 근거: cpppj RawCampaignSession.cpp ConnectCarrierDrop 앞 동맹/커서/간헐천 설치와 ConnectBuilding·최종 Regular 위치다. (2026-12-17 2.217)
+            HostWarningMessages missionWarnings = _nativeWarnings ?? throw new InvalidOperationException("미션 동맹 상태의 실제 메시지 UI 미설치");
+            session.InstallNativeAllianceDevices(
+                _chatWindowGlobals.Ignored.Contains, ShowNativeConstructionTell,
+                packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
+                (kind, owner, target) => missionWarnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)target)));
+            session.BuildCursorManaWorldDevices();
+            session.BuildCursorRangeWorldDevices((color, text) => WriteNativeDiagnosticLog(unchecked((int)color), text));
+            session.BuildLocalGeyserWorldDevices(_surfaceGlobals.Construction, ReadNativeGeyserConfig, _surfaceGlobals.WallSeconds);
+            session.BuildWorldGeyserWorldDevices(new()
+            {
+                ConfigInt = ReadNativeGeyserConfig, WallSeconds = _surfaceGlobals.WallSeconds,
+                Demo = () => CurrentMissionGuide?.Gate.Demo ?? 0, Log = text => WriteNativeDiagnosticLog(0x1d, text),
+            });
+            session.BuildBridgeEventWorldDevices();
+            session.BuildKernelWorldDevices(WriteNativeDiagnosticLog);
         // R5-1 미션 카메라 장치 조립. 실제 화면 이동·dirty·다시 그리기를 제품 장치에 잇는다. 배경 시차·투영은 R6·DI-4 범위에서 잇는다.
         // 근거: cpppj UberGumpCamera.cpp의 CommitCameraNow·ApplyCameraFrame 결선이다. 시작 덤프에는 닿지 않는다.
         BindMissionCameraDevices(session);

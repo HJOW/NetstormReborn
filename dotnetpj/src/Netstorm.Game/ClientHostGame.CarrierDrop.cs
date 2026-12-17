@@ -42,14 +42,10 @@ public sealed partial class ClientHostGame
         session.BuildConstructionCommandWorldDevices();
         // 같은 실제 건설 확정 뒤 로컬 간헐천을 준비하며 생성은 Login/미션의 원래 호출 위치까지 미룬다.
         // 두 실제 생성 부모가 같은 현재 설정 조회를 사용한다. 구성 시 조회하지 않는다.
-        int ReadGeyserConfig(string key, int fallback)
-        {
-            (_startup ?? throw new InvalidOperationException("간헐천 설정의 실제 Startup 미설치")).Configuration.ReadInt(key, ref fallback); return fallback;
-        }
-        session.BuildLocalGeyserWorldDevices(replayOwner, ReadGeyserConfig, _surfaceGlobals.WallSeconds);
+        session.BuildLocalGeyserWorldDevices(replayOwner, ReadNativeGeyserConfig, _surfaceGlobals.WallSeconds);
         session.BuildWorldGeyserWorldDevices(new()
         {
-            ConfigInt = ReadGeyserConfig, WallSeconds = _surfaceGlobals.WallSeconds,
+            ConfigInt = ReadNativeGeyserConfig, WallSeconds = _surfaceGlobals.WallSeconds,
             Demo = () => CurrentMissionGuide?.Gate.Demo ?? 0, Log = text => WriteNativeDiagnosticLog(0x1d, text),
         });
         // 서버 주문은 실제 입력 큐에 넣고 선택은 같은 살아 있는 선택 객체로 보낸다.
@@ -71,5 +67,16 @@ public sealed partial class ClientHostGame
             Select = (sid, force, activate) => { _ = session.SelectViaActiveSelection(sid, force, activate); },
             Escape = (sid, distance, ev) => { _ = session.EscapeWorldCarrier(sid, distance, unchecked((uint)ev)); },
         };
+    }
+
+    /// <summary>현재 Game 설정에서 간헐천 기본값을 조회한다.</summary>
+    /// <param name="key">설정 키다.</param>
+    /// <param name="fallback">설정이 없을 때 쓸 기본값이다.</param>
+    /// <returns>현재 설정의 정수값이다.</returns>
+    /// <remarks>2026-12-17 2.217에서 Editor·일반 전투 모듈과 미션 제품 세션의 간헐천 장치가 같은 설정 조회를 쓰도록 분리했다. 호출 시 설정값을 읽기만 한다.</remarks>
+    private int ReadNativeGeyserConfig(string key, int fallback)
+    {
+        (_startup ?? throw new InvalidOperationException("간헐천 설정의 실제 Startup 미설치")).Configuration.ReadInt(key, ref fallback);
+        return fallback;
     }
 }
