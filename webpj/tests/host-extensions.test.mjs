@@ -40,7 +40,7 @@ test('복합 전송은 미주입 LAN 오류를 유지하고 지정한 역할의 
 test('실제 앱 경고의 메타 이름 제공자는 지연 호출하고 원래 오류로 복귀한다', () => {
     const app = new Netstorm(), devices = app._campaignWarningDevices(null);
     assert.throws(() => devices.context.challengePlayerText(2), /웹 제외 메타맵 참가자 이름 미연결/);
-    const text = Uint8Array.of(65, 0), off = app.platform.extensions.register('campaign.warning.challengePlayerText', (owner) => { assert.equal(owner, 2); return text; });
+    const text = Uint8Array.of(65, 0), off = app.platform.extensions.register('campaign.warning.challengePlayerText', (owner, caller) => { assert.equal(owner, 2); assert.equal(caller, app); return text; });
     assert.equal(devices.context.challengePlayerText(2), text); off();
     assert.throws(() => devices.context.challengePlayerText(2), /웹 제외 메타맵 참가자 이름 미연결/);
 });
