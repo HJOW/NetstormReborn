@@ -12,7 +12,7 @@
     },
     {
       "module": "webpj/www/core/campaign-game-world.js",
-      "sha256": "832e5aba25a8a50f91492e99aeb5eca5560fbf6448bc642ce173bfc80be6c464"
+      "sha256": "36c63eaf30d085f4b94a410684474d77bd0e48ea7612fb0931b645a64149461a"
     },
     {
       "module": "webpj/www/core/campaign-transport-services.js",
@@ -20,7 +20,7 @@
     },
     {
       "module": "webpj/www/core/campaign-user-input.js",
-      "sha256": "fd73a2df0875f25eede3963a3c839f3c7282d78a239eb25bf220f17f6efbf1fa"
+      "sha256": "9057a8bf00c6bd1f14b37b6e6b07c32a86954b635263ca87b4821bb3881085b7"
     },
     {
       "module": "webpj/www/core/client-campaign-transport.js",
@@ -28,7 +28,7 @@
     },
     {
       "module": "webpj/www/core/client-chat-runtime.js",
-      "sha256": "60759c4ec6f93c8e1e42839fb21065232188762fdf94d220339710d0cecc5b9a"
+      "sha256": "0a14d882c387dd403da1947a1e766f9523529d45c4a8ddb67da0c84ffe11b997"
     },
     {
       "module": "webpj/www/core/client-fort-globals.js",
@@ -172,7 +172,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "5e3f3e6cb202fffd8c29d1f4b6afcbedfd3001e935ac98e3b122d491ab311e25"
+      "sha256": "8bf5237b77503991a668b9eac312bd07eac5255c2cb35e3a14fffb3ceccb6929"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",
@@ -265,17 +265,17 @@
     },
     {
       "module": "webpj/www/core/campaign-game-world.js",
-      "line": 287,
+      "line": 288,
       "expression": "new Error('웹 제외 편집 좌클릭 미연결')"
     },
     {
       "module": "webpj/www/core/campaign-user-input.js",
-      "line": 62,
+      "line": 66,
       "expression": "new Error('웹 제외 편집 객체 메뉴 미연결')"
     },
     {
       "module": "webpj/www/core/campaign-user-input.js",
-      "line": 81,
+      "line": 85,
       "expression": "new Error('웹 제외 편집/항해 좌클릭 미연결')"
     },
     {
@@ -350,7 +350,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "line": 2049,
+      "line": 2048,
       "expression": "new Error('웹 제외 메타맵 참가자 이름 미연결')"
     },
     {

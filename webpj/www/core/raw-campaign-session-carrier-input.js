@@ -19,7 +19,8 @@ export class RawCampaignSessionCarrierInput {
     // 설치된 실제 Session의 사용자 입력 몸체를 생성한다. UI 장치는 도달할 때만 요구한다.
     make(input = {}) {
         const o = this.#live(), c = o.core;
-        if (!o.loaded && !campaignUiInstallationAllowed(o)) throw new Error('설치 전 실제 운반체 사용자입력 요청');
+        // Electron 메타 World는 원문 ClientMetaPointerInput처럼 적재 없이 같은 운반 입력을 만든다(웹의 metamap은 항상 거짓). (2026-12-18 E2770)
+        if (!o.loaded && !campaignUiInstallationAllowed(o) && !o.core.ownerMode.challenge) throw new Error('설치 전 실제 운반체 사용자입력 요청');
         // 같은 TYPE 자산에 지정된 이동·투하 음향 핸들을 원본 순서로 읽는다.
         for (const asset of o.assets.game.types()) {
             const audio = this.#audio[70 + asset.block], move = typeString(asset.definition, 'moveSound'), drop = typeString(asset.definition, 'dropSound');

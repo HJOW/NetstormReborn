@@ -38,7 +38,7 @@ function prepareMetaWorld(app, context, client) {
     context.gameplay.bindRuntimeOwner(world.session(), world); registerMetaImageSession(world.session(), owner);
     // 원문 metaInput처럼 메타 World의 선택·키 입력을 준비한다. 장면의 포인터 분배는 bindMetaPointer가 이 입력에 결속한다.
     if (app._campaignUserInput) throw new Error('메타 World의 이전 사용자 입력 수명 잔류');
-    app._createCampaignUserInput(world, { gameplayServices: false });
+    app._createCampaignUserInput(world);
     // 메타 장면의 Gump Form은 같은 Session의 실제 Form 호스트를 빌린다(cpppj 메타 메뉴가 같은 Form을 쓰는 경계).
     app._clientGump.setFormHost(world.session().gumpFormHost());
     return world;

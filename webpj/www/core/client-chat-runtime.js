@@ -100,6 +100,8 @@ export function resolveClientChatIdentity(client, surface, currentName, record) 
         localOwner: () => client.gameplayGlobals().player.battleOwner, subscriber: () => client.currentSubscriber(),
         address: () => client.gameplayGlobals().localAddress(), name: () => currentName,
         battle: () => surface.ownerMode.battle, editor: () => client.gameplayGlobals().world.editor !== 0, metamap: () => surface.ownerMode.challenge,
+        // 메타 참가자 조회를 제공하는 Client만 원문의 metamap 식별 분기를 연결한다(E2772).
+        ...(typeof client.metaRecords === 'function' ? { metaRecords: () => client.metaRecords() } : {}),
     };
     return new RawPlayerIdentity(client.coreDataGlobals().players, new Uint8Array(0), client.chatRecords(), reads).resolve(record);
 }

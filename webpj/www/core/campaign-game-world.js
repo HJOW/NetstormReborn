@@ -274,7 +274,8 @@ export class CampaignGameWorld {
     select(sid, activateMove = 1) { this.#live(); if (!this.#input) throw new Error('실제 선택 장치 미설치'); this.#selection.select(sid, 0, activateMove); this.#changed = true; }
     // 일반 좌클릭 선택 뒤 현재 특수 권한으로 같은 지점의 진단을 수행한다.
     selectFromPointer(sid, force, control, event) {
-        const session = this.#live(); if (!this.#input) throw new Error('일반 좌클릭의 실제 선택 장치 미설치');
+        // 일반 선택은 선택 처리기만 쓴다. 운반/강조 입력이 없는 메타 World(E2770)도 선택 처리기만 결속한다.
+        const session = this.#live(); if (!this.#selection) throw new Error('일반 좌클릭의 실제 선택 장치 미설치');
         this.#selection.select(sid, force, 1);
         const core = session.core(), finder = new RawSquidFinder(core.pool, core.hash, core.types);
         traceSpecialPointer(control, this.#gameplay.player.special, event, {

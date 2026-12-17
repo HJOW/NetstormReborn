@@ -29,11 +29,15 @@ export class CampaignUserInput {
     #paused() { if (typeof this.#services.paused !== 'function') throw new Error('사용자 입력의 현재 정지 장치 미연결'); return this.#services.paused(); }
     // 생산·선택 명령은 같은 40칸 입력 큐에 signed 인자를 보존해 예약한다.
     #queue(command, first, second) { const queue = this.#services.queue; if (!queue || typeof queue.pushCommand !== 'function') throw new Error('사용자 입력의 실제 명령 큐 미연결'); queue.pushCommand(command, first | 0, second | 0); }
+    // 메타 포인터가 결속됐고 Session이 커서 런타임 부재를 명시하는 경우만 참이다. 커서가 있는 메타는 원래 순서를 따른다. (E2770)
+    #cursorMissing() { return Boolean(this.#services.metaPointer) && this.#world.session().hasCursorRuntimeForState?.() === false; }
     // 정지·활성 커서·생산·선택 키와 마우스를 원본 순서로 처리한다. 나머지 좌클릭은 명시 거부한다.
     event(event) {
         if ((event.code & InputCode.release) || this.#paused()) return null;
-        this.readCursorOptions();
-        if ((!this.#services.metaPointer || !this.#world.session().cursorDropSettings().lockDepth) && this.#world.session().cursor().handleInput(event, this.#world.cursorRotationMode())) return null;
+        // 메타 포인터가 결속되고 커서 런타임이 없는 World는 원문 metaInput처럼 게임 커서를 쓰지 않는다. (2026-12-18 E2770)
+        const gameCursor = !this.#cursorMissing();
+        if (gameCursor) this.readCursorOptions();
+        if (gameCursor && (!this.#services.metaPointer || !this.#world.session().cursorDropSettings().lockDepth) && this.#world.session().cursor().handleInput(event, this.#world.cursorRotationMode())) return null;
         // 11.01 방향키 카메라 이동: 활성 조각의 ←/→ 회전이 위에서 먼저 소비한 뒤 남은 방향키만 화면을 옮긴다. 누름·자동 반복마다 32논리픽셀을 목표에 누적한다(cpppj 1328). (2026-11-23 WB04-E1291)
         const step = ARROW_CAMERA_STEPS.get(event.code & 0x03ffffff);
         if (step) {
@@ -92,6 +96,7 @@ export class CampaignUserInput {
         this.#world.setMousePoint(mouse.x, mouse.y);
         if (mouse.code & InputCode.outside) return;
         if (this.#world.session().cursorDropSettings().lockDepth) { this.#world.updateMovementCursor(); return; }
+        if (this.#cursorMissing()) return; // 커서 없는 메타에는 배치 커서 갱신이 없다. (E2770)
         if (!this.#services.metaPointer) this.readCursorOptions(); this.#world.session().cursor().update(mouse.x, mouse.y);
     }
 }

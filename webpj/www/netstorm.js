@@ -1814,7 +1814,7 @@ export class Netstorm {
     }
 
     // 지정 World의 선택·커서·Tell·카메라 키를 같은 입력 큐에 결속한다. 미션과 Electron 메타 World(E2768)가 같은 결선을 쓴다.
-    _createCampaignUserInput(world, { gameplayServices = true } = {}) {
+    _createCampaignUserInput(world) {
         const clock = this._gameClock;
         const missing = (name) => { throw new Error(`미션 사용자 입력의 실제 ${name} 미연결`); };
         const client = { paused: () => clock.paused(), traceObject: (sid) => {
@@ -1822,8 +1822,7 @@ export class Netstorm {
             traceClientObject({ surfaceStorage: () => this._surfaceStorage, gameplayGlobals: () => this._clientGameplay }, this._clientTrace, sid);
         },
             drawNativePathMarker: () => missing('경로 진단 표시'), presentNativeCursorClear: () => missing('커서 즉시 출력') };
-        // 메타 World는 운반체·건설 명령이 없어 Session 사용자 입력 서비스를 결속하지 않는다.
-        if (gameplayServices) bindCampaignUserInputServices(client, world, (number) => { this._campaignCursor = number >>> 0; this._applyCursor(); }, (section) => this._openTell(section));
+        bindCampaignUserInputServices(client, world, (number) => { this._campaignCursor = number >>> 0; this._applyCursor(); }, (section) => this._openTell(section));
         this._campaignUserInput = new CampaignUserInput(world, this._gameData, { paused: () => clock.paused(), queue: this._clientInputQueue, cameraKey: (dx, dy) => this._campaignCameraDevice().requestKeyDelta(dx, dy) });
         return this._campaignUserInput;
     }
@@ -2145,6 +2144,8 @@ export class Netstorm {
         return {
             chatManagerGlobals: () => self._clientChatManager, coreDataGlobals: () => self._clientCoreData, currentSubscriber: () => self._clientSubscriber.mySubscriber().value >>> 0,
             gameplayGlobals: () => self._clientGameplay, chatRecords: () => self._clientChatRecords, chatWindowGlobals: () => self._clientChatWindows, dotCommandGlobals: () => self._clientDotCommands,
+            // metamap의 Chat 식별은 현재 메타 참가자 40기록을 읽는다. 호스트가 없으면(웹) 빈 표다. (2026-12-18 E2772)
+            metaRecords: () => self.platform.extensions.invoke('client.metaParticipantRecords', () => new Uint8Array(0), self),
             configuration: () => ({ get: (key) => self._gameData.get(key), set: (key, value) => self._gameData.set(key, value) }),
             translate: (text) => self._resources.translate(text), encodeDisplayText: (text) => displayTextCodec.encode(text), decodeDisplayText: (bytes) => displayTextCodec.decode(bytes),
             writeDiagnosticLog: (level, text) => console.info(`Netstorm: ${String(text).trim()}`), nsInfoGlobals: () => self._clientNsInfo,
@@ -2519,7 +2520,7 @@ export class Netstorm {
             // 원본 UberGump: 지식 창이 열려 있으면 ESC 는 팝업만 닫는다. (2026-11-20 WB04-E1088)
             else if (cursorCancel && !release && !this._mainMenu?.dialog && this._campaignProduction?.ui?.knowledge()?.isOpen()) { this._campaignProduction.ui.knowledge().close(); this._displayDirty = true; }
             // 원본 ESC: 선택을 먼저 정리하고 조각을 들고 있으면(커서 잠금 0) 취소, 아니면 가로 게임 메뉴막대를 열거나 닫는다. (2026-11-20 WB04-E1084)
-            else if (cursorCancel && !release && !this._mainMenu?.dialog && world.session().cursorDropSettings().lockDepth !== 0) { world.resetSelection(); this._toggleCampaignGameMenu(); }
+            else if (cursorCancel && !release && !this._mainMenu?.dialog && world.session().cursorDropSettings().lockDepth !== 0) { if (!this._surfaceStorage?.ownerMode.challenge) world.resetSelection(); this._toggleCampaignGameMenu(); } // 메타 선택은 메타 포인터가 관리한다. (E2770)
             else if ((code === MISSION_F4 || code === MISSION_F5 || code === MISSION_F6 || selectionKey || productionKey || cursorCancel || code === InputCode.rightButton) && !release && !this._mainMenu?.dialog) {
                 if (code === MISSION_F6 && this.platform.extensions.invoke('input.buildRecordKey', () => false, this, event)) { /* 선택된 호스트만 Ctrl+F6을 소비한다. */ }
                 else {
@@ -4552,10 +4553,13 @@ export class Netstorm {
         if (facts.modal || facts.paused) return facts;
         const world = this._campaignWorld, bounds = this._campaignDisplayActive() && this._campaignUserInput ? world.mapView() : null; // 실제 월드 입력이 사용하는 지도 영역이다.
         if (bounds && bounds.left <= point.x && point.x < bounds.right && bounds.top <= point.y && point.y < bounds.bottom) {
-            facts.surface = 'world'; facts.inputMode = world.inputMode();
+            // Electron 메타 World는 계약 2.4의 meta 표면이다(웹의 metamap은 항상 거짓). (2026-12-18 E2771)
+            facts.surface = this._surfaceStorage?.ownerMode.challenge ? 'meta' : 'world'; facts.inputMode = world.inputMode();
             if (!facts.pieceHeld && !facts.inputMode) {
                 const force = (event.code & InputCode.control) && (world.specialSelection() || world.session().editor()) ? 1 : 0; // 원래 오른쪽 입력의 Ctrl 강제 조건이다.
                 facts.pickedObject = !!world.pick(point.x, point.y, force);
+                // 빈 바다에서 항해 메뉴가 열리는 상태는 호스트의 현재 참가자 조건으로 판정한다.
+                if (facts.surface === 'meta' && !facts.pickedObject) facts.metaSailMenu = Boolean(this.platform.extensions.invoke('input.metaSailMenu', () => false, this));
             }
         }
         return facts;

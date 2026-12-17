@@ -314,7 +314,8 @@ export class RawCampaignSession {
     // 설치된 같은 Pool과 UI 상태를 사용하는 선택을 만들고 이동·낙하가 현재 선택을 약하게 빌리게 한다.
     makeUserSelection(state, input = {}) {
         const o = this.#live(), c = o.core;
-        if (!o.loaded && !campaignUiInstallationAllowed(o)) throw new Error('설치 전 실제 Session 선택 요청');
+        // Electron 메타 World는 원문처럼 Session을 적재하지 않은 채 객체를 선택한다(웹의 metamap은 항상 거짓). (2026-12-18 E2770)
+        if (!o.loaded && !campaignUiInstallationAllowed(o) && !o.core.ownerMode.challenge) throw new Error('설치 전 실제 Session 선택 요청');
         const live = () => this.#live(), refresh = (sid) => { live(); c.display.update(c.pool.physical(sid)); }; // 선택 표시 가상 호출은 현재 같은 슬롯을 빌린다.
         const marks = new RawSquidSelection(c.pool, refresh), previewAssertion = input.previewAssertion;
         const hooks = {
