@@ -1038,6 +1038,9 @@ public sealed partial class ClientHostGame : Game
             // 근거: 일반 전투 Builder 모듈과 같은 설치 순서다. 에너지는 같은 Native 공급 본체로 먼저 잇는다.
             session.BuildNativeEnergyWorldDevices(worldDefinitions);
             session.BuildConstructionBuilderWorldDevices(_surfaceGlobals.Construction, worldDefinitions);
+            // R6 나머지 조각: 사제 기도(0x6d) 수신을 실제 기도·이동·내용물·의식 예약 본체에 잇는다.
+            // 근거: cpppj RawCampaignSession.cpp ConnectPriestPrayer와 원문 493f80 수신 순서다. (2026-12-17 2.216)
+            session.InstallNativePriestPrayerDevices(worldDefinitions, _surfaceGlobals.Construction);
             // WP-3 MetaZone 전체 Native World 자산 가상 삭제 분배 설치. MetaZone 마커 삭제가 이 분배를 사용한다.
             // 근거: cpppj src/client/RawSurfaceWorld.cpp 373행의 BindDeletion이다.
             // 감시 쌍·프로세스와 같은 장기 Gump·내용물 Form을 등록한다.

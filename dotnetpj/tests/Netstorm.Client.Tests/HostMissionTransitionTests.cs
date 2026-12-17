@@ -1018,4 +1018,32 @@ public sealed class HostMissionTransitionTests
         session.ReceiveWorldCarrierDrop(1, drop);
     }
 
+    /// <summary>제품 미션 세션의 사제 기도 수신은 실제 기도 본체로 라우팅된다.</summary>
+    /// <remarks>2026-12-17 2.216에서 R6 나머지 조각의 사제 기도(0x6d) 제품 결선용으로 추가했다. 빈 부모 슬롯으로 실제 수신을 통과해 원문 42번 현재 기도값 쓰기와 조기 복귀를 고정한다.</remarks>
+    [Fact]
+    public void ProductMissionPriestPrayerRoutesToActualBody()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        // 풀에서 FREE/VOID 비트가 선 빈 부모 슬롯을 고른다.
+        int free = 1;
+        while (free < session.Pool.Capacity && (session.Pool.Slot(free)[11] & 3) == 0)
+            free++;
+        Assert.True(free < session.Pool.Capacity);
+        // 0x6d 기도 패킷은 빈 부모와 기도 종류 5를 담아 실제 본체의 현재 값 쓰기와 조기 복귀를 통과한다.
+        byte[] packet = [1, 0x6d, 8, 0, 0, 0, 5, 0];
+        BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(4, 2), (ushort)free);
+        session.ReceiveWorldPriestPrayer(packet);
+        Assert.Equal(5u, BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(free)[42..]));
+    }
+
 }
