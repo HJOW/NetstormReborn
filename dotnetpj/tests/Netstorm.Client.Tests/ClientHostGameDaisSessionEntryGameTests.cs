@@ -231,7 +231,7 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
         }
     }
 
-    /// <summary>본체가 아직 없는 갈래는 명시 실패를 유지한다. 후속 단위에서 실제 본체를 잇는다.</summary>
+    /// <summary>본체가 아직 없는 갈래는 명시 실패를 유지하고 지연 소리 사슬은 실제 음향에 결선됐음을 확인한다.</summary>
     [Fact]
     public void MissingBodiesKeepExplicitFailures()
     {
@@ -244,11 +244,16 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
             Assert.Equal("Dais 의식 뒤 갱신 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.RefreshDaisLocal()).Message);
             Assert.Equal("Dais 비로컬 SP 변환 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.NormalizeDaisForeignSp(1)).Message);
             Assert.Equal("Dais 비로컬 타입 획득 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.GrantDaisForeignType(1, 2)).Message);
-            Assert.Equal("Dais 지연 소리 예약 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.ReserveDaisSound()).Message);
-            Assert.Equal("Dais 지연 소리 조회 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.LoadDaisSound("x", 0, 0)).Message);
-            Assert.Equal("Dais 지연 소리 부착 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.AttachDaisSound(1, 2, 0, 0)).Message);
-            Assert.Equal("Dais 지연 시각 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.SetDaisSoundStart(1, 2)).Message);
-            Assert.Equal("Dais 벽시계 본체 미연결(R6 후속)", Assert.Throws<InvalidOperationException>(() => battle.ReadDaisWallSeconds()).Message);
+            // Dais 지연 소리 사슬은 실제 음향 프로세스로 예약·조회·부착·시작 시각·벽시계를 실행한다.
+            Assert.True(battle.ReserveDaisSound());
+            uint sound = battle.LoadDaisSound("dissolve.wav", 0, 0xc);
+            Assert.NotEqual(0u, sound);
+            int parent = battle.Pool.Allocate(SidAllocation.Client);
+            ulong process = battle.AttachDaisSound(parent, sound, 0, 0xc);
+            Assert.NotEqual(0UL, process);
+            double wall = battle.ReadDaisWallSeconds();
+            battle.SetDaisSoundStart(process, wall + 0.25);
+            Assert.Equal(wall + 0.25, Assert.IsType<Netstorm.Client.Audio.SoundProcess>(battle.PlayerProcesses.FromForm((int)process)).StartTime());
         }
     }
 }

@@ -24,6 +24,9 @@ public sealed partial class HostMissionAudio : IDisposable
     private SoundProcessSystem? _soundProcesses;
     /// <summary>다른 세션의 소리 프로세스를 빌리지 않도록 현재 실제 미션을 식별한다.</summary>
     private HostSession? _soundSession;
+    /// <summary>Dais 지연 소리 사슬의 실제 Sound47 예약 상태다.</summary>
+    /// <remarks>2026-12-17 2.219에서 R4-4 남음 2b 지연 소리 종단용으로 추가했다. 예약은 한 번의 부착까지 유지한다.</remarks>
+    private bool _daisSoundReserved;
 
     /// <summary>장치보다오래사는실제장면음악상태다. State의songEnd쓰기와동일8BYTE를사용한다.</summary>
     public SceneMusicState Scene { get; }
@@ -44,7 +47,7 @@ public sealed partial class HostMissionAudio : IDisposable
         _ = session.BindWorldAttackSound(_list, (x, y, token) => _player.PlayOnceAt(x, y, token, 0, 0));
         var system = new SoundProcessSystem(session.PlayerProcesses, _processState,
             SoundProcessSystem.MakeSoundProcessHooks(_player, _wallSeconds));
-        _soundProcesses = system; _soundSession = session;
+        _soundProcesses = system; _soundSession = session; _daisSoundReserved = false;
         var shield = new PriestShieldHooks
         {
             // cpppj 조립과 같이 실제 Add에서 관리 객체를 할당하며 선행 예약은 성공 관문이다.
@@ -69,6 +72,7 @@ public sealed partial class HostMissionAudio : IDisposable
         _soundSession = null;
         _soundProcesses = null;
         _processState = null;
+        _daisSoundReserved = false;
         return true;
     }
 
@@ -81,6 +85,7 @@ public sealed partial class HostMissionAudio : IDisposable
         _soundSession = null;
         _soundProcesses = null;
         _processState = null;
+        _daisSoundReserved = false;
     }
 
     /// <summary>위치 음향이 사용할 현재 카메라와 지도 영역을 같은 재생 상태에 저장한다.</summary>
@@ -121,6 +126,84 @@ public sealed partial class HostMissionAudio : IDisposable
     {
         if (!ReferenceEquals(session, _soundSession)) throw new InvalidOperationException("주문 효과의 같은 실제 음향 Session 필요");
         session.BuildBombEffectWorldDevices(definitions, _list.Lookup, (sound, loop, volume, pan, priority, limit) => { _ = _player.Play(sound, loop, unchecked((int)volume), unchecked((int)pan), priority, unchecked((int)limit)); });
+    }
+
+    /// <summary>같은 실제 미션의 Dais 지연 소리 Sound47 예약을 빌린다.</summary>
+    /// <param name="session">같은 장기 음향이 결합된 실제 미션 Session이다.</param>
+    /// <returns>예약에 성공하면 참이다.</returns>
+    /// <remarks>2026-12-17 2.219에서 R4-4 남음 2b의 Dais 지연 소리 예약 종단용으로 추가했다. 원문처럼 이미 예약이 남아 있으면 중첩을 명시 거부한다.</remarks>
+    public bool ReserveDaisSound(HostSession session)
+    {
+        EnsureDaisSoundSession(session);
+        if (_daisSoundReserved) throw new InvalidOperationException("Dais 지연 소리 예약 중첩");
+        _daisSoundReserved = true;
+        return true;
+    }
+
+    /// <summary>Dais 지연 소리의 실제 사운드 이름을 조회한다.</summary>
+    /// <param name="session">같은 장기 음향이 결합된 실제 미션 Session이다.</param>
+    /// <param name="name">조회할 실제 사운드 이름이다.</param>
+    /// <param name="alternate">함께 전달된 대체 사운드 값이며 원문은 0만 허용한다.</param>
+    /// <param name="flags">함께 전달된 사운드 플래그이며 원문은 0xc만 허용한다.</param>
+    /// <returns>실제 사운드 목록의 번호다.</returns>
+    /// <remarks>2026-12-17 2.219에서 Dais 지연 소리 조회 종단용으로 추가했다. 원문의 대체/플래그 관문을 그대로 적용한다.</remarks>
+    public uint LoadDaisSound(HostSession session, string name, uint alternate, uint flags)
+    {
+        EnsureDaisSoundSession(session);
+        ArgumentNullException.ThrowIfNull(name);
+        if (alternate != 0 || flags != 0xc) throw new InvalidOperationException("Dais 지연 소리 대체/플래그 오류");
+        return _list.Lookup(name);
+    }
+
+    /// <summary>예약한 Dais 지연 소리 Sound47을 실제 부모 Form에 부착한다.</summary>
+    /// <param name="session">같은 장기 음향이 결합된 실제 미션 Session이다.</param>
+    /// <param name="dais">소리를 붙일 실제 부모 SID다.</param>
+    /// <param name="sound">조회한 실제 사운드 번호다.</param>
+    /// <param name="alternate">대체 사운드 번호다.</param>
+    /// <param name="flags">Sound47 재생 플래그다.</param>
+    /// <returns>부착한 실제 프로세스 Form 번호이며 생성 실패 시 0이다.</returns>
+    /// <remarks>2026-12-17 2.219에서 Dais 지연 소리 부착 종단용으로 추가했다. 원문처럼 예약이 없으면 명시 거부하고 부착 성공 뒤 예약을 소비한다.</remarks>
+    public ulong AttachDaisSound(HostSession session, int dais, uint sound, uint alternate, uint flags)
+    {
+        EnsureDaisSoundSession(session);
+        if (!_daisSoundReserved) throw new InvalidOperationException("Dais 지연 소리 예약 누락");
+        _daisSoundReserved = false;
+        SoundProcess? process = _soundProcesses!.Add(dais, sound, alternate, flags);
+        return process is null ? 0UL : (ulong)process.Form();
+    }
+
+    /// <summary>부착한 Dais 지연 소리의 실제 시작 시각을 설정한다.</summary>
+    /// <param name="session">같은 장기 음향이 결합된 실제 미션 Session이다.</param>
+    /// <param name="process">부착한 Sound47 프로세스 Form 번호다.</param>
+    /// <param name="time">실제 벽시계 기준 시작 시각이다.</param>
+    /// <remarks>2026-12-17 2.219에서 Dais 지연 소리 시작 시각 종단용으로 추가했다. 원문처럼 Form 범위와 실제 Sound47 수명을 확인한다.</remarks>
+    public void SetDaisSoundStart(HostSession session, ulong process, double time)
+    {
+        EnsureDaisSoundSession(session);
+        if (process > 65535) throw new ArgumentOutOfRangeException(nameof(process), "Dais 지연 소리 Form 번호 범위");
+        if (session.PlayerProcesses.FromForm((int)process) is not SoundProcess sound)
+            throw new InvalidOperationException("Dais 지연 소리 Sound47 프로세스 누락");
+        sound.SetStartTime(time);
+    }
+
+    /// <summary>같은 실제 미션의 Dais 지연 소리 벽시계를 읽는다.</summary>
+    /// <param name="session">같은 장기 음향이 결합된 실제 미션 Session이다.</param>
+    /// <returns>현재 실제 벽시계 초값이다.</returns>
+    /// <remarks>2026-12-17 2.219에서 Dais 지연 소리 시작 시각 계산 종단용으로 추가했다. 별도 시계를 만들지 않는다.</remarks>
+    public double DaisWallSeconds(HostSession session)
+    {
+        EnsureDaisSoundSession(session);
+        return _wallSeconds();
+    }
+
+    /// <summary>Dais 지연 소리 콜백이 같은 실제 미션 세션의 음향 소유자를 빌리는지 확인한다.</summary>
+    /// <param name="session">호출한 실제 미션 Session이다.</param>
+    /// <remarks>2026-12-17 2.219에서 Dais 지연 소리 종단 공통 관문으로 추가했다. 다른 세션/반납 뒤 호출은 명시 거부한다.</remarks>
+    private void EnsureDaisSoundSession(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!ReferenceEquals(session, _soundSession) || _soundProcesses is null)
+            throw new InvalidOperationException("Dais 지연 소리의 같은 실제 미션 Session/음향 소유자 필요");
     }
 
     /// <summary>실제 연소가 소유한 비영 소리만 같은 원문 재생기로 정지한다.</summary>

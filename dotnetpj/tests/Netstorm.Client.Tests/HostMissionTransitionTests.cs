@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Text;
 using Netstorm.Assets;
 using Netstorm.Client;
+using Netstorm.Client.Audio;
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
@@ -1044,6 +1045,42 @@ public sealed class HostMissionTransitionTests
         BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(4, 2), (ushort)free);
         session.ReceiveWorldPriestPrayer(packet);
         Assert.Equal(5u, BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(free)[42..]));
+    }
+
+    /// <summary>제품 미션 세션의 Dais 지연 소리 사슬이 실제 Sound47 프로세스와 벽시계로 동작한다.</summary>
+    /// <remarks>2026-12-17 2.219에서 R4-4 남음 2b Dais 지연 소리 종단용으로 추가했다. 예약·조회·부착·시작 시각·벽시계를 실제 미션 Session 공개 진입점으로 실행한다.</remarks>
+    [Fact]
+    public void ProductMissionDaisDelayedSoundChainUsesActualProcess()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        // 실제 미션 음향이 결합된 세션에서 지연 소리 예약과 이름 조회를 실행한다.
+        Assert.True(session.ReserveDaisSound());
+        uint sound = session.LoadDaisSound("dissolve.wav", 0, 0xc);
+        Assert.NotEqual(0u, sound);
+        // 부착할 살아 있는 실제 부모 슬롯을 고른다.
+        int parent = 1;
+        while (parent < session.Pool.Capacity && ((session.Pool.Slot(parent)[11] & 3) != 0 || session.Pool.Slot(parent)[10] < 70))
+            parent++;
+        Assert.True(parent < session.Pool.Capacity);
+        ulong process = session.AttachDaisSound(parent, sound, 0, 0xc);
+        Assert.NotEqual(0UL, process);
+        // 실제 벽시계와 부착한 Sound47의 시작 시각을 같은 값으로 설정한다.
+        double wall = session.ReadDaisWallSeconds();
+        session.SetDaisSoundStart(process, wall + 0.5);
+        SoundProcess soundProcess = Assert.IsType<SoundProcess>(session.PlayerProcesses.FromForm((int)process));
+        Assert.Equal(wall + 0.5, soundProcess.StartTime());
+        // 같은 세션에서 예약 없이 다시 부착하면 명시 거부된다.
+        Assert.Throws<InvalidOperationException>(() => session.AttachDaisSound(parent, sound, 0, 0xc));
     }
 
     /// <summary>제품 미션 세션의 동맹·커서·간헐천·다리 사건·Kernel 장치가 실제 본체로 설치된다.</summary>

@@ -9,7 +9,7 @@ namespace Netstorm.Client.Host;
 public sealed partial class ClientHostGame
 {
     /// <summary>Dais·룬 진입점을 실제 Game 장치에 결선하고 공유 의식 슬롯을 연결한다.
-    /// 본체가 아직 없는 갈래(로컬 기술·의식 뒤 갱신·비로컬 SP/타입·지연 소리 사슬)는 호출 시 명시 실패를 유지한다.</summary>
+    /// 본체가 아직 없는 갈래(로컬 기술·의식 뒤 갱신·비로컬 SP/타입)는 호출 시 명시 실패를 유지한다.</summary>
     /// <param name="session">결선할 미션 세션이다.</param>
     /// <param name="audio">실제 장기 음향이다.</param>
     /// <param name="menuInput">실제 메뉴 입력(Tell)이다.</param>
@@ -45,12 +45,12 @@ public sealed partial class ClientHostGame
         session.BindDaisRefreshLocal(() => throw new InvalidOperationException("Dais 의식 뒤 갱신 본체 미연결(R6 후속)"));
         session.BindDaisNormalizeForeignSp(_ => throw new InvalidOperationException("Dais 비로컬 SP 변환 본체 미연결(R6 후속)"));
         session.BindDaisGrantForeignType((_, _) => throw new InvalidOperationException("Dais 비로컬 타입 획득 본체 미연결(R6 후속)"));
-        // Dais 지연 소리 사슬의 실제 SoundProcess 본체가 없어 명시 실패를 유지한다. 근거: cpppj Ritual.inc 101행 dais 조립, 실제 종단은 R6 소리 본문에서 잇는다.
-        session.BindDaisReserveSound(() => throw new InvalidOperationException("Dais 지연 소리 예약 본체 미연결(R6 후속)"));
-        session.BindDaisLoadSound((_, _, _) => throw new InvalidOperationException("Dais 지연 소리 조회 본체 미연결(R6 후속)"));
-        session.BindDaisAttachSound((_, _, _, _) => throw new InvalidOperationException("Dais 지연 소리 부착 본체 미연결(R6 후속)"));
-        session.BindDaisSetSoundStart((_, _) => throw new InvalidOperationException("Dais 지연 시각 본체 미연결(R6 후속)"));
-        session.BindDaisWallSeconds(() => throw new InvalidOperationException("Dais 벽시계 본체 미연결(R6 후속)"));
+        // Dais 지연 소리 사슬은 같은 장기 음향의 실제 SoundProcessSystem·이름표·벽시계에 잇는다. 근거: cpppj Ritual.inc 101행 dais 조립과 2026-12-17 2.219 결선.
+        session.BindDaisReserveSound(() => audio.ReserveDaisSound(session));
+        session.BindDaisLoadSound((name, alternate, flags) => audio.LoadDaisSound(session, name, alternate, flags));
+        session.BindDaisAttachSound((dais, sound, alternate, flags) => audio.AttachDaisSound(session, dais, sound, alternate, flags));
+        session.BindDaisSetSoundStart((process, time) => audio.SetDaisSoundStart(session, process, time));
+        session.BindDaisWallSeconds(() => audio.DaisWallSeconds(session));
         // 의식 수명 호출자를 연결한다. 설치 사슬 안이 아니라 게임 플로우 위치에서 부른다. 근거: cpppj 3939행 ConnectRitual() 위치(2.035 기각 판정).
         session.ConnectDaisRitualBodies();
         session.ConnectRuneRegularBodies();
