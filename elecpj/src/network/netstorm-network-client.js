@@ -12,6 +12,7 @@ import {constructClientMetaParticipant} from './client-meta-participant-create.j
 import {monitorClientMetaParticipant} from './client-meta-participant-monitor.js';
 import {updateClientMetaBattle} from './client-meta-battle-display.js';
 import {updateClientMetaParticipant} from './client-meta-participant-display.js';
+import {clientMetaSeatPosition} from './client-meta-seat.js';
 import {ProductLanRecoveryOwner} from './product-lan-recovery.js'; // CPP Client의 LanRecovery owner 지연 생성·반납·진단을 제품 Client에 둔다. (2026-12-09 WB04-E1868)
 import {deleteClientSavedState} from '../editor/client-saved-state-delete.js'; // 결과별·Reset All 삭제의 Native/기록 파일 거래를 제품 Client에 둔다. (2026-12-09 WB04-E1870)
 import {ClientPacketRecord} from './client-packet-record.js';
@@ -94,6 +95,8 @@ export class NetstormNetworkClient {
         this.#client.updateMetaBattle=battle=>{this.#live();return updateClientMetaBattle(app,this.#client,battle);};
         // 참가자 이름표와 객체 표시도 같은 Client 수명에서 갱신한다.
         this.#client.updateMetaParticipant=(participant,mask)=>{this.#live();return updateClientMetaParticipant(app,this.#client,participant,mask);};
+        // 같은 Client의 실제 Renderer와 SHP 포구에서 전투 좌석을 계산한다.
+        this.#client.metaSeatPosition=(participant,battle,seat)=>{this.#live();return clientMetaSeatPosition(app,this.#client,participant,battle,seat);};
         // 같은 Client의 현재 메타 표시 장치를 World 수명과 별도로 설치한다.
         bindClientMetaSpriteRefresh(app,()=>this.#live());this.interpretOptions();
     }
