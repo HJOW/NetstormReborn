@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-17 재개 — E2741 LAN 조회 반납·E2733 메타 Core·E2735 Players 본문·E2743 Electron 회귀·E2736 Players 결선·E2745 개발판 두 창·E2746 웹 회귀 완료.** 웹 Node26 전체 7,412/7,412, Electron 전체 3,860/3,860 통과. 메타 State19 실제 분배기·Players 배포판 두 창과 레벨 차이 판정·사용자/물리 장치 확인은 남는다. [이름 조회](docs/elecpj-lan-name-cancellation-2741-20261217.md) · [웹 회귀](docs/webpj-node26-regression-2746-20261217.md) · [메타 Core](docs/elecpj-meta-world-core-2733-20261217.md) · [Players](docs/elecpj-general-players-menu-2736-20261217.md) · [Electron 회귀](docs/elecpj-electron-regression-2743-20261217.md) · [개발판 LAN](docs/elecpj-players-lan-dev-2745-20261217.md).
+**2026-12-17 재개 — E2741 LAN 조회 반납·E2733 메타 Core·E2735 Players 본문·E2743 Electron 회귀·E2736 Players 결선·E2745 개발판 두 창·E2746 웹 회귀·E2747 배포판 두 창 확인.** 웹 Node26 전체 7,412/7,412, Electron 전체 3,860/3,860 통과. 다음은 Electron 정기 회귀다. 메타 State19 실제 분배기·Players 레벨 차이 판정·사용자/물리 장치 확인은 남는다. [이름 조회](docs/elecpj-lan-name-cancellation-2741-20261217.md) · [웹 회귀](docs/webpj-node26-regression-2746-20261217.md) · [메타 Core](docs/elecpj-meta-world-core-2733-20261217.md) · [Players](docs/elecpj-general-players-menu-2736-20261217.md) · [Electron 회귀](docs/elecpj-electron-regression-2743-20261217.md) · [개발판 LAN](docs/elecpj-players-lan-dev-2745-20261217.md) · [배포판 LAN](docs/elecpj-players-lan-packaged-2747-20261217.md).
 
 - **LAN 이름 조회 반납(E2741 완료).** 문서별 링크 조회 취소·실제 UDP 닫힘 대기·늦은 응답 차단을 제품에 반영했다. Player 메뉴의 별도 동기 조회는 다른 PC 이름을 여전히 지원하지 않는다(EL-9-32); 실제 다른 PC는 UV-5다.
 - **메타 Session의 Core 대여(E2733 준비 완료).** 공통 준비 World의 명시 Core 선택과 실제 Session 생성 검사, Electron 메타 설치 장치를 반영했다. 실제 State19 분배기 호출, 설치 전 표시/선택·HUD·자연 진입과 반납 후 장치 수명은 남는다(EL-9-17·20).
@@ -583,12 +583,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2743 정기, v26.13.0 | 3,860/3,860 | 1,495,517.0059ms·실패/취소/skip/todo0·종료0. `extracted/e2743-electron-full.log`·사용자 자료 격리, 소스 `f78012e4e` 고정. 비회귀 작업 2/3(E2736·E2745). E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2743 정기, v26.13.0 | 3,860/3,860 | 1,495,517.0059ms·실패/취소/skip/todo0·종료0. `extracted/e2743-electron-full.log`·사용자 자료 격리, 소스 `f78012e4e` 고정. 비회귀 작업 3/3(E2736·E2745·E2747), 다음 정기 차례. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2662 첫 실행 실패, v26.13.0 | 7,406/7,407 | 177,646.4322ms·실패1·종료1. 채팅 fixture 이식 목록 누락, E2663에서 등록·집중 검사 통과, E2664 전체 재회귀 통과. `extracted/e2662-web26-full.log`. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2746 정기, v26.13.0 | 7,412/7,412 | 183,689.3988ms·실패/취소/skip/todo0·종료0. `extracted/e2746-web26-full.log`·사용자 자료 격리, 소스 `d33a08e82` 고정. 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2737 정기, v22.23.5 | 7,409/7,409 | 245,507.5079ms·실패/취소/skip/todo0·종료0. `extracted/e2737-web22-full.log`·사용자 자료 격리, 소스 `0b9972a23` 고정. 비회귀 작업 6/8(E2734·E2741·E2733·E2735·E2736·E2745). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2746 정기, v26.13.0 | 7,412/7,412 | 183,689.3988ms·실패/취소/skip/todo0·종료0. `extracted/e2746-web26-full.log`·사용자 자료 격리, 소스 `d33a08e82` 고정. 비회귀 작업 1/4(E2747). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2737 정기, v22.23.5 | 7,409/7,409 | 245,507.5079ms·실패/취소/skip/todo0·종료0. `extracted/e2737-web22-full.log`·사용자 자료 격리, 소스 `0b9972a23` 고정. 비회귀 작업 7/8(E2734·E2741·E2733·E2735·E2736·E2745·E2747). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
@@ -1216,7 +1216,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-39 elecpj 내장 서버 ↔ CPP Netstorm.exe** (EL-9g2b) [검증] — 같은 두 순서. 완료 기준: 순서별 결과 기록. EV-6.
   - [ ] **EL-9-40 사용자 확인 절차 준비** (EL-9g1a) [문서] — EV-5 뒤 개발/배포 실행 절차와 확인 항목(입장·Start·전투·재접속)을 단위 문서와 elecpj README에 정리한다. 완료 기준: 사용자가 따라 할 절차 문서. UV-2 선행.
   - [ ] **EL-9-41 두 elecpj 실행본 LAN 전투 확인** (EL-9g1b) [사용자] — 완료 기준: 사용자 확인 결과와 지적 반영 단위 기록. UV-2.
-  - [ ] **EL-9-42 일반 LAN Players 표시** (E2325 신규) [검증] — 원문 530관측(E2735), 현재 Client 장치·막대/F9 결선(E2736)과 개발판 실제 두 창 표시(E2745)를 확인했다. 두 창의 동일 참가자 레벨은 1/0으로 달라 실제 Core·CPP 같은 조건 원인 판정이 필요하다. 남은 완료 기준: 배포판 일반 LAN 메뉴 관측과 차이 판정. EV-5. [개발판 관측](docs/elecpj-players-lan-dev-2745-20261217.md)
+  - [ ] **EL-9-42 일반 LAN Players 표시** (E2325 신규) [검증] — 원문 530관측(E2735), 현재 Client 장치·막대/F9 결선(E2736), 개발판(E2745)과 배포판(E2747) 실제 두 창 표시를 확인했다. 두 창의 동일 참가자 레벨은 모두 1/0으로 달라 실제 Core·CPP 같은 조건 원인 판정이 필요하다. 남은 완료 기준: 차이 판정과 필요 시 수정·재검증. EV-5. [개발판](docs/elecpj-players-lan-dev-2745-20261217.md) · [배포판](docs/elecpj-players-lan-packaged-2747-20261217.md)
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
   - [x] EL-10a Edit·UCM 5건(E2152~E2172) — EL-10a1 NB07 새 맵 이름 중복 안내·기존 맵 미열기(E2152) · EL-10a2 NB08 User Made Campaign 열거/IPC/Tell/제품 목록, 영어·한국어 68개 링크(E2154~E2159) · EL-10a3 NB14 MP fort의 목록 제외·직접 열기 거부(E2163~E2164) · EL-10a4 NB24 긴 제목 표시79바이트·문자 경계(E2162) · EL-10a5 NB33 아이스 타워 섬 정리와 두 기존 맵 삭제·저장/재열기(E2166~E2172). [NB07](docs/elecpj-editor-duplicate-nb07-2152-20261212.md) · [NB08](docs/elecpj-user-campaign-product-2159-20261212.md) · [NB14](docs/elecpj-editor-multiplayer-guard-2164-20261212.md) · [NB24](docs/elecpj-user-campaign-long-title-2162-20261212.md) · [NB33](docs/elecpj-editor-ice-delete-fix-2172-20261212.md)
   - 완료: EL-10b7 NB31 해상도 재시작 뒤 로그인 잔류(E2173; 공식 존 재시작 경로는 해당 없음, 실제 LAN 두 창에서 즉시 해상도 변경 뒤 연결·이동 전달·종료와 포트 반납). 남은 멀티 7건은 EL-9 뒤 EV-7이다. [판정](docs/elecpj-lan-resolution-nb31-2173-20261212.md) · [NB 판정표](docs/webpj-known-bugs-scope-audit-20261127.md)
