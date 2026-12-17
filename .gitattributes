@@ -3473,3 +3473,6 @@ elecpj/tests/fixtures/meta-seat-cpp-20261217.tsv -text whitespace=cr-at-eol
 
 # 메타 이탈의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-leave-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# 메타 참가자 제거의 독립 C++ 관측 원문을 보존한다.
+elecpj/tests/fixtures/meta-participant-remove-cpp-20261217.tsv -text whitespace=cr-at-eol

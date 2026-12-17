@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-17 E2644 — 메타 참가자 21h 제거 본문.** 참가자 범위·전투 좌석·Chat/Rig·이미지 정리와 송신 관찰을 CPP 제거 여섯·관찰 세 사례의 전체 물리와 순서로 대조했다. Node26·22 관련 각 7/7, Electron lint·빌드·대응표·경계 통과. 실제 채팅 제거·Client/Rig와 수신표 결선은 EL-9-22에 남는다. [근거](docs/elecpj-meta-participant-remove-2644-20261217.md).
+
 **2026-12-17 E2652 — Electron 정기 전체 회귀 완료.** 고정 소스 `68763e8a2`, 격리 사용자 자료에서 3,789/3,789 통과, 실패·취소·skip·todo 0 및 종료0. E2636 MCP 검사는 이번에도 통과했으나 첫 실패 원인은 미확정이다. 다음은 참가자 21h 제거 본문이다. [근거](docs/elecpj-electron-regression-2652-20261217.md).
 
 **2026-12-17 E2639 — 메타 표시 이탈 정리 결선.** State 정리에서 현재 Electron Client의 존·참가자·전투 객체와 이미지 배열을 원문 순서로 반납한다. CPP 정상·변경·부분 실패 세 사례와 실제 Client·Session/Gump 정리 확인. Node26·22 Electron 각 7/7·웹 각 12/12, 양쪽 lint·빌드·대응표/경계·웹 분리/번들 일치 통과. 실제 메타 장면과 State7 전체 인계는 EL-9-17·20·21에 남으며 Electron 정기 전체 회귀 차례다. [근거](docs/elecpj-meta-leave-2639-20261217.md).
@@ -471,11 +473,11 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2652 정기, v26.13.0 | 3,789/3,789 | 1,474,015.7237ms·실패/취소/skip/todo0·종료0. `extracted/e2652-electron-full.log`·사용자 자료 격리, 소스 `68763e8a2` 고정. 비회귀 작업 0/3. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2652 정기, v26.13.0 | 3,789/3,789 | 1,474,015.7237ms·실패/취소/skip/todo0·종료0. `extracted/e2652-electron-full.log`·사용자 자료 격리, 소스 `68763e8a2` 고정. 비회귀 작업 1/3(E2644). E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2651 정기, v26.13.0 | 7,406/7,406 | 166,718.6048ms·실패/취소/skip/todo0·종료0. `extracted/e2651-web26-full.log`·사용자 자료 격리, 소스 `b10b06c0e` 고정. 비회귀 작업 1/4(E2639). 회귀 전용 단위는 다른 주기에서 제외. |
-| 웹 Node22 E2650 정기, v22.23.5 | 7,406/7,406 | 220,267.6925ms·실패/취소/skip/todo0·종료0. `extracted/e2650-web22-full.log`·사용자 자료 격리, 소스 `c7f100f2f` 고정. 비회귀 작업 2/8(E2637·E2639). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2651 정기, v26.13.0 | 7,406/7,406 | 166,718.6048ms·실패/취소/skip/todo0·종료0. `extracted/e2651-web26-full.log`·사용자 자료 격리, 소스 `b10b06c0e` 고정. 비회귀 작업 2/4(E2639·E2644). 회귀 전용 단위는 다른 주기에서 제외. |
+| 웹 Node22 E2650 정기, v22.23.5 | 7,406/7,406 | 220,267.6925ms·실패/취소/skip/todo0·종료0. `extracted/e2650-web22-full.log`·사용자 자료 격리, 소스 `c7f100f2f` 고정. 비회귀 작업 3/8(E2637·E2639·E2644). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
