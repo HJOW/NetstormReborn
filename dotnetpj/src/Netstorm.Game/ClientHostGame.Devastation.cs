@@ -8,7 +8,14 @@ public sealed partial class ClientHostGame
     /// <remarks>사용법은 Editor 설치 UI의 첫 준비 단계에서 호출한다. 현재 Session의 실제 장치를 사용하며 별도 소유자나 대리 장치를 만들지 않는다.</remarks>
     public void PrepareNativeDevastationWorld()
     {
-        HostSession session = RequireNativeWorldModulePreparation("Devastation");
+        BindNativeDevastationWorld(RequireNativeWorldModulePreparation("Devastation"));
+    }
+
+    /// <summary>같은 실제 Session에 Devastation 주문 장치를 원문 순서로 설치한다.</summary>
+    /// <param name="session">실제 WorldEffect 수명과 장기 음향이 준비된 같은 Game Session이다.</param>
+    /// <remarks>2026-12-17 2.218에서 미션 제품 세션이 Runtime 공개 전에 같은 설치 본체를 공유하도록 분리했다. 실패 시 같은 세션의 부분 주문 장치만 되돌리고 원래 오류를 전달한다.</remarks>
+    private void BindNativeDevastationWorld(HostSession session)
+    {
         // 원문은 중복 정기를 먼저 거부하고 상태 주문보다 효과 TYPE와 음향을 먼저 준비한다.
         session.EnsureDevastationNotConnected();
         var audio = _missionAudio ?? throw new InvalidOperationException("Devastation 준비의 실제 장기 음향 미설치");

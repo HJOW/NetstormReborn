@@ -1075,4 +1075,30 @@ public sealed class HostMissionTransitionTests
         Assert.Throws<InvalidOperationException>(() => session.BuildBridgeEventWorldDevices());
     }
 
+    /// <summary>제품 미션 세션의 Devastation 주문·효과 장치가 실제 본체로 설치된다.</summary>
+    /// <remarks>2026-12-17 2.218에서 R6 나머지 조각의 Devastation 주문 수신 제품 결선용으로 추가했다. 공개 장치를 확인해 고정 주문 수신 본체가 모두 준비됐음을 고정한다.</remarks>
+    [Fact]
+    public void ProductMissionDevastationWorldIsInstalled()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        // 상태·소환·직접 피해·검색·활성화·정기·효과·Meltdown 장치가 모두 실제 제품 세션에 준비됐다.
+        Assert.NotNull(session.WorldBombTargets);
+        Assert.NotNull(session.WorldBombActivation);
+        Assert.NotNull(session.WorldBombRegular);
+        Assert.NotNull(session.WorldBombEffect);
+        Assert.NotNull(session.WorldMeltdown);
+        Assert.NotNull(session.WorldWindSpell);
+        Assert.NotNull(session.WorldManoSpell);
+    }
+
 }

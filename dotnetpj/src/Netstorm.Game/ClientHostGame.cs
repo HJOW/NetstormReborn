@@ -1050,6 +1050,9 @@ public sealed partial class ClientHostGame : Game
             // R6 나머지 조각: 운반물 투하(0x50) 요청·수신 본체를 실제 입력·선택·회피 장치에 잇는다.
             // 근거: cpppj RawCampaignSession.cpp ConnectCarrierDrop와 RawCampaignCarrierDrop 부모 결선이다. (2026-12-17 2.215)
             session.BuildCarrierDropWorldDevices(NativeCarrierDropPresentation(session));
+            // R6 나머지 조각: Devastation 주문·상태·소환·트리즌·힐·피해·Meltdown을 실제 제품 미션 세션에 잇는다.
+            // 근거: cpppj RawCampaignSession.cpp의 Devastation 준비 순서와 고정 주문 수신 0x41e320·0x41e860·0x420bf0·0x4205f0·0x4207a0이다. (2026-12-17 2.218)
+            BindNativeDevastationWorld(session);
             // R6 나머지 조각: 동맹·커서(마나·사정거리)·로컬/월드 간헐천·다리 사건·Kernel을 실제 제품 미션 세션에 잇는다.
             // 근거: cpppj RawCampaignSession.cpp ConnectCarrierDrop 앞 동맹/커서/간헐천 설치와 ConnectBuilding·최종 Regular 위치다. (2026-12-17 2.217)
             HostWarningMessages missionWarnings = _nativeWarnings ?? throw new InvalidOperationException("미션 동맹 상태의 실제 메시지 UI 미설치");
