@@ -334,7 +334,6 @@
 
 - [ ] **NSInfo 태그 사건 대응 뒤바뀜(2026-12-18 WB E2779 발견, cpppj 미수정)** — 원본 PE의 `0x54278c`는 왼쪽 태그 `0x02000025`, `0x542790`은 오른쪽 태그 `0x02000026`인데 `cpppj/src/client/RawMenuControls.cpp`의 `NsRead`(약 348행)는 둘을 바꿔 돌려준다. 그 결과 메타 정보창에서 왼쪽 클릭으로 옵션을 바꿀 수 없고 옵션 행 왼쪽 클릭이 루트의 40칸 정렬표를 벗어난다. 설정·정렬·제외 명령 뒤 전투 패널 재부착이 Gump 순환 검사에 걸리는 점도 같은 E2779에서 Electron에만 적응했다. 근거: [두 창 관측](docs/elecpj-meta-info-panel-2779-20261218.md).
 
-- [ ] **편집기 재열기 때 주문이 남음(2026-12-18 WB E2790 발견, cpppj 미수정)** — 원본 편집기는 주문 형태로 둔 회복 주문이 저장본을 다시 열면 사라지는데(`originals/d/Lg.english`의 서술과 같고 `analyzeManager`로 직접 확인), cpppj/Electron은 다시 연 주문을 그대로 둔다. 로드 순서 가설은 디컴파일로 기각했고 주문 Pop 뒤 Regular 처리를 조사해야 한다. 근거: [원본 대조](docs/elecpj-original-editor-compare-2790-20261218.md).
 
 <a id="lang"></a>
 
