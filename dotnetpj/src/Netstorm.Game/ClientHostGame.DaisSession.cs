@@ -60,6 +60,7 @@ public sealed partial class ClientHostGame
         session.BindDaisWallSeconds(() => audio.DaisWallSeconds(session));
         // 의식 수명 호출자를 연결한다. 설치 사슬 안이 아니라 게임 플로우 위치에서 부른다. 근거: cpppj 3939행 ConnectRitual() 위치(2.035 기각 판정).
         session.ConnectDaisRitualBodies();
+        session.ConnectPriestRitualFrame();
         session.ConnectRuneRegularBodies();
         // 같은 현재 가상 Count와 설정·Tell을 실제 다이스/제단 최초 후처리에 연결한다.
         var counts = new NativeFortSaveVirtual(_surfaceGlobals);

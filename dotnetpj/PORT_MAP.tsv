@@ -3213,3 +3213,4 @@ cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Game/ClientHostGame.AcidZap.cs	51
 cpppj/src/o/RawArcSpire.h	Netstorm.Core/Original/RawArcSpire.cs	eb739b8095351e2931be9af9aeec2fd95b1f9b05	port
 cpppj/src/o/RawPriestRitualFrame.cpp	Netstorm.Core/Original/RawPriestRitualFrame.cs	4ed940133f0612c5b7704257b3340e87d693543e	port
 cpppj/src/o/RawPriestRitualFrame.h	Netstorm.Core/Original/RawPriestRitualFrame.cs	4ed940133f0612c5b7704257b3340e87d693543e	port
+cpppj/src/client/RawCampaignRitual.inc	Netstorm.Client/Host/HostSession.PriestWorld.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session

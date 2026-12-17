@@ -191,6 +191,25 @@ public sealed class PriestWorldBindingsTests
         Assert.Single(calls);
     }
 
+    /// <summary>604는 현재 의식 본체에만 분배하고 반납 뒤에는 기존 미연결 경계로 돌아간다.</summary>
+    [Fact]
+    public void PriestRitualDispatchUsesCurrentBodyAndReleasesIt()
+    {
+        var scene = new Scene(); using var world = new RawPriestWorldBindings(scene.Core, scene.State, scene.Effects);
+        int priest = scene.Slot(158, 0x50f210);
+        var handler = world.RegularHandler();
+        Assert.Throws<InvalidOperationException>(() => handler(priest, 604, 0, 0));
+        int calls = 0;
+        world.RitualTick = sid => { Assert.Equal(priest, sid); calls++; return .08f; };
+        world.PrayerTick = (_, _, _) => 2.5f;
+        Assert.Equal(.08f, handler(priest, 604, 7, 3));
+        Assert.Equal(2.5f, handler(priest, 605, 7, 3));
+        Assert.Equal(1, calls);
+        world.Dispose();
+        Assert.Null(world.RitualTick); Assert.Null(world.PrayerTick);
+        Assert.Throws<InvalidOperationException>(() => handler(priest, 604, 0, 0));
+    }
+
     /// <summary>free와 damageEffect0은 자연 반환하고 원래 burning 경계와 외부 함수 사본을 보존한다.</summary>
     [Fact]
     public void RefreshAndOwnerUseCurrentDataWithFunctionSnapshots()

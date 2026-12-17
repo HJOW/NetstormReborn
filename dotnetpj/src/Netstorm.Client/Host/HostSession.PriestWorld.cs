@@ -30,6 +30,22 @@ public sealed partial class HostSession
     /// <summary>실제 사제 몸체를 빌린다. 구성 전과 반납 후의 조회는 거부한다.</summary>
     public RawPriestWorldBindings PriestWorld => _priests ?? throw new InvalidOperationException("호스트 실제 사제 월드 미연결");
 
+    /// <summary>사제 604를 현재 세션의 프레임·Host 사건 조회·위치 음향에 결선한다.</summary>
+    public void ConnectPriestRitualFrame()
+    {
+        RequireWorldEffectLifetime();
+        RawPriestWorldBindings priest = PriestWorld;
+        if (priest.RitualTick is not null) throw new InvalidOperationException("사제 604 의식 프레임 중복 연결");
+        SquidFrame frame = _terrainFrames ?? throw new InvalidOperationException("사제 604 실제 프레임 미연결");
+        var body = new RawPriestRitualFrame(Pool, WorldFrames, new()
+        {
+            SetFrame = (sid, value, flags) => { RequireWorldEffectLifetime(); frame.Set(sid, value, flags); },
+            EventExists = (sid, ev) => { RequireWorldEffectLifetime(); return PlayerProcesses.FindEvent(sid, ev) is not null; },
+            PlayAt = (x, y, name, flags) => { RequireWorldEffectLifetime(); PlayDaisSoundAt(x, y, name, flags); },
+        });
+        priest.RitualTick = sid => { RequireWorldEffectLifetime(); return body.Tick(sid); };
+    }
+
     /// <summary>아직 이식하지 않은 선택 효과를 성공으로 대신하지 않고 호출 위치에서 드러낸다.</summary>
     private static InvalidOperationException PriestMissing(string effect) => new($"호스트 사제 {effect} 실제 몸체 미연결(R6)");
 

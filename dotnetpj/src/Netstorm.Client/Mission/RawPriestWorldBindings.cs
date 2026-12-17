@@ -326,6 +326,8 @@ public sealed class RawPriestWorldBindings : IDisposable
     { 602 => _regen.Handle(sid, ev, count, payload), 603 => _fall.Handle(sid, ev, count, payload), _ => throw new ArgumentException("다른 사제 회복/추락 사건") };
     /// <summary>같은 Session이 기도 설치 뒤에 묶는 605기도 실제 후단이다. 없으면 기존 부모·명시 실패를 유지한다. 2026-12-02 H-1f1b21e에서 추가됐다.</summary>
     public Func<int, uint, float, float>? PrayerTick { get; set; }
+    /// <summary>같은 Session이 의식 설치 뒤에 묶는 604 프레임 실제 후단이다.</summary>
+    public Func<int, float>? RitualTick { get; set; }
     /// <summary>실제 TYPE·VT로 사제/보호막 정기를 분배하며 나머지는 기존 부모 또는 payload다.</summary>
     public RegularHandler RegularHandler(RegularHandler? fallback = null, RegularHandler? carrier = null) => (sid, ev, count, payload) =>
     {
@@ -334,6 +336,7 @@ public sealed class RawPriestWorldBindings : IDisposable
         if (raw[10] == 158 && table == (patch ? 0x0050f210u : 0x005003e0u))
             return RawPriestRegular.Run(sid, ev, count, payload, new() { Destroy = _effects.Destroy, Carrier = carrier ?? fallback,
                 Unique = (parent, code, number, value) => code is 602 or 603 ? UniqueRegular(parent, code, number, value)
+                    : code == 604 && RitualTick is { } ritual ? ritual(parent)
                     : code == 605 && PrayerTick is { } tick ? tick(parent, number, value)
                     : (fallback ?? throw new InvalidOperationException("사제 월드 고유 정기 미연결"))(parent, code, number, value) });
         if ((patch || raw[10] == 167) && table == (patch ? ForcefieldLifecycle.PatchVtable : ForcefieldLifecycle.CdVtable))
@@ -362,6 +365,7 @@ public sealed class RawPriestWorldBindings : IDisposable
     {
         if (_disposed) return;
         _core.PostPop.SetPriestPostPop(null); _core.PostPop.SetForcefieldPostPop(null);
+        RitualTick = null; PrayerTick = null;
         _state.HitPoints.PlayerRecords = null; _disposed = true;
     }
 }

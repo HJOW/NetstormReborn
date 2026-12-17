@@ -96,7 +96,7 @@ public sealed partial class HostSession
             Panic = _ => throw new InvalidOperationException("사제 기도 panic 이동 미연결(R6)"),
             Parent = (sid, code, parameter) => { RequirePriestPrayerWorld(); return CommandWorldCarrierDrop(sid, code, unchecked((int)parameter)); },
         });
-        // 605기도 진행은 같은 실제 본체의 Tick으로 잇고 반납 뒤에는 명시 실패로 돌아간다. 604의식프레임은 별도 이식 단위에서 잇는다.
+        // 605기도 진행은 같은 실제 본체의 Tick으로 잇고 반납 뒤에는 명시 실패로 돌아간다.
         PriestWorld.PrayerTick = (sid, count, payload) => { RequirePriestPrayerWorld(); return _worldPriestPrayer!.Tick(sid, count, payload); };
     }
 

@@ -1439,4 +1439,39 @@ public sealed class HostMissionTransitionTests
         Assert.NotEqual(0, session.Pool.Slot(altar)[11] & RawSidPool.FreeBit);
     }
 
+    /// <summary>창 없는 1-1 제품 세션의 아군 사제 의식에서 604·307과 추상 룬 생성을 검사한다.</summary>
+    [Fact]
+    public void MissionFriendlyRitualUsesActual307AndRune()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        // 직접 미션 세션에는 실제 화면 프레임이 없으므로 기존 지도 뷰를 표시 장치에 묶는다.
+        var menu = (HostMainMenu)typeof(ClientHostGame).GetField("_mainMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        var burning = (HostMissionBurning)typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        var view = menu.CurrentMapView;
+        burning.BindCurrentView(new(view.Left, view.Top, view.Right, view.Bottom));
+        Assert.NotNull(session.PriestWorld.RitualTick);
+        Assert.Contains("중복", Assert.Throws<InvalidOperationException>(session.ConnectPriestRitualFrame).Message);
+        var world = session.BuildPlayerWorldHooks();
+        int dais = world.Create!(165, 2); world.SetOwner!(dais, 1); world.Pop!(dais, 240, 240, 0);
+        int priest = world.Create!(158, 2); world.SetOwner!(priest, 1);
+        TempleRitualPoint point = session.TempleRitual.StagePoint(dais, session.TempleRitual.Stage(dais));
+        world.Pop!(priest, point.X, point.Y, 0);
+        session.TempleRitual.Ritual(dais, priest, 0);
+        RegularProcess ritual = Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(dais, 0x307));
+        Assert.True(ritual.Shared());
+        Assert.Null(session.PlayerProcesses.FindEvent(priest, 604));
+        session.AdvanceMissionFrame(.025);
+        Assert.True(ritual.Count() > 0);
+        session.AdvanceMissionFrame(2.5);
+        Assert.True(session.TempleRitual.HasAbstractRune(dais));
+        Assert.Null(session.PlayerProcesses.FindEvent(dais, 0x307));
+        RegularProcess animation = Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(priest, 604));
+        Assert.True(animation.Shared());
+        session.AdvanceMissionFrame(.025);
+        Assert.True(animation.Count() > 0);
+    }
+
 }
