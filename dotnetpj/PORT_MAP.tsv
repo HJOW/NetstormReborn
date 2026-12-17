@@ -1218,6 +1218,9 @@ cpppj/src/o/RawDaisLifecycle.h	Netstorm.Core/Original/RawDaisPostPop.cs	4ee21387
 # 다이스 내용물 부모의 통지 본체와 제품 분배를 이었다. 사제 부착 자연 검증은 남았다.
 cpppj/src/o/RawDaisContentNotice.cpp	Netstorm.Core/Original/RawDaisContentNotice.cs	efcd13e47efddf590628858bcf8119378bb21392	port
 cpppj/src/o/RawDaisContentNotice.h	Netstorm.Core/Original/RawDaisContentNotice.cs	efcd13e47efddf590628858bcf8119378bb21392	port
+# 제단 전처리만 이식했다. 다이스 전후처리와 실제 삭제 분배 결선은 남았다.
+cpppj/src/o/RawDaisDeletion.cpp	Netstorm.Core/Original/RawDaisDeletion.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
+cpppj/src/o/RawDaisDeletion.h	Netstorm.Core/Original/RawDaisDeletion.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
 # 제단 정기와 이탈 프레임의 실제 세션 결선만 이식했다. 사제 해방과 삭제 본체는 남았다.
 cpppj/src/o/RawAltarSacrifice.cpp	Netstorm.Client/Host/HostSession.AltarRegular.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
 cpppj/src/o/RawAltarSacrifice.h	Netstorm.Client/Host/HostSession.AltarRegular.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
