@@ -10,6 +10,7 @@ import {buildClientMetaParticipantImage} from './session-meta-participant-image.
 import {bindClientMetaSpriteRefresh} from './client-meta-sprite-refresh.js';
 import {leaveClientMetaDisplay} from './client-meta-leave.js'; // 현재 Session의 실제 메타 객체를 반납한다.
 import {constructClientMetaParticipant} from './client-meta-participant-create.js';
+import {receiveClientMetaParticipantRemove} from './client-meta-participant-remove.js'; // 현재 Client의 21h 이탈을 연결한다.
 import {receiveClientMetaParticipantAdd} from './client-meta-participant-add.js'; // 현재 Client의 20h 수신 본문을 연결한다.
 import {ClientMetaParticipantGumps} from '../editor/client-meta-participant-gumps.js'; // 참가자 이름표는 같은 실제 Gump 장치가 소유한다.
 import {monitorClientMetaParticipant} from './client-meta-participant-monitor.js';
@@ -92,7 +93,10 @@ export class NetstormNetworkClient {
         this.#client.buildMetaParticipantImage=(record)=>{this.#live();return buildClientMetaParticipantImage(this.#client,record);};
         // 참가자 표시 소유자는 메타 장면에서 빌리고 감시는 같은 현재 Client가 제공한다.
         this.#client.constructMetaParticipant=(gumps,record,packet,monitor)=>{this.#live();return constructClientMetaParticipant(app,this.#client,gumps,record,packet,monitor??(name=>monitorClientMetaParticipant(app,this.#client,name)));};
-        this.#client.receiveMetaParticipantAdd=packet=>{this.#live();return receiveClientMetaParticipantAdd(app,this.#client,packet,()=>new ClientMetaParticipantGumps(app._clientGump,app._campaignProduction?.ui));}; // 각 수신은 현재 Client와 Gump 공장을 빌린다.
+        // 추가 수신은 현재 Client와 Gump 공장을 빌린다.
+        this.#client.receiveMetaParticipantAdd=packet=>{this.#live();return receiveClientMetaParticipantAdd(app,this.#client,packet,()=>new ClientMetaParticipantGumps(app._clientGump,app._campaignProduction?.ui));};
+        // 제거 수신은 같은 현재 Client의 Chat·Rig를 빌린다.
+        this.#client.receiveMetaParticipantRemove=packet=>{this.#live();return receiveClientMetaParticipantRemove(app,this.#client,packet);};
         // 메타 입장 감시도 Client 반납 뒤 이전 전역을 다시 빌리지 않는다.
         this.#client.monitorMetaParticipant=name=>{this.#live();return monitorClientMetaParticipant(app,this.#client,name);};
         // 전투섬 표시도 같은 Client와 현재 CS·Pool 수명에서 갱신한다.
