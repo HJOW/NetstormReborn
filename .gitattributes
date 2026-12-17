@@ -3497,3 +3497,6 @@ elecpj/tests/fixtures/meta-scene-cpp-20261217.tsv -text whitespace=cr-at-eol
 
 # 메타 전투 추가의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-battle-add-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# 메타 Sprite 출력의 독립 C++ 호출 관측을 보존한다.
+elecpj/tests/fixtures/meta-sprite-draw-cpp-20261217.tsv -text whitespace=cr-at-eol

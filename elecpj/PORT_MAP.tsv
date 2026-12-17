@@ -84,7 +84,7 @@ cpppj/src/client/NativeMetaProjection.cpp	mp	src/network/native-meta-projection.
 cpppj/src/client/NativeMetaSail.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaSailError.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaScene.cpp	mp	src/network/native-meta-scene.js;src/network/client-meta-glyph-extent.js;src/editor/client-meta-scene-gumps.js;src/network/client-meta-scene.js;src/network/netstorm-network-client.js	2e5e1c67f	partial	[exclude-mp] E2679·E2682 CPP 장면, E2684 Gump, E2685 현재 Client·Session, E2689 같은 World/UI 소유·재구축·반납. 자연 메타 진입은 EL-9-20에 남음. docs/elecpj-meta-scene-owner-2689-20261217.md
-cpppj/src/client/NativeMetaSpriteDraw.cpp	mp			todo	[exclude-mp]
+cpppj/src/client/NativeMetaSpriteDraw.cpp	mp	src/network/native-meta-sprite-draw.js	d2c3afb5ba8a8c86c058af575411076a4724b0e3	partial	[exclude-mp] E2717 참가자 이미지·전투 설명/버전·좌석 CPP 25관측. 현재 실제 렌더러 연결은 EL-9-20에 남음.
 cpppj/src/client/NativeMetaSpriteRefresh.cpp	mp	src/network/native-meta-sprite-refresh.js;src/network/client-meta-sprite-refresh.js	2c6ab7cc1	partial	[exclude-mp] E2627 CPP 본문, 실제 Client 표시 장치, E2686 Pop 실제 슬롯 및 E2687 카메라 배율 경계 확인. 다른 표시 경로와 자연 메타 장면·Draw는 EL-9-20·26에 남음. docs/webpj-sprite-pop-live-slot-2686-20261217.md
 cpppj/src/client/NativeMetaState.cpp	mp	src/network/native-meta-state.js	8efc76eb4	partial	[exclude-mp] E2647·E2674 State19 본문·CPP 세 관측·비동기 경계 완료. 실제 Client 장치와 상태 분배기 결선은 EL-9-17에 남음. docs/elecpj-meta-state-async-2674-20261217.md
 cpppj/src/client/NativeNsInfoInput.cpp	mp	elecpj/src/editor/native-ns-info-input.js;elecpj/src/editor/client-ns-input.js		partial	[exclude-mp] E2541 제품 HUD 입력 분배·독립 C++ 입력 관측 검사, 실제 메타 장면 종단 대조는 남음. E2197 담당 EL-9d3a-ns; 실제 호출 관계·완료 기준: docs/elecpj-meta-todo-assignment-2197-20261213.md; 구현/판정은 남음
