@@ -50,6 +50,7 @@ public sealed class RawDaisPostPopTests
             var empty = Enumerable.Range(0, count).Select(_ => (IReadOnlyList<FrameCode>)new List<FrameCode>()).ToArray();
             // 입력 슬롯을 실제 할당한 뒤 fixture의 현재 원시 상태를 작성한다.
             for (int sid = 5; sid <= 11; sid++) { Assert.Equal(sid, pool.Allocate(SidAllocation.Client)); pool.RawSlot(sid).Clear(); }
+            // 원본 입력과 같은 객체 타입과 좌표를 슬롯에 준비한다.
             void Place(int sid, byte type)
             {
                 Span<byte> raw = pool.RawSlot(sid);
@@ -109,6 +110,7 @@ public sealed class RawDaisPostPopTests
                 Pop = (_, _, _, _) => throw new Exception(), PlayAt = (_, _, _, _) => throw new Exception(),
                 ReserveShared = () => throw new Exception(), AddShared = (_, _, _) => throw new Exception(),
             });
+            // 피해 공통 몸체에 들어온 순간을 관측하고 원본 fixture처럼 중단한다.
             void Boundary(int sid, uint f) { effects.Add($"postpop:{sid},{f}"); throw new BoundaryException(); }
             var carrier = new RawCarrierPostPop(pool, types, loading, new()
             {
@@ -159,6 +161,7 @@ public sealed class RawDaisPostPopTests
             for (uint i = 0; i < 9; i++)
             {
                 DaisPostPopPlayer p = state.Players[i]; int at = (int)i * (patch ? 0xb4 : 0xac) + (patch ? 0x8c : 0x84);
+                // 바인딩된 Player의 지정 DWORD를 현재 기록에서 읽는다.
                 uint field(int offset) => BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(at + offset));
                 players.Add($"{dais.GrantFlag(i)},{(bound ? field(0) : p.First)},{(bound ? field(4) : p.FirstMirror)},{(bound ? field(8) : p.Second)},{(bound ? field(12) : p.SecondMirror)}");
             }
@@ -208,6 +211,17 @@ public sealed class RawDaisPostPopTests
                     Assert.Throws<BoundaryException>(() => reentrant.PostPop(5, 0));
                     Assert.Equal(patch ? 2 : 0x77, first[offset]);
                     Assert.Equal(patch ? 0x77 : 2, replacement[offset]);
+                }
+                if (patch && mode == "app" && flags == 1 && Value(input, "reserve") == 1)
+                {
+                    // 확보 효과가 저항 시간을 바꾸면 부착 직전에 같은 제단 상태를 다시 읽는다.
+                    var shared = new AltarSacrificeState { StruggleSeconds = 1 };
+                    state.SharedAltar = shared;
+                    hooks.ReserveRegular = () => { shared.StruggleSeconds = 4.25f; return true; };
+                    var current = new RawDaisPostPop(pool, temple, carrier, dais, state, hooks);
+                    effects.Clear();
+                    Assert.Throws<BoundaryException>(() => current.PostPop(7, 1));
+                    Assert.Equal(new[] { $"REG:21,7,{BitConverter.SingleToUInt32Bits(4.25f)}", "postpop:7,1" }, effects);
                 }
             }
             rows++;

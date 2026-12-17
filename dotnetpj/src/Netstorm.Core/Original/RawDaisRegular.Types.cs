@@ -13,7 +13,11 @@ public sealed class DaisRegularState
     /// <summary>기존 SP 저장 전역이다. CD는 정확한 Get/Set 분기를 사용한다.</summary>
     public SquidRewardState Sp { get; }
     /// <summary>현재 로컬 플레이어 번호다. callbacks 뒤 다시 읽는다.</summary>
-    public uint LocalOwner { get; set; }
+    public uint LocalOwner { get => SharedLocalOwner?.Invoke() ?? _localOwner; set => _localOwner = value; }
+    /// <summary>독립 구성의 로컬 플레이어 번호다.</summary>
+    private uint _localOwner;
+    /// <summary>실제 Client의 현재 로컬 플레이어를 조회한다.</summary>
+    public Func<uint>? SharedLocalOwner { get; set; }
     /// <summary>희생 코드표의 현재 타입 전역이다.</summary>
     public uint SacrificeType { get; set; } = 169;
     /// <summary>획득 SP의 현재 타입 전역이다.</summary>

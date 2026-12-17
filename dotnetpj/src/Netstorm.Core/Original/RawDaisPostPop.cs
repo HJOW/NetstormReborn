@@ -27,6 +27,8 @@ public sealed class DaisPostPopState
     public Func<double>? SharedLoginEnd { get; set; }
     /// <summary>제단 21 예약에 사용하는 현재 저항 시간이다.</summary>
     public float StruggleSeconds { get; set; } = 3.0f;
+    /// <summary>같은 제단 정기가 읽는 장기 저항 상태다.</summary>
+    public AltarSacrificeState? SharedAltar { get; set; }
     /// <summary>공통 피해 후처리와 같은 로딩 상태다.</summary>
     public CarrierPostPopState Loading { get; }
     /// <summary>실제 Player 기록이 없을 때 사용하는 독립 입력이다.</summary>
@@ -35,6 +37,8 @@ public sealed class DaisPostPopState
     public DaisPostPopState(CarrierPostPopState loading) => Loading = loading ?? throw new ArgumentNullException(nameof(loading));
     /// <summary>현재 로그인 종료 시각을 읽는다.</summary>
     public double CurrentLoginEnd() => SharedLoginEnd?.Invoke() ?? LoginEnd;
+    /// <summary>예약 직전에 실제 제단 상태의 현재 저항 시간을 읽는다.</summary>
+    public float CurrentStruggleSeconds() => SharedAltar?.StruggleSeconds ?? StruggleSeconds;
 }
 
 /// <summary>최초 배치에서 도달한 실제 공간·생성·표시 장치다.</summary>
@@ -193,7 +197,7 @@ public sealed class RawDaisPostPop
         if (!Handles(sid)) throw new ArgumentException("다이스 후처리 가상표 오류", nameof(sid));
         if (!IsDais(sid))
         {
-            if ((flags & 1) != 0 && Need(_hooks.ReserveRegular)()) Need(_hooks.AddRegular)(sid, 21, _state.StruggleSeconds);
+            if ((flags & 1) != 0 && Need(_hooks.ReserveRegular)()) Need(_hooks.AddRegular)(sid, 21, _state.CurrentStruggleSeconds());
             _postPop.DamageablePostPop(sid, flags); return;
         }
         if (!Suppressed())

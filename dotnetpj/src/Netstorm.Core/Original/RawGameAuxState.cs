@@ -269,6 +269,9 @@ public sealed partial class RawGameAuxState
     /// <summary>005412ec의 현재 받침 TYPE이며 HP 검사 예외가 읽는다.</summary>
     public UIntBox DaisTypeBox { get; } = new() { Value = 165u };
 
+    /// <summary>005412f0의 현재 룬 TYPE이며 의식과 룬 후처리가 같은 주소를 빌린다.</summary>
+    public UIntBox RuneTypeBox { get; } = new() { Value = 166u };
+
     /// <summary>00541244·48·4c의 현재 신전 TYPE이며 AI 건설과 메뉴가 같은 세 값을 읽는다.</summary>
     /// <remarks>cpppj RawCampaignSession의 tutorialTypes를 공통 전역 소유자에 둔다.</remarks>
     public uint[] TempleTypes { get; } = [123u, 124u, 125u];

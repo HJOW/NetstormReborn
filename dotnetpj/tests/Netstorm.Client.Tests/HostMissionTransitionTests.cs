@@ -1337,4 +1337,55 @@ public sealed class HostMissionTransitionTests
         Assert.True(session.TempleRitual.HasAbstractRune(dais));
     }
 
+    /// <summary>제품 미션의 실제 다이스 최초 Pop이 같은 Player에 등록되고 제단의 로컬 21을 예약한다.</summary>
+    [Fact]
+    public void MissionDaisFirstPopCreatesRealAltarAndPlayerSlots()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        var state = (DaisRegularState)typeof(HostSession).GetField("_daisState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        Assert.Same(session.PlayerRecords, state.PlayerRecords);
+        Assert.Same(session.GameAux.DaisTypeBox, state.Rune.SharedDaisType);
+        Assert.Same(session.GameAux.AltarTypeBox, state.Rune.SharedAltarType);
+        Assert.Same(session.GameAux.RuneTypeBox, state.Rune.SharedRuneType);
+        var ritualState = (TempleRitualState)typeof(RawTempleRitual).GetField("_state", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session.TempleRitual)!;
+        Assert.Same(session.GameAux.RuneTypeBox, ritualState.SharedRuneType);
+        uint originalRuneType = session.GameAux.RuneTypeBox.Value;
+        session.GameAux.RuneTypeBox.Value = 169;
+        Assert.Equal(169u, state.Rune.CurrentRuneType());
+        Assert.Equal(169u, ritualState.RuneTypeCurrent());
+        session.GameAux.RuneTypeBox.Value = originalRuneType;
+        bool originalMissionPost = session.WorldGlobals.MissionPost;
+        session.WorldGlobals.MissionPost = !originalMissionPost;
+        Assert.Equal(!originalMissionPost, state.Rune.CurrentSuppressDuration());
+        session.WorldGlobals.MissionPost = originalMissionPost;
+        uint originalLocalOwner = session.MissionPlayer.BattleOwner;
+        session.MissionPlayer.BattleOwner = originalLocalOwner == 1 ? 2u : 1u;
+        Assert.Equal(session.MissionPlayer.BattleOwner, state.LocalOwner);
+        session.MissionPlayer.BattleOwner = originalLocalOwner;
+        Assert.True(session.Gameplay.Authority.Boss);
+        var world = session.BuildPlayerWorldHooks();
+        // 기존 제단과 새 제단을 SID로 구별하며 원래 풀을 변경하지 않는다.
+        var before = Enumerable.Range(5, session.Pool.Capacity - 5)
+            .Where(sid => session.Pool.Slot(sid)[10] == 164 && (session.Pool.Slot(sid)[11] & RawSidPool.FreeBit) == 0).ToHashSet();
+        int dais = world.Create!(165, 2);
+        world.SetOwner!(dais, 2);
+        var terrain = (RawPostPop)typeof(HostSession).GetField("_terrainPostPop", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        var live = (RawPostPop)typeof(HostSession).GetField("_livePostPop", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        Assert.True(terrain.HandlesDais(dais));
+        Assert.True(live.HandlesDais(dais));
+        world.Pop!(dais, 240, 240, 0);
+        Assert.Equal(0, session.Pool.Slot(dais)[11] & 7);
+        int[] created = Enumerable.Range(5, session.Pool.Capacity - 5)
+            .Where(sid => !before.Contains(sid) && session.Pool.Slot(sid)[10] == 164 && (session.Pool.Slot(sid)[11] & 7) == 0).ToArray();
+        int altar = Assert.Single(created);
+        Assert.Equal(2, session.Pool.Slot(altar)[34]);
+        Assert.NotNull(session.PlayerProcesses.FindEvent(altar, 21));
+        Assert.Equal((uint)dais, BinaryPrimitives.ReadUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 0xb4 + 0x8c)));
+        Assert.Equal((uint)dais, BinaryPrimitives.ReadUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 0xb4 + 0x90)));
+        Assert.Equal(0u, session.PostPopDepth);
+    }
+
 }

@@ -22,10 +22,12 @@ public sealed class RunePostPopState
     public UIntBox? SharedRuneType { get; set; }
     /// <summary>같은 현재00594fa4를 빌린다. 독립 구성은 현재 값을 쓴다.</summary>
     public BoolBox? SharedSuppressedDuration { get; set; }
+    /// <summary>실제 Client의 현재 미션 억제 판정이며 공유 상자보다 우선한다.</summary>
+    public Func<bool>? SharedSuppressedDurationRead { get; set; }
     /// <summary>여러 의식 소비자가 원래 owner의 같은 번호를 계속 읽는다. 참조형 소비자에 임시 값을 반환하지 않는다.</summary>
     public uint CurrentRuneType() => SharedRuneType?.Value ?? RuneType;
     /// <summary>표시/소리/Player 갱신 콜백 뒤 현재 미션 상태를 다시 읽는다.</summary>
-    public bool CurrentSuppressDuration() => SharedSuppressedDuration?.Value ?? SuppressDuration;
+    public bool CurrentSuppressDuration() => SharedSuppressedDurationRead?.Invoke() ?? SharedSuppressedDuration?.Value ?? SuppressDuration;
     /// <summary>보상/의식/참여자/AI의 장기 참조를 같은 실제 DWORD에 연결한다.</summary>
     public uint CurrentAltarType() => SharedAltarType?.Value ?? AltarType;
     /// <summary>finder는 현재 값을 복사하고 참조형 소비자는 원래 owner 수명을 그대로 빌린다.</summary>

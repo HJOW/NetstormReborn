@@ -3638,7 +3638,7 @@ public sealed partial class HostSession
         var footprint = new RawSquidNeighbors(Pool, hash, spots, types, new RiftFrameCodeTables(WorldFrames));
         var reward = new RawSquidReward(Pool, types, TerrainBookkeeping, new SquidRewardState(), Sp);
         // 의식 후속 단계는 생성 시 사본이 아니라 같은 Client의 현재 권한과 사제 TYPE을 읽는다.
-        var templeState = new TempleRitualState { SharedAuthority = Gameplay.Authority, SharedPriestType = GameAux.PriestTypeBox };
+        var templeState = new TempleRitualState { SharedAuthority = Gameplay.Authority, SharedPriestType = GameAux.PriestTypeBox, SharedRuneType = GameAux.RuneTypeBox };
         RawTempleRitual? ritual = null;
         var templeHooks = new TempleRitualHooks
         {
@@ -3649,7 +3649,7 @@ public sealed partial class HostSession
             PlayAt = (x, y, name, loop) => PlayDaisSoundAt(x, y, name, loop),
             ReserveShared = () => ReserveDaisRitual(),
             AddShared = (sid, @event, payload) => AddDaisRitual(sid, @event, payload),
-            Count = sid => ritual!.Count(sid),
+            Count = sid => _daisVirtualCount?.Invoke(sid) ?? ritual!.Count(sid),
         };
         var actions = new RawPriestRitualActions(Pool, WorldFrames, new()
         {
@@ -3659,12 +3659,19 @@ public sealed partial class HostSession
         });
         ritual = new RawTempleRitual(Pool, hash, types, WorldFrames, shapes, spots, footprint, reward, actions, templeState, templeHooks);
         _templeRitual = ritual;
-        var runeState = new RunePostPopState();
+        var runeState = new RunePostPopState
+        {
+            SharedDaisType = GameAux.DaisTypeBox, SharedAltarType = GameAux.AltarTypeBox,
+            SharedRuneType = GameAux.RuneTypeBox, SharedSuppressedDurationRead = () => WorldGlobals.MissionPost,
+        };
         var rune = new RawRunePostPop(Pool, hash, types, runeState, terrainPostPop, new()
         {
             ReserveRegular = () => ReserveRuneRegular(),
             AddRegular = (sid, @event, payload) => AddRuneRegular(sid, @event, payload),
             StartConstruction = (sid, seconds) => WorldConstructionProgress.Start(sid, seconds),
+            PlayerFlags = Pool.Edition == OriginalEdition.Patch1078
+                ? owner => owner <= 8 ? PlayerRecords[owner * 0xb4 + 0x50] : throw new ArgumentOutOfRangeException(nameof(owner), "룬 현재 Player 범위")
+                : null,
         });
         terrainPostPop.SetRunePostPop(rune);
         _livePostPop?.SetRunePostPop(rune);
@@ -3701,6 +3708,10 @@ public sealed partial class HostSession
             ClearBlocked = (point, type, owner) => ClearDaisBlocked(point, type, owner),
         });
         var state = new DaisRegularState(templeState, runeState, new SquidProcessState(), new SquidRewardState(), unchecked((uint)MissionPlayer.BattleOwner));
+        if (Pool.Edition == OriginalEdition.Patch1078) state.BindPlayerRecords(Pool.Edition, PlayerRecords);
+        state.SharedLocalOwner = () => unchecked((uint)MissionPlayer.BattleOwner);
+        state.SharedNuggetType = GameAux.NuggetTypeBox;
+        _daisState = state;
         int[] elements = new int[types.Count];
         // 모든 타입 번호의 원소를 같은 실제 TYPE 표에서 읽는 반복문이다.
         for (int index = 0; index < elements.Length; index++)

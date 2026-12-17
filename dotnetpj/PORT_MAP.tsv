@@ -3071,6 +3071,8 @@ cpppj/src/client/RawCampaignRitual.inc	Netstorm.Game/ClientHostGame.AiSession.cs
 cpppj/src/o/RawNuggetReplenish.cpp	Netstorm.Game/ClientHostGame.AiSession.cs	e399628766918336e8cf3188f9dfe4eec3161b58	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.DaisSession.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	session
 cpppj/src/client/RawCampaignRitual.inc	Netstorm.Game/ClientHostGame.DaisSession.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session
+# ConnectDaisLifecycle의 최초 Pop 결선만 이식했다. 제단 정기·삭제·내용물 통지는 남았다.
+cpppj/src/client/RawCampaignRitual.inc	Netstorm.Client/Host/HostSession.DaisPostPop.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	port
 cpppj/src/client/RawGameMenuBar.cpp	Netstorm.Client/Gump/RawGameMenuBar.cs	5adcf532b7704c1173f20c500ea7994249978a4d	L1
 cpppj/src/client/RawGameMenuBar.h	Netstorm.Client/Gump/RawGameMenuBar.cs	5adcf532b7704c1173f20c500ea7994249978a4d	L1
 cpppj/src/client/RawGameMenus.cpp	Netstorm.Client/Gump/RawGameMenus.Game.cs	b72689dfc5329720e79c67999c562342609ceabf	L1
