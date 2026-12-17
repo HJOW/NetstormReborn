@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-17 재개 — E2741 LAN 이름 조회 반납 완료.** 사용자 지시로 재개했다. Node26·22 소켓 관련 각 46/46, Electron lint·빌드·대응표·경계 통과. 다음은 웹 Node26 정기 전체 회귀다. 메타 Session·Players 초안의 제품 결선과 사용자/물리 장치 확인은 남는다. [근거](docs/elecpj-lan-name-cancellation-2741-20261217.md).
+**2026-12-17 재개 — E2741 LAN 이름 조회 반납·E2742 웹 정기 회귀 완료.** Node26·22 소켓 관련 각 46/46, Electron lint·빌드·대응표·경계와 웹 Node26 전체 7,409/7,409 통과. 메타 Session·Players 초안의 제품 결선과 사용자/물리 장치 확인은 남는다. [이름 조회](docs/elecpj-lan-name-cancellation-2741-20261217.md) · [웹 회귀](docs/webpj-node26-regression-2742-20261217.md).
 
 - **LAN 이름 조회 반납(E2741 완료).** 문서별 링크 조회 취소·실제 UDP 닫힘 대기·늦은 응답 차단을 제품에 반영했다. Player 메뉴의 별도 동기 조회는 다른 PC 이름을 여전히 지원하지 않는다(EL-9-32); 실제 다른 PC는 UV-5다.
 - **메타 Session의 Core 대여(E2733).** 현재 공통 준비 World는 Player1 Core만 허용하지만 C++ State19 메타 Session은 같은 Client의 캐시 Core를 사용한다. `extracted/e2733-apply-after-regression.py`와 실제 Session/오류 경계 시험을 준비했고 독립 초안에서 Node26/22와 기존 일반 World 30건을 확인했다. 실제 제품 결선·양 프로젝트 검사·커밋은 남는다. 메타 World의 설치 전 표시/선택·HUD·자연 상태19 진입은 이 초안만으로 완료되지 않는다(EL-9-17·20).
@@ -587,7 +587,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 웹 Node26 E2662 첫 실행 실패, v26.13.0 | 7,406/7,407 | 177,646.4322ms·실패1·종료1. 채팅 fixture 이식 목록 누락, E2663에서 등록·집중 검사 통과, E2664 전체 재회귀 통과. `extracted/e2662-web26-full.log`. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2731 정기, v26.13.0 | 7,409/7,409 | 190,688.1265ms·실패/취소/skip/todo0·종료0. `extracted/e2731-web26-full.log`·사용자 자료 격리, 소스 `c074ae30d` 고정. 비회귀 작업 4/4(E2695·E2696·E2734·E2741), 다음 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2742 정기, v26.13.0 | 7,409/7,409 | 180,592.0862ms·실패/취소/skip/todo0·종료0. `extracted/e2742-web26-full.log`·사용자 자료 격리, 소스 `bb67fe621` 고정. 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node22 E2737 정기, v22.23.5 | 7,409/7,409 | 245,507.5079ms·실패/취소/skip/todo0·종료0. `extracted/e2737-web22-full.log`·사용자 자료 격리, 소스 `0b9972a23` 고정. 비회귀 작업 2/8(E2734·E2741). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
