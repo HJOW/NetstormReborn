@@ -65,6 +65,14 @@ public sealed class DaisRegularState
         byte[]? records = PlayerRecords;
         return records is null ? GrantFlags[owner] : records[owner * (PlayerEdition == OriginalEdition.Patch1078 ? 0xb4 : 0xac) + (PlayerEdition == OriginalEdition.Patch1078 ? 0x71 : 0x69)];
     }
+    /// <summary>PATCH 가상 Count 호출 전에 선택한 실제 grant BYTE 주소를 유지한다.</summary>
+    public ref byte GrantFlagSlot(uint owner)
+    {
+        if (owner > 8) throw new ArgumentOutOfRangeException(nameof(owner), "다이스 grant Player 범위");
+        byte[]? records = PlayerRecords;
+        if (records is null) return ref GrantFlags[owner];
+        return ref records[owner * (PlayerEdition == OriginalEdition.Patch1078 ? 0xb4 : 0xac) + (PlayerEdition == OriginalEdition.Patch1078 ? 0x71 : 0x69)];
+    }
     /// <summary>Count가 재진입해 기록을 바꿔도 앞에서 선택한 실제 BYTE 주소를 유지한다.</summary>
     public void SetGrantFlagSlot(uint owner, byte value)
     {
