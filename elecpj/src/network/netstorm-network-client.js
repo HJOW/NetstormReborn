@@ -20,6 +20,7 @@ import {receiveClientMetaBattleDescription} from './client-meta-battle-descripti
 import {receiveClientMetaParticipantName} from './client-meta-participant-name.js'; // 현재 Client의 88h 이름 수신이다.
 import {receiveClientMetaBattleRemove} from './client-meta-battle-remove.js'; // 같은 Client의 전투섬 제거 수신이다.
 import {receiveClientMetaBattleAdd} from './client-meta-battle-add.js'; // 같은 Client의 전투섬 생성 수신이다.
+import {descendClientMetaZone} from './client-meta-descend.js'; // 영역 확인창의 하강 부모다.
 import {joinClientMetaBattle,sailClientMetaParticipant,dispatchClientMetaSailInput} from './client-meta-sail.js'; // 현재 Client의 실제 항해·좌석·입력이다.
 import {constructClientMetaParticipant} from './client-meta-participant-create.js';
 import {receiveClientMetaParticipantRemove} from './client-meta-participant-remove.js'; // 현재 Client의 21h 이탈을 연결한다.
@@ -183,6 +184,8 @@ export class NetstormNetworkClient {
     // 메뉴가 처음 선택할 때만 같은 HUD 공장을 빌리며 생성 자체로 창/State/소켓을 열지 않는다.
     multiplayerWindow() { this.#live();return this.#multiplayer??=makeNetstormMultiplayerWindow(this.#app); }
     // 한 동기 저장 호출의 순수 조회기를 같은 현재 저장소/보조 전역에서 만들며 World와 loaded를 요구하지 않는다.
+    // 이미 준비한 같은 Meta Runtime만 돌려주며 조회로 만들지 않는다(E2774).
+    metaRuntime() { this.#live();return this.#runtime??null; }
     // 현재 메타 UI의 실제 NSInfo 갱신만 실행한다. 다른 모드에 임시 성공 장치를 만들지 않는다.
     refreshNativePacketInfo() { this.#live();if(typeof this.#ui?.refreshInfo==='function')return this.#ui.refreshInfo();return refreshClientNsInfo(this.#app); }
     // 메타가 소유한 재생성 또는 현재 전투의 실제 Uber HUD를 같은 Client Gump 위에서 다시 만든다.
@@ -344,6 +347,17 @@ export class NetstormNetworkClient {
     #currentMeta() { this.#live();if(!this.#runtime)throw new Error('현재 메타 송신 Runtime 미준비');return this.#runtime; }
     // 같은 현재 Runtime의 1fh 상태 송신에 원래 payload writer를 전달한다.
     sendMetaStatus(writePayload) { return this.#currentMeta().sendMetaStatus(writePayload); }
+    // 원문 MetaRefresh(c6)는 현재 11로 루트 로그인 요청을 다시 보낸다.
+    refreshMetaZones() { return this.#currentMeta().refreshZones(); }
+    // 영역 확인창 Yes(a4)의 하강은 같은 Client 존 표·항해·메타 표시 반납·19 직접 실행을 순서대로 묶는다(2026-12-18 E2775).
+    descendMetaZone(zone) {
+        this.#live();const app=this.#app,client=this.#client;
+        return descendClientMetaZone(client,zone,{
+            challenge:()=>Boolean(app._surfaceStorage?.ownerMode.challenge),records:()=>client.localStateGlobals().metaZones().records,tell:name=>app._openTell(name),
+            sendStatus:writer=>this.sendMetaStatus(writer),sail:position=>sailClientMetaParticipant(client,position),leaveDisplay:()=>this.leaveMetaDisplay(),
+            state:()=>client.localStateGlobals().state(),processState:()=>this.#ui.processState(),
+        });
+    }
     // 같은 현재 Client의 연결표를 선택하는 67h 자료 송신을 전달한다.
     sendMetaData(key,data,count) { return this.#currentMeta().sendMetaData(key,data,count); }
     // 현재 연결된 메타 owner에 실제 전투 설명 바이트를 전달한다.

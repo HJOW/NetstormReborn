@@ -22,11 +22,14 @@ import { netstormNativeTitle } from '../editor/netstorm-native-title.js';
 import { nativeMainMenuActivityNow } from '../editor/native-main-menu-activity.js'; // 실제 메인 부모만 생성과 같은 벽시계로 Idle한다.
 import { editorIceDeleteInput } from '../editor/ice-tower-delete-input.js';
 import { technicalHelpInput } from './technical-help.js';
+import { gameMenuScriptCode } from '../../../webpj/www/core/game-menu-commands.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 // 메타 상태에서만 소비하는 항해·영역 요청 명령이다(NativeMetaSail·NativeMetaZoneInput, E2770).
 // 9b(Player 정보)는 cpppj에도 소비자가 없어 Guide/Gump 전달 뒤 버린다(E2772).
-const META_COMMANDS = new Set([0x0200006b, 0x0200006c, 0x020000e3, 0x020000fe, 0x020000e8, 0x0200009b]);
+const META_COMMANDS = new Set([0x0200006b, 0x0200006c, 0x020000e3, 0x020000fe, 0x020000e8, 0x0200009b, 0x020000a4, 0x020000c6]);
+// 메타 Tell 단추의 원본 명령 이름이다. 선택한 숫자 인자를 두 인자에 같게 싣는다(cpppj QueueScriptCommand, 2026-12-18 E2775).
+const META_TELL_NAMES = new Set(['chalsailpos', 'chalsailjoinbattle', 'chalforcejoinbattle', 'chaljoinbattlenowarning', 'decendtochallevel', 'metarefresh']);
 export const SET_ALL_BRIDGE = 0x020000d6;
 // 원문 개별 Cracked/Normal/Hard 세 명령은 연속 ID이며 y는 메뉴가 보관한 SID다.
 export const SET_BRIDGE_CRACKED = 0x02000125, SET_BRIDGE_NORMAL = 0x02000126, SET_BRIDGE_HARD = 0x02000127;
@@ -113,6 +116,7 @@ export function createEditorExtensions(host) {
             if (name === 'delstatefile') { app._clientInputQueue.pushCommand(DELETE_SAVED_STATE, 0, 0); return true; }
             if (name === 'setallbridge') { app._clientInputQueue.pushCommand(SET_ALL_BRIDGE, 0, Number(command.argument) | 0); return true; }
             if (name === 'setowner') { app._clientInputQueue.pushCommand(SET_OBJECT_OWNER_COMMAND, 0, Number(command.argument) | 0); return true; }
+            if (META_TELL_NAMES.has(name) && app._surfaceStorage?.ownerMode.challenge) { const value = Number.parseInt(String(command.argument ?? '').trim(), 10) | 0; app._clientInputQueue.pushCommand(gameMenuScriptCode(name), value, value); return true; }
             if (name !== 'readfort') return false;
             if(catalog['editor.readMode']?.()===0)state(app).state.queueMultiplayerRead(String(command.argument??''));else state(app).state.request(String(command.argument??'')); return true;
         },
@@ -147,7 +151,7 @@ export function createEditorExtensions(host) {
             const battle = ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes(code) ? state(app) : states.get(app))?.state.generalBattleCommand(event); if (battle) return battle; // 실제 일반 이탈/강제 시작은 같은 Guide/Gump 뒤 Native 부모에 맡긴다.
             if(code===MULTIPLAYER_CONNECT)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 일반 Connect와 LAN1~6 모두 Guide/Gump 뒤 같은 실제 큐에서 소비한다.
             // 메타 항해(6b/6c/e3/fe)·영역 요청(e8)은 원문 UberGump처럼 Guide/Gump 뒤 현재 메타 Client가 소비한다. (2026-12-18 E2770)
-            if(app._surfaceStorage?.ownerMode.challenge&&META_COMMANDS.has(code))return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;const client=app.platform.extensions.invoke('network.client',()=>{throw new Error('메타 명령의 현재 Client 미준비');},app).client();dispatchClientMetaCommand(app,client,event);};
+            if(app._surfaceStorage?.ownerMode.challenge&&META_COMMANDS.has(code))return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('메타 명령의 현재 Client 미준비');},app);dispatchClientMetaCommand(app,network.client(),event,network);};
             if(code===0x020000b9)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 원문 큐 머리의 이름 요청도 Guide/Gump 뒤에서만 연다.
             // 원본 개발자 JoinTestBattle(0x0200002b, PE542ce0→5427a4)이다. Guide/Gump 뒤 실제 선행 저장·이름 관문·1bh·현재 Source 선택을 잇는다. Run의 실제 State 부모는 EL-9d다. (2026-12-09 WB04-E1856)
             if(code===0x0200002b)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;return state(app).state.joinTestBattleInput(event);};

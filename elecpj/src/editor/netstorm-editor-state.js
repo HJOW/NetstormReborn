@@ -254,6 +254,11 @@ export class NetstormEditorState {
                 if (network?.tcp) return { network, meta: typeof transport.metaSource === 'function' ? transport.metaSource() ?? null : null, device: transport };
             }
         }
+        // 메타 장면은 같은 장기 Meta Runtime의 SharedNetwork를 Source로 쓰고, 편집 전송만 있으면 그 장치를 넘긴다(cpppj 2026-12-18 E2774 대조).
+        const meta = app.platform.extensions.invoke('network.client', () => null, app)?.metaRuntime() ?? null;
+        if (meta) return { network: meta.sharedNetwork(), meta, device: meta };
+        if (this.#editor.transport) return { network: { tcp: null, editor: this.#editor.transport }, meta: null, device: this.#editor.transport };
+        // 원문은 Source가 없으면 Meta Runtime을 동기로 만들지만 브라우저 소켓 준비는 비동기라 명시 오류를 유지한다.
         throw new Error('Native 전투의 실제 TCP/Meta Source 미연결(EL-9d)');
     }
     // CPP UberGump::Event의 JoinTestBattle 분기다. Guide/Gump 우선은 caller가 맡고 여기서는 실제 선행 저장·이름 관문·1bh·현재 Source 선택을 연결한다. Run의 실제 State 부모는 EL-9d다. (2026-12-09 WB04-E1856)
@@ -268,7 +273,14 @@ export class NetstormEditorState {
         return dispatchViewMetaInput(event, app._clientLocal.viewMetaCommand().value, {
             serverCount: () => chat.nsInfoGlobals().servers.length,
             invalidServer: () => { chat.writeDiagnosticLog(19, 'An invalid server is selected. Forcing number 0.\n'); chat.configuration().set('curServer', '0'); },
-            descend: () => { throw new Error('ViewMeta Descend의 실제 메타 부모 미연결(EL-9d)'); },
+            // cpppj RequestFortDescend(004b3760): 같은 Fort의 지역 준비·저장 뒤 next19·6BYTE·현재 서버 선택을 예약한다. (E2774)
+            descend: territory => {
+                if (!app._campaignWorld) throw new Error('Descend 저장의 실제 현재 Session 없음');
+                const network = app.platform.extensions.invoke('network.client', () => { throw new Error('Descend의 실제 자연 Client 미연결'); }, app);
+                const record = network.prepareFortDescendSnapshot(territory), next = app._clientLocal.state().next, view = new DataView(record.buffer, record.byteOffset, record.byteLength);
+                next[0] = 19; next[0x48 / 4] = view.getUint32(0, true); next[0x4c / 4] = ((next[0x4c / 4] & 0xffff0000) | view.getUint16(4, true)) >>> 0;
+                next[0x44 / 4] = chat.nsInfoGlobals().serverSelection >>> 0;
+            },
         });
     }
     // 실제 타이머가 선택하는 중단도 같은 상태/삭제를 사용하며 호출 중 World를 반납하지 않는다.

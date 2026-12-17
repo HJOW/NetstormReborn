@@ -107,12 +107,12 @@ test('제품 ViewMeta 뗌은 갈고리 없이 소비만 하고 잘못된 서버�
     } finally { s.finish(); }
 });
 
-test('제품 ViewMeta 유효 서버는 실제 목록 검증 뒤 Descend의 메타 부모 부재를 기록한다', (t) => {
+test('제품 ViewMeta 유효 서버는 실제 목록 검증 뒤 World 없는 Descend를 거절한다', (t) => {
     const s = multiplayerFortScene(t), { app } = s;
     try {
         const command = app._clientLocal.viewMetaCommand().value;
         const beforeCur = app._gameData.get('curServer');
-        assert.throws(() => caller(app, { code: command, x: 0, y: ((0xffff << 16) | 7) >>> 0 })(), /실제 메타 부모 미연결/);
+        assert.throws(() => caller(app, { code: command, x: 0, y: ((0xffff << 16) | 7) >>> 0 })(), /실제 현재 Session 없음/);
         assert.equal(app._gameData.get('curServer'), beforeCur);
     } finally { s.finish(); }
 });

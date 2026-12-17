@@ -5096,7 +5096,8 @@ export class Netstorm {
         if (!this._clientGameplay?.player?.playerKnown) return;
         const storage = this._surfaceStorage, kernel = this._clientKernel, screen = this._clientPaletteScreen, clock = this._gameClock;
         if (!storage || !kernel || !screen || !clock) throw new Error('번개 기술 부모의 실제 표면 저장소·커널·팔레트·시계 없음');
-        if (storage.ownerMode.challenge) throw new Error('번개 메타맵 00479650 의 실제 기록 조회 미복원');
+        // cpppj도 메타맵 기록 조회(00479650)를 복원하지 않아 예외를 낸다. 표시 전용 효과라 Electron 메타에서는 상태·난수 변화 없이 건너뛴다(웹의 metamap은 항상 거짓). (2026-12-18 E2774)
+        if (storage.ownerMode.challenge) { if (!this._metaThunderNoted) { this._metaThunderNoted = true; console.info('Netstorm: 메타맵 번개 표시 00479650 은 원본 클론에도 미복원이라 건너뜁니다.'); } return; }
         const players = this._clientCoreData.players;
         const at = (this._clientGameplay.player.battleOwner >>> 0) * 180 + 0x9c;
         if (at < 0 || at + 4 > players.length) throw new RangeError('번개 현재 Player 기술 DWORD 범위');
