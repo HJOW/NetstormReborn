@@ -4,11 +4,12 @@ import { createAdaptiveUpscaler } from './adaptive-upscaler.js';
 // 표시기 수명과 같은 출력 장치다. 선택 여부·오류 보고·GPU 생성은 외부에서 주입할 수 있다.
 export class ElectronAdaptiveOutput {
     // 같은 앱 문서와 현재 선택/생성/보고 경계이며 기본 웹에는 설치되지 않는다.
-    #document; #enabled; #create; #report; #device = null; #state = 'unprobed';
+    #document; #enabled; #create; #report; #options; #device = null; #state = 'unprobed';
     // 생성만으로 그래픽 컨텍스트나 화면을 만들지 않는다.
-    constructor(document, { enabled, create = createAdaptiveUpscaler, report = () => {} }) {
-        if (!document || typeof enabled !== 'function' || typeof create !== 'function' || typeof report !== 'function') throw new TypeError('업스케일 표시 장치의 현재 문서와 경계가 필요합니다.');
-        this.#document = document; this.#enabled = enabled; this.#create = create; this.#report = report;
+    // options는 현재 FSR/안티앨리어싱 선택이며 생략하면 기존처럼 FSR 확대만 한다(8차, E2759).
+    constructor(document, { enabled, create = createAdaptiveUpscaler, report = () => {}, options = null }) {
+        if (!document || typeof enabled !== 'function' || typeof create !== 'function' || typeof report !== 'function' || (options !== null && typeof options !== 'function')) throw new TypeError('업스케일 표시 장치의 현재 문서와 경계가 필요합니다.');
+        this.#document = document; this.#enabled = enabled; this.#create = create; this.#report = report; this.#options = options;
     }
     // 메뉴가 요청할 때만 WebGL2와 셰이더 생성을 시험하며 실패한 장치는 다시 시도하지 않는다.
     probe() {
@@ -33,10 +34,14 @@ export class ElectronAdaptiveOutput {
     // 선택되지 않았거나 지원하지 않으면 Canvas를 건드리지 않고 false를 돌려준다.
     present(context, source, layout) {
         if (this.#state === 'disposed') throw new Error('반납한 업스케일 표시 장치입니다.');
-        if (!this.#enabled() || this.#state === 'unsupported' || this.#state === 'failed' || layout.canvasWidth < source.width || layout.canvasHeight < source.height) return false;
+        if (!this.#enabled() || this.#state === 'unsupported' || this.#state === 'failed') return false;
+        // FSR은 원본보다 작은 출력에 쓰지 않는다. 안티앨리어싱만 남으면 C++처럼 논리 화면에 적용한 뒤 쌍선형으로 맞춘다.
+        const selected = this.#options?.() ?? { fsr: true, antiAliasing: false };
+        const fsr = Boolean(selected.fsr) && layout.canvasWidth >= source.width && layout.canvasHeight >= source.height, antiAliasing = Boolean(selected.antiAliasing);
+        if (!fsr && !antiAliasing) return false;
         try {
             if (!this.probe()) return false;
-            const image = this.#device.render(source, layout.canvasWidth, layout.canvasHeight);
+            const image = fsr && !antiAliasing ? this.#device.render(source, layout.canvasWidth, layout.canvasHeight) : this.#device.render(source, layout.canvasWidth, layout.canvasHeight, { fsr, antiAliasing });
             context.setTransform(1, 0, 0, 1, 0, 0); context.imageSmoothingEnabled = false; context.drawImage(image, 0, 0, layout.canvasWidth, layout.canvasHeight); return true;
         } catch (error) {
             this.#fail(error);

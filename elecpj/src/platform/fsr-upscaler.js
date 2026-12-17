@@ -1,5 +1,6 @@
-// AMD FSR 1.0 EASU와 RCAS를 Electron WebGL2에서 실행하는 독립 출력 장치다.
-// 사용: createFsrUpscaler(document)의 render(원본 Canvas, 출력 폭, 출력 높이)와 dispose()를 호출한다.
+// AMD FSR 1.0 EASU와 RCAS, cpppj와 같은 윤곽선 안티앨리어싱을 Electron WebGL2에서 실행하는 독립 출력 장치다.
+// 사용: createFsrUpscaler(document)의 render(원본 Canvas, 출력 폭, 출력 높이, {fsr, antiAliasing})와 dispose()를 호출한다.
+// 네 번째 인자를 생략하면 FSR 확대만 한다. 안티앨리어싱은 8차 후순위 요구로 2026-12-17 E2759에서 추가했다.
 import { FSR_COMMON, FSR_CORE } from './fsr-headers.generated.js';
 
 // C++ FsrEasuCon CPU 경로처럼 각 연산을 단정도로 반올림해 네 uint4 상수를 만든다.
@@ -59,6 +60,42 @@ const SHARPEN_SHADER = PREFIX + `
 uniform vec2 outputSize; out vec4 color;
 void main(){uvec4 c;FsrRcasCon(c,0.2);vec3 result;FsrRcasF(result.r,result.g,result.b,uvec2(uint(gl_FragCoord.x),uint(outputSize.y-gl_FragCoord.y)),c);color=vec4(result,1.0);}`;
 
+// cpppj GpuPresenter의 PSAntiAlias(FXAA 3.11 부분 화소 섞기 단순화)를 같은 순서로 옮긴다(8차, E2759).
+// HLSL 좌표는 위쪽 행이 원점이며 반 화소 쌍선형 표본은 두 화소의 평균과 같다. 범위 밖은 가장자리로 제한한다.
+const ANTI_ALIAS_SHADER = `#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D image; out vec4 color;
+vec3 tap(ivec2 p){ivec2 s=textureSize(image,0);p=clamp(p,ivec2(0),s-1);return texelFetch(image,ivec2(p.x,s.y-1-p.y),0).rgb;}
+float luma(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}
+void main(){
+  ivec2 p=ivec2(int(gl_FragCoord.x),textureSize(image,0).y-1-int(gl_FragCoord.y));
+  vec3 m=tap(p),n=tap(p+ivec2(0,-1)),s=tap(p+ivec2(0,1)),e=tap(p+ivec2(1,0)),w=tap(p+ivec2(-1,0));
+  float lM=luma(m),lN=luma(n),lS=luma(s),lE=luma(e),lW=luma(w);
+  float lMax=max(lM,max(max(lN,lS),max(lW,lE))),lMin=min(lM,min(min(lN,lS),min(lW,lE)));
+  float range=lMax-lMin;
+  if(range<max(0.0312,lMax*0.125)){color=vec4(m,1.0);return;}
+  float lNW=luma(tap(p+ivec2(-1,-1))),lNE=luma(tap(p+ivec2(1,-1))),lSW=luma(tap(p+ivec2(-1,1))),lSE=luma(tap(p+ivec2(1,1)));
+  float lAvg=(2.0*(lN+lS+lW+lE)+lNW+lNE+lSW+lSE)/12.0;
+  float blend=clamp(abs(lAvg-lM)/range,0.0,1.0);
+  blend=smoothstep(0.0,1.0,blend);
+  blend=blend*blend*0.75;
+  float edgeH=abs((lNW+lSW)-2.0*lW)+2.0*abs((lN+lS)-2.0*lM)+abs((lNE+lSE)-2.0*lE);
+  float edgeV=abs((lNW+lNE)-2.0*lN)+2.0*abs((lW+lE)-2.0*lM)+abs((lSW+lSE)-2.0*lS);
+  bool horizontal=edgeH>=edgeV;
+  float g1=abs((horizontal?lN:lW)-lM),g2=abs((horizontal?lS:lE)-lM);
+  ivec2 side=horizontal?ivec2(0,1):ivec2(1,0);
+  if(g1<g2)side=-side;
+  vec3 neighbor=(m+tap(p+side))*0.5;
+  vec3 average=(m+n+s+e+w)*0.2;
+  color=vec4(mix(m,mix(neighbor,average,0.35),clamp(blend*1.5+0.15,0.0,1.0)),1.0);
+}`;
+// FSR 없이 안티앨리어싱만 켰을 때 cpppj PSBlit처럼 논리 결과를 출력 크기에 쌍선형으로 맞춘다.
+const BLIT_SHADER = `#version 300 es
+precision highp float;
+uniform sampler2D image; uniform vec2 outputSize; out vec4 color;
+void main(){color=vec4(texture(image,gl_FragCoord.xy/outputSize).rgb,1.0);}`;
+
 // 셰이더 컴파일 실패를 지원 불가로 숨기지 않고 진단과 함께 전달한다.
 function compile(gl, kind, source) {
     const shader = gl.createShader(kind); if (!shader) throw new Error('업스케일 셰이더를 만들 수 없습니다.');
@@ -93,6 +130,8 @@ function makeTexture(gl) {
 export class FsrUpscaler {
     // 출력 Canvas·GL 장치와 각 단계의 프로그램·텍스처·대상 수명이다.
     #canvas; #gl; #expand = null; #sharpen = null; #source = null; #middle = null; #framebuffer = null; #vao = null; #width = 0; #height = 0; #disposed = false;
+    // 안티앨리어싱·쌍선형 프로그램과 논리 크기 중간 텍스처는 처음 켤 때만 만든다(E2759).
+    #antiAlias = null; #blit = null; #smooth = null; #smoothWidth = 0; #smoothHeight = 0; #middleWidth = 0; #middleHeight = 0;
     // 지원 확인을 마친 동일 Canvas와 WebGL2 컨텍스트를 받는다.
     constructor(canvas, gl) {
         this.#canvas = canvas; this.#gl = gl;
@@ -110,27 +149,73 @@ export class FsrUpscaler {
         const maximum = gl.getParameter(gl.MAX_TEXTURE_SIZE), viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
         return width <= maximum && height <= maximum && width <= viewport[0] && height <= viewport[1];
     }
-    // 현재 입력을 목표 크기로 확대한 뒤 같은 크기의 선명화 결과 Canvas를 돌려준다.
-    render(source, width, height) {
+    // 현재 입력에 선택한 안티앨리어싱을 적용한 뒤 FSR 확대·선명화 또는 쌍선형 확대를 거쳐 결과 Canvas를 돌려준다.
+    // FSR은 원본 이상 크기만 받는다. 안티앨리어싱만 켠 출력은 원본보다 작아도 된다.
+    render(source, width, height, { fsr = true, antiAliasing = false } = {}) {
         if (this.#disposed) throw new Error('반납한 업스케일 장치입니다.');
         const gl = this.#gl; if (gl.isContextLost()) throw new Error('업스케일 그래픽 컨텍스트가 손실됐습니다.');
+        if (!fsr && !antiAliasing) throw new RangeError('업스케일 또는 안티앨리어싱 중 하나는 선택해야 합니다.');
         const maximum = gl.getParameter(gl.MAX_TEXTURE_SIZE), viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
-        if (!source || !Number.isInteger(source.width) || !Number.isInteger(source.height) || source.width < 1 || source.height < 1 || !Number.isInteger(width) || !Number.isInteger(height) || width < source.width || height < source.height || Math.max(source.width, source.height, width, height) > maximum || width > viewport[0] || height > viewport[1]) throw new RangeError('업스케일 입력 또는 출력 크기가 지원 범위를 벗어났습니다.');
+        if (!source || !Number.isInteger(source.width) || !Number.isInteger(source.height) || source.width < 1 || source.height < 1 || !Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || (fsr && (width < source.width || height < source.height)) || Math.max(source.width, source.height, width, height) > maximum || width > viewport[0] || height > viewport[1]) throw new RangeError('업스케일 입력 또는 출력 크기가 지원 범위를 벗어났습니다.');
         const resized = this.#width !== width || this.#height !== height;
         if (resized) { this.#canvas.width = width; this.#canvas.height = height; }
         if (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height) throw new Error('업스케일 출력 버퍼의 실제 크기가 다릅니다.');
-        gl.bindVertexArray(this.#vao); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.DITHER); gl.viewport(0, 0, width, height);
+        this.#width = width; this.#height = height;
+        gl.bindVertexArray(this.#vao); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.DITHER);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.#source); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-        gl.bindTexture(gl.TEXTURE_2D, this.#middle);
-        if (resized) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this.#framebuffer); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.#middle, 0);
-        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('업스케일 프레임 버퍼가 불완전합니다.');
-        if (resized) { this.#width = width; this.#height = height; }
-        gl.useProgram(this.#expand); gl.bindTexture(gl.TEXTURE_2D, this.#source); gl.uniform1i(gl.getUniformLocation(this.#expand, 'image'), 0); gl.uniform4uiv(gl.getUniformLocation(this.#expand, 'easuConstants[0]'), computeFsrEasuConstants(source.width, source.height, width, height)); gl.uniform2f(gl.getUniformLocation(this.#expand, 'outputSize'), width, height); gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.#sharpen); gl.bindTexture(gl.TEXTURE_2D, this.#middle); gl.uniform1i(gl.getUniformLocation(this.#sharpen, 'image'), 0); gl.uniform2f(gl.getUniformLocation(this.#sharpen, 'outputSize'), width, height); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        let input = this.#source;
+        // 안티앨리어싱은 논리 해상도에서 먼저 적용한다(cpppj GpuPresenter 패스 순서).
+        if (antiAliasing) {
+            this.#prepareAntiAlias();
+            gl.bindTexture(gl.TEXTURE_2D, this.#smooth);
+            if (this.#smoothWidth !== source.width || this.#smoothHeight !== source.height) {
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, source.width, source.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+                this.#smoothWidth = source.width; this.#smoothHeight = source.height;
+            }
+            this.#target(this.#smooth); gl.viewport(0, 0, source.width, source.height);
+            this.#draw(this.#antiAlias, this.#source);
+            input = this.#smooth;
+        }
+        if (fsr) {
+            gl.bindTexture(gl.TEXTURE_2D, this.#middle);
+            if (this.#middleWidth !== width || this.#middleHeight !== height) {
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+                this.#middleWidth = width; this.#middleHeight = height;
+            }
+            this.#target(this.#middle); gl.viewport(0, 0, width, height);
+            gl.useProgram(this.#expand); gl.uniform4uiv(gl.getUniformLocation(this.#expand, 'easuConstants[0]'), computeFsrEasuConstants(source.width, source.height, width, height)); gl.uniform2f(gl.getUniformLocation(this.#expand, 'outputSize'), width, height);
+            this.#draw(this.#expand, input);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.#sharpen); gl.uniform2f(gl.getUniformLocation(this.#sharpen, 'outputSize'), width, height);
+            this.#draw(this.#sharpen, this.#middle);
+        } else {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, width, height);
+            gl.useProgram(this.#blit); gl.uniform2f(gl.getUniformLocation(this.#blit, 'outputSize'), width, height);
+            this.#draw(this.#blit, input);
+        }
         const error = gl.getError(); if (error !== gl.NO_ERROR) throw new Error('업스케일 그래픽 처리 오류: ' + error);
         return this.#canvas;
+    }
+    // 안티앨리어싱 장치는 처음 선택한 프레임에 만들며 실패하면 오류를 그대로 전달한다.
+    #prepareAntiAlias() {
+        if (this.#smooth) return;
+        const gl = this.#gl;
+        this.#antiAlias ??= makeProgram(gl, ANTI_ALIAS_SHADER); this.#blit ??= makeProgram(gl, BLIT_SHADER);
+        const texture = makeTexture(gl);
+        // 안티앨리어싱 결과만 확대 시 쌍선형으로 읽는다. FSR은 정수 표본을 직접 읽어 필터와 무관하다.
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        this.#smooth = texture;
+    }
+    // 중간 결과를 같은 프레임 버퍼의 지정 텍스처에 그린다.
+    #target(texture) {
+        const gl = this.#gl;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.#framebuffer); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('업스케일 프레임 버퍼가 불완전합니다.');
+    }
+    // 지정 입력을 0번 단위에 묶고 전체 화면 삼각형을 그린다.
+    #draw(program, input) {
+        const gl = this.#gl;
+        gl.useProgram(program); gl.bindTexture(gl.TEXTURE_2D, input); gl.uniform1i(gl.getUniformLocation(program, 'image'), 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     // 생성된 GL 자원만 한 번 반납하며 이전 입력 Canvas는 변경하지 않는다.
     dispose() {
@@ -138,6 +223,7 @@ export class FsrUpscaler {
         if (this.#vao) gl.deleteVertexArray(this.#vao); if (this.#framebuffer) gl.deleteFramebuffer(this.#framebuffer);
         if (this.#source) gl.deleteTexture(this.#source); if (this.#middle) gl.deleteTexture(this.#middle);
         if (this.#expand) gl.deleteProgram(this.#expand); if (this.#sharpen) gl.deleteProgram(this.#sharpen);
+        if (this.#smooth) gl.deleteTexture(this.#smooth); if (this.#antiAlias) gl.deleteProgram(this.#antiAlias); if (this.#blit) gl.deleteProgram(this.#blit);
     }
 }
 

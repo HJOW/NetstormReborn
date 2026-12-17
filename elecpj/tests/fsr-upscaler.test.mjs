@@ -65,3 +65,59 @@ test('FSR Canvas 출력은 C++ 기준과 가깝고 재사용과 반납이 가능
     assert.equal(result.allowed, true); assert.equal(result.tooLarge, false); assert.deepEqual(result.size, [96, 72]); assert.equal(result.invalid, true); assert.equal(result.disposed, true);
     assert.equal(result.selected, true); assert.equal(result.handled, true); assert.deepEqual(result.controllerImage, result.images.diagonal);
 });
+
+// 8차 안티앨리어싱(E2759): cpppj GpuPresenter의 PSAntiAlias·PSBlit·EASU/RCAS 결과와 같은 입력을 대조한다.
+test('안티앨리어싱 출력은 C++ 기준과 가깝고 FSR과 함께 쓸 수 있다', { timeout: 30000 }, async t => {
+    const require = createRequire(new URL('../../webpj/package.json', import.meta.url)), { chromium } = require('playwright');
+    const sources = new Map(['/fsr-upscaler.js', '/fsr-headers.generated.js'].map(name => [name, fs.readFileSync(new URL('../src/platform' + name, import.meta.url))]));
+    const server = http.createServer((request, response) => { const source = sources.get(request.url); if (source) { response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); response.end(source); } else { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); response.end('<!doctype html><title>AA 검사</title>'); } });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve)); t.after(() => new Promise(resolve => server.close(resolve)));
+    // Windows는 C++ 기준과 같은 Direct3D 11 경로로 비교한다. SwiftShader는 AA 경계의 부동소수 판정이 달라 다른 OS에서만 쓴다.
+    const exact = process.platform === 'win32';
+    const browser = await chromium.launch({ headless: true, args: exact ? ['--use-angle=d3d11'] : ['--enable-unsafe-swiftshader'] }); t.after(() => browser.close());
+    const page = await browser.newPage(); await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    const result = await page.evaluate(async () => {
+        const { createFsrUpscaler } = await import('/fsr-upscaler.js'), device = createFsrUpscaler(document);
+        if (!device) throw new Error('시험 Chromium의 WebGL2 미지원');
+        const source = document.createElement('canvas'); source.width = 8; source.height = 6;
+        const context = source.getContext('2d'), image = context.createImageData(8, 6), images = {};
+        // 결과 Canvas를 2D로 복사해 읽는다.
+        const read = output => { const preview = document.createElement('canvas'); preview.width = output.width; preview.height = output.height; const draw = preview.getContext('2d'); draw.drawImage(output, 0, 0); return Array.from(draw.getImageData(0, 0, output.width, output.height).data); };
+        // FSR 기준과 같은 네 합성 입력을 쓴다.
+        for (const name of ['flat', 'quadrants', 'gradient', 'diagonal']) {
+            // 위쪽 행 우선 RGB 값을 Canvas에 넣는다.
+            for (let y = 0; y < 6; y++) for (let x = 0; x < 8; x++) {
+                let rgb;
+                if (name === 'flat') rgb = [127, 31, 191];
+                else if (name === 'quadrants') rgb = [x < 4 ? 240 : 10, y < 3 ? 220 : 20, (x < 4) === (y < 3) ? 35 : 230];
+                else if (name === 'gradient') rgb = [(x * 31 + y * 11) & 255, (x * 7 + y * 43) & 255, (x * 23 + y * 17) & 255];
+                else rgb = x >= y + 1 ? [245, 100, 25] : [15, 180, 210];
+                image.data.set([...rgb, 255], (y * 8 + x) * 4);
+            }
+            context.putImageData(image, 0, 0);
+            images[`${name}-aa`] = read(device.render(source, 48, 36, { fsr: false, antiAliasing: true }));
+            images[`${name}-aa1x`] = read(device.render(source, 8, 6, { fsr: false, antiAliasing: true }));
+            images[`${name}-fsr-aa`] = read(device.render(source, 48, 36, { fsr: true, antiAliasing: true }));
+        }
+        // 안티앨리어싱만 쓰면 원본보다 작은 출력도 그릴 수 있고 FSR은 거부한다.
+        const small = device.render(source, 4, 3, { fsr: false, antiAliasing: true }), smallSize = [small.width, small.height];
+        let rejected = false, empty = false; try { device.render(source, 4, 3, { fsr: true, antiAliasing: true }); } catch (error) { rejected = error instanceof RangeError; }
+        try { device.render(source, 48, 36, { fsr: false, antiAliasing: false }); } catch (error) { empty = error instanceof RangeError; }
+        const again = read(device.render(source, 48, 36));
+        device.dispose(); return { images, smallSize, rejected, empty, again };
+    });
+    // 세 모드의 모든 바이트 차이를 모아 함께 보고한다. SwiftShader에서는 AA 뒤 EASU가 증폭하는 결합 결과를 비교하지 않는다.
+    const comparisons = [];
+    for (const [name, values] of Object.entries(result.images).filter(([name]) => exact || !name.endsWith('-fsr-aa'))) {
+        const expected = fs.readFileSync(new URL(`./fixtures/aa-cpp-2759/${name}.rgba`, import.meta.url));
+        assert.equal(values.length, expected.length, name); let sum = 0, max = 0;
+        for (let i = 0; i < values.length; i++) { const difference = Math.abs(values[i] - expected[i]); sum += difference; max = Math.max(max, difference); }
+        comparisons.push({ name, max, mean: sum / values.length });
+    }
+    assert.ok(comparisons.every(row => exact ? row.max <= 1 && row.mean <= 0.05 : row.max <= 4 && row.mean <= 0.4), JSON.stringify(comparisons));
+    t.diagnostic(JSON.stringify(comparisons.filter(row => row.max > 0)));
+    assert.deepEqual(result.smallSize, [4, 3]); assert.equal(result.rejected, true); assert.equal(result.empty, true);
+    // 안티앨리어싱을 끈 뒤에도 같은 장치가 기존 FSR 결과를 낸다.
+    const fsr = fs.readFileSync(new URL('./fixtures/fsr-cpp-2111/diagonal.rgba', import.meta.url));
+    assert.ok(result.again.every((value, i) => Math.abs(value - fsr[i]) <= 4));
+});

@@ -5,13 +5,16 @@ import { createFsrUpscaler } from './fsr-upscaler.js';
 // 초기 저장값·지원 판정·원자 저장을 실제 표시기와 공유한다.
 export class ElectronUpscaleController {
     // 저장 경계와 선택 상태는 이 표시기 수명에만 속한다.
-    #output; #write; #changed; #selected = false;
+    #output; #write; #changed; #selected = false; #antiAliasing = false; #writeAntiAliasing;
     // 저장 선택을 읽되 읽기 오류에는 기본 꺼짐으로 시작한다.
-    constructor(document, { read, write, changed = () => {}, report = () => {}, create } = {}) {
-        if (typeof read !== 'function' || typeof write !== 'function' || typeof changed !== 'function' || typeof report !== 'function') throw new TypeError('업스케일 선택의 저장·알림 경계가 필요합니다.');
-        this.#write = write; this.#changed = changed;
-        try { this.#selected = read() === true; } catch (error) { try { report(error); } catch { /* 읽기 진단 실패도 기본 꺼짐을 막지 않는다. */ } }
-        this.#output = new ElectronAdaptiveOutput(document, { enabled: () => this.#selected, report, create: create || createFsrUpscaler });
+    // readAntiAliasing·writeAntiAliasing은 8차 안티앨리어싱 선택의 저장 경계이며 없으면 항상 꺼짐이다(E2759).
+    constructor(document, { read, write, readAntiAliasing = () => false, writeAntiAliasing = null, changed = () => {}, report = () => {}, create } = {}) {
+        if (typeof read !== 'function' || typeof write !== 'function' || typeof readAntiAliasing !== 'function' || (writeAntiAliasing !== null && typeof writeAntiAliasing !== 'function') || typeof changed !== 'function' || typeof report !== 'function') throw new TypeError('업스케일 선택의 저장·알림 경계가 필요합니다.');
+        this.#write = write; this.#writeAntiAliasing = writeAntiAliasing; this.#changed = changed;
+        // 읽기 진단 실패도 기본 꺼짐을 막지 않는다.
+        const restore = reader => { try { return reader() === true; } catch (error) { try { report(error); } catch { /* 진단 실패는 무시한다. */ } return false; } };
+        this.#selected = restore(read); this.#antiAliasing = restore(readAntiAliasing);
+        this.#output = new ElectronAdaptiveOutput(document, { enabled: () => this.#selected || this.#antiAliasing, options: () => ({ fsr: this.#selected, antiAliasing: this.#antiAliasing }), report, create: create || createFsrUpscaler });
     }
     // 현재 프레임은 같은 출력 장치에 위임한다.
     present(context, source, layout) { return this.#output.present(context, source, layout); }
@@ -23,6 +26,16 @@ export class ElectronUpscaleController {
     get selected() { return this.#selected && !['unsupported', 'failed', 'disposed'].includes(this.#output.state); }
     // 장치가 고장 났더라도 저장된 선택을 해제할 수 있도록 원래 선택을 제공한다.
     get requested() { return this.#selected; }
+    // 8차 안티앨리어싱의 저장 선택이다. 장치가 고장 나도 해제할 수 있게 원래 선택을 돌려준다(E2759).
+    get antiAliasingRequested() { return this.#antiAliasing; }
+    // 켜기는 WebGL2 지원 뒤 저장 성공을 확인하고, 끄기는 지원 여부와 무관하게 저장한다(E2759).
+    setAntiAliasing(enabled) {
+        if (typeof enabled !== 'boolean') throw new TypeError('안티앨리어싱 선택은 불리언이어야 합니다.');
+        if (this.state === 'disposed') throw new Error('반납한 업스케일 표시 장치입니다.');
+        if (enabled && !this.probe()) return false;
+        if (!this.#writeAntiAliasing) throw new Error('안티앨리어싱 설정 저장 장치가 없습니다.');
+        this.#writeAntiAliasing(enabled); this.#antiAliasing = enabled; this.#changed(); return true;
+    }
     // 실제 장치의 판정 상태를 그대로 제공한다.
     get state() { return this.#output.state; }
     // 해상도 거래가 파일에 이미 저장한 선택을 중복 게시 없이 같은 표시기에 반영한다.

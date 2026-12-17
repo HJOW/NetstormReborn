@@ -1,5 +1,6 @@
 // 실제 화면의 RGBA 입력을 cpppj FSR 출력기로 확대해 별도 RGBA 파일에 기록한다.
-// 사용: fsr_image_oracle <입력> <입력 폭> <입력 높이> <출력 폭> <출력 높이> <새 출력>
+// 사용: fsr_image_oracle <입력> <입력 폭> <입력 높이> <출력 폭> <출력 높이> <새 출력> [fsr|aa|fsr-aa]
+// 마지막 인자는 적용할 후처리이며 생략하면 FSR이다. aa 계열은 2026-12-17 E2759의 안티앨리어싱 대조에 추가했다.
 #include "client/GpuPresenter.h"
 #include <algorithm>
 #include <cstdint>
@@ -25,7 +26,9 @@ int Dimension(const char* value) {
 // 숨은 창에서 실제 C++ FSR 출력을 읽으며 기존 출력 파일은 덮어쓰지 않는다.
 int main(int argc, char** argv) {
     try {
-        if (argc != 7) throw std::runtime_error("입력, 네 치수, 새 출력 파일이 필요합니다");
+        if (argc != 7 && argc != 8) throw std::runtime_error("입력, 네 치수, 새 출력 파일이 필요합니다");
+        const std::string mode = argc == 8 ? argv[7] : "fsr"; // 선택 인자가 없으면 기존 FSR 대조다.
+        if (mode != "fsr" && mode != "aa" && mode != "fsr-aa") throw std::runtime_error("후처리 모드는 fsr, aa, fsr-aa 중 하나입니다");
         const auto input = std::filesystem::absolute(argv[1]);
         const int sourceWidth = Dimension(argv[2]), sourceHeight = Dimension(argv[3]);
         const int outputWidth = Dimension(argv[4]), outputHeight = Dimension(argv[5]);
@@ -43,7 +46,7 @@ int main(int argc, char** argv) {
         if (!window) throw std::runtime_error("숨은 검사 창 생성 실패");
         std::string error; auto presenter = netstorm::client::GpuPresenter::Create(window, error);
         if (!presenter) { DestroyWindow(window); throw std::runtime_error("C++ GPU 출력기 생성 실패: " + error); }
-        netstorm::client::GpuPresentOptions options; options.fsr = true;
+        netstorm::client::GpuPresentOptions options; options.fsr = mode != "aa"; options.antiAliasing = mode != "fsr";
         if (!presenter->PresentBgra(frame.data(), sourceWidth, sourceHeight, {0, 0, outputWidth, outputHeight}, options)) throw std::runtime_error("C++ FSR 표시 실패: " + presenter->LastError());
         std::vector<std::uint8_t> bgra; int width{}, height{};
         if (!presenter->ReadBack(bgra, width, height) || width != outputWidth || height != outputHeight || bgra.size() != static_cast<std::size_t>(width) * height * 4) throw std::runtime_error("C++ 출력 읽기 실패");

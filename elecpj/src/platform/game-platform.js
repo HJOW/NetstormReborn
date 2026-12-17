@@ -69,7 +69,7 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
                 try { if (display['display.recoverUpscale']()) app._applyLayout(); } catch (failure) { displayError(failure); }
             });
         };
-        output = new ElectronUpscaleController(document, { read: () => host.display.readUpscale?.() ?? false, write: value => { if (typeof host.display.writeUpscale !== 'function') throw new Error('업스케일 설정 저장 장치가 없습니다.'); host.display.writeUpscale(value); }, changed: () => { app._displayDirty = true; app._clientRenderer?.invalidateAll(); }, report: reportOutput, ...(createUpscaler ? { create: createUpscaler } : {}) });
+        output = new ElectronUpscaleController(document, { read: () => host.display.readUpscale?.() ?? false, write: value => { if (typeof host.display.writeUpscale !== 'function') throw new Error('업스케일 설정 저장 장치가 없습니다.'); host.display.writeUpscale(value); }, readAntiAliasing: () => host.display.readAntiAlias?.() ?? false, writeAntiAliasing: value => { if (typeof host.display.writeAntiAlias !== 'function') throw new Error('안티앨리어싱 설정 저장 장치가 없습니다.'); host.display.writeAntiAlias(value); }, changed: () => { app._displayDirty = true; app._clientRenderer?.invalidateAll(); }, report: reportOutput, ...(createUpscaler ? { create: createUpscaler } : {}) });
         activeOutput = output; activeApp = app; activeDocument = document;
         try { display['display.prepareUpscale'](); } catch (error) { displayError(error); }
         return output;

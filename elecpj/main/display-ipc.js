@@ -25,6 +25,9 @@ function makeDisplayHandler({ store, current, getWindow, isTrustedSender, canUps
                 if (!request.enabled && current.width > 1280) throw new Error('큰 해상도에서는 업스케일을 끌 수 없습니다.');
                 store.setUpscale(request.enabled); event.returnValue = { ok: true, value: request.enabled };
             }
+            else if (request.op === 'readAntiAlias' && names === 'op') event.returnValue = { ok: true, value: store.getAntiAlias() };
+            // 안티앨리어싱은 해상도와 무관하게 켜고 끌 수 있다(8차, E2759).
+            else if (request.op === 'writeAntiAlias' && names === 'enabled,op' && typeof request.enabled === 'boolean') { store.setAntiAlias(request.enabled); event.returnValue = { ok: true, value: request.enabled }; }
             else if ((request.op === 'apply' || request.op === 'applyUpscale') && names === 'height,op,width' && (request.op === 'apply' ? store.supportsDisplay(request.width, request.height) : store.supportsDisplay(request.width, request.height, true) && request.width > 1280 && (approved.has(`${request.width}x${request.height}`) || canUpscale(request.width, request.height)))) {
                 const window = getWindow(); // 이 앱이 소유한 단일 창만 변경한다.
                 if (!window || window.isDestroyed()) throw new Error('변경할 게임 창이 없습니다.');
