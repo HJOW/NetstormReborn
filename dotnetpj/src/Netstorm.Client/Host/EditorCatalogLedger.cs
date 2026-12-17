@@ -64,7 +64,11 @@ public sealed class EditorCatalogLedger : IDisposable
     /// <summary>UTF-8 바이트 길이와 문자열을 원본 순서대로 쓴다.</summary>
     private static void WriteText(BinaryWriter writer, string value)
     { byte[] bytes = Encoding.UTF8.GetBytes(value); writer.Write(checked((uint)bytes.Length)); writer.Write(bytes); }
-    /// <summary>배타 잠금과 전체 장부 검증을 최초 조회 때 수행한다.</summary>
+    /// <summary>배타 잠금과 전체 장부 검증을 최초 조회 때 수행하고, 경로가 바뀌었으면 현재 identity만 원자적으로 갱신한다.</summary>
+    /// <remarks>
+    /// 2026-12-17 DN-CP1472-1a에서 cpppj CP1472의 Edit 장부 절대 경로 고정 해제를 반영했다.
+    /// 이전 source/work identity는 진단용으로만 읽고, 전체 서명·항목·상대 키·상태·끝 범위 검증 뒤에만 현재 identity로 다시 쓴다.
+    /// </remarks>
     private void Load()
     {
         if (_poisoned) throw new InvalidOperationException("편집 장부 갱신 실패 후 재사용 금지"); if (_loaded) return;
@@ -72,19 +76,27 @@ public sealed class EditorCatalogLedger : IDisposable
         _lock ??= new FileStream(MetadataFile("catalog.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         string path = MetadataFile("catalog-v1.dat");
         if (!File.Exists(path)) { _loaded = true; return; }
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var reader = new BinaryReader(stream, Encoding.UTF8);
-        if (!reader.ReadBytes(Magic.Length).SequenceEqual(Magic)) throw new InvalidDataException("편집 장부 서명 오류");
-        if (ReadText(reader) != Identity(_paths.SourceRoot) || ReadText(reader) != Identity(_paths.WorkRoot)) throw new InvalidDataException("편집 장부 루트 불일치");
-        uint count = reader.ReadUInt32(); var entries = new SortedDictionary<string, uint>(StringComparer.Ordinal);
-        // 유효한 전체 키와 상태를 모두 확인한 뒤 현재 장부로 채택한다.
-        for (uint i = 0; i < count; i++)
+        var entries = new SortedDictionary<string, uint>(StringComparer.Ordinal); bool relocated;
+        // 읽기 handle을 닫은 뒤에만 교체할 수 있으므로 전체 검증을 안쪽 범위에서 끝낸다.
+        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var reader = new BinaryReader(stream, Encoding.UTF8))
         {
-            string key = ReadText(reader); uint state = reader.ReadUInt32();
-            if (state is not (1 or 2) || Key(key) != key || !entries.TryAdd(key, state)) throw new InvalidDataException("편집 장부 항목 오류");
+            if (!reader.ReadBytes(Magic.Length).SequenceEqual(Magic)) throw new InvalidDataException("편집 장부 서명 오류");
+            // 이전 설치·사용자 저장소 경로는 진단용으로만 읽으며 파일 접근이나 삭제 경로로 쓰지 않는다.
+            string previousSource = ReadText(reader), previousWork = ReadText(reader);
+            // 설치 이동·다른 배포본·사용자 폴더 이동을 구별하는 갱신 조건이다.
+            relocated = previousSource != Identity(_paths.SourceRoot) || previousWork != Identity(_paths.WorkRoot);
+            uint count = reader.ReadUInt32();
+            // 유효한 전체 키와 상태를 모두 확인한 뒤 현재 장부로 채택한다.
+            for (uint i = 0; i < count; i++)
+            {
+                string key = ReadText(reader); uint state = reader.ReadUInt32();
+                if (state is not (1 or 2) || Key(key) != key || !entries.TryAdd(key, state)) throw new InvalidDataException("편집 장부 항목 오류");
+            }
+            if (stream.Position != stream.Length) throw new InvalidDataException("편집 장부 끝 범위 오류");
         }
-        if (stream.Position != stream.Length) throw new InvalidDataException("편집 장부 끝 범위 오류");
-        _entries = entries; _loaded = true;
+        // 경로가 바뀐 경우에도 전체 항목 검증 뒤 현재 identity만 원자적으로 갱신하고 기존 편집본·삭제·Pending 기록은 보존한다.
+        if (relocated) Persist(entries); else { _entries = entries; _loaded = true; }
     }
     /// <summary>정규화된 현재 항목의 상태를 반환한다. 0은 아직 이관하지 않았음을 뜻한다.</summary>
     public uint State(string path) { Load(); return _entries.GetValueOrDefault(Key(path)); }
@@ -92,7 +104,16 @@ public sealed class EditorCatalogLedger : IDisposable
     public void SetState(string path, uint state)
     {
         if (state is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(state)); Load();
-        var next = new SortedDictionary<string, uint>(_entries, StringComparer.Ordinal) { [Key(path)] = state };
+        Persist(new SortedDictionary<string, uint>(_entries, StringComparer.Ordinal) { [Key(path)] = state });
+    }
+    /// <summary>현재 identity와 전체 항목을 장부 형식 v1로 원자적으로 다시 쓴다.</summary>
+    /// <param name="next">저장할 전체 항목. 경로 이동 뒤에는 방금 검증한 기존 항목을 그대로 넘긴다.</param>
+    /// <remarks>
+    /// 2026-12-17 DN-CP1472-1a에서 <see cref="SetState"/> 안에 있던 직렬화와 실패 수명을 분리했다.
+    /// 쓰기 전에 loaded를 내리고 poison을 세우며, 성공했을 때만 새 항목을 채택한다(cpppj <c>Persist</c>와 같은 규칙).
+    /// </remarks>
+    private void Persist(SortedDictionary<string, uint> next)
+    {
         MetadataFile("catalog-v1.dat"); MetadataFile("catalog-v1.dat.pending");
         _loaded = false; _poisoned = true;
         // 전체 장부를 메모리에 만든 뒤 한 번에 임시 파일 flush와 write-through 교체로 영속화한다.

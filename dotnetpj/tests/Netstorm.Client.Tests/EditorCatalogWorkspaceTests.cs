@@ -335,4 +335,139 @@ public sealed class EditorCatalogWorkspaceTests
         using var again = Open(temp);
         Assert.False(again.Deleted("d/Gone.fort"));
     }
+
+    /// <summary>장부 identity처럼 ASCII 대문자만 접고 나머지 문자는 보존한다.</summary>
+    private static string Fold(string value) => string.Concat(value.Select(c => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c));
+
+    /// <summary>
+    /// 검사 전용 장부를 원시 binary로 만든다. 경로 이동 전 identity와 손상·잘못된 상대 키 경계를 제품 코드와 독립적으로 입력한다.
+    /// </summary>
+    /// <remarks>2026-12-17 DN-CP1472-1a에서 cpppj <c>EditorMapCatalogFilesTests</c>의 <c>Ledger</c> 보조 함수를 옮겼다.</remarks>
+    private static byte[] Ledger(EditorWorkspacePaths paths, string key, uint state)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, Encoding.UTF8, true))
+        {
+            writer.Write(new byte[] { 0x4e, 0x53, 0x45, 0x46, 0x4f, 0x52, 0x54, 1 });
+            // source/work 두 identity를 제품과 같은 슬래시 소문자 표기로 쓴다.
+            foreach (string identity in new[] { paths.SourceRoot, paths.WorkRoot })
+            {
+                byte[] text = Encoding.UTF8.GetBytes(Fold(identity.Replace('\\', '/')));
+                writer.Write((uint)text.Length); writer.Write(text);
+            }
+            writer.Write(1u);
+            byte[] keyBytes = Encoding.UTF8.GetBytes(key); writer.Write((uint)keyBytes.Length); writer.Write(keyBytes); writer.Write(state);
+        }
+        return buffer.ToArray();
+    }
+
+    /// <summary>설치 경로가 바뀌어도 기존 편집본·삭제 기록을 보존하고 새 원본 파일만 이관한다.</summary>
+    /// <remarks>2026-12-17 DN-CP1472-1a에서 cpppj <c>RelocatedInstallKeepsEditsAndTombstones</c>를 옮겼다.</remarks>
+    [Fact]
+    public void RelocatedInstallKeepsEditsAndTombstones()
+    {
+        using var temp = new EditorTempRoot();
+        byte[] original = Image(2), edited = Image(1, 1);
+        temp.Seed("d/Kept.fort", original); temp.Seed("d/Deleted.fort", original);
+        string oldSource = temp.Source, newSource = Path.Combine(temp.Root, "moved-source"), ledgerPath = Path.Combine(temp.Work + "-state", "catalog-v1.dat");
+        byte[] oldLedger;
+        using (var workspace = Open(temp))
+        {
+            workspace.ImportDisk("d/*.fort");
+            workspace.Files.Write(workspace.Resolve("d/Kept.fort"), edited);
+            workspace.Files.Delete(workspace.Resolve("d/Deleted.fort"));
+            oldLedger = File.ReadAllBytes(ledgerPath);
+        }
+        // 설치 폴더 전체를 옮기고 새 원본 파일 하나를 더한다.
+        Directory.Move(oldSource, newSource);
+        Directory.CreateDirectory(Path.Combine(newSource, "d")); File.WriteAllBytes(Path.Combine(newSource, "d", "New.fort"), original);
+        using (var workspace = new EditorCatalogWorkspace(new GameFileSystem(newSource, []), temp.Work))
+        {
+            Assert.True(workspace.NeedsImport("d/*.fort"));
+            workspace.ImportDisk("d/*.fort");
+            Assert.Equal(edited, workspace.Read("d/Kept.fort"));
+            Assert.Equal(original, workspace.Read("d/New.fort"));
+            Assert.True(workspace.Deleted("d/Deleted.fort"));
+            Assert.Null(workspace.Read("d/Deleted.fort"));
+            Assert.False(workspace.NeedsImport("d/*.fort"));
+        }
+        // 현재 identity로 다시 쓴 장부를 새 프로세스처럼 다시 열어도 편집본과 삭제 표식이 남는다.
+        Assert.NotEqual(oldLedger, File.ReadAllBytes(ledgerPath));
+        using (var restarted = new EditorCatalogWorkspace(new GameFileSystem(newSource, []), temp.Work))
+        {
+            Assert.Equal(edited, restarted.Read("d/Kept.fort"));
+            Assert.True(restarted.Deleted("d/Deleted.fort"));
+        }
+        // 이전 경로가 아니라 현재 원본의 파일은 그대로다.
+        Assert.Equal(original, File.ReadAllBytes(Path.Combine(newSource, "d", "Kept.fort")));
+    }
+
+    /// <summary>사용자 저장소 전체를 이동해도 함께 옮겨진 장부를 현재 root에 연결하고 완료 삭제를 보존한다.</summary>
+    /// <remarks>2026-12-17 DN-CP1472-1a에서 cpppj <c>RelocatedUserRootKeepsCompletedDeletion</c>을 옮겼다.</remarks>
+    [Fact]
+    public void RelocatedUserRootKeepsCompletedDeletion()
+    {
+        using var temp = new EditorTempRoot();
+        byte[] bytes = Image(2); temp.Seed("d/Deleted.fort", bytes);
+        string oldUser = Path.Combine(temp.Root, "old-user"), newUser = Path.Combine(temp.Root, "new-user");
+        using (var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), Path.Combine(oldUser, "CustomMaps")))
+        {
+            workspace.Prepare("d/Deleted.fort"); workspace.Files.Delete(workspace.Resolve("d/Deleted.fort"));
+        }
+        // 사용자 폴더 전체(작업본과 형제 상태 폴더 포함)를 한 번에 옮긴다.
+        Directory.Move(oldUser, newUser);
+        using (var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), Path.Combine(newUser, "CustomMaps")))
+        {
+            Assert.False(workspace.NeedsImport("d/*.fort")); Assert.True(workspace.Deleted("d/Deleted.fort")); Assert.Null(workspace.Read("d/Deleted.fort"));
+        }
+        // 이전 사용자 경로는 만들지 않고 원본도 다시 복사하지 않는다.
+        Assert.False(Directory.Exists(oldUser)); Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(temp.Source, "d", "Deleted.fort")));
+    }
+
+    /// <summary>경로 변경을 손상 장부나 잘못된 상대 키의 초기화 구실로 쓰지 않는다.</summary>
+    /// <remarks>2026-12-17 DN-CP1472-1a에서 cpppj <c>RelocationStillRejectsCorruptionAndMissingPending</c>을 옮겼다.</remarks>
+    [Fact]
+    public void RelocationStillRejectsCorruptionAndMissingPending()
+    {
+        using var temp = new EditorTempRoot();
+        byte[] bytes = Image(2); temp.Seed("d/Pending.fort", bytes); Directory.CreateDirectory(temp.Source);
+        string state = temp.Work + "-state"; Directory.CreateDirectory(state); string ledgerPath = Path.Combine(state, "catalog-v1.dat");
+        var previousPaths = new EditorWorkspacePaths(Path.Combine(temp.Root, "old-source"), temp.Work);
+        // 끝 범위가 손상된 장부는 경로 이동과 무관하게 거부하고 바이트를 보존한다.
+        byte[] broken = [.. Ledger(previousPaths, "d/pending.fort", 2), 0xff]; File.WriteAllBytes(ledgerPath, broken);
+        using (var workspace = Open(temp)) Assert.ThrowsAny<Exception>(() => workspace.NeedsImport("d/*.fort"));
+        Assert.Equal(broken, File.ReadAllBytes(ledgerPath));
+        // 작업본 밖으로 벗어나는 상대 키도 같은 이유로 거부한다.
+        byte[] unsafeLedger = Ledger(previousPaths, "../escape.fort", 2); File.WriteAllBytes(ledgerPath, unsafeLedger);
+        using (var workspace = Open(temp)) Assert.ThrowsAny<Exception>(() => workspace.Read("d/Pending.fort"));
+        Assert.Equal(unsafeLedger, File.ReadAllBytes(ledgerPath));
+        // 작업본이 없는 Pending은 경로를 갱신해도 원본을 다시 복사하거나 새 파일을 만들지 않는다.
+        File.WriteAllBytes(ledgerPath, Ledger(previousPaths, "d/pending.fort", 1));
+        using (var workspace = Open(temp))
+        {
+            Assert.ThrowsAny<Exception>(() => workspace.Prepare("d/Pending.fort"));
+            Assert.False(File.Exists(Path.Combine(temp.Work, "d", "Pending.fort")));
+        }
+        Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(temp.Source, "d", "Pending.fort")));
+    }
+
+    /// <summary>경로 갱신 저장에 실패하면 기존 장부와 작업본을 보존하고 같은 owner의 재사용도 거부한다.</summary>
+    /// <remarks>2026-12-17 DN-CP1472-1a에서 cpppj <c>RelocationWriteFailurePreservesLedger</c>를 옮겼다.</remarks>
+    [Fact]
+    public void RelocationWriteFailurePreservesLedger()
+    {
+        using var temp = new EditorTempRoot();
+        byte[] bytes = Image(2); temp.Seed("d/Deleted.fort", bytes);
+        string state = temp.Work + "-state"; Directory.CreateDirectory(state); string ledgerPath = Path.Combine(state, "catalog-v1.dat");
+        byte[] previous = Ledger(new EditorWorkspacePaths(Path.Combine(temp.Root, "old-source"), temp.Work), "d/deleted.fort", 2);
+        File.WriteAllBytes(ledgerPath, previous);
+        // 임시 파일 위치가 디렉터리라 durable 교체를 할 수 없는 실제 실패 입력이다.
+        Directory.CreateDirectory(Path.Combine(state, "catalog-v1.dat.pending"));
+        using var workspace = Open(temp);
+        Assert.ThrowsAny<Exception>(() => workspace.Read("d/Deleted.fort"));
+        Assert.Throws<InvalidOperationException>(() => workspace.Read("d/Deleted.fort"));
+        Assert.Equal(previous, File.ReadAllBytes(ledgerPath));
+        Assert.False(File.Exists(Path.Combine(temp.Work, "d", "Deleted.fort")));
+        Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(temp.Source, "d", "Deleted.fort")));
+    }
 }
