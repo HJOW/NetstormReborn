@@ -3488,3 +3488,6 @@ elecpj/tests/fixtures/meta-state-cpp-20261217.tsv -text whitespace=cr-at-eol
 
 # 메타 연결 상태의 독립 C++ 관측 원문을 보존한다.
 elecpj/tests/fixtures/meta-connected-state-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# 메타 존 크기의 독립 C++ 관측 원문을 보존한다.
+elecpj/tests/fixtures/meta-glyph-extent-cpp-20261217.tsv -text whitespace=cr-at-eol
