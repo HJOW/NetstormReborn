@@ -42,7 +42,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- |
 | cpppj | 제품1472 `b318a6326`(시작 화면·Edit 장부 경로 이동 CP1472; 1471 사제 이동 현재 모드·1470 현재 권한·1468 운반체 도착·1467 현재 송신); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1472 웹 세 행은 E2523에서 ①로 판정해 base를 올렸고, Electron은 E2510에서 장부 이동을 구현했으나 `EditorMapCatalogFiles.cpp` 행 base·note 갱신이 남았다(EL-8-05). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-17 E2756 뒤 정리 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. CP1472 세 행(E2523)까지 base를 올려 판정 필요0행(① 자동5행만)이며 대응표 밖51파일은3.6절에 있다. |
-| Electron 대응표 | 228행: port120·adapt30·partial35·todo30·skip12·제외1(E2734). mp는 port39·adapt5·partial32·todo15, edit는 port36·adapt3·partial2·todo1, host는 adapt10·partial1·skip12·todo14, root는 port45·adapt12. `port-map --check`는 원천 행 일치만 확인하며 실제 메타 장면 및 종단은 미완료다. |
+| Electron 대응표 | 228행: port120·adapt31·partial46·todo18·skip12·제외1(E2786 기준 재집계). `port-map --check`는 원천 행 일치만 확인하며 메타 전투 시작 인계(EL-9-29·30)는 미완료다. 메타 행 세 곳(NativeBattleInfoMenus·NativePlayerInfoInput·ClientMetaPlayerMenu)은 E2779·E2784에 todo→partial로 올렸다. |
 | 번들·자료 | 웹 커밋 번들6,157,566바이트(마지막 웹 소스 변경 E2736 `3f6291a78`과 같은 커밋, 한도9.9MB 통과; E2426~E2756의 웹 소스 변경27커밋 모두 번들 동봉). Electron renderer·host는 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,351항목(E2663 채팅 관측 등록). 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
