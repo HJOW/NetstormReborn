@@ -212,6 +212,8 @@ export class ClientChatWindow {
     }
     // 현재 입력줄의 수신자 접두에 그 이름이 들어 있는지이다(원본 `ContainsRecipient`, Player 메뉴의 Whisper To 체크 상태). 창이 없으면 false 이다. (2026-11-22 WB04-E1169)
     containsRecipient(name) { const token = this.current(); return token ? this.#window.containsRecipient(token, name) : false; }
+    // 현재 채팅 입력줄의 실제 수신자 접두를 원문 연산으로 바꾼다.
+    changeRecipient(token, name, operation) { if (!token || token !== this.current()) throw new Error('현재 채팅 창 토큰 불일치'); this.#window.changeRecipient(token, name, operation); this.#devices.changed(); }
     // 입력줄이 지금 보이는지이다(없으면 false). 키보드 경로가 입력줄에 키를 보낼지 판단한다.
     inputVisible() { return this.current() ? Boolean(this.#geometry.inputVisible()) : false; }
     // 로그에 한 줄을 더한다(원본 `AppendLog`, 맨 아래를 보고 있었다면 맨 아래를 유지). 창이 없으면 무시한다. (2026-11-22 WB04-E1169)

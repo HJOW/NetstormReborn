@@ -48,10 +48,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2761 정기, v26.13.0 | 3,875/3,875 | 1,661,664.5372ms·실패/취소/skip/todo0·종료0. `extracted/e2761-electron-full.log`·사용자 자료 격리, 소스 `703d82c5d` 고정. 비회귀 작업 1/3(E2762). 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2761 정기, v26.13.0 | 3,875/3,875 | 1,661,664.5372ms·실패/취소/skip/todo0·종료0. `extracted/e2761-electron-full.log`·사용자 자료 격리, 소스 `703d82c5d` 고정. 비회귀 작업 2/3(E2762·E2764). 회귀 전용 단위는 다른 주기에서도 제외. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 첫 `list_pages` 빈 목록, 단독 1/1 통과. E2641 진단 보강 뒤 정기14회(E2642~E2748) 재발 없음, 원인 미확정이며 정기 완료에 포함하지 않는다(7.4절 EL-7 하위 설명). `extracted/e2636-electron-full.log`. |
-| 웹 Node26 E2763 정기, v26.13.0 | 7,412/7,412 | 204,860.4343ms·실패/취소/skip/todo0·종료0. `extracted/e2763-web26-full.log`·사용자 자료 격리, 소스 `56e4d182c` 고정. 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2750 정기, v22.23.5 | 7,412/7,412 | 215,548.7669ms·실패/취소/skip/todo0·종료0. `extracted/e2750-web22-full.log`·사용자 자료 격리, 소스 `057bc00ac` 고정. 비회귀 작업 6/8(E2751/2752·E2753·E2758·E2759·E2760·E2762). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2763 정기, v26.13.0 | 7,412/7,412 | 204,860.4343ms·실패/취소/skip/todo0·종료0. `extracted/e2763-web26-full.log`·사용자 자료 격리, 소스 `56e4d182c` 고정. 비회귀 작업 1/4(E2764). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2750 정기, v22.23.5 | 7,412/7,412 | 215,548.7669ms·실패/취소/skip/todo0·종료0. `extracted/e2750-web22-full.log`·사용자 자료 격리, 소스 `057bc00ac` 고정. 비회귀 작업 7/8(E2751/2752·E2753·E2758·E2759·E2760·E2762·E2764). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2756 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2756 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261217-through-wb04-e2756)·[E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320) 머리·0절 단위 문단(그 앞은 0.1 [완료 이력 요약](#e951-e1081)) | — |
 
@@ -665,17 +665,17 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-57 메타 자연 진입** [구현] — 메뉴/LAN에서 실제 메타 장면에 들어가 장면 생성·Poll·예약(E2685~E2696)과 Sprite 렌더러(E2719)가 제품 경로로 호출되게 한다(EL-9-55 뒤). e2728 예약 확장 초안은 E2696과 비교해 판정한다. 완료 기준: 제품 호출자(grep)와 실제 장면 생성·표시·반납 관측(자연 입력은 EL-9-62·63 연결 전 비활성).
   - [ ] **EL-9-21 State7 앞단 메타 정리·인계** (EL-9e1c1b2) [구현] — 메타 World/표시/입력 정리·장기 장치 인계·반납을 EL-9-20 장면 수명 뒤 같은 State7 앞단에 연결한다(값 경계의 Native token/현재 이름은 c1a 집중 검사에 포함했으며 실제 Meta 소비 완료로 세지 않음). 완료 기준: 정리/인계/반납 관측이 CPP와 같다.
   - [ ] **EL-9-22 메타 참가자** (EL-9d2a) [구현] — `NativeMetaParticipant*`4와 `ClientMetaPacketReceivers`의 해당 수신, 배정 `HudNsInfoMeta`(현재 정렬표/CS·참가자/전투 패널 배치·표시, EL-9-23과 공용). 생성/20h(E2603~E2606·E2629·E2637)·이름표/88h(E2562·E2570·E2572·E2643)·21h 제거(E2644·E2646)·표시/좌석(E2633·E2634)을 현재 Client와 두 전송표에 결선했다. 22h 이동·좌석 효과는 EL-9-58, 채팅은 EL-9-59 초안이다. 완료 기준: 참가자 생성/이동/삭제의 현재 CS/표시 반영.
-  - [ ] **EL-9-58 참가자 이동·좌석 효과 초안 적용** [구현] — e2653 Native 22h 이동·e2654 슬롯 효과·e2676 Session 지면 충돌 공개(공유 웹 소스)·e2677 Client 슬롯 효과·e2678 Client 이동/추방. 완료 기준: 22h 이동·효과의 CPP 관측 대조와 대응표 `NativeMetaParticipantMove.cpp` 행 갱신.
-  - [ ] **EL-9-59 메타 채팅 초안 적용** [구현] — e2655 실제 CS·Chat 멤버·e2675 채팅 접두. 완료 기준: 메타 채팅 수신·표시의 CPP 대조와 집중 검사.
+  - [x] **EL-9-58 참가자 이동·좌석 효과 초안 적용**(E2764) — 22h 이동·좌석/슬롯 효과와 지면 효과 공개(공유 웹 소스), 현재 Client·두 전송표 결선, CPP 관측 대조. 실제 장면은 EV-4. [근거](docs/elecpj-meta-participant-drafts-2764-20261218.md)
+  - [x] **EL-9-59 메타 채팅 초안 적용**(E2764) — 실제 CS·Chat 멤버/접두와 22h 뒤 갱신. [근거](docs/elecpj-meta-participant-drafts-2764-20261218.md)
   - [ ] **EL-9-23 메타 전투 목록** (EL-9d2b) [구현] — `NativeMetaBattle*`4·`ClientMetaBattle*`2와 해당 수신, 배정 `RawBattleOptionMutation`·`RawBattleOptionText`(87BYTE 변경과22레코드 표시/번역·포인터 식별). E2656은 전투 추가 본문과 CPP 다섯 관측을 완료했다. E2658은 현재 Client 객체·Rig와 두 수신표를 연결했다. 24h 제거는 EL-9-60, 71h 설명은 EL-9-61 초안이다. 완료 기준: 전투 목록 생성/변경/삭제 반영과 종료 정리.
-  - [ ] **EL-9-60 전투 제거 초안 적용** [구현] — e2657 Native 24h 본문·e2659 Client 결선(E2658 전투 추가 뒤). 완료 기준: CPP 관측 대조와 대응표 `NativeMetaBattleRemove.cpp` 행 갱신.
+  - [x] **EL-9-60 전투 제거 초안 적용**(E2764) — 24h 본문·Client 결선, CPP 관측 대조, `NativeMetaBattleRemove.cpp` 행 갱신. [근거](docs/elecpj-meta-participant-drafts-2764-20261218.md)
   - [ ] **EL-9-61 전투 설명 초안 적용** [구현] — e2703 71h 수신·e2704 Client 표시·e2705 확정/송신·e2706 두 전송표/TCP11 결선·e2710 현재 CS 주소/고리 수명(EL-9-25 `HtmlZsend`와 연결). 완료 기준: CPP 관측 대조와 `NativeMetaBattleDescription.cpp`·`ClientMetaBattleDescription.cpp` 행 갱신.
   - [ ] **EL-9-24 메타 객체·포인터·플레이어 메뉴 입력** (EL-9d3a) [구현] — `ClientMetaObjectInput`·`ClientMetaPointerInput`·`ClientMetaPlayerMenu`·`NativeMetaObjectInput`·`NativeMetaPlayerMenu`와 배정 `RawNsInfoContext.h`(현재 Client/CS/번역/송신 대여·UI/World 교체 수명). 객체·존·포인터·명령 입력 초안은 EL-9-63이다. 완료 기준: 실제 포인터/객체/플레이어 메뉴 입력 처리.
   - [ ] **EL-9-63 객체·존·포인터·명령 입력 초안 적용** [구현] — e2712 객체 입력·e2713 존 입력/CRT 공유·e2716 Client 객체 입력·e2723 포인터 분배·e2724 공유 입력기 결선(공유 웹 소스)·e2725 명령 장치. 완료 기준: CPP 관측 대조와 `NativeMetaObjectInput.cpp`·`ClientMetaObjectInput.cpp`·`ClientMetaPointerInput.cpp` 행 갱신(자연 입력 활성화는 EL-9-55·57·62 뒤).
   - [ ] **EL-9-25 메타 정보창 입력·송신** (옛 EL-9d3a 배정 행, 2026-12-15 분할) [구현] — 배정 `HtmlZsend`(87h 274BYTE·RequestMenu/세 문자열·현재11번 송신)·`NativeNsInfoInput`·`NativePlayerInfoInput`(현재 선택/버튼·상태/옵션 송신·메뉴)·`NativeBattleInfoInput`·`NativeBattleInfoMenus`(실제 입력·5종 메뉴·옵션/제외·재부착/송신, EL-9-23 옵션과 연결). 완료 기준: 각 정보창 입력·메뉴·송신 처리.
   - [ ] **EL-9-26 메타 그림** (EL-9d3b) [구현] — `ClientMetaSprite*`2·`NativeMetaSprite*`2와 배정 `HudPlayerButtonDraw`·`NativeIslandRig` 표시/삭제. 그림 갱신·결선(E2627·E2629)·버튼(E2440·E2442·E2550)·섬 Rig(E2608~E2615)·Sprite 원문/픽셀/렌더러(E2717~E2719·E2730)는 마쳤고 실제 장면 종단이 남는다. 완료 기준: 현재 CS/장면의 그림 생성·갱신·삭제 대조.
   - [ ] **EL-9-27 메타 항해/오류** (EL-9d3c) [구현] — `NativeMetaSail`·`NativeMetaSailError`. 항해·오류·메뉴 초안은 EL-9-62다. 완료 기준: 목적지/항해 결과와 실패 안내의 상태·화면 검사.
-  - [ ] **EL-9-62 항해·오류·항해 메뉴 초안 적용** [구현] — e2660 항해 본문·e2661 Client 항해·e2700 항해 실패·e2701 객체 안내(공유 웹 소스)·e2702 Client 항해 오류·e2722 빈 공간 항해 메뉴. 완료 기준: CPP 관측 대조와 `NativeMetaSail.cpp`·`NativeMetaSailError.cpp` 행 갱신.
+  - [ ] **EL-9-62 항해·오류·항해 메뉴 초안 적용** [구현] — e2660 항해 본문·e2661 Client 항해(E2764 적용 완료)·e2700 항해 실패·e2701 객체 안내(공유 웹 소스)·e2702 Client 항해 오류·e2722 빈 공간 항해 메뉴. 완료 기준: CPP 관측 대조와 `NativeMetaSail.cpp`·`NativeMetaSailError.cpp` 행 갱신.
   - [ ] **EL-9-28 실제 메타 챌린지 링 우클릭** (EL-CP1456-1b) [검증] — 3.6절 WB/EL-CP1456-1(공유 기본 이름 API, E2011) 후속. 완료 기준: 정상 메뉴·Client 종료0 기록. EV-4.
   - [ ] **EL-9-29 Native 접속 인계**<a id="el-9c3c"></a> (EL-9c3c4c) [검증] — 실제 LAN 시작/메타 caller의 FortDescend/전체 snapshot과 개발/배포 두 앱 접속 인계(메타19는 EL-9-20과 함께 마감). 완료 기준: CPP가 선택하는 저장 경로와 두 앱 인계 관측 기록. EV-4.
   - [ ] **EL-9-30 제품 접속 인계 마감** (EL-9e1c2c4c) [구현·검증] — E1856 `dispatchNativeBattleStart`가 명시 오류로 남긴 실제 State 부모 인계와 메타 진입의 전체 저장. 일반 LAN Start 쪽 전체 저장·두 앱 인계는 E1849, State7 앞단 저장은 E1765 선행이며 FortDescend 입력을 임의 추가하지 않는다. 완료 기준: CPP가 선택하는 실제 저장 경로와 개발/배포 관측 기록. EV-4.
