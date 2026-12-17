@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-17 재개 — E2741 LAN 조회 반납·E2742 웹 회귀·E2733 메타 Core·E2735 Players 본문 완료.** Node26·22 소켓 각 46/46, 웹 Node26 전체 7,409/7,409, 메타 Core Electron 각 33/33·웹 각 23/23, Players 관련 각 5/5 통과. 다음 Electron 정기 전체 회귀다. 메타 State19 실제 분배기·Players 결선과 사용자/물리 장치 확인은 남는다. [이름 조회](docs/elecpj-lan-name-cancellation-2741-20261217.md) · [웹 회귀](docs/webpj-node26-regression-2742-20261217.md) · [메타 Core](docs/elecpj-meta-world-core-2733-20261217.md) · [Players](docs/elecpj-players-list-native-2735-20261217.md).
+**2026-12-17 재개 — E2741 LAN 조회 반납·E2742 웹 회귀·E2733 메타 Core·E2735 Players 본문·E2743 Electron 회귀 완료.** 웹 Node26 전체 7,409/7,409, Electron 전체 3,860/3,860 통과. 메타 State19 실제 분배기·Players 결선과 사용자/물리 장치 확인은 남는다. [이름 조회](docs/elecpj-lan-name-cancellation-2741-20261217.md) · [웹 회귀](docs/webpj-node26-regression-2742-20261217.md) · [메타 Core](docs/elecpj-meta-world-core-2733-20261217.md) · [Players](docs/elecpj-players-list-native-2735-20261217.md) · [Electron 회귀](docs/elecpj-electron-regression-2743-20261217.md).
 
 - **LAN 이름 조회 반납(E2741 완료).** 문서별 링크 조회 취소·실제 UDP 닫힘 대기·늦은 응답 차단을 제품에 반영했다. Player 메뉴의 별도 동기 조회는 다른 PC 이름을 여전히 지원하지 않는다(EL-9-32); 실제 다른 PC는 UV-5다.
 - **메타 Session의 Core 대여(E2733 준비 완료).** 공통 준비 World의 명시 Core 선택과 실제 Session 생성 검사, Electron 메타 설치 장치를 반영했다. 실제 State19 분배기 호출, 설치 전 표시/선택·HUD·자연 진입과 반납 후 장치 수명은 남는다(EL-9-17·20).
@@ -583,7 +583,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2738 정기, v26.13.0 | 3,847/3,847 | 1,570,137.3981ms·실패/취소/skip/todo0·종료0. `extracted/e2738-electron-full.log`·사용자 자료 격리, 소스 `ba79dc92d` 고정. 비회귀 작업 3/3(E2741·E2733·E2735), 다음 정기 차례. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2743 정기, v26.13.0 | 3,860/3,860 | 1,495,517.0059ms·실패/취소/skip/todo0·종료0. `extracted/e2743-electron-full.log`·사용자 자료 격리, 소스 `f78012e4e` 고정. 비회귀 작업 0/3. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2662 첫 실행 실패, v26.13.0 | 7,406/7,407 | 177,646.4322ms·실패1·종료1. 채팅 fixture 이식 목록 누락, E2663에서 등록·집중 검사 통과, E2664 전체 재회귀 통과. `extracted/e2662-web26-full.log`. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
