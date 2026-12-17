@@ -62,6 +62,47 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(0u, session.PostPopDepth);
     }
 
+    /// <summary>직접 구성한 저장 사제 내용물을 실제 요새 로더로 부착해 제단 통지를 확인한다.</summary>
+    [Fact]
+    public void MissionRestoredPriestContentNotifiesDaisDuringLoading()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        var world = session.BuildPlayerWorldHooks();
+        int dais = world.Create!(165, 2); world.SetOwner!(dais, 1); world.Pop!(dais, 240, 240, 0);
+        var regular = (RawDaisRegular)typeof(HostSession).GetField("_daisRegular", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        int altar = regular.FindAltarAt(dais); Assert.NotEqual(0, altar);
+        var loader = (RawFortObjectLoad)typeof(HostSession).GetField("_fortLoader", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        Assert.True(session.OwnerMode.Battle);
+        Assert.Equal(0u, surface.Storage.Types[165].Flags2 & 0x30000u);
+        // 이전 메뉴 명령과 이 내용물 부착이 새로 낸 명령을 구분한다.
+        while (!scene.Input.Empty) scene.Input.Pop(false);
+        var contents = new FortContentList
+        {
+            Items = [new Netstorm.Core.Original.FortContent
+            {
+                Type = checked((int)session.GameAux.PriestTypeBox.Value),
+                Quantity = 0x82,
+                ListFlags = 0x20,
+                ListFlagsStored = true,
+            }],
+        };
+        session.SetWorldLoadingDepth(1);
+        try { Assert.True(loader.Contents(dais, contents, 0x10)); }
+        finally { session.SetWorldLoadingDepth(0); }
+        int priest = session.PriestWorld.Carrier.FindContained(dais, 0, session.GameAux.PriestTypeBox.Value, 0, false);
+        Assert.NotEqual(0, priest);
+        Assert.True(RawFormLinked.Check(session.Pool, priest, sid => RawContainedLink.CommonContainedParent(session.Pool, sid)));
+        Assert.Equal(0x82, BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(priest)[12..]));
+        Assert.Equal(2, BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(altar)[12..]));
+        Assert.Equal(session.WorldFrames[164].Run((byte)'O').First, BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(altar)[36..]));
+        Assert.Equal(0x020000d7u, scene.Input.Pop(false).Code);
+        Assert.Equal(0u, session.PostPopDepth);
+    }
+
     /// <summary>실제 직접 미션 적재가 기존 파생 몸체를 사용하고 등록한 자식도 가상 삭제로 반납한다.</summary>
     [Fact]
     public void DissolvedAllianceFortPlacesAllFiftyPreviouslySkippedAssets()
