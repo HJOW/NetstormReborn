@@ -182,4 +182,70 @@ public sealed partial class HostPriestWorldLiveTests
         ShrapnelVisualProcess process = Assert.IsType<ShrapnelVisualProcess>(Enumerable.Range(1, (int)session.Kernel.Capacity()).Select(pid => session.Kernel.Get((uint)pid)).Single(item => item is ShrapnelVisualProcess));
         Assert.Equal(BitConverter.UInt32BitsToSingle(0x3f99999a), process.Fields.Gravity); Assert.Equal(1.5, process.Fields.LastTime); Assert.True(process.Fields.Total > 0);
     }
+
+    /// <summary>실제 Dissolve18이 원천 삭제 뒤에도 남아 현재 캡처 픽셀을 출력하고 소진으로 사라진다.</summary>
+    /// <remarks>2026-12-17 2.221에서 AcidZap 분해 입자 제품 결선용으로 추가했다. 같은 제품 Burning/표시 장치로 실제 Form18과 더미110을 만든다.</remarks>
+    [Fact, SupportedOSPlatform("windows")]
+    public void ProductDissolveCreatesDrawsAndExpiresThroughFullDeletion()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using BurningContext scene = new(); HostSession session = scene.Session; BindShrapnelDeletion(scene);
+        int source = PlaceShrapnelSource(scene), first = PlaceShrapnelSource(scene, 95, 1, 4, 5), second = PlaceShrapnelSource(scene, 95, 1, 8, 5);
+        scene.Visuals.SetView(-3.25f, -2.5f, new(0, 0, 1024, 768)); scene.Visuals.PrepareFrame(2.25, 1); session.ProcessTime.Value = 100;
+        byte[] screen = scene.Screen.Lock(); Array.Fill(screen, (byte)199); scene.Screen.Unlock();
+        DissolveVisualProcess process = Assert.IsType<DissolveVisualProcess>(session.AddWorldDissolve(new Sid((ushort)source), new Sid((ushort)first), new Sid((ushort)second), 1));
+        int form = process.Form(), dummy = process.Parent(); uint token = process.Fields.Common.Registration.Token;
+        Assert.Equal(18, session.Pool.Slot(form)[10]); Assert.Equal(110, session.Pool.Slot(dummy)[10]); Assert.True(session.WorldDependencies.Has(form, dummy));
+        Assert.Same(session.PlayerProcesses, session.WorldRendering.Host); Assert.Same(process, session.PlayerProcesses.FromForm(form));
+        Assert.True(process.Fields.OpaqueCount > 0); Assert.Equal(process.Fields.OpaqueCount, process.Fields.Common.Total);
+        session.Kernel.RunFrame(); Assert.Equal(2.25, process.Fields.Common.LastTime);
+        session.WorldRendering.Draw(); Assert.Contains(screen, color => color != 199);
+        session.DestroyWorldObject(source, 0x10); Assert.Equal(1, session.WorldDissolve.Size);
+        scene.Visuals.PrepareFrame(100, 2); session.Kernel.RunFrame(); Assert.Equal(1, session.WorldDissolve.Size);
+        scene.Visuals.PrepareFrame(101, 3); session.Kernel.RunFrame();
+        Assert.Equal(0, session.WorldDissolve.Size); Assert.Equal(0, session.Kernel.Size()); Assert.Null(session.WorldRendering.Lookup(token));
+        Assert.Equal(3, session.Pool.Slot(form)[11] & 3); Assert.Equal(3, session.Pool.Slot(dummy)[11] & 3);
+        Assert.Equal(0u, session.PlayerProcesses.Destroy().PreDepth); Assert.Equal(0u, session.PlayerProcesses.Destroy().PostDepth);
+    }
+
+    /// <summary>뷰 미설치 캡처 실패도 이미 만든 Dissolve Form/더미/감시 쌍을 반납한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void ProductDissolveMissingViewCleansAttachedLifetime()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using BurningContext scene = new(); HostSession session = scene.Session; BindShrapnelDeletion(scene);
+        int source = PlaceShrapnelSource(scene), first = PlaceShrapnelSource(scene), second = PlaceShrapnelSource(scene);
+        Assert.Contains("viewport", Assert.Throws<InvalidOperationException>(() => session.AddWorldDissolve(new Sid((ushort)source), new Sid((ushort)first), new Sid((ushort)second), 1)).Message);
+        Assert.Equal(0, session.WorldDissolve.Size); Assert.Equal(0, session.Kernel.Size()); Assert.Equal(0, session.WorldRendering.Size);
+        Assert.Equal(0u, session.PlayerProcesses.Destroy().PreDepth); Assert.Equal(0u, session.PlayerProcesses.Destroy().PostDepth);
+    }
+
+    /// <summary>0x61 애시드 포획이 실제 위치 음향·Dissolve18 생성·전체 가상 삭제를 차례대로 호출한다.</summary>
+    /// <remarks>2026-12-17 2.221에서 AcidZap 분해 입자 제품 결선을 검증하기 위해 추가했다. 실제 HostSession과 Burn 장치의 Dissolve로 수신 본체를 실행한다.</remarks>
+    [Fact, SupportedOSPlatform("windows")]
+    public void ProductAcidZapRoutesToDissolveAndVirtualDestroy()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using BurningContext scene = new(); HostSession session = scene.Session; BindShrapnelDeletion(scene);
+        int victim = PlaceShrapnelSource(scene, 95, 1, 4, 5), first = PlaceShrapnelSource(scene, 95, 2, 4, 5), second = PlaceShrapnelSource(scene, 95, 1, 8, 5);
+        scene.Visuals.SetView(-3.25f, -2.5f, new(0, 0, 1024, 768)); scene.Visuals.PrepareFrame(2.25, 1); session.ProcessTime.Value = 100;
+        var sounds = new List<string>();
+        session.BuildAcidZapWorldDevices(scene.Types, new AcidZapState
+        {
+            SharedAltar = session.GameAux.AltarTypeBox, SharedGrowingIce = session.GameAux.GrowingRainBlockerTypeBox,
+        }, new FormPacketHeader(0x61, 1, 11), new AcidZapHooks
+        {
+            Sound = (x, y, name, loop) => sounds.Add($"{name}:{loop}"),
+            Dissolve = (v, f, s, direction) => { _ = session.AddWorldDissolve(v, f, s, direction); },
+            Destroy = (v, flags) => session.DestroyWorldObject(v.Value, flags),
+        });
+        byte[] packet = [1, 0x61, 11, 0, 0, 0, 0, 0, 0, 0, 1];
+        BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(4, 2), (ushort)victim);
+        BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(6, 2), (ushort)first);
+        BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(8, 2), (ushort)second);
+        session.ReceiveFixedCarrierPacket(0x0048bfe0, 0, packet);
+        Assert.Equal(["dissolve.wav:0"], sounds);
+        Assert.Equal(1, session.WorldDissolve.Size);
+        Assert.NotEqual(0, session.Pool.Slot(victim)[11] & 3);
+    }
 }

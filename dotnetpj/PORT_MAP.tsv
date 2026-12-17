@@ -3170,3 +3170,14 @@ cpppj/src/o/RawRitualRefresh.cpp	Netstorm.Core/Original/RawRitualRefresh.cs	4e66
 cpppj/src/o/RawRitualRefresh.h	Netstorm.Core/Original/RawRitualRefresh.cs	4e66a874347f32da6b365810834ac2c4a5b52e62	port
 cpppj/src/o/RawForeignRitualReward.cpp	Netstorm.Core/Original/RawForeignRitualReward.cs	1a3ccedb702c4fa8d5b61250237a43841d58b048	port
 cpppj/src/o/RawForeignRitualReward.h	Netstorm.Core/Original/RawForeignRitualReward.cs	1a3ccedb702c4fa8d5b61250237a43841d58b048	port
+cpppj/src/o/RawDissolveFrame.cpp	Netstorm.Core/Original/RawDissolveFrame.cs	5d34fc2dbabe34e06d8e86e6b4eb3a3aa33803f3	port
+cpppj/src/o/RawDissolveFrame.h	Netstorm.Core/Original/RawDissolveFrame.cs	5d34fc2dbabe34e06d8e86e6b4eb3a3aa33803f3	port
+cpppj/src/o/RawDissolveLifetime.cpp	Netstorm.Core/Original/RawDissolveLifetime.cs	5d34fc2dbabe34e06d8e86e6b4eb3a3aa33803f3	port
+cpppj/src/o/RawDissolveLifetime.h	Netstorm.Core/Original/RawDissolveLifetime.cs	5d34fc2dbabe34e06d8e86e6b4eb3a3aa33803f3	port
+cpppj/src/o/DissolveVisualSystem.cpp	Netstorm.Core/Original/DissolveVisualSystem.cs	5d34fc2dbabe34e06d8e86e6b4eb3a3aa33803f3	port
+cpppj/src/o/DissolveVisualSystem.h	Netstorm.Core/Original/DissolveVisualSystem.cs	5d34fc2dbabe34e06d8e86e6b4eb3a3aa33803f3	port
+cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.Dissolve.cs	247855746f40366e6c45c9c2b97dc378f0cb8bf8	port
+cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Game/HostMissionDissolve.cs	247855746f40366e6c45c9c2b97dc378f0cb8bf8	port
+cpppj/src/client/RawCampaignParticles.h	Netstorm.Game/HostMissionDissolve.cs	247855746f40366e6c45c9c2b97dc378f0cb8bf8	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.AcidZap.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	session
+cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Game/ClientHostGame.AcidZap.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session

@@ -42,8 +42,8 @@ public sealed partial class HostSession
             if (method == 0x0041c100) return;
             if (method == 0x0048f0a0)
             {
-                // 실제 파편 더미110의 통지는 같은 월드의 전체 가상10을 실행한다.
-                if (table == 0x50eb98 && _worldShrapnel is not null) DestroyWorldObject(watcher, 0);
+                // 실제 파편/분해 더미110의 통지는 같은 월드의 전체 가상10을 실행한다.
+                if (table == 0x50eb98 && (_worldShrapnel is not null || _worldDissolve is not null)) DestroyWorldObject(watcher, 0);
                 else BuildSessionDestroy("감시 자산", PlayerProcesses)(watcher, 0);
                 return;
             }

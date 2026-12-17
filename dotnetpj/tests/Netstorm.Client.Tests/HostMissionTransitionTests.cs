@@ -1179,4 +1179,30 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(session.WorldManoSpell);
     }
 
+    /// <summary>제품 미션 세션에 Dissolve18과 0x61 애시드 포획 수신이 실제 장치로 설치된다.</summary>
+    /// <remarks>2026-12-17 2.221에서 AcidZap 분해 입자 제품 결선을 확인하기 위해 추가했다. 같은 수신 장치 중복 설치가 거부되는지와 실제 Dissolve 조회기를 함께 확인한다.</remarks>
+    [Fact]
+    public void ProductMissionAcidZapWorldIsInstalled()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        // Burning 장치가 설치한 실제 Dissolve 시스템과 0x61 수신 본체가 모두 준비됐다.
+        Assert.NotNull(session.WorldDissolve);
+        var surface = (ClientSurfaceGlobals)Raw("_surfaceGlobals")!;
+        Assert.Contains("중복 연결", Assert.Throws<InvalidOperationException>(() => session.BuildAcidZapWorldDevices(
+            surface.Storage.Types, new AcidZapState(), new FormPacketHeader(0x61, 1, 11), new AcidZapHooks
+            {
+                Sound = (_, _, _, _) => { }, Dissolve = (_, _, _, _) => { }, Destroy = (_, _) => { },
+            })).Message);
+    }
+
 }

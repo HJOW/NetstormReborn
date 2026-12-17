@@ -44,6 +44,8 @@ public sealed class HostMissionBurning : IDisposable
     public bool ConstructionPrepared => _construction is not null;
     /// <summary>같은 현재 캡처/dirty/표면을 사용하는 실제 파편 장치다.</summary>
     public HostMissionShrapnel Shrapnel { get; }
+    /// <summary>같은 파편 시각/카메라와 캡처/dirty/표면을 쓰는 실제 Dissolve 장치다.</summary>
+    public HostMissionDissolve Dissolve { get; }
     /// <summary>같은 현재 시각/카메라·dirty/표면을 공유하는 실제 빔 장치다.</summary>
     public HostMissionLightning Lightning { get; }
     /// <summary>같은 현재 시각·카메라·화면과 빔 색을 쓰는 불꽃 및 Streak다.</summary>
@@ -182,6 +184,8 @@ public sealed class HostMissionBurning : IDisposable
         if (!deferConstruction) upgrade();
         Shrapnel = new(session, screen, Capture, Dirty, () => _viewBound, audio, deferConstruction);
         if (deferConstruction) _constructionTail = () => { upgrade(); Shrapnel.PrepareConstructionEffects(); };
+        // 원본 RawCampaignParticles처럼 분해18도 파편과 같은 현재 시각/카메라/캡처/표면을 빌린다.
+        Dissolve = new(session, screen, Capture, Dirty, () => _viewBound, Shrapnel.FrameState);
         Lightning = new(session, startup, screen, Dirty, () => _viewBound, audio);
         FieryTail = new(session, startup, Dirty, Lightning);
         EvilRay = new(session, startup, screen, Dirty, () => _viewBound, audio, definitions, FieryTail.FrameState);
@@ -244,6 +248,6 @@ public sealed class HostMissionBurning : IDisposable
     {
         if (_disposed) return;
         _constructionFactory = null; _constructionTail = null;
-        EvilRay.Dispose(); FieryTail.Dispose(); Lightning.Dispose(); Shrapnel.Dispose(); _construction?.Dispose(); _session.ReleaseBurningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _disposed = true;
+        EvilRay.Dispose(); FieryTail.Dispose(); Lightning.Dispose(); Dissolve.Dispose(); Shrapnel.Dispose(); _construction?.Dispose(); _session.ReleaseBurningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _disposed = true;
     }
 }

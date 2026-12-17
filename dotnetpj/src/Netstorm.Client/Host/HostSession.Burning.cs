@@ -94,6 +94,7 @@ public sealed partial class HostSession
         EnsureRuntimeCanRelease();
         ReleaseLightningWorld();
         ReleaseDropIslandWorld();
+        ReleaseDissolveWorld();
         ReleaseShrapnelWorld();
         ReleaseConstructionWorld();
         _worldBurning?.Dispose(); _worldBurning = null; _worldDamageableBurning = null; _worldRendering = null;

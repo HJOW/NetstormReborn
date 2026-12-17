@@ -1046,6 +1046,9 @@ public sealed partial class ClientHostGame : Game
             // 감시 쌍·프로세스와 같은 장기 Gump·내용물 Form을 등록한다.
             // 자산 뿌리는 원문 83개 가상표 전체를 실제 공통 본체로 보내며 미복원 표는 명시 거부한다.
             session.BuildWorldDeletionRootDevices();
+            // R6 나머지 조각: 0x61 애시드 포획을 실제 Dissolve 입자·가상 삭제·위치 음향에 잇는다.
+            // 근거: cpppj RawCampaignSession.cpp ConnectAcidZap의 최초61h 수신 전 결선이다. (2026-12-17 2.221)
+            BindNativeAcidZapWorld(session);
             BindNativeBridgeDecay(session, pendingBurning ?? throw new InvalidOperationException("다리 붕괴의 실제 입자 시각 미설치"));
             // R6 나머지 조각: 운반물 투하(0x50) 요청·수신 본체를 실제 입력·선택·회피 장치에 잇는다.
             // 근거: cpppj RawCampaignSession.cpp ConnectCarrierDrop와 RawCampaignCarrierDrop 부모 결선이다. (2026-12-17 2.215)
