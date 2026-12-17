@@ -19,3 +19,7 @@
 
 - Electron 관련 집중 시험 290/290(태그 대응 기대와 설정 명령 반환 기대 갱신), `lint`·`build`·`port-map`·`boundaries` 통과.
 - cpppj 결함은 `LEFT_JOBS.md` 1.1절에 기록했고 cpppj는 수정하지 않았다.
+
+## 추방 확인 (E2784)
+
+`elecpj/tools/smoke-meta-kick.mjs`: 방장이 참가자 이름을 오른쪽 클릭하면 "Kickoff" 확인 메뉴(Yes/No)가 열리고 Yes를 고르면 서버가 참가자를 전투에서 내보내 두 창의 참가자 목록이 `Host(7/2), Peer(0/0)`이 된다(오류 0, 종료 코드 0). 서버가 거절하는 참가(금지 목록 등)로 생기는 항해 오류 안내는 이 시험으로 재현하지 못했다(EL-9-27 남음).
