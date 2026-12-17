@@ -1,7 +1,7 @@
 // 실제 Edit 목록/ReadFort와 같은 앱의 Native State Poll을 연결한다. 파일 장치는 첫 선택 때만 만든다.
 import { createEditorCatalogExtensions } from './editor-catalog.js';
 import { createEditorFiles } from './editor-files.js';
-import { dispatchClientMetaCommand } from '../network/client-meta-command.js'; // 메타 항해/영역 명령의 현재 Client 분배다.
+import { dispatchClientMetaCommand, openClientMetaDescription } from '../network/client-meta-command.js'; // 메타 항해/영역 명령의 현재 Client 분배다.
 import { ScriptStringRing } from '../../../webpj/www/ui/script-command.js'; // 신규 이름과 일반 목록이 같은 원문80칸 문자열을 빌린다.
 import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
 import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
@@ -27,7 +27,7 @@ import { gameMenuScriptCode } from '../../../webpj/www/core/game-menu-commands.j
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 // 메타 상태에서만 소비하는 항해·영역 요청 명령이다(NativeMetaSail·NativeMetaZoneInput, E2770).
 // 9b(Player 정보)는 cpppj에도 소비자가 없어 Guide/Gump 전달 뒤 버린다(E2772).
-const META_COMMANDS = new Set([0x0200006b, 0x0200006c, 0x020000e3, 0x020000fe, 0x020000e8, 0x0200009b, 0x020000a4, 0x020000c6]);
+const META_COMMANDS = new Set([0x0200006b, 0x0200006c, 0x020000e3, 0x020000fe, 0x020000e8, 0x0200009b, 0x020000a4, 0x020000c6, 0x020000f3]);
 // 메타 Tell 단추의 원본 명령 이름이다. 선택한 숫자 인자를 두 인자에 같게 싣는다(cpppj QueueScriptCommand, 2026-12-18 E2775).
 const META_TELL_NAMES = new Set(['chalsailpos', 'chalsailjoinbattle', 'chalforcejoinbattle', 'chaljoinbattlenowarning', 'decendtochallevel', 'metarefresh']);
 export const SET_ALL_BRIDGE = 0x020000d6;
@@ -106,6 +106,12 @@ export function createEditorExtensions(host) {
         'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,
         'title.suspendFrame': (app) => netstormNativeTitle(app)?.suspendFrame(),
         'frame.continueCapture': (app) => netstormNativeTitle(app)?.continueCapture() ?? false,
+        // 메타의 World Session은 전투처럼 설치(loaded)되지 않으므로 채팅은 현재 메타 연결표로 바로 보낸다(cpppj ConnectionGlobals()->SendMutable, 2026-12-18 E2777).
+        'chat.send': (app, target, bytes) => {
+            if (!app._surfaceStorage?.ownerMode.challenge) return false;
+            const client = app.platform.extensions.invoke('network.client', () => { throw new Error('메타 채팅의 현재 Client 미준비'); }, app).client();
+            client.connectionGlobals().sendMutable(target, bytes, client.playerRecords().records()); return true;
+        },
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
             const name = String(command.name).toLowerCase();
@@ -151,7 +157,7 @@ export function createEditorExtensions(host) {
             const battle = ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes(code) ? state(app) : states.get(app))?.state.generalBattleCommand(event); if (battle) return battle; // 실제 일반 이탈/강제 시작은 같은 Guide/Gump 뒤 Native 부모에 맡긴다.
             if(code===MULTIPLAYER_CONNECT)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 일반 Connect와 LAN1~6 모두 Guide/Gump 뒤 같은 실제 큐에서 소비한다.
             // 메타 항해(6b/6c/e3/fe)·영역 요청(e8)은 원문 UberGump처럼 Guide/Gump 뒤 현재 메타 Client가 소비한다. (2026-12-18 E2770)
-            if(app._surfaceStorage?.ownerMode.challenge&&META_COMMANDS.has(code))return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('메타 명령의 현재 Client 미준비');},app);dispatchClientMetaCommand(app,network.client(),event,network);};
+            if(app._surfaceStorage?.ownerMode.challenge&&META_COMMANDS.has(code))return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('메타 명령의 현재 Client 미준비');},app);if(code===0x020000f3){if(!((event.code>>>0)&0x80000000))openClientMetaDescription(app,network,state(app).nameUi,event.y>>>0);return;}dispatchClientMetaCommand(app,network.client(),event,network);};
             if(code===0x020000b9)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 원문 큐 머리의 이름 요청도 Guide/Gump 뒤에서만 연다.
             // 원본 개발자 JoinTestBattle(0x0200002b, PE542ce0→5427a4)이다. Guide/Gump 뒤 실제 선행 저장·이름 관문·1bh·현재 Source 선택을 잇는다. Run의 실제 State 부모는 EL-9d다. (2026-12-09 WB04-E1856)
             if(code===0x0200002b)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;return state(app).state.joinTestBattleInput(event);};

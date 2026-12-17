@@ -27,7 +27,7 @@ async function observe(app, name) {
     const row = await app.page.evaluate(() => {
         const game = window.netstorm, state = game._clientLocal.state(), client = game.platform.extensions.invoke('network.client', () => null, game)?.client(), cs = client?.challengeGlobals(), participants = [];
         if (cs?.current) for (let index = 0; index < 40; index += 1) { const record = cs.participant(index), view = new DataView(record.buffer, record.byteOffset, record.byteLength); if (!(record[0x64] & 1)) continue; const end = record.indexOf(0, 0x26); participants.push({ index, name: String.fromCharCode(...record.subarray(0x26, end)), battle: view.getUint32(0xa4, true), seat: view.getUint32(0xa8, true), flags: view.getUint32(0x64, true), address: Array.from(record.subarray(0x1a0, 0x1a0 + 44)) }); }
-        return { phase: state.phase[0], current: state.current[0], next: state.next[0], challenge: Boolean(game._surfaceStorage?.ownerMode.challenge), owner: game._clientGameplay.player.battleOwner, participants, dialog: game._mainMenu.dialog ? game._mainMenu.dialog.buttons.map(button => button.label) : null };
+        return { phase: state.phase[0], current: state.current[0], next: state.next[0], challenge: Boolean(game._surfaceStorage?.ownerMode.challenge), owner: game._clientGameplay.player.battleOwner, participants, dialog: game._mainMenu.dialog ? game._mainMenu.dialog.buttons?.map(button => button.label) ?? ['input'] : null };
     });
     report.stages.push({ app: app.name, name, ...row }); await app.page.screenshot({ path: path.join(output, `${app.name}-${name}.png`) }); return row;
 }
@@ -87,6 +87,16 @@ try {
     // 같은 링의 서로 다른 좌석에 참가한다.
     const hostRing = await ringCenter(host); report.hostRing = hostRing; assert.ok(hostRing, 'Host 링');
     await host.page.mouse.click(hostRing.x - 80, hostRing.y + 5, { delay: 80 }); await host.page.waitForTimeout(6000); await observe(host, 'host-join'); await observe(peer, 'peer-sees-host');
+    // 방장이 링 메뉴의 둘째 행(Change Description...)을 골라 문구를 바꾸면 두 창의 전투 기록에 반영된다.
+    await host.page.mouse.click(hostRing.x, hostRing.y, { button: 'right', delay: 80 }); await host.page.waitForTimeout(1500);
+    const row = await host.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token), index = node.itemCount === 2 ? 1 : -1; if (index >= 0) return { count: node.itemCount, x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[index] + node.heights[index] / 2) * rect.height / game._layout.logicalHeight }; } return {}; });
+    report.ringMenu = row; assert.ok(row.x, '설명 변경 항목');
+    await host.page.mouse.click(row.x, row.y, { delay: 80 }); await host.page.waitForTimeout(1500); await observe(host, 'description-dialog');
+    await host.page.keyboard.press('Home'); await host.page.keyboard.down('Shift'); await host.page.keyboard.press('End'); await host.page.keyboard.up('Shift'); await host.page.keyboard.type('Reborn ring', { delay: 45 }); await host.page.keyboard.press('Enter'); await host.page.waitForTimeout(3000); await observe(host, 'description-host'); await observe(peer, 'description-peer');
+    const describe = app => app.page.evaluate(battle => { const game = window.netstorm, bytes = game.platform.extensions.invoke('network.client', () => null, game).client().challengeGlobals().bytes(), at = battle * 0x124 + 0x101; let end = at; while (end < bytes.length && bytes[end]) end += 1; return String.fromCharCode(...bytes.subarray(at, end)); }, hostRing.battle);
+    report.descriptions = [await describe(host), await describe(peer)];
+    // 메타 채팅은 상대 화면의 로그에도 나와야 한다. 화면은 사람이 확인한다.
+    await host.page.keyboard.type('hello meta', { delay: 45 }); await host.page.keyboard.press('Enter'); await host.page.waitForTimeout(3000); await observe(host, 'chat-host'); await observe(peer, 'chat-peer');
     const peerRing = await ringCenter(peer, hostRing.battle); report.peerRing = peerRing; assert.ok(peerRing, 'Peer 화면의 같은 전투 링');
     await peer.page.mouse.click(peerRing.x + 80, peerRing.y + 5, { delay: 80 }); await peer.page.waitForTimeout(8000); await observe(peer, 'peer-join'); await observe(host, 'host-sees-peer');
     // Peer가 빈 바다를 클릭해 전투 이탈 질문을 받고 나간다.
@@ -104,10 +114,11 @@ try {
     report.zoneInfo = await host.page.evaluate(() => { const game = window.netstorm, client = game.platform.extensions.invoke('network.client', () => null, game).client(), cs = client.challengeGlobals(), records = client.localStateGlobals().metaZones().records, view = new DataView(records.buffer, records.byteOffset, records.byteLength), zones = []; for (let index = 0; index < 51; index += 1) { const at = index * 144; if (view.getUint32(at, true) || view.getUint32(at + 4, true)) zones.push({ index, id: view.getUint32(at, true), locked: view.getUint32(at + 0x84, true), x: view.getUint32(at + 0x88, true), y: view.getUint32(at + 0x8c, true) }); } const pool = game._campaignWorld.session().core().pool; let glyphs = 0; for (let sid = 1; sid < pool.capacity; sid += 1) if (pool.slot(sid)[10] === cs.zoneGlyphType) glyphs += 1; return { type: cs.zoneGlyphType, glyphs, zones: zones.slice(0, 12) }; });
     const zone = await zoneGlyph(host); report.zone = zone;
     if (zone) { await host.page.mouse.click(zone.x, zone.y, { delay: 80 }); await host.page.waitForTimeout(3000); const asked = await observe(host, 'descend-question'); if (asked.dialog?.length) { await click(host, asked.dialog[0]); await host.page.waitForTimeout(15000); } await observe(host, 'descended'); }
+    assert.deepEqual(report.descriptions, ['Reborn ring', 'Reborn ring']);
     assert.deepEqual(report.apps.flatMap(app => app.errors), []); assert.deepEqual(report.apps.flatMap(app => app.external), []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
     for (const app of report.apps) { if (app.electron) { const process = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; } delete app.electron; delete app.page; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
-    console.log(JSON.stringify({ failure: report.failure ?? null, rings: [report.hostRing, report.peerRing], exits: report.apps.map(app => app.exitCode), errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 300))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}`) }, null, 2));
+    console.log(JSON.stringify({ failure: report.failure ?? null, ringMenu: report.ringMenu, descriptions: report.descriptions, rings: [report.hostRing, report.peerRing], exits: report.apps.map(app => app.exitCode), errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 300))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}`) }, null, 2));
 }

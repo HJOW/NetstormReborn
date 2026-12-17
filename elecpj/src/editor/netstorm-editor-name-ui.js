@@ -84,6 +84,28 @@ export class NetstormEditorNameUi {
         this.#notice = result.window; app._displayDirty = true;
     }
 
+    // 전투 설명 입력은 같은 모달 관문에 단일 행 입력 부모를 쓴다. 원문 전용 200×100 창 대신 Scenario 입력 창을 빌린 적응이다(2026-12-18 E2777).
+    // request는 { title, initial }(UTF-8)이며 확인하면 표시 바이트 문자열을 confirm에 넘긴다. 취소는 아무것도 보내지 않는다.
+    openDescription(request, confirm) {
+        if (this.current()) return false;
+        const app = this.#app, root = app._clientGump, game = app._gameAssets, screen = app._clientPaletteScreen;
+        const help = new GumpHelp(root.createState(), new GumpHelpState(), { node: (token) => root.node(token) });
+        const base = (...args) => help.handle(...args), changed = () => { app._displayDirty = true; app._mainMenu.dirty = true; };
+        const background = new ClientGumpBackground(root, game, () => 35, () => screen.shadeMaps(), () => screen.colors(), base), backgroundType = game.find('fortGump').block + 70;
+        const decoration = new ClientGumpDecoration(root, game, background, createClientDecorationState(backgroundType), base, (rect) => app._clientRenderer.invalidate(rect, 0));
+        const text = new ClientTextGump(root, app._resources.fonts, base);
+        const dialog = new ClientFortNameDialog(root, game, app._resources.fonts, screen, { text, decoration, background, backgroundType, scenario: true }, {
+            now: () => app._gameClock.wallSeconds(), poll: (code) => app._clientInputPoll.poll(code), sound: (name) => app._audio?.playSound(name), baseHandle: base,
+            translate: (value) => app._resources.translate(value), changed, clipboardRead: (bytes) => app._chatClipboardRead(bytes), clipboardWrite: (bytes) => app._chatClipboardWrite(bytes),
+            accept: (value) => { confirm(value); return true; }, cancel: () => {},
+        });
+        try { dialog.openScenario({ title: request.title, maximum: 41, multiline: false, initial: request.initial }); } catch (error) { dialog.close(); throw error; }
+        this.#dialog = dialog; this.#previous = app._mainMenu.dialog; this.#notice = null; app._mainMenu.setDialog(this); changed(); return true;
+    }
+
+    // 설명 인자의 문자열 고리 토큰이 가리키는 값을 빌린다.
+    strings() { return this.#strings; }
+
     // 원문 입력 단계에서만 NewFort/같은 문자열의 ReadFort와 모달 사건을 소비한다. State Poll은 이 단계보다 앞이다.
     frame() {
         if (this.#running) throw new Error('이름 UI 입력 프레임 재진입');

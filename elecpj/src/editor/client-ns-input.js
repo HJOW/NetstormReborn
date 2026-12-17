@@ -16,6 +16,9 @@ export class ClientNsInput {
  #hooks(kind, token) { const factory=this.#devices[kind]; if (typeof factory !== 'function') throw new Error('NSInfo 입력의 실제 종류별 장치 미연결'); return factory(token); }
  // 할당기에서 넘긴 원문 종류와 토큰으로 같은 파생 입력을 호출한다.
  handle(kind, token, event, first, second) {
+  // 입력 큐의 부호 있는 32비트 인자(상위 비트 표식 등)는 원문 DWORD 인자로 되돌려 전달한다(2026-12-18 E2777).
+  if (Number.isInteger(first) && first < 0 && first >= -0x80000000) first >>>= 0;
+  if (Number.isInteger(second) && second < 0 && second >= -0x80000000) second >>>= 0;
   if (kind==='button') return this.#buttons.handle(token,event,first,second);
   if (kind==='root') return handleNativeNsInfo(event,first,second,this.#hooks('root',token));
   if (kind==='player' || kind==='battle') {

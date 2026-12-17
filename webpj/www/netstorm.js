@@ -1916,7 +1916,8 @@ export class Netstorm {
                         project: (x, y) => { const point = this._clientGameplay.camera().snapshot().project(x, y); return [point.x, point.y]; },
                         content: (sid) => production.session.priests().carrier.findContained(sid, 1, 0, 0), range: (type) => production.session.core().types[type].range,
                         screenWidth: () => this._clientPaletteScreen.width } },
-                command: (...args) => this._clientInputQueue.pushCommand(...args), invalidate: (rect) => this._clientRenderer.invalidate(rect, 0), gameMenu: this._campaignGameMenuDevices(production), knowledge: this._campaignKnowledgeDevices(), warnings: this._campaignWarningDevices(production),
+                // 메뉴 인자는 원문 DWORD이며 입력 큐는 부호 있는 32비트이므로 같은 비트로 바꿔 넣는다(상위 비트 표식 인자, 2026-12-18 E2777).
+                command: (command, first, second) => this._clientInputQueue.pushCommand(command, first | 0, second | 0), invalidate: (rect) => this._clientRenderer.invalidate(rect, 0), gameMenu: this._campaignGameMenuDevices(production), knowledge: this._campaignKnowledgeDevices(), warnings: this._campaignWarningDevices(production),
                 // Players ▸ Send Money ▸ Send X 숫자 입력 창의 확정 장치(원본 004c9350)이다. (2026-11-22 WB04-E1168)
                 sendMoney: { confirm: (target, text) => confirmSendMoney(target, text, this._campaignWorld.session().moneyInputHooks()) },
                 // 채팅 도우미 ▸ Format ▸ Edit Back/Front Format 입력 창의 확정 장치(원문 0x4c9600/0x4c9680)이다. (2026-11-22 WB04-E1179)
@@ -2216,7 +2217,7 @@ export class Netstorm {
         bindClientChatRecipients(context, client, surface, nameText);
         const zeroAddress = new Uint8Array(20); // 로컬 fallback의 현재 IPv4 주소 물리다.
         const packet = { ...makeClientChatPacketHooks(this._clientChatManager), currentName: nameBytes, read: (address) => this._readChatGlobal(address),
-            send: (target, bytes) => { if (!this._campaignWorld) throw new Error('일반 Chat 송신의 현재 실제 월드 없음'); this._campaignWorld.session().sendMutableLocalPacket(target, bytes); },
+            send: (target, bytes) => { if (this.platform.extensions.invoke('chat.send', () => false, this, target, bytes)) return; if (!this._campaignWorld) throw new Error('일반 Chat 송신의 현재 실제 월드 없음'); this._campaignWorld.session().sendMutableLocalPacket(target, bytes); },
             log: (level, text) => console.info(`Netstorm: ${String(text).trim()}`), zeroAddress: () => { zeroAddress.fill(0); zeroAddress[0] = 2; }, localReceive: (bytes) => { if (zeroAddress[0] !== 2) throw new Error('Chat 로컬 fallback의 현재 zero 주소 없음'); this._receiveCampaignChat(bytes); } };
         bindClientChatMessage(context, client, surface, nameText, packet); // 이름 getter 는 문자열이고, 패킷의 현재 이름만 NUL 포함 바이트이다.
         const menus = { chatGeometryBackend: () => getUi().chat().chatGeometryBackend(), invokeChatCommand: (callback) => getUi().chat().invokeChatCommand(callback), printChat: (text) => getUi().chat().printChat(text) };
