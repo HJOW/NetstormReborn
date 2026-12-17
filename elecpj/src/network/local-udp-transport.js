@@ -117,7 +117,7 @@ export class LocalUdpTransport {
     status(id=SLOT) { const node=id===SLOT?this.#current():null;return node?this.#registry.socketReadiness(node.token):0; }
     // 진단/검사는 실제 wildcard bind 포트를 사용하며 자기 hostname 주소와 구별한다.
     boundAddress() { return this.#current()?.device.localAddress()??new Uint8Array(20); }
-    // 원문의 자기 hostname 첫IPv4를 기존 보호 OS resolver로 조회한다. caller가 임의 이름을 대신 전달하지 않는다.
+    // 자기 hostname의 로컬 인터페이스 IPv4를 보호된 링크 전용 장치로 조회한다. caller가 임의 이름을 대신 전달하지 않는다.
     async localAddress() { const result=await this.#channel.resolveLocalAddress();if(result.error)this.#lastError=result.error;const address=new Uint8Array(20);if(result.address){address.set(result.address,4);if(result.address.some((value)=>value!==0))address[0]=2;}return address; }
     // 성공으로 지우지 않은 마지막 실제/원문 adapter 오류다.
     lastError() { return this.#lastError; }

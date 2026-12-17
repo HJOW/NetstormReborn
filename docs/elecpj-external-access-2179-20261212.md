@@ -5,7 +5,7 @@ Electron의 제품 소스 `elecpj/main`, `elecpj/preload`, `elecpj/src`, `elecpj
 | 경로 | 조건과 범위 |
 | --- | --- |
 | 도움말·Tell 링크와 창 탐색 | 링크 또는 창 탐색이 요청한 `http:`, `https:`, `mailto:`는 기본 브라우저·메일 처리기에 전달된다. `file:` 등은 전달하지 않는다. 자료에는 과거 Netstorm HQ, Activision, Titanic 및 `bugs@titanic.com` 등의 주소가 남아 있다. [웹 자료 목록](webpj-external-access-20261105.md)은 당시 조사 범위이며 새 언어 전체의 완전한 목록이라는 뜻은 아니다. 호스트의 창 열기 경로 자체가 사용자 제스처를 별도로 검사하지는 않는다. |
-| LAN 이름 해석 | 명시한 상대 이름을 `dns.promises.lookup`으로 OS에 질의한다. hosts로 끝날 수도 있고 OS 설정에 따라 DNS 등 통신이 생길 수도 있다. 첫 IPv4가 loopback·사설·link-local일 때만 TCP 연결을 허용한다. [상세](elecpj-lan-name-external-access-1703-20261204.md) |
+| LAN 이름 해석 | E2734에서 비동기 LAN 소켓의 OS DNS 질의를 제거했다. 숫자·자기 이름은 로컬에서 처리하고 상대 이름은 같은 링크의 LLMNR/mDNS만 질의하며, 같은 인터페이스·서브넷의 사설 IPv4 응답만 허용한다. Player 메뉴의 별도 동기 조회는 여전히 자기 이름만 지원하며, 다른 PC의 실제 확인은 UV-5에 남는다. [이전 E1703 관측](elecpj-lan-name-external-access-1703-20261204.md) |
 | 로컬 LAN TCP/UDP | 실제 서버 검색·접속은 LAN 주소 정책을 적용하고 검색에는 UDP broadcast를 사용한다. listener는 LAN 수신을 위해 여러 인터페이스에서 열릴 수 있다. 임의 공인 IPv4의 TCP 접속은 장치에서 거부한다. |
 | 선택적 로컬 MCP | 명시적으로 실행한 MCP 도구는 고정된 로컬 `127.0.0.1` CDP 포트의 `/json`과 같은 포트의 게임 페이지 WebSocket만 발견한다. MCP는 게임 제어를 위한 강력한 로컬 도구이므로 신뢰하는 클라이언트에만 제공해야 한다. 이는 도구를 통한 임의 조작까지 무해하다는 뜻이 아니다. |
 | 자산·글꼴·모드 | 게임 데이터와 일본어 글꼴은 `netstorm-app://game/`에 매핑된 로컬 파일을 읽는다. 공유 웹 소스의 Google Fonts 주소는 웹용이며 Electron은 로컬 글꼴 제공자를 사용한다. 모드 실행기 소스도 같은 앱 출처에서 읽고, 모드 iframe은 별도 `connect-src 'none'` 정책을 사용한다. [CSP 제약](elecpj-content-security-policy-2177-20261212.md) |

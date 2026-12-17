@@ -2,7 +2,7 @@
 // 사용: 검증된 최상위 문서에만 넘긴 MessagePortMain으로 생성하고 문서/앱 반납에서 dispose 완료를 기다린다.
 'use strict';
 const {RootSocketDevice}=require('./root-socket-device.js'); // 같은 실제 LAN TCP/UDP·부분 IO/최종 OS 닫힘 구현이다.
-const {resolveLanIpv4Name}=require('./lan-name-resolver.js'); // OS 이름 조회는 현재 문서의 고정 연산에서만 실행한다.
+const {resolveLanIpv4Name}=require('./lan-name-resolver.js'); // 링크 로컬 이름 조회는 현재 문서의 고정 연산에서만 실행한다.
 const {hostname}=require('node:os'); // UDP LocalAddress는 renderer가 준 이름이 아니라 실제 자기 hostname을 사용한다.
 // 원문의 정상22+pending31과 listener를 수용하되 악성 요청의 무한 자원 생성을 막는다.
 const SOCKET_LIMIT=64, REQUEST_LIMIT=64, BYTE_LIMIT=100000, READ_LIMIT=65535;
