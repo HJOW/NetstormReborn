@@ -41920,6 +41920,37 @@
         "cpppj/src/o/ConfigInterface.cpp": "86b37fff4",
         "cpppj/src/o/ConfigInterface.h": "86b37fff4"
       }
+    },
+    {
+      "kind": "cpppj-oracle",
+      "edition": "10.78",
+      "required": true,
+      "unit": "WB04-E2645",
+      "id": "chat-forget-cpp-20261217",
+      "path": "webpj/tests/fixtures/chat-forget-cpp-20261217.tsv",
+      "producer": "cpppj RawChatChannels 실제 Forget 독립 관측",
+      "consumers": [
+        "webpj/tests/chat-forget.test.mjs"
+      ],
+      "modules": [
+        "webpj/www/core/raw-chat-channels.js"
+      ],
+      "doc": "docs/webpj-chat-forget-2645-20261217.md",
+      "cpppjSources": [
+        "cpppj/src/client/RawChatChannels.cpp",
+        "cpppj/src/client/RawChatChannels.h"
+      ],
+      "scope": "중복 ID·자기 ID·0 제거의 4,800BYTE 전체와 관찰 효과 두 단계",
+      "text": true,
+      "sha256": "4b551b0a5dbe4d9c91ea6a1609484f68cb65611bd6b901b7583817d883f56493",
+      "bytes": 19206,
+      "lines": 2,
+      "fixtureCommit": "1b0225c56",
+      "webCommit": "1b0225c56",
+      "cpppjBasis": {
+        "cpppj/src/client/RawChatChannels.cpp": "205fa2c07",
+        "cpppj/src/client/RawChatChannels.h": "205fa2c07"
+      }
     }
   ]
 }
