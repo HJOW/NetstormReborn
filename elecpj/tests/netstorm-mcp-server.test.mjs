@@ -36,7 +36,11 @@ function client(child) {
 
 test('고정 서버의 실제 MCP 목록은 게임 페이지가 사라져도 다른 앱으로 넘어가지 않는다', async () => {
     let present = true, requests = 0, port;
+    const events = []; // 동시 회귀 실패에서 실제 요청과 연결 종료의 순서·시각을 구별한다.
     const server = http.createServer((request, response) => {
+        const started = Date.now(); events.push({ event: 'request', path: request.url, at: started });
+        response.once('finish', () => events.push({ event: 'finish', elapsed: Date.now() - started }));
+        response.once('close', () => events.push({ event: 'close', elapsed: Date.now() - started, finished: response.writableFinished }));
         requests++; response.setHeader('content-type', 'application/json');
         const socket = `ws://127.0.0.1:${port}/devtools/page/ABC123`;
         const other = { id: 'ABC123', title: '다른 앱', type: 'page', url: 'https://example.com/', webSocketDebuggerUrl: socket };
@@ -54,7 +58,7 @@ test('고정 서버의 실제 MCP 목록은 게임 페이지가 사라져도 다
         assert.ok(tools.result.tools.some(tool => tool.name === 'list_pages'));
         const call = () => mcp.send('tools/call', { name: 'list_pages', arguments: {} });
         const first = await call(), pages = JSON.parse(first.result.content[0].text).pages;
-        assert.deepEqual(pages.map(page => page.url), ['netstorm-app://game/index.html']);
+        assert.deepEqual(pages.map(page => page.url), ['netstorm-app://game/index.html'], `포트 ${port}, 요청 이력 ${JSON.stringify(events)}`);
         const selected = await mcp.send('tools/call', { name: 'select_port', arguments: { port: port === 9229 ? 9230 : 9229 } });
         assert.equal(Boolean(selected.result.isError), false);
         const afterSelection = await call(); assert.deepEqual(JSON.parse(afterSelection.result.content[0].text).pages.map(page => page.url), ['netstorm-app://game/index.html']);
