@@ -1006,6 +1006,9 @@ public sealed partial class ClientHostGame : Game
             // R6 나머지 조각: 이동 수신 장치를 실제 선택·경로·수송에 잇는다. 송신은 호출 시점에 조회한다.
             // 근거: cpppj RawCampaignSession.cpp ConnectMotion의 이동 send 호출 시점 조회(CP1467)와 원문 428570 수신 순서다.
             session.BuildProductCarrierMoveWorldDevices(storage.Types);
+            // R6 나머지 조각: 운반체 집기(0x4f 포획) 수신을 실제 내용물 생성·삭제·입력 큐에 잇는다.
+            // 근거: cpppj RawCampaignSession.cpp ConnectMotion 뒤 집기 결선과 원문 426520 수신 순서다. (2026-12-17 2.215)
+            session.BuildCarrierPickupWorldDevices(_surfaceGlobals.Construction, _driver.Input);
             // R6-G4: 미션 경로의 실제 건설 본체(보상·에너지·총표적·취소·배치·통지·확정·요청·명령·운반) 설치. live AI 배치가 로컬 건설 본체에 닿는다.
             // 근거: 일반 전투 CarrierDrop 모듈과 Devastation 비행 기반의 같은 설치 순서다. 설치만 하고 풀·난수를 건드리지 않아 시작 덤프에는 닿지 않는다.
             session.BuildGunTargetWorldDevices(worldDefinitions);
@@ -1016,6 +1019,10 @@ public sealed partial class ClientHostGame : Game
             session.BuildDamageOwnerWorldDevices(WriteNativeDiagnosticLog);
             session.BuildPriestDamageWorldDevices();
             BindNativeGeneralDamageWorld(session);
+            // R6 나머지 조각: 운반물 투하(0x50 수확·내려놓기) 수신에 필요한 공통 객체 명령과 Drop 좌표를 실제 배치·손상 본체에 잇는다.
+            // 근거: cpppj RawCampaignSession.cpp ConnectCarrierDrop와 원문 444bc0 수신 순서다. (2026-12-17 2.215)
+            session.BuildObjectCommandWorldDevices();
+            session.BuildCarrierDropPointWorldDevices(_surfaceGlobals.Construction);
             // 요새의 생산 시설이 첫 프레임에 만드는 비행체도 현재 전체 후처리와 음향을 사용한다.
             stealAudio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
             session.BuildConstructionFailureWorldDevices(_surfaceGlobals.Construction);
@@ -1037,6 +1044,9 @@ public sealed partial class ClientHostGame : Game
             // 자산 뿌리는 원문 83개 가상표 전체를 실제 공통 본체로 보내며 미복원 표는 명시 거부한다.
             session.BuildWorldDeletionRootDevices();
             BindNativeBridgeDecay(session, pendingBurning ?? throw new InvalidOperationException("다리 붕괴의 실제 입자 시각 미설치"));
+            // R6 나머지 조각: 운반물 투하(0x50) 요청·수신 본체를 실제 입력·선택·회피 장치에 잇는다.
+            // 근거: cpppj RawCampaignSession.cpp ConnectCarrierDrop와 RawCampaignCarrierDrop 부모 결선이다. (2026-12-17 2.215)
+            session.BuildCarrierDropWorldDevices(NativeCarrierDropPresentation(session));
         // R5-1 미션 카메라 장치 조립. 실제 화면 이동·dirty·다시 그리기를 제품 장치에 잇는다. 배경 시차·투영은 R6·DI-4 범위에서 잇는다.
         // 근거: cpppj UberGumpCamera.cpp의 CommitCameraNow·ApplyCameraFrame 결선이다. 시작 덤프에는 닿지 않는다.
         BindMissionCameraDevices(session);

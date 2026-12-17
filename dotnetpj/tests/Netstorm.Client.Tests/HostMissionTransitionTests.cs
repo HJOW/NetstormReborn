@@ -975,4 +975,47 @@ public sealed class HostMissionTransitionTests
         before.ReceiveWorldCarrierMove(1, move);
     }
 
+    /// <summary>제품 미션 세션의 운반체 집기·투하 수신은 실제 내용물·배치 본체로 라우팅된다.</summary>
+    /// <remarks>2026-12-17 2.215에서 R6 나머지 조각의 포획(0x4f)·수확·내려놓기(0x50) 수신 제품 결선용으로 추가했다. 빈 슬롯과 현재 권한으로 실제 수신 관문을 통과해 미설치 예외가 아님을 고정한다.</remarks>
+    [Fact]
+    public void ProductMissionCarrierPickupAndDropRouteToActualBody()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        scene.Frame();
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        // 실제 제품 세션에 집기·공통 명령·Drop 좌표·투하 본체가 모두 설치되어 있다.
+        Assert.Same(session.Pool, session.WorldCarrierPickup.Pool);
+        Assert.Same(session.Pool, session.WorldObjectCommand.Pool);
+        Assert.Same(session.Pool, session.WorldCarrierDropPoint.Pool);
+        Assert.Same(session.Pool, session.WorldCarrierDrop.Pool);
+        // 풀에서 FREE/VOID 비트가 선 빈 슬롯을 골라 수신 본체의 조기 복귀 조건을 만든다.
+        int free = 1;
+        while (free < session.Pool.Capacity && (session.Pool.Slot(free)[11] & 3) == 0)
+            free++;
+        Assert.True(free < session.Pool.Capacity);
+        // 0x4f 집기 패킷은 부모와 대상을 같은 빈 슬롯으로 둔다.
+        byte[] pickup = [1, 0x4f, 9, 0, 0, 0, 0, 0, 0];
+        BinaryPrimitives.WriteUInt16LittleEndian(pickup.AsSpan(4, 2), (ushort)free);
+        BinaryPrimitives.WriteUInt16LittleEndian(pickup.AsSpan(6, 2), (ushort)free);
+        // boss 권한이 없으면 원문 Carrier.cpp 진단이 나와야 실제 집기 본체에 닿은 것이다.
+        session.Gameplay.Authority.Boss = false;
+        InvalidOperationException denied = Assert.Throws<InvalidOperationException>(() => session.ReceiveWorldCarrierPickup(0, 0, pickup));
+        Assert.Contains("Carrier.cpp", denied.Message);
+        session.Gameplay.Authority.Boss = true;
+        session.ReceiveWorldCarrierPickup(0, 0, pickup);
+        // 0x50 투하 패킷은 서버 권한과 빈 부모로 실제 투하 수신 본체의 조기 복귀까지 통과한다.
+        byte[] drop = [1, 0x50, 9, 0, 0, 0, 0, 0, 0];
+        BinaryPrimitives.WriteUInt16LittleEndian(drop.AsSpan(4, 2), (ushort)free);
+        session.Gameplay.Authority.Server = true;
+        session.ReceiveWorldCarrierDrop(1, drop);
+    }
+
 }

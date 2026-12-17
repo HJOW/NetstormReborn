@@ -53,12 +53,23 @@ public sealed partial class ClientHostGame
             Demo = () => CurrentMissionGuide?.Gate.Demo ?? 0, Log = text => WriteNativeDiagnosticLog(0x1d, text),
         });
         // 서버 주문은 실제 입력 큐에 넣고 선택은 같은 살아 있는 선택 객체로 보낸다.
-        session.BuildCarrierDropWorldDevices(new CarrierDropPresentation
+        session.BuildCarrierDropWorldDevices(NativeCarrierDropPresentation(session));
+    }
+
+    /// <summary>현재 실제 Game 입력·선택·비용 UI 장치로 운반물 투하 표현을 만든다.</summary>
+    /// <param name="session">같은 Game의 미션 Session이다.</param>
+    /// <returns>실제 비용 창·입력 큐·선택·회피에 연결된 표현 장치다.</returns>
+    /// <remarks>2026-12-17 2.215에서 Editor·일반 전투 모듈과 미션 제품 세션이 같은 표현 장치를 공유하도록 분리했다. 호출 시점에 게임 상태를 변경하지 않는다.</remarks>
+    private CarrierDropPresentation NativeCarrierDropPresentation(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        // 서버 주문은 실제 입력 큐에 넣고 선택은 같은 살아 있는 선택 객체로 보낸다.
+        return new CarrierDropPresentation
         {
             Popup = ShowNativeFloatingSp,
             Queue = (command, type, flags) => _driver.Input.PushCommand(command, unchecked((int)type), unchecked((int)flags)),
             Select = (sid, force, activate) => { _ = session.SelectViaActiveSelection(sid, force, activate); },
             Escape = (sid, distance, ev) => { _ = session.EscapeWorldCarrier(sid, distance, unchecked((uint)ev)); },
-        });
+        };
     }
 }
