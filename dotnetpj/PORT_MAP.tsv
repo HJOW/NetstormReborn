@@ -1218,16 +1218,16 @@ cpppj/src/o/RawDaisLifecycle.h	Netstorm.Core/Original/RawDaisPostPop.cs	4ee21387
 # 다이스 내용물 부모의 통지 본체와 제품 분배를 이었다. 사제 부착 자연 검증은 남았다.
 cpppj/src/o/RawDaisContentNotice.cpp	Netstorm.Core/Original/RawDaisContentNotice.cs	efcd13e47efddf590628858bcf8119378bb21392	port
 cpppj/src/o/RawDaisContentNotice.h	Netstorm.Core/Original/RawDaisContentNotice.cs	efcd13e47efddf590628858bcf8119378bb21392	port
-# 제단 전처리만 이식했다. 실제 삭제 분배 결선은 남았다.
+# 제단 전처리를 제품 삭제 분배에 이었다. 포획·전체 의식 삭제 검증은 남았다.
 cpppj/src/o/RawDaisDeletion.cpp	Netstorm.Core/Original/RawDaisDeletion.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
 cpppj/src/o/RawDaisDeletion.h	Netstorm.Core/Original/RawDaisDeletion.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
-# 다이스 전처리 본체만 이식했다. 희생 전체와 실제 삭제 분배 결선은 남았다.
+# 다이스 전처리를 제품 삭제 분배에 이었다. 전체 희생 검증은 남았다.
 cpppj/src/o/RawDaisDeletion.cpp	Netstorm.Core/Original/RawDaisPreDestroy.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
 cpppj/src/o/RawDaisDeletion.h	Netstorm.Core/Original/RawDaisPreDestroy.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
-# 다이스 패치판 Player 후처리만 이식했으며 제품 삭제 분배는 아직 남았다.
+# 패치판 Player 후처리를 제품 삭제 분배에 이었다. CD 제품 경로는 대상이 아니다.
 cpppj/src/o/RawDaisDeletion.cpp	Netstorm.Core/Original/RawDaisPostDestroy.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
 cpppj/src/o/RawDaisDeletion.h	Netstorm.Core/Original/RawDaisPostDestroy.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
-# 제단의 실제 Regular 24 Form 순회만 이식했다. 전체 희생 완료 호출은 미결선이다.
+# 제단의 실제 Regular 24 Form 순회를 기존 희생 완료에 이었다. 전체 희생 검증은 남았다.
 cpppj/src/o/RawDaisDeletion.cpp	Netstorm.Core/Original/RawDaisFinishForms.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
 cpppj/src/o/RawDaisDeletion.h	Netstorm.Core/Original/RawDaisFinishForms.cs	21bb255056ec30ec766904c82d9bc45fccdabe2f	port
 # 제단 정기와 이탈 프레임의 실제 세션 결선만 이식했다. 사제 해방과 삭제 본체는 남았다.

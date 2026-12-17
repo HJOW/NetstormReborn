@@ -1417,4 +1417,26 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(beforeNotice, session.Pool.Slot(altar).ToArray());
     }
 
+    /// <summary>창 없는 제품 미션에서 포획 없는 임시 아군 다이스·제단의 실제 가상 삭제와 Player 정리를 검사한다.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MissionEmptyDaisDeletionUsesActualLifecycle(bool altarFirst)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        var world = session.BuildPlayerWorldHooks();
+        int dais = world.Create!(165, 2); world.SetOwner!(dais, 1); world.Pop!(dais, 240, 240, 0);
+        var regular = (RawDaisRegular)typeof(HostSession).GetField("_daisRegular", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        int altar = regular.FindAltarAt(dais); Assert.NotEqual(0, altar);
+        Assert.Equal(0, session.PriestWorld.Carrier.FindContained(dais, 0, session.GameAux.PriestTypeBox.Value, 0, false));
+        Assert.Equal((uint)dais, BinaryPrimitives.ReadUInt32LittleEndian(session.PlayerRecords.AsSpan(0xb4 + 0x8c)));
+        session.DestroyWorldObject(altarFirst ? altar : dais, 0);
+        Assert.NotEqual((uint)dais, BinaryPrimitives.ReadUInt32LittleEndian(session.PlayerRecords.AsSpan(0xb4 + 0x8c)));
+        Assert.NotEqual(0, session.Pool.Slot(dais)[11] & RawSidPool.FreeBit);
+        Assert.NotEqual(0, session.Pool.Slot(altar)[11] & RawSidPool.FreeBit);
+    }
+
 }
