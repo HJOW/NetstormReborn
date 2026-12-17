@@ -32,6 +32,7 @@ const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'; // 같은 저장 �
 const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
 const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
 const testResolution=process.env.NETSTORM_LAN_TEST_RESOLUTION==='1'; // 실제 LAN 전투 중 메뉴 해상도 변경과 연결 유지를 관찰한다.
+const testPlayers=process.env.NETSTORM_LAN_TEST_PLAYERS==='1'; // 실제 전투의 메뉴막대와 F9 참가자 목록을 관찰한다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
@@ -242,6 +243,21 @@ async function clickGameMenuRow(page,token,row){
     const point=await page.evaluate(({token,row})=>{const app=window.netstorm,root=app._clientGump,node=root.node(token),bounds=root.collection().bounds(token),rect=app.canvas.getBoundingClientRect(),horizontal=Boolean(node.menuFlags&0x40000),x=bounds.left+(horizontal?node.itemWidth*(row+.5):20),y=bounds.top+(horizontal?(bounds.bottom-bounds.top)/2:node.offsets[row]+node.heights[row]/2);return{child:node.items[row].childId?root.createState().entries[node.items[row].childId]:0,x:rect.left+x*rect.width/app._layout.logicalWidth,y:rect.top+y*rect.height/app._layout.logicalHeight};},{token,row});
     await page.mouse.move(point.x,point.y);await page.mouse.click(point.x,point.y,{delay:60});if(point.child)await page.waitForFunction(token=>{const node=window.netstorm._clientGump.node(token);return node&&(node.flags&1)&&!node.expanding;},point.child);return point.child;
 }
+// 실제 LAN 참가자 목록을 메뉴막대와 F9 입력에서 확인하고 표시 화면을 보존한다.
+async function observePlayers(app){
+    await app.page.bringToFront();await app.page.locator('[data-netstorm="game-menu-button"]').click();
+    const bar=await app.page.evaluate(()=>{const menu=window.netstorm._campaignProduction.ui.gameMenu();return{token:menu.token(),rows:menu.labels(menu.token())};});
+    const index=bar.rows.indexOf('Players');assert.ok(index>=0,'실제 전투 Players 메뉴');
+    const players=await clickGameMenuRow(app.page,bar.token,index);assert.ok(players,'실제 Players 하위 토큰');
+    const labels=await app.page.evaluate(token=>window.netstorm._campaignProduction.ui.gameMenu().labels(token),players);
+    assert.ok(labels.some(value=>value.includes('Host')&&value.includes('Level ')),'호스트 참가자와 레벨');assert.ok(labels.some(value=>value.includes('Peer')&&value.includes('Level ')),'피어 참가자와 레벨');
+    await app.page.screenshot({path:path.join(app.directory,'players-menu.png')});report.stages.push({name:'players-menu',app:app.name,labels});
+    await app.page.locator('[data-netstorm="game-menu-button"]').click();
+    const before=await app.page.evaluate(()=>Array.from(window.netstorm._clientGump.createState().entries));await app.page.keyboard.press('F9');
+    const read=()=>app.page.evaluate(before=>{const root=window.netstorm._clientGump,old=new Set(before);return [...root.createState().entries].filter(token=>token&&!old.has(token)).map(token=>{const node=root.node(token);if(!node?.items||!(node.menuFlags&0x800000))return null;return{token,count:node.itemCount,flags:node.flags,items:node.items.slice(0,node.itemCount).map(item=>({styled:item.styled,childId:item.childId,flags:item.flags}))};}).filter(Boolean);},before);
+    let menus;try{await until(async()=>{menus=await read();return menus.some(menu=>menu.count===2&&menu.items.every(item=>item.styled&&item.childId));},10000,50);}catch(error){report.stages.push({name:'players-f9-failure',app:app.name,menus});throw error;}
+    await app.page.screenshot({path:path.join(app.directory,'players-f9.png')});report.stages.push({name:'players-f9',app:app.name,menus});
+}
 // 전투 중 실제 Options에서 해상도를 선택하며 World와 연결 객체의 동일성을 읽는다.
 async function changeBattleResolution(app,width,height){
     await app.page.bringToFront();await app.page.evaluate(()=>{window.__lanResolutionWorld=window.netstorm._campaignWorld;window.__lanResolutionWire=window.netstorm._campaignWorld.session().sharedConnectionTransport();});
@@ -308,6 +324,7 @@ try{
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'동기화 뒤 World 유지 실패: '+JSON.stringify(states));
     assert.ok(states.every(state=>state.technology>0&&state.productionGrids.length===2&&state.productionGrids.every(grid=>grid.object===state.technology&&grid.form>0&&grid.parent===state.technology)),'두 실제 생산 격자의 기술 부모/Form 누락: '+JSON.stringify(states)); // 늦게 받은 기술도 정상 Idle에서 두 실제 Form에 연결돼야 한다.
     report.productionParents=states.map(({owner,technology,productionGrids})=>({owner,technology,productionGrids})); // 동기화 뒤 읽은 같은 실제 연결을 결과에도 보존한다.
+    if(testPlayers){await observePlayers(host);await observePlayers(peer);} // 데이터 주입 없이 각 창의 실제 사용자 메뉴를 선택한다.
     if(testGameTime){for(const app of [host,peer]){const row=report.gameTime.find(value=>value.app===app.name);row.after=await gameTimeState(app);const elapsed=row.after.seconds-row.before.seconds;assert.ok(elapsed>=3&&elapsed<=30,'5초 유지 중 실제 CRT 경과');assert.notEqual(row.after.shown,0);report.stages.push({name:'game-time',...row});}} // 자연 대기 뒤 같은 표시/장기 시계가 계속 전진함을 확인한다.
     if(testResolution){await changeBattleResolution(peer,800,600);await changeBattleResolution(host,1280,720);await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'해상도 변경 뒤 LAN 연결 유지');await movePriest(peer,host,states[1].owner);} // 변경 후 실제 이동을 상대에게 배송한다.
     if(testSpell)await castPreparedSpell(host,peer,states[0].owner);
