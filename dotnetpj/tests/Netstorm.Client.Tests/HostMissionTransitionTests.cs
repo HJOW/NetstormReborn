@@ -1465,6 +1465,10 @@ public sealed class HostMissionTransitionTests
         Assert.Null(session.PlayerProcesses.FindEvent(priest, 604));
         session.AdvanceMissionFrame(.025);
         Assert.True(ritual.Count() > 0);
+        // 이 의식이 생성한 룬만 구별하고 기존 미션 객체는 그대로 둔다.
+        var existingRunes = Enumerable.Range(5, session.Pool.Capacity - 5)
+            .Where(sid => session.Pool.Slot(sid)[10] == session.GameAux.RuneTypeBox.Value &&
+                (session.Pool.Slot(sid)[11] & RawSidPool.FreeBit) == 0).ToHashSet();
         session.AdvanceMissionFrame(2.5);
         Assert.True(session.TempleRitual.HasAbstractRune(dais));
         Assert.Null(session.PlayerProcesses.FindEvent(dais, 0x307));
@@ -1472,6 +1476,34 @@ public sealed class HostMissionTransitionTests
         Assert.True(animation.Shared());
         session.AdvanceMissionFrame(.025);
         Assert.True(animation.Count() > 0);
+        int rune = Assert.Single(Enumerable.Range(5, session.Pool.Capacity - 5)
+            .Where(sid => !existingRunes.Contains(sid) && session.Pool.Slot(sid)[10] == session.GameAux.RuneTypeBox.Value &&
+                (session.Pool.Slot(sid)[11] & RawSidPool.FreeBit) == 0));
+        Assert.NotEqual(0, session.Pool.Slot(rune)[40] & 1);
+        int form = new RawContainedLookup(session.Pool, session.DestroyWorldObject)
+            .Find(rune, session.GameAux.ConstructionProcessTypeBox.Value);
+        Assert.IsType<ConstructionProcess>(session.PlayerProcesses.FromForm(form));
+        int observed = 0;
+        RegularHandler original = session.PlayerProcesses.Regular()!;
+        session.PlayerProcesses.SetRegularHandler((sid, ev, count, payload) =>
+        {
+            if (sid == rune && ev == 0x304) observed++;
+            return original(sid, ev, count, payload);
+        });
+        try
+        {
+            // 건설과 룬 완료를 실제 시계·Kernel에 맡기고 삭제되면 즉시 중단한다.
+            for (uint tick = 1; tick <= 1300 && (session.Pool.Slot(rune)[11] & RawSidPool.FreeBit) == 0; tick++)
+            {
+                burning.PrepareFrame(session.ProcessTime.Value + .025, tick);
+                session.AdvanceMissionFrame(.025);
+            }
+        }
+        finally { session.PlayerProcesses.SetRegularHandler(original); }
+        Assert.Equal(1, observed);
+        Assert.NotEqual(0, session.Pool.Slot(rune)[11] & RawSidPool.FreeBit);
+        Assert.False(session.TempleRitual.HasAbstractRune(dais));
+        Assert.Null(session.PlayerProcesses.FindEvent(priest, 604));
     }
 
 }
