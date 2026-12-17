@@ -48,10 +48,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2766 정기, v26.13.0 | 3,922/3,922 | 1,690,117.0485ms·실패/취소/skip/todo0·종료0. `extracted/e2766-electron-full.log`·사용자 자료 격리, 소스 `195ac9a12` 고정. 비회귀 작업 0/3. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2766 정기, v26.13.0 | 3,922/3,922 | 1,690,117.0485ms·실패/취소/skip/todo0·종료0. `extracted/e2766-electron-full.log`·사용자 자료 격리, 소스 `195ac9a12` 고정. 비회귀 작업 1/3(E2768). 회귀 전용 단위는 다른 주기에서도 제외. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 첫 `list_pages` 빈 목록, 단독 1/1 통과. E2641 진단 보강 뒤 정기14회(E2642~E2748) 재발 없음, 원인 미확정이며 정기 완료에 포함하지 않는다(7.4절 EL-7 하위 설명). `extracted/e2636-electron-full.log`. |
-| 웹 Node26 E2765, v26.13.0 | 7,413/7,413 | 203,804.216ms·실패/취소/skip/todo0·종료0. `extracted/e2765-web26-full.log`·사용자 자료 격리, E2765 작업 트리(공유 웹 소스 4개 변경 포함). 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2767 정기, v22.23.5 | 7,413/7,413 | 288,047.3925ms·실패/취소/skip/todo0·종료0. `extracted/e2767-web22-full.log`·사용자 자료 격리, 소스 `195ac9a12` 고정. 비회귀 작업 0/8. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2768, v26.13.0 | 7,413/7,413 | 실패/취소/skip/todo0·종료0. `extracted/e2768-web26-full.log`·사용자 자료 격리, E2768 작업 트리(공유 웹 소스 3곳 변경 포함). 비회귀 작업 0/4. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2767 정기, v22.23.5 | 7,413/7,413 | 288,047.3925ms·실패/취소/skip/todo0·종료0. `extracted/e2767-web22-full.log`·사용자 자료 격리, 소스 `195ac9a12` 고정. 비회귀 작업 1/8(E2768). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2756 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2756 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261217-through-wb04-e2756)·[E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320) 머리·0절 단위 문단(그 앞은 0.1 [완료 이력 요약](#e951-e1081)) | — |
 
@@ -656,8 +656,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-15 복구 뒤 MOD 실행 수명** (옛 i3b2) [검증] — 완료 기준: 원격 입장·복구 뒤 MOD 실행·종료·오류 중지와 반납이 CPP와 같다. EV-3.
   - [ ] **EL-9-16 `UberReconnect.inc` 행 최종 판정** (옛 i3c) [판정] — A·B 결과와 B 완료 기준을 대조해 Electron 대응표 행(현재 partial, elec 칸 `netstorm-lan-reconnect.js` 등 E1885~E1886 등록)의 완료/잔여를 판정한다. 완료 기준: 행 판정 기록. EV-8.
   - <a id="el-9d"></a>**C. 메타 장면(옛 EL-9d·EL-9e1c1b, 구현 뒤 EV-4).** 완료 기준: 실제 로컬 TCP 메타 장면의 전환·표시·입력. 배정13행(E2197)은 구현 완료가 아니며 착수 때 실제 호출 관계를 다시 확인한다.
-  - [ ] **EL-9-17 메타 상태/연결 인계** (EL-9d1a) [구현] — `NativeMetaState`·`NativeMetaConnectedState`와 Runtime19/28~33. E2647·E2674는 State19 본문·CPP 세 사례와 비동기 경계를, E2668은 28~33 본문·CPP 21사례와 비동기 경계를 완료했다. E2733은 메타 Session의 명시 Core 선택·설치 장치를 준비했다(제품 호출자는 시험뿐). 실제 분배기는 EL-9-55, 연결 상태 초안은 EL-9-56이다. 완료 기준: 현재/다음 상태·전송/owner 인계와 실패/종료 검사.
-  - [ ] **EL-9-55 State19 실제 분배기·설치 전 표시/선택** [구현] — State19 본문(`native-meta-state.js`, E2647·E2674)과 E2733 Core 대여 장치(`meta-world-install.js`)는 2026-12-17 grep 기준 시험에서만 import된다. 실제 Client State 분배기에서 State19를 호출하고 메타 World 설치 전 표시/선택·반납 뒤 장치 수명을 연결한다. 완료 기준: 제품 호출자(grep)와 CPP 상태 순서 대조, 실패/종료 검사.
+  - [x] **EL-9-17 메타 상태/연결 인계**(E2647·E2668·E2762·E2768) — State19 본문·28~33·실제 분배기·연결 상태와 19→21 인계, 실패/반납 검사. [근거](docs/elecpj-meta-state-dispatch-2768-20261218.md)
+  - [x] **EL-9-55 State19 실제 분배기·설치 전 표시/선택**(E2768) — 자연 분배기의 19에서 실제 장치·메타 World·메타 입력을 설치하고 메타 프레임 경로·반납·파일 실패를 검사했다. 실제 창 표시는 EL-9-57·EV-4. [근거](docs/elecpj-meta-state-dispatch-2768-20261218.md)
   - [x] **EL-9-56 메타 연결 상태 초안 적용**(E2762) — e2666 master 통지·e2667 7ch 로그인·e2669 peer 주소·e2670/e2671 State28~33 실행기와 상태 분배를 적용했다(e2649는 E2668과 중복이라 미사용). State19→28 연속 확인은 EL-9-55·57. [근거](docs/elecpj-meta-connected-drafts-2762-20261218.md)
   - [ ] **EL-9-18 메타 Source 선택**<a id="el-9e1c"></a> (EL-9e1c1b1) [구현] — E1856 `currentNativeBattleSource()`가 명시 오류(`Native 전투의 실제 TCP/Meta Source 미연결(EL-9d)`)로 둔 메타 분기를 CPP `UberGump::CurrentNativeBattleSource`·`EnsureMetaConnectionSource`처럼 EL-9-17 위에 연결한다. 완료 기준: 메타 장면의 JoinTestBattle/ViewMeta Source가 실제 Meta owner와 같고 불일치·callback 예외가 CPP와 같다.
   - [ ] **EL-9-19 메타 기하/투영** (EL-9d1b) [구현] — `NativeMetaGeometry`·`NativeMetaProjection`의 실제 계산/보정과 배정 `NativeSpring3d`(같은0x5c 필드·float/시각 경계, EL-9-20 rig 소비). 원근 좌표·보정/객체 배율·배치 통지·26h 수신/송신(E2576~E2583)과 spring 초기화/시간/연속(E2586~E2589)의 CPP 대조를 마쳤고 Rig 결선 쪽 float 경계가 남는다. 완료 기준: CPP 좌표/float 비트·현재 CS 대조(초기 물리만으로 완료 처리하지 않음).

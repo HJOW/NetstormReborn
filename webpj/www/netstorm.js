@@ -1810,13 +1810,20 @@ export class Netstorm {
     _prepareCampaignUserInput() {
         const world = this._campaignWorld, current = this._clientGuide?.current(), clock = this._gameClock;
         if (!world || !current || !clock || !this._gameData || !this._clientInputQueue || this._campaignUserInput || !world.session().localConnectionReady() || this._campaignWorldMissionToken !== current.runtime.saveToken) throw new Error('미션 사용자 입력의 현재 수명 오류');
+        this._createCampaignUserInput(world);
+    }
+
+    // 지정 World의 선택·커서·Tell·카메라 키를 같은 입력 큐에 결속한다. 미션과 Electron 메타 World(E2768)가 같은 결선을 쓴다.
+    _createCampaignUserInput(world, { gameplayServices = true } = {}) {
+        const clock = this._gameClock;
         const missing = (name) => { throw new Error(`미션 사용자 입력의 실제 ${name} 미연결`); };
         const client = { paused: () => clock.paused(), traceObject: (sid) => {
             if (!this._clientTrace || !this._surfaceStorage || !this._clientGameplay) throw new Error('미션 선택의 실제 객체 진단 수명 누락');
             traceClientObject({ surfaceStorage: () => this._surfaceStorage, gameplayGlobals: () => this._clientGameplay }, this._clientTrace, sid);
         },
             drawNativePathMarker: () => missing('경로 진단 표시'), presentNativeCursorClear: () => missing('커서 즉시 출력') };
-        bindCampaignUserInputServices(client, world, (number) => { this._campaignCursor = number >>> 0; this._applyCursor(); }, (section) => this._openTell(section));
+        // 메타 World는 운반체·건설 명령이 없어 Session 사용자 입력 서비스를 결속하지 않는다.
+        if (gameplayServices) bindCampaignUserInputServices(client, world, (number) => { this._campaignCursor = number >>> 0; this._applyCursor(); }, (section) => this._openTell(section));
         this._campaignUserInput = new CampaignUserInput(world, this._gameData, { paused: () => clock.paused(), queue: this._clientInputQueue, cameraKey: (dx, dy) => this._campaignCameraDevice().requestKeyDelta(dx, dy) });
         return this._campaignUserInput;
     }
@@ -5003,8 +5010,10 @@ export class Netstorm {
             }
         }
         // State7에서 생성한 HUD의 실제 Session/Form 도킹은 FinishMissionWorldLoad 위치에서 수행한다. Guide의 기술 추가보다 패널 Form(SID 순서)이 먼저다. (E1305·E1383)
-        if (this._campaignDisplayActive() && !this._campaignProduction?.maintenance) this._prepareCampaignProduction();
-        if (this._campaignDisplayActive() && !this._campaignProduction.worldBound) this._prepareCampaignProductionUi();
+        // Electron 메타 World(metamap)는 Guide 미션이 없어 생산 유지·입력 패널을 연결하지 않는다. 웹의 metamap은 항상 거짓이다. (2026-12-18 E2768)
+        const mission = this._campaignDisplayActive() && !this._surfaceStorage?.ownerMode.challenge;
+        if (mission && !this._campaignProduction?.maintenance) this._prepareCampaignProduction();
+        if (mission && !this._campaignProduction.worldBound) this._prepareCampaignProductionUi();
     }
 
     // slot4 메타 대기 뒤의 World 패킷·Guide·입력·Kernel 꼬리다. 같은 프레임의 Poll/소리/메타 수신을 반복하지 않는다.
@@ -5052,14 +5061,16 @@ export class Netstorm {
         this._runAmbientFrame();
         // 원본 주 루프는 주변음·바람 뒤에 RunClientBridgeDecay(00422bc0)와 SceneFrame(469f60: 미션 장면 음악의 곡 기한을 확인해 다음 원소 곡으로 넘김)을 이 순서로 하고, 그 뒤에 미니맵 갱신·Gump 정리·Kernel 이 온다.
         // 장면 음악이 곡을 고를 때 쓰는 Game 난수는 주변음·바람과 같은 줄이라 이 순서가 난수열을 정한다. 이전에는 장면 음악을 입력보다 앞에서 했고 다리 붕괴는 Kernel 준비 안에 있었다. (2026-11-23 WB04-E1266, 장면 음악 연결 2026-11-20 WB04-E1119)
-        if (this._campaignDisplayActive()) this._campaignWorld.runBridgeDecay();
+        if (this._campaignDisplayActive() && !this._surfaceStorage?.ownerMode.challenge) this._campaignWorld.runBridgeDecay(); // 메타 World에는 전투 다리 붕괴가 없다(E2768).
         else if (this._state === AppState.MAIN_MENU && !this._campaignWorld) runNetstormMenuBridgeDecay(this);
         this._sceneMusic?.frame();
         // 원본 Kernel 단계에서 같은 현재 World를 준비하고 단일 Client Kernel을 실행한다.
         // 원본 메인 루프는 Gump Idle(464170) 앞에서 죽은 Gump 정리(004662b0 cleanupGumps)를 매 프레임 한 번 실행한다. 이 정리가 없으면 만료된 안내(Game Time 등)가 Kill 큐에만 쌓이고 등록표에서 빠지지 않아
         // 개수가 999 한도에 닿으면 "Gump 원본 개수 한도 초과" 로 게임이 멈춘다. (2026-11-21 WB04-E1134, 몽키 시험의 Vicious 3분 진행에서 발견)
         // 미니맵 갱신(원본 RefreshMinimap 481320)은 Gump 정리·Idle·Kernel 앞이다(이전에는 Kernel 뒤라 한 프레임 앞선 모습을 그렸다). (2026-11-23 WB04-E1266)
-        if (this._campaignDisplayActive()) { this._runCampaignProductionFrame(); this._campaignProduction?.hud?.refresh(); this._clientGump.lifetime().cleanup(); this._clientGump.idle(); this._runCampaignKernelFrame(); }
+        // Electron 메타 World는 원본 439b13~처럼 Gump 정리·Idle 뒤 같은 Client Kernel만 돌린다. Session AI 준비·전투 자원은 게임 World에만 적용한다. 웹의 metamap은 항상 거짓이다. (2026-12-18 E2768)
+        if (this._campaignDisplayActive() && this._surfaceStorage?.ownerMode.challenge) { this._clientGump.lifetime().cleanup(); this._clientGump.idle(); this._clientKernel.runFrame(); this._campaignWorld.finishKernelFrame(); }
+        else if (this._campaignDisplayActive()) { this._runCampaignProductionFrame(); this._campaignProduction?.hud?.refresh(); this._clientGump.lifetime().cleanup(); this._clientGump.idle(); this._runCampaignKernelFrame(); }
         // 로그인 중에도 원본 자원 프레임의 기한 예약을 실행한다. 활성 월드는 위 Kernel 프레임에서 이미 호출했다. (WB04-E1313)
         else if (this._state === AppState.MAIN_MENU && this._campaignWorld && !this._campaignWorld.session().connectionCallbackActive()) {
             this.platform.extensions.invoke('battle.idleWaiting', () => false, this); this._campaignWorld.runBattleResources();

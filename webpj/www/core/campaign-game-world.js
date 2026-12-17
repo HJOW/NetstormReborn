@@ -83,7 +83,8 @@ export class CampaignGameWorld {
             this.#palette = palette.slice(); this.#colorSortLogical = colors?.mapsReady ? colors.logical : []; this.#colorSortMaps = colors?.mapsReady ? colors.maps : null;
             this.#factoryDisplay.setPalette(palette, this.#colorSortLogical, this.#colorSortMaps);
             if (services?.deferInstallation) { this.#connecting = true; this.#preparingInstallation = true; }
-            else if (!services?.localLogin) throw new Error('실제 Client 지연 로그인 장치 누락');
+            // Electron 메타 World는 State19가 준비한 같은 Fort/Core를 로그인 없이 빌린다(cpppj PrepareMetaWorldRuntime의 localLogin.reset). (2026-12-18 E2768)
+            else if (!services?.localLogin && !(services?.metaWorld === true && services.adoptPreparedWorld && typeof services.worldInstall?.configureOwner === 'function')) throw new Error('실제 Client 지연 로그인 장치 누락');
         } catch (error) {
             this.#factoryDisplay = null;
             try { this.#session?.dispose(); }

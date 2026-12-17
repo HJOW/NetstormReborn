@@ -350,8 +350,16 @@ export class NetstormNetworkClient {
     // 메뉴 부모가 실제 UI를 준비한 뒤 활성화한다. 이미 존재하는 Runtime/소켓/등록표는 재생성하지 않는다.
     activateState(ui) {
         this.#live();if(this.#state)return Promise.resolve(this.#state);if(this.#activating)return this.#activating;
-        const pending=(async()=>{const runtime=await this.ensureMeta(ui);this.#live();const state=new NetstormNetworkState(this.#client,runtime,()=>this.#live(),this.#ui);this.#state=state;this.#ui.request=(value)=>state.request(value);this.#ui.processState=()=>state.run();this.#ui.pendingState=()=>state.pending();return state;})();this.#activating=pending;
+        const pending=(async()=>{const runtime=await this.ensureMeta(ui);this.#live();const parent=this.#ui.parentState;
+            // State19는 편집 장기 문맥의 실제 준비 부모를 선택하고 그 밖의 값은 제공된 부모에 넘긴다(E2768).
+            this.#ui.parentState=selected=>{if(selected===19)return this.#installMetaState();if(typeof parent!=='function')throw new Error('자연 메타 상태의 실제 부모 미연결:parentState');return parent(selected);};
+            const state=new NetstormNetworkState(this.#client,runtime,()=>this.#live(),this.#ui);this.#state=state;this.#ui.request=(value)=>state.request(value);this.#ui.processState=()=>state.run();this.#ui.pendingState=()=>state.pending();return state;})();this.#activating=pending;
         pending.then(()=>{if(this.#activating===pending)this.#activating=null;},()=>{if(this.#activating===pending)this.#activating=null;});return pending;
+    }
+    // 같은 Client의 State19 준비를 호스트 편집 owner에 맡기고 메타 World 설치 뒤 Commit을 돌려준다.
+    #installMetaState() {
+        this.#live();const app=this.#app;
+        return app.platform.extensions.invoke('multiplayer.installMetaState',()=>{throw new Error('State19의 실제 편집 장기 문맥 미연결');},app,this,value=>this.#state.request(value));
     }
     // 플랫폼 slot2/slot4가 같은 실제 Client의 활성 상태만 조회한다.
     pollState() { this.#live();return this.#state?.poll()??false; }

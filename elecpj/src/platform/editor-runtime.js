@@ -75,6 +75,8 @@ export function createEditorExtensions(host) {
         'multiplayer.openInput':(app,server)=>state(app).state.multiplayerInput(Boolean(server)), // 실제 옵션 서버 선택의 동기 HTML 입력 공장이다.
         'multiplayer.connect':(app)=>state(app).state.queueMultiplayerConnect(0), // 실제 메인 버튼 caller가 사용할 원문0 예약이며 World는 다음 Poll까지 보존한다.
         'multiplayer.requestFort': (app,name) => state(app).state.requestMultiplayer(name),
+        // 자연 메타 상태19의 실제 World 준비는 같은 장기 Native owner가 수행한다.
+        'multiplayer.installMetaState': (app, network, request) => state(app).state.installMetaState(network, request),
         // State7 전투 부모가 현재 일반 Fort의 실제 캡처/정리 앞단만 소비한다. 이 호출은 World/로그인을 만들지 않는다.
         'battle.prepareLanPrefix':(app,request,source)=>state(app).state.prepareLanBattlePrefix(request,source),
         // 메뉴 Poll과 같은 실제 비동기 State7/8 준비 API다. Ready 뒤 입력/HUD는 별도 완료 위치에서 공개한다.

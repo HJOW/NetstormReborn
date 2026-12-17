@@ -29,6 +29,7 @@ import { isExistingFortEntry } from './existing-fort-entry.js';
 import { canOpenEditorFort } from './fort-edit-guard.js';
 import { requestNetstormGuideFort, runNetstormPreparedGuideFortStarting } from './netstorm-guide-fort-request.js';
 import { netstormNativeTitle } from './netstorm-native-title.js';
+import { installNetstormMetaState } from '../network/netstorm-meta-state.js';
 import { changeSessionFortSubscriber } from './session-fort-subscriber-change.js'; // 같은 일반 Fort의 실제 Subscriber writer/통지를 빌린다.
 import { NetstormMultiplayerFortUi } from './netstorm-multiplayer-fort-ui.js'; // 일반 Fort의 실제 입력/옵션 토큰 수명이다.
 import { installNetstormMultiplayerFortState } from './netstorm-multiplayer-fort-state.js'; // 결과/출처를 보관하는 State6 실제 준비 부모다.
@@ -356,6 +357,14 @@ export class NetstormEditorState {
             catch (error) { app._runScriptCommand({ name: 'Warning', argument: error.message }); }
         }
         ui.prepare(() => {}, battleOver); return LocalMissionParentResult.Commit;
+    }
+
+    // 자연 메타 상태 분배기의 current19가 선택한 실제 준비를 같은 편집 장기 문맥·보호 파일로 수행한다(3차 LAN, E2768).
+    installMetaState(network, request) {
+        const app = this.#live();
+        // 다른 State 부모처럼 보류 입력/LAN 창과 이전 Fort 편집 설치를 같은 World 교체 전에 반납한다.
+        this.#multiplayer.close(); this.#active?.install.dispose(); this.#active = null; this.#mainMenuPending = false;
+        return installNetstormMetaState(app, this.#context, this.#files, this.#devices, network, { request, diagnostic: (kind, message) => console.info('Netstorm Meta State:', kind, message) });
     }
 
     // Save as는 지금 게시한 같은 편집 Session/정상 checkpoint만 빌린다. 다른 World의 저장 장치를 재사용하지 않는다.
