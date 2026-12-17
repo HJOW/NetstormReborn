@@ -1,8 +1,8 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-17 재개 — E2741 LAN 조회 반납·E2733 메타 Core·E2735/2736 Players 본문·결선·E2745/2747 개발·배포 두 창·E2746/2750 웹 회귀·E2748 Electron 회귀·E2749 랭크 진단·E2751/2752 레벨 차이 판정 완료.** 웹 Node26·22 전체 각 7,412/7,412, Electron 전체 3,862/3,862 통과. 메타 State19 실제 분배기와 사용자/물리 장치 확인은 남는다. [이름 조회](docs/elecpj-lan-name-cancellation-2741-20261217.md) · [웹 Node26](docs/webpj-node26-regression-2746-20261217.md) · [웹 Node22](docs/webpj-node22-regression-2750-20261217.md) · [메타 Core](docs/elecpj-meta-world-core-2733-20261217.md) · [Players](docs/elecpj-general-players-menu-2736-20261217.md) · [Electron 회귀](docs/elecpj-electron-regression-2748-20261217.md) · [개발판 LAN](docs/elecpj-players-lan-dev-2745-20261217.md) · [배포판 LAN](docs/elecpj-players-lan-packaged-2747-20261217.md) · [레벨 판정](docs/elecpj-players-core-comparison-2751-20261217.md).
+**2026-12-17 재개 — E2741 LAN 조회 반납·E2733 메타 Core·E2735/2736 Players 본문·결선·E2745/2747 개발·배포 두 창·E2746/2750 웹 회귀·E2748 Electron 회귀·E2749 랭크 진단·E2751/2752 레벨 차이·E2753 동기 LAN 이름 완료.** 웹 Node26·22 전체 각 7,412/7,412, Electron 전체 3,862/3,862 통과. 다음은 웹 Node26과 Electron 정기 회귀다. 메타 State19 실제 분배기와 사용자/물리 장치 확인은 남는다. [동기 이름](docs/elecpj-sync-lan-name-2753-20261217.md) · [웹 Node26](docs/webpj-node26-regression-2746-20261217.md) · [웹 Node22](docs/webpj-node22-regression-2750-20261217.md) · [메타 Core](docs/elecpj-meta-world-core-2733-20261217.md) · [Players](docs/elecpj-general-players-menu-2736-20261217.md) · [Electron 회귀](docs/elecpj-electron-regression-2748-20261217.md) · [레벨 판정](docs/elecpj-players-core-comparison-2751-20261217.md).
 
-- **LAN 이름 조회 반납(E2741 완료).** 문서별 링크 조회 취소·실제 UDP 닫힘 대기·늦은 응답 차단을 제품에 반영했다. Player 메뉴의 별도 동기 조회는 다른 PC 이름을 여전히 지원하지 않는다(EL-9-32); 실제 다른 PC는 UV-5다.
+- **LAN 이름 조회(E2741·E2753 완료).** 비동기 링크 조회의 문서별 취소·실제 UDP 닫힘과 Player 동기 이름의 로컬 전용 조회를 반영했다. 같은 PC 모의 응답·개발/배포 두 창까지 확인했고 실제 다른 PC는 UV-5다.
 - **메타 Session의 Core 대여(E2733 준비 완료).** 공통 준비 World의 명시 Core 선택과 실제 Session 생성 검사, Electron 메타 설치 장치를 반영했다. 실제 State19 분배기 호출, 설치 전 표시/선택·HUD·자연 진입과 반납 후 장치 수명은 남는다(EL-9-17·20).
 - **Players 목록(E2735 본문·E2736 결선 완료).** 원본 530행의 반환·효과 순서와 현재 Client의 랭크·Core·아이콘 및 F9/메뉴막대를 확인했다. 메뉴막대 단위 시험은 일반 Fort에서 전투 모드만 임시 설정했으며 실제 LAN 창 검증이 아니다(EL-9-42).
 - **기타 미반영 초안.** `extracted/e2653-*`~`e2678-*`에는 메타 참가자·전투·항해·연결 수신 초안, `e2700-*`~`e2706-*`과 `e2710-*`~`e2713-*`에는 오류·설명·객체 입력 초안, `e2716-*`·`e2722-*`~`e2725-*`에는 실제 입력·명령 장치 초안이 있다. 제품 상태와 의존 관계를 다시 대조하고 단위별 검증해야 한다. 자연 입력은 항해·존 확인·State19 부모까지 연결되기 전 활성화하지 않는다.
@@ -583,12 +583,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2748 정기, v26.13.0 | 3,862/3,862 | 1,453,977.5879ms·실패/취소/skip/todo0·종료0. `extracted/e2748-electron-full.log`·사용자 자료 격리, 소스 `db24bcafa` 고정. 비회귀 작업 2/3(E2749·E2751/2752). E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2748 정기, v26.13.0 | 3,862/3,862 | 1,453,977.5879ms·실패/취소/skip/todo0·종료0. `extracted/e2748-electron-full.log`·사용자 자료 격리, 소스 `db24bcafa` 고정. 비회귀 작업 3/3(E2749·E2751/2752·E2753), 다음 정기 차례. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2662 첫 실행 실패, v26.13.0 | 7,406/7,407 | 177,646.4322ms·실패1·종료1. 채팅 fixture 이식 목록 누락, E2663에서 등록·집중 검사 통과, E2664 전체 재회귀 통과. `extracted/e2662-web26-full.log`. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2746 정기, v26.13.0 | 7,412/7,412 | 183,689.3988ms·실패/취소/skip/todo0·종료0. `extracted/e2746-web26-full.log`·사용자 자료 격리, 소스 `d33a08e82` 고정. 비회귀 작업 3/4(E2747·E2749·E2751/2752). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2750 정기, v22.23.5 | 7,412/7,412 | 215,548.7669ms·실패/취소/skip/todo0·종료0. `extracted/e2750-web22-full.log`·사용자 자료 격리, 소스 `057bc00ac` 고정. 비회귀 작업 1/8(E2751/2752). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2746 정기, v26.13.0 | 7,412/7,412 | 183,689.3988ms·실패/취소/skip/todo0·종료0. `extracted/e2746-web26-full.log`·사용자 자료 격리, 소스 `d33a08e82` 고정. 비회귀 작업 4/4(E2747·E2749·E2751/2752·E2753), 다음 정기 차례. 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2750 정기, v22.23.5 | 7,412/7,412 | 215,548.7669ms·실패/취소/skip/todo0·종료0. `extracted/e2750-web22-full.log`·사용자 자료 격리, 소스 `057bc00ac` 고정. 비회귀 작업 2/8(E2751/2752·E2753). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
@@ -617,7 +617,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 5. **재접속 전체 복원 EV-3(EL-9-11·12·14·15) → EV-8(EL-9-16)**(옛 i3a3c·i3b·i3c; EL-9-13은 6번 메타 상태 뒤) — 완료 기준: 항목 기준과 `UberReconnect.inc` 행 판정으로 옛 EL-9e3c1i·EL-9e3이 닫힌다. [B 묶음](#el-9e3c1i)
 6. **메타 장면 구현 EL-9-17 → 18 → 19 → 20 → 21 → 22 → 23 → 24 → 25 → 26 → 27**(옛 EL-9d·EL-9e1c1b) — 이어서 EL-9-13(EV-3). EL-9-22·23·25는 순서1·2의 NSInfo 부품을 이어 쓴다. 완료 기준: 각 항목 기준. [C 묶음](#el-9d)
 7. **실제 메타 두 앱 EV-4: EL-9-28·29·30·EL-LPRC-2-01**(EL-9-17~27의 실제 장면 기준 포함) — 완료 기준: 실제 로컬 TCP 메타의 진입·표시·입력·우클릭/길게 누르기·접속 인계 관측. [EL-LPRC-2](#long-press-right-click)
-8. **실제 두 창 잔여 EV-5: EL-9-32·42(구현) → 31·34·35·36** — 완료 기준: 개발/배포 두 실행 형태의 관측·판정 기록과 일반 LAN Players 막대/F9 표시(EL-9-33 실제 다른 PC는 UV-5). [E 묶음](#el-9e4)
+8. **실제 두 창 잔여 EV-5: EL-9-31·34·35·36** — EL-9-32·42는 완료했다. 완료 기준: 개발/배포 두 실행 형태의 관측·판정 기록(EL-9-33 실제 다른 PC는 UV-5). [E 묶음](#el-9e4)
 9. **cpppj 교차 접속 EV-6: EL-9-38·39** — 완료 기준: 순서별 검색·입장·Start 결과. [F 묶음](#el-9g)
 10. **사용자 확인 준비 EL-9-40** — 완료 기준: 사용자가 따라 할 개발/배포 LAN 확인 절차(입장·Start·전투·재접속)가 단위 문서와 elecpj README에 있다(→ UV-2).
 11. **멀티 버그 EV-7: EL-10-01~07** — 완료 기준: 건별 재현/수정 검사. [EL-10](#el-10b)
@@ -1205,7 +1205,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-30 제품 접속 인계 마감** (EL-9e1c2c4c) [구현·검증] — E1856 `dispatchNativeBattleStart`가 명시 오류로 남긴 실제 State 부모 인계와 메타 진입의 전체 저장. 일반 LAN Start 쪽 전체 저장·두 앱 인계는 E1849, State7 앞단 저장은 E1765 선행이며 FortDescend 입력을 임의 추가하지 않는다. 완료 기준: CPP가 선택하는 실제 저장 경로와 개발/배포 관측 기록. EV-4.
   - <a id="el-9e4"></a>**E. 실제 두 창 잔여·검색(옛 EL-9e4·EL-9c3a, EV-5).** 완료 기준: 개발/배포 두 실행본의 관측·판정 기록(별도 창 실행 확인 규칙, 공격/포획·희생·승리 검사는 사용자 제한을 따른다).
   - [ ] **EL-9-31 주문 자연 획득** (EL-9e4c5h) [검증] — 완료 기준: 두 창 관측 기록(사용자 제한 검사 제외). EV-5.
-  - [ ] **EL-9-32 다른 LAN PC 이름의 로컬 전용 해석** (EL-9e4c6b1) [구현] — E2734는 비동기 LAN 소켓의 외부 DNS를 제거하고 동일 링크 LLMNR/mDNS를 검사했다. Player 메뉴의 별도 동기 조회와 실제 다른 PC 확인은 남는다. 완료 기준: 구현과 로컬/모의 대상 검사·외부 요청0 기록(E2179 외부 접속 문서 갱신 포함). EV-5.
+  - [x] **EL-9-32 다른 LAN PC 이름의 로컬 전용 해석** (EL-9e4c6b1, E2753 완료) [구현] — 비동기 조회 E2734에 이어 Player 동기 조회의 제한된 링크 worker·취소/반납을 연결하고 같은 PC의 실제 모의 응답과 개발/배포 두 창 IPC를 확인했다. E2179 외부 접속 문서도 갱신했다. 실제 다른 PC 확인은 EL-9-33이다. EV-5. [근거](docs/elecpj-sync-lan-name-2753-20261217.md)
   - [ ] **EL-9-33 실제 다른 PC 이름** (EL-9e4c6b2) [장치] — 완료 기준: 같은 LAN의 다른 PC 이름으로 Player 메뉴 입력이 동작한 두 창 관측. UV-5.
   - [ ] **EL-9-34 두 창 Fort 준비 순서 판정** (EL-9e4d) [검증] — 한 프로세스 두 Client에서 단계14/Ready 뒤 Fort 패킷이 도착한 E1916 관측을 배포 기본 구성과 CPP에 대조한다. E2193 실제 C++ 세 창은 로컬 로그인14 뒤 로딩창이 유지되는 초기5066/6760/6760슬롯과 후속 로딩창 소멸·7245슬롯을 보였다. 완료 기준: 양쪽 Fort 적용과 실제 HUD/게임 시작 순서 및 영향·판정 기록. EV-5. [E1916](docs/elecpj-reconnect-fort-settle-1916-20261211.md) · [C++ 관측](docs/elecpj-cpp-three-scene-capture-2193-20261213.md)
   - [ ] **EL-9-35 검색34/35 재송신·만료**<a id="el-9c3a"></a> (EL-9c3a2) [검증] — 같은 Client CRT·현재 NSInfo broadcast port/두 기한·실제 UDP open/broadcast·선택한 실제 서버 존재 조회/팔레트(`ClientChallengeGlobals` 등 실제 선행은 이식 때 세분화). 완료 기준: 실제 Root 찾기·재송신/만료와 실패/수명 경계(임의 존재/성공값 대체 없음). EV-5. [검색](docs/elecpj-local-search-runtime-1725-20261205.md)

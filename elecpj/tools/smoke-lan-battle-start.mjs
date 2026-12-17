@@ -10,6 +10,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {enterMainMenu} from '../../tools/testing/enter-main-menu.mjs';
 import {readNativeTestWindow} from './native-test-window.mjs';
+import {startResponder} from './smoke-sync-lan-name.mjs'; // 선택 검사에서만 실제 링크 응답기를 시작한다.
 
 // 제품 실행 파일과 같은 main 저장/실제 소켓만 빌리며 renderer Node 권한은 켜지 않는다.
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{OptionsFileStore}=require('../main/options-file-store.js'),{RootSocketDevice}=require('../main/root-socket-device.js');
@@ -335,8 +336,11 @@ try{
     if(testResolution){await changeBattleResolution(peer,800,600);await changeBattleResolution(host,1280,720);await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'해상도 변경 뒤 LAN 연결 유지');await movePriest(peer,host,states[1].owner);} // 변경 후 실제 이동을 상대에게 배송한다.
     if(testSpell)await castPreparedSpell(host,peer,states[0].owner);
     if(testLocalName){
-        // Player 메뉴가 사용하는 실제 플랫폼 확장에서 localhost·자기 이름·없는 이름을 조회한다.
-        for(const app of [host,peer]){const value=await app.page.evaluate(hostname=>{const app=window.netstorm,parse=(name)=>Array.from(app.platform.extensions.invoke('network.parsePlayerAddress',()=>{throw new Error('로컬 이름 확장 없음');},app,'tcp,'+name+':6800',0).subarray(0,8));return{localhost:parse('localhost'),hostname:parse(hostname),missing:parse('unknown-local-name-invalid')};},os.hostname());assert.deepEqual(value.localhost,[2,0,26,144,127,0,0,1]);assert.deepEqual(value.missing,[2,0,26,144,0,0,0,0]);assert.ok(value.hostname.slice(4).some(Boolean),'현재 PC의 로컬 IPv4');report.stages.push({name:'local-name',app:app.name,...value});}
+        const responder=await startResponder('netstorm-test-'+process.pid);
+        try{
+            // Player 메뉴가 사용하는 실제 IPC에서 localhost·자기 이름·모의 링크 이름·없는 이름을 조회한다.
+            for(const app of [host,peer]){const value=await app.page.evaluate(({hostname,remote})=>{const app=window.netstorm,parse=(name)=>Array.from(app.platform.extensions.invoke('network.parsePlayerAddress',()=>{throw new Error('로컬 이름 확장 없음');},app,'tcp,'+name+':6800',0).subarray(0,8));return{localhost:parse('localhost'),hostname:parse(hostname),remote:parse(remote),missing:parse('unknown-local-name-invalid')};},{hostname:os.hostname(),remote:responder.name});assert.deepEqual(value.localhost,[2,0,26,144,127,0,0,1]);assert.deepEqual(value.remote,[2,0,26,144,...responder.ip]);assert.deepEqual(value.missing,[2,0,26,144,0,0,0,0]);assert.ok(value.hostname.slice(4).some(Boolean),'현재 PC의 로컬 IPv4');report.stages.push({name:'local-name',app:app.name,...value});}
+        }finally{await responder.close();}
     }
     if(testMovement){await movePriest(host,peer,states[0].owner);await movePriest(peer,host,states[1].owner);} // 상태 주입 없이 양쪽 실제 사용자 입력을 각각 전송한다.
     if(testConstruction||testProduction){await buildAltar(host,peer,states[0].owner);if(traceProduction)await observeProductionRefresh(host,states[0].owner,'temple');if(constructionChoice==='both')await buildAltar(peer,host,states[1].owner);} // 실제 사제 메뉴·배치 입력만 사용한다.

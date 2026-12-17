@@ -59,7 +59,7 @@ const { BuildReplayFile, makeBuildReplayHandler } = require('./build-replay-file
 // 최상위 게임 문서 하나의 실제 LAN MessagePort/소켓을 같은 앱 수명으로 보유한다.
 const { LanPortController } = require('./lan-port-controller.js');
 // 이름 해석은 현재 PC와 localhost만 동기로 조회하며 외부 DNS를 호출하지 않는다.
-const { localName } = require('./root-platform-devices.js');
+const { LanSyncNameResolver } = require('./lan-sync-name.js'); // Player 동기 이름 조회는 별도 링크 로컬 worker에 맡긴다.
 const { makeLocalNameHandler } = require('./local-name-ipc.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
@@ -139,6 +139,8 @@ const savedStateFile = new SavedStateFile(USER_DATA_ROOT);
 const lanRecoveryService = new LanRecoveryHostService(savedStateFile, { ...builtLanRecoveryValidation(), onFailure: (scope, message) => errorLog.record('error', scope, message) });
 // 생성은 파일/폴더를 만들지 않고 최초 명시 open까지 기다린다.
 const packetRecordFiles = new ClientPacketRecordFiles(USER_DATA_ROOT);
+// 동기 이름 worker도 실제 앱 종료 전에 반납한다.
+const lanNames = new LanSyncNameResolver();
 // 기록 경로는 Client 사용자 루트와 같고 생성 시 파일에 접근하지 않는다.
 const buildReplayFile = new BuildReplayFile(USER_DATA_ROOT, { onWriteError: (error) => errorLog.record('error', 'build-record.write', '건설 기록 쓰기 실패', { error }) });
 // 생성은 채널/OS를 열지 않는다. 유효한 현재 최상위 문서 요청에서만 실제 포트를 만든다.
@@ -149,9 +151,9 @@ const lanPorts = new LanPortController({
     onError: (error) => errorLog.record('error', 'lan-port.request', 'LAN 문서 포트 요청 실패', { error }),
 });
 // 클라이언트 실제 TCP를 먼저 반납해 서버의 대기 수신도 깨운 뒤 내부 서버 종료를 기다린다.
-async function prepareNetworkQuit() { await lanPorts.dispose(); packetRecordFiles.dispose(); await localRootService?.stop(); }
+async function prepareNetworkQuit() { await lanPorts.dispose(); await lanNames.dispose(); packetRecordFiles.dispose(); await localRootService?.stop(); }
 // 문서 교체/창 소멸은 이전 문서의 실제 OS만 반납하며 새 문서의 재연결은 허용한다.
-function releaseLanDocument() { packetRecordFiles.dispose(); disposeBuildReplayFile(); void lanPorts.release().catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
+function releaseLanDocument() { packetRecordFiles.dispose(); disposeBuildReplayFile(); void Promise.all([lanPorts.release(), lanNames.drain()]).catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
 const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await prepareNetworkQuit(); rootCloseApproved = true; await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
@@ -266,7 +268,7 @@ function registerIpcHandlers() {
     displayHandler = makeDisplayHandler({ store, current: currentDisplay, getWindow: () => mainWindow, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'display', '해상도 설정 실패', { error }) });
     ipcMain.on(IPC_DISPLAY, displayHandler);
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'storage', '파일 저장 요청 실패', { error }) }));
-    ipcMain.on(IPC_LOCAL_NAME, makeLocalNameHandler({ resolve: localName, isTrustedSender }));
+    ipcMain.on(IPC_LOCAL_NAME, makeLocalNameHandler({ resolve: name => lanNames.resolve(name), isTrustedSender: event => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved }));
     ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store: recoveryReset, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
     ipcMain.on(IPC_COLOR_CACHE, makeColorCacheHandler({ cache: new ColorCacheFile(path.dirname(app.getPath('userData'))), isTrustedSender, onError: (error) => errorLog.record('error', 'color-cache', '색표 파일 요청 실패', { error }) }));
     ipcMain.handle(IPC_LOG, makeLogRequestHandler({ log: errorLog, isTrustedSender }));
