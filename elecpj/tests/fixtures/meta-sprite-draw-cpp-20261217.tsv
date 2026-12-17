@@ -23,3 +23,5 @@ below-11	-	T;S109:9:100:50:72089:72089;XNetstorm 62 Patch;WHi:6:7;DHi:95:47:6;WN
 above-11	-	T;S109:9:100:50:72090:72090;T;
 participant-outside	range	A765;
 battle-outside	range	A634;
+palette-translate	-	T;S109:9:100:50:65536:65536;XNetstorm 62 Patch;WHi:6:13;DHi:95:47:6;WNetstorm 62 Patch:0:5;DNetstorm 62 Patch:95:32:0;T;
+palette-shape	-	T;S109:9:100:50:65536:65536;XNetstorm 62 Patch;WHi:6:13;DHi:95:47:6;WNetstorm 62 Patch:0:14;DNetstorm 62 Patch:95:32:0;T;

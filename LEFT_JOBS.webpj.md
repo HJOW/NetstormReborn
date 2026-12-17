@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-17 E2730 — 메타 Sprite 팔레트 문맥 순서.** 버전 글자의 색 문맥은 번역 전에 고정하고 설명 글자는 번역 후 현재 팔레트를 읽도록 수정했다. 독립 C++ 27관측과 실제 한국어 픽셀을 비교했으며, 기존 코드와 각 단독 수정이 모두 실패하는 재진입 사례도 확인했다. Node 26.13.0·22.23.5 관련 각 5/5 통과, Electron lint·빌드·대응표·경계 통과. [근거](docs/elecpj-meta-sprite-palette-2730-20261217.md).
+
 **2026-12-17 E2726 — Electron 정기 전체 회귀 완료.** 고정 소스 `537ce374e`, 격리 사용자 자료에서 3,837/3,837 통과, 실패·취소·skip·todo 0 및 종료0. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. [근거](docs/elecpj-electron-regression-2726-20261217.md).
 
 **2026-12-17 E2719 — 메타 Sprite 렌더러 수명.** 같은 World의 일반 Sprite 출력과 선택 픽셀 경로에 메타 출력기를 연결하고 장면 반납 시 해제한다. 픽셀 선택의 하위 경계는 전투섬 불투명 TYPE 플래그를 시험에서 일시 해제해 검사했으며, 기본 타입의 실제 판정과 구분한다. 자연 메타 진입은 남는다. Node 26.13.0·22.23.5 관련 각 4/4 통과, Electron lint·빌드·대응표·경계 통과. 웹 lint·빌드·대응표·경계 및 번들 신선도 검사를 함께 통과했다. [근거](docs/elecpj-meta-sprite-render-2719-20261217.md).
@@ -549,18 +551,18 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- |
 | cpppj | 제품1471 `c13ecf66b`(사제 이동 현재 모드·두 TYPE;1470 현재 권한·1468 운반체 도착·1467 현재 송신); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1471의 Session/Halt/Priest3행은 E2332 웹②·EL②로 반영했고 PathCleanup은 CP1470 base다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-16 E2425 뒤 정리 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. CP1468의 `RawCarrierArrival`·CP1470의 경로 정리·CP1471의 Session/사제 이동 세 행 base를 올려 판정 필요0행(① 자동5행만)이며 대응표 밖51파일은3.6절에 있다. |
-| Electron 대응표 | 228행: port120·adapt30·partial35·todo30·skip12·제외1(E2719). mp는 port39·adapt5·partial32·todo15, edit는 port36·adapt3·partial2·todo1, host는 adapt10·partial1·skip12·todo14, root는 port45·adapt12. `port-map --check`는 원천 행 일치만 확인하며 실제 메타 장면 및 종단은 미완료다. |
+| Electron 대응표 | 228행: port120·adapt30·partial35·todo30·skip12·제외1(E2730). mp는 port39·adapt5·partial32·todo15, edit는 port36·adapt3·partial2·todo1, host는 adapt10·partial1·skip12·todo14, root는 port45·adapt12. `port-map --check`는 원천 행 일치만 확인하며 실제 메타 장면 및 종단은 미완료다. |
 | 번들·자료 | 웹 커밋 번들6,157,233바이트(E2683 소스와 같은 커밋, 한도9.9MB 통과). Electron renderer·host도 E2452 재빌드이며 Git 제외다. 공개 자산510파일, 웹 fixture manifest1,350항목. 실제 수입 E2303 fixture는56파일·3,326,656바이트다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2726 정기, v26.13.0 | 3,837/3,837 | 1,677,560.2086ms·실패/취소/skip/todo0·종료0. `extracted/e2726-electron-full.log`·사용자 자료 격리, 소스 `537ce374e` 고정. 비회귀 작업 0/3. E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
+| Electron 전체 E2726 정기, v26.13.0 | 3,837/3,837 | 1,677,560.2086ms·실패/취소/skip/todo0·종료0. `extracted/e2726-electron-full.log`·사용자 자료 격리, 소스 `537ce374e` 고정. 비회귀 작업 1/3(E2730). E2636 MCP 첫 실패와 E2444 충돌의 원인은 미확정이다. 회귀 전용 단위는 다른 주기에서도 제외. |
 | 웹 Node26 E2662 첫 실행 실패, v26.13.0 | 7,406/7,407 | 177,646.4322ms·실패1·종료1. 채팅 fixture 이식 목록 누락, E2663에서 등록·집중 검사 통과, E2664 전체 재회귀 통과. `extracted/e2662-web26-full.log`. |
 | Electron 전체 E2636 첫 실행 실패, v26.13.0 | 3,779/3,780 | 1,541,647.4711ms·실패1·종료1. MCP 페이지 목록 빈 배열, 단독 1/1 통과. 원인 미확정이며 정기 완료에 포함하지 않는다. `extracted/e2636-electron-full.log`. |
 | Electron 전체 E2507 실패, v26.13.0 | 3,710/3,711 | 1,479,358.0486ms·실패1·종료1. Root 조회 TCP10 종료 단정 실패, 단독 실행은 1/1 통과. `extracted/e2507-electron-full.log` 및 `extracted/e2507-focused.log`; E2508에서 검사 시점의 경쟁 조건을 재현·수정했고 E2509 전체 3,711/3,711 통과로 해결했다. |
-| 웹 Node26 E2721 정기, v26.13.0 | 7,409/7,409 | 185,591.8842ms·실패/취소/skip/todo0·종료0. `extracted/e2721-web26-full.log`·사용자 자료 격리, 소스 `ca4cea475` 고정. 비회귀 작업 1/4(E2719). 회귀 전용 단위는 다른 주기에서도 제외. |
-| 웹 Node22 E2714 정기, v22.23.5 | 7,409/7,409 | 236,563.0973ms·실패/취소/skip/todo0·종료0. `extracted/e2714-web22-full.log`·사용자 자료 격리, 소스 `2a90fc19a` 고정. 비회귀 작업 3/8(E2717·E2718·E2719). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node26 E2721 정기, v26.13.0 | 7,409/7,409 | 185,591.8842ms·실패/취소/skip/todo0·종료0. `extracted/e2721-web26-full.log`·사용자 자료 격리, 소스 `ca4cea475` 고정. 비회귀 작업 2/4(E2719·E2730). 회귀 전용 단위는 다른 주기에서도 제외. |
+| 웹 Node22 E2714 정기, v22.23.5 | 7,409/7,409 | 236,563.0973ms·실패/취소/skip/todo0·종료0. `extracted/e2714-web22-full.log`·사용자 자료 격리, 소스 `2a90fc19a` 고정. 비회귀 작업 4/8(E2717·E2718·E2719·E2730). 회귀 전용 단위는 다른 주기에서도 제외. |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2425 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2425 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425)·[E2320 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2320)·[E2289 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261215-through-wb04-e2289)·[E2248 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261214-through-wb04-e2248)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195)·[E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
