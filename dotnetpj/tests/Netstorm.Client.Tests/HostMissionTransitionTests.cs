@@ -251,6 +251,29 @@ public sealed class HostMissionTransitionTests
         Assert.Contains(forms, form => form.Type == 77 && form.Flags == 0x4);
     }
 
+    /// <summary>Guide 시작 표식 전에는 AI 프레임이 전략 초기화와 다리·재고 내용물을 만들지 않는다.</summary>
+    /// <remarks>2026-12-18 2.276에서 원문 MissionStart의 AI 뇌 생성 뒤 첫 AI 프레임 순서를 제품 Guide 시작 표식으로 맞추기 위해 추가했다.</remarks>
+    [Fact]
+    public void MissionStartDelaysAiFrameUntilGuideStarted()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["bc2bridging76", "Player", null])!;
+        int aiOwner = Assert.Single(Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => session.Pool.Slot(sid)[10] == 152 && session.Pool.Slot(sid)[34] == 2
+                && (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0));
+        int[] StrategyForms() => Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => session.Pool.Slot(sid)[10] == 6 && BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[16..]) == aiOwner
+                && (BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[20..]) & 0x48) != 0).ToArray();
+        Assert.Empty(StrategyForms());
+        session.RunMissionFrame();
+        Assert.Empty(StrategyForms());
+        session.BindAiStarted(() => true);
+        session.RunMissionFrame();
+        Assert.Contains(StrategyForms(), sid => (BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[20..]) & 0x40) != 0);
+    }
+
     /// <summary>사제가 있는 AI 소유자는 Active/aiName 플래그와 무관하게 원문 시작 루프에서 Player와 brain을 만든다.</summary>
     /// <remarks>2026-12-18 2.272에서 R4-2c player(152) 누락의 실제 미션 원인을 확인하려고 추가했다.</remarks>
     [Fact]

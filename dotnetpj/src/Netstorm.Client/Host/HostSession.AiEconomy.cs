@@ -12,6 +12,16 @@ public sealed partial class HostSession
     /// <summary>현재 미션의 데모 값을 읽는 장치다. 일반 미션은 0이며 데모 진입은 R4-7에서 연결한다.</summary>
     private Func<uint> _aiDemo = static () => 0u;
 
+    /// <summary>현재 미션 Start가 완료되어 AI 프레임을 실행해도 되는지 읽는 장치다. 기본은 허용이며 제품 Game은 Guide 시작 표식을 공급한다. (2026-12-18 2.276)</summary>
+    private Func<bool> _aiStarted = static () => true;
+
+    /// <summary>원문 MissionStart가 AI 뇌를 만든 뒤에만 AI 프레임이 도는 순서를 제품 Game의 현재 Guide 시작 표식에 결선한다.</summary>
+    public void BindAiStarted(Func<bool> started)
+    {
+        ArgumentNullException.ThrowIfNull(started);
+        _aiStarted = started;
+    }
+
     /// <summary>같은 SP 저장소에 연결된 경제 본체다. 미조립 상태에서는 명시 오류다.</summary>
     public RawAiEconomy AiEconomy => _aiEconomy ?? throw new InvalidOperationException("AI 경제 미연결");
 
