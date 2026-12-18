@@ -230,6 +230,27 @@ public sealed class HostMissionTransitionTests
         Assert.Contains(forms, form => form.Type == 76 && form.Flags == 0x4);
     }
 
+    /// <summary>데모 미션 시작은 로컬 소유자에게도 원문 시작 AI와 시작 기술 내용물을 만든다.</summary>
+    /// <remarks>2026-12-18 2.275에서 데모 경로가 실제 Guide 데모 값을 AI 생성·설정에 읽지 못하던 누락을 확인하려고 추가했다.</remarks>
+    [Fact]
+    public void MissionStartDemoCreatesLocalAiWithSettings()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["demostormrages", "Player", 1u])!;
+        Assert.True(session.AiBrains.ContainsKey(1));
+        int local = Assert.Single(Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => session.Pool.Slot(sid)[10] == 152 && session.Pool.Slot(sid)[34] == 1
+                && (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0));
+        var forms = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => session.Pool.Slot(sid)[10] == 6 && BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[16..]) == local)
+            .Select(sid => (Type: BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[18..]),
+                Flags: BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[20..]))).ToArray();
+        Assert.Contains(forms, form => form.Type == 148 && form.Flags == 0x4);
+        Assert.Contains(forms, form => form.Type == 77 && form.Flags == 0x4);
+    }
+
     /// <summary>사제가 있는 AI 소유자는 Active/aiName 플래그와 무관하게 원문 시작 루프에서 Player와 brain을 만든다.</summary>
     /// <remarks>2026-12-18 2.272에서 R4-2c player(152) 누락의 실제 미션 원인을 확인하려고 추가했다.</remarks>
     [Fact]

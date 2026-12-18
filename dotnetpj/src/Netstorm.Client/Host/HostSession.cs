@@ -278,9 +278,12 @@ public sealed partial class HostSession
         var settings = new RawMissionAiSettings(OriginalEdition.Patch1078, state, hooks);
         // 실제 MissionStart는 aiName/Active 플래그가 아니라 살아 있는 사제로 AI 생성을 결정한다.
         // 미리 설정을 준비할 때도 Computer 소유자를 Active 여부와 무관하게 채워 두어야 한다. (2026-12-18 2.272)
+        // 데모에서는 원문 RawMissionStart.cpp 46행이 로컬 소유자에게도 AI를 만들므로 로컬 소유자 설정도 준비한다. (2026-12-18 2.275)
+        bool demo = _aiDemo() != 0;
         for (int owner = 1; owner <= MissionPlayers.PlayerCount; owner++)
         {
-            if (!players.Players[owner].Computer) continue;
+            bool localDemoAi = demo && owner == checked((int)MissionPlayer.BattleOwner);
+            if (!players.Players[owner].Computer && !localDemoAi) continue;
             var raw = new byte[RawMissionAiSettings.Size];
             settings.Prepare(raw, owner);
             AiSettings[owner] = raw;
