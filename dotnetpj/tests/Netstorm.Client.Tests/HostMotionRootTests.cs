@@ -63,7 +63,8 @@ public sealed partial class HostPriestWorldLiveTests
     {
         (HostSession session, _, _, IReadOnlyList<RiftTypeDefinition> definitions) = MotionRootScene();
         HostMotionEffects effects = session.BuildMotionRootEffects(definitions);
-        Assert.Throws<InvalidOperationException>(() => effects.Halt.CarrierPickup!(1));
+        // 2.261에서 크랩 CarrierPickup은 실제 RawCarrierSteal.Try에 연결됐고 미연결 너겟 전달이 남는다.
+        Assert.Throws<InvalidOperationException>(() => effects.Halt.NuggetTransfer!(1));
         Assert.Throws<InvalidOperationException>(() => effects.Carrier.Pickup!(1));
         Assert.Throws<InvalidOperationException>(() => effects.Priest.NeutralReturn!(1));
         Assert.Throws<InvalidOperationException>(() => effects.Path.StepSound!(0, 0, 0, 0));

@@ -127,7 +127,7 @@ public sealed partial class HostSession
             Cleanup = new() { ReserveShared = rootCleanup.ReserveShared, Ritual = rootCleanup.Ritual },
             Halt = new()
             {
-                CarrierPickup = _ => throw Missing("포획"),
+                CarrierPickup = sid => TryWorldCarrierSteal(sid),
                 NuggetTransfer = _ => throw Missing("너겟 전달"),
             },
             Carrier = new()
@@ -173,7 +173,7 @@ public sealed partial class HostSession
                     return unchecked((int)Game.Next(unchecked((uint)(high - low))) + low);
                 },
                 BulfSound = (_, _, _) => throw Missing("벌프 발소리"),
-                CrabHalt = _ => throw Missing("크랩 정지"),
+                CrabHalt = sid => HaltWorldCarrierSteal(sid),
                 DudeHalt = _ => throw Missing("Dude 정지"),
                 DudeArrival = _ => throw Missing("Dude 도착"),
                 ConstructionArrival = (sid, _, _) =>

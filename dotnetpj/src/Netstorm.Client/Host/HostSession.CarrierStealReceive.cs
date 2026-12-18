@@ -20,17 +20,13 @@ public sealed partial class HostSession
     }
 
     /// <summary>같은 현재 Form 부모와 실제 491 미리보기 정기로 고정 수신을 실행한다.</summary>
+    /// <remarks>2026-12-18 2.261에서 2.260의 직접 수신 경로를 전체 RawCarrierSteal.Receive 본체로 옮겨 Try와 같은 규칙을 쓰게 했다.</remarks>
     public void ReceiveWorldCarrierSteal(ReadOnlyMemory<byte> packet)
     {
         RequireWorldEffectLifetime();
-        var forms = _worldContentForms ?? throw new InvalidOperationException("크랩의 실제 내용물 부모 미연결");
-        Action sound = _worldCarrierStealSound ?? throw new InvalidOperationException("크랩 수신 장치 미연결");
-        RawCarrierStealReceive.Receive(Pool, packet,
-            (form, flags) => { if (flags != 0) throw new InvalidOperationException("크랩 내용물 분리 flags 오류"); forms.Unpop(form); },
-            (form, parent, flags) => forms.Attach(form, parent, flags),
-            parent => RawSquidSelection.StartContentPreview(Pool, parent, _islandLoadingDepth.Value,
-                (sid, ev, payload) => { _ = PlayerProcesses.AddRegular(sid, ev, payload); },
-                () => throw new InvalidOperationException("크랩 내용물 미리보기의 실제 Form 진단")), sound);
+        // 같은 Session에 설치된 전체 크랩 본체가 현재 내용물·미리보기·음향을 실행한다.
+        RawCarrierSteal body = _worldCarrierSteal ?? throw new InvalidOperationException("크랩 수신의 실제 포획 본체 미연결");
+        body.Receive(0, 0, packet);
     }
 
     /// <summary>같은 Session의 내용물 자식보다 먼저 음향 연결을 반납한다.</summary>

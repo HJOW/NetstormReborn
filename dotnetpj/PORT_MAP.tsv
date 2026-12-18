@@ -3221,3 +3221,5 @@ cpppj/src/o/RawPriestRitualFrame.h	Netstorm.Core/Original/RawPriestRitualFrame.c
 cpppj/src/client/RawCampaignRitual.inc	Netstorm.Client/Host/HostSession.PriestWorld.cs	513b6e85b7b47512fd2af0971c878e46815bd39e	session
 cpppj/src/o/RawPriestTakenNotice.cpp	Netstorm.Core/Original/RawPriestTakenNotice.cs	254ccc2996e637dc79b07e3a3066493ded99f064	port
 cpppj/src/o/RawPriestTakenNotice.h	Netstorm.Core/Original/RawPriestTakenNotice.cs	254ccc2996e637dc79b07e3a3066493ded99f064	port
+cpppj/src/o/RawCarrierSteal.cpp	Netstorm.Core/Original/RawCarrierSteal.cs	b04fd743d1b772a51f360b61933b05ef9795b014	port
+cpppj/src/o/RawCarrierSteal.h	Netstorm.Core/Original/RawCarrierSteal.cs	b04fd743d1b772a51f360b61933b05ef9795b014	port
