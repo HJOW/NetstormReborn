@@ -276,10 +276,11 @@ public sealed partial class HostSession
             UnknownAbilityLog = name => throw new InvalidOperationException("미등록 AI 능력 로그: " + name),
         };
         var settings = new RawMissionAiSettings(OriginalEdition.Patch1078, state, hooks);
-        // 인공지능 소유자만 번호 순서대로 만든다.
+        // 실제 MissionStart는 aiName/Active 플래그가 아니라 살아 있는 사제로 AI 생성을 결정한다.
+        // 미리 설정을 준비할 때도 Computer 소유자를 Active 여부와 무관하게 채워 두어야 한다. (2026-12-18 2.272)
         for (int owner = 1; owner <= MissionPlayers.PlayerCount; owner++)
         {
-            if (!players.Players[owner].Active || !players.Players[owner].Computer) continue;
+            if (!players.Players[owner].Computer) continue;
             var raw = new byte[RawMissionAiSettings.Size];
             settings.Prepare(raw, owner);
             AiSettings[owner] = raw;

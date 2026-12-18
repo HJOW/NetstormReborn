@@ -385,15 +385,11 @@ public sealed partial class HostSession
             changeNotify: changeNotify);
         var create = new RawAiCreate(OriginalEdition.Patch1078, _aiParticipation, hooks);
         var priestLookup = new RawPriestLookup(Pool, PriestState.Priests);
-        // 활성 인공지능 소유자를 번호 순서대로 방문한다. 원문 Start 루프와 같은 순서다.
+        // 원문 RawMissionStart.cpp 46행처럼 숫자0~8 순서로 현재 살아 있는 사제가 있는 소유자만 생성한다.
+        // aiName/Active/Computer 플래그로 참가자를 대신 정하지 않고, 데모에서만 로컬 owner도 포함한다. (2026-12-18 2.272)
         for (uint owner = 1; owner <= (uint)MissionPlayers.PlayerCount; owner++)
         {
-            if (!players.Players[(int)owner].Active || !players.Players[(int)owner].Computer)
-            {
-                continue;
-            }
-
-            if (owner == MissionPlayer.BattleOwner)
+            if (owner == MissionPlayer.BattleOwner && _aiDemo() == 0)
             {
                 continue;
             }

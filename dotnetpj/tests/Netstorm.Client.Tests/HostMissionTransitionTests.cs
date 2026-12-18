@@ -207,6 +207,20 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(hooks.FindTarget); Assert.NotNull(hooks.ShotContext); Assert.NotNull(hooks.RefreshRange);
     }
 
+    /// <summary>사제가 있는 AI 소유자는 Active/aiName 플래그와 무관하게 원문 시작 루프에서 Player와 brain을 만든다.</summary>
+    /// <remarks>2026-12-18 2.272에서 R4-2c player(152) 누락의 실제 미션 원인을 확인하려고 추가했다.</remarks>
+    [Fact]
+    public void MissionStartCreatesAiPlayerForPriestOwnerWithoutActiveFlag()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["tutorial5", "Player", null])!;
+        Assert.True(session.AiBrains.ContainsKey(2));
+        Assert.Contains(Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary),
+            sid => session.Pool.Slot(sid)[10] == 152 && session.Pool.Slot(sid)[34] == 2 && (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0);
+    }
+
     /// <summary>실제 제품 미션의 Gun 시작 Animation이 현재 전투 공장·미사일·포구·배리어 장치로 부착된다.</summary>
     /// <remarks>2026-12-18 2.271에서 R4-2b ArcherBindings 제품 결선과 지연 전투 훅을 실제 미션에서 확인하려고 추가했다.</remarks>
     [Fact]
