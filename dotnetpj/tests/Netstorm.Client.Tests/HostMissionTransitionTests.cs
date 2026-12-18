@@ -220,6 +220,18 @@ public sealed class HostMissionTransitionTests
         Assert.False(session.WorldProduction.Allowed(133));
     }
 
+    /// <summary>제품 미션 세션에 AI·메뉴가 함께 쓰는 시설 업그레이드 요청 본체가 연결된다.</summary>
+    /// <remarks>2026-12-19 2.285에서 savetheisland의 AI 시설 업그레이드가 "요청 미연결"로 게임을 종료하던 결함을 고정하려고 추가했다.</remarks>
+    [Fact]
+    public void MissionStartBindsFactoryUpgradeRequest()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["savetheisland", "Player", null])!;
+        Assert.NotNull(session.WorldFactoryUpgradeCommand);
+    }
+
     /// <summary>로컬 미션 시작이 실제 Player에 시작 기술 ContentForm을 추가하고 같은 기술 부모를 기록한다.</summary>
     /// <remarks>2026-12-18 2.273에서 R4-2c ContentForm(6) 누락을 원문 MissionStart 기술 초기화로 확인하려고 추가했다.</remarks>
     [Fact]

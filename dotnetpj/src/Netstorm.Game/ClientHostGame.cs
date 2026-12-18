@@ -1095,6 +1095,16 @@ public sealed partial class ClientHostGame : Game
             });
             session.BuildBridgeEventWorldDevices();
             session.BuildKernelWorldDevices(WriteNativeDiagnosticLog);
+            // AI·메뉴의 시설 업그레이드 요청(58h) 본체를 잇는다. 본체가 없으면 AI 시설 생산에서 게임이 종료됐다.
+            // 송신은 AI 이동·회수와 같은 연결 등록표를 쓴다. 단일 미션에는 아직 채널9 상대가 없어 요청은 버려진다(R6 잔여).
+            // 근거: cpppj RawCampaignSession.cpp 3181~3184행 FactoryUpgradeCommandHooks 조립이다. (2026-12-19 2.285)
+            session.BuildFactoryUpgradeCommandWorldDevices(new()
+            {
+                Send = (target, packet) => _ = _connections.Registry.SendMutableNative(unchecked((int)target), packet.ToArray(),
+                    _gameplay.PlayerRecords.Records, _surfaceGlobals.Storage.AssertDisplay),
+                Broadcast = packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
+                Log = (kind, text) => ErrorLog.Note($"미션 업그레이드 요청 종류{kind}: {text}"),
+            });
         // R5-1 미션 카메라 장치 조립. 실제 화면 이동·dirty·다시 그리기를 제품 장치에 잇는다. 배경 시차·투영은 R6·DI-4 범위에서 잇는다.
         // 근거: cpppj UberGumpCamera.cpp의 CommitCameraNow·ApplyCameraFrame 결선이다. 시작 덤프에는 닿지 않는다.
         BindMissionCameraDevices(session);
