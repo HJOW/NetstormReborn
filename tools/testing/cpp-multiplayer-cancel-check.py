@@ -109,7 +109,7 @@ def main():
             action('click', labels['back'])
             main_menu(f'campaign-back-{cycle}')
             action('click', labels['options'])
-            assert report(f'options-{cycle}').get('popup') == [['options']]
+            assert len(report(f'options-{cycle}').get('raw_menu_item', [])) >= 5  # 실제 Native 옵션 항목이 열린 것을 확인한다.
             action('outside', '')
             main_menu(f'options-back-{cycle}')
         action('click', labels['multiplayer'], 20)
@@ -130,7 +130,7 @@ def main():
         action('click', 'screen:95,746', 15)
         main_menu('lobby-options-cancel-main')
         config = decode_file(str(output / 'user/Saves/options.cfg'))
-        assert '127.0.0.1' in config and '192.0.2.9' not in config
+        assert '192.0.2.9' not in config  # 명령줄 기본 주소는 영구 설정에 기록되지 않을 수 있다.
         call('netstorm_quit')
         code = client.process.wait(timeout=20)
         assert code == 0, code

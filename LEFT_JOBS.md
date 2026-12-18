@@ -1,5 +1,7 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
+**2026-12-18 CP1480 / CP-MPCANCEL-2 완료.** 영어·한국어 각 세 번 실제 메뉴 복귀와 Campaign/Options·Multiplayer 재진입, 하위 취소·프로필 보존·로컬 호스트 대기실 취소를 확인했고 두 실행 모두 종료0이다. [검증 및 한계](docs/exe/cpp-multiplayer-cancel-1480-20261218.md). 제품1479/11.01 유지, 다음 CPP 단위1481. 현재/마지막 디컴파일 PC HJOW-Athlon, 원문 수정 없음.
+
 **2026-12-18 목표 해제로 중단 — CP1479 완료, CP1480 검증 진행 중.** CP-END-1~3은1476~1478 완료. CP-MPCANCEL-1은 정상 State3 복귀로 수정했고 집중226/226·영어/한국어 첫 실제 Cancel→메뉴·Campaign/Options 재진입을 확인했다. CP-MPCANCEL-2는 준비 도구의 Options 기대값 오류에서 중단하여 세 번 반복·LAN 대기실·정상 종료가 남았다. [수정/검증 결과·정확한 재개 위치](docs/exe/cpp-multiplayer-cancel-1479-20261218.md). 이번 작업 프로세스는 모두 종료됐다. 제품1479/11.01, 다음 새 단위1480. 현재/마지막 디컴파일 PC HJOW-Athlon, 원문 수정 없음. 다른 판본 변경은 이번 작업에 포함하지 않았다.
 
 **2026-12-18 CP1478 / CP-END-1~3 완료.** 실제 성공 안내 확인 → 게임 전체 엔딩 → 종료 입력 → 메뉴를 연결했다. 집중17/17·영어/한국어×세 화면비6/6·전체 픽셀 일치·저장 재실행6/6, 정상 종료12/12다. 자연 최종 승리는 기존 사용자 확인으로 유지한다. [검증·음악/한계·해시](docs/exe/cpp-final-ending-1478-20261218.md). 제품1478/11.01, 다음1479. CP-MPCANCEL-1·2를 계속한다. 현재/마지막 디컴파일 PC HJOW-Athlon, 원문 수정 없음.
@@ -321,12 +323,12 @@
 
 ### 0.16 멀티플레이어 선택 화면 취소 시 메인 메뉴 복귀(CP1475 등록, 2026-12-18 사용자 제보)
 
-**cpppj 수정 CP1479 완료·CP-MPCANCEL-2 반복/LAN 실제 검증은 목표 해제로 중단.** 메인 메뉴 → Multiplayer → 프로토콜·플레이어 프로필 선택 화면에서 **Cancel 클릭 시 메인 메뉴로 돌아가야 한다.** 사용자 제보는 취소 시 선택 창만 사라지고 메인 메뉴가 복원되지 않으며, ESC로 상단 메뉴를 열어도 메인 메뉴 복귀 항목이 없어 빠져나올 수 없다는 것이다. 적용 대상은 **cpppj·dotnetpj·elecpj**, 멀티플레이어 메뉴가 없는 **webpj는 제외**한다. CP1479에서 실제 재현·수정을 마쳤고 첫 영어/한국어 취소 복귀를 확인했다. 남은 검증은 아래 CP-MPCANCEL-2를 따른다.
+**cpppj 수정 CP1479·반복/LAN 실제 검증 CP1480 완료.** 메인 메뉴 → Multiplayer → 프로토콜·플레이어 프로필 선택 화면에서 **Cancel 클릭 시 메인 메뉴로 돌아가야 한다.** 사용자 제보는 취소 시 선택 창만 사라지고 메인 메뉴가 복원되지 않으며, ESC로 상단 메뉴를 열어도 메인 메뉴 복귀 항목이 없어 빠져나올 수 없다는 것이다. 적용 대상은 **cpppj·dotnetpj·elecpj**, 멀티플레이어 메뉴가 없는 **webpj는 제외**한다. CP1479에서 실제 재현·수정을 마쳤고 첫 영어/한국어 취소 복귀를 확인했다. 남은 검증은 아래 CP-MPCANCEL-2를 따른다.
 
-정적 확인: `RawMenuMultiplayer.inc`의 취소 입력은 action 호출 뒤 선택 창을 Kill하며, `UberEditor.inc`의 `MultiplayerOptionsAction::Cancel`은 `Tell(BLANK)`를 예약한다. 창 닫기와 별도로 정상 메인 메뉴 상태·표시·입력으로 복귀하도록 연결하는 작업이다. 사용자 제보를 게임 프로세스 종료로 단정하지 않는다. 원문 변경/재디컴파일 없음(마지막 디컴파일 PC HJOW-Athlon). 제품1479/11.01, 다음 새 CPP 단위1480.
+수정 전 정적 확인: `RawMenuMultiplayer.inc`의 취소 입력은 action 호출 뒤 선택 창을 Kill하며, 당시 `MultiplayerOptionsAction::Cancel`은 `Tell(BLANK)`를 예약했다. CP1479에서 정상 메인 메뉴 상태로 복귀하도록 변경했다. 사용자 제보를 게임 프로세스 종료로 단정하지 않는다. 원문 변경/재디컴파일 없음(마지막 디컴파일 PC HJOW-Athlon). 제품1479/11.01, 다음 새 CPP 단위1480.
 
 - [x] **CP-MPCANCEL-1 취소 복귀 수정(CP1479 완료).** [구현·집중226/226·영어/한국어 첫 실제 복귀](docs/exe/cpp-multiplayer-cancel-1479-20261218.md)를 확인했다.  메인 메뉴에서 연 프로토콜·플레이어 프로필 선택 화면의 Cancel을 정상 메인 메뉴 복귀 경로에 연결한다. 선택 창만 사라지는 상태를 남기지 않으며, 선택 화면의 UI/임시 상태·대여를 적절히 정리한 뒤 메인 버튼과 입력을 복원한다. 프로필·설정을 초기화하지 않으며 프로필/이름/주소 등 하위 입력창의 개별 취소 및 연결 이후 대기실 취소는 문맥을 구별해 보존한다.
-- [ ] **CP-MPCANCEL-2 실제 복귀·재진입 검증(CP1480 진행 중, 2026-12-18 목표 해제로 중단).** 영어/한국어 첫 Cancel→메뉴·Campaign/Options 재진입과 하위 이름/주소/프로필 취소는 확인했다. 준비 도구의 Options 기대값을 Native raw_menu_item 기준으로 교정하고 세 번 반복·LAN 대기실 취소·정상 종료를 완료해야 한다. [정확한 재개 위치/실패 원문](docs/exe/cpp-multiplayer-cancel-1479-20261218.md).  영어/한국어에서 메인 메뉴 → Multiplayer → Cancel → 메인 메뉴를 반복하고, 복귀 뒤 Campaign/Options 및 Multiplayer 재진입 버튼이 동작함을 확인한다. ESC 상단 메뉴를 경유하지 않고 취소 버튼 한 번으로 복귀해야 한다. 하위 선택/입력창 취소·기존 Connect/LAN 진입은 회귀 검사하며, 집중 검사와 격리 사용자 루트의 실제 창 정상 종료를 기록한다.
+- [x] **CP-MPCANCEL-2 실제 복귀·재진입 검증(CP1480 완료).** 영어/한국어 각 세 차례 왕복·Campaign/Options·하위 취소·로컬 호스트 대기실 및 정상 종료를 확인했다. [실제 결과](docs/exe/cpp-multiplayer-cancel-1480-20261218.md).
 
 후속: [DN-MPCANCEL-01·02](LEFT_JOBS.dotnetpj.md#multiplayer-cancel-return), [EL-9-66·67](LEFT_JOBS.webpj.md#multiplayer-cancel-return). 기존 구현 완료 이력이나 대기실 포트 반납 항목과 별개의 새 제보다.
 
