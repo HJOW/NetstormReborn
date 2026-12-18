@@ -504,7 +504,7 @@ export class TellWindow {
 // cpppj 오라클과 비교하는 원본 비교 모드는 빈 배열을 넘겨 원본처럼 모든 행(User Made Campaigns 포함)을 만든다. (2026-11-07 WB02-H)
 // missionSection은 현재 미션 본문 조회이며 suppressWindow는 창 없이 첫 변환의 명령만 처리한다.
 // bodyFor 는 선택적 본문 대체 함수 (대상 전체 이름, 제품 표기를 적용한 본문) => 문자열|null 이다. 문자열이면 그 본문으로 창을 만든다(12차 스커미시 설정 화면). (2026-11-20 WB04-E1102)
-export function createTellWindow({ bodyFor = null, gameData, resources, name, screen, nowSeconds = 0, now = () => 0, onCommand = null, onLink = null, onSound = null, onUnsupported = null, onTrace = null, hooks = {}, excludedLists = undefined, missionSection = null, suppressWindow = false }) {
+export function createTellWindow({ bodyFor = null, gameData, resources, name, screen, nowSeconds = 0, now = () => 0, onCommand = null, onLink = null, onSound = null, onUnsupported = null, onTrace = null, hooks = {}, excludedLists = undefined, missionSection = null, suppressWindow = false, rawBody = null }) {
     const inlineCommands = [];
     if (asciiLower(name) === 'blank') return { window: null, empty: false, missing: false, blank: true, inlineCommands };
     // 지역 인자 객체이다. 같은 이름의 바깥 객체는 일시적으로 가려지고 본문 처리 뒤 내려간다.
@@ -517,7 +517,8 @@ export function createTellWindow({ bodyFor = null, gameData, resources, name, sc
             if (error instanceof RangeError) return { window: null, empty: false, missing: true, blank: false, inlineCommands };
             throw error;
         }
-        const found = gameData.findTellSection(sectionName, missionSection);
+        // rawBody 는 자료의 섹션이 아닌 호스트가 받은 본문(서버 페이지)이다. 현재 Tell 이름은 바꾸지 않는다. (2026-12-18 WB04-E2800)
+        const found = rawBody ?? gameData.findTellSection(sectionName, missionSection);
         if (found === null) return { window: null, empty: false, missing: true, blank: false, inlineCommands };
         // 제품 표기(메인 Credits 의 세 번째 Patch Credits 행)를 원문 본문에 적용한다. 같은 HTML 창·메뉴·입력 경로를 그대로 쓴다(cpppj UberGump 의 ProductTellBody 자리). (2026-11-05 WB03-AC)
         // bodyFor(대상 전체 이름, 제품 표기를 적용한 본문)이 문자열을 돌려주면 그 본문을 쓴다(12차 스커미시 화면처럼 앱 상태로 만드는 본문). (2026-11-20 WB04-E1102)

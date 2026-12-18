@@ -272,6 +272,9 @@ export function extractDirectives(source, hooks = {}) {
             result.timeout = { seconds: Number.parseInt(label, 10) | 0, command: makeCommand(command, argument) };
         } else if (kind === 'onExit') {
             result.onExit = makeCommand(command, argument);
+        } else if (kind === 'zsend' && hooks.zsend) {
+            // 호스트가 송신 장치를 주면 원본처럼 지시문 위치에서 세 문자열을 넘긴다. 기본 웹은 아래 미지원 안내를 유지한다. (2026-12-18 WB04-E2800)
+            hooks.zsend(label, command, argument);
         } else if (kind === 'input' || kind === 'zsend') {
             hooks.onUnsupported?.(`지시문 ${kind}`, match[0]);
         } else if (kind !== 'key') {

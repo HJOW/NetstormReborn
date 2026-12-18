@@ -112,7 +112,9 @@ export class ClientLoginWindow {
             scrollable: (...args) => this.#title.setScrollable(...args), requestScroll: (...args) => this.#title.requestScroll(...args), attach,
             attachBase: (...args) => root.attachBase(...args), reference, read, addDepth: (...args) => root.tree().addDepth(...args) });
         this.#metadata = new HtmlWindowMetadata({ node, clearButtons: token => this.#window.clearButtons(token), addButton: (...args) => this.#window.addButton(...args),
-            commands, storeText: value => strings.store(value), wallSeconds, idle: (...args) => root.lifetime().setIdle(...args), read, queue, repairInlineList: true });
+            commands, storeText: value => strings.store(value), wallSeconds, idle: (...args) => root.lifetime().setIdle(...args), read, queue, repairInlineList: true,
+            // 이 창의 메타 인자는 이미 표시 BYTE 문자열이므로 그대로 현재 Client의 Zsend에 넘긴다. (2026-12-18 WB04-E2800)
+            send: (...fields) => app.platform.extensions.invoke('network.client', () => null, app)?.sendHtmlZsend(...fields.map(value => Uint8Array.from(value, character => character.charCodeAt(0)))) });
         // cpppj ClientMain 처럼 모든 UI 언어에서 유효한 표시 4BYTE(한글 등)를 HTML 변환이 지우지 않게 한다. (2026-12-18 WB04-E2796: LAN 선택·대기실의 한글 '취소' 단추가 본문 글자로 새던 결함)
         app._clientHtml.text.extendedText = true;
         this.#factory = new HtmlWindowFactory(app._clientHtml.window, { create: (width, height) => this.#create(width, height), node,

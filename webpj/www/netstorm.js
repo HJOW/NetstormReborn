@@ -2247,7 +2247,7 @@ export class Netstorm {
             read: (address) => this._readChatGlobal(address), ignored: (subscriber) => this._clientChatWindows.ignored.includes(subscriber), config: (key) => this._chatOption(key),
             owner: (subscriber) => findClientChatSenderOwner(client, this._surfaceStorage, name(), subscriber), wake: () => {}, sound: (file) => this._clientSoundPlayer?.play(this._clientSoundNames.lookup(file), 0, 0, 0, 0, 0),
             append: (token, text, context) => chat.appendLog(text, context), show: () => chat.open(), log: (level, text) => console.info(`Netstorm: ${String(text).trim()}`),
-            setNewsTime: (stamp) => { this._clientChatWindows.newsTime = stamp >>> 0; }, news: (text) => console.info('Netstorm: 서버 뉴스는 웹에서 표시하지 않습니다.', text),
+            setNewsTime: (stamp) => { this._clientChatWindows.newsTime = stamp >>> 0; }, news: (text) => { if (!this.platform.extensions.invoke('presentation.serverPage', () => false, this, text)) console.info('Netstorm: 서버 뉴스는 웹에서 표시하지 않습니다.', text); },
         });
         this._displayDirty = true;
     }
@@ -3470,7 +3470,7 @@ export class Netstorm {
     // (2026-10-28 WB03-D, 2026-10-30 WB03-J: Blank·지역 인자·본문 스크립트 명령 추가, 2026-10-31 WB03-K: 링크·스크롤바 연결)
     // `briefing` 은 원본 UberGump::TryTell 의 briefing 인자(창을 열 때 단계를 Briefing 으로 두는지)이다. 미션 프레임 관문이 연 안내 창(시작 브리핑·시간 대본 구역)만 참이고 그 밖의 Tell 은 Dialog 단계라,
     // ESC 는 Dialog 단계의 창만 닫는다(_escapeCloseTell). 창을 연 뒤 그 창 객체(`_tellDialog`)와 단계(`_tellBriefing`)를 기억한다. 사용: this._openTell('Credits'); this._openTell('Briefing', { briefing: true }). (2026-11-23 WB04-E1264)
-    _openTell(name, { suppressWindow = false, briefing = false } = {}) {
+    _openTell(name, { suppressWindow = false, briefing = false, serverBody = null } = {}) {
         // Electron의 전체화면은 원문 DirectDraw 진입 대신 호환 장치 미리보기와 같은 확인 섹션을 사용한다.
         const screenTarget = String(name).trim().toLowerCase(), screenMode = this._hostScreenMode();
         if (screenMode && ['directdrawmanager', 'patch1101.windowmode'].includes(screenTarget)) {
@@ -3534,6 +3534,7 @@ export class Netstorm {
             name,
             missionSection: (section) => this._clientGuide?.current()?.script.section(section) ?? null,
             suppressWindow,
+            rawBody: serverBody,
             screen: tellScreen,
             nowSeconds: this._frameSeconds,
             now: () => this._frameSeconds,

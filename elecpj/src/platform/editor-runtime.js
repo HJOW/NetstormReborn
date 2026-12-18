@@ -23,6 +23,7 @@ import { nativeMainMenuActivityNow } from '../editor/native-main-menu-activity.j
 import { editorIceDeleteInput } from '../editor/ice-tower-delete-input.js';
 import { technicalHelpInput } from './technical-help.js';
 import { gameMenuScriptCode } from '../../../webpj/www/core/game-menu-commands.js';
+import { displayTextCodec } from '../../../webpj/www/assets/display-text.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 // 메타 상태에서만 소비하는 항해·영역 요청 명령이다(NativeMetaSail·NativeMetaZoneInput, E2770).
@@ -64,7 +65,12 @@ export function createEditorExtensions(host) {
             state(app).state.setObjectOwner(sid, target);
         }, follow: (sid) => state(app).state.followObjectOwner(sid),
     });
-    return { ...catalog,
+    // 목록 훅에 HTML $Zsend를 더한다. 창 파서의 유니코드 인자를 표시 부호화해 현재 Client에 넘긴다. (2026-12-18 WB04-E2800)
+    const tellHooks = (app, target) => ({ ...(catalog['editor.tellHooks']?.(app, target) ?? {}),
+        zsend: (...fields) => app.platform.extensions.invoke('network.client', () => null, app)?.sendHtmlZsend(...fields.map(value => displayTextCodec.encode(value))) });
+    // 서버가 보낸 시스템 페이지(41h 뉴스 경로)를 원문처럼 HTML 창으로 연다. 본문은 표시 BYTE 문자열이다. (2026-12-18 WB04-E2800)
+    const serverPage = (app, text) => app._openTell('ServerPage', { serverBody: displayTextCodec.decode(Uint8Array.from(text, character => character.charCodeAt(0))) });
+    return { ...catalog, 'editor.tellHooks': tellHooks, 'presentation.serverPage': serverPage,
         // 명시 Native 시작 재생은 같은 지연 부모를 준비한다. next/phase/World/시각은 생성 때문에 앞당기지 않는다.
         'client.prepareNativeState': app => { state(app); },
         'client.assertCanDispose': assertCanDispose,

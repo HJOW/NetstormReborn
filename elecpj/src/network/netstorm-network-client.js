@@ -20,7 +20,7 @@ import {receiveClientMetaBattleDescription} from './client-meta-battle-descripti
 import {receiveClientMetaParticipantName} from './client-meta-participant-name.js'; // 현재 Client의 88h 이름 수신이다.
 import {receiveClientMetaBattleRemove} from './client-meta-battle-remove.js'; // 같은 Client의 전투섬 제거 수신이다.
 import {receiveClientMetaBattleAdd} from './client-meta-battle-add.js'; // 같은 Client의 전투섬 생성 수신이다.
-import {requestMenuPacket,refreshClientMetaPlayers} from './client-meta-requests.js'; // 메타 대화창의 서버 요청/이름표 갱신이다.
+import {requestMenuPacket,htmlZsendPacket,refreshClientMetaPlayers} from './client-meta-requests.js'; // 메타 대화창의 서버 요청/이름표 갱신이다.
 import {descendClientMetaZone} from './client-meta-descend.js'; // 영역 확인창의 하강 부모다.
 import {joinClientMetaBattle,sailClientMetaParticipant,dispatchClientMetaSailInput} from './client-meta-sail.js'; // 현재 Client의 실제 항해·좌석·입력이다.
 import {constructClientMetaParticipant} from './client-meta-participant-create.js';
@@ -350,6 +350,8 @@ export class NetstormNetworkClient {
     sendMetaStatus(writePayload) { return this.#currentMeta().sendMetaStatus(writePayload); }
     // 대화창의 RequestMenu는 현재 연결 11로 서버 섹션을 요청한다(2026-12-18 E2780).
     requestMetaMenu(section) { this.#live();const client=this.#client;client.connectionGlobals().sendMutable(11,requestMenuPacket(section),client.playerRecords().records()); }
+    // HTML $Zsend는 표시 부호화한 세 바이트열을 같은 현재 연결 11로 보낸다. 연결이 없으면 원문처럼 아무것도 보내지 않는다. (2026-12-18 WB04-E2800)
+    sendHtmlZsend(first,second,third) { this.#live();const client=this.#client;client.connectionGlobals().sendMutable(11,htmlZsendPacket(first,second,third),client.playerRecords().records()); }
     // RefreshPlayers는 현재 CS 이름표와 정보창만 다시 만든다.
     refreshMetaPlayers() { this.#live();refreshClientMetaPlayers(this.#client); }
     // 원문 MetaRefresh(c6)는 현재 11로 루트 로그인 요청을 다시 보낸다.
