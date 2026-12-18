@@ -34,7 +34,7 @@ public sealed partial class HostSession
         IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes ?? throw new InvalidOperationException("생산 유지 현재 TYPE 미연결");
         var reads = new ProductionMaintenanceReads
         {
-            Active = () => _nativeLoaded && (OwnerMode.Fort || OwnerMode.Battle) && !OwnerMode.Challenge,
+            Active = () => (_nativeLoaded || _missionWorldLoaded) && (OwnerMode.Fort || OwnerMode.Battle) && !OwnerMode.Challenge,
             Technology = () => PlayerWorld.CurrentTechnology(),
             TemplateTechnology = () => PlayerWorld.Technology(unchecked((int)MissionPlayer.TemplateOwner)),
             Temple = () => ProductionPlayerField(MissionPlayer.TemplateOwner, 0x7c),

@@ -8,6 +8,10 @@ public sealed partial class HostSession
 {
     /// <summary>전체 Source 적재/이동/커서 설치가 끝난 실제 공개 값이다. 현재 부분 적재는 이 값을 쓰지 않는다.</summary>
     private bool _nativeLoaded = false;
+    /// <summary>직접 미션의 실제 World 적재 완료 값이다. 원문 Session::loaded와 같은 생산 유지·갱신 관문에 쓴다. (2026-12-18 2.273)</summary>
+    private bool _missionWorldLoaded;
+    /// <summary>직접 미션의 실제 월드 적재가 성공한 뒤 한 번 공개한다.</summary>
+    public void CompleteMissionWorldLoad() => _missionWorldLoaded = true;
     /// <summary>기존 Editor 후반 UI 설치의 한정 동기 범위다. 실제 설치 부모 연결 전에는 BSS0이다.</summary>
     private bool _editorUiInstalling = false;
     /// <summary>파일 전 State1/2/6 HUD 설치의 한정 동기 범위다. 실제 prefix 부모 연결 전에는 BSS0이다.</summary>
@@ -36,14 +40,14 @@ public sealed partial class HostSession
     /// <summary>전체 loaded 또는 실제 두 Editor UI 동기 범위에서만 같은 현재 생산 본체를 호출한다.</summary>
     public void SynchronizeProductionContents()
     {
-        if (!_nativeLoaded && !_editorUiInstalling && !_editorPrefixUiInstalling) throw new InvalidOperationException("설치 전 생산 패널 갱신");
+        if (!_nativeLoaded && !_missionWorldLoaded && !_editorUiInstalling && !_editorPrefixUiInstalling) throw new InvalidOperationException("설치 전 생산 패널 갱신");
         (_worldProductionSync ?? throw new InvalidOperationException("Session 실제 생산 동기화 본체 미설치")).Synchronize();
     }
 
     /// <summary>실제 적재 관문과 현재 변경 알림을 거쳐 같은 Deck과 내용물을 갱신한다.</summary>
     /// <returns>현재 변경 알림을 소비하고 동기화했으면 참이다.</returns>
     /// <remarks>cpppj RawCampaignSession::UpdateProductionContents의 순서를 따르며 부분 적재를 완료로 취급하지 않는다.</remarks>
-    public bool UpdateProductionContents() => HostProductionUpdate.Update(_nativeLoaded, OwnerMode, TerrainBookkeeping.ProductionDirtyBox,
+    public bool UpdateProductionContents() => HostProductionUpdate.Update(_nativeLoaded || _missionWorldLoaded, OwnerMode, TerrainBookkeeping.ProductionDirtyBox,
         () => PlayerWorld.CurrentTechnology(), () => WorldProduction.Refresh(MissionPlayer.TemplateOwner), SynchronizeProductionContents);
 
     /// <summary>기존 Source 생산 모듈 준비 위치에서 같은 실제 장치로 본체만 만들며 loaded를 공개하지 않는다.</summary>

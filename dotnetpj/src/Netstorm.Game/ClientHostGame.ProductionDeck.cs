@@ -67,6 +67,8 @@ public sealed partial class ClientHostGame
         root.BaseHeight = root.Height = deckHeight;
         panel.Attach(token, 0, 0, tree.Create.Entries[0], 0);
         panel.Idle(root.Budget);
+        // 실제 세션 적재가 끝난 뒤 원문 생산 유지 Idle을 켜 현재 기술의 재고·다리 조각 ContentForm을 갱신한다. (2026-12-18 2.273)
+        tree.Lifetime.SetIdle(token, true);
         _menuDirty = true;
     }
 

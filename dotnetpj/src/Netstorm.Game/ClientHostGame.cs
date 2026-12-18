@@ -974,6 +974,8 @@ public sealed partial class ClientHostGame : Game
             // NativeLoaded는 변경하지 않으며 실패 시 기존 catch가 프로세스·장치·대여를 순서대로 회수한다.
             pendingRuntime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, pendingBurning!, _missionAudio!, _mainMenu!, productionUi, _nativeChatWindows ?? throw new InvalidOperationException("미션 채팅의 실제 공장 없음"), rootFactories);
             pendingSurface = null;
+            // 원문 Session 적재 초기와 같은 전체 Native World 가상 삭제 분배를 먼저 설치한다. 로컬 시작 기술 초기화(기존 내용물 삭제)와 뒤의 모든 내용물 후처리가 같은 분배를 쓴다. (2026-12-18 2.273)
+            session.BuildWorldDeletionRootDevices();
             // 저장된 다이스·제단과 내용물이 최초 적재에서도 같은 실제 후처리를 쓰도록 월드 적재 전에 의식 장치를 연결한다.
             // 근거: cpppj RawCampaignSession::Load의 ConnectMotion/ConnectRitual 뒤 runtime->Load 순서다.
             BindNativeDaisSessionEntryPoints(session, _missionAudio ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 장기 음향 미설치"), _menuInput ?? throw new InvalidOperationException("미션 Dais 진입점의 실제 메뉴 입력 미설치"), worldDefinitions);
@@ -988,6 +990,10 @@ public sealed partial class ClientHostGame : Game
             {
                 session.WorldLoadBypassesContentPin = false;
             }
+            // 원문 Session::Load 완료와 같은 생산 유지·갱신 관문을 공개한다. (2026-12-18 2.273)
+            session.CompleteMissionWorldLoad();
+            // 원문 MissionStart처럼 로컬 기술을 비우고 대본 시작 기술 내용물을 실제 Player에 추가한다. AI 생성보다 먼저 실행해 원문 SID 순서를 유지한다. (2026-12-18 2.273)
+            session.StartLocalPlayerTechnology(players, types);
             // 미션 시작의 AI 생성 시 난이도 옵션을 읽어 적 AI에만 적용한다. 0.641에서 옵션을 연결했다.
             int difficultyValue = 0;
             _startup.Configuration.ReadInt(AiDifficulty.DifficultyConfigKey, ref difficultyValue);
@@ -1046,11 +1052,7 @@ public sealed partial class ClientHostGame : Game
             // R6 나머지 조각: 사제 기도(0x6d) 수신을 실제 기도·이동·내용물·의식 예약 본체에 잇는다.
             // 근거: cpppj RawCampaignSession.cpp ConnectPriestPrayer와 원문 493f80 수신 순서다. (2026-12-17 2.216)
             session.InstallNativePriestPrayerDevices(worldDefinitions, _surfaceGlobals.Construction);
-            // WP-3 MetaZone 전체 Native World 자산 가상 삭제 분배 설치. MetaZone 마커 삭제가 이 분배를 사용한다.
-            // 근거: cpppj src/client/RawSurfaceWorld.cpp 373행의 BindDeletion이다.
-            // 감시 쌍·프로세스와 같은 장기 Gump·내용물 Form을 등록한다.
-            // 자산 뿌리는 원문 83개 가상표 전체를 실제 공통 본체로 보내며 미복원 표는 명시 거부한다.
-            session.BuildWorldDeletionRootDevices();
+            // WP-3 MetaZone 전체 Native World 자산 가상 삭제 분배는 Runtime 공개 직후로 옮겨 설치했다. (2026-12-18 2.273)
             // R6 나머지 조각: 0x61 애시드 포획을 실제 Dissolve 입자·가상 삭제·위치 음향에 잇는다.
             // 근거: cpppj RawCampaignSession.cpp ConnectAcidZap의 최초61h 수신 전 결선이다. (2026-12-17 2.221)
             BindNativeAcidZapWorld(session);

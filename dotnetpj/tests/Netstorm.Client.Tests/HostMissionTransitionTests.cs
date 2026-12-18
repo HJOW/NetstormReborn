@@ -207,6 +207,29 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(hooks.FindTarget); Assert.NotNull(hooks.ShotContext); Assert.NotNull(hooks.RefreshRange);
     }
 
+    /// <summary>로컬 미션 시작이 실제 Player에 시작 기술 ContentForm을 추가하고 같은 기술 부모를 기록한다.</summary>
+    /// <remarks>2026-12-18 2.273에서 R4-2c ContentForm(6) 누락을 원문 MissionStart 기술 초기화로 확인하려고 추가했다.</remarks>
+    [Fact]
+    public void MissionStartAddsLocalStartingTechnologyContentForms()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        int player = Assert.Single(Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => session.Pool.Slot(sid)[10] == 152 && session.Pool.Slot(sid)[34] == 1
+                && (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0));
+        Assert.NotEqual(0u, session.PlayerWorld.CurrentTechnology());
+        var forms = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => session.Pool.Slot(sid)[10] == 6 && BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[16..]) == player)
+            .Select(sid => (Type: BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[18..]),
+                Flags: BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[20..]))).ToArray();
+        // 원문 MissionStart의 로컬 myTech는 flags4 기술 내용물로 실제 Player 아래에 생긴다.
+        // 다리 조각(flags40)·재고(flags8)는 뒤의 생산 유지/동기화가 만들므로 여기서는 시작 기술만 확인한다.
+        Assert.Contains(forms, form => form.Type == 133 && form.Flags == 0x4);
+        Assert.Contains(forms, form => form.Type == 76 && form.Flags == 0x4);
+    }
+
     /// <summary>사제가 있는 AI 소유자는 Active/aiName 플래그와 무관하게 원문 시작 루프에서 Player와 brain을 만든다.</summary>
     /// <remarks>2026-12-18 2.272에서 R4-2c player(152) 누락의 실제 미션 원인을 확인하려고 추가했다.</remarks>
     [Fact]
@@ -773,9 +796,9 @@ public sealed class HostMissionTransitionTests
     /// <summary>설치된 미션의 생산 사건·내용물 정렬·유지 Idle이 명시 실패 없이 도는지 확인한다.</summary>
     /// <remarks>
     /// 사용법은 메뉴 경로 미션 설치 뒤 실제 Game 장치만 쓴다. H-3a 설치는 Load9를 타지 않으므로
-    /// 완전 적재 표시(NativeLoaded)는 거짓이고 내용물 정렬 본체는 거짓으로 끝난다. 루트 유지 Idle과
-    /// 생산 동기 사건도 같은 관문에서 명시 실패 없이 돌고, 완전 적재 뒤 다시 켜는 조건(R6 Load9)은 잇지 않는다.
-    /// 2026-12-07 R5-4c4b용으로 추가했다.
+    /// 완전 적재 표시(NativeLoaded)는 거짓이지만, 2.273에서 World 적재 완료 관문(CompleteMissionWorldLoad)을
+    /// 생산 갱신·유지에 연결해 원문 Session::loaded와 같은 위치에서 내용물 정렬과 유지가 실제로 돈다.
+    /// 2026-12-07 R5-4c4b용으로 추가했고 2026-12-18 2.273에서 미션 World 적재 관문에 맞춰 갱신했다.
     /// </remarks>
     [Fact]
     public void RealInstalledMissionProductionEventsAndSortingRunWithoutExplicitFailure()
@@ -796,18 +819,17 @@ public sealed class HostMissionTransitionTests
         Assert.True(session.OwnerMode.Battle);
         Assert.False(session.OwnerMode.Fort);
         Assert.False(session.OwnerMode.Challenge);
-        // 내용물 정렬 본체는 미적재에서 거짓으로 끝나고 명시 실패를 내지 않는다.
+        // 미션 World 적재 관문이 열려 내용물 정렬·동기화가 실제로 한 번 돌고 변경 알림을 비운다.
+        Assert.True(session.UpdateProductionContents());
         Assert.False(session.UpdateProductionContents());
         var panel = Assert.IsType<HostProductionWindows>(Raw("_missionProduction"));
         Assert.NotEqual(0u, panel.RootToken);
-        // 생산 동기 사건(0x0200003d)은 동기 본체 없이 격자만 묶고 명시 실패 없이 돈다.
+        // 생산 동기 사건(0x0200003d)은 격자만 묶고 동기 요청 0과 1 모두 설치된 세션에서 정상 복귀한다.
         Assert.Equal(0u, panel.Handle(panel.RootToken, 0x0200003d, 0, 0));
-        // 동기 본체(전부 1)는 원문과 같이 미적재 진단을 그대로 내린다(설치 전 우회 금지).
-        var syncError = Assert.Throws<InvalidOperationException>(() => panel.Handle(panel.RootToken, 0x0200003d, 1, 0));
-        Assert.Contains("설치 전 생산 패널 갱신", syncError.Message);
-        // 루트 유지 Idle은 같은 관문에서 명시 실패 없이 돈다(다시 켜는 조건의 앞부분).
+        Assert.Equal(0u, panel.Handle(panel.RootToken, 0x0200003d, 1, 0));
+        // 루트 유지 Idle은 같은 관문에서 명시 실패 없이 돈다.
         panel.Idle(panel.RootToken);
-        // 유지 본체도 설치된 세션에서 만들고 돌릴 수 있다(미적재 관문에서 자연 반환).
+        // 유지 본체도 설치된 세션에서 만들고 돌릴 수 있다(실제 World 적재 관문에서 유지 실행).
         var maintenance = session.MakeProductionMaintenance(new ProductionMaintenanceGlobals(), new ProductionMaintenancePanel(), () => 1.0, _ => { });
         maintenance.Run();
     }
