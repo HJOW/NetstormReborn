@@ -3223,3 +3223,5 @@ cpppj/src/o/RawPriestTakenNotice.cpp	Netstorm.Core/Original/RawPriestTakenNotice
 cpppj/src/o/RawPriestTakenNotice.h	Netstorm.Core/Original/RawPriestTakenNotice.cs	254ccc2996e637dc79b07e3a3066493ded99f064	port
 cpppj/src/o/RawCarrierSteal.cpp	Netstorm.Core/Original/RawCarrierSteal.cs	b04fd743d1b772a51f360b61933b05ef9795b014	port
 cpppj/src/o/RawCarrierSteal.h	Netstorm.Core/Original/RawCarrierSteal.cs	b04fd743d1b772a51f360b61933b05ef9795b014	port
+cpppj/src/client/RawCampaignGunQueries.cpp	Netstorm.Client/Mission/RawCampaignGunQueries.cs	8b467ca03249dbc963ceaf8efdd35fa6e26986b7	port
+cpppj/src/client/RawCampaignGunQueries.h	Netstorm.Client/Mission/RawCampaignGunQueries.cs	acd7882c3f1376f548f18bafc440303eca554006	port

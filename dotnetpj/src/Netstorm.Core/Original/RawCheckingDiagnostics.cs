@@ -22,4 +22,49 @@ public static class RawCheckingDiagnostics
         }
         return true;
     }
+
+    /// <summary>원문 ftol signed64 절삭처럼 유한 범위 밖은 0을 반환한다.</summary>
+    private static int Integer(double value)
+    {
+        if (!double.IsFinite(value) || value < -9223372036854775808.0 || value >= 9223372036854775808.0) return 0;
+        return unchecked((int)(uint)(long)value);
+    }
+
+    /// <summary>원문 0041d770류가 float 경계에 0.999989986f를 더한 뒤 int→float→int로 저장하는 값을 계산한다.</summary>
+    private static int StoredInteger(float value, bool upper)
+    {
+        const float UpperBias = 0.9999899864196777F;
+        int first = Integer((double)value + (upper ? (double)UpperBias : 0.0));
+        return Integer((float)first);
+    }
+
+    /// <summary>원본 0046b830 case1의 0041def0(flags0) 호출처럼 footprint 안 noIsland 소유자 불일치를 검사한다.</summary>
+    /// <param name="pool">현재 SID 풀이다.</param>
+    /// <param name="hash">현재 셀별 머리 SID 해시다.</param>
+    /// <param name="types">현재 TYPE 표다.</param>
+    /// <param name="parent">검사하는 Gun 부모 SID다.</param>
+    /// <param name="footprint">부모의 float 발자국이다.</param>
+    /// <param name="checking">원문 checking 현재 값이다.</param>
+    /// <param name="noIslandType">현재 noIsland TYPE 번호다.</param>
+    /// <param name="assertion">불일치 줄 번호(0xad)를 받을 진단 장치다. null이면 원문 예외를 낸다.</param>
+    /// <remarks>2026-12-18 2.268에서 RawCampaignGunQueries 이식에 필요한 원문 검사 본체를 추가했다. 근거: cpppj src/o/RawCheckingDiagnostics.h의 DiagnoseRawGunIslandOwners다.</remarks>
+    public static void DiagnoseRawGunIslandOwners(RawSidPool pool, RawSquidHash hash, IReadOnlyList<OriginalTypeRecord> types,
+        int parent, SquidFootprint footprint, RawCheckingFlag checking, uint noIslandType, Action<uint>? assertion = null)
+    {
+        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(hash); ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(checking);
+        if (!checking) return;
+        var finder = new RawSquidFinder(pool, hash, types);
+        var area = new SquidSearchArea(StoredInteger(footprint.Left, false), StoredInteger(footprint.Top, false),
+            StoredInteger(footprint.Right, true), StoredInteger(footprint.Bottom, true));
+        int current = finder.Begin(area, 0);
+        while (current != 0)
+        {
+            if (pool.Slot(current)[10] == noIslandType && checking && pool.Slot(current)[34] != pool.Slot(parent)[34])
+            {
+                if (assertion is null) throw new InvalidOperationException("Gunprocess.cpp 0xad noIsland 원문 진단 미연결");
+                assertion(0xad);
+            }
+            current = finder.Next();
+        }
+    }
 }
