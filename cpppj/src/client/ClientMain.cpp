@@ -639,7 +639,7 @@ int Client::Run() {
             surfaceStorage_->UpdateAmbientWind(randomGlobals_->Game()); //00439af0의 Movie 잠금 없는 가지이며 게임 시계 정지/메뉴 여부와 무관하게 같은 난수를 소비한다.
             UpdateMonitorTime(); //00439af5는 Wind 뒤이며 게임 시계 정지/장치 없는 음향과 무관하다.
             RunClientBridgeDecay(*this); //00422bc0은 메뉴에서도 실행하며 위치 소리469f60보다 먼저 현재 다리 수명/파괴를 처리한다.
-            if (audio_) audio_->SceneFrame(); //469f60은 미니맵/Gump/Kernel보다 앞이다.
+            if (audio_ && !(menu_ && menu_->FinalEndingActive())) audio_->SceneFrame(); // 엔딩 동안 결과 곡을 날씨/다음 전투 곡으로 교체하지 않는다. 469f60은 미니맵/Gump/Kernel보다 앞이다.
             if (menu_) menu_->RefreshMinimap(); //481320은 게임 시계 정지와 무관하다.
             if (menu_) menu_->CleanupGumps(); //439b13→4662b0: 이 단계가 예약한 입력은 다음 Input에서만 소비한다.
             if (menu_) menu_->IdleGumps(); //439b18→464170: 정리 뒤·Kernel 앞의 같은 표 한 번이다.
@@ -1032,7 +1032,7 @@ void Client::PresentScene(bool captureFrame) {
             POINT point{};GetCursorPos(&point);ScreenToClient(static_cast<HWND>(window_),&point);const auto position=screen_->ToLogicalPoint({point.x,point.y});const auto hotspot=cursor_->Hotspot(); // 입력 큐를 소비하지 않고 현재 OS 표시 위치만 읽는다.
             screen_->SetFrameOutputCursor(active_ && screen_->CursorVisible() ? cursor_->SoftwareImage() : nullptr,{position.x-hotspot.x,position.y-hotspot.y});
         } else screen_->SetFrameOutputCursor(nullptr,{}); // 원본 소프트웨어 커서는 이미 논리 화면에 있으므로 중복 합성하지 않는다.
-        const bool nativeFrame=!menu_->FinalEndingActive() && rendererFrame_->Prepare(); // 엔딩은 Native 월드/UI 수집을 거치지 않고 전체 배경만 출력한다.
+        const bool nativeFrame=!(menu_ && menu_->FinalEndingActive()) && rendererFrame_->Prepare(); // 엔딩은 Native 월드/UI 수집을 거치지 않고 전체 배경만 출력한다.
         if (!nativeFrame && kencloudGlobals_->WorldRedraw()) renderer_->InvalidateAll(); //독립 표시/10.72는 기존 전체 갱신 경계를 유지한다.
         const auto drawing=nativeFrame ? std::optional<RendererWorldDrawing>{rendererFrame_->Drawing()} : std::nullopt;
         screen_->SetClip(0, 0, screenWidth_, screenHeight_);

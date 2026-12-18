@@ -1583,15 +1583,19 @@ void UberGump::OpenObjectMenu(o::SquidId id,const InputEvent& event) {
 }
 // 같은 실제 큐의 원본 정수 명령과 물리 사건을 분배한다.
 void UberGump::Event(InputEvent event) {
+    if (FinalEndingActive() && !finalEnding_.Active() && ((event.code&0x03ffffffU)!=kLeaveBattleCommand || event.y!=2)) return; // 마지막 그림을 유지하는 동안 자기 이탈 명령만 기존 분배기로 통과시킨다.
     const bool endingActive=finalEnding_.Active(); // 확인 입력의 반복/뗌도 엔딩 전후 같은 누름 추적기로 소비한다.
     const bool endingClosed=finalEnding_.Input(event);
     if (endingActive) {
-        if (endingClosed) { client_.GetRenderer().SetBackground(nullptr);client_.Input().PushCommand(kLeaveBattleCommand,2,2);rebuild_=true; } // 실제 이탈은 다음 입력/Native State3에 맡긴다.
+        if (endingClosed) { client_.Input().PushCommand(kLeaveBattleCommand,2,2);rebuild_=true; } // 실제 이탈은 다음 입력/Native State3에 맡긴다.
         return;
     }
     if (finalEnding_.Confirm(event,[this] { return DecodeBackgroundGif(client_.Files().Read("d/victory.gif")); })) {
         rawButtons_->RequestClosePopups();rawButtons_->Menus()->RequestCloseHtmlWindows();popup_.clear();pageName_="final-ending";ClearPage();input_.Cancel();client_.Pause(true);
-        client_.WorldAudio().RequestMusic("fanfare.mus");client_.GetScreen().ResetFrameOutput();RebuildControls();return; // 성공 안내 확인을 기존 MissionAbort보다 먼저 한 번 소비한다.
+        const auto palette=client_.Configuration().PathSpec("fortPal");client_.ChangeFortPalette({reinterpret_cast<const std::uint8_t*>(palette.c_str()),palette.size()+1}); // 원본 메뉴의 승리 GIF와 같은 gifcloud 팔레트를 선택한다.
+        auto& audio=client_.WorldAudio();const auto previous=audio.ResultState();audio.ResultState()=1;
+        try { audio.RequestMusic("fanfare.mus"); }catch (...) { audio.ResultState()=previous;throw; }audio.ResultState()=previous; // 곡 요청의 원본 승리 관문만 열고 뒤 State3에는 결과를 새로 합성하지 않는다.
+        client_.GetScreen().ResetFrameOutput();RebuildControls();return; // 성공 안내 확인을 기존 MissionAbort보다 먼저 한 번 소비한다.
     }
     if (ScenarioEvent(event)) return; // 새 Editor 명령만 별도 실제 모달에 전달하고 나머지 원문 순서는 보존한다.
     if (IsCommittedTextInput(event.code)) { const auto routed=rawButtons_->RouteInput(event);if (routed.consumed) rebuild_=true;return; } // 새 확정 문자도 일반 focus/dialog/root를 사용하며 입력창이 없으면 게임 단축키로 바꾸지 않는다.
@@ -2032,8 +2036,8 @@ bool UberGump::Input() {
     // 사건 순서를 유지한다. 첫 상태 전환만 다음 프레임에 예약된다.
     const auto mouse=PrepareGumpPointerBoundary(pointerBoundary_,static_cast<std::uint32_t>(client_.LanguageNumber()),
         [this](auto code) { return client_.Poll(code); },client_.Input()); // Alt/언어3 Ctrl·재진입 release를 같은 원본40칸 큐에 연결한다.
-    if (finalEnding_.Active()) {
-        while (!client_.Input().Empty()) { Event(client_.Input().Pop(false));if (!finalEnding_.Active()) break; } // 엔딩에서는 포인터 적중·월드/Guide 폴링을 실행하지 않는다.
+    if (FinalEndingActive()) {
+        while (!client_.Input().Empty()) { Event(client_.Input().Pop(false)); } // 엔딩에서는 포인터 적중·월드/Guide 폴링을 실행하지 않는다.
         if (rebuild_) Compose();return quit_;
     }
     if (missionRuntime_ && missionRuntime_->tutorial) static_cast<void>(missionRuntime_->tutorial->Event(mouse)); //4d65a7의Guide 폴링 통지는 반환을 검사하지 않는다. 일반 큐 Event의 소비 관문은 별개다.
@@ -2240,6 +2244,7 @@ void UberGump::Execute(const DialogAction& action) {
 void UberGump::RebuildControls() { controlsChanged_=true;rebuild_=true; }
 // 배경 합성과 글자 목록 제출은 입력 판정과 분리한다. 페이지 교체 때만 이전 캡처/등록을 정리한다.
 void UberGump::Compose() {
+    if (FinalEndingActive() && !finalEnding_.Active()) { rebuild_=false;return; } // 다음 State3 전의 한 프레임에도 월드/메뉴를 먼저 노출하지 않는다.
     if (finalEnding_.Active()) {
         auto& renderer=client_.GetRenderer();renderer.SetExtraCollection({});renderer.SetOverlayProcedure({});renderer.SetOverlay(nullptr);renderer.SetScene({});
         renderer.SetBackground(std::make_shared<IndexedImage>(finalEnding_.Fit(client_.GetScreen().Width(),client_.GetScreen().Height())));
@@ -2436,6 +2441,7 @@ std::string UberGump::Report(bool cameraOnly) const {
     out<<rawButtons_->MainMenuReport()<<"auto_demo\t"<<client_.LocalStateGlobals()->AutoDemo()<<'\n'; //현재 실제 부모/기한/옵션만 읽고 시간이나 실행 여부를 바꾸지 않는다.
     out<<ReportClientBridgeDecay(client_); //현재 메뉴/World가 공유하는 실제 스캔의 읽기 전용 CLI 관측이다.
     const auto& camera=client_.GameplayGlobals()->Camera();out<<"raw_camera_frame\t"<<camera.RendererView().pixels[0]<<'\t'<<camera.RendererView().pixels[1]<<'\t'<<camera.Target().pixels[0]<<'\t'<<camera.Target().pixels[1]<<'\t'<<client_.GameplayGlobals()->PatchDiagnostic()<<'\t'<<client_.LocalStateGlobals()->MetaRebuild()<<'\t'<<pointerBoundary_.initializationFlags<<'\t'<<edgeScrollSince_<<'\n'; //실제 적용/요청·공유 전역만 관측한다.
+    if (finalEnding_.Active()) out<<client_.WorldAudio().Describe(); // 엔딩 음악의 실제 선택/장치 상태를 기존 진단으로 읽는다.
     out<<"final_ending\t"<<finalEnding_.Armed()<<'\t'<<finalEnding_.Active()<<'\t'<<finalEnding_.Shown()<<'\n'; // 상태 변경 없는 단일 수명 관측이다.
     out << "phase\t" << static_cast<int>(state_.phase) << "\npage\t" << Field(pageName_) << "\npopup\t" << Field(popup_) << "\n";
     out<<"tutorial_objective\t"<<Field(tutorialObjective_ ? o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(tutorialObjective_->Text().data()),tutorialObjective_->Text().size()}) : std::string{})<<'\n'; // 실제 제출한 안내만 읽고 단계나 게임 상태를 바꾸지 않는다.

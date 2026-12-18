@@ -1,0 +1,67 @@
+{
+  "unit": 1478,
+  "focusedTests": 17,
+  "failedChecks": 0,
+  "protectedFilesUnchanged": 2816,
+  "userFilesUnchanged": 0,
+  "cases": [
+    {
+      "case": "verified-en-4x3",
+      "language": "english",
+      "width": 1024,
+      "height": 768,
+      "exitCode": 0,
+      "restartExitCode": 0,
+      "pixelMismatch": 0
+    },
+    {
+      "case": "final-en-16x9",
+      "language": "english",
+      "width": 1280,
+      "height": 720,
+      "exitCode": 0,
+      "restartExitCode": 0,
+      "pixelMismatch": 0
+    },
+    {
+      "case": "final-en-16x10",
+      "language": "english",
+      "width": 1280,
+      "height": 800,
+      "exitCode": 0,
+      "restartExitCode": 0,
+      "pixelMismatch": 0
+    },
+    {
+      "case": "final-ko-4x3",
+      "language": "korean",
+      "width": 1024,
+      "height": 768,
+      "exitCode": 0,
+      "restartExitCode": 0,
+      "pixelMismatch": 0
+    },
+    {
+      "case": "final-ko-16x9",
+      "language": "korean",
+      "width": 1280,
+      "height": 720,
+      "exitCode": 0,
+      "restartExitCode": 0,
+      "pixelMismatch": 0
+    },
+    {
+      "case": "final-ko-16x10",
+      "language": "korean",
+      "width": 1280,
+      "height": 800,
+      "exitCode": 0,
+      "restartExitCode": 0,
+      "pixelMismatch": 0
+    }
+  ],
+  "exeSha256": "ff156f899928f1ba8ac0ab0f9ab4f87ea9bdfc74e09b471d5a97de648276f47b",
+  "musicRequest": "fanfare.mus",
+  "audioDeviceReady": false,
+  "naturalVictory": false
+}

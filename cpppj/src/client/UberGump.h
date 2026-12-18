@@ -118,7 +118,7 @@ public:
     void StartMission(std::string name);
     // 입력 큐·커서 폴링으로 돌 버튼/목록/ESC를 처리한다. 종료 요구면 참.
     bool Input();
-    bool FinalEndingActive() const { return finalEnding_.Active(); } // Native 월드 출력보다 엔딩 전용 화면을 우선한다.
+    bool FinalEndingActive() const { return finalEnding_.Active() || (finalEnding_.Shown() && mission_); } // 종료 입력 뒤에도 Guide 반납까지 마지막 엔딩 화면을 유지한다.
     // 창 입력의 보류 대상을 현재 월드/메타/UI에서 부작용 없이 모은다.
     LongPressFacts LongPressAt(InputEvent event) const;
     // 보류 도중 월드·모달·선택 모드·UI 대상이 교체됐는지 비교할 문맥이다.
