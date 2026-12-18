@@ -266,10 +266,12 @@ public sealed class HostMissionTransitionTests
         int[] StrategyForms() => Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
             .Where(sid => session.Pool.Slot(sid)[10] == 6 && BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[16..]) == aiOwner
                 && (BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[20..]) & 0x48) != 0).ToArray();
+        Assert.False(session.AiFrameStarted);
         Assert.Empty(StrategyForms());
         session.RunMissionFrame();
         Assert.Empty(StrategyForms());
         session.BindAiStarted(() => true);
+        Assert.True(session.AiFrameStarted);
         session.RunMissionFrame();
         Assert.Contains(StrategyForms(), sid => (BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[20..]) & 0x40) != 0);
     }
@@ -688,6 +690,7 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(Raw("_missionRuntime"));
         Assert.False(game.NativeLoadingActive);
         Assert.Equal(1u, owner.Runtime.Gate.Started);
+        Assert.True(((HostSession)Raw("_missionSession")!).AiFrameStarted);
         Assert.Equal(4u, owner.Runtime.State.Sequence);
         // Start의 대본 개시 효과가 같은 Guide 전역에 닿았다(BC1Menu 대본 값).
         Assert.Equal(1, owner.StartGlobals.Aux.AllowAnyCapture);
@@ -750,6 +753,8 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(Raw("_missionRuntime"));
         Assert.False(game.NativeLoadingActive);
         Assert.Equal(0u, owner.Runtime.Gate.Started);
+        // 비튜토리얼 메뉴 미션은 단계 Start 없이 월드 공개로 AI 프레임이 허용된다.
+        Assert.True(((HostSession)Raw("_missionSession")!).AiFrameStarted);
         Assert.Equal(0u, owner.Runtime.State.Sequence);
     }
 

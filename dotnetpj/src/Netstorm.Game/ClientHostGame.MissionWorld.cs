@@ -82,8 +82,12 @@ public sealed partial class ClientHostGame
         // 2026-12-10 1.958에서 R6 SL-9d2c 완료 설치 게이트용으로 추가했다.
         _ = TryFinishOwnedNativeMissionWorldLoad();
 
-        // 비튜토리얼 미션은 단계 Start가 없으므로 설치 뒤 바로 공개한다.
-        if (!owner.Runtime.Guided) CloseNativeLoadingAtGate();
+        // 비튜토리얼 미션은 단계 Start가 없으므로 설치 뒤 바로 공개한다. 이때부터 제품 AI 프레임도 허용한다. (2026-12-18 2.277)
+        if (!owner.Runtime.Guided)
+        {
+            CloseNativeLoadingAtGate();
+            _nativeBattleMissionRunning = true;
+        }
     }
 
     /// <summary>같은 State7 부모에서 제품 미션 세션의 Fort 로그인을 시작해 Zone 설치까지 잇는다.</summary>

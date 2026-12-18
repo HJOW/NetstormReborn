@@ -10,6 +10,8 @@ public sealed partial class ClientHostGame
     private readonly CampaignGuideMissionStorage _nativeGuide = new();
     /// <summary>현재 Guide 전환도 사용할 실제 호스트 지연 큐다. Native 다섯 상태 블록과 구별한다.</summary>
     private readonly ClientStateTransitionQueue _nativeTransitions = new();
+    /// <summary>비튜토리얼 메뉴 미션이 월드를 공개해 원문 단계 Start 없이도 AI 프레임을 실행할 수 있는 표식이다. 직접 개발 진입과 구별한다. (2026-12-18 2.277)</summary>
+    private bool _nativeBattleMissionRunning;
     /// <summary>다음 루프용 실제 전환 큐를 공개하며 조회로 소비하지 않는다.</summary>
     public ClientStateTransitionQueue NativeTransitions => _nativeTransitions;
     /// <summary>현재 실제 대본을 읽는다. 조회로 미션을 만들거나 초기화하지 않는다.</summary>

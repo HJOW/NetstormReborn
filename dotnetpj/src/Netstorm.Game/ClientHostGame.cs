@@ -683,6 +683,8 @@ public sealed partial class ClientHostGame : Game
         if (_startup is null) throw new InvalidOperationException("미션 본체 설치에 시작 화면 없음");
         HostAssetTables assets = AssetTables;
         RiftTypeTable types = assets.TypeTable;
+        // 새 미션을 조립할 때 이전 비튜토리얼 메뉴 미션의 AI 실행 표식을 지운다. 제품 메뉴 공개 뒤 다시 켠다. (2026-12-18 2.277)
+        _nativeBattleMissionRunning = false;
         MissionFortLoadResult fort = MissionFortLoad.Load(_startup, script, types);
         MissionPlayers players = MissionPlayers.Load(key => script.Get(key), fort.Fort, types, 6500);
         // 독립 일반 월드의 fresh 설치에서만 정적 목록의 기존 배열을 초기화한다.
@@ -715,8 +717,8 @@ public sealed partial class ClientHostGame : Game
             session = new HostSession(_kernel, _gameRandom, _crtRandom, sharedSp: _spGlobals.Store, sharedCrtBox: _spCrtBox, sharedGameplay: _gameplay, sharedLists: _sidLists, pool: storage.Pool, sharedLocal: _localState, sharedConnections: _connections, sharedPlayerRecords: _gameplay.PlayerRecords, sharedProcessTime: _clientClock.GameTime, sharedPlayerProcesses: _surfaceGlobals.Processes, sharedTemplates: _stateResources.Templates, sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals, sharedConstruction: _surfaceGlobals.Construction);
             // 미션 데모 값을 실제 현재 Guide 게이트에서 읽어 데모 로컬 AI 생성과 AI 경제·전략 판정에 공급한다. (2026-12-18 2.275)
             session.BindAiDemo(() => CurrentMissionGuide?.Gate.Demo ?? 0);
-            // 원문 MissionStart가 AI 뇌를 만든 뒤에만 AI 프레임이 돌도록 실제 Guide 시작 표식을 공급한다. (2026-12-18 2.276)
-            session.BindAiStarted(() => CurrentMissionGuide?.Gate.Started != 0);
+            // 원문 MissionStart가 AI 뇌를 만든 뒤에만 AI 프레임이 돌도록 Guide 시작 표식과 비튜토리얼 메뉴 공개 표식을 공급한다. (2026-12-18 2.276·2.277)
+            session.BindAiStarted(() => CurrentMissionGuide?.Gate.Started != 0 || _nativeBattleMissionRunning);
             // 개발용일반미션의실제manager1을최초읽기의같은이미지/경로로설치한다. Native로그인의지연파일선택은별도부모에서연결한다.
             MissionFortSourceImage image = fort.SourceImage ?? throw new InvalidOperationException("현재미션의최초요새이미지미연결");
             session.Templates.InstallFile(1, fort.Fort, image.Image, image.FileName, types.Types.Count);

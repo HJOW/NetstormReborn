@@ -22,6 +22,9 @@ public sealed partial class HostSession
         _aiStarted = started;
     }
 
+    /// <summary>현재 Guide/메뉴 시작 표식이 AI 프레임 실행을 허용하는지 읽는다.</summary>
+    public bool AiFrameStarted => _aiStarted();
+
     /// <summary>같은 SP 저장소에 연결된 경제 본체다. 미조립 상태에서는 명시 오류다.</summary>
     public RawAiEconomy AiEconomy => _aiEconomy ?? throw new InvalidOperationException("AI 경제 미연결");
 
