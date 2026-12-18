@@ -2851,9 +2851,11 @@ public sealed partial class HostSession
         _fenceNeighbors = neighbors;
         SquidProcessHost fenceProcesses = PlayerProcesses ?? throw new InvalidOperationException("펜스 삭제 프로세스 미연결");
         Action<int, uint> fenceDestroy = BuildSessionDestroy("펜스", fenceProcesses);
+        // 표식 정리 영역은 원문 RawSurfaceFence.cpp의 FenceMarkerClear처럼 펜스 중심(좌표 - 발자국/2)으로 만든다.
+        // 원시 좌표를 넘기면 기둥 왼쪽 열의 표식이 검색 밖에 남는다. (2026-12-19 2.283)
         var markerClear = new RawFenceMarkerClear(Pool, hash, types, _fenceMarkerType,
             fenceDestroy,
-            parent => { ReadOnlySpan<byte> raw = Pool.Slot(parent); return new float[] { BitConverter.ToSingle(raw.Slice(14, 4)), BitConverter.ToSingle(raw.Slice(18, 4)) }; });
+            sid => neighbors.Center(sid));
         var line = new RawFenceLine(Pool, hash, types, WorldFrames, _fenceLineType, fenceDestroy);
         // 표식·포스 필드 생성은 같은 풀·공장·표면·소유자·Pop으로 잇는다. 근거: cpppj client/RawSurfaceFence.cpp 26~50행의 생성 결선이다.
         // 0.644에서 R4-4 펜스 재생성 경로로 연결했다. 표면 통지는 요새 공간 장치가 있어야 하며 지형·요새 장치 뒤에 연결되므로 실제 경로를 쓴다.

@@ -126,6 +126,39 @@ public sealed class HostSessionFenceTests
             sid => session.Pool.Slot(sid)[10] == session.GameAux.FenceMarkerTypeBox.Value);
     }
 
+    /// <summary>실제 배치한 두 펜스의 표식은 사건 3의 정리에서 모두 삭제된다.</summary>
+    /// <remarks>2026-12-19 2.283에서 표식 정리 영역이 펜스의 원시 좌표로 만들어져 중심 열의 표식이 남던 차이를 고정하려고 추가했다.</remarks>
+    [Fact]
+    public void FenceEventThreeClearsMarkersAtPostCenters()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildFenceScene();
+        session.TerrainBookkeeping.Suppressed = true;
+        Assert.Equal(3f, types[136].FootX);
+        const float postX = 60f;
+        int first = PrepareFenceSid(session);
+        int second = PrepareFenceSid(session);
+        RawSquidHash hash = session.TerrainPopHash ?? throw new InvalidOperationException("펜스 시험 해시 미연결");
+        // 두 기둥을 세로로 같은 열에 두고 이웃 검색이 읽는 1단계 해시에 잇는다.
+        foreach ((int sid, float y) in new[] { (first, 60f), (second, 66f) })
+        {
+            Put(session.Pool.AllocatedBytes(sid), 14, BitConverter.SingleToUInt32Bits(postX));
+            Put(session.Pool.AllocatedBytes(sid), 18, BitConverter.SingleToUInt32Bits(y));
+            ref ushort head = ref hash.Bucket(1, postX, y);
+            Put(session.Pool.AllocatedBytes(sid), 4, head, 2);
+            head = unchecked((ushort)sid);
+        }
+
+        uint markerType = session.GameAux.FenceMarkerTypeBox.Value;
+        // 현재 풀에서 표식 TYPE이 남아 있는 슬롯 수를 센다.
+        int CountMarkers() => Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Count(sid => session.Pool.Slot(sid)[10] == markerType && (session.Pool.Slot(sid)[RawSidPool.StateOffset] & (RawSidPool.FreeBit | RawSidPool.DeadBit)) == 0);
+        RegularHandler handler = session.PlayerProcesses.Regular() ?? throw new InvalidOperationException("펜스 분배기 미연결");
+        handler(first, 2, 1, 0.1f);
+        Assert.True(CountMarkers() > 0, "재생성이 표식을 만들지 않았다");
+        handler(first, 3, 1, 0.1f);
+        Assert.Equal(0, CountMarkers());
+    }
+
     /// <summary>펜스 사건 2를 세션 처리기로 보내면 재생성 뒤 0을 돌려준다. 삭제 unlink는 L2 덤프로 확인한다.</summary>
     [Fact]
     public void FenceRegularEventTwoRunsOnce()
