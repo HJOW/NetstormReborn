@@ -1,0 +1,1363 @@
+{
+  "focused": [
+    {
+      "name": "netstorm_file_name_tests",
+      "exit": 0,
+      "seconds": 0.34,
+      "totals": [
+        "8 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_file_tests",
+      "exit": 0,
+      "seconds": 82.83,
+      "totals": [
+        "645 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_editor_file_tests",
+      "exit": 0,
+      "seconds": 3.38,
+      "totals": [
+        "53 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_cd_mission_start_tests",
+      "exit": 0,
+      "seconds": 0.06,
+      "totals": [
+        "10 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mission_option_reset_tests",
+      "exit": 0,
+      "seconds": 0.1,
+      "totals": [
+        "6 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_cd_player_startup_tests",
+      "exit": 0,
+      "seconds": 0.17,
+      "totals": [
+        "19 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_menu_session_tests",
+      "exit": 0,
+      "seconds": 48.12,
+      "totals": [
+        "256 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_send_money_tests",
+      "exit": 0,
+      "seconds": 0.05,
+      "totals": [
+        "7 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_ai_energy_report_tests",
+      "exit": 0,
+      "seconds": 0.12,
+      "totals": [
+        "38 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_renderer_presentation_tests",
+      "exit": 0,
+      "seconds": 27.41,
+      "totals": [
+        "154 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_issue_commands_tests",
+      "exit": 1,
+      "seconds": 2.19,
+      "totals": [
+        "69 test(s), 1 failed check(s)"
+      ],
+      "failures": [
+        "[FAIL] ChatWindowClient_EnterActualPacketQueueRelayAndSharedLog"
+      ]
+    },
+    {
+      "name": "netstorm_world_generation_tests",
+      "exit": 1,
+      "seconds": 118.37,
+      "totals": [
+        "331 test(s), 157 failed check(s)"
+      ],
+      "failures": [
+        "[FAIL] CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+        "[FAIL] CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+        "[FAIL] CampaignSession_LocalLoginWorkshopHasActualPlacement",
+        "[FAIL] CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+        "[FAIL] CampaignCombatDraw_BodiesAndSixFlyingShadows",
+        "[FAIL] CampaignBurning_NaturalGeneratorCannonCombat",
+        "[FAIL] CampaignTempleShrapnel_NaturalSafeCannonCombat",
+        "[FAIL] CampaignForwardBattle_NaturalTempleAssault",
+        "[FAIL] CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+        "[FAIL] CampaignDais_SavedRecordFirstPopRegistersAltar",
+        "[FAIL] CampaignWindTower_RightClickConstructionAndFourFaces",
+        "[FAIL] CampaignWorkshopDisplay_All25ActualBodyAndColors",
+        "[FAIL] CampaignSharedStorage_TwoActualSessionsUseSamePhysicalArrays",
+        "[FAIL] CampaignSharedStorage_PartialConstructorReleasesPhysicalLease",
+        "[FAIL] CampaignSharedGameplay_TwoActualSessionsPublishAndRetireSameGlobals",
+        "[FAIL] CampaignSharedGameplay_ForeignAndPartialConstructionRetireLease",
+        "[FAIL] CampaignSession_StateRuntimeRetirement_ActualChildrenAndDestructorKeepOrdering",
+        "[FAIL] CampaignSession_MetaZoneCleanupUsesActualCurrentWorldDestroy",
+        "[FAIL] StateRuntimeCoordinator_RejectsForeignStorageKernelAndStaleGeneration",
+        "[FAIL] CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+        "[FAIL] CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+        "[FAIL] CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+        "[FAIL] CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+        "[FAIL] CampaignGuideRelease_AllBrainsAfterStateProofH:\\Workspace\\git\\NetstormReborn\\cpppj\\tests\\CampaignSessionTests.cpp(5461): CHECK failed: actual==expected",
+        "[FAIL] CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+        "[FAIL] CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+        "[FAIL] CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+      ]
+    },
+    {
+      "name": "netstorm_motion_authority_tests",
+      "exit": 0,
+      "seconds": 2.22,
+      "totals": [
+        "5 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_carrier_authority_tests",
+      "exit": 0,
+      "seconds": 0.71,
+      "totals": [
+        "5 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_basefile_io_tests",
+      "exit": 0,
+      "seconds": 0.32,
+      "totals": [
+        "19 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_basefile_read_key_tests",
+      "exit": 0,
+      "seconds": 0.33,
+      "totals": [
+        "21 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_damageable_lifetime_tests",
+      "exit": 0,
+      "seconds": 3.69,
+      "totals": [
+        "24 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_common_deletion_tests",
+      "exit": 0,
+      "seconds": 11.63,
+      "totals": [
+        "25 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_editor_default_name_tests",
+      "exit": 0,
+      "seconds": 24.93,
+      "totals": [
+        "113 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_cd_presence_tests",
+      "exit": 0,
+      "seconds": 0.59,
+      "totals": [
+        "14 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mission_entry_tests",
+      "exit": 0,
+      "seconds": 6.23,
+      "totals": [
+        "124 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_guide_release_tests",
+      "exit": 1,
+      "seconds": 109.49,
+      "totals": [
+        "317 test(s), 157 failed check(s)"
+      ],
+      "failures": [
+        "[FAIL] CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+        "[FAIL] CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+        "[FAIL] CampaignSession_LocalLoginWH:\\Workspace\\git\\NetstormReborn\\cpppj\\tests\\CampaignSessionTests.cpp(2844): CHECK failed: (changed>0)==(!shadow || !dead)",
+        "[FAIL] CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+        "[FAIL] CampaignCombatDraw_BodiesAndSixFlyingShadows",
+        "[FAIL] CampaignBurning_NaturalGeneratorCannonCombat",
+        "[FAIL] CampaignTempleShrapnel_NaturalSafeCannonCombat",
+        "[FAIL] CampaignForwardBattle_NaturalTempleAssault",
+        "[FAIL] CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+        "[FAIL] CampaignDais_SavedRecordFirstPopRegistersAltar",
+        "[FAIL] CampaignWindTower_RightClickConstructionAndFourFaces",
+        "[FAIL] CampaignWorkshopDisplay_All25ActualBodyAndColors",
+        "[FAIL] CampaignSharedStorage_TwoActualSessionsUseSamePhysicalArrays",
+        "[FAIL] CampaignSharedStorage_PartialConstructorReleasesPhysicalLease",
+        "[FAIL] CampaignSharedGameplay_TwoActualSessionsPublishAndRetireSameGlobals",
+        "[FAIL] CampaignSharedGameplay_ForeignAndPartialConstructionRetireLease",
+        "[FAIL] CampaignSession_StateRuntimeRetirement_ActualChildrenAndDestructorKeepOrdering",
+        "[FAIL] CampaignSession_MetaZoneCleanupUsesActualCurrentWorldDestroy",
+        "[FAIL] StateRuntimeCoordinator_RejectsForeignStorageKernelAndStaleGeneration",
+        "[FAIL] CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+        "[FAIL] CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+        "[FAIL] CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+        "[FAIL] CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+        "[FAIL] CampaignGuideRelease_AllBrainsAfterStateProofH:\\Workspace\\git\\NetstormReborn\\cpppj\\tests\\CampaignSessionTests.cpp(5461): CHECK failed: actual==expected",
+        "[FAIL] CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+        "[FAIL] CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+        "[FAIL] CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+      ]
+    },
+    {
+      "name": "netstorm_sound_current_view_tests",
+      "exit": 0,
+      "seconds": 1.92,
+      "totals": [
+        "30 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_scene_current_battle_tests",
+      "exit": 0,
+      "seconds": 1.03,
+      "totals": [
+        "24 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_options_disk_tests",
+      "exit": 0,
+      "seconds": 0.42,
+      "totals": [
+        "11 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_viewspot_tests",
+      "exit": 0,
+      "seconds": 0.42,
+      "totals": [
+        "5 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_return_options_tests",
+      "exit": 0,
+      "seconds": 0.12,
+      "totals": [
+        "8 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_translated_pixels_tests",
+      "exit": 0,
+      "seconds": 2.05,
+      "totals": [
+        "46 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_move_dialog_tests",
+      "exit": 0,
+      "seconds": 0.28,
+      "totals": [
+        "9 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_script_bindings_tests",
+      "exit": 0,
+      "seconds": 7.9,
+      "totals": [
+        "80 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_get_technology_tests",
+      "exit": 0,
+      "seconds": 0.19,
+      "totals": [
+        "10 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_retired_validation_tests",
+      "exit": 0,
+      "seconds": 0.27,
+      "totals": [
+        "15 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_product_ui_tests",
+      "exit": 0,
+      "seconds": 0.1,
+      "totals": [
+        "25 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_scenario_object_tests",
+      "exit": 0,
+      "seconds": 0.43,
+      "totals": [
+        "17 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_scenario_money_tests",
+      "exit": 0,
+      "seconds": 0.1,
+      "totals": [
+        "10 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_scenario_effect_tests",
+      "exit": 0,
+      "seconds": 0.74,
+      "totals": [
+        "21 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_add_random_tests",
+      "exit": 0,
+      "seconds": 1.63,
+      "totals": [
+        "13 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_destroy_at_tests",
+      "exit": 0,
+      "seconds": 0.09,
+      "totals": [
+        "6 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_pop_context_tests",
+      "exit": 1,
+      "seconds": 127.74,
+      "totals": [
+        "1180 test(s), 39 failed check(s)"
+      ],
+      "failures": [
+        "[FAIL] rawRunePostPop_real_pop_construction_complete_and_304",
+        "[FAIL] PlayerWorld_SameSurfaceCoreRecordsAndInitialRegular",
+        "[FAIL] DamageablePostDestroy_ActualHostInitialCountAndFirstKernelCall",
+        "[FAIL] rawDaisRitual_real_first_pop_capture_notice_altar24_full_post_and_release",
+        "[FAIL] CdUnpopCurrent_ActualWorldCurrentDiagnosticAndContainedDetach",
+        "[FAIL] ConstructionData_RejectsTruncatedBuffersBeforeMutation",
+        "[FAIL] ConstructionData_ActualHostRejectsWrongAndStaleForms",
+        "[FAIL] ConstructionData_OwnedReceiveRejectsForeignPoolsAndInvalidParents",
+        "[FAIL] FrameAdvance_ComposesRealDisplayAndSpace",
+        "[FAIL] PacketDispatch_ValidatesNativeLengthsAndUnsupportedPaths",
+        "[FAIL] RawPriestWorldBindings_LoadsFullHealthAndRunsActualRegular",
+        "[FAIL] RawPriestWorldBindings_ShieldFallAndDestructionShareWorld",
+        "[FAIL] RawPriestWorldBindings_RejectsWrongBindingAndUnknownPriestEvent",
+        "[FAIL] RawPriestWorldBindings_SpawnUsesOriginalOwnerWordAndActualFactory",
+        "[FAIL] RawPriestWorldBindings_ReplaysActualMovementSelection",
+        "[FAIL] RawPriestWorldBindings_HealingCrossesHalfHealthAndZeroDamageEffectReturns",
+        "[FAIL] RawPriestWorldBindings_SharedAuthorityAliasesAllLeavesAndRejectsForeignOwner",
+        "[FAIL] RawPriestWorldBindings_PlayerRecoveryRejectsForeignRecords",
+        "[FAIL] RawPriestWorldBindings_PlayerRecoveryRunsActualRegenAndShieldCleanup"
+      ]
+    },
+    {
+      "name": "netstorm_url_input_tests",
+      "exit": 0,
+      "seconds": 0.05,
+      "totals": [
+        "4 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_capture_sequence_tests",
+      "exit": 0,
+      "seconds": 0.06,
+      "totals": [
+        "2 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_indexed_bitmap_tests",
+      "exit": 0,
+      "seconds": 0.16,
+      "totals": [
+        "6 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_capture_client_tests",
+      "exit": 0,
+      "seconds": 0.43,
+      "totals": [
+        "14 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_recheck_cd_tests",
+      "exit": 0,
+      "seconds": 0.11,
+      "totals": [
+        "4 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_main_popup_tests",
+      "exit": 0,
+      "seconds": 19.55,
+      "totals": [
+        "179 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_intro_menu_tests",
+      "exit": 0,
+      "seconds": 0.11,
+      "totals": [
+        "7 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_main_activity_tests",
+      "exit": 0,
+      "seconds": 0.11,
+      "totals": [
+        "3 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_multiple_selection_tests",
+      "exit": 0,
+      "seconds": 0.14,
+      "totals": [
+        "17 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_next_unit_selection_tests",
+      "exit": 0,
+      "seconds": 0.17,
+      "totals": [
+        "20 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_priest_selection_shortcut_tests",
+      "exit": 0,
+      "seconds": 0.16,
+      "totals": [
+        "23 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_selection_key_input_tests",
+      "exit": 1,
+      "seconds": 0.51,
+      "totals": [
+        "75 test(s), 2 failed check(s)"
+      ],
+      "failures": [
+        "[FAIL] MessageGump_MissingSelectedBranchesStayExplicit"
+      ]
+    },
+    {
+      "name": "netstorm_rotation_key_tests",
+      "exit": 0,
+      "seconds": 0.1,
+      "totals": [
+        "6 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_construction_history_key_tests",
+      "exit": 0,
+      "seconds": 0.11,
+      "totals": [
+        "13 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_saved_camera_key_tests",
+      "exit": 0,
+      "seconds": 0.08,
+      "totals": [
+        "3 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_technology_list_menu_tests",
+      "exit": 0,
+      "seconds": 0.05,
+      "totals": [
+        "6 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_html_input_dialog_tests",
+      "exit": 0,
+      "seconds": 0.22,
+      "totals": [
+        "13 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_language_options_tests",
+      "exit": 0,
+      "seconds": 0.16,
+      "totals": [
+        "16 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_xlat_runtime_tests",
+      "exit": 0,
+      "seconds": 0.17,
+      "totals": [
+        "17 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_language_request_tests",
+      "exit": 0,
+      "seconds": 0.16,
+      "totals": [
+        "12 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_guide_fort_request_tests",
+      "exit": 0,
+      "seconds": 15.55,
+      "totals": [
+        "90 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_terrain_cache_tests",
+      "exit": 0,
+      "seconds": 0.83,
+      "totals": [
+        "10 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_file_path_client_tests",
+      "exit": 0,
+      "seconds": 0.49,
+      "totals": [
+        "24 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_file_path_ui_tests",
+      "exit": 0,
+      "seconds": 0.34,
+      "totals": [
+        "33 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_config_path_load_tests",
+      "exit": 0,
+      "seconds": 0.23,
+      "totals": [
+        "41 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_startup_file_names_tests",
+      "exit": 0,
+      "seconds": 0.15,
+      "totals": [
+        "26 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_file_directory_tests",
+      "exit": 0,
+      "seconds": 0.33,
+      "totals": [
+        "18 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_startup_location_tests",
+      "exit": 0,
+      "seconds": 0.3,
+      "totals": [
+        "19 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_startup_archive_tests",
+      "exit": 0,
+      "seconds": 0.28,
+      "totals": [
+        "27 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_startup_io_tests",
+      "exit": 0,
+      "seconds": 0.31,
+      "totals": [
+        "33 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_editor_file_ring_tests",
+      "exit": 0,
+      "seconds": 0.84,
+      "totals": [
+        "60 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_terrain_seed_tests",
+      "exit": 0,
+      "seconds": 1.7,
+      "totals": [
+        "16 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_core_data_tests",
+      "exit": 0,
+      "seconds": 0.07,
+      "totals": [
+        "8 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_user_data_root_tests",
+      "exit": 0,
+      "seconds": 0.23,
+      "totals": [
+        "13 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_solo_map_list_tests",
+      "exit": 0,
+      "seconds": 0.07,
+      "totals": [
+        "6 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mcp_parts_tests",
+      "exit": 0,
+      "seconds": 0.08,
+      "totals": [
+        "10 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_screen_resolution_tests",
+      "exit": 0,
+      "seconds": 0.22,
+      "totals": [
+        "5 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_korean_text_tests",
+      "exit": 0,
+      "seconds": 2.42,
+      "totals": [
+        "53 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_fsr_tests",
+      "exit": 0,
+      "seconds": 2.13,
+      "totals": [
+        "7 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_priest_owner_current_tests",
+      "exit": 0,
+      "seconds": 0.31,
+      "totals": [
+        "11 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_vortex_owner_diagnostic_tests",
+      "exit": 0,
+      "seconds": 0.9,
+      "totals": [
+        "6 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_colormap_file_tests",
+      "exit": 0,
+      "seconds": 0.12,
+      "totals": [
+        "13 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_surface_lifetime_tests",
+      "exit": 0,
+      "seconds": 4.29,
+      "totals": [
+        "26 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_construction_player_tests",
+      "exit": 0,
+      "seconds": 1.96,
+      "totals": [
+        "35 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_construction_current_tests",
+      "exit": 0,
+      "seconds": 0.14,
+      "totals": [
+        "19 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_construction_owner_tests",
+      "exit": 1,
+      "seconds": 24.59,
+      "totals": [
+        "641 test(s), 2 failed check(s)"
+      ],
+      "failures": [
+        "[FAIL] ClientBalloon_NonFrameEventRequiresActualCarrierRuntime",
+        "[FAIL] rawRunePostPop_real_pop_construction_complete_and_304"
+      ]
+    },
+    {
+      "name": "netstorm_carrier_replenish_tests",
+      "exit": 0,
+      "seconds": 0.27,
+      "totals": [
+        "8 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_help_word_tests",
+      "exit": 0,
+      "seconds": 0.04,
+      "totals": [
+        "7 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_error_log_tests",
+      "exit": 0,
+      "seconds": 0.58,
+      "totals": [
+        "14 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_editor_scenario_tests",
+      "exit": 0,
+      "seconds": 0.17,
+      "totals": [
+        "20 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_known_bug_tests",
+      "exit": 0,
+      "seconds": 0.18,
+      "totals": [
+        "8 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_ai_difficulty_tests",
+      "exit": 0,
+      "seconds": 0.04,
+      "totals": [
+        "5 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_frame_interpolation_tests",
+      "exit": 0,
+      "seconds": 0.04,
+      "totals": [
+        "8 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_skirmish_setup_tests",
+      "exit": 0,
+      "seconds": 0.1,
+      "totals": [
+        "10 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_script_engine_tests",
+      "exit": 0,
+      "seconds": 0.13,
+      "totals": [
+        "14 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_contract_tests",
+      "exit": 0,
+      "seconds": 0.06,
+      "totals": [
+        "3 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_runtime_tests",
+      "exit": 0,
+      "seconds": 4.27,
+      "totals": [
+        "21 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_package_tests",
+      "exit": 1,
+      "seconds": 0.84,
+      "totals": [
+        "13 test(s), 2 failed check(s)"
+      ],
+      "failures": [
+        "[FAIL] ModPackage_TrustedSourcesMatchWebReference"
+      ]
+    },
+    {
+      "name": "netstorm_mod_files_tests",
+      "exit": 0,
+      "seconds": 0.37,
+      "totals": [
+        "9 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_math_tests",
+      "exit": 0,
+      "seconds": 0.17,
+      "totals": [
+        "5 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_input_tests",
+      "exit": 0,
+      "seconds": 0.07,
+      "totals": [
+        "13 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_session_tests",
+      "exit": 0,
+      "seconds": 0.82,
+      "totals": [
+        "17 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_script_json_tests",
+      "exit": 0,
+      "seconds": 0.11,
+      "totals": [
+        "7 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_store_tests",
+      "exit": 0,
+      "seconds": 2.1,
+      "totals": [
+        "12 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_manager_tests",
+      "exit": 0,
+      "seconds": 1.45,
+      "totals": [
+        "13 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_lan_config_tests",
+      "exit": 0,
+      "seconds": 0.09,
+      "totals": [
+        "11 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_network_options_tests",
+      "exit": 0,
+      "seconds": 0.1,
+      "totals": [
+        "4 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_lobby_tests",
+      "exit": 0,
+      "seconds": 0.87,
+      "totals": [
+        "10 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_mod_lan_admission_tests",
+      "exit": 0,
+      "seconds": 0.55,
+      "totals": [
+        "23 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_local_transport_tests",
+      "exit": 0,
+      "seconds": 0.1,
+      "totals": [
+        "30 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_campaign_test_play_tests",
+      "exit": 0,
+      "seconds": 0.92,
+      "totals": [
+        "16 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_reset_all_tests",
+      "exit": 0,
+      "seconds": 0.15,
+      "totals": [
+        "6 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_chat_channels_tests",
+      "exit": 0,
+      "seconds": 0.12,
+      "totals": [
+        "7 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_lan_clock_tests",
+      "exit": 0,
+      "seconds": 0.27,
+      "totals": [
+        "25 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_cursor_drop_tests",
+      "exit": 0,
+      "seconds": 0.17,
+      "totals": [
+        "12 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_tutorial_objective_tests",
+      "exit": 0,
+      "seconds": 0.71,
+      "totals": [
+        "22 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_lan_residence_tests",
+      "exit": 0,
+      "seconds": 0.37,
+      "totals": [
+        "91 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_error_context_tests",
+      "exit": 0,
+      "seconds": 0.66,
+      "totals": [
+        "18 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_lan_recovery_foundation_tests",
+      "exit": 0,
+      "seconds": 0.17,
+      "totals": [
+        "18 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_lan_recovery_capsule_tests",
+      "exit": 0,
+      "seconds": 0.52,
+      "totals": [
+        "8 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_lan_recovery_store_tests",
+      "exit": 0,
+      "seconds": 0.6,
+      "totals": [
+        "18 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_client_lan_recovery_tests",
+      "exit": 0,
+      "seconds": 0.55,
+      "totals": [
+        "11 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_bridge_recovery_observation_tests",
+      "exit": 0,
+      "seconds": 3.3,
+      "totals": [
+        "26 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_packet_execution_tests",
+      "exit": 0,
+      "seconds": 0.06,
+      "totals": [
+        "19 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_campaign_game_menu_tests",
+      "exit": 0,
+      "seconds": 0.7,
+      "totals": [
+        "12 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_root_socket_tests",
+      "exit": 0,
+      "seconds": 0.04,
+      "totals": [
+        "5 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_root_reply_delay_tests",
+      "exit": 0,
+      "seconds": 0.04,
+      "totals": [
+        "4 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_campaign_lifetime_tests",
+      "exit": 0,
+      "seconds": 0.12,
+      "totals": [
+        "4 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_long_press_tests",
+      "exit": 0,
+      "seconds": 0.04,
+      "totals": [
+        "17 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_long_press_ui_tests",
+      "exit": 0,
+      "seconds": 0.2,
+      "totals": [
+        "12 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_inventory_deck_tests",
+      "exit": 0,
+      "seconds": 1.09,
+      "totals": [
+        "20 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    },
+    {
+      "name": "netstorm_final_ending_tests",
+      "exit": 0,
+      "seconds": 0.45,
+      "totals": [
+        "17 test(s), 0 failed check(s)"
+      ],
+      "failures": []
+    }
+  ],
+  "gui": [
+    {
+      "name": "mcp",
+      "exit": 0,
+      "seconds": 18.19
+    },
+    {
+      "name": "record",
+      "exit": 0,
+      "seconds": 12.73
+    },
+    {
+      "name": "abort",
+      "exit": 0,
+      "seconds": 23.09
+    },
+    {
+      "name": "editor",
+      "exit": 1,
+      "seconds": 11.72
+    },
+    {
+      "name": "guide",
+      "exit": 0,
+      "seconds": 17.39
+    },
+    {
+      "name": "mp-english",
+      "exit": 0,
+      "seconds": 24.88
+    },
+    {
+      "name": "ending-english-1024x768",
+      "exit": 0,
+      "seconds": 22.68
+    },
+    {
+      "name": "ending-english-1280x720",
+      "exit": 0,
+      "seconds": 23.1
+    },
+    {
+      "name": "ending-english-1280x800",
+      "exit": 0,
+      "seconds": 24.05
+    },
+    {
+      "name": "mp-korean",
+      "exit": 0,
+      "seconds": 26.1
+    },
+    {
+      "name": "ending-korean-1024x768",
+      "exit": 0,
+      "seconds": 25.84
+    },
+    {
+      "name": "ending-korean-1280x720",
+      "exit": 0,
+      "seconds": 24.2
+    },
+    {
+      "name": "ending-korean-1280x800",
+      "exit": 0,
+      "seconds": 23.82
+    }
+  ],
+  "modLive": [
+    "client-normal 0",
+    "client-forced 0",
+    "client-fixed 0",
+    "controls-controls 0",
+    "controls-skirmish 0",
+    "management-import 0",
+    "management-mission 0",
+    "management-fault 0",
+    "management-reload 0",
+    "management-reset 0",
+    "management-list-en 0",
+    "management-list-ko 0",
+    "management-forced 0",
+    "management-fixed 0"
+  ],
+  "mainCTest": {
+    "exitCode": "0xc0000409",
+    "seconds": 165.55,
+    "registered": 5465
+  },
+  "package": {
+    "entries": 2137,
+    "verified": 1614,
+    "unmapped": 516,
+    "passed": false,
+    "launchPassed": true
+  }
+}
