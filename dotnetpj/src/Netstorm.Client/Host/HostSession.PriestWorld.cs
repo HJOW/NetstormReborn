@@ -128,8 +128,18 @@ public sealed partial class HostSession
         bound.BindProcesses(PlayerProcesses); bound.BindAuthority(Gameplay.Authority);
         bound.BindPlayerRecords(PlayerRecords); bound.SetLocalPlayer(MissionPlayer.BattleOwner);
         bound.SetLoadingDepth(_worldLoadingDepth);
-        PlayerProcesses.SetRegularHandler(bound.RegularHandler(_beforePriestRegular,
-            _surfaceStorage is { } carrierStorage && carrierStorage.UsesNativeTransmissionDevices() ? HandleCarrierResourceRegular : null));
+        RegularHandler? carrierRegular = _surfaceStorage is { } carrierStorage && carrierStorage.UsesNativeTransmissionDevices()
+            ? HandleCarrierResourceRegular : null;
+        // 현재 Native Carrier의 여섯 가상표 정기도 사제 Regular 뒤의 공통 fallback에서 실제 CarrierRegular 본체로 보낸다.
+        // 2026-12-18 2.263에서 실제 0x492 정기 자연 실행이 Carrier 분배에 도달하지 않던 누락을 원문 1796행 순서로 고쳤다.
+        RegularHandler generalRegular = (sid, ev, count, payload) =>
+        {
+            if (carrierRegular is not null
+                && RawCarrierRegular.HandlesVtable(BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid))))
+                return carrierRegular(sid, ev, count, payload);
+            return _beforePriestRegular?.Invoke(sid, ev, count, payload) ?? payload;
+        };
+        PlayerProcesses.SetRegularHandler(bound.RegularHandler(generalRegular, carrierRegular));
         _priests = bound;
         return bound;
     }

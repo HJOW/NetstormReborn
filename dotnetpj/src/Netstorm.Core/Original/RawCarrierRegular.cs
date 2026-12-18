@@ -65,8 +65,13 @@ public sealed class RawCarrierRegular
     private static T Need<T>(T? callback) where T : Delegate => callback ?? throw new InvalidOperationException("Carrier 정기의 실제 하위 몸체 미연결");
     /// <summary>원본처럼 NaN을 보존하면서 유한 좌표를 1~255로 제한한다.</summary>
     private static float Clamp(float value) { float lower = value < 1f ? 1f : value; return 255f < lower ? 255f : lower; }
+    /// <summary>현재 가상표가 직접 Carrier 정기를 쓰는 여섯 표 중 하나인지 확인한다.</summary>
+    /// <param name="table">현재 슬롯의 가상표 주소다.</param>
+    /// <returns>직접 Carrier 정기 표이면 참이다.</returns>
+    /// <remarks>2026-12-18 2.263에서 제품 Regular 사슬의 Carrier 분배가 같은 표 목록을 쓰도록 추가했다.</remarks>
+    public static bool HandlesVtable(uint table) => Array.IndexOf(Tables, table) >= 0;
     /// <summary>실제 가상 표 여섯 개의 직접 Carrier 분배 여부를 읽는다.</summary>
-    public bool Handles(int sid) => Array.IndexOf(Tables, BinaryPrimitives.ReadUInt32LittleEndian(_pool.Slot(sid))) >= 0;
+    public bool Handles(int sid) => HandlesVtable(BinaryPrimitives.ReadUInt32LittleEndian(_pool.Slot(sid)));
     /// <summary>현재 풀과 장치를 사용해 원본 정기 사건을 처리한다.</summary>
     public float Handle(int parent, uint code, uint count, float payload)
     {

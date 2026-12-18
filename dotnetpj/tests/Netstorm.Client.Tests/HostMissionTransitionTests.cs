@@ -161,6 +161,56 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(0u, session.PostPopDepth);
     }
 
+    /// <summary>실제 미션의 TYPE156 크랩 0x492 정기가 위험 다리에서 자연 회피를 예약한다.</summary>
+    /// <remarks>2026-12-18 2.263에서 2.260의 예약 정기·위험 다리 판정·회피 결선을 실제 0x492 프레임 실행으로 검증하려고 추가했다.</remarks>
+    [Fact]
+    public void CrabRegular492RunsNaturalEscapeOnDangerousBridge()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        var burning = (HostMissionBurning)typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        IReadOnlyList<OriginalTypeRecord> types = surface.Storage.Types;
+        int bridgeType = checked((int)session.BridgeState.BridgeType);
+        Assert.NotEqual(0u, types[bridgeType].Flags2 & 4u);
+        int bridgeFrame = Enumerable.Range(0, session.WorldFrames[bridgeType].Codes.Count)
+            .First(index => (session.WorldFrames[bridgeType].Codes[index].Flags & 0x20) != 0);
+        // 중심 칸만 위험 다리로 두고 주변에 연결된 실제 지면을 만들어 그래프를 구성한다.
+        TerrainStampHooks stamp = session.BuildTerrainStampHooks(types);
+        for (int y = 59; y <= 61; y++)
+            // 중심을 뺀 주변 칸마다 실제 지면을 만든다.
+            for (int x = 49; x <= 52; x++)
+                if (x != 50 || y != 60) { int ground = stamp.Create!(97, 1); stamp.Pop!(ground, x, y, 0x02000061); }
+        int bridge = stamp.Create!((uint)bridgeType, 1); stamp.Pop!(bridge, 50, 60, 0x02000061);
+        BinaryPrimitives.WriteInt32LittleEndian(session.Pool.AllocatedBytes(bridge)[36..], bridgeFrame);
+        session.RebuildWorldGraph(false);
+        var world = session.BuildPlayerWorldHooks();
+        int parent = world.Create!(156, 0);
+        world.SetOwner!(parent, 1);
+        session.SetWorldLoadingDepth(1);
+        try { world.Pop!(parent, 50, 60, 9); }
+        finally { session.SetWorldLoadingDepth(0); }
+        RegularProcess regular = Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(parent, 0x492));
+        session.Gameplay.Authority.Boss = true;
+        Assert.Equal(bridge, surface.Storage.Hash.BorrowEntries(0)[60 * 256 + 50]);
+        Assert.Equal(0x20u, RawCarrierNeedsEscape.Check(session.Pool, types, session.WorldFrames, surface.Storage.Hash.BorrowEntries(0), 50, 60));
+        uint parentType = session.Pool.Slot(parent)[10];
+        Assert.Equal(0x503f20u, BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(parent)));
+        Assert.True((types[(int)parentType].Flags2 & 0x20000u) == 0, $"type={parentType} flags2={types[(int)parentType].Flags2:x8}");
+        Assert.Null(session.CurrentPathRuntime(parent));
+        // 실제 프레임 시계와 Kernel을 전진시켜 예약된 0x492 정기를 실행한다.
+        burning.PrepareFrame(session.ProcessTime.Value + .025, 1);
+        session.AdvanceMissionFrame(.025);
+        Assert.Equal(1u, regular.Count());
+        RawPathRuntime runtime = Assert.IsType<RawPathRuntime>(session.CurrentPathRuntime(parent));
+        Assert.Equal(1, runtime.MoveAwayDepth);
+        Assert.Equal(1f, regular.Payload());
+        Assert.Equal(session.ProcessTime.Value + 1.0, regular.Time(), 6);
+        Assert.False(session.Gameplay.RuntimeCallActive(session));
+    }
+
     /// <summary>실제 직접 미션 적재가 기존 파생 몸체를 사용하고 등록한 자식도 가상 삭제로 반납한다.</summary>
     [Fact]
     public void DissolvedAllianceFortPlacesAllFiftyPreviouslySkippedAssets()
