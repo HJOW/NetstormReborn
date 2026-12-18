@@ -177,6 +177,36 @@ public sealed class HostMissionTransitionTests
         Assert.False(File.Exists(path));
     }
 
+    /// <summary>실제 제품 미션의 GunProcess가 현재 표적·방향·시각·발사 간격 장치를 사용한다.</summary>
+    /// <remarks>2026-12-18 2.269에서 BindGunProcessDevices의 RawCampaignGunQueries류 제품 대체 훅을 실제 미션에서 확인하려고 추가했다.</remarks>
+    [Fact]
+    public void MissionGunProcessQueryHooksUseActualMissionDevices()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        object gun = typeof(HostSession).GetField("_gunProcess", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        var hooks = (GunProcessHooks)typeof(RawGunProcess).GetField("_hooks", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(gun)!;
+        var world = session.BuildPlayerWorldHooks();
+        int parent = world.Create!(140, 0); world.SetOwner!(parent, 1);
+        session.SetWorldLoadingDepth(1);
+        try { world.Pop!(parent, 240, 240, 9); }
+        finally { session.SetWorldLoadingDepth(0); }
+        // 현재 표적 검색은 빈/실제 미션 해시에서 예외 없이 0 또는 후보를 돌려주고, 발사 문맥은 현재 raw 필드를 읽는다.
+        _ = hooks.FindTarget!(240f, 240f, 71u, 0u, (byte)1);
+        uint[] context = hooks.ShotContext!((ushort)parent);
+        Assert.Equal(new uint[] { 140u, 0u, 1u }, new[] { context[4], context[5], context[6] });
+        double interval = hooks.FiringInterval!((ushort)parent);
+        Assert.True(double.IsFinite(interval));
+        hooks.RefreshRange!((ushort)parent);
+        hooks.CheckForms!((ushort)parent);
+        hooks.ValidateIslandOwners!((ushort)parent);
+        hooks.Shoot!(context, 0);
+        // 미션 객체 계약이 맞은 표적 훅은 원본 조립 뒤에도 빈 입력으로 대체되지 않는다.
+        Assert.NotNull(hooks.FindTarget); Assert.NotNull(hooks.ShotContext); Assert.NotNull(hooks.RefreshRange);
+    }
+
     /// <summary>출하 요새의 TYPE156 크랩이 모두 적재되어 0x492 정기를 1초로 예약한다.</summary>
     [Theory]
     [InlineData("bc4bow_rush76", 3)]

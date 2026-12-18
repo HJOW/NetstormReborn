@@ -14,6 +14,35 @@ public static class RawCampaignGunQueries
     private static uint Frame(RawSidPool pool, ReadOnlySpan<byte> raw) =>
         pool.Edition == OriginalEdition.Patch1078 ? BinaryPrimitives.ReadUInt32LittleEndian(raw[36..]) : raw[34];
 
+    /// <summary>현재 raw 좌표/중심/TYPE/방향/소유자/프레임 8DWORD 발사 문맥을 조립한다.</summary>
+    /// <param name="pool">현재 SID 풀과 판본이다.</param>
+    /// <param name="mode">현재 공격 방향 getter다.</param>
+    /// <param name="target">현재 표적 중심 getter를 가진 목표 본체다.</param>
+    /// <param name="sid">발사 부모 SID다.</param>
+    /// <returns>원문 shotContext 8DWORD와 같은 순서의 배열이다.</returns>
+    /// <remarks>2026-12-18 2.269에서 제품 GunProcess 훅이 같은 조립을 재사용하도록 공개했다.</remarks>
+    public static uint[] ShotContext(RawSidPool pool, RawGunMode mode, RawGunTarget target, ushort sid)
+    {
+        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(mode); ArgumentNullException.ThrowIfNull(target);
+        ReadOnlySpan<byte> raw = pool.Slot(sid); var center = target.Center(sid);
+        int owner = raw[pool.Edition == OriginalEdition.Patch1078 ? 34 : 32];
+        return [Position(raw, 14), Position(raw, 18), BitConverter.SingleToUInt32Bits(center.X), BitConverter.SingleToUInt32Bits(center.Y),
+            raw[10], mode.Get(sid), unchecked((uint)owner), Frame(pool, raw)];
+    }
+
+    /// <summary>현재 발사 TYPE의 float 간격을 double로 읽는다.</summary>
+    /// <param name="pool">현재 SID 풀이다.</param>
+    /// <param name="firingIntervals">TYPE별 delayBetweenShots float 표다.</param>
+    /// <param name="sid">발사 부모 SID다.</param>
+    /// <returns>현재 TYPE의 발사 간격이다.</returns>
+    public static double FiringInterval(RawSidPool pool, IReadOnlyList<float> firingIntervals, ushort sid)
+    {
+        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(firingIntervals);
+        int type = pool.Slot(sid)[10];
+        if (type >= firingIntervals.Count) throw new ArgumentOutOfRangeException(nameof(sid), "캠페인 Gun 발사 간격 TYPE 범위 오류");
+        return firingIntervals[type];
+    }
+
     /// <summary>원문 MakeCampaignGunQueryHooks처럼 GunProcess 조회·검증·발사 문맥 훅을 현재 장치에 연결한다.</summary>
     /// <param name="core">현재 Pool/Hash/TYPE/이웃/다리 상태를 빌리는 월드 코어다.</param>
     /// <param name="mode">현재 공격 방향 getter다.</param>
@@ -47,20 +76,9 @@ public static class RawCampaignGunQueries
         // 원문 refreshRange는 현재 GunProcess 시각으로 피해 표시 시각을 갱신한다.
         result.RefreshRange = sid => hit.SetTime(sid, state.Now);
         // 원문 shotContext는 현재 raw 좌표/중심/TYPE/방향/소유자/프레임 8DWORD를 호출 시점에 조립한다.
-        result.ShotContext = sid =>
-        {
-            ReadOnlySpan<byte> raw = core.Pool.Slot(sid); var center = target.Center(sid);
-            int owner = raw[core.Pool.Edition == OriginalEdition.Patch1078 ? 34 : 32];
-            return [Position(raw, 14), Position(raw, 18), BitConverter.SingleToUInt32Bits(center.X), BitConverter.SingleToUInt32Bits(center.Y),
-                raw[10], mode.Get(sid), unchecked((uint)owner), Frame(core.Pool, raw)];
-        };
+        result.ShotContext = sid => ShotContext(core.Pool, mode, target, sid);
         // 원문 firingInterval은 현재 발사 TYPE의 float 간격을 double로 그대로 읽는다.
-        result.FiringInterval = sid =>
-        {
-            int type = core.Pool.Slot(sid)[10];
-            if (type >= firingIntervals.Count) throw new ArgumentOutOfRangeException(nameof(sid), "캠페인 Gun 발사 간격 TYPE 범위 오류");
-            return firingIntervals[type];
-        };
+        result.FiringInterval = sid => FiringInterval(core.Pool, firingIntervals, sid);
         return result;
     }
 }

@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
 // 같은 실제 Host의 Gun owner/원문 장치/상태 패킷 수신과 전송 수명을 연결한다.
@@ -65,6 +66,28 @@ public sealed partial class HostSession
             AllianceRead = (owner, target) => Alliances[owner * 9 + target],
             Checking = new(() => AiChecking.Read()), FriendlyFire = new(() => GameAux.MissionSettings[3]),
         };
+        // 실제 표적·방향·피해 본체가 준비된 제품 미션에서는 RawCampaignGunQueries와 같은 현재 Session 장치를 쓴다.
+        void Refresh(ushort sid) { if (_worldGunHit is null) FixedPacketNeed(input.RefreshRange)(sid); else _worldGunHit.SetTime(sid, PlayerProcessClock.Now); }
+        uint Mode(ushort sid, byte owner) => _worldGunMode is null ? FixedPacketNeed(input.TargetingMode)(sid, owner) : _worldGunMode.Get(sid);
+        ushort Find(float x, float y, uint type, uint direction, byte owner) => _worldGunTarget is null
+            ? FixedPacketNeed(input.FindTarget)(x, y, type, direction, owner) : _worldGunTarget.FindTarget(x, y, type, unchecked((int)direction), owner);
+        bool Shoot(uint[] context, ushort target) => _worldGunTarget is null ? FixedPacketNeed(input.Shoot)(context, target)
+            : _worldGunTarget.MayFire(GunTargetQuery.FromWords(context), target);
+        void Validate(ushort sid)
+        {
+            if (_terrainHash is null || _terrainPopTypes is null || (_islandNeighbors is null && _surfaceStorage is null))
+            {
+                FixedPacketNeed(input.ValidateIslandOwners)(sid); return;
+            }
+            RawCheckingDiagnostics.DiagnoseRawGunIslandOwners(Pool, _terrainHash, _terrainPopTypes, sid,
+                (_islandNeighbors ?? _surfaceStorage!.NeighborsExecutor()).Footprint(sid), state.Checking, BridgeState.NoIslandType,
+                line => throw new InvalidOperationException($"Gunprocess.cpp noIsland 원문 진단 줄={line}"));
+        }
+        void Check(ushort sid) { if (!RawCheckingDiagnostics.CheckRawObjectForms(Pool, sid)) { if (input.CheckForms is null) FixedPacketNeed(input.CheckForms)(sid); else input.CheckForms(sid); } }
+        uint[] Context(ushort sid) => _worldGunMode is null || _worldGunTarget is null ? FixedPacketNeed(input.ShotContext)(sid)
+            : RawCampaignGunQueries.ShotContext(Pool, _worldGunMode, _worldGunTarget, sid);
+        double Interval(ushort sid) => _worldGunFiringIntervals is null ? FixedPacketNeed(input.FiringInterval)(sid)
+            : RawCampaignGunQueries.FiringInterval(Pool, _worldGunFiringIntervals, sid);
         var hooks = new GunProcessHooks
         {
             RemoveDependency = (watcher, watched) => WorldDependencies.Remove(watcher, watched, 0),
@@ -78,11 +101,11 @@ public sealed partial class HostSession
             },
             ParentBlocked = parent => (Pool.Slot(parent)[Pool.Edition == OriginalEdition.Patch1078 ? 40 : 35] & 0x20) != 0,
             RandomBetween = (low, high) => (double)Game.Next(65536) * (1.0 / 65536.0) * Math.Abs((double)high - low) + low,
-            RefreshRange = sid => FixedPacketNeed(input.RefreshRange)(sid), TargetingMode = (sid, owner) => FixedPacketNeed(input.TargetingMode)(sid, owner),
-            FindTarget = (x, y, type, mode, owner) => FixedPacketNeed(input.FindTarget)(x, y, type, mode, owner),
+            RefreshRange = input.RefreshRange ?? Refresh, TargetingMode = input.TargetingMode ?? Mode,
+            FindTarget = input.FindTarget ?? Find,
             StartAnimation = (stage, form, target) => FixedPacketNeed(input.StartAnimation)(stage, form, target),
-            ValidateIslandOwners = parent => FixedPacketNeed(input.ValidateIslandOwners)(parent), CheckForms = parent => FixedPacketNeed(input.CheckForms)(parent),
-            ShotContext = parent => FixedPacketNeed(input.ShotContext)(parent), Shoot = (context, target) => FixedPacketNeed(input.Shoot)(context, target), FiringInterval = parent => FixedPacketNeed(input.FiringInterval)(parent),
+            ValidateIslandOwners = input.ValidateIslandOwners ?? Validate, CheckForms = input.CheckForms ?? Check,
+            ShotContext = input.ShotContext ?? Context, Shoot = input.Shoot ?? Shoot, FiringInterval = input.FiringInterval ?? Interval,
             Attach = (_, _) => throw new InvalidOperationException("Gun 단독 Construct 대신 실제 CreateGunProcess 필요"), Assertion = storage.AssertDisplay,
         };
         _gunProcessState = state; _gunProcess = new(Pool, FixedPacketNeed(_terrainPopTypes), state, hooks);
