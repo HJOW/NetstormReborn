@@ -132,6 +132,51 @@ public sealed class HostMissionTransitionTests
         Assert.False(session.Gameplay.RuntimeCallActive(session));
     }
 
+    /// <summary>실제 미션 커서 내려놓기 저장 연결이 격리 사용자 경로의 복구 파일에 현재 Session 값을 쓴다.</summary>
+    /// <remarks>2026-12-18 2.264에서 DN-MP-07의 비용 뒤 복구 저장을 실제 제품 커서 장치와 사용자 파일로 확인하려고 추가했다.</remarks>
+    [Fact]
+    public void CursorBattleRefreshWritesIsolatedCurrentSessionSavedState()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene(isolateUserData: true);
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        // 실제 미션 메뉴 진입과 같은 선택·커서 준비를 거쳐 제품 내려놓기 hooks를 만든다.
+        _ = scene.Game.EnsureNativeUserSelection(session, surface.Storage.Types, surface.Storage);
+        scene.Game.PrepareNativeCursorWorld();
+        var drop = (RawCursorDrop)typeof(HostSession).GetField("_cursorDrop", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        var hooks = (CursorDropHooks)typeof(RawCursorDrop).GetField("_hooks", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(drop)!;
+        string path = Path.Combine(scene.Temp.Root, "user", UserDataRoot.SavesFolder, "!state.dat");
+        // 미션 종료 관문은 파일·디렉터리를 만들지 않는다.
+        session.WorldGlobals.MissionPost = true;
+        hooks.BattleRefresh!();
+        Assert.False(File.Exists(path)); Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
+        session.WorldGlobals.MissionPost = false;
+        session.MissionPlayer.PlayerKnown = 1; session.MissionPlayer.BattleOwner = 1;
+        session.Sp.Set(1u, BitConverter.SingleToUInt32Bits(4321f));
+        session.HandleBuffer[0] = (byte)'H'; session.HandleBuffer[1] = 0;
+        session.GameAux.SavedGeyserCountBox.Value = 71; session.LocalState.SourceType.Value = 72; session.LocalState.GameTicks.Value = 73;
+        hooks.BattleRefresh!();
+        Assert.True(File.Exists(path));
+        byte[] bytes = File.ReadAllBytes(path);
+        Assert.Equal(976, bytes.Length);
+        Assert.Equal(SavedStateFormat.Signature, BinaryPrimitives.ReadUInt32LittleEndian(bytes));
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(260)));
+        // 원문 writer는 현재 SP 단정도를 signed64 절삭한 DWORD로 기록한다.
+        Assert.Equal(4321u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(268)));
+        Assert.Equal(1u, session.LocalState.RestoreOwner.Value);
+        Assert.Equal((byte)'H', session.LocalState.PreviousHandle.Span[0]); Assert.Equal(0, session.LocalState.PreviousHandle.Span[1]);
+        Assert.Equal(71u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(960)));
+        Assert.Equal(72u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(964)));
+        Assert.Equal(73u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(968)));
+        // 미확인 Player 관문도 같은 작성자를 지나며 새 파일을 남기지 않는다.
+        File.Delete(path);
+        session.MissionPlayer.PlayerKnown = 0;
+        hooks.BattleRefresh!();
+        Assert.False(File.Exists(path));
+    }
+
     /// <summary>출하 요새의 TYPE156 크랩이 모두 적재되어 0x492 정기를 1초로 예약한다.</summary>
     [Theory]
     [InlineData("bc4bow_rush76", 3)]
@@ -279,14 +324,16 @@ public sealed class HostMissionTransitionTests
         public ScriptStringRing Strings { get; }
 
         /// <summary>격리 작업본이다.</summary>
-        public EditorTempRoot Temp { get; } = new();
+        public EditorTempRoot Temp { get; }
 
         /// <summary>실제 시작 설정·파일 namespace다. 합성 대본 경로 계산에 쓴다.</summary>
         public HostStartupScene Startup { get; }
 
         /// <summary>실제 데이터와 자산으로 Game을 조립한다(State7 앞부분까지 도는 전체 장치).</summary>
-        public TransitionScene()
+        /// <param name="isolateUserData">참이면 사용자 데이터 경로도 이 장면의 임시 루트로 격리한다.</param>
+        public TransitionScene(bool isolateUserData = false)
         {
+            Temp = new EditorTempRoot(isolateUserData);
             var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
             Startup = startup;
             var screen = new Screen(1024, 768);
