@@ -166,6 +166,34 @@ public sealed partial class HostPriestWorldLiveTests
         public override void OnFormDestroy(uint flags) => _destroyed(flags);
     }
 
+    /// <summary>메타 그림 세 TYPE이 공통 VT 0x50c9f0의 Pre/Post 삭제와 SID 반납을 실제 분배로 수행한다.</summary>
+    /// <remarks>2026-12-18 2.265에서 DN-CP1447-2의 메타 TYPE108/109/161·VT50c9f0 삭제 경로를 실제 세션 장치로 확인하려고 추가했다.</remarks>
+    [Theory]
+    [InlineData(108)]
+    [InlineData(109)]
+    [InlineData(161)]
+    public void WorldDeletionRootDestroysMetaGraphicsThroughCommonAssetPath(int type)
+    {
+        var (session, _, surface) = WorldDeletionRootScene(sharedNative: true);
+        try
+        {
+            RawSquidFormDispatch dispatch = session.BuildWorldDeletionRootDevices();
+            Assert.NotNull(dispatch);
+            // 원문 생성자 00479180의 VT 0050c9f0과 같은 메타 TYPE 슬롯을 만든다.
+            int sid = MakeWorldDeletionSlot(session, (uint)type, 240, 240, 1, 0x0050c9f0u);
+            // 실제 메타 그래픽처럼 공간에 속하지 않는 빈 슬롯임을 표시해 Unpop 공간 관문을 지난다.
+            session.Pool.AllocatedBytes(sid)[11] |= (byte)RawSidPool.VoidBit;
+            session.DestroyWorldObject(sid, 0);
+            Assert.NotEqual(0, session.Pool.Slot(sid)[11] & RawSidPool.FreeBit);
+            Assert.Equal(0u, surface.Storage.BaseDestroy().PreDepth);
+            Assert.Equal(0u, surface.Storage.BaseDestroy().PostDepth);
+            // 같은 TYPE이라도 미복원 가상표는 공통 자산 분배로 대신하지 않는다.
+            int rejected = MakeWorldDeletionSlot(session, (uint)type, 240, 240, 1, 0xDEADBEEFu);
+            Assert.Contains("미지 VT", Assert.Throws<InvalidOperationException>(() => session.DestroyWorldObject(rejected, 0)).Message);
+        }
+        finally { session.ReleasePlayerProcesses(); }
+    }
+
     /// <summary>원문 83개 가상표 밖에 있는 자산은 명시 거부한다.</summary>
     [Fact]
     public void WorldDeletionRootRejectsUnknownVtable()
