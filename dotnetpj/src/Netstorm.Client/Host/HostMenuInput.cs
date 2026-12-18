@@ -163,6 +163,13 @@ public sealed class HostMenuInput
     private Action<uint, bool>? _changeScreen;
     private Action? _acceptScreen;
 
+    /// <summary>모든 화면 입력보다 먼저 사건을 가져가는 전용 장치다. 최종 캠페인 엔딩이 쓴다.</summary>
+    /// <remarks>2026-12-19 2.284 DN-END-01에서 추가했다. 근거: cpppj UberGump.cpp Event 첫머리의 finalEnding_ 관문이다.</remarks>
+    public Func<InputEvent, bool>? ExclusiveInput { get; set; }
+
+    /// <summary>메뉴·안내 명령이 함께 쓰는 실제 문자열 고리다. 자동 검증의 미션 제어 명령 예약이 읽는다.</summary>
+    public ScriptStringRing ScriptStrings => _strings;
+
     /// <summary>Help 등 상위 팝업의 실제 controlled 메뉴를 연결한다.</summary>
     public void BindPopup(HostPopupMenu popup) => _popup = popup ?? throw new ArgumentNullException(nameof(popup));
     /// <summary>실제 편집 맵 선택 전역과 입력 분배기를 연결한다.</summary>
@@ -227,6 +234,7 @@ public sealed class HostMenuInput
     /// <summary>공통 Gump가 먼저 소비한 입력을 제외하고 복원된 일반 명령을 처리한다. true는 앱 종료다.</summary>
     public bool Dispatch(InputEvent input)
     {
+        if (ExclusiveInput?.Invoke(input) == true) { _changed(); return false; }
         if (_menu.Tree.LifeState.DialogCount == 0 && ChatToggleKey?.Invoke(input) == true) { _changed(); return false; } // 모달을 보존하면서 F3가 활성 채팅 입력줄에 갇히지 않게 한다.
         // 원문 Guide 제어 사건은 일반 Gump 입력보다 먼저 소비한다(위 1.864 remark).
         if (GuideCommand?.Invoke(input) == true) { _changed(); return false; }

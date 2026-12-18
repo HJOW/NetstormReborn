@@ -258,6 +258,35 @@ public sealed class HostBattleResultBoxTests
         Assert.Contains(backMusics[^1], new[] { "battle:wind22.mus", "battle:rain22.mus", "battle:thu22.mus", "battle:sun22.mus" });
     }
 
+    /// <summary>미션을 떠나 State3 메뉴로 돌아간 뒤에도 Guide 단계 반복이 반납한 프레임을 부르지 않는다.</summary>
+    /// <remarks>
+    /// 2026-12-19 2.284에서 승리 확인(MissionAbort) 뒤 메뉴 복귀가 "Guide의 실제 튜토리얼 프레임 없음"으로 종료되던 결함을 고정하려고 추가했다.
+    /// 원문 NativeMainMenuState의 closeGuide는 현재 Guide 미션 전체(ReleaseCurrentGuideMission)를 해제한다.
+    /// </remarks>
+    [Fact]
+    public void MenuReturnReleasesGuideMission()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new ResultScene();
+        var game = scene.Game;
+        T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 안내 단계와 미션 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 4; frame++) scene.Frame();
+        Assert.NotNull(Raw("_missionSession"));
+        // 실제 제품은 인트로를 본 뒤에만 State3 메뉴를 설치한다. 인트로 전 상태면 State3가 State39로 넘어간다.
+        scene.Startup.Configuration.SetInt("intro", 1);
+        typeof(ClientHostGame).GetMethod("InitializeNativeBackgroundGifs", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        game.RequestNativeMainMenu();
+        // 메뉴 State3 설치와 그 뒤의 Guide 단계 반복을 지난다.
+        for (int frame = 0; frame < 4; frame++) scene.Frame();
+        Assert.Null(Raw("_missionSession"));
+        Assert.Null(Field<GuideMissionOwner>("_nativeGuideOwner").Runtime);
+    }
+
     /// <summary>정리 중단이 현재 전투를 읽어 공유 상자에 쓰고 메뉴가 같은 상자를 읽는다.</summary>
     [Fact]
     public void CleanupAbortReadsLiveBattleIntoSharedBox()

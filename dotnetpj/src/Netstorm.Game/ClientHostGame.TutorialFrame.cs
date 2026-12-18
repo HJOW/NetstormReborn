@@ -48,6 +48,8 @@ public sealed partial class ClientHostGame
     {
         var session = _missionSession ?? throw new InvalidOperationException("튜토리얼의 실제 세션 없음");
         if (CurrentNativeTutorialFrame() is not null) throw new InvalidOperationException("튜토리얼 프레임 중복 설치");
+        // 새 미션은 이전 미션의 최종 엔딩 무장과 그림을 이어받지 않는다. 2.284 DN-END-01이다.
+        ResetNativeFinalEnding();
         var frame = session.MakeTutorialFrame(runtime, script, new()
         {
             Frame = new MissionFrameGateHooks
@@ -61,7 +63,13 @@ public sealed partial class ClientHostGame
                 Pause = PushNativeGamePause, Resume = PopNativeGamePause
             },
             GuideTell = name => ShowNativeMissionSection(script, name) != 0,
-            OutcomeTell = name => ShowNativeMissionSection(script, name) != 0,
+            OutcomeTell = name =>
+            {
+                if (ShowNativeMissionSection(script, name) == 0) return false;
+                // 실제 성공 안내가 만들어진 뒤에만 최종 미션 엔딩을 무장한다. 2.284 DN-END-01이다.
+                ArmNativeFinalEnding(runtime, script, name);
+                return true;
+            },
             OutcomeBlocked = () => (_mainMenu ?? throw new InvalidOperationException("미션 사건 모달 트리 없음")).Tree.LifeState.CurrentDialog != 0 ? 1u : 0u,
             CloseTransient = CloseNativeGuidePopups,
             Selected = () => _gameplay.Selection.Selected.Value,

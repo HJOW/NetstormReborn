@@ -60,6 +60,10 @@ public sealed partial class ClientHostGame
             {
                 if (_missionSession is not null) throw new InvalidOperationException("State3 정리 뒤 Guide 반납 앞의 실제 World 잔존");
                 ReleaseNativeGuideMissionData();
+                // 원문 closeGuide는 ReleaseCurrentGuideMission 전체다. Guide 미션까지 해제하지 않으면 반납한 튜토리얼 프레임을 다음 단계 반복이 불러
+                // 승리 확인 뒤 메뉴 복귀가 종료됐다. (cpppj UberEditor.inc 235행, 2026-12-19 2.284)
+                _nativeGuideOwner?.Release();
+                _surfaceGlobals.Storage.Links.Mission = false;
             },
             Tell = target => (_menuInput ?? throw new InvalidOperationException("State3의 실제 Tell 소비자 없음")).ShowTell(target), Startup = CheckNativeStartupState,
             EditorPlayers = () =>

@@ -75,6 +75,14 @@ public sealed class HostFrameDriver
         _runner?.BindSessionDump(dump);
     }
 
+    /// <summary>script-command 단계의 원문 명령 예약 장치를 연결한다. 실행기가 없으면 아무것도 하지 않는다.</summary>
+    /// <param name="command">원문 명령 문자열을 입력 큐에 예약하는 장치다.</param>
+    public void BindScriptCommand(Action<string> command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        _runner?.BindScriptCommand(command);
+    }
+
     /// <summary>자동 입력이 지정한 현재 포인터를 호스트 폴링에 제공한다. 자동 입력이 없으면 null이다.</summary>
     public InputEvent? ScriptPointer => _runner?.ScriptPointer;
 

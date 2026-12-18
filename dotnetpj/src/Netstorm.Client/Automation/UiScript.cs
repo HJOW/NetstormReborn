@@ -94,6 +94,9 @@ public sealed class UiScriptRunner
     /// <summary>session-dump 동작의 저장 방식. 없으면 해당 단계를 거부한다.</summary>
     private Action<string>? _sessionDump;
 
+    /// <summary>script-command 동작을 실제 원문 명령 예약으로 바꾸는 장치. 없으면 해당 단계를 거부한다.</summary>
+    private Action<string>? _scriptCommand;
+
     /// <summary>다음에 실행할 단계의 위치. AfterFrame에서만 앞으로 간다.</summary>
     private int _next;
 
@@ -122,6 +125,11 @@ public sealed class UiScriptRunner
     /// <summary>session-dump 단계의 실제 상태 저장 장치를 연결한다. 호스트가 세션 장치를 만든 뒤에 부른다.</summary>
     /// <param name="sessionDump">덤프 경로를 받아 파일을 쓰는 장치.</param>
     public void BindSessionDump(Action<string> sessionDump) => _sessionDump = sessionDump ?? throw new ArgumentNullException(nameof(sessionDump));
+
+    /// <summary>script-command 단계의 실제 원문 명령 예약 장치를 연결한다.</summary>
+    /// <param name="scriptCommand">"MissionBegin,finalconfrontation" 같은 원문 명령 문자열을 입력 큐에 예약하는 장치다.</param>
+    /// <remarks>2026-12-19 2.284에서 cpppj ui-script의 script-command와 같은 미션 진입 검증을 위해 추가했다.</remarks>
+    public void BindScriptCommand(Action<string> scriptCommand) => _scriptCommand = scriptCommand ?? throw new ArgumentNullException(nameof(scriptCommand));
 
     /// <summary>
     /// 검사 폴링이 쓰는 마우스 상태. pointer·클릭·outside가 바꾸며 입력 큐에는 넣지 않는다.
@@ -204,6 +212,9 @@ public sealed class UiScriptRunner
                 return;
             case "command":
                 Command(step);
+                return;
+            case "script-command":
+                (_scriptCommand ?? throw new NotSupportedException("UI 동작 미이식: script-command (해당 계층을 옮긴 뒤 지원한다)"))(step.Argument);
                 return;
             case "click" or "click-if" or "down" or "up" or "up-if" or "right" or "outside":
                 Pointer(step);

@@ -555,6 +555,8 @@ public sealed partial class ClientHostGame : Game
         _mainMenu.IsMissionActive = () => _missionSession is not null;
         _gumpDrawing.IsMissionActive = () => _missionSession is not null;
         _driver.BindControlLocator(_mainMenu);
+        // 최종 캠페인 엔딩은 모든 화면 입력보다 먼저 확인·종료 사건을 받는다. 2.284 DN-END-01이다.
+        _menuInput.ExclusiveInput = DispatchNativeFinalEnding;
         _driver.BindInputHandler(_menuInput.Dispatch);
         // 메뉴/미션모두같은Client Frame번호/게임시각을기록한다. world1의ProcessTime도같은Frame주소를빌린다.
         // 근거: cpppj SessionStateDump.cpp의 DumpSessionState(world 0 부분). (2026-11-10 L2·L3 장치에서 추가했다)
@@ -564,6 +566,8 @@ public sealed partial class ClientHostGame : Game
         if (!string.IsNullOrEmpty(_options.Mission) && _startup is not null)
             _sessionDump.BindSession(StartMission(_options.Mission, _options.Handle ?? "Player", _options.Demo ? 1u : null));
         _driver.BindSessionDump(_sessionDump.Write);
+        // 자동 검증의 script-command는 cpppj ui-script처럼 원문 미션 제어 명령을 같은 입력 큐에 예약한다. 2.284에서 추가했다.
+        _driver.BindScriptCommand(QueueNativeScriptStep);
         _gumpDrawing.Draw();
         _menuDirty = false;
         // 원문 Uber 생성자는 이미 예약된42를 보존하며 그 밖의 기본 시작만3으로 예약한다.
@@ -1139,6 +1143,19 @@ public sealed partial class ClientHostGame : Game
         }
     }
 
+    /// <summary>ui-script의 "이름,인자" 미션 제어 명령을 실제 문자열 고리와 입력 큐에 예약한다.</summary>
+    /// <param name="command">원문 미션 제어 명령 문자열이다.</param>
+    /// <remarks>2026-12-19 2.284에서 메뉴 경로 미션 진입을 자동 검증하려고 추가했다.</remarks>
+    private void QueueNativeScriptStep(string command)
+    {
+        int comma = command.IndexOf(',');
+        string name = comma < 0 ? command : command[..comma];
+        string argument = comma < 0 ? "" : command[(comma + 1)..];
+        var menu = _menuInput ?? throw new InvalidOperationException("ui-script 명령의 메뉴 입력 미연결");
+        if (!MissionGuideInput.QueueControlAction(name, argument, _driver.Input, menu.ScriptStrings))
+            throw new ArgumentException("지원하지 않는 ui-script 명령: " + command);
+    }
+
     /// <summary>
     /// 스크립트 입력 → 실제 입력 → 연결된 Guide/UI 순으로 처리한다. F11은 전체화면 전환에 쓴다.
     /// </summary>
@@ -1151,6 +1168,13 @@ public sealed partial class ClientHostGame : Game
         catch (NativeTitleQuit) { Exit(); return; } // 실제 창 닫기는 State41 후반을 합성하지 않고 프레임워크 정상 종료로 전달한다.
         PumpKeyboard();
         PumpMouse();
+        // 최종 캠페인 엔딩 중에는 월드·메뉴를 갱신하지 않고 그림과 종료 입력만 처리한다. 2.284 DN-END-01이다.
+        if (_finalEnding.Active)
+        {
+            if (RunNativeFinalEndingFrame()) { Exit(); return; }
+            base.Update(gameTime);
+            return;
+        }
         // AGENTS.md 전체화면 가장자리 스크롤: 실제 포인터를 갱신한 뒤 같은 카메라 목표에 매 프레임 적용한다.
         if (_missionSession is { } edgeMission && !_localState.IsMovieUpdateLocked) ApplyNativeEdgeScrollFrame(edgeMission, gameTime);
         _menuInput?.NotifyPointer(Poll(0xffff));
@@ -1215,6 +1239,8 @@ public sealed partial class ClientHostGame : Game
         }
         // 원문439b96처럼 현재 그리기 뒤 같은 Chat 입력줄 전환 요청을 한 번 소비한다.
         ConsumeNativeChatInputToggle();
+        // 종료 입력 뒤 메뉴로 넘어가기 전까지는 마지막 엔딩 그림을 월드 위에 유지한다. 2.284 DN-END-01이다.
+        PresentNativeFinalEnding();
         // 공통 월드와 UI가 모두 그려진 뒤 현재 소프트웨어 커서를 맨 위에 합성한다.
         EndNativeSoftwareCursorFrame();
         base.Update(gameTime);

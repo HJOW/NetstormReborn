@@ -3227,3 +3227,7 @@ cpppj/src/client/RawCampaignGunQueries.cpp	Netstorm.Client/Mission/RawCampaignGu
 cpppj/src/client/RawCampaignGunQueries.h	Netstorm.Client/Mission/RawCampaignGunQueries.cs	acd7882c3f1376f548f18bafc440303eca554006	port
 cpppj/src/o/RawFenceTarget.cpp	Netstorm.Core/Original/RawFenceTarget.cs	56a2827006471f443975fc52d6f43c79b6c54657	port
 cpppj/src/o/RawFenceTarget.h	Netstorm.Core/Original/RawFenceTarget.cs	aa2ce7433c4bf35e4c1b88fed884fe461ebc30d8	port
+cpppj/src/client/FinalCampaignEnding.cpp	Netstorm.Client/Mission/FinalCampaignEnding.cs	9d821d45a417b317b9c2244126e323a26409f5ac	port
+cpppj/src/client/FinalCampaignEnding.h	Netstorm.Client/Mission/FinalCampaignEnding.cs	9d821d45a417b317b9c2244126e323a26409f5ac	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.FinalEnding.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	L1
+cpppj/src/client/FinalCampaignEnding.cpp	Netstorm.Game/ClientHostGame.FinalEnding.cs	9d821d45a417b317b9c2244126e323a26409f5ac	port
