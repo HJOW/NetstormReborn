@@ -149,6 +149,7 @@ export const WEB_ONLY = Object.freeze({
     'www/modding/mod-math.js': '기준선에 없는 모드 전용 고정 JS 수학/엔진별 libm 차이 제거(E1480)',
     'www/ui/mod-panel.js': '기준선에 없는 모드 파일 가져오기/명시교체·활성/삭제·오류 관리 DOM(E1483)',
     'www/ui/settings-transfer-panel.js': '사용자 추가 요구의 설정 JSON 입력/클립보드 복사 DOM 창(E1487, 웹 전용)',
+    'www/core/final-campaign-ending.js': '기준선1313 뒤 사용자 확정 요구인 11.01 최종 캠페인 엔딩(CP-END-1~3, cpppj 1476~1478 FinalCampaignEnding)의 상태·입력·그림(WB-END-01/E2797). 원본 이식 완료량에 가산하지 않는다.',
     'www/core/tutorial-objective.js': '기준선1313 뒤 사용자 추가 요구인 CP1371의40단계/39키 안내 계약(WB-TUT-1/E1386). 원본 이식1,007단위의 완료량에는 가산하지 않는다.',
     'www/ui/tutorial-objective-gump.js': '기준선1313 뒤 사용자 추가 요구인 CP1372의 배경 없는 튜토리얼 안내 표시(WB-TUT-2/E1387). 원본 이식 완료량에 가산하지 않는다.',
     'www/platform/game-agent-host.js': 'WebMCP에서 현재 게임의 값 조회·실제 DOM 입력·PNG와 녹화 장치를 연결하는 웹 전용 경계(WB04-E1372)',

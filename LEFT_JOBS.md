@@ -332,7 +332,7 @@
 - [x] **CP-MPCANCEL-1 취소 복귀 수정(CP1479 완료).** [구현·집중226/226·영어/한국어 첫 실제 복귀](docs/exe/cpp-multiplayer-cancel-1479-20261218.md)를 확인했다.  메인 메뉴에서 연 프로토콜·플레이어 프로필 선택 화면의 Cancel을 정상 메인 메뉴 복귀 경로에 연결한다. 선택 창만 사라지는 상태를 남기지 않으며, 선택 화면의 UI/임시 상태·대여를 적절히 정리한 뒤 메인 버튼과 입력을 복원한다. 프로필·설정을 초기화하지 않으며 프로필/이름/주소 등 하위 입력창의 개별 취소 및 연결 이후 대기실 취소는 문맥을 구별해 보존한다.
 - [x] **CP-MPCANCEL-2 실제 복귀·재진입 검증(CP1480 완료).** 영어/한국어 각 세 차례 왕복·Campaign/Options·하위 취소·로컬 호스트 대기실 및 정상 종료를 확인했다. [실제 결과](docs/exe/cpp-multiplayer-cancel-1480-20261218.md).
 
-후속: [DN-MPCANCEL-01·02](LEFT_JOBS.dotnetpj.md#multiplayer-cancel-return), [EL-9-66·67](LEFT_JOBS.webpj.md#multiplayer-cancel-return). 기존 구현 완료 이력이나 대기실 포트 반납 항목과 별개의 새 제보다.
+후속: [DN-MPCANCEL-01·02](LEFT_JOBS.dotnetpj.md#multiplayer-cancel-return)(EL-9-66·67은 [E2796](LEFT_JOBS.webpj.md#multiplayer-cancel-return)에서 완료). 기존 구현 완료 이력이나 대기실 포트 반납 항목과 별개의 새 제보다.
 
 <a id="done"></a>
 

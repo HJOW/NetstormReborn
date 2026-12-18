@@ -4,6 +4,7 @@
 // 사용: const parser = new HtmlTextParser(createHtmlTextParserState(), createHtmlTextParserGlobals(), hooks); parser.parse('<h2>제목</h2>'); (2026-11-14 WB04-E460)
 
 import { repairManaPictureText } from '../assets/text-picture-resources.js';
+import { hasExtendedDisplayText } from '../core/display-text-input.js';
 
 // 원본 평문 순회가 태그와 마지막 LF 를 위해 남기는 논리 여유 BYTE 수다. 출력이 (용량 - 256) 을 넘으면 평문 처리를 멈춘다.
 const OUTPUT_RESERVE = 256;
@@ -165,7 +166,12 @@ export class HtmlTextParser {
             } else if (!state.inTag) {
                 if (state.shown) {
                     if ((state.textAllowed | 0) < 1 || state.output.length > capacity - OUTPUT_RESERVE) break;
-                    if (byte > 0x1f) {
+                    // cpppj HtmlTextParser 의 globals.extendedText 분기다: 유효한 표시 4BYTE(한글 등)는 제어 BYTE 네 개를 통째로 보존하고 하위 숫자를 공백/태그로 다시 해석하지 않는다.
+                    // 기본은 꺼짐(원문 fixture 와 웹 UTF16 본문은 불변)이며 표시 부호화한 Native 본문을 넘기는 호스트(Electron)만 켠다. (2026-12-18 WB04-E2796: LAN 선택·대기실의 한글 단추가 본문 글자로 새던 결함)
+                    if (byte === 0x1f && this.#globals.extendedText && hasExtendedDisplayText(source.slice(state.inputOffset, state.inputOffset + 4))) {
+                        this.#append(source.slice(state.inputOffset, state.inputOffset + 4), capacity);
+                        state.inputOffset += 3; state.afterHeading = 0;
+                    } else if (byte > 0x1f) {
                         this.#append(source[state.inputOffset], capacity);
                         if (state.afterHeading) state.afterHeading = byteAt(source, state.inputOffset) === ' ' ? 1 : 0;
                     }

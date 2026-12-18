@@ -8,6 +8,7 @@ import {
     htmlBackgroundName, htmlPictureText,
 } from '../www/ui/html-text-parser.js';
 import { StyleText, StyleTextState, styleTextField } from '../www/ui/style-text-fragments.js';
+import { displayTextCodec } from '../www/assets/display-text.js';
 
 // 원본 fixture 의 hex 열을 원문 BYTE 문자열로 바꾼다. 기대 변환 자체는 계산하지 않는다.
 const unhex = (value) => Buffer.from(value, 'hex').toString('latin1');
@@ -239,4 +240,14 @@ test('HTML 기본 변환: 위치 검사는 태그 효과 전/출력 추가 전�
     // 변환 시작은 지난 afterHeading 을 지우고 int32 용량 인자는 32비트로 감긴다.
     const heading = createHtmlTextParserState(); heading.afterHeading = 1; assert.equal(run('<p>', { state: heading }).output, '~*\n \n\n');
     assert.throws(() => run('<b>', { capacity: 2 ** 32 + 4 }), /물리 출력 버퍼 초과/); assert.equal(run('<b>', { capacity: 2 ** 32 + 6 }).output, '~N~B\n');
+});
+
+// cpppj 의 extendedText 분기(Electron 만 켠다): 표시 4BYTE(31 + 25진 숫자 셋)는 제어 BYTE 를 지우지 않고 통째로 보존하며 기본(웹)은 기존처럼 버린다. (2026-12-18 WB04-E2796)
+test('HTML 기본 변환: extendedText 를 켠 전역만 한글 표시 4BYTE 를 보존한다', () => {
+    const korean = Buffer.from(displayTextCodec.encode('취소')).toString('latin1');
+    assert.equal(run(`a${korean}b`).output, 'ab\n'); // 표시 4BYTE의 모든 BYTE는 0x1f 이하라 기본 규칙은 버린다.
+    const globals = createHtmlTextParserGlobals(); globals.extendedText = true;
+    assert.equal(run(`a${korean}b`, { globals }).output, `a${korean}b\n`);
+    // 숫자 BYTE 가 아닌 값이 섞인 불완전 시퀀스는 기본 규칙처럼 제어 BYTE 를 버린다.
+    assert.equal(run(`\x1f\x09z`, { globals }).output, 'z\n');
 });

@@ -103,6 +103,8 @@ const ASSET_FILES = Object.freeze([
     { path: 'd/Gifcloud.gif', bundle: 'menu', use: '메인 메뉴 구름 배경(setup.cfg CloudFileSpec, 512x512)' },
     { path: 'd/titleMenu.gif', bundle: 'menu', use: '메인 메뉴 타이틀 그림(backgroundGifSpec + titleMenu)' },
     { path: 'd/titleMenu2x.bmp', bundle: 'menu', use: '메인 메뉴1278×960 RGB 타이틀(원본 GIF 별도 보존)' },
+    // 11.01 최종 캠페인 엔딩이 쓰는 원본 승리 그림이다. 확인 입력 시점에 바로 있어야 해 메뉴 묶음에 둔다. (2026-12-18 WB04-E2797)
+    { path: 'd/victory.gif', bundle: 'menu', use: '11.01 최종 캠페인 엔딩 그림(원본 victory.gif 첫 프레임 640x480, 팔레트 GIFCLOUD)' },
     // 시작 title 그림 세 장(원문 4ab3e0)과 그 팔레트 두 개이다. 클릭하여 시작 뒤 3초씩 보인다. (2026-11-22 WB04-E1184)
     { path: 'd/title0.gif', bundle: 'menu', use: '시작 title 그림 첫째(원문 title0.gif, 640x480, 팔레트 TITLE00.COL)' },
     { path: 'd/title6.gif', bundle: 'menu', use: '시작 title 그림 둘째(원문 title6.gif, 640x480, 팔레트 TITLE06.COL)' },

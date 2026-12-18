@@ -123,3 +123,19 @@ test('현재 옵션 이름 getter는 번역된 Unnamed와 같은 표시 문자�
     const factory={show:(input)=>{context=input;return 42;}},extensions=new HostExtensions({'network.client':()=>({multiplayerWindow:()=>factory})}),app={_clientLocal:{},_campaignWorld:{},_clientGameplay:{world:{editor:0},player:{special:0}},_clientSubscriber:{handle:()=>handle},_clientFort:{current:()=> 'Current'},_gameData:{get:()=>'',set:()=>{}},_resources:{translate:(text)=>text==='Unnamed'?'무명':text},platform:{extensions}}; // UI 공장 경계만 관측하며 World/State 설치의 증빙으로 사용하지 않는다.
     const owner=new NetstormMultiplayerFortUi(app,()=>assert.fail('이름 표시에서 요청 금지'));try{assert.equal(owner.showOptions(),42);assert.equal(context.playerName(),context.translate('Unnamed'));assert.deepEqual(handle,before);}finally{owner.dispose();}assert.deepEqual(extensions.names(),['network.client']);
 });
+
+// 옵션 창의 최상위 Cancel은 창만 지우지 않고 LeaveBattle(2)→State3로 World를 반납해 메인 메뉴를 복원한다(EL-9-66).
+test('일반 Fort 옵션 Cancel은 다음 입력/Poll에서 메인 메뉴로 돌아가며 프로필·설정을 보존한다',async(t)=>{
+    const s=scene(t),app=s.app,local=app._clientLocal,state=local.state();
+    try {
+        app.platform.extensions.invoke('multiplayer.requestFort',()=>assert.fail('실제 일반 Fort 요청 미연결'),app,'FreshMP');assert.equal(s.poll(),true);assert.equal(state.phase[0],6);
+        acceptPlayerName(app,'CancelMe'); // 기본 이름의 모달을 실제 입력으로 먼저 확정한다.
+        const root=app._clientGump,token=[...root.createState().entries].find((id)=>id&&root.node(id) instanceof MultiplayerOptionsWindowNode),window=root.node(token),fort=app._gameData.get('lastMultiplayerFort'),name=Buffer.from(app._clientSubscriber.handle()).toString('latin1');
+        root.handle(token,0x0200002c,root.node(window.cancel).serial,0);assert.ok(app._campaignWorld,'선택 callback 안에서 World를 파괴하지 않는다');
+        app._runCampaignInputFrame();assert.equal(state.next[0],3);assert.ok(app._campaignWorld);
+        assert.equal(s.poll(),true);assert.equal(app._campaignWorld,null);assert.equal(state.phase[0],3);
+        // State3는 원문처럼 UI 마무리 State4를 이어 예약하므로 다음 Poll까지 소비한다.
+        if(state.next[0]===4)assert.equal(s.poll(),true);assert.equal(state.next[0],0);assert.equal(app._campaignDisplayActive(),false);
+        assert.equal(app._gameData.get('lastMultiplayerFort'),fort);assert.equal(Buffer.from(app._clientSubscriber.handle()).toString('latin1'),name);
+    } finally { await s.finish(); }
+});

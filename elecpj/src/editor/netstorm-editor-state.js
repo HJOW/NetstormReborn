@@ -176,6 +176,12 @@ export class NetstormEditorState {
         return finishNetstormLanBattleWorld(app, world);
     }
 
+    // 지금 게시한 World가 편집/미션/LAN 전투가 아닌 일반 Fort인지 읽는다(State6 설치 결과). (2026-12-18 WB04-E2796)
+    #generalFortWorld() {
+        const app = this.#live(), world = app._campaignWorld;
+        return Boolean(world && world === this.#active?.world && world !== this.#lanWorld && !app._clientGameplay.world.editor && !app._clientGuide?.current() && app._surfaceStorage.ownerMode.fort && !app._surfaceStorage.ownerMode.battle);
+    }
+
     // 준비한 같은 일반 World의 대기 모달과 선택된 일반 명령만 같은 입력 순서로 소비한다.
     lanWaitingInput() { const app = this.#live(), world = this.#lanWorld; return (this.#reconnectNotice || (world && app._campaignWorld === world && world.connecting)) ? this.#lanProgress.inputFrame(world?.inputMode() ?? 0, event => this.generalBattleCommand(event)) : false; }
     // 활성 게임 Kernel을 열지 않고 원래 Gump 정리/Idle 단계만 대기 창에 전달한다.
@@ -185,6 +191,11 @@ export class NetstormEditorState {
     generalBattleCommand(event) {
         const app = this.#live(), world = this.#lanWorld, code = (event.code & 0x03ffffff) >>> 0;
         const reconnect = code === STATE_RECONNECT || code === FORCE_SERVER_DEATH, noticeLeave = this.#reconnectNotice && code === 0x020000c5; // 복구 실패 안내는 cold/Fort에서도 원문 일반 Leave를 선택할 수 있다.
+        // 일반 Fort(State6)의 선택 창 Cancel이 예약한 LeaveBattle(2)은 전투/LAN World가 없어도 같은 일반 이탈 부모가 받아 next3만 예약한다. (2026-12-18 WB04-E2796)
+        if (code === 0x020000c5 && (event.y | 0) === 2 && this.#generalFortWorld()) return () => {
+            if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y) || (event.code & InputCode.release)) return;
+            leaveNetstormGeneralBattle(app, this.#context, 2, () => this.deleteSavedState()); app._displayDirty = true;
+        };
         if (this.#reconnectNotice && (code === 0x02000095 || code === 0x02000089)) return () => {
             if (event.code & InputCode.release) return;
             const target = code === 0x02000095 ? app._clientChatWindows.strings.get(event.y) : 'Blank';

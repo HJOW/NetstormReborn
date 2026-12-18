@@ -113,6 +113,8 @@ export class ClientLoginWindow {
             attachBase: (...args) => root.attachBase(...args), reference, read, addDepth: (...args) => root.tree().addDepth(...args) });
         this.#metadata = new HtmlWindowMetadata({ node, clearButtons: token => this.#window.clearButtons(token), addButton: (...args) => this.#window.addButton(...args),
             commands, storeText: value => strings.store(value), wallSeconds, idle: (...args) => root.lifetime().setIdle(...args), read, queue, repairInlineList: true });
+        // cpppj ClientMain 처럼 모든 UI 언어에서 유효한 표시 4BYTE(한글 등)를 HTML 변환이 지우지 않게 한다. (2026-12-18 WB04-E2796: LAN 선택·대기실의 한글 '취소' 단추가 본문 글자로 새던 결함)
+        app._clientHtml.text.extendedText = true;
         this.#factory = new HtmlWindowFactory(app._clientHtml.window, { create: (width, height) => this.#create(width, height), node,
             substitute: value => narrow(app._gameData.substitute(wide(value))), fallback: () => narrow(app._gameData.pathSpec('OkButton')),
             parse: (state, _token, value, capacity) => { const hooks = { condition: (parser, raw, closing) => applyHtmlCondition(parser, raw, closing, text => narrow(app._gameData.substitute(wide(text)))), picture: (_state, raw) => htmlPictureTextRepaired(raw), command: (_state, raw) => queueScriptCommand(raw, app._clientInputQueue, strings, commands) }; bindHtmlBackground(hooks, app._clientHtml.text); return new HtmlTextParser(state, app._clientHtml.text, hooks).parse(value, capacity); },

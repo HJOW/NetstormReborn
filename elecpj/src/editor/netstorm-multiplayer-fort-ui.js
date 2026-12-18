@@ -44,7 +44,9 @@ export class NetstormMultiplayerFortUi {
         if(value===ACTION.ChooseName)app._clientInputQueue.pushCommand(0x020000b9,0,0);
         else if(value===ACTION.ChooseServer)return app.platform.extensions.invoke('multiplayer.openInput',()=>missing('로컬 서버 입력'),app,true);
         else if(value===ACTION.Connect)app._clientInputQueue.pushCommand(0x020000c4,0,1);
-        else if(value===ACTION.Cancel)app._clientInputQueue.pushCommand(0x02000095,0,app._clientChatWindows.store('BLANK'));
+        // 최상위 Cancel은 창만 닫지 않고 원문 LeaveBattle(이유2/2)을 같은 큐에 예약해 다음 입력/State3가 World를 반납하고 메인 메뉴를 복원한다(cpppj CP1479).
+        // 선택 callback 안에서 World를 직접 파괴하지 않는다. (2026-12-18 WB04-E2796: 선택 창만 닫히고 메인 메뉴가 복원되지 않던 제보 수정)
+        else if(value===ACTION.Cancel){app._clientInputQueue.pushCommand(0x020000c5,2,2);this.#token=0;}
     }
     // 같은 현재 Client 옵션 창의 실제 라벨을 다시 부착한다. 닫힌 창을 새로 만들지 않는다.
     #refresh(){const app=this.#live();app.platform.extensions.invoke('network.client',()=>missing('현재 옵션 갱신'),app).multiplayerWindow().refresh(this.#token);app._displayDirty=true;}

@@ -49,6 +49,14 @@
       "use": "메인 메뉴1278×960 RGB 타이틀(원본 GIF 별도 보존)"
     },
     {
+      "path": "d/victory.gif",
+      "source": "assets/game-data/d/victory.gif",
+      "bundle": "menu",
+      "size": 149821,
+      "sha256": "711f18a08ca853383fe2cc900e85a9f63a0b9ffc25a3bfb5567e3aa388f33851",
+      "use": "11.01 최종 캠페인 엔딩 그림(원본 victory.gif 첫 프레임 640x480, 팔레트 GIFCLOUD)"
+    },
+    {
       "path": "d/title0.gif",
       "source": "assets/game-data/d/title0.gif",
       "bundle": "menu",
