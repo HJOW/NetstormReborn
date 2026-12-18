@@ -1,7 +1,7 @@
 import { readClientCrtClock } from '../../../webpj/www/core/client-crt-clock.js'; // Subscriber도 게임 밀리초와 독립된 실제 CRT 장치를 사용한다.
 // 제품 Client의 같은 파일/장기 자료로 일반 World를 만들고 외부 비동기 State7/8 부모에 연결한다.
 import { CampaignGameWorld } from '../../../webpj/www/core/campaign-game-world.js';
-import { runCampaignMissionStartingAsync } from '../../../webpj/www/core/campaign-client-services.js';
+import { runCampaignMissionStartingAsync, runCampaignCurrentStartingAsync } from '../../../webpj/www/core/campaign-client-services.js';
 import { refreshClientChatRankPrefix, initializeClientChatManager } from '../../../webpj/www/core/client-chat-runtime.js';
 import { installGeneralBattleRecoveryContext, generalBattleRecoveryContext, freezePreparedGeneralBattleSeed } from './general-battle-recovery-context.js'; // 같은 실제 전투 캡처/seed/오류 수명을 연결한다.
 import { endGeneralBattleModsForState } from './end-general-battle-mods.js'; // 이전 VM의 마지막 오류를 실제 lease 반납 앞에 보존한다.
@@ -70,12 +70,15 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
 export function runNetstormLanBattleStarting(app, context, files, savedState, request, network, preparePrefix, publish, createProgress, actions = {}) {
     const local = app._clientLocal; let world = null, progress = null; // 새 HUD의 같은 글자/버퍼를 앞단 정리 뒤에만 빌린다.
     const current = () => { if (app._clientLocal !== local || (world && app._campaignWorld !== world)) throw new Error('제품 일반 State7 대기 중 Client/World 교체'); if (world) void world.session().loaded; }; // 실제 다섯 블록의 추가 검사는 공통 비동기 부모가 수행한다.
-    return runCampaignMissionStartingAsync(app._campaignStateClient(), async () => {
+    // 1bh 직접 실행은 next 없이 이미 current7이므로 Run하고, 그 밖의 예약은 next7을 Poll한다. source는 메타 인계의 실제 전송 소유자다. (2026-12-18 WB04-E2801)
+    const state = context.local.state(), source = actions.source ?? {};
+    const starting = state.next[0] !== 7 && state.current[0] === 7 ? runCampaignCurrentStartingAsync : runCampaignMissionStartingAsync;
+    return starting(app._campaignStateClient(), async () => {
         const ending = endGeneralBattleModsForState(app); if (ending) { await ending; current(); } // 미실행 MOD 경로는 불필요한 양보 없이 기존 동기 접두를 유지한다.
-        preparePrefix(request, {}); current(); progress = createProgress(); world = createNetstormGeneralBattleWorld(app, context, files, savedState, request, network, progress, actions); publish(world);
+        preparePrefix(request, source); current(); progress = createProgress(); world = createNetstormGeneralBattleWorld(app, context, files, savedState, request, network, progress, actions); publish(world);
         // MOD 구성이 있으면 고정 seed·입장 정책을 같은 전투 전송에 묶는다. 없으면 기존 no-policy 경로 그대로 둔다. (2026-12-09 WB04-E1848)
         const battleContext = generalBattleRecoveryContext(world), modBattle = battleContext.modBattle, host = request.host ?? Boolean(request.starting.zonePending);
-        const wire = await network.createBattleTransport(host ? 'LanHost' : 'LanClient', world, modBattle ? { modAdmission: modBattle.policy() } : {}); current(); world.session().bindConnectionTransport(wire, world);
+        const wire = await network.createBattleTransport(host ? 'LanHost' : 'LanClient', world, { network: source.network ?? {}, meta: source.meta ?? null, ...(modBattle ? { modAdmission: modBattle.policy() } : {}) }); current(); world.session().bindConnectionTransport(wire, world);
         let preparing; try { preparing = world.prepareLocalConnectionForState(); }
         finally { if (world.session().hasCursorRuntimeForState()) bindNetstormWorldCursor(app, world, false); } // OS 대기/실패에서도 이미 만든 실제 커서는 같은 Renderer/Gump로 반납할 수 있어야 한다.
         await preparing; current();

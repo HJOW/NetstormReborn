@@ -96,6 +96,8 @@ export function createEditorExtensions(host) {
         'battle.prepareLanPrefix':(app,request,source)=>state(app).state.prepareLanBattlePrefix(request,source),
         // 메뉴 Poll과 같은 실제 비동기 State7/8 준비 API다. Ready 뒤 입력/HUD는 별도 완료 위치에서 공개한다.
         'battle.startLan':(app,request)=>state(app).state.startLanBattle(request),
+        'battle.startNative':(app,source)=>state(app).state.startNativeBattle(source),
+        'battle.currentSource':app=>state(app).state.currentNativeBattleSource(),
         // 공통 큐에서 꺼낸 거절만 같은 실제 메뉴/World 정리와 Html 안내로 표시한다.
         'battle.showRecoveryFailure':app=>state(app).state.showRecoveryFailure(),
         // 완료 때문에 새 Native owner를 만들지 않으며 같은 일반 Ready만 실제 입력/HUD에 공개한다.

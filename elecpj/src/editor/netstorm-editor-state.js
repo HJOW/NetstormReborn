@@ -121,15 +121,20 @@ export class NetstormEditorState {
     // 일반 LAN Fort 또는 같은 Client의 복구 요청에서 현재7 앞단만 실행한다. 후속 Session 설치/공통 State 확정은 전투 부모가 맡는다.
     prepareLanBattlePrefix(request,source={}) {
         const app=this.#live(),active=this.#active,context=this.#context,previousWorld=app._campaignWorld;
-        if(context.gameplay.world.editor||request.nativeState||source.meta)throw new Error('LAN State7 앞단의 실제 일반 Fort/비메타 요청 필요');
+        const meta=source.meta??null,metaWorld=Boolean(previousWorld&&!active&&context.storage.ownerMode.challenge); // 메타 장면 World는 편집 설치 없이 메타 owner가 게시한다.
+        if(context.gameplay.world.editor||(meta&&!request.nativeState))throw new Error('LAN State7 앞단의 실제 일반 Fort/비메타 요청 필요');
         if(request.reconnect){
             // 복구는 현재 자기 전투/일반 Fort 또는 cold의 World 부재를 정리한다. 다른 owner의 World는 빌리지 않는다.
             if(previousWorld&&previousWorld!==this.#lanWorld&&previousWorld!==active?.world)throw new Error('LAN 복구의 이전 World 소유자 불일치');
+        }else if(request.nativeState){
+            // 1ah/1bh 인계는 메타·일반 Fort World 또는 World 부재에서 온다(cpppj CleanupNativeStateWorld의 handoff).
+            if(previousWorld&&!metaWorld&&(!active||active.world!==previousWorld))throw new Error('Native 전투 State7의 이전 World 소유자 불일치');
         }else if(!active||active.world!==previousWorld||!active.world.session().loaded||!context.storage.ownerMode.fort)throw new Error('LAN State7 앞단의 실제 일반 Fort/비메타 요청 필요');
         return prepareGeneralBattleStartPrefix(context,request,source,{
             hasMission:()=>Boolean(app._clientGuide?.current()),loading:()=>{app._displayDirty=true;},
             cleanupWorld:(reason)=>{
-                if(app._campaignWorld?.session().connectionCallbackActive())throw new Error('패킷 콜백 실행 중 LAN State7 정리 금지');assertClientConnectionIdle(context.connections);
+                if(app._campaignWorld?.session().connectionCallbackActive())throw new Error('패킷 콜백 실행 중 LAN State7 정리 금지');
+                if(!request.nativeState)assertClientConnectionIdle(context.connections); // 1bh 인계는 원문처럼 수신 callback 안에서 메타를 정리한다.
                 this.#multiplayer.close();
                 if(previousWorld&&previousWorld===this.#lanWorld)return this.#cleanupLanWorld(reason);
                 if(active&&active.world===previousWorld){active.islandUi?.close();active.scenarioUi?.dispose();active.install.dispose();}
@@ -161,11 +166,17 @@ export class NetstormEditorState {
     }
 
     // 실제 예약한 일반 next7을 준비한다. 메뉴 Poll과 직접 호출은 같은 비동기 부모와 재진입 관문을 사용한다.
-    startLanBattle(request){
+    startLanBattle(request,source){
         const app=this.#live();if(this.#lanStarting||this.#polling)throw new Error('제품 일반 State7 준비 재진입');
         const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('제품 일반 시작의 현재 네트워크 Client 미연결');},app);
-        const pending=runNetstormLanBattleStarting(app,this.#context,this.#files,this.#savedState,request,network,(value,source)=>this.prepareLanBattlePrefix(value,source),world=>{this.#lanWorld=world;},()=>{this.#lanProgress?.dispose();return this.#lanProgress=new ClientLoginWindow(app);},{abortBattle:()=>this.abortLanBattle()});this.#lanStarting=pending;
+        const pending=runNetstormLanBattleStarting(app,this.#context,this.#files,this.#savedState,request,network,(value,source)=>this.prepareLanBattlePrefix(value,source),world=>{this.#lanWorld=world;},()=>{this.#lanProgress?.dispose();return this.#lanProgress=new ClientLoginWindow(app);},{source,abortBattle:()=>this.abortLanBattle()});this.#lanStarting=pending;
         pending.then(()=>{if(this.#lanStarting===pending)this.#lanStarting=null;},()=>{if(this.#lanStarting===pending)this.#lanStarting=null;});return pending;
+    }
+
+    // 1ah/1bh가 선택한 실제 Source로 같은 State7 부모를 시작한다(cpppj LoadNativeBattleWorldBody). 대기실 요청/경로/MOD는 없다. (2026-12-18 WB04-E2801)
+    startNativeBattle(source){
+        const request={nativeState:true,textAddress:true,handle:'',storedZone:false,zoneToken:0,zone:new Uint8Array(0),routes:null,consumed:false};
+        return this.startLanBattle(request,source);
     }
 
     // 자신이 게시한 실제 일반 World의 Ready만 소비한다. 다른 미션/편집 World는 기존 완료 부모에 남긴다.
@@ -534,6 +545,10 @@ export class NetstormEditorState {
             this.#polling = true;
             try { const pending = app._campaignWorld.session().pollLocalConnectionStateAsync(); return pending?.then ? pending.finally(() => { this.#polling = false; }) : (this.#polling = false, pending); }
             catch (error) { this.#polling = false; throw error; }
+        }
+        if (next === 7) { // 1ah가 예약한 같은 next7은 현재 World 종류와 관계없이 같은 State7 부모가 처리한다(cpppj PollEditorState의 metaBattle).
+            const network = app.platform.extensions.invoke('network.client', () => null, app);
+            if (network?.pendingNativeBattle?.()) return app._campaignWorld?.session().connectionCallbackActive() ? false : network.startPendingNativeBattle();
         }
         if (next === 3 && this.#lanWorld && this.#lanWorld === app._campaignWorld) this.#mainMenuPending = true; // 실제 연결 만료가 예약한 메뉴 복귀도 같은 Native 정리 부모가 소비한다.
         if (next === 7 && this.#active?.world === app._campaignWorld && (this.#active.guideRequest || app._clientGuide?.current()?.runtime.mode64 === 1)) {

@@ -161,3 +161,8 @@ export function runCampaignMissionStarting(client, body, connect, effects = {}) 
 export function runCampaignMissionStartingAsync(client, body, connect, assertCurrent, effects = {}) {
     return makeCampaignMissionStartingState(client, body, connect, effects).pollStartingAsync(body, assertCurrent);
 }
+
+// 수신자가 이미 current7을 쓴 직접 실행(1bh)은 next를 다시 복사하지 않고 같은 비동기 몸체를 Run한다. (2026-12-18 WB04-E2801: Electron 전투 시작 인계)
+export function runCampaignCurrentStartingAsync(client, body, connect, assertCurrent, effects = {}) {
+    return makeCampaignMissionStartingState(client, body, connect, effects).runStartingAsync(body, assertCurrent);
+}

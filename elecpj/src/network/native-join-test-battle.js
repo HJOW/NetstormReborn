@@ -44,12 +44,13 @@ export function joinNativeTestBattle(client,selectSource,{allocationBytes=curren
     return receiveClientBattleStartPeer(client,packet,selectSource);
 }
 
-// CPP UberGump::DispatchNativeBattleStart의 제품 인계점이다. direct Run의 실제 Native State 부모와 LoadNativeBattleWorldBody는 EL-9d/c4c에서 연결한다.
-// 여기서는 고정 Source 정체성만 검증하고 실제 World 생성을 합성하지 않는다. (2026-12-09 WB04-E1856)
-export function dispatchProductNativeBattleStart(source, direct) {
+// CPP UberGump::DispatchNativeBattleStart의 제품 인계점이다. 고정 Source 정체성을 검증하고 실제 State 부모(parent)에 넘긴다.
+// 부모가 없으면 World 생성을 합성하지 않고 실패한다. (2026-12-09 WB04-E1856, 2026-12-18 WB04-E2801 State 부모 연결)
+export function dispatchProductNativeBattleStart(source, direct, parent) {
     if (!source || typeof source !== 'object' || !source.network || !source.device) throw new TypeError('Native 전투 Source 계약 위반');
     if (direct !== true && direct !== false) throw new TypeError('Native 전투 직접 실행 구분 위반');
-    throw new Error('Native 전투의 실제 State 부모 미연결(EL-9d)');
+    if (typeof parent !== 'function') throw new Error('Native 전투의 실제 State 부모 미연결(EL-9d)');
+    return parent(source, direct);
 }
 
 // 일반 입력 부모가 Guide/Gump 우선 전달 뒤 호출한다. release는 저장/이름/Source를 전혀 선택하지 않는다.

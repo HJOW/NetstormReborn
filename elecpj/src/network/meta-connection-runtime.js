@@ -1,5 +1,6 @@
 // CPP MetaConnectionRuntime의 World 없는 TCP10/11·UDP12 owner와 Root 접속/로그인을 연결한다.
 import {installClientPacketDefaults} from '../../../webpj/www/core/client-campaign-transport.js';
+import {installClientStateBattleStartReceivers} from './client-state-battle-start.js';
 import {currentAllocationBytes} from '../../../webpj/www/core/current-allocation-bytes.js';
 import {coreTechnologyWeight} from '../../../webpj/www/core/raw-player-notification.js';
 import {LocalTcpTransport} from './local-tcp-transport.js';
@@ -53,6 +54,7 @@ export class MetaConnectionRuntime {
         this.#tcp=new LocalTcpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals());this.#udp=new LocalUdpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals(),this.#tcp.dispatch.registrations);installClientPacketDefaults(client,this.#tcp.dispatch);installClientRootReplyReceiver(client,host,this.#tcp.dispatch);installClientMetaGeometryReceiver(client,this.#tcp.dispatch);installClientMetaParticipantObserver(client,this.#tcp.dispatch);installClientMetaParticipantAddReceiver(client,this.#tcp.dispatch);installClientMetaBattleAddReceiver(client,this.#tcp.dispatch);installClientMetaBattleRemoveReceiver(client,this.#tcp.dispatch);installClientMetaParticipantNameReceiver(client,this.#tcp.dispatch);installClientMetaPeerAddressReceiver(client,this.#tcp.dispatch);installClientMetaBattleOptionsReceiver(client,this.#tcp.dispatch);installClientMetaGameLoginReceiver(client,this.#tcp.dispatch);installClientMetaBattleDescriptionReceiver(client,this.#tcp.dispatch);installClientMetaSailErrorReceiver(client,this.#tcp.dispatch);installClientMetaParticipantMoveReceiver(client,this.#tcp.dispatch);installClientMetaParticipantRemoveReceiver(client,this.#tcp.dispatch);installClientLocalServerDiscovery(client,this.#tcp.dispatch);
         for(const [type,length] of [[0x16,0xffff],[0x1c,0xffff],[0x1f,12],[0x1e,14]]){this.#tcp.dispatch.version(type,1,0);this.#tcp.dispatch.requireLength(type,length);} // 공통 실제 observer/NULL receiver를 보존하고 메타의 길이/버전만 확정한다.
         installClientChallengeReplyReceiver(client,this.#tcp.dispatch);
+        installClientStateBattleStartReceivers(client,this.#tcp.dispatch); // 1ah/1bh 전투 시작은 메타 연결에서도 받는다(2026-12-18 E2801).
     }
     // 최종 반납 이후 새 OS 요청/송수신을 실행하지 않는다.
     #live() { if(this.#disposed)throw new Error('메타 최종 owner 반납 뒤 호출'); }

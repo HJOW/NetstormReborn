@@ -70,6 +70,7 @@ import {generalBattleRecoveryContext} from './general-battle-recovery-context.js
 // 사용: 자산 준비 뒤 new NetstormNetworkClient(app,host). 소켓은 ensureMeta(ui)에서만 연다.
 export class NetstormNetworkClient {
     #app;#host;#open;#context;#client;#record;#names=new RawFileName(); // 같은 앱 세대/실제 장기 물리와 원문 파일명 고리다.
+    #pendingNativeBattle=null;#nativeBattle=null; // 1ah의 다음 Poll 예약과 진행 중인 Native State7 부모다.
     #runtime=null;#ui=null;#channel=null;#opening=null;#closing=null;#disposed=false; // 실제 비동기 생성과 최종 반납을 같은 수명에 보유한다.
     #devicesShutdown=false; // 실제 Native 장치는 menu/World 반납 앞에서 한 번만 최종 종료한다.
     #state=null;#activating=null; // 명시 메타 UI가 준비한 실제 상태 어댑터이며 자동 LAN 진입은 하지 않는다.
@@ -94,7 +95,7 @@ export class NetstormNetworkClient {
         this.#context={connections,ns,clock,random,players,gameplay,storage,data,badges,local:app._clientLocal,core:app._clientCoreData,activity:app._clientConnectionActivity,chat:app._clientChatWindows,subscriber:app._clientSubscriber,challenge:app._clientChallenge};this.#record=new ClientPacketRecord(clock.time(),host.packetRecord);const delay=connections.packetDelays();delay.wall=()=>clock.time().wall;delay.random=()=>random.crt.next();
         const context=this.#context,borrow=(value)=>{this.#live();return value;},surface={get ownerMode(){return storage.ownerMode;},get types(){return storage.types;},get chunks(){return storage.chunks;},get links(){return storage.links;},islands:{get records(){return storage.islands;}},gameAux:()=>storage.gameAux,checking:()=>storage.checking(),assertDisplay:(...args)=>storage.assertDisplay(...args),usesNativeTransmissionDevices:()=>storage.usesNativeTransmissionDevices()}; // 실제 자식/TYPE·현재 지도와 CPP islands.records 형태의 같은 섬 BYTE 표를 복사 없이 빌린다. Native guard는 같은 저장소 판정을 그대로 읽는다. (2026-12-09 WB04-E1840)
         // frameNumber는 실제 같은 Client 시계의 현재 DWORD이고 Native 활동 안내도 같은 실제 메뉴/경고 owner에서 제거한다.
-        this.#client={...app._campaignChatClient(),edition:'patch1078',playerRecords:()=>borrow(players),connectionGlobals:()=>borrow(connections),localStateGlobals:()=>borrow(context.local),challengeGlobals:()=>borrow(context.challenge),connectionActivityGlobals:()=>borrow(context.activity),chatWindowGlobals:()=>borrow(context.chat),coreDataGlobals:()=>borrow(context.core),fortBadges:()=>borrow(context.badges),readOnlyForts:()=>{this.#live();return this.#readOnlyForts;},notifyFortTemplate:(slot)=>this.notifyFortTemplate(slot),saveFortSnapshot:(slot,battle)=>this.saveFortSnapshot(slot,battle),saveCurrentFort:(onlyIfPresent)=>this.saveCurrentFort(onlyIfPresent),setCurrentFortName:(name)=>this.setCurrentFortName(name),selectConfiguredNewFort:()=>this.selectConfiguredNewFort(),remoteFortPath:(owner)=>this.remoteFortPath(owner),gameplayGlobals:()=>borrow(gameplay),nsInfoGlobals:()=>borrow(ns),randomGlobals:()=>borrow(random),changeFortPalette:()=>{this.#live();return app._changeClientFortPalette(data.pathSpec('chalPal'));},currentSubscriber:()=>borrow(context.subscriber).mySubscriber().value>>>0,currentLanguage:()=>originalLanguageNumber(borrow(data).language??app.options.language),packetDelays:()=>borrow(connections).packetDelays(),executionLedger:()=>borrow(connections).executionLedger(),packetRecordOwner:()=>borrow(this.#record),wallSeconds:()=>borrow(clock).wallSeconds(),frameNumber:()=>borrow(clock).time().number>>>0,surfaceStorage:()=>borrow(surface),createFortSaveVirtual:()=>this.createFortSaveVirtual(),createFortSnapshotStreams:()=>this.createFortSnapshotStreams(),getFortTemplateState:(slot)=>this.getFortTemplateState(slot),createFortContentCursor:(parent)=>this.createFortContentCursor(parent),createFortChunkCursor:(area)=>this.createFortChunkCursor(area),saveFortTypeNames:(slot)=>this.saveFortTypeNames(slot),saveFortDeck:(slot,restrictions)=>this.saveFortDeck(slot,restrictions),saveFortTechnology:(slot)=>this.saveFortTechnology(slot),refreshFortCore:()=>this.refreshFortCore(),saveFortCoreData:(slot)=>this.saveFortCoreData(slot),saveFortObjects:(slot)=>this.saveFortObjects(slot),saveFortTerritory:(slot)=>this.saveFortTerritory(slot),saveFortMoney:(slot)=>this.saveFortMoney(slot),saveFortMission:(slot)=>this.saveFortMission(slot),saveFortBadges:(slot)=>this.saveFortBadges(slot),createFortMissionSaveHooks:()=>this.createFortMissionSaveHooks(),createFortProductionDeck:(restrictions)=>this.createFortProductionDeck(restrictions),prepareFortDescend:(territory,snapshot)=>this.prepareFortDescend(territory,snapshot),prepareFortDescendSnapshot:(territory)=>this.prepareFortDescendSnapshot(territory),configuration:()=>borrow(data),gameDirectory:()=>'',files:()=>({fileNameOwner:()=>this.#names}),menu:()=>({showMultiplayerOptions:(context)=>this.multiplayerWindow().show(context),refreshMultiplayerOptions:(token)=>this.multiplayerWindow().refresh(token),removeNativePacketMessage:(kind,player,value)=>this.removeNativePacketMessage(kind,player,value),refreshNativePacketInfo:()=>this.refreshNativePacketInfo(),recreateNativePacketHud:()=>this.recreateNativePacketHud(),showNativePacketTell:(section)=>{this.#live();return app._openTell(section);},receiveNativePacketChat:(packet)=>{this.#live();return app._receiveCampaignChat(packet);},dispatchNativeBattleStart:(source,direct)=>{this.#live();return dispatchProductNativeBattleStart(source,direct);},runNativePacketState:()=>{this.#live();if(typeof this.#ui?.processState!=='function')throw new Error('현재 메타 State Run UI 미연결');return this.#ui.processState();}}),clearMetaZoneRecords:()=>clearMetaZoneRecords(context.local.metaZones(),{clearMarker:(index)=>clearMetaZoneMarker(context.local.metaZones().records,index,{destroy:(sid,flags)=>{this.#live();if(typeof this.#ui?.destroyMarker!=='function')throw new Error('현재 메타 마커의 실제 삭제 장치 미연결');this.#ui.destroyMarker(sid,flags);}})})};
+        this.#client={...app._campaignChatClient(),edition:'patch1078',playerRecords:()=>borrow(players),connectionGlobals:()=>borrow(connections),localStateGlobals:()=>borrow(context.local),challengeGlobals:()=>borrow(context.challenge),connectionActivityGlobals:()=>borrow(context.activity),chatWindowGlobals:()=>borrow(context.chat),coreDataGlobals:()=>borrow(context.core),fortBadges:()=>borrow(context.badges),readOnlyForts:()=>{this.#live();return this.#readOnlyForts;},notifyFortTemplate:(slot)=>this.notifyFortTemplate(slot),saveFortSnapshot:(slot,battle)=>this.saveFortSnapshot(slot,battle),saveCurrentFort:(onlyIfPresent)=>this.saveCurrentFort(onlyIfPresent),setCurrentFortName:(name)=>this.setCurrentFortName(name),selectConfiguredNewFort:()=>this.selectConfiguredNewFort(),remoteFortPath:(owner)=>this.remoteFortPath(owner),gameplayGlobals:()=>borrow(gameplay),nsInfoGlobals:()=>borrow(ns),randomGlobals:()=>borrow(random),changeFortPalette:()=>{this.#live();return app._changeClientFortPalette(data.pathSpec('chalPal'));},currentSubscriber:()=>borrow(context.subscriber).mySubscriber().value>>>0,currentLanguage:()=>originalLanguageNumber(borrow(data).language??app.options.language),packetDelays:()=>borrow(connections).packetDelays(),executionLedger:()=>borrow(connections).executionLedger(),packetRecordOwner:()=>borrow(this.#record),wallSeconds:()=>borrow(clock).wallSeconds(),frameNumber:()=>borrow(clock).time().number>>>0,surfaceStorage:()=>borrow(surface),createFortSaveVirtual:()=>this.createFortSaveVirtual(),createFortSnapshotStreams:()=>this.createFortSnapshotStreams(),getFortTemplateState:(slot)=>this.getFortTemplateState(slot),createFortContentCursor:(parent)=>this.createFortContentCursor(parent),createFortChunkCursor:(area)=>this.createFortChunkCursor(area),saveFortTypeNames:(slot)=>this.saveFortTypeNames(slot),saveFortDeck:(slot,restrictions)=>this.saveFortDeck(slot,restrictions),saveFortTechnology:(slot)=>this.saveFortTechnology(slot),refreshFortCore:()=>this.refreshFortCore(),saveFortCoreData:(slot)=>this.saveFortCoreData(slot),saveFortObjects:(slot)=>this.saveFortObjects(slot),saveFortTerritory:(slot)=>this.saveFortTerritory(slot),saveFortMoney:(slot)=>this.saveFortMoney(slot),saveFortMission:(slot)=>this.saveFortMission(slot),saveFortBadges:(slot)=>this.saveFortBadges(slot),createFortMissionSaveHooks:()=>this.createFortMissionSaveHooks(),createFortProductionDeck:(restrictions)=>this.createFortProductionDeck(restrictions),prepareFortDescend:(territory,snapshot)=>this.prepareFortDescend(territory,snapshot),prepareFortDescendSnapshot:(territory)=>this.prepareFortDescendSnapshot(territory),configuration:()=>borrow(data),gameDirectory:()=>'',files:()=>({fileNameOwner:()=>this.#names}),menu:()=>({showMultiplayerOptions:(context)=>this.multiplayerWindow().show(context),refreshMultiplayerOptions:(token)=>this.multiplayerWindow().refresh(token),removeNativePacketMessage:(kind,player,value)=>this.removeNativePacketMessage(kind,player,value),refreshNativePacketInfo:()=>this.refreshNativePacketInfo(),recreateNativePacketHud:()=>this.recreateNativePacketHud(),showNativePacketTell:(section)=>{this.#live();return app._openTell(section);},receiveNativePacketChat:(packet)=>{this.#live();return app._receiveCampaignChat(packet);},dispatchNativeBattleStart:(source,direct)=>this.dispatchNativeBattleStart(source,direct),currentNativeBattleSource:()=>this.#currentNativeBattleSource(),runNativePacketState:()=>{this.#live();if(typeof this.#ui?.processState!=='function')throw new Error('현재 메타 State Run UI 미연결');return this.#ui.processState();}}),clearMetaZoneRecords:()=>clearMetaZoneRecords(context.local.metaZones(),{clearMarker:(index)=>clearMetaZoneMarker(context.local.metaZones().records,index,{destroy:(sid,flags)=>{this.#live();if(typeof this.#ui?.destroyMarker!=='function')throw new Error('현재 메타 마커의 실제 삭제 장치 미연결');this.#ui.destroyMarker(sid,flags);}})})};
         // 현재 논리 화면 크기를 매 수신 시 같은 Client 수명에서 읽는다.
         this.#client.screenWidth=()=>{this.#live();return app._layout.logicalWidth;};this.#client.screenHeight=()=>{this.#live();return app._layout.logicalHeight;};
         // 같은 장기 Client의 실제 카메라 보정과 객체 투영만 노출한다.
@@ -375,7 +376,7 @@ export class NetstormNetworkClient {
         const pending=(async()=>{const runtime=await this.ensureMeta(ui);this.#live();const parent=this.#ui.parentState;
             // State19는 편집 장기 문맥의 실제 준비 부모를 선택하고 그 밖의 값은 제공된 부모에 넘긴다(E2768).
             this.#ui.parentState=selected=>{if(selected===19)return this.#installMetaState();if(typeof parent!=='function')throw new Error('자연 메타 상태의 실제 부모 미연결:parentState');return parent(selected);};
-            const state=new NetstormNetworkState(this.#client,runtime,()=>this.#live(),this.#ui);this.#state=state;this.#ui.request=(value)=>state.request(value);this.#ui.processState=()=>state.run();this.#ui.pendingState=()=>state.pending();return state;})();this.#activating=pending;
+            const state=new NetstormNetworkState(this.#client,runtime,()=>this.#live(),this.#ui);this.#state=state;this.#ui.request=(value)=>state.request(value);this.#ui.processState=()=>state.run();this.#ui.pendingState=()=>this.#nativeBattle??state.pending();return state;})();this.#activating=pending;
         pending.then(()=>{if(this.#activating===pending)this.#activating=null;},()=>{if(this.#activating===pending)this.#activating=null;});return pending;
     }
     // cpppj UberMeta의 ResetCamera(004340d0): 현재 참가자 TYPE과 카메라 목표 한계로 메타 홈 위치를 옮긴다.
@@ -389,6 +390,35 @@ export class NetstormNetworkClient {
     #installMetaState() {
         this.#live();const app=this.#app;
         return app.platform.extensions.invoke('multiplayer.installMetaState',()=>{throw new Error('State19의 실제 편집 장기 문맥 미연결');},app,this,value=>this.#state.request(value));
+    }
+    // 현재 메뉴의 Source 선택은 편집 State 부모의 같은 규칙을 빌린다. (2026-12-18 WB04-E2801)
+    #currentNativeBattleSource() {
+        this.#live();return this.#app.platform.extensions.invoke('battle.currentSource',()=>{throw new Error('현재 Native 전투 Source 선택 장치 미연결');},this.#app);
+    }
+    // 1ah(next7 예약)는 다음 Poll까지 Source와 Zone token을 보관하고, 1bh(current7)는 즉시 State 부모를 실행한다.
+    dispatchNativeBattleStart(source,direct) {
+        this.#live();
+        return dispatchProductNativeBattleStart(source,direct,(selected,immediate)=>{
+            if(immediate)return this.#runNativeBattle(selected);
+            this.#pendingNativeBattle={source:selected,zone:this.#context.local.state().next[32]>>>0};
+        });
+    }
+    // 예약 뒤 같은 next7/Zone token이 남아 있을 때만 다음 Poll이 소비한다. token은 재사용하지 않으므로 옛 예약은 적용되지 않는다.
+    pendingNativeBattle() {
+        this.#live();const pending=this.#pendingNativeBattle,next=this.#context.local.state().next;
+        return pending&&next[0]===7&&(next[32]>>>0)===pending.zone?pending:null;
+    }
+    // 소비한 Source를 먼저 비워 동기 재진입의 새 예약을 덮지 않는다.
+    startPendingNativeBattle() {
+        const pending=this.pendingNativeBattle();if(!pending)throw new Error('예약한 Native 전투 next7 없음');
+        this.#pendingNativeBattle=null;return this.#runNativeBattle(pending.source);
+    }
+    // 같은 Source의 State7 부모를 시작하고 수신 FIFO가 그 완료를 기다릴 수 있게 보관한다. 실패는 caller와 pumpAsync가 받는다.
+    #runNativeBattle(source) {
+        if(this.#nativeBattle)throw new Error('Native 전투 State 부모 재진입');
+        const pending=this.#app.platform.extensions.invoke('battle.startNative',()=>{throw new Error('Native 전투의 실제 State 부모 미연결(EL-9d)');},this.#app,source);
+        if(!pending?.then)return pending;
+        this.#nativeBattle=pending;const clear=()=>{if(this.#nativeBattle===pending)this.#nativeBattle=null;};pending.then(clear,clear);return pending;
     }
     // 플랫폼 slot2/slot4가 같은 실제 Client의 활성 상태만 조회한다.
     // 제품에서는 State 전투의 Descend/View Meta가 next19~38을 예약한 첫 프레임에 실제 UI 장치로 상태 분배기를 만든다(E2769).
@@ -405,10 +435,10 @@ export class NetstormNetworkClient {
         const serials=new WeakMap();let nextSerial=1;
         const serialOf=dialog=>{if(!dialog)return 0;if(!serials.has(dialog))serials.set(dialog,nextSerial++);return serials.get(dialog);};
         return {
-            request:early,processState:early,pendingState:()=>null,
+            request:early,processState:early,pendingState:()=>this.#nativeBattle,
             progress:text=>app._showMissionLoading(text,app._clientGump.mapView()),
             // 1ah/1bh 전투 인계와 서버 41h Chat은 메뉴와 같은 현재 Client 장치를 쓴다(cpppj EnsureMetaConnectionSource).
-            battleState:(source,direct)=>dispatchProductNativeBattleStart(source,direct),chatReceive:packet=>app._receiveCampaignChat(packet),refreshInfo:()=>refreshClientNsInfo(app),
+            battleState:(source,direct)=>this.dispatchNativeBattleStart(source,direct),chatReceive:packet=>app._receiveCampaignChat(packet),refreshInfo:()=>refreshClientNsInfo(app),
             // 32 대기는 31이 연 창이 그대로인지 비교하므로 창마다 고유 번호를 돌려준다(cpppj GumpSerial).
             tell:section=>{app._openTell(section);return serialOf(app._mainMenu?.dialog);},
             metaModalSerial:()=>{const dialog=app._mainMenu?.dialog;return dialog?serialOf(dialog):undefined;},

@@ -82,7 +82,7 @@ test('제품 JoinTestBattle 허용 이름은 NoWorld에서 실제 저장·phase2
     } finally { s.finish(); }
 });
 
-test('제품 Native 전투 UI 부모는 고정 Source 정체성을 검증하고 실제 State 부모 인계만 남긴다', (t) => {
+test('제품 Native 전투 UI 부모는 고정 Source를 검증하고 1ah 예약은 같은 next7/Zone에서만 유효하다', (t) => {
     const s = multiplayerFortScene(t), { app } = s;
     try {
         const menu = app.platform.extensions.invoke('network.client', () => assert.fail('실제 자연 Client 미연결'), app).client().menu();
@@ -90,8 +90,13 @@ test('제품 Native 전투 UI 부모는 고정 Source 정체성을 검증하고 
         assert.throws(() => menu.dispatchNativeBattleStart(null, true), /Source 계약/);
         assert.throws(() => menu.dispatchNativeBattleStart({}, true), /Source 계약/);
         assert.throws(() => menu.dispatchNativeBattleStart({ network: {}, device: {} }, 1), /직접 실행 구분/);
-        assert.throws(() => menu.dispatchNativeBattleStart({ network: {}, device: {} }, true), /실제 State 부모 미연결/);
-        assert.throws(() => menu.dispatchNativeBattleStart({ network: {}, device: {} }, false), /실제 State 부모 미연결/);
+        const network = app.platform.extensions.invoke('network.client', () => assert.fail('실제 자연 Client 미연결'), app), next = app._clientLocal.state().next;
+        next[0] = 7; next[32] = 41;
+        menu.dispatchNativeBattleStart({ network: {}, device: {} }, false);
+        assert.ok(network.pendingNativeBattle());
+        next[32] = 42; assert.equal(network.pendingNativeBattle(), null); // 다른 Zone token의 next7에는 옛 Source를 쓰지 않는다.
+        next[32] = 41; next[0] = 3; assert.equal(network.pendingNativeBattle(), null);
+        next[0] = 0; next[32] = 0;
     } finally { s.finish(); }
 });
 
@@ -134,7 +139,7 @@ async function soloBattleWorld(t, holder) {
     return s;
 }
 
-test('제품 JoinTestBattle 허용 이름은 실제 TCP Source를 선택하고 UI State 부모 인계에서 멈춘다', { timeout: 120000 }, async (t) => {
+test('제품 JoinTestBattle 허용 이름은 실제 TCP Source를 선택하고 current7 없는 직접 인계를 거부한다', { timeout: 120000 }, async (t) => {
     const holder = []; t.after(async () => { await Promise.allSettled(holder.map((s) => s.finish())); });
     const s = await soloBattleWorld(t, holder), { app } = s;
     const wire = app._campaignWorld.session().sharedConnectionTransport();
@@ -143,9 +148,10 @@ test('제품 JoinTestBattle 허용 이름은 실제 TCP Source를 선택하고 U
     const editorState = new NetstormEditorState(app, s.files, s.host.savedState);
     const source = editorState.currentNativeBattleSource();
     assert.equal(source.device, wire); assert.ok(source.network.tcp);
-    // 실물 Source를 UI 부모에 인계하면 고정 정체성 검증을 통과하고 실제 State 부모 인계만 남긴다.
-    const menu = app.platform.extensions.invoke('network.client', () => assert.fail('실제 자연 Client 미연결'), app).client().menu();
-    assert.throws(() => menu.dispatchNativeBattleStart(source, true), /실제 State 부모 미연결/);
+    // 1bh 직접 실행은 current7이 아니면 State7 몸체를 시작하지 않고 거부하며 현재 전투 World를 그대로 둔다.
+    const menu = app.platform.extensions.invoke('network.client', () => assert.fail('실제 자연 Client 미연결'), app).client().menu(), world = app._campaignWorld;
+    await assert.rejects(async () => menu.dispatchNativeBattleStart(source, true), /State7|current7|next7/);
+    assert.equal(app._campaignWorld, world);
 });
 
 test('메타 장면의 Native 전투 Source는 현재 Meta Runtime의 SharedNetwork를 선택한다(EL-9-18)', (t) => {

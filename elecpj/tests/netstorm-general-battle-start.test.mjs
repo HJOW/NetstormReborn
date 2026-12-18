@@ -409,3 +409,20 @@ test('Native Gameplay26F는 실제 제품의 현재 Runtime과 Fort 복귀 뒤 �
     try { assert.throws(() => fixed.invoke(0, null, Uint8Array.of(1, 0xfd, 4, 0)), RangeError); assert.equal(forwarded, 1); assert.equal(game.runtimeCallActive(current), false); } finally { current.receiveFixedGameplayPacket = receive; }
     await s.finish();
 });
+
+test('1ah가 예약한 next7은 대기실 요청 없이 같은 State7/8 부모로 host 전투를 준비한다', async t => {
+    // 실제 대기실이 만든 Zone 바이트를 보관한 뒤 대기실은 닫고, 1ah 수신이 쓰는 같은 next7/Zone/주소만 직접 쓴다(2026-12-18 E2801).
+    const s = await scene(t), app = s.app, local = app._clientLocal, state = local.state(), before = app._campaignWorld;
+    const zone = local.zonePackets().acquire(state.next[32]).slice();
+    s.network.closeLobby(); assert.equal(local.zonePackets().size, 0); assert.equal(state.next[0], 0);
+    state.next[0] = 7; state.next[31] = s.gamePort; state.next[32] = local.zonePackets().adopt(zone); local.zonePending().value = 1;
+    new Uint8Array(state.next.buffer, state.next.byteOffset, state.next.byteLength).set([122, 108, 111, 99, 97, 108, 44, 42, 0], 0x54);
+    s.network.client().menu().dispatchNativeBattleStart({ network: {}, meta: null, device: {} }, false);
+    assert.ok(s.network.pendingNativeBattle());
+    await s.poll();
+    assert.equal(s.network.pendingNativeBattle(), null);
+    assert.notEqual(app._campaignWorld, before); assert.equal(state.phase[0], 8); assert.equal(state.old[0], 7); assert.equal(state.next[0], 9); assert.equal(state.current[0], 0);
+    assert.equal(local.zonePackets().size, 0); assert.equal(app._campaignWorld.connecting, true);
+    assert.equal(app._campaignWorld.session().sharedConnectionTransport().role, 'LanHost');
+    await s.finish(); assert.equal(app._surfaceStorage.borrowed, false); assert.equal(app._clientGameplay.borrowed(), false);
+});
