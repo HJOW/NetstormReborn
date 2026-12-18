@@ -54,7 +54,7 @@
 | **DN-V1** 정기 전체 회귀(자율) | 5절 [정기 단일 기준](#regression-next)(DN-REG-1·2 재발 감시 포함) | 4단위마다 Git Bash 백그라운드로 5절 명령(`--logger trx`)을 1회 실행하고 세 결과 줄과 TRX `<Counters`를 확인한 뒤 5절 한 줄만 갱신 | Assets·Core·Client 실패0 확정(음향 실장치2건 미실행은 구분)·실행 전후 `%USERPROFILE%\Saved Games\Netstorm` 불변([DN-ISO-1](#dn-iso-1)) | 없음(격리는 2.195 완료). 다음은 [5절](#regression-next) |
 | **DN-V2** 34경로 L2·L4a 재수집 판정(자율) | [R4-2a·2c·2d](#r4-detail)·[R4-3a](#r4-detail)·[R4-4 남음 1](#r4-detail)·[R4-5e2](#r4-detail)·[R4-8](#r4-detail)·[R5-4c3c1](#r5-detail)·[R5-4c4c3](#r5-detail)·[R5-5b3b](#r5-detail) | 같은 시드·고정 시각·빈 사용자 루트로 CPP Release 오라클과 DN Release의 34경로 진입·90프레임 덤프([L2 도구](docs/dotnet-l2-batch-20261114.md))와 L4a 화면(`dotnetpj/tools/l4a_mission_batch.py`)을 한 번에 모으고, 항목별 수치(미배치·타입별 생성 수와 SID 순서·농지 위상/그래프/장부·`bc1menu76` 6행·gameRandom·258/brain/SP/Player 행·50프레임 뒤 미니맵·패널·34경로 픽셀)를 한 표로 판정 | 각 항목의 완료 기준. 모두 충족되면 R4-8 M1·R5 D2 | 해당 R6 조각 구현. R6 조각을 닫을 때마다 반복할 수 있다 |
 | **DN-V3** 메뉴 경로 진행·완주 실제 창(자율) | [DN-DECK-VISUAL-2a](#dn-deck-visual) 다음 미션 전환·[0.3 적용 조건](#korean-font-change)의 Tutorial3 D1 한 줄·[DN-TUT-4a·4c](#tutorial-objective-port)·0.2 Struggle For Freedom 실제 결과 연결(R7)·[DN-GMENU-1a](#r6-flow)·[DN-END-02](#final-campaign-ending)(엔딩 경로 검사, 자연 승리 제외) | 격리 사용자 루트·데이터 사본으로 메뉴 경로 튜토리얼 1→2→3과 캠페인 1-1을 한 세션에서 진행하며 단계 문구(영어/한국어)·F4/F8·덱 도킹(구분선 (0,H-80)·미니맵 (0,H-75,80,75))·D1 그림 줄·`Done*` 저장·미션 문맥 메뉴 행을 캡처 | 각 항목의 완료 기준 | 승리/완주 경로(R6-5 승패·아군 AI 자동 플레이 연결). 원본과 같은 진행 키로 잠금을 푸는 방법은 원문 대조로 가능 여부부터 확인한다. 사람이 직접 완주해 줘도 된다 |
-| **DN-V4** LAN 실제 두 참가자(자율: 한 PC 두 프로세스, 별도 PC는 사람) | [DN-MP-02·03·04b·05·08](#now)·H-1f3a3b3e3·[DN-CP1447-1·2](#now)·[H-1f3a2·H-1f3a3c2](#now)·[DN-CP1456-1](#dn-cp1456-meta-name) 실제 TCP 메타맵·[DN-LPRC-3c](#long-press-right-click) 메타·[DN-DECK-VISUAL-2b](#dn-deck-visual)·[DN-GMENU-1b](#r6-flow)·[R4-3b](#r4-detail) | 격리 사용자 루트 둘·루프백 TCP·서버(검증된 11.01 `R.exe` 또는 이식 서버, CP-UDPREUSE 정책)로 명단→시작ACK→로그인14/PlayerKnown→메타맵 우클릭·길게 누르기→전투 World 덱 도킹→생산/건설→게임 메뉴 LAN 행·동맹·무승부→역할 교환·기존 ID 재시작→이탈/종료를 한 시나리오로 돌리고 항목별 관측을 한 표로 | 각 항목의 완료 기준과 양쪽 종료0 | R11 수송 backend·서버 배포(DN-MP-05) |
+| **DN-V4** LAN 실제 두 참가자(자율: 한 PC 두 프로세스, 별도 PC는 사람) | [DN-MP-02·03·04b·05·08](#now)·H-1f3a3b3e3·[DN-CP1447-1·2](#now)·[H-1f3a2·H-1f3a3c2](#now)·[DN-CP1456-1](#dn-cp1456-meta-name) 실제 TCP 메타맵·[DN-LPRC-3c](#long-press-right-click) 메타·[DN-DECK-VISUAL-2b](#dn-deck-visual)·[DN-GMENU-1b](#r6-flow)·[R4-3b](#r4-detail)·[DN-MPCANCEL-02](#multiplayer-cancel-return) | 격리 사용자 루트 둘·루프백 TCP·서버(검증된 11.01 `R.exe` 또는 이식 서버, CP-UDPREUSE 정책)로 명단→시작ACK→로그인14/PlayerKnown→메타맵 우클릭·길게 누르기→전투 World 덱 도킹→생산/건설→게임 메뉴 LAN 행·동맹·무승부→역할 교환·기존 ID 재시작→이탈/종료를 한 시나리오로 돌리고 항목별 관측을 한 표로 | 각 항목의 완료 기준과 양쪽 종료0 | R11 수송 backend·서버 배포(DN-MP-05) |
 | **DN-V5** 사람 확인 세션(사용자) | [사용자 개입 목록](#user-needed)의 사람 확인 전부(전체화면 전환·재실행은 R7·[DN-TUT-4b](#tutorial-objective-port)·DN-RES-4 몫 포함) ·[DN-END-03](#final-campaign-ending) | 배포 ZIP 압축 해제본 하나로 체크리스트를 한 번에 확인(가능하면 R7 배포 뒤) | 사용자 확인 기록 | R7 배포본(그 전에 일부만 해도 된다) |
 | **DN-V6** 다른 OS·하드웨어 | R10 Linux·Mac 실기, Windows 11/ARM([DN-RES-4](#dotnet-resolution-1280)), 실제 GPU DLSS([DN-DLSS-3](#dotnet-dlss)), 음향 실장치2건·`DSERR_NODRIVER`, 별도 PC 간 LAN(DN-V4 연장) | 장치별로 같은 배포본·같은 체크리스트 | 장치별 확인 기록 | 해당 장치(예외 호스트 vm-debian-codex의 Linux는 자율) |
 
@@ -381,6 +381,15 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 - [ ] **DN-END-01 제품 엔딩 연결.** CP-END-1의11.01 세부 계약·CP-END-2 구현을 대조해 실제 메뉴 경로의 최종 승리 메시지 확인 입력에서 엔딩을 한 번 호출하고, 엔딩 종료 후 메인 메뉴로 이동한다. 완료 저장을 유지하며 일반 미션·실패·중단·재시작·스커미시/LAN에서는 호출하지 않는다. 대응 C# 소비자와 PORT_MAP을 기록한다.
 - [ ] **DN-END-02 집중·표시·수명 검사.** 승인된 순서·확인/종료 입력·중복 호출 방지·장면/이미지 반납·저장/재실행과 영어/한국어·4:3/16:9/16:10을 확인한다. 엔딩 종료 전에 메인 메뉴가 표시되지 않아야 한다. 자율 코드/표시 검사는 DN-V3에 묶고 최종 자연 승리 제한은 유지한다.
 - [ ] **DN-END-03 자연 완주·11.01 엔딩 확인(사용자, DN-V5).** 실제 최종 승리 뒤 메시지 확인 → 게임 화면 전체 엔딩 → 종료 후 메뉴 이동·완료 저장을 확인한다. 원본10.78/10.72와의 완전 일치를 완료 조건으로 요구하지 않으며 코드 경로/결과 주입 검사는 자연 완주를 대신하지 않는다.
+
+<a id="multiplayer-cancel-return"></a>
+
+### 0.13 멀티플레이어 선택 화면 취소 시 메인 메뉴 복귀(DN-MPCANCEL, 2026-12-18 등록)
+
+**사용자 제보 공통 수정 작업·미완료.** 메인 메뉴 → Multiplayer의 프로토콜·플레이어 프로필 선택 화면에서 Cancel 클릭 시 선택 창만 사라져 복귀할 수 없는 문제다(ESC 상단 메뉴에도 메인 메뉴 항목이 없다는 제보 포함). **취소 버튼 한 번으로 정상 메인 메뉴와 버튼 입력을 복원**해야 한다. 대상은 cpppj·dotnetpj·elecpj이며 webpj는 제외한다. [공통 요구·CPP 정적 연결·완료 기준](LEFT_JOBS.md#multiplayer-cancel-return). DN은 해당 제품 경로의 재현/반영 여부 확인부터 수행하며 이번에는 문서만 등록했다. R7 메뉴 왕복·R11 멀티플레이어 메뉴 결선 범위에서 누락되지 않게 추적한다.
+
+- [ ] **DN-MPCANCEL-01 제품 취소 복귀.** CPP 수정과 해당 C# 상태/호스트 소비자를 대조해 최상위 선택 화면 Cancel을 메인 메뉴 복귀에 연결한다. UI/임시 상태를 정리하고 프로필·설정은 보존한다. 하위 이름/프로필/주소 입력창의 개별 취소와 연결 이후 대기실 취소는 기존 문맥을 보존하며 PORT_MAP 반영을 기록한다.
+- [ ] **DN-MPCANCEL-02 반복 왕복·회귀 검증(DN-V4).** 영어/한국어에서 메인 메뉴 → Multiplayer → Cancel → 메인 메뉴를 반복하고 Campaign/Options·Multiplayer 재진입의 실제 입력을 확인한다. ESC 메뉴 우회 없이 취소 클릭으로 복귀해야 한다. 하위창 취소·Connect/LAN 진입 회귀와 집중 검사·격리 실제 창 정상 종료를 확인한다.
 
 ## 1. 단계별 작업과 완료 기준
 
