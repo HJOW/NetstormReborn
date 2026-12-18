@@ -595,6 +595,7 @@ void UberGump::DetachMissionWorldBindings() {
 }
 // 같은 공용 소멸이 Tutorial 전역·실제 AI·기본 Config만 반납한다. 원문에는 World·입력·Resume·메뉴 음악 전환이 없다.
 void UberGump::ReleaseCurrentGuideMission() {
+    finalEnding_.Reset(); // 이전 미션의 성공 무장과 원본 그림을 새 미션에 넘기지 않는다.
     if (mods_) mods_->End("leave"); // Guide가 교체될 때 옛 World와 새 이름을 섞어 공개하지 않는다.
     if (world_ && world_->Connecting() && missionRuntime_ && worldMissionToken_==missionRuntime_->saveToken) rawButtons_->Menus()->CloseMissionLoading(); // 현재 미션의 진행 안내만 반납하며 World는 원래 State 정리 위치까지 유지한다.
     ReleaseCampaignGuideMission(client_,state_,mission_,missionRuntime_,missionFortRequest_,*missionRestrictions_,missionNumber_,worldMissionToken_,client_.SurfaceStorage()->links.mission);
@@ -1207,7 +1208,11 @@ void UberGump::LoadMissionWorldBody(std::optional<std::string> requestedFort) {
     services.fortBadges=client_.FortBadges();services.fortMission=FortMissionSaveEffects(); // 실제 Client 단일 장부와 현재 Runtime getter를 같은 Session에 빌린다.
     services.fortTypeConversion=client_.FortTypeConversion(); // 같은 Client의 현재 타입 변환표 소유자를 전달한다.
     services.missionOutcome.tellBlocked=[this] { return state_.phase==ClientPhase::Dialog || state_.phase==ClientPhase::Briefing ? 1U : 0U; };
-    services.missionOutcome.section=[this](std::string_view section) { bool created=false;return mission_ && mission_->Section(section) && TryTell(std::string(section),false,&created) && created; };
+    services.missionOutcome.section=[this](std::string_view section) {
+        bool created=false;const bool shown=mission_ && mission_->Section(section) && TryTell(std::string(section),false,&created) && created;
+        if (shown) { const auto& game=*client_.GameplayGlobals();finalEnding_.Arm({mission_->Name(),game.world.missionPost!=0,missionRuntime_ && missionRuntime_->gate.demo!=0,missionRuntime_ && missionRuntime_->mode64!=0,game.world.editor!=0,!game.world.missionPost},section); } // 실제 성공 안내가 생성된 뒤에만 이번 공식 미션을 무장한다.
+        return shown;
+    };
     services.missionOutcome.closeTransient=[this] { rawButtons_->RequestClosePopups(); };
     services.missionOutcome.onSection=[this] {
         if (!missionRuntime_ || !missionRuntime_->tutorial) throw std::logic_error("현재 미션의 프레임 정지 연결 누락");
@@ -1578,6 +1583,16 @@ void UberGump::OpenObjectMenu(o::SquidId id,const InputEvent& event) {
 }
 // 같은 실제 큐의 원본 정수 명령과 물리 사건을 분배한다.
 void UberGump::Event(InputEvent event) {
+    const bool endingActive=finalEnding_.Active(); // 확인 입력의 반복/뗌도 엔딩 전후 같은 누름 추적기로 소비한다.
+    const bool endingClosed=finalEnding_.Input(event);
+    if (endingActive) {
+        if (endingClosed) { client_.GetRenderer().SetBackground(nullptr);client_.Input().PushCommand(kLeaveBattleCommand,2,2);rebuild_=true; } // 실제 이탈은 다음 입력/Native State3에 맡긴다.
+        return;
+    }
+    if (finalEnding_.Confirm(event,[this] { return DecodeBackgroundGif(client_.Files().Read("d/victory.gif")); })) {
+        rawButtons_->RequestClosePopups();rawButtons_->Menus()->RequestCloseHtmlWindows();popup_.clear();pageName_="final-ending";ClearPage();input_.Cancel();client_.Pause(true);
+        client_.WorldAudio().RequestMusic("fanfare.mus");client_.GetScreen().ResetFrameOutput();RebuildControls();return; // 성공 안내 확인을 기존 MissionAbort보다 먼저 한 번 소비한다.
+    }
     if (ScenarioEvent(event)) return; // 새 Editor 명령만 별도 실제 모달에 전달하고 나머지 원문 순서는 보존한다.
     if (IsCommittedTextInput(event.code)) { const auto routed=rawButtons_->RouteInput(event);if (routed.consumed) rebuild_=true;return; } // 새 확정 문자도 일반 focus/dialog/root를 사용하며 입력창이 없으면 게임 단축키로 바꾸지 않는다.
     if (DispatchScreenMouseKey(event,[this] { return client_.GetScreen().Flags(); },[this](auto mode) { client_.ChangeScreenMode(mode); })) rebuild_=true; // 원본 DirectDraw 호출은 Windows10/11에서 borderless/DIB 호환 장치로 실행한다. 같은 사건은 Guide/모달에 계속 전달한다.
@@ -2017,6 +2032,10 @@ bool UberGump::Input() {
     // 사건 순서를 유지한다. 첫 상태 전환만 다음 프레임에 예약된다.
     const auto mouse=PrepareGumpPointerBoundary(pointerBoundary_,static_cast<std::uint32_t>(client_.LanguageNumber()),
         [this](auto code) { return client_.Poll(code); },client_.Input()); // Alt/언어3 Ctrl·재진입 release를 같은 원본40칸 큐에 연결한다.
+    if (finalEnding_.Active()) {
+        while (!client_.Input().Empty()) { Event(client_.Input().Pop(false));if (!finalEnding_.Active()) break; } // 엔딩에서는 포인터 적중·월드/Guide 폴링을 실행하지 않는다.
+        if (rebuild_) Compose();return quit_;
+    }
     if (missionRuntime_ && missionRuntime_->tutorial) static_cast<void>(missionRuntime_->tutorial->Event(mouse)); //4d65a7의Guide 폴링 통지는 반환을 검사하지 않는다. 일반 큐 Event의 소비 관문은 별개다.
     if (editor_ && editor_->metaInput) client_.GameplayGlobals()->selection.mouse={mouse.x,mouse.y}; //현재 메타 NSInfo/viewport 관문도 앞선 폴링의 같은 두 DWORD를 읽는다.
     PollEdgeScroll(mouse); // 같은 pointerBoundary flags와 장기 since를 사용하는004d65ac의 실제 호출 위치다.
@@ -2047,6 +2066,7 @@ bool UberGump::Input() {
 }
 // 예약 명령은 메시지/입력보다 앞서 실행한다(원본 004b88c0 자리).
 void UberGump::Tick() {
+    if (finalEnding_.Active()) { if (rebuild_) Compose();return; } // 종료 입력 전에는 Native 메뉴 전환/예약 동작을 공개하지 않는다.
     o::RawBridgeObservation::Frame(client_.Time().game,client_.GameplayGlobals()->Authority()->boss,client_.GameplayGlobals()->Authority()->server); // 이미 존재하는 프레임 메모리만 복사하고 시계/RNG를 호출하지 않는다.
     if ((world_ && world_->Session().ConnectionCallbackActive()) || (editor_ && editor_->metaWorld && editor_->metaWorld->ConnectionCallbackActive()) || (editor_ && editor_->metaTransport && editor_->metaTransport->CallbackActive())) return; //재진입 Tick의 State/후속 명령 전체를 현재 수신 뒤 정상 Tick까지 유지한다.
     const auto action=state_.TakeAfterPoll([this] { if (client_.LocalStateGlobals()->State().next[0]==7 && NativeBattleStartPending()) PollEditorState();else if (!(world_ && world_->Session().PollLocalConnectionState())) PollEditorState(); }); //1ah의같은next7은현재World가있어도외부전체State7로처리하며Poll을두번소비하지않는다. 나머지기존미션/Guide/timeout순서는유지한다.
@@ -2220,6 +2240,11 @@ void UberGump::Execute(const DialogAction& action) {
 void UberGump::RebuildControls() { controlsChanged_=true;rebuild_=true; }
 // 배경 합성과 글자 목록 제출은 입력 판정과 분리한다. 페이지 교체 때만 이전 캡처/등록을 정리한다.
 void UberGump::Compose() {
+    if (finalEnding_.Active()) {
+        auto& renderer=client_.GetRenderer();renderer.SetExtraCollection({});renderer.SetOverlayProcedure({});renderer.SetOverlay(nullptr);renderer.SetScene({});
+        renderer.SetBackground(std::make_shared<IndexedImage>(finalEnding_.Fit(client_.GetScreen().Width(),client_.GetScreen().Height())));
+        labels_.clear();actions_.clear();input_.SetControls({});controlsChanged_=false;rebuild_=false;return; // 메뉴/UI/월드 대신 엔딩 한 장만 전체 화면으로 제출한다.
+    }
     const auto paintStarted=std::chrono::steady_clock::now(); // 목록을 갱신한 프레임의 합성 비용을 실제 표시 준비와 같은 위치에서 잰다.
     const bool controls=controlsChanged_; // Tick/Input/Kernel 뒤 Frame 중 어느 합성이든 같은 교체 예약을 소비한다.
     const int width = client_.GetScreen().Width(), height = client_.GetScreen().Height();
@@ -2411,6 +2436,7 @@ std::string UberGump::Report(bool cameraOnly) const {
     out<<rawButtons_->MainMenuReport()<<"auto_demo\t"<<client_.LocalStateGlobals()->AutoDemo()<<'\n'; //현재 실제 부모/기한/옵션만 읽고 시간이나 실행 여부를 바꾸지 않는다.
     out<<ReportClientBridgeDecay(client_); //현재 메뉴/World가 공유하는 실제 스캔의 읽기 전용 CLI 관측이다.
     const auto& camera=client_.GameplayGlobals()->Camera();out<<"raw_camera_frame\t"<<camera.RendererView().pixels[0]<<'\t'<<camera.RendererView().pixels[1]<<'\t'<<camera.Target().pixels[0]<<'\t'<<camera.Target().pixels[1]<<'\t'<<client_.GameplayGlobals()->PatchDiagnostic()<<'\t'<<client_.LocalStateGlobals()->MetaRebuild()<<'\t'<<pointerBoundary_.initializationFlags<<'\t'<<edgeScrollSince_<<'\n'; //실제 적용/요청·공유 전역만 관측한다.
+    out<<"final_ending\t"<<finalEnding_.Armed()<<'\t'<<finalEnding_.Active()<<'\t'<<finalEnding_.Shown()<<'\n'; // 상태 변경 없는 단일 수명 관측이다.
     out << "phase\t" << static_cast<int>(state_.phase) << "\npage\t" << Field(pageName_) << "\npopup\t" << Field(popup_) << "\n";
     out<<"tutorial_objective\t"<<Field(tutorialObjective_ ? o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(tutorialObjective_->Text().data()),tutorialObjective_->Text().size()}) : std::string{})<<'\n'; // 실제 제출한 안내만 읽고 단계나 게임 상태를 바꾸지 않는다.
     out << "size\t" << client_.GetScreen().Width() << '\t' << client_.GetScreen().Height() << "\n";

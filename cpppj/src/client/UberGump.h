@@ -1,6 +1,7 @@
 // 원본 Ubergump.cpp의 메인 메뉴·Tell·미션 진입을 현재 표시 기반과 연결한다.
 #pragma once
 #include "client/DialogExitCommand.h"
+#include "client/FinalCampaignEnding.h" // 최종 성공 안내 뒤의 전용 표시 수명이다.
 #include "client/SkirmishSetup.h" // 12차: 스커미시 설정 구조체(StartSkirmish 등의 인자)다.
 #include "client/ClientPacketSources.h" //현재 실제 Native Source와 next7의 weak 인계값이다.
 #include "client/GumpPointerBoundary.h"
@@ -117,6 +118,7 @@ public:
     void StartMission(std::string name);
     // 입력 큐·커서 폴링으로 돌 버튼/목록/ESC를 처리한다. 종료 요구면 참.
     bool Input();
+    bool FinalEndingActive() const { return finalEnding_.Active(); } // Native 월드 출력보다 엔딩 전용 화면을 우선한다.
     // 창 입력의 보류 대상을 현재 월드/메타/UI에서 부작용 없이 모은다.
     LongPressFacts LongPressAt(InputEvent event) const;
     // 보류 도중 월드·모달·선택 모드·UI 대상이 교체됐는지 비교할 문맥이다.
@@ -340,6 +342,7 @@ private:
     std::vector<DialogAction> actions_;
     // mission_: 미션 이름에 맞는 스크립트를 읽고 섹션을 선택하는 처리기 (std::unique_ptr<MissionScript>).
     std::unique_ptr<MissionScript> mission_;
+    FinalCampaignEnding finalEnding_; // 이번 미션의 성공 무장·누름 상태·엔딩 원본 그림을 소유한다.
     std::unique_ptr<GameMenuBarState> gameMenuState_; // Session해제전에같은검산참조를반납한다.
     std::unique_ptr<CampaignObjectMenuClient> objectMenus_; // Client 수명이며 Session 해제 전 실제 팝업/Form을 먼저 닫는다.
     std::unique_ptr<CampaignGuideRuntime> missionRuntime_; // 같은 미션의 Start·프레임 상태·연결을 고정 주소로 소유하고 Script보다 먼저 해제한다.

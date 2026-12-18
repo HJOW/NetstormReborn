@@ -1032,7 +1032,7 @@ void Client::PresentScene(bool captureFrame) {
             POINT point{};GetCursorPos(&point);ScreenToClient(static_cast<HWND>(window_),&point);const auto position=screen_->ToLogicalPoint({point.x,point.y});const auto hotspot=cursor_->Hotspot(); // 입력 큐를 소비하지 않고 현재 OS 표시 위치만 읽는다.
             screen_->SetFrameOutputCursor(active_ && screen_->CursorVisible() ? cursor_->SoftwareImage() : nullptr,{position.x-hotspot.x,position.y-hotspot.y});
         } else screen_->SetFrameOutputCursor(nullptr,{}); // 원본 소프트웨어 커서는 이미 논리 화면에 있으므로 중복 합성하지 않는다.
-        const bool nativeFrame=rendererFrame_->Prepare();
+        const bool nativeFrame=!menu_->FinalEndingActive() && rendererFrame_->Prepare(); // 엔딩은 Native 월드/UI 수집을 거치지 않고 전체 배경만 출력한다.
         if (!nativeFrame && kencloudGlobals_->WorldRedraw()) renderer_->InvalidateAll(); //독립 표시/10.72는 기존 전체 갱신 경계를 유지한다.
         const auto drawing=nativeFrame ? std::optional<RendererWorldDrawing>{rendererFrame_->Drawing()} : std::nullopt;
         screen_->SetClip(0, 0, screenWidth_, screenHeight_);

@@ -4175,3 +4175,9 @@ netstorm_apply_compiler_options(netstorm_long_press_ui_tests)
 add_executable(netstorm_inventory_deck_tests FocusedTestMain.cpp InventoryGumpTests.cpp InventoryItemGumpTests.cpp InventoryBlinkTests.cpp ProductionDeckTests.cpp)
 target_link_libraries(netstorm_inventory_deck_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_inventory_deck_tests)
+
+# 11.01 최종 엔딩과 기존 Guide/이탈/승패의 인접 경계를 함께 검증한다.
+target_sources(netstorm_tests PRIVATE FinalCampaignEndingTests.cpp)
+add_executable(netstorm_final_ending_tests FocusedTestMain.cpp FinalCampaignEndingTests.cpp MissionGuideInputTests.cpp BattleLeaveTests.cpp MissionOutcomeTests.cpp)
+target_link_libraries(netstorm_final_ending_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_final_ending_tests)
