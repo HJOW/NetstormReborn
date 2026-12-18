@@ -207,6 +207,19 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(hooks.FindTarget); Assert.NotNull(hooks.ShotContext); Assert.NotNull(hooks.RefreshRange);
     }
 
+    /// <summary>직접 미션 조립도 Header의 techAllowed 제한을 실제 생산 금지 표에 적용한다.</summary>
+    /// <remarks>2026-12-18 2.279에서 직접 진입이 메뉴 Guide Init의 MissionTechnology.Apply를 건너뛰어 tutorial1·tutorial6에 금지된 재고 ContentForm이 생기던 문제를 확인하려고 추가했다.</remarks>
+    [Fact]
+    public void MissionStartAppliesScriptTechAllowedToProductionRestrictions()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["tutorial1", "Player", null])!;
+        Assert.NotEqual(0u, session.Gameplay.ProductionRestrictions[133]);
+        Assert.False(session.WorldProduction.Allowed(133));
+    }
+
     /// <summary>로컬 미션 시작이 실제 Player에 시작 기술 ContentForm을 추가하고 같은 기술 부모를 기록한다.</summary>
     /// <remarks>2026-12-18 2.273에서 R4-2c ContentForm(6) 누락을 원문 MissionStart 기술 초기화로 확인하려고 추가했다.</remarks>
     [Fact]

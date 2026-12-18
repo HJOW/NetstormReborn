@@ -687,6 +687,9 @@ public sealed partial class ClientHostGame : Game
         _nativeBattleMissionRunning = false;
         MissionFortLoadResult fort = MissionFortLoad.Load(_startup, script, types);
         MissionPlayers players = MissionPlayers.Load(key => script.Get(key), fort.Fort, types, 6500);
+        // 직접 미션 진입도 메뉴 Header의 techAllowed 제한 표를 실제 생산 금지 표에 적용한다. (2026-12-18 2.279)
+        Array.Clear(_gameplay.ProductionRestrictions);
+        MissionTechnology.Apply(script, types.Find, _gameplay.ProductionRestrictions);
         // 독립 일반 월드의 fresh 설치에서만 정적 목록의 기존 배열을 초기화한다.
         _sidLists.PrepareGeneralWorld();
         // 기존 일반 World의 fresh 입력만 준비한다. Native prepared 대여/반납은 장기 선택을 유지한다.
