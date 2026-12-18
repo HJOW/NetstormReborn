@@ -108,6 +108,7 @@ public sealed partial class HostSession
         if (_factoryPostPop is not null) inner.SetFactoryPostPop(_factoryPostPop);
         if (_fencePostPop is not null) inner.SetFencePostPop(_fencePostPop);
         if (_dudePostPop is not null) inner.SetDudePostPop(_dudePostPop);
+        if (_worldCarrierStealPostPop is not null) inner.SetCarrierStealPostPop(_worldCarrierStealPostPop);
         // Native Fort의 운반체·Damageable는 원문 normal terrain과 같은 Session 본체를 빌린다. 장기 자원 장치를 조기 생성하지 않는다.
         if (_surfaceStorage is { } carrierStorage && carrierStorage.UsesNativeTransmissionDevices() && _vortexAssetCarrier is { } carrier)
             inner.SetCarrierPostPop(carrier);
@@ -247,6 +248,7 @@ public sealed partial class HostSession
         ReleaseCarrierPickupWorld();
         ReleaseCarrierInputWorld();
         ReleaseCarrierStealReceiveWorld();
+        ReleaseCarrierStealPostPopWorld();
         ReleaseCarrierDropPointWorld();
         ReleaseConstructionCommandWorld();
         ReleaseConstructionRequestWorld();

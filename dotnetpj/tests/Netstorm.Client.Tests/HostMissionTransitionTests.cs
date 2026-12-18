@@ -132,6 +132,35 @@ public sealed class HostMissionTransitionTests
         Assert.False(session.Gameplay.RuntimeCallActive(session));
     }
 
+    /// <summary>출하 요새의 TYPE156 크랩이 모두 적재되어 0x492 정기를 1초로 예약한다.</summary>
+    [Theory]
+    [InlineData("bc4bow_rush76", 3)]
+    [InlineData("bc5walkers76", 1)]
+    [InlineData("thenoose", 3)]
+    public void CrabFortLoadsType156AndSchedulesRegular492(string mission, int expected)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, [mission, "Player", null])!;
+        Assert.DoesNotContain(session.FortPopSkips, entry => entry.Contains("type=156 "));
+        int[] crabs = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0
+                && session.Pool.Slot(sid)[10] == 156).ToArray();
+        Assert.Equal(expected, crabs.Length);
+        // 적재된 일곱 크랩 모두 실제 0x492·1.0 정기가 같은 부모에 부착되어야 한다.
+        foreach (int sid in crabs)
+        {
+            Assert.Equal(0x503f20u, BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(sid)));
+            RegularProcess regular = Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(sid, 0x492));
+            Assert.Equal(0x492u, regular.Event());
+            Assert.Equal(1f, regular.Payload());
+            Assert.Equal(0u, regular.Count());
+            Assert.Equal(session.ProcessTime.Value, regular.Time());
+        }
+        Assert.Equal(0u, session.PostPopDepth);
+    }
+
     /// <summary>실제 직접 미션 적재가 기존 파생 몸체를 사용하고 등록한 자식도 가상 삭제로 반납한다.</summary>
     [Fact]
     public void DissolvedAllianceFortPlacesAllFiftyPreviouslySkippedAssets()

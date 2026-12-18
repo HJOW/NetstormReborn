@@ -1757,6 +1757,8 @@ public sealed partial class HostSession
         _terrainPostPop.SetIslandPrefix((sid, flags) => _islandConnections.IslandPostPopPrefix(sid, flags));
         _terrainPostPop.SetSurfacePrefix((sid, flags) => _islandPostPop.Prefix(sid, flags));
         BindTerrainCarrierPostPop();
+        // 그래프 결선 전에 연결된 크랩 후처리도 새 지형 분배기에 그대로 잇는다.
+        if (_worldCarrierStealPostPop is not null) _terrainPostPop.SetCarrierStealPostPop(_worldCarrierStealPostPop);
         _terrainPop = new RawPop(Pool, _terrainHash, _terrainSpots, _terrainDisplay, _terrainPostPop);
         _terrainPop.BindDiagnostics(new SquidPopDiagnostics
         {
@@ -2420,6 +2422,9 @@ public sealed partial class HostSession
         // Dude 전용 후처리를 Dais 분배보다 나중에 둔다. 가상표가 겹치지 않으므로 순서는 결과에 닿지 않는다.
         // 1.038에서 WP-4b Dude 전용 PostPop용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 2632행의 SetDudePostPop 결선이다.
         BuildDudePostPopDevices(types);
+        // 크랩·예약 운반체 후처리는 실제 피해 후처리가 준비된 뒤에 결선한다.
+        // 2026-12-18 2.260에서 2.257의 크랩 후처리를 제품 분배에 연결하며 추가했다. 근거: cpppj RawCampaignSession.cpp 2447행의 SetCarrierStealPostPop이다.
+        ConnectCarrierStealPostPopWorld();
     }
 
     /// <summary>공장 정기 트리거 본체를 세션에 연결하고 지형 분배 Pop의 공장 갈고리로 등록한다.</summary>

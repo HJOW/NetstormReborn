@@ -83,6 +83,12 @@ public sealed partial class HostSession
             SetWord = storage.SetAssetKind, SetOwner = SetContentPreviewOwner, Pop = storage.PopAsset,
             AllocateTimer = AllocateContentPreview, ConstructTimer = ConstructContentPreview,
             Refresh = parent => storage.DisplayExecutor().Update(Pool.Slot(parent)),
+            // 0x492는 현재 위험 다리 칸이면 이동 경로가 없을 때만 실제 회피를 예약한다.
+            // 2026-12-18 2.260에서 2.259의 위험 다리 판정을 실제 크랩 정기에 잇는다. 근거: cpppj RawSurfaceCarrier.cpp 55~58행이다.
+            NeedsEscape = (x, y) => RawCarrierNeedsEscape.Check(Pool, storage.Types, WorldFrames, storage.Hash.BorrowEntries(0), x, y) != 0,
+            MovementType = type => PriestWorld.MovementProcessType(type),
+            HasPath = (sid, type) => new RawContainedLookup(Pool, DestroyWorldObject).Find(sid, type) != 0,
+            Escape = (sid, delay, ev) => { _ = EscapeWorldCarrier(sid, delay, ev); },
             Damageable = storage.ResourceDamageableRegular
         });
         return _carrierResourceRegular.Handle(sid, @event, count, payload);

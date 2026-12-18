@@ -67,6 +67,38 @@ public sealed class RawCarrierStealPostPopTests
         Assert.Same(pool, body.Pool);
     }
 
+    /// <summary>제품 공통 분배가 두 크랩 가상표를 전용 몸체로 보내고 등록 반납을 따른다.</summary>
+    [Fact]
+    public void ProductDispatchRoutesBothTablesToStealBody()
+    {
+        var pool = new RawSidPool(24000);
+        var types = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray();
+        var state = new RawPostPopState { Depth = 1, Suppressed = true };
+        var common = new RawPostPop(pool, types, state); common.BindCurrentTypes(types);
+        var trace = new List<string>();
+        var body = new RawCarrierStealPostPop(pool, () => true, new()
+        {
+            ReserveRegular = () => { trace.Add("N:40"); return true; },
+            AddRegular = (sid, ev, value) => trace.Add($"R:{sid}:{ev}:{BitConverter.SingleToUInt32Bits(value)}"),
+            Damageable = (sid, flags) => trace.Add($"Z:{sid}:{flags}"),
+        });
+        pool.RawSlot(50)[RawSidPool.StateOffset] = 0; pool.RawSlot(50)[10] = 156; pool.RawSlot(50)[40] = 0;
+        BinaryPrimitives.WriteUInt32LittleEndian(pool.RawSlot(50), 0x503f20);
+        Assert.True(RawPostPop.RequiresDedicatedPostPop(pool, 50));
+        Assert.False(common.HandlesCarrierSteal(50));
+        common.SetCarrierStealPostPop(body);
+        Assert.True(common.HandlesDerived(50)); Assert.True(common.HandlesCarrierSteal(50));
+        common.PostPopVirtual(50, 1);
+        Assert.Equal(new[] { "N:40", "R:50:1170:1065353216", "Z:50:1" }, trace);
+        BinaryPrimitives.WriteUInt32LittleEndian(pool.RawSlot(50), 0x503ff0);
+        Assert.True(common.HandlesCarrierSteal(50));
+        common.Validate(50, 0, default);
+        var other = new RawPostPop(new RawSidPool(24000), types, new());
+        Assert.Throws<ArgumentException>(() => other.SetCarrierStealPostPop(body));
+        common.ReleaseRuntimeBindings();
+        Assert.False(common.HandlesCarrierSteal(50)); Assert.False(common.HandlesDerived(50));
+    }
+
     /// <summary>도달한 예약 뒤 생성 장치가 없으면 예약 효과를 되돌리지 않는다.</summary>
     [Fact]
     public void MissingSelectedDevicePreservesPrefix()

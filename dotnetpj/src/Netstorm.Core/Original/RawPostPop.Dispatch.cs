@@ -14,6 +14,9 @@ public sealed partial class RawPostPop
     private Action<int, uint>? _teleportPrefix;
     /// <summary>단기 파생 대여가 없을 때 실제 장기 자원 몸체를 선택한다.</summary>
     private Action<int, uint>? _defaultResourcePostPop;
+    /// <summary>같은 풀의 크랩·예약 운반체 최초 예약과 공통 장부 후처리다.</summary>
+    /// <remarks>2026-12-18 2.260에서 2.257의 크랩 후처리를 제품 가상 분배에 연결하며 추가했다. 근거: cpppj o/SquidPostPop.cpp의 SetCarrierStealPostPop·HandlesCarrierSteal·분배 순서다.</remarks>
+    private RawCarrierStealPostPop? _carrierStealPostPop;
     /// <summary>같은 풀의 전체 Carrier/Damageable 후처리다.</summary>
     private RawCarrierPostPop? _carrierPostPop;
     /// <summary>같은 풀의 전용 자산 전체 후처리다.</summary>
@@ -61,6 +64,8 @@ public sealed partial class RawPostPop
         if (carriers.Contains(vtable) || damageables.Contains(vtable)) return true;
         // 전용 자산·순간이동은 전용 몸체가 맡는다.
         if (RawAssetPostPop.HasDedicatedVtable(pool.Edition, vtable)) return true;
+        // 크랩·예약 운반체의 0042abb0 후처리도 실제 파생 몸체 없이 공통 성공으로 처리하지 않는다.
+        if (patch && vtable is 0x00503f20u or 0x00503ff0u) return true;
         // 다이스·제단도 실제 파생 몸체 없이 공통 성공으로 처리하지 않는다.
         if (patch ? vtable is 0x00507950u or 0x005076b8u : vtable is 0x00504090u or 0x00504200u) return true;
         if (patch && vtable == 0x005070c0u) return true;
@@ -82,6 +87,20 @@ public sealed partial class RawPostPop
     /// <summary>PATCH는 현재 TYPE/접두 유무로 실제 표면 가상표를 가리지 않는다.</summary>
     public bool HandlesSurface(int sid) => (_pool.Edition == OriginalEdition.Patch1078 || _surfacePrefix is not null)
         && Read(_pool.Slot(sid), 0, 4) == (_pool.Edition == OriginalEdition.Patch1078 ? 0x506f08u : 0x506ad0u);
+    /// <summary>같은 풀의 크랩·예약 운반체 후처리를 등록하며 null이면 현재 대여를 반납한다.</summary>
+    /// <param name="body">등록할 크랩 후처리다. null이면 해제한다.</param>
+    /// <exception cref="ArgumentException">크랩 Pop/후처리 풀 불일치다.</exception>
+    /// <remarks>2026-12-18 2.260에서 2.257의 크랩 후처리를 제품 가상 분배에 연결하며 추가했다. 근거: cpppj o/SquidPostPop.cpp 163행의 SetCarrierStealPostPop이다.</remarks>
+    public void SetCarrierStealPostPop(RawCarrierStealPostPop? body)
+    {
+        if (body is not null && !ReferenceEquals(body.Pool, _pool)) throw new ArgumentException("크랩 PostPop/공통 풀 불일치", nameof(body));
+        _carrierStealPostPop = body;
+    }
+    /// <summary>연결된 몸체가 현재 크랩 또는 예약 운반체 가상표를 처리하는지 확인한다.</summary>
+    /// <param name="sid">오브젝트 슬롯 번호다.</param>
+    /// <returns>크랩 전용 후처리 대상이면 참이다.</returns>
+    /// <remarks>2026-12-18 2.260에서 2.257의 크랩 후처리를 제품 가상 분배에 연결하며 추가했다. 근거: cpppj o/SquidPostPop.cpp 165행의 HandlesCarrierSteal이다.</remarks>
+    public bool HandlesCarrierSteal(int sid) => _carrierStealPostPop is not null && _carrierStealPostPop.Handles(sid);
     /// <summary>서로 다른 Pool의 Carrier/Damageable 장부 조합을 거부한다.</summary>
     public void SetCarrierPostPop(RawCarrierPostPop? body)
     {
@@ -165,7 +184,7 @@ public sealed partial class RawPostPop
     public void ReleaseRuntimeBindings()
     {
         _runtimePin = null; _aiNotice = null; _selectionRecheck = null; _localOwner = null; _teleportPrefix = null;
-        _priestPostPop = null; _forcefieldPostPop = null; _carrierPostPop = null; _assetPostPop = null; _factoryPostPop = null; _fencePostPop = null; _dudePostPop = null; _playerPostPop = null; _flyerPostPop = null; _runePostPop = null; _daisPostPop = null;
+        _priestPostPop = null; _forcefieldPostPop = null; _carrierStealPostPop = null; _carrierPostPop = null; _assetPostPop = null; _factoryPostPop = null; _fencePostPop = null; _dudePostPop = null; _playerPostPop = null; _flyerPostPop = null; _runePostPop = null; _daisPostPop = null;
         _bombPostPop = null; _buriedPostPop = null;
     }
     /// <summary>선택한 실제 가상 몸체 전체를 현재 Runtime pin 안에서 실행한다. 미구현 몸체는 도달 위치에서 실패한다.</summary>
@@ -197,6 +216,9 @@ public sealed partial class RawPostPop
             if (HandlesDais(sid)) { RawDaisPostPop selected = _daisPostPop!; selected.PostPop(sid, flags); return; }
             if (HandlesPriest(sid)) { RawPriestPostPopTail selected = _priestPostPop!; selected.PostPop(sid, flags); return; }
         if (HandlesRune(sid)) { RawRunePostPop selected = _runePostPop!; selected.PostPop(unchecked((ushort)sid), flags); return; }
+            // 크랩·예약 운반체는 최초 정기 예약·운반체 검사 뒤 공통 Damageable 장부를 한 번 실행한다.
+            // 2026-12-18 2.260에서 2.257의 후처리를 제품 가상 분배에 연결하며 추가했다. 근거: cpppj o/SquidPostPop.cpp 357~360행이다.
+            if (HandlesCarrierSteal(sid)) { RawCarrierStealPostPop selected = _carrierStealPostPop!; selected.PostPop(sid, flags); return; }
             if (HandlesCarrier(sid) || HandlesDamageable(sid))
             {
                 bool carrier = HandlesCarrier(sid); RawCarrierPostPop selected = _carrierPostPop!;

@@ -2551,6 +2551,7 @@ cpppj/src/o/RawCarrierSteal.h	Netstorm.Core/Original/RawCarrierStealPostPop.cs	b
 cpppj/src/o/RawCarrierFalling.cpp	Netstorm.Core/Original/RawCarrierNeedsEscape.cs	d3767242feff49f4e7c9a1814168d8f6a6725b18	L1
 cpppj/src/o/RawCarrierFalling.h	Netstorm.Core/Original/RawCarrierNeedsEscape.cs	d3767242feff49f4e7c9a1814168d8f6a6725b18	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierStealReceive.cs	a64503c7a816b29abe3befc9c086685bd8467993	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierStealPostPop.cs	b9a787632071f4203257abf710480e3719f43997	session
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostStartupScene.cs	44e79e4dcee7f1ccf80dd601468a740628e3255d	port
 cpppj/src/o/RawAcidZap.cpp	Netstorm.Core/Original/RawAcidZap.cs	800ff40cdf869f9e36a256a180397e48ac156702	port
 cpppj/src/o/RawAcidZap.h	Netstorm.Core/Original/RawAcidZap.cs	800ff40cdf869f9e36a256a180397e48ac156702	port
