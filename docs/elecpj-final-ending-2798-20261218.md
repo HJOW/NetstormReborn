@@ -25,3 +25,9 @@
 2. `Netstorm.exe` 실행 → 캠페인 → Complete Victory(완전한 승리) → 5 Final Confrontation(최후의 대결)을 직접 승리한다.
 3. 성공 안내의 확인 → 게임 화면 전체의 승리 그림(팡파르) → 아무 키(Esc/Enter/Space)나 클릭 → 메인 메뉴.
 4. 다시 실행해 목록에 5번 완료 표시가 남는지 확인하고 결과(화면·지적)를 알려 준다.
+
+이 PC에는 최종 미션 앞의 미션만 완료로 둔 한국어 격리 폴더 `extracted/e2799/user-final-check`(Git 제외)를 만들어 두었다. 최종 미션 완료 값은 없으므로 위 2번의 한 판만 하면 된다. 실행:
+
+```powershell
+$env:NETSTORM_USER_DATA="H:\Workspace\git\NetstormReborn\extracted\e2799\user-final-check"; & "H:\Workspace\git\NetstormReborn\extracted\e2799\pkg\Netstorm.exe"
+```
