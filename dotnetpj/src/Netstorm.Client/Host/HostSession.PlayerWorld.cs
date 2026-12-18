@@ -51,6 +51,7 @@ public sealed partial class HostSession
         }
 
         ProcessTime.Value += seconds;
+        _worldArcherFrameDelta = seconds;
         RunMissionFrame();
     }
 

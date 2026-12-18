@@ -21,10 +21,30 @@ public sealed class RawCampaignArcherEffects
 /// <summary>RawCampaignArcherBindings.cpp의 같은 World/Host 수명을 빌리는 전투 공장 부모다. 반납 전 상위가 Kernel/callback 사용을 끝낸다.</summary>
 public sealed partial class RawCampaignArcherBindings
 {
-    /// <summary>모든 공간/가상 삭제가 사용하는 같은 실제 월드다.</summary>
-    private readonly RawSurfaceWorld _world;
-    /// <summary>별도 배열/Pool을 만들지 않는 실제 월드 참조 보기다.</summary>
-    private readonly RawWorldCore _core;
+    /// <summary>모든 파생이 빌리는 같은 실제 SID 풀이다.</summary>
+    private readonly RawSidPool _pool;
+    /// <summary>같은 실제 TYPE 표다.</summary>
+    private readonly IReadOnlyList<OriginalTypeRecord> _types;
+    /// <summary>같은 실제 프레임 지정기다.</summary>
+    private readonly SquidFrame _frame;
+    /// <summary>같은 실제 공통 소유자 분배기다.</summary>
+    private readonly SquidOwner _owner;
+    /// <summary>같은 실제 공장이다.</summary>
+    private readonly RawSquidFactory _factory;
+    /// <summary>같은 실제 프로세스 호스트다.</summary>
+    private readonly SquidProcessHost _processes;
+    /// <summary>같은 실제 건물 공간 통지기다.</summary>
+    private readonly RawBuildingSpace _building;
+    /// <summary>같은 실제 표면 저장소다.</summary>
+    private readonly RawSurfaceStorage _storage;
+    /// <summary>현재 공간 해제 대리자다.</summary>
+    private readonly Action<ushort, uint> _unpop;
+    /// <summary>현재 공간 등록 대리자다.</summary>
+    private readonly Action<ushort, float, float, uint> _pop;
+    /// <summary>현재 공간 재등록 대리자다.</summary>
+    private readonly Action<ushort, uint> _repop;
+    /// <summary>현재 객체 삭제 대리자다.</summary>
+    private readonly Action<ushort, uint> _destroy;
     /// <summary>같은 현재 표적/중심을 읽는 검색기다.</summary>
     private readonly RawGunTarget _target;
     /// <summary>다른 프로세스와 공유하는 단일 게임 난수다.</summary>
@@ -74,52 +94,76 @@ public sealed partial class RawCampaignArcherBindings
     /// <summary>같은 Frame 지정기의 실제 썬 디스크 정기다.</summary>
     private readonly RawDiscRegular _disc;
 
-    /// <summary>실제 Core와 같은 Pool/역할/난수를 검증하고 기존 파생 몸체를 원문 순서로 조립한다. 생성 중 게임 효과는 선택하지 않는다.</summary>
+    /// <summary>실제 World와 같은 Core 장치를 빌려 기존 생성 계약을 유지한다.</summary>
+    /// <remarks>2026-12-18 2.271에서 제품 Host처럼 RawSurfaceWorld 없이 같은 저장소/공간 대리자를 이미 가진 호출자를 위해 별도 생성자를 추가했다.</remarks>
     public RawCampaignArcherBindings(RawSurfaceWorld world, RawGunTarget target, GameRandom random,
         IReadOnlyList<ArcherTypeData> animationTypes, IReadOnlyList<PriestPlainCanonType> frameTypes,
         IReadOnlyList<MissileTypeData> missileTypes, ArcherAnimationState animation, MissileState missile, RawCampaignArcherEffects effects)
+        : this((world ?? throw new ArgumentNullException(nameof(world))).Core().Pool, world.Core().Types, world.Core().Frame, world.Core().Owner, world.Core().Factory,
+            world.Core().Processes, world.Core().Building, world.Storage(),
+            (sid, flags) => world.Unpop(sid, flags), (sid, x, y, flags) => world.Pop(sid, x, y, flags),
+            (sid, flags) => world.Repop(sid, flags), (sid, flags) => world.Destroy(sid, flags),
+            target, random, animationTypes, frameTypes, missileTypes, animation, missile, effects)
     {
-        ArgumentNullException.ThrowIfNull(world); ArgumentNullException.ThrowIfNull(target); ArgumentNullException.ThrowIfNull(random);
+    }
+
+    /// <summary>같은 실제 Pool/TYPE/프레임/소유자/공장/프로세스/공간과 현재 표적·난수를 검증하고 파생 몸체를 원문 순서로 조립한다. 생성 중 게임 효과는 선택하지 않는다.</summary>
+    /// <remarks>2026-12-18 2.271에서 제품 HostSession이 새 RawSurfaceWorld를 만들지 않고 실제 저장소·장치를 빌리도록 추가했다.</remarks>
+    public RawCampaignArcherBindings(RawSidPool pool, IReadOnlyList<OriginalTypeRecord> types, SquidFrame frame, SquidOwner owner,
+        RawSquidFactory factory, SquidProcessHost processes, RawBuildingSpace building, RawSurfaceStorage storage,
+        Action<ushort, uint> unpop, Action<ushort, float, float, uint> pop, Action<ushort, uint> repop, Action<ushort, uint> destroy,
+        RawGunTarget target, GameRandom random,
+        IReadOnlyList<ArcherTypeData> animationTypes, IReadOnlyList<PriestPlainCanonType> frameTypes,
+        IReadOnlyList<MissileTypeData> missileTypes, ArcherAnimationState animation, MissileState missile, RawCampaignArcherEffects effects)
+    {
+        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(owner); ArgumentNullException.ThrowIfNull(factory); ArgumentNullException.ThrowIfNull(processes);
+        ArgumentNullException.ThrowIfNull(building); ArgumentNullException.ThrowIfNull(storage); ArgumentNullException.ThrowIfNull(unpop);
+        ArgumentNullException.ThrowIfNull(pop); ArgumentNullException.ThrowIfNull(repop); ArgumentNullException.ThrowIfNull(destroy);
+        ArgumentNullException.ThrowIfNull(target); ArgumentNullException.ThrowIfNull(random);
         ArgumentNullException.ThrowIfNull(animation); ArgumentNullException.ThrowIfNull(missile); ArgumentNullException.ThrowIfNull(effects);
-        _world = world; _core = world.Core(); _target = target; _random = random; _animationState = animation; _missileState = missile;
-        if (!ReferenceEquals(target.Pool, _core.Pool)) throw new ArgumentException("캠페인 Archer 현재 표적 Pool 불일치", nameof(target));
-        RawGameAuxState aux = world.Storage().GameAux();
+        _pool = pool; _types = types; _frame = frame; _owner = owner; _factory = factory; _processes = processes; _building = building; _storage = storage;
+        _unpop = unpop; _pop = pop; _repop = repop; _destroy = destroy;
+        _target = target; _random = random; _animationState = animation; _missileState = missile;
+        if (!ReferenceEquals(target.Pool, _pool) || !ReferenceEquals(storage.Pool, _pool))
+            throw new ArgumentException("캠페인 Archer 현재 표적 Pool 불일치", nameof(target));
+        RawGameAuxState aux = _storage.GameAux();
         _animationState.CurrentType = aux.SunArcherTypeBox; _cannonState.CurrentSunCannonType = aux.SunCannonTypeBox;
         _sunFireState.CurrentType = aux.SunCannonTypeBox; _crossbowRotateState.CurrentType = aux.WindArcherTypeBox; _crossbowState.CurrentType = aux.WindArcherTypeBox;
-        _disc = new(_core.Pool, animationTypes, _core.Frame);
+        _disc = new(_pool, animationTypes, _frame);
         MissileHooks flight = effects.Missile.Copy();
         flight.RandomInteger = (low, high) => high <= low ? throw new ArgumentException("투사체 정수 난수 구간 오류") : unchecked(low + (int)_random.Next((uint)(high - low)));
         flight.RandomFloat = (low, high) => (double)low + (_random.Next(65536) * (1.0 / 65536.0)) * Math.Abs((double)high - low);
-        flight.Owner = (sid, owner) => _core.Owner.Set(sid, owner);
-        flight.Unpop = (sid, flags) => _world.Unpop(sid, flags); flight.Pop = (sid, x, y, flags) => _world.Pop(sid, x, y, flags);
-        flight.Center = CurrentCenter; flight.Destroy = (sid, flags) => _world.Destroy(sid, flags);
-        _missile = new(_core.Pool, _core.Types, missileTypes, _missileState, RawMissile.MakeFactoryHooks(_core.Pool, _core.Factory, flight));
+        flight.Owner = (sid, owner) => _owner.Set(sid, owner);
+        flight.Unpop = (sid, flags) => _unpop(sid, flags); flight.Pop = (sid, x, y, flags) => _pop(sid, x, y, flags);
+        flight.Center = CurrentCenter; flight.Destroy = (sid, flags) => _destroy(sid, flags);
+        _missile = new(_pool, _types, missileTypes, _missileState, RawMissile.MakeFactoryHooks(_pool, _factory, flight));
         ArcherAnimationHooks hooks = effects.Animation.Copy(); hooks.Common.Center = CurrentCenter;
-        hooks.Common.Unpop = (sid, flags) => _world.Unpop(sid, flags); hooks.Common.Repop = (sid, flags) => _world.Repop(sid, flags);
+        hooks.Common.Unpop = (sid, flags) => _unpop(sid, flags); hooks.Common.Repop = (sid, flags) => _repop(sid, flags);
         hooks.Common.RandomInteger = (low, high) => unchecked(low + (int)_random.Next((uint)(high - low)));
-        hooks.NotifySurface = sid => _core.Building.NotifySurface(sid);
-        GunAnimationHooks cannonHooks = RawMissile.MakeGunHooks(_core.Processes, _missile, RawGunAnimation.MakeHostHooks(_core.Processes, hooks.Common));
-        _thunderRotate = new(_core.Pool, _core.Types, _thunderRotateState, cannonHooks);
-        _cannon = new(_core.Pool, _core.Types, _cannonState, cannonHooks);
-        GunAnimationHooks fireHooks = RawMissile.MakeGunHooks(_core.Processes, _missile, RawCannonFire.MakeHostHooks(_core.Processes, hooks.Common));
-        _sunFire = new(_core.Pool, _core.Types, frameTypes, _sunFireState, fireHooks);
+        hooks.NotifySurface = sid => _building.NotifySurface(sid);
+        GunAnimationHooks cannonHooks = RawMissile.MakeGunHooks(_processes, _missile, RawGunAnimation.MakeHostHooks(_processes, hooks.Common));
+        _thunderRotate = new(_pool, _types, _thunderRotateState, cannonHooks);
+        _cannon = new(_pool, _types, _cannonState, cannonHooks);
+        GunAnimationHooks fireHooks = RawMissile.MakeGunHooks(_processes, _missile, RawCannonFire.MakeHostHooks(_processes, hooks.Common));
+        _sunFire = new(_pool, _types, frameTypes, _sunFireState, fireHooks);
         CannonBeamHooks beam = effects.Beam.Copy(); beam.Random = _random;
-        _vanderFire = new(_core.Pool, _core.Types, frameTypes, _vanderFireState, fireHooks, beam);
-        GunAnimationHooks iceCommon = RawMissile.MakeGunHooks(_core.Processes, _missile, RawIceCannonFire.MakeHostHooks(_core.Processes, hooks.Common));
+        _vanderFire = new(_pool, _types, frameTypes, _vanderFireState, fireHooks, beam);
+        GunAnimationHooks iceCommon = RawMissile.MakeGunHooks(_processes, _missile, RawIceCannonFire.MakeHostHooks(_processes, hooks.Common));
         var iceHooks = new IceCannonFireHooks
         {
             Cooling = effects.IceCooling,
             Context = sid => (_iceContext ?? throw new InvalidOperationException("아이스 발사의 실제 현재 문맥 미연결"))(sid),
             MayTarget = (context, sid) => _target.MayTarget(GunTargetQuery.FromWords(context), sid),
         };
-        _ice = new(_core.Pool, _core.Types, frameTypes, _iceState, iceCommon, iceHooks);
-        _thunderFire = new(_core.Pool, _core.Types, frameTypes, _thunderFireState, fireHooks);
-        GunAnimationHooks crossbowHooks = RawMissile.MakeGunHooks(_core.Processes, _missile, RawCrossbowAnimation.MakeHostHooks(_core.Processes, hooks.Common));
-        _crossbow = new(_core.Pool, _core.Types, animationTypes, _crossbowState, crossbowHooks);
-        hooks = RawArcherAnimation.MakeHostHooks(_core.Processes, hooks); hooks.Common = RawMissile.MakeGunHooks(_core.Processes, _missile, hooks.Common);
+        _ice = new(_pool, _types, frameTypes, _iceState, iceCommon, iceHooks);
+        _thunderFire = new(_pool, _types, frameTypes, _thunderFireState, fireHooks);
+        GunAnimationHooks crossbowHooks = RawMissile.MakeGunHooks(_processes, _missile, RawCrossbowAnimation.MakeHostHooks(_processes, hooks.Common));
+        _crossbow = new(_pool, _types, animationTypes, _crossbowState, crossbowHooks);
+        hooks = RawArcherAnimation.MakeHostHooks(_processes, hooks); hooks.Common = RawMissile.MakeGunHooks(_processes, _missile, hooks.Common);
         _crossbowRotateState.Angles = _animationState.Angles;
-        _crossbowRotate = new(_core.Pool, _core.Types, animationTypes, _crossbowRotateState, hooks);
-        _animation = new(_core.Pool, _core.Types, animationTypes, _animationState, hooks);
+        _crossbowRotate = new(_pool, _types, animationTypes, _crossbowRotateState, hooks);
+        _animation = new(_pool, _types, animationTypes, _animationState, hooks);
     }
     /// <summary>현재 원문 중심을 부동소수 값 두 칸으로 전달하며 반환 배열은 소유권을 분리한다.</summary>
     private float[] CurrentCenter(ushort sid) { var point = _target.Center(sid); return [point.X, point.Y]; }
@@ -128,7 +172,7 @@ public sealed partial class RawCampaignArcherBindings
     /// <summary>후속 공장/검사가 같은 실제 미사일 몸체를 재사용한다.</summary>
     public RawMissile Missile => _missile;
     /// <summary>현재 같은 실제 Pool의 정체성이다.</summary>
-    public RawSidPool Pool => _core.Pool;
+    public RawSidPool Pool => _pool;
     /// <summary>
     /// 다음 전체 Kernel 실행 전에 같은 현재 게임 시각/경과를 모든 파생에 공급한다.
     /// 사용법: <see cref="PrepareFrame"/>에 유한한 게임 시각/경과를 넘기면 현재 Archer/Missile/Cannon 상태의 Now/Delta가 함께 갱신된다.

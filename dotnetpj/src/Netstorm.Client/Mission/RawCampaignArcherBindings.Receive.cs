@@ -29,7 +29,7 @@ public sealed partial class RawCampaignArcherBindings
         if (number > ushort.MaxValue || number >= Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(packet), "애니메이션 수신의 DWORD SID 물리 범위");
         int form = (int)number; bool fire = message == 0x3b;
         string file = fire ? @"c:\ns\o\_p_fireanimprocessdata.cpp" : @"c:\ns\o\_p_rotateanimprocessdata.cpp";
-        RawSurfaceStorage storage = _world.Storage(); RawGameAuxState aux = storage.GameAux();
+        RawSurfaceStorage storage = _storage; RawGameAuxState aux = storage.GameAux();
         ReadOnlySpan<byte> raw = Pool.Slot(form);
         if ((raw[11] & 1) != 0)
         {
@@ -59,20 +59,20 @@ public sealed partial class RawCampaignArcherBindings
             if (pending is null) throw new InvalidOperationException("애니메이션 수신의 미복원 파생 부착 실패");
             try
             {
-                _ = _core.Processes.Attach(pending, fire ? aux.FireAnimationProcessType : aux.RotateAnimationProcessType, (int)parent, 0x10, form);
+                _ = _processes.Attach(pending, fire ? aux.FireAnimationProcessType : aux.RotateAnimationProcessType, (int)parent, 0x10, form);
                 pending = null;
             }
             finally { pending?.Dispose(); }
             return;
         }
         if ((packet.Span[8] & 1) != 0) storage.AssertDisplay("(*(char *)(( (char *)zacket+8) ) & 1) == 0", file, 0x4d);
-        SquidProcess current = _core.Processes.FromForm(form) ?? throw new InvalidOperationException("애니메이션 수신의 현재 PID/outer 객체 미발견");
+        SquidProcess current = _processes.FromForm(form) ?? throw new InvalidOperationException("애니메이션 수신의 현재 PID/outer 객체 미발견");
         _ = RawGunAnimation.ReadProcess(AnimationFields(current), packet.Span);
     }
     /// <summary>실제 파생들의 같은 공통 필드/버퍼와 일반·강제 writer/현재 packet/송신을 연결한다. 다른 프로세스는 기존 경계를 사용한다.</summary>
     public ProcessFormTransmission Transmission(Action<ReadOnlyMemory<byte>>? send, ProcessFormTransmission? fallback = null)
     {
-        RawSurfaceStorage storage = _world.Storage(); RawGameAuxState aux = storage.GameAux(); byte[] buffer = aux.SquidTransmission.Buffer;
+        RawSurfaceStorage storage = _storage; RawGameAuxState aux = storage.GameAux(); byte[] buffer = aux.SquidTransmission.Buffer;
         int Write(Span<byte> fields, bool parentChanged, bool force)
         {
             byte[] header = RawGunAnimation.UsesFirePacket(fields) ? aux.FireAnimationHeader : aux.RotateAnimationHeader;

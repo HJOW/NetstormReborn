@@ -356,9 +356,18 @@ public sealed class HostMenuInput
         if (code == 0x02000094) { if (!released) _queue.PushCommand(0x02000001, 0, 99); return false; }
         if (code == 0x02000001) { if (!released && input.Y != 99) throw new InvalidOperationException("종료 명령 인자 오류"); return !released; }
         if (GameEscape?.Invoke(input) == true) { _changed(); return false; }
+        // 미션 세션의 튜토리얼·배치·내용물·기술·포획·상승 사건 명령은 Guide/Tutorial 프레임이 먼저 소비한다.
+        // 직접 미션 진입이나 현재 단계와 다른 사건은 cpp 입력 꼬리처럼 상위 메뉴 미연결로 죽지 않고 소비만 한다. (2026-12-18 2.271)
+        if ((input.Code & InputCode.Command) != 0 && IsMissionEventCommand(code)) return false;
         if ((input.Code & InputCode.Command) != 0) _unhandled(new MainMenuAction("Command", code.ToString("x8")));
         return false;
     }
+
+    /// <summary>미션 세션이 입력 큐에 넣는 원문 사건 명령 번호인지 판정한다.</summary>
+    /// <param name="code">modifier를 제거한 낮은 26비트 명령 번호다.</param>
+    /// <returns>사거리·배치·내용물·기술·포획·상승·운반물 투하 사건이면 참이다.</returns>
+    private static bool IsMissionEventCommand(uint code) =>
+        code is 0x030000b0u or 0x030000b1u or 0x030000b2u or 0x020000b4u or 0x020000b5u or 0x020000d7u or 0x020000dfu;
 
     /// <summary>현재 포인터가 화면 안이면 공통 overlay와 등록 노드의 이동 통지를 입력 큐보다 먼저 실행한다.</summary>
     public uint? NotifyPointer(InputEvent pointer)

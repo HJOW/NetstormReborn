@@ -109,6 +109,23 @@ public sealed class RawCampaignArcherBindingsTests
         var other = new RawSidPool(24000); var target = new RawGunTarget(other, new(), scene.Core.Types, Enumerable.Range(0,188).Select(_ => new GunTargetType()).ToArray(), scene.Core.Shapes, new());
         Assert.Throws<ArgumentException>(() => new RawCampaignArcherBindings(scene.World, target, scene.Random, scene.Directions, scene.Frames, scene.Missiles, scene.AnimationState, scene.MissileState, new()));
     }
+    /// <summary>제품 Host처럼 RawSurfaceWorld 없이 같은 저장소/장치와 공간 대리자를 빌려 같은 파생 부착을 수행한다.</summary>
+    /// <remarks>2026-12-18 2.272에서 R4-2b 제품 ArcherBindings 결선을 위해 추가한 별도 생성자 경로를 확인한다.</remarks>
+    [Fact]
+    public void ExplicitBorrowedDeviceConstructorUsesSameHostWithoutNewWorld()
+    {
+        using var scene = new Scene();
+        var binding = new RawCampaignArcherBindings(scene.Core.Pool, scene.Core.Types, scene.Core.Frame, scene.Core.Owner,
+            scene.Core.Factory, scene.Core.Processes, scene.Core.Building, scene.Storage,
+            (sid, flags) => scene.World.Unpop(sid, flags), (sid, x, y, flags) => scene.World.Pop(sid, x, y, flags),
+            (sid, flags) => scene.World.Repop(sid, flags), (sid, flags) => scene.World.Destroy(sid, flags),
+            scene.Target, scene.Random, scene.Directions, scene.Frames, scene.Missiles, scene.AnimationState, scene.MissileState, new());
+        Assert.Same(scene.Core.Pool, binding.Pool); Assert.Same(scene.Core.Pool, binding.Missile.Pool);
+        binding.PrepareFrame(new() { Game = 9.25, Delta = .25 });
+        GunProcess gun = scene.Gun(128); binding.GunHooks(new()).StartAnimation!(2, (ushort)gun.Form(), 60);
+        Assert.IsType<GunAnimation>(scene.Other(gun));
+        Assert.Equal(9.25, scene.AnimationState.Now);
+    }
     /// <summary>미지원 파생은 원래 함수 값으로 넘기고 새 공장 설치가 입력 함수를 바꾸지 않는다.</summary>
     [Fact]
     public void FallbackAndGeneralRegularKeepExactArguments()

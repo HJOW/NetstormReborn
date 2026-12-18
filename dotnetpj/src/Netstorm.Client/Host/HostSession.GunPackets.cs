@@ -26,7 +26,11 @@ public sealed partial class HostSession
     {
         double now = PlayerProcessClock.Now;
         if (!double.IsFinite(now) || Gameplay.Player.BattleOwner > 8) throw new ArgumentOutOfRangeException(nameof(now), "Gun 현재 clock/Player owner 오류");
+        // 원문 Prepare처럼 Gun과 자산 후처리의 FortMode를 현재 Player 값에서 함께 갱신한다.
+        // 근거: cpppj RawCampaignAssetBindings.cpp 93행이다. (2026-12-18 2.271)
         GunState.Now = now; GunState.FortMode = Gameplay.Player.FortMode;
+        if (_vortexAssetState is not null) _vortexAssetState.FortMode = Gameplay.Player.FortMode;
+        PrepareArcherCombatFrame(new FrameTime { Game = now, Delta = _worldArcherFrameDelta, Wall = now });
     }
 
     /// <summary>원문 현재 부모 체인에서 발사/회전 역할과 처음 일치하는 AnimationForm만 반환한다.</summary>
@@ -88,6 +92,7 @@ public sealed partial class HostSession
             : RawCampaignGunQueries.ShotContext(Pool, _worldGunMode, _worldGunTarget, sid);
         double Interval(ushort sid) => _worldGunFiringIntervals is null ? FixedPacketNeed(input.FiringInterval)(sid)
             : RawCampaignGunQueries.FiringInterval(Pool, _worldGunFiringIntervals, sid);
+        _gunCombatShotContext = input.ShotContext ?? Context;
         var hooks = new GunProcessHooks
         {
             RemoveDependency = (watcher, watched) => WorldDependencies.Remove(watcher, watched, 0),
@@ -103,7 +108,12 @@ public sealed partial class HostSession
             RandomBetween = (low, high) => (double)Game.Next(65536) * (1.0 / 65536.0) * Math.Abs((double)high - low) + low,
             RefreshRange = input.RefreshRange ?? Refresh, TargetingMode = input.TargetingMode ?? Mode,
             FindTarget = input.FindTarget ?? Find,
-            StartAnimation = (stage, form, target) => FixedPacketNeed(input.StartAnimation)(stage, form, target),
+            // 실제 ArcherBindings가 준비되면 지연 조회로 같은 GunHooks 애니메이션 부모를 사용한다.
+            StartAnimation = (stage, form, target) =>
+            {
+                if (input.StartAnimation is not null) { input.StartAnimation(stage, form, target); return; }
+                StartGunCombatAnimation(stage, form, target);
+            },
             ValidateIslandOwners = input.ValidateIslandOwners ?? Validate, CheckForms = input.CheckForms ?? Check,
             ShotContext = input.ShotContext ?? Context, Shoot = input.Shoot ?? Shoot, FiringInterval = input.FiringInterval ?? Interval,
             Attach = (_, _) => throw new InvalidOperationException("Gun 단독 Construct 대신 실제 CreateGunProcess 필요"), Assertion = storage.AssertDisplay,

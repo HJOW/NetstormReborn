@@ -38,5 +38,5 @@ public sealed partial class HostSession
         combat.ReceiveAnimationPacket(message, packet);
     }
     /// <summary>Kernel/Host 반납 뒤 현재 전투 공장/전송 참조만 해제한다.</summary>
-    private void ReleaseArcherAnimationCombatDevices() { _archerAnimationCombat = null; _archerAnimationPacketTransmission = null; }
+    private void ReleaseArcherAnimationCombatDevices() { _archerAnimationCombat = null; _archerAnimationPacketTransmission = null; ReleaseArcherCombatWorld(); }
 }

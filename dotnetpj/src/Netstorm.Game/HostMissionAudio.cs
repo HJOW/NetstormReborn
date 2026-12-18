@@ -102,6 +102,20 @@ public sealed partial class HostMissionAudio : IDisposable
         session.BuildFlyerWorldDevices(_list, (x, y, token) => _player.PlayOnceAt(x, y, token, 0, 0), paused);
         session.BuildFlyerPostPopWorldDevices(_list, _soundProcesses);
     }
+    /// <summary>같은 현재 음향 이름표·위치 재생기를 제품 전투 애니메이션·미사일에 결선한다.</summary>
+    /// <param name="session">같은 실제 미션 Session이다.</param>
+    /// <param name="definitions">현재 미션의 실제 자산 정의다.</param>
+    /// <remarks>2026-12-18 2.271에서 R4-2b 전투 총 소리·투사체 발사/충돌/아이스 음향 훅을 연결하려고 추가했다.</remarks>
+    public void BindArcherCombatWorld(HostSession session, IReadOnlyList<RiftTypeDefinition> definitions)
+    {
+        ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(definitions);
+        if (!ReferenceEquals(session, _soundSession) || _soundProcesses is null)
+            throw new InvalidOperationException("전투 소리의 같은 실제 미션 필요");
+        session.BuildArcherCombatWorldDevices(definitions, _list.Lookup,
+            (x, y, token) => _player.PlayOnceAt(x, y, token, 0, 0),
+            (x, y, name) => _player.PlayOnceAt(x, y, _list.Lookup(name), 0, 0));
+    }
+
     /// <summary>같은 현재 벽시계를 실제 주문 소환의 사용하지 않는 지역 seed 계산에 빌린다.</summary>
     public void BindBombSummons(HostSession session)
     {

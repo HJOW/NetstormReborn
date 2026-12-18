@@ -2285,14 +2285,21 @@ public sealed partial class HostSession
         RawPostPop terrainPostPop = _terrainPostPop ?? throw new InvalidOperationException("자산 후처리 지형 분배 미연결");
         RawNormalTerrainWorldBinding binding = TerrainBinding ?? throw new InvalidOperationException("자산 후처리 지형 바인딩 미연결");
         SquidProcessHost processes = PlayerProcesses ?? throw new InvalidOperationException("자산 후처리 정기 프로세스 미연결");
+        // 실제 캠페인 권한·전투 여부·로컬 소유자는 독립 사본이 아니라 현재 세션 장치에서 읽는다.
+        // 근거: cpppj RawCampaignSession.cpp 1128~1130행의 assetState 초기화와 Prepare의 fortMode 갱신이다. (2026-12-18 2.271)
         var assetState = new AssetPostPopState
         {
-            SharedAuthority = _generalBattleRequest is not null ? Gameplay.Authority : null,
+            SharedAuthority = Gameplay.Authority,
+            InBattle = !OwnerMode.Fort && !OwnerMode.Challenge,
+            FortMode = Gameplay.Player.FortMode,
+            LocalOwner = OwnerMode.Challenge || _generalBattleRequest is not null
+                ? checked((byte)MissionPlayer.BattleOwner) : (byte)1,
             SharedTemples = SidLists.Temples,
             SharedOutposts = SidLists.Outposts,
             SharedResidences = IslandResidences,
             SharedGeysers = SidLists.Geysers,
         };
+        assetState.CheckingForms.Bind(() => AiChecking.Read());
         assetState.LoadingDepth = _worldLoadingDepth;
         var carrierState = new CarrierPostPopState
         {
@@ -3724,10 +3731,15 @@ public sealed partial class HostSession
             elements[index] = types[index].Theme;
         }
 
+        // 자산 정기 분배도 현재 세션 권한·FortMode·AI checking을 소비 위치에서 읽는다.
+        // 근거: cpppj RawCampaignSession.cpp 1112·1128행과 Prepare의 regularState.fortMode 갱신이다. (2026-12-18 2.271)
         var assetState = new AssetRegularState
         {
-            SharedAuthority = _generalBattleRequest is not null ? Gameplay.Authority : null,
+            SharedAuthority = Gameplay.Authority,
+            SharedFortMode = OwnerMode.FortBox,
         };
+        assetState.CheckingForms.Bind(() => AiChecking.Read());
+        _daisAssetState = assetState;
         AssetPostPopState assets = _vortexAssetState ?? new AssetPostPopState();
         var assetHooks = new AssetRegularHooks
         {
@@ -3766,6 +3778,8 @@ public sealed partial class HostSession
     /// <summary>같은 세션의 Dais 자산 정기 본체다. Dais Damageable 갈고리와 같은 수명을 공유한다.</summary>
     /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.</remarks>
     private RawAssetRegular? _daisAssetRegular;
+    /// <summary>Dais 자산 정기 분배가 같은 세션 권한·FortMode를 빌리는 상태다. 2026-12-18 2.271에서 검사·공유 장치 확인용으로 보관한다.</summary>
+    private AssetRegularState? _daisAssetState;
 
     /// <summary>같은 세션의 실제 신전 의식 본체다. Dais 정기 장치와 같은 수명을 공유한다.</summary>
     private RawTempleRitual? _templeRitual;

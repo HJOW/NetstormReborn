@@ -13,18 +13,18 @@ public sealed partial class RawCampaignArcherBindings
         Action<uint, ushort, ushort>? fallback = hooks.StartAnimation;
         result.StartAnimation = (stage, form, target) =>
         {
-            GunProcess gun = _core.Processes.FromForm(form) as GunProcess ?? throw new InvalidOperationException("캠페인 총 애니메이션의 현재 GunProcess 조회 실패");
-            byte type = _core.Pool.Slot(gun.Parent())[10];
-            if (type == _ice.Type() && stage == 5) { if (RawIceCannonFire.Create(_core.Processes, _ice, form, target) is null) throw new InvalidOperationException("캠페인 아이스 캐논 발사 부착 실패"); return; }
-            if (type == _sunFire.Type() && stage == 5) { if (RawCannonFire.Create(_core.Processes, _sunFire, form, target) is null) throw new InvalidOperationException("캠페인 썬 캐논 발사 부착 실패"); return; }
-            if (type == _cannon.SunCannonType() && stage is 2 or 8) { if (RawGunAnimation.Create(_core.Processes, _cannon, stage, form, target) is null) throw new InvalidOperationException("캠페인 썬 캐논 애니메이션 부착 실패"); return; }
-            if (type == _thunderFire.Type() && stage == 5) { if (RawCannonFire.Create(_core.Processes, _thunderFire, form, target) is null) throw new InvalidOperationException("캠페인 썬더 캐논 발사 부착 실패"); return; }
-            if (type == _vanderFire.Type() && stage == 5) { if (RawCannonFire.Create(_core.Processes, _vanderFire, form, target) is null) throw new InvalidOperationException("캠페인 반더 타워 발사 부착 실패"); return; }
-            if (type == _thunderFire.Type() && stage == 2) { if (RawGunAnimation.Create(_core.Processes, _thunderRotate, stage, form, target) is null) throw new InvalidOperationException("캠페인 썬더 캐논 회전 부착 실패"); return; }
-            if (type == _crossbow.Type() && stage == 2) { if (RawArcherAnimation.Create(_core.Processes, _crossbowRotate, stage, form, target) is null) throw new InvalidOperationException("캠페인 크로스보우 회전 부착 실패"); return; }
-            if (type == _crossbow.Type() && stage == 5) { if (RawCrossbowAnimation.Create(_core.Processes, _crossbow, form, target) is null) throw new InvalidOperationException("캠페인 크로스보우 발사 부착 실패"); return; }
+            GunProcess gun = _processes.FromForm(form) as GunProcess ?? throw new InvalidOperationException("캠페인 총 애니메이션의 현재 GunProcess 조회 실패");
+            byte type = _pool.Slot(gun.Parent())[10];
+            if (type == _ice.Type() && stage == 5) { if (RawIceCannonFire.Create(_processes, _ice, form, target) is null) throw new InvalidOperationException("캠페인 아이스 캐논 발사 부착 실패"); return; }
+            if (type == _sunFire.Type() && stage == 5) { if (RawCannonFire.Create(_processes, _sunFire, form, target) is null) throw new InvalidOperationException("캠페인 썬 캐논 발사 부착 실패"); return; }
+            if (type == _cannon.SunCannonType() && stage is 2 or 8) { if (RawGunAnimation.Create(_processes, _cannon, stage, form, target) is null) throw new InvalidOperationException("캠페인 썬 캐논 애니메이션 부착 실패"); return; }
+            if (type == _thunderFire.Type() && stage == 5) { if (RawCannonFire.Create(_processes, _thunderFire, form, target) is null) throw new InvalidOperationException("캠페인 썬더 캐논 발사 부착 실패"); return; }
+            if (type == _vanderFire.Type() && stage == 5) { if (RawCannonFire.Create(_processes, _vanderFire, form, target) is null) throw new InvalidOperationException("캠페인 반더 타워 발사 부착 실패"); return; }
+            if (type == _thunderFire.Type() && stage == 2) { if (RawGunAnimation.Create(_processes, _thunderRotate, stage, form, target) is null) throw new InvalidOperationException("캠페인 썬더 캐논 회전 부착 실패"); return; }
+            if (type == _crossbow.Type() && stage == 2) { if (RawArcherAnimation.Create(_processes, _crossbowRotate, stage, form, target) is null) throw new InvalidOperationException("캠페인 크로스보우 회전 부착 실패"); return; }
+            if (type == _crossbow.Type() && stage == 5) { if (RawCrossbowAnimation.Create(_processes, _crossbow, form, target) is null) throw new InvalidOperationException("캠페인 크로스보우 발사 부착 실패"); return; }
             (fallback ?? throw new InvalidOperationException($"캠페인 총 애니메이션 미복원 TYPE{type} stage{stage}"))(stage, form, target);
         };
-        return RawArcherAnimation.MakeGunHooks(_core.Processes, _animation, result);
+        return RawArcherAnimation.MakeGunHooks(_processes, _animation, result);
     }
 }

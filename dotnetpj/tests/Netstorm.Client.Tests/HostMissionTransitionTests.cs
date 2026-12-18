@@ -207,6 +207,57 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(hooks.FindTarget); Assert.NotNull(hooks.ShotContext); Assert.NotNull(hooks.RefreshRange);
     }
 
+    /// <summary>실제 제품 미션의 Gun 시작 Animation이 현재 전투 공장·미사일·포구·배리어 장치로 부착된다.</summary>
+    /// <remarks>2026-12-18 2.271에서 R4-2b ArcherBindings 제품 결선과 지연 전투 훅을 실제 미션에서 확인하려고 추가했다.</remarks>
+    [Fact]
+    public void MissionArcherCombatBindsGunAnimationWithRealDevices()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        Assert.Same(session.Pool, session.ArcherAnimationCombat.Pool);
+        Assert.NotNull(typeof(HostSession).GetField("_worldProjectileGeometry", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session));
+        Assert.NotNull(typeof(HostSession).GetField("_worldFenceTarget", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session));
+        int parent = session.BuildPlayerWorldHooks().Create!(128, 0);
+        GunProcess gun = RawGunProcess.CreateGunProcess(session.PlayerProcesses, session.GunBody, (ushort)parent, session.GameAux.GunProcessTypeBox.Value)
+            ?? throw new InvalidOperationException("미션 GunProcess 부착 실패");
+        object logic = typeof(HostSession).GetField("_gunProcess", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        var hooks = (GunProcessHooks)typeof(RawGunProcess).GetField("_hooks", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(logic)!;
+        int before = session.Kernel.Size();
+        hooks.StartAnimation!(2, (ushort)gun.Form(), 0);
+        Assert.True(session.Kernel.Size() > before);
+    }
+
+    /// <summary>실제 제품 미션의 자산 후처리·정기 상태가 현재 세션 권한·전투·FortMode·AI checking을 읽는다.</summary>
+    /// <remarks>2026-12-18 2.271에서 R4-2b Gun 서버 관문의 SharedAuthority·InBattle·FortMode 결선을 실제 미션에서 확인하려고 추가했다.</remarks>
+    [Fact]
+    public void MissionAssetStatesShareAuthorityBattleAndFortMode()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        var assets = (AssetPostPopState)typeof(HostSession).GetField("_vortexAssetState", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(session)!;
+        Assert.Same(session.Gameplay.Authority, assets.SharedAuthority);
+        Assert.True(assets.InBattle);
+        Assert.Equal((byte)1, assets.LocalOwner);
+        Assert.False(assets.FortMode);
+        Assert.Equal(session.AiChecking.Read() != 0, assets.CheckingForms.IsEnabled);
+        // 원문 Prepare처럼 매 프레임 현재 Player의 FortMode를 자산 후처리 상태로 옮긴다.
+        session.Gameplay.Player.FortMode = true; session.ProcessTime.Value = 5;
+        session.RunMissionFrame();
+        Assert.True(assets.FortMode); Assert.True(session.GunState.FortMode);
+        var regular = (AssetRegularState)typeof(HostSession).GetField("_daisAssetState", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(session)!;
+        Assert.Same(session.Gameplay.Authority, regular.SharedAuthority);
+        Assert.Same(session.OwnerMode.FortBox, regular.SharedFortMode);
+        Assert.Equal(session.AiChecking.Read() != 0, regular.CheckingForms.IsEnabled);
+        session.OwnerMode.Fort = true; Assert.True(regular.FortModeCurrent());
+        session.OwnerMode.Fort = false; Assert.False(regular.FortModeCurrent());
+    }
+
     /// <summary>출하 요새의 TYPE156 크랩이 모두 적재되어 0x492 정기를 1초로 예약한다.</summary>
     [Theory]
     [InlineData("bc4bow_rush76", 3)]

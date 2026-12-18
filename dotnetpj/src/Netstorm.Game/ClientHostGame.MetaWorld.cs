@@ -17,6 +17,8 @@ public sealed partial class ClientHostGame
             // 같은 현재 지도·카메라를 월드 표시와 효과에 전달한다.
             PublishNativeCameraWorldView(session);
             _missionBurning?.PrepareFrame(_clientClock.Frame.Value.Game, unchecked((uint)_clientClock.Frame.Value.Number));
+            // 전투 애니메이션의 현재 프레임 경과를 실제 게임 시계에서 공급한다. (2026-12-18 2.271)
+            session.SetMissionFrameDelta(_clientClock.Frame.Value.Delta);
             session.RunMissionFrame();
         });
         ApplyMissionCameraFrame(session);
