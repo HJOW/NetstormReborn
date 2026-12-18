@@ -2869,7 +2869,8 @@ public sealed partial class HostSession
         _fenceShieldCreate = new RawFenceShieldCreate(Pool, WorldFrames, _fenceLineType, createHooks);
         var rebuild = new RawFenceRebuild(Pool, new FenceRebuildHooks
         {
-            Neighbor = (parent, direction) => neighbors.Neighbor(parent, direction),
+            // 원문 RawCampaignSession.cpp 1950행처럼 재생성 이웃은 동맹만 받는다. (2026-12-18 2.280)
+            Neighbor = (parent, direction) => neighbors.Neighbor(parent, direction, true),
             WithinRange = (parent, endpoints) => neighbors.WithinRange(parent, endpoints),
             Markers = (parent, other) => FenceMarkerCreate.Create(parent, other),
             Shields = (points, first, second, firstId, secondId) => FenceShieldCreate.Create(points, first, second, firstId, secondId),

@@ -98,6 +98,34 @@ public sealed class HostSessionFenceTests
         Assert.Equal(1 % size, BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(sid).Slice(36, 4)));
     }
 
+    /// <summary>펜스 재생성 사건 2는 비동맹 이웃을 연결하지 않는다.</summary>
+    /// <remarks>2026-12-18 2.280에서 원문 재생성 이웃 조회의 동맹 한정(true)이 제품 결선에 빠진 것을 확인하려고 추가했다.</remarks>
+    [Fact]
+    public void FenceRebuildSkipsNonAlliedNeighbor()
+    {
+        (HostSession session, _) = BuildFenceScene();
+        session.TerrainBookkeeping.Suppressed = true;
+        int first = PrepareFenceSid(session);
+        int second = PrepareFenceSid(session);
+        // 첫 펜스 바로 아래 다른 소유자의 펜스를 두고 동맹을 맺지 않는다.
+        session.Pool.AllocatedBytes(second)[34] = 2;
+        Put(session.Pool.AllocatedBytes(second), 14, BitConverter.SingleToUInt32Bits(50.75f));
+        Put(session.Pool.AllocatedBytes(second), 18, BitConverter.SingleToUInt32Bits(52.5f + 1.0f));
+        // 표면을 건너뛰는 이웃 검색과 같은 1단계 해시에 두 펜스를 잇는다.
+        RawSquidHash hash = session.TerrainPopHash ?? throw new InvalidOperationException("펜스 시험 해시 미연결");
+        foreach (int sid in new[] { first, second })
+        {
+            ref ushort head = ref hash.Bucket(1, 50.75f, 52.5f + (sid == first ? 0f : 1.0f));
+            Put(session.Pool.AllocatedBytes(sid), 4, head, 2);
+            head = unchecked((ushort)sid);
+        }
+        RegularHandler? handler = session.PlayerProcesses.Regular();
+        Assert.NotNull(handler);
+        Assert.Equal(0.0f, handler(first, 2, 1, 0.1f));
+        Assert.DoesNotContain(Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary),
+            sid => session.Pool.Slot(sid)[10] == session.GameAux.FenceMarkerTypeBox.Value);
+    }
+
     /// <summary>펜스 사건 2를 세션 처리기로 보내면 재생성 뒤 0을 돌려준다. 삭제 unlink는 L2 덤프로 확인한다.</summary>
     [Fact]
     public void FenceRegularEventTwoRunsOnce()
