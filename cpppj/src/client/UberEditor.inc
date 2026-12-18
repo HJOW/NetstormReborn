@@ -153,7 +153,7 @@ void UberGump::OpenMultiplayerOptions() {
         case MultiplayerOptionsAction::ChooseServer:OpenMultiplayerInput(true);break;
         case MultiplayerOptionsAction::ChooseProtocol:break; // 제품은 원문 TCP/IP 행을 고정하며 SPX/IPX/폐기 인터넷 선택은 비활성이다.
         case MultiplayerOptionsAction::Connect:client_.Input().PushCommand(0x020000c4U,0,1);break; // Native Connect 인자1은 실제 다음 입력 소비자가 처리한다.
-        case MultiplayerOptionsAction::Cancel:client_.Input().PushCommand(0x02000095U,0,std::bit_cast<std::int32_t>(scriptStrings_.Store("BLANK")));break;
+        case MultiplayerOptionsAction::Cancel:multiplayerOptionsToken_=0;client_.Input().PushCommand(kLeaveBattleCommand,2,2);break; // 최상위 옵션만 정상 State3 복귀를 예약한다. 하위 입력/목록과 LAN 대기실의 개별 취소는 기존 문맥을 유지한다.
         }
     };
     multiplayerOptionsToken_=rawButtons_->Menus()->ShowMultiplayerOptions(std::move(context));rebuild_=true;
