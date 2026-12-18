@@ -398,7 +398,10 @@ export class NetstormEditorState {
         const app = this.#live();
         // 다른 State 부모처럼 보류 입력/LAN 창과 이전 Fort 편집 설치를 같은 World 교체 전에 반납한다.
         this.#multiplayer.close(); this.#active?.install.dispose(); this.#active = null; this.#mainMenuPending = false;
-        return installNetstormMetaState(app, this.#context, this.#files, this.#devices, network, { request, diagnostic: (kind, message) => console.info('Netstorm Meta State:', kind, message) });
+        // cpppj CleanupNativeStateWorld는 Native 전송 장치를 쓰는 Client의 Fort/전투를 전체 파일로 저장한 뒤 반납한다. 메타 진입도 같은 저장을 쓴다(EL-9-30, 2026-12-18 E2802).
+        const devices = this.#context.storage.usesNativeTransmissionDevices?.() && !(this.#lanWorld && app._campaignWorld === this.#lanWorld) ? { ...this.#devices,
+            cleanupWorld: reason => cleanupNetstormStateWorld(app, reason, { saveFort: slot => network.saveFortSnapshot(slot, false), saveBattle: slot => network.saveFortSnapshot(slot, true) }) } : this.#devices;
+        return installNetstormMetaState(app, this.#context, this.#files, devices, network, { request, diagnostic: (kind, message) => console.info('Netstorm Meta State:', kind, message) });
     }
 
     // Save as는 지금 게시한 같은 편집 Session/정상 checkpoint만 빌린다. 다른 World의 저장 장치를 재사용하지 않는다.

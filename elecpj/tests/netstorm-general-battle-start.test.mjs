@@ -426,3 +426,14 @@ test('1ah가 예약한 next7은 대기실 요청 없이 같은 State7/8 부모�
     assert.equal(app._campaignWorld.session().sharedConnectionTransport().role, 'LanHost');
     await s.finish(); assert.equal(app._surfaceStorage.borrowed, false); assert.equal(app._clientGameplay.borrowed(), false);
 });
+
+test('일반 Fort에서의 메타 진입 정리는 Native 전체 저장을 거친다', async t => {
+    // State19 부모가 World를 반납하기 전에 cpppj처럼 현재 Fort를 저장하는지만 확인한다. 뒤의 메타 설치 성공 여부는 보지 않는다(2026-12-18 E2802).
+    const s = await scene(t, false), app = s.app, state = app._clientLocal.state(), saved = [];
+    const save = s.network.saveFortSnapshot.bind(s.network);
+    s.network.saveFortSnapshot = (slot, battle) => { saved.push(battle); return save(slot, battle); };
+    state.current[0] = 19; state.next[0] = 0;
+    await Promise.resolve().then(() => app.platform.extensions.invoke('multiplayer.installMetaState', () => assert.fail('State19 부모'), app, s.network, () => {})).catch(() => {});
+    assert.deepEqual(saved, [false]);
+    await s.finish();
+});
