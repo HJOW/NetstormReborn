@@ -24,6 +24,8 @@ import { editorIceDeleteInput } from '../editor/ice-tower-delete-input.js';
 import { technicalHelpInput } from './technical-help.js';
 import { gameMenuScriptCode } from '../../../webpj/www/core/game-menu-commands.js';
 import { displayTextCodec } from '../../../webpj/www/assets/display-text.js';
+import { createScreenCapture } from './screen-capture.js';
+import { CAPTURE_COMMAND } from '../../../webpj/www/core/game-menu-commands.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 // 메타 상태에서만 소비하는 항해·영역 요청 명령이다(NativeMetaSail·NativeMetaZoneInput, E2770).
@@ -42,6 +44,7 @@ export function createEditorExtensions(host) {
     const catalog = createEditorCatalogExtensions(host);
     if (typeof host?.editorFiles?.root !== 'function' || typeof host?.savedState?.path !== 'function') return catalog;
     const states = new WeakMap(); // 앱별 장기 Native owner이며 별도 전역 World/Player를 만들지 않는다.
+    const capture = createScreenCapture(); // 앱별 WebM 녹화 수명이다. 편집 장치를 만들지 않아도 동작한다.
     // 첫 실제 파일/편집 명령까지 root/카탈로그/State 분배기를 만들지 않는다.
     const state = (app) => {
         let current = states.get(app);
@@ -54,7 +57,7 @@ export function createEditorExtensions(host) {
     // 최종 Client 종료에서만 기존 소비자를 조회한다. 정리 때문에 새 파일/State를 생성하지 않는다.
     const assertCanDispose = (app) => { const current=states.get(app);current?.state.assertCanDispose();current?.nameUi.assertCanDispose(); };
     // 같은 Root의 모달과 실제 편집 World를 반납한 뒤에만 이전 Client 참조를 장부에서 제거한다.
-    const dispose = (app) => { const current=states.get(app);if(!current)return;assertCanDispose(app);current.nameUi.close();current.state.dispose();states.delete(app); };
+    const dispose = (app) => { capture.dispose(app)?.catch?.(error => console.error('녹화 반납 실패:', error));const current=states.get(app);if(!current)return;assertCanDispose(app);current.nameUi.close();current.state.dispose();states.delete(app); };
     // 뗌은 Native 파일 owner를 만들기 전 소비하며 누름일 때만 실제 장치를 선택한다.
     const deleteCommand = (app, event) => dispatchSavedStateDelete(event, () => state(app).state.deleteSavedState());
     // release/미허용 모드/선택0은 파일·World owner를 만들지 않는다. 선택된 가상 변경만 실제 편집 Session을 요구한다.
@@ -125,6 +128,8 @@ export function createEditorExtensions(host) {
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
             const name = String(command.name).toLowerCase();
+            // Capture 단추/태그는 원문 CaptureInput 순서로 녹화를 끝내거나 시작한다(2026-12-18 E2803).
+            if (name === 'capture') { capture.command(app, Number.parseInt(command.argument, 10)); return true; }
             if(name==='connect'){state(app).state.queueMultiplayerConnect(command.argument);return true;} // 비숫자 인자도 원문 parser의 문자열 토큰으로 보존한다.
             if (name === 'newfort') { state(app).nameUi.queue(command.argument ?? 0); return true; }
             if (name === 'savegomain') { app._clientInputQueue.pushCommand(SAVE_GO_MAIN, 0, Number(command.argument) >>> 0); return true; }
@@ -164,6 +169,8 @@ export function createEditorExtensions(host) {
         },
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
+            // 큐로 들어온 Capture 사건은 Guide/Gump 뒤 누름만 처리한다.
+            if (code === CAPTURE_COMMAND) return () => { if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y) || (event.code & InputCode.release)) return; capture.command(app, event.y); };
             const help = technicalHelpInput(app, event); if (help) return help;
             const iceDelete = editorIceDeleteInput(app, event); if (iceDelete) return iceDelete;
             const battle = ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes(code) ? state(app) : states.get(app))?.state.generalBattleCommand(event); if (battle) return battle; // 실제 일반 이탈/강제 시작은 같은 Guide/Gump 뒤 Native 부모에 맡긴다.
