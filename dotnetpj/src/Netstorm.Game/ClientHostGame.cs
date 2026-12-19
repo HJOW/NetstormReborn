@@ -1407,12 +1407,32 @@ public sealed partial class ClientHostGame : Game
         ScreenRect output = OutputRect(client.Width, client.Height);
         ScreenPoint logical = ScreenPresentation.MapScreenPresentationPoint(
             new ScreenPoint(current.X, current.Y), output, _driver.Screen.Width, _driver.Screen.Height);
-        PushButton(current.LeftButton, _previousMouse.LeftButton, HostMouseButton.Left, logical);
-        PushButton(current.RightButton, _previousMouse.RightButton, HostMouseButton.Right, logical);
-        PushButton(current.MiddleButton, _previousMouse.MiddleButton, HostMouseButton.Middle, logical);
+        // 비활성 창이나 클라이언트 영역 밖에서 시작한 누름은 게임 입력이 아니다. 받은 누름의 뗌은 밖에서도 전달한다.
+        bool canStart = CanStartPress(current, client);
+        _acceptedLeft = FilterButton(current.LeftButton, _previousMouse.LeftButton, _acceptedLeft, canStart, HostMouseButton.Left, logical);
+        _acceptedRight = FilterButton(current.RightButton, _previousMouse.RightButton, _acceptedRight, canStart, HostMouseButton.Right, logical);
+        _acceptedMiddle = FilterButton(current.MiddleButton, _previousMouse.MiddleButton, _acceptedMiddle, canStart, HostMouseButton.Middle, logical);
         _lastPumpLogical = logical;
         PumpLongPressFrame();
         _previousMouse = current;
+    }
+
+    /// <summary>창이 활성이고 포인터가 클라이언트 영역 안이어서 새 버튼 누름을 받을 수 있는지 판정한다. 2026-12-20 2.331</summary>
+    private bool CanStartPress(MouseState mouse, Rectangle client) =>
+        IsActive && mouse.X >= 0 && mouse.Y >= 0 && mouse.X < client.Width && mouse.Y < client.Height;
+
+    // 게임이 눌림으로 받은 버튼이다. 창 밖에서 시작한 누름은 뗄 때까지 거짓으로 남는다.
+    private bool _acceptedLeft, _acceptedRight, _acceptedMiddle;
+
+    /// <summary>한 버튼의 장치 상태를 창 안 누름만 남기도록 거른 뒤 입력으로 넣는다. 새로 받은 상태를 돌려준다. 2026-12-20 2.331</summary>
+    private bool FilterButton(ButtonState current, ButtonState previous, bool wasAccepted, bool canStart,
+        HostMouseButton button, ScreenPoint logical)
+    {
+        bool accepted = HostInputMapper.AcceptButton(current == ButtonState.Pressed, previous == ButtonState.Pressed,
+            wasAccepted, canStart);
+        PushButton(accepted ? ButtonState.Pressed : ButtonState.Released,
+            wasAccepted ? ButtonState.Pressed : ButtonState.Released, button, logical);
+        return accepted;
     }
 
     /// <summary>버튼 상태가 바뀌었을 때만 누름·뗌 사건을 넣는다. 왼쪽은 길게 누르기 펌프를 거친다.</summary>
@@ -1453,17 +1473,19 @@ public sealed partial class ClientHostGame : Game
         int key = (int)(kept >> InputCode.VirtualKeyShift);
         MouseState mouse = Mouse.GetState();
         KeyboardState keyboard = Keyboard.GetState();
+        Rectangle client = Window.ClientBounds;
+        // 폴링도 입력 큐와 같이 창 안에서 시작한 누름만 눌림으로 본다.
+        bool canStart = CanStartPress(mouse, client);
         bool down = key switch
         {
-            1 => mouse.LeftButton == ButtonState.Pressed,
-            2 => mouse.RightButton == ButtonState.Pressed,
-            4 => mouse.MiddleButton == ButtonState.Pressed,
+            1 => HostInputMapper.AcceptButton(mouse.LeftButton == ButtonState.Pressed, _previousMouse.LeftButton == ButtonState.Pressed, _acceptedLeft, canStart),
+            2 => HostInputMapper.AcceptButton(mouse.RightButton == ButtonState.Pressed, _previousMouse.RightButton == ButtonState.Pressed, _acceptedRight, canStart),
+            4 => HostInputMapper.AcceptButton(mouse.MiddleButton == ButtonState.Pressed, _previousMouse.MiddleButton == ButtonState.Pressed, _acceptedMiddle, canStart),
             0x11 => keyboard.IsKeyDown(Keys.LeftControl) || keyboard.IsKeyDown(Keys.RightControl),
             0x12 => keyboard.IsKeyDown(Keys.LeftAlt) || keyboard.IsKeyDown(Keys.RightAlt),
             >= 1 and <= 255 => keyboard.IsKeyDown((Keys)key),
             _ => false
         };
-        Rectangle client = Window.ClientBounds;
         InputEvent polled = HostInputMapper.PhysicalPoll(code, down, _pressedSince.Remove(key), IsActive,
             new ScreenPoint(mouse.X, mouse.Y), OutputRect(client.Width, client.Height), _driver.Screen.Width, _driver.Screen.Height);
         // 보류·변환 중에는 왼쪽 폴링의 누름/지난 누름을 숨겨 큐와 일치시킨다. 합성 폴링은 그대로 둔다.

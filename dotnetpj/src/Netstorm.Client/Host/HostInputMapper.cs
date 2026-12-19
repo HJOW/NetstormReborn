@@ -94,6 +94,17 @@ public static class HostInputMapper
         return code;
     }
 
+    /// <summary>장치의 버튼 눌림을 게임이 받을 눌림으로 거른다. 게임 창 안에서 시작한 누름만 받고, 받은 누름은 뗄 때까지 유지한다.</summary>
+    /// <remarks>MonoGame DesktopGL은 비활성 창이나 창 밖에서도 버튼 상태를 돌려주므로, 거르지 않으면 다른 프로그램을 누른 것이
+    /// 화면 밖 채팅 구분선을 잡아 끌어낸다. 원본 창 메시지는 클라이언트 영역의 누름만 전달한다. 2026-12-20 2.331</remarks>
+    /// <param name="down">지금 장치에서 눌려 있는지.</param>
+    /// <param name="wasDown">직전 프레임에 장치에서 눌려 있었는지.</param>
+    /// <param name="wasAccepted">직전 프레임에 게임이 눌림으로 받았는지.</param>
+    /// <param name="canStart">지금 새 누름을 시작할 수 있는지. 창이 활성이고 포인터가 클라이언트 영역 안일 때 참이다.</param>
+    /// <returns>게임이 눌림으로 받아야 하면 참이다.</returns>
+    public static bool AcceptButton(bool down, bool wasDown, bool wasAccepted, bool canStart) =>
+        down && (wasAccepted || (!wasDown && canStart));
+
     /// <summary>스크립트가 지정한 포인터를 cpppj 검사 폴링의 지원 코드에만 적용한다.</summary>
     /// <param name="code">호출자가 조회한 입력 코드.</param>
     /// <param name="pointer">스크립트가 지정한 코드와 좌표. 없으면 물리 장치를 쓴다.</param>

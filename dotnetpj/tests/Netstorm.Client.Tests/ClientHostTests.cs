@@ -307,4 +307,18 @@ public sealed class ClientHostTests
         Assert.Equal(new InputEvent(InputCode.LeftButton | InputCode.Release, 7, 9), input.Pop(false));
         driver.EndFrame(); Assert.Equal(["first.bmp"], saved); driver.Finish();
     }
+
+    /// <summary>창 밖이나 비활성 상태에서 시작한 누름은 누르고 있는 동안 창 안으로 들어와도 받지 않고, 받은 누름은 밖으로 끌어도 유지한다.
+    /// 다른 프로그램을 누른 것이 채팅 구분선을 끌어내던 결함을 고치며 2026-12-20 2.331에 추가했다.</summary>
+    [Fact]
+    public void ButtonPressStartsOnlyInsideActiveWindow()
+    {
+        // 창 밖에서 시작한 누름은 계속 눌러도 거절한다.
+        Assert.False(HostInputMapper.AcceptButton(down: true, wasDown: false, wasAccepted: false, canStart: false));
+        Assert.False(HostInputMapper.AcceptButton(down: true, wasDown: true, wasAccepted: false, canStart: true));
+        // 창 안에서 시작한 누름은 밖으로 나가도 뗄 때까지 유지한다.
+        Assert.True(HostInputMapper.AcceptButton(down: true, wasDown: false, wasAccepted: false, canStart: true));
+        Assert.True(HostInputMapper.AcceptButton(down: true, wasDown: true, wasAccepted: true, canStart: false));
+        Assert.False(HostInputMapper.AcceptButton(down: false, wasDown: true, wasAccepted: true, canStart: true));
+    }
 }
