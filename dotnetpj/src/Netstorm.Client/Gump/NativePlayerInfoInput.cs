@@ -114,7 +114,7 @@ public static class NativePlayerInfoInput
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(hooks);
         Memory<byte> record = Need(hooks.Participant)(node.Player);
-        Memory<byte> options = Need(hooks.Battle)(Read(record.Span, 0xa4)).Slice(0, 0x59);
+        Memory<byte> options = Need(hooks.Battle)(Read(record.Span, 0xa4)).Slice(0x59);
         if (change != SlotChange.Special)
         {
             int slot = unchecked((int)Read(record.Span, 0xa8));

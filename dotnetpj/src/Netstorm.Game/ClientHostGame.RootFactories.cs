@@ -85,6 +85,7 @@ public sealed partial class ClientHostGame
         {
             HandleOwned = (owner, token, code, first, second) => owner.HandleDispatch(token, code, first, second, _challenge, nsBase),
             Read = ReadOuter,
+            DrawPlayerButton = (token, target, _, background) => DrawNativePlayerInfoButton(menu.Tree, ReadOuter, token, target, background),
             Translate = Translate,
             StoreText = StoreString,
             Text = token => strings[token],

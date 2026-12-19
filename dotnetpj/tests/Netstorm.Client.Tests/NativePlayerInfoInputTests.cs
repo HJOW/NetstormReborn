@@ -66,7 +66,8 @@ public sealed class NativePlayerInfoInputTests
         /// <summary>실제 전투 옵션 기록을 준비한다.</summary>
         public byte[] Options(uint battle)
         {
-            byte[] bytes = new byte[0x59];
+            // 옵션은 cpp처럼 전투 기록의 0x59 위치부터다.
+            byte[] bytes = new byte[0x124];
             Battles[battle] = bytes;
             return bytes;
         }
@@ -158,10 +159,10 @@ public sealed class NativePlayerInfoInputTests
     public void LeftTagRankDownChangesSlot()
     {
         var scene = new Scene();
-        scene.Battles[2][0x4f + 1] = 10;
+        scene.Battles[2][0x59 + 0x4f + 1] = 10;
         uint result = NativePlayerInfoInput.Handle(scene.Node, 0x20, 0xA3, 3 + 300u, scene.Hooks());
         Assert.Equal(1u, result);
-        Assert.Equal(9, scene.Battles[2][0x4f + 1]);
+        Assert.Equal(9, scene.Battles[2][0x59 + 0x4f + 1]);
         Assert.Single(scene.Packets);
         Assert.Single(scene.DataCalls);
         Assert.Equal((2u, 0x57u), (scene.DataCalls[0].Battle, scene.DataCalls[0].Kind));
@@ -175,7 +176,7 @@ public sealed class NativePlayerInfoInputTests
         var scene = new Scene();
         uint result = NativePlayerInfoInput.Handle(scene.Node, 0x20, 0xA3, 3 + 100u, scene.Hooks());
         Assert.Equal(1u, result);
-        Assert.Equal(1, scene.Battles[2][0x3f + 1]);
+        Assert.Equal(1, scene.Battles[2][0x59 + 0x3f + 1]);
         Assert.Equal([1u], scene.Auxiliaries);
         Assert.Single(scene.DataCalls);
     }
@@ -202,9 +203,9 @@ public sealed class NativePlayerInfoInputTests
     {
         var scene = new Scene();
         Assert.Equal(1u, NativePlayerInfoInput.Handle(scene.Node, 0x30, 0xA3, 3 + 200u, scene.Hooks()));
-        Assert.Equal(1, scene.Battles[2][0x47 + 1]);
+        Assert.Equal(1, scene.Battles[2][0x59 + 0x47 + 1]);
         Assert.Equal(1u, NativePlayerInfoInput.Handle(scene.Node, 0x30, 0xA3, 3 + 300u, scene.Hooks()));
-        Assert.Equal(1, scene.Battles[2][0x4f + 1]);
+        Assert.Equal(1, scene.Battles[2][0x59 + 0x4f + 1]);
         Assert.Equal(2, scene.Packets.Count);
     }
 

@@ -620,7 +620,7 @@ public static class HudNsInfoMetaPlayer
         else
         {
             ReadOnlyMemory<byte> participant = globals.Challenge.Participant(panel.Player);
-            ReadOnlyMemory<byte> options = globals.Challenge.Battle(ReadField(participant.Span, 0xa4)).Slice(0, 0x59);
+            ReadOnlyMemory<byte> options = globals.Challenge.Battle(ReadField(participant.Span, 0xa4)).Slice(0x59);
             bool ownMaster = (ReadField(globals.Challenge.Participant(Need(globals.Owner)()).Span, 0x64) & 4u) != 0;
             Need(hooks.TextFlags)(panel.Text).Value &= ~0x10u;
             Need(hooks.Enabled)(panel.Start, false);
@@ -975,7 +975,7 @@ public static class HudNsInfoMetaBattle
             if ((ReadField(battle.Span, 0, 1) & 1u) != 0)
             {
                 Need(hooks.TextFlags)(panel.Title).Value |= 8u;
-                ReadOnlyMemory<byte> options = battle.Slice(0, 0x59);
+                ReadOnlyMemory<byte> options = battle.Slice(0x59);
                 PrepareSettings(panel, ReadField(options.Span, 0, 1));
                 Need(hooks.Parse)(panel.Title, "~y~E~[T1]Game Type~[T0]\n");
                 string type = Need(hooks.OptionValueText)(options, 0);

@@ -15,6 +15,8 @@ public sealed class NativeBattleInfoInputTests
 
         /// <summary>같은 실제 CS 전투 기록이다.</summary>
         public byte[] Record { get; } = new byte[0x100];
+        /// <summary>cpp처럼 전투 기록의 0x59 위치부터인 옵션 구역이다.</summary>
+        public Span<byte> Options => Record.AsSpan(0x59);
 
         /// <summary>제목 serial이다.</summary>
         public uint TitleSerial { get; set; } = 0xB1;
@@ -41,6 +43,7 @@ public sealed class NativeBattleInfoInputTests
         public Scene()
         {
             Record[0] = 1;
+            Options[0] = 1;
         }
 
         /// <summary>같은 실제 외부 장치 묶음이다.</summary>
@@ -86,7 +89,7 @@ public sealed class NativeBattleInfoInputTests
         uint result = NativeBattleInfoInput.Handle(900, scene.Node, 0x10, 0xB1, 1, scene.Hooks());
         Assert.Equal(1u, result);
         Assert.Equal(1, scene.Sounds);
-        Assert.Equal(scene.Node.Settings[1, 0], scene.Record[1]);
+        Assert.Equal(scene.Node.Settings[1, 0], scene.Options[1]);
         Assert.Single(scene.DataCalls);
         Assert.Equal((2u, 0x57u), (scene.DataCalls[0].Battle, scene.DataCalls[0].Kind));
         Assert.Single(scene.Pushed);
@@ -102,7 +105,7 @@ public sealed class NativeBattleInfoInputTests
         scene.Node.Settings[3, 0] = 1;
         uint result = NativeBattleInfoInput.Handle(900, scene.Node, 0x10, 0xB1, 4, scene.Hooks());
         Assert.Equal(1u, result);
-        Assert.Equal(1, scene.Record[3]);
+        Assert.Equal(1, scene.Options[3]);
         Assert.Single(scene.DataCalls);
         var plain = new Scene();
         plain.Node.Changed = 0;
@@ -141,13 +144,13 @@ public sealed class NativeBattleInfoInputTests
         Assert.Empty(scene.DataCalls);
         uint set = NativeBattleInfoInput.Handle(900, scene.Node, 0x12, 0, (1u << 16) | 2u, scene.Hooks());
         Assert.Equal(0u, set);
-        Assert.Equal(2, scene.Record[1]);
+        Assert.Equal(2, scene.Options[1]);
         Assert.Single(scene.DataCalls);
         Assert.Equal(1u, NativeBattleInfoInput.Handle(900, scene.Node, 0x13, 0, 9, scene.Hooks()));
-        Assert.Equal(1, scene.Record[0x16]);
-        Assert.Equal(9, scene.Record[0x17]);
+        Assert.Equal(1, scene.Options[0x16]);
+        Assert.Equal(9, scene.Options[0x17]);
         Assert.Equal(1u, NativeBattleInfoInput.Handle(900, scene.Node, 0x14, 0, 9, scene.Hooks()));
-        Assert.Equal(0, scene.Record[0x16]);
+        Assert.Equal(0, scene.Options[0x16]);
     }
 
     /// <summary>기본값 적용은 1..21을 원문 순서로 쓴다. 0.915에서 추가됐다.</summary>

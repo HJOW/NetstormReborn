@@ -227,7 +227,7 @@ public sealed class HudNsInfoMetaPlayerTests
         var scene = new Scene();
         scene.Flags[101] = new UIntBox();
         scene.WriteParticipant(1, 0, 1, "x", slot: 3);
-        scene.Challenge.Battle(0).Span[0x3f + 3] = 1;
+        scene.Challenge.Battle(0).Span[0x59 + 0x3f + 3] = 1;
         scene.Panel.Player = 1;
         var hooks = scene.Hooks();
         HudNsInfoMetaPlayer.Layout(10, scene.Globals(), hooks);

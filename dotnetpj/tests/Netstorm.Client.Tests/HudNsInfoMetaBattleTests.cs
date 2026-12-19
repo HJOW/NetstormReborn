@@ -158,7 +158,8 @@ public sealed class HudNsInfoMetaBattleTests
         scene.Panel.Battle = 2;
         scene.Panel.Mode = 2;
         scene.Panel.Settings[1, 1] = 1;
-        var battle = scene.Challenge.Battle(2).Span;
+        scene.Challenge.Battle(2).Span[0] = 1;
+        var battle = scene.Challenge.Battle(2).Span[0x59..];
         battle[0] = 1;
         battle[1] = 9;
         battle[2] = 9;
@@ -174,7 +175,8 @@ public sealed class HudNsInfoMetaBattleTests
         var scene = new Scene();
         scene.Panel.Battle = 2;
         scene.Panel.Mode = 0;
-        var battle = scene.Challenge.Battle(2).Span;
+        scene.Challenge.Battle(2).Span[0] = 1;
+        var battle = scene.Challenge.Battle(2).Span[0x59..];
         battle[0] = 1;
         battle[1] = 2;
         battle[2] = 9;
@@ -190,7 +192,8 @@ public sealed class HudNsInfoMetaBattleTests
         var scene = new Scene();
         scene.Panel.Battle = 2;
         scene.Panel.Mode = 0;
-        var battle = scene.Challenge.Battle(2).Span;
+        scene.Challenge.Battle(2).Span[0] = 1;
+        var battle = scene.Challenge.Battle(2).Span[0x59..];
         battle[0] = 1;
         battle[0x16] = 1;
         battle[0x17] = 5;

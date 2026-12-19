@@ -80,6 +80,7 @@ public static class HostNsInfoRootDevices
             ObjectOwner = baseDevices.ObjectOwner,
             TechWeight = baseDevices.TechWeight,
             RankPicture = baseDevices.RankPicture,
+            DrawPlayerButton = baseDevices.DrawPlayerButton,
             Describe = baseDevices.Describe,
             Assertion = baseDevices.Assertion,
             MousePoint = hooks.MousePoint,

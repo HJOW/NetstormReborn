@@ -80,6 +80,11 @@ public sealed class GumpBackgroundDraw
         Background(rect, node.BackgroundFlags, node.Type, node.Frame);
     }
 
+    /// <summary>같은 표면에 TYPE의 SHP 한 프레임을 원색 기준점으로 그린다(004daa70).</summary>
+    /// <param name="type">그림의 TYPE 번호.</param><param name="frame">프레임 번호.</param><param name="position">기준점.</param>
+    /// <remarks>2026-12-20 2.342에서 NSInfo 특수 버튼용으로 추가했다.</remarks>
+    public void Shape(uint type, uint frame, ScreenPoint position) => Require(_hooks.Shape)(new(type, frame, position, false));
+
     /// <summary>체크→단색→질감 순으로 선택한다. flat의 선은 왼쪽→위→오른쪽→아래 순서며 pressed로 색을 바꾸지 않는다.</summary>
     public void Background(ScreenRect rect, uint flags, uint type, uint frame)
     {

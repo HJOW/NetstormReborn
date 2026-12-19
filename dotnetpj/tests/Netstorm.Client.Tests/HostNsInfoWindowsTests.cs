@@ -302,9 +302,10 @@ public sealed class HostNsInfoWindowsTests
         WriteParticipant(challenge, 3, battle: 2, flags: 5, name: "boss", sid: 9);
         scene.Owners[7] = owner;
         scene.Owners[9] = owner;
-        var battle = challenge.Battle(2).Span;
+        challenge.Battle(2).Span[0] = 1;
+        var battle = challenge.Battle(2).Span[0x59..];
         battle[0] = 1;
-        BitConverter.GetBytes(3u).CopyTo(battle.Slice(0x38, 4));
+        BitConverter.GetBytes(3u).CopyTo(challenge.Battle(2).Span.Slice(0x38, 4));
         uint token = host.Ns.Create(); var root = Assert.IsType<HudNsInfoNode>(scene.Menu.Tree.Node(token));
         scene.Storage.OwnerMode.Challenge = true; scene.Game.Player.PlayerKnown = 1;
         root.BaseWidth = 300; root.BaseHeight = 200;
@@ -388,9 +389,10 @@ public sealed class HostNsInfoWindowsTests
         uint owner = scene.Game.Player.BattleOwner;
         WriteParticipant(challenge, owner, battle: 2, flags: 1 | 4 | 2 | 0x2000, name: "me", sid: 7);
         WriteParticipant(challenge, 5, battle: 2, flags: 1 | 2 | 0x2000, name: "ok", sid: 8);
-        var battle = challenge.Battle(2).Span;
-        BitConverter.GetBytes(owner).CopyTo(battle.Slice(0x38, 4));
-        BitConverter.GetBytes(5u).CopyTo(battle.Slice(0x3c, 4));
+        challenge.Battle(2).Span[0] = 1;
+        var battle = challenge.Battle(2).Span[0x59..];
+        BitConverter.GetBytes(owner).CopyTo(challenge.Battle(2).Span.Slice(0x38, 4));
+        BitConverter.GetBytes(5u).CopyTo(challenge.Battle(2).Span.Slice(0x3c, 4));
         scene.Owners[7] = owner;
         scene.Owners[8] = owner;
         uint token = scene.Ns.Create(); var root = Assert.IsType<HudNsInfoNode>(scene.Menu.Tree.Node(token));
@@ -413,9 +415,10 @@ public sealed class HostNsInfoWindowsTests
         uint owner = scene.Game.Player.BattleOwner;
         WriteParticipant(challenge, owner, battle: 2, flags: 1 | 4 | 2 | 0x2000, name: "me", sid: 7);
         WriteParticipant(challenge, 5, battle: 2, flags: 1 | 2, name: "notready", sid: 8);
-        var battle = challenge.Battle(2).Span;
-        BitConverter.GetBytes(owner).CopyTo(battle.Slice(0x38, 4));
-        BitConverter.GetBytes(5u).CopyTo(battle.Slice(0x3c, 4));
+        challenge.Battle(2).Span[0] = 1;
+        var battle = challenge.Battle(2).Span[0x59..];
+        BitConverter.GetBytes(owner).CopyTo(challenge.Battle(2).Span.Slice(0x38, 4));
+        BitConverter.GetBytes(5u).CopyTo(challenge.Battle(2).Span.Slice(0x3c, 4));
         scene.Owners[7] = owner;
         scene.Owners[8] = owner;
         uint token = scene.Ns.Create(); var root = Assert.IsType<HudNsInfoNode>(scene.Menu.Tree.Node(token));
@@ -436,8 +439,9 @@ public sealed class HostNsInfoWindowsTests
         uint owner = scene.Game.Player.BattleOwner;
         WriteParticipant(challenge, owner, battle: 2, flags: 1 | 4 | 2 | 0x2000, name: "boss", sid: 7);
         WriteParticipant(challenge, 5, battle: 2, flags: 1 | 2, name: "me", sid: 8);
-        var battle = challenge.Battle(2).Span;
-        BitConverter.GetBytes(5u).CopyTo(battle.Slice(0x38, 4));
+        challenge.Battle(2).Span[0] = 1;
+        var battle = challenge.Battle(2).Span[0x59..];
+        BitConverter.GetBytes(5u).CopyTo(challenge.Battle(2).Span.Slice(0x38, 4));
         scene.Owners[7] = owner;
         scene.Owners[8] = owner;
         uint token = scene.Ns.Create(); var root = Assert.IsType<HudNsInfoNode>(scene.Menu.Tree.Node(token));
@@ -508,7 +512,8 @@ public sealed class HostNsInfoWindowsTests
     {
         using var scene = new Scene();
         var challenge = new ClientChallengeGlobals(); challenge.Prepare();
-        var battle = challenge.Battle(2).Span;
+        challenge.Battle(2).Span[0] = 1;
+        var battle = challenge.Battle(2).Span[0x59..];
         battle[0] = 1;
         battle[0x16] = 1;
         battle[0x17] = 5;
@@ -533,7 +538,8 @@ public sealed class HostNsInfoWindowsTests
     {
         using var scene = new Scene();
         var challenge = new ClientChallengeGlobals(); challenge.Prepare();
-        var battle = challenge.Battle(2).Span;
+        challenge.Battle(2).Span[0] = 1;
+        var battle = challenge.Battle(2).Span[0x59..];
         battle[0] = 1;
         uint token = scene.Ns.Create(); var root = Assert.IsType<HudNsInfoNode>(scene.Menu.Tree.Node(token));
         var panel = Assert.IsType<HudBattleInfoNode>(scene.Menu.Tree.Node(root.Battle));
@@ -556,7 +562,8 @@ public sealed class HostNsInfoWindowsTests
         uint token = scene.Ns.Create(); var root = Assert.IsType<HudNsInfoNode>(scene.Menu.Tree.Node(token));
         var panel = Assert.IsType<HudBattleInfoNode>(scene.Menu.Tree.Node(root.Battle));
         panel.Battle = 2;
-        var battle = challenge.Battle(2).Span;
+        challenge.Battle(2).Span[0] = 1;
+        var battle = challenge.Battle(2).Span[0x59..];
         battle[0] = 1;
         battle[0x16] = 1;
         battle[0x17] = 5;

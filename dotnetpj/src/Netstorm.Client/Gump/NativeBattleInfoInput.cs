@@ -105,7 +105,7 @@ public static class NativeBattleInfoInput
             return 0;
         }
 
-        Memory<byte> options = battle.Slice(0, 0x59);
+        Memory<byte> options = battle.Slice(0x59);
         uint code = @event & 0x03ffffffu;
         uint result = 0;
         uint changed = 0;
