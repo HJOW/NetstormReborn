@@ -89,7 +89,6 @@ public sealed class HostStartupScene
         _productCredits = new Config(Configuration.Registry, ProductVersion.CreditsObject);
         _productCredits.Append(ProductPresentation.PatchCreditsBody);
         _productCredits.Append(ProductPresentation.ResetAllBody);
-        _productCredits.Append(ProductPresentation.MultiplayerUnavailableBody);
         _productCredits.Append(ProductPresentation.ResolutionRestartBody);
         string palettePath = Configuration.PathSpec("GamePalSpec", Configuration.PathSpec("fortPal"));
         string titlePath = Configuration.PathSpec("BackgroundGifSpec", "titleMenu");

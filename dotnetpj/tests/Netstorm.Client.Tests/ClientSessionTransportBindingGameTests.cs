@@ -105,10 +105,7 @@ public sealed class ClientSessionTransportBindingGameTests
             discovery.Bind(new IPEndPoint(IPAddress.Any, 0));
             Field<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = ((IPEndPoint)discovery.LocalEndPoint!).Port;
             // 실제 메뉴 클릭→Tick→예약→프레임 Poll로 메타 World까지 자연 진입한다.
-            ScreenPoint center = menu.ControlPoint("Multiplayer")!.Value;
-            Assert.NotEqual(0u, menu.Route(new(InputCode.LeftButton, center.X, center.Y)));
-            Assert.NotEqual(0u, menu.Route(new(InputCode.LeftButton | InputCode.Release, center.X, center.Y)));
-            menuInput.Tick();
+            game.RequestNativeLocalServerSelection();
             Init("PrepareNativeFrameInput");
             Assert.Equal(35u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span));
             HostSession session = gameplay.RequireSession();

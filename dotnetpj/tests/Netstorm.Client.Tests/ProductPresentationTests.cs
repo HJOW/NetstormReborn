@@ -141,6 +141,5 @@ public sealed class ProductPresentationTests
         Assert.Contains("Copyright 2026 HJOW", credits);
         Assert.DoesNotContain("[ResetAll]", credits);
         Assert.Contains(",Tell,Patch1101.Credits", ProductPresentation.TellBody("credits", "[Credits]\n", language));
-        Assert.Contains("$Button=OK,Tell,Blank", ProductPresentation.TellBody("Patch1101.MultiplayerUnavailable", "original", language));
     }
 }

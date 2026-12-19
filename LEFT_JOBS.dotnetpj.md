@@ -72,7 +72,7 @@
 - [x] <a id="dn-cp1456-meta-name"></a>**DN-CP1456-1 메타 객체 기본 이름 결선(1.899·1.907).** CP1456이 실제 TCP 메타맵 챌린지 링 우클릭 종료를 `RawCampaignSession::ObjectBaseName`(원문0049af80)으로 고친 것([CP 수정·검증](docs/exe/cpp-long-press-meta-1456-20261207.md))을 DN-CP1456-1a `HostSession.ObjectBaseName` 조회(1.899)·1b 메타 객체 메뉴 이름 갈고리 `TypeName` 결선(1.907, [H-1f3a3c1](#now) e)으로 이었다. 실제 TCP 메타맵 우클릭 재현은 R11([H-1f3a3c2](#now))이다. [1.899](docs/dotnet-canon-1899-20261207.md) · [1.907](docs/dotnet-canon-1907-20261208.md)
 
 - [x] **DN-MP-01·DN-MP-06·DN-MP-09 완료.** DN-MP-01 공통 도움말 setter(1.077·1.079, `GumpButtonTree.Ownership.cs`를 CP1363과 맞추고 생산 HUD 우클릭 도움말 확인)·DN-MP-06 네트워크 시계/프레임 경과(1.777, 원문00460e90/00467c80대로 `RawCampaignArcherBindings.PrepareFrame`·`RawSurfaceWorld.PrepareFrame`의 음수/역행 거부 제거)·DN-MP-09 simulconnect 설정 해석(1.782, `ClientMain.cpp`791행처럼 `InterpretNetwork`, `ClientValueOptionsTests`). 실제 두 참가자 TCP·정지/재개 장기 검증과 listener 소비자는 R11([DN-V4](#verify-bundles))이다. 원문은 [1.439](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261202-through-1439)·[2.194 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261215-through-2194) 0.1. [1.777](docs/dotnet-canon-1777-20261205.md) · [1.782](docs/dotnet-canon-1782-20261205.md)
-- [ ] **DN-MP-02 일반 MP 옵션 수명/스타일.** CP1364의 루트 Push/Attach·자식 Move·스타일 파서 교정을 참고해 이름/서버 반복 갱신·형제 순환·닫기를 검사한다. DN 일반 옵션 창의 실제 연결은 별도 확인한다.
+- [ ] **DN-MP-02 일반 MP 옵션 수명/스타일.** CP1364의 루트 Push/Attach·자식 Move·스타일 파서 교정을 참고해 이름/서버 반복 갱신·형제 순환·닫기를 검사한다. DN 일반 옵션 창의 실제 연결은 별도 확인한다. 진행(2.334): DN 일반 옵션 창을 실제 연결했고 이름 반복 갱신·닫기·재진입을 확인했다. 서버 주소 갱신은 LAN 대기실과 함께 남는다.
 - [ ] **DN-MP-03 일반 로그인 안내 두 경계.** Client 장기 State7/즉시8의 Progress와 공통72h CreatingIslands를 실제 UI에 연결한다. 미션 전용 설정만으로 일반 LAN 완료를 판정하지 않는다(CP1365 안내 연결 완료, 전체 로그인은1367 확인).
   - 진행(1.756·1.786·1.809): 72h CreatingIslands를 Game의 `ShowNativeLoginWaiting`(번역된 `Creating Islands.`)에, 로그인 State8~10의 Progress/ConnectedProgress를 `ShowNativeLoginProgress`로 실제 HTML 진행 창에 연결했고 1.809에서 State9 만료·State13 `Connected()`·`LoginTimer` 완료 관문의 자연 반납을 이었다. 남음: SL-9/R11에서 일반 missionPost0·저장 재접속·즉시8·중앙섬 유/무를 실제 UI로 구별 확인한다([계약](docs/dotnet-cpp-lan-followup-20261126.md)). [1.756](docs/dotnet-canon-1756-20261205.md) · [1.786](docs/dotnet-canon-1786-20261205.md) · [1.809](docs/dotnet-canon-1809-20261206.md)
 - [ ] **DN-MP-04 Source/수신·공유 Fort 모드·17/18.** CP1366/1367의 비인계Fort 두끝·누락6수신/채널 해제·객체Chaff/장기후처리3모드를 대조한다. DN도 실제 인수/재접속을 검증하며 임의 성공/전역 표 삭제로 우회하지 않는다. 아래 두 세부가 닫히면 체크한다. [근거](docs/dotnet-cpp-lan-followup-20261126.md)
@@ -269,6 +269,8 @@
 
 **2026-12-20 [2.333](docs/dotnet-canon-2333-20261220.md) 생산 덱 2열의 편집 화면 확인.** DN-DECKCOL-1c는 24개를 넘는 미션 덱이 남아 열어 둔다.
 
+**2026-12-20 [2.334](docs/dotnet-canon-2334-20261220.md) Multiplayer Options 창·Cancel 복귀 완료(DN-MPCANCEL-01·02).** 남은 멀티플레이 입구는 cpppj 11.01 LAN 대기실(Host/Join·서버 주소)의 이식이다.
+
 ### 0.2 최초 실행 상태 — 2.050 실제 Game 확인 완료(미션 결과·전체화면 재실행은 R6/R7)
 
 원본 관찰과 cpppj 1314 구현이 완료됐다. DN은 2.050에서 빈 사용자 루트·무옵션 데이터 사본으로 아래 네 항목을 실제 Game으로 확인했다. DN은 1.054(SL-5)부터 `NativeMainMenuState`가 `WelcomeGiven`으로 Welcome/Tips를 나누고, 1.246에서 실제 State3 Tick이 Welcome/Tips 대화창을 실제 HTML로 여는 것을 확인했으며(격리 사용자 루트), 1.250부터 기본 실행이 타이틀→메인 메뉴로 부팅한다. [원본 관찰](docs/exe/original-first-run-20261116.md) · [cpppj 1314](docs/exe/cpp-first-run-1314-20261116.md) · [1.246](docs/dotnet-canon-1246-20261129.md) · [2.050](docs/dotnet-canon-2050-20261213.md)
@@ -416,8 +418,8 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 
 2026-12-19 [2.313](docs/dotnet-canon-2313-20261219.md) 확인: DN에는 이 선택 화면이 아직 없고 버튼이 없는 Fort를 읽어 종료하던 것을 안내 창으로 막았다. 아래 두 항목은 옵션 창을 옮긴 뒤에 한다(R11).
 
-- [ ] **DN-MPCANCEL-01 제품 취소 복귀.** CPP 수정과 해당 C# 상태/호스트 소비자를 대조해 최상위 선택 화면 Cancel을 메인 메뉴 복귀에 연결한다. UI/임시 상태를 정리하고 프로필·설정은 보존한다. 하위 이름/프로필/주소 입력창의 개별 취소와 연결 이후 대기실 취소는 기존 문맥을 보존하며 PORT_MAP 반영을 기록한다.
-- [ ] **DN-MPCANCEL-02 반복 왕복·회귀 검증(DN-V4).** 영어/한국어에서 메인 메뉴 → Multiplayer → Cancel → 메인 메뉴를 반복하고 Campaign/Options·Multiplayer 재진입의 실제 입력을 확인한다. ESC 메뉴 우회 없이 취소 클릭으로 복귀해야 한다. 하위창 취소·Connect/LAN 진입 회귀와 집중 검사·격리 실제 창 정상 종료를 확인한다.
+- [x] **DN-MPCANCEL-01 제품 취소 복귀(2.334, 2026-12-20).** Multiplayer → 마지막 온라인 Fort의 State6 → Multiplayer Options 창을 옮기고 Cancel을 LeaveBattle(2,2) 메인 메뉴 복귀에 연결했다. 하위 이름 입력·저장 목록의 취소는 창을 유지한다. PORT_MAP에 반영했다. [2.334](docs/dotnet-canon-2334-20261220.md)
+- [x] **DN-MPCANCEL-02 반복 왕복·회귀 검증(2.334).** 영어·한국어 실제 창에서 3회 왕복 뒤 Campaign·Options 입력, 하위창 취소, Connect! 검색 화면과 그 Cancel, 1-1 미션 시작을 확인했고 집중 검사가 통과했다. 두 참가자 접속은 DN-MP-05(R11)다.
 
 ## 1. 단계별 작업과 완료 기준
 

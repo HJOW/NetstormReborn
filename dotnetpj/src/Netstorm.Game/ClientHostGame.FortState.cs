@@ -292,7 +292,7 @@ public sealed partial class ClientHostGame
                     return InstallNativePreparedFortState(true, () => NativeBattleReturnState.Complete(saved, _stateResources.Music.ResultStateBox, new NativeBattleReturnTailHooks
                     {
                         Tell = target => (_menuInput ?? throw new InvalidOperationException("일반 복귀의 실제 Tell 소비자 없음")).ShowTell(target),
-                        MultiplayerOptions = () => throw new InvalidOperationException("일반 복귀의 Multiplayer Options 미연결(R11)"),
+                        MultiplayerOptions = () => OpenNativeMultiplayerOptions(),
                     }));
                 },
             });

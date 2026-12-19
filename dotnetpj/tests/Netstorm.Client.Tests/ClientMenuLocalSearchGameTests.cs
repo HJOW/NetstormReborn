@@ -104,12 +104,8 @@ public sealed class ClientMenuLocalSearchGameTests
             discovery.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
             discovery.Bind(new IPEndPoint(IPAddress.Any, 0));
             Field<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = ((IPEndPoint)discovery.LocalEndPoint!).Port;
-            // 실제 메뉴 버튼 클릭이 상위 Multiplayer 명령을 입력 Tick까지 전달한다.
-            ScreenPoint center = menu.ControlPoint("Multiplayer")!.Value;
-            Assert.NotEqual(0u, menu.Route(new(InputCode.LeftButton, center.X, center.Y)));
-            Assert.NotEqual(0u, menu.Route(new(InputCode.LeftButton | InputCode.Release, center.X, center.Y)));
-            menuInput.Tick();
-            // 탐침 직접 호출 없이 원본 로컬 서버 선택 예약만 다음 State에 쓴다.
+            // Multiplayer Options의 Connect가 부르는 원본 로컬 서버 선택 예약만 다음 State에 쓴다(2026-12-20 2.334에서 메뉴 버튼과 분리).
+            game.RequestNativeLocalServerSelection();
             Assert.Equal(19u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
             Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x40..]));
             Assert.Equal(uint.MaxValue, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x44..]));
@@ -121,9 +117,8 @@ public sealed class ClientMenuLocalSearchGameTests
             Assert.True(surface.Storage.OwnerMode.Challenge);
             Assert.True(local.LocalServerSearchEnd.Value > 0);
             Assert.False(game.EnsureNativeMetaTransport().Released);
-            // 실행 중 월드(메타 세션)가 있으면 메뉴 검색 예약을 거부한다(버튼은 메타 진입 때 해제되므로 같은 상위 명령을 직접 보낸다).
-            menuInput.Post(new MainMenuAction("Multiplayer", ""));
-            Assert.Throws<InvalidOperationException>(() => menuInput.Tick());
+            // 실행 중 월드(메타 세션)가 있으면 옵션 창 밖의 검색 예약을 거부한다.
+            Assert.Throws<InvalidOperationException>(() => game.RequestNativeLocalServerSelection());
         }
         finally
         {
@@ -212,12 +207,11 @@ public sealed class ClientMenuLocalSearchGameTests
             // 실제 Post·Tick으로 한 번 예약한 뒤 다시 예약하면 거부되고 첫 예약이 보존된다.
             menuInput.Post(new MainMenuAction("Multiplayer", ""));
             menuInput.Tick();
-            Assert.Equal(19u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
+            // 메뉴 버튼은 마지막 온라인 Fort를 읽는 State6을 예약한다.
+            Assert.Equal(6u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
             menuInput.Post(new MainMenuAction("Multiplayer", ""));
             Assert.Throws<InvalidOperationException>(() => menuInput.Tick());
-            Assert.Equal(19u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
-            Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x40..]));
-            Assert.Equal(uint.MaxValue, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x44..]));
+            Assert.Equal(6u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
             // 모르는 상위 명령은 기존처럼 명시 실패한다.
             menuInput.Post(new MainMenuAction("UnknownCommand", ""));
             var unknown = Assert.Throws<InvalidOperationException>(() => menuInput.Tick());

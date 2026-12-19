@@ -39,17 +39,6 @@ public static class ProductPresentation
     /// <summary>Reset All 확인 창의 일본어 본문이다.</summary>
     public const string ResetAllJapaneseBody = "<h2>すべてリセット</h2>\n<p>設定とキャンペーンの<br>進行状況をすべて<br>リセットしますか？<br>リセット後に<br>ゲームを終了します。\n$Button=リセット,Tell,Patch1101.ResetAllConfirmed\n$Button=キャンセル,Tell,Blank\n";
 
-    /// <summary>멀티플레이를 아직 시작할 수 없을 때 메인 메뉴에 여는 영어 안내다.</summary>
-    /// <remarks>
-    /// 2026-12-19 2.313에서 추가했다. 원문 [NotImplemented]의 확인 단추는 직전 Tell이 없으면 글자로 남아 전용 섹션을 둔다.
-    /// 멀티플레이 옵션 창을 옮기면(R11) 없앤다.
-    /// </remarks>
-    public const string MultiplayerUnavailableBody = "[MultiplayerUnavailable]\n<h2>Multiplayer</h2>\n<p>Multiplayer is not available in this version yet.\n$Button=OK,Tell,Blank\n";
-    /// <summary>멀티플레이 안내의 한국어 본문이다.</summary>
-    public const string MultiplayerUnavailableKoreanBody = "<h2>멀티플레이</h2>\n<p>이 버전에서는 아직 멀티플레이를 사용할 수 없습니다.\n$Button=확인,Tell,Blank\n";
-    /// <summary>멀티플레이 안내의 일본어 본문이다.</summary>
-    public const string MultiplayerUnavailableJapaneseBody = "<h2>マルチプレイ</h2>\n<p>このバージョンでは<br>マルチプレイを<br>まだ利用できません。\n$Button=OK,Tell,Blank\n";
-
     /// <summary>미션 중 논리 크기가 다른 해상도를 골랐을 때의 안내 본문(영어)이다.</summary>
     /// <remarks>2026-12-19 2.321에서 DN-RES용으로 추가했다.</remarks>
     public const string ResolutionRestartBody = "[ResolutionRestart]\n<h2>Resolution</h2>\n<p>The new resolution will be used the next time you start the game.\n$Button=OK,Tell,Blank\n";
@@ -146,15 +135,6 @@ public static class ProductPresentation
             if (language == SpanishLanguage) return "<h2>Resolución</h2>\n<p>La nueva resolución se usará la próxima vez que inicie el juego.\n$Button=OK,Tell,Blank\n";
             if (korean) return "<h2>해상도</h2>\n<p>새 해상도는 게임을 다시 실행할 때 적용됩니다.\n$Button=확인,Tell,Blank\n";
             if (japanese) return "<h2>解像度</h2>\n<p>新しい解像度は<br>次の起動から<br>適用されます。\n$Button=OK,Tell,Blank\n";
-        }
-        // 멀티플레이 안내의 언어별 본문이다.
-        if (Lower(target) == Lower(ProductVersion.CreditsObject + ".multiplayerunavailable"))
-        {
-            if (language == FrenchLanguage) return "<h2>Multijoueur</h2>\n<p>Le mode multijoueur n'est pas encore disponible dans cette version.\n$Button=OK,Tell,Blank\n";
-            if (language == GermanLanguage) return "<h2>Mehrspieler</h2>\n<p>Der Mehrspielermodus ist in dieser Version noch nicht verfügbar.\n$Button=OK,Tell,Blank\n";
-            if (language == SpanishLanguage) return "<h2>Multijugador</h2>\n<p>El modo multijugador aún no está disponible en esta versión.\n$Button=OK,Tell,Blank\n";
-            if (korean) return MultiplayerUnavailableKoreanBody;
-            if (japanese) return MultiplayerUnavailableJapaneseBody;
         }
         // 한국어·일본어의 새 항목 본문은 고정 번역본이다
         if (korean && IsCreditsTarget(target))

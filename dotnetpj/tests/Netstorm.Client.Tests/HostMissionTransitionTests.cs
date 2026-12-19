@@ -1460,18 +1460,16 @@ public sealed class HostMissionTransitionTests
         Assert.True(Coordinate(14) > x + 3, $"사제가 가지 않음 {Coordinate(14)}");
     }
 
-    /// <summary>Fort가 없는 메인 메뉴의 Multiplayer는 종료하지 않고 안내 창만 연다.</summary>
-    /// <remarks>2026-12-19 2.313에서 추가했다. 메타 화면이 없는 Fort를 읽다가 FileNotFoundException으로 종료하던 결함을 고정한다.</remarks>
+    /// <summary>메뉴 Multiplayer는 마지막 온라인 Fort를 State6으로 읽고, Fort가 없는 새 사용자에서도 종료하지 않는다.
+    /// 2.313의 안내 창을 옵션 창 흐름으로 바꾸며 2026-12-20 2.334에서 고쳤다.</summary>
     [Fact]
-    public void MultiplayerWithoutFortShowsNoticeInsteadOfFailing()
+    public void MultiplayerRequestsOnlineFortRead()
     {
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene();
         var state = (ClientLocalStateGlobals)typeof(ClientHostGame).GetField("_localState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
         scene.Game.DispatchNativeMainMenuCommand(new MainMenuAction("Multiplayer", ""));
-        // 예약이 있었다면 여기서 메타 화면으로 넘어가 예외가 난다.
-        for (int frame = 0; frame < 10; frame++) scene.Frame();
-        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.State.Next.Span));
+        Assert.Equal(6u, BinaryPrimitives.ReadUInt32LittleEndian(state.State.Next.Span));
     }
 
     /// <summary>아직 아무것도 든 적이 없는 미션에서 정지와 해제가 종료 없이 된다.</summary>

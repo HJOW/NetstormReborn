@@ -20,10 +20,12 @@ public sealed partial class ClientHostGame
     /// 다음 예약이 남아 있으면(전투 시작 등) 덮어쓰지 않고 명시 실패한다.
     /// 실행 중인 월드가 있으면 메뉴 맥락이 아니므로 명시 실패한다.
     /// 게임 내 메뉴 UI가 생기면 그 경로에서 다시 허용할 수 있다.
+    /// <paramref name="fromOptions"/>는 일반 Fort 위의 Multiplayer Options Connect에서만 참이다(2026-12-20 2.334).
     /// </remarks>
-    public void RequestNativeLocalServerSelection()
+    public void RequestNativeLocalServerSelection(bool fromOptions = false)
     {
-        if (_missionSession is not null)
+        // Multiplayer Options의 Connect만 열어 둔 일반 Fort 월드에서 시작할 수 있다. 그 밖의 실행 중 월드는 거절한다.
+        if (_missionSession is not null && !fromOptions)
             throw new InvalidOperationException("로컬 검색 시작의 실제 메뉴 맥락 없음");
         var next = _localState.State.Next.Span;
         if (BinaryPrimitives.ReadUInt32LittleEndian(next) != 0)
@@ -33,26 +35,13 @@ public sealed partial class ClientHostGame
         BinaryPrimitives.WriteUInt32LittleEndian(next[0x44..], uint.MaxValue);
     }
 
-    /// <summary>실제 게임에서 메타 화면이 읽을 현재 Fort가 없는지 판정한다.</summary>
-    /// <returns>현재 Fort 이름이 비었거나 그 파일이 없으면 참이다. 파일 장치가 없는 부분 조립에서는 판정하지 않고 거짓이다.</returns>
-    /// <remarks>
-    /// 사용법: 메인 메뉴 Multiplayer를 처리하기 직전에 부른다. 이름이 비면 경로를 만들지 않아 원문 진단을 남기지 않는다.
-    /// 2026-12-19 2.313에서 추가했다.
-    /// </remarks>
-    private bool LacksNativeMultiplayerFort()
-    {
-        if (_startup is null || _editor is null) return false;
-        if (_stateResources.FortNames.Current().Length == 0) return true;
-        return NativeMetaFortFiles().Exists(PrepareNativeMetaFortPath()) == 0;
-    }
-
     /// <summary>상위 메뉴 명령을 실제 Game 동작에 연결한다.</summary>
     /// <param name="action">현재 메뉴·HTML에서 선택한 실제 원본 명령과 인자다.</param>
     /// <remarks>
     /// 사용법: HostMenuInput의 처리되지 않은 상위 명령(_unhandled) 자리에 연결한다.
     /// Tell·Menu·팝업·편집 등 기존 분기는 먼저 소비되므로 여기에는 Multiplayer 같은 상위 명령만 도달한다.
     /// 원본 10.78 메인 버튼은 일반 Connect(0x020000c4) y0의 포트 우선 경로를 쓰지만,
-    /// 11.01은 공식 서버가 없어 메뉴에서 로컬 검색을 직접 시작한다.
+    /// Multiplayer는 마지막 온라인 Fort를 읽고 Multiplayer Options 창을 연다(2026-12-20 2.334).
     /// 모르는 명령은 기존처럼 명시 실패한다.
     /// 2026-12-07 1.813에서 H-1f3a3b5(b5)용으로 추가했다.
     /// </remarks>
@@ -69,15 +58,7 @@ public sealed partial class ClientHostGame
 
         if (string.Equals(action.Command, "Multiplayer", StringComparison.OrdinalIgnoreCase))
         {
-            // 읽을 Fort가 없으면 메타 화면이 파일 읽기에서 종료한다. 원본 이름 입력·멀티플레이 옵션 창(R11)을 옮길 때까지
-            // 안내 창만 연다. 2026-12-19 2.313에서 Multiplayer 버튼의 치명 종료를 막으려고 추가했다.
-            if (LacksNativeMultiplayerFort())
-            {
-                (_menuInput ?? throw new InvalidOperationException("멀티플레이 안내의 실제 메뉴 입력 없음")).ShowTell(ProductVersion.CreditsObject + ".MultiplayerUnavailable");
-                return;
-            }
-
-            RequestNativeLocalServerSelection();
+            RequestNativeMultiplayerFort();
             return;
         }
 
