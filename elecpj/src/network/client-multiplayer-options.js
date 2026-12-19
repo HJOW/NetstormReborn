@@ -11,6 +11,7 @@ import {TextEntryGumpState} from '../../../webpj/www/ui/text-entry-gump.js';
 import {GumpBackgroundAssets} from '../../../webpj/www/render/gump-background-draw.js';
 import {GumpGlyphColorState,decodeGumpTextContext} from '../../../webpj/www/render/gump-text-draw.js';
 import {setModal} from '../../../webpj/www/ui/client-money-dialog.js';
+import {displayTextCodec} from '../../../webpj/www/assets/display-text.js'; // 번역한 돌 버튼 라벨의 확장 문자 4BYTE 부호화다.
 
 // 네 행과 두 하단 버튼의 실제 callback 번호다. TCP/IP 행과 Sub ID는 별도 무효과 입력이다.
 export const MultiplayerOptionsAction=Object.freeze({ChooseFort:0,ChooseName:1,ChooseServer:2,ChooseProtocol:3,Connect:4,Cancel:5});
@@ -68,8 +69,9 @@ export class ClientMultiplayerOptionsWindow {
     #text(token,value) { this.#parts.text.clear(token);this.#parts.text.style(token,value); }
     // 번역 뒤 현재 값을 읽고 첫 %s 한 곳에만 문자열을 그대로 삽입한다.
     #label(context,pattern,value) { if(typeof context.translate!=='function'||typeof value!=='function')throw new Error('Multiplayer Options 현재 번역/값 미연결');const text=context.translate(pattern),current=value(),at=text.indexOf('%s');if(at<0)throw new Error('Multiplayer Options 번역의 실제 %s 누락');return text.slice(0,at)+current+text.slice(at+2); }
-    // 원문 돌 버튼 라벨의 실제64BYTE와 마지막 NUL을 보존한다.
-    #stone(token,text) { const bytes=this.#fonts.encode(text);if(bytes.length>=LABEL_BYTES)throw new RangeError('Multiplayer Options 돌 버튼64BYTE 라벨 범위');const label=new Uint8Array(LABEL_BYTES);label.set(bytes);this.#stones.construct(token,0,0,label,this.#screen.colors().named[8].index,null);this.#stones.backend().fitToText(token); }
+    // 원문 돌 버튼 라벨의 실제64BYTE와 마지막 NUL을 보존한다. 번역한 한국어·일본어 글자는 게임 표시 부호화(선두 0x1f 네 BYTE)로 넣어 다른 돌 버튼과 같은 혼합 글자 출력을 쓴다.
+    // (2026-12-20: 유니코드 글꼴의 UTF-16 코드를 BYTE 배열에 잘라 넣어 한국어 `취소`가 깨지던 결함 수정)
+    #stone(token,text) { const bytes=displayTextCodec.encode(text);if(bytes.length>=LABEL_BYTES)throw new RangeError('Multiplayer Options 돌 버튼64BYTE 라벨 범위');const label=new Uint8Array(LABEL_BYTES);label.set(bytes);this.#stones.construct(token,0,0,label,this.#screen.colors().named[8].index,null);this.#stones.backend().fitToText(token); }
     // 250×145와 현재 자식 높이/폭으로 매번 라벨/설정을 읽고 원문 Move/MoveRelative를 실행한다.
     attach(token,x,y,parent,mode) {
         this.#live();const root=this.#root,node=this.#node(token),context=this.#contexts.get(token);node.width=Math.fround(node.scale*250);node.height=Math.fround(node.scale*145);node.baseWidth=250;node.baseHeight=145;
@@ -83,7 +85,8 @@ export class ClientMultiplayerOptionsWindow {
         root.tree().move(node.connect,10,bottom(node.connect),token);root.tree().move(node.cancel,add(add(10,root.node(node.connect).baseWidth),10),bottom(node.cancel),token);
         if(context.special&&context.special())root.node(node.subscriber).flags|=1;else root.node(node.subscriber).flags&=~1;
         root.tree().move(node.subscriber,add(add(add(10,root.node(node.connect).baseWidth),root.node(node.cancel).baseWidth),20),bottom(node.subscriber),token);root.attachBase(token,x,y,parent,mode);
-        const unnamed=context.translate('Unnamed');if(cLower(context.playerName())===cLower(unnamed))context.action(MultiplayerOptionsAction.ChooseName);
+        // 번역표가 생기기 전에 저장한 영어 `Unnamed`도 이름 없음으로 본다. (2026-12-20: 한국어 `이름 없음` 번역 추가에 따른 이름 입력 유지)
+        const unnamed=context.translate('Unnamed'),name=cLower(context.playerName());if(name===cLower(unnamed)||name===cLower('Unnamed'))context.action(MultiplayerOptionsAction.ChooseName);
     }
     // 공장 생성 순서와 미부착 entry·제목/버튼 맞춤·하단 정렬/깊이/모달을 그대로 실행한다.
     show(input={}) {

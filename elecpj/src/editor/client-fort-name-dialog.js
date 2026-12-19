@@ -96,7 +96,8 @@ export class ClientFortNameDialog {
                 throw new RangeError('편집 이름 창 실제 할당 크기 오류');
             },
             decoration: (token, width, height) => this.#decoration.construct(token, width, height),
-            textEntry: (token, width, height, text) => this.#entries.construct(token, width, height, text, 0, 0, colors().basic[5]),
+            // HTML 입력의 첫 안내 글(Enter Text/Enter Number)은 현재 언어로 바꿔 표시 BYTE로 넣는다. 이름 창의 초기 이름은 바꾸지 않는다. (2026-12-20: 멀티플레이 입력 창의 영어 안내 글 번역)
+            textEntry: (token, width, height, text) => this.#entries.construct(token, width, height, this.#html ? String.fromCharCode(...displayTextCodec.encode(devices.translate(text))) : text, 0, 0, colors().basic[5]),
             excluded: (token, text) => this.#entries.backend().setExcluded(token, text),
             // 같은 문자 편집기의 가로 표시 장치다. 이름 창 생성은 이를 추가 호출하지 않는다.
             horizontal: (token, value) => this.#entries.backend().setHorizontal(token, value),

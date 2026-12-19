@@ -3344,3 +3344,810 @@ Long Press Time
 ---
 3.0초
 ===
+
+// 여기부터 elecpj 멀티플레이 화면 문구다. 공통 번역표(assets/lang/korean/xlat.korean)의 확정 문구를 같은 값으로 옮기고, 그 표에 없는 로컬 LAN 문구를 더했다.
+// (2026-12-20: 멀티플레이어 진입 뒤 화면이 영어로 남던 제보 수정)
+
+***
+Your Description Here
+---
+여기에 설명 입력
+===
+
+***
+New battle description:
+---
+새 전투 설명:
+===
+
+***
+Status: ~iOnline~.
+
+---
+상태: ~i온라인~.
+
+===
+
+***
+Status: ~r~EDISCONNECTED~.
+
+---
+상태: ~r~E연결 끊김~.
+
+===
+
+***
+Find Local Server
+---
+로컬 서버 찾기
+===
+
+***
+Kickoff "%s"?
+
+---
+"%s"을(를) 내보낼까요?
+
+===
+
+***
+Low
+---
+낮음
+===
+
+***
+Medium
+---
+보통
+===
+
+***
+High
+---
+높음
+===
+
+***
+, Level %d
+---
+, 레벨 %d
+===
+
+***
+ - SERVER
+---
+ - 서버
+===
+
+***
+~w~3~EMultiplayer Options
+---
+~w~3~E멀티플레이어 옵션
+===
+
+***
+Connect!
+---
+접속!
+===
+
+***
+~ySave Game: ~w%s
+---
+~y저장 게임: ~w%s
+===
+
+***
+~yPlayer Name: ~w%s
+---
+~y플레이어 이름: ~w%s
+===
+
+***
+~yServer: ~w%s
+---
+~y서버: ~w%s
+===
+
+***
+~yProtocol: ~w%s
+---
+~y프로토콜: ~w%s
+===
+
+***
+Unnamed
+---
+이름 없음
+===
+
+***
+Battle Island
+
+---
+전투 섬
+
+===
+
+***
+Sail to here
+---
+이곳으로 항해
+===
+
+***
+Game Server disconnected.  Reconnecting to new Game Server.
+---
+게임 서버 연결이 끊어졌습니다.  새 게임 서버에 다시 접속합니다.
+===
+
+***
+Connecting to Game Server. %s
+---
+게임 서버에 접속 중. %s
+===
+
+***
+Reconnecting to Game Server %s
+---
+게임 서버 %s에 다시 접속 중
+===
+
+***
+Connecting to Game Server %s
+---
+게임 서버 %s에 접속 중
+===
+
+***
+Reconnecting to Game Server %s - Countdown %d.
+---
+게임 서버 %s에 다시 접속 중 - 카운트다운 %d.
+===
+
+***
+Connecting to Game Server %s - Countdown %d.
+---
+게임 서버 %s에 접속 중 - 카운트다운 %d.
+===
+
+***
+Connection to Game Server lost.
+---
+게임 서버와의 연결이 끊어졌습니다.
+===
+
+***
+Searching for local %s server.
+---
+로컬 %s 서버를 찾는 중.
+===
+
+***
+Local %s server found.
+---
+로컬 %s 서버를 찾았습니다.
+===
+
+***
+Becoming local %s server.
+---
+로컬 %s 서버가 되는 중.
+===
+
+***
+Root Server login failure.
+---
+루트 서버 로그인 실패.
+===
+
+***
+Failed to connect.
+---
+접속 실패.
+===
+
+***
+Contacting Root Server.
+---
+루트 서버에 연결 중.
+===
+
+***
+Root Server connected. Awaiting login reply.
+---
+루트 서버에 접속했습니다. 로그인 응답을 기다리는 중.
+===
+
+***
+Contacting Challenge Server.
+---
+챌린지 서버에 연결 중.
+===
+
+***
+Challenge Server login failure.
+---
+챌린지 서버 로그인 실패.
+===
+
+***
+Challenge Server connected. Awaiting login reply.
+---
+챌린지 서버에 접속했습니다. 로그인 응답을 기다리는 중.
+===
+
+***
+Challenge server login denied:%s
+---
+챌린지 서버 로그인 거부:%s
+===
+
+***
+Challenge Server connection lost.
+---
+챌린지 서버 연결이 끊어졌습니다.
+===
+
+***
+Communicating with Challenge Server.
+---
+챌린지 서버와 통신 중.
+===
+
+***
+Creating Islands.
+---
+섬을 만드는 중.
+===
+
+***
+Yes
+---
+예
+===
+
+***
+No
+---
+아니오
+===
+
+***
+A battle was started %2.1f minutes ago, but was not cleanly exited.  Attempt to reconnect?%s
+---
+%2.1f분 전에 시작된 전투가 정상적으로 종료되지 않았습니다.  다시 접속하시겠습니까?%s
+===
+
+***
+Reconnecting to new Game Server. Transferring.
+---
+새 게임 서버에 다시 접속 중. 전송 중.
+===
+
+***
+Connected to server %s - Transferring.
+---
+서버 %s에 접속했습니다 - 전송 중.
+===
+
+***
+: ~iReady~.
+---
+: ~i준비됨~.
+===
+
+***
+: ~iTransferring~.
+---
+: ~i전송 중~.
+===
+
+***
+: ~iDisconnected~.
+---
+: ~i연결 끊김~.
+===
+
+***
+: ~iPending~.
+---
+: ~i대기 중~.
+===
+
+***
+: ~iConnecting~.
+---
+: ~i접속 중~.
+===
+
+***
+
+
+There may be Internet traffic, or the Server
+may have a slow Internet connection which is
+taking longer than expected. You can abort
+this game, or continue waiting to get in. Most
+games reconnect correctly even after long delays.
+$ButtonInstant=Abort,LeaveBattle,3
+
+---
+
+
+인터넷 트래픽이 많거나 서버의 인터넷 연결이
+느려서 예상보다 오래 걸리고 있을 수 있습니다.
+이 게임을 중단하거나 계속 기다릴 수 있습니다.
+대부분의 게임은 오래 지연되어도 올바르게
+다시 접속됩니다.
+$ButtonInstant=중단,LeaveBattle,3
+
+===
+
+***
+
+
+Some players are not connected and may
+not make it back. Press Start to begin now.$ButtonInstant=Start,ServerForceBattleStart,0 
+---
+
+
+일부 플레이어가 접속하지 않았고 돌아오지 못할
+수도 있습니다. 지금 시작하려면 시작을 누르세요.$ButtonInstant=시작,ServerForceBattleStart,0 
+===
+
+***
+~.~3%s~*~.
+
+%s
+Time Remaining: ~i%d~.%s
+---
+~.~3%s~*~.
+
+%s
+남은 시간: ~i%d~.%s
+===
+
+***
+Becoming Server
+---
+서버가 되는 중
+===
+
+***
+Starting Game
+---
+게임 시작 중
+===
+
+***
+Leave this Battle
+---
+이 전투 나가기
+===
+
+***
+View your Player Info
+---
+내 플레이어 정보 보기
+===
+
+***
+Change Description...
+---
+설명 변경...
+===
+
+***
+Incompatible
+---
+호환되지 않음
+===
+
+***
+Challenge Area (id %d)
+
+---
+챌린지 지역 (id %d)
+
+===
+
+***
+Decend to this Level
+---
+이 레벨로 내려가기
+===
+
+***
+BATTLEMASTER
+
+---
+배틀마스터
+
+===
+
+***
+Players:%d  Avg Level:%d
+---
+플레이어:%d  평균 레벨:%d
+===
+
+***
+~r~EBATTLEMASTER
+---
+~r~E배틀마스터
+===
+
+***
+Start Battle
+---
+전투 시작
+===
+
+***
+~w~E~3Exclude which unit:
+---
+~w~E~3제외할 유닛:
+===
+
+***
+Remove exclusion of %s?
+
+---
+%s 제외를 해제할까요?
+
+===
+
+***
+~w~E%s
+Players in Zone %d
+
+---
+~w~E%s
+구역 %d의 플레이어
+
+===
+
+***
+LAN Server
+---
+LAN 서버
+===
+
+***
+BATTLEMASTER
+
+
+---
+배틀마스터
+
+
+===
+
+***
+~w~E%s
+Players in Battle (Zone %d)
+
+---
+~w~E%s
+전투 중인 플레이어 (구역 %d)
+
+===
+
+***
+Battle Status Window
+---
+전투 상태 창
+===
+
+***
+Player List Window
+---
+플레이어 목록 창
+===
+
+***
+Unspecified reason
+---
+알 수 없는 이유
+===
+
+***
+Login successful
+---
+로그인 성공
+===
+
+***
+Initial info sent
+---
+초기 정보 전송됨
+===
+
+***
+Player already logged in
+---
+이미 로그인한 플레이어입니다
+===
+
+***
+Name length is bad
+---
+이름 길이가 올바르지 않습니다
+===
+
+***
+The server is full
+---
+서버가 가득 찼습니다
+===
+
+***
+Unknown error
+---
+알 수 없는 오류
+===
+
+***
+You have been kicked off!
+---
+추방되었습니다!
+===
+
+***
+ERROR: Invalid battle id
+---
+오류: 잘못된 전투 id
+===
+
+***
+ERROR: Invalid battle slot id
+---
+오류: 잘못된 전투 슬롯 id
+===
+
+***
+That battle began before you got there
+---
+당신이 도착하기 전에 그 전투가 시작되었습니다
+===
+
+***
+Slow
+---
+느림
+===
+
+***
+Fast
+---
+빠름
+===
+
+***
+Individual
+---
+개별
+===
+
+***
+Shared
+---
+공유
+===
+
+***
+Short
+---
+짧음
+===
+
+***
+Long
+---
+김
+===
+
+***
+Bridge Slots
+---
+다리 슬롯
+===
+
+***
+Unit Rate
+---
+유닛 생산 속도
+===
+
+***
+Knowledge
+---
+지식
+===
+
+***
+Generator Range
+---
+제네레이터 범위
+===
+
+***
+Kill Reward
+---
+처치 보상
+===
+
+***
+Challenge Ring
+---
+챌린지 링
+===
+
+***
+ OBSERVER
+---
+ 관전자
+===
+
+***
+Local TCP/IP Battle
+---
+로컬 TCP/IP 전투
+===
+
+***
+Server
+---
+서버
+===
+
+***
+Host Local Battle
+---
+로컬 전투 열기
+===
+
+***
+Join Local Battle
+---
+로컬 전투 참가
+===
+
+***
+Server Address
+---
+서버 주소
+===
+
+***
+Waiting for all players...
+---
+모든 플레이어를 기다리는 중...
+===
+
+***
+Waiting for host...
+---
+방장을 기다리는 중...
+===
+
+***
+Player Name?
+---
+플레이어 이름?
+===
+
+***
+Local TCP/IP Server Address?
+---
+로컬 TCP/IP 서버 주소?
+===
+
+***
+Enter Text
+---
+글자 입력
+===
+
+***
+The connection to the LAN lobby server was lost.
+---
+LAN 대기실 서버 연결이 끊겼습니다.
+===
+
+***
+The LAN lobby connection or start confirmation timed out.
+---
+LAN 대기실 연결 또는 시작 확인 시간이 초과됐습니다.
+===
+
+***
+A player was disconnected before confirming the start.
+---
+시작 확인 전에 참가자 연결이 끊겼습니다.
+===
+
+***
+The roster or control range from the LAN lobby server is invalid.
+---
+LAN 대기실 서버의 명단/제어 범위가 잘못됐습니다.
+===
+
+***
+The roster or control format from the LAN lobby server is invalid.
+---
+LAN 대기실 서버의 명단/제어 형식이 잘못됐습니다.
+===
+
+***
+The MOD list does not match.
+---
+MOD 목록이 서로 다릅니다.
+===
+
+***
+The MOD version does not match.
+---
+MOD 버전이 서로 다릅니다.
+===
+
+***
+The MOD contents do not match.
+---
+MOD 내용이 서로 다릅니다.
+===
+
+***
+The MOD runtime does not match.
+---
+MOD 실행 환경이 서로 다릅니다.
+===
+
+***
+The MOD battle does not match.
+---
+MOD 전투가 서로 다릅니다.
+===
+
+***
+The MOD random seed does not match.
+---
+MOD 난수 시드가 서로 다릅니다.
+===
+
+***
+The other side does not support MOD verification.
+---
+상대가 MOD 확인을 지원하지 않습니다.
+===
+
+***
+Invalid MOD verification data.
+---
+MOD 확인 자료가 잘못됐습니다.
+===
+
+***
+MOD verification timed out.
+---
+MOD 확인 시간이 초과됐습니다.
+===
+
+***
+The network connection failed.
+---
+네트워크 연결에 실패했습니다.
+===
+
+***
+The other side closed the connection.
+---
+상대가 연결을 닫았습니다.
+===
+
+***
+A local error occurred during MOD verification.
+---
+MOD 확인 중 이 컴퓨터에서 오류가 발생했습니다.
+===

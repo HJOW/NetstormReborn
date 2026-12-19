@@ -5,6 +5,27 @@ import {lanHtmlText} from '../editor/netstorm-lan-choice.js';
 import {freezeNetstormModLanSnapshot} from './netstorm-mod-lan-snapshot.js';
 import {NetstormLanBattleRequest} from './netstorm-lan-battle-request.js';
 
+// 대기실·MOD 입장 확인이 내는 내부 원인(원인 코드 또는 고정 문장)과 화면에 보일 영어 원문의 대응표다. 화면에서는 이 원문을 번역표로 옮긴다.
+// (2026-12-20: 참가 실패 때 `modAdmissionIoError` 같은 내부 코드가 그대로 보이던 문제 수정)
+const LAN_ERROR_TEXTS=Object.freeze({
+    'LAN 대기실 서버 연결이 끊겼습니다.':'The connection to the LAN lobby server was lost.',
+    'LAN 대기실 연결 또는 시작 확인 시간이 초과됐습니다.':'The LAN lobby connection or start confirmation timed out.',
+    '시작 확인 전에 참가자 연결이 끊겼습니다.':'A player was disconnected before confirming the start.',
+    'LAN 대기실 서버의 명단/제어 범위가 잘못됐습니다.':'The roster or control range from the LAN lobby server is invalid.',
+    'LAN 대기실 서버의 명단/제어 형식이 잘못됐습니다.':'The roster or control format from the LAN lobby server is invalid.',
+    modListMismatch:'The MOD list does not match.',modVersionMismatch:'The MOD version does not match.',modContentMismatch:'The MOD contents do not match.',
+    modRuntimeMismatch:'The MOD runtime does not match.',modBattleMismatch:'The MOD battle does not match.',modSeedMismatch:'The MOD random seed does not match.',
+    modProtocolRequired:'The other side does not support MOD verification.',modInvalidAdmission:'Invalid MOD verification data.',modAdmissionTimeout:'MOD verification timed out.',
+    modAdmissionIoError:'The network connection failed.',modAdmissionClosed:'The other side closed the connection.',modAdmissionLocalError:'A local error occurred during MOD verification.',
+});
+// 내부 원인을 현재 언어의 문장으로 바꾼다. `원인:MOD id`는 id를 괄호로 붙이고, 모르는 문장(OS 오류 등)은 그대로 보인다.
+// 사용: lanErrorText(lobby.error(), (text) => app._resources.translate(text)). (2026-12-20 추가)
+export function lanErrorText(message,translate){
+    const value=String(message),at=value.indexOf(':'),code=at<0?value:value.slice(0,at);
+    if(!Object.hasOwn(LAN_ERROR_TEXTS,code))return value;
+    return translate(LAN_ERROR_TEXTS[code])+(at<0?'':' ('+value.slice(at+1)+')');
+}
+
 // 한 Client의 현재 창/대기실과 OS 준비 세대를 보유한다. 실제 게임 World는 소유하지 않는다.
 export class NetstormLanLobbyUi {
     #app;#local;#network;#requests;#lobby=null;#world=null;#dialog=null;#body=''; // 같은 Client와 자기 표시/시작 요청이다.
@@ -49,7 +70,7 @@ export class NetstormLanLobbyUi {
                 if(current())this.#showLobby();else this.#retire(lobby);
             }catch(error){
                 if(lobby&&this.#lobby===lobby)this.#lobby=null;this.#retire(lobby);
-                if(current())this.#show('<h2>LAN</h2><p>'+lanHtmlText(error.message)+'\n$Button='+app._resources.translate('Back')+',Connect,1\n');
+                if(current())this.#show('<h2>LAN</h2><p>'+lanHtmlText(lanErrorText(error.message,(text)=>app._resources.translate(text)))+'\n$Button='+app._resources.translate('Back')+',Connect,1\n');
             }
         })();this.#opening=pending;this.#preparing.add(pending);pending.finally(()=>{this.#preparing.delete(pending);if(this.#opening===pending)this.#opening=null;}).catch(()=>{});return pending;
     }
@@ -57,7 +78,7 @@ export class NetstormLanLobbyUi {
     #showLobby(){
         const lobby=this.#lobby;if(!lobby)return;const tr=(text)=>this.#app._resources.translate(text);let body='<h2>'+lanHtmlText(tr('Local TCP/IP Battle'))+'</h2>';
         for(const participant of lobby.participants())body+='<p>'+(participant.slot+1)+'. '+lanHtmlText(decodeOriginalText(Uint8Array.from(participant.name,(letter)=>letter.charCodeAt(0))))+' '+lanHtmlText(participant.address); // 실제 가입 순서/슬롯을 유지한다.
-        if(lobby.error())body+='<p>'+lanHtmlText(lobby.error());
+        if(lobby.error())body+='<p>'+lanHtmlText(lanErrorText(lobby.error(),tr));
         if(!lobby.failed()){if(lobby.starting())body+='<p>'+lanHtmlText(tr('Waiting for all players...'));else if(lobby.isHost())body+='\n$Button='+tr('Start Battle')+',Connect,5\n';else body+='<p>'+lanHtmlText(tr('Waiting for host...'));}
         this.#show(body+'\n$Button='+tr('Cancel')+',Connect,6\n');
     }

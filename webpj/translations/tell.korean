@@ -1500,3 +1500,271 @@ $Button=확인,Tell,{global.priorTell}
 왼쪽에는 이 맵의 전체 모습이 보입니다. 새 섬을 추가하려면 전체 보기 창 아래의 섬 중 하나를 왼쪽 클릭하십시오. 그런 다음 맵에서 다시 클릭하여 새 섬을 내려놓으십시오.
 <p>
 배치를 취소하려면 창 아래쪽의 섬 그림을 다시 클릭하십시오.
+
+[LoadMultiplayer]
+<h2>{H2}멀티플레이어 게임 불러오기</h2>
+<p>{Text}
+아래 목록에서 불러올 저장 게임을 선택하십시오.
+
+$Menu=*FORTLIST*,DoNothing,0
+$Button=새 게임 만들기,tell,LOADLOADFORT1
+$Button=취소,DoNothing,0
+
+
+[NameRequired]
+<h2>{H2}다른 이름 필요</h2>
+{Text}
+이 컴퓨터에 같은 이름의 요새가 이미 있습니다. 요새에 다른 이름을 붙여 주십시오.
+<p>
+$Button=확인,DoNothing,0
+
+
+[NotRestart]
+<h2>{H2}접속할 수 없음</h2>
+<p>{Text}
+남아 있는 모든 플레이어가 방화벽의 영향을 받고 있어 전투를 다시 시작할 수 없습니다. 당신도 여기에 포함됩니다.
+<p>
+방화벽의 영향을 받지 않는다고 생각한다면 Windows 시작 메뉴의 NetStorm 폴더에서 "Netstorm Diagnostics"를 선택하여 언제든 진단을 다시 실행할 수 있습니다.
+<p>
+$Button=확인,LeaveBattle,1
+
+
+[MayNotBattleUpdate]
+<h2>{H2}알림</h2>
+<p>{Text}
+전투 설명은 배틀마스터만 바꿀 수 있습니다.
+<p>
+당신은 전투에 참가하고 있지 않거나 배틀마스터가 아닙니다.
+
+
+[ZoneLocked]
+<h2>{H2}구역 출입 제한</h2>
+<p>{Text}
+들어가려는 구역은 현재 출입이 제한되어 있으며, 당신에게 이 구역에 들어갈 권한이 없습니다.<br>
+$Button=확인,DoNothing,0
+
+
+[TooManyPirates]
+<h2>{H2}CD가 없는 플레이어가 너무 많음</h2>
+<p>{Text}
+플레이하려면 전투 참가자의 절반 이상이 게임 CD를 가지고 있어야 합니다.
+<p>
+$Button=확인,DoNothing,0
+
+
+[BattleFailedDiags]
+<h2>{H2}알림</h2>
+<p>{Text}
+진단을 통과하지 못하면 배틀마스터가 될 수 없습니다.
+<p>
+이 전투의 이전 배틀마스터가 떠났으므로 당신이 배틀마스터가 되어야 합니다. 하지만 진단을 통과하지 못해 자격이 없습니다.
+<p>
+진단을 다시 실행하거나 다른 전투에 참가하십시오.
+<p>
+$Button=확인,DoNothing,0
+
+
+[BattleVersionMismatch]
+<h2>{H2}버전 불일치</h2>
+<p>{Text}
+같은 전투의 모든 플레이어는 서로 호환되는 버전을 사용해야 합니다.
+<p>
+당신의 버전은 이 전투의 다른 플레이어들과 호환되지 않습니다. 다른 플레이어가 더 최신 버전을 사용하거나 당신이 더 최신 버전을 사용하기 때문일 수 있습니다.
+<p>
+최신 패치는 <a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a> {Text}에서 받을 수 있습니다.
+<p>
+$Button=이런,DoNothing,0
+
+
+[CSLAlreadyHere]
+<h2>{H2}도전 서버 로그인 실패!</h2>
+{Text}
+같은 요새 ID 번호를 사용하는 다른 사용자가 이미 접속해 있어 도전 서버에 접속할 수 없습니다.
+<p>
+새 멀티플레이어 요새를 만들고 다시 로그인하십시오.<br>
+
+
+[CSLBadNameLen]
+<h2>{H2}도전 서버 로그인 실패!</h2>
+{Text}
+서버가 받은 이름의 길이가 올바르지 않습니다.
+<p>
+자세한 정보는 <a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a> {Text}에서 확인하십시오.
+
+
+[CSLGenericFail]
+<h2>{H2}도전 서버 로그인 실패!</h2>
+{Text}
+알 수 없는 이유로 도전 서버에 접속하지 못했습니다.
+<p>
+자세한 정보는 <a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a> {Text}에서 확인하십시오.
+
+
+[CSLServerFull]
+<h2>{H2}도전 서버 로그인 실패!</h2>
+{Text}
+도전 서버에 새 플레이어를 수용할 자리가 없어 접속할 수 없습니다.
+<p>
+다른 서버를 이용하거나 나중에 다시 시도하십시오.
+
+
+[CSLShutdown]
+<h2>{H2}서버 종료 중</h2>
+{Text}
+이 서버는 종료하거나 초기화하는 중입니다. 이 상태에서는 새 플레이어의 접속을 받지 않습니다.
+<p>
+몇 분 뒤 다시 접속하거나 다른 서버를 이용하십시오.
+<p>
+$Button=확인,DoNothing,0
+
+
+[QueryDecendToChalLevel]
+<h2>{H2}구역 {param.1}(으)로 내려갈까요?</h2>
+{Text}
+$Button=예,DecendToChalLevel,{param.1}
+$Button=아니오,DoNothing,0
+
+
+[QueryLeaveChalBattle]
+<h2>{H2}현재 전투에서 떠날까요?</h2>
+{Text}
+$Button=예,ChalSailPos,{param.1}
+$Button=아니오,DoNothing,0
+
+
+[QueryLeaveJoinChalBattle]
+<h2>{H2}현재 전투에서 떠날까요?</h2>
+{Text}
+$Button=예,ChalSailJoinBattle,{param.1}
+$Button=아니오,DoNothing,0
+
+
+[ChalIntro]
+<h2>{H2}세레니스피어</h2>
+{Text}
+님버스의 부족들이 지식과 힘을 놓고 싸우기 위해 모이는 세레니스피어에 들어왔습니다!
+<p>
+<a href="multiQuickHelp">{Link}여기</a>{Text}를 누르면 <a href="multiQuickHelp">{Link}멀티플레이어 빠른 시작</a>{Text}을 볼 수 있습니다.
+<p>
+{CText}왼쪽 클릭{Text}으로 섬을 움직입니다.
+<br>
+{CText}오른쪽 클릭{Text}으로 <a href="battleIslandType">{Link}도전 링</a>{Text}과 <a href="challengeIslandType">{Link}구역</a>{Text}의 정보를 봅니다.
+<p>
+<?!{DoneTutorial4}>
+<i>{Text}멀티플레이어 전투 방법을 익힐 수 있도록 "초기 미션"을 먼저 플레이할 것을 강력히 권장합니다!</i>{Text}
+<p>
+</?>
+언제든 {CText}F8{Text}을 누르면 이 안내를 다시 볼 수 있습니다.
+<p>
+$Button=확인,DoNothing,0
+<?{param.1}>
+$Button=다시 표시하지 않기,Config,noShowChalIntro=1
+</?>
+
+
+[ConfirmRetreat]
+<h2>{H2}전투 떠나기</h2>
+<p>{Text}
+이 전투에서 떠나시겠습니까?
+<p>
+떠나면 돌아올 수 없습니다.
+
+$Button=떠나기,LeaveBattle,1
+$Button=남기,DoNothing,0
+
+
+[LeaveEarly]
+<h2>{H2}불명예스럽게 전투 떠나기</h2>
+<p>{Text}
+지금 전투에서 떠날 수는 있지만 신뢰도가 낮아지며, 다른 플레이어들이 당신과 플레이하기를 꺼릴 수 있습니다.
+<p>
+다음 상황에서는 명예롭게 떠날 수 있습니다.<br>
+* 승자가 정해지거나 무승부가 선언되었을 때.<br>
+* 당신의 사제가 포획되거나 사망했을 때.<br>
+* 신전이 파괴되었고 다른 신전을 지을 수 없을 때.<br>
+* 신전이 파괴되었고 사제가 움직일 수 없을 때.<br>
+<p>
+이 전투에서 떠나시겠습니까?
+
+$Button=그래도 떠나기,LeaveBattle,1
+$Button=남기,DoNothing,0
+
+
+[LeaveNormal]
+<h2>{H2}명예롭게 전투 떠나기</h2>
+<p>{Text}
+당신의 사제가 포획되거나 희생되었거나, 당신만 전투에 남았습니다. 이제 전투에 남아 있을 필요가 없습니다.
+<p>
+지금 떠나도 신뢰도가 낮아지지 않습니다.
+<p>
+$Button=명예롭게 떠나기,LeaveBattle,9
+$Button=남기,DoNothing,0
+
+
+[BattleOver1]
+<h2>{H2}승리!</h2>
+{Text}
+<$MoveDialog,br>
+$Button=계속,GoMultiplayer,1
+
+
+[BattleOver2]
+<h2>{H2}패배!</h2>
+{Text}
+<$MoveDialog,br>
+$Button=계속,GoMultiplayer,1
+
+
+[BattleOver3]
+<h2>{H2}전투 종료</h2>
+{Text}
+<$MoveDialog,br>
+$Button=계속,GoMultiplayer,1
+
+
+[BattleOver4]
+<h2>{H2}연결 실패</h2>
+{Text}
+<p>
+일부 플레이어가 서버에 접속하지 않아 NetStorm 멀티플레이어 게임을 시작할 수 없습니다.
+<p>
+$Button=도전 구역으로 돌아가기,GoMultiplayer,1
+
+
+[BattleOver5]
+<h2>{H2}무승부</h2>
+{Text}
+<$MoveDialog,br>
+$Button=계속,GoMultiplayer,1
+
+
+[BattleOver6]
+<h2>{H2}전투 종료</h2>
+{Text}
+<$MoveDialog,br>
+$Button=계속,GoMultiplayer,1
+
+
+[WarnFailedDiags]
+<h2>{H2}진단을 통과하지 못함</h2>
+{Text}
+진단을 통과하지 못한 플레이어는 배틀마스터가 될 수 없습니다.
+<p>
+방화벽의 영향을 받지 않거나 <a href="http://www.netstormhq.com/content.php?content.27">포트를 전달</a>했다면, 해당 포트는 <c>6799</c>와 <c>6800</c>입니다. <c>Escape 키</c>를 누르고 <c>옵션</c> 메뉴의 <c>게임</c> 탭에서 <c>서버 진단 통과</c> 옵션을 선택하여 진단 검사를 끌 수 있습니다. 그러면 배틀마스터가 될 수 있습니다.
+<p>
+반대로 방화벽의 영향을 받거나 필요한 포트를 전달하지 않았다면 이 옵션을 체크한 상태로 두십시오. 그래야 게임을 호스트할 수 있는 사람만 배틀마스터가 됩니다.
+<p>
+$Button=확인,ChalForceJoinBattle,{param.1}
+$Button=다시 표시하지 않기,ChalJoinBattleNoWarning,{param.1}
+
+
+[MetaVerDiff]
+<h2>{H2}버전 차이</h2>
+<p>{Text}
+접속하려는 도전 서버의 버전은 {param.1}입니다.
+게임의 버전은 {MAJOR_VERSION}.{MINOR_VERSION}이며 서버 버전과 호환되지 않습니다. 게임을 업데이트하거나 더 새로운 도전 서버를 찾아야 합니다.
+<p>
+버전을 업데이트해야 한다면 다음 위치에서 업데이트를 받을 수 있습니다.<br>
+<a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a>{Text}
+<p>
+$Button=확인,SaveGoMain,0
