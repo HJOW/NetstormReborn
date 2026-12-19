@@ -1442,6 +1442,21 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.State.Next.Span));
     }
 
+    /// <summary>아직 아무것도 든 적이 없는 미션에서 정지와 해제가 종료 없이 된다.</summary>
+    /// <remarks>2026-12-19 2.315에서 추가했다. 게임 메뉴 Pause가 "세션 커서 수명 미연결"로 종료하던 결함을 고정한다.</remarks>
+    [Fact]
+    public void PauseBeforeTakingAnythingDoesNotFail()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        // 두 번 보내 정지와 해제를 모두 지난다.
+        for (int toggle = 0; toggle < 2; toggle++) Assert.True(scene.Game.DispatchNativeGameMenuPause(new(0x020000cfu, 0, 0)));
+    }
+
     /// <summary>원본 설정에서 Help ▸ Technical Help 명령은 아무 일 없이 지나간다.</summary>
     /// <remarks>2026-12-19 2.314에서 추가했다. "기술 도움말 실행 미연결"로 게임을 종료하던 결함을 고정한다.</remarks>
     [Fact]

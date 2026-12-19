@@ -107,7 +107,13 @@ public sealed partial class ClientHostGame
         Editor = () => _gameplay.World.Editor,
         Paused = () => _clientClock.Clock.IsPaused(),
         Status = enabled => NativeWarnings.PauseStatus(enabled),
-        CancelCursor = () => (_missionSession ?? throw new InvalidOperationException("게임 정지의 실제 Session 없음")).CancelCursorForState(),
+        // 아직 아무것도 든 적이 없는 미션에는 커서 장치가 없고 취소할 것도 없다. 2026-12-19 2.315에서
+        // 게임 메뉴 Pause(Shift+F9)가 "세션 커서 수명 미연결"로 종료하던 것을 고쳤다.
+        CancelCursor = () =>
+        {
+            HostSession current = _missionSession ?? throw new InvalidOperationException("게임 정지의 실제 Session 없음");
+            if (current.HasCursorRuntimeForState) current.CancelCursorForState();
+        },
         PauseClock = PushNativeGamePause, ResumeClock = PopNativeGamePause,
         MuteSound = () => NativeStateAudio.PushMute(), ResumeSound = () => NativeStateAudio.PopMute()
     });
