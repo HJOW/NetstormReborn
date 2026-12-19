@@ -138,10 +138,85 @@ public sealed class StyleTextBuffer
         // 연속 space도 하나씩 처리하며 다른 공백 문자는 단어에 포함한다.
         while (position < bytes.Length && bytes[position] != 0 && bytes[position] != 32) position++; if (position == bytes.Length) throw new ArgumentOutOfRangeException(nameof(bytes), "단어 끝 NUL 필요"); return position;
     }
+    /// <summary>일본어 가나·한자·반각 가타카나인지 판정한다. 한글과 원문 BYTE는 종전 공백 단위 줄바꿈을 쓴다.</summary>
+    /// <remarks>2026-12-19 2.316에서 cpppj StyleTextBuffer.cpp의 JapaneseCharacter를 옮겼다.</remarks>
+    private static bool JapaneseCharacter(uint code) =>
+        code is >= 0x3040 and <= 0x30ff or >= 0x4e00 and <= 0x9fff or >= 0xff61 and <= 0xff9f;
+
+    /// <summary>표시 글자 하나의 코드와 바이트 길이를 돌려준다. 확장 시퀀스 중간은 경계로 삼지 않는다.</summary>
+    /// <param name="bytes">표시 바이트다.</param>
+    /// <param name="offset">글자가 시작하는 위치다.</param>
+    private static (uint Code, int Size) DisplayCharacter(ReadOnlySpan<byte> bytes, int offset) =>
+        Core.Original.ExtendedText.DecodeExtendedSequence(bytes, offset) is { } code
+            ? (code, Core.Original.ExtendedText.ExtendedTextLength) : (bytes[offset], 1);
+
+    /// <summary>두 글자 사이에서 줄을 바꿔도 되는지 판정한다. 닫는 부호는 줄 첫머리로, 여는 괄호는 줄 끝으로 보내지 않는다.</summary>
+    /// <param name="before">앞 글자다.</param>
+    /// <param name="after">뒤 글자다.</param>
+    private static bool JapaneseBreak(uint before, uint after)
+    {
+        const string Opening = "（［｛〈《「『【〔([{“‘";
+        const string Closing = "、。，．！？：；）］｝〉》」』】〕)]},.!?:;ーぁぃぅぇぉっゃゅょァィゥェォッャュョ”’";
+        return (before > 0xffff || Opening.IndexOf((char)before) < 0) && (after > 0xffff || Closing.IndexOf((char)after) < 0)
+            && (before == ' ' || after == ' ' || JapaneseCharacter(before) || JapaneseCharacter(after));
+    }
+
+    /// <summary>일본어가 있는 조각을 글자 단위로 나눠 표시 줄에 복사한다.</summary>
+    /// <param name="token">원본 문자열 조각이다.</param>
+    /// <param name="line">현재 표시 줄이며 새 줄이 생기면 바뀐다.</param>
+    /// <param name="width">창의 글자 폭이다.</param>
+    /// <remarks>2026-12-19 2.316에서 cpppj SplitText의 일본어 분기를 옮겼다. 띄어쓰기가 없어 긴 문장이 창 밖으로 잘렸다.</remarks>
+    private void SplitJapanese(uint token, ref uint line, int width)
+    {
+        int length = TextBytes(token).Length - 1, consumed = 0;
+        // 현재 줄에 들어갈 다음 조각을 글자 단위로 정한다.
+        while (consumed < length)
+        {
+            var suffix = TextBytes(token)[consumed..];
+            int at = 0, fits = 0, boundary = 0, chosen = 0;
+            // 현재 글꼴로 접두를 재며 들어간 끝과 허용되는 줄 경계를 따로 기억한다.
+            while (at < length - consumed)
+            {
+                var (code, size) = DisplayCharacter(suffix, at);
+                int end = at + size;
+                var measured = (_hooks.MeasureText ?? throw new ArgumentException("StyleTextBuffer 측정 경계 필요"))(suffix, Fragment(token).Context, end);
+                if (unchecked(Line(line).Width + measured.Width) >= width)
+                {
+                    if (fits == 0 && Line(line).Width != 0) break; // 첫 글자도 안 들어가면 빈 다음 줄에서 다시 시도한다.
+                    chosen = boundary != 0 ? boundary : fits != 0 ? fits : end;
+                    break;
+                }
+                fits = end;
+                uint next = end < length - consumed ? DisplayCharacter(suffix, end).Code : 0u;
+                if (JapaneseBreak(code, next)) boundary = end;
+                at = end;
+                if (at == length - consumed) chosen = at;
+            }
+            if (chosen != 0)
+            {
+                var source = Fragment(token);
+                uint copy = _style.NewText(suffix, source.Context, (uint)chosen, source.Metadata);
+                var size = _style.MeasureFragment(copy);
+                Line(line).Height = Math.Max(Line(line).Height, size.Height);
+                Line(line).Width = unchecked(Line(line).Width + size.Width);
+                _style.Append(ref Line(line).Head, copy);
+                consumed += chosen;
+            }
+            if (consumed < length) line = NewSoftLine(line);
+        }
+    }
+
     /// <summary>접두 폭을 엄격히 비교하고 첫 단어 강제 배치/공백·마지막NUL 포함 복사를 보존한다.</summary>
     private void SplitText(uint token, ref uint line, int width)
     {
         int length = TextBytes(token).Length - 1, consumed = 0;
+        // 일본어가 하나라도 있으면 글자 단위 줄바꿈을 쓴다. 그 밖의 조각은 종전 경로 그대로다.
+        for (int scan = 0; scan < length;)
+        {
+            var (code, size) = DisplayCharacter(TextBytes(token), scan);
+            if (JapaneseCharacter(code)) { SplitJapanese(token, ref line, width); return; }
+            scan += size;
+        }
         // 남은 문자열에서 다음 표시 조각을 반복 생성한다.
         while (consumed < length)
         {

@@ -459,10 +459,10 @@ public sealed class ClientMenuLocalSearchGameTests
             Assert.All(resolutions.Items.Take(7), item => Assert.Equal(0x02000095U, item.Command));
             SelectChild(resolutions, 1);
             Assert.Equal("SETSIZE", Encoding.Latin1.GetString(startup.TellState.Current).Split('\0')[0]);
-            // 언어 자식은 실제 언어 명령(0x020000a5)이며 3행이다.
+            // 언어 자식은 실제 언어 명령(0x020000a5)이며 여섯 언어의 6행이다(2026-12-19 2.316에서 3행에서 늘렸다).
             var languages = OpenParent(2);
-            Assert.Equal(3u, languages.ItemCount);
-            Assert.All(languages.Items.Take(3), item => Assert.Equal(0x020000a5U, item.Command));
+            Assert.Equal(6u, languages.ItemCount);
+            Assert.All(languages.Items.Take(6), item => Assert.Equal(0x020000a5U, item.Command));
             SelectChild(languages, 1);
             Assert.Equal("korean", startup.Configuration.Configuration.Get("currentLanguage"));
             startup.Configuration.Set("currentLanguage", "english");

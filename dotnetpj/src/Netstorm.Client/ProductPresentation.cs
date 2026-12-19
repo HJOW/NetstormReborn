@@ -50,6 +50,50 @@ public static class ProductPresentation
     /// <summary>멀티플레이 안내의 일본어 본문이다.</summary>
     public const string MultiplayerUnavailableJapaneseBody = "<h2>マルチプレイ</h2>\n<p>このバージョンでは<br>マルチプレイを<br>まだ利用できません。\n$Button=OK,Tell,Blank\n";
 
+    /// <summary>원문 언어 번호의 프랑스어·독일어·스페인어다. cpppj <c>client/LanguageOptions.h</c>와 같은 값이다.</summary>
+    /// <remarks>2026-12-19 2.316에서 13차 유럽어 분기에 추가했다.</remarks>
+    public const uint FrenchLanguage = 2, GermanLanguage = 3, SpanishLanguage = 4;
+
+    /// <summary>유럽어 한 언어의 11.01 추가 문구다. 공통 자료 assets/lang/&lt;언어&gt;/ui.json에서 읽는다.</summary>
+    /// <param name="Product">추가 Config 섹션 전체다. [Credits]와 [ResetAll]을 담는다.</param>
+    /// <param name="CreditsLabel">Credits 목록의 새 항목 이름이다.</param>
+    /// <param name="AboutPatch">About 창에 더할 개발자 줄이다.</param>
+    /// <param name="Skirmish">Campaign 목록의 스커미시 이름이다.</param>
+    private sealed record EuropeanText(string Product, string CreditsLabel, string AboutPatch, string Skirmish);
+
+    /// <summary>언어 번호별로 한 번 읽어 보관한 유럽어 문구다.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<uint, EuropeanText> European = new();
+
+    /// <summary>포함 자원의 ui.json을 읽어 그 언어의 추가 문구를 돌려준다.</summary>
+    /// <param name="language">프랑스어·독일어·스페인어 번호다.</param>
+    /// <returns>유럽어가 아니면 null이다.</returns>
+    private static EuropeanText? Europe(uint language)
+    {
+        string? name = language switch { FrenchLanguage => "french", GermanLanguage => "german", SpanishLanguage => "spanish", _ => null };
+        if (name is null) return null;
+        return European.GetOrAdd(language, _ =>
+        {
+            using Stream stream = typeof(ProductPresentation).Assembly.GetManifestResourceStream("ui." + name + ".json")
+                ?? throw new InvalidOperationException("유럽어 UI 자료 누락: " + name);
+            using var document = System.Text.Json.JsonDocument.Parse(stream);
+            var root = document.RootElement;
+            return new EuropeanText(root.GetProperty("productNative").GetString()!.Replace("\r\n", "\n"), root.GetProperty("creditsLabel").GetString()!,
+                root.GetProperty("aboutPatch").GetString()!, root.GetProperty("skirmish").GetProperty("title").GetString()!);
+        });
+    }
+
+    /// <summary>추가 Config 전체에서 한 섹션의 본문만 잘라 낸다.</summary>
+    /// <param name="product">추가 Config 전체다.</param>
+    /// <param name="header">섹션 머리 줄이다.</param>
+    private static string Section(string product, string header)
+    {
+        int start = product.IndexOf(header, StringComparison.Ordinal);
+        if (start < 0) throw new InvalidOperationException("유럽어 UI 섹션 누락: " + header.Trim());
+        start += header.Length;
+        int end = product.IndexOf("\n[", start, StringComparison.Ordinal);
+        return end < 0 ? product[start..] : product[start..end];
+    }
+
     /// <summary>
     /// Startup의 원문 v주.부 정수 표기 뒤 제품 표기 11.01의 선행 0을 명시적으로 보존한다.
     /// </summary>
@@ -77,15 +121,25 @@ public static class ProductPresentation
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(original);
         bool korean = language == KoreanLanguage, japanese = language == JapaneseLanguage;
+        // 유럽어는 공통 생성 자료를 쓴다. 근거: cpppj ProductPresentation.cpp의 european 분기.
+        EuropeanText? europe = Europe(language);
+        if (europe is not null)
+        {
+            if (Lower(target) == Lower(ProductVersion.CreditsTarget)) return Section(europe.Product, "[Credits]\n");
+            if (Lower(target) == Lower(ProductVersion.CreditsObject + ".resetall")) return Section(europe.Product, "[ResetAll]\n");
+        }
         // 15차 Reset All 확인 창의 한국어·일본어 본문이다. 근거: cpppj ProductPresentation.cpp 101~102행.
         if (Lower(target) == Lower(ProductVersion.CreditsObject + ".resetall"))
         {
             if (korean) return ResetAllKoreanBody;
             if (japanese) return ResetAllJapaneseBody;
         }
-        // 멀티플레이 안내의 한국어·일본어 본문이다.
+        // 멀티플레이 안내의 언어별 본문이다.
         if (Lower(target) == Lower(ProductVersion.CreditsObject + ".multiplayerunavailable"))
         {
+            if (language == FrenchLanguage) return "<h2>Multijoueur</h2>\n<p>Le mode multijoueur n'est pas encore disponible dans cette version.\n$Button=OK,Tell,Blank\n";
+            if (language == GermanLanguage) return "<h2>Mehrspieler</h2>\n<p>Der Mehrspielermodus ist in dieser Version noch nicht verfügbar.\n$Button=OK,Tell,Blank\n";
+            if (language == SpanishLanguage) return "<h2>Multijugador</h2>\n<p>El modo multijugador aún no está disponible en esta versión.\n$Button=OK,Tell,Blank\n";
             if (korean) return MultiplayerUnavailableKoreanBody;
             if (japanese) return MultiplayerUnavailableJapaneseBody;
         }
@@ -102,11 +156,8 @@ public static class ProductPresentation
         // 버전 창의 기존 저작권과 확인 버튼을 보존하면서 제품 패치 정보를 한 번만 추가한다.
         if (Lower(target) == "about" && !body.Contains("Copyright 2026 HJOW", StringComparison.Ordinal))
         {
-            string patch = language switch
+            string patch = europe is not null ? europe.AboutPatch + "\n" : language switch
             {
-                2 => "NetStorm Patch 11.01 par HJOW.<br>\n",
-                3 => "NetStorm 11.01 Patch von HJOW.<br>\n",
-                4 => "NetStorm Parche 11.01 de HJOW.<br>\n",
                 KoreanLanguage => "NetStorm 11.01 패치: HJOW.<br>\n",
                 JapaneseLanguage => "NetStorm 11.01 パッチ: HJOW。<br>\n",
                 _ => "NetStorm 11.01 Patch by HJOW.<br>\n"
@@ -117,7 +168,7 @@ public static class ProductPresentation
         // 12차 스커미시: Campaign 목록에 Skirmish 항목을 더한다(원문 목록과 Back 버튼 사이)
         if (IsUCampaign(target))
         {
-            string entry = "$Menu=" + (korean ? "스커미시" : japanese ? "スカーミッシュ" : "Skirmish") + ",Tell," + ProductVersion.CreditsObject + ".Skirmish\n";
+            string entry = "$Menu=" + (korean ? "스커미시" : japanese ? "スカーミッシュ" : europe?.Skirmish ?? "Skirmish") + ",Tell," + ProductVersion.CreditsObject + ".Skirmish\n";
             int back = body.IndexOf("$Button=", StringComparison.Ordinal);
             if (!body.Contains(ProductVersion.CreditsObject + ".Skirmish", StringComparison.Ordinal))
             {
@@ -128,7 +179,7 @@ public static class ProductPresentation
         {
             return body;
         }
-        return body + (korean ? "\n$Menu=NetStorm 11.01 패치 크레딧,Tell," + ProductVersion.CreditsTarget + "\n" : japanese ? "\n$Menu=NetStorm 11.01 パッチ クレジット,Tell," + ProductVersion.CreditsTarget + "\n" : "\n$Menu=" + PatchCreditsLabel + ",Tell," + ProductVersion.CreditsTarget + "\n");
+        return body + (korean ? "\n$Menu=NetStorm 11.01 패치 크레딧,Tell," + ProductVersion.CreditsTarget + "\n" : japanese ? "\n$Menu=NetStorm 11.01 パッチ クレジット,Tell," + ProductVersion.CreditsTarget + "\n" : europe is not null ? "\n$Menu=" + europe.CreditsLabel + ",Tell," + ProductVersion.CreditsTarget + "\n" : "\n$Menu=" + PatchCreditsLabel + ",Tell," + ProductVersion.CreditsTarget + "\n");
     }
 
     /// <summary>

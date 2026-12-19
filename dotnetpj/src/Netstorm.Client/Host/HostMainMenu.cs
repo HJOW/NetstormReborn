@@ -39,6 +39,8 @@ public sealed class HostMainMenu : IUiControlLocator
     private readonly uint[] _buttons;
     /// <summary>최초 영상 감지 결과로 한 번 선택한 같은 표시 순서다. 복원 시 파일을 재탐색하지 않는다.</summary>
     private readonly string[] _labels;
+    /// <summary>단추에 보이는 글자의 현재 언어 번역이다. 없으면 영어 그대로다. 조회 라벨은 언제나 영어를 쓴다.</summary>
+    private readonly Func<string, string>? _translate;
     /// <summary>실제 표시 순서와 같은 상위 명령이며 Intro는 원문 PlayIntro다.</summary>
     private readonly MainMenuAction[] _actions;
 
@@ -49,8 +51,9 @@ public sealed class HostMainMenu : IUiControlLocator
     /// <param name="activate">버튼에서 선택한 현재 상위 메뉴 명령 소비자.</param>
     /// <param name="introAvailable">원문 최초 감지 DWORD의 비영이다. true이면 Edit 뒤 Intro를 넣는다.</param>
     /// <param name="invalidateDecoration">장식의 현재 변경 영역을 받는 Renderer다. 없으면 공통 갱신을 요청한다.</param>
-    public HostMainMenu(HostStartupScene startup, Screen screen, GumpButtonTreeHooks hooks, Action<MainMenuAction>? activate = null, bool introAvailable = false, Action<ScreenRect>? invalidateDecoration = null)
+    public HostMainMenu(HostStartupScene startup, Screen screen, GumpButtonTreeHooks hooks, Action<MainMenuAction>? activate = null, bool introAvailable = false, Action<ScreenRect>? invalidateDecoration = null, Func<string, string>? translate = null)
     {
+        _translate = translate;
         _labels = introAvailable ? [.. Labels[..5], "Intro", .. Labels[5..]] : Labels;
         _actions = introAvailable ? [.. Actions[..5], new("PlayIntro", "0"), .. Actions[5..]] : Actions;
         _buttons = new uint[_labels.Length];
@@ -82,20 +85,20 @@ public sealed class HostMainMenu : IUiControlLocator
     public void RestoreReleasedControls()
     {
         ForgetReleasedControls();
-        int left = _tree.Create.ScreenWidth / 2 - 156, top = _tree.Create.ScreenHeight / 2 - 73;
-        // 원본 4열의 순서와 폭·행 간격으로 실제 돌 버튼을 만든다. Intro가 있으면 마지막 Quit는 셋째 행이다.
-        // 버튼 높이는 20이다. cpppj 는 컨트롤 영역을 {x, y, x+75, y+kButtonHeight(19)+1}로 만들고(UberGump.cpp 2019행)
-        // 돌 버튼을 그 영역의 크기(75×20)로 구성한다(RawButtonControls.cpp 294행). 높이 19로 만들면 아래 테두리가 한 줄 위에 그려져
-        // 첫 L4a 비교(0.380)에서 버튼마다 3행씩 달랐다. 그 뒤 20으로 바로잡았다.
+        bool created = false;
+        // 사라진 단추만 임시 자리에 만든다. 자리와 폭은 아래에서 전체를 함께 정한다.
         for (int index = 0; index < _labels.Length; index++)
         {
             if (_buttons[index] != 0) continue;
-            byte[] label = Encoding.Latin1.GetBytes(_labels[index] + "\0");
-            _buttons[index] = _tree.AddStone(75, 20, label, left + (index % 4) * 79, top + (index / 4) * 23);
+            // 근거: cpppj UberGump.cpp의 메인 메뉴 번역(UsesBundledLanguage)이다. 2026-12-19 2.316에서 추가했다.
+            byte[] label = [.. Netstorm.Core.Original.ExtendedText.EncodeDisplayText(_translate?.Invoke(_labels[index]) ?? _labels[index]), 0];
+            _buttons[index] = _tree.AddStone(75, 20, label, 0, 0);
             // 원문 메인 가족은 container -80/돌 버튼 -83/배경 자식 -82다.
             // 현재 루트가 State 정리로 바뀌어도 RawButtonControls::SetControls의 가족 깊이를 유지한다.
             _tree.Tree.AddDepth(_buttons[index], unchecked((uint)-83 - _tree.Node(_buttons[index])!.Depth));
+            created = true;
         }
+        if (created) Layout();
         // 모달이 열리면 숨길 부품(버튼과 각 배경 자식)을 미리 모아 둔다. 배경은 별도 수집 항목이다.
         // 각 버튼의 실제 배경 자식을 순회해 같은 집합에 넣는다.
         foreach (uint button in _buttons)
@@ -103,6 +106,67 @@ public sealed class HostMainMenu : IUiControlLocator
             _modalHidden.Add(button);
             if (_tree.Node(button) is StoneButtonGumpNode stone && stone.Background != 0) _modalHidden.Add(stone.Background);
         }
+    }
+
+    /// <summary>모든 단추를 가장 긴 글자에 맞춘 같은 폭으로 두고 줄마다 가운데 정렬한다.</summary>
+    /// <remarks>
+    /// 사용법: 단추를 새로 만든 직후 부른다. 첫 줄은 4개, 둘째 줄은 나머지(최대 5개)다.
+    /// 근거: cpppj RawButtonControls.cpp의 LayoutMainMenuControls(10.78)다. 2026-12-19 2.316에서 75px 고정 배치를 바꿨다.
+    /// 긴 번역이 단추를 넘었고 Intro가 있으면 Quit가 셋째 줄로 밀렸다.
+    /// </remarks>
+    private void Layout()
+    {
+        float maximum = 0;
+        // 모든 단추를 먼저 재고 공통 폭을 정한다.
+        foreach (uint button in _buttons)
+        {
+            _tree.Stones.FitToText(button);
+            maximum = Math.Max(maximum, _tree.Node(button)!.BaseWidth);
+        }
+        // 높이는 각자의 맞춤 결과를 두고 폭만 같게 만든다.
+        foreach (uint button in _buttons)
+        {
+            var node = _tree.Node(button)!;
+            node.BaseWidth = maximum; node.Width = (float)((double)maximum * node.Scale);
+        }
+        int height = _tree.Create.ScreenHeight;
+        int baseline = height > 800 ? (height - 480) / 2 + 112 : height / 3; // 800보다 높으면 로고 그림 기준 자리다.
+        // 첫 줄과 둘째 줄을 각각 가운데에 놓는다.
+        for (int start = 0; start < _buttons.Length; start += 4)
+        {
+            int end = start == 0 ? 4 : _buttons.Length;
+            float total = 0;
+            // 이 줄의 폭과 4px 간격을 더한다.
+            for (int index = start; index < end; index++) total += _tree.Node(_buttons[index])!.BaseWidth + 4;
+            float x = (_tree.Create.ScreenWidth - (total - 4)) * 0.5f, y = baseline + (start == 0 ? 55 : 78);
+            // 같은 단추를 다시 붙여 배경 크기와 클릭 영역을 함께 갱신한다.
+            for (int index = start; index < end; index++)
+            {
+                uint button = _buttons[index];
+                short depth = unchecked((short)_tree.Node(button)!.Depth);
+                _tree.Tree.Push(button);
+                _tree.Stones.Attach(button, x, y, _tree.Create.Entries[0], 0);
+                _tree.Tree.AddDepth(button, unchecked((uint)(depth - _tree.Node(button)!.Depth)));
+                x += _tree.Node(button)!.BaseWidth + 4;
+            }
+            if (start != 0) break;
+        }
+    }
+
+    /// <summary>언어를 바꾼 뒤 현재 단추를 지우고 같은 자리·명령으로 다시 만든다.</summary>
+    /// <remarks>사용법: 언어 설정을 저장한 직후 부른다. 2026-12-19 2.316에서 추가했다.</remarks>
+    public void Relabel()
+    {
+        // 미션 중처럼 단추가 해제된 때에는 지금 만들지 않는다. 다음 메뉴 복원이 새 글자로 만든다.
+        bool alive = _buttons.Any(token => _tree.Node(token) is not null);
+        // 살아 있는 단추를 지우고 칸을 비워 다음 생성이 새 글자로 만들게 한다.
+        for (int index = 0; index < _buttons.Length; index++)
+        {
+            if (_tree.Node(_buttons[index]) is { } node && (node.Flags & 0x10000) == 0) _tree.Lifetime.Kill(_buttons[index]);
+            _buttons[index] = 0;
+        }
+        _modalHidden.Clear();
+        if (alive) RestoreReleasedControls();
     }
 
     /// <summary>실제 버튼 serial의 클릭만 상위 메뉴 명령으로 분배하고 나머지 부모 사건은 기존 장치로 넘긴다.</summary>

@@ -125,4 +125,22 @@ public sealed class ProductPresentationTests
         Assert.Contains("$Menu=NetStorm 11.01 패치 크레딧,Tell,Patch1101.Credits", ProductPresentation.TellBody("credits", "[Credits]\n", 7));
         Assert.Contains("$Menu=NetStorm 11.01 パッチ クレジット,Tell,Patch1101.Credits", ProductPresentation.TellBody("credits", "[Credits]\n", 5));
     }
+
+    /// <summary>유럽어 세 언어의 11.01 추가 화면은 번역 문구를 쓰고 명령은 영어 원문 그대로다.</summary>
+    /// <remarks>2026-12-19 2.316에서 추가했다.</remarks>
+    [Theory]
+    [InlineData(2u)]
+    [InlineData(3u)]
+    [InlineData(4u)]
+    public void EuropeanProductPagesKeepCommands(uint language)
+    {
+        string reset = ProductPresentation.TellBody("Patch1101.ResetAll", "original", language);
+        Assert.Contains("Tell,Patch1101.ResetAllConfirmed", reset);
+        Assert.DoesNotContain("Reset all settings and campaign progress?", reset);
+        string credits = ProductPresentation.TellBody("Patch1101.Credits", "original", language);
+        Assert.Contains("Copyright 2026 HJOW", credits);
+        Assert.DoesNotContain("[ResetAll]", credits);
+        Assert.Contains(",Tell,Patch1101.Credits", ProductPresentation.TellBody("credits", "[Credits]\n", language));
+        Assert.Contains("$Button=OK,Tell,Blank", ProductPresentation.TellBody("Patch1101.MultiplayerUnavailable", "original", language));
+    }
 }

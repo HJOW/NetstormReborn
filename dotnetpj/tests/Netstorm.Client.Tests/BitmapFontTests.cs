@@ -123,4 +123,16 @@ public sealed class BitmapFontTests
         fonts.Rebuild(longFace);
         Assert.Equal(new string('x', 31), fonts.CurrentFace);
     }
+
+    /// <summary>굵은 갈무리11에 없는 일본어 글자는 같은 일반 파일에서 가져온다.</summary>
+    /// <remarks>2026-12-19 2.316에서 추가했다. 저장소가 일반 자리에도 굵은 파일을 넣어 일본어가 빈칸이던 결함을 고정한다.</remarks>
+    [Fact]
+    public void BoldSlotFallsBackToRegularForMissingGlyph()
+    {
+        FontStore fonts = StyleTextTestSupport.PixelFonts();
+        fonts.SetExtendedFace(KoreanFontFamily.Name, KoreanFontFamily.RegularFile, KoreanFontFamily.BoldFile);
+        BitmapFont font = fonts.Get(0);
+        Assert.NotNull(font.ExtendedGlyph('한'));
+        Assert.NotNull(font.ExtendedGlyph('あ'));
+    }
 }

@@ -386,7 +386,7 @@ cpppj/src/client/ParticlePaletteMemory.cpp	Netstorm.Game/ParticlePaletteMemory.c
 cpppj/src/client/ParticlePaletteMemory.h	Netstorm.Game/ParticlePaletteMemory.cs	c258c7f3723d1c32fbbfdf39fca4a6f5f0fc3db9	port
 cpppj/src/client/PreviewColorMaps.cpp	Netstorm.Client/Display/PreviewColorMaps.cs	e4b739b97f5316453de827b92ba6527a63f17637	L1
 cpppj/src/client/PreviewColorMaps.h	Netstorm.Client/Display/PreviewColorMaps.cs	e4b739b97f5316453de827b92ba6527a63f17637	L1
-cpppj/src/client/ProductPresentation.cpp	Netstorm.Client/ProductPresentation.cs	89498ca1166a7c7d91f37669837dcb8e0a10dfc8	port
+cpppj/src/client/ProductPresentation.cpp	Netstorm.Client/ProductPresentation.cs	9f11e3f597c65d226eda443b4d88e40178bafb13	port
 cpppj/src/client/ProductPresentation.h	Netstorm.Client/ProductPresentation.cs	89498ca1166a7c7d91f37669837dcb8e0a10dfc8	port
 cpppj/src/client/ProductVersion.h	Netstorm.Client/ProductVersion.cs	108f76cc814769142a03e6923cb59966d76216b4	port
 cpppj/src/client/ProductionColorMaps.cpp	Netstorm.Client/Display/ProductionColorMaps.cs	e4b739b97f5316453de827b92ba6527a63f17637	L1
@@ -842,7 +842,7 @@ cpppj/src/client/StoneButtonGump.cpp	Netstorm.Client/Gump/StoneButtonGump.cs	0a1
 cpppj/src/client/StoneButtonGump.h	Netstorm.Client/Gump/StoneButtonGump.cs	0a1a709127ad291d47289a9957e142feb04981a5	port
 cpppj/src/client/StyleText.cpp	Netstorm.Client/Gump/StyleText.cs	6c0a1865fb3520c43b23e9d57a1625bb8baee98e	port
 cpppj/src/client/StyleText.h	Netstorm.Client/Gump/StyleText.cs	6c0a1865fb3520c43b23e9d57a1625bb8baee98e	port
-cpppj/src/client/StyleTextBuffer.cpp	Netstorm.Client/Gump/StyleTextBuffer.cs	b9be2a82a0f9f3848689ddcf9e1b05d0331be1a8	port
+cpppj/src/client/StyleTextBuffer.cpp	Netstorm.Client/Gump/StyleTextBuffer.cs	5238ee833eb7727736fe86971ee8fb27c772c87e	port
 cpppj/src/client/StyleTextBuffer.h	Netstorm.Client/Gump/StyleTextBuffer.cs	b9be2a82a0f9f3848689ddcf9e1b05d0331be1a8	port
 cpppj/src/client/StyleTextMarkup.cpp	Netstorm.Client/Gump/MarkupGameAssets.cs	b810ebe013128fcac1387008b58ff956c220d2b9	port
 cpppj/src/client/StyleTextMarkup.cpp	Netstorm.Client/Gump/StyleTextMarkup.cs	5171b8c7beb7b271594731680a23fa69bfab0c8e	port
@@ -3253,3 +3253,4 @@ cpppj/src/o/RawCarrierTask.cpp	Netstorm.Core/Original/RawCarrierFall.cs	c3b0a4d5
 cpppj/src/o/RawCarrierFallStart.cpp	Netstorm.Core/Original/RawCarrierFall.cs	c3b0a4d55c6b8130d11632073765059177775268	port
 cpppj/src/o/RawCarrierFalling.cpp	Netstorm.Core/Original/RawCarrierFall.cs	d3767242feff49f4e7c9a1814168d8f6a6725b18	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierFall.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	port
+cpppj/src/client/RawButtonControls.cpp	Netstorm.Client/Host/HostMainMenu.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port

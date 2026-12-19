@@ -358,8 +358,9 @@ public sealed class FontStore
         if (!string.IsNullOrEmpty(_extendedFace) && !font.HasExtended())
         {
             int weight = style == FontStyle.Bold ? Weights[slot] + (slot == 0 ? 100 : 700) : Weights[slot];
-            string file = weight >= 700 && !string.IsNullOrEmpty(_extendedBoldFile) ? _extendedBoldFile : _extendedFile;
-            font.ConfigureExtended(_extendedFace, file, Heights[slot], weight, style == FontStyle.Italic, style == FontStyle.Underline, style == FontStyle.Strikeout, _extendedBoldFile);
+            // 일반 파일과 굵은 파일을 둘 다 넘겨야 굵은 파일에 없는 글자를 일반 파일에서 찾는다. 굵은 파일을 일반 자리에도 넣어
+            // 갈무리11 굵은체에 없는 일본어가 빈칸이던 것을 2026-12-19 2.316에서 고쳤다.
+            font.ConfigureExtended(_extendedFace, _extendedFile, Heights[slot], weight, style == FontStyle.Italic, style == FontStyle.Underline, style == FontStyle.Strikeout, _extendedBoldFile);
         }
         return font;
     }

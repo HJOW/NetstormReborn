@@ -82,14 +82,13 @@ public sealed class HostPopupMenu
     /// 전체 용어표 적재·LanguageChanged 알림·화면 다시 그리기는 R8 13차에서 잇는다. 2026-12-07 1.859에서 H-1f3a4b1 펼침 선택 흐름용으로 추가했다.</remarks>
     public bool TrySetLanguage(uint number)
     {
-        // 원문 일곱+클론 하나 번호 중 DN 팝업이 제공하는 영어·한국어·일본어만 실제 설정에 쓴다.
-        // 다른 번호는 R8 13차에서 잇기로 하고 여기서는 명시 실패 없이 소비만 한다.
+        // 원문 일곱+클론 하나 번호 중 지원하는 여섯 언어만 실제 설정에 쓴다. 포르투갈어(6)는 소비만 한다.
         string name;
         try { name = RootLanguageNumbers.Name(number); }
         catch (ArgumentOutOfRangeException) { return false; }
-        if (number is 0 or 1 or 5 or 7)
+        if (number is 0 or 1 or 2 or 3 or 4 or 5 or 7)
         {
-            _startup.Configuration.Set("currentLanguage", name); _changed();
+            _startup.Configuration.Set("currentLanguage", name); _root.Relabel(); _changed();
         }
         return true;
     }
@@ -184,15 +183,15 @@ public sealed class HostPopupMenu
                     Utf8($"{width} by {height}"), 0x02000095U, _strings.Store($"SETSIZE({width},{height})"));
         });
         ParentSubmenu(Utf8("Resolution"), resolutions);
-        // 6차 한국어 항목이다. 각 언어 자신의 표기를 쓰고 표시 부호화로 바꾼다.
-        // 현재 언어 번호 장치가 없어 영어를 기본 선택으로 두며(R8 6차·13차에서 잇는다).
+        // 6차·13차의 여섯 언어다. 각 언어 자신의 표기를 쓰고 현재 언어에 체크한다(2.316에서 유럽어 셋 추가).
         // 근거: cpppj RawGameMenus.cpp 128~131행의 Check(…,0x542988,번호)와 GameMenuCommands.cpp의 (0x00542988→0x020000a5) 대응이다.
         // 원문 전역 0x542988을 읽으면 실제 언어 명령 0x020000a5가 나오므로 DN도 자식 행에 그 값을 직접 적는다.
         uint languages = TakeChild(() =>
         {
-            ChildChecked(true, ExtendedText.EncodeDisplayText("English"), 0x020000a5U, 0);
-            ChildChecked(false, ExtendedText.EncodeDisplayText("한국어"), 0x020000a5U, 7);
-            ChildChecked(false, ExtendedText.EncodeDisplayText("日本語"), 0x020000a5U, 5);
+            uint current = RootLanguageNumbers.Find(_startup.Configuration.Configuration.Get("currentLanguage")?.Trim().ToLowerInvariant());
+            // 표시 순서는 cpppj LanguageMenuChoices와 같다.
+            foreach (GameMenuLanguage choice in GameMenuCompatibility.LanguageChoices(current))
+                ChildChecked(choice.Checked, Encoding.Latin1.GetBytes(choice.Label), 0x020000a5U, choice.Number);
         });
         ParentSubmenu(Utf8("Language"), languages);
         // 후순위 F1 항목이다. 설정이 없거나 범위 밖이면 원본 기본 75에 체크한다.

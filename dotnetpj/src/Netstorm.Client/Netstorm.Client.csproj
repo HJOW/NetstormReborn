@@ -8,4 +8,10 @@
     <!-- 실제 내부 미션의 공유 패킷 분배/등록을 사용한다. -->
     <ProjectReference Include="..\Netstorm.Net\Netstorm.Net.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 13차 유럽어의 11.01 추가 문구다. cpppj·webpj와 같은 공통 자료를 그대로 포함한다. 2026-12-19 2.316에서 추가했다. -->
+    <EmbeddedResource Include="../../../assets/lang/french/ui.json" LogicalName="ui.french.json" />
+    <EmbeddedResource Include="../../../assets/lang/german/ui.json" LogicalName="ui.german.json" />
+    <EmbeddedResource Include="../../../assets/lang/spanish/ui.json" LogicalName="ui.spanish.json" />
+  </ItemGroup>
 </Project>

@@ -62,4 +62,24 @@ public sealed class StyleTextBufferTests
     {
         var s = new StyleBufferScene(); Assert.Throws<ArgumentException>(() => new StyleTextBuffer(s.State, s.Fragments, s.Style, 8, new())); s.Buffer.AppendText("A\n\0"u8, s.Context); s.State.NextSoftToken = uint.MaxValue; s.Buffer.Layout(9); Assert.Equal(uint.MaxValue, s.State.Sentinel.Next); Assert.Equal(0U, s.State.NextSoftToken); Assert.Equal(0U, s.Rows()[0].Next); s.State.SoftCount = 2; Assert.Throws<ArgumentOutOfRangeException>(() => s.Buffer.MaximumWidth()); Assert.Throws<InvalidOperationException>(() => s.Buffer.Layout(9)); Assert.Empty(s.State.SoftLines);
     }
+
+    /// <summary>일본어는 띄어쓰기 없이도 글자 경계에서 줄을 바꾸며 닫는 구두점을 줄 첫머리에 두지 않는다.</summary>
+    /// <remarks>2026-12-19 2.316에서 추가했다. 긴 일본어 문장이 창 밖으로 잘리던 결함을 고정한다.</remarks>
+    [Fact]
+    public void JapaneseWrapsBetweenCharactersAndKeepsClosingPunctuation()
+    {
+        var s = new StyleBufferScene();
+        // 표시 글자 하나를 폭10으로 재는 관측용 측정이다. 확장 시퀀스는 한 글자다.
+        s.BufferHooks.MeasureText = (bytes, _, length) =>
+        {
+            int end = length < 0 ? bytes.IndexOf((byte)0) : length, count = 0;
+            for (int at = 0; at < end; count++) at += Netstorm.Core.Original.ExtendedText.DecodeExtendedSequence(bytes, at) is null ? 1 : 4;
+            return new(count * 10, 10);
+        };
+        s.Buffer.AppendText([.. Netstorm.Core.Original.ExtendedText.EncodeDisplayText("ああああ。ああ"), 10, 0], s.Context);
+        s.Buffer.Layout(45);
+        var lines = s.Rows().Select(row => string.Concat(s.Texts(row.Head).Select(text =>
+            Netstorm.Core.Original.ExtendedText.DecodeDisplayText(System.Text.Encoding.Latin1.GetBytes(text))))).ToArray();
+        Assert.Equal(new[] { "あああ", "あ。ああ" }, lines);
+    }
 }

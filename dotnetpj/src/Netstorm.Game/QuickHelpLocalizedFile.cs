@@ -2,7 +2,7 @@ using Netstorm.Assets;
 
 namespace Netstorm.Client.Host; // 원본 VFS와 배포 언어 도움말의 읽기 우선순위를 보존한다.
 
-/// <summary>한국어·일본어 공식 도움말만 외부 번들에서 보충한다.</summary>
+/// <summary>번들 언어의 공식 도움말만 외부 번들에서 보충한다. 2026-12-19 2.316에서 독일어·프랑스어·스페인어를 더했다.</summary>
 public static class QuickHelpLocalizedFile
 {
     /// <summary>실제 VFS 파일을 먼저 읽고 없을 때만 해당 언어의 공식 번들을 읽는다.</summary>
@@ -15,7 +15,7 @@ public static class QuickHelpLocalizedFile
         ArgumentNullException.ThrowIfNull(files); ArgumentNullException.ThrowIfNull(path); ArgumentNullException.ThrowIfNull(bundleRoot);
         byte[]? exact = files.TryReadAllBytes(path); if (exact is not null) return exact;
         string name = GameFileSystem.NormalizePath(path);
-        string? language = name switch { "d/help.korean" => "korean", "d/help.japanese" => "japanese", _ => null };
+        string? language = name switch { "d/help.korean" => "korean", "d/help.japanese" => "japanese", "d/help.german" => "german", "d/help.french" => "french", "d/help.spanish" => "spanish", _ => null };
         if (language is null) return null;
         string bundled = Path.Combine(bundleRoot, "lang", language, "d", "help." + language);
         return File.Exists(bundled) ? File.ReadAllBytes(bundled) : null;
