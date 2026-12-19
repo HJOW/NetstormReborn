@@ -2379,6 +2379,9 @@ public sealed partial class HostSession
             // 2026-11-19 0.636에서 R4-4 펜스 Pop용으로 추가했다. 펜스 본체는 뒤에 연결되므로 호출 시점에 조회한다.
             SunFencePostPop = (sid, flags) => (_fencePostPop ?? throw new InvalidOperationException("펜스 후처리 미연결(R6)")).PostPop(sid, flags),
             // Fort의 세 비행 생산 시설은 이미 준비된 같은 실제 프로세스 생성/부착 본체를 사용한다.
+            // 새 바리케이드는 주변 총에 장애물을 알린다. 연결이 없어 AI가 바리케이드를 다 지으면 종료하던 것을 2026-12-19 2.312에서 고쳤다.
+            // 근거: cpppj RawCampaignSession.cpp의 startBlocker(0046ae80)다.
+            StartBlocker = sid => AiGunBlocker.Notify(new Sid(checked((ushort)sid))),
             SunAviaryPostPop = (sid, flags) => SunAviaryBody.PostPop(checked((ushort)sid), flags),
             RainAviaryPostPop = (sid, flags) => RainAviaryBody.PostPop(checked((ushort)sid), flags),
             WindAviaryPostPop = (sid, flags) => WindAviaryBody.PostPop(checked((ushort)sid), flags),

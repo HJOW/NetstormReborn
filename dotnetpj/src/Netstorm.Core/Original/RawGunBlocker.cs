@@ -416,7 +416,8 @@ public sealed class RawGunBlocker
 
         Need(_hooks.SetTarget);
         RawPathPoint position = Position(blocker.Value);
-        foreach (uint value in Collect(BinaryPrimitives.ReadUInt32LittleEndian(_pool.Slot(blocker.Value).Slice(OwnerOffset, 4)), position))
+        // 소유자는 BYTE 하나다(cpppj Slot(blocker)[34]). DWORD로 읽어 뒤 바이트가 있으면 종료하던 것을 2026-12-19 2.312에서 고쳤다.
+        foreach (uint value in Collect(_pool.Slot(blocker.Value)[OwnerOffset], position))
         {
             var sid = new Sid(unchecked((ushort)value));
             if (Need(_hooks.CurrentTarget)(sid).HasValue)

@@ -83,6 +83,10 @@ public sealed partial class HostSession
             for (uint pid = 1; pid <= Kernel.Capacity(); pid++)
             {
                 if (Kernel.Get(pid) is not ConstructionProcess process || !PlayerProcesses.Owns(process) || !process.BelongsTo(_constructionProgress)) continue;
+                // 건설 중 건물이 이미 지워져 Form이 죽은 프로세스는 다시 지우지 않는다. 세션 반납과 함께 사라진다.
+                // 2026-12-19 2.312: 완공 처리 중 다른 예외가 나면 반납에서 "!s.isDead()"가 덮어써 원래 원인이 로그에 남지 않던 것을 고쳤다.
+                int form = process.Form();
+                if (form != 0 && form < Pool.Capacity && (Pool.Slot(form)[11] & RawSidPool.DeadBit) != 0) continue;
                 PlayerProcesses.Kill(process, 0x10); found = true; break;
             }
         } while (found);

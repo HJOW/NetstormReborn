@@ -87,6 +87,9 @@ public sealed partial class HostSession
             playNameAt(BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), BinaryPrimitives.ReadSingleLittleEndian(raw[18..]), name);
         };
         effects.Animation.Common.TargetPoint = (firing, target) => _worldFenceTarget!.Point(firing, target);
+        // 아이스 캐논의 냉각 김은 표시 전용이며 DN에는 연기 입자 장치가 없어 그리지 않는다.
+        // 연결이 없어 발사 뒤 냉각에서 종료하던 것을 2026-12-19 2.312에서 고쳤다. 근거: cpppj RawCampaignSession.cpp의 AddCooling이며 생성 실패도 무시한다.
+        effects.IceCooling = static _ => { };
         MissileHooks missileHooks = effects.Missile;
         missileHooks.Muzzle = sid => _worldProjectileGeometry!.Muzzle(sid);
         missileHooks.RayEnd = (from, to, sid) => _worldProjectileGeometry!.CannonRayEnd(from, to, sid);

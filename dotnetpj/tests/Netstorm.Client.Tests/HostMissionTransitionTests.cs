@@ -1084,10 +1084,13 @@ public sealed class HostMissionTransitionTests
 
     /// <summary>AI만 움직이는 장시간 전투가 미연결 장치로 종료되지 않는다.</summary>
     /// <remarks>2026-12-19에 추가했다. bc1menu76은 비행장 홈 통지 미연결(2.293), totherescue는 섬 낙하의 다리 연결 판정과
-    /// 피해 자원 정기 미연결(2.294)로 종료되던 결함을 고정한다.</remarks>
+    /// 피해 자원 정기 미연결(2.294)로 종료되던 결함을 고정한다. 2.312에서 아이스 캐논 냉각(bc4bow_rush76)과
+    /// 바리케이드 장애물 통지(guardmyback)를 더했다.</remarks>
     [Theory]
     [InlineData("bc1menu76", 3000)]
     [InlineData("totherescue", 12000)]
+    [InlineData("bc4bow_rush76", 8000)]
+    [InlineData("guardmyback", 8000)]
     public void LiveBattleSurvives(string mission, int frames)
     {
         if (!OperatingSystem.IsWindows()) return;
