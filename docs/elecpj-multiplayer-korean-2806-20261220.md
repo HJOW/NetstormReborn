@@ -36,5 +36,14 @@
 
 ## 남은 차이
 
-- 일본어·독일어·프랑스어·스페인어는 LAN 전용 문구(`Local TCP/IP Battle`, `Host Local Battle` 등)가 여전히 영어다. cpppj 한국어도 LAN 전용 문구는 영어다.
+- cpppj 한국어 번역표(`assets/lang/korean/xlat.korean`)에는 LAN 전용 문구가 없어 cpppj에서는 영어다.
 - Edit 게임 메뉴 등 멀티플레이 밖 편집기 문구는 이번에 확인하지 않았다.
+
+## E2807 일본어·독일어·프랑스어·스페인어 LAN 전용 문구
+
+2026-12-20 사용자 요청. 네 언어에서 빠진 것은 LAN 선택·대기실·입력 창·대기실 오류의 27개 문구뿐이었고 나머지 멀티플레이 문구와 Tell 섹션은 이미 있었다.
+
+- 일본어는 `assets/lang/japanese/xlat.japanese`에, 유럽 세 언어는 `assets/lang/european-overrides.json`에 넣고 `python tools/build_european_languages.py --write`(번역 서비스 호출 없음)로 `xlat.*`·`phrases.json`·`provenance.json`을 다시 만들었다. 표마다 586 → 613키이며 기존 값은 바뀌지 않았다.
+- 문구는 AI가 작성했고 모국어 화자 검수는 하지 않았다(UV-3 범위).
+- 공통 자료라 cpppj·dotnetpj도 같은 키를 읽는다. 두 판은 이번에 빌드·시험하지 않았다.
+- 검증: `audit_european_languages.py` 오류0, 새 시험의 네 언어 키 확인, 웹 언어·자료 시험 563/563, Electron 관련 시험 410/410, lint·빌드·`prepare-assets --check`. 실제 창에서 네 언어의 옵션 창·이름/서버 입력·LAN 선택·참가 실패·대기실을 확인했다. 두 창 전투는 한국어로만 확인했다.

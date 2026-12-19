@@ -55,3 +55,23 @@ test('멀티플레이 Tell 섹션이 한국어 파일에 있다', () => {
     // 명령만 있는 `LOADLOADFORT1`은 영어 섹션과 같으므로 넣지 않는다.
     for (const name of ['LoadMultiplayer', 'NameRequired', 'ConfirmRetreat', 'BattleOver1', 'BattleOver2', 'LeaveNormal']) assert.ok(tell.includes('[' + name.toLowerCase() + ']\n'), name);
 });
+
+// 다른 네 언어 표에도 LAN 선택·대기실·입력 창·오류 원문이 모두 있어야 영어로 대체되지 않는다. (2026-12-20: 일본어·독일어·프랑스어·스페인어 LAN 문구 추가)
+test('LAN 전용 원문이 일본어·독일어·프랑스어·스페인어 번역표에 있다', () => {
+    const source = read('elecpj/src/network/netstorm-lan-lobby-ui.js');
+    const table = source.slice(source.indexOf('const LAN_ERROR_TEXTS'), source.indexOf('export function lanErrorText'));
+    const keys = ['Player Name?', 'Local TCP/IP Server Address?', 'Enter Text', 'Server'];
+    // 대응표의 영어 원문(값)을 모은다.
+    for (const match of table.matchAll(/:'([^']+[.])'/gu)) keys.push(match[1]);
+    // LAN 선택과 대기실의 번역 호출 리터럴을 모은다.
+    for (const file of ['editor/netstorm-lan-choice.js', 'network/netstorm-lan-lobby-ui.js']) {
+        // 한 파일의 `tr('…')`·`translate('…')` 호출을 모은다.
+        for (const match of read('elecpj/src/' + file).matchAll(/(?:\btr|\btranslate)\('([^'\\]+)'\)/gu)) keys.push(match[1]);
+    }
+    // 언어마다 원문 키의 존재를 확인한다. `Server`처럼 번역이 영어와 같은 낱말도 있어 값 비교는 하지 않는다.
+    for (const language of ['japanese', 'german', 'french', 'spanish']) {
+        const xlat = new XlatTable(read(`assets/lang/${language}/xlat.${language}`).replace(/^\uFEFF/u, ''));
+        // 모은 원문 전부를 확인한다.
+        for (const key of keys) assert.ok(xlat.has(key), `${language}: ${key}`);
+    }
+});

@@ -2700,8 +2700,8 @@
       "path": "d/xlat.japanese",
       "source": "assets/lang/japanese/xlat.japanese",
       "bundle": "japanese",
-      "size": 40011,
-      "sha256": "36ca2d4b1af659cc64801d5028f91dc4de37dafcac85b553b973f48b9ca71ba0",
+      "size": 42608,
+      "sha256": "277699c88ca987b3870d48e2b28eae258eb2b38069df15150b4cc14864e0c16c",
       "use": "공용 일본어 UI/튜토리얼 안내39키 번역표(UTF-8)"
     },
     {
@@ -3052,8 +3052,8 @@
       "path": "d/xlat.german",
       "source": "assets/lang/german/xlat.german",
       "bundle": "german",
-      "size": 37301,
-      "sha256": "80e9f01ec23e030c89285bc5ead223da4edb66f1203f980c4eb4b2f7f00c7520",
+      "size": 39722,
+      "sha256": "d1b21f66b82c1d416f575f73ef2985b4900bbb38b53c731ca7f81e20e7115c89",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -3404,8 +3404,8 @@
       "path": "d/xlat.french",
       "source": "assets/lang/french/xlat.french",
       "bundle": "french",
-      "size": 37482,
-      "sha256": "7d273aa97e08ce4f9f8184d8c719e9c1dd6abd557a0b43582a6fea26dffc98c9",
+      "size": 39961,
+      "sha256": "2cf19c591a52473545a63091208526decd7135eea527a2e98bdb1f06a230e6cd",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -3756,8 +3756,8 @@
       "path": "d/xlat.spanish",
       "source": "assets/lang/spanish/xlat.spanish",
       "bundle": "spanish",
-      "size": 37070,
-      "sha256": "a40cd5ef7aa8b7e7ee285bb454b719c7ad1a6a33d331d37b5839b5bf5364affa",
+      "size": 39469,
+      "sha256": "dd1fdb8b4120685dad5c230bebf909bf50f544697527399f1fb7a6f2d4474ea1",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {

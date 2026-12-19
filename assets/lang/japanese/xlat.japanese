@@ -3644,3 +3644,165 @@ Long Press Time
 ---
 3.0秒
 ===
+
+***
+Local TCP/IP Battle
+---
+ローカルTCP/IP対戦
+===
+
+***
+Server
+---
+サーバー
+===
+
+***
+Host Local Battle
+---
+対戦をホスト
+===
+
+***
+Join Local Battle
+---
+対戦に参加
+===
+
+***
+Server Address
+---
+サーバーアドレス
+===
+
+***
+Waiting for all players...
+---
+全プレイヤーを待っています...
+===
+
+***
+Waiting for host...
+---
+ホストを待っています...
+===
+
+***
+Player Name?
+---
+プレイヤー名は？
+===
+
+***
+Local TCP/IP Server Address?
+---
+ローカルTCP/IPサーバーのアドレスは？
+===
+
+***
+Enter Text
+---
+文字を入力
+===
+
+***
+The connection to the LAN lobby server was lost.
+---
+LANロビーサーバーとの接続が切れました。
+===
+
+***
+The LAN lobby connection or start confirmation timed out.
+---
+LANロビーへの接続または開始確認がタイムアウトしました。
+===
+
+***
+A player was disconnected before confirming the start.
+---
+開始を確認する前にプレイヤーの接続が切れました。
+===
+
+***
+The roster or control range from the LAN lobby server is invalid.
+---
+LANロビーサーバーの参加者一覧または制御の範囲が不正です。
+===
+
+***
+The roster or control format from the LAN lobby server is invalid.
+---
+LANロビーサーバーの参加者一覧または制御の形式が不正です。
+===
+
+***
+The MOD list does not match.
+---
+MODの一覧が一致しません。
+===
+
+***
+The MOD version does not match.
+---
+MODのバージョンが一致しません。
+===
+
+***
+The MOD contents do not match.
+---
+MODの内容が一致しません。
+===
+
+***
+The MOD runtime does not match.
+---
+MODの実行環境が一致しません。
+===
+
+***
+The MOD battle does not match.
+---
+MODの対戦が一致しません。
+===
+
+***
+The MOD random seed does not match.
+---
+MODの乱数シードが一致しません。
+===
+
+***
+The other side does not support MOD verification.
+---
+相手はMOD確認に対応していません。
+===
+
+***
+Invalid MOD verification data.
+---
+MOD確認データが不正です。
+===
+
+***
+MOD verification timed out.
+---
+MOD確認がタイムアウトしました。
+===
+
+***
+The network connection failed.
+---
+ネットワーク接続に失敗しました。
+===
+
+***
+The other side closed the connection.
+---
+相手が接続を閉じました。
+===
+
+***
+A local error occurred during MOD verification.
+---
+MOD確認中にこのコンピューターでエラーが発生しました。
+===

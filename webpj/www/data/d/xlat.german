@@ -3640,3 +3640,165 @@ Dauer des langen Drucks
 ---
 3.0 Sek.
 ===
+
+***
+Local TCP/IP Battle
+---
+Lokales TCP/IP-Gefecht
+===
+
+***
+Server
+---
+Server
+===
+
+***
+Host Local Battle
+---
+Spiel eröffnen
+===
+
+***
+Join Local Battle
+---
+Spiel beitreten
+===
+
+***
+Server Address
+---
+Serveradresse
+===
+
+***
+Waiting for all players...
+---
+Warte auf alle Spieler...
+===
+
+***
+Waiting for host...
+---
+Warte auf den Gastgeber...
+===
+
+***
+Player Name?
+---
+Spielername?
+===
+
+***
+Local TCP/IP Server Address?
+---
+Adresse des lokalen TCP/IP-Servers?
+===
+
+***
+Enter Text
+---
+Text eingeben
+===
+
+***
+The connection to the LAN lobby server was lost.
+---
+Die Verbindung zum LAN-Lobbyserver wurde getrennt.
+===
+
+***
+The LAN lobby connection or start confirmation timed out.
+---
+Zeitüberschreitung bei der LAN-Verbindung oder Startbestätigung.
+===
+
+***
+A player was disconnected before confirming the start.
+---
+Ein Spieler wurde vor der Startbestätigung getrennt.
+===
+
+***
+The roster or control range from the LAN lobby server is invalid.
+---
+Teilnehmerliste oder Steuerbereich des LAN-Lobbyservers ist ungültig.
+===
+
+***
+The roster or control format from the LAN lobby server is invalid.
+---
+Teilnehmerliste oder Steuerformat des LAN-Lobbyservers ist ungültig.
+===
+
+***
+The MOD list does not match.
+---
+Die MOD-Liste stimmt nicht überein.
+===
+
+***
+The MOD version does not match.
+---
+Die MOD-Version stimmt nicht überein.
+===
+
+***
+The MOD contents do not match.
+---
+Der MOD-Inhalt stimmt nicht überein.
+===
+
+***
+The MOD runtime does not match.
+---
+Die MOD-Laufzeitumgebung stimmt nicht überein.
+===
+
+***
+The MOD battle does not match.
+---
+Das MOD-Gefecht stimmt nicht überein.
+===
+
+***
+The MOD random seed does not match.
+---
+Der MOD-Zufallsstartwert stimmt nicht überein.
+===
+
+***
+The other side does not support MOD verification.
+---
+Die Gegenseite unterstützt keine MOD-Prüfung.
+===
+
+***
+Invalid MOD verification data.
+---
+Ungültige MOD-Prüfdaten.
+===
+
+***
+MOD verification timed out.
+---
+Zeitüberschreitung bei der MOD-Prüfung.
+===
+
+***
+The network connection failed.
+---
+Die Netzwerkverbindung ist fehlgeschlagen.
+===
+
+***
+The other side closed the connection.
+---
+Die Gegenseite hat die Verbindung geschlossen.
+===
+
+***
+A local error occurred during MOD verification.
+---
+Bei der MOD-Prüfung ist ein lokaler Fehler aufgetreten.
+===

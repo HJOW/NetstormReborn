@@ -3631,3 +3631,165 @@ Duración de la pulsación larga
 ---
 3.0 s
 ===
+
+***
+Local TCP/IP Battle
+---
+Batalla TCP/IP local
+===
+
+***
+Server
+---
+Servidor
+===
+
+***
+Host Local Battle
+---
+Crear partida
+===
+
+***
+Join Local Battle
+---
+Unirse
+===
+
+***
+Server Address
+---
+Dirección
+===
+
+***
+Waiting for all players...
+---
+Esperando a todos los jugadores...
+===
+
+***
+Waiting for host...
+---
+Esperando al anfitrión...
+===
+
+***
+Player Name?
+---
+¿Nombre del jugador?
+===
+
+***
+Local TCP/IP Server Address?
+---
+¿Dirección del servidor TCP/IP local?
+===
+
+***
+Enter Text
+---
+Escribir texto
+===
+
+***
+The connection to the LAN lobby server was lost.
+---
+Se perdió la conexión con el servidor de la sala LAN.
+===
+
+***
+The LAN lobby connection or start confirmation timed out.
+---
+Se agotó el tiempo de la conexión LAN o de la confirmación de inicio.
+===
+
+***
+A player was disconnected before confirming the start.
+---
+Un jugador se desconectó antes de confirmar el inicio.
+===
+
+***
+The roster or control range from the LAN lobby server is invalid.
+---
+La lista o el rango de control del servidor LAN no es válido.
+===
+
+***
+The roster or control format from the LAN lobby server is invalid.
+---
+La lista o el formato de control del servidor LAN no es válido.
+===
+
+***
+The MOD list does not match.
+---
+La lista de MODs no coincide.
+===
+
+***
+The MOD version does not match.
+---
+La versión del MOD no coincide.
+===
+
+***
+The MOD contents do not match.
+---
+El contenido del MOD no coincide.
+===
+
+***
+The MOD runtime does not match.
+---
+El entorno de ejecución del MOD no coincide.
+===
+
+***
+The MOD battle does not match.
+---
+La batalla del MOD no coincide.
+===
+
+***
+The MOD random seed does not match.
+---
+La semilla aleatoria del MOD no coincide.
+===
+
+***
+The other side does not support MOD verification.
+---
+El otro equipo no admite la verificación de MODs.
+===
+
+***
+Invalid MOD verification data.
+---
+Datos de verificación del MOD no válidos.
+===
+
+***
+MOD verification timed out.
+---
+Se agotó el tiempo de verificación del MOD.
+===
+
+***
+The network connection failed.
+---
+Falló la conexión de red.
+===
+
+***
+The other side closed the connection.
+---
+El otro equipo cerró la conexión.
+===
+
+***
+A local error occurred during MOD verification.
+---
+Se produjo un error local durante la verificación del MOD.
+===
