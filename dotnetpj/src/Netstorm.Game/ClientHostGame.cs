@@ -491,6 +491,8 @@ public sealed partial class ClientHostGame : Game
             && EditorSaveGoMain.Dispatch(input, _localState.State.Next, () => SnapshotNativeCurrent(true));
         // 2.296: 편집 Test Battle 시작·복귀다.
         _menuInput.EditorTestBattle = DispatchNativeEditorTestBattle;
+        _menuInput.MetaWorldInput = DispatchNativeMetaInput;
+        _menuInput.MetaSailCommand = DispatchNativeMetaSailInput;
         // 2.326: 편집 Add Island 창을 연다.
         _menuInput.EditorAddIsland = DispatchNativeEditorAddIsland;
         // 2.328: 대본의 시작 화면 지정이다.

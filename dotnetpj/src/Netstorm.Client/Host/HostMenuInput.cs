@@ -108,6 +108,11 @@ public sealed class HostMenuInput
     /// <summary>활성 커서 뒤 실제 월드 우클릭 Pick 관문을 처리한다.</summary>
     /// <remarks>2026-12-14 R6-G5c1에서 추가했다. 근거: cpppj src/client/UserInput.cpp 64~70행의 오른쪽 갈래다. 객체 메뉴 열기는 2.161 R6-G5c2a에서 이었다(파생 항목은 c2b).</remarks>
     public Func<InputEvent, bool>? WorldObjectMenu { get; set; }
+    /// <summary>메타맵(Serenisphere)의 선택·섬 이동·링 조작을 처리한다. 소비하면 참이다.</summary>
+    /// <remarks>2026-12-20 2.341에서 추가했다. cpppj UberGump처럼 GUI와 모달 뒤에서 받는다. 연결 전에는 메타맵 클릭이 버려졌다.</remarks>
+    public Func<InputEvent, bool>? MetaWorldInput { get; set; }
+    /// <summary>메타맵의 참가·항해 명령(0x0200006b/6c/e3/fe)을 처리한다. 2026-12-20 2.341에서 추가했다.</summary>
+    public Func<InputEvent, bool>? MetaSailCommand { get; set; }
     /// <summary>메뉴에서 선택한 사제 건설 명령을 실제 미리보기 커서로 넘긴다.</summary>
     /// <remarks>2026-12-14 R6-G5c2b2에서 추가했다. 근거: cpppj src/client/CampaignObjectMenuClient.cpp 183~194행의 사제 건설 분기다.</remarks>
     public Func<InputEvent, bool>? PriestBuildCommand { get; set; }
@@ -316,6 +321,8 @@ public sealed class HostMenuInput
         if (_menu.Route(input) != 0) { _changed(); return false; }
         // 열린 UI가 소비하지 않은 방향키도 같은 사건을 세계에 재진입시키지 않는다.
         if (arrow == CameraArrowRouting.UiOnly) return false;
+        // 메타맵은 GUI 뒤에서 자기 분배를 먼저 받는다. 모달이 열려 있으면 세계 입력을 주지 않는다.
+        if (_menu.Tree.LifeState.DialogCount == 0 && MetaWorldInput?.Invoke(input) == true) { _changed(); return false; }
         if (_editor?.Dispatch(input) == true) { _changed(); return false; }
         // 원문 Guide/Gump/편집 처리 뒤·Console/공통 정지 앞의 AI/간헐천 세 명령이다.
         if (AiUtilityCommand?.Invoke(input) == true) return false;
@@ -358,6 +365,7 @@ public sealed class HostMenuInput
         // 메뉴 사제 건설은 일반 명령 꼬리에서 원문 순서대로 처리한다.
         if (!released && PriestBuildCommand?.Invoke(input) == true) { _changed(); return false; }
         if (!released && ObjectCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (MetaSailCommand?.Invoke(input) == true) { _changed(); return false; }
         if (code == HostPopupMenu.QueuedSelectCommand && _popup != null) { if (!released) Post(_popup.Select(unchecked((uint)input.Y))); return false; }
         if (code == 0x02000079) { if (!released) { (_newFort ?? throw new InvalidOperationException("새 Fort 이름 창 미연결"))(unchecked((uint)input.Y)); _changed(); } return false; }
         if (code == 0x02000030) { if (!released) { (_changeScreen ?? throw new InvalidOperationException("화면 모드 장치 미연결"))(unchecked((uint)input.Y), true); _changed(); } return false; }

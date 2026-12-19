@@ -3287,3 +3287,6 @@ cpppj/src/o/RawAcidFence.cpp	Netstorm.Core/Original/RawAcidFenceRegular.cs	800ff
 cpppj/src/o/RawAcidFence.h	Netstorm.Core/Original/RawAcidFenceRegular.cs	800ff40cdf869f9e36a256a180397e48ac156702	port
 cpppj/src/client/RawSurfaceBalloon.cpp	Netstorm.Core/Original/RawSurfaceStorage.Regular.cs	d3767242feff49f4e7c9a1814168d8f6a6725b18	port
 cpppj/src/client/ClientCampaignTransport.cpp	Netstorm.Client/ClientPacketDispatch.cs	798369eb46de2ba2c23119c185804a6c37822863	port
+cpppj/src/client/NativeMetaSail.cpp	Netstorm.Client/NativeMetaSail.cs	4462699131656f977b2b972034588bc0a99b6524	port
+cpppj/src/client/NativeMetaSail.h	Netstorm.Client/NativeMetaSail.cs	4462699131656f977b2b972034588bc0a99b6524	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MetaSail.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port

@@ -136,4 +136,16 @@ public sealed partial class ClientHostGame
             Tell = menuInput.ShowTell,
         };
     }
+
+    /// <summary>메타맵이 열려 있을 때만 입력을 원문 메타 분배에 넘긴다. 메뉴 입력이 GUI 뒤에서 부른다.</summary>
+    /// <param name="input">같은 입력 큐의 사건이다.</param>
+    /// <returns>메타 분배가 소비하면 참이다.</returns>
+    /// <remarks>2026-12-20 2.341에서 추가했다.</remarks>
+    private bool DispatchNativeMetaInput(InputEvent input)
+    {
+        if (_missionSession is not { OwnerMode.Challenge: true } session) return false;
+        // cpp 메타 포인터처럼 같은 세션의 선택 객체를 처음 입력에서 만든다.
+        if (!session.HasActiveSelection) _ = EnsureNativeUserSelection(session, _surfaceGlobals.Storage.Types, _surfaceGlobals.Storage);
+        return MetaEventDispatch.DispatchMetaEvent(input, BuildMetaEventHooks());
+    }
 }
