@@ -60,6 +60,12 @@ public static class TerrainDisplayShapes
                     HotspotY = metrics.HotspotY,
                     CellWidth = metrics.CellWidth,
                     CellHeight = metrics.CellHeight,
+                    // 추가 헤더 8~23바이트의 칸 기준점·걸음 보정이다. 빠지면 발이 화면 밖에 있는 큰 유닛이 그려지지 않고
+                    // 걷는 유닛의 발 위치도 어긋난다. cpppj SquidRenderer::Shapes와 같은 값을 넣는다. 2026-12-20 2.330
+                    CellHotspotX = BinaryPrimitives.ReadSingleLittleEndian(header.AsSpan(8)),
+                    CellHotspotY = BinaryPrimitives.ReadSingleLittleEndian(header.AsSpan(12)),
+                    WalkStepX = BinaryPrimitives.ReadSingleLittleEndian(header.AsSpan(16)),
+                    WalkStepY = BinaryPrimitives.ReadSingleLittleEndian(header.AsSpan(20)),
                     MuzzleX = BinaryPrimitives.ReadInt16LittleEndian(header.AsSpan(32)),
                     MuzzleY = BinaryPrimitives.ReadInt16LittleEndian(header.AsSpan(34)),
                 });
