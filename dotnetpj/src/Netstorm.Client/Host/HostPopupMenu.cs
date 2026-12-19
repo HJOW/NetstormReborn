@@ -123,6 +123,14 @@ public sealed class HostPopupMenu
     /// <summary>실제State와전용Help Back/지식카드가공유하는같은마지막도움말표식이다.</summary>
     public QuickHelpPopupState PopupState { get; }
 
+    /// <summary>실제 FSR 출력 장치가 준비됐는지 조회한다. 없으면 기본 7개 해상도만 보인다.</summary>
+    /// <remarks>2026-12-19 2.321에서 DN-RES-3a2용으로 추가했다.</remarks>
+    public Func<bool>? FsrAvailable { get; set; }
+
+    /// <summary>창에 내보내는 표시 크기를 조회한다. 없으면 논리 화면 크기다.</summary>
+    /// <remarks>2026-12-19 2.321에서 추가했다.</remarks>
+    public Func<(int Width, int Height)>? DisplaySize { get; set; }
+
     /// <summary>같은 공통 Gump 트리와 메뉴 수명·화면을 사용한다.</summary>
     public HostPopupMenu(HostMainMenu root, HostHtmlWindows windows, HostHtmlMenus menus, Screen screen, HostStartupScene startup, Action changed, Action applyAudio, ScriptStringRing strings, Func<bool>? soundReady = null, QuickHelpPopupState? popupState = null)
     { _root = root; _windows = windows; _menus = menus; _screen = screen; _startup = startup; _changed = changed; _applyAudio = applyAudio; _strings = strings ?? throw new ArgumentNullException(nameof(strings)); _soundReady = soundReady ?? (() => true); PopupState = popupState ?? new(); }
@@ -184,13 +192,16 @@ public sealed class HostPopupMenu
         _menus.Widgets.BeginVertical();
         if ((_screen.Flags & ScreenMode.FullScreen) != 0) { ParentAscii("Adjust Direct Draw", "Tell", "AdjustDirectDraw"); ParentAscii("Window Mode", "ScreenModeAbsChange", "10"); }
         else ParentAscii("Direct Draw / Full Screen", "Tell", "DirectDrawManager");
-        // 원문3행과1280 폭의 호환4행을 공유한다. FSR12출력은 실제 장치 판정/출력 연결 뒤 추가한다.
+        // 원문3행과1280 폭의 호환4행을 공유한다. FSR12출력은 실제 장치 준비가 성공한 환경에서만 더한다.
         // 근거: cpppj RawGameMenus.cpp 113~115행의 Check(…,0x542948,SETSIZE…)와 GameMenuCommands.cpp의 (0x00542948→0x02000095) 대응이다.
         // 원문 전역 0x542948을 읽으면 실제 Tell 명령 0x02000095가 나오므로 DN도 자식 행에 Tell을 직접 적는다.
         uint resolutions = TakeChild(() =>
         {
-            foreach (var (width, height) in ScreenResolutions.Choices)
-                ChildChecked(_screen.Width == width && _screen.Height == height,
+            // 체크는 논리 크기가 아니라 창에 내보내는 표시 크기로 읽는다. 2026-12-19 2.321
+            (int currentWidth, int currentHeight) = DisplaySize?.Invoke() ?? (_screen.Width, _screen.Height);
+            var sizes = FsrAvailable?.Invoke() == true ? ScreenResolutions.Choices.Concat(ScreenResolutions.FsrChoices) : ScreenResolutions.Choices;
+            foreach (var (width, height) in sizes)
+                ChildChecked(currentWidth == width && currentHeight == height,
                     Utf8($"{width} by {height}"), 0x02000095U, _strings.Store($"SETSIZE({width},{height})"));
         });
         ParentSubmenu(Utf8("Resolution"), resolutions);

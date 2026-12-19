@@ -15,7 +15,8 @@ public sealed partial class ClientHostGame
     public ClientOptionGlobals NativeOptions => _nativeOptionGlobals;
     /// <summary>현재 복원 CPP의435220 순서를 실행한다. 실제 FSR 장치가 연결되기 전에는 해당 출력을 허용하지 않는다.</summary>
     public void InterpretNativeOptions() => (_nativeOptionsInterpreter ?? throw new InvalidOperationException("실제 전체 옵션 부모 미설치"))
-        .Interpret(false, WindowsClientWindowOptions.CreateHooks(() =>
+        // FSR 장치를 확인하기 전에는 저장한 큰 표시 크기를 지우지 않는다. 2026-12-19 2.321
+        .Interpret(!_fsrPrepared || _fsr is not null, WindowsClientWindowOptions.CreateHooks(() =>
         {
             if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 옵션 HWND 선택은 Windows 전용입니다");
             return WindowsSdlWindow.NativeHandle(Window.Handle);

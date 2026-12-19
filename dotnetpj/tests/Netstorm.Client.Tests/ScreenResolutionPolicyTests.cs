@@ -48,9 +48,45 @@ public sealed class ScreenResolutionPolicyTests
     public void StartupUsesOnePolicyForAllocatedAndSavedDimensions()
     {
         var config = new ConfigInterface(null); config.SetInt("SCREENW", 3840); config.SetInt("SCREENH", 2160);
-        var options = HostOptions.Parse([]); options.ApplyStartupConfiguration(config);
+        var options = HostOptions.Parse([]); options.ApplyStartupConfiguration(config, false);
         Assert.Equal(1280, options.Width); Assert.Equal(720, options.Height); Assert.Equal(1280, config.GetInt("SCREENW")); Assert.Equal(720, config.GetInt("SCREENH"));
+        Assert.Equal(0, config.GetInt("fsr1"));
+        // FSR이 가능한 환경은 표시 크기를 남기고 같은 화면비의 1280 폭으로 렌더링한다.
+        config.SetInt("SCREENW", 3840); config.SetInt("SCREENH", 2160);
+        var output = HostOptions.Parse([]); output.ApplyStartupConfiguration(config, true);
+        Assert.Equal((1280, 720, 3840, 2160), (output.Width, output.Height, output.DisplayWidth, output.DisplayHeight));
+        Assert.Equal(3840, config.GetInt("SCREENW")); Assert.Equal(1, config.GetInt("fsr1"));
         var explicitOptions = HostOptions.Parse(["--width", "800", "--height", "600"]); explicitOptions.ApplyStartupConfiguration(config);
         Assert.Equal(800, explicitOptions.Width); Assert.Equal(600, explicitOptions.Height); Assert.Equal(800, config.GetInt("SCREENW")); Assert.Equal(600, config.GetInt("SCREENH"));
+    }
+
+    /// <summary>FSR 출력 12개와 기본 7개 사이를 오가며 저장한 값은 다시 실행해도 표시/논리 크기와 FSR 선택이 맞는다.</summary>
+    /// <remarks>2026-12-19 2.321에서 DN-RES-4용으로 추가했다.</remarks>
+    [Fact]
+    public void SavedSizesRoundTripBetweenBasicAndFsr()
+    {
+        var config = new ConfigInterface(null);
+        // 모든 조합을 두 방향으로 저장하고 다시 읽는다.
+        foreach (var output in ScreenResolutions.FsrChoices)
+            foreach (var basic in ScreenResolutions.Choices)
+                foreach (var size in new[] { output, basic, output })
+                {
+                    config.SetInt("SCREENW", (int)size.Width); config.SetInt("SCREENH", (int)size.Height);
+                    var options = HostOptions.Parse([]); options.ApplyStartupConfiguration(config, true);
+                    var logical = ScreenResolutions.LogicalSize(size.Width, size.Height);
+                    Assert.Equal(((int)size.Width, (int)size.Height), (options.DisplayWidth, options.DisplayHeight));
+                    Assert.Equal(((int)logical.Width, (int)logical.Height), (options.Width, options.Height));
+                    Assert.Equal(ScreenResolutions.IsFsr(size.Width, size.Height) ? 1 : 0, config.GetInt("fsr1"));
+                }
+    }
+
+    /// <summary>다시 실행에는 저장한 크기를 덮는 인자와 자동 조작 인자를 넘기지 않는다.</summary>
+    /// <remarks>2026-12-19 2.321에서 추가했다.</remarks>
+    [Fact]
+    public void RestartDropsSizeAndAutomationArguments()
+    {
+        Assert.Equal(["--window", "--set", "autoDemo=0", "--handle", "A"], HostRestartArguments.Filter(
+            ["--window", "--width", "800", "--height", "600", "--set", "SCREENW=800;autoDemo=0;screenh=600", "--ui-script", "a.tsv", "--handle", "A"]));
+        Assert.Empty(HostRestartArguments.Filter(["--set", "SCREENW=640;SCREENH=480"]));
     }
 }

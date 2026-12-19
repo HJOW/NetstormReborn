@@ -22,6 +22,8 @@
     <SmackerArchitecture Condition="'$(RuntimeIdentifier)' == 'win-arm64'">ARM64</SmackerArchitecture>
     <SmackerVendor>$(MSBuildProjectDirectory)/../../../cpppj/third_party/libsmacker</SmackerVendor>
     <SmackerOutput>$(MSBuildProjectDirectory)/obj/smacker/$(SmackerArchitecture)/$(Configuration)</SmackerOutput>
+    <!-- 현재 DesktopGL 문맥의 함수 포인터 호출에만 unsafe를 사용한다. 2026-12-19 2.321 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <!-- 원문 CDDir/현재 언어 경로 그대로 사용할 영어·독일어 영상만 동봉하며 ANG/원본 실행 파일은 복사하지 않는다. -->
@@ -73,5 +75,11 @@
     <ProjectReference Include="..\Netstorm.Client\Netstorm.Client.csproj" />
     <!-- 시작 흐름의 단독 Zone 설치(LocalMissionZone)에 실제 전송 모듈을 쓴다. R5·10단계 로컬 네트워크까지 기록 갈고리로만 둔다. 2026-11-12 R4 실제 호스트·월드 조립(0.407)에서 추가됐다. -->
     <ProjectReference Include="..\Netstorm.Net\Netstorm.Net.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- cpppj와 같은 수정하지 않은 AMD 공식 FSR 1.0 셰이더를 자원으로 공유하고 배포 라이선스를 동봉한다. 2026-12-19 2.321 -->
+    <EmbeddedResource Include="../../../cpppj/third_party/fsr1/ffx_a.h" LogicalName="Fsr1.ffx_a.h" />
+    <EmbeddedResource Include="../../../cpppj/third_party/fsr1/ffx_fsr1.h" LogicalName="Fsr1.ffx_fsr1.h" />
+    <None Include="../../../cpppj/third_party/fsr1/LICENSE.txt" Link="licenses/FSR1-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

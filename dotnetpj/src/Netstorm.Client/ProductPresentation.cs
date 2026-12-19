@@ -50,6 +50,10 @@ public static class ProductPresentation
     /// <summary>멀티플레이 안내의 일본어 본문이다.</summary>
     public const string MultiplayerUnavailableJapaneseBody = "<h2>マルチプレイ</h2>\n<p>このバージョンでは<br>マルチプレイを<br>まだ利用できません。\n$Button=OK,Tell,Blank\n";
 
+    /// <summary>미션 중 논리 크기가 다른 해상도를 골랐을 때의 안내 본문(영어)이다.</summary>
+    /// <remarks>2026-12-19 2.321에서 DN-RES용으로 추가했다.</remarks>
+    public const string ResolutionRestartBody = "[ResolutionRestart]\n<h2>Resolution</h2>\n<p>The new resolution will be used the next time you start the game.\n$Button=OK,Tell,Blank\n";
+
     /// <summary>원문 언어 번호의 프랑스어·독일어·스페인어다. cpppj <c>client/LanguageOptions.h</c>와 같은 값이다.</summary>
     /// <remarks>2026-12-19 2.316에서 13차 유럽어 분기에 추가했다.</remarks>
     public const uint FrenchLanguage = 2, GermanLanguage = 3, SpanishLanguage = 4;
@@ -133,6 +137,15 @@ public static class ProductPresentation
         {
             if (korean) return ResetAllKoreanBody;
             if (japanese) return ResetAllJapaneseBody;
+        }
+        // 해상도 다음 실행 안내의 언어별 본문이다.
+        if (Lower(target) == Lower(ProductVersion.CreditsObject + ".resolutionrestart"))
+        {
+            if (language == FrenchLanguage) return "<h2>Résolution</h2>\n<p>La nouvelle résolution sera utilisée au prochain démarrage du jeu.\n$Button=OK,Tell,Blank\n";
+            if (language == GermanLanguage) return "<h2>Auflösung</h2>\n<p>Die neue Auflösung gilt ab dem nächsten Spielstart.\n$Button=OK,Tell,Blank\n";
+            if (language == SpanishLanguage) return "<h2>Resolución</h2>\n<p>La nueva resolución se usará la próxima vez que inicie el juego.\n$Button=OK,Tell,Blank\n";
+            if (korean) return "<h2>해상도</h2>\n<p>새 해상도는 게임을 다시 실행할 때 적용됩니다.\n$Button=확인,Tell,Blank\n";
+            if (japanese) return "<h2>解像度</h2>\n<p>新しい解像度は<br>次の起動から<br>適用されます。\n$Button=OK,Tell,Blank\n";
         }
         // 멀티플레이 안내의 언어별 본문이다.
         if (Lower(target) == Lower(ProductVersion.CreditsObject + ".multiplayerunavailable"))

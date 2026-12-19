@@ -3264,3 +3264,5 @@ cpppj/src/client/SkirmishStartIslands.inc	Netstorm.Client/SkirmishStartIslands.c
 cpppj/src/client/SkirmishSetup.cpp	Netstorm.Game/ClientHostGame.Skirmish.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Skirmish.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.Skirmish.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
+cpppj/src/client/GpuPresenter.cpp	Netstorm.Game/OpenGlFsrPresenter.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Display.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port

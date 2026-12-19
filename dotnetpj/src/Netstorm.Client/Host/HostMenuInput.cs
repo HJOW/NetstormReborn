@@ -234,6 +234,10 @@ public sealed class HostMenuInput
         else _unhandled(action);
     }
 
+    /// <summary>해상도 Tell(<c>SETSIZE</c>)을 처리하는 실제 Game 경계다. 처리하면 참이다.</summary>
+    /// <remarks>2026-12-19 2.321에서 DN-RES용으로 추가했다. 그전에는 없는 Tell 섹션으로 무시돼 해상도가 바뀌지 않았다.</remarks>
+    public Func<string, bool>? Resolution { get; set; }
+
     /// <summary>12차 스커미시 Tell 대상을 처리하는 실제 Game 부분이다. 처리했으면 참이다.</summary>
     public Func<string, bool>? Skirmish { get; set; }
 
@@ -256,6 +260,7 @@ public sealed class HostMenuInput
         if (_popup?.TrySetLongPressMs(target) == true) return; // 기준 시간도 같은 메인 메뉴 제한을 적용한다.
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return; // 폐기한 숫자 FPS는 상태를 바꾸지 않고 소비한다.
         if (Skirmish?.Invoke(target) == true) return; // 12차 스커미시 설정 화면·시작이다(2026-12-19 2.319).
+        if (Resolution?.Invoke(target) == true) return; // 해상도 변경이다(2026-12-19 2.321).
         if (IsResetAllConfirmTarget(target)) return; // 대본·직접 Tell의 확정은 초기화하지 않는다. 확인 창 단추만 실행한다.
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) _windows.RequestCloseAll();
         // 사용자 제작 대본의 오타 섹션("tel", "tell nodeal" 등)은 원본처럼 창을 열지 않고 지나간다. 게임을 종료하지 않는다. (2026-12-19 2.286)
@@ -269,6 +274,7 @@ public sealed class HostMenuInput
         if (_popup?.TrySetDifficulty(target) == true) return true; // 큐/직접 Tell도 동일한 메인 메뉴 제한을 적용한다.
         if (_popup?.TrySetFrameQuality(target) == true) return true;
         if (Skirmish?.Invoke(target) == true) return true;
+        if (Resolution?.Invoke(target) == true) return true;
         if (_popup?.TrySetLongPress(target) == true) return true;
         if (_popup?.TrySetLongPressMs(target) == true) return true;
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS는 소비만 한다.

@@ -17,6 +17,14 @@ public sealed class HostOptions
     /// <summary>논리 화면 높이(기본 768). --height/--set SCREENH 로 정한다.</summary>
     public int Height { get; private set; } = 768;
 
+    /// <summary>창에 내보내는 표시 폭이다. 0이면 논리 폭과 같다. FSR 출력(1920·2560·3840)에서만 논리 폭보다 크다.</summary>
+    /// <remarks>2026-12-19 2.321에서 DN-RES-1a용으로 추가했다. <see cref="Width"/>는 게임이 그리는 논리 크기다.</remarks>
+    public int DisplayWidth { get; private set; }
+
+    /// <summary>창에 내보내는 표시 높이다. 0이면 논리 높이와 같다.</summary>
+    /// <remarks>2026-12-19 2.321에서 추가했다.</remarks>
+    public int DisplayHeight { get; private set; }
+
     /// <summary>초당 프레임 수(기본 40). --fps/--set maxFPS 로 정한다.</summary>
     public int FramesPerSecond { get; private set; } = FrameQualityOption.LogicFramesPerSecond;
 
@@ -71,16 +79,27 @@ public sealed class HostOptions
     private bool _widthExplicit, _heightExplicit, _fullscreenExplicit;
 
     /// <summary>직접 인자가 없는 값에 현재 설정 파일의 저장값을 적용한다.</summary>
-    public void ApplyStartupConfiguration(ConfigInterface config)
+    public void ApplyStartupConfiguration(ConfigInterface config) => ApplyStartupConfiguration(config, OperatingSystem.IsWindows());
+
+    /// <summary>설정 파일의 시작 값을 적용한다. FSR 출력 가능 여부를 직접 정한다.</summary>
+    /// <param name="config">시작 설정이다.</param>
+    /// <param name="fsrPossible">FSR 출력을 시도할 수 있는 환경인지다. 거짓이면 큰 저장값을 1280 폭으로 복구한다.</param>
+    /// <remarks>2026-12-19 2.321에서 추가했다.</remarks>
+    public void ApplyStartupConfiguration(ConfigInterface config, bool fsrPossible)
     {
         int width = config.GetInt("SCREENW"), height = config.GetInt("SCREENH");
         if (!_widthExplicit && width > 0) Width = width;
         if (!_heightExplicit && height > 0) Height = height;
-        // 실제 FSR 장치 연결 전에는 기본7행만 허용해 큰 저장값/옛 선택을 화면 할당 전에 복구한다.
-        var normalized = ScreenResolutions.Normalize(Width, Height, false);
-        Width = unchecked((int)normalized.Width); Height = unchecked((int)normalized.Height);
-        config.Configuration.Set("SCREENW", Width.ToString(CultureInfo.InvariantCulture));
-        config.Configuration.Set("SCREENH", Height.ToString(CultureInfo.InvariantCulture));
+        // 설정에는 표시 크기를 저장하고 화면은 논리 크기로 할당한다. 큰 출력은 FSR을 쓸 수 있는 환경에서만 남긴다.
+        // 실제 GPU 준비는 창을 만든 뒤에 알 수 있어, 실패하면 Game이 같은 논리 크기의 창으로 되돌린다.
+        var normalized = ScreenResolutions.Normalize(Width, Height, fsrPossible);
+        DisplayWidth = unchecked((int)normalized.Width); DisplayHeight = unchecked((int)normalized.Height);
+        var logical = ScreenResolutions.LogicalSize(DisplayWidth, DisplayHeight);
+        Width = unchecked((int)logical.Width); Height = unchecked((int)logical.Height);
+        config.Configuration.Set("SCREENW", DisplayWidth.ToString(CultureInfo.InvariantCulture));
+        config.Configuration.Set("SCREENH", DisplayHeight.ToString(CultureInfo.InvariantCulture));
+        // FSR은 직접 고르지 않는다. 표시 크기가 FSR 출력이면 켜고 아니면 끈다(CP1389와 같다).
+        config.Configuration.Set("fsr1", ScreenResolutions.IsFsr(DisplayWidth, DisplayHeight) ? "1" : "0");
         // 옛 maxFPS는 더 쓰지 않는다. 두 출력 모드의 논리 프레임은 원본 75이며 --fps는 검사용이다. (2026-12-19 2.317)
         // 누락·무효한 출력 모드는 기본으로 바로잡는다. 근거: cpppj ClientMain.cpp의 ReadFrameQuality.
         config.Configuration.Set(FrameQualityOption.ConfigKey,

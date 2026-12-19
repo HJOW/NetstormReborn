@@ -90,6 +90,7 @@ public sealed class HostStartupScene
         _productCredits.Append(ProductPresentation.PatchCreditsBody);
         _productCredits.Append(ProductPresentation.ResetAllBody);
         _productCredits.Append(ProductPresentation.MultiplayerUnavailableBody);
+        _productCredits.Append(ProductPresentation.ResolutionRestartBody);
         string palettePath = Configuration.PathSpec("GamePalSpec", Configuration.PathSpec("fortPal"));
         string titlePath = Configuration.PathSpec("BackgroundGifSpec", "titleMenu");
         if (palettePath.Length == 0 || titlePath.Length == 0) throw new InvalidDataException("시작 화면 팔레트 또는 타이틀 경로 설정이 없다");

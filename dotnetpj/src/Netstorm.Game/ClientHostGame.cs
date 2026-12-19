@@ -173,7 +173,8 @@ public sealed partial class ClientHostGame : Game
         _paletteGlobals = construction.Palette;
         _driver = driver;
         _nativeOptionGlobals.Window.LogicalWidth = driver.Screen.Width; _nativeOptionGlobals.Window.LogicalHeight = driver.Screen.Height;
-        _nativeOptionGlobals.Window.PresentWidth = driver.Screen.Width; _nativeOptionGlobals.Window.PresentHeight = driver.Screen.Height;
+        _displaySize = options.DisplayWidth > 0 ? new Point(options.DisplayWidth, options.DisplayHeight) : new Point(driver.Screen.Width, driver.Screen.Height);
+        _nativeOptionGlobals.Window.PresentWidth = _displaySize.X; _nativeOptionGlobals.Window.PresentHeight = _displaySize.Y;
         _options = options;
         _startup = startup;
         _longPressPump = new HostLongPressPump(startup?.Configuration);
@@ -353,6 +354,8 @@ public sealed partial class ClientHostGame : Game
             _output?.Dispose(); _output = null;
             _batch?.Dispose(); _batch = null;
         }
+        // GL 문맥이 살아 있을 때 FSR 자원을 반납한다.
+        if (disposing) { _fsr?.Dispose(); _fsr = null; }
         base.Dispose(disposing);
     }
 
@@ -360,7 +363,7 @@ public sealed partial class ClientHostGame : Game
     /// <remarks>2026-12-13 2.050에서 Windows 창 아이콘 지정을 추가했다. SDL 창의 타이틀 바·작업 표시줄에 실행 파일과 같은 Netstorm 아이콘을 붙여 cpppj Win32 창과 같게 한다. 실패해도 초기화는 계속한다.</remarks>
     protected override void Initialize()
     {
-        _windowedSize = new Point(_driver.Screen.Width, _driver.Screen.Height);
+        _windowedSize = _displaySize;
         if (_options.Fullscreen)
         {
             ApplyFullscreen(true);
@@ -387,6 +390,8 @@ public sealed partial class ClientHostGame : Game
         _batch = new SpriteBatch(GraphicsDevice);
         _output = new MonoGameScreenOutput(GraphicsDevice, _driver.Screen);
         _driver.Screen.Output = _output;
+        // 메뉴가 해상도 목록을 만들기 전에 실제 FSR 장치를 준비한다. 2026-12-19 2.321
+        PrepareNativeFsr();
         _nativeDomainStartup.Run(InitializeNativeDomain);
         _driver.Screen.Update(new ScreenRect(0, 0, _driver.Screen.Width, _driver.Screen.Height));
         _previousKeys = Keyboard.GetState();
@@ -452,6 +457,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput = new HostMenuInput(_mainMenu, _htmlWindows, _htmlFactory, _driver.Input, _scriptStrings,
             () => _menuDirty = true, DispatchNativeMainMenuCommand);
         _menuInput.Skirmish = DispatchSkirmishTell;
+        _menuInput.Resolution = DispatchResolutionTell;
         // 참가자 메뉴의 정적 송금 토큰은 입력 고리 대신 같은 장기 버퍼에서 읽는다.
         _scriptStrings.ReserveToken(_nativePlayerMenuState.MissionTextToken);
         _scriptStrings.ReserveToken(_nativePlayerMenuState.LobbyTextToken);
@@ -461,7 +467,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.ScriptWarning = text => { if (text is null) NativeWarnings.AddNull(); else NativeWarnings.Add(text); };
         _menuInput.BindNativeIntro(_localState.State);
         _menuInput.BindPopup(new HostPopupMenu(_mainMenu, _htmlWindows, _htmlMenus, _driver.Screen, _startup, () => _menuDirty = true, _buttonSound.ApplyOptions, _scriptStrings, () => !_options.MuteAudio, _stateResources.Popup)
-            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
+            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => _fsr is not null, DisplaySize = () => (_displaySize.X, _displaySize.Y) }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
         // RU-3c 숨은 입력줄의 문자 Enter를 실제 Chat 창의 표시·열기로 연결한다. 표시 중이면 아래로 넘긴다.
         _menuInput.BindChatEnter(input => NativeChatWindows.OpenInput(input));
         _menuInput.ChatToggleKey = input => _missionSession is not null && NativeChatWindows.ToggleKey(input); // F3는 표시 중인 입력줄보다 먼저 같은 도킹 부모로 보낸다.
@@ -1308,11 +1314,20 @@ public sealed partial class ClientHostGame : Game
     private void DrawNativeOutput(Texture2D? source = null)
     {
         GraphicsDevice.Clear(Color.Black);
+        if (FsrActive)
+        {
+            // FSR은 논리 화면의 RGBA를 직접 올려 확대한다. 중간 표본은 같은 크기의 보간 결과를 쓴다. 2026-12-19 2.321
+            Netstorm.Client.Display.Screen screen = _driver.Screen;
+            byte[] pixels = source is null ? ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height))
+                : System.Runtime.InteropServices.MemoryMarshal.AsBytes(_frameInterpolation.Midpoint.AsSpan()).ToArray();
+            Rectangle area = Window.ClientBounds;
+            _fsr!.Present(pixels, screen.Width, screen.Height, OutputRect(area.Width, area.Height), GraphicsDevice.PresentationParameters.BackBufferHeight);
+            return;
+        }
         if (_batch is not null && _output is not null)
         {
             Rectangle client = Window.ClientBounds;
-            ScreenRect output = HostPresentation.IntegerFitRect(
-                _driver.Screen.Width, _driver.Screen.Height, Math.Max(1, client.Width), Math.Max(1, client.Height));
+            ScreenRect output = OutputRect(client.Width, client.Height);
             var destination = new Rectangle(output.Left, output.Top, output.Right - output.Left, output.Bottom - output.Top);
             // 정수 배율은 PointClamp 로 화소를 뭉개지 않는다
             _batch.Begin(samplerState: SamplerState.PointClamp);
@@ -1324,9 +1339,10 @@ public sealed partial class ClientHostGame : Game
     /// <summary>그리기에 쓰는 정수 맞춤 사각형. 마우스 역변환과 같은 값을 쓴다.</summary>
     /// <param name="clientWidth">클라이언트 폭.</param>
     /// <param name="clientHeight">클라이언트 높이.</param>
-    internal ScreenRect OutputRect(int clientWidth, int clientHeight) =>
-        HostPresentation.IntegerFitRect(_driver.Screen.Width, _driver.Screen.Height,
-            Math.Max(1, clientWidth), Math.Max(1, clientHeight));
+    internal ScreenRect OutputRect(int clientWidth, int clientHeight) => FsrActive
+        // FSR 출력은 정수 배율이 아니라 화면비를 유지한 가장 큰 사각형이다. 마우스 역변환도 같은 값을 쓴다.
+        ? ScreenPresentation.FitScreenPresentation(_driver.Screen.Width, _driver.Screen.Height, Math.Max(1, clientWidth), Math.Max(1, clientHeight))
+        : HostPresentation.IntegerFitRect(_driver.Screen.Width, _driver.Screen.Height, Math.Max(1, clientWidth), Math.Max(1, clientHeight));
 
     /// <summary>키보드 눌림·뗌을 입력 큐에 넣는다. F11은 전환에 쓰고 큐에는 넣지 않는다.</summary>
     private void PumpKeyboard()
