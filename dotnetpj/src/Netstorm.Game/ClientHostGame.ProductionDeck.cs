@@ -44,6 +44,9 @@ public sealed partial class ClientHostGame
                 ?? throw new InvalidOperationException("현재 HUD의 실제 생산 자식 종류 불일치");
             nativePanel.SetPalette(_driver.Screen.LogicalPalette);
             nativePanel.Idle(nativePanelRoot.Budget);
+            // 이 함수는 미션 본체 적재를 마친 BuildMissionSession이 부른다. 통합 HUD에서도 생산 유지 Idle을 켠다.
+            // 꺼진 채면 메뉴로 시작한 미션의 덱에 다리 조각·유닛이 채워지지 않는다(2026-12-19 2.297). 편집 덱은 편집 설치가 따로 관리한다.
+            if (_gameplay.World.Editor == 0) nativeTree.Lifetime.SetIdle(nativePanel.RootToken, true);
             _menuDirty = true;
             return;
         }

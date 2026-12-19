@@ -9,11 +9,37 @@ namespace Netstorm.Client.Host; // 같은 실제 생산 자식 본체의 생성/
 /// <summary>Source RawProductionControls 생성자의 실제 자식 조립 부분이다.</summary>
 public sealed partial class HostProductionWindows
 {
+    /// <summary>덱 조각 모양을 풀 때 쓰는 여덟 패턴 TYPE 번호를 원문 적재 순서에서 채운다.</summary>
+    /// <returns>패턴 표를 채운 새 기하 상태다.</returns>
+    /// <remarks>사용법은 생산 덱의 자식 장치를 만들 때 한 번 부른다. 저장소의 배치 자산(<c>SurfacePlacementAssets</c>)과 같은 이름·순서다.
+    /// 빈 표를 넘기면 디코더가 다리를 패턴 TYPE으로 알지 못해 모든 조각이 1칸으로 그려지던 결함을 2026-12-19 2.297에서 고치며 추가했다.</remarks>
+    private static PriestPlacementGeometryState DeckPatternGeometry()
+    {
+        var geometry = new PriestPlacementGeometryState();
+        string[] patterns = ["puzzlePiece", "bridge", "island", "noIsland", "thunderCannon", "rainCannon", "windArcher", "windBlocker"];
+        IReadOnlyList<string> order = RiftTypeLoadOrder.Get(OriginalEdition.Patch1078);
+        // 각 이름의 첫 자산을 고르며 누락은 실패로 알린다.
+        for (int index = 0; index < patterns.Length; index++)
+        {
+            int found = -1;
+            // 적재 순서를 앞에서부터 읽는다.
+            for (int slot = 0; slot < order.Count; slot++)
+            {
+                if (RiftTypeDefinition.AsciiEqual(order[slot], patterns[index])) { found = slot; break; }
+            }
+
+            if (found < 0) throw new InvalidOperationException("생산 덱 패턴 자산 누락: " + patterns[index]);
+            geometry.PatternTypes[index] = checked((uint)(RiftTypeTable.FirstAssetTypeNumber + found));
+        }
+
+        return geometry;
+    }
+
     /// <summary>같은 원문 전체 TYPE/패턴/자산과 공통 문자/노드만 연결한다.</summary>
     private void BuildChildren(MarkupGameAssets assets)
     {
         var storage = _context.Storage; var game = _context.Gameplay; var frames = storage.Frames.Select((value, index) => new PriestPlainCanonType { Frames = value, DefaultFrame = index < 70 || index - 70 >= assets.Definitions.Count ? 0 : assets.Definitions[index - 70].SpecialFrames.DefaultFrame }).ToArray();
-        var geometry = new PriestPlacementGeometryState(); var measure = new RawCanonPixelShape(storage.Pool, storage.Types, frames, storage.Shapes, storage.Types.Select(type => new PriestTypeHotspot(type.HotspotX, type.HotspotY)).ToArray(), geometry, new()); var bindings = new List<ImageGumpAssetBinding>();
+        var geometry = DeckPatternGeometry(); var measure = new RawCanonPixelShape(storage.Pool, storage.Types, frames, storage.Shapes, storage.Types.Select(type => new PriestTypeHotspot(type.HotspotX, type.HotspotY)).ToArray(), geometry, new()); var bindings = new List<ImageGumpAssetBinding>();
         // 같은 최초 자산 표에 실제 SHP가 있는 TYPE만 연결한다.
         for (int type = 70; type < storage.Types.Count && type - 70 < assets.Definitions.Count; type++) { var record = storage.Types[type]; bindings.Add(new() { Type = (uint)type, Block = type - 70, FrameCount = storage.Frames[type].Codes.Count, Flags = record.Flags1, HotspotX = record.HotspotX, HotspotY = record.HotspotY }); }
         var images = new ImageGumpAssets(assets.Shapes, bindings); uint[] maps;

@@ -355,6 +355,25 @@ public sealed partial class ClientHostGame
         }
     }
 
+    /// <summary>미션 월드에 커서와 마나·사정거리 표시 장치가 없으면 같은 Runtime에 설치한다.</summary>
+    /// <param name="session">현재 Game이 공개한 미션 또는 편집 세션이다.</param>
+    /// <remarks>사용법은 커서를 처음 잡는 사용자 입력(사제 건설 메뉴·생산 덱 항목) 앞에서 부른다. 근거: cpppj는 적재 때 설치하지만
+    /// DN 미션 월드는 늦게 준비한다. 사원 미리보기는 마나·사정거리 표시 프로세스도 요구한다(R6-G5c2b4).
+    /// 덱 항목 선택에서 설치가 빠져 게임이 종료되던 결함을 고치려고 2026-12-19 2.297에서 공통 함수로 뽑았다.</remarks>
+    private void EnsureNativeMissionCursor(HostSession session)
+    {
+        if (!session.HasCursorRuntimeForState)
+        {
+            var storage = _surfaceGlobals.Storage;
+            if (!session.HasActiveSelection) _ = EnsureNativeUserSelection(session, storage.Types, storage);
+            PrepareNativeCursorWorld();
+        }
+        try { _ = session.WorldCursorMana; }
+        catch (InvalidOperationException) { session.BuildCursorManaWorldDevices(); }
+        try { _ = session.WorldCursorRange; }
+        catch (InvalidOperationException) { session.BuildCursorRangeWorldDevices((color, text) => WriteNativeDiagnosticLog(unchecked((int)color), text)); }
+    }
+
     /// <summary>같은 메뉴 명령 입력의 사제 건설을 실제 미리보기 커서로 넘긴다.</summary>
     /// <param name="input">일반 Gump가 소비하지 않은 현재 입력이다.</param>
     /// <returns>사제 건설 명령을 소비했으면 참이다.</returns>
@@ -366,17 +385,7 @@ public sealed partial class ClientHostGame
         if (session is null || session.PlayerRecordViewsReleased || session.OwnerMode.Challenge) return false;
         if (_nativeLoadingActive) return false;
         if (_worldPriestMenu is null) return false;
-        if (!session.HasCursorRuntimeForState)
-        {
-            var storage = _surfaceGlobals.Storage;
-            if (!session.HasActiveSelection) _ = EnsureNativeUserSelection(session, storage.Types, storage);
-            PrepareNativeCursorWorld();
-        }
-        // 사원 미리보기는 마나·사정거리 표시 프로세스를 요구하므로 미션 월드에서 늦게 준비한다. 이미 설치됐으면 중복 설치하지 않는다. 근거: `PrepareNativeCarrierDropWorld`의 마나·사정거리 순서와 R6-G5c2b4 실제 창 `실제 커서 마나 미설치` 해소다. 2026-12-14 R6-G5c2b4에서 추가했다.
-        try { _ = session.WorldCursorMana; }
-        catch (InvalidOperationException) { session.BuildCursorManaWorldDevices(); }
-        try { _ = session.WorldCursorRange; }
-        catch (InvalidOperationException) { session.BuildCursorRangeWorldDevices((color, text) => WriteNativeDiagnosticLog(unchecked((int)color), text)); }
+        EnsureNativeMissionCursor(session);
         uint parameter = unchecked((uint)input.Y);
         uint type = parameter >> 16; int priest = unchecked((int)(parameter & 0xffffu));
         _ = _worldPriestMenu.SelectBuild(type, priest);

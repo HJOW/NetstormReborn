@@ -27,6 +27,8 @@ public sealed partial class ClientHostGame
     {
         HostSession session = _gameplay.RequireSession();
         using var pin = _gameplay.PinCurrentRuntime(session);
+        // 미션에서는 덱 항목이 커서를 처음 잡는 입력일 수 있다.
+        if (ReferenceEquals(session, _missionSession) && _gameplay.World.Editor == 0) EnsureNativeMissionCursor(session);
         session.TakeProductionCursor(checked((int)sid), flags);
     }
 

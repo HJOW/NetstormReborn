@@ -987,6 +987,52 @@ public sealed class HostMissionTransitionTests
         Assert.True(session.AiFrameStarted);
     }
 
+    /// <summary>미션 덱에 여러 칸짜리 다리 조각이 채워지고, 덱 항목을 처음 잡아도 커서가 설치돼 종료하지 않는다.</summary>
+    /// <remarks>2026-12-19 2.297에서 추가했다. 메뉴 경로 덱이 비던 것(생산 유지 Idle 꺼짐)·모든 조각이 1칸이던 것(빈 패턴 표)·
+    /// 덱 항목 클릭이 게임을 종료하던 것(커서 미설치)을 고정한다.</remarks>
+    [Fact]
+    public void MenuMissionDeckShowsBridgeShapesAndTakesPiece()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        var panel = (HostProductionWindows)Raw("_missionProduction")!;
+        var tree = ((HostMainMenu)Raw("_mainMenu")!).Tree;
+        // 프레임 입력만 도는 검사 틀이므로 생산 루트의 유지 Idle을 직접 부른다. 켜짐 여부는 아래에서 확인한다.
+        Assert.NotEqual(0u, tree.Node(panel.RootToken).Flags & 0x80u);
+        // 조각은 시간 간격을 두고 하나씩 채워지며 첫 조각은 항상 1칸이므로 몇 번 더 기다린다.
+        for (int round = 0; round < 8; round++)
+        {
+            panel.Idle(panel.RootToken);
+            Thread.Sleep(350);
+        }
+        var root = (ProductionRootNode)panel.Node(panel.RootToken)!;
+        var cells = new List<int>();
+        var pieces = new List<int>();
+        for (uint item = panel.Node(root.BridgeGrid)!.Child; item != 0; item = tree.Node(item).Next)
+        {
+            if (panel.Node(item) is not InventoryItemNode node) continue;
+            pieces.Add(unchecked((int)node.Content));
+            int count = 0;
+            for (uint child = node.Child; child != 0; child = tree.Node(child).Next) count++;
+            cells.Add(count);
+        }
+        Assert.NotEmpty(cells);
+        Assert.True(cells.Any(count => count > 1), "cells=" + string.Join(",", cells) + " w12=" + string.Join(",", pieces.Select(piece => BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(piece)[12..]))));
+        // 검사 틀은 그래픽 장치를 만들지 않으므로 실제 원본 커서 객체만 공급한다.
+        typeof(ClientHostGame).GetField("_cursor", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game,
+            Activator.CreateInstance(typeof(ClientHostGame).Assembly.GetType("Netstorm.Client.Host.HostOriginalCursor", throwOnError: true)!, scene.Startup));
+        Assert.False(session.HasCursorRuntimeForState);
+        typeof(ClientHostGame).GetMethod("TakeNativeProductionContent", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(game, [(uint)pieces[0], 1u]);
+        Assert.True(session.HasCursorRuntimeForState);
+    }
+
     /// <summary>메뉴 경로 미션의 GetTechnology 명령이 로컬 플레이어의 기술 내용물을 더한다.</summary>
     /// <remarks>2026-12-19 2.290에서 사용자 제작 미션의 기술 지급이 무시되던 빈틈을 고정하려고 추가했다.</remarks>
     [Fact]
