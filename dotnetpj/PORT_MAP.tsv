@@ -3281,3 +3281,5 @@ cpppj/src/client/RawMenuMultiplayer.inc	Netstorm.Client/Host/HostMultiplayerOpti
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.MultiplayerOptions.cs	699a0c26d2f042e23cbf6ffc0d35a8a79111fb7e	port
 cpppj/src/client/NativeBattleReturnState.cpp	Netstorm.Game/ClientHostGame.MultiplayerOptions.cs	14369776e91c9240f50e8a13d83875b6f363905c	port
 cpppj/src/client/TextPictureResources.h	Netstorm.Client/Gump/MarkupGameAssets.cs	87324232f45d1fea696b36a5128e962aaf2838ad	port
+cpppj/src/o/RawNuggetRegular.cpp	Netstorm.Core/Original/RawNuggetRegular.cs	ed20738b56d6db4563e4d8067a87b0bc0e00e489	port
+cpppj/src/o/RawNuggetRegular.h	Netstorm.Core/Original/RawNuggetRegular.cs	ed20738b56d6db4563e4d8067a87b0bc0e00e489	port

@@ -227,6 +227,29 @@ public sealed partial class RawSurfaceStorage
         return _resourceGeyser;
     }
 
+    // 너겟 정기 본체다. 후처리의 예약 메모리와 같은 장기 장치를 함께 쓴다.
+    private RawNuggetRegular? _resourceNuggetRegular;
+
+    /// <summary>VT 0x50dc30의 정기 본체를 처음 필요할 때 만든다. cpppj ResourceNuggetRegular와 같은 결선이다.</summary>
+    /// <remarks>2026-12-20 2.337에서 추가했다. 그전에는 너겟이 반짝이지 않고 발밑이 사라져도 떨어지지 않았다.</remarks>
+    public RawNuggetRegular ResourceNuggetRegular() => _resourceNuggetRegular ??= new RawNuggetRegular(Pool, Spots, () => Authority().Boss, new NuggetRegularHooks
+    {
+        SetFrame = (sid, frame) => FrameExecutor().Set(sid, frame, 0),
+        Refresh = sid => DisplayExecutor().Update(Pool.Slot(sid)),
+        Allocate = () => AllocateResourceRegular(),
+        RandomInteger = (low, high) =>
+        {
+            GameRandom random = (_resourceDevices.Random ?? throw new InvalidOperationException("장기 너겟의 실제 게임 난수 미연결"))();
+            return unchecked(low + (int)random.Next((uint)(high - low)));
+        },
+        Construct = (sid, @event, payload) => ConstructResourceRegular(sid, @event, payload),
+        Destroy = (sid, flags) => { _ = DestroyAsset(sid, flags); },
+        Unpop = (sid, flags) => UnpopAsset(sid, flags),
+        Pop = (sid, x, y, flags) => PopAsset(sid, x, y, flags),
+        Damageable = (sid, @event, count, payload) => ResourceDamageableRegular(sid, @event, count, payload),
+        FrameCount = type => Frames[type].Run((byte)'A').Count,
+    });
+
     /// <summary>장기 너겟 전용 후처리 본문을 한 번만 구성하고 World 반납 뒤에도 유지한다. 0.568에서 추가됐다.</summary>
     public RawNuggetPostPop ResourceNuggetPostPop()
     {

@@ -63,7 +63,6 @@ public sealed class NativeSurfaceDefaultRegularTests
 
     /// <summary>아직 없는 전용은 타입 번호가 같아도 일반 반환으로 통과하지 않는다.</summary>
     [Theory]
-    [InlineData(0x50dc30u)]
     [InlineData(0x502cf0u)]
     [InlineData(0x12345678u)]
     public void MissingDedicatedBodyDoesNotBecomeBaseReturn(uint table)
