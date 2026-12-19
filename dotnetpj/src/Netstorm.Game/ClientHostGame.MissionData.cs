@@ -16,8 +16,9 @@ public sealed partial class ClientHostGame
     public ClientStateTransitionQueue NativeTransitions => _nativeTransitions;
     /// <summary>현재 실제 대본을 읽는다. 조회로 미션을 만들거나 초기화하지 않는다.</summary>
     public MissionScript? CurrentMissionScript => _nativeGuide.Script;
-    /// <summary>저장과 향후 Init/Start/프레임 부모가 함께 쓸 현재 실제 필드다.</summary>
-    public GuideMissionRuntime? CurrentMissionGuide => _nativeGuide.Runtime;
+    /// <summary>현재 미션의 Guide Runtime이다. 메뉴·편집 시험으로 시작한 미션은 Guide owner가, 개발용 직접 진입은 별도 보유분이 가진다.</summary>
+    /// <remarks>2026-12-19 2.296까지 직접 진입 보유분만 읽어, 메뉴로 시작한 미션의 데모 값(아군 AI)·편집 시험 표식이 0으로 보였다.</remarks>
+    public GuideMissionRuntime? CurrentMissionGuide => _nativeGuideOwner?.Runtime ?? _nativeGuide.Runtime;
 
     /// <summary>기존 직접 진입의 대본을 보유하고 공통 Runtime 공장을 쓴다. 전체 Guide Begin/Init/State7은 별도 호출자에서 잇는다.</summary>
     private MissionScript CreateCurrentMissionData(string name, uint? demo)

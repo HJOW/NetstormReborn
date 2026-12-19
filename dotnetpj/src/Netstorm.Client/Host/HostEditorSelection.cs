@@ -108,6 +108,16 @@ public sealed class HostEditorSelection : IDisposable
         }
     });
 
+    /// <summary>시험 전투를 닫은 뒤 현재 지도를 대기 이름으로 두고 편집 State1을 예약한다.</summary>
+    /// <remarks>사용법은 Return to Editing 명령이 Guide를 닫은 뒤 호출한다. 근거: cpppj EditorTestBattle.cpp의 복귀 분기
+    /// (pending 현재 이름 → 선택 mode 2 → RequestFortEdit)다. 2026-12-19 2.296에서 추가했다.</remarks>
+    public void PrepareReturnFromTestBattle()
+    {
+        PendingName = CurrentName;
+        State.Mode = 2;
+        FortSelection.RequestEdit(State, new FortSelectionHooks());
+    }
+
     /// <summary>
     /// Fort State 소비는 실제 메뉴 분배기가 맡는다. 이 선택기는 다음 State를 직접 해석하지 않는다.
     /// </summary>

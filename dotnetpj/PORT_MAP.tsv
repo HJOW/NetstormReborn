@@ -3236,3 +3236,5 @@ cpppj/src/client/ResetAllSettings.h	Netstorm.Client/Host/ResetAllSettings.cs	710
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.ResetAll.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	L1
 cpppj/src/client/RawSurfaceAssetNotice.cpp	Netstorm.Client/Host/HostSession.AviaryHome.cs	0b1b7c73ae495ef548219f25e30e8c85be16f76b	port
 cpppj/src/client/RawSurfaceAssetNotice.cpp	Netstorm.Client/ClientSurfaceGlobals.AviaryDeletion.cs	0b1b7c73ae495ef548219f25e30e8c85be16f76b	port
+cpppj/src/client/EditorTestBattle.cpp	Netstorm.Game/ClientHostGame.EditorTestBattle.cs	9148dbab0eb8045c74ffce5a3fb26bfb5ce11ea7	port
+cpppj/src/client/EditorTestBattle.h	Netstorm.Game/ClientHostGame.EditorTestBattle.cs	9148dbab0eb8045c74ffce5a3fb26bfb5ce11ea7	port

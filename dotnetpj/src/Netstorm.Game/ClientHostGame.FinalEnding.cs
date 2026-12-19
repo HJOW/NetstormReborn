@@ -32,9 +32,9 @@ public sealed partial class ClientHostGame
     /// <param name="section">실제 열린 섹션 이름이다.</param>
     private void ArmNativeFinalEnding(GuideMissionRuntime runtime, MissionScript script, string section)
     {
-        // 편집 모드의 Test Battle은 아직 DN에 없으므로 문맥의 해당 값은 항상 거짓이다. 연결할 때 여기에 넘긴다.
+        // Edit의 Test Battle은 Guide의 편집 시험 표식(mode 1)으로 구별해 최종 엔딩을 띄우지 않는다. (2.296)
         _finalEnding.Arm(new FinalEndingContext(script.Name, _gameplay.World.MissionPost, runtime.Gate.Demo != 0,
-            TestBattle: false, Editor: _missionSession is null, Lan: !_gameplay.World.MissionPost), section);
+            TestBattle: runtime.Mode != 0, Editor: _missionSession is null, Lan: !_gameplay.World.MissionPost), section);
     }
 
     /// <summary>일반 입력 분배보다 먼저 엔딩 확인·종료 입력을 소비한다.</summary>

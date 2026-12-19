@@ -947,6 +947,46 @@ public sealed class HostMissionTransitionTests
         Assert.True(session.ProcessTime.Value > (frames - 1) * 0.05 - 1);
     }
 
+    /// <summary>메인 메뉴 Demo로 시작한 미션은 데모 값을 읽어 로컬 플레이어에도 AI 두뇌를 만든다.</summary>
+    /// <remarks>2026-12-19 2.296에서 메뉴 경로의 현재 Guide를 읽지 않아 데모의 아군 AI가 빠지던 결함을 고정하려고 추가했다.</remarks>
+    [Fact]
+    public void MenuDemoCreatesLocalAi()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        uint token = scene.Strings.Store("demostormrages");
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x020000c0, 0, unchecked((int)token))));
+        // 안내 단계와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        Assert.Equal(1u, game.CurrentMissionGuide?.Gate.Demo);
+        Assert.True(session.AiBrains.ContainsKey(session.MissionPlayer.BattleOwner));
+        // 커서를 연 적 없는 데모에서 생산 패널 갱신이 커서 취소를 요청해도 종료하지 않는다.
+        session.CancelProductionCursor();
+    }
+
+    /// <summary>메뉴 경로 캠페인 미션은 현재 Guide를 읽은 뒤에도 AI 프레임이 시작된다.</summary>
+    /// <remarks>2026-12-19 2.296에서 현재 Guide 조회를 메뉴 owner까지 넓히며 AI 시작 관문이 유지되는지 확인하려고 추가했다.</remarks>
+    [Theory]
+    [InlineData("thewarbegins")]
+    [InlineData("savetheisland")]
+    public void MenuCampaignMissionStartsAiFrames(string mission)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", mission, scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 안내 단계와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        Assert.NotNull(game.CurrentMissionGuide);
+        Assert.True(session.AiFrameStarted);
+    }
+
     /// <summary>메뉴 경로 미션의 GetTechnology 명령이 로컬 플레이어의 기술 내용물을 더한다.</summary>
     /// <remarks>2026-12-19 2.290에서 사용자 제작 미션의 기술 지급이 무시되던 빈틈을 고정하려고 추가했다.</remarks>
     [Fact]

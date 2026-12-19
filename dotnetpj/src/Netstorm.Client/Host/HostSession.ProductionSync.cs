@@ -24,7 +24,9 @@ public sealed partial class HostSession
     /// <summary>Source Cursor getter와 같은 설치 관문 뒤 실제 커서 부모만 호출한다.</summary>
     public void CancelProductionCursor()
     {
-        if (!_nativeLoaded && !_editorUiInstalling) throw new InvalidOperationException("설치 전 실제 커서 요청");
+        if (!_nativeLoaded && !_missionWorldLoaded && !_editorUiInstalling) throw new InvalidOperationException("설치 전 실제 커서 요청"); // 적재를 마친 미션 월드도 커서가 설치돼 있다(2.296).
+        // 커서를 설치한 적 없는 미션 월드(메뉴 데모처럼 사용자가 아직 아무것도 열지 않은 경우)는 잡은 항목이 없어 취소할 것이 없다(2.296).
+        if (!_editorUiInstalling && !HasCursorRuntimeForState) return;
         (_productionCancelCursor ?? throw new InvalidOperationException("생산 동기화 실제 커서 미설치"))();
     }
 
@@ -33,7 +35,7 @@ public sealed partial class HostSession
     /// <param name="flags">원본 생산 입력이 전달한 취득 플래그다.</param>
     public void TakeProductionCursor(int sid, uint flags)
     {
-        if (!_nativeLoaded && !_editorUiInstalling) throw new InvalidOperationException("설치 전 실제 커서 요청");
+        if (!_nativeLoaded && !_missionWorldLoaded && !_editorUiInstalling) throw new InvalidOperationException("설치 전 실제 커서 요청"); // 적재를 마친 미션 월드도 커서가 설치돼 있다(2.296).
         TakeCursor(sid, flags);
     }
 
