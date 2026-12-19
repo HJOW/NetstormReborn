@@ -311,6 +311,18 @@ public sealed class HostBattleResultBoxTests
         scene.MenuInput.ShowTell("tel");
     }
 
+    /// <summary>소비자가 없는 원본 입력 명령은 로그만 남기고 게임을 종료하지 않는다.</summary>
+    /// <remarks>2026-12-19 2.288에서 플레이 중 미연결 명령 하나가 게임을 종료하지 않게 하려고 추가했다.</remarks>
+    [Fact]
+    public void UnhandledInputCommandIsLoggedNotFatal()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new ResultScene();
+        scene.Game.DispatchNativeMainMenuCommand(new MainMenuAction("Command", "0200009f"));
+        Assert.Throws<InvalidOperationException>(() => scene.Game.DispatchNativeMainMenuCommand(new MainMenuAction("UnknownCommand", "")));
+    }
+
     /// <summary>정리 중단이 현재 전투를 읽어 공유 상자에 쓰고 메뉴가 같은 상자를 읽는다.</summary>
     [Fact]
     public void CleanupAbortReadsLiveBattleIntoSharedBox()

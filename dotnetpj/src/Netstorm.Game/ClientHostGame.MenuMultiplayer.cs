@@ -60,6 +60,14 @@ public sealed partial class ClientHostGame
             return;
         }
 
+        // 아직 소비자가 없는 원본 입력 명령은 플레이 중 게임을 종료하지 않고 로그에 남긴 뒤 지나간다. 이름이 있는 메뉴 행동은 계속 명시 실패한다.
+        // 2026-12-19 2.288에서 사용자 플레이 확인 중 종료를 막으려고 추가했다.
+        if (action.Command == "Command")
+        {
+            ErrorLog.Note("미연결 입력 명령 무시: 0x" + action.Argument);
+            return;
+        }
+
         throw new InvalidOperationException("메뉴 상위 명령 미연결: " + action);
     }
 }
