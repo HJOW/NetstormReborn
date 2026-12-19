@@ -987,6 +987,95 @@ public sealed class HostMissionTransitionTests
         Assert.True(session.AiFrameStarted);
     }
 
+    /// <summary>사제가 지은 워크샾이 사제 도착 뒤 건설을 시작해 완공된다.</summary>
+    /// <remarks>2026-12-19 2.300에서 추가했다. 도착 신호(정기 6700)를 받는 처리기가 없어 워크샾이 체력 0으로 남던 것을 고정한다.</remarks>
+    [Fact]
+    public void PriestBuiltWorkshopCompletes()
+    {
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        typeof(ClientHostGame).GetField("_cursor", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game,
+            Activator.CreateInstance(typeof(ClientHostGame).Assembly.GetType("Netstorm.Client.Host.HostOriginalCursor", true)!, scene.Startup)!);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        session.BindAiStarted(() => true);
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        uint factory = (uint)Enumerable.Range(0, types.Count).First(i => types[i].Name == "sunFactory");
+        int priest = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+                && types[session.Pool.Slot(sid)[10]].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+        typeof(ClientHostGame).GetMethod("OpenNativeWorldObjectMenu")!.Invoke(game, [session, priest, new InputEvent(InputCode.RightButton, 520, 383)]);
+        Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativePriestBuildCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(game, [new InputEvent(0x02000060u, 0, (int)(factory << 16) | priest)])!);
+        // 사제가 걸어갈 수 있는 같은 섬에서 첫 배치 가능 지점을 사제 위치(94,108) 둘레의 화면 좌표에서 찾는다.
+        bool legal = false;
+        for (int y = 988; y <= 1450 && !legal; y += 11)
+        {
+            // 한 줄의 화면 칸을 왼쪽부터 확인한다.
+            for (int x = 1204; x <= 1904 && !legal; x += 16)
+            {
+                session.MoveCursor(x, y);
+                legal = session.Gameplay.CursorGlobals.Placement.PlacementAllowed != 0 && session.Gameplay.Cursor.Legal != 0;
+            }
+        }
+        Assert.True(legal, "워크샾 배치 가능 지점이 없음");
+        var before = Enumerable.Range(1, session.Pool.Capacity - 1).Where(sid => (session.Pool.Slot(sid)[11] & 3) == 0).ToHashSet();
+        session.DropCursor();
+        int Built() => Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .First(sid => !before.Contains(sid) && (session.Pool.Slot(sid)[11] & 3) == 0 && session.Pool.Slot(sid)[10] == factory);
+        Assert.NotEqual(0, session.Pool.Slot(Built())[40] & 1);
+        // 사제 이동(약 5초)과 건설 시간을 합친 충분한 게임 시간을 진행한다.
+        for (int frame = 0; frame < 900; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        // 놓을 때의 임시 번호는 서버 통지로 바뀌므로 완공된 객체를 다시 찾는다.
+        int workshop = Built();
+        Assert.Equal(0, session.Pool.Slot(workshop)[40] & 1);
+        Assert.True(BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(workshop)[26..]) > 0);
+    }
+
+    /// <summary>미완성 신전도 건설 시작 신호(정기 6700)를 받으면 다시 지어져 완공된다.</summary>
+    /// <remarks>2026-12-19 2.300에서 추가했다. 신전 부모에는 6700을 받는 처리기가 없었다. 이 미션은 SP가 모자라 신전을 새로 지을 수 없으므로
+    /// 이미 있는 신전을 미완성 상태로 바꿔 확인한다.</remarks>
+    [Fact]
+    public void AbstractTempleRestartsFromConstructionSignal()
+    {
+        using var scene = new TransitionScene();
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        int temple = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+                && types[session.Pool.Slot(sid)[10]].Name.EndsWith("Vortex", StringComparison.Ordinal));
+        session.Pool.AllocatedBytes(temple)[40] |= 1;
+        BinaryPrimitives.WriteInt32LittleEndian(session.Pool.AllocatedBytes(temple)[26..], 0);
+        _ = session.PlayerProcesses.AddSharedRegular(temple, 6700, 1f);
+        // 신호 지연 1초와 건설 시간을 합친 충분한 게임 시간을 진행한다.
+        for (int frame = 0; frame < 900; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        Assert.Equal(0, session.Pool.Slot(temple)[40] & 1);
+        Assert.True(BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(temple)[26..]) > 0);
+    }
+
     /// <summary>미션 덱에 여러 칸짜리 다리 조각이 채워지고, 덱 항목을 처음 잡아도 커서가 설치돼 종료하지 않는다.</summary>
     /// <remarks>2026-12-19 2.297에서 추가했다. 메뉴 경로 덱이 비던 것(생산 유지 Idle 꺼짐)·모든 조각이 1칸이던 것(빈 패턴 표)·
     /// 덱 항목 클릭이 게임을 종료하던 것(커서 미설치)을 고정한다.</remarks>

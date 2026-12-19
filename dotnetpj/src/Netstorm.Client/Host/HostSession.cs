@@ -2349,9 +2349,11 @@ public sealed partial class HostSession
             IslandTemple = island => unchecked((int)binding.Islands.Temple(island)),
             RegisterTemple = (island, sid) => binding.Islands.Temple(island, unchecked((uint)sid)),
             RegionNumber = (x, y) => World.At((int)x / 16, (int)y / 16).Island,
-            Destroy = (sid, flags) => throw new InvalidOperationException("신전 swept 삭제 미연결(R6)"),
-            HasContent = (sid, slot) => throw new InvalidOperationException("신전 내용물 조회 미연결(R6)"),
-            CreateSlot = (sid, slot) => throw new InvalidOperationException("신전 내용물 생성 미연결(R6)"),
+            // 신전이 완공되어 다시 놓일 때 같은 섬의 다른 신전 삭제와 내용물(슬롯) 확인·생성을 같은 월드에서 실행한다.
+            // 근거: cpppj RawCampaignSession.cpp 1602~1603행. 미연결 예외 때문에 신전 완공이 게임을 종료하던 것을 2026-12-19 2.300에서 고쳤다.
+            Destroy = (sid, flags) => DestroyForState(sid, flags),
+            HasContent = (sid, slot) => PriestWorld.Carrier.FindContained(sid, 0x10, slot, 0) != 0,
+            CreateSlot = (sid, slot) => _ = WorldContentCreate.Create(sid, slot, 0, 0x10, 0x10, 0),
             RefreshProduction = () => { _regionVortexRefreshes++; },
             Assertion = (expression, file, line) => throw new InvalidOperationException($"사원 자산 후처리 원본 진단: {expression} {file}:{line}"),
             // 간헐천 목록 등록은 실제 AI 등록 대신 기록만 남긴다. R4-5에서 실제 등록으로 잇는다.
@@ -3620,6 +3622,11 @@ public sealed partial class HostSession
     private RegularHandler RegularHandlerWithDais(RegularHandler? fallback) => (sid, ev, count, payload) =>
     {
         if (_daisRegular is not null && _daisRegular.Handles(sid)) return _daisRegular.Handle(sid, ev, count, payload);
+        // 사제가 짓는 건물(워크샾 0x4000·신전 0x200·제단 0x400000)의 피해(6699)와 건설 시작(6700)은 Damageable 부모인 자산 정기 본체가 처리한다.
+        // 이전 처리기 사슬에는 이 부모를 받는 곳이 없어 사제가 도착해도 완공되지 않던 것을 2026-12-19 2.300에서 고쳤다.
+        if (ev is 6699 or 6700 && _daisAssetRegular is { } asset && _terrainPopTypes is { } popTypes
+            && (popTypes[Pool.Slot(sid)[10]].Flags2 & 0x404200u) != 0)
+            return asset.DamageableHandle(sid, ev, count, payload);
 
         return fallback?.Invoke(sid, ev, count, payload) ?? payload;
     };
