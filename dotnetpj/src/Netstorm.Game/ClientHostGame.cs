@@ -557,6 +557,8 @@ public sealed partial class ClientHostGame : Game
         _driver.BindControlLocator(_mainMenu);
         // 최종 캠페인 엔딩은 모든 화면 입력보다 먼저 확인·종료 사건을 받는다. 2.284 DN-END-01이다.
         _menuInput.ExclusiveInput = DispatchNativeFinalEnding;
+        // 15차 Reset All 확정은 사용자 Saves의 명시 파일만 초기화한 뒤 게임을 종료한다. 2.289이다.
+        _menuInput.ResetAllConfirmed = ResetAllSettingsAndExit;
         _driver.BindInputHandler(_menuInput.Dispatch);
         // 메뉴/미션모두같은Client Frame번호/게임시각을기록한다. world1의ProcessTime도같은Frame주소를빌린다.
         // 근거: cpppj SessionStateDump.cpp의 DumpSessionState(world 0 부분). (2026-11-10 L2·L3 장치에서 추가했다)

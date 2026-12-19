@@ -323,6 +323,22 @@ public sealed class HostBattleResultBoxTests
         Assert.Throws<InvalidOperationException>(() => scene.Game.DispatchNativeMainMenuCommand(new MainMenuAction("UnknownCommand", "")));
     }
 
+    /// <summary>대본·직접 Tell의 Reset All 확정은 초기화 장치를 부르지 않는다.</summary>
+    /// <remarks>2026-12-19 2.289에서 추가했다. 확정은 확인 창 단추가 제출한 토큰만 실행한다.</remarks>
+    [Fact]
+    public void DirectResetAllConfirmationIsIgnored()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new ResultScene();
+        int calls = 0;
+        scene.MenuInput.ResetAllConfirmed = () => calls++;
+        scene.MenuInput.ShowTell("Patch1101.ResetAllConfirmed");
+        uint token = scene.Strings.Store("Patch1101.ResetAllConfirmed");
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x02000095, 0, unchecked((int)token))));
+        Assert.Equal(0, calls);
+    }
+
     /// <summary>정리 중단이 현재 전투를 읽어 공유 상자에 쓰고 메뉴가 같은 상자를 읽는다.</summary>
     [Fact]
     public void CleanupAbortReadsLiveBattleIntoSharedBox()

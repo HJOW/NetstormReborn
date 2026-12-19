@@ -188,7 +188,26 @@ public sealed class HostMenuInput
     /// <summary>같은 실제 메뉴·창·큐와 후속 명령 경계를 빌린다.</summary>
     public HostMenuInput(HostMainMenu menu, HostHtmlWindows windows, HostHtmlFactory factory, InputQueue queue,
         ScriptStringRing strings, Action changed, Action<MainMenuAction> unhandled)
-    { _menu = menu ?? throw new ArgumentNullException(nameof(menu)); _windows = windows ?? throw new ArgumentNullException(nameof(windows)); _factory = factory ?? throw new ArgumentNullException(nameof(factory)); _queue = queue ?? throw new ArgumentNullException(nameof(queue)); _strings = strings ?? throw new ArgumentNullException(nameof(strings)); _changed = changed ?? throw new ArgumentNullException(nameof(changed)); _unhandled = unhandled ?? throw new ArgumentNullException(nameof(unhandled)); }
+    {
+        _menu = menu ?? throw new ArgumentNullException(nameof(menu)); _windows = windows ?? throw new ArgumentNullException(nameof(windows)); _factory = factory ?? throw new ArgumentNullException(nameof(factory)); _queue = queue ?? throw new ArgumentNullException(nameof(queue)); _strings = strings ?? throw new ArgumentNullException(nameof(strings)); _changed = changed ?? throw new ArgumentNullException(nameof(changed)); _unhandled = unhandled ?? throw new ArgumentNullException(nameof(unhandled));
+        _windows.Submitted = NoteWindowSubmission;
+    }
+
+    /// <summary>확인 창 단추가 방금 제출한 Reset All 확정 문자열 토큰이다. 한 번만 소비한다.</summary>
+    private uint? _resetSubmission;
+    /// <summary>Reset All 확정을 실제로 실행하는 장치다. 미연결이면 아무것도 지우지 않고 명시 실패한다.</summary>
+    /// <remarks>2026-12-19 2.289에서 추가했다. 근거: cpppj UberGump.cpp의 patch1101.resetallconfirmed 분기다.</remarks>
+    public Action? ResetAllConfirmed { get; set; }
+
+    /// <summary>창 단추가 넣은 Tell 명령이 Reset All 확정이면 그 토큰을 기억한다.</summary>
+    private void NoteWindowSubmission(uint code, uint first, uint second)
+    {
+        if ((code & 0x03ffffff) == 0x02000095 && IsResetAllConfirmTarget(_strings.Resolve(second))) _resetSubmission = second;
+    }
+
+    /// <summary>Reset All 확정 Tell 대상인지 판정한다.</summary>
+    private static bool IsResetAllConfirmTarget(string target) =>
+        string.Equals(target, ProductVersion.CreditsObject + ".ResetAllConfirmed", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>메인 버튼 명령을 원본처럼 즉시 큐 또는 한 칸의 다음 Tick에 예약한다.</summary>
     public void Post(MainMenuAction action)
@@ -218,6 +237,7 @@ public sealed class HostMenuInput
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return; // 폐기한 숫자 FPS는 상태를 바꾸지 않고 소비한다.
         // 12차 스커미시는 아직 구현 전이다. 목록 항목을 눌러도 게임이 종료되지 않게 원문 "Not Implemented Yet" 창을 연다. (2026-12-19 2.286)
         if (string.Equals(target, ProductVersion.CreditsObject + ".Skirmish", StringComparison.OrdinalIgnoreCase)) target = "NotImplemented";
+        if (IsResetAllConfirmTarget(target)) return; // 대본·직접 Tell의 확정은 초기화하지 않는다. 확인 창 단추만 실행한다.
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) _windows.RequestCloseAll();
         // 사용자 제작 대본의 오타 섹션("tel", "tell nodeal" 등)은 원본처럼 창을 열지 않고 지나간다. 게임을 종료하지 않는다. (2026-12-19 2.286)
         else if (!_factory.ShowTell(target, 0, MissionSection).Found) System.Diagnostics.Debug.WriteLine("Tell 섹션 없음: " + target);
@@ -358,7 +378,19 @@ public sealed class HostMenuInput
         }
         if (code == 0x02000095)
         {
-            if (!released) { uint token = unchecked((uint)input.Y); ShowTell(StaticTellText?.Invoke(token) ?? _strings.Resolve(token)); }
+            if (!released)
+            {
+                uint token = unchecked((uint)input.Y);
+                string target = StaticTellText?.Invoke(token) ?? _strings.Resolve(token);
+                if (IsResetAllConfirmTarget(target))
+                {
+                    // 같은 확인 창 단추가 제출한 토큰만 한 번 소비한다. 창은 이미 닫힌 뒤다.
+                    bool submitted = _resetSubmission == token;
+                    _resetSubmission = null;
+                    if (submitted) (ResetAllConfirmed ?? throw new InvalidOperationException("설정 초기화 장치 미연결"))();
+                }
+                else ShowTell(target);
+            }
             return false;
         }
         if (code == 0x0200006d)

@@ -617,10 +617,10 @@ public sealed class HostStartupSceneTests
         windows.CloseAll();
         int oldDemo = startup.Configuration.GetInt("autoDemo");
         router.Post(new("Menu", "options")); router.Tick();
-        // 부모 열(21칸)과 미리 만든 자식 열 6개가 함께 있다. 부모는 항목 수로 고른다.
-        column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 21);
-        // 실제 Options 팝업 21칸(행 18+구분선 3)이다. FSR 수동 토글은 CP1389 결정대로 제거하고 실제 장치 행만 조건부로 둔다.
-        Assert.Equal(21u, column.ItemCount);
+        // 부모 열(23칸)과 미리 만든 자식 열 6개가 함께 있다. 부모는 항목 수로 고른다.
+        column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 23);
+        // 실제 Options 팝업 23칸(행 19+구분선 4)이다. 2.289에서 최하단 구분선과 15차 Reset All 행을 더했다. FSR 수동 토글은 CP1389 결정대로 제거하고 실제 장치 행만 조건부로 둔다.
+        Assert.Equal(23u, column.ItemCount);
         Assert.Equal(-90, unchecked((int)column.Depth));
         // 실제 출력기로 버튼을 함께 그린 결과와 숨긴 결과의 팝업 내부를 비교한다. 버튼이 앞에 끼면 픽셀이 달라진다.
         var drawing = new HostGumpDrawing(menu, text, menus, screen);
@@ -642,7 +642,7 @@ public sealed class HostStartupSceneTests
         // 하위 메뉴는 원문처럼 부모 행 선택에 펼친다. cpppj RawMenuControls.cpp 1042~1056행(0.384에서 중앙 팝업 방식 폐기).
         // 현재 기본 해상도7행을 펼친다. 원본3개와1280 폭의 네 화면비를 제공한다(1.229 공통 정책).
         windows.CloseAll(); router.Post(new("Menu", "options")); router.Tick();
-        column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 21);
+        column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 23);
         position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]); x = position.X + 8; y = position.Y + (int)column.Offsets[1] + 3;
         router.NotifyPointer(new(0, x, y)); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput()); router.FinishFrame();
         var child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 7 && node.Items[0].Command == 0x02000095U);
@@ -652,7 +652,7 @@ public sealed class HostStartupSceneTests
         Assert.All(child.Items.Take(7), item => Assert.Equal(0x02000095U, item.Command));
         // 음량 자식 5행을 펼치고 Volume 2를 골라 기존 동작(설정 쓰기·음향 반영)을 확인한다.
         windows.CloseAll(); router.Post(new("Menu", "options")); router.Tick();
-        column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 21);
+        column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 23);
         position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]); x = position.X + 8; y = position.Y + (int)column.Offsets[10] + 3;
         router.NotifyPointer(new(0, x, y)); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput()); router.FinishFrame();
         child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 5 && node.Items[0].Command == 0x020000e6U);
@@ -899,7 +899,7 @@ public sealed class HostStartupSceneTests
     {
         windows.CloseAll();
         router.Post(new("Menu", "options")); router.Tick();
-        var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 21);
+        var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 23);
         var position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]);
         int x = position.X + 8, y = position.Y + (int)column.Offsets[parentRow] + 3;
         router.NotifyPointer(new(0, x, y)); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput()); router.Tick(); router.FinishFrame();
@@ -938,7 +938,7 @@ public sealed class HostStartupSceneTests
         var driver = new HostFrameDriver(screen, queue); driver.BindInputHandler(router.Dispatch);
         windows.CloseAll();
         router.Post(new("Menu", "options")); router.Tick();
-        var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 21);
+        var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 23);
         // 부모 21행 중 토글 8행의 체크 상태를 원문 setup 기본과 대조한다. 6 Sound On·7 Play Music·8 Wind·13 Edge·14 Auto-Demo·15 Tips는 켜짐, 9 Swap·16 AA는 꺼짐이다.
         bool Checked(int row) => (column.Items[row].Flags & 4u) != 0;
         Assert.True(Checked(6)); Assert.True(Checked(7)); Assert.True(Checked(8)); Assert.False(Checked(9));

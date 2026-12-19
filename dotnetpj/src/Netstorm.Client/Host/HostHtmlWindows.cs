@@ -55,7 +55,7 @@ public sealed class HostHtmlWindows
             ConstructButton = (token, label) => _tree.Stones.Construct(token, 0, 0, Encoding.Latin1.GetBytes(label + '\0')),
             Attach = (token, x, y, parent, mode) => _tree.TreeHooks.Attach!(token, x, y, parent, mode),
             Reference = _tree.Reference, WallSeconds = wallSeconds,
-            Queue = (code, first, second) => queue.Push(code, unchecked((int)first), unchecked((int)second)),
+            Queue = (code, first, second) => { Submitted?.Invoke(code, first, second); queue.Push(code, unchecked((int)first), unchecked((int)second)); },
             Link = link, BaseHandle = _tree.EventHooks.Handle,
             Release = token => _tree.LifetimeHooks.Release!(token)
         };
@@ -65,6 +65,10 @@ public sealed class HostHtmlWindows
         Action<uint> release = _tree.LifetimeHooks.Release!;
         _tree.LifetimeHooks.Release = token => { release(token); _parser?.Forget(token); _owned.Remove(token); _constructed.Remove(token); };
     }
+
+    /// <summary>창의 단추가 입력 큐에 명령을 넣는 순간을 알려 준다. 대본 명령에서 직접 만든 사건과 구별할 때 쓴다.</summary>
+    /// <remarks>2026-12-19 2.289에서 Reset All 확정이 확인 창 단추에서 온 것인지 판정하려고 추가했다.</remarks>
+    public Action<uint, uint, uint>? Submitted { get; set; }
 
     /// <summary>같은 시작 설정, HTML 전역 및 실제 명령 큐 경계로 창의 두 번 파서와 링크 수명을 연결한다.</summary>
     /// <param name="startup">현재 Client와 공유하는 설정 소유자.</param>

@@ -32,6 +32,13 @@ public static class ProductPresentation
     /// <remarks>2026-11-11 0.358에서 cpppj 11차 일본어 번역본을 반영했다.</remarks>
     public const string PatchCreditsJapaneseBody = "<background=\"nsstart\">\n<h2>{H2}NetStorm 11.01 パッチ クレジット</h2>\n<p>{Text}\nバージョン: {version}<br>\n開発およびNetStorm 11.01パッチ: HJOW。<br>\nCopyright 2026 HJOW<br>\n<p>\nOpenAI Codexと<br>ChatGPTを活用した<br>AI支援で開発しました。<br>\nAIは分析、プログラミング、<br>ドキュメント作成、<br>検証の補助に使用しました。<br>\n<p>\n原作の制作者は、<br>元のクレジット項目で<br>確認できます。\n$Button=戻る,Tell,Credits\n$Button=キャンセル,Tell,Blank\n";
 
+    /// <summary>15차 Reset All 확인 창의 영어 본문이다. 근거: cpppj ProductPresentation.cpp의 [ResetAll].</summary>
+    public const string ResetAllBody = "[ResetAll]\n<h2>Reset All</h2>\n<p>Reset all settings and campaign progress?<br>\nThe game will close after resetting.\n$Button=Reset All,Tell,Patch1101.ResetAllConfirmed\n$Button=Cancel,Tell,Blank\n";
+    /// <summary>Reset All 확인 창의 한국어 본문이다.</summary>
+    public const string ResetAllKoreanBody = "<h2>설정 초기화</h2>\n<p>모든 설정과 캠페인 진행 상황을 초기화하시겠습니까?<br>초기화 후 게임을 종료합니다.\n$Button=초기화,Tell,Patch1101.ResetAllConfirmed\n$Button=취소,Tell,Blank\n";
+    /// <summary>Reset All 확인 창의 일본어 본문이다.</summary>
+    public const string ResetAllJapaneseBody = "<h2>すべてリセット</h2>\n<p>設定とキャンペーンの<br>進行状況をすべて<br>リセットしますか？<br>リセット後に<br>ゲームを終了します。\n$Button=リセット,Tell,Patch1101.ResetAllConfirmed\n$Button=キャンセル,Tell,Blank\n";
+
     /// <summary>
     /// Startup의 원문 v주.부 정수 표기 뒤 제품 표기 11.01의 선행 0을 명시적으로 보존한다.
     /// </summary>
@@ -59,6 +66,12 @@ public static class ProductPresentation
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(original);
         bool korean = language == KoreanLanguage, japanese = language == JapaneseLanguage;
+        // 15차 Reset All 확인 창의 한국어·일본어 본문이다. 근거: cpppj ProductPresentation.cpp 101~102행.
+        if (Lower(target) == Lower(ProductVersion.CreditsObject + ".resetall"))
+        {
+            if (korean) return ResetAllKoreanBody;
+            if (japanese) return ResetAllJapaneseBody;
+        }
         // 한국어·일본어의 새 항목 본문은 고정 번역본이다
         if (korean && IsCreditsTarget(target))
         {

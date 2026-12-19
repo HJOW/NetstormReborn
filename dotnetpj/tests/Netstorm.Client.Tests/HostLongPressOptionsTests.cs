@@ -57,7 +57,7 @@ public sealed class HostLongPressOptionsTests
             Windows.CloseAll();
             Router.Post(new("Menu", "options"));
             Router.Tick();
-            return Assert.Single(Menu.Tree.Create.Entries.Select(token => Menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 21);
+            return Assert.Single(Menu.Tree.Create.Entries.Select(token => Menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 23);
         }
         // 부모 열을 열고 지정 부모 행을 펼쳐 보이는 자식을 돌려준다.
         public MenuGumpNode OpenParent(int parentIndex)
@@ -69,7 +69,7 @@ public sealed class HostLongPressOptionsTests
             Queue.Push(InputCode.LeftButton, x, y);
             Assert.False(Driver.ProcessInput());
             Router.FinishFrame();
-            var child = Assert.Single(Menu.Tree.Create.Entries.Select(token => Menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node is MenuGumpNode candidate && ((GumpCreateNode)candidate).Flags == 0 ? false : (((GumpCreateNode)node).Flags & 1U) != 0 && node.ItemCount != 21);
+            var child = Assert.Single(Menu.Tree.Create.Entries.Select(token => Menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node is MenuGumpNode candidate && ((GumpCreateNode)candidate).Flags == 0 ? false : (((GumpCreateNode)node).Flags & 1U) != 0 && node.ItemCount != 23);
             Assert.NotEqual(0U, ((GumpCreateNode)child).Flags & 1U);
             return child;
         }

@@ -3231,3 +3231,6 @@ cpppj/src/client/FinalCampaignEnding.cpp	Netstorm.Client/Mission/FinalCampaignEn
 cpppj/src/client/FinalCampaignEnding.h	Netstorm.Client/Mission/FinalCampaignEnding.cs	9d821d45a417b317b9c2244126e323a26409f5ac	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.FinalEnding.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	L1
 cpppj/src/client/FinalCampaignEnding.cpp	Netstorm.Game/ClientHostGame.FinalEnding.cs	9d821d45a417b317b9c2244126e323a26409f5ac	port
+cpppj/src/client/ResetAllSettings.cpp	Netstorm.Client/Host/ResetAllSettings.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
+cpppj/src/client/ResetAllSettings.h	Netstorm.Client/Host/ResetAllSettings.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.ResetAll.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	L1

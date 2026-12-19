@@ -266,6 +266,12 @@ public sealed class HostPopupMenu
         }
         ParentGap();
         ParentAscii("Pass Server Diagnostic ", "Tell", "ChangeFirewall");
+        // 15차 Reset All은 메인 메뉴 Options의 최하단에만 두며 바로 지우지 않고 확인 창을 연다. 근거: cpppj RawGameMenus.cpp 169행. (2026-12-19 2.289)
+        if (CanEditDifficulty())
+        {
+            ParentGap();
+            ParentChecked(false, LongPressLabel("Reset All"), new("Tell", ProductVersion.CreditsObject + ".ResetAll"), true);
+        }
         _actions = actions.ToArray();
         uint current = _menus.Menu.TakeCurrent();
         ScreenRect anchor = _root.ControlBounds("Options") ?? throw new InvalidOperationException("메인 Options의 현재 버튼 없음");

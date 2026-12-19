@@ -88,6 +88,7 @@ public sealed class HostStartupScene
         ProductPresentation.ApplyProductVersion(Configuration);
         _productCredits = new Config(Configuration.Registry, ProductVersion.CreditsObject);
         _productCredits.Append(ProductPresentation.PatchCreditsBody);
+        _productCredits.Append(ProductPresentation.ResetAllBody);
         string palettePath = Configuration.PathSpec("GamePalSpec", Configuration.PathSpec("fortPal"));
         string titlePath = Configuration.PathSpec("BackgroundGifSpec", "titleMenu");
         if (palettePath.Length == 0 || titlePath.Length == 0) throw new InvalidDataException("시작 화면 팔레트 또는 타이틀 경로 설정이 없다");
@@ -137,9 +138,11 @@ public sealed class HostStartupScene
         using var installed = new Config(new ConfigRegistry());
         installed.Assign(installedBody);
         using var fallback = new Config(new ConfigRegistry());
+        // Reset All 뒤의 빈 사용자 파일(또는 그 표식을 이어 저장한 파일)은 설치 options.cfg의 옛 설정·진행을 다시 들이지 않는다. (2026-12-19 2.289)
+        bool reset = bytes.Length == 0 || keys.Contains(ResetAllSettings.MarkerKey, StringComparer.OrdinalIgnoreCase);
         // 설치의 실제 원시 선언만 보충한다. 설치 주석/빈줄/단독서명을 매 재개 때 사용자 저장물에 복제하지 않는다.
         foreach (string line in installedBody.Split('\n'))
-            if (UserOptionDeclaration(installed, line) is not null) fallback.Append(line);
+            if (!reset && UserOptionDeclaration(installed, line) is not null) fallback.Append(line);
         using var suffix = new Config(new ConfigRegistry());
         suffix.Assign(fallback.Text + original[(options.Value + installedBody.Length)..]);
         // 전체 디코드/선언 확인 뒤에도 실제 설정은 아직 바꾸지 않는다. 옵션 이후 같은 키의 중복만 모두 제거한다.
@@ -147,6 +150,8 @@ public sealed class HostStartupScene
         using var merged = new Config(new ConfigRegistry());
         merged.Assign(original[..options.Value]);
         merged.Append(user.Text);
+        // 빈 파일로 막은 첫 실행은 다음 저장에 표식을 남겨 이후에도 설치 옵션이 다시 섞이지 않게 한다.
+        if (bytes.Length == 0) merged.Append(ResetAllSettings.MarkerKey + " = \"1\"\r\n");
         merged.Append(suffix.Text);
         Configuration.Configuration.Assign(merged.Text);
     }
@@ -175,9 +180,19 @@ public sealed class HostStartupScene
         if (text.StartsWith(new byte[] { 0xef, 0xbb, 0xbf })) _ = UserOptionsUtf8.GetString(text[3..]);
     }
 
+    /// <summary>Reset All 뒤 종료까지 옵션 파일 저장을 막는 관문이다.</summary>
+    private bool _optionsSaveBlocked;
+
+    /// <summary>사용자 설정 파일 경로다. 사용자 저장을 쓰지 않는 실행이면 null이다.</summary>
+    public string? UserOptionsPath => _userOptionsPath;
+
+    /// <summary>초기화한 설정 파일이 다시 채워지지 않게 저장을 막는다. 2026-12-19 2.289에서 추가했다.</summary>
+    public void BlockOptionsSave() => _optionsSaveBlocked = true;
+
     /// <summary>현재 설정을 옵션 파일에 기록한다. 사용자 경로가 있으면 그곳에만 쓰고 설치 경로는 건드리지 않는다.</summary>
     public void SaveOptions()
     {
+        if (_optionsSaveBlocked) return; // 15차 초기화 뒤 종료 프레임이 메모리의 옛 설정·진행을 다시 쓰지 않게 한다.
         if (_userOptionsPath is not null)
         {
             string? directory = Path.GetDirectoryName(_userOptionsPath);
