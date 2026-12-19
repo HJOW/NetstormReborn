@@ -1031,6 +1031,11 @@ public sealed class HostMissionTransitionTests
         typeof(ClientHostGame).GetMethod("TakeNativeProductionContent", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(game, [(uint)pieces[0], 1u]);
         Assert.True(session.HasCursorRuntimeForState);
+        // 든 조각은 월드 목록의 미리보기 항목(본체·설명 한 쌍)으로 모인다. (2.298)
+        var preview = Netstorm.Client.Display.CursorPreviewRender.Collect(session.CursorPreviewState!, 5000);
+        Assert.NotEmpty(preview);
+        Assert.Equal(0, preview.Count % 2);
+        Assert.All(preview, entry => Assert.Equal(4, entry.Kind));
     }
 
     /// <summary>메뉴 경로 미션의 GetTechnology 명령이 로컬 플레이어의 기술 내용물을 더한다.</summary>

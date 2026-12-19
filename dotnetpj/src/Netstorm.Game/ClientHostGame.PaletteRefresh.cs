@@ -33,6 +33,7 @@ public sealed partial class ClientHostGame
         _textEntry?.SetPalette(screen.Colors());
         _missionProduction?.SetPalette(screen.LogicalPalette, ColorSortInput.Logical.Span, ColorSortInput.Maps);
         _nativeMinimap?.SetPalette(screen.Colors());
+        ApplyNativeCursorTextColors(); // 커서 경고·비용 글자 색도 현재 파일 팔레트를 따른다.
         _menuDirty = true;
         (_nativeRenderer ?? throw new InvalidOperationException("현재 메뉴의 실제 Renderer 없음")).InvalidateAll();
     }

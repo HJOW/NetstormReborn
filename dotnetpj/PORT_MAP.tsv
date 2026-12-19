@@ -3238,3 +3238,12 @@ cpppj/src/client/RawSurfaceAssetNotice.cpp	Netstorm.Client/Host/HostSession.Avia
 cpppj/src/client/RawSurfaceAssetNotice.cpp	Netstorm.Client/ClientSurfaceGlobals.AviaryDeletion.cs	0b1b7c73ae495ef548219f25e30e8c85be16f76b	port
 cpppj/src/client/EditorTestBattle.cpp	Netstorm.Game/ClientHostGame.EditorTestBattle.cs	9148dbab0eb8045c74ffce5a3fb26bfb5ce11ea7	port
 cpppj/src/client/EditorTestBattle.h	Netstorm.Game/ClientHostGame.EditorTestBattle.cs	9148dbab0eb8045c74ffce5a3fb26bfb5ce11ea7	port
+cpppj/src/client/PreviewCollection.cpp	Netstorm.Client/Display/CursorPreviewRender.cs	76e3c4531cc94206f4342e8c16db948eb4917cef	port
+cpppj/src/client/PreviewCollection.h	Netstorm.Client/Display/CursorPreviewRender.cs	c7e9e8b37cb2928f39bf716acf4ffb5050a961eb	port
+cpppj/src/client/PreviewDraw.cpp	Netstorm.Client/Display/CursorPreviewRender.cs	0dbfd0c8f6259b83f47e1711c9e9154bae28e0ef	port
+cpppj/src/client/PreviewDraw.h	Netstorm.Client/Display/CursorPreviewRender.cs	0dbfd0c8f6259b83f47e1711c9e9154bae28e0ef	port
+cpppj/src/client/RawCampaignCursorDisplay.cpp	Netstorm.Client/Host/HostSession.CursorPreview.cs	b601503d0edaceed695568b843ef20b828463968	port
+cpppj/src/client/RawCampaignCursorDisplay.cpp	Netstorm.Game/ClientHostGame.CursorPreview.cs	b601503d0edaceed695568b843ef20b828463968	port
+cpppj/src/client/RawCampaignCursorDisplay.h	Netstorm.Client/Host/HostSession.CursorPreview.cs	b601503d0edaceed695568b843ef20b828463968	port
+cpppj/src/client/RawCampaignCursorDisplay.h	Netstorm.Game/ClientHostGame.CursorPreview.cs	b601503d0edaceed695568b843ef20b828463968	port
+cpppj/src/client/CursorPreviewSource.h	Netstorm.Client/Display/CursorPreviewRender.cs	c135438558c4055186ab254ea5ad37264e839b67	port

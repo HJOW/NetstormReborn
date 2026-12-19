@@ -87,6 +87,7 @@ public sealed partial class ClientHostGame
             if (_gameplay.World.MissionPost) _ = session.SendMissionRequest(unchecked((int)destination), packet);
             else ClientConstructionPacketSender.SendRequest(_gameplay, _surfaceGlobals, _connections, destination, packet);
         }
+        ApplyNativeCursorTextColors();
         session.BuildCursorDevices(_surfaceGlobals.Storage.Types, effects, placement, dropping, returning, SendConstruction);
     }
 

@@ -169,6 +169,7 @@ public sealed partial class HostSession
         live.AddLocalSp ??= value => { RequireWorldEffectLifetime(); Reward.AddSp(MissionPlayer.BattleOwner, value); };
         live.Assertion ??= (expression, file, line) => throw new InvalidOperationException($"커서 원본 진단: {expression} {file}:{line}");
         _cursorPlacement = placementBody;
+        _cursorPreviewTypes = types;
         _cursorSelect = live.SelectCursor;
         _cursorLifecycle = new RawCursorLifecycle(Pool, types, drop, life, live);
         var positionHooks = new CursorPositionHooks { Activate = _cursorLifecycle.Activate, CreatePreviews = live.CreatePreviews, SelectCursor = live.SelectCursor };

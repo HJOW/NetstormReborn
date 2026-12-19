@@ -68,7 +68,8 @@ public sealed partial class HostSession
     /// <param name="effects">같은 현재 표면과 클립을 사용하는 공통 효과 출력이다.</param>
     /// <param name="ui">수집한 UI 토큰 출력기다. kind 2에 도달할 때 반드시 필요하다.</param>
     /// <remarks>2026-11-26 1.072에서 R5-3c2 Submit용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp의 Submit이 같은 원문 5,000칸을 정렬하고 종류 0..4를 실제 현재 출력기에 분배한다. 배경·매 프레임 구동은 R5-3c3에서 잇는다. R5-4d3에서 UI 분배를 같은 선택 장치 형태로 이었다.</remarks>
-    public void SubmitWorldDrawing(byte[] pixels, int pitch, int height, ScreenRect clip, ShapeDatabase database, RawTileDrawModes modes, SpriteWorldRenderer? sprites = null, Action<uint, ScreenRect>? effects = null, Action<uint>? ui = null)
+    public void SubmitWorldDrawing(byte[] pixels, int pitch, int height, ScreenRect clip, ShapeDatabase database, RawTileDrawModes modes, SpriteWorldRenderer? sprites = null, Action<uint, ScreenRect>? effects = null, Action<uint>? ui = null,
+        Action<RenderCollectionEntry>? preview = null)
     {
         ArgumentNullException.ThrowIfNull(database);
         ArgumentNullException.ThrowIfNull(modes);
@@ -117,7 +118,7 @@ public sealed partial class HostSession
                 : throw new InvalidOperationException("월드 묶음 조회 실패"),
             Ui = token => (ui ?? throw new InvalidOperationException("월드 UI 그리기 미연결(R5-4)"))(token),
             Construction = token => (effects ?? throw new InvalidOperationException("월드 효과 실제 표면 미연결(R5-3)"))(token, clip),
-            Preview = _ => throw new InvalidOperationException("월드 미리보기 그리기 미연결(R6)"),
+            Preview = preview ?? (_ => throw new InvalidOperationException("월드 미리보기 그리기 미연결(R6)")),
         };
         RawDrawSubmission.DispatchDrawEntries(sorted, false, false, hooks);
     }
@@ -133,8 +134,11 @@ public sealed partial class HostSession
         RenderWorldRect visible = RawRendererViewport.CollectionViewport(clip, mapView(), Gameplay.Camera.Snapshot);
         int rowLimit = RawRendererViewport.CollectionRowLimit(_worldScreenWidth, _worldScreenHeight);
         RenderProcessSystem? rendering = _worldRendering;
+        CursorPreviewSource? cursor = CursorPreviewState;
         var hooks = new RawDrawCollectionHooks
         {
+            // 커서에 든 조각·유닛을 원문처럼 공통 목록의 마지막 수집기로 더한다. (2.298)
+            Preview = cursor is null ? null : (_, limit) => CursorPreviewRender.Collect(cursor, limit),
             Ui = WorldUiCollector is null ? null : (rect, limit) => WorldUiCollector(rect, limit),
             Construction = rendering is null ? null : (view, limit) =>
             {
