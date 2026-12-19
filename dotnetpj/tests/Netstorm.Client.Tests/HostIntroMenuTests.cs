@@ -45,16 +45,18 @@ public sealed class HostIntroMenuTests
         /// <summary>이 메뉴가 소유한 공장/창을 같은 순서로 반납한다.</summary>
         public void Dispose() { _factory.Dispose(); _windows.CloseAll(); }
     }
-    /// <summary>감지 성공 때만 Edit 뒤 Intro를 넣고 기존4열 배치를 유지한다.</summary>
+    /// <summary>감지 성공 때만 Edit 뒤 Intro를 넣고 둘째 줄을 가운데에 놓는다.</summary>
+    /// <remarks>근거는 cpppj RawButtonControls.cpp의 LayoutMainMenuControls(10.78)다. 2026-12-19 2.322에서 2.316 배치에 맞춰 기대값을 고쳤다.</remarks>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void InitialDetectionSelectsEightOrNineRealControls(bool intro)
     {
         using var scene = new Scene(intro); Assert.Equal(intro, scene.Menu.ControlPoint("Intro").HasValue);
-        Assert.Equal(new ScreenRect(intro ? 514 : 435, 334, intro ? 589 : 510, 354), scene.Menu.ControlBounds("Credits"));
-        Assert.Equal(new ScreenRect(intro ? 356 : 593, intro ? 357 : 334, intro ? 431 : 668, intro ? 377 : 354), scene.Menu.ControlBounds("Quit"));
-        if (intro) Assert.Equal(new ScreenRect(435, 334, 510, 354), scene.Menu.ControlBounds("Intro"));
+        // 둘째 줄은 Intro가 있으면 5개이고 셋째 줄은 없다.
+        Assert.Equal(new ScreenRect(intro ? 474 : 435, 334, intro ? 549 : 510, 354), scene.Menu.ControlBounds("Credits"));
+        Assert.Equal(new ScreenRect(intro ? 632 : 593, 334, intro ? 707 : 668, 354), scene.Menu.ControlBounds("Quit"));
+        if (intro) Assert.Equal(new ScreenRect(395, 334, 470, 354), scene.Menu.ControlBounds("Intro"));
         Assert.All(scene.State.Next.ToArray(), value => Assert.Equal(0xa5, value));
         AssertMenuFamilyDepth(scene.Menu);
     }

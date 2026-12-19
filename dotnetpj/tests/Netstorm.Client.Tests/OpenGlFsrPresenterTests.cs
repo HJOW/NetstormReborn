@@ -79,6 +79,19 @@ public sealed class OpenGlFsrPresenterTests
             Assert.Equal(new Color(255, 0, 0), At(320, 100));
             Assert.Equal(new Color(0, 0, 255), At(320, 260));
             Assert.Equal(Color.Black, At(320, 300));
+            // FSR 없이 최근접 2배 확대는 방향과 색을 그대로 옮긴다.
+            device.Clear(Color.Black);
+            presenter.Present(pixels, SourceWidth, SourceHeight, whole, WindowHeight, antiAlias: false, upscale: false);
+            device.GetBackBufferData(read);
+            Assert.Equal(new Color(0, 255, 0), At(15, 100)); Assert.Equal(new Color(255, 0, 0), At(16, 179));
+            Assert.Equal(new Color(0, 0, 255), At(16, 180));
+            // 안티앨리어싱은 평평한 면을 바꾸지 않고 색 경계에만 중간 색을 만든다.
+            device.Clear(Color.Black);
+            presenter.Present(pixels, SourceWidth, SourceHeight, whole, WindowHeight, antiAlias: true, upscale: false);
+            device.GetBackBufferData(read);
+            Assert.Equal(new Color(255, 0, 0), At(320, 40)); Assert.Equal(new Color(0, 0, 255), At(320, 320));
+            Color edge = At(320, 179);
+            Assert.True(edge.R is > 0 and < 255 && edge.B is > 0 and < 255, "경계에 중간 색이 없다: " + edge);
             // GL 상태를 되돌렸으면 MonoGame의 일반 그리기가 그대로 동작한다.
             using var texture = new Texture2D(device, 1, 1);
             texture.SetData([Color.White]);

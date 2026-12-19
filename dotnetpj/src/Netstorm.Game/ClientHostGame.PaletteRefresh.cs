@@ -16,9 +16,10 @@ public sealed partial class ClientHostGame
         RefreshPaletteConsumers();
     }
 
-    /// <summary>CPP와 같은 audio/현재커서/현재menu 분기다. 단색SDL커서에는 팔레트가 필요하지 않으며 선택된 software만 미복원 경계다.</summary>
+    /// <summary>CPP와 같은 audio/현재커서/현재menu 분기다. 소프트웨어 커서 그림은 캐시가 매 프레임 현재 팔레트와 비교해 다시 만든다.</summary>
+    /// <remarks>2026-12-19 2.322까지 재생성 장치를 넘기지 않아 소프트웨어 커서 모드에서 팔레트가 바뀌면 종료했다.</remarks>
     private void RefreshPaletteConsumers() => ClientPaletteConsumers.Refresh(_driver.Screen, () => _missionAudio?.Scene,
-        () => _cursor is not null, null, () => _mainMenu is null ? null : RefreshCurrentMenuPalette, () => _nativeRenderer);
+        () => _cursor is not null, static () => { }, () => _mainMenu is null ? null : RefreshCurrentMenuPalette, () => _nativeRenderer);
 
     /// <summary>이미 있는 동일 실제 UI 객체의 색/현재 월드 모드만 갱신한다. 없는 메뉴/HTML을 새로 만들지 않는다.</summary>
     private void RefreshCurrentMenuPalette()

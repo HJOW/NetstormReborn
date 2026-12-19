@@ -25,6 +25,11 @@ public sealed partial class ClientHostGame
     /// <summary>지금 화면을 FSR로 확대해 내보내는지다.</summary>
     private bool FsrActive => _fsr is not null && (_displaySize.X != _driver.Screen.Width || _displaySize.Y != _driver.Screen.Height);
 
+    /// <summary>Options의 Anti-Aliasing이 켜져 있고 GPU 출력 장치가 있는지다. 기본은 꺼짐이다.</summary>
+    /// <remarks>2026-12-19 2.322에서 8차 AA용으로 추가했다. 그전에는 설정만 저장하고 화면에 적용하지 않았다.</remarks>
+    private bool NativeAntiAliasing => _fsr is not null && _startup is not null
+        && Netstorm.Assets.ConfigNumbers.ParseLong(_startup.Configuration.Configuration.Get("antiAliasing") ?? "") != 0;
+
     /// <summary>GL 문맥이 생긴 뒤 FSR 장치를 준비한다. 실패하면 큰 표시 크기를 같은 화면비의 논리 크기로 되돌린다.</summary>
     private void PrepareNativeFsr()
     {

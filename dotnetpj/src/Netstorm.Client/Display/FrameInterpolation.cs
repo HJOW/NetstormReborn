@@ -79,9 +79,11 @@ public sealed class FrameInterpolation
     {
         uint[] previous = _previous, current = _current, midpoint = _midpoint;
         Flow global = GlobalFlow(previous, current, width, height); // 화면 전체 이동은 후보일 뿐이며 블록이 정확히 맞을 때만 쓴다.
-        // 격자 행을 위에서 아래로 처리한다.
-        for (int top = 0; top < height; top += Block)
+        // 격자 행마다 자기 행의 중간 그림만 쓰고 두 원본은 읽기만 하므로 행을 나눠 처리해도 결과가 같다.
+        // 2026-12-19 2.322에서 화면 전체가 움직일 때 한 장에 45~63ms가 걸려 병렬로 바꿨다.
+        Parallel.For(0, (height + Block - 1) / Block, row =>
         {
+            int top = row * Block;
             // 한 행의 블록을 실제 폭까지만 처리한다.
             for (int left = 0; left < width; left += Block)
             {
@@ -125,7 +127,7 @@ public sealed class FrameInterpolation
                             HalfPixel(current, width, height, x * 2 - backward.X, y * 2 - backward.Y));
                 }
             }
-        }
+        });
     }
 
     /// <summary>격자의 이동량이다. 중간 그림을 만들 때만 쓰고 원본 좌표에는 쓰지 않는다.</summary>

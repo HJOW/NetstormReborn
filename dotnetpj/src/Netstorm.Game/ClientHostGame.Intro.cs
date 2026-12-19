@@ -16,7 +16,7 @@ public sealed partial class ClientHostGame
     private void PresentNativeTitleWindow()
     {
         if (_batch is null || _output is null) throw new InvalidOperationException("타이틀의 실제 GPU 출력 장치 미설치");
-        DrawNativeOutput(); GraphicsDevice.Present();
+        PresentNativeImmediate();
     }
     /// <summary>현재 실제 SDL 메시지를 처리하고 같은 입력 큐에 현재 키/마우스를 넣는다.</summary>
     private void PumpNativeTitleMessages()

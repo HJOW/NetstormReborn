@@ -22,6 +22,8 @@ public sealed partial class ClientHostGame
     private bool _frameOutputEnhanced;
     /// <summary>지금까지 보여 준 중간·현재 표본 수다. 종료 때 진단 기록에 남긴다.</summary>
     private long _midpointSamples, _currentSamples;
+    /// <summary>이력에 담긴 장면이다. 영상 진입/이탈이나 미션 교체가 있으면 앞 장면과 섞지 않는다.</summary>
+    private (bool Movie, object? Session) _frameScene;
 
     /// <summary>현재 설정이 향상 출력인지 읽고, 바뀌었으면 이전 이력을 버린다.</summary>
     /// <returns>향상 출력이면 참이다.</returns>
@@ -40,6 +42,9 @@ public sealed partial class ClientHostGame
     {
         if (!ApplyFrameQuality() || _batch is null || _output is null) return;
         var started = Stopwatch.StartNew();
+        // 영상 진입/이탈과 장면 교체에서는 앞 그림과 섞지 않는다. 2026-12-19 2.322
+        (bool Movie, object? Session) scene = (_nativeMovies?.Active == true, _missionSession);
+        if (scene != _frameScene) { _frameScene = scene; _frameInterpolation.Reset(); }
         Netstorm.Client.Display.Screen screen = _driver.Screen;
         byte[] rgba = ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height));
         _frameInterpolation.Push(screen.Pixels, screen.Pitch, screen.Width, screen.Height, MemoryMarshal.Cast<byte, uint>(rgba));
@@ -61,6 +66,15 @@ public sealed partial class ClientHostGame
             if (half - started.Elapsed > TimeSpan.FromMilliseconds(2)) Thread.Sleep(1);
             else Thread.SpinWait(64);
         }
+    }
+
+    /// <summary>주 루프 밖의 즉시 출력도 향상 모드에서는 중간 그림을 먼저 내보낸다.</summary>
+    /// <remarks>2026-12-19 2.322에서 DN-FR-3용으로 추가했다. 타이틀 비트맵과 편집 목록 읽기 진행 창이 쓴다.</remarks>
+    private void PresentNativeImmediate()
+    {
+        PresentNativeMidpoint();
+        DrawNativeOutput();
+        GraphicsDevice.Present();
     }
 
     /// <summary>보간 텍스처를 반납하고 향상 출력을 쓴 경우 표본 수를 남긴다.</summary>

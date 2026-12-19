@@ -18,6 +18,10 @@ public sealed unsafe class OpenGlFsrPresenter : IDisposable
     private readonly nint _getProc;
     /// <summary>EASU·RCAS 프로그램과 전용 VAO·입력/중간 텍스처·중간 FBO다.</summary>
     private uint _easu, _rcas, _vao, _input, _scaled, _framebuffer;
+    /// <summary>안티앨리어싱·최근접 확대 프로그램과 안티앨리어싱 결과 텍스처다. 2026-12-19 2.322에서 8차 AA용으로 추가했다.</summary>
+    private uint _antiAlias, _blit, _smoothed;
+    /// <summary>안티앨리어싱 결과 텍스처의 현재 크기다.</summary>
+    private (int Width,int Height) _smoothedSize;
     /// <summary>텍스처를 다시 할당할 때 비교하는 현재 입력/출력 크기다.</summary>
     private (int Width,int Height) _inputSize, _outputSize;
     /// <summary>현재 GPU의 텍스처 한 변 상한이다.</summary>
@@ -84,6 +88,7 @@ public sealed unsafe class OpenGlFsrPresenter : IDisposable
             MaximumSize=Get(0x0d33);
             if(MaximumSize<3840) throw new NotSupportedException("FSR 최대 출력에 필요한 GPU 텍스처 크기를 지원하지 않습니다");
             _easu=Program(ShaderSource(false)); _rcas=Program(ShaderSource(true));
+            _antiAlias=Program(AntiAliasSource); _blit=Program(BlitSource); _smoothed=Generate("glGenTextures");
             _vao=Generate("glGenVertexArrays"); _input=Generate("glGenTextures"); _scaled=Generate("glGenTextures"); _framebuffer=Generate("glGenFramebuffers");
         }
         catch { Dispose(); throw; }
@@ -131,9 +136,61 @@ public sealed unsafe class OpenGlFsrPresenter : IDisposable
         return definitions+"\n"+Header("ffx_a.h")+"\n"+declarations+"\n"+callbacks+"\n"+Header("ffx_fsr1.h")+"\n"+main;
     }
 
+    /// <summary>휘도 대비가 큰 가장자리의 수직 방향으로 이웃과 섞는 안티앨리어싱이다. cpppj GpuPresenter.cpp의 PSAntiAlias를 옮겼다.</summary>
+    /// <remarks>2026-12-19 2.322에서 추가했다. 논리 크기 그대로 그리며 행 방향을 바꾸지 않는다.</remarks>
+    private const string AntiAliasSource="""
+        #version 420 core
+        uniform sampler2D image;
+        uniform ivec2 sourceSize;
+        layout(location=0) out vec4 result;
+        float Luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+        vec3 Tap(vec2 uv, vec2 offset) { return textureLod(image, uv + offset / vec2(sourceSize), 0.0).rgb; }
+        void main() {
+            vec2 uv = gl_FragCoord.xy / vec2(sourceSize);
+            vec3 m = Tap(uv, vec2(0, 0));
+            vec3 n = Tap(uv, vec2(0, -1)), s = Tap(uv, vec2(0, 1)), e = Tap(uv, vec2(1, 0)), w = Tap(uv, vec2(-1, 0));
+            float lM = Luma(m), lN = Luma(n), lS = Luma(s), lE = Luma(e), lW = Luma(w);
+            float lMax = max(lM, max(max(lN, lS), max(lW, lE))), lMin = min(lM, min(min(lN, lS), min(lW, lE)));
+            float range = lMax - lMin;
+            if (range < max(0.0312, lMax * 0.125)) { result = vec4(m, 1); return; }
+            float lNW = Luma(Tap(uv, vec2(-1, -1))), lNE = Luma(Tap(uv, vec2(1, -1))), lSW = Luma(Tap(uv, vec2(-1, 1))), lSE = Luma(Tap(uv, vec2(1, 1)));
+            float lAvg = (2.0 * (lN + lS + lW + lE) + lNW + lNE + lSW + lSE) / 12.0;
+            float blend = clamp(abs(lAvg - lM) / range, 0.0, 1.0);
+            blend = smoothstep(0.0, 1.0, blend);
+            blend = blend * blend * 0.75;
+            float edgeH = abs((lNW + lSW) - 2.0 * lW) + 2.0 * abs((lN + lS) - 2.0 * lM) + abs((lNE + lSE) - 2.0 * lE);
+            float edgeV = abs((lNW + lNE) - 2.0 * lN) + 2.0 * abs((lW + lE) - 2.0 * lM) + abs((lSW + lSE) - 2.0 * lS);
+            bool horizontal = edgeH >= edgeV;
+            float g1 = abs((horizontal ? lN : lW) - lM), g2 = abs((horizontal ? lS : lE) - lM);
+            vec2 direction = horizontal ? vec2(0, 1) : vec2(1, 0);
+            if (g1 < g2) direction = -direction;
+            vec3 neighbor = Tap(uv, direction * 0.5);
+            vec3 average = (m + n + s + e + w) * 0.2;
+            result = vec4(mix(m, mix(neighbor, average, 0.35), clamp(blend * 1.5 + 0.15, 0.0, 1.0)), 1.0);
+        }
+        """;
+    /// <summary>FSR을 쓰지 않을 때 논리 그림을 최근접 확대해 화면에 내보낸다. 위쪽 행이 화면 위가 되도록 뒤집는다.</summary>
+    /// <remarks>2026-12-19 2.322에서 추가했다.</remarks>
+    private const string BlitSource="""
+        #version 420 core
+        uniform sampler2D image;
+        uniform ivec2 sourceSize;
+        uniform ivec2 outputSize;
+        uniform ivec2 origin;
+        layout(location=0) out vec4 result;
+        void main() {
+            ivec2 p = ivec2(gl_FragCoord.xy) - origin;
+            p.y = outputSize.y - 1 - p.y;
+            ivec2 at = ivec2((vec2(p) + 0.5) * vec2(sourceSize) / vec2(outputSize));
+            result = vec4(texelFetch(image, clamp(at, ivec2(0), sourceSize - 1), 0).rgb, 1);
+        }
+        """;
+
     /// <summary>논리 크기의 RGBA 그림을 EASU 중간 표면과 RCAS 최종 출력에 그린다. output은 창 클라이언트의 위쪽 기준 좌표다.</summary>
     /// <param name="pixels">위쪽 행부터 채운 RGBA 바이트다. 길이는 sourceWidth×sourceHeight×4다.</param>
-    public void Present(byte[] pixels,int sourceWidth,int sourceHeight,ScreenRect output,int clientHeight)
+    /// <param name="antiAlias">논리 크기에서 안티앨리어싱을 먼저 적용한다.</param>
+    /// <param name="upscale">FSR 1.0으로 확대한다. 거짓이면 최근접 확대다.</param>
+    public void Present(byte[] pixels,int sourceWidth,int sourceHeight,ScreenRect output,int clientHeight,bool antiAlias=false,bool upscale=true)
     {
         ArgumentNullException.ThrowIfNull(pixels);
         if(pixels.Length!=sourceWidth*sourceHeight*4) throw new ArgumentException("FSR 입력 그림 크기 불일치",nameof(pixels));
@@ -148,14 +205,36 @@ public sealed unsafe class OpenGlFsrPresenter : IDisposable
         BindTexture(_input);
         if(_inputSize!=(sourceWidth,sourceHeight)) { AllocateTexture(sourceWidth,sourceHeight); _inputSize=(sourceWidth,sourceHeight); }
         fixed(byte* data=pixels) ((delegate* unmanaged<uint,int,int,int,int,int,uint,uint,void*,void>)P("glTexSubImage2D"))(0x0de1,0,0,0,sourceWidth,sourceHeight,0x1908,0x1401,data);
+        BindFramebuffer(0x8d40,_framebuffer);
+        uint current=_input;
+        if(antiAlias)
+        {
+            BindTexture(_smoothed);
+            if(_smoothedSize!=(sourceWidth,sourceHeight)) { AllocateTexture(sourceWidth,sourceHeight); _smoothedSize=(sourceWidth,sourceHeight); }
+            Attach(_smoothed);
+            BindTexture(_input); Viewport(0,0,sourceWidth,sourceHeight); UseProgram(_antiAlias); Uniform(_antiAlias,"sourceSize",sourceWidth,sourceHeight); DrawTriangle();
+            current=_smoothed;
+        }
+        int bottom=clientHeight-output.Bottom;
+        if(!upscale)
+        {
+            BindFramebuffer(0x8d40,0); BindTexture(current); Viewport(output.Left,bottom,width,height); UseProgram(_blit);
+            Uniform(_blit,"sourceSize",sourceWidth,sourceHeight); Uniform(_blit,"outputSize",width,height); Uniform(_blit,"origin",output.Left,bottom); DrawTriangle();
+            return;
+        }
         BindTexture(_scaled);
         if(_outputSize!=(width,height)) { AllocateTexture(width,height); _outputSize=(width,height); }
-        BindFramebuffer(0x8d40,_framebuffer);
-        ((delegate* unmanaged<uint,uint,uint,uint,int,void>)P("glFramebufferTexture2D"))(0x8d40,0x8ce0,0x0de1,_scaled,0);
+        Attach(_scaled);
+        BindTexture(current); Viewport(0,0,width,height); UseProgram(_easu); Uniform(_easu,"sourceSize",sourceWidth,sourceHeight); Uniform(_easu,"outputSize",width,height); DrawTriangle();
+        BindFramebuffer(0x8d40,0); BindTexture(_scaled); Viewport(output.Left,bottom,width,height); UseProgram(_rcas);
+        Uniform(_rcas,"outputSize",width,height); Uniform(_rcas,"origin",output.Left,bottom); DrawTriangle();
+    }
+
+    /// <summary>현재 작업 프레임버퍼의 색 출력을 지정 텍스처로 바꾸고 준비 상태를 확인한다.</summary>
+    private void Attach(uint texture)
+    {
+        ((delegate* unmanaged<uint,uint,uint,uint,int,void>)P("glFramebufferTexture2D"))(0x8d40,0x8ce0,0x0de1,texture,0);
         if(((delegate* unmanaged<uint,uint>)P("glCheckFramebufferStatus"))(0x8d40)!=0x8cd5) throw new InvalidOperationException("FSR 중간 출력 표면이 준비되지 않았습니다");
-        BindTexture(_input); Viewport(0,0,width,height); UseProgram(_easu); Uniform(_easu,"sourceSize",sourceWidth,sourceHeight); Uniform(_easu,"outputSize",width,height); DrawTriangle();
-        BindFramebuffer(0x8d40,0); BindTexture(_scaled); Viewport(output.Left,clientHeight-output.Bottom,width,height); UseProgram(_rcas);
-        Uniform(_rcas,"outputSize",width,height); Uniform(_rcas,"origin",output.Left,clientHeight-output.Bottom); DrawTriangle();
     }
 
     /// <summary>현재 GL 함수의 주소를 캐시한다. 문맥이 지원하지 않는 함수는 준비 실패로 처리한다.</summary>
@@ -249,9 +328,9 @@ public sealed unsafe class OpenGlFsrPresenter : IDisposable
     public void Dispose()
     {
         if(_sdl==0) return;
-        foreach(uint value in new[]{_easu,_rcas}) if(value!=0) ((delegate* unmanaged<uint,void>)P("glDeleteProgram"))(value); // 두 프로그램을 반납한다.
+        foreach(uint value in new[]{_easu,_rcas,_antiAlias,_blit}) if(value!=0) ((delegate* unmanaged<uint,void>)P("glDeleteProgram"))(value); // 두 프로그램을 반납한다.
         void Delete(string name,uint value) { if(value!=0) ((delegate* unmanaged<int,uint*,void>)P(name))(1,&value); } // 종류에 맞는 한 객체 삭제다.
-        Delete("glDeleteTextures",_input); Delete("glDeleteTextures",_scaled); Delete("glDeleteFramebuffers",_framebuffer); Delete("glDeleteVertexArrays",_vao);
-        _input=_scaled=_framebuffer=_vao=_easu=_rcas=0; NativeLibrary.Free(_sdl); _sdl=0;
+        Delete("glDeleteTextures",_input); Delete("glDeleteTextures",_scaled); Delete("glDeleteTextures",_smoothed); Delete("glDeleteFramebuffers",_framebuffer); Delete("glDeleteVertexArrays",_vao);
+        _input=_scaled=_smoothed=_framebuffer=_vao=_easu=_rcas=_antiAlias=_blit=0; NativeLibrary.Free(_sdl); _sdl=0;
     }
 }

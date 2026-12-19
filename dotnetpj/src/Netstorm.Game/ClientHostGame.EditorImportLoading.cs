@@ -57,7 +57,7 @@ public sealed partial class ClientHostGame
         _menuDirty = true;
         _gumpDrawing?.Draw();
         // 같은 프레임의 실제 출력까지 끝내 복사 전0%가 화면에 보이게 한다. 논리/입력 루프는 다시 돌리지 않는다.
-        if (_batch is not null && _output is not null) DrawNativeOutput();
+        if (_batch is not null && _output is not null) PresentNativeImmediate();
         _driver.EndFrame();
     }
 }

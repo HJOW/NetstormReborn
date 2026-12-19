@@ -1314,14 +1314,15 @@ public sealed partial class ClientHostGame : Game
     private void DrawNativeOutput(Texture2D? source = null)
     {
         GraphicsDevice.Clear(Color.Black);
-        if (FsrActive)
+        bool antiAlias = NativeAntiAliasing;
+        if (FsrActive || antiAlias)
         {
             // FSR은 논리 화면의 RGBA를 직접 올려 확대한다. 중간 표본은 같은 크기의 보간 결과를 쓴다. 2026-12-19 2.321
             Netstorm.Client.Display.Screen screen = _driver.Screen;
             byte[] pixels = source is null ? ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height))
                 : System.Runtime.InteropServices.MemoryMarshal.AsBytes(_frameInterpolation.Midpoint.AsSpan()).ToArray();
             Rectangle area = Window.ClientBounds;
-            _fsr!.Present(pixels, screen.Width, screen.Height, OutputRect(area.Width, area.Height), GraphicsDevice.PresentationParameters.BackBufferHeight);
+            _fsr!.Present(pixels, screen.Width, screen.Height, OutputRect(area.Width, area.Height), GraphicsDevice.PresentationParameters.BackBufferHeight, antiAlias, FsrActive);
             return;
         }
         if (_batch is not null && _output is not null)
