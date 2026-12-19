@@ -181,6 +181,46 @@ public sealed class PlayerSendMoneyTests
         Assert.Empty(scene.Wallets);
     }
 
+    // 확인 창 단추와 같은 이름표·입력 큐를 거친 전체 보내기가 잔액·대상 경계에서 송금함을 검사한다.
+    // cpppj SendMoneyInput_AllAiAndConnectedBoundaryMatrix와 같은 10사례다. 2026-12-19 2.292에서 DN-SENDALL-1용으로 추가했다.
+    [Theory]
+    [InlineData(0x20u, 0f)]
+    [InlineData(0x20u, 0.75f)]
+    [InlineData(0x20u, 1f)]
+    [InlineData(0x20u, 775f)]
+    [InlineData(0x20u, 1234.75f)]
+    [InlineData(0x01u, 0f)]
+    [InlineData(0x01u, 0.75f)]
+    [InlineData(0x01u, 1f)]
+    [InlineData(0x01u, 775f)]
+    [InlineData(0x01u, 1234.75f)]
+    public void ConfirmAllFromScriptNameMatchesCppBoundaryMatrix(uint flags, float initial)
+    {
+        var scene = new Scene { Flags = flags };
+        var hooks = scene.Hooks(1, initial);
+        var queue = new InputQueue();
+        var strings = new ScriptStringRing();
+        ScriptCommand.QueueScriptCommand("SendAllBucks,2", queue, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => throw new InvalidOperationException() });
+        InputEvent input = queue.Pop(false);
+        Assert.Equal((PlayerSendMoneyInput.SendConfirmAllCommand, 2), (input.Code, input.Y));
+        Assert.True(PlayerSendMoneyInput.Dispatch(input, hooks));
+        // 정수 부분만 보내고 소수 부분은 남는다. 0과 1 미만은 금액 0의 이전이다.
+        int amount = (int)initial;
+        Assert.Equal(initial - amount, BitConverter.UInt32BitsToSingle(scene.SpBits[1]));
+        if (flags == 0x20u)
+        {
+            Assert.Equal([(2u, amount)], scene.Wallets);
+            Assert.Empty(scene.Sent);
+        }
+        else
+        {
+            byte[] packet = Assert.Single(scene.Sent);
+            Assert.Equal(new byte[] { 1, 0x6c, 11, 0, 2, 1, 0 }, packet[..7]);
+            Assert.Equal(amount, BitConverter.ToInt32(packet, 7));
+            Assert.Empty(scene.Wallets);
+        }
+    }
+
     // _ftol 절삭의 경계를 검사한다.
     [Fact]
     public void AmountTruncatesTowardZeroAndGuards()

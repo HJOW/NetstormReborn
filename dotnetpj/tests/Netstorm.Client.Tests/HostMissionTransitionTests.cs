@@ -815,6 +815,49 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(session.PlayerProcesses.FindEvent(factory, 3));
     }
 
+    /// <summary>실제 미션에서 Players 메뉴의 All 항목 정적 토큰이 확인 창을 열고, 확정이 전액을 AI 지갑에 넣는다.</summary>
+    /// <remarks>
+    /// 2026-12-19 2.292에서 DN-SENDALL-1로 추가했다. 웹판의 All 무동작 원인은 정적 토큰 0x005cad98을
+    /// 문자열 고리에서만 찾던 것이어서, 같은 토큰 해석과 AI 수신을 실제 세션 장치로 고정한다.
+    /// </remarks>
+    [Fact]
+    public void MissionSendAllReachesAiWallet()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(game, ["bc2bridging76", "Player", null])!;
+        const int aiOwner = 2;
+        uint local = session.MissionPlayer.BattleOwner;
+        session.Sp.Set(local, BitConverter.SingleToUInt32Bits(1234.75f));
+        // AI 지갑은 AI 플레이어 기록이 가리키는 뇌 본체의 0x2d8 DWORD다.
+        int Wallet()
+        {
+            uint brain = BinaryPrimitives.ReadUInt32LittleEndian(session.PlayerRecords.AsSpan(aiOwner * 180 + 0xb0, 4));
+            Assert.NotEqual(0u, brain);
+            // 빌린 현재 Runtime은 읽은 즉시 반납해야 Game을 닫을 수 있다.
+            AiWalletMemoryAccess access = session.BorrowAiWalletMemory();
+            try { return BinaryPrimitives.ReadInt32LittleEndian(access.Memory!.Bytes(brain).AsSpan(0x2d8, 4)); }
+            finally { RawRuntimePin.Release(access.Owner); }
+        }
+        // 메뉴가 작성한 정적 버퍼의 토큰이 Tell 명령에 실려 온다.
+        var state = Field<PlayerMenuState>("_nativePlayerMenuState");
+        state.SendMission.AsSpan().Clear();
+        "asksend(2)"u8.CopyTo(state.SendMission);
+        scene.MenuInput.StaticTellText = state.ResolveText;
+        var windows = Field<HostHtmlWindows>("_htmlWindows");
+        uint serial = windows.State.CreatedSerial;
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x02000095, 0, unchecked((int)state.MissionTextToken))));
+        Assert.NotEqual(serial, windows.State.CreatedSerial);
+        // 확인 창의 Yes 단추와 같은 명령을 실행한다.
+        int before = Wallet();
+        Assert.True(game.DispatchNativePlayerSendMoneyCommand(new InputEvent(PlayerSendMoneyInput.SendConfirmAllCommand, 0, aiOwner)));
+        Assert.Equal(0.75f, BitConverter.UInt32BitsToSingle(session.Sp.Get(local)));
+        Assert.Equal(before + 1234, Wallet());
+    }
+
     /// <summary>메뉴 경로 미션의 GetTechnology 명령이 로컬 플레이어의 기술 내용물을 더한다.</summary>
     /// <remarks>2026-12-19 2.290에서 사용자 제작 미션의 기술 지급이 무시되던 빈틈을 고정하려고 추가했다.</remarks>
     [Fact]
