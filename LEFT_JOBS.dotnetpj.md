@@ -265,6 +265,8 @@
 
 **2026-12-20 [2.331](docs/dotnet-canon-2331-20261220.md) 창 밖 마우스 누름 거르기 완료.** 다른 프로그램이나 창 아래를 누르면 숨은 채팅창이 끌려 나오던 결함을 고쳤다. 1-1~1-5는 아군 AI로 15,000프레임씩 오류 없이 실행했다(승리는 미확인). R4-8의 직접 진입 잔차는 AI 시작 시점 차이가 섞여 있어, 일치 판정에는 메뉴 경로 기준의 덤프 도구가 필요하다.
 
+**2026-12-20 [2.332](docs/dotnet-canon-2332-20261220.md) DN-TUT-4a 완료.** DN-TUT-4는 4b(전체화면·후반 완주, 사용자 확인)만 남는다.
+
 ### 0.2 최초 실행 상태 — 2.050 실제 Game 확인 완료(미션 결과·전체화면 재실행은 R6/R7)
 
 원본 관찰과 cpppj 1314 구현이 완료됐다. DN은 2.050에서 빈 사용자 루트·무옵션 데이터 사본으로 아래 네 항목을 실제 Game으로 확인했다. DN은 1.054(SL-5)부터 `NativeMainMenuState`가 `WelcomeGiven`으로 Welcome/Tips를 나누고, 1.246에서 실제 State3 Tick이 Welcome/Tips 대화창을 실제 HTML로 여는 것을 확인했으며(격리 사용자 루트), 1.250부터 기본 실행이 타이틀→메인 메뉴로 부팅한다. [원본 관찰](docs/exe/original-first-run-20261116.md) · [cpppj 1314](docs/exe/cpp-first-run-1314-20261116.md) · [1.246](docs/dotnet-canon-1246-20261129.md) · [2.050](docs/dotnet-canon-2050-20261213.md)
@@ -315,7 +317,7 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
   - 세부(모두 완료): DN-TUT-2a 중간 보관 마감(cpp `TutorialObjectiveKey`·`WrapTutorialObjective` → `TutorialObjectiveCatalog.CurrentKey`·새 `TutorialObjectiveWrap.Wrap`, `GumpEvents.SetDisplayOnly`, cpp `TutorialObjective.cpp/.h`·`GumpEvents.cpp/.h` 행 base `b4b434534b43769a6c0030b882a27bae5b5762bf`, 2.153)·2b `TutorialObjectiveGump` Clear/Sync(2.157)·2c cpp `UberGump::UpdateTutorialObjective`(매 프레임 2150행·페이지/해상도 교체 2386행) 위치의 제품 프레임 호출자(2.158)·2d 격리 실제 창 튜토리얼 1·2(2.159). 세부 완료 기준 원문은 [2.181 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261215-through-2181) 0.5에 있다. [2.153](docs/dotnet-canon-2153-20261214.md) · [2.157](docs/dotnet-canon-2157-20261214.md) · [2.158](docs/dotnet-canon-2158-20261214.md) · [2.159](docs/dotnet-canon-2159-20261214.md)
 - [x] **DN-TUT-3 진행·수명(2.191~2.193, 2026-12-15 2차 정리에서 체크).** R6 실제 미션 진행에 연결했다. 완료 기준(단계 변경·예약/타이머 대기·알림/도움말/메뉴 가림과 복원·종료/재시작/전환/이탈·크기 변경에서 이전 문구가 남지 않음)을 세 세부로 채웠고 진행 소비자 [R6-G5b](#r6-flow)도 2.193에서 함께 체크했다. DN-TUT-3a 단계·대기 전환과 가림/복원(2.191: 관문 순수 판정 `TutorialObjectiveGates`·메뉴 가림 `_htmlMenus.State.Instances`·미션 밖 정리, cpp `UberGump::UpdateTutorialObjective` 조건)·DN-TUT-3b 미션 수명(2.192: 종료·재진입·타 미션 전환 뒤 이전 문구·노드·표시 전용 표식 없음)·DN-TUT-3c 크기 변경(2.193: cpp 2386행 위치의 페이지/해상도 교체 뒤 새 지도 영역 우측 하단 재배치, 800×600 재진입). 승리 뒤 다음 미션 전환은 완주가 필요해 DN-TUT-4a([DN-V3](#verify-bundles))에서 함께 본다. [2.191](docs/dotnet-canon-2191-20261215.md) · [2.192](docs/dotnet-canon-2192-20261215.md) · [2.193](docs/dotnet-canon-2193-20261215.md)
 - [ ] **DN-TUT-4 검증·배포.** 완료 기준: 조건 대응 집중 검사·허용 범위 실제 F4/F8/수명·영어/한국어·창/전체화면·4:3/16:9/16:10 확인, 배포 자산/인계 갱신. 튜토리얼 후반 포획/희생·특정 적 공격/승리는 사용자 확인으로 남김. 2026-12-15 2차 정리에서 아래 세 세부로 나눴고 모두 닫히면 체크한다.
-  - [ ] **DN-TUT-4a 자율 실제 창·집중 검사([DN-V3](#verify-bundles)).** 완료 기준: 공통39키 조건 대응 집중 검사가 통과하고, 메뉴 경로 튜토리얼 1~6에서 F4/F8·종료/재진입·승리 뒤 다음 미션 전환이 영어·한국어 각각 창 1024×768·800×600·1280×720(16:9)·1280×800(16:10)에서 이전 문구 없이 우측 하단에 놓인다(한국어 2~6번은 원본과 같은 `{DoneTutorialN-1}` 메뉴 잠금이라 선행 미션 완주나 같은 진행 상태가 필요하다, 2.191).
+  - [x] **DN-TUT-4a 자율 실제 창·집중 검사(2.332, 2026-12-20).** 튜토리얼 1~6×영어·한국어×4해상도 48조합에서 F4/F8·재시작·전환과 우측 하단 표시를 확인하고 집중 검사 86/86이 통과했다. 승리 뒤 다음 미션 전환은 직접 전환으로 대신했고 실제 승리 확인은 DN-TUT-4b(사용자)에 남는다. [2.332](docs/dotnet-canon-2332-20261220.md)
   - [ ] **DN-TUT-4b 전체화면·후반 완주(사용자, [DN-V5](#verify-bundles)).** 완료 기준: 실제 디스플레이 전체화면에서 같은 표시를 확인하고, 튜토리얼 후반 포획/희생·특정 적 공격·승리의 사용자 확인 기록을 남긴다.
   - [x] **DN-TUT-4c 배포 자산(2.281 완료).** `package-dotnetpj.ps1`로 Release/win-x64 ZIP을 생성하고 `Netstorm.exe`·글꼴 3개·`xlat.korean`(37,928바이트, 3,647줄)·`game-data/d/*.korean` 44개·영어 499개·독일어 85개 본문 포함을 확인했다. [2.281](docs/dotnet-canon-2281-20261218.md)
 

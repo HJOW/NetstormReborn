@@ -243,7 +243,9 @@ public sealed class HostMainMenu : IUiControlLocator
         int end = Array.IndexOf(raw, (byte)0);
         int length = end < 0 ? raw.Length : end;
         string text = Encoding.Latin1.GetString(raw, 0, length);
-        return string.Equals(text, label, StringComparison.Ordinal);
+        if (string.Equals(text, label, StringComparison.Ordinal)) return true;
+        // 번역된 버튼은 표시 코덱 바이트이므로, 스크립트가 적은 한글 이름은 코덱을 풀어 비교한다. 2026-12-20 2.332
+        return string.Equals(Netstorm.Core.Original.ExtendedText.DecodeDisplayText(raw.AsSpan(0, length)), label, StringComparison.Ordinal);
     }
 
     /// <summary>현재 메뉴에서 일치하는 첫 버튼의 실제 Gump 경계를 찾는다. 팝업 앵커 계산용이다.</summary>
