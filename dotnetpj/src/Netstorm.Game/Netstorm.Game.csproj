@@ -82,4 +82,8 @@
     <EmbeddedResource Include="../../../cpppj/third_party/fsr1/ffx_fsr1.h" LogicalName="Fsr1.ffx_fsr1.h" />
     <None Include="../../../cpppj/third_party/fsr1/LICENSE.txt" Link="licenses/FSR1-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 원본 RT_BITMAP147의 DIB 바이트를 보존한 시작 로딩 그림이다. cpppj와 같은 파일을 자원으로 쓴다. 2026-12-19 2.325 -->
+    <EmbeddedResource Include="../../../cpppj/src/app/Loading-147.bmp" LogicalName="Loading147.bmp" />
+  </ItemGroup>
 </Project>

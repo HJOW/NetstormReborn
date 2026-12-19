@@ -390,6 +390,8 @@ public sealed partial class ClientHostGame : Game
         _batch = new SpriteBatch(GraphicsDevice);
         _output = new MonoGameScreenOutput(GraphicsDevice, _driver.Screen);
         _driver.Screen.Output = _output;
+        // 무거운 초기화 동안 흰 빈 창 대신 원본 로딩 화면을 보인다. 2026-12-19 2.325
+        PresentNativeLoadingScreen();
         // 메뉴가 해상도 목록을 만들기 전에 실제 FSR 장치를 준비한다. 2026-12-19 2.321
         PrepareNativeFsr();
         _nativeDomainStartup.Run(InitializeNativeDomain);
