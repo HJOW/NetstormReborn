@@ -255,7 +255,7 @@
 
 **2026-12-20 [2.326](docs/dotnet-canon-2326-20261220.md) 사용자 제보 2건.** 편집 덱 다리·건설 확정·Add Island 창을 고쳤다. 배포판 전체화면 커서는 개발 PC에서 재현하지 못해 게임이 직접 그리도록 바꿨다 — **사용자 환경 확인 대기**. 배포판 `README.txt`의 낡은 문장은 2026-12-20에 고쳤다(설치 폴더 무기록 확인).
 
-**2026-12-20 [2.327](docs/dotnet-canon-2327-20261220.md) 편집 Save as 종료 수정·R7 흐름 점검.** Save as가 게임을 종료하던 것을 고쳤다. 데모 3종·Restart·Leave(Replay/Main Menu)·재진입·Test Battle 진입은 정상이다. R7 남음: `options.cfg` 재실행 보존, 아이콘·ZIP 전수 대조.
+**2026-12-20 [2.327](docs/dotnet-canon-2327-20261220.md) 편집 Save as 종료 수정·R7 흐름 점검.** Save as가 게임을 종료하던 것을 고쳤다. 데모 3종·Restart·Leave(Replay/Main Menu)·재진입·Test Battle 진입은 정상이다. `options.cfg` 재실행 보존·아이콘·ZIP 전수 대조도 확인했다. 남은 것: `assets/game-data/d/TEST02.fort`가 원본보다 낡음(사용자 판단), 34경로 진행·저장의 원본 대조.
 
 ### 0.2 최초 실행 상태 — 2.050 실제 Game 확인 완료(미션 결과·전체화면 재실행은 R6/R7)
 
