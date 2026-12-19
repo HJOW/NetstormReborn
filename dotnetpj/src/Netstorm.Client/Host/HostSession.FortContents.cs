@@ -9,6 +9,7 @@ public sealed partial class HostSession
     /// <summary>준비된 일반 전투는 현재 Native 월드를, Editor는 기존 설치 전 파일 수명을 요구한다.</summary>
     private void RequireNativeFortStreamLifetime()
     {
+        if (_skirmishBuilding) return; // 스커미시 시작 섬의 객체를 같은 미션 세션에서 읽는 동안이다(2.320).
         if (_generalBattleRequest is null) { RequireEditorFileLifetime(); return; }
         RequireGeneralBattleTerrainWorld();
         if (!_nativeLoaded || _generalBattleModulesPreparing)

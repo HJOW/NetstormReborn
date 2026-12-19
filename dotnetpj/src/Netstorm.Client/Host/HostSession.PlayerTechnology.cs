@@ -29,6 +29,7 @@ public sealed partial class HostSession
             {
                 Assertion = where => throw new InvalidOperationException($"시작 기술 실제 TYPE 진단 미연결: {where}"),
                 Destroy = DestroyWorldObject,
+                UnknownTechnology = name => Console.Error.WriteLine("알 수 없는 기술 항목을 건너뜀: " + name),
             }));
         technology.Clear(owner);
         technology.AddList(owner, players.Players[owner].StartingTech);

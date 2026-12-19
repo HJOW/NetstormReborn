@@ -1091,12 +1091,44 @@ public sealed class HostMissionTransitionTests
     [InlineData("totherescue", 12000)]
     [InlineData("bc4bow_rush76", 8000)]
     [InlineData("guardmyback", 8000)]
+    // 2.320에서 진입 직후 종료하던 미션이다. AI 능력 오타, 30자 AI 이름, 간헐천 목록 범위, 기술 이름 오타와 변수.
+    [InlineData("freedom", 600)]
+    [InlineData("Home", 600)]
+    [InlineData("tnron52a", 600)]
+    [InlineData("KQ6", 600)]
+    [InlineData("sw_m1", 600)]
     public void LiveBattleSurvives(string mission, int frames)
     {
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene();
         HostSession session = RunLiveMission(scene, mission, frames, (_, _) => { });
         Assert.True(session.ProcessTime.Value > (frames - 1) * 0.05 - 1);
+    }
+
+    /// <summary>스커미시 시작은 참가자마다 지면 위의 사제를 두고 간헐천을 만들며 바로 끝나지 않는다.</summary>
+    /// <remarks>2026-12-19 2.320에서 섬 생성 중 객체를 읽지 않아 시작과 동시에 승리하던 결함을 고치며 추가했다.</remarks>
+    [Fact]
+    public void SkirmishStartPlacesPriestsAndGeysers()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        scene.MenuInput.Skirmish = target => (bool)typeof(ClientHostGame).GetMethod("DispatchSkirmishTell", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, [target])!;
+        scene.MenuInput.ShowTell("Patch1101.SkirmishStart");
+        // 로딩 안내와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 12; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        session.UpdateProductionContents();
+        var priests = session.PriestState.Priests.GetPriests();
+        uint[] sids = priests.Storage[..(int)priests.Count].ToArray();
+        Assert.Equal(2, sids.Length);
+        // 모든 참가자의 사제가 움직일 수 있는 지면 위에 있다.
+        foreach (uint sid in sids) Assert.False(session.PriestWorld.PriestState.GroundImmobile((int)sid));
+        int geysers = 0;
+        for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++)
+            if ((session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[10] == 122) geysers++;
+        Assert.True(geysers > 0, "스커미시 간헐천이 없다");
     }
 
     /// <summary>메인 메뉴 Demo로 시작한 미션은 데모 값을 읽어 로컬 플레이어에도 AI 두뇌를 만든다.</summary>

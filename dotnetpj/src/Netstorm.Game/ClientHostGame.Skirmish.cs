@@ -7,6 +7,20 @@ namespace Netstorm.Client.Host;
 /// <remarks>2026-12-19 2.319에서 추가했다.</remarks>
 public sealed partial class ClientHostGame
 {
+    /// <summary>이번 스커미시의 월드 계획이다. 다시 시작할 때도 같은 계획을 쓴다.</summary>
+    private SkirmishWorldPlan? _skirmishPlan;
+    /// <summary>이번 스커미시를 시작할 때의 설정이다. AI별 난이도에 쓴다.</summary>
+    private SkirmishSettings? _skirmishSettings;
+
+    /// <summary>현재 대본이 생성 스커미시면 그 월드 계획을 돌려준다.</summary>
+    private SkirmishWorldPlan? SkirmishPlanFor(Netstorm.Client.Mission.MissionScript script) =>
+        string.Equals(script.Name, SkirmishSetup.MissionName, StringComparison.OrdinalIgnoreCase) ? _skirmishPlan : null;
+
+    /// <summary>스커미시의 AI는 옵션 난이도 대신 AI별 설정을 쓴다.</summary>
+    private Netstorm.Core.Original.AiDifficultyLevel? SkirmishDifficulty(Netstorm.Client.Mission.MissionScript script, uint owner) =>
+        SkirmishPlanFor(script) is not null && _skirmishSettings is { } settings && owner is >= 2 and <= 8
+            ? settings.Ai[(int)owner - 2].Difficulty : null;
+
     /// <summary>스커미시 Tell 대상이면 처리한다. 미션 중에는 아무것도 열지 않는다.</summary>
     /// <param name="target">Tell 대상이다.</param>
     /// <returns>스커미시 대상이면 참이다.</returns>
@@ -34,10 +48,32 @@ public sealed partial class ClientHostGame
         return true;
     }
 
-    /// <summary>스커미시를 시작한다. 월드 생성 결선 전까지는 원문 미구현 안내를 연다.</summary>
+    /// <summary>설정으로 대본과 월드 계획을 만들어 일반 미션처럼 시작한다. 파일을 쓰지 않고 가상 대본·빈 fort를 공급한다.</summary>
+    /// <remarks>근거: cpppj UberGump.cpp의 StartSkirmish다. 시작 섬 fort를 읽지 못하면 기록만 남기고 화면을 둔다.</remarks>
     private void StartSkirmish(SkirmishSettings settings)
     {
-        _ = settings;
-        _menuInput?.ShowTell("NotImplemented");
+        var startup = _startup ?? throw new InvalidOperationException("스커미시의 실제 설정 없음");
+        var owner = _nativeGuideOwner ?? throw new InvalidOperationException("스커미시의 실제 Guide owner 없음");
+        var config = startup.Configuration;
+        SkirmishLaunch launch = SkirmishSetup.BuildLaunch(settings, Random.Shared.Next());
+        var islands = new List<SkirmishIslandSource>();
+        // 참가자별 시작 섬의 원본 fort를 먼저 읽는다.
+        foreach (var (fort, territory) in launch.Islands)
+        {
+            byte[]? bytes = startup.Files.TryReadAllBytes(config.PathSpec("fortSpec", fort));
+            if (bytes is null) { ErrorLog.Note("Skirmish: cannot read fort " + fort); return; }
+            islands.Add(new(fort, territory, bytes));
+        }
+        byte[] empty = SkirmishSetup.MakeEmptyWorldFort(islands[0].Bytes);
+        if (empty.Length == 0) { ErrorLog.Note("Skirmish: cannot build the empty world from " + islands[0].Fort); return; }
+        _skirmishPlan = new(islands, launch.Central, launch.MapSize);
+        _skirmishSettings = settings;
+        string scriptPath = config.PathSpec("missionSpec", SkirmishSetup.MissionName), fortPath = config.PathSpec("fortSpec", SkirmishSetup.MissionName);
+        byte[] script = System.Text.Encoding.Latin1.GetBytes(launch.Script);
+        byte[]? Read(string path) => string.Equals(path, scriptPath, StringComparison.OrdinalIgnoreCase) ? script
+            : string.Equals(path, fortPath, StringComparison.OrdinalIgnoreCase) ? empty : startup.Files.TryReadAllBytes(path);
+        _menuInput?.ShowTell("Blank");
+        owner.Begin(SkirmishSetup.MissionName, demo: 0, mode: 0, source: Read);
+        _menuDirty = true;
     }
 }

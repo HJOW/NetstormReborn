@@ -168,6 +168,9 @@ public sealed class RawAiPreparation
         for (int index = 0; index < Signed(Field(token, 0x338)); index++)
         {
             byte[] list = _memory.Bytes(Field(token, 0x324));
+            // 원문은 500칸 목록(+0x330)의 개수로 40칸 목록(+0x324)을 읽는다. 원본은 힙의 이웃 값을 읽고 지나가지만
+            // 여기서는 범위를 넘으면 종료되므로 목록 크기에서 멈춘다. 2026-12-19 2.320에서 tnron52a·53·Little_Bros 진입 종료를 고쳤다.
+            if (index * 4 + 4 > list.Length) break;
             uint sid = BinaryPrimitives.ReadUInt32LittleEndian(list.AsSpan(index * 4, 4));
             uint graph = Need(_hooks.Graph)(sid);
             if (graph == Field(token, 0x298))

@@ -272,8 +272,10 @@ public sealed partial class HostSession
         {
             Get = key => get(key) ?? "",
             ParseFloat = ParseAtopFloat,
-            UnknownAbilityAssertion = name => throw new InvalidOperationException("미등록 AI 능력 assert: " + name),
-            UnknownAbilityLog = name => throw new InvalidOperationException("미등록 AI 능력 로그: " + name),
+            // 원본 대본에는 BULD_DIAS·BUILD_DIAS·CONCRETE_FIRE처럼 알 수 없는 이름이 있다. 원문은 진단만 남기고 계속하므로
+            // cpppj처럼 기록만 한다. 종전에는 예외를 던져 MM3~5와 freedom 진입이 막혔다. 2026-12-19 2.320에서 고쳤다.
+            UnknownAbilityAssertion = name => Console.Error.WriteLine("미션 AI의 원본 능력 이름 진단: " + name),
+            UnknownAbilityLog = name => Console.Error.WriteLine("미등록 미션 AI 능력: " + name),
         };
         var settings = new RawMissionAiSettings(OriginalEdition.Patch1078, state, hooks);
         // 실제 MissionStart는 aiName/Active 플래그가 아니라 살아 있는 사제로 AI 생성을 결정한다.

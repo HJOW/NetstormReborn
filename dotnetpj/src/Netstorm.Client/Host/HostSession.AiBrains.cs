@@ -221,6 +221,7 @@ public sealed partial class HostSession
             {
                 Assertion = _ => throw new InvalidOperationException("AI 초기의 실제 기술 진단 미연결"),
                 Destroy = (_, _) => throw new InvalidOperationException("AI 초기의 실제 기술 삭제 미연결(R6)"),
+                UnknownTechnology = name => Console.Error.WriteLine("알 수 없는 기술 항목을 건너뜀: " + name),
             }));
         var initial = new RawAiBrainInitialUpdate(
             AiBrainMemory,

@@ -43,6 +43,10 @@ public sealed class PlayerTechnologyHooks
     public Action<PlayerTechnologyAssertion>? Assertion { get; init; }
     /// <summary>같은raw내용물 체인을 변경하는 실제 가상삭제+10이다.</summary>
     public Action<int, uint>? Destroy { get; init; }
+    /// <summary>제품 전용 선택 경계다. 연결하면 알 수 없는 기술 항목을 알리고 건너뛴다. 연결하지 않으면 원문처럼 무진행을 보고한다.</summary>
+    /// <remarks>원본 대본의 `rainBattery,thunderBattery`·`windBallon` 같은 오타와 치환되지 않은 변수가 미션 진입을 막아
+    /// 2026-12-19 2.320에서 추가했다.</remarks>
+    public Action<string>? UnknownTechnology { get; init; }
 }
 
 /// <summary>PATCH Player의 기술 조회·삭제·Ensure와40개 문자열 목록 사슬이다.
@@ -150,13 +154,21 @@ public sealed class RawPlayerTechnology
     /// <summary>004915c0의목록을 완성한 뒤 순서대로Ensure한다. 원본 무한반복 입력은 생성 전에 명시 거부한다.</summary>
     public void AddList(int owner, string text)
     {
+        // 제품 경계가 있으면 치환되지 않은 `{이름}`을 먼저 지우고 빈 항목도 없앤다(빈 항목은 목록 끝으로 읽힌다).
+        if (_hooks.UnknownTechnology is not null && text.Contains('{'))
+            text = string.Join(';', System.Text.RegularExpressions.Regex.Replace(text, @"\{[^{};]*\}", "").Split(';', StringSplitOptions.RemoveEmptyEntries));
         var list = new PlayerTechnologyList();
-        // 미등록 항목을 건너뛰어 성공으로 처리하지 않고 원문의 무진행을 보고한다.
+        // 제품 경계가 없으면 미등록 항목을 건너뛰어 성공으로 처리하지 않고 원문의 무진행을 보고한다.
         while (true)
         {
             PlayerTechnologyParseStep step = ParseStep(text, list);
             if (step == PlayerTechnologyParseStep.Complete) break;
-            if (step == PlayerTechnologyParseStep.Stalled) throw new InvalidOperationException("원본004914e0이 미등록 기술 이름에서 같은 항목을 무한 반복합니다");
+            if (step == PlayerTechnologyParseStep.Stalled)
+            {
+                if (_hooks.UnknownTechnology is not { } unknown) throw new InvalidOperationException("원본004914e0이 미등록 기술 이름에서 같은 항목을 무한 반복합니다");
+                unknown(ConfigNumbers.ListItem(text, list.Index));
+                list.Index = unchecked(list.Index + 1);
+            }
         }
         // 먼저 완성한 최대40개 목록을 바꾸지 않고 실제Ensure에 전달한다.
         for (int index = 0; index < list.Count; index++) Ensure(owner, list.Types[index]);
@@ -170,6 +182,6 @@ public sealed class RawPlayerTechnology
     {
         ArgumentNullException.ThrowIfNull(types);
         ArgumentNullException.ThrowIfNull(hooks);
-        return new PlayerTechnologyHooks { FindType = types.Find, Assertion = hooks.Assertion, Destroy = hooks.Destroy };
+        return new PlayerTechnologyHooks { FindType = types.Find, Assertion = hooks.Assertion, Destroy = hooks.Destroy, UnknownTechnology = hooks.UnknownTechnology };
     }
 }

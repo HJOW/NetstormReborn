@@ -909,7 +909,35 @@ public sealed partial class ClientHostGame : Game
             // 요새의 buried도 최초 적재 때 같은 장기 몸체로 두 정기를 예약한다.
             // 보상 선택은 현재 로딩 깊이 관문이 막으며 장치를 적재 뒤에 공개하지 않는다.
             session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
+            // 사제 배치 준비는 요새 적재와 스커미시 섬 생성 뒤에 같은 본체를 쓴다.
+            void PreparePriests() => session.PrepareMissionFortPriests(_surfaceGlobals, count =>
+                    {
+                        // 원문 번역·서식 뒤 설정을 쓰며 키가 없으면 영어 원문을 그대로 쓴다.
+                        string format = table?.Translate("%d Priest%s") ?? "%d Priest%s";
+                        string text = format.Replace("%d", count.ToString(System.Globalization.CultureInfo.InvariantCulture)).Replace("%s", count == 1 ? "" : "s");
+                        HostSession.BuildSetConfigHook(_startup.Configuration)("global.priests", System.Text.Encoding.Latin1.GetBytes(text + "\0"));
+                    },
+                    refreshProduction: null,
+                    log: (kind, text) => ErrorLog.Note($"미션 사제 배치 종류{kind}: {text}"));
             var worldOrder = new List<string>();
+            // 카메라 초기 위치는 요새 적재와 스커미시 섬 생성 뒤에 같은 본체를 쓴다.
+            void ResetWorldCamera()
+            {
+                        worldOrder.Add("camera");
+                        // R5-4c 미션 입장 카메라 고향. 같은 저장소·화면·소유자로 내 사제·월드 가운데를 목표로 둔다. 즉시 뒤집기는 매 프레임 제품 루프가 수행한다.
+                        // 근거: cpppj ClientRendererFrame.cpp의 ResetCamera 결선이다. 시작 덤프에는 닿지 않는다.
+                        session.ResetMissionCamera(new CameraHomeState
+                        {
+                            LocalPlayer = session.MissionPlayer.BattleOwner,
+                            Fort = storage.OwnerMode.Fort,
+                            Battle = storage.OwnerMode.Battle,
+                            Challenge = storage.OwnerMode.Challenge,
+                            Width = _driver.Screen.Width,
+                            Height = _driver.Screen.Height,
+                            WorldWidth = session.Gameplay.Camera.Target.Limits[0],
+                            WorldHeight = session.Gameplay.Camera.Target.Limits[1],
+                        }, storage.Types, _driver.Screen.Width, _driver.Screen.Height);
+                    }
             RawCampaignWorldLoad worldLoad = session.BuildWorldLoad(
                 new IslandRuntimeHooks
                 {
@@ -978,32 +1006,8 @@ public sealed partial class ClientHostGame : Game
                         // 실제 그래프 재구성 live 연결. territory 갈고리와 같은 세션 엔진을 공유한다(0.470).
                         session.RebuildWorldGraph(graph);
                     },
-                    ResetCamera = () =>
-                    {
-                        worldOrder.Add("camera");
-                        // R5-4c 미션 입장 카메라 고향. 같은 저장소·화면·소유자로 내 사제·월드 가운데를 목표로 둔다. 즉시 뒤집기는 매 프레임 제품 루프가 수행한다.
-                        // 근거: cpppj ClientRendererFrame.cpp의 ResetCamera 결선이다. 시작 덤프에는 닿지 않는다.
-                        session.ResetMissionCamera(new CameraHomeState
-                        {
-                            LocalPlayer = session.MissionPlayer.BattleOwner,
-                            Fort = storage.OwnerMode.Fort,
-                            Battle = storage.OwnerMode.Battle,
-                            Challenge = storage.OwnerMode.Challenge,
-                            Width = _driver.Screen.Width,
-                            Height = _driver.Screen.Height,
-                            WorldWidth = session.Gameplay.Camera.Target.Limits[0],
-                            WorldHeight = session.Gameplay.Camera.Target.Limits[1],
-                        }, storage.Types, _driver.Screen.Width, _driver.Screen.Height);
-                    },
-                    PreparePriests = () => session.PrepareMissionFortPriests(_surfaceGlobals, count =>
-                    {
-                        // 원문 번역·서식 뒤 설정을 쓰며 키가 없으면 영어 원문을 그대로 쓴다.
-                        string format = table?.Translate("%d Priest%s") ?? "%d Priest%s";
-                        string text = format.Replace("%d", count.ToString(System.Globalization.CultureInfo.InvariantCulture)).Replace("%s", count == 1 ? "" : "s");
-                        HostSession.BuildSetConfigHook(_startup.Configuration)("global.priests", System.Text.Encoding.Latin1.GetBytes(text + "\0"));
-                    },
-                    refreshProduction: null,
-                    log: (kind, text) => ErrorLog.Note($"미션 사제 배치 종류{kind}: {text}")),
+                    ResetCamera = ResetWorldCamera,
+                    PreparePriests = PreparePriests,
                 });
             // 요새의 장기 후처리도 적재 중 현재 Session을 조회하므로 실제 준비 Runtime을 먼저 공개한다.
             // NativeLoaded는 변경하지 않으며 실패 시 기존 catch가 프로세스·장치·대여를 순서대로 회수한다.
@@ -1020,6 +1024,13 @@ public sealed partial class ClientHostGame : Game
             try
             {
                 worldLoad.Load();
+                // 스커미시는 빈 미션 fort를 적재한 뒤 참가자 섬을 LAN 규칙으로 만든다(2026-12-19 2.320).
+                if (SkirmishPlanFor(script) is { } skirmish)
+                {
+                    session.BuildSkirmishWorld(_surfaceGlobals, skirmish, types, _stateResources.FortTypeConversion, (kind, text) => WriteNativeDiagnosticLog(unchecked((int)kind), text));
+                    PreparePriests();
+                    ResetWorldCamera();
+                }
             }
             finally
             {
@@ -1037,7 +1048,7 @@ public sealed partial class ClientHostGame : Game
                 players, types, worldDefinitions,
                 () => System.Text.Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(_startup.Configuration.PathSpec("defaultAiName"))),
                 destroyTemple: session.BuildAiTempleDestroy(),
-                difficulty: (owner, settings) => session.ResolveMissionAiDifficulty(difficulty, owner, settings));
+                difficulty: (owner, settings) => session.ResolveMissionAiDifficulty(SkirmishDifficulty(script, owner) ?? difficulty, owner, settings));
             // R6-G1: AI 세션 진입점 6종을 실제 Game 장치에 잇는다. 개발용 직접 진입 경로도 같은 제품 결선을 공유한다.
             BindNativeAiSessionEntryPoints(session, _missionAudio ?? throw new InvalidOperationException("미션 AI 진입점의 실제 장기 음향 미설치"));
             // WP-2 제품 Root의 전체 Path/Start/Motion 설치. R6-G4에서 Dude 대피 결선으로 실제 정지/도착·음향·밀어내기를 함께 잇는다.
@@ -1114,6 +1125,7 @@ public sealed partial class ClientHostGame : Game
             {
                 ConfigInt = ReadNativeGeyserConfig, WallSeconds = _surfaceGlobals.WallSeconds,
                 Demo = () => CurrentMissionGuide?.Gate.Demo ?? 0, Log = text => WriteNativeDiagnosticLog(0x1d, text),
+                SkirmishPlayers = () => (uint)(SkirmishPlanFor(script)?.Islands.Count ?? 0),
             });
             session.BuildBridgeEventWorldDevices();
             session.BuildKernelWorldDevices(WriteNativeDiagnosticLog);

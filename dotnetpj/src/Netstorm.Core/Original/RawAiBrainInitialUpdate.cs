@@ -108,6 +108,9 @@ public sealed class RawAiBrainInitialUpdate
         {
             string name = raw[0] != 0 ? Text(raw, 0) : Need(_hooks.DefaultName)();
             name = name[..Length(name)];
+            // 설정의 이름 칸은 30바이트이고 바로 뒤가 기술 문자열이다. 이름이 30자면 NUL이 없어 기술까지 Player 기록에
+            // 복사되고 Deck 토큰 칸을 덮는다. 이름 칸에서 자른다. 2026-12-19 2.320에서 Home 미션 종료를 고쳤다.
+            if (name.Length > 0x1e) name = name[..0x1e];
             byte[] encoded = Encoding.Latin1.GetBytes(name), records = _player.Records();
             int offset = (int)nameOwner * 180 + 12;
             if (offset + encoded.Length + 1 > records.Length) throw new ArgumentOutOfRangeException(nameof(settings), "AI초기갱신 실제이름 저장소범위 오류");

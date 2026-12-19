@@ -219,5 +219,13 @@ public sealed class PlayerTechnologyTests
         Assert.Equal(3u, list.Count);
         Assert.Throws<InvalidOperationException>(() => technology.AddList(1, "sunWalker;missing;sunCannon"));
         Assert.Empty(scene.Born);
+
+        // 제품 경계를 연결하면 오타 항목만 알리고 건너뛰며, 치환되지 않은 변수와 그 뒤의 빈 항목은 지운다.
+        var skipped = new List<string>();
+        var lenient = new RawPlayerTechnology(scene.Player, scene.Finder, scene.Create, actual.Types,
+            RawPlayerTechnology.BindPlayerTechnologyTypes(actual, new PlayerTechnologyHooks { UnknownTechnology = skipped.Add }));
+        lenient.AddList(1, "{SW_VAR1};sunWalker;missing;{SW_VAR2}{SW_VAR3}sunCannon");
+        Assert.Equal(new[] { "missing" }, skipped);
+        Assert.NotEmpty(scene.Born);
     }
 }

@@ -230,6 +230,9 @@ public sealed partial class ClientHostGame
         // 미션 값을 읽는다. Editor 플래그는 편집 흐름이 관리하므로 건드리지 않는다.
         // 2026-12-15 2.194 DN-DECK-VISUAL-3에서 추가했다.
         _gameplay.World.MissionPost = true;
+        // 원문 MissionStart의 randGeysers다(cpppj GenerateWorldGeysers). 종전 DN 미션 시작은 이 값을 읽지 않아 스커미시와
+        // 사용자 제작 미션에 무작위 간헐천이 없었다. 2026-12-19 2.320에서 추가했다.
+        if (Netstorm.Assets.ConfigNumbers.ParseLong(Get("randGeysers") ?? "") != 0) _missionSession.GenerateWorldGeysers();
         // 미션이 살아난 뒤 창 제목을 실제 미션으로 갱신한다. 메뉴 표시 때의 요새 제목이 남지 않게 한다.
         // 원문 적재 완료의 RefreshWindowTitle(UberGump.cpp 1291행)에 대응한다.
         // 2026-12-15 2.194 DN-DECK-VISUAL-3에서 추가했다.
