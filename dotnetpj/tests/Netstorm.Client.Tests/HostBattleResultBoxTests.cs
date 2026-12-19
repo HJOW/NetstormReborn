@@ -287,15 +287,24 @@ public sealed class HostBattleResultBoxTests
         Assert.Null(Field<GuideMissionOwner>("_nativeGuideOwner").Runtime);
     }
 
-    /// <summary>아직 구현 전인 스커미시 항목은 게임을 종료하지 않고 안내 창을 연다.</summary>
-    /// <remarks>2026-12-19 2.286에서 Campaign ▸ Skirmish 클릭이 "Tell 섹션 없음"으로 게임을 종료하던 결함을 고정하려고 추가했다.</remarks>
+    /// <summary>스커미시 항목과 설정 선택은 게임을 종료하지 않고 처리되며 선택이 설정에 남는다.</summary>
+    /// <remarks>2026-12-19 2.286에서 Campaign ▸ Skirmish 클릭의 "Tell 섹션 없음" 종료를 고정하려고 추가했고 2.319에서 설정 화면 선택으로 바꿨다.</remarks>
     [Fact]
-    public void SkirmishTargetOpensNotImplementedInsteadOfFailing()
+    public void SkirmishTargetsOpenScreensAndStoreChoices()
     {
         if (!OperatingSystem.IsWindows())
             return;
         using var scene = new ResultScene();
-        scene.MenuInput.ShowTell("Patch1101.Skirmish");
+        scene.MenuInput.Skirmish = target => (bool)typeof(ClientHostGame).GetMethod("DispatchSkirmishTell", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, [target])!;
+        // 설정 화면을 열고 값을 고르는 순서다.
+        foreach (string target in new[] { "Patch1101.Skirmish", "Patch1101.SkirmishCount", "Patch1101.SkirmishSet(count;3)", "Patch1101.SkirmishAi(2)",
+            "Patch1101.SkirmishSet(diff;2;3)", "Patch1101.SkirmishSet(ally;2;1)", "Patch1101.SkirmishBans(0)", "Patch1101.SkirmishSet(ban;26;2)" })
+            scene.MenuInput.ShowTell(target);
+        var startup = (HostStartupScene)typeof(ClientHostGame).GetField("_startup", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        var config = startup.Configuration.Configuration;
+        Assert.Equal("3", config.Get("skirmishAiCount")); Assert.Equal("3", config.Get("skirmishAi2Diff"));
+        Assert.Equal("1", config.Get("skirmishAi2Ally")); Assert.Equal("outpost", config.Get("skirmishBans"));
     }
 
     /// <summary>대본의 오타 명령과 없는 Tell 섹션은 아무 일도 하지 않고 게임을 종료하지 않는다.</summary>

@@ -3261,3 +3261,4 @@ cpppj/src/client/FrameRateOption.h	Netstorm.Client/Display/FrameQualityOption.cs
 cpppj/src/client/SkirmishSetup.cpp	Netstorm.Client/SkirmishSetup.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
 cpppj/src/client/SkirmishSetup.h	Netstorm.Client/SkirmishSetup.cs	bda77381e54bc382937c720047ee4441086b46d7	port
 cpppj/src/client/SkirmishStartIslands.inc	Netstorm.Client/SkirmishStartIslands.cs	bda77381e54bc382937c720047ee4441086b46d7	port
+cpppj/src/client/SkirmishSetup.cpp	Netstorm.Game/ClientHostGame.Skirmish.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port

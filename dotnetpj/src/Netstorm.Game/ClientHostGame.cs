@@ -451,6 +451,7 @@ public sealed partial class ClientHostGame : Game
         InstallClientPacketDispatch();
         _menuInput = new HostMenuInput(_mainMenu, _htmlWindows, _htmlFactory, _driver.Input, _scriptStrings,
             () => _menuDirty = true, DispatchNativeMainMenuCommand);
+        _menuInput.Skirmish = DispatchSkirmishTell;
         // 참가자 메뉴의 정적 송금 토큰은 입력 고리 대신 같은 장기 버퍼에서 읽는다.
         _scriptStrings.ReserveToken(_nativePlayerMenuState.MissionTextToken);
         _scriptStrings.ReserveToken(_nativePlayerMenuState.LobbyTextToken);

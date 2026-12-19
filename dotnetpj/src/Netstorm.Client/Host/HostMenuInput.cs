@@ -234,6 +234,19 @@ public sealed class HostMenuInput
         else _unhandled(action);
     }
 
+    /// <summary>12차 스커미시 Tell 대상을 처리하는 실제 Game 부분이다. 처리했으면 참이다.</summary>
+    public Func<string, bool>? Skirmish { get; set; }
+
+    /// <summary>게임이 만든 본문을 같은 HTML 창 공장으로 연다.</summary>
+    /// <param name="body">Tell 본문이다.</param>
+    /// <remarks>2026-12-19 2.319에서 스커미시 설정 화면용으로 추가했다.</remarks>
+    public void ShowGenerated(string body)
+    {
+        const string name = "Patch1101.SkirmishScreen";
+        _ = _factory.ShowTell(name, 0, section => section == name ? body : MissionSection?.Invoke(section));
+        _changed();
+    }
+
     /// <summary>Blank는 기존 창을 지연 삭제하고, 나머지는 같은 실제 Tell 공장에 전달한다.</summary>
     public void ShowTell(string target)
     {
@@ -242,8 +255,7 @@ public sealed class HostMenuInput
         if (_popup?.TrySetLongPress(target) == true) return; // 길게 누르기 켜짐/꺼짐도 같은 메인 메뉴 제한을 적용한다.
         if (_popup?.TrySetLongPressMs(target) == true) return; // 기준 시간도 같은 메인 메뉴 제한을 적용한다.
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return; // 폐기한 숫자 FPS는 상태를 바꾸지 않고 소비한다.
-        // 12차 스커미시는 아직 구현 전이다. 목록 항목을 눌러도 게임이 종료되지 않게 원문 "Not Implemented Yet" 창을 연다. (2026-12-19 2.286)
-        if (string.Equals(target, ProductVersion.CreditsObject + ".Skirmish", StringComparison.OrdinalIgnoreCase)) target = "NotImplemented";
+        if (Skirmish?.Invoke(target) == true) return; // 12차 스커미시 설정 화면·시작이다(2026-12-19 2.319).
         if (IsResetAllConfirmTarget(target)) return; // 대본·직접 Tell의 확정은 초기화하지 않는다. 확인 창 단추만 실행한다.
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) _windows.RequestCloseAll();
         // 사용자 제작 대본의 오타 섹션("tel", "tell nodeal" 등)은 원본처럼 창을 열지 않고 지나간다. 게임을 종료하지 않는다. (2026-12-19 2.286)
@@ -256,6 +268,7 @@ public sealed class HostMenuInput
     {
         if (_popup?.TrySetDifficulty(target) == true) return true; // 큐/직접 Tell도 동일한 메인 메뉴 제한을 적용한다.
         if (_popup?.TrySetFrameQuality(target) == true) return true;
+        if (Skirmish?.Invoke(target) == true) return true;
         if (_popup?.TrySetLongPress(target) == true) return true;
         if (_popup?.TrySetLongPressMs(target) == true) return true;
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS는 소비만 한다.
