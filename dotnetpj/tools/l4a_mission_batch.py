@@ -37,13 +37,14 @@ def sha256(path):
 
 
 def entry_steps(engine, frames, demo=False, mission=""):
-    """엔진·데모 여부에 따른 ui-script 진입부를 만든다. CPP 데모만 StartDemo 명령을 쓰고 DN은 직접 미션을 연다."""
+    """엔진·데모 여부에 따른 ui-script 진입부를 만든다. CPP 데모만 StartDemo 명령을 쓰고 DN 데모는 --demo로 연다.
+    두 판본의 미션 직접 진입은 메뉴와 같은 경로라 같은 브리핑 닫기를 쓴다(2026-12-20 2.335)."""
     # L2의 진입 규약을 따른다. CPP 데모는 메뉴 클릭 대신 StartDemo 로 데모를 시작한다.
     # 2026-12-07 R5-5b2d 데모 3경로용으로 demo 분기를 추가했다.
     lines = []
     if engine == "cpp" and demo:
         lines.append(f"5\tscript-command\tStartDemo,{mission}")
-    elif engine == "cpp":
+    elif not demo:
         # 검증된 순서(1.169)를 유지한다. 미션 안에서는 같은 이름의 버튼이 없어 조용히 넘어간다.
         lines.append("5\tclick-if\tPlay Mission")
         lines.append("30\tclick-if\tPlay Mission")

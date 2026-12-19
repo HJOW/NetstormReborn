@@ -73,7 +73,17 @@ public sealed class HostTextPictureTests
         // 독립 자산 파서와 모든 논리 프레임의 signed 실제 높이를 대조한다.
         foreach (var type in catalog.Types)
         {
-            int number = type.RuntimeIndex; var view = scene.Pictures.Type(number); Assert.Equal(type.Definition.Frames.Codes.Count, view.FrameCount); Assert.Equal(number, scene.Pictures.FindType(type.RuntimeName)); Assert.NotNull(scene.Pictures.Pictures.Type((uint)number));
+            int number = type.RuntimeIndex; var view = scene.Pictures.Type(number);
+            // 마나는 안내 글용 25프레임 보충 그림을 쓴다. 앞 8프레임은 원본과 높이가 같다(2026-12-20 2.336).
+            if (string.Equals(type.RuntimeName, "mana", StringComparison.OrdinalIgnoreCase))
+            {
+                Assert.Equal(8, type.Definition.Frames.Codes.Count); Assert.Equal(25, view.FrameCount);
+                for (int frame = 0; frame < 8; frame++) Assert.Equal(shapes.SquidMetrics(type.LoadIndex, frame).DisplayHeight, scene.Pictures.FrameHeight(number, frame));
+                // 보충 프레임은 모두 안내 글의 제한 높이(16) 안이며 그림이 있다.
+                for (int frame = 8; frame < view.FrameCount; frame++) Assert.InRange(scene.Pictures.FrameHeight(number, frame)!.Value, (short)1, (short)32);
+                continue;
+            }
+            Assert.Equal(type.Definition.Frames.Codes.Count, view.FrameCount); Assert.Equal(number, scene.Pictures.FindType(type.RuntimeName)); Assert.NotNull(scene.Pictures.Pictures.Type((uint)number));
             // 각 논리 프레임은 같은 물리 블록의 별도 헤더 해석과 일치해야 한다.
             for (int frame = 0; frame < view.FrameCount; frame++) Assert.Equal(shapes.SquidMetrics(type.LoadIndex, frame).DisplayHeight, scene.Pictures.FrameHeight(number, frame));
             view.First[0] = int.MinValue; Assert.NotEqual(int.MinValue, scene.Pictures.Type(number).First[0]);

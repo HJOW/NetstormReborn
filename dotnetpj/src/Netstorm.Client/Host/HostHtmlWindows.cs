@@ -81,7 +81,7 @@ public sealed class HostHtmlWindows
         var globals = new HtmlTextParserGlobals { ExtendedText = true };
         var hooks = new HtmlTextParserHooks { Command = (_, raw) => command(raw) };
         HtmlConditionEffect.BindHtmlConditionConfig(hooks, startup.Configuration);
-        HtmlTextParser.BindHtmlPictureText(hooks); HtmlTextParser.BindHtmlBackground(hooks, globals);
+        HtmlTextParser.BindHtmlPictureText(hooks, repairManaPictures: true); HtmlTextParser.BindHtmlBackground(hooks, globals);
         _parser = new HtmlWindowTextParser(token => _constructed.Contains(token) ? _tree.Node(token) as HtmlWindowGumpNode : null, globals, hooks);
     }
 

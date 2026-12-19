@@ -19,7 +19,7 @@ public sealed partial class ClientHostGame
             _missionBurning?.PrepareFrame(_clientClock.Frame.Value.Game, unchecked((uint)_clientClock.Frame.Value.Number));
             // 전투 애니메이션의 현재 프레임 경과를 실제 게임 시계에서 공급한다. (2026-12-18 2.271)
             session.SetMissionFrameDelta(_clientClock.Frame.Value.Delta);
-            session.RunMissionFrame();
+            session.RunMissionFrame(_clientClock.Clock.IsPaused());
         });
         ApplyMissionCameraFrame(session);
         RenderMissionWorldFrame();

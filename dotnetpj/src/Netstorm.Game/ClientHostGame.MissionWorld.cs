@@ -88,6 +88,8 @@ public sealed partial class ClientHostGame
         // `PrepareLocalConnectionForState`(=`Begin(true)`) 상당이며 8 이후는 자연 Tick이 진행한다.
         // 2026-12-10 1.957에서 R6 SL-9d2b 로그인 시작용으로 추가했다.
         StartOwnedNativeMissionFortLoginForState();
+        // 로그인이 Fort에 저장된 이름으로 덮은 1번 기록에 현재 미션 이름을 다시 쓴다. (2026-12-20 2.336)
+        WriteMissionBattleName(session, script);
 
         // 원문 `UberGump::FinishMissionWorldLoad`처럼 완료는 Ready 뒤에만 붙인다.
         // 아직 Ready 전이므로 거짓으로 돌아가고 반납 없이 다음 단계로 넘긴다.

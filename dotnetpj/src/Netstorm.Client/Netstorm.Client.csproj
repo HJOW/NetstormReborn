@@ -13,5 +13,7 @@
     <EmbeddedResource Include="../../../assets/lang/french/ui.json" LogicalName="ui.french.json" />
     <EmbeddedResource Include="../../../assets/lang/german/ui.json" LogicalName="ui.german.json" />
     <EmbeddedResource Include="../../../assets/lang/spanish/ui.json" LogicalName="ui.spanish.json" />
+    <!-- 10.78에서 빠진 마나 안내 그림 25프레임이다(원본 CD 팔레트). cpppj ManaPictureData.inc와 같은 바이트다. 2026-12-20 2.336에서 추가했다. -->
+    <EmbeddedResource Include="Resources/mana-pictures.shp" LogicalName="mana-pictures.shp" />
   </ItemGroup>
 </Project>

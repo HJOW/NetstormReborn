@@ -59,7 +59,7 @@ public sealed class HostQuickHelpRender
         _tree = text.Tree; _text = text; _window = window; _devices = devices;
         _parser = new HostQuickHelpParser(bodies, _tree, globals); _basic = new() { Command = (_, raw) => devices.Command(raw) };
         HtmlConditionEffect.BindHtmlConditionConfig(_basic, startup.Configuration);
-        HtmlTextParser.BindHtmlPictureText(_basic); HtmlTextParser.BindHtmlBackground(_basic, globals);
+        HtmlTextParser.BindHtmlPictureText(_basic, repairManaPictures: true); HtmlTextParser.BindHtmlBackground(_basic, globals);
     }
 
     /// <summary>같은 현재 본문의 살아 있는 링크 토큰을 해석한다.</summary>

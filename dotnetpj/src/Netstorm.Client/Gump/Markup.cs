@@ -142,14 +142,15 @@ public sealed class Markup
 
 /// <summary>전체 GameAssets 조립 이전에도 실제 타입/SHP/논리 수/기준점을 명시적으로 연결한다.</summary>
 /// <param name="Type">타입 번호.</param><param name="Block">실제 블록.</param><param name="FrameCount">논리 수.</param><param name="HotspotX">타입 X 기준점.</param><param name="HotspotY">타입 Y 기준점.</param>
-public readonly record struct MarkupAssetBinding(uint Type, int Block, int FrameCount, int HotspotX, int HotspotY);
+public readonly record struct MarkupAssetBinding(uint Type, int Block, int FrameCount, int HotspotX, int HotspotY, ShapeDatabase? Shapes = null);
 /// <summary>실제 SHP의 논리 메타와 물리 출력 범위를 구별하는 읽기 전용 어댑터. 전체 GameAssets 소유 연결은 후속이다.</summary>
 public sealed class MarkupAssets
 {
     /// <summary>메타와 픽셀의 같은 DB.</summary>
     private readonly ShapeDatabase _shapes;
     /// <summary>안정된 타입 객체와 물리 블록 대응.</summary>
-    private readonly Dictionary<uint, (MarkupType Type, int Block)> _views = [];
+    // 타입별 보기와 그 그림을 읽는 저장소·블록이다. 보충 그림은 자기 저장소를 가진다.
+    private readonly Dictionary<uint, (MarkupType Type, int Block, ShapeDatabase Shapes)> _views = [];
     /// <summary>내장 타입까지 포함한 원본 타입 수.</summary>
     public int TypeCount { get; }
     /// <summary>실제 DB/전체 타입 수와 명시 연결을 검증한다. 물리 수로 논리 수를 대체하지 않는다.</summary>
@@ -157,18 +158,18 @@ public sealed class MarkupAssets
     {
         ArgumentNullException.ThrowIfNull(shapes); ArgumentNullException.ThrowIfNull(bindings); if (typeCount < 0) throw new ArgumentOutOfRangeException(nameof(typeCount)); _shapes = shapes; TypeCount = typeCount;
         // 로딩 순서의 타입/블록 대응을 안정된 객체에 보관한다.
-        foreach (var b in bindings) { if (b.Type == 0 || b.Type >= typeCount || b.Block < 0 || b.Block >= shapes.Blocks().Count || b.FrameCount < 0 || b.FrameCount > shapes.Blocks()[b.Block].Frames.Count) throw new ArgumentException("Markup 자산 연결 범위 오류"); _views.Add(b.Type, (new() { Token = b.Type, Shape = b.Type, FrameCount = b.FrameCount, HotspotX = b.HotspotX, HotspotY = b.HotspotY }, b.Block)); }
+        foreach (var b in bindings) { var source = b.Shapes ?? shapes; if (b.Type == 0 || b.Type >= typeCount || b.Block < 0 || b.Block >= source.Blocks().Count || b.FrameCount < 0 || b.FrameCount > source.Blocks()[b.Block].Frames.Count) throw new ArgumentException("Markup 자산 연결 범위 오류"); _views.Add(b.Type, (new() { Token = b.Type, Shape = b.Type, FrameCount = b.FrameCount, HotspotX = b.HotspotX, HotspotY = b.HotspotY }, b.Block, source)); }
     }
     /// <summary>무자산/내장 타입이면 null, 그 외에는 같은 객체다.</summary>
     public MarkupType? Type(uint token) => _views.TryGetValue(token, out var v) ? v.Type : null;
     /// <summary>abstract0의 논리 프레임에서 원본 여섯 signed WORD를 읽는다.</summary>
     public MarkupFrame Frame(uint type, uint abstractLayer, uint frame)
     {
-        if (abstractLayer != 0 || Type(type) is not { } v || frame >= v.FrameCount) throw new ArgumentOutOfRangeException(nameof(frame), "Markup 논리 프레임 오류"); byte[] h = _shapes.SquidHeader(_views[type].Block, (int)frame);
+        if (abstractLayer != 0 || Type(type) is not { } v || frame >= v.FrameCount) throw new ArgumentOutOfRangeException(nameof(frame), "Markup 논리 프레임 오류"); byte[] h = _views[type].Shapes.SquidHeader(_views[type].Block, (int)frame);
         return new(BinaryPrimitives.ReadInt16LittleEndian(h.AsSpan(0x18)), BinaryPrimitives.ReadInt16LittleEndian(h.AsSpan(0x1a)), BinaryPrimitives.ReadInt16LittleEndian(h.AsSpan(0x1c)), BinaryPrimitives.ReadInt16LittleEndian(h.AsSpan(0x1e)), BinaryPrimitives.ReadInt16LittleEndian(h.AsSpan(0x20)), BinaryPrimitives.ReadInt16LittleEndian(h.AsSpan(0x22)));
     }
     /// <summary>출력은 논리 수와 별개인 실제 물리 프레임 범위를 검사한다.</summary>
-    public (ShapeDatabase Database, int Block) Shape(uint shape, uint frame) => _views.TryGetValue(shape, out var v) && frame < _shapes.Blocks()[v.Block].Frames.Count ? (_shapes, v.Block) : throw new ArgumentOutOfRangeException(nameof(frame), "Markup 물리 프레임 오류");
+    public (ShapeDatabase Database, int Block) Shape(uint shape, uint frame) => _views.TryGetValue(shape, out var v) && frame < v.Shapes.Blocks()[v.Block].Frames.Count ? (v.Shapes, v.Block) : throw new ArgumentOutOfRangeException(nameof(frame), "Markup 물리 프레임 오류");
     /// <summary>같은 타입 수/현재 타입/논리 헤더 조회를 연결한다.</summary>
     public static void BindMarkupAssets(MarkupState state, MarkupHooks hooks, MarkupAssets assets) { state.TypeCount = assets.TypeCount; hooks.Type = assets.Type; hooks.Frame = assets.Frame; }
 }

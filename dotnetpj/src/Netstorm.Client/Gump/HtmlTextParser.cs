@@ -92,7 +92,21 @@ public sealed class HtmlTextParser
         return result + ']';
     }
     /// <summary>기본 그림 helper를 연결하고 자산 해석/출력은 기존 StyleTextMarkup에 맡긴다.</summary>
-    public static void BindHtmlPictureText(HtmlTextParserHooks hooks) { ArgumentNullException.ThrowIfNull(hooks); hooks.Picture = (_, raw) => HtmlPictureText(raw); }
+    public static void BindHtmlPictureText(HtmlTextParserHooks hooks, bool repairManaPictures = false)
+    {
+        ArgumentNullException.ThrowIfNull(hooks);
+        hooks.Picture = (_, raw) =>
+        {
+            string result = HtmlPictureText(raw);
+            if (!repairManaPictures) return result;
+            // 원본 HTML의 켜짐 4원소와 생산 슬롯 번호는 현행 마나 그림 번호와 달라 cpppj와 같이 다섯 식만 바꾼다. 2026-12-20 2.336
+            return result.ToLowerInvariant() switch
+            {
+                "~[imana.8]" => "~[Imana.4]", "~[imana.9]" => "~[Imana.5]", "~[imana.10]" => "~[Imana.6]",
+                "~[imana.11]" => "~[Imana.7]", "~[imana.17]" => "~[Imana.9]", _ => result,
+            };
+        };
+    }
     /// <summary>이름 뒤 NUL만 쓰고80BYTE의 나머지를 지우지 않는 실제 전역 저장을 연결한다.</summary>
     public static void BindHtmlBackground(HtmlTextParserHooks hooks, HtmlTextParserGlobals globals)
     {

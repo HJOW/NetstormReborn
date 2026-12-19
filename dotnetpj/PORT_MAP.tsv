@@ -3280,3 +3280,4 @@ cpppj/src/client/CameraHome.cpp	Netstorm.Game/ClientHostGame.ViewSpot.cs	acf3df9
 cpppj/src/client/RawMenuMultiplayer.inc	Netstorm.Client/Host/HostMultiplayerOptionsWindow.cs	f7ed546a396ebd7b6e533bb2912f4faca8f7073c	port
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.MultiplayerOptions.cs	699a0c26d2f042e23cbf6ffc0d35a8a79111fb7e	port
 cpppj/src/client/NativeBattleReturnState.cpp	Netstorm.Game/ClientHostGame.MultiplayerOptions.cs	14369776e91c9240f50e8a13d83875b6f363905c	port
+cpppj/src/client/TextPictureResources.h	Netstorm.Client/Gump/MarkupGameAssets.cs	87324232f45d1fea696b36a5128e962aaf2838ad	port

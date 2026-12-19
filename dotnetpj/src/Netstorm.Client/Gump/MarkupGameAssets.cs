@@ -27,6 +27,23 @@ public sealed class MarkupGameAssets
     /// <summary>원문 내장 슬롯과 자산 슬롯의 경계다.</summary>
     private const int FirstAssetType = 70;
     /// <summary>현재 로딩 순서의 원문 기준점/논리 수와 물리 블록만 한 번 연결한다.</summary>
+    // 원본 10.78 마나 타입의 프레임 수다. 이 모양일 때만 보충 그림을 쓴다.
+    private const int ManaOriginalFrames = 8;
+
+    // 실행 파일에 넣은 25프레임 마나 그림이다. 처음 쓸 때 한 번 읽어 모든 UI가 함께 빌린다.
+    private static readonly Lazy<ShapeDatabase> SupplementalMana = new(() =>
+    {
+        using Stream stream = typeof(MarkupGameAssets).Assembly.GetManifestResourceStream("mana-pictures.shp")
+            ?? throw new InvalidDataException("마나 보충 그림 자원 없음");
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        return new ShapeDatabase(buffer.ToArray());
+    });
+
+    // 보충 그림을 쓰는 마나 타입의 자산 순번이다. 해당 타입이 없으면 -1이다.
+    private readonly int _manaIndex = -1;
+    private readonly ShapeDatabase? _manaShapes;
+
     public MarkupGameAssets(RiftTypeTable types, IReadOnlyList<RiftTypeDefinition> definitions, ShapeDatabase shapes)
     {
         _types = types ?? throw new ArgumentNullException(nameof(types)); _definitions = definitions ?? throw new ArgumentNullException(nameof(definitions)); _shapes = shapes ?? throw new ArgumentNullException(nameof(shapes));
@@ -35,7 +52,17 @@ public sealed class MarkupGameAssets
         for (int index = 0; index < definitions.Count; index++)
         {
             int type = checked(FirstAssetType + index); if (type >= types.Types.Count || index >= shapes.Blocks().Count) throw new ArgumentException("Markup 실제 자산 바인딩 범위 오류");
-            var record = types.Types[type]; bindings.Add(new((uint)type, index, definitions[index].Clusters.Count, record.HotspotX, record.HotspotY));
+            var record = types.Types[type];
+            // 원본 10.78의 마나 타입은 8프레임뿐이라 안내 글의 8번 이후 아이콘이 비어 있다. cpppj처럼 25프레임 보충 그림을 쓴다. 2026-12-20 2.336
+            if (string.Equals(record.Name.Split('\0')[0], "mana", StringComparison.OrdinalIgnoreCase)
+                && definitions[index].Clusters.Count == ManaOriginalFrames && shapes.Blocks()[index].Frames.Count == ManaOriginalFrames)
+            {
+                _manaIndex = index;
+                _manaShapes = SupplementalMana.Value;
+                bindings.Add(new((uint)type, 0, _manaShapes.Blocks()[0].Frames.Count, record.HotspotX, record.HotspotY, _manaShapes));
+                continue;
+            }
+            bindings.Add(new((uint)type, index, definitions[index].Clusters.Count, record.HotspotX, record.HotspotY));
         }
         Pictures = new(shapes, TypeCount, bindings);
     }
@@ -45,7 +72,7 @@ public sealed class MarkupGameAssets
     public StyleTextMarkupType Type(int type)
     {
         if (type < 0 || type >= TypeCount) throw new ArgumentOutOfRangeException(nameof(type), "스타일 실제 타입 범위 초과"); var view = new StyleTextMarkupType(); int index = type - FirstAssetType; if (index < 0 || index >= _definitions.Count) return view;
-        var definition = _definitions[index]; view.FrameCount = definition.Clusters.Count; view.DefaultFrame = definition.SpecialFrames.DefaultFrame; view.GumpFrame = definition.SpecialFrames.GumpFrame;
+        var definition = _definitions[index]; view.FrameCount = index == _manaIndex ? _manaShapes!.Blocks()[0].Frames.Count : definition.Clusters.Count; view.DefaultFrame = definition.SpecialFrames.DefaultFrame; view.GumpFrame = definition.SpecialFrames.GumpFrame;
         var frames = definition.FrameTable(); view.LetterKinds = frames.LetterKinds();
         // 원문 A~P 첫 인덱스를 보존하고 없는 글자를0으로 바꾸지 않는다.
         for (int letter = 0; letter < view.First.Length; letter++) view.First[letter] = frames.Run((byte)('A' + letter)).First;
@@ -54,6 +81,10 @@ public sealed class MarkupGameAssets
     /// <summary>제한 그림에서만 같은 실제 헤더+1a의 signed 높이를 읽고 무자산/범위 밖은null이다.</summary>
     public short? FrameHeight(int type, int frame)
     {
+        // 보충 마나 그림의 높이는 자기 저장소의 추가 헤더에서 읽는다.
+        if (_manaShapes is not null && type - FirstAssetType == _manaIndex)
+            return frame < 0 || frame >= _manaShapes.Blocks()[0].Frames.Count ? null
+                : BinaryPrimitives.ReadInt16LittleEndian(_manaShapes.SquidHeader(0, frame).AsSpan(0x1a, 2));
         int index = type - FirstAssetType; if (type < FirstAssetType || frame < 0 || index >= _definitions.Count || frame >= _definitions[index].Clusters.Count) return null;
         return BinaryPrimitives.ReadInt16LittleEndian(_shapes.SquidHeader(index, frame).AsSpan(0x1a, 2));
     }

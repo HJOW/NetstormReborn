@@ -709,6 +709,31 @@ public sealed partial class ClientHostGame : Game
         return BuildMissionSession(script, handle);
     }
 
+    /// <summary>전투 소유자 기록에 현재 미션의 로컬 이름을 덮어쓴다. 일반 미션은 번역한 You, 데모는 대본의 로컬 AI 이름이다.</summary>
+    /// <remarks>사용법: 미션 월드를 조립할 때와, Fort의 저장 이름이 덮이는 로그인 시작 뒤에 부른다.
+    /// 로그인 뒤 다시 쓰지 않아 메뉴 미션의 이름이 Fort 저장값이던 결함을 고치며 2026-12-20 2.336에서 분리했다.</remarks>
+    /// <param name="session">이름을 쓸 미션 세션이다.</param>
+    /// <param name="script">데모의 로컬 AI 이름을 읽을 현재 대본이다.</param>
+    private void WriteMissionBattleName(HostSession session, MissionScript script)
+    {
+        var startup = _startup ?? throw new InvalidOperationException("전투 이름의 실제 시작 자료 없음");
+        string language = startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
+        byte[]? languageBytes = startup.Files.TryReadAllBytes("d/xlat." + language);
+        var table = languageBytes is null ? null : Netstorm.Assets.XlatTable.FromFileBytes(languageBytes);
+        string name = table?.Translate("You") ?? "You";
+        if ((CurrentMissionGuide?.Gate.Demo ?? 0) != 0
+            && script.Get("ai" + session.MissionPlayer.BattleOwner.ToString(System.Globalization.CultureInfo.InvariantCulture) + "Name")?.Trim('"') is { Length: > 0 } demoName)
+        {
+            name = demoName;
+        }
+
+        byte[] encoded = Netstorm.Core.Original.ExtendedText.EncodeDisplayText(name);
+        var bytes = new byte[encoded.Length + 1];
+        Array.Copy(encoded, 0, bytes, 0, encoded.Length);
+        session.FillHandleName(bytes);
+        session.WriteBattleName();
+    }
+
     /// <summary>미션 대본으로 세션·월드를 조립해 소유한다. 개발용 직접 진입과 메뉴 원문 부모가 공유하는 본체다.</summary>
     /// <param name="script">적재할 미션 대본. 개발용은 직접 생성하고 메뉴 경로는 Guide 소유를 빌린다.</param>
     /// <param name="handle">미션 1번의 핸들.</param>
@@ -808,15 +833,14 @@ public sealed partial class ClientHostGame : Game
             session.MarkReady(1u);
             var readyPackets = new List<byte[]>();
             session.SendReady(0u, new PlayerReadyHooks { IsBoss = true, Broadcast = readyPackets.Add, Assertion = _ => { } });
-            // 전투 소유자 기록에 번역된 현재 이름을 덮어쓴다. 편집 선택과 같은 언어표·대체 규칙을 쓴다.
+            // 월드 적재의 번역 장치가 쓰는 같은 언어표와 You 바이트다.
             string language = _startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
             byte[]? languageBytes = _startup.Files.TryReadAllBytes("d/xlat." + language);
             var table = languageBytes is null ? null : Netstorm.Assets.XlatTable.FromFileBytes(languageBytes);
             byte[] encoded = Netstorm.Core.Original.ExtendedText.EncodeDisplayText(table?.Translate("You") ?? "You");
             var translated = new byte[encoded.Length + 1];
             Array.Copy(encoded, 0, translated, 0, encoded.Length);
-            session.FillHandleName(translated);
-            session.WriteBattleName();
+            WriteMissionBattleName(session, script);
             // 월드 적재를 세션 공유 저장소로 실행한다. 번역·설정·지형 생성·화신 생성은 실제로 연결하고 객체·장부·카메라 실제 효과는 월드 조립 단위에서 잇는다.
             IReadOnlyList<RiftTypeDefinition> worldDefinitions = assets.Definitions;
             // 지형 Pop 공간 등록 장치. SHP 실측 크기로 해시 단계를 정한다(cpppj SquidRenderer::Shapes, 0.466).
