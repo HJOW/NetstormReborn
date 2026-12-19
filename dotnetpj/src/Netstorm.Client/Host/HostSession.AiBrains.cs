@@ -308,7 +308,8 @@ public sealed partial class HostSession
     public Action<uint, uint> BuildAiTempleDestroy()
     {
         SquidProcessHost processes = PlayerProcesses ?? throw new InvalidOperationException("AI 신전 제거 프로세스 미연결");
-        Action<int, uint> destroy = BuildSessionDestroy("AI 신전", processes);
+        // 전체 삭제 분배가 없는 부분 세션(집중 검사 장면)만 일반 삭제를 쓴다.
+        Action<int, uint> partial = BuildSessionDestroy("AI 신전", processes);
         return (temple, flags) =>
         {
             if (temple > 65535 || temple >= (uint)Pool.Capacity)
@@ -316,7 +317,10 @@ public sealed partial class HostSession
                 throw new ArgumentOutOfRangeException(nameof(temple), "AI 신전 제거의 실제 SID 범위 오류");
             }
 
-            destroy(unchecked((int)temple), flags);
+            // 신전은 전용 PreDestroy가 플레이어 신전 기록과 섬 소유를 푼다. 일반 삭제를 쓰면 없는 신전 때문에 적 섬이
+            // 그 소유로 남는다. cpppj처럼 월드 삭제 전체를 쓴다. 2026-12-20 2.329
+            if (_stateDeletion is null) partial(unchecked((int)temple), flags);
+            else DestroyWorldObject(unchecked((int)temple), flags);
         };
     }
 

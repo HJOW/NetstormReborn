@@ -259,6 +259,8 @@
 
 **2026-12-20 [2.328](docs/dotnet-canon-2328-20261220.md) 미션 [Init]·ViewSpot 복원.** runforit이 적 섬을 비추며 시작하던 결함을 고쳤다. 34경로 대표 10경로 화면 대조(DN-V2 일부)는 애니메이션·직접 진입 차이 외에 이 결함 하나였다. 남음: 나머지 24경로와 메뉴 경로 기준 대조.
 
+**2026-12-20 [2.329](docs/dotnet-canon-2329-20261220.md) aiNoTemple 섬 소유 해제.** tutorial3·4의 적 섬 색·객체 소유자가 cpppj와 일치한다. 34경로 상태를 새로 수집해 다른 경로의 회귀가 없음을 확인했다(남은 소유자 차이는 2~58개, 기존). 남음: 화면 대조 12경로, 남은 상태 차이(R4-8).
+
 ### 0.2 최초 실행 상태 — 2.050 실제 Game 확인 완료(미션 결과·전체화면 재실행은 R6/R7)
 
 원본 관찰과 cpppj 1314 구현이 완료됐다. DN은 2.050에서 빈 사용자 루트·무옵션 데이터 사본으로 아래 네 항목을 실제 Game으로 확인했다. DN은 1.054(SL-5)부터 `NativeMainMenuState`가 `WelcomeGiven`으로 Welcome/Tips를 나누고, 1.246에서 실제 State3 Tick이 Welcome/Tips 대화창을 실제 HTML로 여는 것을 확인했으며(격리 사용자 루트), 1.250부터 기본 실행이 타이틀→메인 메뉴로 부팅한다. [원본 관찰](docs/exe/original-first-run-20261116.md) · [cpppj 1314](docs/exe/cpp-first-run-1314-20261116.md) · [1.246](docs/dotnet-canon-1246-20261129.md) · [2.050](docs/dotnet-canon-2050-20261213.md)
