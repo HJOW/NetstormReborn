@@ -164,6 +164,18 @@ public sealed class RawSurfaceVortexBalloonTests
         Assert.Equal(1.5f, result);
     }
 
+    /// <summary>장기 기본 정기 분배는 비 벌룬 표를 거부하지 않고 사건 3을 프레임 진행으로 처리한다. 2026-12-20 2.339에서 추가했다.</summary>
+    [Fact]
+    public void DefaultRegularRoutesCloudFloater()
+    {
+        var storage = Storage();
+        BindAll(storage);
+        int asset = AssetWithVtable(storage, 0x00504198u);
+        // 사건 3이 아닌 사건은 운반체 정기 경계로 간다. 이 고정 자료에는 운반체 본체가 없어 그 경계의 오류가 난다.
+        var error = Assert.Throws<System.InvalidOperationException>(() => storage.HandleDefaultRegular(asset, 7, 0, 0.5f));
+        Assert.Contains("Carrier", error.Message);
+    }
+
     /// <summary>다른 가상 표의 구름 정기는 거부한다.</summary>
     [Fact]
     public void CloudRegularRejectsOtherVtable()

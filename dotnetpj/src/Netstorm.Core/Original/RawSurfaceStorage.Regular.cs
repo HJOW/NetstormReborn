@@ -27,6 +27,12 @@ public sealed partial class RawSurfaceStorage
         if (table == RawNuggetRegular.NuggetVtable) return ResourceNuggetRegular().Handle(sid, @event, count, payload);
         if (table == 0x509758) return ImpactRegular(sid, @event, count, payload);
         if (table == 0x50b570) return DiscRegular(sid, @event, count, payload);
+        // 비 벌룬(타입 146)의 표다. 사건 3은 프레임만 진행하고 나머지는 운반체 정기다(cpp BalloonRegular). (2026-12-20 2.339)
+        if (table == 0x504198)
+            return BalloonBody().CloudRegular(sid, @event, count, payload,
+                (parent, delta, flags) => new RawFrameAdvance(Pool, Frames, FrameExecutor()).Advance(parent, delta, flags),
+                (parent, code, times, value) => (_resourceDevices.CarrierRegular
+                    ?? throw new InvalidOperationException("장기 Carrier의 실제 정기 몸체 미연결"))(parent, code, times, value));
         if (table == 0x50cc08) return RawSpriteRegular.Run(Pool, Frames, FrameExecutor(), sid, payload);
         if (table == 0x50ee08) return PlayerRegular(sid, @event, count, payload);
         if (table == 0x50da88) return RawGeyserRegular.Run(Pool, Types, sid, @event, count, payload, new()

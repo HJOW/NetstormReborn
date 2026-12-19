@@ -32,7 +32,8 @@ public sealed partial class HostSession
                 // 마나 볼트는 cpppj 세션 분배의 manaRegular 갈래다. 빠지면 볼트가 사라지지 않고 쌓인다. (2026-12-20 2.337)
                 uint vtable = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
                 // 윈드 플라이어(0x50a050)와 아이스 타워(0x50e888)도 cpppj 세션 분배에 있는 장기 본체다. (2026-12-20 2.337)
-                if (vtable == 0x50e668 || (vtable is 0x509810 or RawNuggetRegular.NuggetVtable or 0x50a050 or 0x50e888 && storage.UsesNativeTransmissionDevices()))
+                // 비 벌룬(0x504198)도 같은 장기 본체다. (2026-12-20 2.339)
+                if (vtable == 0x50e668 || (vtable is 0x509810 or RawNuggetRegular.NuggetVtable or 0x50a050 or 0x50e888 or 0x504198 && storage.UsesNativeTransmissionDevices()))
                     return storage.HandleDefaultRegular(sid, ev, count, payload);
                 // 애시드 장벽(0x50e738)은 현재 세션의 포획 패킷 본체를 함께 쓴다. (2026-12-20 2.338)
                 if (vtable == RawAcidFence.FenceVtable && _worldAcidZap is { } zap && storage.UsesNativeTransmissionDevices())
