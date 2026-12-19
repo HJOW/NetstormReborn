@@ -106,13 +106,21 @@ public static class BridgeSurfaceRules
         {
             a = BridgeDirections.FirstLetter;
         }
-        if (!BridgeDirections.IsLetter(a) || !BridgeDirections.IsLetter(b))
+        // 원본은 표 범위 밖을 읽는다. 새 코드는 그 읽기를 흉내 내지 않고 입력 오류로 알린다
+        if (!BridgeDirections.IsLetter(a))
         {
-            // 원본은 표 범위 밖을 읽는다. 새 코드는 그 읽기를 흉내 내지 않고 입력 오류로 알린다
-            throw new ArgumentOutOfRangeException(nameof(first), $"{a}/{b}", "연결 글자는 'A'~'P' 여야 합니다");
+            throw new ArgumentOutOfRangeException(nameof(first), a.ToString(), "연결 글자는 'A'~'P' 여야 합니다");
         }
-        return (BridgeDirections.ToLinks(a) & DirectionBits[direction]) != 0
-            && (BridgeDirections.ToLinks(b) & DirectionBits[(direction + 4) % DirectionCount]) != 0;
+        // 원문 00441e40은 첫 마스크가 0이면 두 번째 방향표를 읽지 않는다. 치환 타입에 없는 프레임의 빈 글자는 이때 해석하지 않는다(2.294).
+        if ((BridgeDirections.ToLinks(a) & DirectionBits[direction]) == 0)
+        {
+            return false;
+        }
+        if (!BridgeDirections.IsLetter(b))
+        {
+            throw new ArgumentOutOfRangeException(nameof(second), b.ToString(), "연결 글자는 'A'~'P' 여야 합니다");
+        }
+        return (BridgeDirections.ToLinks(b) & DirectionBits[(direction + 4) % DirectionCount]) != 0;
     }
 
     /// <summary>

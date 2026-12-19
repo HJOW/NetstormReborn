@@ -235,6 +235,15 @@ public sealed class X86SurfaceTests
         Assert.ThrowsAny<ArgumentException>(() => BridgeSurfaceRules.Connects(new FrameCode('Q', 'P', 1, FrameCodeFlags.None),
             TypeFlagBits.Bridge, plain, TypeFlagBits.Bridge, 0));
         Assert.ThrowsAny<ArgumentException>(() => BridgeSurfaceRules.Connects(plain, TypeFlagBits.Bridge, plain, TypeFlagBits.Bridge, 8));
+        // 첫 글자가 그 방향으로 닫혀 있으면 원문처럼 두 번째 글자를 읽지 않는다. 열려 있을 때만 빈 글자를 거부한다. (2.294)
+        var missing = new FrameCode('\0', '\0', 1, FrameCodeFlags.None);
+        static FrameCode Both(char letter) => new(letter, letter, 1, FrameCodeFlags.None);
+        // 방향 0(북)에서 어떤 상대 글자와도 이어지지 않는 첫 글자와, 이어지는 상대가 있는 첫 글자를 고른다.
+        bool Opens(char letter) => Enumerable.Range('A', 16).Any(second => BridgeSurfaceRules.Connects(Both(letter), TypeFlagBits.Bridge, Both((char)second), TypeFlagBits.Bridge, 0));
+        char closed = Enumerable.Range('A', 16).Select(value => (char)value).First(letter => !Opens(letter));
+        char open = Enumerable.Range('A', 16).Select(value => (char)value).First(Opens);
+        Assert.False(BridgeSurfaceRules.Connects(Both(closed), TypeFlagBits.Bridge, missing, TypeFlagBits.Bridge, 0));
+        Assert.ThrowsAny<ArgumentException>(() => BridgeSurfaceRules.Connects(Both(open), TypeFlagBits.Bridge, missing, TypeFlagBits.Bridge, 0));
         ushort[] surface = new ushort[SurfaceFinder.WorldCells * SurfaceFinder.WorldCells];
         Assert.ThrowsAny<ArgumentException>(() => BridgeSurfaceRules.IsOpen('J', 8, 0, 0, surface, []));
         Assert.ThrowsAny<ArgumentException>(() => BridgeSurfaceRules.IsOpen('J', 0, 0, 0, [], []));

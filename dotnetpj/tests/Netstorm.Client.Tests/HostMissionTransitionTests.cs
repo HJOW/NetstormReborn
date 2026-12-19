@@ -933,15 +933,18 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(0u, session.EnergySupply.Evaluate(x, y, consumer, owner, out _));
     }
 
-    /// <summary>비행 유닛이 죽어 홈 비행장에 통지하는 장시간 전투가 종료되지 않는다.</summary>
-    /// <remarks>2026-12-19 2.293에서 비행장 홈 통지 장치 미연결로 bc1menu76이 62초에 종료되던 결함을 고정하려고 추가했다.</remarks>
-    [Fact]
-    public void LiveAviaryBattleSurvivesFlyerHomeNotice()
+    /// <summary>AI만 움직이는 장시간 전투가 미연결 장치로 종료되지 않는다.</summary>
+    /// <remarks>2026-12-19에 추가했다. bc1menu76은 비행장 홈 통지 미연결(2.293), totherescue는 섬 낙하의 다리 연결 판정과
+    /// 피해 자원 정기 미연결(2.294)로 종료되던 결함을 고정한다.</remarks>
+    [Theory]
+    [InlineData("bc1menu76", 3000)]
+    [InlineData("totherescue", 12000)]
+    public void LiveBattleSurvives(string mission, int frames)
     {
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene();
-        HostSession session = RunLiveMission(scene, "bc1menu76", 3000, (_, _) => { });
-        Assert.True(session.ProcessTime.Value > 100);
+        HostSession session = RunLiveMission(scene, mission, frames, (_, _) => { });
+        Assert.True(session.ProcessTime.Value > (frames - 1) * 0.05 - 1);
     }
 
     /// <summary>메뉴 경로 미션의 GetTechnology 명령이 로컬 플레이어의 기술 내용물을 더한다.</summary>

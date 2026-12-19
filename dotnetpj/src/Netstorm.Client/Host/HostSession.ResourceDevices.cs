@@ -25,8 +25,9 @@ public sealed partial class HostSession
     /// <param name="payload">실수 인자다.</param>
     public float HandleDamageableResourceRegular(int sid, uint @event, uint count, float payload)
     {
-        // 장기 피해·지면 부모는 R6 피해 결선에서 잇는다. 미설치를 성공으로 꾸미지 않는다.
-        throw new InvalidOperationException("호스트 피해 자원 정기의 실제 큰 세계 종단 미연결(R6)");
+        // 사건 판정 뒤 이미 고른 지면/HP 종단을 같은 세션 자산 정기 본체로 실행한다.
+        // 근거: cpppj RawCampaignSession.cpp 4708행의 Regular().DamageRegular(sid, count, true). 2026-12-19 2.294에서 이었다.
+        return (_daisAssetRegular ?? throw new InvalidOperationException("피해 자원 정기의 자산 정기 본체 미연결")).DamageRegular(sid, count, native: true);
     }
 
     /// <summary>현재 Form 관문을 통과한 건설 재시도만 같은 부모에 전달한다. 0.901에서 추가됐다.</summary>
@@ -34,8 +35,8 @@ public sealed partial class HostSession
     public void StartResourceConstruction(int sid)
     {
         // 실제 현재 Form 조회 뒤 선택한 건설 Start(parent, 0)만 같은 현재 상태로 실행한다.
-        // 근거: cpppj RawCampaignSession.cpp 4691행. 건설 본체는 R6에서 잇는다.
-        throw new InvalidOperationException("호스트 자원 건설 시작의 실제 건설 본체 미연결(R6)");
+        // 근거: cpppj RawCampaignSession.cpp 4691행. 2026-12-19 2.294에서 자산 정기의 건설 시작과 같은 본체에 이었다.
+        WorldConstructionProgress.Start(sid, 0.0f);
     }
 
     /// <summary>선택된 실제 가상 삭제의 수락/거부를 그대로 반환한다. 0.901에서 추가됐다.</summary>
