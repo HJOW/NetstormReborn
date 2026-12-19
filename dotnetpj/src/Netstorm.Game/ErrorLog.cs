@@ -283,21 +283,21 @@ public static class ErrorLog
     /// <summary>예외 한 개와 내부 예외를 문자열로 푼다. 깊이는 무한 중첩을 막는 한계다.</summary>
     /// <param name="error">풀 예외다.</param><param name="depth">현재 깊이다.</param>
     /// <returns>설명 문자열이다.</returns>
-    private static string DescribeException(Exception error, int depth = 0)
+    private static string DescribeException(Exception error, bool stack, int depth = 0)
     {
         if (depth > 8)
         {
             return "(중첩 예외가 너무 깊어 생략)";
         }
         string text = (error.GetType().FullName ?? error.GetType().Name) + ": " + error.Message;
-        // 진단 재현에서 호출 사슬이 필요할 때만 환경 변수로 스택을 덧붙인다. 기본 로그 형식은 유지한다.
-        if (Environment.GetEnvironmentVariable("NETSTORM_LOG_STACK") == "1" && !string.IsNullOrEmpty(error.StackTrace))
+        // 일반 오류는 환경 변수가 있을 때만 스택을 덧붙여 기존 로그 형식을 유지한다.
+        if ((stack || Environment.GetEnvironmentVariable("NETSTORM_LOG_STACK") == "1") && !string.IsNullOrEmpty(error.StackTrace))
         {
             text += "\n" + error.StackTrace;
         }
         if (error.InnerException is not null)
         {
-            text += "\n  원인: " + DescribeException(error.InnerException, depth + 1);
+            text += "\n  원인: " + DescribeException(error.InnerException, stack, depth + 1);
         }
         return text;
     }
@@ -352,7 +352,8 @@ public static class ErrorLog
     public static void RecordException(string where, Exception? error, LogLevel level = LogLevel.Error)
     {
         ArgumentNullException.ThrowIfNull(where);
-        RecordLine(level, "exception", where + ": " + (error is null ? "(예외 없음)" : DescribeException(error)));
+        // 치명 종료는 원인 추적에 호출 사슬이 필요해 항상 스택을 붙인다(7차 요구). 2026-12-19 2.324
+        RecordLine(level, "exception", where + ": " + (error is null ? "(예외 없음)" : DescribeException(error, level == LogLevel.Fatal)));
     }
 
     /// <summary>원문 assertion의 표현식·파일·줄을 경고로 기록한다. 환경 변수 NETSTORM_ASSERT_WINDOW=1이면 확인 창도 띄운다.</summary>
@@ -432,7 +433,7 @@ public static class ErrorLog
                 return;
             }
             object? data = arguments.ExceptionObject;
-            RecordFatal("unhandled", data is Exception error ? DescribeException(error) : "알 수 없는 형식의 종료 원인");
+            RecordFatal("unhandled", data is Exception error ? DescribeException(error, true) : "알 수 없는 형식의 종료 원인");
         };
     }
 
