@@ -591,13 +591,20 @@ public sealed partial class ClientHostGame : Game
         // 메뉴/미션모두같은Client Frame번호/게임시각을기록한다. world1의ProcessTime도같은Frame주소를빌린다.
         // 근거: cpppj SessionStateDump.cpp의 DumpSessionState(world 0 부분). (2026-11-10 L2·L3 장치에서 추가했다)
         _sessionDump = new HostSessionDump(_kernel, _gameRandom, _crtRandom, () => _clientClock.Frame.Value.Number, () => BitConverter.DoubleToUInt64Bits(_clientClock.Frame.Value.Game));
-        // --mission 진입이면 세션 데이터를 조립해 world 1 덤프에 연결한다. 월드 본체 조립은 다음 단위다.
-        // (2026-11-12 0.398에서 미션 시작 흐름으로 추가했다)
-        if (!string.IsNullOrEmpty(_options.Mission) && _startup is not null)
-            _sessionDump.BindSession(StartMission(_options.Mission, _options.Handle ?? "Player", _options.Demo ? 1u : null));
         _driver.BindSessionDump(_sessionDump.Write);
         // 자동 검증의 script-command는 cpppj ui-script처럼 원문 미션 제어 명령을 같은 입력 큐에 예약한다. 2.284에서 추가했다.
         _driver.BindScriptCommand(QueueNativeScriptStep);
+        // --mission은 cpppj의 StartMission처럼 메뉴의 MissionBegin(데모는 StartDemo)과 같은 제품 경로로 시작한다.
+        // 안내(Guide)·브리핑·수송·로그인·AI 실행 허용이 메뉴 진입과 같아지며, 세션 덤프는 미션 월드 적재가 연결한다.
+        // 2026-12-20 2.335에서 직접 세션 조립(StartMission)을 대신했다.
+        if (!string.IsNullOrEmpty(_options.Mission) && _startup is not null)
+        {
+            if (!_options.Demo) QueueNativeScriptStep("MissionBegin," + _options.Mission);
+            // StartDemo는 제어 명령 표 밖의 Demo 목록 명령이라 같은 입력 큐에 그 번호로 예약한다.
+            else ScriptCommand.QueueScriptCommand("StartDemo," + _options.Mission, _driver.Input,
+                (_menuInput ?? throw new InvalidOperationException("데모 진입의 메뉴 입력 미연결")).ScriptStrings,
+                new() { Lookup = _ => StartDemoCommand, Unknown = _ => { } });
+        }
         _gumpDrawing.Draw();
         _menuDirty = false;
         // 원문 Uber 생성자는 이미 예약된42를 보존하며 그 밖의 기본 시작만3으로 예약한다.

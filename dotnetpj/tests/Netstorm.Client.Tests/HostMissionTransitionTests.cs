@@ -1644,6 +1644,9 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(first);
         Assert.Equal(2, AdditionalPairs());
         // 같은 미션을 다시 시작하면 Begin이 이전 Guide를 반납하고 새로 만든다. 단계 0·1이 돌면 전환이 예약된다.
+        // 첫 월드의 AI가 입력 큐에 넣은 요청을 비운다. 남겨 두면 아래 Pop이 MissionBegin 대신 그 사건을 꺼낸다.
+        // 서버 권한으로 월드를 조립해 AI가 실제로 동작하게 된 2026-12-20 2.335에서 추가했다.
+        for (int drained = 0; drained < 40 && scene.Input.Pop(false).Code != 0; drained++) { }
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         scene.Frame();

@@ -140,12 +140,13 @@ def compare(cpp_path, dn_path):
 
 
 def entry_script(engine, mission, demo):
-    """엔진·데모 여부에 따른 ui-script 진입부를 만든다. cpp 데모만 StartDemo 명령을 쓰고 DN은 --mission으로 곧장 진입한다."""
+    """엔진·데모 여부에 따른 ui-script 진입부를 만든다. cpp 데모만 StartDemo 명령을 쓰고 DN 데모는 --demo로 진입한다.
+    두 판본의 미션 직접 진입은 메뉴와 같은 경로라 브리핑이 뜨므로 같은 프레임에 닫는다(2026-12-20 2.335)."""
     if engine == "cpp" and demo:
         return f"5\tscript-command\tStartDemo,{mission}\n"
-    if engine == "cpp":
-        return "5\tclick-if\tPlay Mission\n30\tclick-if\tPlay Mission\n60\tclick-if\tPlay Mission\n"
-    return ""
+    if demo:
+        return ""
+    return "5\tclick-if\tPlay Mission\n30\tclick-if\tPlay Mission\n60\tclick-if\tPlay Mission\n"
 
 
 def entry_args(engine, mission, demo):

@@ -63,7 +63,19 @@ public sealed partial class ClientHostGame
         if (_missionSession is not null || _missionRuntime is not null)
             throw new InvalidOperationException("미션 State cleanup 뒤 이전 World 대여가 남아 있음");
         MissionScript script = owner.Mission;
-        HostSession session = BuildMissionSession(script, _options.Handle ?? "Player");
+        // 단일 미션은 로컬 서버다. 상태 전환 정리가 권한을 끈 채 월드를 조립하면 서버에서만 만드는 총·화염 프로세스와
+        // 종속 폼, aiNoTemple 신전 제거가 빠져 적 대포가 쏘지 않는다. 원본은 접속 준비 뒤 서버로 객체를 올리므로
+        // 조립하는 동안에만 권한을 세우고 되돌린다. 이후 값은 수송 바인딩이 정한다. (2026-12-20 2.335)
+        bool previousServer = _gameplay.Authority.Server, previousBoss = _gameplay.Authority.Boss;
+        HostSession session;
+        _gameplay.Authority.Server = true;
+        _gameplay.Authority.Boss = true;
+        try { session = BuildMissionSession(script, _options.Handle ?? "Player"); }
+        finally
+        {
+            _gameplay.Authority.Server = previousServer;
+            _gameplay.Authority.Boss = previousBoss;
+        }
         _sessionDump?.BindSession(session);
         // 원문 `UberGump.cpp:1230`처럼 10.78 미션 월드 적재가 세션 수송을 묶되 접속을 앞당기지 않는다.
         // `InternalMission` 역할의 실제 내부 수송을 같은 Runtime 수명으로 대여하며 생성/바인딩으로 접속하지 않는다.
