@@ -149,7 +149,7 @@ public sealed partial class HostSession
             Priest = new()
             {
                 Destroy = destroy,
-                NeutralReturn = _ => throw Missing("중립 귀환"),
+                NeutralReturn = sid => RunWorldPriestPanic(sid),
             },
             Path = new()
             {

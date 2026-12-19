@@ -30,7 +30,7 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Throws<ArgumentException>(() => fresh.Session.InstallNativePriestPrayerDevices(new List<RiftTypeDefinition>(), freshOwner));
     }
 
-    /// <summary>기도 명령의 panic 분기는 R6 명시 실패로 남고 그 밖의 코드는 실제 운반 부모로 간다. 2026-12-02 H-1f1b21e에서 추가됐다.</summary>
+    /// <summary>기도 명령의 panic 분기는 실제 대피 본체로 가고 그 밖의 코드는 실제 운반 부모로 간다. 2026-12-02 H-1f1b21e에서 추가됐다.</summary>
     [Fact, SupportedOSPlatform("windows")]
     public void NativePriestPrayerCommandKeepsPanicBoundaryAndRealParent()
     {
@@ -42,8 +42,9 @@ public sealed partial class HostPriestWorldLiveTests
         session.InstallNativePriestPrayerDevices(definitions, owner);
         int parent = session.Pool.Allocate(Netstorm.Core.Simulation.SidAllocation.Client);
         BinaryPrimitives.WriteUInt32LittleEndian(session.Pool.AllocatedBytes(parent)[10..], 158);
-        var panic = Assert.Throws<InvalidOperationException>(() => session.CommandWorldPriestPrayer(parent, 0x03000103, 0));
-        Assert.Contains("R6", panic.Message);
+        // 2.303에서 대피 본체를 이어, 시험용 부모에서는 미연결이 아니라 실제 경로 관문에서 거부된다.
+        var panic = Assert.ThrowsAny<Exception>(() => session.CommandWorldPriestPrayer(parent, 0x03000103, 0));
+        Assert.DoesNotContain("R6", panic.Message);
         Assert.DoesNotContain("실제 하위 미연결", panic.Message);
         // 실제 운반 부모가 없으면 일반 경로로 대신하지 않고 명시 거부한다.
         var missing = Assert.Throws<InvalidOperationException>(() => session.CommandWorldPriestPrayer(parent, 0x03000001, 0));

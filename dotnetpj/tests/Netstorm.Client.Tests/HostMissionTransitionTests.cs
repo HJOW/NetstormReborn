@@ -1149,6 +1149,70 @@ public sealed class HostMissionTransitionTests
         Assert.True((session.Pool.Slot(building)[11] & 3) != 0 || session.Pool.Slot(building)[10] != type, $"{name} 회수 뒤에도 남음");
     }
 
+    /// <summary>사제 대피가 게임을 종료하지 않고 사제를 지면의 다른 위치로 걷게 한다.</summary>
+    /// <remarks>2026-12-19 2.303에서 추가했다. 대피의 세 호출 경로가 모두 미연결 예외였던 것을 고정한다.</remarks>
+    [Fact]
+    public void PriestPanicMovesPriestOnLand()
+    {
+        using var scene = new TransitionScene();
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        int priest = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+                && types[session.Pool.Slot(sid)[10]].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+        float Coordinate(int offset) => BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[offset..]);
+        float x = Coordinate(14), y = Coordinate(18);
+        // 대피 위치는 난수라 경로가 없는 곳이 뽑힐 수 있으므로 움직일 때까지 다시 대피시키며 진행한다.
+        for (int frame = 0; frame < 600 && Coordinate(14) == x && Coordinate(18) == y; frame++)
+        {
+            if (frame % 60 == 0) session.RunWorldPriestPanic(priest);
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        Assert.True(Coordinate(14) != x || Coordinate(18) != y, "사제가 움직이지 않음");
+    }
+
+    /// <summary>지면을 잃은 운반체는 게임을 종료하지 않고 아래로 떨어진 뒤 사라진다.</summary>
+    /// <remarks>2026-12-19 2.304에서 추가했다. 낙하 본체가 없어 서 있던 다리가 무너지면 종료되던 것을 고정한다.</remarks>
+    [Fact]
+    public void CarrierFallsAndDisappears()
+    {
+        using var scene = new TransitionScene();
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        // 시작 지도에는 운반체가 없어 사제 옆 지면에 Sun Walker(골렘)를 같은 공장으로 만든다.
+        var storage = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage;
+        uint walker = (uint)Enumerable.Range(0, storage.Types.Count).First(index => storage.Types[index].Name == "sunWalker");
+        int carrier = storage.FactoryExecutor().Create(walker, 0);
+        storage.SetAssetOwner(carrier, 1);
+        storage.PopAsset(carrier, 96f, 108f, 0);
+        Assert.True(RawCarrierRegular.HandlesVtable(BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(carrier))));
+        byte type = session.Pool.Slot(carrier)[10];
+        Assert.True(session.PriestWorld.FallWalker(carrier));
+        // 0.05초 간격의 낙하 100회가 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 400; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        Assert.True((session.Pool.Slot(carrier)[11] & 3) != 0 || session.Pool.Slot(carrier)[10] != type, "낙하한 운반체가 남음");
+    }
+
     /// <summary>미션 덱에 여러 칸짜리 다리 조각이 채워지고, 덱 항목을 처음 잡아도 커서가 설치돼 종료하지 않는다.</summary>
     /// <remarks>2026-12-19 2.297에서 추가했다. 메뉴 경로 덱이 비던 것(생산 유지 Idle 꺼짐)·모든 조각이 1칸이던 것(빈 패턴 표)·
     /// 덱 항목 클릭이 게임을 종료하던 것(커서 미설치)을 고정한다.</remarks>

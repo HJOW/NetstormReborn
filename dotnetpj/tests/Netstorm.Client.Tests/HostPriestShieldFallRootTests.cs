@@ -83,7 +83,7 @@ public sealed partial class HostPriestWorldLiveTests
         int form = observed.Form();
         // 외부 훅 미연결은 사제 세션 기본값에서 명시 실패하고 R6 외부 몸체로 조용히 넘어가지 않는다.
         var failure = Assert.Throws<InvalidOperationException>(() => session.PriestWorld.FallWalker(form));
-        Assert.Contains("다른 Walker 낙하", failure.Message);
+        Assert.Contains("운반체가 아닌 walker 낙하 미복원", failure.Message);
         Assert.Equal(0, calls);
         session.ReleasePlayerProcesses();
     }

@@ -97,7 +97,7 @@ public sealed partial class HostSession
         // cpppj 실제 조립의 reserveRegular []{return true;}와 같으며 AddRegular가 실제 객체를 할당한다.
         live.ReserveRegular ??= static () => true;
         live.FallSound ??= (_, _, _) => throw PriestMissing("낙하 위치 소리");
-        live.OtherWalkerFall ??= _ => throw PriestMissing("다른 Walker 낙하");
+        live.OtherWalkerFall ??= FallOtherWalker;
         live.Shield.ReserveSound ??= () => throw PriestMissing("보호막 소리 예약");
         live.Shield.LoadSound ??= _ => throw PriestMissing("보호막 소리 조회");
         live.Shield.AttachSound ??= (_, _, _, _) => throw PriestMissing("보호막 Sound47 부착");
@@ -109,7 +109,7 @@ public sealed partial class HostSession
         live.Regen.SpReads = RawPriestRegen.BindPriestRegenSpStore(Sp);
         // 효과 사본은 현재 세션 owner를 지연 조회하므로 사제 구성 뒤에 연소를 붙여도 같은 몸체를 사용한다.
         live.Regen.Damageable ??= sid => WorldDamageableBurning.Refresh(sid);
-        live.Regen.NeutralAction ??= _ => throw PriestMissing("중립 사제 대피");
+        live.Regen.NeutralAction ??= sid => RunWorldPriestPanic(sid);
         live.Regen.Measurement ??= () => throw PriestMissing("회복 추적 측정");
 
         if (_surfaceStorage is { } nativeStorage && nativeStorage.UsesNativeTransmissionDevices())

@@ -93,7 +93,7 @@ public sealed partial class HostSession
             Discard = sid => { RequirePriestPrayerWorld(); int form = PriestWorld.Carrier.FindContained(sid, 1, 0, 0); if (form == 0) return; uint kind = BinaryPrimitives.ReadUInt16LittleEndian(Pool.Slot(form)[18..]); DestroyWorldObject(form, 0); if (kind != 168) owner.ReplenishNuggets(); },
             Create = (sid, kind, argument, flags, attachFlags, quality) => { RequirePriestPrayerWorld(); _ = content.Create(sid, kind, argument, flags, attachFlags, quality); },
             SetFrame = (sid, frame, flags) => { RequirePriestPrayerWorld(); FixedPacketNeed(_liveFrame).Set(sid, frame, flags); },
-            Panic = _ => throw new InvalidOperationException("사제 기도 panic 이동 미연결(R6)"),
+            Panic = sid => RunWorldPriestPanic(sid),
             Parent = (sid, code, parameter) => { RequirePriestPrayerWorld(); return CommandWorldCarrierDrop(sid, code, unchecked((int)parameter)); },
         });
         // 605기도 진행은 같은 실제 본체의 Tick으로 잇고 반납 뒤에는 명시 실패로 돌아간다.

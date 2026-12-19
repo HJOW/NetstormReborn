@@ -3248,3 +3248,8 @@ cpppj/src/client/RawCampaignCursorDisplay.h	Netstorm.Client/Host/HostSession.Cur
 cpppj/src/client/RawCampaignCursorDisplay.h	Netstorm.Game/ClientHostGame.CursorPreview.cs	b601503d0edaceed695568b843ef20b828463968	port
 cpppj/src/client/CursorPreviewSource.h	Netstorm.Client/Display/CursorPreviewRender.cs	c135438558c4055186ab254ea5ad37264e839b67	port
 cpppj/src/o/RawFactoryInput.cpp	Netstorm.Core/Original/RawFactoryInput.cs	7c51717d891821fde48ff241b7d206f533423004	port
+cpppj/src/client/RawCampaignPanic.inc	Netstorm.Client/Host/HostSession.PriestPanic.cs	ab3ef43d3685245aeaad8ecf53d55de4a1b92a97	port
+cpppj/src/o/RawCarrierTask.cpp	Netstorm.Core/Original/RawCarrierFall.cs	c3b0a4d55c6b8130d11632073765059177775268	port
+cpppj/src/o/RawCarrierFallStart.cpp	Netstorm.Core/Original/RawCarrierFall.cs	c3b0a4d55c6b8130d11632073765059177775268	port
+cpppj/src/o/RawCarrierFalling.cpp	Netstorm.Core/Original/RawCarrierFall.cs	d3767242feff49f4e7c9a1814168d8f6a6725b18	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierFall.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	port

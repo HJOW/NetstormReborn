@@ -78,6 +78,8 @@ public sealed partial class HostSession
         _carrierResourceRegular ??= new RawCarrierRegular(Pool, storage.Types, () => Gameplay.Authority.Boss, new CarrierRegularHooks
         {
             Find = (parent, mask, kind, index) => storage.CarrierPre().FindContained(parent, mask, kind, index),
+            // 낙하 정기(0x5105)는 같은 월드의 낙하 본체가 처리한다. 2026-12-19 2.304에서 이었다.
+            Falling = (parent, count) => WorldCarrierFall.Fall(parent, count),
             DefaultFrame = type => storage.Types[checked((int)type)].DefaultFrame,
             CastTime = type => storage.BombCastTimes()[checked((int)type)],
             Create = (type, flags) => storage.FactoryExecutor().Create(type, (Netstorm.Core.Simulation.SidAllocation)flags),
