@@ -159,7 +159,7 @@ public sealed class HostStartupSceneTests
         var startup = new HostStartupScene(data, options.SettingsText);
         Assert.Equal(0, startup.Configuration.GetInt("tellTips"));
         Assert.Equal(35, startup.Configuration.GetInt("maxFPS"));
-        Assert.Equal(35, options.FramesPerSecond);
+        Assert.Equal(75, options.FramesPerSecond); // 옛 maxFPS는 설정에 남아도 제품 프레임을 바꾸지 않는다.
     }
 
     /// <summary>실제 fortGump·글꼴을 사용해 메인 메뉴 여덟 버튼이 각각 타이틀 화면을 변경한다.</summary>

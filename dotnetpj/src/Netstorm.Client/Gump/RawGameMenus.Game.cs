@@ -104,6 +104,9 @@ public sealed class GameMenuGameHooks
     /// <summary>원본에 없는 Language 하위 메뉴 항목이다. 비어 있으면 하위 메뉴를 만들지 않아 원문 메뉴 구성·조회 순서를 그대로 둔다.</summary>
     /// <remarks>사용법은 Options 작성이 호환 언어 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 compatibilityLanguages다.</remarks>
     public IReadOnlyList<GameMenuLanguage> CompatibilityLanguages { get; set; } = [];
+    /// <summary>원본에 없는 Frame Output 하위 메뉴(기본/향상)다. 비어 있으면 만들지 않아 원문 구성을 그대로 둔다.</summary>
+    /// <remarks>사용법은 Options 작성이 출력 모드 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 compatibilityFrameQualities다. 2026-12-19 2.317에서 추가했다.</remarks>
+    public IReadOnlyList<(string Label, int Quality, bool Checked)> CompatibilityFrameQualities { get; set; } = [];
 }
 
 /// <summary>원본 004cb9c0 Edit 하위 메뉴의 행과 다리 상태 선택을 작성한다.</summary>
@@ -374,6 +377,15 @@ public sealed class RawGameMenuOptions
             foreach (var language in languages)
                 Check(language.Checked ? 1u : 0u, language.Label, 0x542988, GameMenuParameter.Numeric(language.Number));
             label = Text("Language"); child = Need(_hooks.Take)(); Need(_hooks.Submenu)(label, child, 1, 0);
+        }
+        var qualities = _hooks.CompatibilityFrameQualities ?? [];
+        if (qualities.Count != 0)
+        {
+            // 출력 프레임 모드는 Tell로 저장하며 다음 프레임부터 표시에 반영된다.
+            Need(_hooks.Vertical)();
+            foreach (var quality in qualities)
+                Check(quality.Checked ? 1u : 0u, Text(quality.Label), 0x542948, GameMenuParameter.String($"Patch1101.SetFrameQuality({quality.Quality})"));
+            label = Text("Frame Output"); child = Need(_hooks.Take)(); Need(_hooks.Submenu)(label, child, 1, 0);
         }
         Need(_hooks.Separator)();
         Toggle("sound", "Sound On", 0x5c7b14); Toggle("music", "Play Music", 0x5c7b14);

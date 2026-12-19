@@ -3254,3 +3254,7 @@ cpppj/src/o/RawCarrierFallStart.cpp	Netstorm.Core/Original/RawCarrierFall.cs	c3b
 cpppj/src/o/RawCarrierFalling.cpp	Netstorm.Core/Original/RawCarrierFall.cs	d3767242feff49f4e7c9a1814168d8f6a6725b18	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierFall.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	port
 cpppj/src/client/RawButtonControls.cpp	Netstorm.Client/Host/HostMainMenu.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/FrameInterpolation.cpp	Netstorm.Client/Display/FrameInterpolation.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
+cpppj/src/client/FrameInterpolation.h	Netstorm.Client/Display/FrameInterpolation.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
+cpppj/src/client/FrameRateOption.cpp	Netstorm.Client/Display/FrameQualityOption.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
+cpppj/src/client/FrameRateOption.h	Netstorm.Client/Display/FrameQualityOption.cs	8e24aa528391244a4eba3c1117defe19e9757399	port

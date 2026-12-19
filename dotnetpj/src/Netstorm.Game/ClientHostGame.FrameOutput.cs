@@ -1,0 +1,77 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Netstorm.Client.Display;
+
+// 출력 프레임 "향상"의 중간·현재 두 표본 표시다. 근거: cpppj Screen.cpp의 PrepareFrameOutput/PresentFrameOutput.
+namespace Netstorm.Client.Host;
+
+/// <summary>완성된 논리 화면에서 중간 그림을 만들어 원본 한 프레임을 두 번 나눠 보여 주는 실제 Game 부분이다.</summary>
+/// <remarks>
+/// 게임 논리·입력·난수·음향은 다시 실행하지 않고 논리 화면도 바꾸지 않는다. 운영체제 커서는 보간 대상이 아니다.
+/// 2026-12-19 2.317에서 DN-FR용으로 추가했다.
+/// </remarks>
+public sealed partial class ClientHostGame
+{
+    /// <summary>표시 전용 보간 이력이다.</summary>
+    private readonly FrameInterpolation _frameInterpolation = new();
+    /// <summary>중간 그림을 올리는 텍스처다. 화면 크기가 바뀌면 다시 만든다.</summary>
+    private Texture2D? _midpointTexture;
+    /// <summary>지금 적용한 출력 모드가 향상인지다. 바뀌면 이력을 버린다.</summary>
+    private bool _frameOutputEnhanced;
+    /// <summary>지금까지 보여 준 중간·현재 표본 수다. 종료 때 진단 기록에 남긴다.</summary>
+    private long _midpointSamples, _currentSamples;
+
+    /// <summary>현재 설정이 향상 출력인지 읽고, 바뀌었으면 이전 이력을 버린다.</summary>
+    /// <returns>향상 출력이면 참이다.</returns>
+    private bool ApplyFrameQuality()
+    {
+        bool enhanced = _startup is not null && FrameQualityOption.Parse(
+            _startup.Configuration.Configuration.Get(FrameQualityOption.ConfigKey)) == FrameQualityOption.Enhanced;
+        if (enhanced == _frameOutputEnhanced) return enhanced;
+        _frameOutputEnhanced = enhanced;
+        _frameInterpolation.Reset();
+        return enhanced;
+    }
+
+    /// <summary>향상 모드에서 중간 그림을 먼저 내보내고 반 프레임을 기다린다. 현재 그림은 뒤이은 일반 출력이 그린다.</summary>
+    private void PresentNativeMidpoint()
+    {
+        if (!ApplyFrameQuality() || _batch is null || _output is null) return;
+        var started = Stopwatch.StartNew();
+        Netstorm.Client.Display.Screen screen = _driver.Screen;
+        byte[] rgba = ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height));
+        _frameInterpolation.Push(screen.Pixels, screen.Pitch, screen.Width, screen.Height, MemoryMarshal.Cast<byte, uint>(rgba));
+        if (_midpointTexture is null || _midpointTexture.Width != screen.Width || _midpointTexture.Height != screen.Height)
+        {
+            _midpointTexture?.Dispose();
+            _midpointTexture = new Texture2D(GraphicsDevice, screen.Width, screen.Height, false, SurfaceFormat.Color);
+        }
+        _midpointTexture.SetData(_frameInterpolation.Midpoint);
+        DrawNativeOutput(_midpointTexture);
+        GraphicsDevice.Present();
+        _midpointSamples++; _currentSamples++;
+        // 고정 시각 검사에서는 기다리지 않는다. 그 밖에는 중간 그림이 반 프레임 보이게 한다.
+        if (_options.FixedFrameMs != 0) return;
+        TimeSpan half = TargetElapsedTime / 2;
+        // 남은 시간이 크면 양보하고 마지막은 짧게 돈다.
+        while (started.Elapsed < half)
+        {
+            if (half - started.Elapsed > TimeSpan.FromMilliseconds(2)) Thread.Sleep(1);
+            else Thread.SpinWait(64);
+        }
+    }
+
+    /// <summary>보간 텍스처를 반납하고 향상 출력을 쓴 경우 표본 수를 남긴다.</summary>
+    private void ReleaseFrameOutput()
+    {
+        _midpointTexture?.Dispose(); _midpointTexture = null;
+        if (_midpointSamples != 0)
+        {
+            ErrorLog.Note($"향상 출력 표본 중간={_midpointSamples} 현재={_currentSamples}");
+            Console.WriteLine($"향상 출력 표본 중간={_midpointSamples} 현재={_currentSamples}");
+            _midpointSamples = 0;
+        }
+    }
+}

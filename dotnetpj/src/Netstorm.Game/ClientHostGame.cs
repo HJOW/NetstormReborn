@@ -271,6 +271,9 @@ public sealed partial class ClientHostGame : Game
         // 원문SP초기화정상복귀뒤서버파일을읽어잘못된목록의실패prefix도같이보존한다.
         LoadRootServerList();
         _graphics = new GraphicsDeviceManager(this);
+        // cpppj처럼 수직 동기 없이 시계로만 속도를 맞춘다. 켜 두면 내보내기가 30ms를 기다려 1-1이 초당 20장이었다.
+        // 2026-12-19 2.317에서 추가했다.
+        _graphics.SynchronizeWithVerticalRetrace = false;
         Content.RootDirectory = "Content";
         // 고정 시각 모드(L2·L3 결정론 수집)에서는 따라잡기 Update를 끄고 그리기당 한 번씩만 틱한다.
         // 근거: MonoGame 고정 단계는 벽시계가 느리면 Draw당 Update를 여러 번 호출해 미션 시계·난수 소비가 실행 환경에 종속된다.
@@ -278,6 +281,10 @@ public sealed partial class ClientHostGame : Game
         // 2026-11-19 0.631에서 R4-2 미션 틱 결정론용으로 추가했다.
         IsFixedTimeStep = options.FixedFrameMs == 0;
         TargetElapsedTime = TimeSpan.FromSeconds(1.0 / options.FramesPerSecond);
+        // 원본 루프처럼 갱신 한 번에 그리기 한 번만 한다. MonoGame 기본값(0.5초)은 갱신이 한 프레임 시간보다 길 때
+        // 갱신을 몰아서 실행해 화면이 초당 두 번쯤만 바뀌었다. 게임 시각은 벽시계를 쓰므로 느린 PC에서도 흐름은 같다.
+        // 2026-12-19 2.317에서 추가했다.
+        MaxElapsedTime = TargetElapsedTime;
         IsMouseVisible = true;
         // 글자 입력은 WM_CHAR처럼 아래 코드에 그대로 넣는다
         Window.TextInput += (_, arguments) => _driver.Input.Push(HostInputMapper.CharCode(arguments.Character), 0, 0);
@@ -342,6 +349,7 @@ public sealed partial class ClientHostGame : Game
             _monitorOptions?.Dispose();
             _nativeLanguageOptions?.Dispose();
             _driver.Screen.Output = null;
+            ReleaseFrameOutput();
             _output?.Dispose(); _output = null;
             _batch?.Dispose(); _batch = null;
         }
@@ -1272,6 +1280,7 @@ public sealed partial class ClientHostGame : Game
     /// <param name="gameTime">경과 시각.</param>
     protected override void Draw(GameTime gameTime)
     {
+        PresentNativeMidpoint();
         DrawNativeOutput();
         _driver.EndFrame();
         if (_driver.ShouldExit(_options.Frames))
@@ -1283,7 +1292,7 @@ public sealed partial class ClientHostGame : Game
     }
 
     /// <summary>같은 현재 텍스처를 실제 backbuffer에 그린다. 타이틀 동기 출력도 번호/스크립트 관측 없이 이 본체를 공유한다.</summary>
-    private void DrawNativeOutput()
+    private void DrawNativeOutput(Texture2D? source = null)
     {
         GraphicsDevice.Clear(Color.Black);
         if (_batch is not null && _output is not null)
@@ -1294,7 +1303,7 @@ public sealed partial class ClientHostGame : Game
             var destination = new Rectangle(output.Left, output.Top, output.Right - output.Left, output.Bottom - output.Top);
             // 정수 배율은 PointClamp 로 화소를 뭉개지 않는다
             _batch.Begin(samplerState: SamplerState.PointClamp);
-            _batch.Draw(_output.Texture, destination, Color.White);
+            _batch.Draw(source ?? _output.Texture, destination, Color.White);
             _batch.End();
         }
     }

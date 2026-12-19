@@ -93,6 +93,17 @@ public sealed class HostPopupMenu
         return true;
     }
 
+    /// <summary>출력 프레임 명령을 설정에 쓴다.</summary>
+    /// <param name="target">Tell 대상이다.</param>
+    /// <returns>출력 프레임 명령이면 참이다.</returns>
+    /// <remarks>사용법: Tell 경로에서 다른 처리보다 먼저 부른다. 2026-12-19 2.317에서 추가했다.</remarks>
+    public bool TrySetFrameQuality(string target)
+    {
+        if (FrameQualityOption.ParseTarget(target) is not { } quality) return false;
+        _startup.Configuration.Set(FrameQualityOption.ConfigKey, quality.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        _windows.RequestCloseAll(); _changed(); return true;
+    }
+
     /// <summary>폐기한 숫자 FPS Tell을 소비한다. 상태를 바꾸지 않는다.</summary>
     /// <remarks>사용법은 Tell 경로에서 Patch1101.SetFrameRate(*)를 만났을 때 호출한다. 근거: cpppj FrameRateOption.cpp의 IsLegacyFrameRateTarget과 같다.
     /// DN-FR에서 기본/향상으로 교체하기 전까지 옛 메뉴·직접 명령이 파일 열기로 우회하지 않게 한다. 2026-12-07 1.859에서 H-1f3a4b1용으로 추가했다.</remarks>
@@ -194,18 +205,15 @@ public sealed class HostPopupMenu
                 ChildChecked(choice.Checked, Encoding.Latin1.GetBytes(choice.Label), 0x020000a5U, choice.Number);
         });
         ParentSubmenu(Utf8("Language"), languages);
-        // 후순위 F1 항목이다. 설정이 없거나 범위 밖이면 원본 기본 75에 체크한다.
-        // 근거: cpppj RawGameMenus.cpp의 옛 숫자 FPS는 폐기하고 Tell로만 소비한다(FrameRateOption.cpp IsLegacyFrameRateTarget).
-        // DN도 자식 행에 Tell 0x02000095를 적고 실제 실행은 기존 Tell 경로에서 소비한다.
-        uint frameRates = TakeChild(() =>
+        // 출력 프레임은 기본·향상 두 가지다(2026-12-19 2.317에서 60/75/120 FPS 목록을 바꿨다).
+        // 근거: cpppj RawGameMenus.cpp의 Frame Output과 같은 Tell(Patch1101.SetFrameQuality) 대응이다.
+        uint outputs = TakeChild(() =>
         {
-            int configured = 0; _startup.Configuration.ReadInt("maxFPS", ref configured);
-            int current = configured >= 1 && configured <= 1000 ? configured : 75;
-            foreach (int rate in new[] { 60, 75, 120 })
-                ChildChecked(rate == current, Utf8($"{rate} FPS" + (rate == 75 ? " (Original)" : "")),
-                    0x02000095U, _strings.Store($"Patch1101.SetFrameRate({rate})"));
+            int current = FrameQualityOption.Parse(_startup.Configuration.Configuration.Get(FrameQualityOption.ConfigKey));
+            foreach (var (quality, label) in new[] { (FrameQualityOption.Basic, "Basic"), (FrameQualityOption.Enhanced, "Enhanced") })
+                ChildChecked(quality == current, LongPressLabel(label), 0x02000095U, _strings.Store($"Patch1101.SetFrameQuality({quality})"));
         });
-        ParentSubmenu(Utf8("Frame Rate"), frameRates);
+        ParentSubmenu(LongPressLabel("Frame Output"), outputs);
         // 11차 난이도 항목이다. 설정이 없거나 범위 밖이면 보통에 체크한다.
         // 근거: cpppj RawGameMenus.cpp 138~141행의 Check(…,0x542948,Patch1101.SetDifficulty…)와 같은 Tell 대응이다.
         // DN도 자식 행에 Tell 0x02000095를 적고 실제 설정은 TrySetDifficulty에서 소비한다.

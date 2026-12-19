@@ -11,7 +11,7 @@ namespace Netstorm.Tests;
 /// </summary>
 public sealed class ClientHostTests
 {
-    /// <summary>기본 인자는 창 모드 1024×768·40fps·무제한이다.</summary>
+    /// <summary>기본 인자는 창 모드 1024×768·원본 논리 75프레임·무제한이다(2026-12-19 2.317에서 40에서 바꿨다).</summary>
     [Fact]
     public void DefaultsAreWindowed1024x768()
     {
@@ -19,7 +19,7 @@ public sealed class ClientHostTests
         Assert.False(options.Fullscreen);
         Assert.Equal(1024, options.Width);
         Assert.Equal(768, options.Height);
-        Assert.Equal(40, options.FramesPerSecond);
+        Assert.Equal(75, options.FramesPerSecond);
         Assert.Equal(0ul, options.Frames);
         Assert.Null(options.UiScriptPath);
         Assert.Null(options.UiReportPath);
@@ -39,7 +39,7 @@ public sealed class ClientHostTests
         // 직접 인자보다 --set 이 뒤에 있으므로 --set 값이 이긴다
         Assert.Equal(640, options.Width);
         Assert.Equal(480, options.Height);
-        Assert.Equal(20, options.FramesPerSecond);
+        Assert.Equal(30, options.FramesPerSecond); // --set maxFPS는 값만 검사하고 검사용 --fps가 남는다.
         Assert.Equal(34ul, options.Frames);
         Assert.Equal("main-menu.tsv", options.UiScriptPath);
         Assert.Equal("states.tsv", options.UiReportPath);

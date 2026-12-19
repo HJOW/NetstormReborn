@@ -18,7 +18,7 @@ public sealed class HostOptions
     public int Height { get; private set; } = 768;
 
     /// <summary>초당 프레임 수(기본 40). --fps/--set maxFPS 로 정한다.</summary>
-    public int FramesPerSecond { get; private set; } = 40;
+    public int FramesPerSecond { get; private set; } = FrameQualityOption.LogicFramesPerSecond;
 
     /// <summary>시작부터 전체화면 borderless 로 여는지. --fullscreen이면 참이다.</summary>
     public bool Fullscreen { get; private set; }
@@ -68,12 +68,12 @@ public sealed class HostOptions
 
     /// <summary>--set 설정 뭉치의 실제 저장소.</summary>
     private readonly Dictionary<string, string> _settings = new(StringComparer.Ordinal);
-    private bool _widthExplicit, _heightExplicit, _fpsExplicit, _fullscreenExplicit;
+    private bool _widthExplicit, _heightExplicit, _fullscreenExplicit;
 
     /// <summary>직접 인자가 없는 값에 현재 설정 파일의 저장값을 적용한다.</summary>
     public void ApplyStartupConfiguration(ConfigInterface config)
     {
-        int width = config.GetInt("SCREENW"), height = config.GetInt("SCREENH"), fps = config.GetInt("maxFPS");
+        int width = config.GetInt("SCREENW"), height = config.GetInt("SCREENH");
         if (!_widthExplicit && width > 0) Width = width;
         if (!_heightExplicit && height > 0) Height = height;
         // 실제 FSR 장치 연결 전에는 기본7행만 허용해 큰 저장값/옛 선택을 화면 할당 전에 복구한다.
@@ -81,7 +81,10 @@ public sealed class HostOptions
         Width = unchecked((int)normalized.Width); Height = unchecked((int)normalized.Height);
         config.Configuration.Set("SCREENW", Width.ToString(CultureInfo.InvariantCulture));
         config.Configuration.Set("SCREENH", Height.ToString(CultureInfo.InvariantCulture));
-        if (!_fpsExplicit && fps > 0) FramesPerSecond = fps;
+        // 옛 maxFPS는 더 쓰지 않는다. 두 출력 모드의 논리 프레임은 원본 75이며 --fps는 검사용이다. (2026-12-19 2.317)
+        // 누락·무효한 출력 모드는 기본으로 바로잡는다. 근거: cpppj ClientMain.cpp의 ReadFrameQuality.
+        config.Configuration.Set(FrameQualityOption.ConfigKey,
+            FrameQualityOption.Parse(config.Configuration.Get(FrameQualityOption.ConfigKey)).ToString(CultureInfo.InvariantCulture));
         if (!_fullscreenExplicit && config.Configuration.Get("startInFullScreen") != null) Fullscreen = config.GetInt("startInFullScreen") != 0;
     }
 
@@ -120,7 +123,6 @@ public sealed class HostOptions
                     break;
                 case "--fps":
                     options.FramesPerSecond = TakePositiveInt(args, ref i, "--fps");
-                    options._fpsExplicit = true;
                     break;
                 case "--frames":
                     options.Frames = TakeNonNegativeLong(args, ref i, "--frames");
@@ -257,11 +259,7 @@ public sealed class HostOptions
                     Height = number;
                     _heightExplicit = true;
                 }
-                else
-                {
-                    FramesPerSecond = number;
-                    _fpsExplicit = true;
-                }
+                // maxFPS는 값만 검사하고 제품 프레임에는 쓰지 않는다(2026-12-19 2.317).
             }
         }
     }

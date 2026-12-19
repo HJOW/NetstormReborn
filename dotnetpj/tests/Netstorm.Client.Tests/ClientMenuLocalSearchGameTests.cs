@@ -390,7 +390,7 @@ public sealed class ClientMenuLocalSearchGameTests
 
     /// <summary>하위 메뉴 펼침 뒤 자식 선택이 원문 순서로 실행·닫힘까지 돈다.</summary>
     /// <remarks>2026-12-07 1.859 H-1f3a4b1 검증용으로 추가했다. 실제 GUI 클릭·입력 Tick·프레임 Poll만으로 펼침→자식 명령→실행·닫힘을 확인하며 탐침 직접 호출을 쓰지 않는다.
-    /// 해상도 Tell·언어·옛 프레임·난이도·음량 자식을 순서대로 고르고 명시 실패 없이 설정·Tell·음향 반영을 고정한다.</remarks>
+    /// 해상도 Tell·언어·출력 프레임·난이도·음량 자식을 순서대로 고르고 명시 실패 없이 설정·Tell·음향 반영을 고정한다.</remarks>
     [Fact]
     public void HostPopupSubmenuExpandsAndSelectsChildrenInOrder()
     {
@@ -466,16 +466,14 @@ public sealed class ClientMenuLocalSearchGameTests
             SelectChild(languages, 1);
             Assert.Equal("korean", startup.Configuration.Configuration.Get("currentLanguage"));
             startup.Configuration.Set("currentLanguage", "english");
-            // 옛 프레임 자식은 Tell 소비이며 상태를 바꾸지 않는다.
+            // 출력 프레임 자식(기본/향상)은 Tell로 설정에 반영된다(2026-12-19 2.317).
             var frames = OpenParent(3);
-            Assert.Equal(3u, frames.ItemCount);
-            Assert.All(frames.Items.Take(3), item => Assert.Equal(0x02000095U, item.Command));
-            int beforeFps = 0;
-            try { beforeFps = startup.Configuration.GetInt("maxFPS"); } catch { beforeFps = 0; }
-            SelectChild(frames, 0);
-            int afterFps = 0;
-            try { afterFps = startup.Configuration.GetInt("maxFPS"); } catch { afterFps = 0; }
-            Assert.Equal(beforeFps, afterFps);
+            Assert.Equal(2u, frames.ItemCount);
+            Assert.All(frames.Items.Take(2), item => Assert.Equal(0x02000095U, item.Command));
+            SelectChild(frames, 1);
+            Assert.Equal("1", startup.Configuration.Configuration.Get("frameQuality"));
+            SelectChild(OpenParent(3), 0);
+            Assert.Equal("0", startup.Configuration.Configuration.Get("frameQuality"));
             // 난이도 자식은 Tell(Patch1101.SetDifficulty)이며 설정에 반영된다.
             var difficulty = OpenParent(4);
             Assert.Equal(3u, difficulty.ItemCount);

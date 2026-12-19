@@ -13,9 +13,9 @@ public sealed class HostOptionsFileTests
         var config = new ConfigInterface(null); config.Startup(new());
         config.SetInt("SCREENW", 640); config.SetInt("SCREENH", 480); config.SetInt("maxFPS", 30); config.SetInt("startInFullScreen", 1);
         var restored = HostOptions.Parse([]); restored.ApplyStartupConfiguration(config);
-        Assert.Equal(640, restored.Width); Assert.Equal(480, restored.Height); Assert.Equal(30, restored.FramesPerSecond); Assert.True(restored.Fullscreen);
+        Assert.Equal(640, restored.Width); Assert.Equal(480, restored.Height); Assert.Equal(75, restored.FramesPerSecond); Assert.True(restored.Fullscreen);
         var explicitOptions = HostOptions.Parse(["--width", "800", "--set", "SCREENH=600;maxFPS=50", "--window"]); explicitOptions.ApplyStartupConfiguration(config);
-        Assert.Equal(800, explicitOptions.Width); Assert.Equal(600, explicitOptions.Height); Assert.Equal(50, explicitOptions.FramesPerSecond); Assert.False(explicitOptions.Fullscreen);
+        Assert.Equal(800, explicitOptions.Width); Assert.Equal(600, explicitOptions.Height); Assert.Equal(75, explicitOptions.FramesPerSecond); Assert.False(explicitOptions.Fullscreen);
     }
 
     [Fact]

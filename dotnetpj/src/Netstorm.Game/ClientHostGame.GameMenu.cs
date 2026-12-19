@@ -82,6 +82,8 @@ public sealed partial class ClientHostGame
             hooks.Node = menus.Tree.Node;
             hooks.PlayerMenu = BuildNativePlayerMenu;
             hooks.CompatibilityResolutions = GameMenuCompatibility.Resolutions;
+            int frameQuality = Netstorm.Client.Display.FrameQualityOption.Parse(startup.Configuration.Configuration.Get(Netstorm.Client.Display.FrameQualityOption.ConfigKey));
+            hooks.CompatibilityFrameQualities = [("Basic", 0, frameQuality == 0), ("Enhanced", 1, frameQuality == 1)];
             hooks.CompatibilityLanguages = GameMenuCompatibility.LanguageChoices(
                 ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage")));
             session.BindGameMenuSession(hooks);

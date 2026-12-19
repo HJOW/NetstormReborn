@@ -34,20 +34,21 @@ public static class ScreenTextureConverter
         var output = new byte[(long)width * height * BytesPerPixel];
         ReadOnlySpan<byte> pixels = screen.Pixels;
         ReadOnlySpan<ScreenColor> palette = screen.Palette;
-        // 인덱스→현재 팔레트 RGB→RGBA 순서로 푼다
+        // 픽셀마다 팔레트 구조체를 읽지 않도록 RGBA 값 256개를 먼저 만든다. 결과는 같다.
+        // 2026-12-19 2.317에서 프레임 시간을 줄이려고 바꿨다.
+        Span<uint> colors = stackalloc uint[256];
+        // 없는 팔레트 칸은 검정이다.
+        for (int index = 0; index < colors.Length; index++)
+            colors[index] = index < palette.Length
+                ? palette[index].Red | (uint)palette[index].Green << 8 | (uint)palette[index].Blue << 16 | 0xff000000u
+                : 0xff000000u;
+        Span<uint> target = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(output.AsSpan());
+        // 인덱스→RGBA를 줄마다 푼다
         for (int y = 0; y < height; y++)
         {
-            int source = (rect.Top + y) * screen.Pitch + rect.Left;
-            int target = y * width * BytesPerPixel;
-            for (int x = 0; x < width; x++)
-            {
-                ScreenColor color = palette[pixels[source + x]];
-                output[target] = color.Red;
-                output[target + 1] = color.Green;
-                output[target + 2] = color.Blue;
-                output[target + 3] = 255;
-                target += BytesPerPixel;
-            }
+            ReadOnlySpan<byte> source = pixels.Slice((rect.Top + y) * screen.Pitch + rect.Left, width);
+            Span<uint> row = target.Slice(y * width, width);
+            for (int x = 0; x < source.Length; x++) row[x] = colors[source[x]];
         }
         screen.TitleLayer.CompositeRgba(output, rect);
         return output;
