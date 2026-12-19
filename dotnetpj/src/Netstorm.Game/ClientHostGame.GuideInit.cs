@@ -53,7 +53,8 @@ public sealed partial class ClientHostGame
             TellGlobal = (name, mode) =>
             {
                 if (mode != 1) throw new InvalidOperationException("Guide Tell의 원문 인자 위반");
-                _ = menuInput.TryShowTell(name, globalOnly: true);
+                // 원문 mode 1은 창 없이 실행한다. 미션의 [Init] 명령(시작 화면 지정 등)이 여기서 처리된다. 2026-12-20 2.328
+                _ = menuInput.RunSilentTell(name);
             },
             Start = StartOwnedNativeMission,
             Frame = () => (CurrentNativeTutorialFrame() ?? throw new InvalidOperationException("Guide의 실제 튜토리얼 프레임 없음")).Frame(),

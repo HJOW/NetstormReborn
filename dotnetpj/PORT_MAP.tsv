@@ -3275,3 +3275,5 @@ cpppj/src/client/EditorIslandDrag.cpp	Netstorm.Client/Host/HostEditorIslandWindo
 cpppj/src/client/EditorIslandLayout.cpp	Netstorm.Client/Host/HostEditorIslandWindow.cs	4a835942aef744d13120c7e0b79959cb90f02d22	port
 cpppj/src/client/RawMenuEditorIsland.inc	Netstorm.Client/Host/HostEditorIslandWindow.cs	1e8ff82539281da0f3373872159c69b2690d22a7	port
 cpppj/src/client/RawCampaignEditorIsland.inc	Netstorm.Client/Host/HostSession.EditorIsland.cs	a526af5e42bf5ab7d68099f057139f4800125a2c	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.ViewSpot.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
+cpppj/src/client/CameraHome.cpp	Netstorm.Game/ClientHostGame.ViewSpot.cs	acf3df96857929c52a62b8f6699ffde3b66170b4	port

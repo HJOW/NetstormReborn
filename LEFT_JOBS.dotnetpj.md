@@ -257,6 +257,8 @@
 
 **2026-12-20 [2.327](docs/dotnet-canon-2327-20261220.md) 편집 Save as 종료 수정·R7 흐름 점검.** Save as가 게임을 종료하던 것을 고쳤다. 데모 3종·Restart·Leave(Replay/Main Menu)·재진입·Test Battle 진입은 정상이다. `options.cfg` 재실행 보존·아이콘·ZIP 전수 대조도 확인했다. 남은 것: `assets/game-data/d/TEST02.fort`가 원본보다 낡음(사용자 판단), 34경로 진행·저장의 원본 대조.
 
+**2026-12-20 [2.328](docs/dotnet-canon-2328-20261220.md) 미션 [Init]·ViewSpot 복원.** runforit이 적 섬을 비추며 시작하던 결함을 고쳤다. 34경로 대표 10경로 화면 대조(DN-V2 일부)는 애니메이션·직접 진입 차이 외에 이 결함 하나였다. 남음: 나머지 24경로와 메뉴 경로 기준 대조.
+
 ### 0.2 최초 실행 상태 — 2.050 실제 Game 확인 완료(미션 결과·전체화면 재실행은 R6/R7)
 
 원본 관찰과 cpppj 1314 구현이 완료됐다. DN은 2.050에서 빈 사용자 루트·무옵션 데이터 사본으로 아래 네 항목을 실제 Game으로 확인했다. DN은 1.054(SL-5)부터 `NativeMainMenuState`가 `WelcomeGiven`으로 Welcome/Tips를 나누고, 1.246에서 실제 State3 Tick이 Welcome/Tips 대화창을 실제 HTML로 여는 것을 확인했으며(격리 사용자 루트), 1.250부터 기본 실행이 타이틀→메인 메뉴로 부팅한다. [원본 관찰](docs/exe/original-first-run-20261116.md) · [cpppj 1314](docs/exe/cpp-first-run-1314-20261116.md) · [1.246](docs/dotnet-canon-1246-20261129.md) · [2.050](docs/dotnet-canon-2050-20261213.md)

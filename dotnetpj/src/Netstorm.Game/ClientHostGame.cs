@@ -493,6 +493,8 @@ public sealed partial class ClientHostGame : Game
         _menuInput.EditorTestBattle = DispatchNativeEditorTestBattle;
         // 2.326: 편집 Add Island 창을 연다.
         _menuInput.EditorAddIsland = DispatchNativeEditorAddIsland;
+        // 2.328: 대본의 시작 화면 지정이다.
+        _menuInput.ViewSpot = DispatchNativeViewSpot;
         // H-1f3a3b3d1: 진행 창 Start(ServerForceBattleStart)와 Abort/Cancel(LeaveBattle)을 원문 부모에 연결한다.
         BindNativeBattleInputCommands();
         var fortConfirmation = new HostFortNameConfirmation(_startup, _mainMenu, _textEntry, _driver.Input, _scriptStrings, _editor.Workspace, _menuInput.ShowTell,
