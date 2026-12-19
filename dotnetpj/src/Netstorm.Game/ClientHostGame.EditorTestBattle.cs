@@ -25,6 +25,7 @@ public sealed partial class ClientHostGame
         if (input.Y == 0)
         {
             SnapshotNativeCurrent(true);
+            SavePendingScenario(_stateResources.FortNames.Current()); // 저장하지 않은 시나리오 편집을 시험 전에 저장한다(2.323).
             EnsureNativeEditorEnglish();
             string map = _stateResources.FortNames.Current();
             EditorScenarioPaths paths = new EditorScenarioFiles(editor.Workspace, startup.Configuration).ResolvePaths(map);

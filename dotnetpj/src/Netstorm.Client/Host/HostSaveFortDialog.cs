@@ -55,6 +55,12 @@ public sealed class HostSaveFortDialog
                 _title.Construct(t, width, 20, 0, 0); byte[] label = Encoding.Latin1.GetBytes(value);
                 _title.AppendText(t, label, [2, 3, palette.Basic[7], 0, 0, 0, 1, 1], label.Length);
             },
+            // 시나리오 입력창의 제목이다. 2026-12-19 2.323에서 연결했다(그전에는 시나리오 입력창을 열면 실패했다).
+            InputTitle = (t, width, value) =>
+            {
+                _title.Construct(t, (int)width, 20, 0, 0); byte[] label = Encoding.Latin1.GetBytes(value);
+                _title.AppendText(t, label, [2, 3, palette.Basic[7], 0, 0, 0, 1, 1], label.Length);
+            },
             Stone = (t, value) => _tree.Stones.Construct(t, 70, 18, Encoding.Latin1.GetBytes(value + '\0'), palette.Named[8].Index),
             FitTitle = t => _title.Fit(t), FitStone = _tree.Stones.FitToText, Push = _tree.Tree.Push,
             Attach = (t, x, y, parent, mode) => _tree.TreeHooks.Attach!(t, x, y, parent, mode),
@@ -72,7 +78,7 @@ public sealed class HostSaveFortDialog
     /// <summary>원본 요청 크기의 부모·제목·테두리·버튼을 공통 저장소에 할당한다.</summary>
     private uint Allocate(int size)
     {
-        GumpCreateNode node = size switch { 0xdc or 0xd8 => new SaveFortNameDialogNode(), 0xa4 => new TextGumpNode(),
+        GumpCreateNode node = size switch { 0xdc or 0xd8 or 0x128 => new SaveFortNameDialogNode(), 0xa4 => new TextGumpNode(),
             0xb8 => new GumpBackgroundNode(), 0x170 => new StoneButtonGumpNode(), _ => throw new ArgumentOutOfRangeException(nameof(size)) };
         uint token = _tree.AllocateNode(node); _windows.TrackChild(token); if (node is SaveFortNameDialogNode) _roots.Add(token); return token;
     }
@@ -86,6 +92,27 @@ public sealed class HostSaveFortDialog
     /// <summary>토큰에 시나리오·오류 문맥을 묶는다. R7 Edit 조립에서 Scenario 입력창 생성 뒤 호출한다.</summary>
     /// <param name="token">이름 모달 부모 토큰이다.</param>
     /// <param name="context">시나리오 확정·취소·오류 문맥이다.</param>
+    /// <summary>초기값을 채운 시나리오 입력창을 연다.</summary>
+    /// <param name="title">표시 바이트를 Latin-1로 담은 제목이다.</param>
+    /// <param name="initial">입력란에 먼저 넣을 글자다.</param>
+    /// <param name="maximum">바이트 상한이다.</param>
+    /// <param name="multiline">여러 줄 입력인지다.</param>
+    /// <param name="context">확정·취소 처리다.</param>
+    /// <returns>창 토큰이다.</returns>
+    /// <remarks>2026-12-19 2.323에서 9차 시나리오 편집용으로 추가했다.</remarks>
+    public uint ShowScenarioInput(string title, string initial, int maximum, bool multiline, SaveFortDialogContext context)
+    {
+        ArgumentNullException.ThrowIfNull(initial);
+        uint token = _dialog.ShowScenarioInput(title, maximum, multiline);
+        var root = _tree.Node(token) as SaveFortNameDialogNode ?? throw new InvalidOperationException("시나리오 입력창 없음");
+        // 편집 버퍼는 NUL로 끝나는 C 문자열을 받는다.
+        _entries.Entry.SetText(root.Entry, [.. Netstorm.Core.Original.ExtendedText.EncodeDisplayText(initial), 0]);
+        // cpppj는 가로 막대도 켠다. DN에서는 막대 조각이 화면 왼쪽까지 그려져 끈다(커서를 따라 스크롤은 된다).
+        _entries.Entry.SetHorizontal(root.Entry, 0);
+        BindScenario(token, context);
+        return token;
+    }
+
     public void BindScenario(uint token, SaveFortDialogContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

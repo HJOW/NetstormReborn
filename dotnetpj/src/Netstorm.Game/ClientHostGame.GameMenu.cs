@@ -81,6 +81,8 @@ public sealed partial class ClientHostGame
             GameMenuControlsBinding.Bind(hooks, menus.Widgets, menus.Controls, menus.Menu, _scriptStrings.Store);
             hooks.Node = menus.Tree.Node;
             hooks.PlayerMenu = BuildNativePlayerMenu;
+            // 편집 화면의 Edit 메뉴에만 시나리오 편집 행을 더한다. 2026-12-19 2.323
+            if (_gameplay.World.Editor != 0) hooks.ScenarioCommand = EditorScenarioController.OpenCommand;
             hooks.CompatibilityResolutions = GameMenuCompatibility.Resolutions;
             // FSR 장치가 준비된 환경에서만 12개 출력 행을 더하고, 체크는 표시 크기로 읽는다. 2026-12-19 2.321
             hooks.PresentSize = () => (unchecked((uint)NativeDisplaySize.X), unchecked((uint)NativeDisplaySize.Y));

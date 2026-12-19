@@ -545,14 +545,14 @@ public sealed partial class ClientHostGame : Game
         _menuInput.ObjectCommand = HandleNativeObjectCommand;
         _menuInput.EditorViewKey = DispatchNativeEditorViewKey;
         // 원본 ESC 문자 사건은 같은 현재 선택·커서·게임 메뉴 수명에 전달한다.
-        _menuInput.GameEscape = DispatchNativeGameMenuEscape;
+        _menuInput.GameEscape = input => DispatchNativeScenario(input) || DispatchNativeGameMenuEscape(input);
         // F9는 현재 세션의 명령 큐에 예약하고 목록 명령은 같은 중앙 메뉴를 연다.
         _menuInput.GamePlayerListKey = QueueNativePlayerListKey;
         _menuInput.GamePlayerList = () => _ = OpenNativeGameMenu(true);
         _menuInput.GamePauseCommand = DispatchNativeGameMenuPause;
         _menuInput.GameQuitRequest = DispatchNativeGameQuitRequest;
         _menuInput.GameViewCommand = DispatchNativeGameMenuView;
-        _menuInput.GameDrawCommand = DispatchNativeGameMenuDraw;
+        _menuInput.GameDrawCommand = input => DispatchNativeScenario(input) || DispatchNativeGameMenuDraw(input);
         _menuInput.PlayerIgnoreCommand = DispatchNativePlayerIgnoreCommand;
         _menuInput.PlayerWhisperCommand = DispatchNativePlayerWhisperCommand;
         _menuInput.PlayerSendMoneyCommand = DispatchNativePlayerSendMoneyCommand;

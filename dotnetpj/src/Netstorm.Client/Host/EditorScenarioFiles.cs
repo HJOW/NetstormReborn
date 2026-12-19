@@ -9,6 +9,38 @@ namespace Netstorm.Client.Host;
 /// <param name="English">English 시나리오 경로다.</param>
 public readonly record struct EditorScenarioPaths(string Requested, string English);
 
+/// <summary>편집 중인 시나리오 파일의 저장 대상과 최초 내용이다.</summary>
+/// <remarks>2026-12-19 2.323에서 추가했다.</remarks>
+public sealed class EditorScenarioOpened
+{
+    /// <summary>연 문서와 저장 대상을 묶는다.</summary>
+    public EditorScenarioOpened(string map, string path, ScenarioDocument document, byte[]? baseline, bool deleted)
+    {
+        Map = map; Path = path; Document = document; Baseline = baseline; Deleted = deleted;
+    }
+
+    /// <summary>맵 이름이다.</summary>
+    public string Map { get; }
+
+    /// <summary>저장 대상 경로다.</summary>
+    public string Path { get; }
+
+    /// <summary>마지막으로 읽거나 저장한 문서다.</summary>
+    public ScenarioDocument Document { get; private set; }
+
+    /// <summary>동시 수정을 감지할 기준 바이트다. 파일이 없었으면 null이다.</summary>
+    public byte[]? Baseline { get; private set; }
+
+    /// <summary>삭제한 English를 다시 쓰려는 문서인지다.</summary>
+    public bool Deleted { get; private set; }
+
+    /// <summary>저장에 성공한 내용을 새 기준으로 잡는다.</summary>
+    internal void Saved(byte[] bytes)
+    {
+        Baseline = bytes; Document = ScenarioDocument.FromBytes(bytes); Deleted = false;
+    }
+}
+
 /// <summary>원본 파일을 덮지 않고 편집 작업본에 기본 시나리오를 준비한다.</summary>
 public sealed class EditorScenarioFiles
 {
@@ -35,11 +67,43 @@ public sealed class EditorScenarioFiles
                 throw new ArgumentException("시나리오 파일명은 ASCII 영숫자·밑줄·공백만 허용합니다", nameof(map));
     }
 
-    /// <summary>설정 등록 순서와 현재 값을 독립 복제하여 현재 언어와 English 경로를 계산한다.</summary>
-    /// <remarks>실제 언어·설정·등록부에는 쓰지 않는다. `missionSpec`의 간접 참조와 local.1은 같은 Config 문법으로 해석한다.</remarks>
+    /// <summary>현재 언어와 English의 시나리오 경로를 설정 사본에서 계산한다.</summary>
+    /// <param name="map">맵 이름이다.</param>
+    /// <returns>요청 언어 경로와 English 경로다.</returns>
     public EditorScenarioPaths ResolvePaths(string map)
     {
         CheckMap(map);
+        return WithSnapshot((snapshot, target) =>
+        {
+            using var local = new Config(snapshot, "local");
+            local.Assign("1=\"" + map + "\"\r\n");
+            string requested = target.Get("missionSpec") ?? "";
+            target.Set("currentLanguage", "english");
+            string english = target.Get("missionSpec") ?? "";
+            if (requested.Length == 0 || english.Length == 0) throw new InvalidOperationException("시나리오 missionSpec 경로가 비었습니다");
+            return new EditorScenarioPaths(requested, english);
+        });
+    }
+
+    /// <summary>편집 중인 문서를 mission 설정으로 놓고 한 키의 치환값을 계산한다.</summary>
+    /// <param name="document">편집 문서다.</param>
+    /// <param name="key">키다.</param>
+    /// <returns>치환한 값이며 없으면 빈 문자열이다.</returns>
+    /// <remarks>2026-12-19 2.323에서 cpppj ResolveEditorScenarioField를 옮겼다.</remarks>
+    public string ResolveField(ScenarioDocument document, string key)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return WithSnapshot((snapshot, _) =>
+        {
+            using var mission = new Config(snapshot, "mission");
+            mission.Assign(document.Text);
+            return mission.Get("mission." + key) ?? "";
+        });
+    }
+
+    /// <summary>등록 순서와 이름을 보존한 설정 사본에서 계산한다. 원래 설정은 바꾸지 않는다.</summary>
+    private T WithSnapshot<T>(Func<ConfigRegistry, Config, T> body)
+    {
         var original = _configuration.Registry;
         var snapshot = new ConfigRegistry { Environment = original.Environment, RegistryValue = original.RegistryValue };
         var copies = new List<Config>();
@@ -55,21 +119,57 @@ public sealed class EditorScenarioFiles
                 if (source.IsValid()) copy.Assign(source.Text);
                 if (ReferenceEquals(source, _configuration.Configuration)) selected = copy;
             }
-            Config target = selected ?? throw new InvalidOperationException("시나리오 경로의 실제 설정 사본 누락");
-            using var local = new Config(snapshot, "local");
-            local.Assign("1=\"" + map + "\"\r\n");
-            string requested = target.Get("missionSpec") ?? "";
-            target.Set("currentLanguage", "english");
-            string english = target.Get("missionSpec") ?? "";
-            if (requested.Length == 0 || english.Length == 0) throw new InvalidOperationException("시나리오 missionSpec 경로가 비었습니다");
-            return new(requested, english);
+
+            return body(snapshot, selected ?? throw new InvalidOperationException("시나리오 경로의 실제 설정 사본 누락"));
         }
         finally
         {
-            // 복제된 설정 객체만 등록부에서 반납하며 원래 설정에는 영향을 주지 않는다.
+            // 복제한 설정 객체만 반납한다.
             foreach (Config copy in copies) copy.Dispose();
         }
     }
+
+    /// <summary>편집할 문서를 연다. 요청 언어 → English → 새 기본 문서 순서다. 손상된 파일을 기본값으로 덮지 않는다.</summary>
+    /// <param name="map">맵 이름이다.</param>
+    /// <returns>문서와 저장 대상이다.</returns>
+    public EditorScenarioOpened Open(string map)
+    {
+        EditorScenarioPaths paths = ResolvePaths(map);
+        if (ReadExisting(paths.Requested) is byte[] requested) return new(map, paths.Requested, ScenarioDocument.FromBytes(requested), requested, false);
+        if (!SamePath(paths.Requested, paths.English) && ReadExisting(paths.English) is byte[] english)
+            return new(map, paths.English, ScenarioDocument.FromBytes(english), english, false);
+        return new(map, paths.English, ScenarioDocument.CreateDefault(map), null, _workspace.Deleted(paths.English));
+    }
+
+    /// <summary>편집 중 파일이 바뀌지 않았으면 원자적으로 저장한다.</summary>
+    /// <param name="opened">연 문서의 저장 대상이다. 성공하면 기준 바이트를 새로 잡는다.</param>
+    /// <param name="document">저장할 문서다.</param>
+    /// <param name="explicitSave">사용자가 Save를 눌렀는지다. 삭제한 파일은 명시 저장만 다시 만든다.</param>
+    public void Save(EditorScenarioOpened opened, ScenarioDocument document, bool explicitSave)
+    {
+        ArgumentNullException.ThrowIfNull(opened);
+        ArgumentNullException.ThrowIfNull(document);
+        if (opened.Deleted && !explicitSave) throw new InvalidOperationException("삭제한 시나리오는 Scenario의 Save로 다시 작성해야 합니다");
+        byte[]? current = ReadExisting(opened.Path);
+        if (!(current is null ? opened.Baseline is null : opened.Baseline is not null && current.AsSpan().SequenceEqual(opened.Baseline)))
+            throw new IOException("시나리오 파일이 편집 중 다른 곳에서 바뀌었거나 삭제되었습니다");
+        byte[] bytes = document.Serialize();
+        if (current is not null && current.AsSpan().SequenceEqual(bytes)) return;
+        _workspace.Files.WriteAtomic(_workspace.Resolve(opened.Path), bytes);
+        opened.Saved(bytes);
+    }
+
+    /// <summary>파일이 없으면 null이고, 있는데 읽지 못하면 예외다.</summary>
+    private byte[]? ReadExisting(string path)
+    {
+        byte[]? bytes = _workspace.Read(path);
+        if (bytes is null && File.Exists(_workspace.Resolve(path))) throw new IOException("기존 시나리오 파일 읽기 실패");
+        return bytes;
+    }
+
+    /// <summary>대소문자와 구분자만 다른 경로는 같은 파일이다.</summary>
+    private static bool SamePath(string first, string second) =>
+        string.Equals(first.Replace('\\', '/'), second.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>허용된 맵 이름으로 CPP 기본 Tutorial 문서의 UTF-8 BOM과 CRLF 바이트를 만든다.</summary>
     public static byte[] CreateDefaultEnglish(string map)

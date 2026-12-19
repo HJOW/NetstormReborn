@@ -3266,3 +3266,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Skirmis
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.Skirmish.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
 cpppj/src/client/GpuPresenter.cpp	Netstorm.Game/OpenGlFsrPresenter.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Display.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
+cpppj/src/client/ScenarioDocument.cpp	Netstorm.Client/Host/ScenarioDocument.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
+cpppj/src/client/EditorScenarioModel.cpp	Netstorm.Client/Host/EditorScenarioModel.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
+cpppj/src/client/EditorScenarioController.cpp	Netstorm.Client/Host/EditorScenarioController.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
+cpppj/src/client/UberScenario.inc	Netstorm.Game/ClientHostGame.Scenario.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
