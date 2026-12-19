@@ -762,6 +762,8 @@ public sealed partial class ClientHostGame : Game
             // CRT 상태 상자는 호스트가 시작 때 reseed한 공유 상자를 세션이 그대로 쓴다. 미션마다 초기화하지 않는다(0.464).
             // SP도 호스트 시작 때 1회 초기화한 공유 저장소를 그대로 쓴다. 미션 시작 때 reseed+재초기화하지 않는다(0.464, 0.463 근본 원인 수정).
             session.StartPlayerSp(players);
+            // 시험 전용 아군 AI(--test-ally-ai)는 AI 생성 때 읽는다. 2.311에서 추가했다.
+            session.TestAllyAi = _options.TestAllyAi;
             session.PrepareAiSettings(players, key => script.Get(key));
             session.StartPlayers(players, handle);
             session.StartPlayerMasks(players);

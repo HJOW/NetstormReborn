@@ -389,7 +389,8 @@ public sealed partial class HostSession
         // aiName/Active/Computer 플래그로 참가자를 대신 정하지 않고, 데모에서만 로컬 owner도 포함한다. (2026-12-18 2.272)
         for (uint owner = 1; owner <= (uint)MissionPlayers.PlayerCount; owner++)
         {
-            if (owner == MissionPlayer.BattleOwner && _aiDemo() == 0)
+            bool testAlly = owner == MissionPlayer.BattleOwner && _aiDemo() == 0 && TestAllyAi;
+            if (owner == MissionPlayer.BattleOwner && _aiDemo() == 0 && !testAlly)
             {
                 continue;
             }
@@ -399,6 +400,7 @@ public sealed partial class HostSession
                 continue;
             }
 
+            if (testAlly) AiSettings[(int)owner] = BuildTestAllySettings(owner);
             if (!AiSettings.TryGetValue((int)owner, out byte[]? settings))
             {
                 throw new InvalidOperationException("인공지능 설정 없이 생성할 수 없다: " + owner);
@@ -406,5 +408,36 @@ public sealed partial class HostSession
 
             AiBrains[owner] = create.Create(owner, settings);
         }
+    }
+
+    /// <summary>시험 전용으로 로컬 플레이어에도 AI를 붙일지 정한다. 미션 조립 때 실행 옵션에서 넣는다.</summary>
+    /// <remarks>2026-12-19 2.311에서 추가했다.</remarks>
+    public bool TestAllyAi { get; set; }
+
+    /// <summary>시험 아군 AI의 설정을 만든다. 미션의 적 AI 키는 읽지 않고 기본값에 현재 이름·SP·동맹만 넣는다.</summary>
+    /// <param name="owner">로컬 플레이어 번호다.</param>
+    /// <returns>600바이트 AI 설정이다.</returns>
+    /// <remarks>2026-12-19 2.311에서 추가했다. 근거: cpppj CampaignTestPlay.cpp의 PrepareLocalTestAiSettings다.
+    /// 공통 ai* 키를 읽으면 적과 동맹이 되거나 수집자 수가 줄어 미션 전개가 달라진다.</remarks>
+    private byte[] BuildTestAllySettings(uint owner)
+    {
+        var raw = new byte[RawMissionAiSettings.Size];
+        var settings = new RawMissionAiSettings(OriginalEdition.Patch1078, new MissionAiSettingsState(), new MissionAiSettingsHooks { Get = static _ => "" });
+        settings.Initialize(raw);
+        // 이름 칸(30바이트)은 현재 Player 이름을 유지하고, 기술은 더하지 않아 미션의 보유 기술만으로 생산한다.
+        int record = checked((int)owner * 0xb4);
+        ReadOnlySpan<byte> name = PlayerRecords.AsSpan(record + 0x0c, 0x1e);
+        int length = name.IndexOf((byte)0);
+        raw.AsSpan(0, 0x1e).Clear();
+        name[..(length < 0 ? 0x1d : Math.Min(length, 0x1d))].CopyTo(raw);
+        raw[0x1e] = 0;
+        float money = BitConverter.UInt32BitsToSingle(Sp.Get(owner));
+        int startMoney = float.IsFinite(money) ? (int)Math.Clamp(money, 0f, 1e9f) : 0;
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(raw.AsSpan(0x22c), startMoney);
+        // 현재 동맹 마스크를 그대로 주고 적 자동 선택·신전 유지·색·동작 값은 0으로 둔다.
+        PlayerRecords.AsSpan(record + 0x54, 4).CopyTo(raw.AsSpan(0x23c));
+        raw.AsSpan(0x240, 8).Clear();
+        raw.AsSpan(0x250, 8).Clear();
+        return raw;
     }
 }

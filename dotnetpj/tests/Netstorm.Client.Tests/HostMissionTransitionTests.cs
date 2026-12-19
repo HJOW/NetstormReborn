@@ -520,7 +520,7 @@ public sealed class HostMissionTransitionTests
 
         /// <summary>실제 데이터와 자산으로 Game을 조립한다(State7 앞부분까지 도는 전체 장치).</summary>
         /// <param name="isolateUserData">참이면 사용자 데이터 경로도 이 장면의 임시 루트로 격리한다.</param>
-        public TransitionScene(bool isolateUserData = false)
+        public TransitionScene(bool isolateUserData = false, params string[] options)
         {
             Temp = new EditorTempRoot(isolateUserData);
             var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
@@ -528,7 +528,7 @@ public sealed class HostMissionTransitionTests
             var screen = new Screen(1024, 768);
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
-            Game = new ClientHostGame(new HostFrameDriver(screen, Input), HostOptions.Parse([]), startup);
+            Game = new ClientHostGame(new HostFrameDriver(screen, Input), HostOptions.Parse(options), startup);
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, value);
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Game, null);
@@ -1043,6 +1043,43 @@ public sealed class HostMissionTransitionTests
         int created = storage.FactoryExecutor().Create(workshop, 0);
         var names = (RawSquidName)typeof(HostSession).GetField("_squidPacketNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
         Assert.Contains("Level I", Encoding.Latin1.GetString(names.Name(created)));
+    }
+
+    /// <summary>시험 전용 아군 AI 옵션은 메뉴로 시작한 미션의 로컬 플레이어에게 AI를 붙여 채집까지 한다.</summary>
+    /// <remarks>2026-12-19 2.311에서 추가했다.</remarks>
+    [Fact]
+    public void TestAllyAiPlaysLocalSide()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene(false, "--test-ally-ai");
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        session.BindAiStarted(() => true);
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        Assert.True(session.AiBrains.ContainsKey(session.MissionPlayer.BattleOwner), "아군 AI가 생성되지 않음");
+        float previous = BitConverter.UInt32BitsToSingle(session.Sp.Get(1));
+        bool earned = false;
+        // 골렘 전개와 첫 왕복이 끝나는 시간을 진행한다.
+        for (int frame = 0; frame < 6000; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+            _ = session.UpdateProductionContents();
+            float current = BitConverter.UInt32BitsToSingle(session.Sp.Get(1));
+            earned |= current > previous;
+            previous = current;
+        }
+        Assert.Contains(Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary), sid =>
+            (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+            && types[session.Pool.Slot(sid)[10]].Name == "sunWalker");
+        Assert.True(earned, "아군 SP가 늘지 않음");
     }
 
     /// <summary>AI만 움직이는 장시간 전투가 미연결 장치로 종료되지 않는다.</summary>

@@ -50,6 +50,11 @@ public sealed class HostOptions
     /// <remarks>2026-11-25 0.998에서 R4-7a 데모 3경로 진입용으로 추가했다. 근거: cpppj UberGump.cpp 1716행의 StartDemo→BeginMission(이름, 1). guardmyback·dissolvedalliance 대본에는 demo 키가 없어 강제 지정이 필요하다.</remarks>
     public bool Demo { get; private set; }
 
+    /// <summary>시험 전용 아군 AI 여부다. --test-ally-ai 로만 켜며 일반 실행에는 영향이 없다.</summary>
+    /// <remarks>2026-12-19 2.311에서 추가했다. 로컬 플레이어에도 게임 내장 AI를 붙여 포획·희생·승리 흐름을 자동으로 시험한다.
+    /// 근거: cpppj CampaignTestPlay.cpp의 --test-ally-ai다. 데모에는 원래 로컬 AI가 있어 적용하지 않는다.</remarks>
+    public bool TestAllyAi { get; private set; }
+
     /// <summary>음향 장치를 만들지 않는지. --mute-audio 이면 참이다.</summary>
     /// <remarks>2026-11-12 0.384에서 cpppj `--mute-audio`와의 L4a 비교를 맞추려고 추가했다.
     /// 음소거이면 음향 장치 준비 판정(옵션 메뉴의 소리 행 사용 여부)이 거짓이다. 실제 무음향화는 R6에서 잇는다.</remarks>
@@ -140,6 +145,9 @@ public sealed class HostOptions
                     break;
                 case "--demo":
                     options.Demo = true;
+                    break;
+                case "--test-ally-ai":
+                    options.TestAllyAi = true;
                     break;
                 case "--mute-audio":
                     options.MuteAudio = true;
