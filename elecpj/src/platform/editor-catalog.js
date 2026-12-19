@@ -1,7 +1,7 @@
 // 제한된 목록 IPC와 원본 LoadEditable Tell을 연결한다. 파일 경로와 Node API는 렌더러에 노출하지 않는다.
 import { appendTellMapMenus } from '../editor/tell-map-menus.js';
 import { MenuColumns } from '../editor/menu-columns.js';
-import { runEditorImport } from './editor-import-loading.js';
+import { runEditorImport, runWithMenuLoading } from './editor-import-loading.js';
 import { reportGameError } from '../../../webpj/www/platform/error-reporting.js';
 import { createUserCampaignTellHooks } from './user-campaign-list.js';
 
@@ -20,25 +20,27 @@ export function createEditorCatalogExtensions(host) {
     if (typeof host?.editorCatalog?.list !== 'function') return {};
     let first = 0, keepCache = false, fortMode = false; // 현재 목록이 고른 원문 Fort0/Edit2만 같은 렌더러 수명에 보유한다.
     // 로딩 중의 중복 Edit 요청은 같은 작업을 빌리며 새 이관/목록을 끼워 넣지 않는다.
-    let importing = null;
+    let opening = null;
     // 사용자 캠페인의 등록 객체는 같은 게임 데이터 수명 동안만 재사용한다.
     let campaignData = null, campaignHooks = null;
     // 현재 언어/필터는 요청 시작 때 읽고 이관 뒤 같은 값으로 목록 캐시를 사용한다.
     // 일반 Fort의 사용자 이름은 같은 실제64BYTE 버퍼이며 편집 목록의 기존 설정 조회는 유지한다.
     const userName = (app) => { if (!fortMode) return String(app._gameData.get('handle') ?? ''); const bytes=app._clientSubscriber?.handle(); if (!(bytes instanceof Uint8Array)) throw new Error('일반 Fort 목록의 실제 사용자 이름 미연결'); const end=bytes.indexOf(0); return String.fromCharCode(...bytes.subarray(0,end<0?bytes.length:end)); };
     const request = (app, refresh) => ({ refresh, includeMissions: Number(app._gameData.get('mayEditMissions') ?? 0) !== 0, userName: userName(app), corruptFormat: app._resources.translate('%s (~rCORRUPT~.)'), ...(fortMode ? {listMode: 0, current: app._clientFort.current()} : {}) });
+    // 로딩창을 거친 열기 작업 하나를 보유한다. 실패는 진단으로 남기고 거짓을 돌려주며 끝나면 다음 요청을 받는다.
+    const hold = (app, task) => { opening = task.catch((error) => { reportGameError('editor-import', error, { language: app._gameData?.language }); return false; }).finally(() => { opening = null; }); return opening; };
     // 새 진입은 다시 열거하고 스크롤 명령은 같은 캐시를 소비한다.
     const open = (app, fresh, multiplayer = false) => {
-        if (importing) return importing;
+        if (opening) return opening;
         fortMode = Boolean(multiplayer); const target = fortMode ? 'LoadMultiplayer' : 'LoadEditable';
         if (app._clientFort) { app._clientFort.selectionMode().value = fortMode ? 0 : 2; if (fortMode) { app._clientFort.fileSpec().selectFort(); app._clientFort.selectFileSpec(); } }
         if (fresh) {
             first = 0; keepCache = false;
             if (typeof host.editorCatalog.needsImport === 'function' && host.editorCatalog.needsImport()) {
-                importing = runEditorImport(app, host, request(app, true)).then(() => { keepCache = true; return app._openTell(target); })
-                    .catch((error) => { reportGameError('editor-import', error, { language: app._gameData?.language }); return false; }).finally(() => { importing = null; });
-                return importing;
+                return hold(app, runEditorImport(app, host, request(app, true)).then(() => { keepCache = true; return app._openTell(target); }));
             }
+            // 이관이 끝난 뒤에도 Edit 목록은 모든 지도를 다시 읽는 동안 화면이 멈추므로 안내를 먼저 그린다. 멀티플레이 저장 게임 목록은 해당하지 않는다.
+            if (!fortMode && typeof host.editorCatalog.needsImport === 'function') return hold(app, runWithMenuLoading(app, () => app._openTell(target)));
         }
         return app._openTell(target);
     };

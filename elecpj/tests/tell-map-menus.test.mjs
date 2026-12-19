@@ -81,5 +81,7 @@ test('Edit 로딩 연결: 같은 작업 대여·완료 캐시·무이관 재진�
         _openTell: (name) => Boolean(createTellWindow({ gameData: data, resources, name, screen, hooks: extensions['editor.tellHooks'](app, name) }).window) };
     const pending = extensions['editor.openList'](app); assert.equal(extensions['editor.openList'](app), pending); assert.equal(await pending, true);
     assert.equal(requests.at(-1).refresh, false); assert.equal(calls.filter((text) => text === 'start').length, 1); assert.equal(calls.at(-1), 'close');
-    const before = calls.length; assert.equal(extensions['editor.openList'](app), true); assert.equal(requests.at(-1).refresh, true); assert.equal(calls.length, before);
+    // 이관 뒤의 재진입은 새 복사 없이 안내를 먼저 그리고 목록을 다시 읽는다. 중복 요청은 같은 작업이다.
+    const before = calls.length, again = extensions['editor.openList'](app); assert.equal(extensions['editor.openList'](app), again); assert.equal(await again, true);
+    assert.equal(requests.at(-1).refresh, true); assert.deepEqual(calls.slice(before), ['Loading\nPlease Wait', 'close', 'close']);
 });

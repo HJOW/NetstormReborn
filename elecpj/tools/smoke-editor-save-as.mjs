@@ -43,6 +43,8 @@ try {
     await page.goto('netstorm-app://game/index.html?lang=english&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
     await clickLabel('Edit');
+    // Edit 목록은 로딩창을 거쳐 열리므로 실제 목록 행이 게시된 뒤 읽는다. (2026-12-20 E2809)
+    await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort'));
     let label = null; // 실제50행 목록을 다음 단추로 넘기며 목표 행을 찾는다.
     for (let index = 0; index < 30; index++) {
         const current = await page.evaluate(() => {
