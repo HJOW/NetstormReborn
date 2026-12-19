@@ -74,7 +74,8 @@ public sealed partial class HostSession
             ValidGeyser = (sid, target) => { RequireCarrierInputWorld(); return PathCarrierArrival.ValidGeyser(unchecked((int)sid.Value), unchecked((int)target.Value)); },
             ReturnPlace = place => { RequireCarrierInputWorld(); return new Sid(unchecked((ushort)cleanup.ReturnPlaceAt(place.X, place.Y, 0))); },
             DaisAt = place => { RequireCarrierInputWorld(); return new Sid(unchecked((ushort)PathGenusAt(place.X, place.Y, 0x400000u))); },
-            AltarAllowed = (_, _) => throw new InvalidOperationException("운반체 입력 제단 자격 미연결(R6)"),
+            // 제단 자격은 이동 수신과 같은 다이스 판정을 쓴다. 2026-12-19 2.306: 미연결 예외라 사제를 든 운반체로 제단을 누르면 종료됐다.
+            AltarAllowed = (altar, parent) => { RequireCarrierInputWorld(); return SessionDaisRegular.CanBridge(altar.Value, parent.Value); },
             LocalOwner = () => { RequireCarrierInputWorld(); return MissionPlayer.BattleOwner; },
             Checking = () => { RequireCarrierInputWorld(); return AiChecking.Read() != 0; },
             EarlySacrifice = () => { RequireCarrierInputWorld(); return CarrierInputGuards.ResolveEarlySacrifice(WorldGlobals.MissionPost); },
