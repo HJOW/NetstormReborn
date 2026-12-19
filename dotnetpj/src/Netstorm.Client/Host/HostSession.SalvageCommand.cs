@@ -63,7 +63,7 @@ public sealed partial class HostSession
             DaisAt = sid => { RequireSalvageCommandWorld(); ReadOnlySpan<byte> raw = Pool.Slot(sid.Value); float x = BitConverter.UInt32BitsToSingle(BinaryPrimitives.ReadUInt32LittleEndian(raw[14..])); float y = BitConverter.UInt32BitsToSingle(BinaryPrimitives.ReadUInt32LittleEndian(raw[18..])); return new Sid(unchecked((ushort)FindWorldTypeAt(x, y, GameAux.DaisTypeBox.Value))); },
             Tell = tell,
             Assertion = code => throw new InvalidOperationException($"원본 회수 명령 진단 {code}"),
-            Send = (target, packet) => { RequireSalvageCommandWorld(); _ = Connections.Registry.SendMutableNative(target, packet, Gameplay.PlayerRecords.Records, _surfaceStorage!.AssertDisplay); },
+            Send = (target, packet) => { RequireSalvageCommandWorld(); _ = SendMissionRequest(target, packet); },
             Refund = (sid, owner, full) => { RequireSalvageCommandWorld(); _ = Reward.Refund(unchecked((int)sid.Value), owner, full); },
             Destroy = (sid, flags) => { RequireSalvageCommandWorld(); DestroyWorldObject(unchecked((int)sid.Value), flags); },
         });

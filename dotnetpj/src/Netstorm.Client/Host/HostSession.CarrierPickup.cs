@@ -51,7 +51,7 @@ public sealed partial class HostSession
         uint token = target >= 0 && target < slots.Length ? slots[target] : 0;
         using NativeBattleSource? source = token == 0 ? null : Connections.PacketSources.Resolve(registry.Node(token))
             ?? throw new InvalidOperationException("집기 실제 요청 Source 수명 미공개");
-        _ = registry.SendMutableNative(target, packet.ToArray(), Gameplay.PlayerRecords.Records, _surfaceStorage!.AssertDisplay);
+        _ = SendMissionRequest(target, packet.ToArray());
     }
     /// <summary>현재 Session 수명을 확인하고 준비/반납 경계를 지킨다.</summary>
     private void RequireCarrierPickupWorld()

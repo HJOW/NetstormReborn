@@ -824,6 +824,8 @@ public sealed partial class ClientHostGame : Game
                 Log = (kind, text) => ErrorLog.Note($"미션 생산 종류{kind}: {text}"),
                 CancelCursor = session.CancelCursor,
                 PriestTaken = NativePriestTakenNoticeHooks(_missionAudio),
+                // 연구 요청(채널9)도 같은 미션 요청 경로로 보낸다. 없으면 연구 시설의 요청이 명시 실패했다. (2026-12-19 2.287)
+                Send = (target, packet) => _ = session.SendMissionRequest(unchecked((int)target), packet.ToArray()),
             });
             // 크랩 수신도 같은 실제 내용물 Form과 전역 우선순위1 음향을 빌린다.
             HostMissionAudio stealAudio = _missionAudio;
@@ -1096,12 +1098,11 @@ public sealed partial class ClientHostGame : Game
             session.BuildBridgeEventWorldDevices();
             session.BuildKernelWorldDevices(WriteNativeDiagnosticLog);
             // AI·메뉴의 시설 업그레이드 요청(58h) 본체를 잇는다. 본체가 없으면 AI 시설 생산에서 게임이 종료됐다.
-            // 송신은 AI 이동·회수와 같은 연결 등록표를 쓴다. 단일 미션에는 아직 채널9 상대가 없어 요청은 버려진다(R6 잔여).
+            // 송신은 AI 이동·회수와 같은 미션 요청 경로를 쓴다. (2026-12-19 2.287)
             // 근거: cpppj RawCampaignSession.cpp 3181~3184행 FactoryUpgradeCommandHooks 조립이다. (2026-12-19 2.285)
             session.BuildFactoryUpgradeCommandWorldDevices(new()
             {
-                Send = (target, packet) => _ = _connections.Registry.SendMutableNative(unchecked((int)target), packet.ToArray(),
-                    _gameplay.PlayerRecords.Records, _surfaceGlobals.Storage.AssertDisplay),
+                Send = (target, packet) => _ = session.SendMissionRequest(unchecked((int)target), packet.ToArray()),
                 Broadcast = packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
                 Log = (kind, text) => ErrorLog.Note($"미션 업그레이드 요청 종류{kind}: {text}"),
             });

@@ -107,7 +107,7 @@ public sealed partial class HostSession
         uint token = target >= 0 && target < slots.Length ? slots[target] : 0;
         using NativeBattleSource? source = token == 0 ? null : Connections.PacketSources.Resolve(registry.Node(token))
             ?? throw new InvalidOperationException("기도 실제 요청 Source 수명 미공개");
-        _ = registry.SendMutableNative(target, packet.ToArray(), Gameplay.PlayerRecords.Records, _surfaceStorage!.AssertDisplay);
+        _ = SendMissionRequest(target, packet.ToArray());
     }
 
     /// <summary>준비 전과 세션 반납 뒤 기도 본체를 거부한다.</summary>

@@ -200,7 +200,7 @@ public sealed partial class ClientHostGame
             AddLocal = amount => _surfaceGlobals.Storage.Reward().AddSp(session.MissionPlayer.BattleOwner, amount),
             AddOwner = (owner, amount) => _surfaceGlobals.Storage.Reward().AddSp(owner, amount),
             Wallet = (owner, amount) => _surfaceGlobals.Storage.Reward().CreditWallet(owner, amount),
-            Send = packet => { _ = session.CampaignTransport.SendMutable(9, new Memory<byte>(packet)); },
+            Send = packet => { _ = session.SendMissionRequest(9, new Memory<byte>(packet)); },
             NumberDialog = ShowNativeSendMoneyDialog,
             AskAll = target => (_menuInput ?? throw new InvalidOperationException("송금 묻기의 실제 Tell 미연결")).ShowTell($"asksend({target})"),
             Assertion = () => ErrorLog.Note("송금 inSingle 원문 진단"),
@@ -238,7 +238,7 @@ public sealed partial class ClientHostGame
             Clock = () => unchecked((uint)Environment.TickCount),
             Tell = text => (_menuInput ?? throw new InvalidOperationException("무승부 안내의 실제 Tell 없음")).ShowTell(text),
             LocalOwner = () => session.MissionPlayer.BattleOwner,
-            Send = packet => { _ = session.CampaignTransport.SendMutable(9, new Memory<byte>(packet)); },
+            Send = packet => { _ = session.SendMissionRequest(9, new Memory<byte>(packet)); },
         });
     }
 

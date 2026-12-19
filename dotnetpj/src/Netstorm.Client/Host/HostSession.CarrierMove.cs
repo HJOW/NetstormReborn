@@ -65,7 +65,7 @@ public sealed partial class HostSession
             Connected = (first, second) => { RequireCarrierMoveWorld(); return anchor.GraphAt(first.X, first.Y) == anchor.GraphAt(second.X, second.Y); },
             Movement = type => { RequireCarrierMoveWorld(); return PriestWorld.MovementProcessType(type); },
             Path = (sid, movement) => { RequireCarrierMoveWorld(); _ = movement; return CurrentPathRuntime(unchecked((int)sid.Value)); },
-            Send = (target, packet) => { RequireCarrierMoveWorld(); _ = Connections.Registry.SendMutableNative(target, packet, Gameplay.PlayerRecords.Records, _surfaceStorage!.AssertDisplay); },
+            Send = (target, packet) => { RequireCarrierMoveWorld(); _ = SendMissionRequest(target, packet); },
             Regular = (sid, ev) => { RequireCarrierMoveWorld(); return PlayerProcesses.FindEvent(unchecked((int)sid.Value), ev) is not null; },
             Candidate = (sid, point) => { RequireCarrierMoveWorld(); var found = PathCarrierArrival.PickupCandidate(unchecked((int)sid.Value), point.X, point.Y); return (new Sid(unchecked((ushort)found.Sid)), found.Special); },
             ReturnPlace = point => { RequireCarrierMoveWorld(); return new Sid(unchecked((ushort)cleanup.ReturnPlaceAt(point.X, point.Y, 0))); },

@@ -35,7 +35,8 @@ public sealed partial class ClientHostGame
     private void SendNativeAiMoveRequest(int target, byte[] packet)
     {
         ArgumentNullException.ThrowIfNull(packet);
-        _ = _connections.Registry.SendMutableNative(target, packet, _gameplay.PlayerRecords.Records, _surfaceGlobals.Storage.AssertDisplay);
+        // 단일 미션은 로컬 서버가 다음 프레임에 받는다. (2026-12-19 2.287)
+        _ = (_missionSession ?? throw new InvalidOperationException("AI 이동 요청의 실제 Session 없음")).SendMissionRequest(target, packet);
     }
 
     /// <summary>AI 배치 확인 요청을 같은 세션의 실제 건설 요청 본체로 보낸다. 본체 설치 전에는 명시 실패한다.</summary>

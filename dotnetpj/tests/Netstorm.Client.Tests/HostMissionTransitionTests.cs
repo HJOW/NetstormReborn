@@ -783,6 +783,38 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(0u, owner.Runtime.State.Sequence);
     }
 
+    /// <summary>메뉴 경로 미션의 서버 요청(시설 업그레이드 58h)이 다음 프레임의 로컬 분배를 거쳐 실제 수신 본체에 닿는다.</summary>
+    /// <remarks>
+    /// 2026-12-19 2.287에서 채널9 요청이 상대 연결이 없어 버려지던 결함을 고정하려고 추가했다.
+    /// 요청 때의 사건4 예약 뒤 수신 본체가 사건3을 예약해야 배송된 것이다.
+    /// </remarks>
+    [Fact]
+    public void MenuMissionServerRequestReachesReceiver()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "savetheisland", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 안내 단계와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        int factory = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary).First(sid =>
+        {
+            ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
+            return (raw[11] & (RawSidPool.FreeBit | RawSidPool.DeadBit | RawSidPool.VoidBit)) == 0 && raw[10] < types.Count && (types[raw[10]].Flags2 & 0x4000u) != 0;
+        });
+        session.WorldFactoryUpgradeCommand.Request(factory);
+        Assert.True(session.PendingLocalMissionRequests > 0);
+        Assert.Null(session.PlayerProcesses.FindEvent(factory, 3));
+        scene.Frame();
+        Assert.Equal(0, session.PendingLocalMissionRequests);
+        Assert.NotNull(session.PlayerProcesses.FindEvent(factory, 3));
+    }
+
     /// <summary>미션 초기 사제 배치가 실제 설치 월드에서 원문 진단만을 내리는지 확인한다.</summary>
     /// <remarks>
     /// 사용법은 설치된 미션 세션에서 직접 호출한다. 출하 요새(BC1Menu)는 발동 조건(깃발 설정·빈 지역)에

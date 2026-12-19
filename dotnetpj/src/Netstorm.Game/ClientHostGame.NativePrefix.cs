@@ -35,6 +35,8 @@ public sealed partial class ClientHostGame
         // 일반 전투 Session의 송신 flush·시계 보정 폴링·수신 Poll을 원문 PollMissionPackets 위치에서 진행한다.
         if (_missionSession is { HasCampaignTransport: true, EditorWorldLoading: false } battle)
         {
+            // 앞 프레임에 보낸 단일 미션 서버 요청을 먼저 처리한다. (2026-12-19 2.287)
+            _ = battle.DeliverLocalMissionRequests();
             battle.CampaignTransport.Flush();
             _nativeBattleClockSynchronization?.Poll();
             _ = battle.CampaignTransport.Poll();

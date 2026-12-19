@@ -83,7 +83,9 @@ public sealed partial class ClientHostGame
         void SendConstruction(uint destination, byte[] packet)
         {
             if (!ReferenceEquals(_missionSession, session) || session.PlayerRecordViewsReleased) throw new InvalidOperationException("커서 건설 송신의 Session 반납 또는 교체");
-            ClientConstructionPacketSender.SendRequest(_gameplay, _surfaceGlobals, _connections, destination, packet);
+            // 건설 확정 요청은 단일 미션에서 로컬 서버가 다음 프레임에 처리한다. (2026-12-19 2.287)
+            if (_gameplay.World.MissionPost) _ = session.SendMissionRequest(unchecked((int)destination), packet);
+            else ClientConstructionPacketSender.SendRequest(_gameplay, _surfaceGlobals, _connections, destination, packet);
         }
         session.BuildCursorDevices(_surfaceGlobals.Storage.Types, effects, placement, dropping, returning, SendConstruction);
     }

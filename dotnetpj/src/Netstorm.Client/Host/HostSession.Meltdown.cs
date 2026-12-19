@@ -52,7 +52,7 @@ public sealed partial class HostSession
         uint token = target >= 0 && target < slots.Length ? slots[target] : 0;
         using NativeBattleSource? source = token == 0 ? null : Connections.PacketSources.Resolve(registry.Node(token))
             ?? throw new InvalidOperationException("Meltdown 실제 요청 Source 수명 미공개");
-        _ = registry.SendMutableNative(target, packet.ToArray(), Gameplay.PlayerRecords.Records, _surfaceStorage!.AssertDisplay);
+        _ = SendMissionRequest(target, packet.ToArray());
     }
     /// <summary>선택된 실제 장치만 호출하고 반납 뒤 패킷/풀 변경을 거부한다.</summary>
     private void RequireMeltdownWorld()
