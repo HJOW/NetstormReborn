@@ -815,6 +815,32 @@ public sealed class HostMissionTransitionTests
         Assert.NotNull(session.PlayerProcesses.FindEvent(factory, 3));
     }
 
+    /// <summary>메뉴 경로 미션의 GetTechnology 명령이 로컬 플레이어의 기술 내용물을 더한다.</summary>
+    /// <remarks>2026-12-19 2.290에서 사용자 제작 미션의 기술 지급이 무시되던 빈틈을 고정하려고 추가했다.</remarks>
+    [Fact]
+    public void MenuMissionGetTechnologyAddsContentForm()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 안내 단계와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 4; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        uint parent = session.PlayerWorld.CurrentTechnology();
+        Assert.NotEqual(0u, parent);
+        const int learned = 87;
+        bool Has() => session.PriestWorld.Carrier.FindContained((int)parent, 4, learned, 0) != 0;
+        Assert.False(Has());
+        uint code = DialogScriptCommands.Lookup("GetTechnology");
+        Assert.Equal(0x0200009fu, code);
+        Assert.True(game.DispatchNativeKnowledgeCommand(new InputEvent(code, 0, learned)));
+        Assert.True(Has());
+    }
+
     /// <summary>미션 초기 사제 배치가 실제 설치 월드에서 원문 진단만을 내리는지 확인한다.</summary>
     /// <remarks>
     /// 사용법은 설치된 미션 세션에서 직접 호출한다. 출하 요새(BC1Menu)는 발동 조건(깃발 설정·빈 지역)에

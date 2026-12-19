@@ -94,7 +94,9 @@ public sealed partial class ClientHostGame
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(menuInput);
-        if (!session.NativeLoaded) throw new InvalidOperationException("기술 획득은 적재된 실제 Session에서만 실행한다");
+        // 메뉴 미션은 로그인 9단계 적재 전에도 같은 조립된 월드를 쓰므로 현재 미션 Session인지로 확인한다. (2026-12-19 2.290)
+        if (!ReferenceEquals(session, _missionSession) || session.PlayerRecordViewsReleased)
+            throw new InvalidOperationException("기술 획득은 현재 실제 미션 Session에서만 실행한다");
         IReadOnlyList<OriginalTypeRecord> types = _surfaceGlobals.Storage.Types;
         RawNewTechnology.Acquire(OriginalEdition.Patch1078, type, new NewTechnologyHooks
         {

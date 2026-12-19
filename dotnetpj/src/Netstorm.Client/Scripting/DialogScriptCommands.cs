@@ -23,7 +23,7 @@ public static class DialogScriptCommands
             "sendbucks" => PlayerSendMoneyInput.SendFixed1000Command, "sendxbucks" => PlayerSendMoneyInput.SendCustomCommand,
             "sendallbucks2" => PlayerSendMoneyInput.SendAskAllCommand, "sendallbucks" => PlayerSendMoneyInput.SendConfirmAllCommand,
             "askeditfort" => 0x020000c9, "readfort" => 0x020000ca,
-            "showtechnology" => 0x020000a0, "cheatalltechnology" => 0x02000028,
+            "showtechnology" => 0x020000a0, "cheatalltechnology" => 0x02000028, "gettechnology" => 0x0200009f,
             "quitapp" => 0x02000001, "requestquitapp" => 0x02000094, "menujustclosed" => 0x020000be,
             "reloadtheams" => 0x02000123, "pause" => 0x020000cf, "techhelp" => 0x02000049,
             "getfulldeck" => 0x020000cd, "toggleminimap" => 0x02000037, "togglebottomgump" => 0x02000088,

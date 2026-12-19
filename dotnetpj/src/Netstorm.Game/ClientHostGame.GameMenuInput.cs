@@ -33,6 +33,7 @@ public sealed partial class ClientHostGame
     public bool DispatchNativeKnowledgeCommand(InputEvent input)
     {
         uint code = input.Code & 0x03ffffffu;
+        if (code == KnowledgeMenuScript.GetTechnologyCommand) return DispatchNativeGetTechnology(input);
         if (code is not (KnowledgeMenuScript.ShowTechnologyCommand or GameMenuCommands.ShowTecSideMenuCommand or GameMenuCommands.ShowTecMenu2Command)) return false;
         if ((input.Code & InputCode.Release) != 0) return true;
         HostSession? session = _missionSession;
@@ -60,6 +61,21 @@ public sealed partial class ClientHostGame
             NativeKnowledgeThemeHelpToken, command => _stateResources.Popup.Mark(command), () => _menuDirty = true);
         return true;
     }
+    /// <summary>대본의 GetTechnology 명령으로 현재 미션의 로컬 플레이어에게 기술을 지급한다.</summary>
+    /// <param name="input">y에 TYPE 번호를 담은 일반 입력 사건이다.</param>
+    /// <returns>명령을 소비했으므로 참이다.</returns>
+    /// <remarks>2026-12-19 2.290에서 사용자 제작 미션의 기술 지급이 무시되던 빈틈을 채우려고 추가했다.
+    /// 근거: cpppj ThemeTechnologyCommand.cpp의 DispatchGetTechnologyInput과 RawCampaignSession::LearnNewTechnology(원문492a30)다.</remarks>
+    private bool DispatchNativeGetTechnology(InputEvent input)
+    {
+        if ((input.Code & InputCode.Release) != 0) return true;
+        HostSession? session = _missionSession;
+        if (_nativeLoadingActive || !NativeGameMenuSessionReady(session)) return true;
+        LearnNativeDaisLocalTechnology(session!, unchecked((uint)input.Y),
+            _menuInput ?? throw new InvalidOperationException("기술 지급 안내의 실제 메뉴 입력 없음"));
+        return true;
+    }
+
     /// <summary>현재 공개된 월드가 게임 메뉴의 실제 세션 조회를 사용할 수 있는지 확인한다.</summary>
     private bool NativeGameMenuSessionReady(HostSession? session)
     {
