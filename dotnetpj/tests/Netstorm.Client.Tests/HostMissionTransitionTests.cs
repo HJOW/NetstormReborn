@@ -1428,6 +1428,20 @@ public sealed class HostMissionTransitionTests
         Assert.True(Coordinate(14) > x + 3, $"사제가 가지 않음 {Coordinate(14)}");
     }
 
+    /// <summary>Fort가 없는 메인 메뉴의 Multiplayer는 종료하지 않고 안내 창만 연다.</summary>
+    /// <remarks>2026-12-19 2.313에서 추가했다. 메타 화면이 없는 Fort를 읽다가 FileNotFoundException으로 종료하던 결함을 고정한다.</remarks>
+    [Fact]
+    public void MultiplayerWithoutFortShowsNoticeInsteadOfFailing()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var state = (ClientLocalStateGlobals)typeof(ClientHostGame).GetField("_localState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        scene.Game.DispatchNativeMainMenuCommand(new MainMenuAction("Multiplayer", ""));
+        // 예약이 있었다면 여기서 메타 화면으로 넘어가 예외가 난다.
+        for (int frame = 0; frame < 10; frame++) scene.Frame();
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.State.Next.Span));
+    }
+
     /// <summary>미션 덱에 여러 칸짜리 다리 조각이 채워지고, 덱 항목을 처음 잡아도 커서가 설치돼 종료하지 않는다.</summary>
     /// <remarks>2026-12-19 2.297에서 추가했다. 메뉴 경로 덱이 비던 것(생산 유지 Idle 꺼짐)·모든 조각이 1칸이던 것(빈 패턴 표)·
     /// 덱 항목 클릭이 게임을 종료하던 것(커서 미설치)을 고정한다.</remarks>

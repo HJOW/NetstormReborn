@@ -39,6 +39,17 @@ public static class ProductPresentation
     /// <summary>Reset All 확인 창의 일본어 본문이다.</summary>
     public const string ResetAllJapaneseBody = "<h2>すべてリセット</h2>\n<p>設定とキャンペーンの<br>進行状況をすべて<br>リセットしますか？<br>リセット後に<br>ゲームを終了します。\n$Button=リセット,Tell,Patch1101.ResetAllConfirmed\n$Button=キャンセル,Tell,Blank\n";
 
+    /// <summary>멀티플레이를 아직 시작할 수 없을 때 메인 메뉴에 여는 영어 안내다.</summary>
+    /// <remarks>
+    /// 2026-12-19 2.313에서 추가했다. 원문 [NotImplemented]의 확인 단추는 직전 Tell이 없으면 글자로 남아 전용 섹션을 둔다.
+    /// 멀티플레이 옵션 창을 옮기면(R11) 없앤다.
+    /// </remarks>
+    public const string MultiplayerUnavailableBody = "[MultiplayerUnavailable]\n<h2>Multiplayer</h2>\n<p>Multiplayer is not available in this version yet.\n$Button=OK,Tell,Blank\n";
+    /// <summary>멀티플레이 안내의 한국어 본문이다.</summary>
+    public const string MultiplayerUnavailableKoreanBody = "<h2>멀티플레이</h2>\n<p>이 버전에서는 아직 멀티플레이를 사용할 수 없습니다.\n$Button=확인,Tell,Blank\n";
+    /// <summary>멀티플레이 안내의 일본어 본문이다.</summary>
+    public const string MultiplayerUnavailableJapaneseBody = "<h2>マルチプレイ</h2>\n<p>このバージョンでは<br>マルチプレイを<br>まだ利用できません。\n$Button=OK,Tell,Blank\n";
+
     /// <summary>
     /// Startup의 원문 v주.부 정수 표기 뒤 제품 표기 11.01의 선행 0을 명시적으로 보존한다.
     /// </summary>
@@ -71,6 +82,12 @@ public static class ProductPresentation
         {
             if (korean) return ResetAllKoreanBody;
             if (japanese) return ResetAllJapaneseBody;
+        }
+        // 멀티플레이 안내의 한국어·일본어 본문이다.
+        if (Lower(target) == Lower(ProductVersion.CreditsObject + ".multiplayerunavailable"))
+        {
+            if (korean) return MultiplayerUnavailableKoreanBody;
+            if (japanese) return MultiplayerUnavailableJapaneseBody;
         }
         // 한국어·일본어의 새 항목 본문은 고정 번역본이다
         if (korean && IsCreditsTarget(target))
