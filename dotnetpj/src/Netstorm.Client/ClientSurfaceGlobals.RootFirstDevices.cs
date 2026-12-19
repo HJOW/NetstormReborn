@@ -154,9 +154,11 @@ public sealed partial class ClientSurfaceGlobals
             return;
         }
 
-        // 실제 선택 효과는 현재 Session 본체에서 잇는다. 미연결을 성공으로 꾸미지 않는다.
+        // 실제 선택 효과는 현재 Session의 살아 있는 선택 객체에서 잇는다.
+        // 2026-12-19 2.305: 여기가 미연결 예외라 걷는 유닛을 고른 채 같은 자리 객체가 갱신되면 게임이 종료됐다.
         Host.HostSession session = Gameplay.RequireSession();
         using IDisposable pin = Gameplay.PinCurrentRuntime(session);
-        throw new InvalidOperationException("호스트 선택 재검사의 실제 세션 본체 미연결(R6)");
+        session.RecheckActiveSelection((rememberedX, rememberedY, type) => unchecked((uint)Storage.ConnectionsExecutor()
+            .FindTypeAt(BitConverter.UInt32BitsToSingle(rememberedX), BitConverter.UInt32BitsToSingle(rememberedY), type)));
     }
 }

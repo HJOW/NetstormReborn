@@ -1213,6 +1213,69 @@ public sealed class HostMissionTransitionTests
         Assert.True((session.Pool.Slot(carrier)[11] & 3) != 0 || session.Pool.Slot(carrier)[10] != type, "낙하한 운반체가 남음");
     }
 
+    /// <summary>걷는 유닛을 고른 상태에서 같은 자리의 객체가 갱신돼도 게임이 종료하지 않고 선택이 유지된다.</summary>
+    /// <remarks>2026-12-19 2.305에서 추가했다. 선택 재검사가 미연결 예외였던 것을 고정한다.</remarks>
+    [Fact]
+    public void RepopOfSelectedWalkerKeepsRunning()
+    {
+        using var scene = new TransitionScene();
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        typeof(ClientHostGame).GetField("_cursor", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(scene.Game,
+            Activator.CreateInstance(typeof(ClientHostGame).Assembly.GetType("Netstorm.Client.Host.HostOriginalCursor", true)!, scene.Startup)!);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var storage = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage;
+        uint walker = (uint)Enumerable.Range(0, storage.Types.Count).First(index => storage.Types[index].Name == "sunWalker");
+        int golem = storage.FactoryExecutor().Create(walker, 0);
+        storage.SetAssetOwner(golem, 1);
+        storage.PopAsset(golem, 96f, 108f, 0);
+        var selection = scene.Game.EnsureNativeUserSelection(session, storage.Types, storage);
+        _ = session.SelectViaActiveSelection(unchecked((uint)golem), 1, 0);
+        // 이동 유닛을 고르면 실제 입력처럼 좌표와 TYPE을 기억해 재검사 대상이 된다.
+        selection.Remember(BitConverter.SingleToUInt32Bits(96f), BitConverter.SingleToUInt32Bits(108f), walker);
+        // 같은 자리에 다시 올려 선택 재검사를 지나가게 한다.
+        session.RepopWorldObject(golem, 0);
+        storage.PopAsset(storage.FactoryExecutor().Create(walker, 0), 100f, 108f, 0);
+        session.RunMissionFrame();
+        Assert.Equal(0, session.Pool.Slot(golem)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit));
+    }
+
+    /// <summary>사용자 이동 요청으로 내 사제가 걸어간다.</summary>
+    /// <remarks>2026-12-19 2.305에서 추가했다. 이동 수신이 운반체 경로만 시작해 사제를 보내면 게임이 종료됐다.</remarks>
+    [Fact]
+    public void RequestedPriestMoveStartsWalking()
+    {
+        using var scene = new TransitionScene();
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        int priest = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+                && types[session.Pool.Slot(sid)[10]].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+        float Coordinate(int offset) => BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[offset..]);
+        float x = Coordinate(14);
+        session.RequestWorldCarrierMove(priest, new RawPathPoint(x + 6, Coordinate(18)), 0);
+        // 요청 전달과 걷기 시간을 진행한다.
+        for (int frame = 0; frame < 300; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        Assert.True(Coordinate(14) > x + 3, $"사제가 가지 않음 {Coordinate(14)}");
+    }
+
     /// <summary>미션 덱에 여러 칸짜리 다리 조각이 채워지고, 덱 항목을 처음 잡아도 커서가 설치돼 종료하지 않는다.</summary>
     /// <remarks>2026-12-19 2.297에서 추가했다. 메뉴 경로 덱이 비던 것(생산 유지 Idle 꺼짐)·모든 조각이 1칸이던 것(빈 패턴 표)·
     /// 덱 항목 클릭이 게임을 종료하던 것(커서 미설치)을 고정한다.</remarks>

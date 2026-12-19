@@ -74,7 +74,7 @@ public sealed partial class HostSession
             Geyser = (parent, geyser) => { RequireCarrierMoveWorld(); ulong started = AiCarrierTarget.GoGeyser(parent, geyser); if (started == 0) return null; return CurrentPathRuntime(unchecked((int)parent.Value)); },
             AltarAllowed = (altar, parent) => { RequireCarrierMoveWorld(); return SessionDaisRegular.CanBridge(altar.Value, parent.Value); },
             Sacrifice = (parent, altar) => { RequireCarrierMoveWorld(); AiSacrificeRequest.Begin(parent, altar); },
-            Start = request => { RequireCarrierMoveWorld(); RawPathProcess? started = StartCarrierPath(request); return started?.Runtime; },
+            Start = request => { RequireCarrierMoveWorld(); RawPathProcess? started = StartMotionPath(request); return started?.Runtime; },
         });
     }
 

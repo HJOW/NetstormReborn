@@ -37,9 +37,15 @@ public sealed partial class HostSession
     }
 
     /// <summary>원문 StartMotion처럼 현재 부모 종류에 맞는 실제 경로만 시작한다.</summary>
-    private RawPathProcess? StartCarrierEscapePath(int parent, RawPathPoint point)
+    private RawPathProcess? StartCarrierEscapePath(int parent, RawPathPoint point) =>
+        StartMotionPath(new RawPathStartRequest(parent, point, 0, 0, 0, 0, 0));
+
+    /// <summary>요청 부모의 종류(사제·운반체·건설 운반)에 맞는 실제 경로를 시작한다.</summary>
+    /// <remarks>2026-12-19 2.305에서 사용자 이동 요청과 함께 쓰도록 나눴다. 이동 수신이 운반체 경로만 시작해 사제를 걷게 하면 종료됐다.
+    /// 근거: cpppj RawCampaignSession.cpp의 StartMotion이며 move.start도 같은 분배를 쓴다.</remarks>
+    private RawPathProcess? StartMotionPath(RawPathStartRequest request)
     {
-        var request = new RawPathStartRequest(parent, point, 0, 0, 0, 0, 0);
+        int parent = request.Parent;
         uint kind = Pool.Slot(parent)[10];
         if (kind == PathStartState.PriestType) return StartPriestPath(request);
         if (kind is 133 or 111 or 141 or 146 or 135 or 137 or 156) return StartCarrierPath(request);

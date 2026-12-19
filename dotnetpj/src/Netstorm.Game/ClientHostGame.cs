@@ -522,7 +522,7 @@ public sealed partial class ClientHostGame : Game
             return session.TryDropCursor(input);
         };
         // 빈 커서의 편집 선택 모드만 같은 현재 월드의 객체 취득으로 전달한다.
-        _menuInput.WorldObjectPickup = HandleNativeEditorObjectPickup;
+        _menuInput.WorldObjectPickup = HandleNativeWorldPrimaryClick;
         // 오른쪽 누름 Pick 관문은 같은 활성 커서·정지 관문 뒤에 연결한다. 메뉴 열기는 R6-G5c2다.
         _menuInput.WorldObjectMenu = HandleNativeWorldObjectMenu;
         // 메뉴 사제 건설은 같은 일반 명령 꼬리에 연결한다. 근거: cpppj CampaignObjectMenuClient.cpp 183~194행이다.
