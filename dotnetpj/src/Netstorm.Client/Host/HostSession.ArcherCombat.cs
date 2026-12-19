@@ -146,7 +146,8 @@ public sealed partial class HostSession
     /// <param name="seconds">직전 프레임과의 게임 초 차이다.</param>
     public void SetMissionFrameDelta(double seconds)
     {
-        if (!double.IsFinite(seconds) || seconds < 0) throw new ArgumentOutOfRangeException(nameof(seconds), "미션 프레임 경과 초 오류");
+        // 네트워크 시각 정렬로 게임 시계가 뒤로 갈 수 있어 원문처럼 음수 경과를 받는다(DN-MP-06과 같은 처리, 2026-12-20 2.344).
+        if (!double.IsFinite(seconds)) throw new ArgumentOutOfRangeException(nameof(seconds), "미션 프레임 경과 초 오류");
         _worldArcherFrameDelta = seconds;
     }
 

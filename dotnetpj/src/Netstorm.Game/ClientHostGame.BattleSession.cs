@@ -21,6 +21,9 @@ public sealed partial class ClientHostGame
             || !storage.Links.Battle || storage.Links.Mission || _gameplay.World.MissionPost || _gameplay.World.Editor != 0)
             throw new InvalidOperationException("전투 Session의 실제 State7/비미션 전투 준비 필요");
         // 준비된 Player1의 실제 Core10BYTE 주소만 허용하며 Player 선택·초기화를 다시 실행하지 않는다.
+        // 메타 전투방(이전 상태 33)에서 시작하면 원문 정리가 Core를 비운 채 둔다. cpp 대기실 경로처럼 Player1 Core를 다시 고른다.
+        // 2026-12-20 2.344에서 추가했다. 없으면 전투 월드를 만들지 못했다.
+        if (_gameplay.CoreData.Current.IsEmpty) _gameplay.CoreData.Select(_gameplay.Player, 0u, 1, 1);
         var players = _gameplay.PlayerRecords.Records;
         if (players.Length != 9 * 180 || !_gameplay.CoreData.Players.Equals(players)
             || !_gameplay.CoreData.Current.Equals(players.Slice(180 + 0x6c, 10)))
