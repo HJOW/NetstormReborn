@@ -34,6 +34,9 @@ public sealed partial class HostSession
                 // 윈드 플라이어(0x50a050)와 아이스 타워(0x50e888)도 cpppj 세션 분배에 있는 장기 본체다. (2026-12-20 2.337)
                 if (vtable == 0x50e668 || (vtable is 0x509810 or RawNuggetRegular.NuggetVtable or 0x50a050 or 0x50e888 && storage.UsesNativeTransmissionDevices()))
                     return storage.HandleDefaultRegular(sid, ev, count, payload);
+                // 애시드 장벽(0x50e738)은 현재 세션의 포획 패킷 본체를 함께 쓴다. (2026-12-20 2.338)
+                if (vtable == RawAcidFence.FenceVtable && _worldAcidZap is { } zap && storage.UsesNativeTransmissionDevices())
+                    return storage.AcidFence(zap, () => MissionPlayer.BattleOwner).Handle(new Sid(unchecked((ushort)sid)), ev, count, payload);
                 // 신전 소용돌이의 사건 1(상승 프레임)·2(회오리 애니메이션)다. 사건 0·3의 장치는 아직 없어 사슬에 남긴다. (2026-12-20 2.337)
                 if (vtable is 0x5196f0 or 0x5197a8 or 0x519860 or 0x519918 && ev is 1 or 2 && _daisAssetRegular is { } vortex)
                     return vortex.Handle(sid, ev, count, payload);

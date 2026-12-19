@@ -94,6 +94,50 @@ public sealed partial class RawSurfaceStorage
         }
         return _arcSpire;
     }
+    // 애시드 장벽 정기 본체다. 처음 쓴 세션의 패킷 본체가 바뀌면 다시 만든다.
+    private RawAcidFence? _acidFence;
+    private RawAcidZap? _acidFenceZap;
+
+    /// <summary>VT 0x50e738의 애시드 장벽 정기 본체를 현재 편집·권한·동맹·전송 장치로 만든다. cpppj AcidFence()와 같은 결선이다.</summary>
+    /// <param name="zap">현재 세션의 0x61 포획 패킷 작성·수신 본체다.</param>
+    /// <param name="localOwner">48bfe0 호출 시점의 로컬 소유자다.</param>
+    /// <remarks>2026-12-20 2.338에서 추가했다.</remarks>
+    public RawAcidFence AcidFence(RawAcidZap zap, Func<uint> localOwner)
+    {
+        ArgumentNullException.ThrowIfNull(zap);
+        if (!UsesNativeTransmissionDevices() || _rewardDevices.Editor is null || _arcSpireAlliances is null)
+            throw new InvalidOperationException("애시드 실제 현재 편집·동맹 장치 미연결");
+        if (_acidFence is null || !ReferenceEquals(_acidFenceZap, zap))
+        {
+            var hooks = new AcidFenceHooks
+            {
+                Range = parent => Types[Pool.Slot(parent.Value)[10]].Range,
+                Find = FindTypeAtForArcSpire,
+                Iterate = (area, consume) =>
+                {
+                    var finder = new RawSquidFinder(Pool, Hash, Types);
+                    for (int current = finder.Begin(area, 1); current != 0; current = finder.Next()) consume(new Sid(unchecked((ushort)current)));
+                },
+                ReserveRegular = () => AllocateResourceRegular(),
+                Regular = (parent, @event, payload) => ConstructResourceRegular(parent.Value, @event, payload),
+                Damage = (target, amount, owner, source) => AttackCall(current => { NeedAttack(current.Damage)(target.Value, amount, owner, source.Value); return 0; }),
+                Broadcast = packet => (_transmissionDevices.Broadcast ?? throw new InvalidOperationException("애시드 현재 실제 방송 장치 미연결"))(packet),
+                SetFrame = (parent, frame) => FrameExecutor().Set(parent.Value, frame, 0),
+            };
+            var special = new AcidFenceTypes
+            {
+                RainFlyer = () => GameAux().RainFlyerTypeBox.Value,
+                SunFlyer = () => GameAux().SunFlyerTypeBox.Value,
+                WindFlyer = () => GameAux().WindFlyerTypeBox.Value,
+            };
+            _acidFence = new RawAcidFence(Pool, Types, Frames, Spots, _arcSpireAlliances, () => Authority().Boss, _rewardDevices.Editor,
+                () => GameAux().MissionSettings[3], localOwner, special, zap, hooks);
+            _acidFenceZap = zap;
+        }
+
+        return _acidFence;
+    }
+
     /// <summary>후단 대여만 등록하며 순수 상태/본체는 초기화하지 않는다.</summary>
     public void BindAttackRuntime(RawSurfaceAttackBindings runtime)
     {

@@ -3283,3 +3283,5 @@ cpppj/src/client/NativeBattleReturnState.cpp	Netstorm.Game/ClientHostGame.Multip
 cpppj/src/client/TextPictureResources.h	Netstorm.Client/Gump/MarkupGameAssets.cs	87324232f45d1fea696b36a5128e962aaf2838ad	port
 cpppj/src/o/RawNuggetRegular.cpp	Netstorm.Core/Original/RawNuggetRegular.cs	ed20738b56d6db4563e4d8067a87b0bc0e00e489	port
 cpppj/src/o/RawNuggetRegular.h	Netstorm.Core/Original/RawNuggetRegular.cs	ed20738b56d6db4563e4d8067a87b0bc0e00e489	port
+cpppj/src/o/RawAcidFence.cpp	Netstorm.Core/Original/RawAcidFenceRegular.cs	800ff40cdf869f9e36a256a180397e48ac156702	port
+cpppj/src/o/RawAcidFence.h	Netstorm.Core/Original/RawAcidFenceRegular.cs	800ff40cdf869f9e36a256a180397e48ac156702	port
