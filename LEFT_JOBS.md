@@ -24,6 +24,8 @@
 
 현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1468 보관본](LEFT_JOBS.old.md#archive-20261215-through-1468)에, 그 앞 정리의 원문은 [1465 보관본](LEFT_JOBS.old.md#archive-20261212-through-1465)에 보존했다. 이전 이력은 [7절](#refs), 단위별 구현·검증은 아래 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
 
+**2026-12-19 스커미시 시작 섬 후보 2건(DN 2.320에서 발견, CP 미확인).** `sh3_n_2` 4번·`tnron51` 4번 영역은 전투 섬으로 만들면 사제가 지면 밖에 놓여 움직이지 못한다(DN 후보에서는 뺐다). cpppj `client/SkirmishStartIslands.inc`에는 남아 있으므로 CP 작업 때 재현 여부를 확인한다([DN 2.320](docs/dotnet-canon-2320-20261219.md)).
+
 **2026-12-19 공통 번역 자료 오역(DN 2.316에서 발견, 미수정).** `assets/lang/spanish`의 `Quit`가 `Dejar de fumar`(금연하다)다. 메인 메뉴 단추에 그대로 보인다. `european-overrides.json`으로 `Salir`를 지정하고 `tools/build_european_languages.py --write`·감사를 다시 돌린 뒤 cpppj·webpj·elecpj 산출물까지 갱신해야 한다.
 
 <a id="now"></a>
