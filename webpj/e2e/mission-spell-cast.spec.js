@@ -1,11 +1,12 @@
 // Early Mission의 실제 Cast 행·입력 큐·단독 요청/수신·주문 활성화·효과 정리를 검증한다. (WB04-E1318)
 const { test, expect } = require('@playwright/test');
+const { passTitleScreens } = require('./start-screens');
 test.use({ locale: 'en-US' });
 
 // 같은 고정 시각 앱으로 Tutorial3을 시작하고 실제 안내 단추를 눌러 조작 가능한 상태로 만든다.
 async function startTutorial(page) {
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-  await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/debug.html?fixed=25&aspect=4:3&title=1');
+  await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/debug.html?fixed=25&aspect=4:3&title=1'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
   await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
   // 타이틀 그림 구간은 고정 시각으로만 넘긴다.

@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { oracleFolder } = require('./l3-common');
+const { passTitleScreens } = require('./start-screens');
 
 // 오라클 해시 모음이다.
 const HASHES = JSON.parse(fs.readFileSync(path.join(oracleFolder('mission-starts'), 'hashes.json'), 'utf8'));
@@ -33,7 +34,7 @@ test.describe('전 미션 시작 상태', () => {
       const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, locale: 'en-US' }), page = await context.newPage();
       const errors = []; page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
       await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
-      await page.goto('/debug.html?fixed=25&aspect=4:3&title=1');
+      await page.goto('/debug.html?fixed=25&aspect=4:3&title=1'); await passTitleScreens(page);
       await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
       await page.locator('canvas').click();
       await page.evaluate(() => window.netstorm._prepareCampaignAudio());

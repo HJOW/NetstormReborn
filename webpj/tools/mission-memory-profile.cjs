@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { installAllyAi } = require('../e2e/ally-ai-test-control');
+const { passTitleScreens } = require('../e2e/start-screens');
 // 프로젝트와 이 계측의 원문 출력 파일이다.
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'extracted/webpj-e1404-mission-memory.json');
@@ -114,7 +115,7 @@ async function run() {
         page.on('pageerror', (error) => result.errors.push(error.stack ?? error.message));
         page.on('console', (message) => { if (message.type() === 'error') result.errors.push(message.text()); });
         await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-        await page.goto('http://localhost:9803/debug.html?fixed=25&aspect=4:3&title=1&lang=english');
+        await page.goto('http://localhost:9803/debug.html?fixed=25&aspect=4:3&title=1&lang=english'); await passTitleScreens(page);
         await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 });
         await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
         // 시작 그림과 메뉴의 실제 프레임을 모두 실행한다.

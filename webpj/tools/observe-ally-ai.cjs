@@ -1,6 +1,7 @@
 // 실행 결과 화면을 저장할 파일 API와 실제 Chromium 검사 도구다.
 const { chromium } = require('@playwright/test');
 const { installAllyAi } = require('../e2e/ally-ai-test-control');
+const { passTitleScreens } = require('../e2e/start-screens');
 // 사용자가 허용한 미션의 실제 아군 AI를 관찰할 프레임 상한이다.
 const mission = process.argv[2] ?? 'thewarbegins', limit = Number(process.argv[3] ?? 36000);
 // 게임 상태는 바꾸지 않고 실제 판정 호출 결과와 희생 종료 호출만 관찰한다.
@@ -11,7 +12,7 @@ async function run() {
     page.on('pageerror', error => errors.push(error.stack ?? error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-    await page.goto('http://localhost:9803/debug.html?fixed=25&aspect=4:3&title=1');
+    await page.goto('http://localhost:9803/debug.html?fixed=25&aspect=4:3&title=1'); await passTitleScreens(page);
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 });
     await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
     // 시작 그림과 메뉴를 원래 프레임 순서로 통과한다.

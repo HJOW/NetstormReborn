@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
+const { passTitleScreens } = require('./start-screens');
 // 기존 원본 관찰과 같은 실제 예산 표시 지점이다.
 const ORIGINAL = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tests', 'fixtures', 'original-budget-help', 'observation.json'), 'utf8'));
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
@@ -9,7 +10,7 @@ test.use({ hasTouch: true, isMobile: true, viewport: { width: 1024, height: 768 
 // 기존 실제 Tutorial1 진입 경로와 고정 프레임을 사용한다. 공격/포획/승리는 수행하지 않는다.
 async function ready(page) {
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1');
+  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
   await page.evaluate(() => {
     window.__startEvents = []; // 시작 화면의 실제 포인터와 클릭 특성을 관측한다.
@@ -17,13 +18,9 @@ async function ready(page) {
   });
   await page.locator('canvas').tap(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
   const start = await page.evaluate(() => ({ state: window.netstorm.state, events: window.__startEvents })); // 실패 시 실제 사건을 함께 출력한다.
-  expect(start.state, JSON.stringify(start.events)).toBe('title');
+  expect(start.state, JSON.stringify(start.events)).toBe('mainMenu'); // title 그림은 이 화면 전에 끝났다. (2026-12-20 WB04-E2812)
   expect(start.events.map(event => event.type)).toEqual(['pointerdown', 'pointerup', 'click']);
   expect(start.events[2].pointerId).toBe(start.events[0].pointerId);
-  for (let frame = 0; frame < 400 && await page.evaluate(() => window.netstorm.state !== 'mainMenu'); frame++) { // 실제 제목 루프를 제한된 프레임만 전진한다.
-    await page.evaluate(() => window.netstorm.stepFixedFrames(1));
-  }
-  expect(await page.evaluate(() => window.netstorm.state)).toBe('mainMenu');
   await page.evaluate(() => window.netstorm.stepFixedFrames(1));
   await page.evaluate(() => window.netstorm._beginCampaignFromDialog('Tutorial1'));
   await page.evaluate(() => window.netstorm.stepFixedFrames(120));

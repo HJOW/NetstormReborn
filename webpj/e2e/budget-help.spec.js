@@ -1,6 +1,7 @@
 // 원본 실행에서 확인한 스톰 파워 표시/생산 창의 실제 우클릭과 HELP 플래그 수명을 검사한다. (WB04-E1324)
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs'), path = require('node:path');
+const { passTitleScreens } = require('./start-screens');
 // 원본10.78 실제 화면과 관찰 기록이다. 웹 결과로 기대 화면을 생성하지 않는다.
 const ROOT = path.join(__dirname, '..', 'tests', 'fixtures', 'original-budget-help');
 const ORIGINAL = JSON.parse(fs.readFileSync(path.join(ROOT, 'observation.json'), 'utf8'));
@@ -9,7 +10,7 @@ test('스톰 파워 실제 우클릭은 원본처럼 About 팝업을 열고 도�
   test.setTimeout(180000); const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-  await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/debug.html?fixed=25&aspect=4:3&title=1');
+  await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/debug.html?fixed=25&aspect=4:3&title=1'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.evaluate(() => window.netstorm._prepareCampaignAudio());
   // 시작 그림과 실제 미션 안내 단추를 같은 고정 시계로 진행한다.

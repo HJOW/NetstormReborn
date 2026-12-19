@@ -2,6 +2,7 @@
 // 환경 변수 NETSTORM_COVERAGE_OUT 에 출력 경로를 주면 실행하고, 없으면 건너뛴다. `tools/port-map-session.mjs` 가 이 파일을 읽어 대응표의 `port` 행을 `session` 으로 올린다. (2026-11-23 WB04-E1282)
 const { test } = require('@playwright/test');
 const fs = require('node:fs');
+const { passTitleScreens } = require('./start-screens');
 
 test('Tutorial1 130프레임 동안 실행된 웹 모듈 목록을 수집한다(옵트인)', async ({ browser }) => {
   const out = process.env.NETSTORM_COVERAGE_OUT;
@@ -11,7 +12,7 @@ test('Tutorial1 130프레임 동안 실행된 웹 모듈 목록을 수집한다(
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
   // 페이지를 열기 전부터 모아야 모듈 적재 시점의 함수도 센다.
   await page.coverage.startJSCoverage({ resetOnNavigation: false });
-  await page.goto('/?fixed=25&aspect=4:3&title=1');
+  await page.goto('/?fixed=25&aspect=4:3&title=1'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
   await page.locator('canvas').click();
   await page.evaluate(() => window.netstorm._prepareCampaignAudio());

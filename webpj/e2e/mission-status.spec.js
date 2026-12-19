@@ -1,11 +1,12 @@
 // 실제 로컬 송금 수신→현재 MessageBoard 전달·미션 억제·후속 프레임을 확인한다. 자금과 수신 패킷은 명시한 검사 입력이다. (WB04-E1326)
 const { test, expect } = require('@playwright/test');
+const { passTitleScreens } = require('./start-screens');
 
 test('미션 SP 수신: 자금 증가 뒤 상태 안내 미연결 예외가 없고 원본 미션 억제를 유지한다', async ({ page }) => {
   test.setTimeout(180000); const errors = [];
   page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-  await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/debug.html?fixed=25&aspect=4:3&title=1');
+  await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/debug.html?fixed=25&aspect=4:3&title=1'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.evaluate(() => window.netstorm._prepareCampaignAudio());
   // 실제 Tutorial3의 시작 그림과 MORE/OK를 진행한다.

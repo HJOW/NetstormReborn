@@ -3,6 +3,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const { installAllyAi } = require('./ally-ai-test-control');
+const { passTitleScreens } = require('./start-screens');
 
 // 검사 전용 고정 시각을 원래 앱 프레임으로 진행한다. 게임 상태/gate/승패 값을 쓰지 않는다.
 async function step(page, frames = 2) { await page.evaluate((count) => window.netstorm.stepFixedFrames(count), frames); }
@@ -94,7 +95,7 @@ for (const dpr of [1.25, 2]) test.describe(`고DPI ${dpr}`, () => {
     page.on('pageerror', (error) => evidence.errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') evidence.errors.push(message.text()); });
     try {
       await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-      await page.goto('http://localhost:9803/debug.html?fixed=25&title=1&aspect=auto&lang=english');
+      await page.goto('http://localhost:9803/debug.html?fixed=25&title=1&aspect=auto&lang=english'); await passTitleScreens(page);
       await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 }); await page.locator('canvas').click();
       await page.evaluate(() => window.netstorm._prepareCampaignAudio());
       // 실제 시작 그림을 원래 프레임으로 끝내고 메뉴에 도달한다.
@@ -162,7 +163,7 @@ for (const dpr of [1.25, 2]) test.describe(`한국어 고DPI ${dpr}`, () => {
     page.on('pageerror', (error) => evidence.errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') evidence.errors.push(message.text()); });
     try {
       await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-      await page.goto('http://localhost:9803/debug.html?fixed=25&title=1&aspect=auto&lang=korean');
+      await page.goto('http://localhost:9803/debug.html?fixed=25&title=1&aspect=auto&lang=korean'); await passTitleScreens(page);
       await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 }); await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
       // 원래 시작 그림과 메뉴 도달을 고정 프레임으로 진행한다.
       for (let frames = 0; frames < 1200 && await page.evaluate(() => window.netstorm.state !== 'mainMenu'); frames += 20) await step(page, 20);

@@ -1,6 +1,7 @@
 // 실제 비고정 1-1/아군 AI에서 자동 모드 사건·시계 장벽·원래 입력·오류 저장/미션 반납을 검증한다.
 const { test, expect } = require('@playwright/test');
 const { installAllyAi } = require('./ally-ai-test-control');
+const { passTitleScreens } = require('./start-screens');
 // 두 패키지는 같은 형식이며 새로 설치한 값 대신 명시 활성 저장 상태로 시작한다.
 function packageText(id, source) { return JSON.stringify({ format: 'netstorm-mod-package', formatVersion: 1, manifest: { id, name: id, version: '1.0.0', apiVersion: '0.1.0', entry: 'main.js' }, modules: { 'main.js': source } }); }
 // 정상 모드는 실제 입력 단계로 사제 선택 한 번만 요청하고 상태 조회를 로그에 남긴다.
@@ -75,7 +76,7 @@ test('실제 1-1에서 모드 대기 중 Native 상태를 보존하고 다른 �
 test('고정 오라클에서는 저장된 모드 검증/실행을 강제로 끈다', async ({ page }) => {
     const errors = []; page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(() => { if (window === window.top) localStorage.setItem('netstorm.mods.v0', '의도적으로 손상된 저장소'); });
-    await page.goto('/index.html?fixed=25&title=1'); await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 });
+    await page.goto('/index.html?fixed=25&title=1'); await passTitleScreens(page); await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 });
     const result = await page.evaluate(() => ({ pending: window.netstorm._mods.pending, error: window.netstorm._mods.error, list: window.netstorm._mods.store.list(), frames: document.querySelectorAll('iframe[sandbox]').length, raw: localStorage.getItem('netstorm.mods.v0') }));
     expect(result).toEqual({ pending: false, error: null, list: [], frames: 0, raw: '의도적으로 손상된 저장소' }); expect(errors).toEqual([]);
 });

@@ -1,6 +1,7 @@
 const fs=require('node:fs'), {chromium,expect}=require('@playwright/test');
 const {installAllyAi}=require('../e2e/ally-ai-test-control');
 const {assertAllyAiMission,allyAiCondition}=require('../e2e/ally-ai-scope');
+const { passTitleScreens } = require('../e2e/start-screens');
 // 실제 다음 미션 연결은 현재 자동 승리 검사 범위와 별도로 보존한다.
 const NEXT={thewarbegins:'masterofwhirligigs',masterofwhirligigs:'savetheisland',savetheisland:'fragilefortune',fragilefortune:'thunderingpower',thunderingpower:'dissolvedalliance'};
 // 최신 사용자 지시로1-3/1-4도 승리 수집을 허용한다. 다음 미션의 브리핑 연결은 그대로 유지한다.
@@ -17,6 +18,7 @@ const condition=allyAiCondition(process.argv[4]??0,process.argv[5]??'default');
 const OUTPUT_BASE='extracted/ally-flow-'+mission+(condition.menuFrames||condition.profile!=='default'?'-wait'+condition.menuFrames+'-'+condition.profile:'');
 // 실제 시작 그림·메뉴의 모든 프레임을 통과한다.
 async function ready(page){
+ await passTitleScreens(page);
  await page.waitForFunction(()=>window.netstorm?.state==='clickToStart',null,{timeout:120000});await page.locator('canvas').click();await page.evaluate(()=>window.netstorm._prepareCampaignAudio());
  while(await page.evaluate(()=>window.netstorm.state!=='mainMenu'))await page.evaluate(()=>window.netstorm.stepFixedFrames(1));
  await page.evaluate(()=>window.netstorm.stepFixedFrames(1));

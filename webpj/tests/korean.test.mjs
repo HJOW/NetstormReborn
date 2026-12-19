@@ -602,8 +602,8 @@ function diskFetch(urls, failPattern = null) {
 // 한국어 묶음을 받지 못해도 영어 메뉴로 클릭 대기까지 간다. 진행률은 두 묶음의 합계를 가리킨다. (2026-10-31 WB03-N)
 test('Netstorm 적재: 언어별 묶음 선택과 한국어 실패 대체', async () => {
     const sizeOf = (bundle) => manifest.files.filter((entry) => entry.bundle === bundle).reduce((sum, entry) => sum + entry.size, 0);
-    const build = (language, fetch) => {
-        const app = new Netstorm({ language, fetch, audio: false, assetBase: 'http://localhost/data/', startMinWaitMs: 0 }); // 고정 최소 대기(6초)는 이 적재 시험과 무관하다. (2026-11-24 WB04-E1308)
+    const build = (language, fetch, titleScreens = false) => {
+        const app = new Netstorm({ language, fetch, audio: false, titleScreens, assetBase: 'http://localhost/data/', startMinWaitMs: 0 }); // 고정 최소 대기(6초)는 이 적재 시험과 무관하다. (2026-11-24 WB04-E1308)
         app._initializeClientRuntime(false);
         app._layout = { logicalWidth: 1024, logicalHeight: 768 };
         app._root = { ownerDocument: { ...fakeDocument().document, baseURI: 'http://localhost/' } };
@@ -634,6 +634,12 @@ test('Netstorm 적재: 언어별 묶음 선택과 한국어 실패 대체', asyn
     assert.ok(!englishUrls.some((url) => /Galmuri11|xlat\.korean/.test(url)));
     assert.ok(english._gameData.tellSection('Welcome').includes('Nimbus'));
     assert.deepEqual(english._loadProgress, { loaded: sizeOf('menu'), total: sizeOf('menu') });
+    // 시작 title 그림을 켜면 적재 뒤 먼저 title 상태이고, 끝나야 '클릭하여 시작'이 열린다. (2026-12-20 WB04-E2812)
+    const titled = build('english', diskFetch([]), true);
+    await titled._load();
+    assert.equal(titled._state, 'title');
+    titled._finishTitleScreens();
+    assert.equal(titled._state, 'clickToStart');
     // 한국어 글꼴을 받지 못하면 경고만 남기고 영어 메뉴로 클릭 대기에 간다(게임이 멈추지 않는다).
     const originalWarn = console.warn;
     const warnings = [];

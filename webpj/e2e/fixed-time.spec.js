@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 // 실제 음향 엔진을 유지하면서 GUI 검사 장치만 분리하는 선택적 환경 설정이다.
 const { installSilentAudioSink } = require('./silent-audio-sink');
+const { passTitleScreens } = require('./start-screens');
 
 // 화면 모드별 브라우저 크기·가로세로비 이름·cpppj 오라클 폴더이다. 4:3 은 1024×768, 16:9 는 논리 1366×768 이다. (2026-11-23 WB04-E1282)
 const ORACLE_ROOT = path.join(__dirname, '..', 'tests', 'fixtures', 'cpppj', 'candidate-225553df', 'tutorial1');
@@ -23,12 +24,12 @@ async function run(browser, missionFrames, aspect = '4:3') {
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
   await installSilentAudioSink(page);
   await page.goto(`/debug.html?fixed=25&originalTutorialPresentation=1&aspect=${aspect}&title=1`);
+  // 시작 그림은 '클릭하여 시작'보다 먼저라 여기서 진행하며 프레임을 센다. (2026-12-20 WB04-E2812)
+  const titleFrames = await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
   await page.locator('canvas').click();
   // 효과음 준비는 비동기라 프레임을 세기 전에 마친다(준비가 끝나지 않은 채 프레임을 돌리면 시작 시점이 달라진다).
   await page.evaluate(() => window.netstorm._prepareCampaignAudio());
-  let titleFrames = 0;
-  while ((await page.evaluate(() => window.netstorm.state)) !== 'mainMenu' && titleFrames < 1000) { await page.evaluate(() => window.netstorm.stepFixedFrames(1)); titleFrames += 1; }
   const titleGame = await page.evaluate(() => window.netstorm._gameClock.gameSeconds());
   // cpppj 기준선(`--mission Tutorial1`)은 메인 메뉴를 설치하고 주 루프 1프레임을 돈 뒤 미션을 시작한다(그 1프레임의 주변 바람 난수까지 같아야 난수열이 같다). 주 루프 프레임 번호는 이 1프레임을 포함해 센다. (2026-11-23 WB04-E1280)
   await page.evaluate(() => window.netstorm.stepFixedFrames(1));

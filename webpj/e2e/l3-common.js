@@ -9,6 +9,7 @@
 const { expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
+const { passTitleScreens } = require('./start-screens');
 
 // 단계 동작마다 웹에서 입력을 넣을 프레임 보정(단계 프레임에 더한다)이다. 위 규칙을 값으로 옮겼다. (2026-11-24 WB04-E1305, E1333 right -1 정리)
 const INJECT_SHIFT = { 'click-if': 1, click: -1, right: -1, key: -1, esc: -1, pointer: -1 };
@@ -39,7 +40,7 @@ async function runL3({ browser, plan, oracleDir, compare = true, inspect = null,
   const context = await browser.newContext({ viewport: { width: plan.screen.width, height: plan.screen.height }, locale: 'en-US' }), page = await context.newPage();
   const errors = []; page.on('pageerror', (error) => errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
-  await page.goto('/debug.html?fixed=25&originalTutorialPresentation=1&aspect=4:3&title=1');
+  await page.goto('/debug.html?fixed=25&originalTutorialPresentation=1&aspect=4:3&title=1'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
   await page.locator('canvas').click();
   await page.evaluate(() => window.netstorm._prepareCampaignAudio());

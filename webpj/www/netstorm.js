@@ -2,7 +2,7 @@ import { readClientCrtClock } from './core/client-crt-clock.js'; // 별도 CRT �
 // NetStorm 웹 클론(webpj)의 앱 수명·장면 전환 모듈이다.
 // 브라우저 안에 게임 Canvas 를 만들고, 컨테이너 크기·화면비(4:3, 16:10, 16:9)·기기 픽셀 비율에 맞춰
 // Canvas 의 크기와 위치를 계산·적용하며, 포인터·키보드 입력을 게임 논리 좌표로 바꾸고,
-// "로딩(자산 적재) → 클릭하여 시작 → 메인 메뉴(원본 복원)" 장면 전환과 프레임 루프를 제공한다.
+// "로딩(자산 적재) → 시작 title 그림 → 클릭하여 시작 → 메인 메뉴(원본 복원)" 장면 전환과 프레임 루프를 제공한다.
 // 메인 메뉴는 원본 자산(www/data)을 8비트 색 번호로 합성해 표시하고, 돌 버튼 입력·button.wav·메뉴 음악을 원본 규칙대로 처리한다.
 // 메인 메뉴 버튼이 여는 다음 화면(캠페인·데모·도움말·옵션 등)과 게임 규칙은 아직 없다(후속 단계). 그 화면들의 본문(Tell 섹션)은 GameData 로 조회할 수 있다.
 // 이 모듈은 import 시점에 DOM 을 건드리지 않으므로 Node 에서도 불러와 계산 함수를 검사할 수 있다.
@@ -300,7 +300,7 @@ export const AppState = Object.freeze({
     LOADING: 'loading',
     ERROR: 'error',
     CLICK_TO_START: 'clickToStart',
-    // 클릭하여 시작 뒤 메인 메뉴 전에 보이는 시작 title 그림 세 장(원본 4ab3e0)이다. 입력이 있으면 건너뛴다. (2026-11-22 WB04-E1184)
+    // '클릭하여 시작' 전에 보이는 시작 title 그림 세 장(원본 4ab3e0)이다. 입력이 있으면 건너뛴다. (2026-11-22 WB04-E1184, 2026-12-20 WB04-E2812: 클릭 뒤에서 앞으로 옮김)
     TITLE: 'title',
     MAIN_MENU: 'mainMenu',
     // 게임 규칙 없이 지면·절벽·받침을 점검하는 개발용 정적 화면이다. (2026-11-02 WB03-AA)
@@ -655,7 +655,7 @@ export class Netstorm {
             // Campaign 목록의 User Made Campaigns 행)를 원본처럼 보여 cpppj 오라클·원본 스크린샷과 같은 배치로 비교한다. 그 요소들의 동작(Edit·멀티플레이 등)은 여전히 구현하지 않는다.
             // 무브라우저 실행(tools/headless.mjs)의 오라클 비교 전용이며 기본값 false 이다. (2026-11-07 WB02-H)
             originalComparison: options.originalComparison ?? false,
-            // 시작 title 그림(원본 4ab3e0: title0·title6·title7 을 3초씩, 입력하면 건너뜀)을 클릭하여 시작 뒤에 보일지 여부이다. 기본은 켜짐이며 원본 비교 모드·개발용 지형 미리보기(?map=)·자동화 브라우저(navigator.webdriver)에서는 기본으로 건너뛰고,
+            // 시작 title 그림(원본 4ab3e0: title0·title6·title7 을 3초씩, 입력하면 건너뜀)을 '클릭하여 시작' 전에 보일지 여부이다. 기본은 켜짐이며 원본 비교 모드·개발용 지형 미리보기(?map=)·자동화 브라우저(navigator.webdriver)에서는 기본으로 건너뛰고,
             // 주소 `?title=1` 이면 항상 켜고 `?title=0` 이면 항상 끈다. (2026-11-22 WB04-E1184)
             titleScreens: options.titleScreens ?? (params.get('title') === '1' || (params.get('title') !== '0' && !(options.originalComparison ?? false) && !params.has('map') && !globalThis.navigator?.webdriver)),
             // 12차 스커미시를 Campaign 목록에 보일지 여부이다. 월드 생성까지 연결돼(WB04-E1105) 기본 true 이며 원본 비교 모드이거나 주소에 `?skirmish=0` 이 있으면 숨긴다. (2026-11-20 WB04-E1102, WB04-E1105: 기본값을 켬)
@@ -2905,11 +2905,16 @@ export class Netstorm {
         // 처음 방문(캐시 없음)에서 아직 받는 중인 자원(메뉴 음악·글꼴 적용)이 끝나기 전에 클릭하면 안 되므로 끝나거나 제한 시간이 지날 때까지 로딩 화면(100%)에 머문다. (2026-11-24 WB04-E1300)
         await this._awaitStartReadiness();
         if (generation !== this._loadGeneration) return;
-        this._setState(AppState.CLICK_TO_START);
-        if (this._resumeSettingsToMainMenu) { // 같은 문서에서 사용자가 설정을 적용한 뒤에는 메인 메뉴로 바로 복귀한다.
+        if (this._resumeSettingsToMainMenu) { // 같은 문서에서 사용자가 설정을 적용한 뒤에는 title 그림 없이 메인 메뉴로 바로 복귀한다.
+            this._setState(AppState.CLICK_TO_START);
             this._resumeSettingsToMainMenu = false; this._unlockAudio(); this._installIntroStateEffects();
             this._firstMenuPending = false; this._enterMainMenu(); this._openTell('Blank');
+            return;
         }
+        // 원본은 시작 때 State 39(인트로)를 설치하며 정리를 한 번 실행한다(title 그림·메인 메뉴보다 앞). (2026-11-23 WB04-E1280)
+        this._installIntroStateEffects();
+        // 시작 title 그림이 켜져 있으면 먼저 보이고(입력하면 건너뜀) 끝난 뒤 '클릭하여 시작'을 연다. 소리는 그 클릭 뒤부터이며 그림에는 소리가 없다. (2026-12-20 WB04-E2812, 사용자 요구)
+        if (this.options.titleScreens && this._resources?.titleScreens) this._enterTitleScreens(); else this._setState(AppState.CLICK_TO_START);
     }
 
     // '클릭하여 시작'을 열기 전에 시작 때 필요한 나머지 자원이 준비되기를 기다린다: 문서 글꼴 적재(`document.fonts.ready`)와 뒤에서 받는 메뉴 음악 묶음(성공이든 실패든 끝날 때까지).
@@ -3025,14 +3030,12 @@ export class Netstorm {
         if (this._state === AppState.ERROR) {
             this._load();
         } else if (this._state === AppState.TITLE) {
-            // 시작 title 그림 중의 입력은 남은 그림을 건너뛴다(원본 waitTitleBitmap 이 입력 때 true 를 돌려주는 흐름). (2026-11-22 WB04-E1184)
+            // 시작 title 그림 중의 입력은 남은 그림을 건너뛴다(원본 waitTitleBitmap 이 입력 때 true 를 돌려주는 흐름). 건너뛴 그 입력은 '클릭하여 시작'을 누르지 않는다. (2026-11-22 WB04-E1184, 2026-12-20 WB04-E2812)
             this._finishTitleScreens();
         } else if (this._state === AppState.CLICK_TO_START) {
             this._unlockAudio();
-            // 원본은 시작 때 State 39(인트로)를 설치하며 정리를 한 번 실행한다(title 그림·메인 메뉴보다 앞). (2026-11-23 WB04-E1280)
-            this._installIntroStateEffects();
-            // 시작 title 그림이 켜져 있으면 먼저 보이고(입력하면 건너뜀), 아니면 바로 메인 메뉴로 간다. (2026-11-22 WB04-E1184)
-            if (this.options.titleScreens && this._resources?.titleScreens) this._enterTitleScreens(); else this._enterMainMenu();
+            // title 그림과 State 39 정리는 이 화면을 열기 전에 끝났으므로 바로 메인 메뉴로 간다. (2026-12-20 WB04-E2812)
+            this._enterMainMenu();
             // 개발용 맵도 클릭/오디오 활성화 관문 뒤에만 연다. 없는 맵은 메뉴를 유지하며 원인을 알린다. (2026-11-02 WB03-AA)
             if (this.options.previewMap) {
                 try { this.previewMap(this.options.previewMap); }
@@ -3041,7 +3044,7 @@ export class Netstorm {
         }
     }
 
-    // 시작 title 그림 표시를 시작한다(원본 4ab3e0). 첫 그림부터 3초씩 보이고, 클릭·키 입력이 있거나 세 장이 끝나면 `_finishTitleScreens` 가 메인 메뉴로 보낸다. (2026-11-22 WB04-E1184)
+    // 시작 title 그림 표시를 시작한다(원본 4ab3e0). 첫 그림부터 3초씩 보이고, 클릭·키 입력이 있거나 세 장이 끝나면 `_finishTitleScreens` 가 '클릭하여 시작'으로 보낸다. (2026-11-22 WB04-E1184, 2026-12-20 WB04-E2812)
     // 고정 시각 모드에서는 시작 시각을 들어온 순간(마지막 프레임의 가상 시각)으로 잡아 세 장이 정확히 3초씩, 즉 프레임 밀리초로 나눈 프레임 수만큼 보이게 한다(원본 cpppj 의 고정 프레임 실행이 9초·25ms 프레임에 360프레임인 것과 같다). (2026-11-23 WB04-E1271)
     _enterTitleScreens() {
         this._titleStartedAt = this.options.fixedFrameMs > 0 ? (this._fixedStamp ?? 0) : null; this._titleBitmaps = [];
@@ -3049,16 +3052,17 @@ export class Netstorm {
         this._displayDirty = true;
     }
 
-    // 시작 title 그림을 끝내고 메인 메뉴로 간다(입력으로 건너뛰거나 세 장이 모두 끝났을 때). 이미 메인 메뉴이면 아무것도 하지 않는다. (2026-11-22 WB04-E1184)
+    // 시작 title 그림을 끝내고 '클릭하여 시작'을 연다(입력으로 건너뛰거나 세 장이 모두 끝났을 때). title 상태가 아니면 아무것도 하지 않는다. (2026-11-22 WB04-E1184, 2026-12-20 WB04-E2812)
     _finishTitleScreens() {
         if (this._state !== AppState.TITLE) return;
         this._titleStartedAt = null; this._titleBitmaps = [];
-        // 호스트가 같은 Native State42를 기다리고 있으면 메인 메뉴 설치 전에 그 중단 지점으로 돌려준다.
+        // 호스트가 같은 Native State42를 기다리고 있으면 시작 화면으로 가지 않고 그 중단 지점으로 돌려준다.
         if (this.platform.extensions.invoke('title.complete', () => false, this)) return;
-        this._enterMainMenu();
+        this._displayDirty = true;
+        this._setState(AppState.CLICK_TO_START);
     }
 
-    // 시작 title 그림의 현재 장을 검은 화면 가운데에 그린다. 첫 프레임에서 시작 시각을 잡고 경과 시간으로 장을 고르며 세 장이 끝나면 메인 메뉴로 간다. 그림은 처음 쓸 때 한 번만 RGBA 캔버스로 만든다. (2026-11-22 WB04-E1184)
+    // 시작 title 그림의 현재 장을 검은 화면 가운데에 그린다. 첫 프레임에서 시작 시각을 잡고 경과 시간으로 장을 고르며 세 장이 끝나면 `_finishTitleScreens` 를 부른다. 그림은 처음 쓸 때 한 번만 RGBA 캔버스로 만든다. (2026-11-22 WB04-E1184)
     _drawTitleScreen(ctx, width, height, now) {
         if (this._titleStartedAt === null || this._titleStartedAt === undefined) this._titleStartedAt = now;
         const index = titleScreenIndexAt(now - this._titleStartedAt), screens = this._resources?.titleScreens;

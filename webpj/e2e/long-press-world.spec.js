@@ -1,12 +1,13 @@
 // 실제 월드 객체의 오른쪽 클릭과 물리 마우스·터치 길게 누르기 결과를 비교한다.
 const { test, expect } = require('@playwright/test');
+const { passTitleScreens } = require('./start-screens');
 
 test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
 
 // 고정 시각 미션에 진입하고 브리핑만 닫는다. 승리·공격·포획은 수행하지 않는다.
 async function startMission(page, mission = 'Tutorial1') {
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1');
+  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
   await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
   for (let frame = 0; frame < 400 && await page.evaluate(() => window.netstorm.state !== 'mainMenu'); frame++) { // 원래 타이틀만 제한된 프레임으로 진행한다.

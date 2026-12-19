@@ -1,6 +1,7 @@
 // 허용 미션에서만 아군 AI를 실제로 만들고 현재 Player 상태 보존·자연 진행을 확인한다.
 const { test, expect } = require('@playwright/test');
 const { installAllyAi } = require('./ally-ai-test-control');
+const { passTitleScreens } = require('./start-screens');
 
 // 허용 목록 밖 미션은 페이지에 접근하기 전에 거부해 실수로 공격·포획 시험을 실행하지 않게 한다.
 test('아군 AI 검사: 허용 목록 밖 미션은 브라우저 상태를 읽기 전에 거부한다', async () => {
@@ -22,7 +23,7 @@ test('아군 AI 검사: 스커미시의 원래 개별 난이도를 보존한다'
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, difficulty: 2, skirmishAiCount: 1, skirmishAi2Diff: 3, skirmishAi2Ally: 0 } })));
-  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1&lang=en');
+  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1&lang=en'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 });
   await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
   // 실제 시작 그림과 동일한 월드 적재 경로를 실행한다.
@@ -57,7 +58,7 @@ test(`아군 AI 검사: ${mission} ${profile}의 실제 brain과 현재 Player �
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1', { waitUntil: 'domcontentloaded', timeout: 120000 }); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 });
   await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
   // 실제 시작 그림을 처리하고 원래 미션의 브리핑 단추만 누른다.
@@ -105,7 +106,7 @@ test('아군 AI 검사: 캠페인1-1의 현재 자금·동맹·이름·기술을
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1');
+  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 });
   await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
   // 원래 시작 그림·메뉴의 모든 프레임을 통과한 뒤 미션을 설치한다.

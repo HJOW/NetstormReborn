@@ -169,7 +169,7 @@ test('앱 적재 요청: 언어별 묶음을 데이터 폴더 아래에서만 �
     // 두 언어를 차례로 적재한다.
     for (const [language, bundles] of [['english', ['menu']], ['korean', ['menu', KOREAN_BUNDLE]]]) {
         const urls = [];
-        const app = new Netstorm({ language, fetch: recordingFetch(urls), audio: false });
+        const app = new Netstorm({ language, fetch: recordingFetch(urls), audio: false, titleScreens: false }); // 시작 그림은 이 요청 범위 시험과 무관하다. (2026-12-20 WB04-E2812)
         app._initializeClientRuntime(false);
         app._layout = { logicalWidth: 1024, logicalHeight: 768 };
         app._root = { ownerDocument: { baseURI: DOCUMENT_URL } };

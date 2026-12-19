@@ -2,6 +2,7 @@
 const fs = require('node:fs'), assert = require('node:assert/strict'), { chromium } = require('@playwright/test');
 // 난이도는 원래 메뉴/스커미시 설정을 보존하는 공용 아군 AI 활성화기로 유지한다.
 const { installAllyAi } = require('../e2e/ally-ai-test-control');
+const { passTitleScreens } = require('../e2e/start-screens');
 // 각 난이도의 최대 실제 프레임과 지형 씨앗이다. 생성 대본의 양측 시작 자금만12000으로 지정하며 플레이 중 SP/HP/승패를 쓰지 않는다.
 const LIMIT = 8000, SEED = 1;
 // 실제 단추 좌표를 논리 화면에서 브라우저 마우스로 누른다.
@@ -38,7 +39,7 @@ async function run() {
    const context=await browser.newContext({viewport:{width:1024,height:768},locale:'en-US'}),page=await context.newPage(),errors=[];
    page.on('pageerror',error=>errors.push(error.stack??error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
    await page.addInitScript(value=>localStorage.setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,difficulty:2,skirmishAiCount:1,skirmishAi2Diff:value,skirmishAi2Ally:0}})),level);
-   await page.goto('http://localhost:9803/debug.html?fixed=25&aspect=4:3&title=1&lang=en');await page.waitForFunction(()=>window.netstorm?.state==='clickToStart',null,{timeout:120000});await page.locator('canvas').click();await page.evaluate(()=>window.netstorm._prepareCampaignAudio());
+   await page.goto('http://localhost:9803/debug.html?fixed=25&aspect=4:3&title=1&lang=en'); await passTitleScreens(page);await page.waitForFunction(()=>window.netstorm?.state==='clickToStart',null,{timeout:120000});await page.locator('canvas').click();await page.evaluate(()=>window.netstorm._prepareCampaignAudio());
    while(await page.evaluate(()=>window.netstorm.state!=='mainMenu'))await page.evaluate(()=>window.netstorm.stepFixedFrames(1));
    await page.evaluate(()=>window.netstorm.stepFixedFrames(1));await installAllyAi(page,'skirmish',{preserveDifficulty:true});await observe(page);
    // 지형 씨앗과 자금 충분 조건(양측12000)을 생성 대본 입력으로 지정하고 원래 스커미시 적재를 사용한다.

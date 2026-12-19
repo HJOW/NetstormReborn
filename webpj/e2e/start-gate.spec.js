@@ -40,7 +40,7 @@ test('메뉴 음악을 다 받기 전에는 시작 클릭이 열리지 않고 �
   expect(background.menuCreated).toBe(false); expect(background.height).toBe(background.screenHeight);
   expect(background.top).toBe(background.expectedTop); expect(background.bottom).toBe(background.expectedBottom);
   await page.locator('canvas').click();
-  await page.waitForFunction(() => window.netstorm.state === 'mainMenu' || window.netstorm.state === 'title', null, { timeout: 30000 });
+  await page.waitForFunction(() => window.netstorm.state === 'mainMenu', null, { timeout: 30000 });
   expect(errors).toEqual([]);
 });
 
@@ -114,7 +114,7 @@ test('고정 최소 대기 6초: 자원이 일찍 와도 6초 전에는 클릭�
   await page.waitForFunction(() => window.netstorm.state === 'clickToStart', null, { timeout: 60000 });
   expect(Date.now() - startedAt, '열리기까지 최소 6초').toBeGreaterThanOrEqual(6000);
   await page.locator('canvas').click();
-  await page.waitForFunction(() => window.netstorm.state === 'mainMenu' || window.netstorm.state === 'title', null, { timeout: 30000 });
+  await page.waitForFunction(() => window.netstorm.state === 'mainMenu', null, { timeout: 30000 });
   expect(errors).toEqual([]);
 });
 

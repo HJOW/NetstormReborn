@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const { loadOracle, oracleFolder, INJECT_SHIFT } = require('./l3-common');
+const { passTitleScreens } = require('./start-screens');
 
 test('캠페인3-3 아크 스파이어 두 기와 적 건물 사이의 실제 브라우저 동작', async ({ page }) => {
   test.setTimeout(600000);
@@ -15,7 +16,7 @@ test('캠페인3-3 아크 스파이어 두 기와 적 건물 사이의 실제 �
   });
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
-  await page.goto('/debug.html?fixed=25&originalTutorialPresentation=1&aspect=4:3&title=1');
+  await page.goto('/debug.html?fixed=25&originalTutorialPresentation=1&aspect=4:3&title=1'); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click();
   await page.evaluate(() => window.netstorm._prepareCampaignAudio());
   // 실제 메뉴 도착까지 고정 시각의 정상 프레임을 진행한다.

@@ -1,6 +1,7 @@
 // 새 모드 호스트를 실제 아군 AI 1-1의 같은 Session/큐에 연결한다. 격리 로더/UI 완료로 세지 않는다.
 const { test, expect } = require('@playwright/test');
 const { installAllyAi } = require('./ally-ai-test-control');
+const { passTitleScreens } = require('./start-screens');
 
 // 원래 프레임만 진행하고 비동기 파일 적재에 실행 기회를 준다.
 async function step(page, frames = 1) { await page.evaluate((count) => window.netstorm.stepFixedFrames(count), frames); }
@@ -15,7 +16,7 @@ test('공개 조회는 RNG/풀을 바꾸지 않고 실제 입력 큐가 사제 �
     page.on('pageerror', (error) => errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-    await page.goto('/debug.html?fixed=25&title=1&aspect=4:3&lang=english');
+    await page.goto('/debug.html?fixed=25&title=1&aspect=4:3&lang=english'); await passTitleScreens(page);
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 }); await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
     // 실제 시작 그림을 정상 프레임으로 끝낸다.
     for (let frame = 0; frame < 1200 && await page.evaluate(() => window.netstorm.state !== 'mainMenu'); frame += 20) await step(page, 20);

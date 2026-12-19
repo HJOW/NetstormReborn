@@ -5,12 +5,14 @@ const { readFileSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
 // 장치가 없는 GUI 환경에서도 실제 오디오 엔진을 유지하는 선택적 검사 설정이다.
 const { installSilentAudioSink } = require('./silent-audio-sink');
+const { passTitleScreens } = require('./start-screens');
 
 // E1394 실제 관찰 원문의 SHA-256과 원래 저장 문자열을 함께 보존한 검사 자료다.
 const progress = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/natural-campaign1-1-progress.json'), 'utf8'));
 
 // 원래 시작 화면과 모든 고정 프레임을 거쳐 메뉴를 준비한다.
 async function mainMenu(page) {
+  await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 });
   await page.locator('canvas').click();
   await page.evaluate(() => window.netstorm._prepareCampaignAudio());

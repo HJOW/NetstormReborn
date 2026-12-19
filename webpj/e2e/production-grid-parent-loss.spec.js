@@ -1,5 +1,6 @@
 // 실제 미션의 Client Gump·Session Form 통지·가상 삭제를 통해 격자 부모 소실 보완을 검사한다.
 const { test, expect } = require('@playwright/test');
+const { passTitleScreens } = require('./start-screens');
 
 // 세 수명 경로는 독립 미션에서 실행해 FIFO 할당과 UI 등록 상태를 공유하지 않는다.
 for (const mode of ['close', 'reuse', 'reconnect']) {
@@ -10,7 +11,7 @@ for (const mode of ['close', 'reuse', 'reconnect']) {
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
-    await page.goto('/debug.html?fixed=25&aspect=4:3&title=1&lang=en');
+    await page.goto('/debug.html?fixed=25&aspect=4:3&title=1&lang=en'); await passTitleScreens(page);
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 });
     await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
     // 원래 타이틀·메뉴·로그인 프레임을 통과하며 목표 수행이나 승패 상태는 변경하지 않는다.

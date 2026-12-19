@@ -1,6 +1,7 @@
 // 실제 Document WebMCP 등록과 게임 UI·PNG·효과음 포함 녹화·다운로드·반납을 검증한다.
 const {test,expect,chromium}=require('@playwright/test');
 const fs=require('node:fs');
+const { passTitleScreens } = require('./start-screens');
 // 브라우저가 등록한 실제 Tool 객체로 실행하며 callback을 직접 호출하지 않는다.
 async function call(page,name,input={}){
  const result=await page.evaluate(async({name,input})=>{const tools=await document.modelContext.getTools(),tool=tools.find(item=>item.name===name);if(!tool)throw new Error('등록 도구 없음: '+name);return JSON.parse(await document.modelContext.executeTool(tool,input));},{name,input});
@@ -8,6 +9,7 @@ async function call(page,name,input={}){
 }
 // 사용자 시작 클릭으로 오디오 정책을 통과하고 원래 모든 시작 프레임을 실행한다.
 async function ready(page){
+ await passTitleScreens(page);
  await page.waitForFunction(()=>window.netstorm?.state==='clickToStart',null,{timeout:120000});await page.locator('canvas').click();await page.evaluate(()=>window.netstorm._prepareCampaignAudio());
  while(await page.evaluate(()=>window.netstorm.state!=='mainMenu'))await page.evaluate(()=>window.netstorm.stepFixedFrames(1));await page.evaluate(()=>window.netstorm.stepFixedFrames(1));
 }
