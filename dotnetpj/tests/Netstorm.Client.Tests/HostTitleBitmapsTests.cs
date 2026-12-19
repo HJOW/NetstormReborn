@@ -83,6 +83,24 @@ public sealed class HostTitleBitmapsTests
         using var scene = new Scene(); scene.FailLast = true; Assert.Throws<IOException>(scene.Title.Run); Assert.True(scene.Title.Active); Assert.Equal(2, scene.Title.ImageCount); Assert.Equal(0, scene.Title.Current);
         Assert.Equal(0u, scene.Title.Bitmaps.Span[7]); Assert.Equal(1, scene.Displays); scene.Title.Dispose(); Assert.Equal(0, scene.Title.ImageCount); Assert.True(scene.Title.Active); Assert.Throws<ObjectDisposedException>(scene.Title.Run);
     }
+    /// <summary>표시 중인 타이틀의 대기에서 입력이 오면 다음 그림을 건너뛰고 이미지를 모두 반납한 뒤 정상 복귀한다.</summary>
+    /// <remarks>2026-12-19 2.295에서 DN-CLOCK-1a의 입력 중단 갈래로 추가했다. 그림 0·6·7 각각의 대기에서 확인한다.</remarks>
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(6, 3)]
+    [InlineData(7, 4)]
+    public void InputDuringWaitStopsAndReleasesImages(int current, int displays)
+    {
+        using var scene = new Scene();
+        scene.Pump = () => { if (scene.Title.Current == current) scene.Input = 65; };
+        scene.Title.Run();
+        Assert.False(scene.Title.Active);
+        Assert.Equal(0, scene.Title.ImageCount);
+        Assert.Equal(current, scene.Title.Current);
+        // 지금까지의 그림 출력 뒤 마지막 검정 출력 한 번이다.
+        Assert.Equal(displays, scene.Displays);
+        Assert.All(scene.Screen.Pixels.ToArray(), pixel => Assert.Equal(0, pixel));
+    }
     /// <summary>최초 입력 중단은 파일/시계/그림을 앞당기지 않고 실제 검정 출력만 수행한다.</summary>
     [Fact]
     public void InitialInputSkipsFileAllocationAndGameWrite()
