@@ -55,6 +55,10 @@ public static class HostNsInfoRootDevices
         ArgumentNullException.ThrowIfNull(fill);
         ArgumentNullException.ThrowIfNull(send);
         byte[] packet = new byte[12];
+        // cpp SendMetaStatus처럼 머리(1, 1fh, 길이 12)를 먼저 쓰고 호출자가 4바이트부터 채운다. (2026-12-20 2.343)
+        packet[0] = 1;
+        packet[1] = 0x1f;
+        packet[2] = 12;
         fill(packet);
         send(packet);
     }

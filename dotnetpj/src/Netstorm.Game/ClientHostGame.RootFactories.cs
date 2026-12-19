@@ -12,14 +12,6 @@ public sealed partial class ClientHostGame
 {
     /// <summary>같은 미션 Root가 소유하는 NSInfo와 메시지 공장 집합이다. 진입할 때 만든다.</summary>
     private HostRootFactorySet? _rootFactories;
-    /// <summary>같은 미션 Root가 기록한 12BYTE 상태 송신 outbox다. R11 수송이 비운다.</summary>
-    private readonly List<byte[]> _rootStatusOutbox = [];
-    /// <summary>R11 수송이 비우는 같은 미션 Root의 상태 송신 기록이다.</summary>
-    public IReadOnlyList<byte[]> RootStatusOutbox => _rootStatusOutbox;
-    /// <summary>같은 미션 Root가 기록한 87BYTE 옵션 송신 outbox다. R11 수송이 비운다.</summary>
-    private readonly List<(uint Battle, byte[] Options, uint Kind)> _rootOptionOutbox = [];
-    /// <summary>R11 수송이 비우는 같은 미션 Root의 옵션 송신 기록이다.</summary>
-    public IReadOnlyList<(uint Battle, byte[] Options, uint Kind)> RootOptionOutbox => _rootOptionOutbox;
 
     /// <summary>같은 메뉴 주인과 저장소로 Root와 메시지 공장을 만들고 실제 Root에 묶는다.</summary>
     /// <param name="storage">같은 실제 풀과 자산 저장소다.</param>
@@ -102,13 +94,14 @@ public sealed partial class ClientHostGame
             Assertion = line => ErrorLog.Note("NSInfo 원문 진단 줄: " + line),
             PlayerSubscriber = () => _subscriberGlobals.MySubscriber.Value,
             PlayerAuxiliary = value => _gameplay.StateAuxFC4.Value = value,
-            PlayerData = (battle, options, kind) => _rootOptionOutbox.Add((battle, options.ToArray(), kind)),
-            BattleData = (battle, options, kind) => _rootOptionOutbox.Add((battle, options.ToArray(), kind)),
+            // 참가자·전투 옵션 변경을 67h 자료 패킷으로 보낸다. 그전에는 목록에 쌓기만 해 상대에게 전달되지 않았다. (2026-12-20 2.343)
+            PlayerData = (battle, options, kind) => ClientMetaDataSender.Send(battle, options, kind, SendNativeMetaPacket),
+            BattleData = (battle, options, kind) => ClientMetaDataSender.Send(battle, options, kind, SendNativeMetaPacket),
         };
         HostNsInfoWindows? created = null;
         var rootHooks = new HostNsInfoRootDevicesHooks
         {
-            SendStatus = packet => _rootStatusOutbox.Add(packet.ToArray()),
+            SendStatus = packet => _ = SendNativeMetaPacket(packet.ToArray()),
             KickoffSound = () => audio.PlayGlobal("chalKickedoff.wav"),
             BattleGuySound = () => audio.PlayGlobal("guy.wav"),
             ParticipantMenu = (_, _) => throw new InvalidOperationException("참가자 메뉴는 R5 팝업 연결에서 잇는다"),
@@ -239,4 +232,11 @@ public sealed partial class ClientHostGame
         Attach = () => { _ = menus.Menu.Current(); },
         Translate = translate,
     };
+
+    /// <summary>메타 서버 연결(TCP 11)로 패킷 하나를 보낸다. NSInfo의 상태(1fh)·자료(67h) 송신이 쓴다.</summary>
+    /// <param name="packet">머리를 갖춘 패킷이다. 송신 관찰기가 길이를 확정할 수 있어 쓰기 가능한 기억 영역을 넘긴다.</param>
+    /// <returns>송신 관문을 통과하면 참이다.</returns>
+    /// <remarks>2026-12-20 2.343에서 추가했다.</remarks>
+    private bool SendNativeMetaPacket(Memory<byte> packet) =>
+        _connections.Registry.SendMutableNative(11, packet, _gameplay.PlayerRecords.Records, _surfaceGlobals.Storage.AssertDisplay);
 }
