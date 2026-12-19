@@ -23,6 +23,9 @@ public sealed partial class ClientHostGame
     /// <summary>실제 Game이 매 프레임 반복하는 현재 Guide 단계 몸체다. Begin 전에는 null이다.</summary>
     private RawMissionGuide? _nativeGuideStages;
 
+    /// <summary>원본 StartDemo 명령값이다. 근거: cpppj UberGump.cpp의 kStartDemo(0x020000c0).</summary>
+    private const uint StartDemoCommand = 0x020000c0u;
+
     /// <summary>같은 메뉴 입력의 Guide 제어 사건을 실제 Game 소유 Guide 분배에 연결한다.</summary>
     /// <remarks>
     /// 사용법은 제품 시작에서 <c>_menuInput</c> 조립 뒤 한 번 부른다. 원문 <c>UberGump::Event</c>의 Guide 제어 분배
@@ -65,6 +68,12 @@ public sealed partial class ClientHostGame
             if (owner.Runtime is null && CurrentMissionGuide is { Guided: true } direct &&
                 MissionGuideInput.DispatchFirst(input, () => MissionGuideInput.MissionFirst(direct.State, () => ShowNativeGuideStage(direct, CurrentMissionScript)))) return true;
             if (owner.Dispatch(input)) return true;
+            // 메인 메뉴 Demo 목록의 StartDemo는 MissionBegin과 같은 Guide 공장에 demo=1로 시작한다. (cpppj UberGump.cpp 1854행, 2026-12-19 2.286)
+            if ((input.Code & 0x03ffffff) == StartDemoCommand)
+            {
+                if ((input.Code & InputCode.Release) == 0) owner.Begin(_scriptStrings.Resolve(unchecked((uint)input.Y)), 1);
+                return true;
+            }
             // 현재 Guide의 원본 튜토리얼 사건은 일반 Gump보다 먼저 같은 입력을 받는다.
             return (CurrentNativeTutorialFrame()?.Event(input) ?? 0) != 0;
         };

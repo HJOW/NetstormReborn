@@ -406,7 +406,7 @@ public sealed partial class ClientHostGame : Game
         _mainMenu.Tree.Fonts.SetExtendedFace(KoreanFontFamily.Name, KoreanFontFamily.RegularFile, KoreanFontFamily.BoldFile);
         InitializeNativeGumpForms();
         _htmlWindows = new HostHtmlWindows(_mainMenu, _driver.Input, () => _clock.NowSeconds,
-            _ => throw new InvalidOperationException("HTML 링크 명령 소비자 미연결"));
+            DispatchNativeHtmlWindowLink);
         _htmlWindows.BindParser(_startup, raw => ScriptCommand.QueueScriptCommand(raw, _driver.Input, _scriptStrings,
             new ScriptCommandHooks { Lookup = DialogScriptCommands.Lookup, Unknown = name => Debug.WriteLine("HTML 스크립트 명령 미연결: " + name) }));
         _htmlText = new HostHtmlText(_mainMenu, _htmlWindows, _driver.Screen, Poll, (_, _) => _menuDirty = true,

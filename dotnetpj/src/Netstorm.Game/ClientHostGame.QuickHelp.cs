@@ -51,6 +51,16 @@ public sealed partial class ClientHostGame
         return bytes.AsSpan().StartsWith(new byte[] { 0xef, 0xbb, 0xbf }) ? QuickHelpBytes(OriginalText.Decode(bytes)) : Encoding.Latin1.GetString(bytes);
     }
 
+    /// <summary>Tell 창의 본문 링크(사용자 제작 캠페인 목록 등)를 창이 보관한 주소에서 읽어 도움말 링크와 같은 분배로 전달한다.</summary>
+    /// <param name="token">HTML 창이 소비하는 링크 주소다.</param>
+    /// <remarks>2026-12-19 2.286에서 링크를 누르면 "HTML 링크 명령 소비자 미연결"로 게임이 종료되던 결함을 고치려고 추가했다.
+    /// 근거: cpppj RawMenuControls.cpp의 ActivateHtmlWindowLink → HelpLink다.</remarks>
+    private void DispatchNativeHtmlWindowLink(uint token)
+    {
+        var parser = _htmlWindows?.Parser ?? throw new InvalidOperationException("HTML 링크의 실제 파서 없음");
+        DispatchNativeQuickHelpLink(parser.Resolve(token));
+    }
+
     /// <summary>현재 도움말 링크를 원본 내부 분배와 실제 스크립트 큐로 전달한다.</summary>
     private void DispatchNativeQuickHelpLink(string value)
     {
@@ -60,7 +70,8 @@ public sealed partial class ClientHostGame
                 new ScriptCommandHooks { Lookup = DialogScriptCommands.Lookup, Unknown = name => System.Diagnostics.Debug.WriteLine("도움말 스크립트 미연결: " + name) }),
             Help = (topic, mode, learn) => { RefreshNativeQuickHelpLanguage(); uint token = _scriptStrings.Store(topic); if (token > 0x0fffffffu) throw new OverflowException("도움말 문자열 별칭 범위 초과");
                 (_quickHelpInput ?? throw new InvalidOperationException("도움말 실제 입력 없음")).Open(0x70000000u | token, (int)mode, learn); },
-            External = (_, _, _) => throw new InvalidOperationException("도움말 외부 프로토콜 실행 미연결")
+            // 외부 프로토콜(웹·메일 주소 등)은 AGENTS.md의 외부 접속 금지에 따라 실행하지 않고 기록만 남긴다. 게임은 계속한다.
+            External = (original, _, _) => ErrorLog.Note("외부 링크 실행 안 함: " + original)
         });
     }
 

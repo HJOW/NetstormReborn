@@ -170,6 +170,9 @@ public sealed class HostMenuInput
     /// <summary>메뉴·안내 명령이 함께 쓰는 실제 문자열 고리다. 자동 검증의 미션 제어 명령 예약이 읽는다.</summary>
     public ScriptStringRing ScriptStrings => _strings;
 
+    /// <summary>원본 이름표에 없는 대본 명령의 조회 결과다. 이 값의 사건은 아무 일도 하지 않는다.</summary>
+    private const uint UnknownScriptCommand = 0xffffffffu;
+
     /// <summary>Help 등 상위 팝업의 실제 controlled 메뉴를 연결한다.</summary>
     public void BindPopup(HostPopupMenu popup) => _popup = popup ?? throw new ArgumentNullException(nameof(popup));
     /// <summary>실제 편집 맵 선택 전역과 입력 분배기를 연결한다.</summary>
@@ -213,8 +216,11 @@ public sealed class HostMenuInput
         if (_popup?.TrySetLongPress(target) == true) return; // 길게 누르기 켜짐/꺼짐도 같은 메인 메뉴 제한을 적용한다.
         if (_popup?.TrySetLongPressMs(target) == true) return; // 기준 시간도 같은 메인 메뉴 제한을 적용한다.
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return; // 폐기한 숫자 FPS는 상태를 바꾸지 않고 소비한다.
+        // 12차 스커미시는 아직 구현 전이다. 목록 항목을 눌러도 게임이 종료되지 않게 원문 "Not Implemented Yet" 창을 연다. (2026-12-19 2.286)
+        if (string.Equals(target, ProductVersion.CreditsObject + ".Skirmish", StringComparison.OrdinalIgnoreCase)) target = "NotImplemented";
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) _windows.RequestCloseAll();
-        else if (!_factory.ShowTell(target, 0, MissionSection).Found) throw new InvalidOperationException("Tell 섹션 없음: " + target);
+        // 사용자 제작 대본의 오타 섹션("tel", "tell nodeal" 등)은 원본처럼 창을 열지 않고 지나간다. 게임을 종료하지 않는다. (2026-12-19 2.286)
+        else if (!_factory.ShowTell(target, 0, MissionSection).Found) System.Diagnostics.Debug.WriteLine("Tell 섹션 없음: " + target);
         _changed();
     }
 
@@ -367,6 +373,8 @@ public sealed class HostMenuInput
         // 미션 세션의 튜토리얼·배치·내용물·기술·포획·상승 사건 명령은 Guide/Tutorial 프레임이 먼저 소비한다.
         // 직접 미션 진입이나 현재 단계와 다른 사건은 cpp 입력 꼬리처럼 상위 메뉴 미연결로 죽지 않고 소비만 한다. (2026-12-18 2.271)
         if ((input.Code & InputCode.Command) != 0 && IsMissionEventCommand(code)) return false;
+        // 대본의 오타 명령(예: 사용자 제작 미션의 "Show Technology")은 이름표에 없어 0xffffffff가 예약된다. 원본처럼 소비자 없이 버린다. (2026-12-19 2.286)
+        if (input.Code == UnknownScriptCommand) return false;
         if ((input.Code & InputCode.Command) != 0) _unhandled(new MainMenuAction("Command", code.ToString("x8")));
         return false;
     }

@@ -287,6 +287,30 @@ public sealed class HostBattleResultBoxTests
         Assert.Null(Field<GuideMissionOwner>("_nativeGuideOwner").Runtime);
     }
 
+    /// <summary>아직 구현 전인 스커미시 항목은 게임을 종료하지 않고 안내 창을 연다.</summary>
+    /// <remarks>2026-12-19 2.286에서 Campaign ▸ Skirmish 클릭이 "Tell 섹션 없음"으로 게임을 종료하던 결함을 고정하려고 추가했다.</remarks>
+    [Fact]
+    public void SkirmishTargetOpensNotImplementedInsteadOfFailing()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new ResultScene();
+        scene.MenuInput.ShowTell("Patch1101.Skirmish");
+    }
+
+    /// <summary>대본의 오타 명령과 없는 Tell 섹션은 아무 일도 하지 않고 게임을 종료하지 않는다.</summary>
+    /// <remarks>2026-12-19 2.286에서 사용자 제작 미션의 "Show Technology" 단추와 오타 섹션이 게임을 종료하던 결함을 고정하려고 추가했다.</remarks>
+    [Fact]
+    public void UnknownScriptCommandAndMissingSectionAreIgnored()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new ResultScene();
+        Assert.Equal(0xffffffffu, DialogScriptCommands.Lookup("Show Technology"));
+        Assert.False(scene.MenuInput.Dispatch(new InputEvent(0xffffffffu, 0, 55)));
+        scene.MenuInput.ShowTell("tel");
+    }
+
     /// <summary>정리 중단이 현재 전투를 읽어 공유 상자에 쓰고 메뉴가 같은 상자를 읽는다.</summary>
     [Fact]
     public void CleanupAbortReadsLiveBattleIntoSharedBox()
