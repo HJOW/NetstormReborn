@@ -28,7 +28,8 @@ public sealed partial class HostSession
             int form = lookup.Find(home, GameAux.SunAviaryProcessTypeBox.Value);
             SunAviaryProcess? process = form != 0 ? PlayerProcesses.FromForm(form) as SunAviaryProcess : null;
             RawSunAviaryProcess.FlyerDiedIn(Pool, process?.Fields, home,
-                (sid, flags) => storage.UnpopAsset(sid, flags), (sid, flags) => storage.RepopAsset(sid, flags),
+                // 비행장 후처리는 세션 월드 분배에 있다. 저장소 자원 분배로 다시 놓으면 종료돼 2026-12-19 2.309에서 월드 Pop으로 바꿨다.
+                (sid, flags) => UnpopWorldObject(sid, flags), (sid, flags) => RepopWorldObject(sid, flags),
                 fields => PlayerProcesses.RefreshForm(CurrentSunAviary(fields)), nativePhysical: true);
             return;
         }

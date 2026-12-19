@@ -969,7 +969,8 @@ public sealed class HostMissionTransitionTests
         object burning = typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
         burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
         var types = ((ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!).Storage.Types;
-        float start = BitConverter.UInt32BitsToSingle(session.Sp.Get(1));
+        float previous = BitConverter.UInt32BitsToSingle(session.Sp.Get(1));
+        bool earned = false;
         // 생산 화면의 유휴 갱신을 함께 돌려 로컬 AI가 전개할 생산 항목을 만든다.
         for (int frame = 0; frame < 6000; frame++)
         {
@@ -977,12 +978,52 @@ public sealed class HostMissionTransitionTests
             scene.Frame();
             session.RunMissionFrame();
             _ = session.UpdateProductionContents();
+            // AI는 수입을 곧 쓰므로 한 번이라도 늘었는지를 본다.
+            float current = BitConverter.UInt32BitsToSingle(session.Sp.Get(1));
+            earned |= current > previous;
+            previous = current;
         }
         bool golem = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
             .Any(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
                 && types[session.Pool.Slot(sid)[10]].Name == "sunWalker" && (session.Pool.Slot(sid)[40] & 1) == 0);
         Assert.True(golem, "아군 골렘이 완성되지 않음");
-        Assert.True(BitConverter.UInt32BitsToSingle(session.Sp.Get(1)) > start, "아군 SP가 늘지 않음");
+        Assert.True(earned, "아군 SP가 늘지 않음");
+    }
+
+    /// <summary>아군 AI는 한 번 전개한 항목의 재충전 뒤 발전기·대포를 더 전개한다.</summary>
+    /// <remarks>2026-12-19 2.309에서 추가했다. 내용물 재충전 정기가 처리되지 않아 AI가 골렘 1기 뒤로 아무것도 만들지 못했고,
+    /// 비행 유닛이 죽으면 비행장 재배치에서 종료되던 것을 함께 고정한다.</remarks>
+    [Fact]
+    public void LocalAiBuildsDefencesAfterRecharge()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", (uint?)1u])!;
+        session.BindAiStarted(() => true);
+        object burning = typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var types = ((ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!).Storage.Types;
+        var built = new Dictionary<int, string>();
+        // 재충전과 전투를 포함하는 시간 동안 로컬 AI의 발전기·대포·비행장을 찾는다.
+        for (int frame = 0; frame < 16000; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            session.SetMissionFrameDelta(0.05f);
+            scene.Frame();
+            session.RunMissionFrame();
+            _ = session.UpdateProductionContents();
+            if (frame % 100 != 0) continue;
+            for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++)
+            {
+                if ((session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) != 0 || session.Pool.Slot(sid)[34] != 1) continue;
+                string name = types[session.Pool.Slot(sid)[10]].Name;
+                if (name is "rainBattery" or "sunAviary" or "sunCannon") built[sid] = name;
+            }
+        }
+        // 재충전이 없으면 종류마다 한 번만 전개할 수 있다.
+        Assert.True(built.Values.GroupBy(name => name).Any(group => group.Count() > 1),
+            "같은 발전기·대포를 두 번 이상 전개하지 못함: " + string.Join(",", built.Values));
     }
 
     /// <summary>AI만 움직이는 장시간 전투가 미연결 장치로 종료되지 않는다.</summary>

@@ -3631,6 +3631,10 @@ public sealed partial class HostSession
     private RegularHandler RegularHandlerWithDais(RegularHandler? fallback) => (sid, ev, count, payload) =>
     {
         if (_daisRegular is not null && _daisRegular.Handles(sid)) return _daisRegular.Handle(sid, ev, count, payload);
+        // 내용물 Form의 정기는 재충전이다. 첫 실행은 지연을 돌려주고 다음 실행에서 "사용 불가" 비트를 지워 다시 붙인다.
+        // 2026-12-19 2.309: 이 분배가 없어 AI가 한 번 전개한 유닛·발전기·대포를 다시 만들지 못했다. 근거: cpppj ContentFormHost.cpp의 Damage다.
+        if (_worldContentForms is { } contentForms && BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid)) == new RawSquidForms(Pool).Vtable(6))
+            return contentForms.Damage(sid, unchecked((int)count), payload);
         // 사제가 짓는 건물(워크샾 0x4000·신전 0x200·제단 0x400000)의 피해(6699)와 건설 시작(6700)은 Damageable 부모인 자산 정기 본체가 처리한다.
         // 이전 처리기 사슬에는 이 부모를 받는 곳이 없어 사제가 도착해도 완공되지 않던 것을 2026-12-19 2.300에서 고쳤다.
         if (ev is 6699 or 6700 && _daisAssetRegular is { } asset && _terrainPopTypes is { } popTypes
