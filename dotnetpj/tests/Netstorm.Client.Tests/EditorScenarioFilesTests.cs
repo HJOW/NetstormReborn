@@ -133,4 +133,23 @@ public sealed class EditorScenarioFilesTests
         Assert.Throws<ArgumentException>(() => files.EnsureEnglish("NEW"));
         Assert.False(Directory.Exists(Path.Combine(temp.Root, "outside")));
     }
+
+    /// <summary>Save as 복사는 새 이름에 같은 내용을 쓰고, 내용이 다른 대상이 있으면 아무것도 덮지 않는다.</summary>
+    /// <remarks>2026-12-20 2.327의 편집 Save as 종료 수정과 함께 추가했다.</remarks>
+    [Fact]
+    public void CopyAsDuplicatesScenarioAndKeepsDifferentTarget()
+    {
+        using var temp = new EditorTempRoot();
+        byte[] original = [0xef, 0xbb, 0xbf, 0x78];
+        temp.Seed("d/OLD.english", original);
+        temp.Seed("d/TAKEN.english", [0xef, 0xbb, 0xbf, 0x79]);
+        using var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), temp.Work);
+        var files = new EditorScenarioFiles(workspace, Configuration());
+
+        files.CopyAs("OLD", "NEW");
+        Assert.Equal(original, File.ReadAllBytes(workspace.Resolve("d/NEW.english")));
+        files.CopyAs("NEW", "new");
+        Assert.Throws<IOException>(() => files.CopyAs("OLD", "TAKEN"));
+        Assert.Equal(new byte[] { 0xef, 0xbb, 0xbf, 0x79 }, workspace.Read("d/TAKEN.english"));
+    }
 }

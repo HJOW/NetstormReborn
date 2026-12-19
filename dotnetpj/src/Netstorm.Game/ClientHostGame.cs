@@ -495,7 +495,8 @@ public sealed partial class ClientHostGame : Game
         _menuInput.EditorAddIsland = DispatchNativeEditorAddIsland;
         // H-1f3a3b3d1: 진행 창 Start(ServerForceBattleStart)와 Abort/Cancel(LeaveBattle)을 원문 부모에 연결한다.
         BindNativeBattleInputCommands();
-        var fortConfirmation = new HostFortNameConfirmation(_startup, _mainMenu, _textEntry, _driver.Input, _scriptStrings, _editor.Workspace, _menuInput.ShowTell);
+        var fortConfirmation = new HostFortNameConfirmation(_startup, _mainMenu, _textEntry, _driver.Input, _scriptStrings, _editor.Workspace, _menuInput.ShowTell,
+            NativeSaveAsHeader, SaveNativeEditorFortAs);
         _saveFortDialog = new HostSaveFortDialog(_mainMenu, _htmlWindows, _htmlText, _textEntry, _startup, _driver.Screen,
             fortConfirmation.Confirm, _menuInput.ShowTell);
         _menuInput.BindNewFort(mode => _saveFortDialog.Show(mode, 1, _editor.CurrentName));

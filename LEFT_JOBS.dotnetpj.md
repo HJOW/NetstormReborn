@@ -255,6 +255,8 @@
 
 **2026-12-20 [2.326](docs/dotnet-canon-2326-20261220.md) 사용자 제보 2건.** 편집 덱 다리·건설 확정·Add Island 창을 고쳤다. 배포판 전체화면 커서는 개발 PC에서 재현하지 못해 게임이 직접 그리도록 바꿨다 — **사용자 환경 확인 대기**. 배포판 `README.txt`의 낡은 문장은 2026-12-20에 고쳤다(설치 폴더 무기록 확인).
 
+**2026-12-20 [2.327](docs/dotnet-canon-2327-20261220.md) 편집 Save as 종료 수정·R7 흐름 점검.** Save as가 게임을 종료하던 것을 고쳤다. 데모 3종·Restart·Leave(Replay/Main Menu)·재진입·Test Battle 진입은 정상이다. R7 남음: `options.cfg` 재실행 보존, 아이콘·ZIP 전수 대조.
+
 ### 0.2 최초 실행 상태 — 2.050 실제 Game 확인 완료(미션 결과·전체화면 재실행은 R6/R7)
 
 원본 관찰과 cpppj 1314 구현이 완료됐다. DN은 2.050에서 빈 사용자 루트·무옵션 데이터 사본으로 아래 네 항목을 실제 Game으로 확인했다. DN은 1.054(SL-5)부터 `NativeMainMenuState`가 `WelcomeGiven`으로 Welcome/Tips를 나누고, 1.246에서 실제 State3 Tick이 Welcome/Tips 대화창을 실제 HTML로 여는 것을 확인했으며(격리 사용자 루트), 1.250부터 기본 실행이 타이틀→메인 메뉴로 부팅한다. [원본 관찰](docs/exe/original-first-run-20261116.md) · [cpppj 1314](docs/exe/cpp-first-run-1314-20261116.md) · [1.246](docs/dotnet-canon-1246-20261129.md) · [2.050](docs/dotnet-canon-2050-20261213.md)

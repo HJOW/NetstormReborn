@@ -16,6 +16,40 @@ public sealed partial class ClientHostGame
             throw new InvalidOperationException("Editor 파일의 같은 실제 Game 소유 설치 전 Session 필요");
     }
 
+    /// <summary>Save as가 읽기 전용 표지를 지우는 현재 Template 머리 20바이트를 빌려준다.</summary>
+    private Memory<byte> NativeSaveAsHeader()
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("Save as의 현재 편집 세션 없음");
+        uint owner = _gameplay.Player.TemplateOwner;
+        if (owner >= 9) throw new ArgumentOutOfRangeException(nameof(owner), "Save as의 현재 Template 범위");
+        return session.Templates.Headers.Slice(checked((int)owner * 20), 20);
+    }
+
+    /// <summary>편집 Save as의 확정이다. 시나리오를 저장·복사하고 현재 이름을 바꾼 뒤 시나리오 창을 닫는다.</summary>
+    /// <param name="name">새 맵 이름이다.</param>
+    /// <remarks>
+    /// 근거: cpppj src/client/UberEditor.inc::OpenSaveFortNameDialog의 setName이다. 원문처럼 새 이름으로 저장한 뒤 이전 작업본은 지운다.
+    /// 파일 충돌·권한 실패는 게임을 끝내지 않고 안내한다. 2026-12-20 2.327에서 추가했다.
+    /// </remarks>
+    private void SaveNativeEditorFortAs(string name)
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("Save as의 현재 편집 세션 없음");
+        var editor = _editor ?? throw new InvalidOperationException("Save as의 편집 작업본 없음");
+        var startup = _startup ?? throw new InvalidOperationException("Save as의 시작 설정 없음");
+        try
+        {
+            string current = _stateResources.FortNames.Current();
+            SavePendingScenario(current);
+            new EditorScenarioFiles(editor.Workspace, startup.Configuration).CopyAs(current, name);
+            SetNativeEditorFortName(session, name);
+            CloseScenario(true);
+        }
+        catch (Exception error) when (error is ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            ShowScenarioError(error.Message);
+        }
+    }
+
     /// <summary>CRT 이름 비교처럼 첫 NUL 앞 ASCII 대문자만 접고 한글 등 UTF-8 이름의 나머지 문자는 보존한다.</summary>
     private static string FoldNativeEditorName(string name) => string.Concat(name.TakeWhile(value => value != '\0')
         .Select(value => value is >= 'A' and <= 'Z' ? (char)(value + 32) : value));
@@ -23,7 +57,15 @@ public sealed partial class ClientHostGame
     /// <summary>현재 이름의 전체 원문 부모를 실행한다. 준비 factory가 설치한 writer와 같은 Workspace로 Snapshot/Notify/이전 파일 삭제를 수행한다.</summary>
     public void SelectNativeEditorFortName(HostSession session, string name)
     {
-        RequireNativeEditorFileSession(session); ArgumentNullException.ThrowIfNull(name);
+        RequireNativeEditorFileSession(session);
+        SetNativeEditorFortName(session, name);
+    }
+
+    /// <summary>편집 중인 현재 이름을 바꾸고 원문 순서로 저장·이전 작업본 삭제를 실행한다.</summary>
+    /// <remarks>설치 중 선택과 설치 뒤 Save as가 함께 쓴다. 2026-12-20 2.327에서 분리했다.</remarks>
+    private void SetNativeEditorFortName(HostSession session, string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
         var startup = _startup ?? throw new InvalidOperationException("Editor 이름의 실제 Config 없음");
         var editor = _editor ?? throw new InvalidOperationException("Editor 이름의 실제 작업 장부 없음");
         var names = _stateResources.FortNames;

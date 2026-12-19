@@ -171,6 +171,32 @@ public sealed class EditorScenarioFiles
     private static bool SamePath(string first, string second) =>
         string.Equals(first.Replace('\\', '/'), second.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Save as의 새 이름으로 English와 현재 언어 시나리오 파일을 복사한다.</summary>
+    /// <param name="previous">지금 맵 이름이다.</param>
+    /// <param name="next">새 맵 이름이다. 대소문자만 다르면 아무것도 하지 않는다.</param>
+    /// <remarks>
+    /// 대상에 내용이 다른 파일이 있으면 아무것도 쓰기 전에 거부한다. 근거: cpppj src/client/EditorScenarioFiles.cpp::CopyAs다.
+    /// 2026-12-20 2.327에서 추가했다(그전에는 편집 Save as가 게임을 종료했다).
+    /// </remarks>
+    public void CopyAs(string previous, string next)
+    {
+        CheckMap(previous); CheckMap(next);
+        if (string.Equals(previous, next, StringComparison.OrdinalIgnoreCase)) return;
+        EditorScenarioPaths old = ResolvePaths(previous), target = ResolvePaths(next);
+        var copies = new List<(string Path, byte[] Bytes)>();
+        // English와 현재 언어만 복사하며 둘이 같은 경로면 한 번만 쓴다.
+        foreach (var (from, to) in new[] { (old.English, target.English), (old.Requested, target.Requested) })
+        {
+            if (copies.Any(item => SamePath(item.Path, to)) || ReadExisting(from) is not byte[] bytes) continue;
+            if (ReadExisting(to) is byte[] existing && !existing.AsSpan().SequenceEqual(bytes))
+                throw new IOException("Save as 대상 시나리오가 이미 있고 내용이 다릅니다: " + to);
+            copies.Add((to, bytes));
+        }
+
+        // 모두 확인한 뒤에 쓴다.
+        foreach (var (path, bytes) in copies) _workspace.Files.WriteAtomic(_workspace.Resolve(path), bytes);
+    }
+
     /// <summary>허용된 맵 이름으로 CPP 기본 Tutorial 문서의 UTF-8 BOM과 CRLF 바이트를 만든다.</summary>
     public static byte[] CreateDefaultEnglish(string map)
     {
