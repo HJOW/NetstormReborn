@@ -29,6 +29,10 @@ public sealed partial class ClientHostGame
             ClientChatPacketReceiver.Register(_gameplay, _surfaceGlobals, _connections, _chatWindowGlobals, dispatch, ReceiveNativePacketChat);
             RawBattleLeave.Register(dispatch, _gameplay.PlayerRecords.Records);
             PublishNativeEditorLoaded(session, _localState, lease);
+            // 생산 패널은 만들 때 유지 Idle을 끄고 적재 뒤 켠다. 편집 설치에는 켜는 곳이 없어 덱에 다리 조각이 생기지 않았고,
+            // 다리를 놓을 수 없었다. 2026-12-19 2.326
+            if (_missionProduction is { RootToken: not 0 } production && _mainMenu is not null)
+                _mainMenu.Tree.Lifetime.SetIdle(production.RootToken, true);
         }
         catch { ReleaseNativeEditorPackets(); throw; }
     }

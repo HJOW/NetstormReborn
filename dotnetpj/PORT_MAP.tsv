@@ -3270,3 +3270,8 @@ cpppj/src/client/ScenarioDocument.cpp	Netstorm.Client/Host/ScenarioDocument.cs	6
 cpppj/src/client/EditorScenarioModel.cpp	Netstorm.Client/Host/EditorScenarioModel.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
 cpppj/src/client/EditorScenarioController.cpp	Netstorm.Client/Host/EditorScenarioController.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
 cpppj/src/client/UberScenario.inc	Netstorm.Game/ClientHostGame.Scenario.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
+cpppj/src/client/EditorIslandDialog.cpp	Netstorm.Client/Host/HostMenuInput.cs	afe4ce5b45b8c786adba014946185cfec5799ae7	port
+cpppj/src/client/EditorIslandDrag.cpp	Netstorm.Client/Host/HostEditorIslandWindow.cs	1e8ff82539281da0f3373872159c69b2690d22a7	port
+cpppj/src/client/EditorIslandLayout.cpp	Netstorm.Client/Host/HostEditorIslandWindow.cs	4a835942aef744d13120c7e0b79959cb90f02d22	port
+cpppj/src/client/RawMenuEditorIsland.inc	Netstorm.Client/Host/HostEditorIslandWindow.cs	1e8ff82539281da0f3373872159c69b2690d22a7	port
+cpppj/src/client/RawCampaignEditorIsland.inc	Netstorm.Client/Host/HostSession.EditorIsland.cs	a526af5e42bf5ab7d68099f057139f4800125a2c	port

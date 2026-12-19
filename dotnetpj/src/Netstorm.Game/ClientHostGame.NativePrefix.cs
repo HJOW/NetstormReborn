@@ -41,6 +41,13 @@ public sealed partial class ClientHostGame
             _nativeBattleClockSynchronization?.Poll();
             _ = battle.CampaignTransport.Poll();
         }
+        // 편집 월드의 건설 요청도 같은 로컬 루프백(서버 9)을 지난다. 비우고 받지 않으면 놓은 다리·유닛이 확정되지 않고
+        // 어두운 예측 조각으로만 남는다. 2026-12-19 2.326
+        else if (_gameplay.World.Editor != 0 && _nativeEditorPacketLease is not null && _nativeEditorTransport is { Released: false } editorWire)
+        {
+            editorWire.Flush();
+            _ = editorWire.Poll();
+        }
         // 예약된 State7 전투 시작은 이번 프레임에서 실제 Source/월드를 소비한다.
         // 월드 설치가 메타 Session을 정리하므로 같은 프레임의 메타 Pump 뒤에 둔다.
         RunPendingNativeBattleStartFrame();

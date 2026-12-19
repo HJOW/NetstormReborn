@@ -491,6 +491,8 @@ public sealed partial class ClientHostGame : Game
             && EditorSaveGoMain.Dispatch(input, _localState.State.Next, () => SnapshotNativeCurrent(true));
         // 2.296: 편집 Test Battle 시작·복귀다.
         _menuInput.EditorTestBattle = DispatchNativeEditorTestBattle;
+        // 2.326: 편집 Add Island 창을 연다.
+        _menuInput.EditorAddIsland = DispatchNativeEditorAddIsland;
         // H-1f3a3b3d1: 진행 창 Start(ServerForceBattleStart)와 Abort/Cancel(LeaveBattle)을 원문 부모에 연결한다.
         BindNativeBattleInputCommands();
         var fortConfirmation = new HostFortNameConfirmation(_startup, _mainMenu, _textEntry, _driver.Input, _scriptStrings, _editor.Workspace, _menuInput.ShowTell);
@@ -578,7 +580,8 @@ public sealed partial class ClientHostGame : Game
         _gumpDrawing.IsMissionActive = () => _missionSession is not null;
         _driver.BindControlLocator(_mainMenu);
         // 최종 캠페인 엔딩은 모든 화면 입력보다 먼저 확인·종료 사건을 받는다. 2.284 DN-END-01이다.
-        _menuInput.ExclusiveInput = DispatchNativeFinalEnding;
+        // 섬 추가 창은 모달이라 열려 있는 동안 입력을 먼저 받는다.
+        _menuInput.ExclusiveInput = input => DispatchNativeFinalEnding(input) || DispatchNativeEditorIslandInput(input);
         // 15차 Reset All 확정은 사용자 Saves의 명시 파일만 초기화한 뒤 게임을 종료한다. 2.289이다.
         _menuInput.ResetAllConfirmed = ResetAllSettingsAndExit;
         _driver.BindInputHandler(_menuInput.Dispatch);
@@ -1263,6 +1266,7 @@ public sealed partial class ClientHostGame : Game
         if (!movieLocked && _nativeMinimap?.Refresh() == true) _menuDirty = true;
         // 원문439b13/439b18의지연삭제와Idle은현재입력뒤·Kernel준비앞에서실행한다.
         _menuInput?.FinishFrame();
+        UpdateNativeEditorIslandWindow();
         // 미션 프레임의 월드·건설 효과(연소 준비·Kernel 정기)는 현재 Runtime pin 안에서 실행한다.
         // 근거: 원문 프레임 처리의 월드 pin 보유다. WP-4d에서 실제 설치했다. 미션 없으면 종전대로 둔다.
         // SL-7: 영상 갱신 잠금 중에는 미션 프레임도 건너뛴다.

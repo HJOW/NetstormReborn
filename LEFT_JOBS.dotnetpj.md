@@ -253,6 +253,8 @@
 
 <a id="first-run"></a>
 
+**2026-12-20 [2.326](docs/dotnet-canon-2326-20261220.md) 사용자 제보 2건.** 편집 덱 다리·건설 확정·Add Island 창을 고쳤다. 배포판 전체화면 커서는 개발 PC에서 재현하지 못해 게임이 직접 그리도록 바꿨다 — **사용자 환경 확인 대기**. 남음: 배포판 `README.txt`의 낡은 문장(월드 플레이 미완료·설정 위치).
+
 ### 0.2 최초 실행 상태 — 2.050 실제 Game 확인 완료(미션 결과·전체화면 재실행은 R6/R7)
 
 원본 관찰과 cpppj 1314 구현이 완료됐다. DN은 2.050에서 빈 사용자 루트·무옵션 데이터 사본으로 아래 네 항목을 실제 Game으로 확인했다. DN은 1.054(SL-5)부터 `NativeMainMenuState`가 `WelcomeGiven`으로 Welcome/Tips를 나누고, 1.246에서 실제 State3 Tick이 Welcome/Tips 대화창을 실제 HTML로 여는 것을 확인했으며(격리 사용자 루트), 1.250부터 기본 실행이 타이틀→메인 메뉴로 부팅한다. [원본 관찰](docs/exe/original-first-run-20261116.md) · [cpppj 1314](docs/exe/cpp-first-run-1314-20261116.md) · [1.246](docs/dotnet-canon-1246-20261129.md) · [2.050](docs/dotnet-canon-2050-20261213.md)
@@ -630,7 +632,7 @@ AGENTS.md의 현행 4~16차와 이후 사용자 결정을 아래에 반영했다
 | 6 한국어 | 외부 갈무리11과 한국어 명칭 규칙. 표시용 부호화·`DisplayTextInput`의 선행 이식을 화면·번역과 연결한다. [전환 체크](#korean-font-change) |
 | 7 오류·로그 | 공통 오류/예외 처리와 상세 로그(`logs/yyyyMMddHHmmss.log`), 시작 실패부터 추적 가능해야 한다. **1.576 대조 항목은1.779에서 닫았다:** DN 실제 `ClientHostGame`의 표시 진단이 `LogClientDisplayAssertion`처럼 `AiDebug.AssertionDetail` 상세를 assertion보다 먼저 같은 사용자 오류 파일에 기록하고, 빈 상세·기존 선택 창 순서를 집중 검사했다. 시작 실패·전체 예외 공통 구조의 나머지 검증은 계속 이 절에서 본다. [cpppj 로그](docs/exe/cpp-error-log-20261111.md) · [1.779](docs/dotnet-canon-1779-20261205.md) · [2.324](docs/dotnet-canon-2324-20261219.md)(치명 종료에 호출 사슬 기록) |
 | 8 AA·FSR 1.0 | AA는 Options에서 별도 선택하며 기본OFF. **2026-11-29 후속:** FSR은 가로1280 초과 지원 해상도에서 자동ON,1280 이하로 낮추면 자동OFF·저장하며 FSR 직접 선택 항목은 지원 여부와 관계없이 제거한다. 미지원 환경에서는1280 초과 해상도를 선택할 수 없다. 지원 환경의1920·2560·3840 폭/네 화면비는 같은 화면비의1280 입력에서 확대한다.3840의16:9·16:10·4:3·5:4 높이는2160·2400·2880·3072. **DN 2.321~2.322 완료**, [DN-RES 체크(3.2)](#dotnet-resolution-1280)·[계획](docs/dotnet-resolution-1280-plan-20261128.md)·[CP1389 계약](docs/exe/cpp-resolution-auto-fsr-1389-20261129.md). |
-| 9 시나리오 Edit | **[2.323](docs/dotnet-canon-2323-20261219.md) 편집 UI 완료.** 새 맵 기본 `.english` 자동 생성, 누락 시 Test Battle 종료 오류 교정, 편집 UI에서 초기 SP·테크·플레이어·동맹 수정. [cpppj 편집](docs/exe/cpp-scenario-s3-ui-20261111.md) |
+| 9 시나리오 Edit | **[2.323](docs/dotnet-canon-2323-20261219.md) 편집 UI 완료.** 새 맵 기본 `.english` 자동 생성, 누락 시 Test Battle 종료 오류 교정, 편집 UI에서 초기 SP·테크·플레이어·동맹 수정. **[2.326](docs/dotnet-canon-2326-20261220.md)**: 편집 덱 다리 조각·건설 확정과 Add Island 창(새 맵의 섬 배치)을 복원. 남음: Add Island 화면 대조, 사용자 실제 편집 확인. [cpppj 편집](docs/exe/cpp-scenario-s3-ui-20261111.md) |
 | 10 알려진 버그 | **[2.324](docs/dotnet-canon-2324-20261219.md) 수정 10건 반영 확인.** cpppj의 34건 판정과 수정 10건을 해당 파일의 이식·검증에 반영하고 NB 번호를 기록한다. [판정표](docs/exe/cpp-known-bugs-status-20261111.md) |
 | 11 난이도 | Options 행과 AI 배율 부품 선행. 기본은 보통(원본), 쉬움은 적 AI의 다리·생산 주기 ×4와 채취 유닛 절반(최소 1), 어려움은 적 AI의 주기 ×½. 동맹 판정 포함. [cpppj 난이도](docs/exe/cpp-difficulty-d-20261111.md) |
 | 12 스커미시 | Campaign에서 시작/취소, 적 수·AI별 난이도/동맹, 금지 유닛 최대 5개(Outpost 포함). 멀티플레이 규칙의 임의 섬·간헐천. **2026-11-29 사용자 표시 요구:** 선택 표시는 `*` 문자열 대신 기존 Options와 같은 `$Checked=라벨,명령,인자,선택값,활성값` → `MenuGumpControls.AddChecked` → `MenuGumpDraw`의 선택 아이콘을 재사용한다. 현재 DN에는 Campaign의 `Patch1101.Skirmish` 항목 삽입만 있고 해당 설정 화면·선택 표시 생성기가 없어 이번에 교체할 구현은 없었다. 화면 구현 시 AI 수·개별 난이도·동맹·금지 유닛 모두 이 계약으로 확인한다. **2.319~2.320에서 설정 화면·시작·월드 생성을 구현했다([2.320](docs/dotnet-canon-2320-20261219.md)). 남은 것은 전투·승패의 사용자 확인이다.** [조사 근거](docs/dotnet-skirmish-selection-scope-20261129.md) · [cpppj 스커미시](docs/exe/cpp-skirmish-sk-20261111.md) |

@@ -97,6 +97,9 @@ public sealed class HostMenuInput
     /// <summary>편집 Test Battle(0x020000c2)의 시작과 편집 복귀를 연결한다.</summary>
     /// <remarks>2026-12-19 2.296에서 추가했다. 근거: cpppj src/client/UberGump.cpp의 kEditorTestBattleCommand 분기다.</remarks>
     public Func<InputEvent, bool>? EditorTestBattle { get; set; }
+    /// <summary>편집 Add Island(0x02000022) 명령으로 섬 추가 창을 연다.</summary>
+    /// <remarks>2026-12-19 2.326에서 추가했다. 근거: cpppj src/client/EditorIslandDialog.cpp다.</remarks>
+    public Func<InputEvent, bool>? EditorAddIsland { get; set; }
     /// <summary>활성 커서 뒤 선택 모드의 실제 월드 객체 취득을 처리한다.</summary>
     public Func<InputEvent, bool>? WorldObjectPickup { get; set; }
     /// <summary>활성 커서 뒤 실제 월드 우클릭 Pick 관문을 처리한다.</summary>
@@ -302,6 +305,7 @@ public sealed class HostMenuInput
         // 편집 SaveGoMain도 같은 위치에서 실제 저장 뒤 next3으로 메뉴 복귀를 예약한다.
         if (EditorSaveGoMain?.Invoke(input) == true) { _changed(); return false; }
         if (EditorTestBattle?.Invoke(input) == true) { _changed(); return false; }
+        if (EditorAddIsland?.Invoke(input) == true) { _changed(); return false; }
         if ((input.Code & 0x03ffffff) == RawIntroMenu.PlayIntroCommand)
         {
             _ = RawIntroMenu.DispatchPlayIntroInput(input, _introState ?? throw new InvalidOperationException("PlayIntro의 실제 Native 상태 미연결"));
