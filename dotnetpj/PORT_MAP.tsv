@@ -3286,3 +3286,4 @@ cpppj/src/o/RawNuggetRegular.h	Netstorm.Core/Original/RawNuggetRegular.cs	ed2073
 cpppj/src/o/RawAcidFence.cpp	Netstorm.Core/Original/RawAcidFenceRegular.cs	800ff40cdf869f9e36a256a180397e48ac156702	port
 cpppj/src/o/RawAcidFence.h	Netstorm.Core/Original/RawAcidFenceRegular.cs	800ff40cdf869f9e36a256a180397e48ac156702	port
 cpppj/src/client/RawSurfaceBalloon.cpp	Netstorm.Core/Original/RawSurfaceStorage.Regular.cs	d3767242feff49f4e7c9a1814168d8f6a6725b18	port
+cpppj/src/client/ClientCampaignTransport.cpp	Netstorm.Client/ClientPacketDispatch.cs	798369eb46de2ba2c23119c185804a6c37822863	port

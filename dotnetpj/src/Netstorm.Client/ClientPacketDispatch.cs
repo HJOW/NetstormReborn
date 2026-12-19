@@ -174,7 +174,7 @@ public static class ClientPacketDispatch
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null, Action? processChallengeState = null, Action<NativeBattleSource, bool>? dispatchNativeBattle = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null, Action? processChallengeState = null, Action<NativeBattleSource, bool>? dispatchNativeBattle = null, Func<(int Width, int Height)>? screenSize = null)
     {
         ArgumentNullException.ThrowIfNull(packet);
         ArgumentNullException.ThrowIfNull(game);
@@ -305,7 +305,12 @@ public static class ClientPacketDispatch
             // 005467d4의 같은 현재 모드 owner다.
             Mode = challenge.GeometryMode,
             // 실제 화면 논리 크기와 메타 크기로 현재 한계를 둔다. 화면 장치가 없으므로 명시 실패한다.
-            Limits = (_, _) => throw new InvalidOperationException("메타 geometry의 실제 화면 한계 미연결(R5)"),
+            // cpp처럼 현재 화면 크기와 서버가 보낸 메타 크기로 카메라 한계를 둔다. (2026-12-20 2.340)
+            Limits = (width, height) =>
+            {
+                var screen = (screenSize ?? throw new InvalidOperationException("메타 geometry의 실제 화면 한계 미연결(화면 크기 장치 없음)"))();
+                game.Camera.UpdateTargetLimits(screen.Width, screen.Height, width, height);
+            },
             // 원문 진단의 실제 선택 줄 소비자다.
             Assertion = assertion,
         });
