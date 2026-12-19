@@ -79,6 +79,7 @@ public sealed class RawAiCollectorsTests
         MaxHitPoints = _ => throw new InvalidOperationException("호출되면 안 된다"),
         EnemyAvailable = _ => throw new InvalidOperationException("호출되면 안 된다"),
         MayPlace = _ => throw new InvalidOperationException("호출되면 안 된다"),
+        HasEnergy = _ => throw new InvalidOperationException("호출되면 안 된다"),
         Deploy = (_, _, _, _, _, _) => throw new InvalidOperationException("호출되면 안 된다"),
         Log = (_, _, _, _) => throw new InvalidOperationException("호출되면 안 된다"),
         DropSound = () => throw new InvalidOperationException("호출되면 안 된다"),
@@ -111,6 +112,7 @@ public sealed class RawAiCollectorsTests
         hooks.Product = (_, type) => type == 60 ? product : 0;
         hooks.CanAfford = (_, _) => true;
         hooks.MayPlace = query => { queries.Add(query); return true; };
+        hooks.HasEnergy = _ => true;
         hooks.Deploy = (brain, type, x, y, _, _) => deployed.Add((brain, type, x, y));
         hooks.Log = (brain, type, x, y) => logged.Add((brain, type, x, y));
         hooks.DropSound = () => sounded++;
@@ -180,6 +182,7 @@ public sealed class RawAiCollectorsTests
         hooks.EnemyAvailable = _ => true;
         hooks.MaxHitPoints = _ => 100;
         hooks.MayPlace = _ => true;
+        hooks.HasEnergy = _ => true;
         hooks.Deploy = (_, type, _, _, _, _) => deployed.Add(type);
         hooks.DropSound = () => deployed.Add(0xFFFFFFFFu);
         var body = new RawAiCollectors(memory, pool, types, random, BaseGlobals(), hooks);
@@ -251,6 +254,81 @@ public sealed class RawAiCollectorsTests
         Set(memory, token, 0x27c, BitConverter.SingleToUInt32Bits(50.0f));
         body.PlaceInHome(token, 60u);
         Assert.Equal(0, sounded);
+    }
+
+    /// <summary>본섬 배치 검사에 쓰는 자기 영역·owner를 심는다. 2.293에서 추가했다.</summary>
+    private static void SetHome(RawAiBrainMemory memory, uint token)
+    {
+        Set(memory, token, 0x260, 2u);
+        Set(memory, token, 0x270, BitConverter.SingleToUInt32Bits(0.0f));
+        Set(memory, token, 0x274, BitConverter.SingleToUInt32Bits(0.0f));
+        Set(memory, token, 0x278, BitConverter.SingleToUInt32Bits(100.0f));
+        Set(memory, token, 0x27c, BitConverter.SingleToUInt32Bits(50.0f));
+    }
+
+    /// <summary>에너지가 부족한 후보는 건너뛰고 충분한 다음 후보를 같은 인자로 배치한다.</summary>
+    /// <remarks>2026-12-19 2.293에서 D12 승인 검사(DN-AIPOW-2)용으로 추가했다.</remarks>
+    [Fact]
+    public void PlaceInHomeSkipsDryCandidatesUntilEnoughEnergy()
+    {
+        (RawSidPool pool, RawAiBrainMemory memory, uint token, OriginalTypeRecord[] types) = BuildScene();
+        var placeQueries = new List<CanonPlacementQuery>();
+        var energyQueries = new List<CanonPlacementQuery>();
+        var deployed = new List<(float X, float Y)>();
+        var hooks = StrictHooks();
+        hooks.MayPlace = query => { placeQueries.Add(query); return true; };
+        hooks.HasEnergy = query => { energyQueries.Add(query); return energyQueries.Count == 3; };
+        hooks.Deploy = (_, _, x, y, _, _) => deployed.Add((x, y));
+        hooks.Log = (_, _, _, _) => { };
+        hooks.DropSound = () => { };
+        var body = new RawAiCollectors(memory, pool, types, new GameRandom(1u), BaseGlobals(), hooks);
+        SetHome(memory, token);
+        body.PlaceInHome(token, 60u);
+        // 공간 검사를 통과한 후보와 같은 TYPE·좌표·owner를 에너지 검사에 넘긴다.
+        Assert.Equal(placeQueries, energyQueries);
+        Assert.Equal(3, energyQueries.Count);
+        Assert.Equal((energyQueries[2].X, energyQueries[2].Y), Assert.Single(deployed));
+        Assert.Equal((60u, 2u), (energyQueries[2].Type, energyQueries[2].Owner));
+    }
+
+    /// <summary>20회 모두 에너지가 부족하면 시도마다 난수 두 번만 쓰고 아무것도 만들지 않는다.</summary>
+    /// <remarks>2026-12-19 2.293에서 추가했다. Strict 갈고리가 배치·로그·소리 호출을 거부한다.</remarks>
+    [Fact]
+    public void PlaceInHomeGivesUpWhenEveryCandidateIsDry()
+    {
+        (RawSidPool pool, RawAiBrainMemory memory, uint token, OriginalTypeRecord[] types) = BuildScene();
+        int energy = 0;
+        var hooks = StrictHooks();
+        hooks.MayPlace = _ => true;
+        hooks.HasEnergy = _ => { energy++; return false; };
+        var random = new GameRandom(1u);
+        var expected = new GameRandom(1u);
+        var body = new RawAiCollectors(memory, pool, types, random, BaseGlobals(), hooks);
+        SetHome(memory, token);
+        body.PlaceInHome(token, 60u);
+        Assert.Equal(20, energy);
+        // y(높이 50) → x(너비 100) 순서의 난수 40회다.
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            expected.Next(50u);
+            expected.Next(100u);
+        }
+
+        Assert.Equal(expected.State(), random.State());
+    }
+
+    /// <summary>공간을 통과해 에너지 판정에 도달했는데 장치가 없으면 명시 오류다.</summary>
+    /// <remarks>2026-12-19 2.293에서 추가했다.</remarks>
+    [Fact]
+    public void PlaceInHomeRequiresEnergyDeviceAfterSpaceCheck()
+    {
+        (RawSidPool pool, RawAiBrainMemory memory, uint token, OriginalTypeRecord[] types) = BuildScene();
+        var hooks = StrictHooks();
+        hooks.MayPlace = _ => true;
+        hooks.HasEnergy = null;
+        var body = new RawAiCollectors(memory, pool, types, new GameRandom(1u), BaseGlobals(), hooks);
+        SetHome(memory, token);
+        Assert.Throws<InvalidOperationException>(() => body.PlaceInHome(token, 60u));
     }
 
     /// <summary>계약 위반·미연결·잘못된 본체는 거부한다. 0.655에서 추가했다.</summary>

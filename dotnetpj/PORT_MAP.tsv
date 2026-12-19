@@ -3062,8 +3062,8 @@ cpppj/src/o/RawCarrierChoice.cpp	Netstorm.Core/Original/RawCarrierChoice.cs	8b46
 cpppj/src/o/RawCarrierChoice.h	Netstorm.Core/Original/RawCarrierChoice.cs	8b467ca03249dbc963ceaf8efdd35fa6e26986b7	port
 cpppj/src/o/RawCarrierCandidateSort.cpp	Netstorm.Core/Original/RawCarrierCandidateSort.cs	52e714fabd73cdd283b89481dfc45aa672129a8e	port
 cpppj/src/o/RawCarrierCandidateSort.h	Netstorm.Core/Original/RawCarrierCandidateSort.cs	52e714fabd73cdd283b89481dfc45aa672129a8e	port
-cpppj/src/o/RawAiCollectors.cpp	Netstorm.Core/Original/RawAiCollectors.cs	a3e66492e70bcd337aa5e42e583b1f094fd58892	port
-cpppj/src/o/RawAiCollectors.h	Netstorm.Core/Original/RawAiCollectors.cs	a3e66492e70bcd337aa5e42e583b1f094fd58892	port
+cpppj/src/o/RawAiCollectors.cpp	Netstorm.Core/Original/RawAiCollectors.cs	bd0661f36702d785b4f35845b01dded6f750f37a	port
+cpppj/src/o/RawAiCollectors.h	Netstorm.Core/Original/RawAiCollectors.cs	bd0661f36702d785b4f35845b01dded6f750f37a	port
 cpppj/src/o/RawAiObjectNotice.cpp	Netstorm.Core/Original/RawAiObjectNotice.cs	ab68256c1ae4af0f2a49c910427a5dc952ceb6de	port
 cpppj/src/o/RawAiObjectNotice.h	Netstorm.Core/Original/RawAiObjectNotice.cs	ab68256c1ae4af0f2a49c910427a5dc952ceb6de	port
 cpppj/src/o/RawAiPreparation.cpp	Netstorm.Core/Original/RawAiPreparation.cs	af9cc28ea550f783c4e36fa98a1b9c8c1ac07907	port
@@ -3234,3 +3234,5 @@ cpppj/src/client/FinalCampaignEnding.cpp	Netstorm.Game/ClientHostGame.FinalEndin
 cpppj/src/client/ResetAllSettings.cpp	Netstorm.Client/Host/ResetAllSettings.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
 cpppj/src/client/ResetAllSettings.h	Netstorm.Client/Host/ResetAllSettings.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.ResetAll.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	L1
+cpppj/src/client/RawSurfaceAssetNotice.cpp	Netstorm.Client/Host/HostSession.AviaryHome.cs	0b1b7c73ae495ef548219f25e30e8c85be16f76b	port
+cpppj/src/client/RawSurfaceAssetNotice.cpp	Netstorm.Client/ClientSurfaceGlobals.AviaryDeletion.cs	0b1b7c73ae495ef548219f25e30e8c85be16f76b	port

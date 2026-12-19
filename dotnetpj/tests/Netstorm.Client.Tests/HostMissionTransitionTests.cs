@@ -858,6 +858,92 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(before + 1234, Wallet());
     }
 
+    /// <summary>개발용 직접 진입 미션을 AI 시작 상태로 만들고 화면 영역을 묶어 고정 0.05초 간격 프레임을 돌린다.</summary>
+    /// <remarks>2026-12-19 2.293에서 장시간 AI 배치·비행장 검사용으로 추가했다.</remarks>
+    /// <param name="scene">검사 중인 실제 Game 장면이다.</param>
+    /// <param name="mission">진입할 미션 이름이다.</param>
+    /// <param name="frames">돌릴 프레임 수다.</param>
+    /// <param name="placed">새로 생긴 소유자 2~8의 실제 객체를 받는다.</param>
+    private static HostSession RunLiveMission(TransitionScene scene, string mission, int frames, Action<HostSession, int> placed)
+    {
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, [mission, "Player", null])!;
+        session.BindAiStarted(() => true);
+        object burning = typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        bool Live(int sid) => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0;
+        var seen = new HashSet<int>();
+        // 시작 때 이미 있는 객체는 AI 배치로 세지 않는다.
+        for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++) if (Live(sid)) seen.Add(sid);
+        for (int frame = 0; frame < frames; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            session.RunMissionFrame();
+            for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++)
+            {
+                if (!Live(sid)) { seen.Remove(sid); continue; }
+                // 내용물(type 6)은 월드 배치가 아니다.
+                if (seen.Add(sid) && session.Pool.Slot(sid)[34] is >= 2 and <= 8 && session.Pool.Slot(sid)[10] != 6) placed(session, sid);
+            }
+        }
+
+        return session;
+    }
+
+    /// <summary>실제 AI 프레임이 새로 놓은 객체는 모두 그 자리의 에너지 공급을 받는다.</summary>
+    /// <remarks>2026-12-19 2.293에서 DN-AIPOW-1b용으로 추가했다. 에너지 요구가 있는 배치가 한 번 이상 나오는 미션을 쓴다.</remarks>
+    [Theory]
+    [InlineData("masterofwhirligigs", 3000)]
+    [InlineData("breakingthrough", 24000)]
+    public void LiveAiPlacementsAreAllPowered(string mission, int frames)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var unpowered = new List<string>();
+        int demanding = 0;
+        RunLiveMission(scene, mission, frames, (session, sid) =>
+        {
+            ReadOnlySpan<byte> slot = session.Pool.Slot(sid);
+            float x = BinaryPrimitives.ReadSingleLittleEndian(slot[14..]), y = BinaryPrimitives.ReadSingleLittleEndian(slot[18..]);
+            if (session.EnergySupply.Evaluate(x, y, slot[10], slot[34], out _) == 0) unpowered.Add($"type{slot[10]} owner{slot[34]} ({x},{y})");
+            // 공급원이 없는 먼 점에서 거부되는 TYPE은 에너지 요구가 있다.
+            if (session.EnergySupply.Evaluate(1f, 1f, slot[10], slot[34], out _) == 0) demanding++;
+        });
+        Assert.Empty(unpowered);
+        Assert.True(demanding > 0, "에너지 요구가 있는 AI 배치가 없어 검사가 비었다");
+    }
+
+    /// <summary>실제 세션의 공급 판정은 공급원이 생기면 참, 사라지면 거짓으로 바뀐다.</summary>
+    /// <remarks>2026-12-19 2.293에서 cpppj CampaignSession_AiEnergyReportProviderLifecycle에 대응해 추가했다.</remarks>
+    [Fact]
+    public void SessionEnergyFollowsProviderLifetime()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        const byte consumer = 128, generator = 75, owner = 2;
+        const float x = 20f, y = 20f;
+        Assert.Equal(0u, session.EnergySupply.Evaluate(x, y, consumer, owner, out _));
+        int source = session.BuildPlayerWorldHooks().Create!(generator, 0);
+        session.Pool.AllocatedBytes(source)[34] = owner;
+        session.PopWorldObject(source, x + 8f, y, 0);
+        Assert.NotEqual(0u, session.EnergySupply.Evaluate(x, y, consumer, owner, out _));
+        session.DestroyWorldObject(source, 0);
+        Assert.Equal(0u, session.EnergySupply.Evaluate(x, y, consumer, owner, out _));
+    }
+
+    /// <summary>비행 유닛이 죽어 홈 비행장에 통지하는 장시간 전투가 종료되지 않는다.</summary>
+    /// <remarks>2026-12-19 2.293에서 비행장 홈 통지 장치 미연결로 bc1menu76이 62초에 종료되던 결함을 고정하려고 추가했다.</remarks>
+    [Fact]
+    public void LiveAviaryBattleSurvivesFlyerHomeNotice()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        HostSession session = RunLiveMission(scene, "bc1menu76", 3000, (_, _) => { });
+        Assert.True(session.ProcessTime.Value > 100);
+    }
+
     /// <summary>메뉴 경로 미션의 GetTechnology 명령이 로컬 플레이어의 기술 내용물을 더한다.</summary>
     /// <remarks>2026-12-19 2.290에서 사용자 제작 미션의 기술 지급이 무시되던 빈틈을 고정하려고 추가했다.</remarks>
     [Fact]

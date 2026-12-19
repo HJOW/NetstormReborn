@@ -77,6 +77,7 @@ public sealed partial class HostSession
                 MaxHitPoints = priest => hp.MaxHitPoints(priest),
                 EnemyAvailable = AiEnemyAvailable,
                 MayPlace = query => MayPlaceMissionFortGameplay(query),
+                HasEnergy = query => EnergySupply.Evaluate(query.X, query.Y, query.Type, query.Owner, out _) != 0, // 저장 후보 재검사와 같은 공급 판정이다(D12, 2.293).
                 Deploy = (token, type, x, y, argument, direction) => AiDeployment.Place(token, type, x, y, argument, direction),
                 Log = (brain, type, x, y) => _aiRuntimeLogs.Add(brain + ":collector:" + type + ":" + x + "," + y),
                 DropSound = () => PlayAiCollectorDropSound(),

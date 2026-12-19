@@ -36,6 +36,11 @@ public sealed class AiCollectorsHooks
     /// <summary>전체 배치 가능 검사이며 mode1/방향0/현재owner바이트를 전달한다. 0.655에서 추가했다.</summary>
     public Func<CanonPlacementQuery, bool>? MayPlace { get; set; }
 
+    /// <summary>배치 가능한 후보의 같은 TYPE·좌표·owner로 현재 에너지 공급을 판정한다.</summary>
+    /// <remarks>사용법은 MayPlace가 통과한 뒤에만 부르며 거짓이면 다음 시도로 넘어간다. 원문 00415920에는 없는 검사로,
+    /// 2026-12-10 D12 사용자 승인(cpppj 1461)에 따라 2026-12-19 2.293에서 추가했다.</remarks>
+    public Func<CanonPlacementQuery, bool>? HasEnergy { get; set; }
+
     /// <summary>실제 생산 소비/건설이다. 0.655에서 추가했다.</summary>
     public Action<uint, uint, float, float, uint, uint>? Deploy { get; set; }
 
@@ -144,9 +149,10 @@ public sealed class RawAiCollectors
     }
 
     /// <summary>00415920: 자기 경계에서 y→x 난수로 최대 20회 후보를 찾는다. 0.655에서 추가했다.</summary>
+    /// <remarks>공간 검사를 통과한 후보도 에너지가 부족하면 배치하지 않는다. 원문과 다른 이 검사는 D12 승인에 따라 2.293에서 더했다.</remarks>
     public void PlaceInHome(uint token, uint type)
     {
-        // 전체 MayPlace가 허용한 첫 후보만 배치하고 최대 20회 뒤에는 아무 조각도 만들지 않는다.
+        // 공간과 에너지를 모두 허용한 첫 후보만 배치하고 최대 20회 뒤에는 아무 조각도 만들지 않는다.
         for (int remaining = Attempts; remaining != 0; remaining--)
         {
             float left = BitConverter.UInt32BitsToSingle(Field(token, 0x270));
@@ -157,7 +163,7 @@ public sealed class RawAiCollectors
             float x = (float)(Signed(_random.Next(Truncate(right - left))) + left);
             var query = new CanonPlacementQuery(type, 0, x, y, 0, Field(token, 0x260) & 255u, 1);
             Type(type);
-            if (Need(_hooks.MayPlace)(query))
+            if (Need(_hooks.MayPlace)(query) && Need(_hooks.HasEnergy)(query))
             {
                 DeployWithNotice(token, type, x, y, 0, 0);
                 return;

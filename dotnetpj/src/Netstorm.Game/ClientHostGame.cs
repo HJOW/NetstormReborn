@@ -248,6 +248,8 @@ public sealed partial class ClientHostGame : Game
                 (_missionAudio ?? throw new InvalidOperationException("피해 삭제 소리의 실제 장기 음향 장치 미연결")).PlayDamageableSound(sound));
             // 제단·다이스 고유 삭제는 같은 현재 의식 세션과 실제 Damageable 부모를 빌린다.
             owner.BindNativeDaisDeletionDevices();
+            // 비행 유닛이 죽을 때의 홈 비행장 통지도 같은 현재 세션을 빌린다.
+            owner.BindNativeAviaryHomeDevices();
             // 순수 Dude 본문은 장기에 두고 큰 이동만 현재 Session/Runtime을 대여한다.
             owner.BindNativeDudeDevices();
             // 장기 주문도 현재 실제 Session/전체 Runtime의 플레어·대상/효과 수신만 빌린다.

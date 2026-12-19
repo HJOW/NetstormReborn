@@ -92,7 +92,7 @@ AI 배치 529건을 시점 에너지로 기록한 결과 부족 12건은 **전�
 | cpppj | [CP-AIPOW-3](../LEFT_JOBS.md#user-reports-20261210) | CP1461 완료·집중38/38·Session27중26/기존 실패1·GUI 종료0 |
 | webpj | [WB-AIPOW-3](../LEFT_JOBS.webpj.md#user-reports-20261210) | E1878 완료·집중18/18·양쪽 전체 회귀·실제 부족 배치0/12 |
 | elecpj | [EL-AIPOW-2](../LEFT_JOBS.webpj.md#user-reports-20261210) | E1879 완료·Electron전체3,114/3,114·실제 부족 배치0/12·웹 관측 일치 |
-| dotnetpj | [DN-AIPOW-2](../LEFT_JOBS.dotnetpj.md#user-reports-20261210) | 미착수 |
+| dotnetpj | [DN-AIPOW-2](../LEFT_JOBS.dotnetpj.md#user-reports-20261210) | 2.293 완료([근거](dotnet-canon-2293-20261219.md)) |
 
 <a id="mod-sp-copy"></a>
 
