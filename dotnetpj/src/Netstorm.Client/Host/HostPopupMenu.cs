@@ -324,6 +324,24 @@ public sealed class HostPopupMenu
         return _startup.Files.TryReadAllBytes(exe) is not null && _startup.Files.TryReadAllBytes(file) is not null;
     }
 
+    /// <summary>설정한 실행기로 기술 도움말 파일을 연다. 둘 중 하나가 없으면 아무 일도 하지 않는다.</summary>
+    /// <remarks>
+    /// 사용법: Help ▸ Technical Help 명령에서 부른다. 원본 설정에는 두 값이 없어 그대로 지나간다.
+    /// 근거: cpppj client/TechnicalHelp.cpp의 LaunchTechnicalHelp(00435f10)이며 실행 실패도 무시한다.
+    /// 2026-12-19 2.314에서 이 명령이 "실행 미연결"로 게임을 종료하던 것을 고치며 추가했다.
+    /// </remarks>
+    public void LaunchTechnicalHelp()
+    {
+        if (!TechnicalHelpAvailable()) return;
+        string root = _startup.Files.BaseDirectory;
+        string program = _startup.Configuration.Configuration.Get("techHelpExe")!, document = _startup.Configuration.Configuration.Get("techHelpFile")!;
+        string local = Path.Combine(root, program);
+        var start = new System.Diagnostics.ProcessStartInfo(File.Exists(local) ? local : program) { UseShellExecute = false, WorkingDirectory = root };
+        start.ArgumentList.Add(Path.Combine(root, document));
+        try { System.Diagnostics.Process.Start(start)?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
+
     /// <summary>현재 설정을 변경하는 팝업 행동을 실행하고 실제 음향 경계에 반영한다.</summary>
     public bool Execute(MainMenuAction action)
     {

@@ -362,10 +362,10 @@ public sealed class HostMenuInput
                 (input.Y == 0 ? null : _strings.Resolve(unchecked((uint)input.Y)));
             _changed(); return false;
         }
-        // Help 장치가 아직 없으면 주제 창을 거부하고 기술 도움말 외부 실행도 별도 경계로 둔다.
+        // Help 장치가 아직 없으면 주제 창을 거부한다. 기술 도움말은 설정이 있을 때만 실행한다(2.314).
         // 근거: cpppj/src/client/UberGump.cpp 1223~1224행과 TechnicalHelp.cpp 32행(0.383에서 행을 실제 구성으로 바꿈).
         if (code == 0x02000017) { if (!released) throw new InvalidOperationException("도움말 주제 창 미연결(R3 잔여)"); return false; }
-        if (code == 0x02000049) { if (!released) throw new InvalidOperationException("기술 도움말 실행 미연결(외부 실행 경계)"); return false; }
+        if (code == 0x02000049) { if (!released) _popup?.LaunchTechnicalHelp(); return false; }
         // Options 음량 하위 행의 실제 명령이다. 기존 Volume 행동(설정 쓰기·음향 반영·팝업 닫기)과 같다.
         // 근거: cpppj/src/client/RawGameMenus.cpp 149행(0x542a8c·0x542a90)과 GameMenuCommands.cpp의 (0x00542a8c→0x020000e6·0x00542a90→0x020000e7) 대응이다.
         // 큐 마스크(0x0100ffff) 뒤 옛 코드는 0x02002a8c·0x02002a90이며, 1.859부터 자식 행은 실제 명령 0x020000e6·0x020000e7을 직접 적는다. 둘 다 같은 실행으로 잇는다.

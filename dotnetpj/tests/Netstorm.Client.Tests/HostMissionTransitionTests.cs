@@ -1442,6 +1442,17 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.State.Next.Span));
     }
 
+    /// <summary>원본 설정에서 Help ▸ Technical Help 명령은 아무 일 없이 지나간다.</summary>
+    /// <remarks>2026-12-19 2.314에서 추가했다. "기술 도움말 실행 미연결"로 게임을 종료하던 결함을 고정한다.</remarks>
+    [Fact]
+    public void TechnicalHelpWithoutConfigurationDoesNothing()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        scene.Input.PushCommand(0x02000049, 0, 0);
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+    }
+
     /// <summary>미션 덱에 여러 칸짜리 다리 조각이 채워지고, 덱 항목을 처음 잡아도 커서가 설치돼 종료하지 않는다.</summary>
     /// <remarks>2026-12-19 2.297에서 추가했다. 메뉴 경로 덱이 비던 것(생산 유지 Idle 꺼짐)·모든 조각이 1칸이던 것(빈 패턴 표)·
     /// 덱 항목 클릭이 게임을 종료하던 것(커서 미설치)을 고정한다.</remarks>
