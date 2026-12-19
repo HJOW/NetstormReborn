@@ -392,6 +392,35 @@ public sealed partial class ClientHostGame
         return true;
     }
 
+    /// <summary>워크샾 메뉴의 "Put Knowledge into Production" 선택과 업그레이드를 실행한다.</summary>
+    /// <param name="input">일반 Gump가 소비하지 않은 현재 입력이다. y의 하위 WORD가 워크샾 SID, 상위 WORD가 연구 TYPE이다.</param>
+    /// <returns>Factory 명령을 소비했으면 참이다.</returns>
+    /// <remarks>2026-12-19 2.301에서 추가했다. 근거: cpppj RawCampaignSession.cpp의 CommandFactory·ConnectFactoryInput이다.</remarks>
+    private bool HandleNativeFactoryCommand(InputEvent input)
+    {
+        uint command = input.Code & 0x03ffffffu;
+        if (command is not (RawFactoryInput.ResearchCommand or RawFactoryInput.UpgradeCommand) || (input.Code & InputCode.Release) != 0) return false;
+        HostSession? session = _missionSession;
+        if (session is null || session.PlayerRecordViewsReleased || session.OwnerMode.Challenge || _nativeLoadingActive) return false;
+        uint parameter = unchecked((uint)input.Y);
+        int factory = unchecked((int)(parameter & 0xffffu));
+        // 메뉴를 연 뒤 워크샾이 사라졌으면 명령을 버린다.
+        if (factory <= 0 || factory >= session.Pool.Capacity || (session.Pool.Slot(factory)[11] & 3) != 0 || !session.WorldResearch.HandlesNotice(factory)) return true;
+        var factoryInput = new RawFactoryInput(session.Pool, new FactoryInputState
+        {
+            Editor = () => session.Gameplay.World.Editor, LocalOwner = () => session.MissionPlayer.BattleOwner,
+        }, new FactoryInputHooks
+        {
+            Cost = type => session.Reward.TypeCostUnits(type),
+            Money = owner => BitConverter.UInt32BitsToSingle(session.Sp.Get(owner)),
+            Upgrading = parent => session.WorldFactoryUpgrade.IsUpgrading(parent),
+            Request = parent => session.WorldFactoryUpgradeCommand.Request(parent),
+            Tell = key => (_menuInput ?? throw new InvalidOperationException("Factory 메뉴의 실제 Tell 미연결")).ShowTell(key),
+            Research = (parent, code, packed) => session.WorldResearch.Input(parent, code, packed),
+        });
+        return factoryInput.Input(factory, input.Code, parameter);
+    }
+
     /// <summary>현재 미션 지도 안의 화면점에 있는 객체를 원본 후보 순서와 픽셀 판정으로 고른다.</summary>
     /// <param name="x">현재 논리 화면의 가로 좌표다.</param>
     /// <param name="y">현재 논리 화면의 세로 좌표다.</param>

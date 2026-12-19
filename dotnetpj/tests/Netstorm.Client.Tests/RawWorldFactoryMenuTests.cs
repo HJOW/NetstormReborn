@@ -60,6 +60,39 @@ public sealed class RawWorldFactoryMenuTests
         Assert.Throws<InvalidOperationException>(() => WorldFactoryMana.Format(new string('w', 300), 0, 103));
     }
 
+    /// <summary>지식 후보는 공장이 아니라 현재 기술 부모에서 읽고, 생산 중이 아닌 항목을 보여 준다.</summary>
+    /// <remarks>2026-12-19 2.301에서 추가했다. 공장 번호로 읽어 "All Knowledge is in Production"만 나오던 것을 고정한다.</remarks>
+    [Fact]
+    public void KnowledgeIsReadFromCurrentTechnologyParent()
+    {
+        var (pool, types) = Scene();
+        types[120].Description = "Sun Cannon";
+        Span<byte> raw = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(pool.Slot(5)), pool.SlotStride);
+        raw.Clear(); raw[10] = 70; raw[34] = 1;
+        // Factory 가상 표를 써 Available이 받는 부모로 만든다.
+        raw[0] = 0x48; raw[1] = 0x91; raw[2] = 0x50;
+        var parents = new List<int>();
+        var (_, calls) = Basic();
+        var hooks = new WorldFactoryMenuHooks
+        {
+            LocalOwner = () => 1u, Editor = () => false, Capacity = _ => 4, Level = _ => 4, Allowed = _ => true, InProduction = _ => false,
+            Cost = _ => 0, Money = _ => 1000f, Description = type => "Type" + type, Mana = _ => "mana", HelpWord = () => "Help!",
+            Format = (key, values) => PlayerMenuText.Format(key, values), BeginFancy = () => calls.Add("beginFancy"),
+            Title = text => calls.Add($"title:{text}"), Header = text => calls.Add($"header:{text}"), TakeMenu = () => 77u,
+            Submenu = (label, _) => calls.Add($"submenu:{label}"), Item = (label, command, _, _, _) => calls.Add($"item:{label},{command:X8}"),
+            CurrentTechnology = () => 6u, BaseMenu = sid => calls.Add($"base:{sid}"),
+            TechnologyType = (parent, index) =>
+            {
+                parents.Add(parent);
+                return index == 0 ? 120u : 0u;
+            },
+        };
+        new RawWorldFactoryMenu(pool, types, new ContainedFinderState(), new RawPostPopList(), new WorldFactoryMenuState(), hooks).Available(5);
+        Assert.All(parents, parent => Assert.Equal(6, parent));
+        Assert.Contains(calls, call => call.StartsWith("item:Type120,", StringComparison.Ordinal));
+        Assert.DoesNotContain(calls, call => call.StartsWith("item:All Knowledge", StringComparison.Ordinal));
+    }
+
     /// <summary>소유가 다르면 기본 메뉴만 호출한다.</summary>
     [Fact]
     public void ForeignFactoryFallsBackToBase()

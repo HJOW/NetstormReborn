@@ -3247,3 +3247,4 @@ cpppj/src/client/RawCampaignCursorDisplay.cpp	Netstorm.Game/ClientHostGame.Curso
 cpppj/src/client/RawCampaignCursorDisplay.h	Netstorm.Client/Host/HostSession.CursorPreview.cs	b601503d0edaceed695568b843ef20b828463968	port
 cpppj/src/client/RawCampaignCursorDisplay.h	Netstorm.Game/ClientHostGame.CursorPreview.cs	b601503d0edaceed695568b843ef20b828463968	port
 cpppj/src/client/CursorPreviewSource.h	Netstorm.Client/Display/CursorPreviewRender.cs	c135438558c4055186ab254ea5ad37264e839b67	port
+cpppj/src/o/RawFactoryInput.cpp	Netstorm.Core/Original/RawFactoryInput.cs	7c51717d891821fde48ff241b7d206f533423004	port

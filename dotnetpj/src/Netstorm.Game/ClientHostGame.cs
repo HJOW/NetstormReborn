@@ -527,6 +527,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.WorldObjectMenu = HandleNativeWorldObjectMenu;
         // 메뉴 사제 건설은 같은 일반 명령 꼬리에 연결한다. 근거: cpppj CampaignObjectMenuClient.cpp 183~194행이다.
         _menuInput.PriestBuildCommand = HandleNativePriestBuildCommand;
+        _menuInput.FactoryCommand = HandleNativeFactoryCommand;
         _menuInput.EditorViewKey = DispatchNativeEditorViewKey;
         // 원본 ESC 문자 사건은 같은 현재 선택·커서·게임 메뉴 수명에 전달한다.
         _menuInput.GameEscape = DispatchNativeGameMenuEscape;

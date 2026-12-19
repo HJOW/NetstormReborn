@@ -1041,6 +1041,12 @@ public sealed class HostMissionTransitionTests
         int workshop = Built();
         Assert.Equal(0, session.Pool.Slot(workshop)[40] & 1);
         Assert.True(BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(workshop)[26..]) > 0);
+        // 완공된 워크샾에서 Sun Cannon 지식을 생산에 넣으면 덱 내용물이 된다. (2026-12-19 2.301: 명령이 무시되던 것을 고정한다.)
+        uint cannon = (uint)Enumerable.Range(0, types.Count).First(index => types[index].Name == "sunCannon");
+        Assert.False(session.WorldProduction.Contains(cannon));
+        Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativeFactoryCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(game, [new InputEvent(0x03000080u, 0, (int)(cannon << 16) | workshop)])!);
+        Assert.True(session.WorldProduction.Contains(cannon));
     }
 
     /// <summary>미완성 신전도 건설 시작 신호(정기 6700)를 받으면 다시 지어져 완공된다.</summary>

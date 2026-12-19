@@ -204,7 +204,8 @@ public sealed class RawWorldFactoryMenu
         var records = new List<KnowledgeRecord>();
         for (uint index = 0; ; index++)
         {
-            uint type = Need(_hooks.TechnologyType)(factory, index);
+            // 지식 후보는 공장이 아니라 현재 플레이어의 기술 부모 내용물에서 읽는다. 공장에서 읽어 항상 빈 목록이던 것을 2026-12-19 2.301에서 고쳤다.
+            uint type = Need(_hooks.TechnologyType)((int)technology, index);
             if (type == 0) break;
             OriginalTypeRecord record = Type(type);
             if (_state.Excluded.Contains(type)) continue;
