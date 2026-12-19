@@ -956,6 +956,35 @@ public sealed class HostMissionTransitionTests
         Assert.True(BitConverter.UInt32BitsToSingle(session.Sp.Get(2)) > start, "채집 뒤에도 적 SP가 늘지 않음");
     }
 
+    /// <summary>아군 인공지능(데모)이 놓은 골렘은 건설 운반을 받아 완성되고 수정을 캐 온다.</summary>
+    /// <remarks>2026-12-19 2.308에서 추가했다. 로컬 건설자 이동 플래그가 통지에 전달되지 않아 아군 AI의 건설이 끝나지 않던 것을 고정한다.</remarks>
+    [Fact]
+    public void LocalAiConstructionCompletesAndHarvests()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", (uint?)1u])!;
+        session.BindAiStarted(() => true);
+        object burning = typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var types = ((ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!).Storage.Types;
+        float start = BitConverter.UInt32BitsToSingle(session.Sp.Get(1));
+        // 생산 화면의 유휴 갱신을 함께 돌려 로컬 AI가 전개할 생산 항목을 만든다.
+        for (int frame = 0; frame < 6000; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+            _ = session.UpdateProductionContents();
+        }
+        bool golem = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Any(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+                && types[session.Pool.Slot(sid)[10]].Name == "sunWalker" && (session.Pool.Slot(sid)[40] & 1) == 0);
+        Assert.True(golem, "아군 골렘이 완성되지 않음");
+        Assert.True(BitConverter.UInt32BitsToSingle(session.Sp.Get(1)) > start, "아군 SP가 늘지 않음");
+    }
+
     /// <summary>AI만 움직이는 장시간 전투가 미연결 장치로 종료되지 않는다.</summary>
     /// <remarks>2026-12-19에 추가했다. bc1menu76은 비행장 홈 통지 미연결(2.293), totherescue는 섬 낙하의 다리 연결 판정과
     /// 피해 자원 정기 미연결(2.294)로 종료되던 결함을 고정한다.</remarks>

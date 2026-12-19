@@ -34,8 +34,6 @@ public sealed partial class HostSession
     /// <summary>전개 Regular 확보분을 두는 실제 세션 슬롯이다. 확보·부착 사이에만 값이 있다.</summary>
     private RegularProcess? _aiDeploymentReserved;
 
-    /// <summary>전개가 호출자에게 빌리는 실제 로컬 건설자 이동 플래그다.</summary>
-    private bool _aiMoveLocalBuilder;
 
     /// <summary>같은 세션 배치 송신 서비스의 건설 요청 장치다. 바인딩 전에는 null이며 실제 건설 본체는 R6-G3에서 이었다.</summary>
     /// <remarks>2026-12-13 2.008에서 R6-live4c41 배치 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2889행의 deployment request 조립이다.</remarks>
@@ -149,7 +147,9 @@ public sealed partial class HostSession
             new AiDeploymentGlobals
             {
                 Authority = () => Gameplay.Authority.Server,
-                MoveLocalBuilder = value => _aiMoveLocalBuilder = value,
+                // 건설 통지는 Client owner의 값을 읽는다. 세션 필드에만 써서 로컬 AI의 건설 운반이 생기지 않던 것을 2026-12-19 2.308에서 고쳤다.
+                // 근거: cpppj RawCampaignSession.cpp의 constructionState.notice.moveLocalBuilder를 배치 본체가 직접 쓴다.
+                MoveLocalBuilder = value => { if (_worldConstructionFailureOwner is { } constructionOwner) constructionOwner.MoveLocalBuilder = value; },
                 Now = () => ProcessTime.Value,
             },
             new AiDeploymentHooks
