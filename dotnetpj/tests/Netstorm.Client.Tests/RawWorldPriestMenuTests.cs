@@ -43,6 +43,9 @@ public sealed class RawWorldPriestMenuTests
             for (int i = 0; i < width; i++) raw[offset + i] = (byte)(value >> (8 * i));
         }
 
+        /// <summary>행 작성만 따로 관측할 때 쓰는 대체 장치다. null이면 호출 기록에 남긴다.</summary>
+        public Action<string, uint, uint, bool>? ItemOverride;
+
         /// <summary>기본 갈고리를 만든다.</summary>
         public WorldPriestMenuHooks Hooks() => new()
         {
@@ -60,7 +63,11 @@ public sealed class RawWorldPriestMenuTests
             Title = text => Calls.Add($"title:{text}"),
             TakeMenu = () => { Calls.Add("takeMenu"); return 77u; },
             Submenu = (label, _, _) => Calls.Add($"submenu:{label}"),
-            Item = (label, command, _, _) => Calls.Add($"item:{label},{command:X8}"),
+            Item = (label, command, parameter, enabled) =>
+            {
+                if (ItemOverride is not null) ItemOverride(label, command, parameter, enabled);
+                else Calls.Add($"item:{label},{command:X8}");
+            },
             BaseMenu = sid => Calls.Add($"base:{sid}"),
             Tell = key => Calls.Add($"tell:{key}"),
             CreatePreview = (_, _) => 9,
@@ -97,6 +104,31 @@ public sealed class RawWorldPriestMenuTests
         Assert.Contains("title:Construct Building\n", scene.Calls);
         Assert.Contains(scene.Calls, c => c.StartsWith("submenu:") && c.Contains("Temple"));
         Assert.Contains("base:5", scene.Calls);
+    }
+
+    /// <summary>워크샾 행은 표시 순서의 계열(3·0·1·2)이 현재 기술에 있을 때만 켜진다.</summary>
+    /// <remarks>2026-12-19 2.299에서 계열 번호에 3을 두 번 더해 Rain 신전의 Rain Workshop이 꺼지던 결함을 고정하려고 추가했다.</remarks>
+    [Theory]
+    [InlineData(3, 0)]
+    [InlineData(0, 1)]
+    [InlineData(1, 2)]
+    [InlineData(2, 3)]
+    public void WorkshopRowsEnableByDisplayOrderTheme(int theme, int enabledRow)
+    {
+        var scene = new Scene(); scene.FillFrames();
+        scene.Put(5, 10, 70, 1); scene.Put(5, 34, 1, 1); scene.Put(5, 36, 0, 4);
+        // 현재 기술 부모(100)의 내용물 하나(101)가 해당 계열의 기술이다.
+        scene.TechnologySid = 100; scene.Put(100, 6, 101, 2); scene.Put(101, 10, 6, 1); scene.Put(101, 18, 50, 2); scene.Put(101, 20, 4, 2);
+        scene.Types[50].Theme = theme;
+        var rows = new List<(uint Type, bool Enabled)>();
+        scene.ItemOverride = (_, _, parameter, enabled) =>
+        {
+            uint type = parameter >> 16;
+            if (type is >= 85 and <= 88) rows.Add((type, enabled));
+        };
+        var state = new WorldPriestMenuState { WorkshopMode = true };
+        new RawWorldPriestMenu(scene.Pool, scene.Types, scene.Frames, scene.Players, scene.Excluded, scene.Contained, state, scene.Hooks()).Open(5);
+        Assert.Equal(Enumerable.Range(0, 4).Select(index => (85u + (uint)index, index == enabledRow)), rows);
     }
 
     /// <summary>금액 부족은 안내 뒤 거짓이다.</summary>

@@ -247,9 +247,9 @@ public sealed class RawWorldPriestMenu
         if (workshopAllowed && (WorkshopMode() || _state.Special || Editor()))
         {
             Need(_hooks.BeginVertical)();
-            uint[] order = [3, 0, 1, 2];
+            // 표시 순서(Sun·Wind·Rain·Thunder)의 계열 번호는 3·0·1·2다. 3을 두 번 더하던 오류를 2.299에서 고쳤다.
             for (int index = 0; index < _state.Workshops.Length; index++)
-                AddBuild(_state.Workshops[index], !Editor() && !HasTheme(unchecked((int)((order[index] + 3) % 4))), priest, true);
+                AddBuild(_state.Workshops[index], !Editor() && !HasTheme((index + 3) % 4), priest, true);
             string label = Format("Workshop"); uint menu = Need(_hooks.TakeMenu)(); Need(_hooks.Submenu)(label, menu, true);
         }
         uint outpost = _state.Outpost; uint technology = Need(_hooks.CurrentTechnology)();
