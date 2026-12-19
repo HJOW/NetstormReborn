@@ -933,6 +933,29 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(0u, session.EnergySupply.Evaluate(x, y, consumer, owner, out _));
     }
 
+    /// <summary>골렘이 캐 온 수정은 소유자의 SP로 더해진다.</summary>
+    /// <remarks>2026-12-19 2.307에서 추가했다. 내용물 삭제의 수입 처리를 건너뛰어 채집해도 SP가 늘지 않던 것을 고정한다.</remarks>
+    [Fact]
+    public void LiveHarvestAddsStormPower()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", (uint?)1u])!;
+        session.BindAiStarted(() => true);
+        object burning = typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        float start = BitConverter.UInt32BitsToSingle(session.Sp.Get(2));
+        // 골렘 생산·왕복 두 번이면 수입이 생기는 시간을 진행한다.
+        for (int frame = 0; frame < 3000; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        Assert.True(BitConverter.UInt32BitsToSingle(session.Sp.Get(2)) > start, "채집 뒤에도 적 SP가 늘지 않음");
+    }
+
     /// <summary>AI만 움직이는 장시간 전투가 미연결 장치로 종료되지 않는다.</summary>
     /// <remarks>2026-12-19에 추가했다. bc1menu76은 비행장 홈 통지 미연결(2.293), totherescue는 섬 낙하의 다리 연결 판정과
     /// 피해 자원 정기 미연결(2.294)로 종료되던 결함을 고정한다.</remarks>

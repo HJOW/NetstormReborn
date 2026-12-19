@@ -2789,6 +2789,15 @@ public sealed partial class HostSession
                 {
                     processes.Hooks().Emit!(e); return;
                 }
+                // 내용물 Form은 자기 PreDestroy가 수정(너겟) 수입을 SP에 더한다. 공통 완료로 줄이면 채집해도 SP가 늘지 않는다.
+                // 2026-12-19 2.307에서 고쳤다. 근거: cpppj ContentFormLifetime.cpp의 PreDestroy다.
+                if (_surfaceStorage is { } contentStorage && contentStorage.UsesNativeTransmissionDevices()
+                    && contentStorage.ContentLifetime() is { } content && content.IsContentForm(e.Sid))
+                {
+                    if (e.Effect == SquidDestroyEffect.PreDestroy) { content.PreDestroy(e.Sid); return; }
+                    if (e.Effect == SquidDestroyEffect.PostDestroy) { body.CompletePostDestroy(); return; }
+                    if (e.Effect == SquidDestroyEffect.ReleaseDependent) return;
+                }
                 switch (e.Effect)
                 {
                     case SquidDestroyEffect.PreDestroy:
