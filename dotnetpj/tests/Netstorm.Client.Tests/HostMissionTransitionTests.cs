@@ -1044,9 +1044,43 @@ public sealed class HostMissionTransitionTests
         // 완공된 워크샾에서 Sun Cannon 지식을 생산에 넣으면 덱 내용물이 된다. (2026-12-19 2.301: 명령이 무시되던 것을 고정한다.)
         uint cannon = (uint)Enumerable.Range(0, types.Count).First(index => types[index].Name == "sunCannon");
         Assert.False(session.WorldProduction.Contains(cannon));
-        Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativeFactoryCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
+        Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativeObjectCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(game, [new InputEvent(0x03000080u, 0, (int)(cannon << 16) | workshop)])!);
         Assert.True(session.WorldProduction.Contains(cannon));
+        // 업그레이드하면 레벨이 오른다. (2.301에서 연결만 했던 명령의 완료까지 확인한다.)
+        int level = session.Pool.Slot(workshop)[11] >> 5;
+        Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativeObjectCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(game, [new InputEvent(0x03000032u, 0, workshop)])!);
+        // 업그레이드 그림과 예약 사건이 끝날 때까지 진행한다.
+        for (int frame = 900; frame < 1500; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        Assert.True((session.Pool.Slot(workshop)[11] >> 5) > level, "워크샾 업그레이드가 끝나지 않음");
+        // 같은 워크샾을 회수하면 사라지고 SP가 돌아온다. (2026-12-19 2.302: 회수 선택이 무시되던 것을 고정한다.)
+        float money = BitConverter.UInt32BitsToSingle(session.Sp.Get(1));
+        Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativeObjectCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(game, [new InputEvent(0x0200005du, 0, workshop)])!);
+        // 송신한 회수 요청이 같은 세션에 전달될 때까지 진행한다.
+        for (int frame = 1500; frame < 1560; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        Assert.True((session.Pool.Slot(workshop)[11] & 3) != 0 || session.Pool.Slot(workshop)[10] != factory);
+        Assert.True(BitConverter.UInt32BitsToSingle(session.Sp.Get(1)) > money);
+        // 사제 기도 명령도 종료 없이 진행돼야 한다.
+        Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativeObjectCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(game, [new InputEvent(0x030000deu, 0, priest)])!);
+        for (int frame = 1560; frame < 1800; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
     }
 
     /// <summary>미완성 신전도 건설 시작 신호(정기 6700)를 받으면 다시 지어져 완공된다.</summary>
@@ -1080,6 +1114,39 @@ public sealed class HostMissionTransitionTests
         }
         Assert.Equal(0, session.Pool.Slot(temple)[40] & 1);
         Assert.True(BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(temple)[26..]) > 0);
+    }
+
+    /// <summary>처음부터 있는 내 건물(신전·거주 구역)의 회수가 게임을 종료하지 않고 건물을 없앤다.</summary>
+    /// <remarks>2026-12-19 2.302에서 추가했다. 회수 메뉴 명령을 이은 뒤 건물 종류별 삭제 경로를 확인한다.</remarks>
+    [Theory]
+    [InlineData("rainVortex")]
+    [InlineData("residence")]
+    public void SalvageOwnBuildingRemovesIt(string name)
+    {
+        using var scene = new TransitionScene();
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        int building = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+                && types[session.Pool.Slot(sid)[10]].Name == name);
+        byte type = session.Pool.Slot(building)[10];
+        Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativeObjectCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, [new InputEvent(0x0200005du, 0, building)])!);
+        // 요청 전달과 삭제·환불 뒤 연출까지 충분히 진행한다.
+        for (int frame = 0; frame < 600; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        Assert.True((session.Pool.Slot(building)[11] & 3) != 0 || session.Pool.Slot(building)[10] != type, $"{name} 회수 뒤에도 남음");
     }
 
     /// <summary>미션 덱에 여러 칸짜리 다리 조각이 채워지고, 덱 항목을 처음 잡아도 커서가 설치돼 종료하지 않는다.</summary>

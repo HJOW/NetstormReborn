@@ -392,20 +392,28 @@ public sealed partial class ClientHostGame
         return true;
     }
 
-    /// <summary>워크샾 메뉴의 "Put Knowledge into Production" 선택과 업그레이드를 실행한다.</summary>
-    /// <param name="input">일반 Gump가 소비하지 않은 현재 입력이다. y의 하위 WORD가 워크샾 SID, 상위 WORD가 연구 TYPE이다.</param>
-    /// <returns>Factory 명령을 소비했으면 참이다.</returns>
-    /// <remarks>2026-12-19 2.301에서 추가했다. 근거: cpppj RawCampaignSession.cpp의 CommandFactory·ConnectFactoryInput이다.</remarks>
-    private bool HandleNativeFactoryCommand(InputEvent input)
+    /// <summary>객체 메뉴의 연구·업그레이드·회수·사제 기도·운반체 투하/시전 명령을 실행한다.</summary>
+    /// <param name="input">일반 Gump가 소비하지 않은 현재 입력이다. y의 하위 WORD가 대상 SID, 연구는 상위 WORD가 TYPE이다.</param>
+    /// <returns>객체 명령을 소비했으면 참이다.</returns>
+    /// <remarks>2026-12-19 2.301에서 워크샾 명령용으로 추가하고 2.302에서 회수·기도·투하를 합쳤다. 본체는 이미 이식돼 있었지만 메뉴 선택을 받는 곳이 없었다.
+    /// 근거: cpppj CampaignObjectMenuClient.cpp의 Command 분기다.</remarks>
+    private bool HandleNativeObjectCommand(InputEvent input)
     {
         uint command = input.Code & 0x03ffffffu;
-        if (command is not (RawFactoryInput.ResearchCommand or RawFactoryInput.UpgradeCommand) || (input.Code & InputCode.Release) != 0) return false;
+        bool factoryCommand = command is RawFactoryInput.ResearchCommand or RawFactoryInput.UpgradeCommand;
+        bool salvage = command == 0x0200005du, pray = command == 0x030000deu, carrier = command is 0x0300011au or 0x03000076u;
+        if (!(factoryCommand || salvage || pray || carrier) || (input.Code & InputCode.Release) != 0) return false;
         HostSession? session = _missionSession;
         if (session is null || session.PlayerRecordViewsReleased || session.OwnerMode.Challenge || _nativeLoadingActive) return false;
         uint parameter = unchecked((uint)input.Y);
-        int factory = unchecked((int)(parameter & 0xffffu));
-        // 메뉴를 연 뒤 워크샾이 사라졌으면 명령을 버린다.
-        if (factory <= 0 || factory >= session.Pool.Capacity || (session.Pool.Slot(factory)[11] & 3) != 0 || !session.WorldResearch.HandlesNotice(factory)) return true;
+        int target = unchecked((int)(parameter & 0xffffu));
+        // 메뉴를 연 뒤 대상이 사라졌으면 명령을 버린다.
+        if (target <= 0 || target >= session.Pool.Capacity || (session.Pool.Slot(target)[11] & 3) != 0) return true;
+        if (salvage) { session.RequestWorldSalvage(parameter); return true; }
+        if (pray) { _ = session.CommandWorldPriest(target, input.Code, parameter); return true; }
+        if (carrier) { _ = session.CommandWorldCarrierDrop(target, input.Code, target); return true; }
+        if (!session.WorldResearch.HandlesNotice(target)) return true;
+        int factory = target;
         var factoryInput = new RawFactoryInput(session.Pool, new FactoryInputState
         {
             Editor = () => session.Gameplay.World.Editor, LocalOwner = () => session.MissionPlayer.BattleOwner,
