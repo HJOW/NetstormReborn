@@ -3738,7 +3738,7 @@ public sealed partial class HostSession
             DamageablePre = (_, _) => throw new InvalidOperationException("Dais 선택조회는 Carrier 삭제를 실행하지 않는다"),
             DependentFound = () => throw new InvalidOperationException("Dais 선택조회는 Carrier 후처리를 실행하지 않는다"),
         });
-        var lookup = new RawContainedLookup(Pool, (_, _) => throw new InvalidOperationException("Dais 경로 종속 삭제 미연결(R6)"));
+        var lookup = new RawContainedLookup(Pool, DestroyWorldObject);
         var path = new RawPathStart(Pool, hash, types, processes, lookup, frames, new RawPathStartState(new SquidProcessState()), new()
         {
             ProcessType = _ => throw new InvalidOperationException("Dais Path 조회 미연결(R6)"),
@@ -3795,6 +3795,8 @@ public sealed partial class HostSession
         };
         _daisAssetRegular = new RawAssetRegular(Pool, hash, types, WorldFrames, elements, frames, new RawFrameAdvance(Pool, WorldFrames, frames), Game, assets, assetState, assetHooks);
         _daisRegular = new RawDaisRegular(Pool, hash, types, WorldFrames, ritual, rune, carrier, processes, lookup, path, state, DaisRegularHooks(reward, unchecked((uint)MissionPlayer.BattleOwner)));
+        // 의식 중 사제 걸음은 사용자·AI 이동과 같은 실제 경로를 쓴다. 미연결이라 희생 시작에서 종료하던 것을 2026-12-19 2.310에서 고쳤다.
+        _daisRegular.PathOverride = StartMotionPath;
         _beforeDaisRegular = fallback;
         processes.SetRegularHandler(RegularHandlerWithDais(_beforeDaisRegular));
     }

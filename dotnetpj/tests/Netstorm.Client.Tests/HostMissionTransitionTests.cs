@@ -1026,6 +1026,25 @@ public sealed class HostMissionTransitionTests
             "같은 발전기·대포를 두 번 이상 전개하지 못함: " + string.Join(",", built.Values));
     }
 
+    /// <summary>레벨이 붙는 객체(워크샾)의 이름은 현재 레벨을 읽어 만든다.</summary>
+    /// <remarks>2026-12-19 2.310에서 추가했다. 레벨 조회가 없어 AI 사제가 이동하며 이름을 기록할 때 종료하던 것을 고정한다.</remarks>
+    [Fact]
+    public void WorkshopNameIncludesItsLevel()
+    {
+        using var scene = new TransitionScene();
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        var storage = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage;
+        uint workshop = (uint)Enumerable.Range(0, storage.Types.Count).First(index => storage.Types[index].Name == "sunFactory");
+        int created = storage.FactoryExecutor().Create(workshop, 0);
+        var names = (RawSquidName)typeof(HostSession).GetField("_squidPacketNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        Assert.Contains("Level I", Encoding.Latin1.GetString(names.Name(created)));
+    }
+
     /// <summary>AI만 움직이는 장시간 전투가 미연결 장치로 종료되지 않는다.</summary>
     /// <remarks>2026-12-19에 추가했다. bc1menu76은 비행장 홈 통지 미연결(2.293), totherescue는 섬 낙하의 다리 연결 판정과
     /// 피해 자원 정기 미연결(2.294)로 종료되던 결함을 고정한다.</remarks>

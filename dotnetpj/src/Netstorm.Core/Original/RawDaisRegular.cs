@@ -48,6 +48,10 @@ public sealed class RawDaisRegular
     private readonly RawContainedLookup _lookup;
     /// <summary>실제검색/flags0 Init/Prepare/서버부착의같은시작몸체다.</summary>
     private readonly RawPathStart _path;
+
+    /// <summary>설정하면 의식의 사제 걸음 시작에 이 장치를 대신 쓴다.</summary>
+    /// <remarks>2026-12-19 2.310에서 추가했다. 세션의 의식 조립 시점에는 이동 장치가 아직 없어 호출 시점에 빌린다.</remarks>
+    public Func<RawPathStartRequest, RawPathProcess?>? PathOverride { get; set; }
     /// <summary>공유 원본 전역의 참조와 현재 player 필드다.</summary>
     private readonly DaisRegularState _state;
     /// <summary>실제 프레임/삭제/음향/예약/장치/UI 효과다.</summary>
@@ -337,7 +341,9 @@ public sealed class RawDaisRegular
         if (!Boss()) return;
         int depth = MoveAwayDepth(priest); int next = unchecked(depth + 1);
         if (next >= 4) return;
-        RawPathProcess? process = _path.Start(new RawPathStartRequest(priest, new RawPathPoint(target.X, target.Y), 1, 0, (uint)dais, stage, 0));
+        var request = new RawPathStartRequest(priest, new RawPathPoint(target.X, target.Y), 1, 0, (uint)dais, stage, 0);
+        // 세션은 사제 이동과 같은 실제 경로 시작을 주입한다. 2026-12-19 2.310에서 추가했다.
+        RawPathProcess? process = PathOverride is { } start ? start(request) : _path.Start(request);
         if (process is null)
         {
             if (_pool.Edition == OriginalEdition.Patch1078 && _state.Debug) Assert("p", ".\\Dais.cpp", 0x18e);

@@ -17,6 +17,8 @@ public sealed partial class ClientHostGame
             Language = () => ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage") ?? "english"),
             Translate = bytes => Encoding.Latin1.GetBytes(TranslateNativeChatText(ExtendedText.DecodeDisplayText(bytes.Span))),
             Substitute = bytes => ExtendedText.EncodeDisplayText(startup.Configuration.SubstituteLocal(ExtendedText.DecodeDisplayText(bytes.Span))),
+            // 신전·워크샾처럼 레벨이 붙는 이름은 현재 가상 레벨을 읽는다. 2026-12-19 2.310: 없어서 AI 사제 이동의 이름 기록에서 종료했다.
+            Level = sid => new NativeFortSaveVirtual(_surfaceGlobals).Level(unchecked((uint)sid)),
         });
         session.BindSquidPacketDevices(_surfaceGlobals.Storage, names, new()
         {
