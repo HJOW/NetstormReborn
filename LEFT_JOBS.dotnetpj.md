@@ -267,6 +267,8 @@
 
 **2026-12-20 [2.332](docs/dotnet-canon-2332-20261220.md) DN-TUT-4a 완료.** DN-TUT-4는 4b(전체화면·후반 완주, 사용자 확인)만 남는다.
 
+**2026-12-20 [2.333](docs/dotnet-canon-2333-20261220.md) 생산 덱 2열의 편집 화면 확인.** DN-DECKCOL-1c는 24개를 넘는 미션 덱이 남아 열어 둔다.
+
 ### 0.2 최초 실행 상태 — 2.050 실제 Game 확인 완료(미션 결과·전체화면 재실행은 R6/R7)
 
 원본 관찰과 cpppj 1314 구현이 완료됐다. DN은 2.050에서 빈 사용자 루트·무옵션 데이터 사본으로 아래 네 항목을 실제 Game으로 확인했다. DN은 1.054(SL-5)부터 `NativeMainMenuState`가 `WelcomeGiven`으로 Welcome/Tips를 나누고, 1.246에서 실제 State3 Tick이 Welcome/Tips 대화창을 실제 HTML로 여는 것을 확인했으며(격리 사용자 루트), 1.250부터 기본 실행이 타이틀→메인 메뉴로 부팅한다. [원본 관찰](docs/exe/original-first-run-20261116.md) · [cpppj 1314](docs/exe/cpp-first-run-1314-20261116.md) · [1.246](docs/dotnet-canon-1246-20261129.md) · [2.050](docs/dotnet-canon-2050-20261213.md)
@@ -384,7 +386,7 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 - [ ] **DN-DECKCOL-1 최소2열 개선(CP-DECKCOL-1b 후속, 1a·1b는 2.196·제품 결선 확인은 2.199).** 아래 세 세부가 닫히면 체크한다. 남은 1c는 2.209 사용자 결정으로 R7 Edit(또는 사용자 장기 플레이) 뒤에 확인하며 [R6-G6b](#r6-flow)와 같은 대상이다([자율 진행 순서](#autonomous-order) 4번).
   - [x] **DN-DECKCOL-1a 원본 경로 fixture 196행(2.196).** CP1464 `inventory-deck-columns-1464-x86.tsv`를 DN 시험·fixture 목록에 등록하고, 정책이 꺼진 `AttachGrid`가 170행·196행 전체를 원본과 같게 냈다.
   - [x] **DN-DECKCOL-1b 정책 이식·집중 검사(2.196).** `InventoryGridNode.MinimumTwoColumns`(기본false, `ConstructGrid`가 되돌림)와 `AttachGrid`의 실제 항목 수 세기를 넣고 `TeleportGrid`만 켰다. CP1465 3종 대응 DN 검사가 통과하고, PORT_MAP 3행 base를 `e2b0cf431c9d4e14c4f667d736149a2705753217`로 올렸다.
-  - [ ] **DN-DECKCOL-1c 실제 Game 확인(R7 Edit 또는 장기 플레이 뒤, 2.209 연기).** 완료 기준: DN 실제 미션(가능하면 Edit도) 생산 덱의 유닛48/다리6이 CP1465의 화면 범위에서 2열이고, 두 열 클릭·취득/반납·재고와 크기 변경 재배치가 맞다. 제품 결선(패널 생성 뒤 유닛 덱 `MinimumTwoColumns` true·다리 덱 false)은 2.199 `HostProductionWindowsTests.TeleportGridEnablesMinimumTwoColumns`로 고정했고, 진입 시점에 48개를 가진 미션이 없어 실화면은 R7 Edit 또는 사용자 장기 플레이 시나리오가 필요하다. [2.199](docs/dotnet-canon-2199-20261216.md) · [2.209](docs/dotnet-canon-2209-20261216.md)
+  - [ ] **DN-DECKCOL-1c 실제 Game 확인(R7 Edit 또는 장기 플레이 뒤, 2.209 연기).** 완료 기준: DN 실제 미션(가능하면 Edit도) 생산 덱의 유닛48/다리6이 CP1465의 화면 범위에서 2열이고, 두 열 클릭·취득/반납·재고와 크기 변경 재배치가 맞다. 제품 결선(패널 생성 뒤 유닛 덱 `MinimumTwoColumns` true·다리 덱 false)은 2.199 `HostProductionWindowsTests.TeleportGridEnablesMinimumTwoColumns`로 고정했고, 진입 시점에 48개를 가진 미션이 없어 실화면은 R7 Edit 또는 사용자 장기 플레이 시나리오가 필요하다. [2.199](docs/dotnet-canon-2199-20261216.md) · [2.209](docs/dotnet-canon-2209-20261216.md) 진행(2.333): 편집 화면은 2열·두 열 취득·덱 반납과 3개 해상도 배치를 확인했고 cpppj와 같다. 남음은 24개를 넘는 미션 덱(장기 플레이)이다. [2.333](docs/dotnet-canon-2333-20261220.md)
 
 <a id="dn-deck-visual"></a>
 
