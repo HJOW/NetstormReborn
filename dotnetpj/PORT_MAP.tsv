@@ -3258,3 +3258,6 @@ cpppj/src/client/FrameInterpolation.cpp	Netstorm.Client/Display/FrameInterpolati
 cpppj/src/client/FrameInterpolation.h	Netstorm.Client/Display/FrameInterpolation.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/FrameRateOption.cpp	Netstorm.Client/Display/FrameQualityOption.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
 cpppj/src/client/FrameRateOption.h	Netstorm.Client/Display/FrameQualityOption.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
+cpppj/src/client/SkirmishSetup.cpp	Netstorm.Client/SkirmishSetup.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
+cpppj/src/client/SkirmishSetup.h	Netstorm.Client/SkirmishSetup.cs	bda77381e54bc382937c720047ee4441086b46d7	port
+cpppj/src/client/SkirmishStartIslands.inc	Netstorm.Client/SkirmishStartIslands.cs	bda77381e54bc382937c720047ee4441086b46d7	port

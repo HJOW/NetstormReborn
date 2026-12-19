@@ -1,0 +1,33 @@
+namespace Netstorm.Client;
+
+/// <summary>스커미시 시작 섬 후보 표다. cpppj client/SkirmishStartIslands.inc에서 만든 자동 생성 자료다.</summary>
+/// <remarks>사제 1명만 있는 단일 소유자 영역 가운데 3×3 이하 패턴이며 원본 d/*.fort를 그대로 쓴다. 2026-12-19 2.318에서 추가했다.</remarks>
+public static class SkirmishStartIslands
+{
+    /// <summary>fort 이름(확장자 없음)과 그 안의 영역 번호다.</summary>
+    public static readonly (string Fort, int Territory)[] Pool =
+    [
+        ("FWOS9", 3),
+        ("Imp1", 0),
+        ("Imp1", 1),
+        ("Imp1", 2),
+        ("Imp1", 4),
+        ("Imp1", 5),
+        ("Imp1", 6),
+        ("Imp1", 7),
+        ("Imp3", 5),
+        ("LCA", 0),
+        ("LCA", 1),
+        ("Razorianwar6", 5),
+        ("Thundere", 1),
+        ("Thundere", 2),
+        ("TpVpath", 0),
+        ("school5", 0),
+        ("school5", 1),
+        ("school5", 2),
+        ("sh3_n_2", 4),
+        ("sw_m2", 2),
+        ("tnron42", 5),
+        ("tnron51", 4),
+    ];
+}
