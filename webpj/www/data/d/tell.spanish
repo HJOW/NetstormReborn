@@ -381,9 +381,9 @@ $Button=La configuración está hecha,AccountSetup,1
 [QUITABANDON]
 <h2>{H2}Salir del programa</h2>
 <p>{Text}
-Hay una batalla en progreso. ¿Está seguro de que desea dejar de fumar? NetStorm y volver al escritorio ahora?
+Hay una batalla en progreso. ¿Está seguro de que desea salir de NetStorm y volver al escritorio ahora?
 <p>
-$Button=dejar de fumar,QuitApp,99
+$Button=Salir,QuitApp,99
 $Button=Sigue jugando,DoNothing,0
 
 
@@ -660,7 +660,7 @@ $Button=Cancelar,DoNothing,0
 
 [***********************************************************]
 [QuitEditMode]
-<h2>{H2}dejar de fumar NetStorm</h2>
+<h2>{H2}Salir de NetStorm</h2>
 <p>{Text}
 ¿Salir ahora sin guardar?
 

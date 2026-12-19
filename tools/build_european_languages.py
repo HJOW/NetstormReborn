@@ -251,6 +251,9 @@ def main():
             for stem, parts in plans.items():
                 # 게임 동작 서명을 다시 대조한 뒤 번역 파일을 쓴다.
                 output = translated_parts(parts, table)
+                # 낱말 단위 번역을 이어 붙여 어색해진 곳만 완성 본문에서 고친다(스페인어 `Salir de NetStorm`). 2026-12-19에 추가했다.
+                for before, after in overrides.get('bodyFixes', {}).get(language, {}).items():
+                    output = output.replace(before, after)
                 expected = signatures(originals[stem + '.english'], stem)
                 if signatures(output, stem) != expected:
                     actual = signatures(output, stem)

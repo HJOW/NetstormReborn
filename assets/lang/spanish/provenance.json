@@ -222,7 +222,7 @@
     },
     {
       "file": "tell.spanish",
-      "sha256": "ed4c245a03d10cee0dbcf42f86f22d6be0c1057a5bf7279abed1fa6ce3e5bda8",
+      "sha256": "60caf0228e5db248d54160db51bd78e178726af2d7f43cc1557ec071ff0900e0",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tell.english"
@@ -315,6 +315,7 @@
     "Campaign",
     "Help",
     "Credits",
+    "Quit",
     "OK",
     "Back",
     "Language",
@@ -501,7 +502,6 @@
     "Multiplayer",
     "Demo",
     "Intro",
-    "Quit",
     "~wServer not responding",
     "~w%s not responding",
     "~w%s has disconnected",

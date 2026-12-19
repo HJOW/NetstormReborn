@@ -60,6 +60,8 @@
     "3.0 sec": "3.0 s"
   },
   "spanish": {
+    "Quit": "Salir",
+    "There is a battle in progress. Are you certain you wish to quit": "Hay una batalla en progreso. ¿Está seguro de que desea salir de",
     "Options": "Opciones",
     "Campaign": "Campaña",
     "Language": "Idioma",
@@ -88,5 +90,10 @@
     "2.0 sec": "2.0 s",
     "2.5 sec": "2.5 s",
     "3.0 sec": "3.0 s"
+  },
+  "bodyFixes": {
+    "spanish": {
+      "{H2}Salir NetStorm": "{H2}Salir de NetStorm"
+    }
   }
 }

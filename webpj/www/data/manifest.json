@@ -3756,8 +3756,8 @@
       "path": "d/xlat.spanish",
       "source": "assets/lang/spanish/xlat.spanish",
       "bundle": "spanish",
-      "size": 37079,
-      "sha256": "5c1d0e1d6c9dd236b04134f75c1e5c2ab0d0f0ca2edf49660a3b8412347dca37",
+      "size": 37070,
+      "sha256": "a40cd5ef7aa8b7e7ee285bb454b719c7ad1a6a33d331d37b5839b5bf5364affa",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -4012,8 +4012,8 @@
       "path": "d/tell.spanish",
       "source": "assets/lang/spanish/d/tell.spanish",
       "bundle": "spanish",
-      "size": 72085,
-      "sha256": "ed4c245a03d10cee0dbcf42f86f22d6be0c1057a5bf7279abed1fa6ce3e5bda8",
+      "size": 72063,
+      "sha256": "60caf0228e5db248d54160db51bd78e178726af2d7f43cc1557ec071ff0900e0",
       "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
     },
     {
