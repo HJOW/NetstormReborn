@@ -3292,3 +3292,4 @@ cpppj/src/client/NativeMetaSail.h	Netstorm.Client/NativeMetaSail.cs	446269913165
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MetaSail.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
 cpppj/src/client/HudPlayerButtonDraw.cpp	Netstorm.Game/ClientHostGame.PlayerButton.cs	41b2b73506ec11594ad75d3edcf72ad2551c7b7e	port
 cpppj/src/client/HudPlayerButtonDraw.h	Netstorm.Game/ClientHostGame.PlayerButton.cs	41b2b73506ec11594ad75d3edcf72ad2551c7b7e	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ConnectionEnded.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	port

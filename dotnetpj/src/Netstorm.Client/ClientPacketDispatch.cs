@@ -174,7 +174,7 @@ public static class ClientPacketDispatch
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null, Action? processChallengeState = null, Action<NativeBattleSource, bool>? dispatchNativeBattle = null, Func<(int Width, int Height)>? screenSize = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null, Action? processChallengeState = null, Action<NativeBattleSource, bool>? dispatchNativeBattle = null, Func<(int Width, int Height)>? screenSize = null, Action<Netstorm.Client.Host.HostSession>? saveReconnect = null)
     {
         ArgumentNullException.ThrowIfNull(packet);
         ArgumentNullException.ThrowIfNull(game);
@@ -225,17 +225,17 @@ public static class ClientPacketDispatch
             () => game.PlayerRecords.Records.ToArray(),
             () =>
             {
-                // 실제 9번 장애 저장은 선택된 현재 세션에서만 실제 전체 owner를 보유한다. R6 본체까지 명시 실패한다.
+                // 실제 9번 장애 저장은 선택된 현재 세션에서만 실제 전체 owner를 보유한다.
                 var session = game.RequireSession();
                 using var pin = game.PinCurrentRuntime(session);
-                throw new InvalidOperationException("연결 종료 9번 장애 저장 미연결(R6)");
+                session.SaveServerFailure(() => (saveReconnect ?? throw new InvalidOperationException("연결 종료 9번의 재접속 저장 장치 미연결"))(session));
             },
             owner =>
             {
-                // 선행 flags 저장 뒤 선택된 현재 세션에서만 실제 방송 하위를 보유한다. R6 본체까지 명시 실패한다.
+                // 선행 flags 저장 뒤 선택된 현재 세션에서만 실제 방송 하위를 보유한다.
                 var session = game.RequireSession();
                 using var pin = game.PinCurrentRuntime(session);
-                throw new InvalidOperationException("연결 종료 소유자 방송 미연결(R6)");
+                session.BroadcastConnectionPlayer(owner);
             });
         // 1a/1b 전투 시작을 같은 기본 표에 잇는다. 상태·예약·포트·구독자·검사·진단·복제·연결은 실제 장기 장치이며 기록 조회·열기는 호출자가 묶는다. 0.970에서 추가됐다.
         var battleHooks = new ClientStateBattleStartHooks
