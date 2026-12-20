@@ -1,6 +1,6 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
-**제품1512 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1513 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
+**제품1512 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1514 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
 
 현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1481 보관본](LEFT_JOBS.old.md#archive-20261220-through-1481)에, 그 앞 정리의 원문과 보관본 목록은 [7절](#refs)에 있다. 단위별 구현·검증은 각 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
 
@@ -428,7 +428,7 @@
 
 **2026-12-18 전체 회귀 실패(CP-REG, 1481에서 기록·2026-12-20 정리에서 작업으로 등록).** 제품1479(CP1480과 같은 EXE)에서 Release 빌드·모드 실제 창14/14·구름2/2·QuickJS6/6은 통과했고 아래가 실패했다. 사례 이름·수치는 [결과 JSON](docs/testing/cpp-regression-20261218-results.json), 원시 로그는 [증거 압축파일](docs/testing/cpp-regression-20261218-evidence.zip)과 `extracted/cpp-regression-20261218`(Git 제외)에 있다. 공통 규칙: 변경 전 제품에서도 같은 실패였는지([4.2 기준선](#baselines)) 먼저 대조하고, 제품 결함이면 고치고 검사 쪽 문제면 근거를 적어 기대값을 교정한다. 단언을 약화해 통과시키지 않는다.
 
-- [ ] **CP-REG-1 주 CTest 비정상 종료.** 등록5,465건 중 165.55초 뒤 `0xc0000409`로 끝났고 어느 사례인지 모른다. 완료 기준: 필터로 나눠 실행해 종료를 일으키는 사례와 원인을 적고, 고친 뒤 전체가 끝까지 돌아 실패 수가 확정된다.
+- [ ] **CP-REG-1 주 CTest 비정상 종료.** 1513의 선택 `--trace`로 `ConstructionVisualSystem_AttachRunDrawKillAndReuse` 시작 직후 `0xc0000409`를 확인했고 단독 필터도 같은 코드로 종료했다. 정확한 결함 위치와 원인은 미판정이다([근거](docs/testing/cpp-regression-trace-1513-20261221.md)). 수정 후 전체가 끝까지 돌아 실패 수가 확정되어야 완료한다.
 - [ ] **CP-REG-2 월드 생성·Guide 묶음27사례.** `netstorm_world_generation_tests`(331건)와 `netstorm_guide_release_tests`(317건)가 같은27사례(전투·건설·AI 운반체·Guide/공유 수명)에서 실패 체크157개로 같다. 1460~1467 때의 기존 실패(AiCarrierActions, 광범위 Session CHECK20개)와 겹치는지 먼저 가린다. 완료 기준: 27사례마다 제품 결함/옛 기대값/검사 장치로 분류하고, 제품 결함은 수정한다.
 - [ ] **CP-REG-3 Pop·사제·건설19사례.** `netstorm_pop_context_tests`(1,180건)의 사제 월드 결선9·건설 데이터3·다이스/룬2·기타5. `netstorm_construction_owner_tests`의 2사례(`ClientBalloon_…`, `rawRunePostPop_…`)도 여기서 함께 본다. 완료 기준: CP-REG-2와 같다.
 - [x] **CP-REG-4 작은 실패 셋(1501).** 검사에서 실제 채팅 Source를 공개하고 이미 구현된 메시지 종류의 오래된 미지원 입력을 교체했다. MOD 공통 원문은 Windows 체크아웃에서도 LF가 유지되도록 고정했다. 단언을 유지한 세 대상이 각각 69/69·75/75·13/13 통과했다. [판정](docs/testing/cpp-regression-small-1501-20261221.md)
