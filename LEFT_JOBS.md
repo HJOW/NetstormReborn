@@ -4,6 +4,8 @@
 
 현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1481 보관본](LEFT_JOBS.old.md#archive-20261220-through-1481)에, 그 앞 정리의 원문과 보관본 목록은 [7절](#refs)에 있다. 단위별 구현·검증은 각 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
 
+**공통 소스 배포 도구 완료(2026-12-20).** 루트 `package-source.bat`와 `tools/package-source.ps1`로 저장 디렉토리를 입력받아 네 서브프로젝트·analyzeManager·자체 도구·문서·환경 구축/빌드 스크립트·빌드 에셋을 배치한다. 원본 설치/실행 바이너리·빌드 출력·캡처·의존성 캐시를 제외하고, CD 인트로 두 개만 `assets/game-data/MOVIE`로 이관한다. 빈 입력 취소·미리 보기·대상 보호·파일별 SHA-256 완료 장부를 제공한다. Windows PowerShell 5.1 집중105단언·실제 저장소 미리보기 통과(예상250,382파일·약35.5GiB, 전체 복사는 미실행). [사용법·제외 기준·검증·기존 원본 의존 작업의 한계](docs/source-distribution.md). 게임 소스·제품·다음 CPP 단위1483은 그대로다.
+
 <a id="now"></a>
 
 ## 0. 현재 작업판
