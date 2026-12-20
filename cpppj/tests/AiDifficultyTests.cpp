@@ -72,6 +72,31 @@ TEST_CASE(AiDifficulty_EnemyStartMoney) {
     CHECK(GetInt(settings, 0x22c) == 0x7fffffff);
 }
 
+// 공식 미션 식별자·승패·난이도 경계와 이미 해금된 상태의 누적을 확인한다.
+TEST_CASE(AiDifficulty_UnlockRules) {
+    const auto update = [](std::string_view mission, AiDifficulty level, DifficultyMissionResult result, bool campaign = true) {
+        return UpdateDifficultyUnlocks({}, mission, level, result, campaign);
+    };
+    // 세 공식 미션에서 쉬움과 보통 패배만 아주 쉬움을 해금한다.
+    for (const auto mission : {"TheWarBegins", "MasterOfWhirligigs", "SaveTheIsland"}) {
+        CHECK(update(mission, AiDifficulty::Easy, DifficultyMissionResult::Defeat).veryEasy);
+        CHECK(update(mission, AiDifficulty::Normal, DifficultyMissionResult::Defeat).veryEasy);
+        CHECK(!update(mission, AiDifficulty::Hard, DifficultyMissionResult::Defeat).veryEasy);
+        CHECK(!update(mission, AiDifficulty::Easy, DifficultyMissionResult::Victory).veryEasy);
+        CHECK(!update(mission, AiDifficulty::Easy, DifficultyMissionResult::Other).veryEasy);
+        CHECK(!update(mission, AiDifficulty::Easy, DifficultyMissionResult::Defeat, false).veryEasy);
+    }
+    CHECK(update("FinalConfrontation", AiDifficulty::Normal, DifficultyMissionResult::Victory).veryHard);
+    CHECK(update("FINALCONFRONTATION", AiDifficulty::Hard, DifficultyMissionResult::Victory).veryHard);
+    CHECK(!update("FinalConfrontation", AiDifficulty::Easy, DifficultyMissionResult::Victory).veryHard);
+    CHECK(!update("FinalConfrontation", AiDifficulty::VeryHard, DifficultyMissionResult::Victory).veryHard);
+    CHECK(!update("FinalConfrontation", AiDifficulty::Normal, DifficultyMissionResult::Defeat).veryHard);
+    CHECK(!update("FinalConfrontation", AiDifficulty::Hard, DifficultyMissionResult::Victory, false).veryHard);
+    CHECK(!update("SaveTheIslands", AiDifficulty::Easy, DifficultyMissionResult::Defeat).veryEasy);
+    const auto retained = UpdateDifficultyUnlocks({true, true}, "other", AiDifficulty::Hard, DifficultyMissionResult::Other, true);
+    CHECK(retained.veryEasy && retained.veryHard);
+}
+
 // 아주 쉬움: 세 주기가 4배, 채취 유닛 수가 절반(내림·최소 1). 다른 필드와 주기 0은 그대로다.
 TEST_CASE(AiDifficulty_VeryEasyScalesCyclesAndHalvesCollectors) {
     const auto settings = SampleSettings();

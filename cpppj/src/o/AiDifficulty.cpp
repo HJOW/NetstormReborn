@@ -1,5 +1,6 @@
 // 난이도 배율의 구현이다. AI 설정의 정확한 위치는 원문 AI 설정 파서(004c2f30대)가 쓰는 오프셋을 따른다.
 #include "o/AiDifficulty.h"
+#include "o/OriginalText.h" // 공식 미션 식별자의 ASCII 대소문자를 무시한다.
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -49,6 +50,14 @@ void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty
     const auto current = std::bit_cast<std::int32_t>(ReadDword(settings, kStartMoneyOffset));
     const auto total = std::min<std::int64_t>(static_cast<std::int64_t>(current) + bonus, std::numeric_limits<std::int32_t>::max());
     WriteDword(settings, kStartMoneyOffset, std::bit_cast<std::uint32_t>(static_cast<std::int32_t>(total)));
+}
+// 공식 캠페인에서 지정된 난이도의 확정 승패만 양끝 해금에 반영한다.
+DifficultyUnlocks UpdateDifficultyUnlocks(DifficultyUnlocks current, std::string_view mission, AiDifficulty level, DifficultyMissionResult result, bool campaign) {
+    if (!campaign) return current;
+    const auto name = AsciiLower(mission);
+    if (result == DifficultyMissionResult::Victory && name == "finalconfrontation" && (level == AiDifficulty::Normal || level == AiDifficulty::Hard)) current.veryHard = true;
+    if (result == DifficultyMissionResult::Defeat && (name == "thewarbegins" || name == "masterofwhirligigs" || name == "savetheisland") && (level == AiDifficulty::Easy || level == AiDifficulty::Normal)) current.veryEasy = true;
+    return current;
 }
 // 강제 적 번호가 1..8 밖이거나 자기 자신이면 0으로 정리한다. 0은 원래 "자동 선택"이라 그대로 둔다.
 std::vector<std::uint8_t> SanitizeAiForcedEnemy(std::span<const std::uint8_t> settings, std::uint32_t owner) {

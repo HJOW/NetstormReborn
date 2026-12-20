@@ -17,6 +17,9 @@ enum class AiDifficulty : std::uint32_t {
 };
 // 설정 파일에 저장하는 난이도 키 이름이다(옵션 메뉴와 Skirmish 화면이 공유한다).
 inline constexpr std::string_view kDifficultyConfigKey = "difficulty";
+// 두 숨김 난이도의 영구 해금 여부를 저장하는 설정 키다.
+inline constexpr std::string_view kVeryEasyUnlockedKey = "difficultyVeryEasyUnlocked";
+inline constexpr std::string_view kVeryHardUnlockedKey = "difficultyVeryHardUnlocked";
 // 쉬움에서 주기에 곱하는 배율(느려짐)이다.
 inline constexpr float kEasyCycleFactor = 2.0F;
 // 아주 쉬움에서 주기에 곱하는 배율이다.
@@ -33,6 +36,16 @@ std::uint32_t AiDifficultyToValue(AiDifficulty level);
 std::vector<std::uint8_t> ApplyAiDifficulty(std::span<const std::uint8_t> settings, AiDifficulty level);
 // 적 AI의 미션 시작 설정에만 시작 자금 가산을 적용한다. 어려움은 400, 아주 어려움은 1000이며 signed DWORD 상한을 넘지 않는다.
 void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level);
+// 결과가 확정된 캠페인의 승패이며 중단과 미확정은 Other다.
+enum class DifficultyMissionResult { Other, Victory, Defeat };
+// 해금 상태를 보관한다. 참인 항목은 결과 판정으로 다시 잠기지 않는다.
+struct DifficultyUnlocks {
+    bool veryEasy{}; // 아주 쉬움의 영구 해금 여부다.
+    bool veryHard{}; // 아주 어려움의 영구 해금 여부다.
+};
+// 공식 캠페인 미션 식별자와 플레이 당시 난이도·확정 승패를 이용해 해금을 누적한다.
+// demo·편집·스커미시·사용자 맵은 campaign을 false로 공급한다.
+DifficultyUnlocks UpdateDifficultyUnlocks(DifficultyUnlocks current, std::string_view mission, AiDifficulty level, DifficultyMissionResult result, bool campaign);
 // 10차 NB10(싱글 미션의 잘못된 player side로 종료): 미션이 정한 강제 적(ai%sEnemy, 설정 +0x240)이 소유자 범위 밖(0 초과 8 미만이 아님)이거나 자기 자신이면
 // 원문은 이 값을 AI의 적 소유자(+0x264)로 그대로 써서 동맹 표 밖을 읽거나 자기와 싸우려 한다. 이런 값을 0(적 자동 선택)으로 바꾼 복사본을 돌려준다.
 // 바꿀 것이 없으면 빈 벡터를 돌려주며 입력은 바꾸지 않는다.
