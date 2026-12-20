@@ -305,7 +305,7 @@
       "source": "originals/netstorm.tarc:d/vicious.english"
     }
   ],
-  "xlatKeys": 613,
+  "xlatKeys": 614,
   "originalXlatKeys": [],
   "correctedXlatKeys": [
     "Cancel",
@@ -358,7 +358,8 @@
     "MOD verification timed out.",
     "The network connection failed.",
     "The other side closed the connection.",
-    "A local error occurred during MOD verification."
+    "A local error occurred during MOD verification.",
+    "View Netstorm Knowledge"
   ],
   "machineXlatKeys": [
     "EVERYONE",

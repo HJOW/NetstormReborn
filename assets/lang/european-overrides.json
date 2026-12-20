@@ -56,7 +56,8 @@
     "The other side closed the connection.": "Die Gegenseite hat die Verbindung geschlossen.",
     "A local error occurred during MOD verification.": "Bei der MOD-Prüfung ist ein lokaler Fehler aufgetreten.",
     "Quit": "Beenden",
-    "Quit now without saving?": "Jetzt ohne Speichern beenden?"
+    "Quit now without saving?": "Jetzt ohne Speichern beenden?",
+    "View Netstorm Knowledge": "NetStorm-Wissen anzeigen"
   },
   "french": {
     "Options": "Options",
@@ -113,7 +114,8 @@
     "MOD verification timed out.": "Délai de vérification du MOD dépassé.",
     "The network connection failed.": "La connexion réseau a échoué.",
     "The other side closed the connection.": "L'autre côté a fermé la connexion.",
-    "A local error occurred during MOD verification.": "Une erreur locale s'est produite pendant la vérification du MOD."
+    "A local error occurred during MOD verification.": "Une erreur locale s'est produite pendant la vérification du MOD.",
+    "View Netstorm Knowledge": "Voir les connaissances NetStorm"
   },
   "spanish": {
     "Quit": "Salir",
@@ -172,7 +174,8 @@
     "MOD verification timed out.": "Se agotó el tiempo de verificación del MOD.",
     "The network connection failed.": "Falló la conexión de red.",
     "The other side closed the connection.": "El otro equipo cerró la conexión.",
-    "A local error occurred during MOD verification.": "Se produjo un error local durante la verificación del MOD."
+    "A local error occurred during MOD verification.": "Se produjo un error local durante la verificación del MOD.",
+    "View Netstorm Knowledge": "Ver conocimientos de NetStorm"
   },
   "bodyFixes": {
     "spanish": {

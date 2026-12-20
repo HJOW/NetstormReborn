@@ -13,6 +13,7 @@ import { TUTORIAL_OBJECTIVES, TUTORIAL_WAITING } from '../www/core/tutorial-obje
 import { languageChoices, languageOfChoice, originalLanguageNumber, savedLanguage } from '../www/platform/language-choice.js';
 import { normalizeLanguage, detectBrowserLanguage } from '../www/netstorm.js';
 import { productCreditsText } from '../www/assets/product.js';
+import { XlatTable } from '../www/assets/xlat.js';
 
 // 각 언어에서 원본 영어 자료와 같은 실행 입력을 사용한다.
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
@@ -79,3 +80,15 @@ for (const language of EUROPEAN_LANGUAGES) {
         assert.equal(resources.translate('A missing custom key'), 'A missing custom key');
     });
 }
+
+// 사제·신전 우클릭의 단축키 없는 지식 보기 항목은 다섯 번역표 모두에 있어야 한다.
+test('지식 보기 우클릭 항목이 다섯 언어의 공개 자산에 있다', () => {
+    const expected = { korean: 'NetStorm 지식 보기', japanese: 'ネットストームの知識を見る', german: 'NetStorm-Wissen anzeigen', french: 'Voir les connaissances NetStorm', spanish: 'Ver conocimientos de NetStorm' };
+    // 웹에 실제 배포되는 번역표를 읽어 값과 원문 누락을 함께 확인한다.
+    for (const [language, text] of Object.entries(expected)) {
+        const source = fs.readFileSync(path.join(DATA_ROOT, 'd', `xlat.${language}`), 'utf8').replace(/^\uFEFF/u, '');
+        const table = new XlatTable(source);
+        assert.ok(table.has('View Netstorm Knowledge'), language);
+        assert.equal(table.translate('View Netstorm Knowledge'), text, language);
+    }
+});
