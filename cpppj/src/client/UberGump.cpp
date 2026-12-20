@@ -242,7 +242,7 @@ std::uint32_t UberGump::NativeMissionDemo() const { return missionRuntime_ ? mis
 std::int32_t UberGump::MissionGeyserCapacity(std::int32_t original) const {
     const auto& game=*client_.GameplayGlobals();
     const bool mission=mission_ && missionRuntime_ && game.world.missionPost && !game.world.editor && !missionRuntime_->gate.demo && !missionRuntime_->mode64;
-    const auto level=o::AiDifficultyFromValue(static_cast<std::uint32_t>(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey))));
+    const auto level=AvailableDifficulty(o::AiDifficultyFromValue(static_cast<std::uint32_t>(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey)))),ReadDifficultyUnlocks(client_.Configuration()));
     return o::DifficultyGeyserCapacity(original,level,mission);
 }
 // 테스트 전용 임시 조작이며 원본 분석 결과가 아니다. 미션 진행/적 상태/기술은 바꾸지 않는다.
@@ -337,10 +337,14 @@ std::vector<GameMenuLanguage> FrameQualityMenuChoices(std::int32_t configured) {
     for (const auto quality:kFrameQualityChoices) choices.push_back({quality ? "Enhanced" : "Basic",static_cast<std::uint32_t>(quality),quality==current});
     return choices;
 }
-// 11차: 옵션 메뉴 Difficulty 하위 메뉴 항목이다. label은 번역 키이고 설정값이 없거나 범위 밖이면 보통(기본값)에 체크한다.
-std::vector<GameMenuLanguage> DifficultyMenuChoices(std::int32_t current) {
-    const auto level=o::AiDifficultyFromValue(static_cast<std::uint32_t>(current));
-    return {{"Easy",1U,level==o::AiDifficulty::Easy},{"Normal",2U,level==o::AiDifficulty::Normal},{"Hard",3U,level==o::AiDifficulty::Hard}};
+// 메인 Options의 난이도를 해금된 단계만 쉬운 순서로 표시한다.
+std::vector<GameMenuLanguage> DifficultyMenuChoices(std::int32_t current,o::DifficultyUnlocks unlocks,std::uint32_t language) {
+    const auto level=AvailableDifficulty(o::AiDifficultyFromValue(static_cast<std::uint32_t>(current)),unlocks);
+    std::vector<GameMenuLanguage> choices;
+    if (unlocks.veryEasy) choices.push_back({FontBytes(ExtremeDifficultyLabel(o::AiDifficulty::VeryEasy,language)),4U,level==o::AiDifficulty::VeryEasy});
+    choices.push_back({"Easy",1U,level==o::AiDifficulty::Easy});choices.push_back({"Normal",2U,level==o::AiDifficulty::Normal});choices.push_back({"Hard",3U,level==o::AiDifficulty::Hard});
+    if (unlocks.veryHard) choices.push_back({FontBytes(ExtremeDifficultyLabel(o::AiDifficulty::VeryHard,language)),5U,level==o::AiDifficulty::VeryHard});
+    return choices;
 }
 // 키가 설정에 있을 때만 정수를 돌려준다. 값이 없으면 빈 값이며 기본값을 파일에 쓰지 않는다(길게 눌러 오른쪽 클릭 설정 읽기).
 std::optional<std::int32_t> ReadOptionalConfigInt(o::ConfigInterface& config,std::string_view key) {
@@ -917,7 +921,10 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
         client_.Pause(false);RebuildControls();return true;
     }
     if (o::AsciiLower(target)=="patch1101.resetallconfirmed") return true; // 15차: 직접 Tell/검사 호출은 확인 버튼 제출이 아니므로 초기화하지 않는다. 실제 토큰은 일반 Tell 입력에서만 소비한다.
-    if (o::AsciiLower(target).starts_with("patch1101.setdifficulty(") && (world_ || mission_)) return true; // 미션/편집 중에는 오래된 메뉴나 직접 Tell을 통해서도 난이도를 바꾸지 않는다.
+    if (o::AsciiLower(target).starts_with("patch1101.setdifficulty(")) {
+        const auto selected=ParseDifficultyTarget(target);
+        if (world_ || mission_ || !selected || !DifficultyAvailable(*selected,ReadDifficultyUnlocks(client_.Configuration()))) return true; // 게임 중, 잘못된 형식과 잠긴 단계는 설정하지 않는다.
+    }
     if (IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS 명령은 상태를 바꾸지 않고 소비한다.
     if (const auto quality=ParseFrameQualityTarget(target)) { client_.Configuration().SetInt(std::string(kFrameQualityConfigKey),*quality);client_.ApplyPresentationOptions();return true; } // 기본/향상을 저장하고 출력 경로에 즉시 반영한다.
     if (const auto enabled=ParseLongPressEnabledTarget(target)) { client_.Configuration().SetInt(std::string(kLongPressConfigKey),*enabled);return true; } // 11.01: 길게 눌러 오른쪽 클릭 켜짐/꺼짐을 저장한다. 다음 왼쪽 누름부터 적용한다.
@@ -1055,7 +1062,7 @@ void UberGump::CreateMission(std::string name,std::uint32_t demo,std::uint32_t m
     if (type != "tutorial" && type != "battle") throw std::runtime_error("Mission type pending: " + mission_->MissionType());
     if (nextMissionSaveToken_==0xffffffffU) throw std::overflow_error("Mission 저장 수명 토큰 소진");
     missionRuntime_=std::make_unique<CampaignGuideRuntime>(*mission_,demo,mode,++nextMissionSaveToken_);
-    missionRuntime_->difficultyAtStart=static_cast<std::uint32_t>(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey))); // 결과 시점의 변경값이 아닌 이번 시작 난이도를 사용한다.
+    missionRuntime_->difficultyAtStart=AvailableDifficultyValue(static_cast<std::uint32_t>(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey))),ReadDifficultyUnlocks(client_.Configuration())); // 잠긴 값과 이후 변경값을 제외한 시작 난이도다.
     missionRuntime_->guided=missionRuntime_->guided && client_.Assets().Edition()==o::OriginalEdition::Patch1078; // 복원하지 않은 판본의 순번을 새 Guide에 분배하지 않는다.
     briefingSections_.clear();briefingIndex_=0;state_.phase=ClientPhase::LoadingMission;pageName_="loading";popup_.clear();ClearPage();client_.Pause(false);RebuildControls(); // 제목은 실제 단계1의 Header 적용/설치에서 갱신한다.
     if (!missionRuntime_->guided) { Compose();client_.PresentScene();state_.Post({"LoadMissionWorld",{}}); } // Guide.Init이 시작되기 전 로딩 모달로 자체 관문을 막지 않는다. 실제 안내는 로드 호출에서 표시한다.
@@ -1368,7 +1375,7 @@ GameMenusHooks UberGump::CurrentGameMenuHooks() {
     hooks.editingMission=[this] { return missionRuntime_ ? missionRuntime_->mode64 : 0U; };hooks.demo=[this] { return missionRuntime_ ? missionRuntime_->gate.demo : 0U; }; //원문 Guide getter는 현재 미션이 없으면0을 돌려준다.
     hooks.compatibilityResolutions=kCompatibilityScreenResolutions; // 원본과 다른 Windows10/11 호환 화면비 추가이며 기본 원문 세 해상도는 유지한다.
     hooks.compatibilityLanguages=LanguageMenuChoices(client_.LanguageNumber()); // 6차: 옵션 메뉴 Language 하위 메뉴(영어/한국어)다.
-    hooks.compatibilityDifficulty=DifficultyMenuChoices(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey))); // 11차: 옵션 메뉴 Difficulty 하위 메뉴(쉬움/보통/어려움)다.
+    hooks.compatibilityDifficulty=DifficultyMenuChoices(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey)),ReadDifficultyUnlocks(client_.Configuration()),static_cast<std::uint32_t>(client_.LanguageNumber())); // 저장된 해금에 따라 양끝을 선택 목록에 추가한다.
     hooks.compatibilityFrameQualities=FrameQualityMenuChoices(client_.Configuration().GetInt(std::string(kFrameQualityConfigKey))); // 메인 Options에 기본/향상 출력 선택을 제공한다.
     hooks.compatibilityLongPress=LongPressToggleChoice(client_.Configuration());hooks.compatibilityLongPressTimes=LongPressTimeChoices(client_.Configuration()); // 11.01: 길게 눌러 오른쪽 클릭 토글과 시간 하위 메뉴이며 게임 중 ESC Options는 아래에서 비운다.
     ConnectPostProcessMenu(hooks); // 후처리 장치가 있으면 FSR 해상도와 Anti-Aliasing 토글을 추가한다.

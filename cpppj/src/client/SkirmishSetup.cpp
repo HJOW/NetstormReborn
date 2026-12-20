@@ -1,5 +1,6 @@
 // 12차 스커미시: 설정 저장, Tell 대상 해석, 화면 본문, 시작 대본/맵 선택의 구현이다.
 #include "client/SkirmishSetup.h"
+#include "client/DifficultyUnlockPersistence.h" // 메인 옵션과 같은 양끝 해금·표시 규칙이다.
 #include <algorithm>
 #include <cctype>
 #include <charconv>
@@ -65,7 +66,7 @@ std::string Fill(std::string_view text, std::string_view a = {}, std::string_vie
     return result;
 }
 // 난이도의 화면 이름이다.
-std::string_view DifficultyName(const Words& words, o::AiDifficulty level) { return level == o::AiDifficulty::Easy ? words.easy : level == o::AiDifficulty::Hard ? words.hard : words.normal; }
+std::string_view DifficultyName(const Words& words, o::AiDifficulty level, std::uint32_t language) { const auto extreme=ExtremeDifficultyLabel(level,language);return !extreme.empty() ? extreme : level == o::AiDifficulty::Easy ? words.easy : level == o::AiDifficulty::Hard ? words.hard : words.normal; }
 // 정수를 문자열로 만든다.
 std::string Str(int value) { return std::to_string(value); }
 // 소유자 번호(2..8)에 대응하는 설정 칸 번호(0..6)이다.
@@ -101,10 +102,11 @@ std::span<const SkirmishStartIsland> SkirmishStartIslandPool() { return IslandPo
 SkirmishSettings LoadSkirmishSettings(const SkirmishConfigGet& get) {
     SkirmishSettings settings;
     settings.aiCount = std::clamp(ToInt(get("skirmishAiCount"), 1), 1, kSkirmishMaxAi);
+    settings.unlocks={ToInt(get(o::kVeryEasyUnlockedKey),0)!=0,ToInt(get(o::kVeryHardUnlockedKey),0)!=0}; // 메인 Options와 같은 영구 해금 상태다.
     // 소유자 2..8의 난이도/동맹을 읽는다.
     for (int owner = 2; owner <= 8; ++owner) {
         auto& ai = settings.ai[SlotOf(owner)];
-        ai.difficulty = o::AiDifficultyFromValue(static_cast<std::uint32_t>(ToInt(get("skirmishAi" + Str(owner) + "Diff"), 2)));
+        ai.difficulty = AvailableDifficulty(o::AiDifficultyFromValue(static_cast<std::uint32_t>(ToInt(get("skirmishAi" + Str(owner) + "Diff"), 2))),settings.unlocks);
         ai.ally = ToInt(get("skirmishAi" + Str(owner) + "Ally"), 0) != 0;
     }
     // 저장된 금지 목록에서 후보에 있는 항목만 최대 5개 받는다.
@@ -158,7 +160,7 @@ std::string ApplySkirmishAction(SkirmishSettings& settings, const std::vector<st
     if ((verb == "diff" || verb == "ally") && args.size() >= 3) {
         const int owner = std::clamp(ToInt(args[1], 2), 2, 8);
         auto& ai = settings.ai[SlotOf(owner)];
-        if (verb == "diff") ai.difficulty = o::AiDifficultyFromValue(static_cast<std::uint32_t>(ToInt(args[2], 2)));
+        if (verb == "diff") { const auto level=o::AiDifficultyFromValue(static_cast<std::uint32_t>(ToInt(args[2], 2)));if (DifficultyAvailable(level,settings.unlocks)) ai.difficulty=level; } // 숨긴 단계는 직접 Tell로도 고르지 않는다.
         else ai.ally = ToInt(args[2], 0) != 0;
         return main + "Ai(" + Str(owner) + ")"; // 같은 AI 화면에서 이어서 고른다.
     }
@@ -193,9 +195,9 @@ std::string BuildSkirmishScreen(const SkirmishTarget& target, const SkirmishSett
         const int owner = std::clamp(target.args.empty() ? 2 : ToInt(target.args[0], 2), 2, 8);
         const auto& ai = settings.ai[SlotOf(owner)];
         body = Head(Fill(words.aiTitle, Str(owner - 1)), words.aiIntro);
-        // 세 난이도 항목이다.
-        for (const auto level : {o::AiDifficulty::Easy, o::AiDifficulty::Normal, o::AiDifficulty::Hard})
-            body += "$Checked=" + std::string(DifficultyName(words, level)) + ",Tell,Patch1101.SkirmishSet(diff;" + Str(owner) + ";" + Str(static_cast<int>(o::AiDifficultyToValue(level))) + ")," + (level == ai.difficulty ? "1" : "0") + ",1\n";
+        // 해금된 양끝을 포함해 쉬운 순서대로 난이도를 표시한다.
+        for (const auto level : {o::AiDifficulty::VeryEasy, o::AiDifficulty::Easy, o::AiDifficulty::Normal, o::AiDifficulty::Hard, o::AiDifficulty::VeryHard})
+            if (DifficultyAvailable(level,settings.unlocks)) body += "$Checked=" + std::string(DifficultyName(words, level, language)) + ",Tell,Patch1101.SkirmishSet(diff;" + Str(owner) + ";" + Str(static_cast<int>(o::AiDifficultyToValue(level))) + ")," + (level == ai.difficulty ? "1" : "0") + ",1\n";
         // 두 진영 항목이다.
         for (const bool ally : {false, true})
             body += "$Checked=" + std::string(side(ally)) + ",Tell,Patch1101.SkirmishSet(ally;" + Str(owner) + ";" + (ally ? "1" : "0") + ")," + (ally == ai.ally ? "1" : "0") + ",1\n";
@@ -224,7 +226,7 @@ std::string BuildSkirmishScreen(const SkirmishTarget& target, const SkirmishSett
         // 선택한 수만큼 AI 줄을 만든다(소유자 2부터).
         for (int owner = 2; owner < 2 + settings.aiCount; ++owner) {
             const auto& ai = settings.ai[SlotOf(owner)];
-            body += "$Menu=" + Fill(words.aiLine, Str(owner - 1), DifficultyName(words, ai.difficulty), side(ai.ally)) + ",Tell,Patch1101.SkirmishAi(" + Str(owner) + ")\n";
+            body += "$Menu=" + Fill(words.aiLine, Str(owner - 1), DifficultyName(words, ai.difficulty, language), side(ai.ally)) + ",Tell,Patch1101.SkirmishAi(" + Str(owner) + ")\n";
         }
         body += "$Menu=" + Fill(words.bansLine, {}, {}, {}, Str(static_cast<int>(settings.bans.size()))) + ",Tell,Patch1101.SkirmishBans(0)\n";
         body += "$Button=" + std::string(words.start) + ",Tell,Patch1101.SkirmishStart\n$Button=" + std::string(words.cancel) + ",Tell,UCampaign\n";

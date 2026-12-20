@@ -3,6 +3,7 @@
 #include "client/ProductPresentation.h"
 #include "client/FrameRateOption.h"
 #include "client/ClientMain.h" // 일반 Config 변경 알림도 실제 제품과 같은 품질 정책을 적용하는지 확인한다.
+#include "client/CampaignClientServices.h" // 실제 AI 서비스의 잠긴 설정 처리도 확인한다.
 #include "client/SkirmishSetup.h"
 #include "client/HtmlWindowMetadata.h"
 #include <algorithm>
@@ -70,6 +71,36 @@ TEST_CASE(Skirmish_SaveLoadRoundTrip) {
     const auto cleaned = LoadSkirmishSettings(bad.Getter());
     CHECK(cleaned.aiCount == kSkirmishMaxAi && cleaned.bans.size() == kSkirmishMaxBans); // 모르는 이름/중복은 버리고 5개까지만 받는다.
     CHECK(LoadSkirmishSettings(FakeConfig{}.Getter()).aiCount == 1); // 값이 없으면 기본값이다.
+}
+
+// 양끝 난이도는 공통 해금에 따라 표시·선택되며 AI별 값은 서로 독립적이다.
+TEST_CASE(Skirmish_DifficultyUnlockChoices) {
+    FakeConfig config;config.values["skirmishAi2Diff"]="4";config.values["skirmishAi3Diff"]="5";
+    auto locked=LoadSkirmishSettings(config.Getter());
+    CHECK(locked.ai[0].difficulty==AiDifficulty::Normal && locked.ai[1].difficulty==AiDifficulty::Normal);
+    ApplySkirmishAction(locked,{"diff","2","4"});CHECK(locked.ai[0].difficulty==AiDifficulty::Normal);
+    const auto hidden=BuildSkirmishScreen(ParseSkirmishTarget("Patch1101.SkirmishAi(2)"),locked,0,{});
+    CHECK(!Has(hidden,"Very Easy") && !Has(hidden,"Very Hard"));
+    config.values["difficultyVeryEasyUnlocked"]="1";config.values["difficultyVeryHardUnlocked"]="1";
+    auto unlocked=LoadSkirmishSettings(config.Getter());
+    CHECK(unlocked.ai[0].difficulty==AiDifficulty::VeryEasy && unlocked.ai[1].difficulty==AiDifficulty::VeryHard);
+    const auto english=BuildSkirmishScreen(ParseSkirmishTarget("Patch1101.SkirmishAi(2)"),unlocked,0,{});
+    CHECK(Has(english,"$Checked=Very Easy,Tell,Patch1101.SkirmishSet(diff;2;4),1,1") && Has(english,"$Checked=Very Hard,Tell,Patch1101.SkirmishSet(diff;2;5),0,1"));
+    const auto korean=BuildSkirmishScreen(ParseSkirmishTarget("Patch1101.SkirmishAi(3)"),unlocked,7,{});
+    CHECK(Has(korean,"아주 쉬움") && Has(korean,"아주 어려움"));
+    ApplySkirmishAction(unlocked,{"diff","2","5"});CHECK(unlocked.ai[0].difficulty==AiDifficulty::VeryHard && unlocked.ai[1].difficulty==AiDifficulty::VeryHard);
+    SaveSkirmishSettings(config.Setter(),unlocked);CHECK(LoadSkirmishSettings(config.Getter()).ai[0].difficulty==AiDifficulty::VeryHard);
+    config.values.erase("difficultyVeryHardUnlocked");CHECK(LoadSkirmishSettings(config.Getter()).ai[0].difficulty==AiDifficulty::Normal);
+}
+
+// 실제 Client AI 조회는 잠긴 설정을 보통으로 해석하고 해금한 단계만 적용한다.
+TEST_CASE(Skirmish_ClientDifficultyUnlockGate) {
+    ClientOptions options;options.noAudio=true;Client client(std::move(options));
+    auto& config=client.Configuration();config.Configuration().AppendSection("END");CampaignAiServices ai;BindCampaignAiClientServices(client,ai);
+    config.SetInt("difficulty",4);CHECK(ai.difficulty(2,true)==2 && ai.difficulty(1,false)==0);
+    config.SetInt("difficultyVeryEasyUnlocked",1);CHECK(ai.difficulty(2,true)==4);
+    config.SetInt("skirmishRun",1);config.SetInt("skirmishAi2Diff",5);CHECK(ai.difficulty(2,true)==2 && ai.difficulty(2,false)==2);
+    config.SetInt("difficultyVeryHardUnlocked",1);CHECK(ai.difficulty(2,true)==5 && ai.difficulty(2,false)==5);
 }
 
 // 시작 대본: AI 수만큼 소유자 2..N+1이 있고, 동맹/금지/AI 이름이 설정을 따른다.

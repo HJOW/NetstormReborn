@@ -36,6 +36,7 @@ struct SkirmishAi {
 // 설정 화면 전체의 값이다. 설정 파일(options.cfg)에 저장해 다음 실행에도 유지한다.
 struct SkirmishSettings {
     int aiCount{1};                                      // AI 수(1..7)이며 소유자 2..(1+aiCount)가 쓴다.
+    o::DifficultyUnlocks unlocks{};                      // 공통 설정에서 읽은 양끝 난이도 해금 상태다.
     std::array<SkirmishAi, kSkirmishMaxAi> ai{};         // 소유자 2..8의 AI 설정이다.
     std::vector<std::string> bans;                       // 금지한 내부 타입 이름이며 최대 5개다.
 };

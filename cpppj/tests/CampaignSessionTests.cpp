@@ -2737,10 +2737,10 @@ TEST_CASE(CampaignSession_AutomaticAiTerminationReleasesOwnedMemory) {
 // 실제 미션 로그인 67h에서 난이도를 적용하고 Fort 간헐천의 초기 잔량을 확인한다.
 TEST_CASE(CampaignSession_DifficultyGeyserBeforeWorldLoad) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
-    // 다섯 단계와 데모 제외를 각각 새 Session으로 검사한다.
-    for (const auto [difficulty,expected,demo]:{std::tuple{1,3000,false},{2,3000,false},{3,2000,false},{4,4000,false},{5,2000,false},{3,3000,true}}) {
+    // 다섯 단계와 데모·잠긴 양끝 제외를 각각 새 Session으로 검사한다.
+    for (const auto [difficulty,expected,demo,unlocked]:{std::tuple{1,3000,false,true},{2,3000,false,true},{3,2000,false,true},{4,4000,false,true},{5,2000,false,true},{3,3000,true,true},{4,3000,false,false},{5,3000,false,false}}) {
         SessionServicesFixture external;auto services=external.Services();UseWorldTestLogin(services);
-        services.localLogin->configInt=[difficulty](std::string_view key,std::int32_t fallback) { return key=="difficulty" ? difficulty : fallback; };
+        services.localLogin->configInt=[difficulty,unlocked](std::string_view key,std::int32_t fallback) { if (key=="difficulty") return difficulty;if (key=="difficultyVeryEasyUnlocked" || key=="difficultyVeryHardUnlocked") return unlocked ? 1 : 0;return fallback; };
         services.missionOutcome.demo=[demo] { return demo ? 1U : 0U; };
         auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());
         RawCampaignSession session(assets.game,assets.files,std::move(fort),"thewarbegins",std::move(services));session.LoadLocalConnection();

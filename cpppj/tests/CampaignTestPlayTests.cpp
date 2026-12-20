@@ -160,6 +160,20 @@ TEST_CASE(CampaignTestPlay_DifficultyOutcomePersistence) {
     CHECK(restored.GetInt(netstorm::o::kVeryEasyUnlockedKey)==1 && restored.GetInt(netstorm::o::kVeryHardUnlockedKey)==1 && restored.GetInt("difficulty")==2);
 }
 
+// 메인 메뉴 대상 해석과 각 언어의 양끝 문구·잠금 조건을 확인한다.
+TEST_CASE(CampaignTestPlay_DifficultyMenuTargets) {
+    CHECK(ParseDifficultyTarget("Patch1101.SetDifficulty(4)")==AiDifficulty::VeryEasy);
+    CHECK(ParseDifficultyTarget("patch1101.setdifficulty(5)")==AiDifficulty::VeryHard);
+    CHECK(!ParseDifficultyTarget("Patch1101.SetDifficulty(04)") && !ParseDifficultyTarget("Patch1101.SetDifficulty(9)") && !ParseDifficultyTarget("Patch1101.SetDifficulty(4)extra"));
+    CHECK(!DifficultyAvailable(AiDifficulty::VeryEasy,{}) && !DifficultyAvailable(AiDifficulty::VeryHard,{}));
+    CHECK(DifficultyAvailable(AiDifficulty::Easy,{}) && DifficultyAvailable(AiDifficulty::VeryEasy,{true,false}) && !DifficultyAvailable(AiDifficulty::VeryHard,{true,false}));
+    CHECK(AvailableDifficulty(AiDifficulty::VeryHard,{})==AiDifficulty::Normal);
+    CHECK(AvailableDifficultyValue(0,{})==0 && AvailableDifficultyValue(5,{})==2 && AvailableDifficultyValue(5,{false,true})==5);
+    // 지원 언어에서 두 양끝의 표시가 빠지지 않도록 확인한다.
+    for (const auto language : {0U,2U,3U,4U,5U,7U}) CHECK(!ExtremeDifficultyLabel(AiDifficulty::VeryEasy,language).empty() && !ExtremeDifficultyLabel(AiDifficulty::VeryHard,language).empty());
+    CHECK(ExtremeDifficultyLabel(AiDifficulty::VeryEasy,7)=="아주 쉬움" && ExtremeDifficultyLabel(AiDifficulty::VeryHard,7)=="아주 어려움");
+}
+
 TEST_CASE(CampaignTestPlay_ParseOptions) {
     CampaignTestPlayOptions empty; CHECK(!empty.Active() && !ConfiguredCampaignTestPlay().Active()); // 지정 전 프로세스 설정은 비활성이다(일반 실행과 같다).
     CHECK(!ConfiguredCampaignTestPlay().followBattle && CurrentTestSpectator(&empty) == nullptr); // 일반 실행에서는 관전 카메라 판단기도 없다.

@@ -1,6 +1,7 @@
 // 검사 관찰 콜백을 사용하지 않고 현재 클라이언트의 실제 서비스를 빌린다.
 #include "client/CampaignClientServices.h"
 #include "o/AiDifficulty.h" //11차: 난이도 설정 키와 값 규칙을 쓴다.
+#include "client/DifficultyUnlockPersistence.h" // 잠긴 양끝 저장값은 보통으로 해석한다.
 #include "client/ClientMetaBattleDescription.h" //일반71h도 같은 실제 Client의 설명/표시 장치를 빌린다.
 #include "client/NativeMetaBattleOptions.h" //일반 로그인67h도 실제 CS 수신 자식과 같은 현재 장치를 사용한다.
 #include "client/MissionFortRequest.h"
@@ -126,8 +127,8 @@ void BindCampaignAiClientServices(Client& client,CampaignAiServices& ai) {
     };
     ai.difficulty=[&client](std::uint32_t owner,bool enemy)->std::uint32_t {
         auto& config=client.Configuration();
-        if (config.GetInt("skirmishRun")!=0 && owner>=2 && owner<=8) return static_cast<std::uint32_t>(config.GetInt("skirmishAi"+std::to_string(owner)+"Diff")); // 12차: 스커미시는 AI별 난이도를 옵션 난이도 대신 쓴다(동맹 AI 포함).
-        return enemy ? static_cast<std::uint32_t>(config.GetInt(std::string(o::kDifficultyConfigKey))) : 0U; // 일반 게임의 옵션 난이도는 적 AI에만 쓴다.
+        if (config.GetInt("skirmishRun")!=0 && owner>=2 && owner<=8) return AvailableDifficultyValue(static_cast<std::uint32_t>(config.GetInt("skirmishAi"+std::to_string(owner)+"Diff")),ReadDifficultyUnlocks(config)); // 스커미시는 동맹을 포함해 AI별 해금된 난이도를 쓴다.
+        return enemy ? AvailableDifficultyValue(static_cast<std::uint32_t>(config.GetInt(std::string(o::kDifficultyConfigKey))),ReadDifficultyUnlocks(config)) : 0U; // 일반 게임의 옵션 난이도는 적 AI에만 쓴다.
     };
     // 현재 언어 Config/치환 결과를 표시 BYTE로 바꾸고 확장 이름만 Player 이름32BYTE의 NUL 자리를 확보한다.
     ai.defaultName=[&client] {

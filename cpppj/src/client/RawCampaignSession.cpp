@@ -10,6 +10,7 @@
 #include "client/SavedStateFileWrite.h" // 원문 저장 시도의 시작/정상/예외 관찰을 같은 실제 파일 장치에 통지한다.
 #include "client/ClientDiagnostics.h" // Regular 예외의 현재 객체/사건 문맥을 사용자 오류 파일에도 남긴다.
 #include "client/SkirmishSetup.h" // 12차: 스커미시 월드 계획(시작 섬 fort/중앙섬 기록)이다.
+#include "client/DifficultyUnlockPersistence.h" // 독립 로그인도 잠긴 난이도를 보통으로 해석한다.
 #include "client/NativeLoginPacketReceivers.h" //실제 Login/Editor의 같은 고정 F를 빌린다.
 #include "client/NativeGameplayPacketReceivers.h" //이동/Squid/문자열의 같은 실제 고정 F를 사용한다.
 #include "client/NativeCarrierPacketReceivers.h" //Carrier 계열의 고정 F와 실제 현재 본문을 공유한다.
