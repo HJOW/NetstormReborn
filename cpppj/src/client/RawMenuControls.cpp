@@ -345,7 +345,7 @@ struct RawMenuControls::Impl {
         case 0x540421:return value.nsKind;case 0x540440:return value.playerKind;case 0x540457:return value.battleKind;
         case 0x5467b8:return value.zone;case 0x540bac:return value.zoneFormat;case 0x593150:return value.current;
         case 0x542714:return value.leaveMenuCommand;case 0x542960:return metaPlayerState.viewInfo; //자기메뉴/다른Player메뉴가같은실제ViewInfo명령을읽는다.
-        case 0x542790:return titleState.leftTagEvent;case 0x54278c:return titleState.rightTagEvent;case 0x5429dc:return value.kickoffCommand; //실제 다중줄 행과 추방 확인 메뉴가 같은 현재 명령을 공유한다.
+        case 0x54278c:return titleState.leftTagEvent;case 0x542790:return titleState.rightTagEvent;case 0x5429dc:return value.kickoffCommand; //실제 다중줄 행과 추방 확인 메뉴가 같은 현재 명령을 공유한다.
         case 0x542b80:return value.sortOptionsCommand;case 0x542b7c:return value.setOptionCommand;case 0x5429e0:return value.excludeTypeCommand;case 0x5429e4:return value.restoreTypeCommand;
         case 0x5412d0:case 0x54126c:case 0x5411e8:case 0x5411ec:case 0x5411f0:case 0x5411a8:case 0x541240:case 0x54123c:case 0x541280:case 0x541298:case 0x5412b0:case 0x54117c:case 0x5412f8:if (!nsContext->menuType) throw std::logic_error("메타메뉴 현재TYPE별칭 장치 미연결");return nsContext->menuType(address); //다른일반배경/색전역과현재Session의TYPE별칭을구별한다.
         case 0x54db4c:return std::bit_cast<std::uint32_t>(value.serverSelection);case 0x594fc8:return nsContext->storage->ownerMode.challenge;case 0x595344:return nsContext->gameplay->player.playerKnown;
