@@ -226,11 +226,15 @@ TEST_CASE(CampaignTestPlay_EnemyDifficultyStartMoney) {
     CampaignTestPlayOptions test; test.allyAi = AiDifficulty::Hard; test.enemyAi = AiDifficulty::Hard;
     const auto hard = StartMission("GuardMyBack", test, {});
     CHECK(Dword(hard.bodies[2], 0x2d8) == Dword(baseline.bodies[2], 0x2d8));
-    CHECK(Dword(hard.bodies[3], 0x2d8) == Dword(baseline.bodies[3], 0x2d8) + 400);
+    CHECK(Dword(hard.bodies[3], 0x2d8) == Dword(baseline.bodies[3], 0x2d8) + 1000);
+    CHECK(Dword(hard.bodies[2], 0x234) == Dword(baseline.bodies[2], 0x234));
+    CHECK(Dword(hard.bodies[3], 0x234) == Dword(baseline.bodies[3], 0x234) + 1);
     test.enemyAi = AiDifficulty::VeryHard;
     const auto veryHard = StartMission("GuardMyBack", test, {});
     CHECK(Dword(veryHard.bodies[2], 0x2d8) == Dword(baseline.bodies[2], 0x2d8));
-    CHECK(Dword(veryHard.bodies[3], 0x2d8) == Dword(baseline.bodies[3], 0x2d8) + 1000);
+    CHECK(Dword(veryHard.bodies[3], 0x2d8) == Dword(baseline.bodies[3], 0x2d8) + 2000);
+    CHECK(Dword(veryHard.bodies[2], 0x234) == Dword(baseline.bodies[2], 0x234));
+    CHECK(Dword(veryHard.bodies[3], 0x234) == Dword(baseline.bodies[3], 0x234) + 1);
     test.enemyStartSp = 777;
     const auto override = StartMission("GuardMyBack", test, {});
     CHECK(Dword(override.bodies[3], 0x2d8) == 777); // 테스트 전용 명시 자금은 난이도 가산보다 우선한다.

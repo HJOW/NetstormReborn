@@ -32,10 +32,12 @@ AiDifficulty AiDifficultyFromValue(std::uint32_t value);
 std::uint32_t AiDifficultyToValue(AiDifficulty level);
 // 600BYTE AI 설정의 복사본에 난이도를 적용해 돌려준다. 입력은 바꾸지 않는다.
 // 보통과 어려움은 입력과 같다. 다른 단계는 +0x220/+0x224/+0x228 주기에 배율을 곱한다.
-// 쉬움과 아주 쉬움의 +0x234 양수 채취 수는 각각 2/3과 1/2로 내림하며 최소 1이다. 0과 비유한/0 이하 주기는 유지한다.
+// 쉬움과 아주 쉬움의 +0x234 음수가 아닌 채취 수는 각각 2/3과 1/2로 내림하며 최소 1이다. 비유한/0 이하 주기는 유지한다.
 std::vector<std::uint8_t> ApplyAiDifficulty(std::span<const std::uint8_t> settings, AiDifficulty level);
-// 적 AI의 미션 시작 설정에만 시작 자금 가산을 적용한다. 어려움은 400, 아주 어려움은 1000이며 signed DWORD 상한을 넘지 않는다.
+// 적 AI의 미션 시작 설정에만 시작 자금을 더한다. 어려움은 1000, 아주 어려움은 2000이며 signed DWORD 상한을 넘지 않는다.
 void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level);
+// 적 AI의 채취 유닛 목표를 어려움과 아주 어려움에서 하나 늘린다. 음수 오류값은 보존하고 signed DWORD 상한을 넘지 않는다.
+void AddEnemyDifficultyCollector(std::span<std::uint8_t> settings, AiDifficulty level);
 // 결과가 확정된 캠페인의 승패이며 중단과 미확정은 Other다.
 enum class DifficultyMissionResult { Other, Victory, Defeat };
 // 해금 상태를 보관한다. 참인 항목은 결과 판정으로 다시 잠기지 않는다.

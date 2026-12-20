@@ -62,7 +62,7 @@ TEST_CASE(AiDifficulty_NormalKeepsEveryByte) {
 TEST_CASE(AiDifficulty_EnemyStartMoney) {
     auto settings = SampleSettings();
     // 모든 단계의 가산액을 각각 독립된 설정에 적용한다.
-    for (const auto [level, expected] : {std::pair{AiDifficulty::VeryEasy, 1200}, {AiDifficulty::Easy, 1200}, {AiDifficulty::Normal, 1200}, {AiDifficulty::Hard, 1600}, {AiDifficulty::VeryHard, 2200}}) {
+    for (const auto [level, expected] : {std::pair{AiDifficulty::VeryEasy, 1200}, {AiDifficulty::Easy, 1200}, {AiDifficulty::Normal, 1200}, {AiDifficulty::Hard, 2200}, {AiDifficulty::VeryHard, 3200}}) {
         PutInt(settings, 0x22c, 1200);
         AddEnemyDifficultyStartMoney(settings, level);
         CHECK(GetInt(settings, 0x22c) == expected);
@@ -70,6 +70,18 @@ TEST_CASE(AiDifficulty_EnemyStartMoney) {
     PutInt(settings, 0x22c, 0x7fffffff - 100);
     AddEnemyDifficultyStartMoney(settings, AiDifficulty::VeryHard);
     CHECK(GetInt(settings, 0x22c) == 0x7fffffff);
+}
+
+// 적 채취 수는 높은 두 단계에서 1개 추가하며 0·음수·정수 상한 경계를 구분한다.
+TEST_CASE(AiDifficulty_EnemyExtraCollector) {
+    auto settings = SampleSettings();
+    // 다섯 단계의 독립 설정을 같은 기준값과 비교한다.
+    for (const auto [level, expected] : {std::pair{AiDifficulty::VeryEasy, 6}, {AiDifficulty::Easy, 6}, {AiDifficulty::Normal, 6}, {AiDifficulty::Hard, 7}, {AiDifficulty::VeryHard, 7}}) {
+        PutInt(settings, 0x234, 6); AddEnemyDifficultyCollector(settings, level); CHECK(GetInt(settings, 0x234) == expected);
+    }
+    PutInt(settings, 0x234, 0); AddEnemyDifficultyCollector(settings, AiDifficulty::Hard); CHECK(GetInt(settings, 0x234) == 1);
+    PutInt(settings, 0x234, -1); AddEnemyDifficultyCollector(settings, AiDifficulty::Hard); CHECK(GetInt(settings, 0x234) == -1);
+    PutInt(settings, 0x234, 0x7fffffff); AddEnemyDifficultyCollector(settings, AiDifficulty::VeryHard); CHECK(GetInt(settings, 0x234) == 0x7fffffff);
 }
 
 // 공식 미션 식별자·승패·난이도 경계와 이미 해금된 상태의 누적을 확인한다.
@@ -113,7 +125,7 @@ TEST_CASE(AiDifficulty_VeryEasyScalesCyclesAndHalvesCollectors) {
     const auto easyBridged = ApplyAiDifficulty(bridged, AiDifficulty::VeryEasy);
     CHECK(GetFloat(easyBridged, 0x220) == 24.0F && GetInt(easyBridged, 0x234) == 1); // 다리 6→24, 채취 1은 최소 1을 보장한다.
     auto none = SampleSettings(); PutInt(none, 0x234, 0);
-    CHECK(GetInt(ApplyAiDifficulty(none, AiDifficulty::VeryEasy), 0x234) == 0); // 원래 채취 유닛이 없는 설계는 늘리지 않는다.
+    CHECK(GetInt(ApplyAiDifficulty(none, AiDifficulty::VeryEasy), 0x234) == 1); // 0에서도 최소 1을 보장한다.
     auto odd = SampleSettings(); PutInt(odd, 0x234, 5);
     CHECK(GetInt(ApplyAiDifficulty(odd, AiDifficulty::VeryEasy), 0x234) == 2); // 5→2(내림)다.
 }
@@ -124,8 +136,8 @@ TEST_CASE(AiDifficulty_EasyScalesCyclesAndCollectors) {
     const auto easy = ApplyAiDifficulty(settings, AiDifficulty::Easy);
     CHECK(GetFloat(easy, 0x220) == 12.0F && GetFloat(easy, 0x224) == 2.0F && GetFloat(easy, 0x228) == 4.0F);
     CHECK(GetInt(easy, 0x234) == 4);
-    // 0은 기존 미생산 설정이며 양수는 내림과 최소 1을 적용한다.
-    for (const auto [input, expected] : {std::pair{0, 0}, {1, 1}, {2, 1}, {5, 3}, {0x7fffffff, 1431655764}}) {
+    // 정상 수량은 내림과 최소 1을 적용하고 큰 수에서도 곱셈이 넘치지 않는다.
+    for (const auto [input, expected] : {std::pair{0, 1}, {1, 1}, {2, 1}, {5, 3}, {0x7fffffff, 1431655764}}) {
         PutInt(settings, 0x234, input);
         CHECK(GetInt(ApplyAiDifficulty(settings, AiDifficulty::Easy), 0x234) == expected);
     }

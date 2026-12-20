@@ -45,11 +45,18 @@ std::uint32_t AiDifficultyToValue(AiDifficulty level) { return static_cast<std::
 // 미션에 지정된 시작 자금에 적 난이도의 가산액을 더한다.
 void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level) {
     if (settings.size() != kSettingsBytes) throw std::invalid_argument("AI 시작 자금: 설정은 600바이트여야 한다");
-    const std::int64_t bonus = level == AiDifficulty::Hard ? 400 : level == AiDifficulty::VeryHard ? 1000 : 0;
+    const std::int64_t bonus = level == AiDifficulty::Hard ? 1000 : level == AiDifficulty::VeryHard ? 2000 : 0;
     if (!bonus) return;
     const auto current = std::bit_cast<std::int32_t>(ReadDword(settings, kStartMoneyOffset));
     const auto total = std::min<std::int64_t>(static_cast<std::int64_t>(current) + bonus, std::numeric_limits<std::int32_t>::max());
     WriteDword(settings, kStartMoneyOffset, std::bit_cast<std::uint32_t>(static_cast<std::int32_t>(total)));
+}
+// 적 AI의 채취 수를 높은 두 난이도에서 하나 늘리고 다른 설정은 유지한다.
+void AddEnemyDifficultyCollector(std::span<std::uint8_t> settings, AiDifficulty level) {
+    if (settings.size() != kSettingsBytes) throw std::invalid_argument("AI 채취 유닛: 설정은 600바이트여야 한다");
+    if (level != AiDifficulty::Hard && level != AiDifficulty::VeryHard) return;
+    const auto count = std::bit_cast<std::int32_t>(ReadDword(settings, kCollectorsOffset));
+    if (count >= 0 && count < std::numeric_limits<std::int32_t>::max()) WriteDword(settings, kCollectorsOffset, std::bit_cast<std::uint32_t>(count + 1));
 }
 // 공식 캠페인에서 지정된 난이도의 확정 승패만 양끝 해금에 반영한다.
 DifficultyUnlocks UpdateDifficultyUnlocks(DifficultyUnlocks current, std::string_view mission, AiDifficulty level, DifficultyMissionResult result, bool campaign) {
@@ -79,9 +86,9 @@ std::vector<std::uint8_t> ApplyAiDifficulty(std::span<const std::uint8_t> settin
         const float value = std::bit_cast<float>(ReadDword(result, offset));
         if (std::isfinite(value) && value > 0.0F) WriteDword(result, offset, std::bit_cast<std::uint32_t>(value * factor));
     }
-    if (level == AiDifficulty::Easy || level == AiDifficulty::VeryEasy) { // 원래 0이면 채취 유닛이 없는 설계를 보존한다.
+    if (level == AiDifficulty::Easy || level == AiDifficulty::VeryEasy) { // 정상 수량은 0에서도 최소 한 개를 보장한다.
         const auto collectors = std::bit_cast<std::int32_t>(ReadDword(result, kCollectorsOffset));
-        if (collectors > 0) {
+        if (collectors >= 0) {
             const auto reduced = level == AiDifficulty::Easy ? static_cast<std::int32_t>(static_cast<std::int64_t>(collectors) * 2 / 3) : collectors / 2;
             WriteDword(result, kCollectorsOffset, std::bit_cast<std::uint32_t>(std::max<std::int32_t>(1, reduced)));
         }
