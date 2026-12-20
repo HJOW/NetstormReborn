@@ -200,9 +200,9 @@ TEST_CASE(CampaignTestPlay_ActualStartAttachesLocalAi) {
     CHECK(played.technology == normal.technology); // 로컬 AI가 기본 AI 기술을 추가하지 않는다(myTech 유지).
     const auto& mine = played.bodies[local]; const auto& enemy = played.bodies[2]; const auto& baseline = normal.bodies[2];
     CHECK(mine.size() == 0xb08 && Dword(mine, 0x260) == local && Dword(mine, 0x2d8) == 30000 && mine[0x1e] == 0 && Dword(mine, 0x254) == 0 && Dword(mine, 0x244) == 0);
-    CHECK(Float(mine, 0x220) == 3.0F && Float(mine, 0x228) == 1.5F); // 기본 6.0/3.0에 어려움 배율 0.5다.
+    CHECK(Float(mine, 0x220) == 6.0F && Float(mine, 0x228) == 3.0F); // 어려움의 AI 주기는 보통과 같다.
     CHECK(Dword(enemy, 0x2d8) == 1500 && Dword(baseline, 0x2d8) != 1500); // 적 시작 자금만 지정값이다.
-    if (Float(baseline, 0x228) > 0.0F) CHECK(Float(enemy, 0x228) == Float(baseline, 0x228) * 4.0F); // 적 이동 간격은 쉬움 배율 4다.
+    if (Float(baseline, 0x228) > 0.0F) CHECK(Float(enemy, 0x228) == Float(baseline, 0x228) * 2.0F); // 적 이동 간격은 쉬움 배율 2다.
 }
 // 실제 보호 미션(캠페인 2-4 GuardMyBack, 비데모): 미션 동맹 AI(ai2AllyList="1")는 적이 아니며 아군 난이도·미션 시작 자금을 받는다.
 TEST_CASE(CampaignTestPlay_ActualAlliedMissionAi) {
@@ -214,8 +214,8 @@ TEST_CASE(CampaignTestPlay_ActualAlliedMissionAi) {
     const auto played = StartMission("GuardMyBack", test, {});
     CHECK(played.brains[local] != 0 && ((played.allies[local] >> 2) & 1U)); // 로컬 AI를 붙여도 기존 동맹이 지워지지 않는다.
     CHECK(Dword(played.bodies[2], 0x2d8) == Dword(normal.bodies[2], 0x2d8) && Dword(played.bodies[3], 0x2d8) == 777); // 동맹은 미션 자금, 적만 지정 자금이다.
-    if (Float(normal.bodies[2], 0x228) > 0.0F) CHECK(Float(played.bodies[2], 0x228) == Float(normal.bodies[2], 0x228) * 0.5F); // 동맹 AI도 아군 난이도(어려움)다.
-    if (Float(normal.bodies[3], 0x228) > 0.0F) CHECK(Float(played.bodies[3], 0x228) == Float(normal.bodies[3], 0x228) * 4.0F); // 적 AI는 쉬움이다.
+    if (Float(normal.bodies[2], 0x228) > 0.0F) CHECK(Float(played.bodies[2], 0x228) == Float(normal.bodies[2], 0x228)); // 동맹 AI의 어려움 주기는 보통과 같다.
+    if (Float(normal.bodies[3], 0x228) > 0.0F) CHECK(Float(played.bodies[3], 0x228) == Float(normal.bodies[3], 0x228) * 2.0F); // 적 AI는 쉬움이다.
 }
 // 관전 카메라: 첫 표본은 기준만 기록하고, 피해가 모인 곳의 가중 중심을 고르며, 작은 소모는 무시한다.
 TEST_CASE(CampaignTestSpectator_PicksHeaviestBattle) {
