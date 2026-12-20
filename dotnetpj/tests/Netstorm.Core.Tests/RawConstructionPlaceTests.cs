@@ -143,6 +143,18 @@ public sealed class RawConstructionPlaceTests
         Assert.Equal(expected, charged); Assert.Single(scene.Events, value => value.StartsWith("P:"));
     }
 
+    /// <summary>저장된 로컬 값이 낡아도 현재 로컬 소유자 몫은 배치 본체가 차감하지 않는다(커서가 차감).
+    /// 메타맵 전투에서 소유자 2의 신전 비용이 두 번 빠지던 것을 2026-12-20 2.348에서 고쳤다.</summary>
+    [Fact]
+    public void CurrentLocalOwnerIsNotChargedByPlacementBody()
+    {
+        var scene = new Scene(); uint[] v = Plain(); v[6] = 1; v[8] = BitConverter.SingleToUInt32Bits(250); var request = scene.Prepare(v); float? charged = null;
+        scene.State.SharedLocalPlayer = () => request.Player;
+        var body = scene.Body(scene.Hooks() with { StoredSp = _ => 1000, AddPlayerSp = (_, delta) => charged = delta });
+        body.Place(request);
+        Assert.Null(charged);
+    }
+
     /// <summary>다음 SID 읽기 예외 전에 끝난 비용/첫 Pop을 남기고 후행 개수 진단은 생략한다.</summary>
     [Fact]
     public void LazySidFailurePreservesFirstPieceAndSkipsFinalCount()

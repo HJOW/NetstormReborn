@@ -151,7 +151,7 @@ public sealed partial class RawConstructionPlace
     private void ChargeForPlacement(ConstructionPlaceRequest request)
     {
         int player = unchecked((int)request.Player);
-        if (request.Player == _state.LocalPlayer || (_state.ChargeBlockedRead?.Invoke() ?? _state.ChargeBlocked) || player <= 0 || player >= 9) return;
+        if (request.Player == _state.CurrentLocalPlayer() || (_state.ChargeBlockedRead?.Invoke() ?? _state.ChargeBlocked) || player <= 0 || player >= 9) return;
         float cost = _types[(int)request.Type].Cost;
         if (cost == 0f || request.Type == _state.CurrentNuggetType()) return;
         if (!(Money(request.Player) >= cost)) ChargeShortfall(request.Type, request.Player, request.X, request.Y, request.Argument, request.Direction);

@@ -149,14 +149,14 @@ public sealed class RawConstructionNotice
         foreach (ushort sid in notice.Sids) { if (sid == 0) throw new ArgumentException("건설 통지 SID0", nameof(notice)); _ = Pool.Slot(sid).Length; }
         _hooks.Clear!(new(notice.Type, notice.X, notice.Y, notice.Argument, notice.Direction, notice.Player));
         OriginalTypeRecord type = _types[notice.Type]; bool abstractPlacement = ((type.Flags1 & HasHp) != 0 || notice.Type == _state.DaisType) && (notice.Flags & 1) == 0; bool needsBuilder = (type.Flags1 & NeedsBuilder) != 0 && (notice.Flags & 1) == 0;
-        if (type.Group != 10 && notice.Player == _state.LocalPlayer) AddHistory(notice.X, notice.Y);
+        if (type.Group != 10 && notice.Player == _state.CurrentLocalPlayer()) AddHistory(notice.X, notice.Y);
         _hooks.Place!(new(notice.Type, notice.X, notice.Y, notice.Argument, notice.Direction, notice.Player, new NoticeSids(notice.Sids).Memory, abstractPlacement ? 1u : 0u, notice.Quality));
         int first = notice.Sids[0];
         if (abstractPlacement)
         {
             if (needsBuilder)
             {
-                if (notice.Player != _state.LocalPlayer || _state.MoveLocalBuilder) _hooks.MoveBuilder!(notice.Player, first, notice.TimeLow, notice.TimeHigh);
+                if (notice.Player != _state.CurrentLocalPlayer() || _state.MoveLocalBuilder) _hooks.MoveBuilder!(notice.Player, first, notice.TimeLow, notice.TimeHigh);
             }
             else if (_state.CurrentAuthority())
             {
