@@ -118,6 +118,8 @@ TEST_CASE(rawRunePostPop_real_pop_construction_complete_and_304) {
         // 실제타입별생성자와합성HP/한칸프레임자료를분리해입력한다.
         for (const auto type:{164U,165U,166U}) { types[type].constructorAddress=TypeConstructorAddress(edition,type);types[type].footX=types[type].footY=1;types[type].flags1=16;types[type].maxHitPoints=200; }
         std::vector<SquidDisplayShape> shapes(types.size());shapes[166].loaded=true;shapes[166].frameCount=6;shapes[166].frames.assign(6,SquidDisplayFrame{16,11,0,0,1,1});RuneDisplaySink sink;SquidDisplay display(edition,types,shapes,sink,SquidDisplayView{0,0,65536,{0,0,4096,4096}});SquidPostPopState book;book.localOwner=1;SquidPostPop post(pool,types,book);SquidPop pop(pool,hash,spots,&display,&post);SquidUnpop unpop(pool,hash,spots,&display);RawSquidDestroy destroy(pool,unpop,types);Kernel kernel(32);SquidProcessState clock;clock.now=2;SquidProcessHost host(pool,types,kernel,destroy,clock);SquidFactory factory(pool,types);SquidOwnerMode ownerMode;SquidOwner owner(pool,types,book,ownerMode);
+        std::vector<std::pair<Sid,std::uint32_t>> transmissions; // 실제 Activate가 선택한 송신 SID와 플래그의 순서를 관찰한다.
+        pop.BindTransmission([&](Sid sid,std::uint32_t flags) { transmissions.emplace_back(sid,flags); });
         const auto dais=factory.Create(165,2),altar=factory.Create(164,2),rune=factory.Create(166,0);owner.Set(dais,1);owner.Set(rune,1);auto daisRaw=pool.AllocatedBytes(dais),altarRaw=pool.AllocatedBytes(altar),runeRaw=pool.AllocatedBytes(rune);Put(altarRaw,12,1,2);SetRawSquidHitPoints(pool,rune,0);runeRaw[patch ? 40 : 35]|=1;
         // 초기신전/altar는기존일반finder의명시공간입력이며Rune은실제Pop을실행한다.
         for (const auto sid:{dais,altar}) { auto raw=pool.AllocatedBytes(sid);raw[11]=0;Put(raw,14,std::bit_cast<std::uint32_t>(40.75F));Put(raw,18,std::bit_cast<std::uint32_t>(41.25F));auto& head=hash.Bucket(1,40.75F,41.25F);Put(raw,4,head,2);head=sid.value; }
@@ -134,7 +136,10 @@ TEST_CASE(rawRunePostPop_real_pop_construction_complete_and_304) {
         constructionHooks.push=[](float,float,std::uint32_t,std::uint32_t) { throw std::logic_error("이Rune입력genus는건설완료밀어내기대상이아니다"); };
         RawConstructionProcess construction(pool,types,constructionState,MakeConstructionProcessHooks(pool,reward,nullptr,std::move(constructionHooks)),&host);RunePostPopState runeState;RunePostPopHooks runeHooks;runeHooks.reserveRegular=[] { return true; };RawRunePostPop runePost(pool,hash,types,runeState,post,MakeRunePostPopHooks(pool,host,construction,std::move(runeHooks)));post.SetRunePostPop(&runePost);
         CHECK(post.HandlesRune(rune) && !SquidPop::Supports(edition,Get(runeRaw,0),0));CHECK(pop.Pop(rune,types[166],1,1,40.75F,41.25F,0)==RawPopResult::Registered);CHECK(begun==1 && kernel.Size()==1 && !host.FindEvent(rune,0x304));const Sid form{static_cast<std::uint16_t>(Get(runeRaw,6,2))};auto* process=dynamic_cast<ConstructionProcess*>(host.FromForm(form));CHECK(process && process->Fields().start==2 && process->Fields().end==9);
-        process->RunFrame();CHECK(Get(pool.Slot(rune),26,patch ? 4 : 2)==200 && !(pool.Slot(rune)[patch ? 40 : 35]&1));CHECK(spatial==2 && refreshes==2 && completedSounds==1 && book.depth==0 && book.globalCounts[166]==1 && !sink.dirty.empty());const auto* pending=host.FindEvent(rune,0x304);CHECK(pending && pending->Payload()==0.01F && pending->Time()==2 && pending->Count()==0 && kernel.Size()==1);kernel.Clear();
+        process->RunFrame();CHECK(Get(pool.Slot(rune),26,patch ? 4 : 2)==200 && !(pool.Slot(rune)[patch ? 40 : 35]&1));CHECK(spatial==2 && refreshes==2 && completedSounds==1 && book.depth==0 && book.globalCounts[166]==1 && !sink.dirty.empty());const auto* pending=host.FindEvent(rune,0x304);CHECK(pending && pending->Payload()==0.01F && pending->Time()==2 && pending->Count()==0 && kernel.Size()==1);
+        if (patch) CHECK((transmissions==std::vector<std::pair<Sid,std::uint32_t>>{{rune,10U},{rune,9U}})); // 처음 abstract와 완료 Repop의 실제 송신을 순서대로 확인한다.
+        else CHECK(transmissions.empty()); // CD 독립 Pop은 PATCH 전송 경계에 들어가지 않는다.
+        kernel.Clear();
     }
 }
 

@@ -1,0 +1,34 @@
+{
+  "unit": 1515,
+  "host": "HJOW-Athlon",
+  "productChanged": false,
+  "baselineBefore": {
+    "balloonFailedChecks": 1,
+    "runeFailedChecks": 1
+  },
+  "focusedAfter": {
+    "balloonCases": 9,
+    "runeCases": 2,
+    "ownerCases": 657,
+    "ownerFailedChecks": 0,
+    "mainRuneCases": 2,
+    "mainRuneFailedChecks": 0
+  },
+  "protectedFiles": 2817,
+  "protectedChanged": [],
+  "logSha256": {
+    "balloon-after-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "balloon-after.log": "ccce6cbffcbd9518d58bb4e5dbe67273f1b83fd102a167c7cc5c4826d0411357",
+    "balloon-before.log": "9f9ee70d2fb4a3d9bb71e1c3a90f7b2fb3a09e19f138885d10b4cdc0f6f6fe1c",
+    "build-main.log": "8f63efd20533633b063599e5285467cc8d6382b6e32558239c3577667862a402",
+    "build.log": "32ddcf1ca14378b66561e88a8bae14b0222b4f447c797cd9ce366aabf86beb04",
+    "main-rune-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-rune.log": "b5777fd7c764081e095171de642097677617d8478d6de113cf8eb5182ee7cee7",
+    "owner-full-stderr.log": "a69b17fbfee4888a60ff18075b942158839fe3046d7cc4c3274dd4eac0a07783",
+    "owner-full.log": "942c7ddafaea206aa11f0c47203426db788765598ee80aa7b35e8c84209c635b",
+    "rune-after-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rune-after.log": "b5777fd7c764081e095171de642097677617d8478d6de113cf8eb5182ee7cee7",
+    "rune-before.log": "6a18562f4d40784793ed26e4e03722d2cb447933ef3bfe86146682d0cb371623"
+  },
+  "fullRegressionRerun": false
+}

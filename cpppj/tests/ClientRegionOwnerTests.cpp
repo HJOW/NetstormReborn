@@ -489,10 +489,13 @@ TEST_CASE(ClientBalloon_CloudEvent3UsesActualFrameAdvance) {
     CHECK(std::bit_cast<std::uint32_t>(value)==0x7fc12345U && RegionRead(scene.storage->pool.Slot(sid),36)==1 && !scene.storage->Borrowed());
 }
 
-// 다른 사건은 실제 Carrier Runtime이 없을 때 payload 성공으로 대신하지 않는다.
-TEST_CASE(ClientBalloon_NonFrameEventRequiresActualCarrierRuntime) {
+// 일반 사건은 실제 Carrier→Damageable 부모가 payload를 반환하고 피해 사건은 선택 장치를 요구한다.
+TEST_CASE(ClientBalloon_NonFrameEventUsesCurrentCarrierParent) {
     RegionScene scene;const auto sid=scene.Asset(0x504198U);const auto before=RegionRead(scene.storage->pool.Slot(sid),36);bool rejected{};
-    try { scene.storage->BalloonRegular(sid,2,17,0.25F); }catch (const std::logic_error& error) { rejected=std::string_view(error.what())=="장기 벌룬 현재 Carrier Regular 미연결"; }
+    CHECK(scene.storage->BalloonRegular(sid,2,17,0.25F)==0.25F);
+    const auto nan=std::bit_cast<float>(0x7fc12345U); // 일반 부모 반환이 NaN의 실제 비트도 보존해야 한다.
+    CHECK(std::bit_cast<std::uint32_t>(scene.storage->BalloonRegular(sid,2,17,nan))==0x7fc12345U);
+    try { scene.storage->BalloonRegular(sid,scene.storage->GameAux()->DamageRegularEvent(),17,0.25F); }catch (const std::logic_error& error) { rejected=std::string_view(error.what())=="장기Damageable의실제피해사건미연결"; }
     CHECK(rejected && RegionRead(scene.storage->pool.Slot(sid),36)==before && !scene.storage->Borrowed());
 }
 
