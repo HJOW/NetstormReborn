@@ -6,7 +6,7 @@
 
 **재개 전 확인(2026-12-19 정리).**
 
-- **첫 일:** 정기 차수는 E2814 뒤 Electron 0/3·웹 Node26 3/4·웹 Node22 0/8이다. 다음 작업은 [elecpj 순서](#next-elecpj) 1번과 [webpj 순서](#next-webpj) 1번이다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
+- **첫 일:** 정기 차수는 E2815 뒤 Electron 1/3·웹 Node26 4/4(정기 전체 회귀 차례)·웹 Node22 1/8이다. Node26 정기 회귀 다음의 작업은 [elecpj 순서](#next-elecpj) 1번과 [webpj 순서](#next-webpj) 1번이다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs` 파일 프로세스가 852초 동안 끝나지 않아 15분 제한에 중단됐다(단독·재실행·Node22는 통과, 원인 미확인; `20261218-107`이 `npm test`에 `--test-force-exit`를 넣은 것과의 관계도 확인하지 않았다. 재발하면 옵션을 뺀 실행과 비교한다, [E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7 하위 설명). ③ E2444 대기실 취소 뒤 같은 포트 재할당 Winsock 10048(EL-9-54).
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 금지(EL-8-03·04, UV-2), D11 조각 회전 대안은 사용자 보류, 실제 창은 예외 호스트(HJOW-Athlon 등)에서 자율이되 `NETSTORM_USER_DATA`를 격리한다. `extracted/` 미러·초안의 junction(`LinkType`)을 확인하고, 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
 
@@ -41,13 +41,13 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1479(최종 엔딩1476~1478·멀티 취소 복귀1479 `699a0c26d`; 검증 진행은 [LEFT_JOBS.md](LEFT_JOBS.md)). 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1476~1478은 웹에 E2797로 반영해 `UberGump.cpp`·`ClientMain.cpp` 행 base를 `cefcc37c6`로 올렸고, CP1479는 웹 제외·Electron E2796 반영(Electron `UberEditor.inc` 행 base 갱신은 EL-8-07). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-19 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. 판정 필요0행(① 자동6행)이며 대응표 밖53파일은3.6절에 있다. |
 | Electron 대응표 | 228행: port122·adapt41·partial47·todo3·skip14·제외1(2026-12-19 `port-map --check` exit0·원천 일치). 이 검사는 원천 행 일치만 본다 — todo 3행과 base 정합은 EL-9-69·EL-8-07과 7.5절 참조. |
-| 번들·자료 | 웹 커밋 번들6,165,795바이트(마지막 번들 변경 E2800 `2f9d4fa39`, 한도9.9MB, 2026-12-19 `bundle-fresh` 통과). 공개 자산511파일(E2797 `victory.gif` 추가, 20261219-43 스페인어 2파일 갱신, `check-assets` 통과), 웹 fixture manifest1,351항목. Electron renderer·host는 Git 제외다. |
+| 번들·자료 | 웹 커밋 번들6,165,823바이트(마지막 번들 변경 E2815, 한도9.9MB, 2026-12-20 `bundle-fresh` 통과). 공개 자산511파일(E2797 `victory.gif` 추가, 20261219-43 스페인어 2파일 갱신, `check-assets` 통과), 웹 fixture manifest1,351항목. Electron renderer·host는 Git 제외다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 2종 E2814 (`2c1b6a1bb`) | Electron 3,956/3,956·웹 Node22 7,422/7,422 | E2814 뒤 Electron 0/3·Node22 0/8. [E2814](docs/webpj-elecpj-regression-2814-20261220.md) |
-| 정기 Node26 E2810 (`9ee6964d8`) | 7,422/7,422 | E2810 뒤(E2811~E2813) Node26 3/4. [E2810](docs/webpj-elecpj-regression-2810-20261220.md) |
+| 정기 2종 E2814 (`2c1b6a1bb`) | Electron 3,956/3,956·웹 Node22 7,422/7,422 | E2815 뒤 Electron 1/3·Node22 1/8. [E2814](docs/webpj-elecpj-regression-2814-20261220.md) |
+| 정기 Node26 E2810 (`9ee6964d8`) | 7,422/7,422 | E2810 뒤(E2811~E2813·E2815) Node26 4/4(차례). [E2810](docs/webpj-elecpj-regression-2810-20261220.md) |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2804 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계를 확인했다. 수치는 단위 문서와 보관본의 0절에 있다 | — |
 
@@ -60,7 +60,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **재개 지점(2026-12-19 정리).** 다음 구현은 아래 elecpj 순서 1번, 웹은 webpj 순서 1번이다. 이전 순서·재개 문단은 [E2805 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261219-through-wb04-e2805) 0.1절과 그 앞 보관본에 있다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 다음 차례는 비회귀 1단위 뒤 Node26, 3단위 뒤 Electron, 8단위 뒤 Node22다.
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 지금은 Node26 차례이고, 비회귀 2단위 뒤 Electron, 7단위 뒤 Node22다.
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
@@ -328,6 +328,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E2811 | 사용자 제보: elecpj 전체화면에서 메인 메뉴 전(로딩·클릭하여 시작·제목 그림) 소프트웨어 커서가 멈추던 문제 — 커서 층이 포인터 사건을 직접 따라가게 함(elecpj 전용 모듈만 수정). [기록](docs/elecpj-cursor-before-menu-2811-20261220.md) |
 | E2812 | 사용자 요청: webpj·elecpj 시작 title 그림 세 장을 "클릭하여 시작"보다 먼저 표시(로딩 → 그림 → 클릭하여 시작 → 메뉴). 그림 중 입력은 남은 그림만 건너뛴다. 고정 시각 검사는 `e2e/start-screens.js`로 그림 구간을 먼저 진행한다. [기록](docs/webpj-start-title-before-click-2812-20261220.md) |
 | E2813 | `e2e/high-dpi.spec.js` 의 기존 실패(번들 페이지 DPR 비교 1,307,799픽셀) 수정. 시험이 소스 모듈의 표시기를 따로 불러와 앱의 고해상도 타이틀 RGB 계층이 빠지던 시험 결함이며 제품 변경은 없다. high-dpi 4/4 통과. [기록](docs/webpj-high-dpi-title-layer-2813-20261220.md) |
+| E2815 | 사용자 요청: webpj·elecpj 첫 로딩 화면(검은 배경·회전 표시·게이지)에서 게임 제목 `NetStorm` 을 제거(`webpj/www/netstorm.js` `_drawLoading`, 나머지 배치는 그대로). 번들 재빌드·`HOST_BOUNDARIES.json` 해시 갱신, 양쪽 lint/build·집중 단위11/11·`start-gate` e2e 7/7·경계 시험2/2 통과. 로딩 실패 화면의 제목은 유지. 화면 눈 확인은 하지 않았다. |
 
 ## 3. webpj 남은 작업과 실행 순서
 

@@ -5381,11 +5381,10 @@ export class Netstorm {
         ctx.globalAlpha = 1;
     }
 
-    // 로딩 화면: 제목과 회전하는 표시, 자산 적재 진행 막대·백분율을 그린다(웹 전용 화면).
-    // (2026-10-23 WB01, 2026-10-23 WB03-M1: 진행 막대 추가)
+    // 로딩 화면: 회전하는 표시, 자산 적재 진행 막대·백분율을 그린다(webpj·elecpj 공통 화면, 게임 제목은 그리지 않는다).
+    // (2026-10-23 WB01, 2026-10-23 WB03-M1: 진행 막대 추가, 2026-12-20 E2815: 사용자 요청으로 게임 제목 제거)
     _drawLoading(ctx, width, height, now) {
         const texts = this.texts;
-        this._drawText(ctx, texts.title, width / 2, height / 2 - 70, 64, '#d8e4f0');
         const angle = (now / 1000) * Math.PI * 2;
         ctx.strokeStyle = '#7aa7d8';
         ctx.lineWidth = 4;
