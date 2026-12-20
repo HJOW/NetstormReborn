@@ -1178,7 +1178,7 @@
     },
     {
       "file": "tell.german",
-      "sha256": "b3db788e1ead50539ccf16385fd4e97a5e95158d8a7ebe1e22f194f187f69761",
+      "sha256": "d716a769f92a393243dd659b305d3d79c16fa1be9264a4406b94a1afef5f99ae",
       "originalReusedBlocks": 111,
       "reusedSections": [
         {
@@ -2847,7 +2847,6 @@
     "Multiplayer",
     "Demo",
     "Intro",
-    "Quit",
     "~wServer not responding",
     "~w%s not responding",
     "~w%s has disconnected",
@@ -3179,6 +3178,7 @@
     "Campaign",
     "Help",
     "Credits",
+    "Quit",
     "OK",
     "Back",
     "Language",

@@ -93,7 +93,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - [ ] **WB-AIPROD-1 적 AI 생산 자금 조사·차단.** webpj·elecpj 공유 경로를 함께 확인한다. [세부](#ai-production-funds)
 
 1. **스커미시 시작 섬 후보 2건 판정 [WB-SKM-01](#wb-skm) (WV-3)** — dotnetpj에서 사제가 지면 밖에 놓이는 후보로 확인된 `sh3_n_2` 4번·`tnron51` 4번이 웹 후보 표에도 있다.
-2. **독일어 `Quit` 계열 오역 교정 [WB-L13-04](#web-language-expansion)** — 공통 번역 자료라 네 판본에 함께 반영된다.
+2. **독일어 `Quit` 계열 오역 교정 [WB-L13-04](#web-language-expansion)** — 공통1506 완료.
 3. **정기 웹 전체 회귀** — 위 차례대로 Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
 4. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
 5. **cpppj 새 변경 판정** — 새 CP 커밋이 `cpppj/src`를 바꾸면 웹①②③과 elecpj 판정을 남긴다(CP1479까지 완료, Electron 행 기록만 EL-8-07). 완료 기준: `port-map` 판정 필요0행. [3.6](#cpp-delta)
@@ -505,7 +505,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
   - [ ] **WB-L13-01 독일어** [사용자] — UV-3.
   - [ ] **WB-L13-02 프랑스어** [사용자] — UV-3.
   - [ ] **WB-L13-03 스페인어** [사용자] — UV-3.
-  - [ ] **WB-L13-04 독일어 `Quit` 계열 오역 교정** [구현] — `webpj/www/data/d/tell.german`의 `Hör auf`(“그만해”)·`Jetzt kündigen, ohne zu speichern?`(“해지하다”)가 남아 있다(2026-12-19 스페인어만 교정). 공통 자료 `assets/lang`을 `european-overrides.json`·`tools/build_european_languages.py --write`·`webpj/tools/prepare-assets.js`로 다시 만든다. 완료 기준: 세 곳 교정과 `check-assets` 통과.
+  - [x] **WB-L13-04 독일어 `Quit` 계열 오역 교정(공통1506).** 공통 자료와 웹 공개 사본을 교정·재생성했고 자산 일치 및 웹/Electron 관련 검사를 통과했다. [근거](docs/language-german-quit-1506-20261221.md)
   - [ ] **WB-L13-05 일본어 LAN 전용 27문구** [사용자] — E2807에서 AI가 작성했다(독일어·프랑스어·스페인어의 같은 문구는 WB-L13-01~03에서 함께 본다). 완료 기준: 검수 결과와 지적 반영 기록. UV-3.
 
 ## 4. 남은 차이와 검증 한계

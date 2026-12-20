@@ -3052,8 +3052,8 @@
       "path": "d/xlat.german",
       "source": "assets/lang/german/xlat.german",
       "bundle": "german",
-      "size": 39722,
-      "sha256": "d1b21f66b82c1d416f575f73ef2985b4900bbb38b53c731ca7f81e20e7115c89",
+      "size": 39725,
+      "sha256": "4d85a3cfd3ca2aa31d57307576376704f8385f07155f3590786b66e44f53f645",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -3308,8 +3308,8 @@
       "path": "d/tell.german",
       "source": "assets/lang/german/d/tell.german",
       "bundle": "german",
-      "size": 74217,
-      "sha256": "b3db788e1ead50539ccf16385fd4e97a5e95158d8a7ebe1e22f194f187f69761",
+      "size": 74209,
+      "sha256": "d716a769f92a393243dd659b305d3d79c16fa1be9264a4406b94a1afef5f99ae",
       "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
     },
     {

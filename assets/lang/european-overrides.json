@@ -54,7 +54,9 @@
     "MOD verification timed out.": "Zeitüberschreitung bei der MOD-Prüfung.",
     "The network connection failed.": "Die Netzwerkverbindung ist fehlgeschlagen.",
     "The other side closed the connection.": "Die Gegenseite hat die Verbindung geschlossen.",
-    "A local error occurred during MOD verification.": "Bei der MOD-Prüfung ist ein lokaler Fehler aufgetreten."
+    "A local error occurred during MOD verification.": "Bei der MOD-Prüfung ist ein lokaler Fehler aufgetreten.",
+    "Quit": "Beenden",
+    "Quit now without saving?": "Jetzt ohne Speichern beenden?"
   },
   "french": {
     "Options": "Options",

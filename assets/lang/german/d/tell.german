@@ -379,7 +379,7 @@ $Button=Die Einrichtung ist abgeschlossen,AccountSetup,1
 <p>{Text}
 Es ist ein Kampf im Gange. Sind Sie sicher, dass Sie aufhören möchten? NetStorm und jetzt zum Desktop zurückkehren?
 <p>
-$Button=Hör auf,QuitApp,99
+$Button=Beenden,QuitApp,99
 $Button=Spielen Sie weiter,DoNothing,0
 
 
@@ -656,9 +656,9 @@ $Button=Abbrechen,DoNothing,0
 
 [***********************************************************]
 [QuitEditMode]
-<h2>{H2}Hör auf NetStorm</h2>
+<h2>{H2}Beenden NetStorm</h2>
 <p>{Text}
-Jetzt kündigen, ohne zu speichern?
+Jetzt ohne Speichern beenden?
 
 $Button=Ja,QuitApp,99
 $Button=Nein,DoNothing,0
