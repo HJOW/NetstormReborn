@@ -23,10 +23,10 @@ async function clickLabel(page, label) {
 async function inspect(page, name, rows) {
   const row = await page.evaluate(async () => {
     // 새 표시기는 네 인자의 전체 표시 경로만 사용하며 게임 Canvas/표면을 쓰지 않는다.
-    const { IndexedPresenter } = await import('/render/presenter.js');
     const app = window.netstorm, layout = app._layout, canvas = document.createElement('canvas');
     canvas.width = layout.canvasWidth; canvas.height = layout.canvasHeight;
-    const reference = new IndexedPresenter(document, app._presenter.scaling); reference.lookup = app._presenter.lookup.slice();
+    // 표시기는 실행 중인 앱의 생성자로 만든다. 소스 모듈을 따로 import 하면 번들 앱이 등록한 고해상도 타이틀 RGB 계층이 빠진다. (2026-12-20 E2813)
+    const reference = new app._presenter.constructor(document, app._presenter.scaling); reference.lookup = app._presenter.lookup.slice();
     try {
       reference.present(canvas.getContext('2d'), app._surface, layout, true);
       // 실제 출력과 전체 기대 그림의 모든 RGBA 픽셀이다.
