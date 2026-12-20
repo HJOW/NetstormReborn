@@ -50,7 +50,8 @@ FONT_SIGNATURES = {b'ttcf': 'TTC', b'wOF2': 'WOFF2', b'OTTO': 'OpenType/CFF', b'
 # 실행 파일 이름 그대로 대조할 빌드 산출물이다.
 BUILD_FILES = {'Netstorm.exe', 'R.exe', 'NetstormSmacker.dll'}
 # 생성 텍스트(스크립트가 만든 내용)라 원천 대조 대신 비어 있지 않음만 확인하는 항목이다.
-GENERATED = {'Netstorm.bat', 'Netstorm-SavedMode.bat', 'README.txt', 'BUILD_INFO.txt'}
+GENERATED = {'Netstorm.bat', 'Netstorm-SavedMode.bat', 'README.txt', 'BUILD_INFO.txt',
+             'examples/modding/README.txt', 'docs/modding/mod-development.ko.md', 'docs/modding/mod-development.en.md'}
 # Visual C++ 런타임 DLL은 설치된 Visual Studio에서 복사되므로 이름과 PE 시그니처만 확인한다.
 RUNTIME_DLL = re.compile(r'^(msvcp140|vcruntime140|concrt140)[a-z_0-9]*\.dll$', re.I)
 
@@ -83,9 +84,24 @@ def resolve_source(relative):
         rest = relative[len('third-party/'):]
         # 저장소 폴더 이름은 third_party이며 ZIP은 하이픈 이름을 쓴다.
         return ROOT / 'cpppj' / 'third_party' / rest
+    if relative.startswith('modding/v0/'):
+        rest = relative[len('modding/v0/'):]
+        if rest == 'acorn.mjs':
+            return ROOT / 'cpppj/third_party/acorn/acorn.mjs'
+        if rest in ('contract.json', 'manifest.schema.json', 'cpp-bindings.json'):
+            return ROOT / 'shared/modding/v0' / rest
+        return ROOT / 'cpppj/assets/modding/v0' / rest
+    if relative == 'modding/lan-v1/contract.json':
+        return ROOT / 'shared/modding/lan-v1/contract.json'
+    if relative.startswith('examples/modding/') and relative.endswith('.nsmod.json'):
+        name = relative.rsplit('/', 1)[-1]  # LAN 예제와 단일 플레이 공통 예제의 원천을 구별한다.
+        edition = 'lan-v1' if name == 'tcp-probe.nsmod.json' else 'v0'
+        return ROOT / 'shared/modding' / edition / 'examples' / name
     if relative.startswith('game/'):
         rest = relative[len('game/'):]
         candidates = [ROOT / 'originals' / rest]
+        if rest == 'd/titleMenu2x.bmp':  # 기본 자료에 없으면 배포기가 추가하는 고해상도 이미지다.
+            candidates.append(ROOT / 'assets/game-data' / rest)
         if rest.startswith('MOVIE/'):  # 인트로 영상은 originalCD에서 읽어 game\MOVIE에 넣는다.
             candidates.append(ROOT / 'originalCD' / rest)
             candidates.append(ROOT / 'originalCD' / 'MOVIE' / rest[len('MOVIE/'):])
@@ -95,6 +111,49 @@ def resolve_source(relative):
             if candidate.is_file():
                 return candidate
         return None
+    return None
+
+
+
+# 배포 스크립트와 같은 링크 변환의 입력과 출력을 구별한다.
+GUIDE_LINKS = {
+    '../../shared/modding/v0/examples/hello-observer.nsmod.json': '../../examples/modding/hello-observer.nsmod.json',
+    '../../shared/modding/v0/examples/session-observer.nsmod.json': '../../examples/modding/session-observer.nsmod.json',
+    '../../shared/modding/lan-v1/examples/tcp-probe.nsmod.json': '../../examples/modding/tcp-probe.nsmod.json',
+    **{f'../../shared/modding/v0/{name}': f'../../modding/v0/{name}' for name in ('contract.json', 'manifest.schema.json', 'cpp-bindings.json')},
+    **{f'../../cpppj/third_party/{name}/provenance.json': f'../../third-party/{name}/provenance.json' for name in ('quickjs-ng', 'acorn')},
+    '../../cpppj/assets/modding/v0/math-sources.json': '../../modding/v0/math-sources.json',
+    'mod-development.ko.md': 'mod-development.ko.md', 'mod-development.en.md': 'mod-development.en.md',
+}
+
+
+def expected_mod_generated(relative):
+    """배포 스크립트가 생성하는 예제 설명과 변환된 안내의 실제 UTF-8 BOM 바이트를 계산한다."""
+    if relative == 'examples/modding/README.txt':
+        script = (ROOT / 'cpppj/package-cpppj.ps1').read_text(encoding='utf-8-sig')
+        body = script.split('function New-ModExamplesText {', 1)[1].split('function New-ModGuideText {', 1)[0]
+        block = body.split('$lines = @(', 1)[1].split('\n    )', 1)[0]
+        lines = []
+        for line in block.splitlines():  # PowerShell의 단일 인용 문자열만 명시적으로 읽으며 다른 코드 형식은 거부한다.
+            line = line.strip()
+            if not line:
+                continue
+            match = re.fullmatch(r"'((?:[^']|'')*)',?", line)
+            if not match:
+                raise ValueError('예제 README 생성 형식 변경: ' + line)
+            lines.append(match.group(1).replace("''", "'"))
+        return b'\xef\xbb\xbf' + ('\r\n'.join(lines) + '\r\n').encode('utf-8')
+    if relative in ('docs/modding/mod-development.ko.md', 'docs/modding/mod-development.en.md'):
+        source = ROOT / relative
+        text = source.read_bytes().decode('utf-8-sig')
+        def replace(match):
+            label, target = match.groups()  # 표시 문구는 유지하고 실제 배포 대상 링크만 변환한다.
+            if target in GUIDE_LINKS:
+                return f'[{label}]({GUIDE_LINKS[target]})'
+            if re.match(r'^[a-z]+://', target, re.I) or target.startswith('#'):
+                return match.group(0)
+            return f'{label} (source checkout: `{target}`)'
+        return b'\xef\xbb\xbf' + re.sub(r'\[([^\]]+)\]\(([^)]+)\)', replace, text).encode('utf-8')
     return None
 
 
@@ -128,6 +187,9 @@ def main():
                 report['forbidden'].append(relative)
             data = archive.read(info)
             if relative in GENERATED:
+                expected = expected_mod_generated(relative)
+                if expected is not None and data != expected:
+                    report['mismatches'].append(relative + ' 생성 원문 불일치')
                 if not data.strip():
                     report['mismatches'].append(relative + ' 비어 있음')
                 report['generated'] += 1

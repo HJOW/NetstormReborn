@@ -1,6 +1,6 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
-**제품1500 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1502 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
+**제품1500 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1503 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
 
 현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1481 보관본](LEFT_JOBS.old.md#archive-20261220-through-1481)에, 그 앞 정리의 원문과 보관본 목록은 [7절](#refs)에 있다. 단위별 구현·검증은 각 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
 
@@ -36,11 +36,11 @@
 3. **2026-12-18 전체 회귀 실패 판정 [CP-REG-1~6](#cp-reg).** 제품 결함인지 검사 장치/옛 기대값인지부터 가린다.
 4. **스커미시 시작 섬 후보 2건 [CP-SKM-1](#cp-skm).**
 5. **공통 번역 자료 [CP-LANG-6~8](#cp-lang-6).** 독일어 오역 2건, 한국어 LAN 문구 누락, 우클릭 메뉴 한 행의 번역 누락이다. 네 판본 공통 자료라 한 번 고치면 함께 반영된다.
-6. **새 배포 ZIP [CP-ZIP-1](#cp-zip).** 최신 정식 ZIP1431은 제품1428이라 그 뒤 수정이 들어 있지 않다.
+6. **새 배포 ZIP [CP-ZIP-1](#cp-zip).** 제품1500 ZIP 검증 완료(1502). 이후 제품 수정 시 다시 생성한다.
 
 | 구분 | 현재 기준 / 다음 행동 |
 | --- | --- |
-| 제품·배포 | **제품1500 일부/11.01**(난이도·한일 일반 굵기·유닛 비용 플레이어 검증 완료, 메타 태그 교정 후 추가 확인 필요)([0.5](#baseline-values) 해시). 싱글플레이 31미션·데모3·Edit/시나리오 편집·스커미시·LAN(Outpost 포함)·6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩·길게 눌러 오른쪽 클릭·최종 엔딩을 포함한다. 최신 정식 ZIP1431은 제품1428(2,136항목)이다. |
+| 제품·배포 | **제품1500 일부/11.01**(난이도·한일 일반 굵기·유닛 비용 플레이어 검증 완료, 메타 태그 교정 후 추가 확인 필요)([0.5](#baseline-values) 해시). 싱글플레이 31미션·데모3·Edit/시나리오 편집·스커미시·LAN(Outpost 포함)·6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩·길게 눌러 오른쪽 클릭·최종 엔딩을 포함한다. 최신 ZIP1502는 제품1500(2,137항목)이다. |
 | LAN | 상대 봇·재접속·서버 인수·추가 건설·기존 ID 복구1364~1380을 마쳤다. **D9: 원본대로 전투 중 새 ID 참가를 추가하지 않는다.** elecpj·dotnetpj의 LAN은 이 구현을 분석 기준으로 삼고, dotnetpj 배포판은 cpppj Release의 `R.exe`(11.01)를 동봉한다. [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
 | 관문·회귀 | 최신 M8 관문1327·일본어 최종 관문1362는 당시 범위의 완료 기록이다. 그 뒤 첫 전체 회귀1481에서 실패가 남았다([CP-REG](#cp-reg)). [3절](#final-gate)·[검사 기준선](#baselines) |
 | WB | 고정 기준선1,160행·대상1,007단위(port275/session732)·partial/todo0·오류0. 미션31·데모·스커미시·6개 언어·진행 저장·최종 엔딩이 브라우저에서 동작한다. 2026-12-20 사용자 요청으로 시작 순서를 로딩(게임 제목 없음) → 시작 그림 세 장 → 클릭하여 시작 → 메뉴로 바꿨다(E2812·E2815, 웹·Electron 공통). CP1479까지 판정을 마쳤다. 정기 전체는 Node26 E2816·Node22 E2814 각7,422/7,422 통과. **남음:** 시작 섬 후보2건(WB-SKM-01)·독일어 오역(WB-L13-04)·DN 모딩 대조(DN 착수 뒤)·사용자 확인. [WB 인계](LEFT_JOBS.webpj.md#next)·[3.6](LEFT_JOBS.webpj.md#cpp-delta) |
@@ -152,12 +152,12 @@
 
 | 항목 | 현재 기준 |
 | --- | --- |
-| **이전 완결 제품1479·다음 배포** | Release `Netstorm.exe` SHA256 `772907fac5b8c6305863f253a2c2f00c50cb17ff4837217ad638e2f8d5cb1a2a`, `R.exe` SHA256 `d0522e8e4b1e4ab539bb0bcecfb123e4f82a1a3ba287ee698e05df95a09ef482`(2026-12-18 09:56 빌드, 2026-12-20 작업 트리 실측). 최종 엔딩·멀티 취소 복귀를 포함하며 집중226/226·엔딩 실제6화면/재시작6·취소 영/한 실제 왕복 종료0. 정식 ZIP은 아직 없다([CP-ZIP-1](#cp-zip)). [1478](docs/exe/cpp-final-ending-1478-20261218.md)·[1480](docs/exe/cpp-multiplayer-cancel-1480-20261218.md) |
+| **이전 완결 제품1479·다음 배포** | Release `Netstorm.exe` SHA256 `772907fac5b8c6305863f253a2c2f00c50cb17ff4837217ad638e2f8d5cb1a2a`, `R.exe` SHA256 `d0522e8e4b1e4ab539bb0bcecfb123e4f82a1a3ba287ee698e05df95a09ef482`(2026-12-18 09:56 빌드, 2026-12-20 작업 트리 실측). 최종 엔딩·멀티 취소 복귀를 포함하며 집중226/226·엔딩 실제6화면/재시작6·취소 영/한 실제 왕복 종료0. 제품1500을 포함한 새 ZIP은 1502에서 생성했다([CP-ZIP-1](#cp-zip)). [1478](docs/exe/cpp-final-ending-1478-20261218.md)·[1480](docs/exe/cpp-multiplayer-cancel-1480-20261218.md) |
 | **제품1500 일부** | Release `Netstorm.exe` SHA256 `66df7b304035206550f0e5533c1fcb6950508ba6edf4f9e0d831b7e8056ba82b`, `R.exe` SHA256 `29d90833a65f1911680dc40a1f92475aa4dd2019a7063c66e6bb05228a348c8c`. 메타 정보창 좌우 태그 대응 교정, 창 없는 메뉴179개·일반 LAN 두 참가자 통과. 메타 장면 클릭과 재부착은 미검증. [1500](docs/exe/cpp-nsinfo-tags-1500-20261221.md) |
 | **제품1496 일부** | Release `Netstorm.exe` SHA256 `0df22b7cd7a496f2895b7ba89dc64786d8d82d4b1f5abfa41e56113e46709ecc`, `R.exe` SHA256 `9201643ba0a4783ba18a93a9e96a5e2c75135bfacb3380a2400c8973e508bf77`. 두 유닛 단가와 플레이어 경계·표시를 검증했고 AI 관련 별도 조사만 문서로 남겼다. [1496](docs/exe/cpp-production-costs-1496-20261221.md) |
 | 이전 제품 해시 | 1447·1465·1468·1472의 EXE/R SHA-256은 각 근거 문서와 [1481 보관본](LEFT_JOBS.old.md#archive-20261220-through-1481) 0.5절에 있다. |
 | 실행·플레이 | 10.78 메뉴·미션·스커미시 플레이 가능. CD는 메뉴만 확인했고 튜토리얼/플레이 미완료다. 전체 원본 동일성은 미확정이다. |
-| ZIP·전체 검사 | **최신 ZIP1431**은 제품1428·2,136항목 전수 SHA256·한글 경로 사본 제작 예제 실제 로그/종료0·설치/보호 불변([1431](docs/exe/cpp-mod-author-guides-1431-20261130.md)). 기존1429의 MOD/off·고정/오류 복구9프로세스 관문은 별도 유지한다. 전체 관문은 **1327 M8**(제품1326: ZIP1,437항목·배포38고유경로(일반31+데모3+언어Credits3+스커미시1)·QuickJS6/6·배포1,437/보호2,808불변, 최신 선정752는751통과·NB08 검사1실패 뒤 해당1건 교정 통과, [1327](docs/exe/cpp-m8-final-gate-1327-20261122.md))과 일본어 최종 관문1362다. 최신 전체34진입은1327이며 전체 솔루션 전수 통과로 확대하지 않는다. ZIP별 경로·바이트·SHA-256과 확인 범위는 [3절](#final-gate) 표에 있다. |
+| ZIP·전체 검사 | **이전 ZIP1431**은 제품1428·2,136항목 전수 SHA256·한글 경로 사본 제작 예제 실제 로그/종료0·설치/보호 불변([1431](docs/exe/cpp-mod-author-guides-1431-20261130.md)). 기존1429의 MOD/off·고정/오류 복구9프로세스 관문은 별도 유지한다. 전체 관문은 **1327 M8**(제품1326: ZIP1,437항목·배포38고유경로(일반31+데모3+언어Credits3+스커미시1)·QuickJS6/6·배포1,437/보호2,808불변, 최신 선정752는751통과·NB08 검사1실패 뒤 해당1건 교정 통과, [1327](docs/exe/cpp-m8-final-gate-1327-20261122.md))과 일본어 최종 관문1362다. 최신 전체34진입은1327이며 전체 솔루션 전수 통과로 확대하지 않는다. ZIP별 경로·바이트·SHA-256과 확인 범위는 [3절](#final-gate) 표에 있다. |
 | 디컴파일 | Client 양판본2026-11-03·R전용2026-11-07, 모두 **HJOW-Athlon(192.168.0.94)**. 이후 원문 변경·재디컴파일 없음. [기록](docs/exe/cpp-decompilation-20261103.md). 결과 폴더 `extracted/refined/`는 2026-12-03 새 체크아웃에 없어 옛 위치에서 복원했고2026-12-20 정리1482에서 존재를 다시 확인했다([D10](#decisions)). |
 | 보호 | AGENTS.md·originals·originalCD·기존 fixture·README 개요를 보존한다. 최근 CD 사본 실행 전후 originalCD 전체 해시는 불변이었다. 비교용 10.37 자료 `original1037/`은 사용자 커밋 `e1f4d1ba5`(2026-12-03)로 저장소에서 제거됐다. 저장된 fixture를 쓰는 시험은 영향이 없으나 10.37 오라클 재생성·비교 도구(`tools/decomp_*_oracle.py`의 `original1037` 명세, `tools/compare_original1037*.py`)는 자료 없이 다시 돌릴 수 없다. 분석 결과([10.37 비교](docs/exe/original1037-comparison.md))는 유지한다. |
 
@@ -429,11 +429,11 @@
 - [ ] **CP-REG-3 Pop·사제·건설19사례.** `netstorm_pop_context_tests`(1,180건)의 사제 월드 결선9·건설 데이터3·다이스/룬2·기타5. `netstorm_construction_owner_tests`의 2사례(`ClientBalloon_…`, `rawRunePostPop_…`)도 여기서 함께 본다. 완료 기준: CP-REG-2와 같다.
 - [x] **CP-REG-4 작은 실패 셋(1501).** 검사에서 실제 채팅 Source를 공개하고 이미 구현된 메시지 종류의 오래된 미지원 입력을 교체했다. MOD 공통 원문은 Windows 체크아웃에서도 LF가 유지되도록 고정했다. 단언을 유지한 세 대상이 각각 69/69·75/75·13/13 통과했다. [판정](docs/testing/cpp-regression-small-1501-20261221.md)
 - [ ] **CP-REG-5 편집 창 검사.** `tools/mcp_cpp_editor_title_smoke.py`가 맵 목록(`LoadEditable`)에서 `TEST01` 항목을 찾지 못했다(800×600). 완료 기준: 목록 스크롤·자료 사본 구성 중 원인을 밝히고 검사가 통과한다.
-- [ ] **CP-REG-6 ZIP 검증 도구의 미대응516개.** 2,137항목 중1,614개는 일치하고 바이트 불일치·필수 누락·금지 항목은0이다. 미대응은 `modding/v0` 508·예제4·문서2·LAN1·이미지1로 검증 도구에 원천 경로가 없는 항목이다. 완료 기준: 도구가 이 항목의 원천을 알고 전수 대조가 통과한다([CP-ZIP-1](#cp-zip)의 선행).
+- [x] **CP-REG-6 ZIP 검증 도구의 미대응516개(1502).** 원천 경로와 세 생성 문서의 변환 검증을 연결했다. 최신 ZIP 2,137항목 전수 대조가 통과했고 수정 파일·생성 문서의 변조도 검출했다. [근거](docs/exe/cpp-package-1502-20261221.md)
 
 <a id="cp-zip"></a>
 
-- [ ] **CP-ZIP-1 새 배포 ZIP.** 제품1479 이상으로 `package-cpppj.ps1` ZIP을 만들고 전수 대조·압축 해제본 실행을 확인한다. 완료 기준: CP-REG-6을 고친 검증 도구 통과, 압축 해제본 메뉴·미션 진입·종료0, 3절 표에 경로·바이트·SHA-256 기록. 회귀1481의 `regression.zip`은 검사용이며 배포본으로 쓰지 않는다.
+- [x] **CP-ZIP-1 새 배포 ZIP(1502).** 제품1500의 새 ZIP 전수 대조와 압축 해제본 실제 메뉴·튜토리얼 진입 네 번·종료0을 확인했다. 이후 제품 변경 시 새 ZIP이 필요하다. [근거](docs/exe/cpp-package-1502-20261221.md)
 
 <a id="cp-skm"></a>
 
@@ -487,7 +487,8 @@ ZIP: `extracted/cpp-m8-1327/NetstormReborn-11.01-cpppj.zip`(205,883,413바이트
 | 1332·1378·1388·1391·1394 | 이전 배포(1,437~1,618항목) | 1332~1391은 [1431 보관본](LEFT_JOBS.old.md#archive-20261130-through-1431) 3절, 1394(제품1393·6개 언어 `cpp-languages-1394-final/`)는 [1433 보관본](LEFT_JOBS.old.md#archive-20261201-through-1433) 3절 | 1327 뒤 소규모 확인·로그 보완 ZIP·정적 전수·출력 프레임·6개 언어 배포. OK 교정 전의 `cpp-languages-1394/` ZIP은 쓰지 않는다. [1332](docs/exe/cpp-followups-gate-1332-20261123.md)·[1378](docs/exe/cpp-final-package-1378-20261127.md)·[1388](docs/exe/cpp-final-package-1388-20261129.md)·[1391](docs/exe/cpp-frame-output-package-1391-20261129.md)·[1394](docs/language-expansion-20261129.md) |
 | 1362 | 일본어 최종 관문 | `cpp-japanese-final-1362/` 206,341,786 / `f11339669585ceb515fc0a5742127944224e6e0e76ff46f092efeebcdba65288`(1,480항목) | 용어 대조·언어/채팅 검사·압축 해제본 실제 GUI2회. [1362](docs/exe/cpp-japanese-final-gate-1362-20261126.md) |
 | **1429** | 제품1428·MOD/6개 언어 | `cpp-mod-package-1429/NetstormReborn-11.01-cpppj-final.zip` 207,994,265 / `b04007bbcb9d9d1b3bcfda4bedcba69fcbe71350d8aeb3abf4e4a115cce52cbd`(2,133항목) | 전수 크기/SHA256·한글 경로 사본 MOD/off·관찰/고정 삭제/오류 복구9프로세스 종료0·설치/보호 불변. 최종 비실행3항목 변경 뒤 게임 재실행으로 세지 않는다. [1429](docs/exe/cpp-mod-distribution-1429-20261130.md) |
-| **1431(최신)** | 제품1428·MOD 제작 안내/예제 | `cpp-mod-guides-1431/NetstormReborn-11.01-cpppj-final.zip` 208,012,387 / `d5e4d7b85c0d65d13f2940667af3ce298f43850f27ec552362c4008c84aa53cc`(2,136항목) | 전수 크기/SHA256·동봉 안내 링크20·한글 경로 사본 hello 실제 VM/세션·tick 로그/종료0·설치/보호 불변. 기존1429 LAN/off 관문 유지. [1431](docs/exe/cpp-mod-author-guides-1431-20261130.md) |
+| **1502(최신)** | 제품1500 | `cpp-package-1502.zip` 209,710,144 / `ba7f2de163ef8dff640eb22becedfdff9bc2671cf826ac3a8d3e6cc97f294bdb`(2,137항목, `extracted/` 아래) | 전수 원천 대조·압축 해제·튜토리얼 4진입/정상 종료0. [1502](docs/exe/cpp-package-1502-20261221.md) |
+| **1431(이전)** | 제품1428·MOD 제작 안내/예제 | `cpp-mod-guides-1431/NetstormReborn-11.01-cpppj-final.zip` 208,012,387 / `d5e4d7b85c0d65d13f2940667af3ce298f43850f27ec552362c4008c84aa53cc`(2,136항목) | 전수 크기/SHA256·동봉 안내 링크20·한글 경로 사본 hello 실제 VM/세션·tick 로그/종료0·설치/보호 불변. 기존1429 LAN/off 관문 유지. [1431](docs/exe/cpp-mod-author-guides-1431-20261130.md) |
 
 ### 3.1 이전 관문1311 — 제품1310 기준
 
