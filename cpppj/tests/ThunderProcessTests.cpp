@@ -3,6 +3,7 @@
 #include "client/ThunderProcess.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
+#include "client/ClientChallengeGlobals.h"
 #include "client/RawSurfaceWorld.h"
 #include "o/RawProcessSummary.h"
 #include <algorithm>
@@ -33,6 +34,29 @@ struct ThunderScene {
         return static_cast<ThunderProcess*>(core.processes.Attach(std::move(process),kThunderProcessType,parent,0x10));
     }
 };
+}
+
+// 메타 번개가 참조하는 현재 참가자 객체는 원문 위치와 현재 기록 변경을 그대로 따른다.
+TEST_CASE(ThunderProcess_MetaParticipantObjectUsesCurrentRecord) {
+    ClientChallengeGlobals challenge;CHECK(challenge.Prepare({}));
+    auto first=challenge.Participant(1);auto second=challenge.Participant(2);
+    CHECK(challenge.ParticipantObject(1)==0 && challenge.ParticipantObject(2)==0);
+    first[0xb8]=0x34;first[0xb9]=0x12;first[0xba]=0x56;first[0xbb]=0x78;second[0xb8]=0x9a;
+    CHECK(challenge.ParticipantObject(1)==0x78561234U && challenge.ParticipantObject(2)==0x9aU);
+    first[0xb8]=0;first[0xb9]=0;first[0xba]=0;first[0xbb]=0;
+    CHECK(challenge.ParticipantObject(1)==0 && challenge.ParticipantObject(2)==0x9aU);
+}
+
+// 참가자에 기록한 실제 부모를 읽어 번개 Form을 붙이고 같은 부모 삭제로 회수한다.
+TEST_CASE(ThunderProcess_MetaParticipantObjectOwnsRealForm) {
+    ThunderScene scene;ClientChallengeGlobals challenge;CHECK(challenge.Prepare({}));
+    const auto parent=scene.Parent();auto record=challenge.Participant(3);
+    record[0xb8]=static_cast<std::uint8_t>(parent.value);record[0xb9]=static_cast<std::uint8_t>(parent.value>>8);
+    auto* process=scene.Attach(Sid{static_cast<std::uint16_t>(challenge.ParticipantObject(3))});CHECK(process!=nullptr);if (!process) return;
+    const auto form=process->Form();const auto id=scene.core.kernel.Find(*process);
+    CHECK(process->Parent()==parent && SquidForms(scene.core.pool).Parent(form)==parent && scene.Head(parent)==form);
+    scene.core.destroy.Destroy(parent,0x10,scene.core.processes.Hooks());
+    CHECK(scene.core.kernel.Get(id)==nullptr && scene.destructs==1 && (scene.core.pool.Slot(form)[11]&1));
 }
 
 TEST_CASE(ThunderProcess_RealFormNaturalEndAndSummary) {

@@ -695,6 +695,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
   - 완료: EL-10a Edit·UCM 5건(NB07·08·14·24·33, E2152~E2172) · EL-10b7 NB31 해상도 재시작 뒤 로그인 잔류(E2173, 두 창) · <a id="el-10b"></a>EL-10-01 NB09 긴 길드 태그 메뉴(E2787, `smoke-meta-tag.mjs` 오류0). 남은 멀티 6건은 아래이며 선행은 cpppj의 [CP-MPBUG-1~5](LEFT_JOBS.md#mp-bugs)다. [NB08](docs/elecpj-user-campaign-product-2159-20261212.md) · [NB33](docs/elecpj-editor-ice-delete-fix-2172-20261212.md) · [NB31](docs/elecpj-lan-resolution-nb31-2173-20261212.md) · [NB 판정표](docs/webpj-known-bugs-scope-audit-20261127.md)
   - [ ] **EL-10-02 NB12 Battlemaster 시작 중 입력** (EL-10b2) [구현·검증] — 완료 기준: 입력 중 시작돼도 게임에서 즉시 나가지 않음 검사. EV-7. 선행 [CP-MPBUG-1](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
+  - [ ] **EL-CP1512-1 메타맵 번개 부모 조회** [구현·검증] — 공유 `netstorm.js`는 Electron 메타 장면의 번개를 건너뛰며 cpppj 미복원이라는 설명을 남겨 둔다. cpppj 1512의 참가자 `+0xb8` 조회와 실제 Form 수명을 대조해 연결하고 Electron 메타 장면과 웹의 기존 동작을 확인한다. [cpppj 진행 기록](docs/exe/cpp-meta-thunder-1512-20261221.md)
   - [ ] **EL-10-03 NB15 원격 애시드 바리케이드 회전** (EL-10b3) [구현·검증] — 완료 기준: 원격 Client의 회전 반영 검사. EV-7. 선행 [CP-MPBUG-2](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
   - [ ] **EL-10-04 NB16 원격 벌프 줍기** (EL-10b4) [구현·검증] — 완료 기준: 원격 Client의 줍기 반영 검사. EV-7. 선행 [CP-MPBUG-3](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
   - [ ] **EL-10-05 NB17 원격 벌프 내려놓기** (EL-10b5) [구현·검증] — 완료 기준: 원격 Client의 내려놓기 반영 검사. EV-7. 선행 [CP-MPBUG-3](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).

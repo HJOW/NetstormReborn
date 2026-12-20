@@ -53,6 +53,8 @@ std::span<std::uint8_t> ClientChallengeGlobals::Participant(std::uint32_t index)
 std::span<const std::uint8_t> ClientChallengeGlobals::Battle(std::uint32_t index) const { return const_cast<ClientChallengeGlobals*>(this)->Battle(index); }
 // const조회도같은CS포인터를다시읽으며별도스냅샷을만들지않는다.
 std::span<const std::uint8_t> ClientChallengeGlobals::Participant(std::uint32_t index) const { return const_cast<ClientChallengeGlobals*>(this)->Participant(index); }
+// 현재 CS와 참가자를 매번 다시 조회하여 메타맵의 객체 부모를 읽는다.
+std::uint32_t ClientChallengeGlobals::ParticipantObject(std::uint32_t index) const { return Read(Participant(index),0xb8); }
 // 주소는 저장만 한다. 원문처럼 phase/active/subscriber0/len/접속 parser를 수신 관문에 추가하지 않는다.
 void ClientChallengeGlobals::ReceivePeerAddress(std::span<const std::uint8_t> packet) {
     if (!current_) return; // 004b4790..97은 패킷+4보다 먼저 현재 CS0에서 반환한다.

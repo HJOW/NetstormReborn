@@ -1174,11 +1174,14 @@ void Client::RequestThunderFlash(std::int32_t brightness) { StartThunderFlash(br
 void Client::StartThunderFlash(std::int32_t brightness) {
     if (!gameplayGlobals_->player.playerKnown) return; // 원문595344가0이면 부모 조회조차 하지 않는다.
     if (!surfaceStorage_) throw std::logic_error("번개 기술 부모의 실제 표면 저장소 없음");
-    if (surfaceStorage_->ownerMode.challenge) throw std::logic_error("번개 메타맵00479650의 실제 기록 조회 미복원"); // 멀티플레이 메타맵 기록을 일반 Player 행으로 대체하지 않는다.
-    const auto players=coreDataGlobals_->Players();const auto at=std::size_t(gameplayGlobals_->player.battleOwner)*180+0x9c; //0048fc60과 같은 현재 Player base/owner다.
-    if (at>players.size() || players.size()-at<4) throw std::out_of_range("번개 현재 Player 기술 DWORD 범위");
     std::uint32_t parent=0;
-    for (std::size_t byte=0;byte<4;++byte) parent|=std::uint32_t(players[at+byte])<<(8*byte); // 실제 비정렬DWORD를 상위 비트까지 보존한다.
+    if (surfaceStorage_->ownerMode.challenge) {
+        parent=challengeGlobals_->ParticipantObject(gameplayGlobals_->player.battleOwner); //00479650은 현재 CS 참가자의 객체를 번개 부모로 사용한다.
+    } else {
+        const auto players=coreDataGlobals_->Players();const auto at=std::size_t(gameplayGlobals_->player.battleOwner)*180+0x9c; //0048fc60과 같은 현재 Player base/owner다.
+        if (at>players.size() || players.size()-at<4) throw std::out_of_range("번개 현재 Player 기술 DWORD 범위");
+        for (std::size_t byte=0;byte<4;++byte) parent|=std::uint32_t(players[at+byte])<<(8*byte); // 실제 비정렬DWORD를 상위 비트까지 보존한다.
+    }
     if (!parent) return;
     if (parent>65535U || parent>=surfaceStorage_->pool.Capacity()) throw std::out_of_range("번개 기술 부모의 실제 SID 범위");
     auto process=std::make_unique<ThunderProcess>((screen_->Flags()&ScreenMode::kFullScreen)!=0,PaletteFlashHooks{
