@@ -5,6 +5,7 @@
 #include <bit>
 #include <cstring>
 #include <stdexcept>
+#include <utility>
 
 using namespace netstorm::o;
 
@@ -27,12 +28,13 @@ std::vector<std::uint8_t> SampleSettings() {
 }
 }
 
-// 난이도 값 해석: 1쉬움/3어려움 외에는 모두 보통이며 왕복이 맞는다.
+// 기존 저장값과 새 양끝 단계의 값 해석 및 왕복을 확인한다.
 TEST_CASE(AiDifficulty_ValueMapping) {
     CHECK(AiDifficultyFromValue(0) == AiDifficulty::Normal && AiDifficultyFromValue(2) == AiDifficulty::Normal && AiDifficultyFromValue(99) == AiDifficulty::Normal); // 값 없음/보통/범위 밖은 보통이다.
     CHECK(AiDifficultyFromValue(1) == AiDifficulty::Easy && AiDifficultyFromValue(3) == AiDifficulty::Hard);
-    // 세 난이도의 저장값 왕복을 확인한다.
-    for (const auto level : {AiDifficulty::Easy, AiDifficulty::Normal, AiDifficulty::Hard}) CHECK(AiDifficultyFromValue(AiDifficultyToValue(level)) == level);
+    CHECK(AiDifficultyFromValue(4) == AiDifficulty::VeryEasy && AiDifficultyFromValue(5) == AiDifficulty::VeryHard);
+    // 다섯 난이도의 저장값 왕복을 확인한다.
+    for (const auto level : {AiDifficulty::Easy, AiDifficulty::Normal, AiDifficulty::Hard, AiDifficulty::VeryEasy, AiDifficulty::VeryHard}) CHECK(AiDifficultyFromValue(AiDifficultyToValue(level)) == level);
 }
 
 // NB10: 강제 적 번호가 범위 밖이거나 자기 자신이면 0으로 정리하고, 정상 값과 자동 선택(0)은 그대로 둔다.
@@ -56,10 +58,10 @@ TEST_CASE(AiDifficulty_NormalKeepsEveryByte) {
     CHECK(ApplyAiDifficulty(settings, AiDifficulty::Normal) == settings);
 }
 
-// 쉬움: 세 주기가 4배, 채취 유닛 수가 절반(내림·최소 1). 다른 필드는 그대로다. 주기 0은 0이다.
-TEST_CASE(AiDifficulty_EasyScalesCyclesAndHalvesCollectors) {
+// 아주 쉬움: 세 주기가 4배, 채취 유닛 수가 절반(내림·최소 1). 다른 필드와 주기 0은 그대로다.
+TEST_CASE(AiDifficulty_VeryEasyScalesCyclesAndHalvesCollectors) {
     const auto settings = SampleSettings();
-    const auto easy = ApplyAiDifficulty(settings, AiDifficulty::Easy);
+    const auto easy = ApplyAiDifficulty(settings, AiDifficulty::VeryEasy);
     CHECK(GetFloat(easy, 0x220) == 0.0F); // 다리 주기 0은 배율로 바뀌지 않는다.
     CHECK(GetFloat(easy, 0x224) == 4.0F && GetFloat(easy, 0x228) == 8.0F);
     CHECK(GetInt(easy, 0x234) == 3 && GetInt(easy, 0x230) == 3); // 채취 6→3, 지질 연결 수는 그대로다.
@@ -69,18 +71,32 @@ TEST_CASE(AiDifficulty_EasyScalesCyclesAndHalvesCollectors) {
         if (!changed) CHECK(easy[index] == settings[index]);
     }
     auto bridged = SampleSettings(); PutFloat(bridged, 0x220, 6.0F); PutInt(bridged, 0x234, 1);
-    const auto easyBridged = ApplyAiDifficulty(bridged, AiDifficulty::Easy);
+    const auto easyBridged = ApplyAiDifficulty(bridged, AiDifficulty::VeryEasy);
     CHECK(GetFloat(easyBridged, 0x220) == 24.0F && GetInt(easyBridged, 0x234) == 1); // 다리 6→24, 채취 1은 최소 1을 보장한다.
     auto none = SampleSettings(); PutInt(none, 0x234, 0);
-    CHECK(GetInt(ApplyAiDifficulty(none, AiDifficulty::Easy), 0x234) == 0); // 원래 채취 유닛이 없는 설계는 늘리지 않는다.
+    CHECK(GetInt(ApplyAiDifficulty(none, AiDifficulty::VeryEasy), 0x234) == 0); // 원래 채취 유닛이 없는 설계는 늘리지 않는다.
     auto odd = SampleSettings(); PutInt(odd, 0x234, 5);
-    CHECK(GetInt(ApplyAiDifficulty(odd, AiDifficulty::Easy), 0x234) == 2); // 5→2(내림)다.
+    CHECK(GetInt(ApplyAiDifficulty(odd, AiDifficulty::VeryEasy), 0x234) == 2); // 5→2(내림)다.
 }
 
-// 어려움: 세 주기가 절반이 되고 채취 유닛 수는 그대로다.
-TEST_CASE(AiDifficulty_HardHalvesCyclesOnly) {
+// 쉬움의 2배 주기와 2/3 내림·최소 1 및 큰 정수의 곱셈 경계를 확인한다.
+TEST_CASE(AiDifficulty_EasyScalesCyclesAndCollectors) {
     auto settings = SampleSettings(); PutFloat(settings, 0x220, 6.0F);
-    const auto hard = ApplyAiDifficulty(settings, AiDifficulty::Hard);
+    const auto easy = ApplyAiDifficulty(settings, AiDifficulty::Easy);
+    CHECK(GetFloat(easy, 0x220) == 12.0F && GetFloat(easy, 0x224) == 2.0F && GetFloat(easy, 0x228) == 4.0F);
+    CHECK(GetInt(easy, 0x234) == 4);
+    // 0은 기존 미생산 설정이며 양수는 내림과 최소 1을 적용한다.
+    for (const auto [input, expected] : {std::pair{0, 0}, {1, 1}, {2, 1}, {5, 3}, {0x7fffffff, 1431655764}}) {
+        PutInt(settings, 0x234, input);
+        CHECK(GetInt(ApplyAiDifficulty(settings, AiDifficulty::Easy), 0x234) == expected);
+    }
+}
+
+// 어려움은 AI 설정이 그대로이며 아주 어려움은 주기만 절반이다.
+TEST_CASE(AiDifficulty_HardAndVeryHardCycles) {
+    auto settings = SampleSettings(); PutFloat(settings, 0x220, 6.0F);
+    CHECK(ApplyAiDifficulty(settings, AiDifficulty::Hard) == settings);
+    const auto hard = ApplyAiDifficulty(settings, AiDifficulty::VeryHard);
     CHECK(GetFloat(hard, 0x220) == 3.0F && GetFloat(hard, 0x224) == 0.5F && GetFloat(hard, 0x228) == 1.0F);
     CHECK(GetInt(hard, 0x234) == 6);
     bool failed{};

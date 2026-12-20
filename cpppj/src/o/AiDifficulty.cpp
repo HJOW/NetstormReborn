@@ -28,10 +28,12 @@ void WriteDword(std::span<std::uint8_t> bytes, std::size_t offset, std::uint32_t
     std::memcpy(bytes.data() + offset, &value, sizeof value);
 }
 }
-// 1/3만 쉬움/어려움이며 0과 모르는 값은 모두 보통이다(설정 파일이 없을 때 현행과 같도록).
+// 기존 1~3의 의미를 보존하고 새 양끝은 4/5에 배정한다. 0과 모르는 값은 보통이다.
 AiDifficulty AiDifficultyFromValue(std::uint32_t value) {
     if (value == static_cast<std::uint32_t>(AiDifficulty::Easy)) return AiDifficulty::Easy;
     if (value == static_cast<std::uint32_t>(AiDifficulty::Hard)) return AiDifficulty::Hard;
+    if (value == static_cast<std::uint32_t>(AiDifficulty::VeryEasy)) return AiDifficulty::VeryEasy;
+    if (value == static_cast<std::uint32_t>(AiDifficulty::VeryHard)) return AiDifficulty::VeryHard;
     return AiDifficulty::Normal;
 }
 // 열거값 그대로가 저장값이다.
@@ -49,16 +51,19 @@ std::vector<std::uint8_t> SanitizeAiForcedEnemy(std::span<const std::uint8_t> se
 std::vector<std::uint8_t> ApplyAiDifficulty(std::span<const std::uint8_t> settings, AiDifficulty level) {
     if (settings.size() != kSettingsBytes) throw std::invalid_argument("AI 난이도: 설정은 600바이트여야 한다");
     std::vector<std::uint8_t> result(settings.begin(), settings.end());
-    if (level == AiDifficulty::Normal) return result; // 보통은 원본 값 그대로다.
-    const float factor = level == AiDifficulty::Easy ? kEasyCycleFactor : kHardCycleFactor;
+    if (level == AiDifficulty::Normal || level == AiDifficulty::Hard) return result; // 두 단계의 AI 설정은 원본 그대로다.
+    const float factor = level == AiDifficulty::VeryEasy ? kVeryEasyCycleFactor : level == AiDifficulty::Easy ? kEasyCycleFactor : level == AiDifficulty::VeryHard ? kVeryHardCycleFactor : 1.0F;
     // 세 주기 필드를 차례로 곱한다. 0 이하/비유한 값(예: 다리 주기 0)은 배율로 바꿀 수 없어 그대로 둔다.
     for (const auto offset : kCycleOffsets) {
         const float value = std::bit_cast<float>(ReadDword(result, offset));
         if (std::isfinite(value) && value > 0.0F) WriteDword(result, offset, std::bit_cast<std::uint32_t>(value * factor));
     }
-    if (level == AiDifficulty::Easy) { // 쉬움만 채취 유닛 수를 줄이며 원래 0이면(채취 유닛 없음 설계) 건드리지 않는다.
+    if (level == AiDifficulty::Easy || level == AiDifficulty::VeryEasy) { // 원래 0이면 채취 유닛이 없는 설계를 보존한다.
         const auto collectors = std::bit_cast<std::int32_t>(ReadDword(result, kCollectorsOffset));
-        if (collectors > 0) WriteDword(result, kCollectorsOffset, std::bit_cast<std::uint32_t>(std::max<std::int32_t>(1, collectors / 2)));
+        if (collectors > 0) {
+            const auto reduced = level == AiDifficulty::Easy ? static_cast<std::int32_t>(static_cast<std::int64_t>(collectors) * 2 / 3) : collectors / 2;
+            WriteDword(result, kCollectorsOffset, std::bit_cast<std::uint32_t>(std::max<std::int32_t>(1, reduced)));
+        }
     }
     return result;
 }
