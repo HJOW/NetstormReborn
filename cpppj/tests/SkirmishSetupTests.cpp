@@ -145,7 +145,7 @@ TEST_CASE(SkirmishSetup_ExcludesOffIslandPriestCandidate) {
     const auto pool=SkirmishStartIslandPool(); // 모든 사람·AI 소유자가 공유하는 실제 후보 표다.
     CHECK(pool.size()>=static_cast<std::size_t>(kSkirmishMaxAi+1));
     for (const auto& island:pool) { // 동일 fort의 다른 영역을 제한하지 않고 확인된 영역만 거부한다.
-        CHECK(!(island.fort=="sh3_n_2" && island.territory==4));
+        CHECK(!((island.fort=="sh3_n_2" || island.fort=="tnron51") && island.territory==4));
     }
 }
 
