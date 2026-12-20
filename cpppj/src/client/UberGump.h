@@ -91,6 +91,7 @@ public:
     void Refresh();
     void RefreshProduction(); //장기영역/신전도현재실제버튼트리에원문02000003사건을보낸다.
     std::uint32_t NativeMissionDemo() const; //00463b50의 현재 미션 포인터/+68만 읽으며 미션이 없으면0이다.
+    std::int32_t MissionGeyserCapacity(std::int32_t original) const; // 현재 일반 미션·스커미시의 기본 간헐천 용량에만 설정 난이도를 적용한다.
     void RefreshStormPower(); //0043dad0의 실제 현재 예산 serial Push/Attach/깊이 복원이다.
     void ForwardDiagnosticChat(std::uint32_t enabled,std::string_view format); //434f40의 실제 로그를 같은 현재 Chat UI/팔레트에 전달한다.
     void ShowCaptureNotice(std::string_view body,std::uint32_t width,std::uint32_t height); //4cf550 직접 본문을 기존 공통 HTML 공장/모달 수명에 전달한다.

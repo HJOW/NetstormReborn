@@ -58,6 +58,16 @@ TEST_CASE(AiDifficulty_NormalKeepsEveryByte) {
     CHECK(ApplyAiDifficulty(settings, AiDifficulty::Normal) == settings);
 }
 
+// 기본 간헐천 용량은 다섯 단계에 따르고 LAN·비기본 옵션은 그대로 유지한다.
+TEST_CASE(AiDifficulty_GeyserCapacity) {
+    // 다섯 단계와 원본 옵션의 기본값을 독립적으로 비교한다.
+    for (const auto [level, expected] : {std::pair{AiDifficulty::VeryEasy, 4000}, {AiDifficulty::Easy, 3000}, {AiDifficulty::Normal, 3000}, {AiDifficulty::Hard, 2000}, {AiDifficulty::VeryHard, 2000}}) {
+        CHECK(DifficultyGeyserCapacity(3000, level, true) == expected);
+        CHECK(DifficultyGeyserCapacity(3000, level, false) == 3000);
+        CHECK(DifficultyGeyserCapacity(5000, level, true) == 5000);
+    }
+}
+
 // 적 시작 자금은 높은 두 난이도에서만 가산하고 signed DWORD 상한을 넘지 않는다.
 TEST_CASE(AiDifficulty_EnemyStartMoney) {
     auto settings = SampleSettings();

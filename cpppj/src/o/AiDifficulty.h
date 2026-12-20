@@ -30,6 +30,8 @@ inline constexpr float kVeryHardCycleFactor = 0.5F;
 AiDifficulty AiDifficultyFromValue(std::uint32_t value);
 // 난이도를 설정 파일에 저장하는 정수로 바꾼다(AiDifficultyFromValue의 역함수).
 std::uint32_t AiDifficultyToValue(AiDifficulty level);
+// 기본 간헐천 자원량 3000만 난이도에 맞춘다. 미션 적용 대상이 아니거나 별도 전투 옵션이면 입력을 유지한다.
+std::int32_t DifficultyGeyserCapacity(std::int32_t original, AiDifficulty level, bool mission);
 // 600BYTE AI 설정의 복사본에 난이도를 적용해 돌려준다. 입력은 바꾸지 않는다.
 // 보통과 어려움은 입력과 같다. 다른 단계는 +0x220/+0x224/+0x228 주기에 배율을 곱한다.
 // 쉬움과 아주 쉬움의 +0x234 음수가 아닌 채취 수는 각각 2/3과 1/2로 내림하며 최소 1이다. 비유한/0 이하 주기는 유지한다.

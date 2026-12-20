@@ -42,6 +42,13 @@ AiDifficulty AiDifficultyFromValue(std::uint32_t value) {
 }
 // 열거값 그대로가 저장값이다.
 std::uint32_t AiDifficultyToValue(AiDifficulty level) { return static_cast<std::uint32_t>(level); }
+// 미션의 기본 간헐천 용량을 난이도에 맞추고 별도로 지정된 원본 옵션은 보존한다.
+std::int32_t DifficultyGeyserCapacity(std::int32_t original, AiDifficulty level, bool mission) {
+    if (!mission || original != 3000) return original;
+    if (level == AiDifficulty::VeryEasy) return 4000;
+    if (level == AiDifficulty::Hard || level == AiDifficulty::VeryHard) return 2000;
+    return original;
+}
 // 미션에 지정된 시작 자금에 적 난이도의 가산액을 더한다.
 void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level) {
     if (settings.size() != kSettingsBytes) throw std::invalid_argument("AI 시작 자금: 설정은 600바이트여야 한다");

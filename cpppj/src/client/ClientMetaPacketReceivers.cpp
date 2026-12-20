@@ -131,7 +131,7 @@ void ReceiveClientMetaBattleOptions(Client& client,std::uint32_t sender,std::spa
         [&client](auto expression) { client.SurfaceStorage()->AssertDisplay(expression,".\\State.cpp",0xd51); },
         [&client](auto,auto bytes) { NativeMetaBattleOptionsHooks receive;receive.owner=[&client] { return client.GameplayGlobals()->player.battleOwner; };receive.log=[&client](auto text) { client.WriteDiagnosticLog(9,text); };receive.guySound=[&client] { client.WorldAudio().Sounds().PlayByName("guy.wav",0,0,0,0,0); };receive.refreshInfo=[&client] { RefreshClientMetaPacketInfo(client); };ReceiveNativeMetaBattleOptions(*client.ChallengeGlobals(),bytes,receive); },
         [&client] { auto& current=*client.GameplayGlobals();o::UpdateMissionOptionSupplyRange(*client.GameplayGlobals()->BattleOptionsOwner(),current.ManaRanges(),current.ManaRadius(),current.energy.radiusSquared); },
-        [&client] { return o::MissionOptionTypeCost(*client.GameplayGlobals()->BattleOptionsOwner()); },
+        [&client] { const auto original=o::MissionOptionTypeCost(*client.GameplayGlobals()->BattleOptionsOwner());return client.Menu() ? client.Menu()->MissionGeyserCapacity(original) : original; }, // 미션에서만 난이도별 기본량을 적용하고 메타/LAN의 원본 옵션은 보존한다.
         [&client](float cost) { auto& current=*client.SurfaceStorage();const auto type=client.GameplayGlobals()->GameAux()->GeyserType();if (type>=current.types.size()) throw std::out_of_range("메타67h 현재 비용 TYPE 물리 범위");current.types[type].cost=cost; },
         [&client] { return o::MissionOptionRefundPercent(*client.GameplayGlobals()->BattleOptionsOwner()); },[&client] { if (!client.Menu()) throw std::logic_error("67h 현재 HUD 재생성 UI 없음");client.Menu()->RecreateNativePacketHud(); }}); //임시 함수 장치의 수명은 이 전체 동기 호출 끝까지 유지된다.
 }

@@ -71,6 +71,7 @@
 #include "o/RawSunFlyerFrame.h"
 #include "o/RawWindAviaryProcess.h"
 #include <type_traits>
+#include <tuple>
 #include <sstream>
 using namespace netstorm::client;
 //BYTE변환의임시DWORD를원본공유owner로빌리는오류를거부한다.
@@ -2733,7 +2734,27 @@ TEST_CASE(CampaignSession_AutomaticAiTerminationReleasesOwnedMemory) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services();UseWorldTestLogin(services);services.ai.allocationBytes=[](auto bytes) { std::fill(bytes.begin(),bytes.end(),std::uint8_t{0x71}); };auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),"thewarbegins",std::move(services));session.LoadLocalConnection();auto profile=SessionAiSettings("Terminating AI","sunWalker;sunCannon");Put(profile,0x254,1);const auto token=session.CreateAi(2,profile);const auto flags=session.PlayerRecords()[2*180+0x50];const auto before=session.AiMemory().Frees().size();session.RunFrame({0,0,0,0},true);CHECK(session.AiMemory().Contains(token) && session.Participation().Brain(2)==token);session.RunFrame({0.1,0.1,0.1,1},false);CHECK(!session.AiMemory().Contains(token) && !session.Participation().Brain(2) && session.PlayerRecords()[2*180+0x50]==flags && session.AiMemory().Frees().size()>before);
 }
 
-//성공flag를입력하지않고실제Zone→접속→Login→월드설치/응답→상태14/타이머를검사한다.
+// 실제 미션 로그인 67h에서 난이도를 적용하고 Fort 간헐천의 초기 잔량을 확인한다.
+TEST_CASE(CampaignSession_DifficultyGeyserBeforeWorldLoad) {
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
+    // 다섯 단계와 데모 제외를 각각 새 Session으로 검사한다.
+    for (const auto [difficulty,expected,demo]:{std::tuple{1,3000,false},{2,3000,false},{3,2000,false},{4,4000,false},{5,2000,false},{3,3000,true}}) {
+        SessionServicesFixture external;auto services=external.Services();UseWorldTestLogin(services);
+        services.localLogin->configInt=[difficulty](std::string_view key,std::int32_t fallback) { return key=="difficulty" ? difficulty : fallback; };
+        services.missionOutcome.demo=[demo] { return demo ? 1U : 0U; };
+        auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());
+        RawCampaignSession session(assets.game,assets.files,std::move(fort),"thewarbegins",std::move(services));session.LoadLocalConnection();
+        auto core=session.Core();CHECK(core.types[122].cost==static_cast<float>(expected));std::size_t count{};
+        // 설치된 실제 Pool에서 생성된 간헐천의 원문 잔량을 읽는다.
+        for (std::uint32_t sid=5;sid<core.pool.Capacity();++sid) {
+            const auto raw=core.pool.Slot(Sid{static_cast<std::uint16_t>(sid)});
+            if (raw[10]==122 && !(raw[11]&1U)) { ++count;CHECK(Get(raw,12,2)==static_cast<std::uint32_t>(expected)); }
+        }
+        CHECK(count>0);
+    }
+}
+
+// 실제 Zone 접속과 World 설치·상태14·타이머를 검사한다.
 TEST_CASE(CampaignSession_LocalLoginActualHandshakeAndWorldLoad) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services();std::vector<std::string> trace;std::vector<std::array<std::uint32_t,3>> notices;std::map<std::string,std::int32_t> config;std::size_t refresh{},chat{}; //실제장치/설정의명시입력과관측이다.
     CampaignLoginServices login;login.configInt=[&](std::string_view key,std::int32_t fallback) { const auto at=config.find(std::string(key));return at==config.end() ? fallback : at->second; };login.wallSeconds=[] { return 100.25; };login.clock=[] { return 100250U; };login.refresh=[&] { ++refresh; };login.playerUiBusy=[] { return false; };login.playerNotice=[&](std::uint32_t kind,std::uint32_t owner,std::uint32_t value) { notices.push_back({kind,owner,value}); };login.observePacket=[](std::uint32_t sender,bool boss,std::uint32_t local,std::span<const std::uint8_t> packet) { if (packet[1]==0x6e) std::cout<<"Ready 실제수신 sender"<<sender<<" boss"<<boss<<" local"<<local<<" mask"<<Get(packet,4)<<'\n'; };

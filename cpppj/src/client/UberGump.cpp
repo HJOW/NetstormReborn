@@ -237,6 +237,13 @@
 namespace netstorm::client {
 // 원문과 같이 현재 Mission의 실제 gate.demo를 읽고 World/Session을 새로 요구하지 않는다.
 std::uint32_t UberGump::NativeMissionDemo() const { return missionRuntime_ ? missionRuntime_->gate.demo:0U; }
+// 67h가 월드를 설치하기 전에 현재 미션과 저장된 난이도로 기본 간헐천 용량을 결정한다.
+std::int32_t UberGump::MissionGeyserCapacity(std::int32_t original) const {
+    const auto& game=*client_.GameplayGlobals();
+    const bool mission=mission_ && missionRuntime_ && game.world.missionPost && !game.world.editor && !missionRuntime_->gate.demo && !missionRuntime_->mode64;
+    const auto level=o::AiDifficultyFromValue(static_cast<std::uint32_t>(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey))));
+    return o::DifficultyGeyserCapacity(original,level,mission);
+}
 // 테스트 전용 임시 조작이며 원본 분석 결과가 아니다. 미션 진행/적 상태/기술은 바꾸지 않는다.
 void UberGump::InspectBridgePatterns(std::string_view patterns) { rawButtons_->ConfigureTestBridgePatterns(patterns); }
 namespace {
