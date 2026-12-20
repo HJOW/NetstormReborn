@@ -165,6 +165,9 @@ public sealed partial class ClientHostGame
                 }
                 ChangeNativeFortPalette(Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("battlePal") + '\0'));
             });
+            // 팔레트가 정해진 뒤 월드 화면 영역·수집·그리기 장치를 묶는다. 2026-12-20 2.346에서 추가했다.
+            // 없으면 전투 Session이 만들어져도 월드를 그리지 않아 이전 메타맵 화면이 남았다.
+            BindNativeBattleWorldDrawing(session);
         }
         catch
         {
@@ -175,6 +178,18 @@ public sealed partial class ClientHostGame
             RetireAbortedNativeBattleWorld();
             throw;
         }
+    }
+
+    /// <summary>전투 월드의 화면 영역·수집·그리기 장치를 미션 진입과 같은 순서로 묶는다.</summary>
+    /// <param name="session">방금 설치한 전투 Session이다.</param>
+    /// <remarks>2026-12-20 2.346에서 추가했다.</remarks>
+    private void BindNativeBattleWorldDrawing(HostSession session)
+    {
+        // 카메라 프레임 장치는 Session 조립이 이미 묶었다.
+        ConfigureMissionCameraViewport(session);
+        var storage = _surfaceGlobals.Storage;
+        session.BuildWorldDrawingDevices(storage.Hash, storage.Pool, storage.Types, storage.Shapes, NativeMapView, _driver.Screen.Width, _driver.Screen.Height);
+        BindMissionWorldDrawing(AssetTables.ShapeImage, session, AssetTables.Definitions);
     }
 
     /// <summary>State7/즉시8 도중 실패한 미완성 Session·Runtime·수송·로그인 분배기를 앞선 부분 실패 접두 보존과 함께 반납한다.</summary>
