@@ -17,6 +17,7 @@ struct CampaignGuideRuntime { // 원본 Mission 필드와 그 필드를 빌리�
     o::MissionStartState state; // Start의 순번·현재 tellAt 항목과 필드를 같은 수명으로 유지한다.
     std::unique_ptr<RawCampaignMissionStartBindings> start; // 실제 Session 설치 뒤 생성하고 Tutorial보다 오래 유지한다.
     std::uint32_t mode64{}; // Mission+64의 현재 편집 복귀 모드이며 해제 중 임의 정규화하지 않는다.
+    std::uint32_t difficultyAtStart{2}; // 미션 시작 때 고정한 옵션 난이도이며 승패 후 해금 판정에 쓴다.
     bool guided{}; // 실제 Tutorial 가상표를 사용하는 10.78 미션인지 나타낸다.
     std::unique_ptr<RawCampaignTutorialOneBindings> tutorial; // 현재 Start·Session·Script를 빌리는 안내 실행기다.
     CampaignGuideRuntime(MissionScript& script,std::uint32_t demo,std::uint32_t mode,std::uint32_t token); // 생성은 번호·Start 효과를 앞당기지 않는다.

@@ -226,6 +226,7 @@
 #include <windows.h> //원문004dd560의 GetFileAttributesA 부재/디렉터리 판정을 실제 Windows 장치에 연결한다.
 #include "client/ObjectOwnerCommands.h"
 #include "client/DetonateInput.h"
+#include "client/DifficultyUnlockPersistence.h" // 확정된 공식 캠페인 승패를 영구 난이도 해금으로 반영한다.
 #include "client/ScenarioObjectInput.h"
 #include "client/VortexCommandInput.h" // 실제 신전 가상6c 인자와 일반 Descend 입력을 보존한다.
 #include "client/ClientNsInfoGlobals.h" // ViewMeta가 현재 시작 서버 행의 개수를 검증한다.
@@ -1054,6 +1055,7 @@ void UberGump::CreateMission(std::string name,std::uint32_t demo,std::uint32_t m
     if (type != "tutorial" && type != "battle") throw std::runtime_error("Mission type pending: " + mission_->MissionType());
     if (nextMissionSaveToken_==0xffffffffU) throw std::overflow_error("Mission 저장 수명 토큰 소진");
     missionRuntime_=std::make_unique<CampaignGuideRuntime>(*mission_,demo,mode,++nextMissionSaveToken_);
+    missionRuntime_->difficultyAtStart=static_cast<std::uint32_t>(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey))); // 결과 시점의 변경값이 아닌 이번 시작 난이도를 사용한다.
     missionRuntime_->guided=missionRuntime_->guided && client_.Assets().Edition()==o::OriginalEdition::Patch1078; // 복원하지 않은 판본의 순번을 새 Guide에 분배하지 않는다.
     briefingSections_.clear();briefingIndex_=0;state_.phase=ClientPhase::LoadingMission;pageName_="loading";popup_.clear();ClearPage();client_.Pause(false);RebuildControls(); // 제목은 실제 단계1의 Header 적용/설치에서 갱신한다.
     if (!missionRuntime_->guided) { Compose();client_.PresentScene();state_.Post({"LoadMissionWorld",{}}); } // Guide.Init이 시작되기 전 로딩 모달로 자체 관문을 막지 않는다. 실제 안내는 로드 호출에서 표시한다.
@@ -1217,7 +1219,10 @@ void UberGump::LoadMissionWorldBody(std::optional<std::string> requestedFort) {
     services.missionOutcome.tellBlocked=[this] { return state_.phase==ClientPhase::Dialog || state_.phase==ClientPhase::Briefing ? 1U : 0U; };
     services.missionOutcome.section=[this](std::string_view section) {
         bool created=false;const bool shown=mission_ && mission_->Section(section) && TryTell(std::string(section),false,&created) && created;
-        if (shown) { const auto& game=*client_.GameplayGlobals();finalEnding_.Arm({mission_->Name(),game.world.missionPost!=0,missionRuntime_ && missionRuntime_->gate.demo!=0,missionRuntime_ && missionRuntime_->mode64!=0,game.world.editor!=0,!game.world.missionPost},section); } // 실제 성공 안내가 생성된 뒤에만 이번 공식 미션을 무장한다.
+        if (shown) { const auto& game=*client_.GameplayGlobals();finalEnding_.Arm({mission_->Name(),game.world.missionPost!=0,missionRuntime_ && missionRuntime_->gate.demo!=0,missionRuntime_ && missionRuntime_->mode64!=0,game.world.editor!=0,!game.world.missionPost},section);
+            const bool official=missionRuntime_ && game.world.missionPost && !missionRuntime_->gate.demo && !missionRuntime_->mode64 && !game.world.editor && !mission_->FileSource() && !IsSkirmishMissionName(mission_->Name());
+            if (missionRuntime_) static_cast<void>(RecordDifficultyMissionResult(client_.Configuration(),{mission_->Name(),missionRuntime_->difficultyAtStart,official},section,true));
+        } // 실제 결과 창이 생성된 공식 미션만 해금하며 설정 저장은 기존 Client 루프가 맡는다.
         return shown;
     };
     services.missionOutcome.closeTransient=[this] { rawButtons_->RequestClosePopups(); };

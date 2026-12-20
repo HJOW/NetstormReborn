@@ -3,6 +3,8 @@
 // (2026-11-14 사용자 요청: 아군 AI 자동 플레이 테스트 기능 추가와 함께 신규 작성)
 #include "DudeSpawnSupport.h"
 #include "client/CampaignTestPlay.h"
+#include "client/DifficultyUnlockPersistence.h"
+#include "client/ClientOptionsFile.h"
 #include "client/CampaignTestSpectator.h"
 #include "client/RawCampaignMissionStartBindings.h"
 #include "o/AiAllianceSide.h"
@@ -131,6 +133,33 @@ StartedMission StartMission(std::string_view name, const std::optional<CampaignT
 }
 
 // 명령줄 옵션 해석: 프리셋은 명시 값을 덮지 않고, 잘못된 값은 거부하며, 다른 인자는 처리하지 않는다.
+// 대상 네 공식 미션의 승패 섹션이 실제 읽기 전용 자료에 있는지 확인한다.
+TEST_CASE(CampaignTestPlay_DifficultyOutcomeSections) {
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
+    // 대상 네 미션의 실제 섹션 유무를 확인한다.
+    for (const auto name : {"TheWarBegins", "MasterOfWhirligigs", "SaveTheIsland", "FinalConfrontation"}) {
+        ConfigInterface config([&](std::string_view path) { return assets.files.TryRead(path); });ConfigureStart(config);MissionScript script(config,name);CHECK(script.Loaded());
+        CHECK(script.Section("Failed").has_value() && script.Section("BadTeamDead").has_value());
+    }
+}
+
+// 실제 설정 객체와 제품 저장 직렬화를 거쳐 해금·기존 난이도의 재읽기를 확인한다.
+TEST_CASE(CampaignTestPlay_DifficultyOutcomePersistence) {
+    ConfigInterface config({});config.Startup({});config.SetInt("difficulty",2);
+    const DifficultyResultContext easy{"TheWarBegins",1,true};
+    CHECK(!RecordDifficultyMissionResult(config,easy,"Failed",false)); // 창이 표시되지 않은 사건은 해금하지 않는다.
+    CHECK(!RecordDifficultyMissionResult(config,{"TheWarBegins",1,false},"Failed",true)); // 비공식·제외 모드다.
+    CHECK(!RecordDifficultyMissionResult(config,easy,"BadTeamDead",true));
+    CHECK(!RecordDifficultyMissionResult(config,{"TheWarBegins",3,true},"Failed",true));
+    CHECK(RecordDifficultyMissionResult(config,easy,"Failed",true));
+    CHECK(!RecordDifficultyMissionResult(config,easy,"Failed",true)); // 기존 해금을 중복 기록하지 않는다.
+    CHECK(!RecordDifficultyMissionResult(config,{"FinalConfrontation",1,true},"BadTeamDead",true));
+    CHECK(RecordDifficultyMissionResult(config,{"FinalConfrontation",3,true},"BadTeamDead",true));
+    std::vector<std::uint8_t> saved;SaveClientOptions(config,[&](auto,std::span<const std::uint8_t> bytes) { saved.assign(bytes.begin(),bytes.end()); });
+    ConfigInterface restored({});restored.Configuration().LoadBytes(saved);
+    CHECK(restored.GetInt(netstorm::o::kVeryEasyUnlockedKey)==1 && restored.GetInt(netstorm::o::kVeryHardUnlockedKey)==1 && restored.GetInt("difficulty")==2);
+}
+
 TEST_CASE(CampaignTestPlay_ParseOptions) {
     CampaignTestPlayOptions empty; CHECK(!empty.Active() && !ConfiguredCampaignTestPlay().Active()); // 지정 전 프로세스 설정은 비활성이다(일반 실행과 같다).
     CHECK(!ConfiguredCampaignTestPlay().followBattle && CurrentTestSpectator(&empty) == nullptr); // 일반 실행에서는 관전 카메라 판단기도 없다.

@@ -78,6 +78,7 @@ target_sources(netstorm PRIVATE
     # 현재 미션 F8/First의 같은 입력 큐와 원본 안내 재표시를 연결한다.
     MissionGuideInput.cpp MissionGuideInput.h
     FinalCampaignEnding.cpp FinalCampaignEnding.h # 승인된 최종 승리 전용 그림/입력 수명이다.
+    DifficultyUnlockPersistence.cpp DifficultyUnlockPersistence.h # 공식 결과를 사용자 해금 설정에 연결한다.
     # 실제 Guide 순번과 월드 진입 Pause/얇은 가상 단계를 현재 Client 수명에 연결한다.
     MissionLifecycle.cpp MissionLifecycle.h
     TutorialInit.cpp TutorialInit.h
