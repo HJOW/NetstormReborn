@@ -3293,3 +3293,6 @@ cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MetaSail.cs	cefcc37c6
 cpppj/src/client/HudPlayerButtonDraw.cpp	Netstorm.Game/ClientHostGame.PlayerButton.cs	41b2b73506ec11594ad75d3edcf72ad2551c7b7e	port
 cpppj/src/client/HudPlayerButtonDraw.h	Netstorm.Game/ClientHostGame.PlayerButton.cs	41b2b73506ec11594ad75d3edcf72ad2551c7b7e	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ConnectionEnded.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	port
+cpppj/src/o/RawConnectionHealth.cpp	Netstorm.Net/RawConnectionHealth.cs	37dcdfc2c46445a7c29b23b20921f86ee62fea6f	port
+cpppj/src/o/RawConnectionHealth.h	Netstorm.Net/RawConnectionHealth.cs	37dcdfc2c46445a7c29b23b20921f86ee62fea6f	port
+cpppj/src/client/UberReconnect.inc	Netstorm.Game/ClientHostGame.ConnectionHealth.cs	452b8a9d4122f8104060daeb6d202a639041b463	port

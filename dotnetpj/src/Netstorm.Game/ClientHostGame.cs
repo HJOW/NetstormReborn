@@ -1308,6 +1308,8 @@ public sealed partial class ClientHostGame : Game
         // SL-7: 영상 갱신 잠금 중에는 미션 프레임도 건너뛴다.
         if (_missionSession is { } mission && !movieLocked)
         {
+            // cpp처럼 월드 프레임 앞에서 전투 연결의 하트비트와 무응답을 감시한다.
+            PollNativeConnectionHealth();
             RunNativeWorldFrame(mission);
         }
         // 메뉴의 번개/장기 프로세스도 같은 원문 Kernel 위치에서 실행한다. Movie 잠금은 그대로 건너뛴다.
