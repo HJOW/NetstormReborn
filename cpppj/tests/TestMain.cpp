@@ -26,7 +26,8 @@ int main(int argc,char** argv) {
     if (argc==2 && std::string_view(argv[1])=="--list") { for (const auto& testCase:netstorm::test::Registry()) std::printf("%s\n",testCase.name);return 0; } //등록 순서를 유지하고 임의 소스 이름으로 성공을 만들지 않는다.
     // 특정 복원 모듈만 빠르게 재검사할 때 --filter <이름 일부>를 지정한다. 기본 CTest는 전체를 실행한다.
     const bool filtered=argc==3 && std::string_view(argv[1])=="--filter";
-    const bool trace=argc==2 && std::string_view(argv[1])=="--trace"; // 비정상 종료 직전 실제 실행 사례를 즉시 기록하는 선택 모드다.
+    const bool resumed=argc==3 && std::string_view(argv[1])=="--after"; // 지정한 정확한 사례 다음부터 추적하여 후반 종료 원인을 진단한다. 전체 CTest 완료를 대신하지 않는다.
+    const bool trace=(argc==2 && std::string_view(argv[1])=="--trace") || resumed; // 비정상 종료 직전 실제 실행 사례를 즉시 기록하는 선택 모드다.
     // 선택 검사는 원본 파일을 읽을 때만 실행한다. 일반 CTest에는 원본 자산이 필요 없다.
     if (argc!=1 && !filtered && !trace) {
         try {
@@ -47,15 +48,17 @@ int main(int argc,char** argv) {
                 netstorm::test::InspectGumpBackgroundAssets(argv[2],argc==4);return 0;
             }
             if ((argc!=3 && argc!=4) || std::string_view(argv[1])!="--inspect-surface-graph" ||
-                (argc==4 && std::string_view(argv[3])!="--cd")) throw std::runtime_error("--filter <name> | --inspect-sound-files <game-dir> | --inspect-music-files <game-dir> | --inspect-sound-device <game-dir> | --inspect-client-audio <game-dir> | --inspect-gump-background-assets <game-dir> [--cd] | --inspect-surface-graph <game-dir> [--cd]");
+                (argc==4 && std::string_view(argv[3])!="--cd")) throw std::runtime_error("--filter <name> | --trace | --after <exact-name> | --inspect-sound-files <game-dir> | --inspect-music-files <game-dir> | --inspect-sound-device <game-dir> | --inspect-client-audio <game-dir> | --inspect-gump-background-assets <game-dir> [--cd] | --inspect-surface-graph <game-dir> [--cd]");
             netstorm::test::InspectSurfaceLifecycle(argv[2],argc==4 ? netstorm::o::OriginalEdition::Cd1072 : netstorm::o::OriginalEdition::Patch1078);
         } catch (const std::exception& error) { netstorm::test::ReportFailure(__FILE__,__LINE__,error.what()); }
         return netstorm::test::FailureCount()==0 ? 0 : 1;
     }
     const auto& cases = netstorm::test::Registry();
     std::size_t executed=0;
+    bool reached=!resumed; // 후반 진단은 경계 사례 자체를 재실행하지 않고 다음 실제 등록 사례부터 실행한다.
     // 등록 순서대로 실행한다. 한 테스트가 실패해도 나머지를 계속 실행한다.
     for (const auto& testCase : cases) {
+        if (!reached) { if (std::string_view(testCase.name)==argv[2]) reached=true;continue; } // 전체/부분 이름 검사의 기존 등록 순서는 유지한다.
         if (filtered && std::string_view(testCase.name).find(argv[2])==std::string_view::npos) continue;
         if (trace) { std::printf("[RUN ] %s\n",testCase.name);std::fflush(stdout); } // 프로세스가 비정상 종료돼도 시작한 실제 사례가 출력 파일에 남는다.
         ++executed;
@@ -70,6 +73,7 @@ int main(int argc,char** argv) {
         if (trace) std::fflush(stdout); // 완료된 사례와 다음 시작 사이의 경계를 파일에 보존한다.
     }
     if (filtered && executed==0) netstorm::test::ReportFailure(__FILE__,__LINE__,"필터와 일치하는 검사가 없습니다");
+    if (resumed && executed==0) netstorm::test::ReportFailure(__FILE__,__LINE__,"지정한 경계 뒤에 실행할 검사가 없습니다"); // 없는 경계와 마지막 사례를 정상 성공으로 세지 않는다.
     std::printf("%d test(s), %d failed check(s)\n",
                 static_cast<int>(executed), netstorm::test::FailureCount());
     return netstorm::test::FailureCount() == 0 ? 0 : 1;

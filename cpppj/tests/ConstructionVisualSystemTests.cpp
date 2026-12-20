@@ -1,5 +1,6 @@
 // 실제 Kernel/form/종속 삭제로 건설 표시 몸체를 연결하는 통합 검사다. 게임/장치는 실행하지 않는다.
 #include "ConstructionSupport.h"
+#include "FormTypeInputs.h" // 실제 Form 생성자의 판본별 TYPE 입력을 사용한다.
 #include "o/ConstructionVisualSystem.h"
 #include "o/RawConstructionProcess.h"
 #include "o/RawContainedLookup.h"
@@ -9,7 +10,7 @@ using namespace netstorm::test::construction;
 namespace {
 // 통합 장면은 합성 타입 하나에 최대 HP 100을 공급한다. 실제 타입/SHP 로더 검사가 아니다.
 std::vector<RiftTypeRecord> Types(OriginalEdition edition) {
-    std::vector<RiftTypeRecord> types(edition==OriginalEdition::Patch1078 ? 188U : 171U);
+    auto types=netstorm::test::MakeFormTypeInputs(edition==OriginalEdition::Patch1078 ? 188U : 171U);
     types[100].flags1=0x10;types[100].maxHitPoints=100;types[100].footX=types[100].footY=1;return types;
 }
 // 실제 번호 할당과 공통 삭제를 공유하며 장치 경계는 출력/반납을 관찰한다.
@@ -125,6 +126,22 @@ TEST_CASE(ConstructionVisualSystem_AttachRunDrawKillAndReuse) {
             world.pool.AllocatedBytes(world.parent)[world.patch ? 40 : 35]=1;world.frameState.cameraX=world.frameState.cameraY=0;
         }
         CHECK(Released(world.released,2) && world.allocations==std::vector<std::uint32_t>{160});
+    }
+}
+
+// Kernel 등록 직후 Form 생성이 실패해도 원래 예외를 돌리고 등록 칸을 재사용한다.
+TEST_CASE(ConstructionVisualSystem_FormCreationFailureCleansUnattachedProcess) {
+    // 두 판본 모두 실패 객체를 반납한 뒤 같은 Kernel/표시 슬롯에 정상 부착할 수 있어야 한다.
+    for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
+        World world(edition);world.CreateSystem();const auto formType=world.clock.processFormType;
+        world.clock.processFormType=4;bool rejected=false; // Host의 TYPE 사본 대신 실제 공유 번호를 생성자 없는 TYPE4로 바꾼다.
+        try { static_cast<void>(world.system->Add(world.parent,false)); }
+        catch (const std::logic_error& error) { rejected=std::string_view(error.what())=="Factory의 선택된 원문 진단 장치 미연결"; }
+        CHECK(rejected && world.kernel.Size()==0 && world.system->Size()==0 && world.system->Slots().size()==40 && world.system->Slots()[0]==0);
+        CHECK(Get(world.pool.Slot(world.parent),6,2)==0);
+        world.clock.processFormType=formType;auto* process=world.system->Add(world.parent,false);
+        CHECK(process && world.kernel.Size()==1 && world.system->Size()==1 && process->Registration().slot==0);
+        CHECK(Throws([&] { world.host.DiscardUnattached(*process); }) && world.kernel.Size()==1 && world.system->Size()==1); // 정상 Form의 공통 삭제 경로를 우회하지 못한다.
     }
 }
 

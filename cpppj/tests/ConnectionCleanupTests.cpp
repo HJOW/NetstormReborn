@@ -18,6 +18,15 @@ using namespace netstorm::o;
 constexpr std::uint32_t kNodes=0x12000100; //Native 격리 입력의 첫 연결 토큰이다.
 constexpr std::size_t kNodeOffset=316; //양수176BYTE/pending128BYTE/세DWORD 뒤 실제 노드 입력이다.
 struct ConnectionStop {}; //선택 외부 장치의 명시 중단이며 정상 반환으로 삼지 않는다.
+// 주소 보존 검사에서 쓴 가짜 토큰을 Client의 실제 장치 종료 전에 원래 값으로 돌린다.
+struct CleanupSentinelRestore {
+    ConnectionCleanupGlobals globals; // 같은 Client의 연결표·동기화·개수 주소를 빌린다.
+    std::array<std::uint32_t,5> saved; // 검사가 변경하는 다섯 칸의 최초 값이다.
+    explicit CleanupSentinelRestore(ConnectionCleanupGlobals current):globals(current),saved{current.transceivers[21],current.buffers[21],current.pending[31],current.pendingCount,current.synchronization} {} // 변경 전에 같은 장기 칸을 저장한다.
+    ~CleanupSentinelRestore() { // 정상/예외 모두 Client보다 먼저 검사 입력을 반납한다.
+        globals.transceivers[21]=saved[0];globals.buffers[21]=saved[1];globals.pending[31]=saved[2];globals.pendingCount=saved[3];globals.synchronization=saved[4];
+    }
+};
 // 마지막 빈 열까지 구분해 원문 관측의 열을 유지한다.
 std::vector<std::string> CleanupFields(std::string_view line) { std::vector<std::string> result;std::size_t at{};for (;;) { const auto end=line.find('\t',at);result.emplace_back(line.substr(at,end==line.npos?line.npos:end-at));if (end==line.npos) return result;at=end+1; } } //각 반복은 한 원문 열만 소비한다.
 // 최초16진 BYTE 배열을 복원한다.
@@ -81,7 +90,7 @@ TEST_CASE(ConnectionCleanup_EmptyAndNegativeBoundsDemandNoDevices) {
 
 // 같은 Client의 표/개수는 게임 전역 대여/반납과 독립이며 실제 동기화 DWORD만 빌린다.
 TEST_CASE(ConnectionCleanup_ClientLongTablesPreserveAddressAndCurrentValues) {
-    using namespace netstorm::client;const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);ClientOptions options;options.gameDirectory=assets.root;Client client(std::move(options));const auto owner=client.ConnectionGlobals();auto globals=owner->Cleanup(client.LocalStateGlobals()->ClockSynchronization().connection);CHECK(globals.transceivers.size()==22 && globals.buffers.size()==22 && globals.pending.size()==32);const auto* address=globals.transceivers.data();globals.transceivers[21]=71;globals.buffers[21]=72;globals.pending[31]=73;globals.pendingCount=0x89abcdefU;globals.synchronization=74;
+    using namespace netstorm::client;const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);ClientOptions options;options.gameDirectory=assets.root;Client client(std::move(options));const auto owner=client.ConnectionGlobals();auto globals=owner->Cleanup(client.LocalStateGlobals()->ClockSynchronization().connection);CHECK(globals.transceivers.size()==22 && globals.buffers.size()==22 && globals.pending.size()==32);const CleanupSentinelRestore restore(globals);const auto* address=globals.transceivers.data();globals.transceivers[21]=71;globals.buffers[21]=72;globals.pending[31]=73;globals.pendingCount=0x89abcdefU;globals.synchronization=74;
     { auto use=client.GameplayGlobals()->AcquirePrepared();CHECK(client.ConnectionGlobals()==owner); }
     const auto current=client.ConnectionGlobals()->Cleanup(client.LocalStateGlobals()->ClockSynchronization().connection);CHECK(current.transceivers.data()==address && current.transceivers[21]==71 && current.buffers[21]==72 && current.pending[31]==73 && current.pendingCount==0x89abcdefU && current.synchronization==74);
 }

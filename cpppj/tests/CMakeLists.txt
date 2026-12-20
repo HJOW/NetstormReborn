@@ -3823,6 +3823,7 @@ target_link_libraries(netstorm_construction_player_tests PRIVATE netstorm)
 add_executable(netstorm_construction_current_tests FocusedTestMain.cpp ConstructionCurrentStateTests.cpp ConstructionRequestTests.cpp ConstructionClearTests.cpp)
 target_link_libraries(netstorm_construction_current_tests PRIVATE netstorm)
 add_executable(netstorm_construction_owner_tests FocusedTestMain.cpp ConstructionOwnerStateTests.cpp CanonPlacementCollisionTests.cpp IslandRuntimeTests.cpp SurfaceAssetDeletionTests.cpp CanonMayPlaceTests.cpp FarmClusterTests.cpp FortFinishOwnerTests.cpp NormalTerrainWorldBindingTests.cpp BuriedPostPopTests.cpp BuriedRegularTests.cpp GemRewardTests.cpp ClientRegionOwnerTests.cpp VortexOwnerTests.cpp VortexPreDestroyTests.cpp RegionOwnershipTests.cpp RegionPaintTests.cpp IceTowerTests.cpp)
+target_sources(netstorm_construction_owner_tests PRIVATE ConstructionVisualSystemTests.cpp) # 실제 건설 표시의 생성·삭제 수명을 전체 검사와 같은 자료로 집중 실행한다.
 target_sources(netstorm_construction_owner_tests PRIVATE RiftTypeTests.cpp FenceNeighborsTests.cpp FenceLineTests.cpp FenceMarkerClearTests.cpp FenceCreateTests.cpp FenceLifetimeTests.cpp FencePostPopTests.cpp FenceRegularTests.cpp) #현재TYPE/동맹/전체펜스조립과기존비MP원문fixture를집중실행한다.
 target_sources(netstorm_construction_owner_tests PRIVATE BombTargetsTests.cpp) #같은현재TYPE사거리의기존소비자를원문300입력으로대조한다.
 target_sources(netstorm_construction_owner_tests PRIVATE DependCreateCurrentTests.cpp) # 기존 감시 생성의 원문1620입력과 실제 공장/현재 TYPE 계약만 실행한다.
@@ -4039,6 +4040,7 @@ target_compile_definitions(netstorm_mod_management_live PRIVATE "NETSTORM_MOD_MA
 netstorm_apply_compiler_options(netstorm_mod_management_live)
 # 실제 zlocal 양끝(LocalMissionTransport)을 쓰는 연결 등록/활동/전투 이탈 시험만 통합 검사 없이 선택 실행한다. 서버 끝은 Poll의 accept에서 생긴다(단위1304).
 add_executable(netstorm_local_transport_tests FocusedTestMain.cpp LocalMissionTransportTests.cpp ConnectionRegistrationTests.cpp ConnectionActivityTransportTests.cpp BattleLeaveTests.cpp)
+target_sources(netstorm_local_transport_tests PRIVATE ConnectionCleanupTests.cpp) # 실제 Client 종료 전 검사 토큰 반납과 기존 원문580입력 정리를 창 없이 집중 실행한다.
 target_sources(netstorm_local_transport_tests PRIVATE EditorLocalTransportTests.cpp) # 일반 Fort의 Source 반납/새 TCP 재사용 경계도 같은 창 없는 집중 대상으로 검사한다(1366).
 target_link_libraries(netstorm_local_transport_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_local_transport_tests)

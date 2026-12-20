@@ -453,6 +453,8 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 
 ### 3.6 cpppj 변경 재반영
 
+- [ ] **WB/EL-CP1514-1 건설 표시의 Form 생성 전 실패 정리.** 공유 `construction-visual-system.js`는 Host.Attach 예외에서 `process.destroy()`를 호출하지만 이미 등록된 Kernel 칸은 제거하지 않는다. cpppj1514의 실제 소유권 확인·미부착 객체 반납과 대조한다. 완료 기준: 실제 Form 생성 전 실패에서 원래 예외·Kernel/표시 목록·부모 체인의 정리와 정상 재생성을 검사하고 웹·Electron 관련 검사를 모두 통과하며 두 판본의 판정·PORT_MAP 근거를 기록한다. [원인·CPP 검증](docs/testing/cpp-construction-cleanup-1514-20261221.md)
+
 - **2026-12-20 재검사(오류0):** 웹1,160행·port275/session732·partial/todo0·오류0(`port-map` exit0), 판정 필요0행(① 자동6행: `EditorMapCatalogFiles`·`SoloMapCatalog`·`UberEditor.inc`·`RawPacketDelay`·`RawRootLoginReply`·`ClientMetaPointerInput`)·대응표 밖53파일이다. Electron228행은 원천과 일치하고(port122·adapt41·partial47·todo3·skip14·제외1) 경계56파일·28곳/15파일이다. Electron 도구는 base 신선도를 검사하지 않으므로 새 CPP 변경은 따로 감사한다(2026-12-19 감사에서 `UberEditor.inc` 행 base → EL-8-07, 커밋이 아닌 base 4행·실제 구현과 어긋난 todo 1행 → EL-9-69).
 - <a id="el-cp1472"></a>**CP1472 시작 화면·Edit 장부 경로 이동 — 소비 완료:** 웹 세 행 ①(E2523), Electron 장부 이동 E2510·행 판정 E2758(EL-8-05). [웹 판정](docs/webpj-cp1472-startup-audit-2523-20261216.md) · [Electron 검증](docs/elecpj-editor-relocation-2510-20261216.md) · [CP1472](docs/exe/cpp-startup-editor-fixes-1472-20261216.md)
 - **지난 판정(소비 완료):** CP1467·1468·1470·1471 웹②·EL②(E2301·E2303·E2331·E2332), CP1460·1461 에너지(E1876·E1878)·CP1462 MOD SP(E1880), CP1456 메타 객체 기본 이름(E2011), CP1447(E1731)·CP1448(E1774). 행별 base·근거 원문은 [E2805 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261219-through-wb04-e2805) 3.6절. [CP1467](docs/elecpj-current-carrier-sender-2301-20261215.md) · [CP1470](docs/elecpj-motion-current-authority-2331-20261215.md) · [CP1447](docs/webpj-cpp1447-audit-1731-20261205.md)

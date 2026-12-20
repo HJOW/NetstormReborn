@@ -179,6 +179,7 @@ public:
     void RefreshForm(SquidProcess& process);
     // 0041bf10 ↔ CD 0048f7b0: 권한 조건이 맞으면 form을 공통 destroy로 지운다. 프로세스는 form의 preDestroy에서 소멸한다.
     void Kill(SquidProcess& process,std::uint32_t flags);
+    void DiscardUnattached(SquidProcess& process); // Form 생성 전 실패한 이 Host의 Kernel 소유 객체만 반납한다.
     // 그 번호의 Kernel 슬롯에 지금도 이 프로세스가 등록돼 있는지 본다. 주소만 비교하고 객체를 읽지 않으므로
     // Kill이 프로세스를 없앴는지 확인할 때 쓸 수 있다. 번호와 주소는 Kill 전에 읽어 둔 값을 넘긴다.
     // 이력: 2026-10-11 추가 — 건설 프로세스의 둘째 Kill 판단을 위해.

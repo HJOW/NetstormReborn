@@ -1,6 +1,6 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
-**제품1512 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1514 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
+**제품1514 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1515 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **중단된1514의 생성 실패 정리와 주 검사 중단2건을 마감했다. 전체5,484사례는 끝까지 실행됐고 77사례·237체크 실패가 남는다([CP-REG](#cp-reg)). 유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
 
 현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1481 보관본](LEFT_JOBS.old.md#archive-20261220-through-1481)에, 그 앞 정리의 원문과 보관본 목록은 [7절](#refs)에 있다. 단위별 구현·검증은 각 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
 
@@ -21,6 +21,7 @@
 | 1473~1478 | 최종 승리 → 성공 안내 확인 → 전체 화면 엔딩 → 메인 메뉴([0.15](#final-campaign-ending)) | [1478](docs/exe/cpp-final-ending-1478-20261218.md) |
 | 1479~1480 | 멀티플레이어 선택 화면 Cancel의 메인 메뉴 복귀([0.16](#multiplayer-cancel-return)) | [1480](docs/exe/cpp-multiplayer-cancel-1480-20261218.md) |
 | 1481 | 전체 회귀 실행·실패 기록(수정 없음) → CP-REG-1~6으로 등록 | [1481](docs/testing/cpp-regression-20261218.md) |
+| 1514 | 건설 표시의 Form 생성 전 실패 반납·검사 TYPE 교정, 연결 정리 검사의 가짜 토큰 복원. 집중20/20·주 검사5,484 전체 완료(77사례·237체크 실패) | [1514](docs/testing/cpp-construction-cleanup-1514-20261221.md) |
 
 <a id="next-cp"></a>
 
@@ -34,14 +35,14 @@
 
 1. **멀티 버그 선행 판정 [CP-MPBUG-1~5](#mp-bugs).** elecpj EL-10-02~07의 착수 조건이다. 완료 기준: 항목마다 재현/미재현 판정 기록, 재현되면 수정·집중 검사.
 2. **메타 정보창 좌우 태그 교정 [CP-NSINFO-1](#cp-nsinfo).** 원인 줄까지 확인된 작은 수정이며 1번과 같은 두 창 환경에서 함께 확인할 수 있다.
-3. **2026-12-18 전체 회귀 실패 판정 [CP-REG-1~6](#cp-reg).** 제품 결함인지 검사 장치/옛 기대값인지부터 가린다.
+3. **전체 회귀 실패 판정 [CP-REG-2·3·7](#cp-reg).** 2026-12-18 집중 실패와1514 주 검사에서 추가 확인한31사례를 제품 결함인지 검사 장치/옛 기대값인지부터 가린다. 주 검사 비정상 종료(CP-REG-1)는1514 완료했다.
 4. **스커미시 시작 섬 후보 2건 [CP-SKM-1](#cp-skm).** 1504 완료.
 5. **공통 번역 자료 [CP-LANG-6~8](#cp-lang-6).** 독일어 오역 2건, 한국어 LAN 문구 누락, 우클릭 메뉴 한 행의 번역 누락이다. 네 판본 공통 자료라 한 번 고치면 함께 반영된다.
 6. **새 배포 ZIP [CP-ZIP-1](#cp-zip).** 제품1500 ZIP 검증 완료(1502) 뒤 1503에서 제품이 수정되어 다시 생성한다.
 
 | 구분 | 현재 기준 / 다음 행동 |
 | --- | --- |
-| 제품·배포 | **제품1512 일부/11.01**(난이도·한일 일반 굵기·유닛 비용 플레이어 검증·메타 번개 수정 완료, 메타 태그 교정 후 추가 확인 필요)([0.5](#baseline-values) 해시). 싱글플레이 31미션·데모3·Edit/시나리오 편집·스커미시·LAN(Outpost 포함)·6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩·길게 눌러 오른쪽 클릭·최종 엔딩을 포함한다. 최신 ZIP1502는 제품1500(2,137항목)으로 후속 제품 수정 전이다. |
+| 제품·배포 | **제품1514 일부/11.01**(난이도·한일 일반 굵기·유닛 비용 플레이어 검증·메타 번개·건설 표시 생성 실패 정리 완료, 메타 태그 교정 후 추가 확인 필요)([0.5](#baseline-values) 해시). 싱글플레이 31미션·데모3·Edit/시나리오 편집·스커미시·LAN(Outpost 포함)·6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩·길게 눌러 오른쪽 클릭·최종 엔딩을 포함한다. 최신 ZIP1502는 제품1500(2,137항목)으로 후속 제품 수정 전이다. |
 | LAN | 상대 봇·재접속·서버 인수·추가 건설·기존 ID 복구1364~1380을 마쳤다. **D9: 원본대로 전투 중 새 ID 참가를 추가하지 않는다.** elecpj·dotnetpj의 LAN은 이 구현을 분석 기준으로 삼고, dotnetpj 배포판은 cpppj Release의 `R.exe`(11.01)를 동봉한다. [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
 | 관문·회귀 | 최신 M8 관문1327·일본어 최종 관문1362는 당시 범위의 완료 기록이다. 그 뒤 첫 전체 회귀1481에서 실패가 남았다([CP-REG](#cp-reg)). [3절](#final-gate)·[검사 기준선](#baselines) |
 | WB | 고정 기준선1,160행·대상1,007단위(port275/session732)·partial/todo0·오류0. 미션31·데모·스커미시·6개 언어·진행 저장·최종 엔딩이 브라우저에서 동작한다. 2026-12-20 사용자 요청으로 시작 순서를 로딩(게임 제목 없음) → 시작 그림 세 장 → 클릭하여 시작 → 메뉴로 바꿨다(E2812·E2815, 웹·Electron 공통). CP1479까지 판정을 마쳤다. 정기 전체는 Node26 E2816·Node22 E2814 각7,422/7,422 통과. **남음:** 시작 섬 후보2건(WB-SKM-01)·독일어 오역(WB-L13-04)·DN 모딩 대조(DN 착수 뒤)·사용자 확인. [WB 인계](LEFT_JOBS.webpj.md#next)·[3.6](LEFT_JOBS.webpj.md#cpp-delta) |
@@ -156,6 +157,7 @@
 | **이전 완결 제품1479·다음 배포** | Release `Netstorm.exe` SHA256 `772907fac5b8c6305863f253a2c2f00c50cb17ff4837217ad638e2f8d5cb1a2a`, `R.exe` SHA256 `d0522e8e4b1e4ab539bb0bcecfb123e4f82a1a3ba287ee698e05df95a09ef482`(2026-12-18 09:56 빌드, 2026-12-20 작업 트리 실측). 최종 엔딩·멀티 취소 복귀를 포함하며 집중226/226·엔딩 실제6화면/재시작6·취소 영/한 실제 왕복 종료0. 제품1500을 포함한 새 ZIP은 1502에서 생성했다([CP-ZIP-1](#cp-zip)). [1478](docs/exe/cpp-final-ending-1478-20261218.md)·[1480](docs/exe/cpp-multiplayer-cancel-1480-20261218.md) |
 | **제품1504 일부** | Release `Netstorm.exe` SHA256 `88e9552e28af8d1290222d36bf6fe5c20e81623a4fba00c9729ff58170df423f`, `R.exe` SHA256 `ddf0d4156865118f9bc72593ab40f0d56c9179b9e4b7922f30e3908b9654cf32`. 두 지면 밖 사제 시작 후보 제외·실제 스커미시 이동 확인. [1504](docs/exe/cpp-skirmish-island-1504-20261221.md) |
 | **제품1512 일부** | Release `Netstorm.exe` SHA256 `976ab68306a17d971dacc8417c4a953ead9eaecdb15b6efa49512582420dc728`, `R.exe` SHA256 `5fa497179372d725f1d00b7d73c35be8bca2bb8c6f2b9e535f8ce230aaee2ea6`. 메타 번개 조회·실제 효과 및 종료 확인. [1512](docs/exe/cpp-meta-thunder-1512-20261221.md) |
+| **제품1514 일부** | Release `Netstorm.exe` SHA256 `1eb4aa2c9179287a5f7d49d478e9c81bb86d039af32f819c45c89d633774c0dd`, `R.exe` SHA256 `329ccc0048a2cae0590f0b110b27c47eb0cf7aab7992b939041732132ec56e60`. 건설 표시의 Form 생성 전 실패를 같은 Host/Kernel에서 반납한다. 집중20/20·주 검사5,484 전체 완료(77사례·237체크 실패), 실제 게임 실행은 추가하지 않았다. [1514](docs/testing/cpp-construction-cleanup-1514-20261221.md) |
 | **제품1503 일부** | Release `Netstorm.exe` SHA256 `69a4dd7f8f4c71a5f4248f86df84f6a2371d1415ccb37f6fbedbd543cd1c73f0`, `R.exe` SHA256 `4ff907cf8ec23ea00b7538f9d727983d28b48d9de417e7ea1f36115404f2a1f4`. 스커미시 `sh3_n_2` Terr4 제외·사제 이동 확인, `tnron51` 판정 남음. [1503](docs/exe/cpp-skirmish-island-1503-20261221.md) |
 | **제품1500 일부** | Release `Netstorm.exe` SHA256 `66df7b304035206550f0e5533c1fcb6950508ba6edf4f9e0d831b7e8056ba82b`, `R.exe` SHA256 `29d90833a65f1911680dc40a1f92475aa4dd2019a7063c66e6bb05228a348c8c`. 메타 정보창 좌우 태그 대응 교정, 창 없는 메뉴179개·일반 LAN 두 참가자 통과. 메타 장면 클릭과 재부착은 미검증. [1500](docs/exe/cpp-nsinfo-tags-1500-20261221.md) |
 | **제품1496 일부** | Release `Netstorm.exe` SHA256 `0df22b7cd7a496f2895b7ba89dc64786d8d82d4b1f5abfa41e56113e46709ecc`, `R.exe` SHA256 `9201643ba0a4783ba18a93a9e96a5e2c75135bfacb3380a2400c8973e508bf77`. 두 유닛 단가와 플레이어 경계·표시를 검증했고 AI 관련 별도 조사만 문서로 남겼다. [1496](docs/exe/cpp-production-costs-1496-20261221.md) |
@@ -428,12 +430,13 @@
 
 **2026-12-18 전체 회귀 실패(CP-REG, 1481에서 기록·2026-12-20 정리에서 작업으로 등록).** 제품1479(CP1480과 같은 EXE)에서 Release 빌드·모드 실제 창14/14·구름2/2·QuickJS6/6은 통과했고 아래가 실패했다. 사례 이름·수치는 [결과 JSON](docs/testing/cpp-regression-20261218-results.json), 원시 로그는 [증거 압축파일](docs/testing/cpp-regression-20261218-evidence.zip)과 `extracted/cpp-regression-20261218`(Git 제외)에 있다. 공통 규칙: 변경 전 제품에서도 같은 실패였는지([4.2 기준선](#baselines)) 먼저 대조하고, 제품 결함이면 고치고 검사 쪽 문제면 근거를 적어 기대값을 교정한다. 단언을 약화해 통과시키지 않는다.
 
-- [ ] **CP-REG-1 주 CTest 비정상 종료.** 1513의 선택 `--trace`로 `ConstructionVisualSystem_AttachRunDrawKillAndReuse` 시작 직후 `0xc0000409`를 확인했고 단독 필터도 같은 코드로 종료했다. 정확한 결함 위치와 원인은 미판정이다([근거](docs/testing/cpp-regression-trace-1513-20261221.md)). 수정 후 전체가 끝까지 돌아 실패 수가 확정되어야 완료한다.
+- [x] **CP-REG-1 주 CTest 비정상 종료(1514).** 건설 표시의 검사 TYPE 표를 교정하고 제품의 Form 생성 전 예외 정리를 같은 Host/Kernel 반납으로 수정했다. 첫 재실행의 후반 종료는 `ConnectionCleanup_ClientLongTablesPreserveAddressAndCurrentValues`가 남긴 가짜 토큰이 원인이어서 검사 입력을 정상/예외 모두 복원했다. 집중20/20, 후반1,626사례 추가 종료 없음, 기본 CTest 전체5,484사례가312.52초에 정상적으로 끝나 5,407통과·77실패사례·237실패체크를 확정했다(CTest exit8, 전체 통과 아님). 보호2,817파일·실제 사용자 저장 폴더 불변. [원인·검증·남은 목록](docs/testing/cpp-construction-cleanup-1514-20261221.md)·[결과 JSON](docs/testing/cpp-construction-cleanup-1514-20261221-results.json)
 - [ ] **CP-REG-2 월드 생성·Guide 묶음27사례.** `netstorm_world_generation_tests`(331건)와 `netstorm_guide_release_tests`(317건)가 같은27사례(전투·건설·AI 운반체·Guide/공유 수명)에서 실패 체크157개로 같다. 1460~1467 때의 기존 실패(AiCarrierActions, 광범위 Session CHECK20개)와 겹치는지 먼저 가린다. 완료 기준: 27사례마다 제품 결함/옛 기대값/검사 장치로 분류하고, 제품 결함은 수정한다.
 - [ ] **CP-REG-3 Pop·사제·건설19사례.** `netstorm_pop_context_tests`(1,180건)의 사제 월드 결선9·건설 데이터3·다이스/룬2·기타5. `netstorm_construction_owner_tests`의 2사례(`ClientBalloon_…`, `rawRunePostPop_…`)도 여기서 함께 본다. 완료 기준: CP-REG-2와 같다.
 - [x] **CP-REG-4 작은 실패 셋(1501).** 검사에서 실제 채팅 Source를 공개하고 이미 구현된 메시지 종류의 오래된 미지원 입력을 교체했다. MOD 공통 원문은 Windows 체크아웃에서도 LF가 유지되도록 고정했다. 단언을 유지한 세 대상이 각각 69/69·75/75·13/13 통과했다. [판정](docs/testing/cpp-regression-small-1501-20261221.md)
 - [x] **CP-REG-5 편집 창 검사(1505).** 실패 원인은 `fortSpec`이 가리키는 사본 `d/title950/TEST01.fort` 미준비였다. 도구의 `--prepare-fixture`로 격리 사본을 만들고 실제 편집·Test Battle·복귀·종료0을 확인했다. 긴 목록 스크롤 전체 검증은 이 시험 범위가 아니다. [근거](docs/testing/cpp-editor-regression-1505-20261221.md)
 - [x] **CP-REG-6 ZIP 검증 도구의 미대응516개(1502).** 원천 경로와 세 생성 문서의 변환 검증을 연결했다. 최신 ZIP 2,137항목 전수 대조가 통과했고 수정 파일·생성 문서의 변조도 검출했다. [근거](docs/exe/cpp-package-1502-20261221.md)
+- [ ] **CP-REG-7 주 검사에서 추가 확인된31실패사례(1514).** 전체77실패 중 기존 CP-REG-2/3 대응46사례를 제외한 목록이다. `CampaignKernelFrames_*`15개·메뉴/패킷/화면/Session 수명 등16개가 포함된다. 완료 기준: [결과 JSON](docs/testing/cpp-construction-cleanup-1514-20261221-results.json)의 `remainingFailureGroups.CP-REG-7` 전31사례를 제품 결함/옛 기대값/검사 장치로 분류하고, 제품 결함은 수정·집중 검사하며 나머지는 근거를 기록한다. 전체 통과로 표시하거나 기존 단언을 약화하지 않는다.
 
 <a id="cp-zip"></a>
 
@@ -524,7 +527,8 @@ ZIP: `extracted/cpp-m8-1327/NetstormReborn-11.01-cpppj.zip`(205,883,413바이트
 | file_directory(1318) | **전체18/18 통과**(실제 존재조회37칸 소비 반영). [근거](docs/exe/cpp-startup-name-test-1318-20261117.md). |
 | menu_session·main_popup·file(1324·1331) | 최초 menu4·file5 실패 → 교정 후 최신 menu194/194·popup79/79·file390 중389(NB08 1실패 → 교정 후 통과, 1327). 과거 전체 실패수와 구별한다. 1331 메뉴 확장256 중254통과·포획 안내2예외 → 검사 장치 교정 후 관련3/3 통과(전체 재실행 아님). [1331](docs/exe/cpp-carrier-notice-tests-1331-20261123.md). |
 | 실제 미션 하네스 | 옛 AGENTS 해시 때문에 passed:false 기록이 있다. 실행/종료 결과와 보호 해시를 따로 확인한다. |
-| 전체 회귀(1481) | 2026-12-18 제품1479: 주 CTest `0xc0000409` 중단, 집중131개 중124개 통과·7개 실패, GUI12/13, ZIP 원천 대조 미대응516. 이 결과가 최신 전체 실행이며 실패는 [CP-REG-1~6](#cp-reg)에서 판정한다. [1481](docs/testing/cpp-regression-20261218.md) |
+| 전체 회귀(1481) | 2026-12-18 제품1479: 주 CTest `0xc0000409` 중단, 집중131개 중124개 통과·7개 실패, GUI12/13, ZIP 원천 대조 미대응516. 집중131개·GUI 묶음의 최근 전체 실행이며, 주 검사 최신 결과는 아래1514다. 실패는 [CP-REG](#cp-reg)에서 판정한다. [1481](docs/testing/cpp-regression-20261218.md) |
+| 주 CTest 전체(1514) | 2026-12-21 제품1514: 중단 없이5,484사례 완료, 5,407통과·77실패사례·237실패체크(312.52초, CTest exit8). 1513에서 중단 전 완료했던1,950사례의 판정은 동일하다. 잔여는 CP-REG-2/3의46사례와 CP-REG-7의31사례다. [1514](docs/testing/cpp-construction-cleanup-1514-20261221.md) |
 
 변경 전과 같은 실패인지 실제 기준선으로 비교한다. 과거 세부 로그·수치는 보관본4.2에 있다.
 

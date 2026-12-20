@@ -80,7 +80,10 @@ ConstructionVisualProcess* ConstructionVisualSystem::Add(Sid parent,bool instant
         process->ready_=true;rendering_->Ready(token);creating_=false;return process;
     } catch (...) {
         if (pending_) pending_.reset();
-        else if (const auto found=processes_.find(token);found!=processes_.end()) host_.Kill(*found->second,kClientKill);
+        else if (const auto found=processes_.find(token);found!=processes_.end()) {
+            if (found->second->Form().value) host_.Kill(*found->second,kClientKill);
+            else host_.DiscardUnattached(*found->second); // Kernel 등록 뒤 Form 생성 전 예외는 Form 삭제를 호출하지 않는다.
+        }
         creating_=false;throw;
     }
 }

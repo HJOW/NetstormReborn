@@ -542,6 +542,8 @@ DN-LANG-1 자료 대응은 완료다. 공통 자료 `assets/lang/`를 그대로 
 
 ## 4. cpppj 동기화와 이식 목록
 
+- [ ] **DN-CP1514-1 건설 표시의 Form 생성 전 실패 정리.** `ConstructionVisualSystem.Add`의 catch도 `Form()==0`인 Kernel 소유 객체에 `Host.Kill`을 호출한다. cpppj1514의 같은 Host/Kernel 소유권 확인·미부착 객체 반납을 대조한다. 완료 기준: 실제 공장의 Form 생성 전 예외가 원래 내용으로 반환되고 Kernel·표시 슬롯·부모 종속 체인이 정리되며, 같은 시스템에서 다음 정상 생성이 성공하는 집중 검사 통과. [원인·CPP 검증](docs/testing/cpp-construction-cleanup-1514-20261221.md)
+
 - **현행 기준.** CPP 제품 1479/11.01·최신 ZIP1431. DN 이식 기준1323/오라클1322를 임의로 올리지 않는다. 커밋된 CPP 소스와 해당 fixture/검사를 실제 소비자 단위로 대조한 뒤에만 PORT_MAP base를 올린다. 새 base는 대조한 CPP 파일의 마지막 변경 커밋(40자)이다.
 - **재집계(2026-12-20, 제품 2.353).** PORT_MAP 3,301줄(주석16)/자료 3,285행(port 2,242·L1 668·session 375, 지난 정리보다 +125행·base 갱신 23행·제거 0)·고유 base 871개 모두 commit, fixture 665개. 인벤토리(`python -X utf8 tools/port_inventory.py`)는 CPP 1,276단위/175,668줄 중 DN 대응 1,055단위/157,408줄, 미대응 221단위/18,260줄이다(미대응의 큰 몫은 루트 서버 56단위·모딩·MCP·진단 도구). 대응 행이 있으면 파일 전체를 대응으로 세므로 완료 수가 아니다.
 - **CPP 변경 재대조 대기.** 고유 base별 일괄 diff에서 **630행/CPP 164파일**에 차이가 남는다(2026-12-17은 605행/168파일). 이번에 는 것은 주로 CP1476~1478 최종 엔딩이 바꾼 `UberGump.cpp`(21→39행)이며 그 기능 자체는 2.284에서 옮겼다. 큰 파일은 `RawCampaignSession.cpp` 167행·`ClientMain.cpp` 68행·`UberGump.cpp` 39행·`ClientMain.h` 26행·`RawCampaignSession.h` 25행·`RawMenuControls.cpp` 21행·`ClientCampaignTransport.cpp` 20행이다. 등록과 기능 반영 완료는 다른 판정이다. 해당 소비자를 옮길 때 대조하고 base를 올린다.

@@ -306,6 +306,13 @@ void SquidProcessHost::Kill(SquidProcess& process,std::uint32_t flags) {
     if (defaultDestroy_) { const auto asset=Asset();if (!asset.emit) throw std::logic_error("NativeProcess Kill의현재가상삭제분배미연결");asset.emit({SquidDestroyEffect::DestroyDependent,form,{},flags});return; } //실제현재Form/자산VT를공유분배기가선택하며Bridge재정의를공통몸체로우회하지않는다.
     Destroy().Destroy(form,flags,Hooks());
 }
+// Form이 아직 없는 실패 객체만 같은 Kernel에서 삭제하며 다른 부분 부착 상태는 건드리지 않는다.
+void SquidProcessHost::DiscardUnattached(SquidProcess& process) {
+    RuntimeCall call(currentRuntime_ ? currentRuntime_() : nullptr); // 가상 소멸자가 끝날 때까지 현재 World 소유권을 유지한다.
+    if (process.host_!=this || process.form_.value || kernel_.Get(process.pid_)!=&process)
+        throw std::logic_error("미부착 프로세스의 실제 Host/Kernel 소유권 불일치");
+    kernel_.Remove(process.pid_);
+}
 // 슬롯의 현재 주소와 비교만 한다. 이미 해제된 프로세스의 주소를 넘겨도 객체를 읽지 않는다.
 bool SquidProcessHost::IsRegistered(ProcessId pid,const SquidProcess* process) const { return process && kernel_.Get(pid)==process; }
 // 정렬되지 않은 form의 현재 Kernel 번호를 읽는다. 다른 종류의 BaseProcess는 null로 거부한다.
