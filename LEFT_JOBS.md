@@ -1,6 +1,6 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
-**제품1504 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1505 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
+**제품1504 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1506 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
 
 현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1481 보관본](LEFT_JOBS.old.md#archive-20261220-through-1481)에, 그 앞 정리의 원문과 보관본 목록은 [7절](#refs)에 있다. 단위별 구현·검증은 각 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
 
@@ -430,7 +430,7 @@
 - [ ] **CP-REG-2 월드 생성·Guide 묶음27사례.** `netstorm_world_generation_tests`(331건)와 `netstorm_guide_release_tests`(317건)가 같은27사례(전투·건설·AI 운반체·Guide/공유 수명)에서 실패 체크157개로 같다. 1460~1467 때의 기존 실패(AiCarrierActions, 광범위 Session CHECK20개)와 겹치는지 먼저 가린다. 완료 기준: 27사례마다 제품 결함/옛 기대값/검사 장치로 분류하고, 제품 결함은 수정한다.
 - [ ] **CP-REG-3 Pop·사제·건설19사례.** `netstorm_pop_context_tests`(1,180건)의 사제 월드 결선9·건설 데이터3·다이스/룬2·기타5. `netstorm_construction_owner_tests`의 2사례(`ClientBalloon_…`, `rawRunePostPop_…`)도 여기서 함께 본다. 완료 기준: CP-REG-2와 같다.
 - [x] **CP-REG-4 작은 실패 셋(1501).** 검사에서 실제 채팅 Source를 공개하고 이미 구현된 메시지 종류의 오래된 미지원 입력을 교체했다. MOD 공통 원문은 Windows 체크아웃에서도 LF가 유지되도록 고정했다. 단언을 유지한 세 대상이 각각 69/69·75/75·13/13 통과했다. [판정](docs/testing/cpp-regression-small-1501-20261221.md)
-- [ ] **CP-REG-5 편집 창 검사.** `tools/mcp_cpp_editor_title_smoke.py`가 맵 목록(`LoadEditable`)에서 `TEST01` 항목을 찾지 못했다(800×600). 완료 기준: 목록 스크롤·자료 사본 구성 중 원인을 밝히고 검사가 통과한다.
+- [x] **CP-REG-5 편집 창 검사(1505).** 실패 원인은 `fortSpec`이 가리키는 사본 `d/title950/TEST01.fort` 미준비였다. 도구의 `--prepare-fixture`로 격리 사본을 만들고 실제 편집·Test Battle·복귀·종료0을 확인했다. 긴 목록 스크롤 전체 검증은 이 시험 범위가 아니다. [근거](docs/testing/cpp-editor-regression-1505-20261221.md)
 - [x] **CP-REG-6 ZIP 검증 도구의 미대응516개(1502).** 원천 경로와 세 생성 문서의 변환 검증을 연결했다. 최신 ZIP 2,137항목 전수 대조가 통과했고 수정 파일·생성 문서의 변조도 검출했다. [근거](docs/exe/cpp-package-1502-20261221.md)
 
 <a id="cp-zip"></a>

@@ -8,6 +8,7 @@ from ctypes import wintypes
 import hashlib
 import json
 import os
+import shutil
 from pathlib import Path
 import threading
 
@@ -46,14 +47,32 @@ def main():
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--game', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--prepare-fixture', action='store_true', help='게임 자료를 출력 폴더에 복사하고 TEST01 편집 검사 자료를 준비한다')
     args = parser.parse_args()
     game, output = args.game.resolve(), args.output.resolve()
     root = Path(__file__).resolve().parents[1]
     for name in ('originals', 'originalCD'):  # 실제 편집 저장을 보호 원본에 보내지 않는다.
         protected = (root / name).resolve()
         assert all(path != protected and protected not in path.parents for path in (game, output))
+    if output == game or game in output.parents:
+        raise ValueError('출력 폴더는 게임 자료 폴더 밖이어야 합니다')
     output.mkdir(parents=True, exist_ok=False)
     (output / 'tool-at-launch.py').write_bytes(Path(__file__).read_bytes())
+    if args.prepare_fixture:
+        original_game = game  # 지정한 원천을 수정하지 않고 검사 전용 사본을 만든다.
+        game = output / 'game'
+        shutil.copytree(original_game, game)
+        source_fort = game / 'd' / 'TEST01.fort'
+        target_fort = game / 'd' / 'title950' / 'TEST01.fort'
+        if not source_fort.is_file():
+            raise FileNotFoundError('검사 원천 d/TEST01.fort가 없습니다: ' + str(source_fort))
+        target_fort.parent.mkdir(parents=True, exist_ok=True)
+        if target_fort.exists() and target_fort.read_bytes() != source_fort.read_bytes():
+            raise ValueError('검사 사본에 다른 title950/TEST01.fort가 있어 덮어쓰지 않습니다')
+        if not target_fort.exists():
+            shutil.copy2(source_fort, target_fort)
+    if not (game / 'd' / 'title950' / 'TEST01.fort').is_file():
+        raise FileNotFoundError('d/title950/TEST01.fort가 필요합니다. --prepare-fixture로 격리 사본을 만들 수 있습니다')
     before = file_manifest(game)
     command = [str(args.exe.resolve()), '--run', str(game), '--mcp', '--window', '--no-audio', '--set',
                'intro=1;tellTips=0;autoDemo=0;currentLanguage=english;mayEditMissions=1;fortSpec=d/title950/{local.1}.fort;SOLOSpec=d/title950/{local.1}.fort;blankWindowName=MAIN;EditorWindowName=EDITOR:{local.1};missionWindowName=MISSION:{local.1};testBattleWindowName=TEST:{local.1};demoWindowName=DEMO:{local.1}']
