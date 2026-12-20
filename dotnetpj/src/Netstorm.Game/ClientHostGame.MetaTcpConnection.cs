@@ -80,7 +80,8 @@ public sealed partial class ClientHostGame
         {
             Progress = () => ShowNativeMetaSearchProgress("Becoming local %s server.", true),
             CloseDiscovery = () => { source.Udp.Close(); _connections.Registry.DisconnectNative(13, _surfaceGlobals.Storage.AssertDisplay); },
-            Executable = () => { string name = ""; startup.Configuration.ReadString("rootServerExe", ref name); return name; },
+            // 설정이 비면 배포판이 실행 파일 옆에 두는 R.exe 를 쓴다. 원본 자료에는 이 설정이 없어 서버를 열 수 없었다. (2026-12-20 2.350)
+            Executable = () => { string name = ""; startup.Configuration.ReadString("rootServerExe", ref name); return name.Length == 0 ? "R.exe" : name; },
             Format = (prefix, name) => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, prefix, name)),
             Exists = path => WindowsLocalServerProcess.IsRebuilt(path) ? 1u : 0u,
             Launch = (path, arguments, wait) => { _ = WindowsLocalServerProcess.Start(path, arguments, wait, startup.Files.BaseDirectory); },

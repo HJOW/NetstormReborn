@@ -56,6 +56,13 @@ param(
     # 켜면 .NET 런타임을 포함해 게시한다. 기본은 프레임워크 종속이다. (2026-10-23 런타임 설치가 어려운 환경용으로 추가)
     [switch] $SelfContained,
 
+    # 함께 넣을 재빌드 로컬 서버(11.01 R.exe)다. 생략하면 cpppj 의 Release 빌드 산출물을 쓴다.
+    # (2026-12-20 2.350 배포판만으로 로컬 멀티플레이 서버를 열 수 있게 하려고 추가)
+    [string] $ServerExe,
+
+    # 켜면 서버 없이 묶는다. 멀티플레이 서버는 열 수 없다. (2026-12-20 2.350 cpppj 를 빌드하지 않은 PC 용)
+    [switch] $WithoutServer,
+
     # 켜면 게시와 압축 없이 계획만 출력한다. (2026-10-23 실행 전 점검용으로 추가)
     [switch] $DryRun
 )
@@ -394,6 +401,28 @@ function Get-GitSummary {
     }
 }
 
+# 배포판에 넣을 로컬 서버와 런타임 DLL 목록을 돌려준다. 서버는 버전 리소스가 11.01 R.exe 인 재빌드 산출물만 받는다.
+# 원본 게임의 R.exe 는 넣지 않는다. 서버를 실행하지 않고 파일 정보만 읽는다. (2026-12-20 2.350 신규)
+function Get-ServerItems {
+    param([string] $Source)
+    if (-not $Source) { $Source = Join-Path $RepoRoot 'cpppj\build\bin\Release\R.exe' }
+    if (-not (Test-Path -LiteralPath $Source -PathType Leaf)) {
+        throw ('로컬 서버 R.exe 가 없습니다: ' + $Source + '  cpppj 를 Release 로 빌드하거나 -ServerExe 로 지정하세요. 서버 없이 묶으려면 -WithoutServer 를 씁니다.')
+    }
+    $info = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($Source)
+    if ($info.FileMajorPart -ne 11 -or $info.FileMinorPart -ne 1 -or $info.OriginalFilename -ine 'R.exe') {
+        throw ('재빌드 11.01 R.exe 가 아닙니다: ' + $Source)
+    }
+    $result = @([pscustomobject]@{ Name = 'R.exe'; Source = $Source })
+    # R.exe 가 가져오는 Visual C++ 런타임이다. 받는 PC 에 재배포 패키지가 없어도 실행되게 함께 둔다.
+    foreach ($dll in @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
+        $path = Join-Path (Join-Path $env:SystemRoot 'System32') $dll
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw ('서버에 필요한 런타임이 없습니다: ' + $path) }
+        $result += [pscustomobject]@{ Name = $dll; Source = $path }
+    }
+    return $result
+}
+
 # 압축파일 최상위에 넣는 안내문(README.txt) 본문을 돌려준다. 한국어와 영어를 함께 적는다.
 # EmbedRuntime 에 따라 .NET 런타임 설치 안내가 달라진다. (2026-10-23 신규)
 function New-ReadmeText {
@@ -432,6 +461,7 @@ function New-ReadmeText {
         '',
         '[폴더 구성]',
         '  Netstorm.exe     게임 실행 파일',
+        '  R.exe            로컬 네트워크 멀티플레이 서버(재빌드 11.01). Multiplayer 의 Connect! 가 서버를 찾지 못하면 실행합니다',
         '  *.dll, *.json         게임 라이브러리와 실행 설정',
         '  SDL2.dll, openal.dll  MonoGame 이 쓰는 창/소리 라이브러리',
         '  game-data\            게임 데이터 (원본 Netstorm 10.78에서 옮긴 그래픽, 지도, 미션, 소리)',
@@ -444,14 +474,17 @@ function New-ReadmeText {
         '',
         '[알림]',
         '- 개발 중인 클론이라 원본과 다른 동작이 남아 있을 수 있습니다. 튜토리얼·캠페인·스커미시·편집은 실행되지만',
-        '  모든 미션을 끝까지 확인한 것은 아닙니다. 멀티플레이는 포함되지 않습니다.',
+        '  모든 미션을 끝까지 확인한 것은 아닙니다.',
+        '- 로컬 TCP/IP 멀티플레이는 접속, 전투 방, 전투 시작과 건설까지 확인했습니다. 승패·재접속·별도 PC 통신은 확인 전입니다.',
+        '  처음 서버를 열 때 Windows 방화벽 확인 창이 뜨면 개인 네트워크를 허용합니다.',
         '',
         '[How to run]',
         '1. Extract the archive and run Netstorm.exe.',
         '2. Options: --set "currentLanguage=english", --window, --fullscreen, --width 1280 --height 960.',
         $runtimeEn,
         '4. Settings, saves, custom maps and logs go to %USERPROFILE%\Saved Games\Netstorm\ (nothing is written to the install folder).',
-        '5. Requires Windows 10/11 x64. Tutorials, campaigns, skirmish and the editor run, but not every mission has been played to the end. Multiplayer is not included.')
+        '5. Requires Windows 10/11 x64. Tutorials, campaigns, skirmish and the editor run, but not every mission has been played to the end.',
+        '6. Local TCP/IP multiplayer (server R.exe) works through joining, battle start and construction; victory, reconnection and play across two PCs are not verified yet.')
     return (($lines -join "`r`n") + "`r`n")
 }
 
@@ -639,6 +672,13 @@ try {
     }
     if (-not $fontLicenseFound) {
         Write-Warning 'fonts 폴더에 갈무리11 라이선스 전문이 없어 고지문만 넣습니다.'
+    }
+
+    # 재빌드 로컬 서버와 그 Visual C++ 런타임을 실행 파일 옆에 둔다. 게임은 이 위치의 R.exe 로 서버를 연다.
+    if (-not $WithoutServer) {
+        foreach ($serverItem in (Get-ServerItems -Source $ServerExe)) {
+            Add-FileItem -Items $items -Entry ($PackageRootName + '/' + $serverItem.Name) -Source $serverItem.Source
+        }
     }
 
     Add-TextItem -Items $items -Entry ($PackageRootName + '/README.txt') -Text (New-ReadmeText -EmbedRuntime ([bool]$SelfContained))
