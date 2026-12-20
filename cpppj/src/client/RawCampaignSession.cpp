@@ -4884,6 +4884,13 @@ std::uint32_t RawCampaignSession::CreateAi(std::uint32_t owner,std::span<const s
     if (!impl_->loaded || owner<1 || owner>=9) throw std::logic_error("실제 Session 설치 후 owner1..8 AI 생성만 허용");
     return impl_->aiCreate->Create(owner,settings);
 }
+// 생성 전 설정의 동맹 목록과 현재 로컬 동맹을 함께 검사해 적 미션 AI의 난이도를 조회한다.
+std::uint32_t RawCampaignSession::EnemyMissionAiDifficulty(std::uint32_t owner,std::span<const std::uint8_t> settings) const {
+    const auto& s=*impl_;const auto local=s.playerState.battleOwner;
+    if (!s.loaded || !s.services.ai.difficulty || s.services.missionOutcome.demo()!=0 || s.globals.editor!=0 || owner<1 || owner>=9 || local<1 || local>=9) return 0;
+    if (!o::IsAiEnemyOfLocal(owner,local,Read(s.players,local*0xb4+0x54),settings)) return 0;
+    return s.services.ai.difficulty(owner,true);
+}
 // 일반 MakeAi는 기본600BYTE 설정만 준비하며 미션 시작의 공통/owner 키 override를 읽지 않는다.
 void RawCampaignSession::MakeAi(std::uint32_t owner) {
     auto& s=*impl_;std::array<std::uint8_t,RawMissionAiSettings::kSize> settings; // 원문 미작성 stack는 실제 할당입력으로 명시 채운 뒤 부분 초기화한다.

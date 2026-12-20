@@ -58,6 +58,20 @@ TEST_CASE(AiDifficulty_NormalKeepsEveryByte) {
     CHECK(ApplyAiDifficulty(settings, AiDifficulty::Normal) == settings);
 }
 
+// 적 시작 자금은 높은 두 난이도에서만 가산하고 signed DWORD 상한을 넘지 않는다.
+TEST_CASE(AiDifficulty_EnemyStartMoney) {
+    auto settings = SampleSettings();
+    // 모든 단계의 가산액을 각각 독립된 설정에 적용한다.
+    for (const auto [level, expected] : {std::pair{AiDifficulty::VeryEasy, 1200}, {AiDifficulty::Easy, 1200}, {AiDifficulty::Normal, 1200}, {AiDifficulty::Hard, 1600}, {AiDifficulty::VeryHard, 2200}}) {
+        PutInt(settings, 0x22c, 1200);
+        AddEnemyDifficultyStartMoney(settings, level);
+        CHECK(GetInt(settings, 0x22c) == expected);
+    }
+    PutInt(settings, 0x22c, 0x7fffffff - 100);
+    AddEnemyDifficultyStartMoney(settings, AiDifficulty::VeryHard);
+    CHECK(GetInt(settings, 0x22c) == 0x7fffffff);
+}
+
 // 아주 쉬움: 세 주기가 4배, 채취 유닛 수가 절반(내림·최소 1). 다른 필드와 주기 0은 그대로다.
 TEST_CASE(AiDifficulty_VeryEasyScalesCyclesAndHalvesCollectors) {
     const auto settings = SampleSettings();

@@ -141,6 +141,9 @@ TEST_CASE(CampaignTestPlay_ParseOptions) {
     CHECK(mixed.allyAi == AiDifficulty::Normal && mixed.enemyAi == AiDifficulty::Easy && mixed.startSp == 30000 && mixed.enemyStartSp == 0); // 명시한 아군 난이도는 프리셋이 덮지 않는다.
     CampaignTestPlayOptions numeric; CHECK(ParseAll({"--test-enemy-ai", "3", "--test-ally-ai", "1"}, numeric).empty());
     CHECK(numeric.enemyAi == AiDifficulty::Hard && numeric.allyAi == AiDifficulty::Easy && numeric.Active());
+    CampaignTestPlayOptions extremes; CHECK(ParseAll({"--test-enemy-ai", "very-hard", "--test-ally-ai", "4"}, extremes).empty());
+    CHECK(extremes.enemyAi == AiDifficulty::VeryHard && extremes.allyAi == AiDifficulty::VeryEasy);
+    CHECK(DescribeCampaignTestPlay(extremes) == "아군AI=아주 쉬움 적AI=아주 어려움 시작SP=(미션값) 적시작SP=(미션값) 관전카메라=끔");
     CampaignTestPlayOptions spOnly; CHECK(ParseAll({"--test-start-sp", "10000000"}, spOnly).empty() && spOnly.Active() && !spOnly.allyAi && !spOnly.enemyAi); // 시작 SP만 바꾸는 사람 플레이 검증도 가능하다.
     CampaignTestPlayOptions other; CHECK(ParseAll({"--window"}, other) == "--window" && !other.Active()); // 다른 인자는 기존 오류 처리로 넘긴다.
     CampaignTestPlayOptions bad;
@@ -216,6 +219,21 @@ TEST_CASE(CampaignTestPlay_ActualAlliedMissionAi) {
     CHECK(Dword(played.bodies[2], 0x2d8) == Dword(normal.bodies[2], 0x2d8) && Dword(played.bodies[3], 0x2d8) == 777); // 동맹은 미션 자금, 적만 지정 자금이다.
     if (Float(normal.bodies[2], 0x228) > 0.0F) CHECK(Float(played.bodies[2], 0x228) == Float(normal.bodies[2], 0x228)); // 동맹 AI의 어려움 주기는 보통과 같다.
     if (Float(normal.bodies[3], 0x228) > 0.0F) CHECK(Float(played.bodies[3], 0x228) == Float(normal.bodies[3], 0x228) * 2.0F); // 적 AI는 쉬움이다.
+}
+// 실제 미션 시작에서 높은 적 난이도의 시작 자금만 가산하며 동맹과 로컬 AI는 건드리지 않는다.
+TEST_CASE(CampaignTestPlay_EnemyDifficultyStartMoney) {
+    const auto baseline = StartMission("GuardMyBack", std::nullopt, {});
+    CampaignTestPlayOptions test; test.allyAi = AiDifficulty::Hard; test.enemyAi = AiDifficulty::Hard;
+    const auto hard = StartMission("GuardMyBack", test, {});
+    CHECK(Dword(hard.bodies[2], 0x2d8) == Dword(baseline.bodies[2], 0x2d8));
+    CHECK(Dword(hard.bodies[3], 0x2d8) == Dword(baseline.bodies[3], 0x2d8) + 400);
+    test.enemyAi = AiDifficulty::VeryHard;
+    const auto veryHard = StartMission("GuardMyBack", test, {});
+    CHECK(Dword(veryHard.bodies[2], 0x2d8) == Dword(baseline.bodies[2], 0x2d8));
+    CHECK(Dword(veryHard.bodies[3], 0x2d8) == Dword(baseline.bodies[3], 0x2d8) + 1000);
+    test.enemyStartSp = 777;
+    const auto override = StartMission("GuardMyBack", test, {});
+    CHECK(Dword(override.bodies[3], 0x2d8) == 777); // 테스트 전용 명시 자금은 난이도 가산보다 우선한다.
 }
 // 관전 카메라: 첫 표본은 기준만 기록하고, 피해가 모인 곳의 가중 중심을 고르며, 작은 소모는 무시한다.
 TEST_CASE(CampaignTestSpectator_PicksHeaviestBattle) {

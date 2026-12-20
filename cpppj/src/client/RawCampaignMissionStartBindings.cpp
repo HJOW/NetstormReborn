@@ -68,6 +68,8 @@ std::uint32_t RawCampaignMissionStartBindings::CreateAi(std::uint32_t owner) con
     if (owner<1 || owner>8) throw std::out_of_range("미션 AI 소유자 범위 오류");
     std::array<std::uint8_t,o::RawMissionAiSettings::kSize> bytes;
     effects_.settingsBytes(owner,bytes);settings_.Prepare(bytes,static_cast<std::int32_t>(owner));
+    // 미션에서 새로 만드는 적 AI에만 난이도 시작 자금을 더한다. 데모·편집과 동맹은 조회기가 보통으로 돌려준다.
+    o::AddEnemyDifficultyStartMoney(bytes,o::AiDifficultyFromValue(session_.EnemyMissionAiDifficulty(owner,bytes)));
     // 테스트 전용: --test-enemy-start-sp가 있으면 적 AI의 시작 자금(ai%sStartMoney)만 바꾼다. 동맹 AI는 미션 값을 유지한다(2026-11-14 추가).
     if (const auto* test=TestPlay();test && test->enemyStartSp) {
         const auto local=session_.LocalOwner();

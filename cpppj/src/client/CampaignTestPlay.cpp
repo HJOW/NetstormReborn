@@ -30,13 +30,15 @@ void Put(std::span<std::uint8_t> bytes, std::size_t offset, std::uint32_t value)
     // 네 BYTE만 낮은 비트부터 기록한다.
     for (std::size_t index = 0; index < 4; ++index) bytes[offset + index] = static_cast<std::uint8_t>(value >> (8 * index));
 }
-// 난이도 이름 또는 숫자를 해석한다. 영어 이름(대소문자 무시)과 옵션 파일 값 1/2/3을 받는다.
+// 난이도 이름 또는 숫자를 해석한다. 영어 이름(대소문자 무시)과 기존 1/2/3 및 새 4/5를 받는다.
 o::AiDifficulty ParseLevel(std::string_view option, std::string_view text) {
     const auto lower = o::AsciiLower(text);
     if (lower == "easy" || lower == "1") return o::AiDifficulty::Easy;
     if (lower == "normal" || lower == "2") return o::AiDifficulty::Normal;
     if (lower == "hard" || lower == "3") return o::AiDifficulty::Hard;
-    throw std::invalid_argument(std::string(option) + " 값은 easy/normal/hard(1/2/3)여야 합니다: " + std::string(text));
+    if (lower == "very-easy" || lower == "4") return o::AiDifficulty::VeryEasy;
+    if (lower == "very-hard" || lower == "5") return o::AiDifficulty::VeryHard;
+    throw std::invalid_argument(std::string(option) + " 값은 very-easy/easy/normal/hard/very-hard(4/1/2/3/5)여야 합니다: " + std::string(text));
 }
 // 시작 SP 정수를 해석한다. 숫자 외 문자나 허용 범위 밖은 거부한다.
 std::int32_t ParseSp(std::string_view option, const std::string& text) {
@@ -51,6 +53,8 @@ const char* LevelName(o::AiDifficulty level) {
     switch (level) {
     case o::AiDifficulty::Easy: return "쉬움";
     case o::AiDifficulty::Hard: return "어려움";
+    case o::AiDifficulty::VeryEasy: return "아주 쉬움";
+    case o::AiDifficulty::VeryHard: return "아주 어려움";
     default: return "보통";
     }
 }

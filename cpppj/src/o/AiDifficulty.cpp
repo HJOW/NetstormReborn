@@ -5,6 +5,7 @@
 #include <bit>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <stdexcept>
 
 namespace netstorm::o { // 난이도 계산의 구현이다.
@@ -13,6 +14,8 @@ namespace { // 이 파일에서만 쓰는 오프셋과 작은 접근자다.
 constexpr std::array<std::size_t, 3> kCycleOffsets{0x220, 0x224, 0x228};
 // AI 설정의 채취 유닛 수(ai%sCollectors, signed long) 오프셋이다.
 constexpr std::size_t kCollectorsOffset = 0x234;
+// AI 설정의 시작 자금(ai%sStartMoney, signed DWORD) 위치다.
+constexpr std::size_t kStartMoneyOffset = 0x22c;
 // AI 설정의 강제 적 소유자(ai%sEnemy, signed long) 오프셋이다.
 constexpr std::size_t kForcedEnemyOffset = 0x240;
 // 설정 전체 크기이며 RawMissionAiSettings::kSize와 같다.
@@ -38,6 +41,15 @@ AiDifficulty AiDifficultyFromValue(std::uint32_t value) {
 }
 // 열거값 그대로가 저장값이다.
 std::uint32_t AiDifficultyToValue(AiDifficulty level) { return static_cast<std::uint32_t>(level); }
+// 미션에 지정된 시작 자금에 적 난이도의 가산액을 더한다.
+void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level) {
+    if (settings.size() != kSettingsBytes) throw std::invalid_argument("AI 시작 자금: 설정은 600바이트여야 한다");
+    const std::int64_t bonus = level == AiDifficulty::Hard ? 400 : level == AiDifficulty::VeryHard ? 1000 : 0;
+    if (!bonus) return;
+    const auto current = std::bit_cast<std::int32_t>(ReadDword(settings, kStartMoneyOffset));
+    const auto total = std::min<std::int64_t>(static_cast<std::int64_t>(current) + bonus, std::numeric_limits<std::int32_t>::max());
+    WriteDword(settings, kStartMoneyOffset, std::bit_cast<std::uint32_t>(static_cast<std::int32_t>(total)));
+}
 // 강제 적 번호가 1..8 밖이거나 자기 자신이면 0으로 정리한다. 0은 원래 "자동 선택"이라 그대로 둔다.
 std::vector<std::uint8_t> SanitizeAiForcedEnemy(std::span<const std::uint8_t> settings, std::uint32_t owner) {
     if (settings.size() != kSettingsBytes) throw std::invalid_argument("AI 설정은 600바이트여야 한다");

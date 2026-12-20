@@ -458,6 +458,8 @@ public:
     std::uint8_t BattleOption(std::size_t offset) const; // 같은 실제87BYTE의 현재 메뉴 허용 값을 읽는다.
     // 설치 뒤 실제 생성자→현재 Player 부착→초기 갱신을 실행한다. 전략 프레임/자동 승패는 켜지 않는다.
     std::uint32_t CreateAi(std::uint32_t owner,std::span<const std::uint8_t> settings);
+    // 미션 시작 시 적 AI에 적용할 난이도만 조회한다. 아군·데모·편집 및 판정 불가에는 보통을 돌려준다.
+    std::uint32_t EnemyMissionAiDifficulty(std::uint32_t owner,std::span<const std::uint8_t> settings) const;
     void MakeAi(std::uint32_t owner); //일반417fa0 기본설정/현재SP와 owner0의 실제 객체 수명을 공유한다.
     // 현재 Player owner1..8의 살아 있는 실제 0xb08 AI 본문을 읽기 전용으로 빌린다. AI가 없으면 빈 span이며 수명/크기 불일치는 거부한다.
     std::span<const std::uint8_t> AiBrainBytes(std::uint32_t owner) const;
