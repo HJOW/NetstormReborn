@@ -1,0 +1,305 @@
+{
+  "unit": 1516,
+  "host": "HJOW-Athlon",
+  "productChanged": false,
+  "nativePreparedInput": true,
+  "nativeBattleStarted": false,
+  "nb12Verdict": "미판정",
+  "latestClientExits": [
+    0,
+    0
+  ],
+  "protectedFiles": 2817,
+  "protectedChanged": [],
+  "observations": {
+    "host": [
+      {
+        "inputs": [
+          {
+            "token": "610",
+            "hex": "",
+            "text": ""
+          }
+        ],
+        "windows": [
+          [
+            "610",
+            "400897",
+            "455",
+            "614",
+            "4195457",
+            "1"
+          ]
+        ],
+        "consoleVisible": true,
+        "frame": 960,
+        "tag": "prepared",
+        "page": [
+          [
+            "meta"
+          ]
+        ],
+        "captions": [
+          [
+            "468",
+            "2",
+            "Players in Battle (Zone 1)"
+          ]
+        ],
+        "battleReady": false
+      },
+      {
+        "inputs": [
+          {
+            "token": "610",
+            "hex": "",
+            "text": ""
+          }
+        ],
+        "windows": [
+          [
+            "610",
+            "400897",
+            "455",
+            "614",
+            "4195457",
+            "1"
+          ]
+        ],
+        "consoleVisible": true,
+        "frame": 1210,
+        "tag": "start",
+        "page": [
+          [
+            "meta"
+          ]
+        ],
+        "captions": [
+          [
+            "468",
+            "2",
+            "Players in Battle (Zone 1)"
+          ]
+        ],
+        "battleReady": false
+      },
+      {
+        "inputs": [
+          {
+            "token": "610",
+            "hex": "",
+            "text": ""
+          }
+        ],
+        "windows": [
+          [
+            "610",
+            "400897",
+            "455",
+            "614",
+            "4195457",
+            "1"
+          ]
+        ],
+        "consoleVisible": true,
+        "frame": 1350,
+        "tag": "after",
+        "page": [
+          [
+            "meta"
+          ]
+        ],
+        "captions": [
+          [
+            "468",
+            "2",
+            "Players in Battle (Zone 1)"
+          ]
+        ],
+        "battleReady": false
+      },
+      {
+        "inputs": [
+          {
+            "token": "610",
+            "hex": "",
+            "text": ""
+          }
+        ],
+        "windows": [
+          [
+            "610",
+            "400897",
+            "455",
+            "614",
+            "4195457",
+            "1"
+          ]
+        ],
+        "consoleVisible": true,
+        "frame": 1480,
+        "tag": "end",
+        "page": [
+          [
+            "meta"
+          ]
+        ],
+        "captions": [
+          [
+            "468",
+            "2",
+            "Players in Battle (Zone 1)"
+          ]
+        ],
+        "battleReady": false
+      }
+    ],
+    "bot": [
+      {
+        "inputs": [
+          {
+            "token": "610",
+            "hex": "424154544c45203a",
+            "text": "BATTLE :"
+          }
+        ],
+        "windows": [
+          [
+            "610",
+            "400897",
+            "455",
+            "614",
+            "4195457",
+            "1"
+          ]
+        ],
+        "consoleVisible": true,
+        "frame": 960,
+        "tag": "prepared",
+        "page": [
+          [
+            "meta"
+          ]
+        ],
+        "captions": [
+          [
+            "468",
+            "2",
+            "Players in Battle (Zone 1)"
+          ]
+        ],
+        "battleReady": false
+      },
+      {
+        "inputs": [
+          {
+            "token": "610",
+            "hex": "424154544c45203a6e617469766570656e64696e67",
+            "text": "BATTLE :nativepending"
+          }
+        ],
+        "windows": [
+          [
+            "610",
+            "400897",
+            "455",
+            "614",
+            "4195457",
+            "1"
+          ]
+        ],
+        "consoleVisible": true,
+        "frame": 1070,
+        "tag": "typed",
+        "page": [
+          [
+            "meta"
+          ]
+        ],
+        "captions": [
+          [
+            "468",
+            "2",
+            "Players in Battle (Zone 1)"
+          ]
+        ],
+        "battleReady": false
+      },
+      {
+        "inputs": [
+          {
+            "token": "610",
+            "hex": "424154544c45203a6e617469766570656e64696e67",
+            "text": "BATTLE :nativepending"
+          }
+        ],
+        "windows": [
+          [
+            "610",
+            "400897",
+            "455",
+            "614",
+            "4195457",
+            "1"
+          ]
+        ],
+        "consoleVisible": true,
+        "frame": 1350,
+        "tag": "after",
+        "page": [
+          [
+            "meta"
+          ]
+        ],
+        "captions": [
+          [
+            "468",
+            "2",
+            "Players in Battle (Zone 1)"
+          ]
+        ],
+        "battleReady": false
+      },
+      {
+        "inputs": [
+          {
+            "token": "610",
+            "hex": "424154544c45203a6e617469766570656e64696e67",
+            "text": "BATTLE :nativepending"
+          }
+        ],
+        "windows": [
+          [
+            "610",
+            "400897",
+            "455",
+            "614",
+            "4195457",
+            "1"
+          ]
+        ],
+        "consoleVisible": true,
+        "frame": 1480,
+        "tag": "end",
+        "page": [
+          [
+            "meta"
+          ]
+        ],
+        "captions": [
+          [
+            "468",
+            "2",
+            "Players in Battle (Zone 1)"
+          ]
+        ],
+        "battleReady": false
+      }
+    ]
+  },
+  "evidence": {
+    "path": "docs/testing/cpp-native-typing-1516-20261221-evidence.zip",
+    "entries": 49,
+    "sha256": "607d6c95639a8a6a78000dec6089bb7653614fa898c165c485bfe040749ad698"
+  }
+}
