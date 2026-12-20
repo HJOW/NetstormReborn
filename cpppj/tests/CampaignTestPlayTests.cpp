@@ -5,6 +5,7 @@
 #include "client/CampaignTestPlay.h"
 #include "client/DifficultyUnlockPersistence.h"
 #include "client/ClientOptionsFile.h"
+#include "client/ProductUnitCosts.h"
 #include "client/CampaignTestSpectator.h"
 #include "client/RawCampaignMissionStartBindings.h"
 #include "o/AiAllianceSide.h"
@@ -130,6 +131,20 @@ StartedMission StartMission(std::string_view name, const std::optional<CampaignT
     for (const auto& technology : probeTechnology) { const auto type = assets.game.TypeTable().Find(technology); CHECK(type > 0); if (session.FindTechnology(static_cast<std::int32_t>(result.local), type).value) result.technology.push_back(technology); }
     return result;
 }
+}
+
+// 원본 TYPE 정의를 읽은 뒤 제품의 두 비용만 바뀌고 실제 로딩 표에도 반영된다.
+TEST_CASE(CampaignTestPlay_ProductUnitCostsUseLoadedTypeTable) {
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
+    GameAssets product(assets.files,OriginalEdition::Patch1078,GameAssets::kDefaultPalettePath,[&](std::string_view name) {
+        auto definition=assets.game.Find(name).definition;ApplyProductUnitCost(name,definition);return definition;
+    });
+    const auto original=assets.game.TypeTable().Types(),updated=product.TypeTable().Types();CHECK(original.size()==updated.size());
+    const auto archer=product.TypeTable().Find("sunArcher"),blocker=product.TypeTable().Find("sunBlocker");
+    CHECK(archer>0 && blocker>0 && original[archer].cost==300.0F && original[blocker].cost==400.0F);
+    CHECK(updated[archer].cost==200.0F && updated[blocker].cost==300.0F);
+    CHECK(product.Find("sunArcher").definition.Number("cost")==200.0 && product.Find("sunBlocker").definition.Number("cost")==300.0);
+    for (std::size_t index=0;index<updated.size();++index) if (index!=static_cast<std::size_t>(archer) && index!=static_cast<std::size_t>(blocker)) CHECK(updated[index].cost==original[index].cost); // 나머지 전체 타입의 원래 비용을 보존한다.
 }
 
 // 명령줄 옵션 해석: 프리셋은 명시 값을 덮지 않고, 잘못된 값은 거부하며, 다른 인자는 처리하지 않는다.
