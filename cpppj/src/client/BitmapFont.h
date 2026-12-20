@@ -95,6 +95,7 @@ private:
     std::array<char,32> currentFace_{}; //005accd8의 현재 요청 이름이다. GDI가 대신 고른 물리 글꼴 이름과 구별한다.
     // fonts_: 이름·크기로 찾아 재사용하는 글꼴 저장소.
     std::array<std::array<std::unique_ptr<BitmapFont>, 5>, 7> fonts_{};
+    std::array<std::array<std::unique_ptr<BitmapFont>, 5>, 7> regularFonts_{}; // 한일 화면의 라틴 일반체를 별도로 보관하여 언어 전환 시 기존 글꼴 참조와 캐시를 보존한다.
     std::string extendedFace_;                 // 6차: 한글 글꼴 이름이다.
     std::filesystem::path extendedFontFile_;   // 6차: 한글 글꼴 파일 경로다.
     std::filesystem::path extendedBoldFontFile_; // 굵기 700 이상에 사용할 실제 굵은 글꼴이다. 비어 있으면 일반 파일을 공유한다.

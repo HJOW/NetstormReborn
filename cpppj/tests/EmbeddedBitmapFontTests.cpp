@@ -133,6 +133,21 @@ TEST_CASE(KoreanBitmap_RegularLanguageWeightAppliesToAllStyles) {
     if (left && right && left->shape && right->shape) CHECK(std::ranges::equal(left->shape->Bytes(),right->shape->Bytes())); // 동일 GDI 입력의 일반 굵기 픽셀과 비교한다.
 }
 
+// 한일 화면에 섞인 라틴 문자도 일반 굵기이며 다른 언어의 원본 캐시는 그대로 복원한다.
+TEST_CASE(KoreanBitmap_RegularLanguageKeepsSeparateLatinCache) {
+    using namespace netstorm::client;
+    const auto root=FontRepo()/"cpppj/build/test-data/korean-latin-regular";std::filesystem::create_directories(root/"d");
+    netstorm::o::BaseFileSystem files(root);FontStore store(files,"Arial",[](const auto&) {});store.SetUserCacheDirectory(root/"cache");
+    const auto regular=FontRepo()/"fonts"/kKoreanFontRegularFile,bold=FontRepo()/"fonts"/kKoreanFontBoldFile;
+    store.SetExtendedFace(kKoreanFontFamily,regular,bold);const auto original=store.Get(0,FontStyle::Normal).CacheBytes();
+    store.SetExtendedFace(kKoreanFontFamily,regular,bold,true);const auto& normal=store.Get(0,FontStyle::Normal);const auto& boldStyle=store.Get(0,FontStyle::Bold);
+    const auto expected=BitmapFont::Generate("Arial",14,400,FontStyle::Normal);
+    CHECK(normal.CacheBytes()==expected->CacheBytes() && boldStyle.CacheBytes()==expected->CacheBytes()); // 굵은 슬롯과 굵은 스타일 모두 실제 GDI 400 결과다.
+    CHECK(original!=normal.CacheBytes());
+    store.SetExtendedFace(kKoreanFontFamily,regular,bold);CHECK(store.Get(0,FontStyle::Normal).CacheBytes()==original); // 영어 등으로 돌아가면 기존 바이트를 그대로 사용한다.
+    store.SetExtendedFace("Noto Sans JP",FindJapaneseFontFile({FontRepo()}),{},true);CHECK(store.Get(0,FontStyle::Normal).CacheBytes()==expected->CacheBytes());
+}
+
 // SFNT 디렉터리나 참조 테이블이 잘리면 예외로 거부한다. 보호 파일의 바이트는 수정하지 않는다.
 TEST_CASE(KoreanBitmap_TruncatedFontIsRejected) {
     using namespace netstorm::client;

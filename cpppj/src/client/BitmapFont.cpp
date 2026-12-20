@@ -346,6 +346,7 @@ std::optional<std::string_view> FontStore::FaceAt(std::int32_t index) const {
 // 모든 이전 글리프를 먼저 반납하고 같은 저장소 참조 아래18개 유효 캐시를 원문 순서로 다시 읽는다.
 void FontStore::Rebuild(std::optional<std::string_view> requested) {
     for (auto& slot:fonts_) for (auto& font:slot) font.reset(); //원문4a39f0도7칸 전체 Clear를 새 글꼴 생성보다 먼저 수행한다.
+    for (auto& slot:regularFonts_) for (auto& font:slot) font.reset(); // 새 일반체도 글꼴 이름 교체 시 함께 반납한다.
     face_=requested ? std::string(requested->substr(0,requested->find('\0'))) : "Arial"; //유효 빈 이름은 NULL→Arial과 다르다.
     constexpr std::array<FontStyle,5> styles{FontStyle::Normal,FontStyle::Italic,FontStyle::Bold,FontStyle::Underline,FontStyle::Strikeout}; //4a34a0의 실제 캐시 조회 순서다.
     for (int slot=0;slot<7;++slot) for (const auto style:styles) if (Available(slot,style)) static_cast<void>(Get(slot,style)); //CHFNT가 없거나 손상된 조합만 기존 GDI 생성으로 내려간다.
@@ -371,10 +372,10 @@ void FontStore::SetUserCacheDirectory(std::filesystem::path directory) {
 const BitmapFont& FontStore::Get(int slot, FontStyle style) {
     const auto index = static_cast<std::size_t>(style);
     if (!Available(slot,style)) throw std::invalid_argument("Unavailable font slot/style");
-    auto& font = fonts_[static_cast<std::size_t>(slot)][index];
+    auto& font = (extendedRegularWeight_ ? regularFonts_ : fonts_)[static_cast<std::size_t>(slot)][index]; // 한일 일반체와 원본 캐시를 각자 유지한다.
     if (!font) {
         const std::string face = slot == 1 ? "Courier New" : face_;
-        const auto literal="!"+face+"."+kStyles[index]+"."+std::to_string(kHeights[slot])+"."+std::to_string(kWeights[slot])+".chfnt";const std::array<o::FileNamePart,2> parts{{{-2,"d"},{-3,literal}}};const std::string path(files_.FileNameOwner()->Format(parts));
+        const auto literal=(extendedRegularWeight_ ? "!1101-regular-" : "!")+face+"."+kStyles[index]+"."+std::to_string(kHeights[slot])+"."+std::to_string(extendedRegularWeight_ ? 400 : kWeights[slot])+".chfnt";const std::array<o::FileNamePart,2> parts{{{-2,"d"},{-3,literal}}};const std::string path(files_.FileNameOwner()->Format(parts)); // 기존 원본 캐시와 한일 일반체 파일명을 분리한다.
         if (userCache_) { // 5차: 사용자 캐시를 먼저 읽는다(설치 폴더가 읽기 전용이어도 한 번 만든 글꼴 캐시를 재사용한다).
             try { if (const auto bytes=LoadNativeFontCache(*userCache_,literal)) font=std::make_unique<BitmapFont>(*bytes); }
             catch (const std::runtime_error&) { /* 손상된 사용자 캐시는 아래 설치 캐시/GDI 재생성으로 처리하고 지우지 않는다. */ }
@@ -382,7 +383,7 @@ const BitmapFont& FontStore::Get(int slot, FontStyle style) {
         try { if (!font) if (const auto bytes=LoadNativeFontCache(files_,path)) font=std::make_unique<BitmapFont>(*bytes); } // 설치에 함께 배포된 기존 d 캐시는 읽기 전용으로 계속 사용한다.
         catch (const std::runtime_error&) { /* 기존 호스트의 손상 캐시 물리/metrics 검증 실패는 같은 GDI 재생성으로 처리한다. */ }
         if (!font) {
-            font=BitmapFont::Generate(face,kHeights[slot],style==FontStyle::Bold ? kWeights[slot]+(slot==0 ? 100:700):kWeights[slot],style);
+            font=BitmapFont::Generate(face,kHeights[slot],extendedRegularWeight_ ? 400 : style==FontStyle::Bold ? kWeights[slot]+(slot==0 ? 100:700):kWeights[slot],style);
             if (userCache_) { // 5차: 새 캐시는 사용자 폴더에만 쓴다. 쓰기 실패는 이미 만든 메모리 글꼴을 유지한다.
                 try { platform::UserDataRoot::EnsureDirectory(userCacheDirectory_);static_cast<void>(SaveNativeFontCache(*userCache_,literal,font->CacheBytes())); }
                 catch (const std::exception&) { /* 캐시는 성능용이므로 저장 실패가 게임 시작을 막지 않는다. */ }
@@ -400,5 +401,6 @@ const BitmapFont& FontStore::Get(int slot, FontStyle style) {
 void FontStore::SetExtendedFace(std::string face, std::filesystem::path fontFile, std::filesystem::path boldFontFile, bool regularWeight) {
     extendedFace_ = std::move(face); extendedFontFile_ = std::move(fontFile); extendedBoldFontFile_ = std::move(boldFontFile);extendedRegularWeight_=regularWeight;
     for (auto& row : fonts_) for (auto& font : row) if (font) font->ConfigureExtended({}); // 기존 명세를 비워 다음 Get이 새 글꼴로 다시 설정하게 한다.
+    for (auto& row : regularFonts_) for (auto& font : row) if (font) font->ConfigureExtended({}); // 한일 일반체의 확장 문자도 같은 언어 전환에 맞춘다.
 }
 }
