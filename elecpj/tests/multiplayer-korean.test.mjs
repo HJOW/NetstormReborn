@@ -75,3 +75,20 @@ test('LAN 전용 원문이 일본어·독일어·프랑스어·스페인어 번�
         for (const key of keys) assert.ok(xlat.has(key), `${language}: ${key}`);
     }
 });
+
+// cpppj·dotnetpj 공통표와 웹·Electron 번역이 같은 LAN 문장으로 읽혀야 한다.
+test('LAN 27개 한국어 문구가 공통표와 웹 표에서 같다', () => {
+    const common = new XlatTable(read('assets/lang/korean/xlat.korean').replace(/^\uFEFF/u, ''));
+    const german = JSON.parse(read('assets/lang/european-overrides.json')).german;
+    const keys = Object.keys(german); // 다른 일반 메뉴 문구와 LAN 전용 구간을 구별한다.
+    const first = keys.indexOf('Local TCP/IP Battle');
+    const last = keys.indexOf('A local error occurred during MOD verification.');
+    assert.ok(first >= 0 && last >= first);
+    const lanKeys = keys.slice(first, last + 1);
+    assert.equal(lanKeys.length, 27);
+    // 각 원문과 번역값을 모두 비교해 어느 쪽의 누락도 통과시키지 않는다.
+    for (const key of lanKeys) {
+        assert.ok(common.has(key) && korean.has(key), key);
+        assert.equal(common.translate(key), korean.translate(key), key);
+    }
+});

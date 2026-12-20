@@ -3645,3 +3645,167 @@ Long Press Time
 ---
 3.0초
 ===
+
+// LAN 선택·대기실과 연결 오류의 공통 번역이다.
+
+***
+Local TCP/IP Battle
+---
+로컬 TCP/IP 전투
+===
+
+***
+Server
+---
+서버
+===
+
+***
+Host Local Battle
+---
+로컬 전투 열기
+===
+
+***
+Join Local Battle
+---
+로컬 전투 참가
+===
+
+***
+Server Address
+---
+서버 주소
+===
+
+***
+Waiting for all players...
+---
+모든 플레이어를 기다리는 중...
+===
+
+***
+Waiting for host...
+---
+방장을 기다리는 중...
+===
+
+***
+Player Name?
+---
+플레이어 이름?
+===
+
+***
+Local TCP/IP Server Address?
+---
+로컬 TCP/IP 서버 주소?
+===
+
+***
+Enter Text
+---
+글자 입력
+===
+
+***
+The connection to the LAN lobby server was lost.
+---
+LAN 대기실 서버 연결이 끊겼습니다.
+===
+
+***
+The LAN lobby connection or start confirmation timed out.
+---
+LAN 대기실 연결 또는 시작 확인 시간이 초과됐습니다.
+===
+
+***
+A player was disconnected before confirming the start.
+---
+시작 확인 전에 참가자 연결이 끊겼습니다.
+===
+
+***
+The roster or control range from the LAN lobby server is invalid.
+---
+LAN 대기실 서버의 명단/제어 범위가 잘못됐습니다.
+===
+
+***
+The roster or control format from the LAN lobby server is invalid.
+---
+LAN 대기실 서버의 명단/제어 형식이 잘못됐습니다.
+===
+
+***
+The MOD list does not match.
+---
+MOD 목록이 서로 다릅니다.
+===
+
+***
+The MOD version does not match.
+---
+MOD 버전이 서로 다릅니다.
+===
+
+***
+The MOD contents do not match.
+---
+MOD 내용이 서로 다릅니다.
+===
+
+***
+The MOD runtime does not match.
+---
+MOD 실행 환경이 서로 다릅니다.
+===
+
+***
+The MOD battle does not match.
+---
+MOD 전투가 서로 다릅니다.
+===
+
+***
+The MOD random seed does not match.
+---
+MOD 난수 시드가 서로 다릅니다.
+===
+
+***
+The other side does not support MOD verification.
+---
+상대가 MOD 확인을 지원하지 않습니다.
+===
+
+***
+Invalid MOD verification data.
+---
+MOD 확인 자료가 잘못됐습니다.
+===
+
+***
+MOD verification timed out.
+---
+MOD 확인 시간이 초과됐습니다.
+===
+
+***
+The network connection failed.
+---
+네트워크 연결에 실패했습니다.
+===
+
+***
+The other side closed the connection.
+---
+상대가 연결을 닫았습니다.
+===
+
+***
+A local error occurred during MOD verification.
+---
+MOD 확인 중 이 컴퓨터에서 오류가 발생했습니다.
+===
