@@ -6,7 +6,7 @@
 
 **재개 전 확인(2026-12-20 정리).**
 
-- **첫 일:** 정기 차수는 E2816 뒤 Electron 1/3·웹 Node26 0/4·웹 Node22 1/8이다. 다음 작업은 [난이도 체계 변경 WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)이며 그 뒤 [elecpj 순서](#next-elecpj)·[webpj 순서](#next-webpj)의 기존 1번을 잇는다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
+- **첫 일:** 정기 차수는 E2816 뒤 Electron 1/3·웹 Node26 0/4·웹 Node22 1/8이다. 다음 작업은 [난이도 체계 변경 WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)이며 이어 [유닛 생산 비용 변경](#unit-production-cost-change)을 진행한 뒤 [elecpj 순서](#next-elecpj)·[webpj 순서](#next-webpj)의 기존 1번을 잇는다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs` 파일 프로세스가 852초 동안 끝나지 않아 15분 제한에 중단됐다(단독·재실행·Node22는 통과, 원인 미확인; `20261218-107`이 `npm test`에 `--test-force-exit`를 넣은 것과의 관계도 확인하지 않았다. 그 뒤 E2810·E2816은 첫 실행에 통과했다. 재발하면 옵션을 뺀 실행과 비교한다, [E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7 하위 설명). ③ E2444 대기실 취소 뒤 같은 포트 재할당 Winsock 10048(EL-9-54).
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 금지(EL-8-03·04, UV-2), D11 조각 회전 대안은 사용자 보류, 실제 창은 예외 호스트(HJOW-Athlon 등)에서 자율이되 `NETSTORM_USER_DATA`를 격리한다. `extracted/` 미러·초안의 junction(`LinkType`)을 확인하고, 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
 
@@ -56,7 +56,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**재개 지점(2026-12-20 추가 요청 반영).** 다음 구현은 [WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)의 난이도 변경이며 두 프로젝트의 기존 1번보다 먼저 진행한다. 그 뒤 아래 순서를 잇는다. 이전 순서·재개 문단은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816) 0.1절과 그 앞 보관본에 있다.
+**재개 지점(2026-12-20 추가 요청 반영).** 다음 구현은 [WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)의 난이도 변경과 [유닛 생산 비용 변경](#unit-production-cost-change)이며 두 프로젝트의 기존 1번보다 먼저 진행한다. 그 뒤 아래 순서를 잇는다. 이전 순서·재개 문단은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816) 0.1절과 그 앞 보관본에 있다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
 - **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 다음 차례는 비회귀 2단위 뒤 Electron, 4단위 뒤 Node26, 7단위 뒤 Node22다.
@@ -66,7 +66,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **elecpj 자율 진행 순서**
 
-- [ ] **다음 작업: WB-DIFF-1~2·EL-DIFF-1 난이도 체계 변경.** 공유 계산·UI·해금 변경에 참여하고 cpppj와 호환되는 파일 저장·Reset All·새 배포 ZIP을 확인한다. 세부·완료 기준은 [0.16](#difficulty-system-change). 완료 후 아래 기존 1번부터 잇는다.
+- [ ] **다음 작업: WB-DIFF-1~2·EL-DIFF-1 난이도 체계 변경.** 공유 계산·UI·해금 변경에 참여하고 cpppj와 호환되는 파일 저장·Reset All·새 배포 ZIP을 확인한다. 세부·완료 기준은 [0.16](#difficulty-system-change). 난이도와 아래 생산 비용 변경을 완료한 뒤 기존 1번부터 잇는다.
+- [ ] **추가 요청 5번: WB-COST-1·EL-COST-1 생산 비용 변경.** Sun disc Thrower 300 → 200 SP, Stone Tower 400 → 300 SP. 난이도 변경 뒤 아래 기존 1번보다 먼저 진행한다. 세부·완료 기준은 [0.17](#unit-production-cost-change).
 
 1. **메타 장면 잔여: EL-9-19 → 27 → 46, 두 창 관측 EL-9-68** — Rig float 경계, 항해 거절 안내 화면, NSInfo HUD 종단, 서버 명령 페이지·`Zsend` 왕복 관측이다. 시작 수신기·State7 정리·전체 저장(EL-9-21·29·30)과 정보창 송신(EL-9-25)은 E2800~E2802에 구현했다. 완료 기준: 각 항목 기준. [C 묶음](#el-9d)
 2. **작은 보완과 정적 판정: EL-8-08(한국어 Edit 메뉴 문구) → EV-8의 앞부분 EL-9-69·EL-8-07** — 번역표·대응표만 고치며, EL-8-08의 화면 확인은 EV-5 실행 때 함께 한다.
@@ -86,7 +87,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **webpj 자율 진행 순서** (고정 기준선 이식 잔여0)
 
-- [ ] **다음 작업: WB-DIFF-1~2 난이도 체계 변경.** 최신 5단계 수치·숨김/해금·localStorage/Reset All을 적용하고 elecpj 공유 소스 회귀도 함께 통과시킨다. 세부·완료 기준은 [0.16](#difficulty-system-change). 완료 후 아래 기존 1번부터 잇는다.
+- [ ] **다음 작업: WB-DIFF-1~2 난이도 체계 변경.** 최신 5단계 수치·숨김/해금·localStorage/Reset All을 적용하고 elecpj 공유 소스 회귀도 함께 통과시킨다. 세부·완료 기준은 [0.16](#difficulty-system-change). 난이도와 아래 생산 비용 변경을 완료한 뒤 기존 1번부터 잇는다.
+- [ ] **추가 요청 5번: WB-COST-1 생산 비용 변경.** Sun disc Thrower 300 → 200 SP, Stone Tower 400 → 300 SP. 난이도 변경 뒤 아래 기존 1번보다 먼저 진행하고 elecpj 공유 소스도 함께 확인한다. 세부·완료 기준은 [0.17](#unit-production-cost-change).
 
 1. **스커미시 시작 섬 후보 2건 판정 [WB-SKM-01](#wb-skm) (WV-3)** — dotnetpj에서 사제가 지면 밖에 놓이는 후보로 확인된 `sh3_n_2` 4번·`tnron51` 4번이 웹 후보 표에도 있다.
 2. **독일어 `Quit` 계열 오역 교정 [WB-L13-04](#web-language-expansion)** — 공통 번역 자료라 네 판본에 함께 반영된다.
@@ -103,7 +105,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **사용자 개입이 필요한 항목** (자동 검사 결과로 완료 처리하지 않는다)
 
 - **재개·착수 시점**
-  - 재개 상태 — 별도 지시가 없으면 [난이도 체계 변경](#difficulty-system-change)부터 진행한 뒤 [elecpj 순서](#next-elecpj)와 [webpj 순서](#next-webpj)의 기존 1번을 잇는다.
+  - 재개 상태 — 별도 지시가 없으면 [난이도 체계 변경](#difficulty-system-change)과 [생산 비용 변경](#unit-production-cost-change)을 진행한 뒤 [elecpj 순서](#next-elecpj)와 [webpj 순서](#next-webpj)의 기존 1번을 잇는다.
   - dotnetpj 모딩 착수 — WV-1(WB-MOD-02)은 DN MOD-2~4(WB-MOD-01)가 있어야 한다. dotnetpj의 14차 모딩은 착수 시점을 사용자가 정한다([dotnetpj 사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)).
   - 기존 Windows PC의 WSL 복구 — 2026-12-15 사용자가 보류했다. Linux 검증은 Debian 예외 호스트에서 했고(E2351) 공백 경로 EL-11-08은 해당 Linux에서 진행한다.
 - **결정**
@@ -305,6 +307,15 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - [ ] **EL-DIFF-1 파일 호환·배포 확인.** 위 공유 구현을 Electron에 반영하고 cpppj와 호환되는 `options.cfg`·해금 상태 저장/재실행·Reset All을 연결한다. 완료 기준: 새 Windows x64 ZIP 일반 실행에서 5단계 표시·숨김/해금·스커미시 AI별 선택과 저장 복구/초기화를 확인하고 양쪽 회귀 결과를 기록한다.
 
 **요청 범위 구분.** 한국어·일본어 글꼴의 일반 굵기 변경은 cpppj·dotnetpj만 대상이다. webpj·elecpj는 이미 적절한 굵기로 표시되므로 현행을 유지한다. 소스 전면 재점검과 DirectX 12/Vulkan 전환도 dotnetpj 전용이며 [DN 인계 0.15](LEFT_JOBS.dotnetpj.md#next-user-requests-20261220)에 등록했다. 이번 작업은 인계 등록만 했으므로 E2816 이후 제품·검사 차수는 바꾸지 않는다.
+
+<a id="unit-production-cost-change"></a>
+
+### 0.17 다음 작업 — 특정 유닛의 생산 비용 변경(추가 요청 5번, webpj·elecpj, 2026-12-21)
+
+**미착수.** [네 판본 공통 요구](LEFT_JOBS.md#unit-production-cost-change)에 따라 Sun disc Thrower는 **300 → 200 SP**, Stone Tower는 **400 → 300 SP**로 변경한다. 공유 자료/계산을 사용하므로 webpj·elecpj를 함께 반영한다.
+
+- [ ] **WB-COST-1 공유 비용 적용·양쪽 검증.** 생산 비용 원천 자료와 실제 제품 경로를 확인해 메뉴/도움말 가격·생산 가능/자금 부족 판정·실제 SP 차감·AI 비용 판정을 맞춘다. 완료 기준: 두 변경 금액의 경계 검사·브라우저 실제 생산 확인·다른 유닛 가격 보존, 관련 기존 검사 갱신, webpj·elecpj 양쪽 검사와 공유 소스/번들/경계 관문 통과.
+- [ ] **EL-COST-1 Electron 배포 확인.** 공유 비용 변경을 렌더러와 배포 자료에 반영한다. 완료 기준: 새 ZIP 일반 실행에서 두 유닛의 가격 표시·생산·SP 차감이 공통 요구와 일치하는 기록. 이번에는 인계 등록만 했으며 제품·검사 차수는 바꾸지 않는다.
 
 ## 1. 범위와 유지되는 결정
 
