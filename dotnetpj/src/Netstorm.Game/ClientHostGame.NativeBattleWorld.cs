@@ -131,6 +131,10 @@ public sealed partial class ClientHostGame
                 Status = (kind, owner, parameter) => NativeWarnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)parameter)),
                 Client = CreateNativeGeneralBattleLoginClientEffects(session),
                 Timer = CreateNativeGeneralBattleLoginTimerEffects(session),
+                // 저장 게임(서버 인수 뒤)의 Core 복원은 Chat 관리자를 다시 만든다. 메타 로그인과 같은 함수다. (2026-12-20 2.352)
+                InitializeChat = () => ClientChatRuntime.InitializeClientChatManager(_chatManagerGlobals, _dotCommandGlobals,
+                    _subscriberGlobals, _gameplay.CoreData.ActiveBox, startup.Configuration,
+                    line => ErrorLog.RecordAssertion("Chat 원문 진단", @".\Chat.cpp", line)),
             };
             _ = session.PrepareGeneralBattleLogin(services);
             if (_localState.Simulconnect.Value)

@@ -43,7 +43,7 @@ public sealed partial class ClientHostGame
             Status = (kind, player) => NativeWarnings.BattleStatus(unchecked((int)kind), unchecked((int)player), 0),
             SaveServerFailure = () => session.SaveServerFailure(() => WriteNativeCursorSavedState(session)),
         };
-        // 재접속 진행(004b8cb0)은 아직 잇지 않아 장애 저장까지만 하고 기록한다.
-        if (RawConnectionHealth.Poll(globals, hooks)) ErrorLog.Note("서버 연결 시간 초과: 재접속 자료를 저장했다. 자동 재접속은 미연결이다.");
+        // 서버 장애를 저장했으면 cpp처럼 재접속(004b8cb0)을 이어 간다. (2026-12-20 2.352)
+        if (RawConnectionHealth.Poll(globals, hooks)) RequestNativeBattleReconnect(session);
     }
 }

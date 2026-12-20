@@ -3296,3 +3296,6 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Connect
 cpppj/src/o/RawConnectionHealth.cpp	Netstorm.Net/RawConnectionHealth.cs	37dcdfc2c46445a7c29b23b20921f86ee62fea6f	port
 cpppj/src/o/RawConnectionHealth.h	Netstorm.Net/RawConnectionHealth.cs	37dcdfc2c46445a7c29b23b20921f86ee62fea6f	port
 cpppj/src/client/UberReconnect.inc	Netstorm.Game/ClientHostGame.ConnectionHealth.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
+cpppj/src/o/RawBattleReconnect.cpp	Netstorm.Core/Original/RawBattleReconnect.cs	97c6d36c6737e90a3cc556b5729bcb704a8f8157	port
+cpppj/src/o/RawBattleReconnect.h	Netstorm.Core/Original/RawBattleReconnect.cs	97c6d36c6737e90a3cc556b5729bcb704a8f8157	port
+cpppj/src/client/UberReconnect.inc	Netstorm.Game/ClientHostGame.BattleReconnect.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
