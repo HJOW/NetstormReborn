@@ -113,6 +113,26 @@ TEST_CASE(KoreanBitmap_FontStoreSelectsBothFilesAndInvalidatesOldGlyphs) {
     CHECK(!store.Get().HasExtended());
 }
 
+// 한국어와 일본어 일반 굵기 정책은 굵은 슬롯·스타일에서도 같은 외부 글꼴의 400을 사용한다.
+TEST_CASE(KoreanBitmap_RegularLanguageWeightAppliesToAllStyles) {
+    using namespace netstorm::client;
+    const auto root=FontRepo()/"cpppj/build/test-data/korean-bitmap-regular";std::filesystem::create_directories(root/"d");
+    netstorm::o::BaseFileSystem files(root);FontStore store(files,"Arial",[](const auto&) {});store.SetUserCacheDirectory(root/"cache");
+    const auto regular=FontRepo()/"fonts"/kKoreanFontRegularFile,bold=FontRepo()/"fonts"/kKoreanFontBoldFile;
+    store.SetExtendedFace(kKoreanFontFamily,regular,bold,true);
+    CHECK(InkCount(store.Get(0,FontStyle::Normal).ExtendedGlyph(0xd55c))==42);
+    CHECK(InkCount(store.Get(5,FontStyle::Bold).ExtendedGlyph(0xd55c))==42);
+    store.SetExtendedFace(kKoreanFontFamily,regular,bold,false);
+    CHECK(InkCount(store.Get(0,FontStyle::Normal).ExtendedGlyph(0xd55c))==66); // 언어 변경 시 기존 글리프 캐시를 버리고 다른 언어의 기존 굵기를 복원한다.
+    const auto japanese=FindJapaneseFontFile({FontRepo()});CHECK(!japanese.empty());
+    store.SetExtendedFace("Noto Sans JP",japanese,{},true);
+    const auto& actual=store.Get(5,FontStyle::Bold);BitmapFont expected(actual.CacheBytes());
+    expected.ConfigureExtended({"Noto Sans JP",japanese,14,400,false,false,false});
+    const auto* left=actual.ExtendedGlyph(0x3042);const auto* right=expected.ExtendedGlyph(0x3042);
+    CHECK(left && right && left->shape && right->shape);
+    if (left && right && left->shape && right->shape) CHECK(std::ranges::equal(left->shape->Bytes(),right->shape->Bytes())); // 동일 GDI 입력의 일반 굵기 픽셀과 비교한다.
+}
+
 // SFNT 디렉터리나 참조 테이블이 잘리면 예외로 거부한다. 보호 파일의 바이트는 수정하지 않는다.
 TEST_CASE(KoreanBitmap_TruncatedFontIsRejected) {
     using namespace netstorm::client;

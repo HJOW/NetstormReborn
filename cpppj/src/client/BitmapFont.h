@@ -76,7 +76,7 @@ public:
     // 원본 기본 글꼴 슬롯을 초기화한다. 파일 시스템은 이 객체보다 오래 살아야 한다.
     FontStore(const o::BaseFileSystem& files,std::string face,FontFaceEnumeration enumerate={});
     std::optional<std::string_view> FaceAt(std::int32_t index) const; //4a2df0의 현재 목록 인덱스다. 음수는 원문 assert 영역의 호스트 오류, 양수 범위 밖은 NULL이다.
-    void SetExtendedFace(std::string face, std::filesystem::path fontFile, std::filesystem::path boldFontFile = {}); // 일반/굵은 외부 글꼴을 설정하고 기존 슬롯도 갱신한다. 굵은 파일을 생략하면 같은 파일을 쓰며 face가 비면 끈다.
+    void SetExtendedFace(std::string face, std::filesystem::path fontFile, std::filesystem::path boldFontFile = {}, bool regularWeight = false); // 외부 글꼴을 설정하며 regularWeight는 모든 슬롯에 일반 굵기 400을 적용한다.
     void SetUserCacheDirectory(std::filesystem::path directory); // 5차: 글꼴 캐시를 설치 폴더 대신 이 사용자 폴더에 읽고 쓴다. 사용자 캐시가 없으면 설치의 기존 d 캐시를 읽기 전용으로 쓴다.
     void Rebuild(std::optional<std::string_view> face); //같은 참조 아래 전체 캐시를 비운 뒤 재생성하며 NULL/유효 빈 이름을 구별한다.
     std::string_view CurrentFace() const; //4a2e30의 현재32BYTE 중 첫NUL까지이며 생성 완료 뒤에만 바뀐다.
@@ -98,6 +98,7 @@ private:
     std::string extendedFace_;                 // 6차: 한글 글꼴 이름이다.
     std::filesystem::path extendedFontFile_;   // 6차: 한글 글꼴 파일 경로다.
     std::filesystem::path extendedBoldFontFile_; // 굵기 700 이상에 사용할 실제 굵은 글꼴이다. 비어 있으면 일반 파일을 공유한다.
+    bool extendedRegularWeight_{};             // 선택 언어의 확장 글리프에서 슬롯·굵은 스타일을 일반 굵기로 통일한다.
     std::filesystem::path userCacheDirectory_; // 5차: 비어 있지 않으면 새 글꼴 캐시를 쓰는 사용자 폴더다.
     std::shared_ptr<o::BaseFileSystem> userCache_; // 5차: 사용자 캐시 폴더를 루트로 하는 별도 읽기/쓰기 장치이며 원문 경로 고리와 분리한다.
 };

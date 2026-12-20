@@ -847,8 +847,8 @@ void Client::LoadKoreanTranslations() {
 // 일본어는 기존 Noto Sans JP, 그 밖의 확장 문자는 공통 한국어 설정을 사용한다. 두 굵기 모두 exe 밖 fonts/에서 읽는다.
 void Client::ApplyExtendedFontForLanguage() {
     if (!fonts_) return;const auto roots=CloneDataRoots(options_.gameDirectory,platform::CurrentExecutableFile().parent_path());
-    if (currentLanguage_==static_cast<std::int32_t>(kJapaneseLanguageNumber)) fonts_->SetExtendedFace("Noto Sans JP",FindJapaneseFontFile(roots));
-    else fonts_->SetExtendedFace(kKoreanFontFamily,FindKoreanFontFile(roots),FindKoreanFontFile(roots,true));
+    if (currentLanguage_==static_cast<std::int32_t>(kJapaneseLanguageNumber)) fonts_->SetExtendedFace("Noto Sans JP",FindJapaneseFontFile(roots),{},true);
+    else fonts_->SetExtendedFace(kKoreanFontFamily,FindKoreanFontFile(roots),FindKoreanFontFile(roots,true),currentLanguage_==static_cast<std::int32_t>(kKoreanLanguageNumber)); // 다른 언어의 기존 확장 글꼴 굵기는 유지한다.
 }
 // 원문441790의 시작/등록 메시지 재적재를 공유한다. 빈 명령줄은 처음 실행 인자를 재사용하지 않는다.
 void Client::LoadNativeConfiguration(std::string_view commandLine,bool detectLanguage) {

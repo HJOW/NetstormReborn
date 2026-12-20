@@ -390,15 +390,15 @@ const BitmapFont& FontStore::Get(int slot, FontStyle style) {
         }
     }
     if (!extendedFace_.empty() && !font->HasExtended()) { // 6차: 한글 글꼴을 같은 높이/굵기/스타일로 맞춘다.
-        const int weight = style == FontStyle::Bold ? kWeights[slot] + (slot == 0 ? 100 : 700) : kWeights[slot];
+        const int weight = extendedRegularWeight_ ? 400 : style == FontStyle::Bold ? kWeights[slot] + (slot == 0 ? 100 : 700) : kWeights[slot]; // 한국어·일본어는 굵은 슬롯과 스타일도 일반체로 출력한다.
         const auto& file = weight >= 700 && !extendedBoldFontFile_.empty() ? extendedBoldFontFile_ : extendedFontFile_;
         font->ConfigureExtended({extendedFace_, file, kHeights[slot], weight, style == FontStyle::Italic, style == FontStyle::Underline, style == FontStyle::Strikeout});
     }
     return *font;
 }
 // 6차: 한글 글꼴을 설정하고 이미 만든 글꼴에도 적용한다(다음 Get에서 명세를 다시 맞춘다).
-void FontStore::SetExtendedFace(std::string face, std::filesystem::path fontFile, std::filesystem::path boldFontFile) {
-    extendedFace_ = std::move(face); extendedFontFile_ = std::move(fontFile); extendedBoldFontFile_ = std::move(boldFontFile);
+void FontStore::SetExtendedFace(std::string face, std::filesystem::path fontFile, std::filesystem::path boldFontFile, bool regularWeight) {
+    extendedFace_ = std::move(face); extendedFontFile_ = std::move(fontFile); extendedBoldFontFile_ = std::move(boldFontFile);extendedRegularWeight_=regularWeight;
     for (auto& row : fonts_) for (auto& font : row) if (font) font->ConfigureExtended({}); // 기존 명세를 비워 다음 Get이 새 글꼴로 다시 설정하게 한다.
 }
 }
