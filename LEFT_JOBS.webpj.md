@@ -302,6 +302,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **2026-12-21 추가 변경 `a5ddcd7b7`:** 어려움·아주 어려움 간헐천은 모두 2000 SP, 적 시작 자금은 각각 +1000/+2000, 적 채취 유닛 수는 각각 기존보다 1개 추가한다. [공통 표](LEFT_JOBS.md#difficulty-system-change)를 따른다.
 
+**CPP1493 난이도 이식 기준:** 기존 `difficulty` 1/2/3을 보존하고 아주 쉬움/아주 어려움은 4/5, 해금 키는 `difficultyVeryEasyUnlocked`·`difficultyVeryHardUnlocked`다. 정수 채취 수·공통 간헐천·결과 및 저장 경계와 실제 1-3 패배 후 재시작 결과는 [공통 계약](docs/difficulty-contract-20261221.md)을 따른다. 이 프로젝트의 구현·검증 완료로 간주하지 않는다.
+
 **미착수.** AGENTS.md 11차의 최신 변경(`e1ddf5a36`·`e8294ff49`·`db28a249e`)과 [네 판본 공통 수치·해금 조건](LEFT_JOBS.md#difficulty-system-change)을 적용한다. 종전 쉬움/보통/어려움 체계의 완료 기록과 구별한다. 목표는 5단계(기본 보통), 적 AI 제어 주기·채취 유닛 수·간헐천 SP·적 시작 SP 변경, 아주 쉬움/아주 어려움의 최초 숨김과 캠페인 결과에 따른 영구 해금 및 Reset All 초기화다. 메인 Options와 스커미시 AI별 선택을 함께 반영한다.
 
 - [ ] **WB-DIFF-1 공유 계산·선택 UI.** CPP의 확정된 공통 규칙에 맞춰 5단계 수치와 실제 적 AI/간헐천 적용, Options·스커미시 AI별 목록/숨김을 연결한다. 완료 기준: 단계별 계산·채취 유닛 최소 1·보통 불변·선택 UI의 집중 검사와 웹/Electron 공유 제품 경로 확인.
