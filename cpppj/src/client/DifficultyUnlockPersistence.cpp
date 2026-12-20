@@ -9,7 +9,7 @@ namespace netstorm::client { // 미션 결과 저장 구현이다.
 bool RecordDifficultyMissionResult(o::ConfigInterface& config, DifficultyResultContext context, std::string_view section, bool shown) {
     if (!shown || !context.officialCampaign) return false;
     const auto name=o::AsciiLower(section);
-    const auto result=name=="failed" ? o::DifficultyMissionResult::Defeat : name=="badteamdead" ? o::DifficultyMissionResult::Victory : o::DifficultyMissionResult::Other;
+    const auto result=(name=="failed" || name=="goodteamdead") ? o::DifficultyMissionResult::Defeat : name=="badteamdead" ? o::DifficultyMissionResult::Victory : o::DifficultyMissionResult::Other; // 팀 전멸 창이 개인 사망 창보다 먼저 열릴 수도 있다.
     const o::DifficultyUnlocks before{config.GetInt(o::kVeryEasyUnlockedKey)!=0,config.GetInt(o::kVeryHardUnlockedKey)!=0};
     const auto after=o::UpdateDifficultyUnlocks(before,context.mission,o::AiDifficultyFromValue(context.startingDifficulty),result,true);
     if (!before.veryEasy && after.veryEasy) config.SetInt(o::kVeryEasyUnlockedKey,1);

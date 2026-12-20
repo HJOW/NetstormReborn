@@ -140,6 +140,7 @@ TEST_CASE(CampaignTestPlay_DifficultyOutcomeSections) {
     for (const auto name : {"TheWarBegins", "MasterOfWhirligigs", "SaveTheIsland", "FinalConfrontation"}) {
         ConfigInterface config([&](std::string_view path) { return assets.files.TryRead(path); });ConfigureStart(config);MissionScript script(config,name);CHECK(script.Loaded());
         CHECK(script.Section("Failed").has_value() && script.Section("BadTeamDead").has_value());
+        if (std::string_view(name)!="FinalConfrontation") CHECK(!script.Section("GoodTeamDead").has_value()); // 원본 세 미션에는 팀 전멸 창이 없어 개인 패배 창까지 진행한다.
     }
 }
 
@@ -151,6 +152,9 @@ TEST_CASE(CampaignTestPlay_DifficultyOutcomePersistence) {
     CHECK(!RecordDifficultyMissionResult(config,{"TheWarBegins",1,false},"Failed",true)); // 비공식·제외 모드다.
     CHECK(!RecordDifficultyMissionResult(config,easy,"BadTeamDead",true));
     CHECK(!RecordDifficultyMissionResult(config,{"TheWarBegins",3,true},"Failed",true));
+    ConfigInterface teamDefeat({});teamDefeat.Startup({});
+    CHECK(RecordDifficultyMissionResult(teamDefeat,easy,"GoodTeamDead",true)); // 팀 전멸 창이 개인 패배 창보다 먼저 열려도 해금한다.
+    CHECK(teamDefeat.GetInt(netstorm::o::kVeryEasyUnlockedKey)==1 && !RecordDifficultyMissionResult(teamDefeat,easy,"Failed",true));
     CHECK(RecordDifficultyMissionResult(config,easy,"Failed",true));
     CHECK(!RecordDifficultyMissionResult(config,easy,"Failed",true)); // 기존 해금을 중복 기록하지 않는다.
     CHECK(!RecordDifficultyMissionResult(config,{"FinalConfrontation",1,true},"BadTeamDead",true));
