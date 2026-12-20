@@ -31,6 +31,6 @@
 - webpj 연관 단위 558/558, elecpj 연관 단위 184/184.
 - 브라우저: `title-screens`·`start-gate`·`long-press-mobile`·`fixed-time`(cpppj 화면·덤프 대조 포함) 16/16.
 - 시작 경로를 지나는 나머지 브라우저 시험(L3 포함): 통과77·건너뜀34(전체 미션 시작은 `NETSTORM_L3_ALL=1` 선택 실행 등)·실패1.
-  - 실패: `high-dpi` DPR 2의 마지막 `normal-bundle-dpr-no-notice` 화면 비교(차이1,307,799픽셀, 제목 그림을 끈 운영 번들). `netstorm.js`·번들만 변경 전(HEAD)으로 되돌려도 같은 값으로 실패하는 기존 실패이며 원인은 확인하지 않았다.
+  - 실패: `high-dpi` DPR 2의 마지막 `normal-bundle-dpr-no-notice` 화면 비교(차이1,307,799픽셀, 제목 그림을 끈 운영 번들). `netstorm.js`·번들만 변경 전(HEAD)으로 되돌려도 같은 값으로 실패하는 기존 실패다. 이어서 원인을 확인했다: 제품이 아니라 시험 결함이다. 기대 그림을 만드는 표시기를 시험이 소스 모듈에서 따로 `import` 해, 번들 앱이 등록한 고해상도 타이틀 RGB 계층이 빠진다(번들 없는 `debug.html` 은 차이0, 앱의 `_presenter.constructor` 로 만들면 번들 페이지도 차이0). 시험 코드는 아직 고치지 않았다.
 - webpj `lint`·`build`(6,165,879바이트)·`port-map`, elecpj `lint`·`build`·`port-map`·`boundaries` 통과.
 - 정기 전체 회귀는 이번 차례가 아니다.
