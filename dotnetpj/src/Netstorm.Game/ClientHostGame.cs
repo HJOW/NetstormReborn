@@ -638,6 +638,12 @@ public sealed partial class ClientHostGame : Game
     {
         HostMenuInput input = _menuInput ?? throw new InvalidOperationException("전투 입력 명령의 실제 메뉴 입력 없음");
         input.ForceBattleStart = () => _localState.Begin.Value = 1;
+        // cpp 004d80ec의 a9/ab는 재접속, ac는 저장 상태 삭제다. ab만 저장 파일 복구(reloadFile)다. (2026-12-20 2.353)
+        input.RecoveryCommand = command =>
+        {
+            if (command == 0x020000ac) DeleteNativeSavedState();
+            else RequestNativeBattleReconnect(_missionSession, command == 0x020000ab);
+        };
         input.LeaveBattle = eventInput =>
         {
             HostSession? battleSession = _missionSession;

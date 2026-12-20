@@ -44,6 +44,6 @@ public sealed partial class ClientHostGame
             SaveServerFailure = () => session.SaveServerFailure(() => WriteNativeCursorSavedState(session)),
         };
         // 서버 장애를 저장했으면 cpp처럼 재접속(004b8cb0)을 이어 간다. (2026-12-20 2.352)
-        if (RawConnectionHealth.Poll(globals, hooks)) RequestNativeBattleReconnect(session);
+        if (RawConnectionHealth.Poll(globals, hooks)) RequestNativeBattleReconnect(session, false);
     }
 }

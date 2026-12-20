@@ -1,0 +1,14 @@
+using Netstorm.Client.Scripting;
+
+namespace Netstorm.Client.Tests;
+
+/// <summary>재접속 안내 버튼의 명령 이름이 번호로 바뀌는지 고정한다. 2026-12-20 2.353에서 추가했다.</summary>
+public sealed class DialogRecoveryCommandTests
+{
+    /// <summary>cpp GameMenuCommands와 같은 번호를 돌려준다. 빠지면 Yes/No 버튼이 아무 일도 하지 않는다.</summary>
+    [Theory]
+    [InlineData("StateReconnect", 0x020000abu)]
+    [InlineData("DelStateFile", 0x020000acu)]
+    [InlineData("ForceServerDeath", 0x020000a9u)]
+    public void RecoveryButtonNamesMapToCommands(string name, uint command) => Assert.Equal(command, DialogScriptCommands.Lookup(name));
+}

@@ -167,6 +167,9 @@ public sealed class HostMenuInput
     /// <summary>ServerForceBattleStart(0x020000f5) 누름 시 원문 Begin=1을 기록한다.</summary>
     /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 로그인 대기 중 서버 강제 시작 버튼을 지원하려고 추가했다.</remarks>
     public Action? ForceBattleStart { get; set; }
+    /// <summary>StateReconnect(0x020000ab), ForceServerDeath(0x020000a9), DelStateFile(0x020000ac) 누름을 받는다.</summary>
+    /// <remarks>2026-12-20 2.353에서 추가했다. 시작 때 "재접속을 시도할까요" 안내의 두 버튼이 이 명령을 보낸다.</remarks>
+    public Action<uint>? RecoveryCommand { get; set; }
     /// <summary>LeaveBattle(0x020000c5, reason>=1) 누름 시 원문 전투 이탈 준비를 실행한다.</summary>
     /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 로그인 진행 창 Abort/Cancel 버튼을 지원하려고 추가했다.</remarks>
     public Func<InputEvent, bool>? LeaveBattle { get; set; }
@@ -399,6 +402,7 @@ public sealed class HostMenuInput
         // e8 영역 하강은 누름에만 현재 부호 있는 번호의 확인 Tell을 시도하고 뗌은 소비만 한다.
         // 근거: cpppj/src/client/UberGump.cpp 1742행의 DispatchNativeMetaZoneRequest. 없는 섹션은 TryShowTell이 조용히 넘겨 원문의 누락 로그와 같이 둔다. 1.815 본체를 같은 일반 입력 꼬리에 연결한다(H-1f3a3c).
         if (NativeMetaObjectInput.DispatchZoneRequest(input, section => { _ = TryShowTell(section); })) return false;
+        if (code is 0x020000ab or 0x020000a9 or 0x020000ac) { if (!released) (RecoveryCommand ?? throw new InvalidOperationException("재접속 명령 장치 미연결"))((uint)code); _changed(); return false; }
         if (code == 0x020000f5) { if (!released) (ForceBattleStart ?? throw new InvalidOperationException("강제 전투 시작 장치 미연결"))(); _changed(); return false; }
         if (code == RawBattleLeave.LeaveBattleCommand)
         {
