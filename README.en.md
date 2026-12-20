@@ -22,12 +22,12 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 
 # Current development status
 
-**As of 2026-12-19.** Summarized by the two AGENTS.md criteria: whether it runs and can be played, and how faithful it is to the original. Per-unit implementation and verification records and the detailed remaining work are in the [cpppj/shared](LEFT_JOBS.md), [dotnetpj](LEFT_JOBS.dotnetpj.md) and [webpj/elecpj](LEFT_JOBS.webpj.md) handover documents and the unit documents under `docs/`.
+**As of 2026-12-20.** Summarized by the two AGENTS.md criteria: whether it runs and can be played, and how faithful it is to the original. Per-unit implementation and verification records and the detailed remaining work are in the [cpppj/shared](LEFT_JOBS.md), [dotnetpj](LEFT_JOBS.dotnetpj.md) and [webpj/elecpj](LEFT_JOBS.webpj.md) handover documents and the unit documents under `docs/`.
 
 | Project | Running and playing | Fidelity to the original |
 | --- | --- | --- |
 | **cpppj** — C++ restoration | **Playable.** 31 single-player missions (6 Early Missions, 9 Priest Training, 16 campaign) and 3 demos, Edit and scenario editing, skirmish, and local TCP/IP multiplayer (including Outpost). | Restored by decompiling the original 10.78 and compared with observations of the running original. A natural full playthrough, full screen and sound, and a physical LAN still need the user's check. The 2026-12-18 full regression recorded failures that are not fixed yet ([record](docs/testing/cpp-regression-20261218.md)). |
-| **dotnetpj** — C# + MonoGame | **Playable (still being checked).** Campaign, tutorial, user-made missions and skirmish can be entered from the menus and played; saving, settings, six languages, Edit and resolution changes work. 423 of 437 mission scripts ran 600 frames without errors (the rest are 10 guide-screen files and 4 whose fort file the original does not ship). Nothing has been played through to the end yet. LAN multiplayer is not usable. | Ports cpppj's structure and behavior and uses the cpppj executable as the comparison baseline. Mission start state and screens do not yet match cpppj exactly. |
+| **dotnetpj** — C# + MonoGame | **Playable (with known defects).** Campaign, tutorial, user-made missions and skirmish can be entered from the menus, with building and combat; saving, settings, language selection, Edit and resolution changes work. In the distribution build, parts of the Options menu and other menus are not translated and the bridge-building shortcut keys do nothing inside missions; neither is fixed yet ([investigation, in Korean](docs/dotnet-user-report-20261220.md)). No mission has been won through to the end yet. LAN multiplayer reached a two-player battle in test runs, but a normal run stops while searching for the server, so it is not usable yet. | Ports cpppj's structure and behavior and uses the cpppj executable as the comparison baseline. The opening screens of the official missions and demos were compared side by side and visible differences fixed, but state and screens do not match exactly, and shortcut keys and menus still differ in places. |
 | **webpj** — HTML + JavaScript | **Playable in the browser.** The 31 missions, demos and skirmish can be [played right away](https://shuttingstars.pages.dev/etc/netstorm/), including the ending after the last mission. | Everything in the pinned cpppj baseline has been ported, with screens and progression compared. Natural completion of some missions, sound and physical display, and translated sentences are not checked yet. Edit, multiplayer, quitting and resolution settings are outside the web scope. |
 | **elecpj** — Electron | **Playable (in development).** Single player, skirmish, Edit and LAN battles work in the development run and the Windows and Linux x64 ZIPs. It has not been run on macOS or ARM64 yet. | It shares the game core with webpj, and save files, the local server and LAN packets are checked against cpppj's formats. The remaining LAN meta-scene observations, full reconnect restore, multiplayer bugs and direct screen comparison with cpppj are left. |
 
@@ -37,32 +37,32 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 
 | Feature | cpppj | dotnetpj | webpj | elecpj |
 | --- | --- | --- | --- | --- |
-| Single-player missions (campaign, tutorial, demo) | ✅ | ◐ enter and play; completion not verified | ✅ | ✅ |
-| Edit and scenario editing | ✅ | ✅ map and scenario editing, Test Battle | — | ◐ usable; unit and bridge placement not checked |
+| Single-player missions (campaign, tutorial, demo) | ✅ | ◐ enter and play; bridge shortcut keys do not work; completion not verified | ✅ | ✅ |
+| Edit and scenario editing | ✅ | ✅ map and scenario editing, Test Battle | — | ◐ usable; unit and bridge placement not checked, some Korean menu text missing |
 | Skirmish | ✅ | ◐ setup, start and enemy AI; combat and outcome not verified | ✅ | ✅ |
-| Local TCP/IP multiplayer | ✅ | ◐ partial connection and waiting map | — | ◐ two-window battle and reconnect; full restore, meta scene and bugs remain |
-| Six languages (English, Korean, Japanese, German, French, Spanish) | ✅ | ✅ (Japanese font choice and sentence review remain) | ✅ | ✅ |
+| Local TCP/IP multiplayer | ✅ | ◐ two-player battle in test runs; a normal run stops at the server search | — | ◐ two-window battle and reconnect; full restore, meta scene and bugs remain |
+| Six languages (English, Korean, Japanese, German, French, Spanish) | ✅ | ◐ can be selected and saved; parts of the Options, right-click and other menus are untranslated | ✅ | ✅ |
 | Wide resolutions, full screen, FSR | ✅ | ✅ physical display and 4K not checked | ✅ fits the window (no settings) | ◐ FSR 1.0 and AA done; other GPUs and multi-monitor not checked |
 | User-folder saves, logs, Reset All | ✅ | ✅ | ✅ browser storage | ✅ |
 | Modding with the shared mod API | ✅ QuickJS | ✕ porting plan only | ✅ reference implementation | ✅ |
 | Output frames: basic/enhanced | ✅ | ✅ | basic only (enhanced locked) | basic only (enhanced locked) |
-| Tutorial next-step guidance | ✅ | ◐ shown and advancing; aspect ratios and distribution not checked | ✅ | ✅ |
+| Tutorial next-step guidance | ✅ | ◐ checked at each aspect ratio; distribution build and full screen not checked | ✅ | ✅ |
 | Long press as right click | ✅ | ◐ UI, Options and world (meta map remains) | ✅ | ✅ |
-| At least two production-deck columns (over 24 units) | ✅ | ◐ rule connected to the product (screen not checked) | ✅ | ✅ |
+| At least two production-deck columns (over 24 units) | ✅ | ◐ checked in the editor; mission deck not checked | ✅ | ✅ |
 | Final victory ending | ✅ | ✅ natural completion not verified | ✅ | ✅ |
 
 ## Remaining work
 
-- **cpppj:** fixing the failures recorded by the 2026-12-18 full regression, five multiplayer bugs whose cause must be settled before elecpj can follow, and the user's checks (natural playthrough, physical LAN, physical screen and sound, translated sentences). Running CD 10.72, Korean glyph sharpness and a long-press substitute for piece rotation are on hold.
-- **dotnetpj:** on 2026-12-19 the defects that blocked campaign entry were fixed and skirmish, wide resolutions with FSR, output frames and the six languages were connected. What remains is LAN multiplayer, exact screen and state parity with cpppj, modding and the DLSS 4.5 study (started when the user says so), and the user's play checks.
+- **cpppj:** five multiplayer bugs whose cause must be settled before elecpj can follow, the swapped left/right click in the meta information window, judging and fixing the failures recorded by the 2026-12-18 full regression, filling gaps in the shared translations, a new distribution ZIP, and the user's checks (natural playthrough, physical LAN, physical screen and sound, translated sentences). Running CD 10.72, Korean glyph sharpness and a long-press substitute for piece rotation are on hold.
+- **dotnetpj:** the bridge-building shortcut keys and the missing menu translations found in the distribution build come first. After that: rechecking languages, input and screens in the distribution build, finishing LAN multiplayer (the server search in normal runs, reconnecting, the waiting room), screen and state parity with cpppj, a local MCP, and running on Linux and macOS. Modding and the DLSS 4.5 study (started when the user says so) and the user's play checks also remain.
 - **webpj:** Settling two skirmish start-island candidates, two German mistranslations, comparing modding results with dotnetpj, and the user's checks (completion of some missions, translated sentences, physical display and sound). The long-press substitute for piece rotation is on hold.
-- **elecpj:** Meta-scene observations and same-input comparisons, full state restore on LAN reconnect, multiplayer bugs waiting on cpppj's analysis, FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks.
+- **elecpj:** Meta-scene observations and same-input comparisons, full state restore on LAN reconnect, missing Korean text in the Edit menus, multiplayer bugs waiting on cpppj's analysis, FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks.
 
 ## Recent shared fixes
 
+- **Startup screens and multiplayer text (2026-12-20, webpj and elecpj):** the three title pictures now appear before "click to start", and the game title is gone from the first loading screen. In elecpj, the cursor no longer freezes before the main menu in full screen, and English or garbled text on the multiplayer screens is fixed.
 - **Spanish `Quit` mistranslation (2026-12-19):** the `Quit` button read "quit smoking"; it is now `Salir` (translation data shared by the four editions). A similar mistranslation of the German `Quit` remains.
 - **Final ending and cancel (2026-12-18):** confirming the last mission's victory message shows a full-screen ending and returns to the main menu. Cancel on the multiplayer selection screens also returns to the main menu.
-- **Moved Edit storage (reported 2026-12-16):** entering Edit after moving the install folder or the user storage no longer ends in an error. [Cause and checks](docs/exe/cpp-startup-editor-fixes-1472-20261216.md)
 
 # Project layout and development goals
 
@@ -94,10 +94,10 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | `cpppj/` | C++20/Win32 reconstruction and tests (main line) |
 | `dotnetpj/` | C#/MonoGame DesktopGL clone and tests |
 | `webpj/` | HTML + JavaScript web clone (`www/`), static web server, tests and asset preparation tools |
-| `elecpj/` | Electron edition (shares webpj's game source; main process, preload, renderer entry, packaging/Windows and Linux distribution scripts, tests and porting map) |
+| `elecpj/` | Electron edition (shares webpj's game source; main process, preload, renderer entry, packaging and Windows/Linux/macOS distribution scripts, tests and porting map) |
 | `assets/game-data/` | Clone graphics, maps, missions, music and sound effects |
 | `assets/lang/` | Shared translations (Korean, Japanese, German, French and Spanish translation tables and mission/help text). Used by all four editions. |
-| `fonts/` | Galmuri11 for Korean and Noto Sans fonts for other languages. dotnetpj packages external Galmuri11 files; screen wiring is pending. |
+| `fonts/` | Galmuri11 for Korean and Noto Sans fonts for other languages. dotnetpj ships Galmuri11 in its external `fonts/` folder and uses it for Korean and Japanese. |
 | `docs/` | Analysis evidence, reconstruction, build, gameplay and verification notes |
 | `tools/`, `analyzeManager/` | Static analysis, original-game observation and verification tools |
 | `originals/`, `originalCD/` | Original version 10.78 and CD version 10.72 analysis material |
@@ -105,7 +105,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | `extracted/` | Refined decompilation output and raw build/test logs. Not in Git, so present only on the PC that produced it. |
 | `screenShots/`, `playingVideos/`, `originalFanGame/` | Screenshot, recording and fan-game references. Large recordings and fan-game code are excluded from Git and may be absent on a given PC. |
 
-Korean building and unit names follow the [shared naming policy](docs/korean-unit-names.md). Priest, Temple, Bridge, Thrower, Geyser, Altar, Residence and Empty may be translated; other names use Korean phonetic spellings, including Workshop → 워크샾 and Generator → 제네레이터. cpppj's translation table (`xlat.korean`, 579 entries) and dotnetpj's menus and unit titles (the shared 55-entry table) use the same names. cpppj and webpj have translated their menus, help and mission scripts into Korean (a full human review of the text is left to the user); the Korean screens of dotnetpj's new path are wired up in R8 phase 6.
+Korean building and unit names follow the [shared naming policy](docs/korean-unit-names.md). Priest, Temple, Bridge, Thrower, Geyser, Altar, Residence and Empty may be translated; other names use Korean phonetic spellings, including Workshop → 워크샾 and Generator → 제네레이터. cpppj's translation table (`xlat.korean`, 579 entries) and dotnetpj's menus and unit titles (the shared 55-entry table) use the same names. cpppj and webpj have translated their menus, help and mission scripts into Korean (a full human review of the text is left to the user); dotnetpj also shows Korean screens and Korean mission text.
 
 Read [AGENTS.md](AGENTS.md) and each project's handover ([cpppj/shared](LEFT_JOBS.md), [dotnetpj](LEFT_JOBS.dotnetpj.md), [webpj/elecpj](LEFT_JOBS.webpj.md)) before working. Original-game and separate-window execution follows the [execution-confirmation rules](docs/execution-confirmation.md). Original analysis files are protected; changes to clone data belong in `assets/game-data/`.
 
@@ -186,7 +186,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File cpppj\package-cpppj.ps1 D:\d
 
 # C# + MonoGame clone build and run (dotnetpj, in development)
 
-Run the commands below from the project root (`NetstormReborn`). The game is written in C# with MonoGame DesktopGL, and the target framework is `net10.0`. The executable project is `Netstorm.Game` (output `Netstorm.exe`); it currently runs the menus, mission entry, the in-game menu, the world object menu and Tutorial 1–6 hint progression, and full world gameplay is not available yet.
+Run the commands below from the project root (`NetstormReborn`). The game is written in C# with MonoGame DesktopGL, and the target framework is `net10.0`. The executable project is `Netstorm.Game` (output `Netstorm.exe`); it can currently be played through the menus, campaign, tutorials, skirmish and Edit; see the development status above for known defects and remaining work.
 
 Windows builds also require CMake 3.21 or later and the Visual Studio 2022 or Build Tools C++ tools alongside the .NET 10 SDK. The existing upstream Smacker C decoder is automatically built as a separate, replaceable `NetstormSmacker.dll`; publishing includes its corresponding source and LGPL license. Players do not need CMake or a compiler. See the [DN 1.247 record](docs/dotnet-canon-1247-20261129.md) for manual decoder builds and verification scope.
 
@@ -210,7 +210,7 @@ dotnet test dotnetpj/Netstorm.sln -c Release --no-build
 dotnet run --project dotnetpj/src/Netstorm.Game -c Release --no-build -- --window --set "currentLanguage=english"
 ```
 
-Use `--set "currentLanguage=english"` for the current English path. Since 1.228 the OS language is detected before settings load, and Korean screens and Korean mission text are drawn with the externally packaged Galmuri11 font. Since 1.041, settings and progress are written to `Saves/options.cfg` under the user root (`%USERPROFILE%\Saved Games\Netstorm\Saves\` on Windows, `$HOME/.netstorm/Saves/` on Linux); the install folder is only read. Build output goes to `dotnetpj/src/Netstorm.Game/bin/Release/net10.0/`. A normal build produces an executable for the OS it was built on; to build binaries for another OS, use the `-r` option shown below.
+The game follows the OS language at first, and Options ▸ Language in the main menu switches between the six languages (`--set "currentLanguage=english"` also works). Korean and Japanese are drawn with the externally packaged Galmuri11 font. Settings and progress are written to `Saves/options.cfg` under the user root (`%USERPROFILE%\Saved Games\Netstorm\Saves\` on Windows, `$HOME/.netstorm/Saves/` on Linux); the install folder is only read. Build output goes to `dotnetpj/src/Netstorm.Game/bin/Release/net10.0/`. A normal build produces an executable for the OS it was built on; to build binaries for another OS, use the `-r` option shown below.
 
 ## Distributable binaries with the runtime included
 
@@ -228,7 +228,7 @@ dotnet publish dotnetpj/src/Netstorm.Game/Netstorm.Game.csproj -c Release -r win
 
 If the .NET 10 runtime is already installed on the PC that will run the game, you can make a smaller package. Change `--self-contained true` to `--self-contained false` in the commands above, and use a separate output folder such as `dist/win-x64-fdd` or `dist/linux-x64-fdd`.
 
-Create the distributable zip with the script below. If you omit the output path it prompts for one, and an empty answer cancels. By default the receiving PC must have the .NET 10 runtime installed; add `-SelfContained` to bundle the runtime. It publishes to a temporary folder, so nothing is left in `dist/`.
+Create the distributable zip with the script below. If you omit the output path it prompts for one, and an empty answer cancels. By default the receiving PC must have the .NET 10 runtime installed; add `-SelfContained` to bundle the runtime. It publishes to a temporary folder, so nothing is left in `dist/`. The zip also contains `R.exe`, the local multiplayer server built from cpppj Release (`-ServerExe` sets its location, `-WithoutServer` leaves it out; [server usage, in Korean](docs/dotnet-server-usage.md)).
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File dotnetpj\package-dotnetpj.ps1 D:\dist\NetstormReborn-dotnetpj.zip
