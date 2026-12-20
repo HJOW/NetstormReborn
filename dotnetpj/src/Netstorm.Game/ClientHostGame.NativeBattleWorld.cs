@@ -171,6 +171,8 @@ public sealed partial class ClientHostGame
             // 팔레트가 정해진 뒤 월드 화면 영역·수집·그리기 장치를 묶는다. 2026-12-20 2.346에서 추가했다.
             // 없으면 전투 Session이 만들어져도 월드를 그리지 않아 이전 메타맵 화면이 남았다.
             BindNativeBattleWorldDrawing(session);
+            // 송금(0x6c) 수신의 안내·가산·재방송을 묶는다.
+            session.BindBattleMoneyNotice((message, player, value) => NativeWarnings.BattleStatus(unchecked((int)message), unchecked((int)player), value));
         }
         catch
         {

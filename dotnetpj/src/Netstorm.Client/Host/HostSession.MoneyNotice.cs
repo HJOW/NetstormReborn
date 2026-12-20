@@ -55,6 +55,19 @@ public sealed partial class HostSession
         return IncomeAmounts[options[21]];
     }
 
+    /// <summary>원격 전투의 0x6c 장치를 이 세션의 보상·건설·방송으로 묶는다(cpp 45c3c0의 같은 효과).</summary>
+    /// <param name="notice">안내 표시(종류, 보낸 소유자, 금액)다.</param>
+    /// <remarks>2026-12-20 2.351에서 추가했다. 그전에는 연결이 없어 전투에서 송금하면 서버가 종료했다.</remarks>
+    public void BindBattleMoneyNotice(Action<uint, uint, int> notice)
+    {
+        BuildMoneyNoticeWorldDevices(
+            notice,
+            packet => (_surfaceStorage ?? throw new InvalidOperationException("송금 방송의 실제 저장소 미연결")).BroadcastAssetPacket(packet),
+            (type, player, x, y, argument, direction) => WorldConstructionPlace.ChargeShortfall(type, player, x, y, argument, direction),
+            (owner, amount) => Reward.AddSp(owner, amount),
+            amount => Reward.AddSp(MissionPlayer.BattleOwner, amount));
+    }
+
     /// <summary>같은 실제 본체로 고정 0x6c 수신을 실행한다.</summary>
     public void ReceiveWorldMoneyNotice(ReadOnlyMemory<byte> packet)
     {
