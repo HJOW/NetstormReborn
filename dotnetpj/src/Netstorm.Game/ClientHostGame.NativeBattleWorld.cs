@@ -145,6 +145,9 @@ public sealed partial class ClientHostGame
             RawLocalMissionState login = _nativeBattleLoginState ?? throw new InvalidOperationException("전투 State7 로그인 분배기 미준비");
             login.RunStarting(() =>
             {
+                // 원문 State7의 004993c0 위치다. 전투 월드 크기로 카메라 한계를 다시 정한다. 2026-12-20 2.347에서 추가했다.
+                // 없으면 메타맵의 한계가 남아 참가자 카메라가 자기 섬에 닿지 못했다.
+                InitializeNativeRendererView();
                 _localState.ActivityEnd.Value = _surfaceGlobals.WallSeconds() + 10;
                 BinaryPrimitives.WriteUInt32LittleEndian(state.Immediate.Span.Slice(4, 4), 20);
                 login.Request(8);
@@ -190,6 +193,8 @@ public sealed partial class ClientHostGame
         var storage = _surfaceGlobals.Storage;
         session.BuildWorldDrawingDevices(storage.Hash, storage.Pool, storage.Types, storage.Shapes, NativeMapView, _driver.Screen.Width, _driver.Screen.Height);
         BindMissionWorldDrawing(AssetTables.ShapeImage, session, AssetTables.Definitions);
+        // 생산 덱의 유지 Idle을 켠다. 내용물은 로그인 완료 뒤 채워진다.
+        EnsureMissionProductionDeck();
     }
 
     /// <summary>State7/즉시8 도중 실패한 미완성 Session·Runtime·수송·로그인 분배기를 앞선 부분 실패 접두 보존과 함께 반납한다.</summary>
