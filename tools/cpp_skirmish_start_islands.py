@@ -50,6 +50,8 @@ for fort, secs in sorted(data.items()):
         if len(live) != 1 or ' priest ' not in live[0]:
             continue
         index = int(sec[4:])
+        if base.lower() == 'sh3_n_2' and index == 4:  # 사제가 시작 지면 밖에 놓여 이동하지 못하는 영역이다.
+            continue
         s = sections_of(os.path.join(root, fort))
         if len(s) < 7 or len(s[6]) != 120:
             continue

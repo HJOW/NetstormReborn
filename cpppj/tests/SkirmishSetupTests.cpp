@@ -140,6 +140,15 @@ TEST_CASE(Skirmish_LaunchScript) {
     size.aiCount = 7; CHECK(BuildSkirmishLaunch(size, 1).mapSize == 3 && BuildSkirmishLaunch(size, 1).islands.size() == 8);
 }
 
+// 실제 제품의 무작위 시작 후보에서 지면 밖 사제 배치가 재도입되지 않았는지 검사한다.
+TEST_CASE(SkirmishSetup_ExcludesOffIslandPriestCandidate) {
+    const auto pool=SkirmishStartIslandPool(); // 모든 사람·AI 소유자가 공유하는 실제 후보 표다.
+    CHECK(pool.size()>=static_cast<std::size_t>(kSkirmishMaxAi+1));
+    for (const auto& island:pool) { // 동일 fort의 다른 영역을 제한하지 않고 확인된 영역만 거부한다.
+        CHECK(!(island.fort=="sh3_n_2" && island.territory==4));
+    }
+}
+
 // 빈 월드 fort: 길이 표 35개 섹션을 유지하고 Chaff/Territory/Terr만 비운다. 입력이 틀리면 빈 결과다.
 TEST_CASE(Skirmish_EmptyWorldFort) {
     std::vector<std::uint8_t> base{'F', 0};

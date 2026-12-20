@@ -18,7 +18,6 @@
 {"school5",0},
 {"school5",1},
 {"school5",2},
-{"sh3_n_2",4},
 {"sw_m2",2},
 {"tnron42",5},
 {"tnron51",4},

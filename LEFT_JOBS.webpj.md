@@ -489,7 +489,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 
 <a id="wb-skm"></a>
 
-- [ ] **WB-SKM-01 스커미시 시작 섬 후보 2건 판정** [검증·수정] — 2026-12-19 DN 2.320이 후보 22개 가운데 `sh3_n_2` 4번·`tnron51` 4번은 전투 섬으로 만들면 사제가 지면 밖에 놓여 움직이지 못함을 확인해 DN 후보에서 뺐다. 웹 `www/core/skirmish-setup.js`의 `SKIRMISH_START_ISLANDS`에는 두 후보가 남아 있고 웹·Electron에서의 재현은 확인하지 않았다(cpppj도 미확인, [LEFT_JOBS.md](LEFT_JOBS.md) 머리). 완료 기준: 후보별 재현/미재현 기록, 재현하면 후보 제외 또는 배치 수정과 검사·번들. WV-3. [DN 2.320](docs/dotnet-canon-2320-20261219.md)
+- [ ] **WB-SKM-01 스커미시 시작 섬 후보 2건 판정** [검증·수정] — 2026-12-19 DN 2.320이 후보 22개 가운데 `sh3_n_2` 4번·`tnron51` 4번은 전투 섬으로 만들면 사제가 지면 밖에 놓여 움직이지 못함을 확인해 DN 후보에서 뺐다. 웹 `www/core/skirmish-setup.js`의 `SKIRMISH_START_ISLANDS`에는 두 후보가 남아 있고 웹·Electron에서의 재현은 확인하지 않았다. cpppj1503에서는 `sh3_n_2` 4번 이동 불능이 재현돼 후보에서 제외됐고 `tnron51` 이동은 미판정이다([근거](docs/exe/cpp-skirmish-island-1503-20261221.md)). 완료 기준: 후보별 재현/미재현 기록, 재현하면 후보 제외 또는 배치 수정과 검사·번들. WV-3. [DN 2.320](docs/dotnet-canon-2320-20261219.md)
 
 ### 3.8 원본 관측 연결 이월
 
