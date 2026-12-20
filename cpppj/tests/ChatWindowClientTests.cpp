@@ -13,6 +13,7 @@
 #include "client/ClientCoreDataGlobals.h"
 #include "client/ClientGameplayGlobals.h"
 #include "client/ClientConnectionGlobals.h"
+#include "client/ClientPacketSources.h"
 #include "client/ClientPlayerRecords.h"
 #include "client/ClientDotCommandGlobals.h"
 #include "client/RawDotCommandRegister.h"
@@ -345,7 +346,7 @@ TEST_CASE(ChatWindowClient_ReceiveActualIdentityLogContextAndShow) {
 TEST_CASE(ChatWindowClient_EnterActualPacketQueueRelayAndSharedLog) {
     ChatScene scene;ChatIdentityInputs(scene);scene.storage->ownerMode.battle=1;InitializeClientChatManager(scene.client);auto context=scene.Context();BindClientChatRecipients(context,scene.client,scene.storage,[] { return std::string_view("LocalUser"); });
     netstorm::o::PacketDispatchHooks devices;devices.now=[] { return 1U; };devices.record=[](auto&,auto,auto) {};devices.terminate=[](auto&) {};devices.close=[](auto&) {};devices.release=[](auto&) {};
-    const auto registry=scene.client.ConnectionGlobals();EditorLocalTransport wire(scene.client.PlayerRecords()->Records(),scene.client.GameplayGlobals()->Server(),devices,registry);wire.Open(6799);auto globals=scene.client.ChatWindowGlobals();
+    const auto registry=scene.client.ConnectionGlobals();auto wireOwner=std::make_shared<EditorLocalTransport>(scene.client.PlayerRecords()->Records(),scene.client.GameplayGlobals()->Server(),devices,registry);auto& wire=*wireOwner;registry->PacketSources()->Publish(wireOwner);wire.Open(6799);auto globals=scene.client.ChatWindowGlobals(); // 실제 전송 소유자를 같은 Client Source 장부에 공개한다.
     ChatReceiveHooks receive;receive.read=[&](auto at)->std::uint32_t { if (at==0x548740) return globals->window.current;if (at==0x594fbc) return 1;if (at==0x548710) return globals->receivedMask;if (at==0x540c74) return 100;if (at==0x540c70) return 1;if (at==0x5b5dd8) return scene.menus->ChatMessageColor();if (at>=0x595200 && at<0x595200+81*4) return 1;if (at==0x594fc8 || at==0x5ca92c || (at>=0x52f81e && at<0x52f827)) return 0;throw std::logic_error("Console 큐 수신 검사 전역 없음"); };
     receive.ignored=[&](auto subscriber) { return std::find(globals->ignored.begin(),globals->ignored.end(),subscriber)!=globals->ignored.end(); };receive.config=[](auto) { return 1; };receive.owner=[&](auto subscriber) { return FindClientChatSenderOwner(scene.client,*scene.storage,"LocalUser",subscriber); };
     receive.wake=[](auto) {};receive.sound=[](auto) { CHECK(false); };receive.append=[&](auto root,auto text,auto current) { scene.menus->AppendChatLog(root,text,current); };receive.show=[&] { scene.menus->ShowChatWindow(); };

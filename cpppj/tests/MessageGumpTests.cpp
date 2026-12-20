@@ -78,7 +78,7 @@ TEST_CASE(MessageGump_PauseNative324) {
 // 지원하지 않는 종류와 선택된 Challenge 조회 누락을 성공으로 대체하지 않는다.
 TEST_CASE(MessageGump_MissingSelectedBranchesStayExplicit) {
     MessageScene scene;MessageGump message(scene.create,scene.Hooks());bool unsupported{};
-    try { static_cast<void>(message.Construct(kNode,18,0,0)); } catch (const std::logic_error&) { unsupported=true; }
+    try { static_cast<void>(message.Construct(kNode,19,0,0)); } catch (const std::logic_error&) { unsupported=true; }
     CHECK(unsupported && scene.trace.empty());
     auto hooks=scene.Hooks();hooks.challengePlayerName={};scene.challenge=1;MessageGump challenge(scene.create,std::move(hooks));bool missing{};
     try { static_cast<void>(challenge.Construct(kNode,11,1,0)); } catch (const std::logic_error&) { missing=true; }

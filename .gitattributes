@@ -3533,3 +3533,7 @@ elecpj/tests/fixtures/meta-object-input-cpp-20261217.tsv -text whitespace=cr-at-
 
 # 메타 존 메뉴와 하강 확인의 독립 C++ 관측을 보존한다.
 elecpj/tests/fixtures/meta-zone-input-cpp-20261217.tsv -text whitespace=cr-at-eol
+
+# Web과 C++ 공통 MOD API의 원문 바이트를 Windows 체크아웃에서도 보존한다.
+webpj/www/modding/mod-api.js text eol=lf
+webpj/www/modding/mod-package.js text eol=lf
