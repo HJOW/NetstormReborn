@@ -1,6 +1,6 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
-**제품1496 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1497 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **다음은 [유닛 생산 비용 변경](#unit-production-cost-change) 적용이다(2026-12-21 사용자 요청).** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
+**제품1496 일부 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1498 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **다음은 [유닛 생산 비용 변경](#unit-production-cost-change) 적용이다(2026-12-21 사용자 요청).** 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
 
 현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1481 보관본](LEFT_JOBS.old.md#archive-20261220-through-1481)에, 그 앞 정리의 원문과 보관본 목록은 [7절](#refs)에 있다. 단위별 구현·검증은 각 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
 
@@ -153,7 +153,7 @@
 | 항목 | 현재 기준 |
 | --- | --- |
 | **이전 완결 제품1479·다음 배포** | Release `Netstorm.exe` SHA256 `772907fac5b8c6305863f253a2c2f00c50cb17ff4837217ad638e2f8d5cb1a2a`, `R.exe` SHA256 `d0522e8e4b1e4ab539bb0bcecfb123e4f82a1a3ba287ee698e05df95a09ef482`(2026-12-18 09:56 빌드, 2026-12-20 작업 트리 실측). 최종 엔딩·멀티 취소 복귀를 포함하며 집중226/226·엔딩 실제6화면/재시작6·취소 영/한 실제 왕복 종료0. 정식 ZIP은 아직 없다([CP-ZIP-1](#cp-zip)). [1478](docs/exe/cpp-final-ending-1478-20261218.md)·[1480](docs/exe/cpp-multiplayer-cancel-1480-20261218.md) |
-| **제품1496 일부** | Release `Netstorm.exe` SHA256 `0df22b7cd7a496f2895b7ba89dc64786d8d82d4b1f5abfa41e56113e46709ecc`, `R.exe` SHA256 `9201643ba0a4783ba18a93a9e96a5e2c75135bfacb3380a2400c8973e508bf77`. 두 유닛 단가를 변경했으며 집중 경계·표시 검증 중이다. [1496](docs/exe/cpp-production-costs-1496-20261221.md) |
+| **제품1496 일부** | Release `Netstorm.exe` SHA256 `0df22b7cd7a496f2895b7ba89dc64786d8d82d4b1f5abfa41e56113e46709ecc`, `R.exe` SHA256 `9201643ba0a4783ba18a93a9e96a5e2c75135bfacb3380a2400c8973e508bf77`. 두 유닛 단가와 플레이어 경계·표시를 검증했고 AI 관련 별도 조사만 문서로 남겼다. [1496](docs/exe/cpp-production-costs-1496-20261221.md) |
 | 이전 제품 해시 | 1447·1465·1468·1472의 EXE/R SHA-256은 각 근거 문서와 [1481 보관본](LEFT_JOBS.old.md#archive-20261220-through-1481) 0.5절에 있다. |
 | 실행·플레이 | 10.78 메뉴·미션·스커미시 플레이 가능. CD는 메뉴만 확인했고 튜토리얼/플레이 미완료다. 전체 원본 동일성은 미확정이다. |
 | ZIP·전체 검사 | **최신 ZIP1431**은 제품1428·2,136항목 전수 SHA256·한글 경로 사본 제작 예제 실제 로그/종료0·설치/보호 불변([1431](docs/exe/cpp-mod-author-guides-1431-20261130.md)). 기존1429의 MOD/off·고정/오류 복구9프로세스 관문은 별도 유지한다. 전체 관문은 **1327 M8**(제품1326: ZIP1,437항목·배포38고유경로(일반31+데모3+언어Credits3+스커미시1)·QuickJS6/6·배포1,437/보호2,808불변, 최신 선정752는751통과·NB08 검사1실패 뒤 해당1건 교정 통과, [1327](docs/exe/cpp-m8-final-gate-1327-20261122.md))과 일본어 최종 관문1362다. 최신 전체34진입은1327이며 전체 솔루션 전수 통과로 확대하지 않는다. ZIP별 경로·바이트·SHA-256과 확인 범위는 [3절](#final-gate) 표에 있다. |
@@ -343,15 +343,15 @@
 
 ### 0.19 다음 작업 — 특정 유닛의 생산 비용 변경(추가 요청 5번, 네 판본 공통, 2026-12-21)
 
-**진행 중(1496).** cpppj 10.78 제품의 두 단가를 TYPE 로딩에 반영하고 실제 튜토리얼 5 생산·배치 차감300/200 SP를 확인했다([근거](docs/exe/cpp-production-costs-1496-20261221.md)). 원본 자료·CD·분석용 로더는 유지한다. 다음1497에서 가격 표시·자금 경계·다른 판본 인계를 확인한다. cpppj·dotnetpj·webpj·elecpj 모두 다음 스톰파워 요구량을 적용한다.
+**진행 중(1496).** cpppj 10.78 제품의 두 단가를 TYPE 로딩에 반영하고 실제 튜토리얼 5 생산·배치 차감300/200 SP를 확인했다([근거](docs/exe/cpp-production-costs-1496-20261221.md)). 원본 자료·CD·분석용 로더는 유지한다. 1497에서 실제 생산 정보창 300/200 표시와 플레이어 부족·정확·초과 경계 6회 및 반복 검사 도구를 확인했다([근거](docs/exe/cpp-production-cost-validation-1497-20261221.md)). [다른 판본 이식 기준](docs/unit-production-cost-contract-20261221.md)을 인계했다. AI 생산 자금 관련 새 요청은 사용자가 이번에는 문서에만 반영하라고 했으므로 조사하지 않았다. cpppj·dotnetpj·webpj·elecpj 모두 다음 스톰파워 요구량을 적용한다.
 
 | 유닛 | 기존 생산 비용 | 변경 생산 비용 |
 | --- | --- | --- |
 | Sun disc Thrower | 300 SP | **200 SP** |
 | Stone Tower | 400 SP | **300 SP** |
 
-- [ ] **CP-COST-1 비용 적용·검증·인계.** 생산 비용의 원천 자료와 실제 계산 경로를 찾아 변경하고 생산 메뉴/도움말 가격, 생산 가능 여부와 SP 부족 판정, 실제 SP 차감 및 AI 생산 비용 판정이 같은 값을 쓰도록 한다. 완료 기준: 두 유닛의 변경 금액과 그 직전/정확히 충족하는 SP의 경계 검사, 실제 생산 시 차감·표시 확인, 다른 유닛 가격 보존 및 다른 세 판본에 적용 근거 인계. 관련 기존 검사·가격 표기도 함께 갱신한다.
-- **다른 판본의 다음 작업:** [DN-COST-1](LEFT_JOBS.dotnetpj.md#next-user-requests-20261220)·[WB-COST-1·EL-COST-1](LEFT_JOBS.webpj.md#unit-production-cost-change). 이번에는 인계 등록만 했으며 제품 코드와 비용 자료는 변경하지 않았다.
+- [ ] **CP-COST-1 비용 적용·검증·인계.** 제품 단가·플레이어 생산 표시/차감/경계와 다른 판본 인계는1496~1497 완료했다. **남음:** AI 생산 비용 적용 확인은 사용자 지시로 문서에만 등록한 [CP-AIPROD](#ai-production-funds)와 겹치므로 별도 진행 지시 전 보류한다. 과거 원본 400 SP에 고정된 `cpp_tutorial_five_production_smoke.py --output`은 역사 검증을 보존하며 최신 경계에는 `cpp_unit_cost_runtime_smoke.py`를 쓴다.
+- **다른 판본의 다음 작업:** [DN-COST-1](LEFT_JOBS.dotnetpj.md#next-user-requests-20261220)·[WB-COST-1·EL-COST-1](LEFT_JOBS.webpj.md#unit-production-cost-change). CPP 제품은1496에서 적용하고 이식 기준을 등록했다. 다른 판본 제품 변경은 미착수다.
 
 <a id="ai-production-funds"></a>
 
