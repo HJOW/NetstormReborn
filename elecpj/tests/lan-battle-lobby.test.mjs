@@ -1,7 +1,7 @@
 // 실제 별도 TCP/MOD 제어와 명단·시작 ACK/drain·오류·반납을 게임 성공 비트 없이 검사한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lobbyScene,rawLobbyPeer,chooseLobbyPort,untilLobby,cycleLobby,joinedLobbyPair,knownLobbyMods} from './lan-battle-lobby-support.mjs';
+import {lobbyScene,rawLobbyPeer,chooseLobbyPort,tcpPortOwnerPids,untilLobby,cycleLobby,joinedLobbyPair,knownLobbyMods} from './lan-battle-lobby-support.mjs';
 import {freezeModLanSnapshot} from '../src/network/mod-lan-snapshot.js';
 import {encodeLobbyEnvelope,putLobbyWord,copyLobbyText} from '../src/network/lan-lobby-wire.js';
 // 시작/합의는 현재 제어 연결과 실제 송신 drain 뒤에만 얻는다.
@@ -91,8 +91,21 @@ test('잘못된 원격 Join은 실제 해당 TCP만 닫고 다른 host/Player를
 });
 
 test('OS listen 준비 중 최종 반납은 늦은 listener까지 닫고 같은 채널/포트를 다음 owner에 돌려준다',async(t)=>{
-    const s=lobbyScene(t),port=await chooseLobbyPort(),opening=s.owner.host(1234,'Pending',port,6801,7),rejected=assert.rejects(opening,/반납\/취소/u),disposing=s.owner.dispose();await Promise.all([rejected,disposing]);assert.throws(()=>s.owner.poll(),/반납/u);assert.equal(s.owner.dispose(),disposing);
-    const {LanBattleLobby}=await import('../src/network/lan-battle-lobby.js'),next=new LanBattleLobby(s.players,s.lifetime,()=>0,s.channel);try{try{await next.host(1234,'Next',port,6801,7);}catch(error){console.error('반납 뒤 같은 포트 재할당 실패:',port);throw error;}assert.equal(next.isHost(),true);assert.equal(next.failed(),false);}finally{await next.dispose();}
+    // 후보 포트는 chooseLobbyPort가 listener를 반납한 뒤에야 쓰이므로, 다른 검사 프로세스가 그 사이에 같은 번호를 받으면 10048이 난다(E2444). 그 경우만 새 포트로 다시 시도하고 이 프로세스가 점유 중이면(반납 지연) 실패시킨다. (2026-12-22 EL-9-54)
+    for(let attempt=0;;attempt++){
+        const s=lobbyScene(t),port=await chooseLobbyPort(),opening=s.owner.host(1234,'Pending',port,6801,7),rejected=assert.rejects(opening,/반납\/취소/u),disposing=s.owner.dispose();await Promise.all([rejected,disposing]);assert.throws(()=>s.owner.poll(),/반납/u);assert.equal(s.owner.dispose(),disposing);
+        const {LanBattleLobby}=await import('../src/network/lan-battle-lobby.js'),next=new LanBattleLobby(s.players,s.lifetime,()=>0,s.channel);
+        try{
+            try{await next.host(1234,'Next',port,6801,7);}
+            catch(error){
+                const owners=tcpPortOwnerPids(port);
+                console.error('반납 뒤 같은 포트 재할당 실패:',port,'점유 프로세스',owners);
+                if(attempt<4&&owners&&owners.length&&!owners.includes(process.pid))continue; // 다른 프로세스의 우연한 점유이므로 새 포트로 다시 시도한다.
+                throw error;
+            }
+            assert.equal(next.isHost(),true);assert.equal(next.failed(),false);return;
+        }finally{await next.dispose();}
+    }
 });
 
 // MOD 불일치는 Native2/게임 단계 이전 제어 합의에서만 거부하고 host의 정상 대기를 유지한다.

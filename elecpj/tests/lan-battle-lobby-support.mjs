@@ -1,6 +1,7 @@
 // LAN 대기실 검사는 실제 Node OS TCP와 main/preload MessagePort 장치만 사용한다.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {freezeModLanSnapshot} from '../src/network/mod-lan-snapshot.js';
 import {MessageChannel} from 'node:worker_threads';
 import {createRequire} from 'node:module';
@@ -14,6 +15,14 @@ const {LanSocketSession}=createRequire(import.meta.url)('../main/lan-socket-sess
 function mainPort(port){const listeners=new Map();return{on:(name,listener)=>{const wrapped=name==='message'?(data)=>listener({data}):listener;listeners.set(listener,wrapped);port.on(name,wrapped);},off:(name,listener)=>{const wrapped=listeners.get(listener);if(wrapped){port.off(name,wrapped);listeners.delete(listener);}},start:()=>port.start(),postMessage:(value)=>port.postMessage(value),close:()=>port.close()};}
 // 다음 실제 bind에 쓸 포트를 OS에서 고르고 자기 임시 listener만 반납한다.
 export async function chooseLobbyPort(){const socket=new RootSocketDevice();assert.equal(await socket.listen(0),true);const bytes=socket.localAddress(),port=(bytes[2]<<8)|bytes[3];socket.close();await socket.waitClosed();return port;}
+// 지정한 TCP 포트를 LISTENING 상태로 점유한 프로세스 번호 목록을 돌려준다. Windows `netstat -ano`만 읽으며 다른 플랫폼은 null(판정 불가)이다.
+// 사용: 포트 재할당이 10048로 실패했을 때 이 프로세스의 listener 반납 지연(번호에 process.pid 포함)과 다른 검사 프로세스의 우연한 점유를 구별한다. (2026-12-22 EL-9-54: 간헐 충돌 원인 판정을 위해 추가)
+export function tcpPortOwnerPids(port){
+    if(process.platform!=='win32')return null;
+    const text=execFileSync('netstat',['-ano','-p','tcp'],{encoding:'utf8'}),pids=new Set(); // 각 줄: 프로토콜 로컬주소 외부주소 상태 PID
+    for(const line of text.split(/\r?\n/u)){const cells=line.trim().split(/\s+/u);if(cells.length>=5&&cells[0]==='TCP'&&cells[1].endsWith(':'+port)&&cells[3]==='LISTENING')pids.add(Number(cells[4]));}
+    return [...pids];
+}
 // 실제 OS/MessagePort 조건을 유한 watchdog까지 기다린다. 게임 시간/성공 비트는 진행시키지 않는다.
 export async function untilLobby(read){const end=performance.now()+15000;while(performance.now()<end){const value=await read();if(value)return value;await new Promise((resolve)=>setTimeout(resolve,3));}throw new Error('LAN 실제 제어 진행 기한 초과');}
 // 명시 Player1620BYTE와 실제 채널을 강하게 보유하고 TCP를 먼저 반납한다.
