@@ -30,6 +30,9 @@ export class RawPacketDelayQueue {
         const mark=connection.execution,entry={sender,receiver,address:connection.address.slice(),connection,execution:new PacketExecutionMark(mark?.ledger??null,mark?.generation??0),selectedType,packet:null,deadline:0};
         if(!(packet instanceof Uint8Array)||packet.length<4)throw new RangeError('지연 packet 헤더 물리 부족');dispatch.registration(packet[1]).clone().notifyObserver(packet,1);const length=packet[2]|packet[3]<<8;if(length>packet.length)throw new RangeError('지연 packet 선언 길이 물리 초과');entry.packet=packet.slice(0,length);entry.deadline=delay*0.001+this.#globals.wall();this.#ring[this.#write]=entry;this.#write=(this.#write+1)%this.#ring.length;entry.execution.record('queued',selectedType,receiver.nativeEntry);return delay;
     }
+    // 아직 배송하지 않은 대기 Entry 수다(ring 쓰기/읽기 위치 차이). 읽기 전용 관측이며 시계·난수·packet을 건드리지 않는다. (2026-12-22 WB EL-9-51 지연 큐 대기 수 관측)
+    // 대기 Entry를 읽기 순서의 읽기 전용 사본으로 돌려준다(sender/selectedType/deadline/packet만). 관측 전용이며 상태를 바꾸지 않는다. (2026-12-22 WB EL-9-51)
+    snapshot() { const capacity=this.#ring.length,rows=[];for(let index=this.#read;index!==this.#write;index=(index+1)%capacity){const entry=this.#ring[index];if(entry)rows.push({sender:entry.sender,selectedType:entry.selectedType,deadline:entry.deadline,packet:Uint8Array.from(entry.packet??[])});}return rows; }
     // 선두의 deadline<now만 배송한다. 예외는 주소/depth를 복구하고 같은 선두를 다음 시도까지 보존한다.
     pump(connection) {
         this.#beginPump();const steps=this.#pumpSteps(connection);

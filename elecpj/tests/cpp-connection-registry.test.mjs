@@ -24,7 +24,7 @@ test('연결 Registry의 전체 표와 노드가 독립 C++ 원문과 같다',()
 
 // 무효한 버전과 동일 토큰의 모순된 생존 관측을 거부한다.
 test('연결 관측은 버전·물리·공유 관계의 손상을 거부한다',()=>{
-    const original=snapshots[1];assert.throws(()=>parseCppConnectionRegistry(original.replace('connection_registry\t1','connection_registry\t2')),/판번호/u);
+    const original=snapshots[1];assert.throws(()=>parseCppConnectionRegistry(original.replace('connection_registry\t1','connection_registry\t4')),/판번호/u); // 판 2는 열13(지연 큐 대기 수), 판 3은 열14(대기 항목 내용)를 더한 유효 판이며 알 수 없는 판 4를 거부한다.
     const rows=parseCppConnectionRegistry(original).map(row=>row.slice());rows[59][5]='0';
     assert.throws(()=>parseCppConnectionRegistry(rows.map(row=>row.join('\t')).join('\n')+'\n'),/공유/u);
     rows[59][5]='-';assert.throws(()=>parseCppConnectionRegistry(rows.map(row=>row.join('\t')).join('\n')+'\n'),/물리/u);
@@ -50,4 +50,32 @@ test('미등록 노드는 별칭 일치만으로 물리 일치로 판정하지 �
     const result=compareCppConnectionRegistry(snapshots[1],snapshots[1]);
     assert.equal(result.differences,0);
     assert.ok(result.unresolved.some(item=>item.kind==='unregistered-connection'&&item.slot===25));
+});
+
+// 판 2는 열13에 지연 큐 대기 수를 더하며 두 쪽이 모두 판 2이고 대기 수가 0이면 큐가 있어도 미해결로 남기지 않는다. (2026-12-22 WB EL-9-51)
+test('연결 관측 판 2는 지연 큐 대기 수를 비교하고 0이면 미해결에서 뺀다', () => {
+    const registry=new RawConnectionRegistry();applyConnectionRegistryInput(registry);
+    const first=dumpCppConnectionRegistry(registry);assert.ok(first.startsWith('netstorm_connection_registry\t1\n')); // 기본은 기존 13열이다.
+    const token=registry.view?.()?.pending?.[1]??[...registry.cleanup().pending].find(Boolean);
+    registry.node(token).delayQueue={pending:()=>0,snapshot:()=>[]};
+    const counted=dumpCppConnectionRegistry(registry,2);assert.ok(counted.startsWith('netstorm_connection_registry\t2\n'));
+    const same=compareCppConnectionRegistry(counted,counted);assert.equal(same.differences,0);assert.deepEqual(same.unresolved.filter(item=>item.kind==='delay-queue-content'),[]);
+    registry.node(token).delayQueue={pending:()=>2};
+    const busy=dumpCppConnectionRegistry(registry,2),difference=compareCppConnectionRegistry(counted,busy);
+    assert.ok(difference.differences>0); assert.ok(compareCppConnectionRegistry(busy,busy).unresolved.some(item=>item.kind==='delay-queue-content'));
+    assert.throws(()=>dumpCppConnectionRegistry(registry,4),/판번호/u);
+});
+
+// 판 3은 대기 항목 내용(sender·타입·deadline 비트·packet)까지 비교하며 내용이 같으면 미해결에서 뺀다. (2026-12-22 WB EL-9-51)
+test('연결 관측 판 3은 지연 큐 대기 항목 내용을 비교한다', () => {
+    const registry=new RawConnectionRegistry();applyConnectionRegistryInput(registry);
+    const token=[...registry.cleanup().pending].find(Boolean),entry=(packet,deadline=1.5)=>({sender:7,selectedType:3,deadline,packet:Uint8Array.from(packet)});
+    registry.node(token).delayQueue={pending:()=>1,snapshot:()=>[entry([1,2,3,4])]};
+    const base=dumpCppConnectionRegistry(registry,3);assert.ok(base.startsWith('netstorm_connection_registry\t3\n'));
+    assert.match(base,/\t1\t7:3:3ff8000000000000:01020304\n/u); // deadline 1.5의 IEEE 비트와 packet hex다.
+    const same=compareCppConnectionRegistry(base,base);assert.equal(same.differences,0);assert.deepEqual(same.unresolved.filter(item=>item.kind==='delay-queue-content'),[]);
+    registry.node(token).delayQueue={pending:()=>1,snapshot:()=>[entry([1,2,3,5])]};
+    assert.ok(compareCppConnectionRegistry(base,dumpCppConnectionRegistry(registry,3)).differences>0); // packet 한 바이트 차이를 잡는다.
+    registry.node(token).delayQueue={pending:()=>1,snapshot:()=>[entry([1,2,3,4],2.5)]};
+    assert.ok(compareCppConnectionRegistry(base,dumpCppConnectionRegistry(registry,3)).differences>0); // deadline 차이를 잡는다.
 });

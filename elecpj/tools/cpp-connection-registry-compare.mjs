@@ -4,6 +4,7 @@ import {parseCppConnectionRegistry} from './cpp-connection-registry.mjs';
 // 모든 차이를 세고 일부 예시와 미해결 buffer를 호출자에게 반환한다.
 export function compareCppConnectionRegistry(leftText,rightText) {
     const left=parseCppConnectionRegistry(leftText),right=parseCppConnectionRegistry(rightText),examples=[];
+    const width=left[5].length===right[5].length?left[5].length:13,counted=width>=14; // 두 쪽이 같은 판 2 이상이면 지연 큐 대기 수(열13)를, 판 3이면 대기 항목 내용(열14)도 비교한다.
     let differences=0;
     // 차이를 숨기지 않고 총계와 앞의 32개 사례를 기록한다.
     function difference(path,a,b) { differences+=1;if(examples.length<32) examples.push({path,left:a,right:b}); }
@@ -21,11 +22,11 @@ export function compareCppConnectionRegistry(leftText,rightText) {
     compareTokens('connection-or-buffer',[...leftNodes,...leftBuffers],[...rightNodes,...rightBuffers]); // 같은 발급기의 교차 별칭도 보존한다.
     if(left[4][1]!==right[4][1]) difference('pendingCount',left[4][1],right[4][1]);
     for(let i=5;i<60;i+=1) { // 토큰 자체를 제외한 노드 생존 상태와 물리 내용을 비교한다.
-        for(let j=4;j<13;j+=1) if(left[i][j]!==right[i][j]) difference(`node[${i-5}][${j}]`,left[i][j],right[i][j]);
+        for(let j=4;j<width;j+=1) if(left[i][j]!==right[i][j]) difference(`node[${i-5}][${j}]`,left[i][j],right[i][j]);
     }
     const unresolved=[]; // 현재 공개 API로 buffer 소유 바이트는 관측하지 못한다.
     for(let i=0;i<22;i+=1) if(leftBuffers[i]!=='0'||rightBuffers[i]!=='0') unresolved.push({kind:'buffer-content',slot:i,left:leftBuffers[i],right:rightBuffers[i]});
     for(let i=5;i<60;i+=1) if(left[i][4]==='1'||right[i][4]==='1') unresolved.push({kind:'unregistered-connection',slot:i-5,left:left[i][3],right:right[i][3]}); // 수명 물리를 더 이상 조회할 수 없는 현재 토큰이다.
-    for(let i=5;i<60;i+=1) if(left[i][11]==='1'||right[i][11]==='1') unresolved.push({kind:'delay-queue-content',slot:i-5,left:left[i][3],right:right[i][3]}); // 실제 큐 바이트는 이 관측 범위에 없다.
+    for(let i=5;i<60;i+=1) if((left[i][11]==='1'||right[i][11]==='1')&&(width<15&&(!counted||left[i][13]!=='0'||right[i][13]!=='0'))) unresolved.push({kind:'delay-queue-content',slot:i-5,left:left[i][3],right:right[i][3]}); // 대기 수가 0이 아니거나 판 1이면 실제 큐 바이트는 이 관측 범위에 없다.
     return {differences,examples,unresolved,connectionTokens:leftNodes.map((token,index)=>({left:token,right:rightNodes[index]})),bufferTokens:leftBuffers.map((token,index)=>({left:token,right:rightBuffers[index]}))};
 }
