@@ -44,3 +44,11 @@ HJOW-Athlon, Node v26.13.0. 전체 Session 덤프에 없던 Player 생산 Deck(�
 - 즉 CPP는 로그인 창 파괴를 프레임 루프의 `CleanupGumps` 단계(원문 004662b0, JS `netstorm.js`의 프레임 본문 `lifetime().cleanup()`)에서 하며, 생산 패널 격자 부착(`InventoryItemGump::Attach`)의 삭제 큐 정리는 그 이전에 파괴를 일으키지 않았다. CPP의 생산 패널 갱신은 `RawButtonControls::RefreshProduction` → `Route(kRefreshProductionEvent)`의 별도 사건 경로다(`NativeFortPreparation.cpp:76` 등).
 - JS는 LAN 시작 완료 처리(`finishNetstormLanBattleWorld`)가 생산 HUD 도킹(`finishInstall`→`refresh(3)`)을 즉시 수행해 같은 프레임의 `_prepareFrameWorldAfterNetwork`에서 격자를 붙이고 정리가 로그인 창을 먼저 파괴한다. 판정: **CPP의 LAN 시작 완료 시 생산 패널 격자 재부착은 프레임 `CleanupGumps` 뒤의 사건 경로에서 일어나며, JS의 즉시 `finishInstall` 재부착이 그보다 앞선다**(둘 중 어느 쪽이 원문 순서인지는 `RawProductionControls::Open`의 호출 지점과 `kRefreshProductionEvent` 발송 지점을 다음 단계에서 확정한다).
 - 수정은 공유 `client-production-panel.js`·`netstorm.js` 도킹 순서를 건드릴 수 있어 웹 영향(대응표 `RawProductionControls`·번들·정기 회귀)을 함께 판단해야 한다. 판정 전에는 공유 소스를 바꾸지 않았다.
+
+### 실험: 도킹의 즉시 격자 재부착 제거(E2904, 되돌림)
+
+가설 확인용으로 `ClientProductionPanel.finishInstall`의 `refresh(3)`(도킹 때 즉시 격자 재부착)만 임시로 없애고 free=1 수집(e2901 후보)을 재생했다(실험 뒤 변경과 임시 fixture 등록을 모두 되돌렸으며 추적 소스 변경 없음).
+
+- 시각 재생 순서 불일치는 **사라졌다**(로그인 창 파괴가 CPP처럼 프레임 `CleanupGumps`로 넘어갔다). 가설(JS의 즉시 재부착이 파괴를 앞당긴다)이 맞다.
+- 그러나 재생은 다음 차이에서 멈춘다: `host begin 전체 Session`의 `pool` 행(`27548 … 18` 대 CPP `27549 … 17`). begin 시점 풀의 사용 객체가 JS 18개, CPP 17개로 하나 더 많다. 도킹 즉시 재부착을 없애도 JS에서만 한 객체가 더 할당돼 있다(자유 목록 머리도 다름). free=1의 Deck 항목(무료 기술 TYPE 153)이 만드는 생산 내용물(`InventoryItem`·`Form`)의 생성 시점이 JS가 CPP보다 앞선다는 뜻으로 읽히며 CPP 쪽은 다음 Idle(`RawProductionControls::Idle`의 `UpdateContents`)에서 만든다.
+- 정리: 도킹의 즉시 재부착(`finishInstall`)은 캠페인(웹) 쪽 L2/L3 오라클과 연결돼 있어 단순 삭제는 웹을 바꿀 수 있다. Electron LAN에서만 CPP처럼 Idle로 미루려면 도킹 호출 경로를 Electron 확장 지점으로 분기하는 설계(웹 불변)가 필요하며, 풀 객체 하나 차이의 원인(생산 내용물 생성 시점)을 같이 맞춰야 한다. 이 두 가지를 EL-9-76의 다음 단위로 남긴다.
