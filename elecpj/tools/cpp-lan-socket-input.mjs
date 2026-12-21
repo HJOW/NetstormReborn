@@ -10,6 +10,7 @@ import {parseCppStateAllocationTable} from './cpp-state-allocation-table.mjs'; /
 import {parseCppStartupConfig} from './cpp-startup-config.mjs'; // 새 관측만 부팅 전 실제 입력을 독립 검증한다.
 import {parseCppClientGlobals} from './cpp-client-globals.mjs'; // 같은 요청의 장기 지형/SP는 Session 결과와 별도로 읽는다.
 import { parseCppChunkMap } from './cpp-chunk-map.mjs';
+import { parseCppProductionDeck } from './cpp-production-deck.mjs'; // 같은 요청 끝의 생산 Deck이다.
 import {parseCppSurfaceLists} from './cpp-surface-lists.mjs'; // 같은 요청의 정적 목록과 섬 기록이다.
 import {parseCppConnectionRegistry} from './cpp-connection-registry.mjs'; // 같은 요청의 실제 연결 Registry다.
 import {parseCppLocalState} from './cpp-local-state.mjs'; // 같은 요청의 실제 상태 원문이다.
@@ -31,6 +32,7 @@ export function readCppLanSocketInput(folder){
     if(manifest.sessionEvent===true&&manifest.gameAuxOwners!==true)throw new Error('C++ Session 사건의 별도 소유자 선언 누락');
     if(manifest.gameplayGlobals===true&&manifest.clientGlobals!==true)throw new Error('C++ Gameplay의 같은 Client 전역 선언 누락');
     if(manifest.chunkMap===true&&manifest.surfaceLists!==true)throw new Error('C++ 청크의 같은 표면 목록 선언 누락');
+    if(manifest.productionDeck===true&&manifest.chunkMap!==true)throw new Error('C++ 생산 Deck의 같은 청크 선언 누락');
     if(manifest.surfaceLists===true&&manifest.connectionRegistry!==true)throw new Error('C++ 표면 목록의 같은 Registry 선언 누락');
     if(manifest.connectionRegistry===true&&manifest.localState!==true)throw new Error('C++ 연결 Registry의 같은 State 선언 누락');
     if(manifest.localState===true&&manifest.surfaceSpatial!==true)throw new Error('C++ State의 같은 공간 선언 누락');
@@ -61,7 +63,7 @@ export function readCppLanSocketInput(folder){
         if(Object.hasOwn(manifest.files,role+'.deadlines.tsv.gz')!==(manifest.deadlines===true))throw new Error('C++ 기한 관측 선언/원문 존재 불일치');
         let deadlines=null; // 실제 관측이 없는 옛 실행에 새 기한을 합성하지 않는다.
         if(manifest.deadlines===true){const raw=gunzipSync(read(role+'.deadlines.tsv.gz')),expected=manifest.raw[role]['deadlines.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ 기한 관측 원시 해시 불일치');deadlines=parseCppFrameDeadlines(raw.toString('utf8'),frameTable);}
-        let clientGlobals=null,gameplayGlobals=null,gameplayOwners=null,surfaceTypes=null,surfaceSpatial=null,localState=null,connectionRegistry=null,surfaceLists=null,chunkMap=null; // 옛 실행에 없는 전역을 다른 실행에서 가져오지 않는다.
+        let clientGlobals=null,gameplayGlobals=null,gameplayOwners=null,surfaceTypes=null,surfaceSpatial=null,localState=null,connectionRegistry=null,surfaceLists=null,chunkMap=null,productionDeck=null; // 옛 실행에 없는 전역을 다른 실행에서 가져오지 않는다.
         // 두 Session 시점마다 실제 파일과 같은 응답에서 기록한 해시 선언을 함께 검증한다.
         for(const label of ['begin','settled']){
             const chunkName=role+'.'+label+'.chunk-map.tsv.gz',chunkExpected=replay.result.clients.find(value=>value.role===role)[label].chunkMap; // 같은 요청의 청크다.
@@ -71,6 +73,14 @@ export function readCppLanSocketInput(folder){
                 chunkRaw=gunzipSync(read(chunkName));
                 if(chunkRaw.length!==chunkExpected.bytes||replayInputHash(chunkRaw)!==chunkExpected.sha256)throw new Error('C++ 청크 원시 해시 불일치');
                 const text=chunkRaw.toString('utf8');chunkMap??={};chunkMap[label]={text,data:parseCppChunkMap(text)};
+            }
+            const deckName=role+'.'+label+'.production-deck.tsv.gz',deckExpected=replay.result.clients.find(value=>value.role===role)[label].productionDeck; // 같은 요청 끝의 생산 Deck이다.
+            if(Object.hasOwn(manifest.files,deckName)!==(manifest.productionDeck===true)||Boolean(deckExpected)!==(manifest.productionDeck===true))throw new Error('C++ 생산 Deck 선언/원문 존재 불일치');
+            let deckRaw=Buffer.alloc(0); // 기존 실행은 새 자료를 합성하지 않는다.
+            if(manifest.productionDeck===true){
+                deckRaw=gunzipSync(read(deckName));
+                if(deckRaw.length!==deckExpected.bytes||replayInputHash(deckRaw)!==deckExpected.sha256)throw new Error('C++ 생산 Deck 원시 해시 불일치');
+                const text=deckRaw.toString('utf8');productionDeck??={};productionDeck[label]={text,data:parseCppProductionDeck(text)};
             }
             const listsName=role+'.'+label+'.surface-lists.tsv.gz',listsExpected=replay.result.clients.find(value=>value.role===role)[label].surfaceLists; // 같은 요청의 실제 목록이다.
             if(Object.hasOwn(manifest.files,listsName)!==(manifest.surfaceLists===true)||Boolean(listsExpected)!==(manifest.surfaceLists===true))throw new Error('C++ 표면 목록 선언/원문 존재 불일치');
@@ -137,13 +147,13 @@ export function readCppLanSocketInput(folder){
                 const raw=gunzipSync(read(name)); // 압축 파일 해시와 원문 해시를 모두 검사한다.
                 if(raw.length!==expected.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ Client 전역 원시 해시 불일치');
                 const request=manifest.clientGlobalsRequests?.[role]?.[label]; // 패커가 원래 MCP 응답과 대조한 결합 해시다.
-                if(!Number.isSafeInteger(request?.requestId)||request.requestId<1||replayInputHash(Buffer.concat([Buffer.from(client.snapshots[label].text,'utf8'),raw,gameplayRaw,gameplayOwnersRaw,surfaceRaw,spatialRaw,localRaw,registryRaw,listsRaw,chunkRaw]))!==request.sha256)throw new Error('C++ Client 전역의 동일 MCP 응답 불일치');
+                if(!Number.isSafeInteger(request?.requestId)||request.requestId<1||replayInputHash(Buffer.concat([Buffer.from(client.snapshots[label].text,'utf8'),raw,gameplayRaw,gameplayOwnersRaw,surfaceRaw,spatialRaw,localRaw,registryRaw,listsRaw,chunkRaw,deckRaw]))!==request.sha256)throw new Error('C++ Client 전역의 동일 MCP 응답 불일치');
                 const data=parseCppClientGlobals(raw.toString('utf8'));if(Object.hasOwn(data,'gameAux')!==(manifest.gameAux===true)||Object.hasOwn(data,'missionSettings')!==(manifest.gameAuxArrays===true)||Object.hasOwn(data,'transmissionBuffer')!==(manifest.gameAuxWire===true)||Object.hasOwn(data,'ownerValues')!==(manifest.gameAuxOwners===true))throw new Error('C++ GameAux 선언/원문 존재 불일치'); // 같은 실제 요청의 판번호를 선언과 함께 검증한다.
                 if(Object.hasOwn(data,'sessionEvent')!==(manifest.sessionEvent===true))throw new Error('C++ Session 사건 선언/원문 존재 불일치');
                 clientGlobals??={};clientGlobals[label]={text:raw.toString('utf8'),data};
             }
         }
-        return{...client,crtClock,stateAllocation,spAllocation,incomeAllocation,deadlines,clientGlobals,gameplayGlobals,gameplayOwners,surfaceTypes,surfaceSpatial,localState,connectionRegistry,surfaceLists,chunkMap,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
+        return{...client,crtClock,stateAllocation,spAllocation,incomeAllocation,deadlines,clientGlobals,gameplayGlobals,gameplayOwners,surfaceTypes,surfaceSpatial,localState,connectionRegistry,surfaceLists,chunkMap,productionDeck,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
     });
     return{...replay,clients};
 }

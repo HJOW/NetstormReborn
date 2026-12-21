@@ -11,6 +11,7 @@ import platform
 import re
 from pathlib import Path
 from cpp_chunk_map_observation import parse_chunk_map  # 같은 요청의 실제 청크다.
+from cpp_production_deck_observation import parse_production_deck  # 같은 요청 끝의 실제 생산 Deck이다.
 from cpp_surface_lists_observation import parse_surface_lists  # 같은 요청의 실제 표면 목록이다.
 from cpp_connection_registry_observation import parse_connection_registry  # 같은 응답의 실제 연결 Registry다.
 from cpp_local_state_observation import parse_local_state  # 같은 응답의 실제 State 원문이다.
@@ -40,6 +41,7 @@ def main():
     parser.add_argument("--sp-allocation", action="store_true", help="최초 SP 실제 할당 입력과 직후 물리도 같은 실행으로 보존")
     parser.add_argument("--income-allocation", action="store_true", help="원격 수입의 실제 최초 할당 입력을 같은 실행으로 보존")
     parser.add_argument("--chunk-map", action="store_true", help="같은 응답의 청크 지도도 보존")
+    parser.add_argument("--production-deck", action="store_true", help="같은 응답 끝의 생산 Deck 블록도 보존(청크 지도 필요)")
     parser.add_argument("--surface-lists", action="store_true", help="같은 응답의 SID 목록·섬 원문도 보존")
     parser.add_argument("--connection-registry", action="store_true", help="같은 응답의 연결 Registry 원문도 보존")
     parser.add_argument("--local-state", action="store_true", help="같은 응답의 State 원문도 보존")
@@ -57,6 +59,8 @@ def main():
     args = parser.parse_args()
     if args.state_allocation and not args.crt_clock:
         parser.error("State 할당 입력에는 같은 실행 CRT 관측이 필요합니다")
+    if args.production_deck and not args.chunk_map:
+        parser.error("--production-deck에는 같은 응답의 --chunk-map이 필요합니다")
     if args.chunk_map and not args.surface_lists:
         parser.error("청크 관측에는 같은 요청의 표면 목록이 필요합니다")
     if args.surface_lists and not args.connection_registry:
@@ -121,6 +125,16 @@ def main():
                 if len(data) != expected_chunk["bytes"] or digest(data) != expected_chunk["sha256"]:
                     parser.error("청크 원시 해시 불일치")
                 files[f"{role}.{label}.chunk-map.tsv.gz"] = packed
+            expected_deck = next(row for row in result["clients"] if row["role"] == role)[label].get("productionDeck")  # 같은 응답 끝의 생산 Deck이다.
+            if bool(expected_deck) != args.production_deck or (root / f"{label}.production-deck.tsv.gz").exists() != args.production_deck:
+                parser.error("생산 Deck 선언/원문 존재 불일치")
+            if args.production_deck:
+                packed = (root / f"{label}.production-deck.tsv.gz").read_bytes()
+                data = gzip.decompress(packed)
+                parse_production_deck(data.decode("utf8"))
+                if len(data) != expected_deck["bytes"] or digest(data) != expected_deck["sha256"]:
+                    parser.error("생산 Deck 원시 해시 불일치")
+                files[f"{role}.{label}.production-deck.tsv.gz"] = packed
             expected_lists = next(row for row in result["clients"] if row["role"] == role)[label].get("surfaceLists")  # 같은 응답의 목록이다.
             if bool(expected_lists) != args.surface_lists or (root / f"{label}.surface-lists.tsv.gz").exists() != args.surface_lists:
                 parser.error("표면 목록 선언/원문 존재 불일치")
@@ -227,7 +241,9 @@ def main():
                 if args.surface_lists:
                     combined += gzip.decompress(files[f"{role}.{label}.surface-lists.tsv.gz"])  # 같은 응답의 마지막 목록 원문이다.
                 if args.chunk_map:
-                    combined += gzip.decompress(files[f"{role}.{label}.chunk-map.tsv.gz"])  # 같은 응답의 마지막 청크다.
+                    combined += gzip.decompress(files[f"{role}.{label}.chunk-map.tsv.gz"])  # 같은 응답의 청크다.
+                if args.production_deck:
+                    combined += gzip.decompress(files[f"{role}.{label}.production-deck.tsv.gz"])  # 같은 응답의 마지막 생산 Deck이다.
                 if request["result"]["content"][0]["text"].encode("utf8") != combined:
                     parser.error("Session/Client 전역이 같은 실제 MCP 응답이 아닙니다")
                 global_requests[role][label] = {"requestId": request["request"]["id"], "sha256": digest(combined)}
@@ -279,6 +295,10 @@ def main():
     if args.chunk_map:
         manifest["chunkMap"] = True  # 모든 같은 요청 원문을 검증했다.
         for item in ["elecpj/tools/lan-scene-oracle/observed-chunk-map.cpp", "elecpj/tools/lan-scene-oracle/observed-chunk-map.h", "elecpj/tools/cpp_chunk_map_observation.py", "elecpj/tools/cpp-chunk-map.mjs", "cpppj/src/o/ChunkMap.h"]:  # 실제 관측 및 parser 출처다.
+            sources[item] = digest((REPOSITORY / item).read_bytes())
+    if args.production_deck:
+        manifest["productionDeck"] = True  # 모든 같은 요청 원문을 검증했다.
+        for item in ["elecpj/tools/lan-scene-oracle/observed-production-deck.cpp", "elecpj/tools/lan-scene-oracle/observed-production-deck.h", "elecpj/tools/cpp_production_deck_observation.py", "elecpj/tools/cpp-production-deck.mjs", "cpppj/src/o/RawProductionDeck.h"]:  # 실제 관측 및 parser 출처다.
             sources[item] = digest((REPOSITORY / item).read_bytes())
     if args.surface_lists:
         manifest["surfaceLists"] = True  # 여섯 원문과 같은 응답을 검증했다.

@@ -20,7 +20,8 @@ import time  # 실제 저장 주기가 지나도록 기다릴 때 OS 경과만 �
 # 검증된 공통 MCP 입출력·종료/실패 수집만 재사용하며 기존 도구는 수정하지 않는다.
 REPOSITORY = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPOSITORY / "tools"))
-from cpp_chunk_map_observation import split_chunk_map_sidecar  # 가장 마지막 청크 관측부터 분리한다.
+from cpp_production_deck_observation import split_production_deck_sidecar  # 청크 지도 뒤에 붙은 가장 마지막 생산 Deck 관측부터 분리한다.
+from cpp_chunk_map_observation import split_chunk_map_sidecar  # 생산 Deck 다음의 청크 관측을 분리한다.
 from cpp_surface_lists_observation import split_surface_lists_sidecar  # 마지막 목록 관측부터 분리한다.
 from cpp_connection_registry_observation import split_connection_registry_sidecar  # 마지막 연결 관측부터 분리한다.
 from cpp_local_state_observation import split_local_state_sidecar  # 마지막 State 원문부터 분리한다.
@@ -34,11 +35,13 @@ from cpp_lan_opponent import Peer, battle_ready  # noqa: E402
 class ScenePeer(Peer):
     """원본 봇의 MCP 장치를 빌리되 세 고유 참가자와 격리된 새 사용자 루트를 선택한다."""
 
-    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False, game_aux_owners=False, session_event=False, gameplay_globals=False, gameplay_owners=False, surface_types=False, surface_spatial=False, local_state=False, connection_registry=False, surface_lists=False, chunk_map=False):
+    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False, game_aux_owners=False, session_event=False, gameplay_globals=False, gameplay_owners=False, surface_types=False, surface_spatial=False, local_state=False, connection_registry=False, surface_lists=False, chunk_map=False, production_deck=False, extra_settings=()):
         """성공 상태를 주입하지 않고 실제 프로그램 인수·설정만 준비해 실행한다."""
         self.role = ("host", "peer", "remote")[index]  # 이 실행만 소유한 관측/PID의 역할이다.
         self.surface_lists = surface_lists  # 같은 요청의 표면 목록 원문을 선택한다.
         self.chunk_map = chunk_map  # 같은 요청의 실제 청크 물리 선택이다.
+        self.production_deck = production_deck  # 같은 요청 끝의 생산 Deck 블록 관측 선택이다(E2900).
+        self.extra_settings = tuple(extra_settings)  # 같은 --set 문자열 끝에 붙일 추가 설정(키=값)이다(E2900).
         self.connection_registry = connection_registry  # 같은 요청의 Registry 원문을 선택한다.
         self.local_state = local_state  # 같은 요청의 State 원문을 명시한다.
         self.surface_spatial = surface_spatial  # 같은 요청 끝의 전체 공간 물리를 선택한다.
@@ -60,7 +63,7 @@ class ScenePeer(Peer):
         self.replies, self.transcript = queue.Queue(), []  # 실제 응답·관측 기록이며 결과값을 생성하지 않는다.
         settings = (f"SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;tracelevel=1;"
                     f"lanLobbyPort={lobby_port};gameServerPort={game_port};lanServerAddress=127.0.0.1;"
-                    f"registeredSubId={0x610001 + index};lastMultiplayerFort={self.name}")  # 세 고유 ID/새 Fort를 선택한다.
+                    f"registeredSubId={0x610001 + index};lastMultiplayerFort={self.name}" + "".join(";" + item for item in self.extra_settings))  # 세 고유 ID/새 Fort와 추가 설정을 선택한다.
         command = [str(exe), "--run", str(game), "--mcp", "--window", "--no-audio", "--set", settings]  # 실제 OS 시계·정상 전투 입력만 쓴다.
         if self.user.exists():
             raise RuntimeError("실제 수집의 사용자 디렉터리는 부팅 전에 없어야 합니다")
@@ -124,6 +127,14 @@ class ScenePeer(Peer):
         """현재 전체 50바이트 슬롯과 원래 보고·화면을 바꾸지 않고 저장한다."""
         self.observe(label)
         text = self.call("netstorm_session_with_globals" if self.client_globals else "netstorm_session_dump")["content"][0]["text"]  # 전역 선택 시 같은 요청의 실제 Session 뒤에만 전역이 온다.
+        deck_enabled = getattr(self, "production_deck", False)  # 옛 수집은 선택 OFF다.
+        text, deck_text = split_production_deck_sidecar(text, deck_enabled)  # 청크 뒤의 마지막 원문이므로 가장 먼저 분리한다.
+        deck_record = None  # 관측하지 않은 실행에는 Deck을 합성하지 않는다.
+        if deck_text is not None:
+            deck_data = deck_text.encode("utf8")
+            with (self.output / (label + ".production-deck.tsv.gz")).open("xb") as target:
+                target.write(gzip.compress(deck_data, mtime=0))
+            deck_record = dict(sha256=hashlib.sha256(deck_data).hexdigest(), bytes=len(deck_data))
         chunk_enabled = getattr(self, "chunk_map", False)  # 옛 수집은 선택 OFF다.
         text, chunk_text = split_chunk_map_sidecar(text, chunk_enabled)
         chunk_record = None  # 관측하지 않은 실행에는 청크를 합성하지 않는다.
@@ -222,7 +233,8 @@ class ScenePeer(Peer):
                     **({"localState": local_record} if local_state_enabled else {}),
                     **({"connectionRegistry": registry_record} if registry_enabled else {}),
                     **({"surfaceLists": lists_record} if lists_enabled else {}),
-                    **({"chunkMap": chunk_record} if chunk_enabled else {}))
+                    **({"chunkMap": chunk_record} if chunk_enabled else {}),
+                    **({"productionDeck": deck_record} if deck_enabled else {}))
 
 
 def choose_ports(count):
@@ -258,6 +270,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--steady-seconds", type=float, default=0, help="로컬 로그인 뒤 자연 진행 대기(0~30초, 기본0)")
     parser.add_argument("--chunk-map", action="store_true", help="같은 MCP 응답의 청크 지도 전체를 관측")
+    parser.add_argument("--production-deck", action="store_true", help="같은 MCP 응답 끝에서 실제 생산 Deck 블록을 관측(청크 지도 필요)")
+    parser.add_argument("--extra-setting", action="append", default=[], metavar="키=값", help="세 Client의 --set 문자열 끝에 설정을 추가(반복 가능, 예 getTeleportTechFree=0)")
     parser.add_argument("--surface-lists", action="store_true", help="같은 MCP 응답의 SID 목록·섬 원문도 관측")
     parser.add_argument("--connection-registry", action="store_true", help="같은 MCP 응답의 연결 Registry도 관측")
     parser.add_argument("--local-state", action="store_true", help="같은 MCP 응답의 State와 연결 활동도 관측")
@@ -275,6 +289,8 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.steady_seconds <= 30:
         parser.error("자연 진행 대기는0~30초여야 합니다")
+    if args.production_deck and not args.chunk_map:
+        parser.error("--production-deck에는 같은 요청의 --chunk-map이 필요합니다")
     if args.chunk_map and not args.surface_lists:
         parser.error("청크 관측에는 같은 요청의 표면 목록이 필요합니다")
     if args.surface_lists and not args.connection_registry:
@@ -311,7 +327,7 @@ def main():
     try:
         # 각 Client의 일반 메뉴와 원래 로비 경로를 순서대로 준비한다.
         for index in range(3):
-            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire, args.game_aux_owners, args.session_event, args.gameplay_globals, args.gameplay_owners, args.surface_types, args.surface_spatial, args.local_state, args.connection_registry, args.surface_lists, args.chunk_map)
+            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire, args.game_aux_owners, args.session_event, args.gameplay_globals, args.gameplay_owners, args.surface_types, args.surface_spatial, args.local_state, args.connection_registry, args.surface_lists, args.chunk_map, args.production_deck, args.extra_setting)
             peers.append(peer)
             peer.prepare()
         # 실제로 수신한 세 이름이 각 로비 명단에 모두 있어야 Start를 누른다.
