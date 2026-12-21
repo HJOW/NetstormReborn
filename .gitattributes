@@ -3541,3 +3541,4 @@ webpj/www/modding/mod-package.js text eol=lf
 # 최신 CPP LAN 정상 시작의 독립 관측과 매니페스트 해시를 체크아웃 사이에도 보존한다.
 elecpj/tests/fixtures/cpp-lan-socket-input-e2889/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/cpp-lan-socket-input-e2895/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/cpp-lan-socket-input-e2897/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
