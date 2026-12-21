@@ -87,3 +87,13 @@ export function addEnemyDifficultyResources(settings, level) {
     if (collectors >= 0 && collectors < 2147483647) view.setInt32(COLLECTORS_OFFSET, collectors + 1, true);
     return copy;
 }
+
+// 공식 캠페인의 확정 승패와 플레이 시작 난이도로 두 영구 해금을 누적한다. 중단·다른 미션은 바꾸지 않는다.
+export function updateDifficultyUnlocks(current, mission, level, result, campaign) {
+    const next = { veryEasy: Boolean(current.veryEasy), veryHard: Boolean(current.veryHard) }; // 기존 해금은 다시 잠기지 않는다.
+    if (!campaign) return next;
+    const name = String(mission).toLowerCase(); // 공식 ASCII 식별자의 대소문자는 구분하지 않는다.
+    if (result === 'victory' && name === 'finalconfrontation' && (level === AiDifficulty.Normal || level === AiDifficulty.Hard)) next.veryHard = true;
+    if (result === 'defeat' && ['thewarbegins', 'masterofwhirligigs', 'savetheisland'].includes(name) && (level === AiDifficulty.Easy || level === AiDifficulty.Normal)) next.veryEasy = true;
+    return next;
+}

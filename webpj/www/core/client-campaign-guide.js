@@ -1,5 +1,6 @@
 // 실제 Client 설정·전역·Player·월드 저장소에서 캠페인 Guide 생성과 교체·반납을 관리한다.
 // 사용: guide.begin('Tutorial1'); guide.current(); 사용 뒤 guide.dispose(). 단계 진행과 화면 전환은 호출자의 책임이다.
+import { availableDifficulty, readDifficultyUnlocks } from './difficulty-option.js';
 import { asciiLower } from '../assets/config.js';
 import { decodeWindows1252, encodeOriginalText } from '../assets/text-encoding.js';
 import { ClientState } from './client-state.js';
@@ -44,6 +45,8 @@ export class ClientCampaignGuide {
             if (type !== 'tutorial' && type !== 'battle') throw new Error(`지원하지 않는 미션 유형: ${mission.missionType()}`);
             if (this.#nextToken === 0xffffffff) throw new RangeError('Guide 미션 토큰 소진');
             this.#owned.runtime.value = new CampaignGuideRuntime(mission, demo, mode, ++this.#nextToken);
+            // 실제 미션 생성 때의 옵션/해금 상태를 캡처해 결과 시점의 변경이 해금을 바꾸지 못하게 한다.
+            this.#owned.runtime.value.difficultyAtStart = availableDifficulty(this.#data.getInt('difficulty'), readDifficultyUnlocks((key) => this.#data.getInt(key)));
         } catch (error) { releaseGuideMissionScript(this.#owned.mission, this.#owned.nativeMission, this.#data); throw error; }
     }
     // 현재 Tutorial의 실제 종료 가상 단계 6을 수행한다. 기본 미션은 별도 효과가 없다.

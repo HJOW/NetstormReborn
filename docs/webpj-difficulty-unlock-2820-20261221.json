@@ -1,0 +1,48 @@
+{
+  "condition": {
+    "mission": "SaveTheIsland",
+    "optionDifficulty": 2,
+    "allyDifficulty": 4,
+    "enemyDifficulty": 5,
+    "allyStartSp": 0,
+    "enemyStartSp": 50000
+  },
+  "start": {
+    "difficulty": 2,
+    "atStart": 2,
+    "source": false,
+    "created": [
+      {
+        "owner": 2,
+        "enemy": true,
+        "token": 536870912,
+        "startSp": 50000
+      },
+      {
+        "owner": 1,
+        "enemy": false,
+        "token": 536892288,
+        "startSp": 0
+      }
+    ]
+  },
+  "terminal": {
+    "frame": 13200,
+    "game": 338.575,
+    "tell": "Failed",
+    "easy": 1,
+    "hard": 0
+  },
+  "reloaded": {
+    "easy": 1,
+    "hard": 0,
+    "difficulty": 2
+  },
+  "labels": [
+    "Very Easy",
+    "Easy",
+    "Normal",
+    "Hard"
+  ],
+  "errors": []
+}

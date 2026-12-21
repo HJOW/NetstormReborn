@@ -124,7 +124,7 @@ import { idleMainMenuActivity } from './core/main-menu-activity.js';
 import { frameDue, frameQualityChoices, normalizeFrameQuality, parseFrameQualityTarget, isLegacyFrameRateTarget } from './core/frame-rate-option.js';
 import { dispatchScreenshotKey, encodeScreenshotGif, screenshotFileName, screenshotPrimaryPalette } from './core/screenshot-gif.js';
 import { languageChoices, languageOfChoice, parseLanguageTarget, savedLanguage, originalLanguageNumber } from './platform/language-choice.js';
-import { availableDifficulty, difficultyChoices, readDifficultyUnlocks, parseDifficultyTarget } from './core/difficulty-option.js';
+import { availableDifficulty, difficultyChoices, readDifficultyUnlocks, parseDifficultyTarget, recordDifficultyMissionResult } from './core/difficulty-option.js';
 import { SKIRMISH_MISSION_NAME, applySkirmishAction, buildSkirmishLaunch, buildSkirmishScreen, createSkirmishFileSource, isSkirmishMissionName, loadSkirmishSettings, makeSkirmishEmptyWorldFort, makeSkirmishWorldPlan, parseSkirmishTarget, saveSkirmishSettings } from './core/skirmish-setup.js';
 
 // 12차 스커미시의 시작 섬 fort 자료 묶음 이름이다(prepare-assets 의 'skirmish'). 시작할 때만 받는다. (2026-11-20 WB04-E1105)
@@ -1484,7 +1484,7 @@ export class Netstorm {
             demo: () => this._clientGuide?.current()?.runtime.gate.demo ?? 0,
             tellBlocked: () => Boolean(this._mainMenu?.dialog),
             // 성공 안내를 실제로 만든 뒤에만 최종 엔딩을 무장한다(다른 구역의 안내는 해제한다). (2026-12-18 WB04-E2797)
-            section: (name) => { const script = this._clientGuide?.current()?.script, shown = script?.section(name) != null && this._openTell(name); if (shown) this._armFinalEnding(name); return shown; },
+            section: (name) => { const script = this._clientGuide?.current()?.script, shown = script?.section(name) != null && this._openTell(name); if (shown) { this._armFinalEnding(name); this._recordDifficultyMissionResult(name); } return shown; },
             closeTransient: () => this._closeCampaignPopups(),
             onSection: () => { const tutorial = this._clientGuide?.current()?.runtime.tutorial; if (!tutorial) throw new Error('미션 승패 안내의 실제 정지 장치 누락'); tutorial.gate().pauseForDialog(); },
         };
@@ -3932,6 +3932,15 @@ export class Netstorm {
             mission: current.script.name, campaign: game.world.missionPost !== 0, demo: current.runtime.gate.demo !== 0,
             testBattle: current.runtime.mode64 !== 0, editor: game.world.editor !== 0, lan: !game.world.missionPost,
         }, section);
+    }
+
+    // 현재 공식 미션의 실제 결과 창이 생성된 뒤에만 영구 해금을 저장한다. 자연 플레이 검증과 별개의 결과 소비자다.
+    _recordDifficultyMissionResult(section) {
+        const current = this._clientGuide?.current(), game = this._clientGameplay; // 같은 현재 Script/Runtime/World 수명이다.
+        if (!current || !game || !this._mainMenu?.dialog) return false;
+        const runtime = current.runtime, script = current.script; // 미션 생성 때 캡처한 난이도를 계속 사용한다.
+        const official = Boolean(runtime && typeof script.fileSource === 'function' && !script.fileSource() && game.world.missionPost && !runtime.gate.demo && !runtime.mode64 && !game.world.editor && !isSkirmishMissionName(script.name)); // 사용자 작업본·스커미시·LAN·데모·편집은 제외한다.
+        return recordDifficultyMissionResult(this._settings, { mission: script.name, startingDifficulty: runtime?.difficultyAtStart, officialCampaign: official }, section, true);
     }
 
     // 게임 데이터의 원본 승리 GIF 첫 프레임을 해독한다. 없으면 던져 무장과 확인 대기를 보존한다. (2026-12-18 WB04-E2797)

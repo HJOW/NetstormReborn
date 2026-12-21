@@ -9,7 +9,7 @@
 //   participation() → { removeAllBrains() } } }, playerRecords() → { records() → Uint8Array(9×180) }, configuration() → { set(키, 값) } }.
 // AI 반납: World 를 빌린 상태이면 같은 Session 의 Player 기록이 Client 의 것과 같아야 하고 실제 참여 상태에서 모든 AI 를 반납한다. 이미 반납된 상태이면 Player 1..8 의 +b0 brain 이 모두 NULL 임을 방문 순서대로 확인하며
 //   하나라도 비NULL 이면 가짜 빈 Player 로 대체하지 않고 명시 오류로 둔다. 미초기화/손실된 Player 물리(1620바이트 아님)도 거부한다.
-// 기준선 뒤 cpppj 변경 없음(기준선 `225553df` 와 HEAD 소스 동일, 2026-11-15 확인). 이 모듈은 DOM 을 쓰지 않는다.
+// CPP1490의 Runtime 시작 난이도 필드를 반영했다. 실제 캡처는 client-campaign-guide.js에서 수행하며 기존 Guide 해제 순서는 보존한다. 이 모듈은 DOM을 쓰지 않는다.
 // (2026-11-15 WB04-E524: 4-D B 구획 CampaignGuideRelease 이식)
 import { asciiLower } from '../assets/config.js';
 import { encodeOriginalText } from '../assets/text-encoding.js';
@@ -68,6 +68,8 @@ export class CampaignGuideRuntime {
     // 실제 Tutorial 가상표를 쓰는 10.78 미션인지, 현재 Start/Session/Script 를 빌리는 안내 실행기이다.
     start = null;
     mode64 = 0;
+    // 미션 생성 시 고정한 해금된 옵션 난이도다. 결과 시점의 설정 변경과 구별한다.
+    difficultyAtStart = 2;
     guided;
     tutorial = null;
 

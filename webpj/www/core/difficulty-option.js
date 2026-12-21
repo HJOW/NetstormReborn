@@ -3,7 +3,7 @@
 //   difficultyChoices(configured, unlocks, language) → 해금된 단계만 표시 순서로 제공한다. 기본은 Easy(1)·Normal(2)·Hard(3)이며 양끝은4·5다.
 //   parseDifficultyTarget(target) → Tell 대상 `Patch1101.SetDifficulty(n)`(n 은 1~5, 대소문자 무시)에서 난이도 번호, 아니면 null.
 // 선택은 설정 `difficulty` 에 저장되고 새 미션의 적 AI 생성 때 읽힌다(core/campaign-client-services.js). 이 모듈은 DOM 을 쓰지 않는다. (2026-11-20 WB04-E1096: 11차 난이도 옵션 메뉴 추가)
-import { AiDifficulty, aiDifficultyFromValue } from './ai-difficulty.js';
+import { AiDifficulty, aiDifficultyFromValue, updateDifficultyUnlocks } from './ai-difficulty.js';
 
 // 선택지 표(번역 키와 번호)이다. (2026-11-20 WB04-E1096)
 const CHOICES = Object.freeze([
@@ -54,4 +54,15 @@ export function extremeDifficultyLabel(level, language) {
     if (level !== 4 && level !== 5) return null;
     const labels = { 2: ['Très facile', 'Très difficile'], french: ['Très facile', 'Très difficile'], 3: ['Sehr leicht', 'Sehr schwer'], german: ['Sehr leicht', 'Sehr schwer'], 4: ['Muy fácil', 'Muy difícil'], spanish: ['Muy fácil', 'Muy difícil'], 5: ['とても易しい', 'とても難しい'], japanese: ['とても易しい', 'とても難しい'], 7: ['아주 쉬움', '아주 어려움'], korean: ['아주 쉬움', '아주 어려움'] }; // 원문 언어 번호와 웹 언어 이름을 함께 받는다.
     return (labels[language] ?? ['Very Easy', 'Very Hard'])[level === 4 ? 0 : 1];
+}
+
+// 실제로 생성한 공식 결과 창만 영구 설정에 기록한다. 시작 난이도는 호출자가 캡처한 값을 쓴다.
+export function recordDifficultyMissionResult(settings, context, section, shown) {
+    if (!shown || !context?.officialCampaign || !settings) return false;
+    const name = String(section).toLowerCase(); // 원문 팀 전멸 안내가 개인 실패 안내보다 먼저 열릴 수 있다.
+    const result = name === 'badteamdead' ? 'victory' : ['failed', 'goodteamdead'].includes(name) ? 'defeat' : 'other'; // 미확정·중단 안내는 해금하지 않는다.
+    const before = readDifficultyUnlocks((key) => settings.get(key)), after = updateDifficultyUnlocks(before, context.mission, aiDifficultyFromValue(context.startingDifficulty), result, true); // 현재 선택 대신 실제 시작 값을 사용한다.
+    if (!before.veryEasy && after.veryEasy) settings.set('difficultyVeryEasyUnlocked', 1);
+    if (!before.veryHard && after.veryHard) settings.set('difficultyVeryHardUnlocked', 1);
+    return before.veryEasy !== after.veryEasy || before.veryHard !== after.veryHard;
 }
