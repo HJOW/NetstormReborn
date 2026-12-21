@@ -25,6 +25,8 @@ const { makeResetRequestHandler } = require('./reset-ipc.js');
 const { createRecoveryResetBoundary } = require('./recovery-reset.js');
 // 사용자 Cache의 단일 색표 파일만 제공하는 고정 바이너리 IPC다.
 const { ColorCacheFile, makeColorCacheHandler } = require('./color-cache.js');
+// 개발자 HTML은 고정 사용자 Cache 파일과 제한된 대여만 제공한다.
+const { HelpListFile, makeHelpListHandler, makeHelpListOpenHandler } = require('./help-list-file.js');
 // 최근 활동/상세 예외/메인 종료와 renderer 로그의 공통 경계다.
 const { ErrorLog } = require('./error-log.js');
 const { makeLogRequestHandler, makeConsoleLogHandler } = require('./log-ipc.js');
@@ -78,6 +80,8 @@ const IPC_STORAGE = 'netstorm:storage';
 const IPC_RESET_ALL = 'netstorm:reset-all';
 // 파일명 없이 단일 캐시의 읽기/쓰기만 받는다.
 const IPC_COLOR_CACHE = 'netstorm:color-cache';
+// 파일 경로나 일반 OS 실행 인수를 받지 않는 조각 목록 전용 통로다.
+const IPC_HELP_LIST = 'netstorm:help-list';
 // 제한된 구조화 로그만 받고 파일명/경로는 받지 않는다.
 const IPC_LOG = 'netstorm:log';
 // 등록된 최상위 렌더러에만 정상 종료 정리를 요청한다.
@@ -143,6 +147,8 @@ const packetRecordFiles = new ClientPacketRecordFiles(USER_DATA_ROOT);
 const lanNames = new LanSyncNameResolver();
 // 기록 경로는 Client 사용자 루트와 같고 생성 시 파일에 접근하지 않는다.
 const buildReplayFile = new BuildReplayFile(USER_DATA_ROOT, { onWriteError: (error) => errorLog.record('error', 'build-record.write', '건설 기록 쓰기 실패', { error }) });
+// 첫 명시 출력까지 파일에 접근하지 않으며 문서 수명의 한 FILE만 소유한다.
+const helpListFile = new HelpListFile(USER_DATA_ROOT);
 // 생성은 채널/OS를 열지 않는다. 유효한 현재 최상위 문서 요청에서만 실제 포트를 만든다.
 const lanPorts = new LanPortController({
     createChannel: () => new MessageChannelMain(),
@@ -153,7 +159,7 @@ const lanPorts = new LanPortController({
 // 클라이언트 실제 TCP를 먼저 반납해 서버의 대기 수신도 깨운 뒤 내부 서버 종료를 기다린다.
 async function prepareNetworkQuit() { await lanPorts.dispose(); await lanNames.dispose(); packetRecordFiles.dispose(); await localRootService?.stop(); }
 // 문서 교체/창 소멸은 이전 문서의 실제 OS만 반납하며 새 문서의 재연결은 허용한다.
-function releaseLanDocument() { packetRecordFiles.dispose(); disposeBuildReplayFile(); void Promise.all([lanPorts.release(), lanNames.drain()]).catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
+function releaseLanDocument() { packetRecordFiles.dispose(); disposeBuildReplayFile(); disposeHelpListFile(); void Promise.all([lanPorts.release(), lanNames.drain()]).catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
 const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await prepareNetworkQuit(); rootCloseApproved = true; await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
@@ -205,6 +211,10 @@ function isTrustedSender(event) {
     return Boolean(frame && frame.parent === null && isAppUrl(frame.url));
 }
 
+// 문서/앱 반납의 파일 오류도 기존 사용자 로그에 남긴다.
+function disposeHelpListFile() {
+    try { helpListFile.dispose(); } catch (error) { errorLog.record('error', 'help-list.dispose', '조각 목록 파일 반납 실패', { error }); }
+}
 // 재생 부착 전 렌더러가 소멸해도 열린 기록 파일을 반납하고 OS 오류는 기존 로그에 남긴다.
 function disposeBuildReplayFile() {
     try { buildReplayFile.dispose(); } catch (error) { errorLog.record('error', 'build-replay.dispose', '건설 기록 파일 반납 실패', { error }); }
@@ -246,6 +256,11 @@ function registerIpcHandlers() {
     ipcMain.on(IPC_ROOT_SERVERS, makeClientRootServerListHandler({ getFile: () => clientRootList ??= new ClientRootServerListFile(USER_DATA_ROOT, rootListData), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'root-servers.request', 'Client 서버 목록 파일 요청 실패', { error }) }));
     ipcMain.on(IPC_PACKET_RECORD, makeClientPacketRecordHandler({ getFiles: () => packetRecordFiles, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'packet-record.request', 'Client 패킷 기록 요청 실패', { error }) }));
     ipcMain.on(IPC_BUILD_REPLAY, makeBuildReplayHandler({ getFile: () => buildReplayFile, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'build-replay.request', '건설 기록 파일 요청 실패', { error }) }));
+    // 출력/쓰기에는 종료·Reset 뒤 새 권한을 주지 않고 기존 대여의 close만 허용한다.
+    const helpTrusted = event => isTrustedSender(event) && event.sender === mainWindow?.webContents;
+    const helpError = error => errorLog.record('error', 'help-list.request', '조각 목록 파일 요청 실패', { error });
+    ipcMain.on(IPC_HELP_LIST, makeHelpListHandler({ file: helpListFile, isTrustedSender: helpTrusted, canRequest: op => op === 'close' || (!quitting && !rootClosing && !rootCloseApproved && !store.isReset()), onError: helpError }));
+    ipcMain.handle(IPC_HELP_LIST, makeHelpListOpenHandler({ file: helpListFile, isTrustedSender: event => helpTrusted(event) && !quitting && !store.isReset(), openPath: file => shell.openPath(file), onError: helpError }));
     ipcMain.handle(IPC_LAN_OPEN, (event, ...values) => lanPorts.open(event, ...values));
     ipcMain.handle(IPC_LOCAL_ROOT, makeLocalRootHandler({ getService: getLocalRootService, findServer: () => findLocalRoot(ROOT_PRESENCE_DATA_ROOT), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved, onError: (error) => errorLog.record('error', 'local-root.request', '로컬 서버 요청 실패', { error }) }));
     currentDisplay = store.getDisplay(true); // 큰 저장 크기는 렌더러가 장치 준비 뒤 다시 확인하고 미지원이면 복구한다.
@@ -346,6 +361,7 @@ app.on('window-all-closed', () => app.quit());
 app.on('will-quit', disposeEditorCatalog);
 app.on('will-quit', disposeSavedStateFile);
 app.on('will-quit', disposeBuildReplayFile);
+app.on('will-quit', disposeHelpListFile);
 // 렌더러 소멸/비정상 종료 경로도 현재 기록 descriptor를 남기지 않는다.
 app.on('will-quit', () => packetRecordFiles.dispose());
 // GPU/유틸리티 자식 종료와 정상 종료 직전 활동도 같은 프로세스 로그에 남긴다.

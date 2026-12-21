@@ -26,6 +26,8 @@ import { gameMenuScriptCode } from '../../../webpj/www/core/game-menu-commands.j
 import { displayTextCodec } from '../../../webpj/www/assets/display-text.js';
 import { createScreenCapture } from './screen-capture.js';
 import { CAPTURE_COMMAND } from '../../../webpj/www/core/game-menu-commands.js';
+import { CREATE_HELP_LIST_COMMAND } from '../../../webpj/www/core/game-menu-commands.js';
+import { generatePieceList, pieceListInput, openPieceList } from './piece-list-command.js'; // 원문 개발자 목록 명령의 실제 파일/Help 부모다.
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 // 메타 상태에서만 소비하는 항해·영역 요청 명령이다(NativeMetaSail·NativeMetaZoneInput, E2770).
@@ -128,6 +130,8 @@ export function createEditorExtensions(host) {
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
             const name = String(command.name).toLowerCase();
+            if (gameMenuScriptCode(command.name) === CREATE_HELP_LIST_COMMAND) { app._clientInputQueue.pushCommand(CREATE_HELP_LIST_COMMAND, 0, 0); return true; } // 원문 이름표/첫NUL 규칙으로 같은 일반 큐에 보낸다.
+            if (name === 'openpiecelist') { void openPieceList(app, host); return true; }
             // Capture 단추/태그는 원문 CaptureInput 순서로 녹화를 끝내거나 시작한다(2026-12-18 E2803).
             if (name === 'capture') { capture.command(app, Number.parseInt(command.argument, 10)); return true; }
             if(name==='connect'){state(app).state.queueMultiplayerConnect(command.argument);return true;} // 비숫자 인자도 원문 parser의 문자열 토큰으로 보존한다.
@@ -153,9 +157,9 @@ export function createEditorExtensions(host) {
             if (current?.state.testBattleStarting()) return true; // 원문 LoadingMission 구간의 이전 Editor 입력은 새 Tutorial 장치를 요구하지 않는다.
             if (current?.state.scenarioFrame()) return true; // Scenario 확장 명령/ESC는 같은 입력 큐의 일반 모달보다 먼저 분배한다.
             if (!app._modPanel && !app._campaignWorld && !current?.nameUi.current() && queue) {
-                // World 없는 메뉴도 같은 큐 머리의 삭제/owner 명령만 원래 순서로 처리한다. owner의 미선택 관문은 실제 Client에 맡긴다.
-                while (!current?.state.pendingConnectionWork() && queue.peek() && [DELETE_SAVED_STATE, SET_OBJECT_OWNER_COMMAND, STATE_RECONNECT, FORCE_SERVER_DEATH].includes((queue.peek().code & 0x03ffffff) >>> 0)) {
-                    const event = queue.pop(false); if (((event.code & 0x03ffffff) >>> 0) === SET_OBJECT_OWNER_COMMAND) objectOwnerCommand(app, event); else if ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes((event.code & 0x03ffffff) >>> 0)) state(app).state.generalBattleCommand(event)(); else deleteCommand(app, event); handled = true;
+                // World 없는 메뉴도 같은 큐 머리의 목록/삭제/owner 명령을 원래 순서로 처리한다. Guide/Gump와 owner의 미선택 관문은 실제 Client에 맡긴다.
+                while (!current?.state.pendingConnectionWork() && queue.peek() && [CREATE_HELP_LIST_COMMAND, DELETE_SAVED_STATE, SET_OBJECT_OWNER_COMMAND, STATE_RECONNECT, FORCE_SERVER_DEATH].includes((queue.peek().code & 0x03ffffff) >>> 0)) {
+                    const event = queue.pop(false); if (((event.code & 0x03ffffff) >>> 0) === CREATE_HELP_LIST_COMMAND) pieceListInput(app, event, () => generatePieceList(app, host))(); else if (((event.code & 0x03ffffff) >>> 0) === SET_OBJECT_OWNER_COMMAND) objectOwnerCommand(app, event); else if ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes((event.code & 0x03ffffff) >>> 0)) state(app).state.generalBattleCommand(event)(); else deleteCommand(app, event); handled = true;
                 }
             }
             return (states.get(app)?.nameUi.frame() ?? false) || (states.get(app)?.state.multiplayerFrame() ?? false) || handled;
@@ -169,6 +173,7 @@ export function createEditorExtensions(host) {
         },
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
+            const pieceList = pieceListInput(app, event, () => generatePieceList(app, host)); if (pieceList) return pieceList;
             // 큐로 들어온 Capture 사건은 Guide/Gump 뒤 누름만 처리한다.
             if (code === CAPTURE_COMMAND) return () => { if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y) || (event.code & InputCode.release)) return; capture.command(app, event.y); };
             const help = technicalHelpInput(app, event); if (help) return help;

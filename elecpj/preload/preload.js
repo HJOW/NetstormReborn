@@ -18,6 +18,8 @@ const IPC_STORAGE = 'netstorm:storage';
 const IPC_RESET_ALL = 'netstorm:reset-all';
 // 단일 !color.dat만 다루므로 임의 경로나 파일명 인수는 없다.
 const IPC_COLOR_CACHE = 'netstorm:color-cache';
+// 개발자 목록의 고정 파일 대여/열기만 처리한다.
+const IPC_HELP_LIST = 'netstorm:help-list';
 // 로그 레코드만 주고받으며 메인의 로그 파일 위치는 공개하지 않는다.
 const IPC_LOG = 'netstorm:log';
 // 정리 요청은 메인에서만 오며 준비 등록도 고정 불리언 하나만 전송한다.
@@ -63,6 +65,13 @@ function storageRequest(op, key, value) {
 function colorCacheRequest(op, bytes) {
     const result = ipcRenderer.sendSync(IPC_COLOR_CACHE, op === 'append' ? { op, bytes } : { op });
     if (!result || result.ok !== true) throw new Error(result?.error || '색표 캐시 응답을 받지 못했습니다.');
+    return result.value;
+}
+
+// 임의 경로/IPC 채널 없이 FILE 대여와 실제 바이트만 전송한다.
+function helpListRequest(request) {
+    const result = ipcRenderer.sendSync(IPC_HELP_LIST, request);
+    if (!result?.ok) throw new Error(result?.error || '조각 목록 파일 응답 실패');
     return result.value;
 }
 
@@ -190,6 +199,13 @@ const netstormHost = Object.freeze({
     storage: Object.freeze({ getItem: (key) => storageRequest('getItem', key), setItem: (key, value) => { storageRequest('setItem', key, value); }, removeItem: (key) => { storageRequest('removeItem', key); } }),
     // 실제 파일 위치/Node 객체를 공개하지 않는 고정 색표 바이트 API다.
     colorCache: Object.freeze({ read: () => colorCacheRequest('read'), create: () => { colorCacheRequest('create'); }, append: (bytes) => { colorCacheRequest('append', bytes); } }),
+    // 완료 파일 열기도 인수가 없어 다른 OS 경로나 실행 파일을 선택할 수 없다.
+    pieceList: Object.freeze({
+        open: () => helpListRequest({ op: 'open' }),
+        write: (token, bytes) => helpListRequest({ op: 'write', token, bytes }),
+        close: token => helpListRequest({ op: 'close', token }),
+        openGenerated: async () => { const result = await ipcRenderer.invoke(IPC_HELP_LIST); if (!result?.ok) throw new Error(result?.error || '조각 목록 열기 응답 실패'); },
+    }),
 });
 
 contextBridge.exposeInMainWorld('netstormHost', netstormHost);
