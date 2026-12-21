@@ -43,7 +43,10 @@ export function decodeCompressedSquid(packet, state, hooks) {
             if ((state.lastOwner >>> 0) === 0xffffff9d) diagnose('hackySameAsLastPlayerId != CRAZY_PLAYER_ID', 0x1b0);
             image[18] = state.lastOwner; break;
         case 8: if (mask & 0x80) diagnose('!testMask( i-1 )', 0x1bd); copy(18, 1); state.lastOwner = image[18]; break;
-        case 9: if (mask & 0x400) diagnose('!testMask( i+1 )', 0x1cb); copy(27, 1); break;
+        case 9:
+            if (mask & 0x400) diagnose('!testMask( i+1 )', 0x1cb);
+            // BYTE 복사가 성공한 뒤에만 최대 HP 기본값의 상위 BYTE를 지운다(11.01 의도적 차이, CPP1529).
+            copy(27, 1); image[28] = 0; break;
         case 10: if (mask & 0x200) diagnose('!testMask( i-1 )', 0x1d6); copy(27, 2); break;
         case 11: copy(29, 1); break;
         case 12: copy(30, 1); break;
