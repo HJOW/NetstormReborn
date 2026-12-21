@@ -23,6 +23,7 @@
 // 원본 004d0120·004cebf0·004cf270·004ce580의 메뉴/명령 흐름을 표시 기반과 연결한다.
 // 전체 Gump/StyleText와 게임 규칙은 후속이다. 저장 미션 월드는 GameWorld에 연결한다.
 #include "client/UberGump.h"
+#include "client/ClientPlayerRecords.h" // 로그인 중에도 같은 실제 Fort 적재 개수를 읽기만 한다.
 #include "client/CurrentTypeHitPoints.h" // Help도 같은 Client의 현재 TYPE/전역/진단을 읽는다.
 #include "client/CreateAtInput.h" //현재 문자열 고리와 실제 생성 Session을 공유한다.
 #include "client/DataManagerFileRead.h" //명시 Native Template만 현재 FILE 전체 읽기를 사용한다.
@@ -2463,6 +2464,10 @@ std::string UberGump::Report(bool cameraOnly) const {
     if (finalEnding_.Active()) out<<client_.WorldAudio().Describe(); // 엔딩 음악의 실제 선택/장치 상태를 기존 진단으로 읽는다.
     out<<"final_ending\t"<<finalEnding_.Armed()<<'\t'<<finalEnding_.Active()<<'\t'<<finalEnding_.Shown()<<'\n'; // 상태 변경 없는 단일 수명 관측이다.
     out << "phase\t" << static_cast<int>(state_.phase) << "\npage\t" << Field(pageName_) << "\npopup\t" << Field(popup_) << "\n";
+    if (const auto players=client_.PlayerRecords()) { // 미완성 World의 입력/커서를 생성하지 않고 장기 로그인 원문만 관측한다.
+        const auto& player=client_.GameplayGlobals()->player;
+        out<<"raw_fort_login\t"<<players->FortCount()<<'\t'<<players->LastLoginPlayer()<<'\t'<<players->Base()<<'\t'<<player.battleOwner<<'\t'<<player.playerKnown<<'\t'<<player.templateOwner<<'\t'<<client_.LocalStateGlobals()->Begin()<<'\n';
+    }
     out<<"tutorial_objective\t"<<Field(tutorialObjective_ ? o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(tutorialObjective_->Text().data()),tutorialObjective_->Text().size()}) : std::string{})<<'\n'; // 실제 제출한 안내만 읽고 단계나 게임 상태를 바꾸지 않는다.
     out << "size\t" << client_.GetScreen().Width() << '\t' << client_.GetScreen().Height() << "\n";
     std::int32_t themeMode{};client_.Configuration().ReadInt("theammode",themeMode);out<<"raw_view_keys\t"<<hideBuildings_<<'\t'<<worldRedraw_<<'\t'<<themeMode<<'\n'; // 실제 표시 DWORD 둘과 현재 설정만 읽고 입력 효과를 만들지 않는다.

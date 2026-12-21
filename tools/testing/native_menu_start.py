@@ -68,12 +68,13 @@ def visible_window(pid):
     return found[0] if found else None
 
 
-def run_menu(command, *, cwd, env, log, ready_file, physical_click=False, timeout=120):
+def run_menu(command, *, cwd, env, log, ready_file, physical_click=False, timeout=120, on_started=None):
     """첫 메뉴 프레임의 BMP가 생길 때까지 클릭하고 이후에는 일반 입력 경로에 맡긴다.
 
     고정 시계에서는 동기 스플래시의 시간과 프레임 스크립트가 함께 멈출 수 있다.
     ready_file은 프레임 5의 snapshot 대상으로 지정하고 실제 메뉴 픽셀은 호출자가 판정한다.
     physical_click은 SDL 상태 폴링용이며 검사에서 시작한 PID의 전경 창에만 입력한다.
+    on_started는 소유 Popen만 관측자에게 넘긴다. 별도 장애 시험은 이 PID만 정지/재개/종료한다.
     """
     started_wall = time.time_ns()  # 이전 실행의 캡처는 준비 완료로 오인하지 않는다.
     process = subprocess.Popen(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -90,6 +91,8 @@ def run_menu(command, *, cwd, env, log, ready_file, physical_click=False, timeou
             return capture.read(2) == b'BM'
 
     try:
+        if on_started is not None:
+            on_started(process)  # 예외가 발생해도 아래 finally가 방금 시작한 자체 프로세스만 정리한다.
         # 메뉴 관측 이후에는 추가 클릭하지 않고 프로그램의 정상 종료만 기다린다.
         while process.poll() is None:
             now = time.monotonic()  # 현재 단조 시각이다.
