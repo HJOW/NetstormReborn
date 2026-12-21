@@ -679,6 +679,31 @@ test('Netstorm Client 월드 저장소: 실제 Session 적재와 반납', () => 
     } finally { storage.dispose(); }
 });
 
+// 실제 Session 생성이 중간(옵션 단계)에서 실패해도 같은 앱의 Template·월드 물리·Kernel·Gameplay·Player 기록은 그대로 남고, 다음 Session이 같은 물리 owner를 다시 빌린다. (2026-12-22 WB/EL-CP1530-2: 부분 생성 실패 뒤 전체 조합 대조)
+test('Netstorm Client 월드 저장소: Session 생성 실패 뒤에도 장기 Template·물리·Kernel·Gameplay가 보존되고 다음 Session이 다시 빌린다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    app._gameData = GameData.build({ files: new Map([[ARCHIVE_PATH, readData(ARCHIVE_PATH)], [SETUP_PATH, readData(SETUP_PATH)]]), language: 'english' });
+    app._initializeClientWorldStorage(game, { read: forbidden('파일') });
+    const shared = app._campaignSharedServices(), storage = shared.surfaceStorage, kernel = shared.processKernel, template = shared.templateStorage, gameplay = shared.gameplayGlobals, players = shared.playerRecords;
+    const pool = storage.pool, hash = storage.hash, types = storage.types, headers = template.headers(), rows = players.records();
+    try {
+        assert.throws(() => scene({ ...shared, missionOptions: new Uint8Array(86) }, parseFort(entry.bytes, createFortTypes(game.typeTable))), /87BYTE/); // 옵션 단계의 생성 중 실패다.
+        assert.equal(storage.borrowed, false); assert.equal(gameplay.borrowed(), false); assert.equal(kernel.size, 0);
+        assert.equal(storage.generation, 1, '실패한 생성도 대여 세대 한 번을 쓰고 반납한다');
+        const current = app._campaignSharedServices(); // 실패 뒤에도 같은 장기 owner다.
+        assert.equal(current.surfaceStorage, storage); assert.equal(current.processKernel, kernel); assert.equal(current.templateStorage, template);
+        assert.equal(current.gameplayGlobals, gameplay); assert.equal(current.playerRecords, players);
+        assert.equal(storage.pool, pool); assert.equal(storage.hash, hash); assert.equal(storage.types, types); assert.equal(template.headers(), headers); assert.equal(players.records(), rows);
+        const { s } = scene(current, parseFort(entry.bytes, createFortTypes(game.typeTable)));
+        try {
+            s.load(); assert.equal(s.loaded, true); assert.equal(storage.borrowed, true); assert.equal(storage.generation, 2); assert.equal(s.core().kernel, kernel); assert.equal(s.core().pool, pool);
+            assert.throws(() => scene(current, parseFort(entry.bytes, createFortTypes(game.typeTable))), /중복|대여/); // 대여 중에는 잘못된 두 번째 Session을 거부한다.
+            assert.equal(storage.generation, 2, '거부된 중복 생성은 세대를 올리지 않는다');
+        } finally { s.dispose(); }
+        assert.equal(storage.borrowed, false); assert.equal(gameplay.borrowed(), false);
+    } finally { storage.dispose(); }
+});
+
 // 실제 앱이 선택한 Tutorial1 스크립트의 Fort를 같은 장기 저장소의 Session에 적재한다.
 test('Netstorm Client 미션 자산: Tutorial1 스크립트와 실제 Session 적재', () => {
     const app = new Netstorm(); assert.throws(() => app._prepareCampaignMission('Tutorial1'), /자산 미설치/);
