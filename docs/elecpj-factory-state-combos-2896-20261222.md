@@ -29,3 +29,12 @@ A(mission/fullDeck)는 LAN 밖이므로 이 묶음에서 제외한다. 제외 �
 ## 관계
 
 - 조합 1~3은 기존 관측기(`NETSTORM_LAN_TEST_PRODUCTION`·`NETSTORM_LAN_TRACE_PRODUCTION`, `elecpj/tools/smoke-lan-battle-start.mjs`)와 독립 C++ 재생기(`extracted/populated-deck-load-oracle` 계열)를 재사용한다. 완전한 C++ 전체 LAN 전투 안의 Refresh 직전 값은 EL-9-10에서 `lan_scene_oracle` 관측기에 Factory 목록 덤프를 더해 한 번에 얻는 편이 낫다(EL-9-74·51에서 쓴 관측기 확장 방식).
+
+## 조합 D(금지 유닛)의 LAN 도달성 판정(E2922, EL-9-78·76·10)
+
+위 2번(방 설정의 금지 유닛)은 근거 없는 입력이었다. CPP 소스로 금지 판정(`RawTotalMade::Allowed` → `restrictions_[type]==0`)의 표 출처를 따라가면 다음과 같다.
+
+- 표는 `UberGump::missionRestrictions_`(256 DWORD, 설치 전·후가 공유) 하나이고, 이 표를 **쓰는** 곳은 캠페인 미션 머리의 `ApplyMissionTechnology`(`UberGump.cpp` 1094행)뿐이다. LAN 로비·`--set`·Fort 파일 읽기·메타 경로에는 쓰는 곳이 없다.
+- 캠페인 미션을 마칠 때 `ReleaseCampaignGuideMission`이 `SetTotalMadeAllowAll(restrictions, true)`로 표를 전부 허용으로 되돌린다(`CampaignGuideRelease.cpp`). 따라서 같은 프로세스에서 캠페인을 하고 LAN 전투로 가도 금지 표가 남지 않는다.
+- 결론: 일반 LAN 전투의 금지 표는 항상 0(전부 허용)이라 `Allowed`의 금지 분기는 LAN 입력으로 도달할 수 없다. 이 분기는 캠페인 미션의 기술 제한 경로로만 실행되며 JS는 `mission-technology`·`tutorial-one/two/later`·`raw-campaign-production-bindings` 시험이 소유한다.
+- 따라서 조합 D의 LAN 수집은 불필요하다(합성 입력 없이는 만들 수 없다). EL-9-09의 조합 2는 이 판정으로 닫는다.
