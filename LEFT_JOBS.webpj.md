@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-21 E2829 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 5단계 난이도 변경은 E2817~E2821에서 공유 구현·웹 해금/저장·Electron 파일/새 ZIP 확인을 마쳤다([0.16](#difficulty-system-change)). 생산 비용은 E2827 웹·E2829 새 Electron ZIP에서 실제 경계/완공 확인을 마쳤다.** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron E2825(소스 `3e0199f48`, 3,959/3,959), 웹 Node22 E2828(`7a08642ca`, 7,437/7,437), 웹 Node26 E2824(`23e61ee2d`, 7,435/7,435)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
+**현재 상태(2026-12-21 E2830 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 5단계 난이도 변경은 E2817~E2821에서 공유 구현·웹 해금/저장·Electron 파일/새 ZIP 확인을 마쳤다([0.16](#difficulty-system-change)). 생산 비용은 E2827 웹·E2829 새 Electron ZIP에서 실제 경계/완공 확인을 마쳤다.** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron E2825(소스 `3e0199f48`, 3,959/3,959), 웹 Node22 E2828(`7a08642ca`, 7,437/7,437), 웹 Node26 E2824(`23e61ee2d`, 7,435/7,435)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
 
 **2026-12-21 최근 CPP 인계 등록.** 다음 착수 전에 [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)와 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 실행 기준은 제품1546/11.01이며 CP1530~1544는 검사 교정이다. 기존 WB/EL 제품·대응표 base·정기 검사 결과/차수는 그대로이고 실제 재반영은 미완료다.
 
@@ -8,8 +8,9 @@
 
 **재개 전 확인(2026-12-20 정리).**
 
+- **전체 실패(E2830):** Electron3,959중3,958통과·host-plan1실패다. E2826 결정 기록 때 두 todo host 행의 기존 출처/계획 표지가 빠졌다. 기존 검사를 유지하고 표지를 복원한 뒤 Node26·Electron 전체를 순차 재실행한다. E2825가 마지막 성공이며 차수는 초기화하지 않는다. [실패 근거](docs/elecpj-regression-failure-2830-20261221.md)
 - **기본값 교정 완료(E2824):** E2822의 snapshot 누락을 E2823에서 교정했고 Node26 전체7,435/7,435가 통과했다. Electron 전체도 E2825에서3,959/3,959 통과했다. 다음은 확정된 사용자 결정 기록 뒤 생산 비용 변경이다. 실패 회차를 성공 회귀/차수로 합산하지 않는다. [근거](docs/webpj-node26-regression-failure-2822-20261221.md)
-- **첫 일:** 현재 정기 차수는 Electron3/3·웹 Node26 3/4·웹 Node22 1/8이다. 먼저 Electron 전체를 실행한다. 난이도는 E2821, 생산 비용은 E2827·E2829 완료했다. 그 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 미반영 수정/검사와 각 판본 기존 1번을 잇는다. AI 조사는 별도 지시 전 보류한다. 다른 작업의 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
+- **첫 일:** 현재 정기 차수는 Electron3/3·웹 Node26 3/4·웹 Node22 1/8이다. 먼저 E2830의 대응표 표지를 복원하고 Node26·Electron 전체를 순차 재실행한다. 난이도는 E2821, 생산 비용은 E2827·E2829 완료했다. 그 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 미반영 수정/검사와 각 판본 기존 1번을 잇는다. AI 조사는 별도 지시 전 보류한다. 다른 작업의 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs` 파일 프로세스가 852초 동안 끝나지 않아 15분 제한에 중단됐다(단독·재실행·Node22는 통과, 원인 미확인; `20261218-107`이 `npm test`에 `--test-force-exit`를 넣은 것과의 관계도 확인하지 않았다. 그 뒤 E2810·E2816은 첫 실행에 통과했다. 재발하면 옵션을 뺀 실행과 비교한다, [E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7 하위 설명). ③ E2444 대기실 취소 뒤 같은 포트 재할당 Winsock 10048(EL-9-54).
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 금지(EL-8-03·04, UV-2), D11 조각 회전 대안은 사용자 보류, 실제 창은 예외 호스트(HJOW-Athlon 등)에서 자율이되 `NETSTORM_USER_DATA`를 격리한다. `extracted/` 미러·초안의 junction(`LinkType`)을 확인하고, 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
 
@@ -368,6 +369,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E2796~E2799 | 멀티플레이어 선택 화면 취소 복귀(LAN 한글 `취소` 단추 누락 함께 수정)·최종 미션 엔딩(웹·Electron)·배포본 확인. [취소](docs/elecpj-multiplayer-cancel-2796-20261218.md) · [검사](docs/webpj-elecpj-regression-2799-20261218.md) |
 | E2800~E2804 | 메타 서버 명령 페이지·`Zsend` 송신, 1ah/1bh 전투 시작 수신·State7 정리/인계, 메타 진입 전체 저장, `Capture` WebM, 객체·프로세스 덤프 키·호스트 행 판정. [Zsend](docs/elecpj-meta-zsend-2800-20261218.md) · [전투 시작](docs/elecpj-meta-battle-start-2801-20261218.md) · [덤프](docs/elecpj-diagnostic-dump-2804-20261218.md) |
 | E2805·그 뒤 | 정기 전체 회귀 3종(실패 2건은 `20261218-108`에서 수정, `npm test` 강제 종료 옵션 `-107`), 20261219-43 CM 스페인어 `Quit` 오역을 `Salir`로 교정(`webpj/www/data`). [회귀](docs/webpj-elecpj-regression-2805-20261219.md) |
+| E2830 | Electron 전체3,959중3,958통과·host-plan1실패, LAN15개 모두 통과. 출처/계획 표지 복원 뒤 재회귀 필요. [근거](docs/elecpj-regression-failure-2830-20261221.md) |
 | E2829 | 새 Electron ZIP 생산 비용/자금 경계/실제 완공6/6·독립 종료6회0, EL-COST-1 완료. [근거](docs/elecpj-unit-production-cost-2829-20261221.md) |
 | E2828 | 웹 Node22 전체7,437/7,437·실패/취소/skip/todo0·224.391초. [근거](docs/webpj-node22-regression-2828-20261221.md) |
 | E2827 | 공통 TYPE 생산 비용200/300 적용·웹 실제 경계/완공6/6·웹25/EL46·공유 관문 통과. 새 EL ZIP 남음. [근거](docs/webpj-unit-production-cost-2827-20261221.md) |
