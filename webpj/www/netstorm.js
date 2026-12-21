@@ -1983,7 +1983,7 @@ export class Netstorm {
         const world = this._campaignWorld, session = world?.session(), screen = this._clientPaletteScreen;
         if (!production?.ui || !production.hud || !session || production.session !== session || production.worldBound) throw new Error('생산 HUD의 실제 World 도킹 수명 오류');
         const ui = production.ui; ui.bindWorld(session); production.hud.dockForWorld();
-        ui.finishInstall(); production.minimap.setPalette(screen.colors()); production.minimap.bindWorld(session.core()); production.worldBound = true;
+        ui.finishInstall({ attachGrids: !this.platform.extensions.has('production.deferGridAttach') }); production.minimap.setPalette(screen.colors()); production.minimap.bindWorld(session.core()); production.worldBound = true;
         // 웹 전용: 화면 우측 상단 버튼으로도 ESC 와 같은 게임 메뉴막대를 열고 닫는다. 버튼은 Canvas 위 DOM 요소라 열린 메뉴막대보다 항상 앞에 있다. (2026-11-20 WB04-E1084)
         this._gameMenuButton?.destroy();
         this._gameMenuButton = new GameMenuButton(this._root, { label: this.texts.gameMenuButton, title: this.texts.gameMenuButtonTitle, fontFamily: this._gameData?.language === 'japanese' ? `"${JAPANESE_FONT_FAMILY}", sans-serif` : undefined, onClick: () => { this._toggleCampaignGameMenu(); this._canvas?.focus(); } });

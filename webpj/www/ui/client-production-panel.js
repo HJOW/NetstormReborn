@@ -101,7 +101,8 @@ export class ClientProductionPanel {
     // 준비된 같은 HUD의 원본 명령 분배를 선택한다. 기본 직접 설치/보통 캠페인의 순서는 호출자가 유지한다.
     routeHudModeCommands(enabled) { this.#routeHudMode = Boolean(enabled); }
     // Uber HUD가 도킹을 끝낸 뒤 설치된 현재 내용물을 실제 격자로 다시 부착한다(원본 `Open`의 마지막 단계). (2026-11-20 WB04-E1082)
-    finishInstall() { this.handleHudMode(3); this.refresh(3); }
+    // `attachGrids=false`이면 격자 재부착을 프레임 Idle(원문 43ef10)에 맡긴다. 기본(true)은 기존과 같다. (2026-12-22 WB EL-9-76)
+    finishInstall({ attachGrids = true } = {}) { this.handleHudMode(3); if (attachGrids) this.refresh(3); }
     // 독립 호출자를 위한 같은 원본 80폭·하단 80 예약 크기로 열고 실제 기술 내용물을 연결한다(원본 `Open`: 생성 → 루트 부착 → 모드 1 → 격자 재부착).
     open() {
         this.construct(); const root = this.#root, n = this.node();

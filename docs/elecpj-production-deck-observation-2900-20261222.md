@@ -106,3 +106,12 @@ free=1 재생의 Gump serial 차이(JS892/CPP882)를 JS와 CPP의 Gump 생성 �
 - 수정(공유, 웹 동작 불변): `netstorm.js`의 생산 조립 공장이 `createClientProductionAssembly` 직전에 `globals.stockEnabled`를 `useProductTimers` 현재 값으로 읽는다. 설정이 기본 1인 웹에서는 값이 그대로이고 0으로 바꾼 설정에서는 CPP처럼 첫 부착부터 재고 글자를 만들지 않는다.
 - 효과: free=1 재생의 host begin Gump serial 차가 10에서 **2**로 줄었다. 남은 2는 JS가 State 준비 단계(`prepareNativeFortState → syncProductionOptions → syncBridgeSlots`)의 격자 재부착에서 이미 존재하는 TYPE 153 내용물에 항목+그림 Gump 두 개를 만드는 것(CPP는 그 시점에 내용물이 없다)이며, 같은 시점에 JS의 HUD 모드 동기화(`handleHudMode(1)`)가 CPP보다 먼저 기술 부모를 얻어 내용물을 만드는 차이가 다음 후보다.
 - 검사: 웹 lint·`build`(번들 6,174,363바이트)·`port-map`(exit0)·`bundle-fresh`/`elecpj-separation`/`port-map` 시험 10/10·Node26 전체 7,511/7,511, Electron lint·`boundaries`(`HOST_BOUNDARIES.json` 해시 갱신)·전체 일반 4,051/4,051·e2895·e2897·e2900 각 1/1, 과거 LAN 15건 동일 실패.
+
+### free=1 수집 e2901 정식화(E2912)
+
+남은 Gump 2개의 호출 경로를 host 한 Client만 계측해 확정했다: `NetstormEditorState.poll → makeNetstormEditorUi().complete → bindNetstormWorldProduction → _prepareCampaignProductionUi → _dockCampaignProductionHud → ClientProductionPanel.finishInstall → refresh(3)`가 Fort 설치 checkpoint가 만든 TYPE 153 내용물에 항목+그림 Gump를 만든다. CPP의 도킹(`InstallHud`)은 격자를 다시 붙이지 않고 프레임 Idle(`RawProductionControls::Idle`의 부모 변경 격자 재부착, 원문 43ef10)에 맡기며, 그 Idle 전에 LAN 전투 World 적재의 풀 초기화가 설치 World의 내용물을 지운다.
+
+- 수정(웹 불변): `ClientProductionPanel.finishInstall({ attachGrids = true })`에 선택 인자를 더하고 `_dockCampaignProductionHud`가 호스트 확장 `production.deferGridAttach`가 있으면 `attachGrids:false`로 부른다. Electron만 이 확장을 등록한다(`game-platform.js`). 웹은 확장이 없어 기존과 같다.
+- 효과: free=1 수집 e2901이 같은 입력 재생을 끝까지 통과한다(60초): Session·Gameplay·표면·State·Registry·생산 Deck 의미 바이트·Gump serial·시각 순서 모두 차이 0. 새 정식 시험 `실제 세 LAN 앱의 독립 입력 e2901는 …`(종료 프레임 739·작업 4,342)과 fixture `elecpj/tests/fixtures/cpp-lan-socket-input-e2901`(원시 바이트 보존).
+- 검사: 웹 lint·`build`(번들 6,174,460바이트)·`port-map` exit0·`bundle-fresh`/`elecpj-separation`/`port-map` 시험 10/10·Node26 전체 7,511/7,511, Electron lint·`boundaries`(해시 갱신)·`port-map` 원천 일치. Electron 일반 4,051/4,051(10그룹 동시 실행은 자체 900초 한도를 넘어 일반 그룹만 완료돼, 현재 CPP 캡처 e2895·e2897·e2900·e2901은 순차로 각각 통과). 과거 LAN 15건은 같은 실패 그대로다.
+- 이로써 EL-9-76의 `getTeleportTechFree` 분기(Deck 분기 B)는 설정 적용 + 같은 입력 재생으로 닫혔다. 금지 유닛(D)·작업장 생산(E·F)은 남는다.
