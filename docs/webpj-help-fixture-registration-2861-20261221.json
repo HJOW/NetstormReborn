@@ -1,0 +1,44 @@
+{
+  "unit": "E2861",
+  "failure": "E2860",
+  "existingEntriesUnchanged": 1351,
+  "entries": 1352,
+  "added": {
+    "id": "quick-help-list-html-x86",
+    "path": "cpppj/tests/fixtures/quick-help-list-html-x86.tsv",
+    "kind": "original-x86",
+    "edition": "10.78",
+    "required": true,
+    "producer": "tools/decomp_help_list_html.py의 보호 원본10.78 독립 관측; 마지막 LF는 decomp_help_list_window_lf.py/CPP 실제 로더 계약",
+    "consumers": [
+      "webpj/tests/help-html-stream.test.mjs"
+    ],
+    "modules": [
+      "webpj/www/ui/help-topic.js",
+      "webpj/www/ui/help-window.js"
+    ],
+    "unit": "WB04-E2859 / E2861 출처 등록",
+    "doc": "docs/webpj-elecpj-help-html-stream-2859-20261221.md",
+    "cpppjSources": [
+      "cpppj/src/client/QuickHelpHtml.cpp",
+      "cpppj/src/client/QuickHelpList.cpp",
+      "cpppj/src/client/QuickHelpWindow.cpp"
+    ],
+    "scope": "평문/태그·동적 TYPE 정보·CRLF/링크의 실제 스트림3행, 원본 기대 바이트 불변",
+    "text": true,
+    "sha256": "df18ee340593ff0fa6aa9fcf8bbd66f0400ac2b94c0d7350a6579a77fd3014fa",
+    "bytes": 996,
+    "lines": 4,
+    "fixtureCommit": "c42b1c5a9",
+    "webCommit": "2f0f042e1",
+    "cpppjBasis": {
+      "cpppj/src/client/QuickHelpHtml.cpp": "acc2813f6",
+      "cpppj/src/client/QuickHelpList.cpp": "c42b1c5a9",
+      "cpppj/src/client/QuickHelpWindow.cpp": "1d5b1f437"
+    }
+  },
+  "node26Focused": 29,
+  "node22Focused": 9,
+  "productSourceChanged": false,
+  "fixturesChanged": false
+}
