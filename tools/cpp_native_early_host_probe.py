@@ -9,13 +9,14 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
 
 from cpp_deck_reactivation_smoke import protection
 from cpp_lan_opponent import fields
-from fort import FORT_MAGIC, SECTION_NAMES, split_sections
+from fort import FORT_MAGIC, SECTION_NAMES
 
 ROOT=Path(__file__).resolve().parents[1]  # 소유 빌드와 읽기 전용 에셋의 작업 루트다.
 sys.path.insert(0,str(ROOT/'tools/testing'))
@@ -33,7 +34,7 @@ def last_report(folder):
     return text[last.end():],dict(frame=int(last[1]),tag=last[2])
 
 
-def run_client(output,data,role,port,started,frames=2800):
+def run_client(output,data,role,port,started,frames=2800,setup_delay=0):
     """실제 검색·같은 메타 방·자기 준비 버튼·주최 Start를 원래 CLI 입력으로 실행한다."""
     folder=output/role
     steps=[(5,'snapshot',str(folder/'ready.bmp')),(20,'click','Multiplayer'),
@@ -42,14 +43,15 @@ def run_client(output,data,role,port,started,frames=2800):
     for frame in range(150,751,30): # 실제 표시된 안내의 OK만 누른다.
         steps.extend([(frame,'click-if','OK'),(frame+1,'report','entry')])
     if role=='bot':steps.extend([(700,'script-command',f'Config,gameServerPort={port+99}'),(701,'report','port-aligned')])
-    steps.extend([(760,'click','screen:350,110' if role=='host' else 'screen:260,140'),(770,'report','room'),
-                  (920,'click','screen:8,43' if role=='host' else 'screen:8,84'),(960,'report','prepared'),
-                  (961,'snapshot',str(folder/'prepared.bmp'))])
-    if role=='host':steps.append((1450,'click','screen:80,63'))
+    steps.extend([(760+setup_delay,'click','screen:350,110' if role=='host' else 'screen:260,140'),(770+setup_delay,'report','room'),
+                  (920+setup_delay,'click','screen:8,43' if role=='host' else 'screen:8,84'),(960+setup_delay,'report','prepared'),
+                  (961+setup_delay,'snapshot',str(folder/'prepared.bmp'))])
+    if role=='host':steps.append((1450+setup_delay,'click','screen:80,63'))
     for frame in range(1000,frames-199,30):steps.append((frame,'report','progress')) # 적재 개수를 동작 완료 후 읽어 외부 종료 시점을 판정한다.
     if role=='bot':
         for frame in range(1705,2501,90):steps.append((frame,'click-if','OK')) # 끊김 안내가 나타날 때만 원래 확인 버튼을 누른다.
     steps.append((frames-120,'report','end'))
+    if frames>2800:steps.extend((frame,'snapshot',str(folder/f'battle-{frame}.bmp')) for frame in (2000,frames-130)) # 정상 시작 대조의 실제 진행/안내 화면도 로컬에 남긴다.
     script=folder/'steps.tsv';script.write_text(''.join(f'{frame}\t{op}\t{arg}\n' for frame,op,arg in sorted(steps)),encoding='utf-8')
     settings=(f'welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;SCREENW=1024;SCREENH=768;currentLanguage=english;'
               f'registeredSubId={6357013 if role=="host" else 6357014};rootServerBasePort={port};rootServerBroadcastPort={port+1};'
@@ -98,17 +100,21 @@ def fort_copy(output,role,tag):
     """격리 참가자의 실제 Fort를 복사하고 기존 섹션 판독기로 보존 상태만 관측한다."""
     folder=output/role;path=folder/'user/CustomMaps/D'/f'Native{role}.fort'
     data=path.read_bytes();assert data and data[0]==FORT_MAGIC,'실제 Fort 머리 오류'
-    sections,end=split_sections(data);assert end==len(data),'실제 Fort 후행 길이 오류'
-    named=dict(zip(SECTION_NAMES,sections));assert 'State' in named and 'CoreData' in named
+    named={};end=2
+    for name in SECTION_NAMES: # 원본 로더의 고정35섹션을 엄격히 읽고 뒤의 미사용 바이트를 추가 섹션으로 해석하지 않는다.
+        assert end+2<=len(data),'실제 Fort 섹션 머리 부족'
+        length=struct.unpack_from('<H',data,end)[0]
+        assert 2<=length<=len(data)-end,'실제 Fort 알려진 섹션 범위 오류'
+        named[name]=data[end+2:end+length];end+=length
     (folder/f'fort-{tag}.fort').write_bytes(data)
     return dict(path=str(path),bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),
                 sections={name:dict(bytes=len(value),sha256=hashlib.sha256(value).hexdigest()) for name,value in named.items()},
-                corePrefix=named['CoreData'][:10].hex(),state=named['State'].hex())
+                corePrefix=named['CoreData'][:10].hex(),state=named['State'].hex(),
+                unmappedTail=dict(bytes=len(data)-end,sha256=hashlib.sha256(data[end:]).hexdigest()))
 
 
-def complete_battle(output,tasks):
+def complete_battle(output,tasks,data,port):
     """장애 없는 대조군은 실제 Begin 승인 뒤 정상 복구 파일이 생성되는지 확인한다."""
-    import struct
     result={'checkpoints':{}};deadline=time.monotonic()+100
     while time.monotonic()<deadline and len(result['checkpoints'])<2: # 종료 시점의 연결 상실과 분리해 살아 있는 양끝의 완성된 파일을 관측한다.
         for role in ('host','bot'):
@@ -123,12 +129,20 @@ def complete_battle(output,tasks):
         if all(task.done() for task in tasks.values()):break
         time.sleep(.03)
     result['completeBattle']={role:tasks[role].result(timeout=160) for role in ('host','bot')}
-    result['passed']=len(result['checkpoints'])==2 and all(row['exit']==0 for row in result['completeBattle'].values())
+    result['receivedHeartbeats']={role:sum(row.count('100') for row in fields(last_report(output/role)[0],'raw_packets')) for role in ('host','bot')} # 실제 수신 기록의64h만 세며 화면 경고를 지우거나 활동 시간을 설정하지 않는다.
+    result['passed']=(len(result['checkpoints'])==2 and all(row['exit']==0 for row in result['completeBattle'].values()) and all(result['receivedHeartbeats'].values()))
+    if result['passed']:
+        result['fortCompleted']={role:fort_copy(output,role,'completed') for role in ('host','bot')}
+        result['reload']={role:reload_client(output,data,role,port) for role in ('host','bot')}
+        for role in ('host','bot'): # 정상 시작의 실제 저장값이 디스크와 재시작 현재 Core에서도 유지되는지 확인한다.
+            expected=result['checkpoints'][role]['checkpointCore'];loaded=result['reload'][role]
+            result['checkpoints'][role]['reloadSame']=(result['fortCompleted'][role]['corePrefix']==expected and loaded['exit']==0 and bool(loaded['core']) and loaded['core'][0][0]==expected)
+        result['passed']=all(row['reloadSame'] for row in result['checkpoints'].values())
     return result
 
 
 def wait_prepared(output,processes,seconds=55):
-    """양끝의 실제 프레임961 캡처와 자기 Ready=1 보고 뒤에만 외부 정지를 허용한다."""
+    """양끝의 실제 준비 캡처와 자기 Ready=1 보고 뒤에만 외부 정지를 허용한다."""
     deadline=time.monotonic()+seconds
     while time.monotonic()<deadline: # 다른 프로세스나 옛 캡처를 준비 완료로 사용하지 않는다.
         if any(child.poll() is not None for child in processes.values()):raise RuntimeError('메타 준비 전에 소유 Client 종료')
@@ -145,8 +159,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--port',type=int,default=25980)
     parser.add_argument('--seed-forts',type=Path);parser.add_argument('--fixture-helper',type=Path,default=ROOT/'cpppj/build/bin/Release/netstorm_fort_stats_fixture.exe')
     parser.add_argument('--complete-battle',action='store_true',help='호스트 종료 없이 정상 Begin 뒤 복구 파일 작성을 대조')
+    parser.add_argument('--setup-delay-frames',type=int,default=0,help='메타 진입 대기만 늘리고 방 선택/Ready/Start 사이 간격은 유지(0..600)')
     args=parser.parse_args()
     if not 1024<=args.port<=65434:parser.error('port는1024..65434 범위여야 합니다')
+    if not 0<=args.setup_delay_frames<=600:parser.error('setup-delay-frames는0..600 범위여야 합니다')
     output=args.output.resolve()
     if not output.is_relative_to(ROOT/'extracted'):parser.error('출력은 extracted 내부의 새 폴더여야 합니다')
     output.mkdir(parents=True,exist_ok=False);before=protection();data=output/'game';shutil.copytree(ROOT/'assets/game-data',data)
@@ -163,7 +179,7 @@ def main():
             server=subprocess.Popen([str(data/'R.exe'),'lan'],cwd=data,env=dict(os.environ,NETSTORM_USER_DATA=str(output/'server-user')),stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW)
             time.sleep(1)
             for role in ('host','bot'): # callback은 방금 시작한 실제 Popen만 등록한다.
-                tasks[role]=pool.submit(run_client,output,data,role,args.port,lambda child,role=role:processes.__setitem__(role,child),4200 if args.complete_battle else 2800);time.sleep(.5)
+                tasks[role]=pool.submit(run_client,output,data,role,args.port,lambda child,role=role:processes.__setitem__(role,child),4200 if args.complete_battle else 2800,args.setup_delay_frames);time.sleep(.5)
             result['prepared']=wait_prepared(output,processes)
             result['preparedCore']={role:fields(last_report(output/role)[0],'raw_fort_core') for role in ('host','bot')}
             if args.seed_forts:
@@ -172,7 +188,7 @@ def main():
                     assert rows and rows[0][0].startswith(expected),f'{role}: 제품 최초 통계 적재 불일치'
             result['fortBefore']={role:fort_copy(output,role,'before') for role in ('host','bot')}
             if args.complete_battle:
-                result.update(complete_battle(output,tasks))
+                result.update(complete_battle(output,tasks,data,args.port))
             else:
                 handle=kernel.OpenProcess(0x0800,False,processes['bot'].pid)
                 if not handle or nt.NtSuspendProcess(handle)!=0:raise RuntimeError('소유 상대 PID 일시 정지 실패')

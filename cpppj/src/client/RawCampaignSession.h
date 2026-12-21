@@ -351,6 +351,7 @@ public:
     std::function<std::size_t()> PrepareClientPacketPoll(); //실제 Client의 wall→Flush→시계 prefix 뒤 장기 Source Poll만 값으로 반환한다. 호출 중 old Runtime을 보유하지 않으며 독립 편의 Pump의 타이머 순서는 바꾸지 않는다.
     //현재연결상태/실제수신패킷은진단전용읽기다. 별도성공flag를만들지않는다.
     std::uint32_t LocalConnectionPhase() const;
+    std::string LoginStartReport() const; // 시작 표식/타이머/복구 허용·송신 대여 표와 실제 연결 표를 읽기만 하는 진단이다.
     std::span<const std::uint8_t> LocalConnectionPackets() const;
     // 커서가 작성한 원본 건설 요청도 같은 실제 로컬 로그인 전송에 보낸다.
     void SendLocalPacket(std::int32_t target,std::span<const std::uint8_t> packet);

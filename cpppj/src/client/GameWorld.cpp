@@ -854,6 +854,7 @@ void GameWorld::CheckMissionOutcome() {
 std::string GameWorld::Report(bool mask) const {
     std::ostringstream out; out.precision(12);
     out<<"world\t"<<objects_.size()<<'\t'<<tiles_.size()<<"\nselected\t"<<selected_<<"\ncamera\t"<<CameraX()<<'\t'<<CameraY()<<"\n";
+    if (campaign_) out<<campaign_->LoginStartReport(); // 설치/시작 중에도 기존 값만 읽으며 LocalConnectionReady와 실제 시작 완료를 구별한다.
     if (preparingFort_) { out<<"raw_fort_pending\t"<<campaign_->ExistingEditorCheckpointReady()<<'\t'<<campaign_->HasCursorRuntimeForState()<<'\n';return out.str(); } // 실제 미확정 Fort는 접속 완료나 정상 입력 가능한 월드로 보고하지 않는다.
     if (connecting_) { out<<"raw_connection_pending\t"<<campaign_->LocalConnectionPhase()<<'\t'<<campaign_->LocalConnectionReady()<<'\t'<<campaign_->HasCursorRuntimeForState()<<'\n';return out.str(); } // 준비 중 보고는 실제 접속만 읽고 미생성 커서/설치 후 객체를 관측하지 않는다.
     if (campaign_) {

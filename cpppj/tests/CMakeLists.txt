@@ -4188,3 +4188,8 @@ netstorm_apply_compiler_options(netstorm_final_ending_tests)
 add_executable(netstorm_fort_stats_fixture FortStatsFixture.cpp)
 target_link_libraries(netstorm_fort_stats_fixture PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_fort_stats_fixture)
+
+# 로그인/Ready/Begin/방송의 독립 원문 관측을 창 없이 집중 대조한다.
+add_executable(netstorm_login_start_tests FocusedTestMain.cpp MissionLoginTests.cpp MissionLoginTimerTests.cpp MissionClientPacketsTests.cpp BattleBroadcastTests.cpp)
+target_link_libraries(netstorm_login_start_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_login_start_tests)

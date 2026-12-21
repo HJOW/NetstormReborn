@@ -4289,7 +4289,7 @@ void RawCampaignSession::TakeServerForState() {
     auto& s=*impl_;if (!s.loaded || !s.login || (s.login->transport.callbacksActive && s.login->transport.callbacksActive())) throw std::logic_error("실제 Login/외부 Poll 없는 서버 인수 요청");s.login->blocks[3][0]=15;s.login->state->Run();
 }
 // 실제 서버/참가자 전송 객체에 원문의 활동 패킷만 송신한다.
-void RawCampaignSession::SendConnectionHeartbeat(bool broadcast) { auto& s=*impl_;if (!s.login) throw std::logic_error("활동 송신의 실제 Login 없음");std::array<std::uint8_t,5> packet{1,0x64,5,0,0};if (broadcast) s.broadcast->Send(packet);else s.login->Send(9,packet); } //0040ae00/0052ee4e의 길이5와 payload0을 그대로 사용한다.
+void RawCampaignSession::SendConnectionHeartbeat(bool broadcast) { auto& s=*impl_;if (!s.login) throw std::logic_error("활동 송신의 실제 Login 없음");std::array<std::uint8_t,5> packet{1,0x64,5,0,0};if (broadcast) s.login->Broadcast(packet);else s.login->Send(9,packet); } //0040ae00/0052ee4e의 길이5와 payload0을 유지하며 Native 방송도 현재 연결 표로 보낸다.
 // 서버 표식은 남기고 flags1/40만 지우며 실패한 저장의 부분 효과도 되돌리지 않는다.
 void RawCampaignSession::SaveServerFailure() {
     auto& s=*impl_;for (std::uint32_t owner=1;owner<9;++owner) { const auto flags=Impl::Login::Get(s.players,owner*180+0x50);if (flags&8U) Impl::Login::Put(s.players,owner*180+0x50,(flags&0xffffffbeU)|0x100U); }if (s.globals.missionPost || !s.playerState.playerKnown) return;if (s.login) s.login->SaveReconnect();else if (s.services.installMode==CampaignInstallMode::MetaMap) s.WriteReconnect(s.services.reconnectFile.value_or(SavedStateWriteHooks{}));else throw std::logic_error("서버 장애 저장의 실제 Login 없음"); //고정8행/자연 관문 뒤 메타도 같은 writer를 사용하며 Login·Player·실행 상태를 합성하지 않는다.
@@ -4326,6 +4326,13 @@ std::function<std::size_t()> RawCampaignSession::PrepareClientPacketPoll() {
 }
 //진단은현재원본확정phase를읽고성공을합성하지않는다.
 std::uint32_t RawCampaignSession::LocalConnectionPhase() const { return impl_->login ? impl_->login->blocks[1][0] : 0U; }
+// 보고 중 연결/타이머를 진행하거나 없는 송신 객체를 새로 만들지 않는다.
+std::string RawCampaignSession::LoginStartReport() const {
+    const auto& s=*impl_;std::uint32_t peers{},connections{}; // 실제 연결 존재 여부를 비교할 두 비트마스크다.
+    for (std::uint32_t owner=1;owner<9;++owner) if (s.services.battlePeers[owner]) peers|=1U<<owner; // 같은 현재 송신 대여 슬롯만 조회한다.
+    if (s.services.connectionRegistry) for (std::uint32_t owner=1;owner<10;++owner) if (s.services.connectionRegistry->Cleanup().transceivers[owner]) connections|=1U<<owner; // 같은 실제 Registry의 현재 토큰만 읽는다.
+    return "raw_login_start\t"+std::to_string(s.localStateGlobals->Begin())+'\t'+std::to_string(s.loginEnd)+'\t'+std::to_string(s.reconnectCheckpointReady)+'\t'+std::to_string(peers)+'\t'+std::to_string(connections)+'\n';
+}
 //현재실제수신기록의종류만빌린다.
 std::span<const std::uint8_t> RawCampaignSession::LocalConnectionPackets() const { return impl_->login ? std::span<const std::uint8_t>(impl_->login->wireTypes) : std::span<const std::uint8_t>{}; }
 // Session의 실제 Login과 같은 두 끝/송신 큐만 사용하고 수신/게임 확정을 앞당기지 않는다.
