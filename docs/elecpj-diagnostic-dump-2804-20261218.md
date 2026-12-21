@@ -16,3 +16,5 @@ cpppj `Client::DumpDiagnostics`(Ctrl+Shift+F7)가 Electron에 없었다. `diagno
 공유 도움말 파서에 출력 stream이 필요하고, 이 명령을 여는 단추를 찾지 못해 이번에는 옮기지 않았다.
 
 검사: 실제 일반 Fort World의 덤프 1건, lint·build·`port-map` 통과. 실제 창의 키 입력은 확인하지 않았다.
+
+2026-12-21 E2826 사용자 D-EL-9: CreateHelpList를 Electron에도 이식하기로 확정했다. 제외 결정을 기다리지 않으며 [EL-9-71](../LEFT_JOBS.webpj.md#el-9-devhelp)에서 구현/검증한다. 이 기록만으로 todo를 닫지 않는다.
