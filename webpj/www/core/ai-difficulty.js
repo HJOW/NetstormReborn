@@ -1,22 +1,19 @@
-// 11차 난이도 조절의 순수 계산이다: 적 인공지능 설정(600바이트)에 쉬움/어려움 배율을 곱한다(cpppj `o/AiDifficulty.cpp/.h`). 원본 10.78 에는 난이도 개념이 없으므로 보통(기본)은 설정을 한 비트도 바꾸지 않는다.
-// 사용:
-//   aiDifficultyFromValue(value) → 저장값 1 쉬움, 3 어려움, 그 밖(0/누락/범위 밖 포함)은 보통(2).   aiDifficultyToValue(level) → 설정 파일 정수(역함수).
-//   applyAiDifficulty(settings, level) → 600바이트 Uint8Array 의 새 사본을 돌려준다(입력은 바꾸지 않음). 보통이면 같은 바이트의 사본이고, 쉬움은 +0x220 다리 그리기 주기·+0x224 물건 갱신 주기·+0x228 이동 간격(단정도)에
-//     4 배, 어려움은 0.5 배를 곱하며(0 이하/비유한 주기는 그대로), 쉬움만 +0x234 채취 유닛 수(signed)가 1 이상일 때 절반(내림, 최소 1)으로 줄인다. 크기가 600바이트가 아니면 거부한다.
-//   sanitizeAiForcedEnemy(settings, owner) → 10차 NB10: 미션이 정한 강제 적(+0x240)이 소유자 범위(1..8) 밖이거나 자기 자신이면 0(자동 선택)으로 바꾼 사본을, 바꿀 것이 없으면 null 을 돌려준다.
-// 설정 안의 AI 값 위치는 원문 AI 설정 파서(004c2f30 대)가 쓰는 오프셋을 따른다. 이 모듈은 DOM·설정 파일·세션에 의존하지 않는다.
-// 원본 관측은 없다(원본에 난이도가 없음). cpppj `AiDifficultyTests.cpp` 의 다섯 시험을 tests/ai-difficulty.test.mjs 가 옮겨 대조한다. (2026-11-15 WB04-E554: 11차 난이도 계산 AiDifficulty 이식)
-
+// 11차 다섯 단계 난이도의 순수 계산이다. CPP1493 계약의 기존 저장 번호·600BYTE 설정·정수 경계를 보존한다.
 // 난이도 단계이다. 값은 설정 파일(options.cfg)의 difficulty 값과 같고, 없거나 범위 밖이면 보통이다. (2026-11-15 WB04-E554)
-export const AiDifficulty = Object.freeze({ Easy: 1, Normal: 2, Hard: 3 });
+export const AiDifficulty = Object.freeze({ Easy: 1, Normal: 2, Hard: 3, VeryEasy: 4, VeryHard: 5 });
 // 설정 파일에 저장하는 난이도 키 이름이다(옵션 메뉴와 스커미시 화면이 공유한다). (2026-11-15 WB04-E554)
 export const DIFFICULTY_CONFIG_KEY = 'difficulty';
-// 쉬움에서 주기에 곱하는 배율(느려짐)과 어려움에서 곱하는 배율(빨라짐)이다. (2026-11-15 WB04-E554)
-export const EASY_CYCLE_FACTOR = 4;
-export const HARD_CYCLE_FACTOR = 0.5;
+// 쉬움의 느려짐과 어려움의 원본 주기 배율이다.
+export const EASY_CYCLE_FACTOR = 2;
+export const HARD_CYCLE_FACTOR = 1;
+// 양끝 난이도에서 주기에 곱하는 배율이다.
+export const VERY_EASY_CYCLE_FACTOR = 4;
+export const VERY_HARD_CYCLE_FACTOR = 0.5;
 // AI 설정의 float 주기 필드 오프셋(ai%sBridgeDrawRate/StuffRefreshRate/TimeBetweenMoves), 채취 유닛 수(ai%sCollectors)·강제 적(ai%sEnemy) 오프셋과 설정 전체 크기이다. (2026-11-15 WB04-E554)
 const CYCLE_OFFSETS = Object.freeze([0x220, 0x224, 0x228]);
 const COLLECTORS_OFFSET = 0x234;
+// 미션 대본의 signed DWORD 시작 자금 위치다.
+const START_MONEY_OFFSET = 0x22c;
 const FORCED_ENEMY_OFFSET = 0x240;
 const SETTINGS_BYTES = 600;
 
@@ -27,11 +24,13 @@ function copyOf(settings, message) {
     return { copy, view: new DataView(copy.buffer) };
 }
 
-// 저장된 정수(0/누락 포함)를 난이도로 바꾼다: 1 은 쉬움, 3 은 어려움, 그 밖의 모든 값은 보통이다. (2026-11-15 WB04-E554)
+// 저장된 1~5를 읽으며 0·누락·범위 밖은 보통이다. 숨김 해금 검사는 선택 소비자가 별도로 수행한다.
 export function aiDifficultyFromValue(value) {
     const normalized = value >>> 0;
     if (normalized === AiDifficulty.Easy) return AiDifficulty.Easy;
     if (normalized === AiDifficulty.Hard) return AiDifficulty.Hard;
+    if (normalized === AiDifficulty.VeryEasy) return AiDifficulty.VeryEasy;
+    if (normalized === AiDifficulty.VeryHard) return AiDifficulty.VeryHard;
     return AiDifficulty.Normal;
 }
 
@@ -41,17 +40,18 @@ export function aiDifficultyToValue(level) { return level >>> 0; }
 // 600바이트 AI 설정의 사본에 난이도를 적용해 돌려준다. 입력은 바꾸지 않는다. (2026-11-15 WB04-E554)
 export function applyAiDifficulty(settings, level) {
     const { copy, view } = copyOf(settings, 'AI 난이도: 설정은 600바이트여야 한다');
-    if (level === AiDifficulty.Normal) return copy;
-    const factor = level === AiDifficulty.Easy ? EASY_CYCLE_FACTOR : HARD_CYCLE_FACTOR;
+    level = aiDifficultyFromValue(level);
+    if (level === AiDifficulty.Normal || level === AiDifficulty.Hard) return copy;
+    const factor = level === AiDifficulty.Easy ? EASY_CYCLE_FACTOR : level === AiDifficulty.VeryEasy ? VERY_EASY_CYCLE_FACTOR : VERY_HARD_CYCLE_FACTOR;
     // 세 주기 필드를 차례로 곱한다. 0 이하/비유한 값(예: 다리 주기 0)은 배율로 바꿀 수 없어 그대로 둔다.
     for (const offset of CYCLE_OFFSETS) {
         const value = view.getFloat32(offset, true);
         if (Number.isFinite(value) && value > 0) view.setFloat32(offset, Math.fround(value * factor), true);
     }
-    // 쉬움만 채취 유닛 수를 줄이며 원래 0 이하이면(채취 유닛 없음 설계) 건드리지 않는다.
-    if (level === AiDifficulty.Easy) {
+    // 쉬운 두 단계는 0에서도 최소 한 개를 보장하며 음수 오류값은 보존한다.
+    if (level === AiDifficulty.Easy || level === AiDifficulty.VeryEasy) {
         const collectors = view.getInt32(COLLECTORS_OFFSET, true);
-        if (collectors > 0) view.setInt32(COLLECTORS_OFFSET, Math.max(1, Math.trunc(collectors / 2)), true);
+        if (collectors >= 0) view.setInt32(COLLECTORS_OFFSET, Math.max(1, Math.trunc(level === AiDifficulty.Easy ? collectors * 2 / 3 : collectors / 2)), true);
     }
     return copy;
 }
@@ -66,5 +66,24 @@ export function sanitizeAiForcedEnemy(settings, owner) {
     if (forced === 0 || (forced <= 8 && forced !== (owner >>> 0))) return null;
     const { copy, view } = copyOf(settings, 'AI 설정은 600바이트여야 한다');
     view.setUint32(FORCED_ENEMY_OFFSET, 0, true);
+    return copy;
+}
+
+// 기본 간헐천 용량 3000만 미션 난이도로 조정한다. LAN·데모·편집과 명시 옵션은 유지한다.
+export function difficultyGeyserCapacity(original, level, mission) {
+    if (!mission || original !== 3000) return original;
+    if (level === AiDifficulty.VeryEasy) return 4000;
+    if (level === AiDifficulty.Hard || level === AiDifficulty.VeryHard) return 2000;
+    return original;
+}
+
+// 적 미션 AI의 시작 자금과 채취 목표만 가산한 사본이다. 일반 동맹에는 호출하지 않는다.
+export function addEnemyDifficultyResources(settings, level) {
+    const { copy, view } = copyOf(settings, 'AI 적 자원: 설정은 600바이트여야 한다');
+    const bonus = level === AiDifficulty.Hard ? 1000 : level === AiDifficulty.VeryHard ? 2000 : 0; // 단계별 시작 SP 가산액이다.
+    if (!bonus) return copy;
+    view.setInt32(START_MONEY_OFFSET, Math.min(2147483647, view.getInt32(START_MONEY_OFFSET, true) + bonus), true);
+    const collectors = view.getInt32(COLLECTORS_OFFSET, true); // 음수 오류값과 signed 상한은 유지한다.
+    if (collectors >= 0 && collectors < 2147483647) view.setInt32(COLLECTORS_OFFSET, collectors + 1, true);
     return copy;
 }

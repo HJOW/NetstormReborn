@@ -78,7 +78,7 @@ test('Session AI 난이도: 생성 전 설정 동맹/현재 Player 마스크·�
         install(o); o.connectAiBrains(); o.playerState.playerKnown = 1; o.playerState.battleOwner = 1;
         // 실제 brain만 생성하며 기술 부모는 비어 있다. 생산/공중3종/전투 행동은 호출하지 않는다.
         for (const owner of [2, 3, 4, 5]) technology(o, owner);
-        const input = settings(); const copy = input.slice(); let token = o.aiCreate.create(2, input); assert.equal(get(o.aiMemory.bytes(token), 0x220), floatToBits(40)); assert.equal(get(o.aiMemory.bytes(token), 0x234), 2); assert.deepEqual(input, copy);
+        const input = settings(); const copy = input.slice(); let token = o.aiCreate.create(2, input); assert.equal(get(o.aiMemory.bytes(token), 0x220), floatToBits(20)); assert.equal(get(o.aiMemory.bytes(token), 0x234), 2); assert.deepEqual(input, copy);
         put(input, 0x23c, 2); token = o.aiCreate.create(3, input); assert.equal(get(o.aiMemory.bytes(token), 0x220), floatToBits(10));
         put(input, 0x23c, 0); put(o.players, 180 + 0x54, 2 | (1 << 4)); o.aiCreate.create(4, input);
         demo = 1; token = o.aiCreate.create(5, input); assert.equal(get(o.aiMemory.bytes(token), 0x220), floatToBits(10)); assert.deepEqual(calls, [[2, true], [3, false], [4, false]]);
