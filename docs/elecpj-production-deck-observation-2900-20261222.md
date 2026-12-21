@@ -58,3 +58,11 @@ HJOW-Athlon, Node v26.13.0. 전체 Session 덤프에 없던 Player 생산 Deck(�
 E2904 실험 로그의 `host begin 전체 Session` 차이를 슬롯 단위로 읽었다. 차이는 `pool`(사용 객체 JS18/CPP17)과 슬롯 0(풀 헤더 카운트 `0x12` 대 `0x11`), 9·10·14·15·16, 그리고 JS에만 있는 **슬롯 17**(`882151…` 같은 내용물 객체, 형제 연결 `…0f/10…`)이다. 슬롯 14~17의 앞부분은 같은 종류의 내용물 객체(가상 표 `0x512188/0x512208`)이며 JS가 한 개를 더 만들어 형제 연결(+0x14 근방)이 한 칸씩 밀려 있다. free=1에서만 생기는 Deck 항목(무료 기술 TYPE 153)과 맞물린 **생산·기술 내용물 생성**이 JS는 begin 시점 전에, CPP는 그 뒤(Idle)에 하는 것으로 보이며, 도킹의 `refresh(3)`를 없애도 남으므로 별개 원인이다(Fort 적재 쪽 `NativeFortSnapshot`의 `getTeleportTechFree` 활성화 또는 `RawPlayerTechnology`의 내용물 생성 시점 후보).
 
 다음 단위는 CPP에서 TYPE 153 내용물이 처음 생성되는 호출 위치(생성 직후 `GumpCreate`와 같은 방식의 `Form` 풀 할당 추적)를 확인해 JS의 생성 시점과 대조하는 일이다.
+
+### 추가된 객체의 정체(E2906)
+
+E2905의 슬롯 바이트를 필드로 풀었다. JS 슬롯 15는 **kind 153(무료 기술 TYPE) 내용물**(`vtable 0x512208`)이고 TYPE 77 객체(슬롯 14, 첫 자식 연결 15)의 자식으로 붙어 있다. CPP에는 이 객체가 begin·settled 모두(host·peer) 없다(free=1 수집의 세션 덤프 전수 확인).
+
+- 원인은 Deck 항목 자체가 아니라 **생산 내용물 동기화**다. 원문 43df80(`RawProductionSync.synchronize`)은 Deck의 각 항목에 대해 기술 부모 아래에 `CFF_TELEPORT` 내용물이 없으면 만든다. JS는 `ClientProductionPanel.handleHudMode(1)`(생산 패널 `open()`)에서 이 동기화를 실행해 LAN 시작 전에 TYPE 153 내용물을 만든다.
+- CPP는 같은 동기화를 HUD 모드 명령(`0x0200003d`)의 `first==1`에서만 실행하고(`RawProductionControls.cpp:233`), LAN 시작 도킹은 `first==3`(`UberHud.inc:122`)이라 동기화하지 않는다. begin·settled의 3.6초 동안 CPP에서 이 내용물이 생기지 않은 것과 맞는다.
+- 따라서 Electron LAN에서 JS가 만드는 `open()`의 `handleHudMode(1)` 동기화와 도킹의 `refresh(3)`는 CPP 순서와 다르다. 두 호출은 웹 캠페인(편집/미션) 경로에서 쓰이는 공유 코드이므로 Electron LAN에서만 CPP처럼 건너뛰는 확장 지점이 필요하고, 웹은 바뀌지 않아야 한다(EL-9-76의 다음 단위).
