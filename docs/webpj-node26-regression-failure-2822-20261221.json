@@ -1,0 +1,22 @@
+{
+  "source": "8e0cbd9b77e226762429433664c95f8e03308249",
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "--test",
+    "--test-force-exit",
+    "tests/*.test.mjs"
+  ],
+  "exitCode": 1,
+  "elapsedSeconds": 210.35530100000324,
+  "counts": {
+    "tests": 7435,
+    "pass": 7434,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "failedTests": [
+    "설정: 기본값·값 검증·토글·통지"
+  ]
+}
