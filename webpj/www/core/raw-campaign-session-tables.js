@@ -9,6 +9,17 @@ function reference(owner, key) { return { get value() { return owner[key]; }, se
 // C++ uint32 번호의 Player9 물리 경계다. 현재 읽기 위치에서만 검사한다.
 function playerIndex(owner) { if (!Number.isInteger(owner) || owner < 0 || owner >= 9) throw new RangeError('실제 세션 현재 동맹/Player 번호 오류'); return owner; }
 
+// 준비 대여의 같은 Player 물리를 검사한다. 일반 전투의 직전 phase29/33만 로그인 전 NULL/owner0을 요구한다.
+// expected는 일반 Player1 또는 명시 메타 캐시의 실제10BYTE다. 검사 때문에 현재 Core/owner를 쓰지 않는다.
+export function preparedWorldCoreMatches(owner, expected) {
+    if (arguments.length === 1) expected = owner.players.subarray(180 + 0x6c, 180 + 0x6c + 10); // 선택기가 명시 반환한 undefined는 기본 Player1로 대체하지 않는다.
+    const core = owner.coreDataGlobals, mode = owner.core?.ownerMode, previous = owner.localStateGlobals?.state().phase[0];
+    const pending = mode?.battle && !mode.fort && !mode.challenge && (previous === 29 || previous === 33);
+    if (!(expected instanceof Uint8Array) || expected.length !== 10 || !(core.players instanceof Uint8Array) || core.players.length !== 1620 || !samePointer(core.players, owner.players)) return false;
+    if (pending) return core.current === null && core.active === 0 && owner.playerState.playerKnown === 0 && owner.playerState.battleOwner === 0 && owner.playerState.templateOwner === 1;
+    return core.current instanceof Uint8Array && core.current.length === 10 && samePointer(core.current, expected);
+}
+
 // 같은 Impl 수명의 공용 writer·방송과 실제 Player/SID 목록 결선이다. 설치나 패킷 수신기를 대신하지 않는다.
 export class RawCampaignSessionTables {
     // 실제 기반 owner와 한 번 실행의 시작/정상 복귀 상태다. 실패한 접두를 재실행하지 않는다.
@@ -27,12 +38,12 @@ export class RawCampaignSessionTables {
         const o = this.#owner; const s = o.state; const services = o.services;
         if (!o.playersReady || this.#started) throw new Error('Session Player 테이블의 초기화 전/반복 결선');
         this.#started = true;
-        // 명시 설치가 선택한 물리 또는 기본 Player1의 10BYTE를 검증하며 Core를 다시 선택하지 않는다.
+        // 명시 설치의 물리와 메타 이탈의 로그인 대기를 구별하며 Core를 다시 선택하지 않는다.
         if (services.adoptPreparedWorld) {
             const selectCore = services.worldInstall?.preparedCore;
             if (selectCore !== undefined && typeof selectCore !== 'function') throw new TypeError('준비 World의 실제 Core 선택 장치 필요');
             const expected = selectCore ? selectCore(o) : o.players.subarray(180 + 0x6c, 180 + 0x6c + 10);
-            if (!(expected instanceof Uint8Array) || expected.length !== 10 || o.coreDataGlobals.current?.length !== 10 || o.coreDataGlobals.players?.length !== 1620 || !samePointer(o.coreDataGlobals.current, expected) || !samePointer(o.coreDataGlobals.players, o.players)) throw new Error('준비된 World의 실제 prefix Core 선택 불일치');
+            if (!preparedWorldCoreMatches(o, expected)) throw new Error('준비된 World의 실제 prefix Core 선택 불일치');
         } else if (services.coreDataGlobals) o.coreDataGlobals.select(o.playerState, Number(o.core.ownerMode.challenge), 1, 1);
         // 장기 상태에 짧은 Session 주소를 남기지 않고 실제 장기 전역 owner만 보관한다.
         const gameplay = o.gameplayGlobals;

@@ -12,10 +12,10 @@ import {cleanupClientStateWorld} from '../../webpj/www/core/client-state-world-c
 import {samePointer} from '../../webpj/www/core/raw-player-core-data.js';
 
 // 실제 State7 준비 뒤 같은 Client를 완전한 RawCampaignSession 생성자에 빌린다. 파일/로그인은 생성 단계에서 선택되면 실패한다.
-function scene(t,{name='General',reconnect=false,mark=Number(reconnect),change=()=>{},loginFactory}={}){
+function scene(t,{name='General',reconnect=false,mark=Number(reconnect),phase=6,change=()=>{},loginFactory}={}){
     let native,extension,request,owner,before,session;t.after(()=>session?.dispose()); // 같은 Client 저장소의 종료 검사보다 먼저 짧은 Session 대여를 반납한다.
     const s=editorCheckpointScene(t,'existing',({game})=>{
-        native=nativeEditorClientScene(t,game);const c=native.context;c.local.state().current[0]=7;c.local.state().current[33]=mark;
+        native=nativeEditorClientScene(t,game);const c=native.context;c.local.state().current[0]=7;c.local.state().current[33]=mark;c.local.state().phase[0]=phase;
         request={handle:name,reconnect};prepareGeneralBattleStartPrefix(c,request,{}, {hasMission:()=>false,loading:()=>native.events.push('loading'),cleanupWorld:(reason)=>cleanupClientStateWorld(reason,c,native.devices.cleanup),cdPresent:()=>0,commandGump:()=>null,startScene:(battle)=>native.events.push(['scene',battle]),currentWorld:()=>null,ensureFortFiles:()=>native.events.push('files')});
         change(c,request);before={players:c.players.records(),core:c.coreData.current,coreBytes:c.coreData.current?.slice(),headers:c.templates.headers().slice(),phase:c.local.state().phase.slice(),next:c.local.state().next.slice()};extension=makeGeneralBattleWorldInstall(request);const configure=extension.configureOwner;extension.configureOwner=(value)=>{owner=value;configure(value);};if(loginFactory)extension.createLogin=loginFactory;
         return{adoptPreparedWorld:true,adoptInitializedPlayers:true,worldInstall:extension,localLogin:{configInt:()=>assert.fail('생성 중 로그인 설정 읽기')},missionFortImage:undefined,missionFortFileSelect:()=>assert.fail('생성 중 Fort 선택'),
@@ -65,3 +65,38 @@ test('CPP24사례와 전체 공개 관측/재생 출처 해시가 보존된다',
 for(const row of rows)test('CPP 일반 World '+row.id+': '+names[row.id],()=>{
     assert.deepEqual(replayGeneralBattleWorld(row),{created:row.created,result:row.result,error:row.error,events:row.events});
 }); // 전체 State720/Player1620/동맹324/이름64/헤더180/Core장부·캐시/모드·난수·SP/풀·생성·대여와 실패/외부 효과를 마스킹 없이 비교한다.
+
+// 실제 cleanup/prefix가 선택한 NULL을 대여하며 일반 Fort의 Player1과 구별한다.
+for (const phase of [29, 33, 6]) {
+    test(`준비 Core: 직전 phase${phase}의 실제 정리 결과를 로그인 전 그대로 보존한다`, t => {
+        const s = scene(t, { phase }), c = s.native.context, pending = phase !== 6;
+        assert.equal(s.owner.loaded, false); assert.equal(s.owner.login, null);
+        assert.equal(c.coreData.current, s.before.core);
+        assert.equal(c.coreData.active, 0);
+        assert.deepEqual([c.gameplay.player.playerKnown, c.gameplay.player.battleOwner, c.gameplay.player.templateOwner], pending ? [0, 0, 1] : [1, 1, 1]);
+        if (pending) assert.equal(c.coreData.current, null);
+        else assert.ok(samePointer(c.coreData.current, c.players.records().subarray(288, 298)));
+        assert.deepEqual(c.local.state().phase, s.before.phase); assert.deepEqual(c.templates.headers(), s.before.headers);
+        assert.equal(c.coreData.players.buffer, c.players.records().buffer);
+    });
+}
+
+// NULL 외의 포인터와 장기 상태 일부만 맞춘 조합은 정상 메타 이탈로 가장하지 못한다.
+for (const phase of [29, 33]) {
+    test(`준비 Core: phase${phase}의 잘못 남긴 포인터/Active/known/owner/Player를 거부한다`, t => {
+        for (const change of [
+            c => { c.coreData.current = c.players.records().subarray(288, 298); },
+            c => { c.coreData.current = c.coreData.cached(); },
+            c => { c.coreData.current = new Uint8Array(0); },
+            c => { c.coreData.active = 1; },
+            c => { c.gameplay.player.playerKnown = 1; },
+            c => { c.gameplay.player.battleOwner = 1; },
+            c => { c.gameplay.player.templateOwner = 0; },
+            c => { c.coreData.players = c.players.records().slice(); },
+        ]) assert.throws(() => scene(t, { phase, change }), /일반 World.*Core/); // 실제 전체 Session의 실패 반납도 기존 장면 종료 검사가 확인한다.
+    });
+}
+
+test('준비 Core: 일반 Fort에서 NULL을 허용하지 않는다', t => {
+    assert.throws(() => scene(t, { phase: 6, change: c => { c.coreData.current = null; } }), /일반 World.*Core/);
+});

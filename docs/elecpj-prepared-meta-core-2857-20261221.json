@@ -1,0 +1,31 @@
+{
+  "unit": "E2857",
+  "sourceBase": "fc99ab596a19615fd1b938b1c5ee51350f4d28da",
+  "cppReference": "CP1518 e1a3c421c tree / RawCampaignSession.cpp1161",
+  "sourceHashes": {
+    "elecpj/src/network/general-battle-world-install.js": "a87c0b7d5e2a6766f999cf1c68e9a3d51ddb72cd805b792a69e9ad12908d039d",
+    "webpj/www/core/raw-campaign-session-tables.js": "0feb53f4be249e1fe3e07da7898a65f5888de132d1f2fdf683dfb4d90a1bf554",
+    "webpj/www/dist/netstorm.bundle.js": "bf2fba4c8dfedadd3a29ed0de0e8fe5edd362a2347641747574fa8839b1818c6"
+  },
+  "before": {
+    "tests": 6,
+    "pass": 2,
+    "fail": 4,
+    "log": "extracted/core-2857-before.log"
+  },
+  "checks": {
+    "electronRelated": 69,
+    "electronRelatedWithHostAndMapFinal": 74,
+    "webNode26Related": 20,
+    "webNode22Related": 20,
+    "webGates": 12,
+    "lintBoth": true,
+    "buildBoth": true,
+    "webBundleBytes": 6172959
+  },
+  "remaining": [
+    "EL-CP1518-1 actual two-PC typing/start/final14/normal exit",
+    "EL-10-02",
+    "EL-9-65"
+  ]
+}
