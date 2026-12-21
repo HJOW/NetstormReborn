@@ -66,3 +66,15 @@ E2905의 슬롯 바이트를 필드로 풀었다. JS 슬롯 15는 **kind 153(무
 - 원인은 Deck 항목 자체가 아니라 **생산 내용물 동기화**다. 원문 43df80(`RawProductionSync.synchronize`)은 Deck의 각 항목에 대해 기술 부모 아래에 `CFF_TELEPORT` 내용물이 없으면 만든다. JS는 `ClientProductionPanel.handleHudMode(1)`(생산 패널 `open()`)에서 이 동기화를 실행해 LAN 시작 전에 TYPE 153 내용물을 만든다.
 - CPP는 같은 동기화를 HUD 모드 명령(`0x0200003d`)의 `first==1`에서만 실행하고(`RawProductionControls.cpp:233`), LAN 시작 도킹은 `first==3`(`UberHud.inc:122`)이라 동기화하지 않는다. begin·settled의 3.6초 동안 CPP에서 이 내용물이 생기지 않은 것과 맞는다.
 - 따라서 Electron LAN에서 JS가 만드는 `open()`의 `handleHudMode(1)` 동기화와 도킹의 `refresh(3)`는 CPP 순서와 다르다. 두 호출은 웹 캠페인(편집/미션) 경로에서 쓰이는 공유 코드이므로 Electron LAN에서만 CPP처럼 건너뛰는 확장 지점이 필요하고, 웹은 바뀌지 않아야 한다(EL-9-76의 다음 단위).
+
+### CPP의 free 기술 내용물 수명 추적(E2907)
+
+관측 전용 복사본(`extracted/time-trace-oracle`)에 `RawProductionDeck::Activate(153)`와 `RawProductionSync::Synchronize`(부모·생성·파괴)의 호출 스택 기록을 더해 `getTeleportTechFree=1` 수집을 다시 했다(제품 소스 무변경, 세 창 정상 종료, 호스트 호출 순서):
+
+1. `NotifyHudMode`(`InstallNativeIntroState`·`InstallNativeMainMenuState`·`WithExistingEditorPrefixUi`)의 HUD 동기화 세 번: 기술 부모 0이라 아무것도 만들지 않는다.
+2. `SnapshotFortDeck→Refresh`가 `activate(153)`(Fort 설치 checkpoint).
+3. `ApplyExistingEditorAfterCheckpoint→NotifyHudMode`의 동기화: 기술 부모 SID 5, **`syncCreate(부모5, kind153)`로 내용물 생성**.
+4. 첫 Idle의 `UpdateProductionContents`: `Refresh`(`activate(153)`)와 `Synchronize`(부모 5, 새로 만들지 않음).
+5. 그 뒤 begin·settled까지 3.6초 동안 동기화 호출이 더 나타나지 않는다. 호출 순서와 단계는 JS와 같다.
+
+그러나 CPP 세션 덤프의 begin·settled에는 TYPE 153 내용물이 없고(`pool` 사용 17, free=0 수집도 17) JS는 18개다. 즉 **CPP도 Fort 설치 단계에서 같은 내용물을 만들지만 전투 시작의 begin 시점에는 남아 있지 않다.** Fort 설치와 전투 World가 다른 Session/객체 풀이거나(설치용 풀의 내용물은 전투 풀로 옮겨지지 않음), 설치 뒤 정리가 있는 것으로 읽힌다. 파괴 호출은 `RawProductionSync`를 지나지 않았다(`syncDestroy` 기록 없음). 다음 단위는 CPP가 설치 World와 전투 World를 어떻게 분리하는지(`InstallExistingEditorFort` 뒤 World 교체, 객체 풀 재초기화)를 확인하고, JS에서 TYPE 153 내용물이 전투 World까지 이어지는 경로를 찾는 일이다.
