@@ -602,6 +602,7 @@ struct RawCampaignSession::Impl {
     std::unique_ptr<RawRunePostPop> runePostPop; // 같은 실제 룬 건설/304 후처리다.
     std::unique_ptr<DaisRegularState> daisState; // 현재 원본 상태 참조와 방향별 동맹이다.
     double& loginEnd{localStateGlobals->LoginEnd()}; // 실제005c85f0을 Login/Dais/효과와 같은 장기 주소에서 직접 읽고 쓴다.
+    bool reconnectCheckpointReady{}; // 실제 로그인 타이머의 시작 완료 뒤에만 켜며, 소비 후0이 되는 Begin DWORD와 구별해 이 Session의 복구 저장 허용을 보존한다.
     AltarSacrificeState typedAltarState; // 독립 typed만 기존 지역 제단 저항 상태를 소유한다.
     AltarSacrificeState& altarState{world.Storage()->UsesNativeTransmissionDevices() ? world.Storage()->AltarState():typedAltarState}; // Native는 같은00532698/69c 주소를 장기 정기와 공유한다.
     std::unique_ptr<RawFrameAdvance> ritualAdvance; // 같은 SquidFrame으로 제단20/22/24 프레임을 진행한다.
@@ -4120,6 +4121,10 @@ void RawCampaignSession::ReceiveFixedLoginPacket(std::uint32_t entry,std::uint32
 
 //게임 Login이 없는 메타도 같은004b54e0의 진단·현재 값·저장 부분 효과를 실행한다.
 void RawCampaignSession::Impl::WriteReconnect(SavedStateWriteHooks hooks) {
+    if (world.Storage()->UsesNativeTransmissionDevices() && (!core.ownerMode.battle || !reconnectCheckpointReady)) { // 실제 LAN은 로그인 타이머의 시작 완료 뒤에만 복구 파일을 게시한다. 메타/부분 적재의 빈 Player Core로 정상 Fort 통계를 덮어쓰는 NB30을 막는다.
+        if (services.player.log) services.player.log(0x1d,"Reconnect checkpoint deferred until battle start completes\n");
+        return;
+    }
     hooks.diagnose=[this] {
         auto& patch=priestState.regen.patch;const auto mismatch=sp.OffsetCurrent()!=static_cast<std::uint32_t>(sp.TrackingOffsetCurrent());auto fallback=patch.Sample();
         if (mismatch) gameplayGlobals->PatchDiagnostic()=fallback;

@@ -2468,6 +2468,12 @@ std::string UberGump::Report(bool cameraOnly) const {
         const auto& player=client_.GameplayGlobals()->player;
         out<<"raw_fort_login\t"<<players->FortCount()<<'\t'<<players->LastLoginPlayer()<<'\t'<<players->Base()<<'\t'<<player.battleOwner<<'\t'<<player.playerKnown<<'\t'<<player.templateOwner<<'\t'<<client_.LocalStateGlobals()->Begin()<<'\n';
     }
+    const auto coreHex=[](std::span<const std::uint8_t> bytes) { // 실제 현재/캐시 Core 앞10바이트를 조회만 하며 재선택이나 검증을 실행하지 않는다.
+        constexpr std::string_view digits="0123456789abcdef";std::string result; // 고정 16진 표기와 관측 문자열이다.
+        for(const auto value:bytes.first(std::min(bytes.size(),std::size_t{10}))) {result+=digits[value>>4];result+=digits[value&15U];} // 살아 있는 범위만 읽는다.
+        return result;
+    };
+    out<<"raw_fort_core\t"<<coreHex(client_.CoreDataGlobals()->Current())<<'\t'<<coreHex(client_.CoreDataGlobals()->Cached())<<'\n';
     out<<"tutorial_objective\t"<<Field(tutorialObjective_ ? o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(tutorialObjective_->Text().data()),tutorialObjective_->Text().size()}) : std::string{})<<'\n'; // 실제 제출한 안내만 읽고 단계나 게임 상태를 바꾸지 않는다.
     out << "size\t" << client_.GetScreen().Width() << '\t' << client_.GetScreen().Height() << "\n";
     std::int32_t themeMode{};client_.Configuration().ReadInt("theammode",themeMode);out<<"raw_view_keys\t"<<hideBuildings_<<'\t'<<worldRedraw_<<'\t'<<themeMode<<'\n'; // 실제 표시 DWORD 둘과 현재 설정만 읽고 입력 효과를 만들지 않는다.

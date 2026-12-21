@@ -4183,3 +4183,8 @@ target_sources(netstorm_tests PRIVATE FinalCampaignEndingTests.cpp)
 add_executable(netstorm_final_ending_tests FocusedTestMain.cpp FinalCampaignEndingTests.cpp MissionGuideInputTests.cpp BattleLeaveTests.cpp MissionOutcomeTests.cpp)
 target_link_libraries(netstorm_final_ending_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_final_ending_tests)
+
+# 기존 저장 API로 격리 Fort 통계 자료를 만들며 게임 배포판에는 포함하지 않는다.
+add_executable(netstorm_fort_stats_fixture FortStatsFixture.cpp)
+target_link_libraries(netstorm_fort_stats_fixture PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_fort_stats_fixture)
