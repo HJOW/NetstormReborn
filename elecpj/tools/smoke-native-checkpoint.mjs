@@ -1,5 +1,5 @@
 // Windows 새 배포판 두 창의 정상 시작·활동·비영 통계와 종료 후 재읽기를 검증한다.
-// 사용: node elecpj/tools/smoke-native-checkpoint.mjs <배포 폴더> <새 결과 폴더> <host/bot 프로필 부모>
+// 사용: node elecpj/tools/smoke-native-checkpoint.mjs <배포 폴더> <새 결과 폴더> <host/bot 프로필 부모> [normal|early-present|early-absent]
 /* global window, document */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,13 +8,14 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {launchPackagedTest} from './packaged-test-session.mjs';
 import {enterMainMenu} from '../../tools/testing/enter-main-menu.mjs';
-import {readLanRecoveryCheckpoint} from '../src/network/lan-recovery-store.js';
+import {readLanRecoveryCheckpoint,deleteLanRecoveryCheckpoint} from '../src/network/lan-recovery-store.js';
 // 실제 메인의 설정/OS 포트 장치만 빌리며 renderer에 Node 권한을 추가하지 않는다.
-const {OptionsFileStore}=createRequire(import.meta.url)('../main/options-file-store.js'),{RootSocketDevice}=createRequire(import.meta.url)('../main/root-socket-device.js');
+const {OptionsFileStore}=createRequire(import.meta.url)('../main/options-file-store.js'),{RootSocketDevice}=createRequire(import.meta.url)('../main/root-socket-device.js'),{SavedStateFile}=createRequire(import.meta.url)('../main/saved-state-file.js');
 // 입력과 출력은 재사용하지 않는 명시 경로이며 기존 자료는 읽기만 한다.
-const [packageInput,outputInput,sourceInput]=process.argv.slice(2);
+const [packageInput,outputInput,sourceInput,scenario='normal']=process.argv.slice(2);
 if(!packageInput||!outputInput||!sourceInput)throw new Error('배포/새 결과/host·bot 입력 프로필 경로가 필요합니다.');
-const directory=path.resolve(packageInput),output=path.resolve(outputInput),source=path.resolve(sourceInput),report={directory,source,cases:[],normalExits:0,passed:false},live=[];
+if(!['normal','early-present','early-absent'].includes(scenario))throw new Error('정상 또는 기존/부재 체크포인트의 조기 상실 검사를 선택하세요.');
+const directory=path.resolve(packageInput),output=path.resolve(outputInput),source=path.resolve(sourceInput),report={directory,source,scenario,cases:[],normalExits:0,passed:false},live=[];
 if(fs.existsSync(output)||output===source||output.startsWith(source+path.sep))throw new Error('입력 밖의 새 결과 폴더가 필요합니다.');
 // 모든 상위와 선택 경로에서 junction/링크를 거부한다.
 function noLinks(target){for(let current=target;;current=path.dirname(current)){if(fs.existsSync(current)&&fs.lstatSync(current).isSymbolicLink())throw new Error('검사 경로의 링크 금지:'+current);if(path.dirname(current)===current)break;}}
@@ -45,27 +46,55 @@ async function launch(record,restart=false){const application=await launchPackag
     await page.evaluate(({fort,lobby,game,restart})=>{const app=window.netstorm;app._gameData.set('startupStateCheck',restart?1:0);app._gameData.set('lastMultiplayerFort',fort);app._gameData.setInt('lanLobbyPort',lobby);app._gameData.setInt('gameServerPort',game);app._gameData.set('lanServerAddress','127.0.0.1');app._interpretClientStateOptions();},{fort:record.fort,lobby:report.ports[0],game:record.gamePort,restart});await click(page,'Multiplayer');await until(async()=>{const current=await state(entry);return current.phase===6&&(current.loaded||(restart&&current.question))?current:null;},'일반 Fort/복구 질문');observation.initial=await state(entry);if(!restart)assert.deepEqual(observation.initial.core,record.sourceCore);else{assert.ok(observation.initial.inspectionCalls.some(call=>call.name==='inspectSaved'));for(const call of observation.initial.inspectionCalls){assert.equal(call.name,'inspectSaved');assert.deepEqual(call.after,call.before);}}return entry;}
 // 같은 앱의 정상 종료와 실제 디스크 Fort를 확인한다.
 async function close(app){await app.application.close();app.closed=true;report.normalExits++;app.observation.diskCore=diskCore(path.join(app.record.user,'CustomMaps','D',app.record.fort+'.fort'));assert.deepEqual(app.observation.errors,[]);assert.deepEqual(app.observation.warnings,[]);assert.deepEqual(app.observation.external,[]);}
+// 자기 복사본의 Native·metadata·교체 잔여 전부를 파일명/해시로 읽는다.
+function checkpointFiles(record){const folder=path.join(record.user,'Saves'),result={};for(const name of fs.readdirSync(folder).filter(name=>name.startsWith('!state.dat')).sort()){const file=path.join(folder,name);assert.ok(fs.lstatSync(file).isFile());result[name]=digest(fs.readFileSync(file));}return result;}
+// 상대의 실제 준비 함수에 CDP 중단점을 걸어 State7 호출 진입만 일시 정지한다. 게임 함수를 교체하지 않는다.
+async function armEarlyPeer(peer){
+    const debuggerSession=await peer.page.context().newCDPSession(peer.page);await debuggerSession.send('Debugger.enable');let paused=null;debuggerSession.on('Debugger.paused',event=>{paused=event;});
+    // 같은 실제 Session prototype의 함수 객체만 읽어 원래 호출 위치에 결속한다.
+    const selected=await debuggerSession.send('Runtime.evaluate',{expression:'Object.getPrototypeOf(window.netstorm._campaignWorld.session()).prepareLocalConnectionForState',objectGroup:'native-partial-loss'});
+    assert.ok(selected.result.objectId);
+    const {breakpointId}=await debuggerSession.send('Debugger.setBreakpointOnFunctionCall',{objectId:selected.result.objectId,condition:'window.netstorm._clientLocal.state().current[0] === 7'});
+    return{debuggerSession,breakpointId,paused:()=>paused};
+}
+// 실제 Fort1/2·로그인14·Begin0인 호스트만 중단한 뒤 상대를 재개하고 현재 파일/통계를 확인한다.
+async function earlyLoss(host,peer,hold){
+    try{
+        const paused=await until(()=>hold.paused(),'상대 실제 State7 준비 정지');
+        const observed=await hold.debuggerSession.send('Debugger.evaluateOnCallFrame',{callFrameId:paused.callFrames[0].callFrameId,expression:'({phase:window.netstorm._clientLocal.state().phase[0],current:window.netstorm._clientLocal.state().current[0],frame:window.netstorm._gameClock.time().number,forts:window.netstorm._clientPlayers.fortCount().value,begin:window.netstorm._clientLocal.begin().value,core:Array.from(window.netstorm._clientCoreData.current??[])})',returnByValue:true});report.peerHeld=observed.result.value;assert.equal(report.peerHeld.current,7);await hold.debuggerSession.send('Debugger.removeBreakpoint',{breakpointId:hold.breakpointId});
+        report.lossWindow=await until(async()=>{const current=await host.page.evaluate(()=>{const app=window.netstorm,local=app._clientLocal;return{phase:local.state().phase[0],forts:app._clientPlayers.fortCount().value,begin:local.begin().value,end:local.loginEnd().value,server:app._surfaceStorage.authority.server,boss:app._surfaceStorage.authority.boss,frame:app._gameClock.time().number,core:Array.from(app._clientCoreData.current??[])};});return current.phase===14&&current.forts===1&&current.begin===0&&current.end!==0&&current.server&&current.boss?current:null;},'실제 서버 Fort1/2·로그인14·Begin0',35000);
+        for(const app of [host,peer])assert.deepEqual(checkpointFiles(app.record),app.record.beforeFiles); // 실제 부분 적재의 게시 차단을 파일 전체로 확인한다.
+        await host.page.screenshot({path:path.join(output,'Host','partial-before-loss.png')});report.intentionalHostExit=await host.application.terminateOwn();assert.ok((Number.isInteger(report.intentionalHostExit.code)&&report.intentionalHostExit.code!==0)||typeof report.intentionalHostExit.signal==='string','실제 소유 호스트의 비정상 OS 종료');host.closed=true;host.observation.diskCore=diskCore(path.join(host.record.user,'CustomMaps','D',host.record.fort+'.fort'));
+        await hold.debuggerSession.send('Debugger.resume');await new Promise(resolve=>setTimeout(resolve,5000));report.peerAfterLoss=await state(peer);assert.ok(report.peerAfterLoss.frame>report.peerHeld.frame,'실제 상대 재개 뒤 프레임 전진');await close(peer);
+        for(const app of [host,peer]){ // 원래 비영 통계와 기존/부재 체크포인트를 정상 종료 후에도 보존해야 한다.
+            assert.deepEqual(app.observation.diskCore,app.record.sourceCore);assert.deepEqual(checkpointFiles(app.record),app.record.beforeFiles);app.record.expectedCore=app.record.sourceCore;
+        }
+    }finally{await hold.debuggerSession.send('Debugger.removeBreakpoint',{breakpointId:hold.breakpointId}).catch(()=>{});await hold.debuggerSession.send('Debugger.resume').catch(()=>{});await hold.debuggerSession.detach().catch(()=>{});} // 실패에도 자기 상대를 정지 상태로 남기지 않는다.
+}
 // 두 입력 프로필과 출력의 모든 상위를 먼저 확인한다.
 for(const target of [directory,source,output])noLinks(target);
 fs.mkdirSync(output);const previousPresence=process.env.NETSTORM_ROOT_PRESENCE_DATA;process.env.NETSTORM_ROOT_PRESENCE_DATA=path.join(output,'RootPresence');
 try{
     const ports=new Set();while(ports.size<3)ports.add(await port());report.ports=[...ports]; // 서로 다른 대기실/두 게임 listener 입력이다.
     for(const [index,role,profile,fort] of [[0,'Host','host','Nativehost'],[1,'Peer','bot','Nativebot']]){ // 원본 두 프로필을 각각 새 사용자 자료로만 복사한다.
-        const input=path.join(source,profile,'user'),folder=path.join(output,role),user=path.join(folder,'UserData');noLinks(input);const record={role,input,user,fort,gamePort:report.ports[index+1],sourceBefore:fingerprint(input),sourceCore:diskCore(path.join(input,'CustomMaps','D',fort+'.fort')),runs:[]};fs.mkdirSync(folder);fs.cpSync(input,user,{recursive:true,errorOnExist:true});const file=path.join(user,'Saves','!state.dat');record.beforeCheckpoint=fs.existsSync(file)?digest(fs.readFileSync(file)):null;new OptionsFileStore(user).setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,language:1}}));report.cases.push(record);
+        const input=path.join(source,profile,'user'),folder=path.join(output,role),user=path.join(folder,'UserData');noLinks(input);const record={role,input,user,fort,gamePort:report.ports[index+1],sourceBefore:fingerprint(input),sourceCore:diskCore(path.join(input,'CustomMaps','D',fort+'.fort')),runs:[]};fs.mkdirSync(folder);fs.cpSync(input,user,{recursive:true,errorOnExist:true});const file=path.join(user,'Saves','!state.dat');if(scenario==='early-absent'){const device=new SavedStateFile(user);try{deleteLanRecoveryCheckpoint(file,()=>device.remove());}finally{device.dispose();}}record.beforeFiles=checkpointFiles(record);record.beforeCheckpoint=fs.existsSync(file)?digest(fs.readFileSync(file)):null;new OptionsFileStore(user).setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,language:1}}));report.cases.push(record);
     }
     const host=await launch(report.cases[0]),peer=await launch(report.cases[1]),apps=[host,peer]; // 실제 두 창의 수명이다.
     await connect(host.page);await click(host.page,'Host Local Battle');await connect(peer.page);await click(peer.page,'Join Local Battle');
     await until(async()=>{const counts=await Promise.all(apps.map(app=>app.page.evaluate(()=>{const app=window.netstorm;return app.platform.extensions.invoke('network.client',()=>{throw new Error('현재 Client 없음');},app).lanLobby().current()?.participants().length??0;})));return counts.every(count=>count===2);},'실제 두 참가자 명단');
+    const hold=scenario==='normal'?null:await armEarlyPeer(peer); // 실제 두 참가자의 대기실 ACK 뒤 준비 호출을 기다린다.
     await click(host.page,'Start Battle');
+    if(hold)await earlyLoss(host,peer,hold);else{
     const completed=await until(async()=>{const values=await Promise.all(apps.map(state));return values.every(value=>value.phase===14&&value.next===0&&value.loaded&&value.ready&&!value.connecting&&value.owner>0&&value.end===0&&value.begin===0)?values:null;},'양쪽 실제 시작 타이머 완료');assert.notEqual(completed[0].owner,completed[1].owner);
     await until(async()=>{const values=await Promise.all(apps.map(state));return values.every(value=>value.heartbeats>0);},'양쪽 실제64h 수신');
     for(const app of apps){ // 시작 완료 뒤 주기 저장까지 기다리고 현재·체크포인트를 비교한다.
         app.record.battle=await state(app);app.record.checkpoint=await until(async()=>checkpoint(app,await state(app)),'확정 정상 체크포인트');const before=app.record.sourceCore,after=app.record.battle.core;assert.equal(after[0]+256*after[1],before[0]+256*before[1]+1);await app.page.screenshot({path:path.join(output,app.record.role,'battle.png')});
     }
-    await close(peer);await close(host);
-    for(const record of report.cases){ // 같은 프로필의 실제 시작 Inspect가 디스크 Core를 바꾸지 않는지 확인한다.
-        assert.deepEqual(record.runs[0].diskCore,record.battle.core);const replay=await launch(record,true);assert.deepEqual(replay.observation.initial.core,record.battle.core);await replay.page.screenshot({path:path.join(output,record.role,'reopened.png')});await close(replay);assert.deepEqual(replay.observation.diskCore,record.battle.core);record.sourceAfter=fingerprint(record.input);assert.deepEqual(record.sourceAfter,record.sourceBefore);
+    await close(peer);await close(host);for(const record of report.cases)record.expectedCore=record.battle.core; // 정상 시작만 첫 통계 증가를 기대한다.
     }
-    assert.equal(report.normalExits,4);report.passed=true;
+    for(const record of report.cases){ // 같은 프로필의 실제 시작 Inspect가 디스크 Core를 바꾸지 않는지 확인한다.
+        assert.deepEqual(record.runs[0].diskCore,record.expectedCore);const replay=await launch(record,true);assert.deepEqual(replay.observation.initial.core,record.expectedCore);await replay.page.screenshot({path:path.join(output,record.role,'reopened.png')});await close(replay);assert.deepEqual(replay.observation.diskCore,record.expectedCore);record.sourceAfter=fingerprint(record.input);assert.deepEqual(record.sourceAfter,record.sourceBefore);
+    }
+    assert.equal(report.normalExits,scenario==='normal'?4:3);report.passed=true;
 }catch(error){report.error=error.stack??String(error);process.exitCode=1;for(const app of live){if(!app.closed&&!app.page.isClosed()){if(app.observation)app.observation.failureState=await state(app).catch(error=>({error:error.message}));await app.page.screenshot({path:path.join(output,app.record.role,'failure.png')}).catch(()=>{});}}} // 같은 실제 실패 화면을 보존한다.
 finally{for(const app of live){if(!app.closed)await app.application.close().catch(error=>{(report.cleanupErrors??=[]).push(error.message);});}if(previousPresence===undefined)delete process.env.NETSTORM_ROOT_PRESENCE_DATA;else process.env.NETSTORM_ROOT_PRESENCE_DATA=previousPresence;fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,normalExits:report.normalExits,error:report.error}));}

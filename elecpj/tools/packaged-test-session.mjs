@@ -43,7 +43,7 @@ export async function launchPackagedTest(directory, user) {
     const { chromium } = createRequire(path.join(root, '../webpj/package.json'))('playwright');
     const env = { ...process.env, NETSTORM_USER_DATA: path.resolve(user) }; delete env.NODE_OPTIONS; delete env.ELECTRON_RUN_AS_NODE; // IDE의 Node 실행 모드를 게임 프로세스에 전파하지 않는다.
     const child = spawn(verified.executable, ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1'], { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: false });
-    let browser, stderr = ''; child.stdout.on('data', () => {});
+    let browser, stderr = '', nativeIdentity = null; child.stdout.on('data', () => {}); // 자기 창 배치 때 확인한 OS 시작 정체성도 보관한다.
     const exited = new Promise(resolve => { child.once('exit', (code, signal) => resolve({ code, signal })); child.once('error', error => resolve({ error: error.message })); });
     try {
         const endpoint = await new Promise((resolve, reject) => {
@@ -58,7 +58,14 @@ export async function launchPackagedTest(directory, user) {
             // 개발 실행과 같은 창 조회 인터페이스다.
             firstWindow: async () => page,
             // 자기 ChildProcess의 실제 정체성을 재조회한 뒤 창을 이동해 완전 가림을 피한다.
-            positionWindow: async (left,top) => positionNativeTestWindow(child,await readNativeTestWindow(child),left,top),
+            positionWindow: async (left,top) => { nativeIdentity??=await readNativeTestWindow(child);return positionNativeTestWindow(child,nativeIdentity,left,top); },
+            // 장애 시험에만 자기 소유 호스트를 중단하고 실제 OS 종료를 돌려준다. 정상 종료와 구별한다.
+            terminateOwn: async () => {
+                const current=await readNativeTestWindow(child);
+                if(!nativeIdentity||current.started!==nativeIdentity.started||current.executable!==nativeIdentity.executable)throw new Error('시험 호스트의 실제 프로세스 정체성 변경');
+                if(!child.kill())throw new Error('시험 소유 호스트 중단 요청 실패');
+                let timer;try{const result=await Promise.race([exited,new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(new Error('시험 호스트 OS 종료15초 초과')),15000);})]);await browser.close().catch(()=>{});return result;}finally{clearTimeout(timer);}
+            },
             // 게임의 원래 종료를 먼저 요청하고 이번 자식 프로세스만 정리한다.
             close: async () => {
                 if (child.exitCode === null) await page.evaluate(() => window.netstorm.quit()).catch(() => {});
