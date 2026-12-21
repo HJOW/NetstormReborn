@@ -1,4 +1,5 @@
 // 원본 Badges 장부/Technology wrapper와 기존 같은 풀 Contents 생성을 대조한다.
+#include "FormTypeInputs.h" // 실제 내용물 Form의 판본별 생성자 메타데이터를 준비한다.
 #include "RawSceneSupport.h"
 #include "o/RawFortMetaLoad.h"
 #include "o/ContentFormHost.h"
@@ -120,7 +121,7 @@ TEST_CASE(FortMetaLoad_ReplaysBothNativeFullBadgeAndWrapper) {
 TEST_CASE(FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries) {
     // 부모getter/변환준비/해제/UI는명시경계이며HP/Frame/Pop/Owner는이분기에서요청되지않는다.
     for (auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
-        SidPool pool(edition,kCapacity,false);SquidHash hash;std::vector<RiftTypeRecord> types(edition==OriginalEdition::Patch1078 ? 188U : 171U);
+        SidPool pool(edition,kCapacity,false);SquidHash hash;auto types=netstorm::test::MakeFormTypeInputs(edition==OriginalEdition::Patch1078 ? 188U : 171U);
         std::vector<RiftTypeFrames> frames(types.size(),RiftTypeFrames({}));types[89].constructorAddress=TypeConstructorAddress(edition,89);
         types[89].footX=types[89].footY=1;types[110].flags1=0x1000;types[110].contentListFlags=0x10;types[111].flags1=0x2000;types[111].contentListFlags=0x20;
         SquidFactory factory(pool,types);const auto parent=factory.Create(89,2);std::vector<Sid> children;std::size_t transmissions=0;

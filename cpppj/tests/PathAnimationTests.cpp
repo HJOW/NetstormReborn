@@ -162,7 +162,9 @@ TEST_CASE(path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop) {
         types[type].constructorAddress=TypeConstructorAddress(edition,type);
         types[type].flags1=0x28000002;types[type].flags2=0x02000000;types[type].footX=types[type].footY=1;
         frames[type]=RiftTypeFrames({{'A','P',0,0},{'A','P',4,0},{'A','P',1,0}});
+        std::vector<std::pair<Sid,std::uint32_t>> transmissions; // 실제 최초 Pop 송신과 정지 재Pop의 송신 생략을 관측한다.
         SquidUnpop unpop(pool,hash,spots);SquidPop pop(pool,hash,spots);SquidFactory factory(pool,types,false,&unpop);
+        pop.BindTransmission([&](Sid object,std::uint32_t flags) { CHECK(patch && object.value>=pool.Layout().serverFirst && (flags&8U) && !(flags&0x50U) && !(pool.Slot(object)[11]&4U));transmissions.emplace_back(object,flags); });
         const auto sid=factory.Create(type);
         CHECK(pop.Pop(sid,types[type],1,1,kX,kY)==RawPopResult::Registered);
         std::vector<std::string> order;
@@ -184,5 +186,6 @@ TEST_CASE(path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop) {
         order.clear();animation.Stop(sid);
         CHECK(order==std::vector<std::string>({"unpop","repop"}) && Get(pool.Slot(sid),4,2)==0);
         CHECK(hash.Bucket(2,kX,kY)==sid.value && pool.FreeCount()==kCapacity-6);
+        CHECK(transmissions.size()==(patch ? 1U : 0U));if (patch) CHECK(transmissions.front().first==sid); // pf40 정지 재등록 두 번은 송신하지 않으며 CD도 PATCH 송신 경계를 호출하지 않는다.
     }
 }

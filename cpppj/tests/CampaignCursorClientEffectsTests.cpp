@@ -21,7 +21,9 @@ TEST_CASE(CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEff
     CHECK(effects.lifecycle.translate("caf\xc3\xa9")=="caf\xe9");
     effects.lifecycle.highlight(4);effects.lifecycle.closePopups();effects.send(9,std::array<std::uint8_t,25>{});
     CHECK(selected==4 && closed==1 && sent==34);
-    CHECK(!effects.drop.refresh && effects.drop.showSp && !effects.drop.record && !effects.drop.battleRefresh);
+    CHECK(!effects.drop.refresh && effects.drop.showSp && effects.drop.record && !effects.drop.battleRefresh);
+    bool missingRecorder{};try { effects.drop.record(0,"sunCannon",1,2,0,0); }catch (const std::logic_error& error) { missingRecorder=std::string_view(error.what())=="건설 기록의 현재 recorder 식별자 불일치"; }
+    CHECK(missingRecorder); // 현재 구현된 기록 경계도 잘못된 recorder를 실제 선택 위치에서 거부한다.
     bool missingTree{}; // 실제 비용 표시는 공통 Gump 계층이 없으면 빈 성공 대신 오류로 거부해야 한다.
     try { effects.drop.showSp(800,10,20,0); } catch (const std::logic_error&) { missingTree=true; }
     CHECK(missingTree);

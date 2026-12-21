@@ -100,7 +100,7 @@ TEST_CASE(SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix) 
     auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),"thewarbegins",devices.Make(true));session.LoadLocalConnection();
     session.ClearTechnology(1);session.AddTechnology(1,"windBattery;sunAviary");auto records=session.PlayerRecords();auto current=records.subspan(session.LocalOwner()*180+0x6c,10);current[5]=0;CoreRefreshPut(current,6,0xffffffffU);
     const auto world=session.Core();const auto dais=session.World().Create(165,2);auto raw=world.pool.AllocatedBytes(dais);raw[34]=static_cast<std::uint8_t>(session.LocalOwner());CoreRefreshPut(raw,0,0xdeadbeefU);bool rejected{}; // 물리TYPE/owner는맞고선택VT만미복원인명시입력이다.
-    try { session.RefreshCurrentPlayerCore(); }catch (const std::logic_error& error) { rejected=std::string(error.what()).find("가상80몸체")!=std::string::npos; }
+    try { session.RefreshCurrentPlayerCore(); }catch (const std::logic_error& error) { rejected=std::string_view(error.what())=="현재 가상80 VT 미연결"; } // 독립 Session의 실제 가상80 분배기 진단을 정확히 확인한다.
     CoreRefreshPut(raw,0,0x507950U); // 같은실제생성VT로복구한뒤Session을소멸한다.원문중단효과를rollback한것으로합산하지않는다.
     CHECK(rejected && CoreRefreshRead(current,6)==0x11U && current[5]==0);
 }
