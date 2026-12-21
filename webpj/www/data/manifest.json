@@ -425,6 +425,22 @@
       "use": "게임 기본 설정(스타일 코드 H2·Text·CText, 경로 지정값 missionSpec·guideSpec, 인코딩된 원본 파일)"
     },
     {
+      "path": "d/sunArcher.type",
+      "source": "assets/game-data/d/sunArcher.type",
+      "bundle": "menu",
+      "size": 1972,
+      "sha256": "631fc2c1040173a239237bcdf94066f640bc684dc03f5caf928c8efb4e79aa32",
+      "use": "공통 Sun Disc Thrower TYPE: 생산 가격200 SP와 기존 프레임/속성"
+    },
+    {
+      "path": "d/sunBlocker.type",
+      "source": "assets/game-data/d/sunBlocker.type",
+      "bundle": "menu",
+      "size": 604,
+      "sha256": "93ecdd4fb425c3a4f88e840a6b81c063420a46ceaaa5d3966acbfaf2666cdcfc",
+      "use": "공통 Stone Tower TYPE: 생산 가격300 SP와 기존 프레임/속성"
+    },
+    {
       "path": "music/ser22.mus",
       "source": "assets/game-data/music/ser22.mus",
       "bundle": "menu-music",

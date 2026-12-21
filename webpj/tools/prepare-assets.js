@@ -135,6 +135,9 @@ const ASSET_FILES = Object.freeze([
     { path: 'sound/openSubGump.wav', bundle: 'menu', use: '대화상자 목록 행을 눌러 명령을 실행할 때의 효과음(원본 MenuGumpInput Sound("openSubGump.wav"))' },
     { path: 'netstorm.tarc', bundle: 'menu', use: '데이터 아카이브 TAFF(메뉴 대화상자 본문 tell.english·용어표 config.english·미션 스크립트·타입 정의, 246개 엔트리)' },
     { path: 'd/setup.cfg', bundle: 'menu', use: '게임 기본 설정(스타일 코드 H2·Text·CText, 경로 지정값 missionSpec·guideSpec, 인코딩된 원본 파일)' },
+    // 11.01 공통 TYPE가 생산 가격의 원천이며 기존 일반 파일 우선 VFS로 아카이브 기본값을 대체한다.
+    { path: 'd/sunArcher.type', bundle: 'menu', use: '공통 Sun Disc Thrower TYPE: 생산 가격200 SP와 기존 프레임/속성' },
+    { path: 'd/sunBlocker.type', bundle: 'menu', use: '공통 Stone Tower TYPE: 생산 가격300 SP와 기존 프레임/속성' },
     { path: 'music/ser22.mus', bundle: 'menu-music', use: '메인 메뉴(전투 밖) 음악, RIFF WAV PCM' },
     ...missionAudioFiles('sound', '.wav', new Set(['button.wav', 'opensubgump.wav']), 'mission-sound'),
     ...missionAudioFiles('music', '.mus', new Set(['ser22.mus']), 'mission-music'),

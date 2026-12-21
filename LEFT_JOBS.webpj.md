@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-21 E2826 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 5단계 난이도 변경은 E2817~E2821에서 공유 구현·웹 해금/저장·Electron 파일/새 ZIP 확인을 마쳤다([0.16](#difficulty-system-change)). 다음 구현은 두 유닛 생산 비용 변경이다.** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron E2825(소스 `3e0199f48`, 3,959/3,959), 웹 Node22 E2814(`2c1b6a1bb`), 웹 Node26 E2824(`23e61ee2d`, 7,435/7,435)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
+**현재 상태(2026-12-21 E2827 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 5단계 난이도 변경은 E2817~E2821에서 공유 구현·웹 해금/저장·Electron 파일/새 ZIP 확인을 마쳤다([0.16](#difficulty-system-change)). 공통 생산 비용 변경은 E2827에서 웹 실제 경계까지 마쳤고 새 Electron ZIP 확인이 남는다.** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron E2825(소스 `3e0199f48`, 3,959/3,959), 웹 Node22 E2814(`2c1b6a1bb`), 웹 Node26 E2824(`23e61ee2d`, 7,435/7,435)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
 
 **2026-12-21 최근 CPP 인계 등록.** 다음 착수 전에 [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)와 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 실행 기준은 제품1546/11.01이며 CP1530~1544는 검사 교정이다. 기존 WB/EL 제품·대응표 base·정기 검사 결과/차수는 그대로이고 실제 재반영은 미완료다.
 
@@ -9,7 +9,7 @@
 **재개 전 확인(2026-12-20 정리).**
 
 - **기본값 교정 완료(E2824):** E2822의 snapshot 누락을 E2823에서 교정했고 Node26 전체7,435/7,435가 통과했다. Electron 전체도 E2825에서3,959/3,959 통과했다. 다음은 확정된 사용자 결정 기록 뒤 생산 비용 변경이다. 실패 회차를 성공 회귀/차수로 합산하지 않는다. [근거](docs/webpj-node26-regression-failure-2822-20261221.md)
-- **첫 일:** 현재 정기 차수는 Electron 1/3·웹 Node26 1/4·웹 Node22 7/8이다. 먼저 [CPP 최근 변경 대조](#cpp-recent-1546)를 준비하고, 난이도 변경은 E2821 완료했다. 다음 구현은 [유닛 생산 비용 변경](#unit-production-cost-change)이며 그 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 미반영 수정/검사와 각 판본 기존 1번을 잇는다. AI 조사는 별도 지시 전 보류한다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
+- **첫 일:** 현재 정기 차수는 Electron 2/3·웹 Node26 2/4·웹 Node22 8/8이다. 먼저 Node22 전체 회귀를 실행한다. 난이도는 E2821, 공유 생산 비용은 E2827 완료했다. 다음 구현은 [EL-COST-1 새 ZIP 확인](#unit-production-cost-change)이며 그 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 미반영 수정/검사와 각 판본 기존 1번을 잇는다. AI 조사는 별도 지시 전 보류한다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs` 파일 프로세스가 852초 동안 끝나지 않아 15분 제한에 중단됐다(단독·재실행·Node22는 통과, 원인 미확인; `20261218-107`이 `npm test`에 `--test-force-exit`를 넣은 것과의 관계도 확인하지 않았다. 그 뒤 E2810·E2816은 첫 실행에 통과했다. 재발하면 옵션을 뺀 실행과 비교한다, [E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7 하위 설명). ③ E2444 대기실 취소 뒤 같은 포트 재할당 Winsock 10048(EL-9-54).
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 금지(EL-8-03·04, UV-2), D11 조각 회전 대안은 사용자 보류, 실제 창은 예외 호스트(HJOW-Athlon 등)에서 자율이되 `NETSTORM_USER_DATA`를 격리한다. `extracted/` 미러·초안의 junction(`LinkType`)을 확인하고, 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
 
@@ -44,12 +44,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | **최신 제품1546/11.01**, 끝 커밋 `aa6cd9b98`, 게임 소스는 CP1529 `e1a3c421c`와 동일한 재빌드. 최신 ZIP2,139항목·기본 CTest5,494/5,494·실제 게임8/8 종료0. [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)의 해시/범위로 비교한다. **웹 고정 기준선1313 `225553df`·기존 행별 base는 그대로**이며 CP1479까지의 소비 판정을 이후 전체 반영 완료로 확대하지 않는다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-20 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. 판정 필요0행(① 자동6행)이며 대응표 밖53파일은3.6절에 있다. |
 | Electron 대응표 | 228행: port122·adapt41·partial47·todo3·skip14·제외1(2026-12-20 `port-map --check` exit0·원천 일치). 이 검사는 원천 행 일치만 본다 — todo 3행과 base 정합은 EL-9-69·EL-8-07과 7.5절 참조. |
-| 번들·자료 | 웹 커밋 번들6,170,567바이트(마지막 변경 E2820, 한도9.9MB, 2026-12-21 `bundle-fresh` 통과). 공개 자산511파일(E2806·E2807 번역표 갱신, 2026-12-20 `check-assets` 통과), 웹 fixture manifest1,351항목. Electron renderer·host는 Git 제외다. |
+| 번들·자료 | 웹 커밋 번들6,170,567바이트(마지막 변경 E2820, 한도9.9MB, 2026-12-21 `bundle-fresh` 통과). 공개 자산513파일(E2827 일반 TYPE 두 개 추가, 2026-12-21 `check-assets` 통과), 웹 fixture manifest1,351항목. Electron renderer·host는 Git 제외다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 전체: Electron E2825 (`3e0199f48`), 웹 Node22 E2814 (`2c1b6a1bb`), 웹 Node26 E2824 (`23e61ee2d`) | Electron 3,959/3,959 · Node22 7,422/7,422 · Node26 7,435/7,435 | Electron 1/3(E2826)·Node22 7/8(E2815·E2817~18·E2820~21·E2823·E2826)·Node26 1/4(E2826). [E2825](docs/elecpj-regression-2825-20261221.md) · [E2814](docs/webpj-elecpj-regression-2814-20261220.md) · [E2824](docs/webpj-node26-regression-2824-20261221.md) |
+| 정기 전체: Electron E2825 (`3e0199f48`), 웹 Node22 E2814 (`2c1b6a1bb`), 웹 Node26 E2824 (`23e61ee2d`) | Electron 3,959/3,959 · Node22 7,422/7,422 · Node26 7,435/7,435 | Electron 2/3(E2826~27)·Node22 8/8(E2815·E2817~18·E2820~21·E2823·E2826~27)·Node26 2/4(E2826~27). [E2825](docs/elecpj-regression-2825-20261221.md) · [E2814](docs/webpj-elecpj-regression-2814-20261220.md) · [E2824](docs/webpj-node26-regression-2824-20261221.md) |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2815 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·웹 번들 일치·대응표/경계를 확인했다. 범위와 수치는 단위 문서와 보관본의 0절에 있다 | — |
 
@@ -59,10 +59,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**재개 지점(2026-12-21 E2822).** 난이도 변경은 E2821 완료했다. WB-DIFF-03은 E2824 전체 통과로 닫았다. E2825 Electron 전체도 통과했고 다음 구현은 [유닛 생산 비용 변경](#unit-production-cost-change)이다. [최근 CPP 분류/체크](#cpp-recent-1546)와 두 프로젝트의 기존 순서는 이어서 처리한다. 그 뒤 착수 가능한 최근 CPP 수정/검사와 아래 순서를 잇는다. 각 기능의 기존 ID를 유지하고 같은 작업을 중복 구현하지 않는다. 이전 순서·재개 문단은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816) 0.1절과 그 앞 보관본에 있다.
+**재개 지점(2026-12-21 E2827).** 난이도는 E2821·WB-DIFF-03은 E2824 완료했다. E2827에서 공유 생산 비용과 웹 실제 경계/완공을 마쳤다. 지금 Node22 전체 회귀 뒤 [EL-COST-1 새 ZIP 확인](#unit-production-cost-change)을 진행한다. [최근 CPP 분류/체크](#cpp-recent-1546)와 두 프로젝트의 기존 순서는 이어서 처리한다. 그 뒤 착수 가능한 최근 CPP 수정/검사와 아래 순서를 잇는다. 각 기능의 기존 ID를 유지하고 같은 작업을 중복 구현하지 않는다. 이전 순서·재개 문단은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816) 0.1절과 그 앞 보관본에 있다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 다음 정기 회귀는 비회귀 1단위 뒤 Node22·2단위 뒤 Electron·3단위 뒤 Node26이다.
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 다음 정기 회귀는 지금 Node22·비회귀 1단위 뒤 Electron·2단위 뒤 Node26이다.
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
@@ -92,7 +92,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **webpj 자율 진행 순서** (고정 기준선 이식 잔여0)
 
 - [x] **WB-DIFF-1~2 난이도 체계 변경(E2817~E2820 완료).** 최신 5단계 수치·숨김/해금·localStorage/Reset All을 적용하고 elecpj 공유 소스 회귀도 함께 통과시킨다. 세부·완료 기준은 [0.16](#difficulty-system-change). 난이도와 아래 생산 비용 변경 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 수정/검사와 기존 1번을 잇는다.
-- [ ] **추가 요청 5번: WB-COST-1 생산 비용 변경.** Sun disc Thrower 300 → 200 SP, Stone Tower 400 → 300 SP. 난이도 변경 뒤 아래 기존 1번보다 먼저 진행하고 elecpj 공유 소스도 함께 확인한다. 세부·완료 기준은 [0.17](#unit-production-cost-change).
+- [x] **추가 요청 5번: WB-COST-1 생산 비용 변경(E2827 완료).** Sun disc Thrower 300 → 200 SP, Stone Tower 400 → 300 SP. 난이도 변경 뒤 아래 기존 1번보다 먼저 진행하고 elecpj 공유 소스도 함께 확인한다. 세부·완료 기준은 [0.17](#unit-production-cost-change).
 - [ ] **WB-AIPROD-1 적 AI 생산 자금 조사·차단(별도 진행 지시 전 보류).** webpj·elecpj 공유 경로를 함께 확인한다. [세부](#ai-production-funds)
 
 1. **스커미시 시작 섬 후보 2건 판정 [WB-SKM-01](#wb-skm) (WV-3)** — dotnetpj에서 사제가 지면 밖에 놓이는 후보로 확인된 `sh3_n_2` 4번·`tnron51` 4번이 웹 후보 표에도 있다.
@@ -323,11 +323,11 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **최신 기준은 CPP1525의 일반 TYPE cost이며 CPP1546 압축 해제본에서도 플레이어 경계6회/종료0이 통과했다.** 먼저 이 판본의 플레이어 적용/배포를 검증한다. AI 비용 실증·부족 자금 조사는 별도 지시 전 보류이며 미완료 상태를 유지한다. [최신 인계](docs/cpp-recent-changes-handoff-20261221.md#runtime)
 
-**미착수.** [네 판본 공통 요구](LEFT_JOBS.md#unit-production-cost-change)에 따라 Sun disc Thrower는 **300 → 200 SP**, Stone Tower는 **400 → 300 SP**로 변경한다. 공유 자료/계산을 사용하므로 webpj·elecpj를 함께 반영한다.
+**공유 적용·웹 실제 검증은 E2827 완료, 새 Electron ZIP은 미완료다.** [네 판본 공통 요구](LEFT_JOBS.md#unit-production-cost-change)에 따라 Sun disc Thrower는 **300 → 200 SP**, Stone Tower는 **400 → 300 SP**로 변경한다. 공유 자료/계산을 사용하므로 webpj·elecpj를 함께 반영한다.
 
-**CPP1496~1497 이식 기준:** 두 유닛 단가·플레이어 생산 표시/자금 경계와 기존 원본 검사 구분은 [공통 계약](docs/unit-production-cost-contract-20261221.md)을 따른다. 이 판본의 구현·검증 완료는 아니다.
+**CPP1496~1497 이식 기준:** 두 유닛 단가·플레이어 생산 표시/자금 경계와 기존 원본 검사 구분은 [공통 계약](docs/unit-production-cost-contract-20261221.md)을 따른다. 현행 WB 검증은 E2827, EL 배포는 아래 EL-COST-1로 구분한다.
 
-- [ ] **WB-COST-1 공유 비용 적용·양쪽 검증.** 생산 비용 원천 자료와 실제 제품 경로를 확인해 메뉴/도움말 가격·생산 가능/자금 부족 판정·실제 SP 차감·AI 비용 판정을 맞춘다. 완료 기준: 두 변경 금액의 경계 검사·브라우저 실제 생산 확인·다른 유닛 가격 보존, 관련 기존 검사 갱신, webpj·elecpj 양쪽 검사와 공유 소스/번들/경계 관문 통과. **CPP1525 재검토:** 단가 원천은 공통 `assets/game-data/d/sunArcher.type`·`sunBlocker.type`의 기존 cost200/300이다. `prepare-assets.js`의 현재 수집 목록에는 두 일반 TYPE가 없으므로 수집/공개 자료·일반 파일 우선 VFS에 반영하고 같은 TYPE를 사용한다. 새 가격 하드코딩 표는 만들지 않는다. 이번 CPP 단위의 관련 웹18/EL97 검사는 통과했지만 실제 가격 반영/전체 공유 관문은 아직 남는다. [CPP 원천/검증](docs/testing/cpp-unit-cost-resources-1525-20261221.md)
+- [x] **WB-COST-1 공유 비용 적용·양쪽 검증(E2827).** 공통 일반 TYPE 두 개를 메뉴 필수 자산으로 배포하고 기존 VFS/Client/Session을 통해200/300 SP로 적용했다. 웹 운영 번들 Tutorial5의199/200/201·299/300/301에서 부족 거부·실제 완공·정확 차감, 정보창200/300을 확인했다. 전체188 TYPE에서 두 cost 외 레코드 보존·웹25/EL46·양쪽 lint/build·웹 관문12·EL 대응표/경계를 통과했다. AI도 같은 core.types를 참조하되 별도 부족 자금 실증 조사는 보류다. [근거](docs/webpj-unit-production-cost-2827-20261221.md)
 - [ ] **EL-COST-1 Electron 배포 확인.** 공유 비용 변경을 렌더러와 배포 자료에 반영한다. 완료 기준: 새 ZIP 일반 실행에서 두 유닛의 가격 표시·생산·SP 차감이 공통 요구와 일치하는 기록. 이번에는 인계 등록만 했으며 제품·검사 차수는 바꾸지 않는다. CPP1525가 추가한 두 일반 TYPE도 배포 자료에 포함하고 아카이브 기본값보다 먼저 읽는지 확인한다.
 
 <a id="ai-production-funds"></a>
@@ -368,6 +368,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E2796~E2799 | 멀티플레이어 선택 화면 취소 복귀(LAN 한글 `취소` 단추 누락 함께 수정)·최종 미션 엔딩(웹·Electron)·배포본 확인. [취소](docs/elecpj-multiplayer-cancel-2796-20261218.md) · [검사](docs/webpj-elecpj-regression-2799-20261218.md) |
 | E2800~E2804 | 메타 서버 명령 페이지·`Zsend` 송신, 1ah/1bh 전투 시작 수신·State7 정리/인계, 메타 진입 전체 저장, `Capture` WebM, 객체·프로세스 덤프 키·호스트 행 판정. [Zsend](docs/elecpj-meta-zsend-2800-20261218.md) · [전투 시작](docs/elecpj-meta-battle-start-2801-20261218.md) · [덤프](docs/elecpj-diagnostic-dump-2804-20261218.md) |
 | E2805·그 뒤 | 정기 전체 회귀 3종(실패 2건은 `20261218-108`에서 수정, `npm test` 강제 종료 옵션 `-107`), 20261219-43 CM 스페인어 `Quit` 오역을 `Salir`로 교정(`webpj/www/data`). [회귀](docs/webpj-elecpj-regression-2805-20261219.md) |
+| E2827 | 공통 TYPE 생산 비용200/300 적용·웹 실제 경계/완공6/6·웹25/EL46·공유 관문 통과. 새 EL ZIP 남음. [근거](docs/webpj-unit-production-cost-2827-20261221.md) |
 | E2826 | 사용자 결정: Capture WebM 유지(D-EL-8), CreateHelpList Electron 이식(D-EL-9). HTML EL-9-71·Capture 실제 명령 EL-9-72 등록, 미완료 유지. [근거](docs/elecpj-capture-helplist-decisions-2826-20261221.md) |
 | E2825 | Electron 전체3,959/3,959·실패/취소/skip/todo0·전체764.520초. 제품 변경 없음. [근거](docs/elecpj-regression-2825-20261221.md) |
 | E2824 | 웹 Node26 전체7,435/7,435·실패/취소/skip/todo0. WB-DIFF-03 마감, 제품 변경 없음. [근거](docs/webpj-node26-regression-2824-20261221.md) |

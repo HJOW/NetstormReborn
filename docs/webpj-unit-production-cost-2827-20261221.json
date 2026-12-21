@@ -1,0 +1,66 @@
+{
+  "browser": "Chromium",
+  "edition": "web production bundle",
+  "mission": "Tutorial5",
+  "fixedFrameMs": 25,
+  "tests": 6,
+  "pass": 6,
+  "fail": 0,
+  "pageErrors": 0,
+  "cases": [
+    {
+      "type": 71,
+      "amount": 199,
+      "cost": 200,
+      "information": "Sun Disc Thrower\nAlignment: Sun\nClass: Shooter\nHits: 300\nRange: 9\nDamage: 15\nCost in Storm Power: 200\nEnergy to Build: \n",
+      "balance": 199,
+      "count": 0,
+      "preview": 0
+    },
+    {
+      "type": 71,
+      "amount": 200,
+      "cost": 200,
+      "information": "Sun Disc Thrower\nAlignment: Sun\nClass: Shooter\nHits: 300\nRange: 9\nDamage: 15\nCost in Storm Power: 200\nEnergy to Build: \n",
+      "balance": 0,
+      "count": 1,
+      "preview": 0
+    },
+    {
+      "type": 71,
+      "amount": 201,
+      "cost": 200,
+      "information": "Sun Disc Thrower\nAlignment: Sun\nClass: Shooter\nHits: 300\nRange: 9\nDamage: 15\nCost in Storm Power: 200\nEnergy to Build: \n",
+      "balance": 1,
+      "count": 1,
+      "preview": 0
+    },
+    {
+      "type": 78,
+      "amount": 299,
+      "cost": 300,
+      "information": "Stone Tower\nAlignment: Sun\nClass: Defense\nHits: 2000\nRange: n/a\nDamage: n/a\nCost in Storm Power: 300\nEnergy to Build: \n",
+      "balance": 299,
+      "count": 0,
+      "preview": 0
+    },
+    {
+      "type": 78,
+      "amount": 300,
+      "cost": 300,
+      "information": "Stone Tower\nAlignment: Sun\nClass: Defense\nHits: 2000\nRange: n/a\nDamage: n/a\nCost in Storm Power: 300\nEnergy to Build: \n",
+      "balance": 0,
+      "count": 1,
+      "preview": 0
+    },
+    {
+      "type": 78,
+      "amount": 301,
+      "cost": 300,
+      "information": "Stone Tower\nAlignment: Sun\nClass: Defense\nHits: 2000\nRange: n/a\nDamage: n/a\nCost in Storm Power: 300\nEnergy to Build: \n",
+      "balance": 1,
+      "count": 1,
+      "preview": 0
+    }
+  ]
+}
