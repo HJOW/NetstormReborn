@@ -45,7 +45,8 @@ import { QuickHelpPopupState } from '../www/ui/quick-help-popup-state.js';
 import { GameAssets } from '../www/assets/game-assets.js';
 import { GamePalette } from '../www/assets/palette.js';
 import { buildMenuResources } from '../www/assets/menu-assets.js';
-import { SECTION_NAMES, fortSection, parseFort } from '../www/assets/fort.js';
+import { SECTION_NAMES, fortSection, parseFort, refreshFortObjectRecords } from '../www/assets/fort.js';
+import { TypeFlag1, TypeFlag2 } from '../www/assets/type-flags.js';
 import { ARCHIVE_PATH, GameData, SETUP_PATH } from '../www/assets/game-data.js';
 import { TaffArchive } from '../www/assets/taff.js';
 import { decodeOriginalText, decodeWindows1252, encodeOriginalText } from '../www/assets/text-encoding.js';
@@ -2393,6 +2394,27 @@ test('CampaignSession TheWarBegins: 일반 종료의 AI·Player 링크·Deck이 
         s.dispose();
         assert.deepEqual(observed, [{ brain: 0, aiLive: false, link: 0, pair: [0, 0], deck: false }]); // Host 자식이 소멸하는 시점에는 셋 모두 이미 정리돼 있다.
         assert.ok(memory.frees.includes(aiToken)); assert.equal(core.kernel.size, 0);
+    } finally { s.dispose(); }
+});
+
+// 원시 저장 Terr 레코드(소유자1 거주 구역 89)를 다이스 165 레코드로 바꾼 Fort를 실제 로더가 읽으면 첫 Pop에서 다이스와 제단이 하나씩 생기고 Player 등록값이 채워진다. (2026-12-22 WB/EL-CP1546-2: CPP1534 다이스 시험의 원시 저장 입력 대조)
+test('CampaignSession TheWarBegins: 원시 Terr 다이스 레코드가 첫 Pop에서 다이스·제단과 Player 등록값을 만든다', () => {
+    const types = createFortTypes(TypeTable.fromArchive(archive, decodeOriginalText)), source = parseFort(entry.bytes, types), dais = game.typeTable.find('dais'), altar = game.typeTable.find('altar');
+    const index = SECTION_NAMES.indexOf('Terr00'), section = source.sections[index], version = section[0], flags = types.records[dais];
+    const at = section.findIndex((value, position) => position > 4 && value === 0x5e && section[position + 1] === 89 && section[position + 2] === 1); assert.ok(at > 0, '소유자1 거주 구역 원시 레코드');
+    const record = [0x5e, dais]; // 위치 바이트와 다이스 저장 번호, 이어서 TYPE 플래그가 요구하는 선택 필드를 현재 버전 폭대로 쓴다.
+    if (flags.flags1 & TypeFlag1.saveFrame) record.push(0); if (flags.flags1 & TypeFlag1.saveQA) record.push(0); if (flags.flags1 & TypeFlag1.saveQB) record.push(0, 0);
+    if (version > 1 && (flags.flags2 & TypeFlag2.factory)) record.push(0); if (version > 0 && (flags.flags2 & TypeFlag2.ownerSavedMask)) record.push(1);
+    const rewritten = new Uint8Array(section.length - 3 + record.length); rewritten.set(section.subarray(0, at), 0); rewritten.set(record, at); rewritten.set(section.subarray(at + 3), at + record.length);
+    source.sections[index] = rewritten; refreshFortObjectRecords(source, types);
+    const players = new ClientPlayerRecords(), { s } = scene({ playerRecords: players }, source), rows = players.records(), data = new DataView(rows.buffer, rows.byteOffset, rows.byteLength);
+    try {
+        s.load(); const objects = s.world().objects(), pick = (type) => objects.filter(({ object }) => object.type === type);
+        assert.equal(pick(dais).length, 1); assert.equal(pick(altar).length, 1); assert.equal(pick(89).length, 1, '바뀐 거주 구역 하나가 줄어든다');
+        const [daisObject] = pick(dais), [altarObject] = pick(altar);
+        assert.equal(daisObject.object.owner, 1); assert.equal(altarObject.object.owner, 1); assert.deepEqual([altarObject.object.x, altarObject.object.y], [daisObject.object.x, daisObject.object.y]);
+        assert.deepEqual([0, 4, 8, 12].map((offset) => data.getUint32(180 + 0x8c + offset, true)), [daisObject.sid, daisObject.sid, 0, 0]); // 소유자1 Player의 첫 SID 쌍이다.
+        assert.deepEqual([0, 4, 8, 12].map((offset) => data.getUint32(360 + 0x8c + offset, true)), [0, 0, 0, 0]); // 다른 Player는 등록되지 않는다.
     } finally { s.dispose(); }
 });
 
