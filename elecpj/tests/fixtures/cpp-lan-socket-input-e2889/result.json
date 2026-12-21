@@ -1,0 +1,375 @@
+{
+  "passed": true,
+  "exeSha256": "3fb78580484ec15ee95bb084c47f576c7167cf8e264c8944ef935010a0728540",
+  "ports": [
+    50844,
+    50845,
+    50846,
+    50847
+  ],
+  "clients": [
+    {
+      "role": "host",
+      "begin": {
+        "sha256": "feaa4978d611013ad36e32ad7e35254f9d983617d2c591fd7c8750720278fbab",
+        "bytes": 1032323,
+        "slots": 6410,
+        "pool": [
+          "32768",
+          "50",
+          "26358",
+          "15002",
+          "17",
+          "6392",
+          "9bfd878d7f469c5a"
+        ],
+        "frame": [
+          "1683",
+          "4696719326995793576"
+        ],
+        "random": [
+          "4133822268",
+          "3812473155"
+        ],
+        "clientGlobals": {
+          "sha256": "edd78042f1cc765cdfecbffe080ebc0a9e43e09d804cbc8269f1c119e95ac0b1",
+          "bytes": 9893
+        },
+        "gameplayGlobals": {
+          "sha256": "03f0ef44348466cfdf156d8f44de8df6b7163359763bf33f2736ca41089d75af",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "acff5f139674fa3552a6edd3bbcdd8ad4ba114b7d82ef020780b308cbd6f5158",
+          "bytes": 1755
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "0dbb38bfc02ca7570fa1ffb8ad5f5ae1076bb2849d6270723defa3d1383e880b",
+          "bytes": 3599943
+        },
+        "localState": {
+          "sha256": "5a8ea1b15c39507a4f77531c78f67b2f09626cbb2f5faeea75b0f9df8234e2b6",
+          "bytes": 21483
+        },
+        "connectionRegistry": {
+          "sha256": "6edfca4ba9b30c43fac8f8026a50538f3226400e60f48cf85df48ccbc9224458",
+          "bytes": 2407
+        },
+        "surfaceLists": {
+          "sha256": "49644d44a10d291ae8dc5d12087831ff04a7c5e7daa557303a00c8121d9f6e2a",
+          "bytes": 8863
+        },
+        "chunkMap": {
+          "sha256": "abee95f25e09940d31c01e84a2ae465359fced19ec889ae2e3aeb8fb61cf5eca",
+          "bytes": 7614
+        }
+      },
+      "settled": {
+        "sha256": "6c782eb8e8263621d12d1c4ec472ac6dac0b81fbebfa6566d5af6ca3b6082016",
+        "bytes": 1352798,
+        "slots": 8413,
+        "pool": [
+          "32768",
+          "50",
+          "24355",
+          "15369",
+          "137",
+          "7909",
+          "5236ce02899dcf20"
+        ],
+        "frame": [
+          "2128",
+          "4696719390312201454"
+        ],
+        "random": [
+          "277704927",
+          "4511837"
+        ],
+        "clientGlobals": {
+          "sha256": "7844b74a2d26bedafafe235f2362b39dde50d8f2a83d7479a19b8d9c1ff55fa5",
+          "bytes": 9920
+        },
+        "gameplayGlobals": {
+          "sha256": "abff9355c773d188d3fc7607aece6eb7ed53f3fa06f5c46fca6b44b29816f1e2",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "acff5f139674fa3552a6edd3bbcdd8ad4ba114b7d82ef020780b308cbd6f5158",
+          "bytes": 1755
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "cb4ae04ac6b1972362b6c2f43bff6a222b39a12b76004d3e76c6730feec579cb",
+          "bytes": 3606494
+        },
+        "localState": {
+          "sha256": "934fca3b1493a2b031482305ccbc6e28437dc555bbae2977b4d403b5bc05741b",
+          "bytes": 21467
+        },
+        "connectionRegistry": {
+          "sha256": "c196172a105a29c52b8c7dd161763c92821bc4fa57df9fe3861f4876d3e5dc47",
+          "bytes": 2541
+        },
+        "surfaceLists": {
+          "sha256": "2ec26b2ddbf407668750cf730e8bb2cae36bfb3528ac6d5d9b97c0b5e7ee5a2b",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "f1ae26ed1777c013ccf3f0fe4c98c904c53df7f714c6c724ef90805c3d81cee2",
+          "bytes": 7638
+        }
+      }
+    },
+    {
+      "role": "peer",
+      "begin": {
+        "sha256": "90d4466b7d8b1f1920466cef9b8c1dcb64256c34f165164e514879563ba1eb33",
+        "bytes": 1277041,
+        "slots": 7939,
+        "pool": [
+          "32768",
+          "50",
+          "24835",
+          "15000",
+          "25",
+          "7909",
+          "f9c7a19d43b596f0"
+        ],
+        "frame": [
+          "970",
+          "4696719335370979803"
+        ],
+        "random": [
+          "2745169713",
+          "4289512886"
+        ],
+        "clientGlobals": {
+          "sha256": "cdea22561cd39c8cf2659ba23d586a43fb3b401828978a8ffda610a05e294bd1",
+          "bytes": 9897
+        },
+        "gameplayGlobals": {
+          "sha256": "8de501e03e27f6aaff10b5d40593990b7b859a6ee354abd1041ee0e07bdfa548",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "6b8f0e70631fa0025a382729cb0ce37630767ab7ff880e3e88e1b434cd8f4306",
+          "bytes": 1755
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "2dbbcdb357c1b7db8b4ffdde991bbd8c62e597572d87043d8ff1d8ae5d298ea0",
+          "bytes": 3605155
+        },
+        "localState": {
+          "sha256": "52a27e1f0c5ddd9330d6fae02149a133181bffff94cc3afc2cc7837838165ee9",
+          "bytes": 21519
+        },
+        "connectionRegistry": {
+          "sha256": "82d070bc63fd88d4f7f38e306cef071ffd044d760964184e29c797ad8357df41",
+          "bytes": 2407
+        },
+        "surfaceLists": {
+          "sha256": "0a18df798ef06f60ad8e991194b0dfa9528a7088fde5dfe21fce4d0fdc7ccc15",
+          "bytes": 8879
+        },
+        "chunkMap": {
+          "sha256": "f1ae26ed1777c013ccf3f0fe4c98c904c53df7f714c6c724ef90805c3d81cee2",
+          "bytes": 7638
+        }
+      },
+      "settled": {
+        "sha256": "01b7b71f84f8cf28095085396c2654ae76f16bec99a74495774464a52949460b",
+        "bytes": 1352772,
+        "slots": 8413,
+        "pool": [
+          "32768",
+          "50",
+          "24724",
+          "15000",
+          "137",
+          "7909",
+          "4c757c6df5943ed3"
+        ],
+        "frame": [
+          "1430",
+          "4696719402784786481"
+        ],
+        "random": [
+          "90037105",
+          "698322049"
+        ],
+        "clientGlobals": {
+          "sha256": "48bf1aa16eb50ef88b3a9d2392736ed68397489dde6f4fd32ea5c0f0b3915ef7",
+          "bytes": 9934
+        },
+        "gameplayGlobals": {
+          "sha256": "51ef327c5c253ae79f90425bfaaed564c612f18386ebd6f17eea23204913e26d",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "b1ac503d6ed72a7de96784f13b91711cf5a4757ee63decf4b3663d3192dfeead",
+          "bytes": 1751
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "2ceb4ad6970aafa819396a6c995c478265c22d7efb4c58fe9ea03188c191fa07",
+          "bytes": 3606494
+        },
+        "localState": {
+          "sha256": "f340aef970d852cf960f9ef6b7d91eb4c1be368f0fc1b5e1881e743d668a0c2f",
+          "bytes": 21478
+        },
+        "connectionRegistry": {
+          "sha256": "7266c127e1f86d05082ccd4ba61eb9f9460e90135960acc96593b66987625e30",
+          "bytes": 2407
+        },
+        "surfaceLists": {
+          "sha256": "2ec26b2ddbf407668750cf730e8bb2cae36bfb3528ac6d5d9b97c0b5e7ee5a2b",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "f1ae26ed1777c013ccf3f0fe4c98c904c53df7f714c6c724ef90805c3d81cee2",
+          "bytes": 7638
+        }
+      }
+    },
+    {
+      "role": "remote",
+      "begin": {
+        "sha256": "01bc4373c601221e973617a6c5461046a5f2c947b408191a69375f2f5963de68",
+        "bytes": 1352697,
+        "slots": 8413,
+        "pool": [
+          "32768",
+          "50",
+          "24724",
+          "15000",
+          "136",
+          "7909",
+          "9c655d7f88c00827"
+        ],
+        "frame": [
+          "223",
+          "4696719344545029947"
+        ],
+        "random": [
+          "2516162898",
+          "2285309412"
+        ],
+        "clientGlobals": {
+          "sha256": "6fd4c10a5abd184dccb05c55a60109561beeeadc62246a801ff8cd6d26596817",
+          "bytes": 9906
+        },
+        "gameplayGlobals": {
+          "sha256": "99e2aaca1ce7cb1a701feb86aaaf44ef9fc1911f05f3c25eba0347685127d862",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "b746c8f24fbba82ffed5ba3cef6e68ef9c226a5e64c195dc4c8f60df206fcef2",
+          "bytes": 1747
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "a7d8f4206069b287cacf549b59332db63123df329854422e17be9b5a7526c09f",
+          "bytes": 3606516
+        },
+        "localState": {
+          "sha256": "2da0752103030aa1e7d03829bb1dc7d8798787f7d8ad2b7c2110682ca01dd59f",
+          "bytes": 21480
+        },
+        "connectionRegistry": {
+          "sha256": "8955d82a8ca7a0b7aa4be3a68e3c3dc9ed2b810ddcde10a9415fcc67b970f68c",
+          "bytes": 2407
+        },
+        "surfaceLists": {
+          "sha256": "2ec26b2ddbf407668750cf730e8bb2cae36bfb3528ac6d5d9b97c0b5e7ee5a2b",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "f1ae26ed1777c013ccf3f0fe4c98c904c53df7f714c6c724ef90805c3d81cee2",
+          "bytes": 7638
+        }
+      },
+      "settled": {
+        "sha256": "b5ae028398b197688ddcd3946f00400d7c9c1be81dc61274fccd1ae85ee43a3b",
+        "bytes": 1352824,
+        "slots": 8413,
+        "pool": [
+          "32768",
+          "50",
+          "24724",
+          "15000",
+          "138",
+          "7909",
+          "83043d45de346326"
+        ],
+        "frame": [
+          "758",
+          "4696719416073415295"
+        ],
+        "random": [
+          "2653770033",
+          "1507425458"
+        ],
+        "clientGlobals": {
+          "sha256": "e552c7a4f71ddc195bec991c1454d7b4c01ba2098cc4d93f1ee85b0bfe5f41ab",
+          "bytes": 9909
+        },
+        "gameplayGlobals": {
+          "sha256": "def7fa776fc3b0671929bee3b4e1ade1ce2c025cd8a6f5b4e0718e3fd666f079",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "b746c8f24fbba82ffed5ba3cef6e68ef9c226a5e64c195dc4c8f60df206fcef2",
+          "bytes": 1747
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "b674a1c6ce59587aa1ad7980656821033d082f8e28b0c69a11546e01996f0415",
+          "bytes": 3606519
+        },
+        "localState": {
+          "sha256": "c01df7bb00d095832d1cc77ee583e3d57b758dc135997e9357b872b060861f17",
+          "bytes": 21488
+        },
+        "connectionRegistry": {
+          "sha256": "c779d10ed75a9b885e75d8357b61aac3c5abdf5232c5fda130488cbe2ea8dfe1",
+          "bytes": 2407
+        },
+        "surfaceLists": {
+          "sha256": "2ec26b2ddbf407668750cf730e8bb2cae36bfb3528ac6d5d9b97c0b5e7ee5a2b",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "f1ae26ed1777c013ccf3f0fe4c98c904c53df7f714c6c724ef90805c3d81cee2",
+          "bytes": 7638
+        }
+      }
+    }
+  ],
+  "steadySeconds": 3.600877599994419,
+  "exitCodes": {
+    "host": 0,
+    "peer": 0,
+    "remote": 0
+  }
+}

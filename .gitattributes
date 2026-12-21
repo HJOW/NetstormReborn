@@ -3537,3 +3537,6 @@ elecpj/tests/fixtures/meta-zone-input-cpp-20261217.tsv -text whitespace=cr-at-eo
 # Web과 C++ 공통 MOD API의 원문 바이트를 Windows 체크아웃에서도 보존한다.
 webpj/www/modding/mod-api.js text eol=lf
 webpj/www/modding/mod-package.js text eol=lf
+
+# 최신 CPP LAN 정상 시작의 독립 관측과 매니페스트 해시를 체크아웃 사이에도 보존한다.
+elecpj/tests/fixtures/cpp-lan-socket-input-e2889/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
