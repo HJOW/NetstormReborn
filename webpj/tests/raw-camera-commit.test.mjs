@@ -212,8 +212,15 @@ test('ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw: 카메라 적용 �
     const hooks = { lockCursor: () => {}, unlockCursor: () => {}, redrawRoots: () => {}, updateMouse: () => {}, scroll: (x, y, w, h, dx, dy) => scrollScreenPixels(pixels, 16, 16, 12, x, y, w, h, dx, dy), addDirty: (rect, value) => renderer.invalidate(rect, value) };
     commitCameraTarget({ renderer: camera.rendererView(), snapshot: camera.snapshot(), target: camera.target(), redraw: renderer.cameraRedraw, worldRedraw: world, dirty: renderer.cameraDirtyEntries() }, globals, hooks);
     assert.equal(renderer.cameraRedraw.value, 1); assert.ok(renderer.cameraDirtyEntries().length > 0);
-    // 기존 표 항목(플래그 2)은 이동 전후 합집합으로 늘고 노출 띠가 더해진다. 다음 Draw 는 전체 화면 하나를 만들고 요청을 소비한다.
-    // 전체 출력 요청은 Draw 가 아니라 Present 가 소비한다(기준선 Renderer.cpp:296). cpppj ScreenScrollTests 는 Draw 직후 요청이 0 이라고 단언하지만 같은 기준선 소스와 맞지 않는 시험 결함이다.
-    const drawn = renderer.draw(pixels, 16); assert.equal(drawn.length, 1); assert.deepEqual([drawn[0].left, drawn[0].right], [0, 16]); assert.equal(renderer.cameraRedraw.value, 1);
-    renderer.present(() => {}); assert.equal(renderer.cameraRedraw.value, 0); assert.equal(renderer.cameraDirtyEntries().length, 0);
+    // 전체 출력 요청은 Draw 뒤에도 남고 Present가 소비한다(CPP1544 교정 계약).
+    const drawn = renderer.draw(pixels, 16);
+    assert.deepEqual(drawn, [{ left: 0, top: 0, right: 16, bottom: 12 }]);
+    assert.equal(renderer.cameraRedraw.value, 1);
+    // 실제 Present의 출력 사각형·호출 수와 변경 표 반납을 관측한다.
+    const presented = [];
+    renderer.present((rect) => presented.push(rect));
+    assert.deepEqual(presented, [{ left: 0, top: 0, right: 16, bottom: 12 }]);
+    assert.equal(renderer.presentCount, 1);
+    assert.equal(renderer.cameraRedraw.value, 0);
+    assert.equal(renderer.cameraDirtyEntries().length, 0);
 });

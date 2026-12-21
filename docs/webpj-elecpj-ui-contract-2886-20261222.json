@@ -1,0 +1,72 @@
+{
+  "sourceBefore": "54083b31eeb179bd94e0eb133fb78a0772f9c31b",
+  "cppContract": 1544,
+  "productChanged": false,
+  "results": {
+    "web26": {
+      "tests": 51,
+      "pass": 51,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "web22": {
+      "tests": 51,
+      "pass": 51,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "el26": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "el22": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "web-gates-final": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "protectedUnchanged": {
+    "originalCD/D/_shapes.shp": "5bcd5b14ad30a22a28861bbbb91397879d933c474c1f5319e7bc42f563407f59",
+    "cpppj/tests/fixtures/html-window-metadata-x86.tsv": "22aebb9dca3c67272a8867d53370051346258fb47880c240e51904764c1e62c5",
+    "webpj/www/dist/netstorm.bundle.js": "5047d087d1eed272932777fa303dabc08638dd263bdbdce3d583671e313062d9"
+  },
+  "mapNotesOnly": [
+    "cpppj/src/client/DialogBodyLayout.cpp",
+    "cpppj/src/client/HtmlWindowMetadata.cpp",
+    "cpppj/src/client/Renderer.cpp"
+  ],
+  "initialCombined": {
+    "tests": 31,
+    "pass": 30,
+    "fail": 1,
+    "cause": "실제 Tell 첫 HTML 변환 앞의 평문 LF 입력으로 지시문 뒤 TAIL까지 제거됨. br 경계와 최종 LF 계약으로 검사 입력 교정."
+  },
+  "correctedCombined": {
+    "tests": 31,
+    "pass": 31,
+    "fail": 0
+  },
+  "nextTotals": {
+    "web": 7511,
+    "electron": 4055
+  }
+}

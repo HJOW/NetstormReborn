@@ -74,3 +74,25 @@ test('긴 캠페인 제목은 원본 표시 버퍼 경계로 자르고 완전한
     assert.ok(html.includes('a'.repeat(76) + '</a>')); assert.ok(!html.includes('a'.repeat(76) + '한'));
     assert.match(html, /cmd:Tell,GuideLong\.overview/u); assert.match(html, /cmd:Tell,GuideKorean\.overview/u);
 });
+
+// 실제 Electron 파일 목록 훅과 공유 Tell 파서를 통과한 긴 본문의 모든 링크·꼬리·임시 Config 수명을 확인한다.
+test('CPP1544 NB08 제품 적응: 실제 사용자 파일 목록의 두 완전한 링크와 긴 본문·꼬리가 Tell에 남는다', () => {
+    const records = [record('GuideFirst', 'Alpha'), record('GuideLast', 'Zulu')];
+    const { data, hooks } = scene('english', () => records);
+    const prefix = 'HEAD ' + 'P'.repeat(128);
+    // 실제 Tell 첫 HTML 변환은 평문 LF를 공백으로 접으므로 지시문 경계는 br 태그로 입력한다.
+    const rawBody = prefix + '<br>$Menu=%' + data.get('userSpec') + ',Tell,{cur.file}.overview <br>TAIL';
+    const result = createTellWindow({ gameData: data, resources, name: 'offical6.overview', rawBody, screen: { width: 1024, height: 768 }, hooks });
+    assert.ok(result.window);
+    assert.deepEqual(result.window.links.destinations, ['cmd:Tell,GuideFirst.overview', 'cmd:Tell,GuideLast.overview']);
+    assert.ok(result.window.content.styleText.includes(prefix));
+    assert.ok(result.window.content.styleText.includes('Alpha'));
+    assert.ok(result.window.content.styleText.includes('Zulu'));
+    assert.match(result.window.content.styleText, /TAIL\n+$/u);
+    assert.equal(data.registry.findByName('cur'), null);
+    assert.equal(data.registry.findByName('param'), null);
+    assert.ok(data.registry.findByName('GuideFirst'));
+    assert.ok(data.registry.findByName('GuideLast'));
+    result.window.close();
+    assert.equal(result.window.closed, true);
+});

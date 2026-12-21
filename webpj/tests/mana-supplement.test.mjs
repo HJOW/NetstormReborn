@@ -78,3 +78,27 @@ test('mana-picture-data.js: cpppj ManaPictureData.inc 와 같은 바이트', (t)
     assert.deepEqual(Buffer.from(MANA_PICTURE_BASE64.replace(/\s+/g, ''), 'base64'), expected);
     return undefined;
 });
+
+// 제품 보충 배열 대신 보호 CD의 독립 SHP를 읽어 25개 전체 헤더·그림·투명도를 대조한다.
+test('CPP1544 마나 UI: 보호 CD의 25레코드 전체 추가 헤더·특수 VFX·픽셀/투명도가 보충본과 같다', () => {
+    const cd = new ShapeDatabase(Uint8Array.from(fs.readFileSync(path.join(REPO_ROOT, 'originalCD', 'D', '_shapes.shp'))));
+    const resource = resolveTextPictureResource(shapes, MANA_BLOCK, 8);
+    assert.equal(cd.blocks[MANA_BLOCK].frames.length, 25);
+    assert.equal(resource.shapes.blocks[0].frames.length, 25);
+    // 특수 레코드는 그림 Decode를 호출하지 않고 독립 원시 VFX 24바이트를 비교한다.
+    for (let frame = 0; frame < 25; frame += 1) {
+        const actual = resource.shapes.frame(0, frame);
+        const expected = cd.frame(MANA_BLOCK, frame);
+        const header = resource.shapes.squidHeader(0, frame);
+        assert.equal(header.length, 36);
+        assert.deepEqual(header, cd.squidHeader(MANA_BLOCK, frame), `추가 헤더 ${frame}`);
+        assert.equal(actual.special, expected.special, `특수 분류 ${frame}`);
+        if (expected.special) {
+            assert.deepEqual(resource.shapes.bytes.slice(actual.offset, actual.offset + 24), cd.bytes.slice(expected.offset, expected.offset + 24), `VFX ${frame}`);
+        } else {
+            assert.deepEqual(resource.shapes.decode(0, frame), cd.decode(MANA_BLOCK, frame), `그림 ${frame}`);
+            if (frame < 8) assert.deepEqual(shapes.decode(MANA_BLOCK, frame), cd.decode(MANA_BLOCK, frame), `월드 앞8 ${frame}`);
+        }
+    }
+    assert.equal(shapes.blocks[MANA_BLOCK].frames.length, 8);
+});

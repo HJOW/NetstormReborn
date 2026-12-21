@@ -92,3 +92,22 @@ test('버퍼/지역캡처/현재부모한계는앞선버튼정리뒤명시적으
     assert.throws(() => s.metadata().process(1, bufferOf(`$Button=${'L'.repeat(80)},Cmd,0\n`)), /캡처 NUL/);
     const missing = scene(); missing.hooks.commands.lookup = null; assert.throws(() => missing.metadata().process(1, bufferOf('$Button=A,Cmd,0\n')), /조회 누락/);
 });
+
+// 원문 fixture는 유지하고 NB08 제품 모드의 전체 링크·꼬리·NUL·원래 문자열 밖 물리를 별도로 확인한다.
+test('CPP1544 NB08: 실제 메타 부모의 긴 본문과 전체 herf 링크·TAIL·끝NUL 및 바깥 BYTE가 보존된다', () => {
+    const prefix = 'HEAD ' + 'P'.repeat(128) + ' ';
+    const source = prefix + '$Menu=%list,Config,{@probe.value} \nTAIL';
+    const replacement = '\n<a herf="cmd:Config,2">Cee</a>';
+    const expected = prefix + replacement + 'TAIL';
+    const s = scene({ replacement });
+    s.hooks.repairInlineList = true;
+    const buffer = bufferOf(source);
+    const before = buffer.slice();
+    // 하위 목록 생성만 명시 입력이며 삽입·NUL·열 갱신은 실제 HtmlWindowMetadata가 수행한다.
+    assert.equal(s.metadata().process(1, buffer), 1);
+    assert.equal(text(buffer), expected);
+    assert.equal(buffer[expected.length], 0);
+    assert.deepEqual(buffer.slice(source.length + 1), before.slice(source.length + 1));
+    assert.equal(s.node.menuColumns, 1);
+    assert.deepEqual(s.trace.filter((entry) => entry.startsWith('inline:')), [`inline:${hex('list')}:${hex('Config')}:${hex('{@probe.value}')}`]);
+});
