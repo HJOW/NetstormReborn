@@ -1,0 +1,484 @@
+{
+  "unit": 1533,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "classification": "678에서 원본 관측으로 정정한 대상색 변환에 남은 옛 소스색 기대와 현재 생산 타이머 설정 장치 교정",
+  "baseline": {
+    "source": "docs/testing/cpp-session-inputs-1532-20261221-results.json",
+    "commit": "740405a17274004aed21c2928dfce39b1049e370",
+    "cases": [
+      {
+        "name": "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+        "exit": 1,
+        "checks": [
+          "(changed>0)==(!shadow || !dead)",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\""
+        ],
+        "totals": [
+          "1 test(s), 11 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+        "exit": 1,
+        "checks": [
+          "(changed>0)==(!shadow || !dead)",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\""
+        ],
+        "totals": [
+          "1 test(s), 7 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+        "exit": 1,
+        "checks": [
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected"
+        ],
+        "totals": [
+          "1 test(s), 12 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignBurning_NaturalGeneratorCannonCombat",
+        "exit": 1,
+        "checks": [
+          "(changed>0)==(!shadow || !dead)",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\""
+        ],
+        "totals": [
+          "1 test(s), 7 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+        "exit": 1,
+        "checks": [
+          "(changed>0)==(!shadow || !dead)",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\""
+        ],
+        "totals": [
+          "1 test(s), 7 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignForwardBattle_NaturalTempleAssault",
+        "exit": 1,
+        "checks": [
+          "(changed>0)==(!shadow || !dead)",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "place.has_value()"
+        ],
+        "totals": [
+          "1 test(s), 10 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+        "exit": 1,
+        "checks": [
+          "(changed>0)==(!shadow || !dead)",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\"",
+          "key==\"getTeleportTechFree\""
+        ],
+        "totals": [
+          "1 test(s), 7 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignDais_SavedRecordFirstPopRegistersAltar",
+        "exit": 1,
+        "checks": [
+          "daises.size()==1 && altars.size()==1"
+        ],
+        "totals": [
+          "1 test(s), 1 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignWindTower_RightClickConstructionAndFourFaces",
+        "exit": 1,
+        "checks": [
+          "실제 로컬 전송 없는 mutable Chat 송신"
+        ],
+        "totals": [
+          "1 test(s), 1 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+        "exit": 1,
+        "checks": [
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false"
+        ],
+        "totals": [
+          "1 test(s), 57 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+        "exit": 1,
+        "checks": [
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected"
+        ],
+        "totals": [
+          "1 test(s), 4 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+        "exit": 1,
+        "checks": [
+          "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+          "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+          "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+          "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+          "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+          "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })"
+        ],
+        "totals": [
+          "1 test(s), 6 failed check(s)"
+        ]
+      },
+      {
+        "name": "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels",
+        "exit": 1,
+        "checks": [
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected",
+          "actual==expected"
+        ],
+        "totals": [
+          "1 test(s), 12 failed check(s)"
+        ]
+      }
+    ]
+  },
+  "after": [
+    {
+      "name": "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignBurning_NaturalGeneratorCannonCombat",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "checks": [
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignDais_SavedRecordFirstPopRegistersAltar",
+      "exit": 1,
+      "checks": [
+        "daises.size()==1 && altars.size()==1"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignWindTower_RightClickConstructionAndFourFaces",
+      "exit": 1,
+      "checks": [
+        "실제 로컬 전송 없는 mutable Chat 송신"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignTranslatedMask_UnitExpectationMatchesFrozenNativeSurfaces",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    }
+  ],
+  "resolvedCases": [
+    "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+    "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+    "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+    "CampaignBurning_NaturalGeneratorCannonCombat",
+    "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+    "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+    "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+    "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+    "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+    "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+  ],
+  "remainingCases": [
+    "CampaignForwardBattle_NaturalTempleAssault",
+    "CampaignDais_SavedRecordFirstPopRegistersAltar",
+    "CampaignWindTower_RightClickConstructionAndFourFaces"
+  ],
+  "focusedTargets": [
+    {
+      "name": "netstorm_guide_release_tests",
+      "exit": 1,
+      "seconds": 55.185,
+      "cases": 319,
+      "failedCases": 3,
+      "failedChecks": 3,
+      "failures": [
+        "CampaignForwardBattle_NaturalTempleAssault",
+        "CampaignDais_SavedRecordFirstPopRegistersAltar",
+        "CampaignWindTower_RightClickConstructionAndFourFaces"
+      ]
+    },
+    {
+      "name": "netstorm_world_generation_tests",
+      "exit": 1,
+      "seconds": 65.935,
+      "cases": 333,
+      "failedCases": 3,
+      "failedChecks": 3,
+      "failures": [
+        "CampaignForwardBattle_NaturalTempleAssault",
+        "CampaignDais_SavedRecordFirstPopRegistersAltar",
+        "CampaignWindTower_RightClickConstructionAndFourFaces"
+      ]
+    }
+  ],
+  "nativeTranslatedTests": {
+    "cases": 46,
+    "failedChecks": 0,
+    "exit": 0,
+    "fixtureSurfaces": 296,
+    "source": "cpppj/tests/fixtures/translated-pixels-x86.tsv",
+    "sha256": "b5f6c7ca482be3d6ccd44f862aa7f4000fcd70a293d2086aab7e55d66564b49b"
+  },
+  "independentExpectedMask": {
+    "cases": 1,
+    "frozenUnitSurfaces": 104,
+    "exit": 0,
+    "implementation": "단위 배율의 불투명/비255 마스크·한 행 제외·clip을 직접 순회하고 기존 대상색에 표를 적용. 제품 DrawTranslatedVfxImage 호출 없음."
+  },
+  "preservedAssertions": [
+    "실제 표시 전체 버퍼/clip·행 padding·원래 소유자/상태·가상 프레임·본체/그림자 비교 유지",
+    "소유자 색은 원래 소스색 치환 유지·Shadow/Dead/Abstract만 현재 대상색 변환",
+    "그림자 양성은 배경199와 비영 변경 검증으로 빈 출력 통과 방지",
+    "Session/UI가 같은 현재 productTimers를 읽고 getTeleportTechFree는0·미정의 키는 예외",
+    "기존 자연 프레임의 건설/연구·생산/예산·에너지·소진 단언 유지"
+  ],
+  "builds": {
+    "first": "기대 helper에서 span.at 사용으로 컴파일 실패·명시 범위 검사와 []로 교정",
+    "second": 0,
+    "third": 0,
+    "translated": 0
+  },
+  "collectorFirstAttempt": "이전1531 목록15개를 남겨16개가 되어 사전14개 단언 실패. 실행 전 중단·기준1532의13개+새1개로 교정 후 실행.",
+  "scope": "기존 창 없는 Session/표시 부품 검사. 자연 게임 실행·TCP/적 공격·사제 포획/희생·승리 검증 추가 없음. AI 비용/생산 보류 유지.",
+  "productHashes": {
+    "Netstorm.exe": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48",
+    "R.exe": "e8108a877cf4dd9199fbe0823bf15eb82d2683921b06d14512c37c9096ed4263"
+  },
+  "productChanged": false,
+  "formatsChanged": false,
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "previousEvidenceUnchanged": true,
+  "fullRegression": "1514 기본 CTest 전체77실패/237체크는 재집계하지 않음. 현재 두 집중 전체는 각각3실패/3체크로 계속 실패.",
+  "next": "CP-REG-2c 전진 배치·다이스 저장 입력·실제 mutable Chat3사례. CP-REG-3/7·번역·최종ZIP 및 보류/사용자 확인 유지.",
+  "evidence": {
+    "localPath": "extracted/evidence/cpppj/cpp-draw-expectations-1533-20261221-evidence.zip",
+    "files": 33,
+    "bytes": 70476,
+    "sha256": "f106433b9037cca7ccc6da5952d9ac7dbefcacf3f2a469b519f319020ec7426f",
+    "committed": false
+  }
+}

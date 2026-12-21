@@ -15,7 +15,7 @@ TEST_CASE(CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShado
         raw[12]=static_cast<std::uint8_t>(counter);raw[13]=static_cast<std::uint8_t>(counter>>8);Put(raw,36,frame);std::vector<std::uint8_t> actual(pitch*height,199),expected(actual);
         display.DrawEntry(entry,actual,pitch,height,clip,camera,1,0,{});
         const auto image=assets.game.Shapes().Decode(block,frame);const auto rect=assets.game.Shapes().Blocks()[block].frames[frame].rect;const int left=512-core.types[103].hotspotX+rect.left,top=384-core.types[103].hotspotY+rect.top;
-        if (counter) DrawIndexedImage(expected,pitch,height,image,left+10,top+10,clip,&maps.shadow);DrawIndexedImage(expected,pitch,height,image,left,top,clip);
+        if (counter) ExpectedUnitTranslatedMask(expected,pitch,height,assets.game.Shapes(),block,frame,{512-core.types[103].hotspotX+10,384-core.types[103].hotspotY+10},clip,maps.shadow);DrawIndexedImage(expected,pitch,height,image,left,top,clip);
         CHECK(actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; }));++cases;
     }
     CHECK(cases==9);

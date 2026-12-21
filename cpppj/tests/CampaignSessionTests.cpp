@@ -77,6 +77,37 @@ using namespace netstorm::client;
 //BYTE변환의임시DWORD를원본공유owner로빌리는오류를거부한다.
 static_assert(!std::is_constructible_v<netstorm::o::RawBattleBroadcast,netstorm::o::OriginalEdition,std::span<const std::uint8_t>,netstorm::o::BattlePacketPeers&,std::uint8_t&,const bool&>);
 namespace {
+// 원문0040351d의 단위 배율에서만 이미지의 불투명/비255 마스크 아래 현재 배경색을 바꾸는 독립 기대다.
+void ExpectedUnitTranslatedMask(std::span<std::uint8_t> pixels,int pitch,int height,const ShapeDatabase& database,std::size_t block,std::size_t frame,ScreenPoint position,ScreenRect clip,const ColorMap& colors) {
+    if (block>=database.Blocks().size()) throw std::out_of_range("기대 마스크의 실제 자산 블록 범위");
+    const auto& header=database.Blocks()[block].frames.at(frame);if (header.IsSpecial()) return;
+    const auto image=database.Decode(block,frame);if (image.height==1) return; // 원문 변환은 위/아래 꼭짓점이 같은 한 행을 출력하지 않는다.
+    for (std::size_t row=0;row<image.height;++row) { // 단위 배율의 각 원본 행은 같은 화면 행에 대응한다.
+        const auto y=position.y+header.rect.top+static_cast<int>(row);if (y<0 || y>=height || y<clip.top || y>=clip.bottom) continue;
+        for (std::size_t column=0;column<image.width;++column) { // 투명과 소스255를 제외하고 대상 픽셀 번호만 현재 표에 전달한다.
+            const auto x=position.x+header.rect.left+static_cast<int>(column);if (x<0 || x>=pitch || x<clip.left || x>=clip.right) continue;
+            const auto index=row*image.width+column;if (image.opacity[index] && image.indices[index]!=255) { auto& destination=pixels[static_cast<std::size_t>(y)*pitch+x];destination=colors[destination]; }
+        }
+    }
+}
+// 새 기대 계산 자체도 제품 출력으로 맞추지 않고 이미 동결된 원본 단위 배율104표면에 대조한다.
+TEST_CASE(CampaignTranslatedMask_UnitExpectationMatchesFrozenNativeSurfaces) {
+    const auto path=(std::filesystem::path(__FILE__).parent_path()/"fixtures/translated-pixels-x86.tsv").string();std::size_t cases{}; // 기존 보호 fixture를 읽기만 한다.
+    const auto bytes=[](const std::string& text) { // 저장된 원문16진수 쌍을 BYTE로 복원하며 렌더링은 하지 않는다.
+        std::vector<std::uint8_t> result;for (std::size_t index=0;index<text.size();index+=2) result.push_back(static_cast<std::uint8_t>(std::stoul(text.substr(index,2),nullptr,16)));return result; // 각 쌍을 같은 순서로 소비한다.
+    };
+    const auto numbers=[](const std::string& text) { // 원문 DWORD의 signed 좌표와 표면 크기를 읽는다.
+        std::vector<std::int32_t> result;for (const auto& value:netstorm::test::rawscene::Split(text,',')) result.push_back(std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(std::stoul(value))));return result; // 쉼표 입력 순서를 유지한다.
+    };
+    for (const auto& row:netstorm::test::rawscene::LoadFixture(path.c_str()).rows) { // 기존296행 중 단위 배율만 이 독립 기대 함수의 범위다.
+        CHECK(row.size()==9);if (row.size()!=9 || row[5]!="65536,65536") continue;
+        const auto size=numbers(row[2]),pane=numbers(row[3]),position=numbers(row[4]);ShapeDatabase database(bytes(row[1]));const auto colorBytes=bytes(row[6]);ColorMap colors{};
+        CHECK(colorBytes.size()==colors.size());if (colorBytes.size()!=colors.size()) continue;std::copy(colorBytes.begin(),colorBytes.end(),colors.begin());
+        auto actual=bytes(row[7]);const auto expected=bytes(row[8]);ExpectedUnitTranslatedMask(actual,size[0],size[1],database,0,0,{position[0],position[1]},{pane[0],pane[1],pane[2]+1,pane[3]+1},colors);
+        CHECK(actual==expected);if (actual!=expected) std::cerr<<"기대 마스크의 원문 표면 차이 "<<row[0]<<'\n';++cases;
+    }
+    CHECK(cases==104);
+}
 // 장치/UI/송신은 명시 검사 경계이며 생산 세션의 게임 계산을 대체하지 않는다.
 struct SessionServicesFixture {
     SoundList names{OriginalEdition::Patch1078}; // 실제 이름표의 opaque sound handle이다.
@@ -2824,7 +2855,7 @@ TEST_CASE(CampaignSession_LocalLoginMissionStartAiAlliances) {
 namespace {
 // 같은 실제 로그인/건설/연구/생산으로 기본 회귀·제네레이터 연장·forward=true의 전진 공략을 검사한다.
 void NaturalWorkshopPlacement(bool combat,bool burning=false,CellPoint cannonLocation={118,118},bool forward=false,bool reclaim=false) {
-    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services();RawButtonControls* activeProductionUi{}; // 같은 실제 내용물 알림의 현재 UI다.
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services();RawButtonControls* activeProductionUi{};bool productTimers{}; // 같은 실제 내용물 알림의 현재 UI와 Session/UI가 함께 읽는 생산 타이머 설정이다.
     std::vector<std::array<float,2>> bridgeSounds;auto previousSound=std::move(services.sound.playOnceAt); // 실제 위치 소리 요청을 기존 장치 경계와 함께 관찰한다.
     services.sound.playOnceAt=[&external,&bridgeSounds,previous=std::move(previousSound)](float x,float y,SoundHandle sound,std::uint32_t first,std::uint32_t second) {
         if (sound==external.names.Lookup("bridgeFall.wav")) { CHECK(first==0 && second==0);bridgeSounds.push_back({x,y}); }return previous(x,y,sound,first,second);
@@ -2832,7 +2863,7 @@ void NaturalWorkshopPlacement(bool combat,bool burning=false,CellPoint cannonLoc
     services.playerContent.gump=[&](auto id) { return activeProductionUi ? activeProductionUi->RegisteredGump(id) : 0U; };services.playerContent.handle=[&](auto token,auto event,auto form,auto reason) { if (!activeProductionUi) throw std::logic_error("생산 검사 UI 수명 오류");return activeProductionUi->HandleGump(token,event,form,reason); };services.gumpNotice=[&](auto id,auto parent) { if (activeProductionUi) activeProductionUi->ObjectNotice()(id,parent); };
     CampaignLoginServices login;login.configInt=[](std::string_view,std::int32_t fallback) { return fallback; };login.wallSeconds=[] { return 100.25; };login.clock=[] { return 100250U; };login.refresh=[] {};login.playerUiBusy=[] { return false; };login.playerNotice=[](std::uint32_t,std::uint32_t,std::uint32_t) {};login.log=[](std::string_view) {};
     services.production.allocationBytes=[](std::span<std::uint8_t> bytes) { CHECK(bytes.size()==kProductionDeckBytes);std::fill(bytes.begin(),bytes.end(),std::uint8_t{0xa7}); }; // 생성자가 초기화하지 않는 실제 할당 바이트의 명시 입력이다.
-    services.production.effects.configInt=[](std::string_view key) { CHECK(key=="getTeleportTechFree");return 0; };services.production.effects.modeAssertion=[] { throw std::logic_error("실제 연구의 Fort/Battle 모드 진단"); };
+    services.production.effects.configInt=[&](std::string_view key) { if (key=="getTeleportTechFree") return 0;if (key=="useProductTimers") return static_cast<int>(productTimers);throw std::logic_error("실제 연구 검사의 예상 밖 생산 설정"); };services.production.effects.modeAssertion=[] { throw std::logic_error("실제 연구의 Fort/Battle 모드 진단"); };
     RawCampaignSession* activeSession{};std::vector<std::vector<std::uint8_t>> researchPackets; // 실제 송신과58h 수신 원문의 관측이다.
     services.carrierRequest=[&](std::int32_t target,std::span<const std::uint8_t> packet) { CHECK(activeSession && target==9 && ((packet.size()==16 && packet[1]==0x58) || (reclaim && packet.size()==8 && packet[1]==0x54)));if (!activeSession) throw std::logic_error("연구 실제 전송 미설치");activeSession->SendLocalPacket(target,packet); };
     login.observePacket=[&](std::uint32_t,bool,std::uint32_t,std::span<const std::uint8_t> packet) { if (packet[1]==0x58) researchPackets.emplace_back(packet.begin(),packet.end()); };
@@ -2863,10 +2894,10 @@ void NaturalWorkshopPlacement(bool combat,bool burning=false,CellPoint cannonLoc
         // 같은 실제 배치점의 항목만 검사하고 다른 워크샾 출력과 혼합하지 않는다.
         for (const auto& sprite:sprites) if (sprite.order.x==point.x && (sprite.order.y==point.y || sprite.order.y==static_cast<float>(static_cast<double>(point.y)-0.1))) {
             CHECK(sprite.procedure && !sprite.database && sprite.order.depth==std::bit_cast<std::int8_t>(core.pool.Slot(target)[35]));if (!sprite.procedure) continue;
-            const bool shadow=sprite.order.y!=point.y;std::vector<std::uint8_t> pixels(1024*768,255);sprite.procedure->draw(pixels,1024,768,clip);
-            const auto changed=std::count_if(pixels.begin(),pixels.end(),[](auto pixel) { return pixel!=255; });CHECK((changed>0)==(!shadow || !dead));
+            const bool shadow=sprite.order.y!=point.y;std::vector<std::uint8_t> pixels(1024*768,199);sprite.procedure->draw(pixels,1024,768,clip);
+            const auto changed=std::count_if(pixels.begin(),pixels.end(),[](auto pixel) { return pixel!=199; });CHECK((changed>0)==(!shadow || !dead));
             // 헤더의 메뉴 영역은 실제 dirty clip 밖이므로 어떤 상태에서도 덮지 않는다.
-            CHECK(std::all_of(pixels.begin(),pixels.begin()+28*1024,[](auto pixel) { return pixel==255; }));
+            CHECK(std::all_of(pixels.begin(),pixels.begin()+28*1024,[](auto pixel) { return pixel==199; }));
             // 자연 완공 전후의 실제 픽셀 관측만 비교하며 기대 그림을 계산하지 않는다.
             for (const auto pixel:pixels) { hash^=pixel;hash*=1099511628211ULL; }++count;
         }
@@ -2940,7 +2971,7 @@ void NaturalWorkshopPlacement(bool combat,bool burning=false,CellPoint cannonLoc
         CHECK(session.Production().Contains(76) && session.Sp(1)==2200);
     }
     {
-        FontStore fonts(assets.files,"Arial");double wall=100;bool productTimers{};std::size_t gets{}; // 실제 원본 글꼴/장치 입력 경계다.
+        FontStore fonts(assets.files,"Arial");double wall=100;std::size_t gets{}; // 실제 원본 글꼴/장치 입력 경계다.
         RawButtonControls controls(OriginalEdition::Patch1078,{[&] { return wall; },{}, {},[&](auto form,auto flags) { session.GumpForms().Destroy({static_cast<std::uint16_t>(form)},flags); }});activeProductionUi=&controls;
         RawMenuHooks hooks;hooks.command=[](auto,auto,auto) {};hooks.readInt=[](auto,std::int32_t& value) { value=0; };hooks.sound=[](auto) {};hooks.poll=[](auto) { return InputEvent{InputCode::kRelease,500,350}; };hooks.cursor=[](auto) {};
         hooks.objectForms=[&]() -> GumpFormHost& { return session.GumpForms(); };hooks.gameSeconds=[&] { return core.processState.now; };
@@ -3234,7 +3265,7 @@ TEST_CASE(CampaignCombatDraw_BodiesAndSixFlyingShadows) {
     display.SetPalette(palette);const auto colors=BuildSpriteColorMaps(logical);std::size_t compared{},cases{}; // 전체 배경 대신 실제 원본의 불투명 픽셀을 비교한다.
     const auto render=[&](std::uint32_t type,std::uint32_t table,std::uint32_t frame,std::uint8_t extra,std::uint16_t word) {
         auto raw=core.pool.AllocatedBytes(object);raw[10]=static_cast<std::uint8_t>(type);Put(raw,0,table);Put(raw,36,frame);Put(raw,12,word,2);raw[40]=extra;raw[34]=1; // 게임 프레임/경로를 실행하지 않는 명시 표시 상태다.
-        CHECK(display.Handles(object));std::vector<std::uint8_t> pixels(512*400,255);const auto sprites=display.Sprites({0,0,512,400},1168,1036,1); // 현재 슬롯의 실제 수집/일반 Draw를 거친다.
+        CHECK(display.Handles(object));std::vector<std::uint8_t> pixels(512*400,199);const auto sprites=display.Sprites({0,0,512,400},1168,1036,1); // 현재 슬롯의 실제 수집/일반 Draw를 거친다.
         // 동일 객체 본체 항목만 검사한다. 별도 shadow 레이어는 아래에서 독립 비교한다.
         for (const auto& sprite:sprites) if (sprite.order.x==89 && sprite.order.y==116 && sprite.procedure) sprite.procedure->draw(pixels,512,400,{0,0,512,400});
         return pixels;
@@ -3249,16 +3280,16 @@ TEST_CASE(CampaignCombatDraw_BodiesAndSixFlyingShadows) {
     }
     // 썬 디스크 발사기는 고정 본체32 뒤 현재 동작/포구 디스크를 그린다. 캐논128은 추가 그림 없이 현재 전체 그림을 쓴다.
     for (const auto frame:{0U,1U,17U,31U,32U}) for (const auto word:{0U,1U}) {
-        const auto actual=render(71,0x50b888U,frame,2,static_cast<std::uint16_t>(word));const auto& asset=assets.game.Find("sunArcher");std::vector<std::uint8_t> expected(512*400,255); // 본체가 빠지면 이 기대와 달라진다.
+        const auto actual=render(71,0x50b888U,frame,2,static_cast<std::uint16_t>(word));const auto& asset=assets.game.Find("sunArcher");std::vector<std::uint8_t> expected(512*400,199); // 본체가 빠지면 이 기대와 달라진다.
         const int x=256-core.types[71].hotspotX,y=240-core.types[71].hotspotY; // 원본 일반 Draw의 TYPE 발 기준점이다.
         static_cast<void>(DrawShape(expected,512,400,assets.game.Shapes(),asset.block,32,x,y,{0,0,511,399}));
         if (frame!=32) { static_cast<void>(DrawShape(expected,512,400,assets.game.Shapes(),asset.block,frame,x,y,{0,0,511,399}));if (!word) { const auto& header=core.shapes[71].frames[frame];static_cast<void>(DrawShape(expected,512,400,assets.game.Shapes(),83-70,0,x+header.muzzleX,y+header.muzzleY,{0,0,511,399})); } }
         CHECK(actual==expected);++cases;
     }
-    // 별도 그림자 SID를 쓰는 여섯 타입의 첫/마지막 그림자를 모두 같은 원본 소스 색 치환과 기준점으로 대조한다.
+    // 별도 그림자 SID를 쓰는 여섯 타입의 첫/마지막 그림자를 모두 같은 원본 대상색 치환과 기준점으로 대조한다.
     for (const auto [type,table]:std::array<std::array<std::uint32_t,2>,6>{{{73,0x50a1e8U},{111,0x5040c0U},{138,0x50a050U},{141,0x5040c0U},{144,0x50a388U},{146,0x504198U}}}) for (const auto last:{false,true}) {
         const auto count=static_cast<std::uint32_t>(core.shapes[type].frameCount),frame=last ? count*2-1 : count;const auto actual=render(type,table,frame,8,0); // 원본 여섯 생성자 VT와 물리 그림자 번호다.
-        std::vector<std::uint8_t> expected(512*400,255);static_cast<void>(DrawMappedShape(expected,512,400,assets.game.Shapes(),type-70,frame,256-core.types[type].hotspotX,240-core.types[type].hotspotY,{0,0,511,399},colors.shadow)); // 일반 원색 출력이면 일치하지 않는다.
+        std::vector<std::uint8_t> expected(512*400,199);ExpectedUnitTranslatedMask(expected,512,400,assets.game.Shapes(),type-70,frame,{256-core.types[type].hotspotX,240-core.types[type].hotspotY},{0,0,512,400},colors.shadow);CHECK(std::any_of(expected.begin(),expected.end(),[](auto pixel) { return pixel!=199; })); // 원본의 마스크 아래 배경색 치환이며 빈 출력은 통과하지 않는다.
         CHECK(actual==expected);++cases;
     }
     CHECK(cases==54 && compared>10000);
@@ -4740,9 +4771,9 @@ TEST_CASE(CampaignWorkshopDisplay_All25ActualBodyAndColors) {
         const std::array<float,2> position{std::bit_cast<float>(Get(core.pool.Slot(actor),14)),std::bit_cast<float>(Get(core.pool.Slot(actor),18))}; // 최초 Frame의 실제 보행/회피가 바꾼 현재 위치를 읽는다.
         const auto before=world.ToScreen(position[0],position[1]);world.Scroll(before.x-512,before.y-384);const auto screen=world.ToScreen(position[0],position[1]);CHECK(screen.x==512 && screen.y==384);
         RawCampaignFactoryDisplay display(core,assets.game,[&](Sid sid,const auto& draw) { session.DrawTemple(sid,draw); });display.SetPalette(palette);CHECK(display.Handles(actor));auto raw=core.pool.AllocatedBytes(actor);const auto saved=std::vector<std::uint8_t>(raw.begin(),raw.end());const ScreenRect clip{0,28,1024,768};
-        const auto drawBody=[&] { std::vector<std::uint8_t> result(1024*768,255);std::size_t count{};for (const auto& sprite:world.Sprites()) if (sprite.order.x==position[0] && sprite.order.y==static_cast<float>(static_cast<double>(position[1])+((core.types[number].flags2&0x10000U) ? 0.5 : 0.0)) && sprite.order.depth==std::bit_cast<std::int8_t>(raw[35]) && sprite.procedure && !sprite.shadow) { sprite.procedure->draw(result,1024,768,clip);++count; }if (count!=1) std::cout<<"워크샾 본체 수 TYPE"<<number<<"/수"<<count<<'\n';CHECK(count==1);return result; }; // 같은 좌표/깊이의 그림자 복제도 실제 수집기 표식으로 제외한다.
+        const auto drawBody=[&] { std::vector<std::uint8_t> result(1024*768,199);std::size_t count{};for (const auto& sprite:world.Sprites()) if (sprite.order.x==position[0] && sprite.order.y==static_cast<float>(static_cast<double>(position[1])+((core.types[number].flags2&0x10000U) ? 0.5 : 0.0)) && sprite.order.depth==std::bit_cast<std::int8_t>(raw[35]) && sprite.procedure && !sprite.shadow) { sprite.procedure->draw(result,1024,768,clip);++count; }if (count!=1) std::cout<<"워크샾 본체 수 TYPE"<<number<<"/수"<<count<<'\n';CHECK(count==1);return result; }; // 같은 좌표/깊이의 그림자 복제도 실제 수집기 표식으로 제외한다.
         const auto first=drawBody();CHECK(first.size()==1024*768);++bodies;
-        raw[40]=0;world.Select(actor.value);CHECK(raw[40]&4U);const auto selected=drawBody();CHECK(std::any_of(selected.begin(),selected.end(),[](auto pixel) { return pixel!=255; }));world.Select(0);std::copy(saved.begin(),saved.end(),raw.begin()); // 실제 선택 서비스의 괄호/HP 및 선택 해제를 같은 원본 표시 경로로 확인한다.
+        raw[40]=0;world.Select(actor.value);CHECK(raw[40]&4U);const auto selected=drawBody();CHECK(std::any_of(selected.begin(),selected.end(),[](auto pixel) { return pixel!=199; }));world.Select(0);std::copy(saved.begin(),saved.end(),raw.begin()); // 실제 선택 서비스의 괄호/HP 및 선택 해제를 같은 원본 표시 경로로 확인한다.
         if (IsPlainAssetDraw(raw)) {
             ++plain;const auto frame=Get(raw,36);const auto x=screen.x-core.types[number].hotspotX,y=screen.y-core.types[number].hotspotY;core.bridgeState.ownerColors[1]=2;core.bridgeState.ownerColors[8]=7; // 실제 표시 전역의 명시 플레이어 색 입력이다.
             for (const std::uint32_t owner:{1U,8U}) { // 현재 원본 소유자 색 전역을 사용하는 두 플레이어다.
@@ -4750,8 +4781,8 @@ TEST_CASE(CampaignWorkshopDisplay_All25ActualBodyAndColors) {
                 if (number==111 || number==141 || number==137) ownerMap=BuildSpecialOwnerColorMaps(logical,number)[static_cast<std::size_t>(core.bridgeState.ownerColors[owner])];
                 else if (number==133 || number==135 || number==146 || number==156) ownerMap=BuildStandardOwnerColorMaps(number,82)[static_cast<std::size_t>(core.bridgeState.ownerColors[owner])];
                 for (const std::uint8_t state:{std::uint8_t{0},std::uint8_t{1},std::uint8_t{16}}) { // 일반/건설 중/추상 표시 입력만 바꾸고 물리·프레임·HP 결과는 쓰지 않는다.
-                    raw[40]=state;std::vector<std::uint8_t> expected(1024*768,255);const ColorMap* colors=state==1 ? &translated.dead : state==16 ? &translated.bright : ownerMap ? &*ownerMap : nullptr;
-                    if (state!=16 || owner==session.LocalOwner()) { if (colors) CHECK(DrawMappedShape(expected,1024,768,assets.game.Shapes(),number-70,frame,x,y-clip.top,{0,28,1023,767},*colors)==0);else CHECK(DrawShape(expected,1024,768,assets.game.Shapes(),number-70,frame,x,y-clip.top,{0,28,1023,767})==0); } // 양 끝 포함 VFX pane은 좌표에 pane 원점을 더하므로 절대 화면 기준점에서 먼저 뺀다.
+                    raw[40]=state;std::vector<std::uint8_t> expected(1024*768,199);const ColorMap* colors=state==1 ? &translated.dead : state==16 ? &translated.bright : ownerMap ? &*ownerMap : nullptr;
+                    if (state!=16 || owner==session.LocalOwner()) { if (state==1 || state==16) ExpectedUnitTranslatedMask(expected,1024,768,assets.game.Shapes(),number-70,frame,{x,y},clip,*colors);else if (colors) CHECK(DrawMappedShape(expected,1024,768,assets.game.Shapes(),number-70,frame,x,y-clip.top,{0,28,1023,767},*colors)==0);else CHECK(DrawShape(expected,1024,768,assets.game.Shapes(),number-70,frame,x,y-clip.top,{0,28,1023,767})==0); } // 양 끝 포함 VFX pane은 좌표에 pane 원점을 더하므로 절대 화면 기준점에서 먼저 뺀다.
                     const auto actual=drawBody();if (actual!=expected) { std::cout<<"실제 워크샾 표시 차이 TYPE"<<number<<"/owner"<<owner<<"/상태"<<unsigned(state)<<'\n';CHECK(false); }++comparisons;
                 }
             }
@@ -5485,7 +5516,7 @@ TEST_CASE(CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow) {
         for (const auto& sprite:world.Sprites()) if (sprite.sourceSid==bolt.value && !sprite.shadow) sprites.push_back(sprite); // 같은 본체 하나로 두 추가 그림을 제출한다.
         CHECK(sprites.size()==1);Renderer renderer(1024,768);renderer.SetScene(sprites);std::vector<std::uint8_t> actual(1024*768,199),expected(actual);
         renderer.Draw(actual,1024,199);const auto image=assets.game.Shapes().Decode(35,frame);const auto rect=assets.game.Shapes().Blocks()[35].frames[frame].rect;const int x=point.x-core.types[105].hotspotX+rect.left,y=point.y-core.types[105].hotspotY+rect.top;
-        DrawIndexedImage(expected,1024,768,image,x+10,y+10,{0,28,1024,768},&maps.shadow);DrawIndexedImage(expected,1024,768,image,x,y,{0,28,1024,768});CHECK(actual==expected);
+        ExpectedUnitTranslatedMask(expected,1024,768,assets.game.Shapes(),35,frame,{point.x-core.types[105].hotspotX+10,point.y-core.types[105].hotspotY+10},{0,28,1024,768},maps.shadow);DrawIndexedImage(expected,1024,768,image,x,y,{0,28,1024,768});CHECK(actual==expected);
     }
 }
 

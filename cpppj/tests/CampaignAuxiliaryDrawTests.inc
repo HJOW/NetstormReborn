@@ -24,8 +24,8 @@ TEST_CASE(CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels) {
     }
     for (const auto extra:{2U,0x12U}) for (const auto owner:{1U,2U}) for (const auto frame:{0U,frameCount/2,frameCount-1}) { // 고정 추상색은 outer 추상/소유자 값과 별도인 추가 그림이다.
         Put(raw,0,0x50db78);Put(raw,36,frame);raw[40]=static_cast<std::uint8_t>(extra);raw[34]=static_cast<std::uint8_t>(owner);std::vector<std::uint8_t> actual(pitch*height,199),expected(actual); // 합성 소유자 BYTE만 바꾸며 게임 소유 이전 사건은 실행하지 않는다.
-        display.DrawEntry(entry,actual,pitch,height,clip,camera,1,0,{});const auto image=assets.game.Shapes().Decode(block,frame);const auto rect=assets.game.Shapes().Blocks()[block].frames[frame].rect;
-        DrawIndexedImage(expected,pitch,height,image,512-core.types[103].hotspotX+rect.left,384-core.types[103].hotspotY+rect.top,clip,&maps.bright);CHECK(actual==expected);++cases;
+        display.DrawEntry(entry,actual,pitch,height,clip,camera,1,0,{});
+        ExpectedUnitTranslatedMask(expected,pitch,height,assets.game.Shapes(),block,frame,{512-core.types[103].hotspotX,384-core.types[103].hotspotY},clip,maps.bright);CHECK(actual==expected);++cases;
     }
     CHECK(cases==30);
 }
