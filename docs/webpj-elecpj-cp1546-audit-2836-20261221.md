@@ -29,3 +29,24 @@ WB/EL-CP1546-1의 최근 변경 분류·누락 확인을 완료했다. CPP 최�
 새 검증은 자산 원천/공개 사본 `check-assets`, 기존 Electron host-plan/port-map5/5와 대응표 원천 일치다(`extracted/elecpj-cp1546-audit-2836-gates.log`). 제품 코드·자산·번들·대응표 status/base 변경이나 새 실제 게임 실행은 하지 않았다. E2834/35의 실제 대응 두 묶음과 기존 완료 근거를 재사용했다.
 
 분류는 완료했지만 CP1546-2 검사 계약과 CP1546-3 최종 관문/실제 배포 묶음은 미완료다. D11·AI 생산 자금 조사·DN 모딩 선행·사람/장치 확인은 유지한다. 비회귀 판정1단위 뒤 차수는 Electron3/3·Node26 3/4·Node22 5/8이므로 다음은 Electron 전체다.
+
+## CP1530~1543 검사 교정 묶음의 JS 대조(E2923, WB/EL-CP1546-2 진행)
+
+세 읽기 전용 조사(소스·시험 grep, 실행 없음)를 직접 근거로 확인해 묶음별로 정리했다. JS는 장치 미연결을 훅 필수 거부(`throw`)로 막는 구조라 CPP 교정의 상당수가 옛 기대 자체가 없다. 제품 소스 변경이 필요한 항목은 없다.
+
+| 묶음 | 판정 | 근거·조치 |
+| --- | --- | --- |
+| 1530 Session 소유권 | 이미 충족, 전체 Session 조합만 미완 | `raw-campaign-session-load.test.mjs`(연속 Session 재대여 651행·Player 링크/Process 순서 2330행·Runtime owner 366/386행), `raw-process-host-storage.test.mjs`(외부 PID 보존), `client-gameplay-globals.test.mjs`(가짜 owner 거부). 부분 생성 실패 뒤 전체 보존과 AI→Player→Deck 순서 통합은 WB/EL-CP1530-2로 남는다 |
+| 1531 Guide Source | 이미 충족 | `mission-connection-flush.test.mjs`(실제 Composite Source·종료 통지 flush), Guide 종료 뒤 World 보존(`raw-campaign-session-load.test.mjs` 701행). 창 없는 장면 항목은 해당 없음 |
+| 1532 실제 입력 | 이미 충족(구성요소) | 포획 이름 NUL 앞 읽기(`raw-campaign-session-contents.test.mjs`), Tell 순서(`priest-taken-notice.test.mjs`). 운반 포획→이름→Tell 한 번에 잇는 통합은 선택 보강 |
+| 1533 표시/생산 | 이미 충족 | 변환 커널 독립 기대(`vfx-transform.test.mjs`), 현재 대상색 기대(`raw-campaign-factory-display.test.mjs`), 설정 재읽기(`raw-campaign-session-cursor-front.test.mjs`), `getTeleportTechFree`(`raw-campaign-production-bindings.test.mjs`). 그림자 양성의 변경 픽셀 단언을 E2923에 더했다. 워크샾 Dead/Abstract 전체 버퍼는 선택 보강 |
+| 1534 저장 입력 | **적용 필요** | ① 원시 저장 Terr 레코드(거주구역→다이스165)를 실제 로더가 첫 Pop에서 다이스·제단으로 만드는 시험, ② 윈드 타워 준비 입력→우클릭→25/29BYTE 송신→완공→4면 방어 통합 시험이 없다(방어 함수·다이스 수명은 단위 시험만). Chat 송신 관측은 E2878로 충족 |
+| 1535 전진 공략 | 해당 없음 | CPP 수동 전술 검사이며 새 규칙이 아니다. JS 배치 관계/권한 시험(`canon-placement-*.test.mjs`)이 별도 소유 |
+| 1536 Pop 송신 | 이미 충족 | 송신 규칙(`squid-pop.test.mjs` 545행), 훅 필수 거부(`squid-pop.js` 183행). 사제 월드의 서버 SID 송신 기록 단언을 E2923에 더했다. CD 독립 항목은 10.72라 해당 없음 |
+| 1538 나머지 4건 | 이미 충족/해당 없음 | 내장 Form 생성자 메타데이터(`damageable-post-destroy.test.mjs`), 패킷 분배 거부(`raw-packet-dispatch.test.mjs`). Kernel.Clear 뒤 PID 조회는 JS `clear`가 슬롯마다 `remove`라 사각이 없다 |
+| 1539 로그인 전 게이트 | 이미 충족(구조) | `missionOutcome.demo`가 호출 때마다 현재 gate를 읽는다(`netstorm.js` 1483행, `campaign-request-frame.test.mjs` 335행). 400프레임 C++ 하네스 15사례는 JS 대응 없음 |
+| 1540 공유 수명 | 이미 충족, 일부 WB/EL-CP1530-2 | 한 Template owner·SoundList 부분 생성 반납(`raw-campaign-session-owners.test.mjs`). WindowTitle Load 실패 재현은 CP1530-2 |
+| 1542 장기 장부 | 이미 충족 | prepared/일반 Acquire(`raw-surface-storage.test.mjs`·`surface-factory-lifetime.test.mjs`), 현재 Player getter 재사용(`client-player-records.test.mjs`). prepared 뒤 suppressed·totalCost 보존 단언은 선택 보강 |
+| 1543 경계 4건 | 이미 충족 | PathAnimation의 최초 Pop 송신 1회·pf40 재등록 무송신 단언을 E2923에 더했다. 나머지는 `fort-meta-load`·`campaign-cursor-client-effects`·`campaign-core-write` 시험이 소유 |
+
+남은 필수: 1534의 두 통합 시험(①·②)과 WB/EL-CP1530-2. 이 둘이 끝나야 WB/EL-CP1546-2를 완료로 센다.

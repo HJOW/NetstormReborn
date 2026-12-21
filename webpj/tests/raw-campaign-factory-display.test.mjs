@@ -82,7 +82,7 @@ test('FactoryDisplay 공간 수집: 본체/그림자·현재 카메라·dirty cl
     // 현재 변경 영역 밖은 같은 표면을 보존한다.
     for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) if (x < clip.left || x >= clip.right || y < clip.top || y >= clip.bottom) assert.equal(pixels[y * W + x], 199);
     put(s.raw, 36, 1); const changed = new Uint8Array(W * H).fill(199); main.procedure.draw(changed, W, H, CLIP); const expected = new Uint8Array(W * H).fill(199); layer(s, expected, 86, 0); layer(s, expected, 86, 1); assert.deepEqual(changed, expected);
-    const shadow = sprites.find((v) => v.shadow); assert.equal(shadow.order.y, Math.fround(21 - 0.1)); expected.fill(199); layer(s, expected, 86, s.core.shapes[86].frameCount + 1, 0, 0, s.palette.maps[7], CLIP, true); changed.fill(199); shadow.procedure.draw(changed, W, H, CLIP); assert.deepEqual(changed, expected); s.raw[40] |= 1; changed.fill(199); shadow.procedure.draw(changed, W, H, CLIP); assert.ok(changed.every((v) => v === 199));
+    const shadow = sprites.find((v) => v.shadow); assert.equal(shadow.order.y, Math.fround(21 - 0.1)); expected.fill(199); layer(s, expected, 86, s.core.shapes[86].frameCount + 1, 0, 0, s.palette.maps[7], CLIP, true); assert.ok(expected.some((value) => value !== 199), '그림자 기대 출력이 비어 있지 않다(빈 출력끼리의 일치 방지, CP1533)'); changed.fill(199); shadow.procedure.draw(changed, W, H, CLIP); assert.deepEqual(changed, expected); s.raw[40] |= 1; changed.fill(199); shadow.procedure.draw(changed, W, H, CLIP); assert.ok(changed.every((v) => v === 199));
 });
 
 test('FactoryDisplay 실제 SHP 선택: 사제·윈드 타워·크리스탈·워크샾·신전의 투명구멍과 현재 카메라/raw를 대조한다', () => {

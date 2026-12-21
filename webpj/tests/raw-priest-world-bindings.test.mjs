@@ -49,6 +49,13 @@ test('RawPriestWorldBindings: 보호막·낙하가 현재 hash0를 읽고 같은
 });
 
 // cpppj _RejectsWrongBindingAndUnknownPriestEvent의 PATCH 분기다.
+test('RawPriestWorldBindings: 사제 월드 생성은 서버 SID(15000 이상)의 Pop 송신을 기록한다(CP1536 대조)', () => {
+    const world = new PriestWorld(); const sid = world.add();
+    assert.ok(sid >= 15000, '서버 번호 영역의 사제 SID');
+    assert.ok(world.transmissions.length >= 1 && world.transmissions.every(([sent, flags]) => sent >= 15000 && Number.isInteger(flags)), '모든 송신은 서버 SID');
+    assert.ok(world.transmissions.some(([sent]) => sent === sid), '사제 자신의 송신');
+});
+
 test('RawPriestWorldBindings: 표면 사본·다른 풀·중복 연결·미복원 고유 사건 거부', () => {
     const world = new PriestWorld(); const other = new PriestWorld(); const body = world.bindings;
     assert.throws(() => new RawPriestWorldBindings({ ...world.core, surfaces: world.hash.entries(0) }, world.state, world.effects));

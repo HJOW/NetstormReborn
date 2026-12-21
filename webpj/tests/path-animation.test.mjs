@@ -170,10 +170,12 @@ test('PathAnimation: 실제 일반 Unpop/Pop 은 프레임 변경 전 해제를 
     frames[type] = new FrameCodeTable([{ side: 0x41, variant: 0x50, flags: 0 }, { side: 0x41, variant: 0x50, flags: 0 }, { side: 0x41, variant: 0x50, flags: 0 }]);
     const unpop = new SquidUnpop(pool, hash, spots);
     const pop = new SquidPop(pool, hash, spots);
-    pop.bindTransmission(() => {});
+    const transmitted = []; // 실제 PATCH Pop 송신 경계의 요청 [sid, flags]를 관찰한다. (2026-12-22 CP1543 대조: 송신 횟수 단언)
+    pop.bindTransmission((sid, flags) => { transmitted.push([sid, flags]); });
     const factory = new SquidFactory(pool, types, { unpop });
     const sid = factory.create(type);
     assert.equal(pop.pop(sid, types[type], 1, 1, X, Y), RAW_POP_RESULT.registered);
+    const firstPopTransmissions = transmitted.length;
     const order = [];
     const animation = new RawPathAnimation(pool, frames, {
         unpop: (object, flags) => {
@@ -190,11 +192,14 @@ test('PathAnimation: 실제 일반 Unpop/Pop 은 프레임 변경 전 해제를 
     });
     animation.stop(sid);
     assert.deepEqual(order, ['unpop', 'repop']);
+    assert.equal(transmitted.length - firstPopTransmissions, 0, 'pf40 재등록 Pop은 송신하지 않는다(첫 정지)');
     assert.ok(pool.slot(sid)[level] === 2 && hash.bucket(1, X, Y) === 0 && hash.bucket(2, X, Y) === sid);
     assert.ok((pool.slot(sid)[11] & 4) === 0 && bitsToFloat(get(pool.slot(sid), 14)) === Math.fround(X) && bitsToFloat(get(pool.slot(sid), 18)) === Math.fround(Y));
     // 원본은 이미 정지 프레임이어도 가상 호출 두 번을 반복한다. 중복 체인은 생기면 안 된다.
     order.length = 0;
     animation.stop(sid);
     assert.deepEqual(order, ['unpop', 'repop']);
+    assert.equal(transmitted.length - firstPopTransmissions, 0, '두 번째 정지의 재등록 Pop도 송신하지 않는다');
+    assert.equal(firstPopTransmissions, 1, '최초 Pop 송신은 1회');
     assert.ok(get(pool.slot(sid), 4, 2) === 0 && hash.bucket(2, X, Y) === sid);
 });
