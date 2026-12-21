@@ -191,7 +191,7 @@ bool UberGump::MultiplayerOptionsEvent(const InputEvent& event) {
 o::StartupStateCheckHooks UberGump::EditorStartupStateHooks() {
     if (!editor_) throw std::logic_error("State1/3 startup 장기 장치 누락");o::StartupStateCheckHooks startup;
     startup.configInt=[this](auto name) { return client_.Configuration().GetInt(name); }; //선택된 saved-state reader의 누락을 옵션 강제0으로 숨기지 않는다.
-    startup.readSavedState=[this] { return client_.LanRecovery().ReadSaved(); }; // 존재하는 실제 사용자 파일도 같은 Player/Core/복구 슬롯으로 읽는다.
+    startup.readSavedState=[this] { return client_.LanRecovery().InspectSaved(); }; // 안내 조회는 검증/시각 판정만 수행한다. 실제 StateReconnect가 선택됐을 때 기존 reader로 다시 반영한다.
     struct StartupText { // 동기 Check 호출 동안 첫Yes/No/질문과 두 서식 결과의 별도 주소를 유지한다.
         std::array<std::string,3> translated;std::size_t next{}; // 원문의 번역 세 결과를 뒤 소비까지 보관한다.
         std::string buttons,warning; // 원문의 지역256BYTE 버튼과cf550에 넘기는 실제 질문 결과다.

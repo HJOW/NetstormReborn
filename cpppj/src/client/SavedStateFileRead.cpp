@@ -48,8 +48,20 @@ struct SavedStateReaderFile {
     }
     ~SavedStateReaderFile() { o::DestructBaseFile(state,io); } // 미완성 Open/예외의 잔여 파일도 실제 한 번 반납한다.
 };
-// 디스크와 검증된 이미지가 같은 현재 전역/Player/메타데이터 출력 순서를 사용한다.
-std::int32_t ReadClientSavedStateWithHooks(Client& client,std::span<std::uint8_t> scratch,o::SavedStateReadHooks hooks) {
+// 안내 조회는 같은 원문 reader의 출력만 독립 보관하여 현재 Fort와 재접속 자료를 바꾸지 않는다.
+std::int32_t InspectSavedStateWithHooks(std::span<std::uint8_t> scratch,o::SavedStateReadHooks hooks) {
+    std::array<std::uint8_t,9*180> players{}; // 원문 고정8행과 Player0을 받아들일 조회 전용 물리다.
+    std::array<std::uint8_t,256> previous{}; // 조회 중 버려지는 이전 이름이며 실제 Client 이름은 빌리지 않는다.
+    std::uint32_t owner=0xffffffffU,subscriber{};std::array<std::uint32_t,3> tail{}; // 원문 reader의 복구 번호와 세 꼬리 출력이다.
+    hooks.pending=[](auto) {};hooks.metadata=[](auto,auto,auto) {};hooks.initializeCore=o::InitializePlayerCore; // 안내는 이름 선택/장기 메타데이터 쓰기를 예약하지 않는다.
+    o::SavedStateReadGlobals globals;
+    globals.owner=[&]()->std::uint32_t& { return owner; };globals.subscriber=[&]()->std::uint32_t& { return subscriber; };globals.previousHandle=[&] { return std::span(previous); };
+    globals.players=[&] { return std::span(players); };globals.tail={[&]()->std::uint32_t& { return tail[0]; },[&]()->std::uint32_t& { return tail[1]; },[&]()->std::uint32_t& { return tail[2]; }};
+    return o::ReadSavedState(scratch,globals,hooks);
+}
+// 실제 재접속과 안내 조회가 같은 디스크/이미지 reader 본문을 사용하되 출력 소유자를 구별한다.
+std::int32_t ReadClientSavedStateWithHooks(Client& client,std::span<std::uint8_t> scratch,o::SavedStateReadHooks hooks,SavedStateReadPurpose purpose) {
+    if (purpose==SavedStateReadPurpose::Inspect) return InspectSavedStateWithHooks(scratch,std::move(hooks));
     hooks.pending=[&client](auto name) { const std::string source(name);SetPendingFortName(client.FortGlobals()->PendingBytes(),{reinterpret_cast<const std::uint8_t*>(source.c_str()),source.size()+1},[] { std::clog<<"저장상태 pending 이름 점 진단\n"; }); };
     hooks.initializeCore=o::InitializePlayerCore;hooks.metadata=[&client](auto owner,auto subscriber,auto core) { client.CoreDataGlobals()->StoreMetadata(owner,subscriber,core); };
     auto& local=*client.LocalStateGlobals();o::SavedStateReadGlobals globals;
@@ -74,7 +86,7 @@ void ValidateSavedStateImage(std::span<const std::uint8_t> image) {
 }
 }
 // 부재 관문 전에는 scratch/Player를 읽거나 초기화하지 않으며 존재할 때만 실제 하위를 요구한다.
-std::int32_t ReadClientSavedState(Client& client) {
+std::int32_t ReadClientSavedState(Client& client,SavedStateReadPurpose purpose) {
     const auto path=platform::PathToUtf8(SavedStateFilePath(client.GameDirectory(),client.StaticStrings()->FileNames(),client.UserSavedStateFile()));std::array<std::uint8_t,o::kSavedStateReadScratchBytes> scratch;SavedStateReaderFile file;o::SavedStateReadHooks hooks;
     hooks.path=[&path] { return std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t*>(path.c_str()),path.size()+1); };
     hooks.exists=[&scratch](auto name) {
@@ -89,10 +101,10 @@ std::int32_t ReadClientSavedState(Client& client) {
     hooks.open=[&client,&file](auto name,auto,auto mode,auto create) { client.Files().Open(file.state,name,mode,create,file.io);return 1U; }; //1은 이 지역 File 대여 식별자이며 실제 FILE 포인터를DWORD로 절삭한 값이 아니다.
     hooks.read=[&file](auto token,auto bytes,auto offset) { if (token!=1 || !file.state.file) throw std::logic_error("저장상태 reader의 실제 File 대여 없음");o::ReadBaseFile(file.state,bytes,std::bit_cast<std::int32_t>(offset),file.io);return 0U; }; // 원문 부모는 반환 길이를 검사하지 않는다.
     hooks.close=[&file](auto token,auto) { if (token!=1) throw std::logic_error("저장상태 reader File 반납 식별자 오류");o::DestructBaseFile(file.state,file.io); };
-    return ReadClientSavedStateWithHooks(client,scratch,std::move(hooks));
+    return ReadClientSavedStateWithHooks(client,scratch,std::move(hooks),purpose);
 }
 // 검증된976BYTE를 고정하고 같은 Native reader의 read 요청마다 원문 순서대로 공급한다.
-std::int32_t ReadClientSavedStateImage(Client& client,std::span<const std::uint8_t> image) {
+std::int32_t ReadClientSavedStateImage(Client& client,std::span<const std::uint8_t> image,SavedStateReadPurpose purpose) {
     ValidateSavedStateImage(image);std::array<std::uint8_t,976> stable;std::copy(image.begin(),image.end(),stable.begin()); // 출력과 입력이 겹쳐도 호출 중 검증된 본문을 변경하지 않는다.
     const auto path=platform::PathToUtf8(SavedStateFilePath(client.GameDirectory(),client.StaticStrings()->FileNames(),client.UserSavedStateFile())); // 유효 입력만 Legacy와 같은 위치에서004b5470의 경로 고리를 작성한다.
     std::array<std::uint8_t,o::kSavedStateReadScratchBytes> scratch{};std::size_t position{};o::SavedStateReadHooks hooks; // 전체 입력을 공급하므로 Legacy의 미작성 stack 입력은 필요하지 않다.
@@ -104,6 +116,6 @@ std::int32_t ReadClientSavedStateImage(Client& client,std::span<const std::uint8
         std::copy_n(stable.begin()+position,target.size(),target.begin());position+=target.size();return 0U;
     }; // 같은 Native 필드 폭을 차례로 공급하며 원문 reader의 미사용 반환값을 보존한다.
     hooks.close=[](auto,auto) {}; // 지역 배열의 동기 대여에는 파일 반납 효과가 없다.
-    return ReadClientSavedStateWithHooks(client,scratch,std::move(hooks));
+    return ReadClientSavedStateWithHooks(client,scratch,std::move(hooks),purpose);
 }
 }

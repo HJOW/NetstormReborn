@@ -5,6 +5,7 @@
 #include "client/ClientPlayerRecords.h"
 #include "client/ClientTimeSource.h"
 #include "client/ClientRandomGlobals.h"
+#include "client/ClientCoreDataGlobals.h" // 안내 조회의 실제 메타데이터 장부 보존을 관측한다.
 #include "client/SavedStateFiles.h"
 #include "client/ResetAllSettings.h"
 
@@ -48,6 +49,19 @@ TEST_CASE(ClientLanRecovery_EmptyVerifiedBeforeNativeAndDiagnosticsArePure){
     CHECK(ReaderState(fixture)==state&&fixture.instance->RandomGlobals()->Game().State()==random&&ObservationImage(fixture.user.SavedStateFile())==native&&ObservationImage(client::LanRecoveryStore::MetadataPaths(fixture.user.SavedStateFile())[0])==record&&loaded==0);
 }
 
+// 안내용 broker도 같은 검증을 거치되 Legacy/일반/빈 LAN의 게임 상태를 반영하지 않는다.
+TEST_CASE(ClientLanRecovery_InspectPreservesFortUntilExplicitReconnect){
+    for(unsigned kind=0;kind<3;++kind){ // 세 저장 분류에서 안내 이후 실제 적용을 연속 검증한다.
+        ObservationFixture fixture;ReaderWrite(fixture,kind==2 ? std::optional{ReaderEmpty()}:std::nullopt);ReaderTarget(fixture);
+        if(kind==0)client::LanRecoveryStore::RemoveMetadata(fixture.user.SavedStateFile());
+        auto& broker=fixture.instance->LanRecovery();auto before=ReaderState(fixture);before.resize(before.size()-4); // I/O 파일명 고리 외 게임 출력은 모두 비교한다.
+        const auto metadata=fixture.instance->CoreDataGlobals()->Records();const std::vector<std::uint8_t> oldMetadata(metadata.begin(),metadata.end());const auto native=ObservationImage(fixture.user.SavedStateFile());
+        CHECK(broker.InspectSaved()==123456 && !broker.Rejected());auto inspected=ReaderState(fixture);inspected.resize(inspected.size()-4);
+        CHECK(inspected==before && std::equal(oldMetadata.begin(),oldMetadata.end(),metadata.begin()) && ObservationImage(fixture.user.SavedStateFile())==native);
+        CHECK(broker.ReadSaved()==123456 && fixture.instance->LocalStateGlobals()->RestoreOwner()==2 && fixture.instance->LocalStateGlobals()->RestoreSubscriber()==0x610002);
+    }
+}
+
 // 빈 MOD 사이의 ID/포트 변경과 빈 전투에서 활성 전투로의 오복구를 Native 반영 전에 막는다.
 TEST_CASE(ClientLanRecovery_EmptyCurrentBattleRejectsOtherCheckpoint){
     const auto sources=client::modding::LoadClientModSources();for(unsigned kind=0;kind<3;++kind){
@@ -78,6 +92,7 @@ TEST_CASE(ClientLanRecovery_ForcedOffAndFixedTimeRejectBeforeTrustedLoad){
 TEST_CASE(ClientLanRecovery_CorruptRecordBlocksNativeAndNoMetadataCannotRecoverCurrentBattle){
     ObservationFixture fixture;const auto cap=ReaderEmpty();ReaderWrite(fixture,cap);ReaderTarget(fixture);client::ClientLanRecovery broker(*fixture.instance);const auto before=ReaderState(fixture);const auto path=client::LanRecoveryStore::MetadataPaths(fixture.user.SavedStateFile())[0];
     {std::ofstream corrupt(path,std::ios::binary|std::ios::trunc);corrupt<<"pending-or-corrupt";}
+    CHECK(broker.InspectSaved()==0&&broker.Rejected()&&ReaderState(fixture)==before); // 조회도 실패한 검증을 Legacy 성공으로 바꾸지 않는다.
     CHECK(broker.ReadSaved()==0&&broker.Rejected()&&ReaderState(fixture)==before);client::LanRecoveryStore::RemoveMetadata(fixture.user.SavedStateFile());
     CHECK(broker.ReadSaved({},77,cap.routes)==0&&broker.Rejected()&&ReaderState(fixture)==before);CHECK(broker.ReadSaved()==123456&&!broker.Rejected()&&!broker.Prepared()); // 명시 전투 문맥 없는 옛 Native 저장은 기존 동작을 유지한다.
 }

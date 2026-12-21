@@ -123,3 +123,24 @@ TEST_CASE(ClientSavedStateImage_PreservesNativeSignedTimestampAndZeroReturnEffec
         CHECK(client::ReadClientSavedStateImage(*fixture.instance,image)==(kind ? 0:std::numeric_limits<std::int32_t>::min()));CheckImageOutputs(fixture,image,before);
     }
 }
+
+// 안내 조회는 복구 가능/불가 모두 현재 Fort 통계를 보존하고 실제 선택 뒤 반영 계약은 유지한다.
+TEST_CASE(ClientSavedStateImage_InspectionKeepsFortAndReconnectStillApplies) {
+    for(int disk=0;disk<2;++disk) for(int kind=0;kind<3;++kind) { // 이미지/Legacy 디스크와 정상/참가자 부족/종료 표식을 교차한다.
+        ObservationFixture fixture;ObservationPut(fixture.players,180+0x50,0x49U);fixture.Run(fixture.Hooks());
+        auto image=ObservationImage(fixture.user.SavedStateFile());
+        if(kind==1) ObservationPut(image,426,0);else if(kind==2) ObservationPut(image,972,1);
+        if(disk) { std::ofstream file(fixture.user.SavedStateFile(),std::ios::binary|std::ios::trunc);file.write(reinterpret_cast<const char*>(image.data()),static_cast<std::streamsize>(image.size()));CHECK(file.good()); }
+        const auto diskBefore=ObservationImage(fixture.user.SavedStateFile()); // 이미지 조회 때도 실제 디스크 내용은 바뀌지 않아야 한다.
+        PrepareImageTarget(fixture);auto& client=*fixture.instance;const auto core=client.CoreDataGlobals();
+        core->Select(client.GameplayGlobals()->player,0,1,1);const auto current=core->Current();
+        const std::array<std::uint8_t,10> fort{11,0,7,0,1,0,0,4,0,0}; // checkpoint의 다른 참가자 Core와 구별할 현재 자기 Fort다.
+        std::copy(fort.begin(),fort.end(),current.begin());const auto cached=ImageBytes(core->Cached());const auto active=core->Active();const auto before=ObserveImageOutputs(client);
+        const auto saved=disk ? client::ReadClientSavedState(client,client::SavedStateReadPurpose::Inspect):client::ReadClientSavedStateImage(client,image,client::SavedStateReadPurpose::Inspect);
+        CHECK(saved==(kind ? 0:123456));CHECK(ObserveImageOutputs(client)==before && core->Current().data()==current.data() && core->Active()==active);
+        CHECK(std::equal(fort.begin(),fort.end(),current.begin()) && ImageBytes(core->Cached())==cached);
+        const auto applied=disk ? client::ReadClientSavedState(client):client::ReadClientSavedStateImage(client,image);
+        CHECK(applied==saved);CheckImageOutputs(fixture,image,before); // 실제 재접속은 원래 전체 Player/메타데이터/복구 번호를 다시 반영한다.
+        CHECK(ObservationImage(fixture.user.SavedStateFile())==diskBefore);
+    }
+}

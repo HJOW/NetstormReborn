@@ -1,0 +1,710 @@
+{
+  "unit": 1527,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decision": "복구 안내는 독립 출력에서 같은 원문 reader의 시각/반환만 조회; StateReconnect는 기존 Apply로 다시 검증·반영",
+  "buildExit": 0,
+  "focusedTests": {
+    "recovery": {
+      "cases": 13,
+      "failedChecks": 0,
+      "exit": 0
+    },
+    "menu": {
+      "cases": 180,
+      "failedChecks": 0,
+      "exit": 0
+    }
+  },
+  "newCoverage": [
+    "이미지/Legacy 디스크 × 정상/참가자 부족/종료 표식: 조회는 현재 Fort/캐시/Player/메타데이터/복구 전역 보존, 뒤 Apply는 원래 출력 전체 반영",
+    "Legacy/Ordinary/LanEmpty broker 조회 보존 뒤 실제 반영",
+    "손상된 저장 자료는 조회에서도 기존 검증으로 거절"
+  ],
+  "runtime": {
+    "passed": true,
+    "source": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-native-fort-stats-1526\\nonzero",
+    "exeSha256": "141d52b532d9d78793437ac6bccf449d7fcb4f65237f7b2dfd2a0b581b552b89",
+    "roles": {
+      "host": {
+        "before": {
+          "path": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-fort-inspection-1527\\runtime\\host\\user\\CustomMaps\\D\\Nativehost.fort",
+          "bytes": 1336,
+          "sha256": "a9fb78e88ad211c6a9e3b764532e79acac6749c97d2c77e9001f4093248fecf3",
+          "sections": {
+            "Subscriber": {
+              "bytes": 15,
+              "sha256": "8cb83baa8d8e024523738e5d80559aee3dbde78113c14aefc07c5bd3e4bc1fcb"
+            },
+            "State": {
+              "bytes": 28,
+              "sha256": "aee7a410ff844abe3525939a1d345e43dee2278cb1f2ea79c6d8cb27ac848f22"
+            },
+            "Mission": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "CoreData": {
+              "bytes": 276,
+              "sha256": "86baf94733c789287f385b66bb43db461346fd7b61f5f52a27420a0d32c74809"
+            },
+            "Chaff": {
+              "bytes": 769,
+              "sha256": "f62b2e316d26a40a91b1a9d8f8cab9b3a9fbbece8147b2806f596d4752450401"
+            },
+            "Badges": {
+              "bytes": 1,
+              "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+            },
+            "Territory": {
+              "bytes": 120,
+              "sha256": "2f4b1446418b16c31a1d8352092aaf4a49a777795566d450d1f765b478b1cdc8"
+            },
+            "TypeNames": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "CompressedData": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Technology": {
+              "bytes": 10,
+              "sha256": "b4f1e22ae52a3c575f01076221e1ca9ce9efd1d3eae901e66b628a33f23a6aeb"
+            },
+            "Money": {
+              "bytes": 4,
+              "sha256": "35a546582587768cc12a2606f536d56b29ccef9a3d047b04071f6dcc00682644"
+            },
+            "Deck": {
+              "bytes": 1,
+              "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+            },
+            "Reserved2": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Reserved3": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Reserved4": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Terr00": {
+              "bytes": 21,
+              "sha256": "543634fa3adcc10ac3bb5d7b36c92964edd58cdbf37ca09219edfaf91f6ef407"
+            },
+            "Terr01": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr02": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr03": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr04": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr05": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr06": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr07": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr08": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr09": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr10": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr11": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr12": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr13": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr14": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr15": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr16": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr17": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr18": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr19": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            }
+          },
+          "corePrefix": "0b000700010000040000",
+          "state": "2a642f63000000006f672e655a390e00000000797065010000007200"
+        },
+        "after": {
+          "path": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-fort-inspection-1527\\runtime\\host\\user\\CustomMaps\\D\\Nativehost.fort",
+          "bytes": 1336,
+          "sha256": "ec6ad5393788cfadd638f8f5b2737851d5c077c814f84865ef2223f317527439",
+          "sections": {
+            "Subscriber": {
+              "bytes": 15,
+              "sha256": "8cb83baa8d8e024523738e5d80559aee3dbde78113c14aefc07c5bd3e4bc1fcb"
+            },
+            "State": {
+              "bytes": 28,
+              "sha256": "aee7a410ff844abe3525939a1d345e43dee2278cb1f2ea79c6d8cb27ac848f22"
+            },
+            "Mission": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "CoreData": {
+              "bytes": 276,
+              "sha256": "48a1d80a7cb30e9c1d911611754907ef73ef7c394b858ef4557157d522c69890"
+            },
+            "Chaff": {
+              "bytes": 769,
+              "sha256": "f62b2e316d26a40a91b1a9d8f8cab9b3a9fbbece8147b2806f596d4752450401"
+            },
+            "Badges": {
+              "bytes": 1,
+              "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+            },
+            "Territory": {
+              "bytes": 120,
+              "sha256": "2f4b1446418b16c31a1d8352092aaf4a49a777795566d450d1f765b478b1cdc8"
+            },
+            "TypeNames": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "CompressedData": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Technology": {
+              "bytes": 10,
+              "sha256": "b4f1e22ae52a3c575f01076221e1ca9ce9efd1d3eae901e66b628a33f23a6aeb"
+            },
+            "Money": {
+              "bytes": 4,
+              "sha256": "85d30f76c35c78a6e83d53e8d67cd3069d3a5fb0f8fc981a40fc20a89081e2f8"
+            },
+            "Deck": {
+              "bytes": 1,
+              "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+            },
+            "Reserved2": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Reserved3": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Reserved4": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Terr00": {
+              "bytes": 21,
+              "sha256": "4f90a4c17912dd83214c6d0782f27737c21c529a98ec1575f677fc66303f83c3"
+            },
+            "Terr01": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr02": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr03": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr04": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr05": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr06": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr07": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr08": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr09": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr10": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr11": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr12": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr13": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr14": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr15": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr16": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr17": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr18": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr19": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            }
+          },
+          "corePrefix": "0b000700010000040000",
+          "state": "2a642f63000000006f672e655a390e00000000797065010000007200"
+        },
+        "loaded": {
+          "exit": 0,
+          "menuReady": true,
+          "clickSeconds": [
+            1.119
+          ],
+          "seconds": 3.955,
+          "frame": {
+            "frame": 160,
+            "tag": "end"
+          },
+          "core": [
+            [
+              "0b000700010000040000",
+              "00000000000000000000"
+            ]
+          ],
+          "page": [
+            [
+              "mission"
+            ]
+          ]
+        },
+        "checkpointSame": true,
+        "checkpointFiles": {
+          "!state.dat": "eecf31c694029c4edbb2d5a3e51aebee276d2276c9ff058c6e5e19b2f641b9b4",
+          "!state.dat.lan": "0b1d3dfac03ad1e5de08cba19bb508dac8d5338cf5ffe740fdc0c1f22228e57c"
+        },
+        "passed": true
+      },
+      "bot": {
+        "before": {
+          "path": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-fort-inspection-1527\\runtime\\bot\\user\\CustomMaps\\D\\Nativebot.fort",
+          "bytes": 1338,
+          "sha256": "c0a820d703bed00f249547cd788862457329ffd245a0ff6a38533e82550df08a",
+          "sections": {
+            "Subscriber": {
+              "bytes": 17,
+              "sha256": "bba1e1ef15c8bb7b9ec9ded16906b0d4827be71978d781c169525e0e4ba4833f"
+            },
+            "State": {
+              "bytes": 28,
+              "sha256": "816eaf7065a2b47b31d71dfea98b1e7a6576fe80b09032288a6870d353f55513"
+            },
+            "Mission": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "CoreData": {
+              "bytes": 276,
+              "sha256": "f66477d73400cbaa7aea915ad9d21d41b1c4a29950f3cb380726884080d909d9"
+            },
+            "Chaff": {
+              "bytes": 769,
+              "sha256": "f62b2e316d26a40a91b1a9d8f8cab9b3a9fbbece8147b2806f596d4752450401"
+            },
+            "Badges": {
+              "bytes": 1,
+              "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+            },
+            "Territory": {
+              "bytes": 120,
+              "sha256": "e8a4ab3c6a7432b942284ce09149f83a491eaccf69d96f56ddd7e2adbf46681a"
+            },
+            "TypeNames": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "CompressedData": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Technology": {
+              "bytes": 10,
+              "sha256": "58d11c29bdb689c905700bf5c6347574e831d14939b02c7cc49ecb2e36da7049"
+            },
+            "Money": {
+              "bytes": 4,
+              "sha256": "307e1b64c59e9a3aed3e27461f85dd5a3d073c7057ebb1f9a3a7d97d23027cc8"
+            },
+            "Deck": {
+              "bytes": 1,
+              "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+            },
+            "Reserved2": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Reserved3": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Reserved4": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Terr00": {
+              "bytes": 21,
+              "sha256": "6a66fb40ab980ff075a7dc8f9152231aafc89211cff35060903fecbdd3a1e76e"
+            },
+            "Terr01": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr02": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr03": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr04": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr05": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr06": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr07": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr08": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr09": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr10": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr11": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr12": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr13": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr14": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr15": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr16": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr17": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr18": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr19": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            }
+          },
+          "corePrefix": "0d000500020000000200",
+          "state": "28642f7400000000000073630000000000006c697368000000002e74"
+        },
+        "after": {
+          "path": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-fort-inspection-1527\\runtime\\bot\\user\\CustomMaps\\D\\Nativebot.fort",
+          "bytes": 1338,
+          "sha256": "f6b2c6eff8d7212b301a83b57f75c9bb9e093047db80a972c53d478fa9ceb56e",
+          "sections": {
+            "Subscriber": {
+              "bytes": 17,
+              "sha256": "bba1e1ef15c8bb7b9ec9ded16906b0d4827be71978d781c169525e0e4ba4833f"
+            },
+            "State": {
+              "bytes": 28,
+              "sha256": "816eaf7065a2b47b31d71dfea98b1e7a6576fe80b09032288a6870d353f55513"
+            },
+            "Mission": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "CoreData": {
+              "bytes": 276,
+              "sha256": "2f679dd3a5a181f0fe5afddecd415803d20b5ee75a9901772d0f201fe1bff50e"
+            },
+            "Chaff": {
+              "bytes": 769,
+              "sha256": "f62b2e316d26a40a91b1a9d8f8cab9b3a9fbbece8147b2806f596d4752450401"
+            },
+            "Badges": {
+              "bytes": 1,
+              "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+            },
+            "Territory": {
+              "bytes": 120,
+              "sha256": "e8a4ab3c6a7432b942284ce09149f83a491eaccf69d96f56ddd7e2adbf46681a"
+            },
+            "TypeNames": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "CompressedData": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Technology": {
+              "bytes": 10,
+              "sha256": "58d11c29bdb689c905700bf5c6347574e831d14939b02c7cc49ecb2e36da7049"
+            },
+            "Money": {
+              "bytes": 4,
+              "sha256": "7f65349c2d4ab456364b1079e2ece6029ef24f09e0bc5fc8e545b29905040143"
+            },
+            "Deck": {
+              "bytes": 1,
+              "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+            },
+            "Reserved2": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Reserved3": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Reserved4": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "Terr00": {
+              "bytes": 21,
+              "sha256": "4cb37bdb6b4345f6ca4d025e07ad1204fef3b46ef039d2c20219aa84e71a4342"
+            },
+            "Terr01": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr02": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr03": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr04": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr05": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr06": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr07": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr08": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr09": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr10": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr11": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr12": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr13": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr14": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr15": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr16": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr17": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr18": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            },
+            "Terr19": {
+              "bytes": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+            }
+          },
+          "corePrefix": "0d000500020000000200",
+          "state": "28642f7400000000000073630000000000006c697368000000002e74"
+        },
+        "loaded": {
+          "exit": 0,
+          "menuReady": true,
+          "clickSeconds": [
+            1.111
+          ],
+          "seconds": 3.938,
+          "frame": {
+            "frame": 160,
+            "tag": "end"
+          },
+          "core": [
+            [
+              "0d000500020000000200",
+              "00000000000000000000"
+            ]
+          ],
+          "page": [
+            [
+              "mission"
+            ]
+          ]
+        },
+        "checkpointSame": true,
+        "checkpointFiles": {
+          "!state.dat": "b68134c8ddfafc63d502ad077df5cd6106b2fb33336a747a0a5e22c19f692a16",
+          "!state.dat.lan": "95d0011a26589877a4cbe97d4c19e7f2fdf8d3fe6a0a48b6d8cd4c2440615b8b"
+        },
+        "passed": true
+      }
+    },
+    "protectedUnchanged": true,
+    "sourceUnchanged": true
+  },
+  "productHashes": {
+    "Netstorm.exe": "141d52b532d9d78793437ac6bccf449d7fcb4f65237f7b2dfd2a0b581b552b89",
+    "R.exe": "8a4f8c4957bac1c50f4cdfb9b52c70c6dd9adff3ee3d07b4265a3ac7f9992dbc"
+  },
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "previousLocalEvidenceUnchanged": true,
+  "nb30Complete": false,
+  "remaining": "CP-MPBUG-4c: 1526 정상 시작 대조의 상대 타이머 완료/체크포인트 미관측. 실제 양쪽 시작·저장·재읽기 후 CPP 선행 마감.",
+  "fullRegression": "1514 전수의77실패사례/237실패체크는 재집계하지 않음",
+  "formatChanges": false,
+  "evidence": {
+    "localPath": "extracted/evidence/cpppj/cpp-fort-inspection-1527-20261221-evidence.zip",
+    "files": 21,
+    "bytes": 2998842,
+    "sha256": "21bf11119d8f3c9bca09a6c5cc3fc39390b4ace5f209bac08161f0bde7a335f5",
+    "committed": false
+  }
+}

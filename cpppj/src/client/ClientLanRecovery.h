@@ -3,6 +3,7 @@
 #include "client/LanRecoveryStore.h"
 #include "client/ClientModManager.h"
 #include "client/ModLanBattle.h"
+#include "client/SavedStateFileRead.h" // 복구 안내와 실제 Native 반영의 목적을 같은 reader 경계에 전달한다.
 
 namespace netstorm::client { // 현재 설치 목록을 복구 구성으로 대체하지 않는 호스트 경계다.
 class Client; // 실제 Native 물리/사용자 경로/강제 비활성 정책의 소유자다.
@@ -12,7 +13,8 @@ public:
     using Loader=std::function<modding::ClientModSources()>; // EXE 옆 신뢰 자료만 공급하며 검사에서는 호출 여부를 관측한다.
     explicit ClientLanRecovery(Client& client,Loader loader=modding::LoadClientModSources); // 사용자 경로 없는/CD 실행은 원래 reader를 유지한다.
     std::shared_ptr<LanRecoverySession> NewSession(); // 일반 writer lease를 만들며 실제 전투가 준비 전에 고정 공급자를 추가한다.
-    std::int32_t ReadSaved(const std::shared_ptr<modding::ModLanBattle>& expected={},std::uint32_t expectedBattleId=0,std::shared_ptr<const LanBattleRoutes> expectedRoutes={}); // 빈 MOD도 현재 전투 ID/광고 경로를 대조한 뒤에만 Native 사본을 반영한다.
+    std::int32_t ReadSaved(const std::shared_ptr<modding::ModLanBattle>& expected={},std::uint32_t expectedBattleId=0,std::shared_ptr<const LanBattleRoutes> expectedRoutes={},SavedStateReadPurpose purpose=SavedStateReadPurpose::Apply); // 빈 MOD도 현재 전투 ID/광고 경로를 대조한 뒤 같은 reader에 반영/조회 목적을 전달한다.
+    std::int32_t InspectSaved(); // 안내용 검증/저장시각 조회이며 Player/Core/이름/복구 번호는 실제 Client에 반영하지 않는다.
     const std::optional<LanRecoveryCapsule>& Prepared()const; // 같은 ReadSaved의 검증 값이며 caller가 요청에 복사한 뒤 ClearPrepared한다.
     bool Rejected()const; // 원본의 단순 reader0과 별개인 명시 차단 상태다.
     bool Absent()const; // 기존 ID 복구가 없는 Native 입력을 재사용하지 않게 한다.

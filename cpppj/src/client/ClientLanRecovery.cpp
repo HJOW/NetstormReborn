@@ -12,10 +12,10 @@ ClientLanRecovery::ClientLanRecovery(Client& client,Loader loader):client_(clien
 } // 생성만으로 파일/검증기/JS를 실행하지 않는다.
 std::shared_ptr<LanRecoverySession> ClientLanRecovery::NewSession(){if(disposed_)throw std::logic_error("Disposed Client LAN recovery");return store_?store_->NewSession():nullptr;} // 빈 결과는 기존 Native 파일 factory를 선택한다.
 // 단일 읽기의 검증 사본만 caller에 공개한다.
-std::int32_t ClientLanRecovery::ReadSaved(const std::shared_ptr<modding::ModLanBattle>& expected,std::uint32_t expectedBattleId,std::shared_ptr<const LanBattleRoutes> expectedRoutes){
+std::int32_t ClientLanRecovery::ReadSaved(const std::shared_ptr<modding::ModLanBattle>& expected,std::uint32_t expectedBattleId,std::shared_ptr<const LanBattleRoutes> expectedRoutes,SavedStateReadPurpose purpose){
     prepared_.reset();rejected_=reported_=false;failure_.clear();kind_=LanRecoveryReadKind::Absent;if(disposed_){Reject("recoveryDisposed");return 0;}
     try{
-        if(!store_){kind_=LanRecoveryReadKind::Legacy;return ReadClientSavedState(client_);}const auto record=store_->Read();kind_=record.kind;
+        if(!store_){kind_=LanRecoveryReadKind::Legacy;return ReadClientSavedState(client_,purpose);}const auto record=store_->Read();kind_=record.kind;
         if(kind_==LanRecoveryReadKind::Blocked){Reject(record.error);return 0;}
         const bool lan=kind_==LanRecoveryReadKind::LanEmpty||kind_==LanRecoveryReadKind::LanMods;
         if((expected||expectedBattleId)&&!lan){Reject("missingLanCheckpoint");return 0;}
@@ -30,10 +30,11 @@ std::int32_t ClientLanRecovery::ReadSaved(const std::shared_ptr<modding::ModLanB
             if(expected){if(expected->BattleId()!=restored.battleId||expected->Frozen()->config.sha256!=restored.frozen->config.sha256||!expected->Seed()||*expected->Seed()!=restored.seed)throw std::runtime_error("Current MOD battle/checkpoint mismatch");restored.faultedIds.insert(expected->Faulted().begin(),expected->Faulted().end());} // 같은 프로세스의 새 로컬 오류는 이전 checkpoint로 해제하지 않는다.
             prepared_=std::move(restored);
         }
-        if(kind_==LanRecoveryReadKind::Absent)return 0;if(kind_==LanRecoveryReadKind::Legacy)return ReadClientSavedState(client_);return ReadClientSavedStateImage(client_,record.nativeImage);
+        if(kind_==LanRecoveryReadKind::Absent)return 0;if(kind_==LanRecoveryReadKind::Legacy)return ReadClientSavedState(client_,purpose);return ReadClientSavedStateImage(client_,record.nativeImage,purpose);
     }catch(const std::exception& error){Reject(error.what());return 0;}
     catch(...){Reject("Unknown recovery read failure");return 0;}
 }
+std::int32_t ClientLanRecovery::InspectSaved(){return ReadSaved({},0,{},SavedStateReadPurpose::Inspect);} // 실제 재접속은 기존 ReadSaved 기본 Apply로 다시 검증·반영한다.
 const std::optional<LanRecoveryCapsule>& ClientLanRecovery::Prepared()const{return prepared_;} // 검증 값의 수명은 다음 읽기/반납까지다.
 bool ClientLanRecovery::Rejected()const{return rejected_;} // Native 반환값으로 차단을 추정하지 않는다.
 bool ClientLanRecovery::Absent()const{return kind_==LanRecoveryReadKind::Absent;} // 파일 부재와 원래 저장 벽시각0을 구별한다.
