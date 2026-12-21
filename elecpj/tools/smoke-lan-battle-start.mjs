@@ -27,6 +27,7 @@ const traceProduction=process.env.NETSTORM_LAN_TRACE_PRODUCTION==='1'; // 요청
 const testProductionPlacement=process.env.NETSTORM_LAN_TEST_PRODUCTION_PLACEMENT==='1'; // 생산 패널의 실제 항목을 지형에 배치한다.
 const testProductionPeer=process.env.NETSTORM_LAN_TEST_PRODUCTION_PEER==='1'; // 양쪽 참가자가 각각 건설·생산·배치를 수행한다.
 const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실제 렌더러의 제한된 로컬 이름 IPC를 읽는다.
+const testTyping=process.env.NETSTORM_LAN_TEST_TYPING==='1'; // NB12: 두 참가자가 글자를 입력하는 동안 Battlemaster가 시작돼도 게임에서 나가지 않는지 검사한다. (2026-12-22 EL-10-02)
 const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
 const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
 const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'; // 같은 저장 프로필의 시작 질문과 실제 원격 재입장을 관찰한다.
@@ -320,10 +321,12 @@ try{
     await connect(host);await click(host.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(host.page)).participants.length));await observe(host,'host-lobby');
     await connect(peer);await click(peer.page,'Join Local Battle');await until(async()=>(await lobbyState(host.page)).participants.length===2&&(await lobbyState(peer.page)).participants.length===2);await observe(host,'two-player-host');await observe(peer,'two-player-peer');
     await click(host.page,'Start Battle');
+    const typing=testTyping?Promise.all([host,peer].map(async(app)=>{for(let round=0;round<12;round++)await app.page.keyboard.type('abcdefghijklmnopqrstuvwxyz',{delay:12});})):null; // 시작 순간 두 창이 계속 글자를 입력한다(채팅 입력줄은 시작 전 없으므로 시작 구간의 키 입력으로 재현).
     const deadline=performance.now()+90000;let states=[]; // 실제 제품 프레임/소켓이 진행하는 동안 양쪽 현재 상태를 읽는다.
     while(performance.now()<deadline){states=await Promise.all([battleState(host.page),battleState(peer.page)]);if(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0))break;await new Promise(resolve=>setTimeout(resolve,50));}
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0),'두 World 준비 실패: '+JSON.stringify(states));
     assert.ok(states.every(state=>['MinimapNode','ProductionPanelNode','HudChatNode'].every(name=>state.gumps.includes(name))),'두 실제 전투 HUD 누락');
+    if(testTyping){await typing;report.typingAfter=await Promise.all([host,peer].map(app=>app.page.evaluate(()=>({alive:Boolean(window.netstorm._campaignWorld),phase:window.netstorm._clientLocal.state().phase[0],visible:Boolean(window.netstorm._campaignProduction?.ui?.chat()?.inputVisible())}))));assert.ok(report.typingAfter.every(row=>row.alive&&row.phase===14),'입력 중 시작에서 게임을 나감: '+JSON.stringify(report.typingAfter));}
     assert.notEqual(states[0].owner,states[1].owner);await observeBattle(host,'battle-ready-host');await observeBattle(peer,'battle-ready-peer');
     if(testGameTime){report.gameTime=[];for(const app of [host,peer]){await app.page.bringToFront();await app.page.keyboard.press('t');await app.page.waitForFunction(()=>window.netstorm._clientGameplay.showGameTime().value!==0);const before=await gameTimeState(app);assert.ok(Number.isInteger(before.seconds)&&before.seconds>=0&&before.seconds<60,'실제 초기 CRT 경과 초');report.gameTime.push({app:app.name,before});}} // 각 실제 창의 T 입력만 사용한다.
     // 시각 동기화가 시작된 뒤에도 실제 프레임을 잠시 진행하고 두 World의 준비를 다시 확인한다.
