@@ -50,7 +50,8 @@ export async function launchPackagedTest(directory, user) {
             child.stderr.on('data', bytes => { stderr = (stderr + bytes).slice(-32768); const found = /DevTools listening on (ws:\/\/[^\s]+)/u.exec(stderr); if (found) { clearTimeout(timer); resolve(found[1]); } });
             exited.then(result => { clearTimeout(timer); reject(new Error('배포 게임 조기 종료: ' + JSON.stringify(result))); });
         });
-        await waitForRenderer(endpoint, child); browser = await chromium.connectOverCDP(endpoint);
+        // CDP 기본 다운로드 허용은 Electron의 실제 Captures 저장 대신 검사 임시 경로로 파일을 가져간다. 앱 정책을 그대로 빌린다.
+        await waitForRenderer(endpoint, child); browser = await chromium.connectOverCDP(endpoint, { noDefaults: true });
         const page = browser.contexts()[0].pages()[0];
         return {
             // 개발 실행과 같은 창 조회 인터페이스다.

@@ -6,7 +6,7 @@
 cpp	class	elec	base	status	note
 cpppj/src/client/CampaignTestPlay.cpp	host		382ec33fe	skip	[exclude-host]; WB04-E1510: skip: C++ 전용 검사 CLI/관전기. 실제 아군 AI 검사는 기존 webpj 검사 helper로 수행한다.
 cpppj/src/client/CampaignTestSpectator.cpp	host		382ec33fe	skip	[exclude-host]; WB04-E1510: skip: C++ 전용 검사 CLI/관전기. 실제 아군 AI 검사는 기존 webpj 검사 helper로 수행한다.
-cpppj/src/client/CaptureInput.cpp	host	src/platform/screen-capture.js;src/platform/editor-runtime.js	b61b20070e5f1a8eed349225da727a0b22541ed6	adapt	[exclude-host]; WB04-E1510: adapt E2803 Capture 명령의 종료/시작/BeginCapture 순서를 결선하고 연속 8비트 BMP 저장은 화면·게임 소리 WebM 녹화로 대체했다. E2826 사용자 D-EL-8: 현행 WebM 유지 확정(2026-12-21), 승인된 원본 대비 차이. 실제 Capture 명령/파일 관측은 EL-9-72로 별도 추적.
+cpppj/src/client/CaptureInput.cpp	host	src/platform/screen-capture.js;src/platform/editor-runtime.js;src/platform/capture-failure-dialog.js	b61b20070e5f1a8eed349225da727a0b22541ed6	adapt	[exclude-host]; WB04-E1510: adapt E2803 Capture 명령의 종료/시작/BeginCapture 순서를 결선하고 연속 8비트 BMP 저장은 화면·게임 소리 WebM 녹화로 대체했다. E2826 사용자 D-EL-8: 현행 WebM 유지 확정(2026-12-21), 승인된 원본 대비 차이. 실제 Capture 명령/파일 관측은 EL-9-72로 별도 추적. / WB04-E2855: 캠페인 Warning 억제는 보존하고 녹화 실패는 별도6언어 Tell/상세 로그로 표시. 실제 파일/반복/종료 검증은 단위 문서로 추적.
 cpppj/src/client/CdDirectory.cpp	host		86b37fff4	skip	[exclude-host]; WB04-E1510: skip: CD 드라이브 확인/10.72 전용 경계. 느슨한 출하 자료를 사용하며 CD 검증을 요구하지 않는다.
 cpppj/src/client/CdPresence.cpp	host		614e0f3d5	skip	[exclude-host]; WB04-E1510: skip: CD 드라이브 확인/10.72 전용 경계. 느슨한 출하 자료를 사용하며 CD 검증을 요구하지 않는다.
 cpppj/src/client/ClientAllocationFailure.cpp	host	main/main.js;main/crash-logging.js	9c30e20443bed6b5a92d36426ea8fef91afd0d46	adapt	[exclude-host]; WB04-E1510: adapt E2804 판정: C++ new handler의 메시지·정리·종료는 renderer 종료/main 예외의 사용자 logs 기록과 앱 종료(EL-4)로 대신한다. 할당 실패 시점의 객체 정리는 하지 않는다.
