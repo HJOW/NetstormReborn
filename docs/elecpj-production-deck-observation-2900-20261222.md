@@ -84,3 +84,9 @@ E2905의 슬롯 바이트를 필드로 풀었다. JS 슬롯 15는 **kind 153(무
 E2907의 CPP 추적에서 동기화의 기술 부모는 **SID 5**였다. 그러나 CPP begin 덤프에서 SID 5는 `player`(kind 1, 자식 0)이고 TYPE 77 기술 객체는 **SID 14**다(슬롯 14, 자식 0). 따라서 checkpoint 뒤 동기화가 돈 시점의 World와 begin 시점의 World는 SID 배치가 다른 **서로 다른 객체 풀**이다(설치용 World의 SID 5가 기술 부모였고 전투 World에서는 SID 14로 다시 만들어진다). 설치용 World의 내용물이 전투 World에 이어지지 않아 CPP begin에는 TYPE 153 내용물이 없다.
 
 JS는 같은 checkpoint 뒤 동기화를 **전투 World 자체**에서 실행한다(JS 슬롯 14=TYPE 77 객체의 자식 15가 TYPE 153). 즉 차이는 `getTeleportTechFree` 자체가 아니라 **Fort 설치(`installNetstormMultiplayerFortState`→`applyExistingEditorAfterCheckpoint`)가 실행되는 World가 JS는 전투 World, CPP는 별도의 설치용 World**라는 구조이며, free 항목 외에도 설치 중 만들어진 다른 내용물이 있다면 같은 방식으로 새어 나갈 수 있다(free=0 수집에서는 설치 뒤 동기화가 만들 내용물이 없어 드러나지 않았다). 다음 단위: JS Fort 설치의 World 소유(`NetstormEditorState.#installPreparedFort`)를 CPP `InstallExistingEditorFort`의 NoWorld/설치 Session 분리와 대조하고, 설치 World의 내용물이 전투 World로 옮겨지지 않게 하는 Electron 구조 변경 범위(웹 불변)를 정한다.
+
+### 정정: 기술 부모 SID는 JS도 5(E2909)
+
+E2908의 "설치 World와 전투 World가 다른 풀"이라는 추정은 **근거가 부족하다.** 같은 free=1 재생에서 JS `RawProductionSync`의 기술 부모를 직접 찍은 결과 checkpoint 뒤 동기화의 부모는 JS도 **SID 5**이고(세 Client 모두, 이후 Idle 동기화도 5) CPP 추적과 같다. 따라서 풀 배치가 설치 중과 begin에서 달라 CPP에서만 내용물이 사라진다고 단정할 수 없다.
+
+확정된 사실만 정리한다: (1) CPP와 JS는 같은 순서로 TYPE 153 내용물을 SID 5 아래에 만든다. (2) begin 덤프에서 CPP에는 없고 JS에는 슬롯 15로 남는다. (3) CPP에서 `RawProductionSync`의 파괴 경로는 쓰이지 않았다. 따라서 CPP에서 이 내용물이 사라지는 지점은 동기화 밖의 다른 파괴 경로(예: 로그인 `Fort` 수신 뒤 `LoadFortDeck`의 정리, 전투 World 구성)이며 아직 못 찾았다. 다음 단위: CPP에서 `Form`/내용물 객체 파괴(`SidPool` 해제·`Destroy` 계열)에 호출 스택 기록을 더해 TYPE 153 내용물이 지워지는 호출을 찾는다.
