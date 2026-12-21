@@ -457,9 +457,10 @@ struct RawMenuControls::Impl {
     }
     // 현재BattleInfo노드/CS와실제다섯메뉴·같은67h/가상Push·Attach를원문부모에연결한다.
     std::uint32_t NsBattleHandle(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second) {
+        bool reattached{}; // 실제 재부착 명령은 바뀐 형제 링크로 같은 패널을 재방문하기 전에 이 UI 경계에서 소비한다.
         NativeBattleInfoInputHooks h;h.metamap=[this] { return NsRead(0x594fc8); };h.battle=[this](auto index) { if (!nsContext->challenge) throw std::logic_error("BattleInfo 입력의 실제CS 미연결");return nsContext->challenge->Battle(index); };h.command=[this](auto address) { return NsRead(address); };h.serial=[this](auto child) { auto* node=common.node(child);if (!node) throw std::out_of_range("BattleInfo 입력의 실제 제목 노드 없음");return node->serial; };
-        h.guySound=[this] { if (!hooks.sound) throw std::logic_error("BattleInfo 실제guy.wav 장치 미연결");hooks.sound("guy.wav"); };h.data=nsContext->sendData;h.push=[this](auto target) { common.tree.Push(target); };h.attach=common.attach;
-        h.sortMenu=[this](auto& node) { BuildBattleSortMenu(node,NsBattleMenuHooks()); };h.optionsMenu=[this](auto& node,auto options) { BuildBattleOptionsMenu(node,options,NsBattleMenuHooks()); };h.optionMenu=[this](auto&,auto options,auto index) { BuildBattleOptionMenu(options,index,NsBattleMenuHooks()); };h.excludeMenu=[this](auto&,auto) { BuildBattleExcludeMenu(NsBattleMenuHooks()); };h.removeMenu=[this](auto type) { BuildBattleRemoveMenu(type,NsBattleMenuHooks()); };return HandleNativeBattleInfo(token,*nsBattles.at(token),event,first,second,h);
+        h.guySound=[this] { if (!hooks.sound) throw std::logic_error("BattleInfo 실제guy.wav 장치 미연결");hooks.sound("guy.wav"); };h.data=nsContext->sendData;h.push=[this](auto target) { common.tree.Push(target); };h.attach=[this,&reattached](auto target,auto x,auto y,auto parent,auto mode) { common.attach(target,x,y,parent,mode);reattached=true; }; // 정상 부착이 끝난 경우만 같은 UI 사건의 소비를 표시한다.
+        h.sortMenu=[this](auto& node) { BuildBattleSortMenu(node,NsBattleMenuHooks()); };h.optionsMenu=[this](auto& node,auto options) { BuildBattleOptionsMenu(node,options,NsBattleMenuHooks()); };h.optionMenu=[this](auto&,auto options,auto index) { BuildBattleOptionMenu(options,index,NsBattleMenuHooks()); };h.excludeMenu=[this](auto&,auto) { BuildBattleExcludeMenu(NsBattleMenuHooks()); };h.removeMenu=[this](auto type) { BuildBattleRemoveMenu(type,NsBattleMenuHooks()); };const auto result=HandleNativeBattleInfo(token,*nsBattles.at(token),event,first,second,h);return result ? result:reattached ? 1U:0U; // 독립 원문 반환은 보존하고 실제 C++ 트리의 재부착 사건만 여기서 종료한다.
     }
     // 세NSInfo파생입력은같은실제저장소와각전체원문반환/관문을사용한다.
     std::uint32_t NsHandle(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second) {
@@ -1297,6 +1298,28 @@ std::string RawMenuControls::Report() const {
             }
             label=MenuReportText(label);out<<"raw_nsinfo_caption\t"<<token<<'\t'<<buffer.lineCount<<'\t'<<label<<'\n';
         }
+    }
+    for (const auto& [token,node]:s.nsPlayers) { // 실제 메타 준비/시작 버튼의 좌표와 현재 CS 플래그를 관측하며 입력이나 상태를 바꾸지 않는다.
+        const bool hasParticipant=s.nsContext && s.nsContext->challenge && s.nsContext->challenge->Current() && node->player>0 && node->player<o::kChallengeParticipantCount;
+        std::uint32_t participantFlags{}; // CS가 있을 때만 실제 참가자 +64의 DWORD를 읽는다.
+        if (hasParticipant) { const auto record=s.nsContext->challenge->Participant(node->player);for (std::size_t byte=0;byte<4;++byte) participantFlags|=std::uint32_t(record[0x64+byte])<<(byte*8); } // 비정렬 네 BYTE만 조립한다.
+        const auto* ready=Find(s.nsButtons,node->button);
+        const auto emitControl=[&](std::uint32_t control,std::string_view kind) { // 같은 현재 트리의 부착/표시/활성 비트와 절대 경계를 함께 기록한다.
+            const auto* button=control ? s.common.node(control):nullptr;if (!button) return;
+            bool visible=button->parent!=0;
+            for (auto current=control;visible && current;current=s.common.node(current)->parent) { const auto flags=s.common.node(current)->flags;if (!(flags&1U) || (flags&0x10000U)) visible=false; } // 숨긴 조상을 포함해 실제 표시 가능 여부를 판정한다.
+            const auto bounds=s.common.collection.Bounds(control);
+            out<<"raw_nsinfo_control\t"<<token<<'\t'<<node->player<<'\t'<<hasParticipant<<'\t'<<participantFlags<<'\t'<<kind<<'\t'<<control<<'\t'<<button->serial<<'\t'<<bounds.left<<'\t'<<bounds.top<<'\t'<<bounds.right<<'\t'<<bounds.bottom<<'\t'<<visible<<'\t'<<button->flags<<'\t'<<(ready ? ready->value:0U)<<'\n';
+        };
+        emitControl(node->button,"ready");emitControl(node->start,"start");
+    }
+    for (const auto& [token,node]:s.nsBattles) { // 같은 실제 메타 옵션의 송수신과 패널 재부착을 읽기만 한다.
+        out<<"raw_nsinfo_battle\t"<<token<<'\t'<<node->battle<<'\t'<<node->changed<<'\t'<<node->mode<<'\t'<<node->parent<<'\t'<<node->flags<<'\t';
+        if (node->battle && s.nsContext && s.nsContext->challenge && s.nsContext->challenge->Current()) {
+            const auto options=s.nsContext->challenge->Battle(node->battle).subspan(0x59,0x57);constexpr char digits[]="0123456789abcdef"; // 실제 원문 옵션87BYTE만 안정적인16진수로 보고한다.
+            for (const auto byte:options) out<<digits[byte>>4]<<digits[byte&15]; // 참가자별 슬롯/제외 목록을 포함한 같은 CS 바이트다.
+        }
+        out<<'\n';
     }
     if (s.htmlContext) { // 실제 모달/부모 입력을 원본과 대조할 때도 같은 공통 저장소만 읽는다.
         out<<"raw_html_globals\t"<<s.htmlContext->globals->window.instances<<'\t'<<s.htmlContext->globals->window.lastCloseTime<<'\n';

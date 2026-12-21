@@ -1,0 +1,129 @@
+{
+  "unit": 1518,
+  "host": "HJOW-Athlon",
+  "buildExit": 0,
+  "focusedTests": {
+    "cases": 45,
+    "failedChecks": 0,
+    "exit": 0,
+    "coreCaseCombinations": 6
+  },
+  "runs": {
+    "before-without-input": {
+      "passed": false,
+      "route": "실제 로컬 R 메타/원문 검색·준비 버튼·Start Battle",
+      "inputExpected": false,
+      "host": {
+        "error": "RuntimeError('메뉴 진입/종료 실패: exit=1, ready=True, clicks=[1.102]')"
+      },
+      "bot": {
+        "error": "RuntimeError('메뉴 진입/종료 실패: exit=1, ready=True, clicks=[1.119]')"
+      },
+      "preparedInput": false,
+      "battleReady": {
+        "host": false,
+        "bot": false
+      },
+      "protectedUnchanged": true
+    },
+    "after-without-input": {
+      "passed": true,
+      "route": "실제 로컬 R 메타/원문 검색·준비 버튼·Start Battle",
+      "inputExpected": false,
+      "host": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.122
+        ],
+        "seconds": 22.721
+      },
+      "bot": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.106
+        ],
+        "seconds": 22.754
+      },
+      "preparedInput": false,
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "inputCleared": true,
+      "protectedUnchanged": true
+    },
+    "after-with-input": {
+      "passed": false,
+      "route": "실제 로컬 R 메타/원문 검색·준비 버튼·Start Battle",
+      "inputExpected": true,
+      "host": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.111
+        ],
+        "seconds": 22.816
+      },
+      "bot": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.119
+        ],
+        "seconds": 22.885
+      },
+      "preparedInput": true,
+      "battleReady": {
+        "host": true,
+        "bot": false
+      },
+      "inputCleared": true,
+      "protectedUnchanged": true
+    },
+    "after-with-input-held": {
+      "passed": true,
+      "route": "실제 로컬 R 메타/원문 검색·준비 버튼·Start Battle",
+      "inputExpected": true,
+      "host": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.106
+        ],
+        "seconds": 25.545
+      },
+      "bot": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.118
+        ],
+        "seconds": 25.581
+      },
+      "preparedInput": true,
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "inputCleared": true,
+      "protectedUnchanged": true
+    }
+  },
+  "nb12": "수정 후 실제 입력 중 시작에서 현행 미재현; 전투14·입력 정리·양쪽 정상 종료",
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "productHashes": {
+    "Netstorm.exe": "a05e81b2099439df4ba9b506628b7369828a30d2d58300cf0dd97b41c87a1d63",
+    "R.exe": "beb4158c1dc6134d8c8e45cd7e3360829407b1c02053f44cbe27130e615f030c"
+  },
+  "evidence": {
+    "files": 59,
+    "sha256": "3e91845f339beae0735f9e2353597cfa25aec026fa5cbfeb218c0c0b0be68925",
+    "localPath": "extracted/evidence/cpppj/cpp-native-core-1518-20261221-evidence.zip",
+    "bytes": 20648107,
+    "committed": false
+  }
+}

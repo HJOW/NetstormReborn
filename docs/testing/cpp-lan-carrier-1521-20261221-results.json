@@ -1,0 +1,383 @@
+{
+  "unit": 1521,
+  "host": "HJOW-Athlon",
+  "productChanged": "읽기 전용 resource/carrier 보고 추가",
+  "buildExit": 0,
+  "menuTests": {
+    "cases": 256,
+    "failedChecks": 0,
+    "exit": 0
+  },
+  "nb16": "실제 Pickup0x4f와 동일 내용물 Form의 원격 반영 확인; 이 조건에서 현행 미재현",
+  "nb17": "Drop의 원격 Form/월드 반영은 확인; 원격 SP가 매번200 증가하는 불일치 재현, 미수정",
+  "runs": {
+    "run": {
+      "passed": false,
+      "exeSha256": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,135/77",
+      "error": "AssertionError('현재 실제 자원이 있는 간헐천 없음')",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "physical": {
+      "passed": false,
+      "exeSha256": "69d607395fb0b47739aa6d2f046277bc8d94f509074094afb4306ec7535eee67",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,135/77",
+      "error": "TimeoutError('host: 벌프의 실제 채집 운반물')",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "near-resource": {
+      "passed": false,
+      "exeSha256": "69d607395fb0b47739aa6d2f046277bc8d94f509074094afb4306ec7535eee67",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,135/77",
+      "error": "AssertionError('실제 벌프의 간헐천 그래프 연결/자격 불충족')",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "bridge": {
+      "passed": false,
+      "exeSha256": "69d607395fb0b47739aa6d2f046277bc8d94f509074094afb4306ec7535eee67",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,135/77",
+      "error": "TimeoutError('host: 실제 결정 줍기')",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "pickup": {
+      "passed": false,
+      "exeSha256": "69d607395fb0b47739aa6d2f046277bc8d94f509074094afb4306ec7535eee67",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,135/77",
+      "error": "AssertionError('채집 운반물의 줍기/내려놓기에서 양쪽 SP 보존 불일치')",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    }
+  },
+  "proof": {
+    "host": {
+      "carrier-mined": {
+        "sp": [
+          "1600",
+          "4500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "carried": [
+          [
+            "15254",
+            "1",
+            "15321",
+            "154",
+            "32",
+            "0",
+            "nugget"
+          ]
+        ],
+        "nuggets": [],
+        "pickup4fCount": 0,
+        "role": [
+          [
+            "1",
+            "1"
+          ]
+        ]
+      },
+      "carrier-first-dropped": {
+        "sp": [
+          "1600",
+          "4500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "carried": [
+          [
+            "15254",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            ""
+          ]
+        ],
+        "nuggets": [
+          {
+            "sid": 15322,
+            "asset": "nugget",
+            "owner": 1,
+            "x": 113.0,
+            "y": 194.0,
+            "hp": 0
+          }
+        ],
+        "pickup4fCount": 0,
+        "role": [
+          [
+            "1",
+            "1"
+          ]
+        ]
+      },
+      "carrier-picked": {
+        "sp": [
+          "1600",
+          "4500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "carried": [
+          [
+            "15254",
+            "1",
+            "15326",
+            "154",
+            "32",
+            "0",
+            "nugget"
+          ]
+        ],
+        "nuggets": [],
+        "pickup4fCount": 1,
+        "role": [
+          [
+            "1",
+            "1"
+          ]
+        ]
+      },
+      "carrier-final": {
+        "sp": [
+          "1600",
+          "4500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "carried": [
+          [
+            "15254",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            ""
+          ]
+        ],
+        "nuggets": [
+          {
+            "sid": 15327,
+            "asset": "nugget",
+            "owner": 1,
+            "x": 113.0,
+            "y": 194.0,
+            "hp": 0
+          }
+        ],
+        "pickup4fCount": 1,
+        "role": [
+          [
+            "1",
+            "1"
+          ]
+        ]
+      }
+    },
+    "bot": {
+      "carrier-mined": {
+        "sp": [
+          "1600",
+          "4500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "carried": [
+          [
+            "15254",
+            "1",
+            "15321",
+            "154",
+            "32",
+            "0",
+            "nugget"
+          ]
+        ],
+        "nuggets": [],
+        "pickup4fCount": 0,
+        "role": [
+          [
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "carrier-first-dropped": {
+        "sp": [
+          "1800",
+          "4500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "carried": [
+          [
+            "15254",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            ""
+          ]
+        ],
+        "nuggets": [
+          {
+            "sid": 15322,
+            "asset": "nugget",
+            "owner": 1,
+            "x": 113.0,
+            "y": 194.0,
+            "hp": 0
+          }
+        ],
+        "pickup4fCount": 0,
+        "role": [
+          [
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "carrier-picked": {
+        "sp": [
+          "1800",
+          "4500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "carried": [
+          [
+            "15254",
+            "1",
+            "15326",
+            "154",
+            "32",
+            "0",
+            "nugget"
+          ]
+        ],
+        "nuggets": [
+          {
+            "sid": 264,
+            "asset": "nugget",
+            "owner": 1,
+            "x": 113.0,
+            "y": 193.199996948,
+            "hp": 0
+          }
+        ],
+        "pickup4fCount": 0,
+        "role": [
+          [
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "carrier-final": {
+        "sp": [
+          "2000",
+          "4500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "carried": [
+          [
+            "15254",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0",
+            ""
+          ]
+        ],
+        "nuggets": [
+          {
+            "sid": 15327,
+            "asset": "nugget",
+            "owner": 1,
+            "x": 113.0,
+            "y": 194.0,
+            "hp": 0
+          }
+        ],
+        "pickup4fCount": 0,
+        "role": [
+          [
+            "0",
+            "0"
+          ]
+        ]
+      }
+    }
+  },
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "productHashes": {
+    "Netstorm.exe": "69d607395fb0b47739aa6d2f046277bc8d94f509074094afb4306ec7535eee67",
+    "R.exe": "a7b19cbf923a81deba0a2b04ac4777c99468098f18d8458d941f3c7a0de163f1"
+  },
+  "evidence": {
+    "files": 384,
+    "sha256": "363ed932ceaf3a91cac8316af9f3911c75011920ee3e3aea2ba677bb242825d2",
+    "localPath": "extracted/evidence/cpppj/cpp-lan-carrier-1521-20261221-evidence.zip",
+    "bytes": 411304589,
+    "committed": false
+  }
+}

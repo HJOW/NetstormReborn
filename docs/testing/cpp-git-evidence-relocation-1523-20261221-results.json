@@ -1,0 +1,67 @@
+{
+  "unit": 1523,
+  "host": "HJOW-Athlon",
+  "product": 1522,
+  "remoteBase": "d5d3fff0f46f5e0daa7b6489bbd19b8f512694d6",
+  "cancelledLocalCommits": [
+    "9f808d9e8e587e17d22334c2c3c6677f5a683e92",
+    "d07fedcce971ad87d023949cd747a3c42e6190c5",
+    "ee1217febcf0526e5311006edee03d38f25c2c7e",
+    "317d4c45028af58d3d7ef476965a1d63647c08d5",
+    "8dffaa0d9890e77abb1c8b42af2f290edac1c760",
+    "d85270dc07378d91ee4aeaea5d3e5383079a6f43"
+  ],
+  "localRecoveryRef": "refs/codex-backups/pre-evidence-cleanup-20261221",
+  "previousHead": "d85270dc07378d91ee4aeaea5d3e5383079a6f43",
+  "archives": [
+    {
+      "source": "docs/testing/cpp-lan-acid-1520-20261221-evidence.zip",
+      "destination": "extracted/evidence/cpppj/cpp-lan-acid-1520-20261221-evidence.zip",
+      "bytes": 297388788,
+      "sha256": "d0a3165d4c11c9210959eebeaf9394f1d15bfc33dbc7e29e26d019cc8d0f87df"
+    },
+    {
+      "source": "docs/testing/cpp-lan-carrier-1521-20261221-evidence.zip",
+      "destination": "extracted/evidence/cpppj/cpp-lan-carrier-1521-20261221-evidence.zip",
+      "bytes": 411304589,
+      "sha256": "363ed932ceaf3a91cac8316af9f3911c75011920ee3e3aea2ba677bb242825d2"
+    },
+    {
+      "source": "docs/testing/cpp-lan-carrier-1522-20261221-evidence.zip",
+      "destination": "extracted/evidence/cpppj/cpp-lan-carrier-1522-20261221-evidence.zip",
+      "bytes": 79600411,
+      "sha256": "a493e026140f1b16efd36e466149ff06fa3ffda3a3d4f687215b90550d4ac319"
+    },
+    {
+      "source": "docs/testing/cpp-meta-info-1519-20261221-evidence.zip",
+      "destination": "extracted/evidence/cpppj/cpp-meta-info-1519-20261221-evidence.zip",
+      "bytes": 28654476,
+      "sha256": "817b14ac32c51a2b9b61e6cb3925641293270dd1bd3d5670d4b5ccb8761100f2"
+    },
+    {
+      "source": "docs/testing/cpp-native-core-1518-20261221-evidence.zip",
+      "destination": "extracted/evidence/cpppj/cpp-native-core-1518-20261221-evidence.zip",
+      "bytes": 20648107,
+      "sha256": "3e91845f339beae0735f9e2353597cfa25aec026fa5cbfeb218c0c0b0be68925"
+    },
+    {
+      "source": "docs/testing/cpp-native-ready-1517-20261221-evidence.zip",
+      "destination": "extracted/evidence/cpppj/cpp-native-ready-1517-20261221-evidence.zip",
+      "bytes": 13014469,
+      "sha256": "6c918de87cd26733d4f121a7a28d9fd2ba91f975da8ce6c289ccf136c895c169"
+    }
+  ],
+  "archivesBytesUnchanged": true,
+  "archivesExcludedFromGit": true,
+  "sourceFilesUnchanged": 12,
+  "protectedFilesUnchanged": 2817,
+  "actualUserDataUnchanged": true,
+  "stagedBlobLimit": 100000000,
+  "stagedOversizeBlobs": [],
+  "stagedLargestBlob": {
+    "path": "cpppj/src/client/RawCampaignSession.cpp",
+    "bytes": 868805
+  },
+  "verification": "재커밋 전 전체 stage 검사. 커밋 후 origin/main..HEAD 객체도 다시 확인하고 extracted/git-evidence-1523/after.json에 보관한다.",
+  "pushExecuted": false
+}

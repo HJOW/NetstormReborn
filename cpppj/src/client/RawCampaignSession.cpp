@@ -6,6 +6,7 @@
 #include "o/RawSquidRegion.h" // 같은 TYPE 진단과 raw 지역 WORD의 getter/setter를 공유한다.
 // 기존 원본 몸체의 단일 저장소 조립을 실제 클라이언트 세션이 소유한다.
 #include "client/RawCampaignSession.h"
+#include "client/ContentDeletionReplication.h" // 원격 내용물 삭제 전에 서버의 지급 억제를 복원한다.
 #include "client/LanRecoveryStore.h" // 실제 Native Session 반납은 같은 저장 lease도 닫는다.
 #include "client/SavedStateFileWrite.h" // 원문 저장 시도의 시작/정상/예외 관찰을 같은 실제 파일 장치에 통지한다.
 #include "client/ClientDiagnostics.h" // Regular 예외의 현재 객체/사건 문맥을 사용자 오류 파일에도 남긴다.
@@ -1157,8 +1158,11 @@ struct RawCampaignSession::Impl {
             priestState.regen.modeBlocked=true;
         }
         if (services.adoptPreparedWorld) {
+            const auto previous=localStateGlobals->State().phase[0]; // cleanup은 current7이 아닌 직전 확정 상태29/33을 읽어 Core1 선택을 생략한다.
+            const bool pendingMetaCore=services.installMode==CampaignInstallMode::GeneralBattle && (previous==29 || previous==33);
             const auto current=coreDataGlobals->Current();const auto expected=services.installMode==CampaignInstallMode::MetaMap ? coreDataGlobals->Cached().data() : players.data()+180+0x6c;
-            if (current.size()!=10 || current.data()!=expected || coreDataGlobals->Players().data()!=players.data()) throw std::logic_error("준비된 Editor/LAN/메타의 실제 cleanup/prefix Core 선택 불일치"); // 메타의 캐시10BYTE와 일반 Player1 Core를 구별하며 현재값을 다시 쓰지 않는다.
+            const bool matches=pendingMetaCore ? current.data()==nullptr && current.empty() && coreDataGlobals->Active()==0 && playerState.playerKnown==0 && playerState.battleOwner==0 && playerState.templateOwner==1 : current.size()==10 && current.data()==expected; // 실제 메타 이탈은 NULL/known0/owner0을 대여하고 로그인 후 Core 복원을 기다린다.
+            if (!matches || coreDataGlobals->Players().data()!=players.data()) throw std::logic_error("준비된 Editor/LAN/메타의 실제 cleanup/prefix Core 선택 불일치"); // 캐시·Player1·메타 이탈의 NULL 계약을 구별하며 현재값을 다시 쓰지 않는다.
         } else if (services.coreDataGlobals) { const std::uint32_t metamap=core.ownerMode.challenge;coreDataGlobals->Select(playerState,metamap,1,1); } // 기존 독립/캠페인 어댑터는 종전 선택 순서를 보존한다.
         constructionState.command.chargeBlockedRead=constructionState.place.chargeBlockedRead=[owner=gameplayGlobals] { return owner->world.missionPost; }; // 같은 실제00594fa4 owner만 보관하며 Session 주소를 장기 상태에 남기지 않는다.
         //BYTE호환값을DWORD const참조로넘기면임시값수명오류가나므로실제Player DWORD를빌린다.
@@ -5588,7 +5592,7 @@ void RawCampaignSession::ReceiveFixedGameplayPacket(std::uint32_t entry,std::spa
         hooks.firstPop=[&s](auto sid) { const auto table=Read(s.core.pool.Slot(sid),0);const SquidForms forms(s.core.pool);for (const auto type:{1U,2U,3U,6U}) if (table==forms.Vtable(type)) return 1U; /* 네 Form VT+30은435060의1 반환이다. */ if (!SquidFactory::SupportsConstructedVtable(OriginalEdition::Patch1078,table)) throw std::logic_error("내용물 수신의 현재 가상30 미연결");return s.core.factory.FirstPopFlags(sid); };
         hooks.attach=[&s](auto sid,auto parent,auto flags) { const auto table=Read(s.core.pool.Slot(sid),0);const SquidForms forms(s.core.pool);if (table==forms.Vtable(6)) { s.contentForms->Attach(sid,parent,flags);return; }for (const auto type:{1U,2U,3U}) if (table==forms.Vtable(type)) { s.core.factory.AttachForm(sid,parent,flags);return; } /* 반복은 현재 네 Form 가상50만 선택한다. */ if (!SquidFactory::SupportsConstructedVtable(OriginalEdition::Patch1078,table)) throw std::logic_error("내용물 수신의 현재 가상50 미연결");s.world.AttachBaseAsset(sid,parent,flags); };
         hooks.dependencyAttach=[&s](auto sid,auto parent,auto flags) { const SquidForms forms(s.core.pool);if (Read(s.core.pool.Slot(sid),0)!=forms.Vtable(1)) throw std::logic_error("감시 수신의 현재 가상74 미연결");s.core.factory.AttachForm(sid,parent,flags); }; // 실제4af160은4ac800으로 직접 점프한다.
-        hooks.refund=[&s](auto sid,auto owner) { static_cast<void>(s.hp.Refund(sid,owner,true)); };hooks.destroy=[&s](auto sid,auto flags) { static_cast<void>(s.world.Destroy(sid,flags)); };
+        hooks.refund=[&s](auto sid,auto owner) { static_cast<void>(s.hp.Refund(sid,owner,true)); };hooks.destroy=[&s](auto sid,auto flags) { if (s.world.Storage()->UsesNativeTransmissionDevices()) RestoreContentDeletionPaid(s.core.pool,sid,flags);static_cast<void>(s.world.Destroy(sid,flags)); };
         hooks.typeName=[&s](auto sid) { const auto type=s.core.pool.Slot(sid)[10];if (type>=s.core.types.size()) throw std::out_of_range("삭제 수신의 현재 TYPE 물리 범위");const auto& name=s.core.types[type].name;return name.substr(0,name.find('\0')); };
         hooks.auditSp=[&s] { //33170 꼬리는 첫 sample을 보관하고 조건부 SP 조회 뒤에만 새 sample을 읽는다.
             auto& patch=s.priestState.regen.patch;auto& diagnostic=s.gameplayGlobals->PatchDiagnostic();const auto expected=std::bit_cast<std::uint32_t>(s.sp.TrackingOffsetCurrent());const auto actual=s.sp.OffsetCurrent();auto fallback=patch.Sample();if (actual!=expected) diagnostic=fallback;

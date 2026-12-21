@@ -1,5 +1,6 @@
 // 호스트 통합이다. 개별 몸체의 원본 근거는 surface-graph-integration 및 각 raw 모듈 문서를 따른다.
 #include "client/RawSurfaceWorld.h"
+#include "client/ContentDeletionReplication.h" // Native 삭제는 내용물의 서버 지급 억제를 함께 보낸다.
 #include "o/RawPeerWorldSync.h" // 실제 같은 Pool/송신 전역과 walker Unpop/재등록을 접합한다.
 #include "client/GameAssets.h" // 최초 로딩 비용표는 수정 가능한 World TYPE와 별개인 불변 자산 표에서 읽는다(단위865).
 #include "o/RawBridgeFallParent.h" // 실제낙하예약이원문현재checking/TYPE진단부모를거친다.
@@ -300,7 +301,7 @@ void RawSurfaceWorld::SynchronizePeer(std::uint32_t owner) {
 }
 // 실제 삭제도 Activate/재동기화와 같은004ac260의 진단/양수 크기/현재 대상 송신을 사용한다.
 void RawSurfaceWorld::TransmitDeletion(o::Sid sid,std::uint32_t flags) {
-    auto& s=*impl_;if (!s.squidTransmission) throw std::logic_error("현재 판본의 실제 삭제 전송기 미설치");s.squidTransmission->Transmit(sid,-1,-2,0,flags);
+    auto& s=*impl_;if (!s.squidTransmission) throw std::logic_error("현재 판본의 실제 삭제 전송기 미설치");if (s.storage->UsesNativeTransmissionDevices()) flags=ContentDeletionFlags(s.pool,sid,flags);s.squidTransmission->Transmit(sid,-1,-2,0,flags);
 }
 // Session의globals만바꾸고private BridgeDecayMode.editor를남기지않는다.
 void RawSurfaceWorld::ConfigureInstallModes(bool fort,bool battle,bool challenge,bool editor) {

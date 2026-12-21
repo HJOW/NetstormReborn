@@ -3,6 +3,9 @@
 #include "ConstructionSupport.h"
 #include "o/SquidFormDispatch.h"
 #include "client/ClientGameplayGlobals.h" // 안내 기한의 Client 대여/반납 수명을 게임 실행 없이 확인한다.
+#include "client/ContentDeletionReplication.h" // 서버/원격 독립 풀에서 11.01 삭제 억제와 정상 지급을 대조한다.
+#include "o/RawFormPacket.h"
+#include "o/RawSquidMutationReceive.h"
 #include <filesystem>
 
 using namespace netstorm::o;
@@ -139,6 +142,60 @@ TEST_CASE(ContentLifetime_ActualSpAndWalletIntegration) {
         const bool patch=edition==OriginalEdition::Patch1078;CHECK((patch ? Float(store.Get(1)) : rewardState.cdLocalSp)==(patch ? 1050.75f : 1000));
         CHECK(rewardState.aiWallet[1]==(patch ? 100 : 0));CHECK(notified==(patch ? 1U : 0U));CHECK(sounded==(patch ? 1U : 0U));CHECK(refreshed==(patch ? 1U : 0U));
         CHECK(reasons==std::vector<std::uint32_t>({1,2}));CHECK(Get(pool.Slot(parent),6,2)==0);CHECK(pool.Deletions(true)[0].type==6);
+    }
+}
+
+// 독립 서버/원격 풀의 실제 삭제 writer·receiver·수명 몸체로 Drop 억제와 정상 반납 지급을 함께 확인한다.
+TEST_CASE(ContentLifetime_ReplicatedPaidDeletionPreservesSp) {
+    using namespace netstorm::client;
+    for (const bool paid:{false,true}) for (const bool dying:{false,true}) for (const std::uint32_t owner:{1U,2U}) { // 지급 여부·부모 죽음·현지/다른 소유자를 교차한다.
+        auto types=netstorm::test::MakeFormTypeInputs(188);types[154].cost=200;
+        SidPool server(OriginalEdition::Patch1078,kPoolCapacity),remote(OriginalEdition::Patch1078,kPoolCapacity,false);
+        SquidFactory hostFactory(server,types),peerFactory(remote,types);const auto parent=hostFactory.Create(90),form=hostFactory.CreateContained(0);
+        CHECK(peerFactory.Take(90,parent)==parent && peerFactory.Take(6,form)==form);
+        SquidHash hostHash,peerHash;std::vector<std::uint8_t> hostSpots(65536),peerSpots(65536);
+        SquidUnpop hostUnpop(server,hostHash,hostSpots),peerUnpop(remote,peerHash,peerSpots);
+        RawSquidDestroy hostDestroy(server,hostUnpop,types),peerDestroy(remote,peerUnpop,types);
+        ContentFormHost hostForms(server,types,[](Sid,Sid,std::uint32_t) {}),peerForms(remote,types,[](Sid,Sid,std::uint32_t) {});
+        for (auto* pool:{&server,&remote}) { // 실제 같은 SID의 최소 내용물 입력만 준비하고 원격 paid는 전송 전0으로 둔다.
+            pool->AllocatedBytes(parent)[34]=static_cast<std::uint8_t>(owner);Put(pool->AllocatedBytes(form),18,154,2);Put(pool->AllocatedBytes(form),20,0x20,2);
+        }
+        hostForms.Attach(form,parent,0x10);peerForms.Attach(form,parent,0x10);server.AllocatedBytes(form)[22]=paid;
+        if (dying) { server.AllocatedBytes(parent)[11]|=2;remote.AllocatedBytes(parent)[11]|=2; }
+        ContentLifetimeState hostState,peerState;hostState.localOwner=peerState.localOwner=1;hostState.boss=true;peerState.boss=false;
+        std::array<float,2> sp{1600,1600};std::array<std::uint32_t,2> notices{},sounds{},wallets{};std::array<ContentLifetimeHooks,2> effects;
+        for (std::size_t index=0;index<2;++index) { // 각 끝점의 경제 효과는 서로 다른 저장소에만 기록한다.
+            effects[index].localNotice=[&,index](auto) { ++notices[index]; };effects[index].remoteNotice=[&,index](auto) { ++notices[index]; };
+            effects[index].wallet=[&,index](auto recipient,auto amount) { CHECK(recipient==owner && amount==200);++wallets[index]; };
+            effects[index].addSp=[&,index](auto recipient,float amount,bool local) { CHECK(recipient==owner && local==(owner==1));sp[index]+=amount; };
+            effects[index].sound=[&,index](auto,auto) { ++sounds[index]; };
+        }
+        FormPacketHeaders headers;FormDeletionStamp stamp{form.value,5};RawFormPacket writer(server,headers,stamp);std::array<std::uint8_t,8> packet{};std::size_t sends{};
+        SquidDestroyHooks fallback;fallback.selected=[] { return Sid{}; };fallback.emit=[&](const SquidDestroyEvent& event) {
+            CHECK(event.effect==SquidDestroyEffect::Transmit);CHECK(writer.WriteDeletion(form,ContentDeletionFlags(server,form,event.flags),packet)==8);++sends;
+        }; // 서버 preDestroy 뒤 실제 삭제 프레임을 작성한다.
+        ContentFormLifetime hostLife(server,types,hostForms,hostDestroy,hostState,effects[0],fallback);
+        ContentFormLifetime peerLife(remote,types,peerForms,peerDestroy,peerState,effects[1]);hostLife.Destroy(form,0);
+        CHECK(sends==1 && packet[0]==1 && packet[1]==0x2e && Get(packet,2,2)==8 && Get(packet,6,2)==(paid ? 0x4005U:5U));
+        SquidMutationHooks receive;receive.boss=[] { return false; };receive.typeName=[](Sid) { return std::string("ContentForm"); };receive.log=[](auto,auto) {};std::size_t audits{};receive.auditSp=[&] { ++audits; };
+        receive.destroy=[&](Sid sid,std::uint32_t flags) { RestoreContentDeletionPaid(remote,sid,flags);peerLife.Destroy(sid,flags); };
+        ReceiveDeletedSquid(remote,packet,receive);const auto credit=!paid && !dying ? 200.0F:0.0F;
+        CHECK(sp[0]==1600+credit && sp[1]==sp[0] && sounds[0]==(credit!=0) && sounds[1]==sounds[0] && wallets==sounds);
+        const auto expectedHead=dying ? form.value:0U; // 원문 contained Unpop은 dead 부모의 링크를 보존하고 부모 삭제 루프가 마무리한다.
+        CHECK(audits==1 && stamp.sid==0 && Get(server.Slot(parent),6,2)==expectedHead && Get(remote.Slot(parent),6,2)==expectedHead);
+        CHECK((server.Slot(form)[11]&1) && (remote.Slot(form)[11]&1));
+    }
+}
+
+// 같은 물리 위치를 가진 다른 클래스/판본에11.01 표식을 적용하지 않는다.
+TEST_CASE(ContentLifetime_PaidDeletionIgnoresOtherClassesAndCd) {
+    using namespace netstorm::client;
+    for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) { // 두 보호 판본을 별도 Pool에서 검사한다.
+        auto types=netstorm::test::MakeFormTypeInputs(edition==OriginalEdition::Patch1078 ? 188:171);SidPool pool(edition,kPoolCapacity);SquidFactory factory(pool,types);
+        const auto asset=factory.Create(90),content=factory.CreateContained(0);pool.AllocatedBytes(asset)[22]=7;
+        CHECK(ContentDeletionFlags(pool,asset,0x200008)==0x200008);RestoreContentDeletionPaid(pool,asset,kContentPaidDeletion);CHECK(pool.Slot(asset)[22]==7);
+        if (edition==OriginalEdition::Cd1072) { pool.AllocatedBytes(content)[22]=7;CHECK(ContentDeletionFlags(pool,content,8)==8);RestoreContentDeletionPaid(pool,content,kContentPaidDeletion);CHECK(pool.Slot(content)[22]==7); }
+        else { CHECK(ContentDeletionFlags(pool,content,0x200008)==0x200008);RestoreContentDeletionPaid(pool,content,8);CHECK(pool.Slot(content)[22]==0); }
     }
 }
 

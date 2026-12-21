@@ -96,7 +96,8 @@
 
 **R11 로컬 멀티플레이 열린 항목.** [공통 근거](docs/dotnet-cpp-lan-followup-20261126.md). 새 ID 중도 참가는 추가하지 않는다(CP1380 사용자 결정). CP 재현을 DN 재현으로 세지 않는다. 서버는 동봉한 11.01 `R.exe`이며 LAN 서버 UDP 공유 정책([LEFT_JOBS.md 0.12](LEFT_JOBS.md#lan-udp-reuse))을 따른다.
 
-- [ ] **DN-CP1500-1 메타 정보창 좌우 태그와 재부착 확인.** `ClientHostGame.RootFactories.cs`의 `0x54278c`·`0x542790` 반환은 원본의 왼쪽 `0x02000025`·오른쪽 `0x02000026`과 다르다. cpppj 1500의 교정과 Electron E2779를 참고해 실제 입력·재부착 경로를 대조하고 두 참가자 메타 창에서 확인한다. [cpppj 기록](docs/exe/cpp-nsinfo-tags-1500-20261221.md)
+- [ ] **DN-CP1500-1 메타 정보창 좌우 태그와 재부착 확인.** `ClientHostGame.RootFactories.cs`의 `0x54278c`·`0x542790` 반환은 원본의 왼쪽 `0x02000025`·오른쪽 `0x02000026`과 다르다. cpppj 1500의 교정과 Electron E2779를 참고해 실제 입력·재부착 경로를 대조하고 두 참가자 메타 창에서 확인한다. [cpppj 기록](docs/exe/cpp-nsinfo-tags-1500-20261221.md) **CP1519 추가:** `HostNsInfoWindows.HandleBattleInput`도 Attach 뒤 원문0을 그대로 반환한다. CPP/EL과 같이 UI 어댑터에서 정상 재부착 사건을 소비하고 독립 Native 함수 반환은 보존한다. 완료 기준에 두 Client의 좌우 옵션 변경·정렬2→1→2·제외 추가/제거·옵션87바이트 동기화·정상 종료를 포함한다. [CPP 실제 검증](docs/testing/cpp-meta-info-1519-20261221.md)
+- [ ] **DN-CP1522-1 내용물 Drop 삭제의 지급 억제 전파.** CPP1521에서 서버 SP1600 대비 원격1800→2000이 재현돼1522에서 수정했다. `RawContentLifetime`의 +22와 `RawSurfaceStorage.Process`/`RawSurfaceWorld.TransmitDeletion`의 기본 삭제 경로도 같은 미반영 구조다. 실제 Native 송신은 Content VT의 +22가 비영일 때0x2e flags0x40000000(패킷 WORD4000)을 보존하고 원격 가상 삭제 전에 +22=1을 복원한다. 원본 순수 writer/receiver/수명과 기존 fixture는 보존한다. 완료 기준: 독립 두 풀의 억제/정상 반납200지급·부모 죽음/소유자·비Content/CD 비적용 검사, 실제 TCP Drop/Pickup 왕복의 Form/결정·SP 일치·정상 종료. 11.01 통신 의미 확장이며 구형10.78은 보장하지 않는다. [CPP 근거·계약](docs/testing/cpp-lan-carrier-1522-20261221.md)
 - [ ] **DN-CP1512-1 메타맵 번개 부모 조회.** `HostThunderFlashes.Request`도 메타맵에서 미복원 예외를 던진다. cpppj 1512의 원본 참가자 `+0xb8` 조회와 실제 Form 수명을 대조해 구현하고 메타 장면에서 검사한다. [cpppj 진행 기록](docs/exe/cpp-meta-thunder-1512-20261221.md)
 - [ ] **DN-MP-10 일반 실행에서 로컬 서버 검색이 끝나지 않음(최우선, 2.353 발견).** `R.exe lan`과 DN 하나만 띄워 Multiplayer→Connect!를 누르면 `--fixed-frame-ms 25`에서는 메타맵에 들어가지만 옵션 없이 실행하면 2,400프레임 뒤에도 "Searching for local TCP/IP server."다. 완료 기준: 고정 시각 옵션 없이 검색→메타맵→두 참가자 전투 시작. 원인 미조사(검색 본체는 `ClientLocalServerSearch.cs`). 배포판 `README.txt`(`package-dotnetpj.ps1`)는 멀티플레이가 접속·전투 시작까지 된다고 적으므로, 고치기 전에 배포하면 그 문장도 바꾼다. [2.353](docs/dotnet-canon-2353-20261220.md)
 - [ ] **DN-MP-05 실제 두 참가자 TCP 검증.** 완료(2.340~2.352, 모두 고정 시각): 명단·전투 시작·로그인14·월드 표시·신전/다리 건설과 상대 월드 전달·이탈·송금(고정·X·All의 양쪽 SP)·상대 이탈에도 계속 실행·서버 동봉. 아래 두 세부와 DN-MP-10이 닫히면 체크한다. [2.349](docs/dotnet-canon-2349-20261220.md) · [2.351](docs/dotnet-canon-2351-20261220.md)
@@ -541,6 +542,8 @@ DN-LANG-1 자료 대응은 완료다. 공통 자료 `assets/lang/`를 그대로 
 <a id="resync-scope"></a><a id="cpppj-requests"></a><a id="dotnet-inventory"></a>
 
 ## 4. cpppj 동기화와 이식 목록
+
+- **CP1518 메타→전투 Core 대여 판정.** `HostSession.PlayerRecords.cs`의 AdoptCurrent는 같은 Player를 빌리며 Core를 재선택하지 않고 `HostSession.GeneralBattle.cs`에도 Player1 고정 검사가 없어 CPP1518의 잘못된 검사와 같은 수정 대상은 없다. NULL Core는 실제 Login 복원까지 보존한다. CPP 실제 두 Client 통과를 DN 실행 검증으로 세지 않으며 DN-MP-10 등 기존 잔여·PORT_MAP 기준선을 유지한다. [CPP 근거](docs/testing/cpp-native-core-1518-20261221.md)
 
 - [ ] **DN-CP1514-1 건설 표시의 Form 생성 전 실패 정리.** `ConstructionVisualSystem.Add`의 catch도 `Form()==0`인 Kernel 소유 객체에 `Host.Kill`을 호출한다. cpppj1514의 같은 Host/Kernel 소유권 확인·미부착 객체 반납을 대조한다. 완료 기준: 실제 공장의 Form 생성 전 예외가 원래 내용으로 반환되고 Kernel·표시 슬롯·부모 종속 체인이 정리되며, 같은 시스템에서 다음 정상 생성이 성공하는 집중 검사 통과. [원인·CPP 검증](docs/testing/cpp-construction-cleanup-1514-20261221.md)
 

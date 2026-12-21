@@ -1,0 +1,370 @@
+{
+  "unit": 1520,
+  "host": "HJOW-Athlon",
+  "productUnit": 1519,
+  "productChanged": false,
+  "nb15": "두 무작위 섬의 실제 로컬 TCP 조건에서 현행 미재현",
+  "runs": {
+    "run": {
+      "passed": false,
+      "exeSha256": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,145",
+      "error": "TimeoutError('host: 실제 애시드 바리케이드 생산 아이콘')",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "workshop": {
+      "passed": false,
+      "exeSha256": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,145",
+      "error": "TimeoutError('host: 레인 워크샾 완성')",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "research": {
+      "passed": false,
+      "exeSha256": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,145",
+      "error": "AssertionError('TYPE145 실제 허용 배치 위치를 찾지 못했습니다')",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "energy": {
+      "passed": false,
+      "exeSha256": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,145/76",
+      "error": "RuntimeError({'content': [{'text': '입력 실행 오류: UI control not found: Generator\\n{\"frame\":1892,\"page\":\"battle\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}', 'type': 'text'}], 'isError': True})",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "generator-production": {
+      "passed": true,
+      "exeSha256": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,145/76",
+      "rotation": {
+        "templeSite": [
+          600,
+          420
+        ],
+        "generatorSite": [
+          450,
+          420
+        ],
+        "workshopSite": [
+          500,
+          540
+        ],
+        "firstSite": [
+          500,
+          450
+        ],
+        "secondSite": [
+          452,
+          450
+        ],
+        "objects": [
+          [
+            {
+              "sid": 15245,
+              "asset": "rainFence",
+              "owner": 1,
+              "x": 122.0,
+              "y": 209.0,
+              "hp": 700
+            },
+            {
+              "sid": 15246,
+              "asset": "rainFence",
+              "owner": 1,
+              "x": 119.0,
+              "y": 209.0,
+              "hp": 700
+            }
+          ],
+          [
+            {
+              "sid": 15245,
+              "asset": "rainFence",
+              "owner": 1,
+              "x": 122.0,
+              "y": 209.0,
+              "hp": 700
+            },
+            {
+              "sid": 15246,
+              "asset": "rainFence",
+              "owner": 1,
+              "x": 119.0,
+              "y": 209.0,
+              "hp": 700
+            }
+          ]
+        ],
+        "frames": [
+          {
+            "15245": [
+              "0",
+              "1",
+              "2"
+            ],
+            "15246": [
+              "0",
+              "1",
+              "2"
+            ]
+          },
+          {
+            "15245": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "15246": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        ]
+      },
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "final": {
+      "passed": false,
+      "exeSha256": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,145/76",
+      "error": "AssertionError('TYPE87 실제 허용 배치 위치를 찾지 못했습니다')",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    },
+    "wide": {
+      "passed": true,
+      "exeSha256": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+      "technologySetup": "격리 Fort의 실제 GetTechnology,145/76",
+      "rotation": {
+        "templeSite": [
+          600,
+          420
+        ],
+        "generatorSite": [
+          500,
+          450
+        ],
+        "workshopSite": [
+          716,
+          312
+        ],
+        "firstSite": [
+          580,
+          360
+        ],
+        "secondSite": [
+          628,
+          360
+        ],
+        "objects": [
+          [
+            {
+              "sid": 15272,
+              "asset": "rainFence",
+              "owner": 1,
+              "x": 125.0,
+              "y": 204.0,
+              "hp": 700
+            },
+            {
+              "sid": 15273,
+              "asset": "rainFence",
+              "owner": 1,
+              "x": 128.0,
+              "y": 204.0,
+              "hp": 700
+            }
+          ],
+          [
+            {
+              "sid": 15272,
+              "asset": "rainFence",
+              "owner": 1,
+              "x": 125.0,
+              "y": 204.0,
+              "hp": 700
+            },
+            {
+              "sid": 15273,
+              "asset": "rainFence",
+              "owner": 1,
+              "x": 128.0,
+              "y": 204.0,
+              "hp": 700
+            }
+          ]
+        ],
+        "frames": [
+          {
+            "15272": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "15273": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          {
+            "15272": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "15273": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        ]
+      },
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "protectedUnchanged": true
+    }
+  },
+  "proof": {
+    "generator-production": {
+      "host": {
+        "fullyBuiltBeforeSamples": true,
+        "networkRole": [
+          [
+            "1",
+            "1"
+          ]
+        ],
+        "endSp": [
+          [
+            "194162",
+            "1300",
+            "4500",
+            "6500",
+            "6500",
+            "6500",
+            "6500",
+            "6500",
+            "6500"
+          ]
+        ]
+      },
+      "bot": {
+        "fullyBuiltBeforeSamples": true,
+        "networkRole": [
+          [
+            "0",
+            "0"
+          ]
+        ],
+        "endSp": [
+          [
+            "194162",
+            "1300",
+            "4500",
+            "6500",
+            "6500",
+            "6500",
+            "6500",
+            "6500",
+            "6500"
+          ]
+        ]
+      }
+    },
+    "wide": {
+      "host": {
+        "fullyBuiltBeforeSamples": true,
+        "networkRole": [
+          [
+            "1",
+            "1"
+          ]
+        ],
+        "endSp": [
+          [
+            "194162",
+            "1300",
+            "4500",
+            "6500",
+            "6500",
+            "6500",
+            "6500",
+            "6500",
+            "6500"
+          ]
+        ]
+      },
+      "bot": {
+        "fullyBuiltBeforeSamples": true,
+        "networkRole": [
+          [
+            "0",
+            "0"
+          ]
+        ],
+        "endSp": [
+          [
+            "194162",
+            "1300",
+            "4500",
+            "6500",
+            "6500",
+            "6500",
+            "6500",
+            "6500",
+            "6500"
+          ]
+        ]
+      }
+    }
+  },
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "productHashes": {
+    "Netstorm.exe": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+    "R.exe": "9886f8c05cae16e25badc82f7596490d1c4e784680741b76d082ca02332c6604"
+  },
+  "evidence": {
+    "files": 329,
+    "sha256": "d0a3165d4c11c9210959eebeaf9394f1d15bfc33dbc7e29e26d019cc8d0f87df",
+    "localPath": "extracted/evidence/cpppj/cpp-lan-acid-1520-20261221-evidence.zip",
+    "bytes": 297388788,
+    "committed": false
+  }
+}

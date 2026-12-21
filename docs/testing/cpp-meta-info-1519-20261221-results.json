@@ -1,0 +1,92 @@
+{
+  "unit": 1519,
+  "host": "HJOW-Athlon",
+  "buildExit": 0,
+  "menuTests": {
+    "cases": 256,
+    "failedChecks": 0,
+    "exit": 0
+  },
+  "runs": {
+    "run": {
+      "passed": false,
+      "exploration": true,
+      "host": {
+        "error": "RuntimeError('메뉴 진입/종료 실패: exit=1, ready=True, clicks=[1.619]')"
+      },
+      "bot": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.105
+        ],
+        "seconds": 24.992
+      },
+      "protectedUnchanged": true
+    },
+    "fixed": {
+      "passed": false,
+      "exploration": true,
+      "host": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.618
+        ],
+        "seconds": 25.51
+      },
+      "bot": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.109
+        ],
+        "seconds": 25.034
+      },
+      "protectedUnchanged": true
+    },
+    "complete": {
+      "passed": true,
+      "host": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.107
+        ],
+        "seconds": 31.99
+      },
+      "bot": {
+        "exit": 0,
+        "menuReady": true,
+        "clickSeconds": [
+          1.109
+        ],
+        "seconds": 31.992
+      },
+      "checks": {
+        "leftMapSize": true,
+        "rightColor": true,
+        "sortRoundTrip": true,
+        "excludedSynced": true,
+        "removedSynced": true,
+        "rightKickoffMenu": true,
+        "stillMeta": true
+      },
+      "protectedUnchanged": true
+    }
+  },
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "productHashes": {
+    "Netstorm.exe": "07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197",
+    "R.exe": "9886f8c05cae16e25badc82f7596490d1c4e784680741b76d082ca02332c6604"
+  },
+  "evidence": {
+    "files": 96,
+    "sha256": "817b14ac32c51a2b9b61e6cb3925641293270dd1bd3d5670d4b5ccb8761100f2",
+    "localPath": "extracted/evidence/cpppj/cpp-meta-info-1519-20261221-evidence.zip",
+    "bytes": 28654476,
+    "committed": false
+  }
+}

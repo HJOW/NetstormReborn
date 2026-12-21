@@ -453,6 +453,10 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 
 ### 3.6 cpppj 변경 재반영
 
+- **CP1519 메타 정보창 두 창 판정.** 웹①(메타 정보창 미사용), EL①(`client-ns-input.js`의 정상 재부착 후 소비가 E2779에서 이미 반영됨). CPP도 같은 UI 어댑터 대응으로 두 창 좌우 옵션·정렬 왕복·제외 추가/제거·87바이트 동기화·정상 종료를 확인했다. EL의 새 실행으로 세지 않으며 다른 미대조 변경·PORT_MAP 기준선을 유지한다. [CPP 근거](docs/testing/cpp-meta-info-1519-20261221.md)
+
+- [ ] **EL-CP1518-1 메타→전투의 준비 Core 대여 검사.** 웹①(GeneralBattle 미설치), EL②. `src/network/general-battle-world-install.js:31`은 Player1 Core만 요구해 원본 cleanup이 phase29/33에서 남기는 NULL을 거부한다. CPP1518은 NULL·Active0·known0·owner0/1을 그대로 빌려 실제 Login 뒤 복원을 기다리도록 고쳤다. 완료 기준: phase29/33/일반 Fort의 정상·잘못된 Core 선택을 대조하고, 실제 메타 두 Client의 입력 중 시작·최종 전투14·입력 정리·정상 종료를 EL에서 확인한다. EL-10-02의 CPP 판정 선행은 해소됐으나 EL 자체 검증은 미완료다. [CPP 근거](docs/testing/cpp-native-core-1518-20261221.md)
+
 - [ ] **WB/EL-CP1514-1 건설 표시의 Form 생성 전 실패 정리.** 공유 `construction-visual-system.js`는 Host.Attach 예외에서 `process.destroy()`를 호출하지만 이미 등록된 Kernel 칸은 제거하지 않는다. cpppj1514의 실제 소유권 확인·미부착 객체 반납과 대조한다. 완료 기준: 실제 Form 생성 전 실패에서 원래 예외·Kernel/표시 목록·부모 체인의 정리와 정상 재생성을 검사하고 웹·Electron 관련 검사를 모두 통과하며 두 판본의 판정·PORT_MAP 근거를 기록한다. [원인·CPP 검증](docs/testing/cpp-construction-cleanup-1514-20261221.md)
 
 - **2026-12-20 재검사(오류0):** 웹1,160행·port275/session732·partial/todo0·오류0(`port-map` exit0), 판정 필요0행(① 자동6행: `EditorMapCatalogFiles`·`SoloMapCatalog`·`UberEditor.inc`·`RawPacketDelay`·`RawRootLoginReply`·`ClientMetaPointerInput`)·대응표 밖53파일이다. Electron228행은 원천과 일치하고(port122·adapt41·partial47·todo3·skip14·제외1) 경계56파일·28곳/15파일이다. Electron 도구는 base 신선도를 검사하지 않으므로 새 CPP 변경은 따로 감사한다(2026-12-19 감사에서 `UberEditor.inc` 행 base → EL-8-07, 커밋이 아닌 base 4행·실제 구현과 어긋난 todo 1행 → EL-9-69).
@@ -696,11 +700,11 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-41 두 elecpj 실행본 LAN 전투 확인** (EL-9g1b) [사용자] — 완료 기준: 사용자 확인 결과와 지적 반영 단위 기록. UV-2.
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
   - 완료: EL-10a Edit·UCM 5건(NB07·08·14·24·33, E2152~E2172) · EL-10b7 NB31 해상도 재시작 뒤 로그인 잔류(E2173, 두 창) · <a id="el-10b"></a>EL-10-01 NB09 긴 길드 태그 메뉴(E2787, `smoke-meta-tag.mjs` 오류0). 남은 멀티 6건은 아래이며 선행은 cpppj의 [CP-MPBUG-1~5](LEFT_JOBS.md#mp-bugs)다. [NB08](docs/elecpj-user-campaign-product-2159-20261212.md) · [NB33](docs/elecpj-editor-ice-delete-fix-2172-20261212.md) · [NB31](docs/elecpj-lan-resolution-nb31-2173-20261212.md) · [NB 판정표](docs/webpj-known-bugs-scope-audit-20261127.md)
-  - [ ] **EL-10-02 NB12 Battlemaster 시작 중 입력** (EL-10b2) [구현·검증] — 완료 기준: 입력 중 시작돼도 게임에서 즉시 나가지 않음 검사. EV-7. 선행 [CP-MPBUG-1](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
+  - [ ] **EL-10-02 NB12 Battlemaster 시작 중 입력** (EL-10b2) [구현·검증] — 완료 기준: 입력 중 시작돼도 게임에서 즉시 나가지 않음 검사. EV-7. CPP 선행 판정은1518에서 현행 미재현으로 해소됐다. 먼저 EL-CP1518-1의 같은 준비 Core 검사를 반영하고 자기 실제 입력 중 시작을 검증한다([근거](docs/testing/cpp-native-core-1518-20261221.md)).
   - [ ] **EL-CP1512-1 메타맵 번개 부모 조회** [구현·검증] — 공유 `netstorm.js`는 Electron 메타 장면의 번개를 건너뛰며 cpppj 미복원이라는 설명을 남겨 둔다. cpppj 1512의 참가자 `+0xb8` 조회와 실제 Form 수명을 대조해 연결하고 Electron 메타 장면과 웹의 기존 동작을 확인한다. [cpppj 진행 기록](docs/exe/cpp-meta-thunder-1512-20261221.md)
-  - [ ] **EL-10-03 NB15 원격 애시드 바리케이드 회전** (EL-10b3) [구현·검증] — 완료 기준: 원격 Client의 회전 반영 검사. EV-7. 선행 [CP-MPBUG-2](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
-  - [ ] **EL-10-04 NB16 원격 벌프 줍기** (EL-10b4) [구현·검증] — 완료 기준: 원격 Client의 줍기 반영 검사. EV-7. 선행 [CP-MPBUG-3](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
-  - [ ] **EL-10-05 NB17 원격 벌프 내려놓기** (EL-10b5) [구현·검증] — 완료 기준: 원격 Client의 내려놓기 반영 검사. EV-7. 선행 [CP-MPBUG-3](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
+  - [ ] **EL-10-03 NB15 원격 애시드 바리케이드 회전** (EL-10b3) [구현·검증] — 완료 기준: 원격 Client의 회전 반영 검사. EV-7. CPP 선행 판정은1520에서 두 무작위 섬의 실제 원격 회전 현행 미재현으로 해소됐다([검증](docs/testing/cpp-lan-acid-1520-20261221.md)). EL 자체 원격 회전 검사와 판정은 계속 필요하다. 기존 참조 [CP-MPBUG-2](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
+  - [ ] **EL-10-04 NB16 원격 벌프 줍기** (EL-10b4) [구현·검증] — 완료 기준: 원격 Client의 줍기 반영 검사. EV-7. CPP NB16 선행 판정은1521에서 실제 Pickup0x4f/동일 Form의 원격 반영 현행 미재현으로 해소됐다. EL 자체 원격 검증은 남는다. Drop SP 불일치는 EL-10-05와 구별한다. [CPP 근거](docs/testing/cpp-lan-carrier-1521-20261221.md)
+  - [ ] **EL-10-05 NB17 원격 벌프 내려놓기** (EL-10b5) [구현·검증] — 완료 기준: 원격 Client의 Drop·내용물/결정·SP 일치 검사. EV-7. CPP1521의 별도 원격 SP200 증가를1522에서 수정·실제 TCP 왕복으로 확인해 CPP 선행은 해소됐다. 공유 `content-form-lifetime.js`와 `raw-surface-storage.js`/`raw-surface-world.js`에는 아직 서버+22 억제 보존이 없다. 자기 통신 방식에서 삭제 전 이 값을 전달·복원하고 억제 시 무지급/정상 반납200지급을 함께 검증한다. CPP 통신을 읽는 경로는0x2e 상위 flags4000(원 flags0x40000000)의11.01 의미를 맞춘다. 웹의 비멀티 동작/공유 검사는 유지한다. [CPP 수정·계약](docs/testing/cpp-lan-carrier-1522-20261221.md)
   - [ ] **EL-10-06 NB30 호스트 종료 시 fort 보존** (EL-10b6) [구현·검증] — 완료 기준: 모든 fort 적재 전 호스트가 끝나도 fort 자료·통계가 보존되는지 검사. EV-7. 선행 [CP-MPBUG-4](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
   - [ ] **EL-10-07 NB34 원격 HP 표시** (EL-10b8) [구현·검증] — 완료 기준: 원격 Client의 HP(특히 Whirlibase)가 전체로 되돌아 보이지 않음 검사. EV-7. 선행 [CP-MPBUG-5](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
 - [ ] **EL-11<a id="el-11"></a> 배포 스크립트·패키징.** 완료 기준: 각 ZIP 압축 해제 후 실행(대상 OS·사용자 확인).

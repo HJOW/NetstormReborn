@@ -831,3 +831,25 @@ TEST_CASE(CampaignExistingEditorCheckpoint_DeferredCleanupSelectsSharedCursor) {
 #include "CampaignNativeFortContinuationTests.inc" // State3 특이 분기도 실제 파일/월드/공통 확정과 같은 장치를 사용한다.
 
 #include "CampaignFortFrameLeaseTests.inc" // 실제 GameWorld의 미설치/정상 확정 프레임 수명을 확인한다.
+
+// 메타 이탈의 NULL Core는 로그인 전에 보존하고 일반 Fort의 Player1 Core와 섞지 않는다.
+TEST_CASE(CampaignGeneralBattle_PreparedMetaCoreWaitsForLogin) {
+    for (const auto phase:{29U,33U,6U}) { // 직접 Test Battle·메타 방·일반 Fort의 서로 다른 cleanup 결과를 대조한다.
+        for (const bool stale:{false,true}) { // 이전 Player1 선택을 남기거나 일반 Fort의 선택을 지운 입력은 계속 거부한다.
+            bool entered{},rejected{};
+            try {
+                WithEditorInstallSession([&](RawCampaignSession& session,Client& client,const auto&,EditorFiles&) {
+                    entered=true;CHECK(!stale);const auto core=client.CoreDataGlobals();const auto& player=client.GameplayGlobals()->player;
+                    if (phase==6) CHECK(core->Current().data()==session.PlayerRecords().data()+180+0x6c && player.playerKnown==1);
+                    else CHECK(core->Current().data()==nullptr && core->Current().empty() && core->Active()==0 && player.playerKnown==0 && player.battleOwner==0 && player.templateOwner==1);
+                },true,nullptr,{},[&](Client& client,RawCampaignSessionServices& services) {
+                    auto& game=*client.GameplayGlobals();auto& surface=*services.surfaceStorage;game.world.editor=0;game.world.missionPost=false;game.player.fortMode=false;surface.ownerMode={false,true,false};surface.links.mission=false;surface.links.battle=true;
+                    auto state=client.LocalStateGlobals()->State();state.current[0]=7;state.phase[0]=phase;services.installMode=CampaignInstallMode::GeneralBattle;services.deferExistingEditorFile=false;services.missionFortImage.reset();services.localLogin.emplace();services.generalBattleStart=std::make_shared<GeneralBattleStartRequest>();services.generalBattleStart->handle="CoreProbe";
+                    services.missionFortFileSelect=[](auto)->MissionFortFileSelection { throw std::logic_error("Core 대여 생성 중 Fort 선택은 실행하지 않음"); }; // 파일/로그인 완료를 합성하지 않고 생성 경계만 관측한다.
+                    if ((phase!=6)!=stale) { client.CoreDataGlobals()->Select(game.player,0,0,1);game.player.playerKnown=0; } // 실제 cleanup helper가 남기는 NULL과 잘못된 이전 선택을 명시 입력으로 구별한다.
+                });
+            } catch (const std::logic_error& error) { rejected=std::string(error.what())=="준비된 Editor/LAN/메타의 실제 cleanup/prefix Core 선택 불일치";if (!rejected) throw; }
+            CHECK(entered==!stale && rejected==stale);
+        }
+    }
+}

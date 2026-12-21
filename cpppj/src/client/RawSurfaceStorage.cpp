@@ -1,5 +1,6 @@
 // Client의 실제 배열을 Session보다 오래 보관하고 같은 물리를 두 월드에 중복 설치하지 않는다.
 #include "client/RawSurfaceWorld.h"
+#include "client/ContentDeletionReplication.h" // 서버의 내용물 지급 억제를 삭제 방송에 보존한다.
 #include "o/RawDudeRegular.h" // 장기 저장소 소멸 시 실제 Dude 본문 완전형을 사용한다.
 #include "o/RawDudeTask.h"
 #include "o/RawDudeBehavior.h"
@@ -264,7 +265,7 @@ o::RawSquidDestroy& RawSurfaceStorage::BaseDestroy() { //Native의같은전역pr
 }
 o::SquidDestroyHooks RawSurfaceStorage::DefaultProcessAssetHooks() { //같은장기부모에서현재VT의실제삭제효과를선택한다.
     o::SquidDestroyHooks hooks;hooks.selectedRaw=[this] { return CurrentProcessSelection(); };hooks.unpopForm=[this](auto sid) { Factory().UnpopForm(sid); };
-    hooks.emit=[this](const o::SquidDestroyEvent& event) { if (event.effect==o::SquidDestroyEffect::Transmit) { Transmission().Transmit(event.sid,-1,-2,0,event.flags);return; }if (event.effect==o::SquidDestroyEffect::ClearSelection) { const auto clear=processDevices_.clearSelection;if (!clear) throw std::logic_error("장기Process삭제의실제선택정리미연결");clear();return; }EmitDefaultAssetEffect(event); };return hooks;
+    hooks.emit=[this](const o::SquidDestroyEvent& event) { if (event.effect==o::SquidDestroyEffect::Transmit) { Transmission().Transmit(event.sid,-1,-2,0,ContentDeletionFlags(pool,event.sid,event.flags));return; }if (event.effect==o::SquidDestroyEffect::ClearSelection) { const auto clear=processDevices_.clearSelection;if (!clear) throw std::logic_error("장기Process삭제의실제선택정리미연결");clear();return; }EmitDefaultAssetEffect(event); };return hooks;
 }
 o::SquidFormDispatch& RawSurfaceStorage::ProcessFormDispatch() { //현재World가없어도같은실제Host와공통/다리의가상10을결합한다.
     if (!processForms_) { auto forms=std::make_unique<o::SquidFormDispatch>(pool,BaseDestroy(),DefaultProcessAssetHooks(),[this](auto sid,auto flags,const auto& hooks) { return VirtualDestroy().Destroy(sid,flags,hooks); });forms->Bind(Processes().Host());if (UsesNativeTransmissionDevices()) { forms->Bind(DependForms());forms->Bind(GumpForms());forms->Bind(ContentLifetime()); }processForms_=std::move(forms); }return *processForms_;

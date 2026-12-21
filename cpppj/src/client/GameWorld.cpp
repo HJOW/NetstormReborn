@@ -32,6 +32,7 @@
 #include "client/ObjectOwnerCommands.h"
 #include "client/SpecialPointerTrace.h" //선택 뒤 현재special과 실제 단일지점 탐색을 편집 후처리 앞에 연결한다.
 #include "client/ClientCoreDataGlobals.h"
+#include "client/RawPriestWorldBindings.h" // 운반물 보고는 같은 실제 Carrier의 읽기 전용 내용물 검색기를 사용한다.
 
 namespace netstorm::client {
 namespace {
@@ -908,6 +909,18 @@ std::string GameWorld::Report(bool mask) const {
     for (const auto& p:players_.players) if (p.active) out<<"player\t"<<p.number<<'\t'<<p.stormPower<<'\t'<<p.color<<'\t'<<p.allies<<'\t'<<Field(p.name)<<'\t'<<Field(p.startingTech)<<'\t'<<p.storedTechnology.items.size()<<'\t'<<p.storedDeck.size()<<"\n";
     // 원본 저장 레코드와 이동 중의 좌표를 대조한다.
     for (const auto& object:objects_) { const auto& type=assets_.Types()[static_cast<std::size_t>(object.type-o::kFirstAssetTypeNumber)]; out<<"object\t"<<object.id<<'\t'<<type.assetName<<'\t'<<object.owner<<'\t'<<object.territory<<'\t'<<object.cell.x<<'\t'<<object.cell.y<<'\t'<<object.x<<'\t'<<object.y<<'\t'<<object.frame<<'\t'<<object.walking<<'\t'<<object.goal.x<<'\t'<<object.goal.y<<'\t'<<object.quantity<<'\t'<<object.hitPoints<<'\t'<<object.contents.items.size()<<"\n"; }
+    if (campaign_ && !Connecting()) { // 값형 표시 객체의 기본 수량/내용물 대신 실제 Session 물리만 추가 관측한다.
+        const auto core=campaign_->Core();
+        const auto word=[](std::span<const std::uint8_t> raw,std::size_t at) { return std::uint32_t(raw[at])|(std::uint32_t(raw[at+1])<<8); }; // 원문 WORD의 낮은 BYTE부터 읽는다.
+        for (const auto& object:objects_) { // 현재 살아 있는 자산 SID와 같은 Pool/TYPE의 종류를 함께 읽는다.
+            const auto sid=o::Sid{static_cast<std::uint16_t>(object.id)};const auto raw=core.pool.Slot(sid);const auto genus=core.types[raw[10]].flags2;
+            if (genus&0x10000000U) out<<"raw_resource\t"<<object.id<<'\t'<<std::uint32_t(raw[10])<<'\t'<<core.types[raw[10]].name<<'\t'<<object.x<<'\t'<<object.y<<'\t'<<word(raw,12)<<'\t'<<std::uint32_t(raw[40])<<'\n';
+            if (!(genus&0x230000U)) continue;const auto content=campaign_->Priests().Carrier().FindContained(sid,0x20,0,0);
+            std::uint32_t kind{},flags{},argument{};std::string name; // 빈 운반물도 명시0으로 보고해 누락/비영 원소와 구별한다.
+            if (content.value) { const auto contained=core.pool.Slot(content);kind=word(contained,18);flags=word(contained,20);argument=word(contained,12);if (kind<core.types.size()) name=core.types[kind].name; }
+            out<<"raw_carrier_state\t"<<object.id<<'\t'<<object.owner<<'\t'<<content.value<<'\t'<<kind<<'\t'<<flags<<'\t'<<argument<<'\t'<<name<<'\n';
+        }
+    }
     if (mask) {
         out<<"land\t";
         // 마스크 바이트를 표현할 16진수 숫자 표다.
