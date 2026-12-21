@@ -1,0 +1,246 @@
+{
+  "source": "094fb8be3",
+  "mode": "Chromium / actual web production bundle / Skirmish / enemy owner2",
+  "fixedMilliseconds": 25,
+  "tests": 6,
+  "passed": 6,
+  "failed": 0,
+  "log": "extracted/webpj-ai-funds-2847-full.log",
+  "directory": "extracted/webpj-ai-funds-2847-runtime-full",
+  "cases": [
+    {
+      "preparation": {
+        "token": 536870912,
+        "technology": 45,
+        "wallet": 20000,
+        "enemy": true,
+        "demo": 0
+      },
+      "foundation": [
+        {
+          "type": 123,
+          "sid": 15265,
+          "frames": 800
+        },
+        {
+          "type": 85,
+          "sid": 15267,
+          "frames": 650
+        }
+      ],
+      "type": 71,
+      "amount": 199,
+      "cost": 200,
+      "accepted": false,
+      "wallet": 199,
+      "displayed": 199,
+      "count": 0,
+      "sid": 0,
+      "stock": 171,
+      "stockFree": false,
+      "poolSame": true,
+      "brainSame": true,
+      "kernelSame": true,
+      "errors": []
+    },
+    {
+      "preparation": {
+        "token": 536870912,
+        "technology": 45,
+        "wallet": 20000,
+        "enemy": true,
+        "demo": 0
+      },
+      "foundation": [
+        {
+          "type": 123,
+          "sid": 15265,
+          "frames": 800
+        },
+        {
+          "type": 85,
+          "sid": 15267,
+          "frames": 650
+        }
+      ],
+      "type": 71,
+      "amount": 200,
+      "cost": 200,
+      "accepted": true,
+      "wallet": 0,
+      "displayed": 200,
+      "count": 1,
+      "sid": 15269,
+      "stock": 171,
+      "stockFree": true,
+      "poolSame": false,
+      "brainSame": false,
+      "kernelSame": false,
+      "completionFrames": 50,
+      "completed": {
+        "wallet": 0,
+        "live": true,
+        "building": false
+      },
+      "errors": []
+    },
+    {
+      "preparation": {
+        "token": 536870912,
+        "technology": 45,
+        "wallet": 20000,
+        "enemy": true,
+        "demo": 0
+      },
+      "foundation": [
+        {
+          "type": 123,
+          "sid": 15274,
+          "frames": 800
+        },
+        {
+          "type": 85,
+          "sid": 15276,
+          "frames": 650
+        }
+      ],
+      "type": 71,
+      "amount": 201,
+      "cost": 200,
+      "accepted": true,
+      "wallet": 1,
+      "displayed": 201,
+      "count": 1,
+      "sid": 15278,
+      "stock": 172,
+      "stockFree": true,
+      "poolSame": false,
+      "brainSame": false,
+      "kernelSame": false,
+      "completionFrames": 50,
+      "completed": {
+        "wallet": 1,
+        "live": true,
+        "building": false
+      },
+      "errors": []
+    },
+    {
+      "preparation": {
+        "token": 536870912,
+        "technology": 45,
+        "wallet": 20000,
+        "enemy": true,
+        "demo": 0
+      },
+      "foundation": [
+        {
+          "type": 123,
+          "sid": 15274,
+          "frames": 800
+        },
+        {
+          "type": 85,
+          "sid": 15276,
+          "frames": 650
+        }
+      ],
+      "type": 78,
+      "amount": 299,
+      "cost": 300,
+      "accepted": false,
+      "wallet": 299,
+      "displayed": 299,
+      "count": 0,
+      "sid": 0,
+      "stock": 211,
+      "stockFree": false,
+      "poolSame": true,
+      "brainSame": true,
+      "kernelSame": true,
+      "errors": []
+    },
+    {
+      "preparation": {
+        "token": 536870912,
+        "technology": 45,
+        "wallet": 20000,
+        "enemy": true,
+        "demo": 0
+      },
+      "foundation": [
+        {
+          "type": 123,
+          "sid": 15274,
+          "frames": 800
+        },
+        {
+          "type": 85,
+          "sid": 15276,
+          "frames": 650
+        }
+      ],
+      "type": 78,
+      "amount": 300,
+      "cost": 300,
+      "accepted": true,
+      "wallet": 0,
+      "displayed": 300,
+      "count": 1,
+      "sid": 15278,
+      "stock": 211,
+      "stockFree": true,
+      "poolSame": false,
+      "brainSame": false,
+      "kernelSame": false,
+      "completionFrames": 50,
+      "completed": {
+        "wallet": 0,
+        "live": true,
+        "building": false
+      },
+      "errors": []
+    },
+    {
+      "preparation": {
+        "token": 536870912,
+        "technology": 45,
+        "wallet": 20000,
+        "enemy": true,
+        "demo": 0
+      },
+      "foundation": [
+        {
+          "type": 123,
+          "sid": 15265,
+          "frames": 800
+        },
+        {
+          "type": 85,
+          "sid": 15267,
+          "frames": 650
+        }
+      ],
+      "type": 78,
+      "amount": 301,
+      "cost": 300,
+      "accepted": true,
+      "wallet": 1,
+      "displayed": 301,
+      "count": 1,
+      "sid": 15269,
+      "stock": 210,
+      "stockFree": true,
+      "poolSame": false,
+      "brainSame": false,
+      "kernelSame": false,
+      "completionFrames": 50,
+      "completed": {
+        "wallet": 1,
+        "live": true,
+        "building": false
+      },
+      "errors": []
+    }
+  ]
+}
