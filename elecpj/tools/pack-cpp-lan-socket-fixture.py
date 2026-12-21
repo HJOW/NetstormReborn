@@ -256,6 +256,8 @@ def main():
             files[f"{role}.startup.json"] = original
             if record.get("startupFort"):  # 두 번째 실행의 시작 Fort 원문을 재생 입력으로 보존한다(E2918).
                 files[f"{role}.startup.fort"] = (root / "startup.fort").read_bytes()
+                if (root / "startup.options.cfg").exists():
+                    files[f"{role}.startup.options.cfg"] = (root / "startup.options.cfg").read_bytes()
             for name, expected in record["files"].items():  # 실제로 존재했던 초기 후보만 해당 원문 해시와 함께 복사한다.
                 if expected["existed"]:
                     snapshot = expected.get("snapshot")

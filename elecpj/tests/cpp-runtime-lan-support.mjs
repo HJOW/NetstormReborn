@@ -26,6 +26,7 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
     if (stateAllocationReplay !== null && typeof stateAllocationReplay !== 'function') throw new TypeError('C++ 실제 State 할당 입력 결속 함수 필요');
     if (incomeAllocationReplay !== null && typeof incomeAllocationReplay !== 'function') throw new TypeError('C++ 실제 수입 할당 입력 결속 함수 필요');
     const io = editorFileIpcScene(scope), saved = new SavedStateFile(io.metadataRoot);
+    if (client.startupOptions) { const folder = path.join(io.metadataRoot, 'Saves'); fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(path.join(folder, 'options.cfg'), client.startupOptions); } // 두 번째 실행의 시작 옵션을 CPP가 읽은 것과 같은 바이트로 미리 둔다.
     if (client.startupFort) { const folder = path.join(io.workRoot, 'D'); fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(path.join(folder, ['SceneHost', 'ScenePeer', 'SceneRemote'][client.owner - 1] + '.fort'), client.startupFort); } // 두 번째 실행의 시작 Fort를 CPP가 읽은 것과 같은 바이트로 미리 둔다(EL-9-08). scope.after(() => saved.dispose());
     const sessions = []; let application = null; // 각 보호 포트와 실제 OS 세션은 현재 앱만 소유하고 Client 뒤에 반납한다.
     scope.after(() => Promise.all(sessions.map(session => session.dispose())));
@@ -64,6 +65,7 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
             const attach = () => attachCppRuntimeNativeScene(scope, app, client, { io, saved, startupStateCheck, prepareClient(current) {
                 attachMenuButtonDocument(current);
                 if (ports) { current._gameData.setInt('lanLobbyPort', ports[0]); current._gameData.setInt('gameServerPort', ports[client.owner]); current._gameData.set('lanServerAddress', '127.0.0.1'); } // 수집 CLI의 같은 초기 설정이며 최종 cfg/장기 전역을 대입하지 않는다.
+                const startupIntro = client.startup?.values?.intro; if (typeof startupIntro === 'string' && startupIntro !== '') current._gameData.setInt('intro', Number.parseInt(startupIntro, 10)); // 부팅 설정의 intro 인자(두 번째 실행은 저장된 옵션의 영상 재생을 끈다).
                 const teleportFree = client.startup?.values?.getTeleportTechFree; if (typeof teleportFree === 'string' && teleportFree !== '') current._gameData.setInt('getTeleportTechFree', Number.parseInt(teleportFree, 10)); // 수집 CLI의 --extra-setting과 같은 Deck 분기 설정이다(EL-9-76).
                 const store = new ModStore({ storage: host.storage, validatePackage: text => readModPackage(text, { parse }) }), mods = new ModManager({ host: new ModGameHost(current), source: current._modTimeSource, store, createWorker: unused });
                 current._mods = mods; scope.after(() => mods.dispose()); // 실제 보호 저장소의 부재를 읽으며 미선택 guest 실행은 거부한다.

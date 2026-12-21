@@ -75,6 +75,8 @@ class ScenePeer(Peer):
             shutil.rmtree(self.user / "Diagnostics", ignore_errors=True)
             for start_fort in sorted((self.user / "CustomMaps" / "D").glob("*.fort")):  # 두 번째 실행의 시작 Fort를 재생 입력으로 보존한다(E2918).
                 shutil.copyfile(start_fort, self.output / "startup.fort")
+            if (self.user / "Saves" / "options.cfg").is_file():  # 첫 실행이 저장한 옵션(`intro` 표지 등)이 두 번째 실행의 시작 흐름을 정하므로 재생 입력으로 보존한다.
+                shutil.copyfile(self.user / "Saves" / "options.cfg", self.output / "startup.options.cfg")
             for recovery in ("!state.dat", "!state.dat.lan"):  # 직전 전투의 복구 저장은 "Reconnecting to Game Server"/복구 오류 화면을 시작하므로 저장된 Fort와 설정만 이어받는다.
                 (self.user / "Saves" / recovery).unlink(missing_ok=True)
         elif self.user.exists():
