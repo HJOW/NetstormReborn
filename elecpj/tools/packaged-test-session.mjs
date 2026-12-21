@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifyPackage } from './package.mjs';
+import {readNativeTestWindow,positionNativeTestWindow} from './native-test-window.mjs';
 
 // 앱 Worker 준비 전 자동 부착을 피하고 실제 렌더러 준비만 로컬 CDP로 조회한다.
 async function waitForRenderer(endpoint, child) {
@@ -56,6 +57,8 @@ export async function launchPackagedTest(directory, user) {
         return {
             // 개발 실행과 같은 창 조회 인터페이스다.
             firstWindow: async () => page,
+            // 자기 ChildProcess의 실제 정체성을 재조회한 뒤 창을 이동해 완전 가림을 피한다.
+            positionWindow: async (left,top) => positionNativeTestWindow(child,await readNativeTestWindow(child),left,top),
             // 게임의 원래 종료를 먼저 요청하고 이번 자식 프로세스만 정리한다.
             close: async () => {
                 if (child.exitCode === null) await page.evaluate(() => window.netstorm.quit()).catch(() => {});

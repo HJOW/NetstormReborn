@@ -1,0 +1,522 @@
+{
+  "sourceBefore": "931c8c41b",
+  "productSource": "36b8645be",
+  "productChanged": false,
+  "passed": true,
+  "normalExits": 4,
+  "packageDirectory": "H:\\Workspace\\git\\NetstormReborn\\extracted\\native-checkpoint-2879-package\\build-ovcS3f\\Netstorm-win32-x64",
+  "packageFiles": 2253,
+  "executableSha256": "9c3f651dd0d5d4de21583b8a9fcc3e75e0936b6f9b4a2efbf8e4c106649ecf39",
+  "compiledFilesMatched": 58,
+  "runtime": "extracted/native-checkpoint-2879-runtime-r7/report.json",
+  "cases": [
+    {
+      "role": "Host",
+      "fort": "Nativehost",
+      "sourceCore": [
+        11,
+        0,
+        7,
+        0,
+        1,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "battle": {
+        "phase": 14,
+        "next": 0,
+        "loaded": true,
+        "ready": true,
+        "connecting": false,
+        "owner": 1,
+        "core": [
+          12,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        "applicationState": "mainMenu",
+        "fixed": 0,
+        "hidden": false,
+        "focused": true,
+        "frame": 282,
+        "paused": false,
+        "nativeInput": false,
+        "display": true,
+        "input": true,
+        "queue": 0,
+        "first": null,
+        "end": 0,
+        "begin": 0,
+        "heartbeats": 1,
+        "dialog": null,
+        "inspectionCalls": [],
+        "question": false
+      },
+      "checkpoint": {
+        "kind": "LanEmpty",
+        "sha256": "d647358eb87834d1bb6b3e97e11e45bc3840197921593fa62f92247c8b16b819",
+        "owner": 1,
+        "core": [
+          12,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        "loginEnd": 0
+      },
+      "runs": [
+        {
+          "restart": false,
+          "placement": {
+            "started": "639334616755954715",
+            "pid": 13908,
+            "title": "NetStorm",
+            "running": true,
+            "responding": true,
+            "handle": "5114042",
+            "left": 0,
+            "executable": "H:\\Workspace\\git\\NetstormReborn\\extracted\\native-checkpoint-2879-package\\build-ovcS3f\\Netstorm-win32-x64\\Netstorm.exe",
+            "top": 0,
+            "accepted": true
+          },
+          "errors": [],
+          "warnings": [],
+          "external": [],
+          "initial": {
+            "phase": 6,
+            "next": 0,
+            "loaded": true,
+            "ready": false,
+            "connecting": false,
+            "owner": 1,
+            "core": [
+              11,
+              0,
+              7,
+              0,
+              1,
+              0,
+              0,
+              4,
+              0,
+              0
+            ],
+            "applicationState": "mainMenu",
+            "fixed": 0,
+            "hidden": false,
+            "focused": true,
+            "frame": 20,
+            "paused": false,
+            "nativeInput": false,
+            "display": true,
+            "input": true,
+            "queue": 0,
+            "first": null,
+            "end": 0,
+            "begin": 0,
+            "heartbeats": 0,
+            "dialog": null,
+            "inspectionCalls": [],
+            "question": false
+          },
+          "diskCore": [
+            12,
+            0,
+            7,
+            0,
+            1,
+            0,
+            0,
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "restart": true,
+          "placement": {
+            "started": "639334616959338565",
+            "pid": 35060,
+            "title": "NetStorm",
+            "running": true,
+            "responding": true,
+            "handle": "36112490",
+            "left": 0,
+            "executable": "H:\\Workspace\\git\\NetstormReborn\\extracted\\native-checkpoint-2879-package\\build-ovcS3f\\Netstorm-win32-x64\\Netstorm.exe",
+            "top": 0,
+            "accepted": true
+          },
+          "errors": [],
+          "warnings": [],
+          "external": [],
+          "initial": {
+            "phase": 6,
+            "next": 0,
+            "loaded": true,
+            "ready": false,
+            "connecting": false,
+            "owner": 1,
+            "core": [
+              12,
+              0,
+              7,
+              0,
+              1,
+              0,
+              0,
+              4,
+              0,
+              0
+            ],
+            "applicationState": "mainMenu",
+            "fixed": 0,
+            "hidden": false,
+            "focused": true,
+            "frame": 20,
+            "paused": false,
+            "nativeInput": false,
+            "display": true,
+            "input": true,
+            "queue": 0,
+            "first": null,
+            "end": 0,
+            "begin": 0,
+            "heartbeats": 0,
+            "dialog": null,
+            "inspectionCalls": [
+              {
+                "name": "inspectSaved",
+                "value": 0,
+                "before": [
+                  12,
+                  0,
+                  7,
+                  0,
+                  1,
+                  0,
+                  0,
+                  4,
+                  0,
+                  0
+                ],
+                "after": [
+                  12,
+                  0,
+                  7,
+                  0,
+                  1,
+                  0,
+                  0,
+                  4,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "question": false
+          },
+          "diskCore": [
+            12,
+            0,
+            7,
+            0,
+            1,
+            0,
+            0,
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "inputFiles": 8,
+      "inputInventorySha256": "057adcab8aeadfe37a827d2d1f79aaa9c796e4937a4b2f31acc438bc2f3b264e"
+    },
+    {
+      "role": "Peer",
+      "fort": "Nativebot",
+      "sourceCore": [
+        13,
+        0,
+        5,
+        0,
+        2,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "battle": {
+        "phase": 14,
+        "next": 0,
+        "loaded": true,
+        "ready": true,
+        "connecting": false,
+        "owner": 2,
+        "core": [
+          14,
+          0,
+          5,
+          0,
+          2,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "applicationState": "mainMenu",
+        "fixed": 0,
+        "hidden": false,
+        "focused": true,
+        "frame": 198,
+        "paused": false,
+        "nativeInput": false,
+        "display": true,
+        "input": true,
+        "queue": 0,
+        "first": null,
+        "end": 0,
+        "begin": 0,
+        "heartbeats": 1,
+        "dialog": null,
+        "inspectionCalls": [],
+        "question": false
+      },
+      "checkpoint": {
+        "kind": "LanEmpty",
+        "sha256": "6c9f4811746dca26507a97de19c6845e2e274032f207837c24c25e2a506dab8f",
+        "owner": 2,
+        "core": [
+          14,
+          0,
+          5,
+          0,
+          2,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "loginEnd": 0
+      },
+      "runs": [
+        {
+          "restart": false,
+          "placement": {
+            "started": "639334616785721658",
+            "pid": 35996,
+            "title": "NetStorm",
+            "running": true,
+            "responding": true,
+            "handle": "20580368",
+            "left": 800,
+            "executable": "H:\\Workspace\\git\\NetstormReborn\\extracted\\native-checkpoint-2879-package\\build-ovcS3f\\Netstorm-win32-x64\\Netstorm.exe",
+            "top": 0,
+            "accepted": true
+          },
+          "errors": [],
+          "warnings": [],
+          "external": [],
+          "initial": {
+            "phase": 6,
+            "next": 0,
+            "loaded": true,
+            "ready": false,
+            "connecting": false,
+            "owner": 1,
+            "core": [
+              13,
+              0,
+              5,
+              0,
+              2,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            "applicationState": "mainMenu",
+            "fixed": 0,
+            "hidden": false,
+            "focused": true,
+            "frame": 20,
+            "paused": false,
+            "nativeInput": false,
+            "display": true,
+            "input": true,
+            "queue": 0,
+            "first": null,
+            "end": 0,
+            "begin": 0,
+            "heartbeats": 0,
+            "dialog": null,
+            "inspectionCalls": [],
+            "question": false
+          },
+          "diskCore": [
+            14,
+            0,
+            5,
+            0,
+            2,
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "restart": true,
+          "placement": {
+            "started": "639334616999369928",
+            "pid": 31012,
+            "title": "NetStorm",
+            "running": true,
+            "responding": true,
+            "handle": "9240746",
+            "left": 800,
+            "executable": "H:\\Workspace\\git\\NetstormReborn\\extracted\\native-checkpoint-2879-package\\build-ovcS3f\\Netstorm-win32-x64\\Netstorm.exe",
+            "top": 0,
+            "accepted": true
+          },
+          "errors": [],
+          "warnings": [],
+          "external": [],
+          "initial": {
+            "phase": 6,
+            "next": 0,
+            "loaded": true,
+            "ready": false,
+            "connecting": false,
+            "owner": 1,
+            "core": [
+              14,
+              0,
+              5,
+              0,
+              2,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            "applicationState": "mainMenu",
+            "fixed": 0,
+            "hidden": false,
+            "focused": true,
+            "frame": 20,
+            "paused": false,
+            "nativeInput": false,
+            "display": true,
+            "input": true,
+            "queue": 0,
+            "first": null,
+            "end": 0,
+            "begin": 0,
+            "heartbeats": 0,
+            "dialog": "A battle was started 0.1 minutes ago, but was not cleanly exited.  Attempt to reconnect?\n\n",
+            "inspectionCalls": [
+              {
+                "name": "inspectSaved",
+                "value": 981689,
+                "before": [
+                  14,
+                  0,
+                  5,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0,
+                  2,
+                  0
+                ],
+                "after": [
+                  14,
+                  0,
+                  5,
+                  0,
+                  2,
+                  0,
+                  0,
+                  0,
+                  2,
+                  0
+                ]
+              }
+            ],
+            "question": true
+          },
+          "diskCore": [
+            14,
+            0,
+            5,
+            0,
+            2,
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        }
+      ],
+      "inputFiles": 8,
+      "inputInventorySha256": "09f8130828a1f21335cf998f069998605e584f9cef9d340e0f504d1da668832f"
+    }
+  ],
+  "failedAttempts": [
+    {
+      "attempt": 1,
+      "error": "page.evaluate: Error: 고정 시각 모드(?fixed=밀리초)에서만 프레임을 직접 진행합니다.\n    at Netstorm.stepFixedFrames (netstorm-app://game/dist/netstorm-electron.bundle.js:2:3687708)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:23)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at clickLabel (H:\\Workspace\\git\\NetstormReborn\\tools\\testing\\ai-production-ui.mjs:18:58)\n    at async click (H:\\Workspace\\git\\NetstormReborn\\elecpj\\tools\\smoke-native-checkpoint.mjs:33:60)\n    at async launch (H:\\Workspace\\git\\NetstormReborn\\elecpj\\tools\\smoke-native-checkpoint.mjs:41:1222)\n    at async file:///H:/Workspace/git/NetstormReborn/elecpj/tools/smoke-native-checkpoint.mjs:52:16",
+      "normalExits": 0
+    },
+    {
+      "attempt": 2,
+      "error": "page.waitForFunction: Timeout 30000ms exceeded.\n    at click (H:\\Workspace\\git\\NetstormReborn\\elecpj\\tools\\smoke-native-checkpoint.mjs:32:71)\n    at async file:///H:/Workspace/git/NetstormReborn/elecpj/tools/smoke-native-checkpoint.mjs:52:30",
+      "normalExits": 0
+    },
+    {
+      "attempt": 3,
+      "error": "page.waitForFunction: Timeout 30000ms exceeded.\n    at click (H:\\Workspace\\git\\NetstormReborn\\elecpj\\tools\\smoke-native-checkpoint.mjs:32:71)\n    at async file:///H:/Workspace/git/NetstormReborn/elecpj/tools/smoke-native-checkpoint.mjs:52:30",
+      "normalExits": 0
+    },
+    {
+      "attempt": 4,
+      "error": "page.waitForFunction: Timeout 30000ms exceeded.\n    at click (H:\\Workspace\\git\\NetstormReborn\\elecpj\\tools\\smoke-native-checkpoint.mjs:32:71)\n    at async file:///H:/Workspace/git/NetstormReborn/elecpj/tools/smoke-native-checkpoint.mjs:52:30",
+      "normalExits": 0
+    },
+    {
+      "attempt": 5,
+      "error": "cdpSession.send: Protocol error (Browser.getWindowForTarget): 'Browser.getWindowForTarget' wasn't found\n    at launch (H:\\Workspace\\git\\NetstormReborn\\elecpj\\tools\\smoke-native-checkpoint.mjs:40:287)\n    at async file:///H:/Workspace/git/NetstormReborn/elecpj/tools/smoke-native-checkpoint.mjs:51:16",
+      "normalExits": 0
+    },
+    {
+      "attempt": 6,
+      "error": "Error: 실제 검사 기한 초과:일반 Fort/복구 질문\n    at until (file:///H:/Workspace/git/NetstormReborn/elecpj/tools/smoke-native-checkpoint.mjs:28:219)\n    at async launch (file:///H:/Workspace/git/NetstormReborn/elecpj/tools/smoke-native-checkpoint.mjs:40:1406)\n    at async file:///H:/Workspace/git/NetstormReborn/elecpj/tools/smoke-native-checkpoint.mjs:62:83",
+      "normalExits": 2
+    }
+  ]
+}

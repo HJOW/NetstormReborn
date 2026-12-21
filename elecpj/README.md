@@ -115,3 +115,5 @@ Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-nets
 - Help와 게임 중 About의 Technical Help는 외부 실행기 대신 게임 안에서 버전과 로그 위치를 안내한다. [검증](../docs/elecpj-technical-help-2183-20261212.md)
 
 복구 안내의 조회/반영 실제 검사는 `node elecpj/tools/smoke-state-inspection.mjs <배포폴더> <새결과폴더> <CPP부분적재host/user프로필> [Fort이름]`이다. 입력을 복사해 부분 파일·영어/한국어 질문·No·Yes의 Apply 선택과 Core 보존을 검증한다. 정상 양끝 재접속 완료와 구별한다. [사용법/범위](../docs/elecpj-state-inspection-2870-20261221.md)
+
+Windows 두 실제 창의 정상 시작·활동·비영 통계/재읽기 검사는 `node elecpj/tools/smoke-native-checkpoint.mjs <배포폴더> <새결과폴더> <host·bot프로필부모>`다. 실제 자기 창만 배치하고 원본 프로필을 복사·보존한다. 부분 적재 중 호스트 상실과 전체 재접속 완료는 별도다. [사용법/범위](../docs/elecpj-native-checkpoint-2879-20261221.md)
