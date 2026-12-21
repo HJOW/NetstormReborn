@@ -251,9 +251,11 @@ def main():
         if startup.exists():
             original = startup.read_bytes()
             record = json.loads(original)
-            if record.get("format") != 2 or record.get("userDataExisted") is not False or record.get("verifiedUnchangedOnExit") is not True:
+            if record.get("format") != 2 or record.get("userDataExisted") is not bool(record.get("startupFort")) or record.get("verifiedUnchangedOnExit") is not True:
                 parser.error("부팅 전 격리/설정 원문 안정성 관측이 필요합니다")
             files[f"{role}.startup.json"] = original
+            if record.get("startupFort"):  # 두 번째 실행의 시작 Fort 원문을 재생 입력으로 보존한다(E2918).
+                files[f"{role}.startup.fort"] = (root / "startup.fort").read_bytes()
             for name, expected in record["files"].items():  # 실제로 존재했던 초기 후보만 해당 원문 해시와 함께 복사한다.
                 if expected["existed"]:
                     snapshot = expected.get("snapshot")

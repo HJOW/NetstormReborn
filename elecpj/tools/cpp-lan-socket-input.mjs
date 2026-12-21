@@ -45,6 +45,7 @@ export function readCppLanSocketInput(folder){
         const {role,timeTape,frameTable}=client,bytes=gunzipSync(read(role+'.sockets.tsv.gz')),raw=manifest.raw?.[role]?.['sockets.tsv'],origin=manifest.origins?.[role];
         if(!raw||bytes.length!==raw.bytes||replayInputHash(bytes)!==raw.sha256||!origin||!Number.isSafeInteger(origin.bytes)||origin.bytes<1||!/^[0-9a-f]{64}$/u.test(origin.sha256))throw new Error('C++ 소켓 입력 원시 출처/해시 불일치');
         for(const [name,data] of [['time.dat',timeTape],['frames.tsv',Buffer.from(gunzipSync(read(role+'.frames.tsv.gz')))]] ){const expected=manifest.raw[role][name];if(data.length!==expected?.bytes||replayInputHash(data)!==expected.sha256)throw new Error('C++ 소켓 입력 시각/프레임 원시 해시 불일치');} // 압축 앞 원문도 독립 검증한다.
+        const startupFortName=role+'.startup.fort',startupFort=Object.hasOwn(manifest.files,startupFortName)?read(startupFortName):null; // 두 번째 실행의 시작 Fort 원문이며 없으면 첫 실행(빈 사용자 폴더)이다.
         const startupName=role+'.startup.json',startup=Object.hasOwn(manifest.files,startupName)?parseCppStartupConfig(read(startupName).toString('utf8'),name=>read(role+'.'+name)):null;
         if(manifest.capture!=='E2226'&&!startup)throw new Error('C++ 새 소켓 입력의 부팅 원문 누락');
         if(startup&&(Number(startup.values.registeredSubId)!==0x610001+client.owner-1||Number(startup.values.lanLobbyPort)!==replay.result.ports[0]||Number(startup.values.gameServerPort)!==replay.result.ports[client.owner]||startup.values.lastMultiplayerFort!==['SceneHost','ScenePeer','SceneRemote'][client.owner-1]))throw new Error('C++ 부팅 입력과 같은 역할/포트 불일치');
@@ -153,7 +154,7 @@ export function readCppLanSocketInput(folder){
                 clientGlobals??={};clientGlobals[label]={text:raw.toString('utf8'),data};
             }
         }
-        return{...client,crtClock,stateAllocation,spAllocation,incomeAllocation,deadlines,clientGlobals,gameplayGlobals,gameplayOwners,surfaceTypes,surfaceSpatial,localState,connectionRegistry,surfaceLists,chunkMap,productionDeck,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
+        return{...client,startupFort,crtClock,stateAllocation,spAllocation,incomeAllocation,deadlines,clientGlobals,gameplayGlobals,gameplayOwners,surfaceTypes,surfaceSpatial,localState,connectionRegistry,surfaceLists,chunkMap,productionDeck,socketTable:parseCppSocketTable(bytes.toString('utf8'),{frames:frameTable,time:timeTape}),actions:parseCppLanActions(JSON.stringify(actions[role]),role),startup};
     });
     return{...replay,clients};
 }

@@ -73,6 +73,8 @@ class ScenePeer(Peer):
                 raise RuntimeError("이전 수집의 UserData가 없습니다: " + str(previous))
             shutil.copytree(previous, self.user)
             shutil.rmtree(self.user / "Diagnostics", ignore_errors=True)
+            for start_fort in sorted((self.user / "CustomMaps" / "D").glob("*.fort")):  # 두 번째 실행의 시작 Fort를 재생 입력으로 보존한다(E2918).
+                shutil.copyfile(start_fort, self.output / "startup.fort")
             for recovery in ("!state.dat", "!state.dat.lan"):  # 직전 전투의 복구 저장은 "Reconnecting to Game Server"/복구 오류 화면을 시작하므로 저장된 Fort와 설정만 이어받는다.
                 (self.user / "Saves" / recovery).unlink(missing_ok=True)
         elif self.user.exists():
@@ -84,6 +86,7 @@ class ScenePeer(Peer):
         names = ([identity + ".cfg"] if identity else []) + ["user.cfg", "options.cfg", "dev.cfg", "guild.cfg", "setup.cfg"]  # 실제 ConfigInterface::Startup의 우선순위다. demo.cfg는 로드하지 않는다.
         self.startup_sources = {name: game / "d" / name for name in names}  # 실제 기본/이관 후보의 경로이며 원본은 읽기만 한다.
         self.startup = {"format": 2, "userDataExisted": reuse_user_from is not None, "command": command[1:], "environment": environment, "files": {}}  # 실제 Popen 인수와 최초 파일 존재/원문이다.
+        self.startup["startupFort"] = (self.output / "startup.fort").exists()  # 두 번째 실행의 시작 Fort 보존 여부다(E2918).
         for index, (name, original) in enumerate(self.startup_sources.items()):  # Native 프로세스가 뜨기 전에 원문 바이트를 별도 새 관측 파일로 보존한다.
             exists = original.is_file()
             data = original.read_bytes() if exists else None

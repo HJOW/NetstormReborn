@@ -2,6 +2,8 @@
 import { Netstorm } from '../../webpj/www/netstorm.js';
 import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { createRequire } from 'node:module';
+import fs from 'node:fs'; // 두 번째 실행의 시작 Fort를 임시 작업 폴더에 둔다.
+import path from 'node:path';
 import { MessageChannel } from 'node:worker_threads';
 import { createElectronPlatform } from '../src/platform/game-platform.js';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
@@ -23,7 +25,8 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
     if (crtReplay !== null && typeof crtReplay !== 'function') throw new TypeError('C++ 실제 CRT 재생 결속 함수 필요');
     if (stateAllocationReplay !== null && typeof stateAllocationReplay !== 'function') throw new TypeError('C++ 실제 State 할당 입력 결속 함수 필요');
     if (incomeAllocationReplay !== null && typeof incomeAllocationReplay !== 'function') throw new TypeError('C++ 실제 수입 할당 입력 결속 함수 필요');
-    const io = editorFileIpcScene(scope), saved = new SavedStateFile(io.metadataRoot); scope.after(() => saved.dispose());
+    const io = editorFileIpcScene(scope), saved = new SavedStateFile(io.metadataRoot);
+    if (client.startupFort) { const folder = path.join(io.workRoot, 'D'); fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(path.join(folder, ['SceneHost', 'ScenePeer', 'SceneRemote'][client.owner - 1] + '.fort'), client.startupFort); } // 두 번째 실행의 시작 Fort를 CPP가 읽은 것과 같은 바이트로 미리 둔다(EL-9-08). scope.after(() => saved.dispose());
     const sessions = []; let application = null; // 각 보호 포트와 실제 OS 세션은 현재 앱만 소유하고 Client 뒤에 반납한다.
     scope.after(() => Promise.all(sessions.map(session => session.dispose())));
     const unused = () => { throw new Error('C++ Fort 재생에서 아직 선택하지 않은 실제 OS 전송 장치'); };
