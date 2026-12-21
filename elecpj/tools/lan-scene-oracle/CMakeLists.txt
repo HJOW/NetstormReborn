@@ -151,7 +151,7 @@ if(LAN_SCENE_RECORD_PRODUCTION_DECK)
     # 같은 요청의 청크 지도 바로 뒤에 실제 Client Player 기록의 생산 Deck 블록을 붙인다.
     scene_replace_once([=[#include "observed-chunk-map.h"]=] [=[#include "observed-chunk-map.h"
 #include "observed-production-deck.h"]=])
-    scene_replace_once([=[netstorm::observation::DumpObservedChunkMap(surface->chunks))]=] [=[netstorm::observation::DumpObservedChunkMap(surface->chunks)+netstorm::observation::DumpObservedProductionDeck(client.PlayerRecords()))]=])
+    scene_replace_once([=[netstorm::observation::DumpObservedChunkMap(surface->chunks))]=] [=[netstorm::observation::DumpObservedChunkMap(surface->chunks)+netstorm::observation::DumpObservedProductionDeck(client))]=])
 endif()
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/McpServerScene.cpp" "${scene_protocol}")
 

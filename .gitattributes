@@ -3546,3 +3546,5 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2900/** -text whitespace=-blank-at-e
 elecpj/tests/fixtures/cpp-lan-socket-input-e2901/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/cpp-lan-socket-input-e2914/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/cpp-lan-socket-input-e2918/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/cpp-lan-socket-input-e2923/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/cpp-lan-socket-input-e2924/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

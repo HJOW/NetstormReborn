@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { dumpCppProductionDeck, parseCppProductionDeck, compareCppProductionDeckObservations } from '../tools/cpp-production-deck.mjs';
+import { dumpCppProductionDeck, parseCppProductionDeck, parseCppPlayerFort, dumpCppPlayerFort, compareCppProductionDeckObservations } from '../tools/cpp-production-deck.mjs';
 import { RawProductionDeckStorage } from '../../webpj/www/core/raw-production-deck.js';
 
 // 352바이트 블록을 만든다: 첫 항목 5바이트, 개수(+0x14c)와 가중합(+0x150).
@@ -30,7 +30,7 @@ test('덤프는 토큰 순서의 블록을 쓰고 파서는 판·블록 수·352
     assert.deepEqual(rows.map(row => row[1]), ['805306368', '805306720']); // 토큰 오름차순이다.
     assert.ok(text.startsWith('netstorm_production_deck\t1\nblocks\t2\n'));
     assert.throws(() => parseCppProductionDeck(text.replace('blocks\t2', 'blocks\t3')), /블록 행 수/u);
-    assert.throws(() => parseCppProductionDeck(text.replace('netstorm_production_deck\t1', 'netstorm_production_deck\t2')), /판번호/u);
+    assert.throws(() => parseCppProductionDeck(text.replace('netstorm_production_deck\t1', 'netstorm_production_deck\t9')), /판번호/u);
     assert.throws(() => parseCppProductionDeck(text.replace(/block\t805306368\t[0-9a-f]{704}/u, 'block\t805306368\t00')), /물리/u);
 });
 
@@ -62,4 +62,26 @@ test('실제 JS 저장소의 블록을 덤프하며 Python 분리기가 같은 �
     const python = "import sys;sys.path.insert(0,'tools');from cpp_production_deck_observation import split_production_deck_sidecar as s;t=sys.stdin.read();head,deck=s('PREFIX\\n'+t,True);print(head.strip(),deck==t)";
     assert.equal(execFileSync('python', ['-X', 'utf8', '-I', '-c', python.replace("'tools'", "'" + new URL('../tools', import.meta.url).pathname.slice(1) + "'")], { input: text, encoding: 'utf8' }).trim(), 'PREFIX True');
     assert.throws(() => execFileSync('python', ['-X', 'utf8', '-c', "import sys;sys.path.insert(0,'" + new URL('../tools', import.meta.url).pathname.slice(1) + "');from cpp_production_deck_observation import split_production_deck_sidecar as s;s('abc\\n',True)"], { stdio: 'pipe' }), /Command failed/u);
+});
+
+// 판 2 추가 행(Subscriber·Fort 이름·배지)을 가진 원문과 같은 값을 읽는 JS 앱 대역이다.
+function playerFortSides({ handle = 'ScenePeer', badge = 0 } = {}) {
+    const name = new Uint8Array(256); name.set(Buffer.from(handle, 'latin1'));
+    const hand = new Uint8Array(64); hand.set(Buffer.from(handle, 'latin1'));
+    const badges = new Uint8Array(6160); badges[220 * 3 + 5] = badge;
+    const app = { _clientPlayers: { productionDeckMemory: () => storageWith([]) }, _clientSubscriber: { mySubscriber: () => ({ value: 0xffffffff }), loginSubscriber: () => ({ value: 1 }), handle: () => hand }, _clientFort: { currentBytes: () => name, pendingBytes: () => new Uint8Array(256), selectionMode: () => 0 }, _clientFortBadges: { records: () => badges } };
+    return app;
+}
+
+test('판 2는 Subscriber·Fort 이름·배지 장부를 같은 요청에서 비교한다(NUL 뒤 힙 바이트·판 1 기록은 제외)', () => {
+    const expectedApp = playerFortSides(), actual = dumpCppPlayerFort(expectedApp);
+    const text = `netstorm_production_deck\t2\nblocks\t0\nsubscriber\t${actual.subscriber.my}\t${actual.subscriber.login}\t${actual.subscriber.handle}\nfortNames\t${actual.names.current}\t${actual.names.pending}\t${actual.names.mode}\nbadges\t${actual.badges}\n`;
+    assert.deepEqual(parseCppPlayerFort(text).names, { current: Buffer.from('ScenePeer').toString('hex'), pending: '', mode: 0 });
+    assert.equal(parseCppPlayerFort('netstorm_production_deck\t1\nblocks\t0\n'), null); // 판 1은 추가 값이 없다.
+    const client = { productionDeck: { begin: { text } } };
+    assert.equal(compareCppProductionDeckObservations(playerFortSides(), client, 'begin').count, 0);
+    const different = compareCppProductionDeckObservations(playerFortSides({ handle: 'SceneHost', badge: 7 }), client, 'begin');
+    assert.ok(different.count >= 3); assert.ok(different.examples.some(row => row.field === 'badges' && row.record === 3)); assert.ok(different.examples.some(row => row.field === 'subscriber.handle'));
+    assert.throws(() => parseCppProductionDeck(text.replace(/subscriber\t/u, 'subscribe\t')), /Subscriber/u);
+    assert.throws(() => parseCppProductionDeck(text.replace(/badges\t[0-9a-f]{12320}/u, 'badges\t00')), /배지/u);
 });

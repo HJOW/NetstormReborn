@@ -10,18 +10,50 @@ function unsigned(value, max) {
     return typeof value === 'string' && /^(?:0|[1-9][0-9]*)$/u.test(value) && value.length <= 10 && Number(value) <= max;
 }
 
-// 헤더·블록 수·토큰 오름차순·352바이트 hex를 모두 검증하고 `block` 행 배열을 돌려준다.
+// 판 2의 Subscriber 핸들 바이트 수·배지 장부 바이트 수·Fort 이름 최대 바이트 수다(원문 64·6160·256 중 NUL 앞 255).
+const HANDLE_BYTES = 64, BADGE_BYTES = 6160, NAME_MAX = 255;
+
+// 헤더·블록 수·토큰 오름차순·352바이트 hex를 모두 검증하고 `block` 행 배열을 돌려준다. 판 2의 뒤 세 행(Subscriber·Fort 이름·배지)도 모양을 검증한다.
 export function parseCppProductionDeck(text) {
     if (typeof text !== 'string' || !text.endsWith('\n') || text.includes('\r')) throw new Error('생산 Deck 원문 개행 오류');
     const rows = text.slice(0, -1).split('\n').map(row => row.split('\t'));
-    if (rows.length < 2 || rows[0].join('\t') !== 'netstorm_production_deck\t1' || rows[1].length !== 2 || rows[1][0] !== 'blocks' || !unsigned(rows[1][1], 4096)) throw new Error('생산 Deck 판번호/블록 수 오류');
-    if (rows.length !== 2 + Number(rows[1][1])) throw new Error('생산 Deck 블록 행 수 오류');
+    const version = rows[0].length === 2 && rows[0][0] === 'netstorm_production_deck' ? rows[0][1] : null;
+    if (rows.length < 2 || (version !== '1' && version !== '2') || rows[1].length !== 2 || rows[1][0] !== 'blocks' || !unsigned(rows[1][1], 4096)) throw new Error('생산 Deck 판번호/블록 수 오류');
+    const blocks = Number(rows[1][1]), extra = version === '2' ? 3 : 0;
+    if (rows.length !== 2 + blocks + extra) throw new Error('생산 Deck 블록 행 수 오류');
     let previous = -1;
-    for (const row of rows.slice(2)) {
+    for (const row of rows.slice(2, 2 + blocks)) {
         if (row.length !== 3 || row[0] !== 'block' || !unsigned(row[1], 0xffffffff) || Number(row[1]) <= previous || !new RegExp(`^(?:[0-9a-f]{2}){${DECK_BYTES}}$`, 'u').test(row[2])) throw new Error('생산 Deck 블록 물리 오류');
         previous = Number(row[1]);
     }
-    return rows.slice(2);
+    if (extra) parseCppPlayerFortRows(rows.slice(-3));
+    return rows.slice(2, 2 + blocks);
+}
+
+// 판 2 추가 행 셋(subscriber·fortNames·badges)의 모양을 검증하고 값 객체로 돌려준다.
+function parseCppPlayerFortRows([subscriber, names, badges]) {
+    if (subscriber.length !== 4 || subscriber[0] !== 'subscriber' || !unsigned(subscriber[1], 0xffffffff) || !unsigned(subscriber[2], 0xffffffff) || !new RegExp(`^(?:[0-9a-f]{2}){${HANDLE_BYTES}}$`, 'u').test(subscriber[3])) throw new Error('Subscriber 관측 행 오류');
+    if (names.length !== 4 || names[0] !== 'fortNames' || !new RegExp(`^(?:[0-9a-f]{2}){0,${NAME_MAX}}$`, 'u').test(names[1]) || !new RegExp(`^(?:[0-9a-f]{2}){0,${NAME_MAX}}$`, 'u').test(names[2]) || !unsigned(names[3], 0xffffffff)) throw new Error('Fort 이름 관측 행 오류');
+    if (badges.length !== 2 || badges[0] !== 'badges' || !new RegExp(`^(?:[0-9a-f]{2}){${BADGE_BYTES}}$`, 'u').test(badges[1])) throw new Error('배지 장부 관측 행 오류');
+    return { subscriber: { my: Number(subscriber[1]), login: Number(subscriber[2]), handle: subscriber[3] }, names: { current: names[1], pending: names[2], mode: Number(names[3]) }, badges: badges[1] };
+}
+
+// 판 2 원문에서 Subscriber·Fort 이름·배지 값을 꺼낸다. 판 1이면 null이다.
+export function parseCppPlayerFort(text) {
+    parseCppProductionDeck(text);
+    const rows = text.slice(0, -1).split('\n').map(row => row.split('\t'));
+    return rows[0][1] === '2' ? parseCppPlayerFortRows(rows.slice(-3)) : null;
+}
+
+// 바이트 열을 소문자 hex로 바꾼다.
+function hexOf(bytes) { return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('hex'); }
+
+// 현재 JS Client의 같은 값을 판 2와 같은 모양으로 읽는다. NUL 앞까지의 이름만 쓴다.
+export function dumpCppPlayerFort(app) {
+    const subscriber = app?._clientSubscriber, fort = app?._clientFort, badges = app?._clientFortBadges;
+    if (!subscriber || !fort || !badges) throw new TypeError('Subscriber·Fort·배지 실제 소유자 누락');
+    const untilNul = (bytes) => { const end = bytes.indexOf(0); return hexOf(bytes.subarray(0, end < 0 ? bytes.length : end)); };
+    return { subscriber: { my: subscriber.mySubscriber().value >>> 0, login: subscriber.loginSubscriber().value >>> 0, handle: hexOf(subscriber.handle()) }, names: { current: untilNul(fort.currentBytes()), pending: untilNul(fort.pendingBytes()), mode: fort.selectionMode() >>> 0 }, badges: hexOf(badges.records()) };
 }
 
 // 저장소의 살아 있는 모든 Deck 블록을 토큰 오름차순으로 복사 없이 읽는다. 토큰은 첫 주소에서 352씩 증가해 할당되므로 후보를 순서대로 조회하며(저장소 소유자를 바꾸지 않는다), Player 기록이 가리키지 않는 블록도 C++처럼 포함한다.
@@ -73,6 +105,17 @@ export function compareCppProductionDeckObservations(app, client, label) {
             if (wanted === got) continue;
             if (!mask[offset]) { residue += 1; continue; }
             count += 1; if (examples.length < 32) examples.push({ block, offset, expected: wanted, actual: got });
+        }
+    }
+    const expectedFort = parseCppPlayerFort(expectedText); // 판 2 원문일 때만 Subscriber·Fort 이름·배지를 같은 요청에서 비교한다.
+    if (expectedFort) {
+        const actualFort = dumpCppPlayerFort(app);
+        const same = (field, wanted, got) => { if (wanted !== got) { count += 1; if (examples.length < 32) examples.push({ field, expected: wanted, actual: got }); } };
+        same('subscriber.my', expectedFort.subscriber.my, actualFort.subscriber.my); same('subscriber.login', expectedFort.subscriber.login, actualFort.subscriber.login); same('subscriber.handle', expectedFort.subscriber.handle, actualFort.subscriber.handle);
+        same('fort.current', expectedFort.names.current, actualFort.names.current); same('fort.pending', expectedFort.names.pending, actualFort.names.pending); same('fort.mode', expectedFort.names.mode, actualFort.names.mode);
+        for (let record = 0; record < 28; record += 1) { // 배지 장부는 28개 기록(220바이트)을 모두 비교하고 차이는 기록 번호로 남긴다.
+            const wanted = expectedFort.badges.slice(record * 440, record * 440 + 440), got = actualFort.badges.slice(record * 440, record * 440 + 440);
+            if (wanted !== got) { count += 1; if (examples.length < 32) examples.push({ field: 'badges', record, expected: wanted.slice(0, 40), actual: got.slice(0, 40) }); }
         }
     }
     return { count, examples, residue };

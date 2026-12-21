@@ -139,3 +139,13 @@ free=1 재생의 Gump serial 차이(JS892/CPP882)를 JS와 CPP의 Gump 생성 �
 - **원인:** Multiplayer 클릭 직후 CPP는 기존 Fort를 설치하고 Multiplayer Options 모달(`ShowMultiplayerOptions`)을 연다. `UberGump::Event`는 모달(`rawButtons_->CurrentDialog()`)이 열려 있는 동안 하위 Gump가 0을 돌려줘도 세계 입력 꼬리를 막는다(cpppj `UberGump.cpp` 2006행). JS는 같은 입력 글자 `ScenePeer`의 `n`(0x6e)을 다음 유닛 선택으로 받아 입력 모드를 5로 바꿨고, `m`·`o`(0x6d·0x6f)는 미구현 입력으로 큐 머리에 쌓았으며(3초 안에 풀리지 않으면 버리는 대기가 프레임마다 시계를 한 번 더 읽는다), 이어진 `screen:480,420` 클릭이 선택된 사제의 이동 명령이 돼 `RawCarrierInput.acknowledge`가 게임 난수 `0..2000`을 한 번 더 소비했다.
 - **수정:** `webpj/www/netstorm.js` 캠페인 입력 루프가 Gump의 현재 모달이 있고 명령 사건·ESC가 아니면 그 사건을 Gump로만 보낸다(`unsupported` 판정 앞). 웹의 기존 모달(Send X 숫자 창 등)은 이미 같은 방식으로 처리돼 동작이 달라지지 않는다.
 - **정식 등록:** `elecpj/tests/cpp-runtime-crt-start.test.mjs`에 e2918(정지 프레임 759, 계획 작업 4389)을 더했다. 시작 Fort가 있는 캡처는 이름 입력 창 단언과 새 State 할당 완전 소비 단언을 건너뛴다(기존 Fort를 읽는 흐름이라 이름 창과 새 할당이 없다). 세 Client의 Session·Gump 일련번호·시각·난수·Deck(Peer `deckCount=2`)이 같은 입력 재생에서 모두 같다. fixture는 `elecpj/tests/fixtures/cpp-lan-socket-input-e2918`이다.
+
+## 관측 판 2: Subscriber·Fort 이름·배지 장부(E2922, EL-9-05)
+
+생산 Deck 관측(`--production-deck`)의 같은 MCP 요청 끝에 같은 Client의 세 전역을 더했다(`observed-production-deck.cpp`, 판 `netstorm_production_deck 2`).
+
+- `subscriber\t<my>\t<login>\t<hex 64>`: `ClientSubscriberGlobals`의 my(초기 `0xffffffff`)·login(초기 1) DWORD와 handle 64바이트(첫 NUL 뒤 포함).
+- `fortNames\t<현재 hex>\t<pending hex>\t<선택 모드>`: `ClientFortGlobals`의 두 이름 버퍼(NUL 앞까지만; 뒤는 할당 직후 힙 바이트라 의미 없음)와 `selectionMode`.
+- `badges\t<hex 6160>`: `RawFortBadgesGlobals`의 28×220바이트 전체.
+
+판 1 원문(기존 e2900 등)은 그대로 읽히고 비교는 판 2에서만 이 세 행을 더 본다. Python 분리기·JS 파서·`cpp-production-deck.mjs` 비교기가 같은 형식을 검증한다(검사 5/5). 새 수집 두 건: **e2923**(새 사용자 폴더의 첫 실행)과 **e2924**(그 UserData를 이어받은 두 번째 실행, `--reuse-user-from`·`intro=0`). 두 실행 모두 세 역할의 begin·settled에서 JS의 Subscriber my/login/handle·Fort 이름·배지 장부 28기록이 CPP와 바이트까지 같고(차이 0), Session·Gump·시각·난수·Deck도 같다. 둘 다 `cpp-runtime-crt-start.test.mjs`의 정식 시험이다(정지 프레임 739·774, 계획 작업 4348·4434).
