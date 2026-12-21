@@ -2,7 +2,7 @@
 //  - 원본 관측: constructiondata-x86.tsv 의 `originals` 1780행 — Write 1034(dirty 마스크·form·부모·force·헤더 바이트)·Read 512·ReadNull 32·Receive 162(free/live form·dirty·할당/부착/조회 경계·변동 1/2)·
 //    Wrapper 40(실제 host 에 붙인 건설 프로세스의 전송)에서 사건 순서(A 할당/J 부착/K Kernel 조회)·필드 7항목(dirty·시작/끝 시각 비트·소리·추가)·부모 출력·패킷 전/후 전체·주변 form raw 가 같다.
 //    `originalCD`·`original1037` 행은 다른 판본이라 사용하지 않는다.
-//  - 계약: 부족한 버퍼 길이는 필드/패킷 변경 전에 거부(선언 길이는 읽기 판단에 쓰지 않음), 잘못된 새/기존 수신·할당 실패·필수 경계 누락은 부착 전에 거부, 실제 host 의 전체/부분 전송→수신→Kernel 진행→지연 완료,
+//  - 계약: 부족 쓰기는 불변이며 부족 읽기는 완료한 앞 필드를 보존(선언 길이는 판단에 쓰지 않음), 잘못된 새/기존 수신·할당 실패·필수 경계 누락은 부착 전에 거부, 실제 host 의 전체/부분 전송→수신→Kernel 진행→지연 완료,
 //    다른 프로세스(Regular)·상위 비트 Kernel 번호가 건설 필드를 덮어쓰지 못함, 실제 새 소유 수신(logic+host)의 부착과 잘못된 부모/풀 거부.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-09 WB04-E141: 건설 상태 메시지 이식과 함께 추가)
 import './nan-exact.mjs'; // NaN 비트 대조는 최적화 JIT 를 끈 프로세스에서만 Node v22/v24/v26 에서 같다.
@@ -195,7 +195,7 @@ test('상태 메시지: 시작의 전체 전송과 끝 시각의 부분 전송�
     assert.equal(scene.pool.slot(20000)[40] & 1, 0);
 });
 
-test('상태 메시지: 모든 부족 버퍼 길이는 필드/패킷 변경 전에 거부하고 선언 길이는 읽기 판단에 쓰지 않는다', () => {
+test('상태 메시지: 부족 쓰기는 불변이고 부족 읽기는 완료한 앞 필드를 보존하며 선언 길이를 판단에 쓰지 않는다', () => {
     const fresh = () => ({ dirty: 255, start: 1, end: 2, sound: SOUND, additional: 0x5a });
     const fields = fresh();
     const before = fieldsText(fields);
@@ -276,6 +276,38 @@ test('상태 메시지: 다른 프로세스(Regular)·상위 비트 Kernel 번�
     assert.ok(regular);
     put(packet, 4, regular.form);
     assert.ok(throws(() => receiver.receive(packet)));
+});
+
+// CPP1537처럼 Form 번호 동일성 대신 raw+18의 전체 PID가 선택한 실제 ConstructionProcess를 갱신한다.
+test('상태 메시지: 다른 Form의 같은 실제 PID는 건설 끝 시각만 갱신한다', () => {
+    const scene = new DataScene(); scene.logic.start(20000, 8);
+    const process = scene.host.fromForm(5); assert.ok(process instanceof ConstructionProcess);
+    const pid = scene.kernel.find(process), before = { ...process.fields }, count = scene.kernel.size;
+    const aliasNumber = scene.pool.allocate(2); assert.notEqual(aliasNumber, process.form); const alias = scene.pool.allocated(aliasNumber); alias.fill(0); put(alias, 18, pid);
+    const originalForm = scene.pool.slot(process.form).slice(), aliasBefore = alias.slice(), packet = new Uint8Array(17);
+    put(packet, 4, aliasNumber); packet[8] = 4; new DataView(packet.buffer).setFloat64(9, 26.5, true);
+    new RawConstructionData(scene.pool, scene.state, scene.dataOptions()).receive(packet);
+    assert.deepEqual(process.fields, { ...before, end: 26.5 }); assert.equal(process.form, 5);
+    assert.equal(scene.host.fromForm(aliasNumber), process); assert.equal(scene.kernel.size, count);
+    assert.deepEqual(scene.pool.slot(5), originalForm); assert.deepEqual(alias, aliasBefore);
+});
+
+// PATCH의 부모0은 실제 공통 Attach의 자연 반환이며 decoder가 잘못된 부모로 바꾸지 않는다.
+test('상태 메시지: 새 수신 부모0은 실제 Form/PID를 등록하고 슬롯0 링크를 보존한다', () => {
+    const scene = new DataScene(false), form = scene.pool.layout.serverFirst + 50, packet = new Uint8Array(30), calls = [];
+    packet[8] = 255; put(packet, 4, form);
+    new DataView(packet.buffer).setFloat64(13, 1.25, true); new DataView(packet.buffer).setFloat64(21, 2.5, true); packet[29] = 6;
+    const zeroBefore = scene.pool.slot(0).slice(), freeBefore = scene.pool.freeCount, attach = scene.host.attach.bind(scene.host);
+    // 실제 부착을 그대로 실행하고 선택된 객체·부모·필드만 관측한다.
+    scene.host.attach = (process, type, parent, flags, number) => { calls.push({ process, type, parent, flags, number }); return attach(process, type, parent, flags, number); };
+    new RawConstructionData(scene.pool, scene.state, { logic: scene.logic, host: scene.host }).receive(packet);
+    assert.equal(calls.length, 1); assert.ok(calls[0].process instanceof ConstructionProcess);
+    assert.deepEqual([calls[0].parent, calls[0].flags, calls[0].number], [0, 0x10, form]);
+    assert.deepEqual([calls[0].process.fields.start, calls[0].process.fields.end, calls[0].process.fields.additional], [1.25, 2.5, 6]);
+    assert.equal(scene.kernel.size, 1); assert.equal(scene.kernel.find(calls[0].process), 1);
+    assert.equal(scene.host.fromForm(form), calls[0].process); assert.equal(calls[0].process.parent, 0);
+    assert.equal(new DataView(scene.pool.slot(form).buffer, scene.pool.slot(form).byteOffset + 18, 4).getUint32(0, true), 1);
+    assert.equal(scene.pool.freeCount, freeBefore); assert.deepEqual(scene.pool.slot(0), zeroBefore);
 });
 
 test('상태 메시지: 실제 새 소유 수신(logic+host)은 서버 form 에 건설 프로세스를 부착하고 잘못된 부모/풀을 거부한다', () => {

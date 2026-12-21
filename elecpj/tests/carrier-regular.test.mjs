@@ -225,6 +225,25 @@ test('CPP 운반 Regular fixture는 실제 SHA-256과 8개 VT를 보존한다', 
     assert.deepEqual([...new Set(rows.map(row => Number(row[1])))].sort((a, b) => a - b), [0x503d80, 0x503e50, 0x503f20, 0x503ff0, 0x504198, 0x5040c0, 0x50e568, 0x50f210].sort((a, b) => a - b));
 });
 
+// CPP1515의 실제 Carrier→Damageable 부모가 일반 payload 비트를 보존하고 선택된 피해 장치 누락만 거부해야 한다.
+test('CPP1515 Native 클라우드의 일반 사건은 유한/NaN 비트를 보존하고 피해 사건은 실제 장치를 요구한다', () => {
+    for (const value of [0x3e800000, 0x7fc12345]) { // 독립 CPP의 0.25와 NaN 고정 입력을 같은 실제 Host에 각각 전달한다.
+        const s = scene('resourceFailure'), owner = s.storage;
+        try {
+            const parent = owner.pool.allocate(2), raw = owner.pool.allocated(parent);
+            raw.fill(0); put(raw, 0, 0x504198); raw[10] = typeFor(owner, 0x504198); put(raw, 36, 17);
+            const process = owner.processes.host.addRegular(parent, 2, valueOf(value));
+            assert.ok(process); process.setInitialCount(17); s.trace = '';
+            assert.equal(owner.borrowed, false); process.runFrame();
+            assert.equal(bits(process.payload), value); assert.equal(new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true), 17);
+            assert.equal(owner.borrowed, false); assert.equal(s.trace, '');
+            const damage = owner.processes.host.addRegular(parent, owner.gameAux.damageRegularEvent, 0.25);
+            assert.ok(damage); assert.throws(() => damage.runFrame(), { message: '장기Damageable의실제피해사건미연결' });
+            assert.equal(new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true), 17); assert.equal(owner.borrowed, false);
+        } finally { owner.dispose(); }
+    }
+});
+
 // CPP 공개 Regular.RunFrame과 같은 입력으로 현재 VT별 장기 본문·장치·Host 재예약·첫 실패를 검증한다.
 for (const row of rows) {
     test(`CPP 장기 운반 Regular ${row[0]}/${row[1]}/${row[3]}/${row[4]}/${row[5]}/${row[6]}`, () => {
