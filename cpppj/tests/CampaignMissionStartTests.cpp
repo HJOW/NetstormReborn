@@ -293,8 +293,10 @@ namespace {
 // 원본 자원을 바꾸지 않고 실제 Start 뒤 같은 Session의 Kernel을10초 진행한다. Guide/GUI 경로 검사는 별도다.
 void RunProtectedKernelFrames(std::string_view name,bool demo) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);ConfigInterface config([&](std::string_view path) { return assets.files.TryRead(path); });ConfigureStart(config);MissionScript script(config,name);
-    StartExternal external;auto fort=FortTemplate::Parse(assets.files.Read(script.FortPath()),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),script.FortName(),external.ConnectedServices());session.LoadLocalConnection();
-    GameClock clock;MissionFrameGateState gate;MissionStartState state;MissionStartGlobals globals;MissionAiSettingsState ai;gate.demo=demo ? 1U : 0U;ai.stuffRefreshRate=4;
+    GameClock clock;MissionFrameGateState gate;gate.demo=demo ? 1U : 0U;
+    StartExternal external;external.gate=&gate; // 실제 로그인도 같은 현재 데모 값을 읽으므로 Session 생성/로그인 전에 대여한다.
+    auto fort=FortTemplate::Parse(assets.files.Read(script.FortPath()),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),script.FortName(),external.ConnectedServices());session.LoadLocalConnection();
+    MissionStartState state;MissionStartGlobals globals;MissionAiSettingsState ai;ai.stuffRefreshRate=4;
     auto effects=external.Effects(gate);effects.gameSeconds=[&] { return clock.GameSeconds(0); }; // 같은 세션의 초기 시각0을 실제 Start에 공급한다.
     RawCampaignMissionStartBindings start(session,script,gate,state,globals,ai,std::move(effects));start.Start();CHECK(gate.started==1);CHECK((session.Participation().Brain(session.LocalOwner())!=0)==demo); //실제Start가만든로컬AI는데모에서만존재한다.
     for (std::uint32_t frame=1;frame<=400;++frame) { //25ms는 명시 외부 시계 입력이며 원본 고정 FPS를 뜻하지 않는다.
