@@ -1,5 +1,6 @@
 // 편집기 State3의 실제 Client 준비·HUD·이름·Guide·후처리를 기존 Native 부모에 연결한다.
 import { installNativeMainMenuState } from '../../../webpj/www/core/native-main-menu-state.js';
+import { hostDisplayShadow } from '../platform/host-display-shadow.js'; // CPP 호스트 화면 등록 노드(EL-9-74)다.
 import { installNativeIntroState, completeNativeTitleState } from '../../../webpj/www/core/native-intro-state.js';
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
 import { prepareNativeFortState } from './native-fort-state.js';
@@ -43,8 +44,9 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
             return data.files.read('d/' + record.name + '.gif') !== null ? record.name : null;
         },
         leaveBattle: devices.leaveBattle,
-        prefix: () => { prepareNativeFortState(false, context, devices); audio.restore(); }, hudPrefix: () => hud(local.hudModeCommand().value),
+        prefix: () => { prepareNativeFortState(false, context, devices); hostDisplayShadow(app).openBackgroundGif(context.html.text.background); audio.restore(); }, hudPrefix: () => hud(local.hudModeCommand().value),
         title: () => app._refreshFortWindowTitle(), closeGuide: () => app._clientGuide.close(), tell: (section) => {
+            hostDisplayShadow(app).composeMainMenu(); // CPP Tell→Compose→SetControls의 메뉴 묶음 등록 노드(EL-9-74)다.
             if (section === 'Blank') prepareNativeMainMenuActivity(app);
             return app._openTell(section);
         },
@@ -71,6 +73,7 @@ export function installNetstormEditorIntro(app, context, devices, state, control
         hud: () => { app._campaignProduction.ui.routeHudModeCommands(true); app._clientGump.input().route(local.hudModeCommand().value, 1, 0, true); },
         moviePath: () => app._gameData.pathSpec('introMovie'), markIntro: () => app._gameData.set('intro', 1),
         openMovie: (name) => {
+            hostDisplayShadow(app).openIntroMovie(); // CPP RawMovieControls::Open의 등록 노드(영상 재생 없음, EL-9-74)
             if (controls.introMovie?.open) { controls.introMovie.open(name); return; }
             if (app._gameData.files.read(name) !== null) missing('존재하는 인트로 영상 해독기');
         },
