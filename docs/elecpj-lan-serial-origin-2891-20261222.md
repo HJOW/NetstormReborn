@@ -23,7 +23,15 @@ HJOW-Athlon, 소스 `e8dfd118d`. 기존 E2568 진단 복사본의 메뉴 관측�
 
 원인은 LAN 코드가 아니라 **메인 메뉴·시작 구간이 Gump 등록부를 CPP와 다르게 쓰는 설계 차이**다(결함으로 보고 수정 항목 EL-9-74에 등록). serial 임의 보정·성공 주입은 하지 않았다.
 
+## 정체 확정(소스 대조, E2892)
+
+CPP 새 수집 없이 소스 대조만으로 18개의 정체가 정해졌다.
+
+- `RawButtonControls::SetControls(..., mainMenuParent=true)`는 먼저 `Clear`로 새 root Gump 1개를 만들고(비메뉴 1개의 정체=이 root, serial 354), 메인 부모 1개(355), Stone 버튼 8개와 그 배경 8개(356~371)를 만든다. 18개 = root1 + 부모1 + Stone8 + 배경8이다. JS 등록부에는 이 root/부모/메뉴 Stone 노드가 없다(JS의 `StoneButtonGumpNode` 9개는 HUD 플레이어 버튼8+채팅1이다).
+- 비메뉴 구간은 CPP 187~353(167개)과 JS 169~335(167개)로 **노드 수가 같다**. 따라서 차이는 메인 메뉴 묶음 18개와, 시작 구간에서 State 3이 두 번 실행되며(재생 로그 `State 3` 2회, 사이에 State 39/40/41) 첫 번째 묶음이 만들어졌다가 반납된 18개뿐이다.
+- 웹 앱은 `_enterMainMenu()`에서 `MainMenuScreen`을 처음 한 번만 만들고 등록부 노드를 만들지 않는다(`webpj/www/netstorm.js` `_enterMainMenu`).
+
 ## 남은 일(EL-9-74)
 
-- CPP의 시작~메뉴 Gump 생성 순서(종류·serial·반납)를 한 번 수집한다(`GumpCreate.cpp`의 `++state_.serial` 지점, 정상 종료·격리 사용자 폴더).
-- 위 수집으로 첫 18개·비메뉴 1개의 정체를 정한 뒤, 웹 메뉴가 같은 노드를 등록부에 실제로 만들고 같은 시점에 반납하도록 한다(웹 동작 불변·번들·port-map 관문). 그 뒤 EL-9-51 재생에서 host begin serial 차이를 다시 본다.
+- 웹 메뉴 진입/퇴장에서 `SetControls(mainMenuParent)`와 같은 root·부모(vtable 0x515fd4, 명령62)·Stone 8·배경 8 묶음을 Gump 등록부에 실제로 만들고 같은 시점에 반납한다(상태 39 등 퇴장과 두 번째 State 3 재생성 포함). 웹의 그리기·입력은 기존 `MainMenuScreen`이 계속 맡고 등록부 노드는 그리기/입력에 개입하지 않는 순서·수명 대응이어야 한다(웹 동작·번들·port-map 관문).
+- 완료 기준: 첫 메뉴 count/serial CPP185/371 일치, 이후 EL-9-51 재생에서 host begin serial 차이0 또는 새 최초 차이 판정. CPP 새 수집은 필요 없다.
