@@ -1,0 +1,978 @@
+{
+  "unit": 1530,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "classification": "검사 장치/옛 수명 기대값7사례 교정, 제품 변경 없음",
+  "buildExit": 0,
+  "before": [
+    {
+      "name": "CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+      "exit": 1,
+      "seconds": 0.136,
+      "checks": [
+        "포획 안내 실제 Player 이름 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+      "exit": 1,
+      "seconds": 0.135,
+      "checks": [
+        "initial!=nullptr"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+      "exit": 1,
+      "seconds": 0.81,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 11 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+      "exit": 1,
+      "seconds": 0.607,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 7 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+      "exit": 1,
+      "seconds": 0.192,
+      "checks": [
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected"
+      ],
+      "totals": [
+        "1 test(s), 12 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignBurning_NaturalGeneratorCannonCombat",
+      "exit": 1,
+      "seconds": 0.809,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 7 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+      "exit": 1,
+      "seconds": 0.804,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 7 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 3.483,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 10 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+      "exit": 1,
+      "seconds": 0.638,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 7 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignDais_SavedRecordFirstPopRegistersAltar",
+      "exit": 1,
+      "seconds": 0.131,
+      "checks": [
+        "daises.size()==1 && altars.size()==1"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignWindTower_RightClickConstructionAndFourFaces",
+      "exit": 1,
+      "seconds": 0.146,
+      "checks": [
+        "실제 로컬 전송 없는 mutable Chat 송신"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+      "exit": 1,
+      "seconds": 2.546,
+      "checks": [
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false"
+      ],
+      "totals": [
+        "1 test(s), 57 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSharedStorage_TwoActualSessionsUseSamePhysicalArrays",
+      "exit": 1,
+      "seconds": 0.149,
+      "checks": [
+        "표면/Template의동일로딩깊이owner대여계약"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSharedStorage_PartialConstructorReleasesPhysicalLease",
+      "exit": 1,
+      "seconds": 0.041,
+      "checks": [
+        "표면/Template의동일로딩깊이owner대여계약"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSharedGameplay_TwoActualSessionsPublishAndRetireSameGlobals",
+      "exit": 1,
+      "seconds": 0.135,
+      "checks": [
+        "표면/Template의동일로딩깊이owner대여계약"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSharedGameplay_ForeignAndPartialConstructionRetireLease",
+      "exit": 1,
+      "seconds": 0.045,
+      "checks": [
+        "!globals->Borrowed() && deleted"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_StateRuntimeRetirement_ActualChildrenAndDestructorKeepOrdering",
+      "exit": 3221225477,
+      "seconds": 0.129,
+      "checks": [
+        "observed==1 && client.GetKernel().Size()==0 && client.PlayerRecords()->Base()==base"
+      ],
+      "totals": []
+    },
+    {
+      "name": "CampaignSession_MetaZoneCleanupUsesActualCurrentWorldDestroy",
+      "exit": 1,
+      "seconds": 0.153,
+      "checks": [
+        "선택한 현재 Runtime의 실제 owner 미공개"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "StateRuntimeCoordinator_RejectsForeignStorageKernelAndStaleGeneration",
+      "exit": 1,
+      "seconds": 0.135,
+      "checks": [
+        "표면/Template의동일로딩깊이owner대여계약"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+      "exit": 1,
+      "seconds": 0.07,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+      "exit": 1,
+      "seconds": 0.073,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+      "exit": 1,
+      "seconds": 0.068,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+      "exit": 1,
+      "seconds": 0.044,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+      "exit": 1,
+      "seconds": 0.043,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+      "exit": 1,
+      "seconds": 0.142,
+      "checks": [
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected"
+      ],
+      "totals": [
+        "1 test(s), 4 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+      "exit": 1,
+      "seconds": 0.142,
+      "checks": [
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })"
+      ],
+      "totals": [
+        "1 test(s), 6 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels",
+      "exit": 1,
+      "seconds": 0.153,
+      "checks": [
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected"
+      ],
+      "totals": [
+        "1 test(s), 12 failed check(s)"
+      ]
+    }
+  ],
+  "after": [
+    {
+      "name": "CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+      "exit": 1,
+      "seconds": 0.13,
+      "checks": [
+        "포획 안내 실제 Player 이름 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+      "exit": 1,
+      "seconds": 0.148,
+      "checks": [
+        "initial!=nullptr"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+      "exit": 1,
+      "seconds": 0.827,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 11 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+      "exit": 1,
+      "seconds": 0.599,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 7 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+      "exit": 1,
+      "seconds": 0.178,
+      "checks": [
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected"
+      ],
+      "totals": [
+        "1 test(s), 12 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignBurning_NaturalGeneratorCannonCombat",
+      "exit": 1,
+      "seconds": 0.8,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 7 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+      "exit": 1,
+      "seconds": 0.803,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 7 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 3.5,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 10 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+      "exit": 1,
+      "seconds": 0.628,
+      "checks": [
+        "(changed>0)==(!shadow || !dead)",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\"",
+        "key==\"getTeleportTechFree\""
+      ],
+      "totals": [
+        "1 test(s), 7 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignDais_SavedRecordFirstPopRegistersAltar",
+      "exit": 1,
+      "seconds": 0.129,
+      "checks": [
+        "daises.size()==1 && altars.size()==1"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignWindTower_RightClickConstructionAndFourFaces",
+      "exit": 1,
+      "seconds": 0.144,
+      "checks": [
+        "실제 로컬 전송 없는 mutable Chat 송신"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+      "exit": 1,
+      "seconds": 2.704,
+      "checks": [
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false"
+      ],
+      "totals": [
+        "1 test(s), 57 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSharedStorage_TwoActualSessionsUseSamePhysicalArrays",
+      "exit": 0,
+      "seconds": 0.218,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSharedStorage_PartialConstructorReleasesPhysicalLease",
+      "exit": 0,
+      "seconds": 0.044,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSharedGameplay_TwoActualSessionsPublishAndRetireSameGlobals",
+      "exit": 0,
+      "seconds": 0.221,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSharedGameplay_ForeignAndPartialConstructionRetireLease",
+      "exit": 0,
+      "seconds": 0.043,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_StateRuntimeRetirement_ActualChildrenAndDestructorKeepOrdering",
+      "exit": 0,
+      "seconds": 0.149,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignSession_MetaZoneCleanupUsesActualCurrentWorldDestroy",
+      "exit": 0,
+      "seconds": 0.131,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "StateRuntimeCoordinator_RejectsForeignStorageKernelAndStaleGeneration",
+      "exit": 0,
+      "seconds": 0.218,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+      "exit": 1,
+      "seconds": 0.068,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+      "exit": 1,
+      "seconds": 0.068,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+      "exit": 1,
+      "seconds": 0.069,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+      "exit": 1,
+      "seconds": 0.044,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+      "exit": 1,
+      "seconds": 0.044,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+      "exit": 1,
+      "seconds": 0.14,
+      "checks": [
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected"
+      ],
+      "totals": [
+        "1 test(s), 4 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+      "exit": 1,
+      "seconds": 0.141,
+      "checks": [
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })",
+        "actual==expected && std::any_of(actual.begin(),actual.end(),[](auto value) { return value!=199; })"
+      ],
+      "totals": [
+        "1 test(s), 6 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels",
+      "exit": 1,
+      "seconds": 0.152,
+      "checks": [
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected",
+        "actual==expected"
+      ],
+      "totals": [
+        "1 test(s), 12 failed check(s)"
+      ]
+    }
+  ],
+  "resolvedCases": [
+    "CampaignSharedStorage_TwoActualSessionsUseSamePhysicalArrays",
+    "CampaignSharedStorage_PartialConstructorReleasesPhysicalLease",
+    "CampaignSharedGameplay_TwoActualSessionsPublishAndRetireSameGlobals",
+    "CampaignSharedGameplay_ForeignAndPartialConstructionRetireLease",
+    "CampaignSession_StateRuntimeRetirement_ActualChildrenAndDestructorKeepOrdering",
+    "CampaignSession_MetaZoneCleanupUsesActualCurrentWorldDestroy",
+    "StateRuntimeCoordinator_RejectsForeignStorageKernelAndStaleGeneration"
+  ],
+  "remainingCases": [
+    "CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+    "CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+    "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+    "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+    "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+    "CampaignBurning_NaturalGeneratorCannonCombat",
+    "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+    "CampaignForwardBattle_NaturalTempleAssault",
+    "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+    "CampaignDais_SavedRecordFirstPopRegistersAltar",
+    "CampaignWindTower_RightClickConstructionAndFourFaces",
+    "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+    "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+    "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+    "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+    "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+    "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+    "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+    "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+    "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+  ],
+  "focusedTargets": [
+    {
+      "name": "netstorm_world_generation_tests",
+      "cases": 332,
+      "passed": 312,
+      "failedCases": 20,
+      "failedChecks": 149,
+      "exit": 1,
+      "readableFailedCaseNames": [
+        "CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+        "CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+        "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+        "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+        "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+        "CampaignBurning_NaturalGeneratorCannonCombat",
+        "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+        "CampaignForwardBattle_NaturalTempleAssault",
+        "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+        "CampaignDais_SavedRecordFirstPopRegistersAltar",
+        "CampaignWindTower_RightClickConstructionAndFourFaces",
+        "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+        "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+        "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+        "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+        "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+        "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+        "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+        "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+        "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+      ],
+      "allRemainingNamesReadable": true
+    },
+    {
+      "name": "netstorm_guide_release_tests",
+      "cases": 318,
+      "passed": 298,
+      "failedCases": 20,
+      "failedChecks": 149,
+      "exit": 1,
+      "readableFailedCaseNames": [
+        "CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+        "CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+        "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+        "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+        "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+        "CampaignBurning_NaturalGeneratorCannonCombat",
+        "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+        "CampaignForwardBattle_NaturalTempleAssault",
+        "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+        "CampaignDais_SavedRecordFirstPopRegistersAltar",
+        "CampaignWindTower_RightClickConstructionAndFourFaces",
+        "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+        "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+        "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+        "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+        "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+        "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+        "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+        "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+        "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+      ],
+      "allRemainingNamesReadable": true
+    }
+  ],
+  "previousFocusedCounts": {
+    "world": 331,
+    "guide": 317,
+    "failureCases": 27,
+    "failedChecks": 157,
+    "source": "1481 기록이며 현재 등록 수와 구별"
+  },
+  "classificationEvidence": {
+    "sharedTemplate": "장기 표면 재대여 시 같은 Template/직렬화 깊이 owner 필요. 기존1316 검사 교정과 같은 원인.",
+    "foreignProcess": "RawSurfaceWorld의 일반 소멸은 현재 Host 소유만 반납. 외부 PID를 검사 수명 안에서 명시 Remove.",
+    "lateObserver": "이전 관측자는 Host에 속하지 않아 Session 뒤 Client 최종 소멸에서 해제된 AI memory를 읽음. 실제 Host 자식으로 등록해 원래 소멸 순서와 AI/Player 단언을 유지.",
+    "metaPin": "가상 삭제의 ClientGameplayGlobals pin은 실제 전체 Runtime owner를 요구. Session 자체의 shared owner를 공개해 실제 삭제/기록 정리를 실행."
+  },
+  "toolFailuresPreserved": [
+    "1481의 합쳐진 stdout/stderr로 사례명이 손상돼 최초 개별 수집 도구 실패;1514의 정리된27이름을 현재 --list와 대조해 재실행",
+    "전체 world 검사 자체는332/149로 끝났지만 수집기가 옛331을 기대해 후처리 실패. 해당 검사 재실행 없이 완성 로그와 현재 --list로 확인, Guide는 별도 실행"
+  ],
+  "productHashes": {
+    "Netstorm.exe": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48",
+    "R.exe": "e8108a877cf4dd9199fbe0823bf15eb82d2683921b06d14512c37c9096ed4263"
+  },
+  "productChanged": false,
+  "formatsChanged": false,
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "previousEvidenceUnchanged": true,
+  "fullRegression": "1514의 전체77실패사례/237체크는 재집계하지 않았다. 현재 집중 두 대상의20실패/149체크를 전체 성공으로 표시하지 않는다.",
+  "next": "CP-REG-2 나머지20사례: Guide Source 장치5, 표시/생산/AI/건설의 나머지부터 분류·수정. CP-REG-3/7과 번역·최종ZIP도 계속 남음.",
+  "evidence": {
+    "localPath": "extracted/evidence/cpppj/cpp-session-regression-1530-20261221-evidence.zip",
+    "files": 95,
+    "bytes": 123475,
+    "sha256": "03a0b8401507b85c7ebbd6c89b20a08dc325660519591bd4e68539a4c638729a",
+    "committed": false
+  }
+}

@@ -86,6 +86,7 @@ struct SessionServicesFixture {
     std::vector<std::array<std::uint32_t,3>> allianceRequests; // 로컬 로그인 연결을 선택하지 않은 검사의 실제 서버/owner/동맹mask 송신 요청이다.
     std::size_t notices{}; // 외부 UI/음향 요청의 관찰 개수다.
     std::size_t constructionConfigReads{},constructionRefreshes{}; // 명시 건설 요청만 선택해야 하는 실제 설정/표시 외부 경계다.
+    std::shared_ptr<CampaignTemplateStorage> sharedKernelTemplates{std::make_shared<CampaignTemplateStorage>()}; // 같은 장기 표면을 다시 빌리는 SharedKernel 검사들의 Template/직렬화 깊이 owner다. 독립 Services의 기본값은 바꾸지 않는다.
     // 같은 fixture가 세션보다 오래 살아야 하며 모든 실제 선택 경계를 명시한다.
     RawCampaignSessionServices Services() {
         names.Initialize();RawCampaignSessionServices s;s.unixSeconds=[] { return 946684800; };s.soundNames=&names;s.cameraCommit=netstorm::test::camera::CommitScreenless;
@@ -1911,6 +1912,7 @@ private:
 // 실제 Client 저장소를 독립 음향 장치 fixture와 조립하며 규칙/시간 결과는 공급하지 않는다.
 RawCampaignSessionServices SharedKernelServices(Client& client,SessionServicesFixture& external) {
     auto result=external.Services();result.playerRecords=client.PlayerRecords();result.processKernel=&client.GetKernel();
+    result.templateStorage=external.sharedKernelTemplates; // 실제 Uber처럼 연속 Session의 동일 표면에 동일 Template/로딩 깊이 owner를 전달한다.
     result.production.allocationBytes=[](auto bytes) { std::fill(bytes.begin(),bytes.end(),std::uint8_t{0x71}); };return result; // 실제 Deck 생성자가 보존하는 미정 바이트의 명시 입력이다.
 }
 // 같은 보호 미션을 읽기 전용으로 파싱하며 원본 파일이나 완료 상태는 쓰지 않는다.
@@ -5032,7 +5034,8 @@ TEST_CASE(CampaignSharedStorage_PartialConstructorReleasesPhysicalLease) {
     try { SharedKernelSession(std::move(services)); } catch (const std::invalid_argument&) { rejected=true; }
     CHECK(rejected && !storage->Borrowed() && storage->Generation()==1 && !deleted && client.GetKernel().Get(pid));CHECK(std::equal(before.begin(),before.end(),storage->pool.Bytes().begin()));
     services=SharedKernelServices(client,external);services.surfaceStorage=storage;auto session=SharedKernelSession(std::move(services));CHECK(storage->Borrowed() && storage->Generation()==2 && !deleted);
-    session.reset();CHECK(!storage->Borrowed() && deleted && client.GetKernel().Size()==0);
+    session.reset();CHECK(!storage->Borrowed() && !deleted && client.GetKernel().Get(pid) && client.GetKernel().Size()==1); // Session은 자기 Host 소유자만 반납하고 생성 전부터 있던 외부 프로세스는 보존한다.
+    client.GetKernel().Remove(pid);CHECK(deleted && client.GetKernel().Size()==0); // 관측 대상이 살아 있을 때 검사가 소유한 외부 PID만 명시 반납한다.
 }
 
 // 다른 archive의 물리는 실제 Pool 대여/초기화 전에 거부한다.
@@ -5065,7 +5068,8 @@ TEST_CASE(CampaignSharedGameplay_ForeignAndPartialConstructionRetireLease) {
     bool deleted{};const auto pid=client.GetKernel().Add(std::make_unique<SharedKernelProbe>(std::function<void()>{},[&] { deleted=true; }));
     services=SharedKernelServices(client,external);services.gameplayGlobals=globals;services.subscriberGlobals=client.SubscriberGlobals();services.deferExistingEditorFile=true;rejected=false;
     try { SharedKernelSession(std::move(services)); } catch (const std::invalid_argument&) { rejected=true; }CHECK(rejected && !globals->Borrowed() && !deleted && client.GetKernel().Get(pid));
-    services=SharedKernelServices(client,external);services.gameplayGlobals=globals;services.subscriberGlobals=client.SubscriberGlobals();auto session=SharedKernelSession(std::move(services));CHECK(&globals->RequireSession()==session.get());session.reset();CHECK(!globals->Borrowed() && deleted);
+    services=SharedKernelServices(client,external);services.gameplayGlobals=globals;services.subscriberGlobals=client.SubscriberGlobals();auto session=SharedKernelSession(std::move(services));CHECK(&globals->RequireSession()==session.get());session.reset();CHECK(!globals->Borrowed() && !deleted && client.GetKernel().Get(pid)); // 부분/완성 Session 모두 외부 PID를 임의로 지우지 않는다.
+    client.GetKernel().Remove(pid);CHECK(deleted && client.GetKernel().Size()==0); // 외부 관측자의 수명 종료 전에 자기 PID만 반납한다.
 }
 
 // 실제AI본체18할당과9Deck을원문자식으로반납하고Session소멸자는소비한증빙의효과를반복하지않는다.
@@ -5077,7 +5081,8 @@ TEST_CASE(CampaignSession_StateRuntimeRetirement_ActualChildrenAndDestructorKeep
     CHECK(!session->AiMemory().Contains(ai) && session->AiMemory().Frees().size()==freed+18 && (session->PlayerRecords()[2*180+0x50]&0x20));const auto* memory=&session->AiMemory();const auto finalFrees=memory->Frees().size();const auto profile=SessionAiSettings("Closed AI","sunCannon");CHECK(Throws([&] { session->CreateAi(2,profile); }));
     for (std::uint32_t owner=0;owner<9;++owner) static_cast<void>(session->Production().Deck().Get(owner)); // 같은실제Deckowner의9포인터만선택한다.
     auto links=session->ClearPlayerLinksForState();session->ReturnPlayerLinksForState(std::move(links));CHECK(session->Production().Deck().PlayerLinksReturnedForState() && Throws([&] { session->ReleasePlayerLinks(); }));const auto base=client.PlayerRecords()->Base();std::size_t observed{};auto core=session->Core();
-    core.kernel.Add(std::make_unique<SessionLinksProbe>([&,memory,finalFrees,base] { ++observed;CHECK(memory->Frees().size()==finalFrees && client.PlayerRecords()->Base()==base);for (std::uint32_t owner=0;owner<9;++owner) { CHECK(Get(client.PlayerRecords()->Records(),owner*180+8)==0 && Get(client.PlayerRecords()->Records(),owner*180+0x68)==0 && Get(client.PlayerRecords()->Records(),owner*180+0x9c)==0); } })); // 실제Kernel소멸시점에도AI/Player뷰는아직살아있다.
+    const auto parent=core.pool.Allocate(2);auto parentBytes=core.pool.AllocatedBytes(parent);parentBytes[10]=82;parentBytes[11]=0; // 실제 현재 Host에 관측 자식을 붙일 명시 부모다.
+    auto* probe=core.processes.Attach(std::make_unique<SessionLinksProbe>([&,memory,finalFrees,base] { ++observed;CHECK(memory->Frees().size()==finalFrees && client.PlayerRecords()->Base()==base);for (std::uint32_t owner=0;owner<9;++owner) { CHECK(Get(client.PlayerRecords()->Records(),owner*180+8)==0 && Get(client.PlayerRecords()->Records(),owner*180+0x68)==0 && Get(client.PlayerRecords()->Records(),owner*180+0x9c)==0); } }),10,parent,0x50);CHECK(probe); // 실제 Session 자식으로 등록해야 같은 Host 반납이 AI/Player 수명 안에서 관측자를 소멸시킨다.
     session.reset();CHECK(observed==1 && client.GetKernel().Size()==0 && client.PlayerRecords()->Base()==base);
 }
 
@@ -5124,7 +5129,8 @@ TEST_CASE(CampaignSession_PriestQuarterHpUsesCurrentClientOwner) {
 
 // 명시한 MetaZone 기록이 실제 Client의 현재 Session/Pool 가상 삭제를 거쳐 전체 기록 정리로 이어진다.
 TEST_CASE(CampaignSession_MetaZoneCleanupUsesActualCurrentWorldDestroy) {
-    Client client(SessionLinksOptions());SessionServicesFixture external;auto services=SharedKernelServices(client,external);services.gameplayGlobals=client.GameplayGlobals();services.subscriberGlobals=client.SubscriberGlobals();services.localStateGlobals=client.LocalStateGlobals();auto session=SharedKernelSession(std::move(services));session->Load();const auto number=session->FindPriestParticipation(1);CHECK(number>0 && number<=65535);const Sid priest{static_cast<std::uint16_t>(number)};auto meta=client.LocalStateGlobals()->MetaZones();meta.firstReset=0;SessionLinksPut(meta.records,0,1);SessionLinksPut(meta.records,76,number);CHECK(!(session->Core().pool.Slot(priest)[11]&1));
+    Client client(SessionLinksOptions());SessionServicesFixture external;auto services=SharedKernelServices(client,external);services.gameplayGlobals=client.GameplayGlobals();services.subscriberGlobals=client.SubscriberGlobals();services.localStateGlobals=client.LocalStateGlobals();std::shared_ptr<RawCampaignSession> session(SharedKernelSession(std::move(services)));client.GameplayGlobals()->BindRuntimeOwner(*session,session); // 가상 삭제 배송이 실제 전체 Session을 보유하도록 진짜 shared owner를 공개한다.
+    session->Load();const auto number=session->FindPriestParticipation(1);CHECK(number>0 && number<=65535);const Sid priest{static_cast<std::uint16_t>(number)};auto meta=client.LocalStateGlobals()->MetaZones();meta.firstReset=0;SessionLinksPut(meta.records,0,1);SessionLinksPut(meta.records,76,number);CHECK(!(session->Core().pool.Slot(priest)[11]&1));
     ClearClientMetaZoneRecords(client,*session->World().Storage());CHECK((session->Core().pool.Slot(priest)[11]&1) && meta.firstReset==0 && std::all_of(meta.records.begin(),meta.records.end(),[](auto b) { return b==0; }) && session->Core().bookkeeping.depth==0 && session->Core().destroy.PreDepth()==0 && session->Core().destroy.PostDepth()==0); //별도 새 Session·더미 삭제·직접 dead비트 쓰기로 성공을 만들지 않는다.
 }
 
