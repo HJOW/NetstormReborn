@@ -1,0 +1,163 @@
+{
+  "unit": "WB04-E2866",
+  "date": "2026-12-21",
+  "host": "HJOW-Athlon",
+  "sourceBase": "fe105e9e8557771cc75331fc153973a353b84b46",
+  "cppContract": "CPP1522 ContentDeletionReplication.h",
+  "before": {
+    "evidence": "extracted/content-replication-2866-before-r12.log",
+    "spStart": [
+      1600,
+      1600
+    ],
+    "spEnd": [
+      1600,
+      1800
+    ],
+    "deletePacket": [
+      1,
+      46,
+      8,
+      0,
+      153,
+      58,
+      0,
+      0
+    ]
+  },
+  "after": {
+    "evidence": "extracted/content-replication-2866-after-r1.log",
+    "spStart": [
+      1600,
+      1600
+    ],
+    "spEnd": [
+      1600,
+      1600
+    ],
+    "deletePacket": [
+      1,
+      46,
+      8,
+      0,
+      153,
+      58,
+      0,
+      64
+    ]
+  },
+  "tests": {
+    "electronFocused": {
+      "tests": 147,
+      "pass": 147
+    },
+    "electronHostMap": {
+      "tests": 5,
+      "pass": 5
+    },
+    "electronNode22New": {
+      "tests": 16,
+      "pass": 16
+    },
+    "webNode26Focused": {
+      "tests": 65,
+      "pass": 65
+    },
+    "webNode22Focused": {
+      "tests": 65,
+      "pass": 65
+    },
+    "webGates": {
+      "tests": 15,
+      "pass": 15
+    },
+    "newIntegrationMatrix": 16,
+    "newSharedGuardTests": 4
+  },
+  "checks": {
+    "webLint": 0,
+    "electronLint": 0,
+    "webBuild": 0,
+    "electronBuild": 0,
+    "electronPortMap": 0,
+    "electronBoundaries": 0
+  },
+  "webBundleBytes": 6173963,
+  "counterAfter": {
+    "electron": 2,
+    "node26": 3,
+    "node22": 6
+  },
+  "actualWindowsRun": false,
+  "actualDropPickupRepeatComplete": false,
+  "logs": [
+    "extracted/content-replication-2866-after-r1.log",
+    "extracted/content-replication-2866-before-r10.log",
+    "extracted/content-replication-2866-before-r11.log",
+    "extracted/content-replication-2866-before-r12.log",
+    "extracted/content-replication-2866-before-r2.log",
+    "extracted/content-replication-2866-before-r3.log",
+    "extracted/content-replication-2866-before-r4.log",
+    "extracted/content-replication-2866-before-r5.log",
+    "extracted/content-replication-2866-before-r6.log",
+    "extracted/content-replication-2866-before-r7.log",
+    "extracted/content-replication-2866-before-r8.log",
+    "extracted/content-replication-2866-before-r9.log",
+    "extracted/content-replication-2866-before.log",
+    "extracted/content-replication-2866-boundaries.log",
+    "extracted/content-replication-2866-el-build.log",
+    "extracted/content-replication-2866-el-focused.log",
+    "extracted/content-replication-2866-el-lint-final.log",
+    "extracted/content-replication-2866-el-lint.log",
+    "extracted/content-replication-2866-el-map.log",
+    "extracted/content-replication-2866-host-final.log",
+    "extracted/content-replication-2866-host-map.log",
+    "extracted/content-replication-2866-node22-el.log",
+    "extracted/content-replication-2866-node22-focused.log",
+    "extracted/content-replication-2866-tests-r1.log",
+    "extracted/content-replication-2866-tests-r2.log",
+    "extracted/content-replication-2866-tests-r3.log",
+    "extracted/content-replication-2866-tests-r4.log",
+    "extracted/content-replication-2866-tests-r5.log",
+    "extracted/content-replication-2866-web-build.log",
+    "extracted/content-replication-2866-web-focused.log",
+    "extracted/content-replication-2866-web-gates.log",
+    "extracted/content-replication-2866-web-guards-r1.log",
+    "extracted/content-replication-2866-web-lint-final.log",
+    "extracted/content-replication-2866-web-lint.log"
+  ],
+  "files": {
+    "webpj/www/core/content-deletion-replication.js": {
+      "bytes": 1308,
+      "sha256": "1730e6962f93d721a3ad37b6a4e3d150bc8ac12ba12384be6104dc474b63e38a"
+    },
+    "webpj/www/core/raw-surface-storage.js": {
+      "bytes": 260877,
+      "sha256": "e724d266a45dd8bea9228bc545ffd8b38ca82526dc3d13f60389efc55867f5c3"
+    },
+    "webpj/www/core/raw-surface-world.js": {
+      "bytes": 61367,
+      "sha256": "ecf12c40c4c71bb6cc47e0b1ae3499d3f2a2b98b83865a6956c3cc8775c900ac"
+    },
+    "webpj/www/core/raw-campaign-session.js": {
+      "bytes": 151199,
+      "sha256": "ef809cb7f2d1d5d00ad47104a6343b082a196316d729cc06e3a2ebb9ec5a16bb"
+    },
+    "webpj/www/dist/netstorm.bundle.js": {
+      "bytes": 6173963,
+      "sha256": "27dc723d1ed5e21268119f9458632f416c08ed2d300b776aaefcfba6e1994bfd"
+    },
+    "elecpj/tests/content-replication-support.mjs": {
+      "bytes": 2966,
+      "sha256": "2d0b5a39dec87b949d8850ce354e3691d13c036decbcee2a4333c0e87f8270ac"
+    },
+    "elecpj/tests/content-deletion-replication.test.mjs": {
+      "bytes": 4158,
+      "sha256": "36f3077387220144cf6b6578540668cef472cbe75dcf52205165b0dba87cac3d"
+    },
+    "webpj/tests/content-deletion-replication.test.mjs": {
+      "bytes": 2729,
+      "sha256": "83a1f17f63968968cba3acabd79dba8229edb25c87e370d918338391ee7b3fc7"
+    }
+  }
+}

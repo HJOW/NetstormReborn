@@ -9,6 +9,7 @@
 // E594에서 같은 Storage/Host/GameAux의 실제 Pop·대상 송신/ProcessForm·삭제 writer를 연결했다. Native mutable Client 송신과 기본 Form 직렬화는 잔여다. 아직 연결하지 않은 것: 진단 보고(`Report()` 개발자 출력), 실제 자산에서 만드는 저장소. CD(10.72) 분기는 옮기지 않았다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E299: 4-B RawSurfaceWorld 이식)
 import { DEFAULT_BRIDGE_DECAY_MODE } from './bridge-decay.js';
+import { contentDeletionFlags } from './content-deletion-replication.js'; // Native World 삭제의 선지급 억제를 송신 직전에 읽는다.
 import { RawBridgeConnect } from './raw-bridge-connect.js';
 import { RawBridgeDecay, RawBridgeDecayScan } from './raw-bridge-decay.js';
 import { RawBridgeEvents, makeBridgeNeighborHooks, makeBridgeRegularHandler } from './raw-bridge-events.js';
@@ -527,7 +528,8 @@ export class RawSurfaceWorld {
     // 실제 삭제도 Pop과 같은 공용 004ac260의 현재 +58 writer/진단/양수 관문으로 보낸다.
     transmitDeletion(sid, flags) {
         if (!this.#squidTransmission) throw new Error('현재 판본의 실제 삭제 전송기 미설치');
-        this.#squidTransmission.transmit(sid, -1, -2, 0, flags);
+        const current = this.#storage.usesNativeTransmissionDevices() ? contentDeletionFlags(this.#storage.pool, sid, flags) : flags;
+        this.#squidTransmission.transmit(sid, -1, -2, 0, current);
     }
 
     // 미니맵도 Session 이 아닌 동일 물리 소유자를 직접 빌린다. (2026-11-11 WB04-E299)

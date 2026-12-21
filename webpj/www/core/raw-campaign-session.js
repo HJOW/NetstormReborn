@@ -2,6 +2,7 @@
 // 사용: new RawCampaignSession(game, files, fort, mission, services) → 후속 Load → dispose.
 // 생성 자체는 미션을 시작하거나 loaded를 켜지 않는다. Login/State 반납 증빙은 후속이다.
 import { isAiEnemyOfLocal } from './ai-alliance-side.js';
+import { restoreContentDeletionPaid } from './content-deletion-replication.js'; // Native 삭제 수신의 실제 수명 호출 전에 서버의 지급 억제 상태를 복원한다.
 import { RawCampaignSessionOwners } from './raw-campaign-session-owners.js';
 import { campaignUiInstallationAllowed, campaignProductionInstallationAllowed } from './raw-campaign-ui-installation.js';
 import { bindCampaignPacketTransport, campaignInstallingPacketRegistrationAllowed } from './raw-campaign-packet-transport.js';
@@ -944,7 +945,10 @@ export class RawCampaignSession {
             log: current.services.player.log,
             dependType: () => current.gameplayGlobals.gameAux().dependFormType,
             refund: (sid, owner) => current.hp.refund(sid, owner, true),
-            destroy: (sid, flags) => current.world.destroy(sid, flags),
+            destroy: (sid, flags) => {
+                if (current.world.storage.usesNativeTransmissionDevices()) restoreContentDeletionPaid(core.pool, sid, flags);
+                return current.world.destroy(sid, flags);
+            },
             auditSp: () => {
                 let sample = patch.readSample();
                 if ((sp.offset >>> 0) !== (sp.trackingOffset >>> 0)) patch.writeChangedSample(sample);

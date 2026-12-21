@@ -9,6 +9,7 @@
 // E568의 실제 Path 검색기가 장기 거리표/큐도 빌린다. SID 소진의 진단/현재 World 다리 회수는 같은 장기 Pool에 연결한다. 실제 자산의 MakeRawSurfaceStorage는 Client 자산 단위다.
 // CD(10.72)의 시작 값/분기는 옮기지 않았다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E298: 4-B RawSurfaceStorage 이식)
 import { releaseRuntimePin } from './runtime-pin.js';
+import { contentDeletionFlags } from './content-deletion-replication.js'; // Native 기본 Form 삭제의 선지급 억제를 같은 패킷에 보존한다.
 import { ChunkMap } from '../assets/territory.js';
 import { GameAssets } from '../assets/game-assets.js';
 import { PriestPlacementAssets } from './priest-placement-assets.js';
@@ -1592,7 +1593,7 @@ export class RawSurfaceStorage {
     // 기본 실제 선택/공장/전송과 현재 자산 가상 효과를 같은 Storage로 연결한다.
     #defaultProcessAssetHooks() {
         return { selectedRaw: () => this.currentProcessSelection(), unpopForm: sid => this.factory.unpopForm(sid), emit: event => {
-            if (event.effect === SQUID_DESTROY_EFFECT.transmit) { this.transmission.transmit(event.sid, -1, -2, 0, event.flags); return; }
+            if (event.effect === SQUID_DESTROY_EFFECT.transmit) { this.transmission.transmit(event.sid, -1, -2, 0, contentDeletionFlags(this.pool, event.sid, event.flags)); return; }
             if (event.effect === SQUID_DESTROY_EFFECT.clearSelection) { const clear = this.#processDevices?.clearSelection; if (typeof clear !== 'function') throw new Error('장기Process삭제의실제선택정리미연결'); clear(); return; }
             this.#emitDefaultAssetEffect(event);
         } };
