@@ -64,3 +64,28 @@ test('비동기 만료 조회는 실제 응답에 따라 다음35와 즉시37을
         await continueLocalServerSearchAsync(state,globals,random,{wall:()=>5,serverWindowExists:async()=>exists},()=>events.push('current'));assert.deepEqual(events,['current']);assert.equal(state.next[0],35);assert.equal(state.immediate[0],exists?0:37);assert.equal(globals.searchEnd,exists?9:0);
     }
 });
+
+// 60프레임/초의 가짜 벽 시계로 검색34/35를 끝까지 돌려 재송신 횟수·간격·만료를 직접 센다. (2026-12-22 EL-9-35: 재송신 횟수의 직접 계수)
+function runSearchFrames({serverWindow=false,seconds=14}={}){
+    const state=Object.fromEntries(['old','phase','immediate','current','next'].map((name)=>[name,new Uint32Array(36)])),globals={token:0,searchEnd:0,retryEnd:0},random=new CrtRandom(0xabcdef01);
+    let wall=1000,broadcasts=[],expiries=[],windowChecks=0;
+    const hooks={wall:()=>wall,open:()=>{},progress:()=>{},palette:()=>{},broadcast:(packet)=>broadcasts.push({at:wall,hex:hex(packet)}),serverWindowExists:()=>{windowChecks++;return serverWindow;}};
+    startLocalServerSearch(state,globals,random,hooks);
+    for(let frame=0;frame<seconds*60;frame++){wall+=1/60;state.immediate[0]=0;continueLocalServerSearch(state,globals,random,hooks);if(state.immediate[0]===37){expiries.push(wall);break;}}
+    return{broadcasts,expiries,windowChecks,searchEnd:globals.searchEnd,start:1000};
+}
+
+test('서버가 없으면 첫 송신 뒤 0.5~0.6초 간격으로 재송신하고 5초에 State37로 만료한다',()=>{
+    const result=runSearchFrames();
+    assert.equal(result.expiries.length,1);assert.ok(Math.abs(result.expiries[0]-(result.start+5))<=1/60+1e-9,'만료는 시작 5초(한 프레임 이내)');
+    assert.ok(result.broadcasts.length>=9&&result.broadcasts.length<=11,'5초 동안 첫 송신 포함 약 9~11회: '+result.broadcasts.length);
+    assert.equal(new Set(result.broadcasts.map(row=>row.hex)).size,1); // 같은 토큰의 같은 패킷만 반복한다.
+    for(let index=1;index<result.broadcasts.length;index++){const gap=result.broadcasts[index].at-result.broadcasts[index-1].at;assert.ok(gap>=0.5-1e-9&&gap<=0.6+1/60+1e-9,'재송신 간격 '+gap);}
+    assert.equal(result.windowChecks,1);
+});
+
+test('서버 창이 이미 있으면 만료 때 37로 가지 않고 4초 더 검색한다',()=>{
+    const result=runSearchFrames({serverWindow:true,seconds:5.5});
+    assert.equal(result.expiries.length,0);assert.equal(result.windowChecks,1);assert.ok(result.searchEnd>result.start+5,'검색 기한 4초 연장');
+    assert.ok(result.broadcasts.length>=10,'만료 뒤에도 재송신은 계속');
+});
