@@ -1,0 +1,45 @@
+{
+  "unit": "E2844",
+  "source": "55f04be89",
+  "scope": "사용자가 WB-AIPROD-1·EL-AIPROD-1을 이번 목표에 추가",
+  "reproduction": {
+    "before": {
+      "sp": 5000,
+      "wallet": 0,
+      "live": []
+    },
+    "after": {
+      "result": true,
+      "sp": 5000,
+      "wallet": -5000,
+      "productState": 0,
+      "live": [
+        {
+          "sid": 15004,
+          "type": 123,
+          "owner": 2,
+          "frame": 13,
+          "x": 124,
+          "y": 58
+        }
+      ]
+    }
+  },
+  "type": 123,
+  "cost": 5000,
+  "owner": 2,
+  "scene": "공유 RawCampaignSession 실제2인 스커미시, AI2 생성·기술 all·실제 MayPlace 통과",
+  "baselineTests": 36,
+  "productChanged": false,
+  "remaining": [
+    "최종 배치/생산 차단",
+    "200/300 비용과 부족/일치/충분 경계",
+    "대기 잔액 변화·다른 소유자·자동 호출자",
+    "양쪽 실제 실행·Electron 새 배포"
+  ],
+  "counters": {
+    "electron": 1,
+    "webNode26": 3,
+    "webNode22": 1
+  }
+}
