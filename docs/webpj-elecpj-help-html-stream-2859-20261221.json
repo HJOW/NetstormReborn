@@ -1,0 +1,23 @@
+{
+  "unit": "E2859",
+  "base": "3086bc056623b0de6fbcde730b0c260ad2b8fad0",
+  "fixture": {
+    "path": "cpppj\\tests\\fixtures\\quick-help-list-html-x86.tsv",
+    "sha256": "df18ee340593ff0fa6aa9fcf8bbd66f0400ac2b94c0d7350a6579a77fd3014fa",
+    "rows": 3,
+    "changed": false
+  },
+  "checks": {
+    "node26Focused": 30,
+    "node22Focused": 30,
+    "newSharedTests": 6,
+    "electronRelatedHostMap": 11,
+    "webGates": 12,
+    "lintBoth": true,
+    "buildBoth": true,
+    "webBundleBytes": 6173390
+  },
+  "actualAppWindowLaunched": false,
+  "htmlFileGenerated": false,
+  "remaining": "EL-9-71 host file/input/script/usage/actual generation"
+}

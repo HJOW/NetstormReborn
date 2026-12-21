@@ -103,6 +103,8 @@ export class HelpWindow {
         this.body = null;
         // 현재 TYPE 정보 생성기와 별도 정보 본문이다.
         this.informationFactory = null; this.information = null; this.picture = null;
+        // 파일 목록 출력 때만 빌리는 동기 스트림이다. 기본 웹 도움말은 파일 장치를 갖지 않는다.
+        this.outputStream = null;
         // 본문을 누른 채 끄는 중이면 이전 y 이다. 아니면 null 이다(원본 dragY + notify 비트).
         this.dragY = null;
         // 단색 본문 칸의 색 번호이다(원본 nearestColor(55,51,54)).
@@ -162,17 +164,22 @@ export class HelpWindow {
     // 정보 생성기·그림을 주지 않으면(링크 이동 등) 원본처럼 주제 이름으로 TYPE 을 조회해 정보 패널·그림을 채운다(조회 실패는 정보 없음). (2026-11-22 WB04-E1229)
     open(topic, informationFactory = null, picture = null) {
         if (!informationFactory && !picture && this.resolveType) { const found = this.resolveType(topic); if (found) { informationFactory = found.information ?? null; picture = found.picture ?? null; } }
-        this.informationFactory = informationFactory; this.picture = picture;
         const last = this.history[this.history.length - 1];
         if (last === undefined || last.toLowerCase() !== topic.toLowerCase()) this.history.push(topic);
+        this.show(topic, informationFactory, picture);
+    }
+
+    // 원문 직접 Show는 방문 기록/이름 조회를 거치지 않고 같은 창의 TYPE 본문·그림만 바꾼다.
+    show(topic, informationFactory = null, picture = null) {
+        this.informationFactory = informationFactory; this.picture = picture;
         this._show(topic);
     }
 
     // 주제 본문을 만들어 보이는 본문으로 바꾼다(원본 QuickHelpWindow::Show). 스크롤은 맨 위로 돌아간다. (2026-10-30 WB03-G)
     _show(topic) {
-        let result = renderHelpTopic({ helpText: this.helpText, topic, substitute: this.substitute, info: this.informationFactory, translate: this.translate });
+        let result = renderHelpTopic({ helpText: this.helpText, topic, substitute: this.substitute, info: this.informationFactory, translate: this.translate, stream: this.outputStream });
         // 번역 파일에 주제가 없으면 영어 파일에서 찾는다(주제 단위 대체, 웹 적응). (2026-10-31 WB03-P)
-        if (!result.found && this.fallbackHelpText !== null) result = renderHelpTopic({ helpText: this.fallbackHelpText, topic, substitute: this.substitute, info: this.informationFactory, translate: this.translate });
+        if (!result.found && this.fallbackHelpText !== null) result = renderHelpTopic({ helpText: this.fallbackHelpText, topic, substitute: this.substitute, info: this.informationFactory, translate: this.translate, stream: this.outputStream });
         this.topic = topic;
         this.links = result.links;
         if (!result.found) this.onUnsupported?.(`도움말 주제 '${topic}'`, '도움말 파일에서 앵커를 찾지 못했습니다.');

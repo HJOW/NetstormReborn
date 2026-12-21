@@ -40,27 +40,42 @@ function beforeClose(state, source) {
     if (previous === '\n' || previous === '\r') state.textAllowed = 0;
 }
 
+// 원문 QuickHelpHtml::After처럼 다음 평문과 다음 태그를 즉시 기록한다. 파서 cursor는 바꾸지 않는다.
+function streamAfterTag(state, source, stream) {
+    let position = state.inputOffset + 1;
+    // CR/LF·제어 문자를 포함한 원문 구간이며 표시용 정규화/치환을 적용하지 않는다.
+    while (position < source.length && source[position] !== '<') stream(source[position++]);
+    // 다음 태그는 첫 '>'까지 포함한다. parseHtml이 첫 NUL에서 잘라 전달한 source만 읽는다.
+    while (position < source.length && (position === 0 || source[position - 1] !== '>')) stream(source[position++]);
+}
+
 // 도움말 주제 하나를 StyleText 문자열로 만든다. helpText 는 도움말 파일 전체 문자열, topic 은 주제 이름(앵커 접두), substitute 는 설정 치환 함수(`{키}` 해석 + 조건 값)이다.
 // 반환: { styleText(설정 치환을 마친 StyleText), links(LinkTable: `~[T번호]` 의 목적지), found(주제 앵커를 찾았는지) }.
 // 앵커를 못 찾으면 안내 문구(NO_HELP_TEXT)를 본문으로 쓴다. 이 문구는 원본 QuickHelpWindow::Show 처럼 치환 뒤 본문이 비었을 때 번역 장치(translate)로 바꾼다. 번역 장치가 없으면 영어 그대로이다.
 // 사용: const result = renderHelpTopic({ helpText, topic: 'F1Help', substitute: (text) => data.substitute(text), translate: (text) => resources.translate(text) }).
 // (2026-10-30 WB03-G, 2026-11-23 WB04-E1249: 번역 장치 추가)
-export function renderHelpTopic({ helpText, topic, substitute, globals = createParserGlobals(), info = null, translate = null }) {
+export function renderHelpTopic({ helpText, topic, substitute, globals = createParserGlobals(), info = null, translate = null, stream = null }) {
+    if (stream !== null && typeof stream !== 'function') throw new TypeError('도움말 HTML 출력의 실제 스트림 함수 필요');
     const links = new LinkTable();
     const state = createParserState(); let information = null;
     // 주제 앵커를 찾기 전까지는 아무것도 표시하지 않는다(원본 파생 생성자가 기본 표시 1 을 0 으로 바꿈).
     state.shown = 0;
-    const hooks = {
+    const baseHooks = { // 정보 pane의 중첩 파서는 원문 기본 훅만 공유하며 본문 afterTag를 재실행하지 않는다.
         link: (_state, raw, closing) => links.text(raw, closing),
         condition: (parserState, raw, closing) => applyHtmlCondition(parserState, raw, closing, substitute),
         picture: (_state, raw) => htmlPictureTextRepaired(raw),
+    };
+    const hooks = {
+        ...baseHooks,
         insideTag: (parserState, source) => insideTag(parserState, source, topic, info && (() => {
             const html = info(); if (typeof html !== 'string') throw new TypeError('도움말 정보 HTML 필요');
+            if (stream) stream(html); // 정보 HTML 전체를 pane 파싱보다 먼저 한 번만 기록한다.
             const saved = links.destinations.length;
-            try { information = parseHtml(html, createParserState(), globals, hooks, 1024); }
+            try { information = parseHtml(html, createParserState(), globals, baseHooks, 1024); }
             finally { links.destinations.length = saved; }
         })),
         beforeClose,
+        afterTag: stream ? (parserState, source) => streamAfterTag(parserState, source, stream) : undefined,
     };
     // 도움말 파일 끝에 줄바꿈을 하나 붙여 마지막 앵커가 끝까지 닿게 한다(원본이 불러온 뒤 push_back('\n')).
     const parsed = parseHtml(`${helpText}\n`, state, globals, hooks, HELP_BODY_CAPACITY);
