@@ -1,5 +1,7 @@
 # TotalMade 세 집계 표의 실제 저장소 수명
 
+> **현행 수명 계약 정정(1175·1542).** 아래는433 당시 기록이다. 이후 [공통 자원 소유권1175](cpp-resource-owner-foundation-20261108.md)에서 공통 후처리 장부·목록·현재 상태가 RawSurfaceStorage 소유로 바뀌었다. prepared 대여/반납은 이 장부와 같은 Player owner/행의 getter 바인딩을 보존한다. Player 재초기화 뒤에는 기존 getter가 현재 base/+0/+4/+8을 다시 읽으며 `ReuseOrBindFactory`로 명시 재사용한다. 일반 Acquire의 fresh 초기화와 구별한다. 아래의 장부/목록이 World 지역이라는 서술은 현행 기준이 아니며 [1542 교정 검사](../testing/cpp-storage-contracts-1542-20261221.md)를 따른다.
+
 2026-10-25 단위433. 현재/마지막 전체 정밀 디컴파일 PC는 **HJOW-Athlon**, 마지막 정밀본은2026-10-23이다. 이전432는bd9ea8d3의집중68개 검증 제품이다. 이번에는 기존 정밀C/PE와 Native104 fixture를 읽으며 새 원본 실행·디컴파일·Native 관측을 하지 않는다.
 
 ## 장기 물리와 지역 장부

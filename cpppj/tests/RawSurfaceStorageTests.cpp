@@ -114,19 +114,24 @@ TEST_CASE(RawSurfaceStorage_GraphGeneralAcquireRetainsFreshCompatibility) {
     auto independent=MakeRawSurfaceStorage(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078).game);CHECK(independent->graph.records.data()!=storage->graph.records.data() && independent->graph.stack.data()!=storage->graph.stack.data()); // 다른 Client/물리는 분리한다.
 }
 
-// 세 표는 World보다 오래 보존하되 새 장부의 지역 fallback/제어 상태는 이전 World에서 빌리지 않는다. 실제 공유 SID목록은 StateSidLists 검사에서 별도로 확인한다.
+// 세 배열과 장기 장부/독립 fallback은 다음 prepared World에서도 같은 주소/현재값을 보존한다. 기존 사례 이름을 유지한다.
 TEST_CASE(RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation) {
     auto storage=MakeRawSurfaceStorage(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078).game);auto first=StorageWorld(storage);const auto* local=storage->totalMade.localCounts.data();const auto* secondary=storage->totalMade.localSecondaryCounts.data();const auto* global=storage->totalMade.globalCounts.data(); // 단일 물리의 고정 주소다.
     for (std::size_t index=0;index<256;++index) { // 마지막 물리 칸까지 모두 비영 현재값을 보존 입력으로 준다.
         storage->totalMade.localCounts[index]=static_cast<std::uint32_t>(index+11);storage->totalMade.localSecondaryCounts[index]=static_cast<std::uint32_t>(index+101);storage->totalMade.globalCounts[index]=static_cast<std::uint32_t>(index+1001);
     }
-    const auto current=storage->totalMade;auto firstCore=first->Core();firstCore.bookkeeping.graphsEnabled=true;firstCore.bookkeeping.suppressed=true;firstCore.bookkeeping.depth=7;firstCore.bookkeeping.TotalCost()=91;firstCore.bookkeeping.providers={{3,4},1};firstCore.bookkeeping.ownerFactories[1]={{5,6},1}; // 제어/독립 fallback은 지역이다. 실제 목록 getter와 장기 TotalCost는 별도 물리를 빌린다.
+    const auto current=storage->totalMade;auto firstCore=first->Core();firstCore.bookkeeping.graphsEnabled=true;firstCore.bookkeeping.suppressed=true;firstCore.bookkeeping.depth=7;firstCore.bookkeeping.TotalCost()=91;firstCore.bookkeeping.providers={{3,4},1};firstCore.bookkeeping.ownerFactories[1]={{5,6},1}; // 제어/독립 fallback도 장기 장부의 입력이며 실제 목록 getter와 장기 TotalCost는 각각 별도 공유 물리를 빌린다.
+    firstCore.bookkeeping.Providers()={{31,41},1}; // fallback3/4와 다른 실제 장기 공급원 입력으로 getter 대상을 구별한다.
     CHECK(firstCore.bookkeeping.LocalCounts().data()==local && firstCore.bookkeeping.LocalSecondaryCounts().data()==secondary && firstCore.bookkeeping.GlobalCounts().data()==global);first.reset();CHECK(!storage->Borrowed() && SameStorageTotalMade(storage->totalMade,current));
     auto second=std::make_unique<RawSurfaceWorld>(storage->pool.Edition(),storage->types,storage->frames,storage->shapes,StorageLinks(),97,nullptr,storage,true);const auto secondCore=second->Core();
     CHECK(secondCore.bookkeeping.LocalCounts().data()==local && secondCore.bookkeeping.LocalSecondaryCounts().data()==secondary && secondCore.bookkeeping.GlobalCounts().data()==global && SameStorageTotalMade(storage->totalMade,current));
-    CHECK(!secondCore.bookkeeping.graphsEnabled && !secondCore.bookkeeping.suppressed && secondCore.bookkeeping.depth==0 && secondCore.bookkeeping.TotalCost()==91 && secondCore.bookkeeping.localOwner==1 && secondCore.bookkeeping.providers.entries.empty());
+    CHECK(&secondCore.bookkeeping==&firstCore.bookkeeping && &secondCore.bookkeeping==&storage->postPopState);
+    CHECK(secondCore.bookkeeping.graphsEnabled && secondCore.bookkeeping.suppressed && secondCore.bookkeeping.depth==7 && secondCore.bookkeeping.TotalCost()==91 && secondCore.bookkeeping.localOwner==1 && secondCore.bookkeeping.providers.entries==std::vector<std::uint32_t>({3,4}) && secondCore.bookkeeping.providers.count==1);
+    CHECK(&secondCore.bookkeeping.Providers()==&storage->sidLists.providers && secondCore.bookkeeping.Providers().entries==std::vector<std::uint32_t>({31,41}) && secondCore.bookkeeping.Providers().Count()==1);
     CHECK(&secondCore.bookkeeping.TotalCost()==&storage->GameAux()->TotalCost() && storage->GameAux()->TotalCost()==91); // prepared는 Native 부모가 직접 쓸 때까지 같은 비용 비트를 보존한다.
-    for (const auto& list:secondCore.bookkeeping.ownerFactories) CHECK(!list.current.storage && list.entries.empty() && list.count==0); // Player callback은 이전 장부에서 이월하지 않는다.
+    for (std::uint32_t owner=0;owner<9;++owner) { // 같은 장기 장부의 독립 owner1 입력만 남고 나머지 빈 목록도 유지되어야 한다.
+        const auto& list=secondCore.bookkeeping.ownerFactories[owner];CHECK(!list.current.storage && list.entries==(owner==1 ? std::vector<std::uint32_t>{5,6} : std::vector<std::uint32_t>{}) && list.count==(owner==1 ? 1U : 0U));
+    }
     CHECK(StorageRejected([&] { storage->Acquire(); }) && StorageRejected([&] { storage->AcquirePrepared(); }) && SameStorageTotalMade(storage->totalMade,current));
     std::weak_ptr<RawSurfaceStorage> lifetime=storage;storage.reset();CHECK(!lifetime.expired() && secondCore.bookkeeping.GlobalCounts().back()==1256);second.reset();CHECK(lifetime.expired()); // 마지막 실행기/Use가 끝난 뒤만 실제 물리가 소멸한다.
 }
@@ -149,15 +154,21 @@ TEST_CASE(RawSurfaceStorage_TotalMadeGeneralFreshIsSeparateFromNativeReset255) {
     auto independent=MakeRawSurfaceStorage(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078).game);CHECK(independent->totalMade.localCounts.data()!=storage->totalMade.localCounts.data() && independent->totalMade.localSecondaryCounts.data()!=storage->totalMade.localSecondaryCounts.data() && independent->totalMade.globalCounts.data()!=storage->totalMade.globalCounts.data()); // 서로 다른 Client 물리는 alias하지 않는다.
 }
 
-// 같은 장기 표를 빌리는 다음 World도 새 ownerFactories에 현재 Player9를 다시 연결할 수 있다.
+// 같은 장기 ownerFactories는 같은 Player9의 현재 getter를 재사용하며 재할당 뒤 새 물리를 읽는다. 기존 사례 이름을 유지한다.
 TEST_CASE(RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal) {
     auto storage=MakeRawSurfaceStorage(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078).game);ClientPlayerRecords records; // Player는 두 World가 끝날 때까지 살아 있는 별도 실제 소유자다.
+    std::uint32_t firstBase{};const auto* lists=storage->postPopState.ownerFactories.data(); // 실제 재할당 base와 장기 목록 주소를 구별하는 관측값이다.
     for (std::uint32_t pass=0;pass<2;++pass) { // 이전 World 반납 뒤만 Player 실제 재할당과 다음9개 바인딩을 수행한다.
         auto players=records.Acquire();players->Initialize([](std::uint32_t,std::uint32_t) {}); // 이 검사의 비선택 동맹 장치이며 Player/factory 물리는 기존 Native 부모가 만든다.
+        if (!pass) firstBase=records.Base();else CHECK(records.Base()!=firstBase); // 이전 base 사본을 getter가 계속 쓰면 이후 count/Append 대조가 실패한다.
         auto world=pass ? std::make_unique<RawSurfaceWorld>(storage->pool.Edition(),storage->types,storage->frames,storage->shapes,StorageLinks(),97,nullptr,storage,true) : StorageWorld(storage);const auto core=world->Core();
-        for (std::uint32_t owner=0;owner<9;++owner) { // 매 World의 목록은 새 바인딩을 받아 같은 현재 Player+0/+4/+8을 직접 읽는다.
-            auto& list=core.bookkeeping.ownerFactories[owner];CHECK(!list.current.storage && list.entries.empty() && list.count==0);players->BindFactory(list,owner);CHECK(list.Count()==0 && list.Capacity()==30 && netstorm::test::rawscene::Get(records.Records(),owner*180+8)==0);
-            const auto value=0x12340000U+owner;list.Append(value);CHECK(list.Count()==1 && list.Storage()[0]==value && list.Items().size()==1 && netstorm::test::rawscene::Get(records.Records(),owner*180+8)==1); // 공개 현재Player BYTE와 실제Append store로 바인딩을 확인한다.
+        CHECK(core.bookkeeping.ownerFactories.data()==lists);
+        for (std::uint32_t owner=0;owner<9;++owner) { // 다음 prepared World도 같은 owner/행의 getter를 유지하고 현재 Player+0/+4/+8을 읽는다.
+            auto& list=core.bookkeeping.ownerFactories[owner];
+            if (!pass) CHECK(!list.current.storage && list.entries.empty() && list.count==0);
+            else CHECK(list.MatchesCurrentSource(&records,owner) && StorageRejected([&] { players->BindFactory(list,owner); })); // 일반 중복 Bind 거부는 유지하고 명시 Native 재사용만 선택한다.
+            players->ReuseOrBindFactory(list,owner);CHECK(list.MatchesCurrentSource(&records,owner) && list.Count()==0 && list.Capacity()==30 && netstorm::test::rawscene::Get(records.Records(),owner*180+8)==0);
+            const auto value=0x12340000U+owner;list.Append(value);players->ReuseOrBindFactory(list,owner);CHECK(list.Count()==1 && list.Storage()[0]==value && list.Items().size()==1 && netstorm::test::rawscene::Get(records.Records(),owner*180+8)==1); // 공개 현재Player BYTE와 실제Append store로 바인딩을 확인한다.
         }
         CHECK(core.bookkeeping.GlobalCounts().data()==storage->totalMade.globalCounts.data() && core.bookkeeping.GlobalCounts()[84]==(pass ? 77U : 0U));core.bookkeeping.GlobalCounts()[84]=77;world.reset();CHECK(!storage->Borrowed() && storage->totalMade.globalCounts[84]==77);
     }
