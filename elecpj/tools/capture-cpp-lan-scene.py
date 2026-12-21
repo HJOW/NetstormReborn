@@ -72,7 +72,9 @@ class ScenePeer(Peer):
             if not previous.is_dir():
                 raise RuntimeError("이전 수집의 UserData가 없습니다: " + str(previous))
             shutil.copytree(previous, self.user)
-            shutil.rmtree(self.user / "Diagnostics", ignore_errors=True)  # 관측기는 이전 실행의 관측 파일을 덮어쓰지 않으므로 게임 상태가 아닌 이전 관측 출력만 제외한다.
+            shutil.rmtree(self.user / "Diagnostics", ignore_errors=True)
+            for recovery in ("!state.dat", "!state.dat.lan"):  # 직전 전투의 복구 저장은 "Reconnecting to Game Server"/복구 오류 화면을 시작하므로 저장된 Fort와 설정만 이어받는다.
+                (self.user / "Saves" / recovery).unlink(missing_ok=True)
         elif self.user.exists():
             raise RuntimeError("실제 수집의 사용자 디렉터리는 부팅 전에 없어야 합니다")
         environment = {name: os.environ.get(name) for name in ["IDENTITY", "USER"]}  # 실제 C++가 선택하는 두 환경 값만 보존한다.
