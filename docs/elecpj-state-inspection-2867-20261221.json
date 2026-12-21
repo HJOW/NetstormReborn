@@ -1,0 +1,49 @@
+{
+  "unit": "WB04-E2867",
+  "date": "2026-12-21",
+  "host": "HJOW-Athlon",
+  "sourceBase": "6c3f861beb6a99385df2b95351a8bcc0d0ee2447",
+  "scope": "조회 전용 Native reader만 완료. startup/broker와 실제 창은 미완료.",
+  "cppContractCommit": "5dc23120421083c290c22e580c4851eeb91e20e7",
+  "tests": {
+    "new": 12,
+    "node26Focused": 29,
+    "node22Focused": 29,
+    "hostMap": 5,
+    "fail": 0
+  },
+  "checks": {
+    "lint": 0,
+    "build": 0,
+    "portMap": 0,
+    "boundaries": 0
+  },
+  "counterAfter": {
+    "electron": 3,
+    "node26": 4,
+    "node22": 7
+  },
+  "actualWindow": false,
+  "startupCallerComplete": false,
+  "logs": [
+    "extracted/state-inspect-2867-boundaries.log",
+    "extracted/state-inspect-2867-build.log",
+    "extracted/state-inspect-2867-focused-r1.log",
+    "extracted/state-inspect-2867-focused-r2.log",
+    "extracted/state-inspect-2867-focused-r3.log",
+    "extracted/state-inspect-2867-host-map.log",
+    "extracted/state-inspect-2867-lint.log",
+    "extracted/state-inspect-2867-node22.log",
+    "extracted/state-inspect-2867-port-map.log"
+  ],
+  "files": {
+    "elecpj/src/editor/client-saved-state-reader.js": {
+      "bytes": 5538,
+      "sha256": "a23655418249aaa0597e9ea766a3031285d051140736863672a1d928d5549ed5"
+    },
+    "elecpj/tests/saved-state-inspection.test.mjs": {
+      "bytes": 7195,
+      "sha256": "1521c7e52fda3c39df01a053a5d561e82fb8ce466859e2ec40885c9fbc6c7649"
+    }
+  }
+}
