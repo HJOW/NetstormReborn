@@ -285,6 +285,7 @@ def main():
     parser.add_argument("--game-aux-wire", action="store_true", help="같은 요청에서 실제 GameAux 헤더·전송도 함께 관측")
     parser.add_argument("--game-aux-owners", action="store_true", help="같은 요청에서 실제 별도 표면·finder·진단도 관측")
     parser.add_argument("--session-event", action="store_true", help="같은 Session 덤프 요청의 별도 내용물 UI 사건도 관측")
+    parser.add_argument("--workshop-production", action="store_true", help="원격 참가자의 작업장 건설·동일 TYPE 두 번 생산 입력을 추가(EL-9-77, --remote-income과 함께 쓰면 그 뒤에 실행)")
     parser.add_argument("--remote-income", action="store_true", help="원격 참가자의 실제 신전·골렘·다리와 자원 반납 입력을 추가")
     args = parser.parse_args()
     if not 0 <= args.steady_seconds <= 30:
@@ -342,6 +343,9 @@ def main():
         if args.remote_income:
             from cpp_remote_income import remote_collector_income  # 명시 선택한 실제 UI 시나리오만 적재한다.
             result["remoteIncome"] = remote_collector_income(peers)
+        if args.workshop_production:
+            from cpp_workshop_production import workshop_production  # 명시 선택한 실제 UI 시나리오만 적재한다.
+            result["workshopProduction"] = workshop_production(peers)
         if args.steady_seconds:
             started = time.monotonic()  # 저장/로그인 완료의 원래 주기를 가상 시각으로 건너뛰지 않는다.
             # 세 게임은 원래 소켓/프레임으로 진행하며 성공 결과를 설정하지 않는다.

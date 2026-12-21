@@ -115,3 +115,10 @@ free=1 재생의 Gump serial 차이(JS892/CPP882)를 JS와 CPP의 Gump 생성 �
 - 효과: free=1 수집 e2901이 같은 입력 재생을 끝까지 통과한다(60초): Session·Gameplay·표면·State·Registry·생산 Deck 의미 바이트·Gump serial·시각 순서 모두 차이 0. 새 정식 시험 `실제 세 LAN 앱의 독립 입력 e2901는 …`(종료 프레임 739·작업 4,342)과 fixture `elecpj/tests/fixtures/cpp-lan-socket-input-e2901`(원시 바이트 보존).
 - 검사: 웹 lint·`build`(번들 6,174,460바이트)·`port-map` exit0·`bundle-fresh`/`elecpj-separation`/`port-map` 시험 10/10·Node26 전체 7,511/7,511, Electron lint·`boundaries`(해시 갱신)·`port-map` 원천 일치. Electron 일반 4,051/4,051(10그룹 동시 실행은 자체 900초 한도를 넘어 일반 그룹만 완료돼, 현재 CPP 캡처 e2895·e2897·e2900·e2901은 순차로 각각 통과). 과거 LAN 15건은 같은 실패 그대로다.
 - 이로써 EL-9-76의 `getTeleportTechFree` 분기(Deck 분기 B)는 설정 적용 + 같은 입력 재생으로 닫혔다. 금지 유닛(D)·작업장 생산(E·F)은 남는다.
+
+### 작업장 생산 수집 e2914(E2914, EL-9-77 조합 E·F)
+
+수집 도구에 `--workshop-production`(`elecpj/tools/cpp_workshop_production.py`)을 더했다. 원격 참가자가 사제 메뉴 `Construct → Workshop → ' Build Sun Workshop for 800'`(메뉴 인자 상위 바이트 85=TYPE)로 작업장(`sunFactory`)을 짓고 체력 3,000(완공)까지 자연 대기한 뒤, 건물 기준점 근처 클릭점을 순서대로 시험해 처음 열리는 실제 작업장 메뉴(`View Current Production`·`Put Knowledge into Production`·`Upgrade costs 800`·`Salvage gains 200`)에서 `Put Knowledge into Production`의 하위 목록으로 같은 메뉴를 두 번 열어 서로 다른 지식 두 개(`Wind Generator`, 이어서 `Sun Cannon`)를 생산 목록에 넣는다(업그레이드·해체는 고르지 않는다). 공격·포획·희생 없음, 세 창 정상 종료.
+
+- 새 정규 fixture `elecpj/tests/fixtures/cpp-lan-socket-input-e2914`(107파일·2.8MB)와 시험 `실제 세 LAN 앱의 독립 입력 e2914는 …`(종료 프레임 2,173·작업 8,421, 첫 메뉴 명령 프레임 1,061)이 통과했다(102초): Session·Gameplay·표면·State·Registry·**생산 Deck 의미 바이트(작업장 지식 두 항목 `0x4b`·`0x80` 포함)**·Gump serial·시각 순서가 세 역할 모두 차이 0이다.
+- 조합 E(작업장 공장 경로·용량)와 F(내용물/지식 항목 추가)의 현재 CPP 자연 전투 같은 입력 대조가 생겼다. 동일 TYPE 중복 생산(같은 `seen`)은 작업장 메뉴가 이미 선택된 지식을 목록에서 빼므로 UI로는 만들 수 없고(두 번째 목록에서 `Wind Generator`가 사라짐) 조합에서 제외한다. 금지 유닛(D)은 방 설정 입력 확인이 남는다.
