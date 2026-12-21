@@ -27,3 +27,11 @@ HJOW-Athlon, Node v26.13.0. 전체 Session 덤프에 없던 Player 생산 Deck(�
 - **설정을 적용하지 않은 재생**: host begin에서 Deck 의미 바이트 차이(JS `0x85` 대 C++ `0x99`)로 실패한다. Deck 관측이 설정 분기를 구분한다는 증거다.
 - **설정을 적용한 재생**: Deck 비교 전에 실패한다. 원래 오류는 `C++ 시각 재생 순서 불일치: 호출308064116, 요청1, 관측4`(`HtmlWindowGump.destruct`가 `wallSeconds`를 읽음)이며, 정리 단계의 부차 오류(`Gump 정리 대상 dead 필요`)가 이를 가린다. 호출 경로: `finishLanConnection` → 생산 HUD 도킹 → `ClientProductionPanel.refresh` → `InventoryItemGump.attach` → `GumpLifetime.cleanup`이 남아 있던 로그인 창 Gump를 이 시점에 파괴하며 시계를 읽는다. Deck에 항목이 있어 패널이 항목을 붙일 때 JS가 정리를 CPP보다 이르거나 늦은 시각에 실행하는 순서 차이로 보이며, CPP에서 같은 로그인 창이 파괴되는 지점과 시계 읽기 순서를 대조해야 한다.
 - 따라서 e2901은 정식 시험으로 등록하지 않았다(통과하지 않는 시험을 넣지 않는다). 다음 단계는 위 순서 차이의 원인 판정이다.
+
+### 시각 테이프 종류 해석(E2902)
+
+`C++ 시각 재생 순서 불일치: …, 요청1, 관측4`에서 요청 1은 `milliseconds`(`ClientFrameClock`의 OS 시각), 관측 4는 `frameBoundary`(프레임 시작/종료 표지)다(`elecpj/tools/cpp-time-tape.mjs`). 즉 C++ 기록은 로그인 창 파괴의 시각 읽기보다 **프레임 경계가 먼저** 오는데, JS는 `finishNetstormLanBattleWorld`의 생산 HUD 도킹(`finishInstall` → `refresh` → 격자 재부착의 `GumpLifetime.cleanup`) 안에서 같은 프레임에 로그인 창을 파괴한다.
+
+- CPP `UberGump::FinishLanBattleWorld`(`UberLan.inc:122`)와 `InstallHud`는 도킹만 하고 생산 패널의 격자 재부착은 하지 않으며, Deck 내용 갱신은 프레임마다의 `RawCampaignSession::UpdateProductionContents` 경로에 있는 것으로 읽힌다. JS의 `ClientProductionPanel.finishInstall`(원본 `Open` 마지막 단계)이 CPP에서는 어느 프레임에 실행되는지가 이 차이의 핵심 후보다.
+- free=0에서는 Deck의 0x85 항목이 패널에 붙지 않아 이 차이가 드러나지 않았고, free=1의 0x99 항목이 격자에 붙는 순간 JS의 정리 시점이 CPP보다 앞서 시각 순서가 갈라진다.
+- 다음: CPP `RawProductionControls::Open`/`UpdateProductionContents`가 LAN 시작 직후 어느 프레임에 격자를 재부착하는지(관측 도구로 같은 지점의 시각 호출 순서 수집)를 확인한 뒤, 웹과 Electron 공유 소스(`client-production-panel.js`)를 바꾸는 경우 웹 영향(대응표 `RawProductionControls`·번들)을 함께 판단한다.
