@@ -230,6 +230,8 @@ export function createEditorExtensions(host) {
                 return app._clientGameplay.world.missionPost ? null : new NativeGeneralGameMenus(app, hooks);
             }
             return new EditorGameMenus({ ...hooks, scenarioCommand: EditorScenarioCommand.Open, global: (address) => address === 0x59507c ? app._clientGameplay.denyAscend().value : hooks.global(address),
+                // 원문 작성기의 고정 하위 제목은 실제 제품 표시 경계에서만 번역해 원문 관측 계약을 유지한다.
+                submenu: (text, ...args) => hooks.submenu(text === 'Set All Bridge' ? app._resources.translate(text) : text, ...args),
                 editorEnabled: (code) => code === EDITOR_TEST_BATTLE || code === 0x02000079 || code === 0x02000095 || code === ADD_ISLAND_COMMAND || code === SET_ALL_BRIDGE || (code === 0x02000094 && hooks.enabled(code)) });
         },
         'state.poll': (app) => {

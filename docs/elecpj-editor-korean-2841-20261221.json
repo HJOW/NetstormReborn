@@ -1,0 +1,52 @@
+{
+  "unit": "E2841",
+  "runtime": {
+    "errors": [],
+    "external": [],
+    "menus": {
+      "editor-game": [
+        "테스트 전투",
+        "",
+        "메인 메뉴",
+        "",
+        "게임 종료"
+      ],
+      "editor-edit": [
+        "다른 이름으로 저장...",
+        "섬 추가",
+        "시나리오...",
+        "모든 다리 설정"
+      ],
+      "editor-bridge-level": [
+        "약함",
+        "보통",
+        "어려움"
+      ],
+      "test-battle-game": [
+        "편집으로 돌아가기",
+        "",
+        "미션 목표 보기 - ~iF8~.",
+        "",
+        "미션 다시 시작",
+        "미션 나가기",
+        "",
+        "게임 종료"
+      ]
+    },
+    "human": "사람 플레이어",
+    "exitCode": 0
+  },
+  "checks": {
+    "electronNode26": 12,
+    "electronNode22": 12,
+    "webRelated": 50,
+    "webGates": 21
+  },
+  "assets": 511,
+  "bundleBytes": 6170858,
+  "counters": {
+    "electron": 3,
+    "webNode26": 2,
+    "webNode22": 8
+  }
+}
