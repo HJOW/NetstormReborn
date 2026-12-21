@@ -16,7 +16,7 @@ PLAN = ROOT / 'cpppj/tests/fixtures/tutorial-five-production-ui-input.tsv'
 EXE = ROOT / 'cpppj/build/bin/Release/Netstorm.exe'
 
 
-def run_case(directory, amount, thrower):
+def run_case(directory, amount, thrower, executable, game):
     """실제 UI로 생산을 요청하고 전후 잔액과 부족 안내를 관측한다."""
     directory.mkdir(parents=True)
     steps = []
@@ -44,9 +44,9 @@ def run_case(directory, amount, thrower):
     env = os.environ.copy()
     env['NETSTORM_USER_DATA'] = str(directory / 'user-data')
     env['PYTHONDONTWRITEBYTECODE'] = '1'
-    command = [str(EXE), '--run', str(ROOT / 'assets/game-data'), '--mission', 'tutorial5', '--window', '--mute-audio',
+    command = [str(executable), '--run', str(game), '--mission', 'tutorial5', '--window', '--mute-audio',
                '--fixed-frame-ms', '25', '--frames', '1110' if thrower else '160', '--test-start-sp', str(amount),
-               '--set', 'SCREENW=1024;SCREENH=768;maxFPS=60;autoDemo=0;tellTips=0',
+               '--set', 'SCREENW=1024;SCREENH=768;maxFPS=60;autoDemo=0;tellTips=0;intro=1;welcomeGiven=1;currentLanguage=english',
                '--ui-script', str(script), '--ui-report', str(directory / 'report.tsv')]
     run = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=120)
     (directory / 'stdout.log').write_bytes(run.stdout)
@@ -70,6 +70,8 @@ def main():
     """새 extracted 하위 폴더에서 두 가격의 부족·일치·초과를 확인한다."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True, help='새 extracted 하위 출력 폴더')
+    parser.add_argument('--exe', type=Path, default=EXE, help='검사할 게임 실행 파일, 미지정은 현재 Release')
+    parser.add_argument('--game', type=Path, default=ROOT / 'assets/game-data', help='검사할 실행 데이터, 압축 해제한 배포판도 지정 가능')
     args = parser.parse_args()
     out = args.out.resolve()
     if not out.is_relative_to((ROOT / 'extracted').resolve()) or out.exists():
@@ -79,7 +81,7 @@ def main():
     results = {}
     # 두 유닛에 대해 부족·정확히 일치·1 SP 초과를 독립 실행한다.
     for name, amounts, thrower in [('stone', (299, 300, 301), False), ('thrower', (1299, 1300, 1301), True)]:
-        results[name] = [run_case(out / f'{name}-{amount}', amount, thrower) for amount in amounts]
+        results[name] = [run_case(out / f'{name}-{amount}', amount, thrower, args.exe.resolve(), args.game.resolve()) for amount in amounts]
     if before != protection():
         raise AssertionError('보호 자료가 변경됐습니다')
     (out / 'summary.json').write_text(json.dumps(results, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

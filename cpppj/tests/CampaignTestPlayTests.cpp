@@ -5,7 +5,7 @@
 #include "client/CampaignTestPlay.h"
 #include "client/DifficultyUnlockPersistence.h"
 #include "client/ClientOptionsFile.h"
-#include "client/ProductUnitCosts.h"
+#include "client/TypeFileRead.h" // 제품도 기존 TYPE 일반 파일과 실제 Native 읽기를 통해 단가를 얻는다.
 #include "client/CampaignTestSpectator.h"
 #include "client/RawCampaignMissionStartBindings.h"
 #include "o/AiAllianceSide.h"
@@ -133,16 +133,20 @@ StartedMission StartMission(std::string_view name, const std::optional<CampaignT
 }
 }
 
-// 원본 TYPE 정의를 읽은 뒤 제품의 두 비용만 바뀌고 실제 로딩 표에도 반영된다.
-TEST_CASE(CampaignTestPlay_ProductUnitCostsUseLoadedTypeTable) {
+// 클론 TYPE 리소스의 두 비용이 값형/Native 양쪽 로딩에 반영되고 보호 원본의 표는 유지된다.
+TEST_CASE(CampaignTestPlay_UnitCostsComeFromCloneTypeResources) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
-    GameAssets product(assets.files,OriginalEdition::Patch1078,GameAssets::kDefaultPalettePath,[&](std::string_view name) {
-        auto definition=assets.game.Find(name).definition;ApplyProductUnitCost(name,definition);return definition;
+    const auto cloneRoot=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"assets/game-data"; // 보존 원본과 분리된 실제 클론 실행 데이터다.
+    netstorm::o::BaseFileSystem cloneFiles(cloneRoot);cloneFiles.RegisterArchive(cloneRoot/"netstorm.tarc");
+    GameAssets resources(cloneFiles,OriginalEdition::Patch1078);
+    GameAssets product(cloneFiles,OriginalEdition::Patch1078,GameAssets::kDefaultPalettePath,[&](std::string_view name) {
+        return ReadNativeTypeDefinition(cloneFiles,name);
     });
     const auto original=assets.game.TypeTable().Types(),updated=product.TypeTable().Types();CHECK(original.size()==updated.size());
     const auto archer=product.TypeTable().Find("sunArcher"),blocker=product.TypeTable().Find("sunBlocker");
     CHECK(archer>0 && blocker>0 && original[archer].cost==300.0F && original[blocker].cost==400.0F);
     CHECK(updated[archer].cost==200.0F && updated[blocker].cost==300.0F);
+    CHECK(resources.TypeTable().Types()[archer].cost==200.0F && resources.TypeTable().Types()[blocker].cost==300.0F);
     CHECK(product.Find("sunArcher").definition.Number("cost")==200.0 && product.Find("sunBlocker").definition.Number("cost")==300.0);
     for (std::size_t index=0;index<updated.size();++index) if (index!=static_cast<std::size_t>(archer) && index!=static_cast<std::size_t>(blocker)) CHECK(updated[index].cost==original[index].cost); // 나머지 전체 타입의 원래 비용을 보존한다.
 }

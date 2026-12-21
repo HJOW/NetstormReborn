@@ -1,6 +1,6 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
-**제품1524 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1525 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **중단된1514의 생성 실패 정리와 주 검사 중단2건을 마감했다. 전체5,484사례는 끝까지 실행됐고 77사례·237체크 실패가 남는다([CP-REG](#cp-reg)). 유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 1515에서 검사 계약2건을 교정하고 건설 소유권657/657 통과를 확인했다(제품 변경 없음, 전체 재집계 아님). 1518에서 메타→전투의 준비 Core 검사 오류를 교정했고, 채팅 없음/입력 중 시작 모두 실제 양쪽 전투14·정상 종료를 확인했다. NB12는 이 로컬 TCP 조건에서 현행 미재현으로 판정했다. 1519에서 메타 정보창 재부착 순환 종료를 고쳤고 두 창의 좌우 옵션·정렬·제외 추가/제거를 완료했다. 1520에서 원격 애시드 바리케이드 회전을 두 무작위 섬에서 확인해 NB15도 현행 미재현으로 판정했다(제품1519 유지). 1521에서 실제 벌프 Pickup의 양쪽 Form 일치를 확인했으나 Drop 때 원격 SP가200씩 늘어나는 불일치를 재현했다. 1522에서 지급 억제를 삭제 플래그에 보존하도록 수정해 실제 두 번 Drop 뒤 양쪽1600SP 유지·집중659/659·정상 종료0을 확인했다. 1523에서 미푸시6커밋을 취소·합쳐 다시 커밋하고 근거 ZIP6개를 로컬 extracted로 옮겼다(내용 불변·Git 제외). 1524에서 실제 Fort1/2 적재·Begin0 구간의 호스트 상실과 기본 Fort 보존을 관측했다. 승/패/랭크는0이므로 다음은 유효한 비영 통계 Fort의 재검증이다. 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
+**제품1525 / 11.01 · 문서 정리1482(17차, 2026-12-20) · 다음 새 CPP 단위1526 · 현재/마지막 디컴파일 PC HJOW-Athlon(원문 변경·재디컴파일 없음).** 종전 요구 기준의 10.78 대상1~15차 구현은 마감했으며 CP-DIFF 구현·허용 범위 검증은1493 완료했다. **중단된1514의 생성 실패 정리와 주 검사 중단2건을 마감했다. 전체5,484사례는 끝까지 실행됐고 77사례·237체크 실패가 남는다([CP-REG](#cp-reg)). 유닛 비용의 플레이어 검증은 완료했고 AI 판정은 별도 지시를 기다린다. 다음은 멀티 버그 선행 판정이다.** 1515에서 검사 계약2건을 교정하고 건설 소유권657/657 통과를 확인했다(제품 변경 없음, 전체 재집계 아님). 1518에서 메타→전투의 준비 Core 검사 오류를 교정했고, 채팅 없음/입력 중 시작 모두 실제 양쪽 전투14·정상 종료를 확인했다. NB12는 이 로컬 TCP 조건에서 현행 미재현으로 판정했다. 1519에서 메타 정보창 재부착 순환 종료를 고쳤고 두 창의 좌우 옵션·정렬·제외 추가/제거를 완료했다. 1520에서 원격 애시드 바리케이드 회전을 두 무작위 섬에서 확인해 NB15도 현행 미재현으로 판정했다(제품1519 유지). 1521에서 실제 벌프 Pickup의 양쪽 Form 일치를 확인했으나 Drop 때 원격 SP가200씩 늘어나는 불일치를 재현했다. 1522에서 지급 억제를 삭제 플래그에 보존하도록 수정해 실제 두 번 Drop 뒤 양쪽1600SP 유지·집중659/659·정상 종료0을 확인했다. 1523에서 미푸시6커밋을 취소·합쳐 다시 커밋하고 근거 ZIP6개를 로컬 extracted로 옮겼다(내용 불변·Git 제외). 1524에서 실제 Fort1/2 적재·Begin0 구간의 호스트 상실과 기본 Fort 보존을 관측했다. 승/패/랭크는0이라 비영 통계 Fort 재검증이 남는다. 1525는 사용자 지정 단가 커밋 재검토로 불필요한 ProductUnitCosts.h를 제거하고 기존 TYPE cost 리소스로 이관했다. 새 ZIP2,139항목·개발/배포 생산 경계12회가 통과했다. 다음은 CP-MPBUG-4의 비영 통계 Fort 재검증이다. 기존 잔여는 [0.1 작업 순서](#next-cp)와 보류 결정([0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))을 따른다.
 
 현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1481 보관본](LEFT_JOBS.old.md#archive-20261220-through-1481)에, 그 앞 정리의 원문과 보관본 목록은 [7절](#refs)에 있다. 단위별 구현·검증은 각 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
 
@@ -32,6 +32,7 @@
 | 1522 | Drop의 서버 지급 억제를 원격 삭제에 보존·실제 TCP Drop/Pickup 왕복 SP1600 일치. 집중659/659·정상 종료0·CP-MPBUG-3 완료 | [1522](docs/testing/cpp-lan-carrier-1522-20261221.md) |
 | 1523 | 미푸시6커밋 재구성·근거 ZIP6개 로컬 이관/Git 제외·바이트 해시 보존·푸시 대상100MB 초과 없음 | [1523](docs/testing/cpp-git-evidence-relocation-1523-20261221.md) |
 | 1524 | 읽기 전용 적재 개수·실제 R 준비 뒤 Fort1/2/Begin0 호스트 종료·기본 Fort 보존, NB30 비영 통계는 미판정. 메뉴256/256 | [1524](docs/testing/cpp-native-early-host-1524-20261221.md) |
+| 1525 | 사용자 단가 커밋 재검토·전용 C++ 헤더 제거·기존 TYPE cost 리소스/배포에 이관. 개발/ZIP 생산 경계12회·2,139항목 검증 완료 | [1525](docs/testing/cpp-unit-cost-resources-1525-20261221.md) |
 
 <a id="next-cp"></a>
 
@@ -40,6 +41,7 @@
 - [x] **CP-DIFF-1~3 최신 난이도 체계 적용.** 5단계 수치·숨김/해금·저장/초기화와 다른 세 판본의 호환 계약을 반영한다. 완료 기준과 세부 순서는 [0.17](#difficulty-system-change).
 - [x] **CP-FONT-1 한국어·일본어 글꼴의 weight를 일반으로 변경.** D8의 나머지 보류와 구별해 진행한다. 완료 기준은 [0.18](#font-weight-normal).
 - [ ] **CP-COST-1 특정 유닛의 생산 비용 변경(추가 요청 5번).** Sun disc Thrower 300 → 200 SP, Stone Tower 400 → 300 SP. 네 판본 공통 요구와 완료 기준은 [0.19](#unit-production-cost-change).
+- [x] **CP-COST-RESOURCE-1 단가 관리 원천 재검토(2026-12-21 사용자 요청,1525).** a4aca4317의 전용 헤더는 불필요해 제거했다. 기존 클론 TYPE의 cost와 일반 파일 우선 VFS를 사용하고 다른 유닛도 같은 리소스로 관리한다. 개발/압축 해제본 생산 경계12회·ZIP2,139 전수·관련 검사를 통과했다. [근거](docs/testing/cpp-unit-cost-resources-1525-20261221.md)
 - [ ] **CP-AIPROD-1~2 적 AI의 스톰파워 부족 생산 조사·차단.** 사용자의 별도 진행 지시 전까지 문서 등록 상태를 유지한다. [0.20](#ai-production-funds)
 - [x] **CP-METATHUNDER-1 메타맵 번개 발생 시 종료 수정(1512).** 원본대로 현재 참가자 객체를 조회한다. 집중 71/71 및 로컬 메타 창의 실제 번개 효과·정상 종료를 확인했다. [근거](docs/exe/cpp-meta-thunder-1512-20261221.md)
 
@@ -48,11 +50,11 @@
 3. **전체 회귀 실패 판정 [CP-REG-2·3·7](#cp-reg).** 2026-12-18 집중 실패와1514 주 검사에서 추가 확인한31사례를 제품 결함인지 검사 장치/옛 기대값인지부터 가린다. 주 검사 비정상 종료(CP-REG-1)는1514 완료했다.
 4. **스커미시 시작 섬 후보 2건 [CP-SKM-1](#cp-skm).** 1504 완료.
 5. **공통 번역 자료 [CP-LANG-6~8](#cp-lang-6).** 독일어 오역 2건, 한국어 LAN 문구 누락, 우클릭 메뉴 한 행의 번역 누락이다. 네 판본 공통 자료라 한 번 고치면 함께 반영된다.
-6. **새 배포 ZIP [CP-ZIP-1](#cp-zip).** 제품1500 ZIP 검증 완료(1502) 뒤 1503에서 제품이 수정되어 다시 생성한다.
+6. **새 배포 ZIP [CP-ZIP-1](#cp-zip).** 1525에서 현재 제품 ZIP 전수 대조/생산 경계를 확인했다. 이후 잔여 제품 변경 뒤 최종 관문을 다시 수행한다.
 
 | 구분 | 현재 기준 / 다음 행동 |
 | --- | --- |
-| 제품·배포 | **제품1524/11.01**(난이도·한일 일반 굵기·유닛 비용 플레이어 검증·메타 번개·건설 표시 생성 실패 정리 완료, 메타 태그/재부착 두 창 확인 완료)([0.5](#baseline-values) 해시). 싱글플레이 31미션·데모3·Edit/시나리오 편집·스커미시·LAN(Outpost 포함)·6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩·길게 눌러 오른쪽 클릭·최종 엔딩을 포함한다. 최신 ZIP1502는 제품1500(2,137항목)으로 후속 제품 수정 전이다. |
+| 제품·배포 | **제품1525/11.01**(난이도·한일 일반 굵기·유닛 비용 플레이어 검증·메타 번개·건설 표시 생성 실패 정리 완료, 메타 태그/재부착 두 창 확인 완료)([0.5](#baseline-values) 해시). 싱글플레이 31미션·데모3·Edit/시나리오 편집·스커미시·LAN(Outpost 포함)·6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩·길게 눌러 오른쪽 클릭·최종 엔딩을 포함한다. 최신 ZIP1525는 제품1525(2,139항목)·전수 대조/압축 해제본 생산 경계6회 완료이며, 후속 제품 변경 시 다시 검증한다. |
 | LAN | 상대 봇·재접속·서버 인수·추가 건설·기존 ID 복구1364~1380을 마쳤다. **D9: 원본대로 전투 중 새 ID 참가를 추가하지 않는다.** elecpj·dotnetpj의 LAN은 이 구현을 분석 기준으로 삼고, dotnetpj 배포판은 cpppj Release의 `R.exe`(11.01)를 동봉한다. [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
 | 관문·회귀 | 최신 M8 관문1327·일본어 최종 관문1362는 당시 범위의 완료 기록이다. 그 뒤 첫 전체 회귀1481에서 실패가 남았다([CP-REG](#cp-reg)). [3절](#final-gate)·[검사 기준선](#baselines) |
 | WB | 고정 기준선1,160행·대상1,007단위(port275/session732)·partial/todo0·오류0. 미션31·데모·스커미시·6개 언어·진행 저장·최종 엔딩이 브라우저에서 동작한다. 2026-12-20 사용자 요청으로 시작 순서를 로딩(게임 제목 없음) → 시작 그림 세 장 → 클릭하여 시작 → 메뉴로 바꿨다(E2812·E2815, 웹·Electron 공통). CP1479까지 판정을 마쳤다. 정기 전체는 Node26 E2816·Node22 E2814 각7,422/7,422 통과. **남음:** 시작 섬 후보2건(WB-SKM-01)·독일어 오역(WB-L13-04)·DN 모딩 대조(DN 착수 뒤)·사용자 확인. [WB 인계](LEFT_JOBS.webpj.md#next)·[3.6](LEFT_JOBS.webpj.md#cpp-delta) |
@@ -167,7 +169,7 @@
 | **이전 완결 제품1479·다음 배포** | Release `Netstorm.exe` SHA256 `772907fac5b8c6305863f253a2c2f00c50cb17ff4837217ad638e2f8d5cb1a2a`, `R.exe` SHA256 `d0522e8e4b1e4ab539bb0bcecfb123e4f82a1a3ba287ee698e05df95a09ef482`(2026-12-18 09:56 빌드, 2026-12-20 작업 트리 실측). 최종 엔딩·멀티 취소 복귀를 포함하며 집중226/226·엔딩 실제6화면/재시작6·취소 영/한 실제 왕복 종료0. 제품1500을 포함한 새 ZIP은 1502에서 생성했다([CP-ZIP-1](#cp-zip)). [1478](docs/exe/cpp-final-ending-1478-20261218.md)·[1480](docs/exe/cpp-multiplayer-cancel-1480-20261218.md) |
 | **제품1504 일부** | Release `Netstorm.exe` SHA256 `88e9552e28af8d1290222d36bf6fe5c20e81623a4fba00c9729ff58170df423f`, `R.exe` SHA256 `ddf0d4156865118f9bc72593ab40f0d56c9179b9e4b7922f30e3908b9654cf32`. 두 지면 밖 사제 시작 후보 제외·실제 스커미시 이동 확인. [1504](docs/exe/cpp-skirmish-island-1504-20261221.md) |
 | **제품1512 일부** | Release `Netstorm.exe` SHA256 `976ab68306a17d971dacc8417c4a953ead9eaecdb15b6efa49512582420dc728`, `R.exe` SHA256 `5fa497179372d725f1d00b7d73c35be8bca2bb8c6f2b9e535f8ce230aaee2ea6`. 메타 번개 조회·실제 효과 및 종료 확인. [1512](docs/exe/cpp-meta-thunder-1512-20261221.md) |
-| **제품1524** | Release `Netstorm.exe` SHA256 `88b8efc6eb5a8d39aa6874289e49f9a2194445cd181b3026053db937a6f44bf5`, `R.exe` SHA256 `454131d32eca375ed4adaae8749f399b1ef0dc8ab08fd09eb7da9fc2d6d797e0`. 읽기 전용 Fort적재 개수·메뉴256/256·실제 일부 적재 중 호스트 종료/기본 Fort 보존. 비영 통계 판정은 남음. [1524](docs/testing/cpp-native-early-host-1524-20261221.md) |
+| **제품1525** | Release `Netstorm.exe` SHA256 `c976baa5ddfc4a164304c1fedbdfce81d6cb7a6aeccb473b51ac7903320c8140`, `R.exe` SHA256 `faa19cf6d7e2d0ecec51daa50d35750e2395e15940a7a03b12144a4012d7803f`. 전용 단가 헤더 제거·기존 TYPE 리소스로 이관, CPP 관련6/6·개발/ZIP 생산12회·2,139항목 전수. [1525](docs/testing/cpp-unit-cost-resources-1525-20261221.md) |
 | **제품1519 일부** | Release `Netstorm.exe` SHA256 `07d8ec090d6ea4a4eb1283bfbc157c23429a1d5c07fe6902c46fa9ec4cee2197`, `R.exe` SHA256 `9886f8c05cae16e25badc82f7596490d1c4e784680741b76d082ca02332c6604`. 메타 정보창 재부착 명령 소비·집중256/256·실제 좌우 옵션/정렬/제외 두 창 동기화 및 정상 종료0. [1519](docs/testing/cpp-meta-info-1519-20261221.md) |
 | **제품1518 일부** | Release `Netstorm.exe` SHA256 `a05e81b2099439df4ba9b506628b7369828a30d2d58300cf0dd97b41c87a1d63`, `R.exe` SHA256 `beb4158c1dc6134d8c8e45cd7e3360829407b1c02053f44cbe27130e615f030c`. 메타 이탈의 NULL Core 검사 교정·집중45/45·실제 입력 중 시작 양쪽 전투14/정상 종료0·NB12 현행 미재현. [1518](docs/testing/cpp-native-core-1518-20261221.md) |
 | **제품1517 일부** | Release `Netstorm.exe` SHA256 `d9883e7d9d4825b05b580eb89873935a4766253ea591dc8bea0a90691a6a8b76`, `R.exe` SHA256 `82e5fc865517d00dc32741e34914190228d0b1689d807ef45f695d9af66769d5`. 메타 준비/Start의 읽기 전용 보고 추가. 메뉴256/256, 실제 State7 후 Core 선택 오류로 양쪽 종료1·NB12 미판정. [1517](docs/testing/cpp-native-ready-1517-20261221.md) |
@@ -364,14 +366,14 @@
 
 ### 0.19 다음 작업 — 특정 유닛의 생산 비용 변경(추가 요청 5번, 네 판본 공통, 2026-12-21)
 
-**진행 중(1496).** cpppj 10.78 제품의 두 단가를 TYPE 로딩에 반영하고 실제 튜토리얼 5 생산·배치 차감300/200 SP를 확인했다([근거](docs/exe/cpp-production-costs-1496-20261221.md)). 원본 자료·CD·분석용 로더는 유지한다. 1497에서 실제 생산 정보창 300/200 표시와 플레이어 부족·정확·초과 경계 6회 및 반복 검사 도구를 확인했다([근거](docs/exe/cpp-production-cost-validation-1497-20261221.md)). [다른 판본 이식 기준](docs/unit-production-cost-contract-20261221.md)을 인계했다. AI 생산 자금 관련 새 요청은 사용자가 이번에는 문서에만 반영하라고 했으므로 조사하지 않았다. cpppj·dotnetpj·webpj·elecpj 모두 다음 스톰파워 요구량을 적용한다.
+**플레이어 검증1496~1497·관리 원천 재검토1525 완료, AI 확인은 보류.** cpppj 10.78 제품의 두 단가를 TYPE 로딩에 반영하고 실제 튜토리얼 5 생산·배치 차감300/200 SP를 확인했다([근거](docs/exe/cpp-production-costs-1496-20261221.md)). 원본 자료·CD·분석용 로더는 유지한다. 1497에서 실제 생산 정보창 300/200 표시와 플레이어 부족·정확·초과 경계 6회 및 반복 검사 도구를 확인했다([근거](docs/exe/cpp-production-cost-validation-1497-20261221.md)). [다른 판본 이식 기준](docs/unit-production-cost-contract-20261221.md)을 인계했다. AI 생산 자금 관련 새 요청은 사용자가 이번에는 문서에만 반영하라고 했으므로 조사하지 않았다. cpppj·dotnetpj·webpj·elecpj 모두 다음 스톰파워 요구량을 적용한다.
 
 | 유닛 | 기존 생산 비용 | 변경 생산 비용 |
 | --- | --- | --- |
 | Sun disc Thrower | 300 SP | **200 SP** |
 | Stone Tower | 400 SP | **300 SP** |
 
-- [ ] **CP-COST-1 비용 적용·검증·인계.** 제품 단가·플레이어 생산 표시/차감/경계와 다른 판본 인계는1496~1497 완료했다. **남음:** AI 생산 비용 적용 확인은 사용자 지시로 문서에만 등록한 [CP-AIPROD](#ai-production-funds)와 겹치므로 별도 진행 지시 전 보류한다. 과거 원본 400 SP에 고정된 `cpp_tutorial_five_production_smoke.py --output`은 역사 검증을 보존하며 최신 경계에는 `cpp_unit_cost_runtime_smoke.py`를 쓴다.
+- [ ] **CP-COST-1 비용 적용·검증·인계.** 제품 단가·플레이어 생산 표시/차감/경계와 다른 판본 인계는1496~1497 완료했다. **남음:** AI 생산 비용 적용 확인은 사용자 지시로 문서에만 등록한 [CP-AIPROD](#ai-production-funds)와 겹치므로 별도 진행 지시 전 보류한다. 과거 원본 400 SP에 고정된 `cpp_tutorial_five_production_smoke.py --output`은 역사 검증을 보존하며 최신 경계에는 `cpp_unit_cost_runtime_smoke.py`를 쓴다. **1525 사용자 재검토 완료:** 전용 ProductUnitCosts.h/시작 시 덮어쓰기를 제거하고 `assets/game-data/d/sunArcher.type`·`sunBlocker.type`의 기존 cost로 이관했다. 같은 일반 TYPE로 다른 유닛도 관리한다. CPP 개발/새 ZIP의 실제 경계12회, 값형/Native TYPE·배포 전수 확인. [관리 방법](docs/testing/cpp-unit-cost-resources-1525-20261221.md)
 - **다른 판본의 다음 작업:** [DN-COST-1](LEFT_JOBS.dotnetpj.md#next-user-requests-20261220)·[WB-COST-1·EL-COST-1](LEFT_JOBS.webpj.md#unit-production-cost-change). CPP 제품은1496에서 적용하고 이식 기준을 등록했다. 다른 판본 제품 변경은 미착수다.
 
 <a id="ai-production-funds"></a>
@@ -454,7 +456,7 @@
 
 <a id="cp-zip"></a>
 
-- [ ] **CP-ZIP-1 새 배포 ZIP.** 제품1500 ZIP은 1502에서 전수 대조와 압축 해제본 실제 진입·종료를 확인했으나 제품1503~1504 수정 전이다. 남은 제품 변경 후 다시 생성·대조·실행한다. [근거](docs/exe/cpp-package-1502-20261221.md)
+- [ ] **CP-ZIP-1 최종 배포 ZIP.** 현재 제품1525 ZIP2,139항목의 원천 대조·압축 해제·생산 자금 경계6회/종료0을1525에서 확인했다. 이후 남은 제품 변경이 있으면 새로 생성·대조·실행해 최종 관문을 마친다. [현재 ZIP](docs/testing/cpp-unit-cost-resources-1525-20261221.md)·[이전1502](docs/exe/cpp-package-1502-20261221.md)
 
 <a id="cp-skm"></a>
 
@@ -508,7 +510,8 @@ ZIP: `extracted/cpp-m8-1327/NetstormReborn-11.01-cpppj.zip`(205,883,413바이트
 | 1332·1378·1388·1391·1394 | 이전 배포(1,437~1,618항목) | 1332~1391은 [1431 보관본](LEFT_JOBS.old.md#archive-20261130-through-1431) 3절, 1394(제품1393·6개 언어 `cpp-languages-1394-final/`)는 [1433 보관본](LEFT_JOBS.old.md#archive-20261201-through-1433) 3절 | 1327 뒤 소규모 확인·로그 보완 ZIP·정적 전수·출력 프레임·6개 언어 배포. OK 교정 전의 `cpp-languages-1394/` ZIP은 쓰지 않는다. [1332](docs/exe/cpp-followups-gate-1332-20261123.md)·[1378](docs/exe/cpp-final-package-1378-20261127.md)·[1388](docs/exe/cpp-final-package-1388-20261129.md)·[1391](docs/exe/cpp-frame-output-package-1391-20261129.md)·[1394](docs/language-expansion-20261129.md) |
 | 1362 | 일본어 최종 관문 | `cpp-japanese-final-1362/` 206,341,786 / `f11339669585ceb515fc0a5742127944224e6e0e76ff46f092efeebcdba65288`(1,480항목) | 용어 대조·언어/채팅 검사·압축 해제본 실제 GUI2회. [1362](docs/exe/cpp-japanese-final-gate-1362-20261126.md) |
 | **1429** | 제품1428·MOD/6개 언어 | `cpp-mod-package-1429/NetstormReborn-11.01-cpppj-final.zip` 207,994,265 / `b04007bbcb9d9d1b3bcfda4bedcba69fcbe71350d8aeb3abf4e4a115cce52cbd`(2,133항목) | 전수 크기/SHA256·한글 경로 사본 MOD/off·관찰/고정 삭제/오류 복구9프로세스 종료0·설치/보호 불변. 최종 비실행3항목 변경 뒤 게임 재실행으로 세지 않는다. [1429](docs/exe/cpp-mod-distribution-1429-20261130.md) |
-| **1502(최신)** | 제품1500 | `cpp-package-1502.zip` 209,710,144 / `ba7f2de163ef8dff640eb22becedfdff9bc2671cf826ac3a8d3e6cc97f294bdb`(2,137항목, `extracted/` 아래) | 전수 원천 대조·압축 해제·튜토리얼 4진입/정상 종료0. [1502](docs/exe/cpp-package-1502-20261221.md) |
+| 1502(이전) | 제품1500 | `cpp-package-1502.zip` 209,710,144 / `ba7f2de163ef8dff640eb22becedfdff9bc2671cf826ac3a8d3e6cc97f294bdb`(2,137항목, `extracted/` 아래) | 전수 원천 대조·압축 해제·튜토리얼 4진입/정상 종료0. [1502](docs/exe/cpp-package-1502-20261221.md) |
+| **1525(최신)** | 제품1525 | `cpp-unit-cost-resources-1525/NetstormReborn-cpppj-1525.zip` 209,713,693 / `63f25494d95050e2a3ece11cca805a5fd7ed0e4f270915779145fa6db2d0dea3`(2,139항목, `extracted/` 아래) | 전수 원천/압축 해제·두 TYPE 동봉·생산 경계6회/정상 종료0. [1525](docs/testing/cpp-unit-cost-resources-1525-20261221.md) |
 | **1431(이전)** | 제품1428·MOD 제작 안내/예제 | `cpp-mod-guides-1431/NetstormReborn-11.01-cpppj-final.zip` 208,012,387 / `d5e4d7b85c0d65d13f2940667af3ce298f43850f27ec552362c4008c84aa53cc`(2,136항목) | 전수 크기/SHA256·동봉 안내 링크20·한글 경로 사본 hello 실제 VM/세션·tick 로그/종료0·설치/보호 불변. 기존1429 LAN/off 관문 유지. [1431](docs/exe/cpp-mod-author-guides-1431-20261130.md) |
 
 ### 3.1 이전 관문1311 — 제품1310 기준

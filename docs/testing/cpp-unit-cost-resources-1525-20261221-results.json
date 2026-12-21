@@ -1,0 +1,173 @@
+{
+  "unit": 1525,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "reviewedCommit": "a4aca4317f4cb382fa8f5db5a6525ee4bc65f393",
+  "decision": "ProductUnitCosts.h는 불필요하여 제거; 기존 TYPE cost 리소스와 일반 파일 우선 VFS 사용",
+  "resourceChange": {
+    "archiveUnchanged": true,
+    "archiveSha256": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6",
+    "resources": [
+      {
+        "name": "sunArcher",
+        "path": "assets/game-data/d/sunArcher.type",
+        "oldCost": 300,
+        "cost": 200,
+        "bytes": 1972,
+        "originalDefinitionSha256": "24d881546d0183dbdb089412e7a48d0014fd7c1f7007bfc7c5a293e5e436be6c",
+        "sha256": "631fc2c1040173a239237bcdf94066f640bc684dc03f5caf928c8efb4e79aa32",
+        "onlyCostChanged": true
+      },
+      {
+        "name": "sunBlocker",
+        "path": "assets/game-data/d/sunBlocker.type",
+        "oldCost": 400,
+        "cost": 300,
+        "bytes": 604,
+        "originalDefinitionSha256": "72d42adb203f852a7c80a1be834429f681ddeac16c76e9bf58ae4aafc0775fa1",
+        "sha256": "93ecdd4fb425c3a4f88e840a6b81c063420a46ceaaa5d3966acbfaf2666cdcfc",
+        "onlyCostChanged": true
+      }
+    ]
+  },
+  "buildExit": 0,
+  "focusedTests": {
+    "cppCosts": {
+      "cases": 1,
+      "failedChecks": 0,
+      "exit": 0
+    },
+    "cppNativeTypeRead": {
+      "cases": 5,
+      "failedChecks": 0,
+      "exit": 0
+    },
+    "webAssets": {
+      "cases": 18,
+      "exit": 0
+    },
+    "electronAssets": {
+      "cases": 97,
+      "exit": 0
+    },
+    "dotnetTypeAndConfig": {
+      "cases": 6,
+      "exit": 0
+    }
+  },
+  "runtime": {
+    "development": {
+      "stone": [
+        {
+          "before": 299.0,
+          "after": 299.0,
+          "cost": 300,
+          "hint": true
+        },
+        {
+          "before": 300.0,
+          "after": 0.0,
+          "cost": 300,
+          "hint": false
+        },
+        {
+          "before": 301.0,
+          "after": 1.0,
+          "cost": 300,
+          "hint": false
+        }
+      ],
+      "thrower": [
+        {
+          "before": 199.0,
+          "after": 199.0,
+          "cost": 200,
+          "hint": true
+        },
+        {
+          "before": 200.0,
+          "after": 0.0,
+          "cost": 200,
+          "hint": false
+        },
+        {
+          "before": 201.0,
+          "after": 1.0,
+          "cost": 200,
+          "hint": false
+        }
+      ]
+    },
+    "package": {
+      "stone": [
+        {
+          "before": 299.0,
+          "after": 299.0,
+          "cost": 300,
+          "hint": true
+        },
+        {
+          "before": 300.0,
+          "after": 0.0,
+          "cost": 300,
+          "hint": false
+        },
+        {
+          "before": 301.0,
+          "after": 1.0,
+          "cost": 300,
+          "hint": false
+        }
+      ],
+      "thrower": [
+        {
+          "before": 199.0,
+          "after": 199.0,
+          "cost": 200,
+          "hint": true
+        },
+        {
+          "before": 200.0,
+          "after": 0.0,
+          "cost": 200,
+          "hint": false
+        },
+        {
+          "before": 201.0,
+          "after": 1.0,
+          "cost": 200,
+          "hint": false
+        }
+      ]
+    },
+    "successfulProcesses": 12,
+    "exit": 0,
+    "initialPackageSetupFailure": "인트로가 동봉된 기본 자료의 State40에서 MORE 부재. 원시를 유지하고 시험의 intro=1/welcomeGiven=1/english를 명시해 재검증 통과"
+  },
+  "package": {
+    "path": "extracted/cpp-unit-cost-resources-1525/NetstormReborn-cpppj-1525.zip",
+    "bytes": 209713693,
+    "sha256": "63f25494d95050e2a3ece11cca805a5fd7ed0e4f270915779145fa6db2d0dea3",
+    "verifiedEntries": 2139,
+    "sourceVerified": 2129,
+    "generated": 7,
+    "runtimeDlls": 3,
+    "passed": true
+  },
+  "aiProductionFunds": "사용자 보류 유지, 조사/실행 안 함",
+  "productHashes": {
+    "Netstorm.exe": "c976baa5ddfc4a164304c1fedbdfce81d6cb7a6aeccb473b51ac7903320c8140",
+    "R.exe": "faa19cf6d7e2d0ecec51daa50d35750e2395e15940a7a03b12144a4012d7803f"
+  },
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "previousLocalEvidenceUnchanged": true,
+  "evidence": {
+    "localPath": "extracted/evidence/cpppj/cpp-unit-cost-resources-1525-20261221-evidence.zip",
+    "files": 70,
+    "bytes": 7742636,
+    "sha256": "07d9b6ba2e459f4962b5a00925e0de1eb1fad991d3a5b8b8a31b0a7c029271c4",
+    "committed": false
+  }
+}

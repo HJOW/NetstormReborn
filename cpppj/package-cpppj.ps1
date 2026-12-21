@@ -704,6 +704,15 @@ function Get-GameItems {
     if (-not ($items | Where-Object { $_.Entry -eq $titleEntry })) {
         Add-FileItem -Items $items -Entry $titleEntry -Source (Join-Path $RepoRoot 'assets/game-data/d/titleMenu2x.bmp')
     }
+    # 선택 원천에 일반 TYPE가 없으면 클론 실행 데이터의 TYPE 리소스를 동봉한다. 다른 유닛도 같은 폴더에서 관리한다.
+    $cloneTypeRoot = Join-Path $RepoRoot 'assets/game-data/d'
+    foreach ($typeFile in [System.IO.Directory]::EnumerateFiles($cloneTypeRoot, '*.type', [System.IO.SearchOption]::TopDirectoryOnly)) {
+        $typeEntry = $prefix + '/d/' + [System.IO.Path]::GetFileName($typeFile) # VFS가 아카이브보다 먼저 찾는 실제 파일 이름이다.
+        if (-not ($items | Where-Object { $_.Entry -ieq $typeEntry })) {
+            Add-FileItem -Items $items -Entry $typeEntry -Source $typeFile
+            Write-Host ('클론 TYPE      : {0} <- {1}' -f $typeEntry, $typeFile)
+        }
+    }
     return [pscustomobject]@{ Items = $items; Skipped = $skipped }
 }
 

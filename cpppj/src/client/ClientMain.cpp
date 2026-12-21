@@ -17,7 +17,6 @@
 #include "client/FontFaceEncoding.h" //Config 내부UTF-8 글꼴 이름을 원문 GDI A의 현재 ACP로 옮긴다.
 #include "client/ConfigFileRead.h" //실제10.78 Config만 현재 FILE/키와40380 부모를 사용한다.
 #include "client/TypeFileRead.h"
-#include "client/ProductUnitCosts.h" // 11.01 제품의 두 유닛 단가를 원본 로딩 뒤 적용한다.
 #include "client/XlatFileRead.h" // 실제 Xlat만 현재 FILE/설치/정규화·닫기 위치를 사용한다.
 #include "client/NativeShapeFile.h" // 실제10.78 SHP는 이름선택뒤직접읽기전용map/view다.
 #include "client/ClientTitleBitmaps.h" // 실제State42와WM_PAINT가같은bitmap owner를사용한다.
@@ -464,7 +463,7 @@ int Client::Run() {
     // "init types"(FUN_0049ebb0): 타입·그림·타입 표.
     GameAssets::TypeDefinitionRead readType; // 원문49c160의 현재 FILE/키 정책은10.78의 실제 시작에서만 명시 사용한다.
     GameAssets::ShapeDatabaseRead readShapes; // 실제 자산 수명까지 같은 view/핸들 owner를 인계한다.
-    if (options_.edition==o::OriginalEdition::Patch1078) { readType=[this](auto name) { auto definition=ReadNativeTypeDefinition(files_,name);ApplyProductUnitCost(name,definition);return definition; };readShapes=[this] { return LoadNativeShapeDatabase(files_,options_.gameDirectory); }; } // 원본 TYPE 파일은 보존하고 제품의 두 단가만 로딩 시 교체한다.
+    if (options_.edition==o::OriginalEdition::Patch1078) { readType=[this](auto name) { return ReadNativeTypeDefinition(files_,name); };readShapes=[this] { return LoadNativeShapeDatabase(files_,options_.gameDirectory); }; } // 단가는 기존 TYPE의 cost를 사용하며 클론 일반 파일이 아카이브보다 먼저 선택된다.
     assets_ = std::make_unique<GameAssets>(files_, options_.edition, palettePath,std::move(readType),std::move(readShapes));
     if (options_.edition==o::OriginalEdition::Patch1078) {
         const auto cache=options_.userData ? options_.userData->Cache():platform::UserDataRoot::Resolve().Cache(); // 새 자동생성cache도 설치 경로에 쓰지 않는다.
