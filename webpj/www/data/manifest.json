@@ -12,7 +12,7 @@
     "mission-sound": "미션 효과음 원본(메뉴에 포함된 두 효과음 제외, 미션 재생 준비용)",
     "mission-music": "미션 장면 음악 원본(메인 메뉴 음악 제외, 미션 재생 준비용)",
     "japanese": "일본어 공용 UI 번역표와43개 언어 파일. 일본어 선택 때만 받으며 글꼴은 CDN 제공자가 별도로 준비한다.",
-    "skirmish": "12차 스커미시 시작 섬 후보 fort 12개(원본 d/*.fort 그대로, 스커미시를 시작할 때만 받음; 2026-11-20 WB04-E1103)",
+    "skirmish": "12차 스커미시 시작 섬 후보 fort 10개(원본 d/*.fort 그대로, 스커미시를 시작할 때만 받음; 지면 밖 사제 후보 제외)",
     "korean": "한국어 지원(갈무리11 글꼴 woff2·UI 번역표 xlat.korean·Tell 본문 tell.korean·캠페인 목록 offical*.korean·용어표 config.korean). 언어가 한국어일 때만 받는다(2026-10-31 WB03-N, WB03-O)"
   },
   "files": [
@@ -2305,14 +2305,6 @@
       "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
     },
     {
-      "path": "d/sh3_n_2.fort",
-      "source": "assets/game-data/d/sh3_n_2.fort",
-      "bundle": "skirmish",
-      "size": 4117,
-      "sha256": "19d393dd33f0c214aca91912121ead4d66ddb4a99339882902288d51d60602c3",
-      "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
-    },
-    {
       "path": "d/sw_m2.fort",
       "source": "assets/game-data/d/sw_m2.fort",
       "bundle": "skirmish",
@@ -2326,14 +2318,6 @@
       "bundle": "skirmish",
       "size": 6729,
       "sha256": "45b44e402f7fe2dae8c173427f82d381681ca5c388a906914ed31a77299accc2",
-      "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
-    },
-    {
-      "path": "d/tnron51.fort",
-      "source": "assets/game-data/d/tnron51.fort",
-      "bundle": "skirmish",
-      "size": 8517,
-      "sha256": "88802411b148a9e2df881976e8497443b1933d105cbcae965115a5a07a31111e",
       "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
     },
     {

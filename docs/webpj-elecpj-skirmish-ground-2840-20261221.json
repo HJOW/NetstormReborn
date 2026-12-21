@@ -1,0 +1,45 @@
+{
+  "unit": "E2840",
+  "cppSource": "bd26c2af5",
+  "excluded": [
+    {
+      "fort": "sh3_n_2",
+      "territory": 4,
+      "position": [
+        143.5,
+        184.5
+      ],
+      "unsupported": true
+    },
+    {
+      "fort": "tnron51",
+      "territory": 4,
+      "position": [
+        132.5,
+        215.5
+      ],
+      "unsupported": true
+    }
+  ],
+  "retainedCandidates": 20,
+  "eachScenePlayers": 2,
+  "before": {
+    "tests": 23,
+    "pass": 22,
+    "fail": 1
+  },
+  "after": {
+    "sharedNode26": 38,
+    "sharedNode22": 38,
+    "electronRelated": 18,
+    "webGates": 21,
+    "electronGates": 5
+  },
+  "assets": 511,
+  "bundleBytes": 6170858,
+  "counters": {
+    "electron": 2,
+    "webNode26": 1,
+    "webNode22": 7
+  }
+}

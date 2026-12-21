@@ -1,4 +1,4 @@
-// 12차 스커미시 시작 섬 후보 fort 12개가 웹 자료 묶음('skirmish')에 원본 그대로 들어 있고 후보 표와 맞는지 검사한다. 게임을 실행하지 않는다. (2026-11-20 WB04-E1103)
+// 스커미시 시작 섬 후보 fort10개가 웹 자료 묶음에 원본 그대로 들어 있고 후보 표와 맞는지 검사한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,9 +11,9 @@ const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'
 const entries = manifest.files.filter((entry) => entry.bundle === 'skirmish');
 const REPO_ROOT = path.resolve(WEBPJ_ROOT, '..');
 
-test('스커미시 묶음: 후보 표의 fort 이름 12개가 빠짐없이 한 번씩 들어 있다', () => {
+test('스커미시 묶음: 후보 표의 fort 이름10개가 빠짐없이 한 번씩 들어 있다', () => {
     const wanted = [...new Set(SKIRMISH_START_ISLANDS.map((island) => island.fort))].sort();
-    assert.equal(wanted.length, 12);
+    assert.equal(wanted.length, 10);
     assert.deepEqual(entries.map((entry) => entry.path).sort(), wanted.map((fort) => `d/${fort}.fort`).sort());
     assert.ok(Object.hasOwn(manifest.bundles, 'skirmish'));
     // 메인 메뉴 필수 묶음에는 섞이지 않는다(시작할 때만 받는다).
