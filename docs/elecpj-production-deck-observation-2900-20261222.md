@@ -52,3 +52,9 @@ HJOW-Athlon, Node v26.13.0. 전체 Session 덤프에 없던 Player 생산 Deck(�
 - 시각 재생 순서 불일치는 **사라졌다**(로그인 창 파괴가 CPP처럼 프레임 `CleanupGumps`로 넘어갔다). 가설(JS의 즉시 재부착이 파괴를 앞당긴다)이 맞다.
 - 그러나 재생은 다음 차이에서 멈춘다: `host begin 전체 Session`의 `pool` 행(`27548 … 18` 대 CPP `27549 … 17`). begin 시점 풀의 사용 객체가 JS 18개, CPP 17개로 하나 더 많다. 도킹 즉시 재부착을 없애도 JS에서만 한 객체가 더 할당돼 있다(자유 목록 머리도 다름). free=1의 Deck 항목(무료 기술 TYPE 153)이 만드는 생산 내용물(`InventoryItem`·`Form`)의 생성 시점이 JS가 CPP보다 앞선다는 뜻으로 읽히며 CPP 쪽은 다음 Idle(`RawProductionControls::Idle`의 `UpdateContents`)에서 만든다.
 - 정리: 도킹의 즉시 재부착(`finishInstall`)은 캠페인(웹) 쪽 L2/L3 오라클과 연결돼 있어 단순 삭제는 웹을 바꿀 수 있다. Electron LAN에서만 CPP처럼 Idle로 미루려면 도킹 호출 경로를 Electron 확장 지점으로 분기하는 설계(웹 불변)가 필요하며, 풀 객체 하나 차이의 원인(생산 내용물 생성 시점)을 같이 맞춰야 한다. 이 두 가지를 EL-9-76의 다음 단위로 남긴다.
+
+### 풀 객체 차이의 내용(E2905)
+
+E2904 실험 로그의 `host begin 전체 Session` 차이를 슬롯 단위로 읽었다. 차이는 `pool`(사용 객체 JS18/CPP17)과 슬롯 0(풀 헤더 카운트 `0x12` 대 `0x11`), 9·10·14·15·16, 그리고 JS에만 있는 **슬롯 17**(`882151…` 같은 내용물 객체, 형제 연결 `…0f/10…`)이다. 슬롯 14~17의 앞부분은 같은 종류의 내용물 객체(가상 표 `0x512188/0x512208`)이며 JS가 한 개를 더 만들어 형제 연결(+0x14 근방)이 한 칸씩 밀려 있다. free=1에서만 생기는 Deck 항목(무료 기술 TYPE 153)과 맞물린 **생산·기술 내용물 생성**이 JS는 begin 시점 전에, CPP는 그 뒤(Idle)에 하는 것으로 보이며, 도킹의 `refresh(3)`를 없애도 남으므로 별개 원인이다(Fort 적재 쪽 `NativeFortSnapshot`의 `getTeleportTechFree` 활성화 또는 `RawPlayerTechnology`의 내용물 생성 시점 후보).
+
+다음 단위는 CPP에서 TYPE 153 내용물이 처음 생성되는 호출 위치(생성 직후 `GumpCreate`와 같은 방식의 `Form` 풀 할당 추적)를 확인해 JS의 생성 시점과 대조하는 일이다.
