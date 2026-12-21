@@ -1,5 +1,7 @@
 # 건설 프로세스 상태 메시지 0x37 복원
 
+> **최신 계약 정정(1031·1537).** 이 문서의 아래 구현 상태·검사 결과는2026-10-11 당시 기록이다. 현재 실제 Session/지정 Form 수신은 [1031](cpp-construction-data-integration-20261107.md)에 연결됐다. 읽기는 선택 필드를 순차 저장하므로 뒤 필드 길이 부족 때 앞선 쓰기를 되돌리지 않는다. 같은 DWORD PID의 실제 객체 필드를 빌리며 별도 Form 동일성 검사를 추가하지 않는다. 부모0은 decoder에서 거부하지 않고 공통 부착으로 전달한다. PATCH 공통 Form 부착은 부모0에서 반환하고 CD는 `intoSid` 진단 정상 복귀 뒤 계속한다. free/live mask 진단도 실제 진단 장치가 정상 반환하면 본문을 계속한다. 아래의 선행 전체 길이 검사·오래된 Form 무조건 거부·새 지정 Form 미연결 서술은 현행 기준이 아니다. [1537 교정 검사](../testing/cpp-construction-contracts-1537-20261221.md)를 따른다.
+
 2026-10-11, **HJOW-Athlon**. AGENTS.md·LEFT_JOBS.md·LEFT_JOBS.dotnetpj.md를 다시 읽고 깨끗한 작업 트리에서 시작했다. 현재 PC와 마지막 디컴파일 PC가 같다. `constructiondata` **4/4/4개**를 읽기 전용으로 내보냈다. **마지막 디컴파일 수행 PC: HJOW-Athlon, 2026-10-11.** 원본/복사본 게임·analyzeManager·클론 창은 실행하지 않았다.
 
 ## 원본 몸체와 패킷

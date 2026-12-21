@@ -139,17 +139,28 @@ TEST_CASE(ConstructionData_ActualHostRoundTripAndDelayedCompletion) {
     }
 }
 
-// 모든 부족 버퍼 길이는 필드/패킷 변경 전에 거부하고 선언 길이는 읽기 판단에 사용하지 않는다.
+// 최대 길이 쓰기는 변경 전에 길이를 거부한다. 읽기의 순차 쓰기는 별도 검사에서 대조한다.
 TEST_CASE(ConstructionData_RejectsTruncatedBuffersBeforeMutation) {
     ConstructionProcessFields fields{255,1.0,2.0,kSound,0x5a};const auto before=Fields(fields);std::array<std::uint8_t,30> packet{};
-    // 최대 쓰기의 모든 부족 길이와 최대 읽기의 모든 부족 길이를 검사한다.
+    // 최대 쓰기의 모든 부족 길이에서 dirty와 주변 패킷 불변을 검사한다.
     for (std::size_t size=0;size<packet.size();++size) {
         packet.fill(0xcc);CHECK(Throws([&] { RawConstructionData::Write(fields,std::span<std::uint8_t>(packet).first(size),90,20000,true); }));
-        CHECK(Fields(fields)==before && Hex(packet)==std::string(60,'c'));packet.fill(0);packet[8]=255;
-        CHECK(Throws([&] { RawConstructionData::Read(&fields,std::span<const std::uint8_t>(packet).first(size)); }));CHECK(Fields(fields)==before);
+        CHECK(Fields(fields)==before && Hex(packet)==std::string(60,'c'));
     }
     packet.fill(0);packet[8]=255;Put(packet,2,0xffff,2);CHECK(RawConstructionData::Read(&fields,packet)==0 && fields.dirty==255 && fields.sound==kSound);
     CHECK(Throws([&] { RawConstructionData::Read(nullptr,packet); }));
+}
+
+// 부족한 뒤 필드에서 실패해도 원문 순서상 앞에서 완료한 시작/끝 시각 쓰기는 유지한다.
+TEST_CASE(ConstructionData_TruncatedReadPreservesNativePrefixWrites) {
+    std::array<std::uint8_t,30> packet{};packet[8]=255;const auto before=Hex(packet);
+    // 각 길이는 새 필드를 사용해 앞 길이의 변경이 다음 기대값에 섞이지 않게 한다.
+    for (std::size_t size=0;size<=packet.size();++size) {
+        ConstructionProcessFields fields{0xa5,1.0,2.0,kSound,0x5a};
+        CHECK(Throws([&] { RawConstructionData::Read(&fields,std::span<const std::uint8_t>(packet).first(size)); })==(size<packet.size()));
+        const ConstructionProcessFields expected{0xa5,size>=21 ? 0.0 : 1.0,size>=29 ? 0.0 : 2.0,kSound,static_cast<std::uint8_t>(size==30 ? 0 : 0x5a)};
+        CHECK(Fields(fields)==Fields(expected) && Hex(packet)==before);
+    }
 }
 
 // 부정한 새/기존 상태와 할당 실패는 명시 form 부착 경계를 실행하지 않는다.
@@ -165,14 +176,17 @@ TEST_CASE(ConstructionData_RejectsInvalidReceiveAndMissingHooks) {
     DataScene other(OriginalEdition::Patch1078);CHECK(Throws([&] { RawConstructionData invalid(scene.pool,scene.state,hooks,&other.host); }));
 }
 
-// 다른 프로세스/오래된 form/상위 비트 Kernel 번호가 건설 필드를 덮어쓰지 못한다.
+// DWORD PID 전체/실제 클래스는 검사하되 같은 PID를 가진 별도 Form도 원문처럼 같은 필드를 빌린다. 기존 사례 이름을 유지한다.
 TEST_CASE(ConstructionData_ActualHostRejectsWrongAndStaleForms) {
     DataScene scene(OriginalEdition::Patch1078);scene.logic.Start(Sid{20000},8.0F);auto* process=dynamic_cast<ConstructionProcess*>(scene.host.FromForm(Sid{5}));CHECK(process);
     if (!process) return;const auto before=Fields(process->Fields());std::array<std::uint8_t,30> packet{};packet[8]=4;Put(packet,4,5);
     RawConstructionData receiver(scene.pool,scene.state,scene.DataHooks(),&scene.host);Put(scene.pool.AllocatedBytes(Sid{5}),18,0x10001);
     CHECK(Throws([&] { receiver.Receive(packet); }) && Fields(process->Fields())==before);packet[8]=0x80;CHECK(!Throws([&] { receiver.Receive(packet); }));
     Put(scene.pool.AllocatedBytes(Sid{5}),18,1);auto stale=InputRaw(scene.pool,Sid{90});std::copy(scene.pool.Slot(Sid{5}).begin(),scene.pool.Slot(Sid{5}).end(),stale.begin());
-    Put(packet,4,90);packet[8]=4;CHECK(Throws([&] { receiver.Receive(packet); }) && Fields(process->Fields())==before);
+    const auto staleBefore=Hex(stale),originalBefore=Hex(scene.pool.Slot(Sid{5}));auto expected=process->Fields();expected.end=0;
+    CHECK(scene.host.FromForm(Sid{90})==process && process->Form()==Sid{5});
+    Put(packet,4,90);packet[8]=4;CHECK(!Throws([&] { receiver.Receive(packet); }) && Fields(process->Fields())==Fields(expected));
+    CHECK(Hex(stale)==staleBefore && Hex(scene.pool.Slot(Sid{5}))==originalBefore && process->Form()==Sid{5} && scene.kernel.Size()==1);
     auto* regular=scene.host.AddRegular(Sid{20000},1,0);CHECK(regular);if (regular) { Put(packet,4,regular->Form().value);CHECK(Throws([&] { receiver.Receive(packet); })); }
 }
 
@@ -218,9 +232,30 @@ TEST_CASE(ConstructionData_OwnedReceiveRejectsForeignPoolsAndInvalidParents) {
     const Sid form{static_cast<std::uint16_t>(scene.pool.Layout().serverFirst+50)};const auto before=Hex(scene.pool.Slot(form));const auto free=scene.pool.FreeCount();
     std::array<std::uint8_t,30> packet{};ConstructionProcessFields fields{255,0,8,kSound,0x5a};RawConstructionData::Write(fields,packet,form.value,20000,true);
     // 상위 DWORD가 잘리면 유효한 20000으로 오인할 입력도 거부한다.
-    for (auto parent:{0U,static_cast<std::uint32_t>(kCapacity),0x1004e20U}) {
+    for (auto parent:{static_cast<std::uint32_t>(kCapacity),0x1004e20U}) {
         Put(packet,9,parent);CHECK(Throws([&] { receiver.Receive(packet); }));CHECK(scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before);
     }
     Put(packet,9,20000);CHECK(Throws([&] { receiver.Receive(std::span<const std::uint8_t>(packet).first(29)); }));
     CHECK(scene.kernel.Size()==0 && Hex(scene.pool.Slot(form))==before);
+}
+
+// 원문 공통 Attach가 허용하는 부모0 수신을 실제 지정 Form/Kernel/필드로 대조한다.
+TEST_CASE(ConstructionData_OwnedReceiveAllowsNativeRootParent) {
+    // 두 판본은 독립 Pool/Host에서 같은 루트 부착 계약을 사용한다.
+    for (auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
+        std::vector<std::pair<std::string,std::uint32_t>> diagnostics; // CD의 intoSid 진단을 실제 선택 지점에서 기록하고 정상 복귀한다.
+        DataScene scene(edition);scene.clock.assertion=[&](std::string_view expression,std::string_view file,std::uint32_t line) {
+            CHECK(edition==OriginalEdition::Cd1072 && expression=="intoSid" && file==R"(\ns\o\Squid.cpp)" && line==0x3c2);diagnostics.emplace_back(expression,line);
+        };RawConstructionData receiver(scene.pool,scene.state,scene.logic,scene.host);
+        const Sid form{static_cast<std::uint16_t>(scene.pool.Layout().serverFirst+50)};const auto free=scene.pool.FreeCount();
+        std::array<std::uint8_t,30> packet{};ConstructionProcessFields fields{255,0,8,kSound,0x5a};
+        CHECK(RawConstructionData::Write(fields,packet,form.value,20000,true)==30);Put(packet,9,0);
+        CHECK(!Throws([&] { receiver.Receive(packet); }));auto* received=dynamic_cast<ConstructionProcess*>(scene.host.FromForm(form));CHECK(received);
+        if (!received) continue;
+        CHECK(received->Form()==form && received->Parent()==Sid{} && scene.kernel.Find(*received)==1 && scene.kernel.Size()==1);
+        CHECK(Get(scene.pool.Slot(form),18)==1 && !(scene.pool.Slot(form)[11]&1) && Get(scene.pool.Slot(Sid{20000}),6,2)==0 && scene.pool.FreeCount()==free);
+        const ConstructionProcessFields expected{255,0,8,0,0x5a};CHECK(Fields(received->Fields())==Fields(expected));
+        if (edition==OriginalEdition::Patch1078) CHECK(diagnostics.empty() && Get(scene.pool.Slot(Sid{}),6,2)==0);
+        else CHECK(diagnostics.size()==1 && diagnostics.front().first=="intoSid" && diagnostics.front().second==0x3c2 && Get(scene.pool.Slot(Sid{}),6,2)==form.value); // CD는 진단 복귀 뒤 슬롯0의 링크까지 쓰며 PATCH는 앞에서 반환한다.
+    }
 }
