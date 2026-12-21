@@ -2501,6 +2501,13 @@ export class Netstorm {
             }
             // 선택 키: P/R(사제)·N(다음 운반체)·H(집으로 점프, 원본 도움말 "F4 or H Jump to your Home Temple"). H 가 빠져 있어 F4 만 집으로 점프했다. (2026-11-21 WB04-E1146)
             // 객체 가상 6c 로 가는 명령: 신전 세 명령·시나리오 객체 다섯 명령(MakeMine·InflictDamage·DestroyPiece·TurnToObelisk·Meltdown)·DetonateBomb. 큐에서 소비하지 못하면 이후 입력이 막힌다. (2026-11-21 WB04-E1150)
+            // 원본 UberGump 2006행(4d8c60): 현재 모달 창이 열려 있으면 하위 Gump 가 0 을 돌려줘도 세계 입력 꼬리(클릭·선택 키·생산 키)를 막고, 입력 글자도 미구현 사건으로 큐 머리에 쌓이지 않는다. 명령 사건과 ESC 는 기존 분배기에 남긴다.
+            // (2026-12-22 WB EL-9-08: 기존 Fort 시작 때 Multiplayer Options 모달 위로 입력한 글자가 사제·다음 유닛 선택과 미구현 입력 대기로 새던 차이 수정)
+            if (!(next.code & InputCode.command) && code !== 0x1b && gump.lifetimeState?.().currentDialog) {
+                const modal = queue.pop(false);
+                if (!tutorial?.event(modal) && !gump.input().route(modal.code, modal.x, modal.y) && !release && (code === InputCode.leftButton || code === InputCode.rightButton) && !this._mainMenu?.dialog) this._closeCampaignPopups();
+                this._displayDirty = true; continue;
+            }
             const rotationKey = code === 0x43 || code === 0x63;
             // 카메라 키: TAB(9)·U(0x55/0x75)·저장 화면 위치 숫자/기호. 수정키는 `next.code` 의 높은 비트이며 `code` 에는 없다. (2026-11-21 WB04-E1154)
             const cameraKey = code === 9 || code === 0x55 || code === 0x75 || SAVED_CAMERA_CODES.has(code);

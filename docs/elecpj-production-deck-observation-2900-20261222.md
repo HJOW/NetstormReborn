@@ -130,3 +130,12 @@ free=1 재생의 Gump serial 차이(JS892/CPP882)를 JS와 CPP의 Gump 생성 �
 - **Fort 설치 단계**(`InstallExistingEditorFort → ReadExistingFortDeck → LoadFortDeck`, slot 1/2/…): Peer(slot 2)의 `deckCount=2`, `deckEntry=75(0x4b)·128(0x80)` — 첫 실행이 종료 때 자연 저장한 비어 있지 않은 Deck을 **CPP가 실제로 적재**한다(Host·Remote는 저장 Deck이 없어 0).
 - 이어서 LAN 전투 World 적재(`LoadGeneralBattleWorldBody`)의 풀 초기화 뒤 로그인 `Fort` 패킷(`ReceiveFixedLoginPacket → Fort → LocalFort → ReadExistingFortDeck → LoadFortDeck`)이 다시 Deck을 읽고 이때는 `deckCount=0`이다. 전투 World의 begin Deck이 비어 있었던 이유다. 즉 저장된 Deck의 적재는 설치 단계(전투 begin 이전)에서 일어나고 전투 begin 관측에는 남지 않는다.
 - 판정: EL-9-07의 자연 저장 Deck 수집(첫 실행이 저장한 비어 있지 않은 Deck, 같은 실행의 입력·시각·IO·Session·Deck 관측)은 e2914 fixture로 충족된다. EL-9-08의 JS 적재 대조는 두 번째 실행의 **설치 단계 Deck 적재**(JS `installNetstormMultiplayerFortState`의 Fort 파일 읽기)를 같은 시작 파일로 재생해야 하며, 포장기의 시작 파일 보존과 재생 하네스의 파일 미리 넣기가 남아 있다.
+
+## 두 번째 실행 재생의 난수 차이 원인과 정식 등록(E2921, EL-9-08)
+
+두 번째 실행(기존 Fort 시작, 수집 `extracted/run2-fixture`, Git 제외)의 JS 재생에서 `assertBoundary`의 게임 난수가 CPP와 갈라지던 원인은 Deck 적재가 아니었다.
+
+- **CPP 호출 스택 추적(E2921):** `GameRandom::Next`·`PriestSelectionShortcut`·`RawCarrierInput::Commit`의 복사본과 시계 호출 스택 추적을 설치 단계 Deck 적재 추적과 같은 사본 빌드(`extracted/time-trace-build`)에 더해 두 번째 실행을 다시 수집했다. 설치 단계 Deck 적재의 난수 소비는 JS와 같다(`OpenRestoredDeck`의 `Open(seed 0)` → `Next(10000)` 한 번, 항목 2개). 대신 사제 단축키(`SelectPriestByKey`)와 운반체 이동(`Commit`)이 이 실행에서는 **한 번도 불리지 않았다**.
+- **원인:** Multiplayer 클릭 직후 CPP는 기존 Fort를 설치하고 Multiplayer Options 모달(`ShowMultiplayerOptions`)을 연다. `UberGump::Event`는 모달(`rawButtons_->CurrentDialog()`)이 열려 있는 동안 하위 Gump가 0을 돌려줘도 세계 입력 꼬리를 막는다(cpppj `UberGump.cpp` 2006행). JS는 같은 입력 글자 `ScenePeer`의 `n`(0x6e)을 다음 유닛 선택으로 받아 입력 모드를 5로 바꿨고, `m`·`o`(0x6d·0x6f)는 미구현 입력으로 큐 머리에 쌓았으며(3초 안에 풀리지 않으면 버리는 대기가 프레임마다 시계를 한 번 더 읽는다), 이어진 `screen:480,420` 클릭이 선택된 사제의 이동 명령이 돼 `RawCarrierInput.acknowledge`가 게임 난수 `0..2000`을 한 번 더 소비했다.
+- **수정:** `webpj/www/netstorm.js` 캠페인 입력 루프가 Gump의 현재 모달이 있고 명령 사건·ESC가 아니면 그 사건을 Gump로만 보낸다(`unsupported` 판정 앞). 웹의 기존 모달(Send X 숫자 창 등)은 이미 같은 방식으로 처리돼 동작이 달라지지 않는다.
+- **정식 등록:** `elecpj/tests/cpp-runtime-crt-start.test.mjs`에 e2918(정지 프레임 759, 계획 작업 4389)을 더했다. 시작 Fort가 있는 캡처는 이름 입력 창 단언과 새 State 할당 완전 소비 단언을 건너뛴다(기존 Fort를 읽는 흐름이라 이름 창과 새 할당이 없다). 세 Client의 Session·Gump 일련번호·시각·난수·Deck(Peer `deckCount=2`)이 같은 입력 재생에서 모두 같다. fixture는 `elecpj/tests/fixtures/cpp-lan-socket-input-e2918`이다.
