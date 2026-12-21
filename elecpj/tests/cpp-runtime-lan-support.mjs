@@ -61,6 +61,7 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
             const attach = () => attachCppRuntimeNativeScene(scope, app, client, { io, saved, startupStateCheck, prepareClient(current) {
                 attachMenuButtonDocument(current);
                 if (ports) { current._gameData.setInt('lanLobbyPort', ports[0]); current._gameData.setInt('gameServerPort', ports[client.owner]); current._gameData.set('lanServerAddress', '127.0.0.1'); } // 수집 CLI의 같은 초기 설정이며 최종 cfg/장기 전역을 대입하지 않는다.
+                const teleportFree = client.startup?.values?.getTeleportTechFree; if (typeof teleportFree === 'string' && teleportFree !== '') current._gameData.setInt('getTeleportTechFree', Number.parseInt(teleportFree, 10)); // 수집 CLI의 --extra-setting과 같은 Deck 분기 설정이다(EL-9-76).
                 const store = new ModStore({ storage: host.storage, validatePackage: text => readModPackage(text, { parse }) }), mods = new ModManager({ host: new ModGameHost(current), source: current._modTimeSource, store, createWorker: unused });
                 current._mods = mods; scope.after(() => mods.dispose()); // 실제 보호 저장소의 부재를 읽으며 미선택 guest 실행은 거부한다.
                 network = current.platform.extensions.invoke('client.ready', unused, current);

@@ -22,7 +22,7 @@ export function parseCppStartupConfig(text,read){
             const record=snapshot.files[name];stable(record);config.append('['+name+']');if(!record.existed)continue;if(record.snapshot!=='startup.'+index+'.cfg')throw new Error('C++ 부팅 설정 원문 파일명 오류');const bytes=read(record.snapshot);if(!(bytes instanceof Uint8Array)||bytes.length!==record.bytes||hash(bytes)!==record.sha256)throw new Error('C++ 부팅 설정 원문 해시 불일치');raw[name]=bytes.slice();config.loadBytes(bytes,decodeOriginalText);
         }
         if(!snapshot.files['setup.cfg'].existed)throw new Error('C++ 부팅 setup 원문 누락');
-        const keys=['startupStateCheck','SCREENW','SCREENH','WelcomeGiven','autoDemo','tellTips','tracelevel','lanLobbyPort','gameServerPort','lanServerAddress','registeredSubId','lastMultiplayerFort'],values={}; // 재생 준비에 필요한 실제 외부 초기 입력만 추출한다.
+        const keys=['startupStateCheck','SCREENW','SCREENH','WelcomeGiven','autoDemo','tellTips','tracelevel','lanLobbyPort','gameServerPort','lanServerAddress','registeredSubId','lastMultiplayerFort','getTeleportTechFree'],values={}; // 재생 준비에 필요한 실제 외부 초기 입력만 추출한다.
         for(const key of keys)values[key]=config.get(key); // 이후 게임이 저장한 값은 참조하지 않는다.
         const startupStateCheck=configParseLong(values.startupStateCheck??'');if(![0,1].includes(startupStateCheck))throw new Error('C++ 부팅 복구 확인0/1 범위 오류');return{snapshot,values,startupStateCheck,raw};
     }finally{config.dispose();}

@@ -17,3 +17,13 @@ HJOW-Athlon, Node v26.13.0. 전체 Session 덤프에 없던 Player 생산 Deck(�
 
 - 이 수집의 `getTeleportTechFree=0`은 JS 기본값과 같아 설정 반영 경로가 시험되지 않았다. 재생기는 부팅 설정의 정해진 키만 추출하고(`cpp-startup-config.mjs`) JS 앱 설정에는 적용하지 않는다. 다음은 부팅 설정을 재생 앱에 적용한 뒤 `getTeleportTechFree=1`·금지 목록·작업장 생산 수집을 같은 방식으로 대조하는 일이다(EL-9-76).
 - Electron 전체(9그룹): 일반 4,050/4,051, e2895·e2897·e2900 각 1/1, 과거 LAN 15건 기존 실패. 일반 1건 실패 `netstorm-mcp-server.test.mjs`(고정 포트9222의 첫 MCP 목록 빈 응답)는 단독 재실행에서 통과한 기존 간헐 문제(0.1 미해결 원인 ②, E2636)다. 변경과 무관하며 성공 회차로 합산하지 않는다. 원시 `extracted/reg-20261222-e2900/`.
+
+## 부팅 설정 적용과 `getTeleportTechFree=1`의 첫 차이(E2901, EL-9-76 진행)
+
+재생기가 부팅 설정의 `getTeleportTechFree`를 추출해 재생 앱 설정에 적용하도록 했다(`cpp-startup-config.mjs`의 추출 키, `cpp-runtime-lan-support.mjs`의 `prepareClient`). e2900(free=0)은 이 변경 뒤에도 통과한다(269초, 일반 시험 `cpp-startup-config` 5/5, lint 통과).
+
+`--extra-setting getTeleportTechFree=1 --production-deck --steady-seconds 3`으로 현재 CPP를 다시 수집했다(세 창 정상 종료, 신전/골렘 없음). C++ Deck의 첫 항목은 free=0의 `0x85`(133)가 아닌 `0x99`(153, 무료 기술 TYPE)이며 개수는 1로 같다. 즉 설정이 Deck 내용을 실제로 바꾼다. 정규 fixture 후보는 `extracted/lan-free1-fixture`(Git 제외, 종료 프레임 739·작업 4,342)다.
+
+- **설정을 적용하지 않은 재생**: host begin에서 Deck 의미 바이트 차이(JS `0x85` 대 C++ `0x99`)로 실패한다. Deck 관측이 설정 분기를 구분한다는 증거다.
+- **설정을 적용한 재생**: Deck 비교 전에 실패한다. 원래 오류는 `C++ 시각 재생 순서 불일치: 호출308064116, 요청1, 관측4`(`HtmlWindowGump.destruct`가 `wallSeconds`를 읽음)이며, 정리 단계의 부차 오류(`Gump 정리 대상 dead 필요`)가 이를 가린다. 호출 경로: `finishLanConnection` → 생산 HUD 도킹 → `ClientProductionPanel.refresh` → `InventoryItemGump.attach` → `GumpLifetime.cleanup`이 남아 있던 로그인 창 Gump를 이 시점에 파괴하며 시계를 읽는다. Deck에 항목이 있어 패널이 항목을 붙일 때 JS가 정리를 CPP보다 이르거나 늦은 시각에 실행하는 순서 차이로 보이며, CPP에서 같은 로그인 창이 파괴되는 지점과 시계 읽기 순서를 대조해야 한다.
+- 따라서 e2901은 정식 시험으로 등록하지 않았다(통과하지 않는 시험을 넣지 않는다). 다음 단계는 위 순서 차이의 원인 판정이다.
