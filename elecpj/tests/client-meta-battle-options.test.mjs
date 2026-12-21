@@ -31,3 +31,26 @@ test('Client67h는 공통 observer 정체성과 Native 대여를 보존하고 Se
         const bare = new SocketPacketDispatch(hooks); installClientMetaBattleOptionsReceiver(client, bare); assert.equal(Boolean(bare.registration(0x67).observer || bare.registration(0x67).packetObserver), false); // 원문 installer는 NULL observer를 합성하지 않는다.
     } finally { await s.finish(); }
 });
+
+// 실제 Native Client가 같은 현재 Guide·설정·TYPE를 사용해 단독 미션 용량만 바꾸는지 검사한다.
+test('Native67h 난이도 간헐천: 현재 Guide·해금·데모·Test Battle과 TYPE 적용', async t => {
+    const scene = multiplayerFortScene(t, { nativeClientDevices: true }), client = scene.network.client(), app = scene.app, game = client.gameplayGlobals(); // 실제 제품 Client 어댑터다.
+    const previous = app._clientGuide, runtime = { gate: { demo: 0 }, mode64: 0 }; // 수신 전 현재 Guide의 정확한 읽기 계약이다.
+    try {
+        app._clientGuide = { current: () => ({ script: { name: 'TheWarBegins' }, runtime }) }; game.world.missionPost = true;
+        const unused = () => assert.fail('미선택 분배 장치'); // 이 시험은 직접 수신만 선택한다.
+        const dispatch = new SocketPacketDispatch({ now: unused, record: unused, terminate: unused, close: unused, release: unused }); installClientMetaBattleOptionsReceiver(client, dispatch); // 실제 등록된67h로 전달한다.
+        const receiver = dispatch.snapshotReceiver(0x67), options = game.battleOptionsOwner(); options[0x10] = 2; // 기본3000 선택이다.
+        const packet = Uint8Array.of(1, 0x67, 7, 0, 1, 0, 0), capacity = () => client.surfaceStorage().types[game.gameAux().geyserType].cost; // 현재 TYPE 비용을 읽는다.
+        // 양끝은 해금 전 보통이며 높은 단계는2000이다.
+        for (const [level, unlocked, expected] of [[1, 0, 3000], [2, 0, 3000], [3, 0, 2000], [4, 0, 3000], [5, 0, 3000], [4, 1, 4000], [5, 1, 2000]]) {
+            app._gameData.setInt('difficulty', level); app._gameData.setInt('difficultyVeryEasyUnlocked', unlocked); app._gameData.setInt('difficultyVeryHardUnlocked', unlocked);
+            receiver.invoke(9, null, packet); assert.equal(capacity(), expected);
+        }
+        runtime.gate.demo = 1; receiver.invoke(9, null, packet); assert.equal(capacity(), 3000);
+        runtime.gate.demo = 0; runtime.mode64 = 1; receiver.invoke(9, null, packet); assert.equal(capacity(), 3000);
+        runtime.mode64 = 0; game.world.editor = 1; receiver.invoke(9, null, packet); assert.equal(capacity(), 3000);
+        game.world.editor = 0; game.world.missionPost = false; receiver.invoke(9, null, packet); assert.equal(capacity(), 3000);
+        game.world.missionPost = true; options[0x10] = 3; receiver.invoke(9, null, packet); assert.equal(capacity(), 5000);
+    } finally { app._clientGuide = previous; await scene.finish(); }
+});

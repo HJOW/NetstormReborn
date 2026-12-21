@@ -1,5 +1,5 @@
-// 스커미시 AI 난이도(쉬움·보통·어려움)가 실제 게임에서 AI 의 다리·섬 건설 속도에 반영되는지 같은 시간 동안 비교한다. (2026-11-21 WB04-E1149)
-// AGENTS 11차: 쉬움은 AI 다리 건설·유닛 생성 제어 주기가 4배 늘고, 어려움은 2배 빨라진다(기본 보통). 실제 진행 150초에서 쉬움 57개·보통 209개·어려움 357개 다리 조각이 관찰됐다.
+// 스커미시 AI 난이도(아주 쉬움·보통·아주 어려움)가 실제 게임에서 AI 의 다리·섬 건설 속도에 반영되는지 같은 시간 동안 비교한다. (2026-11-21 WB04-E1149)
+// 최신 5단계 계약에서 아주 쉬움은 AI 주기4배·채취절반, 아주 어려움은 주기절반·적 시작자금/채취 가산이다. 종전3단계 관측 수치를 새 실행의 기대값으로 쓰지 않는다.
 // 시간이 오래 걸려(난이도마다 약 2~3분) NETSTORM_DIFF_SECONDS 를 정한 실행에서만 돈다. 사용: `$env:NETSTORM_DIFF_SECONDS=100; npx playwright test e2e/skirmish-difficulty.spec.js`.
 const { test, expect } = require('@playwright/test');
 
@@ -26,16 +26,16 @@ const built = (page) => page.evaluate(() => {
   return total;
 });
 
-test('스커미시 AI 난이도: 어려움 > 보통 > 쉬움 순으로 같은 시간에 더 많이 짓는다', async ({ context }) => {
+test('스커미시 AI 난이도: 아주 어려움 > 보통 > 아주 쉬움 순으로 같은 시간에 더 많이 짓는다', async ({ context }) => {
   test.skip(!(SECONDS > 0), 'NETSTORM_DIFF_SECONDS 를 설정한 실행에서만 돈다');
   test.setTimeout((SECONDS + 150) * 3 * 1000);
   const errors = [];
   const growth = {};
-  // 난이도 값: 1 쉬움·2 보통·3 어려움(core/ai-difficulty.js). 같은 설정 키 skirmishAi2Diff 로 AI 한 명의 난이도를 정한다.
-  for (const [name, value] of [['easy', 1], ['normal', 2], ['hard', 3]]) {
+  // 난이도 값: 4 아주 쉬움·2 보통·5 아주 어려움이다. 사전 해금 프로필로 같은 AI별 설정을 선택한다.
+  for (const [name, value] of [['veryEasy', 4], ['normal', 2], ['veryHard', 5]]) {
     const page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-    await page.addInitScript((level) => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, skirmishAi2Diff: level } })), value);
+    await page.addInitScript((level) => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, skirmishAi2Diff: level, difficultyVeryEasyUnlocked: 1, difficultyVeryHardUnlocked: 1 } })), value);
     await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
     await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
@@ -46,9 +46,9 @@ test('스커미시 AI 난이도: 어려움 > 보통 > 쉬움 순으로 같은 �
     growth[name] = end - start; await page.close();
   }
   console.log('난이도별 AI 건설 증가', JSON.stringify(growth));
-  // AI 시작 지연이 실행마다 달라 잡음이 있으므로 순서와 넉넉한 비율만 확인한다(관찰: 쉬움:보통:어려움 ≈ 1:3.7:6.3).
-  expect(growth.hard, '어려움 > 보통').toBeGreaterThan(growth.normal);
-  expect(growth.normal, '보통 > 쉬움').toBeGreaterThan(growth.easy);
-  expect(growth.normal, '보통은 쉬움의 2배 이상').toBeGreaterThanOrEqual(growth.easy * 2);
+  // AI 시작 지연이 실행마다 달라 잡음이 있으므로 큰 주기 차이의 순서와 비율만 확인한다.
+  expect(growth.veryHard, '아주 어려움 > 보통').toBeGreaterThan(growth.normal);
+  expect(growth.normal, '보통 > 아주 쉬움').toBeGreaterThan(growth.veryEasy);
+  expect(growth.normal, '보통은 아주 쉬움의 2배 이상').toBeGreaterThanOrEqual(growth.veryEasy * 2);
   expect(errors).toEqual([]);
 });

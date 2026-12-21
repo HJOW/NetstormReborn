@@ -124,7 +124,7 @@ import { idleMainMenuActivity } from './core/main-menu-activity.js';
 import { frameDue, frameQualityChoices, normalizeFrameQuality, parseFrameQualityTarget, isLegacyFrameRateTarget } from './core/frame-rate-option.js';
 import { dispatchScreenshotKey, encodeScreenshotGif, screenshotFileName, screenshotPrimaryPalette } from './core/screenshot-gif.js';
 import { languageChoices, languageOfChoice, parseLanguageTarget, savedLanguage, originalLanguageNumber } from './platform/language-choice.js';
-import { difficultyChoices, parseDifficultyTarget } from './core/difficulty-option.js';
+import { availableDifficulty, difficultyChoices, readDifficultyUnlocks, parseDifficultyTarget } from './core/difficulty-option.js';
 import { SKIRMISH_MISSION_NAME, applySkirmishAction, buildSkirmishLaunch, buildSkirmishScreen, createSkirmishFileSource, isSkirmishMissionName, loadSkirmishSettings, makeSkirmishEmptyWorldFort, makeSkirmishWorldPlan, parseSkirmishTarget, saveSkirmishSettings } from './core/skirmish-setup.js';
 
 // 12차 스커미시의 시작 섬 fort 자료 묶음 이름이다(prepare-assets 의 'skirmish'). 시작할 때만 받는다. (2026-11-20 WB04-E1105)
@@ -2008,7 +2008,7 @@ export class Netstorm {
             },
             demo: () => Boolean(this._clientGuide?.current()?.runtime.gate.demo),
             // 웹 출력은 기본만 허용하고 향상은 실제 비활성 행으로 제공한다.
-            frameQualities: () => frameQualityChoices(), languages: () => languageChoices(this.options.language), difficulties: () => this._campaignWorld ? [] : difficultyChoices(this._settings?.get('difficulty')),
+            frameQualities: () => frameQualityChoices(), languages: () => languageChoices(this.options.language), difficulties: () => this._campaignWorld ? [] : difficultyChoices(this._settings?.get('difficulty'), readDifficultyUnlocks((key) => this._settings?.get(key)), this.options.language),
             // 모드 관리는 웹 추가 기능이며 비교용 고정 오라클에는 제공하지 않는다.
             modMenuLabel: this.options.fixedFrameMs > 0 || this.options.originalComparison ? undefined : () => modPanelTexts(this._gameData?.language ?? this.options.language).menu,
             player: (owner) => this._clientPlayers.records().subarray(owner * 180, owner * 180 + 180),
@@ -3517,14 +3517,14 @@ export class Netstorm {
         if (languageChoice !== null) return this._chooseLanguage(languageChoice);
         // 난이도 선택은 메인 메뉴에서만 저장한다. 미션 중의 오래된 메뉴/직접 Tell도 같은 관문에서 막는다.
         const difficulty = parseDifficultyTarget(name);
-        if (difficulty !== null) { if (!this._campaignWorld && !this._clientGuide?.current()) this._settings?.set('difficulty', difficulty); this._displayDirty = true; return true; }
+        if (difficulty !== null) { if (!this._campaignWorld && !this._clientGuide?.current()) this._settings?.set('difficulty', availableDifficulty(difficulty, readDifficultyUnlocks((key) => this._settings?.get(key)))); this._displayDirty = true; return true; }
         // 스커미시 설정 변경(`Patch1101.SkirmishSet(...)`)은 창 없이 설정에 쓰고 알맞은 화면을 다시 연다. 시작(`Patch1101.SkirmishStart`)은 창 없이 미션 시작으로 간다(cpppj UberGump TryTell). (2026-11-20 WB04-E1102)
         const skirmish = parseSkirmishTarget(name);
         if (skirmish.kind === 'set' || skirmish.kind === 'start') {
             const settings = this._loadSkirmishSettings();
             // 시작하지 못했으면(월드 생성 미연결·후보 부족) 단추가 닫은 설정 첫 화면을 다시 열어 사용자가 화면 밖으로 떨어지지 않게 한다. (2026-11-20 WB04-E1102)
             if (skirmish.kind === 'start') { if (this._startSkirmish(settings)) return true; this._openTell('Patch1101.Skirmish'); return false; }
-            const next = applySkirmishAction(settings, skirmish.args); this._storeSkirmishSettings(settings);
+            const next = applySkirmishAction(settings, skirmish.args, readDifficultyUnlocks((key) => this._settings?.get(key))); this._storeSkirmishSettings(settings);
             return this._openTell(next, { suppressWindow, briefing });
         }
         // 미션 중에는 안내 창이 왼쪽 HUD 를 뺀 지도 영역의 가운데에 놓인다(원본 스크린샷의 Briefing·Success 창). 메인 메뉴에서는 화면 전체이다. (2026-11-21 WB04-E1130)
@@ -3638,7 +3638,7 @@ export class Netstorm {
     _skirmishScreenBody(target) {
         const parsed = parseSkirmishTarget(target);
         if (!['main', 'count', 'ai', 'bans'].includes(parsed.kind) || !this._gameData || !this._resources) return null;
-        return buildSkirmishScreen(parsed, this._loadSkirmishSettings(), originalLanguageNumber(this._gameData.productLanguage), (text) => this._resources.translate(text));
+        return buildSkirmishScreen(parsed, this._loadSkirmishSettings(), originalLanguageNumber(this._gameData.productLanguage), (text) => this._resources.translate(text), readDifficultyUnlocks((key) => this._settings?.get(key)));
     }
 
     // 12차 스커미시: 설정으로 게임을 시작한다. 시작 함수(options.startSkirmish)가 있으면 그것을 부르고(검사용), 없으면 무작위 시작 자료를 만들어 시작 섬 fort 묶음을 받은 뒤 생성 미션을 시작한다(비동기).

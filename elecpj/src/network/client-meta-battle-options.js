@@ -21,7 +21,7 @@ export function receiveClientMetaBattleOptions(client, sender, packet) {
             refreshInfo: () => menuCall(client, 'refreshNativePacketInfo', '메타 수신의 현재 NSInfo UI 없음'),
         }),
         range: () => { const current = client.gameplayGlobals(), ranges = current.manaRanges(), energy = current.energy; updateMissionOptionSupplyRange(current.battleOptionsOwner(), new Uint32Array(ranges.buffer, ranges.byteOffset, ranges.length), current.manaRadius(), { get bits() { return energy.radiusSquaredBits; }, set bits(value) { energy.radiusSquaredBits = value; } }); },
-        cost: () => missionOptionTypeCost(client.gameplayGlobals().battleOptionsOwner()),
+        cost: () => client.missionGeyserCapacity(missionOptionTypeCost(client.gameplayGlobals().battleOptionsOwner())),
         storeCost: cost => { const current = client.surfaceStorage(), type = client.gameplayGlobals().gameAux().geyserType; if (type >= current.types.length) throw new RangeError('메타67h 현재 비용 TYPE 물리 범위'); current.types[type].cost = cost; },
         currentValue: () => missionOptionRefundPercent(client.gameplayGlobals().battleOptionsOwner()),
         reconnect: () => menuCall(client, 'recreateNativePacketHud', '67h 현재 HUD 재생성 UI 없음'),

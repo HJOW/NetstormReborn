@@ -245,3 +245,18 @@ test('가상 파일 source: 대본·빈 월드 fort 경로만 구분자·대소�
     // 비ASCII 문자는 하위 바이트만 남는다(대본은 ASCII 만 쓰므로 방어 동작이다).
     assert.deepEqual([...createSkirmishFileSource('é', empty, 'a', 'b')('a')], [0xe9]);
 });
+
+// 스커미시 AI별 선택도 메인 옵션과 같은 양끝 해금 상태를 요구한다.
+test('다섯 단계 스커미시: 잠금 우회 차단과 해금 후 AI별 표시·저장 복구', () => {
+    const settings = createSkirmishSettings(), unlocks = { veryEasy: true, veryHard: true }; // 두 해금을 가진 프로필의 표시 입력이다.
+    applySkirmishAction(settings, ['diff', '2', '5']); assert.equal(settings.ai[0].difficulty, 2);
+    applySkirmishAction(settings, ['diff', '2', '5'], unlocks); assert.equal(settings.ai[0].difficulty, 5);
+    const target = parseSkirmishTarget('Patch1101.SkirmishAi(2)'); // 실제 Tell로 여는 AI 화면이다.
+    const body = buildSkirmishScreen(target, settings, 7, null, unlocks); // 한국어 양끝 문구는 공통 계약을 따른다.
+    assert.ok(body.includes('$Checked=아주 쉬움')); assert.ok(body.includes('$Checked=아주 어려움'));
+    assert.ok(!buildSkirmishScreen(target, settings, 7).includes('아주'));
+    const values = new Map([['difficultyVeryEasyUnlocked', '1'], ['difficultyVeryHardUnlocked', '1']]); // 실제 저장 키를 함께 공급한다.
+    saveSkirmishSettings((key, value) => values.set(key, value), settings);
+    assert.equal(loadSkirmishSettings((key) => values.get(key)).ai[0].difficulty, 5);
+    values.delete('difficultyVeryHardUnlocked'); assert.equal(loadSkirmishSettings((key) => values.get(key)).ai[0].difficulty, 2);
+});

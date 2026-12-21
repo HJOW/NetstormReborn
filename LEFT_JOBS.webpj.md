@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-21 E2817 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 AGENTS.md의 5단계 난이도 체계 변경을 webpj·elecpj 모두의 다음 작업으로 등록했다(2026-12-20 사용자 요청, [0.16](#difficulty-system-change), 계산 착수 E2817).** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron·웹 Node22가 E2814(소스 `2c1b6a1bb`), 웹 Node26이 E2816(`b7975774b`)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
+**현재 상태(2026-12-21 E2818 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 AGENTS.md의 5단계 난이도 체계 변경을 webpj·elecpj 모두의 다음 작업으로 등록했다(2026-12-20 사용자 요청, [0.16](#difficulty-system-change), 계산·제품 적용/선택 UI 완료 E2818, 해금 결과·저장/배포 미완료).** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron·웹 Node22가 E2814(소스 `2c1b6a1bb`), 웹 Node26이 E2816(`b7975774b`)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
 
 **2026-12-21 최근 CPP 인계 등록.** 다음 착수 전에 [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)와 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 실행 기준은 제품1546/11.01이며 CP1530~1544는 검사 교정이다. 기존 WB/EL 제품·대응표 base·정기 검사 결과/차수는 그대로이고 실제 재반영은 미완료다.
 
@@ -8,7 +8,7 @@
 
 **재개 전 확인(2026-12-20 정리).**
 
-- **첫 일:** 정기 차수는 E2816 뒤 Electron 2/3·웹 Node26 1/4·웹 Node22 2/8이다. 먼저 [CPP 최근 변경 대조](#cpp-recent-1546)를 준비하고, 다음 구현은 [난이도 체계 변경 WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)이며 이어 [유닛 생산 비용 변경](#unit-production-cost-change)을 진행한 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 미반영 수정/검사와 각 판본 기존 1번을 잇는다. AI 조사는 별도 지시 전 보류한다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
+- **첫 일:** 정기 차수는 E2816 뒤 Electron 3/3·웹 Node26 2/4·웹 Node22 3/8이다. 먼저 [CPP 최근 변경 대조](#cpp-recent-1546)를 준비하고, 다음 구현은 [난이도 체계 변경 WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)이며 이어 [유닛 생산 비용 변경](#unit-production-cost-change)을 진행한 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 미반영 수정/검사와 각 판본 기존 1번을 잇는다. AI 조사는 별도 지시 전 보류한다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs` 파일 프로세스가 852초 동안 끝나지 않아 15분 제한에 중단됐다(단독·재실행·Node22는 통과, 원인 미확인; `20261218-107`이 `npm test`에 `--test-force-exit`를 넣은 것과의 관계도 확인하지 않았다. 그 뒤 E2810·E2816은 첫 실행에 통과했다. 재발하면 옵션을 뺀 실행과 비교한다, [E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7 하위 설명). ③ E2444 대기실 취소 뒤 같은 포트 재할당 Winsock 10048(EL-9-54).
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 금지(EL-8-03·04, UV-2), D11 조각 회전 대안은 사용자 보류, 실제 창은 예외 호스트(HJOW-Athlon 등)에서 자율이되 `NETSTORM_USER_DATA`를 격리한다. `extracted/` 미러·초안의 junction(`LinkType`)을 확인하고, 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
 
@@ -43,12 +43,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | **최신 제품1546/11.01**, 끝 커밋 `aa6cd9b98`, 게임 소스는 CP1529 `e1a3c421c`와 동일한 재빌드. 최신 ZIP2,139항목·기본 CTest5,494/5,494·실제 게임8/8 종료0. [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)의 해시/범위로 비교한다. **웹 고정 기준선1313 `225553df`·기존 행별 base는 그대로**이며 CP1479까지의 소비 판정을 이후 전체 반영 완료로 확대하지 않는다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-20 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. 판정 필요0행(① 자동6행)이며 대응표 밖53파일은3.6절에 있다. |
 | Electron 대응표 | 228행: port122·adapt41·partial47·todo3·skip14·제외1(2026-12-20 `port-map --check` exit0·원천 일치). 이 검사는 원천 행 일치만 본다 — todo 3행과 base 정합은 EL-9-69·EL-8-07과 7.5절 참조. |
-| 번들·자료 | 웹 커밋 번들6,166,000바이트(마지막 변경 E2817, 한도9.9MB, 2026-12-20 `bundle-fresh` 통과). 공개 자산511파일(E2806·E2807 번역표 갱신, 2026-12-20 `check-assets` 통과), 웹 fixture manifest1,351항목. Electron renderer·host는 Git 제외다. |
+| 번들·자료 | 웹 커밋 번들6,169,022바이트(마지막 변경 E2818, 한도9.9MB, 2026-12-21 `bundle-fresh` 통과). 공개 자산511파일(E2806·E2807 번역표 갱신, 2026-12-20 `check-assets` 통과), 웹 fixture manifest1,351항목. Electron renderer·host는 Git 제외다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 전체: Electron·웹 Node22 E2814 (`2c1b6a1bb`), 웹 Node26 E2816 (`b7975774b`) | Electron 3,956/3,956 · Node22 7,422/7,422 · Node26 7,422/7,422 | Electron 2/3·Node22 2/8(E2815·E2817)·Node26 1/4(E2817). [E2814](docs/webpj-elecpj-regression-2814-20261220.md) · [E2816](docs/webpj-elecpj-regression-2816-20261220.md) |
+| 정기 전체: Electron·웹 Node22 E2814 (`2c1b6a1bb`), 웹 Node26 E2816 (`b7975774b`) | Electron 3,956/3,956 · Node22 7,422/7,422 · Node26 7,422/7,422 | Electron 3/3·Node22 3/8(E2815·E2817~18)·Node26 2/4(E2817~18). [E2814](docs/webpj-elecpj-regression-2814-20261220.md) · [E2816](docs/webpj-elecpj-regression-2816-20261220.md) |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2815 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·웹 번들 일치·대응표/경계를 확인했다. 범위와 수치는 단위 문서와 보관본의 0절에 있다 | — |
 
@@ -61,7 +61,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **재개 지점(2026-12-21 CPP 인계 반영).** 먼저 [최근 CPP 분류/체크](#cpp-recent-1546)를 준비한다. 다음 구현은 [WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)의 난이도 변경과 [유닛 생산 비용 변경](#unit-production-cost-change)이며 두 프로젝트의 기존 1번보다 먼저 진행한다. 그 뒤 착수 가능한 최근 CPP 수정/검사와 아래 순서를 잇는다. 각 기능의 기존 ID를 유지하고 같은 작업을 중복 구현하지 않는다. 이전 순서·재개 문단은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816) 0.1절과 그 앞 보관본에 있다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 다음 차례는 비회귀 1단위 뒤 Electron, 3단위 뒤 Node26, 6단위 뒤 Node22다.
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 다음 차례는 Electron 전체를 먼저 실행하고, 비회귀 2단위 뒤 Node26, 5단위 뒤 Node22다.
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
@@ -308,10 +308,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **CPP1493 난이도 이식 기준:** 기존 `difficulty` 1/2/3을 보존하고 아주 쉬움/아주 어려움은 4/5, 해금 키는 `difficultyVeryEasyUnlocked`·`difficultyVeryHardUnlocked`다. 정수 채취 수·공통 간헐천·결과 및 저장 경계와 실제 1-3 패배 후 재시작 결과는 [공통 계약](docs/difficulty-contract-20261221.md)을 따른다. 이 프로젝트의 구현·검증 완료로 간주하지 않는다.
 
-**진행 중(E2817).** 순수 계산 이식을 마쳤으며 실제 적 자원/간헐천 소비·선택 UI·해금/저장 연결은 아직 남는다. AGENTS.md 11차의 최신 변경(`e1ddf5a36`·`e8294ff49`·`db28a249e`)과 [네 판본 공통 수치·해금 조건](LEFT_JOBS.md#difficulty-system-change)을 적용한다. 종전 쉬움/보통/어려움 체계의 완료 기록과 구별한다. 목표는 5단계(기본 보통), 적 AI 제어 주기·채취 유닛 수·간헐천 SP·적 시작 SP 변경, 아주 쉬움/아주 어려움의 최초 숨김과 캠페인 결과에 따른 영구 해금 및 Reset All 초기화다. 메인 Options와 스커미시 AI별 선택을 함께 반영한다.
+**진행 중(E2818).** 순수 계산·실제 적 자원/간헐천 소비·선택 UI와 잠금 검사를 마쳤다. 공식 결과 해금·플레이 당시 난이도·Reset All/파일 호환·새 배포 확인은 WB-DIFF-2·EL-DIFF-1에 남는다. AGENTS.md 11차의 최신 변경(`e1ddf5a36`·`e8294ff49`·`db28a249e`)과 [네 판본 공통 수치·해금 조건](LEFT_JOBS.md#difficulty-system-change)을 적용한다. 종전 쉬움/보통/어려움 체계의 완료 기록과 구별한다. 목표는 5단계(기본 보통), 적 AI 제어 주기·채취 유닛 수·간헐천 SP·적 시작 SP 변경, 아주 쉬움/아주 어려움의 최초 숨김과 캠페인 결과에 따른 영구 해금 및 Reset All 초기화다. 메인 Options와 스커미시 AI별 선택을 함께 반영한다.
 
 - [x] **WB-DIFF-01 순수 계산 이식(E2817, WB-DIFF-1의 공개 계산 API 분할).** 5단계 번호·주기/정수 채취·적 자원 가산·기본 간헐천 계산과 독립 경계 검사를 마쳤다. 기존 Session 생성의 쉬움 배율 검사도 새 계약으로 교정했다. 실제 가산/간헐천 연결과 숨김/해금은 아래 항목에 남긴다. [근거](docs/webpj-difficulty-calculation-2817-20261221.md)
-- [ ] **WB-DIFF-1 공유 계산·선택 UI.** CPP의 확정된 공통 규칙에 맞춰 5단계 수치와 실제 적 AI/간헐천 적용, Options·스커미시 AI별 목록/숨김을 연결한다. 완료 기준: 단계별 계산·채취 유닛 최소 1·보통 불변·선택 UI의 집중 검사와 웹/Electron 공유 제품 경로 확인.
+- [x] **WB-DIFF-1 공유 계산·선택 UI(E2818).** 일반/Native 옵션 수신과 적 자원 가산·선택 잠금, 한국어 Options/스커미시5단계 실제 브라우저 표시와 재로딩을 확인했다. [근거](docs/webpj-difficulty-runtime-ui-2818-20261221.md)  CPP의 확정된 공통 규칙에 맞춰 5단계 수치와 실제 적 AI/간헐천 적용, Options·스커미시 AI별 목록/숨김을 연결한다. 완료 기준: 단계별 계산·채취 유닛 최소 1·보통 불변·선택 UI의 집중 검사와 웹/Electron 공유 제품 경로 확인.
 - [ ] **WB-DIFF-2 해금·웹 저장·양쪽 회귀.** 플레이 당시 난이도와 캠페인 승패로 해금을 판정하고 기존 설정의 의미를 보존하면서 localStorage 저장/재로딩·Reset All을 반영한다. 완료 기준: 해금/비해금 조건·영구 보존·초기화 검사, 브라우저 표시 확인, 공유 변경에 필요한 webpj·elecpj 양쪽 검사·번들/경계 관문 통과. 자연 최종 완주는 기존 사용자 확인 범위를 유지한다.
 - [ ] **EL-DIFF-1 파일 호환·배포 확인.** 위 공유 구현을 Electron에 반영하고 cpppj와 호환되는 `options.cfg`·해금 상태 저장/재실행·Reset All을 연결한다. 완료 기준: 새 Windows x64 ZIP 일반 실행에서 5단계 표시·숨김/해금·스커미시 AI별 선택과 저장 복구/초기화를 확인하고 양쪽 회귀 결과를 기록한다.
 
@@ -368,6 +368,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E2796~E2799 | 멀티플레이어 선택 화면 취소 복귀(LAN 한글 `취소` 단추 누락 함께 수정)·최종 미션 엔딩(웹·Electron)·배포본 확인. [취소](docs/elecpj-multiplayer-cancel-2796-20261218.md) · [검사](docs/webpj-elecpj-regression-2799-20261218.md) |
 | E2800~E2804 | 메타 서버 명령 페이지·`Zsend` 송신, 1ah/1bh 전투 시작 수신·State7 정리/인계, 메타 진입 전체 저장, `Capture` WebM, 객체·프로세스 덤프 키·호스트 행 판정. [Zsend](docs/elecpj-meta-zsend-2800-20261218.md) · [전투 시작](docs/elecpj-meta-battle-start-2801-20261218.md) · [덤프](docs/elecpj-diagnostic-dump-2804-20261218.md) |
 | E2805·그 뒤 | 정기 전체 회귀 3종(실패 2건은 `20261218-108`에서 수정, `npm test` 강제 종료 옵션 `-107`), 20261219-43 CM 스페인어 `Quit` 오역을 `Salir`로 교정(`webpj/www/data`). [회귀](docs/webpj-elecpj-regression-2805-20261219.md) |
+| E2818 | 적 시작 자원·일반/Native 간헐천·5단계 선택/잠금 연결. 웹110·Electron43 집중·관문10, Chromium 메뉴/스커미시3개 통과. 결과 해금/배포 미완료. [근거](docs/webpj-difficulty-runtime-ui-2818-20261221.md) |
 | E2817 | 5단계 난이도 순수 계산·signed 경계·기존 Session 쉬움 기대 교정. 실제 자원/간헐천·UI·해금/저장은 미완료. [근거](docs/webpj-difficulty-calculation-2817-20261221.md) |
 | E2806~E2809·E2811 | Electron 사용자 제보·요청: 멀티플레이어 진입 뒤 화면의 한국어 문구·깨진 `취소` 단추·참가 실패 내부 코드(E2806), 일본어·독일어·프랑스어·스페인어 LAN 27문구(E2807, 공통 언어 자료), 첫 Edit 로딩창 확인(E2808)과 이관 뒤 재진입의 약2.5초 정지 동안 로딩창(E2809), 전체화면에서 메인 메뉴 전 소프트웨어 커서 정지(E2811). [문구](docs/elecpj-multiplayer-korean-2806-20261220.md) · [Edit 로딩창](docs/elecpj-edit-first-loading-check-20261220.md) · [커서](docs/elecpj-cursor-before-menu-2811-20261220.md) |
 | E2812·E2815 | 사용자 요청(webpj·elecpj): 시작 그림 세 장을 ‘클릭하여 시작’보다 먼저 표시(E2812), 첫 로딩 화면의 게임 제목 `NetStorm` 제거(E2815, 로딩 실패 화면의 제목은 유지; 단위 문서 없이 보관본 2절 행에 기록, 눈 확인 전). [시작 순서](docs/webpj-start-title-before-click-2812-20261220.md) |

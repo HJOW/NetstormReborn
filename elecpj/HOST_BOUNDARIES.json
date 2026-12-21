@@ -80,11 +80,11 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-mission-start-bindings.js",
-      "sha256": "b0e949ff95863aeb20a68b7d2287411e40cb7afd3434468fe2837b216bec8d08"
+      "sha256": "f634b09f40001e8d2ff1ae272e8ff1af7954cfbd0f99dfd8f1742767344fdb95"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "sha256": "c925f96638a632c8cf62a78f834480936c474804ee3e2163f3aff2cf15861918"
+      "sha256": "9493ee316a0cc0a8718e4241d9ca601419e3030e84591a3ffe484c6ef5569a51"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-state.js",
@@ -172,7 +172,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "7c9b0dd846290266d69895bcbee3b8856f9870d5c4dbcdf2381ff3e6b5cf11b0"
+      "sha256": "f2c6cb0955f62e28f37666a83901b37ba00a5d513447c6c405d0cbba9c0fd09c"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",
@@ -200,7 +200,7 @@
     },
     {
       "module": "webpj/www/ui/option-menus.js",
-      "sha256": "df34472a179d400c1e1def9f248a2b8676d20c850b24e55b535d1c59c3af14a6"
+      "sha256": "e1e9c843c78eab0a0a7b9bf29f938a221176886b60a7629d585d20b43b0d456c"
     },
     {
       "module": "webpj/www/ui/raw-chat-relay.js",
@@ -305,37 +305,37 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-mission-start-bindings.js",
-      "line": 54,
+      "line": 55,
       "expression": "new TypeError('테스트 전용 자동 플레이(CampaignTestPlay)는 웹 범위 밖입니다')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 214,
+      "line": 216,
       "expression": "new Error('비미션 재접속 저장은 웹 후속 단계')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 249,
+      "line": 251,
       "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 326,
+      "line": 328,
       "expression": "new Error('메타 CS 상태는 웹 범위 밖')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 350,
+      "line": 352,
       "expression": "new Error('일반 전투 Fort는 웹 후속 스커미시 단계')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 351,
+      "line": 353,
       "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 352,
+      "line": 354,
       "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
     },
     {

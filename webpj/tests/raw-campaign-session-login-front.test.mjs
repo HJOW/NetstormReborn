@@ -625,3 +625,22 @@ test('Session Login 서버: 실제 내부 큐의 로그인 수신과 월드 설�
         assert.equal(o.templateStorage.ownedImages(), 1); assert.equal(o.templateStorage.name(1), 'thewarbegins'); assert.ok(!trace.includes('제목'));
     } finally { front.dispose(); o.dispose(); }
 });
+
+// 실제 옵션 수신은 기본 간헐천 TYPE 비용을 바꾸며 명시 옵션·데모·편집·LAN은 유지한다.
+test('Session Login 난이도 간헐천: 현재 설정·해금·수신 옵션과 TYPE 저장', () => {
+    let demo = 0; const values = new Map(), o = loginServerOwner({ missionOutcome: { demo: () => demo } }); // 현재 데모 상태와 설정을 바꿔 같은 수신기로 대조한다.
+    const front = new RawCampaignSessionLoginFront(o, { ...devices([]), configInt: (key, fallback) => values.get(key) ?? fallback }); // 현재 값을 캐시하지 않는 실제 getter다.
+    try {
+        front.bindServer(); const client = front.bindClient(), packet = new Uint8Array(94); // 7BYTE 헤더 뒤87BYTE 옵션이다.
+        packet[5] = 87; packet.set(o.battleOptions, 7); packet[7 + 0x10] = 2; o.globals.missionPost = true; // 자원량3000 선택이다.
+        // 원래 세 단계와 두 해금 단계를 실제 수신해 같은 TYPE를 검사한다.
+        for (const [level, unlocked, expected] of [[1, 0, 3000], [2, 0, 3000], [3, 0, 2000], [4, 0, 3000], [5, 0, 3000], [4, 1, 4000], [5, 1, 2000]]) {
+            values.set('difficulty', level); values.set('difficultyVeryEasyUnlocked', unlocked); values.set('difficultyVeryHardUnlocked', unlocked);
+            client.options(9, packet); assert.equal(o.core.types[o.geyserType].cost, expected);
+        }
+        packet[7 + 0x10] = 3; client.options(9, packet); assert.equal(o.core.types[o.geyserType].cost, 5000);
+        packet[7 + 0x10] = 2; demo = 1; client.options(9, packet); assert.equal(o.core.types[o.geyserType].cost, 3000);
+        demo = 0; o.globals.editor = 1; client.options(9, packet); assert.equal(o.core.types[o.geyserType].cost, 3000);
+        o.globals.editor = 0; o.globals.missionPost = false; client.options(9, packet); assert.equal(o.core.types[o.geyserType].cost, 3000);
+    } finally { front.dispose(); o.dispose(); }
+});

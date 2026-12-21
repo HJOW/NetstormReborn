@@ -50,6 +50,9 @@ export const SETTING_DEFINITIONS = Object.freeze({
     language: Object.freeze({ kind: 'integer', fallback: 0 }),
     // 적 AI 난이도다. 1 쉬움·2 보통·3 어려움이며 키가 없거나 0 이면 보통으로 해석한다(core/difficulty-option.js·ai-difficulty.js). 새 미션의 적 AI 생성 때 읽힌다. (2026-11-20 WB04-E1096)
     difficulty: Object.freeze({ kind: 'integer', fallback: 0 }),
+    // 공식 캠페인 결과로 누적하는 양끝 난이도 해금이다. Reset All은 기본0으로 돌아간다.
+    difficultyVeryEasyUnlocked: Object.freeze({ kind: 'integer', fallback: 0 }),
+    difficultyVeryHardUnlocked: Object.freeze({ kind: 'integer', fallback: 0 }),
     welcomeGiven: Object.freeze({ kind: 'toggle', fallback: 0 }),
     tipNumber: Object.freeze({ kind: 'integer', fallback: 0 }),
     // 12차 스커미시 설정이다(core/skirmish-setup.js 의 loadSkirmishSettings 가 읽는 키 이름과 같다): AI 수(1~7), 소유자 2~8 AI 의 난이도(1 쉬움·2 보통·3 어려움)와 동맹(0/1), 금지 유닛 이름 목록(쉼표 구분, 최대 5개). (2026-11-20 WB04-E1102)

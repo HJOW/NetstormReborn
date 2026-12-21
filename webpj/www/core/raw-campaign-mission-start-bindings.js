@@ -14,6 +14,7 @@
 //   원본 Start 와 한 비트도 다르지 않으며, `effects.testPlay` 를 주면 명시 오류로 거부한다.
 // 기준선 뒤 cpppj 변경(+5줄)은 위 테스트 전용 자동 플레이 호출이라 웹 결과에 영향이 없다(3.6절 ①). 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-11-15 WB04-E520: 4-D C 구획 RawCampaignMissionStartBindings 이식)
+import { addEnemyDifficultyResources } from './ai-difficulty.js';
 import { asciiLower } from '../assets/config.js';
 import { encodeOriginalText } from '../assets/text-encoding.js';
 import { MISSION_AI_SETTINGS_SIZE, RawMissionAiSettings } from './raw-mission-ai-settings.js';
@@ -126,7 +127,9 @@ export class RawCampaignMissionStartBindings {
         const bytes = new Uint8Array(MISSION_AI_SETTINGS_SIZE);
         this.#effects.settingsBytes(owner, bytes);
         this.#settings.prepare(bytes, owner | 0);
-        return this.#session.createAi(owner, bytes);
+        // 대본 누적 뒤 새 적 AI에만 가산하며 일반 MakeAi와 아군은 원래 자원을 유지한다.
+        const level = this.#session.enemyMissionAiDifficulty(owner, bytes); // 현재 실제 동맹·데모·편집 경계를 검사한다.
+        return this.#session.createAi(owner, addEnemyDifficultyResources(bytes, level));
     }
 
     // 테스트 전용 자동 플레이 설정이다. 웹에는 해당 기능이 없어 항상 null 이다. (2026-11-15 WB04-E520)

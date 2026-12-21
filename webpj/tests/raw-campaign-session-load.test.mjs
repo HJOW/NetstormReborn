@@ -3415,3 +3415,20 @@ test('Session 객체 메뉴 명령: Cast/Drop·기도는 설치 전 거부하고
         sent.length = 0; assert.equal(typeof s.commandCarrierDrop(plain, 0x0300011a, plain), 'number'); assert.deepEqual(sent, []);
     } finally { s.dispose(); }
 });
+
+// 실제 적 조회는 생성 전 대본 동맹·현재 로컬 마스크·데모·편집을 모두 검사한다.
+test('CampaignSession 난이도 자원: 실제 로컬 동맹·데모·편집과 생성 전 설정 경계', () => {
+    let demo = 0; const gameplay = new ClientGameplayGlobals(), records = new ClientPlayerRecords(), calls = []; // 별도 실제 Player·게임 전역의 수명을 소유한다.
+    const { s } = scene({ gameplayGlobals: gameplay, playerRecords: records, missionOutcome: { demo: () => demo }, ai: { difficulty: (owner, enemy) => { calls.push([owner, enemy]); return 5; } } }); // 자원 조회에서 본체/행동은 생성하지 않는다.
+    const profile = localAiProfile(), view = new DataView(profile.buffer); view.setUint32(0x23c, 0, true); // 미션 설정의 명시 동맹만 비운다.
+    try {
+        assert.equal(s.enemyMissionAiDifficulty(2, profile), 0); s.load(); gameplay.player.battleOwner = 1;
+        assert.equal(s.enemyMissionAiDifficulty(2, profile), 5); assert.deepEqual(calls, [[2, true]]);
+        view.setUint32(0x23c, 2, true); assert.equal(s.enemyMissionAiDifficulty(2, profile), 0);
+        view.setUint32(0x23c, 0, true); new DataView(records.records().buffer).setUint32(180 + 0x54, 1 << 2, true); assert.equal(s.enemyMissionAiDifficulty(2, profile), 0);
+        new DataView(records.records().buffer).setUint32(180 + 0x54, 0, true); demo = 1; assert.equal(s.enemyMissionAiDifficulty(2, profile), 0);
+        demo = 0; gameplay.world.editor = 1; assert.equal(s.enemyMissionAiDifficulty(2, profile), 0);
+        gameplay.world.editor = 0; gameplay.player.battleOwner = 9; assert.equal(s.enemyMissionAiDifficulty(2, profile), 0);
+        assert.deepEqual(calls, [[2, true]]);
+    } finally { s.dispose(); }
+});

@@ -47,3 +47,25 @@ test('한국어 화면에서 난이도 메뉴 이름이 번역된다', async ({ 
   expect(await page.evaluate(() => window.netstorm._mainMenu.popup.levels.at(-1).list.items.map((item) => item.label))).toEqual(['쉬움', '보통', '어려움']);
   expect(errors).toEqual([]);
 });
+
+// 사전 해금 프로필의 실제 선택·저장·스커미시 표시를 브라우저 입력으로 확인한다. 자연 결과 해금은 별도 검증이다.
+test('해금된 양끝 난이도는 한국어 Options와 스커미시 AI별 선택에서 저장된다', async ({ page }, testInfo) => {
+  test.setTimeout(120000);
+  const errors = []; page.on('pageerror', (error) => errors.push(error.message)); // 브라우저의 실제 예외를 수집한다.
+  await page.addInitScript(() => { if (!localStorage.getItem('netstorm.settings')) localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, autoDemo: 0, difficultyVeryEasyUnlocked: 1, difficultyVeryHardUnlocked: 1 } })); });
+  await openMain(page, '/?lang=ko&aspect=4:3');
+  await clickLabel(page, '옵션'); await clickLabel(page, '난이도');
+  expect(await page.evaluate(() => window.netstorm._mainMenu.popup.levels.at(-1).list.items.map((item) => item.label))).toEqual(['아주 쉬움', '쉬움', '보통', '어려움', '아주 어려움']);
+  await page.screenshot({ path: testInfo.outputPath('difficulty-five-options.png') });
+  await clickLabel(page, '아주 어려움');
+  expect(await page.evaluate(() => window.netstorm._settings.get('difficulty'))).toBe(5);
+  await page.evaluate(() => window.netstorm._openTell('Patch1101.SkirmishAi(2)'));
+  await clickLabel(page, '아주 쉬움');
+  expect(await page.evaluate(() => window.netstorm._settings.get('skirmishAi2Diff'))).toBe(4);
+  await page.screenshot({ path: testInfo.outputPath('difficulty-five-skirmish.png') });
+  await page.reload();
+  await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
+  await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
+  expect(await page.evaluate(() => [window.netstorm._settings.get('difficulty'), window.netstorm._loadSkirmishSettings().ai[0].difficulty])).toEqual([5, 4]);
+  expect(errors).toEqual([]);
+});

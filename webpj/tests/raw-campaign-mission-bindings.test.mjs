@@ -53,6 +53,8 @@ function makeStartScene(overrides = {}) {
         localOwner: () => 1,
         playerKnown: () => 1,
         editor: () => 0,
+        // 이 독립 장면은 기본 난이도이며 별도 시험에서 실제 가산 단계를 선택한다.
+        enemyMissionAiDifficulty: () => 0,
         setSp: (owner, money) => { events.push(`setSp:${owner}:${money}`); },
         clearTechnology: (owner) => { events.push(`clearTech:${owner}`); },
         addTechnology: (owner, list2) => { events.push(`addTech:${owner}:${list2}`); },
@@ -306,4 +308,16 @@ test('RawCampaignTutorialOneBindings: 판정기가 예외를 내도 현재 사�
     fail = false;
     assert.equal(bindings.event({ code: 0x20, x: 1, y: 2 }), 5);
     assert.deepEqual(scene.events.filter((item) => item.startsWith('later:')), ['later:[16,8,9]', 'later:[32,1,2]']);
+});
+
+// 실제 대본 누적이 끝난 뒤 적 전용 조회의 결과를 시작 자금·채취 목표에 한 번만 가산한다.
+test('MissionStart 난이도 자원: 최종 대본 뒤 가산하며 원래 Script와 동맹 기본값은 보존한다', () => {
+    // 높은 두 단계와 일반 동맹의 보통 선택을 대조한다.
+    for (const [level, money, collectors] of [[0, 777, 6], [3, 1777, 7], [5, 2777, 7]]) {
+        const scene = makeStartScene({ values: { ai2StartMoney: '777', ai2Collectors: '6' }, session: { enemyMissionAiDifficulty: (owner, bytes) => { assert.equal(owner, 2); assert.equal(new DataView(bytes.buffer).getInt32(0x22c, true), 777); return level; } } }); // 실제 조회는 최종 설정 바이트를 받는다.
+        scene.make().createAi(2);
+        const view = new DataView(scene.aiCalls[0][1].buffer); // 실제 Session 생성에 전달된 설정이다.
+        assert.equal(view.getInt32(0x22c, true), money); assert.equal(view.getInt32(0x234, true), collectors);
+        assert.equal(scene.script.get('ai2StartMoney'), '777');
+    }
 });

@@ -1,6 +1,7 @@
 // 실제 캠페인 미션 Start의 Client/World 외부 효과를 연결한다(10.78 단독 미션).
 // 사용: makeCampaignMissionStartEffects(client, world, refreshCommandGump). 호출자와 실제 Client/World는 효과보다 오래 살아야 한다.
 import { currentAllocationBytes } from './current-allocation-bytes.js';
+import { availableDifficulty, readDifficultyUnlocks } from './difficulty-option.js';
 import { DIFFICULTY_CONFIG_KEY } from './ai-difficulty.js';
 import { captureLocalMissionStarting, RawLocalMissionState } from './raw-local-mission-state.js';
 import { hasExtendedDisplayText, filterDisplayText } from './display-text-input.js';
@@ -48,8 +49,9 @@ export function bindCampaignAiClientServices(client, ai) {
     };
     ai.difficulty = (owner, enemy) => {
         const config = client.configuration();
-        if (config.getInt('skirmishRun') !== 0 && owner >= 2 && owner <= 8) return config.getInt(`skirmishAi${owner}Diff`) >>> 0;
-        return enemy ? config.getInt(DIFFICULTY_CONFIG_KEY) >>> 0 : 0;
+        const unlocks = readDifficultyUnlocks((key) => config.getInt(key)); // AI 생성 시 현재 설정에서 해금 상태를 읽는다.
+        if (config.getInt('skirmishRun') !== 0 && owner >= 2 && owner <= 8) return availableDifficulty(config.getInt(`skirmishAi${owner}Diff`), unlocks);
+        return enemy ? availableDifficulty(config.getInt(DIFFICULTY_CONFIG_KEY), unlocks) : 0;
     };
     // 현재 설정의 확장 이름만 Player32BYTE의 NUL 자리를 남기며 완전한 표시 문자로 제한한다(C++1345).
     ai.defaultName = () => {

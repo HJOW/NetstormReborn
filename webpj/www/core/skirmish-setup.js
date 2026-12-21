@@ -9,7 +9,8 @@
 //   makeSkirmishEmptyWorldFort(baseFort) → Chaff/Territory/Terr 를 비운 가상 fort 바이트(잘못된 입력은 길이 0).   isSkirmishMissionName(name) → 생성 미션 이름인지(대소문자 무시).
 // 난수는 표준 mt19937 이다. 시작 섬 뽑기는 cpppj 의 std::shuffle 구현 의존 순서가 아니라 뒤에서부터의 Fisher–Yates 로 하므로 같은 씨앗의 정확한 결과는 cpppj 와 다를 수 있다(무작위 배치라 허용, 성질은 같은 시험으로 확인).
 // (2026-11-20 WB04-E1101: 12차 스커미시 설정·화면·시작 자료 이식)
-import { AiDifficulty, aiDifficultyFromValue, aiDifficultyToValue } from './ai-difficulty.js';
+import { availableDifficulty, difficultyChoices, readDifficultyUnlocks, extremeDifficultyLabel } from './difficulty-option.js';
+import { AiDifficulty, aiDifficultyToValue } from './ai-difficulty.js';
 import { EUROPEAN_UI } from '../assets/european-ui.js';
 import { TERRITORY_PATTERNS } from '../assets/territory-patterns.js';
 
@@ -79,7 +80,7 @@ function fill(text, a = '', b = '', c = '', n = '') {
     return result;
 }
 // 난이도의 화면 이름이다. (2026-11-20 WB04-E1101)
-function difficultyName(words, level) { return level === AiDifficulty.Easy ? words.easy : level === AiDifficulty.Hard ? words.hard : words.normal; }
+function difficultyName(words, level, language) { return extremeDifficultyLabel(level, language) ?? (level === AiDifficulty.Easy ? words.easy : level === AiDifficulty.Hard ? words.hard : words.normal); }
 // 소유자 번호(2..8)에 대응하는 설정 칸 번호(0..6)이다. 범위 밖은 끝으로 줄인다. (2026-11-20 WB04-E1101)
 function slotOf(owner) { return Math.min(Math.max(owner, 2), 8) - 2; }
 // 쉼표로 구분한 문자열을 나눈다(빈 칸은 버린다). (2026-11-20 WB04-E1101)
@@ -109,7 +110,7 @@ export function loadSkirmishSettings(get) {
     // 소유자 2..8 의 난이도/동맹을 읽는다.
     for (let owner = 2; owner <= 8; owner += 1) {
         const ai = settings.ai[slotOf(owner)];
-        ai.difficulty = aiDifficultyFromValue(toInt(get(`skirmishAi${owner}Diff`), 2));
+        ai.difficulty = availableDifficulty(toInt(get(`skirmishAi${owner}Diff`), 2), readDifficultyUnlocks(get));
         ai.ally = toInt(get(`skirmishAi${owner}Ally`), 0) !== 0;
     }
     // 저장된 금지 목록에서 후보에 있는 항목만(중복 없이) 최대 5개 받는다.
@@ -151,7 +152,7 @@ export function parseSkirmishTarget(target) {
 }
 
 // Set 동작을 적용하고 다음 화면 대상을 돌려준다. 알 수 없는 동작은 첫 화면(Main)이다. (2026-11-20 WB04-E1101)
-export function applySkirmishAction(settings, args) {
+export function applySkirmishAction(settings, args, unlocks = {}) {
     const main = 'Patch1101.Skirmish';
     if (!args.length) return main;
     const verb = args[0];
@@ -162,7 +163,7 @@ export function applySkirmishAction(settings, args) {
     if ((verb === 'diff' || verb === 'ally') && args.length >= 3) {
         const owner = Math.min(Math.max(toInt(args[1], 2), 2), 8);
         const ai = settings.ai[slotOf(owner)];
-        if (verb === 'diff') ai.difficulty = aiDifficultyFromValue(toInt(args[2], 2));
+        if (verb === 'diff') ai.difficulty = availableDifficulty(toInt(args[2], 2), unlocks);
         else ai.ally = toInt(args[2], 0) !== 0;
         return `${main}Ai(${owner})`; // 같은 AI 화면에서 이어서 고른다.
     }
@@ -180,7 +181,7 @@ export function applySkirmishAction(settings, args) {
 }
 
 // 화면 한 장의 Tell 본문을 만든다. translate(label) 은 유닛 이름 번역(없으면 영어 이름 그대로)이다. (2026-11-20 WB04-E1101)
-export function buildSkirmishScreen(target, settings, language, translate = null) {
+export function buildSkirmishScreen(target, settings, language, translate = null, unlocks = {}) {
     const words = wordsFor(language);
     const side = (ally) => (ally ? words.ally : words.enemy);
     let body;
@@ -193,9 +194,9 @@ export function buildSkirmishScreen(target, settings, language, translate = null
         const owner = Math.min(Math.max(target.args.length ? toInt(target.args[0], 2) : 2, 2), 8);
         const ai = settings.ai[slotOf(owner)];
         body = head(fill(words.aiTitle, String(owner - 1)), words.aiIntro);
-        // 세 난이도 항목이다.
-        for (const level of [AiDifficulty.Easy, AiDifficulty.Normal, AiDifficulty.Hard]) {
-            body += `$Checked=${difficultyName(words, level)},Tell,Patch1101.SkirmishSet(diff;${owner};${aiDifficultyToValue(level)}),${level === ai.difficulty ? 1 : 0},1\n`;
+        // 해금된 난이도만 실제 표시 순서로 나열한다.
+        for (const { number: level } of difficultyChoices(ai.difficulty, unlocks)) {
+            body += `$Checked=${difficultyName(words, level, language)},Tell,Patch1101.SkirmishSet(diff;${owner};${aiDifficultyToValue(level)}),${level === ai.difficulty ? 1 : 0},1\n`;
         }
         // 두 진영 항목이다.
         for (const ally of [false, true]) body += `$Checked=${side(ally)},Tell,Patch1101.SkirmishSet(ally;${owner};${ally ? 1 : 0}),${ally === ai.ally ? 1 : 0},1\n`;
@@ -220,7 +221,7 @@ export function buildSkirmishScreen(target, settings, language, translate = null
         // 선택한 수만큼 AI 줄을 만든다(소유자 2부터).
         for (let owner = 2; owner < 2 + settings.aiCount; owner += 1) {
             const ai = settings.ai[slotOf(owner)];
-            body += `$Menu=${fill(words.aiLine, String(owner - 1), difficultyName(words, ai.difficulty), side(ai.ally))},Tell,Patch1101.SkirmishAi(${owner})\n`;
+            body += `$Menu=${fill(words.aiLine, String(owner - 1), difficultyName(words, availableDifficulty(ai.difficulty, unlocks), language), side(ai.ally))},Tell,Patch1101.SkirmishAi(${owner})\n`;
         }
         body += `$Menu=${fill(words.bansLine, '', '', '', String(settings.bans.length))},Tell,Patch1101.SkirmishBans(0)\n`;
         body += `$Button=${words.start},Tell,Patch1101.SkirmishStart\n$Button=${words.cancel},Tell,UCampaign\n`;

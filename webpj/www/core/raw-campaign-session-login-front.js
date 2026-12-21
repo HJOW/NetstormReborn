@@ -1,5 +1,7 @@
 // Session Login의 옵션·내부 전송·InstallZone과 서버/클라이언트 패킷을 실제 Session 저장소에 연결한다.
 // TheWarBegins(캠페인 1-1)의 내부 Ready 왕복은 확인했으며 앱 Client 수명 연결은 후속이다. 이 객체 생성만으로 접속하지 않는다.
+import { aiDifficultyFromValue, difficultyGeyserCapacity } from './ai-difficulty.js';
+import { availableDifficulty, readDifficultyUnlocks } from './difficulty-option.js';
 import { bindInternalCampaignTransport } from './campaign-transport-services.js';
 import { createCampaignLoginServices, requireLoginService } from './campaign-login-services.js';
 import { installLocalMissionZone, LocalMissionTransport, makeLocalMissionLogin, makeLocalMissionZone } from './local-mission-transport.js';
@@ -363,7 +365,14 @@ export class RawCampaignSessionLoginFront {
             observerAssertion: (expression, file, line) => o.world.storage.assertDisplay(expression, file, line),
             outpostOptions: effects.metaBattleOptions, reconnectUi: effects.reconnectUi,
             ...this.clientFortDevices(),
-            updateRange: () => this.options.updateRange(), requiredEnergy: () => this.options.typeCost(),
+            updateRange: () => this.options.updateRange(), requiredEnergy: () => {
+                const get = (key) => effects.configInt ? effects.configInt(key, 0) : 0; // 로그인과 같은 현재 설정 getter다.
+                const level = availableDifficulty(aiDifficultyFromValue(get('difficulty')), readDifficultyUnlocks(get)); // 잠긴 저장 선택을 배제한다.
+                const original = this.options.typeCost(); // 조정하지 않는 기본 단계/명시 옵션은 기존 소비 경계를 보존한다.
+                if (original !== 3000 || level === 1 || level === 2) return original;
+                const mission = (o.services.installMode === undefined || o.services.installMode === 'campaign') && o.globals.missionPost && !o.globals.editor && (!o.services.missionOutcome.demo || !o.services.missionOutcome.demo()); // LAN·편집·데모는 기존 전투 옵션을 보존한다.
+                return difficultyGeyserCapacity(original, level, mission);
+            },
             setEnergyType: (value) => this.options.setSelectedTypeCost(value), readOptionValue: () => this.options.currentValue(),
             addChat: o.services.ai.participation.addChat, playerUiBusy: effects.playerUiBusy, playerNotice: effects.playerNotice,
             removeChat: effects.removeChat, // 미션에서도 선택되는2bh 비활성 Player의 채널 해제를 실제 Client 장치에 연결한다.

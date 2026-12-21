@@ -1,6 +1,7 @@
 // RawCampaignSession 외곽 생성자4318..4330과 소멸자 앞단의 typed 조립이다(225553df, WB04-E638).
 // 사용: new RawCampaignSession(game, files, fort, mission, services) → 후속 Load → dispose.
 // 생성 자체는 미션을 시작하거나 loaded를 켜지 않는다. Login/State 반납 증빙은 후속이다.
+import { isAiEnemyOfLocal } from './ai-alliance-side.js';
 import { RawCampaignSessionOwners } from './raw-campaign-session-owners.js';
 import { campaignUiInstallationAllowed, campaignProductionInstallationAllowed } from './raw-campaign-ui-installation.js';
 import { bindCampaignPacketTransport, campaignInstallingPacketRegistrationAllowed } from './raw-campaign-packet-transport.js';
@@ -1530,6 +1531,13 @@ export class RawCampaignSession {
     battleOption(offset) { const options = this.#live().battleOptions; if (!Number.isInteger(offset) || offset < 0 || offset >= options.length) throw new RangeError('Session 전투 옵션 범위'); return options[offset]; }
     // 설치된 미션의 Player에 실제 AI를 생성한다.
     createAi(owner, settings) { return createCampaignAi(this.#live(), owner, settings); }
+    // 미션 시작의 자원 가산용 적 판정이다. 동맹·데모·편집·알 수 없는 로컬 소유자는 제외한다.
+    enemyMissionAiDifficulty(owner, settings) {
+        const o = this.#live(), local = o.playerState.battleOwner; // 같은 현재 Player와 생성 전 동맹 설정을 사용한다.
+        if (!o.loaded || !o.services.ai.difficulty || o.services.missionOutcome.demo() !== 0 || o.globals.editor || owner < 1 || owner >= 9 || local < 1 || local >= 9) return 0;
+        const mask = new DataView(o.players.buffer, o.players.byteOffset, o.players.byteLength).getUint32(local * 180 + 0x54, true); // 현재 로컬 동맹 마스크다.
+        return isAiEnemyOfLocal(owner, local, mask, settings) ? o.services.ai.difficulty(owner, true) : 0;
+    }
     // 일반 AI 설정과 객체 이전을 현재 Session에서 실행한다.
     makeAi(owner) { makeCampaignAi(this.#live(), owner); }
     // 현재 생존 AI 지갑에 원본 직접 명령을 실행한다.

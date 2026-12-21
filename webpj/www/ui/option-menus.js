@@ -11,7 +11,7 @@
 
 import { frameQualityChoices } from '../core/frame-rate-option.js';
 import { languageChoices } from '../platform/language-choice.js';
-import { difficultyChoices } from '../core/difficulty-option.js';
+import { difficultyChoices, readDifficultyUnlocks } from '../core/difficulty-option.js';
 import { LONG_PRESS_MS_CHOICES } from '../platform/settings.js';
 import { MOD_PANEL_TARGET, modPanelTexts } from './mod-panel.js';
 import { SETTINGS_LOAD_TARGET, SETTINGS_COPY_TARGET, settingsTransferTexts } from './settings-transfer-panel.js';
@@ -44,8 +44,8 @@ function languageItems(language) {
 }
 
 // 난이도(Difficulty) 하위 목록이다. Easy·Normal·Hard 중 현재 난이도(없으면 보통)에 표시가 붙고, 누르면 Tell 대상 `Patch1101.SetDifficulty(n)` 이 된다. 라벨은 번역 대상이다. (2026-11-20 WB04-E1096)
-function difficultyItems(settings) {
-    return difficultyChoices(settings.get('difficulty')).map((choice) => check(choice.label, choice.checked, 'Tell', `Patch1101.SetDifficulty(${choice.number})`));
+function difficultyItems(settings, language) {
+    return difficultyChoices(settings.get('difficulty'), readDifficultyUnlocks((key) => settings.get(key)), language).map((choice) => check(choice.label, choice.checked, 'Tell', `Patch1101.SetDifficulty(${choice.number})`));
 }
 
 // 해상도 하위 목록(원본 세 값)이다. 웹에서는 만들지 않으며 스크린샷 비교(includeAll)에서만 쓴다. 현재 값은 1024 by 768 이다. (2026-10-29 WB03-F)
@@ -78,7 +78,7 @@ export function buildOptionsItems(settings, { includeAll = false, language = 'en
         resolutions.length ? [{ kind: 'submenu', label: 'Resolution', items: resolutions.map((size) => check(size.label, size.checked, 'Tell', `SETSIZE(${size.width},${size.height})`)) }] : [],
         // 호스트가 실제로 제공한 선택 행만 추가하며 기본 웹의 목록은 바꾸지 않는다.
         hostOptions.map((option) => ({ ...check(option.label, option.checked, 'Tell', option.target), enabled: option.enabled !== false })),
-        includeAll ? [text('Direct Draw / Full Screen', 'Tell', 'DirectDrawManager'), { kind: 'submenu', label: 'Resolution', items: resolutionItems() }] : [{ kind: 'submenu', label: 'Language', items: languageItems(language) }, { kind: 'submenu', label: 'Frame Output', items: frameQualityItems() }, { kind: 'submenu', label: 'Difficulty', items: difficultyItems(settings) }],
+        includeAll ? [text('Direct Draw / Full Screen', 'Tell', 'DirectDrawManager'), { kind: 'submenu', label: 'Resolution', items: resolutionItems() }] : [{ kind: 'submenu', label: 'Language', items: languageItems(language) }, { kind: 'submenu', label: 'Frame Output', items: frameQualityItems() }, { kind: 'submenu', label: 'Difficulty', items: difficultyItems(settings, language) }],
         [
             toggle(settings, 'sound', 'Sound On'),
             toggle(settings, 'music', 'Play Music'),
