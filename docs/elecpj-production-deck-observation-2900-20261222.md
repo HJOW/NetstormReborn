@@ -122,3 +122,11 @@ free=1 재생의 Gump serial 차이(JS892/CPP882)를 JS와 CPP의 Gump 생성 �
 
 - 새 정규 fixture `elecpj/tests/fixtures/cpp-lan-socket-input-e2914`(107파일·2.8MB)와 시험 `실제 세 LAN 앱의 독립 입력 e2914는 …`(종료 프레임 2,173·작업 8,421, 첫 메뉴 명령 프레임 1,061)이 통과했다(102초): Session·Gameplay·표면·State·Registry·**생산 Deck 의미 바이트(작업장 지식 두 항목 `0x4b`·`0x80` 포함)**·Gump serial·시각 순서가 세 역할 모두 차이 0이다.
 - 조합 E(작업장 공장 경로·용량)와 F(내용물/지식 항목 추가)의 현재 CPP 자연 전투 같은 입력 대조가 생겼다. 동일 TYPE 중복 생산(같은 `seen`)은 작업장 메뉴가 이미 선택된 지식을 목록에서 빼므로 UI로는 만들 수 없고(두 번째 목록에서 `Wind Generator`가 사라짐) 조합에서 제외한다. 금지 유닛(D)은 방 설정 입력 확인이 남는다.
+
+### 저장된 Deck의 CPP 적재 경로(E2917, EL-9-07·08)
+
+관측 복사본에 `LoadFortDeck`(`deckPresent`·`deckCount`·`deckEntry`) 호출 스택 기록을 더해 두 번째 실행(`--reuse-user-from extracted/ws-runtime`, 복구 저장 제외)을 추적했다.
+
+- **Fort 설치 단계**(`InstallExistingEditorFort → ReadExistingFortDeck → LoadFortDeck`, slot 1/2/…): Peer(slot 2)의 `deckCount=2`, `deckEntry=75(0x4b)·128(0x80)` — 첫 실행이 종료 때 자연 저장한 비어 있지 않은 Deck을 **CPP가 실제로 적재**한다(Host·Remote는 저장 Deck이 없어 0).
+- 이어서 LAN 전투 World 적재(`LoadGeneralBattleWorldBody`)의 풀 초기화 뒤 로그인 `Fort` 패킷(`ReceiveFixedLoginPacket → Fort → LocalFort → ReadExistingFortDeck → LoadFortDeck`)이 다시 Deck을 읽고 이때는 `deckCount=0`이다. 전투 World의 begin Deck이 비어 있었던 이유다. 즉 저장된 Deck의 적재는 설치 단계(전투 begin 이전)에서 일어나고 전투 begin 관측에는 남지 않는다.
+- 판정: EL-9-07의 자연 저장 Deck 수집(첫 실행이 저장한 비어 있지 않은 Deck, 같은 실행의 입력·시각·IO·Session·Deck 관측)은 e2914 fixture로 충족된다. EL-9-08의 JS 적재 대조는 두 번째 실행의 **설치 단계 Deck 적재**(JS `installNetstormMultiplayerFortState`의 Fort 파일 읽기)를 같은 시작 파일로 재생해야 하며, 포장기의 시작 파일 보존과 재생 하네스의 파일 미리 넣기가 남아 있다.
