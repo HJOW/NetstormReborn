@@ -129,13 +129,13 @@ export class ConstructionVisualSystem {
             this.#pending = process;
             token = rendering.track(process.registration, (fields, type, target, flags) => {
                 if (this.#pending !== process || fields !== process.registration) throw new Error('건설 표시 부착 객체 불일치');
-                // 소유권을 Host 로 넘긴다. 부착이 null 이나 예외로 실패하면 받는 쪽이 없으므로 C++ unique_ptr 매개변수 해제처럼 바로 소멸시킨다.
+                // Kernel 등록 전 실패만 지역 소유자가 소멸시키며, 등록 뒤 실패는 외곽 catch에서 실제 Host에 반납한다.
                 this.#pending = null;
                 let attached;
                 try {
                     attached = this.#host.attach(process, type, target, flags);
                 } catch (error) {
-                    process.destroy();
+                    if (!this.#host.isRegistered(process.pid, process)) process.destroy();
                     throw error;
                 }
                 if (!attached) {
@@ -162,7 +162,10 @@ export class ConstructionVisualSystem {
                 pending.destroy();
             } else {
                 const found = this.#processes.get(token);
-                if (found) this.#host.kill(found, CLIENT_KILL);
+                if (found) {
+                    if (found.form) this.#host.kill(found, CLIENT_KILL);
+                    else this.#host.discardUnattached(found);
+                }
             }
             this.#creating = false;
             throw error;

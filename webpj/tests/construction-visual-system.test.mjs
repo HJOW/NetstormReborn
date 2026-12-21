@@ -13,6 +13,8 @@ import { RENDER_ENTRY_BYTES } from '../www/core/raw-render-collection.js';
 import { RawContainedLookup, makeContainedConstructionHooks } from '../www/core/raw-contained-lookup.js';
 import { ConstructionProcess, ConstructionProcessState, RawConstructionProcess } from '../www/core/raw-construction-process.js';
 import { ConstructionVisualProcess, ConstructionVisualSystem, makeConstructionVisualSystemHooks } from '../www/core/construction-visual-system.js';
+import { RegularProcess } from '../www/core/squid-process.js';
+import { createRuntimePin } from '../www/core/runtime-pin.js';
 import { World, entryToken, released, throwsOf, types } from './construction-visual-support.mjs';
 
 
@@ -163,6 +165,57 @@ test('건설 표시 시스템: 부착 전/후 실패는 기존 표시를 보존�
     assert.equal(get(world.pool.slot(world.parent), 6, 2), form);
     const next = world.system.add(world.parent, true);
     assert.ok(next.registration.slot === 1 && world.system.size === 2);
+});
+
+// 실제 Host가 Kernel 등록 뒤 읽는 Form TYPE를 실패시켜 원래 예외와 기존 객체/종속 체인을 보존한다.
+test('건설 표시 시스템: Form 생성 전 예외는 같은 Kernel 등록을 반납하고 다음 생성을 허용한다', () => {
+    const world = new World(); world.createSystem();
+    const alive = world.system.add(world.parent, false), regular = world.host.addRegular(world.parent, 7, 1);
+    const beforeParent = world.pool.slot(world.parent).slice(), beforeSlots = world.system.slots.slice(), originalAttach = world.host.attach.bind(world.host), formType = world.clock.processFormType;
+    let failure, failedProcess, failedPid;
+    // 실제 부착의 예외 객체와 그 시점의 Kernel 소유자를 기록하며 원래 호출을 그대로 실행한다.
+    world.host.attach = (...args) => {
+        try { return originalAttach(...args); }
+        catch (error) { failure = error; failedProcess = args[0]; failedPid = failedProcess.pid; throw error; }
+    };
+    world.clock.processFormType = 188;
+    assert.throws(() => world.system.add(world.parent, false), error => error === failure);
+    assert.ok(failedPid > 0); assert.equal(failedProcess.form, 0);
+    assert.equal(world.kernel.size, 2, 'Form 없는 실패 객체의 Kernel 등록 반납');
+    assert.equal(world.host.isRegistered(failedPid, failedProcess), false);
+    assert.equal(world.host.isRegistered(alive.pid, alive), true); assert.equal(world.host.isRegistered(regular.pid, regular), true);
+    assert.equal(world.system.size, 1); assert.deepEqual(world.system.slots, beforeSlots); assert.deepEqual(world.pool.slot(world.parent), beforeParent);
+    world.clock.processFormType = formType;
+    const next = world.system.add(world.parent, true);
+    assert.equal(next.registration.slot, 1); assert.equal(world.kernel.size, 3); assert.equal(world.system.size, 2);
+    assert.equal(world.host.fromForm(next.form), next);
+});
+
+// PID가 같아도 다른 Host의 객체를 지우지 않고, 실제 Form/이미 반납한 Kernel 칸의 우회 삭제를 거부한다.
+test('미부착 프로세스 반납: 실제 Host·현재 Kernel·Form0 소유권만 허용한다', () => {
+    const local = new World(), other = new World(); local.createSystem();
+    const alive = local.system.add(local.parent, false), parent = local.pool.slot(local.parent).slice(), fresh = new RegularProcess(3, 1);
+    let held = 0, pin;
+    // 같은 실제 독립 World의 발급 핸들을 가상 소멸이 끝날 때까지 보유한다.
+    other.host.bindRuntimePin(() => { held += 1; pin = createRuntimePin(other, () => { held -= 1; }); return pin; });
+    assert.throws(() => local.host.discardUnattached(fresh), /실제 Host\/Kernel 소유권/);
+    other.clock.processFormType = 188;
+    const candidate = new RegularProcess(3, 1);
+    const destroy = candidate.destroy.bind(candidate);
+    // Kernel이 호출한 가상 소멸의 순간에 전체 World 보유가 아직 살아 있어야 한다.
+    candidate.destroy = () => { assert.equal(held, 1); assert.equal(pin.owner, other); destroy(); };
+    assert.throws(() => other.host.attachRegular(candidate, other.parent));
+    const pid = candidate.pid;
+    assert.equal(candidate.form, 0); assert.equal(other.host.isRegistered(pid, candidate), true); assert.equal(pid, alive.pid);
+    assert.throws(() => local.host.discardUnattached(candidate), /실제 Host\/Kernel 소유권/);
+    assert.equal(local.host.isRegistered(alive.pid, alive), true); assert.equal(other.host.isRegistered(pid, candidate), true);
+    other.host.discardUnattached(candidate);
+    assert.equal(held, 0); assert.equal(pin.owner, null);
+    assert.equal(other.kernel.size, 0); assert.equal(other.host.isRegistered(pid, candidate), false);
+    assert.throws(() => other.host.discardUnattached(candidate), /실제 Host\/Kernel 소유권/);
+    assert.equal(held, 0); assert.equal(pin.owner, null);
+    assert.throws(() => local.host.discardUnattached(alive), /실제 Host\/Kernel 소유권/);
+    assert.equal(local.kernel.size, 1); assert.equal(local.system.size, 1); assert.deepEqual(local.pool.slot(local.parent), parent);
 });
 
 test('건설 표시 시스템: 캡처 중 Kernel/출력/수집은 생성 중 객체를 실행하지 않고 중첩 생성 거부 뒤 다음 생성은 정상이다', () => {

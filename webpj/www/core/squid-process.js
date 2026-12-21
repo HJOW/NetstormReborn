@@ -813,6 +813,14 @@ export class SquidProcessHost {
         });
     }
 
+    // Form 생성 전에 실패한 이 Host/Kernel의 객체만 반납한다. 실제 Form이 있으면 정상 kill 경로를 사용해야 한다(CPP1514).
+    discardUnattached(process) {
+        this.#withCall(() => {
+            if (!this.owns(process) || process.form || !this.isRegistered(process.pid, process)) throw new Error('미부착 프로세스의 실제 Host/Kernel 소유권 불일치');
+            this.#kernel.remove(process.pid);
+        });
+    }
+
     // 그 번호의 Kernel 슬롯에 지금도 이 프로세스가 등록돼 있는지 본다. 주소(객체 동일성)만 비교하므로 Kill 이 프로세스를 없앴는지 확인할 때 쓴다. 번호와 객체는 Kill 전에 읽어 둔 값을 넘긴다.
     // (cpppj 2026-10-11 추가: 건설 프로세스의 둘째 Kill 판단)
     isRegistered(pid, process) {
