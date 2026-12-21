@@ -90,3 +90,11 @@ JS는 같은 checkpoint 뒤 동기화를 **전투 World 자체**에서 실행한
 E2908의 "설치 World와 전투 World가 다른 풀"이라는 추정은 **근거가 부족하다.** 같은 free=1 재생에서 JS `RawProductionSync`의 기술 부모를 직접 찍은 결과 checkpoint 뒤 동기화의 부모는 JS도 **SID 5**이고(세 Client 모두, 이후 Idle 동기화도 5) CPP 추적과 같다. 따라서 풀 배치가 설치 중과 begin에서 달라 CPP에서만 내용물이 사라진다고 단정할 수 없다.
 
 확정된 사실만 정리한다: (1) CPP와 JS는 같은 순서로 TYPE 153 내용물을 SID 5 아래에 만든다. (2) begin 덤프에서 CPP에는 없고 JS에는 슬롯 15로 남는다. (3) CPP에서 `RawProductionSync`의 파괴 경로는 쓰이지 않았다. 따라서 CPP에서 이 내용물이 사라지는 지점은 동기화 밖의 다른 파괴 경로(예: 로그인 `Fort` 수신 뒤 `LoadFortDeck`의 정리, 전투 World 구성)이며 아직 못 찾았다. 다음 단위: CPP에서 `Form`/내용물 객체 파괴(`SidPool` 해제·`Destroy` 계열)에 호출 스택 기록을 더해 TYPE 153 내용물이 지워지는 호출을 찾는다.
+
+### 원인 확정과 수정: LAN 시작 완료의 생산 동기화 제거(E2910)
+
+CPP 객체 해제·풀 초기화 호출 스택 추적(`SidPool::Release/Reset`)으로 CPP의 흐름이 확정됐다: Fort 설치 단계의 동기화가 TYPE 153 내용물을 만든 뒤 `RunCampaignMissionStarting → LoadLanBattleWorldBody → CleanupNativeStateWorld → ResetSquidWorldPool`이 객체 풀 전체를 다시 초기화해 내용물이 사라지고(개별 `Release` 없음), 그 뒤 begin까지 생산 동기화는 다시 실행되지 않는다. JS도 같은 `resetSquidWorldPool`을 같은 순서로 실행하지만 풀 초기화 **뒤**에 `finishNetstormLanBattleWorld → bindNetstormWorldProduction`이 `session.synchronizeProductionContents()`를 한 번 더 실행해 새 풀의 기술 부모(SID 5) 아래에 TYPE 153 내용물을 다시 만든다. CPP `FinishLanBattleWorld`에는 이 호출이 없다.
+
+- 수정(Electron 전용): `bindNetstormWorldProduction(app, world, { synchronize = true })`에 선택 인자를 더하고 LAN 일반 전투 완료(`finishNetstormLanBattleWorld`)만 `{ synchronize: false }`로 부른다. 편집/Fort 설치 `complete` 경로는 기본값(동기화)을 그대로 쓴다. 웹 소스는 바꾸지 않았다.
+- 효과: free=1 재생에서 host begin 전체 Session(풀 사용 객체 17)·Gameplay·생산 Deck 비교가 통과 지점을 넘는다. 다음 최초 차이는 `host begin State 11:15`의 Gump serial JS892/CPP882(차 10)이며 free=1의 Deck 항목이 생산 패널에 붙을 때 JS가 CPP보다 Gump를 더 만드는 문제다(다음 단위).
+- 검사: Electron 전체(9그룹) 일반 4,051/4,051, e2895·e2897·e2900 각 1/1 유지, 과거 LAN 15건은 같은 15건 실패. lint 통과.

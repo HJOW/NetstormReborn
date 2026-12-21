@@ -63,10 +63,10 @@ export function bindNetstormWorldCursor(app, world, complete = true) {
 }
 
 // 기존 Native HUD의 실제 생산 유지/World 도킹을 완료 공개 뒤 연결한다. 새 패널/Root를 중복 생성하지 않는다.
-export function bindNetstormWorldProduction(app, world) {
+export function bindNetstormWorldProduction(app, world, { synchronize = true } = {}) {
     const session = world.session(), production = app._campaignProduction, globals = app._clientProductionGlobals;
     if (!production?.ui || !globals || production.maintenance || production.worldBound) throw new Error('편집 생산 UI의 같은 새 HUD/유지 수명 계약');
-    globals.bridgeType = app._surfaceStorage.links.bridgeType; session.synchronizeProductionContents(); production.session = session;
+    globals.bridgeType = app._surfaceStorage.links.bridgeType; if (synchronize) session.synchronizeProductionContents(); production.session = session;
     production.maintenance = session.makeProductionMaintenance(globals, production.panel, () => app._gameClock.wallSeconds(), (mask) => { production.ui.refresh(mask); app._clientRenderer.invalidateAll(); });
     app._prepareCampaignProductionUi();
 }

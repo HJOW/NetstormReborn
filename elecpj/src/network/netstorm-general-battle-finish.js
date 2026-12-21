@@ -7,5 +7,5 @@ export function finishNetstormLanBattleWorld(app, world) {
     if (!world.completeLocalConnection()) throw new Error('제품 일반 World의 실제 완료 거부');
     bindNetstormWorldInput(app, world, null); bindNetstormWorldCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight);
     const colors = app._clientColorSort; world.setPalette(app._clientPaletteScreen.palette(), colors.logical, colors.maps);
-    app._mainMenu?.setDialog(null); app._mainMenu?.closePopup(); bindNetstormWorldProduction(app, world); app._clientRenderer.invalidateAll(); app._displayDirty = true; return true;
+    app._mainMenu?.setDialog(null); app._mainMenu?.closePopup(); bindNetstormWorldProduction(app, world, { synchronize: false }); app._clientRenderer.invalidateAll(); app._displayDirty = true; return true;
 }
