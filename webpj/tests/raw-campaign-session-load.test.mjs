@@ -2353,6 +2353,24 @@ test('CampaignSession TheWarBegins: 일반 종료의 Player 링크와 Process �
     } finally { console.error = originalError; bad.s.dispose(); }
 });
 
+// 일반 종료는 AI·Player 링크·Deck을 한 Session 종료에서 함께 Process 소멸 전에 정리한다(CPP1530/1540의 실제 Host 자식 관측 통합). (2026-12-22 WB/EL-CP1530-2)
+test('CampaignSession TheWarBegins: 일반 종료의 AI·Player 링크·Deck이 Host 자식 Process 소멸 전에 함께 정리된다', () => {
+    const players = new ClientPlayerRecords(), production = { allocationBytes: (bytes) => bytes.fill(0) };
+    const { s } = scene({ playerRecords: players, production, ai: { allocationBytes: (bytes) => bytes.fill(0x71), participation: { clearChat: () => {}, addChat: () => {} } } }), core = s.core(), rows = players.records();
+    const data = new DataView(rows.buffer, rows.byteOffset, rows.byteLength), observed = [];
+    try {
+        s.load(); const aiToken = s.createAi(2, localAiProfile()), memory = s.aiMemory(), participation = s.participation(); // 종료 뒤에는 Session이 반납돼 미리 빌려 둔다.
+        s.production().contains(71); const base = s.localOwner() * 180, token = data.getUint32(base + 0x68, true);
+        assert.ok(token); assert.equal(participation.brain(2), aiToken); assert.equal(memory.contains(aiToken), true); assert.equal(players.productionDeckMemory().has(token), true);
+        data.setUint32(base + 0x9c, 1234, true); data.setUint32(base + 8, 7, true);
+        const parent = core.factory.create(6, 2), regular = core.processes.addRegular(parent, 6700, 0.25); assert.ok(regular);
+        regular.destroy = () => observed.push({ brain: participation.brain(2), aiLive: memory.contains(aiToken), link: data.getUint32(base + 0x68, true), pair: [data.getUint32(base + 0x9c, true), data.getUint32(base + 8, true)], deck: players.productionDeckMemory().has(token) });
+        s.dispose();
+        assert.deepEqual(observed, [{ brain: 0, aiLive: false, link: 0, pair: [0, 0], deck: false }]); // Host 자식이 소멸하는 시점에는 셋 모두 이미 정리돼 있다.
+        assert.ok(memory.frees.includes(aiToken)); assert.equal(core.kernel.size, 0);
+    } finally { s.dispose(); }
+});
+
 // 모든 State 자식 증빙을 반납한 경우에만 공유 Client 상태를 보존한다.
 test('CampaignSession TheWarBegins: State 자식 증빙과 공유 상태 반납', () => {
     const prepared = new ClientGameplayGlobals(), incomplete = new ClientGameplayGlobals();
