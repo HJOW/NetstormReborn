@@ -364,10 +364,13 @@ test('Client State 저장소 정리: 장기 전역과 대여 관문', () => {
 
 // 메타 구역 마커가 있을 때만 실제 현재 Session과 Runtime 고정을 요구한다.
 test('Client 메타 구역 정리: 현재 Session 마커 삭제와 Runtime 반납', () => {
-    const gameplay = new ClientGameplayGlobals(), local = new ClientLocalStateGlobals(), runtime = {};
+    const gameplay = new ClientGameplayGlobals(), local = new ClientLocalStateGlobals();
     const { s } = scene({ gameplayGlobals: gameplay, deletion: { emit: () => {} } });
     try {
-        s.load(); gameplay.bindRuntimeOwner(s, runtime); const storage = s.world().storage;
+        // 빈 pin 대상 대신 실제 Session 자체를 소유자로 공개한다(CPP1530).
+        s.load(); gameplay.bindRuntimeOwner(s, s); const storage = s.world().storage;
+        const pin = gameplay.pinCurrentRuntime(s);
+        try { assert.equal(pin.owner, s); } finally { pin.release(); }
         const context = { gameplay, local, storage, currentStorage: storage }, records = local.metaZoneRecords(), data = new DataView(records.buffer);
         clearClientMetaZoneRecords(context); const sid = s.world().create(94, 0); assert.ok(sid);
         data.setUint32(0, 1, true); data.setUint32(76, 0x10000, true);
@@ -387,7 +390,8 @@ test('Client State Runtime 반납: 실제 Session 자식 증빙과 소유자', (
     storage.processes.bindDevices(kernel, { game: 0 }); players.bindCoreData(coreData);
     const { s } = scene({ gameplayGlobals: gameplay, surfaceStorage: storage, playerRecords: players, coreDataGlobals: coreData, processKernel: kernel });
     try {
-        s.load(); const runtime = {}; gameplay.bindRuntimeOwner(s, runtime);
+        // 실제 자식 증빙이 반납할 Session을 그대로 Runtime owner로 사용한다.
+        s.load(); gameplay.bindRuntimeOwner(s, s);
         const retirement = new ClientStateRuntimeRetirement({ gameplay, storage, players, kernel, coreData, currentStorage: storage });
         assert.equal(s.playerRecords(), players.records()); assert.equal(s.connectionCallbackActive(), false);
         assert.throws(() => retirement.resetAi(0), /owner1\.\.8/);
@@ -643,7 +647,7 @@ test('Netstorm Client 공통 수명: 실제 Session 교체와 Player·Template �
     assert.equal(gameplay.borrowed(), false); assert.equal(app._campaignSharedServices().playerRecords, players); assert.equal(app._campaignSharedServices().soundNames, sounds);
 });
 
-// 같은 앱 장기 월드 물리와 Kernel을 실제 Session이 빌리고 반납 뒤에도 소유자가 보존된다.
+// 연속 두 실제 Session이 같은 앱의 Template·월드 물리·Kernel을 빌리고 반납한다(CPP1530/1540).
 test('Netstorm Client 월드 저장소: 실제 Session 적재와 반납', () => {
     const app = new Netstorm(); app._initializeClientRuntime(false);
     // 실제 앱처럼 설정을 먼저 설치해 월드 생성의 튜토리얼 가격 연결도 같은 Config에 기록한다.
@@ -654,13 +658,25 @@ test('Netstorm Client 월드 저장소: 실제 Session 적재와 반납', () => 
     assert.equal(app._gameData.readInt('global.crossbowCost', 0).value, storage.types[game.typeTable.find('windArcher')].cost);
     assert.equal(storage.source, game); assert.equal(storage.authority, shared.gameplayGlobals.authority());
     assert.equal(storage.processes.usesKernel(kernel), true); assert.equal(storage.borrowed, false);
-    const { s } = scene(shared, parseFort(entry.bytes, createFortTypes(game.typeTable)));
+    // 다음 Session도 최초 장기 Template과 같은 Pool/Hash/TYPE을 사용해야 한다.
+    const template = shared.templateStorage, pool = storage.pool, hash = storage.hash, types = storage.types;
     try {
-        assert.equal(s.world().storage, storage); assert.equal(s.core().kernel, kernel); assert.equal(s.core().pool, storage.pool);
-        s.load(); assert.equal(s.loaded, true); assert.equal(storage.borrowed, true); assert.ok(s.world().objects().length > 1000);
-    } finally { s.dispose(); }
-    assert.equal(storage.borrowed, false); assert.equal(app._campaignSharedServices().surfaceStorage, storage);
-    assert.equal(app._campaignSharedServices().processKernel, kernel);
+        // Fort의 원시 저장 입력은 매번 새로 읽고 같은 실제 Client 서비스만 다시 빌린다.
+        for (let index = 0; index < 2; index += 1) {
+            const current = app._campaignSharedServices();
+            assert.equal(current.templateStorage, template);
+            const { s } = scene(current, parseFort(entry.bytes, createFortTypes(game.typeTable)));
+            try {
+                assert.equal(s.world().storage, storage); assert.equal(s.core().kernel, kernel);
+                assert.equal(s.core().pool, pool); assert.equal(storage.hash, hash); assert.equal(storage.types, types);
+                s.load(); assert.equal(s.loaded, true); assert.equal(storage.borrowed, true); assert.ok(s.world().objects().length > 1000);
+                assert.equal(storage.generation, index + 1);
+            } finally { s.dispose(); }
+            assert.equal(storage.borrowed, false); assert.equal(app._campaignSharedServices().surfaceStorage, storage);
+            assert.equal(app._campaignSharedServices().processKernel, kernel);
+            assert.equal(app._campaignSharedServices().templateStorage, template);
+        }
+    } finally { storage.dispose(); }
 });
 
 // 실제 앱이 선택한 Tutorial1 스크립트의 Fort를 같은 장기 저장소의 Session에 적재한다.

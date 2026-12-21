@@ -255,8 +255,10 @@ test('저장소: 최종 소멸은 Host/Pool 을 유지한 채 자기 프로세�
     // 외부 Kernel: Client 소유 프로세스는 남기고 이 Host 가 만든 Regular 만 정리한다.
     const t = world();
     const kernel = new Kernel();
-    const clientProcess = new FinalAction(() => {});
-    kernel.add(clientProcess);
+    // 현재 Host 밖의 실제 소멸 횟수와 PID를 유지해 반납 소유권을 확인한다.
+    let clientDestroyed = 0;
+    const clientProcess = new FinalAction(() => { clientDestroyed += 1; });
+    const clientPid = kernel.add(clientProcess);
     t.storage.bindDevices(kernel, { game: 2 });
     const useT = t.storage.bind(t.runtime({ regular: () => 1 }));
     const regular = t.storage.host.addRegular(t.parent, 5, 1);
@@ -264,7 +266,12 @@ test('저장소: 최종 소멸은 Host/Pool 을 유지한 채 자기 프로세�
     useT.release();
     t.storage.dispose();
     assert.equal(kernel.size, 1);
-    assert.equal(kernel.find(clientProcess), 1);
+    assert.equal(kernel.find(clientProcess), clientPid);
+    assert.equal(clientDestroyed, 0);
+    // 검사 소유자가 관측 수명 안에서 외부 PID를 직접 반납한다(CPP1530/1540).
+    kernel.remove(clientPid);
+    assert.equal(clientDestroyed, 1);
+    assert.equal(kernel.size, 0);
 });
 
 // 단일 Clear 뒤 다른 파생이 남으면 현재 binding 을 반납하지 않고 부분 효과와 실제 PID 를 보존한다. 일반 종료(drainOwnedForShutdown)는 자기 대여가 만든 것을 정리한다. (2026-11-11 WB04-E297)
