@@ -60,13 +60,19 @@ export function aiProductionScene({ foundation = true } = {}) {
             }
             throw new Error('AI 자금 검사에서 정상 배치 가능한 위치 없음: ' + type);
         };
+        // 일관된25ms 입력으로 실제 AI·Kernel을 실행한다. 다른 검사도 같은 단조 시계를 이어 쓴다.
+        const step = (frames = 1) => {
+            for (let index = 0; index < frames; index += 1) { // 프레임을 건너뛰거나 결과 상태를 직접 만들지 않는다.
+                number += 1; gameTime = number * 0.025;
+                session.runFrame({ game: gameTime, wall: gameTime, delta: 0.025, number }, false);
+            }
+        };
         // 일관된25ms 프레임으로 현재 건설이 끝날 때까지 실제 Kernel을 실행하며 상태/HP를 직접 쓰지 않는다.
         const advance = () => {
             const targets = session.world().objects().filter(row => row.object.owner === 2 && (core.pool.slot(row.sid)[40] & 1)).map(row => row.sid);
             for (let index = 0; index < 20000; index += 1) { //500초 한도 안에서 현재 대상의 정상 완공을 기다린다.
                 if (targets.every(sid => !(core.pool.slot(sid)[40] & 1))) return;
-                number += 1; gameTime = number * 0.025;
-                session.runFrame({ game: gameTime, wall: gameTime, delta: 0.025, number }, false);
+                step();
             }
             throw new Error('AI 자금 검사 건설 완공500초 한도');
         };
@@ -85,6 +91,6 @@ export function aiProductionScene({ foundation = true } = {}) {
             if (!session.priests().carrier.findContained(workshop, 0x10, type, 0)) session.createContained(workshop, type, 0, 0x10, 0x10, 0);
             return session.priests().carrier.findContained(technology, 8, type, 0) || session.createContained(technology, type, 0, 8, 0x10, 0);
         };
-        return { session, core, token, brains, technology, mode, addAi, wallet, setWallet, point, advance, stock };
+        return { session, core, token, brains, technology, workshop, mode, addAi, wallet, setWallet, point, step, advance, stock };
     } catch (error) { session.dispose(); throw error; }
 }

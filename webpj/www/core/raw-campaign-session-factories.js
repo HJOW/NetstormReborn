@@ -74,7 +74,8 @@ export class RawCampaignSessionFactories {
             construction: (parent, duration) => { this.#live(); o.assetModules.prepareBuilding(c.processState.now); need(o.building, '업그레이드 실제 건설 미설치').start(parent, duration); },
             depend: (watched, watcher) => { this.#live(); c.dependencies.create(watched, watcher); }, watcher: (form) => { this.#live(); return c.dependencies.watcher(form); }, destroy,
             aiPresent: (parent) => { this.#live(); const owner = c.pool.slot(parent)[34]; if (!owner) return false; if (owner >= 9) throw new RangeError('업그레이드현재AI Player 범위'); return read(o.players, owner * 0xb4 + 0xb0) !== 0; },
-            notifyAi: (owner, parent) => { this.#live(); if (c.ownerMode.challenge || (owner | 0) <= 0) return; if (owner >= 9) throw new RangeError('업그레이드완료AI Player 범위'); const token = read(o.players, owner * 0xb4 + 0xb0); if (token) need(o.aiFactoryProduction, '업그레이드 완료 실제 AI 생산 미설치').upgraded(token, parent); },
+            // 실제58h 수신의 addSp가 AI 지갑도 차감했다. 완료는 시설을 생산 목록에 돌려놓고 비용을 다시 청구하지 않는다.
+            notifyAi: (owner, parent) => { this.#live(); if (c.ownerMode.challenge || (owner | 0) <= 0) return; if (owner >= 9) throw new RangeError('업그레이드완료AI Player 범위'); const token = read(o.players, owner * 0xb4 + 0xb0); if (token) need(o.aiFactoryProduction, '업그레이드 완료 실제 AI 생산 미설치').upgraded(token, parent, true); },
             log: (kind, text) => { this.#live(); need(o.services.player.log, '업그레이드진행 실제로그 미연결')(kind, text); },
             assertion: (line) => { this.#live(); console.error(`Factory 업그레이드 원본 진단 줄:${(line >>> 0).toString(16)}`); },
         };

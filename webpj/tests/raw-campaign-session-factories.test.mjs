@@ -69,7 +69,7 @@ test('Session Factory: 후설치 Flare/수신과 건설 준비의 현재 포인�
 
 test('Session Factory: AI는 현재 owner BYTE와 Player+b0 DWORD·도전/부호 관문을 사용한다', () => {
     const o = scene(); try { const sid = actor(o); const h = o.factoryModules.upgradeHooks; const raw = o.core.pool.physical(sid); raw[34] = 0; assert.equal(h.aiPresent(sid), false); raw[34] = 9; assert.throws(() => h.aiPresent(sid), /현재AI Player 범위/); raw[34] = 2; assert.equal(h.aiPresent(sid), false); put(o.players, 2 * 180 + 0xb0, 0xfedcba98); assert.equal(h.aiPresent(sid), true);
-        h.notifyAi(0, sid); h.notifyAi(0xffffffff, sid); o.core.ownerMode.challenge = true; h.notifyAi(9, sid); o.core.ownerMode.challenge = false; assert.throws(() => h.notifyAi(9, sid), /완료AI Player 범위/); assert.throws(() => h.notifyAi(2, sid), /실제 AI 생산 미설치/); const calls = []; o.aiFactoryProduction = { upgraded: (...args) => calls.push(args) }; h.notifyAi(2, sid); assert.deepEqual(calls, [[0xfedcba98, sid]]);
+        h.notifyAi(0, sid); h.notifyAi(0xffffffff, sid); o.core.ownerMode.challenge = true; h.notifyAi(9, sid); o.core.ownerMode.challenge = false; assert.throws(() => h.notifyAi(9, sid), /완료AI Player 범위/); assert.throws(() => h.notifyAi(2, sid), /실제 AI 생산 미설치/); const calls = []; o.aiFactoryProduction = { upgraded: (...args) => calls.push(args) }; h.notifyAi(2, sid); assert.deepEqual(calls, [[0xfedcba98, sid, true]]);
     } finally { o.dispose(); }
 });
 

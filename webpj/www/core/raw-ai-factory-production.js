@@ -216,9 +216,10 @@ export class RawAiFactoryProduction {
         if (type && signed(need(this.#hooks.level, 'AI 시설 현재 가상level 재조회 미연결')(factory)) < 2 && this.selectTechnology(token, this.#theme(factory))) this.#append(token, 0x318, value);
     }
 
-    // 00411180: 큐가 가득 차도 비용/데모 처리는 계속하며 중복 시설도 원본처럼 추가한다. (2026-11-09 WB04-E179)
-    upgraded(token, factory) {
+    // 완료 시설을 재등록한다. 원문 호출은 비용/데모까지 처리하며 paid=true는 실제58h에서 이미 지불한 제품 통지에만 쓴다.
+    upgraded(token, factory, paid = false) {
         this.#append(token, 0x30c, factory);
+        if (paid) return; // 실제 Session은 요청 수신 때 같은 AI 지갑까지 차감하므로 완료 시 재청구하지 않는다.
         const delta = truncate(-Math.fround(this.#type(this.#pool.slot(factory)[10]).cost));
         this.#setField(token, 0x2d8, this.#field(token, 0x2d8) + delta);
         if (need(this.#hooks.demo, 'AI 업그레이드 현재 데모 판정 미연결')()) {

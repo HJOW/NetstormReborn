@@ -1,0 +1,89 @@
+{
+  "unit": "E2849",
+  "sourceBefore": "9ba422204",
+  "before": {
+    "cost": 800,
+    "initial": 1200,
+    "receivedWallet": 400,
+    "completedWallet": -400
+  },
+  "runtime": {
+    "production": {
+      "preparation": {
+        "token": 536870912,
+        "technology": 45,
+        "wallet": 20000,
+        "enemy": true,
+        "demo": 0
+      },
+      "foundation": [
+        {
+          "type": 123,
+          "sid": 15265,
+          "frames": 800
+        },
+        {
+          "type": 85,
+          "sid": 15267,
+          "frames": 650
+        }
+      ],
+      "type": 71,
+      "amount": 199,
+      "cost": 200,
+      "accepted": false,
+      "wallet": 199,
+      "displayed": 199,
+      "count": 0,
+      "sid": 0,
+      "stock": 171,
+      "stockFree": false,
+      "poolSame": true,
+      "brainSame": true,
+      "kernelSame": true
+    },
+    "sid": 15267,
+    "request": {
+      "cost": 800,
+      "event4": true,
+      "pending": 0,
+      "wallet": 1200
+    },
+    "received": {
+      "wallet": 400,
+      "sp": 400
+    },
+    "completed": {
+      "wallet": 400,
+      "sp": 400,
+      "level": 1,
+      "live": true,
+      "event3": false,
+      "event4": false,
+      "registered": true
+    },
+    "errors": []
+  },
+  "checks": {
+    "sharedRelated": 56,
+    "node22Focused": 17,
+    "electronRelated": 7,
+    "webGates": 12,
+    "electronHostMap": 5,
+    "webLint": 0,
+    "electronLint": 0,
+    "webBuild": 0,
+    "electronBuild": 0
+  },
+  "bundleBytes": 6171341,
+  "counters": {
+    "electron": 1,
+    "webNode26": 2,
+    "webNode22": 4
+  },
+  "remaining": [
+    "요청 대기 중 다른 생산과 최종 업그레이드 수신 예산 재검사",
+    "자연 자동 전략 관측",
+    "Electron 새 ZIP 실제 AI 경계"
+  ]
+}
