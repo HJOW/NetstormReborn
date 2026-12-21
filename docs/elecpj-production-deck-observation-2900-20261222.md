@@ -35,3 +35,12 @@ HJOW-Athlon, Node v26.13.0. 전체 Session 덤프에 없던 Player 생산 Deck(�
 - CPP `UberGump::FinishLanBattleWorld`(`UberLan.inc:122`)와 `InstallHud`는 도킹만 하고 생산 패널의 격자 재부착은 하지 않으며, Deck 내용 갱신은 프레임마다의 `RawCampaignSession::UpdateProductionContents` 경로에 있는 것으로 읽힌다. JS의 `ClientProductionPanel.finishInstall`(원본 `Open` 마지막 단계)이 CPP에서는 어느 프레임에 실행되는지가 이 차이의 핵심 후보다.
 - free=0에서는 Deck의 0x85 항목이 패널에 붙지 않아 이 차이가 드러나지 않았고, free=1의 0x99 항목이 격자에 붙는 순간 JS의 정리 시점이 CPP보다 앞서 시각 순서가 갈라진다.
 - 다음: CPP `RawProductionControls::Open`/`UpdateProductionContents`가 LAN 시작 직후 어느 프레임에 격자를 재부착하는지(관측 도구로 같은 지점의 시각 호출 순서 수집)를 확인한 뒤, 웹과 Electron 공유 소스(`client-production-panel.js`)를 바꾸는 경우 웹 영향(대응표 `RawProductionControls`·번들)을 함께 판단한다.
+
+### CPP 시각 읽기의 호출 스택 추적(E2903)
+
+`getTeleportTechFree=1` 수집에서 CPP가 로그인 창을 파괴하며 시각을 읽는 위치를 호출 스택으로 확인했다. 관측 전용 복사본(`extracted/time-trace-oracle`, 제품 소스 무변경)의 `observed-time.cpp`가 시각 읽기·프레임 경계마다 `RtlCaptureStackBackTrace` 주소를 남기게 하고 링크 `/MAP`으로 함수 이름을 풀었다(세 프로세스 각 150~190MB, Git 제외 `extracted/time-trace-out/`).
+
+- `HtmlWindowGump::Destruct`→`Client::WallSeconds`의 시각 읽기는 세 Client 모두 **`Client::Run → UberGump::CleanupGumps → RawButtonControls::CleanupGumps → GumpLifetime::Cleanup`** 에서만 나타난다(5~7회, 각 프레임에서 프레임 경계 phase0·phase2 다음, phase1 앞).
+- 즉 CPP는 로그인 창 파괴를 프레임 루프의 `CleanupGumps` 단계(원문 004662b0, JS `netstorm.js`의 프레임 본문 `lifetime().cleanup()`)에서 하며, 생산 패널 격자 부착(`InventoryItemGump::Attach`)의 삭제 큐 정리는 그 이전에 파괴를 일으키지 않았다. CPP의 생산 패널 갱신은 `RawButtonControls::RefreshProduction` → `Route(kRefreshProductionEvent)`의 별도 사건 경로다(`NativeFortPreparation.cpp:76` 등).
+- JS는 LAN 시작 완료 처리(`finishNetstormLanBattleWorld`)가 생산 HUD 도킹(`finishInstall`→`refresh(3)`)을 즉시 수행해 같은 프레임의 `_prepareFrameWorldAfterNetwork`에서 격자를 붙이고 정리가 로그인 창을 먼저 파괴한다. 판정: **CPP의 LAN 시작 완료 시 생산 패널 격자 재부착은 프레임 `CleanupGumps` 뒤의 사건 경로에서 일어나며, JS의 즉시 `finishInstall` 재부착이 그보다 앞선다**(둘 중 어느 쪽이 원문 순서인지는 `RawProductionControls::Open`의 호출 지점과 `kRefreshProductionEvent` 발송 지점을 다음 단계에서 확정한다).
+- 수정은 공유 `client-production-panel.js`·`netstorm.js` 도킹 순서를 건드릴 수 있어 웹 영향(대응표 `RawProductionControls`·번들·정기 회귀)을 함께 판단해야 한다. 판정 전에는 공유 소스를 바꾸지 않았다.
