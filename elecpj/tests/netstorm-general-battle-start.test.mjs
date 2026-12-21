@@ -387,6 +387,22 @@ test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 �
         assert.equal(host.app._clientGameplay.gameAux().resourcePoolBits, peer.app._clientGameplay.gameAux().resourcePoolBits);
         for (const s of scenes) assert.equal(s.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), s.app), true);
         for (const [s, world] of [[host, hostWorld], [peer, peerWorld]]) { assert.equal(s.app._campaignWorld, world); assert.equal(world.connecting, false); assert.ok(s.app._campaignUserInput); assert.equal(s.app._campaignProduction.worldBound, true); assert.equal(s.app._campaignProduction.session, world.session()); }
+        // HUD 공개와 별개인 실제 Begin·타이머 후반을 정상 입력으로 완료한 뒤 저장을 확인한다.
+        host.app._clientInputQueue.pushCommand(0x020000f5, 0, 0); host.app._runCampaignInputFrame();
+        for (let frame = 0; frame < 600; frame++) { // 양쪽 원격 전달·현재 타이머를 끝까지 진행한다.
+            for (const s of scenes) { // 각 앱의 같은 실제 Session만 진행하고 준비 표식을 대입하지 않는다.
+                s.app._gameClock.captureFrame(); await s.poll();
+                const session = s.app._campaignWorld.session();
+                await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer();
+                s.app._clientGump.lifetime().cleanup(); s.app._clientGump.idle();
+            }
+            if (scenes.every(s => s.app._clientLocal.loginEnd().value === 0)) break;
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        for (const s of scenes) { // phase14의 준비 상태만으로 완료를 가정하지 않는다.
+            assert.equal(s.app._clientLocal.loginEnd().value, 0, '실제 시작 타이머 완료');
+            assert.equal(s.app._clientLocal.begin().value, 0, '실제 Begin 소비');
+        }
         for (const s of scenes) { const saved = s.host.savedState.path(); assert.ok(fs.existsSync(saved), '실제 전체 저장'); assert.equal(fs.readFileSync(saved).length, 976); }
     } catch (error) { t.diagnostic('TCP Native two-app phases ' + JSON.stringify({ host: [...phases.host], peer: [...phases.peer] })); failure = error; }
     finally { const results = await Promise.allSettled(scenes.map(s => s.finish())); cleanupFailure = results.find(result => result.status === 'rejected')?.reason; }

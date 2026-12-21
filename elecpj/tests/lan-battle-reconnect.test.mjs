@@ -338,6 +338,27 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     return { host, peer, remote, scenes, generationScope };
 }
 
+// 정상 복구의 전제인 실제 Begin·사제 갱신·저장을 입력 큐와 현재 타이머로 완료한다.
+async function completeBattleForRecovery(host, scenes) {
+    for (const side of scenes) assert.equal(side.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 HUD 공개'), side.app), true); // Ready 이후 실제 완료 부모만 호출한다.
+    host.app._clientInputQueue.pushCommand(0x020000f5, 0, 0); host.app._runCampaignInputFrame();
+    for (let frame = 0; frame < 600; frame++) { // 각 실제 연결의 Begin 수신과 타이머 후반을 모두 기다린다.
+        for (const side of scenes) { // 양쪽 고유 앱의 현재 Session만 진행한다.
+            side.app._gameClock.captureFrame(); await side.poll();
+            const session = side.app._campaignWorld.session();
+            await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer();
+            side.app._clientGump.lifetime().cleanup(); side.app._clientGump.idle();
+        }
+        if (scenes.every(side => side.app._clientLocal.loginEnd().value === 0)) break;
+        await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    for (const side of scenes) { // 파일 존재와 실제 로그인 완료를 함께 확인하며 준비 flag는 쓰지 않는다.
+        assert.equal(side.app._clientLocal.loginEnd().value, 0, '실제 시작 타이머 완료');
+        assert.equal(side.app._clientLocal.begin().value, 0, '실제 Begin 소비');
+        assert.equal(fs.readFileSync(side.savedState.path()).length, 976, '정상 시작의 전체 저장');
+    }
+}
+
 // 실제 Begin을 진행하고 세 서버 SID와 양끝 FIFO가 안정되는 구간을 확인한다.
 async function prepareThreeInitial(host, scenes) {
     const survivors = scenes.slice(1); // 호스트와 각 원격 연결의 양끝을 따로 읽는다.
@@ -607,6 +628,7 @@ test('끊긴 서버는 같은 Client의 서버 인수 장치까지 요청한다'
     const { host, peer } = await twoBattle(t, true);
     let failure, cleanupFailure;
     try {
+        await completeBattleForRecovery(host, [host, peer]);
         const app = peer.app;
         assert.equal(app._clientLocal.state().phase[0], 14);
         await host.finish();
@@ -753,10 +775,11 @@ test(`원격 게시: 공통 큐의 다음 Poll이 ${fromBattle ? 'Ready 전투' 
 test('제품 일반 입력: StateReconnect는 저장 서버 첫 후보를 실제 큐로 게시하고 뗌은 연결을 닫지 않는다', { timeout: 120000 }, async t => {
     const { host, peer } = await twoBattle(t);
     try {
+        await completeBattleForRecovery(host, [host, peer]);
         const app = peer.app, state = app._clientLocal.state(), world = app._campaignWorld, connections = app._clientConnections.cleanup().transceivers.slice();
         const release = app.platform.extensions.invoke('input.command', () => assert.fail('실제 일반 입력 미연결'), app, { code: 0x820000ab, x: 0, y: 0 });
         release(); assert.deepEqual(app._clientConnections.cleanup().transceivers, connections); assert.equal(app._clientGuide.pending().pending(), false);
-        app._runDialogCommand({ name: 'StateReconnect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 대기 입력 미연결'), app);
+        app._runDialogCommand({ name: 'StateReconnect', argument: '0' }); app._runCampaignInputFrame();
         assert.equal(app._campaignWorld, world); assert.equal(app._clientGuide.pending().pendingCommand(), 'LoadLanBattleWorld');
         assert.equal(state.next[0], 7); assert.equal(state.next[33], 1); assert.ok(state.next[31] > 0);
         assert.equal(app._gameData.get('fort.mySubHandle'), 'GeneralOwner');
@@ -785,9 +808,10 @@ test('제품 시작 질문 Yes의 메뉴 입력은 저장 없음 거절을 실�
 test('제품 ForceServerDeath는 실제 저장 뒤 자기 후보를 인수하고 같은 World의 State15를 실행한다', { timeout: 120000 }, async t => {
     const { host, peer } = await twoBattle(t);
     try {
+        await completeBattleForRecovery(host, [host, peer]);
         const app = peer.app, world = app._campaignWorld;
         app._runDialogCommand({ name: 'ForceServerDeath', argument: '0' });
-        app.platform.extensions.invoke('input.frame', () => assert.fail('실제 대기 입력 미연결'), app);
+        app._runCampaignInputFrame();
         await app.platform.extensions.invoke('client.awaitCallbacks', () => undefined, app); // 실제 입력이 시작한 OS 인수를 기다린 뒤 같은 상태를 확인한다.
         assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().old[0], 15); assert.equal(app._clientLocal.state().phase[0], 16);
         assert.equal(world.session().core().processState.server, true); assert.equal(peer.network.existingLanRecovery().rejected(), false);
@@ -798,6 +822,7 @@ test('제품 ForceServerDeath는 실제 저장 뒤 자기 후보를 인수하고
 test('복구 실패 NotRestart의 실제 Return 단추는 Native 이탈 후처리와 다음 Fort 상태까지 진행한다', { timeout: 120000 }, async t => {
     const { host, peer } = await twoBattle(t);
     try {
+        await completeBattleForRecovery(host, [host, peer]);
         const app = peer.app, world = app._campaignWorld, records = app._clientPlayers.records(), data = new DataView(records.buffer, records.byteOffset, records.byteLength);
         // 이 시험 소유의 실제 Player 입력에서 참가 비트만 지워 기존 서버8과 후보 없음의 기록을 만든다.
         for (let owner = 1; owner < 9; owner++) data.setUint32(owner * 180 + 0x50, data.getUint32(owner * 180 + 0x50, true) & ~1, true);
@@ -806,13 +831,13 @@ test('복구 실패 NotRestart의 실제 Return 단추는 Native 이탈 후처�
         assert.equal(data.getUint32(localOwner * 180 + 0x7c, true), 0); assert.ok(templeCost > 0);
         app._clientSp.store().set(localOwner, 0); assert.equal(world.session().sp(localOwner), 0);
         world.session().saveServerFailure();
-        app._runDialogCommand({ name: 'ForceServerDeath', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 일반 입력'), app);
+        app._runDialogCommand({ name: 'ForceServerDeath', argument: '0' }); app._runCampaignInputFrame();
         const serial = app._clientLocal.noRestartSerial().value, root = app._clientGump, lookup = new RawUberRootLookup(root), token = lookup.reference(serial), node = root.node(token);
         assert.ok(serial > 0); assert.ok(token > 0); assert.equal(node.controls[0].command, 0x020000c5); assert.equal(node.controls[0].parameter, 1);
         const coreBefore = app._clientCoreData.read(app._clientGameplay.player, 0).slice(), early = app._clientLocal.captureEnd().value !== 0, offset = early ? 2 : 0, counter = new DataView(coreBefore.buffer, coreBefore.byteOffset, coreBefore.byteLength).getUint16(offset, true);
         assert.equal(world.session().sp(localOwner), 0); // 실제 저장/읽기 뒤에도 같은 이탈 불허 입력이 유지된다.
         root.handle(token, 0x0200002c, root.node(node.controls[0].child).serial, 0); // 실제 돌 단추가 Kill 뒤 같은 큐에 LeaveBattle,1을 게시한다.
-        app.platform.extensions.invoke('input.frame', () => assert.fail('실제 안내 입력'), app);
+        app._runCampaignInputFrame();
         assert.equal(lookup.reference(serial), 0); assert.equal(app._mainMenu.dialog, null); assert.equal(app._clientLocal.state().next[0], 6);
         const coreAfter = app._clientCoreData.read(app._clientGameplay.player, 0); assert.equal(new DataView(coreAfter.buffer, coreAfter.byteOffset, coreAfter.byteLength).getUint16(offset, true), early ? Math.min(counter + 1, 0x7fbc) : Math.max(0, Math.min(counter - 1, 0x7fbc)));
         if (early) assert.ok(app._campaignProduction.ui.warnings().report().includes(app._resources.translate('~E~wGame completed!')));
@@ -865,6 +890,7 @@ test('제품 프레임: 패킷 Pump는 타이머를 실행하지 않고 입력 �
 test('제품 프레임: 실제 서버 끊김은 장애 저장과 State15 인수를 한 번만 실행한다', { timeout: 120000 }, async t => {
     const { host, peer } = await twoBattle(t), app = peer.app, session = app._campaignWorld.session();
     try {
+        await completeBattleForRecovery(host, [host, peer]);
         app._gameClock.captureFrame(); const alive = app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('생존 감시 미연결'), app); assert.equal(alive.triggered, false);
         await host.finish(); app._clientConnectionActivity.autoRestart().value = 1;
         await untilLobby(() => { app._gameClock.captureFrame(); session.pumpLocalConnection(); return !app._clientConnections.cleanup().transceivers[9]; });
