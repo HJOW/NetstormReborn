@@ -130,7 +130,7 @@ TEST_CASE(SessionIslandChunkStorage_ActualLoadAndSnapshotUseSameCurrentRecords) 
 
 // 실제 GameWorld/Session/입력이 같은9DWORD를 읽고 실제 객체의+7c 선택 비트도 공통 adapter에서 지운다.
 TEST_CASE(GameWorldSelectionGlobals_ActualWorldInputAndCleanupShareCurrentOwner) {
-    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);CoreRefreshSessionDevices devices;auto gameplay=std::make_shared<ClientGameplayGlobals>();auto surface=MakeRawSurfaceStorage(assets.game,gameplay->Authority(),gameplay->GameAux());auto services=devices.Make(false);services.gameplayGlobals=gameplay;services.surfaceStorage=surface;
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);CoreRefreshSessionDevices devices;auto gameplay=std::make_shared<ClientGameplayGlobals>();auto surface=MakeRawSurfaceStorage(assets.game,gameplay->Authority(),gameplay->GameAux());auto services=devices.Make(false);auto templates=std::make_shared<CampaignTemplateStorage>();services.templateStorage=templates;services.gameplayGlobals=gameplay;services.surfaceStorage=surface; // 같은 표면을 재대여할 두 World의 Template/로딩 깊이 owner다.
     auto fort=FortTemplate::Parse(assets.files.Read("d/bc8fury76.fort"),assets.game.TypeTable());std::uint32_t cursorCalls{}; // 실제 장치 선택만 외부에서 관찰한다.
     {
         GameWorld world(assets.game,assets.files,std::move(fort),{},"bc8fury76",std::move(services),{640,480});CHECK(&world.SelectionGlobals()==&gameplay->selection);
@@ -144,7 +144,7 @@ TEST_CASE(GameWorldSelectionGlobals_ActualWorldInputAndCleanupShareCurrentOwner)
     }
     CHECK(!gameplay->Borrowed() && gameplay->selection.mouseType==0x89abcdefU && gameplay->selection.mouse.x==-33 && gameplay->selection.remembered[1]==19 && !gameplay->selection.multiple.empty()); // Runtime 반납 뒤에도 선택 전역의 현재 값은 남는다.
     ClearClientUserSelection(*gameplay,*surface);CHECK(gameplay->selection.mouseType==0x89abcdefU && gameplay->selection.multipleCount==0); // 같은mode0의 후속 빈 경로는 Session을 다시 요구하지 않는다.
-    CoreRefreshSessionDevices independentDevices;auto independent=independentDevices.Make(false);independent.surfaceStorage=surface; // Gameplay를 생략한 독립 호출자는 기존 Storage의 같은 Authority만 채택한다.
+    CoreRefreshSessionDevices independentDevices;auto independent=independentDevices.Make(false);independent.templateStorage=templates;independent.surfaceStorage=surface; // Gameplay를 생략한 독립 호출자는 기존 Storage의 같은 Authority만 채택한다.
     auto nextFort=FortTemplate::Parse(assets.files.Read("d/bc8fury76.fort"),assets.game.TypeTable());
     { GameWorld next(assets.game,assets.files,std::move(nextFort),{},"bc8fury76",std::move(independent),{640,480});CHECK(&next.SelectionGlobals()!=&gameplay->selection && next.Selected()==0 && &next.Session().Core().processState.Server()==&surface->Authority()->server); } // 새 선택 owner와 공유 권한 owner를 구별한다.
 }

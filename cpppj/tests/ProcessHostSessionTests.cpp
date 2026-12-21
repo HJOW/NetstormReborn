@@ -12,9 +12,10 @@
 namespace { // 보호 파일은 읽기만 하고 실제 장치의 선택되지 않은 UI를 성공으로 합성하지 않는다.
 using namespace netstorm::o;using namespace netstorm::client; // 실제 현재 Session과 원문 프로세스 타입을 사용한다.
 struct HostSessionDevices {
+    std::shared_ptr<CampaignTemplateStorage> templates{std::make_shared<CampaignTemplateStorage>()}; // 연속 Session이 같은 표면의 실제 직렬화 깊이 owner를 공유한다.
     SoundList names{OriginalEdition::Patch1078};std::array<std::uint8_t,4> you{'Y','o','u',0}; // 모든 Session보다 오래 사는 실제 소리표/번역 BYTE다.
     RawCampaignSessionServices Make(Client& client,const std::shared_ptr<RawSurfaceStorage>& storage) {
-        names.Initialize();RawCampaignSessionServices value;value.soundNames=&names;value.surfaceStorage=storage;value.processKernel=&client.GetKernel();value.gameplayGlobals=client.GameplayGlobals();value.subscriberGlobals=client.SubscriberGlobals();value.unixSeconds=[] { return 946684800; }; // 같은 Client 권한/Subscriber/물리/현재 Kernel을 공급한다.
+        names.Initialize();RawCampaignSessionServices value;value.templateStorage=templates;value.soundNames=&names;value.surfaceStorage=storage;value.processKernel=&client.GetKernel();value.gameplayGlobals=client.GameplayGlobals();value.subscriberGlobals=client.SubscriberGlobals();value.unixSeconds=[] { return 946684800; }; // 같은 Client 권한/Subscriber/물리/현재 Kernel을 공급한다.
         value.production.allocationBytes=[](auto bytes) { std::fill(bytes.begin(),bytes.end(),std::uint8_t{0x71}); };value.sound.wallSeconds=[] { return 100.25; };
         value.sound.play=[](SoundHandle sound,std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t) { return sound; };value.sound.playLoopAt=[](float,float,SoundHandle current,SoundHandle sound) { return current ? current : sound; };value.sound.playOnceAt=[](float,float,SoundHandle sound,std::uint32_t,std::uint32_t) { return sound; };value.sound.stop=[](SoundHandle) {};value.sound.isPlaying=[](SoundHandle) { return 0U; }; // 창 없는 명시 음향 장치 입력이다.
         value.install.translateYou=[this] { return std::span<const std::uint8_t>(you); };value.install.setConfig=[](auto,auto) {};value.install.refreshWindowTitle=[] {};value.install.resetCamera=[] {};value.ownership.refreshProduction=[] {};value.ownership.themeMode=[] { return 0U; };
