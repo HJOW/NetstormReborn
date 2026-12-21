@@ -1,0 +1,53 @@
+{
+  "sourceBefore": "7dcc12f5a",
+  "productSource": "36b8645be",
+  "productChanged": false,
+  "cppContract": 1541,
+  "results": {
+    "web26-r1": {
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "web22-r1": {
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "el26": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "el22": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "gates": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "fixtures": {
+    "cpppj/tests/fixtures/mission-login-x86.tsv": "d57f9122eb04350eb4eceb141b64ea9d3e4d63ac4b06066e7206902126e24790",
+    "cpppj/tests/fixtures/mission-client-packets-x86.tsv": "ebdf5f1d7df41cec6e5187447c969f1b3b4cfae8b475e217fcb2842687ae6361",
+    "cpppj/tests/fixtures/mission-server-packets-x86.tsv": "89016a9dfc75ecc019d97fb1fbf17481ee28a067d0b142c25d3df22ffa5952e3"
+  }
+}

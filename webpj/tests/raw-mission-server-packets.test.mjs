@@ -116,6 +116,15 @@ test('미션 서버 패킷: 선택된 경계의 누락과 등록', () => {
     assert.throws(() => entry.packetObserver(Uint8Array.of(1, 0x72, 4, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0), 1), /실제 하위 미연결/);
     // 수신 방향 observer 는 읽지 않는다.
     assert.doesNotThrow(() => entry.packetObserver(new Uint8Array(0), 0));
+    // CPP1541의 하위WORD4 입력은 길이14만 쓰며 선언 밖을 포함한 전체64BYTE를 보존한다.
+    const physical = new Uint8Array(64).fill(0xa5); physical.set([1, 0x72, 4, 0]); put(physical, 6, 4);
+    const before = physical.slice(), expected = physical.slice(); expected[2] = 14;
+    entry.notifyObserver(physical, 0); assert.deepEqual(physical, before);
+    entry.notifyObserver(physical, 1); assert.deepEqual(physical, expected);
+    // 센티넬 진단 장치 누락은 길이 쓰기 전 거부하며 전체 물리의 부분 효과도 없어야 한다.
+    put(physical, 6, 0xffffffff); const rejected = physical.slice();
+    assert.throws(() => entry.notifyObserver(physical, 1), /실제 하위 미연결/);
+    assert.deepEqual(physical, rejected);
 });
 
 // 중앙섬 생성 경로: Zone bit 0x100 이 없으면 로그만 남기고 반환, `$` 가 아니면 반환, `$` 이면 안내→로그→군도 기록→배치 선택→(특수 2 는 반환)→Zone 6바이트 중앙섬 생성→생성 표시→예측수 로그이다. (2026-11-11 WB04-E315)

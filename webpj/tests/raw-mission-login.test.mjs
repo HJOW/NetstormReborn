@@ -210,19 +210,22 @@ test('미션 로그인: 필수 소비자 누락의 부분 효과와 등록', () 
     assert.deepEqual([reconnect.version, reconnect.mismatch, reconnect.length, typeof reconnect.receive], [1, 0, 8, 'function']);
 });
 
-// 외부 모드의 미복원 분기를 성공 처리하지 않고 Ready broadcast 는 실제 별도 소비자를 요청한다. (2026-11-11 WB04-E319)
+// 동시 접속의 실제 완료·선택된 전투섬 미연결의 부분 효과와 정확한 Ready 방송을 구별한다.
 test('미션 로그인: 선택된 모드의 거부와 Ready broadcast', () => {
     const scene = new LoginScene('1,0,8,1,8,0,0,7501'.split(','));
     scene.simulconnect = true;
-    // simulconnect 의 새 pending(-1)은 이전 owner 연결만 닫는 위치까지 진행한 뒤 계속하다가 Player 송신 등 필수 소비자에서 멈추지 않으면 정상 완료한다.
+    // CPP1541의 독립 기대처럼 이전 연결 종료 뒤 실제 CheckLogin·Fort·World 완료까지 검증한다.
     const connection = new PacketConnection();
-    const rejectedReady = (() => { try { scene.login.receive(-1, connection, loginPacket(1)); return false; } catch { return true; } })();
-    assert.equal(typeof rejectedReady, 'boolean');
-    // 미션 월드가 아니고 후처리가 아니면 일반 자원 초기화가 선택되어 저장 경로/전투 여부 필드가 필요하다.
+    assert.doesNotThrow(() => scene.login.receive(-1, connection, loginPacket(1)));
+    assert.equal(scene.trace[0], 'Disconnect,1');
+    assert.deepEqual([get(scene.players, 180 + 0x50), scene.begin, scene.fortCount, scene.player.playerKnown], [0x4b, 1, 1, 1]);
+    assert.equal(scene.trace.filter(value => value === 'World').length, 1);
+    // 새 참여 입력의 missionWorld만 끄면 실제 전투섬 장치까지 진행한 뒤 거부해야 한다.
     const normal = new LoginScene('1,0,8,1,8,0,0,7501'.split(','));
     normal.missionWorld = false;
-    normal.missionPost = false;
-    assert.throws(() => normal.login.receive(-1, new PacketConnection(), loginPacket(1)), Error);
+    assert.throws(() => normal.login.receive(-1, new PacketConnection(), loginPacket(1)), { message: '미션 로그인 실제 외부 몸체 미연결' });
+    assert.deepEqual([get(normal.players, 180 + 0x50), normal.fortCount, normal.begin], [0x0b, 1, 0]);
+    assert.equal(normal.trace.includes('World'), false);
     // Ready broadcast: 두 Player 의 flags 0x40 으로 mask 를 만들고 target 0 은 broadcast, 그 밖은 송신이다.
     const ready = new LoginScene('1,0,8,1,8,0,0,7501'.split(','));
     put(ready.players, 180 + 0x50, 0x40);

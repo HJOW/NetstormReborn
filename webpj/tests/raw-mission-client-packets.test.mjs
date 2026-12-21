@@ -188,6 +188,29 @@ test('미션 클라이언트 패킷: 필수 효과 누락과 8종 등록', () =>
     assert.throws(() => scene.packets.receiveFixed(0x12345678, 9, packet), TypeError);
 });
 
+// CPP1541의 독립 길이22/62/9/44와 등록된 실제 관찰기의 전체64BYTE 효과를 대조한다.
+test('미션 클라이언트 패킷: 등록 observer는 방향과 선언 WORD 밖64BYTE를 보존한다', () => {
+    // 수신/송신 경계 이외의 장치가 선택되면 빈 성공 대신 실패한다.
+    const unused = () => assert.fail('observer 전용 검사에서 전송/시각 장치 선택');
+    const dispatch = new RawPacketDispatch({ now: unused, record: unused, terminate: unused, close: unused, release: unused });
+    const scene = new ClientPacketScene('103,1,1,1,1,1,0,0,9'.split(','), hexBytes('0167080000010077'));
+    registerMissionClientPackets(dispatch, scene.packets);
+    // 입력 작성기는 실제 필드만 지정한다. 기대 선언 길이는 CPP1541의 고정 값이며 제품 수식을 복제하지 않는다.
+    const cases = [[0x2a, 22, packet => put(packet, 12, 5)], [0x2b, 62, packet => { packet[51] = 3; }], [0x67, 9, packet => { packet[5] = 2; packet[6] = 0; }], [0x81, 44, packet => put(packet, 4, 9)]];
+    for (const [type, length, prepare] of cases) { // 같은 실제 등록으로 수신 무변경과 송신 길이 쓰기를 각각 검증한다.
+        const packet = new Uint8Array(64).fill(0xa5), entry = dispatch.registration(type);
+        packet.set([1, type, 4, 0]); prepare(packet);
+        const before = packet.slice(), expected = packet.slice(); expected[2] = length; expected[3] = 0;
+        entry.notifyObserver(packet, 0); assert.deepEqual(packet, before, `수신 ${type}`);
+        entry.notifyObserver(packet, 1); assert.deepEqual(packet, expected, `송신 ${type}`);
+    }
+    for (const type of [0x29, 0x28, 0x84, 0x6e]) { // 고정 방향 관찰기는 짧은 입력과 전체 물리를 모두 읽거나 쓰지 않는다.
+        const entry = dispatch.registration(type), packet = new Uint8Array(64).fill(0x9b), before = packet.slice();
+        entry.notifyObserver(new Uint8Array(0), 0); entry.notifyObserver(new Uint8Array(0), 1);
+        entry.notifyObserver(packet, 0); entry.notifyObserver(packet, 1); assert.deepEqual(packet, before);
+    }
+});
+
 // 구성: 물리 크기와 hidden 이 옵션 87바이트의 +0x3e 인 같은 메모리여야 한다. (2026-11-11 WB04-E314)
 test('미션 클라이언트 패킷: 구성의 물리 크기 검사', () => {
     const scene = new ClientPacketScene('1,0,0,0,0,1,0,0,9'.split(','), Uint8Array.of(1, 0x28, 4, 0));
