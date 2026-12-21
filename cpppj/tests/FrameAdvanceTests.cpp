@@ -113,7 +113,9 @@ TEST_CASE(FrameAdvance_ComposesRealDisplayAndSpace) {
         std::vector<RiftTypeFrames> codes(types.size(),RiftTypeFrames({}));codes[type]=Codes("AAAA");
         std::vector<SquidDisplayShape> shapes(types.size());shapes[type]={4,true,{{11,17,12,16,1,1},{26,10,5,2,2,1.5f},{8,4,2,1,5,5},{6,3,1,0,6,6}}};
         Sink sink(pool);SquidDisplay display(edition,types,shapes,sink,{0,0,65536,{0,0,640,480}});
+        std::vector<std::pair<Sid,std::uint32_t>> transmissions; // 표시/프레임의 실제 재Pop 송신 요청을 보존하는 장치 경계다.
         SquidHash hash;std::vector<std::uint8_t> spots(65536);SquidUnpop unpop(pool,hash,spots,&display);SquidPop pop(pool,hash,spots,&display);
+        pop.BindTransmission([&](Sid sid,std::uint32_t flags) { CHECK(patch && sid.value>=15000 && (flags&8U) && !(flags&0x50U) && !(pool.Slot(sid)[11]&4U));transmissions.emplace_back(sid,flags); });
         SquidFactory factory(pool,types,false,&unpop);sink.object=factory.Create(type);
         CHECK(pop.Pop(sink.object,types[type],1,1,20,20)==RawPopResult::Registered);
         SquidFrame setter(pool,types,MakeSquidFrameHooks(pool,types,display,unpop,pop));RawFrameAdvance advance(pool,codes,setter);
@@ -127,6 +129,7 @@ TEST_CASE(FrameAdvance_ComposesRealDisplayAndSpace) {
         CHECK(hash.Bucket(3,20,20)==sink.object.value);
         sink.Clear();CHECK(!advance.Advance(sink.object,1));CHECK(sink.frames==(std::vector<std::uint32_t>{0,1}));
         CHECK(hash.Bucket(3,20,20)==0 && hash.Bucket(1,20,20)==sink.object.value && (pool.Slot(sink.object)[11]&4)==0);
+        if (patch) CHECK(!transmissions.empty() && transmissions.front().first==sink.object);else CHECK(transmissions.empty()); // 원래 프레임/공간 단언에 PATCH 송신과 CD 미송신 대조만 추가한다.
     }
 }
 

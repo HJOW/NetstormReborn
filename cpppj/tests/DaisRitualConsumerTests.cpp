@@ -42,7 +42,9 @@ TEST_CASE(rawDaisRitual_real_first_pop_capture_notice_altar24_full_post_and_rele
     // 각 판본은 새 월드의 실제 할당/생성자/공통 장부를 독립 사용한다.
     for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
         const bool patch=edition==OriginalEdition::Patch1078;SidPool pool(edition,24000,true);SquidHash hash;std::vector<std::uint8_t> spots(65536);std::vector<RiftTypeRecord> types=netstorm::test::MakeFormTypeInputs(patch ? 188 : 171);std::vector<RiftTypeFrames> frames(types.size(),RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(types.size());RitualAssets(edition,types,frames,shapes);
+        std::vector<std::pair<Sid,std::uint32_t>> transmissions; // 실제 첫 Pop/의식 재Pop이 선택한 송신 SID와 플래그를 보존한다.
         SquidPostPopState book;book.localOwner=1;SquidPostPop post(pool,types,book);SquidPop pop(pool,hash,spots,nullptr,&post);SquidUnpop unpop(pool,hash,spots);RawSquidDestroy destroy(pool,unpop,types);SquidFactory factory(pool,types);SquidOwnerMode ownerMode;SquidOwner owner(pool,types,book,ownerMode);Kernel kernel(32);SquidProcessState clock;clock.now=91;
+        pop.BindTransmission([&](Sid sid,std::uint32_t flags) { CHECK(patch && sid.value>=15000 && sid.value<pool.Capacity() && (flags&8U) && !(flags&0x50U) && !(pool.Slot(sid)[11]&4U));transmissions.emplace_back(sid,flags); }); // 원문의 송신 경계만 관측하고 상태 전이를 만들지 않는다.
         RawDaisLifecycle* lifecyclePointer=nullptr;RawAltarSacrifice* altarPointer=nullptr;SquidFormDispatch* dispatchPointer=nullptr;std::uint32_t deviceUpdates=0,positionSounds=0,ownerUpdates=0,typeChoices=0,postCalls=0,finishCalls=0;std::vector<std::uint32_t> cues;Sid createdAltar{};
         // 가상 삭제 재진입은 현재 같은 최상위 분배기로 돌아간다.
         const auto destroyAny=[&](Sid sid,std::uint32_t flags) { CHECK(dispatchPointer);CHECK(dispatchPointer->Destroy(sid,flags)); };
@@ -90,5 +92,6 @@ TEST_CASE(rawDaisRitual_real_first_pop_capture_notice_altar24_full_post_and_rele
         CHECK((pool.Slot(daisSid)[11]&1) && (pool.Slot(createdAltar)[11]&1) && (pool.Slot(captured)[11]&1));CHECK(kernel.Size()==0 && book.depth==0 && destroy.PreDepth()==0 && destroy.PostDepth()==0 && postCalls==2);CHECK(lifecycleState.players[1].first==Sid{} && lifecycleState.players[1].firstMirror==Sid{});CHECK(book.globalCounts[165]==0 && book.globalCounts[164]==0 && book.totalCost==0);CHECK(cues==std::vector<std::uint32_t>({99,98}) && typeChoices==1 && ownerUpdates==16 && positionSounds>0 && deviceUpdates>0);CHECK(finishCalls>=2);
         // 반납 후 같은 좌표의 일반 해시에는 두 의식 자산이 남아 있지 않는다.
         RawSquidFinder finder(pool,hash,types);CHECK(finder.Begin({40,41,40,41},1)==Sid{});
+        if (patch) CHECK(std::none_of(transmissions.begin(),transmissions.end(),[&](const auto& request) { return request.first==daisSid; }) && std::any_of(transmissions.begin(),transmissions.end(),[&](const auto& request) { return request.first==createdAltar; }));else CHECK(transmissions.empty()); // 클라이언트 SID5 다이스의 송신 생략·서버 제단의 송신·CD 미송신을 대조한다.
     }
 }

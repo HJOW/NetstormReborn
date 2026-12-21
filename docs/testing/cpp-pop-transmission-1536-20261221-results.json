@@ -1,0 +1,701 @@
+{
+  "unit": 1536,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "classification": "검사 장치의 PATCH Pop 실제 송신 경계 미연결. 제품 몸체와 기존 결과 단언을 유지하고 송신 SID/플래그/void 해제 순서를 관측.",
+  "before": [
+    {
+      "name": "rawRunePostPop_real_pop_construction_complete_and_304",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "DamageablePostDestroy_ActualHostInitialCountAndFirstKernelCall",
+      "exit": 1,
+      "checks": [
+        "Factory의 선택된 원문 진단 장치 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "rawDaisRitual_real_first_pop_capture_notice_altar24_full_post_and_release",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "PlayerWorld_SameSurfaceCoreRecordsAndInitialRegular",
+      "exit": 1,
+      "checks": [
+        "현재 Regular 종속의 Kernel PID/실제 클래스 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "PacketDispatch_ValidatesNativeLengthsAndUnsupportedPaths",
+      "exit": 1,
+      "checks": [
+        "Throws([&] { dispatch.Dispatch(connection,packet); })"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "ConstructionData_RejectsTruncatedBuffersBeforeMutation",
+      "exit": 1,
+      "checks": [
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before"
+      ],
+      "totals": [
+        "1 test(s), 17 failed check(s)"
+      ]
+    },
+    {
+      "name": "ConstructionData_ActualHostRejectsWrongAndStaleForms",
+      "exit": 1,
+      "checks": [
+        "Throws([&] { receiver.Receive(packet); }) && Fields(process->Fields())==before"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "ConstructionData_OwnedReceiveRejectsForeignPoolsAndInvalidParents",
+      "exit": 1,
+      "checks": [
+        "Throws([&] { receiver.Receive(packet); })",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && Hex(scene.pool.Slot(form))==before"
+      ],
+      "totals": [
+        "1 test(s), 5 failed check(s)"
+      ]
+    },
+    {
+      "name": "FrameAdvance_ComposesRealDisplayAndSpace",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_LoadsFullHealthAndRunsActualRegular",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_ShieldFallAndDestructionShareWorld",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_RejectsWrongBindingAndUnknownPriestEvent",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_SpawnUsesOriginalOwnerWordAndActualFactory",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_ReplaysActualMovementSelection",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_HealingCrossesHalfHealthAndZeroDamageEffectReturns",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_SharedAuthorityAliasesAllLeavesAndRejectsForeignOwner",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_PlayerRecoveryRejectsForeignRecords",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_PlayerRecoveryRunsActualRegenAndShieldCleanup",
+      "exit": 1,
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CdUnpopCurrent_ActualWorldCurrentDiagnosticAndContainedDetach",
+      "exit": 1,
+      "checks": [
+        "postPop/raw 그래프 타입이 다릅니다"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    }
+  ],
+  "afterFirst": [
+    {
+      "name": "rawRunePostPop_real_pop_construction_complete_and_304",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "DamageablePostDestroy_ActualHostInitialCountAndFirstKernelCall",
+      "exit": 1,
+      "checks": [
+        "Factory의 선택된 원문 진단 장치 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "rawDaisRitual_real_first_pop_capture_notice_altar24_full_post_and_release",
+      "exit": 1,
+      "checks": [
+        "std::any_of(transmissions.begin(),transmissions.end(),[&](const auto& request) { return request.first==daisSid; }) && std::any_of(transmissions.begin(),transmissions.end(),[&](const auto& request) { return request.first==createdAltar; })"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "PlayerWorld_SameSurfaceCoreRecordsAndInitialRegular",
+      "exit": 1,
+      "checks": [
+        "현재 Regular 종속의 Kernel PID/실제 클래스 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "PacketDispatch_ValidatesNativeLengthsAndUnsupportedPaths",
+      "exit": 1,
+      "checks": [
+        "Throws([&] { dispatch.Dispatch(connection,packet); })"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "ConstructionData_RejectsTruncatedBuffersBeforeMutation",
+      "exit": 1,
+      "checks": [
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before"
+      ],
+      "totals": [
+        "1 test(s), 17 failed check(s)"
+      ]
+    },
+    {
+      "name": "ConstructionData_ActualHostRejectsWrongAndStaleForms",
+      "exit": 1,
+      "checks": [
+        "Throws([&] { receiver.Receive(packet); }) && Fields(process->Fields())==before"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "ConstructionData_OwnedReceiveRejectsForeignPoolsAndInvalidParents",
+      "exit": 1,
+      "checks": [
+        "Throws([&] { receiver.Receive(packet); })",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && Hex(scene.pool.Slot(form))==before"
+      ],
+      "totals": [
+        "1 test(s), 5 failed check(s)"
+      ]
+    },
+    {
+      "name": "FrameAdvance_ComposesRealDisplayAndSpace",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_LoadsFullHealthAndRunsActualRegular",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_ShieldFallAndDestructionShareWorld",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_RejectsWrongBindingAndUnknownPriestEvent",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_SpawnUsesOriginalOwnerWordAndActualFactory",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_ReplaysActualMovementSelection",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_HealingCrossesHalfHealthAndZeroDamageEffectReturns",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_SharedAuthorityAliasesAllLeavesAndRejectsForeignOwner",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_PlayerRecoveryRejectsForeignRecords",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_PlayerRecoveryRunsActualRegenAndShieldCleanup",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CdUnpopCurrent_ActualWorldCurrentDiagnosticAndContainedDetach",
+      "exit": 1,
+      "checks": [
+        "postPop/raw 그래프 타입이 다릅니다"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    }
+  ],
+  "after": [
+    {
+      "name": "rawRunePostPop_real_pop_construction_complete_and_304",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "DamageablePostDestroy_ActualHostInitialCountAndFirstKernelCall",
+      "exit": 1,
+      "checks": [
+        "Factory의 선택된 원문 진단 장치 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "rawDaisRitual_real_first_pop_capture_notice_altar24_full_post_and_release",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "PlayerWorld_SameSurfaceCoreRecordsAndInitialRegular",
+      "exit": 1,
+      "checks": [
+        "현재 Regular 종속의 Kernel PID/실제 클래스 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "PacketDispatch_ValidatesNativeLengthsAndUnsupportedPaths",
+      "exit": 1,
+      "checks": [
+        "Throws([&] { dispatch.Dispatch(connection,packet); })"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "ConstructionData_RejectsTruncatedBuffersBeforeMutation",
+      "exit": 1,
+      "checks": [
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before"
+      ],
+      "totals": [
+        "1 test(s), 17 failed check(s)"
+      ]
+    },
+    {
+      "name": "ConstructionData_ActualHostRejectsWrongAndStaleForms",
+      "exit": 1,
+      "checks": [
+        "Throws([&] { receiver.Receive(packet); }) && Fields(process->Fields())==before"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "ConstructionData_OwnedReceiveRejectsForeignPoolsAndInvalidParents",
+      "exit": 1,
+      "checks": [
+        "Throws([&] { receiver.Receive(packet); })",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && Hex(scene.pool.Slot(form))==before"
+      ],
+      "totals": [
+        "1 test(s), 5 failed check(s)"
+      ]
+    },
+    {
+      "name": "FrameAdvance_ComposesRealDisplayAndSpace",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_LoadsFullHealthAndRunsActualRegular",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_ShieldFallAndDestructionShareWorld",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_RejectsWrongBindingAndUnknownPriestEvent",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_SpawnUsesOriginalOwnerWordAndActualFactory",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_ReplaysActualMovementSelection",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_HealingCrossesHalfHealthAndZeroDamageEffectReturns",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_SharedAuthorityAliasesAllLeavesAndRejectsForeignOwner",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_PlayerRecoveryRejectsForeignRecords",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawPriestWorldBindings_PlayerRecoveryRunsActualRegenAndShieldCleanup",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CdUnpopCurrent_ActualWorldCurrentDiagnosticAndContainedDetach",
+      "exit": 1,
+      "checks": [
+        "postPop/raw 그래프 타입이 다릅니다"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    }
+  ],
+  "resolvedCases": [
+    "rawDaisRitual_real_first_pop_capture_notice_altar24_full_post_and_release",
+    "FrameAdvance_ComposesRealDisplayAndSpace",
+    "RawPriestWorldBindings_LoadsFullHealthAndRunsActualRegular",
+    "RawPriestWorldBindings_ShieldFallAndDestructionShareWorld",
+    "RawPriestWorldBindings_RejectsWrongBindingAndUnknownPriestEvent",
+    "RawPriestWorldBindings_SpawnUsesOriginalOwnerWordAndActualFactory",
+    "RawPriestWorldBindings_ReplaysActualMovementSelection",
+    "RawPriestWorldBindings_HealingCrossesHalfHealthAndZeroDamageEffectReturns",
+    "RawPriestWorldBindings_SharedAuthorityAliasesAllLeavesAndRejectsForeignOwner",
+    "RawPriestWorldBindings_PlayerRecoveryRejectsForeignRecords",
+    "RawPriestWorldBindings_PlayerRecoveryRunsActualRegenAndShieldCleanup"
+  ],
+  "remainingCases": [
+    "DamageablePostDestroy_ActualHostInitialCountAndFirstKernelCall",
+    "PlayerWorld_SameSurfaceCoreRecordsAndInitialRegular",
+    "PacketDispatch_ValidatesNativeLengthsAndUnsupportedPaths",
+    "ConstructionData_RejectsTruncatedBuffersBeforeMutation",
+    "ConstructionData_ActualHostRejectsWrongAndStaleForms",
+    "ConstructionData_OwnedReceiveRejectsForeignPoolsAndInvalidParents",
+    "CdUnpopCurrent_ActualWorldCurrentDiagnosticAndContainedDetach"
+  ],
+  "focusedTarget": {
+    "exit": 1,
+    "seconds": 109.777,
+    "registered": 1182,
+    "failedCases": [
+      "PlayerWorld_SameSurfaceCoreRecordsAndInitialRegular",
+      "DamageablePostDestroy_ActualHostInitialCountAndFirstKernelCall",
+      "CdUnpopCurrent_ActualWorldCurrentDiagnosticAndContainedDetach",
+      "ConstructionData_RejectsTruncatedBuffersBeforeMutation",
+      "ConstructionData_ActualHostRejectsWrongAndStaleForms",
+      "ConstructionData_OwnedReceiveRejectsForeignPoolsAndInvalidParents",
+      "PacketDispatch_ValidatesNativeLengthsAndUnsupportedPaths"
+    ],
+    "failedChecks": [
+      "현재 Regular 종속의 Kernel PID/실제 클래스 미연결",
+      "Factory의 선택된 원문 진단 장치 미연결",
+      "postPop/raw 그래프 타입이 다릅니다",
+      "Fields(fields)==before",
+      "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+      "Fields(fields)==before",
+      "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+      "Fields(fields)==before",
+      "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+      "Fields(fields)==before",
+      "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+      "Fields(fields)==before",
+      "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+      "Fields(fields)==before",
+      "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+      "Fields(fields)==before",
+      "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+      "Fields(fields)==before",
+      "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+      "Fields(fields)==before",
+      "Throws([&] { receiver.Receive(packet); }) && Fields(process->Fields())==before",
+      "Throws([&] { receiver.Receive(packet); })",
+      "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+      "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+      "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+      "scene.kernel.Size()==0 && Hex(scene.pool.Slot(form))==before",
+      "Throws([&] { dispatch.Dispatch(connection,packet); })"
+    ],
+    "totals": [
+      "1182 test(s), 27 failed check(s)"
+    ],
+    "executableSha256": "f332959cf8c863c93fe41fa1e71ef90f1ae678121ead4ab06c1a3d34a125eb16"
+  },
+  "buildExit": 0,
+  "sourceHashes": {
+    "cpppj/tests/DaisRitualConsumerTests.cpp": "faf07c7fb696534e3336acd65b18841ce5244134d648d7a07ef554304f27aebb",
+    "cpppj/tests/FrameAdvanceTests.cpp": "c0a113f3d22bdfaf973bc6b51d1557c755a9dc6caba26356426e71ec7b2e7b9c",
+    "cpppj/tests/RawPriestWorldBindingsTests.cpp": "38276f24ef0f212187d8ac84f8a92428e3f741466c997f25545593b0685176f9"
+  },
+  "preservedAssertions": [
+    "사제 HP/보호막/낙하/회복/이동/소유자/실제 Kernel 수명과 외부 owner 거부",
+    "실제 표시 프레임/공간 해시1→3→1 및 void 해제",
+    "실제 다이스/제단/포획물의 전체 의식/파생 삭제/Kernel·장부 정리"
+  ],
+  "addedObservations": [
+    "PATCH 서버 SID>=15000·flags8·flags50 없음·송신 당시 void4 해제",
+    "같은 Pop의 실제 SID가 postPop 전 먼저 관측됨",
+    "다이스 SID5는 원문에서 송신 생략하고 서버 제단은 송신",
+    "CD 독립 Pop 경로는 PATCH 송신 없음"
+  ],
+  "intermediateCorrection": "첫 실행에서 기존 다이스 단언은 모두 통과했으나 새 단언이 클라이언트 SID5 송신까지 요구했다. RunSquidActivate의5..14999 송신 생략 규칙과 기존 daisSid==5를 대조해 미송신을 확인하도록 교정. 중간 실패 로그 보존.",
+  "scope": "창 없는 기존 부품 검사. 실제 게임 GUI/TCP/시나리오 플레이 검증 추가 없음. AI 비용/생산 보류 유지.",
+  "productHashes": {
+    "Netstorm.exe": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48",
+    "R.exe": "e8108a877cf4dd9199fbe0823bf15eb82d2683921b06d14512c37c9096ed4263"
+  },
+  "productChanged": false,
+  "formatsChanged": false,
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "previousEvidenceUnchanged": true,
+  "fullRegression": "CP-REG-3 최초19사례 중 룬1515와 이번11사례, 총12마감·7남음. 현재 Pop 전체 실패7/27체크. 1514 기본 CTest 전체77실패/237체크는 재집계하지 않음.",
+  "next": "1537 CP-REG-3 건설 데이터3사례의 원문 계약 판정 후 기타4·CP-REG-7·공통 번역·최종 ZIP. 기존 보류/사용자 확인 유지.",
+  "evidence": {
+    "localPath": "extracted/evidence/cpppj/cpp-pop-transmission-1536-20261221-evidence.zip",
+    "files": 74,
+    "bytes": 98672,
+    "sha256": "7aaae7624e22645ca23d4e16af9ea15a8df8bd89e24a0bfa5cd897280a3c4992",
+    "committed": false
+  }
+}

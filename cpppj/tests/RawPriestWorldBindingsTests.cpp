@@ -79,6 +79,7 @@ struct PriestWorld {
     // healthRequests: 체력 요청. 입력 구성 또는 실행 결과 대조에 사용한다.
     // fallbackEvents: 대체처리 이벤트. 입력 구성 또는 실행 결과 대조에 사용한다.
     std::size_t ownerNotices{},claims{},soundLoads{},soundAttachments{},notices{},falls{},audits{},damageRequests{},healthRequests{},fallbackEvents{};
+    std::vector<std::pair<Sid,std::uint32_t>> transmissions; // 실제 PATCH Pop이 선택한 송신 SID/플래그를 장치 경계에서 보존한다.
     // reward: HP·SP·지갑 보상을 실제 장부에 적용하는 처리기. 입력 구성 또는 실행 결과 대조에 사용한다.
     std::unique_ptr<SquidReward> reward;
     // display: 객체·프레임에서 실제 화면 출력 요청을 만드는 처리기. 입력 구성 또는 실행 결과 대조에 사용한다.
@@ -140,6 +141,7 @@ struct PriestWorld {
         display=std::make_unique<SquidDisplay>(chosen,types,shapes,sink,SquidDisplayView{0,0,65536,{0,0,640,480}});
         postPop=std::make_unique<SquidPostPop>(pool,types,book);
         unpop=std::make_unique<SquidUnpop>(pool,hash,spots,display.get());pop=std::make_unique<SquidPop>(pool,hash,spots,display.get(),postPop.get());
+        pop->BindTransmission([this](Sid sid,std::uint32_t flags) { CHECK(patch && sid.value>=15000 && sid.value<pool.Capacity() && (flags&8U) && !(flags&0x50U) && !(pool.Slot(sid)[11]&4U));transmissions.emplace_back(sid,flags); }); // 실제 Activate의 전송 단계만 관측하며 게임 상태는 쓰지 않는다.
         factory=std::make_unique<SquidFactory>(pool,types,false,unpop.get());owner=std::make_unique<SquidOwner>(pool,types,book,ownerMode);
         frame=std::make_unique<SquidFrame>(pool,types,MakeSquidFrameHooks(pool,types,*display,*unpop,*pop));
         // 두 위치의 받침도 실제 Pop이 hash0/spot을 함께 쓴다. 별도 표면 지도 사본을 만들지 않는다.
@@ -206,7 +208,10 @@ struct PriestWorld {
     void Pop(Sid sid,float x,float y,std::uint32_t flags=0) {
         const auto raw=pool.Slot(sid);const auto current=static_cast<int>(Get(raw,patch ? 36 : 34,patch ? 4 : 1));
         const auto size=display->FrameSize(edition,raw,current);
+        const auto before=transmissions.size(); // 같은 Pop의 송신이 원문 순서의 실제 슬롯을 사용하는지 대조한다.
         CHECK(pop->Pop(sid,types[raw[10]],size[0],size[1],x,y,flags)==RawPopResult::Registered);
+        if (patch && sid.value>=15000 && !(flags&0x50U)) CHECK(transmissions.size()>before && transmissions[before].first==sid);
+        if (!patch) CHECK(transmissions.size()==before); // CD 독립 Pop은 PATCH 전송 경계를 호출하지 않는다.
     }
     // 실제 factory/가상 소유자/Pop으로 사제를 생성한다. HP/좌표는 생성 body와 Pop만 쓴다.
     Sid Add(float x=30,float y=31) {
