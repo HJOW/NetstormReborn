@@ -1,0 +1,1191 @@
+{
+  "unit": 1529,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decision": "BYTE HP 압축 수신의 최대HP 상위BYTE 잔존 수정. 훨리베이스 건설은 양쪽 정상; 실제 교전 원증상은 사용자 확인 유지.",
+  "buildExit": 0,
+  "before": {
+    "passed": true,
+    "exeSha256": "7347a480b57088b8028daee0058cd773cd9a267fa6b97302bae9795442e201cf",
+    "construction": {
+      "temple": [
+        600,
+        420
+      ],
+      "workshop": [
+        450,
+        420
+      ],
+      "generator": [
+        580,
+        360
+      ],
+      "site": [
+        640,
+        540
+      ],
+      "samples": [
+        {
+          "seconds": 75771.8027727,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "seconds": 75772.0528862,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75772.3063317,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75772.5472029,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75772.7873915,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75773.0484608,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 57
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 0
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75773.2898104,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 141
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 82
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75773.5424873,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75774.7590761,
+          "settled": 0,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75775.3894054,
+          "settled": 1,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75776.0253563,
+          "settled": 2,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75776.6717744,
+          "settled": 3,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75777.316283,
+          "settled": 4,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75777.9473394,
+          "settled": 5,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75778.579027,
+          "settled": 6,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75779.2101731,
+          "settled": 7,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75779.8411632,
+          "settled": 8,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75780.4709027,
+          "settled": 9,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75781.127147,
+          "settled": 10,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 75781.7586813,
+          "settled": 11,
+          "objects": [
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15263,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 136.0,
+                "y": 221.0,
+                "hp": 200
+              }
+            ]
+          ]
+        }
+      ],
+      "intermediate": [
+        [
+          57,
+          141
+        ],
+        [
+          82
+        ]
+      ],
+      "final": [
+        [
+          {
+            "sid": 15263,
+            "asset": "sunAviary",
+            "owner": 1,
+            "x": 136.0,
+            "y": 221.0,
+            "hp": 200
+          }
+        ],
+        [
+          {
+            "sid": 15263,
+            "asset": "sunAviary",
+            "owner": 1,
+            "x": 136.0,
+            "y": 221.0,
+            "hp": 200
+          }
+        ]
+      ],
+      "passed": true
+    },
+    "exits": {
+      "host": 0,
+      "bot": 0
+    },
+    "protectedUnchanged": true
+  },
+  "after": {
+    "passed": true,
+    "exeSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48",
+    "construction": {
+      "temple": [
+        600,
+        420
+      ],
+      "workshop": [
+        480,
+        380
+      ],
+      "generator": [
+        500,
+        450
+      ],
+      "site": [
+        580,
+        360
+      ],
+      "samples": [
+        {
+          "seconds": 76052.2465581,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 0
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "seconds": 76052.465883,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 0
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 0
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76052.6852188,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 41
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 0
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76052.9040315,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 114
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 51
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76053.124132,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 187
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 124
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76053.3464881,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76054.4770362,
+          "settled": 0,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76055.0884479,
+          "settled": 1,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76055.715267,
+          "settled": 2,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76056.349085,
+          "settled": 3,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76056.9627164,
+          "settled": 4,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76057.5718593,
+          "settled": 5,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76058.1981546,
+          "settled": 6,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76058.8238679,
+          "settled": 7,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76059.448454,
+          "settled": 8,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76060.0608208,
+          "settled": 9,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76060.6728519,
+          "settled": 10,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        },
+        {
+          "seconds": 76061.2983842,
+          "settled": 11,
+          "objects": [
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ],
+            [
+              {
+                "sid": 15254,
+                "asset": "sunAviary",
+                "owner": 1,
+                "x": 130.0,
+                "y": 206.0,
+                "hp": 200
+              }
+            ]
+          ]
+        }
+      ],
+      "intermediate": [
+        [
+          41,
+          114,
+          187
+        ],
+        [
+          51,
+          124
+        ]
+      ],
+      "final": [
+        [
+          {
+            "sid": 15254,
+            "asset": "sunAviary",
+            "owner": 1,
+            "x": 130.0,
+            "y": 206.0,
+            "hp": 200
+          }
+        ],
+        [
+          {
+            "sid": 15254,
+            "asset": "sunAviary",
+            "owner": 1,
+            "x": 130.0,
+            "y": 206.0,
+            "hp": 200
+          }
+        ]
+      ],
+      "passed": true
+    },
+    "exits": {
+      "host": 0,
+      "bot": 0
+    },
+    "protectedUnchanged": true
+  },
+  "reproduced": {
+    "maximum": 5000,
+    "inputs": [
+      0,
+      255
+    ],
+    "beforeDecoded": [
+      4864,
+      5119
+    ],
+    "afterDecoded": [
+      0,
+      255
+    ],
+    "format": "7ah mask bit9, 1BYTE 무부호 HP"
+  },
+  "originalReferences": [
+    "00432a10: 수신 필드4 뒤 최대HP WORD 기본값, 필드9에서1BYTE만 복사",
+    "00432960: 지정 바이트만 복사해 기본 최대HP 상위BYTE가 남음",
+    "00433c30: 받은HP signed WORD를 실제 슬롯 DWORD로 적용",
+    "CD004891f0 대응 helper는 실행 복원 보류"
+  ],
+  "intentionalOriginalDifference": "11.01/10차 알려진 HP 표시 결함 수정으로 BYTE HP의 상위BYTE를0으로 확장. 기존 원문/fixture는 불변.",
+  "focusedTests": {
+    "all": {
+      "cases": 16,
+      "passed": 13,
+      "failedCases": 3,
+      "failedChecks": 23,
+      "exit": 1,
+      "failuresSameAs1514": true,
+      "failedCaseNames": [
+        "ConstructionData_RejectsTruncatedBuffersBeforeMutation",
+        "ConstructionData_ActualHostRejectsWrongAndStaleForms",
+        "ConstructionData_OwnedReceiveRejectsForeignPoolsAndInvalidParents"
+      ],
+      "messages": [
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Fields(fields)==before && Hex(packet)==std::string(60,'c')",
+        "Fields(fields)==before",
+        "Throws([&] { receiver.Receive(packet); }) && Fields(process->Fields())==before",
+        "Throws([&] { receiver.Receive(packet); })",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && scene.clock.typeRotation==0 && scene.pool.FreeCount()==free && Hex(scene.pool.Slot(form))==before",
+        "scene.kernel.Size()==0 && Hex(scene.pool.Slot(form))==before"
+      ]
+    },
+    "newHp": {
+      "cases": 2,
+      "roundTrips": 30,
+      "failedChecks": 0,
+      "exit": 0
+    },
+    "display": {
+      "cases": 5,
+      "nativeFixtureRows": 504,
+      "failedChecks": 0,
+      "exit": 0
+    },
+    "originalConstructionFixtures": {
+      "cases": 3,
+      "failedChecks": 0
+    }
+  },
+  "productHashes": {
+    "Netstorm.exe": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48",
+    "R.exe": "e8108a877cf4dd9199fbe0823bf15eb82d2683921b06d14512c37c9096ed4263"
+  },
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "previousLocalEvidenceUnchanged": true,
+  "formatsChanged": false,
+  "rawWriterChanged": false,
+  "otherProjects": "DN/WB의 같은 byte 복사 경계 미반영 확인, 후속 등록. EL은 WB 공유 경로.",
+  "limitations": [
+    "새 수치 왕복은 독립 풀의 실제 writer/decoder/receiver/표시 경계이며 실제 TCP 피해 시험이 아님",
+    "실제 TCP는 건설 중간값/완료와 유지이며, 적 공격·피해 후 회복·자연 승리는 수행하지 않음",
+    "상대 화면의 건물이 카메라 밖이므로 원격 HP 막대 육안 검증이라고 주장하지 않음",
+    "기존 전체 회귀77사례/237체크 실패는 재집계하지 않음"
+  ],
+  "next": "CP-MPBUG-5 자연 LAN 교전/원격 HP 막대는 사용자 확인으로 남기고 CP-REG-2/3/7 실패 판정 진행",
+  "evidence": {
+    "localPath": "extracted/evidence/cpppj/cpp-lan-hp-1529-20261221-evidence.zip",
+    "files": 108,
+    "bytes": 78451261,
+    "sha256": "7a65ff1c287189b73a77a53d6fdc81d12d43884d1cc6a884e31d0270cf28e809",
+    "committed": false
+  }
+}

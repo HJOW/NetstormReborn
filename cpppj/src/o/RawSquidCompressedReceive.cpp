@@ -33,7 +33,7 @@ std::array<std::uint8_t,35> DecodeCompressedSquid(std::span<const std::uint8_t> 
         case 6: image[17]|=0x10U;break;
         case 7: if (mask&0x100U) diagnose("!testMask( i+1 )",0x1af);if (state.lastOwner==0xffffff9dU) diagnose("hackySameAsLastPlayerId != CRAZY_PLAYER_ID",0x1b0);image[18]=static_cast<std::uint8_t>(state.lastOwner);break;
         case 8: if (mask&0x80U) diagnose("!testMask( i-1 )",0x1bd);copy(18,1);state.lastOwner=image[18];break;
-        case 9: if (mask&0x400U) diagnose("!testMask( i+1 )",0x1cb);copy(27,1);break;
+        case 9: if (mask&0x400U) diagnose("!testMask( i+1 )",0x1cb);copy(27,1);image[28]=0;break; // 11.01 알려진 HP 표시 결함 수정: BYTE HP는 무부호 값이므로 기본 최대HP의 상위BYTE를 남기지 않는다.
         case 10: if (mask&0x200U) diagnose("!testMask( i-1 )",0x1d6);copy(27,2);break;
         case 11: copy(29,1);break;
         case 12: copy(30,1);break;

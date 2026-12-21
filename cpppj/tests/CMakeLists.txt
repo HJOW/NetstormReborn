@@ -4193,3 +4193,9 @@ netstorm_apply_compiler_options(netstorm_fort_stats_fixture)
 add_executable(netstorm_login_start_tests FocusedTestMain.cpp MissionLoginTests.cpp MissionLoginTimerTests.cpp MissionClientPacketsTests.cpp BattleBroadcastTests.cpp)
 target_link_libraries(netstorm_login_start_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_login_start_tests)
+
+# 원격 HP의 공통/압축 송수신과 실제 표시·건설 자료를 창 없이 대조한다.
+target_sources(netstorm_tests PRIVATE RemoteHitPointTests.cpp)
+add_executable(netstorm_remote_hp_tests FocusedTestMain.cpp RemoteHitPointTests.cpp SpriteHitPointBarTests.cpp ConstructionDataTests.cpp)
+target_link_libraries(netstorm_remote_hp_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_remote_hp_tests)
