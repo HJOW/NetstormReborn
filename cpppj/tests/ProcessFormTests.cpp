@@ -164,5 +164,8 @@ TEST_CASE(PacketDispatch_ValidatesNativeLengthsAndUnsupportedPaths) {
     Put(packet,2,dispatch.Registration(16).length,2);CHECK(dispatch.Validate(packet));
     CHECK(Throws([&] { dispatch.Register(0,{}); }) && Throws([&] { dispatch.Version(138,1,0); }) && Throws([&] { dispatch.Validate(std::span<const std::uint8_t>(packet).first(3)); }));
     packet[1]=4;Put(packet,2,dispatch.Registration(4).length,2);PacketConnection connection;CHECK(Throws([&] { dispatch.Dispatch(connection,packet); }));
-    packet[1]=6;Put(packet,2,dispatch.Registration(6).length,2);connection.delayed=true;CHECK(Throws([&] { dispatch.Dispatch(connection,packet); }));CHECK(events.empty());
+    packet[1]=6;Put(packet,2,dispatch.Registration(6).length,2);connection.delayed=true;
+    CHECK(dispatch.Dispatch(connection,packet) && connection.heartbeat==42 && connection.depth==0 && !dispatch.Registration(6).receive); // NULL 수신기는 FIFO가 필요 없으며 heartbeat는 먼저 기록된다.
+    bool called=false;dispatch.Register(6,[&](std::uint32_t,PacketConnection&,std::span<const std::uint8_t>) { called=true; }); // 실제 선택 수신기를 연결해야 지연 FIFO 미연결 거부 분기에 도달한다.
+    CHECK(Throws([&] { dispatch.Dispatch(connection,packet); }) && !called && connection.depth==0);CHECK(events.empty());
 }

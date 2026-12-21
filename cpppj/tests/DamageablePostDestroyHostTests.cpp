@@ -1,4 +1,5 @@
 // 삭제후 packed count를 같은 실제 Factory/Pool/Kernel의 새 Regular에 직접 쓴다.
+#include "FormTypeInputs.h" // 실제 Regular가 쓰는 내장 Form 생성자의 판본별 주소를 준비한다.
 #include "RawSceneSupport.h"
 #include "o/RawDamageablePostDestroy.h"
 #include "o/SquidFactory.h"
@@ -19,7 +20,7 @@ TEST_CASE(DamageablePostDestroy_ActualHostInitialCountAndFirstKernelCall) {
         // 각 피해량은 다른 실제 장면이며 이전 Form 반환의 free 상태를 재사용하지 않는다.
         for (const auto maximum:{100,131073}) {
             SidPool pool(edition,kCapacity,true);SquidHash hash;std::vector<std::uint8_t> spots(65536);
-            std::vector<RiftTypeRecord> types(edition==OriginalEdition::Patch1078 ? 188U : 171U);
+            auto types=netstorm::test::MakeFormTypeInputs(edition==OriginalEdition::Patch1078 ? 188U : 171U);
             std::vector<RiftTypeFrames> frames(types.size(),RiftTypeFrames({}));auto& residence=types[89];
             residence.constructorAddress=TypeConstructorAddress(edition,89);residence.flags1=0x10;residence.maxHitPoints=maximum;residence.footX=residence.footY=3;residence.group=0; // native와같은합성group0이주변피해Regular분기를선택한다.
             SquidFactory factory(pool,types);

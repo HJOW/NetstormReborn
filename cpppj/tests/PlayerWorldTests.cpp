@@ -116,11 +116,13 @@ TEST_CASE(PlayerWorld_SameSurfaceCoreRecordsAndInitialRegular) {
         netstorm::client::RawSurfaceWorld world(edition,assets.types,assets.frames,assets.shapes,bridge,97);auto core=world.Core();std::vector<std::uint8_t> records(9*(edition==OriginalEdition::Patch1078 ? 0xb4U : 0xacU));PlayerWorldState state{1,1,8,152,false,false};std::uint32_t diagnostics=0;core.processState.now=17.25;
         PlayerWorldHooks hooks;hooks.assertion=[&](PlayerWorldAssertion) { ++diagnostics; };hooks.find=[&](float x,float y,std::uint32_t type) { return world.Find(x,y,type); };hooks.create=[&](std::uint32_t type,std::uint32_t flags) { return world.Create(type,flags); };
         hooks.setOwner=[&](Sid sid,std::uint32_t value) { core.owner.Set(sid,value); };hooks.pop=[&](Sid sid,float x,float y,std::uint32_t flags) { world.Pop(sid,x,y,flags); };hooks.reserveRegular=[] { return true; };hooks.addRegular=[&](Sid sid,std::uint32_t event,float payload) { core.processes.AddRegular(sid,event,payload); };
-        RawPlayerWorld player(core.pool,core.postPop,records,state,std::move(hooks));core.postPop.SetPlayerPostPop(&player);const auto sid=player.Create(1);const auto* regular=core.processes.FindEvent(sid,1);
+        RawPlayerWorld player(core.pool,core.postPop,records,state,std::move(hooks));core.postPop.SetPlayerPostPop(&player);const auto sid=player.Create(1);auto* regular=core.processes.FindEvent(sid,1);
         CHECK(sid==Sid{5} && player.CurrentTechnology()==5 && player.Technology(1)==5 && player.Technology(8)==0 && state.templateOwner==8 && diagnostics==0);
         CHECK(regular && regular->Time()==17.25 && regular->Payload()==5.0f && regular->Count()==0 && core.kernel.Size()==1 && core.processes.FromForm(regular->Form())==regular);
         const auto raw=core.pool.Slot(sid);CHECK(raw[10]==152 && std::bit_cast<float>(Get(raw,14))==11.0f && std::bit_cast<float>(Get(raw,18))==1.0f && core.bookkeeping.depth==0);
-        CHECK(&player.Pool()==&core.factory.Pool() && &player.Pool()==&core.processes.Pool());world.ClearProcesses();CHECK(core.kernel.Size()==0 && core.processes.FindEvent(sid,1)==nullptr);core.postPop.SetPlayerPostPop(nullptr);
+        CHECK(&player.Pool()==&core.factory.Pool() && &player.Pool()==&core.processes.Pool());// 원시 종속 조회 전에 실제 Form 삭제로 부모 링크도 반납한다. Kernel Clear만으로 링크 삭제를 가정하지 않는다.
+        if (regular) { const auto form=regular->Form();core.processes.Kill(*regular,0);CHECK(core.kernel.Size()==0 && (core.pool.Slot(form)[11]&1) && Get(core.pool.Slot(sid),6,2)==0); }
+        world.ClearProcesses();CHECK(core.kernel.Size()==0 && core.processes.FindEvent(sid,1)==nullptr);core.postPop.SetPlayerPostPop(nullptr);
     }
 }
 

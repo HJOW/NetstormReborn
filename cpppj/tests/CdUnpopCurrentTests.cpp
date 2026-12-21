@@ -65,16 +65,19 @@ TEST_CASE(CdUnpopCurrent_SelectedMissingDevicesKeepPartialEffects) { // 표시/�
     row[12]="0";CdUnpopScene notFound(row);notFound.Run();CHECK(notFound.Raw(50)[11]==4 && notFound.events.find("A,")==std::string::npos && notFound.events.find("U,136,50,")!=std::string::npos); // CD에는 PATCH의 found/spot 진단이 없다.
 }
 TEST_CASE(CdUnpopCurrent_ActualWorldCurrentDiagnosticAndContainedDetach) { // 현재 TYPE/진단의 재대여와 실제 CD Factory Take→종속 분리에 도달한다.
-    auto types=netstorm::test::MakeFormTypeInputs(171);types[74].footX=types[74].footY=types[75].footX=types[75].footY=1;types[74].flags2=types[75].flags2=4;std::vector<RiftTypeFrames> frames(171,RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(171);auto storage=std::make_shared<RawSurfaceStorage>(OriginalEdition::Cd1072,types,frames,shapes);std::optional<std::string> detail;RawWorldCore* current{};Sid victim{};std::uint32_t variant{},diagnostics{};
-    storage->BindDisplayDiagnostics(detail,[&](auto expression,auto file,auto line) { CHECK(current && file=="\\ns\\o\\Squid.cpp");CHECK(expression==(variant==0 ? "!isForm()" : "!isContained()") && line==(variant==0 ? 0x5bfU : 0x5c0U));++diagnostics;if (variant<2) { auto raw=current->pool.AllocatedBytes(victim);raw[10]=75;raw[11]=0; } }); // CD 진단이 돌아온 뒤 현재 TYPE/상태를 다시 읽는다.
-    for (std::uint32_t generation=0;generation<2;++generation) { // 같은 장기 Storage의 서비스로 새 World 대여도 처리한다.
-        for (variant=0;variant<3;++variant) { // Form/contained 접두 진단과 실제 종속 분리를 별도 입력으로 확인한다.
-            RawSurfaceWorld world(OriginalEdition::Cd1072,storage->types,frames,shapes,CdUnpopLinks(),83,nullptr,storage);SurfaceDisplayHooks display;display.suppressed=[] { return true; };world.SetDisplay({},std::move(display));auto core=world.Core();current=&core;storage->types[74].flags2=variant==2 ? 0U : 4U;victim=core.factory.Create(74);auto raw=core.pool.AllocatedBytes(victim);raw[10]=variant==0 ? 6 : 74;raw[11]=variant==0 ? 0 : 8;Sid parent{};
+    auto types=netstorm::test::MakeFormTypeInputs(171);types[74].footX=types[74].footY=types[75].footX=types[75].footY=1;types[74].flags2=types[75].flags2=4;std::vector<RiftTypeFrames> frames(171,RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(171);
+    for (std::uint32_t variant=0;variant<3;++variant) { // CD의 고정 TYPE/그래프 스냅샷은 변형별 입력에서 한 번 구성하며 실행 뒤 표를 바꾸지 않는다.
+        auto sceneTypes=types;sceneTypes[74].flags2=variant==2 ? 0U : 4U;
+        auto storage=std::make_shared<RawSurfaceStorage>(OriginalEdition::Cd1072,sceneTypes,frames,shapes);std::optional<std::string> detail;RawWorldCore* current{};Sid victim{};std::uint32_t diagnostics{};
+        storage->BindDisplayDiagnostics(detail,[&](auto expression,auto file,auto line) { CHECK(current && file=="\\ns\\o\\Squid.cpp");CHECK(expression==(variant==0 ? "!isForm()" : "!isContained()") && line==(variant==0 ? 0x5bfU : 0x5c0U));++diagnostics;if (variant<2) { auto raw=current->pool.AllocatedBytes(victim);raw[10]=75;raw[11]=0; } }); // 진단 복귀 뒤 현재 raw TYPE/상태를 다시 읽는다.
+        for (std::uint32_t generation=0;generation<2;++generation) { // 같은 장기 Storage의 서비스로 두 번의 World 대여를 처리한다.
+            RawSurfaceWorld world(OriginalEdition::Cd1072,storage->types,frames,shapes,CdUnpopLinks(),83,nullptr,storage);SurfaceDisplayHooks display;display.suppressed=[] { return true; };world.SetDisplay({},std::move(display));auto core=world.Core();current=&core;victim=core.factory.Create(74);auto raw=core.pool.AllocatedBytes(victim);raw[10]=variant==0 ? 6 : 74;raw[11]=variant==0 ? 0 : 8;Sid parent{};
             if (variant==2) { parent=core.factory.Create(74);Put(raw,14,parent.value,2);Put(raw,16,0,2);Put(raw,4,0,2);Put(core.pool.AllocatedBytes(parent),6,victim.value,2); }
             else { Put(raw,14,std::bit_cast<std::uint32_t>(16.0F));Put(raw,18,std::bit_cast<std::uint32_t>(20.0F));core.hash.Bucket(1,16,20)=victim.value;core.spots[20*256+16]=0x35; }
             const auto before=diagnostics,free=core.pool.FreeCount();if (variant==2) CHECK(core.factory.Take(74,victim)==victim);else core.unpop.Unpop(victim,core.types[74]);CHECK(diagnostics==before+1 && raw[11]==4 && core.pool.FreeCount()==free);
             if (variant==2) CHECK(raw[10]==74 && Get(core.pool.Slot(parent),6,2)==0);else CHECK(raw[10]==75 && core.spots[20*256+16]==0x31 && core.hash.Bucket(1,16,20)==0);current=nullptr;
         }
+        CHECK(diagnostics==2); // 각 고정 입력에서도 두 대여의 실제 진단을 빠짐없이 대조한다.
     }
 }
 TEST_CASE(CdUnpopCurrent_ContainedDiagnosticPathMatchesProtectedPe) { // 공통 분리의 CD 원문 경로/행과 진단 복귀 뒤 현재 dead를 확인한다.
