@@ -3,6 +3,8 @@
 #include "client/ClientAudio.h"
 #include "client/ClientSpGlobals.h"
 #include "client/ClientConnectionGlobals.h"
+#include "client/ClientCampaignTransport.h" // 실제 제품의 shared World/Source 공개와 Session 전송 결합을 사용한다.
+#include "client/ClientPacketSources.h" // 실제 두 연결 노드가 공개한 coordinator에 속하는지 검증한다.
 #include "client/MissionFortRequest.h"
 #include "client/TutorialInit.h"
 #include "client/GuideMissionTransitions.h"
@@ -11,11 +13,37 @@
 #include "client/State.h"
 
 namespace { // 기존 Session/작업 파일 helper의 입력을 재사용하며 게임 성공 상태는 주입하지 않는다.
+// 창 없는 검사의 전송도 실제 Player/권한/시계 소유권을 보유하며 World를 강하게 되참조하지 않는다.
+struct GuideTransportGlobals {
+    std::shared_ptr<ClientPlayerRecords> players; // 두 실제 내부 끝이 빌리는 현재 Player1620BYTE owner다.
+    std::shared_ptr<ClientGameplayGlobals> game; // 현재 서버 권한과 Session 공개 상태의 실제 owner다.
+    std::shared_ptr<netstorm::o::GameClock> clock; // 전송의 물리 수명 동안 유지할 실제 Client 시계다.
+};
+// 전체 Client.Run 없이 같은 Composite와 Source 장부를 조립하고 선택한 외부 시계/기록 경계만 제공한다.
+std::shared_ptr<CompositeMissionTransport> MakeGuideTestTransport(Client& client,const std::shared_ptr<GameWorld>& world) {
+    auto globals=std::make_shared<GuideTransportGlobals>(GuideTransportGlobals{client.PlayerRecords(),client.GameplayGlobals(),client.GameClockOwner()}); // 명목 토큰 대신 실제 세 장기 소유권이다.
+    CHECK(world && world->Session().PlayerRecords().data()==globals->players->Records().data());
+    PacketDispatchHooks hooks;hooks.now=[] { return 100U; }; // UseWorldTestLogin의 외부 벽시계100.25초와 같은 분배기 입력이다.
+    hooks.execution=client.ConnectionGlobals()->ExecutionLedger();hooks.executionChannel=PacketExecutionChannel::Game;
+    hooks.players=[players=globals->players] { return std::span<const std::uint8_t>(players->Records()); }; // 재초기화 뒤에도 현재 Player base를 조회한다.
+    hooks.record=[weak=std::weak_ptr<GameWorld>(world)](auto& connection,auto packet,auto) { if (const auto current=weak.lock()) current->Session().RecordConnectionPacket(connection,packet); }; // 실제 수신한 바이트만 현재 Session에 관측한다.
+    hooks.terminate=[](auto& connection) { connection.flags|=0x40U; };hooks.close=[](auto&) {};hooks.release=[](auto&) {}; // 실제 큐/끝 반납은 backend가 수행하고 OS 밖 로그 출력만 생략한다.
+    auto transport=CompositeMissionTransport::Create(CompositeTransportRole::InternalMission,globals->players->Records(),globals->game->Server(),std::move(hooks),client.ConnectionGlobals(),globals); // 실제 내부 listener/client/accepted만 선택한다.
+    client.ConnectionGlobals()->PacketSources()->Publish(transport);InstallClientConnectionEndedReceiver(client,transport->Dispatch()); // 접속 전에 진짜 Source와 이전 노드 종료의 제품 본문을 공개한다.
+    return transport;
+}
+// 원래 로그인으로 생성된 두 끝을 실제 노드 주소로 찾아 장치/Source의 동일성을 확인한다.
+void CheckGuideSources(Client& client,const std::shared_ptr<CompositeMissionTransport>& transport) {
+    for (const auto owner:{1,9}) { // 번호는 조회에만 사용하고 Source 판정은 같은 실제 노드 주소가 수행한다.
+        const auto* node=transport->Connection(owner);CHECK(node);if (!node) continue;
+        const auto source=client.ConnectionGlobals()->PacketSources()->Resolve(*node);CHECK(source && source->device.get()==transport.get() && source->network.composite==transport);
+    }
+}
 struct GuideWorldScene484 { // 같은 실제 Client 장기 물리와 작업본 reader를 두 Session 세대에 걸쳐 유지한다.
     Client client{[] { auto options=SessionLinksOptions();options.noAudio=true;return options; }()}; // 화면 없는 Client와 비활성 음향 owner다.
     ReloadSourceScene483 input{"guide-world-484"};SessionServicesFixture external;SessionCursorUi cursorUi; //실제 파일과 OS 밖 음향/통지/커서 화면 요청의 기존 관측 장치다.
     std::shared_ptr<CampaignTemplateStorage> templates{std::make_shared<CampaignTemplateStorage>()}; // Init/cleanup이 정리하는 같은9개 헤더다.
-    std::shared_ptr<RawSurfaceStorage> surface;std::unique_ptr<RawCampaignSession> session; // 실제 고정뷰/Kernel의 현재 세대다.
+    std::shared_ptr<RawSurfaceStorage> surface;std::shared_ptr<GameWorld> world;std::shared_ptr<RawCampaignSession> session; // World 전체와 그 안 Session의 alias owner로 현재 고정뷰/Kernel 세대를 소유한다.
     std::unique_ptr<MissionScript> mission; // 원문 Guide의 현재 Script이며 모드는 같은 surface.links.mission을 직접 쓴다.
     State pending;std::shared_ptr<MissionFortLoadRequest> request; // Guide만 반납하는 호스트 요청 owner다.
     FontStore fonts{input.assets.files,"Arial"};RawButtonControls buttons{OriginalEdition::Patch1078};RawMenuControls* menus{}; // 실제 공통 등록/메뉴 전역이며 HUD 공장은 이 검사의 명시 외부 경계다.
@@ -30,6 +58,13 @@ struct GuideWorldScene484 { // 같은 실제 Client 장기 물리와 작업본 r
         mission=CreateGuideMissionScript(input.config,"WorkingReload483",surface->links.mission,[owner=input.workspace](auto path) { return owner->Read(path); });client.GameplayGlobals()->world.missionPost=surface->links.mission;client.SubscriberGlobals()->MySubscriber()=client.SubscriberGlobals()->LoginSubscriber();Load(); //첫 기존 미션의 State7 후 모드와 Init의 현재 Subscriber 복사가 검사 입력이다. 이후 전환은 아래 실제 본체가 갱신한다.
     }
     void Load() { // 최초 설치와 로그인 재로드가 모두 현재 Script의 같은 작업 파일을 읽는다.
+        const auto registry=client.ConnectionGlobals();const auto previous=registry->Cleanup().transceivers[1]; // 앞선 State 정리가 client9만 닫으면 이전 server1의 실제 종료 통지는 다음 프레임에 남는다.
+        if (previous) {
+            CHECK(!client.GameplayGlobals()->Borrowed() && !client.GameplayGlobals()->Server()); // 실제 Native 정리가 끝낸 상태이며 성공을 위해 권한/연결 칸을 직접 쓰지 않는다.
+            const auto source=registry->PacketSources()->Resolve(registry->Node(previous));CHECK(source && source->network.composite); // 실제 이전 노드의 coordinator만 선택한다.
+            if (source && source->network.composite) { source->network.composite->Flush();static_cast<void>(source->network.composite->Poll()); } // 다음 미션 생성 전 Client 프레임의 실제 송수신 경계를 실행한다.
+            CHECK(!registry->Cleanup().transceivers[1]); // 원문 종료 receiver가 같은 칸을 반납한 뒤에만 다음 로그인을 시작한다.
+        }
         auto services=SharedKernelServices(client,external);UseWorldTestLogin(services);services.surfaceStorage=surface;services.gameplayGlobals=client.GameplayGlobals();services.subscriberGlobals=client.SubscriberGlobals();services.coreDataGlobals=client.CoreDataGlobals();
         services.localStateGlobals=client.LocalStateGlobals();services.connectionRegistry=client.ConnectionGlobals();services.spGlobals=client.SpGlobals();services.randomGlobals=client.RandomGlobals();services.adoptInitializedPlayers=client.PlayerRecords()->Initialized(); //실제 State cleanup이 만든 다음9기록을 새 Session에서 중복 재할당하지 않는다.
         if (services.adoptInitializedPlayers) { // 655~656에서 필수가 된 실제 재설치 장치를 연결하며 부분 로그인 fallback으로 원문 순서를 우회하지 않는다.
@@ -40,7 +75,8 @@ struct GuideWorldScene484 { // 같은 실제 Client 장기 물리와 작업본 r
         services.kencloudGlobals=client.KencloudGlobals();services.connectionActivityGlobals=client.ConnectionActivityGlobals(); //실제 정리와 Session이 같은 장기 표시/연결 활동 전역을 조회한다.
         services.connectionFrameNumber=[this] { return static_cast<std::uint32_t>(client.Time().number); };services.removeConnectionStatus=[this](auto,auto) { ++external.notices; }; //같은 현재 프레임과 OS 밖 상태 UI 통지 관측이다.
         services.templateStorage=templates;services.missionFortRequest=request;services.missionFortImage=std::make_shared<const std::vector<std::uint8_t>>(mission->ReadFortImage(mission->FortName()));services.missionFortRead=mission->FortReader();
-        session=std::make_unique<RawCampaignSession>(input.assets.game,input.assets.files,FortTemplate::Parse(*services.missionFortImage,input.assets.game.TypeTable()),mission->FortName(),std::move(services));session->LoadLocalConnection();session->Cursor().SetEffects(cursorUi.Effects()); //State의 실제 Cancel도 게임 본체를 사용하며 화면/하드웨어 요청만 관측한다.
+        const auto image=services.missionFortImage;world=std::make_shared<GameWorld>(input.assets.game,input.assets.files,FortTemplate::Parse(*image,input.assets.game.TypeTable()),MissionPlayers{},mission->FortName(),std::move(services),ScreenPoint{1024,768},true); // 접속을 지연해 실제 전체 World와 Source를 먼저 결합한다.
+        session=std::shared_ptr<RawCampaignSession>(world,&world->Session());const auto transport=MakeGuideTestTransport(client,world);session->BindConnectionTransport(transport,world);world->BeginLocalConnection();CheckGuideSources(client,transport);session->Cursor().SetEffects(cursorUi.Effects()); // 실제 전송/등록/로그인을 진행하며 성공 상태를 합성하지 않는다.
         CHECK(session->LocalConnectionPhase()==14 && session->PlayerKnown()==1 && surface->Borrowed() && client.GameplayGlobals()->Borrowed());
     }
     GuideMissionTransitionHooks Guide() { // 원문 Guide 해제는 Session을 닫지 않고 이전 요청/Script만 반납한다.
@@ -65,7 +101,7 @@ struct GuideWorldScene484 { // 같은 실제 Client 장기 물리와 작업본 r
         ClientStateWorldDevices devices;devices.cancelInitialCursor=[] { throw std::logic_error("살아 있는 Session 대신 초기 커서를 선택함"); };
         devices.killGumps=[this] { buttons.KillStateGumps(); };devices.cleanupGumps=[this] { buttons.CleanupGumps(); };
         devices.replaceUber=[this] { ++replacements; };devices.refreshSp=[this] { ++refreshes; };devices.assertion=[](auto) { throw std::logic_error("수명 검사에서 예상하지 않은 모드 진단"); };
-        devices.retireRuntime=[this] { CHECK(session && templates->OwnedImages()==0 && pending.Pending() && request && request->zone.size()==86 && mission);++retirements;session.reset(); };
+        devices.retireRuntime=[this] { CHECK(session && templates->OwnedImages()==0 && pending.Pending() && request && request->zone.size()==86 && mission);++retirements;session.reset();world.reset(); }; // 실제 Session alias와 전체 World 소유권을 함께 반납한다.
         CleanupClientStateWorld(reason,{client,*surface,*templates,*menus,client.WorldAudio()},surface,devices);
     }
 };

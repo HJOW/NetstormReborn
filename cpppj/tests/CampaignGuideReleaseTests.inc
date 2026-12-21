@@ -14,7 +14,7 @@ struct GuideReleaseWorldScene671 {
     std::shared_ptr<std::array<std::uint32_t,256>> restrictions=std::make_shared<std::array<std::uint32_t,256>>(); // 실제 Session과 Guide 소멸이 함께 읽고 쓰는 금지 표다.
     std::shared_ptr<RawSurfaceStorage> surface; // Client의 권한·보조·Kernel과 같은 실제 월드 물리다.
     std::unique_ptr<MissionScript> mission; // 현재 Guide가 소유하는 실제 등록 Config다.
-    std::unique_ptr<GameWorld> world; // Session·Pool·표시·선택을 소유하며 Guide 반납 때 유지한다.
+    std::shared_ptr<GameWorld> world; // 실제 전송이 배송 동안 보유하는 전체 World이며 Guide 반납 때 유지한다.
     std::unique_ptr<UserInput> input; // 같은 Client/World를 빌리는 실제 사용자 입력이다.
     std::unique_ptr<CampaignGuideRuntime> runtime; // 소멸 순서가 Tutorial→Start→Script가 되는 실제 Guide 필드다.
     State pending;std::shared_ptr<MissionFortLoadRequest> request; // Guide만 반납하는 지연 요청과 호스트 큐다.
@@ -29,7 +29,8 @@ struct GuideReleaseWorldScene671 {
         services.localStateGlobals=client.LocalStateGlobals();services.connectionRegistry=client.ConnectionGlobals();services.spGlobals=client.SpGlobals();services.randomGlobals=client.RandomGlobals();services.kencloudGlobals=client.KencloudGlobals();services.connectionActivityGlobals=client.ConnectionActivityGlobals();
         services.connectionFrameNumber=[this] { return static_cast<std::uint32_t>(client.Time().number); };services.removeConnectionStatus=[this](auto,auto) { ++external.notices; };services.ai.allocationBytes=[](auto bytes) { std::fill(bytes.begin(),bytes.end(),std::uint8_t{0x71}); }; // 실제 생성자의 미정 할당 입력과 외부 상태 통지만 제공한다.
         services.templateStorage=templates;services.missionRestrictions=restrictions;auto fort=FortTemplate::Parse(assets.files.Read(mission->FortPath()),assets.game.TypeTable());
-        world=std::make_unique<GameWorld>(assets.game,assets.files,std::move(fort),MissionPlayers{},mission->FortName(),std::move(services),ScreenPoint{1024,768});world->paused=[this] { return client.Paused(); };cursors=BindWorldTestInput(*world);input=std::make_unique<UserInput>(client,*world);
+        world=std::make_shared<GameWorld>(assets.game,assets.files,std::move(fort),MissionPlayers{},mission->FortName(),std::move(services),ScreenPoint{1024,768},true); // 실제 shared owner/전송을 공개하기 전에는 접속하지 않는다.
+        const auto transport=MakeGuideTestTransport(client,world);world->Session().BindConnectionTransport(transport,world);world->BeginLocalConnection();CheckGuideSources(client,transport);world->paused=[this] { return client.Paused(); };cursors=BindWorldTestInput(*world);input=std::make_unique<UserInput>(client,*world); // 실제 Source/등록표와 같은 World를 사용자 입력도 빌린다.
         runtime=std::make_unique<CampaignGuideRuntime>(*mission,0,0,worldMissionToken);CHECK(runtime->guided && world->Session().LocalConnectionPhase()==14 && game->Borrowed());
         CampaignMissionStartEffects start;start.settingsBytes=[](auto,auto) { throw std::logic_error("Guide 소멸 검사에서 Start 설정을 실행함"); };start.gameSeconds=[this] { return client.Time().game; };
         start.refreshSp=start.refreshCommandGump=start.randomGeysers=start.resetCamera=[] { throw std::logic_error("Guide 소멸 검사에서 Start 효과를 실행함"); };

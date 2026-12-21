@@ -1,0 +1,305 @@
+{
+  "unit": 1531,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "classification": "Guide 검사 실제 전송/Source·전체 World owner·다음 프레임의 종료 통지 소비 준비 누락5사례 교정",
+  "buildExit": 0,
+  "before": [
+    {
+      "name": "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+      "exit": 1,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+      "exit": 1,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+      "exit": 1,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+      "exit": 1,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+      "exit": 1,
+      "checks": [
+        "현재Client node의실제Source경로없음"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    }
+  ],
+  "firstAttempt": [
+    {
+      "name": "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+      "exit": 1,
+      "checks": [
+        "Client 실제 월드 물리 초기화 전 조회"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+      "exit": 1,
+      "checks": [
+        "Client 실제 월드 물리 초기화 전 조회"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+      "exit": 1,
+      "checks": [
+        "Client 실제 월드 물리 초기화 전 조회"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+      "exit": 1,
+      "checks": [
+        "Client 실제 월드 물리 초기화 전 조회"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+      "exit": 1,
+      "checks": [
+        "Client 실제 월드 물리 초기화 전 조회"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    }
+  ],
+  "secondAttempt": [
+    {
+      "name": "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+      "exit": 1,
+      "checks": [
+        "원문 연결 등록 진단:182"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+      "exit": 1,
+      "checks": [
+        "원문 연결 등록 진단:182"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    }
+  ],
+  "after": [
+    {
+      "name": "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+      "exit": 0,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    }
+  ],
+  "resolvedCases": [
+    "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+    "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+    "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+    "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+    "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields"
+  ],
+  "remainingCases": [
+    "CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+    "CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+    "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+    "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+    "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+    "CampaignBurning_NaturalGeneratorCannonCombat",
+    "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+    "CampaignForwardBattle_NaturalTempleAssault",
+    "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+    "CampaignDais_SavedRecordFirstPopRegistersAltar",
+    "CampaignWindTower_RightClickConstructionAndFourFaces",
+    "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+    "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+    "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+    "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+  ],
+  "focusedTargets": [
+    {
+      "name": "netstorm_guide_release_tests",
+      "exit": 1,
+      "seconds": 55.976,
+      "cases": 318,
+      "failedCases": 15,
+      "failedChecks": 144,
+      "failures": [
+        "CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+        "CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+        "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+        "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+        "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+        "CampaignBurning_NaturalGeneratorCannonCombat",
+        "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+        "CampaignForwardBattle_NaturalTempleAssault",
+        "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+        "CampaignDais_SavedRecordFirstPopRegistersAltar",
+        "CampaignWindTower_RightClickConstructionAndFourFaces",
+        "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+        "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+        "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+        "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+      ]
+    },
+    {
+      "name": "netstorm_world_generation_tests",
+      "exit": 1,
+      "seconds": 64.924,
+      "cases": 332,
+      "failedCases": 15,
+      "failedChecks": 144,
+      "failures": [
+        "CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+        "CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+        "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+        "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+        "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+        "CampaignBurning_NaturalGeneratorCannonCombat",
+        "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+        "CampaignForwardBattle_NaturalTempleAssault",
+        "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+        "CampaignDais_SavedRecordFirstPopRegistersAltar",
+        "CampaignWindTower_RightClickConstructionAndFourFaces",
+        "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+        "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+        "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+        "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+      ]
+    }
+  ],
+  "preservedAssertions": [
+    "Init에서 이전 Session/Player/Kernel/섬 유지 및 Template만 먼저 정리",
+    "세 번 연속 전환의 작업 fort/요청 이미지 수명과 원문 State 정리",
+    "Guide 종료의 실제 AI18할당 반납 및 State 증빙 중복 반납 방지",
+    "같은 World/UserInput의 원래 실제 사제 픽셀 선택",
+    "실제 node1/9 주소로 Source/device/coordinator 정체성 추가 대조",
+    "재설치 renderer1/starting1/palette1/close2/ui2→3"
+  ],
+  "scope": "Client.Run/OS창·장치 초기화 없는 부품 검사. 실제 Composite InternalMission/LocalMissionTransport와 Client Source/종료 receiver를 연결. 외부 시계100.25초/비출력 로그만 기존 명시 장치로 공급.",
+  "firstAttemptDecision": "전체 Client 팩토리는 Native 자산/표면 초기화를 요구해 이 장면에서 예외. 그 보호 검사는 유지하고 실제 같은 Composite/장기 물리/Source 공개만 검사 장치에서 조립.",
+  "reloadDecision": "State cleanup의 실제 server0/Runtime반납 뒤 이전 server1의 Source를 주소로 선택해 실제 Flush/Poll로 종료 통지를 소비. Player/Ready/서버 권한/연결 칸을 직접 쓰지 않음.",
+  "productHashes": {
+    "Netstorm.exe": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48",
+    "R.exe": "e8108a877cf4dd9199fbe0823bf15eb82d2683921b06d14512c37c9096ed4263"
+  },
+  "productChanged": false,
+  "formatsChanged": false,
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "previousEvidenceUnchanged": true,
+  "fullRegression": "1514 기본 CTest 전체77실패/237체크는 재집계하지 않음. 현재 두 집중 전체는 각각15실패/144체크로 계속 실패.",
+  "next": "CP-REG-2c 나머지15사례의 AI 이름/건설/생산/표시 판정. CP-REG-3/7·번역·최종ZIP 및 보류/사용자 확인 유지.",
+  "evidence": {
+    "localPath": "extracted/evidence/cpppj/cpp-guide-source-1531-20261221-evidence.zip",
+    "files": 40,
+    "bytes": 62610,
+    "sha256": "f0a4209c71e9c8fc896ba1e108e787d091943c20d4319a4367508f9115cfbbf8",
+    "committed": false
+  }
+}
