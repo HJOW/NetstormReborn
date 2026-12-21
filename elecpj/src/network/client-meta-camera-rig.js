@@ -4,7 +4,7 @@ import {retargetNativeCameraRig} from './native-camera-rig.js';
 // 현재 모드에 따라 같은 참가자 섬 또는 Player 기술 부모의 DWORD를 읽는다.
 function currentParent(app,game,challenge,storage){
  if(!game.player.playerKnown)return 0;
- if(storage.ownerMode.challenge){if(!game.player.playerKnown)return 0;const bytes=challenge.participant(game.player.battleOwner);return new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(0xb8,true);}
+ if(storage.ownerMode.challenge){if(!game.player.playerKnown)return 0;return challenge.participantObject(game.player.battleOwner);}
  const records=app._clientCoreData.players,at=(game.player.battleOwner>>>0)*180+0x9c;
  if(at>records.length||records.length-at<4)throw new RangeError('CameraRig 현재 Player 기술 DWORD 범위');
  return new DataView(records.buffer,records.byteOffset+at,4).getUint32(0,true);

@@ -71,6 +71,8 @@ export class ClientChallengeGlobals {
     battle(index) { this.#live();index>>>=0;if(index>=CHALLENGE_BATTLES)throw new RangeError('CS 전투10기록 물리 범위');return this.bytes().subarray(CHALLENGE_BATTLE_OFFSET+index*CHALLENGE_BATTLE_BYTES,CHALLENGE_BATTLE_OFFSET+(index+1)*CHALLENGE_BATTLE_BYTES); }
     // 유효 플래그를 앞에 추가하지 않고 실제40개·각460BYTE를 직접 빌린다.
     participant(index) { this.#live();index>>>=0;if(index>=CHALLENGE_PARTICIPANTS)throw new RangeError('CS 참가자40기록 물리 범위');return this.bytes().subarray(CHALLENGE_PARTICIPANT_OFFSET+index*CHALLENGE_PARTICIPANT_BYTES,CHALLENGE_PARTICIPANT_OFFSET+(index+1)*CHALLENGE_PARTICIPANT_BYTES); }
+    // 현재 CS 참가자의 섬 객체 DWORD를 그대로 읽어 번개와 카메라의 부모 조회에 사용한다.
+    participantObject(index) { return read(this.participant(index),0xb8); }
     // current0은 packet보다 먼저 반환한다. 현재 subscriber가 맞으면 len 관문 없이 NUL까지 BYTE별로 복사한다.
     receivePeerAddress(packet) {
         this.#live();if(!this.#current)return;const participant=read(packet,4,1),subscriber=read(this.participant(participant),4);if(subscriber!==read(packet,5))return;

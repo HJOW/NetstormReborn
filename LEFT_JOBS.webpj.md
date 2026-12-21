@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-21 E2837 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 5단계 난이도 변경은 E2817~E2821에서 공유 구현·웹 해금/저장·Electron 파일/새 ZIP 확인을 마쳤다([0.16](#difficulty-system-change)). 생산 비용은 E2827 웹·E2829 새 Electron ZIP에서 실제 경계/완공 확인을 마쳤다.** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron E2837(소스 `d584a75c6`, 3,959/3,959), 웹 Node22 E2828(`7a08642ca`, 7,437/7,437), 웹 Node26 E2832(`763c8eac2`, 7,437/7,437)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
+**현재 상태(2026-12-21 E2838 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 5단계 난이도 변경은 E2817~E2821에서 공유 구현·웹 해금/저장·Electron 파일/새 ZIP 확인을 마쳤다([0.16](#difficulty-system-change)). 생산 비용은 E2827 웹·E2829 새 Electron ZIP에서 실제 경계/완공 확인을 마쳤다.** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron E2837(소스 `d584a75c6`, 3,959/3,959), 웹 Node22 E2828(`7a08642ca`, 7,437/7,437), 웹 Node26 E2832(`763c8eac2`, 7,437/7,437)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
 
 **2026-12-21 최근 CPP 인계 등록.** 다음 착수 전에 [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)와 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 실행 기준은 제품1546/11.01이며 CP1530~1544는 검사 교정이다. 기존 WB/EL 제품·대응표 base·정기 검사 결과/차수는 그대로이고 실제 재반영은 미완료다.
 
@@ -10,7 +10,7 @@
 
 - **전체 실패 교정 완료(E2831~E2833):** Electron3,959중3,958통과·host-plan1실패다. E2826 결정 기록 때 두 todo host 행의 기존 출처/계획 표지가 빠졌다. E2831에서 기존 단언을 유지하고 두 행의 표지를 복원했다(관련5/5·관문 통과). Node26은 E2832에서7,437/7,437, Electron은 E2833에서3,959/3,959 통과했다. E2830 실패를 성공으로 합산하지 않는다. [실패 근거](docs/elecpj-regression-failure-2830-20261221.md)
 - **기본값 교정 완료(E2824):** E2822의 snapshot 누락을 E2823에서 교정했고 Node26 전체7,435/7,435가 통과했다. Electron 전체도 E2825에서3,959/3,959 통과했다. 다음은 확정된 사용자 결정 기록 뒤 생산 비용 변경이다. 실패 회차를 성공 회귀/차수로 합산하지 않는다. [근거](docs/webpj-node26-regression-failure-2822-20261221.md)
-- **첫 일:** 현재 정기 차수는 Electron0/3·웹 Node26 3/4·웹 Node22 5/8이다. 난이도·생산 비용과 E2830 대응표 교정 재회귀를 마쳤다. BYTE HP 수신은 E2834, 건설 실패 정리는 E2835 완료했다. 최근 변경 분류는 E2836 완료했다. Electron 전체는 E2837에서3,959/3,959 통과했다. 다음은 [CPP 반영 체크](#cpp-recent-1546)의 메타 번개/준비 Core·삭제 억제·복구/방송 결선과 검사 계약, 각 판본 기존 1번이다. AI 조사는 별도 지시 전 보류한다. 다른 작업의 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
+- **첫 일:** 현재 정기 차수는 Electron1/3·웹 Node26 4/4·웹 Node22 6/8이다. 난이도·생산 비용과 E2830 대응표 교정 재회귀를 마쳤다. BYTE HP 수신은 E2834, 건설 실패 정리는 E2835 완료했다. 최근 변경 분류는 E2836 완료했다. Electron 전체는 E2837에서3,959/3,959 통과했다. 메타 번개 부모 조회는 E2838 완료했다. 다음은 Node26 전체와 [CPP 반영 체크](#cpp-recent-1546)의 준비 Core·삭제 억제·복구/방송 결선과 검사 계약, 각 판본 기존 1번이다. AI 조사는 별도 지시 전 보류한다. 다른 작업의 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs` 파일 프로세스가 852초 동안 끝나지 않아 15분 제한에 중단됐다(단독·재실행·Node22는 통과, 원인 미확인; `20261218-107`이 `npm test`에 `--test-force-exit`를 넣은 것과의 관계도 확인하지 않았다. 그 뒤 E2810·E2816은 첫 실행에 통과했다. 재발하면 옵션을 뺀 실행과 비교한다, [E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7 하위 설명). ③ E2444 대기실 취소 뒤 같은 포트 재할당 Winsock 10048(EL-9-54).
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 금지(EL-8-03·04, UV-2), D11 조각 회전 대안은 사용자 보류, 실제 창은 예외 호스트(HJOW-Athlon 등)에서 자율이되 `NETSTORM_USER_DATA`를 격리한다. `extracted/` 미러·초안의 junction(`LinkType`)을 확인하고, 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
 
@@ -45,12 +45,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | **최신 제품1546/11.01**, 끝 커밋 `aa6cd9b98`, 게임 소스는 CP1529 `e1a3c421c`와 동일한 재빌드. 최신 ZIP2,139항목·기본 CTest5,494/5,494·실제 게임8/8 종료0. [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)의 해시/범위로 비교한다. **웹 고정 기준선1313 `225553df`·기존 행별 base는 그대로**이며 CP1479까지의 소비 판정을 이후 전체 반영 완료로 확대하지 않는다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-20 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. 판정 필요0행(① 자동6행)이며 대응표 밖53파일은3.6절에 있다. |
 | Electron 대응표 | 228행: port122·adapt41·partial47·todo3·skip14·제외1(2026-12-20 `port-map --check` exit0·원천 일치). 이 검사는 원천 행 일치만 본다 — todo 3행과 base 정합은 EL-9-69·EL-8-07과 7.5절 참조. |
-| 번들·자료 | 웹 커밋 번들6,170,844바이트(마지막 변경 E2835, 한도9.9MB, 2026-12-21 `bundle-fresh` 통과). 공개 자산513파일(E2827 일반 TYPE 두 개 추가, 2026-12-21 `check-assets` 통과), 웹 fixture manifest1,351항목. Electron renderer·host는 Git 제외다. |
+| 번들·자료 | 웹 커밋 번들6,170,886바이트(마지막 변경 E2838, 한도9.9MB, 2026-12-21 `bundle-fresh` 통과). 공개 자산513파일(E2827 일반 TYPE 두 개 추가, 2026-12-21 `check-assets` 통과), 웹 fixture manifest1,351항목. Electron renderer·host는 Git 제외다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(E2237 집합 부모의 FIFO 제외 표지1개 해소·`boundaries` 재확인). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 전체: Electron E2837 (`d584a75c6`), 웹 Node22 E2828 (`7a08642ca`), 웹 Node26 E2832 (`763c8eac2`) | Electron 3,959/3,959 · Node22 7,437/7,437 · Node26 7,437/7,437 | Electron 0/3(E2837 통과)·Node22 5/8(E2829·E2831·E2834~36)·Node26 3/4(E2834~36). [E2837](docs/elecpj-regression-2837-20261221.md) · [E2828](docs/webpj-node22-regression-2828-20261221.md) · [E2832](docs/webpj-node26-regression-2832-20261221.md) |
+| 정기 전체: Electron E2837 (`d584a75c6`), 웹 Node22 E2828 (`7a08642ca`), 웹 Node26 E2832 (`763c8eac2`) | Electron 3,959/3,959 · Node22 7,437/7,437 · Node26 7,437/7,437 | Electron 1/3(E2838)·Node22 6/8(E2829·E2831·E2834~36·E2838)·Node26 4/4(E2834~36·E2838, 다음 전체 차례). [E2837](docs/elecpj-regression-2837-20261221.md) · [E2828](docs/webpj-node22-regression-2828-20261221.md) · [E2832](docs/webpj-node26-regression-2832-20261221.md) |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2815 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·웹 번들 일치·대응표/경계를 확인했다. 범위와 수치는 단위 문서와 보관본의 0절에 있다 | — |
 
@@ -63,7 +63,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **재개 지점(2026-12-21 E2827).** 난이도는 E2821·WB-DIFF-03은 E2824 완료했다. E2827에서 공유 생산 비용과 웹 실제 경계/완공을 마쳤다. Node22 전체도 E2828 통과했고 E2829에서 EL-COST-1 새 ZIP 실제 확인을 마쳤다. Electron 전체 뒤 CPP 반영 체크를 이어간다. [최근 CPP 분류/체크](#cpp-recent-1546)와 두 프로젝트의 기존 순서는 이어서 처리한다. 그 뒤 착수 가능한 최근 CPP 수정/검사와 아래 순서를 잇는다. 각 기능의 기존 ID를 유지하고 같은 작업을 중복 구현하지 않는다. 이전 순서·재개 문단은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816) 0.1절과 그 앞 보관본에 있다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
-- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 다음 정기 회귀는 비회귀 1단위 뒤 Node26·3단위 뒤 Electron/Node22이다.
+- **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 다음 정기 회귀는 지금 Node26·비회귀2단위 뒤 Electron/Node22이다.
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
 <a id="next-elecpj"></a>
@@ -370,6 +370,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E2800~E2804 | 메타 서버 명령 페이지·`Zsend` 송신, 1ah/1bh 전투 시작 수신·State7 정리/인계, 메타 진입 전체 저장, `Capture` WebM, 객체·프로세스 덤프 키·호스트 행 판정. [Zsend](docs/elecpj-meta-zsend-2800-20261218.md) · [전투 시작](docs/elecpj-meta-battle-start-2801-20261218.md) · [덤프](docs/elecpj-diagnostic-dump-2804-20261218.md) |
 | E2805·그 뒤 | 정기 전체 회귀 3종(실패 2건은 `20261218-108`에서 수정, `npm test` 강제 종료 옵션 `-107`), 20261219-43 CM 스페인어 `Quit` 오역을 `Salir`로 교정(`webpj/www/data`). [회귀](docs/webpj-elecpj-regression-2805-20261219.md) |
 | E2837 | Electron 전체3,959/3,959·실패/취소/skip/todo0·760.726초. HP/건설 수정 뒤 Native/세 Client 회귀 통과. [근거](docs/elecpj-regression-2837-20261221.md) |
+| E2838 | EL-CP1512-1 현재 참가자 부모의 메타 번개·카메라 조회. 실제 채팅 .flash64 Form 생성/자연 반납·종료0, EL8/8(Node26/22)·웹16/16·양쪽 빌드/관문. [근거](docs/elecpj-meta-thunder-2838-20261221.md) |
 | E2836 | 최근 CPP 제품/검사/관측 소비 분류 완료·미연결 호출자/기존 ID 연결. 준비 Core 두 번째 검사·Native 삭제 억제 경계 확인. [근거](docs/webpj-elecpj-cp1546-audit-2836-20261221.md) |
 | E2835 | 건설 Form 생성 전 실패의 실제 Kernel 반납·소유권/pin 경계, 웹55/Node22 12/EL35·공유 관문 통과. WB/EL-CP1514-1 완료. [근거](docs/webpj-elecpj-construction-cleanup-2835-20261221.md) |
 | E2834 | 공유 BYTE HP 상위 잔존 수정·실제 송수신/막대5경계·웹26/Node22 8/EL11·공유 관문 통과. WB/EL-CP1529-1 완료. [근거](docs/webpj-elecpj-hp-byte-2834-20261221.md) |
@@ -742,7 +743,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
   - 완료: EL-10a Edit·UCM 5건(NB07·08·14·24·33, E2152~E2172) · EL-10b7 NB31 해상도 재시작 뒤 로그인 잔류(E2173, 두 창) · <a id="el-10b"></a>EL-10-01 NB09 긴 길드 태그 메뉴(E2787, `smoke-meta-tag.mjs` 오류0). 남은 멀티 6건은 아래이며 선행은 cpppj의 [CP-MPBUG-1~5](LEFT_JOBS.md#mp-bugs)다. [NB08](docs/elecpj-user-campaign-product-2159-20261212.md) · [NB33](docs/elecpj-editor-ice-delete-fix-2172-20261212.md) · [NB31](docs/elecpj-lan-resolution-nb31-2173-20261212.md) · [NB 판정표](docs/webpj-known-bugs-scope-audit-20261127.md)
   - [ ] **EL-10-02 NB12 Battlemaster 시작 중 입력** (EL-10b2) [구현·검증] — 완료 기준: 입력 중 시작돼도 게임에서 즉시 나가지 않음 검사. EV-7. CPP 선행 판정은1518에서 현행 미재현으로 해소됐다. 먼저 EL-CP1518-1의 같은 준비 Core 검사를 반영하고 자기 실제 입력 중 시작을 검증한다([근거](docs/testing/cpp-native-core-1518-20261221.md)).
-  - [ ] **EL-CP1512-1 메타맵 번개 부모 조회** [구현·검증] — 공유 `netstorm.js`는 Electron 메타 장면의 번개를 건너뛰며 cpppj 미복원이라는 설명을 남겨 둔다. cpppj 1512의 참가자 `+0xb8` 조회와 실제 Form 수명을 대조해 연결하고 Electron 메타 장면과 웹의 기존 동작을 확인한다. [cpppj 진행 기록](docs/exe/cpp-meta-thunder-1512-20261221.md)
+  - [x] **EL-CP1512-1 메타맵 번개 부모 조회(E2838).** CP1512의 현재 CS 참가자 `+0xb8` DWORD를 플랫폼 장치에서 읽어 실제 ThunderProcess 부모로 사용한다. 메타 건너뛰기를 없애고 일반 Player 경로·카메라 조회를 보존했다. 실제 창의 채팅 `.flash 64`에서 부모14·TYPE55 Form18·자연 반납·종료0, 집중 EL8/8(Node26/22)·웹16/16·관문을 확인했다. [근거](docs/elecpj-meta-thunder-2838-20261221.md)
   - [ ] **EL-10-03 NB15 원격 애시드 바리케이드 회전** (EL-10b3) [구현·검증] — 완료 기준: 원격 Client의 회전 반영 검사. EV-7. CPP 선행 판정은1520에서 두 무작위 섬의 실제 원격 회전 현행 미재현으로 해소됐다([검증](docs/testing/cpp-lan-acid-1520-20261221.md)). EL 자체 원격 회전 검사와 판정은 계속 필요하다. 기존 참조 [CP-MPBUG-2](LEFT_JOBS.md#mp-bugs)(cpppj에 옮길 수정 코드 없음, 2026-12-18 확인).
   - [ ] **EL-10-04 NB16 원격 벌프 줍기** (EL-10b4) [구현·검증] — 완료 기준: 원격 Client의 줍기 반영 검사. EV-7. CPP NB16 선행 판정은1521에서 실제 Pickup0x4f/동일 Form의 원격 반영 현행 미재현으로 해소됐다. EL 자체 원격 검증은 남는다. Drop SP 불일치는 EL-10-05와 구별한다. [CPP 근거](docs/testing/cpp-lan-carrier-1521-20261221.md)
   - [ ] **EL-10-05 NB17 원격 벌프 내려놓기** (EL-10b5) [구현·검증] — 완료 기준: 원격 Client의 Drop·내용물/결정·SP 일치 검사. EV-7. CPP1521의 별도 원격 SP200 증가를1522에서 수정·실제 TCP 왕복으로 확인해 CPP 선행은 해소됐다. 공유 `content-form-lifetime.js`는 이미+22를 참조하는 원문 몸체다. 누락은 `raw-surface-storage.js`/`raw-surface-world.js`의 Native 삭제 송신과 Session 삭제 수신 어댑터의+22 억제 전파다(E2836). 자기 통신 방식에서 삭제 전 이 값을 전달·복원하고 억제 시 무지급/정상 반납200지급을 함께 검증한다. CPP 통신을 읽는 경로는0x2e 상위 flags4000(원 flags0x40000000)의11.01 의미를 맞춘다. 웹의 비멀티 동작/공유 검사는 유지한다. [CPP 수정·계약](docs/testing/cpp-lan-carrier-1522-20261221.md)

@@ -5216,12 +5216,17 @@ export class Netstorm {
         if (!this._clientGameplay?.player?.playerKnown) return;
         const storage = this._surfaceStorage, kernel = this._clientKernel, screen = this._clientPaletteScreen, clock = this._gameClock;
         if (!storage || !kernel || !screen || !clock) throw new Error('번개 기술 부모의 실제 표면 저장소·커널·팔레트·시계 없음');
-        // cpppj도 메타맵 기록 조회(00479650)를 복원하지 않아 예외를 낸다. 표시 전용 효과라 Electron 메타에서는 상태·난수 변화 없이 건너뛴다(웹의 metamap은 항상 거짓). (2026-12-18 E2774)
-        if (storage.ownerMode.challenge) { if (!this._metaThunderNoted) { this._metaThunderNoted = true; console.info('Netstorm: 메타맵 번개 표시 00479650 은 원본 클론에도 미복원이라 건너뜁니다.'); } return; }
-        const players = this._clientCoreData.players;
-        const at = (this._clientGameplay.player.battleOwner >>> 0) * 180 + 0x9c;
-        if (at < 0 || at + 4 > players.length) throw new RangeError('번개 현재 Player 기술 DWORD 범위');
-        const parent = (players[at] | (players[at + 1] << 8) | (players[at + 2] << 16) | (players[at + 3] << 24)) >>> 0;
+        // 메타 참가자의 물리 구조는 플랫폼 장치에 남기고 현재 부모 조회만 공유한다. 일반 전투는 기존 Player 기술 DWORD를 읽는다.
+        let parent;
+        if (storage.ownerMode.challenge) {
+            if (typeof this._clientChallenge?.participantObject !== 'function') throw new Error('번개 현재 참가자 객체 조회 장치 없음');
+            parent = this._clientChallenge.participantObject(this._clientGameplay.player.battleOwner);
+        } else {
+            const players = this._clientCoreData.players;
+            const at = (this._clientGameplay.player.battleOwner >>> 0) * 180 + 0x9c;
+            if (at < 0 || at + 4 > players.length) throw new RangeError('번개 현재 Player 기술 DWORD 범위');
+            parent = (players[at] | (players[at + 1] << 8) | (players[at + 2] << 16) | (players[at + 3] << 24)) >>> 0;
+        }
         if (!parent) return;
         if (parent > 65535 || parent >= storage.pool.capacity) throw new RangeError('번개 기술 부모의 실제 SID 범위');
         const process = new ThunderProcess(this._hostScreenMode()?.fullScreen ?? false, {
