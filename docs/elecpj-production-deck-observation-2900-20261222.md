@@ -98,3 +98,11 @@ CPP 객체 해제·풀 초기화 호출 스택 추적(`SidPool::Release/Reset`)�
 - 수정(Electron 전용): `bindNetstormWorldProduction(app, world, { synchronize = true })`에 선택 인자를 더하고 LAN 일반 전투 완료(`finishNetstormLanBattleWorld`)만 `{ synchronize: false }`로 부른다. 편집/Fort 설치 `complete` 경로는 기본값(동기화)을 그대로 쓴다. 웹 소스는 바꾸지 않았다.
 - 효과: free=1 재생에서 host begin 전체 Session(풀 사용 객체 17)·Gameplay·생산 Deck 비교가 통과 지점을 넘는다. 다음 최초 차이는 `host begin State 11:15`의 Gump serial JS892/CPP882(차 10)이며 free=1의 Deck 항목이 생산 패널에 붙을 때 JS가 CPP보다 Gump를 더 만드는 문제다(다음 단위).
 - 검사: Electron 전체(9그룹) 일반 4,051/4,051, e2895·e2897·e2900 각 1/1 유지, 과거 LAN 15건은 같은 15건 실패. lint 통과.
+
+### 재고 표시 설정 읽기 시점 정정(E2911, 공유 소스)
+
+free=1 재생의 Gump serial 차이(JS892/CPP882)를 JS와 CPP의 Gump 생성 순서(serial·크기·flags)를 나란히 정렬해 추적했다(CPP는 `GumpCreate::Construct` 호출 기록, JS는 임시 계측; 둘 다 되돌림). 첫 구조 차이는 생산 패널 항목 7개에서 JS만 재고 글자(`~w~E<품질>`) Text Gump를 하나씩 더 만드는 것이었다. 두 구현의 조건은 `stockEnabled && flags&8`로 같은데, **값이 달랐다**: CPP 항목은 `Prepare()`가 `useProductTimers`를 읽은 뒤에만 쓰이고(수집 설정에서 0) JS의 `stockEnabled`는 기본 1로 시작해 첫 프레임의 `_runCampaignProductionFrame`이 설정값을 쓰기 전에 도킹/설치의 항목 부착이 일어났다.
+
+- 수정(공유, 웹 동작 불변): `netstorm.js`의 생산 조립 공장이 `createClientProductionAssembly` 직전에 `globals.stockEnabled`를 `useProductTimers` 현재 값으로 읽는다. 설정이 기본 1인 웹에서는 값이 그대로이고 0으로 바꾼 설정에서는 CPP처럼 첫 부착부터 재고 글자를 만들지 않는다.
+- 효과: free=1 재생의 host begin Gump serial 차가 10에서 **2**로 줄었다. 남은 2는 JS가 State 준비 단계(`prepareNativeFortState → syncProductionOptions → syncBridgeSlots`)의 격자 재부착에서 이미 존재하는 TYPE 153 내용물에 항목+그림 Gump 두 개를 만드는 것(CPP는 그 시점에 내용물이 없다)이며, 같은 시점에 JS의 HUD 모드 동기화(`handleHudMode(1)`)가 CPP보다 먼저 기술 부모를 얻어 내용물을 만드는 차이가 다음 후보다.
+- 검사: 웹 lint·`build`(번들 6,174,363바이트)·`port-map`(exit0)·`bundle-fresh`/`elecpj-separation`/`port-map` 시험 10/10·Node26 전체 7,511/7,511, Electron lint·`boundaries`(`HOST_BOUNDARIES.json` 해시 갱신)·전체 일반 4,051/4,051·e2895·e2897·e2900 각 1/1, 과거 LAN 15건 동일 실패.

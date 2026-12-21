@@ -1959,6 +1959,7 @@ export class Netstorm {
             createMinimap: () => minimap.create(),
             createProduction: () => {
                 // 재생성에서는 이미 삭제된 옛 자식의 호스트 장치를 반납하고 현재 생산 UI 별칭을 새 실제 조립물로 바꾼다.
+                this._clientProductionGlobals.stockEnabled = this._gameData.readInt('useProductTimers', 1).value >>> 0; // 원문 Prepare처럼 첫 항목 부착 전에 현재 설정의 재고 표시를 읽는다. (2026-12-22 WB EL-9-76)
                 production.knowledge?.dispose(); production.knowledge = null; ui?.close(); ui = createClientProductionAssembly(root, context, this._gameAssets, this._resources.fonts, screen, this._clientColorSort, this._clientProductionGlobals, production.panel, devices);
                 const token = ui.construct(); production.ui = ui;
                 if (production.worldBound) ui.bindWorld(production.session); // 같은 살아 있는 World의 메뉴 장치만 다시 대여하며 새 World/Ready를 만들지 않는다.
