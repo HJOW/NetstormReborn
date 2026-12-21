@@ -1,0 +1,1291 @@
+{
+  "unit": 1541,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "classification": "검사의 옛 미지원 모드/방향 전용 observer 기대. 현재 구현된 로그인 분기와 mutable 패킷 등록 계약을 원문/실제 코드로 대조해 교정.",
+  "before": [
+    {
+      "name": "DialogBodyLayout_EarlyMissionActualPicturesAndHeaders",
+      "exit": 1,
+      "seconds": 0.036,
+      "expectedMatches": [
+        "DialogBodyLayout_EarlyMissionActualPicturesAndHeaders"
+      ],
+      "matchedCases": [
+        "DialogBodyLayout_EarlyMissionActualPicturesAndHeaders"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "DialogBodyLayout_EarlyMissionActualPicturesAndHeaders"
+      ],
+      "checks": [
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14",
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14",
+        "sprite.database==&game.Shapes() && sprite.block==type.block && sprite.frame==static_cast<std::size_t>(frame)",
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14",
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14",
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14"
+      ],
+      "totals": [
+        "1 test(s), 6 failed check(s)"
+      ]
+    },
+    {
+      "name": "MissionLogin_SelectedModesAndReadyBroadcast",
+      "exit": 1,
+      "seconds": 0.019,
+      "expectedMatches": [
+        "MissionLogin_SelectedModesAndReadyBroadcast"
+      ],
+      "matchedCases": [
+        "MissionLogin_SelectedModesAndReadyBroadcast"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "MissionLogin_SelectedModesAndReadyBroadcast"
+      ],
+      "checks": [
+        "rejected && Get(fixture.players,180+0x50)==8 && fixture.begin==0",
+        "rejected"
+      ],
+      "totals": [
+        "1 test(s), 2 failed check(s)"
+      ]
+    },
+    {
+      "name": "MissionClientPackets_RequiredEffectsAndRegistration",
+      "exit": 1,
+      "seconds": 0.017,
+      "expectedMatches": [
+        "MissionClientPackets_RequiredEffectsAndRegistration"
+      ],
+      "matchedCases": [
+        "MissionClientPackets_RequiredEffectsAndRegistration"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "MissionClientPackets_RequiredEffectsAndRegistration"
+      ],
+      "checks": [
+        "entry.version==1 && entry.mismatch==0 && entry.receive && entry.observer",
+        "bad function call"
+      ],
+      "totals": [
+        "1 test(s), 2 failed check(s)"
+      ]
+    },
+    {
+      "name": "MissionServerPackets_SelectedBoundariesAndRegistration",
+      "exit": 1,
+      "seconds": 0.017,
+      "expectedMatches": [
+        "MissionServerPackets_SelectedBoundariesAndRegistration"
+      ],
+      "matchedCases": [
+        "MissionServerPackets_SelectedBoundariesAndRegistration"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "MissionServerPackets_SelectedBoundariesAndRegistration"
+      ],
+      "checks": [
+        "dispatch.Registration(0x72).version==1 && bool(dispatch.Registration(0x72).receive) && bool(dispatch.Registration(0x72).observer)"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial1",
+      "exit": 0,
+      "seconds": 0.07,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial1"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial1"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial2",
+      "exit": 0,
+      "seconds": 0.073,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial2"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial2"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial3",
+      "exit": 0,
+      "seconds": 0.196,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial3"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial3"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial4",
+      "exit": 0,
+      "seconds": 0.211,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial4"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial4"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial5",
+      "exit": 0,
+      "seconds": 0.136,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial5"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial5"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial6",
+      "exit": 0,
+      "seconds": 0.161,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial6"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial6"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_TheWarBegins",
+      "exit": 0,
+      "seconds": 0.193,
+      "expectedMatches": [
+        "CampaignKernelFrames_TheWarBegins"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_TheWarBegins"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_MasterOfWhirligigs",
+      "exit": 0,
+      "seconds": 0.129,
+      "expectedMatches": [
+        "CampaignKernelFrames_MasterOfWhirligigs"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_MasterOfWhirligigs"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_SaveTheIsland",
+      "exit": 0,
+      "seconds": 0.364,
+      "expectedMatches": [
+        "CampaignKernelFrames_SaveTheIsland"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_SaveTheIsland"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_FragileFortune",
+      "exit": 0,
+      "seconds": 0.47,
+      "expectedMatches": [
+        "CampaignKernelFrames_FragileFortune"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_FragileFortune"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_ThunderingPower",
+      "exit": 0,
+      "seconds": 0.186,
+      "expectedMatches": [
+        "CampaignKernelFrames_ThunderingPower"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_ThunderingPower"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_DissolvedAllianceCampaign",
+      "exit": 0,
+      "seconds": 0.46,
+      "expectedMatches": [
+        "CampaignKernelFrames_DissolvedAllianceCampaign"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_DissolvedAllianceCampaign"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_TheStormRages",
+      "exit": 0,
+      "seconds": 0.243,
+      "expectedMatches": [
+        "CampaignKernelFrames_TheStormRages"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_TheStormRages"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_GuardMyBack",
+      "exit": 0,
+      "seconds": 0.427,
+      "expectedMatches": [
+        "CampaignKernelFrames_GuardMyBack"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_GuardMyBack"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_DissolvedAlliance",
+      "exit": 0,
+      "seconds": 0.816,
+      "expectedMatches": [
+        "CampaignKernelFrames_DissolvedAllianceCampaign",
+        "CampaignKernelFrames_DissolvedAlliance"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_DissolvedAllianceCampaign",
+        "CampaignKernelFrames_DissolvedAlliance"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "2 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries",
+      "exit": 1,
+      "seconds": 0.018,
+      "expectedMatches": [
+        "FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries"
+      ],
+      "matchedCases": [
+        "FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries"
+      ],
+      "checks": [
+        "Factory의 선택된 원문 진단 장치 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation",
+      "exit": 1,
+      "seconds": 0.044,
+      "expectedMatches": [
+        "RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation"
+      ],
+      "matchedCases": [
+        "RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation"
+      ],
+      "checks": [
+        "!secondCore.bookkeeping.graphsEnabled && !secondCore.bookkeeping.suppressed && secondCore.bookkeeping.depth==0 && secondCore.bookkeeping.TotalCost()==91 && secondCore.bookkeeping.localOwner==1 && secondCore.bookkeeping.providers.entries.empty()",
+        "!list.current.storage && list.entries.empty() && list.count==0"
+      ],
+      "totals": [
+        "1 test(s), 2 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal",
+      "exit": 1,
+      "seconds": 0.044,
+      "expectedMatches": [
+        "RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal"
+      ],
+      "matchedCases": [
+        "RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal"
+      ],
+      "checks": [
+        "!list.current.storage && list.entries.empty() && list.count==0",
+        "postPop 현재 목록 연결의 소유/장치 오류"
+      ],
+      "totals": [
+        "1 test(s), 2 failed check(s)"
+      ]
+    },
+    {
+      "name": "path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop",
+      "exit": 1,
+      "seconds": 0.018,
+      "expectedMatches": [
+        "path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop"
+      ],
+      "matchedCases": [
+        "path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop"
+      ],
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects",
+      "exit": 1,
+      "seconds": 0.02,
+      "expectedMatches": [
+        "CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects"
+      ],
+      "matchedCases": [
+        "CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects"
+      ],
+      "checks": [
+        "!effects.drop.refresh && effects.drop.showSp && !effects.drop.record && !effects.drop.battleRefresh"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix",
+      "exit": 1,
+      "seconds": 0.148,
+      "expectedMatches": [
+        "SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix"
+      ],
+      "matchedCases": [
+        "SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix"
+      ],
+      "checks": [
+        "rejected && CoreRefreshRead(current,6)==0x11U && current[5]==0"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "GameWorldSelectionGlobals_ActualWorldInputAndCleanupShareCurrentOwner",
+      "exit": 0,
+      "seconds": 1.161,
+      "expectedMatches": [
+        "GameWorldSelectionGlobals_ActualWorldInputAndCleanupShareCurrentOwner"
+      ],
+      "matchedCases": [
+        "GameWorldSelectionGlobals_ActualWorldInputAndCleanupShareCurrentOwner"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy",
+      "exit": 1,
+      "seconds": 0.05,
+      "expectedMatches": [
+        "HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy"
+      ],
+      "matchedCases": [
+        "HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy"
+      ],
+      "checks": [
+        "scene.menus->ProcessHtmlMetadata(root,buffer)==1 && queries==2 && scene.strings.Index()==1 && scene.Root(root).menuColumns==1 && std::string(buffer.data())==prefix+\"TAIL\" && buffer[source.size()+1]=='!' && config.Registry().FindByName(\"cur\")==nullptr && config.Registry().FindByName(\"c\")!=nullptr"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "ProcessHostSession_ActualClientSessionRetiresRegularBindingAndReusesSamePid",
+      "exit": 0,
+      "seconds": 0.06,
+      "expectedMatches": [
+        "ProcessHostSession_ActualClientSessionRetiresRegularBindingAndReusesSamePid"
+      ],
+      "matchedCases": [
+        "ProcessHostSession_ActualClientSessionRetiresRegularBindingAndReusesSamePid"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "ProcessHostSession_PartialConstructorFailureReleasesCurrentBindingAndPreservesResidual",
+      "exit": 0,
+      "seconds": 0.057,
+      "expectedMatches": [
+        "ProcessHostSession_PartialConstructorFailureReleasesCurrentBindingAndPreservesResidual"
+      ],
+      "matchedCases": [
+        "ProcessHostSession_PartialConstructorFailureReleasesCurrentBindingAndPreservesResidual"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "ProcessHostSession_CompletedLoadFailureCleansOnlyCurrentBinding",
+      "exit": 0,
+      "seconds": 0.061,
+      "expectedMatches": [
+        "ProcessHostSession_CompletedLoadFailureCleansOnlyCurrentBinding"
+      ],
+      "matchedCases": [
+        "ProcessHostSession_CompletedLoadFailureCleansOnlyCurrentBinding"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw",
+      "exit": 1,
+      "seconds": 0.017,
+      "expectedMatches": [
+        "ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw"
+      ],
+      "matchedCases": [
+        "ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw"
+      ],
+      "checks": [
+        "drawn.size()==1 && drawn[0].left==0 && drawn[0].right==16 && renderer.CameraRedraw()==0"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    }
+  ],
+  "beforeSource": "1540의 같은31개별 결과. 로그인 공식 집중은 이번 수정 전19사례/4실패체크를 별도 재확인.",
+  "after": [
+    {
+      "name": "DialogBodyLayout_EarlyMissionActualPicturesAndHeaders",
+      "exit": 1,
+      "seconds": 0.033,
+      "expectedMatches": [
+        "DialogBodyLayout_EarlyMissionActualPicturesAndHeaders"
+      ],
+      "matchedCases": [
+        "DialogBodyLayout_EarlyMissionActualPicturesAndHeaders"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "DialogBodyLayout_EarlyMissionActualPicturesAndHeaders"
+      ],
+      "checks": [
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14",
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14",
+        "sprite.database==&game.Shapes() && sprite.block==type.block && sprite.frame==static_cast<std::size_t>(frame)",
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14",
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14",
+        "result.sprites.empty() && result.maximumWidth==0 && result.height==14"
+      ],
+      "totals": [
+        "1 test(s), 6 failed check(s)"
+      ]
+    },
+    {
+      "name": "MissionLogin_SelectedModesAndReadyBroadcast",
+      "exit": 0,
+      "seconds": 0.017,
+      "expectedMatches": [
+        "MissionLogin_SelectedModesAndReadyBroadcast"
+      ],
+      "matchedCases": [
+        "MissionLogin_SelectedModesAndReadyBroadcast"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "MissionClientPackets_RequiredEffectsAndRegistration",
+      "exit": 0,
+      "seconds": 0.017,
+      "expectedMatches": [
+        "MissionClientPackets_RequiredEffectsAndRegistration"
+      ],
+      "matchedCases": [
+        "MissionClientPackets_RequiredEffectsAndRegistration"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "MissionServerPackets_SelectedBoundariesAndRegistration",
+      "exit": 0,
+      "seconds": 0.018,
+      "expectedMatches": [
+        "MissionServerPackets_SelectedBoundariesAndRegistration"
+      ],
+      "matchedCases": [
+        "MissionServerPackets_SelectedBoundariesAndRegistration"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial1",
+      "exit": 0,
+      "seconds": 0.069,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial1"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial1"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial2",
+      "exit": 0,
+      "seconds": 0.065,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial2"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial2"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial3",
+      "exit": 0,
+      "seconds": 0.176,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial3"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial3"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial4",
+      "exit": 0,
+      "seconds": 0.222,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial4"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial4"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial5",
+      "exit": 0,
+      "seconds": 0.121,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial5"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial5"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_Tutorial6",
+      "exit": 0,
+      "seconds": 0.132,
+      "expectedMatches": [
+        "CampaignKernelFrames_Tutorial6"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_Tutorial6"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_TheWarBegins",
+      "exit": 0,
+      "seconds": 0.209,
+      "expectedMatches": [
+        "CampaignKernelFrames_TheWarBegins"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_TheWarBegins"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_MasterOfWhirligigs",
+      "exit": 0,
+      "seconds": 0.12,
+      "expectedMatches": [
+        "CampaignKernelFrames_MasterOfWhirligigs"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_MasterOfWhirligigs"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_SaveTheIsland",
+      "exit": 0,
+      "seconds": 0.365,
+      "expectedMatches": [
+        "CampaignKernelFrames_SaveTheIsland"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_SaveTheIsland"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_FragileFortune",
+      "exit": 0,
+      "seconds": 0.45,
+      "expectedMatches": [
+        "CampaignKernelFrames_FragileFortune"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_FragileFortune"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_ThunderingPower",
+      "exit": 0,
+      "seconds": 0.203,
+      "expectedMatches": [
+        "CampaignKernelFrames_ThunderingPower"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_ThunderingPower"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_DissolvedAllianceCampaign",
+      "exit": 0,
+      "seconds": 0.441,
+      "expectedMatches": [
+        "CampaignKernelFrames_DissolvedAllianceCampaign"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_DissolvedAllianceCampaign"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_TheStormRages",
+      "exit": 0,
+      "seconds": 0.195,
+      "expectedMatches": [
+        "CampaignKernelFrames_TheStormRages"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_TheStormRages"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_GuardMyBack",
+      "exit": 0,
+      "seconds": 0.408,
+      "expectedMatches": [
+        "CampaignKernelFrames_GuardMyBack"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_GuardMyBack"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignKernelFrames_DissolvedAlliance",
+      "exit": 0,
+      "seconds": 0.847,
+      "expectedMatches": [
+        "CampaignKernelFrames_DissolvedAllianceCampaign",
+        "CampaignKernelFrames_DissolvedAlliance"
+      ],
+      "matchedCases": [
+        "CampaignKernelFrames_DissolvedAllianceCampaign",
+        "CampaignKernelFrames_DissolvedAlliance"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "2 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries",
+      "exit": 1,
+      "seconds": 0.018,
+      "expectedMatches": [
+        "FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries"
+      ],
+      "matchedCases": [
+        "FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries"
+      ],
+      "checks": [
+        "Factory의 선택된 원문 진단 장치 미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation",
+      "exit": 1,
+      "seconds": 0.044,
+      "expectedMatches": [
+        "RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation"
+      ],
+      "matchedCases": [
+        "RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation"
+      ],
+      "checks": [
+        "!secondCore.bookkeeping.graphsEnabled && !secondCore.bookkeeping.suppressed && secondCore.bookkeeping.depth==0 && secondCore.bookkeeping.TotalCost()==91 && secondCore.bookkeeping.localOwner==1 && secondCore.bookkeeping.providers.entries.empty()",
+        "!list.current.storage && list.entries.empty() && list.count==0"
+      ],
+      "totals": [
+        "1 test(s), 2 failed check(s)"
+      ]
+    },
+    {
+      "name": "RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal",
+      "exit": 1,
+      "seconds": 0.044,
+      "expectedMatches": [
+        "RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal"
+      ],
+      "matchedCases": [
+        "RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal"
+      ],
+      "checks": [
+        "!list.current.storage && list.entries.empty() && list.count==0",
+        "postPop 현재 목록 연결의 소유/장치 오류"
+      ],
+      "totals": [
+        "1 test(s), 2 failed check(s)"
+      ]
+    },
+    {
+      "name": "path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop",
+      "exit": 1,
+      "seconds": 0.018,
+      "expectedMatches": [
+        "path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop"
+      ],
+      "matchedCases": [
+        "path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop"
+      ],
+      "checks": [
+        "현재Squid Pop의실제전송미연결"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects",
+      "exit": 1,
+      "seconds": 0.018,
+      "expectedMatches": [
+        "CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects"
+      ],
+      "matchedCases": [
+        "CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects"
+      ],
+      "checks": [
+        "!effects.drop.refresh && effects.drop.showSp && !effects.drop.record && !effects.drop.battleRefresh"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix",
+      "exit": 1,
+      "seconds": 0.139,
+      "expectedMatches": [
+        "SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix"
+      ],
+      "matchedCases": [
+        "SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix"
+      ],
+      "checks": [
+        "rejected && CoreRefreshRead(current,6)==0x11U && current[5]==0"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "GameWorldSelectionGlobals_ActualWorldInputAndCleanupShareCurrentOwner",
+      "exit": 0,
+      "seconds": 1.042,
+      "expectedMatches": [
+        "GameWorldSelectionGlobals_ActualWorldInputAndCleanupShareCurrentOwner"
+      ],
+      "matchedCases": [
+        "GameWorldSelectionGlobals_ActualWorldInputAndCleanupShareCurrentOwner"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy",
+      "exit": 1,
+      "seconds": 0.046,
+      "expectedMatches": [
+        "HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy"
+      ],
+      "matchedCases": [
+        "HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy"
+      ],
+      "checks": [
+        "scene.menus->ProcessHtmlMetadata(root,buffer)==1 && queries==2 && scene.strings.Index()==1 && scene.Root(root).menuColumns==1 && std::string(buffer.data())==prefix+\"TAIL\" && buffer[source.size()+1]=='!' && config.Registry().FindByName(\"cur\")==nullptr && config.Registry().FindByName(\"c\")!=nullptr"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    },
+    {
+      "name": "ProcessHostSession_ActualClientSessionRetiresRegularBindingAndReusesSamePid",
+      "exit": 0,
+      "seconds": 0.058,
+      "expectedMatches": [
+        "ProcessHostSession_ActualClientSessionRetiresRegularBindingAndReusesSamePid"
+      ],
+      "matchedCases": [
+        "ProcessHostSession_ActualClientSessionRetiresRegularBindingAndReusesSamePid"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "ProcessHostSession_PartialConstructorFailureReleasesCurrentBindingAndPreservesResidual",
+      "exit": 0,
+      "seconds": 0.051,
+      "expectedMatches": [
+        "ProcessHostSession_PartialConstructorFailureReleasesCurrentBindingAndPreservesResidual"
+      ],
+      "matchedCases": [
+        "ProcessHostSession_PartialConstructorFailureReleasesCurrentBindingAndPreservesResidual"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "ProcessHostSession_CompletedLoadFailureCleansOnlyCurrentBinding",
+      "exit": 0,
+      "seconds": 0.053,
+      "expectedMatches": [
+        "ProcessHostSession_CompletedLoadFailureCleansOnlyCurrentBinding"
+      ],
+      "matchedCases": [
+        "ProcessHostSession_CompletedLoadFailureCleansOnlyCurrentBinding"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [],
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ]
+    },
+    {
+      "name": "ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw",
+      "exit": 1,
+      "seconds": 0.017,
+      "expectedMatches": [
+        "ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw"
+      ],
+      "matchedCases": [
+        "ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw"
+      ],
+      "allMatchesFinished": true,
+      "failedCases": [
+        "ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw"
+      ],
+      "checks": [
+        "drawn.size()==1 && drawn[0].left==0 && drawn[0].right==16 && renderer.CameraRedraw()==0"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ]
+    }
+  ],
+  "focusedBefore": {
+    "exit": 1,
+    "failedCases": [
+      "MissionLogin_SelectedModesAndReadyBroadcast",
+      "MissionClientPackets_RequiredEffectsAndRegistration"
+    ],
+    "checks": [
+      "rejected && Get(fixture.players,180+0x50)==8 && fixture.begin==0",
+      "rejected",
+      "entry.version==1 && entry.mismatch==0 && entry.receive && entry.observer",
+      "bad function call"
+    ],
+    "totals": [
+      "19 test(s), 4 failed check(s)"
+    ]
+  },
+  "focusedFinal": {
+    "target": "netstorm_login_start_tests",
+    "arguments": [],
+    "exit": 0,
+    "failedCases": [],
+    "checks": [],
+    "totals": [
+      "19 test(s), 0 failed check(s)"
+    ]
+  },
+  "serverFinal": {
+    "target": "netstorm_tests",
+    "arguments": [
+      "--filter",
+      "MissionServerPackets_"
+    ],
+    "exit": 0,
+    "failedCases": [],
+    "checks": [],
+    "totals": [
+      "2 test(s), 0 failed check(s)"
+    ]
+  },
+  "resolvedCases": [
+    "MissionLogin_SelectedModesAndReadyBroadcast",
+    "MissionClientPackets_RequiredEffectsAndRegistration",
+    "MissionServerPackets_SelectedBoundariesAndRegistration"
+  ],
+  "remainingCases": [
+    "DialogBodyLayout_EarlyMissionActualPicturesAndHeaders",
+    "FortMetaLoad_ActualSamePoolContentsAndMandatoryBoundaries",
+    "RawSurfaceStorage_TotalMadeLifetimeAndPreparedControlIsolation",
+    "RawSurfaceStorage_TotalMadeSharingLeavesPlayerFactoryBindingsWorldLocal",
+    "path_animation_arrival_integrates_raw_unpop_pop_and_repeated_stop",
+    "CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects",
+    "SessionPlayerCoreRefresh_UnknownSelectedVirtualKeepsTechnologyPrefix",
+    "HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy",
+    "ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw"
+  ],
+  "cpReg7CompletedCases": [
+    "CampaignKernelFrames_Tutorial1",
+    "CampaignKernelFrames_Tutorial2",
+    "CampaignKernelFrames_Tutorial3",
+    "CampaignKernelFrames_Tutorial4",
+    "CampaignKernelFrames_Tutorial5",
+    "CampaignKernelFrames_Tutorial6",
+    "CampaignKernelFrames_TheWarBegins",
+    "CampaignKernelFrames_MasterOfWhirligigs",
+    "CampaignKernelFrames_SaveTheIsland",
+    "CampaignKernelFrames_FragileFortune",
+    "CampaignKernelFrames_ThunderingPower",
+    "CampaignKernelFrames_DissolvedAllianceCampaign",
+    "CampaignKernelFrames_TheStormRages",
+    "CampaignKernelFrames_GuardMyBack",
+    "CampaignKernelFrames_DissolvedAlliance",
+    "GameWorldSelectionGlobals_ActualWorldInputAndCleanupShareCurrentOwner",
+    "ProcessHostSession_ActualClientSessionRetiresRegularBindingAndReusesSamePid",
+    "ProcessHostSession_PartialConstructorFailureReleasesCurrentBindingAndPreservesResidual",
+    "ProcessHostSession_CompletedLoadFailureCleansOnlyCurrentBinding",
+    "MissionLogin_SelectedModesAndReadyBroadcast",
+    "MissionClientPackets_RequiredEffectsAndRegistration",
+    "MissionServerPackets_SelectedBoundariesAndRegistration"
+  ],
+  "sourceHashes": {
+    "cpppj/tests/MissionLoginTests.cpp": "3196414609cd074df3f2ce6bc3af5be72ffac4a199f7ffdeec726d4051fc1e72",
+    "cpppj/tests/MissionClientPacketsTests.cpp": "7cdb38f6cb40c4ab7ad519848211b18fb103d24033f53002e9cf144c3052344a",
+    "cpppj/tests/MissionServerPacketsTests.cpp": "d2c9017541c89200204dba33f29f0161b23c38f9b2f2c6f9afedb3f1380e95df"
+  },
+  "testExecutableSha256": "735dd6db826f3c9d773107536a119c1240def77de5b6dc56cfb171dc152c485d",
+  "buildExit": 0,
+  "preservedAssertions": [
+    "원본 길이/버전1/정책0/8종 실제 receiver·옵션부분쓰기뒤선택소비자누락·잘린Begin거부",
+    "서버 이름정제부분효과·이미생성한자기Metadata 무동작·중앙섬선택미연결거부",
+    "Ready 방송의정확한8BYTE mask·원본48/157/187입력대조"
+  ],
+  "addedObservations": [
+    "simulconnect는먼저Disconnect1 뒤정상로그인 flags75/begin1/fort1/known1·World1회",
+    "새missionWorld0 입력은선택된전투섬장치미연결에서 flags11/fort1/begin0·World요청없음",
+    "가변2a/2b/67/81 실제 송신 길이22/62/9/44와 길이WORD외전체BYTE불변",
+    "고정4와가변4의수신방향0무변경·서버72길이14/나머지불변·sentinel진단미연결의쓰기전거부"
+  ],
+  "nativeFixtures": {
+    "mission-login-x86.tsv": "d57f9122eb04350eb4eceb141b64ea9d3e4d63ac4b06066e7206902126e24790",
+    "mission-client-packets-x86.tsv": "ebdf5f1d7df41cec6e5187447c969f1b3b4cfae8b475e217fcb2842687ae6361",
+    "mission-server-packets-x86.tsv": "89016a9dfc75ecc019d97fb1fbf17481ee28a067d0b142c25d3df22ffa5952e3"
+  },
+  "productHashes": {
+    "Netstorm.exe": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48",
+    "R.exe": "e8108a877cf4dd9199fbe0823bf15eb82d2683921b06d14512c37c9096ed4263"
+  },
+  "productChanged": false,
+  "formatsChanged": false,
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "previousEvidenceUnchanged": true,
+  "scope": "창 없는 기존 부품 검사. 실제 GUI/TCP·자연 플레이 검증 추가 없음. AI 비용/생산 보류 유지.",
+  "fullRegression": "CP-REG-7 최초31은22마감·9실패 유지. 기존통과19/나머지9실패체크불변. 기본 CTest 전체 재집계 아님.",
+  "next": "1542 Storage2사례 판정 후 기타7·공통 번역·최종 ZIP. 기존 보류/사용자 확인 유지.",
+  "evidence": {
+    "localPath": "extracted/evidence/cpppj/cpp-packet-contracts-1541-20261221-evidence.zip",
+    "files": 118,
+    "bytes": 70560,
+    "sha256": "df3a4c59ecf1c2ea8c074f794029dadef299ffcda7496656d075b54344165f44",
+    "committed": false
+  }
+}

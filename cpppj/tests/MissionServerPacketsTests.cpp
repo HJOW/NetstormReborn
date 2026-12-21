@@ -64,5 +64,9 @@ TEST_CASE(MissionServerPackets_SelectedBoundariesAndRegistration) {
     Put(zone,0,0x100);std::array<std::uint8_t,11> central{};central[10]='$';CHECK(Throws([&] { packets.ReceiveMetadata(central); }));
     PacketDispatchHooks dispatchHooks;dispatchHooks.now=[] { return 0U; };dispatchHooks.record=[](PacketConnection&,std::span<const std::uint8_t>,std::uint16_t) {};
     dispatchHooks.terminate=dispatchHooks.close=dispatchHooks.release=[](PacketConnection&) { throw std::logic_error("등록만 검사하며 연결 종료를 선택하지 않는다"); };
-    RawPacketDispatch dispatch(OriginalEdition::Patch1078,dispatchHooks);RegisterMissionMetadata(dispatch,packets);CHECK(dispatch.Registration(0x72).version==1 && bool(dispatch.Registration(0x72).receive) && bool(dispatch.Registration(0x72).observer));CHECK(Throws([&] { dispatch.Registration(0x72).observer(1); }));
+    RawPacketDispatch dispatch(OriginalEdition::Patch1078,dispatchHooks);RegisterMissionMetadata(dispatch,packets);const auto& entry=dispatch.Registration(0x72);
+    CHECK(entry.version==1 && entry.receive && entry.packetObserver && !entry.observer);
+    std::array<std::uint8_t,14> image{};image.fill(0xa7);image[1]=0x72;Put(image,2,4,2);Put(image,6,4);const auto received=image;entry.NotifyObserver(image,0);CHECK(image==received);
+    auto expected=image;Put(expected,2,14,2);entry.NotifyObserver(image,1);CHECK(image==expected); // 원문+6 하위WORD4가 실제 선언 길이14를 쓰며 나머지 BYTE는 유지한다.
+    Put(image,6,0xffffffffU);const auto invalid=image;CHECK(Throws([&] { entry.NotifyObserver(image,1); }) && image==invalid); // sentinel 진단의 실제 미연결은 쓰기 전에 거부한다.
 }

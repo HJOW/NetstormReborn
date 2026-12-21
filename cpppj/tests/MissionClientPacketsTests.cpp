@@ -139,7 +139,16 @@ TEST_CASE(MissionClientPackets_RequiredEffectsAndRegistration) {
     try { missing.Receive(9,connection,packet); } catch (const std::logic_error&) { rejected=true; }CHECK(rejected && fixture.options[0]==0x77 && fixture.option==10);
     PacketDispatchHooks dispatchHooks;dispatchHooks.now=[] { return 1U; };dispatchHooks.record=[](PacketConnection&,std::span<const std::uint8_t>,std::uint16_t) {};dispatchHooks.terminate=[](PacketConnection&) {};dispatchHooks.close=[](PacketConnection&) {};dispatchHooks.release=[](PacketConnection&) {};
     RawPacketDispatch dispatch(OriginalEdition::Patch1078,std::move(dispatchHooks));RegisterMissionClientPackets(dispatch,*fixture.packets);
-    //8종모두실제수신기가있으며수신observer의0인자는원본처럼자연반환한다.
-    for (const auto type:std::array<std::uint32_t,8>{0x29,0x67,0x2b,0x2a,0x28,0x81,0x84,0x6e}) { const auto& entry=dispatch.Registration(type);CHECK(entry.version==1 && entry.mismatch==0 && entry.receive && entry.observer);entry.observer(0); }
+    // 원문의 가변4종은 같은 mutable 패킷을 받고 고정4종은 방향 전용 빈 몸체를 등록한다.
+    for (const auto type:std::array<std::uint32_t,8>{0x29,0x67,0x2b,0x2a,0x28,0x81,0x84,0x6e}) {
+        const auto& entry=dispatch.Registration(type);const bool variable=type==0x67 || type==0x2b || type==0x2a || type==0x81;
+        CHECK(entry.version==1 && entry.mismatch==0 && entry.receive && bool(entry.packetObserver)==variable && bool(entry.observer)!=variable);
+        std::array<std::uint8_t,4> untouched{0xaa,0xbb,0xcc,0xdd};const auto before=untouched;entry.NotifyObserver(untouched,0);CHECK(untouched==before); // 수신 방향은 짧은 실제 버퍼도 읽거나 쓰지 않는다.
+    }
+    // 각 원문 필드/기대 선언 길이의 고정 입력으로 등록된 실제 송신 장치의 효과를 확인한다.
+    for (const auto [type,offset,width,value,length]:std::array<std::array<std::uint32_t,5>,4>{{{0x2a,12,4,5,22},{0x2b,51,1,3,62},{0x67,5,2,2,9},{0x81,4,4,9,44}}}) {
+        std::array<std::uint8_t,64> image{};image.fill(0xa7);image[1]=static_cast<std::uint8_t>(type);Put(image,2,4,2);Put(image,offset,value,width);auto expected=image;Put(expected,2,length,2);
+        dispatch.Registration(type).NotifyObserver(image,1);CHECK(image==expected); // 길이WORD 밖의 헤더/본문/주변 표식은 그대로여야 한다.
+    }
     rejected=false;try { missing.Receive(9,connection,std::array<std::uint8_t,4>{1,0x29,34,0}); } catch (const std::out_of_range&) { rejected=true; }CHECK(rejected);
 }

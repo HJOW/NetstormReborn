@@ -108,11 +108,14 @@ TEST_CASE(MissionLogin_RequiredEffectsAndRegistration) {
     PacketDispatchHooks dispatchHooks;dispatchHooks.now=[] { return 100U; };dispatchHooks.record=[](PacketConnection&,std::span<const std::uint8_t>,std::uint16_t) {};dispatchHooks.terminate=[](PacketConnection&) {};dispatchHooks.close=[](PacketConnection&) {};dispatchHooks.release=[](PacketConnection&) {};
     RawPacketDispatch dispatch(OriginalEdition::Patch1078,std::move(dispatchHooks));RegisterMissionLogin(dispatch,*fixture.login);CHECK(dispatch.Registration(0x27).version==1 && dispatch.Registration(0x27).mismatch==0 && dispatch.Validate(LoginPacket(1).Bytes()));
 }
-// 외부 모드의 미복원 분기를 성공 처리하지 않고 Ready broadcast는 실제 별도 소비자를 요청한다.
+// 구현된 동시 접속의 이전 연결 종료와 선택된 전투섬 장치 누락·실제 Ready broadcast를 구별한다.
 TEST_CASE(MissionLogin_SelectedModesAndReadyBroadcast) {
-    LoginFixture fixture(Split("1,0,8,1,8,0,0,7501",','));PacketConnection connection;fixture.simulconnect=true;bool rejected=false;
-    try { fixture.login->Receive(-1,connection,LoginPacket(1).Bytes()); } catch (const std::logic_error&) { rejected=true; }CHECK(rejected && Get(fixture.players,180+0x50)==8 && fixture.begin==0);
-    fixture.simulconnect=false;fixture.missionWorld=false;rejected=false;
-    try { fixture.login->Receive(-1,connection,LoginPacket(1).Bytes()); } catch (const std::logic_error&) { rejected=true; }CHECK(rejected);
+    LoginFixture fixture(Split("1,0,8,1,8,0,0,7501",','));PacketConnection connection;fixture.simulconnect=true;
+    fixture.login->Receive(-1,connection,LoginPacket(1).Bytes());
+    CHECK(!fixture.trace.empty() && fixture.trace.front()=="Disconnect,1" && Get(fixture.players,180+0x50)==0x4b && fixture.begin==1 && fixture.fortCount==1 && fixture.player.playerKnown==1);
+    CHECK(std::count(fixture.trace.begin(),fixture.trace.end(),"World")==1); // 실제 미션 월드 Load는 원래 부모가 한 번 요청한다.
+    LoginFixture island(Split("1,0,8,1,8,0,0,7501",','));island.missionWorld=false;bool rejected=false; // 새 참여 입력이어야 전투섬 생성 분기를 실제 선택한다.
+    try { island.login->Receive(-1,connection,LoginPacket(1).Bytes()); } catch (const std::logic_error& error) { rejected=std::string_view(error.what())=="미션 로그인 실제 외부 몸체 미연결"; }
+    CHECK(rejected && island.fortCount==1 && island.begin==0 && Get(island.players,180+0x50)==0x0b && std::find(island.trace.begin(),island.trace.end(),"World")==island.trace.end());
     Put(fixture.players,180+0x50,0x40);Put(fixture.players,1440+0x50,0x40);fixture.login->SendReady(0);CHECK(fixture.trace.back()=="Broadcast,016e080002010000");
 }
