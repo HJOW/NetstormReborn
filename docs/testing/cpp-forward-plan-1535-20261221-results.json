@@ -1,0 +1,254 @@
+{
+  "unit": 1535,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "classification": "옛 수동 전술의 연결 접점·플랫폼 공간·공급 범위 준비 누락. 제품 규칙을 유지하고 검사 입력의 북동쪽 접근/추가 공급을 교정.",
+  "phases": {
+    "before": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 3.639,
+      "checks": [
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ],
+      "sourceSha256": "d5d6a21bffc1a0a4c3f5eea62703dd55731e9bb4bf3f09c1df74393f34ab87f8",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    },
+    "after-first": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 5.807,
+      "checks": [
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ],
+      "sourceSha256": "998b458320d67abc37e831e1d51d1cc30364395d999c12b90f5d69f934a3249d",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    },
+    "after-second": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 4.694,
+      "checks": [
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ],
+      "sourceSha256": "8599134da05e41e3e744e567550b6c75f3c287f9dcb1aac36a6850e6f724ac60",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    },
+    "after-third": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 4.619,
+      "checks": [
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ],
+      "sourceSha256": "2ab954a641549ba02a72e76316e34cd7bf0d5c9081981bf97f7a6f35b4eeae6a",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    },
+    "diagnostic": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 4.404,
+      "checks": [
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ],
+      "sourceSha256": "2ab954a641549ba02a72e76316e34cd7bf0d5c9081981bf97f7a6f35b4eeae6a",
+      "librarySourceSha256": "0426f173dfb1727e0246367cf584256d272f25a73d80bc53047ec6d1d500d5bc",
+      "executableSha256": "1e912d09c750c92d8f76c9b8382282d85c61aa6a5558abbac1c0ed6762bb0eec",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    },
+    "anchor-diagnostic": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 4.728,
+      "checks": [
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ],
+      "sourceSha256": "3d229e4b3ee4c889b2be344821efed4559b266b283acc5bcb849ed16ff62dcfa",
+      "librarySourceSha256": "0426f173dfb1727e0246367cf584256d272f25a73d80bc53047ec6d1d500d5bc",
+      "executableSha256": "ff4f013b3f7474e5553b23fed83e407201f592945bd318d5ebaaa3dd9268e6b4",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    },
+    "contact-diagnostic": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 4.667,
+      "checks": [
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ],
+      "sourceSha256": "d41d0ec6d847e46375b7498d4a063ffff6a9b145d4afee7a55fbf29b75f91378",
+      "librarySourceSha256": "0426f173dfb1727e0246367cf584256d272f25a73d80bc53047ec6d1d500d5bc",
+      "executableSha256": "c299454eb60ee114156c9a63d263a0cc00355209ed85bd6aeedef7ecdaed732b",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    },
+    "after-fourth": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 1,
+      "seconds": 4.586,
+      "checks": [
+        "place.has_value()"
+      ],
+      "totals": [
+        "1 test(s), 1 failed check(s)"
+      ],
+      "sourceSha256": "319b662429408dcd848800afa61ec4f3e0624d509669994ca3bad63ee2cf42e4",
+      "librarySourceSha256": "0426f173dfb1727e0246367cf584256d272f25a73d80bc53047ec6d1d500d5bc",
+      "executableSha256": "e9baf117269a6a3cdfc0ee44e30abcb0c435d21bde31be33bac5791ffc49d8af",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    },
+    "after-fifth": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 0,
+      "seconds": 8.239,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ],
+      "sourceSha256": "b39f03f79375e76dda224d2773549b413732dd0eeb25c1e858e4ee074e6ad530",
+      "librarySourceSha256": "0426f173dfb1727e0246367cf584256d272f25a73d80bc53047ec6d1d500d5bc",
+      "executableSha256": "e40e8fda991176c02e2d82fb5efe414e6ddd7f71f67a57a4055d082b9bc1bed5",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    },
+    "final": {
+      "name": "CampaignForwardBattle_NaturalTempleAssault",
+      "exit": 0,
+      "seconds": 8.361,
+      "checks": [],
+      "totals": [
+        "1 test(s), 0 failed check(s)"
+      ],
+      "sourceSha256": "a9246a5d1768e7c99dcc31cda4e4891fe94cd02fdc743bf3939e5e3f6e45d355",
+      "librarySourceSha256": "1506f39193d73ff3c8aa9b232dfeecc040bfdcec82822e9268a3353692b43e4b",
+      "executableSha256": "422bf00959536b0fe0aeccd3e029bf628c3ad22de49d45788d7bb0513ca3f6cb",
+      "productSha256": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48"
+    }
+  },
+  "resolvedCases": [
+    "CampaignForwardBattle_NaturalTempleAssault"
+  ],
+  "remainingCases": [],
+  "cpReg2CompletedCases": [
+    "CampaignSession_AiCarrierActionsUseActualWorldContentsAndLifetime",
+    "CampaignSession_ConstructionBuilderUsesActualMovementAndTime",
+    "CampaignSession_LocalLoginWorkshopHasActualPlacement",
+    "CampaignSession_LocalLoginGeneratorExtendsCannonFirstHit",
+    "CampaignCombatDraw_BodiesAndSixFlyingShadows",
+    "CampaignBurning_NaturalGeneratorCannonCombat",
+    "CampaignTempleShrapnel_NaturalSafeCannonCombat",
+    "CampaignForwardBattle_NaturalTempleAssault",
+    "CampaignSalvage_NaturalCannonActualTransportRefundCollapse",
+    "CampaignDais_SavedRecordFirstPopRegistersAltar",
+    "CampaignWindTower_RightClickConstructionAndFourFaces",
+    "CampaignWorkshopDisplay_All25ActualBodyAndColors",
+    "CampaignSharedStorage_TwoActualSessionsUseSamePhysicalArrays",
+    "CampaignSharedStorage_PartialConstructorReleasesPhysicalLease",
+    "CampaignSharedGameplay_TwoActualSessionsPublishAndRetireSameGlobals",
+    "CampaignSharedGameplay_ForeignAndPartialConstructionRetireLease",
+    "CampaignSession_StateRuntimeRetirement_ActualChildrenAndDestructorKeepOrdering",
+    "CampaignSession_MetaZoneCleanupUsesActualCurrentWorldDestroy",
+    "StateRuntimeCoordinator_RejectsForeignStorageKernelAndStaleGeneration",
+    "CampaignGuideWorldLifetime_InitClearsActualManagersBeforePriorSessionRetires",
+    "CampaignGuideWorldLifetime_GuideCloseBeforeStateOneKeepsPriorSessionAndNewZone",
+    "CampaignGuideWorldLifetime_ThreeConsecutiveTransitionsKeepOwnersUntilStateCleanup",
+    "CampaignGuideRelease_EndKeepsActualWorldInputAndOrdinaryAiLifetime",
+    "CampaignGuideRelease_AllBrainsAfterStateProofPreservesLiveFields",
+    "CampaignConstructionMana_EnergyBoltDrawsCurrentFrameAndShadow",
+    "CampaignManaAdditional_NativeEntryUsesRealManaAssetAndConditionalShadow",
+    "CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels"
+  ],
+  "focusedTargets": [
+    {
+      "name": "netstorm_guide_release_tests",
+      "exit": 0,
+      "seconds": 65.413,
+      "cases": 319,
+      "failedCases": 0,
+      "failedChecks": 0,
+      "failures": []
+    },
+    {
+      "name": "netstorm_world_generation_tests",
+      "exit": 0,
+      "seconds": 80.087,
+      "cases": 333,
+      "failedCases": 0,
+      "failedChecks": 0,
+      "failures": []
+    }
+  ],
+  "buildExit": 0,
+  "evidenceFindings": [
+    "원래 북쪽24다리 뒤 합법/신전 사격 후보 교집합 없음",
+    "공장15002/15181과 인접 아군 다리 모두 graph15·anchor15181·actualCursor와카메라 일치",
+    "150,107은 J/P 다리가 모서리에만 있어 실제 원문 주변 순회 접점0·terrain permission0",
+    "152,107의 예약 공간은 실제 주변 접점15487/15448·placement1이지만 추가 공급 전 describe0/s",
+    "실제 제네레이터143,104 HP700 완공 뒤 캐논152,107 HP600·정상 비용 소비·자연 신전HP5000→0/flags3"
+  ],
+  "planChanges": {
+    "protectedInput": "cpppj/tests/fixtures/campaign-forward-battle-north-plan.tsv",
+    "protectedInputUnchanged": true,
+    "searchBounds": [
+      116,
+      90,
+      166,
+      135
+    ],
+    "cannonPreference": [
+      152,
+      107
+    ],
+    "additionalBridgeInputs": 12,
+    "totalBridgeInputs": 36,
+    "additionalGeneratorInputs": 1,
+    "generatorFrames": 2400,
+    "battleWindowFrames": 43200,
+    "reservedFootprints": "다리와 추가 제네레이터가 캐논의 실제3×3 공간을 침범하지 않게 선택"
+  },
+  "preservedAssertions": [
+    "실제 생산 클릭·재고·우클릭 네 방향·미리보기·허용/공급·사격 MayTarget",
+    "실제 Drop/로컬 송수신·원래 TYPE cost만큼 SP 감소·실제 건설/완공",
+    "기존 자연 공격으로 적 신전 삭제 단언 유지·HP/SP/소유자/AI/난수/적중 성공값 주입 없음"
+  ],
+  "diagnosticsRemoved": true,
+  "diagnosticProductRestoredByteForByte": true,
+  "scope": "창 없는 기존1-1 부품 검사. GUI/TCP·사제 포획/희생·시나리오 승리·다른 판본 검증 추가 없음. AI 비용/생산 보류 유지.",
+  "productHashes": {
+    "Netstorm.exe": "5b443cf48528d6407223e3b1bdd804c1be4c8d961141356812c7c0254b594d48",
+    "R.exe": "e8108a877cf4dd9199fbe0823bf15eb82d2683921b06d14512c37c9096ed4263"
+  },
+  "productChanged": false,
+  "formatsChanged": false,
+  "protectedFiles": 2817,
+  "protectedUnchanged": true,
+  "actualUserDataUnchanged": true,
+  "previousEvidenceUnchanged": true,
+  "fullRegression": "CP-REG-2는 최초27사례 마감·두 공식 집중 전체 통과. 1514 기본 CTest 전체77실패/237체크는 재집계하지 않았고 CP-REG-3/7 판정은 남음.",
+  "next": "CP-REG-3 Pop·사제·건설 판정 후 CP-REG-7·공통 번역·최종 ZIP. 기존 보류/사용자 확인 유지.",
+  "evidence": {
+    "localPath": "extracted/evidence/cpppj/cpp-forward-plan-1535-20261221-evidence.zip",
+    "files": 60,
+    "bytes": 2530907,
+    "sha256": "f5b0dc026f93afc097dacd2e6a2fe0a89f4d4f8b3a8debf58d65c034b60f8a8a",
+    "committed": false
+  }
+}

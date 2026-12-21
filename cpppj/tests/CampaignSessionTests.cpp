@@ -3055,15 +3055,20 @@ void NaturalWorkshopPlacement(bool combat,bool burning=false,CellPoint cannonLoc
                     session.SetParticleView({0,0,0,0,1024,768},{});const Sid temple{15017};const auto initialTempleHp=Get(core.pool.Slot(temple),26); // 실제 남은 적 윈드 신전의 현재 HP를 읽는다.
                     const auto firingAt=[&](float x,float y) { const auto& type=core.types[128];return session.GunTargeting().MayTarget({x,y,static_cast<float>(x-type.footX*.5),static_cast<float>(y-type.footY*.5),128,0,1,0},temple); }; // 실제 창의 불가127,121과 자연 공략129,126을 같은 원본 ray로 구별한다.
                     CHECK(!firingAt(127,121) && firingAt(129,126));
-                    const auto leavesCannonSpace=[&] { //사용자가계획한136,120의캐논발자국을비워두도록다리후보만선택한다.
+                    const CellPoint cannonPlatform{152,107};CHECK(firingAt(static_cast<float>(cannonPlatform.x),static_cast<float>(cannonPlatform.y))); // 현재 북쪽 J형 다리의 직선 접점에 맞추고 실제 ray를 확인하는 전술 입력이다.
+                    const auto leavesCannonSpace=[&] { // 현재 전술의 캐논 발자국을 다리 후보에서 비워 둔다. 게임 배치 판정은 바꾸지 않는다.
                         const auto& previews=session.Cursor().Lifecycle();const auto& cannon=core.types[128];
-                        for (std::int32_t index=0;index<previews.previewCount;++index) { // 실제 커서가 표시한 다리 셀만 읽고 공간/방향/원본 배치 결과를 바꾸지 않는다.
-                            const auto raw=core.pool.Slot(CursorPreviewSid(previews.previews[static_cast<std::size_t>(index)]));if (raw[10]!=82) continue;
-                            const auto x=std::bit_cast<float>(Get(raw,14)),y=std::bit_cast<float>(Get(raw,18));if (x>=136-cannon.footX+1 && x<=136 && y>=120-cannon.footY+1 && y<=120) return false;
+                        for (std::int32_t index=0;index<previews.previewCount;++index) { // 실제 커서의 다리·제네레이터 미리보기만 읽고 공간/방향/배치 결과는 바꾸지 않는다.
+                            const auto raw=core.pool.Slot(CursorPreviewSid(previews.previews[static_cast<std::size_t>(index)]));if (raw[10]!=82 && raw[10]!=76) continue;
+                            const auto& footprint=core.types[raw[10]];const auto x=std::bit_cast<float>(Get(raw,14)),y=std::bit_cast<float>(Get(raw,18));if (x>=cannonPlatform.x-cannon.footX+1 && x-footprint.footX+1<=cannonPlatform.x && y>=cannonPlatform.y-cannon.footY+1 && y-footprint.footY+1<=cannonPlatform.y) return false; // 다리와 추가 제네레이터의 실제 전체 발자국이 캐논 공간을 침범하지 않게 한다.
                         }
                         return true;
                     };
-                    const auto plan=netstorm::test::rawscene::LoadFixture((std::filesystem::path(__FILE__).parent_path()/"fixtures/campaign-forward-battle-north-plan.tsv").string().c_str());std::uint64_t forwardFrame=90000,battleFrames=0; //기존동결계획을보존한북쪽수동전술입력이며HP/SP/배치성공을주입하지않는다.
+                    auto plan=netstorm::test::rawscene::LoadFixture((std::filesystem::path(__FILE__).parent_path()/"fixtures/campaign-forward-battle-north-plan.tsv").string().c_str());std::uint64_t forwardFrame=90000,battleFrames=0; // 기존 보호 전술 파일은 그대로 읽고 검사 소유 입력 사본에서 북동쪽 접근을 연장한다.
+                    const auto fireCommand=std::find_if(plan.rows.begin(),plan.rows.end(),[](const auto& row) { return !row.empty() && row[0]=="build-fire"; });CHECK(fireCommand!=plan.rows.end());if (fireCommand==plan.rows.end()) return;
+                    (*fireCommand)[2]=std::to_string(cannonPlatform.x);(*fireCommand)[3]=std::to_string(cannonPlatform.y); // 실제 배치 후보의 선호점만 바꾸며 성공/좌표 결과는 주입하지 않는다.
+                    const auto extension=static_cast<std::size_t>(fireCommand-plan.rows.begin());plan.rows.insert(fireCommand,std::vector<std::string>{"build","76",std::to_string(cannonPlatform.x),std::to_string(cannonPlatform.y),"2400"}); // 기존 공급 경계 안에서 실제 제네레이터를 건설·완공한 뒤 캐논에 공급한다.
+                    plan.rows.insert(plan.rows.begin()+static_cast<std::ptrdiff_t>(extension),12,std::vector<std::string>{"build","82",std::to_string(cannonPlatform.x),std::to_string(cannonPlatform.y),"120"}); // 북동쪽 실제 재고 다리12개 뒤 제네레이터와 캐논을 순서대로 건설하는 전술 입력이다.
                     const auto tickForward=[&] { const auto now=core.processState.now+1.0/60;wall+=1.0/60;session.RunFrame({now,wall,1.0/60,++forwardFrame},false);controls.Poll({InputCode::kRelease,500,350});menus.CleanupFrame(); }; // 실제 시계/입력/메뉴 정리를 한 프레임씩 진행한다.
                     for (const auto& command:plan.rows) { // 같은 실제 생산/커서/서버 경로에 명시 전략 입력을 순서대로 적용한다.
                         CHECK(command.size()==5);if (command.size()!=5) return;const auto wait=std::stoul(command[4]);
@@ -3076,14 +3081,14 @@ void NaturalWorkshopPlacement(bool combat,bool burning=false,CellPoint cannonLoc
                         CHECK(command[0]=="build" || command[0]=="build-fire");
                         const auto type=static_cast<std::uint32_t>(std::stoul(command[1]));const CellPoint preferred{std::stoi(command[2]),std::stoi(command[3])};const auto icon=production.Point(type);CHECK(icon.has_value());if (!icon) return;controls.Event({InputCode::kLeftButton,icon->x,icon->y});CHECK(session.CursorDropSettings().type==type);
                         std::optional<CellPoint> place;double nearest=1e9;std::uint32_t bestTurns{};std::size_t legalCandidates{},firingCandidates{};const auto orientations=type==82 ? 4U : 1U; // 다리는 실제 우클릭 네 방향을 비교하며 방문 후보의 배치/사격 관문을 구분해 센다.
-                        constexpr int searchLeft=116,searchTop=102,searchRight=150,searchBottom=135; //AI가점유한앞길을북쪽으로우회할수있는실제사용자후보범위다.
+                        constexpr int searchLeft=116,searchTop=90,searchRight=166,searchBottom=135; // 현재 북동쪽 끝149,111에서 캐논 발자국의 바깥쪽으로 우회할 수 있는 사용자 후보 범위다.
                         std::array<std::string,searchBottom-searchTop+1> candidateMap; //실패때합법L/사격F/교집합B의실제후보위치를보존한다.
                         for (auto& row:candidateMap) row.assign(searchRight-searchLeft+1,'.'); //지정지도범위와같은칸수만초기화한다.
                         for (std::uint32_t turns=0;turns<orientations;++turns) { // 방향 필드를 직접 쓰지 않고 사용자 우클릭으로 회전한다.
                             for (int x=searchLeft;x<=searchRight;++x) { //적섬까지의실제전방지도칸이다.
                                 for (int y=searchTop;y<=searchBottom;++y) { //북쪽우회후보를포함한발자국의공간/공급조건을실제미리보기로검사한다.
                                     const auto distance=(x-preferred.x)*(x-preferred.x)+(y-preferred.y)*(y-preferred.y);if (distance>=nearest) continue;ui.Point(session,{x,y},0,0,false);const bool fire=command[0]!="build-fire" || firingAt(session.CursorDropSettings().x,session.CursorDropSettings().y); // 현재 원본 사격 판정과 배치 판정은 독립 관측하며 결과를 쓰지 않는다.
-                                    legalCandidates+=session.CursorDropSettings().legal ? 1U : 0U;firingCandidates+=fire ? 1U : 0U;if (session.CursorDropSettings().legal && fire && (type!=82 || leavesCannonSpace())) { nearest=distance;place=CellPoint{x,y};bestTurns=turns; }
+                                    legalCandidates+=session.CursorDropSettings().legal ? 1U : 0U;firingCandidates+=fire ? 1U : 0U;if (session.CursorDropSettings().legal && fire && (type==128 || leavesCannonSpace())) { nearest=distance;place=CellPoint{x,y};bestTurns=turns; }
                                     candidateMap[static_cast<std::size_t>(y-searchTop)][static_cast<std::size_t>(x-searchLeft)]=session.CursorDropSettings().legal ? (fire ? 'B' : 'L') : (fire ? 'F' : '.');
                                 }
                             }
