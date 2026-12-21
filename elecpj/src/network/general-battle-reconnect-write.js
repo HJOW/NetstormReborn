@@ -4,6 +4,10 @@ import {writeSavedState,observeSavedStateWrite} from './raw-saved-state-write.js
 function amount(bits){const bytes=new DataView(new ArrayBuffer(4));bytes.setUint32(0,bits,true);return bytes.getFloat32(0,true);}
 // 파일 장치를 값형으로 빌리고 진단/localSp는 같은 현재 Session의 실제 저장소로 덮어쓴다.
 export function writeGeneralBattleReconnect(owner,devices={}){
+    // Native 부분 적재/메타의 저장은 FILE·SP 진단·현재 복구 전역을 건드리기 전에 유예한다. 독립 typed writer는 원문 계약을 유지한다.
+    if(owner.world.storage.usesNativeTransmissionDevices()&&(!owner.core.ownerMode.battle||!owner.reconnectCheckpointReady)){
+        owner.services.player.log?.(0x1d,'Reconnect checkpoint deferred until battle start completes\n');return;
+    }
     const local=owner.localStateGlobals,hooks={...devices,diagnose:()=>{
         const patch=owner.priestState.regen.patch,sp=owner.sp;let sample=patch.readSample();
         if((sp.offset>>>0)!==(sp.trackingOffset>>>0))owner.gameplayGlobals.patchDiagnostic().value=sample;

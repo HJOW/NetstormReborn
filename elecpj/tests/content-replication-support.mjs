@@ -23,5 +23,5 @@ export function contentReplicationScene(t, server) {
     const packets=[]; // 전송 장치 경계에서 실제 원본 writer가 작성한 선언 길이만 복사한다. 패킷 내용/승인 값은 만들지 않는다.
     storage.transmission.hooks.broadcastMutable=(bytes)=>{const length=bytes[2]|bytes[3]<<8;packets.push(bytes.slice(0,length));};
     app._clientSp.store().set(1,0x44c80000);app._clientSp.store().set(2,0x44c80000); // 각 독립 실제 SP 저장소의 시작 입력1600이다.
-    return{app,world,session,core:session.core(),storage,packets,sounds};
+    return{app,world,session,owner,core:session.core(),storage,packets,sounds};
 }

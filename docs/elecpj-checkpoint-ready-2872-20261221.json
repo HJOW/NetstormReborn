@@ -1,0 +1,108 @@
+{
+  "unit": "WB04-E2872",
+  "date": "2026-12-21",
+  "host": "HJOW-Athlon",
+  "sourceBase": "6c6df417b46932d39688dde4a4e73044ffb004db",
+  "cppContract": "CPP1526 Session reconnectCheckpointReady/Native writer guard/actual timer save boundary",
+  "before": {
+    "newTests": 3,
+    "pass": 0,
+    "fail": 3,
+    "log": "extracted/checkpoint-ready-2872-before.log"
+  },
+  "finalTests": {
+    "newNativeSessionFile": 10,
+    "electronFocused": 59,
+    "node22ElectronFocused": 46,
+    "webNode26Focused": 51,
+    "webNode22Focused": 51,
+    "webGates": 15,
+    "hostMap": 5,
+    "boundaryTests": 2,
+    "fail": 0
+  },
+  "checks": {
+    "webLint": 0,
+    "electronLint": 0,
+    "webBuild": 0,
+    "electronBuild": 0,
+    "portMap": 0,
+    "boundariesFinal": 0
+  },
+  "boundaries": {
+    "firstCheck": "stale source hash and throw line locations",
+    "diff": "extracted/checkpoint-ready-2872-boundaries-diff.json",
+    "changedHashes": 1,
+    "shiftedThrowLocations": 5,
+    "lineDelta": 2,
+    "sameModulesAndExpressions": true,
+    "markedFiles": 56,
+    "directThrows": 28,
+    "throwModules": 15
+  },
+  "webBundleBytes": 6174059,
+  "actualWindows": false,
+  "actualBothEndsLossAndStartComplete": false,
+  "counterAfter": {
+    "electron": 2,
+    "node26": 2,
+    "node22": 1
+  },
+  "files": {
+    "webpj/www/core/raw-campaign-session-owners.js": {
+      "bytes": 94885,
+      "sha256": "1edb5f70610b0aeb4f1d6ca8560c32da120274075e7fc88b177085c3ef291501"
+    },
+    "webpj/www/core/raw-campaign-session-login-front.js": {
+      "bytes": 59807,
+      "sha256": "709c560aea51aaa9a586a7d6d2922c9b76c01a6f229dc3a95479c58af1385bf3"
+    },
+    "webpj/www/dist/netstorm.bundle.js": {
+      "bytes": 6174059,
+      "sha256": "93d3daec7828d69a1ff929561e8dc4ef534e3984bf21a1180677b33df4e5b901"
+    },
+    "elecpj/src/network/general-battle-reconnect-write.js": {
+      "bytes": 2571,
+      "sha256": "6203eecda0c166f653afce2dfd79cde754192ef2462235b2c81a7f2db59eb7a2"
+    },
+    "elecpj/src/network/general-battle-session-login-front.js": {
+      "bytes": 7025,
+      "sha256": "1e585b8c6111a665d0c6d6ff271ba44f3c5f2c6e03fa0c150156a89108c2745f"
+    },
+    "elecpj/tests/content-replication-support.mjs": {
+      "bytes": 2972,
+      "sha256": "888fe9cf33170af814cd986ec8458d07c797dfc606c01a3609853b8d1aa89ee5"
+    },
+    "elecpj/tests/native-reconnect-readiness.test.mjs": {
+      "bytes": 6924,
+      "sha256": "4d2e28e784488e9f12ff85c00c89438bff476a3fa9e375772c431eca25de2819"
+    },
+    "elecpj/HOST_BOUNDARIES.json": {
+      "bytes": 13637,
+      "sha256": "95e8d3efd24aafa2f6d7c04020a730120d507d4627a1aaa738e5c56fbf2d25d0"
+    }
+  },
+  "logs": [
+    "extracted/checkpoint-ready-2872-after-r1.log",
+    "extracted/checkpoint-ready-2872-before.log",
+    "extracted/checkpoint-ready-2872-boundaries-final.log",
+    "extracted/checkpoint-ready-2872-boundaries-write.log",
+    "extracted/checkpoint-ready-2872-boundaries.log",
+    "extracted/checkpoint-ready-2872-boundary-tests.log",
+    "extracted/checkpoint-ready-2872-el-build.log",
+    "extracted/checkpoint-ready-2872-el-final.log",
+    "extracted/checkpoint-ready-2872-el-lint-final.log",
+    "extracted/checkpoint-ready-2872-el-lint.log",
+    "extracted/checkpoint-ready-2872-focused-r1.log",
+    "extracted/checkpoint-ready-2872-focused-r2.log",
+    "extracted/checkpoint-ready-2872-host-map.log",
+    "extracted/checkpoint-ready-2872-map.log",
+    "extracted/checkpoint-ready-2872-node22-el-final.log",
+    "extracted/checkpoint-ready-2872-node22-el.log",
+    "extracted/checkpoint-ready-2872-node22-web.log",
+    "extracted/checkpoint-ready-2872-web-build.log",
+    "extracted/checkpoint-ready-2872-web-focused.log",
+    "extracted/checkpoint-ready-2872-web-gates.log",
+    "extracted/checkpoint-ready-2872-web-lint.log"
+  ]
+}

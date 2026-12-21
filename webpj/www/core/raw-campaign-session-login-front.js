@@ -219,6 +219,8 @@ export class RawCampaignSessionLoginFront {
     cleanupReconnectClients() { throw new Error('비미션 재접속 정리는 후속 단계'); }
     // 일반 파일 저장은 호스트 Front가 같은 Session의 실제 writer를 선택하며 기본 미션의 자연 관문/기존 오류는 유지한다.
     reconnectSaveDevices() { return { saveReconnect: () => this.#saveReconnect() }; }
+    // 타이머 완료의 저장 장치다. 기본 미션은 기존 저장 관문을 유지하고 호스트만 실제 완료 표식을 연결한다.
+    reconnectTimerSaveDevices() { return this.reconnectSaveDevices(); }
     // CPP 004b6730의 전투 주기 재접속 저장이다. 전투에서만 실제 wall로 만료를 검사하고 Login의 실제 재접속 저장을 예약한다. (2026-12-09 WB04-E1857)
     pollReconnectSave() {
         const o = this.#live();
@@ -231,7 +233,7 @@ export class RawCampaignSessionLoginFront {
             configInt: (key) => this.#need('configInt', '로그인 타이머 설정')(key, 30), wallSeconds: effects.wallSeconds, clock: effects.clock,
             broadcast: (packet) => { if (effects.observePacket) this.#need('log', '타이머 방송')(`Timer broadcast local${o.state.assetState.localOwner}\n`); o.tables.broadcast.send(packet); },
             priestRefresh: (owner) => o.priestParticipation.refresh(owner), connection: (id) => id === 9 && this.#transport('exists')(9),
-            remoteStatus: (id) => o.state.connectionActivity.receive(id), ...this.reconnectSaveDevices(),
+            remoteStatus: (id) => o.state.connectionActivity.receive(id), ...this.reconnectTimerSaveDevices(),
             closeProgress: () => { if (effects.closeTimerProgress) effects.closeTimerProgress(); else this.#closeProgress(); },
             log: (_kind, text) => this.#need('log', '로그인 타이머 기록')(text), abortBattle: effects.abortBattle,
             progress: () => { const body = this.timer.progressText(this.#need('frameWallSeconds', '로그인 진행 시각')(), this.#need('translate', '로그인 진행 번역')); local.loginProgressSerial().value = this.#need('showTimerProgress', '로그인 진행 창')(body); },

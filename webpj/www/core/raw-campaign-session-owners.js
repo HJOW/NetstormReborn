@@ -187,6 +187,8 @@ export class RawCampaignSessionOwners {
     combatModules = null; combat = null; iceRicochet = null; tutorialTechnologyCommand = 0x020000b5;
     // 같은 실제 신전 상승 부모와 현재 Runtime/snapshot/공통 명령 슬롯이다. 상위 Load가 나중에 채운다.
     vortexModules = null; vortexAscend = null; vortexDeparture = null; vortexSnapshot = null; runtime = null; objectCommand = null; loaded = false;
+    // 실제 로그인 타이머의 시작 후반 완료 뒤에만 켠다. 소비 후0인 Begin/phase14와 별개인 이 Session의 복구 게시 허용이다.
+    reconnectCheckpointReady = false;
     // 독립 Session의 지역없음 번호와 실제 Subscriber64BYTE 이름 주소다.
     noRegion = 127; handle;
     // 현재 자산 처리기/예약 피해와 후속 생성자에서 채울 실제 이동·건설·의식 슬롯이다.

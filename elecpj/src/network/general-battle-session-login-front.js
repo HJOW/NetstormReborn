@@ -37,6 +37,8 @@ export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront
     cleanupReconnectClients(){return cleanupGeneralBattleReconnectClients(this.#fortOwner());}
     // 실제 로그인 타이머 완료가 선택한 같은 Session/SP 진단·현재 전역과 실제 파일 writer만 실행한다.
     reconnectSaveDevices(){return{saveReconnect:()=>writeGeneralBattleReconnect(this.#fortOwner(),this.#reconnectEffects)};}
+    // 실제 시작/사제 갱신·Begin 소비가 끝난 타이머의 저장 경계에서만 같은 Session의 게시를 허용한다.
+    reconnectTimerSaveDevices(){const devices=this.reconnectSaveDevices();return{...devices,saveReconnect:()=>{this.#fortOwner().reconnectCheckpointReady=true;return devices.saveReconnect();}};}
     // 등록72h metadata가 선택한 일반/특수 중앙섬을 같은 현재 World와 지역 파일 정책에 연결한다.
     centralIslandDevices(){return{randomCentral:(record)=>buildGeneralBattleCentralIsland(this.#fortOwner(),record),surroundedCentral:()=>loadGeneralBattleSurroundedCentral(this.#fortOwner(),(selected)=>this.fortFileHooks(selected))};}
     // 자기/원격 Fort 패킷을 같은 일반 World와 현재 사용자 파일 장치에 연결한다.
