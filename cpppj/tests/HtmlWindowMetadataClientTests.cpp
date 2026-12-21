@@ -115,11 +115,15 @@ TEST_CASE(HtmlWindowMetadataClient_FileMenusActualConfigRowsAndSharedRing) {
     }
 }
 
-// 실제 % 목록의 두 번 Config/VFS 조회 뒤에도 원문의 replacement 길이만 복사하는 메타를 유지한다.
+// 실제 Client의 NB08 수정 목록은 두 번 Config/VFS 조회 뒤 전체 링크·꼬리·NUL을 보존한다.
 TEST_CASE(HtmlWindowMetadataClient_InlineFilesActualQueriesAndPhysicalPartialCopy) {
     std::uint32_t queries{};netstorm::o::ConfigInterface config([&](auto path)->std::optional<std::vector<std::uint8_t>> { const auto lower=netstorm::o::AsciiLower(path);const std::string text=lower=="probe" ? "value="+std::to_string(++queries)+"\n" : "title=Cee\n";return std::vector<std::uint8_t>(text.begin(),text.end()); });config.Configuration().Assign("ready=1\nmissionSpec={local.1}\n");MetadataScene scene;
     auto files=std::make_shared<TellFileMenus>(config,[](auto pattern) { CHECK(pattern=="input");return std::vector<std::string>{"d/c.english"}; });auto context=scene.Context();context.metadata.fileMenus=files;const auto before=scene.Count(),root=scene.Create(std::move(context));const std::string prefix="HEAD "+std::string(128,'P')+' ',source=prefix+"$Menu=%input,Config,{@probe.value} \nTAIL";std::array<char,8192> buffer;buffer.fill('!');std::copy(source.begin(),source.end(),buffer.begin());buffer[source.size()]=0;
-    CHECK(scene.menus->ProcessHtmlMetadata(root,buffer)==1 && queries==2 && scene.strings.Index()==1 && scene.Root(root).menuColumns==1 && std::string(buffer.data())==prefix+"TAIL" && buffer[source.size()+1]=='!' && config.Registry().FindByName("cur")==nullptr && config.Registry().FindByName("c")!=nullptr);
+    const auto physicalBefore=buffer;const std::string expected=prefix+"\n<a herf=\"cmd:Config,2\">Cee</a>TAIL"; // 두 번째 실제 인자 조회 결과와 원문 herf 철자를 그대로 기대한다.
+    CHECK(scene.menus->ProcessHtmlMetadata(root,buffer)==1 && queries==2 && scene.strings.Index()==1 && scene.Root(root).menuColumns==1);
+    CHECK(std::string(buffer.data())==expected && buffer[expected.size()]=='\0' && buffer[source.size()+1]=='!');
+    CHECK(std::equal(buffer.begin()+source.size()+1,buffer.end(),physicalBefore.begin()+source.size()+1)); // 원래 물리 문자열 바깥의 잔류 바이트까지 유지한다.
+    CHECK(config.Registry().FindByName("cur")==nullptr && config.Registry().FindByName("c")!=nullptr);
     scene.menus->CloseHtmlWindows();CHECK(scene.Count()==before && scene.menus->MenuInstances()==0); // 실제 비부착 메뉴 스택도 같은 HTML 수명에서 반납한다.
 }
 

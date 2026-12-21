@@ -53,6 +53,8 @@ TEST_CASE(ScreenScroll_CameraUsesActualRendererDirtyAndNextDraw) {
     hooks.scroll=[&](auto x,auto y,auto w,auto h,auto dx,auto dy) { ScrollScreenPixels(pixels,16,16,12,x,y,w,h,dx,dy); };hooks.updateMouse=[](auto) {};
     hooks.addDirty=[&](auto rect,auto value) { renderer.Invalidate(rect,value); };
     CommitCameraTarget({camera.RendererView(),camera.Snapshot(),camera.Target(),renderer.CameraRedraw(),world,renderer.CameraDirtyEntries()},{flags,denominator,width,height,viewport,clip,mouse},hooks);
-    CHECK(renderer.CameraRedraw()==1 && !renderer.CameraDirtyEntries().empty());const auto drawn=renderer.Draw(pixels,16);CHECK(drawn.size()==1 && drawn[0].left==0 && drawn[0].right==16 && renderer.CameraRedraw()==0);
-    renderer.Present([](auto) {});CHECK(renderer.CameraDirtyEntries().empty());
+    CHECK(renderer.CameraRedraw()==1 && !renderer.CameraDirtyEntries().empty());const auto drawn=renderer.Draw(pixels,16);CHECK(drawn.size()==1 && drawn[0].left==0 && drawn[0].top==0 && drawn[0].right==16 && drawn[0].bottom==12 && renderer.CameraRedraw()==1); // Draw 뒤에도 Present가 소비할 현재 카메라 표식을 보존한다.
+    std::vector<ScreenRect> presented;renderer.Present([&](auto rect) { presented.push_back(rect); }); // 실제 내보내기에서만 전체 화면을 한 번 제출한다.
+    CHECK(presented.size()==1 && presented[0].left==0 && presented[0].top==0 && presented[0].right==16 && presented[0].bottom==12);
+    CHECK(renderer.CameraRedraw()==0 && renderer.CameraDirtyEntries().empty() && renderer.PresentCount()==1);
 }

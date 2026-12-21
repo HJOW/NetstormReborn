@@ -122,26 +122,46 @@ TEST_CASE(DialogBodyLayout_ActualFontRasterUsesContentClip) {
 // 실제 Early1/2에 있는 모든 그림 형태를 자산 이름/논리 선택/물리 SHP/기준점/클립에 연결한다.
 TEST_CASE(DialogBodyLayout_EarlyMissionActualPicturesAndHeaders) {
     auto& assets=Assets();auto& game=assets.Game();DialogBodyLayout body(assets.fonts,assets.palette,game);HtmlTextParserState state;HtmlTextParserGlobals globals;
-    HtmlTextParserHooks hooks;BindHtmlPictureText(hooks);
+    HtmlTextParserHooks hooks;BindHtmlPictureText(hooks,true); // 실제 PATCH Tell/Help와 같은 마나 별칭 호환 경계를 선택한다.
+    const auto cdRoot=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originalCD";netstorm::o::BaseFileSystem cdFiles(cdRoot);cdFiles.RegisterArchive(cdRoot/"netstorm.tarc");
+    const GameAssets cd(cdFiles,netstorm::o::OriginalEdition::Cd1072);const auto& cdMana=cd.Find("mana");bool checkedSupplement{}; // 제품 내장 보충 배열과 독립적인 보호 CD 원본을 기대 자료로 사용한다.
+    CHECK(cd.Shapes().Blocks()[cdMana.block].frames.size()==25 && game.Find("mana").definition.clusters.size()==8); // UI 보충과 월드8프레임은 구별한다.
     // 원본 tutorial1/2.english의 그림에 닫는 따옴표가 빠진 형태도 그대로 검사한다.
     for (const auto* source:{"<!\"geyser.*\">","<!\"nugget.*\">","<!\"priest.*\">","<!\"windvortex.*\">","<!\"sunFactory.*\">","<!\"mana.17\">","<!\"mana.11\">","<!\"mana.3\">","<!\"mana.8>","<!\"mana.9>","<!\"mana.10>"}) {
         const auto converted=HtmlPictureText(std::string_view(source).substr(1));const auto dot=converted.find('.');const auto name=converted.substr(3,dot-3);
         const auto& type=game.Find(name);const auto number=game.TypeTable().Find(name);CHECK(number>=0);
         auto frame=converted[dot+1]=='*' ? (type.definition.specialFrames.gumpFrame==-1 ? type.definition.specialFrames.defaultFrame : type.definition.specialFrames.gumpFrame) : std::stoi(converted.substr(dot+1));
-        const auto count=static_cast<int>(type.definition.clusters.size());if (std::min(frame,count)<0) frame=0;else if (frame>=count) frame=count;
+        const bool mana=name=="mana"; // 오래된 문서의 다섯 번호는 CPP1335의 표시 호환 규칙이다.
+        if (mana) { switch (frame) { case 8:frame=4;break;case 9:frame=5;break;case 10:frame=6;break;case 11:frame=7;break;case 17:frame=9;break;default:break; } }
+        const auto count=mana ? 25 : static_cast<int>(type.definition.clusters.size());if (std::min(frame,count)<0) frame=0;else if (frame>=count) frame=count;
         body.SetBody(source,assets.Context(),state,globals,hooks);const auto result=body.Layout(480,{20,30},{20,30,500,230});
         if (frame>=count) {
-            CHECK(result.sprites.empty() && result.maximumWidth==0 && result.height==14); // 원본 mana는8프레임뿐이므로 8이상은 clamp→Lookup거부다.
+            CHECK(result.sprites.empty() && result.maximumWidth==0 && result.height==14); // 선택한 UI 자원의 실제 논리 프레임 밖은 clamp→Lookup 거부다.
             continue;
         }
         if (result.sprites.size()!=1) std::fprintf(stderr,"Tell picture %s type %d selected %d default %d gump %d clusters %zu sprites %zu\n",name.c_str(),number,frame,type.definition.specialFrames.defaultFrame,type.definition.specialFrames.gumpFrame,type.definition.clusters.size(),result.sprites.size());
         CHECK(result.sprites.size()==1);
         if (result.sprites.size()!=1) continue;
-        const auto& sprite=result.sprites[0];const auto metrics=game.Shapes().SquidMetrics(type.block,static_cast<std::size_t>(frame));const auto& rawType=game.TypeTable().Types()[static_cast<std::size_t>(number)];
-        CHECK(sprite.database==&game.Shapes() && sprite.block==type.block && sprite.frame==static_cast<std::size_t>(frame));
+        const auto& sprite=result.sprites[0];const auto metrics=mana ? cd.Shapes().SquidMetrics(cdMana.block,static_cast<std::size_t>(frame)) : game.Shapes().SquidMetrics(type.block,static_cast<std::size_t>(frame));const auto& rawType=game.TypeTable().Types()[static_cast<std::size_t>(number)];
+        CHECK(sprite.database && (mana ? sprite.database!=&game.Shapes() && sprite.block==0 : sprite.database==&game.Shapes() && sprite.block==type.block) && sprite.frame==static_cast<std::size_t>(frame));
+        if (mana && sprite.database && !checkedSupplement) {
+            CHECK(sprite.database->Blocks().size()==1 && sprite.database->Blocks()[0].frames.size()==25);
+            for (std::size_t index=0;index<25;++index) { // 실제 UI 출력 자원의 모든 헤더/불투명/투명 픽셀을 보호 CD와 독립 대조한다.
+                CHECK(sprite.database->SquidHeader(0,index)==cd.Shapes().SquidHeader(cdMana.block,index));
+                const auto& actualFrame=sprite.database->Blocks()[0].frames[index];const auto& expectedFrame=cd.Shapes().Blocks()[cdMana.block].frames[index];
+                CHECK(actualFrame.IsSpecial()==expectedFrame.IsSpecial());
+                if (expectedFrame.IsSpecial()) { // 메타 레코드는 그림으로 Decode하지 않고 원시 VFX 헤더24바이트를 대조한다.
+                    const auto actual=sprite.database->Bytes().subspan(actualFrame.offset,24),expected=cd.Shapes().Bytes().subspan(expectedFrame.offset,24);CHECK(std::equal(actual.begin(),actual.end(),expected.begin()));continue;
+                }
+                const auto actual=sprite.database->Decode(0,index),expected=cd.Shapes().Decode(cdMana.block,index);CHECK(actual.width==expected.width && actual.height==expected.height && actual.indices==expected.indices && actual.opacity==expected.opacity);
+                if (index<8) { const auto patch=game.Shapes().Decode(type.block,index);CHECK(game.Shapes().SquidHeader(type.block,index)==cd.Shapes().SquidHeader(cdMana.block,index) && patch.width==expected.width && patch.height==expected.height && patch.indices==expected.indices && patch.opacity==expected.opacity); } // 기존 월드 앞8그림도 불변임을 확인한다.
+            }
+            checkedSupplement=true;
+        }
         CHECK(sprite.x==20+metrics.hotspotX-rawType.hotspotX && sprite.y==30+std::max<int>(metrics.hotspotY-rawType.hotspotY,assets.fonts.Get(0).Ascent()));
         CHECK(sprite.clip.left==20 && sprite.clip.bottom==230 && !sprite.shadow && !sprite.colors);CHECK(result.maximumWidth==metrics.width && result.height==std::max<int>(14,metrics.height));
     }
+    CHECK(checkedSupplement); // 보충 자원을 한 번도 실제 출력하지 않은 빈 성공을 거부한다.
 }
 // 실제 다중 줄 # 맞춤→외부Clone의 배율1 초기화와 폭 변경/페이지 교체를 같은 그림 저장소에서 수행한다.
 TEST_CASE(DialogBodyLayout_ActualPictureBufferCloneAndRasterClip) {
