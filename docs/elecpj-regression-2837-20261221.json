@@ -1,0 +1,66 @@
+{
+  "source": "d584a75c61ea8c1792bd4d539e5c87e8c0b55fa0",
+  "exitCodes": {
+    "main": 0,
+    "lan2": 0,
+    "lan4": 0,
+    "lan3": 0,
+    "lan1": 0,
+    "lan5": 0
+  },
+  "elapsedSeconds": 760.7261552999989,
+  "counts": {
+    "electron-main": {
+      "tests": 3945,
+      "pass": 3945,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "electron-lan1": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "electron-lan2": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "electron-lan3": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "electron-lan4": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "electron-lan5": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "rawTotal": 3960,
+  "excludedFilePlaceholder": 1,
+  "totalTests": 3959,
+  "unchangedSource": true
+}
