@@ -439,7 +439,10 @@ export class RawCampaignSession {
     sendConnectionHeartbeat(broadcast) {
         const o = this.#live(); if (!this.#login) throw new Error('활동 송신의 실제 Login 없음');
         const packet = Uint8Array.of(1, 0x64, 5, 0, 0);
-        if (broadcast) o.tables.broadcast.send(packet); else this.#login.send(9, packet);
+        if (broadcast) {
+            if (o.world.storage.usesNativeTransmissionDevices()) o.world.storage.broadcastAssetPacket(packet);
+            else o.tables.broadcast.send(packet);
+        } else this.#login.send(9, packet);
     }
     // Client 프레임은 같은 Login 타이머를 실행하며 기한 0은 타이머 본체가 처리한다.
     runConnectionLoginTimer() { this.#live(); if (this.#login) this.#login.timer.run(false); }

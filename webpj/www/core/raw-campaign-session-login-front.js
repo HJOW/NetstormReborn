@@ -115,6 +115,12 @@ export class RawCampaignSessionLoginFront {
     #live() { if (this.#disposed) throw new Error('반납한 Session Login 앞단'); return this.#owner; }
     // 호출 시 선택된 현재 전송 장치만 요구한다.
     #transport(name) { this.#live(); const device = this.transport[name]; if (typeof device !== 'function') throw new Error(`Login 전송 ${name} 미연결`); return device; }
+    // Native 로그인은 현재 Player/Registry/Source 장치에 호출별 mutable 사본을 보낸다. 독립 typed 표의 기존 선택은 보존한다.
+    #broadcast(packet) {
+        const o = this.#live(), storage = o.world.storage;
+        if (storage.usesNativeTransmissionDevices()) storage.broadcastAssetPacket(Uint8Array.from(packet));
+        else o.tables.broadcast.send(packet);
+    }
     // 현재 실제 Session 진단을 호출한다.
     #assertion(expression) { const o = this.#live(); if (typeof o.services.ai?.assertion !== 'function') throw new Error('Login 진단 장치 누락'); o.services.ai.assertion(expression); }
     // 현재 Login이 보관한 실제 MessageBoard 장치에 안내를 전달한다.
@@ -231,7 +237,7 @@ export class RawCampaignSessionLoginFront {
         const o = this.#live(), effects = this.#effects, local = o.localStateGlobals;
         return {
             configInt: (key) => this.#need('configInt', '로그인 타이머 설정')(key, 30), wallSeconds: effects.wallSeconds, clock: effects.clock,
-            broadcast: (packet) => { if (effects.observePacket) this.#need('log', '타이머 방송')(`Timer broadcast local${o.state.assetState.localOwner}\n`); o.tables.broadcast.send(packet); },
+            broadcast: (packet) => { if (effects.observePacket) this.#need('log', '타이머 방송')(`Timer broadcast local${o.state.assetState.localOwner}\n`); this.#broadcast(packet); },
             priestRefresh: (owner) => o.priestParticipation.refresh(owner), connection: (id) => id === 9 && this.#transport('exists')(9),
             remoteStatus: (id) => o.state.connectionActivity.receive(id), ...this.reconnectTimerSaveDevices(),
             closeProgress: () => { if (effects.closeTimerProgress) effects.closeTimerProgress(); else this.#closeProgress(); },
@@ -304,7 +310,7 @@ export class RawCampaignSessionLoginFront {
                 this.#send(id, packet, false);
             },
             peerAddress: (owner) => this.#transport('peerAddress')(owner | 0),
-            send: (target, packet) => this.#send(target, packet, true), broadcast: (packet) => o.tables.broadcast.send(packet),
+            send: (target, packet) => this.#send(target, packet, true), broadcast: (packet) => this.#broadcast(packet),
             flush: () => this.#transport('flush')(), wallSeconds: effects.wallSeconds, clock: effects.clock, spBits: (owner) => o.sp.get(owner),
             applyOptions: (packet) => { if (!this.client) throw new Error('현재 Login 클라이언트 옵션 수신기 미연결'); this.client.options(0, packet); },
             clearTypes: () => this.options.clearTypes(), sendPlayer: (owner, target) => this.metadata.sendPlayer(owner, target),

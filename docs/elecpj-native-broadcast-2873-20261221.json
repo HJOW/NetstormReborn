@@ -1,0 +1,134 @@
+{
+  "unit": "WB04-E2873",
+  "date": "2026-12-21",
+  "host": "HJOW-Athlon",
+  "sourceBase": "17c303e0b506b3d16e56036ed7820485da910838",
+  "cppContract": "CPP1528 Native Ready/Begin/64h current Player/Registry/Source broadcast",
+  "before": {
+    "log": "extracted/native-broadcast-2873-before-r3.log",
+    "tests": 2,
+    "pass": 0,
+    "fail": 2,
+    "nativeBroadcastCalls": 0
+  },
+  "tests": {
+    "newNativeRouting": 5,
+    "electronNode26Focused": 64,
+    "electronNode22Focused": 64,
+    "webNode26Focused": 51,
+    "webNode22Focused": 51,
+    "webGates": 15,
+    "hostMap": 5,
+    "boundaryTests": 2,
+    "fail": 0
+  },
+  "checks": {
+    "webLint": 0,
+    "electronLint": 0,
+    "webBuild": 0,
+    "electronBuild": 0,
+    "portMap": 0,
+    "boundaries": 0
+  },
+  "nativeRoutingTestsHaveRemoteSocket": false,
+  "actualWindowsRun": false,
+  "actualBothEndsStartHeartbeatCheckpointComplete": false,
+  "webBundleBytes": 6174265,
+  "boundaries": {
+    "markedFiles": [
+      {
+        "module": "webpj/www/core/raw-campaign-session-login-front.js",
+        "before": "fcb7dab415e28958622dde4a6a519cbde924d6e7862e80dec998c1cebdc9aebb",
+        "after": "a897c006a8479bee38752153c106c158648a6a026cfd1aa68f4135749a2f8ce1"
+      }
+    ],
+    "throws": [
+      {
+        "module": "webpj/www/core/raw-campaign-session-login-front.js",
+        "beforeLine": 216,
+        "afterLine": 222,
+        "sameExpression": true
+      },
+      {
+        "module": "webpj/www/core/raw-campaign-session-login-front.js",
+        "beforeLine": 253,
+        "afterLine": 259,
+        "sameExpression": true
+      },
+      {
+        "module": "webpj/www/core/raw-campaign-session-login-front.js",
+        "beforeLine": 330,
+        "afterLine": 336,
+        "sameExpression": true
+      },
+      {
+        "module": "webpj/www/core/raw-campaign-session-login-front.js",
+        "beforeLine": 354,
+        "afterLine": 360,
+        "sameExpression": true
+      },
+      {
+        "module": "webpj/www/core/raw-campaign-session-login-front.js",
+        "beforeLine": 355,
+        "afterLine": 361,
+        "sameExpression": true
+      },
+      {
+        "module": "webpj/www/core/raw-campaign-session-login-front.js",
+        "beforeLine": 356,
+        "afterLine": 362,
+        "sameExpression": true
+      }
+    ]
+  },
+  "counterAfter": {
+    "electron": 3,
+    "node26": 3,
+    "node22": 2
+  },
+  "files": {
+    "webpj/www/core/raw-campaign-session-login-front.js": {
+      "bytes": 60198,
+      "sha256": "077e12a556403aa1a64209d0193b5a2a7caa558cf584c787396545ec720d8e2a"
+    },
+    "webpj/www/core/raw-campaign-session.js": {
+      "bytes": 151342,
+      "sha256": "7ff1700689e5e209d9061f7ef16b6b2f26ddef4b4c1ae85c0d4fc4238c1b887d"
+    },
+    "webpj/www/dist/netstorm.bundle.js": {
+      "bytes": 6174265,
+      "sha256": "5047d087d1eed272932777fa303dabc08638dd263bdbdce3d583671e313062d9"
+    },
+    "elecpj/tests/native-login-broadcast.test.mjs": {
+      "bytes": 5602,
+      "sha256": "657ec5c832e9bfe811de2d980314fc99488330047babd0ee1a04506a2f793f1c"
+    },
+    "elecpj/tests/content-replication-support.mjs": {
+      "bytes": 3181,
+      "sha256": "819bbe9a797185e3e66734fa99f95e01b2e0ef6dbb3d1e6cf5002791fc1e1f7d"
+    },
+    "elecpj/HOST_BOUNDARIES.json": {
+      "bytes": 13637,
+      "sha256": "437a80d6c4bc64896b9c0e5bff4e837433f021e4e5d05a04be651b9e62ca6336"
+    }
+  },
+  "logs": [
+    "extracted/native-broadcast-2873-after-r1.log",
+    "extracted/native-broadcast-2873-before-r1.log",
+    "extracted/native-broadcast-2873-before-r2.log",
+    "extracted/native-broadcast-2873-before-r3.log",
+    "extracted/native-broadcast-2873-boundaries-write.log",
+    "extracted/native-broadcast-2873-boundaries.log",
+    "extracted/native-broadcast-2873-el-build.log",
+    "extracted/native-broadcast-2873-el-lint.log",
+    "extracted/native-broadcast-2873-el-map.log",
+    "extracted/native-broadcast-2873-focused-r1.log",
+    "extracted/native-broadcast-2873-host-gates.log",
+    "extracted/native-broadcast-2873-node22-el.log",
+    "extracted/native-broadcast-2873-node22-web.log",
+    "extracted/native-broadcast-2873-web-build.log",
+    "extracted/native-broadcast-2873-web-focused.log",
+    "extracted/native-broadcast-2873-web-gates.log",
+    "extracted/native-broadcast-2873-web-lint.log"
+  ]
+}
