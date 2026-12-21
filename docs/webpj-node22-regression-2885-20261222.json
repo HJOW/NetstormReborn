@@ -1,0 +1,21 @@
+{
+  "source": "3ab34df31111aeb999923fcacf6da0862e9b0666",
+  "node": "v22.23.3",
+  "command": [
+    "C:\\Program Files\\nodejs22\\node.exe",
+    "--test",
+    "--test-force-exit",
+    "tests/*.test.mjs"
+  ],
+  "exitCode": 0,
+  "elapsedSeconds": 234.1474281000119,
+  "counts": {
+    "tests": 7509,
+    "pass": 7509,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "unchangedSource": true
+}
