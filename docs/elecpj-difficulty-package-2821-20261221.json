@@ -1,0 +1,177 @@
+{
+  "errors": [],
+  "external": [],
+  "steps": [
+    {
+      "action": "launch",
+      "user": "H:\\Workspace\\git\\NetstormReborn\\extracted\\elecpj-difficulty-2821\\user-locked-r2",
+      "trace": [
+        {
+          "state": "clickToStart",
+          "action": "click"
+        },
+        {
+          "state": "mainMenu",
+          "action": "ready"
+        }
+      ]
+    },
+    {
+      "action": "normal-exit",
+      "code": 0
+    },
+    {
+      "action": "launch",
+      "user": "H:\\Workspace\\git\\NetstormReborn\\extracted\\elecpj-difficulty-2821\\user-unlocked-r2",
+      "trace": [
+        {
+          "state": "clickToStart",
+          "action": "click"
+        },
+        {
+          "state": "mainMenu",
+          "action": "ready"
+        }
+      ]
+    },
+    {
+      "action": "normal-exit",
+      "code": 0
+    },
+    {
+      "action": "launch",
+      "user": "H:\\Workspace\\git\\NetstormReborn\\extracted\\elecpj-difficulty-2821\\user-unlocked-r2",
+      "trace": [
+        {
+          "state": "clickToStart",
+          "action": "click"
+        },
+        {
+          "state": "mainMenu",
+          "action": "ready"
+        }
+      ]
+    },
+    {
+      "action": "normal-exit",
+      "code": 0
+    },
+    {
+      "action": "launch",
+      "user": "H:\\Workspace\\git\\NetstormReborn\\extracted\\elecpj-difficulty-2821\\user-unlocked-r2",
+      "trace": [
+        {
+          "state": "clickToStart",
+          "action": "click"
+        },
+        {
+          "state": "mainMenu",
+          "action": "ready"
+        }
+      ]
+    },
+    {
+      "action": "normal-exit",
+      "code": 0
+    }
+  ],
+  "locked": [
+    {
+      "label": "쉬움",
+      "checked": false
+    },
+    {
+      "label": "보통",
+      "checked": true
+    },
+    {
+      "label": "어려움",
+      "checked": false
+    }
+  ],
+  "lockedAi": [
+    "쉬움",
+    "보통",
+    "어려움",
+    "적",
+    "동맹"
+  ],
+  "lockedFile": {
+    "difficulty": 1,
+    "difficultyVeryEasyUnlocked": 0,
+    "difficultyVeryHardUnlocked": 0,
+    "skirmishAi2Diff": 2
+  },
+  "unlocked": [
+    {
+      "label": "아주 쉬움",
+      "checked": false
+    },
+    {
+      "label": "쉬움",
+      "checked": false
+    },
+    {
+      "label": "보통",
+      "checked": false
+    },
+    {
+      "label": "어려움",
+      "checked": false
+    },
+    {
+      "label": "아주 어려움",
+      "checked": true
+    }
+  ],
+  "selected": {
+    "difficulty": 4,
+    "ai": 5
+  },
+  "saved": {
+    "difficulty": 4,
+    "difficultyVeryEasyUnlocked": 1,
+    "difficultyVeryHardUnlocked": 1,
+    "skirmishAi2Diff": 5
+  },
+  "restarted": [
+    {
+      "label": "아주 쉬움",
+      "checked": true
+    },
+    {
+      "label": "쉬움",
+      "checked": false
+    },
+    {
+      "label": "보통",
+      "checked": false
+    },
+    {
+      "label": "어려움",
+      "checked": false
+    },
+    {
+      "label": "아주 어려움",
+      "checked": false
+    }
+  ],
+  "resetCancelled": true,
+  "resetFile": {
+    "version": 1,
+    "values": {}
+  },
+  "afterReset": {
+    "easy": 0,
+    "hard": 0,
+    "difficulty": 0
+  },
+  "ok": true,
+  "package": {
+    "zip": "H:\\Workspace\\git\\NetstormReborn\\extracted\\elecpj-difficulty-2821\\Netstorm-11.01-win-x64-2821.zip",
+    "bytes": 315149299,
+    "entries": 2252,
+    "sha256": "18744f9a91f3a8d9192d6b655c701c02edaad9a5716339ef02db6a29c89b4f5a",
+    "executableSha256": "9c3f651dd0d5d4de21583b8a9fcc3e75e0936b6f9b4a2efbf8e4c106649ecf39"
+  }
+}

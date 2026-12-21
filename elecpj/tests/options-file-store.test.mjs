@@ -9,6 +9,7 @@ import * as codec from '../src/host/options-codec.js';
 import { Config, ConfigRegistry } from '../../webpj/www/assets/config.js';
 import { decodeOriginalText } from '../../webpj/www/assets/text-encoding.js';
 import { Settings } from '../../webpj/www/platform/settings.js';
+import { availableDifficulty, difficultyChoices, readDifficultyUnlocks } from '../../webpj/www/core/difficulty-option.js';
 import { Netstorm } from '../../webpj/www/netstorm.js';
 import { createFileStorage } from '../src/platform/file-storage.js';
 
@@ -108,4 +109,25 @@ test('파일 저장이 실패한 선택은 다음 저장 성공 때에도 잃지
     const settings = new Settings({ storage }); settings.setExplicit('longPressRightClickMs', 1500);
     assert.equal(settings.persisted, false); settings.set('sound', 0); assert.equal(settings.persisted, true);
     assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.longPressRightClickMs, 1500);
+});
+
+// 기존 Config 구현으로 파일을 다시 읽어 다섯 단계 번호와 공통 해금 키의 호환을 확인한다.
+test('난이도 파일 호환: 기존 번호·두 해금·실제 Config 재읽기·Reset All', t => {
+    const root = fixture(t), store = new OptionsFileStore(root, { codec }), file = path.join(root, 'Saves', 'options.cfg'); // 검사 전용 실제 파일이다.
+    // 각 단계는 같은 원문 파일에 기록하고 별도 Config와 Settings 객체로 읽는다.
+    for (const level of [4, 1, 2, 3, 5]) {
+        store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { difficulty: level, difficultyVeryEasyUnlocked: 1, difficultyVeryHardUnlocked: 1, skirmishAi2Diff: level } }));
+        const native = new Config(new ConfigRegistry()); native.loadBytes(fs.readFileSync(file), decodeOriginalText); // CPP와 같은 Config 문법/저장 해석이다.
+        try { assert.equal(Number(native.getRaw('difficulty')), level); assert.equal(Number(native.getRaw('difficultyVeryEasyUnlocked')), 1); assert.equal(Number(native.getRaw('difficultyVeryHardUnlocked')), 1); assert.equal(Number(native.getRaw('skirmishAi2Diff')), level); } finally { native.dispose(); }
+        const reloaded = new Settings({ storage: new OptionsFileStore(root, { codec }) }), unlocks = readDifficultyUnlocks(key => reloaded.get(key)); // 같은 파일의 새 수명이다.
+        assert.equal(reloaded.get('difficulty'), level); assert.equal(reloaded.get('skirmishAi2Diff'), level);
+        assert.deepEqual(difficultyChoices(level, unlocks).filter(choice => choice.checked).map(choice => choice.number), [level]);
+    }
+    store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { difficulty: 5, difficultyVeryEasyUnlocked: 0, difficultyVeryHardUnlocked: 0 } }));
+    const locked = new Settings({ storage: new OptionsFileStore(root, { codec }) }); // 잠긴 저장값은 표시/실행에서 보통으로 해석한다.
+    assert.equal(availableDifficulty(locked.get('difficulty'), readDifficultyUnlocks(key => locked.get(key))), 2);
+    store.resetAll();
+    const reset = new Settings({ storage: new OptionsFileStore(root, { codec }) }); // 늦은 쓰기는 원래 저장소의 가드가 차단한다.
+    assert.deepEqual(readDifficultyUnlocks(key => reset.get(key)), { veryEasy: false, veryHard: false });
+    assert.equal(availableDifficulty(reset.get('difficulty')), 2);
 });
