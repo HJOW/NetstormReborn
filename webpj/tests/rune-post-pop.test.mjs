@@ -3,7 +3,7 @@
 //    각 입력은 독립 pool/hash/Player 표를 쓴다. CD 10.72 행은 웹 범위(10.78) 밖이다.
 //  - 계약: BuriedRuneCurrent_Rune*(실제 PATCH 가상 표 진입의 사전 검사 비삽입, 최초 예약 누락이 finder/공통 부모보다 앞섬, 확보 실패 시 미연결 생성자 비요구, 생성자 누락의 부분 쓰기,
 //    304 생성 효과 뒤 현재 Dais TYPE/소유자 재조회, 후보 없을 때 건설 장치 비요구, 시간 helper 의 타입 표 범위 오류가 건설 장치 검사보다 앞섬, 예약 뒤 공유 전역 재조회, 시간 억제가 Player 접근보다 앞섬).
-//    실제 Rune 생성자→Pop→Construction 완료→304 Regular 통합(rawRunePostPop_real_pop_construction_complete_and_304)은 RawConstructionProcess 이식 단위의 몫이다.
+//    실제 Rune 생성자→Pop→Construction 완료→304 Regular 통합은 rune-lifecycle-integration.test.mjs에서 실제 Factory·Host/Kernel·공간·전송으로 검사한다(CPP1515, E2884).
 // 실제 게임·브라우저 실행이 아니다. (2026-11-08 WB04-E61: Rune 후처리 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
