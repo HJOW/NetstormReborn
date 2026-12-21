@@ -1,0 +1,83 @@
+{
+  "unit": "E2845",
+  "before": [
+    {
+      "type": 71,
+      "cost": 200,
+      "wallet": 199,
+      "afterWallet": -1,
+      "placed": 1
+    },
+    {
+      "type": 78,
+      "cost": 300,
+      "wallet": 299,
+      "afterWallet": -1,
+      "placed": 1
+    }
+  ],
+  "after": {
+    "boundaryCases": [
+      {
+        "type": 71,
+        "cost": 200,
+        "wallet": 199,
+        "accepted": false,
+        "afterWallet": 199
+      },
+      {
+        "type": 71,
+        "cost": 200,
+        "wallet": 200,
+        "accepted": true,
+        "afterWallet": 0
+      },
+      {
+        "type": 71,
+        "cost": 200,
+        "wallet": 201,
+        "accepted": true,
+        "afterWallet": 1
+      },
+      {
+        "type": 78,
+        "cost": 300,
+        "wallet": 299,
+        "accepted": false,
+        "afterWallet": 299
+      },
+      {
+        "type": 78,
+        "cost": 300,
+        "wallet": 300,
+        "accepted": true,
+        "afterWallet": 0
+      },
+      {
+        "type": 78,
+        "cost": 300,
+        "wallet": 301,
+        "accepted": true,
+        "afterWallet": 1
+      }
+    ],
+    "sharedRelated": 47,
+    "node22Focused": 11,
+    "electronRelated": 18,
+    "webGates": 12,
+    "electronHostMap": 5
+  },
+  "clock": "실제25ms 일관 프레임/Kernel로 완공 대기,500초 한도",
+  "bundleBytes": 6171321,
+  "assets": 511,
+  "remaining": [
+    "실제 자동/웹 경로",
+    "시설 업그레이드 자금 정합 확인",
+    "Electron 새 ZIP 실제 AI 경계"
+  ],
+  "counters": {
+    "electron": 2,
+    "webNode26": 4,
+    "webNode22": 2
+  }
+}

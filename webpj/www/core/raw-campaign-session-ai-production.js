@@ -1,6 +1,6 @@
 // ConnectAi2880..2902의 실제 배치·콜렉터/시설·다리 탐색/건설 선택 부모다(225553df, WB04-E625).
 // 사용: connectAiWorld 뒤 connectAiProduction. 실제 새 공중3종 전용 실행과 외곽 Session/Load는 이 단계에서 하지 않는다.
-import { RawAiDeployment } from './raw-ai-deployment.js';
+import { AiDeploymentWithBudget } from './ai-deployment-budget.js';
 import { RawAiCollectors } from './raw-ai-collectors.js';
 import { RawAiBridgeCandidates } from './raw-ai-bridge-candidates.js';
 import { RawAiBridgeSearch } from './raw-ai-bridge-search.js';
@@ -69,9 +69,10 @@ export class RawCampaignSessionAiProduction {
             request: (request) => { this.#live(); o.assetModules.prepareConstruction(); o.construction.request(request); },
             localPlace: (request) => { this.#live(); if (!o.cursor) throw new Error('AI 배치 실제 로컬4433b0 미설치'); o.cursor.placeLocal(request); },
             demo: () => o.services.missionOutcome.demo() !== 0, assertion: (text) => need(o.services.ai.assertion, '배치 진단')(text),
+            budgetEnabled: () => { this.#live(); return o.services.missionOutcome.demo() === 0; }, // 실제 플레이의 자금만 검사하며 데모의 기존1190 하한은 보존한다.
         }; this.deploymentHooks = deployment;
         const move = { get value() { return s.constructionState.notice.moveLocalBuilder; }, set value(value) { s.constructionState.notice.moveLocalBuilder = value; } };
-        o.aiDeployment = new RawAiDeployment(o.aiMemory, c.pool, c.types, o.contained, { authority: () => o.gameplayGlobals.authority().boss, moveLocalBuilder: move, now: () => c.processState.now }, deployment);
+        o.aiDeployment = new AiDeploymentWithBudget(o.aiMemory, c.pool, c.types, o.contained, { authority: () => o.gameplayGlobals.authority().boss, moveLocalBuilder: move, now: () => c.processState.now }, deployment);
         const collectors = {
             // 실제 생성 전의 완성/건설 중 합계를 같은 세션에서 조회한다.
             collectorCapacity: (token) => this.collectorCapacity(token),

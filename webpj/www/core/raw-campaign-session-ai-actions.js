@@ -20,8 +20,8 @@ export class RawCampaignSessionAiActions {
     advanceBridge(owner, target, scratch) { const token = this.#brain(owner); return token ? this.#owner.aiBridgePath(scratch).advance(token, { x: Math.fround(target.x), y: Math.fround(target.y) }) : false; }
     // 실제 AI 본체의 경제 정리를 한 번 진행한다.
     reconcileEconomy(owner) { const token = this.#brain(owner); if (!token) return false; this.#owner.aiEconomy.reconcile(token); return true; }
-    // 현재 생산·지갑·월드로 요청한 유닛을 배치한다.
-    deploy(owner, type, x, y, argument, direction) { const token = this.#brain(owner); if (!token) return false; this.#owner.aiDeployment.place(token, type >>> 0, Math.fround(x), Math.fround(y), argument >>> 0, direction >>> 0); return true; }
+    // 현재 생산·지갑·월드로 요청한 유닛을 배치한다. AI 부재 또는 최종 예산 거절은 false다.
+    deploy(owner, type, x, y, argument, direction) { const token = this.#brain(owner); if (!token) return false; return this.#owner.aiDeployment.place(token, type >>> 0, Math.fround(x), Math.fround(y), argument >>> 0, direction >>> 0) !== false; }
     // 현재 AI의 수집자 확보 행동을 진행한다.
     ensureCollectors(owner) { const token = this.#brain(owner); if (!token) return false; this.#owner.aiCollectors.ensure(token); return true; }
     // 현재 AI의 시설 생산 행동을 진행한다.
