@@ -17,6 +17,8 @@ async function clickLabel(page, label) {
     const point = await page.evaluate(label => { const app = window.netstorm, p = app._mainMenu.controlPoint(label), r = app.canvas.getBoundingClientRect(); if (!p) throw new Error('AI 검사 단추 없음: ' + label); return { x: r.left + p.x * r.width / app._mainMenu.width, y: r.top + p.y * r.height / app._mainMenu.height }; }, label);
     await page.mouse.click(point.x, point.y); await page.evaluate(() => window.netstorm.stepFixedFrames(5));
 }
+// 다른 실제 AI 검사도 같은 고정 프레임/화면 클릭 경계를 사용한다.
+export { until as waitForAiUi, clickLabel as clickAiUiLabel };
 // 실제 현재 MayPlace가 허용하는 위치를 고른다. 성공 응답이나 배치 상태를 주입하지 않는다.
 async function point(page, type) {
     return page.evaluate(type => {
