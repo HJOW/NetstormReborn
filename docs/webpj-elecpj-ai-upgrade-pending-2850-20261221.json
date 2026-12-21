@@ -1,0 +1,176 @@
+{
+  "unit": "E2850",
+  "sourceBefore": "d67b0bbc9",
+  "reproduced": {
+    "pendingSpend": {
+      "initial": 1200,
+      "unitCosts": [
+        200,
+        300
+      ],
+      "available": 700,
+      "receivedWallet": -100
+    },
+    "duplicate": {
+      "initial": 2000,
+      "first": 1200,
+      "second": 400
+    }
+  },
+  "runtime": {
+    "pending-0": {
+      "production": {
+        "preparation": {
+          "token": 536870912,
+          "technology": 45,
+          "wallet": 20000,
+          "enemy": true,
+          "demo": 0
+        },
+        "foundation": [
+          {
+            "type": 123,
+            "sid": 15265,
+            "frames": 800
+          },
+          {
+            "type": 85,
+            "sid": 15267,
+            "frames": 650
+          }
+        ],
+        "type": 71,
+        "amount": 199,
+        "cost": 200,
+        "accepted": false,
+        "wallet": 199,
+        "displayed": 199,
+        "count": 0,
+        "sid": 0,
+        "stock": 171,
+        "stockFree": false,
+        "poolSame": true,
+        "brainSame": true,
+        "kernelSame": true
+      },
+      "sid": 15267,
+      "request": {
+        "cost": 800,
+        "event4": true,
+        "pending": 0,
+        "wallet": 1200
+      },
+      "pendingProduction": [],
+      "deferred": null,
+      "received": {
+        "wallet": 400,
+        "sp": 400
+      },
+      "completed": {
+        "wallet": 400,
+        "sp": 400,
+        "level": 1,
+        "live": true,
+        "event3": false,
+        "event4": false,
+        "registered": true
+      },
+      "errors": []
+    },
+    "pending-2": {
+      "production": {
+        "preparation": {
+          "token": 536870912,
+          "technology": 45,
+          "wallet": 20000,
+          "enemy": true,
+          "demo": 0
+        },
+        "foundation": [
+          {
+            "type": 123,
+            "sid": 15265,
+            "frames": 800
+          },
+          {
+            "type": 85,
+            "sid": 15267,
+            "frames": 650
+          }
+        ],
+        "type": 71,
+        "amount": 199,
+        "cost": 200,
+        "accepted": false,
+        "wallet": 199,
+        "displayed": 199,
+        "count": 0,
+        "sid": 0,
+        "stock": 171,
+        "stockFree": false,
+        "poolSame": true,
+        "brainSame": true,
+        "kernelSame": true
+      },
+      "sid": 15267,
+      "request": {
+        "cost": 800,
+        "event4": true,
+        "pending": 0,
+        "wallet": 1200
+      },
+      "pendingProduction": [
+        {
+          "type": 71,
+          "cost": 200,
+          "accepted": true,
+          "wallet": 1000
+        },
+        {
+          "type": 78,
+          "cost": 300,
+          "accepted": true,
+          "wallet": 700
+        }
+      ],
+      "deferred": {
+        "wallet": 700,
+        "sp": 700,
+        "pending": 1,
+        "level": 0,
+        "event3": false
+      },
+      "received": {
+        "wallet": 400,
+        "sp": 400
+      },
+      "completed": {
+        "wallet": 400,
+        "sp": 400,
+        "level": 1,
+        "live": true,
+        "event3": false,
+        "event4": false,
+        "registered": true
+      },
+      "errors": []
+    }
+  },
+  "checks": {
+    "sharedRelated": 69,
+    "node22Focused": 24,
+    "electronRelated": 7,
+    "webGates": 12,
+    "electronHostMap": 5,
+    "webLint": 0,
+    "electronLint": 0,
+    "webBuild": 0,
+    "electronBuild": 0
+  },
+  "bundleBytes": 6172583,
+  "counters": {
+    "electron": 2,
+    "webNode26": 3,
+    "webNode22": 5
+  }
+}

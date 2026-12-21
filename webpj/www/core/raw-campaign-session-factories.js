@@ -40,7 +40,7 @@ export class RawCampaignSessionFactories {
             flare: (parent, count, event) => { this.#live(); need(o.flare, '실제 연구 플레어 미설치').spawn(parent, count, event); },
             refresh: (owner) => { this.#live(); o.production.refresh(owner); },
             assertion: (message) => { this.#live(); console.error(`Factory 연구 원본 진단: ${message}`); },
-            upgradeReceive: (packet) => { this.#live(); need(o.factoryUpgradeCommand, 'Factory 업그레이드 실제 수신 미설치').receive(packet); },
+            upgradeReceive: (packet) => { this.#live(); return this.#receiveUpgrade(packet); },
         };
         this.researchState = {
             loadingDepth: () => o.objectState.loadingDepth,
@@ -90,6 +90,27 @@ export class RawCampaignSessionFactories {
         };
         this.inputState = createFactoryInputState({ editor: () => o.globals.editor, localOwner: () => o.playerState.battleOwner });
         o.factoryInput = new RawFactoryInput(c.pool, this.inputState, this.inputHooks); this.#ready = true;
+    }
+
+    // 실제 AI의58h는 현재 지갑으로 다시 검사한다. 거절한 요청은 예약을 반납하고 같은 후보를 재시도한다.
+    #receiveUpgrade(packet) {
+        const o = this.#owner, c = o.core, command = need(o.factoryUpgradeCommand, 'Factory 업그레이드 실제 수신 미설치');
+        if (packet.length >= 8 && packet[6] === 0 && packet[7] === 1 && !c.ownerMode.challenge && o.services.missionOutcome.demo() === 0) {
+            const parent = packet[4] | (packet[5] << 8), raw = c.pool.slot(parent), owner = raw[34];
+            if (!(raw[11] & 3) && (c.types[raw[10]]?.flags2 & 0x4000) && owner > 0 && owner < 9) {
+                const token = read(o.players, owner * 0xb4 + 0xb0);
+                if (token) {
+                    if (c.processes.findEvent(parent, 3)) return; // 같은 진행의 재수신은 돈/예약을 다시 소비하지 않는다.
+                    const cost = o.hp.typeCostUnits(raw[10]);
+                    if (cost > 0 && o.aiWallet.balance(owner) < cost) {
+                        for (let pending = c.processes.findEvent(parent, 4); pending; pending = c.processes.findEvent(parent, 4)) c.processes.kill(pending, 0); // 거절한 요청의20초 예약만 반납한다.
+                        need(o.aiFactoryProduction, 'AI 업그레이드 재시도 실제 생산 미설치').deferUpgrade(token, parent);
+                        return;
+                    }
+                }
+            }
+        }
+        return command.receive(packet); // 사람·데모·원문 무시/진단 경계는 원래 수신을 유지한다.
     }
 
     // 반납한 세션의 현재 포인터/슬롯으로 다시 접근하지 않는다.

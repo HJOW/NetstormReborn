@@ -194,6 +194,8 @@ export class RawAiFactoryProduction {
         if (signed(this.#field(token, 0x314)) < 1) {
             if (!this.#field(token, 0x314) && this.#field(token, 0x2cc) && signed(this.#field(token, 0x2d8)) > UPGRADE_BUDGET && signed(this.#field(token, 0x320)) > 0) {
                 const value = this.#item(token, 0x318, 0);
+                // 제품 결선이 현재 비용/진행 여부를 검사할 때만 추가 관문을 적용한다. 독립 원문 호출은 기존 순서다.
+                if (this.#hooks.mayUpgrade && !this.#hooks.mayUpgrade(token, this.#physicalSid(value))) return;
                 need(this.#hooks.upgrade, 'AI 시설 업그레이드00453bf0 실제 요청 미연결')(this.#physicalSid(value));
                 this.#remove(token, 0x318, value);
                 this.#action(token, AI_FACTORY_ACTION.upgrade, 0);
@@ -214,6 +216,14 @@ export class RawAiFactoryProduction {
         }
         this.#remove(token, 0x30c, value);
         if (type && signed(need(this.#hooks.level, 'AI 시설 현재 가상level 재조회 미연결')(factory)) < 2 && this.selectTechnology(token, this.#theme(factory))) this.#append(token, 0x318, value);
+    }
+
+    // 최종 수신 때 자금이 부족해진 실제 시설은 업그레이드 대기열에 한 번만 돌려놓는다.
+    deferUpgrade(token, factory) {
+        for (let index = 0; index < signed(this.#field(token, 0x320)); index += 1) { // 재송신/중복 거절은 같은 후보를 늘리지 않는다.
+            if (this.#item(token, 0x318, index) === factory) return;
+        }
+        this.#append(token, 0x318, factory);
     }
 
     // 완료 시설을 재등록한다. 원문 호출은 비용/데모까지 처리하며 paid=true는 실제58h에서 이미 지불한 제품 통지에만 쓴다.

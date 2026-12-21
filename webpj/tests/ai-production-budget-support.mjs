@@ -30,8 +30,9 @@ export function aiProductionScene({ foundation = true } = {}) {
     launch.islands = [{ fort: 'LCA', territory: 0 }, { fort: 'LCA', territory: 1 }];
     const plan = makeSkirmishWorldPlan(launch, readFort), fort = parseFort(makeSkirmishEmptyWorldFort(readFort('FWOS9')), createFortTypes(GAME.typeTable));
     const mode = { demo: 0 }; // 실제 현재 데모 조회를 테스트별로 선택한다.
+    const requests = []; // 명시 전송 입력은 실제 원문 요청 바이트를 보존하며 검사에서 같은 수신 본문으로 전달한다.
     const session = new RawCampaignSession(GAME, { read: () => { throw new Error('AI 자금 검사 외부 파일 요청'); } }, fort, 'Skirmish', {
-        unixSeconds: () => 1700000000, soundNames: new SoundList(),
+        unixSeconds: () => 1700000000, soundNames: new SoundList(), carrierRequest: (target, packet) => requests.push({ target, packet: packet.slice() }),
         install: { translateYou: () => Uint8Array.of(89, 111, 117, 0), setConfig: () => {}, refreshWindowTitle: () => {}, resetCamera: () => {} },
         ownership: { refreshProduction: () => {}, themeMode: () => 0 }, deletion: { selected: () => 0 },
         assets: { postPop: { playImpactSound: () => {}, refreshProduction: () => {} }, queueCommand: () => {} }, player: { log: () => {} },
@@ -91,6 +92,18 @@ export function aiProductionScene({ foundation = true } = {}) {
             if (!session.priests().carrier.findContained(workshop, 0x10, type, 0)) session.createContained(workshop, type, 0, 0x10, 0x10, 0);
             return session.priests().carrier.findContained(technology, 8, type, 0) || session.createContained(technology, type, 0, 8, 0x10, 0);
         };
-        return { session, core, token, brains, technology, workshop, mode, addAi, wallet, setWallet, point, step, advance, stock };
+        // 실제 AI 관리가 고른 업그레이드 대기 한 건을 초기 전략 입력으로 준비한다.
+        const queueUpgrade = () => {
+            const body = brains.get(2), queue = session.aiMemory().bytes(body.getUint32(0x318, true));
+            new DataView(queue.buffer, queue.byteOffset, queue.byteLength).setUint32(0, workshop, true);
+            body.setUint32(0x314, 0, true); body.setUint32(0x320, 1, true); body.setUint32(0x2cc, 1, true); body.setFloat64(0x5a8, 0, true);
+        };
+        // 원문이 송신한 실제58h를 같은 Session의 고정 수신으로 전달한다. 수신 성공/효과를 대신 만들지 않는다.
+        const flushRequests = () => {
+            for (const { target, packet } of requests.splice(0)) { // 이 검사에서 다른 메시지를 임의 성공 처리하지 않는다.
+                assert.equal(target, 9); assert.equal(packet[1], 0x58); session.receiveFixedConstructionPacket(0x00453d70, 2, packet);
+            }
+        };
+        return { session, core, token, brains, technology, workshop, mode, addAi, wallet, setWallet, point, step, advance, stock, requests, queueUpgrade, flushRequests };
     } catch (error) { session.dispose(); throw error; }
 }

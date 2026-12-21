@@ -92,6 +92,8 @@ export class RawCampaignSessionAiProduction {
         const factories = {
             technology: (owner) => this.technology(owner), product: (token, type) => o.aiStrategySetup.findProduct(token, type), addProduct: (token, parent, type) => { this.#live(); o.aiStrategySetup.addProduct(token, parent, type); },
             level: (sid) => { this.#live(); const vt = dword(c.pool.slot(sid), 0); if (vt !== 0x509148 && vt !== 0x509210) throw new Error('AI 시설 가상level80 미지원 실제 표'); return o.rewardCount(sid); },
+            // 업그레이드는 실제58h 수신과 같은 로딩 비용을 비교한다. 진행/예산 거절은 원래 대기열을 소비하지 않는다.
+            mayUpgrade: (token, sid) => { this.#live(); if (o.services.missionOutcome.demo() !== 0) return true; const owner = dword(o.aiMemory.bytes(token), 0x260), cost = o.hp.typeCostUnits(c.pool.slot(sid)[10]); return !need(o.factoryUpgrade?.isUpgrading?.bind(o.factoryUpgrade), '업그레이드 현재 진행 조회')(sid) && (cost <= 0 || o.aiWallet.balance(owner) >= cost); },
             upgrade: (sid) => { this.#live(); o.factoryUpgradeCommand.request(sid); }, demo: () => o.services.missionOutcome.demo() !== 0,
             log: (token, action, type) => { need(o.services.player.log, '시설 생산 로그'); let text = 'Upgrade factory!\n'; if (action === AI_FACTORY_ACTION.addedProduct) { if (type >= c.types.length) throw new RangeError('AI 시설 생산 로그 TYPE 범위'); text = `Added ${c.types[type].name} to factory.\n`; } this.#log(0x52f3e0, token, text + '\n'); },
         }; this.factoryHooks = factories;

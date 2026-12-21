@@ -107,9 +107,13 @@ export async function runAiProductionUi(page, { url, type, amount, screenshot })
 }
 
 // 실제 AI 시설 관리가58h 요청을 송신하게 하고 원래 수신·예약·정상 완료 뒤 잔액을 확인한다.
-export async function runAiUpgradeUi(page, { url, screenshot }) {
+export async function runAiUpgradeUi(page, { url, screenshot, pendingTypes = [] }) {
     const production = await runAiProductionUi(page, { url, type: 71, amount: 199, screenshot });
     const sid = production.foundation.find(row => row.type === 85).sid;
+    // 요청이 송신되기 전에 시험용 초기 생산 등록/준비 재고만 고른다.
+    for (const type of pendingTypes) {
+        await page.evaluate(({ sid, technology, type }) => { const session = window.netstorm._campaignWorld.session(); if (!session.priests().carrier.findContained(sid, 0x10, type, 0)) session.createContained(sid, type, 0, 0x10, 0x10, 0); if (!session.priests().carrier.findContained(technology, 8, type, 0)) session.createContained(technology, type, 0, 8, 0x10, 0); }, { sid, technology: production.preparation.technology, type });
+    }
     const request = await page.evaluate(({ sid, token }) => {
         const session = window.netstorm._campaignWorld.session(), core = session.core(), body = session.aiMemory().bytes(token), view = new DataView(body.buffer, body.byteOffset, body.byteLength);
         session.creditAiWallet(2, 1200 - view.getInt32(0x2d8, true)); session.setSp(2, 1200);
@@ -121,6 +125,22 @@ export async function runAiUpgradeUi(page, { url, screenshot }) {
         return { cost, event4: Boolean(core.processes.findEvent(sid, 4)), pending: view.getInt32(0x320, true), wallet: view.getInt32(0x2d8, true) };
     }, { sid, token: production.preparation.token });
     assert.equal(request.cost, 800); assert.equal(request.event4, true); assert.equal(request.pending, 0);
+    const pendingProduction = [];
+    for (const type of pendingTypes) { // 실제 송신과 수신 사이에 다른 정상 배치가 같은 지갑을 소비한다.
+        const at = await point(page, type);
+        const result = await page.evaluate(({ type, at, token }) => { const session = window.netstorm._campaignWorld.session(), accepted = session.deployAi(2, type, at.x, at.y, 0, 0), body = session.aiMemory().bytes(token); return { type, cost: session.core().types[type].cost, accepted, wallet: new DataView(body.buffer, body.byteOffset, body.byteLength).getInt32(0x2d8, true) }; }, { type, at, token: production.preparation.token });
+        assert.equal(result.accepted, true); pendingProduction.push(result);
+    }
+    const available = 1200 - pendingProduction.reduce((sum, row) => sum + row.cost, 0);
+    let deferred = null;
+    if (available < request.cost) {
+        await until(page, sid => !window.netstorm._campaignWorld.session().core().processes.findEvent(sid, 4), sid, 100);
+        deferred = await page.evaluate(({ sid, token }) => { const session = window.netstorm._campaignWorld.session(), core = session.core(), body = session.aiMemory().bytes(token), view = new DataView(body.buffer, body.byteOffset, body.byteLength); return { wallet: view.getInt32(0x2d8, true), sp: session.sp(2), pending: view.getInt32(0x320, true), level: core.pool.slot(sid)[11] >>> 5, event3: Boolean(core.processes.findEvent(sid, 3)) }; }, { sid, token: production.preparation.token });
+        assert.deepEqual(deferred, { wallet: available, sp: available, pending: 1, level: 0, event3: false }); await screenshot('upgrade-deferred');
+        // 다시 충분한 초기 예산을 주고 현재 남은 후보를 실제 관리 함수로 재시도한다.
+        const retry = await page.evaluate(({ token, sid }) => { const session = window.netstorm._campaignWorld.session(), body = session.aiMemory().bytes(token), view = new DataView(body.buffer, body.byteOffset, body.byteLength); session.creditAiWallet(2, 1200 - view.getInt32(0x2d8, true)); session.setSp(2, 1200); view.setUint32(0x2cc, 1, true); view.setFloat64(0x5a8, 0, true); session.manageAiFactories(2); return Boolean(session.core().processes.findEvent(sid, 4)); }, { token: production.preparation.token, sid });
+        assert.equal(retry, true, '자원 확보 선택 입력 뒤 실제 재시도 예약');
+    }
     await until(page, sid => Boolean(window.netstorm._campaignWorld.session().core().processes.findEvent(sid, 3)), sid, 100);
     const received = await page.evaluate(token => { const session = window.netstorm._campaignWorld.session(), body = session.aiMemory().bytes(token); return { wallet: new DataView(body.buffer, body.byteOffset, body.byteLength).getInt32(0x2d8, true), sp: session.sp(2) }; }, production.preparation.token);
     assert.deepEqual(received, { wallet: 400, sp: 400 });
@@ -130,5 +150,5 @@ export async function runAiUpgradeUi(page, { url, screenshot }) {
         return { wallet: view.getInt32(0x2d8, true), sp: session.sp(2), level: raw[11] >>> 5, live: !(raw[11] & 3), event3: Boolean(core.processes.findEvent(sid, 3)), event4: Boolean(core.processes.findEvent(sid, 4)), registered: view.getInt32(0x314, true) > 0 };
     }, { sid, token: production.preparation.token });
     assert.deepEqual(completed, { wallet: 400, sp: 400, level: 1, live: true, event3: false, event4: false, registered: true });
-    await screenshot('upgrade-completed'); return { production, sid, request, received, completed };
+    await screenshot('upgrade-completed'); return { production, sid, request, pendingProduction, deferred, received, completed };
 }

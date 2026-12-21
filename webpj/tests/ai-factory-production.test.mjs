@@ -275,3 +275,11 @@ test('AI 시설 생산 생성자: 본체 소유자/PATCH 풀/TYPE 표/내용물 
     assert.ok(throws(make(input.memory, input.pool, input.types, input.finder, { invalidGraph: () => 254 })));
     assert.equal(input.make().pool, input.pool);
 });
+
+test('AI 시설 생산 제품 관문: 요청 거절은 대기열/기한을 소비하지 않고 수락 뒤 기존 요청을 실행한다', () => {
+    const input = new FactoryAiInput();
+    input.field(0x314, 0); input.field(0x320, 1); put(input.memory.bytes(input.field(0x318)), 0, input.factory);
+    const calls = []; input.hooks.mayUpgrade = (...args) => { calls.push(args); return false; };
+    input.make().manage(input.token); assert.deepEqual(calls, [[input.token, input.factory]]); assert.equal(input.field(0x320), 1); assert.equal(input.time(0x5a8), 0);
+    input.hooks.mayUpgrade = () => true; input.make().manage(input.token); assert.equal(input.field(0x320), 0); assert.ok(input.time(0x5a8) > 0);
+});
