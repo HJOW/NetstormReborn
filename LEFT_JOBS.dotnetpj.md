@@ -4,6 +4,8 @@
 
 **다음 재개 지점(2026-12-20 추가 요청).** [0.15](#next-user-requests-20261220)의 **난이도 체계 변경 → 한국어·일본어 일반 굵기 → 소스 전면·게임 전체 구현상황 재점검(cpppj 비교) → 그래픽 API를 DirectX 12 또는 Vulkan으로 전환 → 두 유닛 생산 비용 변경**을 다음 작업으로 등록했다(모두 미착수). 기존 사용자 제보 2건(DN-OPTTR-1·DN-BRKEY-1)과 [자율 진행 순서](#autonomous-order)는 함께 추적한다. 다음 제품 단위 번호는 **2.354**이며 이번 인계 등록은 제품 번호를 올리지 않는다. 정기 전체 회귀는 2.322 뒤 31단위가 밀려 있다([5절](#regression-next)). 사용자가 정하거나 직접 봐야 하는 것은 [목록](#user-needed)에 둔다.
 
+**2026-12-21 CPP 최근 변경 인계 등록.** 다음 단위 착수 전에 [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)와 [DN 반영 체크](#cpp-recent-1546)를 읽는다. 비교 제품은 CPP1546/11.01로 식별하고 기존 DN-DIFF→FONT→AUDIT→GFX→COST 순서는 유지한다. DN2.353·다음2.354·정기 전체2.322/시점 확인 규칙은 그대로이며 이번에는 구현/검사를 실행하지 않았다.
+
 현행 인계는 이 문서가 기준이다. 정리 직전 원문은 [2.353·CP1479 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261220-through-2353-cp1479)(2026-12-20)·[2.212·CP1472 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261217-through-2212-cp1472)(2026-12-17)에 있고 더 앞은 [old 문서 머리 색인](LEFT_JOBS.dotnetpj.old.md)에서 날짜/범위별로 찾는다. 이번 정리 판정은 [6절](#dotnet-archive-log)을 본다. 단위 근거는 `docs/dotnet-canon-NNNN-*.md`다(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md), 2.318~2.319는 [2.320 문서](docs/dotnet-canon-2320-20261219.md)). cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹·Electron은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
 <a id="dotnet-overview"></a>
@@ -42,14 +44,16 @@
 
 <a id="autonomous-order"></a>**자율 진행 순서(사용자 개입 없이 진행 가능한 작업, 착수 순서, 2026-12-20 갱신).** 각 단위 착수 전에 마지막 단위 문서의 "남은 범위"와 새 사용자 지시를 확인하고, 사용자가 목표를 따로 주면 그것을 먼저 한다. 실제 게임 구동·별도 창이 필요한 검증은 AGENTS.md 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 자율로 하고, 그 밖의 호스트에서는 실행 전에 사용자 확인을 받는다. 검증 성격의 일은 [검증 묶음](#verify-bundles) 단위로 한 번에 실행한다.
 
+**착수 전 CPP 대조:** [DN-CP1546-1~3](#cpp-recent-1546)을 준비해 각 기존 기능/제보에 연결한다. CPP1530~1544는 검사 교정이고 게임 소스의 새 변경이 아니다. AI 생산 조사는 별도 지시 전 보류이므로 아래 구현 순서에서 제외한다.
+
 **추가 요청의 다음 작업(모두 미착수, 기존 순서보다 우선).** 아래 순서로 [0.15](#next-user-requests-20261220)의 세부 단위를 진행한다. 전면 점검에서 아래 기존 제보·잔여도 재검토하고 중복 항목은 연결한다. 정기 전체 회귀의 시점 확인 규칙은 계속 적용한다.
 
 - [ ] **DN-DIFF-1~2** 최신 5단계 난이도 수치·숨김/해금·저장/초기화 적용.
 - [ ] **DN-FONT-1** 한국어·일본어의 글꼴 weight를 일반으로 변경.
-- [ ] **DN-AUDIT-1~3** 소스 전체와 게임 내 모든 기능의 구현상황을 cpppj와 다시 대조.
+- [ ] **DN-AUDIT-1~3** 소스 전체와 게임 내 모든 기능의 구현상황을 CPP1546/최근 변경표와 다시 대조. DN-CP1546-1~2를 같은 점검에 포함한다.
 - [ ] **DN-GFX-1~3** DirectX 12 또는 Vulkan을 선정해 실제 렌더링 경로·배포판을 전환하고 검증.
 - [ ] **DN-COST-1** 특정 유닛의 생산 비용 변경(추가 요청 5번): Sun disc Thrower 300 → 200 SP, Stone Tower 400 → 300 SP.
-- [ ] **DN-AIPROD-1** 적 AI의 스톰파워 부족 유닛 생산 조사 및 발견 시 차단. [세부](#ai-production-funds)
+- [ ] **DN-AIPROD-1(별도 진행 지시 전 보류)** 적 AI의 스톰파워 부족 유닛 생산 조사 및 발견 시 차단. [세부](#ai-production-funds)
 
 **기존 잔여 순서(추가 요청과 함께 추적).**
 
@@ -300,13 +304,15 @@ DN-MPCANCEL-01·02를 2.334에서 마쳤다(영어·한국어 3회 왕복 뒤 Ca
 
 **5. 특정 유닛의 생산 비용 변경(DN-COST, 2026-12-21 추가).** [네 판본 공통 요구](LEFT_JOBS.md#unit-production-cost-change)에 따라 Sun disc Thrower는 **300 → 200 SP**, Stone Tower는 **400 → 300 SP**로 변경한다.
 
+**최신 단가 원천은 CPP1525의 일반 TYPE cost이며 CPP1546 배포판의 플레이어 경계6회도 통과했다.** 실제 DN 플레이어 적용/배포를 먼저 확인하고, AI 비용 실증·부족 자금 조사는 별도 지시 전 보류/미완료로 유지한다. [최신 인계](docs/cpp-recent-changes-handoff-20261221.md#runtime)
+
 **CPP1496~1497 이식 기준:** 두 유닛 단가·플레이어 생산 표시/자금 경계와 기존 원본 검사 구분은 [공통 계약](docs/unit-production-cost-contract-20261221.md)을 따른다. 이 판본의 구현·검증 완료는 아니다.
 
 - [ ] **DN-COST-1 비용 적용·검증.** 비용 원천 자료와 제품 생산 경로를 CPP와 대조해 메뉴/도움말 가격·생산 가능/자금 부족 판정·실제 SP 차감·AI 비용 판정을 함께 맞춘다. 완료 기준: 두 변경 금액의 경계 검사와 실제 생산 확인, 다른 유닛 가격 보존, 관련 기존 검사 갱신 및 새 배포 ZIP 반영 확인. **CPP1525 재검토:** 별도 C++ 단가 표는 제거하고 공통 `assets/game-data/d/sunArcher.type`·`sunBlocker.type`의 cost200/300을 원천으로 사용한다. DN은 일반 TYPE가 빌드/배포에 복사되고 기존 파일 로더에서 아카이브보다 먼저 선택되는지 확인한다. 새 하드코딩 표를 추가하지 않는다. TYPE/설정 집중6개는1525에서 통과했으나 DN 실제 생산/배포 검증은 남는다. [CPP 관리 원천](docs/testing/cpp-unit-cost-resources-1525-20261221.md)
 
 <a id="ai-production-funds"></a>
 
-**6. 적 AI 생산 자금 조사(DN-AIPROD, 2026-12-21 사용자 요청).** [네 판본 공통 요구](LEFT_JOBS.md#ai-production-funds)에 따라 스톰파워 부족 상태에서 적 AI가 유닛을 생산할 수 있는 경로를 조사하고 발견하면 차단한다. 이번에는 문서 등록만 했으며 기존 AI 건물 배치 에너지 검사와는 별도다.
+**6. 적 AI 생산 자금 조사(DN-AIPROD, 2026-12-21 사용자 요청).** [네 판본 공통 요구](LEFT_JOBS.md#ai-production-funds)에 따라 스톰파워 부족 상태에서 적 AI가 유닛을 생산할 수 있는 경로를 조사하고 발견하면 차단한다. 이번에는 문서 등록만 했으며 별도 진행 지시 전 보류한다. 기존 AI 건물 배치 에너지 검사와는 별도다.
 
 - [ ] **DN-AIPROD-1 조사·수정·검증.** 적 AI의 비용 조회·생산 요청·실제 차감과 대기 중 잔액 변경 및 소유자별 자금을 CPP와 대조한다. 부족 시 생산/차감 금지, 충분할 때 정상 생산과 정확한 차감의 경계를 확인하고 실제 제품 경로·허용된 게임 생산 검증 및 새 배포판 확인을 기록한다. 문제가 없으면 조사 근거와 검증을 남긴다.
 
@@ -526,6 +532,8 @@ DN-FR-1 설정(`frameQuality`)·DN-FR-2 논리/표시 분리(같은 입력의 1-
 
 DN-LANG-1 자료 대응은 완료다. 공통 자료 `assets/lang/`를 그대로 쓰고 별도 번역을 만들지 않는다. 2.316에서 6개 언어의 선택·저장·재실행·전환과 메인 메뉴·Campaign·브리핑·도움말·튜토리얼 안내(독일어·일본어)를 이었고, 개발 빌드·고정 시각에서 세 화면비로 봤다. 행별 번역 대조는 하지 않아 배포판에서 옵션 메뉴의 누락이 나왔다. [공통 계획](LEFT_JOBS.md#language-expansion) · [2.316](docs/dotnet-canon-2316-20261219.md)
 
+공통1506 독일어 종료2건·1507 한국어 LAN27문구도 DN-OPTTR-1/DN-LANG-2/DN-ZIP-01에서 실제 소비를 확인한다. 별도 번역 사본을 만들지 않고 공통 표를 빌드/배포에 포함한다([후속 목록](docs/cpp-recent-changes-handoff-20261221.md#runtime)).
+
 공통1508에서 사제·신전 우클릭의 `View Netstorm Knowledge`를 다섯 언어 번역표에 추가했다. dotnetpj 빌드·실제 메뉴 적용은 아직 검증하지 않았으므로 아래 DN-LANG-2에서 함께 확인한다. [공통 근거](docs/language-knowledge-menu-1508-20261221.md)
 
 - [ ] **DN-LANG-2 공통 번역 자산 적용(2.316에서 닫았다가 2026-12-20 제보로 다시 엶).** 완료 기준: 11.01 추가 UI를 포함해 메뉴/Tell·미션·도움말에 영어가 남지 않거나 영어 대체의 이유가 기록된다. [DN-OPTTR-1·DN-ZIP-01](#user-reports-20261220)이 닫히면 체크한다.
@@ -545,6 +553,14 @@ DN-LANG-1 자료 대응은 완료다. 공통 자료 `assets/lang/`를 그대로 
 <a id="resync-scope"></a><a id="cpppj-requests"></a><a id="dotnet-inventory"></a>
 
 ## 4. cpppj 동기화와 이식 목록
+
+<a id="cpp-recent-1546"></a>
+
+**2026-12-21 CPP1483~1546 후속 반영(다음 착수 기준).** [공통 변경표/해시/검사 계약](docs/cpp-recent-changes-handoff-20261221.md)을 읽고 최신 CPP1546 실행 기준과 기존 PORT_MAP 행 base/과거 L2 자료를 구분한다. CPP 5,494/5,494 성공을 DN 결과로 합산하지 않는다. 다음 항목은 계획 등록이며 기존 작업과 같은 단위에서 함께 마감한다.
+
+- [ ] **DN-CP1546-1 최근 변경 인벤토리·제품 반영.** DN-AUDIT-1~3에서 난이도1493·한일 확장/라틴 굵기1495·TYPE 단가1525·공통 번역1506~1508·시작 후보1504·건설1514·메타1512/1519·Drop1522·복구/방송1526~1528·HP1529를 현재 소비자/기존 ID와 연결한다. 완료 기준: 묶음별 수정/이미 반영/해당 없음/미검증의 근거·미연결 호출자 목록, 필요한 반영과 행별 대응표 갱신. 아래 CP1518의 수정 불필요 판정과 DN2.320의 후보 제외는 보존한다.
+- [ ] **DN-CP1546-2 검사/수명 계약 재대조.** [CPP1530~1544](docs/cpp-recent-changes-handoff-20261221.md#tests)를 Core/Client/Assets의 대응 검사/실제 결선에 대조한다. 완료 기준: 실제 owner/Source·Form 입력/송신·순차 읽기/observer·prepared 장부/Player getter·마나/NB08/Present별 적용/이미 충족/불필요 근거와 관련 검사 통과. C++ 전용 주소/오류 문구를 복사하지 않고 DN의 부분 효과/거부 위치·기존 fixture를 유지한다. DN2.338 마나 등 이미 있는 기능은 중복 구현하지 않는다.
+- [ ] **DN-CP1546-3 새 배포본·서버·비교 기준 검증.** DN-ZIP·DN-V4/V7 및 각 비용/언어/MP 항목과 같은 실행으로 소비한다. 완료 기준: 일반 TYPE/언어/외장 fonts 동봉·압축 해제본의 두 생산 자금 경계/정확 차감·해당 메뉴/언어·허용된 실제 진입 기록, 동봉 CPP11.01 R.exe의 최신 출처/실제 SHA-256 확인. CPP 호환0x2e 지급 억제 의미와 BYTE HP는 별도 검사한다. 새 L2/화면 비교는 CPP 제품/자산/시드/시계/옵션을 기록하고 옛2.335/2.336 수집과 섞지 않는다. 정기 전체는 기존 사용자 시점 확인 뒤 실행한다.
 
 - **CP1518 메타→전투 Core 대여 판정.** `HostSession.PlayerRecords.cs`의 AdoptCurrent는 같은 Player를 빌리며 Core를 재선택하지 않고 `HostSession.GeneralBattle.cs`에도 Player1 고정 검사가 없어 CPP1518의 잘못된 검사와 같은 수정 대상은 없다. NULL Core는 실제 Login 복원까지 보존한다. CPP 실제 두 Client 통과를 DN 실행 검증으로 세지 않으며 DN-MP-10 등 기존 잔여·PORT_MAP 기준선을 유지한다. [CPP 근거](docs/testing/cpp-native-core-1518-20261221.md)
 

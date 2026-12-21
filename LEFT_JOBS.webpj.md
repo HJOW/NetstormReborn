@@ -1,12 +1,14 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-20 E2816 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 AGENTS.md의 5단계 난이도 체계 변경을 webpj·elecpj 모두의 다음 작업으로 등록했다(2026-12-20 사용자 요청, [0.16](#difficulty-system-change), 미착수).** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·독일어 오역 2종·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron·웹 Node22가 E2814(소스 `2c1b6a1bb`), 웹 Node26이 E2816(`b7975774b`)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
+**현재 상태(2026-12-20 E2816 뒤).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. **최신 AGENTS.md의 5단계 난이도 체계 변경을 webpj·elecpj 모두의 다음 작업으로 등록했다(2026-12-20 사용자 요청, [0.16](#difficulty-system-change), 미착수).** 그 밖의 웹 잔여는 [스커미시 시작 섬 후보 2건 판정](#wb-skm)·DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows/Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하며, 메타 장면의 남은 관측·같은 입력 재대조·재접속 전체 복원·멀티 버그·한국어 Edit 메뉴 문구·새 배포본 확인·다른 장치 확인이 남아 전체 목표는 미완료다. 마지막 정기 전체 회귀는 Electron·웹 Node22가 E2814(소스 `2c1b6a1bb`), 웹 Node26이 E2816(`b7975774b`)이며 모두 통과했다. 이번 정리 전 전문은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)에 있다.
+
+**2026-12-21 최근 CPP 인계 등록.** 다음 착수 전에 [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)와 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 실행 기준은 제품1546/11.01이며 CP1530~1544는 검사 교정이다. 기존 WB/EL 제품·대응표 base·정기 검사 결과/차수는 그대로이고 실제 재반영은 미완료다.
 
 <a id="resume-check"></a>
 
 **재개 전 확인(2026-12-20 정리).**
 
-- **첫 일:** 정기 차수는 E2816 뒤 Electron 1/3·웹 Node26 0/4·웹 Node22 1/8이다. 다음 작업은 [난이도 체계 변경 WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)이며 이어 [유닛 생산 비용 변경](#unit-production-cost-change)을 진행한 뒤 [elecpj 순서](#next-elecpj)·[webpj 순서](#next-webpj)의 기존 1번을 잇는다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
+- **첫 일:** 정기 차수는 E2816 뒤 Electron 1/3·웹 Node26 0/4·웹 Node22 1/8이다. 먼저 [CPP 최근 변경 대조](#cpp-recent-1546)를 준비하고, 다음 구현은 [난이도 체계 변경 WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)이며 이어 [유닛 생산 비용 변경](#unit-production-cost-change)을 진행한 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 미반영 수정/검사와 각 판본 기존 1번을 잇는다. AI 조사는 별도 지시 전 보류한다. 작업 트리에 다른 작업의 dotnetpj 미커밋 변경이 있을 수 있으므로 stage는 파일명을 지정한다.
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs` 파일 프로세스가 852초 동안 끝나지 않아 15분 제한에 중단됐다(단독·재실행·Node22는 통과, 원인 미확인; `20261218-107`이 `npm test`에 `--test-force-exit`를 넣은 것과의 관계도 확인하지 않았다. 그 뒤 E2810·E2816은 첫 실행에 통과했다. 재발하면 옵션을 뺀 실행과 비교한다, [E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7 하위 설명). ③ E2444 대기실 취소 뒤 같은 포트 재할당 Winsock 10048(EL-9-54).
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 금지(EL-8-03·04, UV-2), D11 조각 회전 대안은 사용자 보류, 실제 창은 예외 호스트(HJOW-Athlon 등)에서 자율이되 `NETSTORM_USER_DATA`를 격리한다. `extracted/` 미러·초안의 junction(`LinkType`)을 확인하고, 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
 
@@ -38,7 +40,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 기준 값 | 최신 근거 |
 | --- | --- |
-| cpppj | 제품1479(최종 엔딩1476~1478·멀티 취소 복귀1479 `699a0c26d`; 검증1480·회귀 기록1481은 제품 변경 없음, [LEFT_JOBS.md](LEFT_JOBS.md)). 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1476~1478은 웹에 E2797로 반영해 `UberGump.cpp`·`ClientMain.cpp` 행 base를 `cefcc37c6`로 올렸고, CP1479는 웹 제외·Electron E2796 반영(Electron `UberEditor.inc` 행 base 갱신은 EL-8-07). |
+| cpppj | **최신 제품1546/11.01**, 끝 커밋 `aa6cd9b98`, 게임 소스는 CP1529 `e1a3c421c`와 동일한 재빌드. 최신 ZIP2,139항목·기본 CTest5,494/5,494·실제 게임8/8 종료0. [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)의 해시/범위로 비교한다. **웹 고정 기준선1313 `225553df`·기존 행별 base는 그대로**이며 CP1479까지의 소비 판정을 이후 전체 반영 완료로 확대하지 않는다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-20 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. 판정 필요0행(① 자동6행)이며 대응표 밖53파일은3.6절에 있다. |
 | Electron 대응표 | 228행: port122·adapt41·partial47·todo3·skip14·제외1(2026-12-20 `port-map --check` exit0·원천 일치). 이 검사는 원천 행 일치만 본다 — todo 3행과 base 정합은 EL-9-69·EL-8-07과 7.5절 참조. |
 | 번들·자료 | 웹 커밋 번들6,165,823바이트(마지막 변경 E2815 `b7975774b`, 한도9.9MB, 2026-12-20 `bundle-fresh` 통과). 공개 자산511파일(E2806·E2807 번역표 갱신, 2026-12-20 `check-assets` 통과), 웹 fixture manifest1,351항목. Electron renderer·host는 Git 제외다. |
@@ -56,7 +58,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**재개 지점(2026-12-20 추가 요청 반영).** 다음 구현은 [WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)의 난이도 변경과 [유닛 생산 비용 변경](#unit-production-cost-change)이며 두 프로젝트의 기존 1번보다 먼저 진행한다. 그 뒤 아래 순서를 잇는다. 이전 순서·재개 문단은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816) 0.1절과 그 앞 보관본에 있다.
+**재개 지점(2026-12-21 CPP 인계 반영).** 먼저 [최근 CPP 분류/체크](#cpp-recent-1546)를 준비한다. 다음 구현은 [WB-DIFF-1~2·EL-DIFF-1](#difficulty-system-change)의 난이도 변경과 [유닛 생산 비용 변경](#unit-production-cost-change)이며 두 프로젝트의 기존 1번보다 먼저 진행한다. 그 뒤 착수 가능한 최근 CPP 수정/검사와 아래 순서를 잇는다. 각 기능의 기존 ID를 유지하고 같은 작업을 중복 구현하지 않는다. 이전 순서·재개 문단은 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816) 0.1절과 그 앞 보관본에 있다.
 
 - **실행 확인 기준:** 실제 게임·원본·cpppj·Electron 창을 띄우는 검증은 AGENTS 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서는 사용자 확인 없이 자율로 진행하고, 그 밖의 PC에서는 실행 목적·필요성을 설명해 사용자 확인을 받은 뒤 진행한다(`NETSTORM_USER_DATA` 격리는 어디서나 필수).
 - **정기 전체 회귀(아래 모든 단계 사이에 끼움):** 최근 성공·차례는 0.1절 표만 기준으로 삼고 0.5절 규칙대로 센다(관측 도구·조사 단위도 비회귀 단위로 센다; 세는 방식 변경은 2026-12-15 사용자가 보류). 회귀만 한 단위(실패한 첫 실행·중단 포함)와 주기 정정은 세지 않는다. 다음 차례는 비회귀 2단위 뒤 Electron, 4단위 뒤 Node26, 7단위 뒤 Node22다.
@@ -66,9 +68,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **elecpj 자율 진행 순서**
 
-- [ ] **다음 작업: WB-DIFF-1~2·EL-DIFF-1 난이도 체계 변경.** 공유 계산·UI·해금 변경에 참여하고 cpppj와 호환되는 파일 저장·Reset All·새 배포 ZIP을 확인한다. 세부·완료 기준은 [0.16](#difficulty-system-change). 난이도와 아래 생산 비용 변경을 완료한 뒤 기존 1번부터 잇는다.
+- [ ] **다음 작업: WB-DIFF-1~2·EL-DIFF-1 난이도 체계 변경.** 공유 계산·UI·해금 변경에 참여하고 cpppj와 호환되는 파일 저장·Reset All·새 배포 ZIP을 확인한다. 세부·완료 기준은 [0.16](#difficulty-system-change). 난이도와 아래 생산 비용 변경 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 수정/검사와 기존 1번을 잇는다.
 - [ ] **추가 요청 5번: WB-COST-1·EL-COST-1 생산 비용 변경.** Sun disc Thrower 300 → 200 SP, Stone Tower 400 → 300 SP. 난이도 변경 뒤 아래 기존 1번보다 먼저 진행한다. 세부·완료 기준은 [0.17](#unit-production-cost-change).
-- [ ] **WB-AIPROD-1·EL-AIPROD-1 적 AI 생산 자금 조사·차단.** 부족 자금 생산 여부와 공유 구현·Electron 배포를 확인한다. [세부](#ai-production-funds)
+- [ ] **WB-AIPROD-1·EL-AIPROD-1 적 AI 생산 자금 조사·차단(별도 진행 지시 전 보류).** 부족 자금 생산 여부와 공유 구현·Electron 배포를 확인한다. [세부](#ai-production-funds)
 
 1. **메타 장면 잔여: EL-9-19 → 27 → 46, 두 창 관측 EL-9-68** — Rig float 경계, 항해 거절 안내 화면, NSInfo HUD 종단, 서버 명령 페이지·`Zsend` 왕복 관측이다. 시작 수신기·State7 정리·전체 저장(EL-9-21·29·30)과 정보창 송신(EL-9-25)은 E2800~E2802에 구현했다. 완료 기준: 각 항목 기준. [C 묶음](#el-9d)
 2. **작은 보완과 정적 판정: EL-8-08(한국어 Edit 메뉴 문구) → EV-8의 앞부분 EL-9-69·EL-8-07** — 번역표·대응표만 고치며, EL-8-08의 화면 확인은 EV-5 실행 때 함께 한다.
@@ -88,15 +90,15 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **webpj 자율 진행 순서** (고정 기준선 이식 잔여0)
 
-- [ ] **다음 작업: WB-DIFF-1~2 난이도 체계 변경.** 최신 5단계 수치·숨김/해금·localStorage/Reset All을 적용하고 elecpj 공유 소스 회귀도 함께 통과시킨다. 세부·완료 기준은 [0.16](#difficulty-system-change). 난이도와 아래 생산 비용 변경을 완료한 뒤 기존 1번부터 잇는다.
+- [ ] **다음 작업: WB-DIFF-1~2 난이도 체계 변경.** 최신 5단계 수치·숨김/해금·localStorage/Reset All을 적용하고 elecpj 공유 소스 회귀도 함께 통과시킨다. 세부·완료 기준은 [0.16](#difficulty-system-change). 난이도와 아래 생산 비용 변경 뒤 [CPP 반영 체크](#cpp-recent-1546)의 착수 가능한 수정/검사와 기존 1번을 잇는다.
 - [ ] **추가 요청 5번: WB-COST-1 생산 비용 변경.** Sun disc Thrower 300 → 200 SP, Stone Tower 400 → 300 SP. 난이도 변경 뒤 아래 기존 1번보다 먼저 진행하고 elecpj 공유 소스도 함께 확인한다. 세부·완료 기준은 [0.17](#unit-production-cost-change).
-- [ ] **WB-AIPROD-1 적 AI 생산 자금 조사·차단.** webpj·elecpj 공유 경로를 함께 확인한다. [세부](#ai-production-funds)
+- [ ] **WB-AIPROD-1 적 AI 생산 자금 조사·차단(별도 진행 지시 전 보류).** webpj·elecpj 공유 경로를 함께 확인한다. [세부](#ai-production-funds)
 
 1. **스커미시 시작 섬 후보 2건 판정 [WB-SKM-01](#wb-skm) (WV-3)** — dotnetpj에서 사제가 지면 밖에 놓이는 후보로 확인된 `sh3_n_2` 4번·`tnron51` 4번이 웹 후보 표에도 있다.
-2. **독일어 `Quit` 계열 오역 교정 [WB-L13-04](#web-language-expansion)** — 공통1506 완료.
+2. **공통 번역 반영 유지** — WB-L13-04 독일어2건은 공통1506 완료, 한국어LAN27문구1507·Knowledge 메뉴1508도 공개 자산 반영 근거가 있다. 최신 자산 재생성/EL 배포에서 값 보존을 확인한다([공통 목록](docs/cpp-recent-changes-handoff-20261221.md#runtime)). 완료된 번역을 새 미착수 구현으로 세지 않는다.
 3. **정기 웹 전체 회귀** — 위 차례대로 Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
 4. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
-5. **cpppj 새 변경 판정** — 새 CP 커밋이 `cpppj/src`를 바꾸면 웹①②③과 elecpj 판정을 남긴다(CP1479까지 완료, Electron 행 기록만 EL-8-07). 완료 기준: `port-map` 판정 필요0행. [3.6](#cpp-delta)
+5. **cpppj 새 변경 판정** — CP1483~1546은 [WB/EL-CP1546-1~3](#cpp-recent-1546)으로 대조하고, 뒤 새 CP 소스도 웹①②③과 elecpj 판정을 남긴다. CP1479까지의 기존 판정/EL-8-07과 새 검토 범위를 구별한다. 완료 기준: `port-map` 판정 필요0행. [3.6](#cpp-delta)
 6. **대응표 밖53파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
 7. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
 
@@ -107,7 +109,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **사용자 개입이 필요한 항목** (자동 검사 결과로 완료 처리하지 않는다)
 
 - **재개·착수 시점**
-  - 재개 상태 — 별도 지시가 없으면 [난이도 체계 변경](#difficulty-system-change)과 [생산 비용 변경](#unit-production-cost-change)을 진행한 뒤 [elecpj 순서](#next-elecpj)와 [webpj 순서](#next-webpj)의 기존 1번을 잇는다.
+  - 재개 상태 — 별도 지시가 없으면 [난이도 체계 변경](#difficulty-system-change)과 [생산 비용 변경](#unit-production-cost-change)을 진행한 뒤 [elecpj 순서](#next-elecpj)와 [webpj 순서](#next-webpj)를 잇되 [CPP 반영 체크](#cpp-recent-1546)를 함께 소비한다. AI 생산 조사는 별도 지시 전 보류다.
   - dotnetpj 모딩 착수 — WV-1(WB-MOD-02)은 DN MOD-2~4(WB-MOD-01)가 있어야 한다. dotnetpj의 14차 모딩은 착수 시점을 사용자가 정한다([dotnetpj 사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)).
   - 기존 Windows PC의 WSL 복구 — 2026-12-15 사용자가 보류했다. Linux 검증은 Debian 예외 호스트에서 했고(E2351) 공백 경로 EL-11-08은 해당 Linux에서 진행한다.
 - **결정**
@@ -318,6 +320,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.17 다음 작업 — 특정 유닛의 생산 비용 변경(추가 요청 5번, webpj·elecpj, 2026-12-21)
 
+**최신 기준은 CPP1525의 일반 TYPE cost이며 CPP1546 압축 해제본에서도 플레이어 경계6회/종료0이 통과했다.** 먼저 이 판본의 플레이어 적용/배포를 검증한다. AI 비용 실증·부족 자금 조사는 별도 지시 전 보류이며 미완료 상태를 유지한다. [최신 인계](docs/cpp-recent-changes-handoff-20261221.md#runtime)
+
 **미착수.** [네 판본 공통 요구](LEFT_JOBS.md#unit-production-cost-change)에 따라 Sun disc Thrower는 **300 → 200 SP**, Stone Tower는 **400 → 300 SP**로 변경한다. 공유 자료/계산을 사용하므로 webpj·elecpj를 함께 반영한다.
 
 **CPP1496~1497 이식 기준:** 두 유닛 단가·플레이어 생산 표시/자금 경계와 기존 원본 검사 구분은 [공통 계약](docs/unit-production-cost-contract-20261221.md)을 따른다. 이 판본의 구현·검증 완료는 아니다.
@@ -329,7 +333,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.18 사용자 요청 — 적 AI의 스톰파워 부족 생산 조사(webpj·elecpj, 2026-12-21)
 
-**문서 등록만 완료, 조사·구현·검증은 미착수다.** [네 판본 공통 요구](LEFT_JOBS.md#ai-production-funds)에 따라 적 AI가 스톰파워 부족에도 유닛을 생산하는 경로가 있는지 확인하고 발견 시 막는다. 기존 AI 배치 위치 에너지 검사와 별도다.
+**문서 등록만 완료, 별도 진행 지시 전 보류이며 조사·구현·검증은 미착수다.** [네 판본 공통 요구](LEFT_JOBS.md#ai-production-funds)에 따라 적 AI가 스톰파워 부족에도 유닛을 생산하는 경로가 있는지 확인하고 발견 시 막는다. 기존 AI 배치 위치 에너지 검사와 별도다.
 
 - [ ] **WB-AIPROD-1 공유 생산 자금 조사·차단.** 적 AI의 비용 조회·생산 요청·실제 차감과 대기 중 잔액 변화·소유자별 자금을 조사한다. 부족/정확히 일치/충분 경계, 부족 시 생산·차감 금지, 정상 생산과 차감 보존 및 실제 제품 경로를 검증한다. 문제가 없으면 근거를 기록한다. 공유 소스 변경 시 webpj·elecpj 검사와 번들/경계 관문을 모두 통과시킨다.
 - [ ] **EL-AIPROD-1 Electron 적용·배포 확인.** 공유 구현과 Electron 전용 경로를 점검하고 새 배포판에서 적 AI 생산의 자금 경계를 확인한다. webpj 결과를 Electron 검증으로 대신하지 않는다.
@@ -452,6 +456,16 @@ cpppj는 제품1479·최신 ZIP1431(제품1428)이고 웹 기준선은 제품131
 CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반영했다. 웹/Electron은 적용 완료이며 DN은 현행 DN 인계의 후속 확인을 따른다. [근거](docs/arc-spire-zero-footprint-20261202.md)
 
 ### 3.6 cpppj 변경 재반영
+
+<a id="cpp-recent-1546"></a>
+
+**2026-12-21 CPP1483~1546 후속 반영(다음 착수 필수 확인).** [공통 변경표/제품·검사 구분](docs/cpp-recent-changes-handoff-20261221.md)을 기준으로 기존 항목에 실제 판정을 연결한다. 최신 실행 기준은1546, 기존 고정/행 base는 미갱신이다. 아래 체크는 계획 등록이며 구현/검증 완료가 아니다.
+
+- [ ] **WB/EL-CP1546-1 최근 변경 분류·누락 확인.** 난이도·TYPE 비용·공통 번역·시작 섬, 건설1514·메타1512/1518/1519·운반물1522·복구/현재 연결1526~1528·HP1529를 기존 소비 ID와 연결한다. 완료 기준: 모든 묶음의 웹①②③/EL 별도 판정·현재 소비자·수정/이미 반영/미검증 근거와 미연결 호출자 목록. 기존 WB-L13-04·EL E2779와 DN만의 굵기 변경을 중복 이식하지 않는다. 대응표는 실제 확인한 행만 갱신한다.
+- [ ] **WB/EL-CP1546-2 회귀 검사 계약 대조.** [CP1530~1544 묶음](docs/cpp-recent-changes-handoff-20261221.md#tests)의 실제 소유자/Source·Form 메타데이터·송신·순차 prefix/observer·prepared/Player getter·그림/목록/Present를 각 대응 검사/제품 결선과 대조한다. 완료 기준: 묶음별 적용/이미 충족/해당 없음의 근거와 필요한 관련 검사 통과. CPP 테스트 교정을 신규 게임 규칙으로 옮기거나 기존 fixture/부분 효과 단언을 약화하지 않는다.
+- [ ] **WB/EL-CP1546-3 판본별 관문·배포 확인.** 위 반영을 기존 WV/EV·WB-COST-1/EL-COST-1·EL-10·EL-11-09와 같은 실행으로 마감한다. 완료 기준: 공유 변경은 웹/Electron 관련 검사·lint·양쪽 빌드·웹 추적 번들·대응표/경계 관문 통과, 새 웹 공개 자산/EL ZIP의 생산199/200/201·299/300/301/차감·해당 언어·실제 진입 기록. LAN은 EL 자체 두 참가자/통신으로 확인하고 CPP 성공을 대신 쓰지 않는다. 정기 전체 주기는 기존대로 유지한다.
+
+EL-10-06 복구/시작은 아래 세 하위 단위로 나눠 마감한다. 원문 저장/패킷 형식은 유지하고 Begin DWORD·phase14만으로 완료를 합성하지 않는다. 웹의 GeneralBattle 미사용과 공유 수신/수명 모듈의 실제 소비를 따로 판정한다.
 
 - [ ] **WB/EL-CP1529-1 BYTE HP 수신의 상위 바이트 잔존.** 웹②·EL②: 공유 `raw-squid-compressed-receive.js`도 최대HP WORD 기본값 뒤 필드9에서 `copy(27,1)`만 실행한다. CPP1529에서 최대5000/HP0→4864·255→5119를 재현해 BYTE 복사 성공 뒤 상위BYTE0 확장으로 고쳤다. 원본에도 있는 표시 결함의11.01 의도적 차이이며 패킷/저장 형식은 불변이다. 완료 기준: 부분0/255·WORD256·최대HP 생략·signed WORD를 실제 writer/decoder/수신/표시에서 대조하고 웹·Electron 관련 검사를 모두 통과하며 PORT_MAP 판정을 기록한다. 실제 피해/회복·원격 막대는 EL-10-07에서 별도로 확인한다. [CPP 근거](docs/testing/cpp-lan-hp-1529-20261221.md)
 
@@ -708,6 +722,9 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-10-04 NB16 원격 벌프 줍기** (EL-10b4) [구현·검증] — 완료 기준: 원격 Client의 줍기 반영 검사. EV-7. CPP NB16 선행 판정은1521에서 실제 Pickup0x4f/동일 Form의 원격 반영 현행 미재현으로 해소됐다. EL 자체 원격 검증은 남는다. Drop SP 불일치는 EL-10-05와 구별한다. [CPP 근거](docs/testing/cpp-lan-carrier-1521-20261221.md)
   - [ ] **EL-10-05 NB17 원격 벌프 내려놓기** (EL-10b5) [구현·검증] — 완료 기준: 원격 Client의 Drop·내용물/결정·SP 일치 검사. EV-7. CPP1521의 별도 원격 SP200 증가를1522에서 수정·실제 TCP 왕복으로 확인해 CPP 선행은 해소됐다. 공유 `content-form-lifetime.js`와 `raw-surface-storage.js`/`raw-surface-world.js`에는 아직 서버+22 억제 보존이 없다. 자기 통신 방식에서 삭제 전 이 값을 전달·복원하고 억제 시 무지급/정상 반납200지급을 함께 검증한다. CPP 통신을 읽는 경로는0x2e 상위 flags4000(원 flags0x40000000)의11.01 의미를 맞춘다. 웹의 비멀티 동작/공유 검사는 유지한다. [CPP 수정·계약](docs/testing/cpp-lan-carrier-1522-20261221.md)
   - [ ] **EL-10-06 NB30 호스트 종료 시 fort 보존** (EL-10b6) [구현·검증] — 모든 fort 적재 전 호스트가 끝나도 자료·통계가 보존되는지 검사. EV-7. **CPP 선행1528 해소:** 시작 완료 전 불완전 복구 게시 유예(1526), 안내 Inspect/실제 Apply 분리(1527), 현재 Player/Registry/Source의 Ready/Begin/64h 방송(1528)을 적용했다. 실제 양쪽 시작·heartbeat·저장/재읽기 및 부분 적재 상실 통계 보존을 확인했다. EL 자체 저장 게시/기존 파일 조회와 실제 두 끝의 타이머 완료·활동·재읽기를 검증한다. 별도 송신 표가 현재 연결을 누락하는지 확인하며 phase14를 시작 완료로 대신하지 않는다. CPP 이식/EL 자체 검증은 아직 미완료다. [1528](docs/testing/cpp-native-begin-1528-20261221.md)·[1527](docs/testing/cpp-fort-inspection-1527-20261221.md)·[CP-MPBUG-4](LEFT_JOBS.md#mp-bugs)
+    - [ ] **EL-CP1526-1 불완전 복구 게시 차단.** 시작 타이머 완료 전에는 새 checkpoint를 게시하지 않고 기존 Fort/비영 통계를 보존한다. 완료 기준: Fort1/2 부분 적재·시작 전 호스트 상실과 정상 완료 대조에서 자기 두 끝 파일/통계 보존.
+    - [ ] **EL-CP1527-1 복구 안내 조회와 반영 분리.** Inspect는 독립 출력만 쓰고 Apply만 현재 Fort에 반영한다. 완료 기준: 안내 열기/취소/실제 재접속의 현재 Core/통계·기존 파일 불변/필요 변경을 구분한 검사와 실제 경로 기록.
+    - [ ] **EL-CP1528-1 현재 연결의 Ready/Begin/활동 방송.** 현재 Player/Registry/Source를 사용해 양쪽 타이머 완료·상호64h 활동·저장/재읽기를 확인한다. 별도 typed 표의 누락을 검사하며 phase14나 한쪽 성공으로 완료 표시하지 않는다. 세 항목/기존 실제 검증이 모두 닫힐 때 EL-10-06을 닫는다.
   - [ ] **EL-10-07 NB34 원격 HP 표시** (EL-10b8) [구현·검증] — 완료 기준: 원격 Client의 HP(특히 Whirlibase)가 전체로 되돌아 보이지 않음 검사. EV-7. CPP1529가 BYTE HP 상위BYTE 잔존의 이식 가능한 수정을 제공했다(WB/EL-CP1529-1). 같은 숫자/표시 경계와 자체 두 Client 건설·피해/회복을 대조한다. CPP의 최대200 훨리베이스 건설은 통과했으나 자연 교전/원격 막대 원증상은 사용자 확인으로 남아 전체 판정 선행이 끝난 것은 아니다. [CPP 근거](docs/testing/cpp-lan-hp-1529-20261221.md).
 - [ ] **EL-11<a id="el-11"></a> 배포 스크립트·패키징.** 완료 기준: 각 ZIP 압축 해제 후 실행(대상 OS·사용자 확인).
   - 완료: EL-11a 패키징 도구·배치(E1523, 고정 도구·`Netstorm.exe` 11.01·원본 PE 아이콘·자산509개·외장 fonts·Windows x64 실제 실행) · EL-11b1 Windows x64 bat(E1525, 입력/취소·한글/공백 경로 ZIP·압축 해제 실제 실행) · EL-11b2 Windows ARM64 bat(E1525, ZIP 생성·PE0xaa64 정적 검사) · EL-11e favicon·창 아이콘(E1524, 응답 바이트 동일·창16/32픽셀 차이0). [a](docs/elecpj-packaging-20261201.md) · [b1·b2](docs/elecpj-windows-distribution-20261201.md) · [e](docs/elecpj-icons-20261201.md)
