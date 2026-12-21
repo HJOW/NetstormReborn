@@ -1,0 +1,399 @@
+{
+  "unit": "E2851",
+  "package": {
+    "source": "7df37cf51",
+    "zip": "extracted/elecpj-ai-funds-2851/Netstorm-11.01-win-x64-2851.zip",
+    "zipBytes": 315143496,
+    "entries": 2252,
+    "zipSha256": "71a9b98abb83341664ae7c257f3886bffa22a8e0e77745a8aefc7bcb36602ffa",
+    "exeSha256": "9c3f651dd0d5d4de21583b8a9fcc3e75e0936b6f9b4a2efbf8e4c106649ecf39"
+  },
+  "runtime": {
+    "directory": "H:\\Workspace\\git\\NetstormReborn\\extracted\\elecpj-ai-funds-2851\\unpacked",
+    "cases": [
+      {
+        "name": "type-71-sp-199",
+        "preparation": {
+          "token": 536870912,
+          "technology": 45,
+          "wallet": 20000,
+          "enemy": true,
+          "demo": 0
+        },
+        "foundation": [
+          {
+            "type": 123,
+            "sid": 15265,
+            "frames": 800
+          },
+          {
+            "type": 85,
+            "sid": 15267,
+            "frames": 650
+          }
+        ],
+        "type": 71,
+        "amount": 199,
+        "cost": 200,
+        "accepted": false,
+        "wallet": 199,
+        "displayed": 199,
+        "count": 0,
+        "sid": 0,
+        "stock": 170,
+        "stockFree": false,
+        "poolSame": true,
+        "brainSame": true,
+        "kernelSame": true
+      },
+      {
+        "name": "type-71-sp-200",
+        "preparation": {
+          "token": 536870912,
+          "technology": 45,
+          "wallet": 20000,
+          "enemy": true,
+          "demo": 0
+        },
+        "foundation": [
+          {
+            "type": 123,
+            "sid": 15265,
+            "frames": 800
+          },
+          {
+            "type": 85,
+            "sid": 15267,
+            "frames": 650
+          }
+        ],
+        "type": 71,
+        "amount": 200,
+        "cost": 200,
+        "accepted": true,
+        "wallet": 0,
+        "displayed": 200,
+        "count": 1,
+        "sid": 15269,
+        "stock": 170,
+        "stockFree": true,
+        "poolSame": false,
+        "brainSame": false,
+        "kernelSame": false,
+        "completionFrames": 50,
+        "completed": {
+          "wallet": 0,
+          "live": true,
+          "building": false
+        }
+      },
+      {
+        "name": "type-71-sp-201",
+        "preparation": {
+          "token": 536870912,
+          "technology": 45,
+          "wallet": 20000,
+          "enemy": true,
+          "demo": 0
+        },
+        "foundation": [
+          {
+            "type": 123,
+            "sid": 15265,
+            "frames": 800
+          },
+          {
+            "type": 85,
+            "sid": 15267,
+            "frames": 650
+          }
+        ],
+        "type": 71,
+        "amount": 201,
+        "cost": 200,
+        "accepted": true,
+        "wallet": 1,
+        "displayed": 201,
+        "count": 1,
+        "sid": 15269,
+        "stock": 170,
+        "stockFree": true,
+        "poolSame": false,
+        "brainSame": false,
+        "kernelSame": false,
+        "completionFrames": 50,
+        "completed": {
+          "wallet": 1,
+          "live": true,
+          "building": false
+        }
+      },
+      {
+        "name": "type-78-sp-299",
+        "preparation": {
+          "token": 536870912,
+          "technology": 45,
+          "wallet": 20000,
+          "enemy": true,
+          "demo": 0
+        },
+        "foundation": [
+          {
+            "type": 123,
+            "sid": 15265,
+            "frames": 800
+          },
+          {
+            "type": 85,
+            "sid": 15267,
+            "frames": 550
+          }
+        ],
+        "type": 78,
+        "amount": 299,
+        "cost": 300,
+        "accepted": false,
+        "wallet": 299,
+        "displayed": 299,
+        "count": 0,
+        "sid": 0,
+        "stock": 209,
+        "stockFree": false,
+        "poolSame": true,
+        "brainSame": true,
+        "kernelSame": true
+      },
+      {
+        "name": "type-78-sp-300",
+        "preparation": {
+          "token": 536870912,
+          "technology": 45,
+          "wallet": 20000,
+          "enemy": true,
+          "demo": 0
+        },
+        "foundation": [
+          {
+            "type": 123,
+            "sid": 15265,
+            "frames": 750
+          },
+          {
+            "type": 85,
+            "sid": 15267,
+            "frames": 650
+          }
+        ],
+        "type": 78,
+        "amount": 300,
+        "cost": 300,
+        "accepted": true,
+        "wallet": 0,
+        "displayed": 300,
+        "count": 1,
+        "sid": 15269,
+        "stock": 197,
+        "stockFree": true,
+        "poolSame": false,
+        "brainSame": false,
+        "kernelSame": false,
+        "completionFrames": 100,
+        "completed": {
+          "wallet": 0,
+          "live": true,
+          "building": false
+        }
+      },
+      {
+        "name": "type-78-sp-301",
+        "preparation": {
+          "token": 536870912,
+          "technology": 45,
+          "wallet": 20000,
+          "enemy": true,
+          "demo": 0
+        },
+        "foundation": [
+          {
+            "type": 123,
+            "sid": 15265,
+            "frames": 800
+          },
+          {
+            "type": 85,
+            "sid": 15267,
+            "frames": 650
+          }
+        ],
+        "type": 78,
+        "amount": 301,
+        "cost": 300,
+        "accepted": true,
+        "wallet": 1,
+        "displayed": 301,
+        "count": 1,
+        "sid": 15269,
+        "stock": 209,
+        "stockFree": true,
+        "poolSame": false,
+        "brainSame": false,
+        "kernelSame": false,
+        "completionFrames": 50,
+        "completed": {
+          "wallet": 1,
+          "live": true,
+          "building": false
+        }
+      },
+      {
+        "name": "upgrade-pending-0",
+        "production": {
+          "preparation": {
+            "token": 536870912,
+            "technology": 45,
+            "wallet": 20000,
+            "enemy": true,
+            "demo": 0
+          },
+          "foundation": [
+            {
+              "type": 123,
+              "sid": 15265,
+              "frames": 800
+            },
+            {
+              "type": 85,
+              "sid": 15267,
+              "frames": 650
+            }
+          ],
+          "type": 71,
+          "amount": 199,
+          "cost": 200,
+          "accepted": false,
+          "wallet": 199,
+          "displayed": 199,
+          "count": 0,
+          "sid": 0,
+          "stock": 170,
+          "stockFree": false,
+          "poolSame": true,
+          "brainSame": true,
+          "kernelSame": true
+        },
+        "sid": 15267,
+        "request": {
+          "cost": 800,
+          "event4": true,
+          "pending": 0,
+          "wallet": 1200
+        },
+        "pendingProduction": [],
+        "deferred": null,
+        "received": {
+          "wallet": 400,
+          "sp": 400
+        },
+        "completed": {
+          "wallet": 400,
+          "sp": 400,
+          "level": 1,
+          "live": true,
+          "event3": false,
+          "event4": false,
+          "registered": true
+        }
+      },
+      {
+        "name": "upgrade-pending-2",
+        "production": {
+          "preparation": {
+            "token": 536870912,
+            "technology": 45,
+            "wallet": 20000,
+            "enemy": true,
+            "demo": 0
+          },
+          "foundation": [
+            {
+              "type": 123,
+              "sid": 15265,
+              "frames": 800
+            },
+            {
+              "type": 85,
+              "sid": 15267,
+              "frames": 650
+            }
+          ],
+          "type": 71,
+          "amount": 199,
+          "cost": 200,
+          "accepted": false,
+          "wallet": 199,
+          "displayed": 199,
+          "count": 0,
+          "sid": 0,
+          "stock": 170,
+          "stockFree": false,
+          "poolSame": true,
+          "brainSame": true,
+          "kernelSame": true
+        },
+        "sid": 15267,
+        "request": {
+          "cost": 800,
+          "event4": true,
+          "pending": 0,
+          "wallet": 1200
+        },
+        "pendingProduction": [
+          {
+            "type": 71,
+            "cost": 200,
+            "accepted": true,
+            "wallet": 1000
+          },
+          {
+            "type": 78,
+            "cost": 300,
+            "accepted": true,
+            "wallet": 700
+          }
+        ],
+        "deferred": {
+          "wallet": 700,
+          "sp": 700,
+          "pending": 1,
+          "level": 0,
+          "event3": false
+        },
+        "received": {
+          "wallet": 400,
+          "sp": 400
+        },
+        "completed": {
+          "wallet": 400,
+          "sp": 400,
+          "level": 1,
+          "live": true,
+          "event3": false,
+          "event4": false,
+          "registered": true
+        }
+      }
+    ],
+    "errors": [],
+    "externalHttp": [],
+    "normalExits": 8
+  },
+  "assets": 511,
+  "packageBundlesEqualCurrentBuild": true,
+  "packageVerification": "아이콘/버전/실행명/아키텍처/외장 fonts/manifest 전 자산 해시 통과",
+  "lintExit": 0,
+  "counters": {
+    "electron": 3,
+    "webNode26": 4,
+    "webNode22": 6
+  }
+}
