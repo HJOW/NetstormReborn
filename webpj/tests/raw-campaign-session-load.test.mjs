@@ -2897,6 +2897,19 @@ test('CampaignSession Load: 실패 접두를 유지하고 완료를 가장하지
     finally { s.dispose(); }
 });
 
+// WindowTitle 갱신 장치가 Load 도중 실패해도 loaded를 켜지 않고 앞선 설정 쓰기를 보존하며 이후 반납이 정상이다. (2026-12-22 WB/EL-CP1530-2: CPP1540 WindowTitle Load 실패 재현 대조)
+test('CampaignSession Load: WindowTitle 갱신 실패는 앞선 설치를 보존하고 완료를 가장하지 않으며 반납은 정상이다', () => {
+    const trace = [], gameplay = new ClientGameplayGlobals(), { s } = scene({ gameplayGlobals: gameplay, install: { setConfig: () => trace.push('config'), refreshWindowTitle: () => { trace.push('title'); throw new Error('제목 갱신 실패'); } } });
+    try {
+        assert.throws(() => s.load(), /제목 갱신 실패/);
+        assert.equal(s.loaded, false);
+        assert.deepEqual(trace, ['config', 'title']); // 제목 앞의 설정 쓰기까지만 진행하고 제목 뒤의 재시도는 없다.
+        assert.throws(() => s.load(), /반복|중복/);
+    } finally { s.dispose(); }
+    assert.equal(gameplay.borrowed(), false); // 실패한 Session의 반납이 공유 Gameplay 대여를 남기지 않는다.
+    assert.throws(() => s.core(), /반납|미설치|Session/);
+});
+
 // 일반 Form의 검증 패킷을 같은 Session 분배기와 공유 검증 DWORD에 연결한다.
 test('CampaignSession TheWarBegins: 공통 객체 검증 수신과 현재 전역', () => {
     const gameplay = new ClientGameplayGlobals(), logs = [], { s } = scene({ gameplayGlobals: gameplay, playerLog: (level, message) => logs.push([level, message]) });
