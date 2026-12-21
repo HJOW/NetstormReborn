@@ -16,6 +16,7 @@ Windows 사용자 파일은 Saved Games의 `Netstorm` 아래에 저장한다. �
 
 | 도구 | 용도와 호출 |
 | --- | --- |
+| `smoke-state-inspection.mjs` | `node elecpj/tools/smoke-state-inspection.mjs <배포폴더> <새결과폴더> <CPP부분적재host/user프로필> [Fort이름]`으로 실제 부분 파일/영한 질문/No·Yes Apply와 현재 Core·입력 보존을 확인한다. 정상 양끝 재접속 완료는 별도다. [사용법](elecpj-state-inspection-2870-20261221.md) |
 | `smoke-piece-list-packaged.mjs` | `node elecpj/tools/smoke-piece-list-packaged.mjs <압축 해제 폴더> <새 결과 폴더>`로 실제 개발자 HTML 명령·파일·영어/한국어·실패/재시도·정상 종료를 확인한다. 출력은 각 격리 사용자 Cache다. [명령 사용법](elecpj-help-list-2863-20261221.md) |
 | `smoke-lan-battle-start.mjs` | 두 실제 창의 LAN 대기실·시작·종료: `node elecpj/tools/smoke-lan-battle-start.mjs extracted/새결과`. 배포본은 `NETSTORM_LAN_EXECUTABLE`, 필요 시 `NETSTORM_LAN_PEER_EXECUTABLE`에 실행 파일을 지정한다. |
 | `smoke-editor-existing-ice.mjs` | 기존 맵 관찰: `node elecpj/tools/smoke-editor-existing-ice.mjs extracted/새결과 TEST02`. `--delete` 및 저장·재열기 옵션은 [NB33 기록](elecpj-editor-ice-delete-fix-2172-20261212.md)을 따른다. 사용자가 직접 확인하기로 한 편집기 유닛·다리 배치는 자동 시험하지 않는다. |

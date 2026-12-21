@@ -48,7 +48,7 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
             if (section === 'Blank') prepareNativeMainMenuActivity(app);
             return app._openTell(section);
         },
-        startup: () => checkRecoveryStartupState({ app, startup: { ...controls.startup, configInt: (key) => data.readInt(key, 0).value, readSavedState: () => reader.read(), wallSeconds: () => app._gameClock.wallSeconds() } }),
+        startup: () => checkRecoveryStartupState({ app, startup: { ...controls.startup, configInt: (key) => data.readInt(key, 0).value, readSavedState: () => reader.inspect(), wallSeconds: () => app._gameClock.wallSeconds() } }),
         editorPlayers: () => { if (typeof controls.editorPlayers !== 'function') missing('Tell 뒤 편집 Player 재설치'); controls.editorPlayers(); },
         changedState: () => { if (typeof controls.installPreparedFort !== 'function') missing('같은 준비 Fort 이어 설치'); return controls.installPreparedFort(); },
         tail: () => {

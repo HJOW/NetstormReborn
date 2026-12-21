@@ -11,12 +11,12 @@ export function tryNetworkClient(app) {
     catch { return null; }
 }
 
-// 시작 질문의 readSavedState를 만든다. 실제 복구 Client 공장이 있으면 복구 reader로 읽고 없으면 원래 단독 reader를 사용한다.
+// 시작 질문의 독립 조회를 만든다. readLegacy도 현재 Client를 바꾸지 않는 inspect 장치여야 한다.
 export function makeRecoveryReadSavedState({ app, readLegacy }) {
     if (typeof readLegacy !== 'function') throw new TypeError('시작 읽기 대체 장치 미연결');
     return () => {
         const network = tryNetworkClient(app);
-        if (typeof network?.hasRealLanRecovery === 'function' && network.hasRealLanRecovery()) return network.lanRecovery().readSaved();
+        if (typeof network?.hasRealLanRecovery === 'function' && network.hasRealLanRecovery()) return network.lanRecovery().inspectSaved();
         return readLegacy();
     };
 }
@@ -45,7 +45,7 @@ export function checkRecoveryStartupState({ app, startup }) {
     const network = tryNetworkClient(app);
     const useRecovery = typeof network?.hasRealLanRecovery === 'function' && network.hasRealLanRecovery();
     const readSavedState = useRecovery
-        ? () => network.lanRecovery().readSaved()
+        ? () => network.lanRecovery().inspectSaved()
         : startup.readSavedState;
     if (typeof readSavedState !== 'function') throw new TypeError('시작 읽기 장치 미연결');
     return checkStartupState({ ...startup, readSavedState });

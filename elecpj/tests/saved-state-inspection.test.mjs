@@ -13,6 +13,14 @@ import {ClientFortGlobals} from '../../webpj/www/core/client-fort-globals.js';
 import {RawFileName} from '../../webpj/www/core/raw-file-name.js';
 import {makeClientSavedStateReader} from '../src/editor/client-saved-state-reader.js';
 import {savedStateImage,putSavedDword} from './saved-state-read-support.mjs';
+import {ClientLanRecovery} from '../src/network/client-lan-recovery.js';
+import {RemoteLanRecovery} from '../src/network/remote-lan-recovery.js';
+import {LanRecoveryHostService} from '../src/host/lan-recovery-service.js';
+import {writeLanRecoveryRecord,lanRecoveryDigest} from '../src/network/lan-recovery-store.js';
+import {encodeLanRecoveryCapsule} from '../src/network/mod-lan-recovery-capsule.js';
+import {freezeModLanSnapshot} from '../src/network/mod-lan-snapshot.js';
+import {LanBattleRoutes} from '../src/network/lan-battle-routes.js';
+import {checkRecoveryStartupState,makeRecoveryReadSavedState} from '../src/editor/startup-recovery-read.js';
 // 실제 메인 FILE 장치를 창 없이 사용한다.
 const {SavedStateFile}=createRequire(import.meta.url)('../main/saved-state-file.js');
 // 현재 뷰의 독립 BYTE 관측이다. 객체 주소/포인터를 새 값으로 바꾸지 않는다.
@@ -61,4 +69,46 @@ test('독립 조회도 손상 이미지의 구조 검사를 생략하지 않고 
 test('독립 조회는 현재 Player/Core/Fort/복구 전역의 getter도 빌리지 않는다',(t)=>{
     const s=scene(t),unused=new Proxy({},{get:()=>{throw new Error('조회에서 실제 게임 출력 접근');}}),reader=makeClientSavedStateReader({...s,local:unused,coreData:unused,players:unused,fort:unused,gameplay:unused});
     assert.equal(reader.inspectImage(savedStateImage()),123456789);assert.equal(s.fileNames.index,2);
+});
+
+// 실제 기록 포맷의 Ordinary/빈 MOD LAN 자료를 같은 Native 파일과 결합한다.
+function recoveryRecord(s,kind,image){
+    s.write(image);if(kind==='Legacy')return;
+    const capsule=kind==='LanEmpty'?encodeLanRecoveryCapsule({routes:new LanBattleRoutes([[1,80]]),frozen:freezeModLanSnapshot([],{api:'trusted-api',math:'trusted-math'}),battleId:42,seed:0,faultedIds:[]}):new Uint8Array(0);
+    writeLanRecoveryRecord(s.file,{kind:kind==='Ordinary'?1:2,nonce:new Uint8Array(16).fill(7),nativeBytes:976,nativeHash:lanRecoveryDigest(image),capsule});
+}
+// 직접 broker와 제한된 메인 값 통로를 각각 실제 Native reader에 연결한다. IPC 장치만 structuredClone으로 왕복한다.
+function recovery(t,s,remote){
+    if(!remote){const client=new ClientLanRecovery({nativeFile:s.file,readLegacy:s.reader.read,readImage:s.reader.readImage,inspectLegacy:s.reader.inspect,inspectImage:s.reader.inspectImage});t.after(()=>client.dispose());return client;}
+    const service=new LanRecoveryHostService(s.device),api={request:(input)=>structuredClone(service.request(structuredClone(input)))},client=new RemoteLanRecovery(api,s.reader);t.after(()=>{client.dispose();service.dispose();});return client;
+}
+// startup 함수의 플랫폼/화면 장치만 주입한다. 검증·파일 읽기·게임 출력은 실제 broker/reader를 실행한다.
+function startupApp(client){return{platform:{extensions:{invoke:()=>({hasRealLanRecovery:()=>true,lanRecovery:()=>client})}}};}
+// 경과 시간에 따른 실제 질문 경계와 문자열 서식을 관측한다.
+function startupHooks(tells){return{configInt:()=>1,wallSeconds:()=>1000000,translate:(key)=>key,formatButtons:(...args)=>args.join('|'),formatWarning:(pattern,minutes,buttons)=>pattern+minutes+buttons,tell:(body)=>tells.push(body),readSavedState:()=>assert.fail('실제 복구 Client가 있는데 Legacy로 우회')};}
+
+// 질문 여부와 무관하게 현재 통계를 보존한 뒤 실제 Apply만 전체 출력을 변경해야 한다.
+for(const remote of [false,true])for(const kind of ['Legacy','Ordinary','LanEmpty'])for(const age of [90,3600]){
+    test(`복구 안내 ${remote?'remote':'direct'} ${kind} 경과${age}는 Inspect 후 Apply를 구분한다`,(t)=>{
+        const s=scene(t),image=savedStateImage(0,2,0,1000000-age);recoveryRecord(s,kind,image);const client=recovery(t,s,remote),before=s.snapshot(),current=s.coreData.current,tells=[],app=startupApp(client);
+        const original=fs.readFileSync(s.file),record=kind==='Legacy'?null:fs.readFileSync(s.file+'.lan');
+        assert.equal(checkRecoveryStartupState({app,startup:startupHooks(tells)}),age===90?1:0);assert.equal(tells.length,age===90?1:0);assert.equal(client.kind,kind);assert.equal(client.rejected(),false);assert.deepEqual(s.snapshot(),before);assert.equal(s.coreData.current,current);
+        // 안내용 factory 경로도 실제 같은 Inspect를 다시 선택한다. 화면을 닫기만 한 상태는 파일/출력 변경이 없다.
+        assert.equal(makeRecoveryReadSavedState({app,readLegacy:()=>assert.fail('우회')})(),1000000-age);assert.deepEqual(s.snapshot(),before);assert.deepEqual(fs.readFileSync(s.file),original);if(record)assert.deepEqual(fs.readFileSync(s.file+'.lan'),record);
+        assert.equal(client.readSaved(),1000000-age);assert.equal(s.local.restoreOwner().value,1);assert.equal(s.fort.pending(),'SavedBattle');assert.equal(dword(s.coreData.records(),16),100);assert.equal(s.coreData.current,current);assert.deepEqual(fs.readFileSync(s.file),original);
+    });
+}
+
+test('손상 기록의 안내는 실제 메인에서 거절하고 Apply/Legacy를 우회 호출하지 않는다',(t)=>{
+    const s=scene(t),image=savedStateImage();recoveryRecord(s,'Ordinary',image);const record=fs.readFileSync(s.file+'.lan');record[0]^=1;fs.writeFileSync(s.file+'.lan',record);const client=recovery(t,s,true),before=s.snapshot(),tells=[];
+    assert.equal(checkRecoveryStartupState({app:startupApp(client),startup:startupHooks(tells)}),0);assert.equal(client.rejected(),true);assert.equal(s.fileNames.index,0);assert.deepEqual(s.snapshot(),before);assert.deepEqual(tells,[]);assert.deepEqual(fs.readFileSync(s.file+'.lan'),record);
+});
+
+test('출하 reader의 Inspect 누락을 Apply 이미지 읽기로 대체하지 않는다',(t)=>{
+    const s=scene(t);recoveryRecord(s,'Ordinary',savedStateImage());const service=new LanRecoveryHostService(s.device),client=new RemoteLanRecovery({request:(value)=>service.request(value)},{read:()=>assert.fail('Apply Legacy 우회'),readImage:()=>assert.fail('Apply 이미지 우회')});t.after(()=>{client.dispose();service.dispose();});
+    assert.equal(client.inspectSaved(),0);assert.equal(client.rejected(),true);assert.match(client.diagnostics().failure,/inspectImage/u);
+});
+
+test('직접 broker의 Inspect 누락도 Apply 장치를 호출하지 않고 거절한다',(t)=>{
+    const s=scene(t);recoveryRecord(s,'Legacy',savedStateImage());const client=new ClientLanRecovery({nativeFile:s.file,readLegacy:()=>assert.fail('Apply Legacy 우회')});t.after(()=>client.dispose());assert.equal(client.inspectSaved(),0);assert.equal(client.rejected(),true);assert.match(client.diagnostics().failure,/조회 장치/u);
 });

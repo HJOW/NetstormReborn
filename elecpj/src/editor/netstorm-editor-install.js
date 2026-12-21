@@ -72,7 +72,7 @@ export function makeNetstormEditorCheckpoint(app, owner, installState, files, co
         invalid: { log: diagnostic, isDefaultName: () => names.isDefaultName(), erase: (name) => files.work.remove(name) },
         startup: { ...controls.startup, configInt: (key) => data.readInt(key, 0).value, wallSeconds: () => app._gameClock.wallSeconds(), readSavedState: makeRecoveryReadSavedState({ app, readLegacy: () => {
             if (!reader) throw new Error('앱 편집 checkpoint의 고정 사용자 저장 reader 미연결');
-            return reader.read();
+            return reader.inspect(); // 안내 단계는 현재 Fort/복구 전역을 반영하지 않는다.
         } }) },
     };
     const readOnlyForts = { get value() { return data.readInt('readOnlyForts', 0).value; } }; // 저장 시점의 현재 Config 정책만 빌린다.

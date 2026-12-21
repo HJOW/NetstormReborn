@@ -72,7 +72,11 @@ export class RemoteLanRecovery {
         return lease;
     }
     // reader의 전역 반영 전에 메인 검증·capsule 해독을 완료한다.
-    readSaved(expected = null, battleId = 0, routes = null) {
+    readSaved(expected = null, battleId = 0, routes = null) { return this.#readSaved(expected, battleId, routes, false); }
+    // 안내 조회도 실제 메인 검증을 사용하고 렌더러의 독립 Native 출력에만 읽는다.
+    inspectSaved() { return this.#readSaved(null, 0, null, true); }
+    // 메인 통로는 같은 검증 사본만 반환하며 게임 반영/독립 조회는 수신 후 명시 선택한다.
+    #readSaved(expected, battleId, routes, inspect) {
         this.#prepared = null; this.#kind = 'Absent'; this.#rejected = false;
         if (this.#disposed) { this.reject('recoveryDisposed'); return 0; }
         try {
@@ -82,7 +86,8 @@ export class RemoteLanRecovery {
             const value = this.#send('readContext', { expected: snapshot, battleId, routes: routes ? routes.entries().map(row => [row.subscriber, row.port]) : null, fixedTimeEnabled: Boolean(this.#fixedTimeEnabled()) }); this.#kind = value.kind; this.#diagnostics = value.diagnostics; this.#rejected = value.diagnostics.rejected;
             if (this.#rejected || this.#kind === 'Absent') return 0;
             if (value.capsule) this.#prepared = decodeLanRecoveryCapsule(value.capsule, this.#validation ?? builtLanRecoveryValidation(true));
-            return this.#kind === 'Legacy' ? this.#reader.read() : this.#reader.readImage(value.image);
+            if (this.#kind === 'Legacy') return inspect ? this.#reader.inspect() : this.#reader.read();
+            return inspect ? this.#reader.inspectImage(value.image) : this.#reader.readImage(value.image);
         } catch (error) { this.reject(error?.message ?? '출하 복구 읽기 오류'); return 0; }
     }
     // 값 사본만 공개하며 getter에서 파일을 읽지 않는다.

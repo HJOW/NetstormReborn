@@ -68,6 +68,9 @@ function recoveryClient(native, calls, stamp) {
         nativeFile: native,
         readLegacy: () => { calls.push('legacy'); return stamp; },
         readImage: (image) => { calls.push(['image', image.length]); assert.equal(image.length, 976); return stamp; },
+        // 안내용 장치도 같은 외부 읽기 관측을 남기되 Apply와 별도 선택할 수 있게 공급한다.
+        inspectLegacy: () => { calls.push('legacy'); return stamp; },
+        inspectImage: (image) => { calls.push(['image', image.length]); assert.equal(image.length, 976); return stamp; },
     });
 }
 

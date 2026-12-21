@@ -113,3 +113,5 @@ Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-nets
 - 배포 실행 파일과 개발 검사·패키징·MCP 도구의 사용법은 [별도 문서](../docs/elecpj-executables-and-tools-2182-20261212.md)에 있다.
 - 개발자 `CreateHelpList`는 같은 Help 파서의 조각 목록을 사용자 `Cache/NetStormPieceList.html`에 UTF-8로 저장한다. 원본처럼 실행 단추는 없으며 [호출·파일 계약·실제 검증](../docs/elecpj-help-list-2863-20261221.md)을 따른다.
 - Help와 게임 중 About의 Technical Help는 외부 실행기 대신 게임 안에서 버전과 로그 위치를 안내한다. [검증](../docs/elecpj-technical-help-2183-20261212.md)
+
+복구 안내의 조회/반영 실제 검사는 `node elecpj/tools/smoke-state-inspection.mjs <배포폴더> <새결과폴더> <CPP부분적재host/user프로필> [Fort이름]`이다. 입력을 복사해 부분 파일·영어/한국어 질문·No·Yes의 Apply 선택과 Core 보존을 검증한다. 정상 양끝 재접속 완료와 구별한다. [사용법/범위](../docs/elecpj-state-inspection-2870-20261221.md)

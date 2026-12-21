@@ -10,15 +10,18 @@ export { LAN_RECOVERY_READ_KINDS, lanRecoveryFailureBody };
 
 export class ClientLanRecovery {
     #store = null; #validatePackage; #trusted; #readLegacy; #readImage; #modsForcedOff; #fixedTimeEnabled; #onFailure; // 실제 호스트의 선택적 오류 로그 장치다.
+    #inspectLegacy; #inspectImage; // 안내 조회의 독립 출력 장치이며 누락을 Apply로 우회하지 않는다.
     #prepared = null; #kind = 'Absent'; #rejected = false; #reported = false; #disposed = false; #failure = '';
     // 생성만으로 파일/검증기/JS를 실행하지 않는다. nativeFile이 없으면(CD·경로 없음) 원래 reader만 쓴다.
-    constructor({ nativeFile = null, validatePackage = null, trusted = null, readLegacy = null, readImage = null, modsForcedOff = null, fixedTimeEnabled = null, onFailure = null } = {}) {
+    constructor({ nativeFile = null, validatePackage = null, trusted = null, readLegacy = null, readImage = null, inspectLegacy = null, inspectImage = null, modsForcedOff = null, fixedTimeEnabled = null, onFailure = null } = {}) {
         if (onFailure !== null && typeof onFailure !== 'function') throw new TypeError('복구 Client 로그 장치는 함수여야 합니다.');
         this.#onFailure = onFailure;
         if (nativeFile !== null) this.#store = new LanRecoveryStore(nativeFile, message => this.#reportFailure('LAN recovery', message));
         this.#validatePackage = validatePackage; this.#trusted = trusted;
         this.#readLegacy = readLegacy ?? (() => { throw new Error('복구 단독 저장 읽기 장치 미연결'); });
         this.#readImage = readImage ?? (() => { throw new Error('복구 Native 이미지 읽기 장치 미연결'); });
+        this.#inspectLegacy = inspectLegacy ?? (() => { throw new Error('복구 단독 저장 조회 장치 미연결'); });
+        this.#inspectImage = inspectImage ?? (() => { throw new Error('복구 Native 이미지 조회 장치 미연결'); });
         this.#modsForcedOff = modsForcedOff ?? (() => false); this.#fixedTimeEnabled = fixedTimeEnabled ?? (() => false);
     }
     // 로그 장치가 실패해도 복구 거절·파일 거래의 실제 결과를 유지한다.
@@ -30,11 +33,15 @@ export class ClientLanRecovery {
     }
     // 단일 읽기의 검증 사본만 caller에 공개한다. 빈 MOD도 현재 전투 ID/광고 경로를 대조한 뒤에만 Native 사본을 반영한다.
     // expected = { battleId, configSha256, hasMods, seed, faultedIds } | null, expectedRoutes = LanBattleRoutes | null.
-    readSaved(expected = null, expectedBattleId = 0, expectedRoutes = null) {
+    readSaved(expected = null, expectedBattleId = 0, expectedRoutes = null) { return this.#readSaved(expected, expectedBattleId, expectedRoutes, false); }
+    // 시작 안내도 같은 기록/캡슐 검증을 거치되 원문 출력은 독립 조회 장치로 보낸다.
+    inspectSaved() { return this.#readSaved(null, 0, null, true); }
+    // 검증 정책과 거절 진단은 두 목적에 동일하다. 출력 장치만 선택 위치에서 구별한다.
+    #readSaved(expected, expectedBattleId, expectedRoutes, inspect) {
         this.#prepared = null; this.#rejected = false; this.#reported = false; this.#failure = ''; this.#kind = 'Absent';
         if (this.#disposed) { this.reject('recoveryDisposed'); return 0; }
         try {
-            if (!this.#store) { this.#kind = 'Legacy'; return this.#readLegacy(); }
+            if (!this.#store) { this.#kind = 'Legacy'; return inspect ? this.#inspectLegacy() : this.#readLegacy(); }
             const record = readLanRecoveryCheckpoint(this.#store.nativeFile, this.#store);
             this.#kind = record.kind;
             if (this.#kind === 'Blocked') { this.reject(record.error); return 0; }
@@ -55,8 +62,8 @@ export class ClientLanRecovery {
                 this.#prepared = restored;
             }
             if (this.#kind === 'Absent') return 0;
-            if (this.#kind === 'Legacy') return this.#readLegacy();
-            return this.#readImage(record.nativeImage);
+            if (this.#kind === 'Legacy') return inspect ? this.#inspectLegacy() : this.#readLegacy();
+            return inspect ? this.#inspectImage(record.nativeImage) : this.#readImage(record.nativeImage);
         } catch (error) { this.reject(error?.message ?? '복구 읽기의 비표준 예외'); return 0; }
     }
     get prepared() { return this.#prepared; }
