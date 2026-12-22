@@ -46,11 +46,28 @@ public sealed class SourceAssets
     /// <summary>셰이프 파일의 게임 데이터 기준 경로다.</summary>
     private const string ShapePath = "d/_shapes.shp";
 
+    /// <summary>게임 기본 팔레트의 게임 데이터 기준 경로다. 셰이프의 색 번호를 RGB 로 볼 때도 쓴다.</summary>
+    public const string GamePalettePath = "d/gifcloud.col";
+
     /// <summary>원본 커서 리소스 그림 번호의 처음과 끝이다(cursors/RT_CURSOR_3~20.bin).</summary>
     private const int FirstCursor = 3, LastCursor = 20;
 
+    /// <summary>
+    /// 이름이 다른 팔레트로 표시되는 GIF 다. 시작 타이틀은 게임이 title0 에 title00, title6·title7 에 title06 을
+    /// 켠 채 그린다(Netstorm.Client TitleBitmapLifetime). (2.386)
+    /// </summary>
+    private static readonly Dictionary<string, string> PaletteNames = new(StringComparer.Ordinal)
+    {
+        ["title0"] = "title00",
+        ["title6"] = "title06",
+        ["title7"] = "title06",
+    };
+
     /// <summary>블록·프레임 순서의 셰이프 그림(특수 레코드 제외)이다.</summary>
     public IReadOnlyList<SourcePicture> Shapes { get; }
+
+    /// <summary>셰이프의 색 번호를 해석하는 게임 기본 팔레트다.</summary>
+    public Palette GamePalette { get; }
 
     /// <summary>이름 순서의 GIF 다.</summary>
     public IReadOnlyList<SourceGif> Gifs { get; }
@@ -65,8 +82,9 @@ public sealed class SourceAssets
     public int SpecialRecords { get; }
 
     /// <summary>읽은 결과를 담는다.</summary>
-    private SourceAssets(IReadOnlyList<SourcePicture> shapes, IReadOnlyList<SourceGif> gifs, IReadOnlyList<SourcePicture> cursors, IReadOnlyList<PackFile> files, int special)
+    private SourceAssets(IReadOnlyList<SourcePicture> shapes, Palette gamePalette, IReadOnlyList<SourceGif> gifs, IReadOnlyList<SourcePicture> cursors, IReadOnlyList<PackFile> files, int special)
     {
+        GamePalette = gamePalette;
         Shapes = shapes;
         Gifs = gifs;
         Cursors = cursors;
@@ -102,11 +120,12 @@ public sealed class SourceAssets
         }
 
         var gifs = new List<SourceGif>();
-        // GIF 마다 같은 이름의 팔레트가 있으면 그것을, 없으면 게임 기본 팔레트를 쓴다.
+        // GIF 마다 정해 둔 팔레트나 같은 이름의 팔레트를 쓰고, 없으면 게임 기본 팔레트를 쓴다.
         foreach (string path in fileSystem.Find("d/*.gif"))
         {
             string name = path[(path.LastIndexOf('/') + 1)..^4];
-            string palettePath = fileSystem.Exists($"d/{name}.col") ? $"d/{name}.col" : "d/" + Palette.GameCol.ToLowerInvariant();
+            string paletteName = PaletteNames.GetValueOrDefault(name, name);
+            string palettePath = fileSystem.Exists($"d/{paletteName}.col") ? $"d/{paletteName}.col" : GamePalettePath;
             gifs.Add(new SourceGif(path, palettePath, name, GifImage.Decode(ReadSource(path)), Palette.Parse(ReadSource(palettePath))));
         }
 
@@ -115,7 +134,7 @@ public sealed class SourceAssets
         for (int id = FirstCursor; id <= LastCursor; id++)
             cursors.Add(CursorPicture(id, CursorBitmap.Parse(ReadSource($"cursors/rt_cursor_{id}.bin"))));
 
-        return new SourceAssets(shapes, gifs, cursors, [.. files.Values], special);
+        return new SourceAssets(shapes, Palette.Parse(ReadSource(GamePalettePath)), gifs, cursors, [.. files.Values], special);
     }
 
     /// <summary>SDL data/mask 비트를 색 번호 그림으로 바꾼다. 원본 18개에는 배경 반전 칸이 없으며 있으면 오류다.</summary>

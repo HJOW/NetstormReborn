@@ -12,7 +12,9 @@ public sealed record PackTool(string Name, string Version);
 /// <summary>묶음에 쓴 확대 방식 하나다.</summary>
 /// <param name="Id">방식 식별자(예: copy, mmpx).</param>
 /// <param name="Note">방식 설명.</param>
-public sealed record PackMethod(string Id, string Note);
+/// <param name="ToolSha256">외부 도구를 쓴 방식의 실행 파일 SHA-256(없으면 null).</param>
+/// <param name="ModelSha256">외부 도구 모델의 SHA-256(없으면 null).</param>
+public sealed record PackMethod(string Id, string Note, string? ToolSha256 = null, string? ModelSha256 = null);
 
 /// <summary>파일 하나의 경로·SHA-256·크기다. 원천과 출력에 같이 쓴다.</summary>
 /// <param name="Path">원천은 게임 데이터 기준, 출력은 묶음 폴더 기준 '/' 경로.</param>

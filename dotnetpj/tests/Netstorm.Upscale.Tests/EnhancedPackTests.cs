@@ -80,8 +80,8 @@ public class EnhancedPackTests
         try
         {
             string first = Path.Combine(root, "a"), second = Path.Combine(root, "b");
-            PackSummary summary = EnhancedPack.Build(data, first, 1);
-            EnhancedPack.Build(data, second, 1);
+            PackSummary summary = EnhancedPack.Build(data, first, PackOptions.Copy);
+            EnhancedPack.Build(data, second, PackOptions.Copy);
             Assert.Equal((3692, 34, 18), (summary.ShapeEntries, summary.Gifs, summary.Cursors));
             Assert.Empty(EnhancedPack.Verify(data, first));
             // 두 묶음의 파일 목록과 내용이 같다.
@@ -89,7 +89,7 @@ public class EnhancedPackTests
             Assert.Equal(names, Directory.GetFiles(second, "*", SearchOption.AllDirectories).Select(p => Path.GetRelativePath(second, p)).Order(StringComparer.Ordinal));
             Assert.All(names, name => Assert.Equal(File.ReadAllBytes(Path.Combine(first, name)), File.ReadAllBytes(Path.Combine(second, name))));
             // 빈 폴더가 아니면 덮어쓰지 않는다.
-            Assert.Throws<IOException>(() => EnhancedPack.Build(data, first, 1));
+            Assert.Throws<IOException>(() => EnhancedPack.Build(data, first, PackOptions.Copy));
             // 출력 한 바이트를 바꾸면 SHA 검사가 잡는다.
             string shapes = Path.Combine(first, "shapes.nsep");
             byte[] bytes = File.ReadAllBytes(shapes);

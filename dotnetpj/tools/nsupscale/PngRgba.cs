@@ -5,7 +5,7 @@ namespace Netstorm.Upscale;
 
 /// <summary>
 /// 향상 GIF 를 담는 8비트 RGBA PNG 읽기·쓰기다. 외부 라이브러리 없이 필터 0 으로만 쓰고,
-/// 읽기는 이 도구와 게임이 검사에 쓰는 범위(8비트 RGBA·비인터레이스·필터 0~4)를 받는다.
+/// 읽기는 8비트 RGBA·RGB(외부 AI 도구 출력)·비인터레이스·필터 0~4를 받아 RGBA 로 돌려준다.
 /// 사용법: <c>byte[] png = PngRgba.Write(폭, 높이, rgba);</c> / <c>var (폭, 높이, rgba) = PngRgba.Read(png);</c> (2.385)
 /// </summary>
 public static class PngRgba
@@ -69,11 +69,11 @@ public static class PngRgba
         return crc;
     }
 
-    /// <summary>8비트 RGBA 비인터레이스 PNG 를 읽는다. 다른 형식이나 손상은 <see cref="InvalidDataException"/> 이다.</summary>
+    /// <summary>8비트 RGBA/RGB 비인터레이스 PNG 를 RGBA 로 읽는다. 다른 형식이나 손상은 <see cref="InvalidDataException"/> 이다.</summary>
     public static (int Width, int Height, byte[] Rgba) Read(byte[] png)
     {
         if (png.Length < 8 || !png.AsSpan(0, 8).SequenceEqual(Signature)) throw new InvalidDataException("PNG 서명이 아닙니다.");
-        int width = 0, height = 0;
+        int width = 0, height = 0, channels = BytesPerPixel;
         var compressed = new MemoryStream();
         // 청크를 차례로 읽는다.
         for (int pos = 8; pos + 12 <= png.Length;)
@@ -86,34 +86,43 @@ public static class PngRgba
             {
                 width = BinaryPrimitives.ReadInt32BigEndian(data);
                 height = BinaryPrimitives.ReadInt32BigEndian(data[4..]);
-                if (data[8] != 8 || data[9] != 6 || data[12] != 0) throw new InvalidDataException("8비트 RGBA 비인터레이스 PNG 만 읽습니다.");
+                if (data[8] != 8 || data[9] is not (2 or 6) || data[12] != 0) throw new InvalidDataException("8비트 RGB·RGBA 비인터레이스 PNG 만 읽습니다.");
+                channels = data[9] == 6 ? BytesPerPixel : 3;
             }
             else if (type.SequenceEqual("IDAT"u8)) compressed.Write(data);
             else if (type.SequenceEqual("IEND"u8)) break;
             pos += 12 + length;
         }
         if (width <= 0 || height <= 0) throw new InvalidDataException("PNG 크기가 없습니다.");
-        int stride = width * BytesPerPixel;
+        int stride = width * channels;
         var raw = new byte[height * (stride + 1)];
         compressed.Position = 0;
         using (var zlib = new ZLibStream(compressed, CompressionMode.Decompress)) zlib.ReadExactly(raw);
-        var rgba = new byte[height * stride];
+        var pixels = new byte[height * stride];
         // 행마다 필터를 되돌린다.
-        for (int y = 0; y < height; y++) Unfilter(raw, rgba, y, stride);
+        for (int y = 0; y < height; y++) Unfilter(raw, pixels, y, stride, channels);
+        if (channels == BytesPerPixel) return (width, height, pixels);
+        var rgba = new byte[width * height * BytesPerPixel];
+        // RGB 에 불투명 알파를 붙인다.
+        for (int i = 0; i < width * height; i++)
+        {
+            Array.Copy(pixels, i * 3, rgba, i * 4, 3);
+            rgba[i * 4 + 3] = 255;
+        }
         return (width, height, rgba);
     }
 
     /// <summary>한 행의 PNG 필터(0~4)를 되돌린다.</summary>
-    private static void Unfilter(byte[] raw, byte[] rgba, int y, int stride)
+    private static void Unfilter(byte[] raw, byte[] pixels, int y, int stride, int bpp)
     {
         int filter = raw[y * (stride + 1)];
         if (filter > 4) throw new InvalidDataException("PNG 필터가 범위 밖입니다.");
         // 왼쪽·위·왼쪽 위 값으로 예측값을 만든다.
         for (int i = 0; i < stride; i++)
         {
-            int left = i >= BytesPerPixel ? rgba[y * stride + i - BytesPerPixel] : 0;
-            int up = y > 0 ? rgba[(y - 1) * stride + i] : 0;
-            int upLeft = y > 0 && i >= BytesPerPixel ? rgba[(y - 1) * stride + i - BytesPerPixel] : 0;
+            int left = i >= bpp ? pixels[y * stride + i - bpp] : 0;
+            int up = y > 0 ? pixels[(y - 1) * stride + i] : 0;
+            int upLeft = y > 0 && i >= bpp ? pixels[(y - 1) * stride + i - bpp] : 0;
             int predicted = filter switch
             {
                 1 => left,
@@ -122,7 +131,7 @@ public static class PngRgba
                 4 => Paeth(left, up, upLeft),
                 _ => 0,
             };
-            rgba[y * stride + i] = (byte)(raw[y * (stride + 1) + 1 + i] + predicted);
+            pixels[y * stride + i] = (byte)(raw[y * (stride + 1) + 1 + i] + predicted);
         }
     }
 

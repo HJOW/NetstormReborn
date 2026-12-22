@@ -2,14 +2,20 @@ namespace Netstorm.Upscale;
 
 /// <summary>
 /// nsupscale 명령행 진입점이다. 사용법:
-/// <c>nsupscale pack --data &lt;게임 데이터&gt; --out &lt;빈 폴더&gt; [--scale 1]</c>,
-/// <c>nsupscale verify --data &lt;게임 데이터&gt; --pack &lt;묶음 폴더&gt;</c>.
+/// <c>nsupscale pack --data &lt;게임 데이터&gt; --out &lt;빈 폴더&gt; [--scale 1|2] [--shapes|--gifs|--cursors 방식]</c>
+/// (방식 nearest·epx·mmpx·realesrgan-x4plus, AI 는 <c>--ai-tool</c>·<c>--ai-models</c> 필요),
+/// <c>nsupscale verify --data &lt;게임 데이터&gt; --pack &lt;묶음 폴더&gt;</c>,
+/// <c>nsupscale sheet --data &lt;게임 데이터&gt; --out &lt;PNG&gt; [--ai-tool … --ai-models …]</c>(방식 비교 시트).
 /// 종료 코드는 0 성공, 1 검사 실패·처리 오류, 2 사용법 오류다. (2.385)
 /// </summary>
 public static class Program
 {
     /// <summary>사용법 안내문이다.</summary>
-    private const string Usage = "사용법:\n  nsupscale pack   --data <게임 데이터 폴더> --out <빈 출력 폴더> [--scale 1]\n  nsupscale verify --data <게임 데이터 폴더> --pack <묶음 폴더>";
+    private const string Usage = "사용법:\n  nsupscale pack   --data <게임 데이터 폴더> --out <빈 출력 폴더> [--scale 1|2]\n"
+        + "                   [--shapes nearest|epx|mmpx|realesrgan-x4plus] [--gifs 같은 목록] [--cursors nearest|epx|mmpx]\n"
+        + "                   [--ai-tool <realesrgan-ncnn-vulkan.exe> --ai-models <models 폴더>]\n"
+        + "  nsupscale verify --data <게임 데이터 폴더> --pack <묶음 폴더>\n"
+        + "  nsupscale sheet  --data <게임 데이터 폴더> --out <비교 시트.png> [--ai-tool ... --ai-models ...]";
 
     /// <summary>명령을 실행하고 종료 코드를 돌려준다.</summary>
     public static int Main(string[] args)
@@ -23,9 +29,14 @@ public static class Program
         {
             if (command == "pack")
             {
-                int scale = options.TryGetValue("--scale", out string? text) ? int.Parse(text, System.Globalization.CultureInfo.InvariantCulture) : 1;
-                PackSummary summary = EnhancedPack.Build(options["--data"], options["--out"], scale);
+                PackSummary summary = EnhancedPack.Build(options["--data"], options["--out"], PackFrom(options));
                 Console.WriteLine($"셰이프 {summary.ShapeEntries}(서로 다른 {summary.UniqueShapes}), GIF {summary.Gifs}, 커서 {summary.Cursors}, {summary.TotalBytes} 바이트");
+                return 0;
+            }
+            if (command == "sheet")
+            {
+                int rows = ComparisonSheet.Write(options["--data"], options["--out"], AiFrom(options));
+                Console.WriteLine($"비교 {rows}행: {options["--out"]}");
                 return 0;
             }
             IReadOnlyList<string> problems = EnhancedPack.Verify(options["--data"], options["--pack"]);
@@ -41,6 +52,19 @@ public static class Program
         }
     }
 
+    /// <summary>명령행 값에서 묶음 설정을 만든다. 배율 2의 방식 기본값은 셰이프·커서 mmpx, GIF mmpx 다.</summary>
+    public static PackOptions PackFrom(Dictionary<string, string> options)
+    {
+        int scale = options.TryGetValue("--scale", out string? text) ? int.Parse(text, System.Globalization.CultureInfo.InvariantCulture) : 1;
+        string fallback = scale == 1 ? PackOptions.CopyMethod : "mmpx";
+        return new PackOptions(scale, options.GetValueOrDefault("--shapes", fallback), options.GetValueOrDefault("--gifs", fallback),
+            options.GetValueOrDefault("--cursors", fallback), AiFrom(options));
+    }
+
+    /// <summary>AI 도구와 모델 경로가 모두 있으면 어댑터를 만든다.</summary>
+    private static AiUpscaler? AiFrom(Dictionary<string, string> options) =>
+        options.TryGetValue("--ai-tool", out string? tool) && options.TryGetValue("--ai-models", out string? models) ? new AiUpscaler(tool, models) : null;
+
     /// <summary>명령과 "--이름 값" 쌍을 읽는다. 모르는 이름·빠진 값·필수 값 누락은 false 다.</summary>
     public static bool TryParse(string[] args, out string command, out Dictionary<string, string> options)
     {
@@ -48,8 +72,9 @@ public static class Program
         options = new Dictionary<string, string>(StringComparer.Ordinal);
         string[] allowed = command switch
         {
-            "pack" => ["--data", "--out", "--scale"],
+            "pack" => ["--data", "--out", "--scale", "--shapes", "--gifs", "--cursors", "--ai-tool", "--ai-models"],
             "verify" => ["--data", "--pack"],
+            "sheet" => ["--data", "--out", "--ai-tool", "--ai-models"],
             _ => [],
         };
         if (allowed.Length == 0 || args.Length % 2 != 1) return false;
@@ -58,6 +83,6 @@ public static class Program
         {
             if (!allowed.Contains(args[i]) || !options.TryAdd(args[i], args[i + 1])) return false;
         }
-        return options.ContainsKey("--data") && options.ContainsKey(command == "pack" ? "--out" : "--pack");
+        return options.ContainsKey("--data") && options.ContainsKey(command == "verify" ? "--pack" : "--out");
     }
 }
