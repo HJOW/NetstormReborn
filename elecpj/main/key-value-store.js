@@ -7,7 +7,7 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
 // 저장 키는 웹 공개 저장 계약 세 개로 제한한다. 모드 원문의 JSON 이스케이프 여유까지 포함한 바이트 상한이다.
-const KEY_LIMITS = Object.freeze({ 'netstorm.settings': 1024 * 1024, 'netstorm.progress': 1024 * 1024, 'netstorm.mods.v0': 32 * 1024 * 1024 });
+const KEY_LIMITS = Object.freeze({ 'netstorm.settings': 1024 * 1024, 'netstorm.lan': 4096, 'netstorm.progress': 1024 * 1024, 'netstorm.mods.v0': 32 * 1024 * 1024 });
 // 파일 전체의 읽기/파싱 상한이다. 저장 키와 JSON 이스케이프 바깥의 무제한 입력은 허용하지 않는다.
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
 // JSON 파일을 구별하는 형식과 버전이다. 다른 문서를 빈 저장소로 덮어쓰지 않는다.

@@ -351,7 +351,7 @@ test('실제 앱의 기존/신규 편집 요청은 다음 Poll1에서 전체 설
             // wide(565e68,0) 뒤 실제 StartScene은 출력이 없어도 메뉴 곡의180초 기한을 다시 설정한다.
             const deadline = s.app._clientSceneMusicState.songEnd, afterPoll = s.app._gameClock.wallSeconds();
             assert.ok(deadline >= beforePoll + 180 && deadline <= afterPoll + 180, '실제 Poll 중 선택된 메뉴 곡의180초 기한'); assert.equal(s.app._sceneMusic.outputDisabled, true); assert.equal(s.app._sceneMusic.selected, 'ser22.mus');
-            assert.equal(s.app._campaignProduction.worldBound, true); assert.equal(s.buttons.length, 1); assert.equal(s.app._clientGameplay.requireSession(), world.session());
+            assert.equal(s.app._campaignProduction.worldBound, true); assert.equal(s.buttons.length, 2); assert.equal(s.app._clientGameplay.requireSession(), world.session());
             const mods = s.app._mods; s.app._mods = { end: () => assert.fail('같은 World의 State4 UI 마무리에서 현재 VM을 종료하면 안 됩니다.') }; // 실제 설치된 World의 UI continuation은 종료 경계가 아니다.
             try { assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4); assert.equal(blocks.next[0], 0); assert.equal(s.state.poll(), false); }
             finally { s.app._mods = mods; }
@@ -367,7 +367,7 @@ test('같은 앱의 두 번째 편집 설치는 이전 실제 World/HUD를 반�
     try {
         s.state.request('TEST01'); s.state.poll(); s.state.poll(); const first = s.app._campaignWorld, firstRecords = s.app._clientPlayers.records();
         s.state.request('StateSecond'); assert.equal(s.app._campaignWorld, first); s.state.poll();
-        assert.notEqual(s.app._campaignWorld, first); assert.notEqual(s.app._clientPlayers.records(), firstRecords); assert.throws(() => first.session().loaded, /반납/); assert.equal(s.buttons.length, 1);
+        assert.notEqual(s.app._campaignWorld, first); assert.notEqual(s.app._clientPlayers.records(), firstRecords); assert.throws(() => first.session().loaded, /반납/); assert.equal(s.buttons.length, 2);
         assert.deepEqual(fs.readFileSync(s.sourceRoot + '/d/TEST01.fort'), source); assert.equal(s.app._campaignWorld.session().loaded, true);
     } finally { s.state.dispose(); }
 });

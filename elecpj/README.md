@@ -63,6 +63,10 @@ npm --prefix elecpj run test:quit   # 실제 종료·취소·창 닫기·초기�
 npm --prefix elecpj run test:display # 실제 두 언어 해상도 즉시 적용·같은 미션 유지·저장 재실행 검사
 ```
 
+## LAN 두 실행본 확인
+
+직접 확인하는 순서와 항목은 [LAN 확인 절차](../docs/elecpj-lan-user-check-20261222.md)에 있다. 같은 PC에서 두 개를 띄울 때는 `NETSTORM_USER_DATA`를 나누고, 참가자 폴더의 게임 포트를 `node elecpj/tools/set-lan-game-port.mjs <폴더> 6798`로 바꿔야 한다. `options.cfg`의 `gameServerPort`·`lanLobbyPort`·`lanServerAddress`는 cpppj와 같은 키로 읽고, 서버 주소는 입력할 때 저장한다.
+
 ## 패키지 폴더 만들기
 
 의존성을 설치하고 두 프로젝트의 운영 번들을 만든 뒤 다음 명령을 실행한다. 패키징에는 고정된 Electron 런타임을 내려받을 수 있는 인터넷 연결이 필요하며, 완성된 게임 실행에는 다운로드가 없다.

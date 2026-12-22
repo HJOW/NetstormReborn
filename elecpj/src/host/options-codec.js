@@ -106,11 +106,38 @@ function progressValues(config) {
     return values;
 }
 
+// cpppj가 options.cfg에서 읽는 LAN 키 묶음의 저장 키와 포트 키 이름이다. 주소만 다시 쓰고 포트는 읽기만 한다. (2026-12-22 EL-9-40)
+const LAN_KEY = 'netstorm.lan', LAN_PORT_KEYS = ['gameServerPort', 'lanLobbyPort'];
+
+// native 파일에 있는 LAN 키만 돌려준다. 없거나 1~65535 밖인 포트는 빼서 호출자의 현재값을 보존한다. (2026-12-22 EL-9-40)
+function lanValues(config) {
+    const values = {}, address = config.getRaw('lanServerAddress')?.trim();
+    // 두 포트 키를 cpppj ReadInt와 같은 정수 문법으로 읽는다.
+    for (const name of LAN_PORT_KEYS) {
+        const raw = config.getRaw(name), port = raw === null ? 0 : configParseLong(raw);
+        if (port > 0 && port <= 65535) values[name] = port;
+    }
+    if (address && address.length <= 255) values.lanServerAddress = address;
+    return values;
+}
+
+// 확인한 서버 주소 한 값만 cfg에 쓴다. 포트를 비롯한 다른 키는 그대로 둔다. (2026-12-22 EL-9-40)
+function writeLanOptions(bytes, json) {
+    const parsed = json === null ? { version: 1, values: {} } : JSON.parse(json), values = parsed?.values;
+    if (!parsed || parsed.version !== 1 || !values || typeof values !== 'object' || Array.isArray(values) || Object.keys(values).some(name => name !== 'lanServerAddress')) throw new Error('LAN 설정 JSON 형식이 올바르지 않습니다.');
+    const address = values.lanServerAddress;
+    if (address !== undefined && (typeof address !== 'string' || address.length > 255 || /[\0\r\n]/u.test(address))) throw new Error('LAN 서버 주소 값이 올바르지 않습니다.');
+    const config = configuration(bytes);
+    try { if (address !== undefined) config.set('lanServerAddress', address); return encodeOptionsText(config.text); }
+    finally { config.dispose(); }
+}
+
 // native 키의 값을 읽고 웹 저장 계약의 버전 있는 JSON으로 변환한다. 모르는 native 키는 파일 안에 남는다.
 export function readOptions(bytes, key) {
     const config = configuration(bytes);
     try {
         if (key === PROGRESS_KEY) return JSON.stringify({ version: PROGRESS_VERSION, values: progressValues(config) });
+        if (key === LAN_KEY) return JSON.stringify({ version: 1, values: lanValues(config) });
         if (key !== SETTINGS_KEY) throw new Error('설정 변환이 지원하지 않는 저장 키입니다.');
         const values = {};
         // 알려진 옵션만 공개한다. 디스플레이/경로 등 다른 native 키는 렌더러에 전달하지 않는다.
@@ -138,6 +165,7 @@ export function encodeOptionsText(text) {
 
 // JSON은 버전/알려진 키/값을 모두 검사한 후에만 cfg를 바꾼다. null은 그 그룹만 지우며 다른 그룹과 미지 키는 보존한다.
 export function writeOptions(bytes, key, json) {
+    if (key === LAN_KEY) return writeLanOptions(bytes, json);
     if (key !== SETTINGS_KEY && key !== PROGRESS_KEY) throw new Error('설정 변환이 지원하지 않는 저장 키입니다.');
     const parsed = json === null ? { version: 1, values: {} } : JSON.parse(json);
     if (!parsed || parsed.version !== 1 || !parsed.values || typeof parsed.values !== 'object' || Array.isArray(parsed.values)) throw new Error('설정/진행 JSON 형식이 올바르지 않습니다.');

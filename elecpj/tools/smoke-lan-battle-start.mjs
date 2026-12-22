@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import {spawn} from 'node:child_process';
+import {execFileSync,spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {enterMainMenu} from '../../tools/testing/enter-main-menu.mjs';
@@ -458,9 +458,10 @@ async function quit(app){
 try{
     const selected=new Set(); // 대기실과 각 게임 listener가 서로 다른 실제 OS 포트를 사용한다.
     while(selected.size<3)selected.add(await choosePort());
-    const [port,hostGamePort,peerGamePort]=[...selected];report.port=port;report.gamePorts=[hostGamePort,peerGamePort];
+    const [port,hostGamePort,peerGamePort]=process.env.NETSTORM_LAN_TEST_DEFAULT_PORTS==='1'?[6800,6799,6799]:[...selected]; // 사용자 확인 절차처럼 같은 PC 두 실행본이 기본 포트를 그대로 쓰는지도 확인한다. (2026-12-22)report.port=port;report.gamePorts=[hostGamePort,peerGamePort];
+    if(process.env.NETSTORM_LAN_TEST_PEER_PORT_TOOL==='1'){execFileSync(process.execPath,[path.join(root,'tools/set-lan-game-port.mjs'),path.join(output,'Peer','사용자 자료'),'6798'],{stdio:'inherit'});} // 확인 절차의 포트 변경 도구가 실제로 동작하는지 본다. (2026-12-22)
     const host=await launch('Host',port),peer=await launch('Peer',port);
-    for(const [app,gamePort] of [[host,hostGamePort],[peer,peerGamePort]])await app.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();if(current._clientGameplay.gameServerPort().value!==value)throw new Error('실제 설정 해석의 LAN 게임 포트 불일치');},gamePort); // 사용자 설정을 같은 정식 옵션 해석으로 반영하며 전역에 포트를 직접 쓰지 않는다.
+    if(process.env.NETSTORM_LAN_TEST_DEFAULT_PORTS!=='1')for(const [app,gamePort] of [[host,hostGamePort],[peer,peerGamePort]])await app.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();if(current._clientGameplay.gameServerPort().value!==value)throw new Error('실제 설정 해석의 LAN 게임 포트 불일치');},gamePort); // 사용자 설정을 같은 정식 옵션 해석으로 반영하며 전역에 포트를 직접 쓰지 않는다.
     await connect(host);await click(host.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(host.page)).participants.length));await observe(host,'host-lobby');
     await connect(peer);await click(peer.page,'Join Local Battle');await until(async()=>(await lobbyState(host.page)).participants.length===2&&(await lobbyState(peer.page)).participants.length===2);await observe(host,'two-player-host');await observe(peer,'two-player-peer');
     await click(host.page,'Start Battle');
@@ -524,7 +525,7 @@ try{
         await peer.page.evaluate(()=>{delete window.__lanTakeoverWorld;});await quit(peer);
     }else{await quit(peer);await quit(host);}
     // 두 실행본이 반납한 대기실·게임 TCP 포트에 실제 장치를 다시 바인드한다.
-    for(const released of [port,hostGamePort,peerGamePort]){const socket=new RootSocketDevice();assert.equal(await socket.listen(released),true,'종료 뒤 TCP 포트 반납');socket.close();await socket.waitClosed();}
+    for(const released of new Set([port,hostGamePort,peerGamePort])){const socket=new RootSocketDevice();assert.equal(await socket.listen(released),true,'종료 뒤 TCP 포트 반납');socket.close();await socket.waitClosed();}
     report.reboundPorts=[port,hostGamePort,peerGamePort];
     for(const app of report.apps){assert.deepEqual(app.errors,[]);assert.deepEqual(app.consoleErrors,[]);assert.deepEqual(app.external,[]);} // 실제 오류와 외부 접속을 숨기지 않는다.
     report.ok=true;

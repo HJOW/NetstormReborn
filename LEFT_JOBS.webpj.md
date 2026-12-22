@@ -421,7 +421,7 @@ cpppj 최신 제품은1546(11.01)이고 웹 기준선은 제품1313 `225553df`�
 - **미션 문장:** 한국어는 cpppj K1~K5 확정본이 기본이며 사람 확인은 M4-05·M4-06, 독일어·프랑스어·스페인어는 3.9절이 맡는다.
 - **와이드·물리 표시·청취:** M5-01~04(3.2절). WebMCP는 E1372에서 Document API 지원 Chromium156의 실제 입력·캡처·소리 포함 녹화까지 완료했다([사용법](docs/webpj-webmcp-20261126.md)).
 - [ ] **WB-UC-01 도움말·안내 마나 아이콘(E1336) 육안 대조** [사용자] — 완료 기준: 원본 F1·정보 패널과 웹 화면의 비교 결과가 기록된다. UV-1.
-- [ ] **WB-UC-02 시작 화면(안정화 E1300·E1308, 순서 변경 E2812·제목 제거 E2815)의 배포본 처음 방문** [사용자] — 완료 기준: E2815 이후 번들이 올라간 배포 주소의 첫 방문에서 로딩 → 시작 그림 → 클릭하여 시작 → 메뉴를 확인한 기록이 있다. UV-1.
+- [x] **WB-UC-02 시작 화면의 배포본 처음 방문** (E2936) — 2026-12-22 공개 배포 주소를 새 프로필(headless Chromium, 한국어)로 처음 열어 로딩(제목 없음, 약 6초) → 시작 그림(약 9초) → 클릭하여 시작 → 메뉴를 오류 없이 확인했다. 실제 기기·브라우저에서의 눈 확인은 UV-1 직접 플레이 때 함께 보면 된다.
 
 **유지되는 사용자 결정.** 채팅 로그는 앱 수명 동안 유지하고 DestroyPatch 진단 뒤 계속한다. 일반 프레임 예외는 기록 후 다음 프레임으로 진행하며, 검사 helper는 실제 Session AI를 활성화한다. 16:10 논리 상한1280×800·글자 보통체/고정 격자·출력 기본/향상 잠금·6개 언어를 유지한다. 메인 메뉴 타이틀은 원래 비율로 화면 높이에 맞춰 중앙에 그리고 시작 화면도 같은 배경을 쓴다([E1541](docs/main-menu-full-height-20261201.md)). Electron의 즉시 해상도 적용·MCP 대안 등은7.5절을 따른다. 예전 자동 플레이 제한/관측은 [보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 3.5절에 남기고, 후속 자동 검증 허용 범위는0.1의 최신 지시(캠페인1-1~1-5·스커미시)를 적용한다.
 
@@ -668,7 +668,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - <a id="el-9f"></a>완료(EL-9-37, E2325): E1511 LAN 10행의 oldBase→base와 현재 제품 caller를 대조해 웹10행·Electron 담당3행 note에 개별 판정을 기록했다. 일반 LAN 반영과 기존 메타/재접속 잔여를 구분했으며 새 누락은 EL-9-42다. [근거](docs/elecpj-lan-delta-audit-2325-20261215.md).
   - [ ] **EL-9-38 CPP 서버 ↔ elecpj Client** (EL-9g2a) [검증] — 현재 CPP 제품 R.exe 선기동/Client 선기동 두 순서의 검색·입장·Start. 완료 기준: 순서별 결과 기록. EV-6. [CPP 수정](docs/exe/cpp-lan-udp-reuse-1447-20261205.md)
   - [ ] **EL-9-39 elecpj 내장 서버 ↔ CPP Netstorm.exe** (EL-9g2b) [검증] — 같은 두 순서. 완료 기준: 순서별 결과 기록. EV-6.
-  - [ ] **EL-9-40 사용자 확인 절차 준비** (EL-9g1a) [문서] — EV-5 뒤 개발/배포 실행 절차와 확인 항목(입장·Start·전투·재접속)을 단위 문서와 elecpj README에 정리한다. 완료 기준: 사용자가 따라 할 절차 문서. UV-2 선행.
+  - [x] **EL-9-40 사용자 확인 절차 준비** (E2936) — 두 실행본 LAN 확인 절차를 [문서](docs/elecpj-lan-user-check-20261222.md)와 elecpj README에 적었다. 같은 PC는 참가자 게임 포트를 `elecpj/tools/set-lan-game-port.mjs`로 바꿔야 한다. 준비 중 elecpj가 `options.cfg`의 `gameServerPort`·`lanLobbyPort`·`lanServerAddress`를 읽지 않던 결함을 고쳤다. 확인 자체는 EL-9-41(UV-2).
   - [ ] **EL-9-41 두 elecpj 실행본 LAN 전투 확인** (EL-9g1b) [사용자] — 완료 기준: 사용자 확인 결과와 지적 반영 단위 기록. UV-2.
 - [x] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 13건 모두 판정·기록해 닫았다(2026-12-22 정리에서 상위 완료 표시).
   - 완료: <a id="el-10b"></a>Edit·UCM 5건(NB07·08·14·24·33, EL-10a E2152~E2172) · NB31 해상도 재시작 뒤 로그인 잔류(EL-10b7 E2173) · EL-10-01 NB09 긴 길드 태그 메뉴(E2787) · EL-10-02 NB12 시작 중 입력(E2922) · EL-10-03 NB15 원격 애시드 회전(E2931, 좌표 검색 결선 결함 수정) · EL-10-04·EL-10-05 NB16·17 원격 벌프 줍기/내려놓기(E2930, 현행 미재현) · EL-10-06 NB30 호스트 종료 시 fort 보존(E2880) · EL-10-07 NB34 원격 HP 표시(E2925, 자연 교전의 원격 막대는 UV-2 사용자 확인). [NB08](docs/elecpj-user-campaign-product-2159-20261212.md) · [NB33](docs/elecpj-editor-ice-delete-fix-2172-20261212.md) · [NB31](docs/elecpj-lan-resolution-nb31-2173-20261212.md) · [애시드](docs/elecpj-lan-acid-rotation-2931-20261222.md) · [벌프](docs/elecpj-lan-carrier-2930-20261222.md) · [fort 보존](docs/elecpj-native-partial-loss-2880-20261222.md) · [NB 판정표](docs/webpj-known-bugs-scope-audit-20261127.md) · cpppj [CP-MPBUG](LEFT_JOBS.md#mp-bugs)
