@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-20 E2816): 개발 실행과 Windows x64 배포본에서 싱글플레이·스커미시·Edit·두 창 LAN 전투와 재접속, 최종 엔딩, FSR 1.0·안티앨리어싱, 고해상도 자동 확대(1920·2560·3840폭)를 확인했고, 리눅스 x64 ZIP은 WSLg와 Debian(Wayland/X11)에서 실행했다(setuid 도우미가 필요한 환경은 공백 없는 폴더에 압축 해제). 정기 전체 회귀는 Electron 3,956/3,956·웹 Node22 7,422/7,422(E2814)·웹 Node26 7,422/7,422(E2816) 통과다. 2026-12-20에 멀티플레이 화면의 번역 누락, Edit 재진입 로딩창, 전체화면 시작 구간의 커서 정지, 시작 그림 순서와 로딩 화면 제목을 고쳤으며 새 배포 ZIP으로는 아직 확인하지 않았다. 남은 것은 LAN 메타 장면 관측과 cpppj 같은 입력 대조, 재접속 전체 복원, cpppj 원인 판정을 기다리는 멀티 버그 6건, 한국어 Edit 메뉴의 빠진 번역, 다른 GPU·다중 모니터, Windows·리눅스 ARM64와 맥 실행, 사용자 직접 확인이다. 작업 순서와 검증 범위는 [인계 문서](../LEFT_JOBS.webpj.md)를 따른다.
+> 현재 단계(2026-12-20 E2816): 개발 실행과 Windows x64 배포본에서 싱글플레이·스커미시·Edit·두 창 LAN 전투와 재접속, 최종 엔딩, FSR 1.0·안티앨리어싱, 고해상도 자동 확대(1920·2560·3840폭)를 확인했고, 리눅스 x64 ZIP은 WSLg와 Debian(Wayland/X11)에서 실행했다(2026-12-22 E2938에서 WSLg 재확인, setuid 도우미가 필요한 환경의 공백 경로도 아래 Linux 안내대로 지원). 정기 전체 회귀는 Electron 3,956/3,956·웹 Node22 7,422/7,422(E2814)·웹 Node26 7,422/7,422(E2816) 통과다. 2026-12-20에 멀티플레이 화면의 번역 누락, Edit 재진입 로딩창, 전체화면 시작 구간의 커서 정지, 시작 그림 순서와 로딩 화면 제목을 고쳤으며 새 배포 ZIP으로는 아직 확인하지 않았다. 남은 것은 LAN 메타 장면 관측과 cpppj 같은 입력 대조, 재접속 전체 복원, cpppj 원인 판정을 기다리는 멀티 버그 6건, 한국어 Edit 메뉴의 빠진 번역, 다른 GPU·다중 모니터, Windows·리눅스 ARM64와 맥 실행, 사용자 직접 확인이다. 작업 순서와 검증 범위는 [인계 문서](../LEFT_JOBS.webpj.md)를 따른다.
 
 ## 폴더 구조
 
@@ -96,7 +96,12 @@ x64 ZIP 압축 해제 후 실제 실행과 ARM64 ZIP 압축 해제 정적 검사
 
 Linux ZIP은 `./elecpj/package-linux-x64.sh "/경로/Netstorm.zip"` 또는 `./elecpj/package-linux-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 인수 없이 실행하면 저장 파일을 묻고 빈 입력은 취소한다. Python 3.9 이상이 필요하며 `zip` 명령은 필요하지 않다. x64는 WSLg와 Debian Wayland/X11에서 압축 해제 후 실행을 확인했다. 새 ZIP·실행 권한·실제 이름공간 제한/복구·원본 창 아이콘은 E2351에서 검증했으며 ARM64 실기기는 아직 남는다. [Linux 배포 검증](../docs/elecpj-linux-distribution-2185-20261212.md)
 
-Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-netstorm.sh`로 실행한다. 비특권 사용자 이름공간을 만들 수 없는 환경이면 `chrome-sandbox`를 root 소유 4755로 바꾸는 두 명령을 안내한다. 샌드박스를 끄거나 `sudo`를 대신 실행하지 않는다. Debian의 시험용 사용자 이름공간에서 실제 생성 제한·실패133·안내·권한 설정 뒤 기본 Wayland 메뉴·1-1·저장·종료0과 커널 샌드박스를 확인했다. **setuid 도우미가 필요한 환경에서는 공백 없는 폴더에 압축 해제해야 한다.** 현재 Electron 런타임은 도우미 경로에 공백이 있으면 권한 설정 뒤에도 시작에 실패한다(EL-11-08). [검증과 제약](../docs/elecpj-linux-verification-2351-20261215.md)
+Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-netstorm.sh`로 실행한다. 비특권 사용자 이름공간을 만들 수 없는 환경이면 필요한 명령을 안내한다. 샌드박스를 끄거나 `sudo`를 대신 실행하지 않는다.
+
+- **경로에 공백이 없을 때:** `chrome-sandbox`를 root 소유 4755로 바꾸는 두 명령을 안내한다.
+- **경로에 공백이 있을 때:** 도우미가 제자리에서는 실행되지 않으므로, 게임 폴더를 공백 없는 경로로 옮기거나 도우미를 `/usr/local/lib/netstorm/chrome-sandbox`에 설치하고 제자리 파일을 `chrome-sandbox.unused`로 바꾸는 명령을 안내한다. 설치한 뒤에는 `run-netstorm.sh`로 시작해야 하며, 게임 폴더는 실행하는 사용자 소유여야 한다. 도우미를 지우려면 `sudo rm /usr/local/lib/netstorm/chrome-sandbox`다.
+
+실제 이름공간 제한은 Debian(E2351)과 WSL(E2938)의 시험용 사용자 이름공간에서 확인했다. AppArmor·SELinux·`nosuid` 정책은 확인하지 않았다. [WSL 검증](../docs/elecpj-wsl-linux-2938-20261222.md) · [Debian 검증](../docs/elecpj-linux-verification-2351-20261215.md)
 
 맥(Apple Silicon) ZIP은 macOS에서 `./elecpj/package-mac-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 저장 위치 입력·빈 값 취소·기존 파일 보존 규칙은 위와 같고 `codesign`·`ditto`로 ad-hoc 서명(공증 없음)과 압축을 한다. 받은 사람은 압축 해제 뒤 `xattr -dr com.apple.quarantine Netstorm.app`을 실행하거나 시스템 설정의 개인정보 보호 및 보안에서 열기를 허용해야 할 수 있다. 이 스크립트는 아직 macOS에서 실행하지 않았다. [맥 스크립트·Linux 안내](../docs/elecpj-deploy-scripts-2270-20261214.md)
 
