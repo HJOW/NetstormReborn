@@ -16,7 +16,7 @@ import { receiveFixedAlliancePacket } from './raw-fixed-alliance-receive.js'; //
 import { registerFactoryResearchCommand } from './raw-factory-research.js';
 import { RawProductionMaintenance } from './raw-production-maintenance.js';
 import { ProductionControlContext } from './production-control-context.js';
-import { selectBridgePattern } from './raw-canon-type.js';
+import { canonTypeRotates, selectBridgePattern } from './raw-canon-type.js';
 import { registerConstructionData } from './raw-packet-dispatch.js';
 import { receiveConstructionReject } from './raw-construction-failure-packets.js';
 import { battleIncomeAmount, battleIncomePeriod } from './raw-battle-option-slots.js';
@@ -1408,6 +1408,13 @@ export class RawCampaignSession {
     cursor() { const o = this.#live(); if ((!o.loaded && !campaignUiInstallationAllowed(o)) || !o.cursor) throw new Error('설치 전 실제 커서 요청'); return o.cursor; }
     // 커서 수명과 배치 명령이 함께 쓰는 현재 저장소다.
     cursorDropSettings() { return this.#live().cursorDrop; }
+    // 커서에 집은 다리·유닛이 있고 회전으로 모양이 바뀌는 타입인지 알려 준다. 터치용 회전 버튼이 매 프레임 읽는다. (2026-12-22 E2933)
+    heldPieceRotates() {
+        const o = this.#live(), drop = o.cursorDrop;
+        if (!drop || drop.lockDepth !== 0 || !drop.preview) return false;
+        const confirm = o.state.constructionState.confirm;
+        return canonTypeRotates(drop.type >>> 0, confirm.patternTypesRead ? confirm.patternTypesRead() : confirm.patternTypes);
+    }
     // 같은 Session의 현재 에너지 공급 판정을 빌린다.
     energySupply() { return this.#live().energySupply; }
     // 현재 건설 설정을 준비한 뒤 실제 전체 게임 배치 판정을 실행한다.

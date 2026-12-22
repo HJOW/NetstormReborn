@@ -131,6 +131,7 @@ import { SKIRMISH_MISSION_NAME, applySkirmishAction, buildSkirmishLaunch, buildS
 const SKIRMISH_BUNDLE = 'skirmish';
 import { dispatchViewKeyInput } from './core/view-key-input.js';
 import { GameMenuButton } from './ui/game-menu-button.js';
+import { RotateButton } from './ui/rotate-button.js';
 import { CHAT_RECORD_BYTES, RawChatChannels } from './core/raw-chat-channels.js';
 import { resetClientClockSynchronization } from './core/client-state-storage-cleanup.js';
 import { resetStateBridgeDecayScan } from './core/raw-state-bridge-reset.js';
@@ -751,7 +752,7 @@ export class Netstorm {
         // 현재 Client 루트에 소유한 추가 튜토리얼 안내다. State 정리와 루트 반납 전에 자기 노드만 지운다.
         this._campaignTutorialObjective = null;
         // 미니맵의 장기 dirty 상태와 색 전역은 Client 수명에 둔다. (2026-11-20 WB04-E1082)
-        this._clientMinimapState = null; this._clientMinimapGlobals = null; this._gameMenuButton = null; this._lastCampaignMission = null;
+        this._clientMinimapState = null; this._clientMinimapGlobals = null; this._gameMenuButton = null; this._rotateButton = null; this._lastCampaignMission = null;
         // 11.01 최종 승리 엔딩 상태, 엔딩이 건 게임 시계 정지, 종료를 낸 마우스 버튼의 뗌 소비 표시이다. (2026-12-18 WB04-E2797)
         this._finalEnding = new FinalCampaignEnding(); this._finalEndingPaused = false; this._finalEndingSwallowButton = null;
         // 게임 메뉴(Pause)가 올린 게임 시계 정지·음소거 깊이다. 미션을 떠날 때 되돌린다. (2026-11-20 WB04-E1089)
@@ -1797,7 +1798,7 @@ export class Netstorm {
         if (this._clientLocal) resetClientClockSynchronization(this._clientLocal);
         // 원본 State 월드 정리는 0059a8ac(건물 숨김, F2·View 메뉴)을 0 으로 되돌린다. 되돌리지 않으면 미션에서 켠 건물 숨김이 다음 미션에도 남아 처음부터 건물이 숨겨졌다. (2026-11-22 WB04-E1230)
         if (this._clientGameplay) this._clientGameplay.hideBuildings().value = 0;
-        this._gameMenuButton?.destroy(); this._gameMenuButton = null; this._releaseCampaignPause();
+        this._gameMenuButton?.destroy(); this._gameMenuButton = null; this._rotateButton?.destroy(); this._rotateButton = null; this._releaseCampaignPause();
         this._campaignProduction?.knowledge?.dispose(); this._campaignProduction?.ui?.close(); this._campaignProduction?.hud?.close(); this._clientGump?.releaseFormHost(); this._campaignWorld?.dispose(); this._campaignWorld = null; this._campaignWorldMissionToken = 0; this._campaignUserInput = null; this._campaignProduction = null; this._campaignCursor = CURSOR_NORMAL;
     }
 
@@ -1988,7 +1989,30 @@ export class Netstorm {
         this._gameMenuButton?.destroy();
         this._gameMenuButton = new GameMenuButton(this._root, { label: this.texts.gameMenuButton, title: this.texts.gameMenuButtonTitle, fontFamily: this._gameData?.language === 'japanese' ? `"${JAPANESE_FONT_FAMILY}", sans-serif` : undefined, onClick: () => { this._toggleCampaignGameMenu(); this._canvas?.focus(); } });
         this._gameMenuButton.layout(this._layout); this._gameMenuButton.show();
+        // 웹 전용: 우클릭이 어려운 터치 화면용 회전 버튼이다. 다리·회전 가능한 유닛을 집은 동안에만 우측 하단에 보인다. (2026-12-22 E2933)
+        this._rotateButton?.destroy();
+        this._rotateButton = new RotateButton(this._root, { language: this._gameData?.language ?? this.options.language, fontFamily: this._gameData?.language === 'japanese' ? `"${JAPANESE_FONT_FAMILY}", sans-serif` : undefined, onClick: () => { this._rotateHeldPiece(); this._canvas?.focus(); } });
+        this._rotateButton.layout(this._layout);
         return ui;
+    }
+
+    // 지금 회전 버튼을 보여도 되는지 판정한다. 대화창·모드 창·숫자 입력창·엔딩이 화면을 가진 동안에는 보이지 않는다. (2026-12-22 E2933)
+    _heldPieceRotatable() {
+        if (!this._campaignDisplayActive() || this._mainMenu?.dialog || this._modPanel || this._finalEndingPaused || this._campaignInputDialogOpen()) return false;
+        return this._campaignWorld.session().heldPieceRotates();
+    }
+
+    // 회전 버튼의 표시 여부를 현재 커서 상태에 맞춘다. 배치하거나 취소하면 다음 프레임에 사라진다. (2026-12-22 E2933)
+    _updateRotateButton() {
+        this._rotateButton?.setVisible(this._heldPieceRotatable());
+    }
+
+    // 회전 버튼 한 번에 집은 대상을 마우스 우클릭과 같은 방향(회전 방향 설정 rotmode 반영)으로 한 번 돌린다. (2026-12-22 E2933)
+    _rotateHeldPiece() {
+        if (!this._heldPieceRotatable()) return;
+        const world = this._campaignWorld;
+        world.session().cursor().rotate(world.cursorRotationMode() ? -2 : 2);
+        this._displayDirty = true;
     }
 
     // ESC 게임 메뉴막대가 읽는 현재 게임 조회 장치다(원본 `CurrentGameMenuHooks`·`RawCampaignSession::BindGameMenus` 대응). 값은 모두 호출 시점에 다시 읽는다. (2026-11-20 WB04-E1084)
@@ -3961,7 +3985,7 @@ export class Netstorm {
     // 무장한 성공 확인이면 안내/팝업/HUD 단추를 걷고 게임 시계를 멈춘 채 전체 화면 엔딩과 팡파르를 시작하고 true 다. 화면 표시 방식·옵션은 바꾸지 않는다. (2026-12-18 WB04-E2797)
     _beginFinalEnding(event) {
         if (!this._finalEnding.confirm(event.y | 0, () => this._loadFinalEndingImage())) return false;
-        this._cancelLongPress(); this._closeCampaignPopups(); this._mainMenu?.setDialog(null); this._gameMenuButton?.hide();
+        this._cancelLongPress(); this._closeCampaignPopups(); this._mainMenu?.setDialog(null); this._gameMenuButton?.hide(); this._rotateButton?.setVisible(false);
         this._gameClock.pushGamePause(); this._finalEndingPaused = true;
         this._requestFinalEndingMusic();
         if (this._mainMenu) this._mainMenu.dirty = true; this._displayDirty = true; this._applyCursor();
@@ -4364,6 +4388,7 @@ export class Netstorm {
         style.top = `${next.top}px`;
         style.visibility = next.visible ? 'visible' : 'hidden';
         this._gameMenuButton?.layout(next);
+        this._rotateButton?.layout(next);
         this._displayDirty = true;
         if (this._state === AppState.MAIN_MENU || this._state === AppState.TERRAIN_PREVIEW) this._ensureSurface();
         if (this._clientPaletteScreen) this._resizeClientPaletteScreen(next.logicalWidth, next.logicalHeight);
@@ -5158,6 +5183,7 @@ export class Netstorm {
         // 같은 입력 단계에서 호스트 모달이 큐를 맡으면 월드 입력으로 중복 전달하지 않는다.
         const hostInputHandled = this.platform.extensions.invoke('input.frame', () => false, this);
         if (!hostInputHandled && this._campaignDisplayActive()) this._runCampaignInputFrame();
+        this._updateRotateButton(); // 이 프레임의 집기·배치·취소 결과를 회전 버튼 표시에 반영한다.
         const pendingInput = this.platform.extensions.invoke('input.pending', () => null, this);
         if (pendingInput?.then) {
             const owner = { root: this._root, generation: this._loadGeneration, clock: this._gameClock, local: this._clientLocal, canvas: this._canvas, world: this._campaignWorld }; // 실제 입력을 소비한 같은 앱/World만 준비 뒤 재개할 수 있다.

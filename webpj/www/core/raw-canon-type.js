@@ -42,6 +42,12 @@ function patternsFor(type, patternTypes) {
     return null;
 }
 
+// 회전(direction)이 모양/프레임을 바꾸는 타입인지 알려 준다. 패턴 표를 가진 타입(섬 조각·다리·섬/받침·발사 방향이 있는 유닛)만 true 다. 한 칸 타입의 회전값은 0 고정이다.
+// 사용: canonTypeRotates(drop.type, patternTypes) — 터치용 회전 버튼의 표시 조건. (2026-12-22 E2933)
+export function canonTypeRotates(type, patternTypes) {
+    return patternsFor(type, patternTypes) !== null;
+}
+
 // 타입별 Canon 디코더를 만든다. frameCodes 는 그 타입의 프레임 코드 배열({ side, variant, number, flags }), patternTypes 는 타입 전역 8개의 현재 번호,
 // query 는 { type, argument, direction, x, y, explicitFrame }, diagnostics 는 { checking() → DWORD, assertion(식, 파일, 줄) }(없으면 진단하지 않음)이다.
 // 사용: const decoder = decodeCanonType(codes, 3, [107, 82, 94, 157, 131, 129, 140, 142], { type: 107, argument: 3, direction: 0, x: 20, y: 21 }); (2026-11-08 WB04-E136)

@@ -54,7 +54,7 @@ export function cleanupNetstormStateWorld(app, reason, { saveFort, saveBattle } 
         leaveMetamap: () => invokeHostExtension(app.platform?.extensions, 'state.leaveMetamap', () => { throw new Error('전체 State 정리의 선택된 실제 외부 장치 누락'); }, app),
         killGumps: () => gump.lifetime().killExceptType(() => 11),
         cleanupGumps: () => {
-            app._gameMenuButton?.destroy(); app._gameMenuButton = null;
+            app._gameMenuButton?.destroy(); app._gameMenuButton = null; app._rotateButton?.destroy(); app._rotateButton = null;
             app._campaignProduction?.knowledge?.dispose(); app._campaignProduction?.ui?.close(); app._campaignProduction?.hud?.close();
             gump.lifetime().cleanup(); gump.releaseFormHost(); app._campaignProduction = null;
         },
