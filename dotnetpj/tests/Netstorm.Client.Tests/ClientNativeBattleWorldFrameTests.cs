@@ -536,7 +536,11 @@ public sealed class ClientNativeBattleWorldFrameTests
             battle.RunGeneralBattleLoginTimer();
             Assert.NotEqual(0u, local.LoginProgressSerial.Value);
             string savedFile = Path.Combine(userRoot, UserDataRoot.SavesFolder, "!state.dat");
-            Assert.True(File.Exists(savedFile), "2bh Player 수신 후 !state.dat가 선행 기록되어야 함");
+            // 11.01의 의도적 차이(cpppj 1526, DN 2.378): 복구 파일은 전투 시작을 마친 뒤에만 쓴다. 상대가 접속하지 않은 지금은 없다.
+            Assert.False(File.Exists(savedFile), "시작 완료 전에는 !state.dat를 쓰지 않아야 함");
+            // 중단 때의 삭제를 검사하려고 앞선 전투의 복구 파일을 흉내 내 둔다.
+            Directory.CreateDirectory(Path.GetDirectoryName(savedFile)!);
+            File.WriteAllBytes(savedFile, [1]);
 
             // 진행 창 Abort 버튼(LeaveBattle,3) 입력을 큐에 넣고 처리한다(종료 명령이 아니므로 반환값은 false다).
             Assert.False(menuInput.Dispatch(new InputEvent(RawBattleLeave.LeaveBattleCommand, 3, 3)));

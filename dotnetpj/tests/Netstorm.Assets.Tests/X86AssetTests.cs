@@ -13,11 +13,15 @@ public sealed class X86AssetTests
         string[][] rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "type-metadata-1078.tsv"))
             .Where(line => line.Length > 0 && !line.StartsWith('#')).Select(line => line.Split('\t')).ToArray();
         Assert.Equal(116, rows.Length);
+        // 11.01의 의도적 차이(AGENTS·DN-COST 2.355): Sun disc Thrower 300→200, Stone Tower 400→300 SP. 그 밖의 필드와 타입은 1078 값이다.
+        var reducedCost = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase) { ["sunArcher"] = 200f, ["sunBlocker"] = 300f };
         X86Fixture.CheckRows(rows, row =>
         {
             TypeInfo type = catalog.Find(row[0]) ?? throw new InvalidDataException("타입 정의가 없습니다.");
+            float expectedCost = reducedCost.TryGetValue(row[0], out float lowered)
+                ? lowered : float.Parse(row[4], System.Globalization.CultureInfo.InvariantCulture);
             return type.Flags1 == X86Fixture.UInt(row[1]) && type.Flags2 == X86Fixture.UInt(row[2])
-                && type.ZOrder == X86Fixture.Int(row[3]) && type.Cost == float.Parse(row[4], System.Globalization.CultureInfo.InvariantCulture)
+                && type.ZOrder == X86Fixture.Int(row[3]) && type.Cost == expectedCost
                 && type.Level == X86Fixture.Int(row[5]) && type.ContainerListFlags == X86Fixture.UInt(row[6])
                 && type.ContentListFlags == X86Fixture.UInt(row[7]) && TypeCatalog.NameHash(type.RuntimeName) == X86Fixture.UInt(row[8]);
         });

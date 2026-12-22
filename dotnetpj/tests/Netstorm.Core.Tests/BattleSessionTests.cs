@@ -83,6 +83,7 @@ public sealed class BattleSessionTests
     }
 
     /// <summary>튜토리얼 2 전체 흐름: 신전 → 워크샾 → 지식 등록 → Sun Disc Thrower 배치(재충전) → 회수. SP 가 관찰 값과 같다</summary>
+    /// <remarks>2026-12-22 2.355의 Sun disc Thrower 300→200 SP(11.01 의도적 차이)를 2.383에서 기대 SP에 반영했다.</remarks>
     [Fact]
     public void Tutorial2_FullProductionFlowMatchesObservedStormPower()
     {
@@ -113,25 +114,25 @@ public sealed class BattleSessionTests
         session.RunTicks(1);
         Assert.Contains("sunArcher", player.Deck.RegisteredAt(workshop.Id));
 
-        // 첫 유닛: 300 SP, 곧바로 다시 놓으면 재충전 중이다 (Unit Rate Fast = 1초)
+        // 첫 유닛: 200 SP(11.01 값, 원본 영상의 10.78 값은 300), 곧바로 다시 놓으면 재충전 중이다 (Unit Rate Fast = 1초)
         session.Submit(new PlaceUnitCommand(1, "sunArcher", ax, ay));
         session.RunTicks(1);
-        Assert.Equal(3900, player.StormPower);
+        Assert.Equal(4000, player.StormPower);
         Assert.Equal(1.0, session.SecondsUntilReady(1, "sunArcher"), 1);
         (int bx, int by) = SessionData.FindCell((cx, cy) => session.CheckUnit(1, "sunArcher", cx, cy).Site is { Allowed: true });
         Assert.Equal(CommandFailure.NotReady, session.CheckUnit(1, "sunArcher", bx, by).Failure);
         session.DrainEvents();
         session.Submit(new PlaceUnitCommand(1, "sunArcher", bx, by));
         session.RunTicks(1);
-        Assert.Equal(3900, player.StormPower);
+        Assert.Equal(4000, player.StormPower);
         Assert.Contains(session.DrainEvents(), e => e.Kind == SessionEventKind.CommandRejected && e.Failure == CommandFailure.NotReady);
 
-        // 1초 뒤에는 다시 놓을 수 있다 → 둘째 유닛 300 SP
+        // 1초 뒤에는 다시 놓을 수 있다 → 둘째 유닛 200 SP
         session.RunTicks(session.TicksPerSecond);
         Assert.Equal(0, session.SecondsUntilReady(1, "sunArcher"));
         session.Submit(new PlaceUnitCommand(1, "sunArcher", bx, by));
         session.RunTicks(1);
-        Assert.Equal(3600, player.StormPower);
+        Assert.Equal(3800, player.StormPower);
 
         // 머리의 denySalvage = 1 이 남아 있는 동안은 회수되지 않는다. 원본은 튜토리얼 단계 H 에서 0 으로 바꾼다 (FUN_004c3bb0)
         GameEntity archer = session.Entities.Single(e => e.Type.Name.Equals("sunArcher", StringComparison.OrdinalIgnoreCase)
@@ -142,14 +143,14 @@ public sealed class BattleSessionTests
         session.DrainEvents();
         session.Submit(new SalvageCommand(1, archer.Id));
         session.RunTicks(1);
-        Assert.Equal(3600, player.StormPower);
+        Assert.Equal(3800, player.StormPower);
         Assert.Contains(session.DrainEvents(), e => e.Failure == CommandFailure.SalvageDenied);
         session.DenySalvage = false;
 
-        // 회수하면 원가(300)의 25% = 75 SP 를 돌려받고 자리가 비며 유닛이 사라진다
+        // 회수하면 원가(200)의 25% = 50 SP 를 돌려받고 자리가 비며 유닛이 사라진다
         session.Submit(new SalvageCommand(1, archer.Id));
         session.RunTicks(1);
-        Assert.Equal(3675, player.StormPower);
+        Assert.Equal(3850, player.StormPower);
         Assert.Null(session.Entity(archer.Id));
         Assert.False(session.Map.IsOccupied(archer.Footprint));
     }

@@ -12,6 +12,7 @@ namespace Netstorm.Client.Tests; // 배포판 사용자 제보(옵션 번역·�
 
 /// <summary>2026-12-20 사용자 제보와 0.15 후속 요청에 대한 제품 경로 회귀 시험이다.</summary>
 /// <remarks>DN-OPTTR-1·DN-BRKEY-1·DN-OBJPOS-1·DN-ESC-1을 실제 메뉴·입력·설정 장치에서 확인한다. 2026-12-22에 추가했다.</remarks>
+[Collection("ErrorLogSerial")]
 public sealed class HostReportedDefectTests
 {
     /// <summary>실제 옵션·Help 팝업을 만들고 현재 번역표를 전달하는 시험 장면이다.</summary>

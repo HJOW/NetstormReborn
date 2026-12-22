@@ -41,10 +41,11 @@ public sealed class AiAllianceSideTests
     }
 
     /// <summary>NB10 정리 뒤의 설정을 판정에 넘기고 동맹이면 보통, 적이면 쉬움 복사본을 실제 생성·초기 갱신에 전달한다.</summary>
+    /// <remarks>2026-12-22 5단계 난이도(2.356)에서 쉬움의 주기 배율이 4배에서 2배, 채취 유닛이 절반에서 2/3(내림)이 되어 적 기대값을 16·2로 맞췄다(2.383).</remarks>
     [Theory]
     [InlineData(2u, 0u, 8f, 4u)]
     [InlineData(0u, 4u, 8f, 4u)]
-    [InlineData(0u, 0u, 32f, 2u)]
+    [InlineData(0u, 0u, 16f, 2u)]
     public void ActualCreationPassesSanitizedSettingsBeforeApplyingEnemyDifficulty(uint declared, uint allies, float cycle, uint collectors)
     {
         var records = new byte[PlayerParticipation.PlayerCount * PlayerParticipation.PlayerStride];

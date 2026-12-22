@@ -139,7 +139,8 @@ public sealed class TutorialStagesTests
         int before = player.StormPower;
         session.Submit(new SalvageCommand(1, archer.Id));
         session.RunTicks(1);
-        Assert.Equal(before + 75, player.StormPower);
+        // 회수 환급은 원가의 25%다. Sun disc Thrower는 11.01에서 200 SP라 50이다(원본 10.78은 300 SP·75).
+        Assert.Equal(before + 50, player.StormPower);
         timer = session.Tutorial.TimerTick;
         Assert.Equal(session.Tick + 2 * second, timer);
         session.RunTicks((int)(timer - session.Tick) - 1);
