@@ -57,7 +57,7 @@ public static class ClientConnectionEndedReceiver
         ClientGameplayGlobals game,
         ClientConnectionGlobals connections,
         ClientConnectionActivityGlobals activity,
-        Func<byte[]> players,
+        Func<Memory<byte>> players,
         Action saveServerFailure,
         Action<uint> broadcastPlayer)
     {

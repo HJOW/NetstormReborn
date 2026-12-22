@@ -246,15 +246,16 @@ public sealed partial class ClientHostGame
         _menuDirty = true;
     }
 
-    /// <summary>무승부 선언 명령을 현재 세션의 실제 참가자 송신에 전달한다.</summary>
+    /// <summary>동맹 요청·파기·수락과 무승부 선언 명령을 현재 세션의 실제 참가자 송신에 전달한다.</summary>
     /// <param name="input">현재 일반 입력 사건이다.</param>
-    /// <returns>무승부 명령을 소비했으면 참이다.</returns>
-    /// <remarks>cpppj UberGump.cpp 1753~1757행의 HandleAllianceRequestInput 결선을 DN 세션 전송에 잇는다. 2026-12-15 R6-G5a1b에서 추가했다.</remarks>
-    public bool DispatchNativeGameMenuDraw(InputEvent input)
+    /// <returns>네 명령 중 하나를 소비했으면 참이다.</returns>
+    /// <remarks>cpppj UberGump.cpp 1753~1757행의 HandleAllianceRequestInput 결선을 DN 세션 전송에 잇는다. 2026-12-15 R6-G5a1b에서 추가했다. 2026-12-23 DN 2.394에서 동맹 세 명령을 더했다.</remarks>
+    public bool DispatchNativeGameMenuAlliance(InputEvent input)
     {
-        if ((input.Code & 0x03ffffffu) != GameMenuCommands.DeclareDrawCommand) return false;
+        // 0xfb 요청·0xfa 파기·0x7e 수락·0xdb 무승부다.
+        if ((input.Code & 0x03ffffffu) is not (0x020000fbu or 0x020000fau or 0x0200007eu or GameMenuCommands.DeclareDrawCommand)) return false;
         if ((input.Code & InputCode.Release) != 0) return true;
-        HostSession session = _missionSession ?? throw new InvalidOperationException("무승부 선언의 실제 Session 없음");
+        HostSession session = _missionSession ?? throw new InvalidOperationException("동맹·무승부 명령의 실제 Session 없음");
         return RawPlayerParticipation.HandleAllianceRequestInput(input.Code, input.Y, _chatWindowGlobals.AllianceRequests, session.PlayerRecords.AsSpan(), new AllianceRequestInputHooks
         {
             Clock = () => unchecked((uint)Environment.TickCount),

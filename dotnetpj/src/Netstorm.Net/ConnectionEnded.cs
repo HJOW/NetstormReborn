@@ -25,14 +25,15 @@ public sealed class ConnectionEndedGlobals
     /// <summary>활성 22칸이다. 끝난 소유자 칸을 0으로 지운다. 2026-11-11 멀티플레이 사전 구현에서 추가됐다.</summary>
     public uint[] Frames { get; }
 
-    /// <summary>flags를 읽을 Player base 바이트다. 호출자가 소유하며 같은 저장소를 본다. 2026-11-11 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public Func<byte[]> Players { get; set; }
+    /// <summary>flags를 읽고 쓰는 Player base다. 호출자의 살아 있는 저장소를 그대로 본다.</summary>
+    /// <remarks>2026-11-11 멀티플레이 사전 구현에서 추가됐다. 2026-12-23 DN 2.394에서 배열 복사본이 넘어와 「접속 끊김」 표시가 버려지던 것을 막으려 Memory로 바꿨다.</remarks>
+    public Func<Memory<byte>> Players { get; set; }
 
     /// <summary>같은 22칸과 Player 조회를 빌린다.</summary>
     /// <param name="frames">활성 22칸이다.</param>
     /// <param name="players">읽을 Player base 바이트 효과다.</param>
     /// <exception cref="ArgumentException">표 크기 오류다.</exception>
-    public ConnectionEndedGlobals(uint[] frames, Func<byte[]> players)
+    public ConnectionEndedGlobals(uint[] frames, Func<Memory<byte>> players)
     {
         ArgumentNullException.ThrowIfNull(frames);
         ArgumentNullException.ThrowIfNull(players);
@@ -83,7 +84,7 @@ public static class ConnectionEnded
     /// <param name="set">켤 비트다.</param>
     private static void ChangeFlags(ConnectionEndedGlobals globals, uint owner, uint clear, uint set)
     {
-        byte[] bytes = Need(globals.Players)();
+        Span<byte> bytes = Need(globals.Players)().Span;
         long at = (long)owner * 180 + 0x50;
         if (at < 0 || at + 4 > bytes.Length)
         {

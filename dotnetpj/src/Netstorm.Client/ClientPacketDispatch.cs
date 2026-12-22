@@ -222,7 +222,7 @@ public static class ClientPacketDispatch
             game,
             connections,
             connections.Activity,
-            () => game.PlayerRecords.Records.ToArray(),
+            () => game.PlayerRecords.Records,
             () =>
             {
                 // 실제 9번 장애 저장은 선택된 현재 세션에서만 실제 전체 owner를 보유한다.

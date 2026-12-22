@@ -35,6 +35,12 @@ public static class DialogScriptCommands
             "gomultiplayer" => 0x020000c4,
             "delstatefile" => 0x020000ac, "statereconnect" => 0x020000ab, "forceserverdeath" => 0x020000a9, _ => 0xffffffff
         };
-        return command != 0xffffffff ? command : MissionGuideInput.ControlScriptCode(name);
+        if (command != 0xffffffff) return command;
+        // 위 표에 없는 이름은 cpppj DialogScriptCode와 같은 순서로 미션 제어→기술 창→게임 메뉴 표에서 찾는다.
+        // 2026-12-23 DN 2.394에서 이었다. 그전에는 ConfirmAlliance 같은 단추가 아무 일도 하지 않았다.
+        command = MissionGuideInput.ControlScriptCode(name);
+        if (command != 0xffffffff) return command;
+        command = KnowledgeMenuScript.KnowledgeScriptCode(name);
+        return command != 0xffffffff ? command : GameMenuCommands.GameMenuScriptCode(name);
     }
 }
