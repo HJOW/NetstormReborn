@@ -35,6 +35,33 @@ public sealed partial class RawSurfaceStorage
         if (!UsesNativeTransmissionDevices()) throw new InvalidOperationException("월드 공통 자원 후처리의 실제 Native 장치 미연결");
         post.BindDefaultResourcePostPop(DispatchNativeResourcePostPop);
     }
+    /// <summary>저장소 분배에 설치한 현재 세션의 전용 자산 몸체다. 저장소 분배가 나중에 만들어져도 같은 몸체를 쓴다.</summary>
+    private RawAssetPostPop? _sessionAssetPostPop;
+
+    /// <summary>세션의 전용 자산 몸체(바리케이드·애비어리·Gun·Vortex 등)를 저장소 분배에도 설치한다.</summary>
+    /// <param name="body">같은 Pool을 쓰는 현재 세션의 자산 몸체다.</param>
+    /// <remarks>
+    /// 사용법은 세션이 지형 분배에 SetAssetPostPop 한 직후 같은 몸체로 호출한다. cpppj는 World 후처리와 저장소
+    /// 후처리가 같은 객체라 따로 할 일이 없지만, 여기서는 저장소 분배가 별도 객체다. 2026-12-23 2.391에서
+    /// 데모 임무의 성장형 레인 바리케이드가 저장소 Pop으로 만들어질 때 "선택 몸체 미연결"로 종료되던 것을 고쳤다.
+    /// </remarks>
+    public void BindSessionAssetPostPop(RawAssetPostPop body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        _sessionAssetPostPop = body;
+        _postPopExecutor?.SetAssetPostPop(body);
+    }
+
+    /// <summary>반납하는 세션의 몸체가 아직 설치돼 있을 때만 저장소 분배에서 뗀다.</summary>
+    /// <param name="body">반납하는 세션이 설치했던 몸체다.</param>
+    /// <remarks>사용법은 세션 반납에서 호출한다. 같은 저장소를 쓰는 다음 세션의 설치를 지우지 않는다. 2026-12-23 2.391에서 추가했다.</remarks>
+    public void ReleaseSessionAssetPostPop(RawAssetPostPop body)
+    {
+        if (!ReferenceEquals(_sessionAssetPostPop, body)) return;
+        _sessionAssetPostPop = null;
+        _postPopExecutor?.SetAssetPostPop(null);
+    }
+
     /// <summary>현재 Native 가상표의 실제 자원 몸체를 선택하며 접두만 있는 몸체 뒤 공통 깊이는 한 번 줄인다.</summary>
     private void DispatchNativeResourcePostPop(int sid, uint flags)    {
         uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));

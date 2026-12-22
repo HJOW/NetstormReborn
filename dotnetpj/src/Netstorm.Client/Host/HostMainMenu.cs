@@ -273,6 +273,9 @@ public sealed class HostMainMenu : IUiControlLocator
     /// <remarks>2026-11-26 1.078에서 R5-4c1 메뉴 배경 숨김용으로 추가했다. 근거: cpppj UberGump.cpp 2111~2112행의 MainMenu 단계 조건이다. 미션에서는 메인 메뉴 돌 버튼을 그리지 않고 입력도 소비하지 않는다. 미션 임무 UI(채팅·HUD)는 같은 트리의 다른 토큰이라 그대로 둔다.</remarks>
     public Func<bool>? IsMissionActive { get; set; }
 
+    /// <summary>메인 메뉴 단추가 모두 살아 있어 메인 화면을 보여 주는 상태인지 돌려준다. 자동 데모 판정에 쓴다. 2026-12-23 R7-01에서 추가했다.</summary>
+    public bool IsShowing => _buttons.All(button => button != 0 && _tree.Node(button) is { } node && (node.Flags & 0x10000u) == 0);
+
     /// <summary>모달 대화창이 열리면 도와 달리 메인 메뉴 돌 버튼과 그 배경은 그리지 않는다.</summary>
     /// <param name="token">확인할 실제 Gump 토큰.</param>
     /// <returns>여덟 버튼이나 그 배경 자식 중 하나이면 참이다.</returns>

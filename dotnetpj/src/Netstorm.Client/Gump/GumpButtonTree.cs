@@ -90,6 +90,16 @@ public sealed partial class GumpButtonTree
     /// <param name="token">원본 포인터를 대신하는 토큰.</param>
     public GumpCreateNode? Node(uint token) => _nodes.GetValueOrDefault(token);
 
+    /// <summary>루트 바로 아래에 팝업 표시(0x4000) 노드가 있는지 돌려준다.</summary>
+    /// <remarks>cpppj <c>RawButtonControls::RootPopup</c>(원문 004641d0)처럼 손자와 보임 여부는 보지 않는다. 2026-12-23 R7-01에서 추가했다.</remarks>
+    public bool HasRootPopup()
+    {
+        // 루트의 직계 형제를 차례로 본다.
+        for (uint child = Node(Create.Entries[0])?.Child ?? 0; child != 0 && Node(child) is { } node; child = node.Next)
+            if ((node.Flags & 0x4000u) != 0) return true;
+        return false;
+    }
+
     /// <summary>같은 현재 월드 투영을 트리 부착과 화면 수집에 한 번 연결한다.</summary>
     public void BindWorldProjection(Func<uint, ScreenPoint> project)
     {

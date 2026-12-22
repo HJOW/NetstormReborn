@@ -60,4 +60,24 @@ public sealed class RawSurfaceResourcePostPopTests
         Assert.Throws<InvalidOperationException>(() => storage.PostPopExecutor().PostPopVirtual(sid, 1)); Assert.Equal(before, storage.Pool.Slot(sid).ToArray()); Assert.Equal(1u, storage.PostPopState.Depth); Assert.Equal(0, storage.Processes().Kernel().Size());
         storage.PostPopExecutor().PostPopVirtual(sid, 0); Assert.Equal(0u, storage.PostPopState.Depth);
     }
+    /// <summary>세션 자산 몸체를 설치하면 저장소 분배가 바리케이드 가상표를 처리하고, 자기 몸체를 반납해야만 빠진다.</summary>
+    /// <remarks>2026-12-23 2.391에서 추가했다. 데모 임무의 성장형 레인 바리케이드가 저장소 Pop에서 종료되던 것을 확인한다.</remarks>
+    [Theory]
+    [InlineData(0x50e940u)]
+    [InlineData(0x50ea08u)]
+    [InlineData(0x50ead0u)]
+    public void SessionAssetBodyHandlesBlockerInStorageDispatch(uint table)
+    {
+        var storage = Storage(new(55)); int sid = storage.FactoryExecutor().Create(174); BinaryPrimitives.WriteUInt32LittleEndian(storage.Pool.RawSlot(sid), table);
+        var common = storage.PostPopExecutor(); storage.PostPopState.Depth = 1;
+        Assert.Throws<InvalidOperationException>(() => common.PostPopVirtual(sid, 0));
+        var body = storage.ResourceAssetPostPop(); var other = Storage(new(55)).ResourceAssetPostPop();
+        storage.BindSessionAssetPostPop(body);
+        common.PostPopVirtual(sid, 0); Assert.Equal(0u, storage.PostPopState.Depth);
+        // 다른 세션의 반납은 현재 설치를 지우지 않는다
+        storage.ReleaseSessionAssetPostPop(other); storage.PostPopState.Depth = 1;
+        common.PostPopVirtual(sid, 0); Assert.Equal(0u, storage.PostPopState.Depth);
+        storage.ReleaseSessionAssetPostPop(body); storage.PostPopState.Depth = 1;
+        Assert.Throws<InvalidOperationException>(() => common.PostPopVirtual(sid, 0));
+    }
 }

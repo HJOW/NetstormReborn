@@ -2402,6 +2402,8 @@ public sealed partial class HostSession
         _vortexAssetPostPop = body;
         terrainPostPop.SetAssetPostPop(body);
         _livePostPop?.SetAssetPostPop(body);
+        // 저장소 Pop(성장형 바리케이드 등)도 cpppj처럼 같은 자산 몸체를 쓴다. 2026-12-23 2.391에서 추가했다.
+        if (_surfaceStorage is { } assetStorage && assetStorage.UsesNativeTransmissionDevices()) assetStorage.BindSessionAssetPostPop(body);
         // Player 공통 Pop이 먼저 생긴 경우에도 같은 실제 Session 운반체를 공개한다.
         if (_surfaceStorage?.UsesNativeTransmissionDevices() == true) _livePostPop?.SetCarrierPostPop(carrier);
         // 간헐천 정기 분배를 공장 분배보다 먼저 둔다. 공장 사슬이 간헐천 사슬을 감싸므로 해제 순서는 공장이 먼저다.

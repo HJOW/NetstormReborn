@@ -1355,6 +1355,8 @@ public sealed partial class ClientHostGame : Game
         // 원문439b13/439b18의지연삭제와Idle은현재입력뒤·Kernel준비앞에서실행한다.
         _menuInput?.FinishFrame();
         UpdateNativeEditorIslandWindow();
+        // 원문 메인 메뉴 Idle: 조작이 없으면 자동 데모를 시작한다. 2026-12-23 R7-01
+        if (!movieLocked) UpdateNativeAutoDemo();
         // 미션 프레임의 월드·건설 효과(연소 준비·Kernel 정기)는 현재 Runtime pin 안에서 실행한다.
         // 근거: 원문 프레임 처리의 월드 pin 보유다. WP-4d에서 실제 설치했다. 미션 없으면 종전대로 둔다.
         // SL-7: 영상 갱신 잠금 중에는 미션 프레임도 건너뛴다.

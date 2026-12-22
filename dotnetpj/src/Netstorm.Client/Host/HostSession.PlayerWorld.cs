@@ -248,6 +248,8 @@ public sealed partial class HostSession
             if (_playerProcessUse is not null) _playerProcessUse.DrainOwnedForShutdown();
             else if (PlayerProcesses is not null) Kernel.DrainOwnedForShutdown(PlayerProcesses.Owns);
         }
+        // 저장소 분배에 설치한 자산 몸체는 이 세션 장치를 가리키므로 먼저 뗀다.
+        if (_vortexAssetPostPop is not null) _surfaceStorage?.ReleaseSessionAssetPostPop(_vortexAssetPostPop);
         ReleaseCarrierDropWorld();
         ReleaseObjectCommandWorld();
         ReleaseCarrierPickupWorld();
