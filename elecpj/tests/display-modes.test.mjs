@@ -10,6 +10,7 @@ import { SCREEN_RESOLUTIONS, UPSCALE_RESOLUTIONS, normalizeResolution, logicalRe
 import { createDisplayExtensions } from '../src/platform/display-modes.js';
 import { Config, ConfigRegistry } from '../../webpj/www/assets/config.js';
 import { decodeOriginalText } from '../../webpj/www/assets/text-encoding.js';
+import { XlatTable } from '../../webpj/www/assets/xlat.js';
 // Node 파일 경계와 IPC 처리기만 불러오므로 Electron은 시작하지 않는다.
 const require = createRequire(import.meta.url), { OptionsFileStore } = require('../main/options-file-store.js'), { makeDisplayHandler } = require('../main/display-ipc.js');
 
@@ -74,4 +75,19 @@ test('메인 응답 성공만 현재 논리 크기에 반영하고 목록/오류
     assert.equal(extensions['display.resolutions']().filter((size)=>size.checked).length,1);
     fail=true; assert.throws(()=>extensions['display.applySize'](1280,720),/disk/); assert.deepEqual(extensions['display.logicalSize'](),{width:640,height:480});
     for(const language of ['english','korean','japanese','german','french','spanish']) assert.ok(extensions['presentation.displayFailure'](language)); // 모든 게임 언어에 고정 안내가 있다.
+});
+
+// 해상도 하위 메뉴의 라벨은 펼침 메뉴가 xlat 로 번역하므로, 일반·업스케일 19개 크기 모두 배포 번역표(webpj/www/data/d)에 있어야 한다.
+// 영어는 원문 `폭 by 높이` 를 그대로 보이며 나머지 다섯 언어는 각 표의 표기(`폭 × 높이` 또는 독일어 `폭 mal 높이` 등)이다. 2026-12-23 WB-L13-06: 공통 번역에 더한 11행의 웹 사본과 한국어 행 누락을 고정한다.
+test('해상도 라벨 19개는 다섯 번역 언어 모두에서 번역된다', () => {
+    // 언어마다 배포 번역표를 읽어 모든 해상도 라벨을 조회한다.
+    for (const language of ['korean', 'japanese', 'german', 'french', 'spanish']) {
+        const table = new XlatTable(fs.readFileSync(new URL(`../../webpj/www/data/d/xlat.${language}`, import.meta.url), 'utf8'));
+        // 일반 7개와 업스케일 12개를 함께 확인한다.
+        for (const { width, height } of [...SCREEN_RESOLUTIONS, ...UPSCALE_RESOLUTIONS]) {
+            const source = `${width} by ${height}`, label = table.translate(source);
+            assert.notEqual(label, source, `${language} ${width}x${height}`);
+            assert.match(label, new RegExp(`^${width}\\s*\\S+\\s*${height}$`), `${language} ${width}x${height}`);
+        }
+    }
 });

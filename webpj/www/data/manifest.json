@@ -2348,8 +2348,8 @@
       "path": "d/xlat.korean",
       "source": "webpj/translations/xlat.korean",
       "bundle": "korean",
-      "size": 45858,
-      "sha256": "9933241bb5827c39d02b7e2c165d321631608c625b5328f8b079b0c391a2748d",
+      "size": 46657,
+      "sha256": "cbb9cf1b291ae952b9542cbc2c8d14fb76904c78697711d613163706fe3a821b",
       "use": "한국어 UI 문자열 번역표(원본 xlat 형식, UTF-8): 메뉴·도움말 라벨과 미션 설치의 플레이어 이름"
     },
     {
@@ -2700,8 +2700,8 @@
       "path": "d/xlat.japanese",
       "source": "assets/lang/japanese/xlat.japanese",
       "bundle": "japanese",
-      "size": 42691,
-      "sha256": "99e37e7d36adf84d695829cea2c100b37180b8a29e4feb55db5f5d0ecf268558",
+      "size": 43184,
+      "sha256": "e9045552c29a1a3c2b0a043f0e3b8e0c5d1b445bd32a192b02d86e10735139ec",
       "use": "공용 일본어 UI/튜토리얼 안내39키 번역표(UTF-8)"
     },
     {
@@ -3052,8 +3052,8 @@
       "path": "d/xlat.german",
       "source": "assets/lang/german/xlat.german",
       "bundle": "german",
-      "size": 39793,
-      "sha256": "e9e3b73476393c7d4f3bc35a5af28bc0f95fb79cfd70d60543f93b5bdf74a7f3",
+      "size": 40297,
+      "sha256": "8bf2c7cab67f64588fc10ccd8e69ebf5c231f24b6fa6675ada5581304fcf4a5d",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -3404,8 +3404,8 @@
       "path": "d/xlat.french",
       "source": "assets/lang/french/xlat.french",
       "bundle": "french",
-      "size": 40036,
-      "sha256": "c67585b6a7885a5c5d94d53855103ce2e91b50a7e9c10d421a4c36c665e2569e",
+      "size": 40540,
+      "sha256": "d2c1a458e775fef4df08af3f5d742a1ef9af5b02ad031031ec999b1aae04c6b8",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -3756,8 +3756,8 @@
       "path": "d/xlat.spanish",
       "source": "assets/lang/spanish/xlat.spanish",
       "bundle": "spanish",
-      "size": 39542,
-      "sha256": "f0704bbce9ee47f9f16e53a81300a30106869c92c988e0786db5ef46b3ad5630",
+      "size": 40046,
+      "sha256": "fbf1ce6268316191796d954247b79c997590ef65dd496615beed042e328cf4ad",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {

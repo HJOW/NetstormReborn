@@ -11,7 +11,6 @@
 - **배포 스크립트 새 요구(2026-12-23 AGENTS `d606a6e16`, 미착수):** webpj 배포 ZIP 스크립트 [WB-ZIPPKG-1](#dist-scripts-20261223)과 elecpj 소스코드 배포 스크립트 [EL-SRCPKG-1](#dist-scripts-20261223)을 등록했다.
 - **정기 전체 회귀가 도래했다:** Electron(E2927 뒤 비회귀 11단위)·웹 Node22(E2926 뒤 12단위). 웹 Node26은 E2936 `6d1654962`에서 7,523/7,523 통과해 2/4다(0.1절 표).
 - **중단 지점(2026-12-22 E2937, 사용자 중단 요청):** 재접속 재생 도중 멈췄고 그 뒤 E2938(WSL)만 별도 지시로 했다. 이어 할 때 ① EL-9-80 남은 재생 5건(e2901·e2914·e2918·e2923·e2924) — 파일 전체가 10~15분이라 900초 제한에서 잘리므로 도래한 Electron 정기 전체(이 파일 포함)로 함께 확인해도 된다 → ② EL-9-81 첫 송신 9바이트 판정 → ③ [elecpj 순서](#next-elecpj). E2936의 Electron 전체 4,061/4,066(실패5 교정 뒤 해당 파일 45/45)은 정기 완료가 아니다.
-- **공통 번역의 웹 사본 낡음(정리 재검사):** DN 2.370(`379cace76`)이 `assets/lang` 다섯 언어 `xlat.*`에 해상도 11행을 더했으나 웹 사본·매니페스트는 그대로라 `check-assets`가 exit1이고 다음 웹 전체 회귀에서 `webpj/tests/assets.test.mjs`가 실패한다 → [WB-L13-06](#web-language-expansion).
 - **AGENTS 18차 등록(2026-12-22 `d8598ed8a`):** dotnetpj 18차 향상된 에셋(업스케일링한 에셋 묶음과 Options 「향상된 에셋 사용」)이 **elecpj에 포함되고 webpj에는 포함되지 않는다.** 17차 도구는 dotnetpj 전용이므로 elecpj는 DN이 만든 공용 묶음을 쓴다. [EL-14](#el-14)로 등록했고 선행은 DN-UPTOOL-1(형식 명세)·DN-ENH-1(묶음)이다. [계획](docs/enhanced-assets-plan-20261222.md)
 - **WSL Linux 검증(2026-12-22 E2938 완료):** 램 확장 뒤 이 PC(HJOW-Athlon)의 WSL2가 기동해 EL-11-08·EL-11-10을 끝냈다. 이후 Linux 확인도 [WSL 검증 환경](#wsl-linux)에서 할 수 있다. [기록](docs/elecpj-wsl-linux-2938-20261222.md)
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs` 파일 프로세스가 852초 동안 끝나지 않아 15분 제한에 중단됐다(단독·재실행·Node22는 통과, 원인 미확인; `20261218-107`이 `npm test`에 `--test-force-exit`를 넣은 것과의 관계도 확인하지 않았다. 그 뒤 E2810·E2816은 첫 실행에 통과했다. 재발하면 옵션을 뺀 실행과 비교한다, [E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7 하위 설명). ③ `cpp-runtime-title`의 Connect70 시험이 Electron 전체 부하 때 한 번 일시 실패했다(E2927 무렵, 단독 3/3). (대기실 포트 재할당 E2444는 EL-9-54에서 검사 결함으로 판정·종결했다. 옛 LAN 캡처 15건은 2026-12-22 사용자 결정으로 재생 목록에서 뺐다, E2926·E2927.)
@@ -47,7 +46,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | **최신 제품1546/11.01**, 끝 커밋 `aa6cd9b98`, 게임 소스는 CP1529 `e1a3c421c`와 동일한 재빌드. 최신 ZIP2,139항목·기본 CTest5,494/5,494·실제 게임8/8 종료0. [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)의 해시/범위로 비교한다. **웹 고정 기준선1313 `225553df`·기존 행별 base는 그대로**이며 CP1479까지의 소비 판정을 이후 전체 반영 완료로 확대하지 않는다. |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-22 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 cpppj 변경 표시19행 중 ① 자동10행, **②/③ 판정 필요 표시9행**(E2836에서 소비는 분류했으나 행 base 미갱신, [WB/EL-CP1546-5](#cpp-recent-1546)), 대응표 밖56파일(3.6절). |
 | Electron 대응표 | 228행: port124·adapt42·partial47·todo0·skip14·제외1(2026-12-22 `port-map` 원천 일치). 이 검사는 원천 행 일치만 본다 — 새 CPP 변경과 partial 행의 잔여는 각 항목을 따른다. |
-| 번들·자료 | 웹 커밋 번들6,177,530바이트(마지막 웹 소스·번들 변경 E2933 `be5bb1a9b`, 한도9.9MB). 공개 자산511파일(2026-12-21 `check-assets`; 2026-12-22 정리 재검사는 공통 번역 사본4개·매니페스트 불일치로 exit1, [WB-L13-06](#web-language-expansion)), 웹 fixture manifest1,352항목. Electron renderer·host는 Git 제외다. |
+| 번들·자료 | 웹 커밋 번들6,177,530바이트(마지막 웹 소스·번들 변경 E2933 `be5bb1a9b`, 한도9.9MB). 공개 자산511파일(2026-12-23 E2939 `check-assets` exit0), 웹 fixture manifest1,352항목. Electron renderer·host는 Git 제외다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(2026-12-22 `boundaries`). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
@@ -88,13 +87,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **webpj 자율 진행 순서** (고정 기준선 이식 잔여0)
 
-1. **공통 번역의 웹 사본 재생성 [WB-L13-06](#web-language-expansion)** — 웹 정기 전체 회귀보다 먼저 한다. `npm --prefix webpj run prepare-assets` 뒤 다섯 언어 값과 완료된 번역([공통 목록](docs/cpp-recent-changes-handoff-20261221.md#runtime))의 보존을 확인하고 elecpj 해상도 하위 메뉴의 한국어 처리를 판정한다(완료된 번역을 새 미착수 구현으로 세지 않음). 완료 기준: `check-assets` exit0·`webpj/tests/assets.test.mjs` 통과·해상도 하위 메뉴 6개 언어 판정 기록.
-2. **웹 대응표 판정 필요9행 정리 [WB/EL-CP1546-5](#cpp-recent-1546)** — 완료 기준: `port-map`의 ②/③ 판정 필요0행.
-3. **새 웹 공개 자산 확인 [WB/EL-CP1546-3](#cpp-recent-1546)** — elecpj 3번과 같은 실행으로 한다.
-4. **정기 웹 전체 회귀** — Node22는 지금 도래했고(E2926 뒤 E2927~E2938) Node26은 2/4다. 1번 뒤 Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
-5. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
-6. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
-7. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
+1. **웹 대응표 판정 필요9행 정리 [WB/EL-CP1546-5](#cpp-recent-1546)** — 완료 기준: `port-map`의 ②/③ 판정 필요0행.
+2. **새 웹 공개 자산 확인 [WB/EL-CP1546-3](#cpp-recent-1546)** — elecpj 3번과 같은 실행으로 한다.
+3. **정기 웹 전체 회귀** — Node22는 지금 도래했고(E2926 뒤 E2927~E2938) Node26은 2/4다. Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
+4. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
+5. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
+6. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
 
 그 밖의 webpj 잔여는 모두 아래 사용자 확인 묶음(UV-1·UV-3·UV-4)이다.
 
@@ -496,7 +494,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
   - **공통1508:** 단축키 없는 `View Netstorm Knowledge` 번역을 다섯 언어 자산에 추가했다. 웹/Electron 공개 자산과 각 언어 값·경계 검사는 통과했다([근거](docs/language-knowledge-menu-1508-20261221.md)).
   - [x] **WB-L13-04 독일어 `Quit` 계열 오역 교정(공통1506).** 공통 자료와 웹 공개 사본을 교정·재생성했고 자산 일치 및 웹/Electron 관련 검사를 통과했다. [근거](docs/language-german-quit-1506-20261221.md)
   - [ ] **WB-L13-05 일본어 LAN 전용 27문구** [사용자] — E2807에서 AI가 작성했다(독일어·프랑스어·스페인어의 같은 문구는 WB-L13-01~03에서 함께 본다). 완료 기준: 검수 결과와 지적 반영 기록. UV-3.
-  - [ ] **WB-L13-06 공통 번역의 웹 사본 재생성(DN 2.370 해상도 11행)** [구현] — `379cace76`이 `assets/lang` 다섯 언어 `xlat.*`·`european-overrides.json`에 1280×960~3840×3072 해상도 11행을 더했으나 `webpj/www/data/d/xlat.japanese`·`german`·`french`·`spanish`와 자산 매니페스트를 다시 만들지 않아 `check-assets`가 exit1이다. webpj에는 해상도 메뉴가 없어 영향은 elecpj 해상도 하위 메뉴와 웹 전체 회귀의 `assets.test.mjs`다. 한국어 웹 번역표 `webpj/translations/xlat.korean`에는 해상도 행이 아예 없다. 완료 기준: `prepare-assets` 뒤 `check-assets` exit0·`webpj/tests/assets.test.mjs` 통과, elecpj 해상도 하위 메뉴 6개 언어 표시 판정(한국어 행 처리 포함).
+  - [x] **WB-L13-06 공통 번역의 웹 사본 재생성(E2939).** DN 2.370 해상도 11행의 웹 사본·매니페스트를 다시 만들고 한국어 웹 번역표에 빠져 있던 해상도 21행을 공통 값으로 보충했다. elecpj 해상도 하위 메뉴의 19개 크기는 6개 언어 모두 표시된다(영어 `by`, 나머지 각 표의 표기, `display-modes.test.mjs`). `check-assets` exit0. [근거](docs/webpj-elecpj-resolution-xlat-copies-2939-20261223.md)
 
 ## 4. 남은 차이와 검증 한계
 
