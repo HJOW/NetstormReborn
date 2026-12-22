@@ -25,6 +25,61 @@ namespace Netstorm.Client.Tests;
 [Collection("ErrorLogSerial")]
 public sealed class HostMissionTransitionTests
 {
+    /// <summary>실제 1-1 미션을 다섯 난이도로 적재해 적 AI brain의 주기·채취 수·시작 자금과 간헐천 기본량이 적용되는지 확인한다.</summary>
+    /// <remarks>2026-12-22 2.371에서 DN-DIFF-1의 실제 제품 호출 경로(StartMission→AI 생성→난이도 적용) 확인으로 추가했다.</remarks>
+    [Fact]
+    public void MissionStartAppliesSelectedDifficultyToEnemyBrainAndGeyser()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        // 보통을 기준으로 나머지 단계의 차이를 견준다.
+        var normal = StartDifficultyMission(AiDifficultyLevel.Normal);
+        Assert.Equal(3000, normal.Geyser);
+        foreach (var level in new[] { AiDifficultyLevel.VeryEasy, AiDifficultyLevel.Easy, AiDifficultyLevel.Hard, AiDifficultyLevel.VeryHard })
+        {
+            var got = StartDifficultyMission(level);
+            float interval = level switch
+            {
+                AiDifficultyLevel.VeryEasy => 4f, AiDifficultyLevel.Easy => 2f, AiDifficultyLevel.VeryHard => 0.5f, _ => 1f,
+            };
+            Assert.Equal(normal.BridgeDrawRate * interval, got.BridgeDrawRate);
+            Assert.Equal(normal.StuffRefreshRate * interval, got.StuffRefreshRate);
+            Assert.Equal(normal.TimeBetweenMoves * interval, got.TimeBetweenMoves);
+            int money = level switch { AiDifficultyLevel.Hard => 1000, AiDifficultyLevel.VeryHard => 2000, _ => 0 };
+            Assert.Equal(normal.StartMoney + money, got.StartMoney);
+            int collectors = level switch
+            {
+                AiDifficultyLevel.VeryEasy => Math.Max(1, normal.Collectors / 2),
+                AiDifficultyLevel.Easy => Math.Max(1, normal.Collectors * 2 / 3),
+                _ => normal.Collectors + 1,
+            };
+            Assert.Equal(collectors, got.Collectors);
+            Assert.Equal(level == AiDifficultyLevel.VeryEasy ? 4000 : level == AiDifficultyLevel.Easy ? 3000 : 2000, got.Geyser);
+        }
+    }
+
+    /// <summary>지정한 난이도로 실제 1-1 미션을 적재해 첫 적 AI의 설정값과 간헐천 기본량을 읽는다.</summary>
+    /// <param name="level">적용할 난이도다. 양끝 단계는 해금 키를 함께 켠다.</param>
+    /// <returns>brain에 복사된 설정값과 같은 미션의 간헐천 기본량이다.</returns>
+    /// <remarks>2026-12-22 2.371에서 추가했다.</remarks>
+    private static (float BridgeDrawRate, float StuffRefreshRate, float TimeBetweenMoves, int StartMoney, int Collectors, int Geyser)
+        StartDifficultyMission(AiDifficultyLevel level)
+    {
+        using var scene = new TransitionScene(isolateUserData: true);
+        var config = scene.Startup.Configuration;
+        config.SetInt(AiDifficulty.VeryEasyUnlockedKey, 1);
+        config.SetInt(AiDifficulty.VeryHardUnlockedKey, 1);
+        config.SetInt("difficulty", checked((int)AiDifficulty.ToValue(level)));
+        var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        uint brain = Assert.Single(session.AiBrains).Value;
+        byte[] raw = session.AiBrainMemory.Bytes(brain);
+        int geyser = (int)typeof(ClientHostGame).GetMethod("NativeDifficultyGeyserCapacity", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, [3000])!;
+        return (BinaryPrimitives.ReadSingleLittleEndian(raw.AsSpan(0x220)), BinaryPrimitives.ReadSingleLittleEndian(raw.AsSpan(0x224)),
+            BinaryPrimitives.ReadSingleLittleEndian(raw.AsSpan(0x228)), BinaryPrimitives.ReadInt32LittleEndian(raw.AsSpan(0x22c)),
+            BinaryPrimitives.ReadInt32LittleEndian(raw.AsSpan(0x234)), geyser);
+    }
+
     /// <summary>세 비행 시설이 포함된 실제 요새도 적재 후처리의 재등록·프로세스 생성까지 진행한다.</summary>
     [Theory]
     [InlineData("tutorial5")]
