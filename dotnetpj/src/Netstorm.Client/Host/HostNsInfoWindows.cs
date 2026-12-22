@@ -325,6 +325,7 @@ public sealed class HostNsInfoWindows : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(challenge);
         HudBattleInfoNode node = _tree.Node(token) as HudBattleInfoNode ?? throw new InvalidOperationException("NSInfo 실제 배틀 노드 없음");
+        bool reattached = false;
         var hooks = new NativeBattleInfoInputHooks
         {
             Metamap = () => Read(0x594fc8),
@@ -338,10 +339,13 @@ public sealed class HostNsInfoWindows : IDisposable
             OptionMenu = (battle, options, index) => Need(_devices.BattleOptionMenu)(battle, options, index),
             RemoveMenu = type => Need(_devices.BattleRemoveMenu)(type),
             Push = push => _tree.Tree.Push(push),
-            Attach = (target, x, y, parent, mode) => Need(_tree.TreeHooks.Attach)(target, x, y, parent, mode),
+            Attach = (target, x, y, parent, mode) => { reattached = true; Need(_tree.TreeHooks.Attach)(target, x, y, parent, mode); },
             Data = (battle, options, kind) => Need(_devices.BattleData)(battle, options, kind),
         };
-        return NativeBattleInfoInput.Handle(token, node, @event, first, second, hooks);
+        uint result = NativeBattleInfoInput.Handle(token, node, @event, first, second, hooks);
+        // 패널이 자신을 다시 붙이면 형제 순서가 바뀌므로, 원문 결과 0을 계속 전달하면 같은 노드를 다시 만난다.
+        // UI 경계에서만 소비한다(2026-12-22 2.374, cpppj 1519·DN-CP1500-1).
+        return result == 0 && reattached ? 1u : result;
     }
     /// <summary>같은 실제 소유 판정으로 세 파생 입력을 루트·플레이어·배틀·기본 처리에 분배한다. 0.929에서 추가됐다.</summary>
     /// <param name="token">입력 대상 토큰이다.</param>

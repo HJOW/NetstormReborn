@@ -16,6 +16,9 @@ public static class HostNsInfoExternalRead
         ArgumentNullException.ThrowIfNull(colors);
         switch (address)
         {
+            // 원본 PE의 고정 태그 사건이다. HTML 글의 왼쪽/오른쪽 클릭 사건과 같은 값이어야 메타 창 입력이 연결된다(2026-12-22 2.374, DN-CP1500-1).
+            case 0x54278cu: value = 0x02000025u; return true;
+            case 0x542790u: value = 0x02000026u; return true;
             case 0x5411c8u: value = fortType; return true;
             case 0x5bec3cu: value = colors.Basic[8]; return true;
             case 0x5bec2cu: value = colors.Basic[7]; return true;

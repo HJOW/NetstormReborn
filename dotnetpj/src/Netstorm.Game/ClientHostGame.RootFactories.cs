@@ -61,8 +61,6 @@ public sealed partial class ClientHostGame
             0x5c85c8u => _localState.MetadataMode.Value,
             0x542714u => _nsInfoGlobals.LeaveMenuCommand,
             0x542960u => 0x0200009bu,
-            0x542790u => 0x0200009bu,
-            0x54278cu => 0x02000026u,
             0x5429dcu => _nsInfoGlobals.KickoffCommand,
             0x542b80u => _nsInfoGlobals.SortOptionsCommand,
             0x542b7cu => _nsInfoGlobals.SetOptionCommand,

@@ -1006,6 +1006,42 @@ public sealed class HostNsInfoWindowsTests
         other.Dispose();
     }
 
+    /// <summary>정렬 선택이 패널을 다시 붙이면 원문 결과 0 대신 사건을 소비해 바뀐 형제 순서를 다시 돌지 않는다.</summary>
+    /// <remarks>2026-12-22 2.374에서 cpppj 1519의 재부착 소비(DN-CP1500-1)를 옮기며 추가했다.</remarks>
+    [Fact]
+    public void HandleBattleInputSortSelectionReattachConsumesEvent()
+    {
+        using var scene = new Scene();
+        scene.Storage.OwnerMode.Challenge = true;
+        var challenge = new ClientChallengeGlobals(); challenge.Prepare();
+        challenge.Battle(2).Span[0] = 1;
+        var wiring = new BattleInputWiring();
+        using var other = new HostNsInfoWindows(scene.Menu.Tree, scene.Text, scene.Globals, scene.Game, scene.Storage, wiring.Build(scene));
+        uint rootToken = other.Create();
+        var root = Assert.IsType<HudNsInfoNode>(scene.Menu.Tree.Node(rootToken));
+        uint panelToken = root.Battle;
+        var panel = Assert.IsType<HudBattleInfoNode>(scene.Menu.Tree.Node(panelToken));
+        panel.Battle = 2;
+        // 0x20은 검사 장치의 정렬 선택 명령(0x542b80)이다.
+        Assert.Equal(1u, other.HandleBattleInput(panelToken, 0x20, 0, 2, challenge));
+        Assert.Equal(2u, panel.Mode);
+        Assert.Empty(wiring.DataCalls);
+        // 재부착이 없는 알 수 없는 사건은 원문 결과 0을 유지한다.
+        Assert.Equal(0u, other.HandleBattleInput(panelToken, 0x60, 0, 0, challenge));
+        other.Dispose();
+    }
+
+    /// <summary>메타 창이 읽는 좌우 태그 명령은 원본 PE 값이며 HTML 글의 클릭 사건과 같다.</summary>
+    /// <remarks>2026-12-22 2.374, DN-CP1500-1·RU-3a-01.</remarks>
+    [Theory]
+    [InlineData(0x54278cu, 0x02000025u)]
+    [InlineData(0x542790u, 0x02000026u)]
+    public void ExternalReadReturnsOriginalTagEvents(uint address, uint expected)
+    {
+        Assert.True(HostNsInfoExternalRead.TryRead(address, 0, new PaletteColorTable(), out uint value));
+        Assert.Equal(expected, value);
+    }
+
     /// <summary>비활성 전투는 실제 메뉴·송신 없이 0을 반환한다. 0.927에서 추가됐다.</summary>
     [Fact]
     public void HandleBattleInputInactiveReturnsZero()
