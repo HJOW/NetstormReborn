@@ -118,6 +118,8 @@ $RequiredPublishEntries = @(
     # 2026-12-22 DN-GFX-3: DirectX 12 기본 출력에 필요한 Vortice·SharpGen 관리 DLL
     'Vortice.Direct3D12.dll', 'Vortice.DXGI.dll', 'Vortice.D3DCompiler.dll',
     'Vortice.DirectX.dll', 'Vortice.Mathematics.dll', 'SharpGen.Runtime.dll', 'SharpGen.Runtime.COM.dll',
+    # 2026-12-22 DN-GFX-8: Vulkan 기본 출력의 바인딩과 시작할 때 GLSL을 SPIR-V로 바꾸는 shaderc
+    'Vortice.Vulkan.dll', 'Vortice.ShaderCompiler.dll', 'shaderc_shared.dll',
     'game-data/netstorm.tarc', 'game-data/d/_shapes.shp', 'game-data/d/GIFCLOUD.COL',
     'fonts/Galmuri11Bitmap-Regular-2.40.4.ttf', 'fonts/Galmuri11Bitmap-Bold-2.40.4.ttf', 'fonts/Galmuri11-LICENSE.txt')
 
@@ -135,6 +137,17 @@ $FontNoticeLines = @(
     '  This Font Software is licensed under the SIL Open Font License, Version 1.1.',
     '  Full license: fonts/Galmuri11-LICENSE.txt and licenses/Galmuri11-LICENSE.txt',
     '  SIL OFL 1.1 official site: https://openfontlicense.org')
+
+# shaderc_shared.dll(Silk.NET.Shaderc.Native 패키지)의 라이선스 고지다. 패키지에는 전문 파일이 없어 licenses 폴더에 따로 넣는다.
+# (2026-12-22 DN-GFX-8 Vulkan 출력의 셰이더 컴파일러를 배포하게 되어 추가)
+$ShadercNoticeLines = @(
+    'shaderc (shaderc_shared.dll, built by the Silk.NET.Shaderc.Native package)',
+    '  shaderc and SPIRV-Tools: Apache License 2.0, Copyright (c) Google LLC and The Khronos Group Inc.',
+    '  glslang: BSD-3-Clause and other permissive terms, see https://github.com/KhronosGroup/glslang/blob/main/LICENSE.txt',
+    '  Full Apache 2.0 text: licenses/Apache-2.0.txt')
+
+# 위 고지가 가리키는 Apache 2.0 전문이다. (2026-12-22 DN-GFX-8)
+$ApacheLicensePath = Join-Path $DotnetRoot 'licenses\Apache-2.0.txt'
 
 # ----------------------------------------------------------------------------------------------
 # 함수
@@ -327,6 +340,8 @@ function Get-ThirdPartyNotices {
     # 글꼴 고지문을 그대로 옮긴다.
     foreach ($line in $FontNoticeLines) { $lines.Add($line) }
     $lines.Add('')
+    foreach ($line in $ShadercNoticeLines) { $lines.Add($line) }
+    $lines.Add('')
     $lines.Add('[Native Smacker decoder]')
     $lines.Add('NetstormSmacker.dll: libsmacker, GNU Lesser General Public License 2.1.')
     $lines.Add('Corresponding source, build instructions and license: sources/libsmacker/.')
@@ -454,7 +469,8 @@ function New-ReadmeText {
         '',
         '[필요 환경]',
         '- Windows 10 / 11 (64비트)',
-        '- DirectX 12 지원 GPU. 사용할 수 없으면 기존 OpenGL 출력 경로로 동작합니다.',
+        '- Vulkan 또는 DirectX 12를 지원하는 GPU. 기본은 Vulkan이며 메인 메뉴 Options 의 「그래픽 모드」에서 바꿉니다.',
+        '  Vulkan 을 쓸 수 없으면 DirectX 12, 둘 다 쓸 수 없으면 OpenGL 출력으로 동작합니다.',
         $runtimeKo,
         '',
         '[설정과 저장 위치]',
@@ -466,7 +482,7 @@ function New-ReadmeText {
         '[폴더 구성]',
         '  Netstorm.exe     게임 실행 파일',
         '  R.exe            로컬 네트워크 멀티플레이 서버(재빌드 11.01). Multiplayer 의 Connect! 가 서버를 찾지 못하면 실행합니다',
-        '  *.dll, *.json         게임 라이브러리, DirectX 12 바인딩(Vortice/SharpGen)과 실행 설정',
+        '  *.dll, *.json         게임 라이브러리, Vulkan·DirectX 12 바인딩(Vortice/SharpGen), 셰이더 컴파일러(shaderc)와 실행 설정',
         '  SDL2.dll, openal.dll  MonoGame 이 쓰는 창/소리 라이브러리',
         '  game-data\            게임 데이터 (원본 Netstorm 10.78에서 옮긴 그래픽, 지도, 미션, 소리)',
         '  game-data\MOVIE\      CD 영어·독일어 인트로 SMK (원본 바이트)',
@@ -487,7 +503,7 @@ function New-ReadmeText {
         '2. Options: --set "currentLanguage=english", --window, --fullscreen, --width 1280 --height 960.',
         $runtimeEn,
         '4. Settings, saves, custom maps and logs go to %USERPROFILE%\Saved Games\Netstorm\ (nothing is written to the install folder).',
-        '5. Requires Windows 10/11 x64 and a DirectX 12 capable GPU (falls back to OpenGL when unavailable). Tutorials, campaigns, skirmish and the editor run, but not every mission has been played to the end.',
+        '5. Requires Windows 10/11 x64. Video output uses Vulkan by default; DirectX 12 can be chosen in Options > Graphics Mode (falls back to DirectX 12 and then OpenGL). Tutorials, campaigns, skirmish and the editor run, but not every mission has been played to the end.',
         '6. Local TCP/IP multiplayer (server R.exe) works through joining, battle start and construction; victory, reconnection and play across two PCs are not verified yet.')
     return (($lines -join "`r`n") + "`r`n")
 }
@@ -664,6 +680,7 @@ try {
     foreach ($licenseFile in $notices.FileItems) {
         Add-FileItem -Items $items -Entry $licenseFile.Entry -Source $licenseFile.Source
     }
+    Add-FileItem -Items $items -Entry ($PackageRootName + '/licenses/Apache-2.0.txt') -Source $ApacheLicensePath
     $fontLicenseFound = $false
     # 글꼴 폴더에 라이선스 전문 후보 파일이 있으면 찾아서 넣는다.
     foreach ($candidate in $FontLicenseCandidates) {
@@ -709,7 +726,7 @@ try {
     $infoLines.Add(('Created      : {0:yyyy-MM-dd HH:mm:ss}' -f $startedAt))
     $infoLines.Add('Source commit: ' + (Get-GitSummary))
     $infoLines.Add('Target       : Release / ' + $RuntimeId + $(if ($SelfContained) { ' / self-contained' } else { ' / framework-dependent (.NET 10 runtime required)' }))
-    $infoLines.Add('Graphics     : DirectX 12 primary on Windows 10/11 (D3D12/DXGI/D3DCompiler via Vortice; OpenGL fallback available)')
+    $infoLines.Add('Graphics     : Vulkan (default, Vortice.Vulkan + shaderc) and DirectX 12 (D3D12/DXGI/D3DCompiler via Vortice) on Windows 10/11; OpenGL fallback')
     $infoLines.Add('.NET SDK     : ' + $sdkText)
     $infoLines.Add(('Executable   : {0}  {1:N0} bytes  built {2:yyyy-MM-dd HH:mm:ss}' -f $ExeName, $exeInfo.Length, $exeInfo.LastWriteTime))
     $infoLines.Add('Executable SHA256: ' + (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash)

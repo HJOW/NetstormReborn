@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- 유일한 MonoGame 실행 프로젝트다. 실제 논리 화면/입력/장치를 Netstorm.Client에서 빌린다. -->
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <!-- 창 프로그램이라 실행해도 콘솔 창이 함께 뜨지 않는다. 표준 출력·오류는 파일이나 파이프로 넘겨받을 때 그대로 남는다. 2026-12-22 DN-GFX-8 -->
+    <OutputType>WinExe</OutputType>
     <RootNamespace>Netstorm.Game</RootNamespace>
-    <!-- 진단 stdout을 지원하면서 배포 게임 이름은 기존 Netstorm.exe를 승계한다. -->
+    <!-- 배포 게임 이름은 원본과 같은 Netstorm.exe다. -->
     <AssemblyName>Netstorm</AssemblyName>
     <Version>11.1.0</Version>
     <InformationalVersion>11.01</InformationalVersion>
