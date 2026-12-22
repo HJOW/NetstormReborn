@@ -61,7 +61,9 @@ function assertBoundary(app, tape, row) {
 }
 
 // 각 독립 실행의 부팅/IO/CRT·할당 입력을 섞지 않고 같은 실제 부모로 각각 재생한다.
-for (const name of ['e2233', 'e2238', 'e2247', 'e2250', 'e2251', 'e2252', 'e2253', 'e2254', 'e2254-zero', 'e2259', 'e2261', 'e2264', 'e2267', 'e2286', 'e2303', 'e2895', 'e2897', 'e2900', 'e2901', 'e2914', 'e2918', 'e2923', 'e2924']) {
+// 2026-12-22 사용자 결정(E2926): 옛 CPP 조기 저장 시계 기준의 과거 LAN 재생 15건(e2233·e2238·e2247·e2250~e2254·e2254-zero·e2259·e2261·e2264·e2267·e2286·e2303)은 폐기하고 현재 CPP 수집 재생으로 대체한다.
+// 그 fixture 폴더는 관측 형식 파서·표 검사 등 다른 시험이 계속 입력으로 쓰므로 남기고, 이 재생 목록에서만 뺀다. 아래 e2233 등의 옛 캡처 분기는 더는 실행되지 않는다.
+for (const name of ['e2895', 'e2897', 'e2900', 'e2901', 'e2914', 'e2918', 'e2923', 'e2924']) {
 const capture = name === 'e2254-zero' ? 'e2254' : name; // 같은 실제 실행을 웹 기본 0 입력으로도 독립 재생한다.
 const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-' + capture, import.meta.url)));
 if (name === 'e2254-zero') for (const client of input.clients) client.spAllocation = null; // 다른 실제 시각·IO·상태는 그대로 유지한다.
