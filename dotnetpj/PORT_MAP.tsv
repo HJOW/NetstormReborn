@@ -3330,3 +3330,7 @@ cpppj/src/client/ContentDeletionReplication.h	Netstorm.Core/Original/ContentDele
 cpppj/src/client/MainMenuActivity.cpp	Netstorm.Client/Host/MainMenuDemoTimer.cs	96b5a1c362892ee0fc741a82d6cea95d45b53e1e	port
 cpppj/src/client/NativeMetaPlayerMenu.cpp	Netstorm.Client/Gump/NativeMetaPlayerMenu.cs	a487fc199b667c61e8bcecb984b2c2ccb83e5b4d	port
 cpppj/src/client/NativeMetaPlayerMenu.h	Netstorm.Client/Gump/NativeMetaPlayerMenu.cs	a487fc199b667c61e8bcecb984b2c2ccb83e5b4d	port
+cpppj/src/client/LanBattleLobby.h	Netstorm.Net/LanBattleLobby.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
+cpppj/src/client/LanBattleLobby.cpp	Netstorm.Net/LanBattleLobby.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
+cpppj/src/client/LanBattleRoutes.h	Netstorm.Net/LanBattleRoutes.cs	97c6d36c6737e90a3cc556b5729bcb704a8f8157	port
+cpppj/src/client/LanBattleRoutes.cpp	Netstorm.Net/LanBattleRoutes.cs	97c6d36c6737e90a3cc556b5729bcb704a8f8157	port
