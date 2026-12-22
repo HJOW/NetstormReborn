@@ -111,9 +111,15 @@ public sealed partial class ClientHostGame
     };
 
     /// <summary>004d3090의 미션 선행관문 뒤에만 실제 WarningMessages의 같은 키를 지연 제거한다.</summary>
-    private void RemoveNativeConnectionStatus(uint kind, uint player)
+    private void RemoveNativeConnectionStatus(uint kind, uint player) => SetNativeParticipantStatus(kind, player, false);
+
+    /// <summary>
+    /// 004d3090(kind, participant, enabled, 0, "")이다. 미션 선행관문을 지난 뒤 enabled면 안내를 표시하고 아니면 같은 키를 제거한다.
+    /// cpppj SetNativeMetaParticipantStatus에 대응하며 로그인 수신의 안내와 연결 활동의 지우기가 함께 쓴다(2026-12-22 2.381).
+    /// </summary>
+    private void SetNativeParticipantStatus(uint kind, uint participant, bool enabled)
     {
         if (_gameplay.World.MissionPost && kind is not (11 or 16)) return;
-        NativeWarnings.Remove(unchecked((int)kind), unchecked((int)player), 0);
+        NativeWarnings.ShowText(unchecked((int)kind), unchecked((int)participant), enabled, 0, "");
     }
 }

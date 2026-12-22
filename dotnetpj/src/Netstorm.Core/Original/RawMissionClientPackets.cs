@@ -124,7 +124,7 @@ public sealed record MissionClientPacketHooks
     public Func<bool>? PlayerUiBusy { get; init; }
     /// <summary>비미션의 실제 재접속 정보 저장이다.</summary>
     public Action? SaveReconnect { get; init; }
-    /// <summary>004d3090의 실제 kind/owner/argument 통지다.</summary>
+    /// <summary>004d3090의 실제 kind/owner/표시 여부(0 지우기, 1 표시) 통지다. 2026-12-22 2.381에서 셋째 값의 뜻을 바로잡았다.</summary>
     public Action<uint, uint, uint>? PlayerNotice { get; init; }
     /// <summary>현재 실제 연결/접속 gate를 지나는 송신이다.</summary>
     public Action<int, ReadOnlyMemory<byte>>? Send { get; init; }

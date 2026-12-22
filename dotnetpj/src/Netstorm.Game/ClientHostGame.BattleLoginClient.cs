@@ -227,7 +227,8 @@ public sealed partial class ClientHostGame
             SaveReconnect = () => WriteNativeSavedState(session),
             PlayerUiBusy = () => _surfaceGlobals.Storage.OwnerMode.Battle && !_gameplay.World.MissionPost
                 && _localState.ScriptBreak.Value == 0 && session.BattleFinished(),
-            PlayerNotice = (kind, owner, parameter) => NativeWarnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)parameter)),
+            // 셋째 값은 매개변수가 아니라 표시 여부(0 지우기, 1 표시)다. 2.380에서 발견한 배선 결함을 2.381에서 고쳤다.
+            PlayerNotice = (kind, owner, enabled) => SetNativeParticipantStatus(kind, owner, enabled != 0),
             AddChat = (subscriber, name, channel) => _ = _chatGlobals.Channels.AddToChannel(subscriber, name, channel),
             RemoveChat = (subscriber, channel) => _chatGlobals.Channels.RemoveFromChannel(subscriber, channel),
             ObserverAssertion = (expression, file, line) => _surfaceGlobals.Storage.AssertDisplay(expression, file, line),

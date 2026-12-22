@@ -323,6 +323,12 @@ public sealed class ClientNativeMetaEnterGameTests
                     int configQueries = 0, wallQueries = 0;
                     startup.Configuration.SetInt("loginTimeout", 47);
                     game.PrepareNativeBattleLoginState(battle); var clientEffects = game.CreateNativeGeneralBattleLoginClientEffects(battle);
+                    // 로그인 안내의 셋째 값은 표시 여부다. 1은 참가자 안내를 띄우고 0은 같은 키를 지연 제거한다(2.381).
+                    clientEffects.PlayerNotice!(2, 1, 1);
+                    MessageBoardRecord notice = game.NativeWarnings.Serials.ToArray().Select(value => game.NativeWarnings.Lookup(value)).Single(record => record is { Kind: 2, Player: 1 })!.Value;
+                    Assert.Equal(0, notice.Parameter);
+                    clientEffects.PlayerNotice!(2, 1, 0);
+                    Assert.Null(game.NativeWarnings.Lookup(notice.Serial));
                     var services = new HostGeneralBattleLoginServices
                     {
                         Participation = party, RequestPhase = resources.Music.ResultStateBox, Outpost = () => Field<ClientChallengeGlobals>("_challengeGlobals").Current,
