@@ -167,10 +167,10 @@ public sealed class HostReportedDefectTests
         }
     }
 
-    /// <summary>ESC가 실제 메인 메뉴 Credits 창과 Options 팝업을 닫는지 확인한다.</summary>
-    /// <remarks>DN-ESC-1. 2026-12-22.</remarks>
+    /// <summary>ESC가 메인 메뉴 Credits 창은 닫고 Options 팝업은 cpppj처럼 남기는지 확인한다.</summary>
+    /// <remarks>DN-ESC-1. 2026-12-22. 2.370에서 cpppj 배포판 비교에 맞춰 팝업 기대를 바꿨다.</remarks>
     [Fact]
-    public void MainMenuEscapeClosesCreditsAndOptionsPopup()
+    public void MainMenuEscapeClosesCreditsButKeepsOptionsPopup()
     {
         using var scene = new PopupScene(null);
         scene.Router.MainMenuEscape = input =>
@@ -178,23 +178,21 @@ public sealed class HostReportedDefectTests
             if (!GameMenuCommands.IsEscapeKeyPress(input)) return false;
             scene.Router.CloseMainMenuWindows(); return true;
         };
-        foreach (uint escape in new[] { 0x1bu, 0x1b0000u })
-        {
-            scene.Router.Post(new("Tell", "Credits")); scene.Router.Tick();
-            Assert.NotEqual(0U, scene.Menu.Tree.LifeState.CurrentDialog);
-            Assert.False(scene.Router.Dispatch(new(escape, 0, 0)));
-            scene.Menu.Tree.Lifetime.Cleanup();
-            Assert.Equal(0U, scene.Menu.Tree.LifeState.CurrentDialog);
-        }
-        // 물리 ESC 테스트 코드가 누름으로 인식되고 뗌은 거부된다.
-        Assert.True(GameMenuCommands.IsEscapeKeyPress(new(0x1b0000u, 0, 0)));
-        Assert.False(GameMenuCommands.IsEscapeKeyPress(new(0x1b0000u | InputCode.Release, 0, 0)));
-        // 메인 Options 팝업도 ESC로 사라진다.
+        scene.Router.Post(new("Tell", "Credits")); scene.Router.Tick();
+        Assert.NotEqual(0U, scene.Menu.Tree.LifeState.CurrentDialog);
+        Assert.False(scene.Router.Dispatch(new(0x1bu, 0, 0)));
+        scene.Menu.Tree.Lifetime.Cleanup();
+        Assert.Equal(0U, scene.Menu.Tree.LifeState.CurrentDialog);
+        // 실제 키보드가 함께 보내는 키 코드 사건은 ESC로 세지 않아야 한 번 누름이 한 번만 처리된다.
+        Assert.False(GameMenuCommands.IsEscapeKeyPress(new(0x1b0000u, 0, 0)));
+        Assert.False(GameMenuCommands.IsEscapeKeyPress(new(0x1bu | InputCode.Release, 0, 0)));
+        // 메인 Options 팝업은 ESC를 눌러도 남는다.
         MenuGumpNode column = scene.OpenColumn();
         Assert.False(scene.Router.Dispatch(new(0x1bu, 0, 0)));
         scene.Menu.Tree.Lifetime.Cleanup();
-        MenuGumpNode? closed = scene.Menu.Tree.Node(column.Id) as MenuGumpNode;
-        Assert.True(closed is null || (closed.Flags & 0x10000u) != 0 || (closed.Flags & 1u) == 0);
+        MenuGumpNode kept = Assert.Single(scene.Menu.Tree.Create.Entries.Select(scene.Menu.Tree.Node).OfType<MenuGumpNode>(), node => node.ItemCount == column.ItemCount);
+        Assert.Equal(column.Id, kept.Id);
+        Assert.Equal(0U, ((GumpCreateNode)kept).Flags & 0x10000u);
     }
 
     /// <summary>미션·전투 단축키가 실제 설정·이력·FIFO를 바꾸는지 확인한다.</summary>

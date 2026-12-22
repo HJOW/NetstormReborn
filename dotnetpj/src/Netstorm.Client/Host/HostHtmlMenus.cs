@@ -142,6 +142,18 @@ public sealed class HostHtmlMenus
             token => _tree.Node(token) is MenuGumpNode ? _input : null);
     }
 
+    /// <summary>루트에 붙어 아직 살아 있는 sticky 팝업(옵션·도움말 메뉴)이 있는지 조회한다.</summary>
+    /// <returns>하나라도 열려 있으면 참이다.</returns>
+    /// <remarks>ClosePopups와 같은 형제 순회·플래그 조건을 쓴다. 2026-12-22 2.370에서 메인 메뉴 ESC 때문에 추가했다.</remarks>
+    public bool HasOpenPopup()
+    {
+        var siblings = new HashSet<uint>();
+        // 루트의 직계 자식만 보며 순환 링크는 한 번만 방문한다.
+        for (uint token = _tree.Node(MenuRoot)!.Child; token != 0 && siblings.Add(token); token = _tree.Node(token)!.Next)
+            if ((_tree.Node(token)!.Flags & 0x4000) != 0 && (_tree.Node(token)!.Flags & 0x10000) == 0) return true;
+        return false;
+    }
+
     /// <summary>Source RequestClosePopups의 실제 sticky 메뉴 정리 뒤 같은 UI 구조 변경을 통지한다.</summary>
     public void RequestClosePopups(Action changed)
     {

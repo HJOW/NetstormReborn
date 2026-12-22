@@ -620,9 +620,9 @@ public static class GameMenuCommands
     /// <remarks>사용법은 일반 입력 분배에서 ESC 판정 때 호출한다. cpppj GameMenuCommands.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public static bool IsEscapeKeyPress(InputEvent input)
     {
-        uint masked = input.Code & 0x03ffffffu;
-        // 글자 ESC(0x1b)와 물리 VK_ESCAPE(0x1b0000)를 모두 같은 ESC 누름으로 본다. 2026-12-22 DN-ESC-1에서 추가했다.
-        return (input.Code & InputCode.Release) == 0 && (masked == 0x1bu || masked == 0x1b0000u);
+        // 실제 키보드의 ESC는 키 코드(0x1b0000)와 글자(0x1b) 두 사건으로 온다. 글자만 받아야 게임 메뉴가
+        // 열리자마자 다시 닫히지 않는다. 2.354에서 키 코드도 받게 한 것을 2026-12-22 2.370에서 되돌렸다.
+        return (input.Code & InputCode.Release) == 0 && (input.Code & 0x03ffffffu) == 0x1bu;
     }
 
     /// <summary>원본 004d95ce의 F9/Shift+F9를 Player List/정지 명령으로 예약하며 뗌과 Ctrl은 거부한다.</summary>

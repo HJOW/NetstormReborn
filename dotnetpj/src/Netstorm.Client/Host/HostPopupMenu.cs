@@ -358,6 +358,10 @@ public sealed class HostPopupMenu
         _changed();
     }
 
+    /// <summary>옵션·도움말 팝업 열이 지금 화면에 열려 있는지 조회한다.</summary>
+    /// <remarks>2026-12-22 2.370에서 메인 메뉴 ESC 처리를 위해 추가했다.</remarks>
+    public bool IsColumnOpen => _menus.HasOpenPopup();
+
     /// <summary>현재 메인 메뉴 팝업과 HTML 창을 함께 닫는다. ESC와 메뉴 닫기 공통 처리다.</summary>
     /// <remarks>사용법은 메인 메뉴 ESC를 실제 메뉴 열기 수명에 전달할 때 호출한다. cpppj 원문 UberGump.cpp Menu close와 ClearPage에 해당한다. 2026-12-22 DN-ESC-1에서 추가했다.</remarks>
     public void Close()

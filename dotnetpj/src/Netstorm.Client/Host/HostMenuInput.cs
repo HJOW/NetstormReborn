@@ -212,11 +212,13 @@ public sealed class HostMenuInput
     /// <summary>메뉴·안내 명령이 함께 쓰는 실제 문자열 고리다. 자동 검증의 미션 제어 명령 예약이 읽는다.</summary>
     public ScriptStringRing ScriptStrings => _strings;
 
-    /// <summary>현재 메인 메뉴 팝업과 HTML 창을 함께 닫는다.</summary>
-    /// <remarks>사용법은 메인 메뉴 ESC 처리에서 호출한다. 2026-12-22 DN-ESC-1에서 추가했다.</remarks>
+    /// <summary>현재 메인 메뉴의 HTML 창을 닫는다. 옵션·도움말 팝업이 열려 있으면 cpppj처럼 아무것도 닫지 않는다.</summary>
+    /// <remarks>사용법은 메인 메뉴 ESC 처리에서 호출한다. 2026-12-22 DN-ESC-1에서 추가했고,
+    /// 같은 날 2.370에서 cpppj 배포판 실제 입력 비교에 맞춰 팝업 닫기를 뺐다.</remarks>
     public void CloseMainMenuWindows()
     {
-        _popup?.Close();
+        // 팝업 메뉴 열도 같은 창 장치의 소유라서 일괄 닫기 전에 걸러야 한다.
+        if (_popup?.IsColumnOpen == true) return;
         _windows.RequestCloseAll();
         _changed();
     }
