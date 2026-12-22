@@ -155,6 +155,7 @@ export const WEB_ONLY = Object.freeze({
     'www/platform/game-agent-host.js': 'WebMCP에서 현재 게임의 값 조회·실제 DOM 입력·PNG와 녹화 장치를 연결하는 웹 전용 경계(WB04-E1372)',
     'www/platform/game-recorder.js': '브라우저 Canvas와 게임 소리 출력 버스를 WebM으로 녹화하는 웹 전용 경계(WB04-E1372)',
     'www/platform/webmcp-tools.js': 'Document WebMCP의 도구 등록과 Abort 수명을 관리하는 웹 전용 경계(WB04-E1372)',
+    'www/ui/rotate-button.js': '우클릭이 어려운 터치 화면에서 집은 다리·유닛을 돌리는 사용자 추가 요구의 DOM 버튼(E2933, webpj·elecpj 전용)',
     'www/bootstrap.js': 'webpack 번들의 진입 모듈로 Netstorm 을 만들어 시작하고 window.netstorm 을 노출하는 웹 전용 경계(WB04-E1293)',
     'www/platform/error-reporting.js': '브라우저 콘솔에 게임 예외와 실행 문맥을 남기는 웹 전용 경계(WB04-E862)',
     'www/platform/game-platform.js': '웹 기본 기능과 주입된 호스트 기능/글꼴 제공자를 분리하는 플랫폼 경계(E1508, 원본 이식량에 가산하지 않음)',
