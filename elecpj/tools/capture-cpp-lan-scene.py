@@ -36,9 +36,9 @@ from cpp_lan_opponent import Peer, battle_ready  # noqa: E402
 class ScenePeer(Peer):
     """원본 봇의 MCP 장치를 빌리되 세 고유 참가자와 격리된 새 사용자 루트를 선택한다."""
 
-    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False, game_aux_owners=False, session_event=False, gameplay_globals=False, gameplay_owners=False, surface_types=False, surface_spatial=False, local_state=False, connection_registry=False, surface_lists=False, chunk_map=False, production_deck=False, extra_settings=(), reuse_user_from=None):
+    def __init__(self, exe, game, output, index, lobby_port, game_port, client_globals=False, game_aux=False, game_aux_arrays=False, game_aux_wire=False, game_aux_owners=False, session_event=False, gameplay_globals=False, gameplay_owners=False, surface_types=False, surface_spatial=False, local_state=False, connection_registry=False, surface_lists=False, chunk_map=False, production_deck=False, extra_settings=(), reuse_user_from=None, role=None, reuse_from_role=None, keep_recovery=False):
         """성공 상태를 주입하지 않고 실제 프로그램 인수·설정만 준비해 실행한다."""
-        self.role = ("host", "peer", "remote")[index]  # 이 실행만 소유한 관측/PID의 역할이다.
+        self.role = role or ("host", "peer", "remote")[index]  # 이 실행만 소유한 관측/PID의 역할이다(재접속 두 번째 프로세스는 `remote2` 같은 별도 역할 이름을 쓴다, E2928).
         self.surface_lists = surface_lists  # 같은 요청의 표면 목록 원문을 선택한다.
         self.chunk_map = chunk_map  # 같은 요청의 실제 청크 물리 선택이다.
         self.production_deck = production_deck  # 같은 요청 끝의 생산 Deck 블록 관측 선택이다(E2900).
@@ -68,7 +68,7 @@ class ScenePeer(Peer):
                     f"registeredSubId={0x610001 + index};lastMultiplayerFort={self.name}" + "".join(";" + item for item in self.extra_settings))  # 세 고유 ID/새 Fort와 추가 설정을 선택한다.
         command = [str(exe), "--run", str(game), "--mcp", "--window", "--no-audio", "--set", settings]  # 실제 OS 시계·정상 전투 입력만 쓴다.
         if reuse_user_from is not None:  # 이전 수집의 종료 때 UserData(저장된 Fort/설정)를 새 폴더로 복사한다. 원본 폴더는 읽기만 한다.
-            previous = Path(reuse_user_from) / self.role / "UserData"
+            previous = Path(reuse_user_from) / (reuse_from_role or self.role) / "UserData"
             if not previous.is_dir():
                 raise RuntimeError("이전 수집의 UserData가 없습니다: " + str(previous))
             shutil.copytree(previous, self.user)
@@ -77,7 +77,7 @@ class ScenePeer(Peer):
                 shutil.copyfile(start_fort, self.output / "startup.fort")
             if (self.user / "Saves" / "options.cfg").is_file():  # 첫 실행이 저장한 옵션(`intro` 표지 등)이 두 번째 실행의 시작 흐름을 정하므로 재생 입력으로 보존한다.
                 shutil.copyfile(self.user / "Saves" / "options.cfg", self.output / "startup.options.cfg")
-            for recovery in ("!state.dat", "!state.dat.lan"):  # 직전 전투의 복구 저장은 "Reconnecting to Game Server"/복구 오류 화면을 시작하므로 저장된 Fort와 설정만 이어받는다.
+            for recovery in (() if keep_recovery else ("!state.dat", "!state.dat.lan")):  # 직전 전투의 복구 저장은 "Reconnecting to Game Server"/복구 오류 화면을 시작하므로 저장된 Fort와 설정만 이어받는다.
                 (self.user / "Saves" / recovery).unlink(missing_ok=True)
         elif self.user.exists():
             raise RuntimeError("실제 수집의 사용자 디렉터리는 부팅 전에 없어야 합니다")
@@ -302,6 +302,7 @@ def main():
     parser.add_argument("--game-aux-owners", action="store_true", help="같은 요청에서 실제 별도 표면·finder·진단도 관측")
     parser.add_argument("--session-event", action="store_true", help="같은 Session 덤프 요청의 별도 내용물 UI 사건도 관측")
     parser.add_argument("--workshop-production", action="store_true", help="원격 참가자의 작업장 건설·동일 TYPE 두 번 생산 입력을 추가(EL-9-77, --remote-income과 함께 쓰면 그 뒤에 실행)")
+    parser.add_argument("--reconnect-remote", action="store_true", help="원격 참가자를 정기 복구 저장 뒤 정상 종료하고 같은 저장으로 다시 띄워 시작 복구 질문에 Yes로 재접속(역할 remote2, E2928)")
     parser.add_argument("--remote-income", action="store_true", help="원격 참가자의 실제 신전·골렘·다리와 자원 반납 입력을 추가")
     args = parser.parse_args()
     if not 0 <= args.steady_seconds <= 30:
@@ -341,10 +342,12 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     ports, peers = choose_ports(4), []  # 새 소켓 번호와 이 호출이 소유한 프로세스 목록이다.
     result = dict(passed=False, exeSha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(), ports=ports, clients=[])
+    def make_peer(index, **extra):  # 같은 관측 선택으로 참가자 한 명을 만든다(재접속 두 번째 프로세스도 같은 선택을 쓴다, E2928).
+        return ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire, args.game_aux_owners, args.session_event, args.gameplay_globals, args.gameplay_owners, args.surface_types, args.surface_spatial, args.local_state, args.connection_registry, args.surface_lists, args.chunk_map, args.production_deck, args.extra_setting, reuse_user_from=extra.pop("reuse_user_from", args.reuse_user_from), **extra)
     try:
         # 각 Client의 일반 메뉴와 원래 로비 경로를 순서대로 준비한다.
         for index in range(3):
-            peer = ScenePeer(args.exe, args.game, args.output, index, ports[0], ports[index + 1], args.client_globals, args.game_aux, args.game_aux_arrays, args.game_aux_wire, args.game_aux_owners, args.session_event, args.gameplay_globals, args.gameplay_owners, args.surface_types, args.surface_spatial, args.local_state, args.connection_registry, args.surface_lists, args.chunk_map, args.production_deck, args.extra_setting, args.reuse_user_from)
+            peer = make_peer(index)
             peers.append(peer)
             peer.prepare()
         # 실제로 수신한 세 이름이 각 로비 명단에 모두 있어야 Start를 누른다.
@@ -373,6 +376,31 @@ def main():
         for peer, row in zip(peers, result["clients"]):
             peer.call("netstorm_wait_frames", frames=30)
             row["settled"] = peer.capture("settled")
+        if args.reconnect_remote:
+            from cpp_lan_opponent import reconnect_checkpoint_ready  # 정기 976바이트 복구 저장 확인은 기존 도구를 그대로 쓴다.
+            from cpp_mod_mismatch_lobby import body
+            remote = peers[2]
+            remote.wait(lambda report: battle_ready(report) and reconnect_checkpoint_ready(remote), "원격의 정기 복구 가능 저장", seconds=45)
+            remote.close()  # 정상 종료하고 원본 설정 불변을 확인한다.
+            if remote.exit_code != 0:
+                raise RuntimeError("원격이 정상 종료하지 않았습니다")
+            for peer in peers[:2]:
+                peer.call("netstorm_wait_frames", frames=120)  # 남은 두 참가자가 끊김을 실제 프레임으로 겪게 한다.
+            second = make_peer(2, role="remote2", reuse_user_from=args.output, reuse_from_role="remote", keep_recovery=True)
+            peers.append(second)
+            second.request("initialize", dict(protocolVersion="2025-06-18", capabilities={}, clientInfo=dict(name="cpp-lan-scene", version="1")))
+            second.wait(lambda report: "Attempt to reconnect?" in body(report), "실제 저장의 시작 복구 질문", seconds=30)
+            result["reconnectPrompt"] = second.observe("resume-prompt")
+            second.action("click", "Yes", 10)
+            second.wait(battle_ready, "원격의 실제 정상 복구(전투14)", seconds=60)
+            rows = {row["role"]: row for row in result["clients"]}
+            for peer in (peers[0], peers[1], second):
+                peer.call("netstorm_wait_frames", frames=30)
+            for peer in (peers[0], peers[1], second):
+                row = rows.get(peer.role) or dict(role=peer.role)
+                row["reconnected"] = peer.capture("reconnected")
+                if row["role"] not in rows:
+                    result["clients"].append(row)
         result["passed"] = True
     except Exception as error:
         result["failure"] = repr(error)
@@ -384,7 +412,7 @@ def main():
             except Exception as error:
                 result.setdefault("closeErrors", []).append(dict(role=peer.role, error=repr(error)))
         result["exitCodes"] = {peer.role: peer.exit_code for peer in peers}
-        result["passed"] = result["passed"] and len(peers) == 3 and all(peer.exit_code == 0 for peer in peers) and not result.get("closeErrors")
+        result["passed"] = result["passed"] and len(peers) == (4 if args.reconnect_remote else 3) and all(peer.exit_code == 0 for peer in peers) and not result.get("closeErrors")
         (args.output / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
         print(json.dumps(result, ensure_ascii=False))
     return 0 if result["passed"] else 1
