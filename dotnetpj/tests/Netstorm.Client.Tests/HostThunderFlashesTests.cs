@@ -131,6 +131,23 @@ public sealed class HostThunderFlashesTests
         Assert.Same(process, scene.Surface.Processes.Host().FromForm(process.Form()));
     }
 
+    /// <summary>메타맵에서는 Player 행이 아니라 현재 참가자 기록의 기술 부모에 번개를 붙이고, 0이면 붙이지 않는다.</summary>
+    /// <remarks>2026-12-22 2.375에서 cpppj 1512의 메타 번개 부모 조회(DN-CP1512-1)를 옮기며 추가했다.</remarks>
+    [Fact]
+    public void MetaMapUsesCurrentParticipantRecord()
+    {
+        using var scene = new Scene(); var challenge = new ClientChallengeGlobals(); challenge.Prepare();
+        var flashes = new HostThunderFlashes(scene.Surface, scene.Screen, scene.Kernel, scene.Clock, challenge);
+        scene.Surface.Storage.OwnerMode.Challenge = true;
+        // Player 행에는 부모가 있어도 참가자 기록이 0이면 붙이지 않는다.
+        flashes.Request(); Assert.Equal(0, flashes.RegisteredCount);
+        BinaryPrimitives.WriteUInt32LittleEndian(challenge.Participant(1).Span.Slice(0xb8, 4), unchecked((uint)scene.Parent));
+        scene.Technology(1, 0);
+        flashes.Request(); Assert.Equal(1, flashes.RegisteredCount);
+        ThunderProcess process = scene.OnlyFlash(); Assert.Equal(scene.Parent, process.Parent());
+        flashes.Clear(); Assert.Equal(0, flashes.RegisteredCount);
+    }
+
     /// <summary>실제 cached Frame.Wall과 동일 Kernel이 진행하고 Clear는 최신 saved로 복구한 뒤 Form/PID를 반납한다.</summary>
     [Fact]
     public void ActualSurfaceHostAndCachedFrameOwnFlashUntilClearRestoresLatestSavedPalette()

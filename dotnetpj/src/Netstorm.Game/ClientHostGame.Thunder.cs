@@ -19,7 +19,7 @@ public sealed partial class ClientHostGame
                 throw new InvalidOperationException("Game 번개의 실제 장기 장치 교체 불일치");
             return;
         }
-        _nativeThunder = new(_surfaceGlobals, _driver.Screen, _kernel, _clientClock);
+        _nativeThunder = new(_surfaceGlobals, _driver.Screen, _kernel, _clientClock, _challenge);
     }
 
     /// <summary>현재 실제 기술 부모를 조회해 번개를 요청한다. 감독/명령 호출자 설치는 별도다.</summary>

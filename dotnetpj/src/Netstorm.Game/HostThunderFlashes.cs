@@ -21,8 +21,11 @@ public sealed class HostThunderFlashes
     /// <summary>실제 소멸 callback이 아직 반납하지 않은 정상 부착 수다.</summary>
     public int RegisteredCount => _registered.Count;
 
+    /// <summary>메타맵에서 기술 부모를 읽는 현재 참가자 기록이다. 메타맵을 쓰지 않는 소유자는 생략한다.</summary>
+    private readonly ClientChallengeGlobals? _challenge;
+
     /// <summary>동일 장기 장치만 확인한다. 기술/시각/팔레트·Host 생성·부착은 실행하지 않는다.</summary>
-    public HostThunderFlashes(ClientSurfaceGlobals surface, Screen screen, Kernel kernel, ClientClockGlobals clock)
+    public HostThunderFlashes(ClientSurfaceGlobals surface, Screen screen, Kernel kernel, ClientClockGlobals clock, ClientChallengeGlobals? challenge = null)
     {
         ArgumentNullException.ThrowIfNull(surface); ArgumentNullException.ThrowIfNull(screen);
         ArgumentNullException.ThrowIfNull(kernel); ArgumentNullException.ThrowIfNull(clock);
@@ -33,7 +36,7 @@ public sealed class HostThunderFlashes
             || surface.Storage.Pool.Edition != OriginalEdition.Patch1078
             || !surface.Processes.HasDevices() || !surface.Processes.UsesKernel(kernel))
             throw new ArgumentException("번개의 실제 같은 Surface/Kernel/Frame 소유자 필요", nameof(surface));
-        Surface = surface; Screen = screen; Kernel = kernel; Clock = clock;
+        Surface = surface; Screen = screen; Kernel = kernel; Clock = clock; _challenge = challenge;
     }
 
     /// <summary>현재 미션의 실제 기술 부모가 있을 때만 TYPE55/flags10으로 부착한다. 미준비 Player는 기록도 읽지 않는다.</summary>
@@ -41,13 +44,21 @@ public sealed class HostThunderFlashes
     {
         if (Surface.Gameplay.Player.PlayerKnown == 0) return;
         RawSurfaceStorage storage = Surface.Storage;
+        uint parent;
         if (storage.OwnerMode.Challenge)
-            throw new InvalidOperationException("번개의 메타맵00479650 실제 기술 기록 조회 미복원");
-        Memory<byte> players = Surface.Gameplay.CoreData.Players;
-        long offset = (long)Surface.Gameplay.Player.BattleOwner * 180 + 0x9c;
-        if (offset > players.Length || players.Length - offset < 4)
-            throw new ArgumentOutOfRangeException(nameof(players), "번개의 현재 Player 기술 DWORD 물리 범위");
-        uint parent = BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(checked((int)offset), 4));
+        {
+            // 원본 00479650은 메타맵에서 현재 참가자 기록의 +0xb8을 읽는다. 메타 카메라와 같은 필드다(2026-12-22 2.375, cpppj 1512).
+            ClientChallengeGlobals challenge = _challenge ?? throw new InvalidOperationException("번개의 메타맵 참가자 기록 미연결");
+            parent = BinaryPrimitives.ReadUInt32LittleEndian(challenge.Participant(Surface.Gameplay.Player.BattleOwner).Span.Slice(0xb8, 4));
+        }
+        else
+        {
+            Memory<byte> players = Surface.Gameplay.CoreData.Players;
+            long offset = (long)Surface.Gameplay.Player.BattleOwner * 180 + 0x9c;
+            if (offset > players.Length || players.Length - offset < 4)
+                throw new ArgumentOutOfRangeException(nameof(players), "번개의 현재 Player 기술 DWORD 물리 범위");
+            parent = BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(checked((int)offset), 4));
+        }
         if (parent == 0) return;
         if (parent > ushort.MaxValue || parent >= storage.Pool.Capacity)
             throw new ArgumentOutOfRangeException(nameof(parent), "번개 기술 부모의 전체 DWORD SID 범위");
