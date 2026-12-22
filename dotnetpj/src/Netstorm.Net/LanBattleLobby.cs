@@ -318,6 +318,8 @@ public sealed class LanBattleLobby : IDisposable
                 }
             });
             tcp.BindPacketReceiver(dispatch);
+            // cpppj 참가자는 로비 접속 뒤 빈 MOD 목록도 먼저 선언하고 응답을 기다린다.
+            tcp.IncomingAdmission = () => new LanModAdmissionHost(() => _zoneId, Environment.TickCount64);
         }
         catch
         {

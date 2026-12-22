@@ -98,6 +98,9 @@ public sealed class LocalTcpTransport : IDisposable
 
         /// <summary>물리 제거가 끝났는지다.</summary>
         public bool Retired;
+
+        /// <summary>수락 연결의 MOD 입장 합의다. 끝났거나 쓰지 않으면 null이다.</summary>
+        public LanModAdmissionHost? Admission;
     }
 
     /// <summary>동기 콜백이 끝날 때까지 같은 TCP 장치를 보유한다.</summary>
@@ -947,6 +950,7 @@ public sealed class LocalTcpTransport : IDisposable
                 Socket = accepted,
                 Address = AddressBytes(remote.Address, remote.Port),
                 Connected = true,
+                Admission = IncomingAdmission?.Invoke(),
             };
             try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
             catch { accepted.Dispose(); throw; }
@@ -1112,12 +1116,75 @@ public sealed class LocalTcpTransport : IDisposable
             node.Connecting = false;
             node.Connected = true;
         }
+        if (node.Admission is not null && !CompleteAdmission(node))
+            return false;
         if (!node.Notified)
         {
             node.Notified = true;
             Notify(node, NotifyConnectType);
         }
         return !node.Retired && !node.Closed;
+    }
+
+    /// <summary>
+    /// 수락한 연결마다 원문 프레임 앞에서 MOD 입장 합의를 받을 장치를 만든다. 없으면 기존처럼 바로 원문 처리다.
+    /// </summary>
+    /// <remarks>사용법은 LAN 대기실이 Listen 전에 지정한다. 게임 전송에는 지정하지 않는다. 2026-12-23 DN 2.399.</remarks>
+    public Func<LanModAdmissionHost>? IncomingAdmission { get; set; }
+
+    /// <summary>합의의 부분 송수신을 진행한다. 거부·오류는 연결 종료 통지 없이 닫는다.</summary>
+    /// <param name="node">합의 중인 수락 노드다.</param>
+    /// <returns>합의가 끝나 원문 처리를 이어 가면 참이다.</returns>
+    private bool CompleteAdmission(Node node)
+    {
+        LanModAdmissionHost admission = node.Admission!;
+        // 한 Poll의 제어 입출력 횟수를 제한해 느린 상대가 다른 연결을 막지 않게 한다.
+        for (int step = 0; step <= 8; step++)
+        {
+            admission.Tick(Environment.TickCount64);
+            if (admission.Failed)
+            {
+                System.Diagnostics.Trace.WriteLine("MOD 입장 거부: " + admission.Failure);
+                node.Closed = true;
+                CloseReady(node);
+                return false;
+            }
+
+            if (admission.Ready)
+            {
+                node.Input.AddRange(admission.TakeNativePrefix());
+                node.Admission = null;
+                return true;
+            }
+
+            if (step == 8) return false;
+            try
+            {
+                if (admission.Outgoing.Length != 0)
+                {
+                    int sent = node.Socket!.Send(admission.Outgoing, SocketFlags.None, out SocketError sendError);
+                    if (sendError == SocketError.WouldBlock) return false;
+                    if (sendError != SocketError.Success || sent <= 0) break;
+                    admission.Sent(sent);
+                }
+                else
+                {
+                    Span<byte> buffer = stackalloc byte[512];
+                    int wanted = Math.Min(admission.Wanted, buffer.Length);
+                    if (wanted <= 0) return false;
+                    int count = node.Socket!.Receive(buffer[..wanted], SocketFlags.None, out SocketError receiveError);
+                    if (receiveError == SocketError.WouldBlock) return false;
+                    if (receiveError != SocketError.Success || count <= 0) break;
+                    admission.Received(buffer[..count]);
+                }
+            }
+            catch (ObjectDisposedException) { break; }
+        }
+
+        // 합의 전에 상대가 끊겼다.
+        node.Closed = true;
+        CloseReady(node);
+        return false;
     }
 
     /// <summary>실제 정상 22칸의 현재 순서대로 먼저 직접 수신한 pending과 버퍼 flush가 아닌지 확인한다.</summary>

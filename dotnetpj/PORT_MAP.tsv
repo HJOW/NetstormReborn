@@ -3335,3 +3335,6 @@ cpppj/src/client/LanBattleLobby.cpp	Netstorm.Net/LanBattleLobby.cs	9580902335535
 cpppj/src/client/LanBattleRoutes.h	Netstorm.Net/LanBattleRoutes.cs	97c6d36c6737e90a3cc556b5729bcb704a8f8157	port
 cpppj/src/client/LanBattleRoutes.cpp	Netstorm.Net/LanBattleRoutes.cs	97c6d36c6737e90a3cc556b5729bcb704a8f8157	port
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.LanLobby.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
+# ModLanAdmission.cpp/.h: 수락 쪽의 빈 MOD 구성만 이식(DN 2.399). 참가자 쪽과 MOD 있는 구성은 DN MOD 지원 때 이식한다.
+cpppj/src/client/ModLanAdmission.h	Netstorm.Net/LanModAdmission.cs	681b107196dee09102343810422149e20566495e	port
+cpppj/src/client/ModLanAdmission.cpp	Netstorm.Net/LanModAdmission.cs	681b107196dee09102343810422149e20566495e	port
