@@ -42,47 +42,57 @@ public sealed partial class ClientHostGame
     private bool NativeAntiAliasing => GpuScalingReady && _startup is not null
         && Netstorm.Assets.ConfigNumbers.ParseLong(_startup.Configuration.Configuration.Get("antiAliasing") ?? "") != 0;
 
-    /// <summary>Windows에서 Vulkan을 먼저 준비하고 실패하면 DirectX 12, 그다음 기존 OpenGL FSR로 내려간다.</summary>
+    /// <summary>설정에서 요청한 그래픽 API와 지원 여부의 저장값이다. 메뉴를 열 때마다 장치를 다시 조사하지 않는다.</summary>
+    private IReadOnlyList<(GraphicsApi Api, bool Supported)>? _graphicsApis;
+
+    /// <summary>요청한 API를 쓰지 못했을 때 메인 메뉴에 한 번 띄울 안내 본문이다. 없으면 null이다.</summary>
+    private string? _graphicsNotice;
+
+    /// <summary>설정 options.cfg의 그래픽 API다. 누락·무효 값은 Vulkan이다.</summary>
+    private GraphicsApi RequestedGraphicsApi => GraphicsApiOption.Parse(_startup?.Configuration.Configuration.Get(GraphicsApiOption.ConfigKey));
+
+    /// <summary>옵션 메뉴가 보여 줄 API 목록과 지원 여부다. Windows가 아니면 비어 있다.</summary>
+    /// <remarks>2026-12-22 DN-GFX-7에서 추가했다.</remarks>
+    private IReadOnlyList<(GraphicsApi Api, bool Supported)> AvailableGraphicsApis()
+    {
+        if (!OperatingSystem.IsWindows()) return [];
+        // 실제로 쓰고 있는 API는 다시 조사하지 않고, 나머지는 장치 생성 없이 지원만 확인한다.
+        return _graphicsApis ??= GraphicsApiOption.Choices.Select(api => (api, api switch
+        {
+            GraphicsApi.Vulkan => _vulkan is not null || VulkanScreenPresenter.IsSupported(),
+            GraphicsApi.DirectX12 => _dx12 is not null || Dx12ScreenPresenter.IsSupported(),
+            _ => false,
+        })).ToArray();
+    }
+
+    /// <summary>요청한 API 순서대로 출력 장치를 만들고, 모두 실패하면 기존 OpenGL 경로를 쓴다.</summary>
+    /// <remarks>2026-12-19 2.321의 FSR 장치 준비를 2026-12-22 DN-GFX-5~7에서 Vulkan·DirectX 12 선택으로 넓혔다.</remarks>
     private void PrepareNativeFsr()
     {
         if (GpuScalingReady) return;
         // cpppj처럼 NETSTORM_NO_GPU=1이면 후처리를 쓰지 않는 환경으로 본다(미지원 환경 확인에도 쓴다).
         string reason = "NETSTORM_NO_GPU=1";
         bool noGpu = Environment.GetEnvironmentVariable("NETSTORM_NO_GPU") == "1";
+        GraphicsApi requested = RequestedGraphicsApi;
         if (!noGpu && OperatingSystem.IsWindows())
         {
-            // DN-GFX-5: Windows 기본 출력은 Vulkan이다. 로더·GPU·표면 확장이 없으면 아래 DX12로 내려간다.
-            try { _vulkan = VulkanScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
-            catch (Exception error) when (error is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
-            { reason = error.Message; _vulkan = null; }
-            if (_vulkan is not null)
+            // 요청한 API부터 순서대로 시도한다. DirectX 12를 고른 경우에는 Vulkan으로 바꾸지 않는다.
+            foreach (GraphicsApi api in GraphicsApiOption.Order(requested))
             {
-                ErrorLog.Note("Vulkan 출력 장치 사용");
-                // 숨김 진단 환경 변수를 켠 시험에서만 실제 선택된 출력 장치를 표준 오류에 남긴다.
-                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("출력 장치: Vulkan");
-            }
-            else
-            {
-                ErrorLog.Note("Vulkan 출력 장치 사용 불가: " + reason);
-                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("Vulkan 사용 불가: " + reason);
-                // Vulkan이 없으면 기존 DirectX 12 경로를 복구 후보로 쓴다.
-                try { _dx12 = Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
-                catch (Exception error) when (error is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
-                { reason = error.Message; _dx12 = null; }
-                if (_dx12 is not null)
-                {
-                    ErrorLog.Note("DirectX 12 출력 장치 사용");
-                    if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("출력 장치: DirectX 12");
-                }
-                else
-                {
-                    ErrorLog.Note("DirectX 12 출력 장치 사용 불가: " + reason);
-                    if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("DirectX 12 사용 불가: " + reason);
-                }
+                reason = CreateGraphicsPresenter(api);
+                if (reason.Length == 0) break;
+                ErrorLog.Note(GraphicsApiOption.Name(api) + " 출력 장치 사용 불가: " + reason);
+                GraphicsDiagnostic(GraphicsApiOption.Name(api) + " 사용 불가: " + reason);
             }
         }
         if (_vulkan is null && _dx12 is null && !noGpu) _fsr = OpenGlFsrPresenter.TryCreate(out reason);
         _fsrPrepared = true;
+        GraphicsApi? actual = _vulkan is not null ? GraphicsApi.Vulkan : _dx12 is not null ? GraphicsApi.DirectX12 : null;
+        ErrorLog.Note("그래픽 API 요청 " + GraphicsApiOption.Name(requested) + ", 사용 " + (actual is { } used ? GraphicsApiOption.Name(used) : "OpenGL"));
+        // 요청과 실제가 다르면 메인 메뉴에서 알린다. NETSTORM_NO_GPU 진단 실행은 알리지 않는다.
+        if (!noGpu && OperatingSystem.IsWindows() && actual != requested)
+            _graphicsNotice = GraphicsApiOption.FallbackBody(
+                ClientSurfaceGlobals.RootLanguageNumber(_startup?.Configuration.Configuration.Get("currentLanguage")), requested, actual);
         // Vulkan·DX12가 최종 화면을 직접 올리므로 MonoGame GL 화면 텍스처의 프레임마다 갱신을 끊는다.
         if (_vulkan is not null || _dx12 is not null) _driver.Screen.Output = null;
         if (GpuScalingReady) return;
@@ -91,6 +101,66 @@ public sealed partial class ClientHostGame
         if (_displaySize.X == _driver.Screen.Width && _displaySize.Y == _driver.Screen.Height) return;
         SaveDisplaySize(_driver.Screen.Width, _driver.Screen.Height);
         ApplyDisplaySize(_driver.Screen.Width, _driver.Screen.Height);
+    }
+
+    /// <summary>지정한 API의 출력 장치를 만든다.</summary>
+    /// <param name="api">만들 API다.</param>
+    /// <returns>성공하면 빈 문자열, 실패하면 원인이다.</returns>
+    /// <remarks>시험용 환경 변수 NETSTORM_GFX_FAIL에 적은 설정 값(vulkan,directx12)은 초기화 실패로 처리해 복구 경로를 확인한다. 2026-12-22 DN-GFX-7</remarks>
+    private string CreateGraphicsPresenter(GraphicsApi api)
+    {
+        if (!OperatingSystem.IsWindows()) return "Windows 전용";
+        string? forced = Environment.GetEnvironmentVariable("NETSTORM_GFX_FAIL");
+        if (forced is not null && forced.Split(',').Contains(GraphicsApiOption.ToConfig(api), StringComparer.OrdinalIgnoreCase))
+            return "NETSTORM_GFX_FAIL 시험 실패";
+        string reason;
+        try
+        {
+            if (api == GraphicsApi.Vulkan) _vulkan = VulkanScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason);
+            else _dx12 = Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason);
+        }
+        catch (Exception error) when (error is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
+        { return error.Message; }
+        if (api == GraphicsApi.Vulkan ? _vulkan is null : _dx12 is null) return reason.Length == 0 ? "장치를 만들지 못했다" : reason;
+        ErrorLog.Note(GraphicsApiOption.Name(api) + " 출력 장치 사용");
+        GraphicsDiagnostic("출력 장치: " + GraphicsApiOption.Name(api));
+        return "";
+    }
+
+    /// <summary>숨김 진단 환경 변수 NETSTORM_GFX_DIAG=1에서만 선택 결과를 표준 오류에 남긴다.</summary>
+    /// <param name="message">남길 문장이다.</param>
+    private static void GraphicsDiagnostic(string message)
+    {
+        if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine(message);
+    }
+
+    /// <summary>메인 메뉴가 처음 표시될 때 그래픽 API 대체 안내를 한 번 연다.</summary>
+    private void ShowGraphicsNotice()
+    {
+        if (_graphicsNotice is not { } body || _menuInput is null) return;
+        _graphicsNotice = null;
+        _menuInput.ShowNotice(body);
+    }
+
+    /// <summary><c>Patch1101.SetGraphicsApi(vulkan|directx12)</c> Tell을 처리한다. 다른 대상이면 거짓이다.</summary>
+    /// <param name="target">Tell 대상 문자열이다.</param>
+    /// <returns>그래픽 API 명령을 처리했으면 참이다.</returns>
+    /// <remarks>
+    /// 설정을 저장하고, 지금 쓰는 API와 다르면 메인 메뉴에서 다시 실행해 적용한다. 미션 중에는 저장만 하고 다음 실행에 적용한다.
+    /// 지원하지 않는 API는 저장하지 않는다. 2026-12-22 DN-GFX-7에서 추가했다.
+    /// </remarks>
+    private bool DispatchGraphicsApiTell(string target)
+    {
+        if (GraphicsApiOption.ParseTarget(target) is not { } api) return false;
+        if (_startup is null || !AvailableGraphicsApis().Any(entry => entry.Api == api && entry.Supported)) return true;
+        _htmlWindows?.RequestCloseAll(); _menuDirty = true;
+        GraphicsApi? active = _vulkan is not null ? GraphicsApi.Vulkan : _dx12 is not null ? GraphicsApi.DirectX12 : null;
+        bool unchanged = api == RequestedGraphicsApi;
+        _startup.Configuration.Set(GraphicsApiOption.ConfigKey, GraphicsApiOption.ToConfig(api));
+        _startup.SaveOptions();
+        if (unchanged && active == api) return true;
+        if (_missionSession is null && active != api) RestartForResolution();
+        return true;
     }
 
     /// <summary>Vulkan 표시를 수행하고 장치 손실이면 새 장치로 한 번 다시 시도한다. 재생성도 실패하면 DirectX 12 또는 OpenGL 경로로 내려간다.</summary>

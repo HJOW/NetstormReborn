@@ -88,5 +88,7 @@ public sealed class ScreenResolutionPolicyTests
         Assert.Equal(["--window", "--set", "autoDemo=0", "--handle", "A"], HostRestartArguments.Filter(
             ["--window", "--width", "800", "--height", "600", "--set", "SCREENW=800;autoDemo=0;screenh=600", "--ui-script", "a.tsv", "--handle", "A"]));
         Assert.Empty(HostRestartArguments.Filter(["--set", "SCREENW=640;SCREENH=480"]));
+        // 저장한 그래픽 모드를 덮는 --set 항목도 넘기지 않는다. 2026-12-22 DN-GFX-7
+        Assert.Equal(["--set", "autoDemo=0"], HostRestartArguments.Filter(["--set", "graphicsApi=vulkan;autoDemo=0"]));
     }
 }

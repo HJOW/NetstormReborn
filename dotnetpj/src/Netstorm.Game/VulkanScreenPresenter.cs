@@ -153,6 +153,26 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
     /// <summary>해제 여부다.</summary>
     private bool _disposed;
 
+    /// <summary>창을 만들지 않고 이 PC에 Vulkan 로더와 GPU가 있는지 확인한다.</summary>
+    /// <returns>인스턴스를 만들고 물리 장치를 하나라도 찾으면 참이다.</returns>
+    /// <remarks>2026-12-22 DN-GFX-7에서 옵션 메뉴의 지원 판정용으로 추가했다.</remarks>
+    public static bool IsSupported()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        VulkanScreenPresenter? probe = null;
+        try
+        {
+            // 인스턴스와 장치 열거만 하고 표면·스왑체인은 만들지 않는다.
+            if (Vulkan.vkInitialize(VulkanLibrary) != VkResult.Success) return false;
+            probe = new VulkanScreenPresenter(0);
+            probe.CreateInstance();
+            uint count = 0;
+            return probe._instanceApi.vkEnumeratePhysicalDevices(&count, null) == VkResult.Success && count > 0;
+        }
+        catch (Exception) { return false; }
+        finally { probe?.Dispose(); }
+    }
+
     /// <summary>같은 창에 Vulkan 장치·표면·스왑체인·셰이더를 준비한다. 실패하면 만든 자원을 모두 반납한다.</summary>
     /// <param name="windowHandle">SDL 창의 실제 Windows HWND다.</param>
     /// <param name="reason">성공하면 빈 문자열, 실패하면 원인이다.</param>
@@ -197,7 +217,8 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         CreateDevice();
         CreateCommandResources();
         CreateShaderResources();
-        CreateSwapChain((int)_swapExtent.width, (int)_swapExtent.height);
+        // 렌더패스는 표면 형식에 맞아야 하므로 스왑체인(첫 Present에서 생성)보다 먼저 형식을 정한다.
+        _swapchainFormat = ChooseSurfaceFormat();
         CreateDescriptors();
         CreatePipelines();
     }
@@ -450,13 +471,13 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         _finalSet = sets[3];
     }
 
-    /// <summary>스왑체인·두 렌더패스·네 그래픽 파이프라인을 만든다.</summary>
+    /// <summary>두 렌더패스와 네 그래픽 파이프라인을 만든다. 표면 형식은 이미 정해져 있어야 한다.</summary>
     private void CreatePipelines()
     {
-        _swapRenderPass = CreateRenderPass(_swapchainFormat, VkImageLayout.PresentSrcKHR);
-        _internalRenderPass = CreateRenderPass(ColorFormat, SampledLayout);
+        _swapRenderPass = CreateRenderPass(_swapchainFormat);
+        _internalRenderPass = CreateRenderPass(ColorFormat);
         byte[] vertexSource = ShaderSource("vertex.glsl", OutputVertexSource, ShaderKind.GLSL_VertexShader);
-        byte[] outputSource = ShaderSource("output.glsl", Environment.GetEnvironmentVariable("NETSTORM_VK_SOLID") == "1" ? SolidDebugFragmentSource : OutputFragmentSource, ShaderKind.GLSL_FragmentShader);
+        byte[] outputSource = ShaderSource("output.glsl", OutputFragmentSource, ShaderKind.GLSL_FragmentShader);
         byte[] aaSource = ShaderSource("antialias.glsl", AntiAliasSource, ShaderKind.GLSL_FragmentShader);
         byte[] easuSource = ShaderSource("easu.glsl", BuildEasuSource(), ShaderKind.GLSL_FragmentShader);
         byte[] rcasSource = ShaderSource("rcas.glsl", BuildRcasSource(), ShaderKind.GLSL_FragmentShader);
@@ -471,8 +492,11 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         finally { _deviceApi.vkDestroyShaderModule(vertexModule); }
     }
 
-    /// <summary>외부 출력 없는 단일 색 첨부 렌더패스를 만든다.</summary>
-    private VkRenderPass CreateRenderPass(VkFormat format, VkImageLayout finalLayout)
+    /// <summary>
+    /// 외부 출력 없는 단일 색 첨부 렌더패스를 만든다. 시작·끝 레이아웃은 모두 색 첨부이며
+    /// 앞뒤 전이는 호출자가 명시 배리어로 처리해 추적 값과 실제 레이아웃을 일치시킨다.
+    /// </summary>
+    private VkRenderPass CreateRenderPass(VkFormat format)
     {
         var attachment = new VkAttachmentDescription
         {
@@ -483,7 +507,7 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
             stencilLoadOp = VkAttachmentLoadOp.DontCare,
             stencilStoreOp = VkAttachmentStoreOp.DontCare,
             initialLayout = VkImageLayout.ColorAttachmentOptimal,
-            finalLayout = finalLayout,
+            finalLayout = VkImageLayout.ColorAttachmentOptimal,
         };
         var reference = new VkAttachmentReference(0, VkImageLayout.ColorAttachmentOptimal);
         var subpass = new VkSubpassDescription
@@ -1011,10 +1035,10 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
                 // AA는 원본과 같은 크기의 smoothed 텍스처로 다운샘플한다.
                 TransitionToColorAttachment(_smoothedTexture, ref _smoothedLayout);
                 BeginRenderPass(_internalRenderPass, _smoothedFramebuffer, sourceWidth, sourceHeight);
-                DrawPass(_aaPipeline, _smoothedSet, sourceWidth, sourceHeight, currentWidth, currentHeight,
+                DrawPass(_aaPipeline, currentSet, sourceWidth, sourceHeight, currentWidth, currentHeight,
                     destWidth, destHeight, output.Left, output.Top);
                 _deviceApi.vkCmdEndRenderPass(_commandBuffer);
-                BarrierAfterRenderPass(_smoothedTexture);
+                TransitionToSampled(_smoothedTexture, ref _smoothedLayout);
                 currentSet = _smoothedSet;
             }
             if (upscale)
@@ -1025,27 +1049,30 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
                 DrawPass(_easuPipeline, currentSet, destWidth, destHeight, currentWidth, currentHeight,
                     destWidth, destHeight, output.Left, output.Top);
                 _deviceApi.vkCmdEndRenderPass(_commandBuffer);
-                BarrierAfterRenderPass(_scaledTexture);
+                TransitionToSampled(_scaledTexture, ref _scaledLayout);
                 // RCAS는 EASU 결과를 같은 크기 final 텍스처에 선명화한다.
                 TransitionToColorAttachment(_finalTexture, ref _finalLayout);
                 BeginRenderPass(_internalRenderPass, _finalFramebuffer, destWidth, destHeight);
                 DrawPass(_rcasPipeline, _scaledSet, destWidth, destHeight, destWidth, destHeight,
                     destWidth, destHeight, 0, 0);
                 _deviceApi.vkCmdEndRenderPass(_commandBuffer);
-                BarrierAfterRenderPass(_finalTexture);
+                TransitionToSampled(_finalTexture, ref _finalLayout);
                 currentSet = _finalSet; currentWidth = destWidth; currentHeight = destHeight;
             }
             // 최종 출력은 백버퍼 전체에 그리되 셰이더에서 output 사각형 밖을 검게 채운다.
             VkImage backBuffer = _swapImages[imageIndex];
-            VkImageLayout beforeLayout = _swapLayouts[imageIndex];
-            VkPipelineStageFlags layoutSrcStage = beforeLayout == VkImageLayout.Undefined ? VkPipelineStageFlags.TopOfPipe : VkPipelineStageFlags.ColorAttachmentOutput;
-            VkAccessFlags layoutSrcAccess = beforeLayout == VkImageLayout.Undefined ? VkAccessFlags.None : VkAccessFlags.None;
+            // 획득 세마포어 대기 단계(색 첨부 출력)와 이어지도록 같은 단계에서 전이를 시작한다.
             Transition(_commandBuffer, backBuffer, ref _swapLayouts[imageIndex], VkImageLayout.ColorAttachmentOptimal,
-                layoutSrcStage, layoutSrcAccess, VkPipelineStageFlags.ColorAttachmentOutput, VkAccessFlags.ColorAttachmentWrite);
+                VkPipelineStageFlags.ColorAttachmentOutput, VkAccessFlags.None,
+                VkPipelineStageFlags.ColorAttachmentOutput, VkAccessFlags.ColorAttachmentWrite);
             BeginRenderPass(_swapRenderPass, _swapFramebuffers[imageIndex], (int)_swapExtent.width, (int)_swapExtent.height);
             DrawPass(_outputPipeline, currentSet, (int)_swapExtent.width, (int)_swapExtent.height, currentWidth, currentHeight,
                 destWidth, destHeight, output.Left, output.Top);
             _deviceApi.vkCmdEndRenderPass(_commandBuffer);
+            // 표시 엔진이 읽는 레이아웃으로 옮긴다. 다음 획득 때는 여기서부터 색 첨부로 되돌린다.
+            Transition(_commandBuffer, backBuffer, ref _swapLayouts[imageIndex], VkImageLayout.PresentSrcKHR,
+                VkPipelineStageFlags.ColorAttachmentOutput, VkAccessFlags.ColorAttachmentWrite,
+                VkPipelineStageFlags.BottomOfPipe, VkAccessFlags.None);
             Check(_deviceApi.vkEndCommandBuffer(_commandBuffer), "Vulkan 명령 버퍼 종료");
         }
         catch
@@ -1129,24 +1156,11 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
             VkAccessFlags.ColorAttachmentWrite | VkAccessFlags.ColorAttachmentRead);
     }
 
-    /// <summary>렌더패스가 기록한 중간 텍스처를 다음 프래그먼트 셰이더가 읽을 수 있게 동기화한다.</summary>
-    private void BarrierAfterRenderPass(VkImage image)
-    {
-        var barrier = new VkImageMemoryBarrier
-        {
-            sType = VkStructureType.ImageMemoryBarrier,
-            srcAccessMask = VkAccessFlags.ColorAttachmentWrite,
-            dstAccessMask = VkAccessFlags.ShaderRead,
-            oldLayout = SampledLayout,
-            newLayout = SampledLayout,
-            srcQueueFamilyIndex = QueueFamilyIgnored,
-            dstQueueFamilyIndex = QueueFamilyIgnored,
-            image = image,
-            subresourceRange = new VkImageSubresourceRange(VkImageAspectFlags.Color, 0, 1, 0, 1),
-        };
-        _deviceApi.vkCmdPipelineBarrier(_commandBuffer, VkPipelineStageFlags.ColorAttachmentOutput, VkPipelineStageFlags.FragmentShader,
-            VkDependencyFlags.None, 0, null, 0, null, 1, &barrier);
-    }
+    /// <summary>렌더패스가 기록한 중간 텍스처를 다음 프래그먼트 셰이더가 읽는 레이아웃으로 옮긴다.</summary>
+    private void TransitionToSampled(VkImage image, ref VkImageLayout layout) =>
+        Transition(_commandBuffer, image, ref layout, SampledLayout,
+            VkPipelineStageFlags.ColorAttachmentOutput, VkAccessFlags.ColorAttachmentWrite,
+            VkPipelineStageFlags.FragmentShader, VkAccessFlags.ShaderRead);
 
     /// <summary>한 패스의 파이프라인·디스크립터·푸시 상수·뷰포트를 설정하고 풀스크린 삼각형을 그린다.</summary>
     private void DrawPass(VkPipeline pipeline, VkDescriptorSet sourceSet, int viewportWidth, int viewportHeight,
@@ -1268,13 +1282,6 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
             at = clamp(at, ivec2(0, 0), ivec2(int(pc.sourceWidth) - 1, int(pc.sourceHeight) - 1));
             result = vec4(texelFetch(image, at, 0).rgb, 1.0);
         }
-        """;
-
-    // 임시 진단: 파이프라인·표시 경로가 화면을 칠하는지 확인하는 단색 셰이더다.
-    private const string SolidDebugFragmentSource = """
-        #version 450
-        layout(location = 0) out vec4 result;
-        void main() { result = vec4(1.0, 0.0, 0.0, 1.0); }
         """;
 
     /// <summary>휘도 대비가 큰 가장자리의 수직 방향으로 이웃과 섞는 13탭 안티앨리어싱 셰이더다.</summary>

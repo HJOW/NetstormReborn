@@ -167,5 +167,6 @@ public sealed partial class ClientHostGame
             throw new InvalidOperationException("실제 State3 공통 확정 뒤 메뉴 표시 계약");
         NativeRenderer.SetScene([]); NativeRenderer.SetBackground(null); NativeRenderer.SetOverlay(null);
         RefreshNativeWindowTitle(); (_mainMenu ?? throw new InvalidOperationException("메뉴 표시의 실제 트리 없음")).RestoreReleasedControls(); _menuDirty = true;
+        ShowGraphicsNotice(); // 요청한 그래픽 API를 쓰지 못했으면 메뉴에서 한 번 알린다. 2026-12-22 DN-GFX-7
     }
 }

@@ -22,6 +22,10 @@ public sealed class HostPopupMenu
     private readonly Action _applyAudio;
     private readonly Action _changed;
     private MainMenuAction[] _actions = [];
+    /// <summary>선택할 수 있는 그래픽 API와 지원 여부를 조회한다. 없거나 비면 「그래픽 모드」 행을 두지 않는다.</summary>
+    /// <remarks>2026-12-22 DN-GFX-7에서 dotnetpj 전용 그래픽 API 선택용으로 추가했다.</remarks>
+    public Func<IReadOnlyList<(GraphicsApi Api, bool Supported)>>? GraphicsApis { get; set; }
+
     /// <summary>팝업 행의 실제 명령 인자로 쓰는 공유 문자열 고리다.</summary>
     private readonly ScriptStringRing _strings;
     /// <summary>음향 장치 준비 판정이다. 거짓이면 소리 행을 사용 안 함으로 그린다.</summary>
@@ -209,6 +213,19 @@ public sealed class HostPopupMenu
                     Utf8($"{width} by {height}"), 0x02000095U, _strings.Store($"SETSIZE({width},{height})"));
         });
         ParentSubmenu(Utf8("Resolution"), resolutions);
+        // dotnetpj 전용 그래픽 API 선택이다. 장치를 바꾸려면 다시 시작해야 하므로 메인 메뉴에만 둔다. 2026-12-22 DN-GFX-7
+        if (CanEditDifficulty() && GraphicsApis?.Invoke() is { Count: > 0 } apis)
+        {
+            uint graphics = TakeChild(() =>
+            {
+                GraphicsApi requested = GraphicsApiOption.Parse(_startup.Configuration.Configuration.Get(GraphicsApiOption.ConfigKey));
+                foreach (var (api, supported) in apis)
+                    ChildChecked(api == requested, Encoding.Latin1.GetBytes(GraphicsApiOption.Name(api)), 0x02000095U,
+                        _strings.Store(GraphicsApiOption.Target(api)), supported);
+            });
+            ParentSubmenu(ExtendedText.EncodeDisplayText(GraphicsApiOption.MenuLabel(
+                ClientSurfaceGlobals.RootLanguageNumber(_startup.Configuration.Configuration.Get("currentLanguage")))), graphics);
+        }
         // 6차·13차의 여섯 언어다. 각 언어 자신의 표기를 쓰고 현재 언어에 체크한다(2.316에서 유럽어 셋 추가).
         // 근거: cpppj RawGameMenus.cpp 128~131행의 Check(…,0x542988,번호)와 GameMenuCommands.cpp의 (0x00542988→0x020000a5) 대응이다.
         // 원문 전역 0x542988을 읽으면 실제 언어 명령 0x020000a5가 나오므로 DN도 자식 행에 그 값을 직접 적는다.

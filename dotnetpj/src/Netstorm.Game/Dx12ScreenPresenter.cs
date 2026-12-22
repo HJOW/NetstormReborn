@@ -103,6 +103,21 @@ public sealed unsafe class Dx12ScreenPresenter : IDisposable
     /// <summary>해제 여부다.</summary>
     private bool _disposed;
 
+    /// <summary>창을 만들지 않고 이 PC에서 DirectX 12 장치를 만들 수 있는지 확인한다.</summary>
+    /// <returns>Windows이고 기능 수준 11.0 장치를 만들 수 있으면 참이다.</returns>
+    /// <remarks>2026-12-22 DN-GFX-7에서 옵션 메뉴의 지원 판정용으로 추가했다.</remarks>
+    public static bool IsSupported()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            bool created = D3D12.D3D12CreateDevice(null, FeatureLevel.Level_11_0, out ID3D12Device? device).Success && device is not null;
+            device?.Dispose();
+            return created;
+        }
+        catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException or SharpGen.Runtime.SharpGenException) { return false; }
+    }
+
     /// <summary>장치·스왑체인·셰이더를 준비한다. 실패 이유를 문자열로 돌려주고 실패 시 부분 자원을 정리한다.</summary>
     /// <param name="windowHandle">SDL 창의 실제 Windows HWND다.</param>
     /// <param name="reason">성공하면 빈 문자열, 실패하면 원인이다.</param>

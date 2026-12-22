@@ -289,9 +289,18 @@ public sealed class HostMenuInput
     /// <summary>게임이 만든 본문을 같은 HTML 창 공장으로 연다.</summary>
     /// <param name="body">Tell 본문이다.</param>
     /// <remarks>2026-12-19 2.319에서 스커미시 설정 화면용으로 추가했다.</remarks>
-    public void ShowGenerated(string body)
+    public void ShowGenerated(string body) => ShowGeneratedBody("Patch1101.SkirmishScreen", body);
+
+    /// <summary>그래픽 API 대체 안내처럼 코드가 만든 한 창의 알림을 연다.</summary>
+    /// <param name="body">Tell 본문이다.</param>
+    /// <remarks>2026-12-22 DN-GFX-7에서 스커미시와 겹치지 않는 섹션 이름으로 추가했다.</remarks>
+    public void ShowNotice(string body) => ShowGeneratedBody("Patch1101.Notice", body);
+
+    /// <summary>이름이 정해진 섹션 본문을 실제 Tell 공장에 넘긴다.</summary>
+    /// <param name="name">섹션 이름이다.</param>
+    /// <param name="body">Tell 본문이다.</param>
+    private void ShowGeneratedBody(string name, string body)
     {
-        const string name = "Patch1101.SkirmishScreen";
         _ = _factory.ShowTell(name, 0, section => section == name ? body : MissionSection?.Invoke(section));
         _changed();
     }
