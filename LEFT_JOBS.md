@@ -413,6 +413,18 @@
 - [ ] **CP-AIPROD-2 차단·검증·인계.** 문제가 발견되면 실제 생산 시점의 해당 AI 자금과 해당 유닛의 유효 비용을 검사해 부족 시 생산·차감이 발생하지 않도록 고친다. 충분한 경우의 정상 생산·정확한 차감 및 다른 플레이어 동작을 보존한다. 완료 기준: 부족/정확히 일치/충분의 경계, 대기 중 잔액 변동, 서로 다른 AI 소유자, 수정된 실제 제품 호출 경로를 검사하고 허용 범위에서 실제 게임의 생산을 확인한다. 발견되지 않았다면 그 근거와 검사 결과를 기록한다. 결과와 계약을 다른 판본에 인계한다.
 - **다른 판본:** [DN-AIPROD-1](LEFT_JOBS.dotnetpj.md#ai-production-funds)·[WB-AIPROD-1·EL-AIPROD-1](LEFT_JOBS.webpj.md#ai-production-funds). webpj·elecpj는 조사·차단을 마쳤다(E2844~E2854: 최종 배치의 현재 자기 예산 관문·업그레이드 중복 청구 차단). DN은 별도 진행 지시 전 보류다.
 
+<a id="dist-scripts-20261223"></a>
+
+### 0.21 다음 작업 — 판본별 배포 스크립트 3종(2026-12-23 AGENTS `d606a6e16`)
+
+**문서 등록만 한 상태다(dotnetpj 항목은 같은 날 착수).** 새 요구는 판본별 배포 스크립트이고 cpppj에는 새 요구가 없다. 루트 [`package-source.bat`](docs/source-distribution.md)는 네 서브프로젝트를 함께 배치하는 도구라서 "해당 판본의 빌드에 필요한 것만"이라는 새 요구를 채우지 않는다.
+
+| 판본 | 요구 | 작업 ID |
+| --- | --- | --- |
+| dotnetpj | 소스코드 배포판 생성 스크립트 bat/sh. dotnetpj 빌드에 필요한 소스·에셋·문서만 담고 바이너리·기존 게임·다른 서브프로젝트 전용 파일은 제외 | [DN-SRCPKG-1](LEFT_JOBS.dotnetpj.md#dist-scripts-20261223) |
+| webpj | 배포 ZIP 생성 스크립트 bat/sh. 저장 경로 입력과 전체/축소(번들 전 js·`debug.html` 제외) 선택 | [WB-ZIPPKG-1](LEFT_JOBS.webpj.md#dist-scripts-20261223) |
+| elecpj | 소스코드 배포판 생성 스크립트 bat/sh. elecpj 빌드에 필요한 소스·에셋·문서만 담고 바이너리·기존 게임·다른 서브프로젝트 전용 파일은 제외 | [EL-SRCPKG-1](LEFT_JOBS.webpj.md#dist-scripts-20261223) |
+
 <a id="done"></a>
 
 ## 1. 완료 묶음과 근거
