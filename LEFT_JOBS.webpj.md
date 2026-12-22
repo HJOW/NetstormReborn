@@ -2,7 +2,7 @@
 
 **현재 상태(2026-12-22 E2938까지 확인, 정리).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. 5단계 난이도·생산 비용·AI 생산 자금 차단과 터치용 조각 회전 버튼(E2933)을 반영했고, 남은 것은 공통 번역 자산의 웹 사본 재생성(WB-L13-06)·CPP1483~1546의 행 base 갱신·새 배포 확인, DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작한다. 10차 멀티·Edit 버그 13건의 판정은 끝났고(EL-10 완료), LAN 재접속 전체 복원(E2937에서 사용자 요청으로 중단)·메타 장면 관측·두 창 잔여·cpppj 교차 접속·18차 향상된 에셋(EL-14, DN 선행 대기)·다른 장치와 사용자 확인이 남아 전체 목표는 미완료다. 마지막 성공 정기 전체 회귀와 도래한 차수는 0.1절 표에 있다. 이번 정리 전 전문은 [E2938 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261222-through-wb04-e2938)에 있다.
 
-**CPP 최근 변경 인계.** [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)과 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 실행 기준은 제품1546/11.01이며 CP1530~1544는 검사 교정이다. 분류(E2836)와 제품·검사 계약 반영은 끝났고, 남은 것은 배포 확인(WB/EL-CP1546-3)·웹 대응표 행 base(WB/EL-CP1546-5)·EL-CP1518-1의 메타 두 앱 실행 확인이다.
+**CPP 최근 변경 인계.** [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)과 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 실행 기준은 제품1546/11.01이며 CP1530~1544는 검사 교정이다. 분류(E2836)와 제품·검사 계약 반영은 끝났고, 남은 것은 배포 확인(WB/EL-CP1546-3)·EL-CP1518-1의 메타 두 앱 실행 확인이다(웹 대응표 행 base는 E2940 완료).
 
 <a id="resume-check"></a>
 
@@ -44,7 +44,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 기준 값 | 최신 근거 |
 | --- | --- |
 | cpppj | **최신 제품1546/11.01**, 끝 커밋 `aa6cd9b98`, 게임 소스는 CP1529 `e1a3c421c`와 동일한 재빌드. 최신 ZIP2,139항목·기본 CTest5,494/5,494·실제 게임8/8 종료0. [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)의 해시/범위로 비교한다. **웹 고정 기준선1313 `225553df`·기존 행별 base는 그대로**이며 CP1479까지의 소비 판정을 이후 전체 반영 완료로 확대하지 않는다. |
-| 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-22 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 cpppj 변경 표시19행 중 ① 자동10행, **②/③ 판정 필요 표시9행**(E2836에서 소비는 분류했으나 행 base 미갱신, [WB/EL-CP1546-5](#cpp-recent-1546)), 대응표 밖56파일(3.6절). |
+| 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-23 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 cpppj 변경 표시10행은 모두 ① 자동이고 ②/③ 판정 필요0행(E2940), 대응표 밖56파일(3.6절). |
 | Electron 대응표 | 228행: port124·adapt42·partial47·todo0·skip14·제외1(2026-12-22 `port-map` 원천 일치). 이 검사는 원천 행 일치만 본다 — 새 CPP 변경과 partial 행의 잔여는 각 항목을 따른다. |
 | 번들·자료 | 웹 커밋 번들6,177,530바이트(마지막 웹 소스·번들 변경 E2933 `be5bb1a9b`, 한도9.9MB). 공개 자산511파일(2026-12-23 E2939 `check-assets` exit0), 웹 fixture manifest1,352항목. Electron renderer·host는 Git 제외다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(2026-12-22 `boundaries`). 웹은 Electron 전용 모듈을 import하지 않는다. |
@@ -87,12 +87,11 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **webpj 자율 진행 순서** (고정 기준선 이식 잔여0)
 
-1. **웹 대응표 판정 필요9행 정리 [WB/EL-CP1546-5](#cpp-recent-1546)** — 완료 기준: `port-map`의 ②/③ 판정 필요0행.
-2. **새 웹 공개 자산 확인 [WB/EL-CP1546-3](#cpp-recent-1546)** — elecpj 3번과 같은 실행으로 한다.
-3. **정기 웹 전체 회귀** — Node22는 지금 도래했고(E2926 뒤 E2927~E2938) Node26은 2/4다. Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
-4. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
-5. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
-6. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
+1. **새 웹 공개 자산 확인 [WB/EL-CP1546-3](#cpp-recent-1546)** — elecpj 3번과 같은 실행으로 한다.
+2. **정기 웹 전체 회귀** — Node22는 지금 도래했고(E2926 뒤 E2927~E2938) Node26은 2/4다. Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
+3. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
+4. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
+5. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
 
 그 밖의 webpj 잔여는 모두 아래 사용자 확인 묶음(UV-1·UV-3·UV-4)이다.
 
@@ -436,7 +435,7 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 - CP1519 메타 정보창 두 창 판정: 웹①(메타 정보창 미사용)·EL①(`client-ns-input.js`의 재부착 후 소비가 E2779에서 이미 반영). [CPP 근거](docs/testing/cpp-meta-info-1519-20261221.md)
 - [ ] **EL-CP1518-1 메타→전투의 준비 Core — 메타 두 앱 실행 확인만 남음.** 웹①(GeneralBattle 미설치), EL②. 제품/생성자 수정과 일반·메타 포인터 검사는 E2857(`b3476d879`)에서 끝났다. 완료 기준: 실제 메타 두 Client의 입력 중 시작·최종 전투14·입력 정리·정상 종료. 메타 전투 시작은 서로 다른 두 PC가 필요해 EL-9-65와 같은 실행이다. EV-4·UV-5. [CPP 근거](docs/testing/cpp-native-core-1518-20261221.md) · [E2857](docs/elecpj-prepared-meta-core-2857-20261221.md)
 - [ ] **WB/EL-CP1546-3 판본별 배포 확인.** 완료: 생산 경계의 웹 운영 번들(E2827)·새 EL ZIP(E2829), LAN의 EL 자체 두 창(E2925~E2932), 단위별 관문. 남음: 현재 소스의 새 웹 공개 자산과 새 EL ZIP에서 실제 진입·해당 언어·생산 199/200/201·299/300/301·차감 재확인(EL-LPRC-3와 같은 새 ZIP 실행; E2935의 새 ZIP 확인 EL-11-09는 시작 순서·커서·Edit 로딩창만 봤다)과 최종 소스의 정기 전체 회귀.
-- [ ] **WB/EL-CP1546-5 웹 대응표 판정 필요9행**(이번 정리에서 분리). `BitmapFont`·`ClientMain`·`GameWorld`·`RawCampaignSession`·`RawCampaignSessionLogin.inc`·`RawMenuControls`·`RawSurfaceStorage`·`RawSurfaceWorld`·`UberGump`. 완료 기준: E2836 분류와 뒤 구현을 근거로 행별 웹①②③·EL 판정을 남기고 base를 갱신해 `port-map`의 ②/③ 판정 필요0행.
+- [x] **WB/EL-CP1546-5 웹 대응표 판정 필요9행(E2940).** 9행의 base를 갱신하고 웹/EL 판정을 note에 남겼다. `port-map` ②/③ 0행, 남은 표시 10행은 제외 분류 ① 자동이다. [근거](docs/webpj-cp1546-row-base-2940-20261223.md)
 
 - **2026-12-22 E2938 뒤 재검사(오류0):** 웹1,160행·port275/session732·partial/todo0·오류0, 기준선 뒤 cpppj 변경 표시19행(① 자동10·②/③ 9, WB/EL-CP1546-5)·대응표 밖56파일이다. Electron228행은 원천과 일치하고(port124·adapt42·partial47·skip14·제외1) 경계56파일·28곳/15파일이다. Electron 도구는 base 신선도를 검사하지 않으므로 새 CPP 변경은 따로 감사한다.
 - <a id="el-cp1472"></a>**CP1472 시작 화면·Edit 장부 경로 이동 — 소비 완료:** 웹 세 행 ①(E2523), Electron 장부 이동 E2510·행 판정 E2758(EL-8-05). [웹 판정](docs/webpj-cp1472-startup-audit-2523-20261216.md) · [Electron 검증](docs/elecpj-editor-relocation-2510-20261216.md) · [CP1472](docs/exe/cpp-startup-editor-fixes-1472-20261216.md)
