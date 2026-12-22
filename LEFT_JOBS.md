@@ -532,6 +532,11 @@ cpppj·webpj·dotnetpj의 지원 목표는 **영어·한국어·일본어·독�
 - [x] **CP-LANG-8 우클릭 메뉴의 `View Netstorm Knowledge`(1508).** 다섯 언어 공통표와 웹/Electron 공개 자료에 추가하고 한국어 실제 사제 우클릭 메뉴 및 각 언어 자산을 확인했다. dotnetpj 화면 검증은 별도 인계. [근거](docs/language-knowledge-menu-1508-20261221.md)
 - **남은 것.** 모국어 문장 교정·물리 입력([0.3](#user-checks))이다. DN은2.316에서 6개 언어를 연결했고, 배포판 제보의 메인 옵션 메뉴 번역 누락은 2.354에서 고쳐 2.370·2.377 배포 ZIP으로 확인했다. 워크샾·유닛·다리 우클릭 메뉴와 게임 중 옵션은 남았다([DN-OPTTR-1](LEFT_JOBS.dotnetpj.md#user-reports-20261220)). DN 2.370이 공통표에 해상도 메뉴 행을 더했지만 웹 공개 사본을 다시 만들지 않아 `npm --prefix webpj run check-assets`가 실패한다(WB-L13-06).
 
+### 2.2a 공통 번역·표시에서 본 문제(DN 2.387, 2026-12-23)
+
+- [ ] **프랑스어 음량 항목 번역.** `assets/lang/french/phrases.json`의 `Volume 1`~`Volume 5`가 `Tome 1`~`Tome 5`(책의 권)다. 완료 기준: 음량을 뜻하는 말로 고치고 생성물(`xlat.french`)과 세 구현의 검사를 맞춘다.
+- [ ] **cpppj 1546의 해상도 목록 `×`.** 한국어·일본어 배포판에서 `640 ? 480`처럼 나온다. 완료 기준: 현재 소스로 확인해 `×`가 보이게 하거나 이미 고쳐졌음을 기록한다.
+
 ### 2.3 cpppj 단위 — CP-LANG-1~5(1392~1394 완료)
 
 CP-LANG-1 CD 번역 현황 조사(1392), CP-LANG-2 재사용 자료 확정·CP-LANG-3 누락 번역·CP-LANG-4 제품 연결(1393), CP-LANG-5 검증·배포·인계(제품1393·배포1394)를 모두 마쳤다. 단위별 완료 기준과 착수 전 공통 계획 원문은 [1394 보관본](LEFT_JOBS.old.md#archive-20261129-through-1394) 2.2~2.3절에 있다. [WB-LANG-1~4](LEFT_JOBS.webpj.md#web-language-expansion)는 E1504에서 완료했고 DN은2.316에서 연결했다(번역 누락 수정 남음).
