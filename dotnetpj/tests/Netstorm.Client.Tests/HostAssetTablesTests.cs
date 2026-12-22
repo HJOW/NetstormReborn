@@ -24,6 +24,33 @@ public sealed class HostAssetTablesTests
         Assert.Equal(new[] { 2, 4, 6 }, new[] { spawns[assets.TypeTable.Find("bombTwister")], spawns[assets.TypeTable.Find("bombIITwister")], spawns[assets.TypeTable.Find("bombIIITwister")] }); Assert.Equal(pool, storage.Pool.Bytes.ToArray());
         spawns[171] = 7; times[171] = -9; using (storage.AcquirePrepared()) { Assert.Same(spawns, storage.BombSpawns()); Assert.Same(times, storage.BombCastTimes()); } Assert.Equal(7, storage.BombSpawns()[171]); Assert.Equal(-9, storage.BombCastTimes()[171]);
     }
+    /// <summary>특정 유닛 생산 비용이 일반 TYPE 자원에서 읽히는지 확인한다.</summary>
+    /// <remarks>DN-COST-1. Sun Disc Thrower 200 SP, Stone Tower 300 SP. 2026-12-22.</remarks>
+    [Fact]
+    public void UnitProductionCostsUseLooseTypeResources()
+    {
+        HostStartupScene startup = Startup();
+        var assets = new HostAssetTables(startup, new RawSurfaceStorage());
+        var session = new HostSession(new Kernel(), new GameRandom(1), new CrtRandom());
+        var reward = new RawSquidReward(session.Pool, assets.LoadedTypes, new RawPostPopState(), new SquidRewardState(), session.Sp);
+        reward.BindLoadedCosts(assets.LoadedTypes);
+        (string Name, int Cost)[] expected = [("sunArcher", 200), ("sunBlocker", 300)];
+        foreach (var (name, cost) in expected)
+        {
+            int runtime = assets.TypeTable.Find(name);
+            Assert.True(runtime >= RiftTypeTable.FirstAssetTypeNumber);
+            int block = runtime - RiftTypeTable.FirstAssetTypeNumber;
+            Assert.Equal((float)cost, assets.TypeTable.Types[runtime].Cost);
+            Assert.Equal((float)cost, assets.LoadedTypes[runtime].Cost);
+            Assert.Equal(cost, (int)(assets.Definitions[block].Number("cost") ?? 0));
+            Assert.Equal(cost, reward.TypeCostUnits((uint)runtime));
+            // 일반 파일이 아카이브보다 먼저 선택되어야 한다.
+            byte[]? loose = startup.Files.TryReadAllBytes("d/" + name + ".type");
+            Assert.NotNull(loose);
+            Assert.Contains(cost.ToString(System.Globalization.CultureInfo.InvariantCulture), OriginalText.Decode(loose!));
+        }
+    }
+
     /// <summary>실제 자산 설치가 안내 대본에 쓰는 크로스보우 가격을 global 등록부에 공개한다.</summary>
     [Fact]
     public void TutorialCrossbowPriceUsesActualLoadedCost()
