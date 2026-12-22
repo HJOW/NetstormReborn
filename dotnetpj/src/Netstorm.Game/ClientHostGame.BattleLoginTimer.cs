@@ -14,7 +14,8 @@ public sealed partial class ClientHostGame
         {
             Progress = () => UpdateNativeGeneralBattleLoginProgress(session),
             CloseProgress = () => CloseNativeGeneralBattleLoginProgress(session),
-            SaveReconnect = () => WriteNativeSavedState(session),
+            // 타이머가 일반 시작·사제 갱신·Begin 소비를 마친 경계에서만 이 Session의 복구 저장을 허용한다(2026-12-22 2.378).
+            SaveReconnect = () => { session.ReconnectCheckpointReady = true; WriteNativeSavedState(session); },
             InitializeGeneral = () => InitializeNativeGeneralBattleStart(session),
             CreateInitialGeysers = () => { RequireNativeGeneralBattleFortSession(session); session.GenerateWorldGeysers(); },
             ResetCamera = () => ResetNativeGeneralBattleCamera(session),

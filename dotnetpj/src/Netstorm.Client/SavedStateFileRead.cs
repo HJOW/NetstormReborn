@@ -15,18 +15,29 @@ public static class SavedStateFileRead
     /// <summary>원문 char 운반 문자열을 변환 손실 없이 다시 BYTE로 만든다.</summary>
     private static byte[] RawBytes(string value) => Encoding.Latin1.GetBytes(value);
     /// <summary>파일이 실제 존재할 때만 현재 CRT scratch를 공급하고 같은 reader/복구 상자/Player/Core를 빌린다.</summary>
+    /// <param name="surface">현재 Client의 장기 전역이다.</param><param name="fort">대기 Fort 이름 물리다.</param>
+    /// <param name="files">파일 선택 정책이다.</param><param name="path">저장 상태 파일 경로다.</param>
+    /// <param name="devices">실제 파일 장치 공장이다.</param><param name="allocationBytes">검사용 scratch 공급자다.</param>
+    /// <param name="pendingAssertion">pending 이름 점 진단이다.</param>
+    /// <param name="inspect">참이면 안내용 조회다. 같은 판독을 독립 버퍼에 하고 저장 시각만 돌려주며 현재 Player/Core/이름/복구 번호를 바꾸지 않는다.</param>
+    /// <returns>파일의 signed 저장 벽시각이다. 없거나 부적합하면 0이다.</returns>
+    /// <remarks>조회 목적 구분은 cpppj SavedStateFileRead.cpp(1527)를 따른다. 2026-12-22 2.378에서 추가했다.</remarks>
     public static int Read(ClientSurfaceGlobals surface, ClientFortGlobals fort, GameFileSystem files, string path,
-        Func<IRawBaseFileDevice> devices, Action<byte[]>? allocationBytes = null, Action? pendingAssertion = null)
+        Func<IRawBaseFileDevice> devices, Action<byte[]>? allocationBytes = null, Action? pendingAssertion = null, bool inspect = false)
     {
         ArgumentNullException.ThrowIfNull(surface); ArgumentNullException.ThrowIfNull(fort); ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(path); ArgumentNullException.ThrowIfNull(devices);
         byte[] scratch = new byte[SavedStateFormat.ScratchBytes]; using IRawBaseFileDevice reader = devices();
         ClientLocalStateGlobals local = surface.Clock.LocalState; ClientGameplayGlobals game = surface.Gameplay;
+        // 조회 목적의 출력은 이 호출에서만 쓰고 버린다. 안내 단계가 현재 Fort 통계를 덮어쓰면 통계가 0이 된다(NB30).
+        UIntBox owner = new() { Value = uint.MaxValue }, subscriber = new(), geysers = new(), sourceType = new(), ticks = new();
+        byte[] players = inspect ? new byte[9 * 180] : [], previous = inspect ? new byte[256] : [];
         return RawSavedState.ReadSavedState(scratch, new()
         {
-            Owner = () => local.RestoreOwner, Subscriber = () => local.RestoreSubscriber,
-            PreviousHandle = () => local.PreviousHandle, Players = () => game.PlayerRecords.Records,
-            Tail = [() => game.GameAux.SavedGeyserCountBox, () => local.SourceType, () => local.GameTicks],
+            Owner = () => inspect ? owner : local.RestoreOwner, Subscriber = () => inspect ? subscriber : local.RestoreSubscriber,
+            PreviousHandle = () => inspect ? previous : local.PreviousHandle, Players = () => inspect ? players : game.PlayerRecords.Records,
+            Tail = [() => inspect ? geysers : game.GameAux.SavedGeyserCountBox, () => inspect ? sourceType : local.SourceType,
+                () => inspect ? ticks : local.GameTicks],
         }, new()
         {
             Path = () => FileNames.GetBytes(path + '\0'),
@@ -47,9 +58,9 @@ public static class SavedStateFileRead
                 RawBaseFileIO.ReadBaseFileSpan(reader.State, destination, unchecked((int)offset), reader.IO, encryptedScratch);
             },
             Close = (token, _) => { if (token != 1) throw new InvalidOperationException("저장상태 reader File 반납 식별자 오류"); RawBaseFileIO.DestructBaseFile(reader.State, reader.IO); },
-            Pending = name => FortSelection.SetPendingFortName(fort.PendingMemory.Span, RawBytes(name + '\0'), pendingAssertion),
+            Pending = name => { if (!inspect) FortSelection.SetPendingFortName(fort.PendingMemory.Span, RawBytes(name + '\0'), pendingAssertion); },
             InitializeCore = core => RawPlayerCoreRecords.InitializePlayerCore(core),
-            Metadata = (owner, subscriber, core) => game.CoreData.StoreMetadata(owner, subscriber, core),
+            Metadata = (player, member, core) => { if (!inspect) game.CoreData.StoreMetadata(player, member, core); },
         });
     }
 }

@@ -14,6 +14,12 @@ public sealed partial class ClientHostGame
     private void WriteNativeSavedState(HostSession session)
     {
         if (!ReferenceEquals(_missionSession, session) || session.PlayerRecordViewsReleased) throw new InvalidOperationException("커서 복구 저장의 Session 반납 또는 교체");
+        // 부분 적재 중이나 메타의 빈 Player Core로 정상 Fort 통계를 덮어쓰지 않게 FILE을 열기 전에 미룬다(cpppj 1526, 2026-12-22 2.378).
+        if (!SavedStateFileWrite.CheckpointAllowed(session.OwnerMode.Battle, session.HasGeneralBattleLogin, session.ReconnectCheckpointReady))
+        {
+            WriteNativeDiagnosticLog(0x1d, "Reconnect checkpoint deferred until battle start completes\n");
+            return;
+        }
         var startup = _startup ?? throw new InvalidOperationException("커서 복구 저장의 실제 시작 설정 미연결");
         SavedStateFileWrite.WriteSelectedPath(session, _stateResources.FortNames, startup.Files, SavedStatePath, () => new WindowsBaseFileDevice(), _surfaceGlobals.WallSeconds,
             (expression, line) => _surfaceGlobals.Storage.AssertDisplay(expression, @"\Ns\O\State.cpp", line));

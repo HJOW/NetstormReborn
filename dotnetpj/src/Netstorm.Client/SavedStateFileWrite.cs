@@ -25,6 +25,14 @@ public static class SavedStateFileWrite
         WriteSelectedPath(session, fort, files, () => path, devices, wallSeconds, assertion);
     }
 
+    /// <summary>복구 파일을 지금 게시해도 되는지 판정한다. 전투가 아니면 미루고, 일반 전투 로그인을 쓰는 통신 전투는 시작 완료 뒤에만 허용한다.</summary>
+    /// <param name="battle">전투 모드인지 여부다. 메타맵은 거짓이다.</param>
+    /// <param name="networkLogin">일반 전투 로그인을 쓰는지 여부다. 단일 미션은 거짓이다(DN의 미션 로그인 타이머는 아직 완료까지 돌지 않는다, SL-9-01).</param>
+    /// <param name="ready">이 Session의 시작 완료 여부다.</param>
+    /// <returns>파일을 열어도 되면 참이다.</returns>
+    /// <remarks>cpppj RawCampaignSession.cpp WriteReconnect(1526)를 따른다. 2026-12-22 2.378에서 추가했다.</remarks>
+    public static bool CheckpointAllowed(bool battle, bool networkLogin, bool ready) => battle && (!networkLogin || ready);
+
     /// <summary>원문 저장 관문을 지나 실제 Open을 요청한 자리에서만 현재 사용자 경로와 파일명 고리를 선택한다.</summary>
     public static void WriteSelectedPath(HostSession session, ClientFortGlobals fort, GameFileSystem files, Func<string> selectPath,
         Func<IRawBaseFileDevice> devices, Func<double> wallSeconds, Action<string, uint> assertion)

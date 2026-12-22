@@ -61,4 +61,31 @@ public sealed class SavedStateFileReadTests
         Assert.Equal(0, Read(surface, new(), root, path)); Assert.Equal(before, surface.Gameplay.PlayerRecords.Records.ToArray()); Assert.Equal(uint.MaxValue, surface.Clock.LocalState.RestoreOwner.Value);
         using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
     }
+    /// <summary>안내용 조회는 같은 저장 시각을 돌려주되 현재 Player/Core/pending 이름과 복구 상자를 바꾸지 않는다.</summary>
+    /// <remarks>2026-12-22 2.378, DN-CP1526-1. cpppj 1527의 조회/반영 구분에 대응한다.</remarks>
+    [Fact]
+    public void InspectReturnsSavedTimeWithoutTouchingCurrentState()
+    {
+        string root = DirectoryPath(), path = Path.Combine(root, "저장.dat"); File.WriteAllBytes(path, SavedStateTestData.Build("복구맵")); var surface = Scene(); var fort = new ClientFortGlobals();
+        "Prior\0"u8.CopyTo(surface.Gameplay.PlayerRecords.Records.Span[(180 + 12)..]);
+        byte[] players = surface.Gameplay.PlayerRecords.Records.ToArray(), core = surface.Gameplay.CoreData.Records().ToArray(), pending = fort.PendingMemory.Span.ToArray();
+        var local = surface.Clock.LocalState; uint source = local.SourceType.Value, ticks = local.GameTicks.Value, geysers = surface.Gameplay.GameAux.SavedGeyserCount;
+
+        Assert.Equal(400, SavedStateFileRead.Read(surface, fort, new GameFileSystem(root, []), path, () => new WindowsBaseFileDevice(), bytes => Array.Fill(bytes, (byte)0xe5), inspect: true));
+
+        Assert.Equal(players, surface.Gameplay.PlayerRecords.Records.ToArray()); Assert.Equal(core, surface.Gameplay.CoreData.Records().ToArray()); Assert.Equal(pending, fort.PendingMemory.Span.ToArray());
+        Assert.Equal(uint.MaxValue, local.RestoreOwner.Value); Assert.Equal(uint.MaxValue, local.RestoreSubscriber.Value);
+        Assert.Equal(source, local.SourceType.Value); Assert.Equal(ticks, local.GameTicks.Value); Assert.Equal(geysers, surface.Gameplay.GameAux.SavedGeyserCount);
+        // 같은 파일을 실제 반영하면 기존처럼 Player와 복구 번호가 바뀐다.
+        Assert.Equal(400, Read(surface, fort, root, path)); Assert.Equal(1u, local.RestoreOwner.Value); Assert.NotEqual(players, surface.Gameplay.PlayerRecords.Records.ToArray());
+    }
+    /// <summary>메타는 미루고, 통신 전투는 시작 완료 뒤에만 게시하며, 단일 미션은 원래대로 허용한다.</summary>
+    /// <param name="battle">전투 모드다.</param><param name="network">일반 전투 로그인 여부다.</param><param name="ready">시작 완료다.</param><param name="expected">허용 여부다.</param>
+    [Theory]
+    [InlineData(false, false, true, false)]
+    [InlineData(true, true, false, false)]
+    [InlineData(true, true, true, true)]
+    [InlineData(true, false, false, true)]
+    public void CheckpointWaitsForNetworkBattleStart(bool battle, bool network, bool ready, bool expected)
+        => Assert.Equal(expected, SavedStateFileWrite.CheckpointAllowed(battle, network, ready));
 }

@@ -124,4 +124,8 @@ public sealed partial class HostSession
     /// <param name="scratch">명시 초기화한 392바이트다.</param>
     /// <returns>참가자 2명 이상일 때의 signed 저장 시각이며 그 밖은 0이다.</returns>
     public int ReadSavedState(byte[] scratch) => RawSavedState.ReadSavedState(scratch, SavedStateReadGlobals, SavedStateReadHooks);
+
+    /// <summary>실제 로그인 타이머의 시작 완료 뒤에만 참이다. 소비 뒤 0이 되는 Begin과 별개로 이 Session의 복구 저장 허용을 보존한다.</summary>
+    /// <remarks>2026-12-22 2.378, DN-CP1526-1.</remarks>
+    public bool ReconnectCheckpointReady { get; set; }
 }
