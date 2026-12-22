@@ -171,8 +171,9 @@ public sealed class HostPopupMenu
         // 부모 열의 선택 행이다. 선택 번호와 같은 순서로 행동 표를 채운다.
         void ParentChecked(bool check, byte[] label, MainMenuAction action, bool enabled = true)
         { _menus.Controls.AddChecked(check, label, SelectCommand, (uint)items + 1, true, enabled); actions.Add(action); items++; }
-        void ParentAscii(string label, string command, string argument, bool check = false, bool enabled = true)
-            => ParentChecked(check, Encoding.ASCII.GetBytes(label), new(command, argument), enabled);
+        // 부모 행 라벨도 현재 언어로 번역하고 표시 BYTE로 부호화한다. 2026-12-22 DN-OPTTR-1-01에서 추가했다.
+        void ParentLabel(string label, string command, string argument, bool check = false, bool enabled = true)
+            => ParentChecked(check, Utf8(label), new(command, argument), enabled);
         void ParentGap() { _menus.Controls.AddSeparator(); actions.Add(new("", "")); items++; }
         void ParentSubmenu(byte[] label, uint child, bool enabled = true)
         { _menus.Controls.AddSubmenu(label, child, enabled); actions.Add(new("", "")); items++; }
@@ -182,7 +183,8 @@ public sealed class HostPopupMenu
         // 자식 열을 새로 열어 행들을 채운 뒤 꺼낸다. 부모 열로 복귀한다.
         uint TakeChild(Action build)
         { _menus.Widgets.BeginVertical(); build(); return _menus.Menu.TakeCurrent(); }
-        byte[] Utf8(string label) => Encoding.ASCII.GetBytes(label);
+        // 번역표가 있으면 현재 언어 문구를, 없으면 영어 원문을 표시 BYTE로 만든다. 2026-12-22 DN-OPTTR-1-01에서 추가했다.
+        byte[] Utf8(string label) => ExtendedText.EncodeDisplayText(TranslateLabel?.Invoke(label) ?? label);
         // 길게 누르기 설정 원문을 읽는다. 누락이면 빈 문자열(기본값 해석)이다.
         string ReadLongPressRaw(string key) { string raw = ""; _startup.Configuration.ReadString(key, ref raw); return raw; }
         // 길게 누르기 라벨을 현재 언어로 바꾼 뒤 표시 바이트로 부호화한다. 번역 표가 없으면 영어 원문이다.
@@ -190,8 +192,8 @@ public sealed class HostPopupMenu
 
         _windows.RequestCloseAll();
         _menus.Widgets.BeginVertical();
-        if ((_screen.Flags & ScreenMode.FullScreen) != 0) { ParentAscii("Adjust Direct Draw", "Tell", "AdjustDirectDraw"); ParentAscii("Window Mode", "ScreenModeAbsChange", "10"); }
-        else ParentAscii("Direct Draw / Full Screen", "Tell", "DirectDrawManager");
+        if ((_screen.Flags & ScreenMode.FullScreen) != 0) { ParentLabel("Adjust Direct Draw", "Tell", "AdjustDirectDraw"); ParentLabel("Window Mode", "ScreenModeAbsChange", "10"); }
+        else ParentLabel("Direct Draw / Full Screen", "Tell", "DirectDrawManager");
         // 원문3행과1280 폭의 호환4행을 공유한다. FSR12출력은 실제 장치 준비가 성공한 환경에서만 더한다.
         // 근거: cpppj RawGameMenus.cpp 113~115행의 Check(…,0x542948,SETSIZE…)와 GameMenuCommands.cpp의 (0x00542948→0x02000095) 대응이다.
         // 원문 전역 0x542948을 읽으면 실제 Tell 명령 0x02000095가 나오므로 DN도 자식 행에 Tell을 직접 적는다.
@@ -234,9 +236,9 @@ public sealed class HostPopupMenu
             {
                 int configured = 0; _startup.Configuration.ReadInt("difficulty", ref configured);
                 AiDifficultyLevel level = AiDifficulty.FromValue(unchecked((uint)configured));
-                ChildChecked(level == AiDifficultyLevel.Easy, Utf8("Easy"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(1)"));
-                ChildChecked(level == AiDifficultyLevel.Normal, Utf8("Normal"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(2)"));
-                ChildChecked(level == AiDifficultyLevel.Hard, Utf8("Hard"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(3)"));
+                ChildChecked(level == AiDifficultyLevel.Easy, LongPressLabel("Easy"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(1)"));
+                ChildChecked(level == AiDifficultyLevel.Normal, LongPressLabel("Normal"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(2)"));
+                ChildChecked(level == AiDifficultyLevel.Hard, LongPressLabel("Hard"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(3)"));
             });
             ParentSubmenu(Utf8("Difficulty"), difficulty);
         }
@@ -244,8 +246,8 @@ public sealed class HostPopupMenu
         // 소리 4행과 음량 하위 2행은 음향 장치 준비 판정을 사용한다(RawGameMenus.cpp 144·150행의 0x5c7b14).
         // 음소거(--mute-audio) 실행이면 거짓이다.
         bool ready = _soundReady();
-        ParentAscii("Sound On", "Toggle", "sound", Get("sound") != 0, ready); ParentAscii("Play Music", "Toggle", "music", Get("music") != 0, ready);
-        ParentAscii("Wind Noise", "Toggle", "playWind", Get("playWind") != 0, ready); ParentAscii("Speaker Swap L/R", "Toggle", "swapLeftRightSpeakers", Get("swapLeftRightSpeakers") != 0, ready);
+        ParentLabel("Sound On", "Toggle", "sound", Get("sound") != 0, ready); ParentLabel("Play Music", "Toggle", "music", Get("music") != 0, ready);
+        ParentLabel("Wind Noise", "Toggle", "playWind", Get("playWind") != 0, ready); ParentLabel("Speaker Swap L/R", "Toggle", "swapLeftRightSpeakers", Get("swapLeftRightSpeakers") != 0, ready);
         uint soundVolume = TakeChild(() =>
         {
             // 근거: cpppj RawGameMenus.cpp 148~150행의 Check(…,0x542a8c,음량)과 GameMenuCommands.cpp의 (0x00542a8c→0x020000e6) 대응이다.
@@ -264,9 +266,9 @@ public sealed class HostPopupMenu
         });
         ParentSubmenu(Utf8("Music Volume"), musicVolume, ready);
         ParentGap();
-        ParentAscii("Edge Scroll in Fullscreen", "Toggle", "edgeScroll", Get("edgeScroll") != 0);
-        ParentAscii("Auto-Demo", "Toggle", "autoDemo", Get("autoDemo") != 0); ParentAscii("Tell Tips at Startup", "Toggle", "tellTips", Get("tellTips") != 0);
-        ParentAscii("Anti-Aliasing", "Toggle", "antiAliasing", GetOr("antiAliasing", 0) != 0);
+        ParentLabel("Edge Scroll in Fullscreen", "Toggle", "edgeScroll", Get("edgeScroll") != 0);
+        ParentLabel("Auto-Demo", "Toggle", "autoDemo", Get("autoDemo") != 0); ParentLabel("Tell Tips at Startup", "Toggle", "tellTips", Get("tellTips") != 0);
+        ParentLabel("Anti-Aliasing", "Toggle", "antiAliasing", GetOr("antiAliasing", 0) != 0);
         // 11.01 길게 눌러 오른쪽 클릭 토글·시간 하위 메뉴다. 기본 켜짐이라 설정 누락을 Toggle로 읽지 않고 호출자가 정규화한 값을 Tell 구간으로 저장한다.
         // 근거: cpppj RawGameMenus.cpp의 호환 행(Check 0x542948)과 UberGump.cpp 1347~1349행의 메인 전용 채움이다. 게임 중 ESC Options에는 두지 않는다.
         // 라벨은 현재 언어 번역 표가 있으면 번역하고 없으면 영어를 쓴다(6개 언어).
@@ -283,7 +285,7 @@ public sealed class HostPopupMenu
             ParentSubmenu(LongPressLabel("Long Press Time"), longPressTimes);
         }
         ParentGap();
-        ParentAscii("Pass Server Diagnostic ", "Tell", "ChangeFirewall");
+        ParentLabel("Pass Server Diagnostic ", "Tell", "ChangeFirewall");
         // 15차 Reset All은 메인 메뉴 Options의 최하단에만 두며 바로 지우지 않고 확인 창을 연다. 근거: cpppj RawGameMenus.cpp 169행. (2026-12-19 2.289)
         if (CanEditDifficulty())
         {
@@ -315,9 +317,9 @@ public sealed class HostPopupMenu
         _windows.RequestCloseAll();
         _menus.Widgets.BeginVertical();
         uint topic = _strings.Store("F1Help");
-        _menus.Controls.AddText(Encoding.ASCII.GetBytes("General Help - ~iF1~."), 0x02000017U, 0x70000000U | topic);
-        _menus.Controls.AddText(Encoding.ASCII.GetBytes("Technical Help"), 0x02000049U, 0, true, TechnicalHelpAvailable());
-        _menus.Controls.AddText(Encoding.ASCII.GetBytes("Version"), 0x02000095U, _strings.Store("About"));
+        _menus.Controls.AddText(ExtendedText.EncodeDisplayText(TranslateLabel?.Invoke("General Help - ~iF1~.") ?? "General Help - ~iF1~."), 0x02000017U, 0x70000000U | topic);
+        _menus.Controls.AddText(ExtendedText.EncodeDisplayText(TranslateLabel?.Invoke("Technical Help") ?? "Technical Help"), 0x02000049U, 0, true, TechnicalHelpAvailable());
+        _menus.Controls.AddText(ExtendedText.EncodeDisplayText(TranslateLabel?.Invoke("Version") ?? "Version"), 0x02000095U, _strings.Store("About"));
         uint current = _menus.Menu.TakeCurrent();
         ScreenRect anchor = _root.ControlBounds("Help") ?? throw new InvalidOperationException("메인 Help의 현재 버튼 없음");
         // 원문 앵커 공식(baseWidth*0.5+x, y)을 같은 실수 연산으로 둔다(RawMenuControls.cpp 1047~1048행).
@@ -326,6 +328,15 @@ public sealed class HostPopupMenu
         // Options와 같은 깊이 계약으로 도움말 팝업도 메인 버튼보다 앞에 그린다.
         _root.Tree.Tree.AddDepth(current, unchecked((uint)-90 - _root.Tree.Node(current)!.Depth));
         _menus.Menu.AddMenuFlags(current, 0x04004000U);
+        _changed();
+    }
+
+    /// <summary>현재 메인 메뉴 팝업과 HTML 창을 함께 닫는다. ESC와 메뉴 닫기 공통 처리다.</summary>
+    /// <remarks>사용법은 메인 메뉴 ESC를 실제 메뉴 열기 수명에 전달할 때 호출한다. cpppj 원문 UberGump.cpp Menu close와 ClearPage에 해당한다. 2026-12-22 DN-ESC-1에서 추가했다.</remarks>
+    public void Close()
+    {
+        _menus.RequestClosePopups(_changed);
+        _windows.RequestCloseAll();
         _changed();
     }
 

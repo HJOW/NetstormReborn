@@ -183,12 +183,43 @@ public sealed class HostMenuInput
     private Action<uint, bool>? _changeScreen;
     private Action? _acceptScreen;
 
+    /// <summary>미션·전투 입력의 생산 단축키를 현재 FIFO에 예약한다.</summary>
+    /// <remarks>사용법은 공통 GUI와 활성 커서 뒤·선택 키 앞에서 호출한다. 2026-12-22 DN-BRKEY-1-01에서 추가했다.</remarks>
+    public Func<InputEvent, bool>? ProductionShortcut { get; set; }
+    /// <summary>Pause 가상키(0x130000)를 현재 게임 메뉴 명령 큐에 전달한다.</summary>
+    /// <remarks>사용법은 일반 Gump 처리 뒤·커서 정지 관문 앞에서 호출한다. 2026-12-22 DN-BRKEY-1-02에서 추가했다.</remarks>
+    public Func<InputEvent, bool>? PauseKey { get; set; }
+    /// <summary>C 회전 방향 키를 현재 설정과 커서 회전 모드에 반영한다.</summary>
+    /// <remarks>사용법은 일반 Gump 처리 뒤·커서 정지 관문 앞에서 호출한다. 2026-12-22 DN-BRKEY-1-02에서 추가했다.</remarks>
+    public Func<InputEvent, bool>? RotationKey { get; set; }
+    /// <summary>Tab 키로 최근 건설 위치 이력을 순환한다.</summary>
+    /// <remarks>사용법은 일반 Gump 처리 뒤·커서 정지 관문 앞에서 호출한다. 2026-12-22 DN-BRKEY-1-02에서 추가했다.</remarks>
+    public Func<InputEvent, bool>? ConstructionHistoryKey { get; set; }
+    /// <summary>T 키로 전투 게임 시간 표시를 켜거나 끈다.</summary>
+    /// <remarks>사용법은 일반 Gump 처리 뒤·커서 정지 관문 앞에서 호출한다. 2026-12-22 DN-BRKEY-1-02에서 추가했다.</remarks>
+    public Func<InputEvent, bool>? GameTimeKey { get; set; }
+    /// <summary>U 키로 잃은 위치에 카메라를 이동한다.</summary>
+    /// <remarks>사용법은 일반 Gump 처리 뒤·커서 정지 관문 앞에서 호출한다. 2026-12-22 DN-BRKEY-1-02에서 추가했다.</remarks>
+    public Func<InputEvent, bool>? LostPositionKey { get; set; }
+    /// <summary>메인 메뉴 문맥의 ESC를 현재 창·팝업 닫기로 처리한다.</summary>
+    /// <remarks>사용법은 GameEscape 앞에서 호출한다. 2026-12-22 DN-ESC-1에서 추가했다.</remarks>
+    public Func<InputEvent, bool>? MainMenuEscape { get; set; }
+
     /// <summary>모든 화면 입력보다 먼저 사건을 가져가는 전용 장치다. 최종 캠페인 엔딩이 쓴다.</summary>
     /// <remarks>2026-12-19 2.284 DN-END-01에서 추가했다. 근거: cpppj UberGump.cpp Event 첫머리의 finalEnding_ 관문이다.</remarks>
     public Func<InputEvent, bool>? ExclusiveInput { get; set; }
 
     /// <summary>메뉴·안내 명령이 함께 쓰는 실제 문자열 고리다. 자동 검증의 미션 제어 명령 예약이 읽는다.</summary>
     public ScriptStringRing ScriptStrings => _strings;
+
+    /// <summary>현재 메인 메뉴 팝업과 HTML 창을 함께 닫는다.</summary>
+    /// <remarks>사용법은 메인 메뉴 ESC 처리에서 호출한다. 2026-12-22 DN-ESC-1에서 추가했다.</remarks>
+    public void CloseMainMenuWindows()
+    {
+        _popup?.Close();
+        _windows.RequestCloseAll();
+        _changed();
+    }
 
     /// <summary>원본 이름표에 없는 대본 명령의 조회 결과다. 이 값의 사건은 아무 일도 하지 않는다.</summary>
     private const uint UnknownScriptCommand = 0xffffffffu;
@@ -349,6 +380,13 @@ public sealed class HostMenuInput
         // F8의 편집 강조는 원본에서 정지 검사보다 앞서 실행된다.
         if (_menu.Tree.LifeState.DialogCount == 0 && !released && code == 0x770000 && EditorViewKey?.Invoke(input) == true) { _changed(); return false; }
         if (_menu.Tree.LifeState.DialogCount == 0 && GameViewKey?.Invoke(input) == true) { _changed(); return false; }
+        // Pause·회전·건설 이력·게임 시간·잃은 위치 키는 일반 Gump 뒤 월드 커서 관문 앞에서 처리한다.
+        // 근거: cpppj UberGump.cpp 1890~1932행. 2026-12-22 DN-BRKEY-1-02에서 추가했다.
+        if (PauseKey?.Invoke(input) == true) { _changed(); return false; }
+        if (RotationKey?.Invoke(input) == true) { _changed(); return false; }
+        if (ConstructionHistoryKey?.Invoke(input) == true) { _changed(); return false; }
+        if (GameTimeKey?.Invoke(input) == true) { _changed(); return false; }
+        if (LostPositionKey?.Invoke(input) == true) { _changed(); return false; }
         // 원본 공통 관문은 정지 중 월드 커서를 건드리지 않으며 마우스 사건은 소비한다.
         bool cursorPaused = CursorInputPaused?.Invoke() == true;
         if (cursorPaused && (code == InputCode.LeftButton || code == InputCode.RightButton)) { _changed(); return false; }
@@ -359,6 +397,9 @@ public sealed class HostMenuInput
         if (!cursorPaused && CursorDrop?.Invoke(input) == true) { _changed(); return false; }
         // DI-4d: 숫자·기호 입력은 저장 카메라 분배가 먼저 소비한다. 미연결·미소비면 종전 흐름을 유지한다.
         if (SavedCameraKey?.Invoke(input) == true) { _changed(); return false; }
+        // 생산 단축키는 방향키·커서 입력 다음, 선택 키 앞에서 현재 입력 큐에 예약한다.
+        // 근거: cpppj UserInput.cpp의 QueueProductionShortcut 위치. 2026-12-22 DN-BRKEY-1-01에서 추가했다.
+        if (ProductionShortcut?.Invoke(input) == true) { _changed(); return false; }
         // 공통 Gump와 저장 카메라 뒤에 실제 미션의 선택 키를 처리한다.
         if (GameSelectionKey?.Invoke(input) == true) { _changed(); return false; }
         // 월드 취득은 공통 GUI·활성 커서와 정지 관문 뒤의 좌클릭 누름만 받는다.
@@ -466,6 +507,7 @@ public sealed class HostMenuInput
         if (GameQuitRequest?.Invoke(input) == true) { _changed(); return false; }
         if (code == 0x02000094) { if (!released) _queue.PushCommand(0x02000001, 0, 99); return false; }
         if (code == 0x02000001) { if (!released && input.Y != 99) throw new InvalidOperationException("종료 명령 인자 오류"); return !released; }
+        if (MainMenuEscape?.Invoke(input) == true) { _changed(); return false; }
         if (GameEscape?.Invoke(input) == true) { _changed(); return false; }
         // 미션 세션의 튜토리얼·배치·내용물·기술·포획·상승 사건 명령은 Guide/Tutorial 프레임이 먼저 소비한다.
         // 직접 미션 진입이나 현재 단계와 다른 사건은 cpp 입력 꼬리처럼 상위 메뉴 미연결로 죽지 않고 소비만 한다. (2026-12-18 2.271)

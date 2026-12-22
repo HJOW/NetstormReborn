@@ -480,7 +480,8 @@ public sealed partial class ClientHostGame : Game
         try { editorWorkspace = new EditorCatalogWorkspace(_startup.Files, UserDataRoot.Resolve().CustomMaps()); }
         catch (InvalidOperationException) { }
         _editor = new HostEditorSelection(_startup, _scriptStrings, _menuInput.ShowTell, workspace: editorWorkspace, sharedTemplates: _stateResources.Templates, fortNames: _stateResources.FortNames, importLoading: NativeEditorImportLoading(), stateNext: _localState.State.Next);
-        _htmlFactory.BindMapCatalog(_editor.Catalog, _htmlMenus, _scriptStrings, () => _editor.CurrentName, () => _editor.PendingName);
+        _htmlFactory.BindMapCatalog(_editor.Catalog, _htmlMenus, _scriptStrings, () => _editor.CurrentName, () => _editor.PendingName,
+            value => Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(TranslateOuter(value)))); // Edit 맵 목록 이동 행 번역을 원문 표시 BYTE로 연결한다. 2026-12-22 DN-OPTTR-1-03
         _menuInput.BindEditor(_editor);
         // R4-5d: 같은 메뉴 입력이 현재 전투 Session의 AI/간헐천 세 명령을 원문 순서로 전달한다.
         BindNativeAiUtilityCommand();
@@ -549,6 +550,22 @@ public sealed partial class ClientHostGame : Game
         _menuInput.WorldObjectPickup = HandleNativeWorldPrimaryClick;
         // 오른쪽 누름 Pick 관문은 같은 활성 커서·정지 관문 뒤에 연결한다. 메뉴 열기는 R6-G5c2다.
         _menuInput.WorldObjectMenu = HandleNativeWorldObjectMenu;
+        // 미션·전투 입력의 생산·회전·건설 이력·게임 시간·잃은 위치·정지 키를 원문 순서로 연결한다.
+        // 근거: cpppj UserInput.cpp와 UberGump.cpp 1890~1932행. 2026-12-22 DN-BRKEY-1-01·02에서 추가했다.
+        _menuInput.ProductionShortcut = QueueNativeProductionShortcut;
+        _menuInput.PauseKey = DispatchNativePauseKey;
+        _menuInput.RotationKey = DispatchNativeRotationKey;
+        _menuInput.ConstructionHistoryKey = DispatchNativeConstructionHistoryKey;
+        _menuInput.GameTimeKey = DispatchNativeGameTimeKey;
+        _menuInput.LostPositionKey = DispatchNativeLostPositionKey;
+        // 메인 메뉴 창·팝업 ESC는 미션 ESC와 분리해 현재 창을 닫는다. 2026-12-22 DN-ESC-1
+        _menuInput.MainMenuEscape = input =>
+        {
+            if (_missionSession is not null || !GameMenuCommands.IsEscapeKeyPress(input)) return false;
+            if (_nativeLoadingActive) return true;
+            _menuInput.CloseMainMenuWindows();
+            return true;
+        };
         // 메뉴 사제 건설은 같은 일반 명령 꼬리에 연결한다. 근거: cpppj CampaignObjectMenuClient.cpp 183~194행이다.
         _menuInput.PriestBuildCommand = HandleNativePriestBuildCommand;
         _menuInput.ObjectCommand = HandleNativeObjectCommand;
@@ -1320,6 +1337,10 @@ public sealed partial class ClientHostGame : Game
         }
         // 메뉴의 번개/장기 프로세스도 같은 원문 Kernel 위치에서 실행한다. Movie 잠금은 그대로 건너뛴다.
         else if (_clientClock.Initialized && !movieLocked) _kernel.RunFrame();
+        // 전투 중 T로 켠 게임 시간 안내를 매 프레임 갱신한다. 근거: cpppj ClientMain.cpp 652행. 2026-12-22 DN-BRKEY-1-02
+        if (!movieLocked && _nativeWarnings is not null && _missionSession is not null
+            && _surfaceGlobals.Storage.OwnerMode.Battle && _gameplay.ShowGameTime.Value != 0)
+            _nativeWarnings.GameTimeStatus();
         bool menuDrew = false;
         // 튜토리얼 목표 표시: 원본 Frame·Compose 끝의 두 호출과 같은 그리기 전 위치에서 갱신한다.
         UpdateNativeTutorialObjective();

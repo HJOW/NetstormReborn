@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Client.Scripting;
+using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Host;
 
@@ -45,6 +46,7 @@ public sealed class HostEditorSelection : IDisposable
         string language = startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
         byte[]? bytes = startup.Files.TryReadAllBytes("d/xlat." + language);
         var translation = bytes == null ? null : Netstorm.Assets.XlatTable.FromFileBytes(bytes);
+        // 맵 목록 번역 결과를 원문 표시 BYTE로 부호화해 Tell 메뉴 라벨과 같은 인코딩을 쓴다. 2026-12-22 DN-OPTTR-1-03
         Catalog = new SoloMapCatalog(startup.Files, startup.Configuration, new SoloMapCatalogEffects
         {
             SerializationGlobals = sharedTemplates?.SerializationGlobals,
@@ -56,7 +58,7 @@ public sealed class HostEditorSelection : IDisposable
             TypeCount = () => PatchTypeCount,
             AllocationBytes = ClientAllocationBytes.ReadCurrent,
             UserName = () => UserName,
-            Translate = text => translation?.Translate(text) ?? text,
+            Translate = text => Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(translation?.Translate(text) ?? text)),
             EnumeratePaths = pattern =>
             {
                 // 최초 Edit 이관이 필요할 때만 같은 로딩 창을 열고, 끝나면 해당 창만 닫는다.

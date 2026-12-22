@@ -91,6 +91,7 @@ public sealed partial class ClientHostGame
             hooks.CompatibilityFrameQualities = [("Basic", 0, frameQuality == 0), ("Enhanced", 1, frameQuality == 1)];
             hooks.CompatibilityLanguages = GameMenuCompatibility.LanguageChoices(
                 ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage")));
+            hooks.PostProcessOptions = _fsr is not null; // 후처리 장치가 준비된 환경에서만 게임 중 Anti-Aliasing 행을 노출한다. 2026-12-22 DN-OPTTR-1-04
             session.BindGameMenuSession(hooks);
             if (playerList) return new RawGameMenuPlayers(hooks).Open(true);
             Func<uint, uint> globals = hooks.Global!;

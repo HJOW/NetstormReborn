@@ -18,8 +18,9 @@ public sealed class WorldObjectMenuOpenHooks
     public Action<int>? Summary { get; init; }
     /// <summary>현재 객체의 실제 가상 파생 항목을 작성한다.</summary>
     public Action<int>? Populate { get; init; }
-    /// <summary>현재 카메라로 월드 좌표를 화면 좌표로 투영한다.</summary>
-    public Func<float, float, float[]>? Project { get; init; }
+    /// <summary>현재 카메라로 월드 좌표를 정수 화면 좌표로 투영한다.</summary>
+    /// <remarks>원문 ProjectCameraView처럼 정수 배열을 돌려준다. 2026-12-22 DN-OBJPOS-1에서 float 비트 오해를 고쳤다.</remarks>
+    public Func<float, float, int[]>? Project { get; init; }
     /// <summary>실제 첫 종속 Form을 조회한다.</summary>
     public Func<int, int>? Content { get; init; }
     /// <summary>내용물 kind의 현재 TYPE 사정거리를 조회한다.</summary>
@@ -108,8 +109,9 @@ public sealed class RawWorldObjectMenuOpen
     public void Position(int sid)
     {
         ReadOnlySpan<byte> raw = Raw(sid);
-        float[] point = Need(_hooks.Project)(BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), BinaryPrimitives.ReadSingleLittleEndian(raw[18..]));
-        uint x = BitConverter.SingleToUInt32Bits(point[0]);
+        // 원문 ProjectCameraView는 정수 화면 좌표를 돌려주며 위치 계산은 그 값을 부호 없는 정수로 쓴다.
+        int[] point = Need(_hooks.Project)(BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), BinaryPrimitives.ReadSingleLittleEndian(raw[18..]));
+        uint x = unchecked((uint)point[0]);
         int form = Need(_hooks.Content)(sid);
         if (form != 0)
         {
@@ -124,7 +126,7 @@ public sealed class RawWorldObjectMenuOpen
             if (Signed(left) < 0) left = 0u - left;
             x = Signed(right) <= Signed(left) ? x + padding : leftPosition;
         }
-        Need(_hooks.Attach)(sid, Signed(x), unchecked((int)Truncate(point[1])));
+        Need(_hooks.Attach)(sid, Signed(x), point[1]);
     }
 
     /// <summary>실제 가상+ac가 비영일 때만 열기 음향을 한 번 재생하고 원래 반환값을 보존한다.</summary>

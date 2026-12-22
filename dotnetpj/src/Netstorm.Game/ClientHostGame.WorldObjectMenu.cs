@@ -82,6 +82,8 @@ public sealed partial class ClientHostGame
             ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 TYPE 정의 없음");
         var types = storage.Types;
         string TranslateBytes(string value) => TranslateNativeChatText(ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(value)));
+        // 원문 객체·운반체·사제·공장 메뉴는 서식 키를 먼저 현재 언어로 번역한 뒤 인자를 채운다. 2026-12-22 DN-OPTTR-1-02에서 추가했다.
+        string FormatMenu(string pattern, IReadOnlyList<PriestMenuArgument> arguments) => PlayerMenuText.Format(TranslateBytes(pattern), arguments);
         uint accepted = 0;
         uint attachedRoot = 0;
         menus.OpenAttached(() =>
@@ -104,7 +106,7 @@ public sealed partial class ClientHostGame
                 HasHitPoints = target => session.Reward.HasHitPoints(target),
                 Count = target => virtuals.Level(unchecked((uint)target)),
                 SalvageRefund = (target, type, count) => session.Reward.SalvageRefund(target, type, unchecked((int)count)),
-                Format = PlayerMenuText.Format,
+                Format = FormatMenu,
                 ItemCount = () => menus.Menu.ItemCount(),
                 Separator = () => menus.Controls.AddSeparator(),
                 Item = (label, command, parameter) =>
@@ -156,7 +158,7 @@ public sealed partial class ClientHostGame
                 PathActive = _ => throw new InvalidOperationException("월드 운반체 경로 활성 조회 미연결(R6-G5c2b3)"),
                 DropPoint = (_, _) => throw new InvalidOperationException("월드 운반체 내려놓기 위치 미연결(R6-G5c2b3)"),
                 Description = type => type < (uint)types.Count ? TranslateNativeChatText(types[(int)type].Description) : throw new ArgumentOutOfRangeException(nameof(type), "월드 운반체 실제 TYPE 범위"),
-                Format = PlayerMenuText.Format,
+                Format = FormatMenu,
                 Header = value => menus.Controls.AddHeader(Encoding.Latin1.GetBytes(value)),
                 Item = (label, command, parameter, enabled) => menus.Controls.AddText(Encoding.Latin1.GetBytes(label), command, parameter, true, enabled, false),
                 DamageableMenu = target => worldObject.OpenDamageable(target),
@@ -190,7 +192,7 @@ public sealed partial class ClientHostGame
                 Cost = type => session.Reward.TypeCostUnits(type),
                 Money = owner => BitConverter.UInt32BitsToSingle(session.Sp.Get(owner)),
                 Description = type => type < (uint)types.Count ? TranslateNativeChatText(types[(int)type].Description) : throw new ArgumentOutOfRangeException(nameof(type), "월드 사제 실제 TYPE 범위"),
-                Format = PlayerMenuText.Format,
+                Format = FormatMenu,
                 BeginFancy = () => menus.Widgets.BeginFancy(),
                 BeginVertical = () => menus.Widgets.BeginVertical(0),
                 Title = value => menus.Controls.AddTitle(Encoding.Latin1.GetBytes(value)),
@@ -223,7 +225,7 @@ public sealed partial class ClientHostGame
                 Description = type => type < (uint)types.Count ? TranslateNativeChatText(types[(int)type].Description) : throw new ArgumentOutOfRangeException(nameof(type), "월드 공장 실제 TYPE 범위"),
                 Mana = AiTypeRequiredEnergy.BindAiTypeRequiredEnergy(types, definitions),
                 HelpWord = () => _localState.HelpWord.Value ?? throw new InvalidOperationException("월드 공장 메뉴의 실제 도움말 없음"),
-                Format = PlayerMenuText.Format,
+                Format = FormatMenu,
                 BeginFancy = () => menus.Widgets.BeginFancy(),
                 Title = value => menus.Controls.AddTitle(Encoding.Latin1.GetBytes(value)),
                 Header = value => menus.Controls.AddHeader(Encoding.Latin1.GetBytes(value)),
@@ -285,7 +287,7 @@ public sealed partial class ClientHostGame
                 BeginFancy = () => menus.Widgets.BeginFancy(),
                 Summary = target => info.Summary(target),
                 Populate = target => DispatchWorldObjectMenuPopulate(session, target, slot.Populate, worldObject, variants, priestMenu, carrierMenu, factoryMenu),
-                Project = (x, y) => { var projected = RawCameraView.Project(session.Gameplay.Camera.Snapshot, x, y); return new float[] { projected.X, projected.Y }; },
+                Project = (x, y) => { ScreenPoint projected = RawCameraView.Project(session.Gameplay.Camera.Snapshot, x, y); return new int[] { projected.X, projected.Y }; },
                 Content = target => session.PriestWorld.Carrier.FindContained(target, 1, 0, 0),
                 Range = kind => kind < (uint)types.Count ? types[(int)kind].Range : throw new ArgumentOutOfRangeException(nameof(kind), "월드 객체 메뉴의 실제 TYPE 범위"),
                 MenuWidth = () =>

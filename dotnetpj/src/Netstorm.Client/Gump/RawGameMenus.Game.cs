@@ -95,6 +95,9 @@ public sealed class GameMenuGameHooks
     /// <summary>원본 세 행 뒤에 추가하는 Windows10/11 호환 해상도다. 비어 있으면 원문 동작을 유지한다.</summary>
     /// <remarks>사용법은 Options 작성이 호환 해상도 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 compatibilityResolutions다.</remarks>
     public IReadOnlyList<(uint Width, uint Height)> CompatibilityResolutions { get; set; } = [];
+    /// <summary>후처리 출력 장치가 있을 때만 Anti-Aliasing 토글 행을 표시한다.</summary>
+    /// <remarks>사용법은 Options 작성이 안티앨리어싱 토글 행을 넣을지 결정할 때 읽는다. 근거: cpppj RawGameMenus.cpp 155행과 UberGump.cpp ConnectPostProcessMenu다. 2026-12-22 DN-OPTTR-1-04에서 추가했다.</remarks>
+    public bool PostProcessOptions { get; set; }
     /// <summary>FSR 1.0으로 만드는 표시 해상도다. 후처리 장치가 있을 때만 채우며 비면 원문 구성 그대로다.</summary>
     /// <remarks>사용법은 Options 작성이 FSR 해상도 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 fsrResolutions다. DN 8차에서 잇는다.</remarks>
     public IReadOnlyList<(uint Width, uint Height)> FsrResolutions { get; set; } = [];
@@ -407,6 +410,8 @@ public sealed class RawGameMenuOptions
         Need(_hooks.Separator)(); Toggle("edgeScroll", "Edge Scroll in Fullscreen");
         if (Global(0x594fbc) != 0 || Global(0x5c85a4) != 0) Toggle("cursorSnapToGrid", "Cursor Snap To Grid");
         Toggle("autoDemo", "Auto-Demo"); Toggle("tellTips", "Tell Tips at Startup");
+        // 후처리 장치가 준비된 환경에서만 게임 중 옵션에도 안티앨리어싱 토글을 둔다. 근거: cpppj RawGameMenus.cpp 155행. 2026-12-22 DN-OPTTR-1-04에서 추가했다.
+        if (_hooks.PostProcessOptions) Toggle("antiAliasing", "Anti-Aliasing");
         if (Global(0x594fa4) != 0 || Global(0x5c85a4) != 0)
         {
             label = Text("Pause - ~iShift-F9~."); Check(unchecked((int)Global(0x55b4b0)) > 0 ? 1u : 0u, label, 0x542a30);
