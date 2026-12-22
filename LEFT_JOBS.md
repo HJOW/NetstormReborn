@@ -539,6 +539,8 @@ cpppj·webpj·dotnetpj의 지원 목표는 **영어·한국어·일본어·독�
 - [ ] **캠페인 선택 창의 잘린 안내문(DN 2.388 확인).** 한국어에서 "어느 부분을 플레이하시겠…"의 끝이 창 너비에 잘린다(DN·cpppj 같음). 완료 기준: 문장이 모두 보이게 하거나 줄을 바꾸고 다섯 언어를 확인한다.
 - [ ] **스커미시 시작 창의 영어(DN 2.388 확인).** 한국어에서도 `Skirmish`·`1 AI`·`Go!`가 영어다(DN·cpppj 같음). 완료 기준: 번역 대상으로 정하면 공통 자료에 더하고, 영어를 유지하면 그 결정을 기록한다.
 - [ ] **cpppj 전투 방 `Game Options` 머리글의 `50%`(DN 2.392, 2026-12-23).** `client/MenuGumpControls.cpp`의 `NoArguments`는 문자열 끝의 홀로 남은 `%`에서 예외를 낸다. 전투 옵션 메뉴의 현재값 `Kill Reward 50%`가 비활성 항목이라 이 경로를 지날 것으로 보인다(코드 확인만, 실행 안 함). DN은 원본 `vsprintf`처럼 버리도록 고쳤다. 완료 기준: cpppj에서 실행해 확인하고 같은 방식으로 고친다.
+- [ ] **cpppj 전투 결과 창의 `Continue`(DN 2.393, 2026-12-23).** `tell.english` `BattleOver1`~`6`의 `GoMultiplayer,1` 이름이 `client/UberGump.cpp` `DialogScriptCode`에 없어 단추를 눌러도 아무 일도 없을 것으로 보인다(코드 확인만, 실행 안 함). 원본 명령 표의 번호는 `0x020000c4`다. 완료 기준: cpppj에서 확인하고 옵션 `Connect`와 같은 경로에 잇는다.
+- [ ] **cpppj 배포판의 개발 환경 저장 게임(DN 2.393, 2026-12-23).** `package-cpppj.ps1`이 `originals/d`를 그대로 담아 `MyOnlineGame.fort`가 배포된다. 모든 설치본의 이름·Fort ID가 같아져 LAN의 두 번째 사람이 거절된다(DN 개발 빌드에서 재현). 완료 기준: 원본 파일은 두고 배포 목록에서만 뺀 뒤 첫 실행의 이름 입력을 확인한다. [2.393](docs/dotnet-canon-2393-20261223.md)
 
 ### 2.3 cpppj 단위 — CP-LANG-1~5(1392~1394 완료)
 

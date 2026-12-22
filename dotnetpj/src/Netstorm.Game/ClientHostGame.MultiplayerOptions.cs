@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
@@ -24,6 +25,25 @@ public sealed partial class ClientHostGame
             [.. ExtendedText.EncodeDisplayText(name), 0]);
         _editor!.State.Mode = 0;
         BinaryPrimitives.WriteUInt32LittleEndian(_localState.State.Next.Span, 6);
+    }
+
+    /// <summary>원문 GoMultiplayer 명령을 처리한다. 전투 결과 창의 Continue와 ToggleMyFirewall이 보낸다.</summary>
+    /// <param name="input">입력 큐에서 꺼낸 명령이다. y가 0이면 메인 메뉴 경로, 0이 아니면 서버 접속이다.</param>
+    /// <returns>이 명령이면 참이다.</returns>
+    /// <remarks>
+    /// 사용법: HostMenuInput.GoMultiplayer에 연결한다. y 0은 마지막 온라인 Fort를 읽고 Multiplayer Options를 열며,
+    /// 그 밖은 옵션 창의 Connect와 같은 로컬 서버 검색을 예약한다. 다음 State가 이미 예약돼 있으면 기록만 남긴다.
+    /// 2026-12-23 DN 2.393에서 추가했다. 그전에는 이름이 없어 BattleOver의 Continue 뒤 화면이 멈췄다.
+    /// </remarks>
+    private bool DispatchNativeGoMultiplayer(InputEvent input)
+    {
+        if ((input.Code & 0x03ffffff) != 0x020000c4) return false;
+        if ((input.Code & InputCode.Release) != 0) return true;
+        if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) != 0)
+            ErrorLog.Note("GoMultiplayer 무시: 다음 State가 이미 예약됨");
+        else if (input.Y == 0) RequestNativeMultiplayerFort();
+        else RequestNativeLocalServerSelection(fromOptions: true);
+        return true;
     }
 
     /// <summary>일반 State6 설치 뒤 Multiplayer Options 창을 연다.</summary>

@@ -128,7 +128,7 @@ public sealed class HostFrameDriver
     /// 프레임 제한에 닿았는지. 제한이 0이면 창을 닫을 때까지 돌므로 항상 거짓이다.
     /// </summary>
     /// <param name="frames">--frames 값.</param>
-    public bool ShouldExit(ulong frames) => frames != 0 && Frame >= frames;
+    public bool ShouldExit(ulong frames) => (frames != 0 && Frame >= frames) || _runner?.QuitRequested == true;
 
     /// <summary>
     /// 스크립트가 있으면 남은 단계 없이 끝났는지 확인한다. 프레임 제한·오류로 남은 단계를 조용히 지나치지 않기 위한 마무리 검사다.

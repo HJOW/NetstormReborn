@@ -85,7 +85,9 @@ internal static class Program
             var palette = new ClientPaletteGlobals();
             var screen = new Screen(options.Width, options.Height, palette.Loaded);
             var input = new InputQueue();
-            UiScriptRunner? runner = options.UiScriptPath is null ? null : new UiScriptRunner(UiScript.ParseFile(options.UiScriptPath), input, screen);
+            UiScriptRunner? runner = options.UiScriptPath is null && options.UiFollowPath is null ? null
+                : new UiScriptRunner(options.UiScriptPath is null ? [] : UiScript.ParseFile(options.UiScriptPath), input, screen);
+            if (options.UiFollowPath is not null) runner!.Follow(options.UiFollowPath);
             // 고정 시각 모드는 호스트 시계 원점보다 먼저 켠다. 기본 모드에서는 OS 시계를 그대로 읽는다.
             // 근거: cpppj/src/app/main.cpp 의 --fixed-frame-ms 연결. (2026-11-10 L2·L3 장치에서 추가했다)
             var clock = new HostTimeSource();

@@ -152,6 +152,33 @@ public sealed class CaptureAndScriptTests
             Drain(input));
     }
 
+    /// <summary>덧붙인 줄은 줄바꿈으로 끝난 것만 읽고, 현재 프레임에서 간격만큼 뒤에 실행하며, quit은 종료를 요청한다.</summary>
+    /// <remarks>2026-12-23 DN 2.393에서 추가했다.</remarks>
+    [Fact]
+    public void RunnerFollowsAppendedSteps()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "netstorm-follow-" + Guid.NewGuid().ToString("N") + ".tsv");
+        try
+        {
+            var input = new InputQueue();
+            var runner = new UiScriptRunner([], input, new Screen(8, 8));
+            runner.Follow(path);
+            runner.BeforeInput(15);
+            File.WriteAllText(path, "2\tesc\n3\tquit");
+            runner.BeforeInput(30);
+            runner.BeforeInput(31);
+            Assert.True(input.Empty);
+            runner.BeforeInput(32);
+            Assert.Equal([new InputEvent(0x1b, 0, 0)], Drain(input));
+            runner.AfterFrame(32);
+            File.AppendAllText(path, "\n");
+            runner.BeforeInput(45);
+            runner.BeforeInput(48);
+            Assert.True(runner.QuitRequested);
+        }
+        finally { File.Delete(path); }
+    }
+
     /// <summary>좌표 클릭은 누름·뗌 두 사건을, right는 오른쪽 버튼 두 사건을, down은 누름만, up은 뗌만 넣고 폴링 포인터를 같은 위치로 맞춘다.</summary>
     [Fact]
     public void RunnerPushesPointerEvents()

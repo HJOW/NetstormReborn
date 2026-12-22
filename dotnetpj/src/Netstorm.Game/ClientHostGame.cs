@@ -601,6 +601,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.GamePlayerList = () => _ = OpenNativeGameMenu(true);
         _menuInput.GamePauseCommand = DispatchNativeGameMenuPause;
         _menuInput.GameQuitRequest = DispatchNativeGameQuitRequest;
+        _menuInput.GoMultiplayer = DispatchNativeGoMultiplayer;
         _menuInput.GameViewCommand = DispatchNativeGameMenuView;
         _menuInput.GameDrawCommand = input => DispatchNativeScenario(input) || DispatchNativeGameMenuDraw(input);
         _menuInput.PlayerIgnoreCommand = DispatchNativePlayerIgnoreCommand;

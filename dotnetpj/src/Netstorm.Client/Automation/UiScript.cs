@@ -79,7 +79,7 @@ public sealed class UiScriptRunner
     };
 
     /// <summary>실행할 단계들(프레임 오름차순).</summary>
-    private readonly IReadOnlyList<UiStep> _steps;
+    private readonly List<UiStep> _steps;
 
     /// <summary>입력을 넣을 실제 입력 큐.</summary>
     private readonly InputQueue _input;
@@ -113,11 +113,53 @@ public sealed class UiScriptRunner
     /// <param name="snapshot">snapshot 저장 동작(없으면 BMP 캡처).</param>
     public UiScriptRunner(IReadOnlyList<UiStep> steps, InputQueue input, Screen screen, IUiControlLocator? controls = null, Action<string>? snapshot = null)
     {
-        _steps = steps;
+        _steps = [.. steps];
         _input = input;
         _screen = screen;
         _controls = controls;
         _snapshot = snapshot ?? (path => ScreenCapture.WriteBitmap(path, screen));
+    }
+
+    /// <summary>실행 중에 덧붙인 단계를 읽는 파일이다. --ui-follow가 없으면 null이다.</summary>
+    private string? _followPath;
+
+    /// <summary><see cref="_followPath"/>에서 이미 읽은 완성된 줄 수다.</summary>
+    private int _followLines;
+
+    /// <summary>덧붙인 quit 단계를 실행했는가. 호스트는 프레임 제한과 같은 경로로 정상 종료한다.</summary>
+    public bool QuitRequested { get; private set; }
+
+    /// <summary>
+    /// 검사 전용 대화식 입력을 연다. 파일 끝에 "간격⇥동작⇥인자" 줄을 덧붙이면 15프레임 안에 읽어, 마지막 단계(또는 현재 프레임)보다
+    /// 간격 프레임 뒤에 실행한다. 줄바꿈으로 끝난 줄만 읽는다. 화면을 보고 다음 입력을 정해야 하는 두 참가자 검사에 쓴다.
+    /// </summary>
+    /// <param name="path">덧붙일 파일 경로다. 아직 없어도 된다.</param>
+    /// <remarks>2026-12-23 DN 2.393에서 추가했다. 메타맵의 섬 위치가 접속마다 달라 고정 스크립트로는 같은 링에 앉을 수 없었다.</remarks>
+    public void Follow(string path) => _followPath = string.IsNullOrEmpty(path) ? throw new ArgumentException("UI follow 경로가 비어 있습니다", nameof(path)) : path;
+
+    /// <summary>덧붙은 줄을 읽어 단계 목록 끝에 넣는다. 다른 프로세스가 쓰는 중이면 다음 주기에 다시 읽는다.</summary>
+    /// <param name="frame">현재 클라이언트 프레임 번호다.</param>
+    private void ReadFollowed(ulong frame)
+    {
+        if (_followPath is null || frame % 15 != 0 || !File.Exists(_followPath)) return;
+        string text;
+        try
+        {
+            using var stream = new FileStream(_followPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream);
+            text = reader.ReadToEnd();
+        }
+        catch (IOException) { return; }
+        string[] lines = text.Split('\n');
+        // 마지막 조각은 아직 덜 쓴 줄일 수 있어 남겨 둔다.
+        for (; _followLines < lines.Length - 1; _followLines++)
+        {
+            foreach (UiStep step in UiScript.Parse([lines[_followLines]]))
+            {
+                ulong last = _steps.Count > 0 ? _steps[^1].Frame : 0;
+                _steps.Add(step with { Frame = Math.Max(last, frame) + step.Frame });
+            }
+        }
     }
 
     /// <summary>현재 화면의 실제 컨트롤 조회기를 연결한다. 메뉴 생성 전 만들어진 실행기에 사용한다.</summary>
@@ -152,6 +194,7 @@ public sealed class UiScriptRunner
     /// <param name="frame">현재 클라이언트 프레임 번호.</param>
     public void BeforeInput(ulong frame)
     {
+        ReadFollowed(frame);
         // 지난 관측은 Draw를 기다려도 입력 위치는 진행한다. 놓친 입력은 뒤 단계도 막는다.
         while (_nextInput < _steps.Count && _steps[_nextInput].Frame <= frame)
         {
@@ -199,6 +242,9 @@ public sealed class UiScriptRunner
     {
         switch (step.Operation)
         {
+            case "quit":
+                QuitRequested = true;
+                return;
             case "esc":
                 _input.Push(0x1b, 0, 0);
                 return;

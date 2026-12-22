@@ -10,5 +10,6 @@ public sealed class DialogRecoveryCommandTests
     [InlineData("StateReconnect", 0x020000abu)]
     [InlineData("DelStateFile", 0x020000acu)]
     [InlineData("ForceServerDeath", 0x020000a9u)]
+    [InlineData("GoMultiplayer", 0x020000c4u)] // 전투 결과 창의 Continue다. 2026-12-23 DN 2.393에서 더했다.
     public void RecoveryButtonNamesMapToCommands(string name, uint command) => Assert.Equal(command, DialogScriptCommands.Lookup(name));
 }

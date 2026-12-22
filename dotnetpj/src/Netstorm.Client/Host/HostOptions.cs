@@ -43,6 +43,10 @@ public sealed class HostOptions
     /// <summary>UI 스크립트 경로. 없으면 null이다. --ui-script 로 정한다.</summary>
     public string? UiScriptPath { get; private set; }
 
+    /// <summary>실행 중에 덧붙인 UI 단계를 읽는 파일이다. --ui-follow 로만 정하는 검사 전용 값이며 일반 실행에서는 null이다.</summary>
+    /// <remarks>2026-12-23 DN 2.393에서 추가했다.</remarks>
+    public string? UiFollowPath { get; private set; }
+
     /// <summary>건너뛴 관측 보고서 경로. 없으면 null이다. --ui-report 로 정한다.</summary>
     public string? UiReportPath { get; private set; }
 
@@ -166,6 +170,9 @@ public sealed class HostOptions
                     break;
                 case "--ui-script":
                     options.UiScriptPath = TakeValue(args, ref i, "--ui-script");
+                    break;
+                case "--ui-follow":
+                    options.UiFollowPath = TakeValue(args, ref i, "--ui-follow");
                     break;
                 case "--ui-report":
                     options.UiReportPath = TakeValue(args, ref i, "--ui-report");

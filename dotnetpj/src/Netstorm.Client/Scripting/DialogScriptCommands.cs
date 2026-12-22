@@ -31,6 +31,8 @@ public static class DialogScriptCommands
             "newfort" => 0x02000079, "screenmodeabschange" => 0x02000030, "screenmodechange" => 0x02000002,
             "acceptscreenmodechange" => 0x020000e4, "serverforcebattlestart" => 0x020000f5,
             // 비정상 종료 뒤 "재접속을 시도할까요" 안내의 버튼과 서버 이전 명령이다. (2026-12-20 2.353)
+            // 전투 결과 창(BattleOver1~6)의 Continue 단추다. 원본 이름 표의 Connect와 같은 번호다. (2026-12-23 2.393)
+            "gomultiplayer" => 0x020000c4,
             "delstatefile" => 0x020000ac, "statereconnect" => 0x020000ab, "forceserverdeath" => 0x020000a9, _ => 0xffffffff
         };
         return command != 0xffffffff ? command : MissionGuideInput.ControlScriptCode(name);

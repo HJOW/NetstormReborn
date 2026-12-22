@@ -103,6 +103,10 @@ public sealed class HostMenuInput
     /// <summary>대본 &lt;$ViewSpot,(XxY)&gt;(0x020000d9) 명령으로 카메라를 옮긴다.</summary>
     /// <remarks>2026-12-20 2.328에서 추가했다. 근거: cpppj src/client/UberGump.cpp의 kViewSpotCommand 분기다.</remarks>
     public Func<InputEvent, bool>? ViewSpot { get; set; }
+
+    /// <summary>원문 GoMultiplayer/Connect 명령(0x020000c4)의 실제 Game 소비자다. 처리하면 참이다.</summary>
+    /// <remarks>사용법: Game이 연결한다. 전투 결과 창의 Continue가 이 명령을 보낸다. 2026-12-23 DN 2.393에서 추가했다.</remarks>
+    public Func<InputEvent, bool>? GoMultiplayer { get; set; }
     /// <summary>활성 커서 뒤 선택 모드의 실제 월드 객체 취득을 처리한다.</summary>
     public Func<InputEvent, bool>? WorldObjectPickup { get; set; }
     /// <summary>활성 커서 뒤 실제 월드 우클릭 Pick 관문을 처리한다.</summary>
@@ -384,6 +388,7 @@ public sealed class HostMenuInput
         if (EditorTestBattle?.Invoke(input) == true) { _changed(); return false; }
         if (EditorAddIsland?.Invoke(input) == true) { _changed(); return false; }
         if (ViewSpot?.Invoke(input) == true) { _changed(); return false; }
+        if (GoMultiplayer?.Invoke(input) == true) { _changed(); return false; }
         if ((input.Code & 0x03ffffff) == RawIntroMenu.PlayIntroCommand)
         {
             _ = RawIntroMenu.DispatchPlayIntroInput(input, _introState ?? throw new InvalidOperationException("PlayIntro의 실제 Native 상태 미연결"));

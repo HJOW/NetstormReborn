@@ -67,7 +67,8 @@
     <Content Include="../../../assets/lang/french/d/help.french" Link="lang/french/d/help.french" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../assets/lang/spanish/d/help.spanish" Link="lang/spanish/d/help.spanish" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- 분석 원본 대신 관리 게임 자료를 개발/배포 출력에 함께 복사한다. -->
-    <ManagedGameData Include="$(GameDataSourceDirectory)/**/*" Exclude="$(GameDataSourceDirectory)/MOVIE/*.smk" />
+    <!-- d/MyOnlineGame.fort는 개발 환경에서 만들어진 저장 게임이라 뺀다. 담으면 모든 설치본이 같은 이름·Fort ID를 가져 LAN에서 두 번째 사람이 거절된다. 없으면 게임이 새로 만들고 이름을 묻는다. 2026-12-23 DN 2.393. -->
+    <ManagedGameData Include="$(GameDataSourceDirectory)/**/*" Exclude="$(GameDataSourceDirectory)/MOVIE/*.smk;$(GameDataSourceDirectory)/d/MyOnlineGame.fort" />
     <Content Include="@(ManagedGameData)" Link="game-data/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- 불완전한 데이터와 원본 실행 파일의 혼입을 빌드에서 거부한다. -->
