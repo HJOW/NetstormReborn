@@ -66,7 +66,7 @@ export function readCppLanSocketInput(folder){
         if(manifest.deadlines===true){const raw=gunzipSync(read(role+'.deadlines.tsv.gz')),expected=manifest.raw[role]['deadlines.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ 기한 관측 원시 해시 불일치');deadlines=parseCppFrameDeadlines(raw.toString('utf8'),frameTable);}
         let clientGlobals=null,gameplayGlobals=null,gameplayOwners=null,surfaceTypes=null,surfaceSpatial=null,localState=null,connectionRegistry=null,surfaceLists=null,chunkMap=null,productionDeck=null; // 옛 실행에 없는 전역을 다른 실행에서 가져오지 않는다.
         // 두 Session 시점마다 실제 파일과 같은 응답에서 기록한 해시 선언을 함께 검증한다.
-        for(const label of ['begin','settled']){
+        for(const label of client.labels){
             const chunkName=role+'.'+label+'.chunk-map.tsv.gz',chunkExpected=replay.result.clients.find(value=>value.role===role)[label].chunkMap; // 같은 요청의 청크다.
             if(Object.hasOwn(manifest.files,chunkName)!==(manifest.chunkMap===true)||Boolean(chunkExpected)!==(manifest.chunkMap===true))throw new Error('C++ 청크 선언/원문 존재 불일치');
             let chunkRaw=Buffer.alloc(0); // 기존 실행은 새 자료를 합성하지 않는다.

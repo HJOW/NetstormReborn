@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 
 // MCP AfterFrame은 마지막 동작 프레임+wait_frames에서 응답한다. 문자/좌표/역할을 정규화해 덮지 않는다.
 export function parseCppLanActions(text, role) {
-    const entries = JSON.parse(text); if (!Array.isArray(entries) || !entries.length || !['host', 'peer', 'remote'].includes(role)) throw new Error('C++ 동작 기록의 배열/역할 오류');
+    const entries = JSON.parse(text); if (!Array.isArray(entries) || !entries.length || !['host', 'peer', 'remote', 'remote2'].includes(role)) throw new Error('C++ 동작 기록의 배열/역할 오류');
     let previousFrame = 0, previousId = 0, previousSeconds = 0; // 앞선 실제 동작/요청/관측 시각으로 역행과 중복을 거부한다.
     return entries.map(entry => { // 선택한 입력 호출의 순서·단일 동작·정상 응답과 실제 프레임을 함께 검증한다.
         const request = entry?.request, args = request?.params?.arguments, response = entry?.result;

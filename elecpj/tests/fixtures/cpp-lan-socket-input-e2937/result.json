@@ -1,0 +1,590 @@
+{
+  "passed": true,
+  "exeSha256": "d5af3bdcde2e9a51b71ea1001f4a54a868941bc0331cabe39ecfe860a3b26195",
+  "ports": [
+    61200,
+    61201,
+    61202,
+    61203
+  ],
+  "clients": [
+    {
+      "role": "host",
+      "begin": {
+        "sha256": "960e3a3cf3e679c6a23d228cdaa4110927bffa10d3dc255e11c8d7e6177b8a30",
+        "bytes": 822349,
+        "slots": 5096,
+        "pool": [
+          "32768",
+          "50",
+          "27672",
+          "15002",
+          "17",
+          "5078",
+          "4c3f6ec819ddc9a3"
+        ],
+        "frame": [
+          "1683",
+          "4696991602393074369"
+        ],
+        "random": [
+          "253027617",
+          "4278731580"
+        ],
+        "clientGlobals": {
+          "sha256": "ded4a872276ef2d7f8eed6a8f93454789dece02ff99100f5e369d97af3b42a05",
+          "bytes": 9923
+        },
+        "gameplayGlobals": {
+          "sha256": "e61e35bdc6200ec6f566f141cd4c53fc559592b9d23fb0b7bda8ee0e4e2b0873",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "b56fd9d3e9913080cc08fca11d02340be9e41194605857fb4b6c10fb1ef60f35",
+          "bytes": 1755
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "5393ec37f9a663b2506e6b2b0af49f449e161f0f9a5c6e164a65a89efedd56ee",
+          "bytes": 3595163
+        },
+        "localState": {
+          "sha256": "e31670d441aeb14477428eb5335e2cb347fbe41d26e51082241086c2de6d232a",
+          "bytes": 21483
+        },
+        "connectionRegistry": {
+          "sha256": "971684fe9997d40e7950ba992174f8506149a1af6e07a781df2e344a4e87c10e",
+          "bytes": 2631
+        },
+        "surfaceLists": {
+          "sha256": "eff8565bce7051aa9299c9caa5f83fee269de211947cbc8f7a0180c483da9c43",
+          "bytes": 8863
+        },
+        "chunkMap": {
+          "sha256": "2034d165a538d26db1a5a92acf2f2a8d6bdbc4ee4c2d824874ffcb829101cdbf",
+          "bytes": 7622
+        },
+        "productionDeck": {
+          "sha256": "87e6a4d12bbe8e10bb40b0532d97147e765b531b43c6ab31fe1a9e67c3582b65",
+          "bytes": 13285
+        }
+      },
+      "settled": {
+        "sha256": "af1478a7c0adbe7fe76c07e5b31ec6849927c9a233c24b21708ccb6068d063ec",
+        "bytes": 1162816,
+        "slots": 7224,
+        "pool": [
+          "32768",
+          "50",
+          "25544",
+          "15378",
+          "139",
+          "6709",
+          "aa29d15c2c26423"
+        ],
+        "frame": [
+          "2098",
+          "4696991660624240968"
+        ],
+        "random": [
+          "234400401",
+          "192858121"
+        ],
+        "clientGlobals": {
+          "sha256": "6ea15c53fb5b19a9409e401435f38445599abeb1a27f307158beac7f0a414c25",
+          "bytes": 9929
+        },
+        "gameplayGlobals": {
+          "sha256": "22aa4c6941b5716122a796d8843c25dc356f66be0c36da87bb4033527b029c74",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "b56fd9d3e9913080cc08fca11d02340be9e41194605857fb4b6c10fb1ef60f35",
+          "bytes": 1755
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "cc4290a85799eae0a5401234c632c41a270421609ed0c2f387692e8a4b2507b9",
+          "bytes": 3602208
+        },
+        "localState": {
+          "sha256": "9db7686d71c7e35846016cedc330245e4b727d427623c699100351559bd6a41f",
+          "bytes": 21469
+        },
+        "connectionRegistry": {
+          "sha256": "96539b870a01485240a395fb9a8ef51e530c349a2b9949af8e4b5797d53eb334",
+          "bytes": 2937
+        },
+        "surfaceLists": {
+          "sha256": "c4c22437a1e6b2b11128328875b1a6a437ce84291337e058f8bf4cec5b40fcc3",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "061918c764d78bc2b82af7e9dfc23b8a73d932f763a1a48096459cb830fd7bdb",
+          "bytes": 7642
+        },
+        "productionDeck": {
+          "sha256": "87e6a4d12bbe8e10bb40b0532d97147e765b531b43c6ab31fe1a9e67c3582b65",
+          "bytes": 13285
+        }
+      },
+      "reconnected": {
+        "sha256": "01dad755d5fed6bd522b3557ada2c3857e231f28033d8a3af7b7986da75521e8",
+        "bytes": 1162823,
+        "slots": 7224,
+        "pool": [
+          "32768",
+          "50",
+          "25544",
+          "15378",
+          "139",
+          "6709",
+          "4e5f9ee3cd3feece"
+        ],
+        "frame": [
+          "3512",
+          "4696991834063610315"
+        ],
+        "random": [
+          "1371218334",
+          "460779337"
+        ],
+        "clientGlobals": {
+          "sha256": "0a22bc6dcd40361b15c3db044626f9c92bb49e8db3d2941d821c9b8d61c2c0ca",
+          "bytes": 9948
+        },
+        "gameplayGlobals": {
+          "sha256": "fc54cc929c4107ba1ad0edf913f823c2acbe62d4526ae7610dd9b82f22ed65cf",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "b56fd9d3e9913080cc08fca11d02340be9e41194605857fb4b6c10fb1ef60f35",
+          "bytes": 1755
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "6316e8f810d5741f6c0aecfea550b6b711e850696709bebc699644585bde7542",
+          "bytes": 3602208
+        },
+        "localState": {
+          "sha256": "6ba476303da4a519703a262294e31aeecd9222dd288a7ef3a0962d7f137af066",
+          "bytes": 21469
+        },
+        "connectionRegistry": {
+          "sha256": "cf5d453dae5c0f1854f5d0909cff2dc64f86e9e9cc15281ddd1ce0dd9dc88e7b",
+          "bytes": 2853
+        },
+        "surfaceLists": {
+          "sha256": "c4c22437a1e6b2b11128328875b1a6a437ce84291337e058f8bf4cec5b40fcc3",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "061918c764d78bc2b82af7e9dfc23b8a73d932f763a1a48096459cb830fd7bdb",
+          "bytes": 7642
+        },
+        "productionDeck": {
+          "sha256": "87e6a4d12bbe8e10bb40b0532d97147e765b531b43c6ab31fe1a9e67c3582b65",
+          "bytes": 13285
+        }
+      }
+    },
+    {
+      "role": "peer",
+      "begin": {
+        "sha256": "545bad08257e64e5d093f0b62af2ff4996392d9867d0c83d6fca5cada19b82b4",
+        "bytes": 1085302,
+        "slots": 6739,
+        "pool": [
+          "32768",
+          "50",
+          "26035",
+          "15000",
+          "25",
+          "6709",
+          "fdeb36ec8511832d"
+        ],
+        "frame": [
+          "964",
+          "4696991610012346352"
+        ],
+        "random": [
+          "1165850948",
+          "2061251643"
+        ],
+        "clientGlobals": {
+          "sha256": "638329aca32b38957c783ee7d3c7609c52cb64ecd5251080b3883752bb9f95e4",
+          "bytes": 9903
+        },
+        "gameplayGlobals": {
+          "sha256": "6da33dc397826000d0e6a138eb7a6d03de52817bbc0c07a174ab1ca18a8356ef",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "6b8f0e70631fa0025a382729cb0ce37630767ab7ff880e3e88e1b434cd8f4306",
+          "bytes": 1755
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "6c9f07aabf39b17d282bb852e879d61cc93e27a9ea3ceb7c1389de2f354465b2",
+          "bytes": 3600832
+        },
+        "localState": {
+          "sha256": "cbb9947e0de0d9eae28bb6ba241004aa10719b98260c23ac67af7f395c54a9b4",
+          "bytes": 21505
+        },
+        "connectionRegistry": {
+          "sha256": "a42f125630fab3b7375849a2a4d268379a349ad05285bf8b7efa5d6012cb278e",
+          "bytes": 2631
+        },
+        "surfaceLists": {
+          "sha256": "e61bc6f1f2ba134317db41fcd3ccf2116af61e360b1913bfd7c4d857b53ee2f2",
+          "bytes": 8879
+        },
+        "chunkMap": {
+          "sha256": "061918c764d78bc2b82af7e9dfc23b8a73d932f763a1a48096459cb830fd7bdb",
+          "bytes": 7642
+        },
+        "productionDeck": {
+          "sha256": "d3f43bcdb666fc4d3010809be89b07d52a35f11ffb4a7376b3eb34818013cc55",
+          "bytes": 13285
+        }
+      },
+      "settled": {
+        "sha256": "2e187e7e5a306be3872b725c7bb362dfe9828f76dfbc2cf486a55320df9ffa18",
+        "bytes": 1162815,
+        "slots": 7224,
+        "pool": [
+          "32768",
+          "50",
+          "25922",
+          "15000",
+          "139",
+          "6709",
+          "f00e562d280439ff"
+        ],
+        "frame": [
+          "1411",
+          "4696991672272192274"
+        ],
+        "random": [
+          "3888322852",
+          "3823050093"
+        ],
+        "clientGlobals": {
+          "sha256": "492d62372aa910fb860ebefea8513e0bd9485863b77dd9fdf87842d29a609e95",
+          "bytes": 9926
+        },
+        "gameplayGlobals": {
+          "sha256": "e2a90df4301c305ed1ee03afbce07caba088d81f896f4c00e3ac7485ab460181",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "6c4e3be5766d8570a09650362da94e754ef0b7920079157dbe239ca283e2091c",
+          "bytes": 1751
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "f2f740062ad6e403197349a29f6e16544bd42802da1d44f1e67d9c007f16fa54",
+          "bytes": 3602217
+        },
+        "localState": {
+          "sha256": "cf96f23117cf3317b60090ba9281d6678531c6b05954c0adaea5d4083f5004fd",
+          "bytes": 21483
+        },
+        "connectionRegistry": {
+          "sha256": "c0dc2526dbad4132867c20de10cd5479b9aafcc03f4d89d7abd8f2dcfe46c22a",
+          "bytes": 2631
+        },
+        "surfaceLists": {
+          "sha256": "c4c22437a1e6b2b11128328875b1a6a437ce84291337e058f8bf4cec5b40fcc3",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "061918c764d78bc2b82af7e9dfc23b8a73d932f763a1a48096459cb830fd7bdb",
+          "bytes": 7642
+        },
+        "productionDeck": {
+          "sha256": "d3f43bcdb666fc4d3010809be89b07d52a35f11ffb4a7376b3eb34818013cc55",
+          "bytes": 13285
+        }
+      },
+      "reconnected": {
+        "sha256": "4080715aef8e80cce04c5bade223fba1130565ebf3e861b8ec9d6a621aed6a64",
+        "bytes": 1162779,
+        "slots": 7224,
+        "pool": [
+          "32768",
+          "50",
+          "25922",
+          "15000",
+          "140",
+          "6709",
+          "3204a882e021b32b"
+        ],
+        "frame": [
+          "2794",
+          "4696991841974940074"
+        ],
+        "random": [
+          "946891447",
+          "2458785965"
+        ],
+        "clientGlobals": {
+          "sha256": "3451de2dd6198f5cbf39ce745e17f3bf8907421320a5bee843de4f70e113622e",
+          "bytes": 9936
+        },
+        "gameplayGlobals": {
+          "sha256": "75ef9caa08498a473efa493791fe2f6b547c25f8a78a77da8c3026c830047b46",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "6c4e3be5766d8570a09650362da94e754ef0b7920079157dbe239ca283e2091c",
+          "bytes": 1751
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "c54dc8a325c7c6475de147bd011e5721e4dc5f7004ce48b3bbce2c38fedd504c",
+          "bytes": 3602221
+        },
+        "localState": {
+          "sha256": "bfd5d137097854ae71a9e6620203ed577c01fdc06624fdaa90ab13dc18782f00",
+          "bytes": 21485
+        },
+        "connectionRegistry": {
+          "sha256": "8cc3f1aa5e657b3f8bc72640b28282c4eb4a865689b579416da3990e01987307",
+          "bytes": 2631
+        },
+        "surfaceLists": {
+          "sha256": "c4c22437a1e6b2b11128328875b1a6a437ce84291337e058f8bf4cec5b40fcc3",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "061918c764d78bc2b82af7e9dfc23b8a73d932f763a1a48096459cb830fd7bdb",
+          "bytes": 7642
+        },
+        "productionDeck": {
+          "sha256": "d3f43bcdb666fc4d3010809be89b07d52a35f11ffb4a7376b3eb34818013cc55",
+          "bytes": 13285
+        }
+      }
+    },
+    {
+      "role": "remote",
+      "begin": {
+        "sha256": "730a184378644c12baffbcdb497e4c02161f42bd2d8192670d0b317c2d46a8a6",
+        "bytes": 1162672,
+        "slots": 7224,
+        "pool": [
+          "32768",
+          "50",
+          "25922",
+          "15000",
+          "138",
+          "6709",
+          "8dfa633c22c3d265"
+        ],
+        "frame": [
+          "218",
+          "4696991618679590355"
+        ],
+        "random": [
+          "4141640367",
+          "3050610086"
+        ],
+        "clientGlobals": {
+          "sha256": "c27b83f9a167c77186766d13678187cd370ad97f6da164f4daa6724de49132b9",
+          "bytes": 9940
+        },
+        "gameplayGlobals": {
+          "sha256": "48cd429fdbdadae64638e8eaa5b6fc8b26191859c32a43036da4f1c60da5da80",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "037d7e9d24d51a76a663e980d83c3760fdfea1cc2bb4c3402c14e34f69723c8d",
+          "bytes": 1751
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "cec896638e0a3a07665e33aad9e694fa74a1416967ff196be1ffbf2cb0e516f0",
+          "bytes": 3602161
+        },
+        "localState": {
+          "sha256": "ca9fc348384e6b9dc7751bae0cb941a79fc84921242744d8b6c88cbf9da623f5",
+          "bytes": 21480
+        },
+        "connectionRegistry": {
+          "sha256": "f33dc1e4757f1b82c8b0e573cbb3e0687a7a05aeb31a8f02ed7830045a6c5a1a",
+          "bytes": 2799
+        },
+        "surfaceLists": {
+          "sha256": "c4c22437a1e6b2b11128328875b1a6a437ce84291337e058f8bf4cec5b40fcc3",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "061918c764d78bc2b82af7e9dfc23b8a73d932f763a1a48096459cb830fd7bdb",
+          "bytes": 7642
+        },
+        "productionDeck": {
+          "sha256": "5811aa022462f66ada4652e7192c91a79cdeb724a711f9f24bf4e95ad7a27113",
+          "bytes": 13293
+        }
+      },
+      "settled": {
+        "sha256": "39a831a58ad58e5751411206744e5af09b778d8ee1ac2494a5db2985b10e2898",
+        "bytes": 1162753,
+        "slots": 7224,
+        "pool": [
+          "32768",
+          "50",
+          "25922",
+          "15000",
+          "139",
+          "6709",
+          "c45f255dcab741d6"
+        ],
+        "frame": [
+          "729",
+          "4696991683963093254"
+        ],
+        "random": [
+          "1319339119",
+          "2011058144"
+        ],
+        "clientGlobals": {
+          "sha256": "34f4fc672818d5719b27afa67868be4872f0f95e2f829fc81986f8bbfc3df180",
+          "bytes": 9897
+        },
+        "gameplayGlobals": {
+          "sha256": "48cd429fdbdadae64638e8eaa5b6fc8b26191859c32a43036da4f1c60da5da80",
+          "bytes": 438
+        },
+        "gameplayOwners": {
+          "sha256": "037d7e9d24d51a76a663e980d83c3760fdfea1cc2bb4c3402c14e34f69723c8d",
+          "bytes": 1751
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "4a7436b28f055279a34b5da66841a372571020d63eee03d5e69aa7a1dde7da97",
+          "bytes": 3602160
+        },
+        "localState": {
+          "sha256": "495f13e0be041adcf2956e17f7bd9a7cf2983aa1ff041cfd0719aa946faee878",
+          "bytes": 21480
+        },
+        "connectionRegistry": {
+          "sha256": "19e60648deb6f6bc131b2a3b7008a0f3c7a4ae5deb6025d4eb25b1579efbcdb3",
+          "bytes": 2631
+        },
+        "surfaceLists": {
+          "sha256": "c4c22437a1e6b2b11128328875b1a6a437ce84291337e058f8bf4cec5b40fcc3",
+          "bytes": 9036
+        },
+        "chunkMap": {
+          "sha256": "061918c764d78bc2b82af7e9dfc23b8a73d932f763a1a48096459cb830fd7bdb",
+          "bytes": 7642
+        },
+        "productionDeck": {
+          "sha256": "5811aa022462f66ada4652e7192c91a79cdeb724a711f9f24bf4e95ad7a27113",
+          "bytes": 13293
+        }
+      }
+    },
+    {
+      "role": "remote2",
+      "reconnected": {
+        "sha256": "1b5af4ce3ccf3b79e4de4128f6d3e70ec536a8887a92a913ca756b0c42641660",
+        "bytes": 1162744,
+        "slots": 7224,
+        "pool": [
+          "32768",
+          "50",
+          "25922",
+          "15000",
+          "138",
+          "6709",
+          "88e512508cef807c"
+        ],
+        "frame": [
+          "265",
+          "4696991849980759114"
+        ],
+        "random": [
+          "3642905517",
+          "603913257"
+        ],
+        "clientGlobals": {
+          "sha256": "2716a1e7289e143baf4521540399db55f2b449261b536e9f1569a45c515edcfb",
+          "bytes": 9847
+        },
+        "gameplayGlobals": {
+          "sha256": "2980360973f2ea6d122d4febbc1f1346135005a337a32886c85f4cdecab1204a",
+          "bytes": 443
+        },
+        "gameplayOwners": {
+          "sha256": "bad98d472a30fa3a83eeedc5ec0f27b57fbc789c26dfa428dee6943a6972317e",
+          "bytes": 1751
+        },
+        "surfaceTypes": {
+          "sha256": "3e8ac65cd6e616909403fd86de461417c5568a9f5515aab0d57ce5bccadd2eba",
+          "bytes": 27617
+        },
+        "surfaceSpatial": {
+          "sha256": "36971d3b1436285bc3029e4005767ae599d73b574ed72f6637d6db412a4209f5",
+          "bytes": 3602201
+        },
+        "localState": {
+          "sha256": "24cf5e3e0cc9b8ddebc4164c33d83367e3cb0ba2fd11f97cea66affcc09fb6d6",
+          "bytes": 21550
+        },
+        "connectionRegistry": {
+          "sha256": "4b01f55460c7d0d278575cae42c945fbf82c62a0d8d717556c67d421dcdd8e1a",
+          "bytes": 2631
+        },
+        "surfaceLists": {
+          "sha256": "84ce99c1b85d16e0e272e7941e5ed8d6ba2d9afcba0c444bfd8b658a19c76175",
+          "bytes": 9032
+        },
+        "chunkMap": {
+          "sha256": "061918c764d78bc2b82af7e9dfc23b8a73d932f763a1a48096459cb830fd7bdb",
+          "bytes": 7642
+        },
+        "productionDeck": {
+          "sha256": "ef78bd711d48a47778ff61c513541281b53e8375afa51b099a482f9c01244256",
+          "bytes": 13293
+        }
+      }
+    }
+  ],
+  "steadySeconds": 3.514034299994819,
+  "reconnectPrompt": "screen_mode\t138\t1024\t768\t1024\t1\nframe_output\t0\t75\t0\t0\t0\nscreen_transition\t0\nscreen_window\t0\t0\t1040\t807\t1024\t768\t349110272\nscreen_output\t0\t0\t1024\t768\nscreen_cursor_clip\t0\t0\t1920\t1080\nraw_renderer_frame\t1\t1\t1\t1\t0\t1\t0\t0\t138\t0\t2\t905969664\t0\t0\t0\t0\nraw_renderer_cloud_area\t0\t0\t1024\t768\t0\t0\nraw_renderer_scene\t24\t0\t0\t24\t0\t0\t0\t0\t24\t0\t0\nraw_renderer_dirty_area\t1\t786432\nscreen_capture\t0\t0\t0\t0\nrecheck_cd\t0\nintro_available\t0\nmain_menu_parent\t201\t187\t1.01805e+06\t0\t0\nauto_demo\t0\nbridge_scan_global\t15000\t23001\t15072\t1.01801e+06\t10\t0\t1\t1\t0\t0\nraw_camera_frame\t0\t0\t0\t0\t6\t0\t7\t0\nfinal_ending\t0\t0\t0\nphase\t0\npage\tmain\npopup\t\nraw_fort_login\t0\t0\t805347328\t1\t1\t1\t0\nraw_fort_core\t00000000000000000000\t00000000000000000000\ntutorial_objective\t\nsize\t1024\t768\nraw_view_keys\t0\t0\t1\nraw_owner_tables\t1\t1\t0\t0\t0\t0\t0\t1304320\t1373440\t1364224\nsound_first_free\t352322818\npaused\t0\nsound\t1\nmouse_cursor\t1\t1\nraw_network_options\t1\t61203\nraw_network_target\t0\t0\t0.0.0.0\nmod_recovery\t{\"disposed\":false,\"failure\":\"\",\"kind\":3,\"prepared\":true,\"rejected\":false,\"saveFailure\":\"\"}\nlan_routes\tnull\nbridge_recovery\tnull\nmod_diag\t{\"active\":0,\"forcedOff\":false,\"seed\":0,\"sessionId\":\"\",\"snapshot\":null}\nmod_lan\tnull\npacket_execution\t{\"capacity\":128,\"count\":0,\"dropped\":0,\"guestCreateEntered\":0,\"guestRegisterEntered\":0,\"guestStartEntered\":0,\"invalid\":0,\"lastUnboundEntry\":0,\"nodes\":[],\"overflow\":false,\"typeCount\":138,\"unboundByType\":[],\"unboundDispatched\":0,\"version\":1}\nmap_menu\t0\t0\t1\tfortSpec\nhtml_window_state\t1\t2\t1\nmain_menu_globals\t0\t0\t0\t0\t0\nrotation_mode\t0\t0\nconstruction_history\t0\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\nsaved_camera\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\t3323740160\nfort_selection\t0\t4\t0\t0\t\nfort_names\t\t\t1\tfortSpec\neditor_runtime\t0\t1\t0\t1078460418\t0\nchat_manager\t1\t0\t\t10\nstatic_strings\t10240\t536870912\t536870913\t0\nplayer_core\t805347328\t1\t1620\t10\t288\t0\nsp_globals\t1\t1\t288\t71\t71\t0\t3893897841\t0\nkencloud\t905969664\t906231808\t2\t228\t2\t10\t400\t1\t989855744\t0\nfort_catalog\t0\t1\t0\tfortSpec\ncurrent_dialog\t218\nthunder_processes\t0\nraw_trace\t1\t0\t0\t0\t0\ngame_menu_bar\t0\t0\t0\nmovie_update_depth\t0\nstate_hud\t0\t1\t0\t23\t0\nconnection_table\t1\t0\t0\t1828716544\t0\nRawButtons\t8\t197\t215\t0\t4\t59\nraw_hud_owners\t1\t1\t24\t23\t23\nraw_production_gump\t24\t6\t-5\t688\t0\nraw_production_maintenance\t0\t0\t1018004.98\t0\t0\t2\t1018005.025\nraw_production_budget_flash\t0\t0\n\nminimap\t5\t0\t693\t-5\t75\t18\t0\t0\t1\t0\t0\t946445765\nraw_ui_dirty\t3668\t965\t56\nraw_ui_direct_dirty\t0\nraw_uber\t19\t1\t3\t0\t0\t1024\t768\nraw_uber_children\t19\t20\t21\t22\t23\t24\t32\t174\nraw_hud_divider\t20\t20\t-5\t0\t5\t768\t4\t60\t130\t0\t0\t918017\nraw_hud_divider\t21\t21\t0\t688\t-5\t5\t8\t0\t0\t645\t768\t918017\nraw_hud_divider\t22\t22\t0\t768\t1024\t5\t26\t0\t0\t25\t743\t918017\n\nraw_menus\t0\t0\t0\t14\t20\nraw_chat_globals\t174\t0\nraw_chat_log\t0\t0\t0\nraw_chat_completion\t0\t0\t0\nraw_chat_window\t174\t400897\t19\t178\t4195456\t0\nraw_chat_input\t174\t\nraw_external_gumps\t1\t3\nraw_nsinfo\t32\t1\t8\t1\t8\t9\t14\nraw_nsinfo_owned\t50\nraw_nsinfo_root\t32\t14\t32\t19\t395264\t33\t34\t42\t52\nraw_nsinfo_caption\t32\t2\tMain ServerPlayers in Zone 0\nraw_nsinfo_control\t70\t0\t0\t0\tready\t79\t74\t0\t0\t16\t15\t0\t2561\t0\nraw_nsinfo_control\t70\t0\t0\t0\tstart\t81\t76\t0\t0\t76\t20\t0\t2561\t0\nraw_nsinfo_control\t83\t0\t0\t0\tready\t92\t86\t0\t0\t16\t15\t0\t2561\t0\nraw_nsinfo_control\t83\t0\t0\t0\tstart\t94\t88\t0\t0\t76\t20\t0\t2561\t0\nraw_nsinfo_control\t96\t0\t0\t0\tready\t105\t98\t0\t0\t16\t15\t0\t2561\t0\nraw_nsinfo_control\t96\t0\t0\t0\tstart\t107\t100\t0\t0\t76\t20\t0\t2561\t0\nraw_nsinfo_control\t109\t0\t0\t0\tready\t118\t110\t0\t0\t16\t15\t0\t2561\t0\nraw_nsinfo_control\t109\t0\t0\t0\tstart\t120\t112\t0\t0\t76\t20\t0\t2561\t0\nraw_nsinfo_control\t122\t0\t0\t0\tready\t131\t122\t0\t0\t16\t15\t0\t2561\t0\nraw_nsinfo_control\t122\t0\t0\t0\tstart\t133\t124\t0\t0\t76\t20\t0\t2561\t0\nraw_nsinfo_control\t135\t0\t0\t0\tready\t144\t134\t0\t0\t16\t15\t0\t2561\t0\nraw_nsinfo_control\t135\t0\t0\t0\tstart\t146\t136\t0\t0\t76\t20\t0\t2561\t0\nraw_nsinfo_control\t148\t0\t0\t0\tready\t157\t146\t0\t0\t16\t15\t0\t2561\t0\nraw_nsinfo_control\t148\t0\t0\t0\tstart\t159\t148\t0\t0\t76\t20\t0\t2561\t0\nraw_nsinfo_control\t161\t0\t0\t0\tready\t170\t158\t0\t0\t16\t15\t0\t2561\t0\nraw_nsinfo_control\t161\t0\t0\t0\tstart\t172\t160\t0\t0\t76\t20\t0\t2561\t0\nraw_nsinfo_battle\t52\t0\t0\t2\t33\t2048\t\nraw_html_globals\t1\t1.01801e+06\nraw_modal_globals\t2\t218\t-83\t216\nraw_modal_node\t19\t2057\t4294967256\t218\t0\t0\nraw_modal_node\t201\t129\t4294967216\t216\t174\t19\nraw_modal_node\t20\t918017\t4294967253\t0\t200\t19\nraw_modal_node\t21\t918017\t4294967253\t0\t20\t19\nraw_modal_node\t22\t918017\t4294967253\t0\t32\t19\nraw_modal_node\t23\t398081\t4294967253\t0\t21\t19\nraw_modal_node\t24\t396929\t4294967253\t29\t23\t19\nraw_modal_node\t25\t4199041\t4294967250\t0\t26\t24\nraw_modal_node\t26\t1\t4294967251\t0\t27\t24\nraw_modal_node\t27\t6657\t4294967250\t0\t28\t24\nraw_modal_node\t28\t4609\t4294967251\t0\t31\t24\nraw_modal_node\t29\t2561\t4294967250\t0\t30\t24\nraw_modal_node\t30\t4609\t4294967251\t0\t25\t24\nraw_modal_node\t31\t918017\t4294967250\t0\t0\t24\nraw_modal_node\t32\t395264\t4294967253\t33\t24\t19\nraw_modal_node\t33\t1\t4294967250\t161\t0\t32\nraw_modal_node\t34\t4721152\t4294967250\t36\t0\t33\nraw_modal_node\t36\t513\t4294967247\t41\t0\t34\nraw_modal_node\t37\t2561\t4294967244\t38\t0\t36\nraw_modal_node\t38\t1\t4294967245\t0\t0\t37\nraw_modal_node\t39\t2561\t4294967244\t40\t37\t36\nraw_modal_node\t40\t1\t4294967245\t0\t0\t39\nraw_modal_node\t41\t513\t4294967244\t0\t39\t36\nraw_modal_node\t42\t4721152\t4294967250\t44\t34\t33\nraw_modal_node\t44\t512\t4294967247\t49\t0\t42\nraw_modal_node\t45\t2561\t4294967244\t46\t0\t44\nraw_modal_node\t46\t1\t4294967245\t0\t0\t45\nraw_modal_node\t47\t2561\t4294967244\t48\t45\t44\nraw_modal_node\t48\t1\t4294967245\t0\t0\t47\nraw_modal_node\t49\t513\t4294967244\t0\t47\t44\nraw_modal_node\t50\t0\t4294967250\t0\t42\t33\nraw_modal_node\t51\t0\t4294967250\t0\t50\t33\nraw_modal_node\t52\t2048\t4294967250\t62\t51\t33\nraw_modal_node\t53\t4721153\t4294967253\t55\t0\t52\nraw_modal_node\t55\t512\t4294967250\t60\t0\t53\nraw_modal_node\t56\t2561\t4294967247\t57\t0\t55\nraw_modal_node\t57\t1\t4294967248\t0\t0\t56\nraw_modal_node\t58\t2561\t4294967247\t59\t56\t55\nraw_modal_node\t59\t1\t4294967248\t0\t0\t58\nraw_modal_node\t60\t513\t4294967247\t0\t58\t55\nraw_modal_node\t61\t4194305\t4294967253\t0\t53\t52\nraw_modal_node\t62\t4721153\t4294967253\t64\t61\t52\nraw_modal_node\t64\t512\t4294967250\t69\t0\t62\nraw_modal_node\t65\t2561\t4294967247\t66\t0\t64\nraw_modal_node\t66\t1\t4294967248\t0\t0\t65\nraw_modal_node\t67\t2561\t4294967247\t68\t65\t64\nraw_modal_node\t68\t1\t4294967248\t0\t0\t67\nraw_modal_node\t69\t513\t4294967247\t0\t67\t64\nraw_modal_node\t70\t1\t4294967250\t80\t52\t33\nraw_modal_node\t71\t4721153\t4294967253\t73\t0\t70\nraw_modal_node\t73\t512\t4294967250\t78\t0\t71\nraw_modal_node\t74\t2561\t4294967247\t75\t0\t73\nraw_modal_node\t75\t1\t4294967248\t0\t0\t74\nraw_modal_node\t76\t2561\t4294967247\t77\t74\t73\nraw_modal_node\t77\t1\t4294967248\t0\t0\t76\nraw_modal_node\t78\t513\t4294967247\t0\t76\t73\nraw_modal_node\t79\t2561\t4294967253\t0\t71\t70\nraw_modal_node\t80\t4194305\t4294967253\t0\t81\t70\nraw_modal_node\t81\t2561\t4294967253\t82\t79\t70\nraw_modal_node\t82\t1\t4294967254\t0\t0\t81\nraw_modal_node\t83\t1\t4294967250\t93\t70\t33\nraw_modal_node\t84\t4721153\t4294967253\t86\t0\t83\nraw_modal_node\t86\t512\t4294967250\t91\t0\t84\nraw_modal_node\t87\t2561\t4294967247\t88\t0\t86\nraw_modal_node\t88\t1\t4294967248\t0\t0\t87\nraw_modal_node\t89\t2561\t4294967247\t90\t87\t86\nraw_modal_node\t90\t1\t4294967248\t0\t0\t89\nraw_modal_node\t91\t513\t4294967247\t0\t89\t86\nraw_modal_node\t92\t2561\t4294967253\t0\t84\t83\nraw_modal_node\t93\t4194305\t4294967253\t0\t94\t83\nraw_modal_node\t94\t2561\t4294967253\t95\t92\t83\nraw_modal_node\t95\t1\t4294967254\t0\t0\t94\nraw_modal_node\t96\t1\t4294967250\t106\t83\t33\nraw_modal_node\t97\t4721153\t4294967253\t99\t0\t96\nraw_modal_node\t99\t512\t4294967250\t104\t0\t97\nraw_modal_node\t100\t2561\t4294967247\t101\t0\t99\nraw_modal_node\t101\t1\t4294967248\t0\t0\t100\nraw_modal_node\t102\t2561\t4294967247\t103\t100\t99\nraw_modal_node\t103\t1\t4294967248\t0\t0\t102\nraw_modal_node\t104\t513\t4294967247\t0\t102\t99\nraw_modal_node\t105\t2561\t4294967253\t0\t97\t96\nraw_modal_node\t106\t4194305\t4294967253\t0\t107\t96\nraw_modal_node\t107\t2561\t4294967253\t108\t105\t96\nraw_modal_node\t108\t1\t4294967254\t0\t0\t107\nraw_modal_node\t109\t1\t4294967250\t119\t96\t33\nraw_modal_node\t110\t4721153\t4294967253\t112\t0\t109\nraw_modal_node\t112\t512\t4294967250\t117\t0\t110\nraw_modal_node\t113\t2561\t4294967247\t114\t0\t112\nraw_modal_node\t114\t1\t4294967248\t0\t0\t113\nraw_modal_node\t115\t2561\t4294967247\t116\t113\t112\nraw_modal_node\t116\t1\t4294967248\t0\t0\t115\nraw_modal_node\t117\t513\t4294967247\t0\t115\t112\nraw_modal_node\t118\t2561\t4294967253\t0\t110\t109\nraw_modal_node\t119\t4194305\t4294967253\t0\t120\t109\nraw_modal_node\t120\t2561\t4294967253\t121\t118\t109\nraw_modal_node\t121\t1\t4294967254\t0\t0\t120\nraw_modal_node\t122\t1\t4294967250\t132\t109\t33\nraw_modal_node\t123\t4721153\t4294967253\t125\t0\t122\nraw_modal_node\t125\t512\t4294967250\t130\t0\t123\nraw_modal_node\t126\t2561\t4294967247\t127\t0\t125\nraw_modal_node\t127\t1\t4294967248\t0\t0\t126\nraw_modal_node\t128\t2561\t4294967247\t129\t126\t125\nraw_modal_node\t129\t1\t4294967248\t0\t0\t128\nraw_modal_node\t130\t513\t4294967247\t0\t128\t125\nraw_modal_node\t131\t2561\t4294967253\t0\t123\t122\nraw_modal_node\t132\t4194305\t4294967253\t0\t133\t122\nraw_modal_node\t133\t2561\t4294967253\t134\t131\t122\nraw_modal_node\t134\t1\t4294967254\t0\t0\t133\nraw_modal_node\t135\t1\t4294967250\t145\t122\t33\nraw_modal_node\t136\t4721153\t4294967253\t138\t0\t135\nraw_modal_node\t138\t512\t4294967250\t143\t0\t136\nraw_modal_node\t139\t2561\t4294967247\t140\t0\t138\nraw_modal_node\t140\t1\t4294967248\t0\t0\t139\nraw_modal_node\t141\t2561\t4294967247\t142\t139\t138\nraw_modal_node\t142\t1\t4294967248\t0\t0\t141\nraw_modal_node\t143\t513\t4294967247\t0\t141\t138\nraw_modal_node\t144\t2561\t4294967253\t0\t136\t135\nraw_modal_node\t145\t4194305\t4294967253\t0\t146\t135\nraw_modal_node\t146\t2561\t4294967253\t147\t144\t135\nraw_modal_node\t147\t1\t4294967254\t0\t0\t146\nraw_modal_node\t148\t1\t4294967250\t158\t135\t33\nraw_modal_node\t149\t4721153\t4294967253\t151\t0\t148\nraw_modal_node\t151\t512\t4294967250\t156\t0\t149\nraw_modal_node\t152\t2561\t4294967247\t153\t0\t151\nraw_modal_node\t153\t1\t4294967248\t0\t0\t152\nraw_modal_node\t154\t2561\t4294967247\t155\t152\t151\nraw_modal_node\t155\t1\t4294967248\t0\t0\t154\nraw_modal_node\t156\t513\t4294967247\t0\t154\t151\nraw_modal_node\t157\t2561\t4294967253\t0\t149\t148\nraw_modal_node\t158\t4194305\t4294967253\t0\t159\t148\nraw_modal_node\t159\t2561\t4294967253\t160\t157\t148\nraw_modal_node\t160\t1\t4294967254\t0\t0\t159\nraw_modal_node\t161\t1\t4294967250\t171\t148\t33\nraw_modal_node\t162\t4721153\t4294967253\t164\t0\t161\nraw_modal_node\t164\t512\t4294967250\t169\t0\t162\nraw_modal_node\t165\t2561\t4294967247\t166\t0\t164\nraw_modal_node\t166\t1\t4294967248\t0\t0\t165\nraw_modal_node\t167\t2561\t4294967247\t168\t165\t164\nraw_modal_node\t168\t1\t4294967248\t0\t0\t167\nraw_modal_node\t169\t513\t4294967247\t0\t167\t164\nraw_modal_node\t170\t2561\t4294967253\t0\t162\t161\nraw_modal_node\t171\t4194305\t4294967253\t0\t172\t161\nraw_modal_node\t172\t2561\t4294967253\t173\t170\t161\nraw_modal_node\t173\t1\t4294967254\t0\t0\t172\nraw_modal_node\t174\t400897\t4294967253\t178\t22\t19\nraw_modal_node\t175\t6657\t4294967250\t176\t177\t174\nraw_modal_node\t176\t1\t4294967251\t0\t0\t175\nraw_modal_node\t177\t1\t4294967250\t192\t0\t174\nraw_modal_node\t178\t4195456\t4294967250\t180\t175\t174\nraw_modal_node\t180\t512\t4294967247\t185\t186\t178\nraw_modal_node\t181\t2561\t4294967244\t182\t0\t180\nraw_modal_node\t182\t1\t4294967245\t0\t0\t181\nraw_modal_node\t183\t2561\t4294967244\t184\t181\t180\nraw_modal_node\t184\t1\t4294967245\t0\t0\t183\nraw_modal_node\t185\t513\t4294967244\t0\t183\t180\nraw_modal_node\t186\t512\t4294967247\t191\t0\t178\nraw_modal_node\t187\t2561\t4294967244\t188\t0\t186\nraw_modal_node\t188\t1\t4294967245\t0\t0\t187\nraw_modal_node\t189\t2561\t4294967244\t190\t187\t186\nraw_modal_node\t190\t1\t4294967245\t0\t0\t189\nraw_modal_node\t191\t513\t4294967244\t0\t189\t186\nraw_modal_node\t192\t4721153\t4294967247\t194\t0\t177\nraw_modal_node\t194\t513\t4294967244\t199\t0\t192\nraw_modal_node\t195\t2561\t4294967241\t196\t0\t194\nraw_modal_node\t196\t1\t4294967242\t0\t0\t195\nraw_modal_node\t197\t2561\t4294967241\t198\t195\t194\nraw_modal_node\t198\t1\t4294967242\t0\t0\t197\nraw_modal_node\t199\t513\t4294967241\t0\t197\t194\nraw_modal_node\t200\t1\t4294967253\t0\t0\t19\nraw_modal_node\t202\t2561\t4294967213\t203\t0\t201\nraw_modal_node\t203\t1\t4294967214\t0\t0\t202\nraw_modal_node\t204\t2561\t4294967213\t205\t202\t201\nraw_modal_node\t205\t1\t4294967214\t0\t0\t204\nraw_modal_node\t206\t2561\t4294967213\t207\t204\t201\nraw_modal_node\t207\t1\t4294967214\t0\t0\t206\nraw_modal_node\t208\t2561\t4294967213\t209\t206\t201\nraw_modal_node\t209\t1\t4294967214\t0\t0\t208\nraw_modal_node\t210\t2561\t4294967213\t211\t208\t201\nraw_modal_node\t211\t1\t4294967214\t0\t0\t210\nraw_modal_node\t212\t2561\t4294967213\t213\t210\t201\nraw_modal_node\t213\t1\t4294967214\t0\t0\t212\nraw_modal_node\t214\t2561\t4294967213\t215\t212\t201\nraw_modal_node\t215\t1\t4294967214\t0\t0\t214\nraw_modal_node\t216\t2561\t4294967213\t217\t214\t201\nraw_modal_node\t217\t1\t4294967214\t0\t0\t216\nraw_modal_node\t218\t1\t4294967210\t223\t201\t19\nraw_modal_node\t219\t2561\t4294967207\t220\t0\t218\nraw_modal_node\t220\t1\t4294967208\t0\t0\t219\nraw_modal_node\t221\t2561\t4294967207\t222\t219\t218\nraw_modal_node\t222\t1\t4294967208\t0\t0\t221\nraw_modal_node\t223\t4721153\t4294967209\t225\t221\t218\nraw_modal_node\t225\t512\t4294967206\t230\t0\t223\nraw_modal_node\t226\t2561\t4294967203\t227\t0\t225\nraw_modal_node\t227\t1\t4294967204\t0\t0\t226\nraw_modal_node\t228\t2561\t4294967203\t229\t226\t225\nraw_modal_node\t229\t1\t4294967204\t0\t0\t228\nraw_modal_node\t230\t513\t4294967203\t0\t228\t225\nraw_html_root\t218\t204\t1\t2\t223\t0\t0\nraw_html_button\t218\t0\t219\t33554603\t0\t205\t470\t417\t504\t437\t1\tYes\nraw_html_button\t218\t1\t221\t33554604\t0\t207\t519\t417\t553\t437\t1\tNo\nraw_html_body\t218\t223\t2\tA battle was started 0.3 minutes ago, but was not cleanly exited.  Attempt to reconnect?\nraw_gump_help_strings\t14\nraw_menu_input\t218\t33554493\t1\t0\nwarning_count\t0\nwarning_registry\t19\t197\t0\ntime\t1018005.025\t1018005.025\nfullscreenMarker\t0\nmusicVolume\t5\nsoundVolume\t5\ncontrol\tCampaign\t1\t0\t356\t311\t431\t331\t0\ncontrol\tMultiplayer\t1\t0\t435\t311\t510\t331\t0\ncontrol\tDemo\t1\t0\t514\t311\t589\t331\t0\ncontrol\tHelp\t1\t0\t593\t311\t668\t331\t0\ncontrol\tEdit\t1\t0\t356\t334\t431\t354\t0\ncontrol\tCredits\t1\t0\t435\t334\t510\t354\t0\ncontrol\tOptions\t1\t0\t514\t334\t589\t354\t0\ncontrol\tQuit\t1\t0\t593\t334\t668\t354\t0\n",
+  "exitCodes": {
+    "host": 0,
+    "peer": 0,
+    "remote": 0,
+    "remote2": 0
+  }
+}

@@ -55,6 +55,7 @@ def main():
     parser.add_argument("--game-aux-wire", action="store_true", help="같은 요청의 실제 GameAux 헤더·전송도 보존")
     parser.add_argument("--game-aux-owners", action="store_true", help="같은 요청의 실제 별도 표면·finder·진단도 보존")
     parser.add_argument("--session-event", action="store_true", help="같은 요청의 Session 별도 사건도 보존")
+    parser.add_argument("--reconnect", action="store_true", help="원격 재접속 수집(E2928)의 네 프로세스(remote2 포함)와 역할별 reconnected 관측까지 보존")
     parser.add_argument("--deadlines", action="store_true", help="같은 프레임 경계에서 읽은 실제 기한 원문도 보존")
     args = parser.parse_args()
     if args.state_allocation and not args.crt_clock:
@@ -94,17 +95,23 @@ def main():
         parser.error("출력은 extracted 또는 elecpj/tests/fixtures 하위 새 폴더여야 합니다")
     result_bytes = (source / "result.json").read_bytes()  # 결과 원문 바이트도 그대로 보존한다.
     result = json.loads(result_bytes)
-    roles = ["host", "peer", "remote"]  # 실제 생성/입장 역할의 원래 순서다.
+    roles = ["host", "peer", "remote"] + (["remote2"] if args.reconnect else [])  # 실제 생성/입장 역할의 원래 순서다. remote2는 같은 원격의 두 번째 프로세스다.
+    clients = {row["role"]: row for row in result["clients"]}
     if not result["passed"] or [row["role"] for row in result["clients"]] != roles or any(result["exitCodes"][role] != 0 for role in roles):
-        parser.error("세 실제 창의 정상 종료/완료 자료가 필요합니다")
+        parser.error("실제 창의 정상 종료/완료 자료가 필요합니다")
+    # 역할마다 실제로 남긴 관측 시점만 담는다. remote2는 reconnected만, 재접속하지 않은 remote는 begin·settled만 있다.
+    role_labels = {role: [label for label in ["begin", "settled"] + (["reconnected"] if args.reconnect else []) if label in clients[role]] for role in roles}
+    if any(not labels for labels in role_labels.values()):
+        parser.error("관측 시점이 없는 역할이 있습니다")
     executable = build / "Release/Netstorm.exe"  # 수집에 쓴 실제 검사 실행본의 해시를 재확인한다.
     if digest(executable.read_bytes()) != result["exeSha256"]:
         parser.error("수집 실행본과 빌드 실행본이 다릅니다")
     files, origins, summary, actions, global_requests = {"result.json": result_bytes}, {}, {}, {}, {}  # 검증을 끝낸 뒤 한 번 생성할 새 파일들이다.
-    for role in roles:  # 세 역할의 원문을 섞지 않고 같은 실행의 대응 이름으로 보관한다.
+    for role in roles:  # 각 역할의 원문을 섞지 않고 같은 실행의 대응 이름으로 보관한다.
         root = source / role
         user = root / "UserData"
-        for label in ["begin", "settled"]:  # 서로 다른 두 관측 시점을 같은 시각으로 간주하지 않는다.
+        labels = role_labels[role]
+        for label in labels:  # 서로 다른 관측 시점을 같은 시각으로 간주하지 않는다.
             files[f"{role}.{label}.tsv.gz"] = (root / f"{label}.session.tsv.gz").read_bytes()
             if args.client_globals:
                 packed = (root / f"{label}.globals.tsv.gz").read_bytes()  # 같은 요청에서 분리한 실제 원문이다.
@@ -209,7 +216,7 @@ def main():
                 if len(data) != expected_gameplay["bytes"] or digest(data) != expected_gameplay["sha256"]:
                     parser.error("Gameplay 관측 원시 해시 불일치")
                 files[f"{role}.{label}.gameplay.tsv.gz"] = packed
-        for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
+        for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.rstrip("2").capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
             files[f"{role}.{extension}"] = original.read_bytes()  # 최종 cfg/checkpoint를 초기 입력으로 바꾸지 않는다.
         summary[role] = {}
         for name in ["time.dat", "frames.tsv", "sockets.tsv"] + (["crt-clock.tsv"] if args.crt_clock else []) + (["state-allocation.tsv"] if args.state_allocation else []) + (["sp-allocation.tsv"] if args.sp_allocation else []) + (["income-allocation.tsv"] if args.income_allocation else []) + (["deadlines.tsv"] if args.deadlines else []):  # 같은 실행의 실제 원시 입력과 무손실 압축을 보존한다.
@@ -221,10 +228,10 @@ def main():
         actions[role] = [row for row in json.loads(mcp) if row.get("request", {}).get("params", {}).get("name") == "netstorm_input"]
         if args.client_globals:
             requests = [row for row in json.loads(mcp) if row.get("request", {}).get("params", {}).get("name") == "netstorm_session_with_globals"]  # 실제 도구 요청/응답만 선택한다.
-            if len(requests) != 2:
-                parser.error("같은 요청의 시작/안정화 관측이 각각 하나 필요합니다")
+            if len(requests) != len(labels):
+                parser.error("같은 요청의 관측 시점마다 하나씩 필요합니다")
             global_requests[role] = {}
-            for label, request in zip(["begin", "settled"], requests):  # 같은 원문 응답이 분리된 두 파일과 바이트 단위로 같아야 한다.
+            for label, request in zip(labels, requests):  # 같은 원문 응답이 분리된 두 파일과 바이트 단위로 같아야 한다.
                 combined = gzip.decompress(files[f"{role}.{label}.tsv.gz"]) + gzip.decompress(files[f"{role}.{label}.globals.tsv.gz"])
                 if args.gameplay_globals:
                     combined += gzip.decompress(files[f"{role}.{label}.gameplay.tsv.gz"])  # Session 사건 뒤 붙은 같은 응답의 끝부분이다.
@@ -290,6 +297,9 @@ def main():
         original = build / name
         sources[str(original.relative_to(REPOSITORY)).replace("\\", "/")] = digest(original.read_bytes())
     manifest = {"format": 1, "kind": "cpp-lan-sockets", "capture": args.capture, "crtClock": args.crt_clock, "host": platform.node(), "roles": roles, "source": str(source.relative_to(REPOSITORY)), "exeSha256": result["exeSha256"], "origins": origins, "raw": summary, "sources": sources, "files": {name: digest(data) for name, data in files.items()}}
+    if args.reconnect:
+        manifest["reconnect"] = True  # 네 프로세스와 역할별 관측 시점을 담은 재접속 자료다.
+        manifest["labels"] = role_labels
     if args.state_allocation:
         manifest["stateAllocation"] = True  # 실제 원문이 있는 새 실행만 선언한다.
     if args.sp_allocation:

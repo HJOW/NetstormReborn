@@ -34,3 +34,13 @@ test('해시를 다시 선언해도 E2193의 다른 장면을 E2194 실행에 �
     fs.writeFileSync(path.join(scratch, 'host.settled.tsv.gz'), Buffer.from([0]));
     assert.throws(() => readCppLanReplayInput(scratch), /해시 불일치/u);
 });
+
+test('E2937 재접속 자료는 두 번 뜬 원격을 포함한 네 프로세스와 역할별 관측 시점을 결합한다', () => {
+    // 2026-12-22(EL-9-80): CPP E2928 수집에서 포장했다. remote2는 참가자 3의 두 번째 프로세스이고 reconnected만 관측했다.
+    const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2937', import.meta.url)));
+    assert.deepEqual(input.clients.map(client => [client.role, client.owner, client.labels.join('+')]), [['host', 1, 'begin+settled+reconnected'], ['peer', 2, 'begin+settled+reconnected'], ['remote', 3, 'begin+settled'], ['remote2', 3, 'reconnected']]);
+    // 각 역할이 선언한 시점의 전체 Session만 실려 있다.
+    for (const client of input.clients) assert.deepEqual(Object.keys(client.snapshots), client.labels, client.role);
+    assert.equal(input.clockTapeAvailable, true);
+    assert.equal(input.frameScheduleAvailable, true);
+});
