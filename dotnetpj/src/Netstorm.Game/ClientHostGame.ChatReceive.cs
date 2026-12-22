@@ -102,7 +102,9 @@ public sealed partial class ClientHostGame
     /// <summary>연결 활성 수신이 현재 Client의 벽시계·프레임·서버와 정리 장치를 읽도록 묶는다.</summary>
     private ConnectionActivityHooks NativeConnectionActivityHooks() => new()
     {
-        WallSeconds = () => _clock.NowSeconds,
+        // 연결 감시(RawConnectionHealth)가 프레임 게임 벽시각과 빼므로 같은 기준으로 적는다. 앱 경과 시각(_clock.NowSeconds)을 쓰면
+        // 일반 실행에서 참가자가 서버 장애로 오판한다. cpppj client->WallSeconds()에 대응한다(2026-12-22 2.380).
+        WallSeconds = () => _surfaceGlobals.WallSeconds(),
         FrameNumber = () => unchecked((uint)_clientClock.Frame.Value.Number),
         Server = () => _gameplay.Authority.Server,
         EraseStatus = RemoveNativeConnectionStatus,

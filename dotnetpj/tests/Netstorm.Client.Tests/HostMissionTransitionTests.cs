@@ -232,6 +232,20 @@ public sealed class HostMissionTransitionTests
         Assert.False(File.Exists(path));
     }
 
+    /// <summary>받은 심박의 시각은 연결 감시가 비교하는 게임 벽시각과 같은 기준이어야 한다.</summary>
+    /// <remarks>2026-12-22 2.380, DN-MP-10. 앱 경과 시각으로 적으면 일반 실행에서 방금 받은 신호도 아주 오래전(2.380 시험 PC에서 약 100만 초)으로
+    /// 계산되어 상대·서버가 응답 없음으로 보이고 참가자가 서버를 인수한다.</remarks>
+    [Fact]
+    public void ConnectionActivityUsesGameWallClock()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene();
+        var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        var hooks = (Netstorm.Net.ConnectionActivityHooks)typeof(ClientHostGame).GetMethod("NativeConnectionActivityHooks", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, null)!;
+        Assert.InRange(hooks.WallSeconds!() - surface.WallSeconds(), -1.0, 1.0);
+    }
+
     /// <summary>실제 제품 미션의 GunProcess가 현재 표적·방향·시각·발사 간격 장치를 사용한다.</summary>
     /// <remarks>2026-12-18 2.269에서 BindGunProcessDevices의 RawCampaignGunQueries류 제품 대체 훅을 실제 미션에서 확인하려고 추가했다.</remarks>
     [Fact]
