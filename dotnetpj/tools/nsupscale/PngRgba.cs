@@ -1,0 +1,135 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+
+namespace Netstorm.Upscale;
+
+/// <summary>
+/// 향상 GIF 를 담는 8비트 RGBA PNG 읽기·쓰기다. 외부 라이브러리 없이 필터 0 으로만 쓰고,
+/// 읽기는 이 도구와 게임이 검사에 쓰는 범위(8비트 RGBA·비인터레이스·필터 0~4)를 받는다.
+/// 사용법: <c>byte[] png = PngRgba.Write(폭, 높이, rgba);</c> / <c>var (폭, 높이, rgba) = PngRgba.Read(png);</c> (2.385)
+/// </summary>
+public static class PngRgba
+{
+    /// <summary>PNG 서명 8바이트다.</summary>
+    private static readonly byte[] Signature = [137, 80, 78, 71, 13, 10, 26, 10];
+
+    /// <summary>RGBA 픽셀 하나의 바이트 수다.</summary>
+    private const int BytesPerPixel = 4;
+
+    /// <summary>RGBA 버퍼를 PNG 파일 내용으로 만든다. 같은 입력은 같은 바이트가 된다.</summary>
+    public static byte[] Write(int width, int height, byte[] rgba)
+    {
+        if (width <= 0 || height <= 0 || rgba.Length != checked(width * height * BytesPerPixel)) throw new ArgumentException("RGBA 크기가 맞지 않습니다.", nameof(rgba));
+        var raw = new byte[height * (width * BytesPerPixel + 1)];
+        // 행마다 필터 0 을 앞에 붙인다.
+        for (int y = 0; y < height; y++) Array.Copy(rgba, y * width * BytesPerPixel, raw, y * (width * BytesPerPixel + 1) + 1, width * BytesPerPixel);
+        var compressed = new MemoryStream();
+        using (var zlib = new ZLibStream(compressed, CompressionLevel.SmallestSize, leaveOpen: true)) zlib.Write(raw);
+        var header = new byte[13];
+        BinaryPrimitives.WriteInt32BigEndian(header, width);
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
+        header[8] = 8;
+        header[9] = 6;
+        var output = new MemoryStream();
+        output.Write(Signature);
+        WriteChunk(output, "IHDR"u8, header);
+        WriteChunk(output, "IDAT"u8, compressed.ToArray());
+        WriteChunk(output, "IEND"u8, []);
+        return output.ToArray();
+    }
+
+    /// <summary>길이·종류·내용·CRC 순서의 청크 하나를 쓴다.</summary>
+    private static void WriteChunk(Stream output, ReadOnlySpan<byte> type, byte[] data)
+    {
+        Span<byte> number = stackalloc byte[4];
+        BinaryPrimitives.WriteInt32BigEndian(number, data.Length);
+        output.Write(number);
+        output.Write(type);
+        output.Write(data);
+        BinaryPrimitives.WriteUInt32BigEndian(number, Crc32(type, data));
+        output.Write(number);
+    }
+
+    /// <summary>PNG 청크 검사합(CRC-32)을 계산한다.</summary>
+    private static uint Crc32(ReadOnlySpan<byte> type, ReadOnlySpan<byte> data)
+    {
+        uint crc = 0xFFFFFFFF;
+        // 종류와 내용을 차례로 누적한다.
+        foreach (byte b in type) crc = Accumulate(crc, b);
+        foreach (byte b in data) crc = Accumulate(crc, b);
+        return ~crc;
+    }
+
+    /// <summary>CRC 에 바이트 하나를 더한다.</summary>
+    private static uint Accumulate(uint crc, byte value)
+    {
+        crc ^= value;
+        // 비트 8개를 차례로 처리한다.
+        for (int bit = 0; bit < 8; bit++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
+        return crc;
+    }
+
+    /// <summary>8비트 RGBA 비인터레이스 PNG 를 읽는다. 다른 형식이나 손상은 <see cref="InvalidDataException"/> 이다.</summary>
+    public static (int Width, int Height, byte[] Rgba) Read(byte[] png)
+    {
+        if (png.Length < 8 || !png.AsSpan(0, 8).SequenceEqual(Signature)) throw new InvalidDataException("PNG 서명이 아닙니다.");
+        int width = 0, height = 0;
+        var compressed = new MemoryStream();
+        // 청크를 차례로 읽는다.
+        for (int pos = 8; pos + 12 <= png.Length;)
+        {
+            int length = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(pos));
+            if (length < 0 || (long)pos + 12 + length > png.Length) throw new InvalidDataException("PNG 청크가 잘렸습니다.");
+            ReadOnlySpan<byte> type = png.AsSpan(pos + 4, 4), data = png.AsSpan(pos + 8, length);
+            if (BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(pos + 8 + length)) != Crc32(type, data)) throw new InvalidDataException("PNG CRC 가 다릅니다.");
+            if (type.SequenceEqual("IHDR"u8))
+            {
+                width = BinaryPrimitives.ReadInt32BigEndian(data);
+                height = BinaryPrimitives.ReadInt32BigEndian(data[4..]);
+                if (data[8] != 8 || data[9] != 6 || data[12] != 0) throw new InvalidDataException("8비트 RGBA 비인터레이스 PNG 만 읽습니다.");
+            }
+            else if (type.SequenceEqual("IDAT"u8)) compressed.Write(data);
+            else if (type.SequenceEqual("IEND"u8)) break;
+            pos += 12 + length;
+        }
+        if (width <= 0 || height <= 0) throw new InvalidDataException("PNG 크기가 없습니다.");
+        int stride = width * BytesPerPixel;
+        var raw = new byte[height * (stride + 1)];
+        compressed.Position = 0;
+        using (var zlib = new ZLibStream(compressed, CompressionMode.Decompress)) zlib.ReadExactly(raw);
+        var rgba = new byte[height * stride];
+        // 행마다 필터를 되돌린다.
+        for (int y = 0; y < height; y++) Unfilter(raw, rgba, y, stride);
+        return (width, height, rgba);
+    }
+
+    /// <summary>한 행의 PNG 필터(0~4)를 되돌린다.</summary>
+    private static void Unfilter(byte[] raw, byte[] rgba, int y, int stride)
+    {
+        int filter = raw[y * (stride + 1)];
+        if (filter > 4) throw new InvalidDataException("PNG 필터가 범위 밖입니다.");
+        // 왼쪽·위·왼쪽 위 값으로 예측값을 만든다.
+        for (int i = 0; i < stride; i++)
+        {
+            int left = i >= BytesPerPixel ? rgba[y * stride + i - BytesPerPixel] : 0;
+            int up = y > 0 ? rgba[(y - 1) * stride + i] : 0;
+            int upLeft = y > 0 && i >= BytesPerPixel ? rgba[(y - 1) * stride + i - BytesPerPixel] : 0;
+            int predicted = filter switch
+            {
+                1 => left,
+                2 => up,
+                3 => (left + up) / 2,
+                4 => Paeth(left, up, upLeft),
+                _ => 0,
+            };
+            rgba[y * stride + i] = (byte)(raw[y * (stride + 1) + 1 + i] + predicted);
+        }
+    }
+
+    /// <summary>PNG Paeth 예측자다.</summary>
+    private static int Paeth(int a, int b, int c)
+    {
+        int p = a + b - c, pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
+        return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+    }
+}

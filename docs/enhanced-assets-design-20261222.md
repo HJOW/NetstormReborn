@@ -7,7 +7,7 @@
 
 | 범주 | 원천 | 수치 | 게임에서의 그리기 경로(DN) | 향상 대상 |
 | --- | --- | --- | --- | --- |
-| 셰이프 | `d/_shapes.shp` 5,618,120바이트 | 블록 116, 프레임 3,783(그림 3,692 + 특수 91), **서로 다른 그림 3,241**, 픽셀 합 8,284,460(중복 제거 7,321,963), 최대 407×774, 프레임 컬러맵 0 | `SpriteDraw`·`SpritePixelTarget`(일반/색표), `VfxDraw`·`VfxMappedDraw`, `RawTileSprites`(지형 타일), `RawShapeToBuffer`(연소·미리보기 캡처), `CursorPreviewRender`(배치 미리보기), `ClientMetaSpriteDraw`·`MetaImageGump`(메타맵), `MarkupGameAssets`·`ImageGump`(UI 아이콘) | 대상 |
+| 셰이프 | `d/_shapes.shp` 5,618,120바이트 | 블록 116, 프레임 3,783(그림 3,692 + 특수 91), 서로 다른 레코드 3,241(**그림 내용 기준 3,195**), 픽셀 합 8,284,460(내용 중복 제거 7,241,379), 최대 407×774, 프레임 컬러맵 0 | `SpriteDraw`·`SpritePixelTarget`(일반/색표), `VfxDraw`·`VfxMappedDraw`, `RawTileSprites`(지형 타일), `RawShapeToBuffer`(연소·미리보기 캡처), `CursorPreviewRender`(배치 미리보기), `ClientMetaSpriteDraw`·`MetaImageGump`(메타맵), `MarkupGameAssets`·`ImageGump`(UI 아이콘) | 대상 |
 | GIF | `d/*.gif` 34개 | 640×480 30개, 639×480(`titleMenu`), 1024×768(`windflyer`), 512×512 2개(구름), 모두 1프레임, 픽셀 합 10,833,440 | `HostBackgroundGifs`·`BackgroundGifStorage`(배경), `HostStartupScene`(타이틀), 정보창 유닛 그림, `RawRendererClouds`(구름), 승패 화면 | 대상 |
 | 팔레트 | `d/*.COL` 32개 | 256색 | `GamePalette`·`PaletteFlash`·`PaletteShade` | 비대상(색표는 그대로 쓴다) |
 | 타이틀 RGB | `d/titleMenu2x.bmp`(CP1442, 1278×960) | 1개 | `MenuTitleColor` | 이미 향상본(D-ENH-3) |

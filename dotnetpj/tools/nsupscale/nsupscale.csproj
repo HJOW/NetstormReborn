@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 17차 이미지 업스케일링 도구(nsupscale). 게임 콘텐츠가 아니며 게임 프로젝트와 배포 ZIP은 이 프로젝트를 참조하지 않는다.
+       (2.385, DN-UPTOOL-2. 형식은 docs/enhanced-assets-design-20261222.md 3절) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Netstorm.Upscale</RootNamespace>
+    <AssemblyName>nsupscale</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 셰이프·GIF·커서·아카이브 읽기는 게임과 같은 로더를 쓴다. -->
+    <ProjectReference Include="..\..\src\Netstorm.Assets\Netstorm.Assets.csproj" />
+  </ItemGroup>
+</Project>
