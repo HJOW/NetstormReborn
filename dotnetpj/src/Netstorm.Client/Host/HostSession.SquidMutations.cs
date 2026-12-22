@@ -64,7 +64,13 @@ public sealed partial class HostSession
             ContentType = () => Gameplay.ContentFormTypeBox.Value, DependType = () => GameAux.DependFormTypeBox.Value, Boss = () => PlayerProcessClock.Boss,
             Take = (type, sid) => FixedPacketNeed(_fortFactory).Take(type, sid), Word = (sid, word) => RawSquidWord.Set(Pool, sid, word, () => BridgeState.BridgeType, selected => FixedPacketNeed(_fortBuilding).NotifySurface(selected)),
             FirstPop = SquidMutationFirstPop, Attach = AttachSquidMutation, DependencyAttach = AttachSquidMutationDependency,
-            Refund = (sid, owner) => { _ = Reward.Refund(sid, owner, true); }, Destroy = (sid, flags) => FixedPacketNeed(effects.VirtualDestroy)(sid, flags),
+            Refund = (sid, owner) => { _ = Reward.Refund(sid, owner, true); },
+            Destroy = (sid, flags) =>
+            {
+                // 가상 삭제 전에 서버의 지급 억제를 복원해 원격 SP가 늘지 않게 한다(2026-12-22 2.376, DN-CP1522-1).
+                if (storage.UsesNativeTransmissionDevices()) ContentDeletionReplication.RestorePaid(Pool, sid, flags);
+                FixedPacketNeed(effects.VirtualDestroy)(sid, flags);
+            },
             TypeName = SquidPacketTypeName, Log = effects.Log, AuditSp = AuditSquidMutationSp, Assertion = storage.AssertDisplay,
         };
         if (entry == 0x433170) RawSquidMutationReceive.ReceiveDeleted(Pool, packet, hooks);

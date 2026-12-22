@@ -3324,3 +3324,4 @@ cpppj/src/client/RawSurfaceDaisDeletion.cpp	Netstorm.Client/ClientSurfaceGlobals
 cpppj/src/client/RawSurfaceDaisDeletion.cpp	Netstorm.Client/Host/HostSession.DaisDeletion.cs	14a97062aada719f1207b25cafe491232e05a403	port
 cpppj/src/client/RawCampaignEditorIsland.inc	Netstorm.Game/ClientHostGame.EditorIsland.cs	14a97062aada719f1207b25cafe491232e05a403	port
 cpppj/src/client/EditorIslandDialog.cpp	Netstorm.Game/ClientHostGame.EditorIsland.cs	14a97062aada719f1207b25cafe491232e05a403	port
+cpppj/src/client/ContentDeletionReplication.h	Netstorm.Core/Original/ContentDeletionReplication.cs	0a2bd7580e6e6b89501a04595ee3dc0190d6f1ae	port

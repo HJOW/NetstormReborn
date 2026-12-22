@@ -1093,6 +1093,8 @@ public sealed partial class RawSurfaceWorld : IDisposable
     public void TransmitDeletion(int sid, uint flags)
     {
         RawSquidTransmission writer = _squidTransmission ?? throw new InvalidOperationException("현재 판본의 실제 삭제 전송기가 설치되지 않았습니다.");
+        // 실제 송신 장치를 쓰는 월드만 내용물의 지급 억제를 삭제 패킷에 더한다(2026-12-22 2.376).
+        if (_storage.UsesNativeTransmissionDevices()) flags = ContentDeletionReplication.DeletionFlags(_storage.Pool, sid, flags);
         writer.Transmit(sid, -1, -2, 0, flags);
     }
 

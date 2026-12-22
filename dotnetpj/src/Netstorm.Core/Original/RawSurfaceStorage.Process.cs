@@ -133,7 +133,8 @@ public sealed partial class RawSurfaceStorage
                 // 서버 권한 전송은 같은 장기 writer의 실제 삭제로 알린다.
                 if (@event.Effect == SquidDestroyEffect.Transmit)
                 {
-                    TransmissionExecutor().Transmit(@event.Sid, -1, -2, 0, @event.Flags);
+                    // 서버가 억제한 내용물 지급은 같은 삭제 패킷에 표시해 원격에서도 지급하지 않는다(2026-12-22 2.376, DN-CP1522-1).
+                    TransmissionExecutor().Transmit(@event.Sid, -1, -2, 0, ContentDeletionReplication.DeletionFlags(Pool, @event.Sid, @event.Flags));
                     return;
                 }
 
