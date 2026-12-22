@@ -417,7 +417,7 @@
 
 ### 0.21 다음 작업 — 판본별 배포 스크립트 3종(2026-12-23 AGENTS `d606a6e16`)
 
-**문서 등록만 한 상태다(dotnetpj 항목은 같은 날 착수).** 새 요구는 판본별 배포 스크립트이고 cpppj에는 새 요구가 없다. 루트 [`package-source.bat`](docs/source-distribution.md)는 네 서브프로젝트를 함께 배치하는 도구라서 "해당 판본의 빌드에 필요한 것만"이라는 새 요구를 채우지 않는다.
+**dotnetpj 항목은 완료([2.395](docs/dotnet-canon-2395-20261223.md)), webpj·elecpj 두 항목은 문서 등록만 한 상태다.** 새 요구는 판본별 배포 스크립트이고 cpppj에는 새 요구가 없다. 루트 [`package-source.bat`](docs/source-distribution.md)는 네 서브프로젝트를 함께 배치하는 도구라서 "해당 판본의 빌드에 필요한 것만"이라는 새 요구를 채우지 않는다.
 
 | 판본 | 요구 | 작업 ID |
 | --- | --- | --- |
