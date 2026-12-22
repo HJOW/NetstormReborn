@@ -366,6 +366,40 @@ public sealed class CampaignLoginObjectStreamTests
         }
     }
 
+    /// <summary>저장된 거주 구역 하나를 다이스로 바꾼 요새를 적재하면 최초 파생 Pop이 같은 자리에 제단을 만든다.</summary>
+    /// <remarks>cpppj <c>CampaignDais_SavedRecordFirstPopRegistersAltar</c>(CPP1534)의 DN 상당이다. 지형을 먼저 깔고 실제 요새 객체 적재기를
+    /// 부르며 제품이 미션 시작에 연결하는 다이스 후처리를 같은 순서로 연결한다. 다른 객체는 각자 제품 장치가 필요하므로
+    /// 입력에서 빼고 바꾼 다이스 하나만 남긴다. 2026-12-23 DN-CP1546-2-03에서 추가했다.</remarks>
+    [Fact]
+    public void SavedDaisRecordFirstPopCreatesAltar()
+    {
+        string? directory = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(directory);
+        var assets = GameFileSystem.Open(directory!);
+        var table = MissionFortLoad.LoadTypeTable(assets);
+        byte[] bytes = SavedFortObjectInput.ReplaceFirst(assets.ReadAllBytes("d/thewarbegins.fort"), table, 89, 165, 1, removeOthers: true);
+        FortTemplate fort = FortTemplate.Parse(bytes, table);
+
+        using var scene = new Scene();
+        using var transport = scene.MakeTransport();
+        HostSession session = scene.NewSession("thewarbegins", new RawSurfaceStorage(),
+            _ => new MissionFortFileSelection { FileName = "thewarbegins", Read = () => bytes });
+        HostFortObjectLiveTests.BuildLiveTerrainFirst(session, fort, scene.Table.Types);
+        session.BuildRegionOwnershipDevices(scene.Table.Types);
+        _ = session.BuildPriestWorldDevices();
+        session.ConnectRuneRegularBodies();
+        session.ConnectDaisPostPopWorld(_ => 0, _ => false, _ => { });
+        session.LoadFortObjects(fort, 1u);
+
+        int[] Live(byte type) => Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .Where(sid => session.Pool.Slot(sid)[RawSidPool.TypeOffset] == type && (session.Pool.Slot(sid)[RawSidPool.StateOffset] & RawSidPool.FreeBit) == 0).ToArray();
+        int dais = Assert.Single(Live(165));
+        int altar = Assert.Single(Live(164));
+        // 다이스와 제단은 같은 자리에 놓인다.
+        Assert.Equal(session.Pool.Slot(dais).Slice(14, 8).ToArray(), session.Pool.Slot(altar).Slice(14, 8).ToArray());
+        Assert.NotNull(session.PlayerProcesses!.FindEvent(altar, 21));
+    }
+
     /// <summary>재읽기는 성공하고 실제 Objects 단계가 부분 지형/표/cursor를 보존한 채 실패해야 한다.</summary>
     /// <remarks>cpppj <c>CampaignLoginObjectStream_BadChaffFailsAfterActualTerritory</c>의 DN 상당이다.
     /// DN은 파싱 단계에서 거부하므로(원문 streaming 위치와 다름) LoadFile 성공·Install 실패로 바깥 깊이 1을 남기고

@@ -109,4 +109,37 @@ public sealed partial class HostPriestWorldLiveTests
         int sid = Assert.Single(Enumerable.Range(5, session.Pool.Capacity - 5), id => session.Pool.Slot(id)[10] == 85 && (session.Pool.Slot(id)[11] & 7) == 0);
         Assert.Equal(1, session.Pool.Slot(sid)[34]);
     }
+
+    /// <summary>확정된 건설의 우클릭 방향이 배치된 윈드 타워의 완성 프레임 면과 네 방향 방어를 정한다.</summary>
+    /// <remarks>cpppj <c>CampaignWindTower_RightClickConstructionAndFourFaces</c>(CPP1534)의 방향 구간에 대응한다.
+    /// 우클릭 회전은 <c>HostCursorRotateInputTests</c>가 맡고 여기서는 확정 배치부터 방어 판정까지를 실제 자료로 잇는다.
+    /// 2026-12-23 DN-CP1546-2-03에서 추가했다.</remarks>
+    [Theory, InlineData(0), InlineData(2), InlineData(4), InlineData(6), SupportedOSPlatform("windows")]
+    public void NativeConstructionCommandWindTowerDirectionSelectsProtectedSide(int direction)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session;
+        var owner = PrepareConstructionConfirm(scene, () => { }, new()); session.BuildConstructionRequestWorldDevices(owner); session.BuildConstructionCommandWorldDevices();
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); NuggetGround(scene);
+        session.Gameplay.Authority.Server = true; session.Gameplay.Authority.Boss = false; session.MissionPlayer.BattleOwner = 1; session.GameAux.MissionSettings[1] = 1;
+        session.GameAux.ConstructionDisplaceGenusBox.Value = 0; scene.Surface.Storage.Types[142].Flags1 &= ~0x400u;
+        session.Gameplay.Authority.Boss = true;
+        // 요청 수신의 비용·에너지·발판 판정은 다른 검사가 맡으므로 방향을 적용하는 확정 입구를 직접 부른다.
+        Assert.True(session.ConfirmWorldConstruction(new(142, 50, 60, 1, 0, (uint)direction, 1, 0, 0, 0)));
+        int sid = Assert.Single(Enumerable.Range(5, session.Pool.Capacity - 5), id => session.Pool.Slot(id)[10] == 142 && (session.Pool.Slot(id)[11] & 7) == 0);
+        uint frame = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(sid)[36..]);
+        Assert.Equal((byte)('L' + direction / 2), session.WorldFrames[142].Codes[(int)frame].Side);
+        // 같은 타워를 네 면에서 겨눈 지상 공격자를 빈 칸에 차려 고른 면만 막는지 본다.
+        float x = BitConverter.ToSingle(session.Pool.Slot(sid)[14..]), y = BitConverter.ToSingle(session.Pool.Slot(sid)[18..]);
+        int source = session.Pool.Capacity - 1; Assert.Equal(0, session.Pool.Slot(source)[10]);
+        foreach (int incoming in new[] { 0, 2, 4, 6 })
+        {
+            Span<byte> raw = session.Pool.PhysicalMemory.Span.Slice(source * session.Pool.SlotStride, session.Pool.SlotStride); raw[10] = 133;
+            BitConverter.TryWriteBytes(raw[14..], x + (incoming == 2 ? 8f : incoming == 6 ? -8f : 0f));
+            BitConverter.TryWriteBytes(raw[18..], y + (incoming == 4 ? 8f : incoming == 0 ? -8f : 0f));
+            Assert.Equal(incoming == direction, RawSpecialDamage.WindTowerDefense(session.Pool, scene.Surface.Storage.Types, session.WorldFrames, sid, source));
+        }
+
+        session.Pool.PhysicalMemory.Span[source * session.Pool.SlotStride + 10] = 0;
+    }
 }
