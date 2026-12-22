@@ -10,6 +10,9 @@
     <PackageVersion Include="Vortice.Direct3D12" Version="3.9.0" />
     <PackageVersion Include="Vortice.DXGI" Version="3.9.0" />
     <PackageVersion Include="Vortice.D3DCompiler" Version="3.9.0" />
+    <!-- 2026-12-22 DN-GFX-5: Vulkan 우선 출력·GLSL→SPIR-V 컴파일 경계 -->
+    <PackageVersion Include="Vortice.Vulkan" Version="3.4.0" />
+    <PackageVersion Include="Vortice.ShaderCompiler" Version="1.10.0" />
     <!-- 테스트 -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageVersion Include="xunit.v3" Version="3.2.2" />

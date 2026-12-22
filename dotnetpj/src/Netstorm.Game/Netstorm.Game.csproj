@@ -41,6 +41,9 @@
     <PackageReference Include="Vortice.Direct3D12" />
     <PackageReference Include="Vortice.DXGI" />
     <PackageReference Include="Vortice.D3DCompiler" />
+    <!-- 2026-12-22 DN-GFX-5: Vulkan 우선 출력과 GLSL→SPIR-V 컴파일 -->
+    <PackageReference Include="Vortice.Vulkan" />
+    <PackageReference Include="Vortice.ShaderCompiler" />
   </ItemGroup>
   <ItemGroup>
     <!-- 한국어 글꼴과 라이선스는 실행 파일에 내장하지 않고 외부 fonts에 배치한다. -->

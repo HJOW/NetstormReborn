@@ -10,13 +10,16 @@ namespace Netstorm.Client.Host;
 /// <summary>게임은 논리 크기로 그리고, 창은 표시 크기다. 둘이 다르면 FSR 1.0으로 확대한다.</summary>
 public sealed partial class ClientHostGame
 {
-    /// <summary>Windows DirectX 12 기본 출력 장치다. 2026-12-22 DN-GFX-2에서 추가했다.</summary>
+    /// <summary>Windows Vulkan 우선 출력 장치다. 2026-12-22 DN-GFX-5에서 추가했다.</summary>
+    private VulkanScreenPresenter? _vulkan;
+
+    /// <summary>Windows DirectX 12 출력 장치다. Vulkan을 만들지 못한 환경의 다음 후보다.</summary>
     private Dx12ScreenPresenter? _dx12;
 
-    /// <summary>DX12 전체 화면 RGBA 변환 버퍼를 매 프레임 새로 할당하지 않도록 재사용한다. 2026-12-22 DN-GFX-2.</summary>
+    /// <summary>GPU 출력 장치용 전체 화면 RGBA 변환 버퍼를 매 프레임 새로 할당하지 않도록 재사용한다. 2026-12-22 DN-GFX-2.</summary>
     private byte[]? _dx12Rgba;
 
-    /// <summary>DX12를 만들지 못한 환경의 기존 OpenGL FSR 출력 장치다.</summary>
+    /// <summary>Vulkan·DirectX 12를 만들지 못한 환경의 기존 OpenGL FSR 출력 장치다.</summary>
     private OpenGlFsrPresenter? _fsr;
 
     /// <summary>FSR 장치 준비를 시도했는지다. 그전에는 큰 표시 크기를 미지원으로 보지 않는다.</summary>
@@ -28,8 +31,8 @@ public sealed partial class ClientHostGame
     /// <summary>현재 표시 크기다.</summary>
     internal Point NativeDisplaySize => _displaySize;
 
-    /// <summary>GPU 업스케일 장치(DX12 또는 기존 GL FSR)가 준비됐는지다.</summary>
-    private bool GpuScalingReady => _dx12 is not null || _fsr is not null;
+    /// <summary>GPU 업스케일 장치(Vulkan·DX12 또는 기존 GL FSR)가 준비됐는지다.</summary>
+    private bool GpuScalingReady => _vulkan is not null || _dx12 is not null || _fsr is not null;
 
     /// <summary>지금 화면을 FSR로 확대해 내보내는지다.</summary>
     private bool FsrActive => GpuScalingReady && (_displaySize.X != _driver.Screen.Width || _displaySize.Y != _driver.Screen.Height);
@@ -39,7 +42,7 @@ public sealed partial class ClientHostGame
     private bool NativeAntiAliasing => GpuScalingReady && _startup is not null
         && Netstorm.Assets.ConfigNumbers.ParseLong(_startup.Configuration.Configuration.Get("antiAliasing") ?? "") != 0;
 
-    /// <summary>Windows DirectX 12 출력 장치를 먼저 준비하고 실패할 때만 기존 OpenGL FSR로 내려간다.</summary>
+    /// <summary>Windows에서 Vulkan을 먼저 준비하고 실패하면 DirectX 12, 그다음 기존 OpenGL FSR로 내려간다.</summary>
     private void PrepareNativeFsr()
     {
         if (GpuScalingReady) return;
@@ -48,26 +51,40 @@ public sealed partial class ClientHostGame
         bool noGpu = Environment.GetEnvironmentVariable("NETSTORM_NO_GPU") == "1";
         if (!noGpu && OperatingSystem.IsWindows())
         {
-            try { _dx12 = Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
+            // DN-GFX-5: Windows 기본 출력은 Vulkan이다. 로더·GPU·표면 확장이 없으면 아래 DX12로 내려간다.
+            try { _vulkan = VulkanScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
             catch (Exception error) when (error is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
-            { reason = error.Message; _dx12 = null; }
-            if (_dx12 is not null)
+            { reason = error.Message; _vulkan = null; }
+            if (_vulkan is not null)
             {
-                ErrorLog.Note("DirectX 12 출력 장치 사용");
-                // 숨김 진단 환경 변수를 켠 시험에서만 실제 선택된 출력 장치를 표준 오류에 남긴다. 2026-12-22 DN-GFX-2
-                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("출력 장치: DirectX 12");
+                ErrorLog.Note("Vulkan 출력 장치 사용");
+                // 숨김 진단 환경 변수를 켠 시험에서만 실제 선택된 출력 장치를 표준 오류에 남긴다.
+                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("출력 장치: Vulkan");
             }
             else
             {
-                ErrorLog.Note("DirectX 12 출력 장치 사용 불가: " + reason);
-                // 선택 실패 원인은 진단 환경 변수에서만 표준 오류에 남긴다. 2026-12-22 DN-GFX-2
-                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("DirectX 12 사용 불가: " + reason);
+                ErrorLog.Note("Vulkan 출력 장치 사용 불가: " + reason);
+                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("Vulkan 사용 불가: " + reason);
+                // Vulkan이 없으면 기존 DirectX 12 경로를 복구 후보로 쓴다.
+                try { _dx12 = Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
+                catch (Exception error) when (error is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
+                { reason = error.Message; _dx12 = null; }
+                if (_dx12 is not null)
+                {
+                    ErrorLog.Note("DirectX 12 출력 장치 사용");
+                    if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("출력 장치: DirectX 12");
+                }
+                else
+                {
+                    ErrorLog.Note("DirectX 12 출력 장치 사용 불가: " + reason);
+                    if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("DirectX 12 사용 불가: " + reason);
+                }
             }
         }
-        if (_dx12 is null && !noGpu) _fsr = OpenGlFsrPresenter.TryCreate(out reason);
+        if (_vulkan is null && _dx12 is null && !noGpu) _fsr = OpenGlFsrPresenter.TryCreate(out reason);
         _fsrPrepared = true;
-        // DX12가 최종 화면을 직접 올리므로 MonoGame GL 화면 텍스처의 프레임마다 갱신을 끊는다. 2026-12-22 DN-GFX-2
-        if (_dx12 is not null) _driver.Screen.Output = null;
+        // Vulkan·DX12가 최종 화면을 직접 올리므로 MonoGame GL 화면 텍스처의 프레임마다 갱신을 끊는다.
+        if (_vulkan is not null || _dx12 is not null) _driver.Screen.Output = null;
         if (GpuScalingReady) return;
         ErrorLog.Note("FSR 1.0 사용 불가: " + reason);
         Console.Error.WriteLine("FSR 1.0 사용 불가: " + reason);
@@ -75,6 +92,85 @@ public sealed partial class ClientHostGame
         SaveDisplaySize(_driver.Screen.Width, _driver.Screen.Height);
         ApplyDisplaySize(_driver.Screen.Width, _driver.Screen.Height);
     }
+
+    /// <summary>Vulkan 표시를 수행하고 장치 손실이면 새 장치로 한 번 다시 시도한다. 재생성도 실패하면 DirectX 12 또는 OpenGL 경로로 내려간다.</summary>
+    /// <param name="pixels">이번 프레임의 RGBA 픽셀이다.</param>
+    /// <param name="sourceWidth">원본 폭이다.</param>
+    /// <param name="sourceHeight">원본 높이다.</param>
+    /// <param name="output">클라이언트 좌표의 표시 사각형이다.</param>
+    /// <param name="clientWidth">현재 클라이언트 폭이다.</param>
+    /// <param name="clientHeight">현재 클라이언트 높이다.</param>
+    /// <param name="antiAlias">AA 적용 여부다.</param>
+    private void PresentNativeVulkan(byte[] pixels, int sourceWidth, int sourceHeight, ScreenRect output,
+        int clientWidth, int clientHeight, bool antiAlias)
+    {
+        VulkanScreenPresenter? presenter = _vulkan;
+        if (presenter is null) return;
+        try
+        {
+            presenter.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, FsrActive);
+            return;
+        }
+        catch (Exception error) when (IsVulkanDeviceLost(error))
+        {
+            ErrorLog.Note("Vulkan 장치 손실 복구: " + error.Message);
+            if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1")
+                Console.Error.WriteLine("Vulkan 장치 손실 복구: " + error.Message);
+            // 손실된 presenter의 자원을 반납하고 같은 API로 제한적으로 다시 만든다.
+            _vulkan?.Dispose(); _vulkan = null;
+            string reason = "Windows 전용";
+            if (OperatingSystem.IsWindows())
+                for (int attempt = 0; attempt < 4 && _vulkan is null; attempt++)
+                {
+                    if (attempt > 0) Thread.Sleep(100);
+                    try { _vulkan = VulkanScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
+                    catch (Exception createError) { reason = createError.Message; _vulkan = null; }
+                }
+            if (_vulkan is not null)
+            {
+                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("Vulkan 장치 재생성 완료");
+                _vulkan.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, FsrActive);
+                return;
+            }
+            ErrorLog.Note("Vulkan 장치 재생성 실패: " + reason);
+            if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1")
+                Console.Error.WriteLine("Vulkan 장치 재생성 실패: " + reason);
+            // Vulkan 재생성도 실패하면 같은 프레임을 기존 DirectX 12 경로로 넘겨 본다.
+            if (OperatingSystem.IsWindows())
+            {
+                try { _dx12 ??= Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
+                catch (Exception createError) when (createError is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
+                { reason = createError.Message; _dx12 = null; }
+            }
+            if (_dx12 is not null)
+            {
+                try
+                {
+                    _dx12.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, FsrActive);
+                    _driver.Screen.Output = null;
+                    return;
+                }
+                catch (Exception fallbackError) when (IsDx12DeviceLost(fallbackError))
+                {
+                    ErrorLog.Note("DirectX 12 폴백 실패: " + fallbackError.Message);
+                    _dx12.Dispose(); _dx12 = null;
+                }
+            }
+            // 두 GPU API가 모두 실패하면 기존 OpenGL FSR/출력 경로로 내려간다.
+            _fsr ??= OpenGlFsrPresenter.TryCreate(out reason);
+            _driver.Screen.Output = _output;
+            if (_output is not null)
+            {
+                try { _output.Present(_driver.Screen, new ScreenRect(0, 0, _driver.Screen.Width, _driver.Screen.Height)); }
+                catch (Exception) { /* GL 폴백 화면 동기화 실패는 다음 프레임 갱신에 맡긴다. */ }
+            }
+            _dx12Rgba = null;
+        }
+    }
+
+    /// <summary>Vulkan 예외가 장치 손실로 볼 수 있는지 판정한다.</summary>
+    private static bool IsVulkanDeviceLost(Exception error) => error is TimeoutException
+        || error is VulkanScreenPresenter.VulkanDeviceLostException;
 
     /// <summary>DX12 표시를 수행하고 장치 손실이면 새 장치로 한 번 다시 시도한다. 재생성도 실패하면 OpenGL 경로를 복원한다.</summary>
     /// <param name="pixels">이번 프레임의 RGBA 픽셀이다.</param>

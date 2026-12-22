@@ -40,16 +40,16 @@ public sealed partial class ClientHostGame
     /// <summary>DX12 출력이 준비되면 MonoGame GL 백버퍼 시작을 생략한다.</summary>
     protected override bool BeginDraw()
     {
-        // DX12 출력은 셰이더·스왑체인을 직접 소유하므로 MonoGame GL 시작을 건너뛴다.
-        if (_dx12 is not null) return true;
+        // Vulkan·DX12 출력은 직접 스왑체인을 소유하므로 MonoGame GL 시작을 건너뛴다.
+        if (_vulkan is not null || _dx12 is not null) return true;
         return base.BeginDraw();
     }
 
     /// <summary>DX12 OUTPUT이 Present를 마쳤으면 MonoGame GL 스왑을 생략한다.</summary>
     protected override void EndDraw()
     {
-        // DX12가 활성인 동안 GL 백버퍼 스왑이 화면을 덮어쓰지 않게 한다.
-        if (_dx12 is not null) return;
+        // Vulkan·DX12가 활성인 동안 GL 백버퍼 스왑이 화면을 덮어쓰지 않게 한다.
+        if (_vulkan is not null || _dx12 is not null) return;
         base.EndDraw();
     }
 
@@ -64,9 +64,9 @@ public sealed partial class ClientHostGame
         Netstorm.Client.Display.Screen screen = _driver.Screen;
         byte[] rgba = ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height));
         _frameInterpolation.Push(screen.Pixels, screen.Pitch, screen.Width, screen.Height, MemoryMarshal.Cast<byte, uint>(rgba));
-        if (_dx12 is not null)
+        if (_vulkan is not null || _dx12 is not null)
         {
-            // DX12에서는 GL 중간 텍스처를 만들지 않고 RGBA 바이트를 바로 DX12로 넘긴다.
+            // GPU 출력 장치에서는 GL 중간 텍스처를 만들지 않고 RGBA 바이트를 바로 넘긴다.
             byte[] midpoint = MemoryMarshal.AsBytes(_frameInterpolation.Midpoint.AsSpan()).ToArray();
             DrawNativeOutput(null, midpoint, screen.Width, screen.Height);
         }
@@ -99,7 +99,7 @@ public sealed partial class ClientHostGame
     {
         PresentNativeMidpoint();
         DrawNativeOutput();
-        if (_dx12 is null) GraphicsDevice.Present();
+        if (_vulkan is null && _dx12 is null) GraphicsDevice.Present();
     }
 
     /// <summary>보간 텍스처를 반납하고 향상 출력을 쓴 경우 표본 수를 남긴다.</summary>

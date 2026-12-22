@@ -359,6 +359,7 @@ public sealed partial class ClientHostGame : Game
         // GL 콘텍스트를 만들지 않은 DX12 출력은 MonoGame의 GL 스왑을 실행하지 않는다.
         if (disposing)
         {
+            _vulkan?.Dispose(); _vulkan = null;
             _dx12?.Dispose(); _dx12 = null; _dx12Rgba = null;
             _fsr?.Dispose(); _fsr = null;
         }
@@ -1403,9 +1404,9 @@ public sealed partial class ClientHostGame : Game
         Netstorm.Client.Display.Screen screen = _driver.Screen;
         Rectangle client = Window.ClientBounds;
         ScreenRect output = OutputRect(client.Width, client.Height);
-        if (_dx12 is not null)
+        if (_vulkan is not null || _dx12 is not null)
         {
-            // DX12에는 8비트 화면 또는 중간 프레임 RGBA 전체를 직접 올린다. 일반 화면은 재사용 버퍼로 변환한다. 2026-12-22 DN-GFX-2
+            // GPU 출력 장치에는 8비트 화면 또는 중간 프레임 RGBA 전체를 직접 올린다. 일반 화면은 재사용 버퍼로 변환한다.
             byte[] pixels;
             int width = screen.Width, height = screen.Height;
             if (sourceRgba is null)
@@ -1419,8 +1420,16 @@ public sealed partial class ClientHostGame : Game
             {
                 pixels = sourceRgba; width = sourceWidth; height = sourceHeight;
             }
-            PresentNativeDx12(pixels, width, height, output, client.Width, client.Height, antiAlias);
-            if (_dx12 is not null) return;
+            if (_vulkan is not null)
+            {
+                PresentNativeVulkan(pixels, width, height, output, client.Width, client.Height, antiAlias);
+                if (_vulkan is not null) return;
+            }
+            if (_dx12 is not null)
+            {
+                PresentNativeDx12(pixels, width, height, output, client.Width, client.Height, antiAlias);
+                if (_dx12 is not null) return;
+            }
             // 장치 손실 복구가 OpenGL로 내려갔으면 현재 설정과 사각형을 다시 읽어 아래 GL 경로로 그린다.
             antiAlias = NativeAntiAliasing;
             output = OutputRect(client.Width, client.Height);
