@@ -500,6 +500,23 @@ public sealed partial class SquidProcessHost
         }
     }
 
+    /// <summary>Kernel에 넘어갔지만 Form 생성 전에 실패한 객체를 Kernel의 가상 소멸 경로로 반납한다.
+    /// Form이 있는 객체는 <see cref="Kill"/>로만 지우므로 거부한다. 2026-12-22 2.373에서 cpppj 1514(DN-CP1514-1)를 옮기며 추가했다.</summary>
+    /// <param name="process">이 Host가 부착을 시작한 프로세스다.</param>
+    internal void DiscardUnattached(SquidProcess process)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+        uint id = _kernel.Find(process);
+        if (id == 0u || !ReferenceEquals(process.HostLink, this) || process.Form() != 0)
+        {
+            throw new InvalidOperationException("Form 생성 전 프로세스의 Host/Kernel 소유권 불일치");
+        }
+
+        // 현재 World의 Runtime 대여를 가상 소멸이 끝날 때까지 유지한다.
+        using var call = new RuntimeCallGuard(_currentRuntime?.Invoke());
+        _kernel.Remove(id);
+    }
+
     /// <summary>원본 004ae300의 부모·시각 관문을 지나 가상 사건을 부르고 반환값으로 재예약·삭제한다. 2026-11-07 F2d 프로세스 호스트 정기 실행 이식에서 추가됐다.</summary>
     /// <param name="process">실행할 정기 프로세스다.</param>
     public void RunRegular(RegularProcess process)

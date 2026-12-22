@@ -104,7 +104,12 @@ public sealed class ConstructionVisualSystem : IDisposable
         catch
         {
             if (_pending is not null) { ConstructionVisualProcess pending = _pending; _pending = null; pending.Dispose(); }
-            else if (_processes.TryGetValue(token, out ConstructionVisualProcess? process)) _rendering.Host.Kill(process, ClientKill);
+            else if (_processes.TryGetValue(token, out ConstructionVisualProcess? process))
+            {
+                // Form이 생긴 객체만 공통 삭제를 거친다. Form 생성 전 실패 객체는 Kernel 소유권만 반납해 원래 예외를 돌려준다(2026-12-22 2.373, cpppj 1514).
+                if (process.Form() != 0) _rendering.Host.Kill(process, ClientKill);
+                else _rendering.Host.DiscardUnattached(process);
+            }
             _creating = false; throw;
         }
     }

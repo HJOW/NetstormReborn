@@ -19,6 +19,8 @@ public sealed class ConstructionVisualSystemTests
         public readonly SquidProcessHost Host;
         /// <summary>공통 부모/종속 삭제의 실제 본체다.</summary>
         public readonly RawSquidDestroy Destroy;
+        /// <summary>Host가 매번 읽는 ProcessForm 번호 등 현재 프로세스 상태다.</summary>
+        public readonly SquidProcessState State = new();
         /// <summary>원본 생성자 주소와같은TYPE 표다.</summary>
         public readonly OriginalTypeRecord[] Types;
         /// <summary>현재 표시 역할·공유 팔레트·배율이다.</summary>
@@ -56,7 +58,7 @@ public sealed class ConstructionVisualSystemTests
             Types = Enumerable.Range(0, 188).Select(index => new OriginalTypeRecord { ConstructorAddress = OriginalConstructors.Address(OriginalEdition.Patch1078, index) }).ToArray();
             Types[100].Flags1 = 0x10; Types[100].MaxHitPoints = 100;
             Destroy = new(Pool, new RawUnpop(Pool, new RawSquidHash(), new byte[65536]), Types);
-            Host = new(Pool, Types, Kernel, Destroy, new SquidProcessState(), asset: new SquidDestroyHooks
+            Host = new(Pool, Types, Kernel, Destroy, State, asset: new SquidDestroyHooks
             {
                 Selected = () => 0,
                 Emit = effect => { if (effect.Effect == SquidDestroyEffect.PreDestroy) Destroy.CompletePreDestroy(); else if (effect.Effect == SquidDestroyEffect.PostDestroy) Destroy.CompletePostDestroy(); },
@@ -128,6 +130,28 @@ public sealed class ConstructionVisualSystemTests
         Assert.Equal(0, scene.System.Size); Assert.Equal(0, scene.Kernel.Size()); Assert.Equal(0u, scene.System.Slots[0]); Assert.Equal(1, scene.Pool.Slot(form)[11] & 1); CheckReleased(scene, 1);
         scene.Pool.AllocatedBytes(scene.Parent)[40] = 1; ConstructionVisualProcess next = scene.System.Add(scene.Parent, !instant);
         Assert.Equal(0, next.Registration.Slot); Assert.Equal(new uint[] { 160 }, scene.Allocations);
+    }
+
+    /// <summary>Form 생성 전 실패는 원래 예외를 돌려주고 Kernel·표시 슬롯·부모 체인을 비워 다음 생성이 성공한다.</summary>
+    /// <remarks>2026-12-22 2.373에서 cpppj 1514의 건설 표시 실패 정리(DN-CP1514-1)를 옮기며 추가했다.</remarks>
+    [Fact]
+    public void FailureBeforeFormDiscardsKernelProcessAndReusesSlot()
+    {
+        using var scene = new Scene(); scene.Create();
+        var formType = new UIntBox { Value = 4 };
+        // 생성자가 없는 TYPE을 고르면 Kernel 등록 뒤 Form 생성에서 공장이 예외를 낸다.
+        scene.State.CurrentProcessFormType = formType;
+        Exception factoryError = Record.Exception(() => new RawSquidFactory(scene.Pool, scene.Types).Create(4, SidAllocation.Client))!;
+        Exception error = Record.Exception(() => scene.System.Add(scene.Parent, false))!;
+        Assert.Equal((factoryError.GetType(), factoryError.Message), (error.GetType(), error.Message));
+        Assert.Equal(0, scene.Kernel.Size()); Assert.Equal(0, scene.System.Size); Assert.Equal(0u, scene.System.Slots[0]); Assert.Equal(0, scene.Head);
+        // 같은 시스템에서 정상 번호로 되돌리면 첫 표시 칸을 다시 쓴다.
+        formType.Value = SquidProcessState.ProcessFormTypeDefault;
+        ConstructionVisualProcess process = scene.System.Add(scene.Parent, false);
+        Assert.Equal(0, process.Registration.Slot); Assert.Equal(1, scene.Kernel.Size()); Assert.NotEqual(0, process.Form());
+        // Form이 있는 객체는 우회 반납을 받지 않는다.
+        Assert.Throws<InvalidOperationException>(() => scene.Host.DiscardUnattached(process));
+        Assert.Equal(1, scene.Kernel.Size());
     }
 
     /// <summary>Start는표시17뒤HP진행30을붙이며완료다음Kernel순회에서표시도종료한다.</summary>
