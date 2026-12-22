@@ -152,6 +152,11 @@ public sealed class ClientHostTests
         // 화면 밖·빈 사각형은 거부한다
         Assert.Throws<ArgumentOutOfRangeException>(() => ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, 5, 2)));
         Assert.Throws<ArgumentOutOfRangeException>(() => ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(1, 1, 1, 1)));
+        // 재사용 버퍼 경로도 같은 결과를 채우고 길이가 다르면 거부한다. 2026-12-22 DN-GFX-2
+        byte[] reused = new byte[rgba.Length];
+        ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, 4, 2), reused);
+        Assert.Equal(rgba, reused);
+        Assert.Throws<ArgumentException>(() => ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, 4, 2), new byte[3]));
     }
 
     /// <summary>키·글자·버튼 코드를 UiScript key 단계와 같은 규칙으로 만든다.</summary>

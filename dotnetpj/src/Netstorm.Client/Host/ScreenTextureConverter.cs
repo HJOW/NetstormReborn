@@ -32,6 +32,34 @@ public static class ScreenTextureConverter
         int width = rect.Right - rect.Left;
         int height = rect.Bottom - rect.Top;
         var output = new byte[(long)width * height * BytesPerPixel];
+        ConvertToRgba(screen, rect, output);
+        return output;
+    }
+
+    /// <summary>
+    /// 호출자가 재사용하는 버퍼에 위와 같은 RGBA를 채운다. DX12 전체 화면 업로드에서 매 프레임 큰 배열을
+    /// 새로 할당하지 않도록 버퍼 길이 검사 뒤 같은 변환과 제목 합성을 수행한다.
+    /// </summary>
+    /// <param name="screen">변환할 논리 화면.</param>
+    /// <param name="rect">화면 안으로 잘린 변경 사각형.</param>
+    /// <param name="output">길이가 width*height*4인 RGBA 버퍼.</param>
+    /// <remarks>2026-12-22 DN-GFX-2에서 DirectX 12 출력의 프레임 할당을 줄이기 위해 추가했다.</remarks>
+    public static void ConvertToRgba(Screen screen, ScreenRect rect, byte[] output)
+    {
+        ArgumentNullException.ThrowIfNull(screen);
+        ArgumentNullException.ThrowIfNull(output);
+        ScreenRect bounds = new(0, 0, screen.Width, screen.Height);
+        ScreenRect clipped = ScreenGeometry.ClipScreenRect(rect, bounds);
+        if (clipped.Right <= clipped.Left || clipped.Bottom <= clipped.Top
+            || clipped.Left != rect.Left || clipped.Top != rect.Top
+            || clipped.Right != rect.Right || clipped.Bottom != rect.Bottom)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rect), "호스트 텍스처 변환은 화면 안의 비어 있지 않은 사각형이어야 합니다");
+        }
+        int width = rect.Right - rect.Left;
+        int height = rect.Bottom - rect.Top;
+        if ((long)output.Length != (long)width * height * BytesPerPixel)
+            throw new ArgumentException("RGBA 버퍼 길이가 변환 사각형과 다르다", nameof(output));
         ReadOnlySpan<byte> pixels = screen.Pixels;
         ReadOnlySpan<ScreenColor> palette = screen.Palette;
         // 픽셀마다 팔레트 구조체를 읽지 않도록 RGBA 값 256개를 먼저 만든다. 결과는 같다.
@@ -51,6 +79,5 @@ public static class ScreenTextureConverter
             for (int x = 0; x < source.Length; x++) row[x] = colors[source[x]];
         }
         screen.TitleLayer.CompositeRgba(output, rect);
-        return output;
     }
 }

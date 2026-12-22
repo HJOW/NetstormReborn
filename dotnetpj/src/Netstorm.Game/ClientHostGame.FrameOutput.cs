@@ -37,6 +37,22 @@ public sealed partial class ClientHostGame
         return enhanced;
     }
 
+    /// <summary>DX12 출력이 준비되면 MonoGame GL 백버퍼 시작을 생략한다.</summary>
+    protected override bool BeginDraw()
+    {
+        // DX12 출력은 셰이더·스왑체인을 직접 소유하므로 MonoGame GL 시작을 건너뛴다.
+        if (_dx12 is not null) return true;
+        return base.BeginDraw();
+    }
+
+    /// <summary>DX12 OUTPUT이 Present를 마쳤으면 MonoGame GL 스왑을 생략한다.</summary>
+    protected override void EndDraw()
+    {
+        // DX12가 활성인 동안 GL 백버퍼 스왑이 화면을 덮어쓰지 않게 한다.
+        if (_dx12 is not null) return;
+        base.EndDraw();
+    }
+
     /// <summary>향상 모드에서 중간 그림을 먼저 내보내고 반 프레임을 기다린다. 현재 그림은 뒤이은 일반 출력이 그린다.</summary>
     private void PresentNativeMidpoint()
     {
@@ -48,14 +64,23 @@ public sealed partial class ClientHostGame
         Netstorm.Client.Display.Screen screen = _driver.Screen;
         byte[] rgba = ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height));
         _frameInterpolation.Push(screen.Pixels, screen.Pitch, screen.Width, screen.Height, MemoryMarshal.Cast<byte, uint>(rgba));
-        if (_midpointTexture is null || _midpointTexture.Width != screen.Width || _midpointTexture.Height != screen.Height)
+        if (_dx12 is not null)
         {
-            _midpointTexture?.Dispose();
-            _midpointTexture = new Texture2D(GraphicsDevice, screen.Width, screen.Height, false, SurfaceFormat.Color);
+            // DX12에서는 GL 중간 텍스처를 만들지 않고 RGBA 바이트를 바로 DX12로 넘긴다.
+            byte[] midpoint = MemoryMarshal.AsBytes(_frameInterpolation.Midpoint.AsSpan()).ToArray();
+            DrawNativeOutput(null, midpoint, screen.Width, screen.Height);
         }
-        _midpointTexture.SetData(_frameInterpolation.Midpoint);
-        DrawNativeOutput(_midpointTexture);
-        GraphicsDevice.Present();
+        else
+        {
+            if (_midpointTexture is null || _midpointTexture.Width != screen.Width || _midpointTexture.Height != screen.Height)
+            {
+                _midpointTexture?.Dispose();
+                _midpointTexture = new Texture2D(GraphicsDevice, screen.Width, screen.Height, false, SurfaceFormat.Color);
+            }
+            _midpointTexture.SetData(_frameInterpolation.Midpoint);
+            DrawNativeOutput(_midpointTexture);
+            GraphicsDevice.Present();
+        }
         _midpointSamples++; _currentSamples++;
         // 고정 시각 검사에서는 기다리지 않는다. 그 밖에는 중간 그림이 반 프레임 보이게 한다.
         if (_options.FixedFrameMs != 0) return;
@@ -69,12 +94,12 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>주 루프 밖의 즉시 출력도 향상 모드에서는 중간 그림을 먼저 내보낸다.</summary>
-    /// <remarks>2026-12-19 2.322에서 DN-FR-3용으로 추가했다. 타이틀 비트맵과 편집 목록 읽기 진행 창이 쓴다.</remarks>
+    /// <remarks>2026-12-19 2.322에서 DN-FR-3용으로 추가했다. 2026-12-22 DN-GFX-2에서 DX12 분기를 추가했다.</remarks>
     private void PresentNativeImmediate()
     {
         PresentNativeMidpoint();
         DrawNativeOutput();
-        GraphicsDevice.Present();
+        if (_dx12 is null) GraphicsDevice.Present();
     }
 
     /// <summary>보간 텍스처를 반납하고 향상 출력을 쓴 경우 표본 수를 남긴다.</summary>

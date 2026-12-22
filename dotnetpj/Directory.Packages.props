@@ -6,6 +6,10 @@
   <ItemGroup>
     <!-- 게임 프레임워크 (OpenGL 기반, Windows·Linux 공용) -->
     <PackageVersion Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
+    <!-- 2026-12-22 DN-GFX-2: Windows 10/11 DirectX 12 출력·HLSL 컴파일 경계 -->
+    <PackageVersion Include="Vortice.Direct3D12" Version="3.9.0" />
+    <PackageVersion Include="Vortice.DXGI" Version="3.9.0" />
+    <PackageVersion Include="Vortice.D3DCompiler" Version="3.9.0" />
     <!-- 테스트 -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageVersion Include="xunit.v3" Version="3.2.2" />

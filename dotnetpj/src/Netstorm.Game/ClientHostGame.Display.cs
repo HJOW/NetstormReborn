@@ -10,7 +10,13 @@ namespace Netstorm.Client.Host;
 /// <summary>게임은 논리 크기로 그리고, 창은 표시 크기다. 둘이 다르면 FSR 1.0으로 확대한다.</summary>
 public sealed partial class ClientHostGame
 {
-    /// <summary>준비에 성공한 FSR 출력 장치다. 없으면 FSR 해상도를 고를 수 없다.</summary>
+    /// <summary>Windows DirectX 12 기본 출력 장치다. 2026-12-22 DN-GFX-2에서 추가했다.</summary>
+    private Dx12ScreenPresenter? _dx12;
+
+    /// <summary>DX12 전체 화면 RGBA 변환 버퍼를 매 프레임 새로 할당하지 않도록 재사용한다. 2026-12-22 DN-GFX-2.</summary>
+    private byte[]? _dx12Rgba;
+
+    /// <summary>DX12를 만들지 못한 환경의 기존 OpenGL FSR 출력 장치다.</summary>
     private OpenGlFsrPresenter? _fsr;
 
     /// <summary>FSR 장치 준비를 시도했는지다. 그전에는 큰 표시 크기를 미지원으로 보지 않는다.</summary>
@@ -22,29 +28,117 @@ public sealed partial class ClientHostGame
     /// <summary>현재 표시 크기다.</summary>
     internal Point NativeDisplaySize => _displaySize;
 
+    /// <summary>GPU 업스케일 장치(DX12 또는 기존 GL FSR)가 준비됐는지다.</summary>
+    private bool GpuScalingReady => _dx12 is not null || _fsr is not null;
+
     /// <summary>지금 화면을 FSR로 확대해 내보내는지다.</summary>
-    private bool FsrActive => _fsr is not null && (_displaySize.X != _driver.Screen.Width || _displaySize.Y != _driver.Screen.Height);
+    private bool FsrActive => GpuScalingReady && (_displaySize.X != _driver.Screen.Width || _displaySize.Y != _driver.Screen.Height);
 
     /// <summary>Options의 Anti-Aliasing이 켜져 있고 GPU 출력 장치가 있는지다. 기본은 꺼짐이다.</summary>
-    /// <remarks>2026-12-19 2.322에서 8차 AA용으로 추가했다. 그전에는 설정만 저장하고 화면에 적용하지 않았다.</remarks>
-    private bool NativeAntiAliasing => _fsr is not null && _startup is not null
+    /// <remarks>2026-12-19 2.322에서 8차 AA용으로 추가했다. 그런데 2026-12-22 DN-GFX-2에서 DX12 출력 장치도 조건에 포함했다.</remarks>
+    private bool NativeAntiAliasing => GpuScalingReady && _startup is not null
         && Netstorm.Assets.ConfigNumbers.ParseLong(_startup.Configuration.Configuration.Get("antiAliasing") ?? "") != 0;
 
-    /// <summary>GL 문맥이 생긴 뒤 FSR 장치를 준비한다. 실패하면 큰 표시 크기를 같은 화면비의 논리 크기로 되돌린다.</summary>
+    /// <summary>Windows DirectX 12 출력 장치를 먼저 준비하고 실패할 때만 기존 OpenGL FSR로 내려간다.</summary>
     private void PrepareNativeFsr()
     {
-        if (_fsr is not null) return;
+        if (GpuScalingReady) return;
         // cpppj처럼 NETSTORM_NO_GPU=1이면 후처리를 쓰지 않는 환경으로 본다(미지원 환경 확인에도 쓴다).
         string reason = "NETSTORM_NO_GPU=1";
-        _fsr = Environment.GetEnvironmentVariable("NETSTORM_NO_GPU") == "1" ? null : OpenGlFsrPresenter.TryCreate(out reason);
+        bool noGpu = Environment.GetEnvironmentVariable("NETSTORM_NO_GPU") == "1";
+        if (!noGpu && OperatingSystem.IsWindows())
+        {
+            try { _dx12 = Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
+            catch (Exception error) when (error is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
+            { reason = error.Message; _dx12 = null; }
+            if (_dx12 is not null)
+            {
+                ErrorLog.Note("DirectX 12 출력 장치 사용");
+                // 숨김 진단 환경 변수를 켠 시험에서만 실제 선택된 출력 장치를 표준 오류에 남긴다. 2026-12-22 DN-GFX-2
+                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("출력 장치: DirectX 12");
+            }
+            else
+            {
+                ErrorLog.Note("DirectX 12 출력 장치 사용 불가: " + reason);
+                // 선택 실패 원인은 진단 환경 변수에서만 표준 오류에 남긴다. 2026-12-22 DN-GFX-2
+                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("DirectX 12 사용 불가: " + reason);
+            }
+        }
+        if (_dx12 is null && !noGpu) _fsr = OpenGlFsrPresenter.TryCreate(out reason);
         _fsrPrepared = true;
-        if (_fsr is not null) return;
+        // DX12가 최종 화면을 직접 올리므로 MonoGame GL 화면 텍스처의 프레임마다 갱신을 끊는다. 2026-12-22 DN-GFX-2
+        if (_dx12 is not null) _driver.Screen.Output = null;
+        if (GpuScalingReady) return;
         ErrorLog.Note("FSR 1.0 사용 불가: " + reason);
         Console.Error.WriteLine("FSR 1.0 사용 불가: " + reason);
         if (_displaySize.X == _driver.Screen.Width && _displaySize.Y == _driver.Screen.Height) return;
         SaveDisplaySize(_driver.Screen.Width, _driver.Screen.Height);
         ApplyDisplaySize(_driver.Screen.Width, _driver.Screen.Height);
     }
+
+    /// <summary>DX12 표시를 수행하고 장치 손실이면 새 장치로 한 번 다시 시도한다. 재생성도 실패하면 OpenGL 경로를 복원한다.</summary>
+    /// <param name="pixels">이번 프레임의 RGBA 픽셀이다.</param>
+    /// <param name="sourceWidth">원본 폭이다.</param>
+    /// <param name="sourceHeight">원본 높이다.</param>
+    /// <param name="output">클라이언트 좌표의 표시 사각형이다.</param>
+    /// <param name="clientWidth">현재 클라이언트 폭이다.</param>
+    /// <param name="clientHeight">현재 클라이언트 높이다.</param>
+    /// <param name="antiAlias">AA 적용 여부다.</param>
+    /// <remarks>2026-12-22 DN-GFX-2에서 장치 제거·손실·정지 뒤 최소한의 프레임을 이어 가도록 추가했다.</remarks>
+    private void PresentNativeDx12(byte[] pixels, int sourceWidth, int sourceHeight, ScreenRect output,
+        int clientWidth, int clientHeight, bool antiAlias)
+    {
+        Dx12ScreenPresenter? presenter = _dx12;
+        if (presenter is null) return;
+        try
+        {
+            presenter.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, FsrActive);
+            return;
+        }
+        catch (Exception error) when (IsDx12DeviceLost(error))
+        {
+            ErrorLog.Note("DirectX 12 장치 손실 복구: " + error.Message);
+            if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1")
+                Console.Error.WriteLine("DirectX 12 장치 손실 복구: " + error.Message);
+            // 손실된 장치의 자원을 반납한다. 대기는 시간 제한이 있어 장치가 응답하지 않아도 계속 정리한다.
+            _dx12?.Dispose(); _dx12 = null;
+            string reason = "Windows 전용";
+            // 이전 스왑체인이 DWM에서 완전히 떨어질 시간을 주며 몇 번 재시도한다.
+            if (OperatingSystem.IsWindows())
+                for (int attempt = 0; attempt < 4 && _dx12 is null; attempt++)
+                {
+                    if (attempt > 0) Thread.Sleep(100);
+                    try { _dx12 = Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
+                    catch (Exception createError) when (createError is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
+                    { reason = createError.Message; _dx12 = null; }
+                }
+            if (_dx12 is not null)
+            {
+                if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("DirectX 12 장치 재생성 완료");
+                _dx12.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, FsrActive);
+                return;
+            }
+            // 새 DX12 장치도 만들지 못하면 기존 OpenGL FSR/출력 경로로 내려간다. 2026-12-22 DN-GFX-2
+            ErrorLog.Note("DirectX 12 장치 재생성 실패: " + reason);
+            if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1")
+                Console.Error.WriteLine("DirectX 12 장치 재생성 실패: " + reason);
+            _fsr ??= OpenGlFsrPresenter.TryCreate(out reason);
+            _driver.Screen.Output = _output;
+            if (_output is not null)
+            {
+                try { _output.Present(_driver.Screen, new ScreenRect(0, 0, _driver.Screen.Width, _driver.Screen.Height)); }
+                catch (Exception) { /* GL 폴백 화면 동기화 실패는 다음 프레임 갱신에 맡긴다. */ }
+            }
+            _dx12Rgba = null;
+        }
+    }
+
+    /// <summary>DX12 예외나 타임아웃이 장치 손실로 볼 수 있는지 판정한다.</summary>
+    /// <param name="error">표시 중 난 예외다.</param>
+    /// <returns>장치 손실이면 참이다.</returns>
+    /// <remarks>2026-12-22 DN-GFX-2에서 장치 손실 복구 분기용으로 추가했다.</remarks>
+    private static bool IsDx12DeviceLost(Exception error) => error is TimeoutException
+        || (error is SharpGen.Runtime.SharpGenException sharp && Dx12ScreenPresenter.IsDeviceLost(sharp));
 
     /// <summary>표시 크기와 FSR 설정을 options.cfg에 저장한다.</summary>
     /// <param name="width">표시 폭이다.</param>
@@ -85,7 +179,7 @@ public sealed partial class ClientHostGame
         string[] parts = target[8..].TrimEnd(')').Split(',');
         if (parts.Length != 2 || !int.TryParse(parts[0].Trim(), out int width) || !int.TryParse(parts[1].Trim(), out int height)) return true;
         // 지원하지 않는 크기와 FSR을 쓸 수 없는 큰 출력은 직접 Tell로도 고를 수 없다.
-        if (!ScreenResolutions.IsSupported(width, height, _fsr is not null)) return true;
+        if (!ScreenResolutions.IsSupported(width, height, GpuScalingReady)) return true;
         if (width == _displaySize.X && height == _displaySize.Y) return true;
         SaveDisplaySize(width, height);
         var logical = ScreenResolutions.LogicalSize(width, height);

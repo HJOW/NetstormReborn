@@ -86,12 +86,12 @@ public sealed partial class ClientHostGame
             hooks.CompatibilityResolutions = GameMenuCompatibility.Resolutions;
             // FSR 장치가 준비된 환경에서만 12개 출력 행을 더하고, 체크는 표시 크기로 읽는다. 2026-12-19 2.321
             hooks.PresentSize = () => (unchecked((uint)NativeDisplaySize.X), unchecked((uint)NativeDisplaySize.Y));
-            hooks.FsrResolutions = _fsr is null ? [] : Netstorm.Client.Display.ScreenResolutions.FsrChoices;
+            hooks.FsrResolutions = GpuScalingReady ? Netstorm.Client.Display.ScreenResolutions.FsrChoices : [];
             int frameQuality = Netstorm.Client.Display.FrameQualityOption.Parse(startup.Configuration.Configuration.Get(Netstorm.Client.Display.FrameQualityOption.ConfigKey));
             hooks.CompatibilityFrameQualities = [("Basic", 0, frameQuality == 0), ("Enhanced", 1, frameQuality == 1)];
             hooks.CompatibilityLanguages = GameMenuCompatibility.LanguageChoices(
                 ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage")));
-            hooks.PostProcessOptions = _fsr is not null; // 후처리 장치가 준비된 환경에서만 게임 중 Anti-Aliasing 행을 노출한다. 2026-12-22 DN-OPTTR-1-04
+            hooks.PostProcessOptions = GpuScalingReady; // 후처리 장치가 준비된 환경에서만 게임 중 Anti-Aliasing 행을 노출한다. 2026-12-22 DN-OPTTR-1-04
             session.BindGameMenuSession(hooks);
             if (playerList) return new RawGameMenuPlayers(hooks).Open(true);
             Func<uint, uint> globals = hooks.Global!;

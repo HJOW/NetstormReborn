@@ -356,8 +356,12 @@ public sealed partial class ClientHostGame : Game
             _output?.Dispose(); _output = null;
             _batch?.Dispose(); _batch = null;
         }
-        // GL 문맥이 살아 있을 때 FSR 자원을 반납한다.
-        if (disposing) { _fsr?.Dispose(); _fsr = null; }
+        // GL 콘텍스트를 만들지 않은 DX12 출력은 MonoGame의 GL 스왑을 실행하지 않는다.
+        if (disposing)
+        {
+            _dx12?.Dispose(); _dx12 = null; _dx12Rgba = null;
+            _fsr?.Dispose(); _fsr = null;
+        }
         base.Dispose(disposing);
     }
 
@@ -471,7 +475,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.ScriptWarning = text => { if (text is null) NativeWarnings.AddNull(); else NativeWarnings.Add(text); };
         _menuInput.BindNativeIntro(_localState.State);
         _menuInput.BindPopup(new HostPopupMenu(_mainMenu, _htmlWindows, _htmlMenus, _driver.Screen, _startup, () => _menuDirty = true, _buttonSound.ApplyOptions, _scriptStrings, () => !_options.MuteAudio, _stateResources.Popup)
-            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => _fsr is not null, DisplaySize = () => (_displaySize.X, _displaySize.Y) }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
+            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y) }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
         // RU-3c 숨은 입력줄의 문자 Enter를 실제 Chat 창의 표시·열기로 연결한다. 표시 중이면 아래로 넘긴다.
         _menuInput.BindChatEnter(input => NativeChatWindows.OpenInput(input));
         _menuInput.ChatToggleKey = input => _missionSession is not null && NativeChatWindows.ToggleKey(input); // F3는 표시 중인 입력줄보다 먼저 같은 도킹 부모로 보낸다.
@@ -1384,25 +1388,50 @@ public sealed partial class ClientHostGame : Game
         base.Draw(gameTime);
     }
 
-    /// <summary>같은 현재 텍스처를 실제 backbuffer에 그린다. 타이틀 동기 출력도 번호/스크립트 관측 없이 이 본체를 공유한다.</summary>
-    private void DrawNativeOutput(Texture2D? source = null)
+    /// <summary>논리 화면·중간 프레임을 DX12 또는 MonoGame GL 백버퍼로 그린다. 텍스처 업로드와 스왑체인 소유는 presenter에 맡긴다.</summary>
+    /// <param name="source">GL 경로에서 표시할 중간 프레임 Texture2D다. null이면 논리 화면을 쓴다.</param>
+    /// <param name="sourceRgba">DX12 경로에서 표시할 RGBA 바이트 배열이다. null이면 논리 화면을 변환한다.</param>
+    /// <param name="sourceWidth">DX12 중간 프레임의 원본 폭이다.</param>
+    /// <param name="sourceHeight">DX12 중간 프레임의 원본 높이다.</param>
+    private void DrawNativeOutput(Texture2D? source = null, byte[]? sourceRgba = null, int sourceWidth = 0, int sourceHeight = 0)
     {
-        GraphicsDevice.Clear(Color.Black);
         bool antiAlias = NativeAntiAliasing;
+        Netstorm.Client.Display.Screen screen = _driver.Screen;
+        Rectangle client = Window.ClientBounds;
+        ScreenRect output = OutputRect(client.Width, client.Height);
+        if (_dx12 is not null)
+        {
+            // DX12에는 8비트 화면 또는 중간 프레임 RGBA 전체를 직접 올린다. 일반 화면은 재사용 버퍼로 변환한다. 2026-12-22 DN-GFX-2
+            byte[] pixels;
+            int width = screen.Width, height = screen.Height;
+            if (sourceRgba is null)
+            {
+                int bytes = screen.Width * screen.Height * ScreenTextureConverter.BytesPerPixel;
+                if (_dx12Rgba is null || _dx12Rgba.Length != bytes) _dx12Rgba = new byte[bytes];
+                ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height), _dx12Rgba);
+                pixels = _dx12Rgba;
+            }
+            else
+            {
+                pixels = sourceRgba; width = sourceWidth; height = sourceHeight;
+            }
+            PresentNativeDx12(pixels, width, height, output, client.Width, client.Height, antiAlias);
+            if (_dx12 is not null) return;
+            // 장치 손실 복구가 OpenGL로 내려갔으면 현재 설정과 사각형을 다시 읽어 아래 GL 경로로 그린다.
+            antiAlias = NativeAntiAliasing;
+            output = OutputRect(client.Width, client.Height);
+        }
+        GraphicsDevice.Clear(Color.Black);
         if (FsrActive || antiAlias)
         {
             // FSR은 논리 화면의 RGBA를 직접 올려 확대한다. 중간 표본은 같은 크기의 보간 결과를 쓴다. 2026-12-19 2.321
-            Netstorm.Client.Display.Screen screen = _driver.Screen;
             byte[] pixels = source is null ? ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height))
                 : System.Runtime.InteropServices.MemoryMarshal.AsBytes(_frameInterpolation.Midpoint.AsSpan()).ToArray();
-            Rectangle area = Window.ClientBounds;
-            _fsr!.Present(pixels, screen.Width, screen.Height, OutputRect(area.Width, area.Height), GraphicsDevice.PresentationParameters.BackBufferHeight, antiAlias, FsrActive);
+            _fsr!.Present(pixels, screen.Width, screen.Height, output, GraphicsDevice.PresentationParameters.BackBufferHeight, antiAlias, FsrActive);
             return;
         }
         if (_batch is not null && _output is not null)
         {
-            Rectangle client = Window.ClientBounds;
-            ScreenRect output = OutputRect(client.Width, client.Height);
             var destination = new Rectangle(output.Left, output.Top, output.Right - output.Left, output.Bottom - output.Top);
             // 정수 배율은 PointClamp 로 화소를 뭉개지 않는다
             _batch.Begin(samplerState: SamplerState.PointClamp);
