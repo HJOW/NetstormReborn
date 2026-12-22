@@ -108,6 +108,10 @@ public sealed class HostMenuInput
     /// <summary>활성 커서 뒤 실제 월드 우클릭 Pick 관문을 처리한다.</summary>
     /// <remarks>2026-12-14 R6-G5c1에서 추가했다. 근거: cpppj src/client/UserInput.cpp 64~70행의 오른쪽 갈래다. 객체 메뉴 열기는 2.161 R6-G5c2a에서 이었다(파생 항목은 c2b).</remarks>
     public Func<InputEvent, bool>? WorldObjectMenu { get; set; }
+
+    /// <summary>공통 Gump가 소비하지 않은 좌/우 누름에서 열린 팝업을 닫는 장치다. 비어 있으면 닫지 않는다.</summary>
+    /// <remarks>2026-12-22 2.377, DN-POPUP-1.</remarks>
+    public Action? OutsidePress { get; set; }
     /// <summary>메타맵(Serenisphere)의 선택·섬 이동·링 조작을 처리한다. 소비하면 참이다.</summary>
     /// <remarks>2026-12-20 2.341에서 추가했다. cpppj UberGump처럼 GUI와 모달 뒤에서 받는다. 연결 전에는 메타맵 클릭이 버려졌다.</remarks>
     public Func<InputEvent, bool>? MetaWorldInput { get; set; }
@@ -364,6 +368,10 @@ public sealed class HostMenuInput
         CameraArrowRouting arrow = GameCameraArrow?.Invoke(input) ?? CameraArrowRouting.Unrelated;
         if (arrow == CameraArrowRouting.WorldHandled) { _changed(); return false; }
         if (_menu.Route(input) != 0) { _changed(); return false; }
+        // UI가 소비하지 않은 좌/우 누름은 열린 팝업(객체 메뉴·게임 가로 메뉴)을 닫고 같은 사건을 월드에 계속 보낸다.
+        // 근거: cpppj UberGump.cpp 1662행. 2026-12-22 2.377에서 배포 ZIP의 팝업이 안 닫히던 결함(DN-POPUP-1)으로 추가했다.
+        if ((input.Code & InputCode.Release) == 0 && (input.Code & 0x03ffffff) is InputCode.LeftButton or InputCode.RightButton)
+            OutsidePress?.Invoke();
         // 열린 UI가 소비하지 않은 방향키도 같은 사건을 세계에 재진입시키지 않는다.
         if (arrow == CameraArrowRouting.UiOnly) return false;
         // 메타맵은 GUI 뒤에서 자기 분배를 먼저 받는다. 모달이 열려 있으면 세계 입력을 주지 않는다.

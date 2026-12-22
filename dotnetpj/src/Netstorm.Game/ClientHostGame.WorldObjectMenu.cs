@@ -31,8 +31,10 @@ public sealed partial class ClientHostGame
         if (_nativeLoadingActive) return false;
         if (!session.NativeLoaded && (_missionRuntime is null || _missionRuntime.Released || !ReferenceEquals(_missionRuntime.Session, session))) return false;
         var tree = (_mainMenu ?? throw new InvalidOperationException("월드 우클릭의 실제 Gump 트리 없음")).Tree;
-        var menus = _htmlMenus ?? throw new InvalidOperationException("월드 우클릭의 실제 메뉴 없음");
-        if (tree.LifeState.CurrentDialog != 0 || tree.LifeState.Focus != 0 || menus.State.Instances != 0
+        // 열린 메뉴 개수가 아니라 누른 지점의 Gump로 거른다. 바깥 누름이 방금 닫은 팝업은 죽음 표시가 있어 제외되므로
+        // 가로 메뉴나 다른 객체 메뉴가 열려 있어도 새 객체 메뉴가 열린다(cpppj UberGump.cpp 2009~2012행, 2026-12-22 2.377).
+        if (tree.LifeState.CurrentDialog != 0 || tree.LifeState.Focus != 0
+            || tree.Events.PickTopLevel(new ScreenPoint(input.X, input.Y)) != 0
             || NativeArrowHelpOpen() || (_nativeChatGeometry?.InputVisible() ?? 0) != 0) return false;
         if (_clientClock.Clock.IsPaused()) return true;
         var storage = _surfaceGlobals.Storage;

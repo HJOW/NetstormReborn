@@ -557,6 +557,8 @@ public sealed partial class ClientHostGame : Game
         _menuInput.WorldObjectPickup = HandleNativeWorldPrimaryClick;
         // 오른쪽 누름 Pick 관문은 같은 활성 커서·정지 관문 뒤에 연결한다. 메뉴 열기는 R6-G5c2다.
         _menuInput.WorldObjectMenu = HandleNativeWorldObjectMenu;
+        // UI 밖 누름은 열린 팝업을 닫는다. 메뉴가 아직 설치되지 않은 화면에서는 닫을 것이 없다(2026-12-22 2.377).
+        _menuInput.OutsidePress = () => _htmlMenus?.RequestClosePopups(() => _menuDirty = true);
         // 미션·전투 입력의 생산·회전·건설 이력·게임 시간·잃은 위치·정지 키를 원문 순서로 연결한다.
         // 근거: cpppj UserInput.cpp와 UberGump.cpp 1890~1932행. 2026-12-22 DN-BRKEY-1-01·02에서 추가했다.
         _menuInput.ProductionShortcut = QueueNativeProductionShortcut;
