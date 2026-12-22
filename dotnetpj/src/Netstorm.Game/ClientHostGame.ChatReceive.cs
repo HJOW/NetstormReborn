@@ -96,7 +96,9 @@ public sealed partial class ClientHostGame
             // 메타 geometry(0x26)의 카메라 한계가 읽는 현재 화면 크기다.
             screenSize: () => (_driver.Screen.Width, _driver.Screen.Height),
             // 서버 연결이 끊길 때의 재접속 자료는 커서와 같은 저장 상태 작성자가 쓴다.
-            saveReconnect: WriteNativeCursorSavedState);
+            saveReconnect: WriteNativeCursorSavedState,
+            // 0x67 전투 옵션이 저장 전투(재접속)에서 선택하는 전체 HUD 재생성이다(2026-12-23 2.398).
+            metaRecreateUber: () => { NativeUberRoot.Recreate(); _menuDirty = true; });
     }
 
     /// <summary>연결 활성 수신이 현재 Client의 벽시계·프레임·서버와 정리 장치를 읽도록 묶는다.</summary>

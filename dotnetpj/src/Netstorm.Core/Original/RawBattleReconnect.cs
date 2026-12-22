@@ -58,6 +58,9 @@ public sealed class BattleReconnectHooks
     /// <summary>저장 상태를 다시 읽는다.</summary>
     public required Action ReadSaved { get; init; }
 
+    /// <summary>원격 후보를 골랐을 때 그 구독자 ID를 알린다. 상태·연결은 바꾸지 않는다. 2026-12-23 DN 2.398에서 추가했다.</summary>
+    public Action<uint>? RemoteSelected { get; init; }
+
     /// <summary>현재 상태 15(서버 인수)를 동기로 실행한다.</summary>
     public required Action TakeServer { get; init; }
 
@@ -145,6 +148,7 @@ public static class RawBattleReconnect
                 return false;
             }
 
+            h.RemoteSelected?.Invoke(candidate);
             g.MySubscriber.Value = g.RestoreSubscriber.Value;
             ReadOnlySpan<byte> previous = g.PreviousHandle.Span;
             int length = previous.IndexOf((byte)0);

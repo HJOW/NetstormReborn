@@ -27,6 +27,12 @@ public sealed partial class ClientHostGame
     /// <summary>합의가 끝나 다음 프레임에 설치할 전투 요청이다.</summary>
     private LanLobbyBattle? _lanBattle;
 
+    /// <summary>마지막으로 시작한 LAN 전투의 참가자별 게임 포트다. 재접속할 상대의 포트를 고른다.</summary>
+    private LanBattleRoutes? _lanRoutes;
+
+    /// <summary>원문 재접속이 다음 상태 7을 써 설치를 기다리면 참이다.</summary>
+    private bool _lanReconnect;
+
     /// <summary>설정의 LAN 주최자 주소다. 비어 있으면 같은 PC 주소다.</summary>
     private string NativeLanServerAddress()
         => _startup!.Configuration.Configuration.Get("lanServerAddress") is { Length: > 0 } address ? address : "127.0.0.1";
@@ -214,16 +220,33 @@ public sealed partial class ClientHostGame
         BinaryPrimitives.WriteUInt32LittleEndian(next[0x80..], token);
         BinaryPrimitives.WriteUInt32LittleEndian(next[0x84..], 0);
         BinaryPrimitives.WriteUInt32LittleEndian(next[0x88..], 0);
+        _lanRoutes = battle.Routes;
         _lanBattle = battle;
+    }
+
+    /// <summary>원문 재접속이 작성한 다음 상태 7을 다음 프레임의 전투 설치에 넘긴다.</summary>
+    /// <param name="remoteSubscriber">원문이 고른 새 주최자의 구독자 ID다.</param>
+    /// <remarks>cpppj QueueReconnectBattleWorld와 같다. 대기실에서 알게 된 포트가 있으면 다음 상태의 포트만 바꾼다. 2026-12-23 DN 2.398.</remarks>
+    private void QueueNativeReconnectBattle(uint remoteSubscriber)
+    {
+        CloseNativeLanLobby();
+        _multiplayerOptions?.Close();
+        Span<byte> port = _localState.State.Next.Span[0x7c..];
+        if (_lanRoutes is { } routes)
+            BinaryPrimitives.WriteUInt32LittleEndian(port, routes.Resolve(remoteSubscriber, BinaryPrimitives.ReadUInt32LittleEndian(port)));
+        _lanReconnect = true;
+        ErrorLog.Note("새 서버로 재접속을 예약했다.");
     }
 
     /// <summary>예약한 LAN 전투의 State7 설치를 실행한다.</summary>
     /// <returns>예약을 소비했으면 참이다.</returns>
     private bool RunPendingNativeLanBattleFrame()
     {
-        if (_lanBattle is null) return false;
+        bool reconnect = _lanReconnect;
+        if (_lanBattle is null && !reconnect) return false;
         LocalMissionStateStorage state = _localState.State;
         _lanBattle = null;
+        _lanReconnect = false;
         if (BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span) != 7)
         {
             ErrorLog.Note("LAN 전투 예약 취소: 다음 State가 바뀜");
@@ -232,7 +255,10 @@ public sealed partial class ClientHostGame
 
         state.Next.Span.CopyTo(state.Current.Span);
         BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 0);
-        InstallOwnedNativeBattleWorldCore(null, new ClientNativeBattleStartingRequest { Reconnect = false, TextAddress = false });
+        var request = new ClientNativeBattleStartingRequest { Reconnect = reconnect, TextAddress = false };
+        // 복구가 되돌린 현재 이름을 그대로 넘긴다. 비우면 다시 들어온 쪽 이름이 ++Nameless++가 된다(2026-12-23 2.398).
+        if (reconnect) request.CaptureCurrentHandle(_subscriberGlobals.Handle);
+        InstallOwnedNativeBattleWorldCore(null, request);
         return true;
     }
 }

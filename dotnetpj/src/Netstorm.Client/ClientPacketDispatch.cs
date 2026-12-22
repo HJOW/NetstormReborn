@@ -35,6 +35,8 @@ public static class ClientPacketDispatch
         public Action<uint, string>? NoteSail;
         /// <summary>전투 옵션이 선택한 실제 전역 확인 음향이다.</summary>
         public Action? GuySound;
+        /// <summary>전투 옵션이 선택한 실제 전체 HUD(Uber) 재생성이다. 2026-12-23 2.398에서 재접속 수신용으로 추가했다.</summary>
+        public Action? RecreateUber;
         /// <summary>현재 참가자 기록을 같은 실제 Rig의 이동 목표에 반영한다.</summary>
         public Action<ReadOnlyMemory<byte>>? MoveParticipant;
         /// <summary>현재 메타 참가자 이동의 실제 음향과 음악 장치다.</summary>
@@ -174,7 +176,7 @@ public static class ClientPacketDispatch
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null, Action? processChallengeState = null, Action<NativeBattleSource, bool>? dispatchNativeBattle = null, Func<(int Width, int Height)>? screenSize = null, Action<Netstorm.Client.Host.HostSession>? saveReconnect = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null, Action? processChallengeState = null, Action<NativeBattleSource, bool>? dispatchNativeBattle = null, Func<(int Width, int Height)>? screenSize = null, Action<Netstorm.Client.Host.HostSession>? saveReconnect = null, Action? metaRecreateUber = null)
     {
         ArgumentNullException.ThrowIfNull(packet);
         ArgumentNullException.ThrowIfNull(game);
@@ -186,6 +188,7 @@ public static class ClientPacketDispatch
         ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(challenge);
         MetaDisplayDevices metaDevices = MetaDevices.GetValue(packet, static _ => new());
+        metaDevices.RecreateUber = metaRecreateUber;
         metaDevices.RefreshObject = refreshMetaObject; metaDevices.UpdateBattle = updateMetaBattle; metaDevices.UpdateParticipant = updateMetaParticipant; metaDevices.RefreshInfo = refreshMetaInfo; metaDevices.CreateBattle = createMetaBattle; metaDevices.LeaveBattle = leaveMetaBattle; metaDevices.ForgetChat = forgetMetaChat; metaDevices.LeaveParticipant = leaveMetaParticipant; metaDevices.TranslateText = translateMetaSail; metaDevices.NoteSail = noteMetaSail; metaDevices.GuySound = metaGuySound; metaDevices.MoveParticipant = moveMetaParticipant; metaDevices.MoveAudio = metaMoveAudio; metaDevices.RefreshBattleChatMembers = refreshMetaBattleChatMembers; metaDevices.RefreshBattleChatMode = refreshMetaBattleChatMode; metaDevices.ConstructParticipant = constructMetaParticipant; metaDevices.AddParticipantChat = addMetaParticipantChat;
         ClientPacketDefaultObservers.Install18(packet, surface.Storage);
         ClientChatPacketReceiver.Install(game, surface, connections, chat, packet, receive);
@@ -451,8 +454,8 @@ public static class ClientPacketDispatch
             GuySound = () => (metaDevices.GuySound ?? (() => throw new InvalidOperationException("메타 전투 옵션의 실제 음향 미연결(R6)")))(),
             // 현재 공유 NSInfo 장치를 조회한다.
             RefreshInfo = () => (metaDevices.RefreshInfo ?? (() => throw new InvalidOperationException("메타 전투 옵션의 실제 NSInfo 갱신 미연결(R6)")))(),
-            // 최종 전투·비미션·저장 관문을 모두 통과할 때 실제 Uber 재생성 장치다. 실제 메뉴 장치가 없으므로 명시 실패한다.
-            Reconnect = () => throw new InvalidOperationException("메타 전투 옵션의 실제 Uber 재생성 미연결(R11)"),
+            // 최종 전투·비미션·저장 관문을 모두 통과할 때 실제 Uber 재생성 장치다. 제품 부모가 설치하지 않았으면 명시 실패한다.
+            Reconnect = () => (metaDevices.RecreateUber ?? (() => throw new InvalidOperationException("메타 전투 옵션의 실제 Uber 재생성 미연결(R11)")))(),
         });
         // 0x20 메타 참가자 추가를 같은 기본 표에 잇는다. CS·모드·구독자·예약·Core·Player·진단은 실제 장기 장치이며 생성·전투·좌석·Chat·표시·NSInfo는 후속에 묶는다. 0.978에서 추가됐다.
         ClientMetaParticipantAdd.Install(packet, new ClientMetaParticipantAddHooks
