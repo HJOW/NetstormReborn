@@ -197,6 +197,9 @@ public sealed class ClientHostTests
         Assert.Equal((0x1Bu << 16) | InputCode.Release | InputCode.Control, HostInputMapper.KeyCode(0x1B, released: true, shift: false, control: true, alt: false));
         // 글자는 아래 코드에 그대로 둔다
         Assert.Equal((uint)'a', HostInputMapper.CharCode('a'));
+        // Shift+1 화면 저장·Shift+N 선택 추가처럼 글자에도 눌린 수정키를 싣는다(cpppj WM_CHAR 경로, 2.389)
+        Assert.Equal('!' | InputCode.Shift, HostInputMapper.CharCode('!', shift: true, control: false, alt: false));
+        Assert.Equal('a' | InputCode.Alt, HostInputMapper.CharCode('a', shift: false, control: false, alt: true));
         // 버튼 세 종류와 뗌 비트다
         Assert.Equal(InputCode.LeftButton, HostInputMapper.ButtonCode(HostMouseButton.Left, released: false));
         Assert.Equal(InputCode.RightButton | InputCode.Release, HostInputMapper.ButtonCode(HostMouseButton.Right, released: true));

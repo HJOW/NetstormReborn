@@ -26,6 +26,10 @@ public sealed partial class ClientHostGame : Game
     /// <summary>전체화면 전환 키. 입력 큐에는 넣지 않고 호스트가 가로챈다.</summary>
     private const Keys FullscreenKey = Keys.F11;
 
+    /// <summary>원문의 화면 모드 키(0x7b). 전체화면에서만 소프트웨어 커서 비트를 바꾸고 창 모드에서는 아무것도 하지 않는다.</summary>
+    /// <remarks>근거: cpppj ScreenMouseKey.cpp(004d6e34)다. 2026-12-23 DN 2.389(DN-ZIP-02)에서 F12가 게임을 종료하던 결함으로 추가했다.</remarks>
+    private const Keys ScreenModeKey = Keys.F12;
+
     /// <summary>그래픽 장치 관리자.</summary>
     private readonly GraphicsDeviceManager _graphics;
 
@@ -183,6 +187,8 @@ public sealed partial class ClientHostGame : Game
         _staticStrings = new ClientStaticStrings(startup?.Files.FileNameOwner);
         _startupColors = startup is null ? null : new HostStartupColorMaps(startup, InitializeNativePrefix, PrepareStartupColorAssets, null, _paletteGlobals);
         _gameplay = new(_subscriberGlobals);
+        // 원본 00439928처럼 숫자 저장 화면 10칸을 시작할 때 비운다.
+        RawSavedCameraKey.InitializeSavedCameraPositions(_gameplay.Camera.SavedPositions);
         if (startup is not null) _gameplay.DifficultyGeyserCapacity = NativeDifficultyGeyserCapacity;
         if (startup is not null)
         {
@@ -288,8 +294,17 @@ public sealed partial class ClientHostGame : Game
         // 2026-12-19 2.317에서 추가했다.
         MaxElapsedTime = TargetElapsedTime;
         IsMouseVisible = true;
-        // 글자 입력은 WM_CHAR처럼 아래 코드에 그대로 넣는다
-        Window.TextInput += (_, arguments) => _driver.Input.Push(HostInputMapper.CharCode(arguments.Character), 0, 0);
+        // 글자 입력은 WM_CHAR처럼 아래 코드에 넣고 그때 눌린 수정키 비트를 함께 싣는다.
+        Window.TextInput += (_, arguments) =>
+        {
+            KeyboardState keys = Keyboard.GetState();
+            // Alt+Enter는 전체화면 전환이므로 같은 Enter 글자를 게임에 넣지 않는다.
+            if (arguments.Character is '\r' or '\n' && (keys.IsKeyDown(Keys.LeftAlt) || keys.IsKeyDown(Keys.RightAlt))) return;
+            _driver.Input.Push(HostInputMapper.CharCode(arguments.Character,
+                keys.IsKeyDown(Keys.LeftShift) || keys.IsKeyDown(Keys.RightShift),
+                keys.IsKeyDown(Keys.LeftControl) || keys.IsKeyDown(Keys.RightControl),
+                keys.IsKeyDown(Keys.LeftAlt) || keys.IsKeyDown(Keys.RightAlt)), 0, 0);
+        };
     }
 
     /// <summary>HTML 창과 메뉴 효과음 장치 및 그래픽 자원을 해제한다.</summary>
@@ -1473,9 +1488,21 @@ public sealed partial class ClientHostGame : Game
         foreach (Keys key in current.GetPressedKeys())
         {
             // 전환 키는 뗌까지 기다리지 않고 누르는 순간 바꾼다
-            if (key == FullscreenKey && !_previousKeys.IsKeyDown(key))
+            if (key == FullscreenKey)
             {
-                ToggleFullscreen();
+                if (!_previousKeys.IsKeyDown(key)) ToggleFullscreen();
+                continue;
+            }
+            if (key == ScreenModeKey)
+            {
+                if (!_previousKeys.IsKeyDown(key) && (_driver.Screen.Flags & ScreenMode.FullScreen) != 0)
+                    ChangeScreenMode(_driver.Screen.Flags ^ ScreenMode.SoftwareMouse, false);
+                continue;
+            }
+            // 원본과 cpppj의 Alt+Enter 전체화면 전환이다. Enter는 게임 입력(채팅 열기)으로 보내지 않는다.
+            if (key == Keys.Enter && alt)
+            {
+                if (!_previousKeys.IsKeyDown(key)) ToggleFullscreen();
                 continue;
             }
             if (!_previousKeys.IsKeyDown(key))
@@ -1489,7 +1516,7 @@ public sealed partial class ClientHostGame : Game
         }
         foreach (Keys key in _previousKeys.GetPressedKeys())
         {
-            if (!current.IsKeyDown(key) && key != FullscreenKey)
+            if (!current.IsKeyDown(key) && key is not (FullscreenKey or ScreenModeKey) && !(key == Keys.Enter && alt))
             {
                 _driver.Input.Push(HostInputMapper.KeyCode((int)key, released: true, shift, control, alt), 0, 0);
             }

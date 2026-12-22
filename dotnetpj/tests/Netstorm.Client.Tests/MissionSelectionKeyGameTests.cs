@@ -49,7 +49,7 @@ public sealed class MissionSelectionKeyGameTests
         }
     }
 
-    /// <summary>정지·키 뗌·대화 포커스·열린 메뉴·편집 모드는 미션 명령을 예약하지 않는다.</summary>
+    /// <summary>정지·키 뗌·대화 포커스·편집 모드는 미션 명령을 예약하지 않고, 열린 메뉴는 막지 않는다.</summary>
     [Fact]
     public void PausedReleasedAndFocusedKeysDoNotQueue()
     {
@@ -71,11 +71,56 @@ public sealed class MissionSelectionKeyGameTests
             Assert.False(prepared.Game.DispatchNativeMissionSelectionKey(new InputEvent(0x740000u, 0, 0)));
             menu.Tree.LifeState.Focus = 0;
             var menus = (HostHtmlMenus)typeof(ClientHostGame).GetField("_htmlMenus", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
+            // 상단 메뉴·객체 메뉴가 떠 있어도 cpppj처럼 선택 키를 받는다(2026-12-23 DN 2.389).
             menus.State.Instances = 1;
-            Assert.False(prepared.Game.DispatchNativeMissionSelectionKey(new InputEvent(0x730000u, 0, 0)));
+            Assert.True(prepared.Game.DispatchNativeMissionSelectionKey(new InputEvent(0x730000u, 0, 0)));
+            InputEvent withMenu = driver.Input.Pop(false); Assert.Equal(0x020000aeu, withMenu.Code);
             menus.State.Instances = 0; prepared.Battle.Gameplay.World.Editor = 1;
             Assert.False(prepared.Game.DispatchNativeMissionSelectionKey(new InputEvent(0x740000u, 0, 0)));
             prepared.Battle.Gameplay.World.Editor = 0; Assert.True(driver.Input.Empty);
+        }
+    }
+
+    /// <summary>제품 미션 카메라 조립 뒤 Shift+숫자가 지금 화면을 저장하고 숫자 키가 소비된다.</summary>
+    /// <remarks>DN-ZIP-02. 2026-12-23 2.389: 숫자 키 장치가 제품 경로에 없던 결함이다.</remarks>
+    [Fact]
+    public void ShiftDigitSavesCurrentViewAfterMissionCameraBinding()
+    {
+        MethodInfo prepare = typeof(ClientHostGameAiSessionEntryGameTests).GetMethod("PrepareGeneralBattleSession", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var prepared = ((EditorTempRoot Temp, ClientHostGame Game, HostSession Battle))prepare.Invoke(null, null)!;
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            _ = CompleteLoginUi(prepared.Game, prepared.Battle);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var points = prepared.Battle.Gameplay.Camera.SavedPositions.Points;
+            Assert.Equal(-10000f, points[0].X);
+            if (!prepared.Battle.DispatchSavedCameraKey(new InputEvent('0', 0, 0)))
+                typeof(ClientHostGame).GetMethod("BindMissionCameraDevices", flags)!.Invoke(prepared.Game, [prepared.Battle]);
+            Assert.True(prepared.Battle.DispatchSavedCameraKey(new InputEvent('!' | InputCode.Shift, 0, 0)));
+            Assert.True(RawSavedCameraKey.IsSavedCameraPositionValid(points[0]), $"{points[0].X},{points[0].Y}");
+            // 저장하지 않은 칸의 호출은 소비만 하고 화면을 옮기지 않는다.
+            var view = prepared.Battle.Gameplay.Camera.RendererView;
+            int x = view.Pixels[0], y = view.Pixels[1];
+            Assert.True(prepared.Battle.DispatchSavedCameraKey(new InputEvent('2', 0, 0)));
+            Assert.Equal((x, y), (view.Pixels[0], view.Pixels[1]));
+        }
+    }
+
+    /// <summary>선택이 없는 미니맵 이동 요청은 예외 없이 끝나고 선택 강조만 정리한다.</summary>
+    /// <remarks>DN-ZIP-02. 2026-12-23 2.389: 미니맵 이동이 연결 전이라 게임이 종료되던 결함이다.</remarks>
+    [Fact]
+    public void MinimapMoveReachesCarrierInput()
+    {
+        MethodInfo prepare = typeof(ClientHostGameAiSessionEntryGameTests).GetMethod("PrepareGeneralBattleSession", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var prepared = ((EditorTempRoot Temp, ClientHostGame Game, HostSession Battle))prepare.Invoke(null, null)!;
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            _ = CompleteLoginUi(prepared.Game, prepared.Battle);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(ClientHostGame).GetMethod("MoveNativeFromMinimap", flags)!.Invoke(prepared.Game, [20f, 20f]);
+            Assert.True(prepared.Battle.HasCarrierInputWorld);
         }
     }
 
@@ -124,6 +169,25 @@ public sealed class MissionSelectionKeyGameTests
             Assert.Equal(before, menus.Popup);
             Assert.True(prepared.Game.DispatchNativeKnowledgeCommand(new InputEvent(command, 0, 0)));
             Assert.NotEqual(0u, menus.Popup); Assert.Equal(command, resources.Popup.Command);
+        }
+    }
+
+    /// <summary>미션 중 채팅 패킷은 현재 Session의 수송으로 예외 없이 나간다.</summary>
+    /// <remarks>2026-12-23 DN 2.389(DN-ZIP-02). 채팅 Enter가 게임을 종료하던 결함의 재발 확인이다.</remarks>
+    [Fact]
+    public void ChatPacketLeavesThroughMissionTransport()
+    {
+        MethodInfo prepare = typeof(ClientHostGameAiSessionEntryGameTests).GetMethod("PrepareGeneralBattleSession", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var prepared = ((EditorTempRoot Temp, ClientHostGame Game, HostSession Battle))prepare.Invoke(null, null)!;
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            _ = CompleteLoginUi(prepared.Game, prepared.Battle);
+            _ = prepared.Battle.DeliverLocalMissionRequests();
+            MethodInfo send = typeof(ClientHostGame).GetMethod("SendNativeChatPacket", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            // 이름 1바이트, 본문과 수신자가 없는 최소 41h 채팅 패킷이다.
+            _ = send.Invoke(prepared.Game, [9, new byte[] { 3, 0x41, 16, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 }]);
+            Assert.Equal(0, prepared.Battle.PendingLocalMissionRequests);
         }
     }
 }

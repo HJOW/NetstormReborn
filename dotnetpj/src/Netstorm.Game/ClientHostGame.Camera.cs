@@ -30,8 +30,28 @@ public sealed partial class ClientHostGame
             {
                 // DN은 Draw에서 매 프레임 출력하므로 뒤집기는 빈 동작이다.
                 Flip = () => { },
-            });
+            },
+            NativeSavedCameraHooks(session));
     }
+
+    /// <summary>숫자 키의 화면 저장(Shift+숫자)·불러오기 장치를 현재 Session에 묶는다.</summary>
+    /// <param name="session">미션 세션이다.</param>
+    /// <returns>정지·언어·선택음·지도 중심·즉시 이동 장치다.</returns>
+    /// <remarks>근거: cpppj UberGump.cpp의 savedCamera 장치다. 저장 좌표는 Client가 시작할 때 한 번 비우고 미션 사이에 유지한다.
+    /// 2026-12-23 DN 2.389(DN-ZIP-02)에서 배포 ZIP의 숫자 키가 동작하지 않아 이었다.</remarks>
+    private SavedCameraKeyHooks NativeSavedCameraHooks(HostSession session) => new()
+    {
+        Paused = () => _clientClock.Clock.IsPaused(),
+        Language = () => unchecked((int)ClientSurfaceGlobals.RootLanguageNumber(_startup?.Configuration.Configuration.Get("currentLanguage") ?? "english")),
+        Sound = () => _buttonSound?.PlayByName("select.wav"),
+        Capture = () =>
+        {
+            ConfigureMissionCameraViewport(session);
+            ScreenRect map = NativeMapView();
+            return RawSavedCameraKey.CaptureSavedCameraCenter(session.Gameplay.Camera.RendererView, [map.Left, map.Top, map.Right, map.Bottom]);
+        },
+        Center = CenterNativeViewPoint,
+    };
 
     /// <summary>실제 지도 영역 전역으로 같은 세션 카메라의 목표·현재값을 적용한다.</summary>
     /// <param name="session">미션 세션이다.</param>

@@ -73,6 +73,17 @@ public static class HostInputMapper
     /// <param name="character">받은 글자.</param>
     public static uint CharCode(char character) => character;
 
+    /// <summary>글자 입력에 그때 눌린 수정키 비트를 더한 입력 코드를 만든다.</summary>
+    /// <param name="character">받은 글자다.</param>
+    /// <param name="shift">Shift가 눌렸으면 참이다.</param>
+    /// <param name="control">Control이 눌렸으면 참이다.</param>
+    /// <param name="alt">Alt가 눌렸으면 참이다.</param>
+    /// <returns>글자 코드에 수정키 비트를 더한 값이다.</returns>
+    /// <remarks>원본·cpppj의 WM_CHAR 경로는 ModifierBits를 함께 싣는다. 비트가 없으면 Shift+숫자 화면 저장과
+    /// Shift+N 선택 추가가 동작하지 않는다. 2026-12-23 DN 2.389(DN-ZIP-02)에서 추가했다.</remarks>
+    public static uint CharCode(char character, bool shift, bool control, bool alt) =>
+        character | (shift ? InputCode.Shift : 0u) | (control ? InputCode.Control : 0u) | (alt ? InputCode.Alt : 0u);
+
     /// <summary>
     /// 마우스 버튼 누름·뗌을 입력 코드로 바꾼다.
     /// </summary>

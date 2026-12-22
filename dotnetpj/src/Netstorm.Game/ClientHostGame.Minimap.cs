@@ -18,8 +18,24 @@ public sealed partial class ClientHostGame
 
     /// <summary>같은 실제 메뉴/장기 저장소/미니맵 전역 소유자다. 초기 미니맵 공장은 Open이 아닌 Construct를 쓴다.</summary>
     public RawMinimapControls NativeMinimap => _nativeMinimap ?? throw new InvalidOperationException("실제 미니맵 공장 미설치");
+    /// <summary>미니맵에서 누른 칸으로 지금 선택한 유닛을 보낸다.</summary>
+    /// <param name="x">누른 월드 칸 X다.</param>
+    /// <param name="y">누른 월드 칸 Y다.</param>
+    /// <remarks>근거: cpppj GameWorld.cpp의 MoveFromMinimap(Carrier Commit 뒤 Highlight(0))이다. 2026-12-23 DN 2.389에서
+    /// 배포 ZIP이 유닛을 고른 채 미니맵을 누르면 종료되던 결함(DN-ZIP-02)으로 이었다.</remarks>
+    private void MoveNativeFromMinimap(float x, float y)
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("미니맵 이동의 현재 미션 없음");
+        var storage = _surfaceGlobals.Storage;
+        if (!session.HasActiveSelection) _ = EnsureNativeUserSelection(session, storage.Types, storage);
+        EnsureNativeCarrierInput(session);
+        session.WorldCarrierInput.Commit(session.Gameplay.Selection.Selected.Value, new RawPathPoint(x, y));
+        (_nativeUserHighlight ?? throw new InvalidOperationException("미니맵 이동의 실제 선택 강조 없음")).Highlight(0);
+        _menuDirty = true;
+    }
+
     /// <summary>실제 메뉴 트리와 장기 저장소로 미니맵을 만들고 현재 bitmap 폭으로 생성한다. 전체 viewport로 지도 영역을 대신하지 않는다.</summary>
-    /// <remarks>2026-11-25 0.991에서 RU-4a용으로 추가했다. 근거: cpppj RawButtonControls.cpp의 초기 미니맵 공장(Construct)과 0.822의 공유 MapRevision 공급. 1.118에서 일반 중심 이동·현재 선택 모드·포인터 폴링을 연결했다. 선택 유닛 이동은 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-25 0.991에서 RU-4a용으로 추가했다. 근거: cpppj RawButtonControls.cpp의 초기 미니맵 공장(Construct)과 0.822의 공유 MapRevision 공급. 1.118에서 일반 중심 이동·현재 선택 모드·포인터 폴링을 연결했다. 선택 유닛 이동은 2.389에서 이었다.</remarks>
     private void InitializeNativeMinimap()
     {
         if (_nativeMinimap is not null) throw new InvalidOperationException("미니맵 공장 중복 설치");
@@ -36,7 +52,7 @@ public sealed partial class ClientHostGame
                 _gameplay.Camera.Snapshot.CellPixels[1]),
             Center = (x, y) => (_missionSession ?? throw new InvalidOperationException("미니맵 중심의 현재 미션 없음"))
                 .RequestMinimapCenter(x, y, _driver.Screen.Width, _driver.Screen.Height),
-            Move = (_, _) => throw new InvalidOperationException("미니맵 선택 이동은 R5 입력 연결에서 잇는다"),
+            Move = MoveNativeFromMinimap,
             InputMode = () => _gameplay.Selection.Mode.Value,
             Poll = () => Poll(0xffff),
             BaseHandle = (token, code, first, second) => (baseHandle ?? throw new InvalidOperationException("미니맵 실제 기본 입력 미설치"))(token, code, first, second),

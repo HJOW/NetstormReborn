@@ -112,11 +112,12 @@ public sealed partial class HostSession
             new(diagnostic, viewport.Width, viewport.Height, Gameplay.WorldCells.Value), hooks);
     }
 
-    /// <summary>제품 미션 경로의 Commit·Present만 조립한다. Pan·저장은 R6까지 미조립으로 둔다.</summary>
+    /// <summary>제품 미션 경로의 Commit·Present와 숫자 저장 카메라를 조립한다. Pan은 미조립으로 둔다.</summary>
     /// <param name="commit">호출자가 미리 묶은 Commit 장치다. 비어 있으면 세션 실제 장치와 R5 명시 거부로 채운다.</param>
     /// <param name="present">호출자가 미리 묶은 Present 장치다. 비어 있으면 세션 실제 장치와 R5 명시 거부로 채운다.</param>
     /// <remarks>2026-11-26 1.064에서 R5-1 회귀 교정용으로 추가했다. 매 프레임 포인터 폴링이 미조립 Pan의 명시 실패에 닿아 활성 창 미션 실행이 깨졌으므로, 제품 경로는 Commit·Present만 조립하고 Pan·저장은 미조립(false 반환)으로 둔다. 근거: cpppj UberGump.cpp 1895행의 PollCameraPan은 R6 입력 결선에서 실제 장치로 잇는다.</remarks>
-    public void BuildCameraFrameDevices(RawCameraCommitHooks? commit = null, RawCameraPresentHooks? present = null)
+    /// <param name="saved">숫자 키 저장·불러오기의 실제 장치다. 비어 있으면 숫자 키를 소비하지 않는다. 저장 좌표는 호출자가 한 번 초기화한다. 2026-12-23 2.389에서 추가했다.</param>
+    public void BuildCameraFrameDevices(RawCameraCommitHooks? commit = null, RawCameraPresentHooks? present = null, SavedCameraKeyHooks? saved = null)
     {
         if (_cameraCommit is not null || _cameraPresent is not null) throw new InvalidOperationException("세션 카메라 프레임 장치 중복 연결");
         RawCameraCommitHooks live = commit ?? new();
@@ -134,6 +135,7 @@ public sealed partial class HostSession
         shown.Flip ??= () => CameraMissing<object>("카메라 뒤집기 실제 장치 미연결(R5)");
         shown.Commit ??= () => CommitCameraNow();
         _cameraPresent = shown;
+        _savedCamera = saved;
     }
 
     /// <summary>같은 세션 카메라에서 Pan 본체를 실행한다. 미조립이면 거짓이다.</summary>

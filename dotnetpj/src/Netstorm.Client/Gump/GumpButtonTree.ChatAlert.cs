@@ -26,6 +26,9 @@ public sealed partial class GumpButtonTree
     {
         if (id >= Create.Entries.Length) throw new ArgumentOutOfRangeException(nameof(id), "점멸 대상 등록 ID 범위");
         uint token = Create.Entries[id]; if (token == 0) return false;
+        // 알림 버튼을 등록하지 않으면 ID 0은 전체 HUD 부모를 가리킨다. 원문은 같은 위치의 필드가 0이 아니라서 점멸하지 않는다.
+        // 근거: cpppj RawButtonControls.cpp PulseRegisteredIfIdle의 Uber 루트 분기. 2026-12-23 DN 2.389에서 채팅 수신 종료를 고치며 추가했다.
+        if (Node(token) is UberRootNode root && (root.MinimapDivider != 0 || root.Vertical != 0 || (root.Minimap & 0x10) != 0)) return false;
         var button = Node(token) as ButtonGumpNode ?? throw new InvalidOperationException("점멸 대상의 실제 버튼 필드 미연결");
         if (button.Pressed != 0 || button.Value != 0 || (button.ButtonFlags & 0x10) != 0) return false;
         Buttons.SetPulse(token, true); return true;

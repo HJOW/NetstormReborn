@@ -17,8 +17,9 @@ public sealed partial class ClientHostGame
         if (_nativeLoadingActive || session is null || session.PlayerRecordViewsReleased || session.OwnerMode.Challenge || session.Gameplay.World.Editor != 0) return false;
         if (!session.NativeLoaded && (_missionRuntime is null || _missionRuntime.Released || !ReferenceEquals(_missionRuntime.Session, session))) return false;
         var tree = (_mainMenu ?? throw new InvalidOperationException("미션 선택 키의 실제 Gump 트리 없음")).Tree;
-        var menus = _htmlMenus ?? throw new InvalidOperationException("미션 선택 키의 실제 메뉴 장치 없음");
-        if (tree.LifeState.CurrentDialog != 0 || tree.LifeState.Focus != 0 || menus.State.Instances != 0
+        // 선택 키는 상단 게임 메뉴·객체 메뉴·기술 카드가 떠 있어도 cpppj처럼 받는다(방향키만 메뉴가 가로챈다).
+        // 2026-12-23 DN 2.389: 배포 ZIP에서 ESC 메뉴가 뜬 동안 R·N·H가 듣지 않아 열린 메뉴 조건을 뺐다.
+        if (tree.LifeState.CurrentDialog != 0 || tree.LifeState.Focus != 0
             || NativeArrowHelpOpen() || (_nativeChatGeometry?.InputVisible() ?? 0) != 0) return false;
         return SelectionKeyInput.DispatchSelectionKeyInput(input, new SelectionKeyInputHooks
         {

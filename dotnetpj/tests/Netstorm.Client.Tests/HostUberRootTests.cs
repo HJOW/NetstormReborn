@@ -69,6 +69,18 @@ public sealed class HostUberRootTests
         return (factories, devices, calls);
     }
 
+    /// <summary>알림 버튼 등록이 없으면 ID 0의 전체 HUD 부모는 점멸하지 않는다.</summary>
+    /// <remarks>2026-12-23 DN 2.389. 채팅 수신이 ID 0을 읽어 게임이 종료하던 결함의 재발 확인이다.</remarks>
+    [Fact]
+    public void UnregisteredChatAlertDoesNotPulseRoot()
+    {
+        var scene = new Scene();
+        var (factories, devices, _) = Stubs(scene);
+        var controls = HostUberRoot.Assemble(scene.Tree, scene.Menus, scene.Globals, factories, devices);
+        controls.Replace();
+        Assert.False(scene.Tree.PulseRegisteredIfIdle(scene.Tree.ChatAlertId.Value));
+    }
+
     /// <summary>조립한 전체 부모를 교체하면 루트·구분선·네 자식이 살아 있고 구분선 제한이 선다.</summary>
     [Fact]
     public void ReplaceCreatesRootAndDividers()
