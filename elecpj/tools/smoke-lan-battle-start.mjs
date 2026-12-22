@@ -31,6 +31,7 @@ const testTyping=process.env.NETSTORM_LAN_TEST_TYPING==='1'; // NB12: 두 참가
 const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
 const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
 const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'; // 같은 저장 프로필의 시작 질문과 실제 원격 재입장을 관찰한다.
+const testCarrier=process.env.NETSTORM_LAN_TEST_CARRIER==='1'; // EL-10-04·05: 시험용 벌프·결정을 준비한 뒤 실제 메뉴 Drop·클릭 줍기·다시 Drop의 양쪽 결과를 본다. (2026-12-22)
 const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
 const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
 const testResolution=process.env.NETSTORM_LAN_TEST_RESOLUTION==='1'; // 실제 LAN 전투 중 메뉴 해상도 변경과 연결 유지를 관찰한다.
@@ -155,6 +156,39 @@ async function castPreparedSpell(source,target,owner){
         report.stages.push({name:'heal-effect-complete',app:source.name,owner,patient,expected,local:await healPatientState(source.page,patient.sid),remote:await healPatientState(target.page,patient.sid)});
     }
     await source.page.screenshot({path:path.join(source.directory,'spell-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-spell-after.png')});
+}
+// 같은 SID 벌프의 운반물 Form·바닥 결정·SP를 값 사본으로 읽는다. (2026-12-22 EL-10-04·05)
+async function carrierState(page,sid,owner){return page.evaluate(({sid,owner})=>{const s=window.netstorm._campaignWorld.session(),entry=s.world().objects().find(item=>item.sid===sid),content=entry?s.priests().carrier.findContained(sid,32,154,0):0,raw=content?s.core().pool.slot(content):null,crystals=s.world().objects().filter(({sid:other,object})=>other>=s.core().pool.layout.serverFirst&&object.type===154&&!(s.core().pool.slot(other)[11]&1)).map(({sid:other,object})=>({sid:other,x:object.x,y:object.y}));return{alive:Boolean(entry),owner:entry?.object.owner,x:entry?.object.x,y:entry?.object.y,content,kind:raw?raw[18]|raw[19]<<8:0,flags:raw?raw[20]|raw[21]<<8:0,crystals,sp:s.sp(owner)};},{sid,owner});}
+// 실제 카메라 화면에서 지정 SID가 적중하는 점을 찾는다. (2026-12-22 EL-10-04·05)
+async function screenHit(page,sid){return page.evaluate(sid=>{const app=window.netstorm,world=app._campaignWorld,slot=world.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true)),rect=app.canvas.getBoundingClientRect(),hits=[];for(let y=Math.max(0,Math.floor(point.y-60));y<Math.min(app._layout.logicalHeight,Math.ceil(point.y+30));y+=2)for(let x=Math.max(85,Math.floor(point.x-60));x<Math.min(app._layout.logicalWidth,Math.ceil(point.x+40));x+=2)if(world.pick(x,y,0)===sid)hits.push([x,y]);if(!hits.length)return null;const hit=hits[Math.floor(hits.length/2)];return{x:rect.left+hit[0]*rect.width/app._layout.logicalWidth,y:rect.top+hit[1]*rect.height/app._layout.logicalHeight};},sid);}
+// 벌프 우클릭 메뉴의 Drop Storm Crystal 행(명령 0x03000076)을 실제 마우스로 선택한다. (2026-12-22 EL-10-05)
+async function dropCrystal(app,sid){
+    const point=await screenHit(app.page,sid);assert.ok(point,'벌프의 실제 화면 적중');await app.page.mouse.click(point.x,point.y,{button:'right',delay:70});
+    await app.page.waitForFunction(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return true;return false;},sid,{timeout:10000});
+    const row=await app.page.evaluate(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next){const node=root.node(token);if(node.command!==26||node.object!==sid)continue;for(let index=0;index<node.itemCount;index+=1)if(node.items[index].command===0x03000076)return{token,index,flags:node.items[index].flags};}return null;},sid);assert.ok(row&&(row.flags&0x10000),'실제 벌프 메뉴의 활성 Drop 행: '+JSON.stringify(row));await clickPriestMenuRow(app.page,row.token,row.index);
+}
+// 시험용 벌프·결정을 서버에 만든 뒤, 소유자 창의 실제 입력으로 Drop→Pickup→Drop하고 매번 양쪽 내용물·바닥 결정·SP가 같은지 확인한다. (2026-12-22 EL-10-04·05)
+async function exerciseCarrier(server,actor,observer,owner){
+    await viewRemotePriest(server,owner);await viewRemotePriest(actor,owner);await viewRemotePriest(observer,owner);
+    const priest=await server.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),sid=s.findPriestParticipation(owner),entry=s.world().objects().find(item=>item.sid===sid);return{sid,x:entry.object.x,y:entry.object.y};},owner);
+    const prepared=await server.page.evaluate(({owner,priest})=>{const app=window.netstorm,s=app._campaignWorld.session(),w=s.world(),type=app._gameAssets.typeTable.find('bulf'),sid=w.create(type,0);w.setAssetOwner(sid,owner);w.pop(sid,priest.x-3,priest.y,0);const content=s.createContained(sid,154,0,0x20,0,0);return{sid,type,content};},{owner,priest});
+    const label=actor.name+'-bulf-'+owner,settled={};
+    // 두 World가 같은 벌프·내용물·SP를 가질 때까지 실제 프레임을 진행한다.
+    const same=async(name,accept)=>{try{await until(async()=>{const a=await carrierState(actor.page,prepared.sid,owner),b=await carrierState(observer.page,prepared.sid,owner);settled.a=a;settled.b=b;return a.alive&&b.alive&&accept(a)&&accept(b)&&a.content===b.content&&a.x===b.x&&a.y===b.y&&a.sp===b.sp&&JSON.stringify(a.crystals)===JSON.stringify(b.crystals);},30000,200);}catch(error){report.stages.push({name:label+'-'+name+'-failure',prepared,settled});throw error;}report.stages.push({name:label+'-'+name,prepared,state:settled.a});return settled.a;};
+    const loaded=await same('prepared',s=>s.content>0&&s.kind===154);
+    await actor.page.bringToFront();await dropCrystal(actor,prepared.sid);
+    const dropped=await same('first-drop',s=>s.content===0&&s.crystals.length>loaded.crystals.length);assert.equal(dropped.sp,loaded.sp,'첫 Drop의 SP 보존');
+    const crystal=dropped.crystals.find(item=>!loaded.crystals.some(old=>old.sid===item.sid));assert.ok(crystal,'새 바닥 결정');
+    // 벌프를 실제 좌클릭으로 고른 뒤 바닥 결정을 눌러 줍는다. Drop 직후 비켜서는 이동이 끝나기를 몇 번 다시 시도한다.
+    for(let attempt=0;attempt<4;attempt+=1){
+        await new Promise(resolve=>setTimeout(resolve,2000));const unit=await screenHit(actor.page,prepared.sid);assert.ok(unit,'선택할 벌프 화면 적중');await actor.page.mouse.click(unit.x,unit.y,{delay:70});await until(async()=>actor.page.evaluate(sid=>window.netstorm._campaignWorld.selected()===sid,prepared.sid),10000,100);
+        const goal=await screenHit(actor.page,crystal.sid);assert.ok(goal,'바닥 결정의 화면 적중');await actor.page.mouse.move(goal.x,goal.y);await new Promise(resolve=>setTimeout(resolve,300));await actor.page.mouse.click(goal.x,goal.y,{delay:70});
+        const end=performance.now()+8000;let done=false;while(performance.now()<end&&!done){done=(await carrierState(actor.page,prepared.sid,owner)).content>0;if(!done)await new Promise(resolve=>setTimeout(resolve,200));}if(done)break;
+    }
+    const picked=await same('pickup',s=>s.content>0&&s.kind===154&&!s.crystals.some(item=>item.sid===crystal.sid));assert.equal(picked.sp,loaded.sp,'Pickup의 SP 보존');
+    await dropCrystal(actor,prepared.sid);
+    const final=await same('second-drop',s=>s.content===0&&s.crystals.length>picked.crystals.length);assert.equal(final.sp,loaded.sp,'두 번째 Drop의 SP 보존');
+    await actor.page.screenshot({path:path.join(actor.directory,label+'-after.png')});await observer.page.screenshot({path:path.join(observer.directory,label+'-remote-after.png')});
 }
 // 현재 생산 패널의 실제 Form 종류·대기 비트를 읽으며 새 재고를 만들지 않는다.
 async function productionStock(page,type){return page.evaluate((type)=>{const app=window.netstorm,root=app._clientGump,panel=root.node(app._campaignProduction.ui.node().teleport),pool=app._campaignWorld.session().core().pool,result=[];
@@ -340,6 +374,7 @@ try{
     if(testGameTime){for(const app of [host,peer]){const row=report.gameTime.find(value=>value.app===app.name);row.after=await gameTimeState(app);const elapsed=row.after.seconds-row.before.seconds;assert.ok(elapsed>=3&&elapsed<=30,'5초 유지 중 실제 CRT 경과');assert.notEqual(row.after.shown,0);report.stages.push({name:'game-time',...row});}} // 자연 대기 뒤 같은 표시/장기 시계가 계속 전진함을 확인한다.
     if(testResolution){await changeBattleResolution(peer,800,600);await changeBattleResolution(host,1280,720);await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'해상도 변경 뒤 LAN 연결 유지');await movePriest(peer,host,states[1].owner);} // 변경 후 실제 이동을 상대에게 배송한다.
     if(testSpell)await castPreparedSpell(host,peer,states[0].owner);
+    if(testCarrier){await exerciseCarrier(host,host,peer,states[0].owner);await exerciseCarrier(host,peer,host,states[1].owner);} // 호스트 소유와 원격 Client 소유를 각각 검사한다.
     if(testLocalName){
         const responder=await startResponder('netstorm-test-'+process.pid);
         try{
