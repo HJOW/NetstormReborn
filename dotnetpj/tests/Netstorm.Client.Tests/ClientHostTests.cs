@@ -83,6 +83,19 @@ public sealed class ClientHostTests
         Assert.Equal(946684900, options.FixedUnixSeconds);
     }
 
+    /// <summary>시험 전용 상대 접속 포트 인자는 1~65535만 받고 기본은 null이다.</summary>
+    /// <remarks>2026-12-22 2.384 DN-MP-05-01에서 한 PC 두 참가자 시험용으로 추가했다.</remarks>
+    [Fact]
+    public void ParsesTestPeerPortWithinRange()
+    {
+        Assert.Null(HostOptions.Parse([]).TestPeerPort);
+        Assert.Equal(1, HostOptions.Parse(["--test-peer-port", "1"]).TestPeerPort);
+        Assert.Equal(65535, HostOptions.Parse(["--test-peer-port", "65535"]).TestPeerPort);
+        // 범위 밖·숫자가 아닌 값·값 누락은 인자 오류다.
+        foreach (string[] bad in new[] { new[] { "--test-peer-port", "0" }, new[] { "--test-peer-port", "65536" }, new[] { "--test-peer-port", "x" }, new[] { "--test-peer-port" } })
+            Assert.Throws<ArgumentException>(() => HostOptions.Parse(bad));
+    }
+
     /// <summary>시험 전용 시작 Storm Power 인자는 0~10000000만 받고 기본은 null이다.</summary>
     /// <remarks>2026-12-22 2.365 DN-COST-1에서 생산 비용 경계 시험의 시작 잔액 지정용으로 추가했다.</remarks>
     [Fact]

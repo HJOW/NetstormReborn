@@ -55,6 +55,8 @@ public sealed partial class ClientHostGame
                 Progress = ShowNativeLoginProgress,
                 ConnectServer = (address, port) =>
                 {
+                    // 한 PC 두 참가자 시험(--test-peer-port)만 상대 접속 포트를 바꾼다. 일반 실행은 원래 포트 그대로다(2.384).
+                    if (_options.TestPeerPort is int testPeerPort) port = unchecked((uint)testPeerPort);
                     // 원문 general textAddress·재접속은 40바이트 문자열로 접속하고 1a·LAN은 20바이트 바이너리로 접속한다.
                     if (_nativeBattleUsesTextAddress)
                     {

@@ -69,6 +69,12 @@ public sealed class HostOptions
     /// 일반 실행·메뉴에는 노출하지 않는다.</remarks>
     public int? TestStartSp { get; private set; }
 
+    /// <summary>시험 전용 상대 접속 포트다. --test-peer-port N 으로만 정하며 일반 실행에서는 null이다.</summary>
+    /// <remarks>2026-12-22 2.384 DN-MP-05-01에서 추가했다. 한 PC에서 두 클라이언트를 띄우면 두 번째의 gameServerPort를
+    /// 비워 두어야 해서(6799는 첫 번째, 6800은 서버) 주최자 확인 접속이 자기 포트로 가 전투 시작 조건을 채우지 못한다.
+    /// 이 값이 있으면 로그인의 상대 접속만 이 포트로 보낸다. 자기 수신 포트(gameServerPort)는 그대로다. 일반 실행·메뉴에 노출하지 않는다.</remarks>
+    public int? TestPeerPort { get; private set; }
+
     /// <summary>음향 장치를 만들지 않는지. --mute-audio 이면 참이다.</summary>
     /// <remarks>2026-11-12 0.384에서 cpppj `--mute-audio`와의 L4a 비교를 맞추려고 추가했다.
     /// 음소거이면 음향 장치 준비 판정(옵션 메뉴의 소리 행 사용 여부)이 거짓이다. 실제 무음향화는 R6에서 잇는다.</remarks>
@@ -179,6 +185,9 @@ public sealed class HostOptions
                 case "--test-start-sp":
                     options.TestStartSp = TakeTestStartSp(args, ref i);
                     break;
+                case "--test-peer-port":
+                    options.TestPeerPort = TakeTestPeerPort(args, ref i);
+                    break;
                 case "--mute-audio":
                     options.MuteAudio = true;
                     break;
@@ -224,6 +233,16 @@ public sealed class HostOptions
         string value = TakeValue(args, ref index, "--test-start-sp");
         if (!int.TryParse(value, out int number) || number < 0 || number > 10000000)
             throw new ArgumentException($"호스트 인자 --test-start-sp 는 0~10000000이어야 합니다: {value}", nameof(args));
+        return number;
+    }
+
+    /// <summary>시험 전용 상대 접속 포트(1~65535)를 읽는다.</summary>
+    /// <remarks>2026-12-22 2.384 DN-MP-05-01에서 추가했다. 범위 밖 값과 숫자가 아닌 값은 인자 오류로 거부한다.</remarks>
+    private static int TakeTestPeerPort(string[] args, ref int index)
+    {
+        string value = TakeValue(args, ref index, "--test-peer-port");
+        if (!int.TryParse(value, out int number) || number < 1 || number > 65535)
+            throw new ArgumentException($"호스트 인자 --test-peer-port 는 1~65535이어야 합니다: {value}", nameof(args));
         return number;
     }
 

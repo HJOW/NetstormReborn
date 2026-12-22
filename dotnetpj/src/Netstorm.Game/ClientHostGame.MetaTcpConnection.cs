@@ -145,7 +145,8 @@ public sealed partial class ClientHostGame
             Open = id => tcp.IsOpen(unchecked((int)id)), Status = id => tcp.Status(unchecked((int)id)),
             ClosePending = _connections.Registry.ClosePending,
             CloseConnection = id => _connections.Registry.DisconnectNative(unchecked((int)id), _surfaceGlobals.Storage.AssertDisplay),
-            Connect = (id, address, port) => { _ = tcp.ConnectPeerText(System.Text.Encoding.Latin1.GetString(address.Span), port, unchecked((int)id)); },
+            // 주최자 확인 접속은 한 PC 두 참가자 시험(--test-peer-port)에서만 상대 포트를 바꾼다. 일반 실행은 원래 포트 그대로다(2.384).
+            Connect = (id, address, port) => { _ = tcp.ConnectPeerText(System.Text.Encoding.Latin1.GetString(address.Span), _options.TestPeerPort is int testPeerPort ? unchecked((uint)testPeerPort) : port, unchecked((int)id)); },
             NotifyMaster = () => ClientMetaGameLogin.NotifyMaster(BindOwnedNativeMetaGameLoginHooks()),
             SendLogin = () => ClientMetaGameLogin.SendRequest(BindOwnedNativeMetaGameLoginHooks()),
             Translate = TranslateNativeChatText, Progress = text => ShowNativeLoginWaiting(text),
