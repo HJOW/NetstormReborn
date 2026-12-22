@@ -168,9 +168,11 @@
              dotnetpj 또한 일단은 기존 게임과 완전히 동일하게 동작하는 것을 목표로 개발 후, 요구사항을 반영한다.
              cpppj 의 4~15차 목표 내용이 dotnetpj 후순위 요구사항에도 포함된다.
              리눅스 (x86-64), 맥 (애플실리콘)용 개발은 후순위이다.
-             (리눅스와 맥의 경우 설정 및 캠페인, 로그 저장 경로에서 %USERPROFILE% 자리에 $HOME/.netstorm 을 대신 사용한다. )
-             16차 - DLSS 4.5 도입 검토
-                    참고 자료 : https://github.com/NVIDIA/DLSS
+             (리눅스와 맥의 경우 설정 및 캠페인, 로그 저장 경로에서 %USERPROFILE% 자리에 $HOME/.netstorm 을 대신 사용한다.)
+             Vulkan 및 DirectX 12 지원 (범용성을 위해 Vulkan 우선 진행, 이후 DirectX 12 지원 추가)
+             16차 - DLSS 4.5 및 FSR 3.1 도입 검토
+                    참고 자료 1 : https://github.com/NVIDIA/DLSS
+                    참고 자료 2 : https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK
                     (도입이 가능하다면) 메인 메뉴 - 옵션 내에 "업스케일링 방법" 항목이 추가되어, 이 "업스케일링 방법" 선택지 내에 FSR 혹은 DLSS 중에 선택하도록 하며 FSR을 기본값으로 한다. 업스케일링이 동작하는 해상도 (1280 초과 해상도) 에서 선택한 해상도 업스케일링 방식이 동작한다. DLSS 의 프레임 보간 기능은 사용하지 않는다. DLSS 사용이 불가능한 환경이라면 "업스케일링 방법" 항목 자체를 노출시키지 않는다.
   webpj - html + javascript 기반으로 개발. cpppj 완성 후 이를 분석하여 개발.
           dotnetpj 또한 일단은 기존 게임과 완전히 동일하게 동작하는 것을 목표로 개발 후, 요구사항을 반영한다.
