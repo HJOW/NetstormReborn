@@ -103,4 +103,20 @@ public sealed class HostTextPictureTests
     {
         using var scene = new Scene(); var (type, frame) = scene.Icon(); scene.Menus.Widgets.BeginVertical(0); scene.Menus.Controls.AddText(Encoding.ASCII.GetBytes($"~[I{type}.{frame}] icon\0"), 0x02000115, 0x71000000); uint token = scene.Menus.Menu.Current(); Assert.NotEqual(0u, token); var node = Assert.IsType<MenuGumpNode>(scene.Menu.Tree.Node(token)); Assert.True(node.BaseWidth > 0); Assert.Contains(scene.Text.Fragments.Fragments.Values, fragment => fragment.Kind == StyleTextFragmentKind.External); scene.Menus.Menu.AttachCurrent(300, 300, scene.Menu.Tree.Create.Entries[0]); scene.Drawing.Draw(); Assert.Equal(1, scene.ColorReads); scene.Windows.CloseAll(); Assert.Null(scene.Menu.Tree.Node(token)); Assert.Empty(scene.Text.Fragments.Fragments); Assert.Throws<InvalidOperationException>(() => scene.Text.BindPictures(scene.Pictures, () => scene.Colors, scene.Startup.Configuration));
     }
+    /// <summary>제품 결선의 마나 보정은 cpppj의 다섯 식만 현행 그림 번호로 바꾸고, 기본 바인딩은 원문 번호를 유지한다.</summary>
+    /// <param name="raw">HTML 그림 태그의 남은 원문이다.</param><param name="original">원문 번호 결과다.</param><param name="repaired">보정 결과다.</param>
+    /// <remarks>2026-12-22 2.379에서 DN-CP1546-2의 CPP1335 별칭 계약 검사로 추가했다.</remarks>
+    [Theory]
+    [InlineData("\"mana.8\">", "~[Imana.8]", "~[Imana.4]")]
+    [InlineData("\"mana.9\">", "~[Imana.9]", "~[Imana.5]")]
+    [InlineData("\"mana.10\">", "~[Imana.10]", "~[Imana.6]")]
+    [InlineData("\"mana.11\">", "~[Imana.11]", "~[Imana.7]")]
+    [InlineData("\"mana.17\">", "~[Imana.17]", "~[Imana.9]")]
+    [InlineData("\"mana.3\">", "~[Imana.3]", "~[Imana.3]")]
+    public void ManaPictureAliasesApplyOnlyToProductBinding(string raw, string original, string repaired)
+    {
+        var plain = new HtmlTextParserHooks(); HtmlTextParser.BindHtmlPictureText(plain);
+        var product = new HtmlTextParserHooks(); HtmlTextParser.BindHtmlPictureText(product, repairManaPictures: true);
+        Assert.Equal(original, plain.Picture!(new HtmlTextParserState(), raw)); Assert.Equal(repaired, product.Picture!(new HtmlTextParserState(), raw));
+    }
 }
