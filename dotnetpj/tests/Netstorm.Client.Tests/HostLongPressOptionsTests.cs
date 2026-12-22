@@ -200,6 +200,40 @@ public sealed class HostLongPressOptionsTests
         { string raw = ""; config.ReadString(key, ref raw); return raw; }
     }
 
+    /// <summary>메인 Options 난이도 하위 메뉴가 해금된 양끝을 표시 순서대로 노출하고 잠근 선택을 막는다.</summary>
+    [Fact]
+    public void OptionsMenuShowsUnlockedDifficultyRowsInOrder()
+    {
+        using var scene = new Scene();
+        var locked = scene.OpenParent(4);
+        Assert.Equal(3u, locked.ItemCount);
+        Assert.Equal(new[] { 1, 2, 3 }, locked.Items.Take(3).Select(item => int.Parse(scene.Strings.Resolve(item.Parameter)["Patch1101.SetDifficulty(".Length..^1])).ToArray());
+        // 잠긴 양끝 Tell은 소비되지만 저장하지 않는다.
+        Assert.True(scene.Popup.TrySetDifficulty("Patch1101.SetDifficulty(4)"));
+        Assert.Equal(0, scene.Startup.Configuration.GetInt("difficulty"));
+        Assert.True(scene.Popup.TrySetDifficulty("Patch1101.SetDifficulty(5)"));
+        Assert.Equal(0, scene.Startup.Configuration.GetInt("difficulty"));
+        Assert.True(scene.Popup.TrySetDifficulty("Patch1101.SetDifficulty(10)"));
+        Assert.Equal(0, scene.Startup.Configuration.GetInt("difficulty"));
+
+        scene.Startup.Configuration.SetInt(AiDifficulty.VeryEasyUnlockedKey, 1);
+        scene.Startup.Configuration.SetInt(AiDifficulty.VeryHardUnlockedKey, 1);
+        var unlocked = scene.OpenParent(4);
+        Assert.Equal(5u, unlocked.ItemCount);
+        Assert.Equal(new[] { 4, 1, 2, 3, 5 }, unlocked.Items.Take(5).Select(item => int.Parse(scene.Strings.Resolve(item.Parameter)["Patch1101.SetDifficulty(".Length..^1])).ToArray());
+        Assert.True(scene.Popup.TrySetDifficulty("Patch1101.SetDifficulty(4)"));
+        Assert.Equal(4, scene.Startup.Configuration.GetInt("difficulty"));
+        Assert.True(scene.Popup.TrySetDifficulty("Patch1101.SetDifficulty(5)"));
+        Assert.Equal(5, scene.Startup.Configuration.GetInt("difficulty"));
+        // 잠긴 값이 저장된 상태에서 해금이 없으면 보통 행을 체크한다.
+        scene.Startup.Configuration.SetInt(AiDifficulty.VeryEasyUnlockedKey, 0);
+        scene.Startup.Configuration.SetInt(AiDifficulty.VeryHardUnlockedKey, 0);
+        scene.Startup.Configuration.SetInt("difficulty", 4);
+        var reLocked = scene.OpenParent(4);
+        Assert.Equal(3u, reLocked.ItemCount);
+        Assert.NotEqual(0U, reLocked.Items[1].Flags & 4U);
+    }
+
     /// <summary>Options에 토글·시간 하위 메뉴가 현재값 체크와 함께 있다.</summary>
     [Fact]
     public void OptionsMenuShowsToggleAndTimeSubmenu()

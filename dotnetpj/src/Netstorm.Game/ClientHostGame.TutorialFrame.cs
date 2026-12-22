@@ -66,6 +66,12 @@ public sealed partial class ClientHostGame
             OutcomeTell = name =>
             {
                 if (ShowNativeMissionSection(script, name) == 0) return false;
+                // 실제 결과 창이 표시된 공식 캠페인만 플레이 당시 난이도로 해금을 갱신한다. (2026-12-22 CPP1493)
+                bool official = _gameplay.World.MissionPost && runtime.Gate.Demo == 0 && runtime.Mode == 0
+                    && _gameplay.World.Editor == 0 && script.FileSource() is null
+                    && !string.Equals(script.Name, SkirmishSetup.MissionName, StringComparison.OrdinalIgnoreCase);
+                if (_startup is not null)
+                    DifficultyRules.RecordMissionResult(_startup.Configuration, script.Name, runtime.StartingDifficulty, name, true, official);
                 // 실제 성공 안내가 만들어진 뒤에만 최종 미션 엔딩을 무장한다. 2.284 DN-END-01이다.
                 ArmNativeFinalEnding(runtime, script, name);
                 return true;

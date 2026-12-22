@@ -142,6 +142,30 @@ public sealed class ClientMetaBattleOptionsTests
         Assert.Equal(0, scene.Refreshes);
     }
 
+    /// <summary>0x67 옵션 비용 저장이 현재 난이도 간헐천 조정 훅을 거치는지 확인한다.</summary>
+    /// <remarks>2026-12-22 2.356에서 CPP1493의 MissionGeyserCapacity 연결 검증으로 추가했다.</remarks>
+    [Fact]
+    public void FullReceiveAppliesDifficultyGeyserCapacity()
+    {
+        var scene = new Scene();
+        scene.Challenge.Battle(1).Span[0] = 1;
+        scene.Game.Player.BattleOwner = 3;
+        Memory<byte> own = scene.Challenge.Participant(3);
+        BinaryPrimitives.WriteUInt32LittleEndian(own.Span.Slice(0xa4, 4), 0);
+        scene.Storage.OwnerMode.Battle = true;
+        scene.Game.World.MissionPost = true;
+        byte[] options = new byte[32];
+        options[4] = 1; options[0x0f] = 0; options[0x10] = 2;
+        scene.Game.DifficultyGeyserCapacity = original => AiDifficulty.DifficultyGeyserCapacity(original, AiDifficultyLevel.VeryEasy, true);
+        ClientMetaBattleOptions.Receive(scene.Hooks(), 5, Scene.Packet(1, 32, options));
+        Assert.Equal(4000f, scene.Surface.Storage.Types[122].Cost);
+        // 기본 3000이 아닌 별도 옵션은 난이도 훅도 원본 값을 유지한다.
+        options[0x10] = 3;
+        scene.Game.DifficultyGeyserCapacity = original => AiDifficulty.DifficultyGeyserCapacity(original, AiDifficultyLevel.VeryHard, true);
+        ClientMetaBattleOptions.Receive(scene.Hooks(), 5, Scene.Packet(1, 32, options));
+        Assert.Equal(5000f, scene.Surface.Storage.Types[122].Cost);
+    }
+
     /// <summary>160 초과 길이는 로그 뒤 반환한다. 0.959에서 추가됐다.</summary>
     [Fact]
     public void NativeLogsLongData()

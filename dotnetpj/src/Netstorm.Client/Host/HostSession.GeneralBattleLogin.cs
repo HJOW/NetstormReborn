@@ -178,7 +178,12 @@ public sealed partial class HostSession
         {
             Clock = effects.Clock, WallSeconds = effects.WallSeconds, ConfigInt = key => effects.ConfigInt(key, 0),
             PeerAddress = peer => CampaignTransport.PeerAddress(unchecked((int)peer)), BuildFort = BuildGeneralBattleIsland,
-            UpdateRange = _generalBattleOptions.UpdateRange, RequiredEnergy = _generalBattleOptions.TypeCost,
+            UpdateRange = _generalBattleOptions.UpdateRange,
+            RequiredEnergy = () =>
+            {
+                int original = _generalBattleOptions.TypeCost();
+                return Gameplay.DifficultyGeyserCapacity?.Invoke(original) ?? original;
+            },
             SetEnergyType = _generalBattleOptions.SetSelectedTypeCost, ReadOptionValue = _generalBattleOptions.CurrentValue,
             Send = (target, packet) => { _ = CampaignTransport.Send(target, packet); }, SendReady = server.SendReady, RestoreCoreData = Restore,
         });

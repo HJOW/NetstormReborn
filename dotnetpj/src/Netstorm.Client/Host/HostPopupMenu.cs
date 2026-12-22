@@ -66,13 +66,15 @@ public sealed class HostPopupMenu
     }
 
     /// <summary>메인 메뉴의 난이도 Tell을 처리하며 미션 중의 오래된 선택 명령도 소비하고 차단한다.</summary>
+    /// <remarks>2026-12-22 2.356에서 CPP1493의 정확 형식 1~5와 해금 확인을 적용했다.
+    /// 잠긴 양끝과 잘못된 값은 소비만 하고 설정을 바꾸지 않는다.</remarks>
     public bool TrySetDifficulty(string target)
     {
-        const string prefix = "Patch1101.SetDifficulty("; // 실제 메뉴가 보내는 설정 대상 접두어다.
-        if (!target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !target.EndsWith(')')) return false;
-        if (CanEditDifficulty() && int.TryParse(target.AsSpan(prefix.Length, target.Length - prefix.Length - 1), out int level) && level is >= 1 and <= 3)
+        if (!target.StartsWith("Patch1101.SetDifficulty(", StringComparison.OrdinalIgnoreCase)) return false;
+        AiDifficultyLevel? selected = DifficultyRules.ParseDifficultyTarget(target);
+        if (CanEditDifficulty() && selected is { } level && AiDifficulty.IsDifficultyAvailable(level, DifficultyRules.ReadUnlocks(_startup.Configuration)))
         {
-            _startup.Configuration.SetInt("difficulty", level); _changed();
+            _startup.Configuration.SetInt(AiDifficulty.DifficultyConfigKey, (int)AiDifficulty.ToValue(level)); _changed();
         }
         return true;
     }
@@ -235,10 +237,18 @@ public sealed class HostPopupMenu
             uint difficulty = TakeChild(() => // 메인 메뉴에서만 만드는 난이도 하위 메뉴 토큰이다.
             {
                 int configured = 0; _startup.Configuration.ReadInt("difficulty", ref configured);
-                AiDifficultyLevel level = AiDifficulty.FromValue(unchecked((uint)configured));
-                ChildChecked(level == AiDifficultyLevel.Easy, LongPressLabel("Easy"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(1)"));
-                ChildChecked(level == AiDifficultyLevel.Normal, LongPressLabel("Normal"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(2)"));
-                ChildChecked(level == AiDifficultyLevel.Hard, LongPressLabel("Hard"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(3)"));
+                DifficultyUnlocks unlocks = DifficultyRules.ReadUnlocks(_startup.Configuration);
+                AiDifficultyLevel level = AiDifficulty.AvailableDifficulty(AiDifficulty.FromValue(unchecked((uint)configured)), unlocks);
+                uint language = ClientSurfaceGlobals.RootLanguageNumber(_startup.Configuration.Configuration.Get("currentLanguage"));
+                // 해금된 양끝을 포함해 표시 순서는 아주 쉬움→쉬움→보통→어려움→아주 어려움이다. (2026-12-22 CPP1493)
+                foreach (AiDifficultyLevel choice in new[] { AiDifficultyLevel.VeryEasy, AiDifficultyLevel.Easy, AiDifficultyLevel.Normal,
+                    AiDifficultyLevel.Hard, AiDifficultyLevel.VeryHard })
+                {
+                    if (!AiDifficulty.IsDifficultyAvailable(choice, unlocks)) continue;
+                    string english = choice switch { AiDifficultyLevel.Easy => "Easy", AiDifficultyLevel.Hard => "Hard", AiDifficultyLevel.Normal => "Normal", _ => "" };
+                    byte[] label = english.Length != 0 ? LongPressLabel(english) : LongPressLabel(DifficultyRules.ExtremeDifficultyLabel(choice, language));
+                    ChildChecked(level == choice, label, 0x02000095U, _strings.Store($"Patch1101.SetDifficulty({(int)AiDifficulty.ToValue(choice)})"));
+                }
             });
             ParentSubmenu(Utf8("Difficulty"), difficulty);
         }

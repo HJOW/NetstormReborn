@@ -338,6 +338,7 @@ public sealed partial class HostSession
             if (!players.Players[owner].Active || !players.Players[owner].Computer) continue;
             if (!AiSettings.TryGetValue(owner, out byte[]? settings))
                 throw new InvalidOperationException("인공지능 설정 없이 생성할 수 없다: " + owner);
+            settings = ApplyEnemyDifficultyBonuses((uint)owner, settings, hooks.Difficulty);
             AiBrains[(uint)owner] = create.Create((uint)owner, settings);
         }
     }

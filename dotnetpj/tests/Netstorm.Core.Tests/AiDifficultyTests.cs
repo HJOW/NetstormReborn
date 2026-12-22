@@ -30,11 +30,13 @@ public sealed class AiDifficultyTests
     /// <returns>읽은 값이다.</returns>
     private static float GetFloat(byte[] settings, int offset) => BitConverter.UInt32BitsToSingle(BinaryPrimitives.ReadUInt32LittleEndian(settings.AsSpan(offset, 4)));
 
-    /// <summary>설정 파일 정수를 난이도로 바꾼다. 1은 쉬움, 3은 어려움이고 그 밖은 보통이다.</summary>
+    /// <summary>설정 파일 정수를 난이도로 바꾼다. 1/3/4/5는 각 단계이고 그 밖은 보통이다.</summary>
     /// <param name="value">저장된 값이다.</param><param name="expected">기대 난이도다.</param>
     [Theory]
     [InlineData(1u, AiDifficultyLevel.Easy)]
     [InlineData(3u, AiDifficultyLevel.Hard)]
+    [InlineData(4u, AiDifficultyLevel.VeryEasy)]
+    [InlineData(5u, AiDifficultyLevel.VeryHard)]
     [InlineData(0u, AiDifficultyLevel.Normal)]
     [InlineData(2u, AiDifficultyLevel.Normal)]
     [InlineData(99u, AiDifficultyLevel.Normal)]
@@ -42,7 +44,7 @@ public sealed class AiDifficultyTests
     {
         // 0과 모르는 값은 보통이다
         Assert.Equal(expected, AiDifficulty.FromValue(value));
-        Assert.Equal(value is 1u or 3u ? value : 2u, AiDifficulty.ToValue(AiDifficulty.FromValue(value)));
+        Assert.Equal(value is 1u or 3u or 4u or 5u ? value : 2u, AiDifficulty.ToValue(AiDifficulty.FromValue(value)));
     }
 
     /// <summary>보통은 입력과 같은 바이트의 복사본을 돌려준다.</summary>
@@ -56,9 +58,9 @@ public sealed class AiDifficultyTests
         Assert.Equal(settings, actual);
     }
 
-    /// <summary>쉬움은 주기를 4배하고 채취 유닛을 절반(최소 1)으로 줄인다.</summary>
+    /// <summary>쉬움은 주기를 2배하고 채취 유닛을 2/3(내림, 최소 1)로 줄인다.</summary>
     [Fact]
-    public void ApplyEasyScalesCyclesAndHalvesCollectors()
+    public void ApplyEasyScalesCyclesAndReducesCollectors()
     {
         byte[] settings = Settings();
         PutFloat(settings, 0x220, 10.0f);
@@ -66,13 +68,24 @@ public sealed class AiDifficultyTests
         PutFloat(settings, 0x228, 30.0f);
         Put(settings, 0x234, 5u);
         byte[] actual = AiDifficulty.ApplyAiDifficulty(settings, AiDifficultyLevel.Easy);
-        Assert.Equal(40.0f, GetFloat(actual, 0x220));
-        Assert.Equal(80.0f, GetFloat(actual, 0x224));
-        Assert.Equal(120.0f, GetFloat(actual, 0x228));
-        Assert.Equal(2, BinaryPrimitives.ReadInt32LittleEndian(actual.AsSpan(0x234, 4)));
+        Assert.Equal(20.0f, GetFloat(actual, 0x220));
+        Assert.Equal(40.0f, GetFloat(actual, 0x224));
+        Assert.Equal(60.0f, GetFloat(actual, 0x228));
+        Assert.Equal(3, BinaryPrimitives.ReadInt32LittleEndian(actual.AsSpan(0x234, 4)));
         // 입력은 바뀌지 않는다
         Assert.Equal(10.0f, GetFloat(settings, 0x220));
         Assert.Equal(5, BinaryPrimitives.ReadInt32LittleEndian(settings.AsSpan(0x234, 4)));
+    }
+
+    /// <summary>아주 쉬움은 주기를 4배하고 채취 유닛을 절반(최소 1)으로 줄인다.</summary>
+    [Fact]
+    public void ApplyVeryEasyScalesCyclesAndHalvesCollectors()
+    {
+        byte[] settings = Settings();
+        PutFloat(settings, 0x220, 10.0f); PutFloat(settings, 0x224, 20.0f); PutFloat(settings, 0x228, 30.0f); Put(settings, 0x234, 5u);
+        byte[] actual = AiDifficulty.ApplyAiDifficulty(settings, AiDifficultyLevel.VeryEasy);
+        Assert.Equal(40.0f, GetFloat(actual, 0x220)); Assert.Equal(80.0f, GetFloat(actual, 0x224)); Assert.Equal(120.0f, GetFloat(actual, 0x228));
+        Assert.Equal(2, BinaryPrimitives.ReadInt32LittleEndian(actual.AsSpan(0x234, 4)));
     }
 
     /// <summary>쉬움의 채취 유닛 하한·0 주기·비유한 주기 경계를 검사한다.</summary>
@@ -85,25 +98,91 @@ public sealed class AiDifficultyTests
         PutFloat(settings, 0x228, 4.0f);
         Put(settings, 0x234, 1u);
         byte[] actual = AiDifficulty.ApplyAiDifficulty(settings, AiDifficultyLevel.Easy);
-        // 0 이하·비유한 주기는 그대로 두고 1은 절반 내림의 하한 1이다
+        // 0 이하·비유한 주기는 그대로 두고 1은 2/3 내림의 하한 1이다
         Assert.Equal(0.0f, GetFloat(actual, 0x220));
         Assert.Equal(float.NaN, GetFloat(actual, 0x224));
-        Assert.Equal(16.0f, GetFloat(actual, 0x228));
+        Assert.Equal(8.0f, GetFloat(actual, 0x228));
         Assert.Equal(1, BinaryPrimitives.ReadInt32LittleEndian(actual.AsSpan(0x234, 4)));
         byte[] empty = Settings();
-        Assert.Equal(0, BinaryPrimitives.ReadInt32LittleEndian(AiDifficulty.ApplyAiDifficulty(empty, AiDifficultyLevel.Easy).AsSpan(0x234, 4)));
+        Assert.Equal(1, BinaryPrimitives.ReadInt32LittleEndian(AiDifficulty.ApplyAiDifficulty(empty, AiDifficultyLevel.Easy).AsSpan(0x234, 4)));
     }
 
-    /// <summary>어려움은 주기를 절반으로 하고 채취 유닛은 그대로 둔다.</summary>
+    /// <summary>어려움은 주기와 채취 유닛 수를 바꾸지 않는다.</summary>
     [Fact]
-    public void ApplyHardHalvesCyclesKeepsCollectors()
+    public void ApplyHardKeepsCyclesAndCollectors()
     {
         byte[] settings = Settings();
         PutFloat(settings, 0x220, 10.0f);
         Put(settings, 0x234, 5u);
         byte[] actual = AiDifficulty.ApplyAiDifficulty(settings, AiDifficultyLevel.Hard);
+        Assert.Equal(10.0f, GetFloat(actual, 0x220));
+        Assert.Equal(5, BinaryPrimitives.ReadInt32LittleEndian(actual.AsSpan(0x234, 4)));
+    }
+
+    /// <summary>아주 어려움은 주기를 절반으로 하고 채취 유닛 수는 그대로 둔다.</summary>
+    [Fact]
+    public void ApplyVeryHardHalvesCyclesKeepsCollectors()
+    {
+        byte[] settings = Settings();
+        PutFloat(settings, 0x220, 10.0f); Put(settings, 0x234, 5u);
+        byte[] actual = AiDifficulty.ApplyAiDifficulty(settings, AiDifficultyLevel.VeryHard);
         Assert.Equal(5.0f, GetFloat(actual, 0x220));
         Assert.Equal(5, BinaryPrimitives.ReadInt32LittleEndian(actual.AsSpan(0x234, 4)));
+    }
+
+    /// <summary>어려움·아주 어려움의 적 시작 자금·채취 수 가산과 상한·음수 보존을 검사한다.</summary>
+    [Fact]
+    public void AddsEnemyBonusesAtHighDifficulties()
+    {
+        foreach (var (level, money, collectors) in new[] { (AiDifficultyLevel.Easy, 100, 5), (AiDifficultyLevel.Normal, 100, 5),
+            (AiDifficultyLevel.Hard, 1100, 6), (AiDifficultyLevel.VeryHard, 2100, 6) })
+        {
+            byte[] settings = Settings();
+            Put(settings, 0x22c, 100u); Put(settings, 0x234, 5u);
+            AiDifficulty.AddEnemyDifficultyStartMoney(settings, level); AiDifficulty.AddEnemyDifficultyCollector(settings, level);
+            Assert.Equal(money, BinaryPrimitives.ReadInt32LittleEndian(settings.AsSpan(0x22c, 4)));
+            Assert.Equal(collectors, BinaryPrimitives.ReadInt32LittleEndian(settings.AsSpan(0x234, 4)));
+        }
+        byte[] edge = Settings();
+        Put(edge, 0x22c, int.MaxValue); Put(edge, 0x234, unchecked((uint)-1));
+        AiDifficulty.AddEnemyDifficultyStartMoney(edge, AiDifficultyLevel.VeryHard); AiDifficulty.AddEnemyDifficultyCollector(edge, AiDifficultyLevel.Hard);
+        Assert.Equal(int.MaxValue, BinaryPrimitives.ReadInt32LittleEndian(edge.AsSpan(0x22c, 4)));
+        Assert.Equal(-1, BinaryPrimitives.ReadInt32LittleEndian(edge.AsSpan(0x234, 4)));
+    }
+
+    /// <summary>기본 간헐천 3000만 미션 난이도에 맞추고 다른 값과 비미션은 유지한다.</summary>
+    [Fact]
+    public void GeyserCapacityAdjustsOnlyMissionDefault()
+    {
+        Assert.Equal(4000, AiDifficulty.DifficultyGeyserCapacity(3000, AiDifficultyLevel.VeryEasy, true));
+        Assert.Equal(3000, AiDifficulty.DifficultyGeyserCapacity(3000, AiDifficultyLevel.Easy, true));
+        Assert.Equal(3000, AiDifficulty.DifficultyGeyserCapacity(3000, AiDifficultyLevel.Normal, true));
+        Assert.Equal(2000, AiDifficulty.DifficultyGeyserCapacity(3000, AiDifficultyLevel.Hard, true));
+        Assert.Equal(2000, AiDifficulty.DifficultyGeyserCapacity(3000, AiDifficultyLevel.VeryHard, true));
+        Assert.Equal(4000, AiDifficulty.DifficultyGeyserCapacity(4000, AiDifficultyLevel.VeryHard, true));
+        Assert.Equal(3000, AiDifficulty.DifficultyGeyserCapacity(3000, AiDifficultyLevel.VeryEasy, false));
+    }
+
+    /// <summary>해금 판정·잠금 대체·결과 누적과 네트워크 없는 설정값 보존을 검사한다.</summary>
+    [Fact]
+    public void UnlocksAndAvailabilityFollowOfficialCampaignResults()
+    {
+        DifficultyUnlocks locked = DifficultyUnlocks.Locked;
+        Assert.Equal(AiDifficultyLevel.Normal, AiDifficulty.AvailableDifficulty(AiDifficultyLevel.VeryEasy, locked));
+        Assert.Equal(AiDifficultyLevel.Normal, AiDifficulty.AvailableDifficulty(AiDifficultyLevel.VeryHard, locked));
+        Assert.Equal(2u, AiDifficulty.AvailableDifficultyValue(4u, locked));
+        Assert.Equal(5u, AiDifficulty.AvailableDifficultyValue(5u, new(true, true)));
+        Assert.Equal(0u, AiDifficulty.AvailableDifficultyValue(0u, locked));
+        Assert.Equal(new DifficultyUnlocks(true, false), AiDifficulty.UpdateDifficultyUnlocks(locked, "TheWarBegins", AiDifficultyLevel.Normal, DifficultyMissionResult.Defeat, true));
+        Assert.Equal(new DifficultyUnlocks(true, false), AiDifficulty.UpdateDifficultyUnlocks(locked, "MasterOfWhirligigs", AiDifficultyLevel.Easy, DifficultyMissionResult.Defeat, true));
+        Assert.Equal(new DifficultyUnlocks(true, false), AiDifficulty.UpdateDifficultyUnlocks(locked, "SaveTheIsland", AiDifficultyLevel.Normal, DifficultyMissionResult.Defeat, true));
+        Assert.Equal(locked, AiDifficulty.UpdateDifficultyUnlocks(locked, "TheWarBegins", AiDifficultyLevel.Hard, DifficultyMissionResult.Defeat, true));
+        Assert.Equal(locked, AiDifficulty.UpdateDifficultyUnlocks(locked, "TheWarBegins", AiDifficultyLevel.Normal, DifficultyMissionResult.Victory, true));
+        Assert.Equal(locked, AiDifficulty.UpdateDifficultyUnlocks(locked, "TheWarBegins", AiDifficultyLevel.Normal, DifficultyMissionResult.Defeat, false));
+        Assert.Equal(new DifficultyUnlocks(false, true), AiDifficulty.UpdateDifficultyUnlocks(locked, "FinalConfrontation", AiDifficultyLevel.Normal, DifficultyMissionResult.Victory, true));
+        Assert.Equal(new DifficultyUnlocks(false, true), AiDifficulty.UpdateDifficultyUnlocks(locked, "FinalConfrontation", AiDifficultyLevel.Hard, DifficultyMissionResult.Victory, true));
+        Assert.Equal(locked, AiDifficulty.UpdateDifficultyUnlocks(locked, "FinalConfrontation", AiDifficultyLevel.VeryHard, DifficultyMissionResult.Victory, true));
+        Assert.Equal(locked, AiDifficulty.UpdateDifficultyUnlocks(locked, "FinalConfrontation", AiDifficultyLevel.Normal, DifficultyMissionResult.Defeat, true));
     }
 
     /// <summary>600바이트가 아니면 두 계산 모두 거부한다.</summary>
@@ -164,8 +243,8 @@ public sealed class AiDifficultyTests
         Assert.Equal(77u, create.Create(1, settings));
         Assert.NotNull(built);
         Assert.NotNull(updated);
-        // 생성자와 초기 갱신은 같은 쉬움 복사본을 받는다
-        Assert.Equal(32.0f, GetFloat(built, 0x220));
+        // 생성자와 초기 갱신은 같은 쉬움(2배·2/3) 복사본을 받는다
+        Assert.Equal(16.0f, GetFloat(built, 0x220));
         Assert.Equal(2, BinaryPrimitives.ReadInt32LittleEndian(built.AsSpan(0x234, 4)));
         Assert.Equal(built, updated);
         // 입력 설정은 바뀌지 않는다

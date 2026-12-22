@@ -75,6 +75,7 @@ public sealed class RawAiCreate
             active = cleaned;
         }
         // 11차: 보통이 아니면 설정 복사본에 난이도 배율을 적용해 생성자와 초기 갱신에 같은 값을 넘긴다(입력 설정은 바꾸지 않는다).
+        // 어려움·아주 어려움의 시작 자금·채취 수 가산은 세션의 적 판정 뒤에 별도로 적용한다. (2026-12-22 CPP1493)
         if (_hooks.Difficulty is not null)
         {
             AiDifficultyLevel level = AiDifficulty.FromValue(_hooks.Difficulty(owner, active));

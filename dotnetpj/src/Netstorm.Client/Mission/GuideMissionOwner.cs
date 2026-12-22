@@ -33,6 +33,9 @@ public sealed class GuideMissionRuntime
     public MissionScript? StartScript { get; internal set; }
     /// <summary>현재 단계 Tell이 마지막으로 만든 실제 창 결과다.</summary>
     public uint StageShown { get; set; }
+    /// <summary>미션 시작 시점에 고정한 유효 난이도 저장값이다. 결과 해금 판정은 이후 설정 변경과 분리한다.</summary>
+    /// <remarks>2026-12-22 2.356에서 CPP1493의 CampaignGuideRuntime::difficultyAtStart를 옮기며 추가했다.</remarks>
+    public uint StartingDifficulty { get; set; } = (uint)AiDifficultyLevel.Normal;
     /// <summary>같은 미션의 초기화 이름·지역 저장소이며 flags와 demo는 위 필드를 공유한다.</summary>
     public TutorialInitState Init { get; }
 
@@ -148,6 +151,9 @@ public sealed class GuideMissionOwner
         _mission = GuideMissionScriptLifetime.Create(_configuration, name, ref _globals.MissionMode, source);
         if (!_mission.Loaded) throw new InvalidOperationException("미션 파일이 없다: " + name);
         Runtime = GuideMissionRuntime.Create(_mission, demo, mode, ref _nextToken);
+        // 미션 시작 난이도와 스커미시 실행 표식을 같은 시점에 고정한다. (2026-12-22 CPP1493)
+        Runtime.StartingDifficulty = Netstorm.Client.DifficultyRules.CurrentDifficultyValue(_configuration);
+        _configuration.Set("skirmishRun", string.Equals(name, Netstorm.Client.SkirmishSetup.MissionName, StringComparison.OrdinalIgnoreCase) ? "1" : "0");
         Need(_hooks.Created)(Runtime);
     }
 

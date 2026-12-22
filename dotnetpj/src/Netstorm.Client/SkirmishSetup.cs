@@ -27,6 +27,9 @@ public sealed class SkirmishSettings
     public SkirmishAi[] Ai { get; } = Enumerable.Repeat(new SkirmishAi(AiDifficultyLevel.Normal, false), SkirmishSetup.MaxAi).ToArray();
     /// <summary>금지한 내부 타입 이름이며 최대 5개다.</summary>
     public List<string> Bans { get; } = [];
+    /// <summary>설정을 읽은 시점의 양끝 난이도 해금 상태다.</summary>
+    /// <remarks>2026-12-22 2.356에서 CPP1493의 스커미시 AI별 잠금 단계 숨김을 위해 추가했다.</remarks>
+    public DifficultyUnlocks Unlocks { get; set; } = DifficultyUnlocks.Locked;
 }
 
 /// <summary>스커미시 Tell 대상의 종류다.</summary>
@@ -145,9 +148,12 @@ public static class SkirmishSetup
     {
         ArgumentNullException.ThrowIfNull(get);
         var settings = new SkirmishSettings { AiCount = Math.Clamp(ToInt(get("skirmishAiCount"), 1), 1, MaxAi) };
+        // 설정을 읽은 시점의 해금 상태를 보존해 잠긴 양끝 선택을 보통으로 해석한다. (2026-12-22 CPP1493)
+        settings.Unlocks = new(ToInt(get(AiDifficulty.VeryEasyUnlockedKey), 0) != 0, ToInt(get(AiDifficulty.VeryHardUnlockedKey), 0) != 0);
         // 소유자 2..8의 난이도와 동맹을 읽는다.
         for (int owner = 2; owner <= 8; owner++)
-            settings.Ai[SlotOf(owner)] = new(AiDifficulty.FromValue(unchecked((uint)ToInt(get($"skirmishAi{owner}Diff"), 2))), ToInt(get($"skirmishAi{owner}Ally"), 0) != 0);
+            settings.Ai[SlotOf(owner)] = new(AiDifficulty.AvailableDifficulty(AiDifficulty.FromValue(unchecked((uint)ToInt(get($"skirmishAi{owner}Diff"), 2))), settings.Unlocks),
+                ToInt(get($"skirmishAi{owner}Ally"), 0) != 0);
         // 저장된 금지 목록에서 후보에 있는 항목만 중복 없이 최대 5개 받는다.
         foreach (string type in (get("skirmishBans") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
             if (settings.Bans.Count < MaxBans && Bannable.Any(item => item.Type == type) && !settings.Bans.Contains(type)) settings.Bans.Add(type);
@@ -209,9 +215,13 @@ public static class SkirmishSetup
         {
             int owner = Math.Clamp(ToInt(args[1], 2), 2, 8);
             SkirmishAi ai = settings.Ai[SlotOf(owner)];
-            settings.Ai[SlotOf(owner)] = verb == "diff"
-                ? ai with { Difficulty = AiDifficulty.FromValue(unchecked((uint)ToInt(args[2], 2))) }
-                : ai with { Ally = ToInt(args[2], 0) != 0 };
+            if (verb == "diff")
+            {
+                // 잠긴 양끝 단계는 직접 Tell이어도 선택하지 않는다. (2026-12-22 CPP1493)
+                AiDifficultyLevel level = AiDifficulty.FromValue(unchecked((uint)ToInt(args[2], 2)));
+                if (AiDifficulty.IsDifficultyAvailable(level, settings.Unlocks)) settings.Ai[SlotOf(owner)] = ai with { Difficulty = level };
+            }
+            else settings.Ai[SlotOf(owner)] = ai with { Ally = ToInt(args[2], 0) != 0 };
             return $"{main}Ai({Str(owner)})"; // 같은 AI 화면에서 이어서 고른다.
         }
         if (verb == "ban" && args.Count >= 3)
@@ -246,7 +256,12 @@ public static class SkirmishSetup
         ArgumentNullException.ThrowIfNull(settings);
         Words words = WordsFor(language);
         string Side(bool ally) => ally ? words.Ally : words.Enemy;
-        string Level(AiDifficultyLevel level) => level == AiDifficultyLevel.Easy ? words.Easy : level == AiDifficultyLevel.Hard ? words.Hard : words.Normal;
+        string Level(AiDifficultyLevel level)
+        {
+            // 양끝 단계는 여섯 언어 고유 표기를 쓰고 나머지는 기존 세 단계 문구를 쓴다. (2026-12-22 CPP1493)
+            string extreme = DifficultyRules.ExtremeDifficultyLabel(level, language);
+            return extreme.Length != 0 ? extreme : level == AiDifficultyLevel.Easy ? words.Easy : level == AiDifficultyLevel.Hard ? words.Hard : words.Normal;
+        }
         var body = new StringBuilder();
         switch (target.Kind)
         {
@@ -262,9 +277,13 @@ public static class SkirmishSetup
                     int owner = Math.Clamp(target.Args.Count == 0 ? 2 : ToInt(target.Args[0], 2), 2, 8);
                     SkirmishAi ai = settings.Ai[SlotOf(owner)];
                     body.Append(Head(Fill(words.AiTitle, Str(owner - 1)), words.AiIntro));
-                    // 세 난이도 항목이다.
-                    foreach (var level in new[] { AiDifficultyLevel.Easy, AiDifficultyLevel.Normal, AiDifficultyLevel.Hard })
+                    // 해금된 다섯 단계를 표시 순서대로 만든다. 잠긴 양끝은 목록에 나타내지 않는다. (2026-12-22 CPP1493)
+                    foreach (var level in new[] { AiDifficultyLevel.VeryEasy, AiDifficultyLevel.Easy, AiDifficultyLevel.Normal,
+                        AiDifficultyLevel.Hard, AiDifficultyLevel.VeryHard })
+                    {
+                        if (!AiDifficulty.IsDifficultyAvailable(level, settings.Unlocks)) continue;
                         body.Append($"$Checked={Level(level)},Tell,Patch1101.SkirmishSet(diff;{owner};{(int)level}),{(level == ai.Difficulty ? 1 : 0)},1\n");
+                    }
                     // 두 진영 항목이다.
                     foreach (bool ally in new[] { false, true })
                         body.Append($"$Checked={Side(ally)},Tell,Patch1101.SkirmishSet(ally;{owner};{(ally ? 1 : 0)}),{(ally == ai.Ally ? 1 : 0)},1\n");

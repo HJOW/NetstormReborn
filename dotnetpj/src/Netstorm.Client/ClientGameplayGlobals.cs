@@ -88,4 +88,9 @@ public sealed partial class ClientGameplayGlobals
     /// <summary>00594fc4의 별도 현재 DWORD다. battle과 fort bool과 합치지 않는다. 최초 BSS0이다.</summary>
     /// <remarks>2026-11-25 0.987에서 RU-3b NSInfo 플레이어 입력 결선용으로 추가했다. 근거: cpppj client/ClientGameplayGlobals.h stateAuxFC4_. 자기 특수 슬롯 변경 때만 쓴다.</remarks>
     public UIntBox StateAuxFC4 { get; } = new();
+
+    /// <summary>간헐천 기본 자원량을 현재 미션 난이도·범위에 맞춰 조정하는 현재 호출자다.</summary>
+    /// <remarks>2026-12-22 2.356에서 CPP1493의 DifficultyGeyserCapacity 연결용으로 추가했다.
+    /// 연결되지 않은 검사·독립 장면은 원래 옵션 값을 그대로 사용한다.</remarks>
+    public Func<int, int>? DifficultyGeyserCapacity { get; set; }
 }

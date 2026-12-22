@@ -63,11 +63,12 @@ public sealed partial class HostSession
     }
 
     /// <summary>게임 옵션에서 선택한 난이도를 적 AI에만 적용한다. 0.641에서 생성 전 동맹 판정을 연결하기 위해 추가했다.</summary>
+    /// <remarks>2026-12-22 2.356에서 CPP1493의 데모 제외를 반영했다.</remarks>
     public uint ResolveMissionAiDifficulty(AiDifficultyLevel level, uint owner, ReadOnlyMemory<byte> settings)
     {
-        if (level == AiDifficultyLevel.Normal)
+        if (_aiDemo() != 0 || level == AiDifficultyLevel.Normal)
         {
-            return (uint)level;
+            return (uint)AiDifficultyLevel.Normal;
         }
 
         uint localOwner = MissionPlayer.BattleOwner;
@@ -75,6 +76,29 @@ public sealed partial class HostSession
         uint localAllies = BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan(offset));
         return (uint)(AiAllianceSide.IsAiEnemyOfLocal(owner, localOwner, localAllies, settings.Span)
             ? level : AiDifficultyLevel.Normal);
+    }
+
+    /// <summary>어려움·아주 어려움의 적 AI 설정 복사본에 시작 자금과 채취 유닛 가산을 적용한다.</summary>
+    /// <param name="owner">AI 소유자 번호다.</param>
+    /// <param name="settings">현재 600바이트 설정이다.</param>
+    /// <param name="difficulty">현재 난이도 조회다.</param>
+    /// <returns>가산한 복사본 또는 원래 설정이다.</returns>
+    /// <remarks>2026-12-22 2.356에서 CPP1493의 RawCampaignMissionStartBindings.cpp 72~73행 적 AI 가산을 옮겼다.
+    /// 아군 AI와 데모·보통 이하는 원래 설정을 유지한다.</remarks>
+    private byte[] ApplyEnemyDifficultyBonuses(uint owner, byte[] settings, Func<uint, ReadOnlyMemory<byte>, uint>? difficulty)
+    {
+        if (difficulty is null) return settings;
+        AiDifficultyLevel level = AiDifficulty.FromValue(difficulty(owner, settings));
+        if (level is not (AiDifficultyLevel.Hard or AiDifficultyLevel.VeryHard)) return settings;
+        uint localOwner = MissionPlayer.BattleOwner;
+        if (localOwner >= 9) return settings;
+        int offset = checked((int)localOwner * PlayerParticipation.PlayerStride + PlayerParticipation.AllyMaskOffset);
+        uint localAllies = BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan(offset));
+        if (!AiAllianceSide.IsAiEnemyOfLocal(owner, localOwner, localAllies, settings)) return settings;
+        byte[] result = settings.ToArray();
+        AiDifficulty.AddEnemyDifficultyStartMoney(result, level);
+        AiDifficulty.AddEnemyDifficultyCollector(result, level);
+        return result;
     }
 
     /// <summary>미션 시작의 실제 AI 생성 효과를 세션 소유 메모리·기록에 연결한다.</summary>
@@ -411,6 +435,7 @@ public sealed partial class HostSession
                 throw new InvalidOperationException("인공지능 설정 없이 생성할 수 없다: " + owner);
             }
 
+            settings = ApplyEnemyDifficultyBonuses(owner, settings, difficulty);
             AiBrains[owner] = create.Create(owner, settings);
         }
     }

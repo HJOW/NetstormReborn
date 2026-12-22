@@ -31,6 +31,8 @@ public sealed partial class ClientHostGame
         string? configured = _nativeGuide.Script.Get("demo");
         uint scripted = string.IsNullOrEmpty(configured) ? 0u : unchecked((uint)Netstorm.Assets.ConfigNumbers.ParseLong(configured));
         _nativeGuide.Runtime = GuideMissionRuntime.Create(_nativeGuide.Script, demo ?? scripted, 0, ref _nativeGuide.LastSaveToken);
+        _nativeGuide.Runtime.StartingDifficulty = DifficultyRules.CurrentDifficultyValue(startup.Configuration);
+        startup.Configuration.Set("skirmishRun", string.Equals(name, SkirmishSetup.MissionName, StringComparison.OrdinalIgnoreCase) ? "1" : "0");
         return _nativeGuide.Script;
     }
 

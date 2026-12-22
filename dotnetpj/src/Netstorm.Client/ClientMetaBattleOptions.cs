@@ -294,7 +294,12 @@ public static class ClientMetaBattleOptions
                     game.ManaRadius = range;
                     game.ManaRadiusSquared = squared;
                 },
-                Cost = () => OptionTypeCost(game.BattleOptions),
+                Cost = () =>
+                {
+                    int original = OptionTypeCost(game.BattleOptions);
+                    // 미션·스커미시의 기본 3000만 현재 난이도에 맞추고 메타/LAN 등 다른 옵션은 보존한다. (2026-12-22 CPP1493)
+                    return game.DifficultyGeyserCapacity?.Invoke(original) ?? original;
+                },
                 StoreCost = cost =>
                 {
                     uint type = game.GameAux.GeyserType;

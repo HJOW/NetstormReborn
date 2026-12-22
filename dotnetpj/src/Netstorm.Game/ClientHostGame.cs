@@ -183,6 +183,7 @@ public sealed partial class ClientHostGame : Game
         _staticStrings = new ClientStaticStrings(startup?.Files.FileNameOwner);
         _startupColors = startup is null ? null : new HostStartupColorMaps(startup, InitializeNativePrefix, PrepareStartupColorAssets, null, _paletteGlobals);
         _gameplay = new(_subscriberGlobals);
+        if (startup is not null) _gameplay.DifficultyGeyserCapacity = NativeDifficultyGeyserCapacity;
         if (startup is not null)
         {
             int compress = _gameplay.GameAux.SquidTransmission.Compress, trace = _nativeOptionGlobals.Trace.Log.Level;
@@ -1111,14 +1112,15 @@ public sealed partial class ClientHostGame : Game
             // 원문 MissionStart처럼 로컬 기술을 비우고 대본 시작 기술 내용물을 실제 Player에 추가한다. AI 생성보다 먼저 실행해 원문 SID 순서를 유지한다. (2026-12-18 2.273)
             session.StartLocalPlayerTechnology(players, types);
             // 미션 시작의 AI 생성 시 난이도 옵션을 읽어 적 AI에만 적용한다. 0.641에서 옵션을 연결했다.
-            int difficultyValue = 0;
-            _startup.Configuration.ReadInt(AiDifficulty.DifficultyConfigKey, ref difficultyValue);
-            AiDifficultyLevel difficulty = AiDifficulty.FromValue(unchecked((uint)difficultyValue));
+            // 2026-12-22 2.356에서 해금 상태를 반영한 현재 난이도와 스커미시 AI별 선택 난이도를 분리했다.
+            AiDifficultyLevel difficulty = DifficultyRules.CurrentDifficulty(_startup.Configuration);
             session.CreateMissionAiBrains(
                 players, types, worldDefinitions,
                 () => System.Text.Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(_startup.Configuration.PathSpec("defaultAiName"))),
                 destroyTemple: session.BuildAiTempleDestroy(),
-                difficulty: (owner, settings) => session.ResolveMissionAiDifficulty(SkirmishDifficulty(script, owner) ?? difficulty, owner, settings));
+                difficulty: (owner, settings) => SkirmishDifficulty(script, owner) is { } skirmishLevel
+                    ? (uint)skirmishLevel
+                    : session.ResolveMissionAiDifficulty(difficulty, owner, settings));
             // R6-G1: AI 세션 진입점 6종을 실제 Game 장치에 잇는다. 개발용 직접 진입 경로도 같은 제품 결선을 공유한다.
             BindNativeAiSessionEntryPoints(session, _missionAudio ?? throw new InvalidOperationException("미션 AI 진입점의 실제 장기 음향 미설치"));
             // WP-2 제품 Root의 전체 Path/Start/Motion 설치. R6-G4에서 Dude 대피 결선으로 실제 정지/도착·음향·밀어내기를 함께 잇는다.

@@ -425,9 +425,10 @@ public sealed class HostSessionAiLiveCreateTests
     }
 
     /// <summary>생성 경로의 난이도 배율이 적 AI에만 적용되며 입력 설정은 보존하는지 검사한다. 0.641에서 추가했다.</summary>
+    /// <remarks>2026-12-22 2.356에서 CPP1493의 5단계 배율에 맞춰 기대값을 갱신했다.</remarks>
     [Theory]
-    [InlineData(AiDifficultyLevel.Easy, false, false, 32f)]
-    [InlineData(AiDifficultyLevel.Hard, false, false, 4f)]
+    [InlineData(AiDifficultyLevel.Easy, false, false, 16f)]
+    [InlineData(AiDifficultyLevel.Hard, false, false, 8f)]
     [InlineData(AiDifficultyLevel.Normal, false, false, 8f)]
     [InlineData(AiDifficultyLevel.Easy, true, false, 8f)]
     [InlineData(AiDifficultyLevel.Hard, false, true, 8f)]
@@ -451,5 +452,32 @@ public sealed class HostSessionAiLiveCreateTests
         Assert.Equal(expectedCycle, BinaryPrimitives.ReadSingleLittleEndian(brain[0x220..]));
         Assert.Equal(expectedCycle, updateCycle);
         Assert.Equal(before, settings);
+    }
+
+    /// <summary>어려움·아주 어려움 적 AI에만 시작 자금과 채취 유닛 가산이 적용되고 아군은 제외되는지 확인한다.</summary>
+    /// <remarks>2026-12-22 2.356에서 CPP1493의 적 AI 가산 검증으로 추가했다.</remarks>
+    [Fact]
+    public void MissionDifficultyAddsHighEnemyBonusesOnlyToEnemies()
+    {
+        foreach (bool ally in new[] { false, true })
+        {
+            var (session, players, types, definitions) = NewSyntheticScene();
+            session.MissionPlayer.BattleOwner = 3;
+            int localMask = 3 * PlayerParticipation.PlayerStride + PlayerParticipation.AllyMaskOffset;
+            byte[] settings = session.AiSettings[2];
+            // 적이면 선언 동맹 마스크 0, 아군이면 로컬 Player 기록에 2번 비트를 둔다.
+            BinaryPrimitives.WriteUInt32LittleEndian(settings.AsSpan(AiAllianceSide.SettingsAllyMaskOffset), ally ? 1u << 3 : 0u);
+            BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(localMask), ally ? 1u << 2 : 0u);
+            BinaryPrimitives.WriteInt32LittleEndian(settings.AsSpan(0x22c), 100);
+            BinaryPrimitives.WriteInt32LittleEndian(settings.AsSpan(0x234), 5);
+            byte[] before = settings.ToArray();
+            session.CreateAiBrainsLive(players, types, definitions,
+                initialUpdate: (_, _) => { },
+                difficulty: (owner, active) => session.ResolveMissionAiDifficulty(AiDifficultyLevel.Hard, owner, active));
+            ReadOnlySpan<byte> brain = session.AiBrainMemory.Bytes(session.AiBrains[2]);
+            Assert.Equal(ally ? 100 : 1100, BinaryPrimitives.ReadInt32LittleEndian(brain[0x22c..]));
+            Assert.Equal(ally ? 5 : 6, BinaryPrimitives.ReadInt32LittleEndian(brain[0x234..]));
+            Assert.Equal(before, settings);
+        }
     }
 }
