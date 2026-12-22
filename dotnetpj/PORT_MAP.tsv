@@ -3265,6 +3265,8 @@ cpppj/src/client/SkirmishSetup.cpp	Netstorm.Game/ClientHostGame.Skirmish.cs	bcc0
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Skirmish.cs	c13ecf66bdcf4b9bb46b77b3f5424fd8f6f5389f	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.Skirmish.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
 cpppj/src/client/GpuPresenter.cpp	Netstorm.Game/OpenGlFsrPresenter.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
+cpppj/src/client/GpuPresenter.cpp	Netstorm.Game/Dx12ScreenPresenter.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
+cpppj/src/client/GpuPresenter.cpp	Netstorm.Game/VulkanScreenPresenter.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Display.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
 cpppj/src/client/ScenarioDocument.cpp	Netstorm.Client/Host/ScenarioDocument.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
 cpppj/src/client/EditorScenarioModel.cpp	Netstorm.Client/Host/EditorScenarioModel.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
@@ -3326,5 +3328,5 @@ cpppj/src/client/RawCampaignEditorIsland.inc	Netstorm.Game/ClientHostGame.Editor
 cpppj/src/client/EditorIslandDialog.cpp	Netstorm.Game/ClientHostGame.EditorIsland.cs	14a97062aada719f1207b25cafe491232e05a403	port
 cpppj/src/client/ContentDeletionReplication.h	Netstorm.Core/Original/ContentDeletionReplication.cs	0a2bd7580e6e6b89501a04595ee3dc0190d6f1ae	port
 cpppj/src/client/MainMenuActivity.cpp	Netstorm.Client/Host/MainMenuDemoTimer.cs	96b5a1c362892ee0fc741a82d6cea95d45b53e1e	port
-cpppj/src/client/GpuPresenter.cpp	Netstorm.Game/Dx12ScreenPresenter.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
-cpppj/src/client/GpuPresenter.cpp	Netstorm.Game/VulkanScreenPresenter.cs	8e24aa528391244a4eba3c1117defe19e9757399	port
+cpppj/src/client/NativeMetaPlayerMenu.cpp	Netstorm.Client/Gump/NativeMetaPlayerMenu.cs	a487fc199b667c61e8bcecb984b2c2ccb83e5b4d	port
+cpppj/src/client/NativeMetaPlayerMenu.h	Netstorm.Client/Gump/NativeMetaPlayerMenu.cs	a487fc199b667c61e8bcecb984b2c2ccb83e5b4d	port

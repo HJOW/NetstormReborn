@@ -63,6 +63,8 @@ public sealed partial class HostSession
     public RawCampaignProductionBindings WorldProduction => _worldProduction ?? throw new InvalidOperationException("호스트 생산 재계산 미연결");
     /// <summary>현재 생산/Player 부모로 기술을 표시한다. loaded/known/TYPE/phase의 새 관문을 추가하지 않는다.</summary>
     public void IndicateTechnology(uint type) => WorldProduction.IndicateTechnology(type);
+    /// <summary>해당 TYPE이 생산 덱에 있는지 돌려준다. 생산을 연결하지 않은 세션(전투 방)은 거짓이다. 2026-12-23 RU-3a에서 추가했다.</summary>
+    public bool IsTypeInProduction(uint type) => _worldProduction?.Contains(type) ?? false;
     /// <summary>현재 월드의 TYPE·사거리·피해 표와 자산 정의로 전용 도움말 정보를 읽는다.</summary>
     /// <param name="definitions">현재 TYPE에 대응하는 실제 자산 정의다.</param>
     /// <param name="type">현재 실제 TYPE 번호다.</param>

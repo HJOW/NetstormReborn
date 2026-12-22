@@ -44,6 +44,14 @@ public sealed class MenuGumpControlsTests
         var s = new MenuControlScene(); s.Controls.AddText("A%%"u8, enabled: false); s.Controls.AddText("A%s%%"u8, enabled: false, forceColor: true); Assert.Equal("A%", StyleTextTestSupport.Text(Assert.Single(s.ItemText(s.Menu.Node, 0)))); var forced = Assert.Single(s.ItemText(s.Menu.Node, 1)); Assert.Equal("A%s%%", StyleTextTestSupport.Text(forced)); Assert.Equal((123U, 9U, 2U), (forced.Context[2], forced.Context[5], forced.Context[0])); Assert.Equal(124U, Assert.Single(s.Brackets, b => b.Command == "B.124").Context[5]); Assert.Throws<ArgumentException>(() => s.Controls.AddText("%s"u8, enabled: false)); Assert.Equal(2U, s.Menu.Node.ItemCount);
         s.Controls.AddText([0xe9, 65, 0, 90]); Assert.Equal(new byte[] { 0xe9, 65, 0 }, Assert.Single(s.ItemText(s.Menu.Node, 2)).Text); Assert.Equal(8, s.Reads.Count);
     }
+    /// <summary>비활성 항목 글자 끝의 홀로 남은 %는 원본 vsprintf처럼 버리고 예외를 내지 않는다.</summary>
+    /// <remarks>2026-12-23 RU-3a에서 추가했다. 전투 옵션 메뉴의 현재값 50%가 이 경로를 지난다.</remarks>
+    [Fact]
+    public void DisabledTrailingPercentIsDropped()
+    {
+        var s = new MenuControlScene(); s.Controls.AddText("50%"u8, enabled: false);
+        Assert.Equal("50", StyleTextTestSupport.Text(Assert.Single(s.ItemText(s.Menu.Node, 0))));
+    }
     /// <summary>실제 등록/부착으로 자식을 숨기고 판본별 styled 선택과 현재 childId를 같은 항목에 보관한다.</summary>
     [Theory]
     [InlineData(OriginalEdition.Patch1078)]

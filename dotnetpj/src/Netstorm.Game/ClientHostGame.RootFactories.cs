@@ -3,6 +3,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Audio;
 using Netstorm.Client.Input;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Host;
@@ -52,6 +53,8 @@ public sealed partial class ClientHostGame
         uint ReadOuter(uint address)
         {
             if (HostNsInfoExternalRead.TryRead(address, menu.BackgroundType, _driver.Screen.Colors(), out uint value)) return value;
+            // 유닛 제외 메뉴의 TYPE 별칭은 같은 Gameplay 저장소의 현재 값이다. 2026-12-23 RU-3a에서 추가했다.
+            if (Netstorm.Client.Gump.NativeBattleTypeAliases.TryRead(_gameplay.GameAux, address, out uint alias)) return alias;
             return address switch
             {
             // 전체 부모가 준비한 뒤에는 같은 생산 전역을 현재 조회한다. 부모가 없는 기존 직접 진입에서만 종전 메뉴 준비값을 쓴다.
@@ -102,21 +105,23 @@ public sealed partial class ClientHostGame
             SendStatus = packet => _ = SendNativeMetaPacket(packet.ToArray()),
             KickoffSound = () => audio.PlayGlobal("chalKickedoff.wav"),
             BattleGuySound = () => audio.PlayGlobal("guy.wav"),
-            ParticipantMenu = (_, _) => throw new InvalidOperationException("참가자 메뉴는 R5 팝업 연결에서 잇는다"),
-            CenterOnSid = _ => throw new InvalidOperationException("중앙 카메라는 R5 카메라 연결에서 잇는다"),
-            MousePoint = () => new ScreenPoint(_previousMouse.X, _previousMouse.Y),
+            // 전투 방 참가자 메뉴·카메라·전투 옵션 메뉴를 잇는다. 그전에는 누르면 예외로 종료했다. (2026-12-23 RU-3a)
+            ParticipantMenu = (index, point) => OpenNativeMetaParticipantMenu(menu, menus, ReadOuter, Translate, index, point),
+            CenterOnSid = sid => CenterNativeMenuObject(sid),
+            // 메뉴 위치는 창 좌표가 아니라 논리 화면 좌표다.
+            MousePoint = LogicalPointer,
             BaseInput = (_, _, _) => 0u,
             MetaRootLayout = token => (created ?? throw new InvalidOperationException("NSInfo 배치의 실제 창 없음")).LayoutMetaRoot(token, _challenge),
             MetaChildLayout = (kind, token) => LayoutMetaChild(created ?? throw new InvalidOperationException("NSInfo 배치의 실제 창 없음"), kind, token),
-            PlayerMenuBegin = () => menus.Widgets.BeginVertical(0),
-            PlayerMenuAttach = () => { _ = menus.Menu.Current(); },
+            PlayerMenuBegin = () => menus.Widgets.BeginFancy(),
+            PlayerMenuAttach = () => AttachNativeMetaMenu(menu, menus),
             PlayerMenuTitle = title => menus.Controls.AddTitle(Bytes(title)),
             PlayerMenuItem = (label, code, parameter) => menus.Controls.AddText(Bytes(label), code, parameter, true, true, false),
-            BattleSortMenu = battle => NativeBattleInfoMenus.BuildBattleSortMenu(battle, BattleMenuHooks(menus, ReadOuter, Translate)),
-            BattleOptionsMenu = (_, _) => throw new InvalidOperationException("전투 옵션 메뉴는 R5 메뉴 연결에서 잇는다"),
-            BattleExcludeMenu = (_, _) => throw new InvalidOperationException("제외 추가 메뉴는 R5 메뉴 연결에서 잇는다"),
-            BattleOptionMenu = (_, _, _) => throw new InvalidOperationException("포함 선택값 메뉴는 R5 메뉴 연결에서 잇는다"),
-            BattleRemoveMenu = _ => throw new InvalidOperationException("제외 제거 메뉴는 R5 메뉴 연결에서 잇는다"),
+            BattleSortMenu = battle => NativeBattleInfoMenus.BuildBattleSortMenu(battle, BattleMenuHooks(menu, menus, storage, ReadOuter, Translate)),
+            BattleOptionsMenu = (battle, options) => NativeBattleInfoMenus.BuildBattleOptionsMenu(battle, options, BattleMenuHooks(menu, menus, storage, ReadOuter, Translate)),
+            BattleExcludeMenu = (_, _) => NativeBattleInfoMenus.BuildBattleExcludeMenu(BattleMenuHooks(menu, menus, storage, ReadOuter, Translate)),
+            BattleOptionMenu = (_, options, index) => NativeBattleInfoMenus.BuildBattleOptionMenu(options, index, BattleMenuHooks(menu, menus, storage, ReadOuter, Translate)),
+            BattleRemoveMenu = type => NativeBattleInfoMenus.BuildBattleRemoveMenu(type, BattleMenuHooks(menu, menus, storage, ReadOuter, Translate)),
         };
         var messageHooks = new UberMessageProbeHooks
         {
@@ -220,16 +225,92 @@ public sealed partial class ClientHostGame
     /// <summary>원문 글꼴 바이트에 끝 NUL을 덧붙인다.</summary>
     private static byte[] Bytes(string text) => Encoding.Latin1.GetBytes(text + '\0');
 
-    /// <summary>정렬 메뉴의 같은 fancy 작성 장치다. 메뉴 열 infra를 빌린다.</summary>
-    private static NativeBattleInfoMenuHooks BattleMenuHooks(HostHtmlMenus menus, Func<uint, uint> read, Func<string, string> translate) => new()
+    /// <summary>현재 포인터의 논리 화면 좌표다. 메뉴를 붙일 자리에 쓴다. 2026-12-23 RU-3a에서 추가했다.</summary>
+    private ScreenPoint LogicalPointer()
     {
-        BeginFancy = () => menus.Widgets.BeginVertical(0),
-        Title = title => menus.Controls.AddTitle(Bytes(title)),
-        Read = read,
-        Item = (text, command, parameter, enabled) => menus.Controls.AddText(Bytes(text), command, parameter, true, enabled, false),
-        Attach = () => { _ = menus.Menu.Current(); },
-        Translate = translate,
-    };
+        InputEvent pointer = Poll(0xffff);
+        return new ScreenPoint(pointer.X, pointer.Y);
+    }
+
+    /// <summary>작성 중인 controlled 메뉴를 현재 포인터 자리의 루트 팝업으로 붙인다.</summary>
+    /// <param name="menu">같은 Gump 트리를 가진 메인 메뉴다.</param>
+    /// <param name="menus">메뉴 작성 장치다.</param>
+    /// <remarks>cpppj <c>RawMenuControls.cpp</c>의 NSInfo <c>attachMenu</c>와 같다. 2026-12-23 RU-3a에서 추가했다.
+    /// 그전에는 작성만 하고 붙이지 않아 정렬·참가자 정보 메뉴가 화면에 나오지 않았다.</remarks>
+    private void AttachNativeMetaMenu(HostMainMenu menu, HostHtmlMenus menus)
+    {
+        ScreenPoint point = LogicalPointer();
+        menus.Menu.AttachCurrent(point.X, point.Y, menu.Tree.Create.Entries[0]);
+        _menuDirty = true;
+    }
+
+    /// <summary>전투 방에서 누른 참가자의 메뉴를 그 객체 곁에 연다.</summary>
+    /// <remarks>cpppj <c>RawMenuControls::OpenMetaParticipant</c>와 같은 장치를 공급한다. 2026-12-23 RU-3a에서 추가했다.</remarks>
+    private void OpenNativeMetaParticipantMenu(HostMainMenu menu, HostHtmlMenus menus, Func<uint, uint> read, Func<string, string> translate,
+        uint participant, ScreenPoint point)
+    {
+        NativeMetaPlayerMenu.Open(_challenge.Participant(participant).Span, point.X, point.Y, new NativeMetaPlayerMenuHooks
+        {
+            Subscriber = () => _subscriberGlobals.MySubscriber.Value,
+            Root = () => menu.Tree.Create.Entries[0],
+            Command = read,
+            Translate = translate,
+            BeginFancy = () => menus.Widgets.BeginFancy(),
+            Title = title => menus.Controls.AddTitle(Bytes(title)),
+            Item = (text, command, parameter) => menus.Controls.AddText(Bytes(text), command, parameter, true, true, false),
+            AttachCurrentObject = (target, x, y) => menus.Menu.AttachObjectCurrent(target, x, y),
+            PlayerMenu = BuildNativePlayerMenu,
+            AttachObject = (token, target, x, y, parent, mode) => menus.Widgets.AttachObject(token, target, x, y, parent, mode),
+        });
+        _menuDirty = true;
+    }
+
+    /// <summary>참가자를 나타내는 월드 객체로 카메라를 옮긴다. 객체가 없으면 그대로 둔다. 2026-12-23 RU-3a에서 추가했다.</summary>
+    /// <param name="sid">참가자 기록의 객체 번호다.</param>
+    private void CenterNativeMenuObject(uint sid)
+    {
+        if (sid == 0) return;
+        HostSession session = _missionSession ?? throw new InvalidOperationException("중앙 카메라의 실제 Session 없음");
+        session.CenterMenuObject(sid, _driver.Screen.Width, _driver.Screen.Height, () => CommitNativeGameMenuCamera(session));
+    }
+
+    /// <summary>전투 정보의 정렬·옵션·제외·제거 메뉴가 쓰는 작성 장치다.</summary>
+    /// <remarks>cpppj <c>RawMenuControls::NsBattleMenuHooks</c>와 같은 장치다. 정렬 메뉴만 있던 것을 2026-12-23 RU-3a에서 넓혔다.</remarks>
+    private NativeBattleInfoMenuHooks BattleMenuHooks(HostMainMenu menu, HostHtmlMenus menus, RawSurfaceStorage storage,
+        Func<uint, uint> read, Func<string, string> translate)
+    {
+        BattleOptionMenuText Choice(int index, uint selected) => new(
+            BattleOptionTexts.BattleOptionChoiceText(unchecked((uint)index), selected, translate),
+            BattleOptionTexts.BattleOptionChoiceAddress(unchecked((uint)index), selected));
+        var definitions = (storage.Source() as IRawSurfaceSpellAssetSource ?? throw new InvalidOperationException("전투 정보 메뉴의 실제 TYPE 정의 없음")).Definitions;
+        Func<uint, string> mana = AiTypeRequiredEnergy.BindAiTypeRequiredEnergy(storage.Types, definitions);
+        var hooks = new NativeBattleInfoMenuHooks
+        {
+            BeginFancy = () => menus.Widgets.BeginFancy(),
+            BeginVertical = () => menus.Widgets.BeginVertical(0),
+            Title = title => menus.Controls.AddTitle(Bytes(title)),
+            Read = read,
+            Item = (text, command, parameter, enabled) => menus.Controls.AddText(Bytes(text), command, parameter, true, enabled, false),
+            Attach = () => AttachNativeMetaMenu(menu, menus),
+            Translate = translate,
+            Choice = Choice,
+            Value = (options, index) => Choice(index, options.Span[index]),
+            Take = () => menus.Menu.TakeCurrent(),
+            Submenu = (label, child) => menus.Controls.AddSubmenu(Bytes(label), child),
+            TypeCount = () => storage.Types.Count,
+            Type = type => storage.Types[unchecked((int)type)],
+            Types = () => storage.Types,
+            // 편집 중인 방 옵션이 아니라 현재 전역 87바이트를 읽는다.
+            GloballyExcluded = type => BattleOptionMutations.BattleTypeExcluded(_gameplay.BattleOptions, type) != 0,
+            Knowledge = type => new KnowledgeRecord
+            {
+                Type = type, Available = true, Mana = mana(type), Description = DescribeType(_startup!, storage, type, translate),
+                InProduction = _missionSession?.IsTypeInProduction(type) ?? false,
+            },
+            Description = type => DescribeType(_startup!, storage, type, translate),
+        };
+        return hooks;
+    }
 
     /// <summary>메타 서버 연결(TCP 11)로 패킷 하나를 보낸다. NSInfo의 상태(1fh)·자료(67h) 송신이 쓴다.</summary>
     /// <param name="packet">머리를 갖춘 패킷이다. 송신 관찰기가 길이를 확정할 수 있어 쓰기 가능한 기억 영역을 넘긴다.</param>

@@ -66,6 +66,8 @@ public sealed class HostHtmlMenus
             new() { Node = hooks.Node, Base = _tree.Node, ReadInt = (string key, ref int value) => { startup.Configuration.ReadInt(key, ref value); } });
         MenuGumpWidgets.BindMenuGumpWidgets(_tree.TreeHooks, _tree.LifetimeHooks, token => _tree.Node(token) is MenuGumpNode ? Widgets : null);
         MenuGump.BindMenuGumpFrame(_tree.FrameHooks, token => _tree.Node(token) is MenuGumpNode ? Menu : null);
+        // 객체 곁에 붙는 메뉴(전투 방 참가자·월드 객체 메뉴)의 가상 부착이다. 2026-12-23 RU-3a에서 연결했다.
+        MenuGumpWidgets.BindMenuGumpObjectAttach(hooks, token => _tree.Node(token) is MenuGumpNode ? Widgets : null);
         windows.BindMenus(Menu);
     }
 

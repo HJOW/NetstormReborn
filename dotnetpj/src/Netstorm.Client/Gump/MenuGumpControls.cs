@@ -83,11 +83,12 @@ public sealed class MenuGumpControls
     /// <summary>256바이트 한도를 추가하지 않는 CD 원문 전달.원본 string_view처럼 첫NUL 뒤를 제외한다.</summary>
     private static byte[] Terminated(ReadOnlySpan<byte> source) => [.. CString(source), 0];
     /// <summary>추가 인자가 없는 printf 경로의 %%만 처리한다.다른 변환은 원본의 무효 스택 입력이다.</summary>
+    /// <remarks>문자열 끝에 홀로 남은 <c>%</c>는 원본 MSVC vsprintf처럼 버린다. 전투 옵션 메뉴의 현재값 <c>50%</c>가 비활성 항목이라 이 경로를 지난다. 2026-12-23 RU-3a에서 고쳤다.</remarks>
     private static byte[] NoArguments(ReadOnlySpan<byte> source)
     {
         source = CString(source); var result = new List<byte>();
         // %%를 한BYTE로 소비하며 원본 버퍼 밖 결과는 쓰기 전에 거부한다.
-        for (int index = 0; index < source.Length; index++) { if (source[index] == '%') { if (index + 1 >= source.Length || source[index + 1] != '%') throw new ArgumentException("무인자 메뉴 서식에 변환 인자 없음"); index++; } if (result.Count + 1 >= FormatBytes) throw new ArgumentException("메뉴 원본 포맷 버퍼 한도 초과"); result.Add(source[index]); } result.Add(0); return result.ToArray();
+        for (int index = 0; index < source.Length; index++) { if (source[index] == '%') { if (index + 1 >= source.Length) break; if (source[index + 1] != '%') throw new ArgumentException("무인자 메뉴 서식에 변환 인자 없음"); index++; } if (result.Count + 1 >= FormatBytes) throw new ArgumentException("메뉴 원본 포맷 버퍼 한도 초과"); result.Add(source[index]); } result.Add(0); return result.ToArray();
     }
     /// <summary>현재 전경→배경을 각0 초기값으로 조회한다.두 조회의 상태 변경을 순서대로 반영한다.</summary>
     private int[] Colors(string foreground, string background)
