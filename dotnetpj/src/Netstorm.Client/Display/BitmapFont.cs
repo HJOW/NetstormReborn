@@ -308,6 +308,10 @@ public sealed class FontStore
     private static readonly int[] Weights = [700, 0, 0, 700, 0, 0, 0];
     /// <summary>캐시 파일 이름에 쓰는 원본 스타일 순서.</summary>
     private static readonly string[] Styles = ["normal", "italic", "bold", "strikeout", "underline"];
+    /// <summary>한국어·일본어 화면의 라틴·확장 글리프에 쓰는 일반 굵기다.</summary>
+    public const int RegularWeight = 400;
+    /// <summary>한일 일반체 캐시 파일의 별도 접두다. 원본 캐시를 덮어쓰지 않는다.</summary>
+    private const string RegularCachePrefix = "!1101-regular-";
     /// <summary>보호 원본/아카이브의 읽기 전용 파일 공급 경계.</summary>
     private readonly Func<string, byte[]?> _read;
     /// <summary>캐시가 없거나 손상됐을 때 원본 GDI와 같은 메모리 글꼴을 생성하는 플랫폼 경계.</summary>
@@ -316,6 +320,10 @@ public sealed class FontStore
     private string _face;
     /// <summary>7슬롯×5스타일의 안정된 글꼴 참조.</summary>
     private readonly BitmapFont?[,] _fonts = new BitmapFont?[7, 5];
+    /// <summary>한국어·일본어용 일반 굵기 글꼴을 원본 표와 분리해 보관한다. 언어 전환 때 원본 글꼴을 되살린다.</summary>
+    private readonly BitmapFont?[,] _regularFonts = new BitmapFont?[7, 5];
+    /// <summary>현재 확장 글꼴 설정이 한일 일반 굵기 모드인지 나타낸다.</summary>
+    private bool _regularWeight;
     /// <summary>005accd8의 현재 요청 이름이다. GDI가 대신 고른 물리 글꼴 이름과 구별한다.</summary>
     /// <remarks>사용법은 설정 기록 때 읽는다. 생성/캐시가 모두 자연 반환한 뒤에만 바뀐다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public string CurrentFace { get; private set; } = string.Empty;
@@ -335,29 +343,37 @@ public sealed class FontStore
     public static int LogicalHeight(int slot) => slot >= 0 && slot < Heights.Length ? Heights[slot] : throw new ArgumentException("Gump 글꼴 슬롯 범위 오류");
     /// <summary>원본10.78 초기화가 실제 만드는 조합. 나머지를 생성으로 채우지 않는다.</summary>
     public static bool Available(int slot, FontStyle style) => slot >= 0 && slot < 7 && slot != 2 && (uint)style < Styles.Length && ((slot != 1 && slot != 3 && slot != 4) || style == FontStyle.Normal);
-    /// <summary>캐시 파일의 원본 경로. Bold도 원래 슬롯 굵기로 파일 이름을 만든다.</summary>
+    /// <summary>캐시 파일의 원본 경로. Bold도 원래 슬롯 굵기로 파일 이름을 만든다. 한일 일반체는 별도 접두와 400을 쓴다.</summary>
     public string CachePath(int slot, FontStyle style = FontStyle.Normal)
     {
         if (!Available(slot, style)) throw new ArgumentException("없는 글꼴 슬롯/스타일");
-        return $"d/!{(slot == 1 ? "Courier New" : _face)}.{Styles[(int)style]}.{Heights[slot]}.{Weights[slot]}.chfnt";
+        string prefix = _regularWeight ? RegularCachePrefix : "!";
+        int weight = _regularWeight ? RegularWeight : Weights[slot];
+        return $"d/{prefix}{(slot == 1 ? "Courier New" : _face)}.{Styles[(int)style]}.{Heights[slot]}.{weight}.chfnt";
     }
+    /// <summary>슬롯·스타일에 요청할 GDI 굵기다. 한일 일반체는 굵은 스타일도 400이다.</summary>
+    private int RequestedWeight(int slot, FontStyle style) =>
+        _regularWeight ? RegularWeight : style == FontStyle.Bold ? Weights[slot] + (slot == 0 ? 100 : 700) : Weights[slot];
     /// <summary>한 번만 캐시를 읽거나 생성한다. 손상 캐시의 파일 오류는 메모리 생성으로 대체한다.</summary>
     public BitmapFont Get(int slot = 0, FontStyle style = FontStyle.Normal)
     {
-        if (!Available(slot, style)) throw new ArgumentException("없는 글꼴 슬롯/스타일"); int index = (int)style; BitmapFont? font = _fonts[slot, index];
+        if (!Available(slot, style)) throw new ArgumentException("없는 글꼴 슬롯/스타일"); int index = (int)style;
+        // 한일 일반체와 다른 언어 원본은 서로 다른 표를 써서 언어 전환 때 기존 글꼴을 보존한다.
+        BitmapFont?[,] table = _regularWeight ? _regularFonts : _fonts;
+        BitmapFont? font = table[slot, index];
         if (font is null)
         {
             if (_read(CachePath(slot, style)) is { } bytes)
             {
                 try { font = new(bytes); } catch (InvalidDataException) { /* 원본도 손상 캐시를 GDI로 다시 만든다. */ }
             }
-            font ??= _generate(slot == 1 ? "Courier New" : _face, Heights[slot], style == FontStyle.Bold ? Weights[slot] + (slot == 0 ? 100 : 700) : Weights[slot], style);
-            _fonts[slot, index] = font;
+            font ??= _generate(slot == 1 ? "Courier New" : _face, Heights[slot], RequestedWeight(slot, style), style);
+            table[slot, index] = font;
         }
         // 같은 높이/굵기/스타일로 확장 글꼴을 맞춘다.
         if (!string.IsNullOrEmpty(_extendedFace) && !font.HasExtended())
         {
-            int weight = style == FontStyle.Bold ? Weights[slot] + (slot == 0 ? 100 : 700) : Weights[slot];
+            int weight = RequestedWeight(slot, style);
             // 일반 파일과 굵은 파일을 둘 다 넘겨야 굵은 파일에 없는 글자를 일반 파일에서 찾는다. 굵은 파일을 일반 자리에도 넣어
             // 갈무리11 굵은체에 없는 일본어가 빈칸이던 것을 2026-12-19 2.316에서 고쳤다.
             font.ConfigureExtended(_extendedFace, _extendedFile, Heights[slot], weight, style == FontStyle.Italic, style == FontStyle.Underline, style == FontStyle.Strikeout, _extendedBoldFile);
@@ -369,12 +385,17 @@ public sealed class FontStore
     /// <param name="face">확장 글리프 family 이름이다. 비어 있으면 확장을 끈다.</param>
     /// <param name="fontFile">외부 글꼴 파일의 실행 파일 상대 경로다.</param>
     /// <param name="boldFile">굵기 700 이상용 실제 굵은 파일이다. 비어 있으면 일반 파일을 공유한다.</param>
-    public void SetExtendedFace(string face, string fontFile, string boldFile = "")
+    /// <param name="regularWeight">참이면 모든 슬롯·굵은 스타일에서 일반 굵기 400과 별도 한일 일반체 캐시를 쓴다. 2026-12-22 DN-FONT-1에서 추가했다.</param>
+    public void SetExtendedFace(string face, string fontFile, string boldFile = "", bool regularWeight = false)
     {
         ArgumentNullException.ThrowIfNull(face); ArgumentNullException.ThrowIfNull(fontFile); ArgumentNullException.ThrowIfNull(boldFile);
-        _extendedFace = face; _extendedFile = fontFile; _extendedBoldFile = boldFile;
-        // 기존 글꼴의 명세를 비워 다음 Get이 새 글꼴로 다시 설정하게 한다.
+        _extendedFace = face; _extendedFile = fontFile; _extendedBoldFile = boldFile; _regularWeight = regularWeight;
+        // 기존 글꼴의 명세를 비워 다음 Get이 새 글꼴로 다시 설정하게 한다. 원본/한일 일반 표의 객체는 각자 유지한다.
         foreach (BitmapFont? font in _fonts)
+        {
+            if (font is not null) font.ConfigureExtended(string.Empty, string.Empty, 0, 0, false, false, false);
+        }
+        foreach (BitmapFont? font in _regularFonts)
         {
             if (font is not null) font.ConfigureExtended(string.Empty, string.Empty, 0, 0, false, false, false);
         }
@@ -382,10 +403,12 @@ public sealed class FontStore
 
     /// <summary>모든 이전 글리프를 먼저 반납하고 같은 저장소 참조 아래 18개 유효 캐시를 원문 순서로 다시 읽는다.</summary>
     /// <param name="face">요청한 글꼴 이름이다. null은 Arial이며 유효 빈 이름은 null과 다르다.</param>
-    /// <remarks>사용법은 글꼴 변경 진입 때 호출한다. 원문 4a39f0도 7칸 전체 Clear를 새 글꼴 생성보다 먼저 수행한다. cpppj BitmapFont.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    /// <remarks>사용법은 글꼴 변경 진입 때 호출한다. 원문 4a39f0도 7칸 전체 Clear를 새 글꼴 생성보다 먼저 수행한다. cpppj BitmapFont.cpp와 같고 2026-12-07 H-1f3a3c에서 추가했다.
+    /// 2026-12-22 DN-FONT-1에서 한일 일반체 표도 함께 비운다.</remarks>
     public void Rebuild(string? face)
     {
         Array.Clear(_fonts);
+        Array.Clear(_regularFonts);
         if (face is null)
         {
             _face = "Arial";

@@ -51,7 +51,10 @@ public sealed class HostMainMenu : IUiControlLocator
     /// <param name="activate">버튼에서 선택한 현재 상위 메뉴 명령 소비자.</param>
     /// <param name="introAvailable">원문 최초 감지 DWORD의 비영이다. true이면 Edit 뒤 Intro를 넣는다.</param>
     /// <param name="invalidateDecoration">장식의 현재 변경 영역을 받는 Renderer다. 없으면 공통 갱신을 요청한다.</param>
-    public HostMainMenu(HostStartupScene startup, Screen screen, GumpButtonTreeHooks hooks, Action<MainMenuAction>? activate = null, bool introAvailable = false, Action<ScreenRect>? invalidateDecoration = null, Func<string, string>? translate = null)
+    /// <param name="translate">단추 라벨을 현재 언어로 바꾸는 번역기다. 없으면 영어 원문을 쓴다.</param>
+    /// <param name="generate">캐시가 없을 때 플랫폼 GDI로 글꼴을 생성하는 경계다. 없으면 원본 캐시 누락을 명시 오류로 거부한다.
+    /// 2026-12-22 DN-FONT-1에서 한국어·일본어의 별도 일반 굵기 캐시 생성을 연결하려고 추가했다.</param>
+    public HostMainMenu(HostStartupScene startup, Screen screen, GumpButtonTreeHooks hooks, Action<MainMenuAction>? activate = null, bool introAvailable = false, Action<ScreenRect>? invalidateDecoration = null, Func<string, string>? translate = null, Func<string, int, int, FontStyle, Netstorm.Client.Display.BitmapFont>? generate = null)
     {
         _translate = translate;
         _labels = introAvailable ? [.. Labels[..5], "Intro", .. Labels[5..]] : Labels;
@@ -71,7 +74,7 @@ public sealed class HostMainMenu : IUiControlLocator
         var assets = new GumpBackgroundAssets(shapes, [new(typeNumber, type.LoadIndex, type.Definition.Frames.Codes.Count, type.Flags1)]);
         string face = startup.Configuration.PathSpec("fontFaceName");
         var fonts = new FontStore(startup.Files.TryReadAllBytes, face,
-            (_, _, _, _) => throw new InvalidOperationException("원본 비트맵 글꼴 캐시가 없어 GDI 생성 경계가 필요하다"));
+            generate ?? ((_, _, _, _) => throw new InvalidOperationException("원본 비트맵 글꼴 캐시가 없어 GDI 생성 경계가 필요하다")));
         var connected = new GumpButtonTreeHooks { Now = hooks.Now, Poll = hooks.Poll, Sound = hooks.Sound, Redraw = hooks.Redraw,
             HandleBase = (token, code, first, second) => HandleBase(hooks, token, code, first, second) };
         _tree = new GumpButtonTree(screen.Width, screen.Height, assets, typeNumber, (uint)frame, GumpVisual.ButtonColors(screen.Colors()), fonts, connected);
