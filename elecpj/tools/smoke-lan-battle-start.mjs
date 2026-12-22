@@ -32,6 +32,9 @@ const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 �
 const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
 const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'; // 같은 저장 프로필의 시작 질문과 실제 원격 재입장을 관찰한다.
 const testCarrier=process.env.NETSTORM_LAN_TEST_CARRIER==='1'; // EL-10-04·05: 시험용 벌프·결정을 준비한 뒤 실제 메뉴 Drop·클릭 줍기·다시 Drop의 양쪽 결과를 본다. (2026-12-22)
+const testAcid=process.env.NETSTORM_LAN_TEST_ACID==='1'; // EL-10-03: Rain 신전·워크샾에서 제네레이터·애시드 바리케이드를 실제 생산해 양쪽 회전 프레임을 센다. (2026-12-22)
+const learnedTechnology=testAcid?[145,76]:[]; // 애시드 검사에서만 전투 중 Host(서버)에 GetTechnology 지급 경로로 배우게 하는 기술 TYPE이다. (2026-12-22)
+const element=testAcid?'rain':''; // 건설 하위 메뉴에서 고를 신전·워크샾의 자산 이름 앞부분이다. 빈 값이면 첫 항목이다. (2026-12-22)
 const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
 const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
 const testResolution=process.env.NETSTORM_LAN_TEST_RESOLUTION==='1'; // 실제 LAN 전투 중 메뉴 해상도 변경과 연결 유지를 관찰한다.
@@ -116,6 +119,12 @@ async function movePriest(source,target,owner){
 }
 // 현재 실제 World의 해당 소유자·TYPE 객체와 SP를 값 사본으로 조회한다.
 async function buildingState(page,owner,type){return page.evaluate(({owner,type})=>{const session=window.netstorm._campaignWorld.session(),core=session.core();return{sp:session.sp(owner),objects:session.world().objects().filter(({object})=>object.owner===owner&&object.type===type).map(({sid,object})=>{const slot=core.pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{sid,x:object.x,y:object.y,building:Boolean(slot[40]&1),hp:raw.getUint32(26,true),vtable:raw.getUint32(0,true),postPopBound:core.postPop.handlesDerived(sid)};})};},{owner,type});}
+// 메뉴의 각 행이 가리키는 자산 이름 가운데 asset으로 시작하는 첫 행 번호를 돌려준다. 빈 asset이면 0이며, 없으면 실제 행 이름을 담아 실패한다. (2026-12-22 EL-10-03)
+async function menuRowByAsset(page,token,asset){
+    if(!asset)return 0;
+    const names=await page.evaluate(token=>{const app=window.netstorm,node=app._clientGump.node(token);return node.items.slice(0,node.itemCount).map(item=>app._gameAssets.types()[(item.parameter>>>16)-70]?.assetName??String(item.parameter));},token);
+    const index=names.findIndex(name=>name.toLowerCase().startsWith(asset.toLowerCase()));assert.ok(index>=0,'메뉴에 '+asset+' 행 없음: '+JSON.stringify(names));return index;
+}
 // 실제 사제 우클릭 메뉴의 선택 행을 누르고 Native 하위 메뉴가 펼쳐질 때까지 기다린다.
 async function clickPriestMenuRow(page,token,index){
     const point=await page.evaluate(({token,index})=>{const app=window.netstorm,root=app._clientGump,node=root.node(token),bounds=root.collection().bounds(token),rect=app.canvas.getBoundingClientRect();if(!node?.items?.[index])throw new Error('사제 건설 메뉴 행 없음');return{child:node.items[index].childId?root.createState().entries[node.items[index].childId]:0,x:rect.left+(bounds.left+8)*rect.width/app._layout.logicalWidth,y:rect.top+(bounds.top+node.offsets[index]+node.heights[index]/2)*rect.height/app._layout.logicalHeight};},{token,index});
@@ -213,11 +222,14 @@ async function observeProductionRefresh(app,owner,stage){
 async function buildAltar(source,target,owner,kind=constructionChoice==='altar'?'altar':'temple'){
     await viewRemotePriest(source,owner);await viewRemotePriest(target,owner);await source.page.bringToFront();
     const priest=await source.page.evaluate((owner)=>{const app=window.netstorm,world=app._campaignWorld,sid=world.session().findPriestParticipation(owner),hits=[];for(let y=10;y<app._layout.logicalHeight-8;y+=3)for(let x=90;x<app._layout.logicalWidth-8;x+=3)if(world.pick(x,y,0)===sid)hits.push([x,y]);if(!hits.length)throw new Error('건설 사제의 화면 적중 없음');const rect=app.canvas.getBoundingClientRect(),hit=hits[Math.floor(hits.length/2)];return{sid,x:rect.left+hit[0]*rect.width/app._layout.logicalWidth,y:rect.top+hit[1]*rect.height/app._layout.logicalHeight};},owner);
-    await source.page.mouse.click(priest.x,priest.y,{button:'right',delay:70});
-    await source.page.waitForFunction(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return true;return false;},priest.sid,{timeout:10000});
+    // 창 전환 직후의 첫 입력은 포커스 처리에 먹힐 수 있어 메뉴가 열릴 때까지 최대 세 번 우클릭한다. (2026-12-22)
+    for(let attempt=0;;attempt+=1){
+        await source.page.mouse.click(priest.x,priest.y,{button:'right',delay:70});
+    try{await source.page.waitForFunction(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return true;return false;},priest.sid,{timeout:4000});break;}catch(error){if(attempt>=2)throw error;}
+    }
     let menu=await source.page.evaluate(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return token;return 0;},priest.sid);
     menu=await clickPriestMenuRow(source.page,menu,0);assert.ok(menu,'실제 Construct 하위 메뉴');
-    if(kind==='altar')await clickPriestMenuRow(source.page,menu,2);else{menu=await clickPriestMenuRow(source.page,menu,kind==='workshop'?1:0);assert.ok(menu,'실제 건물 하위 메뉴');await clickPriestMenuRow(source.page,menu,0);}
+    if(kind==='altar')await clickPriestMenuRow(source.page,menu,2);else{menu=await clickPriestMenuRow(source.page,menu,kind==='workshop'?1:0);assert.ok(menu,'실제 건물 하위 메뉴');await clickPriestMenuRow(source.page,menu,await menuRowByAsset(source.page,menu,element));}
     await source.page.waitForFunction(()=>window.netstorm._campaignWorld.session().cursorDropSettings().preview!==0,null,{timeout:10000});
     const type=await source.page.evaluate(()=>window.netstorm._campaignWorld.session().cursorDropSettings().type),assetName=await source.page.evaluate(type=>window.netstorm._gameAssets.types()[type-70]?.assetName??null,type),before=await buildingState(source.page,owner,type),remoteBefore=await buildingState(target.page,owner,type),rings=[[0,0]];assert.ok(type>0);report.stages.push({name:'construction-choice',app:source.name,owner,type,assetName,before,remoteBefore});
     // 사제 주변 안쪽부터 실제 마우스를 움직여 게임이 판정한 유효 자리만 선택한다.
@@ -237,20 +249,21 @@ async function buildAltar(source,target,owner,kind=constructionChoice==='altar'?
     await source.page.screenshot({path:path.join(source.directory,'construction-'+kind+'-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-construction-'+kind+'-after.png')});return{sid:built.sid,type};
 }
 // 완공된 작업장의 실제 우클릭 메뉴에서 생산 항목을 선택하고 현재 재고에 나타날 때까지 기다린다.
-async function produceFromWorkshop(app,workshop,owner){
+async function produceFromWorkshop(app,workshop,owner,asset=''){
     await viewRemotePriest(app,owner);await app.page.bringToFront();
     const point=await app.page.evaluate((sid)=>{const app=window.netstorm,world=app._campaignWorld,slot=world.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true)),rect=app.canvas.getBoundingClientRect();for(let y=Math.floor(point.y-100);y<=Math.ceil(point.y+30);y+=2)for(let x=Math.floor(point.x-100);x<=Math.ceil(point.x+30);x+=2)if(x>=85&&y>=0&&x<app._layout.logicalWidth&&y<app._layout.logicalHeight&&world.pick(x,y,0)===sid)return{x:rect.left+x*rect.width/app._layout.logicalWidth,y:rect.top+y*rect.height/app._layout.logicalHeight};throw new Error('작업장의 실제 화면 적중 없음');},workshop.sid);
     await app.page.mouse.click(point.x,point.y,{button:'right',delay:70});await app.page.waitForFunction(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return true;return false;},workshop.sid,{timeout:10000});
     const root=await app.page.evaluate(sid=>{const tree=window.netstorm._clientGump;for(let token=tree.root().child;token;token=tree.node(token).next)if(tree.node(token).command===26&&tree.node(token).object===sid)return token;return 0;},workshop.sid),menu=await clickPriestMenuRow(app.page,root,1);assert.ok(menu,'실제 작업장 생산 하위 메뉴');
-    const type=await app.page.evaluate(token=>window.netstorm._clientGump.node(token).items[0].parameter>>>16,menu);assert.ok(type>0,'실제 선택한 생산 TYPE');
+    const row=await menuRowByAsset(app.page,menu,asset),type=await app.page.evaluate(({token,row})=>window.netstorm._clientGump.node(token).items[row].parameter>>>16,{token:menu,row});assert.ok(type>0,'실제 선택한 생산 TYPE');
     const before=await app.page.evaluate(type=>({present:window.netstorm._campaignWorld.session().production().contains(type),assetName:window.netstorm._gameAssets.types()[type-70]?.assetName??null}),type);before.stock=await productionStock(app.page,type);assert.equal(before.present,false,'생산 선택 전 Deck 항목 부재');assert.equal(before.stock.length,0,'생산 선택 전 실제 Form 부재');
-    await clickPriestMenuRow(app.page,menu,0);report.stages.push({name:'production-selected',app:app.name,owner,workshop:workshop.sid,type,before});
+    await clickPriestMenuRow(app.page,menu,row);report.stages.push({name:'production-selected',app:app.name,owner,workshop:workshop.sid,type,before});
     await app.page.waitForFunction(type=>window.netstorm._campaignWorld.session().production().contains(type),type,{timeout:240000});report.stages.push({name:'production-deck-enabled',app:app.name,owner,workshop:workshop.sid,type});
     await until(async()=>(await productionStock(app.page,type)).some(item=>!(item.flags&0x100)),240000,250);report.stages.push({name:'production-complete',app:app.name,owner,workshop:workshop.sid,type,stock:await productionStock(app.page,type)});await app.page.screenshot({path:path.join(app.directory,'production-complete.png')});return type;
 }
 // 실제 재고 아이콘을 집고 유효 위치를 클릭한 뒤 양쪽 객체·SP와 상대 화면 적중을 확인한다.
-async function placeProduction(source,target,owner,type){
+async function placeProduction(source,target,owner,type,near=null){
     await viewRemotePriest(source,owner);await viewRemotePriest(target,owner);await source.page.bringToFront();
+    await until(async()=>(await productionStock(source.page,type)).some(value=>!(value.flags&0x100)),240000,250); // 직전 배치의 재장전이 끝날 때까지 기다린다.
     const item=(await productionStock(source.page,type)).find(value=>!(value.flags&0x100));assert.ok(item,'배치 가능한 생산 재고');
     const bounds=await source.page.evaluate(token=>{const app=window.netstorm,root=app._clientGump,node=root.node(token),box=root.collection().bounds(node.child),rect=app.canvas.getBoundingClientRect();return{left:rect.left+box.left*rect.width/app._layout.logicalWidth,top:rect.top+box.top*rect.height/app._layout.logicalHeight,right:rect.left+box.right*rect.width/app._layout.logicalWidth,bottom:rect.top+box.bottom*rect.height/app._layout.logicalHeight};},item.token);
     // 투명 픽셀은 선택되지 않으므로 같은 실제 아이콘 범위 안에서 불투명 지점을 찾는다.
@@ -259,7 +272,21 @@ async function placeProduction(source,target,owner,type){
     const before=await buildingState(source.page,owner,type),remoteBefore=await buildingState(target.page,owner,type),priest=await priestState(source.page,owner),rings=[[0,0]];
     // 사제 근처의 실제 배치 판정이 허용하는 화면점을 안쪽부터 찾는다.
     for(let radius=40;radius<=280;radius+=30)for(let angle=0;angle<360;angle+=30)rings.push([Math.round(radius*Math.cos(angle*Math.PI/180)),Math.round(radius*0.75*Math.sin(angle*Math.PI/180))]);
-    let spot=null;for(const [dx,dy] of rings){const x=priest.select.x+dx,y=priest.select.y+dy;if(x<100||x>1000||y<30||y>740)continue;await source.page.mouse.move(x,y);await new Promise(resolve=>setTimeout(resolve,120));if(await source.page.evaluate(()=>Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().legal))){spot={x,y};break;}}
+    // near가 있으면 사제 둘레 대신 첫 시설과 같은 축의 셀을 화면점으로 바꿔 시도한다. (2026-12-22 EL-10-03)
+    let spot=null;
+    if(near){
+        // 첫 시설과 같은 축의 목표 셀마다 커서가 실제로 읽은 셀과의 차이를 화면점에 되먹여 정확히 겨냥한다. (2026-12-22 EL-10-03)
+        const screen=(cell)=>source.page.evaluate(({x,y})=>{const app=window.netstorm,p=app._clientGameplay.camera().snapshot().project(x,y),rect=app.canvas.getBoundingClientRect();return{x:rect.left+p.x*rect.width/app._layout.logicalWidth,y:rect.top+p.y*rect.height/app._layout.logicalHeight};},cell);
+        const read=()=>source.page.evaluate(()=>{const d=window.netstorm._campaignWorld.session().cursorDropSettings();return{x:d.x,y:d.y,legal:d.legal};});
+        outer:for(let distance=3;distance<=8;distance+=1)for(const [ux,uy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+            const target={x:near.x+ux*distance,y:near.y+uy*distance};let point=await screen(target);
+            // 보정은 최대 네 번이며 같은 셀에 도달하면 배치 가능 여부를 본다.
+            for(let step=0;step<4;step+=1){await source.page.mouse.move(point.x,point.y);await new Promise(resolve=>setTimeout(resolve,70));const got=await read();if(Math.abs(got.x-target.x)<0.6&&Math.abs(got.y-target.y)<0.6){if(got.legal){spot=point;break outer;}break;}const want=await screen(target),have=await screen(got);point={x:point.x+want.x-have.x,y:point.y+want.y-have.y};}
+        }
+    }else{
+        const candidates=rings.map(([dx,dy])=>({x:priest.select.x+dx,y:priest.select.y+dy}));
+        for(const {x,y} of candidates){if(x<100||x>1000||y<30||y>740)continue;await source.page.mouse.move(x,y);await new Promise(resolve=>setTimeout(resolve,120));if(await source.page.evaluate(()=>Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().legal))){spot={x,y};break;}}
+    }
     assert.ok(spot,'생산물의 실제 유효 배치 위치');report.stages.push({name:'production-placement-before',app:source.name,owner,type,item,selected,spot,before,remoteBefore});await source.page.screenshot({path:path.join(source.directory,'production-placement-preview.png')});await source.page.mouse.click(spot.x,spot.y,{delay:70});
     try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type),known=new Set(before.objects.map(object=>object.sid));return local.objects.some(object=>!known.has(object.sid)&&remote.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));},30000,250);}
     catch(error){report.stages.push({name:'production-placement-failure',app:source.name,owner,type,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
@@ -268,9 +295,41 @@ async function placeProduction(source,target,owner,type){
     const hit=await target.page.evaluate(sid=>{const app=window.netstorm,world=app._campaignWorld,slot=world.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true));for(let y=Math.max(0,Math.floor(point.y-100));y<Math.min(app._layout.logicalHeight,Math.ceil(point.y+30));y+=2)for(let x=Math.max(85,Math.floor(point.x-100));x<Math.min(app._layout.logicalWidth,Math.ceil(point.x+30));x+=2)if(world.pick(x,y,0)===sid)return{x,y};return null;},placed.sid);assert.ok(hit,'상대 화면의 생산물 적중');report.stages.push({name:'production-placement-delivered',app:source.name,owner,type,sid:placed.sid,before,remoteBefore,after,remoteAfter,hit});
     // 양쪽 World에서 같은 객체의 건설 중 비트가 해제될 때까지 실제 게임 프레임을 진행한다.
     try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type);return local.objects.some(object=>object.sid===placed.sid&&!object.building)&&remote.objects.some(object=>object.sid===placed.sid&&!object.building);},150000,250);}
-    catch(error){report.stages.push({name:'production-placement-completion-failure',app:source.name,owner,type,sid:placed.sid,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
+    catch(error){const builders=[];for(let round=0;round<6;round+=1){builders.push(await source.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool;return{time:window.netstorm._gameClock.time(),objects:s.world().objects().filter(({object})=>object.type===134||object.type===145||object.type===87).map(({sid,object})=>({sid,type:object.type,owner:object.owner,x:object.x,y:object.y,frame:object.frame,slot:Array.from(pool.slot(sid),v=>v.toString(16).padStart(2,'0')).join('')}))};},placed.sid));await new Promise(resolve=>setTimeout(resolve,2000));}report.stages.push({name:'production-placement-builders',sid:placed.sid,builders}); // 완공되지 않는 원인 기록용 표본이다.
+    report.stages.push({name:'production-placement-completion-failure',app:source.name,owner,type,sid:placed.sid,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
     report.stages.push({name:'production-placement-complete',app:source.name,owner,type,sid:placed.sid,after:await buildingState(source.page,owner,type),remoteAfter:await buildingState(target.page,owner,type)});await new Promise(resolve=>setTimeout(resolve,2000)); // 비용 표시의 원본 숫자 이동을 진행한 뒤 화면을 보존한다.
     await source.page.screenshot({path:path.join(source.directory,'production-placement-'+owner+'-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-production-placement-'+owner+'-after.png')});
+    return (await buildingState(source.page,owner,type)).objects.find(object=>object.sid===placed.sid);
+}
+// 두 창의 같은 애시드 바리케이드 그림 프레임을 여러 번 읽어 시설마다 서로 다른 프레임 집합을 만든다. (2026-12-22 EL-10-03)
+async function sampleFrames(pages,sids){
+    const seen=pages.map(()=>new Map(sids.map(sid=>[sid,new Set()])));
+    // 실제 게임 프레임이 진행하는 동안 60번 읽는다.
+    for(let round=0;round<60;round+=1){
+        for(let side=0;side<pages.length;side+=1){
+            const rows=await pages[side].evaluate(sids=>window.netstorm._campaignWorld.session().world().objects().filter(entry=>sids.includes(entry.sid)).map(entry=>[entry.sid,entry.object.frame]),sids);
+            for(const [sid,frame] of rows)seen[side].get(sid).add(frame); // 시설별 관측 프레임을 누적한다.
+        }
+        await new Promise(resolve=>setTimeout(resolve,120));
+    }
+    return seen.map(side=>Object.fromEntries([...side].map(([sid,set])=>[sid,[...set].sort((a,b)=>a-b)])));
+}
+// 상대의 실제 송금 두 번, Rain 신전·워크샾·제네레이터·바리케이드 두 개의 실제 생산·배치 뒤 양쪽 회전을 판정한다. (2026-12-22 EL-10-03)
+async function exerciseAcid(host,peer,owner){
+    await host.page.evaluate(types=>{const session=window.netstorm._campaignWorld.session();for(const type of types)session.learnNewTechnology(type);},learnedTechnology); // 브리핑 GetTechnology 단추와 같은 지급 경로이다.
+    const spBefore=await host.page.evaluate(owner=>window.netstorm._campaignWorld.session().sp(owner),owner);
+    await peer.page.bringToFront();
+    // 상대 창의 실제 송금 명령을 두 번 올리고 잔액이 줄어든 것을 확인하며 진행한다.
+    for(let count=0;count<2;count+=1){const sent=await peer.page.evaluate(target=>{const app=window.netstorm,s=app._campaignWorld.session(),before=s.sp(s.localOwner());const queued=app._queueDialogPlayerCommand({name:'SendBucks',argument:String(target)});return{queued,before};},owner);await new Promise(resolve=>setTimeout(resolve,1500));report.stages.push({name:'acid-send-money',sent,after:await peer.page.evaluate(()=>{const s=window.netstorm._campaignWorld.session();return{sp:[1,2].map(value=>s.sp(value)),packets:s.localConnectionPackets().slice(-8)};})});}
+    try{await until(async()=>(await host.page.evaluate(owner=>window.netstorm._campaignWorld.session().sp(owner),owner))>=spBefore+2000,20000,200);}
+    catch(error){const money=await Promise.all([host,peer].map(app=>app.page.evaluate(owner=>{const app=window.netstorm,s=app._campaignWorld.session();return{dialog:app._mainMenu.dialog?{title:app._mainMenu.dialog.title,text:String(app._mainMenu.dialog.content?.styleText).slice(0,200)}:null,local:s.localOwner(),sp:[1,2].map(value=>s.sp(value)),flags:s.moneyInputHooks().flags(owner),queue:app._clientInputQueue.size,packets:s.localConnectionPackets().slice(-12)};},owner)));report.stages.push({name:'acid-money-failure',spBefore,money});throw error;}
+    await buildAltar(host,peer,owner,'temple');const workshop=await buildAltar(host,peer,owner,'workshop');
+    const generatorType=await produceFromWorkshop(host,workshop,owner,'rainBattery');const generator=await placeProduction(host,peer,owner,generatorType);
+    const fenceType=await produceFromWorkshop(host,workshop,owner,'rainFence');const first=await placeProduction(host,peer,owner,fenceType),second=await placeProduction(host,peer,owner,fenceType,first);
+    report.stages.push({name:'acid-placed',generator,first,second});
+    const frames=await sampleFrames([host.page,peer.page],[first.sid,second.sid]);report.stages.push({name:'acid-frames',frames});
+    await host.page.screenshot({path:path.join(host.directory,'acid-after.png')});await peer.page.screenshot({path:path.join(peer.directory,'remote-acid-after.png')});
+    for(const side of frames)for(const [sid,list] of Object.entries(side))assert.ok(list.length>1,'회전 프레임 변화 부족: '+sid+' '+JSON.stringify(frames)); // 양쪽 두 시설 모두 그림이 바뀌어야 한다.
 }
 // 실제 두 창의 현재 상태와 화면을 같은 결과 폴더에 기록한다.
 async function observeBattle(app,name){const state=await battleState(app.page);report.stages.push({app:app.name,name,...state});console.log(JSON.stringify({app:app.name,stage:name,...state}));await app.page.screenshot({path:path.join(app.directory,name+'.png')});return state;}
@@ -375,6 +434,7 @@ try{
     if(testResolution){await changeBattleResolution(peer,800,600);await changeBattleResolution(host,1280,720);await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'해상도 변경 뒤 LAN 연결 유지');await movePriest(peer,host,states[1].owner);} // 변경 후 실제 이동을 상대에게 배송한다.
     if(testSpell)await castPreparedSpell(host,peer,states[0].owner);
     if(testCarrier){await exerciseCarrier(host,host,peer,states[0].owner);await exerciseCarrier(host,peer,host,states[1].owner);} // 호스트 소유와 원격 Client 소유를 각각 검사한다.
+    if(testAcid)await exerciseAcid(host,peer,states[0].owner);
     if(testLocalName){
         const responder=await startResponder('netstorm-test-'+process.pid);
         try{

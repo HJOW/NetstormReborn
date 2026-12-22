@@ -15,6 +15,7 @@ import { ContainedFinderState } from '../../webpj/www/core/raw-contained-finder.
 import { ClientRandomGlobals } from '../../webpj/www/core/random.js';
 import { ClientSpGlobals } from '../../webpj/www/core/client-sp-globals.js';
 import { BRIDGE_LIFECYCLE_EFFECT } from '../../webpj/www/core/bridge-lifecycle.js';
+import { RawDaisDeletion } from '../../webpj/www/core/raw-dais-deletion.js';
 
 const file = new URL('./fixtures/bridge-defense-regular-cpp-20261208.tsv', import.meta.url);
 const bytes = fs.readFileSync(file);
@@ -208,5 +209,32 @@ for (const row of rows) {
             assert.deepEqual([Boolean(error), s.trace, stateAll(s, parent, event)], [row[7] !== '-', decode(row[8]), row[9]], `${mode}: ${error}`);
             if (error) assert.equal(normalizeError(error), normalizeError(decode(row[7])));
         } finally { s.attackUse?.release(); s.use?.release(); owner.dispose(); }
+    });
+}
+
+// 장기 기본 Regular의 애시드 바리케이드가 좌표 검색을 (x, y, TYPE) 점 조회로 하는지 검사한다. 검색 결과는 바꿔 끼워 원문 4b1fa0 호출 인자만 확인한다.
+// SID 기준 findTypeAt에 연결돼 y 좌표를 TYPE으로 읽던 결함(LAN 애시드 RangeError, y>=188에서 게임 중단)의 회귀 시험이다. (2026-12-22 E2931)
+for (const y of [100, 215]) {
+    test(`장기 애시드 바리케이드 이웃 점 조회 y=${y}`, () => {
+        const s = scene('full'), owner = s.storage, original = RawDaisDeletion.findTypeAtPoint;
+        try {
+            ensureAcid(s);
+            s.alliances[1 * 9 + 1] = 1;
+            const table = 0x50e738, type = typeFor(owner, table), sids = [], queries = [];
+            owner.types[type].flags2 |= 0x404200;
+            for (const x of [100, 103]) { // 첫 시설의 +X 축 세 칸 옆에 같은 소유자의 둘째 시설을 둔다.
+                const sid = owner.pool.allocate(2), raw = owner.pool.allocated(sid);
+                raw.fill(0); put(raw, 0, table); raw[10] = type; raw[34] = 1; put(raw, 14, bits(x)); put(raw, 18, bits(y));
+                sids.push(sid);
+            }
+            // 원문 48c830은 표면 비트 1이 있는 칸에서만 이웃을 찾는다.
+            for (let x = 101; x <= 103; x += 1) owner.spots[y * 256 + x] |= 1;
+            RawDaisDeletion.findTypeAtPoint = (pool, hash, types, px, py, wanted) => { queries.push([px, py, wanted]); return px === 103 && py === y && wanted === type ? sids[1] : 0; };
+            const process = owner.processes.host.addRegular(sids[0], 0, 0.2);
+            process.setInitialCount(1);
+            process.runFrame();
+            assert.ok(queries.every(([, , wanted]) => wanted === type), '항상 애시드 TYPE으로 점 조회: ' + JSON.stringify(queries));
+            assert.ok(owner.processes.host.findEvent(sids[0], 1), '이웃을 찾으면 연결 애니메이션(event1)을 예약한다');
+        } finally { RawDaisDeletion.findTypeAtPoint = original; s.attackUse?.release(); s.use?.release(); owner.dispose(); }
     });
 }

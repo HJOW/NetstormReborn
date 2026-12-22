@@ -2661,7 +2661,8 @@ export class RawSurfaceStorage {
             const hooks = {
                 range: (parent) => this.types[this.pool.slot(parent)[10]].range,
                 damageRate: (parent) => this.types[this.pool.slot(parent)[10]].damagePerSecond,
-                find: (x, y, type) => RawDaisDeletion.findTypeAt(this.pool, this.hash, this.types, x, y, type),
+                // 좌표 검색은 SID 기준 findTypeAt이 아니라 점 기준 findTypeAtPoint를 쓴다(y 좌표를 TYPE으로 읽던 결함, 2026-12-22 E2931).
+                find: (x, y, type) => RawDaisDeletion.findTypeAtPoint(this.pool, this.hash, this.types, x, y, type),
                 iterate: (area, consume) => { const finder = new RawSquidFinder(this.pool, this.hash, this.types); for (let current = finder.begin(area, 1); current; current = finder.next()) consume(current); },
                 beam: (source, target) => { this.#attackCall('beam', source, target); },
                 damage: (target, amount, owner, source) => { this.#attackCall('damage', target, amount, owner, source); },
@@ -2717,7 +2718,8 @@ export class RawSurfaceStorage {
             });
             const hooks = {
                 range: (parent) => this.types[this.pool.slot(parent)[10]].range,
-                find: (x, y, type) => RawDaisDeletion.findTypeAt(this.pool, this.hash, this.types, x, y, type),
+                // 좌표 검색은 SID 기준 findTypeAt이 아니라 점 기준 findTypeAtPoint를 쓴다(y 좌표를 TYPE으로 읽던 결함, 2026-12-22 E2931).
+                find: (x, y, type) => RawDaisDeletion.findTypeAtPoint(this.pool, this.hash, this.types, x, y, type),
                 iterate: (area, consume) => { const finder = new RawSquidFinder(this.pool, this.hash, this.types); for (let current = finder.begin(area, 1); current; current = finder.next()) consume(current); },
                 reserveRegular: () => this.#reserveAttackRegular(),
                 regular: (parent, event, payload) => { this.#constructAttackRegular(parent, event, payload); },
