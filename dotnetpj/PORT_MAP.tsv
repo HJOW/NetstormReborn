@@ -1760,8 +1760,8 @@ cpppj/src/o/RawSoloMapList.cpp	Netstorm.Core/Original/RawSoloMapList.cs	fdb9a2b9
 cpppj/src/o/RawSoloMapList.h	Netstorm.Core/Original/RawSoloMapList.cs	fdb9a2b9b03f78b84af763aea51fe9a333f6dc20	L1
 cpppj/src/o/RawSquidActivate.cpp	Netstorm.Core/Original/RawSquidActivate.cs	b2c41b42b2edb478eadbb42b9f35a991c2bc29b8	port
 cpppj/src/o/RawSquidActivate.h	Netstorm.Core/Original/RawSquidActivate.cs	b2c41b42b2edb478eadbb42b9f35a991c2bc29b8	port
-cpppj/src/o/RawSquidCompressedReceive.cpp	Netstorm.Client/ClientVariablePacketObservers.cs	96904de5937963c5a55989f70272d7362b2ce210	port
-cpppj/src/o/RawSquidCompressedReceive.cpp	Netstorm.Core/Original/RawSquidCompressedReceive.cs	96904de5937963c5a55989f70272d7362b2ce210	port
+cpppj/src/o/RawSquidCompressedReceive.cpp	Netstorm.Client/ClientVariablePacketObservers.cs	e1a3c421ccf1a2137928f207a962a41dee63a4ca	port
+cpppj/src/o/RawSquidCompressedReceive.cpp	Netstorm.Core/Original/RawSquidCompressedReceive.cs	e1a3c421ccf1a2137928f207a962a41dee63a4ca	port
 cpppj/src/o/RawSquidCompressedReceive.h	Netstorm.Core/Original/RawSquidCompressedReceive.cs	96904de5937963c5a55989f70272d7362b2ce210	port
 cpppj/src/o/RawSquidContainedUnpop.cpp	Netstorm.Core/Original/RawContainedLink.cs	f83db66ca229cc8fe9676d8ed52787277768869d	port
 cpppj/src/o/RawSquidContainedUnpop.cpp	Netstorm.Core/Original/RawSquidContainedUnpop.cs	f83db66ca229cc8fe9676d8ed52787277768869d	port

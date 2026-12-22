@@ -69,7 +69,10 @@ public static class RawSquidCompressedReceive
                     case 8:
                         if ((mask & 0x80) != 0) Diagnose("!testMask( i-1 )", 0x1bd); Copy(18, 1); state.LastOwner = image[18]; break;
                     case 9:
-                        if ((mask & 0x400) != 0) Diagnose("!testMask( i+1 )", 0x1cb); Copy(27, 1); break;
+                        if ((mask & 0x400) != 0) Diagnose("!testMask( i+1 )", 0x1cb); Copy(27, 1);
+                        // 11.01 알려진 HP 표시 결함 수정(CPP1529): BYTE HP는 무부호 값이므로 기본 최대HP의 상위 BYTE를 남기지 않는다.
+                        // BYTE 복사가 성공한 뒤에만 지운다. 2026-12-22 2.372.
+                        image[28] = 0; break;
                     case 10:
                         if ((mask & 0x200) != 0) Diagnose("!testMask( i-1 )", 0x1d6); Copy(27, 2); break;
                     case 11: Copy(29, 1); break;
