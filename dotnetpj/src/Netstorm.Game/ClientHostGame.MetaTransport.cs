@@ -20,13 +20,21 @@ public sealed partial class ClientHostGame
             return _nativeMetaTransport;
         }
         var tcp = new LocalTcpTransport(() => unchecked((uint)_surfaceGlobals.WallSeconds()));
-        PacketDelayGlobals delay = _connections.PacketDelays();
-        delay.Wall = _surfaceGlobals.WallSeconds; delay.Random = _crtRandom.Next;
+        PacketDelayGlobals delay = BindNativePacketDelays();
         var udp = new LocalUdpTransport(() => unchecked((uint)_surfaceGlobals.WallSeconds()));
         tcp.BindPacketDelay(delay); udp.BindPacketDelay(delay);
         var source = new MetaConnectionTransport(tcp, udp, _connections.Registry);
         try { tcp.BindNativeRegistry(_connections.Registry); udp.BindNativeRegistry(_connections.Registry); _connections.PacketSources.Publish(source); _nativeMetaTransport = source; return source; }
         catch { source.Dispose(); throw; }
+    }
+
+    /// <summary>지연 분포에 현재 Client의 벽시각과 CRT를 묶어 돌려준다.</summary>
+    /// <remarks>메타 전송을 거치지 않는 LAN 대기실 전투도 같은 장치가 필요하다. 2026-12-23 DN 2.397에서 분리했다.</remarks>
+    private PacketDelayGlobals BindNativePacketDelays()
+    {
+        PacketDelayGlobals delay = _connections.PacketDelays();
+        delay.Wall = _surfaceGlobals.WallSeconds; delay.Random = _crtRandom.Next;
+        return delay;
     }
 
     /// <summary>현재 Game의 메타 UDP·TCP 노드에 같은 실제 패킷 분배기와 수명 장치를 함께 연결한다.</summary>

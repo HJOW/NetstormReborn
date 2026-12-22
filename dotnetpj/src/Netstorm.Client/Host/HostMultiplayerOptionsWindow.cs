@@ -19,6 +19,9 @@ public enum HostMultiplayerChoice
     /// <summary>플레이어 이름을 바꾼다.</summary>
     ChooseName,
 
+    /// <summary>LAN 주최자 주소를 입력한다. 2026-12-23 DN 2.397에서 추가했다.</summary>
+    ChooseServer,
+
     /// <summary>접속을 시작한다.</summary>
     Connect,
 
@@ -67,7 +70,7 @@ public sealed class HostMultiplayerOptionsWindow
     private readonly Screen _screen;
     private readonly HostMultiplayerOptionsDevices _devices;
     private readonly uint[] _labels = new uint[4];
-    private readonly uint[] _arrows = new uint[2];
+    private readonly uint[] _arrows = new uint[3];
     private uint _root, _title, _connect, _cancel;
 
     /// <summary>창이 열려 있는지다.</summary>
@@ -120,7 +123,7 @@ public sealed class HostMultiplayerOptionsWindow
                 y += (int)_tree.Node(_labels[index])!.BaseHeight + 3;
             }
 
-            // 저장 게임과 플레이어 이름 행에만 선택 화살표를 둔다. 서버 주소 지정 접속은 LAN 대기실을 옮길 때 연다.
+            // 저장 게임·플레이어 이름·서버 행에 선택 화살표를 둔다(서버 행은 2.397에서 LAN 대기실과 함께 열었다).
             for (int index = 0; index < _arrows.Length; index++)
             {
                 _arrows[index] = Button(">", palette.Named[8].Index);
@@ -220,6 +223,7 @@ public sealed class HostMultiplayerOptionsWindow
         uint Serial(uint child) => _tree.Node(child)?.Serial ?? 0;
         if (serial == Serial(_arrows[0])) _devices.Choose(HostMultiplayerChoice.ChooseFort);
         else if (serial == Serial(_arrows[1])) _devices.Choose(HostMultiplayerChoice.ChooseName);
+        else if (serial == Serial(_arrows[2])) _devices.Choose(HostMultiplayerChoice.ChooseServer);
         else if (serial == Serial(_connect)) { Close(); _devices.Choose(HostMultiplayerChoice.Connect); }
         else if (serial == Serial(_cancel)) { Close(); _devices.Choose(HostMultiplayerChoice.Cancel); }
         else return false;

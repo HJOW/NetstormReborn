@@ -296,6 +296,17 @@ public sealed class HostMenuInput
     /// <summary>12차 스커미시 Tell 대상을 처리하는 실제 Game 부분이다. 처리했으면 참이다.</summary>
     public Func<string, bool>? Skirmish { get; set; }
 
+    /// <summary>LAN 선택·대기실 본문을 열고 그 창의 serial을 돌려준다.</summary>
+    /// <param name="body">$Button=…,Connect,N 단추를 가진 본문이다.</param>
+    /// <remarks>2026-12-23 DN 2.397에서 추가했다. 게임이 같은 serial만 닫고 다시 만든다.</remarks>
+    public uint ShowLanLobbyWindow(string body)
+    {
+        const string name = "Patch1101.LanLobby";
+        (_, uint serial) = _factory.ShowTell(name, 0, section => section == name ? body : MissionSection?.Invoke(section));
+        _changed();
+        return serial;
+    }
+
     /// <summary>게임이 만든 본문을 같은 HTML 창 공장으로 연다.</summary>
     /// <param name="body">Tell 본문이다.</param>
     /// <remarks>2026-12-19 2.319에서 스커미시 설정 화면용으로 추가했다.</remarks>

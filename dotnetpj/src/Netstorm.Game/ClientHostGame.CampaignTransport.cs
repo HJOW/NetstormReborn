@@ -13,6 +13,7 @@ public sealed partial class ClientHostGame
     /// <summary>선택된 실제 역할로 현재 Player/시계/등록표를 인계한다. LAN은 같은 메타 TCP/UDP 전체 network가 필요하다.</summary>
     public CompositeMissionTransport CreateNativeCampaignTransport(CompositeTransportRole role, MissionNetwork? existing)
     {
+        _ = BindNativePacketDelays();
         return ClientCampaignTransport.Make(_gameplay, _connections, _surfaceGlobals, _chatWindowGlobals,
             ReceiveNativePacketChat, _surfaceGlobals.Storage.AssertDisplay, NativeConnectionActivityHooks(), _challenge,
             role, _clientClock.Clock, () => _clock.Milliseconds,

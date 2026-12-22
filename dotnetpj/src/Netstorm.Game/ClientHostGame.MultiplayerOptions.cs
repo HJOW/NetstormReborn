@@ -32,7 +32,7 @@ public sealed partial class ClientHostGame
     /// <returns>이 명령이면 참이다.</returns>
     /// <remarks>
     /// 사용법: HostMenuInput.GoMultiplayer에 연결한다. y 0은 마지막 온라인 Fort를 읽고 Multiplayer Options를 열며,
-    /// 그 밖은 옵션 창의 Connect와 같은 로컬 서버 검색을 예약한다. 다음 State가 이미 예약돼 있으면 기록만 남긴다.
+    /// 1~6은 LAN 선택·대기실 동작이다(2.397, cpppj UberGump와 같다). 다음 State가 이미 예약돼 있으면 기록만 남긴다.
     /// 2026-12-23 DN 2.393에서 추가했다. 그전에는 이름이 없어 BattleOver의 Continue 뒤 화면이 멈췄다.
     /// </remarks>
     private bool DispatchNativeGoMultiplayer(InputEvent input)
@@ -42,7 +42,7 @@ public sealed partial class ClientHostGame
         if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) != 0)
             ErrorLog.Note("GoMultiplayer 무시: 다음 State가 이미 예약됨");
         else if (input.Y == 0) RequestNativeMultiplayerFort();
-        else RequestNativeLocalServerSelection(fromOptions: true);
+        else DispatchNativeLanCommand(unchecked((int)input.Y));
         return true;
     }
 
@@ -50,6 +50,7 @@ public sealed partial class ClientHostGame
     /// <remarks>2026-12-20 2.334에서 추가했다.</remarks>
     private void OpenNativeMultiplayerOptions()
     {
+        CloseNativeLanLobby();
         var menu = _mainMenu ?? throw new InvalidOperationException("Multiplayer Options의 실제 메뉴 없음");
         var text = _htmlText ?? throw new InvalidOperationException("Multiplayer Options의 실제 문자 장치 없음");
         _multiplayerOptions?.Close();
@@ -95,8 +96,12 @@ public sealed partial class ClientHostGame
             case HostMultiplayerChoice.ChooseName:
                 ShowNativeMultiplayerNameInput();
                 break;
+            case HostMultiplayerChoice.ChooseServer:
+                ShowNativeLanAddressInput();
+                break;
             case HostMultiplayerChoice.Connect:
-                RequestNativeLocalServerSelection(fromOptions: true);
+                // 원문처럼 인자 1의 Connect를 다음 입력 소비자가 처리해 LAN 선택 창을 연다.
+                _driver.Input.PushCommand(0x020000c4, 0, 1);
                 break;
             case HostMultiplayerChoice.Cancel:
                 // 원본처럼 정상 State3 복귀를 일반 입력 큐에 예약한다.

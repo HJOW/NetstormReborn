@@ -77,15 +77,14 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>현재7이 확정된 뒤의 실제 전투 World 설치 본체다. 다음7·현재7 두 진입이 공유한다.</summary>
-    /// <param name="source">실제 장치/네트워크를 빌린 같은 배송이다. 소유권을 넘기지 않는다.</param>
+    /// <param name="source">실제 장치/네트워크를 빌린 같은 배송이다. 소유권을 넘기지 않는다. LAN 대기실에서 시작하면 null이며 새 TCP를 만든다(2.397).</param>
     /// <param name="request">같은 진입이 한 번 사용하는 실제 지역값이다.</param>
     /// <remarks>
     /// 2026-12-07 1.812에서 LoadOwnedNativeBattleWorld와 RunOwnedNativeBattleDirect가 공유하도록 분리했다.
     /// 호출 전에 현재 블록이 7이어야 하며(request.Starting 미캡처), 이 본체는 정리·캡처·Session·수송·모듈·로그인·Zone·즉시8을 원문 순서로 설치한다.
     /// </remarks>
-    private void InstallOwnedNativeBattleWorldCore(NativeBattleSource source, ClientNativeBattleStartingRequest request)
+    private void InstallOwnedNativeBattleWorldCore(NativeBattleSource? source, ClientNativeBattleStartingRequest request)
     {
-        ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(request);
         HostStartupScene startup = _startup ?? throw new InvalidOperationException("전투 State7 월드의 실제 시작 자료 없음");
         LocalMissionStateStorage state = _localState.State;
@@ -105,10 +104,10 @@ public sealed partial class ClientHostGame
             HostSession session = PrepareNativeGeneralBattleSession(request);
             HostMissionRuntime runtime = _missionRuntime ?? throw new InvalidOperationException("전투 State7 월드의 실제 Runtime 없음");
             bool host = request.StoredZone;
-            CompositeMissionTransport transport = BindNativeCampaignTransport(session, runtime, source.Network,
+            CompositeMissionTransport transport = BindNativeCampaignTransport(session, runtime, source?.Network,
                 host ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
             // 신규 생성된 수송은 이제 Session의 CampaignTransportServices 대여가 수명을 보유하므로 초기 소유권을 반납해 세션 종료 시 함께 해제한다.
-            if (source.Network.Composite is null) transport.Dispose();
+            if (source?.Network.Composite is null) transport.Dispose();
 
             // 검증된 순서: 모듈→옵션→지형→섬→writer→시계 보정→로그인 상태/효과→Login→동시접속/Zone.
             PrepareNativeGeneralBattleModules(session);

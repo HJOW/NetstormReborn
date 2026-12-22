@@ -12,6 +12,8 @@ namespace Netstorm.Client.Host;
 /// 10.78의 포트(Fort) 우선 멀티플레이어 흐름 대신 11.01 TCP/IP 로컬 전용 방향으로 메뉴에서 직접 검색을 시작한다.
 /// 전투 예약(1a next7·1b current7)과 실행 중 월드를 덮어쓰지 않으며, R11 별도 PC 통신과 서버 발견(36) 이후는 후속이다.
 /// 2026-12-07 1.813에서 H-1f3a3b5(b5)용으로 추가했다.
+/// 2026-12-23 DN 2.397부터 Options의 Connect는 LAN 대기실(ClientHostGame.LanLobby.cs)을 열며, 이 검색 예약은 제품 메뉴에서 부르지 않고
+/// 메타 화면 경로를 확인하는 시험만 쓴다(cpppj의 test-local-server-search와 같은 위치).
 /// </remarks>
 public sealed partial class ClientHostGame
 {
