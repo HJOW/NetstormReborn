@@ -105,6 +105,14 @@ Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-nets
 
 맥(Apple Silicon) ZIP은 macOS에서 `./elecpj/package-mac-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 저장 위치 입력·빈 값 취소·기존 파일 보존 규칙은 위와 같고 `codesign`·`ditto`로 ad-hoc 서명(공증 없음)과 압축을 한다. 받은 사람은 압축 해제 뒤 `xattr -dr com.apple.quarantine Netstorm.app`을 실행하거나 시스템 설정의 개인정보 보호 및 보안에서 열기를 허용해야 할 수 있다. 이 스크립트는 아직 macOS에서 실행하지 않았다. [맥 스크립트·Linux 안내](../docs/elecpj-deploy-scripts-2270-20261214.md)
 
+## 소스코드 배포본 만들기
+
+```powershell
+.\elecpj\package-source-elecpj.bat "H:\배포\NetstormReborn-elecpj-src.zip"
+```
+
+리눅스·맥은 `./elecpj/package-source-elecpj.sh "/경로/NetstormReborn-elecpj-src.zip"`이다. elecpj 빌드에 필요한 소스(공유 webpj 포함)·에셋·문서만 담으며 실행 파일·의존성 폴더·`originals`/`originalCD` 폴더는 넣지 않는다. 받은 쪽은 `npm --prefix webpj ci`, `npm --prefix elecpj ci`, `npm --prefix elecpj run build` 순서로 빌드한다. 패키징에 필요한 원본 지도 사본은 `assets/original-maps`에 담긴다. [구성과 확인](../docs/elecpj-source-package-2942-20261223.md)
+
 ## 실행 경로와 저장
 
 - 편집용 기존 loose 맵/시나리오는 배포판 `resources/editor-maps/d`(개발은 보호된 `originals/d`)에서 읽고 사용자 `CustomMaps/d`에 최초 이관한다. 일반 미션 자료 `resources/data`와 분리돼 있다. 목록 IPC·이관 장부/삭제 표식과 종료 때 lease 반납을 확인했고, 메뉴 연결(E1530)과 최초 이관 로딩창·진행률(E1606)도 마쳤다. [목록 IPC 검증](../docs/elecpj-editor-catalog-ipc-20261201.md)

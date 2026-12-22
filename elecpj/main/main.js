@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell, dialog, MessageChannelMain } = require('electron');
-const { APP_SCHEME, APP_HOST, REPO_ROOT, contentRoots, resolveRequestFile, isAppUrl, userDataRoot } = require('./app-paths.js');
+const { APP_SCHEME, APP_HOST, REPO_ROOT, contentRoots, resolveRequestFile, isAppUrl, userDataRoot, legacySourceRoot } = require('./app-paths.js');
 // 설정/진행은 native cfg, 모드는 제한된 JSON으로 저장하는 호환 어댑터다.
 const { OptionsFileStore } = require('./options-file-store.js');
 // 렌더러의 파일 저장은 사용자 루트의 Captures 아래로만 받는다.
@@ -251,7 +251,7 @@ function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
     const recoveryReset = createRecoveryResetBoundary({ store, service: lanRecoveryService, file: savedStateFile }); // 같은 사용자 저장소와 복구 장치만 연결한다.
     // 개발은 원본을 읽기만 하고 배포는 외장 data/d의 같은 원본 BYTE를 읽는다. 쓰기는 항상 사용자 Saves다.
-    const rootListData = app.isPackaged ? path.join(contentRoots({ isPackaged: true, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }).data, 'd') : path.join(REPO_ROOT, 'originals', 'd');
+    const rootListData = app.isPackaged ? path.join(contentRoots({ isPackaged: true, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }).data, 'd') : path.join(legacySourceRoot(REPO_ROOT), 'd');
     let clientRootList = null; // 첫 유효 요청 전에는 사용자/설치 파일을 열지 않는 같은 앱 owner다.
     ipcMain.on(IPC_ROOT_SERVERS, makeClientRootServerListHandler({ getFile: () => clientRootList ??= new ClientRootServerListFile(USER_DATA_ROOT, rootListData), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'root-servers.request', 'Client 서버 목록 파일 요청 실패', { error }) }));
     ipcMain.on(IPC_PACKET_RECORD, makeClientPacketRecordHandler({ getFiles: () => packetRecordFiles, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'packet-record.request', 'Client 패킷 기록 요청 실패', { error }) }));

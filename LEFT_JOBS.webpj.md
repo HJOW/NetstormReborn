@@ -8,7 +8,7 @@
 
 **재개 전 확인(2026-12-22 정리).**
 
-- **배포 스크립트 새 요구(2026-12-23 AGENTS `d606a6e16`):** webpj 배포 ZIP 스크립트 [WB-ZIPPKG-1](#dist-scripts-20261223)은 E2941로 완료했다. elecpj 소스코드 배포 스크립트 [EL-SRCPKG-1](#dist-scripts-20261223)은 진행 중이다.
+- **배포 스크립트 새 요구(2026-12-23 AGENTS `d606a6e16`):** webpj 배포 ZIP 스크립트 [WB-ZIPPKG-1](#dist-scripts-20261223)은 E2941로 완료했다. elecpj 소스코드 배포 스크립트 [EL-SRCPKG-1](#dist-scripts-20261223)은 E2942로 완료했다.
 - **정기 전체 회귀가 도래했다:** Electron(E2927 뒤 비회귀 11단위)·웹 Node22(E2926 뒤 12단위). 웹 Node26은 E2936 `6d1654962`에서 7,523/7,523 통과해 2/4다(0.1절 표).
 - **중단 지점(2026-12-22 E2937, 사용자 중단 요청):** 재접속 재생 도중 멈췄고 그 뒤 E2938(WSL)만 별도 지시로 했다. 이어 할 때 ① EL-9-80 남은 재생 5건(e2901·e2914·e2918·e2923·e2924) — 파일 전체가 10~15분이라 900초 제한에서 잘리므로 도래한 Electron 정기 전체(이 파일 포함)로 함께 확인해도 된다 → ② EL-9-81 첫 송신 9바이트 판정 → ③ [elecpj 순서](#next-elecpj). E2936의 Electron 전체 4,061/4,066(실패5 교정 뒤 해당 파일 45/45)은 정기 완료가 아니다.
 - **AGENTS 18차 등록(2026-12-22 `d8598ed8a`):** dotnetpj 18차 향상된 에셋(업스케일링한 에셋 묶음과 Options 「향상된 에셋 사용」)이 **elecpj에 포함되고 webpj에는 포함되지 않는다.** 17차 도구는 dotnetpj 전용이므로 elecpj는 DN이 만든 공용 묶음을 쓴다. [EL-14](#el-14)로 등록했고 선행은 DN-UPTOOL-1(형식 명세)·DN-ENH-1(묶음)이다. [계획](docs/enhanced-assets-plan-20261222.md)
@@ -303,12 +303,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 <a id="dist-scripts-20261223"></a>
 
-### 0.19 사용자 요구 — 배포 스크립트(webpj·elecpj, 2026-12-23 AGENTS `d606a6e16`) — WB 완료, EL 진행 중
+### 0.19 사용자 요구 — 배포 스크립트(webpj·elecpj, 2026-12-23 AGENTS `d606a6e16`) — 완료
 
 두 항목은 각 판본의 자율 진행 순서에서 진행 중인 항목 다음에 착수한다. 저장 위치는 인수 또는 입력으로 받고 빈 값은 취소한다(배포 스크립트 공통 규칙).
 
 - [x] **WB-ZIPPKG-1 webpj 배포 ZIP bat/sh.** 파일 생성 경로를 입력받고 전체 / 축소(번들하지 않은 js와 `debug.html` 제외) 중 하나를 선택받는다. elecpj 전용 코드는 들어가지 않는다. 완료 기준: 두 방식의 ZIP을 새 폴더에 풀어 게임이 열리는 것을 확인하고, 축소 ZIP에 번들 전 js와 `debug.html`이 0건임을 검사한다. (E2941 완료: `webpj/package-webpj.{bat,ps1,sh}`, [단위 문서](docs/webpj-package-zip-2941-20261223.md))
-- [ ] **EL-SRCPKG-1 elecpj 소스코드 배포 bat/sh.** elecpj 빌드에 필요한 소스(공유하는 webpj 소스 포함)·에셋·문서만 담고 바이너리·기존 게임 파일·다른 서브프로젝트 전용 파일은 넣지 않는다. 완료 기준: 만든 배포본만으로 새 폴더에서 elecpj 빌드가 성공하고 제외 대상이 0건임을 검사한다.
+- [x] **EL-SRCPKG-1 elecpj 소스코드 배포 bat/sh.** elecpj 빌드에 필요한 소스(공유하는 webpj 소스 포함)·에셋·문서만 담고 바이너리·기존 게임 파일·다른 서브프로젝트 전용 파일은 넣지 않는다. 완료 기준: 만든 배포본만으로 새 폴더에서 elecpj 빌드가 성공하고 제외 대상이 0건임을 검사한다. (E2942 완료: `elecpj/package-source-elecpj.{bat,ps1,sh}`·`source-package.list`, [단위 문서](docs/elecpj-source-package-2942-20261223.md))
 
 ## 1. 범위와 유지되는 결정
 

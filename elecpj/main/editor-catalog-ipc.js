@@ -2,6 +2,8 @@
 'use strict';
 // 확정 루트와 검증된 workspace만 메인에서 조립한다.
 const path = require('node:path');
+// 저장소 원본 또는 소스코드 배포본의 사본 중 있는 쪽을 고른다.
+const { legacySourceRoot } = require('./app-paths.js');
 const { EditorCatalogWorkspace } = require('./editor-catalog-workspace.js');
 // 실제 편집 부모도 목록과 같은 workspace만 빌리도록 요청을 검증한다.
 const { normalizeEditorFileRequest } = require('./editor-files-ipc.js');
@@ -18,7 +20,7 @@ function campaignLanguage(language) {
 
 // 개발은 보호 원본 loose 입력, 배포는 별도 editor-maps를 읽고 생성 파일은 사용자 루트에만 둔다.
 function editorCatalogRoots({ isPackaged, resourcesPath, repositoryRoot, userRoot }) {
-    return { sourceRoot: isPackaged ? path.join(resourcesPath, 'editor-maps') : path.join(repositoryRoot, 'originals'), workRoot: path.join(userRoot, 'CustomMaps'), metadataRoot: path.join(userRoot, 'Editor'), protectedRoots: isPackaged ? [] : [path.join(repositoryRoot, 'originalCD')] };
+    return { sourceRoot: isPackaged ? path.join(resourcesPath, 'editor-maps') : legacySourceRoot(repositoryRoot), workRoot: path.join(userRoot, 'CustomMaps'), metadataRoot: path.join(userRoot, 'Editor'), protectedRoots: isPackaged ? [] : [path.join(repositoryRoot, 'originalCD')] };
 }
 // 어떤 파일 접근보다 먼저 입력 종류·필드·상한을 확인한다. 빈 요청은 기본 목록 새로 열기다.
 function normalizeCatalogRequest(input) {

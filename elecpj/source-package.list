@@ -1,0 +1,65 @@
+# elecpj 소스코드 배포판에 담는 항목이다. package-source-elecpj.ps1과 .sh가 같이 읽는다.
+# 형식: "종류 저장소상대경로 [이름무늬]"  (dir=하위 전체, file=파일 하나, match=폴더 바로 아래에서 무늬에 맞는 파일)
+# 원본 지도와 서버 목록(assets/original-maps)은 두 스크립트가 따로 담는다.
+# 새 빌드 입력이나 문서를 추가하면 여기에 더한다. 2026-12-23 WB04-E2942(EL-SRCPKG-1)에서 추가했다.
+
+# elecpj 소스·빌드 설정·배포 스크립트
+dir elecpj/main
+dir elecpj/preload
+dir elecpj/src
+dir elecpj/app
+dir elecpj/tools/linux
+file elecpj/tools/package.mjs
+file elecpj/tools/package-windows.ps1
+file elecpj/tools/package-linux.sh
+file elecpj/tools/package-linux-zip.py
+file elecpj/tools/package-mac.sh
+file elecpj/package.json
+file elecpj/package-lock.json
+file elecpj/webpack.config.js
+file elecpj/webpack.host.config.js
+file elecpj/eslint.config.cjs
+file elecpj/package-windows-x64.bat
+file elecpj/package-windows-arm64.bat
+file elecpj/package-linux-x64.sh
+file elecpj/package-linux-arm64.sh
+file elecpj/package-mac-arm64.sh
+file elecpj/package-source-elecpj.bat
+file elecpj/package-source-elecpj.ps1
+file elecpj/package-source-elecpj.sh
+file elecpj/source-package.list
+file elecpj/README.md
+file elecpj/PORT_MAP.tsv
+
+# 공유하는 webpj 게임 소스·에셋과 빌드 설정 (웹 전용 페이지 index.html·debug.html은 스크립트가 뺀다)
+dir webpj/www
+file webpj/package.json
+file webpj/package-lock.json
+file webpj/webpack.config.js
+file webpj/eslint.config.cjs
+file webpj/eslint-suppressions.json
+file webpj/tools/check-bundle-size.js
+file webpj/tools/eslint-before-build.js
+file webpj/tools/mod-worker-bundle.js
+
+# 빌드와 패키징이 읽는 에셋·제3자 고지
+dir fonts
+file assets/Netstorm.ico
+dir cpppj/assets/server
+file cpppj/assets/modding/v0/mod-api.js
+file cpppj/assets/modding/v0/mod-math.js
+dir cpppj/third_party/fsr1
+
+# 문서
+file AGENTS.md
+file LICENSE
+file README.md
+file README.en.md
+file LEFT_JOBS.webpj.md
+file LEFT_JOBS.webpj.old.md
+match docs elecpj-*.md
+match docs webpj-*.md
+match docs enhanced-assets-*.md
+match docs korean-unit-names.md
+match docs language-expansion-20261129.md
+dir docs/formats
