@@ -655,4 +655,4 @@ cmake --build cpppj/build --config Release --target NetstormCpp NetstormRoot --p
 - [1327 전체 보관본](LEFT_JOBS.old.md#archive-20261123-through-1327): 1314~1327 단위별 상태, 0.6~0.8 완료 세부, 3.1 이전 관문1311 표.
 - [1310 전체 보관본](LEFT_JOBS.old.md#archive-20261114-through-1310): 1302~1310 경과·끝난 작업 상세·AGENTS 변경 이력표.
 
-주요 기준: [SOURCE_MAP](cpppj/SOURCE_MAP.md)·[디컴파일 신뢰도](docs/exe/decompile-reliability.md)·[제품](docs/exe/cpp-product-1101-20261101.md)·[미션 대응](docs/gameplay/demo-campaign-map.md)·[MCP/session dump](docs/exe/cpp-session-state-dump-20261109.md). DN/WB 요청·상태는 각 인계 문서를 따른다. AGENTS.md는 수정하지 않으며 현행1~15차·DN4~16차·WB/EL4~15차 범위는 각 프로젝트에서 유지한다.
+주요 기준: [SOURCE_MAP](cpppj/SOURCE_MAP.md)·[디컴파일 신뢰도](docs/exe/decompile-reliability.md)·[제품](docs/exe/cpp-product-1101-20261101.md)·[미션 대응](docs/gameplay/demo-campaign-map.md)·[MCP/session dump](docs/exe/cpp-session-state-dump-20261109.md). DN/WB 요청·상태는 각 인계 문서를 따른다. AGENTS.md는 수정하지 않으며 현행1~15차·DN4~18차·WB4~15차·EL4~15차와 DN 18차 범위는 각 프로젝트에서 유지한다(2026-12-22 `d8598ed8a`의 17·18차는 [DN 3.6](LEFT_JOBS.dotnetpj.md#dotnet-asset-upscaling)·[EL-14](LEFT_JOBS.webpj.md#el-14)·[계획](docs/enhanced-assets-plan-20261222.md), webpj 제외).
