@@ -35,6 +35,7 @@ const testCarrier=process.env.NETSTORM_LAN_TEST_CARRIER==='1'; // EL-10-04·05: 
 const testAcid=process.env.NETSTORM_LAN_TEST_ACID==='1'; // EL-10-03: Rain 신전·워크샾에서 제네레이터·애시드 바리케이드를 실제 생산해 양쪽 회전 프레임을 센다. (2026-12-22)
 const learnedTechnology=testAcid?[145,76]:[]; // 애시드 검사에서만 전투 중 Host(서버)에 GetTechnology 지급 경로로 배우게 하는 기술 TYPE이다. (2026-12-22)
 const element=testAcid?'rain':''; // 건설 하위 메뉴에서 고를 신전·워크샾의 자산 이름 앞부분이다. 빈 값이면 첫 항목이다. (2026-12-22)
+const testPray=process.env.NETSTORM_LAN_TEST_PRAY==='1'; // EL-9-31: 신전 뒤 사제의 실제 Pray 메뉴로 주문을 자연 획득해 양쪽 보유를 본다. (2026-12-22)
 const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
 const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
 const testResolution=process.env.NETSTORM_LAN_TEST_RESOLUTION==='1'; // 실제 LAN 전투 중 메뉴 해상도 변경과 연결 유지를 관찰한다.
@@ -331,6 +332,27 @@ async function exerciseAcid(host,peer,owner){
     await host.page.screenshot({path:path.join(host.directory,'acid-after.png')});await peer.page.screenshot({path:path.join(peer.directory,'remote-acid-after.png')});
     for(const side of frames)for(const [sid,list] of Object.entries(side))assert.ok(list.length>1,'회전 프레임 변화 부족: '+sid+' '+JSON.stringify(frames)); // 양쪽 두 시설 모두 그림이 바뀌어야 한다.
 }
+// 사제 우클릭 메뉴에서 Pray(명령 0x030000de) 행을 실제 마우스로 눌러 주문을 얻고 두 창이 같은 내용물을 가질 때까지 기다린다. 하위 메뉴는 첫 활성 항목을 고른다. (2026-12-22 EL-9-31)
+async function prayForSpell(source,target,owner){
+    await viewRemotePriest(source,owner);await viewRemotePriest(target,owner);await source.page.bringToFront();
+    const before=await spellState(source.page,owner);assert.equal(await source.page.evaluate(sid=>window.netstorm._campaignWorld.session().priests().carrier.findContained(sid,1,0,0),before.sid),0,'기도 전 주문 부재');
+    const point=await source.page.evaluate(sid=>{const app=window.netstorm,world=app._campaignWorld,slot=world.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),p=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true)),rect=app.canvas.getBoundingClientRect();for(let y=Math.max(0,Math.floor(p.y-48));y<Math.min(app._layout.logicalHeight,Math.ceil(p.y+16));y+=2)for(let x=Math.max(85,Math.floor(p.x-48));x<Math.min(app._layout.logicalWidth,Math.ceil(p.x+16));x+=2)if(world.pick(x,y,0)===sid)return{x:rect.left+x*rect.width/app._layout.logicalWidth,y:rect.top+y*rect.height/app._layout.logicalHeight};throw new Error('기도 사제의 화면 적중 없음');},before.sid);
+    const menuRows=()=>source.page.evaluate(sid=>{const app=window.netstorm,root=app._clientGump;for(let token=root.root().child;token;token=root.node(token).next){const node=root.node(token);if(node.command!==26||node.object!==sid)continue;return{token,rows:node.items.slice(0,node.itemCount).map((item,index)=>({index,command:item.command,parameter:item.parameter,flags:item.flags,childId:item.childId}))};}return null;},before.sid);
+    let menu=null;for(let attempt=0;attempt<3&&!menu;attempt+=1){await source.page.mouse.click(point.x,point.y,{button:'right',delay:70});await new Promise(resolve=>setTimeout(resolve,800));menu=await menuRows();}
+    assert.ok(menu,'사제 메뉴 열림');report.stages.push({name:'pray-menu',rows:menu.rows});report.stages.push({name:'pray-menu-tree',tree:await source.page.evaluate(token=>{const app=window.netstorm,root=app._clientGump,entries=root.createState().entries,dump=(t,depth)=>{const node=root.node(t);return node.items.slice(0,node.itemCount).map(item=>({text:String(item.styled??item.text??''),command:item.command,parameter:item.parameter,flags:item.flags,child:item.childId&&depth<2?dump(entries[item.childId],depth+1):null}));};return dump(token,0);},menu.token)});await source.page.screenshot({path:path.join(source.directory,'pray-menu.png')});
+    // 하위 메뉴를 열기 전에 메뉴 트리에서 Pray 명령이 든 루트 행을 찾는다.
+    const root=await source.page.evaluate(token=>{const app=window.netstorm,gump=app._clientGump,node=gump.node(token),entries=gump.createState().entries;return node.items.slice(0,node.itemCount).findIndex(item=>item.childId&&gump.node(entries[item.childId]).items.some(child=>child.command===0x030000de&&(child.flags&0x10000)));},menu.token);
+    assert.ok(root>=0,'활성 Pray 하위 메뉴');const token=await clickPriestMenuRow(source.page,menu.token,root);
+    const row=await source.page.evaluate(token=>{const node=window.netstorm._clientGump.node(token);return node.items.slice(0,node.itemCount).findIndex(item=>item.command===0x030000de&&(item.flags&0x10000));},token);await source.page.screenshot({path:path.join(source.directory,'pray-submenu.png')});
+    await clickPriestMenuRow(source.page,token,row);
+    // 기도 결과는 사제가 든 주문 내용물이며 종류는 기도 메뉴가 정하므로(현재 Devastation=168) 종류를 정하지 않고 첫 주문을 읽는다.
+    const held=(app)=>app.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),sid=s.findPriestParticipation(owner),content=s.priests().carrier.findContained(sid,1,0,0),raw=content?s.core().pool.slot(content):null;return{content,kind:raw?raw[18]|raw[19]<<8:0,flags:raw?raw[20]|raw[21]<<8:0,sp:s.sp(owner)};},owner);
+    try{await until(async()=>Boolean((await held(source)).content)&&Boolean((await held(target)).content),90000,500);}
+    catch(error){report.stages.push({name:'pray-failure',local:await held(source),remote:await held(target)});throw error;}
+    const local=await held(source),remote=await held(target),kinds=[local,remote].map(({content,kind,flags})=>({content,kind,flags}));
+    report.stages.push({name:'pray-complete',kinds,sp:[local.sp,remote.sp]});assert.deepEqual(kinds[0],kinds[1],'양쪽 주문 종류·플래그');assert.equal(local.sp,remote.sp,'양쪽 SP');
+    await source.page.screenshot({path:path.join(source.directory,'pray-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-pray-after.png')});
+}
 // 실제 두 창의 현재 상태와 화면을 같은 결과 폴더에 기록한다.
 async function observeBattle(app,name){const state=await battleState(app.page);report.stages.push({app:app.name,name,...state});console.log(JSON.stringify({app:app.name,stage:name,...state}));await app.page.screenshot({path:path.join(app.directory,name+'.png')});return state;}
 // 같은 Client/World/프레임 결과와 실제 화면을 보존한다.
@@ -435,6 +457,7 @@ try{
     if(testSpell)await castPreparedSpell(host,peer,states[0].owner);
     if(testCarrier){await exerciseCarrier(host,host,peer,states[0].owner);await exerciseCarrier(host,peer,host,states[1].owner);} // 호스트 소유와 원격 Client 소유를 각각 검사한다.
     if(testAcid)await exerciseAcid(host,peer,states[0].owner);
+    if(testPray){await buildAltar(host,peer,states[0].owner,'temple');await prayForSpell(host,peer,states[0].owner);}
     if(testLocalName){
         const responder=await startResponder('netstorm-test-'+process.pid);
         try{
