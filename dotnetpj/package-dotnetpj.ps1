@@ -115,6 +115,9 @@ $RequiredPublishEntries = @(
     'sources/libsmacker/README.ko.md', 'sources/libsmacker/provenance.json',
     'Netstorm.exe', 'Netstorm.dll', 'Netstorm.deps.json', 'Netstorm.runtimeconfig.json',
     'SDL2.dll', 'openal.dll',
+    # 2026-12-22 DN-GFX-3: DirectX 12 기본 출력에 필요한 Vortice·SharpGen 관리 DLL
+    'Vortice.Direct3D12.dll', 'Vortice.DXGI.dll', 'Vortice.D3DCompiler.dll',
+    'Vortice.DirectX.dll', 'Vortice.Mathematics.dll', 'SharpGen.Runtime.dll', 'SharpGen.Runtime.COM.dll',
     'game-data/netstorm.tarc', 'game-data/d/_shapes.shp', 'game-data/d/GIFCLOUD.COL',
     'fonts/Galmuri11Bitmap-Regular-2.40.4.ttf', 'fonts/Galmuri11Bitmap-Bold-2.40.4.ttf', 'fonts/Galmuri11-LICENSE.txt')
 
@@ -451,6 +454,7 @@ function New-ReadmeText {
         '',
         '[필요 환경]',
         '- Windows 10 / 11 (64비트)',
+        '- DirectX 12 지원 GPU. 사용할 수 없으면 기존 OpenGL 출력 경로로 동작합니다.',
         $runtimeKo,
         '',
         '[설정과 저장 위치]',
@@ -462,7 +466,7 @@ function New-ReadmeText {
         '[폴더 구성]',
         '  Netstorm.exe     게임 실행 파일',
         '  R.exe            로컬 네트워크 멀티플레이 서버(재빌드 11.01). Multiplayer 의 Connect! 가 서버를 찾지 못하면 실행합니다',
-        '  *.dll, *.json         게임 라이브러리와 실행 설정',
+        '  *.dll, *.json         게임 라이브러리, DirectX 12 바인딩(Vortice/SharpGen)과 실행 설정',
         '  SDL2.dll, openal.dll  MonoGame 이 쓰는 창/소리 라이브러리',
         '  game-data\            게임 데이터 (원본 Netstorm 10.78에서 옮긴 그래픽, 지도, 미션, 소리)',
         '  game-data\MOVIE\      CD 영어·독일어 인트로 SMK (원본 바이트)',
@@ -483,7 +487,7 @@ function New-ReadmeText {
         '2. Options: --set "currentLanguage=english", --window, --fullscreen, --width 1280 --height 960.',
         $runtimeEn,
         '4. Settings, saves, custom maps and logs go to %USERPROFILE%\Saved Games\Netstorm\ (nothing is written to the install folder).',
-        '5. Requires Windows 10/11 x64. Tutorials, campaigns, skirmish and the editor run, but not every mission has been played to the end.',
+        '5. Requires Windows 10/11 x64 and a DirectX 12 capable GPU (falls back to OpenGL when unavailable). Tutorials, campaigns, skirmish and the editor run, but not every mission has been played to the end.',
         '6. Local TCP/IP multiplayer (server R.exe) works through joining, battle start and construction; victory, reconnection and play across two PCs are not verified yet.')
     return (($lines -join "`r`n") + "`r`n")
 }
@@ -705,6 +709,7 @@ try {
     $infoLines.Add(('Created      : {0:yyyy-MM-dd HH:mm:ss}' -f $startedAt))
     $infoLines.Add('Source commit: ' + (Get-GitSummary))
     $infoLines.Add('Target       : Release / ' + $RuntimeId + $(if ($SelfContained) { ' / self-contained' } else { ' / framework-dependent (.NET 10 runtime required)' }))
+    $infoLines.Add('Graphics     : DirectX 12 primary on Windows 10/11 (D3D12/DXGI/D3DCompiler via Vortice; OpenGL fallback available)')
     $infoLines.Add('.NET SDK     : ' + $sdkText)
     $infoLines.Add(('Executable   : {0}  {1:N0} bytes  built {2:yyyy-MM-dd HH:mm:ss}' -f $ExeName, $exeInfo.Length, $exeInfo.LastWriteTime))
     $infoLines.Add('Executable SHA256: ' + (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash)
