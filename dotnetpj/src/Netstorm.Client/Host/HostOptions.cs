@@ -63,6 +63,12 @@ public sealed class HostOptions
     /// 근거: cpppj CampaignTestPlay.cpp의 --test-ally-ai다. 데모에는 원래 로컬 AI가 있어 적용하지 않는다.</remarks>
     public bool TestAllyAi { get; private set; }
 
+    /// <summary>시험 전용 로컬 플레이어 시작 Storm Power 값이다. --test-start-sp N 으로만 정하며 일반 실행에서는 null이다.</summary>
+    /// <remarks>2026-12-22 2.365 DN-COST-1에서 추가했다. 생산 비용 부족·일치·초과 경계를 실제 제품 미션에서 재현하려고
+    /// 미션 시작 잔액만 바꾼다. 근거: cpppj CampaignTestPlay.cpp의 --test-start-sp와 RawCampaignMissionStartBindings.cpp의 로컬 자금 덮어쓰기다.
+    /// 일반 실행·메뉴에는 노출하지 않는다.</remarks>
+    public int? TestStartSp { get; private set; }
+
     /// <summary>음향 장치를 만들지 않는지. --mute-audio 이면 참이다.</summary>
     /// <remarks>2026-11-12 0.384에서 cpppj `--mute-audio`와의 L4a 비교를 맞추려고 추가했다.
     /// 음소거이면 음향 장치 준비 판정(옵션 메뉴의 소리 행 사용 여부)이 거짓이다. 실제 무음향화는 R6에서 잇는다.</remarks>
@@ -170,6 +176,9 @@ public sealed class HostOptions
                 case "--test-ally-ai":
                     options.TestAllyAi = true;
                     break;
+                case "--test-start-sp":
+                    options.TestStartSp = TakeTestStartSp(args, ref i);
+                    break;
                 case "--mute-audio":
                     options.MuteAudio = true;
                     break;
@@ -205,6 +214,16 @@ public sealed class HostOptions
         string value = TakeValue(args, ref index, "--fixed-unix-seconds");
         if (!int.TryParse(value, out int number) || number < 0)
             throw new ArgumentException($"호스트 인자 --fixed-unix-seconds 는 0 이상이어야 합니다: {value}", nameof(args));
+        return number;
+    }
+
+    /// <summary>시험 전용 시작 Storm Power(0~10000000)를 읽는다.</summary>
+    /// <remarks>2026-12-22 2.365 DN-COST-1에서 실제 생산 비용 경계를 재현하려고 추가했다. 범위 밖 값과 숫자가 아닌 값은 인자 오류로 거부한다.</remarks>
+    private static int TakeTestStartSp(string[] args, ref int index)
+    {
+        string value = TakeValue(args, ref index, "--test-start-sp");
+        if (!int.TryParse(value, out int number) || number < 0 || number > 10000000)
+            throw new ArgumentException($"호스트 인자 --test-start-sp 는 0~10000000이어야 합니다: {value}", nameof(args));
         return number;
     }
 

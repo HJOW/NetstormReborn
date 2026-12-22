@@ -83,6 +83,21 @@ public sealed class ClientHostTests
         Assert.Equal(946684900, options.FixedUnixSeconds);
     }
 
+    /// <summary>시험 전용 시작 Storm Power 인자는 0~10000000만 받고 기본은 null이다.</summary>
+    /// <remarks>2026-12-22 2.365 DN-COST-1에서 생산 비용 경계 시험의 시작 잔액 지정용으로 추가했다.</remarks>
+    [Fact]
+    public void ParsesTestStartSpWithinRange()
+    {
+        Assert.Null(HostOptions.Parse([]).TestStartSp);
+        Assert.Equal(0, HostOptions.Parse(["--test-start-sp", "0"]).TestStartSp);
+        Assert.Equal(199, HostOptions.Parse(["--test-start-sp", "199"]).TestStartSp);
+        Assert.Equal(10000000, HostOptions.Parse(["--test-start-sp", "10000000"]).TestStartSp);
+        Assert.Throws<ArgumentException>(() => HostOptions.Parse(["--test-start-sp"]));
+        Assert.Throws<ArgumentException>(() => HostOptions.Parse(["--test-start-sp", "-1"]));
+        Assert.Throws<ArgumentException>(() => HostOptions.Parse(["--test-start-sp", "10000001"]));
+        Assert.Throws<ArgumentException>(() => HostOptions.Parse(["--test-start-sp", "abc"]));
+    }
+
     /// <summary>기본 시각 공급원은 OS 시계를 읽고 전진 호출은 아무것도 하지 않는다.</summary>
     [Fact]
     public void TimeSourceDefaultsToOperatingSystemClock()

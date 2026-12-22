@@ -51,6 +51,42 @@ public sealed class HostAssetTablesTests
         }
     }
 
+    /// <summary>두 변경 유닛 외 모든 TYPE 비용이 원본 아카이브 값과 같음을 확인한다.</summary>
+    /// <remarks>2026-12-22 2.365 DN-COST-1에서 다른 유닛 가격 보존을 실제 아카이브 정의와 대조해 고정했다.</remarks>
+    [Fact]
+    public void OtherUnitCostsMatchArchiveResources()
+    {
+        HostStartupScene startup = Startup();
+        var assets = new HostAssetTables(startup, new RawSurfaceStorage());
+        IReadOnlyList<string> order = RiftTypeLoadOrder.Get(OriginalEdition.Patch1078);
+        var sources = new RiftTypeSource[order.Count];
+        // 아카이브 원문만 읽어 느슨한 파일 덮어쓰기 없는 기준 타입 표를 만든다.
+        for (int index = 0; index < order.Count; index++)
+        {
+            byte[] archive = startup.Files.TryReadArchiveOnly("d/" + order[index] + ".type") ?? throw new InvalidOperationException("아카이브 TYPE가 없다: " + order[index]);
+            sources[index] = new RiftTypeSource(order[index], RiftTypeDefinition.Parse(OriginalText.Decode(archive)));
+        }
+        var original = new RiftTypeTable(OriginalEdition.Patch1078, sources);
+        int changed = 0;
+        // 로딩 순서의 모든 TYPE에 대해 아카이브 기준 비용과 실제 적재 비용을 비교한다.
+        for (int index = 0; index < order.Count; index++)
+        {
+            string name = order[index];
+            int runtime = RiftTypeTable.FirstAssetTypeNumber + index;
+            float expected = original.Types[runtime].Cost;
+            if (name is "sunArcher" or "sunBlocker")
+            {
+                changed++;
+                Assert.NotEqual(expected, assets.TypeTable.Types[runtime].Cost);
+            }
+            else
+            {
+                Assert.Equal(expected, assets.TypeTable.Types[runtime].Cost);
+            }
+        }
+        Assert.Equal(2, changed);
+    }
+
     /// <summary>실제 자산 설치가 안내 대본에 쓰는 크로스보우 가격을 global 등록부에 공개한다.</summary>
     [Fact]
     public void TutorialCrossbowPriceUsesActualLoadedCost()

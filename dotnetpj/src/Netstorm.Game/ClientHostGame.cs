@@ -847,6 +847,10 @@ public sealed partial class ClientHostGame : Game
                 }, 6799u);
             // CRT 상태 상자는 호스트가 시작 때 reseed한 공유 상자를 세션이 그대로 쓴다. 미션마다 초기화하지 않는다(0.464).
             // SP도 호스트 시작 때 1회 초기화한 공유 저장소를 그대로 쓴다. 미션 시작 때 reseed+재초기화하지 않는다(0.464, 0.463 근본 원인 수정).
+            // 시험 전용 시작 Storm Power(--test-start-sp)는 스크립트 시작 자금을 읽은 뒤 로컬 플레이어(1번) 값만 덮어쓴다.
+            // 2026-12-22 2.365 DN-COST-1에서 실제 생산 비용 경계를 제품 미션에서 재현하려고 추가했다. 일반 실행에는 이 값이 없다.
+            if (_options.TestStartSp is int testStartSp)
+                players.Players[1].StormPower = testStartSp;
             session.StartPlayerSp(players);
             // 시험 전용 아군 AI(--test-ally-ai)는 AI 생성 때 읽는다. 2.311에서 추가했다.
             session.TestAllyAi = _options.TestAllyAi;
