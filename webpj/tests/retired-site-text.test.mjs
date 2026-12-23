@@ -1,0 +1,54 @@
+// 도움말·팁의 NetstormHQ 안내를 읽을 때 바꾸는 규칙(retired-site-text.js)과 GameFiles.read 결선을 검사한다.
+// 실제 웹 공개 자료 다섯 언어와 원본 아카이브 영어 도움말·팁에서 NetstormHQ가 0건이 되고, 팁 번호·마지막 팁 명령이 남는지 본다. (2026-12-23 E2989, WB-HQ-1)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { applyRetiredSiteText, SUPPORT_URL, supportSentence } from '../www/assets/retired-site-text.js';
+import { GameFiles } from '../www/assets/game-files.js';
+import { TaffArchive } from '../www/assets/taff.js';
+
+const DATA = new URL('../www/data/d/', import.meta.url);
+const ARCHIVE = new URL('../../originals/netstorm.tarc', import.meta.url);
+const LANGUAGES = ['korean', 'japanese', 'german', 'french', 'spanish'];
+// Latin-1로 펼친 글(규칙과 같은 1:1 대응)이다.
+const text = (bytes) => Buffer.from(bytes).toString('latin1');
+// 팁 줄 번호 목록이다(바꾼 뒤에도 같아야 한다).
+const tips = (bytes) => [...text(bytes).matchAll(/^tip([0-9]+)="/gm)].map((match) => Number(match[1]));
+
+test('번역 다섯 언어 도움말·팁에서 NetstormHQ가 0건이 되고 새 주소가 들어가며 팁 번호는 그대로다', () => {
+    // 언어마다 도움말과 팁 두 파일을 본다.
+    for (const language of LANGUAGES) for (const kind of ['help', 'tell']) {
+        const raw = new Uint8Array(fs.readFileSync(new URL(`${kind}.${language}`, DATA))), changed = applyRetiredSiteText(`d/${kind}.${language}`, raw);
+        assert.ok(/netstormhq/i.test(text(raw)), `${kind}.${language} 원본에 NetstormHQ`);
+        assert.doesNotMatch(text(changed), /netstormhq/i, `${kind}.${language} 바꾼 뒤 NetstormHQ`);
+        assert.ok(text(changed).includes('github.com'), `${kind}.${language} 새 주소`);
+        if (kind === 'tell') { assert.deepEqual(tips(changed), tips(raw), `${kind}.${language} 팁 번호`); assert.match(text(changed), /^tip[0-9]+="[^"\r\n]*<\$Config,tipNumber=0>"/m, '마지막 팁 명령 유지'); }
+        assert.equal(fs.readFileSync(new URL(`${kind}.${language}`, DATA)).equals(Buffer.from(raw)), true, '원본 바이트 불변');
+    }
+});
+
+test('원본 아카이브 영어 도움말·팁도 같은 규칙으로 바뀌고 [TechSupport] 절은 새 문장이 된다', () => {
+    const archive = new TaffArchive(new Uint8Array(fs.readFileSync(ARCHIVE)));
+    // 영어 두 파일을 아카이브에서 읽는다.
+    for (const name of ['help.english', 'tell.english']) {
+        const raw = archive.read('\\d\\' + name), changed = applyRetiredSiteText('d/' + name, raw);
+        assert.ok(raw && /netstormhq/i.test(text(raw)));
+        assert.doesNotMatch(text(changed), /netstormhq/i);
+    }
+    const tell = text(applyRetiredSiteText('d/tell.english', archive.read('\\d\\tell.english')));
+    if (tell.includes('[TechSupport]')) assert.ok(tell.includes(supportSentence('english')), '[TechSupport] 새 문장');
+});
+
+test('대상이 아닌 파일·바뀐 것이 없는 파일은 같은 배열을 돌려주고, 제품 모드 GameFiles.read만 바꾼 사본을 한 번 만든다', () => {
+    const plain = new TextEncoder().encode('tip0="hello"\n');
+    assert.equal(applyRetiredSiteText('d/config.english', plain), plain);
+    assert.equal(applyRetiredSiteText('d/tell.english', plain), plain);
+    const old = new TextEncoder().encode('tip0="<a href=`"http://www.netstormhq.com`">NetstormHQ</a> visit"\r\ntip1="No more tips! More at <a href=`"http://www.netstormhq.com`">NetstormHQ</a>.<$Config,tipNumber=0>"\r\n');
+    assert.equal(new GameFiles({ loose: new Map([['d/tell.english', old]]) }).read('d/tell.english'), old, '기본(원본 대조)은 바꾸지 않음');
+    const files = new GameFiles({ loose: new Map([['d/tell.english', old], ['d/other.txt', plain]]), retiredSiteText: true });
+    const first = files.read('\\D\\tell.english'), second = files.read('d/TELL.english');
+    assert.equal(first, second, '같은 원본이면 같은 사본');
+    assert.equal(text(first), `tip0="${supportSentence('english')}"\r\ntip1="No more tips!<$Config,tipNumber=0>"\r\n`);
+    assert.equal(files.read('d/other.txt'), plain);
+    assert.equal(SUPPORT_URL, 'https://github.com/HJOW/NetstormReborn');
+});

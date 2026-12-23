@@ -6,6 +6,7 @@
 // 이 모듈은 DOM 을 쓰지 않아 Node 에서도 불러와 검사할 수 있다.
 // (2026-10-28 WB02-D: 메뉴 대화상자 본문·설정 파일을 경로로 찾기 위해 추가)
 import { TaffArchive, archiveNameMatches, normalizeArchiveName } from './taff.js';
+import { applyRetiredSiteText } from './retired-site-text.js'; // 도움말·팁의 NetstormHQ 안내를 읽을 때 바꾼다(AGENTS, 2026-12-23 E2989 WB-HQ-1).
 
 // 경로를 비교용 열쇠로 바꾼다. '\' 를 '/' 로 바꾸고 소문자로 만들며 앞의 "./" 와 "/" 를 뗀다. (2026-10-28 WB02-D)
 export function normalizeFilePath(path) {
@@ -20,7 +21,10 @@ export function normalizeFilePath(path) {
 //       files.read('\\D\\tell.english'); files.find('\\D\\offical*.english'). (2026-10-28 WB02-D)
 export class GameFiles {
     // 느슨한 파일 Map 과 아카이브 배열을 받는다. 느슨한 파일의 이름은 원래 대소문자를 보존해 목록에 쓴다.
-    constructor({ loose = new Map(), archives = [] } = {}) {
+    // retiredSiteText가 참이면 read가 도움말·팁의 NetstormHQ 안내를 바꾼 사본을 돌려준다(11.01 제품 동작, 2026-12-23 E2989). 원본 대조용 기본값은 거짓이다.
+    constructor({ loose = new Map(), archives = [], retiredSiteText = false } = {}) {
+        // 읽을 때 옛 사이트 안내를 바꿀지 여부다.
+        this._retiredSiteText = retiredSiteText === true;
         // 비교용 열쇠 → { name, bytes } 표이다. 같은 열쇠가 또 나오면 먼저 나온 것을 둔다.
         this._loose = new Map();
         // 느슨한 파일의 원래 이름 순서 목록이다(find 결과 순서).
@@ -63,7 +67,21 @@ export class GameFiles {
 
     // 파일 바이트를 읽는다. 느슨한 파일 → 아카이브(등록 순서) 순이며 없으면 null 이다. 반환 배열은 호출자가 바꿔도 되는 복사본이 아니다(느슨한 파일은 원본 배열).
     read(path) {
-        const loose = this._loose.get(normalizeFilePath(path));
+        const key = normalizeFilePath(path), raw = this._readRaw(path, key);
+        if (!raw || !this._retiredSiteText) return raw;
+        // 제품 모드의 도움말·안내 파일은 옛 사이트(NetstormHQ) 안내를 바꾼 사본을 돌려준다. 같은 원본 배열이면 한 번만 바꾼다.
+        // 대상이 아니거나 바뀐 것이 없으면 원본 배열 그대로다. (2026-12-23 E2989, WB-HQ-1)
+        this._retired ??= new Map();
+        const cached = this._retired.get(key);
+        if (cached && cached.raw === raw) return cached.bytes;
+        const bytes = applyRetiredSiteText(key, raw);
+        if (bytes !== raw) this._retired.set(key, { raw, bytes });
+        return bytes;
+    }
+
+    // 원본 조회 규칙만 수행한다. 느슨한 파일 → 아카이브(등록 순서) 순이며 없으면 null 이다. (2026-12-23 E2989에서 read에서 분리)
+    _readRaw(path, key = normalizeFilePath(path)) {
+        const loose = this._loose.get(key);
         if (loose) return loose.bytes;
         const archiveName = GameFiles.toArchiveName(path);
         // 등록 순서대로 아카이브를 조회한다.

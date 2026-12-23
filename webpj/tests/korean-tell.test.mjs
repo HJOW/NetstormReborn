@@ -226,7 +226,9 @@ test('offical*.korean·config.korean: 영어 파일과 같은 이름·키·구�
         const englishStructure = structureOf(englishBody);
         const koreanStructure = structureOf(koreanBody);
         assert.deepEqual(koreanStructure.directives, englishStructure.directives, `${name} 지시문`);
-        assert.deepEqual(koreanStructure.inline, englishStructure.inline, `${name} 본문 토큰`);
+        // 번역 줄바꿈(<br>)은 화면 폭에 맞춘 번역 표현이라 구조 비교에서 뺀다(유럽 언어 검사와 같은 규칙, CP1554 offical6 줄바꿈 뒤 2026-12-24 E2989에서 맞춤).
+        const withoutBreaks = (tokens) => tokens.filter((token) => !/^<br\s*\/?\s*>$/iu.test(token));
+        assert.deepEqual(withoutBreaks(koreanStructure.inline), withoutBreaks(englishStructure.inline), `${name} 본문 토큰`);
         assert.equal(/\[Overview\]/i.test(translated), /\[Overview\]/i.test(english), `${name} Overview 섹션`);
     }
     // 용어표: 영어와 같은 키 목록(주석·빈 줄 제외)이고 OkButton 이 한국어 확인 단추다.

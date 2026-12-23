@@ -2903,6 +2903,8 @@ export class Netstorm {
                     options: { ...this._settings.snapshot(), ...this._progress.snapshot() },
                     onChange: (key, value) => this._onConfigWrite(key, value),
                     skirmish: this.options.skirmish,
+                    // 원본 화면 비교 모드는 원본 도움말·팁 그대로, 그 밖은 NetstormHQ 안내를 지운 11.01 내용이다(2026-12-23 E2989, WB-HQ-1).
+                    retiredSiteText: !this.options.originalComparison,
                 });
                 this._assetLoader = loader;
                 this._buttonSoundBytes = files.get(MENU_ASSET_PATHS.buttonSound) ?? null;

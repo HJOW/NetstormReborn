@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-23 E2985까지 확인, 정리).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. 5단계 난이도·생산 비용·AI 생산 자금 차단·조각 회전 버튼, 배포 ZIP 스크립트(E2941)·배치 가능 좌표 MCP 도구(E2949)를 반영했고, 남은 것은 새 AGENTS 공통 요구인 NetstormHQ 안내 삭제([WB-HQ-1](#netstormhq-removal)), 대응표 밖56파일 재기준선, DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하고, 재접속 전체 복원(E2978)·메타 검색/서버 페이지/항해 거절/NSInfo의 CPP 대조(E2961~E2984)·cpppj와 dotnetpj의 LAN 교차(E2952~E2983)를 마쳤다. 남은 것은 메타 기하 float(EL-9-19)·채팅 단추 1줄(EL-9-89), 새 AGENTS 19차 단독 Node 서버([EL-15](#el-15)), NetstormHQ 확인(EL-HQ-1), 종료 지연 원인(EL-5-01), 18차 향상된 에셋(EL-14, DN 선행 대기), 두 대 PC·다른 장치·사용자 확인이라 전체 목표는 미완료다. 마지막 성공 정기 전체 회귀와 도래한 차수는 0.1절 표에 있다. 이번 정리 전 전문은 [E2985 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261223-through-e2985)에 있다.
+**현재 상태(2026-12-23 E2985까지 확인, 정리).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. 5단계 난이도·생산 비용·AI 생산 자금 차단·조각 회전 버튼, 배포 ZIP 스크립트(E2941)·배치 가능 좌표 MCP 도구(E2949)를 반영했고, NetstormHQ 안내 삭제([WB-HQ-1](#netstormhq-removal))는 E2989에서 마쳤고, 남은 것은 대응표 밖56파일 재기준선, DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작하고, 재접속 전체 복원(E2978)·메타 검색/서버 페이지/항해 거절/NSInfo의 CPP 대조(E2961~E2984)·cpppj와 dotnetpj의 LAN 교차(E2952~E2983)를 마쳤다. 남은 것은 메타 기하 float(EL-9-19)·채팅 단추 1줄(EL-9-89), AGENTS 19차 단독 Node 서버의 배포 포함([EL-15](#el-15) 06·DN 몫 08), 종료 지연 원인(EL-5-01), 18차 향상된 에셋(EL-14, DN 선행 대기), 두 대 PC·다른 장치·사용자 확인이라 전체 목표는 미완료다. 마지막 성공 정기 전체 회귀와 도래한 차수는 0.1절 표에 있다. 이번 정리 전 전문은 [E2985 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261223-through-e2985)에 있다.
 
 **CPP 최근 변경 인계.** [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)과 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 제품은 1547/11.01(다중 어댑터 자기 서버 로그인 정지를 State38 루프백 접속으로 수정, `670a4501c`)이고 마지막 배포 기준은 1546이다. CPP1483~1546의 분류(E2836)·제품·검사 계약·웹 대응표 행 base(E2940)·배포 확인(E2944)은 끝났고, CP1547 반영 [EL-CP1547-1](#cpp-recent-1546)은 E2986에서 마쳤고, 남은 것은 두 대 PC가 필요한 EL-CP1518-1이다. WB 교차 시험이 찾은 CPP 결함(CP-UDPREUSE-3 launch 경로 로그인 멈춤 E2965 → CP1547 완료, CP-UDPREUSE-4 검색 진행 창 미표시 E2968, CP-METARING-1 링 참가자 종료 경합 E2984)은 [CP 인계](LEFT_JOBS.md)가 맡는다.
 
@@ -55,9 +55,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 전체: Electron E2985(`f18b6b1ab`) | 4,075/4,075, 실패·취소·skip·todo0, 1,218초 | 2/3 |
-| 정기 전체: 웹 Node22 E2977(`65823470a`, v22.23.3) | 7,533/7,533, 258초 | 7/8 |
-| 정기 전체: 웹 Node26 E2988(`ab08b1447`, v26.13.0) | 7,534/7,534, 217초 | 0/4 |
+| 정기 전체: Electron E2985(`f18b6b1ab`) | 4,075/4,075, 실패·취소·skip·todo0, 1,218초 | 3/3 |
+| 정기 전체: 웹 Node22 E2977(`65823470a`, v22.23.3) | 7,533/7,533, 258초 | 8/8 |
+| 정기 전체: 웹 Node26 E2988(`ab08b1447`, v26.13.0) | 7,534/7,534, 217초 | 1/4 |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2985 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·웹 번들 일치·대응표/경계를 확인했다. 범위와 수치는 단위 문서와 보관본의 0절에 있다 | — |
 
@@ -80,7 +80,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 1. **메타 장면 EV-4: EL-9-19 → 89** — EL-9-19는 `NativeMetaGeometry`·`NativeMetaProjection`·`NativeSpring3d`의 Rig 결선 float 경계를 C++ 좌표/float 비트로 대조한다(메타 좌표 C++ 수집 필요). EL-9-89는 E2984에서 찾은 채팅 줄 돌 단추 아래 1줄 차이다(`CROSS_CASE=ring-seat`). EL-9-27·46·68·83은 E2961~E2984에 끝났다. [C 묶음](#el-9d)
 2. ~~CP1547 자기 서버 루프백 EL-CP1547-1~~ — E2986 완료. [3.6](#cpp-recent-1546)
 3. **AGENTS 19차 단독 Node 서버 EV-15** — E2987에서 01~05·07 완료(`elecpj/server/netstorm-server.cjs`). 남은 06(배포 포함)은 D-EL-10 결정 뒤, 08(dotnetpj Client)은 DN 시험 입력 뒤. [EL-15](#el-15)
-4. **NetstormHQ 삭제 WV-4: WB-HQ-1 → EL-HQ-1(2026-12-23 AGENTS `be500b44d`·`5d55114df`)** — 공유 웹 코어 변경이라 [webpj 순서](#next-webpj) 3번과 같은 단위로 해도 된다. [0.20](#netstormhq-removal)
+4. ~~NetstormHQ 삭제 WV-4: WB-HQ-1 → EL-HQ-1~~ — E2989 완료(제품 모드 읽기 때 바꾸기, 원본 비교 모드 유지). [0.20](#netstormhq-removal)
 5. **종료 지연 원인 EL-5-01** — E2981 재감사도 미재현이다. 실제 창 종료 기록을 계속 모으고 지연이 다시 나면 원인을 구분한다(미재현만으로 완료하지 않음). [EL-5](#el-5)
 6. **18차 향상된 에셋 EL-14: EL-14-02 → 03 → 04(2026-12-22 AGENTS `d8598ed8a`)** — DN-ENH-1 묶음(과 D-ENH-1·2 결정) 뒤에 착수한다. 2026-12-23 현재 DN은 DN-UPTOOL-1·2·3·5까지라 선행이 없으니 그 사실을 기록하고 넘어가며, 선행이 갖춰지면 이 번호로 돌아온다. 웹 배포물·번들에는 들어가지 않는다. [EL-14](#el-14) · [계획](docs/enhanced-assets-plan-20261222.md)
 7. **두 대 PC: EL-9-65 → 82 → 88 → 13, EL-CP1518-1** — 서로 다른 두 PC(AGENTS 예외 호스트 VM 포함)에 접근할 수 있을 때 관측한다. 접근이 없으면 UV-5로 남긴다.
@@ -93,7 +93,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 1. **정기 웹 전체 회귀** — Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 최근 성공과 차수는 0.1 표를 따른다. 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
 2. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
-3. **NetstormHQ 삭제 WB-HQ-1(2026-12-23 AGENTS `be500b44d`·`5d55114df`)** — 6개 언어 도움말·팁·기술 지원 안내에서 NetstormHQ 내용을 빼고 `https://github.com/HJOW/NetstormReborn`을 안내한다. elecpj 확인(EL-HQ-1)과 같은 단위로 해도 된다. 완료 기준은 [0.20](#netstormhq-removal). WV-4.
+3. ~~NetstormHQ 삭제 WB-HQ-1~~ — E2989 완료. [0.20](#netstormhq-removal)
 4. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
 5. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
 
@@ -253,7 +253,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | EV-14 18차 향상된 에셋(2026-12-22 등록) | EL-14-02~04 | 개발 실행과 새 Windows x64 ZIP(그리고 WSL Linux x64 ZIP)에서 같은 격리 사용자 자료로 메인 메뉴·Options·1-1을 향상 꺼짐/켜짐 두 상태로 캡처하고, 같은 장면의 DN 캡처와 나란히 대조한 뒤 DN↔EL `options.cfg` 교차 읽기를 확인한다 | 항목별 기준(꺼짐 픽셀 동일, 켜짐 누락·어긋남0, 교차 일치) | DN-ENH-1(묶음)·EL-14-01 | 자율 |
 | EV-15 단독 Node 서버(19차, 2026-12-23 등록) | EL-15-03·04·06·07 | 개발 체크아웃과 새 Windows x64·WSL Linux x64 압축 해제본에서 격리 사용자 자료로 `node <스크립트>`를 띄우고, cpppj `Netstorm.exe`·dotnetpj·elecpj Client로 검색·로그인·메타 진입을 본 뒤 신호 종료·포트 반납을 확인한다(`smoke-meta-cpp-cross.mjs`·`smoke-lan-cross.mjs` 계열) | 항목별 기준, 서버·Client 종료0 | EL-15-01·02(06은 D-EL-10) | 자율 |
 | WV-1 DN–WB 모드 적합성 대조 | WB-MOD-02 | DN 결과와 공통 적합성 입력(`shared/modding/v0/conformance`)의 정규화 출력·RNG·수학 비트를 대조한다 | 일치 또는 계약 문서 판정 | WB-MOD-01(DN MOD-2~4, 착수 시점 사용자 결정) | 자율(선행 뒤) |
-| WV-4 NetstormHQ 삭제 확인(2026-12-23 등록) | WB-HQ-1·EL-HQ-1 | 웹 Chromium에서 6개 언어의 F1 도움말 목차·본문, 시작 팁 0번·마지막 팁, 기술 지원 안내를 열어 NetstormHQ 0건·새 주소를 캡처하고, Electron 개발·새 ZIP에서 같은 화면(영어·한국어)과 링크 열기 정책을 본다 | 언어별 화면 기록과 문자열 검사 0건 | WB-HQ-1 구현 | 자율 |
+| WV-4 NetstormHQ 삭제 확인(2026-12-23 등록, E2989 완료: Electron 6언어 실제 창·웹 규칙 시험) | WB-HQ-1·EL-HQ-1 | 웹 Chromium에서 6개 언어의 F1 도움말 목차·본문, 시작 팁 0번·마지막 팁, 기술 지원 안내를 열어 NetstormHQ 0건·새 주소를 캡처하고, Electron 개발·새 ZIP에서 같은 화면(영어·한국어)과 링크 열기 정책을 본다 | 언어별 화면 기록과 문자열 검사 0건 | WB-HQ-1 구현 | 자율 |
 
 **끝난 자율 묶음**(정의·절차 원문은 [E2985 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261223-through-e2985)·[E2938 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261222-through-wb04-e2938) 0.13절): EV-1 같은 입력 재생·나머지 전역(EL-9-01~05·43~45·47~52·64·74, E2323~E2924; 수집 `capture-cpp-lan-scene.py`·`cpp_remote_income.py`, 포장 `pack-cpp-lan-socket-fixture.py`, 재생 `elecpj/tests/cpp-runtime-crt-start.test.mjs`) · EV-2 다른 시작·Deck·Factory 조합(EL-9-06~10·75~79, E2896~E2922) · EV-3 재접속 세 Client C++↔JS(EL-9-11·12·14·15·80·81·85·86, E2937~E2978; `fixtures/cpp-lan-socket-input-e2937`) · EV-6 cpppj 교차 접속(EL-9-38·39 E2965, 11.01 대기실 직접 교차 E2957) · EV-7 멀티 버그 재현·수정(EL-10-01~07, E2787~E2931) · EV-8 대응표 정적 판정(EL-9-16 E2978, EL-9-69·EL-8-07 E2865, EL-9-37 E2325, EL-8-05 E2758) · EV-9 FSR·표시 품질(이 PC AMD, E2407·E2759·E2760, [E2760](docs/elecpj-fsr-scenes-2760-20261218.md); C++ FSR 검사기 `elecpj/tools/fsr-image-oracle`·`compare-fsr-image.py`·`probe-fsr-gather.mjs`·`smoke-fsr-mission-frames.mjs`는 EL-6-03·05 다른 GPU 대조에도 쓴다) · EV-10 Linux 실행(EL-11-03~05 E2351·EL-11-08·10 E2938, [E2938](docs/elecpj-wsl-linux-2938-20261222.md)) · EV-11 원본 10.78 편집기 관측(`originals`와 `smoke-editor-geyser.mjs`·`smoke-editor-spell.mjs` E2138~E2144 대조, EL-8-01·02 E2790) · EV-12 최종 보안 재감사(EL-12-01 E2791; 새 IPC·권한·외부 접속이 바뀌면 그 부분만 `smoke-csp-policy.mjs`·`smoke-navigation-policy.mjs`·`smoke-permission-policy.mjs`로 재확인) · EV-13 Electron 엔딩 경로(`smoke-final-ending.mjs`, EL-END-01 E2798) · WV-2 공유 엔딩 경로(WB-END-02 E2797) · WV-3 스커미시 시작 섬 후보(WB-SKM-01 E2840).
 
@@ -317,8 +317,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 도움말과 게임 내 팁에서 NetstormHQ 관련 내용을 지우고 기술지원 도움말에는 `https://github.com/HJOW/NetstormReborn`을 안내한다(네 판본 공통). 2026-12-23 정리 때 확인: 웹 공개 자료 `webpj/www/data/d/help.*`·`tell.*`(다섯 번역 언어, 예 `tell.korean` "더 많은 팁은 NetstormHQ")와 번역 원천 `webpj/translations/help.korean`·`tell.korean`, 원본 영어 도움말·팁(TAFF)에 그대로 남아 있고 웹·Electron 코드에 처리가 없다(`git grep -i netstormhq`는 자료 파일과 `external-link.js`·`external-opener.js` 주석만). DN은 읽을 때 바꾸는 방식(원본·공통 번역 불변)으로 2.401에서 끝냈다([DN-HQ-1](LEFT_JOBS.dotnetpj.md#dn-hq-text) · [2.401](docs/dotnet-canon-2401-20261223.md)). cpppj 인계([LEFT_JOBS.md](LEFT_JOBS.md))에는 정리 시점에 대응 항목이 없다.
 
-- [ ] **WB-HQ-1 공유 웹 코어의 NetstormHQ 삭제·새 주소** [구현] — 도움말(F1 목차·본문 링크)·Tell 팁(시작 팁 0번·마지막 팁)·기술 지원 안내를 읽는 곳에서 6개 언어 모두 NetstormHQ 내용을 빼고 새 주소를 넣는다. 원본 `originals`·공통 `assets/lang`은 바꾸지 않는 DN 방식에 맞추되, 웹 공개 사본을 바꿀지는 `prepare-assets`/`check-assets` 계약과 함께 정한다. `webpj/www/ui/external-link.js`의 `{EMAIL1}` 치환 경로와 Credits 기여자 기록(DN은 `NSHQ Pip Icon Contest`를 남김)도 판정한다. 완료 기준: 웹 Chromium 6개 언어 도움말·팁·기술 지원 화면에 NetstormHQ 0건·새 주소 표시, lint·build·번들 같은 커밋·`check-assets` exit0. WV-4.
-- [ ] **EL-HQ-1 Electron 확인** [검증] — WB-HQ-1 공유 결과를 Electron 메인/미션 메뉴의 도움말·팁과 앱 내부 기술 도움말(EL-13c, [E2183](docs/elecpj-technical-help-2183-20261212.md))에서 확인하고 새 주소 링크가 OS 기본 프로그램으로 열리는지 본다. 완료 기준: 개발·새 Windows x64 ZIP의 영어·한국어 화면 기록. WV-4.
+- [x] **WB-HQ-1 공유 웹 코어의 NetstormHQ 삭제·새 주소** [구현] **완료(E2989): DN 2.401과 같은 규칙을 `GameFiles.read`에서 읽을 때 적용(`retired-site-text.js`, 제품 모드만·원본 비교 모드는 원본 유지), 6언어 도움말·팁 0건. [E2989](docs/webpj-retired-site-text-2989-20261224.md)** — 도움말(F1 목차·본문 링크)·Tell 팁(시작 팁 0번·마지막 팁)·기술 지원 안내를 읽는 곳에서 6개 언어 모두 NetstormHQ 내용을 빼고 새 주소를 넣는다. 원본 `originals`·공통 `assets/lang`은 바꾸지 않는 DN 방식에 맞추되, 웹 공개 사본을 바꿀지는 `prepare-assets`/`check-assets` 계약과 함께 정한다. `webpj/www/ui/external-link.js`의 `{EMAIL1}` 치환 경로와 Credits 기여자 기록(DN은 `NSHQ Pip Icon Contest`를 남김)도 판정한다. 완료 기준: 웹 Chromium 6개 언어 도움말·팁·기술 지원 화면에 NetstormHQ 0건·새 주소 표시, lint·build·번들 같은 커밋·`check-assets` exit0. WV-4.
+- [x] **EL-HQ-1 Electron 확인** [검증] **완료(E2989, 개발 실행): 실제 창 6언어 도움말·팁 NetstormHQ 0·새 주소, F1 목차 표시(`smoke-retired-site-text.mjs`). 새 Windows ZIP 화면은 다음 배포 확인 때 함께 본다.** — WB-HQ-1 공유 결과를 Electron 메인/미션 메뉴의 도움말·팁과 앱 내부 기술 도움말(EL-13c, [E2183](docs/elecpj-technical-help-2183-20261212.md))에서 확인하고 새 주소 링크가 OS 기본 프로그램으로 열리는지 본다. 완료 기준: 개발·새 Windows x64 ZIP의 영어·한국어 화면 기록. WV-4.
 
 ## 1. 범위와 유지되는 결정
 

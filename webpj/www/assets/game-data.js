@@ -83,13 +83,14 @@ export class GameData {
 
     // 데이터 폴더 파일 Map(경로 → 바이트)으로 GameData 를 만든다. netstorm.tarc 는 아카이브로 등록하고 모든 파일은 느슨한 파일로도 등록한다.
     // files 에 아카이브나 setup.cfg 가 없으면 어떤 파일이 빠졌는지 알리는 오류를 던진다. product 는 생성자와 같다. (2026-11-05 WB03-AC: product 전달)
-    static build({ files, language = FALLBACK_LANGUAGE, options = {}, onChange = null, product = true, skirmish = false }) {
+    // retiredSiteText(기본: product)가 참이면 도움말·팁의 NetstormHQ 안내를 읽을 때 바꾼다(원본 화면 대조는 거짓, 2026-12-23 E2989).
+    static build({ files, language = FALLBACK_LANGUAGE, options = {}, onChange = null, product = true, skirmish = false, retiredSiteText = product }) {
         const archiveBytes = files.get(ARCHIVE_PATH);
         if (!archiveBytes) throw new Error(`필수 자산이 없습니다: ${ARCHIVE_PATH}`);
         if (!files.get(SETUP_PATH)) throw new Error(`필수 자산이 없습니다: ${SETUP_PATH}`);
         const loose = new Map(files);
         loose.delete(ARCHIVE_PATH);
-        const gameFiles = new GameFiles({ loose });
+        const gameFiles = new GameFiles({ loose, retiredSiteText }); // 제품(11.01)은 도움말·팁의 NetstormHQ 안내를 읽을 때 바꾼다(2026-12-23 E2989, WB-HQ-1).
         gameFiles.addArchive(archiveBytes);
         return new GameData({ files: gameFiles, language, options, onChange, product, skirmish });
     }

@@ -66,6 +66,21 @@ function allowJapaneseFontConstant(file, line) {
     return file === 'assets/japanese-asset-config.js' && line.trim() === expected ? line.replace(JAPANESE_CSS_URL, '') : line;
 }
 
+// AGENTS의 NetstormHQ 삭제·기술 지원 주소 요구(2026-12-23 E2989)로 넣은 고정 지원 주소 두 줄과, 옛 NetstormHQ 링크를 찾는 정규식 세 줄만 감사에서 뺀다.
+// 이 줄들은 화면 글·데이터 패턴이며 네트워크 호출이 아니다. 같은 파일의 다른 줄·다른 URL은 계속 검사한다.
+const RETIRED_SITE_LINES = Object.freeze([
+    "export const SUPPORT_URL = 'https://github.com/HJOW/NetstormReborn';",
+    "const WRAPPED_URL = 'https://github.com/<br>HJOW/NetstormReborn';",
+]);
+// 정확한 선언 줄이면 URL·옛 주소 패턴을 지운 줄을, 아니면 원래 줄을 돌려준다.
+function allowRetiredSiteText(file, line) {
+    if (file !== 'assets/retired-site-text.js') return line;
+    const trimmed = line.trim();
+    if (RETIRED_SITE_LINES.includes(trimmed)) return line.replace(/'https:\/\/github\.com\/(?:<br>)?HJOW\/NetstormReborn'/u, "''");
+    if (/^const (?:PATCH_SITE_ITEM|SITE_ITEM|SITE_LINK) = \/.*netstormhq.*\/gim?;$/u.test(trimmed)) return line.replace(/"http:/gu, '"');
+    return line;
+}
+
 // 네트워크 Worker를 일반 허용하지 않는다. 불투명 frame에서 자체 Blob 하나를 만든 정확한 선언만 예외다.
 function allowModWorkerCreation(file, line) {
     const declaration = "const url = URL.createObjectURL(new Blob([event.data.source], { type: 'text/javascript' })), worker = new Worker(url);";
@@ -106,7 +121,7 @@ test('외부 접속 소스 감사: 같은출처자산과명시일본어CDN만허
     // 파일마다 코드 줄을 검사한다.
     for (const file of files) {
         codeLines(file).forEach((line, index) => {
-            for (const pattern of FORBIDDEN) if (pattern.test(allowModWorkerCreation(file, allowJapaneseFontConstant(file, line)))) violations.push(`${file}:${index + 1}: ${line.trim()}`);
+            for (const pattern of FORBIDDEN) if (pattern.test(allowRetiredSiteText(file, allowModWorkerCreation(file, allowJapaneseFontConstant(file, line))))) violations.push(`${file}:${index + 1}: ${line.trim()}`);
             if (/\bfetch\b/i.test(line)) fetchUsers.add(file);
             if (/\bwindow\s*\.\s*open\s*\(/.test(line)) windowOpen.push(file);
             if (/createElement\(\s*['"`]a['"`]\s*\)/.test(line)) anchorUsers.push(file);

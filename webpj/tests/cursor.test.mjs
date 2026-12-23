@@ -28,7 +28,7 @@ const SCREEN = Object.freeze({ width: 1024, height: 768 });
 
 // 새 게임 데이터를 만든다. extra 는 추가·대체할 느슨한 파일(경로 → 바이트)이다. (2026-10-31 WB03-L)
 function newData({ extra = [] } = {}) {
-    return GameData.build({ files: new Map([...files, ...extra]), language: 'english', options: { soundVolume: 3, musicVolume: 2 } });
+    return GameData.build({ files: new Map([...files, ...extra]), language: 'english', options: { soundVolume: 3, musicVolume: 2 }, retiredSiteText: false }); // 원본 도움말 바이트 기준으로 창 동작을 대조한다(NetstormHQ 바꾸기는 retired-site-text.test.mjs, 2026-12-23 E2989).
 }
 
 // 시험용 Tell 섹션 하나를 가진 게임 데이터를 만든다. lines 는 본문 줄 배열이다. (2026-10-31 WB03-L)

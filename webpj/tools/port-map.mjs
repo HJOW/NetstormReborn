@@ -169,6 +169,7 @@ export const WEB_ONLY = Object.freeze({
     'www/assets/japanese-asset-config.js': '공용 일본어 번역의 웹 배포 목록/묶음/경로 설정(E1410)',
     'www/assets/korean-font-config.js': '한국어 웹 글꼴 등록 이름과 배포 경로를 공유하는 웹 전용 설정',
     'www/assets/menu-assets.js': '메인 메뉴 자산 경로 묶음(웹 자산 준비). 원본 setup.cfg 값과 실행 파일 전역을 근거로 적은 웹 구성',
+    'www/assets/retired-site-text.js': 'AGENTS 공통 요구(NetstormHQ 삭제·기술 지원 주소)의 읽기 때 바꾸기. 원본에 없는 11.01 제품 동작이며 dotnetpj 2.401 RetiredSiteText와 같은 규칙(WB-HQ-1/E2989)',
     'www/assets/terrain-scene.js': '개발용 지형 미리보기의 정적 출력 목록(게임 규칙 없음, WB03-AA)',
     'www/ui/terrain-preview.js': '개발용 지형 미리보기 화면(?map=, WB03-AA)',
 });
