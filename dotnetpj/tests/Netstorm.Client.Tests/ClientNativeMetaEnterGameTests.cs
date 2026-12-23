@@ -323,12 +323,10 @@ public sealed class ClientNativeMetaEnterGameTests
                     int configQueries = 0, wallQueries = 0;
                     startup.Configuration.SetInt("loginTimeout", 47);
                     game.PrepareNativeBattleLoginState(battle); var clientEffects = game.CreateNativeGeneralBattleLoginClientEffects(battle);
-                    // 로그인 안내의 셋째 값은 표시 여부다. 1은 참가자 안내를 띄우고 0은 같은 키를 지연 제거한다(2.381).
-                    clientEffects.PlayerNotice!(2, 1, 1);
-                    MessageBoardRecord notice = game.NativeWarnings.Serials.ToArray().Select(value => game.NativeWarnings.Lookup(value)).Single(record => record is { Kind: 2, Player: 1 })!.Value;
-                    Assert.Equal(0, notice.Parameter);
-                    clientEffects.PlayerNotice!(2, 1, 0);
-                    Assert.Null(game.NativeWarnings.Lookup(notice.Serial));
+                    // 로그인 안내는 cpppj·웹/elecpj처럼 기록만 하고 화면 안내를 만들지 않는다(2.411, DN-MP-03-01). 접속함(3,·,1)·응답 없음·끊김 모두 같다.
+                    int noticesBefore = game.NativeWarnings.Serials.ToArray().Count(value => game.NativeWarnings.Lookup(value) is not null);
+                    clientEffects.PlayerNotice!(3, 1, 1); clientEffects.PlayerNotice!(2, 1, 1); clientEffects.PlayerNotice!(5, 1, 1); clientEffects.PlayerNotice!(2, 1, 0);
+                    Assert.Equal(noticesBefore, game.NativeWarnings.Serials.ToArray().Count(value => game.NativeWarnings.Lookup(value) is not null));
                     var services = new HostGeneralBattleLoginServices
                     {
                         Participation = party, RequestPhase = resources.Music.ResultStateBox, Outpost = () => Field<ClientChallengeGlobals>("_challengeGlobals").Current,

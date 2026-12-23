@@ -229,8 +229,10 @@ public sealed partial class ClientHostGame
             SaveReconnect = () => WriteNativeSavedState(session),
             PlayerUiBusy = () => _surfaceGlobals.Storage.OwnerMode.Battle && !_gameplay.World.MissionPost
                 && _localState.ScriptBreak.Value == 0 && session.BattleFinished(),
-            // 셋째 값은 매개변수가 아니라 표시 여부(0 지우기, 1 표시)다. 2.380에서 발견한 배선 결함을 2.381에서 고쳤다.
-            PlayerNotice = (kind, owner, enabled) => SetNativeParticipantStatus(kind, owner, enabled != 0),
+            // 로그인 수신의 참가자 안내(접속함 3·응답 없음 2·끊김 5)는 cpppj `CampaignClientServices.cpp`(337행)·웹/elecpj처럼 기록과 다시 그리기만 한다.
+            // 접속한 참가자마다 (3, 참가자, 1)이 와서 DN만 전투 시작 직후 10초짜리 "… is present"를 띄우던 차이(DN-MP-03-01)를 없앤다.
+            // 2.381의 표시/지우기 배선(원본 004d3090 근거)은 연결 활동의 지우기(RemoveNativeConnectionStatus)에만 남는다. (2026-12-24 2.411)
+            PlayerNotice = (kind, owner, value) => { ErrorLog.Note($"Player UI {kind} {owner} {value}"); _menuDirty = true; },
             AddChat = (subscriber, name, channel) => _ = _chatGlobals.Channels.AddToChannel(subscriber, name, channel),
             RemoveChat = (subscriber, channel) => _chatGlobals.Channels.RemoveFromChannel(subscriber, channel),
             ObserverAssertion = (expression, file, line) => _surfaceGlobals.Storage.AssertDisplay(expression, file, line),
