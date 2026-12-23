@@ -35,6 +35,16 @@ test('BattleInfo 실제 선택 메뉴는 현재 옵션과 좌표를 사용한다
  }finally{production.ui?.close();production.hud?.close();app._campaignProduction=null;}
 });
 
+// CPP1550: 현재 값이 '50%'처럼 끝에 단독 %인 비활성 항목도 실제 공유 메뉴(무인자 서식)로 열린다. 전에는 TypeError로 호스트가 끝났다. (2026-12-24 E2995, WB/EL-CP1550-1)
+test('BattleInfo Kill Reward 메뉴는 현재 50% 비활성 항목을 원본처럼 % 없이 연다(CPP1550)',t=>{
+ const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();
+ const production={session:null,panel:new ProductionMaintenancePanel(),maintenance:null,ui:null,worldBound:false};app._campaignProduction=production;
+ try{app._createCampaignProductionHud(production);const root=app._clientGump,parts=production.ui.borrowNsInfoParts(),menu=parts.menu,opened=[],attach=menu.attach.bind(menu),options=new Uint8Array(87);
+  options[15]=2;menu.attach=(point,parent)=>{opened.push(menu.current());return attach(point,parent);};const menus=createClientBattleOptionMenus(app,parts);menus.option(options,15);
+  const node=root.node(opened[0]);assert.equal(node.itemCount,6);assert.deepEqual(node.items.slice(0,6).map(item=>Boolean(item.flags&0x200)),[false,false,true,false,false,false]);
+ }finally{production.ui?.close();production.hud?.close();app._campaignProduction=null;}
+});
+
 // 실제 BattleInfo 제목 사건은 같은 공유 메뉴에 정렬 항목을 연다.
 test('BattleInfo 정렬 입력은 실제 공유 메뉴 작성기를 사용한다',t=>{
  const {app}=netstormEditorClientScene(t);app._ensureClientChatInitialized();app._clientNsInfo=new ClientLanNsInfoGlobals();app._clientChallenge=new ClientChallengeGlobals();app._clientChallenge.prepare(()=>{});
