@@ -284,7 +284,7 @@ o::LocalMissionParentResult MetaConnectionRuntime::Run(std::uint32_t selected) {
     }
     case 38: {
         const auto address=udp_->LocalAddress();if (!address[0] && !address[1]) { Progress("Root Server login failure.");request_(20); }
-        else { auto endpoint=CampaignPeerAddressText(address);endpoint.resize(endpoint.rfind(':'));static_cast<void>(Connect(endpoint,0,1));state.immediate[0]=26;state.immediate[0x34/4]=1; }break;
+        else { static_cast<void>(Connect("127.0.0.1",0,1));state.immediate[0]=26;state.immediate[0x34/4]=1; }break; // 자기 서버는 루프백으로 접속한다. 다중 어댑터의 hostname 첫 주소와 R의 LAN 주소가 달라도 원문의 루프백 로그인 예외를 사용한다(CP1547).
     }
     default:throw std::logic_error("메타 연결/검색 밖의 상태 미연결");
     }return o::LocalMissionParentResult::Commit;

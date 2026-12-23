@@ -35,7 +35,8 @@ def run(args):
     (game / "d" / "user.cfg").write_text(
         f"rootMode=1\nuseIPAsLanProtocol=1\nrootServerBasePort={args.port}\n"
         f"rootServerBroadcastPort={args.port + 1}\nrootServerThrowExceptionOnAssert=1\n"
-        "rootServerTraceLevel=29\nrootServerTraceToStdErr=1\nrootServerFlushAfterTrace=1\n",
+        "rootServerTraceLevel=29\nrootServerTraceToStdErr=1\nrootServerFlushAfterTrace=1\n"
+        "rootServerZacketRecordFile=discovery.zak\n",
         encoding="utf8")  # 읽기 전용 설치 자산 대신 새 사본의 정상 설정 우선순위를 쓴다.
     settings = ("welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;edgeScroll=0;"
                 "SCREENW=1024;SCREENH=768;currentLanguage=english;registeredSubId=6357001;"
@@ -43,7 +44,7 @@ def run(args):
                 "rootServerExe=R.exe;lastMultiplayerFort=DiscoveryBot;tracelevel=29")
     steps = ["20\tclick\tMultiplayer", "40\ttext\tDiscoveryBot", "55\tclick\tscreen:480,420",
              "90\treport\tfort", "100\ttest-local-server-search\tlocal"]  # 일반 Fort까지 실제 메뉴·이름 입력을 사용한다.
-    for frame in (110, 200, 400, 650):  # 실제 프레임이 소비한 검색·연결 상태를 중간마다 보존한다.
+    for frame in sorted({110, 200, 400, 650, args.frames - 50}):  # 실제 프레임이 소비한 검색·연결 상태를 중간마다 보존한다.
         steps += [f"{frame}\treport\tsearch-{frame}", f"{frame}\tsnapshot\t{output / (str(frame) + '.bmp')}"]
     script = output / "steps.tsv"  # 제품 CLI에 전달할 유한 입력 일정이다.
     script.write_text("\n".join(steps) + "\n", encoding="utf8")
@@ -73,10 +74,10 @@ def run(args):
         handles.append((output / "client.stdout.log").open("wb"))
         handles.append((output / "client.stderr.log").open("wb"))
         command = [str(args.exe.resolve()), "--run", str(game), "--window", "--no-audio", "--set", settings,
-                   "--frames", "720", "--ui-script", str(script), "--ui-report", str(output / "report.tsv")]
+                   "--frames", str(args.frames), "--ui-script", str(script), "--ui-report", str(output / "report.tsv")]
         client = subprocess.Popen(command, cwd=game, env=dict(os.environ, NETSTORM_USER_DATA=str(output / "client-user")),
                                   stdout=handles[-2], stderr=handles[-1], creationflags=subprocess.CREATE_NO_WINDOW)
-        deadline = time.monotonic() + 90  # 정지한 게임을 무한 대기하지 않는 실제 OS 제한이다.
+        deadline = time.monotonic() + 180  # 정지한 게임을 무한 대기하지 않는 실제 OS 제한이다.
         while client.poll() is None and time.monotonic() < deadline:  # 연결 상태는 실제 두 PID에서만 수집한다.
             process = psutil.Process(client.pid)  # 현재 살아 있는 자기 Client다.
             try:
@@ -142,9 +143,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--mode", choices=("prestarted", "launch"), default="prestarted")
     parser.add_argument("--port", type=int, default=18720)
+    parser.add_argument("--frames", type=int, default=720)  # 서버 시작 후에도 실제 수신을 관측할 프레임 한도다.
     args = parser.parse_args()
-    if os.name != "nt" or not 1024 <= args.port <= 65534:
-        parser.error("Windows와 1024..65534의 로컬 포트가 필요합니다")
+    if os.name != "nt" or not 1024 <= args.port <= 65534 or not 720 <= args.frames <= 6000:
+        parser.error("Windows와 1024..65534의 로컬 포트 및 720..6000프레임이 필요합니다")
     return run(args)
 
 
