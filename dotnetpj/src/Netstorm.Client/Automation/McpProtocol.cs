@@ -65,7 +65,7 @@ public static class McpProtocol
             Tool("netstorm_record_start", "화면 프레임(인덱스 PNG 순번 파일)과 게임 소리(WAV)를 사용자 Captures 폴더에 녹화하기 시작한다.", new JsonObject { ["fps"] = Property("integer", "영상 캡처 속도(1..60, 기본 15)."), ["audio"] = Property("boolean", "true이면 게임 소리를 audio.wav로 함께 녹음한다(기본 true)."), ["name"] = Property("string", "폴더 이름(영문/숫자/-/_). 생략하면 recording-날짜시각.") }),
             Tool("netstorm_record_stop", "녹화를 끝내고 폴더/프레임 수/소리 통계를 돌려준다. manifest.json과 frames.ffconcat도 만든다.", new JsonObject { ["mux"] = Property("boolean", "true이고 ffmpeg가 있으면 영상과 소리를 recording.mp4로 합친다.") }),
             Tool("netstorm_quit", "게임 창을 닫고 서버를 끝낸다.", []),
-            Tool("netstorm_placement_candidates", "덱에서 고른 다리/유닛을 현재 커서 지도 위치 주변에 놓을 수 있는 화면 좌표 후보를 돌려준다(4차 둘째 이유).", new JsonObject { ["radius"] = Property("integer", "커서 주변 탐색 반경(화면 픽셀, 기본 96)."), ["limit"] = Property("integer", "돌려줄 최대 후보 수(기본 16).") }),
+            Tool("netstorm_placement_candidates", "덱에서 고른 다리/유닛을 현재 커서 지도 위치 주변에 놓을 수 있는 화면 좌표 후보를 돌려준다(4차 둘째 이유).", new JsonObject { ["radius"] = Property("integer", "현재 Drop 칸 둘레 탐색 반경(칸, 1..24, 기본 8)."), ["limit"] = Property("integer", "돌려줄 최대 후보 수(1..200, 기본 40). x·y는 netstorm_input click 좌표다.") }),
         ];
     }
 

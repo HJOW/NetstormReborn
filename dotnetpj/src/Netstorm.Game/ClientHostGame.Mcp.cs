@@ -44,8 +44,37 @@ public sealed partial class ClientHostGame
         public JsonObject PlacementCandidates(int radius, int limit) => game.NativeMcpPlacementCandidates(radius, limit);
     }
 
-    /// <summary>덱에서 고른 다리/유닛의 커서 주변 배치 가능 화면 좌표를 찾는다(DN-MCP-04). 2.424에서는 아직 없어 명시 실패한다.</summary>
+    /// <summary>덱에서 고른 다리/유닛의 커서 주변 배치 가능 화면 좌표를 거리순으로 찾는다(DN-MCP-04, webpj findPlacementCandidates와 같은 칸 순서·좌표식). 2026-12-24 DN 2.425에서 구현했다.</summary>
     /// <param name="radius">탐색 반경이다.</param>
     /// <param name="limit">최대 후보 수다.</param>
-    private JsonObject NativeMcpPlacementCandidates(int radius, int limit) => throw new NotSupportedException("배치 가능 좌표 조회는 DN-MCP-04에서 잇는다");
+    private JsonObject NativeMcpPlacementCandidates(int radius, int limit)
+    {
+        // webpj findPlacementCandidates와 같은 반경(칸)·수 범위다.
+        if (radius < 1 || radius > 24) throw new ArgumentOutOfRangeException(nameof(radius), "반경은 1~24 칸이다");
+        if (limit < 1 || limit > 200) throw new ArgumentOutOfRangeException(nameof(limit), "후보 수는 1~200이다");
+        if (_missionSession is not { } session || !session.CursorPositionReady) return new JsonObject { ["holding"] = false, ["reason"] = "noWorld", ["candidates"] = new JsonArray() };
+        var drop = session.Gameplay.Cursor; var placement = session.Gameplay.CursorGlobals.Placement;
+        if (drop.LockDepth != 0 || drop.Preview == 0) return new JsonObject { ["holding"] = false, ["reason"] = "notHolding", ["candidates"] = new JsonArray() };
+        uint type = drop.Type; var types = _surfaceGlobals.Storage.Types; string? typeName = type < (uint)types.Count ? types[(int)type].Name : null;
+        int centerX = (int)Math.Floor(drop.X + 0.5), centerY = (int)Math.Floor(drop.Y + 0.5), width = _driver.Screen.Width, height = _driver.Screen.Height;
+        var cells = new List<(int X, int Y, int Distance)>();
+        // 중심 둘레의 정사각 범위를 모은다(지도 1~255 칸만).
+        for (int dy = -radius; dy <= radius; dy++) for (int dx = -radius; dx <= radius; dx++)
+        {
+            int x = centerX + dx, y = centerY + dy; if (x >= 1 && x <= 255 && y >= 1 && y <= 255) cells.Add((x, y, dx * dx + dy * dy));
+        }
+        cells.Sort((a, b) => a.Distance != b.Distance ? a.Distance.CompareTo(b.Distance) : a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
+        var candidates = new JsonArray(); var seen = new HashSet<(int, int)>();
+        // 칸 중심에 미리보기 기준점이 오는 마우스 좌표를 계산하고 커서의 순수 판정으로 허용을 읽는다.
+        foreach ((int cellX, int cellY, int distance) in cells)
+        {
+            if (candidates.Count >= limit) break;
+            int mouseX = cellX * 16 - placement.CurrentOriginX() - placement.HotspotX + placement.ImageWidth / 2, mouseY = cellY * 11 - placement.CurrentOriginY() - placement.HotspotY + placement.ImageHeight / 2;
+            if (mouseX < 0 || mouseY < 0 || mouseX >= width || mouseY >= height) continue;
+            CursorProbeResult? probe = session.ProbeCursorPlacement(mouseX, mouseY);
+            if (probe is not { Legal: true } result || !seen.Add((result.CellX, result.CellY))) continue;
+            candidates.Add(new JsonObject { ["cellX"] = result.CellX, ["cellY"] = result.CellY, ["x"] = mouseX, ["y"] = mouseY, ["distance"] = Math.Sqrt(distance) });
+        }
+        return new JsonObject { ["holding"] = true, ["type"] = type, ["typeName"] = typeName, ["center"] = new JsonObject { ["cellX"] = centerX, ["cellY"] = centerY }, ["radius"] = radius, ["candidates"] = candidates };
+    }
 }

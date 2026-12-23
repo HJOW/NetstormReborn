@@ -177,7 +177,7 @@ public sealed class McpServer : IDisposable
                     case "netstorm_status": Send(McpProtocol.TextResult(call.Id, Status(frame, view).ToJsonString())); break;
                     case "netstorm_report": Send(McpProtocol.TextResult(call.Id, view.Report(Bool(call.Arguments, "camera_only", false)))); break;
                     case "netstorm_watch_bridge": Send(McpProtocol.TextResult(call.Id, "DN은 다리 수명 관측(cpppj 진단)을 지원하지 않는다", true)); break;
-                    case "netstorm_placement_candidates": Send(McpProtocol.TextResult(call.Id, view.PlacementCandidates((int)Math.Clamp(Int(call.Arguments, "radius", 96), 8, 512), (int)Math.Clamp(Int(call.Arguments, "limit", 16), 1, 64)).ToJsonString())); break;
+                    case "netstorm_placement_candidates": Send(McpProtocol.TextResult(call.Id, view.PlacementCandidates((int)Int(call.Arguments, "radius", 8), (int)Int(call.Arguments, "limit", 40)).ToJsonString())); break;
                     case "netstorm_screenshot": _pending.Add(new McpPending { Call = call, Screenshot = true, CompleteFrame = frame }); break;
                     case "netstorm_wait_frames":
                     {

@@ -145,6 +145,54 @@ public sealed class RawCursorPlacement
         _state.SourceAllowed = SourceAllowed(); _drop.Legal = _drop.Legal != 0 && _state.SourceAllowed != 0 ? 1u : 0u; _state.PlacementAllowed = _state.PlacementAllowed != 0 && _state.SourceAllowed != 0 ? 1u : 0u;
         if (_drop.CursorGump != 0 && (oldGump == 0) != (_life.CurrentGump == 0)) Need(_hooks.ProcessEvent)(_drop.CursorGump, 1, _life.CurrentGump != 0 ? 1u : 0u, 0);
     }
+    /// <summary>화면점 하나의 배치 허용만 계산하는 순수 판정이다. Drop·배치·수명 상태의 값 필드를 저장했다가 되돌려 게임 상태를 바꾸지 않는다.</summary>
+    /// <param name="screenX">원문 커서 화면 가로 좌표(마우스+기준점 보정-16)다.</param>
+    /// <param name="screenY">원문 커서 화면 세로 좌표(마우스+기준점 보정-11)다.</param>
+    /// <param name="x">역투영한 월드 가로 좌표다.</param>
+    /// <param name="y">역투영한 월드 세로 좌표다.</param>
+    /// <returns>집은 것이 없으면 null, Gump 위면 false, 아니면 Query의 합법 여부다.</returns>
+    /// <remarks>사용법은 4차 MCP 배치 가능 좌표 조회(DN-MCP-04)가 후보 칸마다 부른다. webpj RawCampaignCursor.probePlacement와 같은 방식이다. 2026-12-24 DN 2.425에서 추가했다.</remarks>
+    public bool? Probe(int screenX, int screenY, float x, float y)
+    {
+        if (_drop.LockDepth != 0 || _drop.Preview == 0) return null;
+        // HUD 같은 Gump 위는 월드 배치가 아니다. Gump 수신 판정은 상태를 바꿀 수 있어 부르지 않는다.
+        if (Need(_hooks.GumpAt)(screenX, screenY) != 0) return false;
+        object[] saved = [Snapshot(_drop), Snapshot(_state), Snapshot(_life)]; string description = _state.DescriptionReference;
+        try
+        {
+            _life.CurrentGump = 0; _drop.ScreenX = screenX; _drop.ScreenY = screenY; _drop.X = x; _drop.Y = y; // 이전·현재 Gump가 모두 0이면 Query가 Gump 통지를 보내지 않는다.
+            Query(); return _drop.Legal != 0;
+        }
+        finally { Restore(_drop, saved[0]); Restore(_state, saved[1]); Restore(_life, saved[2]); _state.DescriptionReference = description; }
+    }
+    /// <summary>객체의 쓰기 가능한 값형·문자열 속성과 정수/부호없는 정수 배열 내용을 저장한다.</summary>
+    private static Dictionary<string, object?> Snapshot(object target)
+    {
+        var values = new Dictionary<string, object?>();
+        // 공개 인스턴스 속성만 읽는다(값 필드와 같은 배열 내용).
+        foreach (System.Reflection.PropertyInfo property in target.GetType().GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+        {
+            if (property.GetIndexParameters().Length != 0 || !property.CanRead) continue;
+            object? value = property.GetValue(target);
+            if (property.CanWrite && property.SetMethod!.IsPublic && (property.PropertyType.IsValueType || property.PropertyType == typeof(string))) values[property.Name] = value;
+            else if (value is int[] ints) values[property.Name] = ints.Clone();
+            else if (value is uint[] uints) values[property.Name] = uints.Clone();
+        }
+        return values;
+    }
+    /// <summary>저장한 값 필드와 배열 내용을 같은 객체에 되돌린다.</summary>
+    private static void Restore(object target, object saved)
+    {
+        // 저장한 항목마다 원래 값을 쓴다.
+        foreach ((string name, object? value) in (Dictionary<string, object?>)saved)
+        {
+            System.Reflection.PropertyInfo property = target.GetType().GetProperty(name)!;
+            if (value is int[] ints) ints.CopyTo((int[])property.GetValue(target)!, 0);
+            else if (value is uint[] uints) uints.CopyTo((uint[])property.GetValue(target)!, 0);
+            else property.SetValue(target, value);
+        }
+    }
+
     /// <summary>빈 커서도 투영/주영역을 갱신하고 경고·비용 영역을 현재 값으로 이어서 계산한다.</summary>
     public void Prepare()
     {

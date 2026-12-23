@@ -124,6 +124,27 @@ public sealed class CursorPlacementTests
         scene.Logic(hooks).Query(); Assert.Equal("A\0ignored", scene.State.Description); Assert.Equal(7u, scene.State.DescriptionAllowed); Assert.Equal(1u, scene.Drop.Legal);
         int[] first = scene.State.Bounds.ToArray(); hooks.Describe = (ref string text, float x, float y, uint type, uint owner) => { text = "A"; return 7; }; scene.Logic(hooks).Query(); Assert.Equal(first, scene.State.Bounds);
     }
+    /// <summary>MCP 배치 순수 판정(Probe)은 원문 입력마다 Query와 같은 합법 여부를 돌려주되 Drop·배치·수명 상태의 값 필드와 배열을 그대로 되돌린다.</summary>
+    /// <remarks>2026-12-24 DN 2.425(DN-MCP-04)에서 추가했다.</remarks>
+    [Fact]
+    public void ProbeMatchesQueryLegalityAndRestoresState()
+    {
+        int compared = 0;
+        // 원문 573입력 앞부분을 같은 장면에 차례로 넣는다.
+        foreach (string[] row in X86Fixture.Read("cursor-placement").Take(120))
+        {
+            var scene = new Scene(); uint[] input = Numbers(row[0]); scene.Prepare(input);
+            if (input[10] != 0) { Assert.False(scene.Logic().Probe(scene.Drop.ScreenX, scene.Drop.ScreenY, scene.Drop.X, scene.Drop.Y)); continue; } // Gump 위는 Query 없이 거부한다.
+            uint[] before = scene.Snapshot(0); string description = scene.State.Description; int[] bounds = scene.State.Bounds.ToArray();
+            bool? legal = scene.Logic().Probe(scene.Drop.ScreenX, scene.Drop.ScreenY, scene.Drop.X, scene.Drop.Y);
+            Assert.Equal(before, scene.Snapshot(0)); Assert.Equal(description, scene.State.Description); Assert.Equal(bounds, scene.State.Bounds);
+            var reference = new Scene(); reference.Prepare(input); reference.Life.CurrentGump = 0; reference.Logic().Query();
+            Assert.Equal(reference.Drop.Legal != 0, legal); compared++;
+        }
+        Assert.True(compared > 20);
+        var empty = new Scene(); empty.Prepare(Numbers(X86Fixture.Read("cursor-placement")[0][0])); empty.Drop.Preview = 0; Assert.Null(empty.Logic().Probe(0, 0, 1, 1));
+    }
+
     /// <summary>도달하지 않은 지도는 생략하고 선택된 누락은 이미 실행한 접두 뒤 실패한다.</summary>
     [Fact]
     public void DependenciesFailAtSelectedBoundaryAndKeepPrefix()
