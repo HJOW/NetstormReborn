@@ -325,7 +325,15 @@ async function dnWorkshopProduction(host,dn,state){
     let unit=null;const findUnit=async()=>{const list=await objects(dnOwner);unit=list.find(o=>!beforeUnits.some(b=>b.sid===o.sid)&&o.type!==123&&o.type!==workshop.type);return Boolean(unit);};
     dnSend(dn,'5\tclick\tscreen:'+ix+','+iy);await sleep(1500);const unitPlaced=await dnPlace(dn,p,'unit',()=>until(findUnit,6000,500).then(()=>true,()=>false));assert.ok(unitPlaced,'DN 유닛 배치 위치');
     report.dnUnit=unit;report.dnSpAfter=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner);await dnSnap(dn,'dn-unit-placed');await host.page.screenshot({path:path.join(host.directory,'dn-unit.png')});
+    // DN-CP1529-1-02: 생산·배치한 유닛과 완공 워크샾의 HP가 elecpj 서버와 DN에서 같은지 본다(교전 없음, 2026-12-24 DN 2.418).
+    await sleep(3000);const hpPairs={};for(const [name,sid] of [['workshop',workshopSid],['unit',unit.sid]]){const h=await hostSlotHp(host,sid),d=await dnSlotHp(dn,sid);hpPairs[name]={sid,host:h,dn:d};assert.ok(d&&h.hp===d.hp,`${name} HP 일치: `+JSON.stringify({h,d}));}
+    report.dnProductionHp=hpPairs;
 }
+// DN session-dump(검사 전용, 다음 프레임)로 같은 SID 슬롯의 HP(raw+26 DWORD)·건설 비트(+40 bit0)를 읽는다. 덤프가 없거나 슬롯이 없으면 null이다. (2026-12-24 DN 2.418, DN-CP1529-1-02)
+let dnDumpIndex=0;
+async function dnSlotHp(dn,sid){const file=path.join(dn.dir,`hp-${dnDumpIndex++}.tsv`);dnSend(dn,'1\tsession-dump\t'+file);await until(()=>fs.existsSync(file)||dn.exitCode!==null,20000,100);await new Promise(r=>setTimeout(r,200));if(!fs.existsSync(file))return null;const line=fs.readFileSync(file,'utf8').split(/\r?\n/u).find(l=>l.startsWith(`slot\t${sid}\t`));if(!line)return null;const bytes=Buffer.from(line.split('\t')[2],'hex');return{hp:bytes.readUInt32LE(26),building:Boolean(bytes[40]&1)};}
+// elecpj 쪽 같은 SID 슬롯의 HP·건설 비트를 읽는다. 읽기만 한다. (2026-12-24 DN 2.418)
+function hostSlotHp(host,sid){return host.page.evaluate(sid=>{const slot=window.netstorm._campaignWorld.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{hp:raw.getUint32(26,true),building:Boolean(slot[40]&1)};},sid);}
 // 두 BMP의 지정 영역에서 달라진 픽셀의 경계 상자를 돌려준다. 없으면 null이다. (2026-12-23 E2983)
 function bmpDiffBox(first,second,area){const read=file=>{const d=fs.readFileSync(file),off=d.readUInt32LE(10),w=d.readInt32LE(18),h=d.readInt32LE(22),bpp=d.readUInt16LE(28)/8,stride=Math.ceil(w*bpp/4)*4;return(x,y)=>{const row=h>0?h-1-y:y,i=off+row*stride+x*bpp;return d[i]|(d[i+1]<<8)|(d[i+2]<<16);};},a=read(first),b=read(second);let box=null;for(let y=area.top;y<area.bottom;y+=1)for(let x=area.left;x<area.right;x+=1)if(a(x,y)!==b(x,y)){box=box?{left:Math.min(box.left,x),top:Math.min(box.top,y),right:Math.max(box.right,x),bottom:Math.max(box.bottom,y)}:{left:x,top:y,right:x,bottom:y};}return box;}
 function bmpRed(file){const d=fs.readFileSync(file),off=d.readUInt32LE(10),w=d.readInt32LE(18),h=Math.abs(d.readInt32LE(22)),bpp=d.readUInt16LE(28)/8,stride=Math.ceil(w*bpp/4)*4;let n=0;for(let y=30;y<590;y+=2)for(let x=90;x<800;x+=2){const row=d.readInt32LE(22)>0?h-1-y:y,i=off+row*stride+x*bpp,b=d[i],g=d[i+1],r=d[i+2];if(r>200&&g<40&&b<40)n++;}return n;}
@@ -360,7 +368,10 @@ try{
    let placed=null;for(const [x,y] of [[520,390],[300,250],[520,240],[300,380],[560,320],[260,320],[410,440],[420,190]]){dnSend(dn,'5\tpointer\t0,'+x+','+y,'5\tpointer\t0,'+(x+2)+','+(y+2));await sleep(1500);const f=path.join(dn.dir,'cand.bmp');if(fs.existsSync(f))fs.rmSync(f);await dnSnap(dn,'cand');const red=bmpRed(f);report.stages.push({name:'dn-candidate',x,y,red});if(red<20){dnSend(dn,'5\tclick\tscreen:'+(x+2)+','+(y+2));placed={x,y};break;}}
    if(!placed)placed=await dnPlace(dn,{x:408,y:296},'temple'); // 고정 후보가 모두 막히면 사제 주변 고리로 찾는다(섬 배치가 실행마다 다름, 2026-12-23 E2983).
    assert.ok(placed,'DN 신전 배치 위치');let after=[];await until(async()=>{after=await temples();return after.length>before.length;},30000,500);
-   let done=null;await until(async()=>{const list=await temples();done=list.find(t=>!t.building);return Boolean(done);},120000,1000);
+   // DN-CP1529-1-02(2026-12-24 DN 2.418): 건설 중 같은 서버 SID 신전의 HP를 elecpj 서버(raw+26 DWORD)와 DN session-dump 슬롯에서 함께 표본으로 남긴다. 표본 시각은 한 프레임 안팎 어긋날 수 있다.
+   const newSid=after.find(t=>!before.some(b=>b.sid===t.sid))?.sid,hpSamples=[],dnHp=sid=>dnSlotHp(dn,sid),hostHp=sid=>hostSlotHp(host,sid);
+   let done=null;await until(async()=>{if(newSid){const h=await hostHp(newSid),d=await dnHp(newSid);if(d)hpSamples.push({host:h.hp,hostBuilding:h.building,dn:d.hp,dnBuilding:d.building});}const list=await temples();done=list.find(t=>!t.building);return Boolean(done);},120000,1000);
+   if(newSid){await new Promise(r=>setTimeout(r,1500));const h=await hostHp(newSid),d=await dnHp(newSid);report.dnBuildHp={sid:newSid,samples:hpSamples,final:{host:h,dn:d}};assert.ok(d&&h.hp===d.hp,'완공 뒤 elecpj 서버·DN HP 일치: '+JSON.stringify({h,d}));}
    report.dnBuild={before,after,done,hostSpOfDn:await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner)};await dnSnap(dn,'dn-after-build');
   }
   if(process.env.CROSS_DN_BUILD==='1'&&process.env.CROSS_DN_WORKSHOP==='1')await dnWorkshopProduction(host,dn,state); // EL-9-87·DN-MP-02-03: elecpj 서버 아래 DN 참가자의 워크샾 건설·생산·배치.

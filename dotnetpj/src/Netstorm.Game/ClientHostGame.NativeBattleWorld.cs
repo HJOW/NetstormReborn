@@ -174,6 +174,9 @@ public sealed partial class ClientHostGame
             // 팔레트가 정해진 뒤 월드 화면 영역·수집·그리기 장치를 묶는다. 2026-12-20 2.346에서 추가했다.
             // 없으면 전투 Session이 만들어져도 월드를 그리지 않아 이전 메타맵 화면이 남았다.
             BindNativeBattleWorldDrawing(session);
+            // 검사 전용 session-dump가 cpppj(SessionStateDump는 현재 World가 있으면 모드와 무관)처럼 LAN 전투 World도 덤프한다. 반납은 RetireAbortedNativeBattleWorld·정리 경로의 UnbindSession이 한다.
+            // 2026-12-24 DN 2.418: 그전에는 미션 경로만 묶어 LAN 전투의 덤프가 world 0이었다(DN-CP1529-1-02 HP 교차 대조용).
+            _sessionDump?.BindSession(session);
             // 송금(0x6c) 수신의 안내·가산·재방송을 묶는다.
             session.BindBattleMoneyNotice((message, player, value) => NativeWarnings.BattleStatus(unchecked((int)message), unchecked((int)player), value));
         }
