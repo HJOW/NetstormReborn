@@ -451,6 +451,16 @@ public sealed class ClientMenuLocalSearchGameTests
             var resolutions = OpenParent(1);
             Assert.Equal(7u, resolutions.ItemCount);
             Assert.All(resolutions.Items.Take(7), item => Assert.Equal(0x02000095U, item.Command));
+            // 자동 입력 행 조회: "#row:N"은 펼친 사슬 끝(해상도 자식)의 N행 중심이고, 같은 행 라벨로도 같은 점을 찾는다(2026-12-23 2.404, elecpj 교차 E2983).
+            ScreenRect resolutionBounds = menu.Tree.Collection.Bounds(menu.Tree.Create.Entries[resolutions.Id]);
+            ScreenPoint expectedRow = new(resolutionBounds.Left + 8, resolutionBounds.Top + (int)(resolutions.Offsets[1] + resolutions.Heights[1] / 2));
+            Assert.Equal(expectedRow, menu.ControlPoint("#row:1"));
+            // 라벨 조회는 그 메뉴에서 같은 평문 라벨을 가진 첫 행을 고른다.
+            string PlainLabel(int row) => Encoding.Latin1.GetString(resolutions.Items[row].Label).Split('\0')[0].Replace("~", string.Empty).TrimEnd(' ', '>', '\n');
+            int firstSame = Enumerable.Range(0, 7).First(row => PlainLabel(row) == PlainLabel(1));
+            ScreenPoint expectedLabel = new(resolutionBounds.Left + 8, resolutionBounds.Top + (int)(resolutions.Offsets[firstSame] + resolutions.Heights[firstSame] / 2));
+            Assert.Equal(expectedLabel, menu.ControlPoint(PlainLabel(1)));
+            Assert.Null(menu.ControlPoint("#row:99"));
             SelectChild(resolutions, 1);
             Assert.Equal("SETSIZE", Encoding.Latin1.GetString(startup.TellState.Current).Split('\0')[0]);
             // 언어 자식은 실제 언어 명령(0x020000a5)이며 여섯 언어의 6행이다(2026-12-19 2.316에서 3행에서 늘렸다).

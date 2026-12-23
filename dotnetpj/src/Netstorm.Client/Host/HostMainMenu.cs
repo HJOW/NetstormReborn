@@ -233,7 +233,67 @@ public sealed class HostMainMenu : IUiControlLocator
             ScreenRect bounds = _tree.Collection.Bounds(_buttons[index]);
             return new(unchecked(bounds.Left + bounds.Right) / 2, unchecked(bounds.Top + bounds.Bottom) / 2);
         }
-        return null;
+        // 자동 입력(--ui-follow) 전용: 화면에 보이는 객체 메뉴(MenuGump)의 행도 라벨 또는 "#row:N"(펼친 사슬 끝 메뉴의 N번째 행)으로 찾는다.
+        // 원본 입력 경로가 아니라 시험 입력의 좌표 추정을 없애려는 조회이며 게임 상태를 바꾸지 않는다. (2026-12-23 2.404, elecpj 교차 E2983)
+        return MenuRowPoint(label);
+    }
+
+    /// <summary>보이는 객체 메뉴의 행 중심(왼쪽 +8, 행 높이 가운데)을 찾는다. 라벨은 일반 항목(40바이트 라벨)만 스타일 코드(~x)와 끝 공백을 뺀 뒤 대소문자 구분으로 비교하고(스타일 항목은 라벨 바이트가 비어 행 번호로 찾는다), "#row:N"이면 열린 하위 메뉴가 없는 보이는 메뉴(펼친 사슬의 끝)의 N번째 행이다.</summary>
+    /// <param name="label">찾을 행 라벨 또는 "#row:N".</param>
+    /// <returns>행 중심 화면점, 없으면 null.</returns>
+    /// <remarks>2026-12-23 2.404에서 elecpj ↔ DN 교차 시험(DN 참가자 워크샾 생산)을 위해 추가했다. 원문 MenuGump 항목 라벨은 40바이트다.</remarks>
+    private ScreenPoint? MenuRowPoint(string label)
+    {
+        int wantedRow = -1;
+        if (label.StartsWith("#row:", StringComparison.Ordinal) && !int.TryParse(label[5..], out wantedRow)) return null;
+        uint bestToken = 0; int bestRow = -1;
+        // 등록된 모든 Gump 중 보이는 메뉴만 본다. 같은 라벨이 여럿이면 토큰이 큰(나중에 연) 메뉴를 고른다.
+        foreach (uint token in _tree.Create.Entries)
+        {
+            if (token == 0 || _tree.Node(token) is not MenuGumpNode menu || (((GumpCreateNode)menu).Flags & 1U) == 0) continue;
+            if (wantedRow >= 0)
+            {
+                if (wantedRow < menu.ItemCount && !HasVisibleChildMenu(menu) && token > bestToken) { bestToken = token; bestRow = wantedRow; }
+                continue;
+            }
+            // 메뉴의 실제 항목 수만큼 라벨을 비교하고, 한 메뉴 안에서는 첫 일치 행을 쓴다.
+            for (int row = 0; row < menu.ItemCount && row < menu.Items.Count; row++)
+                if (string.Equals(PlainMenuLabel(menu.Items[row].Label), label, StringComparison.Ordinal) && token > bestToken) { bestToken = token; bestRow = row; break; }
+        }
+        if (bestToken == 0 || _tree.Node(bestToken) is not MenuGumpNode found) return null;
+        ScreenRect bounds = _tree.Collection.Bounds(bestToken);
+        return new(unchecked(bounds.Left + 8), unchecked(bounds.Top + (int)(found.Offsets[bestRow] + found.Heights[bestRow] / 2)));
+    }
+
+    /// <summary>메뉴의 어느 항목이 가리키는 자식 등록 ID가 지금 보이는 다른 메뉴의 ID인지 확인한다. 참이면 펼친 사슬의 끝이 아니다.</summary>
+    /// <param name="menu">검사할 메뉴.</param>
+    /// <returns>보이는 하위 메뉴가 열려 있으면 참.</returns>
+    /// <remarks>2026-12-23 2.404에서 <see cref="MenuRowPoint"/>의 "#row:N" 대상 선택용으로 추가했다.</remarks>
+    private bool HasVisibleChildMenu(MenuGumpNode menu)
+    {
+        // 이 메뉴 항목들의 자식 ID를 보이는 메뉴들의 ID와 맞춘다.
+        for (int row = 0; row < menu.ItemCount && row < menu.Items.Count; row++)
+        {
+            uint child = menu.Items[row].ChildId;
+            if (child == 0) continue;
+            // 등록된 Gump 중 같은 ID의 보이는 메뉴가 있는지 본다.
+            foreach (uint token in _tree.Create.Entries)
+                if (token != 0 && _tree.Node(token) is MenuGumpNode other && !ReferenceEquals(other, menu) && ((GumpCreateNode)other).Id == child && (((GumpCreateNode)other).Flags & 1U) != 0) return true;
+        }
+        return false;
+    }
+
+    /// <summary>메뉴 항목 라벨 바이트를 첫 NUL 앞에서 자르고 스타일 코드(~ 뒤 한 글자)와 끝 공백·'>'를 뺀 문자열로 만든다.</summary>
+    /// <param name="raw">원본 40바이트 라벨.</param>
+    /// <returns>비교용 평문 라벨.</returns>
+    /// <remarks>2026-12-23 2.404에서 <see cref="MenuRowPoint"/>용으로 추가했다.</remarks>
+    private static string PlainMenuLabel(byte[] raw)
+    {
+        int end = Array.IndexOf(raw, (byte)0); if (end < 0) end = raw.Length;
+        var text = new StringBuilder();
+        // 스타일 코드는 '~'와 다음 한 글자이며 보이는 글자가 아니다.
+        for (int i = 0; i < end; i++) { if (raw[i] == (byte)'~') { i++; continue; } text.Append((char)raw[i]); }
+        return text.ToString().TrimEnd(' ', '>', '\n');
     }
 
     /// <summary>돌 버튼의 원본 64바이트 라벨이 찾는 이름과 같은지 확인한다. 첫 NUL 앞에서 자른다.</summary>

@@ -89,6 +89,9 @@ public sealed partial class ClientHostGame
                 Command = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)first), unchecked((int)second)),
                 Log = (kind, text) => WriteNativeDiagnosticLog(unchecked((int)kind), text), CancelCursor = session.CancelCursor,
                 PriestTaken = NativePriestTakenNoticeHooks(audio),
+                // 연구 요청(채널9)은 미션 경로와 같은 요청 송신을 쓴다. 캠페인 수송이 없는 LAN 전투에서는 현재 연결 Registry로 보낸다(운반·회수·기도와 같은 경로).
+                // 없으면 LAN 전투에서 워크샾 생산 행을 누를 때 '연구 실제 채널9 운반 미연결'로 종료했다. (2026-12-23 2.404, elecpj 교차 E2983에서 발견)
+                Send = (target, packet) => _ = session.SendMissionRequest(unchecked((int)target), packet.ToArray()),
             });
             // 크랩 수신은 같은 실제 내용물 Form과 전역 우선순위1 음향을 빌린다.
             session.BuildCarrierStealReceiveWorldDevices(() => { _ = audio.PlayAmbient("crabSteal.wav", 0, 0, 0, 1, 0); });
