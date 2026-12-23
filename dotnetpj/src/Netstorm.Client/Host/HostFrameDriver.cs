@@ -114,6 +114,15 @@ public sealed class HostFrameDriver
         _runner?.BindScriptCommand(command);
     }
 
+    /// <summary>test-carrier 단계의 검사 전용 시험 운반체 준비 장치를 연결한다. 실행기가 없으면 아무것도 하지 않는다.</summary>
+    /// <param name="testCarrier">소유자 번호 문자열을 받는 장치다.</param>
+    /// <remarks>2026-12-24 DN 2.428에서 추가했다.</remarks>
+    public void BindTestCarrier(Action<string> testCarrier)
+    {
+        ArgumentNullException.ThrowIfNull(testCarrier);
+        _runner?.BindTestCarrier(testCarrier);
+    }
+
     /// <summary>자동 입력이 지정한 현재 포인터를 호스트 폴링에 제공한다. 자동 입력이 없으면 null이다.</summary>
     public InputEvent? ScriptPointer => _runner?.ScriptPointer;
 

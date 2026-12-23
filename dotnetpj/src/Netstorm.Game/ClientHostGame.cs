@@ -647,6 +647,17 @@ public sealed partial class ClientHostGame : Game
         _driver.BindMcpView(new NativeMcpView(this));
         // 자동 검증의 script-command는 cpppj ui-script처럼 원문 미션 제어 명령을 같은 입력 큐에 예약한다. 2.284에서 추가했다.
         _driver.BindScriptCommand(QueueNativeScriptStep);
+        // 검사 전용 test-carrier: LAN 전투 서버(방장) 세션에서 소유자 사제 곁에 결정 실은 벌프를 만든다. 서버가 아니면 거부한다. 2026-12-24 DN 2.428(DN-CP1522-1-03)
+        _driver.BindTestCarrier(argument =>
+        {
+            HostSession session = _missionSession ?? throw new InvalidOperationException("test-carrier: 현재 전투 세션 없음");
+            if (!_gameplay.Authority.Server) throw new InvalidOperationException("test-carrier: 서버에서만 준비한다");
+            var types = _surfaceGlobals.Storage.Types;
+            uint bulf = (uint)Enumerable.Range(0, types.Count).First(index => types[index].Name == "bulf");
+            (int sid, int content) = session.CreateTestCarrier(uint.Parse(argument, System.Globalization.CultureInfo.InvariantCulture), bulf,
+                type => type < (uint)types.Count && types[(int)type].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+            Console.Error.WriteLine($"test-carrier\t{argument}\t{sid}\t{content}");
+        });
         // --mission은 cpppj의 StartMission처럼 메뉴의 MissionBegin(데모는 StartDemo)과 같은 제품 경로로 시작한다.
         // 안내(Guide)·브리핑·수송·로그인·AI 실행 허용이 메뉴 진입과 같아지며, 세션 덤프는 미션 월드 적재가 연결한다.
         // 2026-12-20 2.335에서 직접 세션 조립(StartMission)을 대신했다.

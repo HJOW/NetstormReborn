@@ -1,5 +1,5 @@
 // 서로 다른 구현의 11.01 LAN 교차 시험: elecpj 한 창과 dotnetpj 한 프로세스(또는 cpppj 한 창)를 같은 PC에서 붙인다(EL-9-87, E2952~E2959·E2957).
-// 사용: CROSS_ROLE=elec-host|dn-host|elec-host-cpp|cpp-host [CROSS_BUILD=1|CROSS_TAKEOVER=1|CROSS_CHAT=1|CROSS_MONEY=1|CROSS_PRODUCE=1|CROSS_DN_BUILD=1 [CROSS_DN_WORKSHOP=1]|CROSS_DN_CARRIER=1] node elecpj/tools/smoke-lan-cross.mjs <새 결과 폴더>
+// 사용: CROSS_ROLE=elec-host|dn-host|elec-host-cpp|cpp-host [CROSS_BUILD=1|CROSS_TAKEOVER=1|CROSS_CHAT=1|CROSS_MONEY=1|CROSS_PRODUCE=1|CROSS_DN_BUILD=1 [CROSS_DN_WORKSHOP=1]|CROSS_DN_CARRIER=1] (dn-host도 CROSS_DN_CARRIER=1) node elecpj/tools/smoke-lan-cross.mjs <새 결과 폴더>
 //   DN은 --ui-follow 실제 입력 큐(800×600 좌표), cpppj는 tools/cpp_lan_opponent.py의 MCP 드라이버(elecpj/tools/cpp-lan-side.py)를 쓴다. 실제 창을 띄우므로 AGENTS 실행 확인 규칙을 따른다.
 //   아래 elecpj 보조 함수(launch·click·battleState·buildAltar 등)는 smoke-lan-battle-start.mjs(2026-12-23 기준)에서 그대로 가져왔다. 그쪽을 고치면 같이 맞춘다.
 // (2026-12-23 E2962: extracted 임시 스크립트를 정식 도구로 옮김)
@@ -387,11 +387,13 @@ async function hostMouse(host,point,button='left'){const r=await host.page.evalu
 // elecpj 화면에서 객체의 적중점과 월드 좌표 투영의 차이(그림 기준점 보정값)다. 화면에 없으면 null이다. (2026-12-24 DN 2.427)
 async function hitOffset(host,sid){const hit=await hitPoint(host,sid);if(!hit)return null;const proj=await host.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return window.netstorm._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true));},sid);return{hit,dx:hit.x-proj.x,dy:hit.y-proj.y};}
 // DN-CP1522-1-02: elecpj 서버가 시험 준비로 owner 벌프(결정 적재)를 그 사제 곁에 만들고, actor 창(elecpj 또는 DN)의 실제 입력으로 Drop→Pickup→Drop 한다. 단계마다 두 끝의 내용물 SID·바닥 결정·좌표·SP가 같아질 때까지 실제 프레임을 기다린다. 결과 SP는 준비 직후와 같아야 한다. (2026-12-24 DN 2.427)
-async function carrierCross(host,dn,owner,dnActor){
+async function carrierCross(host,dn,owner,dnActor,dnServer=false){ // dnServer면 DN이 서버(방장)이고 host는 elecpj 참가자 창이다. 시험 준비는 DN 검사 전용 test-carrier 동작으로 한다(2.428).
  const dnOwner=report.carrierDnOwner,start=report.dnPriestStart;await viewRemotePriest(host,owner);await host.page.bringToFront();
  const priest=await host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),sid=s.findPriestParticipation(owner),e=s.world().objects().find(i=>i.sid===sid);return{sid,x:e.object.x,y:e.object.y};},owner);
- const prepared=await host.page.evaluate(({owner,priest})=>{const app=window.netstorm,s=app._campaignWorld.session(),w=s.world(),type=app._gameAssets.typeTable.find('bulf'),sid=w.create(type,0);w.setAssetOwner(sid,owner);w.pop(sid,priest.x-3,priest.y,0);const content=s.createContained(sid,154,0,0x20,0,0);return{sid,type,content};},{owner,priest});
- const tag=(dnActor?'dn':'host')+'-'+owner,stages=[];report.carrier=report.carrier??[];report.carrier.push({owner,dnActor,priest,prepared,stages});
+ const bulfs=()=>host.page.evaluate(owner=>{const app=window.netstorm,s=app._campaignWorld.session(),type=app._gameAssets.typeTable.find('bulf');return s.world().objects().filter(o=>o.object.type===type&&o.object.owner===owner).map(o=>o.sid);},owner);
+ let prepared=null;if(dnServer){const before=await bulfs();dnSend(dn,'1\ttest-carrier\t'+owner);await until(async()=>{const fresh=(await bulfs()).filter(sid=>!before.includes(sid));if(fresh.length)prepared={sid:fresh[0],content:(await hostCarrier(host,fresh[0],owner)).content};return Boolean(prepared?.content);},30000,300);} // DN 서버가 만든 벌프가 참가자 월드에 내용물과 함께 도착할 때까지 기다린다.
+ else prepared=await host.page.evaluate(({owner,priest})=>{const app=window.netstorm,s=app._campaignWorld.session(),w=s.world(),type=app._gameAssets.typeTable.find('bulf'),sid=w.create(type,0);w.setAssetOwner(sid,owner);w.pop(sid,priest.x-3,priest.y,0);const content=s.createContained(sid,154,0,0x20,0,0);return{sid,type,content};},{owner,priest});
+ const tag=(dnServer?'dnserver-':'')+(dnActor?'dn':'host')+'-'+owner,stages=[];report.carrier=report.carrier??[];report.carrier.push({owner,dnActor,dnServer,priest,prepared,stages});
  const same=async(name,accept)=>{let last=null;try{await until(async()=>{const a=await hostCarrier(host,prepared.sid,owner),b=await dnCarrier(dn,prepared.sid,owner,a.first);last={host:a,dn:b};return b&&a.alive&&b.alive&&accept(a)&&accept(b)&&a.content===b.content&&a.x===b.x&&a.y===b.y&&a.sp===b.sp&&JSON.stringify(a.crystals)===JSON.stringify(b.crystals);},40000,500);}catch(error){stages.push({name:name+'-failure',...last});await dnSnap(dn,'carrier-'+tag+'-'+name+'-failure');await host.page.screenshot({path:path.join(host.directory,'carrier-'+tag+'-'+name+'-failure.png')});throw error;}stages.push({name,...last});return last.host;};
  const loaded=await same('prepared',c=>c.content>0&&c.kind===154);
  const bulfPoint=await hitOffset(host,prepared.sid);assert.ok(bulfPoint,'호스트 화면의 벌프 적중');
@@ -409,6 +411,11 @@ async function carrierCross(host,dn,owner,dnActor){
  const crystal=dropped.crystals.find(item=>!loaded.crystals.some(old=>old.sid===item.sid));assert.ok(crystal,'새 바닥 결정');
  for(let attempt=0;attempt<4;attempt+=1){ // 벌프를 실제 좌클릭으로 고르고 바닥 결정을 눌러 줍는다. Drop 직후 비켜서는 이동이 끝나기를 기다리며 다시 시도한다.
   await sleep(2500);
+  if(!await hitPoint(host,crystal.sid)){ // 벌프가 결정 위에 서서 가리면, 벌프를 골라 옆 땅으로 실제 이동시킨 뒤 다음 시도에서 줍는다.
+   const at=await hostCarrier(host,prepared.sid,owner),[dx,dy]=[[0,3],[3,0],[0,-3],[-3,0]][attempt],ground={x:at.x+dx,y:at.y+dy};stages.push({name:'pickup-uncover',attempt,from:{x:at.x,y:at.y},ground});
+   if(dnActor){const u=await dnPoint(prepared.sid),camera=(await dnCarrier(dn,prepared.sid,owner,1)).camera;dnSend(dn,'5\tclick\tscreen:'+u.x+','+u.y);await sleep(1500);const gx=Math.round(ground.x*16-camera[0]+8),gy=Math.round(ground.y*11-camera[1]+5);dnSend(dn,'5\tpointer\t0,'+gx+','+gy,'10\tclick\tscreen:'+gx+','+gy);}
+   else{const u=await hitOffset(host,prepared.sid);await hostMouse(host,u.hit);await sleep(800);const g=await host.page.evaluate(p=>window.netstorm._clientGameplay.camera().snapshot().project(p.x,p.y),ground);await hostMouse(host,{x:g.x+8,y:g.y+5});}
+   await sleep(4000);continue;}
   if(dnActor){const u=await dnPoint(prepared.sid),g=await dnPoint(crystal.sid);stages.push({name:'pickup-dn',attempt,unit:u,goal:g});dnSend(dn,'5\tclick\tscreen:'+u.x+','+u.y);await sleep(1500);dnSend(dn,'5\tpointer\t0,'+g.x+','+g.y,'10\tclick\tscreen:'+g.x+','+g.y);}
   else{const u=await hitOffset(host,prepared.sid);await hostMouse(host,u.hit);await until(()=>host.page.evaluate(sid=>window.netstorm._campaignWorld.selected()===sid,prepared.sid),10000,100);const g=await hitOffset(host,crystal.sid);assert.ok(g,'바닥 결정 화면 적중');await hostMouse(host,g.hit);}
   const end=performance.now()+8000;let done=false;while(performance.now()<end&&!done){done=(await hostCarrier(host,prepared.sid,owner)).content>0;if(!done)await sleep(300);}if(done)break;}
@@ -541,6 +548,9 @@ try{
   if(process.env.CROSS_PRODUCE==='1'){ // DN 서버 아래에서 elecpj 참가자가 신전·워크샾을 짓고 유닛을 생산·배치한다(서버 SID로 완료돼야 한다).
    await buildAltar(peer,peer,state.owner,'temple');const workshop=await buildAltar(peer,peer,state.owner,'workshop');const type=await produceFromWorkshop(peer,workshop,state.owner);
    await placeProduction(peer,peer,state.owner,type);report.produce={workshop,type,state:await buildingState(peer.page,state.owner,type)};await peer.page.screenshot({path:path.join(peer.directory,'produced.png')});await dnSnap(dn,'dn-after-produce');
+  }
+  if(process.env.CROSS_DN_CARRIER==='1'){ // DN-CP1522-1-03(2026-12-24 DN 2.428): DN 서버 아래 elecpj 소유(elecpj 입력)·DN 소유(DN 입력) 벌프의 Drop→Pickup→Drop.
+   report.carrierDnOwner=state.owner===1?2:1;await carrierCross(peer,dn,state.owner,false,true);await carrierCross(peer,dn,report.carrierDnOwner,true,true);
   }
   if(process.env.CROSS_TAKEOVER==='1'){
    const file=path.join(dn.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976,60000,250);await sleep(12000);

@@ -99,6 +99,9 @@ public sealed class UiScriptRunner
     /// <summary>script-command 동작을 실제 원문 명령 예약으로 바꾸는 장치. 없으면 해당 단계를 거부한다.</summary>
     private Action<string>? _scriptCommand;
 
+    /// <summary>test-carrier 동작(검사 전용 시험 운반체 준비) 장치다. 없으면 해당 단계를 거부한다. 2026-12-24 DN 2.428에서 추가했다.</summary>
+    private Action<string>? _testCarrier;
+
     /// <summary>다음에 실행할 단계의 위치. AfterFrame에서만 앞으로 간다.</summary>
     private int _next;
 
@@ -174,6 +177,11 @@ public sealed class UiScriptRunner
     /// <param name="scriptCommand">"MissionBegin,finalconfrontation" 같은 원문 명령 문자열을 입력 큐에 예약하는 장치다.</param>
     /// <remarks>2026-12-19 2.284에서 cpppj ui-script의 script-command와 같은 미션 진입 검증을 위해 추가했다.</remarks>
     public void BindScriptCommand(Action<string> scriptCommand) => _scriptCommand = scriptCommand ?? throw new ArgumentNullException(nameof(scriptCommand));
+
+    /// <summary>test-carrier 단계("test-carrier 소유자")의 검사 전용 시험 운반체 준비 장치를 연결한다.</summary>
+    /// <param name="testCarrier">소유자 번호 문자열을 받아 서버 세션에 결정 실은 벌프를 만드는 장치다.</param>
+    /// <remarks>2026-12-24 DN 2.428에서 DN이 서버인 Drop·Pickup 교차 시험(DN-CP1522-1-03)을 위해 추가했다.</remarks>
+    public void BindTestCarrier(Action<string> testCarrier) => _testCarrier = testCarrier ?? throw new ArgumentNullException(nameof(testCarrier));
 
     /// <summary>
     /// 검사 폴링이 쓰는 마우스 상태. pointer·클릭·outside가 바꾸며 입력 큐에는 넣지 않는다.
@@ -270,6 +278,9 @@ public sealed class UiScriptRunner
                 return;
             case "script-command":
                 (_scriptCommand ?? throw new NotSupportedException("UI 동작 미이식: script-command (해당 계층을 옮긴 뒤 지원한다)"))(step.Argument);
+                return;
+            case "test-carrier":
+                (_testCarrier ?? throw new NotSupportedException("UI 동작 미연결: test-carrier"))(step.Argument);
                 return;
             case "click" or "click-if" or "down" or "up" or "up-if" or "right" or "outside":
                 Pointer(step);
