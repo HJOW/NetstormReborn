@@ -26,8 +26,14 @@ export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url
 // 대응표 파일의 저장소 상대 경로이다. (2026-11-06 WB02-G)
 export const MAP_PATH = 'webpj/PORT_MAP.tsv';
 
-// 이식 기준선 cpppj 커밋(제품1313·표시11.01)이다. 판정과 오라클 근거는 LEFT_JOBS.webpj.md 3.6절에 있다. (2026-11-15 WB04-E513)
-export const BASELINE = '225553df';
+// 대응표 기준선 cpppj 커밋(제품1555·표시11.01)이다. 이 시점의 소스 단위마다 대응표에 한 행이 있어야 한다. 판정 근거는 LEFT_JOBS.webpj.md 3.6절에 있다.
+// (2026-11-15 WB04-E513 제품1313 `225553df`, 2026-12-24 E3000: 기준선 뒤 추가된 33단위를 등록하며 제품1555 `859f2b2f2`로 옮김)
+export const BASELINE = '859f2b2f2';
+// 대응표 기준선의 cpppj 제품 번호다. 대응표 머리말에 쓴다. (2026-12-24 E3000)
+export const BASELINE_PRODUCT = '1555';
+// cpppj 오라클 fixture(`tests/fixtures/cpppj/candidate-225553df`)를 모은 실행 파일의 기준선이다. 대응표 기준선과 따로 두어 기존 L2/L3 근거를 보존한다.
+// 오라클 시험은 이 값과 fixture의 `cpppjCommit`을 대조한다. (2026-12-24 E3000: BASELINE에서 분리)
+export const ORACLE_BASELINE = '225553df';
 
 // 대응표가 다루는 cpppj 소스 폴더이다. platform/·app/ 은 원본에 없는 새 코드(콘솔·BMP·진입점)라 대응표에 넣지 않는다. (2026-11-06 WB02-G)
 export const SCOPES = Object.freeze(['cpppj/src/o', 'cpppj/src/client', 'cpppj/src/zacket']);
@@ -46,6 +52,8 @@ export const STATUSES = Object.freeze(['todo', 'partial', 'port', 'session', 'or
 
 // 후보 기준선의 신규 단위별 판정이다. 정확한 폴더와 이름을 함께 사용해 기존 규칙과 구별한다. (2026-11-15 WB04-E512)
 const REBASELINE_CLASSES = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'webpj/tools/rebaseline-225553df.json'), 'utf8')).classes;
+// 제품1555 기준선으로 옮기며 225553df 뒤 추가된 33단위의 판정이다(Mod·LAN·진단·글꼴·튜토리얼 안내 등). (2026-12-24 E3000)
+const REBASELINE_1555_CLASSES = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'webpj/tools/rebaseline-859f2b2f2.json'), 'utf8')).classes;
 
 // 경로·이름 묶음으로 분류하는 규칙이다. 위에서부터 처음 맞는 규칙을 쓴다. keys 는 단위 경로, names 는 파일 이름, pattern 은 정규식이다.
 // 각 규칙의 reason 은 근거(cpppj 머리 주석·CMake 주석·호출 위치)를 줄여 쓴 것이며 상세는 docs/webpj-port-map-20261106.md 3절에 있다.
@@ -66,6 +74,12 @@ export const RULES = Object.freeze([
     { id: 'rebaseline-edit', class: 'exclude-edit', keys: REBASELINE_CLASSES['exclude-edit'], reason: '후보 기준선의 편집기 전용 경로(E498~E505)' },
     { id: 'rebaseline-mp', class: 'exclude-mp', keys: REBASELINE_CLASSES['exclude-mp'], reason: '후보 기준선의 LAN·멀티플레이 전용 경로(E498~E505)' },
     { id: 'rebaseline-host', class: 'exclude-host', keys: REBASELINE_CLASSES['exclude-host'], reason: '후보 기준선의 호스트 전용 경로(E498~E505)' },
+    // 225553df 뒤 cpppj가 더한 33단위(제품1555 기준선, E3000)다. 웹 모듈이 있는 단독/공통 기능은 port, 웹 플랫폼 대체(외장 비트맵 글꼴·설정 초기화 저장소)는 adapt,
+    // LAN·MOD LAN 복구/입장/전투 묶음과 내용 삭제 복제는 exclude-mp, CPP 검사 전용 진단(다리 복구·패킷 실행 장부)은 exclude-host다. (2026-12-24 E3000)
+    { id: 'rebaseline1555-port', class: 'port', keys: REBASELINE_1555_CLASSES.port, reason: '제품1555 기준선의 새 단독·공통 기능(E3000)' },
+    { id: 'rebaseline1555-adapt', class: 'adapt', keys: REBASELINE_1555_CLASSES.adapt, reason: '제품1555 기준선의 웹 플랫폼 대체(E3000)' },
+    { id: 'rebaseline1555-mp', class: 'exclude-mp', keys: REBASELINE_1555_CLASSES['exclude-mp'], reason: '제품1555 기준선의 LAN·MOD LAN 전용 경로(E3000)' },
+    { id: 'rebaseline1555-host', class: 'exclude-host', keys: REBASELINE_1555_CLASSES['exclude-host'], reason: '제품1555 기준선의 CPP 검사 전용 진단(E3000)' },
     { id: 'mp-lan-tcp', class: 'exclude-mp', names: ['LocalTcpTransport'], reason: '로컬 LAN TCP 프레임 전송(982). 단독은 zlocal 내부 양끝만 쓴다' },
     { id: 'mp-saved-battle', class: 'exclude-mp', names: ['RawSavedStateRead', 'SavedStateFiles', 'RawStartupStateCheck'], reason: '일반 전투 저장상태(!state.dat) 읽기·정리와 재접속 질문. 웹은 저장상태 파일이 없다' },
     { id: 'skirmish-outpost', class: 'port', names: ['RawOutpostLifecycle'], reason: '12차 스커미시의 Outpost 배치·거리 목록과 지역 소유 갱신' },
@@ -134,24 +148,14 @@ export const RULES = Object.freeze([
 // cpppj 단위에 대응하지 않는 웹 전용 모듈(webpj 기준 경로)과 사유이다. www 의 모든 .js 모듈은 대응표의 web 칸이나 이 목록 중 한 곳에 있어야 한다. (2026-11-06 WB02-G)
 export const WEB_ONLY = Object.freeze({
     // 기준선1313 뒤 CP1452의 순수 상태기계이며 원본 이식량에 가산하지 않는다.
-    'www/platform/long-press-right-click.js': '사용자 추가 요구의 CP1452 길게 누르기 순수 판정·사건열/폴링 변환(WB-LPRC-2a1/E1908). E1910에서 실제 물리 허브/폴링에도 연결했다.',
     // 공통 모드 계약의 WB 구현은 원본 이식1,007단위에 가산하지 않는 추가 기능이다(E1470~E1474).
-    'www/modding/mod-api.js': '기준선에 없는 공통 모드 공개 API/값 경계·독립 난수의 웹 기준 구현(E1471)',
-    'www/modding/mod-game-host.js': '기준선에 없는 모드용 현재 Client 사본 조회·미션 수명/입력 어댑터(E1472)',
-    'www/modding/mod-input.js': '기준선에 없는 모드 출력 재검증·기존 입력 큐의 원자적 예약 경계(E1472)',
     'www/modding/mod-package.js': '기준선에 없는 공통 패키지/정적 ES 모듈·경로/선언 검증 경계(E1473)',
     'www/modding/mod-store.js': '기준선에 없는 기본 꺼짐 모드 설치/활성/오류의 브라우저 저장 경계(E1473)',
     'www/modding/mod-worker-entry.js': '기준선에 없는 Worker 내부 SES 격리/정적 패키지 실행기(E1478)',
-    'www/modding/mod-worker.js': '기준선에 없는 불투명 iframe/Worker 메시지·실시간 중단 경계(E1478)',
     'www/modding/mod-worker-source.js': '기준선에 없는 단일 번들의 실행기 데이터 해독·Native debug 읽기(E1478)',
-    'www/modding/mod-manager.js': '기준선에 없는 미션별 격리 모드 사건/입력 단계·오류/반납 관리자(E1479)',
-    'www/modding/mod-time-source.js': '기준선에 없는 모드 대기 중 game/wall 동시 정지 공급원(E1479)',
     'www/modding/mod-math.js': '기준선에 없는 모드 전용 고정 JS 수학/엔진별 libm 차이 제거(E1480)',
     'www/ui/mod-panel.js': '기준선에 없는 모드 파일 가져오기/명시교체·활성/삭제·오류 관리 DOM(E1483)',
     'www/ui/settings-transfer-panel.js': '사용자 추가 요구의 설정 JSON 입력/클립보드 복사 DOM 창(E1487, 웹 전용)',
-    'www/core/final-campaign-ending.js': '기준선1313 뒤 사용자 확정 요구인 11.01 최종 캠페인 엔딩(CP-END-1~3, cpppj 1476~1478 FinalCampaignEnding)의 상태·입력·그림(WB-END-01/E2797). 원본 이식 완료량에 가산하지 않는다.',
-    'www/core/tutorial-objective.js': '기준선1313 뒤 사용자 추가 요구인 CP1371의40단계/39키 안내 계약(WB-TUT-1/E1386). 원본 이식1,007단위의 완료량에는 가산하지 않는다.',
-    'www/ui/tutorial-objective-gump.js': '기준선1313 뒤 사용자 추가 요구인 CP1372의 배경 없는 튜토리얼 안내 표시(WB-TUT-2/E1387). 원본 이식 완료량에 가산하지 않는다.',
     'www/platform/game-agent-host.js': 'WebMCP에서 현재 게임의 값 조회·실제 DOM 입력·PNG와 녹화 장치를 연결하는 웹 전용 경계(WB04-E1372)',
     'www/platform/placement-candidates.js': '덱에서 집은 다리·유닛의 배치 가능 좌표를 커서 순수 판정으로 찾는 WebMCP·elecpj MCP 분석 도구(원본 없음, AGENTS 4차, WB/EL-MCP-1 E2949)',
     'www/platform/game-recorder.js': '브라우저 Canvas와 게임 소리 출력 버스를 WebM으로 녹화하는 웹 전용 경계(WB04-E1372)',
@@ -161,15 +165,11 @@ export const WEB_ONLY = Object.freeze({
     'www/platform/error-reporting.js': '브라우저 콘솔에 게임 예외와 실행 문맥을 남기는 웹 전용 경계(WB04-E862)',
     'www/platform/game-platform.js': '웹 기본 기능과 주입된 호스트 기능/글꼴 제공자를 분리하는 플랫폼 경계(E1508, 원본 이식량에 가산하지 않음)',
     'www/platform/host-extensions.js': '명시적 호스트 기능 등록과 기존 오류/동작 fallback을 유지하는 플랫폼 경계(E1510, 원본 이식량에 가산하지 않음)',
-    'www/platform/reset-storage.js': '웹 게임 소유 저장 항목의 확인 후 초기화와 실패 복구 경계(WB04-E863)',
     'www/platform/settings-transfer.js': '사용자 추가 요구의 전체 설정/진행 JSON 검증·복사·원문 복구 저장 경계(E1487, 웹 전용)',
     'www/core/mission-name-alias.js': 'MissionBegin 단추의 원본 오타 미션 이름(BC1Menu)을 웹 자산의 bc1menu76 으로 연결하는 별칭 표(WB04-E1245, 2026-11-23 사용자 결정)',
     // 일본어 배포 목록은 게임 규칙이 없는 웹 전용 자산 준비 설정이다(E1410).
     'www/platform/japanese-font.js': 'WOFF2가 없는일본어글꼴을Google Fonts CSS/FontFaceSet으로준비하고실패/취소를처리하는웹전용경계(E1412)',
     'www/assets/japanese-asset-config.js': '공용 일본어 번역의 웹 배포 목록/묶음/경로 설정(E1410)',
-    'www/assets/korean-font-config.js': '한국어 웹 글꼴 등록 이름과 배포 경로를 공유하는 웹 전용 설정',
-    'www/assets/menu-assets.js': '메인 메뉴 자산 경로 묶음(웹 자산 준비). 원본 setup.cfg 값과 실행 파일 전역을 근거로 적은 웹 구성',
-    'www/assets/retired-site-text.js': 'AGENTS 공통 요구(NetstormHQ 삭제·기술 지원 주소)의 읽기 때 바꾸기. 원본에 없는 11.01 제품 동작이며 dotnetpj 2.401 RetiredSiteText와 같은 규칙(WB-HQ-1/E2989)',
     'www/assets/terrain-scene.js': '개발용 지형 미리보기의 정적 출력 목록(게임 규칙 없음, WB03-AA)',
     'www/ui/terrain-preview.js': '개발용 지형 미리보기 화면(?map=, WB03-AA)',
 });
@@ -254,7 +254,7 @@ export function splitNote(note) {
 
 // 대응표 머리말이다. 열 설명과 갱신 방법을 적는다. (2026-11-06 WB02-G)
 const HEADER_COMMENT = [
-    `# webpj 이식 대응표(WB02-G, 2026-11-06). 기준선 cpppj ${BASELINE}(제품1313)의 ${SCOPES.join('·')} 소스 단위(.cpp/.h/.inc 묶음)마다 한 행이다.`,
+    `# webpj 이식 대응표(WB02-G, 2026-11-06). 기준선 cpppj ${BASELINE}(제품${BASELINE_PRODUCT})의 ${SCOPES.join('·')} 소스 단위(.cpp/.h/.inc 묶음)마다 한 행이다.`,
     '# 열: cpp(대표 파일)	class(분류, tools/port-map.mjs 규칙이 정함)	web(웹 모듈, `;` 구분)	base(웹과 대조·판정한 cpppj 커밋)	status(todo/partial/port/session/oracle, 제외는 -)	note([규칙ID] 사람 메모)',
     '# 분류를 바꿀 때는 이 파일이 아니라 tools/port-map.mjs 의 RULES 와 사유를 고치고 --write 로 다시 만든다. web·base·status·사람 메모는 --write 가 보존한다.',
     '# 상세 규칙과 판정 기록: docs/webpj-port-map-20261106.md, LEFT_JOBS.webpj.md 3.0·3.6절.',

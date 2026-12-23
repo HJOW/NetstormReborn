@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from './helpers.mjs';
-import { BASELINE } from '../tools/port-map.mjs';
+import { ORACLE_BASELINE as BASELINE } from '../tools/port-map.mjs'; // 오라클은 대응표와 분리한 수집 기준선(225553df)과 대조한다(2026-12-24 E3000).
 import { collectionInputs, readScenarios } from '../tools/headless.mjs';
 import { backgroundClassifier, compareImages, compareScenario, judge, parseCppReport } from '../tools/screen-compare.mjs';
 import { encodeCppBitmap, encodeIndexedPng, readBmp, readPng } from '../tools/image-files.mjs';

@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { BASELINE } from './port-map.mjs';
+import { ORACLE_BASELINE as BASELINE } from './port-map.mjs'; // 오라클 수집 기준선은 대응표 기준선과 따로다(2026-12-24 E3000).
 import { collectionInputs, readScenarios } from './headless.mjs';
 import { encodeIndexedPng, readBmp } from './image-files.mjs';
 import { DEFAULT_ORACLE_DIR, ORACLE_META_FILE, SCENARIOS_FILE } from './screen-compare.mjs';

@@ -1,0 +1,48 @@
+{
+  "baseline": "859f2b2f2",
+  "product": "1555",
+  "note": "2026-12-24 E3000: 225553df(제품1313) 뒤 추가된 33단위의 판정. 대응표 기준선만 옮기고 오라클 기준선은 225553df로 둔다.",
+  "classes": {
+    "port": [
+      "client/DifficultyUnlockPersistence",
+      "client/EuropeanProductCatalog",
+      "client/EuropeanSkirmishCatalog",
+      "client/FinalCampaignEnding",
+      "client/FrameInterpolation",
+      "client/LongPressRightClick",
+      "client/ManaPictureData",
+      "client/MenuTitleColor",
+      "client/RetiredSiteText",
+      "client/TextPictureResources",
+      "client/TutorialObjective",
+      "client/TutorialObjectiveCatalog",
+      "client/ClientModManager",
+      "client/ClientMods",
+      "client/ModGameClock",
+      "client/ModInputBoundary",
+      "client/ModSessionRunner",
+      "client/ModStormPower",
+      "client/ContentDeletionReplication"
+    ],
+    "adapt": [
+      "client/EmbeddedBitmapFont",
+      "client/KoreanFontSettings",
+      "client/ResetAllSettings"
+    ],
+    "exclude-mp": [
+      "client/ClientLanRecovery",
+      "client/LanBattleRoutes",
+      "client/LanRecoveryCapsule",
+      "client/LanRecoveryStore",
+      "client/ModLanAdmission",
+      "client/ModLanBattle",
+      "client/ModLanSnapshot"
+    ],
+    "exclude-host": [
+      "client/BridgeRecoveryDiagnostics",
+      "client/PacketExecutionDiagnostics",
+      "o/PacketExecutionLedger",
+      "o/RawBridgeObservation"
+    ]
+  }
+}

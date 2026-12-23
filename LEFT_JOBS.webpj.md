@@ -50,16 +50,16 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 기준 값 | 최신 근거 |
 | --- | --- |
 | cpppj | **최종 제품1555/11.01·최신 ZIP1557**(2026-12-24 cpppj 목표 마감, ZIP2,138항목·기본 CTest1556 5,503/5,503; CPP1549~1555의 WB/EL 반영은 [3.6 종료 전달](#cpp-end-1557)). 그 앞 제품1547(`670a4501c`)의 elecpj 반영 [EL-CP1547-1](#cpp-recent-1546)은 E2986 완료. 마지막 배포 기준은 제품1546(ZIP2,139항목·기본 CTest5,494/5,494·실제 게임8/8 종료0, 게임 소스는 CP1529 `e1a3c421c`와 같음). [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)의 해시/범위로 비교한다. **웹 고정 기준선1313 `225553df`·기존 행별 base는 그대로**이며 CP1479까지의 소비 판정을 이후 전체 반영 완료로 확대하지 않는다. |
-| 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-23 `port-map` exit0). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 cpppj 변경 표시11행은 모두 ① 자동이고 ②/③ 판정 필요0행(E2940; 11번째는 CP1547 `MetaConnectionRuntime.cpp` 웹 제외 분류), 대응표 밖56파일(3.6절). |
-| Electron 대응표 | 228행: port128·adapt42·partial43·todo0·skip14·제외1(2026-12-23 정리 `port-map` 원천 일치; E2978 `UberReconnect.inc`, E2979·E2984 NSInfo/PlayerInfo 행 port). 이 검사는 원천 행 일치만 본다 — 새 CPP 변경(CP1547 `MetaConnectionRuntime.cpp` 행은 E2986에서 base 갱신)과 partial 행의 잔여는 각 항목을 따른다. |
+| 웹 대응표 | **1,193행(E3000 기준선 제품1555 `859f2b2f2`), 대상1,029단위(port297·session732), 제외164**, partial/todo0·오류0·새 파일0·②/③0(2026-12-24 `port-map` exit0). 이전 1,160행/대상1,007과의 관계는 [E3000](docs/webpj-rebaseline-1555-3000-20261224.md). 오라클 기준선은 `ORACLE_BASELINE` 225553df 유지. 제외164행은 Electron 범위로 추적한다. 기준선 뒤 cpppj 변경 표시11행은 모두 ① 자동이고 ②/③ 판정 필요0행(E2940; 11번째는 CP1547 `MetaConnectionRuntime.cpp` 웹 제외 분류), 대응표 밖56파일(3.6절). |
+| Electron 대응표 | **239행**(E3000에서 LAN 7행 port·진단 4행 skip 추가): port135·adapt42·partial43·todo0·skip18·제외1(2026-12-23 정리 `port-map` 원천 일치; E2978 `UberReconnect.inc`, E2979·E2984 NSInfo/PlayerInfo 행 port). 이 검사는 원천 행 일치만 본다 — 새 CPP 변경(CP1547 `MetaConnectionRuntime.cpp` 행은 E2986에서 base 갱신)과 partial 행의 잔여는 각 항목을 따른다. |
 | 번들·자료 | 웹 커밋 번들6,182,768바이트(마지막 웹 소스·번들 변경 E2979, 한도9.9MB). 공개 자산511파일(2026-12-23 E2939·정리 재확인 `check-assets` exit0), 웹 fixture manifest1,352항목. Electron renderer·host는 Git 제외다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(2026-12-23 정리 `boundaries`). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 전체: Electron E2999(`b49b68b5a`) | 4,082/4,082, 실패·취소·skip·todo0, 1,216초 — [E2998 문서](docs/elecpj-lan-retreat-continue-2998-20261224.md) | 0/3 |
-| 정기 전체: 웹 Node22 E2990(`4ed4fc743`, v22.23.5) | 7,537/7,537, 330초 | 5/8 |
-| 정기 전체: 웹 Node26 E2996(`ad5e15eb5`, v26.13.0) | 7,538/7,538, 191초 | 2/4 |
+| 정기 전체: Electron E2999(`b49b68b5a`) | 4,082/4,082, 실패·취소·skip·todo0, 1,216초 — [E2998 문서](docs/elecpj-lan-retreat-continue-2998-20261224.md) | 1/3 |
+| 정기 전체: 웹 Node22 E2990(`4ed4fc743`, v22.23.5) | 7,537/7,537, 330초 | 6/8 |
+| 정기 전체: 웹 Node26 E2996(`ad5e15eb5`, v26.13.0) | 7,538/7,538, 191초 | 3/4 |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2985 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·웹 번들 일치·대응표/경계를 확인했다. 범위와 수치는 단위 문서와 보관본의 0절에 있다 | — |
 
@@ -97,7 +97,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 1. **정기 웹 전체 회귀** — Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 최근 성공과 차수는 0.1 표를 따른다. 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
 2. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
 3. ~~NetstormHQ 삭제 WB-HQ-1~~ — E2989 완료. [0.20](#netstormhq-removal)
-4. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta) **2026-12-24 사전 조사:** 기준선 뒤 새 단위는 33개(파일 58개, 삭제 0; Mod 6·LAN 7·진단 4·글꼴/유럽 카탈로그 4·튜토리얼 안내 2·최종 엔딩·길게 누르기·Reset All·난이도 해금·마나 그림·메뉴 제목 색·프레임 보간·사이트 교정·내용 삭제 복제 각 1). 그런데 `webpj/tools/port-map.mjs`의 `BASELINE`은 오라클 fixture의 수집 커밋 검사(`cpp-oracle.test.mjs`·`cpp-oracle-tutorial1.test.mjs`의 `meta.cpppjCommit === BASELINE`)와 같은 상수라, 그대로 옮기면 225553df로 모은 오라클 시험이 깨진다. 착수 때 ① 대응표 기준선과 오라클 기준선을 두 상수로 나누고 대응표만 옮기거나 ② 새 제품으로 오라클을 다시 모으는 것 중 하나를 고른다(①이 작고 기존 L2/L3 근거를 보존한다).
+4. ~~**대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)**~~ **E3000 완료: 대응표 기준선을 제품1555로 옮기고 33단위(58파일) 등록, 오라클 기준선 분리([E3000](docs/webpj-rebaseline-1555-3000-20261224.md)).** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta) **2026-12-24 사전 조사:** 기준선 뒤 새 단위는 33개(파일 58개, 삭제 0; Mod 6·LAN 7·진단 4·글꼴/유럽 카탈로그 4·튜토리얼 안내 2·최종 엔딩·길게 누르기·Reset All·난이도 해금·마나 그림·메뉴 제목 색·프레임 보간·사이트 교정·내용 삭제 복제 각 1). 그런데 `webpj/tools/port-map.mjs`의 `BASELINE`은 오라클 fixture의 수집 커밋 검사(`cpp-oracle.test.mjs`·`cpp-oracle-tutorial1.test.mjs`의 `meta.cpppjCommit === BASELINE`)와 같은 상수라, 그대로 옮기면 225553df로 모은 오라클 시험이 깨진다. 착수 때 ① 대응표 기준선과 오라클 기준선을 두 상수로 나누고 대응표만 옮기거나 ② 새 제품으로 오라클을 다시 모으는 것 중 하나를 고른다(①이 작고 기존 L2/L3 근거를 보존한다).
 5. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
 
 그 밖의 webpj 잔여는 모두 아래 사용자 확인 묶음(UV-1·UV-3·UV-4)이다.
