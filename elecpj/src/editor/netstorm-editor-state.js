@@ -4,7 +4,7 @@ import { CampaignGameWorld } from '../../../webpj/www/core/campaign-game-world.j
 import { RawLocalMissionState, LocalMissionParentResult } from '../../../webpj/www/core/raw-local-mission-state.js';
 import { cleanupNetstormStateWorld } from '../../../webpj/www/core/netstorm-state-world.js';
 import { makeNetstormEditorClient } from './netstorm-editor-client.js';
-import { makeNetstormEditorServices, makeNetstormEditorCheckpoint } from './netstorm-editor-install.js';
+import { makeNetstormEditorServices, makeNetstormEditorCheckpoint, makeEditorFortPaths } from './netstorm-editor-install.js';
 import { makeNetstormEditorUi } from './netstorm-editor-ui.js';
 import { prepareNativeFortState } from './native-fort-state.js';
 import { requestFortEdit, requestFortRead, setPendingFortName } from './fort-selection.js';
@@ -12,6 +12,7 @@ import { EditorScenarioFiles, makeEditorScenarioFileHooks } from './editor-scena
 import { installNetstormEditorMainMenu, installNetstormEditorIntro, reinstallNetstormEditorPlayers } from './netstorm-editor-main-menu.js';
 import { dispatchEditorSaveGoMain, snapshotCurrentMap } from './editor-save-go-main.js';
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
+import { FortTypeConversionStorage } from '../../../webpj/www/core/fort-type-conversion-storage.js'; // 냉시작 재접속의 Fort 변환표(EL-9-85)
 import { deleteClientSavedState } from './client-saved-state-delete.js';
 import { makeNetstormStartupUi } from './netstorm-startup-ui.js';
 import { makeSessionBridgeEditor } from './session-bridge-editor.js';
@@ -146,8 +147,16 @@ export class NetstormEditorState {
             cdPresent:()=>0,commandGump:this.#devices.commandGump,bubbleGump:this.#devices.bubbleGump,
             // UberLan 앞단의 선택적 Audio() 호출이다. 공통 정리의 WorldAudio()는 무출력에서도 별도로 실행된다.
             startScene:()=>{if(app._audio&&!app._audio.closed&&app.options.audio)app._beginSceneMusic();},currentWorld:()=>app._campaignWorld,
-            ensureFortFiles:()=>{if(!this.#editor.paths)throw new Error('LAN State7의 현재 Fort 파일 장치 누락');return this.#editor.paths;},
+            ensureFortFiles:()=>this.#ensureColdFortDevices(app), // 시작 복구 질문의 Yes로 온 냉시작 재접속은 편집 checkpoint가 없어 같은 Client 장치를 여기서 만든다. (2026-12-23 EL-9-85)
         });
+    }
+
+    // 편집 checkpoint 없이 LAN State7에 들어온 경우(시작 복구 질문의 Yes로 바로 재접속) Fort 파일 장치·변환표·이름 고리를 같은 Client 소유로 만든다.
+    // 사용법: 이미 있으면 그대로 돌려주며 checkpoint 경로와 같은 객체를 공유한다. 반환값은 Fort 파일 장치(EditorFortFileDevices)다.
+    // CPP는 이 셋이 Client 수명 전역이라 항상 있다. 2026-12-23 EL-9-85에서 재기동한 remote2의 재접속이 장치 누락으로 종료해 추가했다.
+    #ensureColdFortDevices(app){
+        this.#editor.fortTypeConversion??=new FortTypeConversionStorage();this.#editor.fileNames??=new RawFileName();
+        return this.#editor.paths??makeEditorFortPaths(app,this.#files,this.#editor).paths;
     }
 
     // CPP Execute(ModRecoveryFailed)의 MainMenu→Html 안내를 실제 정리와 같은 메뉴에 연결한다. Native 상태를 State3으로 합성하지 않는다.

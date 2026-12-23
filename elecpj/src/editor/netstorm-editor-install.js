@@ -48,15 +48,23 @@ export function makeNetstormEditorServices(app, context, adoptMainMenuFort = fal
     });
 }
 
+// 현재 Client의 FileSpec·보호 작업본으로 Fort 파일 장치를 만든다. editor가 있으면 같은 FileSpec을 공유하고 editor.paths에 게시한다.
+// 사용법: 편집 checkpoint 설치와, checkpoint 없이 시작 복구 질문에서 바로 LAN State7로 가는 냉시작 재접속이 같은 장치를 쓴다.
+// 2026-12-23 EL-9-85에서 checkpoint 안의 생성 코드를 분리했다: 재기동한 remote2가 메뉴의 Yes로 State7에 들어가면 장치가 없어 종료했다.
+export function makeEditorFortPaths(app, files, editor = null) {
+    const data = app._gameData, spec = editor ? (editor.fileSpec ??= new SoloMapFileSpec()) : new SoloMapFileSpec(); // 현재 키는 각 실제 경로 조회 직전에 다시 선택한다.
+    const paths = new EditorFortFileDevices(files.work, files.source, data, { currentName: () => app._clientFort.current(), selectFileSpec: () => spec.selectFort(), fileSpecKey: () => spec.current(),
+        resolve: (name) => files.resolve(name), prepare: (name) => files.prepare(name), assertion: (line) => diagnostic('file', line) });
+    if (editor) editor.paths = paths; // 다음 Test Battle 복귀도 같은 Client FileSpec/보호 작업본 장치를 빌린다.
+    return { paths, spec };
+}
+
 // 실제 앱에 게시된 같은 World/Client와 보호 workspace만 연결한다. startup 질문/미션 전환 UI는 선택될 때 controls가 제공한다.
 export function makeNetstormEditorCheckpoint(app, owner, installState, files, controls = {}) {
     const session = app._campaignWorld?.session();
     if (!session || owner.gameplayGlobals !== app._clientGameplay || owner.templateStorage !== app._clientTemplates || owner.playerRecords !== app._clientPlayers || session.world() !== owner.world) throw new Error('앱 편집 checkpoint의 같은 실제 게시 World/Client 계약');
     const data = app._gameData, checkpoint = makeSessionEditorCheckpoint(owner, installState), editor = controls.editor;
-    const spec = editor ? (editor.fileSpec ??= new SoloMapFileSpec()) : new SoloMapFileSpec(); // 현재 키는 각 실제 경로 조회 직전에 다시 선택한다.
-    const paths = new EditorFortFileDevices(files.work, files.source, data, { currentName: () => app._clientFort.current(), selectFileSpec: () => spec.selectFort(), fileSpecKey: () => spec.current(),
-        resolve: (name) => files.resolve(name), prepare: (name) => files.prepare(name), assertion: (line) => diagnostic('file', line) });
-    if (editor) editor.paths = paths; // 다음 Test Battle 복귀도 같은 Client FileSpec/보호 작업본 장치를 빌린다.
+    const { paths, spec } = makeEditorFortPaths(app, files, editor); // 같은 FileSpec/보호 작업본 장치를 만들고 editor에 게시한다.
     const names = new SessionEditorFortNames(owner, app._clientFort, data, checkpoint, files.work, { refreshTitle: () => app._refreshFortWindowTitle(), assertion: (line) => diagnostic('name', line) });
     const catalog = new SoloMapCatalog({ pathSpec: (key, name) => data.pathSpec(key, name), fileSpecKey: () => spec.current(), typeCount: () => owner.core.types.length, allocationBytes: currentAllocationBytes,
         readFile: (name) => { const bytes = files.work.tryRead(name); return bytes ?? (files.deleted(name) ? null : files.source.tryRead(name)); } });

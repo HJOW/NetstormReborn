@@ -745,6 +745,8 @@ test(`원격 게시: 공통 큐의 다음 Poll이 ${fromBattle ? 'Ready 전투' 
         // peer의 같은 Native 요청을 복구 표식으로 인계한다. 주소/Zone/Player 명단은 새로 만들지 않는다.
         const app = peer.app, state = app._clientLocal.state(), previous = app._campaignWorld, queue = app._clientGuide.pending(), routes = peer.network.pendingLanBattle().routes;
         state.next[0] = 7; state.next[33] = 1; state.next[34] = Math.trunc(previous.session().sp(1)) >>> 0;
+        // 실제 복구 읽기(readSaved)가 pending에 넣는 같은 전투 Fort 이름이다. 복구 State7은 이 pending 이름을 현재 Fort로 고른다(CPP SelectReconnectFortForState, 2026-12-23 EL-9-85).
+        app._clientFort.pendingBytes().fill(0).set(app._clientFort.currentBytes().subarray(0, app._clientFort.pendingBytes().length - 1));
         // RawBattleReconnect가 복사하는 저장 주소는 typed20이 아니라 실제 상대 주소 문자열이다.
         const address = lobbyPeerText(peer.network.pendingLanBattle().serverAddress, routes.resolve(12345, state.next[31]));
         new Uint8Array(state.next.buffer, state.next.byteOffset, state.next.byteLength).set(new TextEncoder().encode(address + '\0'), 0x54);

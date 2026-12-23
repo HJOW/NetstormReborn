@@ -75,8 +75,9 @@ export function requestLanBattleReconnect({ app, network, world, reloadFile = fa
         scriptBreak: local.scriptBreak(),
         sourceType: local.sourceType(),
         mySubscriber: subscriber.mySubscriber(),
-        restoreOwner: local.restoreOwner().value,
-        restoreSubscriber: local.restoreSubscriber().value,
+        // CPP BattleReconnectGlobals의 const 참조처럼 저장 읽기(readSaved) 뒤 같은 복구 슬롯을 다시 읽는다. 값 사본이면 냉시작 재접속이 읽기 전 값(미설정)을 쓴다. (2026-12-23 EL-9-85)
+        get restoreOwner() { return local.restoreOwner().value; },
+        get restoreSubscriber() { return local.restoreSubscriber().value; },
         previousHandle: local.previousHandle(),
         handle: subscriber.handle(),
         noRestartSerial: local.noRestartSerial(),

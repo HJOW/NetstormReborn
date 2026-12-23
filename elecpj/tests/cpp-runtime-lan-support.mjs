@@ -15,13 +15,14 @@ import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 import { Config, ConfigRegistry, configParseLong } from '../../webpj/www/assets/config.js'; // 저장 옵션의 intro만 읽는다.
 import { decodeOriginalText } from '../../webpj/www/assets/text-encoding.js';
 import { installCppIncomeReplay } from '../tools/cpp-income-device-replay.mjs'; // 제품 Content 설치에서 실제 수입 할당 입력만 대여한다.
+import { LanRecoveryHostService, makeLanRecoveryHandler } from '../src/host/lan-recovery-service.js'; // 제품 main의 같은 복구 거래·IPC 처리기다(EL-9-85).
 
 // 정식 Editor 제공자도 같은 실제 보호 파일을 읽고 쓰며 별도 임시 saved owner를 만들지 않는다.
 const require = createRequire(import.meta.url), { SavedStateFile } = require('../main/saved-state-file.js'), { OptionsFileStore } = require('../main/options-file-store.js'),
     { LanSocketSession } = require('../main/lan-socket-session.js'), { parse } = require('../../webpj/node_modules/acorn');
 
 // scope.after는 실제 Client→보호 파일→자산을 생성 역순으로 반납한다. 선택되지 않은 전송 장치는 호출 지점에서 거부한다.
-export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay = null, crtReplay = null, stateAllocationReplay = null, incomeAllocationReplay = null, startupStateCheck = 0 } = {}) {
+export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay = null, crtReplay = null, stateAllocationReplay = null, incomeAllocationReplay = null, startupStateCheck = 0, recovery = false } = {}) {
     if (ports && (ports.length !== 4 || new Set(ports).size !== 4 || ports.some(port => !Number.isInteger(port) || port < 1 || port > 65535))) throw new TypeError('C++ 재생의 실제 대기실/세 게임 포트 필요');
     if (socketReplay !== null && typeof socketReplay !== 'function') throw new TypeError('C++ 실제 소켓 재생 결속 함수 필요');
     if (crtReplay !== null && typeof crtReplay !== 'function') throw new TypeError('C++ 실제 CRT 재생 결속 함수 필요');
@@ -31,12 +32,17 @@ export function cppRuntimeLanScene(scope, client, { ports = null, socketReplay =
     if (client.startupOptions) { const folder = path.join(io.metadataRoot, 'Saves'); fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(path.join(folder, 'options.cfg'), client.startupOptions); } // 두 번째 실행의 시작 옵션을 CPP가 읽은 것과 같은 바이트로 미리 둔다.
     if (client.startupState?.[0]) { const folder = path.join(io.metadataRoot, 'Saves'); fs.mkdirSync(folder, { recursive: true }); for (const [index, name] of ['!state.dat', '!state.dat.lan'].entries()) fs.writeFileSync(path.join(folder, name), client.startupState[index]); } // 재접속 프로세스가 CPP에서 읽은 것과 같은 복구 저장을 미리 둔다(EL-9-85).
     if (client.startupFort) { const folder = path.join(io.workRoot, 'D'); fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(path.join(folder, ['SceneHost', 'ScenePeer', 'SceneRemote'][client.owner - 1] + '.fort'), client.startupFort); } // 두 번째 실행의 시작 Fort를 CPP가 읽은 것과 같은 바이트로 미리 둔다(EL-9-08). scope.after(() => saved.dispose());
+    // 제품 main.js처럼 같은 사용자 !state.dat 위의 복구 서비스와 신뢰 출처 처리기를 만든다. recovery=false면 기존 Legacy 단독 reader 경로다. (2026-12-23 EL-9-85)
+    const recoveryService = recovery ? new LanRecoveryHostService(saved) : null, recoveryHandler = recovery ? makeLanRecoveryHandler({ service: recoveryService, isTrustedSender: event => event.trusted === true }) : null;
+    if (recoveryService) scope.after(() => recoveryService.dispose());
     const sessions = []; let application = null; // 각 보호 포트와 실제 OS 세션은 현재 앱만 소유하고 Client 뒤에 반납한다.
     scope.after(() => Promise.all(sessions.map(session => session.dispose())));
     const unused = () => { throw new Error('C++ Fort 재생에서 아직 선택하지 않은 실제 OS 전송 장치'); };
     const host = { ...io.host, screenMode: undefined, savedState: saved,
         editorCatalog: { list: input => io.device.list(input), needsImport: () => io.device.needsImport(), startImport: input => io.device.startImport(input), stepImport: () => io.device.stepImport(), cancelImport: () => io.device.cancelImport() },
         storage: new OptionsFileStore(io.metadataRoot), resetAll: unused, quit: unused, display: { read: () => ({ width: 1024, height: 768 }), apply: unused },
+        // 제품 preload의 netstormHost.lanRecovery와 같은 동기 IPC 응답 형식으로 main의 실제 복구 서비스를 빌린다. (2026-12-23 EL-9-85)
+        lanRecovery: recovery ? Object.freeze({ request: request => { const event = { trusted: true }; recoveryHandler(event, structuredClone(request)); const result = structuredClone(event.returnValue); if (!result?.ok) throw new Error(result?.error || '복구 파일 응답 실패'); return result.value; } }) : undefined,
         lan: { open: async token => {
             const { port1, port2 } = new MessageChannel(), view = application._view(), event = new Event('message');
             sessions.push(new LanSocketSession(mainPort(port1))); // 실제 전송/실패/완료는 제품 main 장치가 결정한다.
