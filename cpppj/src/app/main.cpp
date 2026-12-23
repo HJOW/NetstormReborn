@@ -678,6 +678,7 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
     // 검사 전용 메타 Rig 추적 출력 경로다. test-meta-rig-trace 단계가 정하면 그 프레임부터 매 프레임 끝에 살아 있는 CameraRig·IslandRig 필드를 덧붙인다.
     // 원본에 없는 읽기 전용 관측이며 게임 상태를 바꾸지 않는다. (2026-12-24 elecpj EL-9-19 메타 Rig float 비트 대조용으로 추가)
     std::string metaRigTrace;
+    std::string metaRigLast; // 직전에 쓴 메타 전역 행 본문이다. 같으면 다시 쓰지 않는다(2026-12-24 EL-9-19).
     // 성공/실패 모두 같은 현재 관측을 보존한다. 이 쓰기는 검사 출력 경로만 사용한다.
     const auto saveUiReport=[&] { if (!uiReport.empty()) netstorm::platform::WriteFileBytes(uiReport,std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t*>(report.data()),report.size())); };
     // UI 스크립트의 마지막 마우스 좌표/왼쪽 버튼 상태다. 실제 커서를 움직이지 않고 폴링과 사건을 일치시킨다.
@@ -877,6 +878,17 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
                     hex(camera ? camera->Fields() : island->Fields());rows<<'\t';
                     if (island && storage && squid->Parent().value<storage->pool.Capacity()) hex(storage->pool.Slot(squid->Parent()));
                     rows<<'\n';
+                }
+                // 메타 26h 배치 전역(geometryMode·ChallengeGeometry)과 투영 전역(MetaProjectionState)은 값이 바뀐 프레임에만 한 행을 덧붙인다.
+                // 행: meta 프레임 게임시각비트 mode initialized firstRadius secondRadius width height originX originY ring9 grid40 sine cosine height animating calibrated referenceHeight referenceScale (float은 비트 16진). (2026-12-24 EL-9-19)
+                if (const auto& challenge=c.ChallengeGlobals()) {
+                    std::ostringstream meta;const auto bitsOf=[&meta](float value) { meta<<std::hex<<std::bit_cast<std::uint32_t>(value)<<std::dec; }; // float을 원문 비트 16진으로 쓴다.
+                    const auto& geometry=challenge->Geometry();const auto& projection=challenge->Projection();
+                    meta<<challenge->GeometryMode()<<'\t'<<geometry.initialized<<'\t';bitsOf(geometry.firstRadius);meta<<'\t';bitsOf(geometry.secondRadius);meta<<'\t'<<geometry.width<<'\t'<<geometry.height<<'\t';bitsOf(geometry.originX);meta<<'\t';bitsOf(geometry.originY);meta<<'\t';
+                    for (const auto& point:geometry.ring) { bitsOf(point[0]);meta<<',';bitsOf(point[1]);meta<<';'; } // 링 9점이다.
+                    meta<<'\t';for (const auto& point:geometry.grid) { bitsOf(point[0]);meta<<',';bitsOf(point[1]);meta<<';'; } // 참가자 격자 40점이다.
+                    meta<<'\t';bitsOf(projection.camera.sine);meta<<'\t';bitsOf(projection.camera.cosine);meta<<'\t';bitsOf(projection.camera.height);meta<<'\t'<<projection.camera.animating<<'\t'<<projection.calibrated<<'\t';bitsOf(projection.referenceHeight);meta<<'\t';bitsOf(projection.referenceScale);
+                    if (meta.str()!=metaRigLast) { metaRigLast=meta.str();rows<<"meta\t"<<c.Time().number<<'\t'<<std::hex<<std::bit_cast<std::uint64_t>(c.Time().game)<<std::dec<<'\t'<<metaRigLast<<'\n'; }
                 }
                 std::ofstream(metaRigTrace,std::ios::binary|std::ios::app)<<rows.str();
             }

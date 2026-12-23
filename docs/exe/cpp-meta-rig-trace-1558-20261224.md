@@ -24,3 +24,14 @@ elecpj EL-9-19(메타 기하/투영·Rig 결선 float 경계)를 실제 실행�
 ## 바꾼 파일
 
 - `cpppj/src/app/main.cpp`: 관측 단계 목록에 `test-meta-rig-trace` 추가, `afterFrame`에서 추적 켬과 행 덧붙임. `client/NativeCameraRig.h`·`client/NativeIslandRig.h`·`o/Kernel.h` 포함.
+
+## CP1559 보강 — 메타 전역 행 (2026-12-24)
+
+같은 단계가 값이 바뀐 프레임에만 다음 행을 덧붙인다(직전 본문과 같으면 생략).
+
+```
+meta 프레임 게임시각비트 mode initialized firstRadius secondRadius width height originX originY ring9 grid40 sine cosine height animating calibrated referenceHeight referenceScale
+```
+
+- `mode`는 CS `GeometryMode()`(26h 수신 뒤 1), 그다음 일곱 칸은 `ChallengeGeometry`, `ring9`·`grid40`은 `x,y;` 쌍, 나머지는 `MetaProjectionState`다. float은 모두 원문 비트 16진.
+- elecpj `smoke-meta-rig-trace.mjs`가 같은 행을 elecpj에서 남겨 순서·비트를 비교한다(E3006).
