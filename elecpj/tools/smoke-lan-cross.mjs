@@ -258,9 +258,11 @@ async function quit(app){
 // ===== DN ↔ elecpj 교차: elecpj 호스트 한 창 + DN 참가자 한 프로세스 (임시 검사, 2026-12-23) =====
 const DN_EXE=path.resolve(process.env.NETSTORM_CROSS_DN_EXE||path.join(root,'../dotnetpj/src/Netstorm.Game/bin/Release/net10.0/Netstorm.exe')); // DN 개발 빌드(Release) 또는 지정한 실행 파일이다.
 const role=process.env.CROSS_ROLE||'elec-host'; // elec-host: elecpj 호스트·DN 참가자, dn-host: DN 호스트·elecpj 참가자
-function dnStart(name,args,follow){const dir=path.join(output,name),user=path.join(dir,'user');fs.mkdirSync(user,{recursive:true});fs.writeFileSync(follow,'');
+function dnStart(name,args,follow){if(process.env.CROSS_DN_TRACE==='1'){const at=args.indexOf('--set');if(at>=0)args=[...args.slice(0,at+1),args[at+1]+';tracelevel=29',...args.slice(at+2)];} // CROSS_DN_TRACE=1이면 cpp 시험처럼 원문 1d(29) 결과 로그(Reconnection accepted/denied)를 켠다(2.430).
+ const dir=path.join(output,name),user=path.join(dir,'user');fs.mkdirSync(user,{recursive:true});fs.writeFileSync(follow,'');
  if(process.env.CROSS_SEED_FORT){const target=path.join(user,'CustomMaps','D','MyOnlineGame.fort');fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.resolve(process.env.CROSS_SEED_FORT),target);} // 비영 통계 Fort를 DN 개인 Fort 자리에 미리 둔다(시작 전 상실의 통계 보존 확인용, 2026-12-24 DN 2.419).
- const child=spawn(DN_EXE,['--window','--width','800','--height','600','--mute-audio','--ui-follow',follow,...args],{env:{...process.env,NETSTORM_USER_DATA:user},cwd:path.dirname(DN_EXE),stdio:'ignore'});
+ const errFd=fs.openSync(path.join(dir,'stderr-'+Date.now()+'.log'),'w'); // DN 표준 오류(원문 진단 로그 Reconnection accepted/denied 등)를 남긴다(2026-12-24 DN 2.430, DN-MP-04b).
+ const child=spawn(DN_EXE,['--window','--width','800','--height','600','--mute-audio','--ui-follow',follow,...args],{env:{...process.env,NETSTORM_USER_DATA:user},cwd:path.dirname(DN_EXE),stdio:['ignore',fs.openSync(path.join(dir,'stdout-'+Date.now()+'.log'),'w'),errFd]}); // 원문 진단 로그 기본 스트림은 표준 출력이다.
  const state={name,child,follow,dir,user,exitCode:null};child.once('exit',(code,signal)=>{state.exitCode=code??signal??'exited';});dnChildren.push(state);report.apps.push({name,dn:true});return state;}
 // 실패로 끝나도 finally에서 DN 프로세스를 닫도록 띄운 DN 상태를 모은다(실패 뒤 DN 창과 node가 남던 문제). (2026-12-23 E2983)
 const dnChildren=[];
