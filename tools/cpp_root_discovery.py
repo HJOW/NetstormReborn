@@ -46,9 +46,12 @@ def run(args):
              "90\treport\tfort", "100\ttest-local-server-search\tlocal"]  # 일반 Fort까지 실제 메뉴·이름 입력을 사용한다.
     for frame in sorted({110, 200, 400, 650, args.frames - 50}):  # 실제 프레임이 소비한 검색·연결 상태를 중간마다 보존한다.
         steps += [f"{frame}\treport\tsearch-{frame}", f"{frame}\tsnapshot\t{output / (str(frame) + '.bmp')}"]
+    if args.cancel_search:
+        steps += ["130\tclick\tCancel", "180\treport\tafter-cancel"]  # 검색 안내의 실제 Cancel 버튼을 누르고 정리 뒤 상태를 읽는다.
+    steps.sort(key=lambda step: int(step.split("\t", 1)[0]))  # 추가 입력도 실제 프레임 순서로 실행한다.
     script = output / "steps.tsv"  # 제품 CLI에 전달할 유한 입력 일정이다.
     script.write_text("\n".join(steps) + "\n", encoding="utf8")
-    result = dict(mode=args.mode, port=args.port, udpPort=args.port + 1, observations=[])
+    result = dict(mode=args.mode, port=args.port, udpPort=args.port + 1, cancelSearch=args.cancel_search, observations=[])
     server = None  # 선실행 모드에서 이 도구가 직접 소유하는 자식이다.
     client = None  # Netstorm.exe의 실제 종료 코드를 수집하는 자식이다.
     children = {}  # Client가 실제 생성한 R.exe만 PID·생성 시각과 함께 추적한다.
@@ -110,6 +113,19 @@ def run(args):
             for owner in sample["servers"] for server_socket in owner["sockets"])  # 자기 R과 Client의 양끝 주소가 같은 실제 연결인지 확인한다.
         expected = (34, 35, 36, 26, 28, 29, 33) if args.mode == "prestarted" else (34, 35, 37, 38, 26, 28, 29, 33)  # 발견/실행 뒤 실제 로그인 응답과 연결 대기까지 요구한다.
         result["passed"] = result["clientExit"] == 0 and result["tcpPaired"] and all(state in result["states"] for state in expected)
+        if args.cancel_search:
+            label = ""  # 보고의 현재 프레임 이름이며 앞선 Fort 모달과 검색 모달을 구별한다.
+            windows = {}  # 프레임별 실제 HTML 창 존재를 읽기만 한다.
+            for line in (output / "report.tsv").read_text(encoding="utf8").splitlines():  # 입력 전/후 같은 공통 창 상태를 대조한다.
+                fields = line.split("\t")
+                if fields[0] == "frame":
+                    label = fields[2]
+                elif fields[0] == "html_window_state":
+                    windows[label] = int(fields[1])
+            result["searchWindows"] = windows
+            states = result["states"]  # 검색 뒤 실제 메뉴 복귀만 판정하고 상태를 주입하지 않는다.
+            tail = states[states.index(35) + 1:] if 35 in states else []
+            result["passed"] = result["clientExit"] == 0 and windows.get("search-110") == 1 and windows.get("after-cancel") == 0 and 3 in tail and 4 in tail and 37 not in tail
     except Exception as error:
         result["error"] = repr(error)
         result["passed"] = False
@@ -143,10 +159,13 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--mode", choices=("prestarted", "launch"), default="prestarted")
     parser.add_argument("--port", type=int, default=18720)
+    parser.add_argument("--cancel-search", action="store_true")  # 서버 실행 전에 검색 창을 취소하는 독립 경로를 확인한다.
     parser.add_argument("--frames", type=int, default=720)  # 서버 시작 후에도 실제 수신을 관측할 프레임 한도다.
     args = parser.parse_args()
     if os.name != "nt" or not 1024 <= args.port <= 65534 or not 720 <= args.frames <= 6000:
         parser.error("Windows와 1024..65534의 로컬 포트 및 720..6000프레임이 필요합니다")
+    if args.cancel_search and args.mode != "launch":
+        parser.error("검색 취소 검사는 --mode launch가 필요합니다")
     return run(args)
 
 

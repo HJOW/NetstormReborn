@@ -1,0 +1,144 @@
+{
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "beforeSearchWindow": 0,
+  "beforeEvidence": "extracted/cpp-root-launch-1547-fixed/report.tsv frame110",
+  "runs": {
+    "cpp-search-cancel-1548": {
+      "result": {
+        "mode": "launch",
+        "port": 19040,
+        "udpPort": 19041,
+        "cancelSearch": true,
+        "clientExit": 0,
+        "states": [
+          42,
+          41,
+          3,
+          4,
+          6,
+          19,
+          34,
+          35
+        ],
+        "tcpEstablished": false,
+        "tcpPaired": false,
+        "passed": true,
+        "searchWindows": {
+          "fort": 0,
+          "search-110": 1,
+          "after-cancel": 0,
+          "search-200": 0,
+          "search-400": 0,
+          "search-650": 0,
+          "search-670": 0
+        },
+        "serverCleanup": [],
+        "lastClientSockets": [],
+        "afterSearchStates": [
+          35,
+          3,
+          4
+        ]
+      },
+      "windows": {
+        "fort": 0,
+        "search-110": 1,
+        "after-cancel": 0,
+        "search-200": 0,
+        "search-400": 0,
+        "search-650": 0,
+        "search-670": 0
+      }
+    },
+    "cpp-search-connect-1548": {
+      "result": {
+        "mode": "launch",
+        "port": 19050,
+        "udpPort": 19051,
+        "cancelSearch": false,
+        "clientExit": 0,
+        "states": [
+          42,
+          41,
+          3,
+          4,
+          6,
+          19,
+          34,
+          35,
+          37,
+          38,
+          26,
+          27,
+          28,
+          29,
+          33
+        ],
+        "tcpEstablished": true,
+        "tcpPaired": true,
+        "passed": true,
+        "serverCleanup": [
+          {
+            "pid": 87304,
+            "exit": 15,
+            "forced": true
+          }
+        ],
+        "lastClientSockets": [
+          {
+            "type": 1,
+            "local": [
+              "127.0.0.1",
+              54965
+            ],
+            "remote": [
+              "127.0.0.1",
+              19050
+            ],
+            "status": "ESTABLISHED"
+          },
+          {
+            "type": 1,
+            "local": [
+              "0.0.0.0",
+              6799
+            ],
+            "remote": [],
+            "status": "LISTEN"
+          }
+        ],
+        "afterSearchStates": [
+          35,
+          37,
+          38,
+          26,
+          27,
+          28,
+          29,
+          33
+        ]
+      },
+      "windows": {
+        "fort": 0,
+        "search-110": 1,
+        "search-200": 1,
+        "search-400": 1,
+        "search-650": 1,
+        "search-950": 1
+      }
+    }
+  },
+  "focusedLoadingTests": {
+    "cases": 6,
+    "failed": 0,
+    "relinked": true
+  },
+  "protectedUnchanged": 2816,
+  "externalAgENTsChange": "HJOW 4d40ffaef, CP1547에서 재열람한 사용자 변경",
+  "products": {
+    "Netstorm.exe": "ccea4aefaa17db61498d87fb4fdebda65ac517e84cc5c3d7667de55e868e1202",
+    "R.exe": "662256de29bb20535fc5f834d47950ea4aa80e5f2e1f48bb773da0e0a75228ce"
+  }
+}

@@ -2376,7 +2376,9 @@ void UberGump::Compose() {
         else client_.GetRenderer().SetScene(std::move(dialogSprites),std::move(text));
     }
     if (controls) {
-        if (state_.phase!=ClientPhase::LoadingMission) rawButtons_->Menus()->CloseMissionLoading();
+        const auto nativePhase=client_.LocalStateGlobals()->State().phase[0]; // 현재 확정된 Native 상태로 검색·로그인 안내의 수명을 판정한다.
+        const bool metaWaiting=editor_ && editor_->metaTransport && nativePhase>=20 && nativePhase<=38; // 메타 진행 안내는 팔레트/컨트롤 재합성 뒤에도 유지하며 State29의 원래 닫기나 이탈이 반납한다.
+        if (state_.phase!=ClientPhase::LoadingMission && !metaWaiting) rawButtons_->Menus()->CloseMissionLoading();
         std::vector<std::string> originalLabels;originalLabels.reserve(labels_.size());
         // 원본 돌 버튼의 63바이트 라벨은 UTF-8가 아닌 기존 게임 글꼴 바이트를 사용한다.
         for (const auto& label:labels_) originalLabels.push_back(FontBytes(state_.phase==ClientPhase::MainMenu && UsesBundledLanguage(static_cast<std::uint32_t>(client_.LanguageNumber())) ? client_.Translate(label) : label)); // 한국어 버튼은 기존 돌 UI와 공통 외부 글꼴로 표시하며 영어 라벨/원본 자산을 유지한다.
