@@ -1,5 +1,6 @@
 // 게임 내부 상태를 공개하지 않고 값 사본·실제 DOM 입력·현재 Canvas·녹화만 제공하는 어댑터다.
 import { GameRecorder } from './game-recorder.js';
+import { findPlacementCandidates } from './placement-candidates.js'; // 집은 다리·유닛의 배치 가능 좌표 조회(WB/EL-MCP-1)
 // DOM 버튼 번호와 buttons 비트는 서로 다른 순서이므로 한 표로 관리한다.
 const BUTTONS=Object.freeze({left:{button:0,mask:1},middle:{button:1,mask:4},right:{button:2,mask:2}});
 // key 생략 코드가 같은 실제 게임 키 경로를 타도록 특수 키의 물리 이름을 정한다.
@@ -79,6 +80,9 @@ export class GameAgentHost {
  }
  // 표시 Canvas의 PNG를 MCP 이미지 콘텐츠와 크기로 반환한다.
  capture(){this.#live();return{width:this.#canvas.width,height:this.#canvas.height,content:[{type:'image',mimeType:'image/png',data:this.#canvas.toDataURL('image/png').split(',')[1]}]};}
+ // 덱에서 집은 다리·유닛을 현재 마우스 주변에서 놓을 수 있는 칸과 그 클릭 좌표를 값 사본으로 돌려준다. 게임 상태(난수·시각·커서·재고)는 바꾸지 않는다.
+ // 사용: placementCandidates({ radius, limit }) → netstorm_input 의 click 좌표로 그대로 쓴다. (2026-12-23 WB/EL-MCP-1)
+ placementCandidates(input={}){this.#live();return findPlacementCandidates(this.#app,input??{});}
  // 게임 소리 버스만 녹화하며 사용자 마이크 권한을 요청하지 않는다.
  startRecording(options){this.#live();return this.#recorder.start(options);}
  // 마지막 인코딩 조각까지 받은 실제 다운로드 결과를 반환한다.

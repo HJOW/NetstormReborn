@@ -23,6 +23,23 @@ import { InputCode } from './input-queue.js';
 function need(callback, name) { if (typeof callback !== 'function') throw new Error(`캠페인 커서 실제 경계 미연결: ${name}`); return callback; }
 // 교체된 effects의 다음 호출을 읽는다. 생성 시점의 빈 함수나 이전 장치를 캡처하지 않는다.
 function current(read, name) { return (...args) => need(read(), name)(...args); }
+// 객체의 수·문자열·불리언과 typed array 값 필드를 사본으로 보관한다. 공유 카메라 보기(sharedScreenOrigin)는 빌린 원점이라 제외한다.
+// 사용: const saved = snapshotValueFields(drop); ...; restoreValueFields(saved). 배치 순수 판정이 쓴다. (2026-12-23 WB/EL-MCP-1)
+function snapshotValueFields(target) {
+    const fields = [];
+    // 자기 열거 필드만 본다. 함수·하위 객체는 판정이 쓰지 않는다.
+    for (const [key, value] of Object.entries(target)) {
+        if (key === 'sharedScreenOrigin') continue;
+        if (ArrayBuffer.isView(value)) fields.push([key, value, value.slice()]);
+        else if (value === null || typeof value !== 'object' && typeof value !== 'function') fields.push([key, null, value]);
+    }
+    return { target, fields };
+}
+// 보관한 값을 같은 객체·같은 typed array 에 되돌린다(배열 정체성은 바꾸지 않는다). (2026-12-23 WB/EL-MCP-1)
+function restoreValueFields({ target, fields }) {
+    // 보관 순서대로 되돌린다.
+    for (const [key, array, value] of fields) { if (array) array.set(value); else target[key] = value; }
+}
 // 원문의 값형 서비스와 내부 함수 묶음을 복사하되 현재 게임 저장소는 빌린다.
 function copyServices(source) { return { ...source, lifecycle: { ...source?.lifecycle }, placement: { ...source?.placement }, drop: { ...source?.drop } }; }
 
@@ -134,6 +151,32 @@ export class RawCampaignCursor {
     }
     // 정지 마우스의 에너지·공간·Gump 변경과 이전/현재 경고 범위를 다시 수집한다.
     gumpsChanged() { const d = this.#data.drop; if (d.lockDepth || !d.preview) return; this.#prepare(); this.#placement.prepare(); this.#placement.query(); this.#placement.prepare(); current(() => this.#effects.lifecycle.selectCursor, '하드웨어 커서 선택')(d.legalGump ? 3 : 2); }
+    // 현재 집은 다리·유닛을 화면점(mouseX, mouseY)에 놓을 수 있는지만 계산한다. 위치 갱신·미리보기 생성·Gump 통지·커서 선택을 하지 않고
+    // 판정이 쓰는 Drop·배치·수명 상태의 값 필드를 모두 원래 값으로 되돌린다. 집은 것이 없으면(잠금 중 포함) null 이다.
+    // 반환: { legal, cellX, cellY, worldX, worldY } — cell 은 MayPlace 와 같은 floor(x+0.5) 칸이다. 사용: 배치 가능 좌표 조회(platform/placement-candidates.js).
+    // 원본에 없는 11.01 분석 도구용이다. 2026-12-23 WB/EL-MCP-1에서 추가했다.
+    probePlacement(mouseX, mouseY) {
+        const d = this.#data.drop, s = this.#placementState, l = this.#life;
+        if (d.lockDepth || !d.preview) return null;
+        if (!Number.isInteger(mouseX) || !Number.isInteger(mouseY)) throw new TypeError('배치 판정 화면점은 정수여야 합니다.');
+        this.#prepare();
+        // RawCursorPosition.update 와 같은 화면점→월드 변환을 상태 쓰기 없이 계산한다.
+        const screenX = (((mouseX | 0) + (((s.hotspotX | 0) - Math.trunc((s.imageWidth | 0) / 2)) | 0)) | 0) - 16 | 0;
+        const screenY = (((mouseY | 0) + (((s.hotspotY | 0) - Math.trunc((s.imageHeight | 0) / 2)) | 0)) | 0) - 11 | 0;
+        const camera = typeof this.#data.camera === 'function' ? this.#data.camera() : this.#data.camera;
+        let point = RawCursorPosition.screenToWorld(screenX, screenY, camera);
+        if ((typeof this.#snap === 'function' ? this.#snap() : this.#snap.value) >>> 0) point = RawCursorPosition.truncatePoint(point);
+        const result = { legal: false, cellX: Math.floor(point[0] + 0.5), cellY: Math.floor(point[1] + 0.5), worldX: point[0], worldY: point[1] };
+        // HUD 같은 Gump 위는 월드 배치가 아니다. Gump 수신 판정은 상태를 바꿀 수 있어 부르지 않는다.
+        if (current(() => this.#effects.placement.gumpAt, 'Gump 위치 조회')(screenX, screenY) >>> 0) return result;
+        const saved = [d, s, l].map(snapshotValueFields);
+        try {
+            l.currentGump = 0; // 이전·현재 Gump 가 모두 0이면 query 가 Gump 통지를 보내지 않는다.
+            d.screenX = screenX; d.screenY = screenY; d.x = point[0]; d.y = point[1];
+            this.#placement.query(); result.legal = (d.legal >>> 0) !== 0;
+        } finally { saved.forEach(restoreValueFields); }
+        return result;
+    }
     // 실제 중첩 잠금과 처음 진입의 커서 선택이다.
     lock(skipCursor) { this.#prepare(); this.#actions.lock(skipCursor); }
     // 깊이0 전이에서만 같은 미리보기 목록을 만든다.

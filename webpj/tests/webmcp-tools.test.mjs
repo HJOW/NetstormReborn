@@ -13,14 +13,15 @@ function documentFixture(failAt=0){
  }}};
 }
 // 기능 이름과 입력 전달만 기록하는 호스트 대역이다. 게임 상태를 만들어 내는 대역으로 쓰지 않는다.
-function hostFixture(){return Object.fromEntries(['getState','input','capture','startRecording','stopRecording'].map(name=>[name,async(input)=>({name,input})]));}
+function hostFixture(){return Object.fromEntries(['getState','input','placementCandidates','capture','startRecording','stopRecording'].map(name=>[name,async(input)=>({name,input})]));}
 test('WebMCP: 미지원 문서는 호스트 없이도 일반 게임을 유지한다',async()=>{
  const bridge=await installWebMcp({},{});assert.equal(bridge.supported,false);bridge.dispose();
 });
-test('WebMCP:5도구 등록·실행 취소·앱 수명 종료는 자기 등록만 반납한다',async()=>{
+test('WebMCP:6도구 등록·실행 취소·앱 수명 종료는 자기 등록만 반납한다',async()=>{
  const document=documentFixture(),lifetime=new AbortController(),host=hostFixture(),bridge=await installWebMcp(document,host,{signal:lifetime.signal});
- assert.equal(bridge.supported,true);assert.equal(document.calls.length,5);
+ assert.equal(bridge.supported,true);assert.equal(document.calls.length,6);
  assert.equal(document.tools.get('netstorm_capture').annotations.readOnlyHint,true);assert.equal(document.tools.get('netstorm_input').annotations.readOnlyHint,false);
+ assert.equal(document.tools.get('netstorm_placement_candidates').annotations.readOnlyHint,true);assert.deepEqual(await document.tools.get('netstorm_placement_candidates').execute({radius:4}),{name:'placementCandidates',input:{radius:4}}); // 배치 좌표 조회(WB/EL-MCP-1)
  const input=document.tools.get('netstorm_input');assert.deepEqual(await input.execute({type:'key',key:'p'}),{name:'input',input:{type:'key',key:'p'}});
  host.input=async()=>{throw new RangeError('입력 좌표 범위 오류');};assert.deepEqual(await input.execute({}),{isError:true,error:{name:'RangeError',message:'입력 좌표 범위 오류'},content:[{type:'text',text:'입력 좌표 범위 오류'}]});
  const canceled=new AbortController();canceled.abort();await assert.rejects(input.execute({},{signal:canceled.signal}),{name:'AbortError'});

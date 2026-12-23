@@ -3,6 +3,7 @@
 const TOOL_SPECS = Object.freeze([
  { name:'netstorm_get_state', description:'현재 게임 단계·미션·선택·화면 크기·게임 시각을 조회합니다.', host:'getState', readOnly:true, properties:{} },
  { name:'netstorm_input', description:'실제 게임 창에 마우스 이동/버튼·휠·키·확정 문자(한 번에16자 이하)를 보냅니다. 좌표는 논리 화면 좌표입니다.', host:'input', properties:{type:{enum:['pointer','wheel','key','text']},action:{enum:['move','down','up','click','press']},x:{type:'number'},y:{type:'number'},button:{enum:['left','middle','right']},deltaY:{type:'number'},key:{type:'string'},code:{type:'string'},text:{type:'string',maxLength:16},shift:{type:'boolean'},control:{type:'boolean'},alt:{type:'boolean'}},required:['type'] },
+ { name:'netstorm_placement_candidates', description:'덱에서 다리·유닛을 집은 상태에서 현재 마우스의 지도 위치 주변의 배치 가능 칸과 그 클릭 좌표(논리 화면)를 가까운 순서로 조회합니다. 게임 상태는 바꾸지 않습니다.', host:'placementCandidates', readOnly:true, properties:{radius:{type:'integer',minimum:1,maximum:24},limit:{type:'integer',minimum:1,maximum:200}} },
  { name:'netstorm_capture', description:'현재 표시된 게임 Canvas를 PNG로 캡처합니다.', host:'capture', readOnly:true, properties:{} },
  { name:'netstorm_recording_start', description:'현재 게임 화면과 게임 효과음·음악의 WebM 녹화를 시작합니다. 마이크는 사용하지 않습니다.', host:'startRecording', properties:{framesPerSecond:{type:'integer',minimum:5,maximum:60},maximumSeconds:{type:'integer',minimum:1,maximum:1800}} },
  { name:'netstorm_recording_stop', description:'게임 녹화를 종료하고 다운로드 주소·파일명·크기를 반환합니다. download=true면 실제 파일 내려받기도 시작합니다.', host:'stopRecording', properties:{download:{type:'boolean'}} },

@@ -9,3 +9,5 @@
 Windows x64 실제 개발 창 `extracted/e2027-mcp-agent/report.json`에서 명시 모드의 MCP 상태 조회, 논리 좌표 (100,100) 입력의 실제 포인터 반영, 게임 Canvas PNG 1,407,074바이트를 확인했다. `extracted/e2027-mcp-default/report.json`은 옵션 없는 창에서 `mcpEnabled=false`와 게임 도구 미노출을 확인했다. 두 창 모두 오류·외부 HTTP 0, 렌더러 Node API 없음, 게임·서버 종료 코드 0이다. 산출물은 Git에 넣지 않는다. Electron 운영 번들 빌드와 lint도 통과했다.
 
 실제 소리·영상·파일과 게임 반납/재초기화는 [E2028 검증](elecpj-mcp-recording-2028-20261212.md)에서 확인했다. 외부 범용 서버의 MCP 요청 취소는 게임 도구로 전파되지 않는다. 녹화는 명시적으로 중지하거나 게임 수명을 반납해 종료한다.
+
+**2026-12-23 추가(WB/EL-MCP-1, E2949).** 여섯 번째 메서드 `netstorm_placement_candidates`를 더했다. 덱에서 다리·유닛을 집은 상태에서 `(input) => window.netstormAgent.netstorm_placement_candidates(input)`에 `[{"radius":8,"limit":20}]`을 넘기면 현재 마우스 주변의 배치 가능 칸과 `netstorm_input` 클릭 좌표를 받는다. 형식은 [웹 도구 표](webpj-webmcp-20261126.md)와 같다. [E2949](webpj-elecpj-mcp-placement-2949-20261223.md)

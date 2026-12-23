@@ -12,6 +12,7 @@
 | --- | --- |
 | netstorm_get_state | 입력 {}. 앱 단계·현재 미션·논리 크기·게임 초·선택 SID·로컬 소유자/SP·포인터/누른 키·표시 Tell 조작점·녹화 상태의 값 사본 |
 | netstorm_input | type=pointer/wheel/key/text. 기존 Canvas DOM 사건으로 전달하고 accepted를 반환 |
+| netstorm_placement_candidates | radius 1~24(기본8), limit 1~200(기본40). 덱에서 다리·유닛을 집은 상태에서 현재 마우스의 지도 칸 주변의 배치 가능 칸을 가까운 순서로 `{ holding, type, typeName, center, candidates:[{ cellX, cellY, x, y, distance }] }`로 반환한다. `x`·`y`는 `netstorm_input` click에 그대로 쓰는 논리 좌표다. 집은 것이 없으면 `holding:false`. 조회는 난수·시각·커서·재고를 바꾸지 않는다(2026-12-23 WB/EL-MCP-1, [E2949](webpj-elecpj-mcp-placement-2949-20261223.md)) |
 | netstorm_capture | 입력 {}. 현재 표시 Canvas의 PNG를 MCP image 콘텐츠(base64)와 실제 크기로 반환 |
 | netstorm_recording_start | framesPerSecond 5~60(기본30), maximumSeconds 1~1800(기본300). 화면과 효과음·음악을 WebM으로 녹화 |
 | netstorm_recording_stop | download 불리언(기본false). 마지막 인코딩 조각까지 기다린 후 Blob URL·파일명·바이트·경과 벽시각·downloadStarted 반환. true면 브라우저 파일 내려받기 실행 |
