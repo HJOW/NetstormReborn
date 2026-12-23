@@ -66,7 +66,7 @@ internal sealed class QuickHelpHtmlScene
 public sealed class QuickHelpHtmlNativeTests
 {
     /// <summary>같은 읽기 전용 VFS의 보호 도움말 BYTE를 읽는다.</summary>
-    internal static string Help() => Encoding.Latin1.GetString(GameFileSystem.Open(Path.Combine(BackgroundGifAssetsNativeTests.Root(), "originals")).ReadAllBytes("d/help.english"));
+    internal static string Help() => Encoding.Latin1.GetString(GameFileSystem.Open(Path.Combine(BackgroundGifAssetsNativeTests.Root(), "originals")).TryReadArchiveOnly("d/help.english")!); // cpp 대조는 사이트 안내를 바꾸지 않은 원본 바이트를 쓴다(2.401).
     /// <summary>native의 명시 JSON 입력에서 원시 DWORD를 읽는다.</summary>
     private static uint Number(JsonElement input, int index) => unchecked((uint)input[index].GetInt32());
     /// <summary>native의 명시 JSON 입력 문자열을 그대로 읽는다.</summary>

@@ -18,6 +18,6 @@ public static class QuickHelpLocalizedFile
         string? language = name switch { "d/help.korean" => "korean", "d/help.japanese" => "japanese", "d/help.german" => "german", "d/help.french" => "french", "d/help.spanish" => "spanish", _ => null };
         if (language is null) return null;
         string bundled = Path.Combine(bundleRoot, "lang", language, "d", "help." + language);
-        return File.Exists(bundled) ? File.ReadAllBytes(bundled) : null;
+        return File.Exists(bundled) ? RetiredSiteText.Apply(name, File.ReadAllBytes(bundled)) : null;
     }
 }

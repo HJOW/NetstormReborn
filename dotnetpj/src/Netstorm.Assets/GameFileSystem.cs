@@ -111,13 +111,17 @@ public sealed partial class GameFileSystem
 
     /// <summary>파일 내용을 읽는다. 없으면 null</summary>
     /// <param name="path">읽을 경로</param>
-    public byte[]? TryReadAllBytes(string path) =>
-        Resolve(path, out string? diskPath, out (TaffArchive Archive, TaffEntry Entry) hit) switch
+    public byte[]? TryReadAllBytes(string path)
+    {
+        byte[]? data = Resolve(path, out string? diskPath, out (TaffArchive Archive, TaffEntry Entry) hit) switch
         {
             GameFileSource.Disk => File.ReadAllBytes(diskPath!),
             GameFileSource.Archive => hit.Archive.Read(hit.Entry),
             _ => null,
         };
+        // 도움말·팁의 사라진 사이트 안내는 읽는 자리에서 바꾼다(2026-12-23 DN 2.401).
+        return data is null ? null : RetiredSiteText.Apply(NormalizePath(path), data);
+    }
 
     /// <summary>
     /// 기본 폴더에 등록된 TAFF만 등록 순서대로 조회해 첫 일치를 읽는다. 디스크나 보조 폴더로 되돌아가지 않으므로

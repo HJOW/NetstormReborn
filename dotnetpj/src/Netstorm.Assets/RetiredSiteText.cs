@@ -1,0 +1,123 @@
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Netstorm.Assets;
+
+/// <summary>
+/// 접속할 수 없게 된 NetstormHQ 안내를 도움말·팁·기술 지원 글에서 걷어 내고 새 지원 주소를 넣는다.
+/// </summary>
+/// <remarks>
+/// 사용법은 <see cref="GameFileSystem"/>이 읽은 도움말·안내 파일 바이트를 <see cref="Apply"/>에 넘기는 것이다. 원본 파일은 바꾸지 않는다.
+/// 원문(Windows-1252)과 번역본(UTF-8)을 한 규칙으로 다루려고 바이트를 Latin-1 글자로 1:1 대응시켜 고친 뒤 되돌린다.
+/// AGENTS의 NetstormHQ 삭제·기술 지원 주소 요구에 따라 2026-12-23 DN 2.401(DN-HQ-1)에서 추가했다.
+/// </remarks>
+public static partial class RetiredSiteText
+{
+    /// <summary>기술 지원과 업데이트를 안내하는 새 주소다.</summary>
+    public const string SupportUrl = "https://github.com/HJOW/NetstormReborn";
+
+    /// <summary>좁은 안내 창에서 잘리지 않도록 두 줄로 나눈 새 주소다. 태그를 빼면 <see cref="SupportUrl"/>과 같다.</summary>
+    private const string WrappedUrl = "https://github.com/<br>HJOW/NetstormReborn";
+
+    /// <summary>바꿀 대상 파일(도움말·안내·미션 도움말)의 정규화 경로다. 언어는 확장자다.</summary>
+    [GeneratedRegex("^d/(?:help|tell|guide[a-z0-9]*)\\.([a-z]+)$", RegexOptions.IgnoreCase)]
+    private static partial Regex TargetPath();
+
+    /// <summary>옛 사이트를 말하는 팁 한 줄이다. 2번 묶음이 본문이다.</summary>
+    [GeneratedRegex("^(tip[0-9]+=\")([^\r\n]*netstormhq[^\r\n]*)(\"[ \t]*)(?=\r?$)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+    private static partial Regex Tip();
+
+    /// <summary>패치 제작자 사이트 목록 한 줄과 바로 뒤의 줄바꿈 태그다.</summary>
+    [GeneratedRegex("^[ \t]*<a href=\"http://te\\.netstormhq\\.com[^\"]*\">[^\r\n]*</a>[ \t]*\r?\n(?:<br>[ \t]*\r?\n)?", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+    private static partial Regex PatchSiteItem();
+
+    /// <summary>도움말 목차의 옛 사이트 항목(글이 *로 시작)이다.</summary>
+    [GeneratedRegex("<a href=\"http://(?:www\\.)?netstormhq\\.com[^\"]*\">\\*[^\r\n]*?</a>", RegexOptions.IgnoreCase)]
+    private static partial Regex SiteItem();
+
+    /// <summary>문장 안의 옛 사이트 링크다. 1번 묶음이 보이는 글이다.</summary>
+    [GeneratedRegex("<a href=\"http://(?:[a-z]+\\.)?netstormhq\\.com[^\"]*\">(.*?)</a>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex SiteLink();
+
+    /// <summary>안내 파일의 [TechSupport] 절이다. 1번은 머리와 제목 줄, 2번은 본문이다.</summary>
+    [GeneratedRegex("(^\\[TechSupport\\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)(.*?)(?=^\\[)", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex TechSupport();
+
+    /// <summary>도움말·안내 파일이면 옛 사이트 안내를 바꾼 바이트를, 아니면 받은 바이트를 그대로 돌려준다.</summary>
+    /// <param name="path">정규화한 논리 경로다(예: d/help.english).</param>
+    /// <param name="data">읽은 파일 바이트다.</param>
+    /// <returns>바뀐 것이 없으면 <paramref name="data"/> 그대로다.</returns>
+    public static byte[] Apply(string path, byte[] data)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(data);
+        Match target = TargetPath().Match(path);
+        if (!target.Success) return data;
+        string text = Encoding.Latin1.GetString(data);
+        string language = target.Groups[1].Value.ToLowerInvariant();
+        string changed = Rewrite(text, language);
+        return ReferenceEquals(changed, text) || changed == text ? data : Encoding.Latin1.GetBytes(changed);
+    }
+
+    /// <summary>Latin-1로 펼친 본문에 팁·목차·링크·기술 지원 순서의 바꾸기를 적용한다.</summary>
+    /// <param name="text">바이트를 1:1 글자로 펼친 본문이다.</param>
+    /// <param name="language">파일 확장자인 언어 이름이다.</param>
+    private static string Rewrite(string text, string language)
+    {
+        if (text.Contains("netstormhq", StringComparison.OrdinalIgnoreCase))
+        {
+            // 팁은 번호를 유지해야 하므로 줄을 지우지 않고 본문만 바꾼다.
+            text = Tip().Replace(text, match => match.Groups[1].Value + TipText(match.Groups[2].Value, language) + match.Groups[3].Value);
+            text = PatchSiteItem().Replace(text, "");
+            text = SiteItem().Replace(text, "<a href=\"" + SupportUrl + "\">* NetstormReborn (" + SupportUrl + ")</a>");
+            text = SiteLink().Replace(text, match => LinkText(match.Groups[1].Value));
+        }
+
+        if (text.Contains("[TechSupport]", StringComparison.Ordinal))
+        {
+            string newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+            text = TechSupport().Replace(text, match => match.Groups[1].Value
+                + "<p>{Text}" + newline + Latin1(SupportSentence(language)) + newline + "<p>" + newline + newline + newline);
+        }
+
+        return text;
+    }
+
+    /// <summary>링크의 보이는 글이 옛 주소면 지우고, 옛 사이트 이름이면 새 주소로, 그 밖의 말이면 말만 남긴다.</summary>
+    /// <param name="shown">링크 안의 글이다.</param>
+    private static string LinkText(string shown)
+    {
+        if (shown.Contains("netstormhq.com", StringComparison.OrdinalIgnoreCase)) return "";
+        return shown.Contains("netstorm", StringComparison.OrdinalIgnoreCase) ? SupportUrl : shown;
+    }
+
+    /// <summary>마지막 팁(번호를 0으로 되돌리는 팁)은 첫 느낌표까지와 명령만 남기고, 다른 팁은 지원 안내 문장으로 바꾼다.</summary>
+    /// <param name="body">원래 팁 본문이다.</param>
+    /// <param name="language">언어 이름이다.</param>
+    private static string TipText(string body, string language)
+    {
+        int command = body.IndexOf("<$", StringComparison.Ordinal);
+        if (command < 0) return Latin1(SupportSentence(language));
+        // 일본어는 전각 느낌표(UTF-8 3바이트)를 쓴다.
+        string wide = Latin1("！");
+        int half = body.IndexOf('!', StringComparison.Ordinal), full = body.IndexOf(wide, StringComparison.Ordinal);
+        int end = half >= 0 && (full < 0 || half < full) ? half + 1 : full >= 0 ? full + wide.Length : 0;
+        return body[..end] + body[command..];
+    }
+
+    /// <summary>언어별 기술 지원 안내 한 문장이다. 모르는 언어는 영어다.</summary>
+    /// <param name="language">파일 확장자인 언어 이름이다.</param>
+    public static string SupportSentence(string language) => language switch
+    {
+        "korean" => "업데이트와 기술 지원:<br>" + WrappedUrl,
+        "japanese" => "アップデートとサポート:<br>" + WrappedUrl,
+        "german" => "Updates und Unterstützung:<br>" + WrappedUrl,
+        "french" => "Mises à jour et assistance :<br>" + WrappedUrl,
+        "spanish" => "Actualizaciones y asistencia:<br>" + WrappedUrl,
+        _ => "For updates and technical support:<br>" + WrappedUrl,
+    };
+
+    /// <summary>삽입할 문장을 UTF-8 바이트의 Latin-1 표현으로 바꾼다. 영어 문장은 그대로다.</summary>
+    /// <param name="value">삽입할 문장이다.</param>
+    private static string Latin1(string value) => Encoding.Latin1.GetString(Encoding.UTF8.GetBytes(value));
+}

@@ -18,7 +18,7 @@ public sealed class StartupTipsTests
         Assert.Equal("A mix of weapons is often better than focusing on just one type.", tips.Text(15, korean: false));
         Assert.Equal("You can use F2 to make bridge connecting easier.", tips.Text(1, korean: false));
         Assert.DoesNotContain(tips.Text(0, korean: false), "<");
-        Assert.Contains("NetstormHQ", tips.Text(0, korean: false));
+        Assert.Contains("github.com/HJOW/NetstormReborn", tips.Text(0, korean: false));
         Assert.True(tips.ResetsNumber(39));
         Assert.False(tips.ResetsNumber(15));
         Assert.Equal(StartupTips.OutOfTipsEnglish, tips.Text(40, korean: false));
