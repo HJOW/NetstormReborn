@@ -12,3 +12,7 @@
 - 웹: lint, 운영 빌드(번들 같은 커밋), 대화 창·송금·생산 메뉴·팔레트·돌 단추 관련 78/78 + 팔레트 시험 3/3, `port-map`·`port-map-session`·`elecpj-separation`·`bundle-fresh` 12/12.
 - Electron: lint(전체), 운영 빌드, 로그인 창·Multiplayer·Fort 이름·시나리오·섬 창·NSInfo 관련 93/93, 호스트 경계 일치, `port-map` 원천 일치.
 - 실제 창: 교차 `elec-server-first` 통과(수정 전·후).
+
+## 정기 Electron 전체 회귀 (E2980)
+
+E2976·E2978·E2979의 3개 비회귀 단위로 도래했다(E2977 Node22 회귀는 세지 않음). 소스 `9468694fe`(20261223-68)에서 실제 창 시험과 겹치지 않게 실행: Electron 전체 4,075/4,075, 실패·취소·skip·todo 0, 1,310초.
