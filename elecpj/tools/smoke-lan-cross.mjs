@@ -333,9 +333,10 @@ async function dnWorkshopProduction(host,dn,state){
     if(process.env.CROSS_DN_UPGRADE==='1'){ // DN 2.420 확인(2026-12-24): DN이 완공 워크샾의 업그레이드 행(호스트 메뉴 측정의 command 0x03000032)을 눌러 LAN 전투의 업그레이드 요청이 종료 없이 처리되는지 본다.
      const upgradeRow=report.menuProduce?.[0]?.rows?.findIndex(row=>row.command===0x03000032)??-1;report.upgradeRow=upgradeRow;
      const look=()=>host.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{type:slot[10],word:raw.getUint16(12,true),building:Boolean(slot[40]&1),hp:raw.getUint32(26,true)};},workshopSid);
+     if(process.env.CROSS_DN_UPGRADE_FUND==='1'){for(let n=0;n<2;n+=1)await hostSendMoneyToDn(host);} // 업그레이드 비용(600)을 넘도록 방장이 300씩 두 번 보낸다(2.422).
      const before=await look(),spBefore=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner);
      dnSend(dn,'5\tright\tscreen:'+w.x+','+w.y);await sleep(2500);await dnSnap(dn,'dn-upgrade-menu');
-     if(upgradeRow>=0){dnSend(dn,'5\tclick\t#row:'+upgradeRow);await sleep(6000);}
+     if(upgradeRow>=0){dnSend(dn,'5\tclick\t#row:'+upgradeRow);await sleep(process.env.CROSS_DN_UPGRADE_FUND==='1'?45000:6000);} // 자금이 있으면 실제 업그레이드 건설이 끝나도록 기다린다.
      await dnSnap(dn,'dn-upgrade-after');const after=await look(),spAfter=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner);
      report.dnUpgrade={before,after,spBefore,spAfter,dnExit:dn.exitCode};assert.equal(dn.exitCode,null,'업그레이드 뒤 DN 생존');
      if(process.env.CROSS_DN_SALVAGE==='1'){ // 회수 행(0x02000095, 'Salvage gains')을 눌러 확인 창이 뜨면 화면을 남기고, 워크샾 제거·SP 증가를 호스트에서 본다(2.420 회수 장치).
@@ -349,6 +350,16 @@ async function dnWorkshopProduction(host,dn,state){
 }
 // Fort 파일의 고정35섹션 중 넷째(CoreData) 앞 10바이트 16진이다(tools/fort.py SECTION_NAMES 순서). 없으면 null이다. (2026-12-24 DN 2.419)
 function fortCore(file){if(!fs.existsSync(file))return null;const d=fs.readFileSync(file);let end=2;for(let index=0;index<3;index+=1)end+=d.readUInt16LE(end);const length=d.readUInt16LE(end);return d.subarray(end+2,end+2+Math.min(10,length-2)).toString('hex');}
+// elecpj 방장이 게임 메뉴 Players → dnguest → Send Money → 첫 금액(Send 300)으로 DN에게 송금한다. 위 CROSS_MONEY 흐름(E2958)과 같은 UI 경로다. (2026-12-24 DN 2.422 업그레이드 자금용)
+async function hostSendMoneyToDn(host){
+ await host.page.bringToFront();await host.page.locator('[data-netstorm="game-menu-button"]').click();
+ const bar=await host.page.evaluate(()=>{const m=window.netstorm._campaignProduction.ui.gameMenu();return{token:m.token(),rows:m.labels(m.token())};});
+ const players=await clickGameMenuRow(host.page,bar.token,bar.rows.indexOf('Players'));const labels=await host.page.evaluate(t=>window.netstorm._campaignProduction.ui.gameMenu().labels(t),players);
+ await clickGameMenuRow(host.page,players,labels.findIndex(v=>v.includes('dnguest')));await sleep(800);
+ const popup=await host.page.evaluate(()=>{const root=window.netstorm._clientGump,out=[];for(const t of root.createState().entries){const n=t&&root.node(t);if(n?.items&&n.itemCount)out.push({token:t,count:n.itemCount,children:n.items.slice(0,n.itemCount).map(i=>i.childId?1:0)});}return out;});
+ const target=popup.filter(m=>m.count===7&&m.children[4]===1&&m.children.reduce((a,c)=>a+c,0)===1).at(-1);assert.ok(target,'플레이어 창 메뉴(7행, Send Money 하위)');
+ const amounts=await clickPriestMenuRow(host.page,target.token,4);assert.ok(amounts,'송금 금액 하위 메뉴');await clickPriestMenuRow(host.page,amounts,0);await sleep(3000);
+}
 // 사용자 자료 폴더의 모든 파일 SHA-256(상대 경로 → 해시)이다. logs 폴더는 실행 기록이라, *.lock은 실행 중 잠겨 읽을 수 없어 뺀다. (2026-12-24 DN 2.419)
 function userFiles(root){const result={};const walk=dir=>{for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory()){if(entry.name!=='logs')walk(full);}else if(!/\.lock$/iu.test(entry.name))result[path.relative(root,full)]=createHash('sha256').update(fs.readFileSync(full)).digest('hex');}};if(fs.existsSync(root))walk(root);return result;}
 // DN session-dump(검사 전용, 다음 프레임)로 같은 SID 슬롯의 HP(raw+26 DWORD)·건설 비트(+40 bit0)를 읽는다. 덤프가 없거나 슬롯이 없으면 null이다. (2026-12-24 DN 2.418, DN-CP1529-1-02)
