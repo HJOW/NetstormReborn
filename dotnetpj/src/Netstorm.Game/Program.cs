@@ -98,7 +98,7 @@ internal static class Program
             McpServer? mcp = null;
             if (options.Mcp)
             {
-                mcp = new McpServer(() => { try { return UserDataRoot.Resolve().Captures(); } catch (InvalidOperationException) { return Path.Combine(Path.GetTempPath(), "netstorm-captures"); } });
+                mcp = new McpServer(() => { try { return UserDataRoot.Resolve().Captures(); } catch (InvalidOperationException) { return Path.Combine(Path.GetTempPath(), "netstorm-captures"); } }, OperatingSystem.IsWindows() ? () => new McpProcessAudioCapture() : null); // 녹화 소리는 Windows 프로세스 루프백이다(2.426).
                 mcp.Start(); driver.BindMcp(mcp);
             }
             using var game = new ClientHostGame(driver, options, startup, clock, palette);

@@ -3332,12 +3332,14 @@ cpppj/src/o/TypeLoadOrder.cpp	Netstorm.Assets/TypeLoadOrder.cs	128f8b956fdf190b9
 cpppj/src/o/TypeLoadOrder.cpp	Netstorm.Core/Original/RiftTypeLoadOrder.cs	c2d292277d843ecc690a11787b8892afad5143f2	port
 cpppj/src/o/TypeParser.cpp	Netstorm.Core/Original/RiftTypeDefinition.cs	c2d292277d843ecc690a11787b8892afad5143f2	port
 cpppj/src/o/UnpopVtables.inc	Netstorm.Core/Original/OriginalUnpopDisplay.Data.cs	fbc27346564e5245d36c00e0b151777204a22efe	L1
+cpppj/src/platform/AudioLoopback.cpp	Netstorm.Game/McpProcessAudioCapture.cs	592dd9f67cb208bdb60008b7c15977841939fbe8	port
+cpppj/src/platform/AudioLoopback.h	Netstorm.Game/McpProcessAudioCapture.cs	592dd9f67cb208bdb60008b7c15977841939fbe8	port
 cpppj/src/platform/Bitmap.cpp	Netstorm.Client/Display/ScreenCapture.cs	f0a08f08d86df0b44ca007c35dcb4eeb9fbf21a9	port
 cpppj/src/platform/ErrorLog.cpp	Netstorm.Game/ErrorLog.cs	2beea80003acad53278b2d778286dc355040e87c	port
 cpppj/src/platform/ErrorLog.cpp	Netstorm.Game/HostAudioLog.cs	d7fc71b0e2e80b21fc0a5d7ca3c3f388dbc8e568	port
 cpppj/src/platform/ErrorLog.h	Netstorm.Game/ErrorLog.cs	2beea80003acad53278b2d778286dc355040e87c	port
-cpppj/src/platform/FrameRecorder.cpp	Netstorm.Client/Automation/McpFrameRecorder.cs	7c3abaf298636d47172b2709d4be413e1efbcfd5	session
-cpppj/src/platform/FrameRecorder.h	Netstorm.Client/Automation/McpFrameRecorder.cs	7c3abaf298636d47172b2709d4be413e1efbcfd5	session
+cpppj/src/platform/FrameRecorder.cpp	Netstorm.Client/Automation/McpFrameRecorder.cs	7c3abaf298636d47172b2709d4be413e1efbcfd5	port
+cpppj/src/platform/FrameRecorder.h	Netstorm.Client/Automation/McpFrameRecorder.cs	7c3abaf298636d47172b2709d4be413e1efbcfd5	port
 cpppj/src/platform/UserDataRoot.cpp	Netstorm.Game/UserDataRoot.cs	9b8f4a9010405c10c91cbe843ca9afa5c371d252	port
 cpppj/src/platform/UserDataRoot.h	Netstorm.Game/UserDataRoot.cs	9b8f4a9010405c10c91cbe843ca9afa5c371d252	port
 cpppj/src/root/AddressCodec.cpp	Netstorm.Client/ClientPlayerMenuAddress.cs	455bf786597ef56b4105184b87411f512ab11e19	port

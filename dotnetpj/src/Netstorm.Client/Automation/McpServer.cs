@@ -67,13 +67,17 @@ public sealed class McpServer : IDisposable
     /// <summary>stdin이 닫혔는지다(읽기 스레드가 쓰고 잠금으로 보호).</summary>
     private bool _inputClosed;
     /// <summary>영상 녹화기다(게임 스레드 전용).</summary>
-    private readonly McpFrameRecorder _recorder = new();
+    private readonly McpFrameRecorder _recorder;
     /// <summary>녹화 폴더의 기본 상위 경로를 정하는 장치다.</summary>
     private readonly Func<string> _capturesRoot;
 
     /// <summary>녹화 상위 폴더 장치로 서버를 만든다.</summary>
     /// <param name="capturesRoot">사용자 Captures 폴더를 돌려주는 장치다.</param>
-    public McpServer(Func<string> capturesRoot) => _capturesRoot = capturesRoot ?? throw new ArgumentNullException(nameof(capturesRoot));
+    /// <param name="audioFactory">녹화 소리 캡처 공장이다(없으면 영상만). 2026-12-24 DN 2.426에서 추가했다.</param>
+    public McpServer(Func<string> capturesRoot, Func<IMcpAudioCapture>? audioFactory = null)
+    {
+        _capturesRoot = capturesRoot ?? throw new ArgumentNullException(nameof(capturesRoot)); _recorder = new McpFrameRecorder(audioFactory);
+    }
 
     /// <summary>stdin이 닫혔거나 quit 도구가 호출되어 게임을 끝내야 하는지다.</summary>
     public bool QuitRequested { get { lock (_queueLock) return _quitCalled || (_inputClosed && _queue.Count == 0 && _pending.Count == 0); } }
