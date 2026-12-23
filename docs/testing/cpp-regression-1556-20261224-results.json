@@ -1,0 +1,25 @@
+{
+  "unit": 1556,
+  "productUnit": 1555,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "sourceCommit": "f7fbdf8c891ccd4cf40ee38509a8ee0fcbef546e",
+  "registered": 5503,
+  "completed": 5503,
+  "failedChecks": 0,
+  "ctestExit": 0,
+  "ctestSeconds": 670.39,
+  "ctestTotalSeconds": 670.69,
+  "completedOkLines": 5501,
+  "command": "ctest --test-dir cpppj/build -C Release -R '^netstorm_tests$' --output-on-failure -V",
+  "userData": "extracted/cpp-regression-1556/user-data",
+  "testExeSha256": "3f56243ac61a6de76d3d91e8bed0e8f8797a372eea036da9d5a09aa372eeb266",
+  "productHashes": {
+    "Netstorm.exe": "25574ef7c8ac3f5467c274d6d755dbae5a041ff84c75ce1a993d77fce223ed7b",
+    "R.exe": "d2ba717fd23a3bc8c788c5685a4b09e6f3289ebc223bbe1ed99683c3f96ee8d6"
+  },
+  "protectionUnchanged": true,
+  "evidenceRoot": "extracted/cpp-regression-1556",
+  "limitations": "기본 CTest 전체 판정. 집중131/GUI전체/자연플레이의 새 전수 확인은 아니다. CTest stdout/stderr 중간 삽입을 개별 이름 순서 대조로 확대하지 않는다."
+}
