@@ -31,7 +31,7 @@ E2946 문제 4(복구 읽기를 연결하면 `remote2` 첫 메뉴의 시각 조�
 
 ## 남은 것
 
-- EL-9-11: host·peer `reconnected`의 전체 객체 50BYTE·전투 seed·난수 소비·거주 구역 필드 대조. 이번 관측 범주(장기 전역·State·Registry·지형 목록/공간/TYPE·Deck 등)는 차이0이지만 50BYTE 전체 객체 비교는 관측 범주에 없다.
+- EL-9-11: host·peer `reconnected`의 전체 객체 50BYTE·전투 seed·난수 소비·거주 구역 필드 대조. 이번 관측 범주(장기 전역·State·Registry·지형 목록/공간/TYPE·Deck 등)는 차이0이지만 50BYTE 전체 객체 비교는 관측 범주에 없다. **(정정, E2963: 전체 Session 덤프의 `pool` 행이 50BYTE 풀 원문 전체를 해시로 비교하고 있어 이미 차이0이었다. EL-9-11은 E2963에서 완료.)**
 - EL-9-12~15·16(EV-8): 재접속 이후 끝 상태와 `UberReconnect.inc` 행 판정.
 - ~~실제 Electron 창 두 대의 냉시작 재접속~~ → **E2951에서 확인(아래).**
 

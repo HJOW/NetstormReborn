@@ -86,7 +86,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
     }
     try {
         await withCppRuntimeClockSources(async scope => {
-            const clients = [], replays = new Map(), crtReplays = new Map(), allocationReplays = new Map(), incomeReplays = new Map(), snapshots = new Set(), auxDifferences = [], arrayDifferences = [], wireDifferences = [], ownerDifferences = [], ownerObservations = []; // 같은 역할의 시계/할당 입력과 Native 부모 수명이다.
+            const clients = [], replays = new Map(), crtReplays = new Map(), allocationReplays = new Map(), incomeReplays = new Map(), snapshots = new Set(), auxDifferences = [], arrayDifferences = [], wireDifferences = [], ownerDifferences = [], ownerObservations = [], reconnectedCores = new Map(); // 같은 역할의 시계/할당 입력과 Native 부모 수명이다.
             // 한 역할의 앱을 그 역할의 실제 기록 장치로 올린다. 처음 세 앱과 재접속의 remote2가 같은 절차를 쓴다. (2026-12-23 EL-9-85)
             const startClient = async client => {
                 let phase = 0; const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports, startupStateCheck: client.startup.startupStateCheck, recovery: true, incomeAllocationReplay: capture === 'e2286' || capture === 'e2303' || capture === 'e2897' || capture === 'e2900' || capture === 'e2901' || capture === 'e2918' || capture === 'e2923' || capture === 'e2937' || capture === 'e2924' || capture === 'e2914' || capture === 'e2895' ? ({app,tape}) => { const source = new CppIncomeAllocationTapeSource(client.incomeAllocation,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed})); incomeReplays.set(client.role,source); return source; } : null, stateAllocationReplay: client.stateAllocation ? ({app,tape}) => { const source = new CppStateAllocationTapeSource(client.stateAllocation,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));allocationReplays.set(client.role,source);return source; } : null, crtReplay({app,tape}) { const source=new CppCrtClockTapeSource(client.crtClock,()=>({frame:app._gameClock.time().number,phase,offset:tape.position().consumed}));crtReplays.set(client.role,source);return source; }, socketReplay(channel, { app, tape }) { const source = new CppSocketTapeSource(client.socketTable, () => ({ frame: app._gameClock.time().number, phase, offset: tape.position().consumed })), replay = new CppSocketReplayDevices(source); replay.bind(channel); replays.set(client.role,{source,replay}); return replay; } });
@@ -176,6 +176,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     if (frame !== Number(expected.dump.rows.get('frame')[1])) continue;
                     const actual = app.sessionDump(); assert.equal(actual, app.sessionDump()); assertBoundary(app, tape, rows[at + 1]);
                     assert.deepEqual(compareSessionDumps(expected.text, actual), { differences: [], ignored: [] }, client.role + ' ' + label + ' 전체 Session');
+                    // reconnected 관측의 객체 풀 전체 해시(32768×50BYTE, free 잔여 포함)와 두 난수 상태를 역할별로 남겨 EL-9-11 판정에 쓴다. 비교 자체는 위 전체 Session 대조가 한다. (2026-12-23 EL-9-11)
+                    if (label === 'reconnected') reconnectedCores.set(client.role, { pool: expected.dump.rows.get('pool'), random: expected.dump.rows.get('random'), actualPool: actual.split('\n').find(line => line.startsWith('pool\t')), actualRandom: actual.split('\n').find(line => line.startsWith('random\t')) });
                     const gameplayDifferences = compareCppGameplayObservations(app._clientGameplay, client, label); // 원래 두 시점의 관측만 같은 실제 owner에서 읽는다.
                     assert.deepEqual(gameplayDifferences, [], client.role + ' ' + label + ' Gameplay 전역');
                     const surfaceDifferences = compareCppSurfaceTypeObservations(app._surfaceStorage?.types, client, label); // 같은 시점의 실제 TYPE만 비교한다.
@@ -361,6 +363,16 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 // 재기동한 remote2를 포함한 모든 관측의 GameAux 원시·배열·송신 물리와 별도 소유자도 차이0이어야 한다. (2026-12-23 EL-9-85·86)
                 assert.deepEqual(auxDifferences, [], '재접속 GameAux 원시 비트'); assert.deepEqual(arrayDifferences, [], '재접속 GameAux 배열 원소'); assert.deepEqual(wireDifferences, [], '재접속 GameAux 송신 물리'); assert.deepEqual(ownerDifferences, [], '재접속 별도 소유자');
                 assert.ok(ownerObservations.some(value => value.role === 'remote2' && value.label === 'reconnected'), 'remote2 reconnected 별도 소유자 관측');
+                // EL-9-11: host·peer(와 remote2)의 reconnected에서 전체 객체 풀 50BYTE 원문 해시와 비영 게임/CRT 난수 상태가 C++와 같다. (2026-12-23 EL-9-11)
+                for (const role of ['host', 'peer', 'remote2']) { // 세 역할의 관측을 각각 확인한다.
+                    const core = reconnectedCores.get(role);
+                    assert.ok(core, role + ' reconnected 객체 풀 관측');
+                    assert.deepEqual(core.pool.slice(0, 3), ['pool', '32768', '50'], role + ' 객체 풀 크기·폭');
+                    assert.equal(core.actualPool, core.pool.join('\t'), role + ' 객체 풀 전체 해시');
+                    assert.equal(core.actualRandom, core.random.join('\t'), role + ' 게임/CRT 난수 상태');
+                    assert.ok(Number(core.random[1]) !== 0 && Number(core.random[2]) !== 0, role + ' 비영 난수 상태');
+                }
+                console.info('EL-9-11 재접속 객체 풀·난수', JSON.stringify(Object.fromEntries([...reconnectedCores].map(([role, core]) => [role, { pool: core.pool.at(-1), random: core.random.slice(1) }]))));
                 return;
             }
             assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 1]); assert.equal(clients[0].app._clientLocal.state().phase[0],14); assert.equal(clients[0].app._campaignWorld.connecting,false);
