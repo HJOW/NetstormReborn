@@ -306,4 +306,6 @@
   - Whirlibase   : 훨리베이스
   - Whirligig    : 훨리기그
   - Vander Tower : 반더 타워
-* 도움말과 게임 내 팁 내용에서 NetstormHQ 관련 내용은 삭제하여야 한다. (홈페이지와 도메인이 없어져 접속이 불가능)
+* 도움말과 게임 내 팁 내용에서 NetstormHQ 관련 내용은 삭제하여야 한다. 
+  (NetstormHQ 홈페이지와 도메인이 없어져 접속이 불가능)
+  기술지원 관련 도움말 내용에서는 https://github.com/HJOW/NetstormReborn 주소를 안내한다.
