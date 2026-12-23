@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Globalization;
 using System.Text;
 using Netstorm.Core.Original;
 
@@ -32,6 +31,8 @@ public sealed class ClientMetaSearchHooks
 /// <summary>메타 State34~38의 실제 검색·주소·예약 순서를 실행한다.</summary>
 public static class ClientMetaSearchState
 {
+    /// <summary>State38이 자동 실행한 자기 서버에 접속할 주소다. cpppj CP1547·elecpj E2986과 같은 루프백이다. (2026-12-24 2.405, DN-CP1547-1)</summary>
+    public const string SelfServerAddress = "127.0.0.1";
     /// <summary>선택한 위치에 도달한 장치만 요구한다.</summary>
     private static T Need<T>(T? value) where T : class => value ?? throw new InvalidOperationException("메타 검색 상태의 실제 선택 장치 미연결");
     /// <summary>같은 상태 블록에서 선택한 비정렬 DWORD를 읽는다.</summary>
@@ -76,10 +77,10 @@ public static class ClientMetaSearchState
                 if (address[0] == 0 && address[1] == 0) { Need(hooks.Progress)("Root Server login failure.", false); Need(hooks.Request)(20); }
                 else
                 {
-                    if ((address[0] | (address[1] << 8)) == 6) throw new InvalidOperationException("LAN 전송의 SPX 주소는 범위 밖입니다");
-                    bool wildcard = (address[4] | address[5] | address[6] | address[7]) == 0;
-                    string endpoint = wildcard ? "*" : string.Join('.', address.AsSpan(4, 4).ToArray().Select(value => value.ToString(CultureInfo.InvariantCulture)));
-                    _ = Need(hooks.Connect)(endpoint, 0, 1); Write(state.Immediate, 0, 26); Write(state.Immediate, 0x34, 1);
+                    // 자기 서버는 루프백으로 접속한다. 다중 어댑터에서 hostname 첫 주소(예: WSL 가상 어댑터)와 R.exe의 LAN 주소가 달라
+                    // 서버가 로그인 요청(1Ch)에 응답하지 않던 문제를 cpppj CP1547 `MetaConnectionRuntime.cpp` 38분기와 같게 막는다.
+                    // 로컬 주소 조회와 family0 실패 분기·즉시26/zone1 쓰기 순서는 그대로다. (2026-12-24 2.405, DN-CP1547-1)
+                    _ = Need(hooks.Connect)(SelfServerAddress, 0, 1); Write(state.Immediate, 0, 26); Write(state.Immediate, 0x34, 1);
                 }
                 break;
             }

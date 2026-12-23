@@ -43,7 +43,7 @@ public sealed class ClientMetaSearchStateTests
         Assert.Equal(["progress", "close", "disconnect"], calls); Assert.Equal(0xa5a5a5a5u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
     }
 
-    /// <summary>자기 주소의 실패·IPv4·SPX 경계를 구분하고 즉시 상태 꼬리를 보존한다.</summary>
+    /// <summary>자기 주소의 실패를 구분하고, 성공이면 주소 값과 무관하게 루프백으로 접속하며 즉시 상태 꼬리를 보존한다(CPP1547, 2.405).</summary>
     [Fact]
     public void LocalAddressSelectsFailureOrChallengeConnect()
     {
@@ -57,9 +57,12 @@ public sealed class ClientMetaSearchStateTests
         Assert.Equal(["Root Server login failure.", "request20"], calls); calls.Clear();
         address[0] = 2; address[4] = 192; address[5] = 168; address[6] = 1; address[7] = 42;
         _ = ClientMetaSearchState.Run(38, state, hooks);
-        Assert.Equal(["192.168.1.42/0/1"], calls); Assert.Equal(26u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
-        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span[0x34..])); Assert.Equal(0x5a, state.Immediate.Span[4]);
-        address[0] = 6; Assert.Throws<InvalidOperationException>(() => ClientMetaSearchState.Run(38, state, hooks));
+        Assert.Equal(["127.0.0.1/0/1"], calls); Assert.Equal(26u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span[0x34..])); Assert.Equal(0x5a, state.Immediate.Span[4]); calls.Clear();
+        // 다중 어댑터: hostname 첫 주소가 가상 어댑터(172.30.240.1)여도 루프백으로 접속한다.
+        address[4] = 172; address[5] = 30; address[6] = 240; address[7] = 1;
+        _ = ClientMetaSearchState.Run(38, state, hooks);
+        Assert.Equal(["127.0.0.1/0/1"], calls);
     }
 
     /// <summary>34와 35는 같은 실제 검색 상태만 빌리고 서버 시작의 반환도 바꾸지 않는다.</summary>

@@ -2725,7 +2725,7 @@ cpppj/src/client/RawKnowledgeMenu.h	Netstorm.Client/Input/KnowledgeMenuScript.cs
 cpppj/src/client/RawKnowledgeMenu.cpp	Netstorm.Client/Gump/RawKnowledgeMenu.cs	35df08ace2a1eb81ee38e69e7482dd35951d4b82	port
 cpppj/src/client/RawKnowledgeMenu.h	Netstorm.Client/Gump/RawKnowledgeMenu.cs	35df08ace2a1eb81ee38e69e7482dd35951d4b82	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaConnectionState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
-cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaSearchState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
+cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaSearchState.cs	670a4501ccb5b2cadef027c6ce6bd9e858329e9a	port
 cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaConnectedState.cs	71636c9574801ce4f288783fcd32f1fea03fdc5a	port
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Game/HostCameraWorldView.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	port
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Game/ClientHostGame.MetaCameraView.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	port
