@@ -4199,3 +4199,9 @@ target_sources(netstorm_tests PRIVATE RemoteHitPointTests.cpp)
 add_executable(netstorm_remote_hp_tests FocusedTestMain.cpp RemoteHitPointTests.cpp SpriteHitPointBarTests.cpp ConstructionDataTests.cpp)
 target_link_libraries(netstorm_remote_hp_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_remote_hp_tests)
+
+# 메타 링 master 상실의 실제 CS/State33과 복구·서버 종료 경계를 검사한다.
+target_sources(netstorm_tests PRIVATE NativeMetaMasterLossTests.cpp)
+add_executable(netstorm_meta_master_loss_tests FocusedTestMain.cpp NativeMetaMasterLossTests.cpp)
+target_link_libraries(netstorm_meta_master_loss_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_meta_master_loss_tests)

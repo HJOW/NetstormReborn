@@ -1,0 +1,59 @@
+{
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "beforeFocused": {
+    "cases": 3,
+    "failed": 2,
+    "exit": 1,
+    "reason": "CS 참가자40기록 물리 범위"
+  },
+  "afterFocused": {
+    "cases": 3,
+    "failed": 0,
+    "exit": 0
+  },
+  "runs": {
+    "cpp-meta-master-1549-live": {
+      "port": 19180,
+      "serverClose": false,
+      "passed": true,
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 1,
+          "forced": true
+        }
+      ],
+      "battlePanelObservations": {
+        "host": 40,
+        "bot": 80
+      }
+    },
+    "cpp-meta-master-1549-close": {
+      "port": 19380,
+      "serverClose": true,
+      "passed": true,
+      "serverClosedAtBotFrame": 1590,
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "cleanup": [],
+      "battlePanelObservations": {
+        "host": 100,
+        "bot": 80
+      }
+    }
+  },
+  "protectedUnchanged": 2816,
+  "externalChange": "AGENTS.md 사용자 커밋4d40ffaef, 이미 재열람",
+  "products": {
+    "Netstorm.exe": "7c3c499589b78925ab54d4fab81855fc5e803e77a6c19d5ac3b55bfe9d64b9fe",
+    "R.exe": "6b34eab562b6a0550cef9a4f0786b58ecebf8d62d1cb18f86532222dd2ae48cb"
+  }
+}

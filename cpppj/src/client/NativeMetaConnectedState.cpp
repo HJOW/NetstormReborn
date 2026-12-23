@@ -58,7 +58,7 @@ o::LocalMissionParentResult InstallNativeMetaConnectedState(std::uint32_t select
             const auto master=FindMetaBattleMaster(g.challenge,g.player.battleOwner);const auto value=master<0 ? 0xffffffffU:Read(Participant(bytes,std::bit_cast<std::uint32_t>(master)),0xa8);
             if (g.cache.index!=std::bit_cast<std::uint32_t>(master) || g.cache.value!=value || g.cache.battle!=battle || g.cache.slot!=Read(own,0xa8)) {
                 g.cache.index=std::bit_cast<std::uint32_t>(master);g.cache.value=value;g.cache.battle=Read(own,0xa4);g.cache.slot=Read(own,0xa8);g.notified=0;CloseGamePeers(h);
-                if (std::bit_cast<std::uint32_t>(master)==g.player.battleOwner) Need(h.notifyMaster)();else ConnectMaster(g,h,master); //원문은 변경 분기의master=-1도 먼저 주소 접근하므로 임의 무시하지 않는다.
+                if (std::bit_cast<std::uint32_t>(master)==g.player.battleOwner) Need(h.notifyMaster)();else if (master>=0) ConnectMaster(g,h,master); // master 부재(-1)에는 다음 갱신을 기다린다. 원문의 배열 앞 주소 읽기를 막는11.01 수정이며 캐시·연결 정리·다음33 예약은 유지한다(CP1549).
             }
             if (std::bit_cast<std::uint32_t>(master)!=g.player.battleOwner && master!=-1) {
                 if (!Need(h.open)(9)) ConnectMaster(g,h,master);
