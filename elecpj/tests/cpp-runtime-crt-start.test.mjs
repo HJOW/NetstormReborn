@@ -338,6 +338,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
             if (!reconnect) assert.equal(plan.jobs.length,capture === 'e2233' ? 2606 : capture === 'e2238' ? 4568 : capture === 'e2247' ? 4375 : capture === 'e2250' ? 6894 : capture === 'e2251' ? 6778 : capture === 'e2252' ? 6818 : capture === 'e2253' ? 6777 : capture === 'e2259' ? 4378 : capture === 'e2261' ? 4531 : capture === 'e2264' ? 4499 : capture === 'e2267' ? 4228 : capture === 'e2286' ? 9161 : capture === 'e2937' ? 4299 : capture === 'e2924' ? 4434 : capture === 'e2923' ? 4348 : capture === 'e2918' ? 4389 : capture === 'e2914' ? 8421 : capture === 'e2901' ? 4342 : capture === 'e2900' ? 21707 : capture === 'e2897' ? 9897 : capture === 'e2895' ? 4376 : capture === 'e2303' ? 20384 : 4278);
             const lastRemoteJob = reconnect ? plan.jobs.filter(job => job.role === 'remote').at(-1) : null; // C++ 원격 기록의 마지막 완성 프레임이다.
             const jobs = [...plan.jobs], rejoin = reconnect ? recorded.clients[3] : null; // 재접속 프로세스의 기록이다.
+            const afterRemote = new Map(); // 원격 종료 뒤 역할별 프레임 경계 대조 횟수다(EL-9-12).
             if (rejoin) { // remote2의 기동과 프레임을 같은 벽시계 순서에 넣는다. 끝은 참가자 reconnected 관측 뒤의 자기 reconnected 프레임이다.
                 const rows = rejoin.frameTable.rows, last = Number(rejoin.snapshots.reconnected.dump.rows.get('frame')[1]);
                 for (let index = 0; index < rows.length; index++) { // 다른 역할과 같은 네 경계의 캡처 행을 작업으로 만든다.
@@ -353,6 +354,8 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     for (let at = 0; at <= 6; at += 3) menuFrame(second, at, false);
                     continue;
                 }
+                // 재접속 재생에서는 원격 종료 뒤(재입장 장면)에 C++ 프레임 경계를 몇 번 대조했는지 역할별로 센다(EL-9-12 판정 기록, 2026-12-23).
+                if (reconnect && job.wall > lastRemoteJob.wall) afterRemote.set(job.role, (afterRemote.get(job.role) ?? 0) + 1);
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
                 await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
                 // C++ 원격 프로세스가 끝난 지점에서 그 앱의 기록 장치를 반납한다. 뒤의 호스트/참가자는 자기 기록만 소비한다. (2026-12-23 EL-9-85)
@@ -372,6 +375,9 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     assert.equal(core.actualRandom, core.random.join('\t'), role + ' 게임/CRT 난수 상태');
                     assert.ok(Number(core.random[1]) !== 0 && Number(core.random[2]) !== 0, role + ' 비영 난수 상태');
                 }
+                // EL-9-12: 원격 종료 뒤 재입장 장면의 모든 프레임이 C++ 경계(시계·게임/CRT 난수·State·입력 위치)와 대조됐다. remote2는 기동부터 reconnected까지다.
+                for (const role of ['host', 'peer', 'remote2']) assert.ok((afterRemote.get(role) ?? 0) > 0, role + ' 원격 종료 뒤 프레임 경계 대조');
+                console.info('EL-9-12 원격 종료 뒤 프레임 경계 대조', JSON.stringify(Object.fromEntries(afterRemote)));
                 console.info('EL-9-11 재접속 객체 풀·난수', JSON.stringify(Object.fromEntries([...reconnectedCores].map(([role, core]) => [role, { pool: core.pool.at(-1), random: core.random.slice(1) }]))));
                 return;
             }
