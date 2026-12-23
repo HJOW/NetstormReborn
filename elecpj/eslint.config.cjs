@@ -22,7 +22,7 @@ module.exports = [
     },
     {
         // 메인 프로세스·preload·설정·도구는 CommonJS 이며 Node 전역을 쓴다.
-        files: ['*.{js,cjs}', 'main/**/*.js', 'preload/**/*.js', 'tools/**/*.{js,cjs}'],
+        files: ['*.{js,cjs}', 'main/**/*.js', 'preload/**/*.js', 'tools/**/*.{js,cjs}', 'server/**/*.cjs'], // server/는 19차 단독 Node 서버 진입이다(2026-12-23 E2987).
         languageOptions: { sourceType: 'commonjs', globals: globals.node },
     },
     {

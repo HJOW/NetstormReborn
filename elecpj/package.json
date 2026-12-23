@@ -18,7 +18,8 @@
     "test:display": "node tools/smoke-display.mjs",
     "port-map": "node tools/port-map-seed.mjs --check",
     "boundaries": "node tools/feature-boundaries.mjs --check",
-    "start": "electron ."
+    "start": "electron .",
+    "server": "node server/netstorm-server.cjs"
   },
   "engines": {
     "node": "^22.13.0 || >=24.0.0"

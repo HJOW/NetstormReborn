@@ -12,6 +12,10 @@ Windows 사용자 파일은 Saved Games의 `Netstorm` 아래에 저장한다. �
 
 창을 열지 않는 기본 검사는 `npm --prefix elecpj test`, `npm --prefix elecpj run lint`, `npm --prefix elecpj run port-map`, `npm --prefix elecpj run boundaries`다. 실제 게임 창을 쓰는 검사와 전체 회귀는 다른 검사와 겹치지 않게 실행한다. 검사 결과 폴더는 새 경로를 지정하고, 사용자의 기존 폴더를 지우거나 덮어쓰지 않는다.
 
+## 단독 로컬 서버(AGENTS 19차, E2987)
+
+`node elecpj/server/netstorm-server.cjs [--port 6800] [--broadcast-port 8998] [--user-data <폴더>]`(또는 `npm --prefix elecpj run server`)로 cpppj `R.exe` 역할의 로컬 서버를 Electron 없이 띄운다. 게임 내장 서버와 같은 본체(`src/root`, 번들 `app/dist/root-host.cjs` — 먼저 `npm --prefix elecpj run build:host`)이며 LAN 모드만 연다. 끝내기는 콘솔 `stop`/`quit` 또는 Ctrl+C(종료 코드 0). 인자·경로·로그는 [사용법](elecpj-standalone-server-usage.md). 배포본 포함은 D-EL-10 결정 뒤 EL-15-06이다.
+
 ## 주요 검사 도구
 
 | 도구 | 용도와 호출 |

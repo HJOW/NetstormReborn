@@ -7,6 +7,7 @@
 //   CROSS_CASE=search-frames     : R.exe 선기동 뒤 elecpj 검색의 프레임별 State 다섯 블록(old·phase·immediate·current·next 첫 DWORD) 전환을 기록한다(EL-9-36).
 //   CROSS_CASE=search-quit       : 서버 없이 검색(35) 중 게임의 정상 종료를 요청해 종료 시간·코드와 UDP 반납을 본다(EL-9-36·EL-5-01).
 //   CROSS_CASE=search-cancel     : 서버 없이 검색(35) 중 진행 창 Cancel(원문 LeaveBattle,3)을 눌러 cpppj처럼 State3→4로 메인 메뉴에 돌아가는지 보고, R.exe를 띄워 다시 Multiplayer→검색→메타까지 재시도한다(EL-9-36).
+//   CROSS_ROOT=node             : 서버를 띄우는 사례(cpp-server-first, ring-seat의 CROSS_RING_SERVER=cpp 등)에서 R.exe 대신 elecpj 단독 Node 서버를 쓴다(19차, E2987).
 //   CROSS_CASE=ring-seat         : elec-server-first처럼 만난 뒤 elecpj가 가장 작은 번호의 링에 앉고, CPP는 환영 창을 닫고 화면을 남긴다. CROSS_CPP_RING=x,y가 있으면
 //                                  CPP도 그 화면점(앞선 보정 실행의 CPP 화면에서 고른 같은 링 좌석)을 눌러 앉고, 두 화면의 PlayerInfo 패널을 남긴다(EL-9-46, E2984).
 //                                  CROSS_RING_ORDER=cpp-first면 CPP가 먼저 앉아 Battlemaster가 된다.
@@ -80,7 +81,10 @@ function launch(name, file, args, cwd, env) {
 
 // CPP R.exe를 lan 모드로 띄우고 실제 UDP 검색 포트 bind를 기다린다.
 async function startRoot(game) {
-    const server = launch('root', path.join(game, 'R.exe'), ['lan'], game, { NETSTORM_USER_DATA: path.join(output, 'root-user') });
+    // CROSS_ROOT=node면 R.exe 대신 elecpj 단독 Node 서버(AGENTS 19차, elecpj/server/netstorm-server.cjs)를 같은 포트로 띄운다(EL-15-04, E2987).
+    const server = process.env.CROSS_ROOT === 'node'
+        ? launch('root', process.execPath, [path.join(root, 'server', 'netstorm-server.cjs'), '--port', String(basePort), '--broadcast-port', String(broadcastPort), '--user-data', path.join(output, 'root-user')], root, { NETSTORM_ROOT_PRESENCE_DATA: path.join(output, 'root-presence') })
+        : launch('root', path.join(game, 'R.exe'), ['lan'], game, { NETSTORM_USER_DATA: path.join(output, 'root-user') });
     await until(() => { if (server.entry.exit !== null) throw new Error('R.exe가 준비 전에 종료: ' + server.entry.exit); return sockets().some(row => row.proto === 'UDP' && row.pid === server.child.pid && portOf(row.local) === broadcastPort); }, 20000, 200, 'R.exe UDP bind');
     report.rootSockets = sockets().filter(row => row.pid === server.child.pid);
     return server;

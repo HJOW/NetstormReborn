@@ -28,6 +28,7 @@ elecpj/
     index.html      렌더러 문서와 게임 진입점.
     dist/           렌더러 및 메인용 코덱 번들(Git 제외).
   tests/            Node 검사(창을 띄우지 않음).
+  server/           AGENTS 19차 단독 로컬 서버 진입(netstorm-server.cjs). Electron 없이 Node로 내장 서버 본체를 실행한다.
   tools/            패키징·실제 창 검사·대응표·C++ 관측 도구.
   PORT_MAP.tsv      webpj 가 이식하지 않은 cpppj 단위(멀티·Edit·호스트·로컬 서버)의 elecpj 이식 대응표.
   webpack.config.js / webpack.host.config.js  렌더러와 메인용 코덱 번들 설정.
@@ -66,6 +67,10 @@ npm --prefix elecpj run test:display # 실제 두 언어 해상도 즉시 적용
 ## LAN 두 실행본 확인
 
 직접 확인하는 순서와 항목은 [LAN 확인 절차](../docs/elecpj-lan-user-check-20261222.md)에 있다. 같은 PC에서 두 개를 띄울 때는 `NETSTORM_USER_DATA`를 나누고, 참가자 폴더의 게임 포트를 `node elecpj/tools/set-lan-game-port.mjs <폴더> 6798`로 바꿔야 한다. `options.cfg`의 `gameServerPort`·`lanLobbyPort`·`lanServerAddress`는 cpppj와 같은 키로 읽고, 서버 주소는 입력할 때 저장한다.
+
+## 단독 로컬 서버(19차)
+
+게임 창 없이 cpppj `R.exe` 역할의 로컬 서버만 띄울 때는 `npm --prefix elecpj run build:host` 뒤 `node elecpj/server/netstorm-server.cjs`(기본 포트 6800·검색 8998, 끝내기 `stop`/Ctrl+C)를 쓴다. 인자와 파일 위치는 [단독 서버 사용법](../docs/elecpj-standalone-server-usage.md)에 있다.
 
 ## 패키지 폴더 만들기
 
