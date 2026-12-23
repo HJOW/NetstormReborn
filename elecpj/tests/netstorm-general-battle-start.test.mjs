@@ -467,5 +467,8 @@ test('LAN 전투의 LeaveBattle 1(퇴각)은 일반 이탈 부모가 받아 next
     const mode = { battle: app._surfaceStorage.ownerMode.battle, fort: app._surfaceStorage.ownerMode.fort, challenge: app._surfaceStorage.ownerMode.challenge, missionPost: app._clientGameplay.world.missionPost, known: app._clientGameplay.player.playerKnown };
     const event = { code: (0x020000c5 | InputCode.command) >>> 0, x: 1, y: 1 }; const run = app.platform.extensions.invoke('input.command', () => null, app, event); const fallback = run === null; if (run) run();
     const after = { fallback, next: state.next[0], world: app._campaignWorld === world, phase: state.phase[0], mode, abort: app._clientLocal.abortPending().value, outcome: app._clientSceneMusicState?.resultState };
-    assert.deepEqual({ fallback: after.fallback, next: after.next, world: after.world, phase: after.phase, abort: after.abort, outcome: after.outcome }, { fallback: false, next: 6, world: true, phase: 14, abort: 1, outcome: 3 }); assert.equal(mode.battle, true); await s.finish();
+    assert.deepEqual({ fallback: after.fallback, next: after.next, world: after.world, phase: after.phase, abort: after.abort, outcome: after.outcome }, { fallback: false, next: 6, world: true, phase: 14, abort: 1, outcome: 3 }); assert.equal(mode.battle, true);
+    const trace = []; for (let count = 0; count < 20 && !app._mainMenu.dialog; count += 1) { const value = s.poll(); if (value?.then) await value; trace.push([state.phase[0], state.next[0], Boolean(app._campaignWorld), Boolean(app._mainMenu.dialog)]); await new Promise(resolve => setTimeout(resolve, 20)); }
+    console.log('EL990 trace', JSON.stringify(trace.slice(0, 8)), JSON.stringify(app._mainMenu.dialog?.buttons?.map(button => [button.label, button.command?.name, button.command?.argument])));
+    await s.finish();
 });

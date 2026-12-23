@@ -37,6 +37,7 @@ const learnedTechnology=testAcid?[145,76]:[]; // 애시드 검사에서만 전�
 const element=testAcid?'rain':''; // 건설 하위 메뉴에서 고를 신전·워크샾의 자산 이름 앞부분이다. 빈 값이면 첫 항목이다. (2026-12-22)
 const testLanguage=Number(process.env.NETSTORM_LAN_TEST_LANGUAGE||1); // EL-9-70: 2 는 한국어 화면이다. (2026-12-22)
 const testLeave=process.env.NETSTORM_LAN_TEST_LEAVE==='1'; // EL-9-70: 참가자가 게임 메뉴로 전투를 떠나 양쪽 안내 화면을 남긴다. (2026-12-22)
+const testLeaveContinue=process.env.NETSTORM_LAN_TEST_LEAVE_CONTINUE==='1'; // EL-9-90·EL-CP1551-1: 참가자가 LeaveBattle,1로 퇴각한 뒤 결과 창(BattleOver)의 Continue(GoMultiplayer,1)가 LAN 선택 창을 여는지 본다. (2026-12-24 E2998)
 // 한국어 화면에서는 같은 단추를 번역 글자로 찾는다(xlat.korean 값).
 const koreanLabels={'Multiplayer':'멀티플레이어','Yes':'예','Start Battle':'전투 시작','Host Local Battle':'로컬 전투 열기','Join Local Battle':'로컬 전투 참가'};
 const testPray=process.env.NETSTORM_LAN_TEST_PRAY==='1'; // EL-9-31: 신전 뒤 사제의 실제 Pray 메뉴로 주문을 자연 획득해 양쪽 보유를 본다. (2026-12-22)
@@ -360,6 +361,19 @@ async function prayForSpell(source,target,owner){
     report.stages.push({name:'pray-complete',kinds,sp:[local.sp,remote.sp]});assert.deepEqual(kinds[0],kinds[1],'양쪽 주문 종류·플래그');assert.equal(local.sp,remote.sp,'양쪽 SP');
     await source.page.screenshot({path:path.join(source.directory,'pray-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-pray-after.png')});
 }
+// EL-9-90·EL-CP1551-1: cpppj CP1551 도구(`cpp_meta_master_loss_probe.py --result-continue`)처럼 원문 LeaveBattle(인자1, 퇴각)을 실제 입력 큐로 보내고,
+// 떠난 쪽 결과 창(BattleOver)의 GoMultiplayer(Continue) 단추를 실제 마우스로 눌러 LAN 선택 창이 열리는지 본다. (2026-12-24 E2998)
+async function retreatContinue(leaver){
+    await leaver.page.bringToFront();
+    await leaver.page.evaluate(()=>window.netstorm._clientInputQueue.pushCommand(0x020000c5,1,1));
+    await leaver.page.waitForFunction(()=>Boolean(window.netstorm._mainMenu.dialog?.buttons?.length),null,{timeout:60000});
+    const result=await leaver.page.evaluate(()=>{const value=window.netstorm._mainMenu.dialog;return{phase:window.netstorm._clientLocal.state().phase[0],buttons:value.buttons.map(button=>({label:String(button.label),command:String(button.command?.name??''),argument:String(button.command?.argument??'')}))};});
+    await leaver.page.screenshot({path:path.join(leaver.directory,'battle-over.png')});report.stages.push({app:leaver.name,name:'battle-over',result});
+    const go=result.buttons.find(button=>button.command.toLowerCase()==='gomultiplayer');assert.ok(go,'결과 창의 GoMultiplayer 단추');await click(leaver.page,go.label);
+    const host=testLanguage===2?koreanLabels['Host Local Battle']:'Host Local Battle';
+    await leaver.page.waitForFunction(text=>Boolean(window.netstorm._mainMenu.controlPoint(text)),host,{timeout:30000});
+    await leaver.page.screenshot({path:path.join(leaver.directory,'after-continue.png')});report.stages.push({app:leaver.name,name:'continue-lan-choice',control:host});
+}
 // 게임 메뉴 막대를 열어 모든 하위 메뉴의 글자를 모으고, 떠나기 항목을 실제 마우스로 눌러 확인 창과 상대의 안내 화면을 남긴다. (2026-12-22 EL-9-70)
 async function leaveBattle(leaver,stayer){
     await leaver.page.bringToFront();await leaver.page.locator('[data-netstorm="game-menu-button"]').click();await new Promise(resolve=>setTimeout(resolve,500));
@@ -508,7 +522,7 @@ try{
     if(testCarrier){await exerciseCarrier(host,host,peer,states[0].owner);await exerciseCarrier(host,peer,host,states[1].owner);} // 호스트 소유와 원격 Client 소유를 각각 검사한다.
     if(testAcid)await exerciseAcid(host,peer,states[0].owner);
     if(testPray){await buildAltar(host,peer,states[0].owner,'temple');await prayForSpell(host,peer,states[0].owner);}
-    if(testLeave)await leaveBattle(peer,host);
+    if(testLeaveContinue)await retreatContinue(peer); else if(testLeave)await leaveBattle(peer,host);
     if(testLocalName){
         const responder=await startResponder('netstorm-test-'+process.pid);
         try{
@@ -543,7 +557,7 @@ try{
         await quit(foreign);await quit(peerB);await quit(hostB);
         fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({output,last:report.recoveryMismatch.slice(-2),hostBAfter:report.hostBAfter}));process.exit(0);
     }
-    for(const app of [host,peer]){const file=path.join(app.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976);app.savedBytes=fs.statSync(file).size;} // 각 사용자 저장 파일의 실제 크기를 확인한다.
+    for(const app of testLeaveContinue?[]:[host,peer]){const file=path.join(app.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976);app.savedBytes=fs.statSync(file).size;} // 각 사용자 저장 파일의 실제 크기를 확인한다(퇴각 Continue 검사는 참가자가 이미 전투를 떠나 건너뛴다).
     if(testMod){
         // 두 앱이 같은 고정 구성·seed·전투 ID로 MOD를 실행하는지 먼저 본다.
         await until(async()=>{const rows=await Promise.all([modState(host.page),modState(peer.page)]);return rows.every(row=>row.battle?.ready&&row.battle.seedKnown);},60000,250);

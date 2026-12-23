@@ -28,7 +28,9 @@ export function makeNetstormFortMusic(app, requestOverride) {
         // 실제 전체 cleanup 뒤에만 감독을 메뉴 모드로 재개해 결과 잠금 만료를 기존 앱 프레임이 처리하게 한다.
         restore: () => {
             if (!retained || requestOverride) return;
-            if (app._sceneMusic && app._sceneMusic !== retained) throw new Error('Native 메뉴 정리 중 음악 감독이 교체되었습니다');
+            // 전체 정리 중 다른 State 경로(장면 시작/종료)가 새 감독을 만들었으면 그 감독을 끝내고, 결과 곡 선택/잠금을 가진 보관 감독으로 되돌린다.
+            // 전에는 예외로 끝나 LAN 퇴각 뒤 State6의 결과 창(BattleOver)이 뜨지 않았다(음향 장치가 있는 실제 앱에서만 재현). (2026-12-24 E2998, EL-9-90)
+            if (app._sceneMusic && app._sceneMusic !== retained) { const replaced = app._sceneMusic; app._sceneMusic = null; replaced.end(); }
             retained.beginMenu(); app._sceneMusic = retained;
         },
     };
