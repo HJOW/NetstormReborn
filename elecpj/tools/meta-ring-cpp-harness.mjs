@@ -90,7 +90,9 @@ async function openElecMeta() {
 try {
     const game = prepareGame();
     await openElecMeta(); log({ stage: 'elec-meta' });
-    cpp = startCppMcp(game);
+    // HARNESS_NO_CPP=1이면 CPP 없이 elecpj만 메타에 두고 명령을 받는다(elecpj 화면 탐침용, 2026-12-24 EL-9-89).
+    if (process.env.HARNESS_NO_CPP === '1') cpp = { child: { exitCode: null, stdin: { write() {}, end() {} }, kill() {} }, call: async () => ({ error: { message: 'CPP 없음' } }) };
+    else cpp = startCppMcp(game);
     log({ stage: 'cpp-init', result: await cpp.call('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'meta-ring-harness', version: '1' } }) });
     cpp.child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
     const commands = path.join(output, 'cmd.jsonl'); fs.writeFileSync(commands, '');

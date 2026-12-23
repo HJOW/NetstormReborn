@@ -193,6 +193,10 @@ test('메뉴 Host/Start의 Poll은 실제 비동기 시작을 끝내고 Cancel �
     const point = app._mainMenu.controlPoint('Cancel'); app._mainMenu.pointerDown(point.x, point.y); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 Cancel'), app); app._mainMenu.pointerUp(point.x, point.y); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 뗌'), app);
     assert.equal(app._clientLocal.state().next[0], 6); assert.equal(s.poll(), true); assert.notEqual(app._campaignWorld, first);
     const returned = app._mainMenu.dialog; assert.ok(returned?.buttons?.length); returned.onCommand(returned.buttons[0].command); // 실제 BattleOver3의 확인 버튼으로 다음 메뉴 입력을 연다.
+    // CPP1551: BattleOver의 Continue(`GoMultiplayer,1`)는 옵션 Connect와 같은 번호로 큐에 올라 LAN 선택 창(Local TCP/IP Battle)을 연다. (2026-12-24 E2993, EL-CP1551-1)
+    assert.equal(String(returned.buttons[0].command.name).toLowerCase(), 'gomultiplayer');
+    const queued = []; while (!app._clientInputQueue.empty) queued.push(app._clientInputQueue.pop(false)); // 이 시험은 Host/Start를 다시 쓰므로 LAN 선택 창은 열지 않고 큐에 오른 명령만 본다.
+    assert.ok(queued.some(event => (event.code & 0x03ffffff) === 0x020000c4 && event.y === 1), 'Continue는 Connect(인자1)로 큐에 오른다');
     app._gameData.setInt('minBattlePlayers', 1); const second = await startFromMenu(s), session = second.session(); assert.notEqual(second, first);
     // 이전 listener/연결표를 되살리지 않고 새 실제 TCP/타이머의 Ready를 기다린다.
     for (let count = 0; count < 400 && !session.localConnectionReady(); count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }

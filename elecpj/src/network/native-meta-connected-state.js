@@ -38,7 +38,9 @@ function* connectedSteps(selected,g){
    const master=findMetaBattleMaster(g.challenge,g.player.battleOwner),value=master<0?0xffffffff:read(participant(cs,master>>>0),0xa8);
    if(g.cache.index!==(master>>>0)||g.cache.value!==value||g.cache.battle!==battle||g.cache.slot!==read(own,0xa8)){
     g.cache.index=master>>>0;g.cache.value=value;g.cache.battle=read(own,0xa4);g.cache.slot=read(own,0xa8);g.notified=0;yield* closePeerSteps();
-    if((master>>>0)===(g.player.battleOwner>>>0))yield{name:'notifyMaster',args:[]};else yield* connectMasterSteps(g,master);
+    // master 부재(-1)에는 참가자 주소를 읽거나 접속하지 않고 다음 State33 갱신을 기다린다. cpppj CP1549의 11.01 의도적 차이와 같다(원본은 참가자 배열 앞을 읽을 수 있다).
+    // 캐시/통지 갱신·연결 정리·다음33은 유지한다. (2026-12-24 E2993, EL-CP1549-1)
+    if((master>>>0)===(g.player.battleOwner>>>0))yield{name:'notifyMaster',args:[]};else if(master>=0)yield* connectMasterSteps(g,master);
    }
    if((master>>>0)!==(g.player.battleOwner>>>0)&&master!==-1){const isOpen=yield{name:'open',args:[9]};if(!isOpen)yield* connectMasterSteps(g,master);const status=yield{name:'status',args:[9]};if((status|0)!==0&&!g.notified){g.notified=1;yield{name:'sendLogin',args:[]};g.state.next[0]=33;return 'Commit';}}
   }g.state.next[0]=33;break;

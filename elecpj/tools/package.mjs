@@ -15,6 +15,8 @@ import { legacySourceRoot } from '../main/app-paths.js';
 export const TARGETS = Object.freeze(['win32-x64', 'win32-arm64', 'linux-x64', 'linux-arm64', 'darwin-arm64']);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // Electron 프로젝트의 확정 경로다.
 const REPOSITORY = path.dirname(ROOT); // 자료·글꼴·원본 아이콘을 읽는 저장소 루트다.
+// 배포에서 빼는 개인 프로필 fort 이름(소문자)이다. 원본 개발자의 멀티 이름/ID가 들어 있다. (2026-12-24 E2993, EL-CP1552-1)
+export const PERSONAL_PROFILE_FORTS = new Set(['myonlinegame.fort']);
 
 // AMD와 추가 기여자의 모든 고지가 남도록 원본 FSR 헤더 및 허가문을 배포한다.
 export function copyFsrNotices(directory) {
@@ -108,6 +110,8 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
     fs.mkdirSync(path.join(editorMaps, 'd'), { recursive: true });
     for (const entry of fs.readdirSync(legacyMaps, { withFileTypes: true })) { // 원본 폴더에서 일반 맵/언어 파일만 읽고 기존 공개 자산은 덮지 않는다.
         if (!entry.isFile() || !languages.has(path.extname(entry.name).toLowerCase())) continue;
+        // 원본 개발자 개인 멀티 이름/ID가 든 프로필은 배포하지 않는다. 없으면 첫 Multiplayer에서 이름 입력과 새 ID를 만든다. (2026-12-24 E2993, EL-CP1552-1: cpppj CP1552와 같은 제외)
+        if (PERSONAL_PROFILE_FORTS.has(entry.name.toLowerCase())) continue;
         fs.copyFileSync(path.join(legacyMaps, entry.name), path.join(editorMaps, 'd', entry.name), fs.constants.COPYFILE_EXCL);
     }
     // 원문 서버 페이지는 불변 외장 자산이며 사용자 설정/로그는 여기에 쓰지 않는다.
@@ -140,6 +144,8 @@ export function verifyPackage(directory, platform, arch) {
     for (const file of [layout.executable, path.join(application, 'main', 'main.js'), path.join(application, 'preload', 'preload.js'), path.join(application, 'app', 'dist', 'netstorm-electron.bundle.js'), path.join(application, 'app', 'dist', 'options-host.cjs'), path.join(application, 'app', 'dist', 'editor-host.cjs'), path.join(application, 'app', 'dist', 'root-host.cjs'), path.join(application, 'app', 'dist', 'recovery-host.cjs'), path.join(layout.resources, 'data', 'manifest.json'), path.join(layout.resources, 'data', 'netstorm.tarc'), path.join(layout.resources, 'editor-maps', 'd', 'TEST01.fort'), path.join(layout.resources, 'editor-maps', 'd', 'TEST01.english'), path.join(layout.fonts, 'Galmuri11.woff2'), path.join(layout.fonts, 'NotoSansJP-VariableFont_wght.ttf'), path.join(directory, 'licenses', 'manifest.json')]) {
         if (!fs.statSync(file).isFile()) throw new Error('배포판 필수 파일이 없습니다: ' + file);
     }
+    // 개인 프로필 fort는 배포 금지다(CPP1552). 편집 지도 폴더에 들어가면 실패로 알린다. (2026-12-24 E2993, EL-CP1552-1)
+    for (const name of fs.existsSync(path.join(layout.resources, 'editor-maps', 'd')) ? fs.readdirSync(path.join(layout.resources, 'editor-maps', 'd')) : []) if (PERSONAL_PROFILE_FORTS.has(name.toLowerCase())) throw new Error('배포판에 개인 프로필 fort가 있습니다: ' + name);
     // 실제 세 서버 템플릿이 빠지거나 소스와 다르면 배포 성공으로 세지 않는다.
     for (const name of ['Admin.server', 'Update.server', 'Guild.server']) if (!fs.readFileSync(path.join(layout.resources, 'server', name)).equals(fs.readFileSync(path.join(REPOSITORY, 'cpppj', 'assets', 'server', name)))) throw new Error('배포 서버 템플릿 바이트가 다릅니다: ' + name);
     if (!fs.readFileSync(path.join(application, 'app', 'favicon.ico')).equals(fs.readFileSync(path.join(REPOSITORY, 'webpj', 'www', 'favicon.ico')))) throw new Error('원본 favicon 바이트가 다릅니다.');

@@ -117,3 +117,8 @@ test('재접속 제품 장치는 현재 SP float·표시 이름·살아 있는 N
     try { assert.throws(() => devices.localSp(), /교체한/); assert.throws(() => devices.closeAll(), /교체한/); }
     finally { app._clientLocal = previous; }
 });
+
+// CPP1551: 전투 결과 창의 Continue(`GoMultiplayer,1`)는 옵션 Connect와 같은 0x020000c4이며 대소문자를 가리지 않는다. (2026-12-24 E2993, EL-CP1551-1)
+test('GoMultiplayer는 Connect와 같은 명령 번호다(CPP1551)', () => {
+    for (const name of ['GoMultiplayer', 'gomultiplayer', 'GOMULTIPLAYER', 'Connect']) assert.equal(clientHtmlScriptCode(name), 0x020000c4, name);
+});

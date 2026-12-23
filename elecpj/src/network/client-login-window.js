@@ -47,7 +47,7 @@ export function clientHtmlScriptCode(name) {
     switch (lower) {
     case 'tell': return 0x02000095; case 'donothing': return 0x02000089; case 'startdemo': return 0x020000c0;
     case 'config': return SCRIPT_CONFIG; case 'warning': return SCRIPT_WARNING; case 'viewspot': return VIEW_SPOT_COMMAND;
-    case 'movedialog': return MOVE_DIALOG_COMMAND; case 'setowner': return SET_OBJECT_OWNER_COMMAND; case 'connect': return 0x020000c4; case 'salvage': return 0x0200005d;
+    case 'movedialog': return MOVE_DIALOG_COMMAND; case 'setowner': return SET_OBJECT_OWNER_COMMAND; case 'connect': case 'gomultiplayer': return 0x020000c4; /* GoMultiplayer는 Connect와 같은 번호다(cpppj CP1551, 2026-12-24 E2993 EL-CP1551-1). */ case 'salvage': return 0x0200005d;
     default: break;
     }
     const money = sendMoneyScriptCode(name); if (money !== 0xffffffff) return money;
