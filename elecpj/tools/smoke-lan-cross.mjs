@@ -384,6 +384,7 @@ try{
    break elecHost;
   }
   await click(host.page,'Start Battle');
+  if(process.env.CROSS_DN_START_SHOTS==='1'){for(let shot=0;shot<24;shot+=1){await dnSnap(dn,`dn-start-${String(shot).padStart(2,'0')}`);await sleep(250);}} // DN-MP-03-02(2026-12-24 DN 2.421): 일반 시작 직후 DN 진행 안내를 촘촘히 남긴다.
   let state=null;await until(async()=>{state=await battleState(host.page);return state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0;},90000,250);
   report.stages.push({app:'Host',name:'battle-ready-host',...state});await host.page.screenshot({path:path.join(host.directory,'battle.png')});
   await sleep(8000);await dnSnap(dn,'dn-battle');await host.page.screenshot({path:path.join(host.directory,'battle-later.png')});
@@ -489,6 +490,7 @@ try{
    // DN 호스트를 같은 사용자 루트로 다시 띄운다. 넘겨받은 서버는 elecpj 참가자의 게임 포트에서 듣는다.
    const dn2=dnStart('DnHost',['--test-peer-port',String(elecGamePort),'--set','passedDiags=1;WelcomeGiven=1;startupStateCheck=1;gameServerPort='+dnGamePort+';lanLobbyPort='+port+';lanServerAddress=127.0.0.1'],path.join(output,'dn-follow2.txt'));
    await sleep(13000);await dnSnap(dn2,'dn-question');dnSend(dn2,'5\tclick\tscreen:375,342');
+   if(process.env.CROSS_DN_START_SHOTS==='1'){for(let shot=0;shot<24;shot+=1){await dnSnap(dn2,`dn-reconnect-${String(shot).padStart(2,'0')}`);await sleep(250);}} // DN-MP-03-02(2026-12-24 DN 2.421): 저장 재접속 직후 DN 진행 안내를 촘촘히 남긴다.
    const players=()=>peer.page.evaluate(()=>{const rows=window.netstorm._clientPlayers.records(),out=[];for(let o=1;o<9;o++){const v=new DataView(rows.buffer,rows.byteOffset+o*180,180);out.push({owner:o,flags:v.getUint32(0x50,true)});}return out.filter(x=>x.flags);});
    await sleep(20000);report.playersAfterResume=await players();await dnSnap(dn2,'dn-after-resume');await peer.page.screenshot({path:path.join(peer.directory,'after-dn-resume.png')});
    report.dn2Alive=dn2.exitCode===null;assert.equal(dn2.exitCode,null,'재접속한 DN 종료');
