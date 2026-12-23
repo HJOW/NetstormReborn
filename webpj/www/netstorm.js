@@ -3680,7 +3680,7 @@ export class Netstorm {
     _startSkirmish(settings) {
         if (this.options.startSkirmish) return Boolean(this.options.startSkirmish(settings));
         if (!this._assetLoader || !this._clientGuide || !this._gameData || this._state !== AppState.MAIN_MENU) { console.warn('Netstorm: 스커미시 시작에 필요한 자료·Guide·메인 메뉴가 없습니다.'); return false; }
-        const launch = buildSkirmishLaunch(settings, Math.floor(Math.random() * 0x100000000) >>> 0);
+        const launch = buildSkirmishLaunch(settings, Math.floor(Math.random() * 0x100000000) >>> 0, originalLanguageNumber(this._gameData.productLanguage)); // 선택 언어를 시작 브리핑에도 넘긴다(2026-12-24 E2992, WB/EL-CP1554-1).
         if (!launch.islands.length) { console.warn('Netstorm: 스커미시 시작 섬 후보가 모자랍니다.'); return false; }
         return this._queueMissionStart(() => {
             const loading = this._missionLoadingWindow;

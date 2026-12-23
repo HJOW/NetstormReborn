@@ -27,7 +27,7 @@ test('Players 메뉴 동작: 송금·모두 보내기·동맹 요청이 큐를 �
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2500);
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2500);
   // 고정 300 송금: 로컬 SP 가 300 줄고 큐가 비며 AI 지갑이 늘어난다.
   const before = await money(page); const walletBefore = await wallet(page, 2);
   await push(page, 0x02000120, 0, 2);

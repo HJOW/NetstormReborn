@@ -28,7 +28,7 @@ test(`스커미시 관찰: AI ${AI}명 난이도 ${DIFF} 동맹 ${ALLY}`, async 
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!');
+  await clickLabel(page, 'Start');
   // 소유자별 객체 수와 TYPE 이름별 개수(상위), 사제 생존, 열린 안내 창 단추를 읽는다.
   const sample = () => page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), types = app._gameAssets.types(); const owners = {};
     for (const { object } of session.world().objects()) { const bucket = owners[object.owner] ??= { total: 0, kinds: {} }; bucket.total += 1; const name = types[object.type - 70]?.assetName ?? `t${object.type}`; bucket.kinds[name] = (bucket.kinds[name] ?? 0) + 1; }

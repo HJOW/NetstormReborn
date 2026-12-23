@@ -37,7 +37,7 @@ for (const [index, item] of CASES.entries()) {
     await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
     await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
     await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-    await clickLabel(page, 'Go!');
+    await clickLabel(page, 'Start');
     const before = await page.evaluate(() => window.netstorm._gameClock.gameSeconds());
     // 진행하는 동안 1초마다 안내 창이 떠 있으면 닫고, 오류가 나면 바로 멈춰 원인을 알린다.
     for (let tick = 0; tick < SECONDS && errors.length === 0; tick += 1) {

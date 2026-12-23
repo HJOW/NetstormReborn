@@ -18,7 +18,7 @@ test(`스커미시 생산 항목의 열과 클릭 ${width}x${height}`, async ({ 
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu'); await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._clientGuide?.current()?.script.name === 'Skirmish' && window.netstorm._clientGuide.current().runtime.gate.started === 1, null, { timeout: 90000 });
-  await clickLabel(page, 'Go!'); await page.waitForFunction(() => !window.netstorm._mainMenu.dialog);
+  await clickLabel(page, 'Start'); await page.waitForFunction(() => !window.netstorm._mainMenu.dialog);
   // 많은 항목 조건을 만드는 시험 입력이다. 실제 Deck API와 생산 동기화·Gump 부착은 제품 본문을 실행한다.
   // 24개에서 25개, 48개, 다시 24개로 변경해 같은 제품 패널을 재부착한다.
   for (const count of [24, 25, 48, 24, 48]) {

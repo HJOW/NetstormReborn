@@ -24,12 +24,14 @@ function cString(text) {
 // 원본 256바이트 지역 결과를 넘는 입력만 거부한다. NUL 까지 들어갈 1바이트를 확보한다.
 function bounded(value) { if (value.length >= FORMAT_BYTES) throw new RangeError('메뉴 원본 포맷 버퍼 한도 초과'); return value; }
 // 실제 추가 인자가 없는 원본 포맷 경로다. %% 는 한 '%' 로 출력하고 다른 '%' 변환은 이 래퍼가 원본에서 인자를 넘기지 않는 무효 스택 입력이므로 호스트에서 거부한다.
+// 끝에 홀로 남은 '%' 는 원본 무인자 vsprintf(msvcrt)처럼 버린다(비활성 '50%' 전투 옵션 값 등). (2026-12-24 E2992, WB/EL-CP1550-1: cpppj CP1550 MenuGumpControls::NoArguments 와 같다)
 function noArguments(source) {
     source = cString(source); let result = '';
     // 출력 순서와 %% 소비를 유지하며 원본 버퍼 밖 결과를 쓰기 전에 확인한다.
     for (let index = 0; index < source.length; index += 1) {
         if (source[index] === '%') {
-            if (index + 1 >= source.length || source[index + 1] !== '%') throw new TypeError('무인자 메뉴 서식에 변환 인자 없음');
+            if (index + 1 >= source.length) break;
+            if (source[index + 1] !== '%') throw new TypeError('무인자 메뉴 서식에 변환 인자 없음');
             index += 1;
         }
         result += source[index];

@@ -34,7 +34,7 @@ test('Send X 숫자 창: 숫자만 받고 OK/Enter 로 송금하며 Cancel 은 �
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2500);
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2500);
 
   // Send X(0x02000100) 명령은 대상 owner 2 로 숫자 창을 연다. 처음 입력은 선택된 `0` 이고, 창은 화면 가운데(200×104)에 놓인다.
   await push(page, 0x02000100, 0, 2);

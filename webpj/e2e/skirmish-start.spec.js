@@ -11,7 +11,7 @@ async function clickLabel(page, label) {
   await page.mouse.click(point.x, point.y, { delay: 60 });
 }
 
-// 저장된 설정으로 스커미시를 시작해 브리핑 창까지 기다린 뒤 Go! 를 누르고 게임 시계가 흐르는지 돌려준다.
+// 저장된 설정으로 스커미시를 시작해 브리핑 창까지 기다린 뒤 시작 단추(영어 Start, CPP1554 뒤 Go! 대신)를 누르고 게임 시계가 흐르는지 돌려준다.
 async function runSkirmish(page, values) {
   const errors = []; page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript((extra) => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, ...extra } })), values);
@@ -25,7 +25,7 @@ async function runSkirmish(page, values) {
     await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 90000 });
   } catch (error) { throw new Error(`${error.message}\n오류: ${errors.join('\n')}`, { cause: error }); }
   const before = await page.evaluate(() => { const app = window.netstorm; return { run: app._gameData.getInt('skirmishRun'), players: app._skirmishPlan.islands.length, central: Array.from(app._skirmishPlan.central), mapSize: app._skirmishPlan.mapSize, clock: app._gameClock.gameSeconds() }; });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(6000);
+  await clickLabel(page, 'Start'); await page.waitForTimeout(6000);
   const after = await page.evaluate(() => { const app = window.netstorm; return { clock: app._gameClock.gameSeconds(), paused: app._gameClock.paused(), dialog: Boolean(app._mainMenu.dialog), missionType: app._clientGuide.current().script.missionType() }; });
   return { before, after, errors };
 }

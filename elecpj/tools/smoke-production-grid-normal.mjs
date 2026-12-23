@@ -79,7 +79,7 @@ try {
     } else {
         await clickLabel('Campaign'); await clickLabel('Skirmish'); await clickLabel('Start');
         await page.waitForFunction(() => window.netstorm?._clientGuide?.current()?.script.name === 'Skirmish' && window.netstorm._clientGuide.current().runtime.gate.started === 1, null, { timeout: 90000 });
-        await clickLabel('Go!');
+        await clickLabel('Start');
     }
     await page.waitForFunction(() => !window.netstorm._mainMenu.dialog);
     await page.waitForFunction(() => window.netstorm._campaignWorld.session().localConnectionReady());

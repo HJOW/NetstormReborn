@@ -260,3 +260,23 @@ test('다섯 단계 스커미시: 잠금 우회 차단과 해금 후 AI별 표�
     assert.equal(loadSkirmishSettings((key) => values.get(key)).ai[0].difficulty, 5);
     values.delete('difficultyVeryHardUnlocked'); assert.equal(loadSkirmishSettings((key) => values.get(key)).ai[0].difficulty, 2);
 });
+
+// cpppj CP1554: 시작 브리핑의 제목·참가자 수·시작 단추는 설정 화면과 같은 언어 문구이고, 영어(0·1) 밖의 대본은 UTF-8 BOM 으로 되읽힌다. (2026-12-24 E2992, WB/EL-CP1554-1)
+test('시작 브리핑: 6언어 문구·BOM 판독·명령 보존, 언어는 섬 배치와 AI 설정을 바꾸지 않는다', async () => {
+    const { decodeOriginalText } = await import('../www/assets/text-encoding.js');
+    const settings = createSkirmishSettings(); settings.aiCount = 2;
+    const english = buildSkirmishLaunch(settings, 5);
+    assert.ok(english.script.includes('title="Skirmish"') && english.script.includes('[A.]\n<h2>Skirmish</h2>\n<i>AI players: 2</i>\n\n$Button=Start,DoNothing,0'));
+    const korean = buildSkirmishLaunch(settings, 5, 7), bytes = Uint8Array.from(korean.script, (character) => character.charCodeAt(0));
+    assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
+    const text = decodeOriginalText(bytes);
+    assert.ok(text.includes('title="스커미시"') && text.includes('<h2>스커미시</h2>\n<i>인공지능 수: 2</i>\n\n$Button=시작,DoNothing,0'));
+    assert.deepEqual(korean.islands, english.islands); assert.deepEqual([...korean.central], [...english.central]);
+    assert.equal(text.slice(0, text.indexOf('title=')), english.script.slice(0, english.script.indexOf('title=')));
+    for (const language of [0, 1, 2, 3, 4, 5, 7]) {
+        const script = buildSkirmishLaunch(settings, 5, language).script, raw = Uint8Array.from(script, (character) => character.charCodeAt(0));
+        assert.ok([...script].every((character) => character.charCodeAt(0) < 256), `language ${language}`);
+        assert.equal(raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf, language !== 0 && language !== 1, `BOM ${language}`);
+        assert.ok(decodeOriginalText(raw).includes(',DoNothing,0\n'), `command ${language}`);
+    }
+});

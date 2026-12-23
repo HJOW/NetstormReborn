@@ -45,7 +45,7 @@ test('스커미시 Players 하위 메뉴: 채팅·정보 항목 없이 Find Prie
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2500);
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2500);
 
   // Players(네 번째) 메뉴의 행 목록이다. 행마다 그 Player 의 하위 메뉴(원본 Player 메뉴)가 열린다.
   const token = await ensureBar(page); const players = await clickRow(page, token, 3); expect(players, 'Players 하위 메뉴').toBeTruthy();

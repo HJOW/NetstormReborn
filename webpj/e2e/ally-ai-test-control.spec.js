@@ -33,11 +33,11 @@ test('아군 AI 검사: 스커미시의 원래 개별 난이도를 보존한다'
   await page.evaluate(async () => { const app = window.netstorm, { buildSkirmishLaunch } = await import('./core/skirmish-setup.js'); await app._beginSkirmish(buildSkirmishLaunch(app._loadSkirmishSettings(), 1)); });
   // 비동기 적재를 원래 프레임으로 기다린다. 미션 안내와 실제 Session 준비가 모두 필요하다.
   for (let frame = 0; frame < 1500; frame += 1) {
-    if (await page.evaluate(() => Boolean(window.netstorm._mainMenu.controlPoint('Go!')) && Boolean(window.netstorm._campaignWorld?.session().localConnectionReady()))) break;
+    if (await page.evaluate(() => Boolean(window.netstorm._mainMenu.controlPoint('Start')) && Boolean(window.netstorm._campaignWorld?.session().localConnectionReady()))) break;
     await page.evaluate(() => window.netstorm.stepFixedFrames(1));
   }
   // 시작 안내만 닫고 이후 모든 조작은 실제 아군 AI가 수행한다.
-  const point = await page.evaluate(() => { const app = window.netstorm, p = app._mainMenu.controlPoint('Go!'), rect = app.canvas.getBoundingClientRect(); if (!p) throw new Error('스커미시 실제 시작 단추 없음'); return { x: rect.left + p.x * rect.width / 1024, y: rect.top + p.y * rect.height / 768 }; });
+  const point = await page.evaluate(() => { const app = window.netstorm, p = app._mainMenu.controlPoint('Start'), rect = app.canvas.getBoundingClientRect(); if (!p) throw new Error('스커미시 실제 시작 단추 없음'); return { x: rect.left + p.x * rect.width / 1024, y: rect.top + p.y * rect.height / 768 }; });
   await page.mouse.click(point.x, point.y); await page.evaluate(() => window.netstorm.stepFixedFrames(300));
   const state = await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), raw = session.aiMemory().bytes(session.participation().brain(2)), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); return { activated: window.netstormAllyTestState, rates: [0x220, 0x224, 0x228].map((offset) => view.getFloat32(offset, true)), desired: view.getInt32(0x234, true), initialized: view.getUint32(0x258, true) }; });
   expect(state.activated.brain).toBe(state.activated.token);

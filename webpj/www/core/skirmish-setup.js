@@ -5,7 +5,8 @@
 //   parseSkirmishTarget(target) → Tell 대상 `Patch1101.Skirmish…(a,b)` 를 { kind, args } 로 해석한다(대소문자 무시, 아니면 kind 'none').
 //   applySkirmishAction(settings, args) → Set 대상의 동작(count/diff/ally/ban/clearbans)을 적용하고 다음에 보일 Tell 대상 문자열을 돌려준다.
 //   buildSkirmishScreen(target, settings, language, translate) → 화면 한 장의 Tell 본문이다. language 는 원문 번호(0/1 영어·2 프랑스어·3 독일어·4 스페인어·5 일본어·7 한국어)다.
-//   buildSkirmishLaunch(settings, randomValue) → { script, islands, central, mapSize }: 같은 난수는 같은 자료이며 후보가 모자라면 islands 가 비어 있다.
+//   buildSkirmishLaunch(settings, randomValue, language) → { script, islands, central, mapSize }: 같은 난수는 같은 자료이며 후보가 모자라면 islands 가 비어 있다.
+//     language(원문 번호, 기본 0)는 시작 브리핑의 제목·참가자 수·시작 단추에만 쓰며, 영어(0·1) 밖의 대본은 UTF-8 BOM + UTF-8 바이트 문자열이다(2026-12-24 E2992, WB/EL-CP1554-1).
 //   makeSkirmishEmptyWorldFort(baseFort) → Chaff/Territory/Terr 를 비운 가상 fort 바이트(잘못된 입력은 길이 0).   isSkirmishMissionName(name) → 생성 미션 이름인지(대소문자 무시).
 // 난수는 표준 mt19937 이다. 시작 섬 뽑기는 cpppj 의 std::shuffle 구현 의존 순서가 아니라 뒤에서부터의 Fisher–Yates 로 하므로 같은 씨앗의 정확한 결과는 cpppj 와 다를 수 있다(무작위 배치라 허용, 성질은 같은 시험으로 확인).
 // (2026-11-20 WB04-E1101: 12차 스커미시 설정·화면·시작 자료 이식)
@@ -260,7 +261,18 @@ export class Mt19937 {
 }
 
 // 설정과 난수 씨앗으로 시작 자료를 만든다. 시작 섬은 후보 표에서 서로 다른 것을 뽑고(소유자 1..N+1 순서), 중앙섬은 3x3 패턴 중 무작위 패턴/회전/씨앗이다. (2026-11-20 WB04-E1101)
-export function buildSkirmishLaunch(settings, randomValue) {
+// 생성 대본 문자열을 파일 바이트 문자열(글자 하나가 바이트 하나)로 만든다. 영어(0·1)는 원본처럼 그대로(ASCII), 그 밖의 언어는 UTF-8 BOM + UTF-8 이다.
+// 비영어 문구를 원본 1252 로 오인하지 않게 기존 BOM 판독 경계(`decodeOriginalText`)를 쓴다. (2026-12-24 E2992, WB/EL-CP1554-1: cpppj CP1554 와 같다)
+function scriptBytesText(script, language) {
+    if (language === 0 || language === 1) return script;
+    const bytes = new TextEncoder().encode(script); let text = '\xef\xbb\xbf';
+    // 바이트마다 같은 번호의 글자 하나로 옮긴다(createSkirmishFileSource 가 & 0xff 로 되돌린다).
+    for (const byte of bytes) text += String.fromCharCode(byte);
+    return text;
+}
+
+export function buildSkirmishLaunch(settings, randomValue, language = 0) {
+    const words = wordsFor(language); // 설정 화면과 같은 언어 문구로 제목·참가자 수·시작 단추를 쓴다(cpppj CP1554, 2026-12-24 E2992).
     const launch = { script: '', islands: [], central: new Uint8Array(6), mapSize: 0 };
     const players = Math.min(Math.max(settings.aiCount, 1), SKIRMISH_MAX_AI) + 1;
     if (SKIRMISH_START_ISLANDS.length < players) return launch;
@@ -287,7 +299,7 @@ export function buildSkirmishLaunch(settings, randomValue) {
     const allies = [];
     // 플레이어와 같은 편인 AI 소유자를 모은다.
     for (let owner = 2; owner < 2 + settings.aiCount; owner += 1) if (settings.ai[slotOf(owner)].ally) allies.push(owner);
-    script += `myAllyList="${allies.join(';')}"\ntitle="Skirmish"\n`;
+    script += `myAllyList="${allies.join(';')}"\ntitle="${words.title}"\n`;
     // 각 AI 의 기본 설정과 같은 편/적 편 동맹 목록을 만든다(같은 편끼리 동맹이다).
     for (let owner = 2; owner < 2 + settings.aiCount; owner += 1) {
         const ally = settings.ai[slotOf(owner)].ally, same = [];
@@ -299,10 +311,10 @@ export function buildSkirmishLaunch(settings, randomValue) {
         script += `ai${owner}GeyserAttachments=3\nai${owner}Collectors=6\nai${owner}StuffRefreshRate=1\nai${owner}TimeBetweenMoves=2\n`;
         script += `ai${owner}BridgeDrawRate=1\nai${owner}AllyList="${same.join(';')}"\n`;
     }
-    script += `\n[Options]\n\n[A.]\n<h2>Skirmish</h2>\n<i>${settings.aiCount} AI</i>\n\n$Button=Go!,DoNothing,0\n\n`
+    script += `\n[Options]\n\n[A.]\n<h2>${words.title}</h2>\n<i>${fill(words.countLine, '', '', '', String(settings.aiCount))}</i>\n\n$Button=${words.start},DoNothing,0\n\n`
         + '[Succeeded][BadTeamDead]\n<h2>Victory!</h2>\n<p>\nEvery enemy has been defeated.\n$Button=Leave,MissionAbort,0\n\n'
         + '[Failed][GoodTeamDead]\n<h2>Defeat</h2>\n<p>\nYour team has fallen.\n$Button=Leave,MissionAbort,0\n\n[END]\n';
-    launch.script = script;
+    launch.script = scriptBytesText(script, language);
     return launch;
 }
 

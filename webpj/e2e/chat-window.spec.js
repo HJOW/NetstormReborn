@@ -27,7 +27,7 @@ test('채팅 창: 숨긴 채 만들어지고 F3 로 보이며 로그가 색과 �
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2000);
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2000);
 
   // 시작 때는 숨김이다: 채팅 root 는 화면 아래(768 이후)에 있고 지도 영역은 전체 높이이며 도우미는 보이지 않는다.
   const hidden = await state(page); expect(hidden.report, '채팅 창').not.toBeNull(); expect(hidden.current).toBe(hidden.report.token);
@@ -60,7 +60,7 @@ test('채팅 창: 미션을 떠나도 같은 로그·색 조각이 유지되고 
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   const start = async () => { await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
-    await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 }); await clickLabel(page, 'Go!'); await page.waitForTimeout(1500); };
+    await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 }); await clickLabel(page, 'Start'); await page.waitForTimeout(1500); };
   await start(); const first = await state(page); expect(first.report).not.toBeNull();
   // 새 창이 같은 Client 소유 로그·스타일 조각을 다시 빌려야 한다. 줄 수만 복사해서는 충분하지 않다.
   await page.evaluate(() => { const app = window.netstorm, globals = app._clientChatWindows;
@@ -96,7 +96,7 @@ test('채팅 입력줄: Enter 로 열리고 문자만 입력줄로 가며 빈 En
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
   const input = () => page.evaluate(() => { const chat = window.netstorm._campaignProduction.ui.chat(); return { visible: chat.inputVisible(), text: chat.inputText(), mapBottom: window.netstorm._clientGump.mapView().bottom, queue: window.netstorm._clientInputQueue.peek()?.code ?? null }; });
 
   // 처음에는 입력줄이 숨어 있고 채팅 구분선이 화면 아래이다.
@@ -143,7 +143,7 @@ test('채팅 송수신: 제출한 줄이 You> 로그가 되고 점 명령 .clear
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
   const chat = () => page.evaluate(() => { const app = window.netstorm, ui = app._campaignProduction.ui.chat(); return { lines: app._clientChatWindows.log.lineCount, visible: ui.inputVisible(), input: ui.inputText(), manager: app._clientChatManager.current().value, mapBottom: app._clientGump.mapView().bottom }; });
   expect((await chat()).manager, 'chat manager 초기화').toBeGreaterThan(0); expect((await chat()).lines).toBe(0);
 
@@ -171,7 +171,7 @@ test('채팅: 채널 접두가 남고 서식 점 명령은 줄을 만들지 않�
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
   const chat = () => page.evaluate(() => { const app = window.netstorm, ui = app._campaignProduction.ui.chat(); return { lines: app._clientChatWindows.log.lineCount, input: ui.inputText(), popup: app._clientGump.blockingPopups() }; });
   await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   // 채널 접두: 본문만 로그가 되고 접두는 입력줄에 남는다.
@@ -201,7 +201,7 @@ test('채팅: 동맹 AI 이름이 Tab 으로 완성된다', async ({ page }) => 
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
   const input = () => page.evaluate(() => window.netstorm._campaignProduction.ui.chat().inputText());
   await page.keyboard.press('Enter'); await page.waitForTimeout(400); await page.keyboard.type('Com'); await page.waitForTimeout(400); expect(await input()).toBe('Com');
   await page.keyboard.press('Tab'); await page.waitForTimeout(500); expect(await input()).toMatch(/^Computer/u);
@@ -218,7 +218,7 @@ test('채팅: 입력줄에 붙여넣기가 들어간다', async ({ page }) => {
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
   const input = () => page.evaluate(() => window.netstorm._campaignProduction.ui.chat().inputText());
   const paste = (text) => page.evaluate((value) => { const data = new DataTransfer(); data.setData('text/plain', value); const event = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }); document.dispatchEvent(event); return event.defaultPrevented; }, text);
   // 입력줄이 숨어 있으면 붙여넣기를 가로채지 않는다(기본 동작에 맡김).
@@ -238,7 +238,7 @@ test('채팅 도우미 명령: 삽입·설정 대입이 처리되고 입력 큐�
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
   const send = (code, text) => page.evaluate(({ code, text }) => { const app = window.netstorm; app._clientInputQueue.pushCommand(code, 0, text === null ? 0 : app._clientChatWindows.store(text)); }, { code, text });
   const state = () => page.evaluate(() => { const app = window.netstorm; return { input: app._campaignProduction.ui.chat().inputText(), option: app._chatOption('ShowChatWindow'), head: app._clientInputQueue.peek()?.code ?? null }; });
   await page.keyboard.press('Enter'); await page.waitForTimeout(400); await page.keyboard.type('Hi '); await page.waitForTimeout(300);
@@ -264,7 +264,7 @@ test('채팅: 입력줄 복사·잘라내기와 도우미 Paste 가 클립보드
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
   const state = () => page.evaluate(() => ({ input: window.netstorm._campaignProduction.ui.chat().inputText(), clip: window.netstorm._chatClipboard ?? null }));
   await page.keyboard.press('Enter'); await page.waitForTimeout(400); await page.keyboard.type('copy me'); await page.waitForTimeout(300);
   // 원본 편집기의 복사 키 Ctrl+Insert(선택이 없으면 전체): 입력줄은 그대로이고 사본에 본문이 들어간다.
@@ -289,7 +289,7 @@ test('채팅: Edit Back/Front Format 입력 창이 열리고 확정하면 서식
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
-  await clickLabel(page, 'Go!'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
+  await clickLabel(page, 'Start'); await page.waitForTimeout(2000); await page.locator('canvas').focus();
   const send = (code) => page.evaluate((value) => { window.netstorm._clientInputQueue.pushCommand(value, 0, 0); }, code);
   const state = () => page.evaluate(() => {
     const app = window.netstorm, ui = app._campaignProduction.ui, token = ui.chatFormat().current(), subscriber = app._clientSubscriber.mySubscriber().value | 0;
