@@ -78,6 +78,10 @@ public sealed partial class ClientHostGame
                 ScreenSize = () => ClientSurfaceGlobals.RootScreenSize(_driver.Screen),
                 VirtualDestroy = session.DestroyWorldObject,
             });
+            // 추방·이탈한 참가자 좌석의 폭발(ClientMetaSlotEffects.Explode)이 쓰는 지면 충돌 본체다. cpppj는 일반 Session 결선의 hits(RawCampaignHitBindings)로
+            // 메타 Session에서도 GroundImpact를 쓴다. 메타 지도에는 Dude가 없어 cpp의 주변 Dude 통지(Around)도 대상이 없으므로 빈 동작으로 넘긴다.
+            // 2026-12-24 DN 2.417: 그전에는 설치하지 않아 elecpj 방장이 DN을 추방하면 "지면 충돌 실제 본체 미설치"로 종료했다(H-1f3a2 교차 실행).
+            session.BuildGunImpactDevices(notifyDudes: (_, _) => { });
             // 현재 메타 Session의 카메라 Reset이 같은 화면과 Renderer에 즉시 반영된다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, menu, assets); pendingSurface = null;

@@ -6,7 +6,9 @@
 //   3) elecpj가 같은 서버를 검색해 메타에 들어온다(참가자 추가) → 앱을 정상 종료한다(참가자 제거) → 같은 사용자 자료로 다시 띄워 들어온다(재추가).
 //   4) DN은 DN_PICKS=프레임:x,y;프레임:x,y 의 각 시점에 그 화면 좌표를 오른쪽 클릭하고 +60·+180에 화면을 남긴 뒤 +240에 ESC를 누른다(elecpj 섬 위치는 첫 실행 화면으로 정한다).
 //   DN 화면은 DN_SHOT_EVERY 프레임마다 남긴다. 실제 창 두 개를 띄우는 검사다(AGENTS 실행 확인 규칙: 예외 호스트에서만 자율 실행).
-// 환경 변수: DN_FRAMES(기본 9000), DN_SHOT_EVERY(기본 600), DN_PICKS, ELEC_STAY(첫 합류 유지 밀리초, 기본 70000), CROSS_BASE_PORT(기본 18960, 검색 UDP +1).
+//   DN_CASE=sail-error: elecpj가 DN 섬에 가장 가까운 링의 ELEC_SEAT_OFFSET 좌석(기본 오른쪽 +80,+5)에 앉고(방장), DN이 DN_SEAT 프레임에 다른 좌석(DN_SEAT_POINT, 기본 링 오른쪽 아래)을 누르면
+//   elecpj가 DN을 추방(이름 오른쪽 클릭 → Yes)하고, DN이 DN_RESEAT 프레임에 같은 좌석을 다시 눌러 서버 거절(25h)의 객체 안내를 받는지 본다(H-1f3a2, DN 2.417).
+// 환경 변수: DN_CASE, DN_SEAT(기본 2300), DN_RESEAT(기본 3300), DN_SEAT_POINT(기본 295,102), ELEC_SEAT_OFFSET(기본 80,5), DN_FRAMES(기본 9000), DN_SHOT_EVERY(기본 600), DN_PICKS, ELEC_STAY(첫 합류 유지 밀리초, 기본 70000), CROSS_BASE_PORT(기본 18960, 검색 UDP +1).
 /* global window */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -26,7 +28,9 @@ const dnFrames = Number(process.env.DN_FRAMES || 9000), shotEvery = Number(proce
 const picks = (process.env.DN_PICKS || '').split(';').filter(Boolean).map(item => { const [frame, point] = item.split(':'); const [x, y] = point.split(',').map(Number); return { frame: Number(frame), x, y }; });
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
 const dnDir = path.join(project, 'dotnetpj/src/Netstorm.Game/bin/Release/net10.0'), dnExe = path.join(dnDir, 'Netstorm.exe');
-const report = { basePort, broadcastPort, dnFrames, picks, elecStay, stages: [], apps: [], processes: [] };
+// 항해 오류 사례의 설정이다(DN 화면 800×600의 좌석 좌표는 보정 실행 화면으로 정했다).
+const dnCase = process.env.DN_CASE || 'join-leave', seatFrame = Number(process.env.DN_SEAT || 2300), reseatFrame = Number(process.env.DN_RESEAT || 3300), seatPoint = (process.env.DN_SEAT_POINT || '295,102').split(',').map(Number), elecSeat = (process.env.ELEC_SEAT_OFFSET || '80,5').split(',').map(Number);
+const report = { dnCase, basePort, broadcastPort, dnFrames, picks, elecStay, stages: [], apps: [], processes: [] };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // 조건이 참이 될 때까지 step 간격으로 다시 읽고, ms를 넘기면 실패한다.
@@ -83,6 +87,40 @@ async function closeElec(app) {
     if (app.exitCode === 'timeout') await app.handle.close().catch(() => {});
 }
 
+// elecpj 화면의 참가자 요약(이름·전투·좌석)이다. 읽기만 한다.
+function participants(app) {
+    return app.page.evaluate(() => {
+        const game = window.netstorm, cs = game.platform.extensions.invoke('network.client', () => null, game)?.client()?.challengeGlobals(), rows = [];
+        if (cs?.current) for (let index = 0; index < 40; index += 1) { const record = cs.participant(index), view = new DataView(record.buffer, record.byteOffset, record.byteLength); if (!(record[0x64] & 1)) continue; const end = record.indexOf(0, 0x26); rows.push({ index, name: String.fromCharCode(...record.subarray(0x26, end)), battle: view.getUint32(0xa4, true), seat: view.getUint32(0xa8, true), object: view.getUint32(0xb8, true) }); }
+        return rows;
+    });
+}
+// 항해 오류 사례의 elecpj(방장) 쪽: DN 섬에 가장 가까운 보이는 링의 지정 좌석에 앉고, DN이 같은 링에 앉으면 이름 오른쪽 클릭 → Yes로 추방한다.
+async function sailErrorElec(app) {
+    await app.page.waitForTimeout(8000); // 진입 카메라 하강(CameraRig)이 끝난 뒤의 투영으로 좌석 좌표를 구한다.
+    const ring = await app.page.evaluate(() => {
+        const game = window.netstorm, cs = game.platform.extensions.invoke('network.client', () => null, game).client().challengeGlobals(), world = game._campaignWorld, pool = world.session().core().pool, view = world.mapView(), found = new Map();
+        let dn = null; // DN 참가자 섬 객체의 월드 좌표다.
+        for (let index = 0; index < 40; index += 1) { const record = cs.participant(index); if (!(record[0x64] & 1)) continue; const end = record.indexOf(0, 0x26); if (String.fromCharCode(...record.subarray(0x26, end)) !== 'DnPick') continue; const sid = new DataView(record.buffer, record.byteOffset).getUint32(0xb8, true), raw = pool.slot(sid), bytes = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); dn = { x: bytes.getFloat32(0xe, true), y: bytes.getFloat32(0x12, true) }; }
+        for (let y = view.top; y < view.bottom; y += 4) for (let x = view.left; x < view.right; x += 4) { const sid = world.pick(x, y); if (!sid) continue; const raw = pool.slot(sid); if (raw[10] !== cs.battleType) continue; const id = raw[0xc] | raw[0xd] << 8; if (!found.has(id)) found.set(id, sid); } // 보이는 링을 번호별로 모은다.
+        let best = null; // DN 섬에 가장 가까운 링이다.
+        for (const [id, sid] of found) { const raw = pool.slot(sid), bytes = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), wx = bytes.getFloat32(0xe, true), wy = bytes.getFloat32(0x12, true), d = dn ? (wx - dn.x) ** 2 + (wy - dn.y) ** 2 : 0, point = game._clientGameplay.camera().snapshot().project(wx, wy), rect = game.canvas.getBoundingClientRect(), scale = rect.width / game._layout.logicalWidth; if (!best || d < best.d) best = { battle: id, d, x: rect.left + point.x * scale, y: rect.top + point.y * scale }; }
+        return best;
+    });
+    report.elecRing = ring; assert.ok(ring, 'elecpj 화면의 링');
+    await app.page.mouse.click(ring.x + elecSeat[0], ring.y + elecSeat[1], { delay: 80 }); await app.page.waitForTimeout(4000); // 링이 왼쪽 패널 가장자리면 왼쪽 좌석이 가려지므로 기본은 오른쪽 좌석이다.
+    report.stages.push({ name: 'elec-seated', time: Date.now(), participants: await participants(app) });
+    // DN이 같은 링에 앉을 때까지 기다린다.
+    await until(async () => (await participants(app)).some(row => row.name === 'DnPick' && row.battle === ring.battle), 120000, 500, 'DN 착석');
+    report.stages.push({ name: 'dn-seated', time: Date.now(), participants: await participants(app) }); await app.page.screenshot({ path: path.join(output, 'elec-dn-seated.png') });
+    // 방장 패널 둘째 행(DN 이름)을 오른쪽 클릭 → 추방 확인의 Yes(첫 행)를 누른다(smoke-meta-kick.mjs와 같은 좌표·방법).
+    await app.page.mouse.click(78, 86, { button: 'right', delay: 120 }); await app.page.waitForTimeout(1500);
+    const yes = await app.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token); return { x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[0] + node.heights[0] / 2) * rect.height / game._layout.logicalHeight }; } return null; });
+    report.kickMenu = yes; assert.ok(yes, '추방 확인 메뉴');
+    await app.page.mouse.click(yes.x, yes.y, { delay: 80 }); await app.page.waitForTimeout(4000);
+    report.stages.push({ name: 'dn-kicked', time: Date.now(), participants: await participants(app) }); await app.page.screenshot({ path: path.join(output, 'elec-dn-kicked.png') });
+}
+
 let server, dn, elec;
 try {
     // 1) 단독 Node 서버.
@@ -91,6 +129,10 @@ try {
     // 2) DN Client(실제 시계). 메타 진입 뒤 화면을 주기적으로 남기고, 좌표가 있으면 오른쪽 클릭한다.
     const steps = ['300\tclick\tMultiplayer', '560\ttext\tDnPick', '580\tkey\tenter', '700\tscript-command\ttest-local-server-search,local', '1000\tclick-if\tOK'];
     for (let frame = 1200; frame < dnFrames; frame += shotEvery) steps.push(`${frame}\tsnapshot\t${path.join(output, `dn-${frame}.bmp`)}`);
+    if (dnCase === 'sail-error') for (const frame of [seatFrame, reseatFrame]) { // 좌석 클릭 → 짧은 간격 화면(안내는 수 초 안에 사라진다)이다.
+        steps.push(`${frame}\tclick\tscreen:${seatPoint[0]},${seatPoint[1]}`);
+        for (const after of [10, 25, 45, 70, 120, 240]) steps.push(`${frame + after}\tsnapshot\t${path.join(output, `dn-seat-${frame}-${after}.bmp`)}`);
+    }
     for (const pick of picks) steps.push(`${pick.frame}\tright\tscreen:${pick.x},${pick.y}`, `${pick.frame + 60}\tsnapshot\t${path.join(output, `dn-pick-${pick.frame}-60.bmp`)}`, `${pick.frame + 180}\tsnapshot\t${path.join(output, `dn-pick-${pick.frame}-180.bmp`)}`, `${pick.frame + 240}\tesc\t`, `${pick.frame + 300}\tsnapshot\t${path.join(output, `dn-pick-${pick.frame}-esc.bmp`)}`); // 오른쪽 클릭 → 메뉴 화면 → ESC → 닫힌 화면이다.
     steps.sort((left, right) => Number(left.split('\t')[0]) - Number(right.split('\t')[0]));
     fs.writeFileSync(path.join(output, 'dn-script.txt'), steps.join('\n') + '\n', 'utf8');
@@ -98,9 +140,13 @@ try {
     await until(() => { if (dn.entry.exit !== null) throw new Error('DN 조기 종료: ' + dn.entry.exit); return serverLog().includes('Login by "DnPick"'); }, 120000, 300, 'DN 로그인');
     report.stages.push({ name: 'dn-login', time: Date.now() });
     // 3) elecpj 합류 → 종료 → 재합류.
-    elec = await openElec('Elec', 1); report.stages.push({ name: 'elec-join-1', time: Date.now() }); await sleep(elecStay);
-    await closeElec(elec); report.stages.push({ name: 'elec-leave', time: Date.now(), code: elec.exitCode }); await sleep(12000);
-    elec = await openElec('Elec', 2); report.stages.push({ name: 'elec-join-2', time: Date.now() });
+    elec = await openElec('Elec', 1); report.stages.push({ name: 'elec-join-1', time: Date.now() });
+    if (dnCase === 'sail-error') await sailErrorElec(elec);
+    else {
+        await sleep(elecStay);
+        await closeElec(elec); report.stages.push({ name: 'elec-leave', time: Date.now(), code: elec.exitCode }); await sleep(12000);
+        elec = await openElec('Elec', 2); report.stages.push({ name: 'elec-join-2', time: Date.now() });
+    }
     await until(() => dn.entry.exit !== null, dnFrames / 30 * 1000 + 120000, 500, 'DN 실행 끝');
     report.stages.push({ name: 'dn-exit', time: Date.now(), code: dn.entry.exit });
     await closeElec(elec);
