@@ -55,7 +55,8 @@ public sealed partial class ClientHostGame
         var startup = _startup ?? throw new InvalidOperationException("스커미시의 실제 설정 없음");
         var owner = _nativeGuideOwner ?? throw new InvalidOperationException("스커미시의 실제 Guide owner 없음");
         var config = startup.Configuration;
-        SkirmishLaunch launch = SkirmishSetup.BuildLaunch(settings, Random.Shared.Next());
+        uint language = ClientSurfaceGlobals.RootLanguageNumber(config.Configuration.Get("currentLanguage")); // 실제 선택 언어를 시작 브리핑에도 넘긴다(2026-12-24 2.408, DN-CP1554-1).
+        SkirmishLaunch launch = SkirmishSetup.BuildLaunch(settings, Random.Shared.Next(), language);
         var islands = new List<SkirmishIslandSource>();
         // 참가자별 시작 섬의 원본 fort를 먼저 읽는다.
         foreach (var (fort, territory) in launch.Islands)
@@ -69,7 +70,7 @@ public sealed partial class ClientHostGame
         _skirmishPlan = new(islands, launch.Central, launch.MapSize);
         _skirmishSettings = settings;
         string scriptPath = config.PathSpec("missionSpec", SkirmishSetup.MissionName), fortPath = config.PathSpec("fortSpec", SkirmishSetup.MissionName);
-        byte[] script = System.Text.Encoding.Latin1.GetBytes(launch.Script);
+        byte[] script = SkirmishSetup.EncodeScript(launch.Script, language);
         byte[]? Read(string path) => string.Equals(path, scriptPath, StringComparison.OrdinalIgnoreCase) ? script
             : string.Equals(path, fortPath, StringComparison.OrdinalIgnoreCase) ? empty : startup.Files.TryReadAllBytes(path);
         _menuInput?.ShowTell("Blank");

@@ -82,6 +82,31 @@ public sealed class SkirmishSetupTests
         Assert.Equal(3, SkirmishSetup.BuildLaunch(size, 1).MapSize); Assert.Equal(8, SkirmishSetup.BuildLaunch(size, 1).Islands.Count);
     }
 
+    /// <summary>시작 브리핑의 제목·참가자 수·시작 단추는 설정 화면과 같은 언어 문구이고, 비영어 대본만 UTF-8 BOM으로 만든다(CPP1554, 2.408).</summary>
+    [Fact]
+    public void LaunchBriefingFollowsLanguageAndKeepsLayout()
+    {
+        var settings = new SkirmishSettings { AiCount = 2 };
+        string english = SkirmishSetup.BuildLaunch(settings, 5).Script;
+        Assert.Contains("title=\"Skirmish\"", english); Assert.Contains("[A.]\n<h2>Skirmish</h2>\n<i>AI players: 2</i>\n\n$Button=Start,DoNothing,0", english);
+        string korean = SkirmishSetup.BuildLaunch(settings, 5, 7).Script;
+        Assert.Contains("title=\"스커미시\"", korean); Assert.Contains("<h2>스커미시</h2>\n<i>인공지능 수: 2</i>", korean);
+        // 언어는 표시 문구에만 쓰고 섬·중앙섬 난수 배치와 AI 설정은 같다.
+        Assert.Equal(SkirmishSetup.BuildLaunch(settings, 5).Islands, SkirmishSetup.BuildLaunch(settings, 5, 7).Islands);
+        Assert.Equal(english[..english.IndexOf("title=", StringComparison.Ordinal)], korean[..korean.IndexOf("title=", StringComparison.Ordinal)]);
+        Assert.Equal(english[english.IndexOf("[Succeeded]", StringComparison.Ordinal)..], korean[korean.IndexOf("[Succeeded]", StringComparison.Ordinal)..]);
+        // 여섯 언어 모두 명령(DoNothing) 줄을 보존하고, 영어(0·1)는 1252 바이트, 그 밖은 BOM+UTF-8이며 원래 글자로 되읽힌다.
+        foreach (uint language in new uint[] { 0, 1, 2, 3, 4, 5, 7 })
+        {
+            string script = SkirmishSetup.BuildLaunch(settings, 5, language).Script;
+            Assert.Contains(",DoNothing,0\n", script);
+            byte[] bytes = SkirmishSetup.EncodeScript(script, language);
+            bool bomExpected = language is not (0 or 1);
+            Assert.Equal(bomExpected, bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]));
+            Assert.Equal(script, Netstorm.Assets.OriginalText.Decode(bytes));
+        }
+    }
+
     /// <summary>빈 월드 fort는 섹션 35개를 유지하고 Chaff·영역 표·Terr만 비운다.</summary>
     [Fact]
     public void MakesEmptyWorldFort()

@@ -104,6 +104,11 @@ $StagingPrefix = 'NetstormReborn-dotnetpj-'
 # Thumbs.db, desktop.ini 는 탐색기가 만든 파일이다. (2026-10-23 신규)
 $ExcludedNamePatterns = @('*.pdb', 'Thumbs.db', 'desktop.ini')
 
+# 배포하지 않을 게시 폴더 기준 상대 경로(슬래시 구분)다. MyOnlineGame.fort 는 원본 개발자 개인의 멀티플레이 이름/ID가 든 프로필이라
+# 같은 이름/ID가 모든 사용자에게 퍼지지 않게 뺀다. 없으면 게임이 첫 Multiplayer에서 이름 입력과 새 ID를 만든다.
+# (2026-12-24 DN 2.408, cpppj CP1552와 같은 제외, DN-CP1552-1)
+$ExcludedRelativePaths = @('game-data/d/MyOnlineGame.fort')
+
 # 게시 결과에 반드시 있어야 하는 파일(게시 폴더 기준 상대 경로, 슬래시 구분)이다. 하나라도 없으면 불완전한 게시로 보고 멈춘다.
 # game-data 세 파일은 Netstorm.Game.csproj 의 ValidateGameData 대상과 같고, SDL2/openal 은 MonoGame 이 쓰는 네이티브 라이브러리이다.
 # (2026-10-23 신규)
@@ -238,6 +243,10 @@ function Invoke-GamePublish {
 # 게시 폴더 기준 상대 경로(슬래시 구분)의 파일 이름이 제외 패턴에 맞는지 판정한다. (2026-10-23 신규)
 function Test-PublishExcluded {
     param([string] $Relative)
+    # 개인 프로필처럼 경로로 지정한 파일은 대소문자 없이 뺀다. (2026-12-24 DN 2.408, DN-CP1552-1)
+    foreach ($excludedPath in $ExcludedRelativePaths) {
+        if ([string]::Equals($Relative, $excludedPath, [System.StringComparison]::OrdinalIgnoreCase)) { return $true }
+    }
     $leaf = $Relative.Substring($Relative.LastIndexOf('/') + 1)
     # 파일 이름이 제외 패턴 중 하나에 맞는지 확인한다.
     foreach ($pattern in $ExcludedNamePatterns) {

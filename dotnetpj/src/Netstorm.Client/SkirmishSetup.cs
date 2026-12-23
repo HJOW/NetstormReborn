@@ -326,9 +326,12 @@ public static class SkirmishSetup
     /// <summary>설정과 난수로 시작 자료를 만든다.</summary>
     /// <param name="settings">현재 설정이다.</param>
     /// <param name="seed">섬·중앙섬 선택의 난수 씨앗이다.</param>
-    public static SkirmishLaunch BuildLaunch(SkirmishSettings settings, int seed)
+    /// <param name="language">원문 언어 번호다. 시작 브리핑의 제목·참가자 수·시작 단추에만 쓰며 내부 미션 이름과 난수 배치는 바꾸지 않는다.</param>
+    /// <remarks>2026-12-24 2.408: cpppj CP1554처럼 설정 화면과 같은 언어 문구로 시작 브리핑을 만든다(DN-CP1554-1). 바이트는 <see cref="EncodeScript"/>로 만든다.</remarks>
+    public static SkirmishLaunch BuildLaunch(SkirmishSettings settings, int seed, uint language = 0)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        Words words = WordsFor(language);
         var random = new Random(seed);
         int players = Math.Clamp(settings.AiCount, 1, MaxAi) + 1;
         // 후보 표에서 참가자 수만큼 서로 다른 시작 섬을 뽑는다.
@@ -346,7 +349,7 @@ public static class SkirmishSetup
         var script = new StringBuilder("[Header]\nmissionType=\"Tutorial\"\n\nmissionNumber=1\nmoreGeysers=1\nrandGeysers=1\n\nmyStartMoney=5000\nmyTech=\"all\"\n");
         if (settings.Bans.Count != 0) script.Append("techAllowed=\"deny;").Append(string.Join(';', settings.Bans)).Append("\"\n");
         var owners = Enumerable.Range(2, settings.AiCount).ToArray();
-        script.Append("myAllyList=\"").Append(string.Join(';', owners.Where(owner => settings.Ai[SlotOf(owner)].Ally).Select(Str))).Append("\"\ntitle=\"Skirmish\"\n");
+        script.Append("myAllyList=\"").Append(string.Join(';', owners.Where(owner => settings.Ai[SlotOf(owner)].Ally).Select(Str))).Append("\"\ntitle=\"").Append(words.Title).Append("\"\n");
         // 각 AI의 기본 설정과 같은 편 동맹 목록을 만든다.
         foreach (int owner in owners)
         {
@@ -357,10 +360,22 @@ public static class SkirmishSetup
             script.Append($"ai{owner}GeyserAttachments=3\nai{owner}Collectors=6\nai{owner}StuffRefreshRate=1\nai{owner}TimeBetweenMoves=2\n");
             script.Append($"ai{owner}BridgeDrawRate=1\nai{owner}AllyList=\"{string.Join(';', same.Select(Str))}\"\n");
         }
-        script.Append("\n[Options]\n\n[A.]\n<h2>Skirmish</h2>\n<i>").Append(Str(settings.AiCount)).Append(" AI</i>\n\n$Button=Go!,DoNothing,0\n\n")
+        script.Append("\n[Options]\n\n[A.]\n<h2>").Append(words.Title).Append("</h2>\n<i>").Append(Fill(words.CountLine, n: Str(settings.AiCount)))
+            .Append("</i>\n\n$Button=").Append(words.Start).Append(",DoNothing,0\n\n")
             .Append("[Succeeded][BadTeamDead]\n<h2>Victory!</h2>\n<p>\nEvery enemy has been defeated.\n$Button=Leave,MissionAbort,0\n\n")
             .Append("[Failed][GoodTeamDead]\n<h2>Defeat</h2>\n<p>\nYour team has fallen.\n$Button=Leave,MissionAbort,0\n\n[END]\n");
         return new(script.ToString(), islands, central, mapSize);
+    }
+
+    /// <summary>생성 대본 문자열을 Guide가 읽을 파일 바이트로 바꾼다.</summary>
+    /// <param name="script"><see cref="BuildLaunch"/>의 대본이다.</param>
+    /// <param name="language">대본을 만든 원문 언어 번호다.</param>
+    /// <returns>영어(0·1)는 원본처럼 Windows-1252 바이트, 그 밖의 언어는 UTF-8 BOM과 UTF-8 바이트다.</returns>
+    /// <remarks>2026-12-24 2.408: 비영어 문구를 원본 1252로 오인하지 않게 기존 UTF-8 BOM 판독 경계를 쓴다(cpppj CP1554, DN-CP1554-1).</remarks>
+    public static byte[] EncodeScript(string script, uint language)
+    {
+        ArgumentNullException.ThrowIfNull(script);
+        return language is 0 or 1 ? Encoding.Latin1.GetBytes(script) : [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(script)];
     }
 
     /// <summary>섬이 없는 빈 월드 fort를 만든다. Chaff·영역 표·Terr 섹션만 비우고 기술·덱 같은 나머지는 기준 fort 그대로다.</summary>
