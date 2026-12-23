@@ -1,0 +1,71 @@
+{
+  "unit": 1555,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "buildExit": 0,
+  "targeted": {
+    "newPolicy": 2,
+    "quickHelp": 6,
+    "configLiveRead": 7,
+    "failedChecks": 0
+  },
+  "live": {
+    "english": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "korean": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "japanese": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "german": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "french": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "spanish": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    }
+  },
+  "protectionUnchanged": true,
+  "protectedFiles": 2816,
+  "productHashes": {
+    "Netstorm.exe": "25574ef7c8ac3f5467c274d6d755dbae5a041ff84c75ce1a993d77fce223ed7b",
+    "R.exe": "d2ba717fd23a3bc8c788c5685a4b09e6f3289ebc223bbe1ed99683c3f96ee8d6"
+  },
+  "evidenceRoot": "extracted/cpp-retired-site-1555",
+  "scope": "메뉴 표시만 확인. 실제 외부 링크 접속·전투·승리 재현 없음."
+}

@@ -99,3 +99,7 @@ NativeMainMenuState의 기본 정책 `referenceValidationNotice=false`와 실제
 ## 2026-11-11 단위1301 — 14차 QuickJS-ng 엔진 탑재
 
 `Netstorm.exe`에 QuickJS-ng v0.18.0 엔진을 정적으로 넣었다([기록](cpp-quickjs-engine-20261111.md)). quickjs-libc(`std`/`os` 모듈)는 넣지 않았고, 스크립트 컨텍스트에는 `fetch`·`XMLHttpRequest`·`WebSocket`·`require`가 없으며 모듈 적재기가 없어 `import()`가 거부된다(검사 14건으로 확인). 엔진 소스는 저장소에 고정해 두어 빌드 중 내려받기도 없다. 가져오기 표는 DLL 28개 집합이 그대로이고 새 함수 39개는 CRT 수학/힙·시각/시간대·동기화뿐이다. WinINet/WinHTTP/URLMon·새 WinSock·`LoadLibrary` 가져오기는 0이며 새 외부 도메인/IP 접속 기능은 없다. 현재 게임 안 사용은 시작 시 자체 검사(고정 식 6개)뿐이다. 연동을 넓힐 때(결정 D7) 새 노출 API가 외부 접속을 만들지 않는지 이 문서에서 다시 감사한다.
+
+## CP1555 표시 정책(2026-12-24)
+
+도움말·팁·안내를 읽은 표시 사본에서 NetstormHQ 링크/안내를 제거하고, 기술 지원 안내에는 `https://github.com/HJOW/NetstormReborn`을 표시한다. F1 목차의 새 링크는 명시 선택 때 기존 외부 링크 처리로 넘기며 자동 접속은 추가하지 않는다. 이 문서와 JSON의 원본 주소 목록은 역사 근거로 보존한다. 실제 여섯 언어 창 확인에서는 링크를 열지 않았다. [검증](../testing/cpp-retired-site-1555-20261224.md).

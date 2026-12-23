@@ -1,5 +1,6 @@
 // Config의41baa0 호출을 같은 실제 VFS·Unicode FILE·키 반납에 연결한다.
 #include "client/ConfigFileRead.h"
+#include "client/RetiredSiteText.h" // 완료된 전체 읽기 뒤 안내 표시만 교정하며 원본 파일은 보존한다.
 #include "o/RawConfigFileLoad.h"
 #include "o/BaseFile.h"
 #include "platform/Utf8Path.h"
@@ -49,7 +50,7 @@ o::ConfigFileLoadHooks MakeConfigFileReadHooks(const o::BaseFileSystem& files,Co
         whole.open=[&](auto& file,auto physical,auto mode,auto create) { files.Open(file,{reinterpret_cast<const char*>(physical.data()),physical.size()},mode,create,reader.io); };
         whole.allocate=[&](auto size) { allocation.resize(size);return o::BaseFileWholeAllocation{1,allocation}; }; // 호스트padding0은원문미정바이트와동일하다고주장하지않는다.
         body.buffer=[&](auto token) { if (token!=1) throw std::logic_error("Config 실제 할당 토큰");if (!reader.complete) throw std::runtime_error("Config 전체읽기의 실제 부분 I/O");return std::span(allocation); };
-        body.append=[&](auto,std::span<const std::uint8_t> bytes) { config.AppendDecodedBytes(bytes); }; // 원문XOR는40380에서끝났으므로기존LoadBytes로두번해독하지않는다.
+        body.append=[&](auto,std::span<const std::uint8_t> bytes) { const auto replacement=RewriteRetiredSiteBytes(name,bytes);config.AppendDecodedBytes(replacement ? std::span<const std::uint8_t>(*replacement):bytes); }; // 안내만 교정하고 기존 완료된 읽기/Config 판독 경계를 사용한다.
         body.release=[&](auto token) { if (token!=1) throw std::logic_error("Config 실제 반납 토큰");std::vector<std::uint8_t>{}.swap(allocation); }; // Append가정상복귀한뒤에만원문free를연결한다.
         std::string input(physicalName.substr(0,physicalName.find('\0')));input+='\0';std::array<std::uint8_t,4096> scratch{};o::LoadConfigFile(reader.state,{reinterpret_cast<const std::uint8_t*>(input.data()),input.size()},reader.io,whole,body,scratch); // 호스트예외의남은할당은지역RAII로추가반납하며원문예외ABI와구별한다.
     };return hooks;

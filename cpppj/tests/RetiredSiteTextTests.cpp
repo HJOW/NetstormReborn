@@ -1,0 +1,52 @@
+// 실제 여섯 언어 안내의 표시 사본과 원본/명령 보존을 검사한다.
+#include "QuickHelpFileReadTestSupport.h"
+#include "client/RetiredSiteText.h"
+#include "client/QuickHelpFileRead.h"
+#include "o/OriginalText.h"
+#include <regex>
+
+namespace { // 원본 파일의 내용과 독립적인 보존 조건을 모은다.
+using namespace netstorm; // 실제 Client 파일/설정 읽기를 사용한다.
+// 대본 명령과 절/팁 번호를 순서대로 모아 표시 교정 전후를 대조한다.
+std::vector<std::string> Markers(const std::string& text) {
+    const std::regex pattern(R"((<\$[^>]*>)|(^\[[^\r\n]*\])|(^tip[0-9]+=))",std::regex::multiline); // 표시 문장과 구별되는 대본 구조다.
+    std::vector<std::string> result; // 원문 순서를 보존하는 기대값이다.
+    for (std::sregex_iterator it(text.begin(),text.end(),pattern),end;it!=end;++it) result.push_back(it->str()); // 원본 명령도 사본과 같은 방식으로 수집한다.
+    return result;
+}
+}
+
+TEST_CASE(RetiredSiteText_AllSixActualLanguagesKeepSourceAndScriptMarkers) { // 번역본과 원본 TAFF를 실제 제품 경계에서 읽는다.
+    using namespace netstorm::test::helpread;
+    const auto repo=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path(); // 이 검사 소스의 저장소 루트다.
+    o::BaseFileSystem originals(repo/"originals");originals.RegisterArchives(); // 원본 아카이브를 읽기 전용으로 명시 등록한다.
+    for (const std::string language:{"english","korean","japanese","german","french","spanish"}) { // 모든 제품 언어의 실제 안내를 확인한다.
+        const auto root=Work(); // 쓰기는 원본과 분리한 새 검사 폴더에 한정한다.
+        for (const std::string stem:{"help","tell"}) { // F1 직접 읽기와 Config의 팁 읽기를 모두 준비한다.
+            const auto name="d/"+stem+"."+language; // 제품의 논리 파일 이름이다.
+            const auto raw=language=="english" ? originals.Read(name):o::ReadFileBytes(repo/"assets/lang"/language/name); // 기존 자료의 정확한 바이트다.
+            const auto before=o::DecodeOriginalText(raw);const auto replacement=client::RewriteRetiredSiteBytes(name,raw); // 원문과 표시 사본을 각각 판독한다.
+            CHECK(replacement.has_value());if (!replacement) continue;
+            const auto after=o::DecodeOriginalText(*replacement); // Unicode 사본의 표시 문장이다.
+            CHECK(o::AsciiLower(after).find("netstormhq")==std::string::npos);
+            CHECK(after.find("https://github.com/")!=std::string::npos && after.find("HJOW/NetstormReborn")!=std::string::npos);
+            CHECK(Markers(before)==Markers(after));CHECK(!client::RewriteRetiredSiteBytes(name,*replacement));
+            Text(root/name,std::string_view(reinterpret_cast<const char*>(raw.data()),raw.size()));
+        }
+        client::Client instance(Options(root)); // 실제 Config/Help FILE 완료 경계가 정책을 적용해야 한다.
+        const auto helpName="d/help."+language,tellName="d/tell."+language; // 각 소비자의 대상 이름이다.
+        const auto raw=instance.Files().Read(helpName);const auto help=client::ReadClientQuickHelpFile(instance,helpName); // snapshot은 그대로이고 표시만 교정한다.
+        CHECK(help && o::AsciiLower(*help).find("netstormhq")==std::string::npos && help->find("HJOW/NetstormReborn")!=std::string::npos);
+        o::Config config(instance.Configuration().Registry());instance.Configuration().LoadFile(config,tellName);
+        CHECK(o::AsciiLower(config.Text()).find("netstormhq")==std::string::npos && config.Text().find("HJOW/NetstormReborn")!=std::string::npos);
+        CHECK(instance.Files().Read(helpName)==raw && o::ReadFileBytes(root/helpName)==raw);
+    }
+}
+
+TEST_CASE(RetiredSiteText_UnrelatedAndAlreadyCurrentFilesKeepExactBytes) { // 다른 대본/설정과 변경 없는 안내는 새 사본을 만들지 않는다.
+    const std::string text="value=netstormhq\n<$Config,tipNumber=0>\n"; // 대상 밖 문자열도 임의로 지우면 안 된다.
+    const auto bytes=std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t*>(text.data()),text.size()); // NUL을 넣지 않은 원래 길이다.
+    CHECK(!client::RewriteRetiredSiteBytes("d/MISSION.english",bytes));CHECK(!client::RewriteRetiredSiteBytes("d/options.cfg",bytes));
+    const std::string current="[TechSupport]\n<h2>Support</h2>\n<p>{Text}\nFor updates and technical support:<br>https://github.com/<br>HJOW/NetstormReborn\n<p>\n\n\n[Next]\n"; // 이미 교정된 표준 문구다.
+    CHECK(!client::RewriteRetiredSiteBytes("d/help.english",{reinterpret_cast<const std::uint8_t*>(current.data()),current.size()}));
+}

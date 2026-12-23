@@ -1,5 +1,6 @@
 // 원문 Help의41baa0 호출을 같은 실제 VFS·Unicode FILE·키 반납에 연결한다.
 #include "client/QuickHelpFileRead.h"
+#include "client/RetiredSiteText.h" // 실제 안내 읽기 뒤 표시 사본만 교정한다.
 #include "client/ClientMain.h"
 #include "client/KoreanResources.h"
 #include "platform/Utf8Path.h"
@@ -52,6 +53,8 @@ std::optional<std::string> ReadClientQuickHelpFile(const Client& client,std::str
     std::string input(physical.substr(0,physical.find('\0')));input+='\0';std::array<std::uint8_t,4096> scratch{}; // 짧은 암호 읽기의 원문 미정 scratch는 호스트에서 초기화하되 결과 문자열은 거부한다.
     const auto result=ReadQuickHelpFileBytes(reader.state,{reinterpret_cast<const std::uint8_t*>(input.data()),input.size()},length,reader.io,whole,scratch);
     if (!reader.complete) throw std::runtime_error("Help 전체읽기의 실제 부분 I/O");if (!result) return {};
-    return DecodeQuickHelpDisplaySource({reinterpret_cast<const char*>(allocation.data()),static_cast<std::size_t>(length)}); // 기존 창이 LF를 한 번 더하고 std::string의 NUL로 원문 추가2BYTE의 논리 끝을 보존한다.
+    const auto replacement=RewriteRetiredSiteBytes(name,std::span<const std::uint8_t>(allocation).first(static_cast<std::size_t>(length))); // 기존 전체 읽기의 완료 길이만 사용한다.
+    const auto bytes=replacement ? std::span<const std::uint8_t>(*replacement):std::span<const std::uint8_t>(allocation).first(static_cast<std::size_t>(length)); // 원본 버퍼의 수명과 개행/추가2BYTE 규칙은 바꾸지 않는다.
+    return DecodeQuickHelpDisplaySource({reinterpret_cast<const char*>(bytes.data()),bytes.size()});
 }
 }

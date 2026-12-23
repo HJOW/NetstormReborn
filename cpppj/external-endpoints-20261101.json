@@ -1238,5 +1238,11 @@
     "runtimeProbes": 0,
     "evidence": "docs/exe/cpp-lan-environment-contracts-20261108.md",
     "historicalPolicyNote": "unit684의아래기존정적인벤토리/제품해시/정책은당시상태다. hostname지원은이번현재정책으로대체한다."
+  },
+  "productDisplayPolicy1555": {
+    "supportUrl": "https://github.com/HJOW/NetstormReborn",
+    "retiredSite": "NetstormHQ",
+    "scope": "help/tell/guide 표시 사본에서 옛 사이트 안내를 제거한다. 원본 목록은 역사 근거로 보존한다.",
+    "network": "자동 접속 없음. F1 목차의 명시 링크 선택만 기존 외부 링크 경로를 사용한다."
   }
 }
