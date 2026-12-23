@@ -47,7 +47,7 @@ REQUIRED = [
     'third-party/quickjs-ng/LICENSE', 'third-party/quickjs-ng/provenance.json',
 ]
 # 있으면 안 되는 항목의 패턴이다. 사용자 상태 파일과 내려받은 지도 묶음 잔재다.
-FORBIDDEN = [re.compile(p, re.I) for p in (r'(^|/)options\.cfg$', r'fullscreenStateFile\.dat$', r'\.php$', r'(^|/)(Thumbs\.db|desktop\.ini)$')]
+FORBIDDEN = [re.compile(p, re.I) for p in (r'(^|/)options\.cfg$', r'(^|/)MyOnlineGame\.fort$', r'fullscreenStateFile\.dat$', r'\.php$', r'(^|/)(Thumbs\.db|desktop\.ini)$')]
 # 글꼴 파일 시그니처다. Netstorm.exe에 있으면 글꼴 내장 위반이다.
 FONT_SIGNATURES = {b'ttcf': 'TTC', b'wOF2': 'WOFF2', b'OTTO': 'OpenType/CFF', b'\x00\x01\x00\x00\x00': 'TrueType'}
 # 실행 파일 이름 그대로 대조할 빌드 산출물이다.

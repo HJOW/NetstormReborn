@@ -13,7 +13,7 @@
     - 폴더만 입력하면 그 폴더 안에 기본 파일명으로 만든다. 확장자를 생략하면 .zip 을 붙인다.
     - 기본 실행은 NetstormCpp 대상만 Release 증분 빌드해 모든 CMake 입력을 확인한다(-NoBuild 로 끈다).
     - 게임 데이터는 기본적으로 저장소의 originals 폴더에서 읽기만 한다. 원본 파일은 수정하지 않는다.
-    - 사용자별 상태 파일(d\options.cfg, fullscreenStateFile.dat)은 넣지 않는다. 받은 사람의 첫 실행에서 새로 만들어진다.
+    - 사용자별 상태 파일(d\options.cfg, d\MyOnlineGame.fort, fullscreenStateFile.dat)은 넣지 않는다. 받은 사람의 첫 실행에서 새로 만들어진다.
 
 .PARAMETER OutputPath
     배포판 압축파일을 저장할 위치(파일명 포함). 생략하면 실행 중에 입력받는다.
@@ -116,8 +116,8 @@ $GameFiles = @('netstorm.tarc', 'Netstorm.exe')
 $GameDirs = @('d', 'sound', 'music')
 
 # 게임 데이터 폴더 기준으로 제외할 상대 경로다(대소문자 무시, 슬래시 구분).
-# d/options.cfg 는 실행하며 만들어지는 사용자별 설정이므로 배포판에 섞지 않는다. 없으면 setup.cfg 기본값으로 시작한다. (2026-10-23 신규)
-$ExcludedRelativePaths = @('d/options.cfg')
+# 설정과 개인 LAN 요새는 사용자별 상태다. 원천 파일은 보존하고 새 설치에서 각자의 이름/ID를 만들게 한다.
+$ExcludedRelativePaths = @('d/options.cfg', 'd/MyOnlineGame.fort')
 
 # 폴더와 상관없이 제외할 파일 이름 패턴이다.
 # *.php 는 내려받은 지도 묶음(zip)의 잔재이고, fullscreenStateFile.dat 는 전체화면 시도 표시 파일이며 남아 있으면 창 모드로 강제된다.

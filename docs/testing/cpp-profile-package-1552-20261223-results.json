@@ -1,0 +1,40 @@
+{
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "package": {
+    "zip": "extracted\\cpp-profile-1552\\Netstorm-cpp1552.zip",
+    "entries": 2138,
+    "verified": 2128,
+    "generated": 7,
+    "runtime": 3,
+    "directories": 0,
+    "mismatches": [],
+    "unmapped": [],
+    "missingRequired": [],
+    "forbidden": [],
+    "fontSignaturesInExe": [],
+    "buildInfo": {
+      "Netstorm.exe": {
+        "sha256": "31e2fb976837f6cf84d4e96f06e02ad46e743ac7b706b87ccbbe1c11c9a03120",
+        "recordedInBuildInfo": true
+      },
+      "R.exe": {
+        "sha256": "3b3514e797f8b4551c7e8dc4fbe630221d85328f47fb27a31baa855c4a38bfd8",
+        "recordedInBuildInfo": true
+      }
+    },
+    "extract": {
+      "files": 2138,
+      "expectedFiles": 2138,
+      "bytes": 254385471,
+      "expectedBytes": 254385471
+    },
+    "passed": true
+  },
+  "firstLaunch": {
+    "exit": 0,
+    "fortExcluded": true,
+    "nameDialogObserved": true
+  },
+  "zipSha256": "a88a866894b6ff6bc4e24dd9fd8ed7c824a56f8f310cda6e2b826651fe6707a5"
+}
