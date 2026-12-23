@@ -36,3 +36,7 @@ cpppj `Netstorm.exe`와 elecpj Client가 이 서버를 LAN 검색으로 찾아(3
 
 - **EL-15-06 배포판·소스 배포판 포함:** D-EL-10(배포본에서의 실행 방식) 결정 대기. 패키징 배치에서는 `setup.cfg`가 `resources/data/d`, 템플릿이 `resources/server`, 번들이 `app.asar` 안이라 스크립트의 후보 경로를 그 결정에 맞춰야 한다.
 - **EL-15-08 dotnetpj Client 접속(새 세부):** DN은 메타 검색 예약(`ClientHostGame.MenuMultiplayer.cs` `RequestNativeLocalServerSelection`)을 제품·CLI에서 부르지 않는다(2.397부터 Connect는 LAN 대기실). DN 쪽에 CPP `test-local-server-search` 같은 시험 입력이 생겨야 단독 서버 메타 진입을 볼 수 있다.
+
+## 정기 웹 Node26 전체 회귀 (E2988)
+
+E2983·E2984·E2986·E2987의 4개 비회귀 단위로 도래했다(E2985 Electron 회귀는 세지 않음). 소스 `ab08b1447`(20261223-80)에서 `npm --prefix webpj test`(Node v26.13.0): 7,534/7,534, 실패·취소·skip·todo 0, 217초.
