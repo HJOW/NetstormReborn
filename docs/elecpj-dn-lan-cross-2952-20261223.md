@@ -99,4 +99,14 @@ webpj 단일 미션의 채팅도 이제 cpppj처럼 Client 고정본문 수신�
 | DN 서버 아래 elecpj 참가자: 신전 → 워크샾 건설 → 유닛 생산 → 배치(`CROSS_ROLE=dn-host CROSS_PRODUCE=1`, `extracted/cross-p2`) | 신전·워크샾(TYPE 85, SID 15258) 완공, 생산 TYPE 77이 덱에 들어오고 배치 뒤 서버 SID 15261로 완료(HP 700), SP 300 |
 | elecpj 서버 아래 DN 참가자: 바람 신전(`CROSS_DN_BUILD=1`, `extracted/cross-b1`) | elecpj 월드에 DN 소유 TYPE 123 신전 SID 15284가 생겨 완공, elecpj 쪽 DN SP 1500 |
 
-남은 것: elecpj 서버 아래 **DN 참가자의 워크샾 생산·배치**(DN 쪽 메뉴 좌표 탐색이 필요해 이번에 하지 않았다)와 교차 스크립트의 정식 도구화.
+남은 것: elecpj 서버 아래 **DN 참가자의 워크샾 생산·배치**(DN 사제 위치가 건설 뒤 바뀌어 화면을 보며 좌표를 정해야 해 이번에 하지 않았다). 교차 스크립트는 E2962에서 정식 도구가 됐다.
+
+## E2962 교차 시험 정식 도구 (2026-12-23)
+
+임시 스크립트를 `elecpj/tools/smoke-lan-cross.mjs`(elecpj 보조 함수는 `smoke-lan-battle-start.mjs`에서 쓰는 것만 가져옴, lint 통과)와 `elecpj/tools/cpp-lan-side.py`(cpppj MCP 드라이버)로 옮겼다. DN 실행 파일은 기본 DN 개발 빌드이며 `NETSTORM_CROSS_DN_EXE`로 바꿀 수 있다.
+
+```powershell
+$env:CROSS_ROLE='elec-host'; $env:CROSS_CHAT='1'; node elecpj/tools/smoke-lan-cross.mjs extracted/<새 폴더>
+```
+
+역할 `elec-host`·`dn-host`·`elec-host-cpp`·`cpp-host`, 장면 `CROSS_BUILD`·`CROSS_TAKEOVER`·`CROSS_CHAT`·`CROSS_MONEY`·`CROSS_PRODUCE`(dn-host)·`CROSS_DN_BUILD`(elec-host). 정식 도구로 `elec-host`+채팅과 `cpp-host`를 다시 돌려 통과했다(`extracted/cross-tool-1`·`-2`). 실제 창을 띄우므로 AGENTS 실행 확인 규칙을 따른다.

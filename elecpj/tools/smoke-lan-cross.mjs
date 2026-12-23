@@ -1,0 +1,417 @@
+// 서로 다른 구현의 11.01 LAN 교차 시험: elecpj 한 창과 dotnetpj 한 프로세스(또는 cpppj 한 창)를 같은 PC에서 붙인다(EL-9-87, E2952~E2959·E2957).
+// 사용: CROSS_ROLE=elec-host|dn-host|elec-host-cpp|cpp-host [CROSS_BUILD=1|CROSS_TAKEOVER=1|CROSS_CHAT=1|CROSS_MONEY=1|CROSS_PRODUCE=1|CROSS_DN_BUILD=1] node elecpj/tools/smoke-lan-cross.mjs <새 결과 폴더>
+//   DN은 --ui-follow 실제 입력 큐(800×600 좌표), cpppj는 tools/cpp_lan_opponent.py의 MCP 드라이버(elecpj/tools/cpp-lan-side.py)를 쓴다. 실제 창을 띄우므로 AGENTS 실행 확인 규칙을 따른다.
+//   아래 elecpj 보조 함수(launch·click·battleState·buildAltar 등)는 smoke-lan-battle-start.mjs(2026-12-23 기준)에서 그대로 가져왔다. 그쪽을 고치면 같이 맞춘다.
+// (2026-12-23 E2962: extracted 임시 스크립트를 정식 도구로 옮김)
+// 실제 개발/배포 두 창에서 LAN 대기실 Start·두 World 준비·Native 저장·종료를 검사한다.
+// 사용: node elecpj/tools/smoke-lan-battle-start.mjs 새결과폴더. 배포본은 NETSTORM_LAN_EXECUTABLE과 선택적 NETSTORM_LAN_PEER_EXECUTABLE에 지정한다.
+/* global window, document */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawn} from 'node:child_process';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {enterMainMenu} from '../../tools/testing/enter-main-menu.mjs';
+import {readNativeTestWindow} from './native-test-window.mjs';
+
+// 제품 실행 파일과 같은 main 저장/실제 소켓만 빌리며 renderer Node 권한은 켜지 않는다.
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{OptionsFileStore}=require('../main/options-file-store.js'),{RootSocketDevice}=require('../main/root-socket-device.js');
+const output=path.resolve(process.argv[2]||path.join(root,'out','lan-battle-start-'+Date.now())),packaged=process.env.NETSTORM_LAN_EXECUTABLE,executable=packaged?path.resolve(packaged):require('electron'),report={output,packaged:Boolean(packaged),apps:[],stages:[],ok:false}; // 소유한 프로세스/출력만 종료·기록한다.
+const peerExecutable=process.env.NETSTORM_LAN_PEER_EXECUTABLE; // 두 압축 해제본을 비교할 때 피어의 실제 실행 파일을 별도로 선택한다.
+const testMovement=process.env.NETSTORM_LAN_TEST_MOVEMENT==='1'; // 선택한 검사에서만 두 참가자의 실제 이동 입력을 수행한다.
+const testRemoteView=process.env.NETSTORM_LAN_TEST_REMOTE_VIEW==='1'; // 미니맵으로 상대 사제를 화면에 올리는 선택적 실물 검사다.
+const constructionChoice=process.env.NETSTORM_LAN_TEST_CONSTRUCTION; // 선택한 검사에서만 실제 사제 건설 메뉴와 배치를 사용한다.
+const testConstruction=constructionChoice==='1'||constructionChoice==='temple'||constructionChoice==='altar'||constructionChoice==='both';
+const testAudio=process.env.NETSTORM_LAN_TEST_AUDIO==='1'; // 명시한 검사만 소리/음악 옵션을 켜고 실제 열린 출력 장치도 확인한다.
+const testProduction=process.env.NETSTORM_LAN_TEST_PRODUCTION==='1'; // 신전·작업장과 실제 생산 메뉴의 선택적 검사다.
+const traceProduction=process.env.NETSTORM_LAN_TRACE_PRODUCTION==='1'; // 요청한 경우 실제 공장 입력의 생산 재계산을 별도로 관측한다.
+const testProductionPlacement=process.env.NETSTORM_LAN_TEST_PRODUCTION_PLACEMENT==='1'; // 생산 패널의 실제 항목을 지형에 배치한다.
+const testProductionPeer=process.env.NETSTORM_LAN_TEST_PRODUCTION_PEER==='1'; // 양쪽 참가자가 각각 건설·생산·배치를 수행한다.
+const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
+const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
+const testAcid=process.env.NETSTORM_LAN_TEST_ACID==='1'; // EL-10-03: Rain 신전·워크샾에서 제네레이터·애시드 바리케이드를 실제 생산해 양쪽 회전 프레임을 센다. (2026-12-22)
+const element=testAcid?'rain':''; // 건설 하위 메뉴에서 고를 신전·워크샾의 자산 이름 앞부분이다. 빈 값이면 첫 항목이다. (2026-12-22)
+const testLanguage=Number(process.env.NETSTORM_LAN_TEST_LANGUAGE||1); // EL-9-70: 2 는 한국어 화면이다. (2026-12-22)
+// 한국어 화면에서는 같은 단추를 번역 글자로 찾는다(xlat.korean 값).
+const koreanLabels={'Multiplayer':'멀티플레이어','Yes':'예','Start Battle':'전투 시작','Host Local Battle':'로컬 전투 열기','Join Local Battle':'로컬 전투 참가'};
+const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
+const testPlayers=process.env.NETSTORM_LAN_TEST_PLAYERS==='1'; // 실제 전투의 메뉴막대와 F9 참가자 목록을 관찰한다.
+if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
+if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
+if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
+if(traceProduction&&!testProduction&&!testConstruction)throw new Error('공장 생산 관측은 실제 건설 검사가 필요합니다.');
+if(testProductionPeer&&!testProductionPlacement)throw new Error('피어 생산 검사는 생산물 배치 검사가 필요합니다.');
+if(testHealPatient&&!testSpell)throw new Error('치유 대상 검사는 주문 시전 검사가 필요합니다.');
+if(fs.existsSync(output))throw new Error('새 대기실 결과 폴더가 필요합니다.');fs.mkdirSync(output,{recursive:true});
+
+// OS에서 고른 실제 임시 포트를 반납한 뒤 제품 설정 입력으로 사용한다.
+async function choosePort(){const socket=new RootSocketDevice();assert.equal(await socket.listen(0),true);const address=socket.localAddress(),port=(address[2]<<8)|address[3];socket.close();await socket.waitClosed();return port;}
+// 같은 게임의 공개 검사 조회기는 원래 Client 대기실만 읽고 상태/Player를 변경하지 않는다.
+async function lobbyState(page){return page.evaluate(()=>{const app=window.netstorm,ui=app.platform.extensions.invoke('network.client',()=>{throw new Error('현재 Client 미준비');},app).lanLobby(),lobby=ui.current(),root=app._clientGump,node=root.node(root.lifetimeState().currentDialog),native=node?{vtable:node.vtable,width:node.requestedWidth,height:node.requestedHeight,commands:node.controls?.slice(0,node.controlCount).map(row=>[row.command,row.parameter])}:null;return{native,participants:lobby?.participants()??[],failed:lobby?.failed()??false,error:lobby?.error()??'',request:Boolean(ui.battleRequest()),phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],dialog:app._mainMenu.dialog?.content.styleText??null};});}
+// 현재 표시 부모가 실제 CRT 장치로 계산한 값만 읽는다. 게임 시각/원점/성공 상태는 쓰지 않는다.
+// 현재 메뉴/HTML 배치의 버튼 중심만 실제 마우스로 누른다.
+async function click(page,label){const text=testLanguage===2?koreanLabels[label]??label:label;await page.waitForFunction((label)=>Boolean(window.netstorm._mainMenu.controlPoint(label)),text);const point=await page.evaluate((label)=>{const app=window.netstorm,p=app._mainMenu.controlPoint(label),rect=app.canvas.getBoundingClientRect();return{x:rect.left+p.x*rect.width/app._layout.logicalWidth,y:rect.top+p.y*rect.height/app._layout.logicalHeight};},text);await page.mouse.click(point.x,point.y,{delay:70});}
+// 원문 옵션의 실제 Gump/하위 돌 버튼 경계를 읽어 같은 포인터 입력으로 선택한다.
+async function option(page,key){
+    await page.waitForFunction(()=>{const root=window.netstorm._clientGump;return [...root.createState().entries].some((token)=>token&&root.node(token)?.constructor.name==='MultiplayerOptionsWindowNode'&&!(root.node(token).flags&0x10004));});
+    const point=await page.evaluate((key)=>{const app=window.netstorm,root=app._clientGump,token=[...root.createState().entries].find((token)=>token&&root.node(token)?.constructor.name==='MultiplayerOptionsWindowNode'&&!(root.node(token).flags&0x10004)),node=root.node(token),box=root.collection().bounds(node[key]),rect=app.canvas.getBoundingClientRect();return{x:rect.left+(box.left+box.right)*.5*rect.width/app._layout.logicalWidth,y:rect.top+(box.top+box.bottom)*.5*rect.height/app._layout.logicalHeight};},key);await page.mouse.click(point.x,point.y,{delay:70});
+}
+// 실제 키/문자 입력으로 기본 Unnamed의 이름 모달을 확정한다.
+async function acceptName(page,name){await page.waitForFunction(()=>Boolean(window.netstorm._campaignInputDialogOpen()));await page.keyboard.press('Home');await page.keyboard.down('Shift');await page.keyboard.press('End');await page.keyboard.up('Shift');await page.keyboard.type(name,{delay:45});await page.keyboard.press('Enter');await page.waitForFunction(()=>!window.netstorm._campaignInputDialogOpen());}
+// 같은 정상 프레임과 실제 MessagePort/OS 콜백의 완료만 유한 기한 기다린다.
+async function until(read,timeout=20000,interval=25){const end=performance.now()+timeout;while(performance.now()<end){if(await read())return;await new Promise((resolve)=>setTimeout(resolve,interval));}throw new Error('제품 관측 기한 초과');} // 각 순회에 실제 창 프레임이 진행할 기회를 준다.
+// 현재 제품 World와 실제 Native Client 준비만 읽는다. 상태나 준비 신호를 쓰지 않는다.
+async function battleState(page) {
+    return page.evaluate(() => {
+        const app = window.netstorm, world = app._campaignWorld;
+        if (!world) return { phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], world: false };
+        const session = world.session(), gump = app._clientGump, owner = app._clientGameplay.player.battleOwner, records = app._clientPlayers.records(), panel = app._campaignProduction?.ui?.node();
+        const technology = new DataView(records.buffer, records.byteOffset + owner * 180 + 0x9c, 4).getUint32(0, true);
+        // 실제 두 격자와 같은 Form 호스트의 현재 종속 부모만 관측하며 패널/슬롯을 변경하지 않는다.
+        const productionGrids = panel ? [panel.bridge, panel.teleport].map(token => { const node = gump.node(token); return { id: node.id, object: node.object, form: node.form, parent: node.form ? gump.formHost().parent(node.form) : 0 }; }) : [];
+        return { phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], world: true, loaded: session.loaded, ready: session.localConnectionReady(), connecting: world.connecting, owner, technology, productionGrids,
+            gumps: [...gump.createState().entries].filter(Boolean).map(token => gump.node(token)?.constructor.name).filter(Boolean) };
+    });
+}
+// 실제 전송 역할·현재 게임 수명과 자금을 읽는다. 상태를 직접 변경하지 않는다.
+async function takeoverState(page){return page.evaluate(()=>{const app=window.netstorm,world=app._campaignWorld;if(!world)return{world:false,phase:app._clientLocal.state().phase[0]};const session=world.session(),wire=session.sharedConnectionTransport(),owner=app._clientGameplay.player.battleOwner,sid=session.findPriestParticipation(owner),raw=sid?session.core().pool.slot(sid):null,view=raw?new DataView(raw.buffer,raw.byteOffset,raw.byteLength):null,priest=raw?{sid,type:raw[10],owner:raw[34],x:view.getFloat32(14,true),y:view.getFloat32(18,true)}:null;return{world:true,sameWorld:world===window.__lanTakeoverWorld,phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],role:wire.role,listener:wire.role==='LanHost'&&wire.sharedNetwork().tcp.isListening(),own9:wire.exists(9),ready:session.localConnectionReady(),owner,sp:session.sp(owner),savedGame:app._clientLocal.savedGame().value,priest};});}
+// 서버 SID의 실제 TYPE·소유자·좌표 비트만 읽는다. 나머지 슬롯 바이트의 일치는 주장하지 않는다.
+// 실제 현재 World에서 지정 소유자의 사제 SID·좌표와 화면 투영만 조회한다.
+async function priestState(page,owner){return page.evaluate((owner)=>{const app=window.netstorm,session=app._campaignWorld.session(),sid=session.findPriestParticipation(owner);if(!sid)return null;const slot=session.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),x=raw.getFloat32(14,true),y=raw.getFloat32(18,true),camera=app._clientGameplay.camera().snapshot(),point=camera.project(x+2,y),priest=camera.project(x,y),rect=app.canvas.getBoundingClientRect(),scaleX=rect.width/app._layout.logicalWidth,scaleY=rect.height/app._layout.logicalHeight,dialog=app._mainMenu?.dialog;return{sid,x,y,selected:app._campaignWorld.selected(),localOwner:session.localOwner(),paused:app._gameClock.paused(),focused:document.hasFocus(),nativeInput:app._clientNativeInputEnabled,dialog:dialog?{kind:dialog.constructor.name,title:dialog.title,buttons:dialog.buttons?.map(button=>({label:button.label,command:button.command})),content:dialog.content?.styleText}:null,inputDialog:app._campaignInputDialogOpen(),queueSize:app._clientInputQueue.size,display:app._campaignDisplayActive(),input:Boolean(app._campaignUserInput),pointer:{...app._input.pointer},point:{x:rect.left+point.x*scaleX,y:rect.top+point.y*scaleY},select:{x:rect.left+(priest.x-16)*scaleX,y:rect.top+(priest.y-11)*scaleY},packets:session.localConnectionPackets()};},owner);}
+// 상대 창의 실제 미니맵을 클릭해 원격 사제가 보이는 지도로 카메라를 이동한다.
+async function viewRemotePriest(app,owner){
+    await app.page.bringToFront();
+    // 화면 밖 방향의 미니맵 가장자리를 차례로 눌러 실제 카메라 프레임을 진행한다.
+    for(let attempt=0;attempt<10;attempt+=1){
+        const view=await app.page.evaluate((owner)=>{const app=window.netstorm,session=app._campaignWorld.session(),sid=session.findPriestParticipation(owner),slot=session.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true)),gump=app._clientGump,token=[...gump.createState().entries].find(value=>value&&gump.node(value)?.constructor.name==='MinimapNode'),bounds=gump.collection().bounds(token),rect=app.canvas.getBoundingClientRect();return{point,bounds,rect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height},width:app._layout.logicalWidth,height:app._layout.logicalHeight};},owner);
+        if(view.point.x>120&&view.point.x<view.width-40&&view.point.y>40&&view.point.y<view.height-40)return view;
+        const x=view.point.x<120?view.bounds.left+3:view.point.x>view.width-40?view.bounds.right-3:(view.bounds.left+view.bounds.right)/2,y=view.point.y<40?view.bounds.top+3:view.point.y>view.height-40?view.bounds.bottom-3:(view.bounds.top+view.bounds.bottom)/2;
+        await app.page.mouse.click(view.rect.left+x*view.rect.width/view.width,view.rect.top+y*view.rect.height/view.height,{delay:80});await new Promise(resolve=>setTimeout(resolve,700));
+    }
+    throw new Error('상대 사제가 미니맵 이동 뒤에도 화면 밖입니다.');
+}
+// 실제 P 키와 좌클릭으로 사제를 선택·이동하고 상대 World에도 좌표 변경이 배송되는지 확인한다.
+// 현재 실제 World의 해당 소유자·TYPE 객체와 SP를 값 사본으로 조회한다.
+async function buildingState(page,owner,type){return page.evaluate(({owner,type})=>{const session=window.netstorm._campaignWorld.session(),core=session.core();return{sp:session.sp(owner),objects:session.world().objects().filter(({sid,object})=>object.owner===owner&&object.type===type&&sid>=core.pool.layout.serverFirst).map(({sid,object})=>{const slot=core.pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{sid,x:object.x,y:object.y,building:Boolean(slot[40]&1),hp:raw.getUint32(26,true),vtable:raw.getUint32(0,true),postPopBound:core.postPop.handlesDerived(sid)};})};},{owner,type});}
+// 메뉴의 각 행이 가리키는 자산 이름 가운데 asset으로 시작하는 첫 행 번호를 돌려준다. 빈 asset이면 0이며, 없으면 실제 행 이름을 담아 실패한다. (2026-12-22 EL-10-03)
+async function menuRowByAsset(page,token,asset){
+    if(!asset)return 0;
+    const names=await page.evaluate(token=>{const app=window.netstorm,node=app._clientGump.node(token);return node.items.slice(0,node.itemCount).map(item=>app._gameAssets.types()[(item.parameter>>>16)-70]?.assetName??String(item.parameter));},token);
+    const index=names.findIndex(name=>name.toLowerCase().startsWith(asset.toLowerCase()));assert.ok(index>=0,'메뉴에 '+asset+' 행 없음: '+JSON.stringify(names));return index;
+}
+// 실제 사제 우클릭 메뉴의 선택 행을 누르고 Native 하위 메뉴가 펼쳐질 때까지 기다린다.
+async function clickPriestMenuRow(page,token,index){
+    const point=await page.evaluate(({token,index})=>{const app=window.netstorm,root=app._clientGump,node=root.node(token),bounds=root.collection().bounds(token),rect=app.canvas.getBoundingClientRect();if(!node?.items?.[index])throw new Error('사제 건설 메뉴 행 없음');return{child:node.items[index].childId?root.createState().entries[node.items[index].childId]:0,x:rect.left+(bounds.left+8)*rect.width/app._layout.logicalWidth,y:rect.top+(bounds.top+node.offsets[index]+node.heights[index]/2)*rect.height/app._layout.logicalHeight};},{token,index});
+    await page.mouse.move(point.x,point.y);await page.mouse.click(point.x,point.y,{delay:70});
+    if(point.child)await page.waitForFunction(child=>{const node=window.netstorm._clientGump.node(child);return node&&(node.flags&1)&&!node.expanding;},point.child,{timeout:10000});return point.child;
+}
+// 두 World의 사제 주문 보유·SP와 현재 치유 주문 객체만 조회한다.
+// 같은 서버 SID의 현재 생존 객체와 체력을 읽는다.
+// 서버 사제에 시험용 치유 주문을 부착한 뒤 실제 우클릭 메뉴 입력과 양쪽 배송을 확인한다.
+// 같은 SID 벌프의 운반물 Form·바닥 결정·SP를 값 사본으로 읽는다. (2026-12-22 EL-10-04·05)
+// 실제 카메라 화면에서 지정 SID가 적중하는 점을 찾는다. (2026-12-22 EL-10-04·05)
+// 벌프 우클릭 메뉴의 Drop Storm Crystal 행(명령 0x03000076)을 실제 마우스로 선택한다. (2026-12-22 EL-10-05)
+// 시험용 벌프·결정을 서버에 만든 뒤, 소유자 창의 실제 입력으로 Drop→Pickup→Drop하고 매번 양쪽 내용물·바닥 결정·SP가 같은지 확인한다. (2026-12-22 EL-10-04·05)
+// 현재 생산 패널의 실제 Form 종류·대기 비트를 읽으며 새 재고를 만들지 않는다.
+async function productionStock(page,type){return page.evaluate((type)=>{const app=window.netstorm,root=app._clientGump,panel=root.node(app._campaignProduction.ui.node().teleport),pool=app._campaignWorld.session().core().pool,result=[];
+    // 생산 패널의 자식마다 원본 Form의 종류와 대기 상태를 확인한다.
+    for(let token=panel.child;token;token=root.node(token).next){const content=root.node(token).content;if(!content)continue;const raw=pool.slot(content),kind=raw[18]|(raw[19]<<8),flags=raw[20]|(raw[21]<<8);if(kind===type)result.push({token,content,flags});}return result;},type);}
+// 실제 배치된 공장과 종속 원시 입력을 복사하고 같은 제품 생산 재계산을 한 번 호출한다.
+// 실제 사제 메뉴에서 신전이나 제단을 들고 유효한 땅을 눌러 양쪽 전투 World의 배치를 관찰한다.
+async function buildAltar(source,target,owner,kind=constructionChoice==='altar'?'altar':'temple'){
+    await viewRemotePriest(source,owner);await viewRemotePriest(target,owner);await source.page.bringToFront();
+    const priest=await source.page.evaluate((owner)=>{const app=window.netstorm,world=app._campaignWorld,sid=world.session().findPriestParticipation(owner),hits=[];for(let y=10;y<app._layout.logicalHeight-8;y+=3)for(let x=90;x<app._layout.logicalWidth-8;x+=3)if(world.pick(x,y,0)===sid)hits.push([x,y]);if(!hits.length)throw new Error('건설 사제의 화면 적중 없음');const rect=app.canvas.getBoundingClientRect(),hit=hits[Math.floor(hits.length/2)];return{sid,x:rect.left+hit[0]*rect.width/app._layout.logicalWidth,y:rect.top+hit[1]*rect.height/app._layout.logicalHeight};},owner);
+    // 창 전환 직후의 첫 입력은 포커스 처리에 먹힐 수 있어 메뉴가 열릴 때까지 최대 세 번 우클릭한다. (2026-12-22)
+    for(let attempt=0;;attempt+=1){
+        await source.page.mouse.click(priest.x,priest.y,{button:'right',delay:70});
+    try{await source.page.waitForFunction(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return true;return false;},priest.sid,{timeout:4000});break;}catch(error){if(attempt>=2)throw error;}
+    }
+    let menu=await source.page.evaluate(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return token;return 0;},priest.sid);
+    menu=await clickPriestMenuRow(source.page,menu,0);assert.ok(menu,'실제 Construct 하위 메뉴');
+    if(kind==='altar')await clickPriestMenuRow(source.page,menu,2);else{menu=await clickPriestMenuRow(source.page,menu,kind==='workshop'?1:0);assert.ok(menu,'실제 건물 하위 메뉴');await clickPriestMenuRow(source.page,menu,await menuRowByAsset(source.page,menu,element));}
+    await source.page.waitForFunction(()=>window.netstorm._campaignWorld.session().cursorDropSettings().preview!==0,null,{timeout:10000});
+    const type=await source.page.evaluate(()=>window.netstorm._campaignWorld.session().cursorDropSettings().type),assetName=await source.page.evaluate(type=>window.netstorm._gameAssets.types()[type-70]?.assetName??null,type),before=await buildingState(source.page,owner,type),remoteBefore=await buildingState(target.page,owner,type),rings=[[0,0]];assert.ok(type>0);report.stages.push({name:'construction-choice',app:source.name,owner,type,assetName,before,remoteBefore});
+    // 사제 주변 안쪽부터 실제 마우스를 움직여 게임이 판정한 유효 자리만 선택한다.
+    for(let radius=40;radius<=280;radius+=30)for(let angle=0;angle<360;angle+=30)rings.push([Math.round(radius*Math.cos(angle*Math.PI/180)),Math.round(radius*0.75*Math.sin(angle*Math.PI/180))]);
+    let spot=null;for(const [dx,dy] of rings){const x=priest.x+dx,y=priest.y+dy;if(x<100||x>1000||y<30||y>740)continue;await source.page.mouse.move(x,y);await new Promise(resolve=>setTimeout(resolve,120));if(await source.page.evaluate(()=>Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().legal))){spot={x,y};break;}}
+    assert.ok(spot,'실제 건물 유효 배치 위치');report.stages.push({name:'construction-before',app:source.name,owner,type,spot,before,remoteBefore});await source.page.screenshot({path:path.join(source.directory,'construction-preview.png')});await source.page.mouse.click(spot.x,spot.y,{delay:70});
+    try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type),known=new Set(before.objects.map(object=>object.sid));return local.objects.some(object=>!known.has(object.sid)&&remote.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));},20000,250);}
+    catch(error){report.stages.push({name:'construction-failure',app:source.name,owner,type,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
+    const after=await buildingState(source.page,owner,type),remoteAfter=await buildingState(target.page,owner,type);assert.equal(after.sp,remoteAfter.sp,'양쪽 현재 소유자 SP');assert.ok(after.sp<before.sp,'실제 건설 비용 차감');report.stages.push({name:'construction-delivered',app:source.name,owner,type,before,remoteBefore,after,remoteAfter});
+    // 실제 사제가 건설을 끝낸 뒤 양쪽에서 같은 SID의 건설 중 비트가 꺼질 때까지 기다린다.
+    const known=new Set(before.objects.map(object=>object.sid)),built=after.objects.find(object=>!known.has(object.sid)&&remoteAfter.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));
+    const hpSamples=[]; // EL-10-07: 건설 중 양쪽 HP를 함께 읽어 원격 쪽이 먼저 전체로 보이는 일이 없는지 본다.
+    try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type),mine=local.objects.find(object=>object.sid===built.sid),other=remote.objects.find(object=>object.sid===built.sid);if(mine&&other)hpSamples.push({localBuilding:mine.building,remoteBuilding:other.building,local:mine.hp,remote:other.hp});return local.objects.some(object=>object.sid===built.sid&&!object.building)&&remote.objects.some(object=>object.sid===built.sid&&!object.building);},150000,250);}
+    catch(error){report.stages.push({name:'construction-completion-failure',app:source.name,owner,type,sid:built.sid,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
+    {const last=hpSamples.at(-1),early=hpSamples.filter(row=>row.localBuilding&&!row.remoteBuilding);report.stages.push({name:'construction-hp-samples',count:hpSamples.length,first:hpSamples[0],last});assert.equal(early.length,0,'원격이 먼저 건설 완료로 보임: '+JSON.stringify(early.slice(0,3)));const prematureFull=hpSamples.filter(row=>row.localBuilding&&row.remote>row.local&&row.remote>=Math.max(...hpSamples.map(sample=>sample.local)));assert.equal(prematureFull.length,0,'원격 HP가 로컬보다 앞서 전체로 보임: '+JSON.stringify(prematureFull.slice(0,3)));assert.equal(last.local,last.remote,'완공 뒤 양쪽 HP 일치');}
+    report.stages.push({name:'construction-complete',app:source.name,owner,type,sid:built.sid,after:await buildingState(source.page,owner,type),remoteAfter:await buildingState(target.page,owner,type)});
+    await source.page.screenshot({path:path.join(source.directory,'construction-'+kind+'-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-construction-'+kind+'-after.png')});return{sid:built.sid,type};
+}
+// 완공된 작업장의 실제 우클릭 메뉴에서 생산 항목을 선택하고 현재 재고에 나타날 때까지 기다린다.
+async function produceFromWorkshop(app,workshop,owner,asset=''){
+    await viewRemotePriest(app,owner);await app.page.bringToFront();
+    const point=await app.page.evaluate((sid)=>{const app=window.netstorm,world=app._campaignWorld,slot=world.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true)),rect=app.canvas.getBoundingClientRect();for(let y=Math.floor(point.y-100);y<=Math.ceil(point.y+30);y+=2)for(let x=Math.floor(point.x-100);x<=Math.ceil(point.x+30);x+=2)if(x>=85&&y>=0&&x<app._layout.logicalWidth&&y<app._layout.logicalHeight&&world.pick(x,y,0)===sid)return{x:rect.left+x*rect.width/app._layout.logicalWidth,y:rect.top+y*rect.height/app._layout.logicalHeight};throw new Error('작업장의 실제 화면 적중 없음');},workshop.sid);
+    await app.page.mouse.click(point.x,point.y,{button:'right',delay:70});await app.page.waitForFunction(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return true;return false;},workshop.sid,{timeout:10000});
+    const root=await app.page.evaluate(sid=>{const tree=window.netstorm._clientGump;for(let token=tree.root().child;token;token=tree.node(token).next)if(tree.node(token).command===26&&tree.node(token).object===sid)return token;return 0;},workshop.sid),menu=await clickPriestMenuRow(app.page,root,1);assert.ok(menu,'실제 작업장 생산 하위 메뉴');
+    const row=await menuRowByAsset(app.page,menu,asset),type=await app.page.evaluate(({token,row})=>window.netstorm._clientGump.node(token).items[row].parameter>>>16,{token:menu,row});assert.ok(type>0,'실제 선택한 생산 TYPE');
+    const before=await app.page.evaluate(type=>({present:window.netstorm._campaignWorld.session().production().contains(type),assetName:window.netstorm._gameAssets.types()[type-70]?.assetName??null}),type);before.stock=await productionStock(app.page,type);assert.equal(before.present,false,'생산 선택 전 Deck 항목 부재');assert.equal(before.stock.length,0,'생산 선택 전 실제 Form 부재');
+    await clickPriestMenuRow(app.page,menu,row);report.stages.push({name:'production-selected',app:app.name,owner,workshop:workshop.sid,type,before});
+    await app.page.waitForFunction(type=>window.netstorm._campaignWorld.session().production().contains(type),type,{timeout:240000});report.stages.push({name:'production-deck-enabled',app:app.name,owner,workshop:workshop.sid,type});
+    await until(async()=>(await productionStock(app.page,type)).some(item=>!(item.flags&0x100)),240000,250);report.stages.push({name:'production-complete',app:app.name,owner,workshop:workshop.sid,type,stock:await productionStock(app.page,type)});await app.page.screenshot({path:path.join(app.directory,'production-complete.png')});return type;
+}
+// 실제 재고 아이콘을 집고 유효 위치를 클릭한 뒤 양쪽 객체·SP와 상대 화면 적중을 확인한다.
+async function placeProduction(source,target,owner,type,near=null){
+    await viewRemotePriest(source,owner);await viewRemotePriest(target,owner);await source.page.bringToFront();
+    await until(async()=>(await productionStock(source.page,type)).some(value=>!(value.flags&0x100)),240000,250); // 직전 배치의 재장전이 끝날 때까지 기다린다.
+    const item=(await productionStock(source.page,type)).find(value=>!(value.flags&0x100));assert.ok(item,'배치 가능한 생산 재고');
+    const bounds=await source.page.evaluate(token=>{const app=window.netstorm,root=app._clientGump,node=root.node(token),box=root.collection().bounds(node.child),rect=app.canvas.getBoundingClientRect();return{left:rect.left+box.left*rect.width/app._layout.logicalWidth,top:rect.top+box.top*rect.height/app._layout.logicalHeight,right:rect.left+box.right*rect.width/app._layout.logicalWidth,bottom:rect.top+box.bottom*rect.height/app._layout.logicalHeight};},item.token);
+    // 투명 픽셀은 선택되지 않으므로 같은 실제 아이콘 범위 안에서 불투명 지점을 찾는다.
+    let held=false;for(let y=bounds.top+2;y<bounds.bottom&&!held;y+=3)for(let x=bounds.left+2;x<bounds.right&&!held;x+=3){await source.page.mouse.click(x,y,{delay:40});held=await source.page.evaluate(()=>Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().preview));}
+    assert.ok(held,'실제 생산 아이콘 선택');const selected=await source.page.evaluate(()=>{const cursor=window.netstorm._campaignWorld.session().cursorDropSettings();return{type:cursor.type,preview:cursor.preview};});assert.equal(selected.type,type,'생산 커서 TYPE');
+    const before=await buildingState(source.page,owner,type),remoteBefore=await buildingState(target.page,owner,type),priest=await priestState(source.page,owner),rings=[[0,0]];
+    // 사제 근처의 실제 배치 판정이 허용하는 화면점을 안쪽부터 찾는다.
+    for(let radius=40;radius<=280;radius+=30)for(let angle=0;angle<360;angle+=30)rings.push([Math.round(radius*Math.cos(angle*Math.PI/180)),Math.round(radius*0.75*Math.sin(angle*Math.PI/180))]);
+    // near가 있으면 사제 둘레 대신 첫 시설과 같은 축의 셀을 화면점으로 바꿔 시도한다. (2026-12-22 EL-10-03)
+    let spot=null;
+    if(near){
+        // 첫 시설과 같은 축의 목표 셀마다 커서가 실제로 읽은 셀과의 차이를 화면점에 되먹여 정확히 겨냥한다. (2026-12-22 EL-10-03)
+        const screen=(cell)=>source.page.evaluate(({x,y})=>{const app=window.netstorm,p=app._clientGameplay.camera().snapshot().project(x,y),rect=app.canvas.getBoundingClientRect();return{x:rect.left+p.x*rect.width/app._layout.logicalWidth,y:rect.top+p.y*rect.height/app._layout.logicalHeight};},cell);
+        const read=()=>source.page.evaluate(()=>{const d=window.netstorm._campaignWorld.session().cursorDropSettings();return{x:d.x,y:d.y,legal:d.legal};});
+        outer:for(let distance=3;distance<=8;distance+=1)for(const [ux,uy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+            const target={x:near.x+ux*distance,y:near.y+uy*distance};let point=await screen(target);
+            // 보정은 최대 네 번이며 같은 셀에 도달하면 배치 가능 여부를 본다.
+            for(let step=0;step<4;step+=1){await source.page.mouse.move(point.x,point.y);await new Promise(resolve=>setTimeout(resolve,70));const got=await read();if(Math.abs(got.x-target.x)<0.6&&Math.abs(got.y-target.y)<0.6){if(got.legal){spot=point;break outer;}break;}const want=await screen(target),have=await screen(got);point={x:point.x+want.x-have.x,y:point.y+want.y-have.y};}
+        }
+    }else{
+        const candidates=rings.map(([dx,dy])=>({x:priest.select.x+dx,y:priest.select.y+dy}));
+        for(const {x,y} of candidates){if(x<100||x>1000||y<30||y>740)continue;await source.page.mouse.move(x,y);await new Promise(resolve=>setTimeout(resolve,120));if(await source.page.evaluate(()=>Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().legal))){spot={x,y};break;}}
+    }
+    assert.ok(spot,'생산물의 실제 유효 배치 위치');report.stages.push({name:'production-placement-before',app:source.name,owner,type,item,selected,spot,before,remoteBefore});await source.page.screenshot({path:path.join(source.directory,'production-placement-preview.png')});await source.page.mouse.click(spot.x,spot.y,{delay:70});
+    try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type),known=new Set(before.objects.map(object=>object.sid));return local.objects.some(object=>!known.has(object.sid)&&remote.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));},30000,250);}
+    catch(error){report.stages.push({name:'production-placement-failure',app:source.name,owner,type,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
+    const after=await buildingState(source.page,owner,type),remoteAfter=await buildingState(target.page,owner,type),known=new Set(before.objects.map(object=>object.sid)),placed=after.objects.find(object=>!known.has(object.sid)&&remoteAfter.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));assert.equal(after.sp,remoteAfter.sp,'생산 배치 뒤 양쪽 SP');assert.ok(after.sp<before.sp,'생산물 배치 비용 차감');
+    // 원격 화면에서 같은 객체 SID가 실제 적중하는 화면점을 읽는다.
+    const hit=await target.page.evaluate(sid=>{const app=window.netstorm,world=app._campaignWorld,slot=world.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true));for(let y=Math.max(0,Math.floor(point.y-100));y<Math.min(app._layout.logicalHeight,Math.ceil(point.y+30));y+=2)for(let x=Math.max(85,Math.floor(point.x-100));x<Math.min(app._layout.logicalWidth,Math.ceil(point.x+30));x+=2)if(world.pick(x,y,0)===sid)return{x,y};return null;},placed.sid);assert.ok(hit,'상대 화면의 생산물 적중');report.stages.push({name:'production-placement-delivered',app:source.name,owner,type,sid:placed.sid,before,remoteBefore,after,remoteAfter,hit});
+    // 양쪽 World에서 같은 객체의 건설 중 비트가 해제될 때까지 실제 게임 프레임을 진행한다.
+    try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type);return local.objects.some(object=>object.sid===placed.sid&&!object.building)&&remote.objects.some(object=>object.sid===placed.sid&&!object.building);},150000,250);}
+    catch(error){const builders=[];for(let round=0;round<6;round+=1){builders.push(await source.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool;return{time:window.netstorm._gameClock.time(),objects:s.world().objects().filter(({object})=>object.type===134||object.type===145||object.type===87).map(({sid,object})=>({sid,type:object.type,owner:object.owner,x:object.x,y:object.y,frame:object.frame,slot:Array.from(pool.slot(sid),v=>v.toString(16).padStart(2,'0')).join('')}))};},placed.sid));await new Promise(resolve=>setTimeout(resolve,2000));}report.stages.push({name:'production-placement-builders',sid:placed.sid,builders}); // 완공되지 않는 원인 기록용 표본이다.
+    report.stages.push({name:'production-placement-completion-failure',app:source.name,owner,type,sid:placed.sid,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
+    report.stages.push({name:'production-placement-complete',app:source.name,owner,type,sid:placed.sid,after:await buildingState(source.page,owner,type),remoteAfter:await buildingState(target.page,owner,type)});await new Promise(resolve=>setTimeout(resolve,2000)); // 비용 표시의 원본 숫자 이동을 진행한 뒤 화면을 보존한다.
+    await source.page.screenshot({path:path.join(source.directory,'production-placement-'+owner+'-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-production-placement-'+owner+'-after.png')});
+    return (await buildingState(source.page,owner,type)).objects.find(object=>object.sid===placed.sid);
+}
+// 두 창의 같은 애시드 바리케이드 그림 프레임을 여러 번 읽어 시설마다 서로 다른 프레임 집합을 만든다. (2026-12-22 EL-10-03)
+// 상대의 실제 송금 두 번, Rain 신전·워크샾·제네레이터·바리케이드 두 개의 실제 생산·배치 뒤 양쪽 회전을 판정한다. (2026-12-22 EL-10-03)
+// 사제 우클릭 메뉴에서 Pray(명령 0x030000de) 행을 실제 마우스로 눌러 주문을 얻고 두 창이 같은 내용물을 가질 때까지 기다린다. 하위 메뉴는 첫 활성 항목을 고른다. (2026-12-22 EL-9-31)
+// 게임 메뉴 막대를 열어 모든 하위 메뉴의 글자를 모으고, 떠나기 항목을 실제 마우스로 눌러 확인 창과 상대의 안내 화면을 남긴다. (2026-12-22 EL-9-70)
+// 실제 두 창의 현재 상태와 화면을 같은 결과 폴더에 기록한다.
+// 같은 Client/World/프레임 결과와 실제 화면을 보존한다.
+async function observe(app,name){const state=await lobbyState(app.page);if(state.participants.length||state.failed){assert.equal(state.native?.vtable,0x515e7c);assert.equal(state.native.width,440);assert.equal(state.native.height,0);assert.ok(state.native.commands.some(([code,value])=>code===0x020000c4&&value===6));}report.stages.push({app:app.name,name,...state});console.log(JSON.stringify({app:app.name,stage:name,participants:state.participants.length}));await app.page.screenshot({path:path.join(app.directory,name+'.png')});return state;}
+// 현재 게임 메뉴의 행을 실제 포인터로 누르고 하위 메뉴가 열릴 때까지 기다린다.
+async function clickGameMenuRow(page,token,row){
+    const point=await page.evaluate(({token,row})=>{const app=window.netstorm,root=app._clientGump,node=root.node(token),bounds=root.collection().bounds(token),rect=app.canvas.getBoundingClientRect(),horizontal=Boolean(node.menuFlags&0x40000),x=bounds.left+(horizontal?node.itemWidth*(row+.5):20),y=bounds.top+(horizontal?(bounds.bottom-bounds.top)/2:node.offsets[row]+node.heights[row]/2);return{child:node.items[row].childId?root.createState().entries[node.items[row].childId]:0,x:rect.left+x*rect.width/app._layout.logicalWidth,y:rect.top+y*rect.height/app._layout.logicalHeight};},{token,row});
+    await page.mouse.move(point.x,point.y);await page.mouse.click(point.x,point.y,{delay:60});if(point.child)await page.waitForFunction(token=>{const node=window.netstorm._clientGump.node(token);return node&&(node.flags&1)&&!node.expanding;},point.child);return point.child;
+}
+// 실제 LAN 참가자 목록을 메뉴막대와 F9 입력에서 확인하고 표시 화면을 보존한다.
+// 전투 중 실제 Options에서 해상도를 선택하며 World와 연결 객체의 동일성을 읽는다.
+// 독립 사용자/프로필로 실제 창을 띄워 첫 메인 Multiplayer 버튼을 누른다.
+async function launch(name,port,restart=false){
+    const directory=path.join(output,name),user=path.join(directory,'사용자 자료');fs.mkdirSync(directory,{recursive:true});if(!restart)new OptionsFileStore(user).setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:testAudio?1:0,music:testAudio?1:0,language:testLanguage}}));
+    const selectedExecutable=name==='Peer'&&peerExecutable?path.resolve(peerExecutable):executable,state={name:restart?name+'Restart':name,directory,user,executable:selectedExecutable,stderr:'',stdout:'',errors:[],consoleErrors:[],external:[]};report.apps.push(state);const env={...process.env,NETSTORM_USER_DATA:user,NETSTORM_ROOT_PRESENCE_DATA:path.join(output,'RootPresence')};delete env.NODE_OPTIONS;
+    let resolveEndpoint,rejectEndpoint;const endpoint=new Promise((resolve,reject)=>{resolveEndpoint=resolve;rejectEndpoint=reject;}),child=spawn(selectedExecutable,['--remote-debugging-port=0','--user-data-dir='+path.join(directory,'ChromiumProfile'),...(packaged?[]:[root])],{env,windowsHide:false,stdio:['ignore','pipe','pipe']});state.child=child;state.pid=child.pid;
+    const timer=setTimeout(()=>rejectEndpoint(new Error('대기실 앱 Chromium 준비 기한 초과')),60000);state.exit=new Promise((resolve)=>child.once('exit',(code,signal)=>{clearTimeout(timer);rejectEndpoint(new Error('대기실 앱 조기 종료:'+code));resolve({code,signal});}));child.once('error',rejectEndpoint);child.stdout.on('data',(bytes)=>{state.stdout=(state.stdout+bytes).slice(-65536);});child.stderr.on('data',(bytes)=>{state.stderr=(state.stderr+bytes).slice(-65536);const match=state.stderr.match(/DevTools listening on (ws:\/\/[^\s]+)\r?\n/u);if(match){clearTimeout(timer);resolveEndpoint(match[1]);}});
+    state.browser=await chromium.connectOverCDP(await endpoint);const context=state.browser.contexts()[0],page=context.pages()[0]||await context.waitForEvent('page');state.page=page;page.setDefaultTimeout(90000);page.on('pageerror',(error)=>state.errors.push(error.stack??error.message));page.on('console',(message)=>{if(message.type()==='error')state.consoleErrors.push(message.text());});page.on('request',(request)=>{if(/^https?:/iu.test(request.url()))state.external.push(request.url());});
+    await enterMainMenu(page);if(testAudio){state.audio=await page.evaluate(()=>({enabled:window.netstorm.options.audio,open:Boolean(window.netstorm._audio&&!window.netstorm._audio.closed)}));assert.deepEqual(state.audio,{enabled:true,open:true});}if(process.platform==='win32'){state.window=await readNativeTestWindow(child);assert.ok(state.window.running&&state.window.handle!=='0','실제 표시한 제품 창');}
+    if(testPlayers)await page.evaluate(()=>{const app=window.netstorm,core=app._clientCoreData,original=core.restore,hex=bytes=>Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');window.__playersCoreTrace=[];
+        // 실제 복원 호출을 그대로 실행하고 호출 전후의 같은 Player·장부만 기록한다.
+        core.restore=function(...args){const owner=args[3],rows=app._clientPlayers.records(),view=()=>hex(rows.subarray(owner*180+0x6c,owner*180+0x76)),entry={owner,localOwner:app._clientGameplay.player.battleOwner,before:view(),metadata:hex(core.records().subarray(owner*16,owner*16+16))};try{return original.apply(this,args);}finally{entry.after=view();window.__playersCoreTrace.push(entry);}};});
+    await page.evaluate(({name,port,restart})=>{const app=window.netstorm;app._gameData.setInt('lanLobbyPort',port);app._gameData.set('lanServerAddress','127.0.0.1');if(!restart)app._gameData.set('lastMultiplayerFort','Lobby'+name);},{name,port,restart});await click(page,'Multiplayer');
+    if(restart){
+        // 기존 프로필의 실제 이름 입력 또는 저장 상태 질문이 나타날 때까지 기다린다.
+        await page.waitForFunction(()=>window.netstorm._campaignInputDialogOpen()||window.netstorm._mainMenu.dialog?.buttons?.some(button=>button.command.name==='StateReconnect'),null,{timeout:30000});
+        if(await page.evaluate(()=>Boolean(window.netstorm._campaignInputDialogOpen())))await acceptName(page,name);
+        await page.waitForFunction(()=>window.netstorm._mainMenu.dialog?.buttons?.some(button=>button.command.name==='StateReconnect'),null,{timeout:30000});
+        const question=await page.evaluate(()=>({text:window.netstorm._mainMenu.dialog.content.styleText,buttons:window.netstorm._mainMenu.dialog.buttons.map(button=>({label:button.label,command:button.command}))}));report.stages.push({app:state.name,name:'resume-question',...question});await page.screenshot({path:path.join(directory,'resume-question.png')});
+        return state;
+    }
+    await acceptName(page,name);
+    await page.waitForFunction(()=>{const app=window.netstorm;return app._campaignWorld?.session().loaded&&app._clientLocal.state().phase[0]===6;});
+    if(testFortPriest){
+        const priests=await page.evaluate(()=>{const pool=window.netstorm._campaignWorld.session().core().pool,bytes=pool.bytes(),result=[];for(let sid=5;sid<pool.capacity;sid++){const raw=bytes.subarray(sid*50,sid*50+50);if((raw[11]&1)||raw[10]!==158)continue;const view=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);result.push({sid,owner:raw[34],x:view.getFloat32(14,true),y:view.getFloat32(18,true)});}return result;}); // 실제 Pool의 할당된 사제만 읽는다.
+        assert.equal(priests.length,1,'새 일반 Fort의 실제 사제 수');assert.equal(priests[0].owner,1);report.stages.push({app:name,name:'fort-priest',priests});
+    }
+    state.authority=await page.evaluate(()=>({process:typeof window.process,require:typeof window.require,lan:Object.keys(window.netstormHost.lan)}));assert.deepEqual(state.authority,{process:'undefined',require:'undefined',lan:['open']});await observe(state,'multiplayer-options');return state;
+}
+// 실제 옵션 Connect부터 동일 LAN 선택을 연다. 원문 Cancel 뒤 Fort를 보존한 재진입은 Connect0 parser를 사용한다.
+async function connect(app,reopen=false){if(reopen){await app.page.evaluate(()=>window.netstorm._runScriptCommand({name:'Connect',argument:'0'}));await app.page.waitForFunction(()=>window.netstorm._clientLocal.state().next[0]===0);}await option(app.page,'connect');await app.page.waitForFunction(()=>window.netstorm._mainMenu.dialog?.buttons.some((button)=>button.command.argument==='2'));}
+// 정상 종료30초를 지키며 지연 시 CDP 분리 전/후 OS 창/종료를 구분해서 기록한다.
+async function quit(app){
+    const at=performance.now();await app.page.evaluate(()=>window.netstorm.quit()).catch((error)=>{if(!/closed|destroyed/u.test(error.message))throw error;});let timer;
+    try{app.exitResult=await Promise.race([app.exit,new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(new Error('대기실 앱 정상 종료30초 초과')),30000);})]);assert.equal(app.exitResult.code,0);app.quitMs=performance.now()-at;}
+    catch(error){if(process.platform==='win32')app.windowAtTimeout=await readNativeTestWindow(app.child);const detached=performance.now();await app.browser.close().catch(()=>{});app.browser=null;let diagnostic;app.exitAfterDisconnect=await Promise.race([app.exit,new Promise((resolve)=>{diagnostic=setTimeout(()=>resolve(null),5000);})]).finally(()=>clearTimeout(diagnostic));app.disconnectWaitMs=performance.now()-detached;throw error;}
+    finally{clearTimeout(timer);}
+}
+
+
+// ===== DN ↔ elecpj 교차: elecpj 호스트 한 창 + DN 참가자 한 프로세스 (임시 검사, 2026-12-23) =====
+const DN_EXE=path.resolve(process.env.NETSTORM_CROSS_DN_EXE||path.join(root,'../dotnetpj/src/Netstorm.Game/bin/Release/net10.0/Netstorm.exe')); // DN 개발 빌드(Release) 또는 지정한 실행 파일이다.
+const role=process.env.CROSS_ROLE||'elec-host'; // elec-host: elecpj 호스트·DN 참가자, dn-host: DN 호스트·elecpj 참가자
+function dnStart(name,args,follow){const dir=path.join(output,name),user=path.join(dir,'user');fs.mkdirSync(user,{recursive:true});fs.writeFileSync(follow,'');
+ const child=spawn(DN_EXE,['--window','--width','800','--height','600','--mute-audio','--ui-follow',follow,...args],{env:{...process.env,NETSTORM_USER_DATA:user},cwd:path.dirname(DN_EXE),stdio:'ignore'});
+ const state={name,child,follow,dir,user,exitCode:null};child.once('exit',(code,signal)=>{state.exitCode=code??signal??'exited';});report.apps.push({name,dn:true});return state;}
+function dnSend(dn,...lines){fs.appendFileSync(dn.follow,lines.map(l=>l+'\n').join(''));}
+async function dnSnap(dn,name){const file=path.join(dn.dir,name+'.bmp');dnSend(dn,'1\tsnapshot\t'+file);await until(()=>fs.existsSync(file)||dn.exitCode!==null,20000,200);await new Promise(r=>setTimeout(r,300));return fs.existsSync(file);}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// 객체를 우클릭해 연 객체 메뉴 토큰과 메뉴 행 정보(라벨 후보·명령·하위 여부)를 읽는다(송금 교차 탐색용).
+
+// DN 스냅샷 BMP(24/32비트)에서 빨간 테두리(배치 불가 미리보기) 화소 수를 센다.
+function bmpRed(file){const d=fs.readFileSync(file),off=d.readUInt32LE(10),w=d.readInt32LE(18),h=Math.abs(d.readInt32LE(22)),bpp=d.readUInt16LE(28)/8,stride=Math.ceil(w*bpp/4)*4;let n=0;for(let y=30;y<590;y+=2)for(let x=90;x<800;x+=2){const row=d.readInt32LE(22)>0?h-1-y:y,i=off+row*stride+x*bpp,b=d[i],g=d[i+1],r=d[i+2];if(r>200&&g<40&&b<40)n++;}return n;}
+
+try{
+ const selected=new Set();while(selected.size<3)selected.add(await choosePort());
+ const [port,elecGamePort,dnGamePort]=[...selected];report.ports={port,elecGamePort,dnGamePort};
+ if(role==='elec-host'){
+  const host=await launch('Host',port);
+  await host.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();if(current._clientGameplay.gameServerPort().value!==value)throw new Error('LAN 게임 포트 해석 불일치');},elecGamePort);
+  await connect(host);await click(host.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(host.page)).participants.length));await observe(host,'host-lobby');
+  const dn=dnStart('DnPeer',['--test-peer-port',String(elecGamePort),'--set','passedDiags=1;WelcomeGiven=1;gameServerPort='+dnGamePort+';lanLobbyPort='+port+';lanServerAddress=127.0.0.1'],path.join(output,'dn-follow.txt'));
+  await sleep(14000);dnSend(dn,'5\tesc','30\tesc');await sleep(3000);await dnSnap(dn,'dn-menu');
+  dnSend(dn,'5\tclick\tscreen:362,264');await sleep(3000);dnSend(dn,'5\ttext\tdnguest','20\tclick\tscreen:370,335','40\tclick\tscreen:40,579');await sleep(4000);await dnSnap(dn,'dn-lan');
+  dnSend(dn,'5\tclick\tscreen:338,338');
+  await until(async()=>(await lobbyState(host.page)).participants.length===2,60000,250);await observe(host,'two-player-host');await dnSnap(dn,'dn-lobby');
+  await click(host.page,'Start Battle');
+  let state=null;await until(async()=>{state=await battleState(host.page);return state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0;},90000,250);
+  report.stages.push({app:'Host',name:'battle-ready-host',...state});await host.page.screenshot({path:path.join(host.directory,'battle.png')});
+  await sleep(8000);await dnSnap(dn,'dn-battle');await host.page.screenshot({path:path.join(host.directory,'battle-later.png')});
+  if(process.env.CROSS_CHAT==='1'){ // 양쪽에서 채팅 한 줄씩 보내고 상대 화면을 본다. elecpj 글자는 GameAgentHost처럼 IME 조합 사건으로 넣는다.
+   const compose=text=>host.page.evaluate(text=>{ /* global CompositionEvent */ const c=window.netstorm.canvas;c.focus();if(window.netstorm._clientNativeInputEnabled){c.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));c.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:text}));return 'ime';}return 'keys';},text);
+   await host.page.bringToFront();report.chatMode=await compose('');await host.page.keyboard.press('Enter');await sleep(2000);await host.page.keyboard.type('elecpjhello',{delay:80});await sleep(800);await host.page.screenshot({path:path.join(host.directory,'chat-typed.png')});await host.page.keyboard.press('Enter');await sleep(1500);
+   dnSend(dn,'5\tkey\tenter');await sleep(3000);dnSend(dn,'5\ttext\tdnhello');await sleep(2000);await dnSnap(dn,'dn-chat-typed');dnSend(dn,'5\tkey\tenter');await sleep(3000);
+   await dnSnap(dn,'dn-chat');await host.page.screenshot({path:path.join(host.directory,'chat.png')});
+  }
+  if(process.env.CROSS_DN_BUILD==='1'){ // elecpj 서버 아래에서 DN 참가자가 바람 신전을 짓고 elecpj 월드에 DN 소유 서버 SID 신전이 생기는지 본다.
+   const dnOwner=state.owner===1?2:1;
+   const temples=()=>host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool,first=pool.layout.serverFirst;return s.world().objects().filter(({sid,object})=>sid>=first&&object.type===123&&object.owner===owner).map(({sid,object})=>({sid,x:object.x,y:object.y,building:Boolean(pool.slot(sid)[40]&1)}));},dnOwner);
+   const before=await temples();
+   dnSend(dn,'5\tright\tscreen:408,296','20\tclick\tscreen:460,319','20\tclick\tscreen:635,319','20\tclick\tscreen:670,323');await sleep(3000);
+   let placed=null;for(const [x,y] of [[520,390],[300,250],[520,240],[300,380],[560,320],[260,320],[410,440],[420,190]]){dnSend(dn,'5\tpointer\t0,'+x+','+y,'5\tpointer\t0,'+(x+2)+','+(y+2));await sleep(1500);const f=path.join(dn.dir,'cand.bmp');if(fs.existsSync(f))fs.rmSync(f);await dnSnap(dn,'cand');const red=bmpRed(f);report.stages.push({name:'dn-candidate',x,y,red});if(red<20){dnSend(dn,'5\tclick\tscreen:'+(x+2)+','+(y+2));placed={x,y};break;}}
+   assert.ok(placed,'DN 신전 배치 위치');let after=[];await until(async()=>{after=await temples();return after.length>before.length;},30000,500);
+   let done=null;await until(async()=>{const list=await temples();done=list.find(t=>!t.building);return Boolean(done);},120000,1000);
+   report.dnBuild={before,after,done,hostSpOfDn:await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner)};await dnSnap(dn,'dn-after-build');
+  }
+  if(process.env.CROSS_MONEY==='1'){ // elecpj 호스트가 게임 메뉴 Players → DN 참가자 → 송금을 누르고 양쪽 SP를 본다.
+   const sp=o=>host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),o);const dnOwner=state.owner===1?2:1;
+   const before={host:await sp(state.owner),dnOnHost:await sp(dnOwner)};
+   await host.page.bringToFront();await host.page.locator('[data-netstorm="game-menu-button"]').click();
+   const bar=await host.page.evaluate(()=>{const m=window.netstorm._campaignProduction.ui.gameMenu();return{token:m.token(),rows:m.labels(m.token())};});
+   const players=await clickGameMenuRow(host.page,bar.token,bar.rows.indexOf('Players'));const labels=await host.page.evaluate(t=>window.netstorm._campaignProduction.ui.gameMenu().labels(t),players);
+   const dnRow=labels.findIndex(v=>v.includes('dnguest'));report.money={labels};await clickGameMenuRow(host.page,players,dnRow);
+   await sleep(800);
+   const popup=await host.page.evaluate(()=>{const root=window.netstorm._clientGump,out=[];for(const t of root.createState().entries){const n=t&&root.node(t);if(n?.items&&n.itemCount)out.push({token:t,count:n.itemCount,name:n.constructor?.name,command:n.command,object:n.object,children:n.items.slice(0,n.itemCount).map(i=>i.childId?1:0)});}return out;});
+   report.money.menus=popup;const target=popup.filter(m=>m.count===7&&m.children[4]===1&&m.children.reduce((a,c)=>a+c,0)===1).at(-1);assert.ok(target,'플레이어 창 메뉴(7행, Send Money 하위)');
+   const amounts=await clickPriestMenuRow(host.page,target.token,4);assert.ok(amounts,'송금 금액 하위 메뉴');await host.page.screenshot({path:path.join(host.directory,'money-amounts.png')});
+   report.money.amountCount=await host.page.evaluate(t=>window.netstorm._clientGump.node(t).itemCount,amounts);await clickPriestMenuRow(host.page,amounts,0);
+   await sleep(4000);report.money.after={host:await sp(state.owner),dnOnHost:await sp(dnOwner)};report.money.before=before;await dnSnap(dn,'dn-after-money');await host.page.screenshot({path:path.join(host.directory,'after-money.png')});
+   // DN 참가자가 F9 플레이어 목록 → 호스트 → Send Money → Send 700을 누른다(800×600 좌표, DN끼리 확인한 위치).
+   dnSend(dn,'5\tkey\tf9');await sleep(1500);dnSend(dn,'5\tclick\tscreen:400,290');await sleep(1500);await dnSnap(dn,'dn-money-popup');dnSend(dn,'5\tclick\tscreen:540,358');await sleep(1500);await dnSnap(dn,'dn-money-amounts');dnSend(dn,'5\tclick\tscreen:650,377');
+   await sleep(4000);report.money.afterDn={host:await sp(state.owner),dnOnHost:await sp(dnOwner)};await dnSnap(dn,'dn-after-money2');await host.page.screenshot({path:path.join(host.directory,'after-money2.png')});
+  }
+  if(process.env.CROSS_BUILD==='1'){ // elecpj 호스트가 신전을 짓고 DN 참가자 월드에 같은 SID·TYPE·좌표가 생기는지 본다.
+   const built=await buildAltar(host,host,state.owner,'temple');
+   const local=await host.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session().core().pool.slot(sid),v=new DataView(s.buffer,s.byteOffset,s.byteLength);return{type:s[10],x:v.getFloat32(14,true),y:v.getFloat32(18,true)};},built.sid);
+   await sleep(4000);report.crossBuild={sid:built.sid,local};await dnSnap(dn,'dn-after-build');
+   // DN 미니맵(좌하단 80×80이 256칸 지도)을 눌러 호스트 신전 칸으로 화면을 옮겨 본다.
+   for(const [name,dx,dy] of [['mm-a',0,0]]){const mx=Math.round(local.x*80/256)+dx,my=520+Math.round(local.y*80/256)+dy;dnSend(dn,'5\tclick\tscreen:'+mx+','+my);await sleep(2500);await dnSnap(dn,'dn-view-'+name);report.crossBuild.minimap={mx,my};}
+  }
+  report.hostPlayers=await host.page.evaluate(()=>{const rows=window.netstorm._clientPlayers.records(),out=[];for(let o=1;o<9;o++){const r=rows.subarray(o*180,o*180+180),v=new DataView(r.buffer,r.byteOffset,180);const end=r.indexOf(0,8);out.push({owner:o,flags:v.getUint32(0x50,true),sub:v.getUint32(0x2c,true),name:String.fromCharCode(...r.subarray(8,end<0?40:Math.min(end,40)))});}return out.filter(x=>x.flags);});
+  if(process.env.CROSS_TAKEOVER==='1'){
+   const file=path.join(host.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976,60000,250);await sleep(12000); // 정기 복구 저장이 한 번 더 지나도록 기다린다.
+   const original=await takeoverState(host.page);report.stages.push({name:'cross-original-host',...original});
+   assert.equal(host.child.kill(),true);host.exitResult=await host.exit;host.intentionalTermination=true;
+   await until(()=>{try{process.kill(host.pid,0);return false;}catch(error){return error.code==='ESRCH';}},10000,50);
+   await sleep(15000);report.dnAliveAfterKill=dn.exitCode===null;await dnSnap(dn,'dn-after-host-kill');assert.equal(dn.exitCode,null,'DN 참가자 인수 중 종료');
+   const resumed=await launch('Host',port,true);await click(resumed.page,'Yes');
+   const history=[];
+   try{await until(async()=>{const value=await battleState(resumed.page);if(JSON.stringify(history.at(-1))!==JSON.stringify(value))history.push(value);return value.phase===14&&value.next===0&&value.loaded&&value.ready&&!value.connecting;},120000,200);}
+   catch(error){report.stages.push({name:'cross-resume-failure',history});await resumed.page.screenshot({path:path.join(resumed.directory,'resume-failure.png')});await dnSnap(dn,'dn-resume-failure');throw error;}
+   await sleep(5000);const restored=await takeoverState(resumed.page);report.stages.push({app:resumed.name,name:'cross-resume-ready',history,restored});
+   assert.equal(restored.owner,original.owner);assert.equal(restored.sp,original.sp);assert.equal(restored.role,'LanClient');
+   await resumed.page.screenshot({path:path.join(resumed.directory,'resume-ready.png')});await dnSnap(dn,'dn-after-resume');
+   report.dnAlive=dn.exitCode===null;dnSend(dn,'3\tquit');await until(()=>dn.exitCode!==null,30000,200);report.dnExit=dn.exitCode;await quit(resumed);
+  }else{report.dnAlive=dn.exitCode===null;dnSend(dn,'3\tquit');await until(()=>dn.exitCode!==null,30000,200);report.dnExit=dn.exitCode;await quit(host);}
+ }
+ if(role==='dn-host'){
+  const dn=dnStart('DnHost',['--set','passedDiags=1;WelcomeGiven=1;gameServerPort='+dnGamePort+';lanLobbyPort='+port+';lanServerAddress=127.0.0.1'],path.join(output,'dn-follow.txt'));
+  await sleep(14000);dnSend(dn,'5\tesc','30\tesc');await sleep(3000);await dnSnap(dn,'dn-menu');
+  dnSend(dn,'5\tclick\tscreen:362,264');await sleep(3000);dnSend(dn,'5\ttext\tdnhost','20\tclick\tscreen:370,335','40\tclick\tscreen:40,579');await sleep(4000);await dnSnap(dn,'dn-lan');
+  dnSend(dn,'5\tclick\tscreen:217,338');await sleep(3000);await dnSnap(dn,'dn-hosting');
+  const peer=await launch('Peer',port);
+  await peer.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();if(current._clientGameplay.gameServerPort().value!==value)throw new Error('LAN 게임 포트 해석 불일치');},elecGamePort);
+  await connect(peer);await click(peer.page,'Join Local Battle');
+  await until(async()=>(await lobbyState(peer.page)).participants.length===2,60000,250);await observe(peer,'two-player-peer');await dnSnap(dn,'dn-lobby');
+  dnSend(dn,'5\tclick\tscreen:353,352');
+  let state=null;await until(async()=>{state=await battleState(peer.page);return state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0;},90000,250);
+  report.stages.push({app:'Peer',name:'battle-ready-peer',...state});
+  await sleep(8000);await dnSnap(dn,'dn-battle');await peer.page.screenshot({path:path.join(peer.directory,'battle-later.png')});
+  if(process.env.CROSS_BUILD==='1'){ // DN 호스트가 바람 신전을 짓고 elecpj 참가자 월드에 DN 소유 신전이 생기는지 본다.
+   const temples=()=>peer.page.evaluate(owner=>{const pool=window.netstorm._campaignWorld.session().core().pool,out=[];for(let sid=5;sid<pool.capacity;sid++){const s=pool.slot(sid);if(s[11]&1)continue;const v=new DataView(s.buffer,s.byteOffset,s.byteLength);if(s[10]>=120&&s[10]<=123)out.push({sid,type:s[10],x:v.getFloat32(14,true),y:v.getFloat32(18,true)});}return out;},state.owner);
+   const before=await temples();
+   dnSend(dn,'5\tright\tscreen:408,296','20\tclick\tscreen:460,319','20\tclick\tscreen:635,319','20\tclick\tscreen:670,323');await sleep(3000);
+   let placed=null;for(const [x,y] of [[520,390],[300,250],[520,240],[300,380],[560,320],[260,320],[410,440],[420,190]]){dnSend(dn,'5\tpointer\t0,'+x+','+y,'5\tpointer\t0,'+(x+2)+','+(y+2));await sleep(1500);const f=path.join(dn.dir,'cand.bmp');if(fs.existsSync(f))fs.rmSync(f);await dnSnap(dn,'cand');const red=bmpRed(f);report.stages.push({name:'dn-candidate',x,y,red});if(red<20){dnSend(dn,'5\tclick\tscreen:'+(x+2)+','+(y+2));placed={x,y};break;}}
+   assert.ok(placed,'DN 신전 배치 위치');let after=[];await until(async()=>{after=await temples();return after.length>before.length;},30000,500);
+   await sleep(15000);await dnSnap(dn,'dn-after-build');await peer.page.screenshot({path:path.join(peer.directory,'after-dn-build.png')});report.crossBuild={before,after};
+   // elecpj 참가자도 신전을 짓는다. 서버는 DN이므로 완공·SP 차감은 DN 서버가 받아 되돌려 준 결과다.
+   const peerTemple=await buildAltar(peer,peer,state.owner,'temple');const sp=await peer.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),state.owner);
+   report.crossBuild.peerTemple={...peerTemple,sp};await sleep(3000);await dnSnap(dn,'dn-after-peer-build');
+  }
+  if(process.env.CROSS_PRODUCE==='1'){ // DN 서버 아래에서 elecpj 참가자가 신전·워크샾을 짓고 유닛을 생산·배치한다(서버 SID로 완료돼야 한다).
+   await buildAltar(peer,peer,state.owner,'temple');const workshop=await buildAltar(peer,peer,state.owner,'workshop');const type=await produceFromWorkshop(peer,workshop,state.owner);
+   await placeProduction(peer,peer,state.owner,type);report.produce={workshop,type,state:await buildingState(peer.page,state.owner,type)};await peer.page.screenshot({path:path.join(peer.directory,'produced.png')});await dnSnap(dn,'dn-after-produce');
+  }
+  if(process.env.CROSS_TAKEOVER==='1'){
+   const file=path.join(dn.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976,60000,250);await sleep(12000);
+   await peer.page.evaluate(()=>{window.__lanTakeoverWorld=window.netstorm._campaignWorld;});
+   const before=await takeoverState(peer.page);report.stages.push({name:'cross-peer-before',...before});
+   dn.child.kill();await until(()=>dn.exitCode!==null,15000,100);report.dnKilled=dn.exitCode;
+   const history=[];let after=null;
+   try{await until(async()=>{const value=await takeoverState(peer.page);if(JSON.stringify(history.at(-1))!==JSON.stringify(value))history.push(value);after=value;return value.sameWorld&&value.phase===14&&value.next===0&&value.role==='LanHost'&&value.listener&&value.own9&&value.ready;},120000,200);}
+   catch(error){report.stages.push({name:'cross-takeover-failure',history});throw error;}
+   report.stages.push({name:'cross-takeover',history,after});await peer.page.screenshot({path:path.join(peer.directory,'takeover.png')});
+   // DN 호스트를 같은 사용자 루트로 다시 띄운다. 넘겨받은 서버는 elecpj 참가자의 게임 포트에서 듣는다.
+   const dn2=dnStart('DnHost',['--test-peer-port',String(elecGamePort),'--set','passedDiags=1;WelcomeGiven=1;startupStateCheck=1;gameServerPort='+dnGamePort+';lanLobbyPort='+port+';lanServerAddress=127.0.0.1'],path.join(output,'dn-follow2.txt'));
+   await sleep(13000);await dnSnap(dn2,'dn-question');dnSend(dn2,'5\tclick\tscreen:375,342');
+   const players=()=>peer.page.evaluate(()=>{const rows=window.netstorm._clientPlayers.records(),out=[];for(let o=1;o<9;o++){const v=new DataView(rows.buffer,rows.byteOffset+o*180,180);out.push({owner:o,flags:v.getUint32(0x50,true)});}return out.filter(x=>x.flags);});
+   await sleep(20000);report.playersAfterResume=await players();await dnSnap(dn2,'dn-after-resume');await peer.page.screenshot({path:path.join(peer.directory,'after-dn-resume.png')});
+   report.dn2Alive=dn2.exitCode===null;assert.equal(dn2.exitCode,null,'재접속한 DN 종료');
+   dnSend(dn2,'3\tquit');await until(()=>dn2.exitCode!==null,30000,200);report.dnExit=dn2.exitCode;await quit(peer);
+  }else{report.dnAlive=dn.exitCode===null;dnSend(dn,'3\tquit');await until(()=>dn.exitCode!==null,30000,200);report.dnExit=dn.exitCode;await quit(peer);}
+ }
+ if(role==='elec-host-cpp'||role==='cpp-host'){ // cpppj 한 창과 elecpj 한 창의 11.01 LAN 대기실 교차(신호 파일로 맞춘다)
+  const cppDir=path.join(output,'Cpp');spawn('python',['-X','utf8',path.join(root,'tools/cpp-lan-side.py'),cppDir,role==='cpp-host'?'host':'bot',String(port),String(dnGamePort)],{stdio:'ignore'});
+  const cppStatus=()=>{try{return JSON.parse(fs.readFileSync(path.join(cppDir,'status.json'),'utf8'));}catch{return null;}};
+  report.apps.push({name:'Cpp',dn:true});
+  if(role==='elec-host-cpp'){
+   const host=await launch('Host',port);await host.page.evaluate(v=>{window.netstorm._gameData.setInt('gameServerPort',v);window.netstorm._interpretClientStateOptions();if(window.netstorm._clientGameplay.gameServerPort().value!==v)throw new Error('LAN 게임 포트 해석 불일치');},elecGamePort);
+   await connect(host);await click(host.page,'Host Local Battle');await until(async()=>(await lobbyState(host.page)).participants.length===2,120000,500);await observe(host,'two-player-host');
+   await click(host.page,'Start Battle');let state=null;await until(async()=>{state=await battleState(host.page);return state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0;},90000,250);
+   report.stages.push({app:'Host',name:'battle-ready-host',...state});await until(()=>['battle','error'].includes(cppStatus()?.stage),120000,500);report.cpp=cppStatus();await host.page.screenshot({path:path.join(host.directory,'battle-later.png')});
+   fs.writeFileSync(path.join(cppDir,'quit.flag'),'');await until(()=>fs.existsSync(path.join(cppDir,'exit.txt')),60000,500);report.cppExit=fs.readFileSync(path.join(cppDir,'exit.txt'),'utf8');await quit(host);
+  }else{
+   await until(()=>cppStatus()?.stage==='lobby',120000,500);
+   const peer=await launch('Peer',port);await peer.page.evaluate(v=>{window.netstorm._gameData.setInt('gameServerPort',v);window.netstorm._interpretClientStateOptions();if(window.netstorm._clientGameplay.gameServerPort().value!==v)throw new Error('LAN 게임 포트 해석 불일치');},elecGamePort);
+   await connect(peer);await click(peer.page,'Join Local Battle');await until(async()=>(await lobbyState(peer.page)).participants.length===2,120000,500);await observe(peer,'two-player-peer');
+   fs.writeFileSync(path.join(cppDir,'start.flag'),'');let state=null;await until(async()=>{state=await battleState(peer.page);return state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0;},120000,250);
+   report.stages.push({app:'Peer',name:'battle-ready-peer',...state});await until(()=>['battle','error'].includes(cppStatus()?.stage),120000,500);report.cpp=cppStatus();await peer.page.screenshot({path:path.join(peer.directory,'battle-later.png')});
+   fs.writeFileSync(path.join(cppDir,'quit.flag'),'');await until(()=>fs.existsSync(path.join(cppDir,'exit.txt')),60000,500);report.cppExit=fs.readFileSync(path.join(cppDir,'exit.txt'),'utf8');await quit(peer);
+  }
+  assert.equal(report.cpp?.stage,'battle','cpppj 전투 진입');
+ }
+ for(const app of report.apps)if(!app.dn){assert.deepEqual(app.errors,[]);assert.deepEqual(app.consoleErrors,[]);}
+ report.ok=true;
+}catch(error){report.error=error.stack??String(error);process.exitCode=1;for(const app of report.apps)if(app.page&&!app.page.isClosed())await app.page.screenshot({path:path.join(app.directory,'failure.png')}).catch(()=>{});}
+finally{
+ for(const app of report.apps){if(app.child?.exitCode===null)app.child.kill();if(app.exit)await app.exit;await app.browser?.close().catch(()=>{});delete app.child;delete app.browser;delete app.page;delete app.exit;}
+ fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2),'utf8');console.log(JSON.stringify({output,ok:report.ok,error:report.error,stages:report.stages.map(s=>({app:s.app,name:s.name,participants:s.participants?.length,phase:s.phase,ready:s.ready})),hostPlayers:report.hostPlayers,crossBuild:report.crossBuild,chatText:report.chatText,dnBuild:report.dnBuild,produce:report.produce,cpp:report.cpp,cppExit:report.cppExit,dnExit:report.dnExit}));
+}
