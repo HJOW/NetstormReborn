@@ -46,7 +46,8 @@ public abstract class SquidDisplaySink
     /// <param name="abstract">추상 플래그다.</param>
     public virtual void FrameError(uint type, int frame, uint abstractValue)
     {
-        throw new InvalidOperationException("표시 오류 상세 writer 미연결");
+        // 종료 로그만으로 원인을 찾을 수 있게 요청한 세 값을 남긴다(2.402).
+        throw new InvalidOperationException($"표시 오류 상세 writer 미연결 (type={unchecked((int)type)}, frame={frame}, abs={unchecked((int)abstractValue)})");
     }
 
     /// <summary>진단 장치가 복귀하면 표시 부모가 현재 TYPE을 다시 조회한다. 2026-11-07 F2d 표시 진단 이식에서 추가됐다.</summary>
