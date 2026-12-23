@@ -330,6 +330,22 @@ async function dnWorkshopProduction(host,dn,state){
     // DN-CP1529-1-02: 생산·배치한 유닛과 완공 워크샾의 HP가 elecpj 서버와 DN에서 같은지 본다(교전 없음, 2026-12-24 DN 2.418).
     await sleep(3000);const hpPairs={};for(const [name,sid] of [['workshop',workshopSid],['unit',unit.sid]]){const h=await hostSlotHp(host,sid),d=await dnSlotHp(dn,sid);hpPairs[name]={sid,host:h,dn:d};assert.ok(d&&h.hp===d.hp,`${name} HP 일치: `+JSON.stringify({h,d}));}
     report.dnProductionHp=hpPairs;
+    if(process.env.CROSS_DN_UPGRADE==='1'){ // DN 2.420 확인(2026-12-24): DN이 완공 워크샾의 업그레이드 행(호스트 메뉴 측정의 command 0x03000032)을 눌러 LAN 전투의 업그레이드 요청이 종료 없이 처리되는지 본다.
+     const upgradeRow=report.menuProduce?.[0]?.rows?.findIndex(row=>row.command===0x03000032)??-1;report.upgradeRow=upgradeRow;
+     const look=()=>host.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{type:slot[10],word:raw.getUint16(12,true),building:Boolean(slot[40]&1),hp:raw.getUint32(26,true)};},workshopSid);
+     const before=await look(),spBefore=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner);
+     dnSend(dn,'5\tright\tscreen:'+w.x+','+w.y);await sleep(2500);await dnSnap(dn,'dn-upgrade-menu');
+     if(upgradeRow>=0){dnSend(dn,'5\tclick\t#row:'+upgradeRow);await sleep(6000);}
+     await dnSnap(dn,'dn-upgrade-after');const after=await look(),spAfter=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner);
+     report.dnUpgrade={before,after,spBefore,spAfter,dnExit:dn.exitCode};assert.equal(dn.exitCode,null,'업그레이드 뒤 DN 생존');
+     if(process.env.CROSS_DN_SALVAGE==='1'){ // 회수 행(0x02000095, 'Salvage gains')을 눌러 확인 창이 뜨면 화면을 남기고, 워크샾 제거·SP 증가를 호스트에서 본다(2.420 회수 장치).
+      dnSend(dn,'5\tclick-if\tOK');await sleep(1500);const salvageRow=report.menuProduce?.[0]?.rows?.findIndex(row=>row.command===0x02000095)??-1;report.salvageRow=salvageRow;
+      dnSend(dn,'5\tright\tscreen:'+w.x+','+w.y);await sleep(2500);if(salvageRow>=0)dnSend(dn,'5\tclick\t#row:'+salvageRow);await sleep(2500);await dnSnap(dn,'dn-salvage-1');
+      const confirm=process.env.CROSS_DN_SALVAGE_YES??'Salvage It!';if(confirm){dnSend(dn,'5\tclick-if\t'+confirm);await sleep(6000);} // 원본 회수 경고 창의 확인 단추 라벨이다.await dnSnap(dn,'dn-salvage-2');
+      const alive=await host.page.evaluate(sid=>window.netstorm._campaignWorld.session().world().objects().some(o=>o.sid===sid),workshopSid),sp=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner);
+      report.dnSalvage={workshopAlive:alive,sp,dnExit:dn.exitCode};assert.equal(dn.exitCode,null,'회수 뒤 DN 생존');
+     }
+    }
 }
 // Fort 파일의 고정35섹션 중 넷째(CoreData) 앞 10바이트 16진이다(tools/fort.py SECTION_NAMES 순서). 없으면 null이다. (2026-12-24 DN 2.419)
 function fortCore(file){if(!fs.existsSync(file))return null;const d=fs.readFileSync(file);let end=2;for(let index=0;index<3;index+=1)end+=d.readUInt16LE(end);const length=d.readUInt16LE(end);return d.subarray(end+2,end+2+Math.min(10,length-2)).toString('hex');}
