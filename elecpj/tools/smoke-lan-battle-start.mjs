@@ -593,8 +593,14 @@ try{
                 if(testMod==='fault'){assert.deepEqual(after.battle.faultedIds,['lan.tcp-probe'],'복구 뒤 오류 목록 유지');assert.equal(after.active,0,'복구가 오류 VM을 새로 만들지 않음');assert.equal(after.installed[0]?.enabled,true,'복구가 다음 활성 설정을 덮어쓰지 않음');}
                 else{assert.deepEqual(after.battle.faultedIds,[]);assert.equal(after.active,1,'복구한 고정 사본 실행');assert.deepEqual(after.installed,[],'복구가 삭제한 설치를 되살리지 않음');}
                 assert.deepEqual(survivorMod.battle.faultedIds,[]);assert.equal(survivorMod.active,1,'인수한 참가자의 MOD 계속 실행');
+                if(testMod==='removed'){
+                    // EL-9-15: 복구한 앱이 실제 게임 메뉴(Quit Game → Quit)로 전투를 끝내면 앱이 정상 종료(0)하고, 남은 참가자의 MOD는 계속 돌며 이탈 안내를 받는다.
+                    await leaveBattle(resumed,peer);const exited=await Promise.race([resumed.exit,new Promise(resolve=>setTimeout(()=>resolve({timeout:true}),30000))]);resumed.exitedByTest=true;
+                    report.modLeft={resumedExit:exited,survivor:await modState(peer.page)};
+                    assert.equal(exited.code??exited,0,'복구 앱의 정상 종료');assert.equal(report.modLeft.survivor.active,1,'남은 참가자의 MOD 계속 실행');assert.equal(report.modLeft.survivor.battle.disposed,false);
+                }
             }
-            await quit(resumed);
+            if(!resumed.exitedByTest)await quit(resumed);
         }
         await peer.page.evaluate(()=>{delete window.__lanTakeoverWorld;});await quit(peer);
     }else{await quit(peer);await quit(host);}
