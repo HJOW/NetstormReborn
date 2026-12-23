@@ -75,14 +75,35 @@ public sealed class ClientMetaPeerStateTests
         Assert.Equal(33u, BinaryPrimitives.ReadUInt32LittleEndian(g.State.Next.Span));
     }
 
-    /// <summary>Master가 없어도 원문처럼 먼저 연결 정리를 하고 잘못된 참가자 물리에서 실패한다.</summary>
+    /// <summary>Master가 없으면(-1) 연결 정리와 캐시 갱신 뒤 참가자 주소를 읽지 않고 다음33을 예약한다(CPP1549 11.01 의도적 차이, 2.407).</summary>
     [Fact]
-    public void MissingMasterFailsOnlyAfterPeerClosure()
+    public void MissingMasterClosesPeersAndWaitsWithoutReadingParticipant()
     {
         var (g, challenge, player) = Scene(); BinaryPrimitives.WriteUInt32LittleEndian(challenge.Participant(1).Span[0xa4..], 1); var calls = new List<uint>();
-        var hooks = new ClientMetaPeerHooks { Open = _ => true, ClosePending = () => calls.Add(0), CloseConnection = id => calls.Add(id) };
-        Assert.Throws<ArgumentOutOfRangeException>(() => ClientMetaPeerState.Run(g, challenge, player, hooks));
+        var hooks = new ClientMetaPeerHooks { Open = _ => true, ClosePending = () => calls.Add(0), CloseConnection = id => calls.Add(id),
+            Connect = (_, _, _) => throw new InvalidOperationException("master 부재에 접속하면 안 됨"), NotifyMaster = () => throw new InvalidOperationException("master 부재에 자기 master 통지 없음") };
+        Assert.Equal(LocalMissionParentResult.Commit, ClientMetaPeerState.Run(g, challenge, player, hooks));
         Assert.Equal(Enumerable.Range(0, 10).Select(value => (uint)value), calls); Assert.Equal(uint.MaxValue, g.PeerIndex.Value);
-        Assert.Equal(0xa5a5a5a5u, BinaryPrimitives.ReadUInt32LittleEndian(g.State.Next.Span));
+        Assert.Equal(uint.MaxValue, g.PeerValue.Value); Assert.Equal(1u, g.Battle.Value); Assert.Equal(0u, g.Notified.Value);
+        Assert.Equal(33u, BinaryPrimitives.ReadUInt32LittleEndian(g.State.Next.Span));
+        // 같은 부재가 이어지면 캐시가 같아 다시 닫지 않고 대기한다.
+        calls.Clear(); _ = ClientMetaPeerState.Run(g, challenge, player, hooks);
+        Assert.Empty(calls); Assert.Equal(33u, BinaryPrimitives.ReadUInt32LittleEndian(g.State.Next.Span));
+    }
+
+    /// <summary>master 부재 대기 뒤 새 master가 생기면 기존 원격 로그인 경로로 접속한다(CPP1549 복구, 2.407).</summary>
+    [Fact]
+    public void MissingMasterRecoversWhenNewMasterAppears()
+    {
+        var (g, challenge, player) = Scene(); var own = challenge.Participant(1); var battle = challenge.Battle(1);
+        BinaryPrimitives.WriteUInt32LittleEndian(own.Span[0xa4..], 1); BinaryPrimitives.WriteUInt32LittleEndian(own.Span[0xa8..], 3);
+        var connects = new List<uint>();
+        var hooks = new ClientMetaPeerHooks { Open = id => id == 11, ClosePending = () => { }, CloseConnection = _ => { },
+            Connect = (id, _, _) => connects.Add(id), Status = _ => 0, SendLogin = () => { } };
+        _ = ClientMetaPeerState.Run(g, challenge, player, hooks); Assert.Empty(connects);
+        var master = challenge.Participant(2); BinaryPrimitives.WriteUInt32LittleEndian(battle.Span[0x38..], 2); master.Span[0x64] = 4;
+        BinaryPrimitives.WriteUInt32LittleEndian(master.Span[0xa8..], 5);
+        _ = ClientMetaPeerState.Run(g, challenge, player, hooks);
+        Assert.Equal(2u, g.PeerIndex.Value); Assert.NotEmpty(connects); Assert.All(connects, id => Assert.Equal(9u, id));
     }
 }

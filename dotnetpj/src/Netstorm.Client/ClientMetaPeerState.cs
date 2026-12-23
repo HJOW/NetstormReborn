@@ -105,7 +105,10 @@ public static class ClientMetaPeerState
                 globals.Battle.Value = Read(own, 0xa4); globals.Seat.Value = Read(own, 0xa8); globals.Notified.Value = 0;
                 ClosePeers(hooks);
                 if (unchecked((uint)master) == player.BattleOwner) Need(hooks.NotifyMaster)();
-                else ConnectMaster(globals, challenge, hooks, master);
+                // master 부재(-1)에는 참가자 주소를 읽거나 접속하지 않고 다음 State33 갱신을 기다린다. 원본10.78은 참가자 배열 앞을 읽을 수 있고
+                // cpppj CP1549(`NativeMetaConnectedState.cpp`)가 이 읽기·접속만 생략한 11.01 의도적 차이와 같다. 캐시/통지 갱신·연결 정리·다음33은 유지한다.
+                // (2026-12-24 2.407, DN-CP1549-1)
+                else if (master >= 0) ConnectMaster(globals, challenge, hooks, master);
             }
             if (unchecked((uint)master) != player.BattleOwner && master != -1)
             {
