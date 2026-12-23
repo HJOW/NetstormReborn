@@ -16,6 +16,9 @@ export class ModGameHost {
     // 현재 앱과 미션 식별자/초기 seed 사본이다. 종료 시 앱 참조도 놓는다.
     #app; #world = null; #sessionId = null; #counter = 0; #seed = 0;
     #battle = null; #mission = ''; // 호스트 확장이 제공한 현재 LAN 전투와 공개 미션 이름이다. 웹은 기존 Guide만 쓴다.
+    // 모드에 공개한 마지막 게임 시각과 뒤로 간 관측 수다. LAN 시각 동기화가 Native 게임 시각을 되돌려도 모드 사건/상태 사본은 Native가 따라올 때까지 같은 값을 유지한다(cpppj ModGameClock).
+    // 세션이 바뀔 때만 0으로 돌린다. (2026-12-23 E2974 EL-9-14: LAN 참가자의 모드가 전투 시작 직후 '모드 게임 시계가 이전 경계보다 작습니다'로 오류 중지되던 차이 수정)
+    #publishedSeconds = 0; #heldObservations = 0;
     // 같은 앱의 실제 화면·큐·시계가 준비되어 있어야 한다.
     constructor(app) {
         if (!app || typeof app._campaignDisplayActive !== 'function' || !app._clientInputQueue) throw new TypeError('모드 호스트의 실제 Client 장치 누락');
@@ -29,7 +32,7 @@ export class ModGameHost {
         const mission = battle ? 'LAN' : app._clientGuide?.current()?.script?.name;
         if (!world || !mission || (battle && !battle.ready()) || !app._campaignDisplayActive() || world.connecting || !world.session().localConnectionReady() || !world.session().spStorage().initialized) { this.#world = null; this.#sessionId = null; this.#battle = null; this.#mission = ''; return null; }
         if (this.#world?.deref() !== world) {
-            this.#world = new WeakRef(world); this.#sessionId = `session-${++this.#counter}`;
+            this.#world = new WeakRef(world); this.#sessionId = `session-${++this.#counter}`; this.#publishedSeconds = 0; this.#heldObservations = 0;
             this.#seed = battle ? battle.seed() : app._clientRandom.fortCoreSeed >>> 0;
             this.#battle = battle; this.#mission = mission;
         }
@@ -43,6 +46,14 @@ export class ModGameHost {
         const battle = new WeakRef(this.#battle); // 종료 사건이 다음 전투를 잘못 갱신하지 않도록 당시 owner만 빌린다.
         return { packages: this.#battle.sessionPackages(), fault: (id, normalized) => battle.deref()?.markFault(id, normalized) };
     }
+    // Native 게임 시각을 0 이상·단조로 보정해 공개한다. 뒤로 간 관측은 이전 공개 값을 돌려주고 수만 센다(cpppj ModGameClock::Observe).
+    #observeGameSeconds(nativeSeconds) {
+        const nonnegative = Math.max(0, nativeSeconds);
+        if (nonnegative < this.#publishedSeconds) this.#heldObservations += 1;
+        this.#publishedSeconds = Math.max(this.#publishedSeconds, nonnegative); return this.#publishedSeconds;
+    }
+    // 뒤로 간 시각을 붙잡은 관측 수다(진단 전용, cpppj ClientMods clockHeldObservations).
+    get clockHeldObservations() { return this.#heldObservations; }
     // 시계/Player/SP/선택을 부작용 없이 읽는다. 내부 바이트와 typed 객체는 결과에 포함하지 않는다.
     snapshot() {
         const world = this.#current(), app = this.#app, layout = app._layout, output = emptyModSnapshot();
@@ -50,7 +61,7 @@ export class ModGameHost {
         output.state.mapRect = { left: 0, top: 0, right: layout.logicalWidth, bottom: layout.logicalHeight };
         if (!world) return validateModSnapshot(output);
         const session = world.session(), records = session.playerRecords(), players = new DataView(records.buffer, records.byteOffset, records.byteLength), allies = session.alliances();
-        Object.assign(output.state, { sessionId: this.#sessionId, mission: this.#mission, gameSeconds: app._gameClock.time().game, localOwner: session.localOwner() || null, paused: app._gameClock.paused(), mapRect: { ...world.mapView() } });
+        Object.assign(output.state, { sessionId: this.#sessionId, mission: this.#mission, gameSeconds: this.#observeGameSeconds(app._gameClock.time().game), localOwner: session.localOwner() || null, paused: app._gameClock.paused(), mapRect: { ...world.mapView() } });
         // 로그인 또는 실제 AI brain이 있는 Player를 읽는다. AI-only의 flags0x20은 로그인bit와 다르며, 반납 뒤 남은0x20만으로 참가자를 만들지 않는다.
         for (let owner = 1; owner <= 8; owner += 1) {
             if (!(players.getUint32(owner * PLAYER_STRIDE + PLAYER_FLAGS, true) & 1) && !session.participation().brain(owner)) continue;

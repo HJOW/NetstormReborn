@@ -87,3 +87,13 @@ test('모드 외부 SP 상태: 음수·소수·상한 초과를 계속 거부한
     }
     host.dispose();
 });
+
+// LAN 시각 동기화가 Native 게임 시각을 되돌려도 모드 상태 사본은 단조로 유지되고, 새 세션에서만 0부터 다시 공개한다(cpppj ModGameClock, 2026-12-23 E2974).
+test('모드 게임 시각: 뒤로 간 관측은 이전 공개 값을 유지하고 세션 교체 때만 초기화한다', () => {
+    const { host, app } = makeHost(); let game = -1; app._gameClock.time = () => ({ game });
+    assert.equal(host.snapshot().state.gameSeconds, 0); game = 10; assert.equal(host.snapshot().state.gameSeconds, 10);
+    game = 7.5; assert.equal(host.snapshot().state.gameSeconds, 10); assert.equal(host.clockHeldObservations, 1);
+    game = 12.25; assert.equal(host.snapshot().state.gameSeconds, 12.25); assert.equal(host.clockHeldObservations, 1);
+    const previous = app._campaignWorld; app._campaignWorld = { ...previous }; game = 3; // 다른 World(새 세션)는 공개 시각을 0부터 다시 잰다.
+    assert.equal(host.snapshot().state.gameSeconds, 3); assert.equal(host.clockHeldObservations, 0); host.dispose();
+});

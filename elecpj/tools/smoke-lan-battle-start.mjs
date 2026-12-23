@@ -30,7 +30,7 @@ const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실�
 const testTyping=process.env.NETSTORM_LAN_TEST_TYPING==='1'; // NB12: 두 참가자가 글자를 입력하는 동안 Battlemaster가 시작돼도 게임에서 나가지 않는지 검사한다. (2026-12-22 EL-10-02)
 const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
 const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
-const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'; // 같은 저장 프로필의 시작 질문과 실제 원격 재입장을 관찰한다.
+const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'||Boolean(process.env.NETSTORM_LAN_TEST_MOD); // 같은 저장 프로필의 시작 질문과 실제 원격 재입장을 관찰한다.
 const testCarrier=process.env.NETSTORM_LAN_TEST_CARRIER==='1'; // EL-10-04·05: 시험용 벌프·결정을 준비한 뒤 실제 메뉴 Drop·클릭 줍기·다시 Drop의 양쪽 결과를 본다. (2026-12-22)
 const testAcid=process.env.NETSTORM_LAN_TEST_ACID==='1'; // EL-10-03: Rain 신전·워크샾에서 제네레이터·애시드 바리케이드를 실제 생산해 양쪽 회전 프레임을 센다. (2026-12-22)
 const learnedTechnology=testAcid?[145,76]:[]; // 애시드 검사에서만 전투 중 Host(서버)에 GetTechnology 지급 경로로 배우게 하는 기술 TYPE이다. (2026-12-22)
@@ -40,7 +40,10 @@ const testLeave=process.env.NETSTORM_LAN_TEST_LEAVE==='1'; // EL-9-70: 참가자
 // 한국어 화면에서는 같은 단추를 번역 글자로 찾는다(xlat.korean 값).
 const koreanLabels={'Multiplayer':'멀티플레이어','Yes':'예','Start Battle':'전투 시작','Host Local Battle':'로컬 전투 열기','Join Local Battle':'로컬 전투 참가'};
 const testPray=process.env.NETSTORM_LAN_TEST_PRAY==='1'; // EL-9-31: 신전 뒤 사제의 실제 Pray 메뉴로 주문을 자연 획득해 양쪽 보유를 본다. (2026-12-22)
-const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
+// EL-9-14·15: 두 앱에 공용 검사 MOD(lan.tcp-probe)를 설치·활성화하고, 호스트에서 'fault'(owner1 공개 tick 오류) 또는 'removed'(관리 비활성·삭제)를 만든 뒤 인수·재기동·복구 Yes에서
+// 최초 고정 구성·seed·전투 ID·오류 목록이 유지되고 다음 설치 상태를 덮어쓰지 않는지 본다(CPP tools/cpp_mod_frozen_recovery.py와 같은 판정, 2026-12-23 E2974). 인수·재접속 흐름을 함께 켠다.
+const testMod=process.env.NETSTORM_LAN_TEST_MOD??'';if(testMod&&!['fault','removed'].includes(testMod))throw new Error('NETSTORM_LAN_TEST_MOD는 fault 또는 removed');
+const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume||Boolean(testMod); // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
 const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
 const testResolution=process.env.NETSTORM_LAN_TEST_RESOLUTION==='1'; // 실제 LAN 전투 중 메뉴 해상도 변경과 연결 유지를 관찰한다.
 const testPlayers=process.env.NETSTORM_LAN_TEST_PLAYERS==='1'; // 실제 전투의 메뉴막대와 F9 참가자 목록을 관찰한다.
@@ -455,6 +458,15 @@ async function quit(app){
     finally{clearTimeout(timer);}
 }
 
+// 공용 검사 MOD 패키지 원문이다. fault는 owner1만 공개 tick 30번째에 오류를 던지는 사본이다(CPP fault_package와 같은 꼬리, 대상 owner만 이 흐름의 재기동 앱인 호스트로 바꿈).
+function modPackageText(kind){
+    const pkg=JSON.parse(fs.readFileSync(path.join(root,'..','shared','modding','lan-v1','examples','tcp-probe.nsmod.json'),'utf8')),source=pkg.modules['main.js'];
+    if(kind==='fault'){if(!source.endsWith('}\n'))throw new Error('고정 probe의 등록 함수 꼬리 불일치');pkg.modules['main.js']=source.slice(0,-2)+"    let faultTicks = 0; // 최초 입장/선택을 확인할 시간을 확보하는 로컬 tick 계수다.\n    // 같은 패키지를 실행해도 owner1만 공개 사건에서 오류 중지한다.\n    ns.on('tick', () => {\n        if (ns.getState().localOwner === 1 && ++faultTicks >= 30) throw new Error('frozen-recovery-owner1-fault');\n    });\n}\n";}
+    return JSON.stringify(pkg);
+}
+// 현재 앱의 MOD 전투 진단(고정 구성·seed·전투 ID·오류 목록)과 실행 중인 고정 사본 수, 관리 설정의 설치 목록을 읽는다.
+async function modState(page){return page.evaluate(()=>{const game=window.netstorm,net=game.platform.extensions.invoke('network.client',()=>null,game),context=net?.lanBattleContext?.(),battle=context?.modBattle??null,store=game._mods?.store,items=store?.list?.()??[];return{battle:battle?battle.diagnostics():null,active:battle?battle.sessionPackages().length:null,installed:items.map(item=>({id:item.manifest?.id??item.id,enabled:item.enabled,lastError:item.lastError??null}))};});}
+
 try{
     const selected=new Set(); // 대기실과 각 게임 listener가 서로 다른 실제 OS 포트를 사용한다.
     while(selected.size<3)selected.add(await choosePort());
@@ -462,6 +474,7 @@ try{
     if(process.env.NETSTORM_LAN_TEST_PEER_PORT_TOOL==='1'){execFileSync(process.execPath,[path.join(root,'tools/set-lan-game-port.mjs'),path.join(output,'Peer','사용자 자료'),'6798'],{stdio:'inherit'});} // 확인 절차의 포트 변경 도구가 실제로 동작하는지 본다. (2026-12-22)
     const host=await launch('Host',port),peer=await launch('Peer',port);
     if(process.env.NETSTORM_LAN_TEST_DEFAULT_PORTS!=='1')for(const [app,gamePort] of [[host,hostGamePort],[peer,peerGamePort]])await app.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();if(current._clientGameplay.gameServerPort().value!==value)throw new Error('실제 설정 해석의 LAN 게임 포트 불일치');},gamePort); // 사용자 설정을 같은 정식 옵션 해석으로 반영하며 전역에 포트를 직접 쓰지 않는다.
+    if(testMod){const text=modPackageText(testMod);for(const app of [host,peer])await app.page.evaluate(async(value)=>{const store=window.netstorm._mods.store;await store.install(value);await store.setEnabled('lan.tcp-probe',true);},text);report.modInstalled=await Promise.all([host,peer].map(app=>modState(app.page)));} // 두 앱의 실제 관리 저장소에 같은 원문을 설치·활성화한다.
     await connect(host);await click(host.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(host.page)).participants.length));await observe(host,'host-lobby');
     await connect(peer);await click(peer.page,'Join Local Battle');await until(async()=>(await lobbyState(host.page)).participants.length===2&&(await lobbyState(peer.page)).participants.length===2);await observe(host,'two-player-host');await observe(peer,'two-player-peer');
     await click(host.page,'Start Battle');
@@ -498,6 +511,24 @@ try{
     if(testProduction){const workshop=await buildAltar(host,peer,states[0].owner,'workshop');if(traceProduction)await observeProductionRefresh(host,states[0].owner,'workshop');const type=await produceFromWorkshop(host,workshop,states[0].owner);if(traceProduction)await observeProductionRefresh(host,states[0].owner,'produced');if(testProductionPlacement)await placeProduction(host,peer,states[0].owner,type);}
     if(testProductionPeer){if(constructionChoice!=='both')await buildAltar(peer,host,states[1].owner);const workshop=await buildAltar(peer,host,states[1].owner,'workshop'),type=await produceFromWorkshop(peer,workshop,states[1].owner);await placeProduction(peer,host,states[1].owner,type);}
     for(const app of [host,peer]){const file=path.join(app.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976);app.savedBytes=fs.statSync(file).size;} // 각 사용자 저장 파일의 실제 크기를 확인한다.
+    if(testMod){
+        // 두 앱이 같은 고정 구성·seed·전투 ID로 MOD를 실행하는지 먼저 본다.
+        await until(async()=>{const rows=await Promise.all([modState(host.page),modState(peer.page)]);return rows.every(row=>row.battle?.ready&&row.battle.seedKnown);},60000,250);
+        const initial=await Promise.all([modState(host.page),modState(peer.page)]);report.modInitial=initial;assert.equal(states[0].owner,1,'MOD 사례의 호스트 owner1');
+        for(const key of ['configSha256','seed','battleId'])assert.equal(initial[0].battle[key],initial[1].battle[key],'두 앱의 MOD 고정 '+key);
+        if(testMod==='fault'){
+            // 호스트(owner1)만 오류로 멈추고 참가자는 계속 돈다. 오류는 다음 설정을 끄며, 사용자가 다시 켜도 현재 오류 VM은 되살아나지 않는다.
+            await until(async()=>{const row=await modState(host.page);return JSON.stringify(row.battle.faultedIds)==='["lan.tcp-probe"]'&&row.active===0;},90000,250);
+            const faulted=await Promise.all([modState(host.page),modState(peer.page)]);report.modFaulted=faulted;assert.deepEqual(faulted[1].battle.faultedIds,[]);assert.equal(faulted[1].active,1);assert.equal(faulted[0].installed[0]?.enabled,false,'오류가 다음 설정을 끔');
+            await host.page.evaluate(()=>window.netstorm._mods.store.setEnabled('lan.tcp-probe',true));await new Promise(resolve=>setTimeout(resolve,2000));
+            const enabled=await modState(host.page);report.modReEnabled=enabled;assert.equal(enabled.installed[0]?.enabled,true);assert.equal(enabled.active,0,'다음 재활성이 현재 오류 VM을 되살리지 않음');
+        }else{
+            // 호스트가 다음 설정을 끄고 삭제해도 현재 전투의 고정 사본은 계속 돈다.
+            await host.page.evaluate(async()=>{const store=window.netstorm._mods.store;await store.setEnabled('lan.tcp-probe',false);await store.remove('lan.tcp-probe');});await new Promise(resolve=>setTimeout(resolve,2000));
+            const removed=await modState(host.page);report.modRemoved=removed;assert.deepEqual(removed.installed,[]);assert.equal(removed.active,1,'삭제가 현재 고정 사본을 끄지 않음');
+        }
+        report.modExpected=initial[0].battle;
+    }
     if(testTakeover){
         // 시험이 띄운 호스트만 의도적으로 종료하여 운영체제의 실제 연결 단절을 만든다.
         await peer.page.evaluate(()=>{window.__lanTakeoverWorld=window.netstorm._campaignWorld;});
@@ -520,7 +551,17 @@ try{
             const survivor=await takeoverState(peer.page),restored=await takeoverState(resumed.page);assert.equal(survivor.role,'LanHost');assert.equal(survivor.ready,true);assert.equal(restored.role,'LanClient');assert.equal(restored.ready,true);
             assert.equal(restored.owner,originalHost.owner);assert.equal(restored.sp,originalHost.sp);assert.deepEqual(restored.priest,originalHost.priest);
             const [serverRows,clientRows]=await Promise.all([sharedServerObjects(peer.page),sharedServerObjects(resumed.page)]);report.stages.push({name:'resume-server-objects',serverRows,clientRows});assert.ok(serverRows.length>0);assert.deepEqual(clientRows,serverRows);
-            report.stages.push({app:resumed.name,name:'resume-ready',history:reconnectHistory,survivor,restored});await resumed.page.screenshot({path:path.join(resumed.directory,'resume-ready.png')});await quit(resumed);
+            report.stages.push({app:resumed.name,name:'resume-ready',history:reconnectHistory,survivor,restored});await resumed.page.screenshot({path:path.join(resumed.directory,'resume-ready.png')});
+            if(testMod){
+                // 복구한 호스트는 최초 고정 구성·seed·전투 ID와 오류 목록을 그대로 갖고, 다음 설치 상태(재활성·삭제)를 덮어쓰지 않는다.
+                await until(async()=>Boolean((await modState(resumed.page)).battle?.ready),60000,250);
+                const after=await modState(resumed.page),survivorMod=await modState(peer.page);report.modResumed={resumed:after,survivor:survivorMod};
+                for(const key of ['configSha256','seed','battleId'])assert.equal(after.battle[key],report.modExpected[key],'복구 MOD 고정 '+key);
+                if(testMod==='fault'){assert.deepEqual(after.battle.faultedIds,['lan.tcp-probe'],'복구 뒤 오류 목록 유지');assert.equal(after.active,0,'복구가 오류 VM을 새로 만들지 않음');assert.equal(after.installed[0]?.enabled,true,'복구가 다음 활성 설정을 덮어쓰지 않음');}
+                else{assert.deepEqual(after.battle.faultedIds,[]);assert.equal(after.active,1,'복구한 고정 사본 실행');assert.deepEqual(after.installed,[],'복구가 삭제한 설치를 되살리지 않음');}
+                assert.deepEqual(survivorMod.battle.faultedIds,[]);assert.equal(survivorMod.active,1,'인수한 참가자의 MOD 계속 실행');
+            }
+            await quit(resumed);
         }
         await peer.page.evaluate(()=>{delete window.__lanTakeoverWorld;});await quit(peer);
     }else{await quit(peer);await quit(host);}
