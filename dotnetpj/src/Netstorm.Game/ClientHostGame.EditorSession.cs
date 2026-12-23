@@ -166,6 +166,10 @@ public sealed partial class ClientHostGame
             // 개인 Fort·Edit의 운반체 이동 요청·수신도 cpppj ConnectMotion처럼 같은 Session에 설치한다(일반 전투는 Motion 모듈이 설치한다).
             // 2026-12-24 DN 2.419: 그전에는 운반체가 있는 Fort에서 운반체를 골라 이동을 누르면 "이동 수신 장치 미연결"로 종료했다(비영 통계 Fort를 넣은 LAN 교차에서 발견).
             if (battle is null) session.BuildProductCarrierMoveWorldDevices(storage.Types);
+            // 시설 업그레이드 요청(58h)과 회수(Salvage) 요청·수신도 cpppj 일반 Session 조립(RawCampaignSession.cpp 3181~3184행·ConnectMotion의 salvage)처럼
+            // 개인 Fort·Edit에 설치한다(LAN 전투는 업그레이드 본체가 생기는 Building 모듈에서 설치한다). 송신은 미션 경로와 같은 요청 경로를 호출 시점에 쓴다.
+            // 2026-12-24 DN 2.420: 그전에는 미션 경로에만 있어 LAN 전투·개인 Fort에서 워크샾 업그레이드·회수가 "미연결"로 종료할 수 있었다.
+            if (battle is null) InstallNativeUpgradeSalvageCommands(session);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

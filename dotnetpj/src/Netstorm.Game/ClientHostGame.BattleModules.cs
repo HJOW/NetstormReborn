@@ -52,6 +52,8 @@ public sealed partial class ClientHostGame
                 audio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
                 session.BuildObjectCommandWorldDevices();
                 BindNativeVortexWorld(session);
+                // 건설 모듈 준비가 업그레이드 본체를 만든 뒤 시설 업그레이드 요청·회수 장치를 설치한다(cpppj 일반 Session 조립과 같은 장치). 2026-12-24 DN 2.420에서 추가했다.
+                InstallNativeUpgradeSalvageCommands(session);
             },
             Motion = () =>
             {
@@ -65,5 +67,20 @@ public sealed partial class ClientHostGame
             Devastation = PrepareNativeDevastationWorld, CarrierDrop = PrepareNativeCarrierDropWorld, PriestPrayer = PrepareNativePriestPrayerWorld,
             Builder = PrepareNativeBuilderWorld, Placement = PrepareNativePlacementWorld, Cursor = PrepareNativeCursorWorld,
         });
+    }
+
+    /// <summary>시설 업그레이드 요청(58h)과 회수(Salvage) 요청·수신 장치를 같은 Session에 설치한다.</summary>
+    /// <param name="session">업그레이드 본체(BuildFactoryUpgradeWorldDevices)가 이미 설치된 Session이다.</param>
+    /// <remarks>사용법은 개인 Fort·Edit 편집 Session 조립 끝과 LAN 전투 Building 모듈에서 부른다. 미션 경로(ClientHostGame.cs)와 같은 송신·방송·로그 장치다.
+    /// 근거: cpppj RawCampaignSession.cpp 3181~3184행 FactoryUpgradeCommandHooks와 ConnectMotion의 salvage 송신 조회. 2026-12-24 DN 2.420에서 추가했다.</remarks>
+    private void InstallNativeUpgradeSalvageCommands(HostSession session)
+    {
+        session.BuildFactoryUpgradeCommandWorldDevices(new()
+        {
+            Send = (target, packet) => _ = session.SendMissionRequest(unchecked((int)target), packet.ToArray()),
+            Broadcast = packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
+            Log = (kind, text) => ErrorLog.Note($"편집/전투 업그레이드 요청 종류{kind}: {text}"),
+        });
+        session.BuildProductSalvageCommandWorldDevices(_surfaceGlobals.Storage.Types, ShowNativeConstructionTell);
     }
 }
