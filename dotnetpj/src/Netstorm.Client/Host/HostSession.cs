@@ -3785,7 +3785,15 @@ public sealed partial class HostSession
             NotifySurface = sid => (_fortBuilding ?? throw new InvalidOperationException("Dais 자산 표면 통지 미연결(R6)")).NotifySurface(sid),
             Surface = (x, y) => RawPathSurface.SurfaceAt(_terrainHash ?? throw new InvalidOperationException("Dais 자산 지면 찾기 미연결(R6)"), new RawPathPoint { X = x, Y = y }),
             SetOwner = SetFortObjectOwner,
-            ResidenceEvent2 = _ => throw new InvalidOperationException("Dais 자산 주민 생성 미연결(R6)"),
+            // 거주 구역 정기 사건 2(주민 Dude 생성, 00450a90)를 cpppj RawCampaignSession.cpp 1553~1555행처럼 같은 실제 Dude 생성·작업·입구 장치에 잇는다.
+            // 그전에는 "Dais 자산 주민 생성 미연결(R6)" 예외였다. (2026-12-24 DN 2.414, R6-04)
+            ResidenceEvent2 = parent => RawResidenceDudeSpawn.Run(Pool, OwnerMode.Fort, SidLists.Dudes, SidLists.Providers, parent, new ResidenceDudeHooks
+            {
+                Entrance = source => RawDudeNotice.ResidencePointCurrent(Pool, _terrainPopTypes ?? throw new InvalidOperationException("거주 구역 입구의 실제 TYPE 미연결"), source),
+                Spawn = (x, y, owner) => (_worldDudeSpawn ?? throw new InvalidOperationException("거주 구역의 실제 Dude 생성기 미설치")).Spawn(x, y, owner),
+                Task = (born, ev, delay) => (_worldDudeTask ?? throw new InvalidOperationException("거주 구역의 실제 Dude 작업기 미설치")).Set(born, ev, delay),
+                Assertion = () => (_surfaceStorage ?? throw new InvalidOperationException("거주 구역 Dude 생성 진단 미연결")).AssertDisplay("srcSid", @".\Dude.cpp", 0x1b5),
+            }),
             DisplayUpdate = (parent, flags) => (_terrainDisplay ?? throw new InvalidOperationException("Dais 자산 표시 갱신 미연결(R6)")).Update(Pool.Slot(parent), flags),
             // 신전 상승의 정기 사건 0·3·4다. 그전에는 미연결이라 상승이 종료로 이어졌다. (2026-12-23 DN 2.400)
             AscendTick = (sid, count) => EnsureVortexWorld().Tick(new Sid(unchecked((ushort)sid)), count),
