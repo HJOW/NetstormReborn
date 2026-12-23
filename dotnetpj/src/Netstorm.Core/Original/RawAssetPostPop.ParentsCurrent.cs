@@ -81,7 +81,7 @@ public sealed partial class RawAssetPostPop
             if (patch)
             {
                 int value = unchecked((int)Read(_pool.Slot(sid), 36));
-                if (_state.ResidenceAnimation)
+                if (_state.SavedGame())
                 {
                     value = unchecked(value / 2 * 2 + (_pool.Slot(sid)[12] & 15)); int group = value < 6 ? 0 : value < 12 ? 1 : value < 18 ? 2 : 3;
                     value = unchecked(value - group * 6);

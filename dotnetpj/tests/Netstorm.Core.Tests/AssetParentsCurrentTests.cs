@@ -164,4 +164,19 @@ public sealed class AssetParentsCurrentTests
         hooks.NotifySurface = sid => { scene.Events.Add("N"); scene.Pool.RawSlot(sid)[11] = 9; BinaryPrimitives.WriteUInt32LittleEndian(scene.Pool.RawSlot(sid)[36..], 17); };
         scene.Run(scene.Body(hooks)); Assert.Equal(new[] { "A", "A", "A", "N" }, scene.Events); Assert.Equal(4u, scene.Read(50, 42)); Assert.Equal(1u, scene.State.Residences.Count); Assert.Equal(0u, scene.Book.Depth);
     }
+    /// <summary>
+    /// 연결된 Client 저장 게임 값이 거주 구역 기준 프레임 정규화를 정하고, 독립 입력 값(ResidenceAnimation)보다 우선한다.
+    /// 2026-12-23 DN 2.403에서 추가: 재접속한 쪽이 프레임 25로 종료하던 DN-MP-08-03의 연결 누락 회귀 시험이다.
+    /// </summary>
+    [Theory]
+    [InlineData(true, false, 4u)]
+    [InlineData(false, true, 17u)]
+    [InlineData(true, true, 4u)]
+    public void ResidenceBaseFrameFollowsSharedSavedGame(bool saved, bool animation, uint expected)
+    {
+        var scene = new Scene(true); scene.Pool.RawSlot(50)[40] = 9; scene.State.Temples.Count = 99; scene.State.ResidenceAnimation = animation; scene.State.SavedGameSource = () => saved;
+        var hooks = scene.Hooks(); hooks.Surface = (_, _) => 0; hooks.SetOwner = null; hooks.AddRegular = null;
+        hooks.NotifySurface = sid => { scene.Pool.RawSlot(sid)[11] = 9; BinaryPrimitives.WriteUInt32LittleEndian(scene.Pool.RawSlot(sid)[36..], 17); };
+        scene.Run(scene.Body(hooks)); Assert.Equal(expected, scene.Read(50, 42));
+    }
 }

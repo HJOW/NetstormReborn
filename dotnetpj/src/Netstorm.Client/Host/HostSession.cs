@@ -1274,7 +1274,8 @@ public sealed partial class HostSession
         {
             _terrainFrames.BindCurrentTypes(types);
         }
-        _islandPostPopState = new IslandPostPopState { SharedLoadingDepth = _islandLoadingDepth };
+        // 섬 받침 소유자 전파 관문도 같은 Client 의 현재 저장 게임 값을 매번 읽는다(cpppj RawSurfaceWorld.cpp 156행 loadState.sharedSavedGame). (2026-12-23 2.403, DN-MP-08-03)
+        _islandPostPopState = new IslandPostPopState { SharedLoadingDepth = _islandLoadingDepth, SavedGameSource = () => LocalState.SavedGame.Value };
         _islandPostPop = new RawIslandPostPop(
             Pool,
             new SessionHashLevelView(_terrainHash),
@@ -2305,6 +2306,8 @@ public sealed partial class HostSession
             SharedOutposts = SidLists.Outposts,
             SharedResidences = IslandResidences,
             SharedGeysers = SidLists.Geysers,
+            // 거주 구역 기준 프레임 정규화는 같은 Client 의 현재 저장 게임 값을 읽는다(cpppj RawCampaignSession.cpp 1132행). (2026-12-23 2.403, DN-MP-08-03)
+            SavedGameSource = () => LocalState.SavedGame.Value,
         };
         assetState.CheckingForms.Bind(() => AiChecking.Read());
         assetState.LoadingDepth = _worldLoadingDepth;

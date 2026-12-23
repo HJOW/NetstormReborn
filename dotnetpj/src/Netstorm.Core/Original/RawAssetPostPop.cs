@@ -39,6 +39,22 @@ public sealed partial class AssetPostPopState
     /// <summary>거주 구역 애니메이션 여부. 켜지면 잔여 프레임을 2로 나눈 나머지와 묶는다.</summary>
     public bool ResidenceAnimation { get; set; }
 
+    /// <summary>
+    /// 실제 Client 의 현재 저장 게임 값(<c>005c85d4</c>)을 읽는 함수다. 연결되면 거주 구역 최초 처리가
+    /// 매번 이 현재 값을 읽어 기준 프레임(+42)을 0~5 범위로 정규화하고, 연결되지 않은 독립 입력은
+    /// <see cref="ResidenceAnimation"/> 을 그대로 쓴다.
+    /// cpppj <c>AssetPostPopState::sharedSavedGame</c>·<c>SavedGame()</c>에 대응한다.
+    /// 2026-12-23 DN 2.403에서 추가: 재접속한 쪽의 거주 구역이 신전 테마가 더해진 프레임 25로 종료하던 결함(DN-MP-08-03)의 원인이 이 연결 누락이었다.
+    /// </summary>
+    public Func<bool>? SavedGameSource { get; set; }
+
+    /// <summary>
+    /// 현재 저장 게임 관문 값을 돌려준다. 연결된 Client 값이 있으면 그것을, 없으면 <see cref="ResidenceAnimation"/> 을 돌려준다.
+    /// 2026-12-23 DN 2.403에서 추가(DN-MP-08-03).
+    /// </summary>
+    /// <returns>거주 구역 기준 프레임을 정규화해야 하면 참이다.</returns>
+    public bool SavedGame() => SavedGameSource?.Invoke() ?? ResidenceAnimation;
+
     /// <summary>거주 구역이 탐색하는 실제 장식 타입 번호다. 원본 기본값 102를 둔다.</summary>
     public uint DecorationType { get; set; } = 102u;
 
