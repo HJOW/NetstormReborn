@@ -134,6 +134,8 @@ export function createEditorExtensions(host) {
             if (name === 'openpiecelist') { void openPieceList(app, host); return true; }
             // Capture 단추/태그는 원문 CaptureInput 순서로 녹화를 끝내거나 시작한다(2026-12-18 E2803).
             if (name === 'capture') { capture.command(app, Number.parseInt(command.argument, 10)); return true; }
+            // 진행 창 Cancel(LeaveBattle)은 일반 Fort·메타 World(메타 접속 중 등)에서 원문 입력 큐로 보내 일반 이탈 부모가 처리한다(2026-12-23 E2968 EL-9-36). 그 밖은 공유 경로(단독 미션 이탈)로 넘긴다.
+            if (name === 'leavebattle' && (app._surfaceStorage?.ownerMode.fort || app._surfaceStorage?.ownerMode.challenge) && !app._surfaceStorage.ownerMode.battle && state(app).state.queueGeneralLeave(command.argument)) return true;
             if(name==='connect'){state(app).state.queueMultiplayerConnect(command.argument);return true;} // 비숫자 인자도 원문 parser의 문자열 토큰으로 보존한다.
             if (name === 'newfort') { state(app).nameUi.queue(command.argument ?? 0); return true; }
             if (name === 'savegomain') { app._clientInputQueue.pushCommand(SAVE_GO_MAIN, 0, Number(command.argument) >>> 0); return true; }

@@ -19,6 +19,16 @@ test('우클릭은 웹 기본 SID·편집 미연결 진단을 유지하고 명�
     mode = 0; picked = 0; assert.equal(host.event(event), null); assert.deepEqual(calls.splice(0), [['pick', 12, 34, 0], ['reset']]);
 });
 
+// 게임 커서가 필요한데 Session이 설치 전(cursorReady false)이면 설정·커서·선택을 건드리지 않고 사건을 소비만 한다(메타 접속 중 진행 창 단추 누름, 2026-12-23 E2968).
+test('설치 전 Session에서는 좌·우 누름을 소비만 하고 커서를 읽지 않는다', () => {
+    const calls = [], world = { session: () => ({ cursorReady: () => false, cursor: () => { throw new Error('설치 전 실제 커서 요청'); } }), cursorRotationMode: () => 0, inputMode: () => 0, specialSelection: () => 0, pick: (...args) => { calls.push(['pick', ...args]); return 5; } };
+    const config = { readInt: (name) => { calls.push(['read', name]); return { value: 0 }; } }, input = new CampaignUserInput(world, config, { paused: () => false });
+    assert.equal(input.event({ code: InputCode.leftButton, x: 1, y: 2 }), null); assert.equal(input.event({ code: InputCode.rightButton, x: 1, y: 2 }), null); assert.deepEqual(calls, []);
+    // 설치가 끝나면(cursorReady true) 같은 사건이 원래대로 커서 설정을 읽는다.
+    const cursor = { snapToGrid: {}, placement: {}, handleInput: () => true }, ready = new CampaignUserInput({ ...world, session: () => ({ cursorReady: () => true, cursor: () => cursor, cursorDropSettings: () => ({ lockDepth: 0 }) }) }, config, { paused: () => false });
+    assert.equal(ready.event({ code: InputCode.leftButton, x: 1, y: 2 }), null); assert.deepEqual(calls.splice(0), [['read', 'cursorSnapToGrid'], ['read', 'cursorShowCannotPlace']]);
+});
+
 // 이동 모드의 후보 조회는 Shift 여부와 관계없이 먼저 일어나며 Ctrl 권한은 선택에 전달된다.
 test('이동 모드 좌클릭은 후보 조회 뒤 Shift 선택 또는 이동을 분배한다', () => {
     const calls = [], cursor = { snapToGrid: {}, placement: {}, handleInput: () => false };

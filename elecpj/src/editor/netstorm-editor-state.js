@@ -196,6 +196,20 @@ export class NetstormEditorState {
         return finishNetstormLanBattleWorld(app, world);
     }
 
+    // 진행 창(미션 로딩 창)의 LeaveBattle 단추를 일반 Fort·메타 World에서는 원문처럼 입력 큐의 LeaveBattle(인자, 인자)로 보낸다. 보냈으면 true, 그 밖이면 false(웹 단독 미션 이탈 경로 유지)다.
+    // 사용: 대화상자 명령 확장(editor.command)이 이름 LeaveBattle일 때 부른다. (2026-12-23 E2968 EL-9-36: 메타 검색 진행 창 Cancel이 World만 반납하고 네트워크 State는 계속 돌아 매 프레임 오류를 내던 결함 수정)
+    queueGeneralLeave(argument) {
+        const app = this.#live(); if (!this.#generalFortWorld() && !this.#metaWorld()) return false;
+        const value = Number.parseInt(String(argument ?? '').trim(), 10) | 0; app._clientInputQueue.pushCommand(0x020000c5, value, value); return true;
+    }
+
+    // 지금 게시한 World가 메타 소유자가 게시한 메타(challenge) World인지 읽는다. 편집 상태가 설치한 World·LAN World·편집기·Guide 미션·전투는 아니다.
+    // 메타 접속 중 진행 창 Cancel의 일반 이탈 부모 선택에 쓴다. (2026-12-23 E2968 EL-9-36)
+    #metaWorld() {
+        const app = this.#live(), world = app._campaignWorld, mode = app._surfaceStorage.ownerMode;
+        return Boolean(world && !this.#active && world !== this.#lanWorld && !app._clientGameplay.world.editor && !app._clientGuide?.current() && mode.challenge && !mode.battle);
+    }
+
     // 지금 게시한 World가 편집/미션/LAN 전투가 아닌 일반 Fort인지 읽는다(State6 설치 결과). (2026-12-18 WB04-E2796)
     #generalFortWorld() {
         const app = this.#live(), world = app._campaignWorld;
@@ -212,9 +226,10 @@ export class NetstormEditorState {
         const app = this.#live(), world = this.#lanWorld, code = (event.code & 0x03ffffff) >>> 0;
         const reconnect = code === STATE_RECONNECT || code === FORCE_SERVER_DEATH, noticeLeave = this.#reconnectNotice && code === 0x020000c5; // 복구 실패 안내는 cold/Fort에서도 원문 일반 Leave를 선택할 수 있다.
         // 일반 Fort(State6)의 선택 창 Cancel이 예약한 LeaveBattle(2)은 전투/LAN World가 없어도 같은 일반 이탈 부모가 받아 next3만 예약한다. (2026-12-18 WB04-E2796)
-        if (code === 0x020000c5 && (event.y | 0) === 2 && this.#generalFortWorld()) return () => {
+        // 메타 접속 중(검색34/35·서버 실행37/38·로그인20~29) 진행 창의 Cancel(`$ButtonInstant=Cancel,LeaveBattle,3`)도 메타 World에서 같은 부모가 이유3으로 받아 cpppj처럼 State3→4로 돌아간다. (2026-12-23 E2968 EL-9-36)
+        if (code === 0x020000c5 && ((event.y | 0) === 2 || (event.y | 0) === 3) && (this.#generalFortWorld() || this.#metaWorld())) return () => {
             if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y) || (event.code & InputCode.release)) return;
-            leaveNetstormGeneralBattle(app, this.#context, 2, () => this.deleteSavedState()); app._displayDirty = true;
+            leaveNetstormGeneralBattle(app, this.#context, event.y | 0, () => this.deleteSavedState()); app._displayDirty = true;
         };
         if (this.#reconnectNotice && (code === 0x02000095 || code === 0x02000089)) return () => {
             if (event.code & InputCode.release) return;

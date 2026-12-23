@@ -4,6 +4,9 @@
 //   CROSS_CASE=elec-search-first : elecpj가 검색을 시작한(UDP를 먼저 연) 뒤 CPP R.exe를 띄운다(EL-9-38 Client 선기동).
 //   CROSS_CASE=elec-server-first : elecpj가 검색 실패 뒤 내장 서버가 되고 나서 CPP Netstorm.exe가 검색한다(EL-9-39 서버 선기동).
 //   CROSS_CASE=cpp-search-first  : 두 Client가 거의 동시에 검색한다(elecpj 먼저, CPP 약 1초 뒤). 원본 규칙대로 토큰이 작은 쪽이 서버가 되고 다른 쪽이 그 서버를 찾아야 한다(EL-9-39 Client 선기동).
+//   CROSS_CASE=search-frames     : R.exe 선기동 뒤 elecpj 검색의 프레임별 State 다섯 블록(old·phase·immediate·current·next 첫 DWORD) 전환을 기록한다(EL-9-36).
+//   CROSS_CASE=search-quit       : 서버 없이 검색(35) 중 게임의 정상 종료를 요청해 종료 시간·코드와 UDP 반납을 본다(EL-9-36·EL-5-01).
+//   CROSS_CASE=search-cancel     : 서버 없이 검색(35) 중 진행 창 Cancel(원문 LeaveBattle,3)을 눌러 cpppj처럼 State3→4로 메인 메뉴에 돌아가는지 보고, R.exe를 띄워 다시 Multiplayer→검색→메타까지 재시도한다(EL-9-36).
 // 게임 자료는 originals를 결과 폴더 안으로 복사해 쓴다(원본은 읽기만 한다). 실제 창을 띄우므로 AGENTS.md의 실행 확인 규칙(예외 호스트는 자율)을 따른다.
 // 메타 링 전투 Start는 이 도구의 범위 밖이다(검색·로그인·메타 진입과 상대 표시까지).
 /* global window */
@@ -14,19 +17,24 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+import { launchPackagedTest } from './packaged-test-session.mjs';
 
 // elecpj 루트·프로젝트 루트와 Playwright Electron, 옵션 파일 저장소다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), project = path.resolve(root, '..'), require = createRequire(path.join(root, 'package.json'));
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 // 결과 폴더·사례·포트다. 포트는 다른 시험과 겹치지 않게 CROSS_BASE_PORT로 바꿀 수 있다.
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-cpp-cross-' + Date.now()));
+// NETSTORM_META_PACKAGE가 있으면 개발 실행 대신 그 배포 폴더(package.mjs 출력)의 실행 파일로 elecpj를 띄운다(EL-9-36 배포 확인).
+const packaged = process.env.NETSTORM_META_PACKAGE ? path.resolve(process.env.NETSTORM_META_PACKAGE) : null;
 const crossCase = process.env.CROSS_CASE || 'cpp-server-first', basePort = Number(process.env.CROSS_BASE_PORT || 18760), broadcastPort = basePort + 1;
-const CASES = new Set(['cpp-server-first', 'elec-search-first', 'elec-server-first', 'cpp-search-first']);
+const CASES = new Set(['cpp-server-first', 'elec-search-first', 'elec-server-first', 'cpp-search-first', 'search-frames', 'search-quit', 'search-cancel']);
 if (!CASES.has(crossCase)) throw new Error('알 수 없는 CROSS_CASE: ' + crossCase);
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
-const report = { case: crossCase, basePort, broadcastPort, stages: [], apps: [], processes: [] };
+const report = { case: crossCase, packaged, basePort, broadcastPort, stages: [], apps: [], processes: [] };
 const cppExe = path.join(project, 'cpppj/build/bin/Release/Netstorm.exe'), cppRoot = path.join(project, 'cpppj/build/bin/Release/R.exe');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// 창을 닫는 정리 중 Playwright가 늦게 내는 거부가 보고서를 쓴 뒤 도구를 비정상 종료시키지 않게 기록만 한다.
+process.on('unhandledRejection', error => { console.warn('정리 중 처리되지 않은 거부:', error?.message ?? error); });
 
 // 조건이 참이 될 때까지 기다린다. 시간이 지나면 설명과 함께 실패한다.
 async function until(predicate, ms, step, what) {
@@ -105,39 +113,59 @@ async function openElec(name) {
     const user = path.join(output, name, 'UserData'), app = { name, errors: [], external: [] }; report.apps.push(app);
     new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
     const env = { ...process.env, NETSTORM_USER_DATA: user, NETSTORM_ROOT_PRESENCE_DATA: path.join(output, name, 'RootPresence') }; delete env.NODE_OPTIONS;
-    app.electron = await electron.launch({ executablePath: require('electron'), args: [root, '--user-data-dir=' + path.join(output, name, 'Profile')], env, timeout: 60000 });
-    app.pid = app.electron.process().pid;
-    const page = app.page = await app.electron.firstWindow(); page.setDefaultTimeout(120000);
-    page.on('pageerror', error => app.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') app.errors.push(message.text()); });
+    if (packaged) { // 배포 실행 파일은 로컬 CDP로 붙는다. 서버 존재 자료 격리는 같은 환경 변수를 물려준다.
+        process.env.NETSTORM_ROOT_PRESENCE_DATA = env.NETSTORM_ROOT_PRESENCE_DATA;
+        const session = await launchPackagedTest(packaged, user);
+        app.handle = { pid: session.pid, exited: session.exited.then(result => ({ code: result.code ?? null, signal: result.signal ?? null })), firstWindow: session.firstWindow, close: session.close };
+    } else {
+        const launched = await electron.launch({ executablePath: require('electron'), args: [root, '--user-data-dir=' + path.join(output, name, 'Profile')], env, timeout: 60000 }), child = launched.process();
+        app.handle = { pid: child.pid, exited: new Promise(resolve => { if (child.exitCode !== null) resolve({ code: child.exitCode, signal: null }); else child.once('exit', (code, signal) => resolve({ code, signal })); }), firstWindow: () => launched.firstWindow(), close: () => launched.close() };
+    }
+    app.pid = app.handle.pid;
+    const page = app.page = await app.handle.firstWindow(); page.setDefaultTimeout(120000);
+    app.stateLines = []; // 렌더러 콘솔의 'State N' 실행 줄(순서대로)이다.
+    page.on('pageerror', error => app.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') app.errors.push(message.text()); const match = /^(?:Netstorm: )?State (\d+)$/u.exec(message.text()); if (match) app.stateLines.push(Number(match[1])); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) app.external.push(request.url()); });
     await enterMainMenu(page);
     await page.evaluate(({ fort, base, broadcast }) => { const game = window.netstorm; game._gameData.set('lastMultiplayerFort', fort); game._gameData.set('passedDiags', '1'); game._gameData.setInt('gameServerPort', 6799); game._gameData.setInt('rootServerBasePort', base); game._gameData.setInt('rootServerBroadcastPort', broadcast); game.platform.extensions.invoke('client.optionsInterpreted', () => null, game); }, { fort: 'ElecMeta', base: basePort, broadcast: broadcastPort });
-    await click(app, 'Multiplayer');
-    await page.waitForFunction(() => Boolean(window.netstorm._campaignInputDialogOpen()));
-    await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('ElecMeta', { delay: 45 }); await page.keyboard.press('Enter');
-    await page.waitForFunction(() => !window.netstorm._campaignInputDialogOpen() && window.netstorm._campaignWorld?.session().loaded === true);
+    await enterFort(app);
     // 30ms마다 State를 읽어 바뀔 때만 기록한다. 게임 상태는 쓰지 않는다.
     await page.evaluate(() => {
         const phases = window.__metaPhases = [], search = window.__metaSearch = [], game = window.netstorm;
         setInterval(() => { // 화면 State와 검색 토큰·만료 시각(바뀔 때만)을 읽기만 한다.
             const phase = game._clientLocal.state().phase[0]; if (phases.at(-1) !== phase) phases.push(phase);
-            const local = game.platform.extensions.invoke('network.client', () => null, game)?.client()?.localStateGlobals?.(); if (!local) return;
+            let local; try { local = game.platform.extensions.invoke('network.client', () => null, game)?.client()?.localStateGlobals?.(); } catch { return; } if (!local) return; // 종료·준비 전에는 네트워크 Client가 없으므로 읽지 않는다.
             const row = { token: local.localServerToken().value >>> 0, searchEnd: local.localServerSearchEnd().value, at: Date.now() }, last = search.at(-1);
             if (!last || last.token !== row.token || last.searchEnd !== row.searchEnd) search.push(row);
         }, 30);
+        // 화면 프레임마다 State 다섯 블록의 첫 DWORD(old·phase·immediate·current·next)를 읽어 바뀔 때만 남긴다(EL-9-36). 읽기만 한다.
+        const blocks = window.__metaBlocks = [], tick = () => { const state = game._clientLocal.state(), row = [state.old[0], state.phase[0], state.immediate[0], state.current[0], state.next[0]], last = blocks.at(-1); if (!last || last.some((value, index) => value !== row[index])) blocks.push(row); window.requestAnimationFrame(tick); };
+        window.requestAnimationFrame(tick);
     });
     return app;
+}
+// 메인 메뉴에서 Multiplayer → Fort 이름 입력까지 진행해 일반 Fort World가 준비될 때까지 기다린다(첫 진입과 재시도에 같이 쓴다).
+async function enterFort(app) {
+    const page = app.page;
+    await click(app, 'Multiplayer');
+    // 처음에는 이름 입력 창이 열리고, 이미 만든 Fort가 있으면(재시도) 이름 창 없이 바로 Fort로 간다.
+    await page.waitForFunction(() => Boolean(window.netstorm._campaignInputDialogOpen()) || window.netstorm._campaignWorld?.session().loaded === true);
+    if (await page.evaluate(() => Boolean(window.netstorm._campaignInputDialogOpen()))) { await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('ElecMeta', { delay: 45 }); await page.keyboard.press('Enter'); }
+    await page.waitForFunction(() => !window.netstorm._campaignInputDialogOpen() && window.netstorm._campaignWorld?.session().loaded === true);
 }
 // elecpj의 로컬 서버 검색(next19)을 시작한다. CPP의 test-local-server-search와 같은 예약이다.
 async function startElecSearch(app) {
     await app.page.evaluate(() => { const next = window.netstorm._clientLocal.state().next; next[0] = 19; next[0x40 / 4] = 0; next[0x44 / 4] = 0xffffffff; });
 }
-// elecpj의 State 전환 순서다. 같은 프레임 안에서 지나가는 State(34→35 등)는 화면 표본으로 놓치므로, 제품이 사용자 로그(logs/*.log)에 남긴 'State N' 기록을 읽는다(연속 중복 제거).
+// elecpj의 State 전환 순서다. 같은 프레임 안에서 지나가는 State(34→35 등)는 화면 표본으로 놓치므로, 제품이 렌더러 콘솔에 남기는 'State N' 줄을 받아 쓴다(연속 중복 제거).
+// 개발 실행은 사용자 로그에도 같은 줄이 남지만, 배포본은 오류가 없으면 로그 파일을 만들지 않아 콘솔 사건을 쓴다.
 function elecStates(app) {
-    const folder = path.join(output, app.name, 'UserData', 'logs'), states = [];
-    for (const file of fs.existsSync(folder) ? fs.readdirSync(folder).sort() : []) for (const line of fs.readFileSync(path.join(folder, file), 'utf8').split(/\r?\n/u)) { const match = /\[renderer-console\] (?:Netstorm: )?State (\d+)$/u.exec(line); if (match && states.at(-1) !== Number(match[1])) states.push(Number(match[1])); } // 로그 파일 순서·행 순서대로 읽는다.
+    const states = [];
+    for (const value of app.stateLines) if (states.at(-1) !== value) states.push(value); // 받은 순서대로 연속 중복만 줄인다.
     return states;
 }
+// 렌더러 콘솔의 'State N' 실행 줄이 몇 번 나왔는지 센다(같은 State를 여러 프레임 실행하면 그만큼 늘어난다).
+function elecStateRuns(app, state) { return app.stateLines.filter(value => value === state).length; }
 // 화면 표본(30ms)으로 본 State 순서다. 보조 기록이다.
 const elecSampled = app => app.page.evaluate(() => window.__metaPhases.slice());
 // elecpj가 메타(33)에 들어가 환영 창을 닫을 때까지 기다린다.
@@ -181,6 +209,43 @@ try {
         assert.ok(report.elecStates.includes(36), 'elecpj가 UDP로 서버를 발견(36)'); assert.ok(!report.elecStates.includes(37), 'elecpj가 내장 서버로 넘어가지 않음(37 없음)');
         for (const state of [34, 35, 26, 28, 29, 33]) assert.ok(report.elecStates.includes(state), 'elecpj State ' + state);
         assert.ok(report.elecNames.includes('ElecMeta'), '메타 참가자에 자기 이름'); assert.ok(report.tcpPaired, 'elecpj ↔ R.exe TCP 양끝 일치');
+    } else if (crossCase === 'search-frames') { // EL-9-36: 실제 앱 검색의 프레임별 State 블록과 R.exe의 세 번 응답(중복 수신) 처리.
+        elec = await openElec('Elec'); rootServer = await startRoot(game); await startElecSearch(elec); await elecEnterMeta(elec);
+        report.blocks = await elec.page.evaluate(() => window.__metaBlocks.slice()); report.elecStates = elecStates(elec); report.elecNames = await metaNames(elec);
+        report.tcpPaired = tcpPaired(processTree(elec.pid), [rootServer.child.pid]);
+        // 36은 같은 프레임 안에서 처리되므로 phase 열에는 남지 않는다. current=36 프레임 수와 제품 로그의 'State 36' 실행 줄 수로 센다.
+        report.state36 = { frames: report.blocks.filter(row => row[3] === 36).length, logRuns: elecStateRuns(elec, 36) };
+        assert.deepEqual(report.state36, { frames: 1, logRuns: 1 }, 'R.exe의 세 번 응답에도 36은 한 번'); assert.ok(report.tcpPaired, 'TCP 양끝 일치');
+        for (const state of [34, 35, 36, 26, 28, 29, 33]) assert.ok(report.elecStates.includes(state), 'elecpj State ' + state);
+    } else if (crossCase === 'search-quit') { // EL-9-36·EL-5-01: 검색 중 정상 종료.
+        elec = await openElec('Elec'); await startElecSearch(elec);
+        await elec.page.waitForFunction(() => window.netstorm._clientLocal.state().phase[0] === 35, null, { timeout: 20000 });
+        report.udpBefore = sockets().filter(row => row.proto === 'UDP' && portOf(row.local) === broadcastPort && processTree(elec.pid).includes(row.pid));
+        const started = Date.now(), exited = elec.handle.exited;
+        await elec.page.evaluate(() => window.netstorm.quit()).catch(() => {}); // 제품의 정상 종료 요청이다(창 닫기와 같은 경로).
+        const result = await Promise.race([exited, sleep(30000).then(() => ({ timeout: true }))]);
+        report.quit = { ...result, milliseconds: Date.now() - started }; elec.handle = null;
+        report.elecStates = elecStates(elec); report.udpAfter = sockets().filter(row => row.proto === 'UDP' && portOf(row.local) === broadcastPort);
+        assert.ok(report.udpBefore.length > 0, '검색 중 elecpj UDP bind'); assert.equal(report.quit.code, 0, '정상 종료 코드0'); assert.ok(!report.quit.timeout, '30초 안 종료'); assert.deepEqual(report.udpAfter, [], '종료 뒤 검색 UDP 반납');
+    } else if (crossCase === 'search-cancel') { // EL-9-36: 검색 진행 창 Cancel 뒤 메인 메뉴 복귀와 재시도. 기준은 cpppj의 같은 단추(State3→4)다.
+        elec = await openElec('Elec'); await startElecSearch(elec);
+        await elec.page.waitForFunction(() => window.netstorm._clientLocal.state().phase[0] === 35 && window.netstorm._mainMenu.dialog?.buttons?.length > 0, null, { timeout: 20000 });
+        report.searchDialog = await elec.page.evaluate(() => window.netstorm._mainMenu.dialog.buttons.map(button => button.label ?? button.text ?? String(button)));
+        await elec.page.screenshot({ path: path.join(output, 'elec-search-dialog.png') });
+        report.beforeCancel = await elec.page.evaluate(() => { const game = window.netstorm, mode = game._surfaceStorage?.ownerMode ?? {}; return { fort: Boolean(mode.fort), battle: Boolean(mode.battle), challenge: Boolean(mode.challenge), editor: Boolean(game._clientGameplay.world.editor), guide: Boolean(game._clientGuide?.current()), world: Boolean(game._campaignWorld) }; });
+        await click(elec, report.searchDialog[0]);
+        await until(() => { const states = elecStates(elec); return states.lastIndexOf(4) > states.lastIndexOf(35); }, 20000, 100, '취소 뒤 State4');
+        await elec.page.waitForTimeout(1500);
+        report.afterCancel = await elec.page.evaluate(() => { const game = window.netstorm, state = game._clientLocal.state(); return { phase: state.phase[0], next: state.next[0], world: Boolean(game._campaignWorld), dialog: game._mainMenu.dialog?.buttons?.length ?? 0, multiplayer: Boolean(game._mainMenu.controlPoint(game._resources?.translate?.('Multiplayer') || 'Multiplayer')) }; });
+        report.statesAfterCancel = elecStates(elec); report.udpAfterCancel = sockets().filter(row => row.proto === 'UDP' && portOf(row.local) === broadcastPort);
+        await elec.page.screenshot({ path: path.join(output, 'elec-after-cancel.png') });
+        assert.ok(!report.statesAfterCancel.includes(37), '취소 뒤 내장 서버로 넘어가지 않음'); assert.ok(report.statesAfterCancel.includes(3), '취소 뒤 State3'); assert.deepEqual(report.udpAfterCancel, [], '취소 뒤 검색 UDP 반납');
+        assert.ok(report.afterCancel.multiplayer, '메인 메뉴 복귀(Multiplayer 단추)');
+        // 재시도: R.exe를 띄운 뒤 같은 앱에서 다시 Multiplayer → 검색 → 메타까지 들어간다.
+        rootServer = await startRoot(game); await enterFort(elec); await startElecSearch(elec); await elecEnterMeta(elec);
+        report.elecStates = elecStates(elec); report.elecNames = await metaNames(elec); report.tcpPaired = tcpPaired(processTree(elec.pid), [rootServer.child.pid]);
+        await elec.page.screenshot({ path: path.join(output, 'elec-retry-meta.png') });
+        assert.ok(report.elecStates.lastIndexOf(36) > report.elecStates.lastIndexOf(4), '재시도에서 R.exe 발견'); assert.ok(report.tcpPaired, '재시도 뒤 TCP 양끝 일치'); assert.ok(report.elecNames.includes('ElecMeta'), '재시도 뒤 메타 참가자');
     } else { // EL-9-39: elecpj 내장 서버 ↔ CPP Client.
         elec = await openElec('Elec');
         if (crossCase === 'elec-server-first') {
@@ -227,7 +292,7 @@ try {
 finally {
     if (elec && !report.elecStates) report.elecStates = elecStates(elec);
     if (cpp && !report.cppStates) report.cppStates = cppStates();
-    for (const app of report.apps) { if (app.electron) { const child = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = child.exitCode; } delete app.electron; delete app.page; }
+    for (const app of report.apps) { if (app.handle) { const started = Date.now(); try { await app.handle.close(); } catch (error) { app.closeError = String(error); } const result = await Promise.race([app.handle.exited, sleep(30000).then(() => ({ timeout: true }))]); app.exitCode = result.code ?? null; app.closeMilliseconds = Date.now() - started; } delete app.handle; delete app.page; } // 종료 코드와 걸린 시간을 남긴다(EL-5-01 기록).
     if (cpp) { // CPP Client가 검색 실패 뒤 스스로 띄운 R.exe(State37)도 이 도구의 자손이므로 함께 정리한다.
         report.cppChildren = processTree(cpp.child.pid).filter(pid => pid !== cpp.child.pid);
         for (const pid of report.cppChildren) try { process.kill(pid); } catch { /* 이미 끝난 자손이다. */ }

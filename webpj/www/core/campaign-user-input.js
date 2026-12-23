@@ -36,6 +36,9 @@ export class CampaignUserInput {
         if ((event.code & InputCode.release) || this.#paused()) return null;
         // 메타 포인터가 결속되고 커서 런타임이 없는 World는 원문 metaInput처럼 게임 커서를 쓰지 않는다. (2026-12-18 E2770)
         const gameCursor = !this.#cursorMissing();
+        // 게임 커서가 필요한데 Session이 아직 설치 전(메타 접속 중 등)이면 사건을 소비만 한다. 누름에 실행되는 진행 창 단추($ButtonInstant)가 창을 먼저 닫아도
+        // 같은 누름이 큐에 남아 이 World로 오는데, 그때 커서를 읽으면 예외가 났다. 원본은 그 누름을 창이 소비한다. (2026-12-23 E2968 EL-9-36)
+        if (gameCursor && this.#world.session().cursorReady?.() === false) return null;
         if (gameCursor) this.readCursorOptions();
         if (gameCursor && (!this.#services.metaPointer || !this.#world.session().cursorDropSettings().lockDepth) && this.#world.session().cursor().handleInput(event, this.#world.cursorRotationMode())) return null;
         // 11.01 방향키 카메라 이동: 활성 조각의 ←/→ 회전이 위에서 먼저 소비한 뒤 남은 방향키만 화면을 옮긴다. 누름·자동 반복마다 32논리픽셀을 목표에 누적한다(cpppj 1328). (2026-11-23 WB04-E1291)

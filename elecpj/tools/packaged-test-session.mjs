@@ -55,6 +55,8 @@ export async function launchPackagedTest(directory, user) {
         await waitForRenderer(endpoint, child); browser = await chromium.connectOverCDP(endpoint, { noDefaults: true });
         const page = browser.contexts()[0].pages()[0];
         return {
+            // 자기 배포 자식 프로세스의 PID와 OS 종료 결과 Promise다(소켓 소유 판정·종료 시간 측정용, 2026-12-23 E2968).
+            pid: child.pid, exited,
             // 개발 실행과 같은 창 조회 인터페이스다.
             firstWindow: async () => page,
             // 자기 ChildProcess의 실제 정체성을 재조회한 뒤 창을 이동해 완전 가림을 피한다.

@@ -1404,6 +1404,9 @@ export class RawCampaignSession {
     hasCursorRuntimeForState() { return Boolean(this.#live().cursor); }
     // 설치 중인 실제 커서도 같은 State 전용 취소를 사용하며 Prepare를 추가하지 않는다.
     cancelCursorForState() { const cursor = this.#live().cursor; if (!cursor) throw new Error('State 취소의 실제 커서 실행기 미설치'); cursor.cancelForState(); }
+    // cursor()가 예외 없이 커서를 돌려줄 수 있는지(커서 몸체가 있고 설치 완료 또는 설치 중) 읽기만 한다.
+    // 사용: 입력이 게임 커서를 쓰기 전에 확인한다. (2026-12-23 E2968: 로그인 중 메타 World에 남은 누름 사건이 cursor() 예외를 내던 경우를 가르기 위해 추가)
+    cursorReady() { const o = this.#live(); return Boolean(o.cursor) && (o.loaded || campaignUiInstallationAllowed(o)); }
     // 설치된 Session의 실제 커서와 현재 배치 상태를 빌린다.
     cursor() { const o = this.#live(); if ((!o.loaded && !campaignUiInstallationAllowed(o)) || !o.cursor) throw new Error('설치 전 실제 커서 요청'); return o.cursor; }
     // 커서 수명과 배치 명령이 함께 쓰는 현재 저장소다.
