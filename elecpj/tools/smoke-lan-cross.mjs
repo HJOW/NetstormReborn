@@ -425,6 +425,28 @@ async function carrierCross(host,dn,owner,dnActor,dnServer=false){ // dnServer�
  await drop('second-drop');const final=await same('second-drop',c=>c.content===0&&c.crystals.length>picked.crystals.length);assert.equal(final.sp,loaded.sp,'두 번째 Drop의 SP 보존');
  await dnSnap(dn,'carrier-'+tag+'-after');await host.page.screenshot({path:path.join(host.directory,'carrier-'+tag+'-after.png')});assert.equal(dn.exitCode,null,'벌프 검사 뒤 DN 생존');
 }
+// R6-02(2026-12-24 DN 2.430): elecpj 서버가 시험 준비로 사제에 치유 주문(TYPE 116, 플래그 1)을 붙이고, 소유자 창의 실제 우클릭 메뉴 Cast 행(0x0300011a)으로 시전해 서버의 주문 객체 생성·SP 차감·내용물 반납을 본다. 먼저 elecpj 자기 사제로 Cast 행 번호를 재고, DN 사제는 그 번호를 DN 자동 입력 "#row:N"으로 누른다.
+async function spellCross(host,dn,state){
+ const dnOwner=state.owner===1?2:1,stages=[];report.spell={stages};
+ const look=owner=>host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),sid=s.findPriestParticipation(owner),first=s.core().pool.layout.serverFirst;return{sid,content:s.priests().carrier.findContained(sid,1,116,0),sp:s.sp(owner),spells:s.world().objects().filter(o=>o.sid>=first&&o.object.type===116).map(o=>o.sid)};},owner);
+ const give=owner=>host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),sid=s.findPriestParticipation(owner);return{content:s.createContained(sid,116,0,1,0,0),cost:s.hitPoints().typeCostUnits(116)};},owner);
+ // 1) elecpj 자기 사제: Cast 행 번호를 재고 실제로 시전한다.
+ await viewRemotePriest(host,state.owner);let me=await look(state.owner);const mine=await give(state.owner);await until(async()=>(await look(state.owner)).content>0,10000,200);
+ const point=await hitPoint(host,me.sid);assert.ok(point,'elecpj 사제 화면 적중');const rows=(await measureMenu(host,me.sid,point,[0]))[0].rows,castRow=rows.findIndex(r=>r.command===0x0300011a);assert.ok(castRow>=0,'사제 메뉴 Cast 행: '+JSON.stringify(rows.map(r=>r.command)));
+ const before=await look(state.owner);await measureMenu(host,me.sid,point,[castRow],{click:true});
+ const hostSeen=new Set();await until(async()=>{const now=await look(state.owner);now.spells.forEach(v=>hostSeen.add(v));return now.sp===before.sp-mine.cost&&hostSeen.size>before.spells.length;},15000,200).catch(async error=>{stages.push({name:'host-cast-failure',castRow,cost:mine.cost,before,now:await look(state.owner),seen:[...hostSeen]});await host.page.screenshot({path:path.join(host.directory,'spell-host-failure.png')});throw error;});stages.push({name:'host-cast',castRow,cost:mine.cost,before,after:await look(state.owner),seen:[...hostSeen]}); // 시전 중에는 내용물이 남을 수 있어 SP 차감과 서버 주문 객체 출현으로 본다(E2930 castPreparedSpell과 같은 판정).
+ // 2) DN 사제: 같은 준비 뒤 DN 실제 우클릭 → "#row:castRow".
+ await viewRemotePriest(host,dnOwner);const dnBefore0=await look(dnOwner);const theirs=await give(dnOwner);await until(async()=>(await look(dnOwner)).content>0,10000,200);const dnBefore=await look(dnOwner);
+ for(let attempt=0;attempt<4;attempt+=1){ // 우클릭이 사제를 벗어나면 행이 없어 건너뛰므로 다시 시도한다.
+  const o=await hitOffset(host,dnBefore.sid);assert.ok(o,'호스트 화면의 DN 사제 적중');const at=await host.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{x:raw.getFloat32(14,true),y:raw.getFloat32(18,true)};},dnBefore.sid);
+  const camera=(await dnCarrier(dn,dnBefore.sid,dnOwner,1))?.camera;assert.ok(camera,'DN 카메라 원점');const p={x:Math.round(at.x*16-camera[0]+o.dx),y:Math.round(at.y*11-camera[1]+o.dy+[0,-6,6,-12][attempt])};
+  stages.push({name:'dn-right',attempt,...p});dnSend(dn,'5\tright\tscreen:'+p.x+','+p.y);await sleep(2500);await dnSnap(dn,'spell-menu-'+attempt);dnSend(dn,'2\tclick-if\t#row:'+castRow);await sleep(3000);
+  const now=await look(dnOwner);if(now.sp<dnBefore.sp)break;dnSend(dn,'2\tesc');await sleep(800);}
+ let dnAfter=null;const dnSeen=new Set();await until(async()=>{dnAfter=await look(dnOwner);dnAfter.spells.forEach(v=>dnSeen.add(v));return dnAfter.sp===dnBefore.sp-theirs.cost;},15000,200).catch(()=>{});
+ stages.push({name:'dn-cast',cost:theirs.cost,before0:dnBefore0,before:dnBefore,after:dnAfter,seen:[...dnSeen],dnSp:(await dnCarrier(dn,dnBefore.sid,dnOwner,1))?.sp});
+ assert.equal(dnAfter.sp,dnBefore.sp-theirs.cost,'DN 시전 SP 차감');assert.equal(dn.exitCode,null,'시전 뒤 DN 생존');
+ await dnSnap(dn,'spell-after');await host.page.screenshot({path:path.join(host.directory,'spell-after.png')});
+}
 // 두 BMP의 지정 영역에서 달라진 픽셀의 경계 상자를 돌려준다. 없으면 null이다. (2026-12-23 E2983)
 function bmpDiffBox(first,second,area){const read=file=>{const d=fs.readFileSync(file),off=d.readUInt32LE(10),w=d.readInt32LE(18),h=d.readInt32LE(22),bpp=d.readUInt16LE(28)/8,stride=Math.ceil(w*bpp/4)*4;return(x,y)=>{const row=h>0?h-1-y:y,i=off+row*stride+x*bpp;return d[i]|(d[i+1]<<8)|(d[i+2]<<16);};},a=read(first),b=read(second);let box=null;for(let y=area.top;y<area.bottom;y+=1)for(let x=area.left;x<area.right;x+=1)if(a(x,y)!==b(x,y)){box=box?{left:Math.min(box.left,x),top:Math.min(box.top,y),right:Math.max(box.right,x),bottom:Math.max(box.bottom,y)}:{left:x,top:y,right:x,bottom:y};}return box;}
 function bmpRed(file){const d=fs.readFileSync(file),off=d.readUInt32LE(10),w=d.readInt32LE(18),h=Math.abs(d.readInt32LE(22)),bpp=d.readUInt16LE(28)/8,stride=Math.ceil(w*bpp/4)*4;let n=0;for(let y=30;y<590;y+=2)for(let x=90;x<800;x+=2){const row=d.readInt32LE(22)>0?h-1-y:y,i=off+row*stride+x*bpp,b=d[i],g=d[i+1],r=d[i+2];if(r>200&&g<40&&b<40)n++;}return n;}
@@ -478,6 +500,7 @@ try{
    report.dnBuild={before,after,done,hostSpOfDn:await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner)};await dnSnap(dn,'dn-after-build');
   }
   if(process.env.CROSS_DN_BUILD==='1'&&process.env.CROSS_DN_WORKSHOP==='1')await dnWorkshopProduction(host,dn,state); // EL-9-87·DN-MP-02-03: elecpj 서버 아래 DN 참가자의 워크샾 건설·생산·배치.
+  if(process.env.CROSS_DN_SPELL==='1')await spellCross(host,dn,state); // R6-02(2.430): DN 사제 주문 Cast의 실제 창 확인.
   if(process.env.CROSS_DN_CARRIER==='1'){ // DN-CP1522-1-02(2026-12-24 DN 2.427): 호스트 소유(elecpj 입력·DN 관측)와 DN 소유(DN 입력·elecpj 서버 처리) 벌프의 Drop→Pickup→Drop.
    report.carrierDnOwner=state.owner===1?2:1;if(!report.dnPriestStart)report.dnPriestStart=await host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(s.findPriestParticipation(owner)),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{x:raw.getFloat32(14,true),y:raw.getFloat32(18,true)};},report.carrierDnOwner); // 아직 움직이지 않은 DN 사제의 시작 위치다.
    await carrierCross(host,dn,state.owner,false);await carrierCross(host,dn,report.carrierDnOwner,true);
