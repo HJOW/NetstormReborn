@@ -30,7 +30,7 @@ const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실�
 const testTyping=process.env.NETSTORM_LAN_TEST_TYPING==='1'; // NB12: 두 참가자가 글자를 입력하는 동안 Battlemaster가 시작돼도 게임에서 나가지 않는지 검사한다. (2026-12-22 EL-10-02)
 const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
 const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
-const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'||Boolean(process.env.NETSTORM_LAN_TEST_MOD); // 같은 저장 프로필의 시작 질문과 실제 원격 재입장을 관찰한다.
+const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'||['fault','removed'].includes(process.env.NETSTORM_LAN_TEST_MOD); // 같은 저장 프로필의 시작 질문과 실제 원격 재입장을 관찰한다.
 const testCarrier=process.env.NETSTORM_LAN_TEST_CARRIER==='1'; // EL-10-04·05: 시험용 벌프·결정을 준비한 뒤 실제 메뉴 Drop·클릭 줍기·다시 Drop의 양쪽 결과를 본다. (2026-12-22)
 const testAcid=process.env.NETSTORM_LAN_TEST_ACID==='1'; // EL-10-03: Rain 신전·워크샾에서 제네레이터·애시드 바리케이드를 실제 생산해 양쪽 회전 프레임을 센다. (2026-12-22)
 const learnedTechnology=testAcid?[145,76]:[]; // 애시드 검사에서만 전투 중 Host(서버)에 GetTechnology 지급 경로로 배우게 하는 기술 TYPE이다. (2026-12-22)
@@ -42,8 +42,8 @@ const koreanLabels={'Multiplayer':'멀티플레이어','Yes':'예','Start Battle
 const testPray=process.env.NETSTORM_LAN_TEST_PRAY==='1'; // EL-9-31: 신전 뒤 사제의 실제 Pray 메뉴로 주문을 자연 획득해 양쪽 보유를 본다. (2026-12-22)
 // EL-9-14·15: 두 앱에 공용 검사 MOD(lan.tcp-probe)를 설치·활성화하고, 호스트에서 'fault'(owner1 공개 tick 오류) 또는 'removed'(관리 비활성·삭제)를 만든 뒤 인수·재기동·복구 Yes에서
 // 최초 고정 구성·seed·전투 ID·오류 목록이 유지되고 다음 설치 상태를 덮어쓰지 않는지 본다(CPP tools/cpp_mod_frozen_recovery.py와 같은 판정, 2026-12-23 E2974). 인수·재접속 흐름을 함께 켠다.
-const testMod=process.env.NETSTORM_LAN_TEST_MOD??'';if(testMod&&!['fault','removed'].includes(testMod))throw new Error('NETSTORM_LAN_TEST_MOD는 fault 또는 removed');
-const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume||Boolean(testMod); // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
+const testMod=process.env.NETSTORM_LAN_TEST_MOD??'';if(testMod&&!['fault','removed','mismatch','recovery-mismatch'].includes(testMod))throw new Error('NETSTORM_LAN_TEST_MOD는 fault·removed·mismatch·recovery-mismatch'); // recovery-mismatch: A 전투 참가자의 복구 저장을 다른 구성의 B 전투에 붙여 게임 연결 거절을 본다(CPP cpp_mod_mismatch_recovery 대응). // mismatch: 호스트와 참가자가 서로 다른 MOD 구성으로 시작해 입장 거절과 오류 안내를 관측한다(CPP cpp_mod_mismatch_lobby 대응).
+const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume||['fault','removed'].includes(testMod); // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
 const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
 const testResolution=process.env.NETSTORM_LAN_TEST_RESOLUTION==='1'; // 실제 LAN 전투 중 메뉴 해상도 변경과 연결 유지를 관찰한다.
 const testPlayers=process.env.NETSTORM_LAN_TEST_PLAYERS==='1'; // 실제 전투의 메뉴막대와 F9 참가자 목록을 관찰한다.
@@ -474,9 +474,19 @@ try{
     if(process.env.NETSTORM_LAN_TEST_PEER_PORT_TOOL==='1'){execFileSync(process.execPath,[path.join(root,'tools/set-lan-game-port.mjs'),path.join(output,'Peer','사용자 자료'),'6798'],{stdio:'inherit'});} // 확인 절차의 포트 변경 도구가 실제로 동작하는지 본다. (2026-12-22)
     const host=await launch('Host',port),peer=await launch('Peer',port);
     if(process.env.NETSTORM_LAN_TEST_DEFAULT_PORTS!=='1')for(const [app,gamePort] of [[host,hostGamePort],[peer,peerGamePort]])await app.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();if(current._clientGameplay.gameServerPort().value!==value)throw new Error('실제 설정 해석의 LAN 게임 포트 불일치');},gamePort); // 사용자 설정을 같은 정식 옵션 해석으로 반영하며 전역에 포트를 직접 쓰지 않는다.
-    if(testMod){const text=modPackageText(testMod);for(const app of [host,peer])await app.page.evaluate(async(value)=>{const store=window.netstorm._mods.store;await store.install(value);await store.setEnabled('lan.tcp-probe',true);},text);report.modInstalled=await Promise.all([host,peer].map(app=>modState(app.page)));} // 두 앱의 실제 관리 저장소에 같은 원문을 설치·활성화한다.
+    if(testMod){for(const app of [host,peer]){const text=modPackageText(testMod==='mismatch'?(app===peer?'fault':'removed'):testMod==='recovery-mismatch'?'removed':testMod);await app.page.evaluate(async(value)=>{const store=window.netstorm._mods.store;await store.install(value);await store.setEnabled('lan.tcp-probe',true);},text);}report.modInstalled=await Promise.all([host,peer].map(app=>modState(app.page)));} // 두 앱의 실제 관리 저장소에 원문을 설치·활성화한다(mismatch는 참가자만 다른 원문).
     await connect(host);await click(host.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(host.page)).participants.length));await observe(host,'host-lobby');
-    await connect(peer);await click(peer.page,'Join Local Battle');await until(async()=>(await lobbyState(host.page)).participants.length===2&&(await lobbyState(peer.page)).participants.length===2);await observe(host,'two-player-host');await observe(peer,'two-player-peer');
+    await connect(peer);await click(peer.page,'Join Local Battle');
+    if(testMod==='mismatch'){
+        // 서로 다른 구성의 대기실 입장: 60초 동안 두 앱의 State·World·대화상자·입장 장부 거절을 기록하고 끝낸다(판정은 결과 기록으로 한다).
+        const rows=[];const started=Date.now();
+        while(Date.now()-started<60000){const row=await Promise.all([host,peer].map(app=>app.page.evaluate(()=>{const game=window.netstorm,state=game._clientLocal.state(),net=game.platform.extensions.invoke('network.client',()=>null,game),ledger=net?.client?.()?.connectionGlobals?.()?.executionLedger?.()?.read?.(),dialog=game._mainMenu.dialog;return{phase:state.phase[0],next:state.next[0],world:Boolean(game._campaignWorld),connecting:Boolean(game._campaignWorld?.connecting),dialog:dialog?{buttons:(dialog.buttons??[]).map(button=>button.label)}:null,rejected:(ledger?.nodes??[]).filter(node=>node.rejected).map(node=>({code:node.rejectionCode,closed:node.closed}))};})));const key=JSON.stringify(row);if(rows.at(-1)?.key!==key)rows.push({key,at:Date.now()-started,row});await new Promise(resolve=>setTimeout(resolve,500));}
+        report.mismatch=rows.map(({at,row})=>({at,row}));report.modMismatch=await Promise.all([host,peer].map(app=>modState(app.page)));
+        for(const app of [host,peer])await app.page.screenshot({path:path.join(app.directory,'mismatch.png')});
+        await quit(peer);await quit(host);report.mismatchOnly=true;
+        fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({output,mismatch:report.mismatch.slice(-3)}));process.exit(0);
+    }
+    await until(async()=>(await lobbyState(host.page)).participants.length===2&&(await lobbyState(peer.page)).participants.length===2);await observe(host,'two-player-host');await observe(peer,'two-player-peer');
     await click(host.page,'Start Battle');
     const typing=testTyping?Promise.all([host,peer].map(async(app)=>{for(let round=0;round<12;round++)await app.page.keyboard.type('abcdefghijklmnopqrstuvwxyz',{delay:12});})):null; // 시작 순간 두 창이 계속 글자를 입력한다(채팅 입력줄은 시작 전 없으므로 시작 구간의 키 입력으로 재현).
     const deadline=performance.now()+90000;let states=[]; // 실제 제품 프레임/소켓이 진행하는 동안 양쪽 현재 상태를 읽는다.
@@ -510,6 +520,29 @@ try{
     if(testConstruction||testProduction){await buildAltar(host,peer,states[0].owner);if(traceProduction)await observeProductionRefresh(host,states[0].owner,'temple');if(constructionChoice==='both')await buildAltar(peer,host,states[1].owner);} // 실제 사제 메뉴·배치 입력만 사용한다.
     if(testProduction){const workshop=await buildAltar(host,peer,states[0].owner,'workshop');if(traceProduction)await observeProductionRefresh(host,states[0].owner,'workshop');const type=await produceFromWorkshop(host,workshop,states[0].owner);if(traceProduction)await observeProductionRefresh(host,states[0].owner,'produced');if(testProductionPlacement)await placeProduction(host,peer,states[0].owner,type);}
     if(testProductionPeer){if(constructionChoice!=='both')await buildAltar(peer,host,states[1].owner);const workshop=await buildAltar(peer,host,states[1].owner,'workshop'),type=await produceFromWorkshop(peer,workshop,states[1].owner);await placeProduction(peer,host,states[1].owner,type);}
+    if(testMod==='recovery-mismatch')report.modInitialA=await Promise.all([modState(host.page),modState(peer.page)]);
+    if(testMod==='recovery-mismatch'){
+        // A: 참가자를 강제 종료해 복구 저장을 남기고 호스트는 정상 종료한다. 참가자 폴더를 Foreign으로 복사해 둔다.
+        const file=path.join(peer.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976&&fs.existsSync(file+'.lan'),60000,100);await new Promise(resolve=>setTimeout(resolve,10000)); // 정기 복구 저장이 한 번 더 지나도록 기다린다.
+        assert.equal(peer.child.kill(),true);await peer.exit;await quit(host);
+        fs.cpSync(path.join(output,'Peer'),path.join(output,'Foreign'),{recursive:true,filter:source=>!/ChromiumProfile/u.test(source)});
+        // B: 같은 대기실·게임 포트에서 다른 구성(fault 사본)으로 새 두 앱의 전투를 연다.
+        const hostB=await launch('HostB',port),peerB=await launch('PeerB',port);
+        for(const [app,gamePort] of [[hostB,hostGamePort],[peerB,peerGamePort]])await app.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();},gamePort);
+        const textB=modPackageText('fault');for(const app of [hostB,peerB])await app.page.evaluate(async(value)=>{const store=window.netstorm._mods.store;await store.install(value);await store.setEnabled('lan.tcp-probe',true);},textB);
+        await connect(hostB);await click(hostB.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(hostB.page)).participants.length));
+        await connect(peerB);await click(peerB.page,'Join Local Battle');await until(async()=>(await lobbyState(hostB.page)).participants.length===2);await click(hostB.page,'Start Battle');
+        await until(async()=>{const rows=await Promise.all([battleState(hostB.page),battleState(peerB.page)]);return rows.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting);},90000,100);
+        report.modB=await Promise.all([modState(hostB.page),modState(peerB.page)]);report.modA=report.modInitialA;
+        // Foreign: A 참가자의 복구 저장으로 시작해 Yes를 누르고 60초 동안 두 쪽 상태·안내·입장 장부를 기록한다.
+        const foreign=await launch('Foreign',port,true);await click(foreign.page,'Yes');
+        const read=page=>page.evaluate(()=>{const game=window.netstorm,state=game._clientLocal.state(),net=game.platform.extensions.invoke('network.client',()=>null,game),ledger=net?.client?.()?.connectionGlobals?.()?.executionLedger?.()?.read?.(),dialog=game._mainMenu.dialog,tell=game._clientGump?.lifetimeState?.()?.currentDialog?game._clientGump.collection?.()?.text?.(game._clientGump.lifetimeState().currentDialog)??null:null;return{phase:state.phase[0],next:state.next[0],world:Boolean(game._campaignWorld),connecting:Boolean(game._campaignWorld?.connecting),dialog:dialog?{buttons:(dialog.buttons??[]).map(button=>button.label),text:String(dialog.content?.styleText??'').slice(0,300)}:null,tell,rejected:(ledger?.nodes??[]).filter(node=>node.rejected).map(node=>({code:node.rejectionCode,channel:node.channel,closed:node.closed}))};});
+        const rows=[],started=Date.now();while(Date.now()-started<60000){const row={foreign:await read(foreign.page),hostB:await read(hostB.page)},key=JSON.stringify(row);if(rows.at(-1)?.key!==key)rows.push({key,at:Date.now()-started,row});await new Promise(resolve=>setTimeout(resolve,500));}
+        report.recoveryMismatch=rows.map(({at,row})=>({at,row}));for(const app of [foreign,hostB])await app.page.screenshot({path:path.join(app.directory,'recovery-mismatch.png')});
+        const hostBAfter=await battleState(hostB.page);report.hostBAfter={phase:hostBAfter.phase,ready:hostBAfter.ready,loaded:hostBAfter.loaded};
+        await quit(foreign);await quit(peerB);await quit(hostB);
+        fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({output,last:report.recoveryMismatch.slice(-2),hostBAfter:report.hostBAfter}));process.exit(0);
+    }
     for(const app of [host,peer]){const file=path.join(app.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976);app.savedBytes=fs.statSync(file).size;} // 각 사용자 저장 파일의 실제 크기를 확인한다.
     if(testMod){
         // 두 앱이 같은 고정 구성·seed·전투 ID로 MOD를 실행하는지 먼저 본다.

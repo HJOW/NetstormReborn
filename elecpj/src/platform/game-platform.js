@@ -107,9 +107,9 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
     const poll=app=>network['battle.pollReconnectRequest']?network['battle.pollReconnectRequest'](app,()=>pollNative(app),request=>{
         if(typeof editor['battle.startLan']!=='function')throw new Error('LAN 복구의 실제 State7 설치 부모 미연결');
         return editor['battle.startLan'](app,request);
-    },()=>{
+    },(reason)=>{
         if(typeof editor['battle.showRecoveryFailure']!=='function')throw new Error('복구 거절의 실제 메뉴/Tell 부모 미연결');
-        return editor['battle.showRecoveryFailure'](app);
+        return editor['battle.showRecoveryFailure'](app,reason); // reason은 MOD 입장 거절 원인이며 복구 읽기 실패는 없음(undefined)이다. (2026-12-23 E2976)
     }):pollNative(app);
     // 일반 LAN World의 OS 연결 상태만 비동기로 처리한다. 내부 미션과 편집 상태는 기존 동기 경로를 유지한다.
     const pollLocalConnection=(app,world)=>{

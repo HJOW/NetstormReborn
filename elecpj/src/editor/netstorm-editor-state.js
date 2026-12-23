@@ -49,6 +49,8 @@ import { dispatchBattleReconnectInput, STATE_RECONNECT, FORCE_SERVER_DEATH } fro
 import { requestLanBattleReconnect, pollLanBattleReconnect } from '../network/netstorm-lan-reconnect.js';
 import { makeNetstormReconnectDevices } from '../network/netstorm-reconnect-devices.js';
 import { lanRecoveryFailureBody } from '../network/lan-recovery-text.js'; // 기술 원인을 노출하지 않는 원문 여섯 언어 안내다.
+import { lanHtmlText } from './netstorm-lan-choice.js'; // MOD 입장 거절 원인을 HTML 본문에 안전하게 넣는다. (2026-12-23 E2976)
+import { lanErrorText } from '../network/netstorm-lan-lobby-ui.js'; // 대기실과 같은 원인 코드→현재 언어 문장 변환이다. (2026-12-23 E2976)
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -160,7 +162,8 @@ export class NetstormEditorState {
     }
 
     // CPP Execute(ModRecoveryFailed)의 MainMenu→Html 안내를 실제 정리와 같은 메뉴에 연결한다. Native 상태를 State3으로 합성하지 않는다.
-    showRecoveryFailure(){
+    // reason이 있으면 CPP Execute(ModLanAdmissionFailed)처럼 같은 MOD LAN 창에 입장 거절 원인을 보인다. 원인 코드는 대기실과 같은 현재 언어 문장(lanErrorText)으로 바꾼다. (2026-12-23 E2976 EL-9-14)
+    showRecoveryFailure(reason){
         this.assertCanDispose();
         const app=this.#live(),active=this.#active; // 같은 제품 owner의 UI/World만 먼저 반납한다.
         this.#multiplayer.close();active?.islandUi?.close();active?.scenarioUi?.dispose();active?.install.dispose();
@@ -170,7 +173,8 @@ export class NetstormEditorState {
         this.#context.storage.ownerMode.fort=true;this.#context.gameplay.player.fortMode=true;
         app._mainMenu.setDialog(null);app._mainMenu.closePopup();app._setState('mainMenu');app._ensureSurface();app._refreshFortWindowTitle();
         // 원문 고정 제목/본문/Back 단추이며 세부 실패는 기존 진단에 남긴다.
-        const body='<h2>MOD LAN</h2><p>'+lanRecoveryFailureBody(originalLanguageNumber(app._gameData.language??app.options.language))+'\n$Button='+app._resources.translate('Back')+',Tell,Blank\n';
+        const text=reason===undefined?lanRecoveryFailureBody(originalLanguageNumber(app._gameData.language??app.options.language)):lanHtmlText(lanErrorText(reason,(value)=>app._resources.translate(value)));
+        const body='<h2>MOD LAN</h2><p>'+text+'\n$Button='+app._resources.translate('Back')+',Tell,Blank\n';
         this.#controls.startup.tell(body,440,0);app._clientGuide.pending().phase=ClientPhase.Dialog;app._displayDirty=true;return true;
     }
 

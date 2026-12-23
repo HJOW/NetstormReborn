@@ -325,13 +325,16 @@ export class NetstormNetworkClient {
         const queue=this.#app._clientGuide.pending(),command=queue.pendingCommand();
         if(this.#app._campaignWorld?.session().connectionCallbackActive())return true;
         // 부팅/설치에서 거절한 실제 실패도 Native Poll 뒤 빈 큐일 때만 게시한다. 이번 Tick에는 실행하지 않는다.
+        // 복구 읽기 실패가 없으면 현재 LAN World의 MOD 입장 거절(송신 쪽)도 한 번 꺼내 cpppj UberGump처럼 ModLanAdmissionFailed로 게시한다. (2026-12-23 E2976 EL-9-14: 거절 이유 없이 재접속 질문으로 되돌아가던 차이 수정)
         const postFailure=()=>{
             this.#live();if(queue.pending())return false;
             const failure=this.existingLanRecovery()?.takeFailure();
-            if(failure===undefined)return false;
-            queue.post({command:'ModRecoveryFailed',argument:failure});return true;
+            if(failure!==undefined){queue.post({command:'ModRecoveryFailed',argument:failure});return true;}
+            const admission=generalBattleRecoveryContext(this.#app._campaignWorld)?.modBattle?.takeFailure()??null;
+            if(admission===null)return false;
+            queue.post({command:'ModLanAdmissionFailed',argument:admission});return true;
         };
-        if(command!=='ModRecoveryFailed'&&(queue!==this.#reconnectState||command!=='LoadLanBattleWorld')){
+        if(command!=='ModRecoveryFailed'&&command!=='ModLanAdmissionFailed'&&(queue!==this.#reconnectState||command!=='LoadLanBattleWorld')){
             // 다른 소비자의 이미 선택된 명령이 있으면 실패를 먼저 소비하지 않는다.
             const finish=handled=>(command===null&&postFailure())||handled||queue.pendingCommand()==='ModRecoveryFailed';
             const pending=poll();return pending?.then?pending.then(finish):finish(pending);
@@ -348,9 +351,9 @@ export class NetstormNetworkClient {
         // 실제 설치의 Promise는 앱 프레임이 끝까지 기다리며 같은 명령을 두 번 실행하지 않는다.
         const execute=value=>{
             if(!value){postFailure();return true;}
-            if(value.command==='ModRecoveryFailed'){
+            if(value.command==='ModRecoveryFailed'||value.command==='ModLanAdmissionFailed'){
                 if(typeof reject!=='function')throw new Error('복구 거절의 실제 메뉴/Tell 부모 미연결');
-                return reject()??true;
+                return reject(value.command==='ModLanAdmissionFailed'?String(value.argument):undefined)??true; // MOD 입장 거절은 원인 문장을 같은 MOD LAN 창에 넘긴다.
             }
             if(value.command!=='LoadLanBattleWorld'||!request||request.consumed)throw new Error('LAN 복구의 실제 미소비 게시 요청 누락');
             if(typeof load!=='function')throw new Error('LAN 복구의 실제 State7 설치 부모 미연결');
