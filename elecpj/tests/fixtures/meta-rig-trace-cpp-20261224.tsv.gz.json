@@ -1,11 +1,13 @@
 {
-  "kind": "CPP actual meta CameraRig/IslandRig field trace (test-meta-rig-trace), fixed 25ms, self entry against elecpj embedded server",
+  "kind": "CPP actual meta CameraRig/IslandRig field trace and meta 26h/projection globals (test-meta-rig-trace), fixed 25ms, against elecpj embedded server with a dotnetpj third participant",
   "host": "HJOW-ATHLON",
-  "unit": "E3003 (EL-9-19)",
-  "rawSha256": "2cf3d130a2c87a95b556206ac4413fcff39dd3bc3ecc85aa12743d85e5225be0",
-  "rawBytes": 195766,
-  "sha256": "3164dd974ffa7e1f1aeef4f8b6213346f18b36db6de0601013031408f2b6c4b6",
-  "executableSha256": "8c2886c70f92dc19c6161cb0bff134b12701f22fde2eed8666554bacfc087380",
-  "columns": "rig frame gameTimeBitsHex pid kind form parent fieldsHex parentObject50Hex",
+  "unit": "E3003/E3006 (EL-9-19)",
+  "rawSha256": "406823c97ac0b0ce6b825ea83e69fe47b56c48e5a39bb51c9a2372509f9b7ed2",
+  "rawBytes": 650190,
+  "sha256": "a4e3c02ced936f6fdbafb914724a963a30c7bacdf6a6f643460148ba0be8fc90",
+  "executableSha256": "4e0060a9514cc283783ffb70ffb89f67105c59d6945af043992266582e00f43e",
+  "elecMetaBodiesSha256": "24801fb78ab2cdd232662e16297308fa02889b809f0e391691ec19290026c01a",
+  "elecMetaRows": 213,
+  "columns": "rig frame gameTimeBitsHex pid kind form parent fieldsHex parentObject50Hex | meta frame gameTimeBitsHex mode initialized firstRadius secondRadius width height originX originY ring9 grid40 sine cosine height animating calibrated referenceHeight referenceScale",
   "tool": "elecpj/tools/smoke-meta-rig-trace.mjs"
 }

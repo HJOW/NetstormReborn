@@ -4,6 +4,7 @@
 //   마지막으로 dotnetpj Release(실제 시계, 2.412 시험 입력)가 제3 참가자로 들어와 두 추적 대상 모두에 "다른 참가자" 섬 Rig를 만든다.
 //   cpppj는 시험 전용 `test-meta-rig-trace` 단계(cpppj/src/app/main.cpp)로, elecpj는 페이지 안 프레임 펌프가 같은 행 형식으로 기록한다:
 //   rig 프레임 게임시각비트(16진) pid 종류(camera|island) form parent 필드hex 부모객체50BYTEhex
+//   meta 프레임 게임시각비트 26h배치·투영 전역(값이 바뀐 프레임만, 2026-12-24 E3006 추가)
 // 환경 변수: TRACE_FIXED_MS(기본 25), TRACE_BASE_PORT(기본 18860, 검색 UDP는 +1), TRACE_NO_DN=1(제3 참가자 생략).
 // 실제 창 세 개를 띄우는 검사다(AGENTS 실행 확인 규칙: 예외 호스트에서만 자율 실행). 비교는 tools의 compare-meta-rig-trace.mjs가 한다.
 /* global window */
@@ -19,6 +20,8 @@ import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), project = path.resolve(root, '..'), require = createRequire(path.join(root, 'package.json'));
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-rig-trace-' + Date.now()));
+// cpp 고정 시각은 화면 표시에 묶이지 않아 매우 빨리 돌므로 DN 합류까지 살아 있게 프레임을 넉넉히 둔다(TRACE_CPP_FRAMES, 끝에 이 도구가 정리한다).
+const cppFrames = Number(process.env.TRACE_CPP_FRAMES || 200000);
 const fixedMs = Number(process.env.TRACE_FIXED_MS || 25), basePort = Number(process.env.TRACE_BASE_PORT || 18860), broadcastPort = basePort + 1, withDn = process.env.TRACE_NO_DN !== '1';
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
 const cppExe = path.join(project, 'cpppj/build/bin/Release/Netstorm.exe'), cppRoot = path.join(project, 'cpppj/build/bin/Release/R.exe');
@@ -84,6 +87,13 @@ try {
                 const parent = process.parent >>> 0, raw = kind === 'island' && storage && parent < storage.pool.capacity ? hex(storage.pool.slot(parent)) : '';
                 rows.push(['rig', time.number ?? game._fixedFrameCount, timeHex, pid, kind, process.form >>> 0, parent, hex(fields), raw].join('\t'));
             }
+            // 메타 26h 배치 전역과 투영 전역은 값이 바뀐 프레임에만 cpppj와 같은 meta 행으로 덧붙인다(float은 비트 16진). CS가 현재가 아니면 건너뛴다.
+            const challenge = game._clientChallenge; let geometry, projection, mode;
+            try { geometry = challenge.geometry(); projection = challenge.projection(); mode = challenge.geometryMode; } catch { return; }
+            const word = new DataView(new ArrayBuffer(4)), f = value => { word.setFloat32(0, value, true); return word.getUint32(0, true).toString(16); }, points = list => list.map(point => f(point[0]) + ',' + f(point[1]) + ';').join('');
+            const body = [mode >>> 0, geometry.initialized >>> 0, f(geometry.radii[0]), f(geometry.radii[1]), geometry.width | 0, geometry.height | 0, f(geometry.origin[0]), f(geometry.origin[1]), points(geometry.ring), points(geometry.grid),
+                f(projection.camera.sine), f(projection.camera.cosine), f(projection.camera.height), projection.camera.animating >>> 0, projection.calibrated >>> 0, f(projection.referenceHeight), f(projection.referenceScale)].join('\t');
+            if (body !== window.__metaLast) { window.__metaLast = body; rows.push(['meta', time.number ?? game._fixedFrameCount, timeHex, body].join('\t')); }
         };
         window.__rigPump = true;
         (async () => { // 앱이 준비되면 펌프를 멈출 때까지 한 프레임씩 진행한다.
@@ -105,7 +115,7 @@ try {
     const steps = ['20\tclick\tMultiplayer', '40\ttext\tCppRig', '55\tclick\tscreen:480,420', `90\ttest-meta-rig-trace\t${path.join(output, 'cpp-rig.tsv')}`, '100\ttest-local-server-search\tlocal', '650\tclick-if\tOK'];
     fs.writeFileSync(path.join(output, 'cpp-steps.tsv'), steps.join('\n') + '\n', 'utf8');
     const settings = `welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;edgeScroll=0;SCREENW=1024;SCREENH=768;currentLanguage=english;registeredSubId=6357011;gameServerPort=6999;rootServerBasePort=${basePort};rootServerBroadcastPort=${broadcastPort};rootServerExe=R.exe;lastMultiplayerFort=CppRig;passedDiags=1`;
-    cpp = launch('cpp', cppExe, ['--run', game, '--window', '--no-audio', '--set', settings, '--fixed-frame-ms', String(fixedMs), '--frames', '20000', '--ui-script', path.join(output, 'cpp-steps.tsv')], game, { NETSTORM_USER_DATA: path.join(output, 'cpp-user') });
+    cpp = launch('cpp', cppExe, ['--run', game, '--window', '--no-audio', '--set', settings, '--fixed-frame-ms', String(fixedMs), '--frames', String(cppFrames), '--ui-script', path.join(output, 'cpp-steps.tsv')], game, { NETSTORM_USER_DATA: path.join(output, 'cpp-user') });
     await until(() => { if (cpp.entry.exit !== null) throw new Error('CPP 조기 종료: ' + cpp.entry.exit); return cppStates().includes(33); }, 180000, 300, 'CPP 메타 진입');
     report.stages.push({ name: 'cpp-meta', time: Date.now() });
     await sleep(15000); // 두 쪽의 자기 진입 카메라·섬 하강이 끝날 때까지 기다린다.
