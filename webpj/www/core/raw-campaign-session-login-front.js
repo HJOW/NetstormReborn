@@ -423,6 +423,22 @@ export class RawCampaignSessionLoginFront {
                     throw new RangeError('Chat 중계의 실제 Session 전역 없음');
                 },
                 receive: (packet) => { this.#live(); if (typeof o.services.chatReceive !== 'function') throw new Error('Chat 중계의 실제 UI 수신 미연결'); o.services.chatReceive(packet); },
+                // 서버가 다른 참가자 몫의 채팅을 중계하는 장치다. cpppj RawCampaignSession::Impl::ChatDevices의 player/channel/connected/send와 같다.
+                // 2026-12-23 E2955에서 추가: 전에는 없어서 서버가 수신자 목록에 다른 참가자가 든 채팅(DN 참가자의 전체 채팅 등)을 받으면 '웹 제외'로 종료했다.
+                player: (subscriber) => {
+                    this.#live(); if (!subscriber) console.error('Chat 중계 Player 원본 진단: subId != INVALID_SUBSCRIBER_ID');
+                    const view = new DataView(o.players.buffer, o.players.byteOffset, o.players.byteLength);
+                    // 원문0048f430처럼 Player1..8의 같은 subscriber만 찾는다.
+                    for (let owner = 1; owner < 9; owner += 1) if (view.getUint32(owner * 180 + 44, true) === (subscriber >>> 0)) return owner;
+                    return 0;
+                },
+                channel: (player) => { this.#live(); if (o.core.ownerMode.challenge) console.error('Chat 중계 Player 원본 진단: !inMetamapMode'); if (player < 1 || player >= 9) throw new RangeError('Chat 중계 Player 토큰의 실제 물리 범위'); return player | 0; },
+                connected: (channel) => {
+                    this.#live(); const registry = this.transport.registry, transceivers = registry.cleanup().transceivers;
+                    if (channel < 0 || channel >= transceivers.length) throw new RangeError('Chat 중계의 현재 원격 번호 범위');
+                    const token = transceivers[channel]; return Boolean(token) && !(registry.node(token).flags & 0x40);
+                },
+                send: (target, packet) => { this.#live(); this.sendMutable(target, packet); },
                 assertion: (line) => console.error(`Chat 패킷 원본 진단: ${line}`),
             });
             registerBattleLeavePacket(dispatch, o.players);

@@ -1,6 +1,6 @@
 // 0042dc90 채팅 중계와 41h 등록을 기준선 1f00a25a의 RawChatRelay.cpp/.h에서 옮긴다.
 // 사용: relayChatPacket(sender, mutablePacket, { value: mask }, hooks). 주소→현재 전투 접두→서버 자기 수신자→로컬 수신 순서다.
-// mask는 ClientChatWindowGlobals.receivedMask를 접근자로 빌려야 한다. 다른 subscriber로의 LAN 중계는 웹 제외 오류다.
+// mask는 ClientChatWindowGlobals.receivedMask를 접근자로 빌려야 한다. 다른 subscriber로의 LAN 중계는 hooks.player·channel·connected·send를 준 호출자(LAN 전투)만 하며, 주지 않으면 웹 제외 오류다(2026-12-23 E2955).
 // 기준선 뒤 canonical 장기 수신기 재등록은 분배표 소유자와 함께 4-D에서 연결한다. (2026-11-14 WB04-E449)
 import { observeChatPacket } from './raw-chat-packet.js';
 
@@ -60,6 +60,9 @@ export function relayChatPacket(sender, packet, mask, hooks) {
             const start = body(packet) + read(packet, 12, 2); const subscriber = read(packet, start + index * 4);
             put(packet, start, subscriber);
             if (subscriber === global(0x540c74)) local = true;
+            // 다른 수신자는 cpppj RawChatRelay.cpp처럼 현재 Player→연결 번호→열림 확인 뒤 같은 mutable 패킷을 보낸다.
+            // 중계 장치(player)를 주지 않은 호출자(webpj 단일 미션)는 원래대로 거부한다. (2026-12-23 E2955: elecpj 서버가 DN 참가자의 채팅을 받다 종료하던 결함)
+            else if (typeof hooks.player === 'function') { const player = need(hooks.player)(subscriber); if (player && need(hooks.connected)(need(hooks.channel)(player))) need(hooks.send)(need(hooks.channel)(player), packet); }
             else throw new Error('웹 제외: 다른 subscriber로의 LAN 채팅 중계');
         }
         if (!local) return;
@@ -69,6 +72,13 @@ export function relayChatPacket(sender, packet, mask, hooks) {
 
 // 같은 분배표에 원문 버전/관찰기/중계 수신기를 등록한다. 송신 관찰기가 mutable 패킷의 길이를 확정한다.
 export function registerChatPacket(dispatch, mask, hooks) {
+    // Client가 장기 고정본문(42dc90)을 설치했으면 metadata를 검증해 그 F를 다시 붙이고 Session 수신기로 덮지 않는다(cpppj RegisterChatPacket의 baseline 분기).
+    // 2026-12-23 E2955에서 추가: 전에는 Session 수신기로 덮어 지연 분배(snapshotReceiver)가 고정본문 없음으로 종료했다.
+    const baseline = typeof dispatch.registration === 'function' ? dispatch.registration(0x41) : null;
+    if (baseline?.canonicalReceive && baseline.canonicalReceive.nativeEntry === 0x0042dc90) {
+        if (baseline.version !== 1 || baseline.mismatch !== 0 || baseline.length !== 0xffff || !baseline.packetObserver || baseline.observer) throw new Error('Native Chat의 같은 metadata 불일치');
+        dispatch.registerCanonical(0x41, baseline.canonicalReceive); return;
+    }
     const current = { ...hooks }; const assertion = current.assertion; // C++ 값 캡처처럼 함수 목록을 고정하고 각 함수가 읽는 실제 전역만 현재값으로 빌린다.
     dispatch.version(0x41, 1, 0);
     dispatch.observePacket(0x41, (packet, sending) => observeChatPacket(packet, sending, assertion));

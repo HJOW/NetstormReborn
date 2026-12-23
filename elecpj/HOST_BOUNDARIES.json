@@ -84,7 +84,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "sha256": "a897c006a8479bee38752153c106c158648a6a026cfd1aa68f4135749a2f8ce1"
+      "sha256": "10767a8648affa264d00ae745e7cd2833c450f513fec22e196c7a60d23e4ff55"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-state.js",
@@ -204,7 +204,7 @@
     },
     {
       "module": "webpj/www/ui/raw-chat-relay.js",
-      "sha256": "decd079e2f2c13c1c91380b09a26b6f0ce0512f89045b03fdc4536522d501373"
+      "sha256": "3b169c8b51b301384933285f1a08b74ca121949de41eef63a767a15ed8aabc54"
     },
     {
       "module": "webpj/www/ui/raw-game-menus.js",
@@ -360,7 +360,7 @@
     },
     {
       "module": "webpj/www/ui/raw-chat-relay.js",
-      "line": 63,
+      "line": 66,
       "expression": "new Error('웹 제외: 다른 subscriber로의 LAN 채팅 중계')"
     },
     {

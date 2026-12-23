@@ -18,6 +18,17 @@ export function installClientChatPacketReceiver(client, dispatch) {
             if (address === 0x540c74) return client.currentSubscriber();
             throw new RangeError('Client41h의 현재 전역 주소 범위');
         },
+        // 서버가 다른 참가자 몫을 중계하는 장치다(cpppj ClientChatPacketReceiver.cpp의 player/channel/connected/send). (2026-12-23 E2955)
+        player: (subscriber) => {
+            if (!subscriber) storage.assertDisplay('subId != INVALID_SUBSCRIBER_ID', '\\Ns\\O\\Player.cpp', 0xa5);
+            const players = client.playerRecords().records(), view = new DataView(players.buffer, players.byteOffset, players.byteLength);
+            // 같은 첫 subscriber 일치만 찾는다.
+            for (let owner = 1; owner < 9; owner += 1) if (view.getUint32(owner * 180 + 44, true) === (subscriber >>> 0)) return owner;
+            return 0;
+        },
+        channel: (owner) => { if (storage.ownerMode.challenge) storage.assertDisplay('!inMetamapMode', '\\Ns\\O\\Player.cpp', 0x134); if (owner >= 9) throw new RangeError('Client41h의 현재 Player 번호 물리 범위'); return owner & 255; },
+        connected: (id) => { const transceivers = registry.cleanup().transceivers; if (id < 0 || id >= transceivers.length) throw new RangeError('Client41h의 현재 연결 번호 범위'); const token = transceivers[id]; return Boolean(token) && !(registry.node(token).flags & 0x40); },
+        send: (id, packet) => { registry.sendMutable(id | 0, packet, client.playerRecords().records()); },
         receive: (packet) => {
             if (!chat.window.current) return;
             const menu = client.menu();

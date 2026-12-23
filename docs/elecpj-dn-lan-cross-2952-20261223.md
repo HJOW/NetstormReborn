@@ -23,7 +23,7 @@
 
 ## 확인하지 않은 것
 
-- 전투 안의 생산·채팅·송금을 서로 다른 구현끼리 하는 것(건설은 아래 E2953, 서버 인수·재접속은 E2954).
+- 전투 안의 생산·송금을 서로 다른 구현끼리 하는 것(건설은 E2953, 서버 인수·재접속은 E2954, 채팅은 E2955).
 - 별도 PC 두 대, 한국어 화면.
 
 ## E2953 전투 중 건설의 교차 전달 (2026-12-23)
@@ -52,3 +52,28 @@
 두 앱 모두 오류·console 오류 없이 정상 종료했다. [DN 질문·재접속·elecpj 화면](elecpj-dn-lan-cross-resume-2954.png)
 
 한 PC 시험 조건: DN 재실행에도 `--test-peer-port <elecpj 게임 포트>`가 필요하다(DN 2.403과 같은 이유). 스크립트의 결함 두 가지(DN 강제 종료의 종료 코드가 null인 경우, 인수 판정 표식 `__lanTakeoverWorld`)는 고친 뒤 돌렸다.
+
+## E2955 구현 간 채팅과 채팅 중계 결함 수정 (2026-12-23)
+
+`CROSS_CHAT=1`(Enter로 채팅 입력을 연 뒤 글·Enter)로 elecpj 호스트와 DN 참가자가 한 줄씩 보냈다. 처음에는 **DN 참가자의 채팅을 받은 elecpj 호스트가 `웹 제외: 다른 subscriber로의 LAN 채팅 중계` 오류로 멈췄다.**
+
+### 원인 (공유 웹 코어, elecpj 제품 결함)
+
+1. **중계 미구현.** 서버는 받은 41h 채팅의 수신자 목록을 돌며 자기 몫은 표시하고 다른 참가자 몫은 그 참가자에게 다시 보낸다(cpppj `RawChatRelay.cpp`의 player→channel→connected→send). 웹 이식은 이 분기를 "웹 제외"로 막아 두었고 elecpj도 채우지 않았다. DN은 전체 채팅의 수신자에 자기 자신도 넣으므로 서버가 중계해야 한다. elecpj끼리 두 명이면 참가자 채팅의 수신자가 호스트뿐이라 드러나지 않았지만, 세 명 이상 전투에서 참가자가 전체 채팅을 보내도 같은 오류가 났을 경로다.
+2. **고정본문 수신기 덮어쓰기.** 중계를 넣자 다음 41h가 지연 분배에서 `지연 receiver의 장기 고정본문 전환 미완료:0x41`로 멈췄다. cpppj `RegisterChatPacket`은 Client가 설치한 장기 고정본문(42dc90)이 있으면 metadata를 검증하고 그 F를 다시 붙인 뒤 끝내는데, JS `registerChatPacket`은 이 분기 없이 Session 수신기로 덮어썼다.
+
+### 수정
+
+- `webpj/www/ui/raw-chat-relay.js`: 다른 수신자는 `hooks.player`가 있으면 원문대로 중계하고, 없으면(webpj 단일 미션) 예전처럼 거부한다. `registerChatPacket`에 cpppj baseline 분기(42dc90 고정본문 유지·metadata 검증)를 옮겼다.
+- `webpj/www/core/client-chat-packet-receiver.js`: Client 고정본문 수신기에 cpppj `ClientChatPacketReceiver.cpp`와 같은 player/channel/connected/send 장치를 더했다.
+- `webpj/www/core/raw-campaign-session-login-front.js`: 고정본문이 없는 분배표용 Session 수신기에도 같은 중계 장치를 더했다(cpppj `ChatDevices`).
+
+webpj 단일 미션의 채팅도 이제 cpppj처럼 Client 고정본문 수신기(같은 `_receiveCampaignChat`)로 받는다.
+
+### 확인
+
+| 확인 | 결과 |
+| --- | --- |
+| 교차 채팅(elecpj 호스트 ↔ DN 참가자, `extracted/cross-19`) | 두 화면 모두 `Host> elecpjhello`·`dnguest> dnhello`, 오류 없음 |
+| 새 시험 `webpj/tests/raw-chat-relay-forward.test.mjs` | 중계 대상·닫힌 연결·자기 몫 없음·웹 거부·고정본문 유지·metadata 불일치 거부·단독 분배표 등록 7건 |
+| 관련 웹 시험(채팅·패킷 분배·로그인 앞단·세션 적재·전송) | 통과 |
