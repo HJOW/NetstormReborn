@@ -87,6 +87,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **webpj 자율 진행 순서** (고정 기준선 이식 잔여0)
 
+0. **[WB/EL-MCP-1](#mcp-placement) 배치 가능 좌표 조회 도구** — 2026-12-23 AGENTS에서 늘어난 4차 요구다. elecpj 순서의 진행 중인 LAN 항목 다음에 착수한다.
 1. **정기 웹 전체 회귀** — E2943(2026-12-23)에서 Node26·Node22 모두 통과했다. Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
 2. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
 3. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
@@ -462,6 +463,10 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 | 14 | QuickJS 불필요. webpj가 공통 모드 API 기준 구현이다(아래). |
 | 15 | Reset All 확인 창·확정 가드와 모드 저장 키 삭제(E863·E1251·E1480·E1483), JSON 두 행(E1487) 완료. |
 | DN 16~18 | dotnetpj 전용 차수(16 DLSS/FSR 3.1·17 업스케일링 도구)는 웹 대상이 아니다. **18차 향상된 에셋은 AGENTS `d8598ed8a`에 따라 webpj 제외, elecpj 포함([EL-14](#el-14)).** 웹 배포물·번들·`webpj/www/data`·`prepare-assets` 결과에 향상 자산·옵션 행·저장 키·코드가 들어가지 않음을 EL-14-01 분리 검사로 지킨다. 기존 공통 메뉴 타이틀 RGB(CP1442·E1603 `titleMenu2x.bmp`)는 18차 이전 개선이라 웹에서 현행을 유지한다. |
+
+<a id="mcp-placement"></a>
+
+- [ ] **WB/EL-MCP-1 배치 가능 좌표 조회 WebMCP 도구** (AGENTS 4차, 2026-12-23 `6ba6b1d58`) — 덱에서 다리·유닛을 집은 상태에서, 현재 마우스 커서의 지도 위치를 기준으로 그 주변에서 배치할 수 있는 좌표를 돌려주는 도구를 추가한다. 게임 조작은 기존 `netstorm_input`을 쓴다(`webpj/www/platform/webmcp-tools.js`, elecpj 공유). 완료 기준: 웹과 elecpj에서 다리·유닛 각각 조회한 좌표에 실제 배치가 성공하고, 조회가 게임 상태(난수·시각·커서·재고)를 바꾸지 않는 것을 시험으로 확인한다.
 
 <a id="modding-api"></a>
 
