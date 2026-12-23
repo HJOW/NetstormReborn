@@ -53,7 +53,10 @@ public sealed partial class HostSession
     /// <param name="sid">검사 대상이다.</param>
     private bool FallOtherWalker(int sid)
     {
-        if (!RawCarrierRegular.HandlesVtable(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid))))
+        // cpppj RawCampaignSession.cpp 1235행처럼 운반체와 벌룬·클라우드 플로터(같은 실제+44 427750)를 같은 운반체 낙하 시작으로 보낸다.
+        // 그 밖의 walker는 cpppj도 "다른 실제 Walker 낙하 미연결"로 거부한다. (벌룬 갈래는 2026-12-24 DN 2.415, R6-03)
+        uint table = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
+        if (!RawCarrierRegular.HandlesVtable(table) && !RawBalloonBody.HandlesVtable(table))
             throw new InvalidOperationException("운반체가 아닌 walker 낙하 미복원");
         return WorldCarrierFall.Begin(sid);
     }

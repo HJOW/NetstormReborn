@@ -149,6 +149,11 @@ public sealed class RawBalloonBody
     /// <summary>같은 유일한 슬롯 저장소다.</summary>
     public RawSidPool Pool => _pool;
 
+    /// <summary>가상 표 값이 벌룬·클라우드 플로터 경로인지 확인한다. 낙하 분기처럼 몸체 장치 없이 판정할 때 쓴다.</summary>
+    /// <param name="table">슬롯 머리의 가상 표 DWORD다.</param>
+    /// <remarks>2026-12-24 DN 2.415에서 cpppj RawCampaignSession.cpp 1235행의 낙하 분기(`balloonBody->Handles`)를 잇기 위해 추가했다(R6-03).</remarks>
+    public static bool HandlesVtable(uint table) => table == BalloonVtable || table == CloudVtable;
+
     /// <summary>가상 표만 확인하며 원본의 두 동일 생성자 타입을 임의로 합성하지 않는다.</summary>
     /// <param name="sid">확인할 객체 번호.</param>
     public bool Handles(int sid)

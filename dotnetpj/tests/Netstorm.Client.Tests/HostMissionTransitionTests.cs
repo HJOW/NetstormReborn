@@ -1466,6 +1466,40 @@ public sealed class HostMissionTransitionTests
         Assert.True((session.Pool.Slot(carrier)[11] & 3) != 0 || session.Pool.Slot(carrier)[10] != type, "낙하한 운반체가 남음");
     }
 
+    /// <summary>벌룬도 cpppj처럼 운반체 낙하 시작으로 떨어져 사라진다(R6-03, 2026-12-24 DN 2.415). 그전에는 "운반체가 아닌 walker 낙하 미복원"으로 종료했다.</summary>
+    [Fact]
+    public void BalloonFallsLikeCarrier()
+    {
+        using var scene = new TransitionScene();
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var storage = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage;
+        // 벌룬 가상 표를 갖는 생산 벌룬(바람·비·해) 중 첫 TYPE을 같은 공장으로 만든다.
+        int balloon = 0;
+        foreach (int index in Enumerable.Range(0, storage.Types.Count).Where(index => storage.Types[index].Name is "windBalloon" or "rainBalloon" or "sunBalloon"))
+        {
+            int created = storage.FactoryExecutor().Create((uint)index, 0);
+            if (created != 0 && RawBalloonBody.HandlesVtable(BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(created)))) { balloon = created; break; }
+        }
+        Assert.NotEqual(0, balloon);
+        storage.SetAssetOwner(balloon, 1);
+        storage.PopAsset(balloon, 96f, 108f, 0);
+        byte type = session.Pool.Slot(balloon)[10];
+        Assert.True(session.PriestWorld.FallWalker(balloon));
+        for (int frame = 0; frame < 400; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+        }
+        Assert.True((session.Pool.Slot(balloon)[11] & 3) != 0 || session.Pool.Slot(balloon)[10] != type, "낙하한 벌룬이 남음");
+    }
+
     /// <summary>걷는 유닛을 고른 상태에서 같은 자리의 객체가 갱신돼도 게임이 종료하지 않고 선택이 유지된다.</summary>
     /// <remarks>2026-12-19 2.305에서 추가했다. 선택 재검사가 미연결 예외였던 것을 고정한다.</remarks>
     [Fact]
