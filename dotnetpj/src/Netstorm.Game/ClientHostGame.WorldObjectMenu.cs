@@ -157,8 +157,10 @@ public sealed partial class ClientHostGame
                 GroundImmobile = target => session.PriestWorld.PriestState.GroundImmobile(target),
                 MovementType = type => session.PriestWorld.MovementProcessType(type),
                 FindPath = (target, type) => new RawContainedLookup(session.Pool, (form, flags) => session.DestroyWorldObject(form, flags)).Find(target, type, 0, false),
-                PathActive = _ => throw new InvalidOperationException("월드 운반체 경로 활성 조회 미연결(R6-G5c2b3)"),
-                DropPoint = (_, _) => throw new InvalidOperationException("월드 운반체 내려놓기 위치 미연결(R6-G5c2b3)"),
+                // 경로 활성은 cpp BindCarrierMenuWorld처럼 같은 Form의 실제 프로세스 존재다. 내려놓기 위치는 cpp BindCarrierMenuDropPoint처럼 같은 Session 위치 본체다.
+                // (2026-12-24 DN 2.427 DN-CP1522-1-02: 결정을 실은 벌프 우클릭이 미연결 예외로 종료하던 것을 고쳤다.)
+                PathActive = path => session.PlayerProcesses.FromForm(path) is not null,
+                DropPoint = (target, type) => { (float x, float y) = session.FindWorldCarrierDropPoint(target, type); return [x, y]; },
                 Description = type => type < (uint)types.Count ? TranslateNativeChatText(types[(int)type].Description) : throw new ArgumentOutOfRangeException(nameof(type), "월드 운반체 실제 TYPE 범위"),
                 Format = FormatMenu,
                 Header = value => menus.Controls.AddHeader(Encoding.Latin1.GetBytes(value)),

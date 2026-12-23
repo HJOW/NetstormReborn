@@ -1240,6 +1240,41 @@ public sealed class HostMissionTransitionTests
         Assert.True(session.AiFrameStarted);
     }
 
+    /// <summary>결정을 실은 내 벌프를 우클릭하면 실제 경로 활성·내려놓기 위치 장치로 운반체 메뉴가 열리고 Drop 행이 있다.</summary>
+    /// <remarks>2026-12-24 DN 2.427(DN-CP1522-1-02)에서 추가했다. 두 훅이 미연결 예외를 던져 벌프 메뉴가 게임을 종료하던 것을 고정한다.</remarks>
+    [Fact]
+    public void LoadedBulfMenuOpensWithDropRow()
+    {
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        uint bulfType = (uint)Enumerable.Range(0, types.Count).First(i => types[i].Name == "bulf");
+        int priest = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+                && types[session.Pool.Slot(sid)[10]].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+        float px = BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[14..]), py = BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[18..]);
+        // 시험 준비: elecpj E2930과 같이 사제 곁에 내 벌프를 만들고 채집 결과 형식(TYPE 154, 인자 0, 플래그 0x20)의 결정 내용물을 붙인다.
+        var factory = (RawSquidFactory)typeof(HostSession).GetField("_terrainFactory", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        int bulf = factory.Create(bulfType, Netstorm.Core.Simulation.SidAllocation.Server); // 단독 미션은 서버 SID로 만든다.
+        session.Pool.AllocatedBytes(bulf)[34] = 1; // 로컬 소유자 1이다.
+        session.PopWorldObject(bulf, px - 3, py, 0);
+        Assert.NotEqual(0, session.WorldContentCreate.Create(bulf, 154, 0, 0x20, 0, 0));
+        typeof(ClientHostGame).GetMethod("OpenNativeWorldObjectMenu")!.Invoke(game, [session, bulf, new InputEvent(InputCode.RightButton, 400, 300)]);
+        // 열린 메뉴 Gump의 실제 항목 가운데 Drop 명령(0x03000076)이 켜진 행으로 있어야 한다.
+        var menus = (HostHtmlMenus)Raw("_htmlMenus")!;
+        Assert.True(menus.HasOpenPopup());
+        var tree = menus.Tree.Create;
+        var commands = tree.Entries.Where(token => token != 0).Select(token => menus.Tree.Node(token)).OfType<MenuGumpNode>()
+            .SelectMany(node => node.Items.Take((int)node.ItemCount)).Select(item => item.Command).ToList();
+        Assert.Contains(0x03000076u, commands);
+    }
+
     /// <summary>사제가 지은 워크샾이 사제 도착 뒤 건설을 시작해 완공된다.</summary>
     /// <remarks>2026-12-19 2.300에서 추가했다. 도착 신호(정기 6700)를 받는 처리기가 없어 워크샾이 체력 0으로 남던 것을 고정한다.</remarks>
     [Fact]

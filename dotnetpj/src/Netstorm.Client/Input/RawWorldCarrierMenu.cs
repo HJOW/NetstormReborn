@@ -20,10 +20,12 @@ public sealed class WorldCarrierMenuState
     public float MapSize { get; set; }
     /// <summary>원문 사제 TYPE다.</summary>
     public uint PriestType { get; set; } = 152;
-    /// <summary>원문 운반·시전 명령이다.</summary>
-    public uint DropCommand { get; set; } = 0x0300011a;
-    /// <summary>원문 시전 명령이다.</summary>
-    public uint CastCommand { get; set; } = 0x03000076;
+    /// <summary>원문 내려놓기 명령(PATCH 005428d0)이다.</summary>
+    /// <remarks>2026-12-24 DN 2.427에서 cpppj RawCarrierMenu.h의 dropCommand 0x03000076으로 바로잡았다(시전 명령과 값이 뒤바뀌어 있었다).</remarks>
+    public uint DropCommand { get; set; } = 0x03000076;
+    /// <summary>원문 시전 명령(PATCH 00542b38)이다.</summary>
+    /// <remarks>2026-12-24 DN 2.427에서 cpppj의 castCommand 0x0300011a로 바로잡았다.</remarks>
+    public uint CastCommand { get; set; } = 0x0300011a;
     /// <summary>원문 도움말 명령이다.</summary>
     public uint HelpCommand { get; set; } = 0x02000017;
     /// <summary>CD 전용 SP다.</summary>
