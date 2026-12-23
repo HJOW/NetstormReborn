@@ -137,7 +137,12 @@
     "The network connection failed.": "La connexion réseau a échoué.",
     "The other side closed the connection.": "L'autre côté a fermé la connexion.",
     "A local error occurred during MOD verification.": "Une erreur locale s'est produite pendant la vérification du MOD.",
-    "View Netstorm Knowledge": "Voir les connaissances NetStorm"
+    "View Netstorm Knowledge": "Voir les connaissances NetStorm",
+    "Volume 1": "Volume 1",
+    "Volume 2": "Volume 2",
+    "Volume 3": "Volume 3",
+    "Volume 4": "Volume 4",
+    "Volume 5": "Volume 5"
   },
   "spanish": {
     "1280 by 960": "1280 por 960",

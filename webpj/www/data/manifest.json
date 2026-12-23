@@ -3404,8 +3404,8 @@
       "path": "d/xlat.french",
       "source": "assets/lang/french/xlat.french",
       "bundle": "french",
-      "size": 40540,
-      "sha256": "d2c1a458e775fef4df08af3f5d742a1ef9af5b02ad031031ec999b1aae04c6b8",
+      "size": 40550,
+      "sha256": "92b427b84bb326a56fcbc2bff5756014a1b339a851a548db4a36cb222f82eb9b",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
