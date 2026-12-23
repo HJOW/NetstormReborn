@@ -636,6 +636,8 @@ public sealed partial class ClientHostGame : Game
         // 근거: cpppj SessionStateDump.cpp의 DumpSessionState(world 0 부분). (2026-11-10 L2·L3 장치에서 추가했다)
         _sessionDump = new HostSessionDump(_kernel, _gameRandom, _crtRandom, () => _clientClock.Frame.Value.Number, () => BitConverter.DoubleToUInt64Bits(_clientClock.Frame.Value.Game));
         _driver.BindSessionDump(_sessionDump.Write);
+        // 4차 로컬 MCP(검사 전용 --mcp)가 읽는 상태·보고·배치 후보 보기다. MCP가 꺼져 있으면 연결하지 않는다. 2026-12-24 DN 2.424
+        _driver.BindMcpView(new NativeMcpView(this));
         // 자동 검증의 script-command는 cpppj ui-script처럼 원문 미션 제어 명령을 같은 입력 큐에 예약한다. 2.284에서 추가했다.
         _driver.BindScriptCommand(QueueNativeScriptStep);
         // --mission은 cpppj의 StartMission처럼 메뉴의 MissionBegin(데모는 StartDemo)과 같은 제품 경로로 시작한다.

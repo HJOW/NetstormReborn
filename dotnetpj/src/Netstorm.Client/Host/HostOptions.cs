@@ -46,6 +46,8 @@ public sealed class HostOptions
     /// <summary>실행 중에 덧붙인 UI 단계를 읽는 파일이다. --ui-follow 로만 정하는 검사 전용 값이며 일반 실행에서는 null이다.</summary>
     /// <remarks>2026-12-23 DN 2.393에서 추가했다.</remarks>
     public string? UiFollowPath { get; private set; }
+    /// <summary>4차 로컬 MCP 서버를 켤지다(검사 전용 --mcp). 2026-12-24 DN 2.424에서 추가했다.</summary>
+    public bool Mcp { get; private set; }
 
     /// <summary>건너뛴 관측 보고서 경로. 없으면 null이다. --ui-report 로 정한다.</summary>
     public string? UiReportPath { get; private set; }
@@ -176,6 +178,10 @@ public sealed class HostOptions
                     break;
                 case "--ui-report":
                     options.UiReportPath = TakeValue(args, ref i, "--ui-report");
+                    break;
+                case "--mcp":
+                    // 4차 로컬 MCP(stdio JSON-RPC)를 켠다. 검사·분석 전용이며 일반 실행에는 노출되지 않는다. 2026-12-24 DN 2.424
+                    options.Mcp = true;
                     break;
                 case "--mission":
                     options.Mission = TakeValue(args, ref i, "--mission");

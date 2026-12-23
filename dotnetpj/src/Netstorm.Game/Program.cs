@@ -85,7 +85,7 @@ internal static class Program
             var palette = new ClientPaletteGlobals();
             var screen = new Screen(options.Width, options.Height, palette.Loaded);
             var input = new InputQueue();
-            UiScriptRunner? runner = options.UiScriptPath is null && options.UiFollowPath is null ? null
+            UiScriptRunner? runner = options.UiScriptPath is null && options.UiFollowPath is null && !options.Mcp ? null
                 : new UiScriptRunner(options.UiScriptPath is null ? [] : UiScript.ParseFile(options.UiScriptPath), input, screen);
             if (options.UiFollowPath is not null) runner!.Follow(options.UiFollowPath);
             // 고정 시각 모드는 호스트 시계 원점보다 먼저 켠다. 기본 모드에서는 OS 시계를 그대로 읽는다.
@@ -94,6 +94,13 @@ internal static class Program
             if (options.FixedFrameMs != 0)
                 clock.EnableFixed(new HostFixedTime(options.FixedFrameMs, UnixSeconds: options.FixedUnixSeconds ?? HostTimeSource.DefaultUnixSeconds));
             driver = new HostFrameDriver(screen, input, runner, clock);
+            // 4차 로컬 MCP(검사 전용 --mcp): stdout을 MCP 전용으로 쓰고 같은 UI 스크립트 실행기로 입력한다. 녹화는 사용자 Captures 폴더에 둔다. 2026-12-24 DN 2.424
+            McpServer? mcp = null;
+            if (options.Mcp)
+            {
+                mcp = new McpServer(() => { try { return UserDataRoot.Resolve().Captures(); } catch (InvalidOperationException) { return Path.Combine(Path.GetTempPath(), "netstorm-captures"); } });
+                mcp.Start(); driver.BindMcp(mcp);
+            }
             using var game = new ClientHostGame(driver, options, startup, clock, palette);
             game.Run();
         }

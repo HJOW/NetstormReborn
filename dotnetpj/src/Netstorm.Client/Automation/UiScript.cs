@@ -222,6 +222,13 @@ public sealed class UiScriptRunner
         }
     }
 
+    /// <summary>MCP 입력 동작 하나를 이번 프레임에 바로 실행한다. 단계 목록·위치는 바꾸지 않는다.</summary>
+    /// <param name="frame">현재 프레임 번호다.</param>
+    /// <param name="operation">허용된 입력 동작 이름이다.</param>
+    /// <param name="argument">동작 인자다.</param>
+    /// <remarks>사용법은 4차 MCP 서버가 BeforeInput에서 돌려준 동작마다 부른다. 실패는 예외로 알려 호출자가 해당 MCP 호출을 오류로 끝낸다. 2026-12-24 DN 2.424에서 추가했다.</remarks>
+    public void Execute(ulong frame, string operation, string argument) => Input(new UiStep(frame, operation, argument));
+
     /// <summary>session-dump 단계를 처리한다. 빈 경로는 거부하고 미연결 장치는 미이식으로 알린다.</summary>
     /// <param name="step">덤프 경로를 인자로 가진 단계.</param>
     private void Dump(UiStep step)

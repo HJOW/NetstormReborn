@@ -57,7 +57,38 @@ public sealed class HostFrameDriver
         _clock?.Advance();
         captureBeforeInput?.Invoke();
         _runner?.BeforeInput(Frame);
+        if (_mcp is { } mcp && _mcpView is { } view)
+        {
+            // 4차 MCP 입력 동작은 같은 UI 스크립트 실행기로 이번 프레임에 넣고, 실패는 그 호출의 오류로 돌려준다(cpppj ReportInputError). 2026-12-24 DN 2.424
+            foreach ((string op, string arg) in mcp.BeforeInput(Frame, view))
+            {
+                try { _runner!.Execute(Frame, op, arg); }
+                catch (Exception error) when (error is InvalidOperationException or ArgumentException or NotSupportedException or FormatException) { mcp.ReportInputError(Frame, error.Message); break; }
+            }
+        }
     }
+
+    /// <summary>4차 로컬 MCP 서버(검사 전용 --mcp)다. 없으면 null이다. 2026-12-24 DN 2.424에서 추가했다.</summary>
+    private Netstorm.Client.Automation.McpServer? _mcp;
+    /// <summary>MCP 도구가 읽는 게임 보기다. 2026-12-24 DN 2.424에서 추가했다.</summary>
+    private Netstorm.Client.Automation.IMcpGameView? _mcpView;
+
+    /// <summary>4차 MCP 서버를 연결한다. 실행기가 반드시 있어야 한다(Program이 --mcp에서 빈 실행기를 만든다).</summary>
+    /// <param name="mcp">시작한 MCP 서버다.</param>
+    /// <remarks>2026-12-24 DN 2.424에서 추가했다.</remarks>
+    public void BindMcp(Netstorm.Client.Automation.McpServer mcp)
+    {
+        _mcp = mcp ?? throw new ArgumentNullException(nameof(mcp));
+        if (_runner is null) throw new InvalidOperationException("MCP는 UI 스크립트 실행기가 필요하다");
+    }
+
+    /// <summary>MCP 도구가 읽을 게임 보기를 연결한다. MCP가 없으면 아무것도 하지 않는다.</summary>
+    /// <param name="view">게임 보기다.</param>
+    /// <remarks>2026-12-24 DN 2.424에서 추가했다.</remarks>
+    public void BindMcpView(Netstorm.Client.Automation.IMcpGameView view) => _mcpView = _mcp is null ? null : view ?? throw new ArgumentNullException(nameof(view));
+
+    /// <summary>MCP 서버가 켜져 있는지다.</summary>
+    public bool McpEnabled => _mcp is not null;
 
     /// <summary>스크립트가 있으면 생성된 현재 화면의 실제 컨트롤 조회기를 연결한다.</summary>
     /// <param name="controls">현재 화면의 라벨 조회기.</param>
@@ -122,13 +153,15 @@ public sealed class HostFrameDriver
             _ended++;
             _runner?.AfterFrame(_ended);
         }
+        // 4차 MCP 캡처·대기 완료 응답은 그리기 뒤 현재 프레임에서 처리한다. 2026-12-24 DN 2.424
+        if (_mcp is { } mcp && _mcpView is { } view) mcp.AfterFrame(Frame, view);
     }
 
     /// <summary>
     /// 프레임 제한에 닿았는지. 제한이 0이면 창을 닫을 때까지 돌므로 항상 거짓이다.
     /// </summary>
     /// <param name="frames">--frames 값.</param>
-    public bool ShouldExit(ulong frames) => (frames != 0 && Frame >= frames) || _runner?.QuitRequested == true;
+    public bool ShouldExit(ulong frames) => (frames != 0 && Frame >= frames) || _runner?.QuitRequested == true || _mcp?.QuitRequested == true;
 
     /// <summary>
     /// 스크립트가 있으면 남은 단계 없이 끝났는지 확인한다. 프레임 제한·오류로 남은 단계를 조용히 지나치지 않기 위한 마무리 검사다.
