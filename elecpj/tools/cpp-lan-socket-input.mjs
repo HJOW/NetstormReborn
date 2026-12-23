@@ -52,9 +52,13 @@ export function readCppLanSocketInput(folder){
         if(Object.hasOwn(manifest.files,role+'.crt-clock.tsv.gz')!==(manifest.crtClock===true))throw new Error('C++ CRT clock 선언/원문 존재 불일치');
         let crtClock=null; // 기존 실행에 없는 외부 값을 새로 합성하지 않는다.
         if(manifest.crtClock===true){const raw=gunzipSync(read(role+'.crt-clock.tsv.gz')),expected=manifest.raw[role]['crt-clock.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ CRT clock 원시 해시 불일치');crtClock=parseCppCrtClockTable(raw,{timeTape,frameTable});}
-        if(Object.hasOwn(manifest.files,role+'.state-allocation.tsv.gz')!==(manifest.stateAllocation===true)||manifest.stateAllocation===true&&manifest.crtClock!==true)throw new Error('C++ State 할당 선언/원문 존재 불일치');
+        // 재접속의 두 번째 원격(remote2)은 새 State를 할당하지 않아 원문이 없다. 선언한 그 역할만 부재를 허용한다. (2026-12-23 WB04-E2945, EL-9-81)
+        const absent=manifest.stateAllocationAbsent??[];
+        if(!Array.isArray(absent)||absent.some(name=>name!=='remote2')||absent.length&&(manifest.stateAllocation!==true||manifest.reconnect!==true))throw new Error('C++ State 할당 부재 선언 오류');
+        const recorded=manifest.stateAllocation===true&&!absent.includes(role); // 이 역할에 원문이 있어야 하는지다.
+        if(Object.hasOwn(manifest.files,role+'.state-allocation.tsv.gz')!==recorded||manifest.stateAllocation===true&&manifest.crtClock!==true)throw new Error('C++ State 할당 선언/원문 존재 불일치');
         let stateAllocation=null; // 옛 실행에 없는 할당 입력을 결과 파일에서 생성하지 않는다.
-        if(manifest.stateAllocation===true){const raw=gunzipSync(read(role+'.state-allocation.tsv.gz')),expected=manifest.raw[role]['state-allocation.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ State 할당 원시 해시 불일치');stateAllocation=parseCppStateAllocationTable(raw,{timeTape,frameTable});}
+        if(recorded){const raw=gunzipSync(read(role+'.state-allocation.tsv.gz')),expected=manifest.raw[role]['state-allocation.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ State 할당 원시 해시 불일치');stateAllocation=parseCppStateAllocationTable(raw,{timeTape,frameTable});}
         if(Object.hasOwn(manifest.files,role+'.sp-allocation.tsv.gz')!==(manifest.spAllocation===true))throw new Error('C++ SP 할당 선언/원문 존재 불일치');
         let spAllocation=null; // 실제 관측하지 않은 옛 실행에는 할당 입력을 합성하지 않는다.
         if(manifest.spAllocation===true){const raw=gunzipSync(read(role+'.sp-allocation.tsv.gz')),expected=manifest.raw[role]['sp-allocation.tsv'];if(raw.length!==expected?.bytes||replayInputHash(raw)!==expected.sha256)throw new Error('C++ SP 할당 원시 해시 불일치');spAllocation=parseCppSpAllocation(raw.toString('utf8'),timeTape);}

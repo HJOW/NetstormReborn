@@ -107,6 +107,7 @@ def main():
     if digest(executable.read_bytes()) != result["exeSha256"]:
         parser.error("수집 실행본과 빌드 실행본이 다릅니다")
     files, origins, summary, actions, global_requests = {"result.json": result_bytes}, {}, {}, {}, {}  # 검증을 끝낸 뒤 한 번 생성할 새 파일들이다.
+    state_allocation_absent = []  # State 할당 원문이 없는 역할(재접속의 remote2만 허용)이다.
     for role in roles:  # 각 역할의 원문을 섞지 않고 같은 실행의 대응 이름으로 보관한다.
         root = source / role
         user = root / "UserData"
@@ -220,7 +221,13 @@ def main():
             files[f"{role}.{extension}"] = original.read_bytes()  # 최종 cfg/checkpoint를 초기 입력으로 바꾸지 않는다.
         summary[role] = {}
         for name in ["time.dat", "frames.tsv", "sockets.tsv"] + (["crt-clock.tsv"] if args.crt_clock else []) + (["state-allocation.tsv"] if args.state_allocation else []) + (["sp-allocation.tsv"] if args.sp_allocation else []) + (["income-allocation.tsv"] if args.income_allocation else []) + (["deadlines.tsv"] if args.deadlines else []):  # 같은 실행의 실제 원시 입력과 무손실 압축을 보존한다.
-            data = (user / ("Diagnostics/lan-scene-" + name)).read_bytes()
+            record = user / ("Diagnostics/lan-scene-" + name)  # 이 역할의 같은 실행 원문 위치다.
+            # 재접속한 두 번째 원격(remote2)은 복구 저장의 State를 읽어 새 State를 할당하지 않으므로 기록기가 파일을 만들지 않는다.
+            # 그 역할만 부재를 선언하고 합성하지 않는다. (2026-12-23 WB04-E2945, EL-9-81)
+            if name == "state-allocation.tsv" and role == "remote2" and not record.exists():
+                state_allocation_absent.append(role)
+                continue
+            data = record.read_bytes()
             files[f"{role}.{name}.gz"] = gzip.compress(data, mtime=0)
             summary[role][name] = {"bytes": len(data), "sha256": digest(data)}
         mcp = (root / "mcp.json").read_bytes()  # 입력 선택 전 전체 출처를 검증 가능하게 한다.
@@ -302,6 +309,8 @@ def main():
         manifest["labels"] = role_labels
     if args.state_allocation:
         manifest["stateAllocation"] = True  # 실제 원문이 있는 새 실행만 선언한다.
+        if state_allocation_absent:
+            manifest["stateAllocationAbsent"] = state_allocation_absent  # 할당 호출이 없어 원문이 없는 역할이다(E2945).
     if args.sp_allocation:
         manifest["spAllocation"] = True  # 관측하지 않은 실행에는 선언하지 않는다.
     if args.income_allocation:

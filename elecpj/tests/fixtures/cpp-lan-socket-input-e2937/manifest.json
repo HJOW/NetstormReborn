@@ -52,6 +52,10 @@
         "bytes": 1423,
         "sha256": "ab4b5f6a35cc3977bc5e96053efd118248bc6fdfd6a182cf6950cd9dd0e06a51"
       },
+      "state-allocation.tsv": {
+        "bytes": 123,
+        "sha256": "385e5c37bde40c53d0e81b9cf8028bd43321b4c3660b6bc254f6afd74e3d8b6b"
+      },
       "sp-allocation.tsv": {
         "bytes": 5177,
         "sha256": "7ac2742d85322c46eb0cf65c936d39cbb416d0e138faedcfa9344b298a66a888"
@@ -78,6 +82,10 @@
         "bytes": 770,
         "sha256": "e207988a888dd6132653c1796ae7be7d1db40e5193e029a37893ba1d585bf8db"
       },
+      "state-allocation.tsv": {
+        "bytes": 123,
+        "sha256": "bffa5c8e1f34ea93950d397d350497300749fe2fae5fb53d3ab8a6b0f5994af2"
+      },
       "sp-allocation.tsv": {
         "bytes": 5220,
         "sha256": "0d5830781d473258af45699d84e1e72f0dc1cd564584ab8d0c15735f30482b7e"
@@ -103,6 +111,10 @@
       "crt-clock.tsv": {
         "bytes": 1494,
         "sha256": "645a4e45c3df2601ad5d3851b1e1b44b19a50792e0c83df697ba19534d80108f"
+      },
+      "state-allocation.tsv": {
+        "bytes": 123,
+        "sha256": "d472020da00a9fd9079ef3cd3aa3aab18dbec9a5b55d53d61e86f23fa987dd15"
       },
       "sp-allocation.tsv": {
         "bytes": 5110,
@@ -153,10 +165,13 @@
     "elecpj/tools/lan-scene-oracle/observed-crt-clock.h": "d071809895e94f8447d634e23dfa4f49ee7024892aa7a12d3f2c148ab0cbc473",
     "cpppj/src/client/CampaignClientServices.cpp": "11834485718d5d2a6d20e5fe8065cf6341ce8f4bcff383ee64f701dd66af4fe7",
     "cpppj/src/client/UberGump.cpp": "10a4e3fa4ac4053971058d1edee30f53fb39a96b163423b93fb6e3d01cd1958b",
+    "elecpj/tools/lan-scene-oracle/observed-state-allocation.cpp": "4eea6ba9f5363ac17dd77584179b4ef705e4fad85e689f7fc06e8a9694c1cb4d",
+    "elecpj/tools/lan-scene-oracle/observed-state-allocation.h": "1e2e8ab305d43bc100a8a954226ba4807596fac4bb90acc697708176739f02ec",
+    "cpppj/src/client/NativeFortSnapshot.cpp": "eb7a84440f198337f996a3ea8cc8cf3dfe867c159aeba4e22fd65dc6ea5e01a1",
+    "cpppj/src/client/CurrentAllocationBytes.h": "1bd329bde4832cab2eea9143497466f566bdaa4f1f7a537daad2d27cad0d63a6",
     "elecpj/tools/lan-scene-oracle/observed-sp-allocation.cpp": "130fc92b7e81985f4f564f7081e618b9498f1a73b7cdc7f42c40e7c4f713364f",
     "elecpj/tools/lan-scene-oracle/observed-sp-allocation.h": "9a1f47f8db5b43418f0e67ecccd92ce2da6d2b6d067f3ebd38aaecf9315323fd",
     "cpppj/src/client/ClientSpGlobals.cpp": "26a4a488f169af75bf7927059acbf1ccb20bffd312610d84d3cc399b66537198",
-    "cpppj/src/client/CurrentAllocationBytes.h": "1bd329bde4832cab2eea9143497466f566bdaa4f1f7a537daad2d27cad0d63a6",
     "cpppj/src/o/SpStore.cpp": "0566deece7680abe4db78789c414b2771dece15c11a843e9df24e9feecf914e4",
     "elecpj/tools/lan-scene-oracle/observed-income-allocation.cpp": "960b1d368ce62fe2ef476e461519cddf992518d0973c4a3574812ca43b426284",
     "elecpj/tools/lan-scene-oracle/observed-income-allocation.h": "6b8e9edbcc18038cff0cd3f8b9ef00dc5e19d3cf8e0f10d8af40290810bb1b43",
@@ -165,6 +180,7 @@
     "extracted/lan-deck-build/ClientMainScene.cpp": "094a9734c6d567086aca9ec656768fc10682dbbcee397c7ba7ac40904874fe71",
     "extracted/lan-deck-build/CampaignClientServicesCrtScene.cpp": "521c35857e8ede64ed32ab8f5bbeda4dca061ac77752b2be5bea4b5ee56573d9",
     "extracted/lan-deck-build/UberGumpCrtScene.cpp": "5f082bfcfcffcfb62b53e1c839e985a7a416214de9bcd15555591a70ce6c6b9a",
+    "extracted/lan-deck-build/NativeFortSnapshotAllocationScene.cpp": "6ae6be77bda8e856937baf310ca7590668501548221bfa7d7b5b43e81f134a34",
     "extracted/lan-deck-build/ClientSpGlobalsAllocationScene.cpp": "98027b6e7dd6671ea1b9a407cff20e16599ce228608ea3186854cf7d2f9d261e",
     "elecpj/tools/lan-scene-oracle/observed-chunk-map.cpp": "7853ec13fc7af377efee2199276f3bb44f28304157bfaec17d8c5227930f1a6c",
     "elecpj/tools/lan-scene-oracle/observed-chunk-map.h": "51e9286d45f42c7be56bf7322bdc38a64e4a829381b94022b6e0bf19df4a2443",
@@ -275,6 +291,7 @@
     "host.frames.tsv.gz": "c989eee5fc1d13d0ea94d4b9990f4e16562275f5256a90b82658b11bc7c99874",
     "host.sockets.tsv.gz": "58ac7e0c60881cd45c95155ceb6dbdf90c1aafc687506c5a45835161b1e59ccd",
     "host.crt-clock.tsv.gz": "66585a311e89fd828f60001c8e21c385ff51ca6c87d4cf2017524e4e4d215c29",
+    "host.state-allocation.tsv.gz": "5f79b7d0e16e55956569156a80651b7a64ff809f564ed7b3716e0e386298befb",
     "host.sp-allocation.tsv.gz": "3ffb3aed0ce75709d385d538f1cec2bb10cc328ac9b1a70dd038b614c9842954",
     "host.income-allocation.tsv.gz": "51652872eca63875ae51635d600cd1f23e4993ea8eef4c0924b826f73fafac43",
     "host.startup.json": "675c7a24a0d287778e8514265110af101b147b13153fba6803c7b82bfcd288b3",
@@ -320,6 +337,7 @@
     "peer.frames.tsv.gz": "bef1646d269739a654842db4481c075cd7c74e7f40fb02f3f05e092faa70441b",
     "peer.sockets.tsv.gz": "3641080cae73601d8d332268c5c05ad693ce9107f28a2d9e8764ca8484a1bd80",
     "peer.crt-clock.tsv.gz": "44b0bd1fa98cbc5938b1dee1a6deca6c8107ef46f32f6aa417d4a002774665b4",
+    "peer.state-allocation.tsv.gz": "72d6c1b8800cd4c324b0709af66e02045f3183e8a991f04958665608d60554b7",
     "peer.sp-allocation.tsv.gz": "5dea1a317524b4210c1a4511614c44eac2dd8fb77085adf3c765ebd3ebb26234",
     "peer.income-allocation.tsv.gz": "51652872eca63875ae51635d600cd1f23e4993ea8eef4c0924b826f73fafac43",
     "peer.startup.json": "b18c9f298ed8230498ccb5ca211df17a01346c02027edfddb5618fb66506bcdc",
@@ -354,6 +372,7 @@
     "remote.frames.tsv.gz": "35cac022c24ab51025dce007dbb96872304817a4187b5202ffc3feda8436d877",
     "remote.sockets.tsv.gz": "27952b703ca43a47f83e7bc6a564baf3cc12d66b4b87a455263b676a99290dad",
     "remote.crt-clock.tsv.gz": "00af657b5998fd9ceb89a4e8232479d65cbbef14838df1d8b86215b385d8ed96",
+    "remote.state-allocation.tsv.gz": "e59dba9bd01c28879bdd9c6b94c92904aabf92db18f92885f6fc48de0e618094",
     "remote.sp-allocation.tsv.gz": "bd0ce5997f78bf55a11dc015d54e54e7fea7883a66ba06f9a0a29a52b85383a0",
     "remote.income-allocation.tsv.gz": "51652872eca63875ae51635d600cd1f23e4993ea8eef4c0924b826f73fafac43",
     "remote.startup.json": "af34297f95f2af5b93ecb2f066cbec1ddef490c22acb275cbe2919bc8ca663a9",
@@ -405,6 +424,10 @@
       "reconnected"
     ]
   },
+  "stateAllocation": true,
+  "stateAllocationAbsent": [
+    "remote2"
+  ],
   "spAllocation": true,
   "incomeAllocation": true,
   "chunkMap": true,
