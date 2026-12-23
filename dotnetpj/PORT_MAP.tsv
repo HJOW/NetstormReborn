@@ -3336,9 +3336,17 @@ cpppj/src/client/LanBattleRoutes.h	Netstorm.Net/LanBattleRoutes.cs	97c6d36c6737e
 cpppj/src/client/LanBattleRoutes.cpp	Netstorm.Net/LanBattleRoutes.cs	97c6d36c6737e90a3cc556b5729bcb704a8f8157	port
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.LanLobby.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
 # ModLanAdmission.cpp/.h: 수락 쪽의 빈 MOD 구성만 이식(DN 2.399). 참가자 쪽과 MOD 있는 구성은 DN MOD 지원 때 이식한다.
-cpppj/src/client/ModLanAdmission.h	Netstorm.Net/LanModAdmission.cs	681b107196dee09102343810422149e20566495e	port
+cpppj/src/client/ModLanAdmission.h	Netstorm.Net/LanModAdmission.cs	eabbe0df2bb47241c91d092d7d35583eb417aba6	port
 cpppj/src/client/ModLanAdmission.cpp	Netstorm.Net/LanModAdmission.cs	681b107196dee09102343810422149e20566495e	port
 cpppj/src/o/RawVortexAscend.cpp	Netstorm.Core/Original/RawVortexAscend.cs	11fbb9881adb4e1262c2773308410697361e45fd	L1
 cpppj/src/o/RawVortexAscend.h	Netstorm.Core/Original/RawVortexAscend.cs	11fbb9881adb4e1262c2773308410697361e45fd	L1
 cpppj/src/client/RawCampaignVortex.inc	Netstorm.Client/Host/HostSession.VortexAscend.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	port
 cpppj/src/client/RawCampaignVortex.inc	Netstorm.Game/ClientHostGame.VortexAscend.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Gump/NativeBattleTypeAliases.cs	9c682cbf7f26c28d5412b421963af99eab6838e0	port
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostSession.BattleCompletion.cs	05420d4290f9c2985fe9e8348d3a227e9a2f4ac9	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BattleCompletion.cs	9c682cbf7f26c28d5412b421963af99eab6838e0	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.BattleCompletion.cs	05420d4290f9c2985fe9e8348d3a227e9a2f4ac9	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleCompletion.cs	9c682cbf7f26c28d5412b421963af99eab6838e0	port
+cpppj/src/client/MainMenuActivity.cpp	Netstorm.Game/ClientHostGame.AutoDemo.cs	96b5a1c362892ee0fc741a82d6cea95d45b53e1e	port
+cpppj/src/client/RetiredSiteText.cpp	Netstorm.Assets/RetiredSiteText.cs	859f2b2f26f7a0c4271159961ce6ed31b4233940	port
+cpppj/src/client/RetiredSiteText.h	Netstorm.Assets/RetiredSiteText.cs	859f2b2f26f7a0c4271159961ce6ed31b4233940	port
