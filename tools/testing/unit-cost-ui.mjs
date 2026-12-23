@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 
 // 고정 시계에서 비동기 적재와 실제 입력 프레임을 함께 진행한다.
-async function until(page, predicate, argument = null, limit = 2000) {
+export async function until(page, predicate, argument = null, limit = 2000) {
     // 적재가 아직 끝나지 않았으면 다음 프레임과 이벤트 루프를 허용한다.
     for (let frame = 0; frame < limit; frame += 1) {
         if (await page.evaluate(predicate, argument)) return;
@@ -14,10 +14,10 @@ async function until(page, predicate, argument = null, limit = 2000) {
 }
 
 // 현재 논리 화면의 마우스 입력을 제품 큐가 처리하도록 몇 프레임 진행한다.
-async function tick(page, count = 5) { await page.evaluate(count => window.netstorm.stepFixedFrames(count), count); }
+export async function tick(page, count = 5) { await page.evaluate(count => window.netstorm.stepFixedFrames(count), count); }
 
 // 실제 메뉴 행을 누르고 하위 메뉴 토큰을 반환한다.
-async function clickRow(page, token, index) {
+export async function clickRow(page, token, index) {
     const point = await page.evaluate(({ token, index }) => {
         const app = window.netstorm, root = app._clientGump, node = root.node(token), bounds = root.collection().bounds(token), rect = app.canvas.getBoundingClientRect();
         return { child: node.items[index].childId ? root.createState().entries[node.items[index].childId] : 0,
@@ -29,7 +29,7 @@ async function clickRow(page, token, index) {
 }
 
 // 실제 돌 버튼의 현재 라벨을 찾아 누른다.
-async function clickLabel(page, label) {
+export async function clickLabel(page, label) {
     const point = await page.evaluate(label => {
         const app = window.netstorm, point = app._mainMenu.controlPoint(label), rect = app.canvas.getBoundingClientRect();
         if (!point) throw new Error(`돌 버튼 누락: ${label}`);
@@ -39,7 +39,7 @@ async function clickLabel(page, label) {
 }
 
 // 격리된 새 페이지에서 Tutorial5 진입 후 생산 등록·가격 표시·부족/성공/차감을 확인한다. 시작 잔액만 시험 입력으로 설정한다.
-export async function runUnitCostUi(page, { url, type, amount, screenshot }) {
+export async function runUnitCostUi(page, { url, type, amount, screenshot, onHeld }) {
     await page.goto(url);
     await page.waitForFunction(() => ['title', 'clickToStart'].includes(window.netstorm?.state), null, { timeout: 120000 });
     await until(page, () => window.netstorm.state === 'clickToStart');
@@ -101,6 +101,8 @@ export async function runUnitCostUi(page, { url, type, amount, screenshot }) {
         assert.equal(held, 0, '부족하면 재고를 쥘 수 없음');
     } else {
         assert.ok(held, '정확/초과 잔액에서 재고 취득');
+        // 커서에 재고를 쥔 순간을 관측하려는 호출자(2026-12-23 WB04-E2944 회전 버튼 확인)에게 페이지를 넘긴다.
+        if (onHeld) await onHeld(page);
         let spot = null;
         // 원본 Tutorial5 생산 검사 위치 주위에서 제품 커서가 허용하는 첫 칸을 찾는다.
         for (let radius = 0; radius < 14 && !spot; radius += 1) for (let dx = -radius; dx <= radius && !spot; dx += 1) for (const dy of radius ? [-radius, radius] : [0]) {

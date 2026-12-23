@@ -2,7 +2,7 @@
 
 **현재 상태(2026-12-22 E2938까지 확인, 정리).** webpj는 브라우저에서 플레이 가능하고 고정 cpppj 기준선의 이식 잔여0이다. 5단계 난이도·생산 비용·AI 생산 자금 차단과 터치용 조각 회전 버튼(E2933)을 반영했고, 남은 것은 공통 번역 자산의 웹 사본 재생성(WB-L13-06)·CPP1483~1546의 행 base 갱신·새 배포 확인, DN 모딩 대조와 사용자 확인이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 플레이·편집·LAN 전투가 동작한다. 10차 멀티·Edit 버그 13건의 판정은 끝났고(EL-10 완료), LAN 재접속 전체 복원(E2937에서 사용자 요청으로 중단)·메타 장면 관측·두 창 잔여·cpppj 교차 접속·18차 향상된 에셋(EL-14, DN 선행 대기)·다른 장치와 사용자 확인이 남아 전체 목표는 미완료다. 마지막 성공 정기 전체 회귀와 도래한 차수는 0.1절 표에 있다. 이번 정리 전 전문은 [E2938 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261222-through-wb04-e2938)에 있다.
 
-**CPP 최근 변경 인계.** [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)과 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 실행 기준은 제품1546/11.01이며 CP1530~1544는 검사 교정이다. 분류(E2836)와 제품·검사 계약 반영은 끝났고, 남은 것은 배포 확인(WB/EL-CP1546-3)·EL-CP1518-1의 메타 두 앱 실행 확인이다(웹 대응표 행 base는 E2940 완료).
+**CPP 최근 변경 인계.** [CPP1483~1546 후속 반영 목록](docs/cpp-recent-changes-handoff-20261221.md)과 [반영 체크](#cpp-recent-1546)를 먼저 읽는다. 최신 CPP 실행 기준은 제품1546/11.01이며 CP1530~1544는 검사 교정이다. 분류(E2836)와 제품·검사 계약 반영은 끝났고, 배포 확인(WB/EL-CP1546-3)은 E2944에서 끝났고, 남은 것은 EL-CP1518-1의 메타 두 앱 실행 확인이다(웹 대응표 행 base는 E2940 완료).
 
 <a id="resume-check"></a>
 
@@ -51,9 +51,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 전체: Electron E2943(`fde2f8fc7`) | 4,068/4,068, 실패·취소·skip·todo0, 1,161초 | 0/3 |
-| 정기 전체: 웹 Node22 E2943(`fde2f8fc7`, v22.23.5) | 7,523/7,523 | 0/8 |
-| 정기 전체: 웹 Node26 E2943(`fde2f8fc7`, v26.13.0) | 7,523/7,523 | 0/4 |
+| 정기 전체: Electron E2943(`fde2f8fc7`) | 4,068/4,068, 실패·취소·skip·todo0, 1,161초 | 1/3 |
+| 정기 전체: 웹 Node22 E2943(`fde2f8fc7`, v22.23.5) | 7,523/7,523 | 1/8 |
+| 정기 전체: 웹 Node26 E2943(`fde2f8fc7`, v26.13.0) | 7,523/7,523 | 1/4 |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2938 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·웹 번들 일치·대응표/경계를 확인했다. 범위와 수치는 단위 문서와 보관본의 0절에 있다 | — |
 
@@ -75,7 +75,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 1. **재접속 전체 복원 EV-3: EL-9-81 → 85 → 11·86 → 12~15 → EV-8(EL-9-16)** — 중단 지점부터 잇는다(EL-9-80은 E2943에서 마감). 81은 9바이트 차이의 필드/메모리 잔여 판정, 85는 끊긴 원격 앱 반납과 `remote2` 재기동이다. `UberReconnect.inc` 행 판정(EL-9-16)으로 옛 EL-9e3이 닫힌다. [B 묶음](#el-9-reconnect)
 2. **18차 향상된 에셋 EL-14: EL-14-01 → 02 → 03 → 04(2026-12-22 AGENTS `d8598ed8a`)** — EL-14-01은 DN-UPTOOL-1의 공용 묶음 형식 명세 뒤, EL-14-02~04는 DN-ENH-1의 묶음 뒤에 착수한다. 선행이 아직 없으면 그 사실을 기록하고 3번으로 넘어가며, 선행이 갖춰지면 이 번호로 돌아온다. 웹 배포물·번들에는 들어가지 않는다. [EL-14](#el-14) · [계획](docs/enhanced-assets-plan-20261222.md)
-3. **실제 두 창 잔여 EV-5: EL-9-36·70 → EL-LPRC-3 → WB/EL-CP1546-3** — EL-9-70은 참가자 종료 뒤 호스트 이탈 안내의 CPP 두 창 대조만 남았다(E2934). 새 Windows x64 ZIP 한 번으로 회전 버튼 실제 창(EL-LPRC-3)과 생산 경계(WB/EL-CP1546-3)를 함께 확인한다(새 ZIP의 시작 순서·커서·Edit 로딩창은 E2935 완료, EL-9-33 실제 다른 PC는 UV-5). [E 묶음](#el-9e4)
+3. **실제 두 창 잔여 EV-5: EL-9-36·70** — EL-9-70은 참가자 종료 뒤 호스트 이탈 안내의 CPP 두 창 대조만 남았다(E2934). 회전 버튼 실제 창(EL-LPRC-3)과 새 배포본 생산 경계(WB/EL-CP1546-3)는 E2944에서 끝났다. EL-9-33 실제 다른 PC는 UV-5. [E 묶음](#el-9e4)
 4. **메타 장면 EV-4: EL-9-19 → 27 → 46 → 68·83** — [C 묶음](#el-9d)
 5. **cpppj 교차 접속 EV-6: EL-9-38·39** — 순서별 검색·입장·Start 결과. [F 묶음](#el-9g)
 6. **종료 지연 원인 EL-5-01** — 실제 창 종료 기록으로 원인을 구분한다(미재현만으로 완료하지 않음). [EL-5](#el-5)
@@ -87,11 +87,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **webpj 자율 진행 순서** (고정 기준선 이식 잔여0)
 
-1. **새 웹 공개 자산 확인 [WB/EL-CP1546-3](#cpp-recent-1546)** — elecpj 3번과 같은 실행으로 한다.
-2. **정기 웹 전체 회귀** — E2943(2026-12-23)에서 Node26·Node22 모두 통과했다. Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
-3. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
-4. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
-5. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
+1. **정기 웹 전체 회귀** — E2943(2026-12-23)에서 Node26·Node22 모두 통과했다. Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
+2. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
+3. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
+4. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
 
 그 밖의 webpj 잔여는 모두 아래 사용자 확인 묶음(UV-1·UV-3·UV-4)이다.
 
@@ -218,9 +217,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **2026-12-06 사용자 요청(네 판본 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다(게임 중 Options 제외). 대상은 ① 월드(편집 포함, elecpj는 메타맵도) 객체 ② UI 오른쪽 클릭이고, ③ 조각을 든 상태의 회전은 변환하지 않고, webpj·elecpj는 우측 하단 회전 버튼으로 대체한다(D11, 2026-12-22 사용자 결정·E2933, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 확정값(키 `longPressRightClick`·`longPressRightClickMs`·이동 허용치8논리픽셀 등)과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절에 있다.
 
-- **완료(E1906~E1924·E2771·E2933).** WB-LPRC-1 설정·메인 Options · WB-LPRC-2 Pointer Events 변환(WebMCP 합성 DOM·직접 큐는 변환하지 않음) · WB-LPRC-3 검증(고정 시각 L2/L3 E1912, 월드12종·UI3종 실제 세 입력) · EL-LPRC-1 `options.cfg` 양방향·실제 창 Reset All · EL-LPRC-2 편집기·직접 큐(E1923~E1924)와 메타맵(EL-LPRC-2-01 E2771, 바다 항해·챌린지 링·참가자 섬에서 우클릭과 같은 메뉴, 빈 바다 판정 누락 수정) 실제 창 · WB-LPRC-4 조각 회전 버튼(E2933, 다리·회전 가능한 유닛을 집은 동안 우측 하단에 보이고 한 번 누를 때 한 번 회전, 웹 Chromium 터치 e2e). 자연 생성 크리스탈과 실물 터치 기기는 M5-05(UV-4) 사용자 확인이다. 세부와 체크 원문은 [E2938 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261222-through-wb04-e2938)·[E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195) 0.10절. [설정](docs/webpj-long-press-settings-1906-20261211.md) · [물리/폴링](docs/webpj-long-press-input-1910-20261211.md) · [회귀](docs/webpj-long-press-regression-1912-20261211.md) · [Electron 설정](docs/elecpj-long-press-options-1922-20261211.md) · [직접 큐](docs/elecpj-long-press-direct-queue-1923-20261211.md) · [편집기](docs/elecpj-long-press-editor-1924-20261211.md) · [메타맵](docs/elecpj-meta-interaction-2772-20261218.md) · [회전 버튼](docs/webpj-elecpj-rotate-button-2933-20261222.md)
+- **완료(E1906~E1924·E2771·E2933·E2944).** WB-LPRC-1 설정·메인 Options · WB-LPRC-2 Pointer Events 변환(WebMCP 합성 DOM·직접 큐는 변환하지 않음) · WB-LPRC-3 검증(고정 시각 L2/L3 E1912, 월드12종·UI3종 실제 세 입력) · EL-LPRC-1 `options.cfg` 양방향·실제 창 Reset All · EL-LPRC-2 편집기·직접 큐(E1923~E1924)와 메타맵(EL-LPRC-2-01 E2771, 바다 항해·챌린지 링·참가자 섬에서 우클릭과 같은 메뉴, 빈 바다 판정 누락 수정) 실제 창 · WB-LPRC-4 조각 회전 버튼(E2933, 다리·회전 가능한 유닛을 집은 동안 우측 하단에 보이고 한 번 누를 때 한 번 회전, 웹 Chromium 터치 e2e) · EL-LPRC-3 새 Windows x64 ZIP 실제 창의 회전 버튼(E2944). 자연 생성 크리스탈과 실물 터치 기기는 M5-05(UV-4) 사용자 확인이다. 세부와 체크 원문은 [E2938 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261222-through-wb04-e2938)·[E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)·[E2195 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2195) 0.10절. [설정](docs/webpj-long-press-settings-1906-20261211.md) · [물리/폴링](docs/webpj-long-press-input-1910-20261211.md) · [회귀](docs/webpj-long-press-regression-1912-20261211.md) · [Electron 설정](docs/elecpj-long-press-options-1922-20261211.md) · [직접 큐](docs/elecpj-long-press-direct-queue-1923-20261211.md) · [편집기](docs/elecpj-long-press-editor-1924-20261211.md) · [메타맵](docs/elecpj-meta-interaction-2772-20261218.md) · [회전 버튼](docs/webpj-elecpj-rotate-button-2933-20261222.md) · [실제 창·배포본](docs/webpj-elecpj-rotate-distribution-2944-20261223.md)
 
-- [ ] **EL-LPRC-3 Electron 실제 창의 조각 회전 버튼** [검증] — E2933은 공유 소스·웹 Chromium 터치 e2e·Electron 편집기 정리 시험까지 했고, E2935 새 ZIP 확인에도 버튼 화면은 넣지 않았다. 완료 기준: Electron 개발 실행 또는 새 Windows x64 ZIP의 일반 미션에서 다리·회전 가능한 유닛을 집을 때 버튼 표시, 누를 때마다 회전, 배치·취소 뒤 숨김, 전체화면·해상도 변경 뒤 위치를 관측한 기록(편집기 유닛·다리 배치는 사용자 제한, UV-2). EV-5.
+- [x] **EL-LPRC-3 Electron 실제 창의 조각 회전 버튼** [검증] — E2944. 새 Windows x64 ZIP에서 다리·썬더 캐논 표시와 회전, 배치·취소 뒤 숨김, 1280×720·전체화면 위치를 관측했다(편집기 배치는 UV-2 제한). [기록](docs/webpj-elecpj-rotate-distribution-2944-20261223.md)
 
 <a id="user-reports-20261210"></a>
 
@@ -248,7 +247,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | EV-2 새 C++ 세 창 수집: 다른 시작·Deck·Factory 조합 | 완료(EL-9-06~10·75~79, E2896~E2922) | [조합](docs/elecpj-factory-state-combos-2896-20261222.md)·[Deck 관측](docs/elecpj-production-deck-observation-2900-20261222.md) | 조합별 차이0 또는 원인 판정 | — | 자율 |
 | EV-3 재접속 세 Client C++↔JS | EL-9-80·81·85·11·86·12~15 | 호스트 끊김→선출 인수/원격 재입장 장면을 실제 C++ 세 창에서 MOD 끔/켬 두 구성으로 수집하고(`--reconnect-remote`, E2928) 같은 입력 JS 세 Client로 재생한다. E2928 수집은 `elecpj/tests/fixtures/cpp-lan-socket-input-e2937`(host·peer·remote·remote2)로 포장했고 `NETSTORM_REPLAY_RECONNECT=1`일 때만 `cpp-runtime-crt-start.test.mjs`가 재생한다(E2937). 초안 `extracted/lan-battle-reconnect-three-draft-1903.mjs`를 i3a1 시간 소켓 검사와 합친다 | 항목별 차이0 또는 원인 판정, 포트/수명 반납(차이 임의 마스킹·성공 주입 없음) | EV-1 재생 장치, EL-9-13은 EL-9-17 | 자율 |
 | EV-4 실제 로컬 TCP 메타 두 앱 | EL-9-19·27·46·65·68·82·83·EL-CP1518-1 | 내장 서버의 개발/배포 두 앱으로 서버 명령 페이지·`Zsend` 왕복·항해 거절 안내·NSInfo HUD 종단·메타 한국어를 한 세션군에서 관측한다(`smoke-multiplayer-lobby.mjs`·`packaged-test-session.mjs` 계열). 시작 인계(EL-9-65)와 그 뒤 항목(82·CP1518-1)은 서로 다른 두 PC가 필요하다 | 항목별 기준과 Client 종료0·포트 반납 | EL-9-19·27 구현 | 자율 |
-| EV-5 실제 elecpj 두 창 LAN 잔여 | EL-9-36·70·EL-LPRC-3·EL-5-01·WB/EL-CP1546-3 (EL-9-31·32·34·35·40·42·54·66·67·71~73·EL-11-09 완료) | 개발/새 배포 두 실행본(`smoke-lan-battle-start.mjs`·`packaged-test-session.mjs`·`native-test-window.mjs`)으로 검색34/35의 실제 화면 결합, 참가자 종료 뒤 호스트 이탈 안내의 CPP 두 창 대조, 새 ZIP의 회전 버튼·생산 경계를 관측하고 모든 종료 시간을 기록한다(새 ZIP의 시작 순서·커서·Edit 로딩창은 E2935 완료) | 항목별 기준. EL-5-01은 실제 창 종료 기록으로 원인 구분 | 없음 | 자율 |
+| EV-5 실제 elecpj 두 창 LAN 잔여 | EL-9-36·70·EL-5-01 (EL-9-31·32·34·35·40·42·54·66·67·71~73·EL-11-09·EL-LPRC-3·WB/EL-CP1546-3 완료) | 개발/새 배포 두 실행본(`smoke-lan-battle-start.mjs`·`packaged-test-session.mjs`·`native-test-window.mjs`)으로 검색34/35의 실제 화면 결합, 참가자 종료 뒤 호스트 이탈 안내의 CPP 두 창 대조를 관측하고 모든 종료 시간을 기록한다(새 ZIP의 시작 순서·커서·Edit 로딩창은 E2935, 회전 버튼·생산 경계는 E2944 완료) | 항목별 기준. EL-5-01은 실제 창 종료 기록으로 원인 구분 | 없음 | 자율 |
 | EV-6 cpppj 교차 접속 | EL-9-38·39 | 현재 CPP 제품 R.exe/Netstorm.exe(격리 사용자 자료)와 elecpj 내장 서버/Client를 서버 선기동·Client 선기동 두 순서로 교차한다 | 순서별 검색·입장·Start 결과 | EV-5(검색 마감) | 자율 |
 | EV-8 대응표 정적 판정 | EL-9-16(EL-9-69·EL-8-07은 E2865, EL-9-37은 E2325, EL-8-05는 E2758 완료) | `npm --prefix elecpj run port-map`·Electron 대응표 base/note·단위 문서의 행별 판정(창 실행 없음) | 행 판정 기록 | EV-3 | 자율 |
 | EV-14 18차 향상된 에셋(2026-12-22 등록) | EL-14-02~04 | 개발 실행과 새 Windows x64 ZIP(그리고 WSL Linux x64 ZIP)에서 같은 격리 사용자 자료로 메인 메뉴·Options·1-1을 향상 꺼짐/켜짐 두 상태로 캡처하고, 같은 장면의 DN 캡처와 나란히 대조한 뒤 DN↔EL `options.cfg` 교차 읽기를 확인한다 | 항목별 기준(꺼짐 픽셀 동일, 켜짐 누락·어긋남0, 교차 일치) | DN-ENH-1(묶음)·EL-14-01 | 자율 |
@@ -434,7 +433,7 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 - [x] **제품·검사 계약 반영** — WB/EL-CP1529-1(BYTE HP, E2834)·1514-1(E2835)·1541-1(E2878)·1515-2(룬, E2884)·1537-1(E2881)·1544-1(E2886)·1530-1(E2887)·1530-2(E2922~E2924), EL-CP1512-1(메타 번개, E2838)·1515-1(E2881)·1522-1(삭제 억제, E2866)·1526-1·2(E2872·E2880)·1527-1·2(E2867·E2870)·1528-1·2(E2873·E2879). 항목별 원문은 [E2931 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261222-through-wb04-e2931) 3.6·7.4절에 있다.
 - CP1519 메타 정보창 두 창 판정: 웹①(메타 정보창 미사용)·EL①(`client-ns-input.js`의 재부착 후 소비가 E2779에서 이미 반영). [CPP 근거](docs/testing/cpp-meta-info-1519-20261221.md)
 - [ ] **EL-CP1518-1 메타→전투의 준비 Core — 메타 두 앱 실행 확인만 남음.** 웹①(GeneralBattle 미설치), EL②. 제품/생성자 수정과 일반·메타 포인터 검사는 E2857(`b3476d879`)에서 끝났다. 완료 기준: 실제 메타 두 Client의 입력 중 시작·최종 전투14·입력 정리·정상 종료. 메타 전투 시작은 서로 다른 두 PC가 필요해 EL-9-65와 같은 실행이다. EV-4·UV-5. [CPP 근거](docs/testing/cpp-native-core-1518-20261221.md) · [E2857](docs/elecpj-prepared-meta-core-2857-20261221.md)
-- [ ] **WB/EL-CP1546-3 판본별 배포 확인.** 완료: 생산 경계의 웹 운영 번들(E2827)·새 EL ZIP(E2829), LAN의 EL 자체 두 창(E2925~E2932), 단위별 관문. 남음: 현재 소스의 새 웹 공개 자산과 새 EL ZIP에서 실제 진입·해당 언어·생산 199/200/201·299/300/301·차감 재확인(EL-LPRC-3와 같은 새 ZIP 실행; E2935의 새 ZIP 확인 EL-11-09는 시작 순서·커서·Edit 로딩창만 봤다)과 최종 소스의 정기 전체 회귀.
+- [x] **WB/EL-CP1546-3 판본별 배포 확인.** E2944: 새 웹 전체 ZIP(공개 자산511 해시 일치)과 새 EL ZIP에서 진입·한국어·생산 199/200/201·299/300/301·차감을 확인했다. 앞선 확인은 E2827·E2829·E2925~E2932, 최종 소스 정기 전체는 E2943이다. [기록](docs/webpj-elecpj-rotate-distribution-2944-20261223.md)
 - [x] **WB/EL-CP1546-5 웹 대응표 판정 필요9행(E2940).** 9행의 base를 갱신하고 웹/EL 판정을 note에 남겼다. `port-map` ②/③ 0행, 남은 표시 10행은 제외 분류 ① 자동이다. [근거](docs/webpj-cp1546-row-base-2940-20261223.md)
 
 - **2026-12-22 E2938 뒤 재검사(오류0):** 웹1,160행·port275/session732·partial/todo0·오류0, 기준선 뒤 cpppj 변경 표시19행(① 자동10·②/③ 9, WB/EL-CP1546-5)·대응표 밖56파일이다. Electron228행은 원천과 일치하고(port124·adapt42·partial47·skip14·제외1) 경계56파일·28곳/15파일이다. Electron 도구는 base 신선도를 검사하지 않으므로 새 CPP 변경은 따로 감사한다.
@@ -690,7 +689,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-14-04 검증·배포** [검증] — 완료 기준: Windows x64·ARM64, Linux x64·ARM64, 맥 패키지 스크립트가 묶음과 출처/고지를 넣음(도구·AI 모델 미포함), Windows x64·Linux x64(WSL) 압축 해제본의 두 상태 확인과 크기 기록. ARM64·맥 실행은 UV-5. EV-14.
 <a id="el-single-play-check"></a>
 - [x] **EL-SPV-1 Electron 실제 창 싱글플레이 승리·진행 저장 확인(2026-12-11 사용자 결정 등록, 상위 수에 세지 않음).** 개발 실행(EL-SPV-1a E2132)과 새 Windows x64 ZIP 압축 해제본(EL-SPV-1b E2134)에서 각각 새 격리 데이터의 1-1 아군 AI 자연 승리·`Saves/options.cfg` 완료값·별도 프로세스 재시작·실제 1-2 브리핑을 확인했다. 기본 자금·기술·난이도·규칙을 유지했다(E2131 아군 AI 시작 보존 확인). [개발](docs/elecpj-ally-campaign-victory-2132-20261212.md) · [ZIP](docs/elecpj-packaged-ally-victory-2134-20261212.md)
-- **사용자 추가 요구 EL-LPRC-1~3(2026-12-06 등록, 상위 수에 세지 않음, EL-LPRC-1·2 완료 E1922~E1924·E2771, EL-LPRC-3 회전 버튼 실제 창 남음).** 체크와 완료 기준은 [0.10](#long-press-right-click)에 있다. 웹 공유 입력 변환(WB-LPRC-2)·회전 버튼(WB-LPRC-4) 위에서 `options.cfg` 교차 호환과 편집기·메타맵·실제 창 경로를 확인한다.
+- **사용자 추가 요구 EL-LPRC-1~3(2026-12-06 등록, 상위 수에 세지 않음, EL-LPRC-1·2 완료 E1922~E1924·E2771, EL-LPRC-3 회전 버튼 실제 창 E2944).** 체크와 완료 기준은 [0.10](#long-press-right-click)에 있다. 웹 공유 입력 변환(WB-LPRC-2)·회전 버튼(WB-LPRC-4) 위에서 `options.cfg` 교차 호환과 편집기·메타맵·실제 창 경로를 확인한다.
 
 <a id="el-decisions"></a>
 
