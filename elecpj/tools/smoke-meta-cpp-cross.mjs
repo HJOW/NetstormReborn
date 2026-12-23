@@ -7,6 +7,10 @@
 //   CROSS_CASE=search-frames     : R.exe 선기동 뒤 elecpj 검색의 프레임별 State 다섯 블록(old·phase·immediate·current·next 첫 DWORD) 전환을 기록한다(EL-9-36).
 //   CROSS_CASE=search-quit       : 서버 없이 검색(35) 중 게임의 정상 종료를 요청해 종료 시간·코드와 UDP 반납을 본다(EL-9-36·EL-5-01).
 //   CROSS_CASE=search-cancel     : 서버 없이 검색(35) 중 진행 창 Cancel(원문 LeaveBattle,3)을 눌러 cpppj처럼 State3→4로 메인 메뉴에 돌아가는지 보고, R.exe를 띄워 다시 Multiplayer→검색→메타까지 재시도한다(EL-9-36).
+//   CROSS_CASE=ring-seat         : elec-server-first처럼 만난 뒤 elecpj가 가장 작은 번호의 링에 앉고, CPP는 환영 창을 닫고 화면을 남긴다. CROSS_CPP_RING=x,y가 있으면
+//                                  CPP도 그 화면점(앞선 보정 실행의 CPP 화면에서 고른 같은 링 좌석)을 눌러 앉고, 두 화면의 PlayerInfo 패널을 남긴다(EL-9-46, E2984).
+//                                  CROSS_RING_ORDER=cpp-first면 CPP가 먼저 앉아 Battlemaster가 된다.
+//                                  CPP 11.01의 메타 로컬 검색은 CLI 스크립트에서만 열리므로(MCP·실제 UI의 Connect!는 LAN 대기실) 예약 입력을 쓰며, 메타 배치가 실행마다 같다는 관찰에 기댄다.
 // 게임 자료는 originals를 결과 폴더 안으로 복사해 쓴다(원본은 읽기만 한다). 실제 창을 띄우므로 AGENTS.md의 실행 확인 규칙(예외 호스트는 자율)을 따른다.
 // 메타 링 전투 Start는 이 도구의 범위 밖이다(검색·로그인·메타 진입과 상대 표시까지).
 /* global window */
@@ -27,7 +31,7 @@ const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-cpp-
 // NETSTORM_META_PACKAGE가 있으면 개발 실행 대신 그 배포 폴더(package.mjs 출력)의 실행 파일로 elecpj를 띄운다(EL-9-36 배포 확인).
 const packaged = process.env.NETSTORM_META_PACKAGE ? path.resolve(process.env.NETSTORM_META_PACKAGE) : null;
 const crossCase = process.env.CROSS_CASE || 'cpp-server-first', basePort = Number(process.env.CROSS_BASE_PORT || 18760), broadcastPort = basePort + 1;
-const CASES = new Set(['cpp-server-first', 'elec-search-first', 'elec-server-first', 'cpp-search-first', 'search-frames', 'search-quit', 'search-cancel']);
+const CASES = new Set(['cpp-server-first', 'elec-search-first', 'elec-server-first', 'cpp-search-first', 'search-frames', 'search-quit', 'search-cancel', 'ring-seat']);
 if (!CASES.has(crossCase)) throw new Error('알 수 없는 CROSS_CASE: ' + crossCase);
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
 const report = { case: crossCase, packaged, basePort, broadcastPort, stages: [], apps: [], processes: [] };
@@ -84,16 +88,17 @@ async function startRoot(game) {
 
 // CPP Netstorm.exe를 실제 메뉴·이름 입력 뒤 searchFrame에 로컬 검색을 시작하는 CLI 입력으로 띄운다. 30프레임마다 보고를 남긴다.
 // preReports면 검색 120프레임 전부터 10프레임마다 'pre-<프레임>' 보고를 남겨 다른 쪽이 CPP 진행을 따라올 수 있게 한다.
-function startCppClient(game, searchFrame, frames, preReports = false) {
+function startCppClient(game, searchFrame, frames, preReports = false, extraSteps = []) {
     const steps = ['20\tclick\tMultiplayer', '40\ttext\tCppMeta', '55\tclick\tscreen:480,420', '90\treport\tfort'];
     if (preReports) for (let frame = searchFrame - 120; frame < searchFrame; frame += 10) steps.push(`${frame}\treport\tpre-${frame}`); // 검색 직전 진행 표지다.
     steps.push(`${searchFrame}\ttest-local-server-search\tlocal`);
     for (let frame = searchFrame + 30; frame < frames; frame += 30) steps.push(`${frame}\treport\tmeta-${frame}`); // 메타 진입 뒤 상태를 주기적으로 남긴다.
     for (const frame of [searchFrame + 300, searchFrame + 450]) steps.push(`${frame}\tsnapshot\t${path.join(output, `cpp-meta-${frame}.bmp`)}`); // 메타 진입 뒤 화면 대조용(EL-9-46).
+    steps.push(...extraSteps); // 사례별 추가 예약 입력(ring-seat의 환영 창 닫기·링 좌석 클릭·화면)이다.
     steps.sort((left, right) => Number(left.split('\t')[0]) - Number(right.split('\t')[0]));
     steps.push(`${frames - 5}\tsnapshot\t${path.join(output, 'cpp-meta.bmp')}`);
     fs.writeFileSync(path.join(output, 'cpp-steps.tsv'), steps.join('\n') + '\n', 'utf8');
-    const settings = `welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;edgeScroll=0;SCREENW=1024;SCREENH=768;currentLanguage=english;registeredSubId=6357011;gameServerPort=6999;rootServerBasePort=${basePort};rootServerBroadcastPort=${broadcastPort};rootServerExe=R.exe;lastMultiplayerFort=CppMeta;tracelevel=29`;
+    const settings = `welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;edgeScroll=0;SCREENW=1024;SCREENH=768;currentLanguage=english;registeredSubId=6357011;gameServerPort=6999;rootServerBasePort=${basePort};rootServerBroadcastPort=${broadcastPort};rootServerExe=R.exe;lastMultiplayerFort=CppMeta;tracelevel=29${crossCase === 'ring-seat' ? ';passedDiags=1' : ''}`; // ring-seat는 CPP가 Battlemaster가 될 수 있게 진단 통과로 둔다(미통과면 먼저 앉을 때 'You Have Not Passed the Diagnostics' 창).
     return launch('cpp', cppExe, ['--run', game, '--window', '--no-audio', '--set', settings, '--frames', String(frames), '--ui-script', path.join(output, 'cpp-steps.tsv'), '--ui-report', path.join(output, 'cpp-report.tsv')], game, { NETSTORM_USER_DATA: path.join(output, 'cpp-user') });
 }
 // CPP Client의 stderr에 찍힌 State 전환 순서(중복 제거)다.
@@ -197,6 +202,73 @@ function processTree(pid) {
     return [...tree];
 }
 
+// ring-seat의 CPP 총 프레임(CROSS_RING_FRAMES, 닫기 관찰은 CPP 프레임 끝과 겹치지 않게 늘린다)과 예약 프레임이다. 메타 진입(약 400프레임) 뒤 환영 창을 닫고, 카메라 하강이 끝난 뒤 화면을 남긴다.
+const RING_FRAMES = Number(process.env.CROSS_RING_FRAMES || 2100), RING_OK = 650, RING_CALIBRATE = 1000, RING_CLICK = 1100;
+const cppRing = process.env.CROSS_CPP_RING ? process.env.CROSS_CPP_RING.split(',').map(Number) : null;
+// ring-seat 변형: CROSS_RING_SERVER=cpp면 CPP R.exe를 서버로 먼저 띄운다(elecpj는 Client). CROSS_RING_CLOSE=1이면 마지막 화면 뒤 elecpj만 닫고 CPP의 생존을 본다.
+const ringCppServer = crossCase === 'ring-seat' && process.env.CROSS_RING_SERVER === 'cpp', ringClose = process.env.CROSS_RING_CLOSE === '1';
+// CROSS_RING_READY=1이면 두 쪽이 앉은 뒤 각자 자기 PlayerInfo 행의 준비 단추(□)를 누른다. CPP는 1550프레임에 자기 행 단추(Battlemaster면 첫 행, 아니면 둘째 행)를 누른다.
+const ringReady = process.env.CROSS_RING_READY === '1', ringCppFirst = process.env.CROSS_RING_ORDER === 'cpp-first';
+// ring-seat의 CPP 추가 예약 입력이다. 환영 창 OK(없으면 건너뜀) → 보정 화면 → (좌표가 있으면) 링 좌석 클릭 → 착석 화면들.
+function ringSteps() {
+    const steps = [`${RING_OK}\tclick-if\tOK`, `${RING_CALIBRATE}\tsnapshot\t${path.join(output, 'cpp-ring-calibrate.bmp')}`];
+    if (cppRing && ringReady) steps.push(`1550\tclick\tscreen:11,${ringCppFirst ? 45 : 80}`); // CPP 자기 행 준비 단추(패널 행 y: 첫 행 45, BATTLEMASTER 표시 뒤 둘째 행 80)다.
+    if (cppRing) { steps.push(`${RING_CLICK}\tclick\tscreen:${cppRing[0]},${cppRing[1]}`); for (const frame of [1400, 1700, 2000]) steps.push(`${frame}\tsnapshot\t${path.join(output, `cpp-ring-${frame}.bmp`)}`); } // 앉은 뒤 패널이 갱신되는 시점을 여러 번 남긴다.
+    return steps;
+}
+// elecpj 화면에서 링 원점의 페이지 좌표를 찾는다(smoke-meta-start.mjs와 같은 방식). battle이 없으면 가장 작은 번호의 링이다.
+async function ringCenter(app, battle) {
+    return app.page.evaluate(battle => {
+        const game = window.netstorm, cs = game.platform.extensions.invoke('network.client', () => null, game).client().challengeGlobals(), world = game._campaignWorld, pool = world.session().core().pool, view = world.mapView(), found = new Map();
+        for (let y = view.top; y < view.bottom; y += 4) for (let x = view.left; x < view.right; x += 4) { // 보이는 화면을 훑어 링 객체를 번호별로 모은다.
+            const sid = world.pick(x, y); if (!sid) continue; const raw = pool.slot(sid); if (raw[10] !== cs.battleType) continue;
+            const id = raw[0xc] | raw[0xd] << 8; if (!found.has(id)) found.set(id, sid);
+        }
+        const id = battle ?? Math.min(...found.keys()), sid = found.get(id); if (!sid) return null;
+        const raw = pool.slot(sid), bytes = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), point = game._clientGameplay.camera().snapshot().project(bytes.getFloat32(0xe, true), bytes.getFloat32(0x12, true)), rect = game.canvas.getBoundingClientRect(), scale = rect.width / game._layout.logicalWidth;
+        return { battle: id, logical: { x: Math.round(point.x), y: Math.round(point.y) }, x: rect.left + point.x * scale, y: rect.top + point.y * scale };
+    }, battle);
+}
+// elecpj 자기 PlayerInfo 패널의 준비·Start 단추 위치와 값을 읽는다(smoke-meta-start.mjs와 같은 방식). 없으면 panel:null이다.
+async function ownPanel(app) {
+    return app.page.evaluate(() => {
+        const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(), sx = rect.width / game._layout.logicalWidth, sy = rect.height / game._layout.logicalHeight;
+        const owner = game._clientGameplay.player.battleOwner >>> 0;
+        const center = token => { const bounds = root.collection().bounds(token); return bounds ? { x: rect.left + (bounds.left + bounds.right) / 2 * sx, y: rect.top + (bounds.top + bounds.bottom) / 2 * sy, visible: Boolean(root.node(token)?.flags & 1) } : null; };
+        for (const token of root.createState().entries) { // 살아 있는 Gump 노드 중 자기 PlayerInfo 패널만 고른다.
+            if (!token) continue; const node = root.node(token);
+            if (!node || !('start' in node) || !('button' in node) || !('master' in node) || (node.player >>> 0) !== owner || !node.player) continue;
+            return { owner, ready: center(node.button), start: center(node.start), readyValue: root.node(node.button)?.value ?? null, startEnabled: root.node(node.start)?.enabled ?? null };
+        }
+        return { owner, panel: null };
+    });
+}
+// ring-seat 본 흐름: elecpj가 링 왼쪽 좌석에 앉고, CPP 보정 화면(과 좌표가 있으면 CPP 착석 화면)을 기다려 같은 시점의 elecpj 화면을 남긴다.
+async function ringSeat(app) {
+    const ring = await ringCenter(app); report.elecRing = ring; assert.ok(ring, 'elecpj 화면의 링');
+    // CROSS_RING_ORDER=cpp-first면 CPP가 먼저 앉아 Battlemaster가 되도록 CPP 착석 첫 화면(1400) 뒤에 elecpj가 앉는다(같은 시점끼리 대조용).
+    const cppFirst = ringCppFirst && cppRing;
+    if (cppFirst) { const first = path.join(output, 'cpp-ring-1400.bmp'); await until(() => (fs.existsSync(first) && fs.statSync(first).size > 0) || cpp.entry.exit !== null, 180000, 200, 'CPP 먼저 착석'); }
+    await app.page.mouse.click(ring.x - 80, ring.y + 5, { delay: 80 }); await app.page.waitForTimeout(6000);
+    await app.page.screenshot({ path: path.join(output, 'elec-ring-seated.png') });
+    const calibrate = path.join(output, 'cpp-ring-calibrate.bmp');
+    await until(() => (fs.existsSync(calibrate) && fs.statSync(calibrate).size > 0) || cpp.entry.exit !== null, 120000, 200, 'CPP 보정 화면');
+    await app.page.screenshot({ path: path.join(output, 'elec-ring-calibrate.png') });
+    if (!cppRing) return;
+    // CPP 착석 화면을 하나씩 기다리며 같은 시점의 elecpj 화면을 남긴다.
+    for (const frame of [1400, 1700, 2000].filter(frame => !cppFirst || frame > 1400)) {
+        const shot = path.join(output, `cpp-ring-${frame}.bmp`); await until(() => (fs.existsSync(shot) && fs.statSync(shot).size > 0) || cpp.entry.exit !== null, 120000, 200, 'CPP 착석 화면 ' + frame); await app.page.screenshot({ path: path.join(output, `elec-ring-${frame}.png`) });
+        // 두 쪽이 앉은 뒤(첫 비교 화면 다음) elecpj도 자기 준비 단추를 누른다. CPP는 예약 입력(1550)으로 누른다.
+        if (ringReady && frame === (cppFirst ? 1700 : 1400)) { const panel = await ownPanel(app); report.elecReadyBefore = panel; assert.ok(panel?.ready, 'elecpj 자기 PlayerInfo 준비 단추'); await app.page.mouse.click(panel.ready.x, panel.ready.y, { delay: 80 }); await app.page.waitForTimeout(1500); report.elecReadyAfter = await ownPanel(app); }
+    }
+    report.elecRingAfter = await ringCenter(app, ring.battle);
+    if (!ringClose) return;
+    // elecpj만 닫고(서버가 elecpj면 서버도 함께 닫힘) 10초 동안 CPP가 살아 있는지와 치명 로그를 본다.
+    const closedAt = Date.now(); await app.handle.close().catch(error => { report.ringCloseError = String(error); }); app.handle = null;
+    await until(() => cpp.entry.exit !== null, 10000, 200, 'CPP 종료 관찰').catch(() => {});
+    const logs = path.join(output, 'cpp-user', 'logs'), fatal = fs.existsSync(logs) ? fs.readdirSync(logs).flatMap(name => fs.readFileSync(path.join(logs, name), 'utf8').split(/\r?\n/u).filter(line => line.includes('[FATAL]'))) : [];
+    report.ringClose = { cppExit: cpp.entry.exit, afterMilliseconds: Date.now() - closedAt, fatal };
+}
 let elec = null, rootServer = null, cpp = null;
 try {
     const game = prepareGame();
@@ -250,9 +322,10 @@ try {
         assert.ok(report.elecStates.lastIndexOf(36) > report.elecStates.lastIndexOf(4), '재시도에서 R.exe 발견'); assert.ok(report.tcpPaired, '재시도 뒤 TCP 양끝 일치'); assert.ok(report.elecNames.includes('ElecMeta'), '재시도 뒤 메타 참가자');
     } else { // EL-9-39: elecpj 내장 서버 ↔ CPP Client.
         elec = await openElec('Elec');
-        if (crossCase === 'elec-server-first') {
+        if (crossCase === 'elec-server-first' || crossCase === 'ring-seat') {
+            if (ringCppServer) { rootServer = await startRoot(game); report.stages.push({ name: 'root-ready', time: Date.now() }); }
             await startElecSearch(elec); await elecEnterMeta(elec, 120000); report.stages.push({ name: 'elec-server-meta', time: Date.now() });
-            cpp = startCppClient(game, 100, 1100);
+            cpp = crossCase === 'ring-seat' ? startCppClient(game, 100, RING_FRAMES, false, ringSteps()) : startCppClient(game, 100, 1100);
         } else {
             // elecpj는 내장 서버가 되기 전 자기 검색 기한(약 5초)을 먼저 쓴다. 그래서 elecpj 검색을 먼저 시작하고 CPP 검색이 1~2초 뒤 시작되게 맞춰,
             // elecpj 내장 서버의 UDP bind(37) 시점에 CPP 검색 소켓이 이미 열려 있게 한다(CPP Client 쪽 UDP 선점). CPP 진행은 검색 전 보고 표지로 따라간다.
@@ -278,17 +351,18 @@ try {
             assert.ok(report.tcpPaired, 'elecpj ↔ CPP가 띄운 R.exe TCP 양끝 일치'); assert.ok(report.cppStates.includes(37) && report.cppStates.includes(38), 'CPP가 서버 실행(37·38)');
         } else {
             report.server = 'elecpj';
-            await until(() => { if (cpp.entry.exit !== null) return true; return cppStates().includes(33) && tcpPaired([cpp.child.pid], elecTree); }, 90000, 300, 'CPP 메타 진입').catch(error => { report.cppWaitError = error.message; });
+            await until(() => { if (cpp.entry.exit !== null) return true; return cppStates().includes(33) && (ringCppServer || tcpPaired([cpp.child.pid], elecTree)); }, 90000, 300, 'CPP 메타 진입').catch(error => { report.cppWaitError = error.message; });
             report.tcpPaired = tcpPaired([cpp.child.pid], processTree(elec.pid)); report.cppStates = cppStates();
             await elec.page.waitForTimeout(4000); report.elecSampled = await elecSampled(elec); report.elecStates = elecStates(elec); report.elecNames = await metaNames(elec);
             await elec.page.screenshot({ path: path.join(output, 'elec-meta.png') });
-            assert.ok(report.elecStates.includes(37) && report.elecStates.includes(38), 'elecpj가 내장 서버를 실행(37·38)');
+            if (!ringCppServer) assert.ok(report.elecStates.includes(37) && report.elecStates.includes(38), 'elecpj가 내장 서버를 실행(37·38)');
             for (const state of [34, 35, 36, 26, 28, 29, 33]) assert.ok(report.cppStates.includes(state), 'CPP State ' + state);
-            assert.ok(!report.cppStates.includes(37), 'CPP가 자기 R.exe를 띄우지 않음(37 없음)'); assert.ok(report.tcpPaired, 'CPP ↔ elecpj 내장 서버 TCP 양끝 일치');
+            assert.ok(!report.cppStates.includes(37), 'CPP가 자기 R.exe를 띄우지 않음(37 없음)'); if (!ringCppServer) assert.ok(report.tcpPaired, 'CPP ↔ elecpj 내장 서버 TCP 양끝 일치');
             assert.ok(report.elecNames.includes('CppMeta'), 'elecpj 메타 참가자에 CPP 이름');
             // EL-9-46 화면 대조: CPP가 메타 진입 뒤 화면을 남길 때까지 기다렸다가 같은 시점의 elecpj 화면도 남긴다.
             const shot = path.join(output, 'cpp-meta-550.bmp');
             if (crossCase === 'elec-server-first') { await until(() => fs.existsSync(shot) && fs.statSync(shot).size > 0, 90000, 200, 'CPP 메타 화면'); await elec.page.screenshot({ path: path.join(output, 'elec-meta-sync.png') }); }
+            if (crossCase === 'ring-seat') await ringSeat(elec);
         }
     }
     assert.deepEqual(report.apps.flatMap(app => app.errors), []); assert.deepEqual(report.apps.flatMap(app => app.external), []);
