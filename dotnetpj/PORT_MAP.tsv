@@ -859,6 +859,8 @@ cpppj/src/client/QuickHelpWindow.h	Netstorm.Client/Gump/QuickHelpWindow.cs	af7e1
 cpppj/src/client/QuickHelpWindow.h	Netstorm.Client/Host/HostQuickHelpNodes.cs	1d5b1f43700cd3c74f048bf791c460bc2f23f154	port
 cpppj/src/client/QuickHelpWindow.h	Netstorm.Client/Host/HostQuickHelpPictures.cs	1d5b1f43700cd3c74f048bf791c460bc2f23f154	port
 cpppj/src/client/QuickHelpWindow.h	Netstorm.Client/Host/HostQuickHelpWindow.cs	1d5b1f43700cd3c74f048bf791c460bc2f23f154	port
+cpppj/src/client/RawAiDebugMenu.cpp	Netstorm.Client/Input/RawAiDebugMenu.cs	4b62b6d13a3814bc0896c6800b9ce706f6fdac41	port
+cpppj/src/client/RawAiDebugMenu.h	Netstorm.Client/Input/RawAiDebugMenu.cs	4b62b6d13a3814bc0896c6800b9ce706f6fdac41	port
 cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Client/Gump/BackgroundGifStorage.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Client/Host/HostBackgroundGifs.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Game/ClientHostGame.BackgroundGifs.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session

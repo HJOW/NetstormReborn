@@ -257,8 +257,36 @@ public sealed partial class ClientHostGame
                 LocalOwner = () => session.MissionPlayer.BattleOwner,
                 MaximumHp = target => session.Reward.MaxHitPoints(target),
                 EventZero = target => session.PlayerProcesses.FindEvent(target, 0) is not null,
-                HasBrain = target => target is >= 0 and < 9 && session.PlayerRecords[checked((int)target * 180 + 0xb0)] != 0,
-                AiMenu = _ => throw new InvalidOperationException("월드 객체 메뉴의 AI 메뉴 미연결(R6-G5c2b)"),
+                // cpp RawCampaignSession 6343행처럼 대상 SID의 소유자 Player 행 +0xb0 DWORD(brain)를 본다. (2026-12-24 DN 2.429: 인자를 소유자로 오해해 항상 거짓이던 것을 바로잡았다.)
+                HasBrain = target =>
+                {
+                    uint owner = session.Pool.Slot(target)[34];
+                    if (owner >= 9) throw new ArgumentOutOfRangeException(nameof(target), "신전 메뉴 Player 범위");
+                    return owner != 0 && BinaryPrimitives.ReadUInt32LittleEndian(session.PlayerRecords.AsSpan(checked((int)owner * 180 + 0xb0), 4)) != 0;
+                },
+                // 원문 413dd0 AI 디버그 메뉴다. showSoftAsserts가 0이면 효과 없이 돌아간다(cpp OpenAiDebugMenu). 2026-12-24 DN 2.429에서 이었다.
+                AiMenu = owner => RawAiDebugMenu.Open(owner, new AiDebugMenuReads
+                {
+                    Checking = () => unchecked((uint)_gameplay.AiDebug.Checking.Value),
+                    Player = number => session.PlayerRecords.AsMemory(checked((int)number * 180), 180),
+                    Body = token => session.AiBrainMemory.Bytes(token),
+                    Debug = address => _gameplay.AiDebug.Word(address),
+                    Command = address => address switch
+                    {
+                        0x542a34u => AiDebugCommandInput.AiReportingCommand,
+                        0x542a38u => AiDebugCommandInput.DebugSwitchCommand,
+                        0x5428d8u => 0x2000078u,
+                        _ => throw new ArgumentOutOfRangeException(nameof(address), "AI 메뉴 명령 전역 범위"),
+                    },
+                }, new AiDebugMenuHooks
+                {
+                    Format = (_, pattern, arguments) => FormatMenu(pattern, arguments),
+                    Header = value => menus.Controls.AddHeader(Encoding.Latin1.GetBytes(value)),
+                    Checked = (check, label, command, parameter, include, enabled) => menus.Controls.AddChecked(check, Encoding.Latin1.GetBytes(label), command, parameter, include, enabled),
+                    Begin = _ => menus.Widgets.BeginVertical(0),
+                    Take = () => menus.Menu.TakeCurrent(),
+                    Submenu = (label, child, enabled, check) => menus.Controls.AddSubmenu(Encoding.Latin1.GetBytes(label), child, enabled, check),
+                }),
                 Count = target => virtuals.Level(unchecked((uint)target)),
                 Translate = TranslateBytes,
                 HelpWord = () => _localState.HelpWord.Value ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 도움말 없음"),
@@ -272,21 +300,7 @@ public sealed partial class ClientHostGame
             });
             var opener = new RawWorldObjectMenuOpen(session.Pool, types, new WorldObjectMenuOpenHooks
             {
-                Altar = target =>
-                {
-                    var altarNeighbors = new RawSquidNeighbors(session.Pool, storage.Hash, storage.Spots, storage.Types, new RiftFrameCodeTables(session.WorldFrames));
-                    altarNeighbors.BindCurrentTypes(storage.Types);
-                    float[] center = altarNeighbors.Center(target);
-                    var finder = new RawSquidFinder(session.Pool, storage.Hash, storage.Types);
-                    int snappedX = unchecked((int)center[0]);
-                    int snappedY = unchecked((int)center[1]);
-                    for (int found = finder.Begin(new SquidSearchArea(unchecked(snappedX - 3), unchecked(snappedY - 3), unchecked(snappedX + 3), unchecked(snappedY + 3)), 1); found != 0; found = finder.Next())
-                    {
-                        uint type = session.Pool.Slot(found)[10];
-                        if (type < (uint)storage.Types.Count && (storage.Types[(int)type].Flags2 & 0x400000u) != 0) return found;
-                    }
-                    return 0;
-                },
+                Altar = target => FindNativeAltarOnDais(session, target),
                 Delegate = (altar, evt2) => OpenNativeWorldObjectMenu(session, altar, evt2),
                 BeginFancy = () => menus.Widgets.BeginFancy(),
                 Summary = target => info.Summary(target),
@@ -482,5 +496,29 @@ public sealed partial class ClientHostGame
             Hit = (sid, screenX, screenY) => renderer.Hit(sid, screenX, screenY, session.Gameplay.Camera.Snapshot, session.MissionPlayer.BattleOwner),
         };
         return new RawUserPick(session.Pool, storage.Types, hooks).Pick(x, y, force);
+    }
+
+    /// <summary>받침(Dais) 객체의 중심 ±3칸에서 현재 제단 TYPE(GameAux 제단 TYPE)인 첫 객체 SID를 찾는다. 받침 자신은 고르지 않는다. 없으면 0이다.</summary>
+    /// <param name="session">현재 월드 세션이다.</param>
+    /// <param name="dais">받침 SID다.</param>
+    /// <returns>같은 자리 제단 SID 또는 0.</returns>
+    /// <remarks>사용법은 객체 메뉴 열기와 좌클릭 선택이 받침을 제단으로 넘길 때 부른다(cpp RawCampaignSession의 두 altar 훅, `world.Find(x,y,AltarType)`).
+    /// 2026-12-24 DN 2.429에서 메뉴 열기의 본문을 옮겨 선택 경로와 함께 쓰게 했고, 제단 판정을 flags2 0x400000에서 cpp와 같은 정확한 제단 TYPE으로 바꿨다(받침이 같은 플래그면 선택 반복이 끝나지 않았다).</remarks>
+    private int FindNativeAltarOnDais(HostSession session, int dais)
+    {
+        var storage = _surfaceGlobals.Storage;
+        var altarNeighbors = new RawSquidNeighbors(session.Pool, storage.Hash, storage.Spots, storage.Types, new RiftFrameCodeTables(session.WorldFrames));
+        altarNeighbors.BindCurrentTypes(storage.Types);
+        float[] center = altarNeighbors.Center(dais);
+        var finder = new RawSquidFinder(session.Pool, storage.Hash, storage.Types);
+        int snappedX = unchecked((int)center[0]);
+        int snappedY = unchecked((int)center[1]);
+        // 받침 둘레의 객체 가운데 제단 TYPE을 찾는다.
+        for (int found = finder.Begin(new SquidSearchArea(unchecked(snappedX - 3), unchecked(snappedY - 3), unchecked(snappedX + 3), unchecked(snappedY + 3)), 1); found != 0; found = finder.Next())
+        {
+            uint type = session.Pool.Slot(found)[10];
+            if (found != dais && type == session.GameAux.AltarTypeBox.Value) return found;
+        }
+        return 0;
     }
 }

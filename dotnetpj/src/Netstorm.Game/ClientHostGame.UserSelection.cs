@@ -106,8 +106,9 @@ public sealed partial class ClientHostGame
             RangeType = type => RawSquidSelection.UsesRange(types[(int)type]) ? 1u : 0u,
             // 4ac9f0의 현재 내용물 SID다.
             Content = sid => session.PriestWorld.Carrier.FindContained(sid, 1, 0, 0),
-            // 447930의 같은 위치 제단 조회는 실제 월드 찾기가 없어 R6에서 잇는다.
-            Altar = _ => throw new InvalidOperationException("선택 제단 조회의 실제 월드 미연결(R6)"),
+            // 447930의 같은 위치 제단 조회다. 객체 메뉴 열기와 같은 받침→제단 찾기를 쓴다(cpp RawCampaignSession의 altar 훅).
+            // (2026-12-24 DN 2.429: 받침 좌클릭이 미연결 예외로 종료하던 것을 이었다.)
+            Altar = dais => FindNativeAltarOnDais(session, dais),
             // 425ed0의 현재 운반·이동 상태다.
             Moving = sid => session.PlayerProcesses.FindEvent(sid, 0x493) is not null ? 1u : 0u,
             // 426080의 실제 491 Regular 생성 경계다.

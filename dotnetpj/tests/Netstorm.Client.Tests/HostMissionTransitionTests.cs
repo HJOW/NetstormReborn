@@ -1275,6 +1275,39 @@ public sealed class HostMissionTransitionTests
         Assert.Contains(0x03000076u, commands);
     }
 
+    /// <summary>제단 받침(Dais)을 선택하면 같은 자리 제단으로 선택이 넘어가고 예외가 없다.</summary>
+    /// <remarks>2026-12-24 DN 2.429(R6-05)에서 추가했다. 선택의 Altar 훅이 미연결 예외를 던져 받침 좌클릭이 게임을 종료하던 것을 고정한다(cpp RawUserSelection 85행).</remarks>
+    [Fact]
+    public void SelectingDaisDelegatesToAltar()
+    {
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        uint daisType = session.GameAux.DaisTypeBox.Value;
+        uint altarType = session.GameAux.AltarTypeBox.Value;
+        Assert.NotEqual(daisType, altarType);
+        int priest = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+                && types[session.Pool.Slot(sid)[10]].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+        float px = BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[14..]), py = BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[18..]);
+        // 시험 준비: 사제 곁 같은 자리에 받침과 제단을 올린다.
+        var factory = (RawSquidFactory)typeof(HostSession).GetField("_terrainFactory", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        int dais = factory.Create(daisType, Netstorm.Core.Simulation.SidAllocation.Server);
+        int altar = factory.Create(altarType, Netstorm.Core.Simulation.SidAllocation.Server);
+        session.PopWorldObject(dais, px - 4, py, 0);
+        session.PopWorldObject(altar, px - 4, py, 0);
+        var storage = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage;
+        uint selected = game.EnsureNativeUserSelection(session, storage.Types, storage).Select((uint)dais, 0, 1);
+        Assert.Equal((uint)altar, session.Gameplay.Selection.Selected.Value);
+        Assert.NotEqual(0u, selected);
+    }
+
     /// <summary>사제가 지은 워크샾이 사제 도착 뒤 건설을 시작해 완공된다.</summary>
     /// <remarks>2026-12-19 2.300에서 추가했다. 도착 신호(정기 6700)를 받는 처리기가 없어 워크샾이 체력 0으로 남던 것을 고정한다.</remarks>
     [Fact]
