@@ -87,3 +87,12 @@ export function buildPaletteColorTable(logical) {
     }
     return Object.freeze({ basic: Object.freeze(basic), weather: Object.freeze([basic[5], basic[3], basic[1], named[9].index]), named: Object.freeze(named) });
 }
+
+// 돌 단추 세 색(검정 그림자·흰 글자·외곽선)을 색 번호 표에서 고른다. 외곽선은 회색 기본색이 아니라 명명 색 RGB(55,51,54)의 결과 번호다(cpppj GumpVisual ButtonColors, 전역 005bec38).
+// 사용: stoneState.palette = stoneButtonPalette(screen.colors()). 표에 그 색이 없으면 cpppj처럼 오류다.
+// (2026-12-23 E2979 EL-9-46: 창 돌 단추가 외곽선에 회색 basic[8]을 써서 메타 NSInfo 스크롤 단추 테두리가 cpppj와 다르던 차이 수정)
+export function stoneButtonPalette(colors) {
+    const edge = colors?.named?.find((color) => color.red === 55 && color.green === 51 && color.blue === 54);
+    if (!edge) throw new Error('돌 단추 외곽선 색 표가 적재되지 않았습니다.');
+    return { black: colors.basic[0], white: colors.basic[7], edge: edge.index };
+}

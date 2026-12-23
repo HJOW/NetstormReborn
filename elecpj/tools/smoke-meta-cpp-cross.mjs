@@ -89,6 +89,8 @@ function startCppClient(game, searchFrame, frames, preReports = false) {
     if (preReports) for (let frame = searchFrame - 120; frame < searchFrame; frame += 10) steps.push(`${frame}\treport\tpre-${frame}`); // 검색 직전 진행 표지다.
     steps.push(`${searchFrame}\ttest-local-server-search\tlocal`);
     for (let frame = searchFrame + 30; frame < frames; frame += 30) steps.push(`${frame}\treport\tmeta-${frame}`); // 메타 진입 뒤 상태를 주기적으로 남긴다.
+    for (const frame of [searchFrame + 300, searchFrame + 450]) steps.push(`${frame}\tsnapshot\t${path.join(output, `cpp-meta-${frame}.bmp`)}`); // 메타 진입 뒤 화면 대조용(EL-9-46).
+    steps.sort((left, right) => Number(left.split('\t')[0]) - Number(right.split('\t')[0]));
     steps.push(`${frames - 5}\tsnapshot\t${path.join(output, 'cpp-meta.bmp')}`);
     fs.writeFileSync(path.join(output, 'cpp-steps.tsv'), steps.join('\n') + '\n', 'utf8');
     const settings = `welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;edgeScroll=0;SCREENW=1024;SCREENH=768;currentLanguage=english;registeredSubId=6357011;gameServerPort=6999;rootServerBasePort=${basePort};rootServerBroadcastPort=${broadcastPort};rootServerExe=R.exe;lastMultiplayerFort=CppMeta;tracelevel=29`;
@@ -111,7 +113,7 @@ async function click(app, label) {
 // elecpj를 띄워 멀티 Fort까지 진행하고, 페이지 안에서 State 전환을 기록하는 감시를 건다. 검색 시작(next19)은 따로 한다.
 async function openElec(name) {
     const user = path.join(output, name, 'UserData'), app = { name, errors: [], external: [] }; report.apps.push(app);
-    new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
+    new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, ...(process.env.CROSS_LANGUAGE ? { language: Number(process.env.CROSS_LANGUAGE) } : {}) } }));
     const env = { ...process.env, NETSTORM_USER_DATA: user, NETSTORM_ROOT_PRESENCE_DATA: path.join(output, name, 'RootPresence') }; delete env.NODE_OPTIONS;
     if (packaged) { // 배포 실행 파일은 로컬 CDP로 붙는다. 서버 존재 자료 격리는 같은 환경 변수를 물려준다.
         process.env.NETSTORM_ROOT_PRESENCE_DATA = env.NETSTORM_ROOT_PRESENCE_DATA;
@@ -284,6 +286,9 @@ try {
             for (const state of [34, 35, 36, 26, 28, 29, 33]) assert.ok(report.cppStates.includes(state), 'CPP State ' + state);
             assert.ok(!report.cppStates.includes(37), 'CPP가 자기 R.exe를 띄우지 않음(37 없음)'); assert.ok(report.tcpPaired, 'CPP ↔ elecpj 내장 서버 TCP 양끝 일치');
             assert.ok(report.elecNames.includes('CppMeta'), 'elecpj 메타 참가자에 CPP 이름');
+            // EL-9-46 화면 대조: CPP가 메타 진입 뒤 화면을 남길 때까지 기다렸다가 같은 시점의 elecpj 화면도 남긴다.
+            const shot = path.join(output, 'cpp-meta-550.bmp');
+            if (crossCase === 'elec-server-first') { await until(() => fs.existsSync(shot) && fs.statSync(shot).size > 0, 90000, 200, 'CPP 메타 화면'); await elec.page.screenshot({ path: path.join(output, 'elec-meta-sync.png') }); }
         }
     }
     assert.deepEqual(report.apps.flatMap(app => app.errors), []); assert.deepEqual(report.apps.flatMap(app => app.external), []);

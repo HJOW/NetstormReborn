@@ -29,6 +29,7 @@ import { ClientMoneyDialog } from './client-money-dialog.js';
 import { ClientChatWindow } from './client-chat-window.js';
 import { createMixedGumpTextMeasure } from './client-text-entry-controls.js';
 import { decodeGumpTextContext } from '../render/gump-text-draw.js';
+import { stoneButtonPalette } from '../core/palette-colors.js'; // 돌 단추 세 색(외곽선은 명명 색 55,51,54)을 cpppj ButtonColors와 같게 고른다. (2026-12-23 E2979)
 
 // 공유 채팅 로그의 글자·그림 조각과 버퍼를 Client 수명에 보관한다. 현재 장치는 미션마다 교체해 이전 Session을 붙잡지 않는다.
 function clientMenuText(root, game, fonts, screen, colors, devices) {
@@ -55,7 +56,7 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
     const buttonState = new ButtonGumpState(), stoneState = new StoneButtonGumpState(), scrollState = new ScrollGumpState(), widgetState = new ScrollGumpWidgetState();
     Object.assign(buttonState, { valueEvent: 0x02000070, clickEvent: 0x0200002c, rightEvent: 0x02000012, repeatEvent: 0x0200002f, baseColor: 56 });
     Object.assign(scrollState, { clickEvent: 0x0200002c, repeatEvent: 0x0200002f, stepEvent: 0x0200002e, changeEvent: 0x02000036 });
-    stoneState.color = 49; stoneState.palette = { black: screen.colors().basic[0], white: screen.colors().basic[7], edge: screen.colors().basic[8] };
+    stoneState.color = 49; stoneState.palette = stoneButtonPalette(screen.colors());
     stoneState.backgroundType = backgroundType; stoneState.backgroundFrame = 1; widgetState.defaultType = backgroundType;
     let measureStone = null; // 돌 버튼의 글자 측정을 실제로 요청할 때만 기존 글꼴 장치를 검사한다.
     const scroll = new ClientScrollControls(root, { buttonState, stoneState, scrollState, widgetState, backgroundColor: () => 35,

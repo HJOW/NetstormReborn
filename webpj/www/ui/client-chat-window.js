@@ -23,6 +23,7 @@ import { copyDotCommandName } from './dot-command-register.js';
 import { GumpBackgroundAssets } from '../render/gump-background-draw.js';
 import { GumpGlyphColorState, decodeGumpTextContext } from '../render/gump-text-draw.js';
 import { displayTextCodec } from '../assets/display-text.js';
+import { stoneButtonPalette } from '../core/palette-colors.js'; // 돌 단추 세 색(외곽선은 명명 색 55,51,54)을 cpppj ButtonColors와 같게 고른다. (2026-12-23 E2979)
 
 // 공유 로그 버퍼의 원문 주소 토큰과 줄 수 한도(원본 `0x548758`, 128줄)이다. (2026-11-22 WB04-E1169)
 const SHARED_LOG = 0x548758;
@@ -54,7 +55,7 @@ export class ClientChatWindow {
         const buttonState = new ButtonGumpState(), stoneState = new StoneButtonGumpState(), scrollState = new ScrollGumpState(), widgetState = new ScrollGumpWidgetState(), entryState = new TextEntryGumpState();
         Object.assign(buttonState, { valueEvent: 0x02000070, clickEvent: 0x0200002c, rightEvent: 0x02000012, repeatEvent: 0x0200002f, baseColor: 56 });
         Object.assign(scrollState, { clickEvent: 0x0200002c, repeatEvent: 0x0200002f, stepEvent: 0x0200002e, changeEvent: 0x02000036 });
-        stoneState.color = 49; stoneState.palette = { black: colors.basic[0], white: colors.basic[7], edge: colors.basic[8] }; stoneState.backgroundType = parts.backgroundType; stoneState.backgroundFrame = 1; widgetState.defaultType = parts.backgroundType;
+        stoneState.color = 49; stoneState.palette = stoneButtonPalette(colors); stoneState.backgroundType = parts.backgroundType; stoneState.backgroundFrame = 1; widgetState.defaultType = parts.backgroundType;
         if (colors.named.length <= 33) throw new Error('채팅 창 실제 이름 팔레트 없음');
         entryState.brown = colors.named[9].index; entryState.black = colors.basic[0]; entryState.yellow = colors.basic[5];
         const shared = { buttonState, stoneState, scrollState, widgetState, backgroundColor: () => 35, type: (type) => assets.type(type), frame: (...args) => assets.frame(...args),

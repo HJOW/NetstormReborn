@@ -9,7 +9,7 @@ import path from 'node:path';
 import { REPO_ROOT } from './helpers.mjs';
 import { readRows } from './raw-support.mjs';
 import { GamePalette, buildScreenPalette } from '../www/assets/palette.js';
-import { PATCH_PALETTE_COLOR_COUNT, buildPaletteColorTable } from '../www/core/palette-colors.js';
+import { PATCH_PALETTE_COLOR_COUNT, buildPaletteColorTable, stoneButtonPalette } from '../www/core/palette-colors.js';
 
 // 원본 관측 행이다(주석 제외). 없으면 해당 검사를 건너뛴다. (2026-11-13 WB04-E376)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'palettecolors-x86.tsv'))?.filter((row) => row[0] === 'originals') ?? null;
@@ -94,4 +94,12 @@ test('PaletteColors: 합성 팔레트에서 독립 최근접 검색과 같고 �
     assert.throws(() => buildPaletteColorTable(new Uint32Array(255)), RangeError);
     assert.throws(() => buildPaletteColorTable(new Uint32Array(257)), RangeError);
     assert.throws(() => buildPaletteColorTable(null), RangeError);
+});
+
+// 돌 단추 외곽선은 회색 기본색(basic[8])이 아니라 명명 색 RGB(55,51,54)의 결과 번호다(cpppj ButtonColors, 2026-12-23 E2979).
+test('PaletteColors: 돌 단추 세 색은 basic[0]·basic[7]·명명 (55,51,54) 번호이고 표가 없으면 오류다', () => {
+    const logical = new Uint32Array(256); for (let index = 0; index < 256; index += 1) logical[index] = index | (index << 8) | (index << 16); logical[200] = 55 | (51 << 8) | (54 << 16);
+    const colors = buildPaletteColorTable(logical), palette = stoneButtonPalette(colors), edge = colors.named.find((color) => color.red === 55 && color.green === 51 && color.blue === 54);
+    assert.deepEqual(palette, { black: colors.basic[0], white: colors.basic[7], edge: edge.index }); assert.equal(palette.edge, 200); assert.notEqual(palette.edge, colors.basic[8]);
+    assert.throws(() => stoneButtonPalette({ basic: colors.basic, named: [] }), /외곽선 색 표/);
 });

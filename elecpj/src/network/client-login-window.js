@@ -39,6 +39,7 @@ import { Config, asciiLower } from '../../../webpj/www/assets/config.js';
 import { parseTellParameters } from '../../../webpj/www/ui/tell-parameters.js';
 import { applyHtmlCondition } from '../../../webpj/www/ui/html-text.js';
 import { queueScriptCommand, SCRIPT_CONFIG, SCRIPT_WARNING } from '../../../webpj/www/ui/script-command.js';
+import { stoneButtonPalette } from '../../../webpj/www/core/palette-colors.js'; // 돌 단추 세 색(외곽선은 명명 색 55,51,54)을 cpppj ButtonColors와 같게 고른다. (2026-12-23 E2979)
 
 // CPP DialogScriptCode의 앞단 고정 이름과 기존 일반 표를 원문 순서로 조회한다. 미등록은0xffffffff다.
 export function clientHtmlScriptCode(name) {
@@ -88,7 +89,7 @@ export class ClientLoginWindow {
         const assets = new GumpBackgroundAssets(game), buttonState = new ButtonGumpState(), stoneState = new StoneButtonGumpState(), scrollState = new ScrollGumpState(), widgetState = new ScrollGumpWidgetState();
         Object.assign(buttonState, { valueEvent: 0x02000070, clickEvent: 0x0200002c, rightEvent: 0x02000012, repeatEvent: 0x0200002f, baseColor: 56 });
         Object.assign(scrollState, { clickEvent: 0x0200002c, repeatEvent: 0x0200002f, stepEvent: 0x0200002e, changeEvent: 0x02000036 });
-        Object.assign(stoneState, { color: 49, palette: { black: colors.basic[0], white: colors.basic[7], edge: colors.basic[8] }, backgroundType: type, backgroundFrame: 1 }); widgetState.defaultType = type;
+        Object.assign(stoneState, { color: 49, palette: stoneButtonPalette(colors), backgroundType: type, backgroundFrame: 1 }); widgetState.defaultType = type;
         const devices = { buttonState, stoneState, scrollState, widgetState, backgroundColor: () => 35, type: (t) => assets.type(t), frame: (...args) => assets.frame(...args), output: { fonts, background: this.#background },
             now: () => app._gameClock.wallSeconds(), poll: (code) => app._clientInputPoll.poll(code), sound: () => app._audio?.playSound('button.wav'), baseEvent: base };
         this.#scroll = new ClientScrollControls(root, devices);

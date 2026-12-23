@@ -11,6 +11,7 @@ import { StoneButtonGumpState } from '../../../webpj/www/ui/stone-button-gump.js
 import { ScrollGumpState } from '../../../webpj/www/ui/scroll-gump.js';
 import { ScrollGumpWidgetState } from '../../../webpj/www/ui/scroll-gump-widgets.js';
 import { ScrollingTextGumpWidgetState } from '../../../webpj/www/ui/scrolling-text-gump-widgets.js';
+import { stoneButtonPalette } from '../../../webpj/www/core/palette-colors.js'; // 돌 단추 세 색(외곽선은 명명 색 55,51,54)을 cpppj ButtonColors와 같게 고른다. (2026-12-23 E2979)
 
 // 같은 Session/HUD를 빌리며 파일·World·Player나 별도 글자 버퍼를 만들지 않는다.
 export function makeNetstormScenarioMenuParts(app, world) {
@@ -22,7 +23,7 @@ export function makeNetstormScenarioMenuParts(app, world) {
     const buttonState = new ButtonGumpState(), stoneState = new StoneButtonGumpState(), scrollState = new ScrollGumpState(), widgetState = new ScrollGumpWidgetState();
     Object.assign(buttonState, { valueEvent: 0x02000070, clickEvent: 0x0200002c, rightEvent: 0x02000012, repeatEvent: 0x0200002f, baseColor: 56 });
     Object.assign(scrollState, { clickEvent: 0x0200002c, repeatEvent: 0x0200002f, stepEvent: 0x0200002e, changeEvent: 0x02000036 });
-    Object.assign(stoneState, { color: 49, palette: { black: colors.basic[0], white: colors.basic[7], edge: colors.basic[8] }, backgroundType, backgroundFrame: 1 }); widgetState.defaultType = backgroundType;
+    Object.assign(stoneState, { color: 49, palette: stoneButtonPalette(colors), backgroundType, backgroundFrame: 1 }); widgetState.defaultType = backgroundType;
     const sound = (name) => app._audio?.playSound(name), scroll = new ClientScrollControls(root, { buttonState, stoneState, scrollState, widgetState, backgroundColor: () => 35,
         type: (type) => assets.type(type), frame: (...args) => assets.frame(...args), output: { fonts, background }, now: () => app._gameClock.wallSeconds(), poll: (code) => app._clientInputPoll.poll(code), sound: () => sound('button.wav'), baseEvent: base });
     const titleState = new ScrollingTextGumpWidgetState(); Object.assign(titleState, { changeEvent: 0x02000036, stepEvent: 0x0200002e });

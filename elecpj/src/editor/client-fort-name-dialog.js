@@ -20,6 +20,7 @@ import { HtmlInputDialog } from './html-input-dialog.js';
 import { confirmHtmlInput } from '../../../webpj/www/ui/html-input-dialog.js';
 import { ScenarioInputDialog } from './scenario-input-dialog.js';
 import { GUMP_DRAW_CLIP } from '../../../webpj/www/render/gump-draw.js';
+import { stoneButtonPalette } from '../../../webpj/www/core/palette-colors.js'; // 돌 단추 세 색(외곽선은 명명 색 55,51,54)을 cpppj ButtonColors와 같게 고른다. (2026-12-23 E2979)
 
 // 입력 테두리 배경 flags(원문 0x03e40000)와 제목 글자 문맥 [flags 2(그림자), font 3, 색, 0, 0, 0, 1, 1]의 앞 두 값이다. (2026-11-22 WB04-E1168)
 const BORDER_FLAGS = 0x03e40000;
@@ -53,7 +54,7 @@ export class ClientFortNameDialog {
         const buttonState = new ButtonGumpState(), stoneState = new StoneButtonGumpState(), scrollState = new ScrollGumpState(), widgetState = new ScrollGumpWidgetState(), entryState = new TextEntryGumpState();
         Object.assign(buttonState, { valueEvent: 0x02000070, clickEvent: 0x0200002c, rightEvent: 0x02000012, repeatEvent: 0x0200002f, baseColor: 56 });
         Object.assign(scrollState, { clickEvent: 0x0200002c, repeatEvent: 0x0200002f, stepEvent: 0x0200002e, changeEvent: 0x02000036 });
-        stoneState.color = 49; stoneState.palette = { black: colors.basic[0], white: colors.basic[7], edge: colors.basic[8] }; stoneState.backgroundType = parts.backgroundType; stoneState.backgroundFrame = 1; widgetState.defaultType = parts.backgroundType;
+        stoneState.color = 49; stoneState.palette = stoneButtonPalette(colors); stoneState.backgroundType = parts.backgroundType; stoneState.backgroundFrame = 1; widgetState.defaultType = parts.backgroundType;
         // 원본 SetPalette: 갈색은 이름 색 9, 검정은 기본 0, 노랑은 기본 5 이다.
         if (colors.named.length <= 9) throw new Error('편집 이름 창 실제 갈색 팔레트 없음');
         entryState.brown = colors.named[9].index; entryState.black = colors.basic[0]; entryState.yellow = colors.basic[5];

@@ -12,6 +12,7 @@ import {GumpBackgroundAssets} from '../../../webpj/www/render/gump-background-dr
 import {GumpGlyphColorState,decodeGumpTextContext} from '../../../webpj/www/render/gump-text-draw.js';
 import {setModal} from '../../../webpj/www/ui/client-money-dialog.js';
 import {displayTextCodec} from '../../../webpj/www/assets/display-text.js'; // 번역한 돌 버튼 라벨의 확장 문자 4BYTE 부호화다.
+import { stoneButtonPalette } from '../../../webpj/www/core/palette-colors.js'; // 돌 단추 세 색(외곽선은 명명 색 55,51,54)을 cpppj ButtonColors와 같게 고른다. (2026-12-23 E2979)
 
 // 네 행과 두 하단 버튼의 실제 callback 번호다. TCP/IP 행과 Sub ID는 별도 무효과 입력이다.
 export const MultiplayerOptionsAction=Object.freeze({ChooseFort:0,ChooseName:1,ChooseServer:2,ChooseProtocol:3,Connect:4,Cancel:5});
@@ -40,7 +41,7 @@ export class ClientMultiplayerOptionsWindow {
         this.#root=root;this.#fonts=fonts;this.#screen=screen;this.#parts=parts;this.#devices=devices;
         const colors=screen.colors(),assets=new GumpBackgroundAssets(game),measure=createMixedGumpTextMeasure(fonts),buttonState=new ButtonGumpState(),stoneState=new StoneButtonGumpState(),scrollState=new ScrollGumpState(),widgetState=new ScrollGumpWidgetState(),entryState=new TextEntryGumpState();
         Object.assign(buttonState,{valueEvent:0x02000070,clickEvent:0x0200002c,rightEvent:0x02000012,repeatEvent:0x0200002f,baseColor:56});Object.assign(scrollState,{clickEvent:0x0200002c,repeatEvent:0x0200002f,stepEvent:0x0200002e,changeEvent:0x02000036});
-        Object.assign(stoneState,{color:49,defaultContext:Uint32Array.of(0,0,0,0,0,0,1,1),palette:{black:colors.basic[0],white:colors.basic[7],edge:colors.basic[8]},backgroundType:parts.backgroundType,backgroundFrame:1});widgetState.defaultType=parts.backgroundType; // 실제 RawButtonControls의 현재 기본 문맥 꼬리1/1도 빌린다.
+        Object.assign(stoneState,{color:49,defaultContext:Uint32Array.of(0,0,0,0,0,0,1,1),palette: stoneButtonPalette(colors),backgroundType:parts.backgroundType,backgroundFrame:1});widgetState.defaultType=parts.backgroundType; // 실제 RawButtonControls의 현재 기본 문맥 꼬리1/1도 빌린다.
         Object.assign(entryState,{brown:colors.named[9].index,black:colors.basic[0],yellow:colors.basic[5]});
         this.#shared={buttonState,stoneState,scrollState,widgetState,backgroundColor:()=>35,type:(type)=>assets.type(type),frame:(...args)=>assets.frame(...args),output:{fonts,background:parts.background},now:devices.now,poll:devices.poll,sound:()=>devices.sound('button.wav'),baseEvent:devices.baseHandle};
         this.#stones=new ClientStoneControls(root,{...this.#shared,measure:(_token,label,context,out,maximum)=>{[out.width,out.height]=measure(label,decodeGumpTextContext(context),maximum|0);}});

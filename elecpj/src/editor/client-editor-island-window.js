@@ -27,6 +27,7 @@ import { seedFortTerritoryRecord } from '../../../webpj/www/core/raw-fort-territ
 import { EditorIslandLayout, EditorIslandLayoutFields } from './editor-island-layout.js';
 import { EditorIslandDragState, handleEditorIslandDrag } from './editor-island-drag.js';
 import { makeSessionEditorIslands } from './session-editor-islands.js';
+import { stoneButtonPalette } from '../../../webpj/www/core/palette-colors.js'; // 돌 단추 세 색(외곽선은 명명 색 55,51,54)을 cpppj ButtonColors와 같게 고른다. (2026-12-23 E2979)
 
 // 원본0xd98 부모의 지도 Image·독립 지도·입력 자료는 같은 노드에 소유한다.
 export class EditorIslandWindowNode extends GumpDecorationNode {
@@ -56,7 +57,7 @@ export class ClientEditorIslandWindow {
         const assets = new GumpBackgroundAssets(game), buttonState = new ButtonGumpState(), stoneState = new StoneButtonGumpState(), scrollState = new ScrollGumpState(), widgetState = new ScrollGumpWidgetState();
         Object.assign(buttonState, { valueEvent: 0x02000070, clickEvent: 0x0200002c, rightEvent: 0x02000012, repeatEvent: 0x0200002f, baseColor: 56 });
         Object.assign(scrollState, { clickEvent: 0x0200002c, repeatEvent: 0x0200002f, stepEvent: 0x0200002e, changeEvent: 0x02000036 });
-        Object.assign(stoneState, { color: 49, palette: { black: colors.basic[0], white: colors.basic[7], edge: colors.basic[8] }, backgroundType: type, backgroundFrame: 1 }); widgetState.defaultType = type;
+        Object.assign(stoneState, { color: 49, palette: stoneButtonPalette(colors), backgroundType: type, backgroundFrame: 1 }); widgetState.defaultType = type;
         const devices = { buttonState, stoneState, scrollState, widgetState, backgroundColor: () => 35, type: (t) => assets.type(t), frame: (...args) => assets.frame(...args), output: { fonts, background: this.#background },
             now: () => app._gameClock.wallSeconds(), poll: (code) => app._clientInputPoll.poll(code), sound: () => app._audio?.playSound('button.wav'), baseEvent: base };
         this.#scroll = new ClientScrollControls(root, devices);
