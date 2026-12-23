@@ -97,7 +97,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 1. **정기 웹 전체 회귀** — Node26(4단위)·Node22(8단위)를 순차 실행한다(elecpj 단위도 센다). 최근 성공과 차수는 0.1 표를 따른다. 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
 2. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
 3. ~~NetstormHQ 삭제 WB-HQ-1~~ — E2989 완료. [0.20](#netstormhq-removal)
-4. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta)
+4. **대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta) **2026-12-24 사전 조사:** 기준선 뒤 새 단위는 33개(파일 58개, 삭제 0; Mod 6·LAN 7·진단 4·글꼴/유럽 카탈로그 4·튜토리얼 안내 2·최종 엔딩·길게 누르기·Reset All·난이도 해금·마나 그림·메뉴 제목 색·프레임 보간·사이트 교정·내용 삭제 복제 각 1). 그런데 `webpj/tools/port-map.mjs`의 `BASELINE`은 오라클 fixture의 수집 커밋 검사(`cpp-oracle.test.mjs`·`cpp-oracle-tutorial1.test.mjs`의 `meta.cpppjCommit === BASELINE`)와 같은 상수라, 그대로 옮기면 225553df로 모은 오라클 시험이 깨진다. 착수 때 ① 대응표 기준선과 오라클 기준선을 두 상수로 나누고 대응표만 옮기거나 ② 새 제품으로 오라클을 다시 모으는 것 중 하나를 고른다(①이 작고 기존 L2/L3 근거를 보존한다).
 5. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
 
 그 밖의 webpj 잔여는 모두 아래 사용자 확인 묶음(UV-1·UV-3·UV-4)이다.
