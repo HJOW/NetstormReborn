@@ -10,7 +10,7 @@
 //   CROSS_ROOT=node             : 서버를 띄우는 사례(cpp-server-first, ring-seat의 CROSS_RING_SERVER=cpp 등)에서 R.exe 대신 elecpj 단독 Node 서버를 쓴다(19차, E2987).
 //   CROSS_CASE=ring-seat         : elec-server-first처럼 만난 뒤 elecpj가 가장 작은 번호의 링에 앉고, CPP는 환영 창을 닫고 화면을 남긴다. CROSS_CPP_RING=x,y가 있으면
 //                                  CPP도 그 화면점(앞선 보정 실행의 CPP 화면에서 고른 같은 링 좌석)을 눌러 앉고, 두 화면의 PlayerInfo 패널을 남긴다(EL-9-46, E2984).
-//                                  CROSS_RING_ORDER=cpp-first면 CPP가 먼저 앉아 Battlemaster가 된다.
+//                                  CROSS_RING_ORDER=cpp-first면 CPP가 먼저 앉아 Battlemaster가 된다. CROSS_RING_CPP_LEAVE=1이면 그 뒤 CPP가 프레임 끝에 떠난 다음 elecpj를 15초 관찰한다(EL-CP1549-1).
 //                                  CPP 11.01의 메타 로컬 검색은 CLI 스크립트에서만 열리므로(MCP·실제 UI의 Connect!는 LAN 대기실) 예약 입력을 쓰며, 메타 배치가 실행마다 같다는 관찰에 기댄다.
 // 게임 자료는 originals를 결과 폴더 안으로 복사해 쓴다(원본은 읽기만 한다). 실제 창을 띄우므로 AGENTS.md의 실행 확인 규칙(예외 호스트는 자율)을 따른다.
 // 메타 링 전투 Start는 이 도구의 범위 밖이다(검색·로그인·메타 진입과 상대 표시까지).
@@ -213,6 +213,8 @@ const cppRing = process.env.CROSS_CPP_RING ? process.env.CROSS_CPP_RING.split(',
 const ringCppServer = crossCase === 'ring-seat' && process.env.CROSS_RING_SERVER === 'cpp', ringClose = process.env.CROSS_RING_CLOSE === '1';
 // CROSS_RING_READY=1이면 두 쪽이 앉은 뒤 각자 자기 PlayerInfo 행의 준비 단추(□)를 누른다. CPP는 1550프레임에 자기 행 단추(Battlemaster면 첫 행, 아니면 둘째 행)를 누른다.
 const ringReady = process.env.CROSS_RING_READY === '1', ringCppFirst = process.env.CROSS_RING_ORDER === 'cpp-first';
+// CROSS_RING_CPP_LEAVE=1이면 마지막 착석 화면 뒤 CPP(cpp-first면 Battlemaster)가 CROSS_RING_FRAMES 끝에 스스로 떠난 다음 elecpj가 master 부재를 견디는지(오류·State33·생존) 본다. (2026-12-24 E2996, EL-CP1549-1)
+const ringCppLeave = process.env.CROSS_RING_CPP_LEAVE === '1';
 // ring-seat의 CPP 추가 예약 입력이다. 환영 창 OK(없으면 건너뜀) → 보정 화면 → (좌표가 있으면) 링 좌석 클릭 → 착석 화면들.
 function ringSteps() {
     const steps = [`${RING_OK}\tclick-if\tOK`, `${RING_CALIBRATE}\tsnapshot\t${path.join(output, 'cpp-ring-calibrate.bmp')}`];
@@ -266,6 +268,15 @@ async function ringSeat(app) {
         if (ringReady && frame === (cppFirst ? 1700 : 1400)) { const panel = await ownPanel(app); report.elecReadyBefore = panel; assert.ok(panel?.ready, 'elecpj 자기 PlayerInfo 준비 단추'); await app.page.mouse.click(panel.ready.x, panel.ready.y, { delay: 80 }); await app.page.waitForTimeout(1500); report.elecReadyAfter = await ownPanel(app); }
     }
     report.elecRingAfter = await ringCenter(app, ring.battle);
+    if (ringCppLeave) {
+        // CPP 프레임 끝의 정상 종료(=링 이탈)를 기다리고, 그 뒤 15초 동안 elecpj의 오류·State·좌석 화면을 관찰한다.
+        await until(() => cpp.entry.exit !== null, 180000, 200, 'CPP 링 이탈(정상 종료)'); const leftAt = Date.now();
+        const samples = [];
+        for (let second = 0; second < 15; second += 1) { await app.page.waitForTimeout(1000); samples.push(await app.page.evaluate(() => window.netstorm._clientLocal.state().phase[0])); }
+        await app.page.screenshot({ path: path.join(output, 'elec-after-cpp-leave.png') });
+        report.ringCppLeave = { cppExit: cpp.entry.exit, afterMilliseconds: Date.now() - leftAt, phases: [...new Set(samples)], errors: app.errors.slice() };
+        assert.equal(cpp.entry.exit, 0, 'CPP 정상 종료(링 이탈)'); assert.deepEqual(report.ringCppLeave.phases, [33], 'CPP 이탈 뒤에도 elecpj State33 유지');
+    }
     if (!ringClose) return;
     // elecpj만 닫고(서버가 elecpj면 서버도 함께 닫힘) 10초 동안 CPP가 살아 있는지와 치명 로그를 본다.
     const closedAt = Date.now(); await app.handle.close().catch(error => { report.ringCloseError = String(error); }); app.handle = null;
