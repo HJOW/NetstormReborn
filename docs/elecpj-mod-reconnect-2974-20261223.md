@@ -21,3 +21,12 @@
 
 - 웹: lint, 운영 빌드(번들 6,182,638바이트, 같은 커밋), `mod-*`·`port-map`·`port-map-session`·`elecpj-separation`·`bundle-fresh` 105/105.
 - Electron: lint(전체), 운영 빌드, `*mod*` 50/50, `netstorm-general-battle-start`·`lan-battle-reconnect` 47/47, 호스트 경계 일치(56파일·직접 throw 28곳/15파일), `port-map` 원천 일치.
+
+## 정기 전체 회귀 (E2975)
+
+E2971~E2974의 4개 비회귀 단위로 Electron(3단위)·웹 Node26(4단위)이 도래했다. 소스 `10bfd9e6a`(20261223-61)에서 실제 창 시험과 겹치지 않게 순차 실행했다.
+
+| 검사 | 결과 | 시간 |
+| --- | --- | --- |
+| 웹 전체 `npm --prefix webpj test`(Node 26.13.0) | 7,533/7,533(E2974 시험 1건 추가), 실패·취소·skip·todo 0 | 216초 |
+| Electron 전체 `npm --prefix elecpj test`(Node 26.13.0) | 4,075/4,075, 실패·취소·skip·todo 0 | 1,376초 |
