@@ -29,6 +29,9 @@
 #include "client/Mission.h"
 #include "client/UberGump.h"
 #include "client/SessionStateDump.h"
+#include "client/NativeCameraRig.h" // 검사 전용 메타 Rig 필드 추적(test-meta-rig-trace)이 같은 실제 프로세스 필드를 읽는다(2026-12-24 EL-9-19).
+#include "client/NativeIslandRig.h"
+#include "o/Kernel.h"
 #include "client/ClientTimeSource.h"
 #include "client/CampaignTestPlay.h" // 테스트 전용 캠페인 자동 플레이 명령줄 옵션이다(2026-11-14 추가).
 #include "client/GifImage.h"
@@ -672,6 +675,9 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
     if (!view.empty()) inspect.emplace(client, view);
     auto steps = uiScript.empty() ? std::vector<UiStep>() : ReadUiSteps(uiScript); // MCP 모드에서는 입력 도구가 프레임마다 단계를 덧붙인다.
     std::size_t next = 0; std::string report;
+    // 검사 전용 메타 Rig 추적 출력 경로다. test-meta-rig-trace 단계가 정하면 그 프레임부터 매 프레임 끝에 살아 있는 CameraRig·IslandRig 필드를 덧붙인다.
+    // 원본에 없는 읽기 전용 관측이며 게임 상태를 바꾸지 않는다. (2026-12-24 elecpj EL-9-19 메타 Rig float 비트 대조용으로 추가)
+    std::string metaRigTrace;
     // 성공/실패 모두 같은 현재 관측을 보존한다. 이 쓰기는 검사 출력 경로만 사용한다.
     const auto saveUiReport=[&] { if (!uiReport.empty()) netstorm::platform::WriteFileBytes(uiReport,std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t*>(report.data()),report.size())); };
     // UI 스크립트의 마지막 마우스 좌표/왼쪽 버튼 상태다. 실제 커서를 움직이지 않고 폴링과 사건을 일치시킨다.
@@ -711,7 +717,7 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
                     step.operation=operation;step.argument=argument;
                 }
                 // 그리기 뒤 관측 단계는 입력 큐에 넣지 않는다. session-dump는 2026-11-09 webpj/dotnetpj L2·L3 대조용으로 추가한 상태 덤프다.
-                if (step.operation == "snapshot" || step.operation=="snapshot-presented" || step.operation=="snapshot-output" || step.operation == "report" || step.operation=="report-presented" || step.operation=="refresh" || step.operation=="session-dump") continue;
+                if (step.operation == "snapshot" || step.operation=="snapshot-presented" || step.operation=="snapshot-output" || step.operation == "report" || step.operation=="report-presented" || step.operation=="refresh" || step.operation=="session-dump" || step.operation=="test-meta-rig-trace") continue;
                 // CLI 검사 중 합성 포인터 관측을 끝내고 실제 Win32 폴링으로 돌아간다. 입력/월드 상태는 바꾸지 않는다(CP-LPRC-4d).
                 if (step.operation=="test-physical-pointer") {
                     if (mcp || !step.argument.empty()) throw std::invalid_argument("물리 포인터 검사는 인자 없는 CLI UI script만 허용");
@@ -851,6 +857,28 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
                 }
                 // 다음 Tick에서 표시만 갱신하여 버튼 캡처/serial을 보존하는지 검사한다.
                 if (step.operation=="refresh") c.Menu()->Refresh();
+                // 검사 전용 메타 Rig 추적을 켠다. 출력 파일은 새로 만들고 이후 프레임마다 아래에서 덧붙인다(CLI 전용, 2026-12-24 EL-9-19).
+                if (step.operation=="test-meta-rig-trace") {
+                    if (mcp || step.argument.empty()) throw std::invalid_argument("메타 Rig 추적은 출력 경로가 있는 CLI UI script만 허용");
+                    metaRigTrace=step.argument;std::ofstream(metaRigTrace,std::ios::binary|std::ios::trunc)<<"netstorm_meta_rig_trace\t1\n";
+                }
+            }
+            // 추적이 켜져 있으면 이번 프레임 끝의 실제 Rig 필드와 부모 객체 50BYTE를 덧붙인다. 행: rig 프레임 게임시각비트 pid 종류 form parent 필드hex 부모hex.
+            if (!metaRigTrace.empty()) {
+                std::ostringstream rows;const auto hex=[&rows](std::span<const std::uint8_t> bytes) { for (const auto value:bytes) rows<<std::hex<<std::setw(2)<<std::setfill('0')<<unsigned(value);rows<<std::dec; }; // 바이트를 소문자 16진 두 자리씩 쓴다.
+                const auto& kernel=c.GetKernel();const auto storage=c.SurfaceStorage();
+                // Kernel 슬롯을 앞에서부터 읽기만 하며 두 Rig 형식만 고른다.
+                for (netstorm::o::ProcessId pid=1;pid<=kernel.Capacity();++pid) {
+                    const auto* process=kernel.Get(pid);if (!process) continue;
+                    const auto* camera=dynamic_cast<const netstorm::client::NativeCameraRig*>(process);const auto* island=dynamic_cast<const netstorm::client::NativeIslandRig*>(process);
+                    if (!camera && !island) continue;
+                    const auto* squid=static_cast<const netstorm::o::SquidProcess*>(process);
+                    rows<<"rig\t"<<c.Time().number<<'\t'<<std::hex<<std::bit_cast<std::uint64_t>(c.Time().game)<<std::dec<<'\t'<<pid<<'\t'<<(camera ? "camera" : "island")<<'\t'<<squid->Form().value<<'\t'<<squid->Parent().value<<'\t';
+                    hex(camera ? camera->Fields() : island->Fields());rows<<'\t';
+                    if (island && storage && squid->Parent().value<storage->pool.Capacity()) hex(storage->pool.Slot(squid->Parent()));
+                    rows<<'\n';
+                }
+                std::ofstream(metaRigTrace,std::ios::binary|std::ios::app)<<rows.str();
             }
             if (mcp) mcp->AfterFrame(c); // 4차: 대기 중인 MCP 호출(화면 캡처/프레임 대기)을 완료한다.
         };
