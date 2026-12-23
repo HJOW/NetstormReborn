@@ -33,4 +33,18 @@ E2946 문제 4(복구 읽기를 연결하면 `remote2` 첫 메뉴의 시각 조�
 
 - EL-9-11: host·peer `reconnected`의 전체 객체 50BYTE·전투 seed·난수 소비·거주 구역 필드 대조. 이번 관측 범주(장기 전역·State·Registry·지형 목록/공간/TYPE·Deck 등)는 차이0이지만 50BYTE 전체 객체 비교는 관측 범주에 없다.
 - EL-9-12~15·16(EV-8): 재접속 이후 끝 상태와 `UberReconnect.inc` 행 판정.
-- 실제 Electron 창 두 대에서 냉시작 재접속(프로세스 종료 → 재실행 → Yes)을 확인하지 않았다. 위 네 결함이 실제 창에서도 사라졌는지는 다음 실제 창 묶음(EV-5/UV-2)에서 본다.
+- ~~실제 Electron 창 두 대의 냉시작 재접속~~ → **E2951에서 확인(아래).**
+
+## E2951 실제 두 창 확인 (2026-12-23)
+
+`npm --prefix elecpj run build` 뒤 `NETSTORM_LAN_TEST_RESUME=1 NETSTORM_LAN_TEST_CONSTRUCTION=temple node elecpj/tools/smoke-lan-battle-start.mjs extracted/e2951-resume-temple`(개발 실행, 영어, 격리 사용자 루트).
+
+| 단계 | 결과 |
+| --- | --- |
+| 대기실 → 전투(양쪽 phase14·Ready) → 호스트가 신전 건설 완료 | 통과 |
+| 시험 소유 호스트 강제 종료 → 참가자 서버 인수(`LanHost`, 같은 World·사제·SP 6500) | 통과 |
+| 호스트를 같은 사용자 루트로 재실행 → 시작 복구 질문 → `Yes` | 질문 표시, 재접속 phase14·Ready |
+| 재접속한 호스트 | `LanClient`, owner1, **SP 1500**(신전 비용 반영), 사제 SID·좌표 복원, 서버 객체 행 일치 |
+| 세 앱(Host·Peer·HostRestart) 오류·console 오류·외부 접속 | 0 |
+
+DN 2.403(재접속한 쪽 SP 1500·거주 구역 정상)과 같은 장면의 elecpj 결과다.
