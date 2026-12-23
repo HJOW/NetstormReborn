@@ -1,5 +1,6 @@
-// 두 실제 창이 같은 링에 참가한 뒤 방장이 Start Battle을 눌러 메타 전투 시작 인계를 관찰한다(EL-9-30, 2026-12-18 E2782).
-// 사용: node elecpj/tools/smoke-meta-start.mjs <새 결과 폴더>. 전투 안의 조작은 하지 않는다. 같은 PC의 두 앱은 서로 다른 게임 포트를 쓰므로 피어의 방장 접속(7c)은 성립하지 않는다.
+// 두 elecpj 실제 창이 같은 내장 서버의 메타에서 같은 링에 앉아 준비(Ready)·방장 Start로 전투를 시작하는지 본다(EL-9-88, 2026-12-23 E2969).
+// 사용: node elecpj/tools/smoke-meta-start.mjs <새 결과 폴더>. 사용자 자료와 서버 존재 자료는 결과 폴더 아래로 격리한다.
+// 실제 창을 띄우므로 AGENTS.md의 실행 확인 규칙(예외 호스트는 자율)을 따른다. 전투 진입까지만 보고 공격·포획 조작은 하지 않는다.
 /* global window */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,17 +8,20 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+import { execFileSync } from 'node:child_process';
 
 // 두 앱은 서로 다른 사용자 폴더와 Chromium 프로필, 같은 서버 존재 자료를 쓴다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json'));
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
-const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-two-' + Date.now()));
+const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-start-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
 const report = { apps: [], stages: [] };
 
 // 메인 메뉴/창 단추의 실제 화면 위치를 마우스로 누른다.
 async function click(app, label) {
-    await app.page.waitForFunction(text => Boolean(window.netstorm._mainMenu.controlPoint(text)), label);
+    // 현재 언어의 번역 라벨을 먼저 찾는다(한국어 등 실행, E2961). 없으면 원문 라벨이다.
+    const shown = await app.page.evaluate(text => { const t = window.netstorm._resources?.translate?.(text); return typeof t === 'string' && t ? t : text; }, label);
+    await app.page.waitForFunction(text => Boolean(window.netstorm._mainMenu.controlPoint(text)), shown); label = shown;
     const point = await app.page.evaluate(text => { const game = window.netstorm, p = game._mainMenu.controlPoint(text), rect = game.canvas.getBoundingClientRect(); return { x: rect.left + p.x * rect.width / game._layout.logicalWidth, y: rect.top + p.y * rect.height / game._layout.logicalHeight }; }, label);
     await app.page.mouse.click(point.x, point.y, { delay: 70 });
 }
@@ -30,14 +34,16 @@ async function observe(app, name) {
     });
     report.stages.push({ app: app.name, name, ...row }); await app.page.screenshot({ path: path.join(output, `${app.name}-${name}.png`) }); return row;
 }
+// 메타 장면의 표시 언어다. NETSTORM_META_TEST_LANGUAGE(1 영어 기본, 2 한국어 등 options 언어 번호)로 고른다. (2026-12-23 E2961 EL-9-83)
+const metaLanguage = Number.parseInt(process.env.NETSTORM_META_TEST_LANGUAGE ?? '1', 10) || 1;
 // 새 앱을 띄워 멀티 Fort까지 진행한 뒤 next19로 메타에 들어가 환영 창을 닫는다.
 async function enter(name, gamePort) {
     const user = path.join(output, name, 'UserData'), app = { name, errors: [], external: [] }; report.apps.push(app);
-    new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: 1 } }));
+    new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: metaLanguage } }));
     const env = { ...process.env, NETSTORM_USER_DATA: user, NETSTORM_ROOT_PRESENCE_DATA: path.join(output, 'RootPresence') }; delete env.NODE_OPTIONS;
     app.electron = await electron.launch({ executablePath: require('electron'), args: [root, '--user-data-dir=' + path.join(output, name, 'Profile')], env, timeout: 60000 });
     const page = app.page = await app.electron.firstWindow(); page.setDefaultTimeout(120000);
-    page.on('pageerror', error => app.errors.push(error.stack ?? error.message)); page.on('console', message => { (app.log ??= []).push(message.type() + ': ' + message.text().slice(0, 300)); if (message.type() === 'error') app.errors.push(message.text()); });
+    page.on('pageerror', error => app.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') app.errors.push(message.text()); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) app.external.push(request.url()); });
     await enterMainMenu(page);
     // 같은 PC의 두 Client는 서로 다른 게임 포트를 듣는다.
@@ -66,32 +72,54 @@ async function ringCenter(app, battle) {
     }, battle);
 }
 
+// 현재 앱의 자기 PlayerInfo 패널(참가자 행)의 준비·Start 단추 화면 중심과 상태를 읽는다. 없으면 null이다.
+async function ownPanel(app) {
+    return app.page.evaluate(() => {
+        const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(), sx = rect.width / game._layout.logicalWidth, sy = rect.height / game._layout.logicalHeight;
+        const owner = game._clientGameplay.player.battleOwner >>> 0; // 메타의 자기 참가자 번호(localOwner)는 전투 owner 전역과 같다.
+        const center = token => { const bounds = root.collection().bounds(token); return bounds ? { x: rect.left + (bounds.left + bounds.right) / 2 * sx, y: rect.top + (bounds.top + bounds.bottom) / 2 * sy, visible: Boolean(root.node(token)?.flags & 1) } : null; };
+        for (const token of root.createState().entries) { // 살아 있는 Gump 노드 중 PlayerInfo 패널만 고른다.
+            if (!token) continue; const node = root.node(token);
+            if (!node || !('start' in node) || !('button' in node) || !('master' in node) || (node.player >>> 0) !== owner || !node.player) continue;
+            return { owner, ready: center(node.button), start: center(node.start), readyValue: root.node(node.button)?.value ?? null, startEnabled: root.node(node.start)?.enabled ?? null };
+        }
+        return { owner, panel: null };
+    });
+}
+// 전투 진입 상태(일반 전투 phase14·World 로드·연결 완료)를 읽는다.
+const battleState = app => app.page.evaluate(() => { const game = window.netstorm, state = game._clientLocal.state(); return { phase: state.phase[0], next: state.next[0], loaded: Boolean(game._campaignWorld?.session().loaded), battle: Boolean(game._surfaceStorage?.ownerMode.battle), owner: game._clientGameplay.player.battleOwner }; });
+
 let host, peer;
 try {
-    host = await enter('Host', 6799); await observe(host, 'entered');
-    peer = await enter('Peer', 6999); await observe(peer, 'entered');
-    await host.page.waitForTimeout(3000); await observe(host, 'two');
-    // 참가자 이동: Peer가 빈 바다로 항해한다.
-    await peer.page.mouse.click(650, 450, { delay: 80 }); await peer.page.waitForTimeout(4000); await observe(peer, 'sail'); await observe(host, 'peer-sail');
-    // 같은 링의 서로 다른 좌석에 참가한다.
+    host = await enter('Host', 6799); peer = await enter('Peer', 6999); await host.page.waitForTimeout(3000);
+    // 같은 링의 서로 다른 좌석에 앉는다(smoke-meta-two와 같은 좌석 위치).
     const hostRing = await ringCenter(host); report.hostRing = hostRing; assert.ok(hostRing, 'Host 링');
-    await host.page.mouse.click(hostRing.x - 80, hostRing.y + 5, { delay: 80 }); await host.page.waitForTimeout(6000); await observe(host, 'host-join'); await observe(peer, 'peer-sees-host');
-    const peerRing = await ringCenter(peer, hostRing.battle); report.peerRing = peerRing; assert.ok(peerRing, 'Peer 화면의 같은 전투 링');
+    await host.page.mouse.click(hostRing.x - 80, hostRing.y + 5, { delay: 80 }); await host.page.waitForTimeout(6000); await observe(host, 'host-join');
+    const peerRing = await ringCenter(peer, hostRing.battle); report.peerRing = peerRing; assert.ok(peerRing, 'Peer 화면의 같은 링');
     await peer.page.mouse.click(peerRing.x + 80, peerRing.y + 5, { delay: 80 }); await peer.page.waitForTimeout(8000); await observe(peer, 'peer-join'); await observe(host, 'host-sees-peer');
-    // 방장 정보창의 Start Battle 단추는 사람이 화면에서 확인한 위치를 쓴다.
-    await host.page.screenshot({ path: path.join(output, 'Host-before-start.png') }); await observe(host, 'before-start');
-    await peer.page.screenshot({ path: path.join(output, 'Peer-before-ready.png') });
-    await peer.page.mouse.click(11, 78, { delay: 120 }); await peer.page.waitForTimeout(3000); await peer.page.screenshot({ path: path.join(output, 'Peer-ready-clicked.png') }); await host.page.screenshot({ path: path.join(output, 'Host-after-peer-ready.png') }); await observe(peer, 'peer-ready');
-    // 방장도 자기 준비 체크를 켜면 모두 준비된 방에서 방장 행에 시작 단추가 나타난다.
-    await host.page.mouse.click(11, 44, { delay: 120 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-all-ready.png') });
-    const startPoint = await host.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!node || !node.start || !(node.player > 0)) continue; const start = root.node(node.start); if (!start || !(start.flags & 1)) continue; const bounds = root.collection().bounds(node.start); return { x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) / 2 * rect.height / game._layout.logicalHeight, player: node.player }; } return null; });
-    report.startPoint = startPoint; // 참가자(Peer)가 방장에게 접속하는 7c 로그인이 없으면 0x2000이 서지 않아 시작 단추가 나타나지 않는다(null).
-    if (startPoint) { await host.page.mouse.click(startPoint.x, startPoint.y, { delay: 120 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-start-clicked.png') }); await observe(host, 'start-clicked'); }
-    await host.page.waitForTimeout(30000); await observe(host, 'after-30s'); await observe(peer, 'peer-after-30s');
-    report.done = true;
+    // 참가자→방장 게임 포트 접속(연결 9)이 실제로 열렸는지 OS 소켓으로 남긴다(게임 포트 6799·6999 관련 TCP 행).
+    report.gameSockets = execFileSync('netstat', ['-ano', '-p', 'TCP'], { encoding: 'utf8', windowsHide: true }).split(/\r?\n/u).filter(line => /:(6799|6999)\s/u.test(line)).map(line => line.trim());
+    // 두 앱 모두 자기 행의 준비 단추를 누른다.
+    for (const app of [peer, host]) {
+        const panel = await ownPanel(app); report[app.name + 'PanelBefore'] = panel; assert.ok(panel?.ready, app.name + ' 자기 PlayerInfo 준비 단추');
+        await app.page.mouse.click(panel.ready.x, panel.ready.y, { delay: 80 }); await app.page.waitForTimeout(3000); await observe(app, 'ready');
+        report[app.name + 'PanelReady'] = await ownPanel(app);
+    }
+    await host.page.waitForTimeout(3000);
+    // 방장(먼저 앉은 Host)이 Start를 누른다. 모든 참가자가 준비돼야 단추가 보인다.
+    const start = await ownPanel(host); report.hostStart = start; await host.page.screenshot({ path: path.join(output, 'Host-before-start.png') });
+    assert.ok(start?.start?.visible, 'Host Start 단추 표시');
+    await host.page.mouse.click(start.start.x, start.start.y, { delay: 80 });
+    // 두 앱이 같은 전투에 들어갈 때까지 기다린다.
+    const deadline = Date.now() + 180000; let states;
+    while (Date.now() < deadline) { states = [await battleState(host), await battleState(peer)]; if (states.every(value => value.phase === 14 && value.loaded && value.battle)) break; await host.page.waitForTimeout(1000); }
+    report.battle = states; await observe(host, 'battle'); await observe(peer, 'battle');
+    assert.ok(states.every(value => value.phase === 14 && value.loaded && value.battle), '두 앱 전투 진입');
+    assert.notEqual(states[0].owner, states[1].owner, '서로 다른 전투 owner');
+    assert.deepEqual(report.apps.flatMap(app => app.errors), []); assert.deepEqual(report.apps.flatMap(app => app.external), []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
     for (const app of report.apps) { if (app.electron) { const process = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; } delete app.electron; delete app.page; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
-    console.log(JSON.stringify({ startPoint: report.startPoint, failure: report.failure ?? null, errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 600))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}/${row.current}/${row.next}`) }, null, 2));
+    console.log(JSON.stringify({ failure: report.failure?.split('\n')[0] ?? null, battle: report.battle, hostStart: report.hostStart, exits: report.apps.map(app => app.exitCode) }));
 }
