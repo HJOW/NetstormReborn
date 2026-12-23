@@ -457,3 +457,15 @@ test('일반 Fort에서의 메타 진입 정리는 Native 전체 저장을 거�
     assert.deepEqual(saved, [false]);
     await s.finish();
 });
+
+// EL-9-90: 시작된 LAN 전투(이 장면은 주최 쪽)에서 원문 LeaveBattle(인자1, 퇴각)은 cpppj CP1551처럼 입력 명령 확장(`input.command`)의 일반 이탈 부모가 받아 결과(Outcome3)·abort·next6을 예약한다. (2026-12-24 E2998)
+test('LAN 전투의 LeaveBattle 1(퇴각)은 일반 이탈 부모가 받아 next6을 예약한다(EL-9-90)', { timeout: 30000 }, async t => {
+    const s = await scene(t), app = s.app; await s.start(); const session = app._campaignWorld.session(), state = app._clientLocal.state(), world = app._campaignWorld;
+    app._gameData.setInt('minBattlePlayers', 1);
+    for (let count = 0; count < 400 && !session.localConnectionReady(); count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
+    assert.equal(session.localConnectionReady(), true); assert.equal(state.phase[0], 14);
+    const mode = { battle: app._surfaceStorage.ownerMode.battle, fort: app._surfaceStorage.ownerMode.fort, challenge: app._surfaceStorage.ownerMode.challenge, missionPost: app._clientGameplay.world.missionPost, known: app._clientGameplay.player.playerKnown };
+    const event = { code: (0x020000c5 | InputCode.command) >>> 0, x: 1, y: 1 }; const run = app.platform.extensions.invoke('input.command', () => null, app, event); const fallback = run === null; if (run) run();
+    const after = { fallback, next: state.next[0], world: app._campaignWorld === world, phase: state.phase[0], mode, abort: app._clientLocal.abortPending().value, outcome: app._clientSceneMusicState?.resultState };
+    assert.deepEqual({ fallback: after.fallback, next: after.next, world: after.world, phase: after.phase, abort: after.abort, outcome: after.outcome }, { fallback: false, next: 6, world: true, phase: 14, abort: 1, outcome: 3 }); assert.equal(mode.battle, true); await s.finish();
+});
