@@ -1,0 +1,68 @@
+{
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "originalCommand": {
+    "stringFileOffset": "0x1184d4",
+    "pointerPairFileOffset": "0x1431a8",
+    "commandGlobalVA": "0x542a04",
+    "commandFileOffset": "0x142a04",
+    "value": "0x020000c4"
+  },
+  "runs": {
+    "before": {
+      "port": 20180,
+      "serverClose": false,
+      "battleOptions": false,
+      "resultContinue": true,
+      "passed": false,
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "optionsMenuSeen": false,
+      "enteredBattle": {
+        "host": true,
+        "bot": true
+      },
+      "continueCommandSeen": false,
+      "lanChoiceSeen": false,
+      "cleanup": []
+    },
+    "after": {
+      "port": 20380,
+      "serverClose": false,
+      "battleOptions": false,
+      "resultContinue": true,
+      "passed": true,
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "optionsMenuSeen": false,
+      "enteredBattle": {
+        "host": true,
+        "bot": true
+      },
+      "continueCommandSeen": true,
+      "lanChoiceSeen": true,
+      "cleanup": []
+    }
+  },
+  "tests": {
+    "before": {
+      "cases": 1,
+      "failedChecks": 4,
+      "exit": 1
+    },
+    "after": {
+      "cases": 3,
+      "failedChecks": 0,
+      "exit": 0
+    }
+  },
+  "sha256": {
+    "Netstorm.exe": "31e2fb976837f6cf84d4e96f06e02ad46e743ac7b706b87ccbbe1c11c9a03120",
+    "R.exe": "3b3514e797f8b4551c7e8dc4fbe630221d85328f47fb27a31baa855c4a38bfd8"
+  }
+}

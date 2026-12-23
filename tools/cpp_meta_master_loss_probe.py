@@ -9,7 +9,7 @@ import subprocess
 import time
 
 from cpp_lan_opponent import fields
-from cpp_lan_typing_probe import ROOT
+from cpp_lan_typing_probe import ROOT, observations
 
 
 def frames(path):
@@ -46,7 +46,10 @@ def main():
     parser.add_argument("--port", type=int, default=19180)
     parser.add_argument("--server-close", action="store_true")
     parser.add_argument("--battle-options", action="store_true")  # 실제 Game Options 머리글의 메뉴 생성도 확인한다.
+    parser.add_argument("--result-continue", action="store_true")  # 실제 전투 철수 뒤 결과 창의 Continue를 누른다.
     args = parser.parse_args()
+    if sum((args.server_close, args.battle_options, args.result_continue)) > 1:
+        parser.error("서버 종료·옵션 메뉴·결과 Continue 사례는 각각 실행합니다")
     if not 1024 <= args.port <= 64800:
         parser.error("포트는1024..64800 범위여야 합니다")
     output = args.output.resolve();output.mkdir(parents=True, exist_ok=False)
@@ -56,7 +59,7 @@ def main():
     (data / "d/user.cfg").write_text(f"rootMode=1\nuseIPAsLanProtocol=1\nrootServerBasePort={port}\nrootServerBroadcastPort={port+1}\n", encoding="utf8")
     processes = {}  # 직접 만든 자식만 PID와 Popen으로 소유한다.
     logs = []  # 예외 정리에서도 자기 로그 핸들을 닫는다.
-    result = dict(port=port, serverClose=args.server_close, battleOptions=args.battle_options, passed=False)
+    result = dict(port=port, serverClose=args.server_close, battleOptions=args.battle_options, resultContinue=args.result_continue, passed=False)
     try:
         logs.append((output / "server.log").open("wb"))
         processes["server"] = subprocess.Popen([str(data / "R.exe"), "lan"], cwd=data,
@@ -65,12 +68,22 @@ def main():
         for role in ("host", "bot"):  # 먼저 로그인한 Client가 같은 링의 master가 되게 시작 순서를 유지한다.
             folder = output / role;folder.mkdir()
             limit = (1800 if args.server_close else 1200) if role == "host" else 1600
+            if args.result_continue:
+                limit = 2400 if role == "host" else 2600
             steps = [(20, "click", "Multiplayer"), (40, "text", "MetaHost" if role == "host" else "MetaBot"),
                      (55, "click", "screen:480,420"), (100, "test-local-server-search", "local")]
             for frame in range(150, 751, 30):  # 실제 안내가 있을 때만 닫는다.
                 steps.append((frame, "click-if", "OK"))
             steps.append((760, "click", "screen:350,110" if role == "host" else "screen:260,140"))
-            for frame in range(800, limit, 10):  # master 이탈 전후 같은 상태를 읽는다.
+            if args.result_continue:
+                if role == "bot":
+                    steps.append((700, "script-command", f"Config,gameServerPort={port+99}"))  # 실제 리스너는 별도 포트로 유지하고 master 접속 대상만 맞춘다.
+                steps += [(920, "click", "screen:8,43" if role == "host" else "screen:8,84"), (1750, "report", "pre-retreat")]
+                if role == "host":
+                    steps += [(1200, "click", "screen:80,63"), (1800, "script-command", "LeaveBattle,1"), (2000, "report", "battle-over"),
+                              (2001, "snapshot", str(folder / "battle-over.bmp")), (2100, "click", "Continue"), (2200, "report", "continued"),
+                              (2201, "snapshot", str(folder / "continued.bmp"))]  # 승리를 주입하지 않고 실제 철수·복귀·단추만 실행한다.
+            for frame in range(800, limit, 30 if args.result_continue else 10):  # master 이탈 전후 같은 상태를 읽는다.
                 steps.append((frame, "report", str(frame)))
             if args.battle_options and role == "host":
                 steps += [(1000, "click", "screen:35,423"), (1010, "report", "options"), (1011, "snapshot", str(folder / "options.bmp"))]  # 실제 Battle Options 부모를 연다.
@@ -96,6 +109,12 @@ def main():
         result["panels"] = {role:fields((output / role / "report.tsv").read_text(encoding="utf8"), "raw_nsinfo_caption") for role in ("host", "bot")}
         result["optionsMenuSeen"] = any("Battle Options" in str(row) for row in fields((output / "host/report.tsv").read_text(encoding="utf8"), "raw_menu_heading"))
         result["passed"] = (not args.battle_options or result["optionsMenuSeen"]) and all(code == 0 for code in result["exits"].values()) and all(any("Players in Battle" in str(row) for row in rows) for rows in result["panels"].values()) and (not args.server_close or "serverClosedAtBotFrame" in result)
+        if args.result_continue:
+            result["enteredBattle"] = {role:any(row["tag"] == "pre-retreat" and row["battleReady"] for row in observations(output / role / "report.tsv")) for role in ("host", "bot")}
+            host_report = (output / "host/report.tsv").read_text(encoding="utf8")  # 실제 결과 버튼과 연결 선택 창을 함께 확인한다.
+            result["continueCommandSeen"] = any(len(row) > 4 and row[3] == str(0x020000c4) and row[4] == "1" for row in fields(host_report, "raw_html_button"))
+            result["lanChoiceSeen"] = any("Local TCP/IP Battle" in str(row) for row in fields(host_report, "raw_html_body"))
+            result["passed"] = all(code == 0 for code in result["exits"].values()) and all(result["enteredBattle"].values()) and result["continueCommandSeen"] and result["lanChoiceSeen"]
     except Exception as error:
         result["error"] = repr(error)
     finally:

@@ -261,7 +261,7 @@ std::uint32_t DialogScriptCode(std::string_view name) {
     if (lower=="viewspot") return kViewSpotCommand; // RunForIt [Init] 등이 입장 카메라를 옮기는 대본 명령이다(단위676).
     if (lower=="movedialog") return kMoveDialogCommand; // 커스텀 시나리오/안내창의 원문 위치 명령이다.
     if (lower=="setowner") return kSetObjectOwnerCommand; // 원본 Tell.SetOwner의 일반 입력 명령이다.
-    if (lower=="connect") return 0x020000c4U; // 원문 Connect이며 로컬 대기실의 명시 역할 인자는 같은 일반 입력 큐로 보낸다.
+    if (lower=="connect" || lower=="gomultiplayer") return 0x020000c4U; // 원문 GoMultiplayer도 Connect의 같은 번호다. 결과 Continue의 인자1을 옵션 Connect와 같은 일반 큐로 보낸다(CP1551).
     if (lower=="salvage") return 0x0200005dU; // 원본542e70의이름→54286c명령을HTML확인버튼에서도같은회수입력으로연결한다.
     const auto money=SendMoneyScriptCode(name);if (money!=0xffffffffU) return money; // asksend의 Yes가 원본 SendAllBucks를 같은 입력 큐로 보낸다.
     const auto fort=FortSelectionScriptCode(name);if (fort!=0xffffffffU) return fort; // 실제 맵 행도 같은 원문 번호와 문자열 고리를 사용한다.

@@ -23,6 +23,14 @@ TEST_CASE(HtmlScriptCommandNames_Pe43ActualResolver) {
     CHECK(HtmlScriptCommandValue("Show Technology")==0xffffffffU && HtmlScriptCommandValue("MisionBegin")==0xffffffffU && HtmlScriptCommandValue("AbortMission")==0xffffffffU);
 }
 
+// 결과 창의 원본 별칭도 Connect와 같은 번호/숫자 인자로 일반 큐에 전달한다.
+TEST_CASE(HtmlScriptCommandNames_GoMultiplayerUsesConnectQueue) {
+    for (const auto name:{"GoMultiplayer","gomultiplayer","GOMULTIPLAYER"}) CHECK(HtmlScriptCommandValue(name)==0x020000c4U); // 대소문자만 달라져도 같은 실제 조회기를 사용한다.
+    InputQueue queue;ScriptStringRing strings;std::size_t unknown{}; // 버튼 입력이 쓰는 같은 큐/문자열 고리와 진단 수다.
+    QueueScriptCommand("GoMultiplayer,1",queue,strings,{HtmlScriptCommandValue,[&](auto) { ++unknown; }});
+    CHECK(!queue.Empty() && unknown==0);
+    if (!queue.Empty()) { const auto event=queue.Pop(false);CHECK(event.code==0x020000c4U && event.x==1 && event.y==1 && queue.Empty()); }
+}
 // 실제 메타의 Menu 명령 캡처/숫자 인자와 입력 큐를 거쳐 명시 무동작 본문이 소비되는지 확인한다.
 TEST_CASE(HtmlScriptCommandNames_MenuSecondArgumentUsesSameResolverAndQueue) {
     HtmlWindowGumpNode node{};ScriptStringRing strings;std::uint32_t command{},parameter{},menus{};std::string label;HtmlWindowMetadataHooks hooks; // Gump/메뉴 장치는 명시 경계이며 게임 설치 성공을 만들지 않는다.
