@@ -4331,3 +4331,57 @@ Set All Bridge
 ---
 3840 × 3072
 ===
+
+// 메타 장면(전투 정보 메뉴·NSInfo·참가자 이름)에서 원본이 번역 함수로 찾는데 표에 없던 5개 키다. 끝 줄바꿈이 있는 키는 빈 줄로 유지한다. (2026-12-23 E2961 EL-9-83)
+***
+Battle Options
+
+---
+전투 옵션
+
+===
+***
+Click To Add
+---
+눌러서 추가
+===
+***
+Exclude which unit:
+
+---
+제외할 유닛:
+
+===
+***
+Sort Game Options By
+
+---
+게임 옵션 정렬 기준
+
+===
+***
+~j%s%s~w%s
+~yLevel ~w%d ~yRank ~w%d
+
+---
+~j%s%s~w%s
+~y레벨 ~w%d ~y계급 ~w%d
+
+===
+
+// 원본 번역 플래그가 켜진 전투 옵션 값·이름(Generator Range의 Very Long, 끝 공백이 있는 Alliances Breakable )과 제외 메뉴 제목 Spells다. (2026-12-23 E2961 EL-9-83)
+***
+Very Long
+---
+매우 김
+===
+***
+Alliances Breakable 
+---
+동맹 파기 가능 
+===
+***
+Spells
+---
+주문
+===
