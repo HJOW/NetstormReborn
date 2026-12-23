@@ -1296,6 +1296,17 @@ public sealed partial class ClientHostGame : Game
         string name = comma < 0 ? command : command[..comma];
         string argument = comma < 0 ? "" : command[(comma + 1)..];
         var menu = _menuInput ?? throw new InvalidOperationException("ui-script 명령의 메뉴 입력 미연결");
+        // 검사 전용 로컬 검색 진입이다. cpppj app/main.cpp의 CLI ui-script `test-local-server-search local`과 같이 일반 Fort State4/6에서
+        // 원본 로컬 서버 선택 요청(next19·+0x40 0·+0x44 0xffffffff)만 예약하고 이후 발견·서버 실행·로그인은 실제 State34~38에 맡긴다.
+        // 2.397 뒤 제품 메뉴는 메타 검색에 닿지 않아 DN-CP1547-1-02·DN-CP1548-1-02 실제 확인에 쓴다. (2026-12-24 2.412)
+        if (string.Equals(name, "test-local-server-search", StringComparison.Ordinal))
+        {
+            if (argument != "local") throw new ArgumentException("로컬 검색 검사는 local 인자만 허용: " + command);
+            uint phase = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Phase.Span);
+            if (phase is not (4 or 6)) throw new InvalidOperationException("로컬 검색 검사는 일반 Fort State4/6에서만 시작 가능: " + phase);
+            RequestNativeLocalServerSelection(fromOptions: true);
+            return;
+        }
         if (!MissionGuideInput.QueueControlAction(name, argument, _driver.Input, menu.ScriptStrings))
             throw new ArgumentException("지원하지 않는 ui-script 명령: " + command);
     }
