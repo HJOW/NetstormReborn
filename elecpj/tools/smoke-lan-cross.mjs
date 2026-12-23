@@ -1,5 +1,5 @@
 // 서로 다른 구현의 11.01 LAN 교차 시험: elecpj 한 창과 dotnetpj 한 프로세스(또는 cpppj 한 창)를 같은 PC에서 붙인다(EL-9-87, E2952~E2959·E2957).
-// 사용: CROSS_ROLE=elec-host|dn-host|elec-host-cpp|cpp-host [CROSS_BUILD=1|CROSS_TAKEOVER=1|CROSS_CHAT=1|CROSS_MONEY=1|CROSS_PRODUCE=1|CROSS_DN_BUILD=1] node elecpj/tools/smoke-lan-cross.mjs <새 결과 폴더>
+// 사용: CROSS_ROLE=elec-host|dn-host|elec-host-cpp|cpp-host [CROSS_BUILD=1|CROSS_TAKEOVER=1|CROSS_CHAT=1|CROSS_MONEY=1|CROSS_PRODUCE=1|CROSS_DN_BUILD=1 [CROSS_DN_WORKSHOP=1]] node elecpj/tools/smoke-lan-cross.mjs <새 결과 폴더>
 //   DN은 --ui-follow 실제 입력 큐(800×600 좌표), cpppj는 tools/cpp_lan_opponent.py의 MCP 드라이버(elecpj/tools/cpp-lan-side.py)를 쓴다. 실제 창을 띄우므로 AGENTS 실행 확인 규칙을 따른다.
 //   아래 elecpj 보조 함수(launch·click·battleState·buildAltar 등)는 smoke-lan-battle-start.mjs(2026-12-23 기준)에서 그대로 가져왔다. 그쪽을 고치면 같이 맞춘다.
 // (2026-12-23 E2962: extracted 임시 스크립트를 정식 도구로 옮김)
@@ -259,7 +259,9 @@ const DN_EXE=path.resolve(process.env.NETSTORM_CROSS_DN_EXE||path.join(root,'../
 const role=process.env.CROSS_ROLE||'elec-host'; // elec-host: elecpj 호스트·DN 참가자, dn-host: DN 호스트·elecpj 참가자
 function dnStart(name,args,follow){const dir=path.join(output,name),user=path.join(dir,'user');fs.mkdirSync(user,{recursive:true});fs.writeFileSync(follow,'');
  const child=spawn(DN_EXE,['--window','--width','800','--height','600','--mute-audio','--ui-follow',follow,...args],{env:{...process.env,NETSTORM_USER_DATA:user},cwd:path.dirname(DN_EXE),stdio:'ignore'});
- const state={name,child,follow,dir,user,exitCode:null};child.once('exit',(code,signal)=>{state.exitCode=code??signal??'exited';});report.apps.push({name,dn:true});return state;}
+ const state={name,child,follow,dir,user,exitCode:null};child.once('exit',(code,signal)=>{state.exitCode=code??signal??'exited';});dnChildren.push(state);report.apps.push({name,dn:true});return state;}
+// 실패로 끝나도 finally에서 DN 프로세스를 닫도록 띄운 DN 상태를 모은다(실패 뒤 DN 창과 node가 남던 문제). (2026-12-23 E2983)
+const dnChildren=[];
 function dnSend(dn,...lines){fs.appendFileSync(dn.follow,lines.map(l=>l+'\n').join(''));}
 async function dnSnap(dn,name){const file=path.join(dn.dir,name+'.bmp');dnSend(dn,'1\tsnapshot\t'+file);await until(()=>fs.existsSync(file)||dn.exitCode!==null,20000,200);await new Promise(r=>setTimeout(r,300));return fs.existsSync(file);}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -267,6 +269,65 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // 객체를 우클릭해 연 객체 메뉴 토큰과 메뉴 행 정보(라벨 후보·명령·하위 여부)를 읽는다(송금 교차 탐색용).
 
 // DN 스냅샷 BMP(24/32비트)에서 빨간 테두리(배치 불가 미리보기) 화소 수를 센다.
+// DN 화면 좌표: DN 카메라는 자기 섬에 고정돼 있으므로, DN 사제가 처음 (408,296)에 보였다는 기준과 elecpj 호스트의 같은 투영 차이로 DN 화면의 월드 점을 환산한다. (2026-12-23 E2983)
+async function dnScreen(host,start,point){const delta=await host.page.evaluate(({start,point})=>{const camera=window.netstorm._clientGameplay.camera().snapshot(),a=camera.project(start.x,start.y),b=camera.project(point.x,point.y);return{x:b.x-a.x,y:b.y-a.y};},{start,point});return{x:Math.round(408+delta.x),y:Math.round(296+delta.y)};}
+// 호스트에서 객체 우클릭 메뉴를 열고 행 경로(번호 배열)를 따라가며 각 행 중심의 논리 좌표를 우클릭점 기준 오프셋으로 잰다. click이면 마지막 행도 누르고, 아니면 Esc로 메뉴·커서를 닫는다. (2026-12-23 E2983)
+async function measureMenu(host,sid,clickPoint,rows,{click=false}={}){
+    const page=host.page,rect=await page.evaluate(()=>{const r=window.netstorm.canvas.getBoundingClientRect(),l=window.netstorm._layout;return{left:r.left,top:r.top,sx:r.width/l.logicalWidth,sy:r.height/l.logicalHeight};}),screen=p=>({x:rect.left+p.x*rect.sx,y:rect.top+p.y*rect.sy});
+    await page.bringToFront();
+    for(let attempt=0;;attempt+=1){const at=screen(clickPoint);await page.mouse.click(at.x,at.y,{button:'right',delay:70});try{await page.waitForFunction(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return true;return false;},sid,{timeout:4000});break;}catch(error){if(attempt>=2)throw error;}}
+    let token=await page.evaluate(sid=>{const tree=window.netstorm._clientGump;for(let t=tree.root().child;t;t=tree.node(t).next)if(tree.node(t).command===26&&tree.node(t).object===sid)return t;return 0;},sid);const offsets=[];
+    for(let i=0;i<rows.length;i+=1){ // 각 단계의 실제 행 중심을 재고 하위 메뉴를 연다.
+        const row=await page.evaluate(({token,index})=>{const root=window.netstorm._clientGump,node=root.node(token),bounds=root.collection().bounds(token);return{x:bounds.left+8,y:bounds.top+node.offsets[index]+node.heights[index]/2,parameter:node.items[index].parameter>>>0,rows:node.items.slice(0,node.itemCount).map(item=>Object.fromEntries(Object.entries(item).filter(([,value])=>typeof value!=='object')))};},{token,index:rows[i]});
+        offsets.push({dx:Math.round(row.x-clickPoint.x),dy:Math.round(row.y-clickPoint.y),index:rows[i],parameter:row.parameter,rows:row.rows}); // 각 단계 메뉴의 행 원시 필드도 남긴다(행 선택 판단용).
+        if(i<rows.length-1||click)token=await clickPriestMenuRow(page,token,rows[i]);
+    }
+    if(!click){await page.keyboard.press('Escape');await sleep(400);await page.keyboard.press('Escape');await sleep(400);}
+    return offsets;
+}
+// 호스트 화면에서 sid 객체의 적중 논리 좌표(가운데)를 찾는다. 없으면 null이다. (2026-12-23 E2983)
+async function hitPoint(host,sid){return host.page.evaluate(sid=>{const app=window.netstorm,world=app._campaignWorld,hits=[];for(let y=10;y<app._layout.logicalHeight-8;y+=3)for(let x=90;x<app._layout.logicalWidth-8;x+=3)if(world.pick(x,y,0)===sid)hits.push([x,y]);if(!hits.length)return null;const hit=hits[Math.floor(hits.length/2)];return{x:hit[0],y:hit[1]};},sid);}
+// DN 화면에서 빨간 불가 표시가 없는 배치 자리를 centre 주변 고리로 찾아 누른다. 유닛은 불가 표시가 작은 빨간 '!'라 0픽셀일 때만 누른다. verify가 있으면 누른 뒤 실제 배치를 확인하고, 실패면(건물 위라 표시가 숨은 자리 등) 다음 후보로 간다. 누른 점을 돌려주고, 없으면 null이다. (2026-12-23 E2983)
+async function dnPlace(dn,centre,tag,verify=null){
+    const rings=[];for(let radius=50;radius<=230;radius+=30)for(let angle=0;angle<360;angle+=30)rings.push([Math.round(centre.x+radius*Math.cos(angle*Math.PI/180)),Math.round(centre.y+radius*0.75*Math.sin(angle*Math.PI/180))]);
+    for(const [x,y] of rings){if(x<100||x>1000||y<20||y>600)continue;dnSend(dn,'5\tpointer\t0,'+x+','+y,'5\tpointer\t0,'+(x+2)+','+(y+2));await sleep(1200);const f=path.join(dn.dir,'cand.bmp');if(fs.existsSync(f))fs.rmSync(f);await dnSnap(dn,'cand');const red=bmpRed(f);report.stages.push({name:'dn-candidate-'+tag,x,y,red});if(red<(tag==='unit'?1:20)){dnSend(dn,'5\tclick\tscreen:'+(x+2)+','+(y+2));if(!verify||await verify())return{x:x+2,y:y+2};}}
+    return null;
+}
+// EL-9-87·DN-MP-02-03: elecpj 서버 아래 DN 참가자의 워크샾 건설·생산·배치를 elecpj 월드에서 확인한다. 메뉴·재고 아이콘의 DN 화면 위치는 같은 원본 배치를 그리는 elecpj 호스트에서 재서 옮긴다. (2026-12-23 E2983)
+async function dnWorkshopProduction(host,dn,state){
+    const owner=state.owner,dnOwner=owner===1?2:1,start=report.dnPriestStart;assert.ok(start,'DN 사제 시작 위치');
+    const objects=o=>host.page.evaluate(o=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool,first=pool.layout.serverFirst;return s.world().objects().filter(({sid,object})=>sid>=first&&object.owner===o).map(({sid,object})=>({sid,type:object.type,x:object.x,y:object.y,building:Boolean(pool.slot(sid)[40]&1)}));},o);
+    // 1) 호스트가 자기 신전·워크샾을 짓고 한 유닛을 생산한다(메뉴·재고 위치 측정용).
+    const hostBefore=await objects(owner);await buildAltar(host,host,owner,'temple');await buildAltar(host,host,owner,'workshop');
+    const workshopType=report.stages.filter(stage=>stage.name==='construction-choice').at(-1)?.type;assert.ok(workshopType,'호스트 워크샾 TYPE');
+    let hostWorkshop=null;await until(async()=>{const list=await objects(owner);hostWorkshop=list.filter(o=>!hostBefore.some(b=>b.sid===o.sid)&&o.type===workshopType).find(o=>!o.building);return Boolean(hostWorkshop);},180000,1000);
+    await viewRemotePriest(host,owner);const hostPriestSid=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().findPriestParticipation(o),owner),hostPriestPoint=await hitPoint(host,hostPriestSid);assert.ok(hostPriestPoint,'호스트 사제 화면점');
+    try{report.menuWorkshop=await measureMenu(host,hostPriestSid,hostPriestPoint,[0,1,0]);}catch(error){await host.page.screenshot({path:path.join(host.directory,'measure-failure.png')});throw error;}
+    const deckTypes=()=>host.page.evaluate(()=>{const app=window.netstorm,root=app._clientGump,panel=root.node(app._campaignProduction.ui.node().teleport),pool=app._campaignWorld.session().core().pool,out=[];for(let t=panel.child;t;t=root.node(t).next){const node=root.node(t);if(!node.content)continue;const raw=pool.slot(node.content),b=root.collection().bounds(node.child??t);out.push({type:raw[18]|(raw[19]<<8),flags:raw[20]|(raw[21]<<8),left:b.left,top:b.top,right:b.right,bottom:b.bottom});}return out;}),deckBefore=await deckTypes();
+    const workshopPoint=await hitPoint(host,hostWorkshop.sid);assert.ok(workshopPoint,'호스트 워크샾 화면점');report.menuProduce=await measureMenu(host,hostWorkshop.sid,workshopPoint,[1,0],{click:true});assert.ok((report.menuProduce.at(-1).parameter>>>16)>0,'호스트 생산 행의 실제 TYPE: '+JSON.stringify(report.menuProduce));
+    // 호스트 생산 전후 Deck 차이로 생산 TYPE과 그 재고 아이콘 위치를 정한다(DN HUD 왼쪽 패널은 같은 배치다).
+    await until(async()=>{const now=await deckTypes(),added=now.filter(item=>!deckBefore.some(b=>b.type===item.type));report.hostStock=added;return added.length>0;},240000,500);report.hostUnitType=report.hostStock[0].type;
+    report.stages.push({name:'host-measured',workshop:report.menuWorkshop,produce:report.menuProduce,stock:report.hostStock});
+    // 2) DN 사제의 현재 화면점을 환산해 우클릭하고, 메뉴 행은 DN 자동 입력의 행 조회("#row:N", 펼친 사슬 끝 메뉴의 N행)로 호스트와 같은 행 번호 경로를 따라 골라 배치한다.
+    const dnPriestNow=await host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(s.findPriestParticipation(owner)),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{x:raw.getFloat32(14,true),y:raw.getFloat32(18,true)};},dnOwner);
+    const p=await dnScreen(host,start,dnPriestNow);report.dnPriestScreen=p;const beforeDn=await objects(dnOwner);
+    dnSend(dn,'5\tright\tscreen:'+p.x+','+p.y,...report.menuWorkshop.map(level=>'20\tclick\t#row:'+level.index));await sleep(3500);await dnSnap(dn,'dn-workshop-menu');
+    const placed=await dnPlace(dn,p,'workshop');assert.ok(placed,'DN 워크샾 배치 위치');
+    let workshop=null;await until(async()=>{const list=await objects(dnOwner);workshop=list.find(o=>!beforeDn.some(b=>b.sid===o.sid)&&o.type!==123);return Boolean(workshop);},30000,500);
+    const workshopSid=workshop.sid;await until(async()=>{const list=await objects(dnOwner);workshop=list.find(o=>o.sid===workshopSid);return Boolean(workshop)&&!workshop.building;},180000,1000);report.dnWorkshop=workshop;await dnSnap(dn,'dn-workshop-done');
+    // 3) DN 워크샾 우클릭 → 생산 → 첫 유닛(DN 첫 생산 행은 원소별 목록이라 호스트와 다를 수 있어 새 서버 객체로 판정한다). 생산이 끝나면 재고 첫 칸을 집어 사제 주변에 배치한다.
+    const w={x:placed.x,y:placed.y-8};report.dnWorkshopScreen=w;await dnSnap(dn,'dn-panel-before'); // 생산 전 왼쪽 패널(재고 아이콘 위치 차이 계산용)이다. // 건물 기준점은 사제와 달라 투영 차로 맞추지 않고, DN에서 배치를 누른 점(건물 자리)을 쓴다.
+    dnSend(dn,'5\tright\tscreen:'+w.x+','+w.y,...report.menuProduce.map(level=>'20\tclick\t#row:'+level.index));await sleep(3000);await dnSnap(dn,'dn-produce-menu');
+    const unitType=report.hostUnitType;report.dnUnitType=unitType;await sleep(60000);await dnSnap(dn,'dn-produced');
+    // DN 창(800×600)의 왼쪽 생산 패널은 elecpj(1024×768)와 세로 배치가 달라, 생산 전후 DN 화면의 패널 차이로 새 재고 아이콘 위치를 찾는다.
+    const panel=bmpDiffBox(path.join(dn.dir,'dn-panel-before.bmp'),path.join(dn.dir,'dn-produced.bmp'),{left:4,top:130,right:80,bottom:520});report.dnStockBox=panel;assert.ok(panel,'DN 생산 재고 아이콘(패널 차이)');
+    const ix=Math.round((panel.left+panel.right)/2),iy=Math.round((panel.top+panel.bottom)/2);const beforeUnits=await objects(dnOwner);
+    let unit=null;const findUnit=async()=>{const list=await objects(dnOwner);unit=list.find(o=>!beforeUnits.some(b=>b.sid===o.sid)&&o.type!==123&&o.type!==workshop.type);return Boolean(unit);};
+    dnSend(dn,'5\tclick\tscreen:'+ix+','+iy);await sleep(1500);const unitPlaced=await dnPlace(dn,p,'unit',()=>until(findUnit,6000,500).then(()=>true,()=>false));assert.ok(unitPlaced,'DN 유닛 배치 위치');
+    report.dnUnit=unit;report.dnSpAfter=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner);await dnSnap(dn,'dn-unit-placed');await host.page.screenshot({path:path.join(host.directory,'dn-unit.png')});
+}
+// 두 BMP의 지정 영역에서 달라진 픽셀의 경계 상자를 돌려준다. 없으면 null이다. (2026-12-23 E2983)
+function bmpDiffBox(first,second,area){const read=file=>{const d=fs.readFileSync(file),off=d.readUInt32LE(10),w=d.readInt32LE(18),h=d.readInt32LE(22),bpp=d.readUInt16LE(28)/8,stride=Math.ceil(w*bpp/4)*4;return(x,y)=>{const row=h>0?h-1-y:y,i=off+row*stride+x*bpp;return d[i]|(d[i+1]<<8)|(d[i+2]<<16);};},a=read(first),b=read(second);let box=null;for(let y=area.top;y<area.bottom;y+=1)for(let x=area.left;x<area.right;x+=1)if(a(x,y)!==b(x,y)){box=box?{left:Math.min(box.left,x),top:Math.min(box.top,y),right:Math.max(box.right,x),bottom:Math.max(box.bottom,y)}:{left:x,top:y,right:x,bottom:y};}return box;}
 function bmpRed(file){const d=fs.readFileSync(file),off=d.readUInt32LE(10),w=d.readInt32LE(18),h=Math.abs(d.readInt32LE(22)),bpp=d.readUInt16LE(28)/8,stride=Math.ceil(w*bpp/4)*4;let n=0;for(let y=30;y<590;y+=2)for(let x=90;x<800;x+=2){const row=d.readInt32LE(22)>0?h-1-y:y,i=off+row*stride+x*bpp,b=d[i],g=d[i+1],r=d[i+2];if(r>200&&g<40&&b<40)n++;}return n;}
 
 try{
@@ -294,13 +355,15 @@ try{
   if(process.env.CROSS_DN_BUILD==='1'){ // elecpj 서버 아래에서 DN 참가자가 바람 신전을 짓고 elecpj 월드에 DN 소유 서버 SID 신전이 생기는지 본다.
    const dnOwner=state.owner===1?2:1;
    const temples=()=>host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool,first=pool.layout.serverFirst;return s.world().objects().filter(({sid,object})=>sid>=first&&object.type===123&&object.owner===owner).map(({sid,object})=>({sid,x:object.x,y:object.y,building:Boolean(pool.slot(sid)[40]&1)}));},dnOwner);
-   const before=await temples();
+   const before=await temples();report.dnPriestStart=await host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(s.findPriestParticipation(owner)),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{x:raw.getFloat32(14,true),y:raw.getFloat32(18,true)};},dnOwner); // DN 화면 (408,296)에 있던 사제의 월드 위치다(이후 DN 화면 좌표 환산 기준).
    dnSend(dn,'5\tright\tscreen:408,296','20\tclick\tscreen:460,319','20\tclick\tscreen:635,319','20\tclick\tscreen:670,323');await sleep(3000);
    let placed=null;for(const [x,y] of [[520,390],[300,250],[520,240],[300,380],[560,320],[260,320],[410,440],[420,190]]){dnSend(dn,'5\tpointer\t0,'+x+','+y,'5\tpointer\t0,'+(x+2)+','+(y+2));await sleep(1500);const f=path.join(dn.dir,'cand.bmp');if(fs.existsSync(f))fs.rmSync(f);await dnSnap(dn,'cand');const red=bmpRed(f);report.stages.push({name:'dn-candidate',x,y,red});if(red<20){dnSend(dn,'5\tclick\tscreen:'+(x+2)+','+(y+2));placed={x,y};break;}}
+   if(!placed)placed=await dnPlace(dn,{x:408,y:296},'temple'); // 고정 후보가 모두 막히면 사제 주변 고리로 찾는다(섬 배치가 실행마다 다름, 2026-12-23 E2983).
    assert.ok(placed,'DN 신전 배치 위치');let after=[];await until(async()=>{after=await temples();return after.length>before.length;},30000,500);
    let done=null;await until(async()=>{const list=await temples();done=list.find(t=>!t.building);return Boolean(done);},120000,1000);
    report.dnBuild={before,after,done,hostSpOfDn:await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner)};await dnSnap(dn,'dn-after-build');
   }
+  if(process.env.CROSS_DN_BUILD==='1'&&process.env.CROSS_DN_WORKSHOP==='1')await dnWorkshopProduction(host,dn,state); // EL-9-87·DN-MP-02-03: elecpj 서버 아래 DN 참가자의 워크샾 건설·생산·배치.
   if(process.env.CROSS_MONEY==='1'){ // elecpj 호스트가 게임 메뉴 Players → DN 참가자 → 송금을 누르고 양쪽 SP를 본다.
    const sp=o=>host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),o);const dnOwner=state.owner===1?2:1;
    const before={host:await sp(state.owner),dnOnHost:await sp(dnOwner)};
@@ -412,6 +475,7 @@ try{
  report.ok=true;
 }catch(error){report.error=error.stack??String(error);process.exitCode=1;for(const app of report.apps)if(app.page&&!app.page.isClosed())await app.page.screenshot({path:path.join(app.directory,'failure.png')}).catch(()=>{});}
 finally{
+ for(const state of dnChildren)if(state.exitCode===null)state.child.kill(); // 남은 DN 창을 닫는다.
  for(const app of report.apps){if(app.child?.exitCode===null)app.child.kill();if(app.exit)await app.exit;await app.browser?.close().catch(()=>{});delete app.child;delete app.browser;delete app.page;delete app.exit;}
  fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2),'utf8');console.log(JSON.stringify({output,ok:report.ok,error:report.error,stages:report.stages.map(s=>({app:s.app,name:s.name,participants:s.participants?.length,phase:s.phase,ready:s.ready})),hostPlayers:report.hostPlayers,crossBuild:report.crossBuild,chatText:report.chatText,dnBuild:report.dnBuild,produce:report.produce,cpp:report.cpp,cppExit:report.cppExit,dnExit:report.dnExit}));
 }
