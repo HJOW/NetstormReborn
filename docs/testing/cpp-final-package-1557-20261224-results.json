@@ -1,0 +1,186 @@
+{
+  "unit": 1557,
+  "productUnit": 1555,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "package": {
+    "path": "extracted/cpp-final-package-1557/NetstormReborn-11.01-cpppj-1557.zip",
+    "bytes": 210121129,
+    "sha256": "ac481aa349784b7d0b106f65180d31f307c6570e941208300920e20c03347fb1"
+  },
+  "verify": {
+    "zip": "extracted\\cpp-final-package-1557\\NetstormReborn-11.01-cpppj-1557.zip",
+    "entries": 2138,
+    "verified": 2128,
+    "generated": 7,
+    "runtime": 3,
+    "directories": 0,
+    "mismatches": [],
+    "unmapped": [],
+    "missingRequired": [],
+    "forbidden": [],
+    "fontSignaturesInExe": [],
+    "buildInfo": {
+      "Netstorm.exe": {
+        "sha256": "25574ef7c8ac3f5467c274d6d755dbae5a041ff84c75ce1a993d77fce223ed7b",
+        "recordedInBuildInfo": true
+      },
+      "R.exe": {
+        "sha256": "d2ba717fd23a3bc8c788c5685a4b09e6f3289ebc223bbe1ed99683c3f96ee8d6",
+        "recordedInBuildInfo": true
+      }
+    },
+    "extract": {
+      "files": 2138,
+      "expectedFiles": 2138,
+      "bytes": 254479637,
+      "expectedBytes": 254479637
+    },
+    "passed": true
+  },
+  "cli": {
+    "help": {
+      "exit": 0,
+      "passLines": 0
+    },
+    "quickjs": {
+      "exit": 0,
+      "passLines": 1
+    }
+  },
+  "quickJsPassed": true,
+  "languages": {
+    "english": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "korean": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "japanese": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "german": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "french": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "spanish": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    }
+  },
+  "costs": {
+    "stone": [
+      {
+        "before": 299.0,
+        "after": 299.0,
+        "cost": 300,
+        "hint": true
+      },
+      {
+        "before": 300.0,
+        "after": 0.0,
+        "cost": 300,
+        "hint": false
+      },
+      {
+        "before": 301.0,
+        "after": 1.0,
+        "cost": 300,
+        "hint": false
+      }
+    ],
+    "thrower": [
+      {
+        "before": 199.0,
+        "after": 199.0,
+        "cost": 200,
+        "hint": true
+      },
+      {
+        "before": 200.0,
+        "after": 0.0,
+        "cost": 200,
+        "hint": false
+      },
+      {
+        "before": 201.0,
+        "after": 1.0,
+        "cost": 200,
+        "hint": false
+      }
+    ]
+  },
+  "mods": {
+    "session": {
+      "passed": true,
+      "guestEntries": {
+        "guestCreateEntered": 1,
+        "guestRegisterEntered": 1,
+        "guestStartEntered": 1
+      },
+      "elapsedGameSeconds": 3.003000000026077,
+      "exitCode": 0,
+      "logSession": false,
+      "logTick": false
+    },
+    "hello": {
+      "passed": true,
+      "guestEntries": {
+        "guestCreateEntered": 1,
+        "guestRegisterEntered": 1,
+        "guestStartEntered": 1
+      },
+      "elapsedGameSeconds": 3.0080000003799796,
+      "exitCode": 0,
+      "logSession": true,
+      "logTick": true
+    }
+  },
+  "runtimeProcesses": 14,
+  "allRuntimeExitZero": true,
+  "installedFiles": 2138,
+  "installedUnchangedAfterRuntime": true,
+  "protectionUnchanged": true,
+  "evidenceRoot": "extracted/cpp-final-package-1557",
+  "regression": {
+    "unit": 1556,
+    "registered": 5503,
+    "completed": 5503,
+    "failedChecks": 0,
+    "ctestExit": 0
+  },
+  "buildSourceCommit": "859f2b2f2",
+  "scope": "허용 자동 작업 마감. 사용자 보류·직접 확인은 미완료로 유지한다. 각 GUI는 extracted 아래 NETSTORM_USER_DATA를 사용했다."
+}
