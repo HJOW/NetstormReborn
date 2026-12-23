@@ -1179,6 +1179,7 @@ public sealed partial class ClientHostGame : Game
             // R6 나머지 조각: 운반물 투하(0x50 수확·내려놓기) 수신에 필요한 공통 객체 명령과 Drop 좌표를 실제 배치·손상 본체에 잇는다.
             // 근거: cpppj RawCampaignSession.cpp ConnectCarrierDrop와 원문 444bc0 수신 순서다. (2026-12-17 2.215)
             session.BuildObjectCommandWorldDevices();
+            BindNativeVortexWorld(session);
             session.BuildCarrierDropPointWorldDevices(_surfaceGlobals.Construction);
             // 요새의 생산 시설이 첫 프레임에 만드는 비행체도 현재 전체 후처리와 음향을 사용한다.
             stealAudio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());

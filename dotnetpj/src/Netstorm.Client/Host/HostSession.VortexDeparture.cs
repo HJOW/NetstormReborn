@@ -24,6 +24,8 @@ public sealed partial class HostSession
     public void ReceiveWorldVortexDeparture(int sender, ReadOnlyMemory<byte> packet)
     {
         if (_playerRecordsReleased) throw new ObjectDisposedException(nameof(HostSession), "상승 수신의 Player 뷰가 반납됨");
+        // 상승을 명령하지 않은 참가자는 수신이 첫 사용이므로 연결된 게임 장치로 여기서 만든다(2026-12-23 DN 2.400 LAN 확인).
+        if (_worldVortexDeparture is null && _vortexWorldHooks is not null) EnsureVortexWorld();
         RawVortexDeparture body = _worldVortexDeparture ?? throw new InvalidOperationException("상승 수신 장치 미연결");
         body.Receive(sender, packet.Span);
     }

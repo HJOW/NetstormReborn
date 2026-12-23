@@ -38,8 +38,8 @@ public sealed partial class HostSession
                 // 애시드 장벽(0x50e738)은 현재 세션의 포획 패킷 본체를 함께 쓴다. (2026-12-20 2.338)
                 if (vtable == RawAcidFence.FenceVtable && _worldAcidZap is { } zap && storage.UsesNativeTransmissionDevices())
                     return storage.AcidFence(zap, () => MissionPlayer.BattleOwner).Handle(new Sid(unchecked((ushort)sid)), ev, count, payload);
-                // 신전 소용돌이의 사건 1(상승 프레임)·2(회오리 애니메이션)다. 사건 0·3의 장치는 아직 없어 사슬에 남긴다. (2026-12-20 2.337)
-                if (vtable is 0x5196f0 or 0x5197a8 or 0x519860 or 0x519918 && ev is 1 or 2 && _daisAssetRegular is { } vortex)
+                // 신전 소용돌이의 사건 0(섬 자산 정리)·1(상승 프레임)·2(회오리)·3(이탈 대기)·4(Descend)다. (2026-12-20 2.337, 0·3·4는 2026-12-23 DN 2.400)
+                if (vtable is 0x5196f0 or 0x5197a8 or 0x519860 or 0x519918 && ev <= 4 && _daisAssetRegular is { } vortex)
                     return vortex.Handle(sid, ev, count, payload);
                 return (_worldKernelRegularInner ?? throw new InvalidOperationException("Kernel 내부 정기 사슬 미연결"))(sid, ev, count, payload);
             }

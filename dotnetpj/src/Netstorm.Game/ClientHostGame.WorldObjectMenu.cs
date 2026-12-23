@@ -406,7 +406,8 @@ public sealed partial class ClientHostGame
         uint command = input.Code & 0x03ffffffu;
         bool factoryCommand = command is RawFactoryInput.ResearchCommand or RawFactoryInput.UpgradeCommand;
         bool salvage = command == 0x0200005du, pray = command == 0x030000deu, carrier = command is 0x0300011au or 0x03000076u;
-        if (!(factoryCommand || salvage || pray || carrier) || (input.Code & InputCode.Release) != 0) return false;
+        bool vortex = command is 0x0300006fu or 0x0300007cu or 0x030000a7u;
+        if (!(factoryCommand || salvage || pray || carrier || vortex) || (input.Code & InputCode.Release) != 0) return false;
         HostSession? session = _missionSession;
         if (session is null || session.PlayerRecordViewsReleased || session.OwnerMode.Challenge || _nativeLoadingActive) return false;
         uint parameter = unchecked((uint)input.Y);
@@ -414,6 +415,8 @@ public sealed partial class ClientHostGame
         // 메뉴를 연 뒤 대상이 사라졌으면 명령을 버린다.
         if (target <= 0 || target >= session.Pool.Capacity || (session.Pool.Slot(target)[11] & 3) != 0) return true;
         if (salvage) { session.RequestWorldSalvage(parameter); return true; }
+        // 신전 명령은 낮은 WORD가 신전, 높은 WORD가 확인 인자다. (2026-12-23 DN 2.400)
+        if (vortex) { _ = session.CommandWorldVortex(target, input.Code, unchecked((ushort)(parameter >> 16))); return true; }
         if (pray) { _ = session.CommandWorldPriest(target, input.Code, parameter); return true; }
         if (carrier) { _ = session.CommandWorldCarrierDrop(target, input.Code, target); return true; }
         if (!session.WorldResearch.HandlesNotice(target)) return true;

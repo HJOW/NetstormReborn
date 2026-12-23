@@ -3338,3 +3338,7 @@ cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.LanLobby.cs	7d38e666fd
 # ModLanAdmission.cpp/.h: 수락 쪽의 빈 MOD 구성만 이식(DN 2.399). 참가자 쪽과 MOD 있는 구성은 DN MOD 지원 때 이식한다.
 cpppj/src/client/ModLanAdmission.h	Netstorm.Net/LanModAdmission.cs	681b107196dee09102343810422149e20566495e	port
 cpppj/src/client/ModLanAdmission.cpp	Netstorm.Net/LanModAdmission.cs	681b107196dee09102343810422149e20566495e	port
+cpppj/src/o/RawVortexAscend.cpp	Netstorm.Core/Original/RawVortexAscend.cs	11fbb9881adb4e1262c2773308410697361e45fd	L1
+cpppj/src/o/RawVortexAscend.h	Netstorm.Core/Original/RawVortexAscend.cs	11fbb9881adb4e1262c2773308410697361e45fd	L1
+cpppj/src/client/RawCampaignVortex.inc	Netstorm.Client/Host/HostSession.VortexAscend.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	port
+cpppj/src/client/RawCampaignVortex.inc	Netstorm.Game/ClientHostGame.VortexAscend.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	port

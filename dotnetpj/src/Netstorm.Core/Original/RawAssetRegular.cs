@@ -298,7 +298,8 @@ public sealed class RawAssetRegular
         int CurrentFrame() => pool.Edition == OriginalEdition.Patch1078 ? unchecked((int)Read(pool.Slot(sid), 36)) : pool.Slot(sid)[34];
         bool patch = pool.Edition == OriginalEdition.Patch1078;
         int ownerOffset = patch ? 34 : 32;
-        if (@event == 0) { AssetNeed(hooks.AscendTick)(sid, count); return payload; }
+        // 후보가 없으면 cpp처럼 -1로 예약을 끝낸다(2026-12-23 DN 2.400).
+        if (@event == 0) return AssetNeed(hooks.AscendTick)(sid, count) ? payload : -1.0f;
         if (@event == 1)
         {
             int delta = 1;

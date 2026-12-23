@@ -51,6 +51,7 @@ public sealed partial class ClientHostGame
                 var audio = _missionAudio ?? throw new InvalidOperationException("일반 전투 Building의 실제 비행 음향 미설치");
                 audio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
                 session.BuildObjectCommandWorldDevices();
+                BindNativeVortexWorld(session);
             },
             Motion = () =>
             {
