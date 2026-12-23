@@ -119,6 +119,17 @@ public sealed class ClientMenuLocalSearchGameTests
             Assert.False(game.EnsureNativeMetaTransport().Released);
             // 실행 중 월드(메타 세션)가 있으면 옵션 창 밖의 검색 예약을 거부한다.
             Assert.Throws<InvalidOperationException>(() => game.RequestNativeLocalServerSelection());
+            // CPP1548(CP-UDPREUSE-4) 대조: 34가 띄운 `Searching for local TCP/IP server.` 진행창은 팔레트 교체(chalPal) 뒤에도 남고,
+            // 35의 재송신·만료 대기 프레임 동안 닫히지 않는다. DN은 팔레트 교체 때 컨트롤을 다시 합성하지 않아 CPP의 즉시 반납 경로가 없다.
+            // (2026-12-24 2.406, DN-CP1548-1)
+            var loading = Field<HostMissionLoading>("_nativeMissionLoading");
+            Assert.True(loading.IsOpen);
+            for (int frame = 0; frame < 5; frame++)
+            {
+                Init("PrepareNativeFrameInput");
+                Assert.Equal(35u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span));
+                Assert.True(loading.IsOpen);
+            }
         }
         finally
         {
