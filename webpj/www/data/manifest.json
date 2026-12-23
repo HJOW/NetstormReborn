@@ -2356,8 +2356,8 @@
       "path": "d/tell.korean",
       "source": "webpj/translations/tell.korean",
       "bundle": "korean",
-      "size": 41253,
-      "sha256": "c0e52c2fd13dd67648eba43ef97a0720eb78ae1bc24176e47682fbc13e4a673e",
+      "size": 41250,
+      "sha256": "f153b54ddf73de3a5eb63c82933dc1cea409f75f07342b4c2180435a0ccf3c3d",
       "use": "한국어 Tell 대화상자 본문(UTF-8, 부분 번역): 환영·팁·캠페인·크레딧·데모·버전·기술 지원 섹션과 팁 목록"
     },
     {
@@ -2484,8 +2484,8 @@
       "path": "d/offical6.korean",
       "source": "webpj/translations/offical6.korean",
       "bundle": "korean",
-      "size": 256,
-      "sha256": "400f45484bb56f9c5343f78cbdad452709adfc3ad10a1f7f312eed40c141f330",
+      "size": 253,
+      "sha256": "8d2a6cf8a4712f9aedd2e2d2b12af004ed835fcaed4e6dcb801fd396d5a8b0f6",
       "use": "한국어 캠페인 목록 파일(UTF-8): 원본 offical6.english 의 제목·소개·미션 이름(명령·치환 키는 원문 그대로)"
     },
     {

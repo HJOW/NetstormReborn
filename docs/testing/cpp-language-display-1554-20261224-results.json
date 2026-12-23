@@ -1,0 +1,126 @@
+{
+  "unit": 1554,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "runs": {
+    "korean": {
+      "exit": 0,
+      "briefingReport": true,
+      "briefingReached": true,
+      "htmlBodies": [
+        "캠페인 플레이할 부분을선택하세요.",
+        "스커미시 상대를 고른 뒤 시작을 누르세요. 섬과 간헐천은 무작위입니다.",
+        "스커미시인공지능 수: 1 "
+      ],
+      "buttons": [
+        "뒤로",
+        "시작",
+        "취소",
+        "시작"
+      ]
+    },
+    "japanese": {
+      "exit": 0,
+      "briefingReport": true,
+      "briefingReached": true,
+      "htmlBodies": [
+        "キャンペーン どの部分をプレイしますか？",
+        "スカーミッシュ 対戦相手を選んで開始を押してください。島と間欠泉はランダムです。",
+        "スカーミッシュAI人数: 1 "
+      ],
+      "buttons": [
+        "戻る",
+        "開始",
+        "キャンセル",
+        "開始"
+      ]
+    },
+    "french": {
+      "exit": 0,
+      "briefingReport": true,
+      "briefingReached": true,
+      "htmlBodies": [
+        "Campagne Quelle section aimeriez-vous jouer ?",
+        "Escarmouche Choisissez vos adversaires et appuyez sur Start. Les îles et les geysers sont aléatoires.",
+        "EscarmoucheJoueurs IA : 1 "
+      ],
+      "buttons": [
+        "Retour",
+        "Démarrer",
+        "Annuler",
+        "Démarrer"
+      ]
+    },
+    "german": {
+      "exit": 0,
+      "briefingReport": true,
+      "briefingReached": true,
+      "htmlBodies": [
+        "Kampagne Welchen Abschnitt möchtest du spielen?",
+        "Scharmützel Wählen Sie Ihre Gegner aus und drücken Sie Start. Inseln und Geysire sind zufällig.",
+        "ScharmützelKI-Spieler: 1 "
+      ],
+      "buttons": [
+        "Zurück",
+        "Starten",
+        "Abbrechen",
+        "Starten"
+      ]
+    },
+    "spanish": {
+      "exit": 0,
+      "briefingReport": true,
+      "briefingReached": true,
+      "htmlBodies": [
+        "Campaña ¿Qué sección te gustaría tocar?",
+        "Escaramuza Elige a tus oponentes y presiona Iniciar. Las islas y los géiseres son aleatorios.",
+        "EscaramuzaJugadores de IA: 1 "
+      ],
+      "buttons": [
+        "Volver",
+        "Iniciar",
+        "Cancelar",
+        "Iniciar"
+      ]
+    },
+    "english": {
+      "exit": 0,
+      "briefingReport": true,
+      "briefingReached": true,
+      "htmlBodies": [
+        "Campaign Which section would you like to play?",
+        "Skirmish Choose your opponents and press Start. Islands and geysers are random.",
+        "SkirmishAI players: 1 "
+      ],
+      "buttons": [
+        "Back",
+        "Start",
+        "Cancel",
+        "Start"
+      ]
+    }
+  },
+  "focused": {
+    "font": {
+      "cases": 56,
+      "failedChecks": 0
+    },
+    "skirmish": {
+      "cases": 14,
+      "failedChecks": 0
+    },
+    "web": {
+      "cases": 15,
+      "failed": 0
+    },
+    "electron": {
+      "cases": 8,
+      "failed": 0
+    }
+  },
+  "sha256": {
+    "Netstorm.exe": "21a9bf1891e21a50f0bd2c3496e51747eda10957247788e9c361b96f90f22c90",
+    "R.exe": "b8b8293f277c528d4a70ca9af8f115d37f2ce6d274c869af01dca576f5173330"
+  }
+}

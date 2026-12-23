@@ -236,7 +236,8 @@ std::string BuildSkirmishScreen(const SkirmishTarget& target, const SkirmishSett
     return body;
 }
 // 시작 자료(맵과 대본)를 만든다.
-SkirmishLaunch BuildSkirmishLaunch(const SkirmishSettings& settings, std::uint32_t randomValue) {
+SkirmishLaunch BuildSkirmishLaunch(const SkirmishSettings& settings, std::uint32_t randomValue, std::uint32_t language) {
+    const auto& words=WordsFor(language); // 설정 화면과 같은 공통 언어 문구로 제목/참가자 수/시작 단추를 작성한다.
     SkirmishLaunch launch;
     const auto& pool = IslandPool();
     const auto players = static_cast<std::size_t>(std::clamp(settings.aiCount, 1, kSkirmishMaxAi) + 1);
@@ -266,7 +267,7 @@ SkirmishLaunch BuildSkirmishLaunch(const SkirmishSettings& settings, std::uint32
     // 플레이어와 같은 편인 AI 소유자를 모은다.
     for (int owner = 2; owner < 2 + settings.aiCount; ++owner)
         if (settings.ai[SlotOf(owner)].ally) { if (!allies.empty()) allies += ';'; allies += Str(owner); }
-    script += "myAllyList=\"" + allies + "\"\ntitle=\"Skirmish\"\n";
+    script += "myAllyList=\"" + allies + "\"\ntitle=\"" + std::string(words.title) + "\"\n";
     // 각 AI의 기본 설정과 같은 편/적 편 동맹 목록을 만든다(같은 편끼리 동맹이다).
     for (int owner = 2; owner < 2 + settings.aiCount; ++owner) {
         const bool ally = settings.ai[SlotOf(owner)].ally;
@@ -285,10 +286,10 @@ SkirmishLaunch BuildSkirmishLaunch(const SkirmishSettings& settings, std::uint32
         script += "ai" + Str(owner) + "GeyserAttachments=3\nai" + Str(owner) + "Collectors=6\nai" + Str(owner) + "StuffRefreshRate=1\nai" + Str(owner) + "TimeBetweenMoves=2\n";
         script += "ai" + Str(owner) + "BridgeDrawRate=1\nai" + Str(owner) + "AllyList=" + list + "\n";
     }
-    script += "\n[Options]\n\n[A.]\n<h2>Skirmish</h2>\n<i>" + Str(settings.aiCount) + " AI</i>\n\n$Button=Go!,DoNothing,0\n\n"
+    script += "\n[Options]\n\n[A.]\n<h2>" + std::string(words.title) + "</h2>\n<i>" + Fill(words.countLine,{},{},{},Str(settings.aiCount)) + "</i>\n\n$Button=" + std::string(words.start) + ",DoNothing,0\n\n"
         "[Succeeded][BadTeamDead]\n<h2>Victory!</h2>\n<p>\nEvery enemy has been defeated.\n$Button=Leave,MissionAbort,0\n\n"
         "[Failed][GoodTeamDead]\n<h2>Defeat</h2>\n<p>\nYour team has fallen.\n$Button=Leave,MissionAbort,0\n\n[END]\n";
-    launch.script = std::move(script);
+    launch.script = (language==0 || language==1 ? std::string() : std::string("\xef\xbb\xbf")) + script; // 생성 대본의 UTF-8 표시 문자를 원본1252로 오인하지 않도록 기존 BOM 판독 경계를 사용한다.
     return launch;
 }
 // 스커미시용 빈 월드 fort를 만든다: 섹션 35개 중 Chaff(4)/Territory(6)/Terr00..19(15..34)만 비우고 나머지는 기준 fort 그대로 둔다.

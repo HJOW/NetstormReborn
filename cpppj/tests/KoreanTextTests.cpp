@@ -94,6 +94,18 @@ std::filesystem::path KoreanFontFile(bool bold = false) {
 }
 }
 
+// 해상도 기호의 원본1252 바이트도 한일 외부 글꼴의 Unicode 글리프로 측정/출력하고 설정 해제 시 되돌린다.
+TEST_CASE(KoreanFont_MultiplicationUsesUnicodeGlyphAndMatchingWidth) {
+    using namespace netstorm::client;
+    auto font=BitmapFont::Generate("Arial",14,400,FontStyle::Normal); // 호스트 ACP와 관계없이 비교할 기존 라틴 글꼴이다.
+    const auto* original=&font->Glyph(0xd7);const auto originalWidth=font->Measure(std::string(1,static_cast<char>(0xd7))); // 확장 설정 전의 기존 캐시 폭이다.
+    font->ConfigureExtended({kKoreanFontFamily,KoreanFontFile(),14,400,false,false,false});
+    const auto* unicode=font->ExtendedGlyph(0x00d7); // 알려진 외부 갈무리 파일의 곱셈 기호를 독립 요청한다.
+    CHECK(unicode && unicode->shape && !unicode->shape->Blocks()[0].frames[0].IsSpecial());
+    CHECK(&font->Glyph(0xd7)==unicode && font->Measure(std::string(1,static_cast<char>(0xd7)))==unicode->advance);
+    font->ConfigureExtended({});CHECK(&font->Glyph(0xd7)==original && font->Measure(std::string(1,static_cast<char>(0xd7)))==originalWidth);
+}
+
 // 한글 확장 글리프는 요청할 때 만들어지고 모노스페이스 폭이 같으며 잉크가 있고, 측정/설정 해제가 라틴 글꼴과 독립적이다.
 TEST_CASE(KoreanFont_HangulGlyphsAreGeneratedMeasuredAndMonospaced) {
     using namespace netstorm::client;

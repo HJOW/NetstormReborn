@@ -91,7 +91,7 @@ $Button=취소,Tell,Blank
 <background="nsstart">
 <h2>{H2}캠페인</h2>
 <p>{Text}
-어느 부분을 플레이하시겠습니까?<br>
+플레이할 부분을<br>선택하세요.<br>
 $Timeout=120,Tell,Blank
 
 $Menu=@{guideSpec},Tell,{cur.file}.overview

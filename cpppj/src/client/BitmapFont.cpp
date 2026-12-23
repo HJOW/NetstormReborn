@@ -290,13 +290,17 @@ int BitmapFont::Measure(std::string_view bytes) const {
     for (std::size_t position = 0; position < bytes.size(); ++position) {
         const unsigned char c = static_cast<unsigned char>(bytes[position]);
         if (c == o::kExtendedTextLead && HasExtended() && o::DecodeExtendedSequence(raw, position)) { width += ExtendedAdvance(); position += o::kExtendedTextLength - 1; continue; }
-        width += glyphs_[c].advance;
+        width += Glyph(c).advance;
     }
     if (width < std::numeric_limits<int>::min() || width > std::numeric_limits<int>::max()) throw std::overflow_error("Font width overflow");
     return static_cast<int>(width);
 }
 // 코드별 글리프.
-const FontGlyph& BitmapFont::Glyph(std::uint8_t code) const { return glyphs_[code]; }
+const FontGlyph& BitmapFont::Glyph(std::uint8_t code) const {
+    // 한일 글꼴에서는 ACP로 생성된 물음표 대신 외부 글꼴의 Unicode 곱셈 기호를 측정과 출력에 함께 쓴다.
+    if (code==0xd7 && HasExtended()) if (const auto* glyph=ExtendedGlyph(0x00d7)) return *glyph;
+    return glyphs_[code];
+}
 // 높이.
 int BitmapFont::Height() const { return height_; }
 // 기준선 위 높이.

@@ -75,7 +75,7 @@ struct SkirmishLaunch {
     int mapSize{};                            // 맵 크기 옵션(0..3, 링 간격 3/4/5/6칸)이다. 참가자 수가 많을수록 크다.
 };
 // 설정과 난수로 시작 자료를 만든다. 시작 섬은 후보 표에서 서로 다른 것을 뽑고 중앙섬은 무작위 패턴/회전/씨앗이다. 후보가 모자라면 islands가 비어 있다.
-SkirmishLaunch BuildSkirmishLaunch(const SkirmishSettings& settings, std::uint32_t randomValue);
+SkirmishLaunch BuildSkirmishLaunch(const SkirmishSettings& settings, std::uint32_t randomValue, std::uint32_t language = 0); // 언어는 표시 제목/시작 문구에만 적용하며 내부 미션 이름과 난수 배치는 유지한다.
 // 월드 생성 단계가 쓰는 시작 계획이다: 시작 섬마다 원본 fort 바이트를 함께 들고 있어 세션이 파일 시스템 없이 지역 Template로 읽을 수 있다.
 struct SkirmishWorldPlan {
     struct Island {

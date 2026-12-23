@@ -6,11 +6,27 @@
 #include "client/CampaignClientServices.h" // 실제 AI 서비스의 잠긴 설정 처리도 확인한다.
 #include "client/SkirmishSetup.h"
 #include "client/HtmlWindowMetadata.h"
+#include "o/OriginalText.h" // 생성한 UTF-8 대본도 실제 설정 판독기와 같은 BOM 경계로 읽는다.
 #include <algorithm>
 #include <map>
 
 using namespace netstorm::client;
 using netstorm::o::AiDifficulty;
+
+// 시작 브리핑은 기존 설정 화면 문구를 재사용하고 내부 미션 이름/동맹·생산 설정을 유지한다.
+TEST_CASE(Skirmish_LocalizedLaunchKeepsCommandsAndUtf8) {
+    const SkirmishSettings settings; // 기본 한 인공지능의 동일 난수 배치를 각 언어에서 비교한다.
+    const auto english=BuildSkirmishLaunch(settings,7); // 원래 내부 설정과 배치 대조 기준이다.
+    for (const auto language:{0U,2U,3U,4U,5U,7U}) { // 지원 여섯 언어의 표시 대본과 같은 실제 문서 판독 경계를 확인한다.
+        const auto launch=BuildSkirmishLaunch(settings,7,language);
+        const auto& script=launch.script; // 생성물의 명령은 언어별 표시와 독립적으로 보존되어야 한다.
+        CHECK(script.find(",DoNothing,0")!=script.npos && script.find("ai2StartMoney=5000")!=script.npos && launch.islands.size()==english.islands.size());
+        if (language!=0) CHECK(script.starts_with("\xef\xbb\xbf"));
+        CHECK(netstorm::o::DecodeOriginalText({reinterpret_cast<const std::uint8_t*>(script.data()),script.size()})==(language==0 ? script : script.substr(3)));
+        if (language==7) CHECK(script.find("<h2>스커미시</h2>")!=script.npos && script.find("인공지능 수: 1")!=script.npos && script.find("$Button=시작,DoNothing,0")!=script.npos);
+        if (language==5) CHECK(script.find("<h2>スカーミッシュ</h2>")!=script.npos && script.find("$Button=開始,DoNothing,0")!=script.npos);
+    }
+}
 
 namespace { // 이 파일의 검사 도우미다.
 // 문자열에 부분 문자열이 들어 있는지 본다.
