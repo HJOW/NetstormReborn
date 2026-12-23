@@ -190,7 +190,7 @@
     "elecpj/tools/lan-scene-oracle/observed-production-deck.cpp": "5a7b5059e6190c2caf87f8e6a086d069ed99c9e4347e18b4ba01005f5917c978",
     "elecpj/tools/lan-scene-oracle/observed-production-deck.h": "8f9cd436c932566f17f5a7eab3cdc9c609cf61c73040bd1d50fa774858425c43",
     "elecpj/tools/cpp_production_deck_observation.py": "a27f76fdc9e0c318c9a2842b18a90c046f6456afafd4834bcdfd0c78dff1f178",
-    "elecpj/tools/cpp-production-deck.mjs": "40ed5da9e3d11d0e7c17e1e1903829821f395b6695551694b72bc48e18d36290",
+    "elecpj/tools/cpp-production-deck.mjs": "2db37d0dec52d54395b5846909e372cb5337105ccde707c87a3bd8a70707dc12",
     "cpppj/src/o/RawProductionDeck.h": "130f73e2743ae6c1650589c8c607ed628119e93a6792b3f607d320a2b1ede5ee",
     "elecpj/tools/lan-scene-oracle/observed-surface-lists.cpp": "e3fa8da63bd79a8ca1152238020d1235342d01dbff721b98a13c6bc902eac296",
     "elecpj/tools/lan-scene-oracle/observed-surface-lists.h": "1554bc9abaa77a03a0c70bfa06f685a8b821a79eef422a77dff7f20c7364d789",
@@ -401,6 +401,8 @@
     "remote2.startup.json": "242edb714f8d8879bbfc868dc2ddd9d7924a1fcee6bedc32d81eec8d650260a1",
     "remote2.startup.fort": "78a0fb882483d57b8ce1e7635710c03fd39a8c0f6ae4b4de4132a655142e4bff",
     "remote2.startup.options.cfg": "f0e50f0e226576a8dc65f763fea7173dec7c1f66c8353afb9bb04797c26e586d",
+    "remote2.startup.state.dat": "f67f319accb9ef4efe0fef062fd2c151c8852beda826573305f9ad0a8caf9673",
+    "remote2.startup.state.dat.lan": "4d8c62ea697c4386b77da9babbee5b83552ba02b38b2e8c7985f98b5f1ad1d22",
     "remote2.startup.4.cfg": "bd79e34635ba284036638461d9f0532de99e38c48887c1791abfa08c6fd052b3",
     "actions.json": "9bd9d83ff196c678e7c6c94cf04f00e4c2f2468a6e055ef450e7a9020e955b60"
   },

@@ -5,7 +5,7 @@ import {compareCppJoinedLocalConnections} from './cpp-joined-local-connections.m
 
 // 실제 관측이 없으면 null이며, 토큰·버퍼·큐의 미해결은 호출자에게 보존한다.
 export function compareCppRuntimeJoinedObservations(app,client,label) {
-    if(label!=='begin'&&label!=='settled') throw new RangeError('State·Registry 관측 시점 오류');
+    if(label!=='begin'&&label!=='settled'&&label!=='reconnected') throw new RangeError('State·Registry 관측 시점 오류');
     if(client.connectionRegistry==null) return null;
     const expectedState=client.localState?.[label]?.text,expectedRegistry=client.connectionRegistry[label]?.text; // 같은 MCP 요청의 두 원문이다.
     if(typeof expectedState!=='string'||typeof expectedRegistry!=='string') throw new TypeError('State·Registry 관측 원문 누락');

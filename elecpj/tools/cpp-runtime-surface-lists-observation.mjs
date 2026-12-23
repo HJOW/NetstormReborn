@@ -3,7 +3,7 @@ import {dumpCppSurfaceLists,parseCppSurfaceLists} from './cpp-surface-lists.mjs'
 
 // 관측하지 않은 기존 기록은 null이며 전체 원소와 섬 BYTE 차이를 세어 남긴다.
 export function compareCppSurfaceListsObservations(storage,client,label) {
-    if(label!=='begin'&&label!=='settled') throw new RangeError('표면 목록 관측 시점 오류');
+    if(label!=='begin'&&label!=='settled'&&label!=='reconnected') throw new RangeError('표면 목록 관측 시점 오류');
     if(client.surfaceLists==null) return null;
     const expectedText=client.surfaceLists[label]?.text; // 같은 실제 요청에서 보존한 원문이다.
     if(typeof expectedText!=='string') throw new TypeError('표면 목록 관측 원문 누락');

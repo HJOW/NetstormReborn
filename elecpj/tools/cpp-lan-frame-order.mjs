@@ -10,7 +10,8 @@ export function cppFrameWallSeconds(bits) {
 // 검증한 단일 실행에서 firstFrame부터 지정 역할/프레임의 캡처 시각까지 완성 프레임을 고른다.
 // 같은 캡처 밀리초의 역할 순서는 owner 순서로만 고정한다. 아직 해당 시각에 시작하지 않은 역할은 작업0개다.
 // 프레임 내부 패킷 도착 순서는 추정하지 않는다.
-export function planCppLanFrameOrder(input, { firstFrame = 6, stopRole = 'remote', stopFrame = 72 } = {}) {
+// endedRoles 에 든 역할은 전투 중 프로세스를 끝낸 기록이라 마지막의 네 경계가 덜 채워진 프레임을 뺀다(재접속의 원격). (2026-12-23 EL-9-85)
+export function planCppLanFrameOrder(input, { firstFrame = 6, stopRole = 'remote', stopFrame = 72, endedRoles = [] } = {}) {
     if (!input?.clockTapeAvailable || !input.frameScheduleAvailable || input.clients?.map(client => client.role).join(',') !== 'host,peer,remote') throw new Error('C++ 같은 세 역할의 실제 시각/프레임 기록 필요');
     if (!Number.isSafeInteger(firstFrame) || firstFrame < 1 || !Number.isSafeInteger(stopFrame) || stopFrame < firstFrame || !['host', 'peer', 'remote'].includes(stopRole)) throw new RangeError('C++ 전역 캡처 선택 범위 오류');
     const source = input.clients.find(client => client.role === stopRole), stop = source.frameTable.rows.find(row => row.phase === 0 && row.frame === stopFrame);
@@ -24,6 +25,7 @@ export function planCppLanFrameOrder(input, { firstFrame = 6, stopRole = 'remote
             if (capture.frame < firstFrame || wall > cutoff) continue;
             if (capture.frame !== expectedFrame++) throw new Error('C++ 전역 순서의 역할별 연속 캡처 누락');
             const beforeInput = rows[index + 1], afterFrame = rows[index + 2], nextCapture = rows[index + 3];
+            if (!nextCapture && endedRoles.includes(client.role)) continue;
             if (beforeInput?.phase !== 2 || afterFrame?.phase !== 1 || nextCapture?.phase !== 0 || beforeInput.frame !== capture.frame || afterFrame.frame !== capture.frame || nextCapture.frame !== capture.frame + 1) throw new Error('C++ 선택 프레임의 실제 네 경계 누락');
             jobs.push({ role: client.role, owner: client.owner, frame: capture.frame, wall, capture: { ...capture }, beforeInput: { ...beforeInput }, afterFrame: { ...afterFrame }, nextCapture: { ...nextCapture } });
         }

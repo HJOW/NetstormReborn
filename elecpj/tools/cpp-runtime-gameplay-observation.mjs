@@ -4,7 +4,7 @@ import {dumpCppGameplayOwners} from './cpp-gameplay-owners.mjs';
 
 // 관측하지 않은 이전 자료는 건너뛰고, 존재하는 두 원문의 모든 행과 바이트를 비교한다.
 export function compareCppGameplayObservations(gameplay, client, label) {
-    if (label !== 'begin' && label !== 'settled') throw new RangeError('Gameplay 관측 시점 오류');
+    if (label !== 'begin' && label !== 'settled' && label !== 'reconnected') throw new RangeError('Gameplay 관측 시점 오류');
     const differences = []; // 차이를 덮거나 다른 시점의 값을 가져오지 않는다.
     // 관측한 각 형식을 같은 시점의 현재 값과 차례로 대조한다.
     for (const [name, dump] of [['gameplayGlobals', dumpCppGameplayGlobals], ['gameplayOwners', dumpCppGameplayOwners]]) {

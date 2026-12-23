@@ -272,6 +272,9 @@ def main():
                 files[f"{role}.startup.fort"] = (root / "startup.fort").read_bytes()
                 if (root / "startup.options.cfg").exists():
                     files[f"{role}.startup.options.cfg"] = (root / "startup.options.cfg").read_bytes()
+            if role == "remote2":  # 다시 띄운 원격이 시작 때 읽은 복구 저장이다. 앞선 원격이 정상 종료한 뒤의 두 파일이며 새 프로세스가 복사해 썼다. (2026-12-23 EL-9-85)
+                for name in ("!state.dat", "!state.dat.lan"):
+                    files[f"{role}.startup.{name[1:]}"] = (source / "remote" / "UserData" / "Saves" / name).read_bytes()
             for name, expected in record["files"].items():  # 실제로 존재했던 초기 후보만 해당 원문 해시와 함께 복사한다.
                 if expected["existed"]:
                     snapshot = expected.get("snapshot")

@@ -3,7 +3,7 @@ import {dumpCppChunkMap,parseCppChunkMap} from './cpp-chunk-map.mjs';
 
 // 관측하지 않은 이전 기록은 null이며 모든 칸의 차이와 앞 32개 위치를 남긴다.
 export function compareCppChunkMapObservations(storage,client,label) {
-    if(label!=='begin'&&label!=='settled') throw new RangeError('청크 관측 시점 오류');
+    if(label!=='begin'&&label!=='settled'&&label!=='reconnected') throw new RangeError('청크 관측 시점 오류');
     if(client.chunkMap==null) return null;
     const expectedText=client.chunkMap[label]?.text; // 같은 실제 요청에서 보존한 원문이다.
     if(typeof expectedText!=='string') throw new TypeError('청크 관측 원문 누락');

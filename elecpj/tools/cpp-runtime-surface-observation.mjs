@@ -3,7 +3,7 @@ import {dumpCppSurfaceTypes,parseCppSurfaceTypes} from './cpp-surface-types.mjs'
 
 // begin/settled의 원문만 비교하고 관측하지 않은 이전 입력은 건너뛴다.
 export function compareCppSurfaceTypeObservations(types, client, label) {
-    if (label !== 'begin' && label !== 'settled') throw new RangeError('TYPE 관측 시점 오류');
+    if (label !== 'begin' && label !== 'settled' && label !== 'reconnected') throw new RangeError('TYPE 관측 시점 오류');
     if (client.surfaceTypes == null) return []; // 구 자료에 없던 현재 값을 소급하지 않는다.
     const expectedText = client.surfaceTypes[label]?.text;
     if (typeof expectedText !== 'string') throw new TypeError('TYPE 관측 원문 누락');

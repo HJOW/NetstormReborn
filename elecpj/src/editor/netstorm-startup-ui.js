@@ -18,6 +18,7 @@ export function makeNetstormStartupUi(app) {
             const screen = view ? { left: view.left, top: view.top, width: view.right - view.left, height: view.bottom - view.top } : { width: menu.width, height: menu.height };
             const content = prepareDialogContent(body, { substitute: (text) => data.substitute(text), okButton: data.get('OkButton') ?? undefined });
             if (content.empty) return;
+            app._gameClock?.wallSeconds(); // CPP HtmlWindowFactory::Show는 내용이 있는 창에서 벽시각을 한 번 읽는다(마지막 닫기 시각). 같은 조회 순서를 지킨다. (2026-12-23 EL-9-85)
             const dialog = new TellWindow({ resources, content, screen, requested: { width, height }, nowSeconds: app._frameSeconds, now: () => app._frameSeconds,
                 onCommand: (command) => app._onDialogCommand(command), onSound: () => app._audio?.playSound(BUTTON_SOUND_NAME) });
             dialog.fit(); dialog.place(); menu.setDialog(dialog); app._tellDialog = dialog; app._tellBriefing = false; app._displayDirty = true;

@@ -4,7 +4,7 @@ import {compareCppLocalState} from './cpp-local-state-compare.mjs';
 
 // 입력 기록이 없는 이전 실행은 관측하지 않았음을 null로 반환한다.
 export function compareCppRuntimeLocalStateObservations(app,client,label) {
-    if(label!=='begin'&&label!=='settled') throw new RangeError('State 관측 시점 오류');
+    if(label!=='begin'&&label!=='settled'&&label!=='reconnected') throw new RangeError('State 관측 시점 오류');
     if(client.localState==null) return null;
     const expected=client.localState[label]?.text; // 같은 MCP 응답에서 보존한 원문이다.
     if(typeof expected!=='string') throw new TypeError('State 관측 원문 누락');

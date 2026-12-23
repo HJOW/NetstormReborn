@@ -86,7 +86,7 @@ function liveMask(expectedHex) {
 
 // 같은 요청의 C++ 원문과 현재 JS 저장소를 블록·바이트 단위로 비교한다. 의미 있는 바이트(`liveMask`)의 차이는 count/examples로, 할당 직후 힙 잔여 구간의 차이는 숨기지 않고 residue로 따로 센다.
 export function compareCppProductionDeckObservations(app, client, label) {
-    if (label !== 'begin' && label !== 'settled') throw new RangeError('생산 Deck 관측 시점 오류');
+    if (label !== 'begin' && label !== 'settled' && label !== 'reconnected') throw new RangeError('생산 Deck 관측 시점 오류');
     if (client.productionDeck == null) return null; // 관측하지 않은 이전 기록은 합성하지 않는다.
     const expectedText = client.productionDeck[label]?.text;
     if (typeof expectedText !== 'string') throw new TypeError('생산 Deck 관측 원문 누락');

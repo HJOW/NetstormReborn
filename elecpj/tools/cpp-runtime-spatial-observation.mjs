@@ -3,7 +3,7 @@ import {dumpCppSurfaceSpatial,parseCppSurfaceSpatial} from './cpp-surface-spatia
 
 // begin/settled의 원문만 대조하며 실제 관측이 없는 이전 기록은 건너뛴다.
 export function compareCppSurfaceSpatialObservations(storage,client,label) {
-    if (label !== 'begin' && label !== 'settled') throw new RangeError('공간 관측 시점 오류');
+    if (label !== 'begin' && label !== 'settled' && label !== 'reconnected') throw new RangeError('공간 관측 시점 오류');
     if (client.surfaceSpatial == null) return {count:0,examples:[]};
     const expectedText=client.surfaceSpatial[label]?.text; // 원래 같은 요청의 응답에서 분리한 바이트다.
     if (typeof expectedText !== 'string') throw new TypeError('공간 관측 원문 누락');
