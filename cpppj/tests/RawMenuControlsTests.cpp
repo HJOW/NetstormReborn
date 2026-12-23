@@ -411,6 +411,17 @@ TEST_CASE(RawMenuControls_CarrierAndObjectMenuChain) {
     client.menus->Close();CHECK(!client.menus->HasMenus());
 }
 
+// 비활성 선택값의 원본 서식과 활성 선택값의 표시 바이트를 구별한다.
+TEST_CASE(RawMenuControls_DisabledTrailingPercentUsesOriginalFormat) { // 끝의 단독%·정상%%·활성 항목을 같은 실제 메뉴 트리에서 구별한다.
+    MenuClient client;client.menus->Open({160,120},[](const auto& widgets,const auto& controls,const auto&) {
+        widgets.BeginVertical();controls.AddText("50%",0,0,true,false,false);controls.AddText("75%%",0,0,true,false,false);
+        controls.AddChecked(true,"100%",0,0,true,false);controls.AddText("Enabled 50%",0,0,true,true,false);
+    });
+    const auto report=client.menus->Report(); // 실제 StyleText에서 꺼낸 표시 문구를 관측한다.
+    CHECK(report.find("\t50\n")!=std::string::npos && report.find("\t75%\n")!=std::string::npos);
+    CHECK(report.find("\t100\n")!=std::string::npos && report.find("\tEnabled 50%\n")!=std::string::npos);
+    CHECK(client.menus->Controls().size()==4);
+}
 // 실제 시작 안내의 serial 재사용/돌 버튼 즉시 명령과 부모 자식 정리를 함께 검증한다.
 TEST_CASE(RawMenuControls_MissionLoadingUsesSharedTreeAndCancel) {
     MenuClient client;client.Resize(1024,768);

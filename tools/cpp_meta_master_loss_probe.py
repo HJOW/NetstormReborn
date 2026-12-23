@@ -45,6 +45,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=19180)
     parser.add_argument("--server-close", action="store_true")
+    parser.add_argument("--battle-options", action="store_true")  # 실제 Game Options 머리글의 메뉴 생성도 확인한다.
     args = parser.parse_args()
     if not 1024 <= args.port <= 64800:
         parser.error("포트는1024..64800 범위여야 합니다")
@@ -55,7 +56,7 @@ def main():
     (data / "d/user.cfg").write_text(f"rootMode=1\nuseIPAsLanProtocol=1\nrootServerBasePort={port}\nrootServerBroadcastPort={port+1}\n", encoding="utf8")
     processes = {}  # 직접 만든 자식만 PID와 Popen으로 소유한다.
     logs = []  # 예외 정리에서도 자기 로그 핸들을 닫는다.
-    result = dict(port=port, serverClose=args.server_close, passed=False)
+    result = dict(port=port, serverClose=args.server_close, battleOptions=args.battle_options, passed=False)
     try:
         logs.append((output / "server.log").open("wb"))
         processes["server"] = subprocess.Popen([str(data / "R.exe"), "lan"], cwd=data,
@@ -71,6 +72,8 @@ def main():
             steps.append((760, "click", "screen:350,110" if role == "host" else "screen:260,140"))
             for frame in range(800, limit, 10):  # master 이탈 전후 같은 상태를 읽는다.
                 steps.append((frame, "report", str(frame)))
+            if args.battle_options and role == "host":
+                steps += [(1000, "click", "screen:35,423"), (1010, "report", "options"), (1011, "snapshot", str(folder / "options.bmp"))]  # 실제 Battle Options 부모를 연다.
             steps += [(1001, "snapshot", str(folder / "seated.bmp")), (limit-2, "snapshot", str(folder / "last.bmp"))]
             script = folder / "steps.tsv";script.write_text("".join(f"{f}\t{op}\t{arg}\n" for f,op,arg in sorted(steps)), encoding="utf8")
             settings = (f"welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;passedDiags=1;tracelevel=29;SCREENW=1024;SCREENH=768;currentLanguage=english;"
@@ -91,7 +94,8 @@ def main():
             time.sleep(.02)
         result["exits"] = {role:processes[role].returncode for role in ("host", "bot")}
         result["panels"] = {role:fields((output / role / "report.tsv").read_text(encoding="utf8"), "raw_nsinfo_caption") for role in ("host", "bot")}
-        result["passed"] = all(code == 0 for code in result["exits"].values()) and all(any("Players in Battle" in str(row) for row in rows) for rows in result["panels"].values()) and (not args.server_close or "serverClosedAtBotFrame" in result)
+        result["optionsMenuSeen"] = any("Battle Options" in str(row) for row in fields((output / "host/report.tsv").read_text(encoding="utf8"), "raw_menu_heading"))
+        result["passed"] = (not args.battle_options or result["optionsMenuSeen"]) and all(code == 0 for code in result["exits"].values()) and all(any("Players in Battle" in str(row) for row in rows) for rows in result["panels"].values()) and (not args.server_close or "serverClosedAtBotFrame" in result)
     except Exception as error:
         result["error"] = repr(error)
     finally:

@@ -1,0 +1,91 @@
+{
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "runs": {
+    "cpp-battle-options-1550-before": {
+      "port": 19580,
+      "serverClose": false,
+      "battleOptions": true,
+      "passed": false,
+      "exits": {
+        "host": 1,
+        "bot": 0
+      },
+      "optionsMenuSeen": false,
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 1,
+          "forced": true
+        }
+      ]
+    },
+    "cpp-battle-options-1550-after": {
+      "port": 19780,
+      "serverClose": false,
+      "battleOptions": true,
+      "passed": true,
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "optionsMenuSeen": true,
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 1,
+          "forced": true
+        }
+      ]
+    }
+  },
+  "nativeCrt": [
+    {
+      "source": "50%",
+      "text": "50",
+      "count": 2
+    },
+    {
+      "source": "75%%",
+      "text": "75%",
+      "count": 3
+    },
+    {
+      "source": "100%",
+      "text": "100",
+      "count": 3
+    },
+    {
+      "source": "%%%",
+      "text": "%",
+      "count": 1
+    },
+    {
+      "source": "plain",
+      "text": "plain",
+      "count": 5
+    }
+  ],
+  "focusedBefore": {
+    "cases": 1,
+    "failed": 1,
+    "exit": 1
+  },
+  "focusedAfter": {
+    "cases": 1,
+    "failed": 0,
+    "exit": 0
+  },
+  "popupAfter": {
+    "cases": 181,
+    "failed": 0,
+    "exit": 0
+  },
+  "products": {
+    "Netstorm.exe": "75a94b644eeca63f506f7e394445998014273eecd8c44a3bd82893d016773ae5",
+    "R.exe": "d521df8fe1aecae7b1eeffe0c29f6642ee24096de1c8207540c0f1d9f28be9db"
+  },
+  "protectedUnchanged": 2816,
+  "externalChange": "AGENTS.md 사용자4d40ffaef, CP1547에서 재열람"
+}

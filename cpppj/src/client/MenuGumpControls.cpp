@@ -18,13 +18,14 @@ std::string Bounded(std::string value) {
     if (value.size()>=kFormatBytes) throw std::length_error("메뉴 원본 포맷 버퍼 한도 초과");return value;
 }
 // 실제 추가 인자가 없는 원본 포맷 경로다. %%는 한 '%'로 출력한다.
-// 다른 '%' 변환은 이 래퍼가 원본에서 인자를 넘기지 않는 무효 스택 입력이므로 호스트에서 거부한다.
+// 끝의 단독%는 원본 CRT처럼 버린다. 인자가 필요한 다른 변환은 무효 스택 읽기를 막기 위해 거부한다.
 std::string NoArguments(std::string_view source) {
     source=CString(source);std::string result;
     // 출력 순서와 %% 소비를 유지하며 원본 버퍼 밖 결과를 쓰기 전에 확인한다.
     for (std::size_t index=0;index<source.size();++index) {
         if (source[index]=='%') {
-            if (index+1>=source.size() || source[index+1]!='%') throw std::invalid_argument("무인자 메뉴 서식에 변환 인자 없음");
+            if (index+1>=source.size()) break; // 원본 무인자 vsprintf가 버리는 끝의 단독%는 비활성50% 항목에도 허용한다(CP1550).
+            if (source[index+1]!='%') throw std::invalid_argument("무인자 메뉴 서식에 변환 인자 없음");
             ++index;
         }
         result.push_back(source[index]);
