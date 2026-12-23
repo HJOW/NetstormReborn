@@ -57,9 +57,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 전체: Electron E2999(`b49b68b5a`) | 4,082/4,082, 실패·취소·skip·todo0, 1,216초 — [E2998 문서](docs/elecpj-lan-retreat-continue-2998-20261224.md) | 1/3 |
-| 정기 전체: 웹 Node22 E2990(`4ed4fc743`, v22.23.5) | 7,537/7,537, 330초 | 6/8 |
-| 정기 전체: 웹 Node26 E2996(`ad5e15eb5`, v26.13.0) | 7,538/7,538, 191초 | 3/4 |
+| 정기 전체: Electron E2999(`b49b68b5a`) | 4,082/4,082, 실패·취소·skip·todo0, 1,216초 — [E2998 문서](docs/elecpj-lan-retreat-continue-2998-20261224.md) | 2/3 |
+| 정기 전체: 웹 Node22 E2990(`4ed4fc743`, v22.23.5) | 7,537/7,537, 330초 | 7/8 |
+| 정기 전체: 웹 Node26 E2996(`ad5e15eb5`, v26.13.0) | 7,538/7,538, 191초 | 4/4 |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2985 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·웹 번들 일치·대응표/경계를 확인했다. 범위와 수치는 단위 문서와 보관본의 0절에 있다 | — |
 
@@ -82,7 +82,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 1. **CPP 종료 전달(2026-12-24 등록): WB/EL-CP1550-1 → EL-CP1549-1 → EL-CP1551-1 → EL-CP1552-1 → WB/EL-CP1554-1** (E2992~E2995에서 WB/EL-CP1550-1·EL-CP1552-1·WB/EL-CP1554-1 완료, EL-CP1549-1 E2997·EL-CP1551-1 E2998 완료 — 이 묶음 끝) — CPP1549~1554의 공유 소스·elecpj 반영. 멀티 항목은 DN 짝(DN-CP1549-1·1551-1)과 함께 진행한다(2026-12-24 사용자 지시). [3.6](#cpp-end-1557)
 2. **메타 장면 EV-4: EL-9-19 → 89** — EL-9-19는 `NativeMetaGeometry`·`NativeMetaProjection`·`NativeSpring3d`의 Rig 결선 float 경계를 C++ 좌표/float 비트로 대조한다(메타 좌표 C++ 수집 필요). EL-9-89는 E2984에서 찾은 채팅 줄 돌 단추 아래 1줄 차이다(`CROSS_CASE=ring-seat`). EL-9-27·46·68·83은 E2961~E2984에 끝났다. [C 묶음](#el-9d)
 3. ~~CP1547 자기 서버 루프백 EL-CP1547-1~~ — E2986 완료. [3.6](#cpp-recent-1546)
-4. **AGENTS 19차 단독 Node 서버 EV-15** — E2987에서 01~05·07 완료(`elecpj/server/netstorm-server.cjs`). 남은 06(배포 포함)은 D-EL-10 결정 뒤, 08(dotnetpj Client)은 DN 시험 입력 뒤. [EL-15](#el-15)
+4. **AGENTS 19차 단독 Node 서버 EV-15** — E2987에서 01~05·07 완료(`elecpj/server/netstorm-server.cjs`). 남은 06(배포 포함)은 D-EL-10 결정 뒤, 08(dotnetpj Client)은 E3001 완료. [EL-15](#el-15)
 5. ~~NetstormHQ 삭제 WV-4: WB-HQ-1 → EL-HQ-1~~ — E2989 완료(제품 모드 읽기 때 바꾸기, 원본 비교 모드 유지). [0.20](#netstormhq-removal)
 6. **종료 지연 원인 EL-5-01** — E2981 재감사도 미재현이다. 실제 창 종료 기록을 계속 모으고 지연이 다시 나면 원인을 구분한다(미재현만으로 완료하지 않음). [EL-5](#el-5)
 7. **18차 향상된 에셋 EL-14: EL-14-02 → 03 → 04(2026-12-22 AGENTS `d8598ed8a`)** — DN-ENH-1 묶음(과 D-ENH-1·2 결정) 뒤에 착수한다. 2026-12-23 현재 DN은 DN-UPTOOL-1·2·3·5까지라 선행이 없으니 그 사실을 기록하고 넘어가며, 선행이 갖춰지면 이 번호로 돌아온다. 웹 배포물·번들에는 들어가지 않는다. [EL-14](#el-14) · [계획](docs/enhanced-assets-plan-20261222.md)
@@ -626,7 +626,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-12 | 보안·CSP·외부 접속 문서 | **완료**(최종 재감사 E2791; 이후 새 IPC·권한·외부 접속이 바뀌면 그 부분만 재확인) |
 | EL-13 | 문서·사용법 | **완료(E1722·E2182~E2183, README·실행 파일/도구 사용법·기술 도움말)** |
 | EL-14 | 18차 향상된 에셋(DN 공용 묶음 소비, webpj 제외) | 일부(EL-14-01 소비 설계·부품 E2960; 02~04는 DN-ENH-1 묶음 선행) |
-| EL-15 | 19차 단독 Node.js 서버(cpppj `R.exe` 대용, webpj 제외) | 진행(E2987: 01~05·07 완료 — `elecpj/server/netstorm-server.cjs`; 06은 D-EL-10 결정 대기, 08 dotnetpj Client는 DN 시험 입력 선행) |
+| EL-15 | 19차 단독 Node.js 서버(cpppj `R.exe` 대용, webpj 제외) | 진행(E2987: 01~05·07 완료 — `elecpj/server/netstorm-server.cjs`; 06은 D-EL-10 결정 대기, 08 dotnetpj Client E3001 완료) |
 
 ### 7.4 단계별 체크
 
@@ -711,7 +711,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [x] **EL-15-05 사용법 문서** [문서] **완료(E2987): [단독 서버 사용법](docs/elecpj-standalone-server-usage.md)·elecpj README·도구 사용법 문서.** — 인자·경로·종료·방화벽·같은 PC 포트 분리·로그 위치와 `R.exe`와의 차이를 [elecpj README](elecpj/README.md)와 [실행 파일·도구 사용법](docs/elecpj-executables-and-tools-2182-20261212.md)(현재 "로컬 서버는 게임에 내장")에 적는다. 완료 기준: 문서만 보고 EL-15-01~04 절차를 재현할 수 있음.
   - [ ] **EL-15-06 배포판·소스 배포판 포함** [구현] — D-EL-10 결정대로 Windows x64·ARM64, Linux x64·ARM64, 맥 배포(`elecpj/tools/package.mjs`)와 소스 배포 목록(`elecpj/source-package.list`, EL-SRCPKG-1)에 스크립트·필요 번들을 넣는다. 완료 기준: 새 Windows x64 ZIP·WSL Linux x64 ZIP 압축 해제본의 단독 서버 기동·종료, 소스 배포본 빌드 뒤 기동 확인. 선행: D-EL-10. EV-15.
   - [x] **EL-15-07 분리·외부 접속 확인** [검증] **완료(E2987): `elecpj-separation` 2/2·`boundaries` 통과, 외부 접속 문서에 '새 네트워크 코드 없음' 행 추가.** — webpj 배포물·번들·`webpj/www`에 들어가지 않음(`webpj/tests/elecpj-separation.test.mjs`, `webpj/package-webpj` 전체/축소 ZIP 0건)과 로컬 네트워크 외 접속 없음(AGENTS 외부 접속 문서화 규칙, [외부 접속](docs/elecpj-external-access-2179-20261212.md) 갱신 여부)을 판정한다. 완료 기준: 두 검사 통과와 판정 기록. EV-15.
-  - [ ] **EL-15-08 dotnetpj Client 접속(E2987에서 EL-15-04를 나눔)** [검증] — DN은 메타 검색 예약(`ClientHostGame.MenuMultiplayer.cs` `RequestNativeLocalServerSelection`)을 제품·CLI에서 부르지 않는다(2.397부터 Connect는 LAN 대기실). DN에 CPP `test-local-server-search` 같은 시험 입력이 생기면 단독 서버에서 DN 36→33을 본다. 완료 기준: DN Client의 발견·로그인·메타 진입 기록. 선행: DN 시험 입력. EV-15.
+  - [x] **EL-15-08 dotnetpj Client 접속(E2987에서 EL-15-04를 나눔)** [검증] **완료(E3001): DN 2.412의 시험 입력 `script-command test-local-server-search,local`로 단독 Node 서버를 발견해 메타 Zone 1 진입, 서버 `Login by "DnNode"`/`Logout` 기록, R.exe 자기 실행 없음, DN 종료0, 서버 stop 뒤 6800·8998 반납.** [E3001](docs/elecpj-node-server-dn-client-3001-20261224.md)
 <a id="el-single-play-check"></a>
 - [x] **EL-SPV-1 Electron 실제 창 싱글플레이 승리·진행 저장 확인(2026-12-11 사용자 결정 등록, 상위 수에 세지 않음).** 개발 실행(EL-SPV-1a E2132)과 새 Windows x64 ZIP 압축 해제본(EL-SPV-1b E2134)에서 각각 새 격리 데이터의 1-1 아군 AI 자연 승리·`Saves/options.cfg` 완료값·별도 프로세스 재시작·실제 1-2 브리핑을 확인했다. 기본 자금·기술·난이도·규칙을 유지했다(E2131 아군 AI 시작 보존 확인). [개발](docs/elecpj-ally-campaign-victory-2132-20261212.md) · [ZIP](docs/elecpj-packaged-ally-victory-2134-20261212.md)
 - **사용자 추가 요구 EL-LPRC-1~3(2026-12-06 등록, 상위 수에 세지 않음, EL-LPRC-1·2 완료 E1922~E1924·E2771, EL-LPRC-3 회전 버튼 실제 창 E2944).** 체크와 완료 기준은 [0.10](#long-press-right-click)에 있다. 웹 공유 입력 변환(WB-LPRC-2)·회전 버튼(WB-LPRC-4) 위에서 `options.cfg` 교차 호환과 편집기·메타맵·실제 창 경로를 확인한다.
