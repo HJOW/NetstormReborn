@@ -39,7 +39,8 @@ public sealed partial class ClientHostGame
         }
         var hooks = new NativeMetaObjectInputHooks
         {
-            PlayerMenu = (_, _) => throw new InvalidOperationException("메타 참가자 메뉴 실제 장치 미연결"),
+            // 참가자 섬·구역 표식은 cpppj BindMetaObjectInput처럼 참가자 메뉴(OpenMetaParticipant)로 연다. 2026-12-24 DN 2.416에서 미연결 예외를 결선했다.
+            PlayerMenu = (participant, point) => (_nativeMetaParticipantMenu ?? throw new InvalidOperationException("메타 참가자 메뉴의 실제 NSInfo 장치 없음"))(participant, point),
             Begin = () => menus.Widgets.BeginFancy(),
             TypeName = () => session.ObjectBaseName(checked((int)sid)),
             Title = title => menus.Controls.AddTitle(Bytes(title)),
@@ -48,7 +49,8 @@ public sealed partial class ClientHostGame
             Item = (text, command, parameter) => menus.Controls.AddText(Bytes(text), command, parameter, true, true, false),
             DescriptionParameter = battle => 0x80000000u | (battle * 0x124u + 0x101u),
             Translate = Translate,
-            Reference = (target, point) => { uint token = menus.Menu.Current(); menus.Widgets.Attach(token, point.X, point.Y, menus.MenuRoot, 0); _menuDirty = true; },
+            // cpppj hooks.reference처럼 대상 객체로 부착해 controlled 스택을 반납하고 팝업을 기록한다. 2026-12-24 DN 2.416에서 Widgets.Attach(스택 잔류·팝업 없음)를 고쳤다.
+            Reference = (target, point) => { uint token = menus.Menu.Current(); menus.Menu.AttachObjectCurrent(target, point.X, point.Y); menus.AdoptPopup(token, () => _menuDirty = true); },
             Project = (x, y) => RawCameraView.Project(session.Gameplay.Camera.Snapshot, x, y),
             FrameZero = type =>
             {
@@ -94,7 +96,8 @@ public sealed partial class ClientHostGame
         var node = menus.Tree.Node(token) as MenuGumpNode ?? throw new InvalidOperationException("메타 항해 메뉴의 실제 current 없음");
         int x = RawCameraView.FtolLow((double)evt.X - (double)node.BaseWidth * 0.5);
         int y = RawCameraView.FtolLow((double)evt.Y - (double)node.BaseHeight * 0.5);
-        menus.Widgets.Attach(token, x, y, menus.MenuRoot, 0);
-        _menuDirty = true;
+        // cpppj처럼 객체0 부착으로 controlled 스택을 반납하고 팝업으로 기록한다. 2026-12-24 DN 2.416에서 Widgets.Attach(스택 잔류·팝업 없음 → ESC 때 게임 메뉴 열기 예외)를 고쳤다.
+        menus.Menu.AttachObjectCurrent(0, x, y);
+        menus.AdoptPopup(token, () => _menuDirty = true);
     }
 }

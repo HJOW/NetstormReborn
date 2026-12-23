@@ -100,6 +100,8 @@ public sealed partial class ClientHostGame
             BattleData = (battle, options, kind) => ClientMetaDataSender.Send(battle, options, kind, SendNativeMetaPacket),
         };
         HostNsInfoWindows? created = null;
+        // 메타 지도의 참가자 섬 오른쪽 클릭도 같은 참가자 메뉴 장치를 쓴다(cpppj BindMetaObjectInput의 playerMenu). 2026-12-24 DN 2.416에서 추가했다.
+        _nativeMetaParticipantMenu = (index, point) => OpenNativeMetaParticipantMenu(menu, menus, ReadOuter, Translate, index, point);
         var rootHooks = new HostNsInfoRootDevicesHooks
         {
             SendStatus = packet => _ = SendNativeMetaPacket(packet.ToArray()),
@@ -240,15 +242,24 @@ public sealed partial class ClientHostGame
     private void AttachNativeMetaMenu(HostMainMenu menu, HostHtmlMenus menus)
     {
         ScreenPoint point = LogicalPointer();
+        // cpppj attachMenu처럼 부착한 현재 메뉴를 팝업으로 기록한다(원문은 스택 검사를 하지 않는다). 2026-12-24 DN 2.416에서 팝업 기록을 더했다.
+        uint current = menus.Menu.Current();
         menus.Menu.AttachCurrent(point.X, point.Y, menu.Tree.Create.Entries[0]);
-        _menuDirty = true;
+        menus.AdoptPopup(current, () => _menuDirty = true, checkStack: false);
     }
+
+    /// <summary>메타 참가자 메뉴를 같은 NSInfo 장치(메뉴 루트·바깥 전역 읽기·번역)로 여는 위임이다. NSInfo 루트 공장이 설치하며 없으면 0 상태다.</summary>
+    /// <remarks>사용법은 메타 지도 객체 입력의 참가자 갈래에서 부른다. 2026-12-24 DN 2.416에서 cpppj BindMetaObjectInput의 playerMenu 결선용으로 추가했다.</remarks>
+    private Action<uint, ScreenPoint>? _nativeMetaParticipantMenu;
 
     /// <summary>전투 방에서 누른 참가자의 메뉴를 그 객체 곁에 연다.</summary>
     /// <remarks>cpppj <c>RawMenuControls::OpenMetaParticipant</c>와 같은 장치를 공급한다. 2026-12-23 RU-3a에서 추가했다.</remarks>
     private void OpenNativeMetaParticipantMenu(HostMainMenu menu, HostHtmlMenus menus, Func<uint, uint> read, Func<string, string> translate,
         uint participant, ScreenPoint point)
     {
+        // cpppj BuildMetaPlayerMenu처럼 기존 controlled 스택이 없어야 하고, 부착한 메뉴를 팝업으로 기록한다. 2026-12-24 DN 2.416에서 추가했다.
+        if (menus.State.Index != 0) throw new InvalidOperationException("메타 참가자 메뉴의 기존 controlled 스택 잔류");
+        uint opened = 0;
         NativeMetaPlayerMenu.Open(_challenge.Participant(participant).Span, point.X, point.Y, new NativeMetaPlayerMenuHooks
         {
             Subscriber = () => _subscriberGlobals.MySubscriber.Value,
@@ -258,11 +269,12 @@ public sealed partial class ClientHostGame
             BeginFancy = () => menus.Widgets.BeginFancy(),
             Title = title => menus.Controls.AddTitle(Bytes(title)),
             Item = (text, command, parameter) => menus.Controls.AddText(Bytes(text), command, parameter, true, true, false),
-            AttachCurrentObject = (target, x, y) => menus.Menu.AttachObjectCurrent(target, x, y),
+            AttachCurrentObject = (target, x, y) => { opened = menus.Menu.Current(); menus.Menu.AttachObjectCurrent(target, x, y); },
             PlayerMenu = BuildNativePlayerMenu,
-            AttachObject = (token, target, x, y, parent, mode) => menus.Widgets.AttachObject(token, target, x, y, parent, mode),
+            AttachObject = (token, target, x, y, parent, mode) => { menus.Widgets.AttachObject(token, target, x, y, parent, mode); opened = token; },
         });
-        _menuDirty = true;
+        if (menus.State.Index != 0) throw new InvalidOperationException("메타 참가자 메뉴 부착 뒤 controlled 스택 잔류");
+        menus.AdoptPopup(opened, () => _menuDirty = true);
     }
 
     /// <summary>참가자를 나타내는 월드 객체로 카메라를 옮긴다. 객체가 없으면 그대로 둔다. 2026-12-23 RU-3a에서 추가했다.</summary>

@@ -183,6 +183,19 @@ public sealed class HostHtmlMenus
             throw new InvalidOperationException("객체 메뉴가 실제 루트에 부착되지 않았다");
         Popup = root; changed();
     }
+    /// <summary>객체·좌표 부착(<see cref="MenuGump.AttachObjectCurrent"/>)으로 controlled 스택을 반납한 메뉴를 현재 팝업으로 기록한다.</summary>
+    /// <param name="token">부착을 마친 메뉴의 실제 토큰이다.</param>
+    /// <param name="changed">실제 메뉴 구조 변경을 알린다.</param>
+    /// <param name="checkStack">참이면 부착 뒤 controlled 스택 잔류를 명시 실패한다. cpppj NSInfo attachMenu처럼 원문이 검사하지 않는 곳은 거짓이다.</param>
+    /// <remarks>사용법은 메타 항해·객체·참가자 메뉴처럼 직접 부착한 뒤 호출한다. cpppj RawMenuControls의 <c>popup=token; common.changed()</c>와 같으며,
+    /// 부착 뒤 controlled 스택이 남았으면 cpppj처럼 명시 실패한다. 2026-12-24 DN 2.416에서 추가했다(그전에는 팝업이 기록되지 않아 열린 메뉴에서 ESC가 게임 메뉴 열기 예외로 종료했다).</remarks>
+    public void AdoptPopup(uint token, Action changed, bool checkStack = true)
+    {
+        ArgumentNullException.ThrowIfNull(changed);
+        if (checkStack && State.Index != 0) throw new InvalidOperationException("객체 메뉴 부착 뒤 controlled 스택이 남았다");
+        Popup = token; changed();
+    }
+
     /// <summary>현재 세션 지식 카드를 공통 Gump 트리에 작성하고 같은 팝업 수명에 부착한다.</summary>
     /// <param name="session">현재 Player·내용물·덱을 소유한 실제 세션이다.</param>
     /// <param name="state">현재 화면 크기와 언어다.</param>

@@ -33,10 +33,14 @@ public sealed class ClientNativeMetaObjectMenuGameTests
         {
             HostSession session = Session();
             _ = Game.EnsureNativeUserSelection(session, Surface.Storage.Types, Surface.Storage);
+            // 제품(ClientHostGame 465행)처럼 메뉴 객체 부착 Form을 Session 준비 뒤 연결한다. 객체 부착(AttachObjectCurrent)이 Form을 만든다. 2026-12-24 DN 2.416에서 추가했다.
+            ((HostHtmlMenus)typeof(ClientHostGame).GetField("_htmlMenus", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!).BindObjectForms(Surface.Storage.GumpForms());
             return Game.BuildMetaEventHooks();
         }
         public InputQueue Queue { get; }
         public ClientLocalStateGlobals Local => typeof(ClientHostGame).GetField("_localState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game) as ClientLocalStateGlobals ?? throw new InvalidOperationException("로컬 상태 미설치");
+        /// <summary>같은 게임의 실제 메뉴 장치다. 2026-12-24 DN 2.416 시험에서 추가했다.</summary>
+        public HostHtmlMenus Menus => typeof(ClientHostGame).GetField("_htmlMenus", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game) as HostHtmlMenus ?? throw new InvalidOperationException("메뉴 장치 없음");
         public bool MenuDirty => (bool)typeof(ClientHostGame).GetField("_menuDirty", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
         public Scene()
         {
@@ -149,6 +153,28 @@ public sealed class ClientNativeMetaObjectMenuGameTests
         var evt = new InputEvent(InputCode.RightButton, 11, 12);
         hooks.Open(unchecked((uint)sid), evt);
         Assert.True(scene.MenuDirty);
+        // cpppj hooks.reference처럼 객체 부착으로 controlled 스택을 반납하고 팝업으로 기록한다(2.416).
+        HostHtmlMenus menus = scene.Menus;
+        Assert.Equal(0u, menus.State.Index);
+        Assert.NotEqual(0u, menus.Popup);
+    }
+
+    /// <summary>메타 빈 바다 항해 메뉴는 cpppj OpenMetaSailMenu처럼 controlled 스택을 반납하고 팝업으로 남아, 이어서 다른 메뉴(ESC의 게임 메뉴)를 열 수 있다.</summary>
+    /// <remarks>2026-12-24 DN 2.416: 그전에는 Widgets.Attach만 해 스택이 남아, 메뉴가 열린 채 ESC를 누르면 게임 메뉴 열기가 "객체 메뉴 controlled 스택이 비어 있지 않다"로 종료했다(DN·elecpj 메타 교차 실행에서 발견).</remarks>
+    [Fact]
+    public void SailMenuReleasesControlledStackAndRecordsPopup()
+    {
+        using var scene = new Scene();
+        _ = scene.Hooks();
+        HostHtmlMenus menus = scene.Menus;
+        scene.Game.OpenNativeMetaSail(0x12345678u, new InputEvent(InputCode.RightButton, 400, 300));
+        Assert.True(scene.MenuDirty);
+        Assert.Equal(0u, menus.State.Index);
+        uint popup = menus.Popup;
+        Assert.NotEqual(0u, popup);
+        // ESC의 게임 메뉴가 쓰는 OpenAttached 관문을 같은 상태에서 통과한다(기존 팝업은 닫힌다).
+        menus.OpenAttached(() => 0u, () => { });
+        Assert.Equal(0u, menus.State.Index);
     }
 
     /// <summary>전투가 아닌 TYPE은 참가자 메뉴 경로로 가며 R6이 아니다.</summary>
@@ -165,10 +191,11 @@ public sealed class ClientNativeMetaObjectMenuGameTests
         BinaryPrimitives.WriteUInt32LittleEndian(raw.Slice(0, 4), 0x0050c9f0u);
         raw[10] = 108;
         BinaryPrimitives.WriteUInt16LittleEndian(raw.Slice(0x0c, 2), 2);
-        // 전투 섬이 아니면 같은 참가자 메뉴에 현재 좌표를 전달한다(제품 참가자 메뉴는 R5에서 잇는다).
+        // 전투 섬이 아니면 같은 참가자 메뉴에 현재 좌표를 전달한다. 2.416부터 NSInfo 참가자 메뉴 장치(OpenNativeMetaParticipantMenu)로 이어지며,
+        // 이 장면의 참가자 기록은 비어 있어 그 안의 Gump 작성 단계에서 명시 실패한다(미연결 예외가 아님).
         var error = Assert.Throws<InvalidOperationException>(() => hooks.Open(unchecked((uint)sid), new(InputCode.RightButton, 11, 12)));
-        Assert.DoesNotContain("미연결(R6)", error.Message);
-        Assert.Contains("참가자", error.Message);
+        Assert.DoesNotContain("미연결", error.Message);
+        Assert.Contains("OpenNativeMetaParticipantMenu", error.StackTrace);
     }
 
     /// <summary>물리 밖·미등록 VT는 원문 범위 진단으로 거부되며 R6이 아니다.</summary>
