@@ -23,7 +23,7 @@
 
 ## 확인하지 않은 것
 
-- 전투 안의 생산·송금을 서로 다른 구현끼리 하는 것(건설은 E2953, 서버 인수·재접속은 E2954, 채팅은 E2955).
+- 전투 안의 생산(워크샾 생산·유닛 배치)을 서로 다른 구현끼리 하는 것(건설 E2953, 인수·재접속 E2954, 채팅 E2955, 송금 E2958).
 - 별도 PC 두 대, 한국어 화면.
 
 ## E2953 전투 중 건설의 교차 전달 (2026-12-23)
@@ -77,3 +77,15 @@ webpj 단일 미션의 채팅도 이제 cpppj처럼 Client 고정본문 수신�
 | 교차 채팅(elecpj 호스트 ↔ DN 참가자, `extracted/cross-19`) | 두 화면 모두 `Host> elecpjhello`·`dnguest> dnhello`, 오류 없음 |
 | 새 시험 `webpj/tests/raw-chat-relay-forward.test.mjs` | 중계 대상·닫힌 연결·자기 몫 없음·웹 거부·고정본문 유지·metadata 불일치 거부·단독 분배표 등록 7건 |
 | 관련 웹 시험(채팅·패킷 분배·로그인 앞단·세션 적재·전송) | 통과 |
+
+## E2958 구현 간 송금 (2026-12-23)
+
+`CROSS_MONEY=1`로 두 방향 송금을 실제 메뉴로 했다(`extracted/cross-m7`).
+
+| 순서 | 조작 | elecpj 호스트 SP | DN 참가자 SP(elecpj 월드) | 안내 |
+| --- | --- | --- | --- | --- |
+| 시작 | — | 6500 | 6500 | — |
+| elecpj → DN | elecpj 게임 메뉴 Players → `dnguest` → 플레이어 창 `Send Money >` → `Send 300` | 6200 | 6800(DN 화면도 6800) | DN `Host sent you 300 Storm Power` |
+| DN → elecpj | DN F9 플레이어 목록 → 호스트 → `Send Money >` → `Send 700` | 6900 | 6100(DN 화면도 6100) | elecpj `dnguest sent you 700 Storm Power` |
+
+[화면](elecpj-dn-lan-money-2958.png)(왼쪽 elecpj, 오른쪽 DN). 두 앱 모두 오류 없이 정상 종료했다.
