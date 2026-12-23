@@ -58,6 +58,9 @@ public sealed partial class ClientHostGame
                 _ = RequireNativeWorldModulePreparation("Motion");
                 (_missionAudio ?? throw new InvalidOperationException("일반 전투 Motion의 실제 음향 owner 미설치")).BindDudeMotion(session, AssetTables.Definitions);
                 session.BuildCarrierEscapeWorldDevices();
+                // cpppj RawCampaignSession ConnectMotion처럼 운반체 이동 요청·수신 장치도 같은 Motion 모듈에서 설치한다.
+                // 2026-12-24 DN 2.419: 그전에는 미션 경로에만 있어 LAN 전투에서 운반체 이동 요청·수신이 "이동 수신 장치 미연결"로 종료할 수 있었다.
+                session.BuildProductCarrierMoveWorldDevices(_surfaceGlobals.Storage.Types);
             },
             Devastation = PrepareNativeDevastationWorld, CarrierDrop = PrepareNativeCarrierDropWorld, PriestPrayer = PrepareNativePriestPrayerWorld,
             Builder = PrepareNativeBuilderWorld, Placement = PrepareNativePlacementWorld, Cursor = PrepareNativeCursorWorld,

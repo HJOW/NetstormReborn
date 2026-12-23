@@ -163,6 +163,9 @@ public sealed partial class ClientHostGame
             // R6-G2: Dais·룬 진입점을 실제 Game 장치에 잇고 의식 수명을 연결한다. 설치 사슬 안이 아니라 게임 플로우 위치에서 부른다.
             // 근거: cpppj RawCampaignSession.cpp 3939행 ConnectRitual() 위치(2.035 기각 판정).
             BindNativeDaisSessionEntryPoints(session, audio, _menuInput ?? throw new InvalidOperationException("Dais 진입점의 실제 메뉴 입력 미설치"), assets.Definitions);
+            // 개인 Fort·Edit의 운반체 이동 요청·수신도 cpppj ConnectMotion처럼 같은 Session에 설치한다(일반 전투는 Motion 모듈이 설치한다).
+            // 2026-12-24 DN 2.419: 그전에는 운반체가 있는 Fort에서 운반체를 골라 이동을 누르면 "이동 수신 장치 미연결"로 종료했다(비영 통계 Fort를 넣은 LAN 교차에서 발견).
+            if (battle is null) session.BuildProductCarrierMoveWorldDevices(storage.Types);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

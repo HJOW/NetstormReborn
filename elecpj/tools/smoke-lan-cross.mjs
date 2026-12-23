@@ -7,6 +7,7 @@
 // 사용: node elecpj/tools/smoke-lan-battle-start.mjs 새결과폴더. 배포본은 NETSTORM_LAN_EXECUTABLE과 선택적 NETSTORM_LAN_PEER_EXECUTABLE에 지정한다.
 /* global window, document */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
@@ -258,6 +259,7 @@ async function quit(app){
 const DN_EXE=path.resolve(process.env.NETSTORM_CROSS_DN_EXE||path.join(root,'../dotnetpj/src/Netstorm.Game/bin/Release/net10.0/Netstorm.exe')); // DN 개발 빌드(Release) 또는 지정한 실행 파일이다.
 const role=process.env.CROSS_ROLE||'elec-host'; // elec-host: elecpj 호스트·DN 참가자, dn-host: DN 호스트·elecpj 참가자
 function dnStart(name,args,follow){const dir=path.join(output,name),user=path.join(dir,'user');fs.mkdirSync(user,{recursive:true});fs.writeFileSync(follow,'');
+ if(process.env.CROSS_SEED_FORT){const target=path.join(user,'CustomMaps','D','MyOnlineGame.fort');fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.resolve(process.env.CROSS_SEED_FORT),target);} // 비영 통계 Fort를 DN 개인 Fort 자리에 미리 둔다(시작 전 상실의 통계 보존 확인용, 2026-12-24 DN 2.419).
  const child=spawn(DN_EXE,['--window','--width','800','--height','600','--mute-audio','--ui-follow',follow,...args],{env:{...process.env,NETSTORM_USER_DATA:user},cwd:path.dirname(DN_EXE),stdio:'ignore'});
  const state={name,child,follow,dir,user,exitCode:null};child.once('exit',(code,signal)=>{state.exitCode=code??signal??'exited';});dnChildren.push(state);report.apps.push({name,dn:true});return state;}
 // 실패로 끝나도 finally에서 DN 프로세스를 닫도록 띄운 DN 상태를 모은다(실패 뒤 DN 창과 node가 남던 문제). (2026-12-23 E2983)
@@ -329,6 +331,10 @@ async function dnWorkshopProduction(host,dn,state){
     await sleep(3000);const hpPairs={};for(const [name,sid] of [['workshop',workshopSid],['unit',unit.sid]]){const h=await hostSlotHp(host,sid),d=await dnSlotHp(dn,sid);hpPairs[name]={sid,host:h,dn:d};assert.ok(d&&h.hp===d.hp,`${name} HP 일치: `+JSON.stringify({h,d}));}
     report.dnProductionHp=hpPairs;
 }
+// Fort 파일의 고정35섹션 중 넷째(CoreData) 앞 10바이트 16진이다(tools/fort.py SECTION_NAMES 순서). 없으면 null이다. (2026-12-24 DN 2.419)
+function fortCore(file){if(!fs.existsSync(file))return null;const d=fs.readFileSync(file);let end=2;for(let index=0;index<3;index+=1)end+=d.readUInt16LE(end);const length=d.readUInt16LE(end);return d.subarray(end+2,end+2+Math.min(10,length-2)).toString('hex');}
+// 사용자 자료 폴더의 모든 파일 SHA-256(상대 경로 → 해시)이다. logs 폴더는 실행 기록이라, *.lock은 실행 중 잠겨 읽을 수 없어 뺀다. (2026-12-24 DN 2.419)
+function userFiles(root){const result={};const walk=dir=>{for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory()){if(entry.name!=='logs')walk(full);}else if(!/\.lock$/iu.test(entry.name))result[path.relative(root,full)]=createHash('sha256').update(fs.readFileSync(full)).digest('hex');}};if(fs.existsSync(root))walk(root);return result;}
 // DN session-dump(검사 전용, 다음 프레임)로 같은 SID 슬롯의 HP(raw+26 DWORD)·건설 비트(+40 bit0)를 읽는다. 덤프가 없거나 슬롯이 없으면 null이다. (2026-12-24 DN 2.418, DN-CP1529-1-02)
 let dnDumpIndex=0;
 async function dnSlotHp(dn,sid){const file=path.join(dn.dir,`hp-${dnDumpIndex++}.tsv`);dnSend(dn,'1\tsession-dump\t'+file);await until(()=>fs.existsSync(file)||dn.exitCode!==null,20000,100);await new Promise(r=>setTimeout(r,200));if(!fs.existsSync(file))return null;const line=fs.readFileSync(file,'utf8').split(/\r?\n/u).find(l=>l.startsWith(`slot\t${sid}\t`));if(!line)return null;const bytes=Buffer.from(line.split('\t')[2],'hex');return{hp:bytes.readUInt32LE(26),building:Boolean(bytes[40]&1)};}
@@ -341,15 +347,26 @@ function bmpRed(file){const d=fs.readFileSync(file),off=d.readUInt32LE(10),w=d.r
 try{
  const selected=new Set();while(selected.size<3)selected.add(await choosePort());
  const [port,elecGamePort,dnGamePort]=[...selected];report.ports={port,elecGamePort,dnGamePort};
- if(role==='elec-host'){
+ elecHost:if(role==='elec-host'){ // 시작 전 상실 사례는 판정 뒤 break elecHost로 나머지 전투 흐름을 건너뛴다.
   const host=await launch('Host',port);
   await host.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();if(current._clientGameplay.gameServerPort().value!==value)throw new Error('LAN 게임 포트 해석 불일치');},elecGamePort);
   await connect(host);await click(host.page,'Host Local Battle');await until(async()=>Boolean((await lobbyState(host.page)).participants.length));await observe(host,'host-lobby');
   const dn=dnStart('DnPeer',['--test-peer-port',String(elecGamePort),'--set','passedDiags=1;WelcomeGiven=1;gameServerPort='+dnGamePort+';lanLobbyPort='+port+';lanServerAddress=127.0.0.1'],path.join(output,'dn-follow.txt'));
   await sleep(14000);dnSend(dn,'5\tesc','30\tesc');await sleep(3000);await dnSnap(dn,'dn-menu');
-  dnSend(dn,'5\tclick\tscreen:362,264');await sleep(3000);dnSend(dn,'5\ttext\tdnguest','20\tclick\tscreen:370,335','40\tclick\tscreen:40,579');await sleep(4000);await dnSnap(dn,'dn-lan');
+  dnSend(dn,'5\tclick\tscreen:362,264');await sleep(3000);
+  if(process.env.CROSS_SEED_FORT)dnSend(dn,'40\tclick\tscreen:40,579'); // 시드 Fort가 있으면 Multiplayer가 이름 창 없이 Fort로 들어가므로 이름 입력·OK를 건너뛴다(그대로 두면 Fort 안 클릭이 된다).
+  else dnSend(dn,'5\ttext\tdnguest','20\tclick\tscreen:370,335','40\tclick\tscreen:40,579');
+  await sleep(4000);await dnSnap(dn,'dn-lan');
   dnSend(dn,'5\tclick\tscreen:338,338');
   await until(async()=>(await lobbyState(host.page)).participants.length===2,60000,250);await observe(host,'two-player-host');await dnSnap(dn,'dn-lobby');
+  if(process.env.CROSS_PRESTART_LOSS==='1'){ // DN-CP1526-1-02(2026-12-24 DN 2.419): 방장이 Start를 누른 직후(시작 완료 전) 강제 종료되면 DN이 부분 적재 복구 파일을 쓰지 않고 기존 사용자 자료(Fort·저장)를 보존하는지 본다.
+   const fortPath=path.join(dn.user,'CustomMaps','D','MyOnlineGame.fort'),coreBefore=fortCore(fortPath);const before=userFiles(dn.user);await click(host.page,'Start Battle');await sleep(Number(process.env.CROSS_PRESTART_DELAY||900));
+   assert.equal(host.child.kill(),true);host.exitResult=await host.exit;host.intentionalTermination=true;report.stages.push({name:'host-killed-before-start',time:Date.now()});
+   await sleep(25000);await dnSnap(dn,'dn-after-loss');await sleep(5000);await dnSnap(dn,'dn-after-loss-2');const after=userFiles(dn.user);
+   const changed=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(file=>before[file]!==after[file]),coreAfter=fortCore(fortPath);report.prestartLoss={before,after,changed,coreBefore,coreAfter,dnExit:dn.exitCode};
+   assert.equal(dn.exitCode,null,'DN 생존');assert.ok(!changed.some(file=>/state\.dat$/iu.test(file)),'시작 전 상실 뒤 복구 파일 생성·변경 없음: '+changed.join(','));assert.equal(coreAfter,coreBefore,'현재 Fort 통계(CoreData 앞10BYTE) 보존');
+   break elecHost;
+  }
   await click(host.page,'Start Battle');
   let state=null;await until(async()=>{state=await battleState(host.page);return state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0;},90000,250);
   report.stages.push({app:'Host',name:'battle-ready-host',...state});await host.page.screenshot({path:path.join(host.directory,'battle.png')});
