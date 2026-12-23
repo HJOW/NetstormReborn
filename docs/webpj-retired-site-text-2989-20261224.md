@@ -31,3 +31,7 @@ dotnetpj 2.401(`RetiredSiteText.cs`, DN-HQ-1)과 같은 규칙을 **읽을 때**
 | 웹 전체(Node26) | 7,537/7,537(새 시험 3 포함), `port-map` 오류0, `check-assets`·`bundle-fresh` 통과, 번들 6,185,338바이트 |
 
 새 주소 링크는 기존 도움말 바깥 주소와 같은 `external-link.js` → `openExternal` 경로로 기본 브라우저에 넘긴다(E2178에서 관찰한 경로). 이번에는 실제 브라우저를 열지 않았다.
+
+## 정기 웹 Node22 전체 회귀 (E2990)
+
+E2978~E2989 사이 비회귀 8단위로 도래했다(E2982·E2985·E2988 회귀는 세지 않음). 소스 `4ed4fc743`(20261224-03)에서 `npm --prefix webpj test`와 같은 `node --test --test-force-exit "tests/*.test.mjs"`(Node v22.23.5, `extracted/webpj-node22`): 7,537/7,537, 실패·취소·skip·todo 0, 330초. 로그는 Git 제외 `webpj/extracted/e2990-node22-full.log`다. 다른 세션의 cpppj 빌드와 시간이 겹쳤다.
