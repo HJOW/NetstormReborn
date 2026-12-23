@@ -21,3 +21,7 @@ EL-CP1551-1(전투 결과 Continue = `GoMultiplayer,1`)을 실제로 보려고 �
 - `elecpj/tests/netstorm-general-battle-start.test.mjs` 새 시험: 주최 쪽 LAN 전투의 `LeaveBattle,1`이 결과3·abort1·next6을 예약 → 다음 폴링에서 phase 6과 `Continue`(`GoMultiplayer`,1) 결과 창. 24/24.
 - 실제 두 창(`NETSTORM_LAN_TEST_LEAVE_CONTINUE=1 node elecpj/tools/smoke-lan-battle-start.mjs extracted/el-990-fix-2`): 참가자 퇴각 → `Battle Over` 결과 창(phase 6, `Continue` = `GoMultiplayer,1`) → Continue 실제 클릭 → `Local TCP/IP Battle` 선택 창(`Host Local Battle`), 두 앱 오류 0, 도구 통과. cpppj CP1551의 실제 퇴각 결과와 같은 흐름이다.
 - 도구: `elecpj/tools/smoke-lan-battle-start.mjs`에 `NETSTORM_LAN_TEST_LEAVE_CONTINUE=1`(위 흐름)을 더했다.
+
+## 정기 Electron 전체 회귀 (E2999)
+
+E2995·E2997·E2998의 3개 비회귀 단위로 도래했다(E2996 웹 회귀는 세지 않음). 소스 `b49b68b5a`(20261224-26)에서 `npm --prefix elecpj test`: 4,082/4,082, 실패·취소·skip·todo 0, 1,216초. 실제 창·번들 빌드·다른 전체 회귀와 겹치지 않았다.
