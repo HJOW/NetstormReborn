@@ -97,7 +97,8 @@ def normalized_probe():
 def load_probe_fixture():
     """저장된 고정 fixture가 실제 WB 재검증 결과와 정확히 같은지 확인하고 사본을 반환한다."""
     normalized = normalized_probe()  # Python의 JSON 필드 순서를 정규화로 가정하지 않는다.
-    if PROBE_PATH.read_bytes() != (normalized + "\n").encode("utf8"):
+    # 체크아웃 줄바꿈(core.autocrlf)이 CRLF로 바꿔 놓아도 같은 원문으로 본다. 내용 바이트는 그대로 비교한다. (2026-12-23 E2973: Windows 체크아웃에서 시작 전 실패하던 문제)
+    if PROBE_PATH.read_bytes().replace(b"\r\n", b"\n") != (normalized + "\n").encode("utf8"):
         raise RuntimeError("TCP 모드 fixture가 WB 정규화/생성 원문과 다릅니다: " + str(PROBE_PATH))
     return normalized, json.loads(normalized)
 
