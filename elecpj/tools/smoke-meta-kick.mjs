@@ -84,10 +84,16 @@ try {
     const yes = await row(host); report.kickMenu = yes; assert.ok(yes, '추방 확인');
     await host.page.mouse.click(yes.x, yes.y, { delay: 80 }); await host.page.waitForTimeout(5000); await observe(host, 'kicked'); await observe(peer, 'peer-kicked');
     assert.deepEqual(report.stages.find(row => row.app === 'Host' && row.name === 'kicked').participants.map(p => `${p.name}:${p.battle}`), ['Host:7', 'Peer:0']);
+    // 추방된 Peer가 같은 링 좌석에 다시 앉으면 서버가 금지 목록으로 거절(25h 상태 1)하고 "You have been kicked off!" 객체 안내가 떠야 한다(EL-9-27, 2026-12-23 E2971).
+    await peer.page.evaluate(() => { const ui = window.netstorm._campaignProduction.ui, original = ui.showObjectHint.bind(ui); window.__hints = []; ui.showObjectHint = (...args) => { window.__hints.push(args.map(value => typeof value === 'object' ? JSON.stringify(value) : String(value))); return original(...args); }; }); // 안내 호출 기록만 더한다.
+    const again = await ringCenter(peer, hostRing.battle); report.rejoinRing = again; assert.ok(again, '재참가할 같은 링');
+    await peer.page.mouse.click(again.x + 80, again.y + 5, { delay: 80 }); for (const ms of [700, 1500]) { await peer.page.waitForTimeout(ms === 700 ? 700 : 800); await peer.page.screenshot({ path: path.join(output, `Peer-rejoin-${ms}.png`) }); } await peer.page.waitForTimeout(3500); await observe(peer, 'rejoin'); await observe(host, 'host-after-rejoin'); // 안내는 잠시 뒤 사라지므로 클릭 직후 두 번 찍는다.
+    report.rejoinHints = await peer.page.evaluate(() => window.__hints.slice());
+    assert.ok(report.rejoinHints.length > 0, '항해 거절 객체 안내'); assert.deepEqual(report.stages.find(row => row.app === 'Host' && row.name === 'host-after-rejoin').participants.map(p => `${p.name}:${p.battle}`), ['Host:7', 'Peer:0']);
     report.done = true;
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
     for (const app of report.apps) { if (app.electron) { const process = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; } delete app.electron; delete app.page; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
-    console.log(JSON.stringify({ kickMenu: report.kickMenu, failure: report.failure ?? null, errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 600))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}:${row.dialog}`) }, null, 2));
+    console.log(JSON.stringify({ kickMenu: report.kickMenu, rejoinHints: report.rejoinHints, failure: report.failure ?? null, errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 600))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}:${row.dialog}`) }, null, 2));
 }
