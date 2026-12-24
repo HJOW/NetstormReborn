@@ -50,6 +50,7 @@ dir cpppj/assets/server
 file cpppj/assets/modding/v0/mod-api.js
 file cpppj/assets/modding/v0/mod-math.js
 dir cpppj/third_party/fsr1
+dir assets/enhanced
 
 # 문서
 file AGENTS.md

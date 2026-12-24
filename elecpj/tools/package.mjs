@@ -10,6 +10,7 @@ import { NtExecutable, NtExecutableResource } from 'resedit';
 import { createHash } from 'node:crypto';
 // 저장소의 originals 또는 소스코드 배포본의 assets/original-maps 를 고르는 실행과 같은 규칙이다.
 import { legacySourceRoot } from '../main/app-paths.js';
+import { verifyEnhancedPack } from '../main/enhanced-pack-verify.js'; // 배포본의 향상된 에셋 묶음을 게임과 같은 규칙으로 검증한다(E3016).
 
 // 지원 대상은 AGENTS의 다섯 조합이다. macOS 배포는 서명 장치가 있는 macOS에서만 만든다.
 export const TARGETS = Object.freeze(['win32-x64', 'win32-arm64', 'linux-x64', 'linux-arm64', 'darwin-arm64']);
@@ -20,6 +21,8 @@ export const PERSONAL_PROFILE_FORTS = new Set(['myonlinegame.fort']);
 
 // 배포판에 넣는 단독 Node 서버 스크립트 이름이다. (2026-12-25 E3014, EL-15-06)
 const SERVER_SCRIPT = 'netstorm-server.cjs';
+// 18차 향상된 에셋의 저장소 원본 폴더다. 도구와 AI 모델은 여기에 없다. (2026-12-25 E3016)
+const ENHANCED_SOURCE = path.join(REPOSITORY, 'assets', 'enhanced');
 // 대상 OS에서 단독 서버를 실행하는 도우미 파일 이름을 돌려준다. Windows는 bat, 그 밖은 sh다. (2026-12-25 E3014, EL-15-06)
 export function serverRunner(platform) { return platform === 'win32' ? 'run-server.bat' : 'run-server.sh'; }
 
@@ -107,6 +110,9 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
     // AGENTS 19차 단독 Node 서버의 본체다. 실행 도우미(run-server.*)는 buildPackage가 실행 파일 옆에 따로 둔다. (2026-12-25 E3014, EL-15-06)
     fs.mkdirSync(path.join(application, 'server'));
     fs.copyFileSync(path.join(ROOT, 'server', SERVER_SCRIPT), path.join(application, 'server', SERVER_SCRIPT), fs.constants.COPYFILE_EXCL);
+    // 18차 「향상된 에셋 사용」의 두 배 그림 묶음과 출처 고지다. webpj 자산(data)과 섞지 않고 앱 폴더에 둔다. (2026-12-25 E3016, EL-14-04)
+    copyTree(path.join(ENHANCED_SOURCE, 'pack-2x'), path.join(application, 'enhanced', 'pack-2x'));
+    fs.copyFileSync(path.join(ENHANCED_SOURCE, 'NOTICE.txt'), path.join(application, 'enhanced', 'NOTICE.txt'), fs.constants.COPYFILE_EXCL);
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')); // 빌드 도구/개발 의존성은 실행 매니페스트에서 제거한다.
     fs.writeFileSync(path.join(application, 'package.json'), JSON.stringify({ name: 'netstorm-elecpj', productName: 'Netstorm', version: manifest.version, description: manifest.description, main: 'main/main.js', type: 'commonjs', author: 'HJOW' }, null, 2) + '\n');
     const dataRoot = path.join(REPOSITORY, 'webpj', 'www', 'data'); // fonts는 실행 파일 옆 별도 폴더로 한 번만 복사한다.
@@ -182,6 +188,12 @@ export function verifyPackage(directory, platform, arch) {
     }
     // 단독 서버 본체와 실행 도우미가 소스와 같은 바이트인지 확인한다. 줄바꿈이 바뀌면 셸/배치가 실행되지 않는다. (2026-12-25 E3014, EL-15-06)
     for (const [file, source] of [[path.join(application, 'server', SERVER_SCRIPT), SERVER_SCRIPT], [path.join(directory, serverRunner(platform)), serverRunner(platform)]]) if (!fs.readFileSync(file).equals(fs.readFileSync(path.join(ROOT, 'server', source)))) throw new Error('단독 서버 파일이 소스와 다릅니다: ' + source);
+    // 배포본의 게임 자료로 두 배 그림 묶음의 모든 파일을 검증한다. 목록에 없는 파일(업스케일 도구·AI 모델 등)이 섞이면 실패한다. (2026-12-25 E3016, EL-14-04)
+    const enhanced = path.join(application, 'enhanced'), pack = verifyEnhancedPack(path.join(enhanced, 'pack-2x'), path.join(layout.resources, 'data'));
+    if (!pack.usable) throw new Error('향상된 에셋 묶음을 쓸 수 없습니다: ' + pack.reason);
+    if (!fs.readFileSync(path.join(enhanced, 'NOTICE.txt')).equals(fs.readFileSync(path.join(ENHANCED_SOURCE, 'NOTICE.txt')))) throw new Error('향상된 에셋 고지가 소스와 다릅니다.');
+    const listed = new Set(['NOTICE.txt', 'pack-2x/manifest.json', ...pack.outputs.map((file) => 'pack-2x/' + file.path)]);
+    for (const entry of fs.readdirSync(enhanced, { recursive: true, withFileTypes: true })) if (entry.isFile() && !listed.has(path.relative(enhanced, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/'))) throw new Error('향상된 에셋에 목록 밖 파일이 있습니다: ' + entry.name);
     for (const name of ['node_modules', 'out', 'tests', 'tools', 'src']) if (fs.existsSync(path.join(application, name))) throw new Error('개발 파일이 배포판에 포함됐습니다: ' + name); // 실행에 필요 없는 디렉터리를 차단한다.
     return { directory, platform, ...(arch ? { arch } : {}), ...layout };
 }

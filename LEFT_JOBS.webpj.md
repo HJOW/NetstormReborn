@@ -14,7 +14,7 @@
 - **배포 스크립트(AGENTS `d606a6e16`):** webpj 배포 ZIP [WB-ZIPPKG-1](#dist-scripts-20261223)(E2941)과 elecpj 소스코드 배포 [EL-SRCPKG-1](#dist-scripts-20261223)(E2942)은 끝났다. 19차 단독 서버가 생기면 소스 배포 목록(`elecpj/source-package.list`)에도 더한다(EL-15-06).
 - **정기 전체 회귀:** 최신 성공과 다음 차수는 0.1절 표만 따른다(정리 시점 Electron E2985 4,075/4,075·웹 Node22 E2977 7,533/7,533·Node26 E2982 7,534/7,534). E2977·E2980·E2982·E2985처럼 회귀 결과를 직전 단위 문서 끝에 덧붙인 회차가 있다.
 - **재접속 재생(2026-12-23 완료):** E2937 수집의 네 역할 재생이 기본 재생이고(E2945~E2947), 객체 풀·난수(E2963)·프레임 경계(E2967)·MOD 고정 사본/거절/종료(E2974~E2978)까지 CPP와 같아 B 묶음과 `UberReconnect.inc` 행(port)이 닫혔다. EL-9-13만 두 대 PC로 남는다. **2026-12-23 사용자 지시: 이 뒤로 webpj·elecpj 작업을 dotnetpj보다 먼저 진행한다.** [E2947](docs/elecpj-reconnect-remote2-restart-2947-20261223.md) · [E2978](docs/elecpj-mod-release-2978-20261223.md)
-- **AGENTS 18차(2026-12-22 `d8598ed8a`):** dotnetpj 18차 향상된 에셋은 **elecpj에 포함되고 webpj에는 포함되지 않는다.** 17차 도구는 dotnetpj 전용이라 elecpj는 DN이 만든 공용 묶음을 쓴다. EL-14-01~03(설계·표시·옵션)은 E2960·E3015에서 끝났고 EL-14-04(배포본)가 남았다. [EL-14](#el-14) · [계획](docs/enhanced-assets-plan-20261222.md)
+- **AGENTS 18차(2026-12-22 `d8598ed8a`):** dotnetpj 18차 향상된 에셋은 **elecpj에 포함되고 webpj에는 포함되지 않는다.** 17차 도구는 dotnetpj 전용이라 elecpj는 DN이 만든 공용 묶음을 쓴다. 개발·배포(EL-14-01~04)는 E2960·E3015·E3016에서 끝났고 Linux 실행 확인(EL-14-05)만 남았다. [EL-14](#el-14) · [계획](docs/enhanced-assets-plan-20261222.md)
 - **WSL Linux 검증(2026-12-22 E2938 완료):** 램 확장 뒤 이 PC(HJOW-Athlon)의 WSL2가 기동해 EL-11-08·EL-11-10을 끝냈다. 이후 Linux 확인도 [WSL 검증 환경](#wsl-linux)에서 할 수 있다. [기록](docs/elecpj-wsl-linux-2938-20261222.md)
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs` 파일 프로세스가 852초 동안 끝나지 않아 15분 제한에 중단됐다(단독·재실행·Node22는 통과, 원인 미확인; `20261218-107`이 `npm test`에 `--test-force-exit`를 넣은 것과의 관계도 확인하지 않았다. 그 뒤 E2810·E2816은 첫 실행에 통과했다. 재발하면 옵션을 뺀 실행과 비교한다, [E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7 하위 설명). ③ `cpp-runtime-title`의 Connect70 시험이 Electron 전체 부하 때 한 번 일시 실패했다(E2927 무렵, 단독 3/3). (대기실 포트 재할당 E2444는 EL-9-54에서 검사 결함으로 판정·종결했다. 옛 LAN 캡처 15건은 2026-12-22 사용자 결정으로 재생 목록에서 뺐다, E2926·E2927.)
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 금지(EL-8-03·04, UV-2), 실제 창은 예외 호스트(HJOW-Athlon 등)에서 자율이되 `NETSTORM_USER_DATA`를 격리한다. `extracted/` 미러·초안의 junction(`LinkType`)을 확인하고, 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
@@ -34,7 +34,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.1 현재 값 (2026-12-23 E2985)
 
-**2026-12-25 E3013·E3014.** 1-1~1-5에서 AI 지갑이 음수가 되지 않음을 실제 Chromium과 새 Electron ZIP에서 확인했다([E3013](docs/webpj-elecpj-ai-wallet-3013-20261225.md)). 단독 Node 서버를 배포 ZIP·소스 배포판에 넣었다([E3014](docs/elecpj-standalone-server-package-3014-20261225.md)).
+**2026-12-25 E3013~E3016.** 18차 「향상된 에셋 사용」을 elecpj에 넣었다([E3015](docs/elecpj-enhanced-assets-display-3015-20261225.md) 표시·옵션, [E3016](docs/elecpj-enhanced-assets-package-3016-20261225.md) 배포본). 1-1~1-5에서 AI 지갑이 음수가 되지 않음을 실제 Chromium과 새 Electron ZIP에서 확인했다([E3013](docs/webpj-elecpj-ai-wallet-3013-20261225.md)). 단독 Node 서버를 배포 ZIP·소스 배포판에 넣었다([E3014](docs/elecpj-standalone-server-package-3014-20261225.md)).
 
 **2026-12-24 E3012 — 개선 AI 후속 이식(CPP1572 `7b1b9bed1`)과 실제 실행 확인.** 다리 우회 경유점(`AiRouteField`·`wayX`/`wayY`/`detour`)과 우세 시 적 섬 연결 마무리(`link`, 스냅샷의 연결 표적)를 옮겼다. webpj 집중 63파일 543/543·elecpj 집중 21/21·번들 6,218,073바이트. **실제 Chromium**(`tools/observe-ai-plan.cjs`, 새 도구)에서 캠페인 1-1 아군 AI를 6000~8000프레임 돌려 로컬 AI가 개선 전략으로 거점 선택·도달·연결 거점까지 가고 페이지 오류가 없는 것, 적 전략을 `improved`로 고정하면 적 AI도 개선 전략으로 도는 것을 확인했다. **Electron** 실제 창 스모크(`npm --prefix elecpj run test:shell`)는 종료 0이다. 3-1의 희생 의식 금지(`!SACRIFICE_ENEMY_PRIEST`)는 원본 사제 행동 관문이 그대로 읽으므로 개선 AI에서도 유지된다(웹도 사제·운반체 행동을 바꾸지 않았다). [E3011·E3012](docs/webpj-elecpj-ai-improved-20261224.md)
 
@@ -91,7 +91,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 4. **AGENTS 19차 단독 Node 서버 EV-15** — E2987에서 01~05·07 완료(`elecpj/server/netstorm-server.cjs`). 남은 06(배포 포함)은 D-EL-10 결정 뒤, 08(dotnetpj Client)은 E3001 완료. [EL-15](#el-15)
 5. ~~NetstormHQ 삭제 WV-4: WB-HQ-1 → EL-HQ-1~~ — E2989 완료(제품 모드 읽기 때 바꾸기, 원본 비교 모드 유지). [0.20](#netstormhq-removal)
 6. **종료 지연 원인 EL-5-01** — E2981 재감사도 미재현이다. 실제 창 종료 기록을 계속 모으고 지연이 다시 나면 원인을 구분한다(미재현만으로 완료하지 않음). [EL-5](#el-5)
-7. **18차 향상된 에셋 EL-14: EL-14-04(2026-12-22 AGENTS `d8598ed8a`)** — 묶음은 DN 2.453에서 나왔고 표시·옵션(EL-14-02·03)은 [E3015](docs/elecpj-enhanced-assets-display-3015-20261225.md)에서 끝났다. 남은 것은 배포본이다. 웹 배포물·번들에는 들어가지 않는다. [EL-14](#el-14) · [계획](docs/enhanced-assets-plan-20261222.md)
+7. **18차 향상된 에셋 EL-14(2026-12-22 AGENTS `d8598ed8a`)** — 표시·옵션([E3015](docs/elecpj-enhanced-assets-display-3015-20261225.md))과 배포본([E3016](docs/elecpj-enhanced-assets-package-3016-20261225.md))까지 끝났다. Linux 실행 확인(EL-14-05)은 UV-5다. 웹 배포물·번들에는 들어가지 않는다. [EL-14](#el-14) · [계획](docs/enhanced-assets-plan-20261222.md)
 8. **두 대 PC: EL-9-65 → 82 → 88 → 13, EL-CP1518-1** — 서로 다른 두 PC(AGENTS 예외 호스트 VM 포함)에 접근할 수 있을 때 관측한다. 접근이 없으면 UV-5로 남긴다.
 
 끝난 묶음: EV-1·EV-2(같은 입력 재생·Deck 조합)·EV-3(재접속, E2978)·EV-6(cpppj 교차, E2965)·EV-7(멀티 버그)·EV-8(대응표 판정, E2978)·EV-9·EV-10(Linux, E2938)·EV-11·EV-12(이후 새 IPC·권한·외부 접속이 바뀌면 그 부분만 재확인)·EV-13·WV-2·WV-3.
@@ -112,7 +112,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 개입이 필요한 항목** (자동 검사 결과로 완료 처리하지 않는다)
 
-- **2026-12-24 밤 사용자 결정(새 /goal 착수 때 받은 답):** ① D-EL-10 = 배포 ZIP과 소스 배포판에 스크립트·bat/sh 실행기를 넣고 사용자가 설치한 Node.js로 실행(EL-15-06 착수) ② D-ENH-1 = 유닛·건물·GIF는 AI, 지형·정보창 초상 셰이프는 MMPX, D-ENH-2 기본값 꺼짐(EL-14-02·03은 E3015에서 완료) ③ dotnetpj 14차 모딩 착수(WV-1 WB-MOD-01·02의 선행이 풀림). 16차는 고르지 않아 보류. [DN 기록](LEFT_JOBS.dotnetpj.md#user-decisions-20261224)
+- **2026-12-24 밤 사용자 결정(새 /goal 착수 때 받은 답):** ① D-EL-10 = 배포 ZIP과 소스 배포판에 스크립트·bat/sh 실행기를 넣고 사용자가 설치한 Node.js로 실행(EL-15-06 착수) ② D-ENH-1 = 유닛·건물·GIF는 AI, 지형·정보창 초상 셰이프는 MMPX, D-ENH-2 기본값 꺼짐(EL-14-02~04는 E3015·E3016에서 완료) ③ dotnetpj 14차 모딩 착수(WV-1 WB-MOD-01·02의 선행이 풀림). 16차는 고르지 않아 보류. [DN 기록](LEFT_JOBS.dotnetpj.md#user-decisions-20261224)
 - **재개·착수 시점**
   - 재개 상태 — 별도 지시가 없으면 [elecpj 순서](#next-elecpj)와 [webpj 순서](#next-webpj)를 잇고 도래한 정기 전체 회귀를 사이에 끼운다.
   - dotnetpj 모딩 착수 — WV-1(WB-MOD-02)은 DN MOD-2~4(WB-MOD-01)가 있어야 한다. dotnetpj의 14차 모딩은 2026-12-24 사용자 지시로 착수했다([dotnetpj 사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)).
@@ -262,7 +262,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- | --- | --- | --- | --- |
 | EV-4 실제 로컬 TCP 메타 두 앱 | EL-9-89(EL-9-19는 E3003·E3006, EL-9-27·46·68·83은 E2961~E2984, EL-CP1547-1은 E2986 완료) | 내장 서버의 개발/배포 두 앱과 CPP 교차(`smoke-meta-cpp-cross.mjs`, `CROSS_CASE=ring-seat` 등)로 메타 기하 float·채팅 줄 단추 영역·자기 서버 접속(37/38→33·발견36)을 CPP와 대조한다. 두 대 PC가 필요한 EL-9-13·65·82·88·EL-CP1518-1은 UV-5로 옮겼다 | 항목별 기준과 Client 종료0·포트 반납 | 없음 | 자율 |
 | EV-5 실제 elecpj 두 창 잔여 | EL-5-01 (EL-9-36·70은 E2950·E2968, 앞선 31·32·34·35·40·42·54·66·67·71~73·EL-11-09·EL-LPRC-3·WB/EL-CP1546-3 완료) | 개발/새 배포 실행본(`packaged-test-session.mjs`·`native-test-window.mjs`)의 모든 종료 시간을 기록하고, 지연이 다시 나면 실제 OS 생존/창 반납·CDP 해제 전후로 원인을 나눈다(E2981 재감사: 미재현) | 실제 창 종료 기록으로 원인 구분 | 없음 | 자율 |
-| EV-14 18차 향상된 에셋(2026-12-22 등록) | EL-14-02~04 | 개발 실행과 새 Windows x64 ZIP(그리고 WSL Linux x64 ZIP)에서 같은 격리 사용자 자료로 메인 메뉴·Options·1-1을 향상 꺼짐/켜짐 두 상태로 캡처하고, 같은 장면의 DN 캡처와 나란히 대조한 뒤 DN↔EL `options.cfg` 교차 읽기를 확인한다 | 항목별 기준(꺼짐 픽셀 동일, 켜짐 누락·어긋남0, 교차 일치) | DN-ENH-1(묶음)·EL-14-01 | 자율 |
+| EV-14 18차 향상된 에셋(Windows x64는 E3015·E3016에서 완료) | EL-14-05(Linux 실행) | 개발 실행과 새 Windows x64 ZIP(그리고 WSL Linux x64 ZIP)에서 같은 격리 사용자 자료로 메인 메뉴·Options·1-1을 향상 꺼짐/켜짐 두 상태로 캡처하고, 같은 장면의 DN 캡처와 나란히 대조한 뒤 DN↔EL `options.cfg` 교차 읽기를 확인한다 | 항목별 기준(꺼짐 픽셀 동일, 켜짐 누락·어긋남0, 교차 일치) | DN-ENH-1(묶음)·EL-14-01 | 자율 |
 | EV-15 단독 Node 서버(19차, 2026-12-23 등록) | EL-15-03·04·06·07 | 개발 체크아웃과 새 Windows x64·WSL Linux x64 압축 해제본에서 격리 사용자 자료로 `node <스크립트>`를 띄우고, cpppj `Netstorm.exe`·dotnetpj·elecpj Client로 검색·로그인·메타 진입을 본 뒤 신호 종료·포트 반납을 확인한다(`smoke-meta-cpp-cross.mjs`·`smoke-lan-cross.mjs` 계열) | 항목별 기준, 서버·Client 종료0 | EL-15-01·02(06은 D-EL-10) | 자율 |
 | WV-1 DN–WB 모드 적합성 대조 | WB-MOD-02 | DN 결과와 공통 적합성 입력(`shared/modding/v0/conformance`)의 정규화 출력·RNG·수학 비트를 대조한다 | 일치 또는 계약 문서 판정 | WB-MOD-01(DN MOD-2~4, 착수 시점 사용자 결정) | 자율(선행 뒤) |
 | WV-4 NetstormHQ 삭제 확인(2026-12-23 등록, E2989 완료: Electron 6언어 실제 창·웹 규칙 시험) | WB-HQ-1·EL-HQ-1 | 웹 Chromium에서 6개 언어의 F1 도움말 목차·본문, 시작 팁 0번·마지막 팁, 기술 지원 안내를 열어 NetstormHQ 0건·새 주소를 캡처하고, Electron 개발·새 ZIP에서 같은 화면(영어·한국어)과 링크 열기 정책을 본다 | 언어별 화면 기록과 문자열 검사 0건 | WB-HQ-1 구현 | 자율 |
@@ -277,7 +277,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | UV-2 Electron 직접 확인 | EL-8-03·04·EL-9-41·84 | 편집기에서 유닛·다리를 배치해 저장/재열기하고, [EL-9-40 절차](docs/elecpj-lan-user-check-20261222.md)로 두 elecpj 실행본 LAN 입장·Start·전투(승패 한국어 안내 포함)·재접속을 하고, 전체화면 시작 구간에서 실제 마우스 커서를 움직여 본다. 자연 교전의 원격 HP 막대도 본다(EL-10-07 잔여) | 배치·재열기 결과와 LAN 확인 결과·지적 | 없음(EL-9-40 절차는 E2936 완료) | 사용자 |
 | UV-3 문장 검수 | M4-06·WB-L13-01~03·05 | 한국어 문장·용어, 독일어·프랑스어·스페인어 문장과 일본어 LAN 문구를 모국어 화자가 검수한다 | 언어별 지적 목록(반영은 새 단위) | 없음 | 사용자 |
 | UV-4 물리 표시·음향 | M5-01~05·EL-5-02·EL-6-07 | 60/120Hz 등 실제 모니터·두 번째 모니터·OS 배율·스피커·실물 터치 기기 앞에서 웹 기본 표시/속도·모니터 이동·와이드 전투·청취·길게 누르기와 회전 버튼, Electron 다중 모니터 재실행·다른 DPI 선택/복구를 확인한다 | 측정·확인 기록 | 없음 | 사용자·물리 장치 |
-| UV-5 다른 장치 | EL-6-03·05·EL-9-13·33·65·82·88·EL-CP1518-1·EL-11-01·02·06·07 | 다른 GPU에서 FSR 대조·성능, 같은 LAN의 이름 있는 다른 PC에서 Player 메뉴 이름 입력, 두 대 PC의 메타 시작 인계·링 전투 Start(cpppj 교차 포함)·전투 뒤 메타 복귀·메타 UDP 상속 복구·준비 Core(예외 호스트 VM에 접근되면 자율), Windows/Linux ARM64와 macOS Apple Silicon에서 패키징·압축 해제 실행 | 장치별 실행·측정 결과 | EL-9-33은 EL-9-32 | 사용자·장치 |
+| UV-5 다른 장치 | EL-6-03·05·EL-9-13·33·65·82·88·EL-CP1518-1·EL-11-01·02·06·07·EL-14-05 | 다른 GPU에서 FSR 대조·성능, 같은 LAN의 이름 있는 다른 PC에서 Player 메뉴 이름 입력, 두 대 PC의 메타 시작 인계·링 전투 Start(cpppj 교차 포함)·전투 뒤 메타 복귀·메타 UDP 상속 복구·준비 Core(예외 호스트 VM에 접근되면 자율), Windows/Linux ARM64와 macOS Apple Silicon에서 패키징·압축 해제 실행 | 장치별 실행·측정 결과 | EL-9-33은 EL-9-32 | 사용자·장치 |
 | UV-6 최종 미션 자연 엔딩 | EL-END-02(Electron)·웹 자연 완주 확인 | 실제 Final Confrontation을 승리해 메시지 확인 → 엔딩 → 종료 후 메뉴 이동·저장 재실행을 승인된11.01 흐름으로 확인한다(원본과의 완전 일치 불필요). Electron 절차는 [E2798](docs/elecpj-final-ending-2798-20261218.md) | 각 제품의 자연 완주·표시/복귀·진행 보존 기록 | 없음(WB-END-01·EL-END-01 완료) | 사용자 |
 
 <a id="final-campaign-ending"></a>
@@ -628,7 +628,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 ### 7.3 elecpj 단계 진행판
 
-선행 순서: EL-1 → EL-2 → EL-3·EL-4 → EL-5 → EL-11a·b·e → EL-8 → EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13. EL-14(18차, 2026-12-22 등록)는 EL-14-04 배포본만 남았다. EL-15(19차, 2026-12-23 등록)는 EL-9a·b의 내장 서버 위에서 진행한다. EL-12(보안)는 단계마다 함께 확인하고 마지막에 닫는다. 상위 체크는 **9/16**(EL-0~EL-4·EL-7·EL-10·EL-12·EL-13 완료, EL-5·EL-6·EL-8·EL-9·EL-11·EL-14는 세부 일부 완료, EL-15 미착수)이다. EL-7은 계획 순서보다 앞서 E2021~E2028에, EL-13은 E2182~E2183에 끝났다(맥 ZIP 사용법은 E2270에서 elecpj README에 넣었고 실행 확인은 EL-11-06·07, Linux ARM64 사용법은 EL-11-02에서 실행 확인과 함께 보탠다).
+선행 순서: EL-1 → EL-2 → EL-3·EL-4 → EL-5 → EL-11a·b·e → EL-8 → EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13. EL-14(18차, 2026-12-22 등록)는 Linux 실행 확인(EL-14-05)만 남았다. EL-15(19차, 2026-12-23 등록)는 EL-9a·b의 내장 서버 위에서 진행한다. EL-12(보안)는 단계마다 함께 확인하고 마지막에 닫는다. 상위 체크는 **9/16**(EL-0~EL-4·EL-7·EL-10·EL-12·EL-13 완료, EL-5·EL-6·EL-8·EL-9·EL-11·EL-14는 세부 일부 완료, EL-15 미착수)이다. EL-7은 계획 순서보다 앞서 E2021~E2028에, EL-13은 E2182~E2183에 끝났다(맥 ZIP 사용법은 E2270에서 elecpj README에 넣었고 실행 확인은 EL-11-06·07, Linux ARM64 사용법은 EL-11-02에서 실행 확인과 함께 보탠다).
 
 | 단계 | 내용 | 상태 |
 | --- | --- | --- |
@@ -646,7 +646,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525, Linux x64 c1 E2185·새 ZIP/이름공간/아이콘 EL-11-03~05 E2351·공백 경로 EL-11-08과 최신 ZIP 재확인 EL-11-10 E2938, 새 Windows x64 배포본 EL-11-09 E2935 완료; Windows ARM64(EL-11-01)·Linux ARM64(EL-11-02)·맥(EL-11-06·07) 실제 실행 남음 — c3a·d1 코드는 E2270 사용자 지정 선착수) |
 | EL-12 | 보안·CSP·외부 접속 문서 | **완료**(최종 재감사 E2791; 이후 새 IPC·권한·외부 접속이 바뀌면 그 부분만 재확인) |
 | EL-13 | 문서·사용법 | **완료(E1722·E2182~E2183, README·실행 파일/도구 사용법·기술 도움말)** |
-| EL-14 | 18차 향상된 에셋(DN 공용 묶음 소비, webpj 제외) | 일부(EL-14-01 E2960, 02·03 표시·옵션 E3015; 04 배포본 남음) |
+| EL-14 | 18차 향상된 에셋(DN 공용 묶음 소비, webpj 제외) | 개발 완료(E2960·E3015·E3016), Linux 실행 확인(EL-14-05)만 남음 |
 | EL-15 | 19차 단독 Node.js 서버(cpppj `R.exe` 대용, webpj 제외) | 진행(E2987: 01~05·07 완료 — `elecpj/server/netstorm-server.cjs`; 06은 D-EL-10 결정 대기, 08 dotnetpj Client E3001 완료) |
 
 ### 7.4 단계별 체크
@@ -739,7 +739,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - 완료: EL-14-01 공용 묶음 소비 설계·분리 경계(E2960) — 배치 `resources/app/enhanced/pack-2x/`(webpj 자산 밖)·메인 SHA 검증 `main/enhanced-pack-verify.js`·렌더러 NSEP 해독 `src/platform/enhanced-pack.js`와 시험 4건, 선행 DN-UPTOOL-1은 DN 2.382([형식 명세 3절](docs/enhanced-assets-design-20261222.md)). [E2960](docs/elecpj-enhanced-assets-consume-2960-20261223.md)
   - [x] **EL-14-02 표시 합성층** [구현] **완료([E3015](docs/elecpj-enhanced-assets-display-3015-20261225.md)): 합성 중앙값 12.5ms.** — 논리 8비트 화면(입력·판정 기준)은 그대로 두고 WebGL2 표시기(`elecpj/src/platform/fsr-upscaler.js`·`upscale-controller.js`)와 FSR 1.0·안티앨리어싱 경로에 N배 층을 결합한다. 완료 기준: 꺼짐 픽셀 동일, 켜짐의 메뉴·1-1 등 대표 장면에서 누락·어긋남0, DN 같은 장면과의 대조 기록. 선행: DN-ENH-1(묶음). EV-14.
   - [x] **EL-14-03 옵션·저장** [구현] **완료([E3015](docs/elecpj-enhanced-assets-display-3015-20261225.md)): 손상 묶음의 실제 창 확인은 EL-14-04에서 한다.** — Electron Options 행(6개 언어 공통 문구), DN과 같은 `options.cfg` 키·기본값(D-ENH-2)·묶음 없음/손상 시 원본 복구와 로그·Reset All. 완료 기준: DN↔EL 교차 저장/읽기 일치, 실제 창의 켜기/끄기·재실행 유지·초기화. EV-14.
-  - [ ] **EL-14-04 검증·배포** [검증] — 완료 기준: Windows x64·ARM64, Linux x64·ARM64, 맥 패키지 스크립트가 묶음과 출처/고지를 넣음(도구·AI 모델 미포함), Windows x64·Linux x64(WSL) 압축 해제본의 두 상태 확인과 크기 기록. ARM64·맥 실행은 UV-5. EV-14.
+  - [x] **EL-14-04 검증·배포** [검증] **완료([E3016](docs/elecpj-enhanced-assets-package-3016-20261225.md)): Windows x64 압축 해제본의 두 상태·손상 묶음 확인, 364 MB. Linux 실행은 EL-14-05로 나눔.** — 완료 기준: Windows x64·ARM64, Linux x64·ARM64, 맥 패키지 스크립트가 묶음과 출처/고지를 넣음(도구·AI 모델 미포함), Windows x64·Linux x64(WSL) 압축 해제본의 두 상태 확인과 크기 기록. ARM64·맥 실행은 UV-5. EV-14.
+  - [ ] **EL-14-05 Linux x64 배포본의 두 상태 실행** [장치] (E3016에서 나눔) — 완료 기준: Linux x64 압축 해제본에서 `smoke-enhanced-assets.mjs` 통과. 이 PC의 WSL은 시작되지 않는다. UV-5.
 - [ ] **EL-15<a id="el-15"></a> AGENTS 19차 — 단독 실행 Node.js 서버(cpppj `R.exe` 대용, 2026-12-23 AGENTS `4d40ffaef` 등록).** cpppj `R.exe` 서버 역할을 하는 node.js 기반 서버를 별도 js 스크립트로 만들어 Electron 없이 단독 실행한다. 서버 본체는 이미 있다: EL-9a·b(E1632~E1716)에서 `R.exe`를 `elecpj/src/root/`(60모듈, 번들 `app/dist/root-host.cjs` ← `webpack.host.config.js` 진입 `root`, Git 제외 산출물)로 이식했고, Electron main이 `main/local-root-service.js` → `root-worker-controller.js`(Node `worker_threads`) → `root-server-worker.js` → `root-server-devices.js`(소켓·파일·서버 목록·패킷 기록 장치)로 띄운다. 2026-12-23 정리 조사: 이 `main/root-*.js`·`local-root-service.js`·`src/root/`에는 `require('electron')`이 없고, `elecpj/tests/root-worker.test.mjs`·`meta-connection-runtime.test.mjs`가 일반 Node에서 같은 worker/서비스를 돌린다. Electron에 묶인 곳은 `main/main.js` `getLocalRootService()`의 `app.isPackaged`·`process.resourcesPath`·`app.getAppPath()`(setup.cfg·서버 템플릿 경로)와 `dialog.showMessageBoxSync`(Root 동기 경고)다. webpj 배포물에는 넣지 않는다. 완료 기준: 개발 체크아웃과 elecpj 배포본(D-EL-10에 따른 방식)에서 `node <스크립트>`로 Electron 없이 서버가 뜨고, cpppj·dotnetpj·elecpj Client가 검색·로그인·메타 진입하며, 신호 종료 때 포트·자기 파일을 반납하고, 사용법이 문서화된다.
   - [x] **EL-15-01 단독 진입 스크립트와 인자** [구현] **완료(E2987): `elecpj/server/netstorm-server.cjs`(LAN 모드 고정, 기본 6800/8998, 인자 오류 종료2). [E2987](docs/elecpj-standalone-server-2987-20261223.md)** — `elecpj/` 아래 새 js 진입이 `LocalRootService`·`RootWorkerController`를 Electron 없이 만든다. 인자: LAN 모드(기본, worker 인자 `['Netstorm','lan']`이 UDP 첫 bind 공유 `sharedDatagramPort`를 켬)와 메타 모드(`['Netstorm']`), `rootServerBasePort`·`rootServerBroadcastPort`(1~65535, `local-root-service.js` `port()` 검사), 사용자 자료 경로(없으면 EL-15-02 규칙). worker의 `warning`(Atomics 동기 대기)은 대화상자 대신 콘솔 출력 뒤 복귀시키고 `lanLaunch`는 기록만 한다. 완료 기준: Electron 없이 `node <스크립트>`가 준비(`ready`의 포트·modeFlags)를 출력하고 TCP/UDP가 열리며, 잘못된 인자는 시작 전 오류·종료 코드≠0.
   - [x] **EL-15-02 사용자 자료·템플릿 경로(AGENTS 5·7차)** [구현] **완료(E2987, 개발 체크아웃): `userDataRoot()`·존재 IPC 규칙 재사용, `setup.cfg`·템플릿 후보 탐색, logs·`Server/session-*` 생성과 반납 시험. 압축 해제 배포본 경로는 EL-15-06에서 함께 본다.** — 사용자 루트는 `main/user-data-root.js`의 규칙(`NETSTORM_USER_DATA` → Windows Saved Games 알려진 폴더 → `%USERPROFILE%\Saved Games\Netstorm`, 리눅스·맥 `$HOME/.netstorm`)을 그대로 쓰고, 세션 설정(`<루트>/Server/session-*/d/user.cfg`)·로그(`<루트>/logs/yyyyMMddHHmmss.log`)·Diagnostics·패킷 기록·서버 목록 파일이 모두 그 아래에 생긴다. `setup.cfg`(Client 자료 `d/`)·서버 템플릿(`Admin.server`·`Update.server`·`Guild.server`, 개발 `cpppj/assets/server`, 배포 `resources/server`)·`root-host.cjs`를 `app` 없이 스크립트 위치 기준으로 찾는다. 완료 기준: 개발 체크아웃·압축 해제 배포본 두 곳에서 설치 폴더 쓰기0과 생성 파일 목록 기록, 존재 IPC(`main/root-presence.js`, `<루트>/Server/Presence`) 등록 여부의 판정·시험.
