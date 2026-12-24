@@ -78,6 +78,9 @@ public sealed class LocalTcpTransport : IDisposable
         /// <summary>수신한 첫 바이트 version이다.</summary>
         public byte Version = 0xff;
 
+        /// <summary>수신 장벽이 이 노드의 완성 선두 프레임에 처음 걸린 때 정한 기한(Stopwatch 틱)이다. 0이면 기한이 없다. Poll마다 연장하지 않는다(2026-12-24 DN 2.443 DN-CP1563-1).</summary>
+        public long ReceiveBarrierEnd;
+
         /// <summary>마지막 OS 실패 코드다.</summary>
         public int Error;
 
@@ -123,6 +126,30 @@ public sealed class LocalTcpTransport : IDisposable
 
     /// <summary>설치한 경우 현재 Client의 같은 실제 연결표다.</summary>
     private RawConnectionRegistry? _nativeRegistry;
+
+    /// <summary>
+    /// 완성 프레임을 관찰기·분배 전에 원래 입력 버퍼에 유한 보관할지 고르는 장치다. null이면 비활성(기본)이다.
+    /// 참을 돌려주면 그 노드의 선두 프레임을 기한까지 그대로 두고 다른 연결은 계속 진행한다. 성공·응답을 합성하지 않는다.
+    /// </summary>
+    /// <remarks>근거: cpppj LocalTcpTransport::SetReceiveBarrier(CP1563). 2026-12-24 DN 2.443 DN-CP1563-1에서 추가했다.</remarks>
+    private Func<PacketConnection, ReadOnlyMemory<byte>, bool>? _receiveBarrier;
+
+    /// <summary>같은 선두 프레임을 기다리는 단조 시계 최대 기한(Stopwatch 틱)이다.</summary>
+    private long _receiveBarrierLimit;
+
+    /// <summary>
+    /// 수신 장벽을 설치한다. 사용: 메타에서 먼저 도착한 배정 상대 27h를 State7 설치까지 기다릴 때 장기 Client가 한 번 부른다.
+    /// </summary>
+    /// <param name="barrier">연결과 완성 프레임을 받아 보관할지 판정한다.</param>
+    /// <param name="limitMilliseconds">최대 대기(1..5000ms)다.</param>
+    /// <remarks>근거: cpppj LocalTcpTransport::SetReceiveBarrier(CP1563). 2026-12-24 DN 2.443 DN-CP1563-1에서 추가했다.</remarks>
+    public void SetReceiveBarrier(Func<PacketConnection, ReadOnlyMemory<byte>, bool> barrier, int limitMilliseconds = 5000)
+    {
+        ArgumentNullException.ThrowIfNull(barrier);
+        if (limitMilliseconds is <= 0 or > 5000) throw new ArgumentOutOfRangeException(nameof(limitMilliseconds), "TCP 수신 장벽은 1..5000ms 범위여야 합니다");
+        _receiveBarrier = barrier;
+        _receiveBarrierLimit = limitMilliseconds * System.Diagnostics.Stopwatch.Frequency / 1000;
+    }
 
     /// <summary>
     /// 사용자 직접 서버 접속에서만 켜는 원격 허용 여부다. 켜면 이 전송의 숫자 목적지와 수락 상대에 공인 유니캐스트 IPv4도 허용한다(이름 조회 결과는 계속 LAN만).
@@ -1080,6 +1107,14 @@ public sealed class LocalTcpTransport : IDisposable
                     continue;
             }
             byte[] frame = node.Input.GetRange(0, required).ToArray();
+            // 수신 장벽이 고른 선두 프레임은 바이트·관찰기·기록·consumed를 그대로 두고 기한까지 기다린다(cpppj CP1563, 2026-12-24 DN 2.443).
+            if (_receiveBarrier is { } barrier && barrier(node.Connection, frame))
+            {
+                long now = System.Diagnostics.Stopwatch.GetTimestamp();
+                if (node.ReceiveBarrierEnd == 0) node.ReceiveBarrierEnd = now + _receiveBarrierLimit;
+                if (now < node.ReceiveBarrierEnd) return false;
+            }
+            node.ReceiveBarrierEnd = 0;
             node.Input.RemoveRange(0, required);
             consumed = true;
             node.Version = frame[0];

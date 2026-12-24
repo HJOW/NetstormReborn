@@ -63,6 +63,18 @@ public static class NativeLoginPacketReceivers
                 dispatch.RegisterCanonicalDirect(spec.Type, spec.Entry, (sender, _, _) => RawBattleLeave.Receive(sender, players.Records));
             }
             else if (spec.Type == 0x64) dispatch.RegisterCanonicalDirect(spec.Type, spec.Entry, (sender, _, _) => connections.Activity.ReceiveNative(unchecked((int)sender)));
+            // 27h(원문 004a7800)의 첫 분기는 서버가 아니면 Session·Login을 찾기 전에 보낸 연결만 닫는다(cpppj CP1563, 2026-12-24 DN 2.443 DN-CP1563-1).
+            else if (spec.Type == 0x27) dispatch.RegisterCanonicalDirect(spec.Type, spec.Entry, (sender, node, packet) =>
+            {
+                if (!game.Authority.Server)
+                {
+                    connections.Registry.DisconnectNative(unchecked((int)sender), (expression, file, line) => assertion(expression, file, line));
+                    return;
+                }
+                var session = game.RequireSession();
+                using var runtime = game.PinCurrentRuntime(session);
+                session.ReceiveFixedLoginPacket(spec.Entry, sender, node, packet);
+            });
             else dispatch.RegisterCanonicalDirect(spec.Type, spec.Entry, (sender, node, packet) =>
             {
                 var session = game.RequireSession();
@@ -89,5 +101,45 @@ public static class NativeLoginPacketReceivers
             dispatch.RegisterCanonical(type, receiver); return;
         }
         throw new ArgumentException("미등록고정App패킷번호", nameof(type));
+    }
+
+    /// <summary>
+    /// 메타에서 이미 7Ch로 좌석이 배정된 상대의 완성 27h 프레임이면 참이다. 참이면 TCP 수신 장벽이 실제 master의 State7 설치까지(최대 5초) 원래 입력에 보관한다.
+    /// 서버·플레이어 미확정·전투 모드·메타 아님·잘못된 상대 번호나 다른 패킷은 거짓(기존 분배)이다. 현재 상태는 읽기만 한다.
+    /// </summary>
+    /// <param name="server">현재 서버 권한이면 참이다.</param><param name="playerKnown">현재 Player 확정(0이 아님)이다.</param>
+    /// <param name="challengeMode">메타(Challenge) 모드면 참이다.</param><param name="battleMode">전투 모드면 참이다.</param>
+    /// <param name="challenge">현재 CS 저장소다.</param><param name="owner">자기 Battle owner(참가자 번호)다.</param>
+    /// <param name="sender">보낸 연결 번호(1..8)다.</param><param name="frame">같은 TCP의 완성 선두 프레임이다.</param>
+    /// <remarks>근거: cpppj NativeLoginPacketReceivers.cpp PauseNativeMetaLoginRequest·PauseNativeMetaLoginFrame(CP1563). 2026-12-24 DN 2.443 DN-CP1563-1에서 추가했다.</remarks>
+    public static bool PauseMetaLoginFrame(bool server, uint playerKnown, bool challengeMode, bool battleMode, ClientChallengeGlobals challenge, uint owner, uint sender, ReadOnlySpan<byte> frame)
+    {
+        ArgumentNullException.ThrowIfNull(challenge);
+        if (server || playerKnown == 0 || sender is < 1 or > 8 || !challengeMode || battleMode) return false;
+        if (challenge.Current == 0 || owner < 1 || owner >= RawChallengeState.ParticipantCount) return false;
+        static uint Read(ReadOnlySpan<byte> bytes, int at) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes[at..]);
+        ReadOnlySpan<byte> own = challenge.Participant(owner).Span;
+        // active·ready·master와 실제 master 통지를 모두 마친 경우만 해당한다.
+        uint battle = Read(own, 0xa4);
+        if ((Read(own, 0x64) & 0x2007u) != 0x2007u || battle == 0 || battle >= 10) return false;
+        uint peer = Read(challenge.Battle(battle).Span, 0x38 + (int)(sender - 1) * 4);
+        if (peer == 0 || peer >= RawChallengeState.ParticipantCount) return false;
+        ReadOnlySpan<byte> remote = challenge.Participant(peer).Span;
+        if ((Read(remote, 0x64) & 3u) != 3u || Read(remote, 0xa4) != battle || Read(remote, 0xa8) + 1 != sender) return false;
+        if (frame.Length < 4) return false;
+        static int Length(ReadOnlySpan<byte> bytes, int at) => bytes[at + 2] | (bytes[at + 3] << 8);
+        if (Length(frame, 0) != frame.Length) return false;
+        if (frame[1] == 0x27) return true;
+        if (frame[1] != 4) return false;
+        bool found = false;
+        // 전체 집합이 평탄하고 완전한 경우만 지연하며 잘못된 뒤꼬리는 숨기지 않는다.
+        for (int at = 4; at < frame.Length;)
+        {
+            if (frame.Length - at < 4) return false;
+            int count = Length(frame, at);
+            if (count < 4 || count > frame.Length - at || frame[at + 1] == 4) return false;
+            found |= frame[at + 1] == 0x27; at += count;
+        }
+        return found;
     }
 }

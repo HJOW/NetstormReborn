@@ -23,6 +23,9 @@ public sealed partial class ClientHostGame
         PacketDelayGlobals delay = BindNativePacketDelays();
         var udp = new LocalUdpTransport(() => unchecked((uint)_surfaceGlobals.WallSeconds()));
         tcp.BindPacketDelay(delay); udp.BindPacketDelay(delay);
+        // 메타에서 먼저 도착한 배정 상대 27h를 State7 설치까지 같은 TCP 입력에 최대 5초 보관한다. 장기 Client 값만 읽으므로 전투로 인계한 뒤에도 유효하다(cpppj CP1563, 2026-12-24 DN 2.443 DN-CP1563-1).
+        tcp.SetReceiveBarrier((connection, frame) => NativeLoginPacketReceivers.PauseMetaLoginFrame(_gameplay.Authority.Server, _gameplay.Player.PlayerKnown,
+            _surfaceGlobals.Storage.OwnerMode.Challenge, _surfaceGlobals.Storage.OwnerMode.Battle, _challenge, _gameplay.Player.BattleOwner, connection.Sender, frame.Span));
         var source = new MetaConnectionTransport(tcp, udp, _connections.Registry);
         try { tcp.BindNativeRegistry(_connections.Registry); udp.BindNativeRegistry(_connections.Registry); _connections.PacketSources.Publish(source); _nativeMetaTransport = source; return source; }
         catch { source.Dispose(); throw; }
