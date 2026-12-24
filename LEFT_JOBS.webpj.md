@@ -335,7 +335,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - [ ] **D-EL-11 AGENTS elecpj 절 220행 해석 확인** [사용자 확인] — 3차 포함(`6d57c7d72`)과 함께 "멀티플레이는 TCP/IP 기반 로컬 네트워크만 구현한다"가 남아 있다. 이를 "외부 중계·시그널링 서버 없이 직접 TCP로"의 뜻으로 읽어 IP 입력(같은 LAN 밖 주소 포함)을 구현하는 것이 맞는지 사용자에게 확인한다. 답이 오기 전에도 EL-MPIP-1은 cpppj 선행 뒤 진행할 수 있다(LAN 안 주소로 검증).
 
 **2026-12-24 DN 세션이 `elecpj/tools/smoke-lan-cross.mjs`에 더한 선택지**(DN 단위 문서 2.427~2.435에 결과): `CROSS_DN_CARRIER`(벌프 Drop/Pickup, elec-host·dn-host), `CROSS_DN_SPELL`(사제 주문 Cast), `CROSS_DN_RECHARGE`(덱 재충전), `CROSS_DN_OBJECTS`·`CROSS_DN_MOVE_TYPE`·`CROSS_DN_GOLEM`·`CROSS_DN_GEYSER_SP`(DN 서버 검사 전용 `test-object`), `CROSS_ACID_HOST`(elecpj 방장 Rain 생산 + DN 원격 회전 관찰, `NETSTORM_LAN_TEST_ACID=1`과 함께), `CROSS_DN_TYPE_AT_START`(NB12), `CROSS_DN_TRACE`(DN tracelevel 29), DN 표준 출력·오류 파일 기록, DN 덤프 옆 `.camera`로 DN 화면 좌표 계산. elecpj 제품 소스는 바꾸지 않았다. 같은 세션의 DN 발견 중 elecpj에 대응 확인이 필요한 것: LAN 희생 Dais 훅 [EL-CM-DAIS-MP-1](#el-10b)(공통 0.22). DN에서 고친 LAN 경로 누락(애시드 포획·다리 붕괴, DN 2.435)은 elecpj가 E2931에서 애시드 원격 회전을 이미 확인했고, 다리 붕괴는 아래 항목으로 본다.
-- [ ] **EL-LAN-BRIDGEDECAY-1 LAN 전투 다리 붕괴 결선 확인** [검증] — DN 2.435에서 LAN 전투에 다리 붕괴 장치가 빠져 지지를 잃은 다리가 무너질 때 종료할 수 있던 것을 고쳤다. elecpj LAN 전투 Session에도 다리 붕괴(cpppj `RawCampaignSession.cpp` 4000행 BindBridgeDecay에 해당)가 결선돼 있는지 코드로 확인하고, 빠졌으면 잇는다. 완료 기준: 결선 근거 또는 수정·시험.
+- [x] **EL-LAN-BRIDGEDECAY-1 LAN 전투 다리 붕괴 결선 확인** [검증] **완료(2026-12-24 코드 대조): 공유 코어는 세션 종류와 관계없이 `RawCampaignSession.load()`(`webpj/www/core/raw-campaign-session.js` 348행)에서 `connectMotion` → `raw-campaign-session-owners.js` 744행 `connectMotionRuntime` → `raw-campaign-session-motion-runtime.js` 614행 `world.bindBridgeDecay`를 실행하므로 elecpj LAN 전투에도 다리 붕괴가 결선돼 있다(cpppj `RawCampaignSession.cpp` 4000행과 같은 구조). DN만 미션 전용 설치였다(DN 2.435에서 수정). 수정 불필요.**
 
 ## 1. 범위와 유지되는 결정
 
