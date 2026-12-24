@@ -1,0 +1,167 @@
+{
+  "unit": 1565,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "goalComplete": false,
+  "cmDaisMp1Complete": true,
+  "runs": {
+    "dais-lan-1565-root9-sync": {
+      "mode": "root",
+      "sacrifice": true,
+      "port": 32980,
+      "remoteServer": false,
+      "passed": true,
+      "binarySha256": "8515cd1ca4deffd95f8bd3ff47e13c2f670c9f1bc1f66f31d6568033f04f9675",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "startCompleted": {
+        "host": true,
+        "bot": true
+      },
+      "sacrificeSetup": [
+        [
+          "2",
+          "8",
+          "15266",
+          "15267",
+          "15268",
+          "15269",
+          "8",
+          "8",
+          "0"
+        ]
+      ],
+      "sacrificeRankApplied": true,
+      "rankNoticeSeen": true,
+      "priestDeathNotices": [
+        [
+          "0",
+          "1190",
+          "767",
+          "0",
+          "257",
+          "15",
+          "1201997.1100000001",
+          "~B~E~yYour priest has been sacrificed by ~rDirectHost"
+        ]
+      ],
+      "priestDeathNoticeSeen": true,
+      "priestDeathTellSeen": true,
+      "sharedRegularReceived": true,
+      "cleanup": [],
+      "protectedUnchanged": true,
+      "rankPersistence": {
+        "fortCore": "01000000010010000000",
+        "checkpointCore": "01000000010010000000",
+        "checkpointBytes": 976,
+        "owner": 2,
+        "passed": true
+      }
+    },
+    "dais-lan-1565-final-node": {
+      "mode": "node",
+      "sacrifice": true,
+      "port": 33180,
+      "remoteServer": false,
+      "passed": true,
+      "binarySha256": "8515cd1ca4deffd95f8bd3ff47e13c2f670c9f1bc1f66f31d6568033f04f9675",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "startCompleted": {
+        "host": true,
+        "bot": true
+      },
+      "sacrificeSetup": [
+        [
+          "2",
+          "8",
+          "15266",
+          "15267",
+          "15268",
+          "15269",
+          "8",
+          "8",
+          "0"
+        ]
+      ],
+      "sacrificeRankApplied": true,
+      "rankNoticeSeen": true,
+      "priestDeathNotices": [
+        [
+          "0",
+          "1232",
+          "767",
+          "0",
+          "257",
+          "15",
+          "1202130.9410000001",
+          "~B~E~yYour priest has been sacrificed by ~rDirectHost"
+        ]
+      ],
+      "priestDeathNoticeSeen": true,
+      "priestDeathTellSeen": true,
+      "sharedRegularReceived": true,
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 0
+        }
+      ],
+      "protectedUnchanged": true,
+      "rankPersistence": {
+        "fortCore": "01000000010010000000",
+        "checkpointCore": "01000000010010000000",
+        "checkpointBytes": 976,
+        "owner": 2,
+        "passed": true
+      }
+    }
+  },
+  "focus": {
+    "menu_session": {
+      "exit": 0,
+      "summary": [
+        "256 test(s), 0 failed check(s)"
+      ]
+    },
+    "selection_key_input": {
+      "exit": 0,
+      "summary": [
+        "76 test(s), 0 failed check(s)"
+      ]
+    },
+    "dais_multiplayer": {
+      "exit": 0,
+      "summary": [
+        "24 test(s), 0 failed check(s)"
+      ]
+    },
+    "protectedUnchanged": true
+  },
+  "binarySha256": {
+    "Netstorm.exe": "8515cd1ca4deffd95f8bd3ff47e13c2f670c9f1bc1f66f31d6568033f04f9675",
+    "R.exe": "edb31e20e2a0a6e2fcc38bd5bb21b1f5d02ec019729dccac45261acdf94b2898"
+  },
+  "previousRuns": [
+    "dais-lan-1565-root1",
+    "dais-lan-1565-root2",
+    "dais-lan-1565-root3",
+    "dais-lan-1565-root4",
+    "dais-lan-1565-root5",
+    "dais-lan-1565-root6",
+    "dais-lan-1565-root7-trace",
+    "dais-lan-1565-root8-shared"
+  ]
+}

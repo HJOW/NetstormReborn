@@ -82,7 +82,7 @@ MessageGumpNode& MessageGump::Node(std::uint32_t token) const {
 // Pause는 시계/음향/idle을 호출하지 않고 기한0의 영구 메시지를 측정한다.
 std::uint32_t MessageGump::Construct(std::uint32_t token,std::int32_t kind,std::int32_t player,std::int32_t parameter,std::optional<std::string_view> source) const {
     if (edition_==o::OriginalEdition::Cd1072) return ConstructCd(token,kind,player,parameter); // CD에 없는 시간/Warning/자원 지급 종류는 별도 CD 몸체가 생성 전에 거부한다.
-    if (kind!=kPause && kind!=kGameTime && kind!=kWarning && kind!=kAllied && kind!=kStarted && kind!=kServerInactive && kind!=kPlayerInactive && kind!=kMoneyReceived && kind!=kResourceInjection && kind!=kPresent && kind!=kDisconnected && kind!=kDrawRequested && kind!=kAllianceBroken && kind!=kCompleted) throw std::logic_error("다른 원본 메시지 종류의 생성 분기 미복원");
+    if (kind!=kPause && kind!=kGameTime && kind!=kWarning && kind!=kAllied && kind!=kStarted && kind!=kServerInactive && kind!=kPlayerInactive && kind!=kMoneyReceived && kind!=kResourceInjection && kind!=kPresent && kind!=kDisconnected && kind!=kDrawRequested && kind!=kAllianceBroken && kind!=kCompleted) throw std::logic_error("다른 원본 메시지 종류의 생성 분기 미복원 kind="+std::to_string(kind)); // 미지원 종류도 실제 공통 생성 경계에서 식별한다.
     hooks_.constructText(token);
     Node(token).vtable=kMessageVtable;
     Node(token).deadline=0.0;

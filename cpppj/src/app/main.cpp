@@ -18,6 +18,7 @@
 #include "app/InspectView.h"
 #include "app/McpServer.h"
 #include "app/FrameBindingInspect.h"
+#include "app/DaisSacrificeProbe.h" // 두 참가자 LAN 희생의 격리 CLI 준비만 제공한다.
 #include "client/ClientMain.h"
 #include "client/ClientAudio.h"
 #include "client/ClientCdGlobals.h"
@@ -735,6 +736,9 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
                     state.next[0]=19;state.next[0x40/4]=0;state.next[0x44/4]=0xffffffffU;continue; // 원본의 로컬 서버 선택 요청만 예약하며 프레임이 실제 전환을 소비한다.
                 }
                 if (step.operation=="test-bridge-patterns") { c.Menu()->InspectBridgePatterns(step.argument);continue; }
+                if (step.operation=="test-prepare-lan-sacrifice") {
+                    if (mcp || step.argument!="rank") throw std::invalid_argument("LAN 희생 준비는 CLI UI script의 rank 인자만 허용합니다");const auto prepared=netstorm::app::PrepareLanRankSacrifice(c);std::fwrite(prepared.data(),1,prepared.size(),stdout);std::fflush(stdout);continue; // 실제 시작 완료 뒤 기존 생성/부착/삭제·공유24만 사용한다.
+                }
                 // 직전 완성 프레임의 실제 상태가 조건을 만족할 때만 다음 검사 입력으로 진행한다.
                 if (step.operation=="require") {
                     if (step.argument.empty()) throw std::invalid_argument("UI require 조건이 비어 있음");

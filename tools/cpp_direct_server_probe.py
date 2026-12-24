@@ -8,12 +8,35 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
+import struct
 import time
 
 from cpp_deck_reactivation_smoke import protection
 from cpp_lan_opponent import fields
+from fort import FORT_MAGIC, SECTION_NAMES
 from cpp_lan_typing_probe import ROOT, observations
 from cpp_meta_master_loss_probe import choose_port
+
+
+
+def rank_save_state(output, expected):
+    """희생 뒤 실제 Fort와976BYTE 복구 파일의 같은 Core가 저장됐는지 독립 형식 판독으로 확인한다."""
+    path = output / "host/user/CustomMaps/D/Directhost.fort";data = path.read_bytes()
+    if not data or data[0] != FORT_MAGIC:
+        raise ValueError("실제 랭크 Fort 머리 오류")
+    at = 2;sections = {}  # 원본 로더의 고정35섹션 뒤 미사용 꼬리는 추가 섹션으로 읽지 않는다.
+    for name in SECTION_NAMES:
+        if at+2 > len(data):
+            raise ValueError("실제 랭크 Fort 섹션 머리 부족")
+        size = struct.unpack_from("<H", data, at)[0]
+        if not 2 <= size <= len(data)-at:
+            raise ValueError("실제 랭크 Fort 섹션 범위 오류")
+        sections[name] = data[at+2:at+size];at += size
+    core = sections["CoreData"][:10];checkpoint = (output / "host/user/Saves/!state.dat").read_bytes()
+    owner = struct.unpack_from("<I", checkpoint, 260)[0] if len(checkpoint) == 976 else 0
+    saved = checkpoint[272+(owner-1)*86+76:272+owner*86] if 1 <= owner <= 8 else b""
+    return dict(fortCore=core.hex(), checkpointCore=saved.hex(), checkpointBytes=len(checkpoint), owner=owner,
+                passed=len(core) == 10 and core[4] == expected and saved == core)
 
 
 def main():
@@ -22,12 +45,15 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=24180)
     parser.add_argument("--mode", choices=("root", "node", "udp", "invalid", "refused", "timeout"), default="root")
+    parser.add_argument("--sacrifice", action="store_true")  # 두 참가자의 실제 시작 뒤 준비한 희생 마지막 구간을 실행한다.
     parser.add_argument("--remote-server", action="store_true")  # R의 명시 원격 허용 설정을 실제 읽기/로그인 경로에서 확인한다.
     args = parser.parse_args()
     if not 1024 <= args.port <= 64800:
         parser.error("검사 시작 포트는 1024..64800 범위여야 합니다")
     if args.remote_server and args.mode not in ("root", "udp"):
         parser.error("--remote-server는 R을 사용하는 root/udp 사례에만 적용합니다")
+    if args.sacrifice and args.mode not in ("root", "node", "udp"):
+        parser.error("--sacrifice는 두 참가자 전투 사례에만 적용합니다")
     output = args.output.resolve();output.mkdir(parents=True, exist_ok=False)
     port = choose_port(args.port)  # 병행 세션 포트 충돌은 자기 서버를 시작하기 전에 다른 묶음으로 재시도한다.
     before = protection()  # 기존 원본·fixture·AGENTS의 내용과 경로를 게임 실행 전에 보존한다.
@@ -35,7 +61,7 @@ def main():
     shutil.copy2(ROOT / "cpppj/build/bin/Release/R.exe", data / "R.exe")
     (data / "d/user.cfg").write_text(f"rootMode=1\nuseIPAsLanProtocol=1\nrootServerBasePort={port}\nrootServerBroadcastPort={port+1}\nrootAllowRemoteConnections={1 if args.remote_server else 0}\n", encoding="utf8")
     processes = {};logs = [];silent = None  # 직접 만든 프로세스와 자기 파일/무응답 검사 소켓만 소유한다.
-    result = dict(mode=args.mode, port=port, remoteServer=args.remote_server, passed=False,
+    result = dict(mode=args.mode, sacrifice=args.sacrifice, port=port, remoteServer=args.remote_server, passed=False,
                   binarySha256=hashlib.sha256((ROOT / "cpppj/build/bin/Release/Netstorm.exe").read_bytes()).hexdigest())
     try:
         if args.mode == "timeout":
@@ -76,6 +102,18 @@ def main():
                 if role == "host":
                     steps += [(1190, "report", "before-start"), (1200, "click", "screen:80,63")]  # 실제 시작 단추의 현재 준비/권한을 클릭 직전에 기록한다.
                 steps += [(1350, "report", "battle"), (1351, "snapshot", str(folder / "battle.bmp")), (2000, "report", "started"), (3000, "report", "progress"), (4070, "report", "end"), (4071, "snapshot", str(folder / "end.bmp"))]
+                if args.sacrifice:
+                    if role == "host":
+                        steps.append((2100, "test-prepare-lan-sacrifice", "rank"))  # 실제 시작 완료 뒤 격리 포획/선택 보상 상태만 준비한다.
+                    steps += [(2120, "report", "sacrifice-prepared"), (2350, "report", "sacrifice"), (2351, "snapshot", str(folder / "sacrifice.bmp")), (2600, "report", "reward")]
+                    if role == "host":
+                        steps.append((2700, "click-if", "OK"))  # 현재 NewRank 모달을 원래 확인 입력으로 닫아 후행 snapshot/송신까지 반환시킨다.
+                    steps += [(2850, "report", "death-notice"), (2851, "snapshot", str(folder / "death-notice.bmp"))]
+                    if role == "bot":
+                        steps.append((3100, "click-if", "OK"))
+                    steps.append((3250, "report", "after-notice"))
+                    if role == "bot":
+                        steps += [(frame, "report", "death-trace") for frame in range(1990, 2131, 20)]  # 상대 시작 지연을 포함해 일시 Warning도 원래 프레임 진행 중 관측한다.
             script = folder / "steps.tsv";script.write_text("".join(f"{f}\t{op}\t{arg}\n" for f,op,arg in sorted(steps)), encoding="utf8")
             settings = (f"welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;passedDiags=1;tracelevel=29;SCREENW=1024;SCREENH=768;currentLanguage=english;"
                         f"registeredSubId={8457003 if role=='host' else 8457004};lastMultiplayerFort=Direct{role};rootServerBasePort={port+50};"
@@ -103,10 +141,25 @@ def main():
             for role in roles:  # phase14와 달리 실제 Begin 소비 뒤 타이머0·복구 저장 허용1·후속 활동을 확인한다.
                 report = (output / role / "report.tsv").read_text(encoding="utf8")
                 sections = re.split(r"(?m)^frame\t", report)[1:]
-                completed = any(len(row) >= 3 and row[1] == "0.000000" and row[2] == "1" for row in fields(sections[-1], "raw_login_start"))
-                heartbeats = [row for row in fields(sections[-1], "raw_packets") if "100" in row]
-                result["startCompleted"][role] = bool(completed and heartbeats and fields(sections[-1], "page") == [["battle"]])
+                target = next(part for part in sections if part.startswith("2000\t")) if args.sacrifice else sections[-1]  # 의식 시작 전에 이미 정상 전투였음을 별도로 확인한다.
+                completed = any(len(row) >= 3 and row[1] == "0.000000" and row[2] == "1" for row in fields(target, "raw_login_start"))
+                heartbeats = [row for row in fields(target, "raw_packets") if "100" in row]
+                result["startCompleted"][role] = bool(completed and heartbeats and fields(target, "page") == [["battle"]])
             result["passed"] &= all(result["startCompleted"].values())
+            if args.sacrifice:
+                setup = fields((output / "host/client.log").read_text(encoding="utf8", errors="replace"), "test_dais_prepared")  # 실제 제품 준비 함수가 완료한 SID/현재 입력만 읽는다.
+                result["sacrificeSetup"] = setup
+                host_report = (output / "host/report.tsv").read_text(encoding="utf8")
+                bot_report = (output / "bot/report.tsv").read_text(encoding="utf8")
+                result["sacrificeRankApplied"] = bool(setup and any(len(row[0]) >= 10 and int(row[0][8:10], 16) == int(setup[-1][-1])+1 for row in fields(host_report, "raw_fort_core")))
+                result["rankNoticeSeen"] = any("rank" in " ".join(row).lower() for row in fields(host_report, "raw_html_body"))
+                result["priestDeathNotices"] = [row for row in fields(bot_report, "warning") if "your priest has been sacrificed by" in " ".join(row).lower() and "DirectHost" in " ".join(row)]
+                result["priestDeathNoticeSeen"] = bool(result["priestDeathNotices"])
+                result["priestDeathTellSeen"] = any(row == ["MultiplayerPriestDead"] for row in fields(bot_report, "raw_tell_current"))  # 원문은 HTML창 대신 inline Warning만 생성하는 섹션이다.
+                result["sharedRegularReceived"] = any("126" in row for row in fields(bot_report, "raw_packets"))  # 실제7eh 수신을 같은 보고에서 확인한다.
+                result["passed"] &= bool(setup and result["sacrificeRankApplied"] and result["rankNoticeSeen"] and result["priestDeathTellSeen"] and result["priestDeathNoticeSeen"] and result["sharedRegularReceived"])
+                result["rankPersistence"] = rank_save_state(output, int(setup[-1][-1])+1) if setup and result["sacrificeRankApplied"] else {"passed": False}
+                result["passed"] &= result["rankPersistence"]["passed"]
         else:
             report = (output / "host/report.tsv").read_text(encoding="utf8")
             bodies = "\n".join(str(row) for row in fields(report, "raw_html_body"))  # 오류 문구는 실제 표시 본문에서 읽는다.

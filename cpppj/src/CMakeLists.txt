@@ -238,6 +238,7 @@ target_sources(netstorm PRIVATE app/McpServer.cpp app/McpServer.h) # 4차 로컬
 target_sources(netstorm PRIVATE app/FrameBindingInspect.cpp app/FrameBindingInspect.h)
 target_sources(netstorm PRIVATE app/CanonMayPlaceInspect.cpp)
 add_executable(NetstormCpp app/main.cpp app/ProductVersion.rc) # 새 제품 버전11.01을 Windows 파일 속성에도 제공한다(사용자 요청).
+target_sources(NetstormCpp PRIVATE app/DaisSacrificeProbe.cpp app/DaisSacrificeProbe.h) # 격리 CLI의 실제 LAN 희생 마지막 구간 준비 전용이다.
 # ICO 파일을 교체하면 리소스 컴파일을 다시 수행한다. Visual Studio는 리소스 컴파일러의 파일 추적을 사용한다.
 set_property(SOURCE app/ProductVersion.rc APPEND PROPERTY OBJECT_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/app/Netstorm-32.ico"

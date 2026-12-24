@@ -36,3 +36,11 @@ TEST_CASE(Warnings_ActualConstructorFailureReleasesRegisteredText) {
     // 루트 재생성도 serial만 증가하며 반납된 자원의 수를 바꾸지 않는다.
     for (std::size_t index=0;index<fields.size();++index) if (index!=2) CHECK(after[index]==fields[index]);
 }
+
+// 복원된 생성자6/8/10을 실제 Board 공장이 차단하지 않고 Style/기한/수명까지 연결해야 한다.
+TEST_CASE(Warnings_ActualBattleNegotiationAndCompletionUseSharedFactory) {
+    unsigned sounds{};auto context=PauseContext();static const std::array<char,6> first{'A','l','p','h','a',0},second{'B','e','t','a',0,0};context.playerText=[](auto owner)->std::span<const char> { return owner==1 ? std::span<const char>(first):std::span<const char>(second); };
+    WarningClient client([] { return 25.0; },[&] { ++sounds; },std::move(context));client.messages->BattleStatus(6,2,0);client.messages->BattleStatus(8,2,1);client.messages->BattleStatus(10,2,0);const auto rows=client.Rows();CHECK(rows.size()==3 && sounds==1);
+    if (rows.size()==3) { CHECK(rows[0].source=="~E~rBeta~w wishes to declare a Draw");CHECK(rows[1].source=="~E~rBeta~w and ~bAlpha~w have broken their Alliance");CHECK(rows[2].source=="~E~wGame completed!");for (const auto& row:rows) CHECK(row.deadline==35.0); } // 실제10초 기한과 공통 스타일을 읽는다.
+    const auto before=client.Fields();bool rejected{};try { client.messages->BattleStatus(19,0,0); }catch (const std::logic_error&) { rejected=true; }CHECK(rejected && client.Rows().size()==3 && client.Fields()==before);client.Reset();CHECK(client.Rows().empty());
+}
