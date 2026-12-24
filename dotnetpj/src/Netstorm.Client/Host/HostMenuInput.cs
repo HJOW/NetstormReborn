@@ -302,7 +302,8 @@ public sealed class HostMenuInput
     public uint ShowLanLobbyWindow(string body)
     {
         const string name = "Patch1101.LanLobby";
-        (_, uint serial) = _factory.ShowTell(name, 0, section => section == name ? body : MissionSection?.Invoke(section));
+        // cpppj UberLan.inc처럼 폭 440으로 연다. 폭 0(자동)이면 독일어에서 머리글·서버 줄이 몇 글자 폭으로 잘렸다(2026-12-24 DN 2.441 DN-ZIP-01-DE).
+        (_, uint serial) = _factory.ShowTell(name, 0, section => section == name ? body : MissionSection?.Invoke(section), 440);
         _changed();
         return serial;
     }

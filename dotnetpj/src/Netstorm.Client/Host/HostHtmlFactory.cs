@@ -100,8 +100,9 @@ public sealed class HostHtmlFactory : IDisposable
     /// <summary>현재 Tell 설정과 선택 미션에서 본문을 읽어 실제 HTML 창을 만든다.</summary>
     /// <param name="target">Tell 이름과 선택적 매개변수.</param><param name="suppress">창 생략 값.</param>
     /// <param name="mission">현재 미션의 선택적 섹션 조회.</param>
-    public (bool Found, uint Serial) ShowTell(string target, uint suppress = 0, Func<string, string?>? mission = null) =>
-        _startup.ShowTell(target, suppress, mission, (body, hide, width, height) => Factory.Show(Raw(body), hide, width, height));
+    /// <param name="width">0이 아니면 창 폭을 이 값으로 정한다. cpppj가 ShowHtmlWindow(…,440,0)로 폭을 주는 코드 생성 창에 쓴다(2026-12-24 DN 2.441 DN-ZIP-01-DE).</param>
+    public (bool Found, uint Serial) ShowTell(string target, uint suppress = 0, Func<string, string?>? mission = null, uint width = 0) =>
+        _startup.ShowTell(target, suppress, mission, (body, hide, w, height) => Factory.Show(Raw(body), hide, width != 0 ? width : w, height));
 
     /// <summary>파일 목록이 만든 장기 설정 객체를 Client 종료 때 반납한다.</summary>
     public void Dispose() => _fileMenus.Dispose();
