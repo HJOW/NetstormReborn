@@ -16,6 +16,25 @@ public sealed class MessageGumpBranchTests
             Translate = value => { node.Parameter = 3; return value; }, Style = (_, value) => shown = value, WallSeconds = () => 2.5, Idle = (_, _) => { }, Fit = (_, _, _) => { } };
         new MessageGump(new(), hooks).Construct(1, 7, 1, 2); Assert.Equal(new[] { 1, 3 }, names); Assert.Equal("~E~bcurrent~w and ~rsecond~w are now Allies", shown); Assert.Equal(12.5, node.Deadline);
     }
+    /// <summary>
+    /// 피격·Spell 획득(12~14)은 원문 문구·10초 기한·Idle, Cheated(15)는 경고음 뒤 현재 Player 색·이름·기한 없음이며 19는 거부한다.
+    /// </summary>
+    /// <remarks>근거: cpppj MessageGump.cpp(1566, PE 004d2cdc·00516098/74/58·004d074a). 2026-12-24 DN 2.442에서 추가했다.</remarks>
+    [Theory]
+    [InlineData(12, 1, "~E~rYour island is under attack!", 0, 12.5, 1)]
+    [InlineData(13, 1, "~E~rYour units are under attack!", 0, 12.5, 1)]
+    [InlineData(14, 1, "~E~rA Spell was collected ", 0, 12.5, 1)]
+    [InlineData(15, 3, "~E~wcurrent~w Cheated", 1, 0, 0)]
+    public void AttackSpellAndCheatedKindsFollowOriginal(int kind, int player, string expected, int sounds, double deadline, int idles)
+    {
+        var node = new MessageGumpNode(); byte[] name = new byte[40]; "before\0"u8.CopyTo(name); string? shown = null; int sound = 0, idle = 0;
+        var hooks = new MessageGumpHooks { Node = _ => node, ConstructText = _ => { }, Challenge = () => 0, PlayerName = _ => { },
+            PlayerText = _ => name, WarningSound = () => { sound++; "current\0"u8.CopyTo(name); },
+            Translate = value => value, Style = (_, value) => shown = value, WallSeconds = () => 2.5, Idle = (_, _) => idle++, Fit = (_, _, _) => { } };
+        new MessageGump(new(), hooks).Construct(1, kind, player, 0);
+        Assert.Equal(expected, shown); Assert.Equal(sounds, sound); Assert.Equal(deadline, node.Deadline); Assert.Equal(idles, idle);
+        Assert.Throws<InvalidOperationException>(() => new MessageGump(new(), hooks).Construct(1, 19, 1, 0));
+    }
     /// <summary>CD1~11의 문구·경고음/영구·10초 기한을 PATCH 종류와 구별한다.</summary>
     [Theory]
     [InlineData(1, "~wServer not responding", true, 0)]

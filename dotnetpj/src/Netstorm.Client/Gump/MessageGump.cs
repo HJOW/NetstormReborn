@@ -55,11 +55,18 @@ public sealed class MessageGump
     public uint Construct(uint token, int kind, int player, int parameter, ReadOnlyMemory<byte>? source = null)
     {
         if (_edition == OriginalEdition.Cd1072) return ConstructCd(token, kind, player, parameter);
-        if (kind is not (>= 1 and <= 11) and not (16 or 17 or 18)) throw new InvalidOperationException("다른 원본 메시지 종류의 생성 분기 미복원");
+        // 보호 PE 004d0600의 18칸 분기표 전체다. 12~15(피격·Spell 획득·Cheated)는 cpppj 1566에서 복원돼 2026-12-24 DN 2.442에서 옮겼다.
+        if (kind is < 1 or > 18) throw new InvalidOperationException("다른 원본 메시지 종류의 생성 분기 미복원 kind=" + kind);
         Initialize(token, PatchVtable, kind, player, parameter);
         ReadOnlyMemory<byte> first = default;
-        if (kind is 2 or 3 or 4 or 5 or 6 or 7 or 8) first = Name(player); else NameOnly(player);
-        if (Node(token).Kind is 3 or 5)
+        if (kind is 2 or 3 or 4 or 5 or 6 or 7 or 8 or 15) first = Name(player); else NameOnly(player);
+        if (Node(token).Kind == 15)
+        {
+            // Cheated: 경고음 뒤 현재 Player 번호를 다시 읽고 8색(brwumylo)·번역 뒤 현재 이름으로 쓴다. 기한·Idle은 만들지 않는다(원문 004d074a, cpppj 1566, 2026-12-24 DN 2.442).
+            Need(_hooks.WarningSound)(); int owner = Node(token).Player;
+            if (owner is >= 1 and <= 8) NamedStyle(token, _hooks.Translate!($"~E~{InactiveColors[owner - 1]}%s~w Cheated"), first);
+        }
+        else if (Node(token).Kind is 3 or 5)
         {
             if (Node(token).Kind == 5)
             {
@@ -117,9 +124,13 @@ public sealed class MessageGump
             }
             Timed(token, 10);
         }
-        else if (Node(token).Kind is 7 or 9 or 10)
+        else if (Node(token).Kind is 7 or 9 or 10 or 12 or 13 or 14)
         {
             if (Node(token).Kind == 10) _hooks.Style!(token, _hooks.Translate!("~E~wGame completed!"));
+            // 섬·유닛 피격과 Spell 획득 안내다. 14는 원문처럼 끝 공백을 둔다(PE 00516098/74/58, cpppj 1566, 2026-12-24 DN 2.442).
+            else if (Node(token).Kind == 12) _hooks.Style!(token, _hooks.Translate!("~E~rYour island is under attack!"));
+            else if (Node(token).Kind == 13) _hooks.Style!(token, _hooks.Translate!("~E~rYour units are under attack!"));
+            else if (Node(token).Kind == 14) _hooks.Style!(token, _hooks.Translate!("~E~rA Spell was collected "));
             else if (Node(token).Kind == 9) _hooks.Style!(token, _hooks.Translate!("~E~wGame started!"));
             else
             {
