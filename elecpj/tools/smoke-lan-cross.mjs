@@ -484,6 +484,7 @@ try{
    assert.equal(dn.exitCode,null,'DN 생존');assert.ok(!changed.some(file=>/state\.dat$/iu.test(file)),'시작 전 상실 뒤 복구 파일 생성·변경 없음: '+changed.join(','));assert.equal(coreAfter,coreBefore,'현재 Fort 통계(CoreData 앞10BYTE) 보존');
    break elecHost;
   }
+  if(process.env.CROSS_DN_TYPE_AT_START==='1'){dnSend(dn,'5\tkey\tenter','10\ttext\tdntyping');await sleep(1500);await dnSnap(dn,'dn-typing-before-start');} // NB12(DN-MP-12, 2026-12-24): DN이 대기실 채팅 줄에 입력하던 중 방장이 전투를 시작해도 DN이 곧바로 나가지 않아야 한다.
   await click(host.page,'Start Battle');
   if(process.env.CROSS_DN_START_SHOTS==='1'){for(let shot=0;shot<24;shot+=1){await dnSnap(dn,`dn-start-${String(shot).padStart(2,'0')}`);await sleep(250);}} // DN-MP-03-02(2026-12-24 DN 2.421): 일반 시작 직후 DN 진행 안내를 촘촘히 남긴다.
   let state=null;await until(async()=>{state=await battleState(host.page);return state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0;},90000,250);
@@ -612,11 +613,11 @@ try{
   if(process.env.CROSS_DN_OBJECTS){ // R6-02(2026-12-24 DN 2.431): DN 서버가 검사 전용 test-object로 지정 TYPE(예: 146 비 벌룬, 150 성장형 아이스 타워)을 만들고, 60초 동안 두 끝의 같은 SID 상태(TYPE·좌표·앞 48바이트)를 표본으로 남겨 정기 처리가 종료 없이 도는지 본다.
    const dnOwner=state.owner===1?2:1;report.objects=[];
    const worldTypes=()=>peer.page.evaluate(()=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool,first=pool.layout.serverFirst;return s.world().objects().filter(o=>o.sid>=first).map(o=>({sid:o.sid,type:pool.slot(o.sid)[10]}));});
-   const peerSlot=sid=>peer.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool;if(!s.world().objects().some(o=>o.sid===sid))return null;return Array.from(pool.slot(sid).subarray(0,48),b=>b.toString(16).padStart(2,'0')).join('');},sid);
-   for(const type of process.env.CROSS_DN_OBJECTS.split(',').map(Number)){
-    const before=await worldTypes();dnSend(dn,'1\ttest-object\t'+dnOwner+','+type);let sid=0;
-    await until(async()=>{const out=fs.readdirSync(dn.dir).filter(f=>f.startsWith('stdout-')).map(f=>fs.readFileSync(path.join(dn.dir,f),'latin1')).join('\n');const m=[...out.matchAll(new RegExp('test-object\\t'+dnOwner+','+type+'\\t\\d+\\t(\\d+)','gu'))].at(-1);sid=m?Number(m[1]):0;return Boolean(sid);},30000,300); // DN이 표준 출력에 남긴 SID로 추적한다(만든 직후 다른 TYPE으로 바뀔 수 있음).
-    const samples=[];for(let n=0;n<12;n+=1){const d=await dnCarrier(dn,sid,dnOwner,1);const file=fs.readdirSync(dn.dir).filter(f=>f.startsWith('carrier-')&&f.endsWith('.tsv')).sort((a,b)=>fs.statSync(path.join(dn.dir,a)).mtimeMs-fs.statSync(path.join(dn.dir,b)).mtimeMs).at(-1);const line=fs.readFileSync(path.join(dn.dir,file),'utf8').split(/\r?\n/u).find(l=>l.startsWith('slot\t'+sid+'\t'));samples.push({t:n*5,dn:line?line.split('\t')[2].slice(0,96):null,peer:await peerSlot(sid)});await sleep(5000);}
+   const peerSlot=sid=>peer.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool;if(!s.world().objects().some(o=>o.sid===sid))return null;return Array.from(pool.slot(sid),b=>b.toString(16).padStart(2,'0')).join('');},sid);
+   for(const entry of process.env.CROSS_DN_OBJECTS.split(',')){const [type,dx,dy]=entry.split(':').map(Number); // "TYPE[:dx:dy]" 목록이다(2.435에서 오프셋 추가).
+    const before=await worldTypes();dnSend(dn,'1\ttest-object\t'+dnOwner+','+type+(Number.isFinite(dx)?','+dx+','+dy:''));let sid=0;
+    await until(async()=>{const out=fs.readdirSync(dn.dir).filter(f=>f.startsWith('stdout-')).map(f=>fs.readFileSync(path.join(dn.dir,f),'latin1')).join('\n');const m=[...out.matchAll(new RegExp('test-object\\t'+dnOwner+','+type+'[^\\t]*\\t\\d+\\t(\\d+)','gu'))].at(-1);sid=m?Number(m[1]):0;return Boolean(sid);},30000,300); // DN이 표준 출력에 남긴 SID로 추적한다(만든 직후 다른 TYPE으로 바뀔 수 있음).
+    const samples=[];for(let n=0;n<12;n+=1){const d=await dnCarrier(dn,sid,dnOwner,1);const file=fs.readdirSync(dn.dir).filter(f=>f.startsWith('carrier-')&&f.endsWith('.tsv')).sort((a,b)=>fs.statSync(path.join(dn.dir,a)).mtimeMs-fs.statSync(path.join(dn.dir,b)).mtimeMs).at(-1);const line=fs.readFileSync(path.join(dn.dir,file),'utf8').split(/\r?\n/u).find(l=>l.startsWith('slot\t'+sid+'\t'));samples.push({t:n*5,dn:line?line.split('\t')[2]:null,peer:await peerSlot(sid)});await sleep(5000);}
     await dnSnap(dn,'object-'+type);report.objects.push({type,sid,samples,dnAlive:dn.exitCode===null});assert.equal(dn.exitCode,null,'시험 객체 '+type+' 뒤 DN 생존');
    }
   }
