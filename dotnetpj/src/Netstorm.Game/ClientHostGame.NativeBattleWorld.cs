@@ -211,6 +211,7 @@ public sealed partial class ClientHostGame
         if (_missionRuntime is { } runtime)
         {
             HostSession session = runtime.Session;
+            EndMods("replace");
             ReleaseNativeEditorPackets();
             _sessionDump?.UnbindSession(session);
             _worldSprites = null; _worldSpriteState = null; _worldTileModes = null;

@@ -46,7 +46,7 @@ public sealed partial class ClientHostGame
         _nativeGuideOwner = new GuideMissionOwner(startup.Configuration, _driver.Input, _scriptStrings, players, start,
             _stateResources.Tutorial, _nativeGuideGlobals, new GuideMissionOwnerHooks
             {
-                ReleaseFortRequest = () => { ReleaseNativeTutorialFrame(); MissionFortRequest.ReleaseLoad(_nativeTransitions, ref _nativeGuideFortRequest); },
+                ReleaseFortRequest = () => { EndMods("leave"); ReleaseNativeTutorialFrame(); MissionFortRequest.ReleaseLoad(_nativeTransitions, ref _nativeGuideFortRequest); },
                 SetAllowAll = allow => TotalMade.SetAllowAll(_gameplay.ProductionRestrictions, unchecked((int)allow)),
                 Tell = target => menuInput.ShowTell(target),
                 ShowStage = () => ShowNativeGuideStage(_nativeGuideOwner?.Runtime, _nativeGuideOwner?.Mission),
@@ -68,6 +68,12 @@ public sealed partial class ClientHostGame
             if (owner.Runtime is null && CurrentMissionGuide is { Guided: true } direct &&
                 MissionGuideInput.DispatchFirst(input, () => MissionGuideInput.MissionFirst(direct.State, () => ShowNativeGuideStage(direct, CurrentMissionScript)))) return true;
             if (ShowNativeMissingFort(input)) return true;
+            // 14차: 새 미션과 다시 하기는 이전 미션의 모드를 먼저 끝낸다. 2026-12-25 MOD-4a
+            if (owner.Runtime is not null && (input.Code & InputCode.Release) == 0)
+            {
+                if ((input.Code & 0x03ffffff) == GuideMissionTransitions.ReloadCommand) EndMods("restart");
+                else if ((input.Code & 0x03ffffff) is GuideMissionTransitions.BeginCommand or StartDemoCommand) EndMods("replace");
+            }
             if (owner.Dispatch(input)) return true;
             // 메인 메뉴 Demo 목록의 StartDemo는 MissionBegin과 같은 Guide 공장에 demo=1로 시작한다. (cpppj UberGump.cpp 1854행, 2026-12-19 2.286)
             if ((input.Code & 0x03ffffff) == StartDemoCommand)

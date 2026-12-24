@@ -313,6 +313,7 @@ public sealed partial class ClientHostGame : Game
         if (disposing)
         {
             if (_missionRuntime is { } runtime && _gameplay.RuntimeCallActive(runtime.Session)) throw new InvalidOperationException("실제 Runtime 배송 종료 전 호스트 종료");
+            DisposeMods(); // 모드의 종료 사건은 월드와 시계가 살아 있을 때 보낸다.
             // 영상의 End/PCM/scalar는 같은 화면·음향·정지 장치가 살아 있을 때 먼저 반납한다.
             _nativeMovies?.Dispose(); _nativeMovies = null;
             _nativeTitleBitmaps?.Dispose(); _nativeTitleBitmaps = null; _nativeTitlePump?.Dispose(); _nativeTitlePump = null;
@@ -1379,6 +1380,7 @@ public sealed partial class ClientHostGame : Game
         // AGENTS.md 전체화면 가장자리 스크롤: 실제 포인터를 갱신한 뒤 같은 카메라 목표에 매 프레임 적용한다.
         if (_missionSession is { } edgeMission && !_localState.IsMovieUpdateLocked) ApplyNativeEdgeScrollFrame(edgeMission, gameTime);
         _menuInput?.NotifyPointer(Poll(0xffff));
+        ModsBeforeInput(); // 14차: 사람 입력 뒤에만 모드 명령을 넣는다. 2026-12-25 MOD-4b
         // Pan이 소비한 프레임은 같은 입력 큐를 버리고 일반 명령을 분배하지 않는다.
         if (_driver.ProcessInput(_menuInput?.CameraPanConsumed == true)) { Exit(); return; }
         // SL-7: 영상 갱신 잠금 중에는 설정 저장·주변음·바람·미션 프레임을 건너뛰고 idle·그리기만 실행한다.
@@ -1452,6 +1454,7 @@ public sealed partial class ClientHostGame : Game
         }
         // 원문439b96처럼 현재 그리기 뒤 같은 Chat 입력줄 전환 요청을 한 번 소비한다.
         ConsumeNativeChatInputToggle();
+        ModsAfterFrame(); // 14차: 프레임의 최종 상태로 모드 사건을 보낸다. 2026-12-25 MOD-4a
         // 종료 입력 뒤 메뉴로 넘어가기 전까지는 마지막 엔딩 그림을 월드 위에 유지한다. 2.284 DN-END-01이다.
         PresentNativeFinalEnding();
         // 공통 월드와 UI가 모두 그려진 뒤 현재 소프트웨어 커서를 맨 위에 합성한다.

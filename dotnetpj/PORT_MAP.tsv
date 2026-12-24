@@ -3378,3 +3378,14 @@ cpppj/src/platform/ModPrelude.h	Netstorm.Game/Modding/ModTrustedSources.cs	7aa21
 cpppj/src/platform/ModIsolation.h	Netstorm.Game/Modding/ModTrustedSources.cs	b031e3d222cc4966d24abf3fd3986c2fd4187396	port
 cpppj/src/platform/ScriptJson.cpp	Netstorm.Game/Modding/ModJson.cs	da33e0d9813e3a1790df215523db6e33c7bc265e	port
 cpppj/src/platform/ScriptJson.h	Netstorm.Game/Modding/ModJson.cs	da33e0d9813e3a1790df215523db6e33c7bc265e	port
+cpppj/src/client/ModInputBoundary.cpp	Netstorm.Game/Modding/ModInputBoundary.cs	c760f18fab9d3687e8bb3490f1bddec0bdc56c79	port
+cpppj/src/client/ModInputBoundary.h	Netstorm.Game/Modding/ModInputBoundary.cs	c760f18fab9d3687e8bb3490f1bddec0bdc56c79	port
+cpppj/src/client/ModStormPower.h	Netstorm.Game/Modding/ModInputBoundary.cs	8d4f81b652cfd1882f20c860dcc184cd1fd6718f	port
+cpppj/src/client/ModGameClock.cpp	Netstorm.Game/Modding/ModGameClock.cs	489460d12af14d069f09ec32c4c3027f68ec385c	port
+cpppj/src/client/ModGameClock.h	Netstorm.Game/Modding/ModGameClock.cs	489460d12af14d069f09ec32c4c3027f68ec385c	port
+cpppj/src/client/ModSessionRunner.cpp	Netstorm.Game/Modding/ModSessionRunner.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
+cpppj/src/client/ModSessionRunner.h	Netstorm.Game/Modding/ModSessionRunner.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
+cpppj/src/client/ClientMods.cpp	Netstorm.Game/ClientHostGame.Mods.cs	8d4f81b652cfd1882f20c860dcc184cd1fd6718f	port
+cpppj/src/client/ClientMods.h	Netstorm.Game/ClientHostGame.Mods.cs	489460d12af14d069f09ec32c4c3027f68ec385c	port
+cpppj/src/platform/ModStore.cpp	Netstorm.Game/Modding/ModStore.cs	a4141102af6f2648dd5aab1a55caab30c22a7a7e	port
+cpppj/src/platform/ModStore.h	Netstorm.Game/Modding/ModStore.cs	a4141102af6f2648dd5aab1a55caab30c22a7a7e	port

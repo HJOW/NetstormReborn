@@ -10,6 +10,9 @@ public sealed partial class ClientHostGame
     {
         var startup = _startup ?? throw new InvalidOperationException("설정 초기화의 실제 시작 장치 없음");
         string options = startup.UserOptionsPath ?? throw new InvalidOperationException("설정 초기화에는 사용자 데이터 루트가 필요합니다");
+        // 14차: 늦게 온 모드 오류가 지운 목록을 되살리지 못하게 먼저 끝낸다. 2026-12-25 MOD-5a1
+        DisposeMods();
+        Modding.ModStore.ResetAll(UserDataRoot.Resolve());
         ResetAllSettings.Apply(Path.GetDirectoryName(options) ?? throw new InvalidOperationException("사용자 설정 폴더 경로 오류"));
         startup.BlockOptionsSave();
         Exit();
