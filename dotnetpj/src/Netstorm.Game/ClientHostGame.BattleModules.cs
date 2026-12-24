@@ -54,6 +54,9 @@ public sealed partial class ClientHostGame
                 BindNativeVortexWorld(session);
                 // 건설 모듈 준비가 업그레이드 본체를 만든 뒤 시설 업그레이드 요청·회수 장치를 설치한다(cpppj 일반 Session 조립과 같은 장치). 2026-12-24 DN 2.420에서 추가했다.
                 InstallNativeUpgradeSalvageCommands(session);
+                // 애시드 포획(0x61)과 애시드 바리케이드 정기(회전·공격)가 쓰는 장치도 cpppj 일반 Session처럼 LAN 전투에 설치한다.
+                // 2026-12-24 DN 2.435(NB15·DN-MP-12): 미션 경로에만 있어 LAN 전투의 애시드 바리케이드가 원격에서 회전하지 않았다.
+                BindNativeAcidZapWorld(session);
             },
             Motion = () =>
             {
@@ -63,6 +66,9 @@ public sealed partial class ClientHostGame
                 // cpppj RawCampaignSession ConnectMotion처럼 운반체 이동 요청·수신 장치도 같은 Motion 모듈에서 설치한다.
                 // 2026-12-24 DN 2.419: 그전에는 미션 경로에만 있어 LAN 전투에서 운반체 이동 요청·수신이 "이동 수신 장치 미연결"로 종료할 수 있었다.
                 session.BuildProductCarrierMoveWorldDevices(_surfaceGlobals.Storage.Types);
+                // 다리 붕괴 장치도 cpppj 일반 Session(RawCampaignSession.cpp 4000행)처럼 설치한다. 이동 기준점이 있어야 하므로 Motion 모듈 끝이다.
+                // 2026-12-24 DN 2.435: 미션 경로에만 있어 LAN 전투에서 지지를 잃은 다리가 무너질 때 "미연결"로 종료할 수 있었다.
+                BindNativeBridgeDecay(session, _missionBurning ?? throw new InvalidOperationException("일반 전투 다리 붕괴의 실제 연소 owner 미설치"));
             },
             Devastation = PrepareNativeDevastationWorld, CarrierDrop = PrepareNativeCarrierDropWorld, PriestPrayer = PrepareNativePriestPrayerWorld,
             Builder = PrepareNativeBuilderWorld, Placement = PrepareNativePlacementWorld, Cursor = PrepareNativeCursorWorld,

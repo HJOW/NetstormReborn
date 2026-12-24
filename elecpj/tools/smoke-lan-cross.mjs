@@ -510,7 +510,25 @@ try{
    if(newSid){await new Promise(r=>setTimeout(r,1500));const h=await hostHp(newSid),d=await dnHp(newSid);report.dnBuildHp={sid:newSid,samples:hpSamples,final:{host:h,dn:d}};assert.ok(d&&h.hp===d.hp,'완공 뒤 elecpj 서버·DN HP 일치: '+JSON.stringify({h,d}));}
    report.dnBuild={before,after,done,hostSpOfDn:await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner)};await dnSnap(dn,'dn-after-build');
   }
-  if(process.env.CROSS_DN_BUILD==='1'&&process.env.CROSS_DN_WORKSHOP==='1')await dnWorkshopProduction(host,dn,state); // EL-9-87·DN-MP-02-03: elecpj 서버 아래 DN 참가자의 워크샾 건설·생산·배치.
+  if(process.env.CROSS_DN_BUILD==='1'&&process.env.CROSS_DN_WORKSHOP==='1')await dnWorkshopProduction(host,dn,state);
+  if(process.env.CROSS_ACID_HOST==='1'){ // NB15(DN-MP-12, 2026-12-24): elecpj 방장이 Rain 기술(145·76)을 배워 Rain 신전·워크샾에서 발전기·애시드 바리케이드 두 개를 실제 생산·배치하고, DN 참가자 덤프에서 같은 SID 바리케이드의 그림 프레임이 바뀌는지(원격 회전) 본다. NETSTORM_LAN_TEST_ACID=1과 함께 쓴다.
+   const owner=state.owner;await host.page.evaluate(types=>{const s=window.netstorm._campaignWorld.session();for(const type of types)s.learnNewTechnology(type);},[145,76]);
+   await sleep(1500);await host.page.bringToFront();for(let n=0;n<6;n+=1){const open=await host.page.evaluate(()=>Boolean(window.netstorm._mainMenu.dialog));report.stages.push({name:'acid-tech-dialog',n,open});if(!open)break;await host.page.keyboard.press('Enter');await sleep(800);} // 기술 습득 안내 창을 닫는다.
+   for(let n=0;n<3;n+=1){dnSend(dn,'5\tkey\tf9');await sleep(1500);dnSend(dn,'5\tclick\tscreen:400,290');await sleep(1500);dnSend(dn,'5\tclick\tscreen:540,358');await sleep(1500);dnSend(dn,'5\tclick\tscreen:650,377');await sleep(3000);} // DN 참가자가 F9 → 방장 → Send Money → 금액으로 세 번 송금해 생산 자금을 댄다(CROSS_MONEY와 같은 DN 좌표).
+   report.acidSp=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),owner);
+   await buildAltar(host,host,owner,'temple');const workshop=await buildAltar(host,host,owner,'workshop');
+   const generatorType=await produceFromWorkshop(host,workshop,owner,'rainBattery');const generator=await placeProduction(host,host,owner,generatorType);
+   const fenceType=await produceFromWorkshop(host,workshop,owner,'rainFence');const first=await placeProduction(host,host,owner,fenceType),second=await placeProduction(host,host,owner,fenceType,first);
+   const frameOf=sid=>host.page.evaluate(sid=>window.netstorm._campaignWorld.session().world().objects().find(e=>e.sid===sid)?.object.frame??null,sid);
+   const hostFrames={[first.sid]:new Set(),[second.sid]:new Set()},dnBytes={[first.sid]:[],[second.sid]:[]};
+   for(let round=0;round<20;round+=1){ // 약 20초 동안 elecpj 프레임과 DN 슬롯 바이트를 함께 표본한다.
+    for(const sid of [first.sid,second.sid]){hostFrames[sid].add(await frameOf(sid));await dnCarrier(dn,sid,owner,1);const file=fs.readdirSync(dn.dir).filter(f=>f.startsWith('carrier-')&&f.endsWith('.tsv')).sort((a,b)=>fs.statSync(path.join(dn.dir,a)).mtimeMs-fs.statSync(path.join(dn.dir,b)).mtimeMs).at(-1);const line=fs.readFileSync(path.join(dn.dir,file),'utf8').split(/\r?\n/u).find(l=>l.startsWith('slot\t'+sid+'\t'));dnBytes[sid].push(line?line.split('\t')[2]:null);}
+    await sleep(700);}
+   const changing=seq=>{const pos=new Map();const s=seq.filter(Boolean);for(const a of s)for(let i=0;i<a.length;i+=2){const k=i/2,v=a.slice(i,i+2);if(!pos.has(k))pos.set(k,new Set());pos.get(k).add(v);}return [...pos].filter(([,v])=>v.size>1).map(([k,v])=>({byte:k,values:v.size}));};
+   report.acid={generator,first,second,hostFrames:Object.fromEntries(Object.entries(hostFrames).map(([k,v])=>[k,[...v]])),dnChanging:Object.fromEntries(Object.entries(dnBytes).map(([k,v])=>[k,changing(v)])),dnSamples:Object.fromEntries(Object.entries(dnBytes).map(([k,v])=>[k,v.filter(Boolean).length]))};
+   await dnSnap(dn,'acid-dn');await host.page.screenshot({path:path.join(host.directory,'acid-host.png')});assert.equal(dn.exitCode,null,'애시드 관찰 뒤 DN 생존');
+  }
+ // EL-9-87·DN-MP-02-03: elecpj 서버 아래 DN 참가자의 워크샾 건설·생산·배치.
   if(process.env.CROSS_DN_SPELL==='1')await spellCross(host,dn,state); // R6-02(2.430): DN 사제 주문 Cast의 실제 창 확인.
   if(process.env.CROSS_DN_CARRIER==='1'){ // DN-CP1522-1-02(2026-12-24 DN 2.427): 호스트 소유(elecpj 입력·DN 관측)와 DN 소유(DN 입력·elecpj 서버 처리) 벌프의 Drop→Pickup→Drop.
    report.carrierDnOwner=state.owner===1?2:1;if(!report.dnPriestStart)report.dnPriestStart=await host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(s.findPriestParticipation(owner)),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{x:raw.getFloat32(14,true),y:raw.getFloat32(18,true)};},report.carrierDnOwner); // 아직 움직이지 않은 DN 사제의 시작 위치다.
