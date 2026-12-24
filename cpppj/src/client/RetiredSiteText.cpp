@@ -8,11 +8,11 @@
 namespace netstorm::client { // 표시 문구만 바꾸며 주소에 접속하지 않는다.
 namespace { // 안내 파일과 표시 요소의 고정 문법이다.
 const std::regex kTarget(R"((?:^|[/\\])(?:help|tell|guide[a-z0-9]*)\.([a-z]+)$)",std::regex::icase); // 논리/실제 경로의 안내만 선택한다.
-const std::regex kTip(R"rx(^(tip[0-9]+=")([^\r\n]*netstormhq[^\r\n]*)("[ \t]*)(?=\r?$))rx",std::regex::icase|std::regex::multiline); // 번호와 명령을 남기는 팁이다.
-const std::regex kPatchSite(R"rx(^[ \t]*<a href="http://te\.netstormhq\.com[^"]*">[^\r\n]*</a>[ \t]*\r?\n(?:<br>[ \t]*\r?\n)?)rx",std::regex::icase|std::regex::multiline); // 패치 사이트 목록 행이다.
+const std::regex kTip(R"rx(((?:^|\n)tip[0-9]+=")([^\r\n]*netstormhq[^\r\n]*)("[ \t]*)(?=\r?(?:\n|$)))rx",std::regex::icase); // MSVC가 지원하는 명시 줄 경계로 번호와 명령을 남기는 팁이다.
+const std::regex kPatchSite(R"rx(((?:^|\n))[ \t]*<a href="http://te\.netstormhq\.com[^"]*">[^\r\n]*</a>[ \t]*\r?\n(?:<br>[ \t]*\r?\n)?)rx",std::regex::icase); // 선행 줄바꿈을 보존하며 패치 사이트 목록 행을 고른다.
 const std::regex kSiteItem(R"rx(<a href="http://(?:www\.)?netstormhq\.com[^"]*">\*[^\r\n]*?</a>)rx",std::regex::icase); // 도움말 목차 항목이다.
 const std::regex kSiteLink(R"rx(<a href="http://(?:[a-z]+\.)?netstormhq\.com[^"]*">([\s\S]*?)</a>)rx",std::regex::icase); // 본문의 옛 링크와 표시 글이다.
-const std::regex kSupport(R"rx((^\[TechSupport\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)([\s\S]*?)(?=^\[))rx",std::regex::multiline); // 기술 지원 제목과 다음 절을 보존한다.
+const std::regex kSupport(R"rx(((?:^|\n)\[TechSupport\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)([\s\S]*?)(?=\r?\n\[|$))rx"); // MSVC가 지원하는 명시 줄 경계로 기술 지원 제목과 다음 절을 보존한다.
 
 // 좁은 창에서 주소가 잘리지 않도록 표시만 줄을 나눈다.
 std::string SupportSentence(std::string_view language) {
@@ -48,7 +48,7 @@ std::optional<std::vector<std::uint8_t>> RewriteRetiredSiteBytes(std::string_vie
     const auto language=o::AsciiLower(target[1].str());const auto original=o::DecodeOriginalText(bytes);auto text=original; // 기존 BOM/1252 판독만 사용한다.
     if (o::AsciiLower(text).find("netstormhq")!=text.npos) {
         text=Replace(text,kTip,[&](const auto& match) { return match[1].str()+TipText(match[2].str(),language)+match[3].str(); });
-        text=std::regex_replace(text,kPatchSite,"");
+        text=Replace(text,kPatchSite,[](const auto& match) { return match[1].str(); });
         text=Replace(text,kSiteItem,[](const auto&) { return "<a href=\""+std::string(kSupportUrl)+"\">* NetstormReborn ("+std::string(kSupportUrl)+")</a>"; });
         text=Replace(text,kSiteLink,[](const auto& match) { const auto shown=match[1].str(),lower=o::AsciiLower(shown);return lower.find("netstormhq.com")!=lower.npos ? std::string() : lower.find("netstorm")!=lower.npos ? std::string(kSupportUrl) : shown; });
     }
