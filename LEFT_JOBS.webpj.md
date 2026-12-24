@@ -309,6 +309,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.18 사용자 요청 — 적 AI의 스톰파워 부족 생산 조사(webpj·elecpj, 2026-12-21) — 완료 E2844~E2854
 
+- [ ] **WB-AIPROD-2·EL-AIPROD-2 같은 장면 재확인(2026-12-24 사용자 지시: "AI도 스톰파워가 부족하면 생산하지 못하게 막는다, 네 판본 모두").** cpppj 1-5 자동 플레이에서 테스트 아군 AI의 Thunder 워크샾(cost 1000) 업그레이드가 요청 1000·완료 2000을 빼 지갑이 −1300이 됐다([발생 내역](docs/exe/cpp-ai-negative-sp-evidence-1573-20261224.md)). 웹은 E2849에서 완료 재청구를 막았지만 이 장면(1-5, 아군 AI, 워크샾 2회 업그레이드, 관문 1199 < 비용이 되는 경우 포함)으로는 확인하지 않았다. 할 일: `tools/observe-ai-plan.cjs` 계열 관측으로 1-5 6000프레임 이상에서 모든 AI 지갑이 음수가 되지 않는지 확인하고, 음수가 나오면 `mayUpgrade` 관문·차감 경로를 고친다. cpppj가 CP-AIPROD에서 정한 계약(부족 시 시작 금지·1회 차감·음수 금지)이 오면 대조한다. 완료 기준: 웹·Electron 양쪽 관측 기록 또는 수정·회귀 시험.
 - [x] **WB-AIPROD-1·EL-AIPROD-1.** 최종 배치의 현재 자기 예산 관문, 업그레이드 중복 청구 차단·수신 때 재검사와 재시도, 웹·새 Electron ZIP 실제 경계 8건, 자연 1-1·1-3 자동 생산(음수 지갑 없음). CPP/DN의 별도 판정은 바꾸지 않는다. [공통 요구](LEFT_JOBS.md#ai-production-funds) · [조사](docs/webpj-elecpj-ai-funds-audit-2844-20261221.md) · [최종 배치](docs/webpj-elecpj-ai-budget-2845-20261221.md) · [자연 관측](docs/webpj-elecpj-ai-natural-2854-20261221.md)
 
 <a id="dist-scripts-20261223"></a>

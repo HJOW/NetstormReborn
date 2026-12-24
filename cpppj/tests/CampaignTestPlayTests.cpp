@@ -415,3 +415,22 @@ TEST_CASE(CampaignTestPlay_ActualAiPolicyDistribution) {
     CHECK(policy(forcedEnemy, 1) == "improved" && policy(forcedEnemy, 3) == "improved");
     CHECK(!ConfiguredCampaignTestPlay().Active()); // 검사 뒤 프로세스 설정은 다시 비활성이다.
 }
+// 20차(CP-AI20-Q1): 실제 미션 3-1 Breaking Through의 `aiAbility = "!SACRIFICE_ENEMY_PRIEST"`가 개선 전략에서도 유지되는지 미션 시작으로 확인한다.
+// 어려움/아주 어려움의 적 AI는 개선 전략으로 등록되지만 본체의 기능 비트(+248)에서 희생(0x400)은 꺼져 있고 포획(0x100)은 켜져 있다.
+// 이 비트를 읽는 곳은 원본 사제 행동의 의식 관문뿐이며 개선 전략은 +248을 쓰지 않으므로, 포획은 하되 희생 의식은 하지 않는다.
+TEST_CASE(CampaignTestPlay_ActualBreakingThroughKeepsNoSacrificeUnderImproved) {
+    const auto policy = [](const StartedMission& mission, std::uint32_t owner) { return mission.plans[owner].substr(0, mission.plans[owner].find('\t')); }; // 관측 한 줄의 첫 칸이 판본 이름이다.
+    // 보통(기존 전략)과 어려움·아주 어려움(개선 전략)을 차례로 시작한다.
+    for (const auto level : {2U, 3U, 5U}) {
+        const auto mission = StartMission("BreakingThrough", std::nullopt, {}, level);
+        std::size_t enemies{};
+        // 적으로 판정된 AI마다 판본과 기능 비트를 확인한다.
+        for (std::uint32_t owner = 1; owner < 9; ++owner) {
+            if (!mission.brains[owner] || !mission.classified.contains(owner) || !mission.classified.at(owner)) continue;
+            ++enemies;
+            CHECK(policy(mission, owner) == (level == 2U ? "legacy" : "improved"));
+            CHECK((Dword(mission.bodies[owner], 0x248) & 0x400U) == 0 && (Dword(mission.bodies[owner], 0x248) & 0x100U) != 0); // 희생은 꺼지고 포획은 켜져 있다.
+        }
+        CHECK(enemies >= 1);
+    }
+}
