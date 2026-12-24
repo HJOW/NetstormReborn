@@ -44,8 +44,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=24180)
+    parser.add_argument("--exe", type=Path, default=ROOT / "cpppj/build/bin/Release/Netstorm.exe")  # 압축 해제본도 같은 실제 접속/희생 경계로 검증한다.
+    parser.add_argument("--game", type=Path, default=ROOT / "assets/game-data")  # 원본을 바꾸지 않고 별도 작업 사본으로만 서버 설정을 준비한다.
     parser.add_argument("--mode", choices=("root", "node", "udp", "invalid", "refused", "timeout"), default="root")
     parser.add_argument("--sacrifice", action="store_true")  # 두 참가자의 실제 시작 뒤 준비한 희생 마지막 구간을 실행한다.
+    parser.add_argument("--native-ring-input", action="store_true")  # 첫 링7의 좌석0/1에 원래 클릭이 게시하는 일반 ChalSailJoinBattle 명령을 넣는다. 화면 카메라/고정 픽셀에 의존하지 않는다.
     parser.add_argument("--remote-server", action="store_true")  # R의 명시 원격 허용 설정을 실제 읽기/로그인 경로에서 확인한다.
     args = parser.parse_args()
     if not 1024 <= args.port <= 64800:
@@ -57,12 +60,14 @@ def main():
     output = args.output.resolve();output.mkdir(parents=True, exist_ok=False)
     port = choose_port(args.port)  # 병행 세션 포트 충돌은 자기 서버를 시작하기 전에 다른 묶음으로 재시도한다.
     before = protection()  # 기존 원본·fixture·AGENTS의 내용과 경로를 게임 실행 전에 보존한다.
-    data = output / "game";shutil.copytree(ROOT / "assets/game-data", data)
-    shutil.copy2(ROOT / "cpppj/build/bin/Release/R.exe", data / "R.exe")
+    executable = args.exe.resolve(strict=True)  # 지정한 제품과 같은 배포 폴더의 R.exe만 사용한다.
+    data = output / "game";shutil.copytree(args.game.resolve(strict=True), data)
+    shutil.copy2(executable.parent / "R.exe", data / "R.exe")
     (data / "d/user.cfg").write_text(f"rootMode=1\nuseIPAsLanProtocol=1\nrootServerBasePort={port}\nrootServerBroadcastPort={port+1}\nrootAllowRemoteConnections={1 if args.remote_server else 0}\n", encoding="utf8")
     processes = {};logs = [];silent = None  # 직접 만든 프로세스와 자기 파일/무응답 검사 소켓만 소유한다.
     result = dict(mode=args.mode, sacrifice=args.sacrifice, port=port, remoteServer=args.remote_server, passed=False,
-                  binarySha256=hashlib.sha256((ROOT / "cpppj/build/bin/Release/Netstorm.exe").read_bytes()).hexdigest())
+                  nativeRingInput=args.native_ring_input, lateStartFrames=1400 if args.native_ring_input else 0,
+                  binarySha256=hashlib.sha256(executable.read_bytes()).hexdigest())
     try:
         if args.mode == "timeout":
             silent = socket.socket(socket.AF_INET, socket.SOCK_STREAM);silent.bind(("127.0.0.1", port));silent.listen(1)  # 연결은 받지만 게임 응답을 만들지 않는 자기 서버다.
@@ -77,7 +82,7 @@ def main():
                 raise RuntimeError("자기 서버가 시작 중 종료됨")
         roles = ("host", "bot") if args.mode in ("root", "node", "udp") else ("host",)  # 오류 검사는 한 Client만 필요하다.
         for role in roles:  # 같은 링의 master가 먼저 들어가도록 시작 순서를 고정한다.
-            folder = output / role;folder.mkdir();limit = 4300 if len(roles) == 2 else (1900 if args.mode == "timeout" else 650)
+            folder = output / role;folder.mkdir();limit = (5700 if args.native_ring_input else 4300) if len(roles) == 2 else (1900 if args.mode == "timeout" else 650)
             steps = [(20, "click", "Multiplayer"), (40, "text", "DirectHost" if role == "host" else "DirectBot"),
                      (55, "click", "screen:480,420"), (90, "report", "fort"), (91, "click", "screen:40,746"), (100, "report", "choice"), (101, "snapshot", str(folder / "choice.bmp"))]
             if args.mode == "udp":
@@ -99,6 +104,8 @@ def main():
                     steps.append((700, "script-command", f"Config,gameServerPort={port+99}"))  # 이미 열린 두 번째 리스너를 유지하고 master 목적지만 동일하게 맞춘다.
                 steps += [(750, "report", "meta"), (760, "click", "screen:350,110" if role == "host" else "screen:260,140"),
                           (920, "click", "screen:8,43" if role == "host" else "screen:8,84"), (960, "report", "prepared")]
+                if args.native_ring_input:
+                    steps = [(frame, "command", f"ChalSailJoinBattle,0,{(7<<8)+(0 if role=='host' else 1)}") if frame==760 else (frame, operation, value) for frame, operation, value in steps]  # 원문 명령 큐→1Eh 송신/서버 판정/수신을 그대로 거치며 참가 성공·Ready/Begin을 합성하지 않는다.
                 if role == "host":
                     steps += [(1190, "report", "before-start"), (1200, "click", "screen:80,63")]  # 실제 시작 단추의 현재 준비/권한을 클릭 직전에 기록한다.
                 steps += [(1350, "report", "battle"), (1351, "snapshot", str(folder / "battle.bmp")), (2000, "report", "started"), (3000, "report", "progress"), (4070, "report", "end"), (4071, "snapshot", str(folder / "end.bmp"))]
@@ -114,6 +121,8 @@ def main():
                     steps.append((3250, "report", "after-notice"))
                     if role == "bot":
                         steps += [(frame, "report", "death-trace") for frame in range(1990, 2131, 20)]  # 상대 시작 지연을 포함해 일시 Warning도 원래 프레임 진행 중 관측한다.
+            if args.native_ring_input and len(roles)==2:
+                steps = [(frame+(1400 if frame>=1190 else 0), operation, value) for frame, operation, value in steps]  # 첫 Client의 적재가 끝난 뒤 늦게 뜬 상대도 준비 클릭을 마치도록 시작 이후 관측만 함께 늦춘다. 게임 시각/ACK는 바꾸지 않는다.
             script = folder / "steps.tsv";script.write_text("".join(f"{f}\t{op}\t{arg}\n" for f,op,arg in sorted(steps)), encoding="utf8")
             settings = (f"welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;passedDiags=1;tracelevel=29;SCREENW=1024;SCREENH=768;currentLanguage=english;"
                         f"registeredSubId={8457003 if role=='host' else 8457004};lastMultiplayerFort=Direct{role};rootServerBasePort={port+50};"
@@ -121,12 +130,18 @@ def main():
             if args.mode == "udp":
                 settings += f";rootServerBasePort={port}"
             logs.append((folder / "client.log").open("wb"))
-            processes[role] = subprocess.Popen([str(ROOT / "cpppj/build/bin/Release/Netstorm.exe"), "--run", str(data), "--window", "--no-audio", "--set", settings,
+            processes[role] = subprocess.Popen([str(executable), "--run", str(data), "--window", "--no-audio", "--set", settings,
                 "--frames", str(limit), "--ui-script", str(script), "--ui-report", str(folder / "report.tsv")], cwd=data,
                 env=dict(os.environ, NETSTORM_USER_DATA=str(folder / "user")), stdout=logs[-1], stderr=logs[-1], creationflags=subprocess.CREATE_NO_WINDOW)
             if role == "host" and len(roles) == 2:
+                ready = folder / ("choice.bmp" if args.mode == "udp" else "address.bmp")  # 먼저 시작한 Client가 실제 자료 적재/입력창까지 도달한 뒤 상대를 연다.
+                ready_deadline = time.monotonic() + 40  # 단순 프로세스 생성 시각으로 로그인/초기 카메라 순서를 추정하지 않는다.
+                while not ready.exists() and processes[role].poll() is None:
+                    if time.monotonic() >= ready_deadline:
+                        raise TimeoutError("첫 Client 실제 입력창 대기 시간 초과")
+                    time.sleep(.05)
                 time.sleep(1)
-        deadline = time.monotonic() + 130  # 프로세스의 현재 종료 상태를 유한 시간 동안 관측한다.
+        deadline = time.monotonic() + (200 if args.native_ring_input else 130)  # 실제 상대 적재 대기를 늘린 경우에도 유한 OS 기한으로 소유 프로세스만 관측한다.
         while any(processes[role].poll() is None for role in roles):
             if time.monotonic() >= deadline:
                 raise TimeoutError("직접 서버 시험 시간 초과")
@@ -141,7 +156,8 @@ def main():
             for role in roles:  # phase14와 달리 실제 Begin 소비 뒤 타이머0·복구 저장 허용1·후속 활동을 확인한다.
                 report = (output / role / "report.tsv").read_text(encoding="utf8")
                 sections = re.split(r"(?m)^frame\t", report)[1:]
-                target = next(part for part in sections if part.startswith("2000\t")) if args.sacrifice else sections[-1]  # 의식 시작 전에 이미 정상 전투였음을 별도로 확인한다.
+                start_frame = 3400 if args.native_ring_input else 2000  # 준비 대기를 늘린 계획도 희생 전에 이미 시작 완료였는지 같은 실제 표본으로 판정한다.
+                target = next(part for part in sections if part.startswith(f"{start_frame}\t")) if args.sacrifice else sections[-1]  # 의식 시작 전에 이미 정상 전투였음을 별도로 확인한다.
                 completed = any(len(row) >= 3 and row[1] == "0.000000" and row[2] == "1" for row in fields(target, "raw_login_start"))
                 heartbeats = [row for row in fields(target, "raw_packets") if "100" in row]
                 result["startCompleted"][role] = bool(completed and heartbeats and fields(target, "page") == [["battle"]])

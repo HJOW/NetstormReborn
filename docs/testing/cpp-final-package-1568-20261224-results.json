@@ -1,0 +1,362 @@
+{
+  "unit": 1568,
+  "productUnit": 1566,
+  "productSourceCommit": "938918a19",
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "package": {
+    "path": "extracted\\cpp-final-package-1568\\NetstormReborn-11.01-cpppj-1568.zip",
+    "bytes": 210142763,
+    "sha256": "768c69831f17b334b8dbda339ee1d2d8ba9b28ab4bc893c466808148d61ccb67"
+  },
+  "verify": {
+    "zip": "extracted\\cpp-final-package-1568\\NetstormReborn-11.01-cpppj-1568.zip",
+    "entries": 2138,
+    "verified": 2128,
+    "generated": 7,
+    "runtime": 3,
+    "directories": 0,
+    "mismatches": [],
+    "unmapped": [],
+    "missingRequired": [],
+    "forbidden": [],
+    "fontSignaturesInExe": [],
+    "buildInfo": {
+      "Netstorm.exe": {
+        "sha256": "a4d1ceda97f3b534a8af701d408a11072bf8308d59d04a29a297f4d73a320c4a",
+        "recordedInBuildInfo": true
+      },
+      "R.exe": {
+        "sha256": "dfec0d4a6c4efb19c38868acce62ab6e983bbe2b0d2f392ef75184b66f14d3a8",
+        "recordedInBuildInfo": true
+      }
+    },
+    "extract": {
+      "files": 2138,
+      "expectedFiles": 2138,
+      "bytes": 254531973,
+      "expectedBytes": 254531973
+    },
+    "passed": true
+  },
+  "cli": {
+    "helpExit": 0,
+    "quickjsExit": 0,
+    "quickjsPass": true
+  },
+  "languages": {
+    "english": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "korean": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "japanese": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "german": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "french": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    },
+    "spanish": {
+      "exit": 0,
+      "displays": {
+        "tip": true,
+        "support": true,
+        "help": true
+      }
+    }
+  },
+  "costs": {
+    "stone": [
+      {
+        "before": 299.0,
+        "after": 299.0,
+        "cost": 300,
+        "hint": true
+      },
+      {
+        "before": 300.0,
+        "after": 0.0,
+        "cost": 300,
+        "hint": false
+      },
+      {
+        "before": 301.0,
+        "after": 1.0,
+        "cost": 300,
+        "hint": false
+      }
+    ],
+    "thrower": [
+      {
+        "before": 199.0,
+        "after": 199.0,
+        "cost": 200,
+        "hint": true
+      },
+      {
+        "before": 200.0,
+        "after": 0.0,
+        "cost": 200,
+        "hint": false
+      },
+      {
+        "before": 201.0,
+        "after": 1.0,
+        "cost": 200,
+        "hint": false
+      }
+    ]
+  },
+  "mods": {
+    "session-observer": {
+      "passed": true,
+      "guestEntries": {
+        "guestCreateEntered": 1,
+        "guestRegisterEntered": 1,
+        "guestStartEntered": 1
+      },
+      "elapsedGameSeconds": 3.03899999987334,
+      "exitCode": 0,
+      "logSession": false,
+      "logTick": false,
+      "logPolicy": "info-buffered-until-warning-or-error"
+    },
+    "hello-observer": {
+      "passed": true,
+      "guestEntries": {
+        "guestCreateEntered": 1,
+        "guestRegisterEntered": 1,
+        "guestStartEntered": 1
+      },
+      "elapsedGameSeconds": 3.0160000000614673,
+      "exitCode": 0,
+      "logSession": true,
+      "logTick": true,
+      "logPolicy": "info-buffered-until-warning-or-error"
+    }
+  },
+  "multiplayer": {
+    "root": {
+      "mode": "root",
+      "sacrifice": true,
+      "port": 35180,
+      "remoteServer": true,
+      "passed": true,
+      "binarySha256": "a4d1ceda97f3b534a8af701d408a11072bf8308d59d04a29a297f4d73a320c4a",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "startCompleted": {
+        "host": true,
+        "bot": true
+      },
+      "sacrificeSetup": [
+        [
+          "1",
+          "2",
+          "15256",
+          "15257",
+          "15258",
+          "15259",
+          "2",
+          "2",
+          "0"
+        ]
+      ],
+      "sacrificeRankApplied": true,
+      "rankNoticeSeen": true,
+      "priestDeathNotices": [
+        [
+          "0",
+          "1117",
+          "767",
+          "0",
+          "257",
+          "15",
+          "1203872.791",
+          "~B~E~yYour priest has been sacrificed by ~lDirectHost"
+        ]
+      ],
+      "priestDeathNoticeSeen": true,
+      "priestDeathTellSeen": true,
+      "sharedRegularReceived": true,
+      "rankPersistence": {
+        "fortCore": "01000000010010000000",
+        "checkpointCore": "01000000010010000000",
+        "checkpointBytes": 976,
+        "owner": 1,
+        "passed": true
+      },
+      "cleanup": [],
+      "protectedUnchanged": true,
+      "remoteServerPolicyRead": true,
+      "inputMethod": "직접 주소 입력/원래 ChalSailJoinBattle 큐/실제 Ready·Start 클릭/준비한 희생, 시작 이후 표본1400프레임 지연"
+    },
+    "node": {
+      "mode": "node",
+      "sacrifice": true,
+      "port": 35580,
+      "remoteServer": false,
+      "passed": true,
+      "nativeRingInput": true,
+      "lateStartFrames": 1400,
+      "binarySha256": "a4d1ceda97f3b534a8af701d408a11072bf8308d59d04a29a297f4d73a320c4a",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "startCompleted": {
+        "host": true,
+        "bot": true
+      },
+      "sacrificeSetup": [
+        [
+          "1",
+          "2",
+          "15256",
+          "15257",
+          "15258",
+          "15259",
+          "2",
+          "2",
+          "0"
+        ]
+      ],
+      "sacrificeRankApplied": true,
+      "rankNoticeSeen": true,
+      "priestDeathNotices": [
+        [
+          "0",
+          "1110",
+          "767",
+          "0",
+          "257",
+          "15",
+          "1203966.7960000001",
+          "~B~E~yYour priest has been sacrificed by ~lDirectHost"
+        ]
+      ],
+      "priestDeathNoticeSeen": true,
+      "priestDeathTellSeen": true,
+      "sharedRegularReceived": true,
+      "rankPersistence": {
+        "fortCore": "01000000010010000000",
+        "checkpointCore": "01000000010010000000",
+        "checkpointBytes": 976,
+        "owner": 1,
+        "passed": true
+      },
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 0
+        }
+      ],
+      "protectedUnchanged": true,
+      "inputMethod": "직접 주소 입력/원래 ChalSailJoinBattle 큐/실제 Ready·Start 클릭/준비한 희생, 시작 이후 표본1400프레임 지연"
+    }
+  },
+  "initialPreparations": {
+    "multiplayer-root": {
+      "passed": false,
+      "exits": {
+        "host": 1,
+        "bot": 0
+      },
+      "startCompleted": {
+        "host": false,
+        "bot": false
+      },
+      "protectedUnchanged": true,
+      "error": null
+    },
+    "multiplayer-root-retry": {
+      "passed": false,
+      "exits": {
+        "host": 1,
+        "bot": 0
+      },
+      "startCompleted": {
+        "host": false,
+        "bot": false
+      },
+      "protectedUnchanged": true,
+      "error": null
+    },
+    "multiplayer-root-native": {
+      "passed": false,
+      "exits": {
+        "host": 1,
+        "bot": 0
+      },
+      "startCompleted": {
+        "host": false,
+        "bot": false
+      },
+      "protectedUnchanged": true,
+      "error": null
+    },
+    "multiplayer-node-native": {
+      "passed": false,
+      "exits": {
+        "host": 1,
+        "bot": 0
+      },
+      "startCompleted": {
+        "host": false,
+        "bot": false
+      },
+      "protectedUnchanged": true,
+      "error": null
+    }
+  },
+  "installedFiles": 2138,
+  "installedUnchanged": true,
+  "protectionUnchanged": true,
+  "productHashes": {
+    "Netstorm.exe": "a4d1ceda97f3b534a8af701d408a11072bf8308d59d04a29a297f4d73a320c4a",
+    "R.exe": "dfec0d4a6c4efb19c38868acce62ab6e983bbe2b0d2f392ef75184b66f14d3a8"
+  },
+  "normalClientExits": 18,
+  "initialPreparationReason": "고정 링 좌표와 상대 적재 전 이른 시작 입력. 실패 원시/실행 종료를 보존하고 실제 기본 명령 큐와 대기 연장 뒤 최종 두 서버 검사를 통과했다.",
+  "packageBuildInfoHead": "f92f26894"
+}
