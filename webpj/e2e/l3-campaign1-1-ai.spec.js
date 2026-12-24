@@ -18,7 +18,8 @@ test('구 AI 정책 L3:현행 월드의7시점 덤프와7화면이 CPP1370 x64 �
  expect(meta.productUnit).toBe(1370);expect(meta.sha256).toBe('c3daa5bfbebfbcb91ab1b95965f9cecb745e17ec1110e9b574080229227249b7');expect(meta.windowsHide).toBe(true);
  const legacy=legacyAiComparison(browser);
  const {results,errors}=await runL3({browser:legacy.browser,plan,oracleDir:ORACLE,compare:false,snapshotPhase:'frameEnd',sessionDumpOptions:{includeAi:true},batchIdleFrames:true,prepareMission:async(page)=>{
-  await installAllyAi(page,'thewarbegins');
+  // CPP1370 오라클은 20차 개선 전략 이전의 테스트 아군 AI이므로 기존 전략으로 고정한다(cpppj --test-ally-policy legacy 와 같다, 2026-12-24 E3011).
+  await installAllyAi(page,'thewarbegins',{allyPolicy:'legacy'});
   // 물리 Canvas 출력만 미루고 Kernel·Screen·Renderer는 원래 모든 프레임을 실행한다.
   await page.evaluate(()=>{window.netstorm._presenter.present=()=>{};});
  }});

@@ -25,7 +25,8 @@ function aiSettings() {
 }
 
 // 실제2인 스커미시에서 충분한 예산으로 신전/워크샾을 건설·완공한 뒤 시험 대상 재고만 준비한다.
-export function aiProductionScene({ foundation = true } = {}) {
+// aiServices(2026-12-24 E3011 추가): 실제 Session 의 ai 서비스에 덧붙일 선택 항목(난이도 조회 difficulty·테스트 자동 플레이 testPlay 등)이다. 생략하면 기존 장면과 같다.
+export function aiProductionScene({ foundation = true, aiServices = {} } = {}) {
     const launch = buildSkirmishLaunch(createSkirmishSettings(), 7);
     launch.islands = [{ fort: 'LCA', territory: 0 }, { fort: 'LCA', territory: 1 }];
     const plan = makeSkirmishWorldPlan(launch, readFort), fort = parseFort(makeSkirmishEmptyWorldFort(readFort('FWOS9')), createFortTypes(GAME.typeTable));
@@ -39,7 +40,7 @@ export function aiProductionScene({ foundation = true } = {}) {
         sound: { wallSeconds: () => 0, play: () => 0, playOnceAt: () => 0, playLoopAt: () => 0, stop: () => {}, isPlaying: () => false },
         production: { allocationBytes: bytes => bytes.fill(0), effects: { configInt: () => 0 } }, motion: { path: { stepSound: () => {} } },
         construction: { refresh: () => {}, configInt: (_key, fallback) => fallback, wallSeconds: () => 0 }, missionOutcome: { demo: () => mode.demo },
-        ai: { names: { language: () => 1, translate: text => text, substitute: text => text }, allocationBytes: bytes => bytes.fill(0), defaultName: () => 'AI funds', participation: { clearChat: () => {}, addChat: () => {}, sendAlliance: () => {} }, assertion: text => { throw new Error(text); }, skirmishWorld: () => plan },
+        ai: { names: { language: () => 1, translate: text => text, substitute: text => text }, allocationBytes: bytes => bytes.fill(0), defaultName: () => 'AI funds', participation: { clearChat: () => {}, addChat: () => {}, sendAlliance: () => {} }, assertion: text => { throw new Error(text); }, skirmishWorld: () => plan, ...aiServices },
     });
     let number = 0, gameTime = 0; // 실제 Kernel에 전달할 단조 프레임/시각이다.
     const brains = new Map(); // 현재 실제 Player별 AI 본체만 참조한다.

@@ -12,6 +12,7 @@ import { RawContainedFinder } from './raw-contained-finder.js'; // 랭크 상승
 import { learnCampaignNewTechnology, runCampaignBattleResources, notifyCampaignPlayerResults } from './raw-campaign-callbacks.js';
 import { refreshLocalRitualData } from './raw-ritual-refresh.js';
 import { createCampaignAi, crankCampaignAiMoney, setCampaignAiParameter, prepareCampaignAi, initializeCampaignAi, makeCampaignAi } from './raw-campaign-session-ai-public.js';
+import { aiImprovedObservation } from './raw-campaign-session-ai-improved.js';
 import { RawCampaignSessionAiActions } from './raw-campaign-session-ai-actions.js';
 import { RawCampaignSessionLoginFront } from './raw-campaign-session-login-front.js';
 import { receiveFixedAlliancePacket } from './raw-fixed-alliance-receive.js'; // Editor의 Login 없는 실제 동맹 수신도 같은 본문을 사용한다.
@@ -1577,6 +1578,9 @@ export class RawCampaignSession {
     battleOption(offset) { const options = this.#live().battleOptions; if (!Number.isInteger(offset) || offset < 0 || offset >= options.length) throw new RangeError('Session 전투 옵션 범위'); return options[offset]; }
     // 설치된 미션의 Player에 실제 AI를 생성한다.
     createAi(owner, settings) { return createCampaignAi(this.#live(), owner, settings); }
+    // 20차 개선 AI: owner AI의 전략 판본·결론·거점·횟수를 탭으로 구분한 한 줄로 돌려준다(describeAiImprovedPlan 형식). 계획이 없으면 빈 문자열이다.
+    // 사용: 상태 덤프의 `aiplan` 행과 시험이 쓴다. 읽기 전용이며 AI를 실행하지 않는다. (2026-12-24 E3011)
+    aiImprovedObservation(owner) { return aiImprovedObservation(this.#live(), owner); }
     // 미션 시작의 자원 가산용 적 판정이다. 동맹·데모·편집·알 수 없는 로컬 소유자는 제외한다.
     enemyMissionAiDifficulty(owner, settings) {
         const o = this.#live(), local = o.playerState.battleOwner; // 같은 현재 Player와 생성 전 동맹 설정을 사용한다.

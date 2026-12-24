@@ -9,9 +9,12 @@
 //    2 간헐천: 현재 대상 연결 판정→연결 시 미연결(+0x348) 목록에서 모든 일치를 안정 압축 제거하고 연결(+0x330) 목록에 추가, 재시도 기한 도래 시 포기(+0x354) 목록의 첫 항목을 되살려 미연결 목록으로 옮기며, 연결되지 않은 유효 대상은 중심을 거의 올림(+0.99999f 절삭)해 진행하거나 포기/새 대상 선택을 한다.
 //    3 확장: 기한(+0x5b0)·초기 목표·잔여 횟수 확인 뒤 난수로 고른 주변 3칸 경계 또는 자기 영역(+0x270..+0x27c)에서 무작위 시작점을 얻어 ±8 의 무작위 목표로 연장하고, 연장 결과가 시작점과 같지 않을 때만 잔여 횟수(+0x3c8)를 줄인다.
 //    4 좌표: 명시 좌표(+0xaf0/+0xaf4)가 유효하지 않으면 진단한 뒤 그 칸 주변 inclusive 3×3 사각형이 비어 있고 진행이 성공하면 유지, 아니면 좌표를 −10000 으로 지운다.
+//  - foothold(token, point)→AiFootholdStatus: 20차 개선 AI 전용(cpppj RawAiBridgeStrategies::Foothold). update 와 같은 공통 관문·재고 갱신·기한(+0x5b0) 뒤, 원본 목표(+0x2d4) 대신 지정한 거점 좌표 `{ x, y }`(float)로 기존 진행(004174c0, hooks.advance)을 한 번 호출한다.
+//    원본 목표 필드와 +0xaf0/+0xaf4 는 읽거나 쓰지 않는다. 개선 전략의 거점이 있을 때 update 대신 호출한다. (2026-12-24 E3011 추가)
 //  - 목록은 원본 네이티브 0040e9b0 처럼 count/용량을 먼저 읽어 가득 차면 추가를 생략하고, 중복을 유지하며, 제거는 안정 압축하되 미사용 꼬리를 보존한다. 점/경계는 NaN 비트 보존을 위해 `xBits/yBits`(원문 float 비트)를 함께 가질 수 있다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E178: AI 다리 전략 이식으로 추가)
 import { AI_BRAIN_BYTES } from './raw-ai-brain.js';
+import { AiFootholdStatus } from './ai-improved-strategy.js';
 
 // 0041d7a0 의 00502310 실제 float 상수이다(중심을 거의 올림). 무효 좌표(−10000.0f) 비트와 간헐천 로그 사건 번호, TYPE 수, 목표 번호이다. (2026-11-09 WB04-E178)
 const POINT_BIAS = Math.fround(0.99999);
@@ -299,5 +302,17 @@ export class RawAiBridgeStrategies {
         case 4: this.#coordinate(token); break;
         default: break;
         }
+    }
+
+    // 20차 개선 AI: 관문과 재고 갱신은 update 와 같고, 목표별 분기 대신 거점 좌표 하나로 기존 다리 진행을 실행한다. 실패는 원본 진행의 시간 초과(또는 지도 밖 좌표)뿐이다.
+    // 반환: Gated(관문에 막힘)·Waiting(+0x5b0 기한 전)·Advanced(한 단계 실행)·Failed. (2026-12-24 E3011: cpppj CP-AI20 이식)
+    foothold(token, point) {
+        this.#body(token);
+        if (!this.#field(token, 0x294) || this.#field(token, 0x298) === need(this.#globals.invalidGraph)() || !(this.#field(token, 0x248) & 0x1000) || (need(this.#globals.checking)() && need(this.#globals.disabled)())) return AiFootholdStatus.Gated;
+        const parent = need(this.#hooks.technology)(this.#field(token, 0x260));
+        need(this.#hooks.refresh)(token, parent);
+        if (!this.#ready(token, 0x5b0)) return AiFootholdStatus.Waiting;
+        if (!this.#valid(point)) return AiFootholdStatus.Failed;
+        return need(this.#hooks.advance)(token, point) ? AiFootholdStatus.Advanced : AiFootholdStatus.Failed;
     }
 }

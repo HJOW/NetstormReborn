@@ -2,7 +2,8 @@
 //  - new RawAiDropTargets(memory, pool, types, globals, hooks): memory 는 E164 `RawAiBrainMemory`, pool 은 같은 PATCH SidPool, types 는 현재 188 TYPE({ flags2, group })의 같은 배열, globals = { altarType()(005412e8 현재 제단 TYPE),
 //    directionalType()(00541290 현재 윈드 블로커 TYPE) }, hooks = { captive(sid)→SID(004acb80 실제 첫 사제 내용물), rate(sid)→float(004ac550→0049acf0 현재 TYPE+48 hpPerSec), maxHitPoints(sid)→int32(004adcb0, 현재 HP 는 먼저 저장),
 //    gun(x, y, type, direction, owner)→SID(0046b6f0 실제 Archer/Cannon finder), ground(x, y, type, owner)→SID(0046b540 별도 실제 지상 검색), blockers(owner, point, capacity)→SID DWORD 배열(00469590 같은 Gun 수집, 임시 용량 30),
-//    center(sid)→점(004adea0 현재 실제 발자국 중심), assertion(text, line)(SID 0 운반체에서 원본 진단 후 계속) } 이며 도달한 위치에서만 요구한다. 출력 SID 는 `{ value }` 상자이다.
+//    center(sid)→점(004adea0 현재 실제 발자국 중심), assertion(text, line)(SID 0 운반체에서 원본 진단 후 계속),
+//    adjust?(token, sid, 원본 점수)→int32(20차 개선 AI: 원본 점수 계산이 끝난 뒤의 선택적 보정, 비어 있거나 기존 전략이면 원본 점수 그대로다, 2026-12-24 E3011 추가) } 이며 도달한 위치에서만 요구한다. 출력 SID 는 `{ value }` 상자이다.
 //  - score(token, target): 00412770 전체 — 가산점(기본 10, flags2 0x4000000 이면 5, 0x200000 이면 +(본체 +0x2a8 비영 ? 5 : 200), 0x200 +6, group 6 +7, 현재 제단 TYPE +8, 운반 genus 0x30000 에서 포획 사제가 있으면 +400) →
 //    현재 hpPerSec 를 더한 값을 ftol(하위 DWORD)한 뒤 → 본체 두 목록(+0x36c/+0x378)의 최초 포인터/count 에서 첫 일치마다 각 +100 → 집중 대상(+0x3f8)이면 HP(getter 전에 저장)가 signed 최대 HP/2(0 방향) 이상일 때 +50 →
 //    마지막 owner BYTE 가 적 owner DWORD(+0x264) 전체와 다르면 signed 절반(0 방향)이다. gun/ground: 실제 검색 결과를 점수 계산 전에 출력에 쓰고(0 도 기록) 비영만 점수화한다. blockers: 모든 등장의 점수를 더하고(DWORD 감김) 방향 블로커 TYPE 이면
@@ -115,7 +116,8 @@ export class RawAiDropTargets {
             if (hp >= Math.trunc(maximum / 2)) value = (value + 50) >>> 0;
         }
         const result = signed(value);
-        return this.#pool.slot(target)[34] === this.#field(token, 0x264) ? result : Math.trunc(result / 2);
+        const original = this.#pool.slot(target)[34] === this.#field(token, 0x264) ? result : Math.trunc(result / 2);
+        return hooks.adjust ? hooks.adjust(token, target, original) : original; // 20차: 개선 전략만 중복 화력 감점·핵심 표적 가산을 적용한다. hook 이 없으면 원본 값이다. (2026-12-24 E3011)
     }
 
     // 004128f0: 출력은 검색 뒤 점수 계산 전이며 0 도 기록한다. (2026-11-09 WB04-E172)

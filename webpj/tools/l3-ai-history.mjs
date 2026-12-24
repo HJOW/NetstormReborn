@@ -81,7 +81,8 @@ try {
         return context;
     } };
     const { results, errors } = await runL3({ browser: historical, plan, oracleDir: oracle, compare: false, snapshotPhase: oracleName ? 'presented' : 'frameEnd', sessionDumpOptions: oracleName ? {} : { includeAi: true }, batchIdleFrames, prepareMission: oracleName ? null : async page => {
-        await installAllyAi(page, 'thewarbegins');
+        // 과거 오라클은 20차 개선 전략 이전의 테스트 아군 AI이므로 기존 전략으로 고정한다(2026-12-24 E3011).
+        await installAllyAi(page, 'thewarbegins', { allyPolicy: 'legacy' });
         // 기존 AI 오라클 검사와 같이 물리 Canvas 복사만 미루고 Renderer/Kernel의 모든 프레임은 실행한다.
         await page.evaluate(() => { window.netstorm._presenter.present = () => {}; });
     } });

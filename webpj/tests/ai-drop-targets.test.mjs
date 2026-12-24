@@ -264,3 +264,25 @@ test('AI 배치 표적 생성자: 본체 소유자/같은 PATCH 풀/TYPE 표/현
     scene.types.length = 70;
     assert.ok(throws(() => scene.actions().score(scene.token, scene.target)));
 });
+
+// 20차 개선 AI: adjust hook은 원본 계산이 모두 끝난 점수(주 적이 아니면 절반)를 받아 그 반환값이 최종 점수가 된다. hook이 없거나 항등이면 원본 값 그대로다.
+// (2026-12-24 E3011: cpppj AiDropTargets_ImprovedAdjustHookReceivesFinalNativeScore 와 같은 입력·기대값)
+test('AI 배치 표적: 개선 AI adjust hook 은 원본 최종 점수를 받고 hook 이 없거나 항등이면 원본과 같다', () => {
+    const scene = new AiDropScene();
+    assert.equal(scene.score(), 10); // hook 없음: 원본 10이다.
+    const calls = [];
+    scene.hooks.adjust = (brain, target, score) => { calls.push([brain === scene.token ? 1 : 0, target, score]); return score * 3 + 1; };
+    assert.equal(scene.score(), 31);
+    assert.deepEqual(calls, [[1, 5, 10]]);
+    scene.field(0x264, 3);
+    assert.ok(scene.score() === 16 && calls.at(-1)[2] === 5); // 표적 owner2가 주 적이 아니면 절반(5)을 넘긴다.
+    scene.found = scene.target;
+    scene.field(0x264, 2);
+    const result = { value: 0 };
+    assert.ok(scene.actions().gun(scene.token, 128, { x: 20, y: 30 }, 2, result) === 31 && result.value === scene.target); // Gun/Ground/Blockers 평가도 같은 보정 점수를 쓴다.
+    scene.hooks.adjust = (brain, target, score) => score;
+    assert.equal(scene.score(), 10); // 항등 hook은 원본과 같다.
+    scene.hooks.adjust = () => 0;
+    scene.found = scene.target;
+    assert.equal(scene.actions().gun(scene.token, 128, { x: 20, y: 30 }, 2, result), 0); // 0을 돌려주면 그 후보는 점수 없는 후보가 된다.
+});

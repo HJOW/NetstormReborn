@@ -10,6 +10,7 @@ import { RawPriestLookup } from './raw-priest-lookup.js';
 import { bindAiTypeRequiredEnergy } from './raw-type-required-energy.js';
 import { changePlayerColor } from './raw-player-color.js';
 import { isAiEnemyOfLocal } from './ai-alliance-side.js';
+import { aiPolicyFor, createAiImprovedDirector, registerAiImproved } from './raw-campaign-session-ai-improved.js';
 
 // 선언부의 독립 typed 상태다. 함수형 전역은 실제 호출 시 이 owner의 현재 칸을 읽는다.
 export function createCampaignAiState() { return { outcomeState: createMissionOutcomeState(), aiWorkshops: new Uint32Array([86, 87, 88, 85]), aiExcludedType: 133, aiMissionFallback: 0 }; }
@@ -49,7 +50,7 @@ export class RawCampaignSessionAi {
         const hooks = { ...o.services.ai.participation }; const otherAssign = hooks.assignConnection; const otherAlliance = hooks.sendAlliance;
         hooks.assignConnection = (pending, owner) => { this.#live(); if (o.connectionAssign) o.connectionAssign(pending, owner); else need(otherAssign, '로그인 연결 재배치')(pending, owner); };
         hooks.sendAlliance = (target, owner, mask) => { this.#live(); if (o.connectionAlliance) o.connectionAlliance(target, owner, mask); else need(otherAlliance, '동맹 요청 전송')(target, owner, mask); };
-        hooks.destructBrain = (token) => { this.#live(); o.aiConstructor.destruct(token); };
+        hooks.destructBrain = (token) => { this.#live(); if (o.aiImproved) o.aiImproved.forget(token); o.aiConstructor.destruct(token); }; // 20차: 사라지는 본체의 개선 계획이 다음 AI에 남지 않게 한다. (2026-12-24 E3011)
         hooks.freeBrain = (token) => { this.#live(); o.aiConstructor.freeBody(token); };
         o.participation = new RawPlayerParticipation(o.players, o.alliances, o.hiddenPlayers, o.participationState, hooks);
         o.participation.bindCurrentInputs({ localOwner: () => o.playerState.battleOwner, playerKnown: () => o.playerState.playerKnown, battle: () => c.ownerMode.battle,
@@ -61,20 +62,31 @@ export class RawCampaignSessionAi {
         o.aiInitial = new RawAiBrainInitialUpdate(o.aiMemory, o.player, o.technology, o.contentFinder, c.types,
             { missionMode: () => o.globals.missionPost ? 1 : 0, excludedType: () => o.aiExcludedType, workshops: o.aiWorkshops },
             { defaultName: () => need(o.services.ai.defaultName, 'defaultAiName 현재 언어 조회')(), requiredEnergy: energy });
+        let decided = null; // 20차: 진행 중인 AI 생성 한 번의 난이도 조회 결과 `{ owner, demo, value }` 다(없으면 null). (2026-12-24 E3011)
         const create = {
             changeColor: (owner, color) => { this.#live(); changePlayerColor(c.pool, c.bridgeState, owner, color, (sid, frame, flags) => c.frame.set(sid, frame, flags)); o.services.ai.changeColor?.(owner, color); },
             firstRegion: (owner) => { if (owner >= 9) throw new RangeError('Session AI 첫 지역 owner 범위'); return dword(o.players, owner * 180 + 0x78); },
             islandTemple: (region) => o.islands.temple(region | 0),
             destroyTemple: (sid, flags) => { this.#live(); if (sid > 65535 || sid >= c.pool.capacity) throw new RangeError('Session AI 신전 SID 범위'); o.world.destroy(sid, flags); },
+            // 20차: 같은 생성 호출의 데모·난이도 조회 결과를 decided 에 남겨 construct 의 전략 판본 판정이 서비스를 다시 부르지 않게 한다(조회 순서·횟수는 이전과 같다). (2026-12-24 E3011)
             difficulty: (owner, settings) => {
-                if (!o.services.ai.difficulty || owner >= 9 || o.services.missionOutcome.demo() !== 0) return 0;
+                decided = null;
+                if (!o.services.ai.difficulty || owner >= 9) return 0;
+                if (o.services.missionOutcome.demo() !== 0) { decided = { owner, demo: true, value: 0 }; return 0; }
                 const local = o.playerState.battleOwner;
-                return o.services.ai.difficulty(owner, local >= 9 ? owner !== local : isAiEnemyOfLocal(owner, local, dword(o.players, local * 180 + 0x54), settings));
+                const value = o.services.ai.difficulty(owner, local >= 9 ? owner !== local : isAiEnemyOfLocal(owner, local, dword(o.players, local * 180 + 0x54), settings));
+                decided = { owner, demo: false, value }; return value;
             },
-            construct: (owner, settings, bytes) => { this.#live(); return o.aiConstructor.construct(owner, settings, bytes); },
+            // 20차 개선 AI: 생성자가 본체를 만든 직후 이 AI의 전략 판본을 정해 등록한다. 생성자가 동맹을 기록하기 전의 설정으로 적/아군을 판정한다(11차와 같은 판정). (2026-12-24 E3011)
+            construct: (owner, settings, bytes) => {
+                this.#live(); const known = decided && decided.owner === owner ? decided : null; decided = null;
+                const policy = aiPolicyFor(o, owner, settings, known), token = o.aiConstructor.construct(owner, settings, bytes);
+                registerAiImproved(o, token, owner, policy); return token;
+            },
             initialUpdate: (token, settings) => { this.#live(); o.aiInitial.update(token, settings); },
         };
         o.aiCreate = new RawAiCreate(o.participation, create);
+        o.aiImproved = createAiImprovedDirector(o, () => this.#live()); // 20차 개선 AI: token별 전략 판본과 계획이다. 스냅샷은 읽기 전용이고 다리 진행은 기존 진행을 그대로 쓴다. (2026-12-24 E3011)
         o.aiWallet = new RawAiWallet(o.aiMemory, o.players, { disabled: () => c.ownerMode.challenge, demo: () => o.services.missionOutcome.demo() !== 0 });
         o.hp.bindPatchWallet((owner, amount) => { this.#live(); o.aiWallet.credit(owner, amount); });
         this.#brainsReady = true;

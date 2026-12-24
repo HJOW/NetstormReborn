@@ -1,13 +1,17 @@
 // 사용자 허용 미션의 실제 AI만 켜는 e2e 전용 설정이다. debug.html의 ES 모듈 앱에서 미션 진입 전에 설치한다.
 const { assertAllyAiMission, allyAiCondition } = require('./ally-ai-scope');
 // preserveDifficulty=true이면 현재 스커미시/옵션 난이도를 그대로 사용해 배율을 관찰한다. 기본값은 기존 아군 어려움·적 쉬움이다.
-async function installAllyAi(page, mission, { preserveDifficulty = false, profile = 'default' } = {}) {
+// allyPolicy/enemyPolicy('legacy'|'improved', 생략 가능)는 20차 전략 판본 고정이다(cpppj --test-ally-policy/--test-enemy-policy). 생략하면 cpppj 테스트 자동 플레이와 같이
+// 로컬/동맹 AI는 난이도와 무관하게 개선 전략, 적 AI는 난이도 규칙(어려움·아주 어려움만 개선)을 따른다. 변경 전 오라클과 견주는 검사는 allyPolicy: 'legacy'를 명시한다. (2026-12-24 E3011 추가)
+async function installAllyAi(page, mission, { preserveDifficulty = false, profile = 'default', allyPolicy, enemyPolicy } = {}) {
   // 최신 사용자 범위를 공용 CLI와 공유하고 실제 페이지 접근 전에 검사한다.
   const normalized = assertAllyAiMission(mission);
   allyAiCondition(0, profile);
   if (typeof preserveDifficulty !== 'boolean') throw new TypeError('아군 AI 검사 난이도 보존 선택은 boolean이어야 한다');
   if (profile === 'boosted' && preserveDifficulty) throw new Error('boosted 검사는 아군 어려움·적 쉬움 고정이 필요하다');
-  await page.evaluate(async ({ name, preserveDifficulty, profile }) => {
+  // 전략 판본 이름은 실제 페이지 접근 전에 검사한다.
+  for (const [option, value] of [['allyPolicy', allyPolicy], ['enemyPolicy', enemyPolicy]]) if (value !== undefined && value !== 'legacy' && value !== 'improved') throw new TypeError(`아군 AI 검사 ${option} 값은 legacy/improved여야 한다`);
+  await page.evaluate(async ({ name, preserveDifficulty, profile, allyPolicy, enemyPolicy }) => {
     // 원래 시작 몸체와 설정 초기화기를 그대로 빌린다.
     const { RawCampaignMissionStartBindings } = await import(new URL('./core/raw-campaign-mission-start-bindings.js', location.href));
     const { RawMissionAiSettings, MISSION_AI_SETTINGS_SIZE } = await import(new URL('./core/raw-mission-ai-settings.js', location.href));
@@ -17,10 +21,13 @@ async function installAllyAi(page, mission, { preserveDifficulty = false, profil
     const app = window.netstorm, gameplay = app._campaignGameplayServices, original = RawCampaignMissionStartBindings.prototype.start;
     if (app._allyAiTestInstalled) throw new Error('같은 페이지의 아군 AI 검사 중복 설치');
     app._allyAiTestInstalled = true; // 한 페이지에는 한 검사 미션만 설치해 prototype/난이도 감싸기를 중복하지 않는다.
-    // 현재 조사 미션에서만 C++ 테스트 옵션과 같은 아군 어려움·적 쉬움을 사용한다.
-    if (!preserveDifficulty) app._campaignGameplayServices = function () {
+    // 현재 조사 미션에서만 C++ 테스트 옵션과 같은 아군 어려움·적 쉬움을 사용한다(preserveDifficulty 이면 난이도는 그대로 둔다).
+    // 20차: 같은 미션에서만 테스트 자동 플레이 설정(아군 AI 켬·전략 판본 고정)을 Session 의 전략 판본 판정에 공급한다. 다른 미션과 일반 실행에는 설정이 없다(null).
+    app._campaignGameplayServices = function () {
       const services = gameplay.call(this), difficulty = services.ai.difficulty;
-      services.ai.difficulty = (owner, enemy) => this._clientGuide?.current()?.script.name.toLowerCase() === name ? (enemy ? 1 : 3) : difficulty(owner, enemy);
+      const active = () => this._clientGuide?.current()?.script.name.toLowerCase() === name;
+      if (!preserveDifficulty) services.ai.difficulty = (owner, enemy) => active() ? (enemy ? 1 : 3) : difficulty(owner, enemy);
+      services.ai.testPlay = () => active() ? { allyAi: true, allyPolicy: allyPolicy ?? null, enemyPolicy: enemyPolicy ?? null } : null;
       return services;
     };
     // 사용자 지정 테스트에서만 난이도 적용 뒤의 실제 세 주기를 아군0.1배·적10배로 바꾼다.
@@ -89,6 +96,6 @@ async function installAllyAi(page, mission, { preserveDifficulty = false, profil
       const abilities = view.getUint32(0x248, true), collectors = view.getInt32(0x234, true), moveInterval = view.getFloat32(0x228, true);
       window.netstormAllyTestState = { owner, token, reused: Boolean(existing), profile, abilities, collectors, moveInterval, originalMoney, startSpBonus: money - originalMoney, cycles: window.netstormAllyTestCycles, before, money: session.sp(owner), allies: players.getUint32(owner * 180 + 0x54, true), name: Array.from(records.subarray(owner * 180 + 12, owner * 180 + 12 + length)), technology: technology(), brain: session.participation().brain(owner) };
     };
-  }, { name: normalized, preserveDifficulty, profile });
+  }, { name: normalized, preserveDifficulty, profile, allyPolicy, enemyPolicy });
 }
 module.exports = { installAllyAi };

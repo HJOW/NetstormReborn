@@ -31,6 +31,7 @@ import { RawAiBridgePath } from './raw-ai-bridge-path.js';
 import { RawAiBridgePlanning } from './raw-ai-bridge-planning.js';
 import { RawAiBridgeStrategies, AI_BRIDGE_STRATEGY_LOG } from './raw-ai-bridge-strategies.js';
 import { RawAiRuntime } from './raw-ai-runtime.js';
+import { aiImprovedAfterDrops } from './raw-campaign-session-ai-improved.js';
 import { createPathDataHeader } from './raw-path-data.js';
 import { RawBridgeCarriers } from './raw-bridge-carriers.js';
 import { captureCampaignFlag } from './raw-campaign-session-state.js';
@@ -304,6 +305,7 @@ export class RawCampaignSessionMotionRuntime {
             blockers: (owner, point, capacity) => { this.#live(); return o.gunBlocker.collect(owner, [point.x, point.y], capacity); },
             center: (sid) => { this.#live(); const point = c.neighbors.center(sid); return { x: point[0], y: point[1] }; },
             assertion: (text, line) => { this.#live(); if (!o.services.ai.assertion) throw new Error(`AI 배치 표적 원본 진단 미연결 ${line}`); o.services.ai.assertion(text); },
+            adjust: (token, sid, score) => { this.#live(); return o.aiImproved.adjustScore(token, sid, score); }, // 20차: 기존 전략 AI에는 입력 그대로 돌려준다. (2026-12-24 E3011)
         };
         o.aiDropTargets = new RawAiDropTargets(o.aiMemory, c.pool, c.types, globals, hooks);
         this.aiDropTargetHooks = hooks;
@@ -357,6 +359,7 @@ export class RawCampaignSessionMotionRuntime {
             nth: (parent, index) => { this.#live(); const sid = o.priests.carrier.findContained(parent, 8, 0, index); if (!sid) return 0; const raw = c.pool.slot(sid); return raw[18] | (raw[19] << 8); },
             mayPlace: (query) => { this.#live(); o.assetModules.prepareConstruction(); return o.constructionModules.mayPlace(query); },
             remove: (token, index) => { this.#live(); o.aiDropScan.remove(token, index); },
+            allowRepeat: (token, target) => { this.#live(); return o.aiImproved.allowRepeat(token, target); }, // 20차: 기존 전략 AI는 항상 허용이다. (2026-12-24 E3011)
             log: (token, action, type, direction) => {
                 this.#live(); if (!o.services.player.log) throw new Error('AI 배치 선택 실제 로그 미연결');
                 const raw = o.aiMemory.bytes(token), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
@@ -549,22 +552,22 @@ export class RawCampaignSessionMotionRuntime {
         };
         const hooks = {
             initialize: (token) => { this.#live(); o.aiStrategySetup.initialize(token); },
-            prepare: (token) => { this.#live(); o.aiPreparation.update(token); },
+            prepare: (token) => { this.#live(); o.aiPreparation.update(token); o.aiImproved.update(token); }, // 20차: 준비 단계 뒤 개선 전략을 주기마다 다시 평가한다(기존 전략 AI에는 아무 일도 없다). (2026-12-24 E3011)
             selectGoal: (token) => { this.#live(); o.aiStrategySetup.selectGoal(token); },
             collectors: (token) => { this.#live(); o.aiCollectors.ensure(token); },
             factories: (token) => { this.#live(); o.aiFactoryProduction.manage(token); },
             dryScan: (token) => { this.#live(); return o.aiDrySpots.scan(token); },
             dryNotice: (token, kind, fake) => log(token, kind, fake ? 'Killed Fake Dry Spot\n' : 'Killed Dry Spot\n'),
             priest: (token, sid) => { this.#live(); if (sid > 65535 || sid >= c.pool.capacity) throw new RangeError('AI 전체프레임 현재 사제 SID 범위'); o.aiPriestActions.act(token, sid); },
-            drops: (token) => { this.#live(); o.aiDropActions.run(token); },
-            bridges: (token) => { this.#live(); o.aiBridgeStrategies.update(token); },
+            drops: (token) => { this.#live(); o.aiDropActions.run(token); aiImprovedAfterDrops(o, token); }, // 20차: 방금 배치한 시설의 예정 화력을 표적에 예약한다. (2026-12-24 E3011)
+            bridges: (token) => { this.#live(); if (!o.aiImproved.bridges(token)) o.aiBridgeStrategies.update(token); }, // 20차: 개선 전략의 거점이 있으면 기존 다리 진행을 거점으로 보낸다. (2026-12-24 E3011)
             carriers: (token) => { this.#live(); o.aiCarrierActions.act(token); },
             economy: (token) => { this.#live(); o.aiEconomy.reconcile(token); },
             money: (owner) => { this.#live(); const bits = new DataView(new ArrayBuffer(4)); bits.setUint32(0, o.sp.get(owner), true); return bits.getFloat32(0, true); },
             wall: o.services.construction.wallSeconds,
             took: (token, elapsed) => log(token, 29, `Took ${elapsed.toFixed(1).padStart(2, '0')} seconds.\n`),
             assertion: (text) => { this.#live(); if (!o.services.ai.assertion) throw new Error('AI 전체프레임 현재 진단 미연결'); o.services.ai.assertion(text); },
-            destruct: (token) => { this.#live(); o.aiConstructor.destruct(token); },
+            destruct: (token) => { this.#live(); o.aiImproved.forget(token); o.aiConstructor.destruct(token); }, // 20차: 본체와 함께 개선 계획을 버린다. (2026-12-24 E3011)
             free: (token) => { this.#live(); o.aiConstructor.freeBody(token); },
         };
         const globals = { battle: () => c.ownerMode.battle, timing: () => o.aiTiming, dryLog: () => o.gameplayGlobals.aiDebug().read(0x52f3dc) };

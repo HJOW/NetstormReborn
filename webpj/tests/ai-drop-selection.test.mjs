@@ -348,3 +348,30 @@ test('AI 배치 선택 생성자: 본체 소유자/PATCH 풀/188 TYPE/네 방향
     assert.ok(!throws(make({ hooks: undefined })));
     assert.ok(throws(() => scene.body().select(scene.memory.allocate(16))));
 });
+
+// 20차 개선 AI: allowRepeat hook이 거부하면 원본이 고른 반복 배치 대신 새 순환 선택으로 간다. 난수 소비(1회)와 Hated 로그는 원본과 같고, hook이 없거나 허용하면 원본과 완전히 같다.
+// (2026-12-24 E3011: cpppj AiDropSelection_ImprovedRepeatVetoKeepsNativeRandomDraw 와 같은 입력·기대값, 본체 바이트 비교는 웹 추가 확인)
+test('AI 배치 선택: 개선 AI allowRepeat 거부는 원본 난수 소비를 지키고 hook 이 없거나 허용하면 원본과 같다', () => {
+    const native = new DropSelectionScene();
+    native.repeat(); native.field(0x570, 1); native.choice(0, 11, 12, 7); native.select();
+    assert.deepEqual(native.trace, ['tech:1', 'count:5', 'hate', 'place:11', 'retry', 'scan:128:0']);
+    assert.equal(native.field(0x570), 1);
+    const allowed = new DropSelectionScene(), asked = [];
+    allowed.repeat(); allowed.field(0x570, 1); allowed.choice(0, 11, 12, 7);
+    allowed.hooks.allowRepeat = (brain, target) => { assert.equal(brain, allowed.token); asked.push(target); return true; };
+    allowed.select();
+    assert.deepEqual(allowed.trace, native.trace);
+    assert.ok(allowed.random.state === native.random.state && allowed.field(0x570) === 1);
+    assert.deepEqual(asked, [77]); // 지난 표적(+3fc=77)을 묻고 허용하면 원본과 같다.
+    assert.deepEqual(allowed.memory.bytes(allowed.token), native.memory.bytes(native.token)); // 본체 전체 바이트도 hook 없는 실행과 같다.
+    const vetoed = new DropSelectionScene();
+    vetoed.repeat(); vetoed.field(0x570, 1); vetoed.choice(0, 11, 12, 7); vetoed.hooks.allowRepeat = () => false; vetoed.select();
+    assert.equal(vetoed.random.state, native.random.state); // 거부해도 난수는 원본과 같이 한 번만 소비한다.
+    assert.deepEqual(vetoed.trace, ['tech:1', 'count:5', 'hate', 'nth:5:1', 'scan:129:0']); // 후보를 버리고 다음 TYPE으로 순환한다.
+    assert.ok(vetoed.field(0x570) === 0 && vetoed.field(0x3e0) === 129);
+    const idle = new DropSelectionScene();
+    let calls = 0;
+    idle.hooks.allowRepeat = () => { calls += 1; return false; };
+    idle.select();
+    assert.equal(calls, 0); // 원본이 반복을 고르지 않으면 hook을 부르지 않는다.
+});

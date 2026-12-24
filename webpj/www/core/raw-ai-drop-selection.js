@@ -4,7 +4,8 @@
 //    directionalTypes 는 현재 네 방향 TYPE 전역(00541264/25c/288/290 의 순서, 기본 131/129/140/142)의 같은 배열(복사하지 않는다), random 은 SP/시설/스캔과 같은 공용 `GameRandom`, now() 는 0055b4d0 의 현재 QWORD 시각,
 //    hooks = { technology(owner)→SID(0048fc90 현재 owner 기술 부모), count(sid)→int(004acc60 mask 8 의 실제 모든 일치 개수, 중복도 센다), blocker(sid)→SID(004acb80 mask 8·genus 4000000 현재 블로커 생산 조각),
 //    nth(sid, index)→TYPE(004acac0 mask 8·kind 0 의 index 번째 TYPE WORD, SID 아님), mayPlace(query)(0049b510 전체: argument 0/flags 0/현재 owner BYTE/mode 1), remove(token, index)(0040f390 같은 30후보 안정 압축),
-//    log(token, action, type, direction)(004105b0 현재 출력, +0xb00 이 비영인 실제 위치에서만 요구) } 이다.
+//    log(token, action, type, direction)(004105b0 현재 출력, +0xb00 이 비영인 실제 위치에서만 요구),
+//    allowRepeat?(token, 지난 표적 SID)→bool(20차 개선 AI: 원본이 반복 배치를 고른 뒤의 선택적 거부, 비어 있거나 기존 전략이면 항상 허용이다, 2026-12-24 E3011 추가) } 이다.
 //  - select(token): 00413100 — 진행 위치 초기화(+0xaf8/+0xafc = 10, +0x3ec = 0) → 현재 owner 기술 부모/개수(최초 값만 사용, 0 이면 TYPE 0·재선택 표식만 쓰고 끝) → 능력 BYTE 0x80 이면 공용 난수 100 으로 직전 표적 반복 여부(표적이 직전 표적 목록에 있으면 80 미만, 목록이 비면 30 미만) →
 //    블로커 우선(+0x404, 현재 TYPE 가 블로커가 아닐 때 블로커 조각이 없으면 +0x404 만 지움) → 반복이면 같은 index 에서 압축된 현재 후보를 승인 재검사하고 거부된 것은 제거(재시도 로그), 아니면 기술 개수+2 번까지 회전(방향 TYPE 이고 +0x3e4 < 6 이면 2 증가,
 //    아니면 signed 나머지 순환으로 다음 TYPE)하고 블로커 우선 TYPE 를 찾으면 멈춤 → 후보 count 0 이면 최고점수 0, 재선택/표적/집중 지움, 운반 genus 와 쿨다운이 안 지난 공급 TYPE 는 선택을 지우고, 선택이 남으면 스캔 로그.
@@ -160,6 +161,7 @@ export class RawAiDropSelection {
                 } else if (!this.#field(token, 0x374) && draw < 30) repeat = true;
             }
         }
+        if (repeat && hooks.allowRepeat && !hooks.allowRepeat(token, this.#field(token, 0x3fc))) repeat = false; // 20차: 개선 전략은 이미 충분히 덮인 표적에 같은 배치를 되풀이하지 않는다. 난수 소비는 원본과 같다. (2026-12-24 E3011)
         let forceBlocker = false;
         if (this.#field(token, 0x404) && !(this.#type(this.#field(token, 0x3e0)).flags2 & BLOCKER)) {
             if (need(hooks.blocker)(technology)) forceBlocker = true;

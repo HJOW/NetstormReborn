@@ -8,6 +8,7 @@ import { Kernel } from '../www/core/kernel.js';
 import { RegularProcess } from '../www/core/squid-process.js';
 import { GameClock } from '../www/core/game-clock.js';
 import { AI_BRAIN_BYTES } from '../www/core/raw-ai-brain.js';
+import { parseSessionDump } from '../tools/session-dump-compare.mjs';
 
 // C++ 검사와 같은 판본별 자산 슬롯·Player·동맹·Graph·TotalMade 관측값을 만든다.
 function sample(edition) {
@@ -115,4 +116,18 @@ test('Session AI 선택 계측은 실제 Player 연결과 정수 비트를 보�
     input.ais[0].token += 1; assert.throws(() => formatSessionStateDump(input), /본문\/Player 계약/);
     input.ais[0].token -= 1; view.setUint32(0x260, 1, true); assert.throws(() => formatSessionStateDump(input), /본문\/Player 계약/);
     view.setUint32(0x260, 2, true); input.ais[0].body = body.subarray(1); assert.throws(() => formatSessionStateDump(input), /본문\/Player 계약/);
+});
+
+// 20차 개선 AI 관측(aiplan)은 ai 행 뒤·end 앞에 덧붙으며, 없으면 기존 덤프 바이트 그대로다. 비교 도구도 같은 행(22칸)을 읽는다. (2026-12-24 E3011)
+test('Session 덤프 aiplan 행은 선택 관측이며 기존 행과 바이트를 보존한다', () => {
+    const input = sample('patch1078'), legacy = formatSessionStateDump(input);
+    input.aiPlans = []; assert.equal(formatSessionStateDump(input), legacy);
+    const plan = ['improved', 'selected', 1, 21, 132, 128, 57, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0].join('\t');
+    input.aiPlans = [[2, plan], [3, ['legacy', 'none', ...Array(18).fill(0)].join('\t')]];
+    const result = formatSessionStateDump(input);
+    assert.ok(result.endsWith(`aiplan\t2\t${plan}\naiplan\t3\tlegacy\tnone${'\t0'.repeat(18)}\nend\n`));
+    assert.equal(result.replace(/^aiplan\t.*\n/gmu, ''), legacy);
+    const parsed = parseSessionDump(result);
+    assert.ok(parsed.rows.get('aiplan:2').length === 22 && parsed.order.at(-2) === 'aiplan:3');
+    assert.throws(() => parseSessionDump(result.replace('world\t1', 'world\t0')), /Session 덤프/); // 월드 없는 덤프에는 aiplan 행이 올 수 없다.
 });

@@ -240,6 +240,8 @@ export class RawCampaignSessionOwners {
     aiBridgePlanning = null; aiBridgeStrategies = null; aiBridgeDisabled = false;
     // 현재 AI 전체 프레임 실행 장치다.
     aiRuntime = null;
+    // 20차 개선 AI: token별 전략 판본과 계획(AiImprovedDirector)이다. 원본 0xb08 본체와 별도로 Session이 소유하며 저장하지 않는다. (2026-12-24 E3011)
+    aiImproved = null;
     // 원본 실행 시간 측정 전역의 Session 초기값이다.
     aiTiming = 1;
     // 다리 위 이동체의 대피 처리기와 원본 수명 경계다.

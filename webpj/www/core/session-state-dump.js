@@ -71,8 +71,9 @@ export function captureSessionDumpBase(edition, frame, random, kernel) {
 }
 
 // 같은 Client가 소유한 현재 Session의 풀·Player·SP·Graph·장부를 공통 관측에 추가한다. 관측 사본을 만들어 이후 상태 변경과 구별한다. (2026-11-19 WB04-E867)
-export function captureSessionStateDump(edition, frame, random, kernel, session = null, { includeAi = false } = {}) {
-    if (typeof includeAi !== 'boolean') throw new TypeError('Session AI 관측 선택은 불리언이어야 합니다.');
+// includeAiPlans(2026-12-24 E3011 추가): includeAi 와 함께 참이면 20차 개선 AI 관측(`aiplan` 행, cpppj SessionStateDump 의 aiPlans)도 덧붙인다. 기본은 거짓이라 기존 덤프·오라클 바이트를 그대로 유지한다.
+export function captureSessionStateDump(edition, frame, random, kernel, session = null, { includeAi = false, includeAiPlans = false } = {}) {
+    if (typeof includeAi !== 'boolean' || typeof includeAiPlans !== 'boolean') throw new TypeError('Session AI 관측 선택은 불리언이어야 합니다.');
     const input = captureSessionDumpBase(edition, frame, random, kernel);
     if (!session) return input;
     const core = session.core();
@@ -95,6 +96,8 @@ export function captureSessionStateDump(edition, frame, random, kernel, session 
         for (let owner = 1; owner < 9; owner += 1) {
             const token = session.participation().brain(owner);
             if (token) input.ais.push({ owner, token, body: session.aiMemory().bytes(token).slice() });
+            // 20차: 본문이 있는 owner 의 전략 판본과 거점 관측이다. 읽기 전용이며 AI를 실행하지 않는다. (2026-12-24 E3011)
+            if (token && includeAiPlans) { const plan = session.aiImprovedObservation(owner); if (plan) (input.aiPlans ??= []).push([owner, plan]); }
         }
     }
     return input;
@@ -156,5 +159,7 @@ export function formatSessionStateDump(input) {
         rows.push(['ai', ai.owner, ai.token, ...AI_FIELDS.map((offset) => view.getUint32(offset, true)),
             ...AI_DEADLINES.map((offset) => view.getBigUint64(offset, true).toString())].join('\t'));
     }
+    // 20차 개선 AI 관측을 별도 행으로 덧붙인다. 기존 ai 행의 열 수와 순서는 바꾸지 않는다. (2026-12-24 E3011)
+    for (const [owner, text] of input.aiPlans ?? []) rows.push(`aiplan\t${owner}\t${text}`);
     return `${rows.join('\n')}\nend\n`;
 }

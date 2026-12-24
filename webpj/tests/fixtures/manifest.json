@@ -41985,6 +41985,35 @@
         "cpppj/src/client/QuickHelpList.cpp": "c42b1c5a9",
         "cpppj/src/client/QuickHelpWindow.cpp": "1d5b1f437"
       }
+    },
+    {
+      "id": "src-ai-improved-weights",
+      "path": "cpppj/src/o/AiImprovedStrategy.h",
+      "kind": "source",
+      "edition": "10.78",
+      "required": false,
+      "producer": "cpppj 20차 개선 AI 소스(AiImprovedWeights 초기값, CP-AI20)",
+      "consumers": [
+        "webpj/tests/ai-improved-strategy.test.mjs"
+      ],
+      "modules": [
+        "webpj/www/core/ai-improved-strategy.js"
+      ],
+      "unit": "E3011",
+      "doc": "docs/webpj-elecpj-ai-improved-20261224.md",
+      "cpppjSources": [
+        "cpppj/src/o/AiImprovedStrategy.h"
+      ],
+      "scope": "전략 가중치 전체(AiImprovedWeights)의 이름·순서·값을 웹 표와 교차 확인(원본 10.78에 없는 20차 추가 기능이라 원본 관측 자료는 없다)",
+      "text": null,
+      "sha256": null,
+      "bytes": null,
+      "lines": null,
+      "fixtureCommit": "97c6c61ef",
+      "webCommit": "worktree",
+      "cpppjBasis": {
+        "cpppj/src/o/AiImprovedStrategy.h": "97c6c61ef"
+      }
     }
   ]
 }

@@ -166,6 +166,10 @@ export const WEB_ONLY = Object.freeze({
     'www/platform/game-platform.js': '웹 기본 기능과 주입된 호스트 기능/글꼴 제공자를 분리하는 플랫폼 경계(E1508, 원본 이식량에 가산하지 않음)',
     'www/platform/host-extensions.js': '명시적 호스트 기능 등록과 기존 오류/동작 fallback을 유지하는 플랫폼 경계(E1510, 원본 이식량에 가산하지 않음)',
     'www/platform/settings-transfer.js': '사용자 추가 요구의 전체 설정/진행 JSON 검증·복사·원문 복구 저장 경계(E1487, 웹 전용)',
+    // 20차 개선 AI(cpppj CP-AI20)의 순수 전략·연결 계층이다. cpppj 원천(o/AiImprovedStrategy·o/AiImprovedDirector)이 기준선 859f2b2f2 뒤의 새 단위라 행이 없으므로, 재기준선 때 이 두 항목을 지우고 새 행의 web 칸으로 옮긴다.
+    'www/core/ai-improved-strategy.js': '기준선 뒤 cpppj 20차 개선 AI의 순수 전략 계산 이식(o/AiImprovedStrategy, E3011). 재기준선 때 대응표 행으로 옮긴다',
+    'www/core/ai-improved-director.js': '기준선 뒤 cpppj 20차 개선 AI의 token별 계획 수명·프레임 연결 이식(o/AiImprovedDirector, E3011). 재기준선 때 대응표 행으로 옮긴다',
+    'www/core/raw-dais-multiplayer.js': '기준선 뒤 cpppj LAN 희생 Dais 훅 이식(o/RawDaisMultiplayer, E3010). E3010에서 등록이 빠져 E3011에서 표시했다. 재기준선 때 대응표 행으로 옮긴다',
     'www/core/mission-name-alias.js': 'MissionBegin 단추의 원본 오타 미션 이름(BC1Menu)을 웹 자산의 bc1menu76 으로 연결하는 별칭 표(WB04-E1245, 2026-11-23 사용자 결정)',
     // 일본어 배포 목록은 게임 규칙이 없는 웹 전용 자산 준비 설정이다(E1410).
     'www/platform/japanese-font.js': 'WOFF2가 없는일본어글꼴을Google Fonts CSS/FontFaceSet으로준비하고실패/취소를처리하는웹전용경계(E1412)',
