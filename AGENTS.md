@@ -167,7 +167,7 @@
              (x86-64, AMD64 플랫폼 대상으로 개발하되, ARM 플랫폼용 Windows 11 지원도 고려한다.)
   dotnetpj - C# + MonoGame 기반으로 개발. cpppj 완성 후 이를 분석하여 개발.
              dotnetpj 또한 일단은 기존 게임과 완전히 동일하게 동작하는 것을 목표로 개발 후, 요구사항을 반영한다.
-             cpppj 의 4~15차 목표 내용이 dotnetpj 후순위 요구사항에도 포함된다.
+             cpppj 의 3~15차 목표 내용이 dotnetpj 후순위 요구사항에도 포함된다.
              리눅스 (x86-64), 맥 (애플실리콘)용 개발은 후순위이다.
              (리눅스와 맥의 경우 설정 및 캠페인, 로그 저장 경로에서 %USERPROFILE% 자리에 $HOME/.netstorm 을 대신 사용한다.)
              Vulkan 및 DirectX 12 지원 (범용성을 위해 Vulkan 우선 진행, 이후 DirectX 12 지원 추가)
@@ -213,7 +213,7 @@
              10차 - webpj 에서 제외됐던 멀티플레이, Edit 관련 버그도 대상에 포함한다.
              14차 - webpj 의 JS 모드 API 를 그대로 사용하며, QuickJS 엔진은 사용하지 않는다.
              19차 - cpppj 의 R.exe 서버 역할을 대신할 수 있는 node.js 기반 서버 개발 (별도의 js 스크립트로, 따로 단독 실행할 수 있도록 구현)
-             그 외 (6, 11, 12, 13차 포함) webpj 에 있는 기능은 모두 포함한다.
+             그 외 (3, 6, 11, 12, 13차 포함) webpj 에 있는 기능은 모두 포함한다.
           dotnetpj 의 18차 작업이 elecpj 에도 포함된다.
            메인 메뉴 진입 전 "클릭하여 시작" 화면은 webpj 와 같이 유지한다.
            글꼴은 CDN 을 사용하지 않고 배포판 내 fonts 디렉토리의 파일만 사용한다. (맥은 Netstorm.app/Contents/Resources/fonts)
