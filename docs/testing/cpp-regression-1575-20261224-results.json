@@ -1,0 +1,54 @@
+{
+  "unit": 1575,
+  "date": "2026-12-24",
+  "host": "HJOW-X3D",
+  "sourceCommit": "32dee3dc148d9b4235c6652c2b33f7ac1036e6e8",
+  "generator": "Visual Studio 17 2022 x64",
+  "msbuildVersion": "17.14.60",
+  "msvcVersion": "14.44.35207",
+  "configureExit": 0,
+  "fullTestBuildExit": 1,
+  "fullCtestExecuted": false,
+  "fullTestBuildErrors": [
+    {
+      "file": "cpppj/tests/ScriptJsonTests.cpp",
+      "line": 18,
+      "code": "C3850",
+      "invalidUniversalCharacterNames": ["D800", "DFFF"]
+    },
+    {
+      "file": "cpppj/tests/ScriptJsonTests.cpp",
+      "line": 25,
+      "code": "C3850",
+      "invalidUniversalCharacterNames": ["D800", "DC00"]
+    }
+  ],
+  "focusedTarget": "netstorm_campaign_test_play_tests",
+  "focusedBuildExit": 0,
+  "focusedCommand": "cpppj/build/bin/Release/netstorm_campaign_test_play_tests.exe --filter CampaignTestPlay_Actual",
+  "focusedExit": 0,
+  "focusedPassed": 4,
+  "focusedFailedChecks": 0,
+  "focusedCases": [
+    "CampaignTestPlay_ActualStartAttachesLocalAi",
+    "CampaignTestPlay_ActualAlliedMissionAi",
+    "CampaignTestPlay_ActualAiPolicyDistribution",
+    "CampaignTestPlay_ActualBreakingThroughKeepsNoSacrificeUnderImproved"
+  ],
+  "userData": "extracted/cpp-regression-1575/user-data",
+  "sourceFilesChanged": false,
+  "productHashes": {
+    "Netstorm.exe": "40cfcf8ae7c915ed0ad77fa1fc8e6a1111744e971bba7ce07485e70edcb684f6",
+    "R.exe": "1385e529f8f871e9ef5922acaa47eba4d19fe02d426f053306a773ad7f1abe93"
+  },
+  "focusedExeSha256": "80d09691d8fc4e15373591e1a776f54a9ef22d9713f69e32173ebcae01ddff37",
+  "evidenceRoot": "extracted/cpp-regression-1575",
+  "lastSuccessfulFullCtest": {
+    "unit": 1572,
+    "registered": 5553,
+    "completed": 5553,
+    "failedChecks": 0,
+    "ctestExit": 0
+  },
+  "limitations": "현재 전체 netstorm_tests 컴파일이 ScriptJsonTests.cpp의 C3850 네 건으로 실패해 CTest 전체를 실행하지 않았다. CP1572의 5,553/5,553 결과는 이전 전체 성공 기준이다."
+}

@@ -1,5 +1,7 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
+**CP1575 회귀 결과 기록(2026-12-24): HJOW-X3D에서 Release 시험 대상을 컴파일했다. 최신 `netstorm_tests`는 `ScriptJsonTests.cpp`의 C3850 4건으로 빌드 종료1; 전체 CTest는 실행하지 않았다. CP1573에서 추가된 독립 `CampaignTestPlay_Actual` 필터는 타깃 컴파일 종료0·4/4 통과다. 코드/시험 소스 수정은 없다. 마지막 성공 전체 회귀는 CP1572의5,553/5,553이다. [보고서](docs/testing/cpp-regression-1575-20261224.md)·[결과](docs/testing/cpp-regression-1575-20261224-results.json). 다음 새 단위1576.**
+
 **CP1574 완료(2026-12-24): HJOW-X3D의 VS2022/MSVC에서 테스트 코드를 끄고 cpppj 제품만 컴파일했다. `RetiredSiteText.cpp`의 C++ 표준 라이브러리 미지원 `std::regex::multiline`을 명시적 줄바꿈 경계 패턴으로 바꾸고 선행 줄바꿈을 보존해 삭제/치환 의미를 유지했다. Release `NetstormCpp`·`NetstormRoot` 빌드 종료0, 각각 `Netstorm.exe`·`R.exe` 생성 완료. 게임 실행·테스트 컴파일은 하지 않았다. 다음 새 단위는1575다.**
 
 **CP1572 완료(2026-12-24): CP-AI20-T1을 진행했다. ① 직선이 남의 섬에 막힌 거점은 거친 격자(4칸 블록) 우회 경로의 경유점을 따라 한 구간씩 다리를 잇고, ② 우세할 때는 원본의 신전 연결 목표처럼 적 신전(없으면 사제) 쪽으로 다리를 직접 이어 사제 포획 마무리를 가능하게 했다. 집중142/142·기본 전체5,553/5,553(실패0). 1-1~1-5 두 시드 비교는 승리 수 기존4/10·개선4/10로 같고 개선이1-1 두 시드를 모두 이겼다(우위 입증 표본은 아님). 제품1572·[ZIP1572](docs/testing/cpp-final-package-1572-20261224.md)(2,138항목 전수·설치본 실행 확인)·마지막 디컴파일 PC HJOW-Athlon 유지. DN2.448·WB/EL E3012에 반영했고 DN 정기 전체 회귀2.447(11,418)·WB 실제 Chromium/EL Electron 스모크를 확인했다. 다음 새 단위1573. [후속/검증](docs/exe/cpp-ai-improved-followup-1572-20261224.md)·[인계](#ai-improvement-stage20).**
@@ -134,6 +136,7 @@
 
 - [x] **CP-ZIP-3 새 3차 반영 최종 ZIP(1568 완료).** ZIP2,138항목 전수·실행 후 설치 불변·언어6/생산6/MOD2/두 서버 Client4 총18회 정상 종료·희생/랭크/저장·보호 불변. 첫 준비4회 실패와 최종 통과를 구별한다. [근거](docs/testing/cpp-final-package-1568-20261224.md).
 - [x] **CP-REG-10 새 3차 반영 기본 전체 회귀(1567 완료).** 등록/완료5,531·실패 체크0·종료0·보호 불변. 검사 포트의 OS 예약 구간 건너뛰기를 교정했고 제품1566은 그대로다. [근거](docs/testing/cpp-regression-1567-20261224.md).
+- [x] **CP-REG-11 CP1573 보류 시험의 HJOW-X3D 재시도 결과 기록(1575).** Release `netstorm_tests` 컴파일에서 `ScriptJsonTests.cpp`의 잘못된 universal-character-name C3850 4건으로 종료1, 전체 CTest 미실행을 기록했다. 별도 캠페인 시험 타깃은 재컴파일 종료0, `CampaignTestPlay_Actual` 4/4 통과다. 사용자 지시에 따라 실패 원인 코드는 수정하지 않았다. 마지막 전체 성공 기준은 CP1572 5,553/5,553으로 유지한다. [보고서](docs/testing/cpp-regression-1575-20261224.md)·[결과](docs/testing/cpp-regression-1575-20261224-results.json).
 - [x] **CP-REG-9 새 제보 반영 뒤 기본 전체 회귀(1556 완료).** 실제 등록/완료5,503·실패 체크0·CTest 종료0. 제품1555·원문/보호 불변,670.39초. [근거](docs/testing/cpp-regression-1556-20261224.md).
 - [x] **CP-ZIP-2 새 제보 반영 최종 ZIP(1557 완료).** 최신 제품/자산 ZIP2,138항목 전수·압축 해제 뒤6언어 표시·생산6회·동봉MOD2개 총14회 정상 종료0, 설치 전파일/보호 불변을 확인했다. [최종 배포/근거](docs/testing/cpp-final-package-1557-20261224.md).
 
@@ -789,7 +792,9 @@ ZIP: `extracted/cpp-m8-1327/NetstormReborn-11.01-cpppj.zip`(205,883,413바이트
 | 실제 미션 하네스 | 옛 AGENTS 해시 때문에 passed:false 기록이 있다. 실행/종료 결과와 보호 해시를 따로 확인한다. |
 | 전체 회귀(1481) | 2026-12-18 제품1479: 주 CTest `0xc0000409` 중단, 집중131개 중124개 통과·7개 실패, GUI12/13, ZIP 원천 대조 미대응516. 집중131개·GUI 묶음의 최근 전체 실행이며, 주 검사 최신 결과는 아래1514다. 실패는 [CP-REG](#cp-reg)에서 판정한다. [1481](docs/testing/cpp-regression-20261218.md) |
 | 주 CTest 전체(1514) | 2026-12-21 제품1514: 중단 없이5,484사례 완료, 5,407통과·77실패사례·237실패체크(312.52초, CTest exit8). 1513에서 중단 전 완료했던1,950사례의 판정은 동일하다. 잔여는 CP-REG-2/3의46사례와 CP-REG-7의31사례다. [1514](docs/testing/cpp-construction-cleanup-1514-20261221.md) |
-| **주 CTest 전체(1556, 현행)** | **5,503/5,503통과·0실패체크·CTest 종료0(670.39초)**. 제품1555의 새 제보/안내 교정을 반영했다. focused131/GUI전체 새 전수 실행은 아니다. [1556](docs/testing/cpp-regression-1556-20261224.md) |
+| **주 CTest 전체(1575 재시도)** | 현행 `netstorm_tests` 새 컴파일이 `ScriptJsonTests.cpp` C3850 4건으로 종료1, 전체 CTest는 미실행. 독립 `CampaignTestPlay_Actual`은4/4 통과. 마지막 성공 전체는 제품1572의5,553/5,553이며 이번 결과로 전체 통과를 주장하지 않는다. [1575](docs/testing/cpp-regression-1575-20261224.md) |
+| 주 CTest 전체(1572, 마지막 성공) | 등록/완료5,553·실패체크0·종료0(341.79초), 제품1572. focused131/GUI전체 새 전수 실행은 아니다. [1572](docs/exe/cpp-ai-improved-followup-1572-20261224.md) |
+| **주 CTest 전체(1556, 이전)** | **5,503/5,503통과·0실패체크·CTest 종료0(670.39초)**. 제품1555의 새 제보/안내 교정을 반영했다. focused131/GUI전체 새 전수 실행은 아니다. [1556](docs/testing/cpp-regression-1556-20261224.md) |
 | **주 CTest 전체(1545, 이전)** | **5,494/5,494통과·0실패체크·CTest 종료0**. 실제 등록/완료 이름 순서 일치·최초77이름 전부 포함/통과. 제품1529 유지, 위1514의 과거 실패는 모두 마감했다. focused131/GUI전체 재실행은 아니다. [1545](docs/testing/cpp-regression-final-1545-20261221.md) |
 
 변경 전과 같은 실패인지 실제 기준선으로 비교한다. 과거 세부 로그·수치는 보관본4.2에 있다.
