@@ -4385,3 +4385,33 @@ Spells
 ---
 주문
 ===
+***
+Connect to Multiplayer Server
+---
+멀티플레이 서버에 접속
+===
+***
+Find Multiplayer Server
+---
+멀티플레이 서버 검색
+===
+***
+Multiplayer Server IPv4[:port]?
+---
+멀티플레이 서버 IPv4[:포트]?
+===
+***
+Invalid server address. Enter IPv4[:port], port 1-65535.
+---
+서버 주소가 잘못되었습니다. IPv4[:포트] 형식과 포트 1~65535를 사용하세요.
+===
+***
+Multiplayer server connection failed. Check the address and port.
+---
+멀티플레이 서버에 접속하지 못했습니다. 주소와 포트를 확인하세요.
+===
+***
+Contacting multiplayer server.
+---
+멀티플레이 서버에 접속 중입니다.
+===

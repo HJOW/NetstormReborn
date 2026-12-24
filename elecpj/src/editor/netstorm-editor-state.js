@@ -385,7 +385,8 @@ export class NetstormEditorState {
             try {
                 const result = installNetstormEditorMainMenu(app, this.#context, this.#devices, this.#state, this.#savedState, { ...this.#controls,
                     installPreparedFort: () => this.#installPreparedFort(false), editorPlayers: () => reinstallNetstormEditorPlayers(app, this.#active) });
-                this.#mainMenuPending = this.#context.local.state().next[0] === 4; return result;
+                this.#mainMenuPending = this.#context.local.state().next[0] === 4;
+                return result;
             } finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
         }
         if (selected === 6 && this.#polling) {
@@ -429,7 +430,23 @@ export class NetstormEditorState {
         // cpppj CleanupNativeStateWorld는 Native 전송 장치를 쓰는 Client의 Fort/전투를 전체 파일로 저장한 뒤 반납한다. 메타 진입도 같은 저장을 쓴다(EL-9-30, 2026-12-18 E2802).
         const devices = this.#context.storage.usesNativeTransmissionDevices?.() && !(this.#lanWorld && app._campaignWorld === this.#lanWorld) ? { ...this.#devices,
             cleanupWorld: reason => cleanupNetstormStateWorld(app, reason, { saveFort: slot => network.saveFortSnapshot(slot, false), saveBattle: slot => network.saveFortSnapshot(slot, true) }) } : this.#devices;
-        return installNetstormMetaState(app, this.#context, this.#files, devices, network, { request, diagnostic: (kind, message) => console.info('Netstorm Meta State:', kind, message) });
+        // 직접 서버 접속이면 State19의 검색(34) 요청 대신 입력 주소를 같은 36 블록에 쓰고 36을 요청한다(cpppj UberEditor.inc hooks.request, 2026-12-24 EL-MPIP-1).
+        const direct = network.directMeta?.(), local = this.#context.local;
+        const metaRequest = next => {
+            if (next !== 34 || !direct?.active) return request(next);
+            direct.writeFound(local.state().immediate, network.client().configuration().getInt('rootServerBasePort'));
+            return request(36);
+        };
+        return installNetstormMetaState(app, this.#context, this.#files, devices, network, { request: metaRequest, diagnostic: (kind, message) => console.info('Netstorm Meta State:', kind, message) });
+    }
+
+    // 직접 서버 접속 실패(State20) 뒤 메인 메뉴가 공개되면 번역한 안내를 한 번만 띄운다. cpppj UberGump의 directMetaFailed 소비와 같다(2026-12-24 EL-MPIP-1).
+    #showDirectMetaFailure() {
+        const app = this.#live(), network = app.platform?.extensions.invoke('network.client', () => null, app), direct = network?.directMeta?.();
+        if (!direct?.takeFailure()) return;
+        const tr = value => app._resources.translate(value);
+        this.#controls.startup.tell('<p>' + lanHtmlText(tr('Multiplayer server connection failed. Check the address and port.')) + '\n$Button=' + tr('OK') + ',Tell,Blank\n', 440, 0);
+        app._clientGuide.pending().phase = ClientPhase.Dialog; app._displayDirty = true;
     }
 
     // Save as는 지금 게시한 같은 편집 Session/정상 checkpoint만 빌린다. 다른 World의 저장 장치를 재사용하지 않는다.
@@ -605,7 +622,7 @@ export class NetstormEditorState {
         this.#polling = true;
         try {
             this.#state.poll();
-            if (next === 4) this.#mainMenuPending = false;
+            if (next === 4) { this.#mainMenuPending = false; this.#showDirectMetaFailure(); } // 메뉴 공개 뒤 직접 접속 실패 안내(2026-12-24 EL-MPIP-1)
             const active = this.#active; // State3 continuation이 실제 current1/2로 바뀌어 확정된 경우도 같은 UI 공개를 이어 받는다.
             if (active?.world === app._campaignWorld && active?.install.checkpoint.state.ready && active.ui.state.tailReady && !active.ui.state.committed) active.ui.complete();
             return true;

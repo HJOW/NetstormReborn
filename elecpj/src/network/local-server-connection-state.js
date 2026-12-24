@@ -5,12 +5,15 @@ export const SELF_SERVER_ADDRESS='127.0.0.1';
 // 선택한 시점의 현재 물리만 요구한다. 다른 State의 부가 인자는 읽지 않는다.
 function current(state) { if(!(state?.current instanceof Uint32Array)||state.current.length!==36)throw new RangeError('로컬 접속의 실제 현재144BYTE 부족');return state.current; }
 // 선택된 장치만 요구해 앞선 안내/닫힘 효과를 보존한다.
-function invoke(hooks,step) { if(typeof hooks?.[step.name]!=='function')throw new Error('로컬 접속의 실제 장치 미연결:'+step.name);return hooks[step.name](...step.args); }
+// direct는 선택 장치다. 없으면 원문 경로(직접 접속 아님)로 본다(2026-12-24 EL-MPIP-1).
+function invoke(hooks,step) { if(step.name==='direct'&&typeof hooks?.direct!=='function')return false;if(typeof hooks?.[step.name]!=='function')throw new Error('로컬 접속의 실제 장치 미연결:'+step.name);return hooks[step.name](...step.args); }
 // 실제 장치의 반환 위치에서만 재개하는 원문 한 몸체다. 공통 phase 확정은 바깥 Run에 남긴다.
 function* steps(state,selected) {
     if(current(state)[0]!==selected)throw new Error('로컬 접속의 실제 current 계약');
     if(selected===36){
-        yield{name:'progress',args:['Local %s server found.',true]};yield{name:'closeDiscovery',args:[]};
+        // 직접 서버 접속은 검색 결과가 아니라 입력 주소라 문구를 바꾼다(direct 장치가 참일 때, 2026-12-24 EL-MPIP-1).
+        const direct=yield{name:'direct',args:[]};
+        yield direct?{name:'progress',args:['Contacting multiplayer server.',false]}:{name:'progress',args:['Local %s server found.',true]};yield{name:'closeDiscovery',args:[]};
         const block=current(state),bytes=new Uint8Array(block.buffer,block.byteOffset,block.byteLength),end=bytes.indexOf(0,8); // 닫기 뒤 실제 현재 주소와 포트를 다시 읽는다.
         if(end<0)throw new RangeError('메타36 현재 주소 NUL 물리 없음');const endpoint=Array.from(bytes.subarray(8,end),(byte)=>String.fromCharCode(byte)).join('');yield{name:'connect',args:[endpoint,block[0x30/4],1]};state.next[0]=26;state.next[0x34/4]=1;
     }else if(selected===38){

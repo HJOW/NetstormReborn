@@ -33,7 +33,7 @@ test('Native 주소 버튼 뒤 죽은 Tell은 같은 프레임에서 반납하�
 test('같은 Fort의 LAN 선택은 네 실제 Connect 단추·기본 주소를 표시하고 주소 확정 뒤 같은 World로 복귀한다',async(t)=>{
     const s=scene(t),app=s.app,world=app._campaignWorld,local=app._clientLocal,players=app._clientPlayers,queue=app._clientInputQueue;
     try {
-        app._gameData.set('lanServerAddress','');const first=open(app);assert.deepEqual(first.buttons.map((button)=>button.command.argument),['2','3','4','6']);assert.equal(first.requested.width,440);assert.match(first.content.styleText,/127\.0\.0\.1/u);
+        app._gameData.set('lanServerAddress','');const first=open(app);assert.deepEqual(first.buttons.map((button)=>button.command.argument),['2','3','4','7','9','6']);assert.equal(first.requested.width,440);assert.match(first.content.styleText,/127\.0\.0\.1/u);
         choose(app,4);assert.ok(app._campaignInputDialogOpen());assert.equal(first.closed,true);replaceInput(app,'192.168.0.12:2727');assert.equal(frame(app),true);const resumed=app._mainMenu.dialog;assert.notEqual(resumed,first);assert.match(resumed.content.styleText,/192\.168\.0\.12:2727/u);assert.equal(app._gameData.get('lanServerAddress'),'192.168.0.12:2727');assert.equal(app._campaignWorld,world);assert.equal(app._clientLocal,local);assert.equal(app._clientPlayers,players);assert.equal(app._clientInputQueue,queue);assert.equal(local.state().next[0],0);assert.equal(app._campaignInputDialogOpen(),0);
         choose(app,6);app._clientGump.lifetime().cleanup();assert.equal(resumed.closed,true);assert.equal(app._mainMenu.dialog,null);const tokens=[...app._clientGump.createState().entries].filter((token)=>token&&app._clientGump.node(token) instanceof MultiplayerOptionsWindowNode);assert.equal(tokens.length,1);
     } finally { await s.finish(); }
@@ -66,7 +66,7 @@ test('LAN 선택의 host/join/Start는 실제 선택 인자를 전달하며 자�
     const s=scene(t),app=s.app,calls=[],owner=new NetstormLanChoice(app,{start:(...args)=>calls.push(args),input:()=>calls.push('input'),options:()=>calls.push('options')});
     try {
         const dialog=owner.open();owner.event(2);owner.event(3);owner.event(5);assert.deepEqual(calls,[[true,false],[false,false],[true,true]]);app._openTell('Credits');const foreign=app._mainMenu.dialog;assert.notEqual(foreign,dialog);owner.close();assert.equal(dialog.closed,true);assert.equal(foreign.closed,false);assert.equal(app._mainMenu.dialog,foreign);app._mainMenu.setDialog(null);
-        assert.throws(()=>owner.event(7),/범위/u);owner.open();const world=app._campaignWorld;app._campaignWorld=null;assert.throws(()=>owner.resume(),/일반 Fort/u);app._campaignWorld=world;const local=app._clientLocal;app._clientLocal={};assert.throws(()=>owner.open(),/교체/u);app._clientLocal=local;owner.dispose();owner.dispose();assert.throws(()=>owner.open(),/반납/u);
+        assert.throws(()=>owner.event(10),/범위/u);owner.open();const world=app._campaignWorld;app._campaignWorld=null;assert.throws(()=>owner.resume(),/일반 Fort/u);app._campaignWorld=world;const local=app._clientLocal;app._clientLocal={};assert.throws(()=>owner.open(),/교체/u);app._clientLocal=local;owner.dispose();owner.dispose();assert.throws(()=>owner.open(),/반납/u);
     } finally { owner.dispose();await s.finish(); }
 });
 

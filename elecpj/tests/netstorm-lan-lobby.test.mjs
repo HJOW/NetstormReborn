@@ -107,7 +107,7 @@ test('대기실 취소/재호스트는 자기 창·소켓만 닫고 같은 Clien
 
 test('실제 bind 실패는 Back을 표시하며 같은 선택/포트의 후속 재시도를 성공으로 꾸미지 않는다',async(t)=>{
     const a=scene(t),b=scene(t,78901,'Second'),port=await chooseLobbyPort();for(const s of [a,b])s.app._gameData.setInt('lanLobbyPort',port);
-    open(a);choose(a,2);await shown(a);open(b);choose(b,2);await shown(b);assert.equal(b.ui().current(),null);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['1']);assert.match(b.app._mainMenu.dialog.content.styleText,/LAN/u);assert.equal(b.app._clientLocal.state().next[0],0);pressNative(b,'Back',1);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['2','3','4','6']);await a.finish();choose(b,2);await shown(b);assert.ok(b.ui().current());
+    open(a);choose(a,2);await shown(a);open(b);choose(b,2);await shown(b);assert.equal(b.ui().current(),null);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['1']);assert.match(b.app._mainMenu.dialog.content.styleText,/LAN/u);assert.equal(b.app._clientLocal.state().next[0],0);pressNative(b,'Back',1);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['2','3','4','7','9','6']);await a.finish();choose(b,2);await shown(b);assert.ok(b.ui().current());
 });
 
 test('새 Fort 설치는 현재 대기실 창/소켓을 먼저 닫고 같은 포트로 다음 host를 열 수 있다',async(t)=>{

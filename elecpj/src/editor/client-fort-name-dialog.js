@@ -158,10 +158,11 @@ export class ClientFortNameDialog {
         finally { this.#buildingRoot = 0; this.#opening = false; }
     }
     // 원문 HTML 안내·모드·후속 섹션으로 공통 모달을 연다. 부분 생성 실패도 같은 소유 목록으로 정리한다.
-    openHtml(mode,title,continuation) {
+    // initial은 입력란에 먼저 넣을 글자다(생략 시 빈칸, 2026-12-24 EL-MPIP-1 직접 서버 주소의 마지막 값·거부한 입력).
+    openHtml(mode,title,continuation,initial='') {
         if(!this.#html)throw new Error('HTML 입력 전용 부모 필요');if(this.#opening)throw new Error('HTML 입력 생성 중 재진입');const existing=this.current();if(existing)return existing;
         for(const token of [...this.#owned])if(!this.#root.node(token))this.#owned.delete(token); // 이전 지연 삭제의 비소유 토큰만 정리한다.
-        this.#opening=true;try{this.#current=this.#dialog.showInput(mode,title,continuation);this.#devices.changed();return this.#current;}catch(error){this.#current=0;this.close();throw error;}finally{this.#buildingRoot=0;this.#opening=false;}
+        this.#opening=true;try{this.#current=this.#dialog.showInput(mode,title,continuation);if(initial){const bytes=displayTextCodec.encode(initial);this.#entries.backend().setText(this.#root.node(this.#current).entry,String.fromCharCode(...bytes)+'\0');}this.#devices.changed();return this.#current;}catch(error){this.#current=0;this.close();throw error;}finally{this.#buildingRoot=0;this.#opening=false;}
     }
     // UTF-8 편집 요청을 같은 실제 표시 바이트 저장소에 설치한다. 생성 실패 시 부분 자식도 반납한다.
     openScenario(request) {

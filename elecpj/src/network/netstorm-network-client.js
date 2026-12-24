@@ -1,4 +1,5 @@
 // 자연 Netstorm Client의 실제 장기 객체와 보호 MessagePort/메타 전송을 한 세대에 묶는다.
+import {DirectMetaServer} from './direct-meta-server.js'; // 직접 서버 접속 상태(2026-12-24 EL-MPIP-1).
 import { difficultyGeyserCapacity } from '../../../webpj/www/core/ai-difficulty.js';
 import { availableDifficulty, readDifficultyUnlocks } from '../../../webpj/www/core/difficulty-option.js';
 import {ClientLanConnectionGlobals} from './client-lan-connection-globals.js';
@@ -73,6 +74,7 @@ import {generalBattleRecoveryContext} from './general-battle-recovery-context.js
 export class NetstormNetworkClient {
     #app;#host;#open;#context;#client;#record;#names=new RawFileName(); // 같은 앱 세대/실제 장기 물리와 원문 파일명 고리다.
     #pendingNativeBattle=null;#nativeBattle=null; // 1ah의 다음 Poll 예약과 진행 중인 Native State7 부모다.
+    #direct=new DirectMetaServer(); // 사용자 입력 멀티플레이어 서버 직접 접속 상태다. 메타 런타임 교체와 무관하게 같은 Client 수명이다(2026-12-24 EL-MPIP-1).
     #runtime=null;#ui=null;#channel=null;#opening=null;#closing=null;#disposed=false; // 실제 비동기 생성과 최종 반납을 같은 수명에 보유한다.
     #devicesShutdown=false; // 실제 Native 장치는 menu/World 반납 앞에서 한 번만 최종 종료한다.
     #state=null;#activating=null; // 명시 메타 UI가 준비한 실제 상태 어댑터이며 자동 LAN 진입은 하지 않는다.
@@ -86,6 +88,8 @@ export class NetstormNetworkClient {
     #checkpointDeleter; // Native 삭제와 별도 기록 삭제를 같은 거래 잠금으로 묶는 주입 장치다. 없으면 원래 직접 삭제를 유지한다. (2026-12-09 WB04-E1870)
     // 명시 openChannel은 실제 Node MessageChannel 검사용 장치이며 제품은 보호 window 포트만 사용한다.
     // createLanRecovery는 실제 복구 Client를 만드는 공장이며 없으면 Legacy 경로(원래 파일 factory)로 둔다. 렌더러 번들 안전을 위해 fs 의존 모듈을 직접 import하지 않고 공장으로 주입한다.
+    // 같은 Client의 직접 서버 접속 상태를 LAN 선택·State19 요청·메인 메뉴 안내가 빌린다(2026-12-24 EL-MPIP-1).
+    directMeta() { return this.#direct; }
     constructor(app,host,{openChannel=()=>openClientLanPort(host,app._view()),createLanRecovery=null,deleteLanRecoveryCheckpoint=null}={}) {
         const connections=app._clientConnections,ns=app._clientNsInfo,clock=app._gameClock,random=app._clientRandom,players=app._clientPlayers,gameplay=app._clientGameplay,storage=app._surfaceStorage,data=app._gameData;
         if(!(app._clientChallenge instanceof ClientChallengeGlobals)||!(connections instanceof ClientLanConnectionGlobals)||!(ns instanceof ClientLanNsInfoGlobals)||!clock||!random||!players?.initialized()||!storage||!data||typeof openChannel!=='function')throw new Error('자연 Client 네트워크의 실제 장기 물리/자산 미설치');
@@ -363,7 +367,7 @@ export class NetstormNetworkClient {
     }
     // 현재 UI/87BYTE 옵션과 실제 보호 포트가 준비된 뒤 같은 메타 Source를 한 번만 공개한다.
     ensureMeta(ui) {
-        this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options,refreshInfo:ui?.refreshInfo??(()=>refreshClientNsInfo(this.#app)),metaFirst:ui?.metaFirst??(()=>this.pollMetaDisplay()),metaSecond:ui?.metaSecond??(()=>this.buildMetaScene()),metaThird:ui?.metaThird??(()=>refreshClientNsInfo(this.#app))}; // 별도 제공자가 없으면 같은 Client의 실제 HUD를 사용한다.
+        this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options,direct:this.#direct,refreshInfo:ui?.refreshInfo??(()=>refreshClientNsInfo(this.#app)),metaFirst:ui?.metaFirst??(()=>this.pollMetaDisplay()),metaSecond:ui?.metaSecond??(()=>this.buildMetaScene()),metaThird:ui?.metaThird??(()=>refreshClientNsInfo(this.#app))}; // 별도 제공자가 없으면 같은 Client의 실제 HUD를 사용한다.
         this.#opening=(async()=>{const channel=await this.ensureChannel();this.#live();loadClientRootServerList(this.#client,this.#host);const runtime=new MetaConnectionRuntime(this.#client,channel,this.#host,this.#ui);this.#runtime=runtime;this.#context.connections.packetSources().publishMeta(runtime);return runtime;})();const pending=this.#opening;pending.then(()=>{if(this.#opening===pending)this.#opening=null;},()=>{if(this.#opening===pending)this.#opening=null;});return pending;
     }
     // 실제 현재 메타 소유자가 없으면 생성하거나 송신 성공을 합성하지 않는다.

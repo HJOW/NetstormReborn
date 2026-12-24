@@ -118,17 +118,21 @@ function lanValues(config) {
         if (port > 0 && port <= 65535) values[name] = port;
     }
     if (address && address.length <= 255) values.lanServerAddress = address;
+    // 직접 서버 접속의 마지막 유효 주소다. cpppj·dotnetpj와 같은 options.cfg 키를 읽는다(2026-12-24 EL-MPIP-1).
+    const meta = config.getRaw('multiplayerServerAddress')?.trim();
+    if (meta && meta.length < 80) values.multiplayerServerAddress = meta;
     return values;
 }
 
 // 확인한 서버 주소 한 값만 cfg에 쓴다. 포트를 비롯한 다른 키는 그대로 둔다. (2026-12-22 EL-9-40)
 function writeLanOptions(bytes, json) {
     const parsed = json === null ? { version: 1, values: {} } : JSON.parse(json), values = parsed?.values;
-    if (!parsed || parsed.version !== 1 || !values || typeof values !== 'object' || Array.isArray(values) || Object.keys(values).some(name => name !== 'lanServerAddress')) throw new Error('LAN 설정 JSON 형식이 올바르지 않습니다.');
-    const address = values.lanServerAddress;
+    if (!parsed || parsed.version !== 1 || !values || typeof values !== 'object' || Array.isArray(values) || Object.keys(values).some(name => name !== 'lanServerAddress' && name !== 'multiplayerServerAddress')) throw new Error('LAN 설정 JSON 형식이 올바르지 않습니다.');
+    const address = values.lanServerAddress, meta = values.multiplayerServerAddress; // 직접 서버 주소도 같은 묶음으로 쓴다(2026-12-24 EL-MPIP-1).
+    if (meta !== undefined && (typeof meta !== 'string' || meta.length >= 80 || /[\0\r\n]/u.test(meta))) throw new Error('멀티플레이어 서버 주소 값이 올바르지 않습니다.');
     if (address !== undefined && (typeof address !== 'string' || address.length > 255 || /[\0\r\n]/u.test(address))) throw new Error('LAN 서버 주소 값이 올바르지 않습니다.');
     const config = configuration(bytes);
-    try { if (address !== undefined) config.set('lanServerAddress', address); return encodeOptionsText(config.text); }
+    try { if (address !== undefined) config.set('lanServerAddress', address); if (meta !== undefined) config.set('multiplayerServerAddress', meta); return encodeOptionsText(config.text); }
     finally { config.dispose(); }
 }
 

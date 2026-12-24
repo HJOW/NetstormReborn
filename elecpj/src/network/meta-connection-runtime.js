@@ -65,20 +65,23 @@ export class MetaConnectionRuntime {
     // 같은 TCP/UDP/전체 callback owner만 배송한다. Node/주소/현재 슬롯을 다시 만들지 않는다.
     sharedNetwork() { this.#live();return new MissionNetwork({tcp:this.#tcp,udp:this.#udp,lifetime:this}); }
     // 현재 slot4의 flush→TCP Poll→UDP Poll이며 예외 뒤 guard를 반드시 반납한다.
-    pump() { this.#live();if(this.#pumping)throw new Error('메타 TCP/UDP 중첩 Poll 금지');if(typeof this.#ui.pendingState==='function')throw new Error('비동기 상태가 연결된 메타는 pumpAsync 필요');this.#pumping=true;try{this.#tcp.flush();this.#tcp.poll();this.#udp.poll();}finally{this.#pumping=false;} }
+    pump() { this.#live();this.#directDeadline();if(this.#pumping)throw new Error('메타 TCP/UDP 중첩 Poll 금지');if(typeof this.#ui.pendingState==='function')throw new Error('비동기 상태가 연결된 메타는 pumpAsync 필요');this.#pumping=true;try{this.#tcp.flush();this.#tcp.poll();this.#udp.poll();}finally{this.#pumping=false;} }
     // 실제 Raw Run이 끝날 때까지 FIFO 선두/Node depth를 유지하고 TCP 뒤 UDP의 같은 순회 위치로 복귀한다.
     pumpAsync() {
-        this.#live();if(this.#pumping)throw new Error('메타 TCP/UDP 중첩 Poll 금지');if(typeof this.#ui.pendingState!=='function')throw new Error('비동기 메타의 실제 상태 대여 없음');this.#pumping=true;
+        this.#live();this.#directDeadline();if(this.#pumping)throw new Error('메타 TCP/UDP 중첩 Poll 금지');if(typeof this.#ui.pendingState!=='function')throw new Error('비동기 메타의 실제 상태 대여 없음');this.#pumping=true;
         const pendingState=()=>{const pending=this.#ui.pendingState();if(pending===null||pending===undefined)return null;if(typeof pending?.then!=='function')throw new TypeError('메타 수신의 실제 Raw 상태 Promise 필요');this.#awaitingDelivery=true;return Promise.resolve(pending).finally(()=>{this.#awaitingDelivery=false;});}; // 실제 F 뒤에만 현재 대여를 읽는다.
         const pending=(async()=>{this.#tcp.flush();await this.#tcp.pollAsync(pendingState,()=>this.#live());this.#live();await this.#udp.pollAsync(pendingState,()=>this.#live());})().finally(()=>{this.#pumping=false;if(this.#asyncPump===pending)this.#asyncPump=null;});this.#asyncPump=pending;return pending;
     }
+    // 직접 서버 접속의 로그인 대기(26/27)가 15초를 넘으면 연결11을 끊고 다음 State를 20(실패)으로 쓴다. cpppj MetaConnectionRuntime::Pump의 기한 검사와 같다(2026-12-24 EL-MPIP-1).
+    #directDeadline() { const direct=this.#ui?.direct;if(!direct)return;const state=this.#client.localStateGlobals().state();if(!direct.takeExpired(state.phase[0]>>>0,this.#client.wallSeconds()))return;this.#client.writeDiagnosticLog(9,'직접 메타 접속 로그인 시간 초과: '+direct.endpoint+'\n');this.#client.connectionGlobals().disconnect(11);state.next[0]=20; }
     // UI 종료 요청만 실제 비동기 수신 복귀를 기다릴 수 있다. 동기 callback 안의 정리는 기존처럼 거부한다.
     waitForCallbacks() { this.#live();if(this.#pumping&&!this.#awaitingDelivery)throw new Error('메타 동기 callback 안에서 종료 대기 금지');return this.#asyncPump?Promise.allSettled([this.#asyncPump]).then(()=>{}):null; }
     // Native cleanup은 현재 실제 수신 외곽이 복귀하기 전 전체 owner를 반납하지 않는다.
     callbackActive() { return this.#pumping; }
     // endpoint 지역80BYTE/기본 포트를 먼저 해석한 뒤 실제 TCP10/11 선택과 LAN OS 정책을 사용한다.
     connect(endpoint,port,challenge) {
-        this.#live();const selected=resolveRootServerEndpoint(endpoint,port,()=>this.#client.configuration().getInt('rootServerBasePort'));return this.#track((async()=>{try{return await this.#tcp.connectPeerText(selected.host,selected.port,challenge?11:10);}catch(error){if(!(error instanceof TypeError)&&!(error instanceof RangeError))throw error;this.#client.writeDiagnosticLog(9,'메타 로컬 endpoint 접속 거부: '+error.message+'\n');return false;}})());
+        this.#live();this.#ui.direct?.arm(this.#client.wallSeconds()); // 직접 서버 접속이면 요청마다 새 15초 로그인 기한(2026-12-24 EL-MPIP-1).
+        const selected=resolveRootServerEndpoint(endpoint,port,()=>this.#client.configuration().getInt('rootServerBasePort'));return this.#track((async()=>{try{return await this.#tcp.connectPeerText(selected.host,selected.port,challenge?11:10);}catch(error){if(!(error instanceof TypeError)&&!(error instanceof RangeError))throw error;this.#client.writeDiagnosticLog(9,'메타 로컬 endpoint 접속 거부: '+error.message+'\n');return false;}})());
     }
     // 같은 현재 Core/TYPE 합계를 원문18BYTE 요청에 쓰고 실제 observer/선택10/11로 보낸다.
     sendRootLogin(connection) {
@@ -121,11 +124,11 @@ export class MetaConnectionRuntime {
     #currentCore() { const client=this.#client,storage=client.surfaceStorage(),core=client.coreDataGlobals().read(client.gameplayGlobals().player,storage.ownerMode.challenge>>>0,{assertion:(line)=>client.writeDiagnosticLog(9,'Player.cpp Core 진단:'+line+'\n')});if(!(core instanceof Uint8Array))throw new RangeError('메타 요청의 실제 현재 Core 물리 누락');return core; }
     // 실제20~27 부모다. 현재 NSInfo/소켓/UI를 빌리고 접속 준비 중 교체·최종 반납 뒤 쓰기를 거부한다.
     runLoginState(selected) {
-        this.#live();if(this.#loggingIn)throw new Error('메타 로그인 상태 중첩 실행');const client=this.#client,state=client.localStateGlobals().state();this.#loggingIn=true;
+        this.#live();if(this.#loggingIn)throw new Error('메타 로그인 상태 중첩 실행');const client=this.#client,state=client.localStateGlobals().state();this.#loggingIn=true;if(selected===20)this.#ui.direct?.markFailed(); // 직접 접속 실패면 메인 메뉴 안내를 예약한다(2026-12-24 EL-MPIP-1).
         const same=()=>{this.#live();if(client.localStateGlobals().state()!==state||state.current[0]!==selected)throw new Error('메타 로그인 준비 중 현재 State 교체');}; // 원문 void 접속의 완료값으로 현재 명령을 덮어쓰지 않는다.
         const call=(body)=>{this.#active++;try{const result=body();same();return result;}finally{this.#active--;}}; // 동기 callback이 원문 필드를 쓰기 전에 Client를 반납하지 못하게 한다.
         const invalid=()=>client.writeDiagnosticLog(9,'nextState.serverNum is invalid.\n'); // 원문의 같은 진단 문자열이다.
-        const hooks={progress:(text)=>call(()=>this.progress(text)),connect:(...args)=>this.connect(...args),status:(id)=>call(()=>this.#tcp.status(id)),open:(id)=>call(()=>this.#tcp.isOpen(id)),disconnect:(id)=>call(()=>client.connectionGlobals().disconnect(id)),request:(value)=>call(()=>this.#ui.request(value)),rootLogin:(id)=>call(()=>this.sendRootLogin(id)),challengeLogin:()=>call(()=>this.sendChallengeLogin()),
+        const hooks={direct:()=>Boolean(this.#ui.direct?.active),progress:(text)=>call(()=>this.progress(text)),connect:(...args)=>this.connect(...args),status:(id)=>call(()=>this.#tcp.status(id)),open:(id)=>call(()=>this.#tcp.isOpen(id)),disconnect:(id)=>call(()=>client.connectionGlobals().disconnect(id)),request:(value)=>call(()=>this.#ui.request(value)),rootLogin:(id)=>call(()=>this.sendRootLogin(id)),challengeLogin:()=>call(()=>this.sendChallengeLogin()),
             rootEndpoint:(index)=>call(()=>{const bytes=new Uint8Array(80);client.nsInfoGlobals().readServerFields(index,bytes.subarray(0,79));if(!bytes[0])invalid();const end=bytes.indexOf(0);return Array.from(bytes.subarray(0,end),(byte)=>String.fromCharCode(byte)).join('');}),
             challengeEndpoint:(index)=>call(()=>{const servers=client.nsInfoGlobals().servers;if(index<0||index>=servers.length){invalid();throw new RangeError('원문 NULL challenge endpoint의 물리 읽기 거부');}return servers[index];}),
         };
@@ -138,7 +141,7 @@ export class MetaConnectionRuntime {
         this.#live();if(this.#connectingState)throw new Error('로컬 접속 상태 중첩 실행');const state=this.#client.localStateGlobals().state();this.#connectingState=true;
         const same=()=>{this.#live();if(this.#client.localStateGlobals().state()!==state||state.current[0]!==selected)throw new Error('로컬 접속 준비 중 현재 State 교체');}; // 대기 중 다른 실제 명령을 이전 결과로 덮어쓰지 않는다.
         const call=(body)=>{this.#active++;try{return body();}finally{this.#active--;}}; // 동기 UI/정리 callback에서 전체 Client 반납을 막는다.
-        const pending=runLocalServerConnectionStateAsync(state,selected,{progress:(source,protocol)=>call(()=>this.progress(source,protocol)),closeDiscovery:()=>call(()=>{this.#udp.close();this.#client.connectionGlobals().disconnect(13);}),connect:(endpoint,port,challenge)=>this.connect(endpoint,port,challenge),localAddress:()=>this.#udp.localAddress(),request:(value)=>call(()=>this.#ui.request(value))},same).finally(()=>{this.#connectingState=false;});return this.#track(pending);
+        const pending=runLocalServerConnectionStateAsync(state,selected,{direct:()=>Boolean(this.#ui.direct?.active),progress:(source,protocol)=>call(()=>this.progress(source,protocol)),closeDiscovery:()=>call(()=>{this.#udp.close();this.#client.connectionGlobals().disconnect(13);}),connect:(endpoint,port,challenge)=>this.connect(endpoint,port,challenge),localAddress:()=>this.#udp.localAddress(),request:(value)=>call(()=>this.#ui.request(value))},same).finally(()=>{this.#connectingState=false;});return this.#track(pending);
     }
     // 현재34/35의 같은 Client CRT와 실제 UDP12를 사용한다. 서버 존재 및 팔레트는 선택 시 실제 장치만 요구한다.
     runLocalServerSearchState(selected) {
@@ -156,7 +159,7 @@ export class MetaConnectionRuntime {
     }
     // 현재 Client·NSInfo·연결표와 선택된 실제 UI를 State28~33에 결합한다.
     runConnectedState(selected) {
-        this.#live();if(this.#connectedState)throw new Error('메타 연결 상태 중첩 실행');const client=this.#client,local=client.localStateGlobals(),game=client.gameplayGlobals(),state=local.state(),ns=client.nsInfoGlobals(),ui=this.#ui;this.#connectedState=true;
+        this.#live();if(this.#connectedState)throw new Error('메타 연결 상태 중첩 실행');const client=this.#client,local=client.localStateGlobals(),game=client.gameplayGlobals(),state=local.state(),ns=client.nsInfoGlobals(),ui=this.#ui;this.#connectedState=true;if(selected===28)ui.direct?.answered(); // 로그인 응답을 받으면 직접 접속 기한을 지운다(2026-12-24 EL-MPIP-1).
         const same=()=>{this.#live();if(client.localStateGlobals().state()!==state||state.current[0]!==selected)throw new Error('메타 연결 준비 중 현재 State 교체');};
         const call=body=>{this.#active++;try{const value=body();same();return value;}finally{this.#active--;}};
         const required=(name,...args)=>{if(typeof ui[name]!=='function')throw new Error('메타 연결의 실제 UI 미연결:'+name);return ui[name](...args);};

@@ -23,12 +23,16 @@ export class NetstormLanChoice {
         if(dialog) { dialog.close();if(app._mainMenu?.dialog===dialog)app._mainMenu.setDialog(null);if(app._tellDialog===dialog){app._tellDialog=null;app._tellBriefing=false;}app._displayDirty=true; }
     }
     // 같은 HtmlWindow 준비/배치와 일반 Connect 큐를 사용하는 호스트/참가/주소/취소 창이다.
-    open() {
-        const world=this.#fort(),app=this.#app;this.close();this.#world=world;this.#choosing=true;
+    open() { return this.#show(null); }
+    // 직접 서버 주소 형식 안내처럼 같은 창 자리에 본문 하나를 띄운다. 복귀 선택(choosing)은 켜지 않으며 단추는 호출자가 본문에 넣는다(2026-12-24 EL-MPIP-1).
+    notice(body) { if(typeof body!=='string')throw new TypeError('LAN 안내 본문 필요');return this.#show(body); }
+    // 선택 창(body=null) 또는 주어진 본문을 같은 Native HTML 공장으로 연다. 2026-12-24 EL-MPIP-1에서 open 본체를 나눴다.
+    #show(notice) {
+        const world=this.#fort(),app=this.#app;this.close();this.#world=world;this.#choosing=notice===null;
         const tr=(text)=>app._resources.translate(text),address=app._gameData.get('lanServerAddress')||'127.0.0.1'; // 미설정/빈 주소만 CPP loopback 기본값으로 보인다.
-        const body='<h2>'+lanHtmlText(tr('Local TCP/IP Battle'))+'</h2><p>'+lanHtmlText(tr('Server'))+': '+lanHtmlText(address)+'\n$Button='+tr('Host Local Battle')+',Connect,2\n$Button='+tr('Join Local Battle')+',Connect,3\n$Button='+tr('Server Address')+',Connect,4\n$Button='+tr('Cancel')+',Connect,6\n';
+        const body='<h2>'+lanHtmlText(tr('Local TCP/IP Battle'))+'</h2><p>'+lanHtmlText(tr('Server'))+': '+lanHtmlText(address)+'\n$Button='+tr('Host Local Battle')+',Connect,2\n$Button='+tr('Join Local Battle')+',Connect,3\n$Button='+tr('Server Address')+',Connect,4\n$Button='+tr('Connect to Multiplayer Server')+',Connect,7\n$Button='+tr('Find Multiplayer Server')+',Connect,9\n$Button='+tr('Cancel')+',Connect,6\n'; // 7 직접 서버 입력·9 기존 UDP 검색을 더한다(cpppj CP1561·DN 2.439). 이 창의 HTML 공장에는 $Menu 장치가 없어 단추로 둔다(2026-12-24 EL-MPIP-1).
         try {
-            this.#window??=new ClientLoginWindow(app);const serial=this.#window.showHtml(body,440,0);if(!serial)throw new Error('LAN 선택의 실제 Native HTML serial 누락');
+            this.#window??=new ClientLoginWindow(app);const serial=this.#window.showHtml(notice??body,440,0);if(!serial)throw new Error('LAN 선택의 실제 Native HTML serial 누락');
             const dialog=app._mainMenu.dialog;this.#dialog=dialog;app._tellDialog=dialog;app._tellBriefing=false;app._displayDirty=true;return dialog;
         } catch(error) { this.close();throw error; }
     }
@@ -43,6 +47,9 @@ export class NetstormLanChoice {
         case 4:this.#actions.input();break;
         case 5:this.#actions.start(true,true);break;
         case 6:this.close();this.#actions.options();break;
+        case 7:this.close();this.#actions.metaInput();break; // 멀티플레이어 서버 IPv4[:포트] 입력(2026-12-24 EL-MPIP-1)
+        case 8:this.close();this.#actions.metaServer(true);break; // 입력 확정 뒤 직접 접속 시작
+        case 9:this.close();this.#actions.metaServer(false);break; // 기존 UDP 검색·로컬 서버
         default:throw new RangeError('로컬 LAN Connect 선택 인자 범위');
         }return true;
     }

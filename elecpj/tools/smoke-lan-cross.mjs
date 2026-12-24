@@ -400,7 +400,7 @@ async function hostMouse(host,point,button='left'){const r=await host.page.evalu
 async function hitOffset(host,sid){const hit=await hitPoint(host,sid);if(!hit)return null;const proj=await host.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return window.netstorm._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true));},sid);return{hit,dx:hit.x-proj.x,dy:hit.y-proj.y};}
 // DN-CP1522-1-02: elecpj 서버가 시험 준비로 owner 벌프(결정 적재)를 그 사제 곁에 만들고, actor 창(elecpj 또는 DN)의 실제 입력으로 Drop→Pickup→Drop 한다. 단계마다 두 끝의 내용물 SID·바닥 결정·좌표·SP가 같아질 때까지 실제 프레임을 기다린다. 결과 SP는 준비 직후와 같아야 한다. (2026-12-24 DN 2.427)
 async function carrierCross(host,dn,owner,dnActor,dnServer=false){ // dnServer면 DN이 서버(방장)이고 host는 elecpj 참가자 창이다. 시험 준비는 DN 검사 전용 test-carrier 동작으로 한다(2.428).
- const dnOwner=report.carrierDnOwner,start=report.dnPriestStart;await viewRemotePriest(host,owner);await host.page.bringToFront();
+ await viewRemotePriest(host,owner);await host.page.bringToFront();
  const priest=await host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),sid=s.findPriestParticipation(owner),e=s.world().objects().find(i=>i.sid===sid);return{sid,x:e.object.x,y:e.object.y};},owner);
  const bulfs=()=>host.page.evaluate(owner=>{const app=window.netstorm,s=app._campaignWorld.session(),type=app._gameAssets.typeTable.find('bulf');return s.world().objects().filter(o=>o.object.type===type&&o.object.owner===owner).map(o=>o.sid);},owner);
  let prepared=null;if(dnServer){const before=await bulfs();dnSend(dn,'1\ttest-carrier\t'+owner);await until(async()=>{const fresh=(await bulfs()).filter(sid=>!before.includes(sid));if(fresh.length)prepared={sid:fresh[0],content:(await hostCarrier(host,fresh[0],owner)).content};return Boolean(prepared?.content);},30000,300);} // DN 서버가 만든 벌프가 참가자 월드에 내용물과 함께 도착할 때까지 기다린다.
@@ -630,12 +630,11 @@ try{
   }
   if(process.env.CROSS_DN_OBJECTS){ // R6-02(2026-12-24 DN 2.431): DN 서버가 검사 전용 test-object로 지정 TYPE(예: 146 비 벌룬, 150 성장형 아이스 타워)을 만들고, 60초 동안 두 끝의 같은 SID 상태(TYPE·좌표·앞 48바이트)를 표본으로 남겨 정기 처리가 종료 없이 도는지 본다.
    const dnOwner=state.owner===1?2:1;report.objects=[];
-   const worldTypes=()=>peer.page.evaluate(()=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool,first=pool.layout.serverFirst;return s.world().objects().filter(o=>o.sid>=first).map(o=>({sid:o.sid,type:pool.slot(o.sid)[10]}));});
    const peerSlot=sid=>peer.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool;if(!s.world().objects().some(o=>o.sid===sid))return null;return Array.from(pool.slot(sid),b=>b.toString(16).padStart(2,'0')).join('');},sid);
    for(const entry of process.env.CROSS_DN_OBJECTS.split(',')){const [type,dx,dy]=entry.split(':').map(Number); // "TYPE[:dx:dy]" 목록이다(2.435에서 오프셋 추가).
-    const before=await worldTypes();dnSend(dn,'1\ttest-object\t'+dnOwner+','+type+(Number.isFinite(dx)?','+dx+','+dy:''));let sid=0;
+    dnSend(dn,'1\ttest-object\t'+dnOwner+','+type+(Number.isFinite(dx)?','+dx+','+dy:''));let sid=0;
     await until(async()=>{const out=fs.readdirSync(dn.dir).filter(f=>f.startsWith('stdout-')).map(f=>fs.readFileSync(path.join(dn.dir,f),'latin1')).join('\n');const m=[...out.matchAll(new RegExp('test-object\\t'+dnOwner+','+type+'[^\\t]*\\t\\d+\\t(\\d+)','gu'))].at(-1);sid=m?Number(m[1]):0;return Boolean(sid);},30000,300); // DN이 표준 출력에 남긴 SID로 추적한다(만든 직후 다른 TYPE으로 바뀔 수 있음).
-    const samples=[];for(let n=0;n<12;n+=1){const d=await dnCarrier(dn,sid,dnOwner,1);const file=fs.readdirSync(dn.dir).filter(f=>f.startsWith('carrier-')&&f.endsWith('.tsv')).sort((a,b)=>fs.statSync(path.join(dn.dir,a)).mtimeMs-fs.statSync(path.join(dn.dir,b)).mtimeMs).at(-1);const line=fs.readFileSync(path.join(dn.dir,file),'utf8').split(/\r?\n/u).find(l=>l.startsWith('slot\t'+sid+'\t'));samples.push({t:n*5,dn:line?line.split('\t')[2]:null,peer:await peerSlot(sid)});await sleep(5000);}
+    const samples=[];for(let n=0;n<12;n+=1){await dnCarrier(dn,sid,dnOwner,1);const file=fs.readdirSync(dn.dir).filter(f=>f.startsWith('carrier-')&&f.endsWith('.tsv')).sort((a,b)=>fs.statSync(path.join(dn.dir,a)).mtimeMs-fs.statSync(path.join(dn.dir,b)).mtimeMs).at(-1);const line=fs.readFileSync(path.join(dn.dir,file),'utf8').split(/\r?\n/u).find(l=>l.startsWith('slot\t'+sid+'\t'));samples.push({t:n*5,dn:line?line.split('\t')[2]:null,peer:await peerSlot(sid)});await sleep(5000);}
     await dnSnap(dn,'object-'+type);report.objects.push({type,sid,samples,dnAlive:dn.exitCode===null});assert.equal(dn.exitCode,null,'시험 객체 '+type+' 뒤 DN 생존');
    }
   }

@@ -6,7 +6,8 @@ export async function runMetaLoginStateAsync(state,selected,hooks,assertCurrent)
     if(selected<20||selected>27||state.current[0]!==selected)throw new Error('메타 로그인의 실제 현재20~27 계약');
     assertCurrent();
     switch(selected) {
-    case 20:hooks.progress('Failed to connect.');state.next[0]=3;break;
+    // 직접 서버 접속 실패는 주소·포트 확인 안내로 바꾼다(hooks.direct, 2026-12-24 EL-MPIP-1, cpppj CP1561).
+    case 20:hooks.progress(hooks.direct?.()?'Multiplayer server connection failed. Check the address and port.':'Failed to connect.');state.next[0]=3;break;
     case 21: {
         hooks.progress('Contacting Root Server.');const endpoint=hooks.rootEndpoint(state.current[0x44/4]|0); // 원문80BYTE 지역 중 첫79BYTE를 현재 NSInfo가 채운다.
         await hooks.connect(endpoint,0,0);assertCurrent();state.next[0]=22;break;
@@ -25,7 +26,7 @@ export async function runMetaLoginStateAsync(state,selected,hooks,assertCurrent)
     }
     case 26: {
         const status=hooks.status(11),open=hooks.open(11); // 준비 전 논리 소켓과 현재 OS 상태를 각각 읽는다.
-        if(!open||status<0){hooks.disconnect(11);state.next[0]=38;}
+        if(!open||status<0){hooks.disconnect(11);state.next[0]=hooks.direct?.()?20:38;} // 직접 접속은 자동 로컬 서버 전환(38) 없이 실패(20)로 간다(2026-12-24 EL-MPIP-1).
         else if(!status)state.next[0]=26;
         else{hooks.challengeLogin();hooks.progress('Challenge Server connected. Awaiting login reply.');hooks.request(27);}break;
     }
