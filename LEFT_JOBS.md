@@ -490,7 +490,7 @@ DN R6-05 분류에서 찾았다. `RawDaisRegular`의 두 훅 `multiplayerStatus`
 - [ ] **CM-DAIS-MP-2 DN·WB/EL 반영.** cpppj 판정 뒤 같은 값으로 잇는다. DN은 [R6-05](LEFT_JOBS.dotnetpj.md#r6-05), WB/EL은 LAN 희생 경로가 있는 elecpj만 해당.
 
 <a id="mp-server-ip"></a>
-### 0.23 AGENTS 3차 변경 — 멀티플레이어 서버 접속 IP 주소·포트 입력(2026-12-24 AGENTS `3ab4e9c36`, cpppj 선행·DN 반영)
+### 0.23 AGENTS 3차 변경 — 멀티플레이어 서버 접속 IP 주소·포트 입력(2026-12-24 AGENTS `3ab4e9c36`·`6d57c7d72`, cpppj 선행·DN·elecpj 반영)
 
 AGENTS cpppj 3차 문구가 "공식 서버 도메인이 없어 TCP/IP 기반 로컬 네트워크만 구현"에서 **"로컬 네트워크(TCP/IP)가 아닌 멀티플레이어 서버 접속 시에도 IP 주소를 입력받고, 포트 번호도 함께 입력받을 수 있게 한다(기존 서버가 닫혔으므로)"**로 바뀌었다. 3차 목표이며 Outpost 포함 기존 기능 전체 복원 요구는 그대로다.
 
@@ -499,7 +499,7 @@ AGENTS cpppj 3차 문구가 "공식 서버 도메인이 없어 TCP/IP 기반 로
 - [ ] **CP-MPIP-1 진입·저장 설계.** Multiplayer 흐름 어디서 "서버 주소 입력"을 받을지(검색 실패/검색 창의 추가 단추 또는 별도 행), 입력 형식(`IPv4[:포트]`, 포트 생략 시 `rootServerBasePort`), 마지막 값 저장(`options.cfg`)과 6개 언어 문구를 정한다. 원본에 없는 UI이므로 원본 동작(UDP 검색)은 그대로 두고 추가 경로로만 둔다. 완료 기준: 설계 문서와 사용자 결정이 필요한 점(진입 위치·기본값)의 목록.
 - [ ] **CP-MPIP-2 구현·검증.** 입력한 주소로 UDP 검색을 거치지 않고 TCP 로그인(State 연결 단계)에 들어가 메타 진입·전투 시작까지. 완료 기준: 다른 포트로 띄운 `R.exe`·elecpj 단독 Node 서버에 IP:포트로 접속해 메타 진입, 잘못된 주소·포트의 안내와 메인 메뉴 복귀, 기존 UDP 검색 회귀 없음.
 - [ ] **CP-MPIP-3 문서.** 사용자가 입력한 원격 주소로만 나가는 접속임을 외부 접속 문서(AGENTS "외부 도메인·IP 접속 기능 문서화")에 기록하고 사용법 문서를 갱신한다.
-- 다른 판본: dotnetpj는 [DN-MPIP-1](LEFT_JOBS.dotnetpj.md#mp-server-ip)(cpppj 뒤 같은 UI·옵션 키), elecpj는 AGENTS elecpj 절이 아직 "TCP/IP 로컬 네트워크만"이라 직접 대상이 아니지만, cpppj·DN이 IP로 elecpj 서버에 붙는 호환과 elecpj 자체 입력 여부는 결정 D-EL-11([LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md#mp-server-ip))로 둔다.
+- 다른 판본(AGENTS `6d57c7d72`, 같은 날 11:05): dotnetpj는 "cpppj의 **3**~15차"로 바뀌어 [DN-MPIP-1](LEFT_JOBS.dotnetpj.md#mp-server-ip)이 요구가 됐고(cpppj 뒤 같은 UI·옵션 키), elecpj는 "그 외 (**3**, 6, 11, 12, 13차 포함)"으로 3차가 포함돼 [EL-MPIP-1](LEFT_JOBS.webpj.md#mp-server-ip)을 등록했다. webpj는 멀티플레이가 없어 해당 없다. elecpj 절의 "멀티플레이는 TCP/IP 기반 로컬 네트워크만 구현한다"(220행)는 그대로라, "외부 중계·시그널링 서버 없이"의 뜻으로 읽고 IP 입력을 구현하되 이 해석은 사용자 확인 질문 D-EL-11로 둔다.
 
 <a id="done"></a>
 

@@ -306,9 +306,9 @@ DN-MPCANCEL-01·02를 2.334에서 마쳤다(영어·한국어 3회 왕복 뒤 Ca
   - [ ] **DN-AIPROD-1-02 차단·검증.** 완료 기준: 문제가 있으면 부족/정확히 일치/충분의 생산·차감 경계 검사와 실제 제품 경로·새 배포판 확인을, 없으면 조사 근거와 검증을 남긴다.
 
 <a id="mp-server-ip"></a>
-### 0.16 AGENTS 3차 변경 — 멀티플레이어 서버 IP 주소·포트 입력(2026-12-24 AGENTS `3ab4e9c36`, cpppj 뒤)
+### 0.16 AGENTS 3차 변경 — 멀티플레이어 서버 IP 주소·포트 입력(2026-12-24 AGENTS `3ab4e9c36`·`6d57c7d72`, cpppj 뒤)
 
-AGENTS cpppj 3차가 "로컬 네트워크가 아닌 멀티플레이어 서버 접속 시에도 IP 주소(포트 포함)를 입력받는다"로 바뀌었다. 공통 등록·현재 상태는 [LEFT_JOBS.md 0.23](LEFT_JOBS.md#mp-server-ip). DN도 메타 서버를 UDP 브로드캐스트 검색으로만 찾으며(로컬 TCP 대기실의 `lanServerAddress` 옵션은 별도 경로) 주소 입력 창이 없다.
+AGENTS cpppj 3차가 "로컬 네트워크가 아닌 멀티플레이어 서버 접속 시에도 IP 주소(포트 포함)를 입력받는다"로 바뀌었고, 이어 `6d57c7d72`에서 dotnetpj의 후순위 요구가 "cpppj의 4~15차"에서 **"3~15차"**로 넓어져 이 3차 요구가 DN에도 적용된다. 공통 등록·현재 상태는 [LEFT_JOBS.md 0.23](LEFT_JOBS.md#mp-server-ip). DN도 메타 서버를 UDP 브로드캐스트 검색으로만 찾으며(로컬 TCP 대기실의 `lanServerAddress` 옵션은 별도 경로) 주소 입력 창이 없다.
 
 - [ ] **DN-MPIP-1 cpppj 방식 반영.** CP-MPIP-1·2가 정한 진입 위치·입력 형식·`options.cfg` 키·6개 언어 문구를 같게 옮긴다. 완료 기준: DN이 IP:포트로 cpppj `R.exe`·elecpj 단독 Node 서버에 접속해 메타 진입, 잘못된 주소 안내·복귀, 기존 UDP 검색 회귀 없음, 같은 `options.cfg`를 cpppj와 서로 읽음. 선행: CP-MPIP-1·2.
 
