@@ -1,0 +1,66 @@
+{
+  "unit": "2.449",
+  "date": "2026-12-24",
+  "host": "HJOW-X3D",
+  "sourceCommit": "46116efce8fd07b36465ec8b8cbaf08f5c77cf64",
+  "dotnetSdk": "11.0.101",
+  "targetFramework": "net10.0",
+  "build": {
+    "command": "dotnet build dotnetpj/Netstorm.sln -c Release",
+    "exitCode": 0,
+    "warnings": 139,
+    "errors": 0,
+    "log": "extracted/dotnet-2449-build.log"
+  },
+  "fullTest": {
+    "command": "dotnet test dotnetpj/Netstorm.sln -c Release --artifacts-path extracted/dotnet-2449-full-artifacts -m:1 -p:UseSharedCompilation=false --logger \"trx;LogFilePrefix=dotnet-2449-full\"",
+    "launcher": "Git Bash background",
+    "processExitCodeCaptured": false,
+    "registered": 11422,
+    "executed": 11420,
+    "passed": 11416,
+    "failed": 4,
+    "notExecuted": 2,
+    "projects": {
+      "Netstorm.Assets.Tests": {"total": 400, "executed": 400, "passed": 400, "failed": 0, "notExecuted": 0},
+      "Netstorm.Upscale.Tests": {"total": 13, "executed": 13, "passed": 13, "failed": 0, "notExecuted": 0},
+      "Netstorm.Core.Tests": {"total": 4921, "executed": 4921, "passed": 4918, "failed": 3, "notExecuted": 0},
+      "Netstorm.Client.Tests": {"total": 6088, "executed": 6086, "passed": 6085, "failed": 1, "notExecuted": 2}
+    }
+  },
+  "failedCases": [
+    {
+      "name": "Netstorm.Tests.LocalUdpLanTransportTests.BroadcastReachesWildcardListenerOnEphemeralPort",
+      "source": "dotnetpj/tests/Netstorm.Core.Tests/LocalUdpLanTransportTests.cs:34",
+      "focusedRetryExitCode": 1
+    },
+    {
+      "name": "Netstorm.Tests.LocalUdpLanTransportTests.WildcardReceivesFromHostAddressAndLoopback",
+      "source": "dotnetpj/tests/Netstorm.Core.Tests/LocalUdpLanTransportTests.cs:21",
+      "focusedRetryExitCode": 1
+    },
+    {
+      "name": "Netstorm.Tests.LocalUdpRegistryTests.BroadcastUsesMutatedPacketFromSharedObserver",
+      "source": "dotnetpj/tests/Netstorm.Core.Tests/LocalUdpRegistryTests.cs:177",
+      "focusedRetryExitCode": 1
+    },
+    {
+      "name": "Netstorm.Client.Tests.ClientNativeMetaTransportGameTests.GameOwnsAndPublishesSameActualMetaTransport",
+      "source": "dotnetpj/tests/Netstorm.Client.Tests/ClientNativeMetaTransportGameTests.cs:129",
+      "focusedRetryExitCode": 1
+    }
+  ],
+  "notExecutedCases": [
+    "Netstorm.Client.Tests.HostMissionAudioHardwareTests.RealMutedMusicOwnerReopensWithDisabledEffectsAndReleasesAllNativeResources",
+    "Netstorm.Client.Tests.WindowsSoundHardwareTests.MutedNativeDeviceLoadsDuplicatesAndRestoresAfterReinitialize"
+  ],
+  "focusedRetryResults": {
+    "coreUdp": {"tests": 3, "failed": 3, "exitCode": 1},
+    "clientMetaTransport": {"tests": 1, "failed": 1, "exitCode": 1}
+  },
+  "userDataIsolation": "NETSTORM_USER_DATA was unset; DN-ISO-1 test harness isolation applies",
+  "sourceFilesChanged": false,
+  "evidenceRoot": "extracted/dotnet-2449-full-artifacts/evidence/trx",
+  "lastConfirmedFullPass": {"unit": "2.447", "passed": 11418, "failed": 0},
+  "limitations": "The full Git Bash background wrapper did not preserve the dotnet process exit code. Project TRX files show 4 failures; focused reruns independently exited 1. Root cause is undetermined."
+}
