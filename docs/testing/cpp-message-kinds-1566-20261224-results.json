@@ -1,0 +1,16 @@
+{
+  "exit": 0,
+  "protectionUnchanged": true,
+  "summary": "80 test(s), 0 failed check(s)",
+  "productHashes": {
+    "Netstorm.exe": "a4d1ceda97f3b534a8af701d408a11072bf8308d59d04a29a297f4d73a320c4a",
+    "R.exe": "dfec0d4a6c4efb19c38868acce62ab6e983bbe2b0d2f392ef75184b66f14d3a8"
+  },
+  "unit": 1566,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "passed": 80,
+  "newTests": 4,
+  "evidenceRoot": "extracted/evidence/cpppj/message-kinds-1566"
+}

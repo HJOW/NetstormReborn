@@ -1,5 +1,7 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
+**CP1566 완료(2026-12-24): 보호 PE 분기표의 마지막 유효 메시지12~15를 복원했다. 피격/Spell은10초·Idle, Cheated는현재 색/이름·경고음·기한0/무Idle이다. 집중80/80·실제 Board/StyleText·보호 불변. CP-MPMSG-1 마감, 다음1567은 현행 전체 회귀,1568은 최종 ZIP/3차 감사다. [근거](docs/testing/cpp-message-kinds-1566-20261224.md).**
+
 **CP1565 완료(2026-12-24): 실제 R/Node의 두 CPP Client에서 준비한 LAN 희생·7Eh 수신·주최 rank0→1/NewRank 표시2·상대 사망 Warning·Fort/976BYTE 복구 Core 일치·Client4개 종료0을 확인했다. kind10을 막던 UI 공장 중복 허용 목록도 수정했다. 집중356/356·보호 불변, CM-DAIS-MP-1 마감. 다음1566은 유효 메시지12~15의 CP-MPMSG-1이며 이후 현행 전체 회귀/최종 ZIP/3차 감사가 남는다. [근거](docs/testing/cpp-lan-sacrifice-1565-20261224.md).**
 
 **CP1564 코드/집중 완료(2026-12-24): LAN 희생의 multiplayerStatus를 실제 TeamFinished 0/1로, 사망 안내를 현재 Player 색/이름의 원문 Tell로 결선했다. localSpecial은 랭크/접두·기술 초기화/기본4개·NewRank·snapshot/복구의0044fa00 전체에 연결했다. 집중24/24·실제 Session 기술 재구성·보호 불변. CM-DAIS-MP-1은 두 참가자 LAN 희생 실행이 남아 미완료이며 다음1565에서 시험 준비하여 확인한다. 이후 전체 회귀/최종 ZIP/3차 감사가 남는다. [근거](docs/exe/cpp-dais-multiplayer-1564-20261224.md).**
@@ -97,11 +99,11 @@
 
 <a id="next-cp"></a>
 
-**2026-12-24 새 3차 목표 재개:** CP-MPIP-1(1560 완료) → CP-MPIP-2 UI/두 서버/UDP/실패 관문(1561 완료, DN 이식은 DN 2.439 DN-MPIP-1 완료)·R 공인 수락 정책(1562 구현/검증) → CP-MPSTART-1 고정 Login 시작 경합(1563 완료) → CM-DAIS-MP-1 희생 훅(1564 결선/1565 LAN 완료) → CP-MPMSG-1 메시지12~15(다음1566) → CP-MPIP-3 최종 문서/전체 회귀/배포. 이전1557 마감은 당시 요구 범위이며 이번 완료를 뜻하지 않는다.
+**2026-12-24 새 3차 목표 재개:** CP-MPIP-1(1560 완료) → CP-MPIP-2 UI/두 서버/UDP/실패 관문(1561 완료, DN 이식은 DN 2.439 DN-MPIP-1 완료)·R 공인 수락 정책(1562 구현/검증) → CP-MPSTART-1 고정 Login 시작 경합(1563 완료) → CM-DAIS-MP-1 희생 훅(1564 결선/1565 LAN 완료) → CP-MPMSG-1 메시지12~15(1566 완료) → CP-MPIP-3 최종 문서/전체 회귀/배포. 이전1557 마감은 당시 요구 범위이며 이번 완료를 뜻하지 않는다.
 
 - [x] **CP-MPSTART-1 메타→전투 시작의 간헐 고정 Login 미연결(1563 완료).** 원문27h 첫 권한 관문 복원·초기 배정 상대의 TCP 입력 유한 보관·집중76/76·UDP/R/Node/명시 원격 R/반복 UDP 다섯 시작의 양끝 실제 완료/활동 수신/Client10개 종료0·보호 불변을 확인했다. 실패와 중간 실행도 보존했고 phase14 단독 성공 판정을 보강했다. [근거](docs/testing/cpp-meta-login-race-1563-20261224.md).
 
-- [ ] **CP-MPMSG-1 3차 메시지 생성 분기 최종 감사(다음1566).** 1565 LAN 희생 실행에서 Wrapper의 오래된 허용 목록이 이미 복원된 kind10을 차단하는 결함을 발견해 공통 생성자 판정으로 연결해 실제 R/Node와 집중356/356을 확인했다. 최종 감사에서 `MessageGump`의 유효12/13/14/15 분기도 마감한다. 보호 PE004d2cdc 표와 문구 정적 확인:12=Your island is under attack(00516098),13=Your units are under attack(00516074),14=A Spell was collected 뒤 공백(00516058),15=색/현재 이름의 Cheated.12~14는 기존10초/Idle 꼬리,15는 경고음/문자/기한0·Idle 없음. 기존 fixture는 변경하지 않고 선택/현재 이름·실제 공장 검사로 확인한다.
+- [x] **CP-MPMSG-1 3차 메시지 생성 분기 최종 감사(1566 완료).** 1565 LAN 희생 실행에서 Wrapper의 오래된 허용 목록이 이미 복원된 kind10을 차단하는 결함을 발견해 공통 생성자 판정으로 연결해 실제 R/Node와 집중356/356을 확인했다. 최종 감사에서 `MessageGump`의 유효12/13/14/15 분기도 마감한다. 보호 PE004d2cdc 표와 문구 정적 확인:12=Your island is under attack(00516098),13=Your units are under attack(00516074),14=A Spell was collected 뒤 공백(00516058),15=색/현재 이름의 Cheated.12~14는 기존10초/Idle 꼬리,15는 경고음/문자/기한0·Idle 없음. 기존 fixture 변경 없이 현재 이름/8색/장치 누락·실제 공장/렌더링을 집중80/80으로 확인했다. [근거](docs/testing/cpp-message-kinds-1566-20261224.md).
 
 - [x] **CP-REG-9 새 제보 반영 뒤 기본 전체 회귀(1556 완료).** 실제 등록/완료5,503·실패 체크0·CTest 종료0. 제품1555·원문/보호 불변,670.39초. [근거](docs/testing/cpp-regression-1556-20261224.md).
 - [x] **CP-ZIP-2 새 제보 반영 최종 ZIP(1557 완료).** 최신 제품/자산 ZIP2,138항목 전수·압축 해제 뒤6언어 표시·생산6회·동봉MOD2개 총14회 정상 종료0, 설치 전파일/보호 불변을 확인했다. [최종 배포/근거](docs/testing/cpp-final-package-1557-20261224.md).
@@ -145,6 +147,7 @@
 
 **목표 종료 시 사용자에게 전달할 타 판본 사항(2026-12-23 지시, 각 판본 문서는 더 수정하지 않음).**
 
+- CP1566: 유효 메시지12~14는 원문 문구(14 끝 공백 포함)·10초/Idle·무음향이며15는 brwumylo 색/현재 이름·경고음·기한0/무Idle이다. DN/WB/EL 대응 생성자의 남은 유효 분기를 확인한다. wire 변경 없음. [근거](docs/testing/cpp-message-kinds-1566-20261224.md)
 - CP1565: CM-DAIS-MP-1은 R/Node 두 CPP Client의 준비한 실제 희생·사망 Warning/랭크/저장/종료로 마감했다. Warning 공장은 이미 복원된6/8/10을 별도 목록으로 차단하지 말고 공통 생성자에 위임한다. 시험용 공유24는 기존7Eh 재동기화 writer의 허용 문맥 사본으로 전달했다. 새로운 wire 형식은 없다. [근거](docs/testing/cpp-lan-sacrifice-1565-20261224.md)
 - CP1564: Dais multiplayerStatus는 TeamFinished 0/1, 사망 Tell은 원래 사제 owner와 현재 Dais owner의 색/이름을 구별한다. localSpecial(0)은0044fa00 전체 rank/기술 재구성/안내/저장이다. DN/WB/EL의 같은 던지는 기본값과 사망 Tell을 연결한다. CPP 코드/집중24와1565 실제 R/Node LAN 실행을 확인했다. [근거](docs/exe/cpp-dais-multiplayer-1564-20261224.md)
 - CP1563: 비서버27h는 Session/Login 접근 전에 원래 sender 연결을 닫는 원문 접두가 필요하다. 메타7ch 배정 상대27h와 root1a/1b의 소켓 간 전환 순서 경합은 현재 CS 권한/좌석·유한 대기로 판정했다. DN/EL의 같은 수신/전환 순서를 확인한다. wire/fort 형식 변경 없음. [근거](docs/testing/cpp-meta-login-race-1563-20261224.md)

@@ -62,6 +62,41 @@ struct MessageScene {
     }
 };
 }
+// 피격/획득 세 분기는 원문 공백과 공통10초/Idle 순서를 보존하고 음향을 추가하지 않는다.
+TEST_CASE(MessageGump_AttackAndSpellUseOriginalTimedTail) {
+    const std::array<std::string,3> texts{"~E~rYour island is under attack!","~E~rYour units are under attack!","~E~rA Spell was collected "}; // PE00516098/74/58의 독립 원문이다.
+    for (int kind=12;kind<=14;++kind) { // 세 분기의 선택과 기한/순서를 각각 검증한다.
+        MessageScene scene;auto hooks=scene.Hooks();const auto& text=texts.at(kind-12);
+        hooks.translate=[&](auto source) { CHECK(source==text);scene.Event("Translate");return std::string(source); };
+        hooks.wallSeconds=[&] { scene.Event("Wall");return 3.25; };hooks.idle=[&](auto token,bool enabled) { CHECK(token==kNode && enabled);scene.Event("Idle"); };
+        hooks.warningSound=[&] { scene.Event("UnexpectedSound"); };MessageGump message(scene.create,std::move(hooks));message.Construct(kNode,kind,4,91);
+        CHECK(scene.node.kind==kind && scene.node.player==4 && scene.node.parameter==91 && scene.node.deadline==13.25);
+        CHECK(scene.trace=="Text;PlayerName,4;Translate;Style,"+MessageScene::TextHex(text)+";Wall;Idle;Fit,0,0");
+    }
+}
+// Cheated는 현재 색/번역 후 이름을 사용하되 영구 기한과 무Idle 꼬리를 유지한다.
+TEST_CASE(MessageGump_CheatedUsesEightCurrentColorsAndPermanentTail) {
+    constexpr std::string_view colors="brwumylo"; // 원문004d2d24의8색이며 동맹의4번g와 다르다.
+    for (int owner=1;owner<=8;++owner) for (const bool challenge:{false,true}) { // 일반/Challenge 첫 주소와 음향 이후의 현재 owner를 구분한다.
+        MessageScene scene;scene.challenge=challenge;auto hooks=scene.Hooks();std::array<char,32> name{};std::copy_n("before",7,name.begin());
+        const auto getName=[&](auto player)->std::span<const char> { CHECK(player==1);scene.Event(challenge ? "ChallengeText":"PlayerText");return name; };hooks.playerText=getName;hooks.challengePlayerText=getName;
+        hooks.warningSound=[&] { scene.Event("Sound");scene.node.player=owner;std::copy_n("sound",6,name.begin()); };
+        hooks.translate=[&](auto source) { CHECK(source==std::string("~E~")+colors[owner-1]+"%s~w Cheated");scene.Event("Translate");std::copy_n("after",6,name.begin());return std::string(source); };
+        MessageGump message(scene.create,std::move(hooks));message.Construct(kNode,15,1,99);
+        CHECK(scene.node.deadline==0.0 && scene.node.parameter==99 && scene.node.player==owner);
+        CHECK(scene.trace==std::string("Text;")+(challenge ? "ChallengeText":"PlayerText")+";Sound;Translate;Style,"+MessageScene::TextHex(std::string("~E~")+colors[owner-1]+"after~w Cheated")+";Fit,0,0");
+    }
+}
+// 범위 밖 owner는 경고음 뒤 Fit만 실행하고 선택된 필수 장치 누락은 성공으로 숨기지 않는다.
+TEST_CASE(MessageGump_NewKindsKeepInvalidOwnerAndFailurePrefixes) {
+    for (const int owner:{0,9}) { // 원문 Cheated switch의 default에는 번역/Style이 없다.
+        MessageScene scene;auto hooks=scene.Hooks();hooks.playerText=[&](auto)->std::span<const char> { scene.Event("Name");return {}; };hooks.warningSound=[&] { scene.Event("Sound"); };
+        MessageGump message(scene.create,std::move(hooks));message.Construct(kNode,15,owner,0);CHECK(scene.trace=="Text;Name;Sound;Fit,0,0" && scene.node.deadline==0.0);
+    }
+    MessageScene scene;auto hooks=scene.Hooks();hooks.translate=[&](auto source) { scene.Event("Translate");return std::string(source); };MessageGump message(scene.create,std::move(hooks));bool failed{};
+    try { message.Construct(kNode,12,1,0); }catch(const std::logic_error&) { failed=true; }
+    CHECK(failed && scene.trace=="Text;PlayerName,1;Translate;Style,"+MessageScene::TextHex("~E~rYour island is under attack!") && scene.node.deadline==0.0);
+}
 // 두 x87 정밀도에서 동일했던 전체324개 입력의 필드/효과 순서를 비교한다.
 TEST_CASE(MessageGump_PauseNative324) {
     std::size_t count{}; // 실제 비교한 독립 원문 행 수다.

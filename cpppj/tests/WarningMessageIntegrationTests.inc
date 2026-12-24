@@ -1,3 +1,15 @@
+// 실제 Board/StyleText 공장은 피격/획득의10초와 Cheated의영구 수명을 서로 구별한다.
+TEST_CASE(Warnings_ActualAttackSpellAndCheatedUseSharedFactory) {
+    unsigned sounds{};auto context=PauseContext();static const std::array<char,6> name{'A','l','p','h','a',0};context.playerText=[](auto)->std::span<const char> { return name; };
+    WarningClient client([] { return 25.0; },[&] { ++sounds; },std::move(context));
+    for (int kind=12;kind<=15;++kind) client.messages->BattleStatus(kind,4,0); // 실제 등록/서식/Idle 표와 렌더러를 통과한다.
+    const auto rows=client.Rows();CHECK(rows.size()==4 && sounds==1 && client.Fields()[4]==3);
+    if (rows.size()==4) {
+        CHECK(rows[0].source=="~E~rYour island is under attack!" && rows[1].source=="~E~rYour units are under attack!" && rows[2].source=="~E~rA Spell was collected " && rows[3].source=="~E~uAlpha~w Cheated");
+        for (std::size_t index=0;index<rows.size();++index) CHECK(rows[index].deadline==(index==3 ? 0.0:35.0)); // 원문의 영구/유한 기한을 실제 노드에서 읽는다.
+    }
+    CHECK(client.Pixels()!=std::vector<std::uint8_t>(1024*768,7));client.Reset();CHECK(client.Rows().empty() && client.Fields()[4]==0);
+}
 // 실제WarningMessages공장이kind17도공통이름조회/번역/음향/기한/Idle/측정을사용하는지확인한다.
 TEST_CASE(Warnings_ActualWarningUsesSharedConstructorAndCurrentText) {
     std::size_t names{},translations{},sounds{},wallReads{};std::string order;std::array<char,32> input{};std::copy_n("before",7,input.begin());auto context=PauseContext(); //독립장치입력만공급하며실제Gump/StyleText는기존공장을쓴다.
