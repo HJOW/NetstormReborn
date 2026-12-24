@@ -1,4 +1,4 @@
-// 허용된1-1/1-3에서 아군 AI만 활성화하고 실제 자연 생산·완공과 매 프레임의 지갑을 관찰한다.
+// 허용된1-1/1-3/1-5에서 아군 AI만 활성화하고 실제 자연 생산·완공과 매 프레임의 지갑을 관찰한다.
 /* global window */
 import assert from 'node:assert/strict';
 import { RawMissionAiSettings, MISSION_AI_SETTINGS_SIZE } from '../../webpj/www/core/raw-mission-ai-settings.js';
@@ -65,11 +65,14 @@ async function observeProduction(page) {
 
 // 자금/전략/재고/생산 선택을 고정하지 않고 같은 제품의 실제 모든 프레임과 렌더러를 실행한다.
 export async function runAiNaturalBudgetUi(page, { url, screenshot, mission = 'SaveTheIsland', expectProduction = true, limit = 12000, progress = () => {} }) {
-    if (!['TheWarBegins', 'SaveTheIsland'].includes(mission)) throw new Error('자연 AI 자금 검사는 허용된1-1/1-3만 실행한다.');
+    if (!['TheWarBegins', 'SaveTheIsland', 'ThunderingPower'].includes(mission)) throw new Error('자연 AI 자금 검사는 허용된1-1/1-3/1-5만 실행한다.');
     await page.goto(url); await page.waitForFunction(() => ['title', 'clickToStart'].includes(window.netstorm?.state), null, { timeout: 120000 });
     await waitForAiUi(page, () => window.netstorm.state === 'clickToStart'); await page.locator('canvas').click({ position: { x: 1, y: 1 } }); await waitForAiUi(page, () => window.netstorm.state === 'mainMenu');
     await enableAlly(page, mission); await page.evaluate(mission => window.netstorm._beginCampaignFromDialog(mission), mission);
-    await waitForAiUi(page, () => window.netstorm._mainMenu.dialog?.buttons?.some(button => button.label === 'Play Mission'));
+    // 1-5는 두 장 브리핑이라 A1. 단추로 둘째 장에 간다(2026-12-25 E3013, EL-AIPROD-2).
+    await waitForAiUi(page, () => window.netstorm._mainMenu.dialog?.buttons?.some(button => button.label === 'Play Mission' || button.command?.argument === 'A1.'));
+    const next = await page.evaluate(() => window.netstorm._mainMenu.dialog.buttons.find(button => button.command?.name === 'Tell' && button.command.argument === 'A1.')?.label);
+    if (next) { await clickAiUiLabel(page, next); await waitForAiUi(page, () => window.netstorm._mainMenu.dialog?.buttons?.some(button => button.label === 'Play Mission')); }
     await observeProduction(page); await clickAiUiLabel(page, 'Play Mission');
     const activation = await page.evaluate(() => window.netstormNaturalAlly); assert.ok(activation?.token); assert.equal(activation.brain, activation.token); assert.deepEqual(activation.after, activation.before);
     try {
@@ -99,6 +102,9 @@ export async function runAiNaturalBudgetUi(page, { url, screenshot, mission = 'S
                 const sample = { frames: observation.frames, time: window.netstorm._gameClock.gameSeconds(), reservations: observation.reservations.length, enemyReservations: observation.reservations.filter(row => row.enemy).length, completed: observation.completed.length, minimum: { ...observation.minimum }, maximum: { ...observation.maximum }, terminal: observation.terminal }; observation.samples.push(sample); return sample;
             }, Math.min(200, limit - frame));
             if (state.frames % 2000 === 0 || state.terminal) progress(state); if (state.terminal) break;
+            // 1-5의 중간 시간 안내는 항복하지 않는 닫기(DoNothing) 단추만 누른다.
+            const safe = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.findLast?.(button => button.command?.name === 'DoNothing')?.label);
+            if (safe) await clickAiUiLabel(page, safe);
         }
         const report = await page.evaluate(() => { const result = { ...window.netstormNaturalBudget }; delete result.seen; return result; });
         if (expectProduction) { assert.ok(report.reservations.some(row => row.enemy && row.cost > 0), '적 AI의 자연 생산 예약 필요'); assert.ok(report.completed.length > 0, '적 AI의 새 유료 유닛 정상 완공 필요'); }

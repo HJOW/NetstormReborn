@@ -1,5 +1,5 @@
 // 새 배포 실행 파일의1-3에서 아군 AI를 활성화하고 자연 적 AI 생산·현재 예산을 확인한다.
-// 사용: node elecpj/tools/smoke-ai-natural-packaged.mjs <압축 해제 폴더> <새 결과 폴더>
+// 사용: node elecpj/tools/smoke-ai-natural-packaged.mjs <압축 해제 폴더> <새 결과 폴더> [미션=SaveTheIsland] [프레임=12000]. 미션은 허용된 1-1/1-3/1-5다.
 /* global window */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,7 @@ import { launchPackagedTest } from './packaged-test-session.mjs';
 import { runAiNaturalBudgetUi } from '../../tools/testing/ai-natural-budget-ui.mjs';
 
 // 기존 배포/실행 결과를 덮지 않고 한 독립 사용자 루트만 준비한다.
-const [directoryArgument, outputArgument] = process.argv.slice(2);
+const [directoryArgument, outputArgument, mission = 'SaveTheIsland', limit = '12000'] = process.argv.slice(2);
 if (!directoryArgument || !outputArgument) throw new Error('압축 해제 폴더와 새 결과 폴더를 지정하세요.');
 const directory = path.resolve(directoryArgument), output = path.resolve(outputArgument), user = path.join(output, 'UserData'); fs.mkdirSync(output);
 const require = createRequire(import.meta.url), { OptionsFileStore } = require('../main/options-file-store.js');
@@ -19,7 +19,7 @@ try {
     application = await launchPackagedTest(directory, user); page = await application.firstWindow(); page.setDefaultTimeout(120000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) report.externalHttp.push(request.url()); });
-    report.result = await runAiNaturalBudgetUi(page, { url: 'netstorm-app://game/index.html?fixed=25&aspect=4:3&lang=english', screenshot: name => page.screenshot({ path: path.join(output, name + '.png') }), progress: sample => { fs.writeFileSync(path.join(output, 'progress.json'), JSON.stringify(sample, null, 2) + '\n', 'utf8'); console.log(JSON.stringify(sample)); } });
+    report.result = await runAiNaturalBudgetUi(page, { mission, limit: Number(limit), url: 'netstorm-app://game/index.html?fixed=25&aspect=4:3&lang=english', screenshot: name => page.screenshot({ path: path.join(output, name + '.png') }), progress: sample => { fs.writeFileSync(path.join(output, 'progress.json'), JSON.stringify(sample, null, 2) + '\n', 'utf8'); console.log(JSON.stringify(sample)); } });
     assert.deepEqual(report.errors, []); assert.deepEqual(report.externalHttp, []);
     await application.close(); application = null; page = null; report.normalExits += 1;
 } catch (error) {
