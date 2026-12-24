@@ -4,7 +4,7 @@ using System.IO.Compression;
 namespace Netstorm.Assets.Enhanced;
 
 /// <summary>
-/// 향상 GIF 를 담는 8비트 RGBA PNG 읽기·쓰기다. 외부 라이브러리 없이 필터 0 으로만 쓰고,
+/// 향상 GIF 를 담는 8비트 RGBA PNG 읽기·쓰기다. 외부 라이브러리 없이 행마다 가장 작은 필터를 골라 쓰고(불투명이면 RGB),
 /// 읽기는 8비트 RGBA·RGB(외부 AI 도구 출력)·비인터레이스·필터 0~4를 받아 RGBA 로 돌려준다.
 /// 사용법: <c>byte[] png = PngRgba.Write(폭, 높이, rgba);</c> / <c>var (폭, 높이, rgba) = PngRgba.Read(png);</c> (2.385)
 /// </summary>
@@ -20,22 +20,68 @@ public static class PngRgba
     public static byte[] Write(int width, int height, byte[] rgba)
     {
         if (width <= 0 || height <= 0 || rgba.Length != checked(width * height * BytesPerPixel)) throw new ArgumentException("RGBA 크기가 맞지 않습니다.", nameof(rgba));
-        var raw = new byte[height * (width * BytesPerPixel + 1)];
-        // 행마다 필터 0 을 앞에 붙인다.
-        for (int y = 0; y < height; y++) Array.Copy(rgba, y * width * BytesPerPixel, raw, y * (width * BytesPerPixel + 1) + 1, width * BytesPerPixel);
+        bool opaque = true;
+        // 모두 불투명하면 알파를 뺀 RGB로 쓴다.
+        for (int i = 3; i < rgba.Length && opaque; i += BytesPerPixel) opaque = rgba[i] == 255;
+        int channels = opaque ? 3 : BytesPerPixel, stride = width * channels;
+        byte[] pixels = rgba;
+        if (opaque)
+        {
+            pixels = new byte[height * stride];
+            // 칸마다 세 채널만 옮긴다.
+            for (int i = 0; i < width * height; i++) Array.Copy(rgba, i * BytesPerPixel, pixels, i * 3, 3);
+        }
+        var raw = new byte[height * (stride + 1)];
+        // 행마다 다섯 필터 가운데 남는 차이가 가장 작은 것을 쓴다.
+        for (int y = 0; y < height; y++) Filter(pixels, raw, y, stride, channels);
         var compressed = new MemoryStream();
         using (var zlib = new ZLibStream(compressed, CompressionLevel.SmallestSize, leaveOpen: true)) zlib.Write(raw);
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header, width);
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
         header[8] = 8;
-        header[9] = 6;
+        header[9] = opaque ? (byte)2 : (byte)6;
         var output = new MemoryStream();
         output.Write(Signature);
         WriteChunk(output, "IHDR"u8, header);
         WriteChunk(output, "IDAT"u8, compressed.ToArray());
         WriteChunk(output, "IEND"u8, []);
         return output.ToArray();
+    }
+
+    /// <summary>한 행에 다섯 필터를 모두 적용해 보고 부호 있는 차이의 절댓값 합이 가장 작은 결과를 쓴다(PNG 규격의 권장 방법).</summary>
+    private static void Filter(byte[] pixels, byte[] raw, int y, int stride, int bpp)
+    {
+        var line = new byte[stride]; long best = long.MaxValue; int start = y * (stride + 1);
+        // 필터 번호가 작은 쪽이 같은 값에서 우선한다.
+        for (int filter = 0; filter <= 4; filter++)
+        {
+            long sum = 0;
+            // 왼쪽·위·왼쪽 위로 예측한 값과의 차이를 구한다.
+            for (int i = 0; i < stride; i++)
+            {
+                line[i] = (byte)(pixels[y * stride + i] - Predict(filter, pixels, y, stride, bpp, i));
+                sum += Math.Abs((int)(sbyte)line[i]);
+            }
+            if (sum >= best) continue;
+            best = sum; raw[start] = (byte)filter; line.CopyTo(raw, start + 1);
+        }
+    }
+
+    /// <summary>필터 번호에 맞는 예측값을 구한다. 그림 밖은 0이다.</summary>
+    private static int Predict(int filter, byte[] pixels, int y, int stride, int bpp, int i)
+    {
+        int left = i >= bpp ? pixels[y * stride + i - bpp] : 0;
+        int up = y > 0 ? pixels[(y - 1) * stride + i] : 0;
+        int upLeft = y > 0 && i >= bpp ? pixels[(y - 1) * stride + i - bpp] : 0;
+        return filter switch
+        {
+            1 => left,
+            2 => up,
+            3 => (left + up) / 2,
+            4 => Paeth(left, up, upLeft),
+            _ => 0,
+        };
     }
 
     /// <summary>길이·종류·내용·CRC 순서의 청크 하나를 쓴다.</summary>
@@ -117,22 +163,8 @@ public static class PngRgba
     {
         int filter = raw[y * (stride + 1)];
         if (filter > 4) throw new InvalidDataException("PNG 필터가 범위 밖입니다.");
-        // 왼쪽·위·왼쪽 위 값으로 예측값을 만든다.
-        for (int i = 0; i < stride; i++)
-        {
-            int left = i >= bpp ? pixels[y * stride + i - bpp] : 0;
-            int up = y > 0 ? pixels[(y - 1) * stride + i] : 0;
-            int upLeft = y > 0 && i >= bpp ? pixels[(y - 1) * stride + i - bpp] : 0;
-            int predicted = filter switch
-            {
-                1 => left,
-                2 => up,
-                3 => (left + up) / 2,
-                4 => Paeth(left, up, upLeft),
-                _ => 0,
-            };
-            pixels[y * stride + i] = (byte)(raw[y * (stride + 1) + 1 + i] + predicted);
-        }
+        // 왼쪽·위·왼쪽 위 값으로 예측한 값에 차이를 더한다.
+        for (int i = 0; i < stride; i++) pixels[y * stride + i] = (byte)(raw[y * (stride + 1) + 1 + i] + Predict(filter, pixels, y, stride, bpp, i));
     }
 
     /// <summary>PNG Paeth 예측자다.</summary>

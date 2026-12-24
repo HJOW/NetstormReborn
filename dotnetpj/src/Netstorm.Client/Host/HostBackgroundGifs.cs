@@ -60,6 +60,8 @@ public sealed class HostBackgroundGifs : IDisposable
                 target.RawBitmap(image.Indices, request.Stride, (long)request.Source.Top * request.Stride + request.Source.Left,
                     new(request.Source.Right - request.Source.Left, request.Source.Bottom - request.Source.Top), request.Position,
                     new(int.MinValue, int.MinValue, int.MaxValue, int.MaxValue), outside is null ? null : offset => outside(request.Bitmap, offset));
+                target.EnhancedPicture(image, new(request.Position.X - request.Source.Left, request.Position.Y - request.Source.Top),
+                    new(request.Position.X, request.Position.Y, request.Position.X + request.Source.Right - request.Source.Left, request.Position.Y + request.Source.Bottom - request.Source.Top));
                 if (_colorTitles.TryGetValue(request.Bitmap, out var color)) target.TitleImage(color, request.Position, image.Height);
             },
         };

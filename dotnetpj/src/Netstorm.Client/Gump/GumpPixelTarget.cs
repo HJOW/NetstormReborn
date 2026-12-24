@@ -66,6 +66,16 @@ public sealed class GumpPixelTarget
     public void Image(IndexedImage image, ScreenPoint position, byte[]? colors = null) =>
         RendererDraw.DrawIndexedImage(_pixels.Span, _pitch, _height, image, position.X, position.Y, Clip(), colors);
 
+    /// <summary>「향상된 에셋」이 켜져 있으면 방금 복사한 GIF를 두 배 그림으로 표시한다. <see cref="RawBitmap"/> 뒤에 부른다. 2026-12-25 DN-ENH-3</summary>
+    /// <param name="image">복사한 GIF다.</param>
+    /// <param name="position">그림의 (0,0)이 놓인 화면 좌표다.</param>
+    /// <param name="drawn">실제로 복사한 화면 영역이다.</param>
+    public void EnhancedPicture(IndexedImage image, ScreenPoint position, ScreenRect drawn)
+    {
+        if (EnhancedLayer.ActiveFor(_pixels.Span) is { } layer && layer.PictureOf(image.Indices) is { } picture)
+            layer.DrawPicture(_pixels.Span, picture, position.X, position.Y, image.Width, image.Height, ScreenGeometry.ClipScreenRect(drawn, Clip()));
+    }
+
     /// <summary>실제 Screen에만 RGB를 추가하며 원문 독립 표면은 기존 GIF를 유지한다.</summary>
     public void TitleImage(MenuTitleImage image, ScreenPoint position, int height)
     {

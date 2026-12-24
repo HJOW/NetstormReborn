@@ -126,6 +126,8 @@ $RequiredPublishEntries = @(
     # 2026-12-22 DN-GFX-8: Vulkan 기본 출력의 바인딩과 시작할 때 GLSL을 SPIR-V로 바꾸는 shaderc
     'Vortice.Vulkan.dll', 'Vortice.ShaderCompiler.dll', 'shaderc_shared.dll',
     'game-data/netstorm.tarc', 'game-data/d/_shapes.shp', 'game-data/d/GIFCLOUD.COL',
+    # 2026-12-25 DN-ENH-5: 옵션 「향상된 에셋 사용」이 읽는 묶음과 출처 고지
+    'enhanced/pack-2x/manifest.json', 'enhanced/pack-2x/shapes.nsep', 'enhanced/pack-2x/cursors.nsep', 'enhanced/NOTICE.txt',
     'fonts/Galmuri11Bitmap-Regular-2.40.4.ttf', 'fonts/Galmuri11Bitmap-Bold-2.40.4.ttf', 'fonts/Galmuri11-LICENSE.txt')
 
 # 자체 포함 게시일 때 추가로 필요한 파일이다. .NET 런타임의 핵심 라이브러리가 들어 있는지 본다. (2026-10-23 신규)
@@ -495,6 +497,7 @@ function New-ReadmeText {
         '  SDL2.dll, openal.dll  MonoGame 이 쓰는 창/소리 라이브러리',
         '  game-data\            게임 데이터 (원본 Netstorm 10.78에서 옮긴 그래픽, 지도, 미션, 소리)',
         '  game-data\MOVIE\      CD 영어·독일어 인트로 SMK (원본 바이트)',
+        '  enhanced\             옵션의 「향상된 에셋 사용」을 켰을 때 쓰는 두 배 크기 그림과 출처 고지',
         '  sources\libsmacker\   교체 가능한 영상 디코더의 대응 소스/빌드 방법/라이선스',
         '  fonts\                외부 글꼴과 라이선스 (한국어·일본어 화면에 사용)',
         '  licenses\             제3자 구성 요소 라이선스',

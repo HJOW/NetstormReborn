@@ -12,8 +12,13 @@ public sealed partial class ClientHostGame
     /// <summary>현재 장기 소유자만 반환하며 조회로 창이나 파일을 만들지 않는다.</summary>
     public HostBackgroundGifs NativeBackgroundGifs => _nativeBackgroundGifs ?? throw new InvalidOperationException("실제 배경 GIF 공장 미설치");
     /// <summary>현재 VFS 파일을 원문 정확 길이/선행 치수/Decode-before-close 순서로 읽는다.</summary>
-    private IndexedImage ReadNativeBackgroundGif(string path, ref int width, ref int height) => GifFileRead.ReadImage(
-        (_startup ?? throw new InvalidOperationException("실제 GIF 파일의 시작 장치 없음")).Files, path, ref width, ref height, () => new WindowsBaseFileDevice());
+    private IndexedImage ReadNativeBackgroundGif(string path, ref int width, ref int height)
+    {
+        IndexedImage image = GifFileRead.ReadImage(
+            (_startup ?? throw new InvalidOperationException("실제 GIF 파일의 시작 장치 없음")).Files, path, ref width, ref height, () => new WindowsBaseFileDevice());
+        _driver.Screen.Enhanced.Attach(image.Indices, path); // 「향상된 에셋」의 두 배 그림이 있으면 잇는다. 2026-12-25 DN-ENH-3
+        return image;
+    }
     /// <summary>첫 전체 HUD 생성 전에 같은 노드/일시 Draw/가상 입력과 정규화 없는 원시 큐를 연결한다.</summary>
     private void InitializeNativeBackgroundGifs()
     {

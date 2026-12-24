@@ -46,7 +46,7 @@ public static class EnhancedPack
     private const string CursorsName = "cursors.nsep";
 
     /// <summary>manifest 에 적는 도구 판이다.</summary>
-    private const string ToolVersion = "1.2";
+    private const string ToolVersion = "1.3";
 
     /// <summary>방식 식별자와 설명이다.</summary>
     private static readonly Dictionary<string, string> MethodNotes = new(StringComparer.Ordinal)

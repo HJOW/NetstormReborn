@@ -9,11 +9,14 @@ namespace Netstorm.Client.Host;
 /// <summary>향상 묶음을 논리 화면의 두 배 층에 연결하고, 논리 크기보다 큰 출력에서 그 층을 내보낸다.</summary>
 public sealed partial class ClientHostGame
 {
-    /// <summary>options.cfg의 사용 여부 키다. 0/1이며 없으면 0이다. elecpj와 같은 키다.</summary>
-    internal const string EnhancedAssetsKey = "enhancedAssets";
-
     /// <summary>묶음 폴더를 직접 지정하는 개발용 환경 변수다.</summary>
     private const string EnhancedDirectoryVariable = "NETSTORM_ENHANCED_DIR";
+
+    /// <summary>마지막으로 적용한 설정값이다. 처음에는 꺼짐이며 값이 바뀔 때만 묶음을 읽는다.</summary>
+    private bool _enhancedWanted;
+
+    /// <summary>이번 실행에서 묶음 검사에 실패했는지다. 실패하면 옵션 행을 고를 수 없게 한다.</summary>
+    private bool _enhancedFailed;
 
     /// <summary>현재·이전 시각과 그 중간의 두 배 화면이다. 매 프레임 새로 할당하지 않고 재사용한다.</summary>
     private uint[] _enhancedColors = [], _enhancedPrevious = [], _enhancedMidpoint = [];
@@ -33,27 +36,41 @@ public sealed partial class ClientHostGame
     /// <summary>두 배 화면을 만든 횟수와 걸린 시간(틱)이다. 종료 때 진단 기록에 남긴다.</summary>
     private readonly List<long> _enhancedTicks = [];
 
-    /// <summary>설정에 맞춰 향상 묶음을 켜거나 끈다. 묶음이 없거나 손상되면 원본 그림을 쓰고 이유를 로그에 남긴다.</summary>
+    /// <summary>묶음 폴더다. 개발용 환경 변수가 있으면 그 폴더를 쓴다.</summary>
+    private string EnhancedAssetsDirectory => Environment.GetEnvironmentVariable(EnhancedDirectoryVariable) is { Length: > 0 } chosen
+        ? chosen : EnhancedAssets.Directory(_startup!.Files.BaseDirectory);
+
+    /// <summary>「향상된 에셋 사용」을 고를 수 있는지다. 묶음이 있고 검사에 실패한 적이 없어야 한다. 2026-12-25 DN-ENH-4</summary>
+    private bool EnhancedAssetsAvailable => !_enhancedFailed && _startup is not null && EnhancedAssets.Exists(EnhancedAssetsDirectory);
+
+    /// <summary>설정이 바뀌었으면 향상 묶음을 켜거나 끄고 화면 전체를 다시 그리게 한다. 묶음이 없거나 손상되면 원본 그림을 쓰고 이유를 로그에 남긴다. 매 프레임 불러도 된다.</summary>
     private void ApplyEnhancedAssets()
     {
         if (_startup is null) return;
-        bool wanted = Netstorm.Assets.ConfigNumbers.ParseLong(_startup.Configuration.Configuration.Get(EnhancedAssetsKey) ?? "") != 0;
+        bool wanted = Netstorm.Assets.ConfigNumbers.ParseLong(_startup.Configuration.Configuration.Get(EnhancedAssets.ConfigKey) ?? "") != 0;
         EnhancedLayer layer = _driver.Screen.Enhanced;
-        if (wanted == layer.Enabled) return;
-        if (!wanted) { layer.Shapes = null; _enhancedColors = _enhancedPrevious = _enhancedMidpoint = []; _enhancedRgba = []; _enhancedReady = false; _menuDirty = true; return; }
-        string directory = Environment.GetEnvironmentVariable(EnhancedDirectoryVariable) is { Length: > 0 } chosen
-            ? chosen : EnhancedAssets.Directory(_startup.Files.BaseDirectory);
-        EnhancedAssets? assets = EnhancedAssets.Load(directory, _startup.Files.TryReadAllBytes, out string reason);
-        ErrorLog.Note(assets is null ? "향상된 에셋을 쓸 수 없어 원본 그림을 사용: " + reason : "향상된 에셋 사용: 셰이프 " + assets.Shapes.Count + "개");
-        layer.Shapes = assets?.Shapes;
-        _menuDirty = true;
+        if (wanted == _enhancedWanted) return;
+        _enhancedWanted = wanted;
+        if (!wanted) { layer.Use(null); _enhancedColors = _enhancedPrevious = _enhancedMidpoint = []; _enhancedRgba = []; _enhancedReady = false; Redraw(); return; }
+        EnhancedAssets? assets = EnhancedAssets.Load(EnhancedAssetsDirectory, _startup.Files.TryReadAllBytes, out string reason);
+        if (assets is null) ErrorLog.Record(LogLevel.Warning, "assets", "향상된 에셋을 쓸 수 없어 원본 그림을 사용: " + reason);
+        else ErrorLog.Note("향상된 에셋 사용: 셰이프 " + assets.Shapes.Count + "개");
+        _enhancedFailed = assets is null;
+        layer.Use(assets);
+        Redraw();
+
+        // 메뉴와 월드를 다음 그리기에서 처음부터 다시 그린다. 두 배 층은 새로 그린 칸부터 채워진다.
+        void Redraw() { _menuDirty = true; if (_missionSession is not null) NativeRenderer.InvalidateAll(); }
     }
 
-    /// <summary>출력 장치에 넘긴 그림을 더 확대해야 하는지 정한다. 논리 크기 그림은 기존 FSR 조건을 따른다.</summary>
+    /// <summary>
+    /// 출력 장치에 넘긴 그림에 FSR을 적용할지 정한다. 논리 크기 그림은 기존 FSR 조건을 따른다.
+    /// 두 배 그림은 출력이 정확히 두 배일 때만 그대로 내보낸다. 두 배보다 작게 줄인 그림도 FSR의 선명도 보정을 거쳐야 원본 표시보다 흐려지지 않는다. 2026-12-25 DN-ENH-4에서 바꿨다.
+    /// </summary>
     /// <param name="sourceWidth">넘긴 그림의 폭이다.</param>
     /// <param name="output">표시 사각형이다.</param>
     private bool SourceUpscale(int sourceWidth, ScreenRect output) =>
-        sourceWidth == _driver.Screen.Width ? FsrActive : output.Right - output.Left > sourceWidth;
+        FsrActive && (sourceWidth == _driver.Screen.Width || output.Right - output.Left != _driver.Screen.Width * EnhancedLayer.Scale);
 
     /// <summary>두 배 층이 켜져 있고 출력이 논리 크기보다 크면 두 배 화면을 내보낸다.</summary>
     /// <param name="output">클라이언트 좌표의 표시 사각형이다.</param>

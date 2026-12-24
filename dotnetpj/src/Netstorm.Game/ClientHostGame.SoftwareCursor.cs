@@ -37,7 +37,8 @@ public sealed partial class ClientHostGame
     {
         if (!_nativeCursorVisible || !UsesNativeSoftwareCursor(pointer, active)) return;
         var (image, hotspot) = _cursor!.Software(_driver.Screen.Palette);
-        _softwareCursorOverlay.Draw(_driver.Screen, image, new ScreenPoint(unchecked(pointer.X - hotspot.X), unchecked(pointer.Y - hotspot.Y)));
+        _softwareCursorOverlay.Draw(_driver.Screen, image, new ScreenPoint(unchecked(pointer.X - hotspot.X), unchecked(pointer.Y - hotspot.Y)),
+            _driver.Screen.Enhanced.Assets?.Cursor(Netstorm.Core.Rules.GameCursors.ImageResource(_cursor.Kind)));
     }
 
     /// <summary>지금 운영체제 커서 대신 게임이 화면에 커서를 그려야 하면 참이다.</summary>

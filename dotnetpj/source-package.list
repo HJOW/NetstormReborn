@@ -23,6 +23,7 @@ file assets/Netstorm.ico
 file assets/README.md
 file assets/unit-names.korean.json
 dir assets/game-data
+dir assets/enhanced
 dir assets/lang
 file fonts/Galmuri11Bitmap-Regular-2.40.4.ttf
 file fonts/Galmuri11Bitmap-Bold-2.40.4.ttf

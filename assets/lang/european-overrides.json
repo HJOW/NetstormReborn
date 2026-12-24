@@ -76,7 +76,8 @@
     "Multiplayer server connection failed. Check the address and port.": "Verbindung zum Mehrspielerserver fehlgeschlagen. Adresse und Port prüfen.",
     "Contacting multiplayer server.": "Verbindung zum Mehrspielerserver wird hergestellt.",
     "You're out of Tips! You can find more Tips at": "Sie haben keine Tipps mehr! Weitere Tipps finden Sie unter",
-    "|You're out of Tips!}": "|Sie haben keine Tipps mehr!}"
+    "|You're out of Tips!}": "|Sie haben keine Tipps mehr!}",
+    "Use Enhanced Assets": "Verbesserte Grafiken verwenden"
   },
   "french": {
     "1280 by 960": "1280 par 960",
@@ -159,7 +160,8 @@
     "Contacting multiplayer server.": "Connexion au serveur multijoueur.",
     "No More Tips": "Plus de conseils",
     "You're out of Tips! You can find more Tips at": "Vous n'avez plus de conseils ! Vous pouvez trouver plus de conseils sur",
-    "|You're out of Tips!}": "|Vous n'avez plus de conseils !}"
+    "|You're out of Tips!}": "|Vous n'avez plus de conseils !}",
+    "Use Enhanced Assets": "Utiliser les graphismes améliorés"
   },
   "spanish": {
     "1280 by 960": "1280 por 960",
@@ -239,7 +241,8 @@
     "Contacting multiplayer server.": "Conectando al servidor multijugador.",
     "No More Tips": "No más consejos",
     "You're out of Tips! You can find more Tips at": "¡Se te acabaron los consejos! Puedes encontrar más consejos en",
-    "|You're out of Tips!}": "|¡Se te acabaron los consejos!}"
+    "|You're out of Tips!}": "|¡Se te acabaron los consejos!}",
+    "Use Enhanced Assets": "Usar gráficos mejorados"
   },
   "bodyFixes": {
     "spanish": {

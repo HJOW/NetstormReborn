@@ -98,6 +98,8 @@ public sealed class GameMenuGameHooks
     /// <summary>후처리 출력 장치가 있을 때만 Anti-Aliasing 토글 행을 표시한다.</summary>
     /// <remarks>사용법은 Options 작성이 안티앨리어싱 토글 행을 넣을지 결정할 때 읽는다. 근거: cpppj RawGameMenus.cpp 155행과 UberGump.cpp ConnectPostProcessMenu다. 2026-12-22 DN-OPTTR-1-04에서 추가했다.</remarks>
     public bool PostProcessOptions { get; set; }
+    /// <summary>「향상된 에셋 사용」 토글 행을 표시할지다. 묶음을 쓸 수 있을 때만 참으로 채운다. 2026-12-25 DN-ENH-4</summary>
+    public bool EnhancedAssetsOption { get; set; }
     /// <summary>FSR 1.0으로 만드는 표시 해상도다. 후처리 장치가 있을 때만 채우며 비면 원문 구성 그대로다.</summary>
     /// <remarks>사용법은 Options 작성이 FSR 해상도 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 fsrResolutions다. DN 8차에서 잇는다.</remarks>
     public IReadOnlyList<(uint Width, uint Height)> FsrResolutions { get; set; } = [];
@@ -412,6 +414,7 @@ public sealed class RawGameMenuOptions
         Toggle("autoDemo", "Auto-Demo"); Toggle("tellTips", "Tell Tips at Startup");
         // 후처리 장치가 준비된 환경에서만 게임 중 옵션에도 안티앨리어싱 토글을 둔다. 근거: cpppj RawGameMenus.cpp 155행. 2026-12-22 DN-OPTTR-1-04에서 추가했다.
         if (_hooks.PostProcessOptions) Toggle("antiAliasing", "Anti-Aliasing");
+        if (_hooks.EnhancedAssetsOption) Toggle(Display.EnhancedAssets.ConfigKey, Display.EnhancedAssets.OptionLabel);
         if (Global(0x594fa4) != 0 || Global(0x5c85a4) != 0)
         {
             label = Text("Pause - ~iShift-F9~."); Check(unchecked((int)Global(0x55b4b0)) > 0 ? 1u : 0u, label, 0x542a30);

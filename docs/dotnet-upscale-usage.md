@@ -15,13 +15,14 @@ dotnet build dotnetpj/tools/nsupscale -c Release
 | --- | --- |
 | `pack --data <게임 데이터> --out <빈 폴더> [--scale 1\|2]` | 묶음을 만든다. 배율 1은 원본을 그대로 옮기는 형식 검사용이다 |
 | `verify --data <게임 데이터> --pack <묶음 폴더>` | manifest의 원천·출력 SHA-256과 내용을 검사한다. 종료 코드 0 통과, 1 실패 |
+| `list --data <게임 데이터>` | 셰이프마다 `adopted`가 고르는 방식(AI·MMPX)을 보여 준다 |
 | `sheet --data <게임 데이터> --out <PNG>` | 방식 비교 시트와 작은 그림을 3배 키운 `<이름>-zoom.png`를 만든다(채택 결정용, AI 인자를 주면 AI 열 추가) |
 
 배율 2의 방식은 범주별로 고른다. 생략하면 `mmpx`다.
 
 | 인자 | 가능한 값 |
 | --- | --- |
-| `--shapes` | `nearest`, `epx`, `mmpx`, `realesrgan-x4plus` |
+| `--shapes` | `nearest`, `epx`, `mmpx`, `realesrgan-x4plus`, `adopted`(결정된 방식: 유닛·건물·효과는 AI, 지형·정보창 초상·화면 부품은 `mmpx`) |
 | `--gifs` | `nearest`, `epx`, `mmpx`, `realesrgan-x4plus` |
 | `--cursors` | `nearest`, `epx`, `mmpx` |
 | `--ai-tool`, `--ai-models` | AI 방식에 필요한 `realesrgan-ncnn-vulkan.exe`와 `models` 폴더 |
@@ -33,6 +34,8 @@ dotnet run --project dotnetpj/tools/nsupscale -c Release -- pack --data assets/g
 ```powershell
 dotnet run --project dotnetpj/tools/nsupscale -c Release -- verify --data assets/game-data --pack extracted/dn-uptool/pack-2x
 ```
+
+저장소의 묶음 `assets/enhanced/pack-2x`를 만든 명령과 출처는 [자산 기록](../assets/enhanced/README.md)에 있다.
 
 ## 방식
 

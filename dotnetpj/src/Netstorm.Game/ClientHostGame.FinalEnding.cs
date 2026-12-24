@@ -105,7 +105,13 @@ public sealed partial class ClientHostGame
         var area = new ScreenRect(0, 0, frame.Width, frame.Height);
         _driver.Screen.SetClip(0, 0, _driver.Screen.Width, _driver.Screen.Height);
         _driver.Screen.Lock();
-        try { _driver.Screen.BlitBuffer(0, 0, frame.Indices, frame.Width, area); }
+        try
+        {
+            _driver.Screen.BlitBuffer(0, 0, frame.Indices, frame.Width, area);
+            // 늘린 그림은 새 배열이므로 원본 경로로 두 배 그림을 찾는다. 2026-12-25 DN-ENH-3
+            if (_driver.Screen.Enhanced.Assets?.Picture("d/victory.gif") is { } picture)
+                _driver.Screen.EnhancePicture(picture, 0, 0, frame.Width, frame.Height, area);
+        }
         finally { _driver.Screen.Unlock(); }
         _driver.Screen.Update(area);
     }

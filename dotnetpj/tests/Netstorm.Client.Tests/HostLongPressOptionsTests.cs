@@ -306,4 +306,46 @@ public sealed class HostLongPressOptionsTests
             throw new InvalidOperationException("저장소 assets/lang 폴더 없음");
         }
     }
+
+    /// <summary>「향상된 에셋 사용」 행은 기본 꺼짐이고 누르면 저장 값과 체크가 바뀐다. 묶음을 쓸 수 없으면 눌러도 바뀌지 않는다. 2026-12-25 DN-ENH-4에서 추가했다.</summary>
+    [Fact]
+    public void EnhancedAssetsRowTogglesOnlyWhenAvailable()
+    {
+        using var scene = new Scene();
+        bool available = true; scene.Popup.EnhancedAssetsAvailable = () => available;
+        // 이 행이 생기면 부모 열은 24칸이고 Anti-Aliasing(16) 다음이 이 행이다.
+        MenuGumpNode Open()
+        {
+            scene.Windows.CloseAll(); scene.Router.Post(new("Menu", "options")); scene.Router.Tick();
+            return Assert.Single(scene.Menu.Tree.Create.Entries.Select(token => scene.Menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 24);
+        }
+        // 행을 실제 포인터 입력으로 누른다.
+        void Click()
+        {
+            MenuGumpNode column = Open(); var position = scene.Menu.Tree.Collection.Position(scene.Menu.Tree.Create.Entries[column.Id]);
+            int x = position.X + 8, y = position.Y + (int)column.Offsets[17] + 3;
+            scene.Router.NotifyPointer(new(0, x, y)); scene.Queue.Push(InputCode.LeftButton, x, y);
+            Assert.False(scene.Driver.ProcessInput()); scene.Router.Tick(); scene.Router.FinishFrame();
+        }
+        bool Checked() => (Open().Items[17].Flags & 4u) != 0;
+        string? Saved() => scene.Startup.Configuration.Configuration.Get(EnhancedAssets.ConfigKey);
+        Assert.False(Checked());
+        Click(); Assert.Equal("1", Saved()); Assert.True(Checked());
+        available = false; Click(); Assert.Equal("1", Saved());
+        available = true; Click(); Assert.Equal("0", Saved()); Assert.False(Checked());
+    }
+
+    /// <summary>「향상된 에셋 사용」 문구가 영어 외 다섯 언어 표에 모두 있다. 2026-12-25 DN-ENH-4에서 추가했다.</summary>
+    [Theory]
+    [InlineData("korean", "향상된 에셋 사용")]
+    [InlineData("japanese", "高画質アセットを使用")]
+    [InlineData("german", "Verbesserte Grafiken verwenden")]
+    [InlineData("french", "Utiliser les graphismes améliorés")]
+    [InlineData("spanish", "Usar gráficos mejorados")]
+    public void EnhancedAssetsLabelIsTranslated(string language, string expected)
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        string table = File.ReadAllText(Path.Combine(data, "d", "xlat." + language)).ReplaceLineEndings("\n");
+        Assert.Contains($"***\n{EnhancedAssets.OptionLabel}\n---\n{expected}\n===", table);
+    }
 }

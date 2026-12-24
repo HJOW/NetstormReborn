@@ -39,6 +39,7 @@ public sealed class SoftwareCursorOverlay
             }
         }
         finally { screen.Unlock(); }
+        screen.Enhanced.HideCursor();
         ScreenRect dirty = _rect; _screen = null; _background = null; _backgroundMask = null; Present(screen, dirty);
     }
 
@@ -46,7 +47,8 @@ public sealed class SoftwareCursorOverlay
     /// <param name="screen">현재 원본 논리 화면이다.</param>
     /// <param name="image">현재 팔레트의 8비트 커서 그림이다.</param>
     /// <param name="position">그림 왼쪽 위의 논리 화면 좌표다.</param>
-    public void Draw(Screen screen, IndexedImage image, ScreenPoint position)
+    /// <param name="enhanced">「향상된 에셋」의 두 배 커서다. 없으면 논리 화면의 커서를 키워 쓴다.</param>
+    public void Draw(Screen screen, IndexedImage image, ScreenPoint position, EnhancedShape? enhanced = null)
     {
         ArgumentNullException.ThrowIfNull(screen); ArgumentNullException.ThrowIfNull(image);
         if (_screen is not null) throw new InvalidOperationException("이전 소프트웨어 커서를 먼저 제거해야 합니다");
@@ -84,6 +86,9 @@ public sealed class SoftwareCursorOverlay
             finally { EnhancedLayer.Exit(layer); }
         }
         finally { screen.Unlock(); }
-        _screen = screen; _rect = rect; _background = background; _backgroundMask = backgroundMask; Present(screen, rect);
+        _screen = screen; _rect = rect; _background = background; _backgroundMask = backgroundMask;
+        if (enhanced is not null && enhanced.Width == image.Width * EnhancedLayer.Scale && enhanced.Height == image.Height * EnhancedLayer.Scale)
+            screen.Enhanced.ShowCursor(enhanced, position.X, position.Y, rect, background);
+        Present(screen, rect);
     }
 }

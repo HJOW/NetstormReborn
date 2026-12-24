@@ -38,6 +38,25 @@ public sealed class EnhancedLayer
     /// <summary>칸을 마지막으로 그렸을 때의 논리 색이거나 <see cref="Stale"/>·<see cref="Unknown"/>이다.</summary>
     private ushort[] _known = [];
 
+    /// <summary>팔레트를 따르는 확정 색의 최상위 바이트다. 화면 팔레트가 그림의 팔레트와 다르면 논리 색을 쓴다.</summary>
+    private const uint BoundRgb = 0xfe000000u;
+
+    /// <summary>마지막으로 그린 팔레트 종속 그림의 팔레트다.</summary>
+    private PaletteColor[]? _bound;
+
+    /// <summary>읽은 GIF의 색 번호 배열과 파일 경로의 대응이다. 원본 그림이 사라지면 함께 사라진다. 꺼진 동안 읽은 그림도 기억해 옵션을 켠 즉시 바꿔 그린다.</summary>
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<byte[], string> _paths = [];
+
+    /// <summary>현재 소프트웨어 커서의 두 배 그림과 논리 위치·가려진 바탕이다.</summary>
+    private (EnhancedShape Shape, int Left, int Top, ScreenRect Rect, byte[] Background)? _cursor;
+
+    /// <summary>묶음 전체다. 넣으면 셰이프도 함께 켜지고 null이면 꺼진다. GIF·구름·커서도 여기서 찾는다. 2026-12-25 DN-ENH-3</summary>
+    public EnhancedAssets? Assets { get; private set; }
+
+    /// <summary>묶음 전체를 켜거나 끈다.</summary>
+    /// <param name="assets">검사를 마친 묶음이다. null이면 끈다.</param>
+    public void Use(EnhancedAssets? assets) { Assets = assets; Shapes = assets?.Shapes; _cursor = null; }
+
     /// <summary>색 번호 그림 묶음이다. null이면 층이 꺼져 있다.</summary>
     private EnhancedShapes? _shapes;
 
@@ -192,6 +211,85 @@ public sealed class EnhancedLayer
         return result;
     }
 
+    /// <summary>파일에서 읽은 GIF의 경로를 기억한다. 층이 꺼져 있어도 부른다.</summary>
+    /// <param name="indices">읽은 그림의 색 번호 배열이다. 그릴 때 같은 배열로 찾는다.</param>
+    /// <param name="path">게임 데이터 기준 GIF 경로다.</param>
+    public void Attach(byte[] indices, string path) => _paths.AddOrUpdate(indices, path);
+
+    /// <summary><see cref="Attach"/>로 기억한 그림의 두 배 그림을 찾는다. 층이 꺼졌거나 묶음에 없거나 원본 파일이 다르면 null이다.</summary>
+    /// <param name="indices">읽은 그림의 색 번호 배열이다.</param>
+    public EnhancedPicture? PictureOf(byte[] indices) => Assets is { } assets && _paths.TryGetValue(indices, out string? path) ? assets.Picture(path) : null;
+
+    /// <summary>논리 화면에 방금 그린 그림을 RGB 두 배 그림으로 바꿔 표시한다. 논리 화면에 그린 뒤에 불러야 한다.</summary>
+    /// <param name="destination">그림을 그린 논리 화면이다.</param>
+    /// <param name="picture">두 배 그림이다.</param>
+    /// <param name="left">그림 왼쪽 논리 좌표다.</param>
+    /// <param name="top">그림 위쪽 논리 좌표다.</param>
+    /// <param name="width">논리 화면에서 차지하는 폭이다.</param>
+    /// <param name="height">논리 화면에서 차지하는 높이다.</param>
+    /// <param name="visible">실제로 그린 영역이다.</param>
+    public void DrawPicture(ReadOnlySpan<byte> destination, EnhancedPicture picture, int left, int top, int width, int height, ScreenRect visible)
+    {
+        if (!Enabled) return;
+        ArgumentNullException.ThrowIfNull(picture);
+        ScreenRect area = ScreenGeometry.ClipScreenRect(ScreenGeometry.ClipScreenRect(visible, new(0, 0, _pitch, _height)), new(left, top, checked(left + width), checked(top + height)));
+        if (area.Left >= area.Right || area.Top >= area.Bottom) return;
+        uint[] colors = picture.Scaled(width * Scale, height * Scale);
+        uint tag = picture.Palette is null ? 0 : Rgb ^ BoundRgb;
+        if (picture.Palette is not null) _bound = picture.Palette;
+        // 실제로 그린 논리 행마다 두 행을 옮긴다.
+        for (int y = area.Top; y < area.Bottom; y++)
+        {
+            int at = y * _pitch + area.Left, source = (y - top) * Scale * width * Scale + (area.Left - left) * Scale;
+            // 투명한 칸은 논리 화면의 색을 쓴다.
+            for (int x = area.Left; x < area.Right; x++, at++, source += Scale)
+            {
+                byte ink = destination[at];
+                int target = (y * _pitch * Scale + x) * Scale, below = target + _pitch * Scale, lower = source + width * Scale;
+                _colors[target] = Tagged(colors[source], tag, ink); _colors[target + 1] = Tagged(colors[source + 1], tag, ink);
+                _colors[below] = Tagged(colors[lower], tag, ink); _colors[below + 1] = Tagged(colors[lower + 1], tag, ink);
+                _known[at] = ink;
+            }
+        }
+    }
+
+    /// <summary>불투명 색에는 종류 표시를 붙이고 투명 색은 논리 색 번호로 바꾼다.</summary>
+    private static uint Tagged(uint color, uint tag, byte ink) => color >> 24 == 0 ? ink : (color | Rgb) ^ tag;
+
+    /// <summary>논리 화면에 방금 복사한 색 번호 원본의 두 배 그림을 그린다. 구름처럼 원본이 실행 중에 움직이는 그림에 쓴다.</summary>
+    /// <param name="destination">복사를 마친 논리 화면이다.</param>
+    /// <param name="cells">원본 칸마다의 2×2 색 번호(왼쪽 위부터 하위 바이트)다.</param>
+    /// <param name="origin">현재 원본 버퍼의 각 칸이 처음에 있던 위치다.</param>
+    /// <param name="first">영역 왼쪽 위의 원본 버퍼 위치다.</param>
+    /// <param name="sourcePitch">원본 행 간격이다.</param>
+    /// <param name="target">복사한 논리 영역이다. 화면 안이어야 한다.</param>
+    public void DrawCells(ReadOnlySpan<byte> destination, uint[] cells, int[] origin, int first, int sourcePitch, ScreenRect target)
+    {
+        // 복사한 행만 처리한다.
+        for (int y = target.Top; y < target.Bottom; y++)
+        {
+            int at = y * _pitch + target.Left, from = first + (y - target.Top) * sourcePitch, upper = (y * _pitch * Scale + target.Left) * Scale, lower = upper + _pitch * Scale;
+            // 한 칸이 네 표시 칸을 만든다.
+            for (int x = target.Left; x < target.Right; x++, at++, from++, upper += Scale, lower += Scale)
+            {
+                uint cell = cells[origin[from]];
+                _colors[upper] = cell & 255; _colors[upper + 1] = cell >> 8 & 255; _colors[lower] = cell >> 16 & 255; _colors[lower + 1] = cell >> 24;
+                _known[at] = destination[at];
+            }
+        }
+    }
+
+    /// <summary>합성한 소프트웨어 커서를 두 배 그림으로 표시한다. 논리 화면에서 지울 때 <see cref="HideCursor"/>를 부른다.</summary>
+    /// <param name="shape">두 배 커서 그림이다.</param>
+    /// <param name="left">커서 왼쪽 논리 좌표다.</param>
+    /// <param name="top">커서 위쪽 논리 좌표다.</param>
+    /// <param name="rect">논리 화면에서 덮은 영역이다.</param>
+    /// <param name="background">덮기 전의 논리 색이다. 행을 이어 저장한다.</param>
+    public void ShowCursor(EnhancedShape shape, int left, int top, ScreenRect rect, byte[] background) => _cursor = Enabled ? (shape, left, top, rect, background) : null;
+
+    /// <summary>두 배 커서를 지운다.</summary>
+    public void HideCursor() => _cursor = null;
+
     /// <summary>논리 픽셀 하나의 2×2칸을 갱신한다.</summary>
     /// <param name="shape">두 배 그림이다.</param>
     /// <param name="input">왼쪽 위 칸의 두 배 그림 위치다.</param>
@@ -276,10 +374,22 @@ public sealed class EnhancedLayer
         for (int i = 0; i < palette.Length; i++)
             palette[i] = i < screen.Palette.Length ? screen.Palette[i].Red | (uint)screen.Palette[i].Green << 8 | (uint)screen.Palette[i].Blue << 16 | Rgb : Rgb;
         bool ready = _known.Length == pitch * height;
+        var match = new bool[256];
+        // 그림의 팔레트와 지금 화면 팔레트가 같은 번호만 확정 색을 그대로 쓴다.
+        for (int i = 0; i < match.Length; i++)
+            match[i] = _bound is not null && i < screen.Palette.Length && screen.Palette[i].Red == _bound[i].Red && screen.Palette[i].Green == _bound[i].Green && screen.Palette[i].Blue == _bound[i].Blue;
+        var cursor = _cursor;
         // 논리 행 하나가 출력 두 행을 만든다. 행끼리는 서로 읽지 않으므로 결과가 순서와 무관하다.
         Parallel.For(0, height, y =>
         {
             ReadOnlySpan<byte> source = screen.Pixels.Slice(y * pitch, width);
+            if (cursor is { } pointer && y >= pointer.Rect.Top && y < pointer.Rect.Bottom)
+            {
+                // 커서가 덮은 칸은 바탕으로 되돌려 합성하고 그 위에 두 배 커서를 그린다.
+                byte[] restored = source.ToArray(); int length = pointer.Rect.Right - pointer.Rect.Left;
+                pointer.Background.AsSpan((y - pointer.Rect.Top) * length, length).CopyTo(restored.AsSpan(pointer.Rect.Left));
+                source = restored;
+            }
             ReadOnlySpan<byte> title = screen.TitleLayer.Row(y, width);
             Span<uint> target = output;
             Span<uint> upper = target.Slice(y * Scale * width * Scale, width * Scale), lower = target.Slice((y * Scale + 1) * width * Scale, width * Scale);
@@ -298,16 +408,34 @@ public sealed class EnhancedLayer
                 }
                 if (current)
                 {
-                    upper[at] = Resolve(layerUpper[at], palette); upper[at + 1] = Resolve(layerUpper[at + 1], palette);
-                    lower[at] = Resolve(layerLower[at], palette); lower[at + 1] = Resolve(layerLower[at + 1], palette);
+                    byte ink = source[x]; bool same = match[ink];
+                    upper[at] = Resolve(layerUpper[at], palette, ink, same); upper[at + 1] = Resolve(layerUpper[at + 1], palette, ink, same);
+                    lower[at] = Resolve(layerLower[at], palette, ink, same); lower[at + 1] = Resolve(layerLower[at + 1], palette, ink, same);
                 }
                 else upper[at] = upper[at + 1] = lower[at] = lower[at + 1] = palette[source[x]];
+            }
+            if (cursor is not { } drawn || y < drawn.Rect.Top || y >= drawn.Rect.Bottom) return;
+            // 두 배 커서의 두 행을 합성한 그림 위에 덮는다.
+            for (int line = 0; line < Scale; line++)
+            {
+                int from = ((y - drawn.Top) * Scale + line) * drawn.Shape.Width; Span<uint> row = line == 0 ? upper : lower;
+                // 화면 안에 남은 칸만 처리한다.
+                for (int x = drawn.Rect.Left * Scale; x < drawn.Rect.Right * Scale; x++)
+                {
+                    int index = from + x - drawn.Left * Scale;
+                    if (drawn.Shape.Opacity[index] != 0) row[x] = drawn.Shape.Indices[index] == 0 ? Rgb : 0xffffffffu;
+                }
             }
         });
     }
 
     /// <summary>층의 값을 표시 색으로 바꾼다. 색 번호는 현재 팔레트를 쓰므로 번개·날씨 효과가 그대로 적용된다.</summary>
-    private static uint Resolve(uint value, uint[] palette) => value > 255 ? value : palette[value];
+    /// <param name="value">층의 값이다.</param>
+    /// <param name="palette">현재 표시 색표다.</param>
+    /// <param name="ink">같은 칸의 논리 색 번호다.</param>
+    /// <param name="same">그림의 팔레트와 화면 팔레트에서 이 번호의 색이 같은지다.</param>
+    private static uint Resolve(uint value, uint[] palette, byte ink, bool same) =>
+        value <= 255 ? palette[value] : value >= Rgb ? value : same ? value | Rgb : palette[ink];
 }
 
 /// <summary>배율·뒤집기 그림의 두 배 표본 위치다.</summary>

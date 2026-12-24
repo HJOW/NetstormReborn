@@ -1,0 +1,893 @@
+{
+  "formatVersion": 1,
+  "scale": 2,
+  "tool": {
+    "name": "nsupscale",
+    "version": "1.3"
+  },
+  "methods": [
+    {
+      "id": "adopted",
+      "note": "유닛·건물·효과는 realesrgan-x4plus, 지형·정보창 초상·UI 셰이프는 mmpx"
+    },
+    {
+      "id": "mmpx",
+      "note": "MMPX(McGuire·Gagiu 2021, MIT) 규칙으로 색 번호를 보존해 2배 확대한다"
+    },
+    {
+      "id": "realesrgan-x4plus",
+      "note": "Real-ESRGAN 4배 결과를 2×2 평균으로 줄인다(셰이프는 원본 둘레 색 번호로 되돌리고 모양은 MMPX)",
+      "toolSha256": "07e49f7cbb4ede01ae4dd4c399d3a7e5846e3d2085c3128eff881e55cb7b1a0c",
+      "modelSha256": "713ee713b0353afaa27976f0563a64a5043bd70b9bd8936c2e26e25ebcdbcddf"
+    }
+  ],
+  "sources": [
+    {
+      "path": "cursors/rt_cursor_10.bin",
+      "sha256": "36c00db530e2f9a39da23a498d3e87bfcd772cc4ac7e6e5ef703ea7c3a395cec",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_11.bin",
+      "sha256": "a50b75b5d244b177e36328c5bf89c364fc017955d24d28489a7df03869cdce14",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_12.bin",
+      "sha256": "6025ccfa35338db3d7447808ef835ce1b2f731e49d9408b8789c9b28dcdc1333",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_13.bin",
+      "sha256": "b9c26a699ff2a54be673b7080894efb7eca3eee30a4dd0bb8c18cc4b3c722a94",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_14.bin",
+      "sha256": "b618b248088a4e80ceac032e718b1810e83280d09600b2ca069bca2f1ec17376",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_15.bin",
+      "sha256": "36c00db530e2f9a39da23a498d3e87bfcd772cc4ac7e6e5ef703ea7c3a395cec",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_16.bin",
+      "sha256": "3727847dfb23bbad9d4bda218dc9e4c5075fe2239177242175c3971a89785be6",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_17.bin",
+      "sha256": "5043119a4d25e1d2e74324fd3732671d9a9d801272ca2d68496bec75193d3b09",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_18.bin",
+      "sha256": "2eb264a06d6cb21491d7226e3069c6131d12258743139efcd6d9d312f671579a",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_19.bin",
+      "sha256": "ca98a89f47dd050f756c1a9ac4577c39820d58fc0aa07407fe9feae9dae5587f",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_20.bin",
+      "sha256": "7b5aae5d39e67e189dcfa53d8e467000ffe57cf63c4d8290581818403675fed6",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_3.bin",
+      "sha256": "b28663a924b31bc1dfdf48eec44dda9cb365e8a84773c3db4c62871c4e95de2e",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_4.bin",
+      "sha256": "0ae89d8d7f64f5751d2e0b04ccd0138b697b8b7cafd4746dd3a3f243628340e0",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_5.bin",
+      "sha256": "134c9d61eac637ab35f980139b7e597986a44e391ee8a410aed8466c97dd3fc4",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_6.bin",
+      "sha256": "30ea793b7c795ef7ae4fb40f5c8b0c6e30464d8df1e55ef4d152b4b8f027ed00",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_7.bin",
+      "sha256": "b30f7263620557144f7353c2153562ea67ef219ba3210d8fadb19c591f3c82c2",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_8.bin",
+      "sha256": "868323a223a073add050769dc20701926c3a10baca1f16da48ce19276cd71774",
+      "bytes": 308
+    },
+    {
+      "path": "cursors/rt_cursor_9.bin",
+      "sha256": "8c59aa38fa64f2bac5f510d38ec283988d6b0f1fd94344526507d80446f2af77",
+      "bytes": 308
+    },
+    {
+      "path": "d/_shapes.shp",
+      "sha256": "c878353c8054208deef832e34c514b30fe670e175505b129333a5728ba70f68e",
+      "bytes": 5618120
+    },
+    {
+      "path": "d/bulf.col",
+      "sha256": "7c8f515015eae9db694bcc12885010de615029f2bdca0a3e92d6ff96f44136f4",
+      "bytes": 776
+    },
+    {
+      "path": "d/bulf.gif",
+      "sha256": "b64744c31e72e7c8997a2f2e013f9f1dc23e50fb4b3db299f10f47eaf165de0f",
+      "bytes": 139998
+    },
+    {
+      "path": "d/defeat.gif",
+      "sha256": "de0337808481513aeaa863dede6aa6529935a5bcd508dedc7f54ad16ca3eed7c",
+      "bytes": 127005
+    },
+    {
+      "path": "d/gifcloud.col",
+      "sha256": "785a2cda6ac1d3e295d375815b6d9650720683099db7c249382d598b5da00532",
+      "bytes": 776
+    },
+    {
+      "path": "d/gifcloud.gif",
+      "sha256": "8bf7707b77526bf4dbac82c711f15c078406f2a7bc3dcef1c35330ea3a128cf0",
+      "bytes": 83390
+    },
+    {
+      "path": "d/gifcloud2.gif",
+      "sha256": "243c5568c2e4223bd4601ba18e32375f5142411bcdd0152245991b0eca650dd1",
+      "bytes": 84635
+    },
+    {
+      "path": "d/rainaviary.col",
+      "sha256": "0d573bb70cc39ca8b61cdbc51eda6e34d896d59e246f8a2d3a682bb7f380738b",
+      "bytes": 776
+    },
+    {
+      "path": "d/rainaviary.gif",
+      "sha256": "348b36bf4e547763bbc909cec1cadd5ecfd01c7ac1bcff2517d6e16f7fb7abdc",
+      "bytes": 190837
+    },
+    {
+      "path": "d/rainballoon.col",
+      "sha256": "9c486d9059751d5ebe445b69f35ac92e99eaa23522b0897ec7e57154bcd434b7",
+      "bytes": 776
+    },
+    {
+      "path": "d/rainballoon.gif",
+      "sha256": "9a2ea98e79e6f777f81f53d0e6cbf02cfb9e584b80a5af30a1a2a1e669257d7a",
+      "bytes": 165440
+    },
+    {
+      "path": "d/rainbattery.col",
+      "sha256": "499eecea50485890117f6b77098a7f06b29b9aa79c46d98d59d94c29819b871c",
+      "bytes": 776
+    },
+    {
+      "path": "d/rainbattery.gif",
+      "sha256": "ef19ce141d99c66201595a5cae16da851399a06dab1389e81602533d3f3e05f8",
+      "bytes": 152008
+    },
+    {
+      "path": "d/rainblocker.col",
+      "sha256": "892de36cf26269bf3c70ad7aff948647ad997ed6f9c9420ca4440e017a490757",
+      "bytes": 776
+    },
+    {
+      "path": "d/rainblocker.gif",
+      "sha256": "02c560f23e582ad520e3c986dd4cf4bfbfd9db0681b8df99cac3d3dae846ed76",
+      "bytes": 166604
+    },
+    {
+      "path": "d/raincannon.col",
+      "sha256": "63a30937eb2d289ec3b1f5809c7139497cfe2c175e96940d42bc71d2d15ed4e6",
+      "bytes": 776
+    },
+    {
+      "path": "d/raincannon.gif",
+      "sha256": "7b5f176541e41fe86e8f483fb8c904688f432e192334acfd57e6604f671803a9",
+      "bytes": 160491
+    },
+    {
+      "path": "d/rainfence.col",
+      "sha256": "3a98259b9072d21f06038f5d5be137d98ceee69ecc11b1a515573bc2cac08096",
+      "bytes": 776
+    },
+    {
+      "path": "d/rainfence.gif",
+      "sha256": "df3cee39901bc4989cde56be586ef1fb0db85e25ccf3ec8ee0103fab4ba77bbb",
+      "bytes": 151727
+    },
+    {
+      "path": "d/rainwalker.col",
+      "sha256": "0824d59eac25a50b6ce37265915e513021d2d3dd772fda3926d1169246694bf7",
+      "bytes": 776
+    },
+    {
+      "path": "d/rainwalker.gif",
+      "sha256": "c3ceb0635c952d4a0b2a3b2c155dfa202cafc7ca40da8f77dbda71686db71ea0",
+      "bytes": 192358
+    },
+    {
+      "path": "d/sunarcher.col",
+      "sha256": "9620c85cf3ef0fd1e84329a46a0c3d8c9a39c109f516ab5e618d8830bc473ba9",
+      "bytes": 776
+    },
+    {
+      "path": "d/sunarcher.gif",
+      "sha256": "001c67634f423820e9732011844a5a69b98fb76b326fbcd5a929da2b2a1bf901",
+      "bytes": 173487
+    },
+    {
+      "path": "d/sunaviary.col",
+      "sha256": "31897435b9571e7f04648eb41bb19a0e026ca6cbfaf4c8d2016fd6421e9035e5",
+      "bytes": 776
+    },
+    {
+      "path": "d/sunaviary.gif",
+      "sha256": "ad443db25a4cbcb9e689b46a83b69c8e4890882db3bfdeeedb9d7b5763c5500f",
+      "bytes": 118627
+    },
+    {
+      "path": "d/sunballoon.col",
+      "sha256": "b374b9b210f95d5bfa4ba33645fc26d1a847e3cd42cfdc99549f601539f3a287",
+      "bytes": 776
+    },
+    {
+      "path": "d/sunballoon.gif",
+      "sha256": "03995cce1b7818267a0107dde7a15f7d1f5aede8e02a0506bb46d17de0264d14",
+      "bytes": 137149
+    },
+    {
+      "path": "d/sunblocker.col",
+      "sha256": "0d8df57fffab95dd87bb9016c105c7dd8d15b5938264b7f0bc16e190184a2e07",
+      "bytes": 776
+    },
+    {
+      "path": "d/sunblocker.gif",
+      "sha256": "695b676246216ceb1241250033c5238944f62447985c4a0a6827333be3249420",
+      "bytes": 155965
+    },
+    {
+      "path": "d/suncannon.col",
+      "sha256": "b6a1b913c91adb420e977499d87401d416ffc2ce6d5a61b1346195959b44ab69",
+      "bytes": 776
+    },
+    {
+      "path": "d/suncannon.gif",
+      "sha256": "456dce93cdf8c5d09b6692d93c133555ff59b2ab6649deb6a85c9679da5c1f4b",
+      "bytes": 163551
+    },
+    {
+      "path": "d/sunfence.col",
+      "sha256": "d8d5be7d8c097e0481f776b2d9576788803cd938347f748f50df5d601a9dc811",
+      "bytes": 776
+    },
+    {
+      "path": "d/sunfence.gif",
+      "sha256": "25ece940622e0628b52c433336e9d0608c59109a0a87da5ad8795e2b787fbf67",
+      "bytes": 144884
+    },
+    {
+      "path": "d/thunderarcher.col",
+      "sha256": "4541f0900a00ba3c0ca5983ea8996f5a428eec3ecdee8111d16b9d27eda41890",
+      "bytes": 776
+    },
+    {
+      "path": "d/thunderarcher.gif",
+      "sha256": "621b61d373b7302a5b78704816cefe2bfed94514f4fe90743a9d19599c51617a",
+      "bytes": 187748
+    },
+    {
+      "path": "d/thunderbattery.col",
+      "sha256": "499eecea50485890117f6b77098a7f06b29b9aa79c46d98d59d94c29819b871c",
+      "bytes": 776
+    },
+    {
+      "path": "d/thunderbattery.gif",
+      "sha256": "ef19ce141d99c66201595a5cae16da851399a06dab1389e81602533d3f3e05f8",
+      "bytes": 152008
+    },
+    {
+      "path": "d/thunderblocker.col",
+      "sha256": "f3058c2c02bcee827e729b8b8a19816003fa6f490c7054515adfda015606b3a7",
+      "bytes": 776
+    },
+    {
+      "path": "d/thunderblocker.gif",
+      "sha256": "99b5cb7ab72b1e8a960a5ba4dbc3249dbb4fb6f7b38dc9c720b3b1608427dd62",
+      "bytes": 175777
+    },
+    {
+      "path": "d/thundercannon.col",
+      "sha256": "25db08688aec38a91bef69e93702305216568e387a4584359f6b8d4732e1fa89",
+      "bytes": 776
+    },
+    {
+      "path": "d/thundercannon.gif",
+      "sha256": "9a78fc390bb23c7fc0a50b1a2e9f978af4075b8c23a99d79243789e645f30239",
+      "bytes": 148037
+    },
+    {
+      "path": "d/thunderfence.col",
+      "sha256": "9bd1d1ba26dd8ef380d163f401ccd350b0037f679f4e50e1af75aa8a0ab3b038",
+      "bytes": 776
+    },
+    {
+      "path": "d/thunderfence.gif",
+      "sha256": "9658bb4caf7a5cdbe00dc5ade3b8940386514ac9fb77755f29ca3a55b7cbcae9",
+      "bytes": 141911
+    },
+    {
+      "path": "d/title0.gif",
+      "sha256": "b54403d4a9c86316b440fba4640e75993a392294d168c0464ae3f4e34a968557",
+      "bytes": 8640
+    },
+    {
+      "path": "d/title00.col",
+      "sha256": "badb71f96021c49621150881569f62f8943336bdc1a9a07fbb27f7aa4b7aba18",
+      "bytes": 776
+    },
+    {
+      "path": "d/title06.col",
+      "sha256": "d099060552aff1381243e68ffa2e6308b397f7622950ad352f434e7d53500a1b",
+      "bytes": 776
+    },
+    {
+      "path": "d/title6.gif",
+      "sha256": "1edfb3bfe901462f63022c31370bc1c37e7ae991a47ffa01b66cd1c1034236de",
+      "bytes": 26382
+    },
+    {
+      "path": "d/title7.gif",
+      "sha256": "07b0f832431c2d4a359d61fc81b9fd6d3daccfd1cd7d9fa51de5b07b56b040ac",
+      "bytes": 139094
+    },
+    {
+      "path": "d/titlemenu.gif",
+      "sha256": "94abb526de09f8e9a91f951e978e0b4762dfedd546673b4de0ede0e12971ca12",
+      "bytes": 130259
+    },
+    {
+      "path": "d/victory.gif",
+      "sha256": "711f18a08ca853383fe2cc900e85a9f63a0b9ffc25a3bfb5567e3aa388f33851",
+      "bytes": 149821
+    },
+    {
+      "path": "d/windarcher.col",
+      "sha256": "ef351a9480fc925a16742c8a7728a98c87c2be74d35afa2cfadfb89ab0720f83",
+      "bytes": 776
+    },
+    {
+      "path": "d/windarcher.gif",
+      "sha256": "399366d09ceb56e601ade6167388987aa4bc9fd08092a504fc0750776b0aaee0",
+      "bytes": 171906
+    },
+    {
+      "path": "d/windaviary.col",
+      "sha256": "cefdde51dba78977fda1049a5487a150ee4b7ad7f2bdd17f80658821fc89a1cb",
+      "bytes": 776
+    },
+    {
+      "path": "d/windaviary.gif",
+      "sha256": "bd731d2e1c8cd8268c7d8fefedc583fa13cc7f31873d4f7f17394ca8e01571d8",
+      "bytes": 127443
+    },
+    {
+      "path": "d/windballoon.col",
+      "sha256": "a32c4e978a29d9c72b9be92863c1a59dba5fbc902398efa57c12aa636cee1efb",
+      "bytes": 776
+    },
+    {
+      "path": "d/windballoon.gif",
+      "sha256": "54930e085bf9bdae66bd76f42cbd88894e06740aca2900784a388da0bae7b76e",
+      "bytes": 146688
+    },
+    {
+      "path": "d/windbattery.col",
+      "sha256": "2a739c8bc0a5bd4f9a3a4a02f40bbeeb8fc10472a2d57033c56cc2fd28eebec1",
+      "bytes": 776
+    },
+    {
+      "path": "d/windbattery.gif",
+      "sha256": "2c98d0f59983ab6f521269ed9c91d16901fcdd5e1e8af8a46d9f83c2e7800903",
+      "bytes": 152008
+    },
+    {
+      "path": "d/windblocker.col",
+      "sha256": "3a62aab1766bbdfccd5215771d2a47d8106e5d02b20c8777930eef7f24263741",
+      "bytes": 776
+    },
+    {
+      "path": "d/windblocker.gif",
+      "sha256": "ac23f136302c2f05ab541bc92ab4ae66e9aab851f3921abc249df5379120d77f",
+      "bytes": 141299
+    },
+    {
+      "path": "d/windflyer.col",
+      "sha256": "1c86682da7dcc3275ef91eb1f9299e8a2e2da53b889a410b85fe4159ba9dda3b",
+      "bytes": 776
+    },
+    {
+      "path": "d/windflyer.gif",
+      "sha256": "484f8be5c9c48f8cf92a754f0e84d2d0c8ecdbd385f4897e35852a17c7a54677",
+      "bytes": 134272
+    },
+    {
+      "path": "d/windwalker.col",
+      "sha256": "3c24172ca716afeda3e47df44a72a193d3ce865040afe616cfd3c98d30c7ca66",
+      "bytes": 776
+    },
+    {
+      "path": "d/windwalker.gif",
+      "sha256": "f096ccce7a914e468c14d8fcccdb5a9d06a6c703a4bbb6189d31728308d98a76",
+      "bytes": 161462
+    }
+  ],
+  "outputs": [
+    {
+      "path": "cursors.nsep",
+      "sha256": "6fa515c2dbbe199ffa2f4d51d4e6322b7c221901befe5c3ab63029846f04df32",
+      "bytes": 8186
+    },
+    {
+      "path": "gif/bulf.png",
+      "sha256": "f602ae12781aa2748fa9a61fc25e34a9bbc86979ee9c9d1e14acb6002236909b",
+      "bytes": 1392676
+    },
+    {
+      "path": "gif/defeat.png",
+      "sha256": "ba8314f1ed190efde814d6121a9079b9ed5f98c9da9068ba0adfed9f87beb4b9",
+      "bytes": 1220175
+    },
+    {
+      "path": "gif/gifcloud.png",
+      "sha256": "a5daf1b265310ac36f7c3aee969d5f8e4db856dcefe4f434a692e79ab2260480",
+      "bytes": 729702
+    },
+    {
+      "path": "gif/gifcloud2.png",
+      "sha256": "f14e2b38a4f086b48ad132a72b8e4e8a3f4ade56934856677032e5f0592a3eb7",
+      "bytes": 724023
+    },
+    {
+      "path": "gif/rainaviary.png",
+      "sha256": "708f8dcadb0a5deb1c4c946ebae01cb79b84175daf469fb189fdd6e86320c0e3",
+      "bytes": 1328249
+    },
+    {
+      "path": "gif/rainballoon.png",
+      "sha256": "6493003264f8d7e937b5f13833ec38a3b4ae64b58c60f3e0b2703eb99dfa6f93",
+      "bytes": 1387045
+    },
+    {
+      "path": "gif/rainbattery.png",
+      "sha256": "22d596c8e9aa23703602ada304af1018738b32f9cd442f079bb5139ffa008b9c",
+      "bytes": 1535388
+    },
+    {
+      "path": "gif/rainblocker.png",
+      "sha256": "c7ec69a3093b0458d03476fdef9a9ef3b3104a5130b66417ffa61d26b2da121e",
+      "bytes": 1306882
+    },
+    {
+      "path": "gif/raincannon.png",
+      "sha256": "26b72e3cd27e00ddeb8cd682c560d7419680c4db40ee3453abd8c1ae06b12214",
+      "bytes": 1375470
+    },
+    {
+      "path": "gif/rainfence.png",
+      "sha256": "b24bd971ec9ad550b83590e9e973bffc8a4c1c28d2ec57ae9d055418274d66b2",
+      "bytes": 1291769
+    },
+    {
+      "path": "gif/rainwalker.png",
+      "sha256": "6f7bc33214527f50c4719a47368baaa611cc050fd37d67c868127eaaf90e28a5",
+      "bytes": 1694875
+    },
+    {
+      "path": "gif/sunarcher.png",
+      "sha256": "1718103e1a7f7f815c04a436318a64f801c8dea836ec784639b4f681336af0d4",
+      "bytes": 1439150
+    },
+    {
+      "path": "gif/sunaviary.png",
+      "sha256": "24f1cc4141297ec4811a66b7a282e4d3c26bdff4d514cc363f68f5fe27743e11",
+      "bytes": 995715
+    },
+    {
+      "path": "gif/sunballoon.png",
+      "sha256": "d6dab67b613d77a819bdffd07e544829f5158a07310ecf3ba2ef80b58563a534",
+      "bytes": 1282061
+    },
+    {
+      "path": "gif/sunblocker.png",
+      "sha256": "20b540a2a18dc9ae29aa19b38d87698da20e8bc115af24674ee9e6081d11f967",
+      "bytes": 1433191
+    },
+    {
+      "path": "gif/suncannon.png",
+      "sha256": "ff9a984f0ccfe301c977dd74295656c350321bffb18d134e8a0030ec0a519627",
+      "bytes": 1454991
+    },
+    {
+      "path": "gif/sunfence.png",
+      "sha256": "ea1e08b6da71c0cd6c5833e93da3114a8aef10f661e474954abc5582cc8fceb5",
+      "bytes": 1398533
+    },
+    {
+      "path": "gif/thunderarcher.png",
+      "sha256": "d8770b2d1d6e287095822d8bb6fc49b12153445d6ff9392f2f42f9a3fda3af68",
+      "bytes": 1627991
+    },
+    {
+      "path": "gif/thunderbattery.png",
+      "sha256": "22d596c8e9aa23703602ada304af1018738b32f9cd442f079bb5139ffa008b9c",
+      "bytes": 1535388
+    },
+    {
+      "path": "gif/thunderblocker.png",
+      "sha256": "130439ec4964bcf4e6a104fa9b29f3fbfb355360b9dcd248f8d13bee9676409e",
+      "bytes": 1317367
+    },
+    {
+      "path": "gif/thundercannon.png",
+      "sha256": "ff563df09754bce56ada51f0cb178abb5a68334582e42061ac4137755544b806",
+      "bytes": 1370329
+    },
+    {
+      "path": "gif/thunderfence.png",
+      "sha256": "fc2eb2f95df274ee79d5e0fca62d0ae78e591f5f97d2a1dea63a386bb045b1ac",
+      "bytes": 1346843
+    },
+    {
+      "path": "gif/title0.png",
+      "sha256": "3f954e33b7f73a5e53289d2ba927c120919e30f78f984278bb5211cbf5eac19a",
+      "bytes": 149470
+    },
+    {
+      "path": "gif/title6.png",
+      "sha256": "a7d2a9e629634487cf58348885eb2d231c694b109d551ee7ec8c1ace38d4a3c4",
+      "bytes": 488875
+    },
+    {
+      "path": "gif/title7.png",
+      "sha256": "80af35621fc8c3f64423f31f9d8a87711bf9d4f5d72539a655bbc92519147615",
+      "bytes": 1329274
+    },
+    {
+      "path": "gif/titlemenu.png",
+      "sha256": "d525fae7bba0422a1b56ae4958428b797e88efc4ca9a5c998a4132a1d922c366",
+      "bytes": 1360761
+    },
+    {
+      "path": "gif/victory.png",
+      "sha256": "af4d2699b2155329696be82caded7b1ce4bebab02eabc350d5a3bd2470909b5d",
+      "bytes": 1444910
+    },
+    {
+      "path": "gif/windarcher.png",
+      "sha256": "96a51809ed7c3b1eff06a20ad5600c749933cfd77b067e4cece586fe91006210",
+      "bytes": 1424716
+    },
+    {
+      "path": "gif/windaviary.png",
+      "sha256": "91f8c0f48287386d188a29f73f4b5b0e54e0d171f0a44f06b22c159ce4287928",
+      "bytes": 1082753
+    },
+    {
+      "path": "gif/windballoon.png",
+      "sha256": "f4c7b2b8eba4d9de8279aaddb7c334488d7088d6e89c83c13ba8161c10b376c7",
+      "bytes": 1258764
+    },
+    {
+      "path": "gif/windbattery.png",
+      "sha256": "22d596c8e9aa23703602ada304af1018738b32f9cd442f079bb5139ffa008b9c",
+      "bytes": 1535388
+    },
+    {
+      "path": "gif/windblocker.png",
+      "sha256": "f0df8bc8196e769bf2a83a28e3d95e002e47fc92849cb332ee3fb2f8e0c9b6db",
+      "bytes": 1203151
+    },
+    {
+      "path": "gif/windflyer.png",
+      "sha256": "33bbd952e9d96fa50ef821e0d590a41a3078aeb5088afcbfcc7eac2180063c5e",
+      "bytes": 1154551
+    },
+    {
+      "path": "gif/windwalker.png",
+      "sha256": "927a8492d3ab53a708b9661b37ddbce9558523ce104a66b27845039e9621ff84",
+      "bytes": 1443787
+    },
+    {
+      "path": "shapes.nsep",
+      "sha256": "89d6b7eff8184c4e3c40158b44e977f256eb2a4ae05c394737e51f7d4c8fd854",
+      "bytes": 13868378
+    }
+  ],
+  "gif": [
+    {
+      "source": "d/bulf.gif",
+      "palette": "d/bulf.col",
+      "output": "gif/bulf.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/defeat.gif",
+      "palette": "d/gifcloud.col",
+      "output": "gif/defeat.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/gifcloud.gif",
+      "palette": "d/gifcloud.col",
+      "output": "gif/gifcloud.png",
+      "method": "realesrgan-x4plus",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "source": "d/gifcloud2.gif",
+      "palette": "d/gifcloud.col",
+      "output": "gif/gifcloud2.png",
+      "method": "realesrgan-x4plus",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "source": "d/rainaviary.gif",
+      "palette": "d/rainaviary.col",
+      "output": "gif/rainaviary.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/rainballoon.gif",
+      "palette": "d/rainballoon.col",
+      "output": "gif/rainballoon.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/rainbattery.gif",
+      "palette": "d/rainbattery.col",
+      "output": "gif/rainbattery.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/rainblocker.gif",
+      "palette": "d/rainblocker.col",
+      "output": "gif/rainblocker.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/raincannon.gif",
+      "palette": "d/raincannon.col",
+      "output": "gif/raincannon.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/rainfence.gif",
+      "palette": "d/rainfence.col",
+      "output": "gif/rainfence.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/rainwalker.gif",
+      "palette": "d/rainwalker.col",
+      "output": "gif/rainwalker.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/sunarcher.gif",
+      "palette": "d/sunarcher.col",
+      "output": "gif/sunarcher.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/sunaviary.gif",
+      "palette": "d/sunaviary.col",
+      "output": "gif/sunaviary.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/sunballoon.gif",
+      "palette": "d/sunballoon.col",
+      "output": "gif/sunballoon.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/sunblocker.gif",
+      "palette": "d/sunblocker.col",
+      "output": "gif/sunblocker.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/suncannon.gif",
+      "palette": "d/suncannon.col",
+      "output": "gif/suncannon.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/sunfence.gif",
+      "palette": "d/sunfence.col",
+      "output": "gif/sunfence.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/thunderarcher.gif",
+      "palette": "d/thunderarcher.col",
+      "output": "gif/thunderarcher.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/thunderbattery.gif",
+      "palette": "d/thunderbattery.col",
+      "output": "gif/thunderbattery.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/thunderblocker.gif",
+      "palette": "d/thunderblocker.col",
+      "output": "gif/thunderblocker.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/thundercannon.gif",
+      "palette": "d/thundercannon.col",
+      "output": "gif/thundercannon.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/thunderfence.gif",
+      "palette": "d/thunderfence.col",
+      "output": "gif/thunderfence.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/title0.gif",
+      "palette": "d/title00.col",
+      "output": "gif/title0.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/title6.gif",
+      "palette": "d/title06.col",
+      "output": "gif/title6.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/title7.gif",
+      "palette": "d/title06.col",
+      "output": "gif/title7.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/titlemenu.gif",
+      "palette": "d/gifcloud.col",
+      "output": "gif/titlemenu.png",
+      "method": "realesrgan-x4plus",
+      "width": 1278,
+      "height": 960
+    },
+    {
+      "source": "d/victory.gif",
+      "palette": "d/gifcloud.col",
+      "output": "gif/victory.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/windarcher.gif",
+      "palette": "d/windarcher.col",
+      "output": "gif/windarcher.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/windaviary.gif",
+      "palette": "d/windaviary.col",
+      "output": "gif/windaviary.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/windballoon.gif",
+      "palette": "d/windballoon.col",
+      "output": "gif/windballoon.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/windbattery.gif",
+      "palette": "d/windbattery.col",
+      "output": "gif/windbattery.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/windblocker.gif",
+      "palette": "d/windblocker.col",
+      "output": "gif/windblocker.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    },
+    {
+      "source": "d/windflyer.gif",
+      "palette": "d/windflyer.col",
+      "output": "gif/windflyer.png",
+      "method": "realesrgan-x4plus",
+      "width": 2048,
+      "height": 1536
+    },
+    {
+      "source": "d/windwalker.gif",
+      "palette": "d/windwalker.col",
+      "output": "gif/windwalker.png",
+      "method": "realesrgan-x4plus",
+      "width": 1280,
+      "height": 960
+    }
+  ],
+  "manualFixes": []
+}

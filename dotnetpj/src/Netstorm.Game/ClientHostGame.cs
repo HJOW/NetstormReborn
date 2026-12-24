@@ -493,7 +493,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.ScriptWarning = text => { if (text is null) NativeWarnings.AddNull(); else NativeWarnings.Add(text); };
         _menuInput.BindNativeIntro(_localState.State);
         _menuInput.BindPopup(new HostPopupMenu(_mainMenu, _htmlWindows, _htmlMenus, _driver.Screen, _startup, () => _menuDirty = true, _buttonSound.ApplyOptions, _scriptStrings, () => !_options.MuteAudio, _stateResources.Popup)
-            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y), GraphicsApis = AvailableGraphicsApis }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
+            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y), GraphicsApis = AvailableGraphicsApis, EnhancedAssetsAvailable = () => EnhancedAssetsAvailable }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
         // RU-3c 숨은 입력줄의 문자 Enter를 실제 Chat 창의 표시·열기로 연결한다. 표시 중이면 아래로 넘긴다.
         _menuInput.BindChatEnter(input => NativeChatWindows.OpenInput(input));
         _menuInput.ChatToggleKey = input => _missionSession is not null && NativeChatWindows.ToggleKey(input); // F3는 표시 중인 입력줄보다 먼저 같은 도킹 부모로 보낸다.
@@ -1434,6 +1434,7 @@ public sealed partial class ClientHostGame : Game
             && _surfaceGlobals.Storage.OwnerMode.Battle && _gameplay.ShowGameTime.Value != 0)
             _nativeWarnings.GameTimeStatus();
         bool menuDrew = false;
+        ApplyEnhancedAssets(); // 옵션에서 「향상된 에셋 사용」을 바꿨으면 이번 그리기부터 적용한다. 2026-12-25 DN-ENH-4
         // 튜토리얼 목표 표시: 원본 Frame·Compose 끝의 두 호출과 같은 그리기 전 위치에서 갱신한다.
         UpdateNativeTutorialObjective();
         if (_menuDirty && _gumpDrawing is not null && _startup is not null)

@@ -70,6 +70,35 @@ public class EnhancedPackTests
         Assert.Equal(rgba, decoded);
         png[^13] ^= 1;
         Assert.Throws<InvalidDataException>(() => PngRgba.Read(png));
+        // 불투명 그림은 RGB로 쓰고, 부드러운 그림은 필터로 크게 줄어든다.
+        byte[] smooth = [.. Enumerable.Range(0, 64 * 48 * 4).Select(i => i % 4 == 3 ? (byte)255 : (byte)(i / 256 * 2 + i % 256 / 4 * (i % 4 + 1)))];
+        byte[] small = PngRgba.Write(64, 48, smooth);
+        Assert.Equal(2, small[25]); Assert.Equal(6, PngRgba.Write(3, 2, rgba)[25]); Assert.Equal(smooth, PngRgba.Read(small).Rgba); Assert.True(small.Length < 700, small.Length.ToString());
+    }
+
+    /// <summary>GIF에 입히는 팔레트는 게임 화면처럼 0번을 검정, 255번을 흰색으로 본다. 파일의 0번은 분홍일 수 있다.</summary>
+    [Fact]
+    public void DisplayPaletteFixesFirstAndLastColors()
+    {
+        byte[] file = new byte[0x400];
+        for (int i = 0; i < file.Length; i++) file[i] = i % 4 == 1 ? (byte)0 : (byte)250;
+        Palette palette = SourceAssets.DisplayPalette(file);
+        Assert.Equal((0, 0, 0), (palette[0].R, palette[0].G, palette[0].B)); Assert.Equal((255, 255, 255), (palette[255].R, palette[255].G, palette[255].B));
+        Assert.Equal((250, 0, 250), (palette[1].R, palette[1].G, palette[1].B)); Assert.Equal(palette[1], palette[254]);
+    }
+
+    /// <summary>채택안은 지형·초상·창 그림과 단색 그림을 AI에서 빼고 나머지에 AI를 쓴다.</summary>
+    [Fact]
+    public void AdoptedMethodsExcludeTerrainPortraitsAndSingleColors()
+    {
+        IndexedImage Image(int width, int height, bool mixed) => new(width, height, [.. Enumerable.Range(0, width * height).Select(i => mixed ? (byte)(i % 3) : (byte)7)], [.. Enumerable.Repeat(true, width * height)]);
+        ushort Block(string name) => (ushort)TypeLoadOrder.Names.ToList().IndexOf(name);
+        bool Ai(string name, IndexedImage image) => ShapeMethods.UsesAi(new SourcePicture(Block(name), 0, 0, 0, image));
+        Assert.True(Ai("rainCannon", Image(40, 30, true)));
+        Assert.False(Ai("rainCannon", Image(40, 30, false))); Assert.False(Ai("rainCannon", Image(152, 122, true))); Assert.False(Ai("rainCannon", Image(153, 122, true)));
+        Assert.True(Ai("rainCannon", Image(151, 122, true)));
+        Assert.All(ShapeMethods.Terrain.Concat(ShapeMethods.Interface), name => { Assert.Contains(name, TypeLoadOrder.Names); Assert.False(Ai(name, Image(40, 30, true))); });
+        Assert.Equal("", ShapeMethods.TypeName(TypeLoadOrder.Names.Count));
     }
 
     /// <summary>실제 게임 데이터의 배율 1 묶음이 검사를 통과하고, 두 번 만든 결과가 같으며, 손상을 찾아낸다.</summary>

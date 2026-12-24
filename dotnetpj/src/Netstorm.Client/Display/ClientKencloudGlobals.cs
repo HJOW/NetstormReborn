@@ -284,11 +284,36 @@ public sealed class ClientKencloudGlobals
     /// <param name="files">파일 시스템이다.</param>
     /// <param name="config">현재 설정이다.</param>
     /// <param name="random">같은 실제 게임 난수다.</param>
-    public void Build(GameFileSystem files, ConfigInterface config, GameRandom random) =>
+    public void Build(GameFileSystem files, ConfigInterface config, GameRandom random)
+    {
+        bool created = _state[KencloudGlobals.CacheIndex] == 0; // 이미 있는 구름은 원문도 다시 만들지 않는다.
         RawKencloud.BuildKencloud(_globals, random, Devices(files, config));
+        if (created) _origin = [.. Enumerable.Range(0, KencloudCells)];
+    }
 
-    /// <summary>같은 현재 캐시/행/dirty에 원문 행 이동을 실행한다.</summary>
-    public void Step() => RawKencloud.StepKencloud(_globals, new KencloudHooks { Memory = Memory });
+    /// <summary>512×512 구름 버퍼의 칸 수다.</summary>
+    private const int KencloudCells = 512 * 512;
+
+    /// <summary>같은 현재 캐시/행/dirty에 원문 행 이동을 실행한다. 「향상된 에셋」의 두 배 구름이 따라 움직이도록 각 칸의 처음 위치도 같은 순서로 옮긴다.</summary>
+    /// <remarks>2026-12-25 DN-ENH-3에서 위치 추적을 추가했다. 원본 구름 계산과 난수에는 영향이 없다.</remarks>
+    public void Step()
+    {
+        uint cache = _state[KencloudGlobals.CacheIndex];
+        // 원문은 행을 밀기 전에 첫 칸을 마지막 칸에 복사한다.
+        if (_origin.Length != 0) _origin[^1] = _origin[0];
+        RawKencloud.StepKencloud(_globals, new KencloudHooks
+        {
+            Memory = Memory,
+            AfterMove = (destination, source, length) =>
+            {
+                long to = (long)destination - cache, from = (long)source - cache;
+                if (to >= 0 && from + length <= _origin.Length) Array.Copy(_origin, from, _origin, to, length);
+            },
+        });
+    }
+
+    /// <summary>구름 버퍼의 각 칸이 읽은 그림에서 있던 위치다. 구름을 새로 읽으면 처음 순서로 되돌린다.</summary>
+    private int[] _origin = [];
 
     /// <summary>같은 packed 2054 DWORD와 현재 speed를 표시/정리 부모에 빌려 준다.</summary>
     public KencloudRenderGlobals RenderGlobals() => new(_state, () => _options[(int)Option.Speed]);
@@ -325,6 +350,15 @@ public sealed class ClientKencloudGlobals
     {
         ArgumentNullException.ThrowIfNull(screen);
         static int Signed(uint value) => unchecked((int)value);
+        // 「향상된 에셋」이 켜져 있으면 같은 구름 파일의 두 배 색 번호를 함께 표시한다. 2026-12-25 DN-ENH-3
+        uint[]? cells = null;
+        bool searched = false;
+        uint[]? Cells()
+        {
+            // 구름이 없으면 그리기 중에 만들어지므로 첫 복사에서 찾는다.
+            if (!searched) { searched = true; cells = _filePath.Length > 1 ? screen.Enhanced.Assets?.Cells(Text(_filePath), KencloudCells) : null; }
+            return _origin.Length == 0 ? null : cells;
+        }
         var hooks = new KencloudRenderHooks
         {
             Build = () => Build(files, config, random),
@@ -344,8 +378,12 @@ public sealed class ClientKencloudGlobals
                 if (special) throw new InvalidOperationException("구름 parallax DirectDraw 004a1650 장치 미복원"); // 두 장치를 같은 GDI 잠금으로 속이지 않는다.
                 screen.Unlock();
             },
-            Blit = args => screen.BlitBuffer(Signed(args[0]), Signed(args[1]), Memory(args[2]), Signed(args[3]),
-                new ScreenRect(Signed(args[4]), Signed(args[5]), Signed(args[6]), Signed(args[7]))), // 현재 cache의 같은 생존 BYTE를 복사본 없이 읽는다.
+            Blit = args =>
+            {
+                var source = new ScreenRect(Signed(args[4]), Signed(args[5]), Signed(args[6]), Signed(args[7]));
+                screen.BlitBuffer(Signed(args[0]), Signed(args[1]), Memory(args[2]), Signed(args[3]), source); // 현재 cache의 같은 생존 BYTE를 복사본 없이 읽는다.
+                if (screen.Enhanced.Enabled && Cells() is { } doubled) screen.EnhanceBlit(Signed(args[0]), Signed(args[1]), doubled, _origin, Signed(args[3]), source);
+            },
         };
         RawKencloudRender.DrawKencloud(RenderGlobals(), area, hooks, alternate);
     }

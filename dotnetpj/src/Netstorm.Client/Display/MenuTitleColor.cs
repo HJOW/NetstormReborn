@@ -90,6 +90,8 @@ public sealed class MenuTitleLayer
                 _mask[at] = 255; _colors[at] = image.Colors[sy * image.Width + sx];
             }
         }
+        // 「향상된 에셋」이 켜져 있으면 같은 BMP를 두 배 크기로 표본해 함께 표시한다. 2026-12-25 DN-ENH-3
+        EnhancedLayer.ActiveFor(_pixels.Span)?.DrawPicture(_pixels.Span, EnhancedPicture.From(image), position.X, position.Y, width, height, clip);
     }
     /// <summary>다시 그릴 영역의 이전 타이틀만 지운다.</summary>
     public void Clear(ScreenRect clip)

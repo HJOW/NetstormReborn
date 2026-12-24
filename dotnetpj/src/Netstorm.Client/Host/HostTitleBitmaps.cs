@@ -84,7 +84,14 @@ public sealed class HostTitleBitmaps : IDisposable
             _screen.Update(new(0, 0, _screen.Width, _screen.Height)); _devices.Display(); return;
         }
         if (front) _screen.Lock();
-        try { _screen.BlitBuffer(copy.X, copy.Y, image.Indices, copy.Stride, copy.Source); }
+        try
+        {
+            _screen.BlitBuffer(copy.X, copy.Y, image.Indices, copy.Stride, copy.Source);
+            // 「향상된 에셋」이 켜져 있으면 같은 그림의 두 배 그림을 함께 표시한다. 2026-12-25 DN-ENH-3
+            if (_screen.Enhanced.Enabled && _screen.Enhanced.PictureOf(image.Indices) is { } picture)
+                _screen.EnhancePicture(picture, copy.X - copy.Source.Left, copy.Y - copy.Source.Top, image.Width, image.Height,
+                    new(copy.X, copy.Y, copy.X + copy.Source.Right - copy.Source.Left, copy.Y + copy.Source.Bottom - copy.Source.Top));
+        }
         catch { if (front) _screen.Unlock(); throw; }
         if (front) { _screen.Unlock(); _screen.Update(new(0, 0, _screen.Width, _screen.Height)); _devices.Display(); }
     }

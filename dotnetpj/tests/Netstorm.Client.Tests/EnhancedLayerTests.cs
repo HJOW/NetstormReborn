@@ -196,6 +196,72 @@ public class EnhancedLayerTests
         finally { System.IO.Directory.Delete(folder, true); }
     }
 
+    /// <summary>RGB 그림은 화면 팔레트가 그림의 팔레트와 같은 번호에서만 쓰고, 투명 칸과 다른 그리기로 덮인 칸은 논리 색을 쓴다.</summary>
+    [Fact]
+    public void PictureColorsFollowPaletteAndCoverage()
+    {
+        byte[] file = ShapeFile(); var database = new ShapeDatabase(file); Screen screen = CreateScreen();
+        screen.Enhanced.Shapes = new(Doubled(database), Convert.ToHexStringLower(SHA256.HashData(file)));
+        var palette = new PaletteColor[256];
+        for (int i = 0; i < 256; i++) palette[i] = new((byte)i, (byte)(i * 13), (byte)(i * 7));
+        uint[] colors = [.. Enumerable.Range(0, 4 * 4 * 4).Select(i => 0xff101010u + (uint)i)]; colors[1] = 0;
+        var picture = new EnhancedPicture(8, 8, colors, palette);
+        byte[] source = [.. Enumerable.Repeat((byte)9, 16)];
+        screen.Lock();
+        screen.BlitBuffer(10, 6, source, 4, new(0, 0, 4, 4)); screen.EnhancePicture(picture, 10, 6, 4, 4, new(10, 6, 14, 10));
+        screen.Unlock();
+        int at = 6 * 2 * Width * 2 + 20; uint[] shown = Compose(screen), logical = Replicate(screen);
+        Assert.Equal(colors[0], shown[at]); Assert.Equal(logical[at], shown[at + 1]); Assert.Equal(colors[8], shown[at + Width * 2]);
+        ScreenColor[] entries = [.. screen.Palette.ToArray()]; entries[9] = new(1, 2, 3, 0); screen.SetPalette(0, 256, entries, true);
+        Assert.Equal(Replicate(screen), Compose(screen)); // 번개처럼 팔레트가 바뀐 동안에는 논리 색을 따른다.
+        entries[9] = new((byte)(9 * 7), (byte)(9 * 13), 9, 0); screen.SetPalette(0, 256, entries, true);
+        for (int i = 0; i < 256; i++) if (entries[i].Red != palette[i].Red) entries[i] = new(entries[i].Blue, entries[i].Green, entries[i].Red, 0);
+        screen.Lock(); screen.FillRect(new(11, 6, 12, 7), 9); screen.Unlock();
+        Assert.Equal(colors[0], Compose(screen)[at]); Assert.Equal(Replicate(screen)[at + 2], Compose(screen)[at + 2]); // 같은 색으로 덮어도 그림이 비치지 않는다.
+    }
+
+    /// <summary>두 배 구름은 원본 구름 버퍼의 이동을 그대로 따라간다. 최근접 두 배 그림이면 항상 논리 화면의 정확한 두 배다.</summary>
+    [Fact]
+    public void CloudCellsFollowBufferRotation()
+    {
+        byte[] file = ShapeFile(); var database = new ShapeDatabase(file); Screen screen = CreateScreen();
+        screen.Enhanced.Shapes = new(Doubled(database), Convert.ToHexStringLower(SHA256.HashData(file)));
+        var random = new Random(3); var buffer = new byte[64 * 64]; random.NextBytes(buffer);
+        uint[] cells = [.. buffer.Select(value => value * 0x01010101u)]; int[] origin = [.. Enumerable.Range(0, buffer.Length)];
+        // 원본처럼 일부 구간만 한 칸씩 밀고 같은 순서로 위치를 옮긴다.
+        for (int step = 0; step < 200; step++)
+        {
+            buffer[^1] = buffer[0]; origin[^1] = origin[0];
+            int from = random.Next(1, 3000), length = random.Next(1, 1000);
+            Array.Copy(buffer, from, buffer, from - 1, length); Array.Copy(origin, from, origin, from - 1, length);
+        }
+        var rect = new ScreenRect(3, 5, 60, 41);
+        screen.Lock(); screen.BlitBuffer(-2, 1, buffer, 64, rect); screen.EnhanceBlit(-2, 1, cells, origin, 64, rect); screen.Unlock();
+        Assert.Equal(Replicate(screen), Compose(screen)); Assert.Contains(origin.Select((value, index) => value - index), shift => shift != 0);
+        screen.Lock(); screen.EnhanceBlit(-2, 1, [.. cells.Select(cell => cell & 0xffffff00u | 7)], origin, 64, rect); screen.Unlock();
+        Assert.NotEqual(Replicate(screen), Compose(screen)); // 두 배 칸을 실제로 표시한다.
+    }
+
+    /// <summary>두 배 커서는 바탕을 되돌린 화면 위에 그려지고, 숨기면 바탕만 남는다.</summary>
+    [Fact]
+    public void EnhancedCursorKeepsBackground()
+    {
+        byte[] file = ShapeFile(); var database = new ShapeDatabase(file); Screen screen = CreateScreen();
+        screen.Enhanced.Shapes = new(Doubled(database), Convert.ToHexStringLower(SHA256.HashData(file)));
+        screen.Lock(); screen.FillRect(new(0, 0, Width, Height), 5); screen.Unlock();
+        uint[] before = Compose(screen);
+        byte[] indices = [1, 1, 1, 1], opacity = [255, 255, 255, 0];
+        var image = new IndexedImage { Width = 2, Height = 2, Indices = indices, Opacity = opacity };
+        var large = new EnhancedShape(4, 4, [0, .. Enumerable.Repeat((byte)1, 15)], [255, 255, .. new byte[14]]);
+        var overlay = new SoftwareCursorOverlay();
+        overlay.Draw(screen, image, new(-1, 3), large); uint[] clipped = Compose(screen);
+        Assert.Equal(before, clipped); // 화면 밖으로 나간 두 칸만 불투명하므로 보이는 부분은 바탕 그대로다.
+        overlay.Remove(); overlay.Draw(screen, image, new(4, 3), large); uint[] drawn = Compose(screen);
+        int at = 6 * Width * 2 + 8;
+        Assert.Equal(0xff000000u, drawn[at]); Assert.Equal(0xffffffffu, drawn[at + 1]); Assert.Equal(2, drawn.Where((color, index) => color != before[index]).Count());
+        overlay.Remove(); Assert.Equal(before, Compose(screen));
+    }
+
     /// <summary>넓이 평균 축소는 단색을 바꾸지 않고, 정수 배에서는 정확한 평균이며, 3/4에서는 가중치 합이 1이다.</summary>
     [Fact]
     public void ReductionUsesExactAreaAverages()

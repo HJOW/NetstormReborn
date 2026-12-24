@@ -376,6 +376,35 @@ public sealed partial class Screen
         }
     }
 
+    /// <summary>방금 복사한 RGB 그림의 두 배 그림을 층에 표시한다. 잠금 안에서 부른다. 2026-12-25 DN-ENH-3</summary>
+    /// <param name="picture">두 배 그림이다.</param>
+    /// <param name="left">그림 왼쪽 논리 좌표다.</param>
+    /// <param name="top">그림 위쪽 논리 좌표다.</param>
+    /// <param name="width">논리 화면에서의 폭이다.</param>
+    /// <param name="height">논리 화면에서의 높이다.</param>
+    /// <param name="drawn">복사한 영역이다. 현재 자르기 영역으로 다시 자른다.</param>
+    public void EnhancePicture(EnhancedPicture picture, int left, int top, int width, int height, ScreenRect drawn)
+    {
+        if (_buffer is null) throw new InvalidOperationException("향상 그림의 화면 잠금 누락");
+        Enhanced.DrawPicture(_buffer, picture, left, top, width, height, ScreenGeometry.ClipScreenRect(drawn, _clip));
+    }
+
+    /// <summary><see cref="BlitBuffer"/>로 방금 복사한 색 번호 원본의 두 배 그림을 층에 표시한다. 인자는 같은 복사의 값이다. 2026-12-25 DN-ENH-3</summary>
+    /// <param name="x">복사한 왼쪽 논리 좌표다.</param>
+    /// <param name="y">복사한 위쪽 논리 좌표다.</param>
+    /// <param name="cells">원본 칸마다의 2×2 색 번호다.</param>
+    /// <param name="origin">원본 버퍼의 각 칸이 처음에 있던 위치다.</param>
+    /// <param name="sourcePitch">원본 행 간격이다.</param>
+    /// <param name="sourceRect">복사한 원본 영역이다.</param>
+    public void EnhanceBlit(int x, int y, uint[] cells, int[] origin, int sourcePitch, ScreenRect sourceRect)
+    {
+        if (_buffer is null) throw new InvalidOperationException("향상 구름의 화면 잠금 누락");
+        ScreenRect target = ScreenGeometry.ClipScreenRect(new(x, y, x + sourceRect.Right - sourceRect.Left, y + sourceRect.Bottom - sourceRect.Top),
+            ScreenGeometry.ClipScreenRect(_clip, new(0, 0, Width, Height)));
+        if (target.Left >= target.Right || target.Top >= target.Bottom) return;
+        Enhanced.DrawCells(_buffer, cells, origin, (sourceRect.Top + target.Top - y) * sourcePitch + sourceRect.Left + target.Left - x, sourcePitch, target);
+    }
+
     /// <summary>
     /// 그리기 표면의 사각형을 화면으로 내보낸다(원본 004a1800). 화면으로 자른 뒤 자르기 영역을 화면 전체로 되돌린다. 비어 있으면 아무것도 내보내지 않는다.
     /// 실제 복사와 확대는 <see cref="Output"/>이 맡는다.

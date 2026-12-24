@@ -66,6 +66,9 @@
     <Content Include="../../../assets/lang/german/d/help.german" Link="lang/german/d/help.german" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../assets/lang/french/d/help.french" Link="lang/french/d/help.french" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../assets/lang/spanish/d/help.spanish" Link="lang/spanish/d/help.spanish" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- 18차 향상된 에셋 묶음과 출처 고지다. 게임은 game-data 옆의 enhanced/pack-2x에서 찾는다. 2026-12-25 DN-ENH-5(2.453)에서 추가했다. -->
+    <Content Include="../../../assets/enhanced/pack-2x/**/*" Link="enhanced/pack-2x/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../../assets/enhanced/NOTICE.txt" Link="enhanced/NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- 분석 원본 대신 관리 게임 자료를 개발/배포 출력에 함께 복사한다. -->
     <!-- d/MyOnlineGame.fort는 개발 환경에서 만들어진 저장 게임이라 뺀다. 담으면 모든 설치본이 같은 이름·Fort ID를 가져 LAN에서 두 번째 사람이 거절된다. 없으면 게임이 새로 만들고 이름을 묻는다. 2026-12-23 DN 2.393. -->
     <ManagedGameData Include="$(GameDataSourceDirectory)/**/*" Exclude="$(GameDataSourceDirectory)/MOVIE/*.smk;$(GameDataSourceDirectory)/d/MyOnlineGame.fort" />

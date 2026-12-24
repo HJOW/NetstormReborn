@@ -126,7 +126,7 @@ public sealed class SourceAssets
             string name = path[(path.LastIndexOf('/') + 1)..^4];
             string paletteName = PaletteNames.GetValueOrDefault(name, name);
             string palettePath = fileSystem.Exists($"d/{paletteName}.col") ? $"d/{paletteName}.col" : GamePalettePath;
-            gifs.Add(new SourceGif(path, palettePath, name, GifImage.Decode(ReadSource(path)), Palette.Parse(ReadSource(palettePath))));
+            gifs.Add(new SourceGif(path, palettePath, name, GifImage.Decode(ReadSource(path)), DisplayPalette(ReadSource(palettePath))));
         }
 
         var cursors = new List<SourcePicture>();
@@ -134,7 +134,20 @@ public sealed class SourceAssets
         for (int id = FirstCursor; id <= LastCursor; id++)
             cursors.Add(CursorPicture(id, CursorBitmap.Parse(ReadSource($"cursors/rt_cursor_{id}.bin"))));
 
-        return new SourceAssets(shapes, Palette.Parse(ReadSource(GamePalettePath)), gifs, cursors, [.. files.Values], special);
+        return new SourceAssets(shapes, DisplayPalette(ReadSource(GamePalettePath)), gifs, cursors, [.. files.Values], special);
+    }
+
+    /// <summary>
+    /// 팔레트 파일을 화면에 실제로 보이는 색으로 읽는다. 게임은 0번을 검정, 255번을 흰색으로 고정하며, 파일의 그 칸에는 다른 표시 색(분홍·하늘색)이 들어 있기도 하다.
+    /// 근거: 원본 004a4fe0, dotnetpj Screen.SetPalette. 2026-12-25 DN-ENH-1에서 추가했다.
+    /// </summary>
+    /// <param name="file">COL 또는 BGRX 팔레트 파일이다.</param>
+    public static Palette DisplayPalette(ReadOnlySpan<byte> file)
+    {
+        Palette palette = Palette.Parse(file); var colors = new Rgb[Palette.ColorCount];
+        // 고정 두 칸을 뺀 나머지는 파일의 색 그대로다.
+        for (int i = 0; i < colors.Length; i++) colors[i] = i == 0 ? new Rgb(0, 0, 0) : i == 255 ? new Rgb(255, 255, 255) : palette[i];
+        return new Palette(colors);
     }
 
     /// <summary>SDL data/mask 비트를 색 번호 그림으로 바꾼다. 원본 18개에는 배경 반전 칸이 없으며 있으면 오류다.</summary>

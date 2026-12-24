@@ -1,0 +1,10 @@
+NetStorm 11.01 향상된 에셋 (Enhanced assets, pack-2x)
+
+원본 NetStorm 10.78 그림을 두 배 크기로 바꾼 파일입니다. 옵션의 「향상된 에셋 사용」을 켰을 때만 쓰며 원본 그림은 그대로 함께 들어 있습니다.
+Two-times-larger versions of the original NetStorm 10.78 artwork, used only when "Use Enhanced Assets" is on. The original artwork is unchanged.
+
+만든 방법 (How they were made)
+- 유닛·건물·효과와 전체 화면 그림: Real-ESRGAN realesrgan-x4plus (https://github.com/xinntao/Real-ESRGAN, BSD-3-Clause)
+- 지형·정보창 초상·화면 부품·커서: MMPX 규칙 (Morgan McGuire, Mara Gagiu, 2021, MIT)
+
+도구와 AI 모델은 들어 있지 않습니다. (The tools and the AI model are not included.)

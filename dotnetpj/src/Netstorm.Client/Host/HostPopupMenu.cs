@@ -132,6 +132,8 @@ public sealed class HostPopupMenu
     /// <summary>실제 FSR 출력 장치가 준비됐는지 조회한다. 없으면 기본 7개 해상도만 보인다.</summary>
     /// <remarks>2026-12-19 2.321에서 DN-RES-3a2용으로 추가했다.</remarks>
     public Func<bool>? FsrAvailable { get; set; }
+    /// <summary>「향상된 에셋 사용」 행을 고를 수 있는지 알린다. 묶음이 없거나 손상됐으면 거짓이며 행은 흐리게 보인다. 연결하지 않으면 행이 없다. 2026-12-25 DN-ENH-4</summary>
+    public Func<bool>? EnhancedAssetsAvailable { get; set; }
 
     /// <summary>창에 내보내는 표시 크기를 조회한다. 없으면 논리 화면 크기다.</summary>
     /// <remarks>2026-12-19 2.321에서 추가했다.</remarks>
@@ -296,6 +298,9 @@ public sealed class HostPopupMenu
         ParentLabel("Edge Scroll in Fullscreen", "Toggle", "edgeScroll", Get("edgeScroll") != 0);
         ParentLabel("Auto-Demo", "Toggle", "autoDemo", Get("autoDemo") != 0); ParentLabel("Tell Tips at Startup", "Toggle", "tellTips", Get("tellTips") != 0);
         ParentLabel("Anti-Aliasing", "Toggle", "antiAliasing", GetOr("antiAliasing", 0) != 0);
+        // 18차 향상된 에셋이다. 고르면 다음 프레임부터 바뀐다. 2026-12-25 DN-ENH-4
+        if (EnhancedAssetsAvailable is { } enhanced)
+            ParentLabel(EnhancedAssets.OptionLabel, "Toggle", EnhancedAssets.ConfigKey, GetOr(EnhancedAssets.ConfigKey, 0) != 0, enhanced());
         // 11.01 길게 눌러 오른쪽 클릭 토글·시간 하위 메뉴다. 기본 켜짐이라 설정 누락을 Toggle로 읽지 않고 호출자가 정규화한 값을 Tell 구간으로 저장한다.
         // 근거: cpppj RawGameMenus.cpp의 호환 행(Check 0x542948)과 UberGump.cpp 1347~1349행의 메인 전용 채움이다. 게임 중 ESC Options에는 두지 않는다.
         // 라벨은 현재 언어 번역 표가 있으면 번역하고 없으면 영어를 쓴다(6개 언어).
