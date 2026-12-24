@@ -231,6 +231,7 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientValueOptions.cs	329d2ac691
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientWindowOptions.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Display/ClientPaletteConsumers.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Display/ScreenCapture.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/Host/HostInputMapper.cs	e0bdda6ec8b2a4aa67a478553432e01d4ed74d4b	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Host/ClientStartupStep.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Host/HostFrameDriver.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Host/HostLongPressPump.cs	b318a6326f867b8c27ce8970b40a30511cd1ea99	port
@@ -1910,6 +1911,7 @@ cpppj/src/client/WindowTitle.h	Netstorm.Client/WindowTitle.cs	8a8e90a5b119dccf3a
 cpppj/src/o/AiAllianceSide.h	Netstorm.Core/Original/AiAllianceSide.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	port
 cpppj/src/o/AiDifficulty.cpp	Netstorm.Core/Original/AiDifficulty.cs	d904993acff6e5cbecb44b5cc421f29568414016	port
 cpppj/src/o/AiDifficulty.h	Netstorm.Core/Original/AiDifficulty.cs	d904993acff6e5cbecb44b5cc421f29568414016	port
+cpppj/src/o/BaseFile.cpp	Netstorm.Assets/GameFileSystem.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
 cpppj/src/o/BaseFile.cpp	Netstorm.Assets/GameFileSystem.OpenMetadata.cs	0444b4b6c163de9b6ee48fbbc8e17a7e9b2bbd19	port
 cpppj/src/o/BaseFile.cpp	Netstorm.Assets/TaffArchive.cs	0444b4b6c163de9b6ee48fbbc8e17a7e9b2bbd19	port
 cpppj/src/o/BaseFile.cpp	Netstorm.Core/Original/RawBaseFileEnvironment.cs	0444b4b6c163de9b6ee48fbbc8e17a7e9b2bbd19	port

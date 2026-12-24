@@ -300,10 +300,10 @@ public sealed partial class ClientHostGame : Game
             KeyboardState keys = Keyboard.GetState();
             // Alt+Enter는 전체화면 전환이므로 같은 Enter 글자를 게임에 넣지 않는다.
             if (arguments.Character is '\r' or '\n' && (keys.IsKeyDown(Keys.LeftAlt) || keys.IsKeyDown(Keys.RightAlt))) return;
-            _driver.Input.Push(HostInputMapper.CharCode(arguments.Character,
+            if (HostInputMapper.TextCode(arguments.Character,
                 keys.IsKeyDown(Keys.LeftShift) || keys.IsKeyDown(Keys.RightShift),
                 keys.IsKeyDown(Keys.LeftControl) || keys.IsKeyDown(Keys.RightControl),
-                keys.IsKeyDown(Keys.LeftAlt) || keys.IsKeyDown(Keys.RightAlt)), 0, 0);
+                keys.IsKeyDown(Keys.LeftAlt) || keys.IsKeyDown(Keys.RightAlt)) is { } code) _driver.Input.Push(code, 0, 0);
         };
     }
 
@@ -1366,6 +1366,7 @@ public sealed partial class ClientHostGame : Game
         catch (NativeTitleQuit) { Exit(); return; } // 실제 창 닫기는 State41 후반을 합성하지 않고 프레임워크 정상 종료로 전달한다.
         PumpKeyboard();
         PumpMouse();
+        UpdateNativeInputMethod();
         // 최종 캠페인 엔딩 중에는 월드·메뉴를 갱신하지 않고 그림과 종료 입력만 처리한다. 2.284 DN-END-01이다.
         if (_finalEnding.Active)
         {

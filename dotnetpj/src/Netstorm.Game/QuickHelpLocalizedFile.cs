@@ -9,15 +9,15 @@ public static class QuickHelpLocalizedFile
     /// <param name="files">현재 설치 자료의 실제 파일 시스템이다.</param>
     /// <param name="path">원본 설정이 요청한 논리 파일명이다.</param>
     /// <param name="bundleRoot">실행 파일과 같은 배포 루트다.</param>
-    /// <returns>선택한 파일의 원본 바이트이며 모두 없으면 null이다.</returns>
+    /// <returns>선택한 파일의 원본 바이트이며 번역이 없으면 영어 본문, 그것도 없으면 null이다.</returns>
     public static byte[]? Read(GameFileSystem files, string path, string bundleRoot)
     {
         ArgumentNullException.ThrowIfNull(files); ArgumentNullException.ThrowIfNull(path); ArgumentNullException.ThrowIfNull(bundleRoot);
-        byte[]? exact = files.TryReadAllBytes(path); if (exact is not null) return exact;
+        if (files.Exists(path)) return files.TryReadAllBytes(path); // 영어 대체보다 번들 번역을 먼저 쓴다.
         string name = GameFileSystem.NormalizePath(path);
         string? language = name switch { "d/help.korean" => "korean", "d/help.japanese" => "japanese", "d/help.german" => "german", "d/help.french" => "french", "d/help.spanish" => "spanish", _ => null };
-        if (language is null) return null;
+        if (language is null) return files.TryReadAllBytes(path);
         string bundled = Path.Combine(bundleRoot, "lang", language, "d", "help." + language);
-        return File.Exists(bundled) ? RetiredSiteText.Apply(name, File.ReadAllBytes(bundled)) : null;
+        return File.Exists(bundled) ? RetiredSiteText.Apply(name, File.ReadAllBytes(bundled)) : files.TryReadAllBytes(path);
     }
 }

@@ -119,8 +119,27 @@ public sealed partial class GameFileSystem
             GameFileSource.Archive => hit.Archive.Read(hit.Entry),
             _ => null,
         };
+        // 번역 본문이 없으면 같은 이름의 영어 본문을 읽는다(2026-12-25 DN 2.451).
+        if (data is null) return EnglishFallback(path) is { } english ? TryReadAllBytes(english) : null;
         // 도움말·팁의 사라진 사이트 안내는 읽는 자리에서 바꾼다(2026-12-23 DN 2.401).
-        return data is null ? null : RetiredSiteText.Apply(NormalizePath(path), data);
+        return RetiredSiteText.Apply(NormalizePath(path), data);
+    }
+
+    /// <summary>지원하는 다섯 번역 언어 확장자를 영어로 바꾼 이름을 만든다.</summary>
+    /// <param name="path">경로나 와일드카드 패턴이다.</param>
+    /// <returns>영어 이름이다. 다른 확장자면 null이다.</returns>
+    /// <remarks>
+    /// 근거: cpppj BaseFile.cpp의 EnglishFallbackName이다. 읽기·열거에서 번역 파일이 없을 때만 쓰고 쓰기에는 쓰지 않는다.
+    /// 정확한 파일이 있는지는 <see cref="Exists"/>로 확인한다. 이 규칙이 없어 영어 대본만 있는 사용자 캠페인이
+    /// 영어 외 언어에서 종료되던 것을 2026-12-25 DN 2.451에서 고쳤다.
+    /// </remarks>
+    private static string? EnglishFallback(string path)
+    {
+        string name = path.Split('\0')[0];
+        // 언어마다 끝의 확장자만 비교한다.
+        foreach (string extension in new[] { ".korean", ".japanese", ".german", ".french", ".spanish" })
+            if (name.EndsWith(extension, StringComparison.OrdinalIgnoreCase)) return name[..^extension.Length] + ".english";
+        return null;
     }
 
     /// <summary>
@@ -215,7 +234,8 @@ public sealed partial class GameFileSystem
         string? directory = folder.Length == 0 ? BaseDirectory : GameDataLocator.FindDirectory(BaseDirectory, folder);
         if (directory == null) return [];
         var options = new EnumerationOptions { MatchType = MatchType.Win32, MatchCasing = MatchCasing.CaseInsensitive, AttributesToSkip = 0, ReturnSpecialDirectories = true };
-        return Directory.EnumerateFileSystemEntries(directory, mask, options).Select(path => folder.Length == 0 ? Path.GetFileName(path) : folder + "/" + Path.GetFileName(path)).ToArray();
+        string[] names = Directory.EnumerateFileSystemEntries(directory, mask, options).Select(path => folder.Length == 0 ? Path.GetFileName(path) : folder + "/" + Path.GetFileName(path)).ToArray();
+        return names.Length == 0 && EnglishFallback(pattern) is { } english ? MatchDisk(english) : names; // 번역 파일이 하나도 없으면 영어 목록이다.
     }
 
     /// <summary>원본 FileFinder처럼 기본 디스크·기본 TAFF·보조 디스크·보조 TAFF 순서와 첫 이름을 보존해 찾는다.</summary>
@@ -282,7 +302,7 @@ public sealed partial class GameFileSystem
         Disk(BaseDirectory); Archive(0, _primaryArchiveCount);
         if (SecondaryDirectory is not null && !string.Equals(BaseDirectory, SecondaryDirectory, StringComparison.Ordinal))
         { Disk(SecondaryDirectory); Archive(_primaryArchiveCount, Archives.Count); }
-        return result;
+        return result.Count == 0 && EnglishFallback(pattern) is { } english ? MatchFinder(english) : result; // 번역 파일이 하나도 없으면 영어 목록이다.
     }
 
     /// <summary>원본 우선순위에 따라 파일 위치를 결정한다</summary>

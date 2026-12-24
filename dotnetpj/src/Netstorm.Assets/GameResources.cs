@@ -78,7 +78,7 @@ public sealed class GameResources
         if (Language != GameLanguage.English)
         {
             string wanted = LanguageSpec("languageSpec", Language, Language);
-            translated = Files.TryReadAllBytes(wanted);
+            translated = Files.Exists(wanted) ? Files.TryReadAllBytes(wanted) : null; // 영어 대체본을 번역으로 세지 않는다.
             if (translated != null)
             {
                 LanguageConfigPath = wanted;
@@ -174,7 +174,7 @@ public sealed class GameResources
     public LoadedMission? TryLoadMission(string name)
     {
         string path = LanguageSpec("missionSpec", name, Language);
-        byte[]? data = Files.TryReadAllBytes(path);
+        byte[]? data = Files.Exists(path) ? Files.TryReadAllBytes(path) : null; // 실제로 읽은 언어를 알기 위해 정확한 파일만 먼저 본다.
         string actualLanguage = Language;
         if (data == null && Language != GameLanguage.English)
         {

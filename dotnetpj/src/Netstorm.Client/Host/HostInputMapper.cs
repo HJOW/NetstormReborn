@@ -84,6 +84,23 @@ public static class HostInputMapper
     public static uint CharCode(char character, bool shift, bool control, bool alt) =>
         character | (shift ? InputCode.Shift : 0u) | (control ? InputCode.Control : 0u) | (alt ? InputCode.Alt : 0u);
 
+    /// <summary>창이 받은 글자 하나를 게임 입력 코드로 바꾼다. 한글·일본어는 편집칸이 받는 확정 문자 태그를 붙인다.</summary>
+    /// <param name="character">창이 받은 UTF-16 글자다.</param>
+    /// <param name="shift">Shift가 눌렸으면 참이다.</param>
+    /// <param name="control">Control이 눌렸으면 참이다.</param>
+    /// <param name="alt">Alt가 눌렸으면 참이다.</param>
+    /// <returns>입력 큐에 넣을 코드다. 게임 글자로 표현할 수 없으면 null이다.</returns>
+    /// <remarks>근거: cpppj ClientMain.cpp의 WM_IME_COMPOSITION→QueueCommittedText다. 전에는 U+D55C 같은 값을 그대로 넣어
+    /// 편집칸이 버렸고 자동화 text 명령만 한글을 넣을 수 있었다. 2026-12-25 DN 2.451에서 추가했다.</remarks>
+    public static uint? TextCode(char character, bool shift, bool control, bool alt)
+    {
+        // 제어문자와 ASCII는 단축키가 함께 쓰므로 수정키 비트를 유지한다.
+        if (character < 0x80) return CharCode(character, shift, control, alt);
+        if (char.IsSurrogate(character)) return null;
+        try { return DisplayTextInput.MakeCommittedTextEvents(character.ToString()) is [var item] ? item.Code : null; }
+        catch (ArgumentException) { return null; } // 표시 부호화에 없는 글자는 cpppj처럼 넣지 않는다.
+    }
+
     /// <summary>
     /// 마우스 버튼 누름·뗌을 입력 코드로 바꾼다.
     /// </summary>

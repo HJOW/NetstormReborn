@@ -67,6 +67,7 @@ public sealed partial class ClientHostGame
             // 직접 진입이 소유한 Guide도 First를 실제 같은 미션 상태에서 소비한다.
             if (owner.Runtime is null && CurrentMissionGuide is { Guided: true } direct &&
                 MissionGuideInput.DispatchFirst(input, () => MissionGuideInput.MissionFirst(direct.State, () => ShowNativeGuideStage(direct, CurrentMissionScript)))) return true;
+            if (ShowNativeMissingFort(input)) return true;
             if (owner.Dispatch(input)) return true;
             // 메인 메뉴 Demo 목록의 StartDemo는 MissionBegin과 같은 Guide 공장에 demo=1로 시작한다. (cpppj UberGump.cpp 1854행, 2026-12-19 2.286)
             if ((input.Code & 0x03ffffff) == StartDemoCommand)
@@ -103,6 +104,21 @@ public sealed partial class ClientHostGame
             Release = () => (_nativeGuideOwner ?? throw new InvalidOperationException("Guide 단계 반복의 실제 owner 미연결")).Release(),
             InvalidStage = () => throw new InvalidOperationException("Guide 현재 미션 순번0..6 위반"),
         });
+    }
+
+    /// <summary>맵 파일이 없는 미션의 시작 명령을 안내 창으로 바꾼다.</summary>
+    /// <param name="input">MissionBegin·StartDemo인지 확인할 입력 사건이다.</param>
+    /// <returns>안내를 열고 시작 명령을 소비했으면 참이다.</returns>
+    /// <remarks>진행 중인 미션이 있으면 그대로 둔다. 2026-12-25 DN 2.451에서 R7-03 사용자 결정으로 추가했다.</remarks>
+    private bool ShowNativeMissingFort(InputEvent input)
+    {
+        uint command = input.Code & 0x03ffffff;
+        if (command is not (GuideMissionTransitions.BeginCommand or StartDemoCommand) || (input.Code & InputCode.Release) != 0 || input.Y <= 100) return false;
+        if (_startup is not { } startup || _menuInput is not { } menu || _scriptStrings.Resolve(unchecked((uint)input.Y)) is not { Length: > 0 } mission) return false;
+        if (MissingFortNotice.Find(startup.Configuration, mission) is not { } fort) return false;
+        ErrorLog.Note("맵 파일이 없어 미션을 시작하지 않음: " + mission + " (" + fort + ".fort)");
+        menu.ShowNotice(MissingFortNotice.Body(ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage")), fort));
+        return true;
     }
 
     /// <summary>같은 프레임의 실제 Guide 단계 반복을 메뉴 Tick 뒤·Fort/Meta Poll 앞에서 실행한다.</summary>

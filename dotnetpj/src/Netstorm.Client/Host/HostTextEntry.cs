@@ -91,6 +91,32 @@ public sealed class HostTextEntry : IDisposable
     {
         uint token = _tree.AllocateNode(new ConsoleGumpNode()); _windows.TrackChild(token); return token;
     }
+    /// <summary>지금 글자 입력을 받을 수 있는 편집칸이 보이는지 조회한다.</summary>
+    /// <returns>열린 대화창(없으면 화면 전체)에 읽기 전용이 아닌 편집칸이 보이면 참이다.</returns>
+    /// <remarks>사용법: 화면 전체의 문자 사건이 가는 곳과 같은 범위(현재 대화창 또는 첫 Root의 보이는 자식)만 본다.
+    /// 2026-12-25 DN 2.451에서 IME를 붙일 때를 정하려고 추가했다.</remarks>
+    public bool AcceptsCharacters()
+    {
+        uint root = _tree.LifeState.CurrentDialog != 0 ? _tree.LifeState.CurrentDialog : _tree.Create.Entries[0];
+        return root != 0 && HasVisibleEntry(root);
+    }
+
+    /// <summary>한 노드와 보이는 자식에서 쓸 수 있는 편집칸을 찾는다.</summary>
+    /// <param name="token">검사할 노드다.</param>
+    private bool HasVisibleEntry(uint token)
+    {
+        if (_tree.Node(token) is not { } node) return false;
+        if (node is TextEntryGumpNode { ReadOnly: 0 }) return true;
+        // 숨은 가지는 문자 사건을 받지 않으므로 내려가지 않는다.
+        for (uint child = node.Child; child != 0;)
+        {
+            if (_tree.Node(child) is not { } current) return false;
+            if ((current.Flags & 1) != 0 && HasVisibleEntry(child)) return true;
+            child = current.Next;
+        }
+        return false;
+    }
+
     /// <summary>같은 실제 Console+108이 참조하는 편집 버퍼를 복사 없이 조회한다.</summary>
     public TextEntryBuffer? FindBuffer(uint token) => _storage.Find(token);
 
