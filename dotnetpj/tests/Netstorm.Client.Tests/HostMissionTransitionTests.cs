@@ -1149,6 +1149,12 @@ public sealed class HostMissionTransitionTests
             (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
             && types[session.Pool.Slot(sid)[10]].Name == "sunWalker");
         Assert.True(earned, "아군 SP가 늘지 않음");
+        // 20차(CP-AI20): 테스트 아군은 난이도와 무관하게 개선 전략으로 등록되고, 실제 세션 스냅샷으로 평가가 주기마다 진행된다. 보통 난이도의 적 AI는 기존 전략이다. (2026-12-24 추가)
+        string[] plan = session.AiImprovedObservation(session.MissionPlayer.BattleOwner).Split('\t');
+        Assert.Equal("improved", plan[0]);
+        Assert.Equal(20, plan.Length);
+        Assert.True(uint.Parse(plan[8], System.Globalization.CultureInfo.InvariantCulture) >= 100, "개선 전략 평가가 진행되지 않음: " + string.Join(' ', plan));
+        Assert.StartsWith("legacy\tnone\t", session.AiImprovedObservation(2), StringComparison.Ordinal);
     }
 
     /// <summary>AI만 움직이는 장시간 전투가 미연결 장치로 종료되지 않는다.</summary>

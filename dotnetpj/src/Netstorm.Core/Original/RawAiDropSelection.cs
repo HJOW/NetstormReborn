@@ -41,6 +41,10 @@ public sealed class AiDropSelectionHooks
 
     /// <summary>004105b0의 현재 출력이다. b00 비영인 실제 위치에서만 요구한다. 2026-11-25 R4-5b 배치 선택 이식에서 추가됐다.</summary>
     public Action<uint, AiDropSelectionLog, uint, int>? Log { get; set; }
+
+    /// <summary>20차 개선 AI: 원본이 반복 배치를 고른 뒤의 선택적 거부(token, 지난 표적)다. 비어 있거나 기존 전략이면 항상 허용이다.</summary>
+    /// <remarks>2026-12-24 cpppj CP-AI20의 AiDropSelectionHooks::allowRepeat를 옮겼다.</remarks>
+    public Func<uint, uint, bool>? AllowRepeat { get; set; }
 }
 
 // 실제 본체/기술/공용 난수와 현재 네 방향 TYPE 전역만 사용한다.
@@ -298,6 +302,12 @@ public sealed class RawAiDropSelection
                     repeat = true;
                 }
             }
+        }
+
+        // 20차: 개선 전략은 이미 충분히 덮인 표적에 같은 배치를 되풀이하지 않는다. 난수 소비는 원본과 같다. (2026-12-24 CP-AI20)
+        if (repeat && _hooks.AllowRepeat is not null && !_hooks.AllowRepeat(token, Field(token, 0x3fc)))
+        {
+            repeat = false;
         }
 
         bool forceBlocker = false;

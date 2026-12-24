@@ -235,6 +235,7 @@ public static class SessionStateDump
     /// <param name="graph">Graph 표 전체.</param>
     /// <param name="totals">장부.</param>
     /// <param name="totalMade">TotalMade 세 표.</param>
+    /// <param name="aiPlans">20차 개선 AI 관측(owner, DescribeAiImprovedPlan 한 줄)이다. null이거나 비어 있으면 기존 덤프 바이트 그대로다(2026-12-24 CP-AI20 추가).</param>
     public static string FormatWorld1(
         string edition,
         ulong frame,
@@ -249,7 +250,8 @@ public static class SessionStateDump
         SessionDumpSp sp,
         IReadOnlyList<SessionDumpGraphRow> graph,
         SessionDumpTotals totals,
-        SessionDumpTotalMade totalMade)
+        SessionDumpTotalMade totalMade,
+        IReadOnlyList<(uint Owner, string Text)>? aiPlans = null)
     {
         ArgumentNullException.ThrowIfNull(pool);
         ArgumentNullException.ThrowIfNull(players);
@@ -319,6 +321,13 @@ public static class SessionStateDump
                     .Append(totalMade.Local[type].ToString(CultureInfo.InvariantCulture)).Append('\t')
                     .Append(totalMade.Built[type].ToString(CultureInfo.InvariantCulture)).Append('\t')
                     .Append(totalMade.Global[type].ToString(CultureInfo.InvariantCulture)).Append('\n');
+        }
+        // 20차 개선 AI 관측을 별도 행으로 덧붙인다. 기존 행의 열 수와 순서는 바꾸지 않는다.
+        if (aiPlans is not null)
+        {
+            // 소유자 순서로 받은 행을 그대로 쓴다.
+            foreach ((uint owner, string text) in aiPlans)
+                output.Append("aiplan\t").Append(owner.ToString(CultureInfo.InvariantCulture)).Append('\t').Append(text).Append('\n');
         }
         output.Append("end\n");
         return output.ToString();

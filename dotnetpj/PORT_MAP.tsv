@@ -2011,8 +2011,8 @@ cpppj/src/o/RawAiBridgePlanning.cpp	Netstorm.Core/Original/RawAiBridgePlanning.c
 cpppj/src/o/RawAiBridgePlanning.h	Netstorm.Core/Original/RawAiBridgePlanning.cs	c2e485805b87de8d64c5b4da54f28c71e6611a9d	port
 cpppj/src/o/RawAiBridgeSearch.cpp	Netstorm.Core/Original/RawAiBridgeSearch.cs	eb87632a181fd196d61c91f19959debea49e1db4	port
 cpppj/src/o/RawAiBridgeSearch.h	Netstorm.Core/Original/RawAiBridgeSearch.cs	eb87632a181fd196d61c91f19959debea49e1db4	port
-cpppj/src/o/RawAiBridgeStrategies.cpp	Netstorm.Core/Original/RawAiBridgeStrategies.cs	16c86ad154938fa138dfdbc3a747bc47ad860760	port
-cpppj/src/o/RawAiBridgeStrategies.h	Netstorm.Core/Original/RawAiBridgeStrategies.cs	16c86ad154938fa138dfdbc3a747bc47ad860760	port
+cpppj/src/o/RawAiBridgeStrategies.cpp	Netstorm.Core/Original/RawAiBridgeStrategies.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/o/RawAiBridgeStrategies.h	Netstorm.Core/Original/RawAiBridgeStrategies.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
 cpppj/src/o/RawAiBuildChoice.cpp	Netstorm.Core/Original/RawAiBuildChoice.cs	47a78175dee45ac90361c35567039bbb8fa0f989	port
 cpppj/src/o/RawAiBuildChoice.h	Netstorm.Core/Original/RawAiBuildChoice.cs	47a78175dee45ac90361c35567039bbb8fa0f989	port
 cpppj/src/o/RawAiBuildSearch.cpp	Netstorm.Core/Original/RawAiBuildSearch.cs	bd6653bf94c583cc3297d7d48dc53f36045b6ed3	port
@@ -2035,10 +2035,10 @@ cpppj/src/o/RawAiDropEvaluation.cpp	Netstorm.Core/Original/RawAiDropEvaluation.c
 cpppj/src/o/RawAiDropEvaluation.h	Netstorm.Core/Original/RawAiDropEvaluation.cs	13d23e51ce1f30e326fcb488e3733ce8635465c3	port
 cpppj/src/o/RawAiDropScan.cpp	Netstorm.Core/Original/RawAiDropScan.cs	9c48dbc00228ff98fc0d4ffe7e2bdce6a47093b8	port
 cpppj/src/o/RawAiDropScan.h	Netstorm.Core/Original/RawAiDropScan.cs	9c48dbc00228ff98fc0d4ffe7e2bdce6a47093b8	port
-cpppj/src/o/RawAiDropSelection.cpp	Netstorm.Core/Original/RawAiDropSelection.cs	b320e81825757346c1b8ff1786b636f301c3e988	port
-cpppj/src/o/RawAiDropSelection.h	Netstorm.Core/Original/RawAiDropSelection.cs	b320e81825757346c1b8ff1786b636f301c3e988	port
-cpppj/src/o/RawAiDropTargets.cpp	Netstorm.Core/Original/RawAiDropTargets.cs	f60ae81906fde3d28fe77f38b6903e34b283145c	port
-cpppj/src/o/RawAiDropTargets.h	Netstorm.Core/Original/RawAiDropTargets.cs	f60ae81906fde3d28fe77f38b6903e34b283145c	port
+cpppj/src/o/RawAiDropSelection.cpp	Netstorm.Core/Original/RawAiDropSelection.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/o/RawAiDropSelection.h	Netstorm.Core/Original/RawAiDropSelection.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/o/RawAiDropTargets.cpp	Netstorm.Core/Original/RawAiDropTargets.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/o/RawAiDropTargets.h	Netstorm.Core/Original/RawAiDropTargets.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
 cpppj/src/o/RawAiDryGeometry.cpp	Netstorm.Core/Original/RawAiDryGeometry.cs	2d6be9eb82efc71e769d980592c440b01c42121f	port
 cpppj/src/o/RawAiDryGeometry.h	Netstorm.Core/Original/RawAiDryGeometry.cs	2d6be9eb82efc71e769d980592c440b01c42121f	port
 cpppj/src/o/RawAiDrySpots.cpp	Netstorm.Core/Original/RawAiDrySpots.cs	ad023ac927d2eefa3ddc8084eea5c356326fc753	port
@@ -3358,3 +3358,8 @@ cpppj/src/zacket/LocalMissionTransport.cpp	Netstorm.Net/LocalMissionZone.cs	5756
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionTransport.Runtime.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionTransport.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionZone.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
+cpppj/src/o/AiImprovedStrategy.cpp	Netstorm.Core/Original/AiImprovedStrategy.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/o/AiImprovedStrategy.h	Netstorm.Core/Original/AiImprovedStrategy.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/o/AiImprovedDirector.cpp	Netstorm.Core/Original/AiImprovedDirector.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/o/AiImprovedDirector.h	Netstorm.Core/Original/AiImprovedDirector.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiImproved.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	session

@@ -368,4 +368,60 @@ public sealed class HostSessionAiDropsTests
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.PrepareWorldConstructionRequest());
         Assert.Contains("미설치", error.Message);
     }
+
+    /// <summary>블로커 우선 표식(+404)이 서 있으면 선택은 기술 내용물에서 블로커 생산 조각(genus 0x4000000)을 찾아 블로커 TYPE가 나올 때까지 순환한다.</summary>
+    /// <remarks>2026-12-24에 추가했다. 세션 결선이 블로커 조회 genus를 0x400000(다이스)으로 넘겨 조각을 늘 못 찾고 표식만 지우던 것을 고정한다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c>의 <c>selection.blocker = FindContainedGenus(…, 8, 0x4000000, 0)</c>이다.</remarks>
+    [Fact]
+    public void BlockerPriorityFindsBlockerProductByGenus()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 1u;
+        uint blockerType = 0u;
+        var plainTypes = new List<uint>();
+        // 블로커 TYPE 하나와, 블로커·운반체·공급·다이스가 아닌 사격 시설 TYPE 둘을 실제 표에서 고른다.
+        for (uint candidate = 70; candidate < (uint)types.Count; candidate++)
+        {
+            uint flags = types[(int)candidate].Flags2;
+            if ((flags & 0x4000000u) != 0)
+            {
+                if (blockerType == 0) blockerType = candidate;
+            }
+            else if ((flags & 0x8000000u) != 0 && (flags & 0x430800u) == 0 && plainTypes.Count < 2)
+            {
+                plainTypes.Add(candidate);
+            }
+        }
+
+        Assert.NotEqual(0u, blockerType);
+        Assert.Equal(2, plainTypes.Count);
+        uint brain = PrepareBrain(session, 1);
+        byte[] body = session.AiBrainMemory.Bytes(brain);
+        int technology = EmptySlot(session, 0);
+        var factory = new RawSquidFactory(session.Pool, types);
+        int previous = technology;
+        // 기술 부모의 종속 체인에 사격 시설 둘, 블로커 하나를 이 순서로 건다(생산 mask 8).
+        foreach (uint type in new[] { plainTypes[0], plainTypes[1], blockerType })
+        {
+            int contained = factory.CreateContained(2u);
+            Span<byte> raw = session.Pool.AllocatedBytes(contained);
+            raw[18] = (byte)type;
+            raw[20] = 8;
+            BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(previous).Slice(previous == technology ? 6 : 4, 2), (ushort)contained);
+            previous = contained;
+        }
+
+        Put(session.PlayerRecords, 1 * 180 + 0x9c, (uint)technology);
+        Put(body, 0x260, 1u);
+        Put(body, 0x3e0, plainTypes[0]);
+        Put(body, 0x3dc, 0u);
+        Put(body, 0x404, 1u);
+        session.AiDropSelection.Select(brain);
+        // 다음 순번(둘째 사격 시설)에서 멈추지 않고 블로커까지 순환한 뒤 표식을 지운다.
+        Assert.Equal(blockerType, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x3e0, 4)));
+        Assert.Equal(2u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x3dc, 4)));
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x404, 4)));
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
 }

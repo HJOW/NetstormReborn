@@ -33,7 +33,8 @@ public sealed partial class HostSession
                 byte[] packet = [1, 0x3d, 9, 0, unchecked((byte)owner), 0, 0, 0, 0];
                 BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(5), mask); _ = CampaignTransport.Send(unchecked((int)target), packet);
             },
-            DestructBrain = brain => AiConstructorFor(brain).Destruct(brain),
+            // 20차: 사라지는 본체의 개선 계획을 함께 버린다(LAN/메타는 항상 기존 전략이라 보통 비어 있다). (2026-12-24 CP-AI20)
+            DestructBrain = brain => { _aiImproved?.Forget(brain); AiConstructorFor(brain).Destruct(brain); },
             FreeBrain = brain =>
             {
                 AiConstructorFor(brain).FreeBody(brain); _aiConstructors.Remove(brain);

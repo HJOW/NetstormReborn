@@ -47,6 +47,8 @@ public sealed partial class HostSession
                 MaxHitPoints = target => hp.MaxHitPoints(target.Value),
                 Gun = (x, y, type, direction, owner) => new Sid(WorldGunTarget.FindTarget(x, y, type, direction, owner)),
                 Ground = (x, y, type, owner) => AiGroundTarget.Find(x, y, type, owner),
+                // 20차: 개선 전략의 점수 보정이다. 기존 전략 AI에는 입력 그대로 돌려준다. (2026-12-24 CP-AI20)
+                Adjust = (token, target, score) => AiImproved.AdjustScore(token, target.Value, score),
                 Blockers = (owner, point, capacity) => AiGunBlocker.Collect(owner, point, capacity),
                 Center = target =>
                 {

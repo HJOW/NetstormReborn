@@ -187,9 +187,18 @@ public sealed partial class HostSession
             Difficulty = difficulty,
             Construct = (owner, settings, size) =>
             {
+                // 20차 개선 AI: 생성자가 본체를 만들기 직전의 설정으로 이 AI의 전략 판본을 정하고, 만든 직후 등록한다.
+                // 생성자가 동맹을 기록하기 전의 설정으로 적/아군을 판정한다(11차와 같은 판정). 근거: cpppj RawCampaignSession.cpp의 createHooks.construct다. (2026-12-24 CP-AI20)
+                AiPolicy policy = AiPolicyFor(owner, settings, difficulty);
                 // 여러 생성 갈고리를 만들더라도 실제 할당을 수행한 생성기를 해제 시점까지 보관한다.
                 uint brain = constructor.Construct(owner, settings.Span, size);
                 _aiConstructors.Add(brain, constructor);
+                if (brain != 0)
+                {
+                    AiImproved.Register(brain, owner, policy);
+                    if (policy == AiPolicy.Improved20) Console.Error.WriteLine("개선 AI(20차): owner " + owner + " 전략 improved 적용");
+                }
+
                 return brain;
             },
             InitialUpdate = ResolveLiveInitialUpdate(types, energy, typeTable, player, contained, finderState, defaultName, initialUpdate),

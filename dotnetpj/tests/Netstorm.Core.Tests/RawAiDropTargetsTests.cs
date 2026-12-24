@@ -412,4 +412,64 @@ public sealed class RawAiDropTargetsTests
         Assert.False(scene.Actions().Facing(new RawPathPoint(20, 30), 1, scene.Target));
         Assert.Equal(["center:5"], scene.Trace);
     }
+
+    /// <summary>20차 개선 AI: Adjust hook은 원본 계산이 모두 끝난 점수(주 적이 아니면 절반)를 받아 그 반환값이 최종 점수가 된다. hook이 없거나 항등이면 원본 값 그대로다.</summary>
+    /// <remarks>2026-12-24 CP-AI20 이식에서 추가했다. 근거: cpppj tests/AiDropTargetsTests.cpp의 AiDropTargets_ImprovedAdjustHookReceivesFinalNativeScore다.</remarks>
+    [Fact]
+    public void ImprovedAdjustHookReceivesFinalNativeScore()
+    {
+        var scene = new AiDropScene();
+        Assert.Equal(10, scene.Score()); // hook 없음: 원본 10이다.
+        var calls = new List<(bool Same, uint Target, int Score)>();
+        scene.Hooks.Adjust = (brain, target, score) =>
+        {
+            calls.Add((brain == scene.Token, target.Value, score));
+            return score * 3 + 1;
+        };
+        Assert.Equal(31, scene.Score());
+        Assert.Equal([(true, 5u, 10)], calls);
+        // 표적 owner 2가 주 적이 아니면 절반(5)을 넘긴다.
+        scene.Field(0x264, 3);
+        Assert.Equal(16, scene.Score());
+        Assert.Equal(5, calls[^1].Score);
+        // Gun/Ground/Blockers 평가도 같은 보정 점수를 쓴다.
+        scene.Found = scene.Target;
+        scene.Field(0x264, 2);
+        Sid result = default;
+        Assert.Equal(31, scene.Actions().Gun(scene.Token, 128, new RawPathPoint(20, 30), 2, ref result));
+        Assert.Equal(scene.Target, result);
+        // 항등 hook은 원본과 같다.
+        scene.Hooks.Adjust = static (_, _, score) => score;
+        Assert.Equal(10, scene.Score());
+        // 0을 돌려주면 그 후보는 점수 없는 후보가 된다.
+        scene.Hooks.Adjust = static (_, _, _) => 0;
+        scene.Found = scene.Target;
+        Assert.Equal(0, scene.Actions().Gun(scene.Token, 128, new RawPathPoint(20, 30), 2, ref result));
+    }
+
+    /// <summary>20차 개선 AI: Adjust hook이 없을 때와 항등 hook일 때 원본 가산 조합 전체의 점수와 하위 호출 순서가 같다.</summary>
+    /// <remarks>2026-12-24 CP-AI20 이식에서 추가했다(DN 추가 시험). 기존 전략 AI에는 세션이 항등 결과를 돌려주므로 원본과 같아야 한다.</remarks>
+    [Fact]
+    public void IdentityAdjustHookKeepsNativeScoresAndCallOrder()
+    {
+        // 사제·건물·운반체·제단·직전 표적 가산을 차례로 켠 같은 장면을 hook 유무로 비교한다.
+        foreach (uint flags in new uint[] { 0, 0x4000000, 0x200000, 0x200, 0x10000 })
+        {
+            var native = new AiDropScene();
+            var hooked = new AiDropScene();
+            // 두 장면에 같은 입력을 넣는다.
+            foreach (AiDropScene scene in new[] { native, hooked })
+            {
+                scene.Types[80].Flags2 = flags;
+                scene.Rates[80] = 3.5f;
+                scene.Field(0x3f8, scene.Target.Value);
+                scene.List(0x36c, [scene.Target]);
+            }
+
+            hooked.Hooks.Adjust = static (_, _, score) => score;
+            Assert.Equal(native.Score(), hooked.Score());
+            Assert.Equal(native.Trace, hooked.Trace);
+            Assert.Equal(native.Memory.Bytes(native.Token), hooked.Memory.Bytes(hooked.Token));
+        }
+    }
 }

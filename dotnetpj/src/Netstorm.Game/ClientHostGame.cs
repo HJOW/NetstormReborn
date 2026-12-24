@@ -911,6 +911,11 @@ public sealed partial class ClientHostGame : Game
             session.StartPlayerSp(players);
             // 시험 전용 아군 AI(--test-ally-ai)는 AI 생성 때 읽는다. 2.311에서 추가했다.
             session.TestAllyAi = _options.TestAllyAi;
+            // 20차 개선 AI: 시험 전용 전략 판본 고정값과 편집 시험(Test Battle) 여부를 AI 생성 전에 넣는다. 일반 실행에서는 모두 기본값이다. (2026-12-24 CP-AI20)
+            session.TestAllyPolicy = _options.TestAllyPolicy;
+            session.TestEnemyPolicy = _options.TestEnemyPolicy;
+            session.TestPlayActive = _options.TestPlayActive;
+            session.AiPolicyEditing = _gameplay.World.Editor != 0 || (CurrentMissionGuide?.Mode ?? 0u) != 0;
             session.PrepareAiSettings(players, key => script.Get(key));
             session.StartPlayers(players, handle);
             session.StartPlayerMasks(players);

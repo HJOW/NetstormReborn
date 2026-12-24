@@ -108,7 +108,8 @@ public sealed class HostSessionDump
         string world1 = SessionStateDump.FormatWorld1(
             _edition, _frame(), BitConverter.DoubleToUInt64Bits(_session.ProcessTime.Value), _session.Game.State(), _session.TerrainCrt.Value,
             _session.Kernel.Size(), _session.Kernel.Capacity(), processes, _session.DumpPool(),
-            _session.DumpPlayers(), _session.DumpSp(), _session.DumpGraph(), _session.DumpTotals(), _session.DumpTotalMade());
+            _session.DumpPlayers(), _session.DumpSp(), _session.DumpGraph(), _session.DumpTotals(), _session.DumpTotalMade(),
+            _session.DumpAiPlans()); // 20차: 시험 전용 옵션이 켜진 실행에서만 aiplan 행을 덧붙인다. (2026-12-24 CP-AI20)
         // cpppj 덤프와 같은 ASCII·LF 바이트로 쓴다.
         File.WriteAllText(path, world1, new System.Text.ASCIIEncoding());
     }

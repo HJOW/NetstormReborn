@@ -75,6 +75,18 @@ public sealed class HostOptions
     /// 일반 실행·메뉴에는 노출하지 않는다.</remarks>
     public int? TestStartSp { get; private set; }
 
+    /// <summary>시험 전용: 로컬/동맹 AI의 20차 전략 판본 고정값이다. --test-ally-policy legacy|improved 로만 정하며 일반 실행에서는 null이다.</summary>
+    /// <remarks>2026-12-24 CP-AI20 이식에서 추가했다. 근거: cpppj CampaignTestPlay.cpp의 --test-ally-policy다. 기존/개선 비교 시험에 쓴다.</remarks>
+    public AiPolicy? TestAllyPolicy { get; private set; }
+
+    /// <summary>시험 전용: 적 AI의 20차 전략 판본 고정값이다. --test-enemy-policy legacy|improved 로만 정하며 일반 실행에서는 null이다.</summary>
+    /// <remarks>2026-12-24 CP-AI20 이식에서 추가했다. 근거: cpppj CampaignTestPlay.cpp의 --test-enemy-policy다.</remarks>
+    public AiPolicy? TestEnemyPolicy { get; private set; }
+
+    /// <summary>시험 전용 미션 옵션(--test-ally-ai/--test-start-sp/--test-ally-policy/--test-enemy-policy)이 하나라도 지정되어 일반 게임과 달라지면 참이다.</summary>
+    /// <remarks>2026-12-24 CP-AI20 이식에서 추가했다. 근거: cpppj CampaignTestPlayOptions::Active다. 상태 덤프의 aiplan 행 관문에 쓴다.</remarks>
+    public bool TestPlayActive => TestAllyAi || TestStartSp.HasValue || TestAllyPolicy.HasValue || TestEnemyPolicy.HasValue;
+
     /// <summary>시험 전용 상대 접속 포트다. --test-peer-port N 으로만 정하며 일반 실행에서는 null이다.</summary>
     /// <remarks>2026-12-22 2.384 DN-MP-05-01에서 추가했다. 한 PC에서 두 클라이언트를 띄우면 두 번째의 gameServerPort를
     /// 비워 두어야 해서(6799는 첫 번째, 6800은 서버) 주최자 확인 접속이 자기 포트로 가 전투 시작 조건을 채우지 못한다.
@@ -198,6 +210,14 @@ public sealed class HostOptions
                 case "--test-start-sp":
                     options.TestStartSp = TakeTestStartSp(args, ref i);
                     break;
+                case "--test-ally-policy":
+                    // 20차: 아군 AI 전략 판본 고정이다. 2026-12-24 CP-AI20
+                    options.TestAllyPolicy = TakeTestPolicy(args, ref i, "--test-ally-policy");
+                    break;
+                case "--test-enemy-policy":
+                    // 20차: 적 AI 전략 판본 고정이다. 2026-12-24 CP-AI20
+                    options.TestEnemyPolicy = TakeTestPolicy(args, ref i, "--test-enemy-policy");
+                    break;
                 case "--test-peer-port":
                     options.TestPeerPort = TakeTestPeerPort(args, ref i);
                     break;
@@ -247,6 +267,19 @@ public sealed class HostOptions
         if (!int.TryParse(value, out int number) || number < 0 || number > 10000000)
             throw new ArgumentException($"호스트 인자 --test-start-sp 는 0~10000000이어야 합니다: {value}", nameof(args));
         return number;
+    }
+
+    /// <summary>시험 전용 20차 전략 판본 이름을 읽는다. legacy(기존)와 improved(개선)만 받으며 대소문자는 가리지 않는다.</summary>
+    /// <remarks>2026-12-24 CP-AI20 이식에서 추가했다. 근거: cpppj CampaignTestPlay.cpp의 ParsePolicy다. 그 밖의 값과 값 누락은 인자 오류로 거부한다.</remarks>
+    private static AiPolicy TakeTestPolicy(string[] args, ref int index, string flag)
+    {
+        string value = TakeValue(args, ref index, flag);
+        return value.ToLowerInvariant() switch
+        {
+            "legacy" => AiPolicy.Legacy1078,
+            "improved" => AiPolicy.Improved20,
+            _ => throw new ArgumentException($"호스트 인자 {flag} 는 legacy/improved여야 합니다: {value}", nameof(args)),
+        };
     }
 
     /// <summary>시험 전용 상대 접속 포트(1~65535)를 읽는다.</summary>

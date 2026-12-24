@@ -41,6 +41,10 @@ public sealed class AiDropTargetHooks
 
     /// <summary>SID 0 운반체에서 원본 진단 후 계속한다. 2026-11-25 R4-5b 배치 표적 이식에서 추가됐다.</summary>
     public Action<string, uint>? Assertion { get; set; }
+
+    /// <summary>20차 개선 AI: 원본 점수 계산이 끝난 뒤의 선택적 보정(token, 표적, 원본 점수)이다. 비어 있거나 기존 전략이면 원본 점수 그대로다.</summary>
+    /// <remarks>2026-12-24 cpppj CP-AI20의 AiDropTargetHooks::adjust를 옮겼다.</remarks>
+    public Func<uint, Sid, int, int>? Adjust { get; set; }
 }
 
 // 같은 본체/물리 풀/현재 TYPE와 실제 검색 하위로만 점수·출력 SID를 계산한다.
@@ -274,7 +278,9 @@ public sealed class RawAiDropTargets
         }
 
         int result = Signed(value);
-        return _pool.Slot(target.Value)[34] == Field(token, 0x264) ? result : result / 2;
+        int original = _pool.Slot(target.Value)[34] == Field(token, 0x264) ? result : result / 2;
+        // 20차: 개선 전략만 중복 화력 감점·핵심 표적 가산을 적용한다. hook이 없으면 원본 값이다. (2026-12-24 CP-AI20)
+        return _hooks.Adjust is not null ? _hooks.Adjust(token, target, original) : original;
     }
 
     /// <summary>출력은 검색 뒤 점수 계산 전이며 0도 기록한다. 2026-11-25 R4-5b 배치 표적 이식에서 추가됐다.</summary>

@@ -203,7 +203,8 @@ public sealed partial class HostSession
                 new Netstorm.Core.Simulation.PlayerParticipationState(),
                 new Netstorm.Core.Simulation.PlayerParticipationHooks
                 {
-                    DestructBrain = brain => AiConstructorFor(brain).Destruct(brain),
+                    // 20차: 사라지는 본체의 개선 계획이 다음 AI에 남지 않게 한다. (2026-12-24 CP-AI20)
+                    DestructBrain = brain => { _aiImproved?.Forget(brain); AiConstructorFor(brain).Destruct(brain); },
                     FreeBrain = brain =>
                     {
                         AiConstructorFor(brain).FreeBody(brain);
@@ -3428,7 +3429,8 @@ public sealed partial class HostSession
             new AiRuntimeHooks
             {
                 Initialize = brain => strategy.Initialize(brain),
-                Prepare = brain => preparation.Update(brain),
+                // 20차: 기존 준비 단계 뒤에 개선 전략을 평가한다. 기존 전략 AI에는 아무 일도 하지 않는다. (2026-12-24 CP-AI20)
+                Prepare = brain => { preparation.Update(brain); AiImproved.Update(brain); },
                 SelectGoal = brain => strategy.SelectGoal(brain),
                 Collectors = brain => AiCollectors.Ensure(brain),
                 Factories = brain => AiFactories.Manage(brain),
@@ -3451,15 +3453,16 @@ public sealed partial class HostSession
 
                     AiPriests.Act(brain, new Sid(unchecked((ushort)number)));
                 },
-                Drops = token => AiDrops.Run(token),
-                Bridges = token => AiBridgeStrategies.Update(token),
+                // 20차: 배치 뒤 예정 화력을 기록하고, 거점이 있으면 기존 다리 전략 대신 거점용 다리 진행을 쓴다. (2026-12-24 CP-AI20)
+                Drops = token => { AiDrops.Run(token); AiImprovedAfterDrops(token); },
+                Bridges = token => { if (!AiImproved.Bridges(token)) AiBridgeStrategies.Update(token); },
                 Carriers = brain => AiCarriers.Act(brain),
                 Economy = brain => AiEconomy.Reconcile(brain),
                 Money = owner => BitConverter.UInt32BitsToSingle(Sp.Get(owner)),
                 Wall = () => ProcessTime.Value,
                 Took = (brain, elapsed) => _aiRuntimeLogs.Add(brain + ":took:" + elapsed),
                 Assertion = (text, line) => _aiRuntimeDiagnostics.Add("runtime:" + line + ":" + text),
-                Destruct = brain => AiConstructorFor(brain).Destruct(brain),
+                Destruct = brain => { AiImproved.Forget(brain); AiConstructorFor(brain).Destruct(brain); },
                 Free = brain => AiConstructorFor(brain).FreeBody(brain),
             });
         _aiPreparation = preparation;

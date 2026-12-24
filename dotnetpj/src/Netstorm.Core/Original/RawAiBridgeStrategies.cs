@@ -589,6 +589,35 @@ public sealed class RawAiBridgeStrategies
         }
     }
 
+    /// <summary>20차 개선 AI 전용: Update와 같은 공통 관문·재고 갱신·기한(+5b0) 뒤, 원본 목표(+2d4) 대신 지정한 거점 좌표로 기존 Advance(004174c0)를 한 번 호출한다.
+    /// 원본 목표 필드와 +af0/+af4는 읽거나 쓰지 않는다. 사용법: 개선 전략의 거점이 있을 때 Update 대신 호출한다.</summary>
+    /// <remarks>2026-12-24 cpppj CP-AI20의 RawAiBridgeStrategies::Foothold를 옮겼다. 관문과 재고 갱신은 Update와 같고, 실패는 좌표 무효와 원본 Advance의 실패(시간 초과)뿐이다.</remarks>
+    /// <param name="token">살아 있는 실제 본체 토큰이다.</param>
+    /// <param name="point">다리를 보낼 거점 좌표다.</param>
+    /// <returns>관문에 막혔으면 Gated, 기한 전이면 Waiting, 기존 진행을 한 단계 실행했으면 Advanced, 실패면 Failed다.</returns>
+    public AiFootholdStatus Foothold(uint token, RawPathPoint point)
+    {
+        _ = Body(token);
+        if (Field(token, 0x294) == 0 || Field(token, 0x298) == GlobalUint(_globals.InvalidGraph) || (Field(token, 0x248) & 0x1000u) == 0 || (GlobalBool(_globals.Checking) && GlobalBool(_globals.Disabled)))
+        {
+            return AiFootholdStatus.Gated;
+        }
+
+        Sid parent = Need(_hooks.Technology)(Field(token, 0x260));
+        Need(_hooks.Refresh)(token, parent);
+        if (!Ready(token, 0x5b0))
+        {
+            return AiFootholdStatus.Waiting;
+        }
+
+        if (!Valid(point))
+        {
+            return AiFootholdStatus.Failed;
+        }
+
+        return Need(_hooks.Advance)(token, point) ? AiFootholdStatus.Advanced : AiFootholdStatus.Failed;
+    }
+
     /// <summary>실제 월드 조립 확인용 같은 풀이다. 2026-11-25 R4-5b 다리 전략 이식에서 추가됐다.</summary>
     /// <returns>이 몸체가 쓰는 슬롯 풀이다.</returns>
     public RawSidPool Pool => _pool;

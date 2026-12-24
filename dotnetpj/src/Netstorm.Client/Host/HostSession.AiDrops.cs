@@ -127,7 +127,9 @@ public sealed partial class HostSession
             {
                 Technology = owner => new Sid(unchecked((ushort)AiDropTechnologyParent(owner))),
                 Count = parent => RawContainedFinder.CountContained(Pool, finder, parent.Value, 8, 0),
-                Blocker = parent => AiContainedGenus.Find(Pool, finder, types, parent, 8, 0x400000u, 0),
+                // 블로커 생산 조각의 genus는 0x4000000이다. 0x400000(다이스)으로 잘못 옮겨져 블로커 우선 선택이 늘 비던 것을 2026-12-24에 고쳤다.
+                // 근거: cpppj RawCampaignSession.cpp의 selection.blocker = FindContainedGenus(…, 8, 0x4000000, 0)과 원문 004acb80 호출이다.
+                Blocker = parent => AiContainedGenus.Find(Pool, finder, types, parent, 8, 0x4000000u, 0),
                 Nth = (parent, index) =>
                 {
                     Sid found = AiContainedGenus.Find(Pool, finder, types, parent, 8, 0, index);
@@ -141,6 +143,8 @@ public sealed partial class HostSession
                 },
                 MayPlace = query => MayPlaceMissionFortGameplay(query),
                 Remove = (brain, index) => scan.Remove(brain, index),
+                // 20차: 개선 전략의 반복 배치 거부다. 기존 전략 AI는 항상 허용이다. (2026-12-24 CP-AI20)
+                AllowRepeat = (token, target) => AiImproved.AllowRepeat(token, target),
                 Log = (brain, action, type, direction) => _aiRuntimeLogs.Add(brain + ":dropselect:" + action + ":" + type + ":" + direction),
             });
         var deployment = new RawAiDeployment(AiBrainMemory, Pool, types, create,

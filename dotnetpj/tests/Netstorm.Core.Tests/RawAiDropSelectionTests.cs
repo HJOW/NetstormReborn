@@ -569,4 +569,57 @@ public sealed class RawAiDropSelectionTests
         Assert.Equal(9u, scene.Field(0x3f0));
         Assert.Equal(10u, scene.Field(0xaf8));
     }
+
+    /// <summary>20차 개선 AI: AllowRepeat hook이 거부하면 원본이 고른 반복 배치 대신 새 순환 선택으로 간다. 난수 소비(1회)와 Hated 로그는 원본과 같고, hook이 없거나 허용하면 원본과 완전히 같다.</summary>
+    /// <remarks>2026-12-24 CP-AI20 이식에서 추가했다. 근거: cpppj tests/AiDropSelectionTests.cpp의 AiDropSelection_ImprovedRepeatVetoKeepsNativeRandomDraw다.</remarks>
+    [Fact]
+    public void ImprovedRepeatVetoKeepsNativeRandomDraw()
+    {
+        var native = new DropSelectionScene();
+        native.Repeat();
+        native.Field(0x570, 1);
+        native.Choice(0, 11, 12, 7);
+        native.Select();
+        Assert.Equal(["tech:1", "count:5", "hate", "place:11", "retry", "scan:128:0"], native.Trace);
+        Assert.Equal(1u, native.Field(0x570));
+        // 지난 표적(+3fc=77)을 묻고 허용하면 원본과 같다.
+        var allowed = new DropSelectionScene();
+        allowed.Repeat();
+        allowed.Field(0x570, 1);
+        allowed.Choice(0, 11, 12, 7);
+        var asked = new List<uint>();
+        allowed.Hooks.AllowRepeat = (brain, target) =>
+        {
+            Assert.Equal(allowed.Token, brain);
+            asked.Add(target);
+            return true;
+        };
+        allowed.Select();
+        Assert.Equal(native.Trace, allowed.Trace);
+        Assert.Equal(native.Random.State(), allowed.Random.State());
+        Assert.Equal([77u], asked);
+        Assert.Equal(1u, allowed.Field(0x570));
+        Assert.Equal(native.Memory.Bytes(native.Token), allowed.Memory.Bytes(allowed.Token));
+        // 거부해도 난수는 원본과 같이 한 번만 소비하고, 후보를 버린 뒤 다음 TYPE으로 순환한다.
+        var vetoed = new DropSelectionScene();
+        vetoed.Repeat();
+        vetoed.Field(0x570, 1);
+        vetoed.Choice(0, 11, 12, 7);
+        vetoed.Hooks.AllowRepeat = static (_, _) => false;
+        vetoed.Select();
+        Assert.Equal(native.Random.State(), vetoed.Random.State());
+        Assert.Equal(["tech:1", "count:5", "hate", "nth:5:1", "scan:129:0"], vetoed.Trace);
+        Assert.Equal(0u, vetoed.Field(0x570));
+        Assert.Equal(129u, vetoed.Field(0x3e0));
+        // 원본이 반복을 고르지 않으면 hook을 부르지 않는다.
+        var idle = new DropSelectionScene();
+        int calls = 0;
+        idle.Hooks.AllowRepeat = (_, _) => { ++calls; return false; };
+        idle.Select();
+        Assert.Equal(0, calls);
+        var plain = new DropSelectionScene();
+        plain.Select();
+        Assert.Equal(plain.Trace, idle.Trace);
+        Assert.Equal(plain.Memory.Bytes(plain.Token), idle.Memory.Bytes(idle.Token));
+    }
 }
