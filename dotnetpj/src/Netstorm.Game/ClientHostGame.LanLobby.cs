@@ -41,7 +41,7 @@ public sealed partial class ClientHostGame
     private static string LanHtmlText(string text) => text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
 
     /// <summary>원문 Connect 명령의 1~6 인자를 LAN 선택·대기실 동작에 연결한다.</summary>
-    /// <param name="choice">1 선택 창, 2 Host, 3 Join, 4 주소 입력, 5 Start, 6 취소다.</param>
+    /// <param name="choice">1 선택 창, 2 Host, 3 Join, 4 주소 입력, 5 Start, 6 취소, 7 멀티플레이어 서버 주소 입력, 8 직접 접속 시작, 9 기존 서버 검색이다(7~9는 2026-12-24 DN 2.439 DN-MPIP-1).</param>
     /// <remarks>cpppj UberGump::MultiplayerOptionsEvent의 인자 분기다. 일반 Fort 월드가 없으면 기록만 남긴다.</remarks>
     private void DispatchNativeLanCommand(int choice)
     {
@@ -62,6 +62,9 @@ public sealed partial class ClientHostGame
                 CloseNativeLanLobby();
                 OpenNativeMultiplayerOptions();
                 break;
+            case 7: OpenNativeMetaServerInput(); break;
+            case 8: RequestNativeMetaServer(direct: true); break;
+            case 9: RequestNativeMetaServer(direct: false); break;
             default: ErrorLog.Note("LAN Connect 선택 인자 범위: " + choice); break;
         }
     }
@@ -72,8 +75,10 @@ public sealed partial class ClientHostGame
         CloseNativeLanLobby();
         _lanChoosing = true;
         ShowNativeLanWindow($"<h2>{LanHtmlText(TranslateOuter("Local TCP/IP Battle"))}</h2><p>{LanHtmlText(TranslateOuter("Server"))}: {LanHtmlText(NativeLanServerAddress())}\n"
-            + $"$Button={TranslateOuter("Host Local Battle")},Connect,2\n$Button={TranslateOuter("Join Local Battle")},Connect,3\n"
-            + $"$Button={TranslateOuter("Server Address")},Connect,4\n$Button={TranslateOuter("Cancel")},Connect,6\n");
+            // 여섯 선택을 세로 $Menu 목록으로 둔다. 가로 단추는 좁은 화면에서 Cancel이 밖으로 나갔다(cpppj CP1561, 2026-12-24 DN 2.439 DN-MPIP-1).
+            + $"$Menu={TranslateOuter("Host Local Battle")},Connect,2\n$Menu={TranslateOuter("Join Local Battle")},Connect,3\n"
+            + $"$Menu={TranslateOuter("Server Address")},Connect,4\n$Menu={TranslateOuter("Connect to Multiplayer Server")},Connect,7\n"
+            + $"$Menu={TranslateOuter("Find Multiplayer Server")},Connect,9\n$Menu={TranslateOuter("Cancel")},Connect,6\n");
     }
 
     /// <summary>주최 또는 참가 대기실을 열고, 열린 주최 대기실에는 시작을 요청한다.</summary>

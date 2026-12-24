@@ -28,7 +28,8 @@ public sealed partial class ClientHostGame
         ApplyPalette = path => ChangeNativeFortPalette(Encoding.UTF8.GetBytes(path + '\0')),
         Cleanup = CleanupNativeWorld, CheckCd = CheckNativeCdPresence, InitializeRenderer = InitializeNativeRendererView,
         Assertion = line => _surfaceGlobals.Storage.AssertDisplay("CS->listsInitialized", @".\State.cpp", line),
-        Request = next => EnsureNativeStateDispatcher().Request(next),
+        // 직접 서버 접속이면 검색(34) 대신 입력 주소의 36으로 보낸다(2026-12-24 DN 2.439 DN-MPIP-1).
+        Request = RequestNativeMetaStateFrom19,
         SelectCore = (owner, templateOwner) => _gameplay.CoreData.Select(_gameplay.Player, _surfaceGlobals.Storage.OwnerMode.Challenge ? 1u : 0u, owner, templateOwner),
         CurrentFortPath = PrepareNativeMetaFortPath, LoadFort = LoadNativeMetaFort,
         LoadCore = (owner, minimum) => { ReadNativeMetaFortCore(owner, minimum); var session = PrepareNativeMetaWorld(); PrepareNativeMetaWorldDrawing(session); },

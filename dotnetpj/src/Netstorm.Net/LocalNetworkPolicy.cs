@@ -40,6 +40,20 @@ public static class LocalNetworkPolicy
             || (bytes[0] == 192 && bytes[1] == 168) || (bytes[0] == 169 && bytes[1] == 254);
     }
 
+    /// <summary>
+    /// 사용자가 직접 입력한 멀티플레이어 서버 접속에서만 쓰는 유니캐스트 IPv4 판정이다. 와일드카드(0.x)·멀티캐스트·제한 브로드캐스트(224 이상)와 IPv6는 거부한다.
+    /// </summary>
+    /// <param name="address">실제 IPv4 주소다.</param>
+    /// <returns>첫 옥텟이 1..223이면 참이다.</returns>
+    /// <remarks>근거: cpppj client/LocalTcpTransport.cpp UnicastAddress(CP1561). 2026-12-24 DN 2.439 DN-MPIP-1에서 추가했다.</remarks>
+    public static bool IsUnicastAddress(IPAddress address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        if (address.AddressFamily != AddressFamily.InterNetwork) return false;
+        byte first = address.GetAddressBytes()[0];
+        return first > 0 && first < 224;
+    }
+
     /// <summary>실제 TCP 목적지나 명시 리스너가 허용된 LAN IPv4인지 요구한다.</summary>
     public static void RequireLanAddress(IPAddress address)
     {

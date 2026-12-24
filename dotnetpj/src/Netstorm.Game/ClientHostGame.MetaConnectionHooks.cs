@@ -29,7 +29,9 @@ public sealed partial class ClientHostGame
         {
             Progress = source => ShowNativeLoginWaiting(TranslateNativeChatText(source)),
             RootAddress = NativeMetaRootAddress, ChallengeAddress = NativeMetaChallengeAddress,
-            Connect = connect, Status = status, IsOpen = isOpen, Disconnect = disconnect,
+            // 직접 서버 접속이면 접속 요청마다 새 15초 로그인 기한을 건다(최초·영역 재접속 모두, 2026-12-24 DN 2.439 DN-MPIP-1).
+            Connect = (address, port, challenge) => { _directMeta.Arm(_surfaceGlobals.WallSeconds()); return connect(address, port, challenge); },
+            Direct = () => _directMeta.Active, Status = status, IsOpen = isOpen, Disconnect = disconnect,
             Request = state => EnsureNativeStateDispatcher().Request(state),
             RootLogin = connection => ClientMetaRootLogin.Send(unchecked((int)connection), BindNativeMetaRootLoginHooks(send)),
             ChallengeLogin = () => ClientMetaChallengeLogin.Send(BindNativeMetaChallengeLoginHooks(send)),

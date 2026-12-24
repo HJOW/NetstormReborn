@@ -124,6 +124,23 @@ public sealed class LocalTcpTransport : IDisposable
     /// <summary>설치한 경우 현재 Client의 같은 실제 연결표다.</summary>
     private RawConnectionRegistry? _nativeRegistry;
 
+    /// <summary>
+    /// 사용자 직접 서버 접속에서만 켜는 원격 허용 여부다. 켜면 이 전송의 숫자 목적지와 수락 상대에 공인 유니캐스트 IPv4도 허용한다(이름 조회 결과는 계속 LAN만).
+    /// 해당 전송과 전투 인계 수명 동안 유지되며 기본 LAN 전송에는 켜지 않는다.
+    /// </summary>
+    /// <remarks>근거: cpppj LocalTcpTransport remotePeers_(CP1561). 2026-12-24 DN 2.439 DN-MPIP-1에서 추가했다.</remarks>
+    private bool _remotePeers;
+
+    /// <summary>
+    /// 명시한 멀티플레이어 서버 접속을 고른 상위만 호출한다. 이후 이 전송의 숫자 주소 접속과 수락에 공인 유니캐스트 IPv4·원격 P2P를 허용한다. DNS 조회나 새 소켓은 열지 않는다.
+    /// </summary>
+    /// <remarks>근거: cpppj LocalTcpTransport::AllowRemotePeers(CP1561). 2026-12-24 DN 2.439 DN-MPIP-1에서 추가했다.</remarks>
+    public void AllowRemotePeers() => _remotePeers = true;
+
+    /// <summary>현재 전송 정책에서 상대 주소를 허용하는지 판정한다(LAN 또는 직접 접속의 유니캐스트).</summary>
+    private bool PeerAllowed(IPAddress address) =>
+        LocalNetworkPolicy.IsLanAddress(address) || (_remotePeers && LocalNetworkPolicy.IsUnicastAddress(address));
+
     /// <summary>소켓 생성 전에 실제 Client 연결표를 한 번 연결한다.</summary>
     public void BindNativeRegistry(RawConnectionRegistry registry)
     {
@@ -479,7 +496,7 @@ public sealed class LocalTcpTransport : IDisposable
         if (port == 0 || port > 65535u)
             throw new ArgumentOutOfRangeException(nameof(port), "LAN TCP 포트 범위 오류");
         ArgumentNullException.ThrowIfNull(address);
-        IPAddress target = ResolveLan(address);
+        IPAddress target = ResolveLan(address, _remotePeers);
         var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         try
         {
@@ -543,7 +560,8 @@ public sealed class LocalTcpTransport : IDisposable
 
     /// <summary>호스트 이름을 첫 IPv4로 풀고 LAN 범위만 허용한다. 숫자 주소는 점 파서로만 읽는다.</summary>
     /// <param name="address">풀 주소 문자열이다.</param>
-    private static IPAddress ResolveLan(string address)
+    /// <param name="remotePeers">직접 서버 접속 전송이면 숫자 주소에 한해 공인 유니캐스트 IPv4도 허용한다(2026-12-24 DN 2.439 DN-MPIP-1).</param>
+    private static IPAddress ResolveLan(string address, bool remotePeers = false)
     {
         if (address.Length == 0 || address.Length > 79 || address.Contains('\0'))
             throw new ArgumentException("LAN TCP 호스트 이름 범위 오류", nameof(address));
@@ -558,7 +576,7 @@ public sealed class LocalTcpTransport : IDisposable
         {
             byte[] raw = ParseAddress(address);
             var literal = new IPAddress(raw);
-            LocalNetworkPolicy.RequireLanAddress(literal);
+            if (!(remotePeers && LocalNetworkPolicy.IsUnicastAddress(literal))) LocalNetworkPolicy.RequireLanAddress(literal);
             return literal;
         }
         IPAddress[] resolved;
@@ -938,7 +956,7 @@ public sealed class LocalTcpTransport : IDisposable
                 return;
             }
             var remote = (IPEndPoint)accepted.RemoteEndPoint!;
-            if (!LocalNetworkPolicy.IsLanAddress(remote.Address))
+            if (!PeerAllowed(remote.Address))
             {
                 accepted.Dispose();
                 continue;

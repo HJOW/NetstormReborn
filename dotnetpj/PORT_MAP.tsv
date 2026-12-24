@@ -642,6 +642,7 @@ cpppj/src/client/MessageBoard.h	Netstorm.Client/Gump/MessageBoard.cs	a2f7e7e49ab
 cpppj/src/client/MessageGump.cpp	Netstorm.Client/Gump/MessageGump.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	L1
 cpppj/src/client/MessageGump.cpp	Netstorm.Client/Gump/MessageTextFormat.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
 cpppj/src/client/MessageGump.h	Netstorm.Client/Gump/MessageGump.Types.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
+cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientDirectMetaServer.cs	f88d71467e19f9a2f59298b8a69eb84594dabddb	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaChallengeLogin.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaConnectionState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaRootLogin.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
@@ -1770,6 +1771,7 @@ cpppj/src/client/TutorialObjective.h	Netstorm.Client/Mission/TutorialObjectiveGu
 cpppj/src/client/TutorialObjective.h	Netstorm.Client/Mission/TutorialObjectiveWrap.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
 cpppj/src/client/TutorialObjectiveCatalog.inc	Netstorm.Client/Mission/TutorialObjectiveCatalog.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
 cpppj/src/client/UberEditor.inc	Netstorm.Client/StartupStateText.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
+cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.DirectMetaServer.cs	f88d71467e19f9a2f59298b8a69eb84594dabddb	session
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorCheckpoint.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorCommit.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorFiles.cs	4bd0bd9c2147ce0160554dbfb037a46f00d4b7d0	session
@@ -1802,6 +1804,7 @@ cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.BattleLoginServer.cs	
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.CameraArrow.cs	8b3b4957476e3850185e7a3643bac79fc9277760	L1
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.CampaignTransport.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.Difficulty.cs	14a97062aada719f1207b25cafe491232e05a403	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.DirectMetaServer.cs	f88d71467e19f9a2f59298b8a69eb84594dabddb	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.EditorImportLoading.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.FinalEnding.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	L1
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GameMenu.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
@@ -1850,6 +1853,7 @@ cpppj/src/client/UberHud.inc	Netstorm.Game/HostMissionAudio.cs	16431ec18a3f7518d
 cpppj/src/client/UberLan.inc	Netstorm.Client/ClientNativeBattleStarting.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.BattleFort.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	session
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.BattleSession.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	session
+cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.DirectMetaServer.cs	f88d71467e19f9a2f59298b8a69eb84594dabddb	session
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.LanLobby.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.MetaBattleHandoff.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.MetaBattleStart.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port

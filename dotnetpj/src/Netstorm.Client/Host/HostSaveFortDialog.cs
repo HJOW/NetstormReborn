@@ -67,7 +67,7 @@ public sealed class HostSaveFortDialog
             Depth = (t, value) => _tree.Tree.AddDepth(t, unchecked((uint)value)), Modal = t => _tree.Modal.SetModal(t, true),
             Kill = _tree.Lifetime.Kill, Accept = AcceptWithScenario,
             Cancel = CancelWithScenario,
-            BaseHandle = (t, e, a, b) => previousEvent!(t, e, a, b), Translate = value => translation?.Translate(value) ?? value
+            BaseHandle = (t, e, a, b) => previousEvent!(t, e, a, b), Translate = value => DisplayLatin1(translation?.Translate(value) ?? value)
         };
         _dialog = new SaveFortNameDialog(_tree.Create, hooks);
         _tree.EventHooks.Handle = (t, e, a, b) => IsScenarioEnter(t, e) ? 1 : (_tree.Node(t) is SaveFortNameDialogNode ? _dialog.Handle(t, e, a, b) : previousEvent!(t, e, a, b));
@@ -92,6 +92,25 @@ public sealed class HostSaveFortDialog
     /// <summary>토큰에 시나리오·오류 문맥을 묶는다. R7 Edit 조립에서 Scenario 입력창 생성 뒤 호출한다.</summary>
     /// <param name="token">이름 모달 부모 토큰이다.</param>
     /// <param name="context">시나리오 확정·취소·오류 문맥이다.</param>
+    /// <summary>
+    /// 번역한 제목·단추 글자를 창의 Latin-1 표시 바이트 문자열로 만든다. 0xFF를 넘는 문자(한글·가나 등)가 있을 때만 글꼴 바이트로 인코딩하고,
+    /// 이미 표시 바이트인 문자열(모든 문자 0xFF 이하, 예: 시나리오 편집이 FontBytes로 넘긴 제목)은 그대로 둔다(이중 인코딩 방지).
+    /// </summary>
+    /// <param name="text">번역 결과 또는 이미 표시 바이트인 문자열이다.</param>
+    /// <returns>Latin1.GetBytes로 그대로 글꼴 바이트가 되는 문자열이다.</returns>
+    /// <remarks>
+    /// 한국어·일본어에서 Multiplayer 이름·LAN 서버 주소·직접 서버 주소 입력창의 제목과 OK/Cancel이 "????"로 나오던 문제를 고친다
+    /// (cpppj는 같은 자리에서 FontBytes(Translate)를 쓴다). 2026-12-24 DN 2.439 DN-MPIP-1 실행 확인 중 발견해 추가했다.
+    /// </remarks>
+    public static string DisplayLatin1(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        // 0xFF를 넘는 문자가 하나라도 있으면 아직 표시 바이트가 아닌 번역문이다.
+        foreach (char value in text)
+            if (value > 0xff) return Encoding.Latin1.GetString(Netstorm.Core.Original.ExtendedText.EncodeDisplayText(text));
+        return text;
+    }
+
     /// <summary>초기값을 채운 시나리오 입력창을 연다.</summary>
     /// <param name="title">표시 바이트를 Latin-1로 담은 제목이다.</param>
     /// <param name="initial">입력란에 먼저 넣을 글자다.</param>

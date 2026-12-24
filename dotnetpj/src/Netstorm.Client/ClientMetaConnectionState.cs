@@ -29,6 +29,12 @@ public sealed class ClientMetaConnectionHooks
     public Action? ChallengeLogin { get; init; }
     /// <summary>서버 번호 진단을 기록한다.</summary>
     public Action<string>? Diagnostic { get; init; }
+    /// <summary>
+    /// 사용자가 IPv4[:포트]로 고른 직접 서버 접속이면 참을 돌려준다. 참이면 20의 실패 문구가 주소 확인 안내로 바뀌고, 26의 접속 실패는 38(자동 로컬 서버 전환) 대신 20으로 간다.
+    /// 생략하면 원문 동작(직접 접속 아님)이다.
+    /// </summary>
+    /// <remarks>근거: cpppj client/MetaConnectionRuntime.cpp directServer_(CP1561). 2026-12-24 DN 2.439 DN-MPIP-1에서 추가했다.</remarks>
+    public Func<bool>? Direct { get; init; }
 }
 
 /// <summary>메타 연결 상태 20~27의 실제 분기와 선택된 효과 순서를 실행한다.</summary>
@@ -53,7 +59,8 @@ public static class ClientMetaConnectionState
         switch (selected)
         {
             case 20:
-                Need(hooks.Progress)("Failed to connect."); Write(state.Next, 3); break;
+                // 직접 접속 실패는 주소·포트 확인 안내로 바꾼다(2026-12-24 DN 2.439 DN-MPIP-1, cpppj CP1561).
+                Need(hooks.Progress)(hooks.Direct?.Invoke() == true ? "Multiplayer server connection failed. Check the address and port." : "Failed to connect."); Write(state.Next, 3); break;
             case 21:
             {
                 Need(hooks.Progress)("Contacting Root Server.");
@@ -81,7 +88,8 @@ public static class ClientMetaConnectionState
             case 26:
             {
                 int status = Need(hooks.Status)(11); bool open = Need(hooks.IsOpen)(11);
-                if (!open || status < 0) { Need(hooks.Disconnect)(11); Write(state.Next, 38); }
+                // 직접 접속은 자동 로컬 서버 전환(38) 없이 실패(20)로 돌아간다(2026-12-24 DN 2.439 DN-MPIP-1, cpppj CP1561).
+                if (!open || status < 0) { Need(hooks.Disconnect)(11); Write(state.Next, hooks.Direct?.Invoke() == true ? 20u : 38u); }
                 else if (status == 0) Write(state.Next, 26);
                 else { Need(hooks.ChallengeLogin)(); Need(hooks.Progress)("Challenge Server connected. Awaiting login reply."); Need(hooks.Request)(27); }
                 break;

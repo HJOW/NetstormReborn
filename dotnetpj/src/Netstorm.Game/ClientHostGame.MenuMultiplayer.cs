@@ -24,8 +24,10 @@ public sealed partial class ClientHostGame
     /// 게임 내 메뉴 UI가 생기면 그 경로에서 다시 허용할 수 있다.
     /// <paramref name="fromOptions"/>는 일반 Fort 위의 Multiplayer Options Connect에서만 참이다(2026-12-20 2.334).
     /// </remarks>
-    public void RequestNativeLocalServerSelection(bool fromOptions = false)
+    /// <param name="keepDirect">직접 서버 접속(Connect,8)이 부를 때만 참이다. 거짓이면 남은 직접 접속 선택을 지워 기존 검색으로 간다(2026-12-24 DN 2.439 DN-MPIP-1).</param>
+    public void RequestNativeLocalServerSelection(bool fromOptions = false, bool keepDirect = false)
     {
+        if (!keepDirect) _directMeta.Clear();
         // Multiplayer Options의 Connect만 열어 둔 일반 Fort 월드에서 시작할 수 있다. 그 밖의 실행 중 월드는 거절한다.
         if (_missionSession is not null && !fromOptions)
             throw new InvalidOperationException("로컬 검색 시작의 실제 메뉴 맥락 없음");

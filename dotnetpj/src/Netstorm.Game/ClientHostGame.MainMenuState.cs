@@ -102,8 +102,8 @@ public sealed partial class ClientHostGame
                     NativeFortParentKind.Intro => InstallNativeIntroState(),
                     NativeFortParentKind.Menu => InstallNativeMainMenuState(),
                     NativeFortParentKind.MetaEnter => ClientNativeMetaState.Install(BindNativeMetaStateGlobals(), BindNativeMetaStateHooks()),
-                    NativeFortParentKind.MetaConnection => RunOwnedNativeMetaConnectionState(selected),
-                    NativeFortParentKind.MetaLogin => ClientMetaLoginState.Run(BindNativeMetaLoginGlobals(), BindNativeMetaLoginHooks()),
+                    NativeFortParentKind.MetaConnection => RunNativeMetaConnectionParent(selected),
+                    NativeFortParentKind.MetaLogin => RunNativeMetaLoginParent(),
                     NativeFortParentKind.MetaConnected => RunOwnedNativeMetaConnectedState(selected),
                     NativeFortParentKind.MetaPeer => RunOwnedNativeMetaPeerState(),
                     NativeFortParentKind.MetaSearch => RunOwnedNativeMetaSearchState(selected),
@@ -120,6 +120,22 @@ public sealed partial class ClientHostGame
             });
     }
 
+    /// <summary>메타 접속 상태 20~27 부모다. 실패 20에 도달하면 직접 접속의 메인 메뉴 실패 안내를 예약한다.</summary>
+    /// <remarks>2026-12-24 DN 2.439 DN-MPIP-1에서 cpppj UberEditor.inc의 selected==20 분기를 옮겼다.</remarks>
+    private LocalMissionParentResult RunNativeMetaConnectionParent(uint selected)
+    {
+        if (selected == 20) _directMeta.MarkFailed();
+        return RunOwnedNativeMetaConnectionState(selected);
+    }
+
+    /// <summary>메타 로그인 응답 State28 부모다. 응답을 받았으므로 직접 접속 로그인 기한을 지운다.</summary>
+    /// <remarks>2026-12-24 DN 2.439 DN-MPIP-1에서 cpppj MetaConnectionRuntime의 selected==28 분기를 옮겼다.</remarks>
+    private LocalMissionParentResult RunNativeMetaLoginParent()
+    {
+        _directMeta.Answered();
+        return ClientMetaLoginState.Run(BindNativeMetaLoginGlobals(), BindNativeMetaLoginHooks());
+    }
+
     /// <summary>Fort 진입 next1/2/6이면 같은 분배기 Poll로 실제 부모를 부른다. 메뉴·인트로·메뉴4 관문은 건드리지 않는다.</summary>
     /// <param name="next">실제 다음 State 첫DWORD다.</param>
     /// <returns>Fort 진입이면 참이다.</returns>
@@ -132,6 +148,7 @@ public sealed partial class ClientHostGame
     /// <summary>현재 메뉴·Fort 예약과 메타 갱신 예약을 실제 Tick에서 소비한다. 일반 미션은 별도 부모를 유지한다.</summary>
     private void PollNativeMainMenuState()
     {
+        PollNativeDirectMetaDeadline(); // 직접 서버 접속의 로그인 15초 기한(2026-12-24 DN 2.439 DN-MPIP-1)
         uint next = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span);
         if (ShouldPollNativeFortParent(next))
         {
@@ -168,5 +185,6 @@ public sealed partial class ClientHostGame
         NativeRenderer.SetScene([]); NativeRenderer.SetBackground(null); NativeRenderer.SetOverlay(null);
         RefreshNativeWindowTitle(); (_mainMenu ?? throw new InvalidOperationException("메뉴 표시의 실제 트리 없음")).RestoreReleasedControls(); _menuDirty = true;
         ShowGraphicsNotice(); // 요청한 그래픽 API를 쓰지 못했으면 메뉴에서 한 번 알린다. 2026-12-22 DN-GFX-7
+        ShowNativeDirectMetaFailure(); // 직접 서버 접속 실패 뒤 메인 메뉴에서 한 번 알린다. 2026-12-24 DN 2.439 DN-MPIP-1
     }
 }

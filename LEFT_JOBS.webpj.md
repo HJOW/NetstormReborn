@@ -330,7 +330,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **AGENTS 변경.** cpppj 3차가 "로컬 네트워크가 아닌 멀티플레이어 서버 접속 시에도 IP 주소(포트 포함)를 입력받는다"로 바뀌었고(공통 등록 [LEFT_JOBS.md 0.23](LEFT_JOBS.md#mp-server-ip)), 이어 `6d57c7d72`에서 elecpj 절이 "그 외 (**3**, 6, 11, 12, 13차 포함) webpj에 있는 기능은 모두 포함"으로 바뀌어 3차가 elecpj에 포함됐다. webpj는 멀티플레이가 없어 해당 없다.
 
-- [ ] **EL-MPIP-1 elecpj 서버 주소(IP·포트) 입력** [구현·cpppj 선행] — CP-MPIP-1이 정한 진입 위치·입력 형식(`IPv4[:포트]`)·`options.cfg` 키(Windows에서 cpppj와 같은 파일 형식)·6개 언어 문구를 같게 옮긴다. 완료 기준: elecpj가 IP:포트로 cpppj `R.exe`·다른 elecpj 내장 서버·단독 Node 서버(EL-15)에 접속해 메타 진입, 잘못된 주소 안내·복귀, 기존 UDP 검색 회귀 없음, cpppj·DN 클라이언트가 IP:포트로 elecpj 서버에 들어오는 교차 확인. 선행: CP-MPIP-1·2(DN-MPIP-1과 함께 호환 대조).
+- [ ] **EL-MPIP-1 elecpj 서버 주소(IP·포트) 입력** [구현·cpppj 선행] — CP-MPIP-1이 정한 진입 위치·입력 형식(`IPv4[:포트]`)·`options.cfg` 키(Windows에서 cpppj와 같은 파일 형식)·6개 언어 문구를 같게 옮긴다. 완료 기준: elecpj가 IP:포트로 cpppj `R.exe`·다른 elecpj 내장 서버·단독 Node 서버(EL-15)에 접속해 메타 진입, 잘못된 주소 안내·복귀, 기존 UDP 검색 회귀 없음, cpppj·DN 클라이언트가 IP:포트로 elecpj 서버에 들어오는 교차 확인. 선행: CP-MPIP-1·2(DN-MPIP-1과 함께 호환 대조). **2026-12-24 DN 2.439로 DN-MPIP-1 완료** — DN이 elecpj 단독 Node 서버(`elecpj/server/netstorm-server.cjs`)에 IP:포트로 들어가 메타 진입을 확인했다(서버 쪽 호환 한 방향). 같은 화면 계약: LAN 선택 창 세로 여섯 줄에 `Connect to Multiplayer Server`(Connect,7→입력·확정 시 Connect,8)·`Find Multiplayer Server`(Connect,9), 거부·15초 무응답은 38 대신 20→메인 메뉴 안내. 참고 [DN 2.439](docs/dotnet-canon-2439-20261224.md).
 
 - [ ] **D-EL-11 AGENTS elecpj 절 220행 해석 확인** [사용자 확인] — 3차 포함(`6d57c7d72`)과 함께 "멀티플레이는 TCP/IP 기반 로컬 네트워크만 구현한다"가 남아 있다. 이를 "외부 중계·시그널링 서버 없이 직접 TCP로"의 뜻으로 읽어 IP 입력(같은 LAN 밖 주소 포함)을 구현하는 것이 맞는지 사용자에게 확인한다. 답이 오기 전에도 EL-MPIP-1은 cpppj 선행 뒤 진행할 수 있다(LAN 안 주소로 검증).
 

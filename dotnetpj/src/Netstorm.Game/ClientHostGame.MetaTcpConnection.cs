@@ -64,7 +64,7 @@ public sealed partial class ClientHostGame
         var source = EnsureNativeMetaTransport(); var connection = BindOwnedNativeMetaConnectionHooks();
         return ClientMetaSearchState.Run(36, _localState.State, new()
         {
-            Progress = ShowNativeMetaSearchProgress, CloseDiscovery = source.Udp.Close,
+            Progress = ShowNativeMetaSearchProgress, CloseDiscovery = source.Udp.Close, Direct = () => _directMeta.Active,
             Disconnect = id => _connections.Registry.DisconnectNative(id, _surfaceGlobals.Storage.AssertDisplay), Connect = connection.Connect,
         });
     }

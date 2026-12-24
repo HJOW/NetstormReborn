@@ -76,4 +76,65 @@ public static class RootServerRecords
         if (port != 0) selected = port;
         return new(host, selected);
     }
+
+    /// <summary>
+    /// 사용자가 입력한 멀티플레이어 서버 주소 <c>IPv4[:포트]</c>를 DNS 조회 없이 검사·정규화한다. 앞뒤 수평 공백만 허용하고,
+    /// 네 개의 십진 옥텟(0..255, 첫 옥텟 1..223 유니캐스트)과 선택 포트(1..65535, 생략 시 <paramref name="defaultPort"/>)만 받는다.
+    /// </summary>
+    /// <param name="text">입력 문자열이다.</param>
+    /// <param name="defaultPort">포트 생략 시 쓸 현재 <c>rootServerBasePort</c>다.</param>
+    /// <returns>정규화한 host(앞자리 0 제거)와 포트다.</returns>
+    /// <exception cref="ArgumentException">형식·범위가 맞지 않으면 던진다(호출자는 값을 저장하거나 소켓에 넘기지 않는다).</exception>
+    /// <remarks>근거: cpppj client/RootServerEndpoint.cpp ParseMultiplayerServerAddress(CP1561, AGENTS 3차 `3ab4e9c36`). 2026-12-24 DN 2.439 DN-MPIP-1에서 추가했다.</remarks>
+    public static RootServerEndpoint ParseMultiplayerServerAddress(string text, int defaultPort)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        string value = text.Trim(' ', '\t');
+        if (value.Length == 0 || value.Length >= 80 || value.Contains('\0')) throw new ArgumentException("멀티플레이 서버 주소는 IPv4[:포트] 형식이어야 합니다", nameof(text));
+        int colon = value.IndexOf(':');
+        string host = colon < 0 ? value : value[..colon];
+        var normalized = new StringBuilder();
+        int begin = 0; uint first = 0;
+        // 정확히 네 개의 십진 옥텟 전체를 소비한다.
+        for (int index = 0; index < 4; index++)
+        {
+            int end = index == 3 ? host.Length : host.IndexOf('.', begin);
+            if (end < 0 || end <= begin) throw new ArgumentException("멀티플레이 서버 IPv4 필드가 부족합니다", nameof(text));
+            uint octet = Digits(host, begin, end, 255) ?? throw new ArgumentException("멀티플레이 서버 IPv4 필드 범위 오류", nameof(text));
+            if (index == 0) first = octet;
+            if (index != 0) normalized.Append('.');
+            normalized.Append(octet.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            begin = end + 1;
+        }
+        if (first == 0 || first >= 224) throw new ArgumentException("멀티플레이 서버에는 유니캐스트 IPv4 주소를 입력해야 합니다", nameof(text));
+        uint port;
+        if (colon < 0)
+        {
+            if (defaultPort is < 1 or > 65535) throw new ArgumentException("멀티플레이 서버 기본 포트 범위 오류", nameof(defaultPort));
+            port = (uint)defaultPort;
+        }
+        else
+        {
+            uint? parsed = Digits(value, colon + 1, value.Length, 65535);
+            if (parsed is null or 0) throw new ArgumentException("멀티플레이 서버 포트는 1..65535 범위여야 합니다", nameof(text));
+            port = parsed.Value;
+        }
+        return new RootServerEndpoint(normalized.ToString(), port);
+    }
+
+    /// <summary>[begin,end) 구간이 비어 있지 않은 십진 숫자만으로 되어 있고 maximum 이하이면 값을, 아니면 null을 돌려준다(부호·공백 불가).</summary>
+    private static uint? Digits(string text, int begin, int end, uint maximum)
+    {
+        if (end <= begin) return null;
+        ulong value = 0;
+        // 숫자만 허용하며 범위를 넘으면 곧바로 실패한다.
+        for (int i = begin; i < end; i++)
+        {
+            char c = text[i];
+            if (c is < '0' or > '9') return null;
+            value = value * 10 + (uint)(c - '0');
+            if (value > maximum) return null;
+        }
+        return (uint)value;
+    }
 }

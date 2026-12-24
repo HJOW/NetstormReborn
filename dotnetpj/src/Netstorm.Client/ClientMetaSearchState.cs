@@ -26,6 +26,11 @@ public sealed class ClientMetaSearchHooks
     public Action<uint>? Request { get; init; }
     /// <summary>실제 로컬 서버 시작 부모를 실행한다.</summary>
     public Func<LocalMissionParentResult>? LaunchServer { get; init; }
+    /// <summary>
+    /// 사용자가 IPv4[:포트]로 고른 직접 서버 접속이면 참을 돌려준다. 참이면 36의 진행 문구가 "Contacting multiplayer server."가 된다. 생략하면 원문 동작이다.
+    /// </summary>
+    /// <remarks>근거: cpppj client/MetaConnectionRuntime.cpp 36분기(CP1561). 2026-12-24 DN 2.439 DN-MPIP-1에서 추가했다.</remarks>
+    public Func<bool>? Direct { get; init; }
 }
 
 /// <summary>메타 State34~38의 실제 검색·주소·예약 순서를 실행한다.</summary>
@@ -62,7 +67,10 @@ public static class ClientMetaSearchState
             }
             case 36:
             {
-                Need(hooks.Progress)("Local %s server found.", true); Need(hooks.CloseDiscovery)(); Need(hooks.Disconnect)(13);
+                // 직접 접속은 검색 결과가 아니라 사용자가 입력한 주소이므로 문구를 바꾼다(2026-12-24 DN 2.439 DN-MPIP-1).
+                if (hooks.Direct?.Invoke() == true) Need(hooks.Progress)("Contacting multiplayer server.", false);
+                else Need(hooks.Progress)("Local %s server found.", true);
+                Need(hooks.CloseDiscovery)(); Need(hooks.Disconnect)(13);
                 ReadOnlySpan<byte> address = state.Current.Span[8..]; int end = address.IndexOf((byte)0);
                 if (end < 0) throw new ArgumentOutOfRangeException(nameof(state), "메타36 현재 주소의 실제 NUL 없음");
                 string endpoint = Encoding.Latin1.GetString(address[..end]);
