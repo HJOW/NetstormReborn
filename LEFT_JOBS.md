@@ -521,7 +521,7 @@
 DN R6-05 분류에서 찾았다. 다음은 발견 당시 상태이며 CPP 결선은1564에서 수정했다. `RawDaisRegular`의 두 훅 `multiplayerStatus`(희생 안내 Chat의 상태 값)와 `localSpecial`(noIsland 획득 시 로컬 특수 요청)이 **cpppj(`RawCampaignRitual.inc` 146행 `FillMissing`, 대입하는 곳 없음)·dotnetpj(`HostSession.cs` `MultiplayerStatus`/`LocalSpecial`)·webpj/elecpj(`raw-campaign-session-ritual.js` 150행) 모두 던지는 기본값**이다. 미션·스커미시는 `missionPost`라 억제 분기로 건너뛰지만, **LAN 전투(missionPost 거짓)에서 로컬 플레이어의 사제가 상대 Dais에서 희생되면** `FinishSacrifice`가 `multiplayerStatus`를 불러 종료할 수 있다(원문 Dais.cpp 0x2ba 부근). 포획/희생이라 자동 시험 범위 밖이었다.
 
 - [x] **CM-DAIS-MP-1 원문 의미 판정·결선/LAN 실행(cpppj,1564~1565 완료).** TeamFinished 0/1·Player 색/이름의 사망 Tell·0044fa00 전체 랭크/기술 재구성/저장을 결선했다. 실제 R/Node 각각 두 Client의 준비한 희생에서 주최 랭크0→1/표시2·상대 실제 사망 Warning·7Eh 수신·Fort/복구 Core 일치·Client4개 종료0·집중356/356·보호 불변. 자연 포획/승리와 실물 환경 확인은 유지한다. [판정](docs/exe/cpp-dais-multiplayer-1564-20261224.md)·[LAN 실행](docs/testing/cpp-lan-sacrifice-1565-20261224.md).
-- [ ] **CM-DAIS-MP-2 DN·WB/EL 반영.** cpppj 판정 뒤 같은 값으로 잇는다. DN은 [R6-05](LEFT_JOBS.dotnetpj.md#r6-05), WB/EL은 LAN 희생 경로가 있는 elecpj만 해당.
+- [ ] **CM-DAIS-MP-2 DN·WB/EL 반영.** cpppj 판정 뒤 같은 값으로 잇는다. DN은 [R6-05](LEFT_JOBS.dotnetpj.md#r6-05), WB/EL은 LAN 희생 경로가 있는 elecpj만 해당. **2026-12-24 CPP1564~1565 값으로 등록:** DN [DN-CP1564-1](LEFT_JOBS.dotnetpj.md#cpp-stage3-1568), WB/EL [EL-CP1564-1](LEFT_JOBS.webpj.md#cpp-stage3-1568). 같은 전달 묶음에 1562(R 원격 수락)·1563(메타→전투 Login 경합)·1565(경고 공장 허용 목록)·1566(메시지 12~15)도 두 문서에 등록했다.
 
 <a id="mp-server-ip"></a>
 ### 0.23 AGENTS 3차 변경 — 멀티플레이어 서버 접속 IP 주소·포트 입력(2026-12-24 AGENTS `3ab4e9c36`·`6d57c7d72`, cpppj 선행·DN·elecpj 반영)
