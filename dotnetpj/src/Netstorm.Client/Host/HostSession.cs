@@ -2485,7 +2485,8 @@ public sealed partial class HostSession
                 processes.AddRegular(sid, ev, payload);
             },
             WarnDuplicate = (sid, x, y) => _factoryWarnings.Add($"factory-warning sid={sid} x={x} y={y}"),
-            Destroy = (_, _) => throw new InvalidOperationException("공장 swept 삭제 미연결(R6)"),
+            // 같은 정수 좌표에 겹친 중복 공장 삭제다. cpp RawSurfaceFactoryRegular.cpp 47행 hooks.destroy(DestroyAsset)처럼 같은 월드 가상 삭제로 보낸다. (2026-12-24 DN 2.430 R6-05)
+            Destroy = (sid, flags) => _ = DestroyForState(sid, flags),
             RegionOwnership = (x, y) => ownership.Update(x, y),
             UpdateState = sid => _terrainDisplay!.Update(Pool.Slot(sid)),
         };
@@ -2689,9 +2690,21 @@ public sealed partial class HostSession
     /// <remarks>2026-11-19 0.635에서 R4-4 거주 구역 정기용으로 추가했다. 거주 구역 가상표가 아니면 이전 처리기로 넘긴다.</remarks>
     private RegularHandler? _beforeResidenceRegular;
 
+    /// <summary>거주 구역 정기 사건 2(원문 00450a90 주민 생성)를 같은 실제 Dude 생성·작업·입구 장치로 실행한다.</summary>
+    /// <param name="parent">거주 구역 SID다.</param>
+    /// <remarks>사용법은 Dais 자산 정기(ResidenceEvent2)와 거주 구역 정기(Dude) 두 경로가 함께 부른다(cpp RawCampaignSession 1553~1555행·RawSurfaceResidenceRegular의 hooks.dude).
+    /// 2.414에서 Dais 자산 쪽에 넣은 본문을 2026-12-24 DN 2.430에서 메서드로 옮겨 거주 구역 정기에도 이었다.</remarks>
+    private void SpawnResidenceDude(int parent) => RawResidenceDudeSpawn.Run(Pool, OwnerMode.Fort, SidLists.Dudes, SidLists.Providers, parent, new ResidenceDudeHooks
+    {
+        Entrance = source => RawDudeNotice.ResidencePointCurrent(Pool, _terrainPopTypes ?? throw new InvalidOperationException("거주 구역 입구의 실제 TYPE 미연결"), source),
+        Spawn = (x, y, owner) => (_worldDudeSpawn ?? throw new InvalidOperationException("거주 구역의 실제 Dude 생성기 미설치")).Spawn(x, y, owner),
+        Task = (born, ev, delay) => (_worldDudeTask ?? throw new InvalidOperationException("거주 구역의 실제 Dude 작업기 미설치")).Set(born, ev, delay),
+        Assertion = () => (_surfaceStorage ?? throw new InvalidOperationException("거주 구역 Dude 생성 진단 미연결")).AssertDisplay("srcSid", @".\Dude.cpp", 0x1b5),
+    });
+
     /// <summary>같은 장기 풀·해시·타입·프레임·난수의 현재 조회로 거주 구역 정기 사건을 실행한다.</summary>
     /// <param name="sid">처리할 거주 구역 부모 번호다.</param>
-    /// <param name="event">사건 번호다. 0·1·3만 처리하고 2는 R6 주민 생성에서 잇는다.</param>
+    /// <param name="event">사건 번호다. 2는 주민 생성(SpawnResidenceDude, 2.430)이다.</param>
     /// <param name="count">개수다. 그대로 돌려주지 않는다.</param>
     /// <param name="payload">전달 값이다. 사건별 다음 지연으로 바뀐다.</param>
     /// <param name="fallback">선택된 조기 반환 이외의 이전 처리기다. 거주 구역 본체가 쓰지 않는다.</param>
@@ -2707,7 +2720,8 @@ public sealed partial class HostSession
             Frame = (parent, value, flags) => (_terrainFrames ?? throw new InvalidOperationException("거주 구역 정기 프레임 미연결")).Set(parent, value, flags),
             Surface = (x, y) => RawPathSurface.SurfaceAt(_terrainHash ?? throw new InvalidOperationException("거주 구역 정기 지면 찾기 미연결"), new RawPathPoint { X = x, Y = y }),
             SetOwner = SetFortObjectOwner,
-            Dude = _ => throw new InvalidOperationException("거주 구역 주민 생성 미연결(R6)"),
+            // cpp RawSurfaceResidenceRegular.cpp의 hooks.dude처럼 같은 실제 주민 생성 장치를 쓴다. (2026-12-24 DN 2.430 R6-05: 거주 구역 정기 사건 2가 미연결 예외였다.)
+            Dude = SpawnResidenceDude,
             Element = temple => _terrainPopTypes![Pool.Slot(temple)[RawSidPool.TypeOffset]].Theme,
             ThemeMode = () => _themeModeReader?.Invoke() ?? 1u,
             DecorationType = () => _vortexAssetState?.DecorationType ?? 102u,
@@ -2922,7 +2936,8 @@ public sealed partial class HostSession
             Connections = sid => neighbors.Connections(sid),
             ReserveRegular = static () => true,
             AddRegular = (sid, ev, payload) => { processes.AddRegular(sid, ev, payload); },
-            RefreshNeighbors = sid => throw new InvalidOperationException("펜스 이웃 새로고침 미연결(R6)"),
+            // cpp RawCampaignSession.cpp 1968행 regular.refreshNeighbors(fenceLifetime->Refresh)와 같다. (2026-12-24 DN 2.430 R6-05: 미연결 예외였다.)
+            RefreshNeighbors = sid => (_surfaceStorage ?? throw new InvalidOperationException("펜스 이웃 새로고침의 실제 표면 없음")).FenceLifetime().Refresh(sid),
             Rebuild = sid => rebuild.Rebuild(sid),
             Damageable = (parent, code, times, value) => _beforeFenceRegular?.Invoke(parent, code, times, value) ?? value,
         });
@@ -3787,13 +3802,7 @@ public sealed partial class HostSession
             SetOwner = SetFortObjectOwner,
             // 거주 구역 정기 사건 2(주민 Dude 생성, 00450a90)를 cpppj RawCampaignSession.cpp 1553~1555행처럼 같은 실제 Dude 생성·작업·입구 장치에 잇는다.
             // 그전에는 "Dais 자산 주민 생성 미연결(R6)" 예외였다. (2026-12-24 DN 2.414, R6-04)
-            ResidenceEvent2 = parent => RawResidenceDudeSpawn.Run(Pool, OwnerMode.Fort, SidLists.Dudes, SidLists.Providers, parent, new ResidenceDudeHooks
-            {
-                Entrance = source => RawDudeNotice.ResidencePointCurrent(Pool, _terrainPopTypes ?? throw new InvalidOperationException("거주 구역 입구의 실제 TYPE 미연결"), source),
-                Spawn = (x, y, owner) => (_worldDudeSpawn ?? throw new InvalidOperationException("거주 구역의 실제 Dude 생성기 미설치")).Spawn(x, y, owner),
-                Task = (born, ev, delay) => (_worldDudeTask ?? throw new InvalidOperationException("거주 구역의 실제 Dude 작업기 미설치")).Set(born, ev, delay),
-                Assertion = () => (_surfaceStorage ?? throw new InvalidOperationException("거주 구역 Dude 생성 진단 미연결")).AssertDisplay("srcSid", @".\Dude.cpp", 0x1b5),
-            }),
+            ResidenceEvent2 = SpawnResidenceDude,
             DisplayUpdate = (parent, flags) => (_terrainDisplay ?? throw new InvalidOperationException("Dais 자산 표시 갱신 미연결(R6)")).Update(Pool.Slot(parent), flags),
             // 신전 상승의 정기 사건 0·3·4다. 그전에는 미연결이라 상승이 종료로 이어졌다. (2026-12-23 DN 2.400)
             AscendTick = (sid, count) => EnsureVortexWorld().Tick(new Sid(unchecked((ushort)sid)), count),

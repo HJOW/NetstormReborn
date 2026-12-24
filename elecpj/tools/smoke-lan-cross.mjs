@@ -332,6 +332,16 @@ async function dnWorkshopProduction(host,dn,state){
     // DN-CP1529-1-02: 생산·배치한 유닛과 완공 워크샾의 HP가 elecpj 서버와 DN에서 같은지 본다(교전 없음, 2026-12-24 DN 2.418).
     await sleep(3000);const hpPairs={};for(const [name,sid] of [['workshop',workshopSid],['unit',unit.sid]]){const h=await hostSlotHp(host,sid),d=await dnSlotHp(dn,sid);hpPairs[name]={sid,host:h,dn:d};assert.ok(d&&h.hp===d.hp,`${name} HP 일치: `+JSON.stringify({h,d}));}
     report.dnProductionHp=hpPairs;
+    if(process.env.CROSS_DN_RECHARGE==='1'){ // R6-02(2026-12-24 DN 2.430): 사람이 덱에서 배치한 생산 항목이 재충전(ContentForm 정기 Damage, 2.309)된 뒤 같은 재고 아이콘으로 두 번째 유닛을 놓을 수 있는지 본다.
+     for(let n=0;n<3;n+=1)await hostSendMoneyToDn(host); // 배치 뒤 SP가 유닛 값보다 적으면 재충전 생산을 못 하므로 방장이 300씩 세 번 보낸다.
+     const firstUnit=unit.sid,spBefore=await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner);await dnSnap(dn,'dn-recharge-start');let second=null;
+     for(let wait=0;wait<6&&!second;wait+=1){ // 재충전 시간을 모르므로 30초씩 기다리며 다시 집어 본다.
+      await sleep(30000);await dnSnap(dn,'dn-recharge-'+wait);const before2=await objects(dnOwner);dnSend(dn,'5\tclick\tscreen:'+ix+','+iy);await sleep(1500);
+      const found=async()=>{const list=await objects(dnOwner);second=list.find(o=>!before2.some(b=>b.sid===o.sid)&&o.type===unit.type)??null;return Boolean(second);};
+      const placed2=await dnPlace(dn,p,'unit',()=>until(found,6000,500).then(()=>true,()=>false));report.stages.push({name:'dn-recharge-try',wait,placed2,second});if(!second)dnSend(dn,'2\tesc');}
+     report.dnRecharge={firstUnit,second,spBefore,spAfter:await host.page.evaluate(o=>window.netstorm._campaignWorld.session().sp(o),dnOwner),dnExit:dn.exitCode};await dnSnap(dn,'dn-recharge-done');
+     assert.ok(second,'재충전 뒤 두 번째 유닛 배치');assert.equal(dn.exitCode,null,'재충전 배치 뒤 DN 생존');
+    }
     if(process.env.CROSS_DN_UPGRADE==='1'){ // DN 2.420 확인(2026-12-24): DN이 완공 워크샾의 업그레이드 행(호스트 메뉴 측정의 command 0x03000032)을 눌러 LAN 전투의 업그레이드 요청이 종료 없이 처리되는지 본다.
      const upgradeRow=report.menuProduce?.[0]?.rows?.findIndex(row=>row.command===0x03000032)??-1;report.upgradeRow=upgradeRow;
      const look=()=>host.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{type:slot[10],word:raw.getUint16(12,true),building:Boolean(slot[40]&1),hp:raw.getUint32(26,true)};},workshopSid);

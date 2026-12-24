@@ -482,6 +482,13 @@
 | webpj | 배포 ZIP 생성 스크립트 bat/sh. 저장 경로 입력과 전체/축소(번들 전 js·`debug.html` 제외) 선택 | [WB-ZIPPKG-1](LEFT_JOBS.webpj.md#dist-scripts-20261223) |
 | elecpj | 소스코드 배포판 생성 스크립트 bat/sh. elecpj 빌드에 필요한 소스·에셋·문서만 담고 바이너리·기존 게임·다른 서브프로젝트 전용 파일은 제외 | [EL-SRCPKG-1](LEFT_JOBS.webpj.md#dist-scripts-20261223) |
 
+### 0.22 LAN 희생 때 Dais 미연결 훅 — 네 판본 공통, cpppj 선행(2026-12-24 DN 2.430 감사에서 발견)
+
+DN R6-05 분류에서 찾았다. `RawDaisRegular`의 두 훅 `multiplayerStatus`(희생 안내 Chat의 상태 값)와 `localSpecial`(noIsland 획득 시 로컬 특수 요청)이 **cpppj(`RawCampaignRitual.inc` 146행 `FillMissing`, 대입하는 곳 없음)·dotnetpj(`HostSession.cs` `MultiplayerStatus`/`LocalSpecial`)·webpj/elecpj(`raw-campaign-session-ritual.js` 150행) 모두 던지는 기본값**이다. 미션·스커미시는 `missionPost`라 억제 분기로 건너뛰지만, **LAN 전투(missionPost 거짓)에서 로컬 플레이어의 사제가 상대 Dais에서 희생되면** `FinishSacrifice`가 `multiplayerStatus`를 불러 종료할 수 있다(원문 Dais.cpp 0x2ba 부근). 포획/희생이라 자동 시험 범위 밖이었다.
+
+- [ ] **CM-DAIS-MP-1 원문 의미 판정(cpppj).** 10.78 원문에서 두 helper의 실제 값/효과를 디컴파일 근거로 정해 cpppj에 결선한다. 완료 기준: cpppj 결선과 근거 문서, LAN 두 참가자 희생 흐름(사용자 확인 또는 시험 준비)에서 종료 없음.
+- [ ] **CM-DAIS-MP-2 DN·WB/EL 반영.** cpppj 판정 뒤 같은 값으로 잇는다. DN은 [R6-05](LEFT_JOBS.dotnetpj.md#r6-05), WB/EL은 LAN 희생 경로가 있는 elecpj만 해당.
+
 <a id="done"></a>
 
 ## 1. 완료 묶음과 근거
