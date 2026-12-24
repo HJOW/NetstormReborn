@@ -3887,6 +3887,42 @@ public sealed partial class HostSession
     /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다.</remarks>
     private Action<DaisChat>? _daisChatNotice;
 
+    /// <summary>Dais noIsland 획득의 로컬 랭크 상승(원문 0044fa00) 진입이다. Game이 현재 UI·저장 장치로 묶는다(2026-12-24 DN 2.444 DN-CP1564-1).</summary>
+    private Action<uint>? _daisLocalSpecial;
+
+    /// <summary>Dais noIsland 획득의 로컬 랭크 상승 진입을 빌린다. 사용: Game이 RawDaisMultiplayer.AdvanceLocalRank를 현재 장치로 묶어 넘긴다.</summary>
+    /// <param name="advance">원문 인수를 받는 진입이다.</param>
+    /// <remarks>근거: cpppj RawCampaignRitual.inc dais.localSpecial(CP1564). 2026-12-24 DN 2.444에서 추가했다.</remarks>
+    public void BindDaisLocalSpecial(Action<uint> advance) => _daisLocalSpecial = advance ?? throw new ArgumentNullException(nameof(advance));
+
+    /// <summary>현재 기술 부모의 flags 4/10 내용물을 원문 finder 순서로 지운다(랭크 상승 인수 0, cpppj AdvanceLocalRank clearTechnology, 2026-12-24 DN 2.444).</summary>
+    public void ClearLocalTechnologyContents()
+    {
+        uint parent = PlayerWorld.CurrentTechnology();
+        if (parent > 65535 || parent >= (uint)Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(parent), "랭크 상승의 현재 기술 부모 SID 범위");
+        var finder = new RawContainedFinder(Pool, SessionContainedFinder);
+        // finder가 삭제 전에 저장한 next를 쓰므로 현재 내용물을 지워도 다음을 잃지 않는다.
+        for (int current = finder.Begin((int)parent); current != 0; current = finder.Next())
+            if ((Pool.Slot(current)[20] & 0x14) != 0) _ = DestroyForState(current, 0);
+    }
+
+    /// <summary>현재 기술 부모에 같은 종류 WORD가 없을 때만 기존 contained 생성자로 기술을 만든다(원문 004923a0, 2026-12-24 DN 2.444).</summary>
+    /// <param name="type">보장할 TYPE이다.</param>
+    public void EnsureLocalTechnology(uint type)
+    {
+        uint parent = PlayerWorld.CurrentTechnology();
+        if (parent > 65535 || parent >= (uint)Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(parent), "랭크 상승의 현재 기술 부모 SID 범위");
+        int found = PriestWorld.Carrier.FindContained((int)parent, 4, type, 0);
+        uint kind = found == 0 ? 0u : BinaryPrimitives.ReadUInt16LittleEndian(Pool.Slot(found)[18..]);
+        if (kind == 0) _ = WorldContentCreate.Create((int)parent, type, 0, 4, 0x10, 0);
+    }
+
+    /// <summary>랭크 상승 기본 TYPE(0 templeProduct·1 Archer·2 기본)과 테마 TYPE(75/76/77)이다. Fort 사제 준비와 같은 전역이다(2026-12-24 DN 2.444).</summary>
+    public uint LocalRankBaseType(uint index) => index == 0 ? GameAux.TempleProductTypeBox.Value : index == 1 ? GameAux.SunArcherTypeBox.Value : GameAux.SunCannonTypeBox.Value;
+
+    /// <summary>subscriber%3 테마 기술 TYPE이다(2026-12-24 DN 2.444).</summary>
+    public uint LocalRankThemeType(uint theme) => GameAux.FortThemeTypeBoxes[checked((int)theme)].Value;
+
     /// <summary>같은 세션 Dais 로컬 기술 획득 장치다. 바인딩 전에는 null이며 실제 게임 진입 본체는 후속에서 잇는다.</summary>
     /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다.</remarks>
     private Action<uint>? _daisLocalType;
@@ -4466,12 +4502,14 @@ public sealed partial class HostSession
         AddLocalSp = delta => reward.AddSp(localOwner, delta),
         NormalizeForeignSp = owner => NormalizeDaisForeignSp(owner),
         GrantForeignType = (owner, type) => GrantDaisForeignType(owner, type),
-        LocalSpecial = _ => throw new InvalidOperationException("Dais 로컬 특수 획득 미연결(R6)"),
+        // noIsland 획득의 원문 0044fa00 전체다. 미션·스커미시는 missionPost라 Dais가 부르지 않는다(cpppj CP1564, 2026-12-24 DN 2.444 DN-CP1564-1).
+        LocalSpecial = argument => (_daisLocalSpecial ?? throw new InvalidOperationException("희생 뒤 랭크 상승의 현재 Session 진입 미연결"))(argument),
         LocalType = type => LearnDaisLocalType(type),
         RefreshOwner = owner => RefreshPriestParticipation(owner),
         RefreshLocal = () => RefreshDaisLocal(),
         PriestExists = owner => MissionPriestDead(owner),
-        MultiplayerStatus = () => throw new InvalidOperationException("Dais 멀티 상태 조회 미연결(R6)"),
+        // 원문 00448fd0(TeamFinished)의 현재 Player·동맹·사제·서버 판정 0/1이다(cpppj CP1564, 2026-12-24 DN 2.444).
+        MultiplayerStatus = () => CurrentBattleCompletion().TeamFinished() ? 1u : 0u,
         Chat = notice => NotifyDaisChat(notice),
     };
 

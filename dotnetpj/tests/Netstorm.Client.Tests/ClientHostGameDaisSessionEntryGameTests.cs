@@ -193,8 +193,9 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
         {
             prepared.Battle.NotifyDaisChat(new DaisChat { Kind = DaisChatKind.Stormpower });
             Assert.NotEqual(0u, prepared.Menu.Tree.LifeState.CurrentDialog);
-            var other = Assert.Throws<InvalidOperationException>(() => prepared.Battle.NotifyDaisChat(new DaisChat { Kind = DaisChatKind.LocalPriestDead }));
-            Assert.Contains("멀티플레이 희생 사망 안내 미연결", other.Message);
+            // LAN 사망 안내도 cpppj CP1564처럼 같은 Tell 소비자로 간다(2026-12-24 DN 2.444). 현재 Player 0의 이름으로 서식을 만든다.
+            Exception? error = Record.Exception(() => prepared.Battle.NotifyDaisChat(new DaisChat { Kind = DaisChatKind.LocalPriestDead, CurrentOwner = 0, Status = 1 }));
+            Assert.Null(error);
         }
     }
 

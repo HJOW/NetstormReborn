@@ -44,11 +44,8 @@ public sealed partial class ClientHostGame
         // Dais 희생 종료 음성은 같은 실제 입력 명령 큐에 cue를 넣는다. 근거: cpppj Ritual.inc 126행 dais stopVoice와 452fe0 입력 명령 큐다.
         session.BindDaisStopVoice((cue, first, second) => _driver.Input.PushCommand(cue, unchecked((int)first), unchecked((int)second)));
         // Dais 희생 안내는 같은 실제 Tell 소비자에 Stormpower/AltarUpgrade 키로 잇는다. 근거: cpppj Ritual.inc 130~132행 dais chat과 원본 4cf960 Tell wrapper.
-        session.BindDaisChatNotice(notice =>
-        {
-            if (notice.Kind != DaisChatKind.Stormpower && notice.Kind != DaisChatKind.Upgrade) throw new InvalidOperationException("멀티플레이 희생 사망 안내 미연결");
-            menuInput.ShowTell(notice.Kind == DaisChatKind.Stormpower ? "SacrificeForStormpower" : "AltarUpgrade");
-        });
+        // LAN 사망 안내(현재 Player 색·이름의 원문 Tell)도 같은 Tell 소비자로 보낸다(cpppj CP1564, 2026-12-24 DN 2.444 DN-CP1564-1).
+        session.BindDaisChatNotice(notice => menuInput.ShowTell(RawDaisMultiplayer.SacrificeTell(notice, _gameplay.PlayerRecords.Records.Span)));
         // Dais 경로 종류·메타 조회는 같은 실제 사제 월드·자산 정의에 잇는다. 근거: cpppj Ritual.inc 114~115행 dais processType·pathMetadata 조립.
         session.BindDaisProcessType(type => session.PriestWorld.MovementProcessType(type));
         session.BindDaisPathMetadata(sid =>
@@ -64,7 +61,25 @@ public sealed partial class ClientHostGame
         session.BindDaisRefreshLocal(() => RefreshNativeLocalRitual(session));
         session.BindDaisNormalizeForeignSp(owner => NormalizeNativeForeignRitualSp(session, owner));
         session.BindDaisGrantForeignType((owner, type) => GrantNativeForeignRitualType(owner, type));
-        // 남은 LocalSpecial·MultiplayerStatus는 CPP도 SessionMissing으로 남긴 명시 실패 경계다.
+        // noIsland 획득의 로컬 랭크 상승(원문 0044fa00): Core rank·Chat 접두와, 인수 0이면 기술 재구성·NewRank·snapshot·복구 저장까지(cpppj CP1564, 2026-12-24 DN 2.444).
+        session.BindDaisLocalSpecial(argument => RawDaisMultiplayer.AdvanceLocalRank(argument, new LocalRankAdvanceHooks
+        {
+            Core = () => _gameplay.CoreData.Read(_gameplay.Player, _surfaceGlobals.Storage.OwnerMode.Challenge ? 1u : 0u,
+                new() { Assertion = line => ErrorLog.RecordAssertion("_myCoreData == &lastKnownCoreData", ".\\Player.cpp", line) }),
+            MaximumRank = NativeMaximumRank, RefreshRank = RefreshNativeChatRankPrefix,
+            ClearTechnology = session.ClearLocalTechnologyContents,
+            EnsureBaseTechnology = index => session.EnsureLocalTechnology(session.LocalRankBaseType(index)),
+            Subscriber = () => session.WorldGlobals.MySubscriber,
+            EnsureThemeTechnology = theme => session.EnsureLocalTechnology(session.LocalRankThemeType(theme)),
+            Tell = menuInput.ShowTell,
+            Snapshot = () =>
+            {
+                uint owner = session.MissionPlayer.TemplateOwner;
+                if (_surfaceGlobals.Storage.OwnerMode.Battle) SnapshotNativeBattle(owner);
+                if (_surfaceGlobals.Storage.OwnerMode.Fort) SnapshotNativeFort(owner);
+            },
+            SaveReconnect = () => WriteNativeSavedState(session),
+        }));
         // Dais 지연 소리 사슬은 같은 장기 음향의 실제 SoundProcessSystem·이름표·벽시계에 잇는다. 근거: cpppj Ritual.inc 101행 dais 조립과 2026-12-17 2.219 결선.
         session.BindDaisReserveSound(() => audio.ReserveDaisSound(session));
         session.BindDaisLoadSound((name, alternate, flags) => audio.LoadDaisSound(session, name, alternate, flags));
