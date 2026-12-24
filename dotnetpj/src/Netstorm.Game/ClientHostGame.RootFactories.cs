@@ -79,7 +79,8 @@ public sealed partial class ClientHostGame
             HandleOwned = (owner, token, code, first, second) => owner.HandleDispatch(token, code, first, second, _challenge, nsBase),
             Read = ReadOuter,
             DrawPlayerButton = (token, target, _, background) => DrawNativePlayerInfoButton(menu.Tree, ReadOuter, token, target, background),
-            Translate = Translate,
+            // NSInfo는 번역문을 Latin1 글꼴 바이트로 쓴다. 한글·가나는 표시 바이트로 바꿔 넘긴다(한국어 메타의 "구역 1의 플레이어"가 "?? 1? ????"이던 결함, 2026-12-24 DN 2.440).
+            Translate = value => HostSaveFortDialog.DisplayLatin1(Translate(value)),
             StoreText = StoreString,
             Text = token => strings[token],
             FormatZone = (format, server, zone) => format.Replace("%s", server, StringComparison.Ordinal).Replace("%d", zone.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal),
