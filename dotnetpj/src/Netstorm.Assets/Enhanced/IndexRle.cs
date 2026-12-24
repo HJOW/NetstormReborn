@@ -1,6 +1,5 @@
-using Netstorm.Assets;
 
-namespace Netstorm.Upscale;
+namespace Netstorm.Assets.Enhanced;
 
 /// <summary>
 /// 향상 에셋 묶음의 색 번호 그림 payload 형식이다. 원본 SHP와 같은 행 토큰 RLE를 쓴다.

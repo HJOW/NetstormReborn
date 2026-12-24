@@ -44,6 +44,8 @@ public static class RendererDraw
         }
         ScreenRect visible = ScreenGeometry.ClipScreenRect(clip, new ScreenRect(0, 0, pitch, height));
         Span<byte> titleMask = MenuTitleScope.Mask(destination); // 같은 표면에만 적용하는 UI 가림이다.
+        // 향상된 에셋이 켜져 있으면 같은 그림을 두 배 표시 층에도 그린다. 논리 화면 결과는 바뀌지 않는다. 2026-12-25 DN-ENH-2
+        EnhancedLayer.ActiveFor(destination)?.DrawImage(destination, image, left, top, visible, colors, shadow);
         // 잘린 실제 그림 영역만 순회한다
         for (long row = Math.Max(top, visible.Top);
             row < Math.Min((long)top + image.Height, visible.Bottom);

@@ -64,7 +64,12 @@ public sealed partial class ClientHostGame
         Netstorm.Client.Display.Screen screen = _driver.Screen;
         byte[] rgba = ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height));
         _frameInterpolation.Push(screen.Pixels, screen.Pitch, screen.Width, screen.Height, MemoryMarshal.Cast<byte, uint>(rgba));
-        if (_vulkan is not null || _dx12 is not null)
+        // 「향상된 에셋」을 쓰면 중간 그림도 두 배 층에서 만든다. 그래야 두 표본의 선명도가 같다. 2026-12-25 DN-ENH-2
+        if (PresentNativeEnhancedMidpoint())
+        {
+            if (_vulkan is null && _dx12 is null) GraphicsDevice.Present();
+        }
+        else if (_vulkan is not null || _dx12 is not null)
         {
             // GPU 출력 장치에서는 GL 중간 텍스처를 만들지 않고 RGBA 바이트를 바로 넘긴다.
             byte[] midpoint = MemoryMarshal.AsBytes(_frameInterpolation.Midpoint.AsSpan()).ToArray();

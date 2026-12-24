@@ -46,7 +46,7 @@ public static class EnhancedPack
     private const string CursorsName = "cursors.nsep";
 
     /// <summary>manifest 에 적는 도구 판이다.</summary>
-    private const string ToolVersion = "1.1";
+    private const string ToolVersion = "1.2";
 
     /// <summary>방식 식별자와 설명이다.</summary>
     private static readonly Dictionary<string, string> MethodNotes = new(StringComparer.Ordinal)
@@ -55,6 +55,7 @@ public static class EnhancedPack
         ["nearest"] = "색 번호를 2×2로 복제한다",
         ["epx"] = "EPX/Scale2x 규칙으로 색 번호를 보존해 2배 확대한다",
         ["mmpx"] = "MMPX(McGuire·Gagiu 2021, MIT) 규칙으로 색 번호를 보존해 2배 확대한다",
+        [ShapeMethods.Adopted] = "유닛·건물·효과는 realesrgan-x4plus, 지형·정보창 초상·UI 셰이프는 mmpx",
         [PackOptions.AiMethod] = "Real-ESRGAN 4배 결과를 2×2 평균으로 줄인다(셰이프는 원본 둘레 색 번호로 되돌리고 모양은 MMPX)",
     };
 
@@ -71,8 +72,9 @@ public static class EnhancedPack
         // 범주마다 쓸 수 있는 방식을 확인한다.
         foreach (string method in new[] { options.Shapes, options.Gifs, options.Cursors })
             if (method == PackOptions.CopyMethod || !MethodNotes.ContainsKey(method)) throw new NotSupportedException("배율 2에서 지원하지 않는 방식: " + method);
+        if (options.Gifs == ShapeMethods.Adopted || options.Cursors == ShapeMethods.Adopted) throw new NotSupportedException("adopted는 셰이프 전용입니다.");
         if (options.Cursors == PackOptions.AiMethod) throw new NotSupportedException("커서는 AI 방식을 지원하지 않습니다.");
-        if ((options.Shapes == PackOptions.AiMethod || options.Gifs == PackOptions.AiMethod) && options.Ai == null)
+        if ((options.Shapes is PackOptions.AiMethod or ShapeMethods.Adopted || options.Gifs == PackOptions.AiMethod) && options.Ai == null)
             throw new NotSupportedException("AI 방식에는 도구와 모델 경로가 필요합니다.");
     }
 
@@ -108,7 +110,9 @@ public static class EnhancedPack
             gifs.Add(new PackGif(gif.Path, gif.PalettePath, relative, options.Gifs, pictures[i].Width, pictures[i].Height));
         }
 
-        var methods = new SortedSet<string>(StringComparer.Ordinal) { options.Shapes, options.Gifs, options.Cursors }
+        var used = new SortedSet<string>(StringComparer.Ordinal) { options.Shapes, options.Gifs, options.Cursors };
+        if (options.Shapes == ShapeMethods.Adopted) used.UnionWith([PackOptions.AiMethod, "mmpx"]);
+        var methods = used
             .Select(id => new PackMethod(id, MethodNotes[id], id == PackOptions.AiMethod ? options.Ai!.ToolSha256 : null, id == PackOptions.AiMethod ? options.Ai!.ModelSha256 : null))
             .ToList();
         var manifest = new PackManifest(Nsep.FormatVersion, options.Scale, new PackTool("nsupscale", ToolVersion), methods,
@@ -123,9 +127,16 @@ public static class EnhancedPack
     {
         var keys = pictures.Select(p => Key(p.Image)).ToList();
         var unique = new Dictionary<string, IndexedImage>(StringComparer.Ordinal);
-        // 서로 다른 그림을 처음 나온 순서로 모은다.
-        for (int i = 0; i < pictures.Count; i++) unique.TryAdd(keys[i], pictures[i].Image);
-        Dictionary<string, IndexedImage> enhanced = Enhance(unique, method, options, palette);
+        var smart = new Dictionary<string, IndexedImage>(StringComparer.Ordinal);
+        // 서로 다른 그림을 처음 나온 순서로 모은다. 채택안은 AI를 쓸 그림을 따로 모은다.
+        for (int i = 0; i < pictures.Count; i++)
+        {
+            if (unique.ContainsKey(keys[i]) || smart.ContainsKey(keys[i])) continue;
+            (method == ShapeMethods.Adopted && ShapeMethods.UsesAi(pictures[i]) ? smart : unique).Add(keys[i], pictures[i].Image);
+        }
+        Dictionary<string, IndexedImage> enhanced = Enhance(unique, method == ShapeMethods.Adopted ? "mmpx" : method, options, palette);
+        if (smart.Count != 0)
+            foreach (var (key, image) in Enhance(smart, PackOptions.AiMethod, options, palette)) enhanced.Add(key, image);
         // 좌표와 크기에 배율을 곱한다.
         return pictures.Select((p, i) =>
         {

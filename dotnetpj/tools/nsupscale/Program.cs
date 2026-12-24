@@ -4,6 +4,7 @@ namespace Netstorm.Upscale;
 /// nsupscale 명령행 진입점이다. 사용법:
 /// <c>nsupscale pack --data &lt;게임 데이터&gt; --out &lt;빈 폴더&gt; [--scale 1|2] [--shapes|--gifs|--cursors 방식]</c>
 /// (방식 nearest·epx·mmpx·realesrgan-x4plus, AI 는 <c>--ai-tool</c>·<c>--ai-models</c> 필요),
+/// (셰이프는 채택안 adopted 도 있다), <c>nsupscale list --data &lt;게임 데이터&gt;</c>(셰이프 블록·프레임 크기),
 /// <c>nsupscale verify --data &lt;게임 데이터&gt; --pack &lt;묶음 폴더&gt;</c>,
 /// <c>nsupscale sheet --data &lt;게임 데이터&gt; --out &lt;PNG&gt; [--ai-tool … --ai-models …]</c>(방식 비교 시트).
 /// 종료 코드는 0 성공, 1 검사 실패·처리 오류, 2 사용법 오류다. (2.385)
@@ -12,9 +13,10 @@ public static class Program
 {
     /// <summary>사용법 안내문이다.</summary>
     private const string Usage = "사용법:\n  nsupscale pack   --data <게임 데이터 폴더> --out <빈 출력 폴더> [--scale 1|2]\n"
-        + "                   [--shapes nearest|epx|mmpx|realesrgan-x4plus] [--gifs 같은 목록] [--cursors nearest|epx|mmpx]\n"
+        + "                   [--shapes nearest|epx|mmpx|realesrgan-x4plus|adopted] [--gifs 같은 목록] [--cursors nearest|epx|mmpx]\n"
         + "                   [--ai-tool <realesrgan-ncnn-vulkan.exe> --ai-models <models 폴더>]\n"
         + "  nsupscale verify --data <게임 데이터 폴더> --pack <묶음 폴더>\n"
+        + "  nsupscale list   --data <게임 데이터 폴더>\n"
         + "  nsupscale sheet  --data <게임 데이터 폴더> --out <비교 시트.png> [--ai-tool ... --ai-models ...]";
 
     /// <summary>명령을 실행하고 종료 코드를 돌려준다.</summary>
@@ -31,6 +33,13 @@ public static class Program
             {
                 PackSummary summary = EnhancedPack.Build(options["--data"], options["--out"], PackFrom(options));
                 Console.WriteLine($"셰이프 {summary.ShapeEntries}(서로 다른 {summary.UniqueShapes}), GIF {summary.Gifs}, 커서 {summary.Cursors}, {summary.TotalBytes} 바이트");
+                return 0;
+            }
+            if (command == "list")
+            {
+                // 블록마다 타입 이름과 프레임 크기를 한 줄로 쓴다.
+                foreach (var block in SourceAssets.Load(options["--data"]).Shapes.GroupBy(picture => picture.Block))
+                    Console.WriteLine($"{block.Key}\t{ShapeMethods.TypeName(block.Key)}\t" + string.Join(' ', block.Select(p => $"{p.Frame}:{p.Image.Width}x{p.Image.Height}")));
                 return 0;
             }
             if (command == "sheet")
@@ -74,6 +83,7 @@ public static class Program
         {
             "pack" => ["--data", "--out", "--scale", "--shapes", "--gifs", "--cursors", "--ai-tool", "--ai-models"],
             "verify" => ["--data", "--pack"],
+            "list" => ["--data"],
             "sheet" => ["--data", "--out", "--ai-tool", "--ai-models"],
             _ => [],
         };
@@ -83,6 +93,6 @@ public static class Program
         {
             if (!allowed.Contains(args[i]) || !options.TryAdd(args[i], args[i + 1])) return false;
         }
-        return options.ContainsKey("--data") && options.ContainsKey(command == "verify" ? "--pack" : "--out");
+        return options.ContainsKey("--data") && (command == "list" || options.ContainsKey(command == "verify" ? "--pack" : "--out"));
     }
 }

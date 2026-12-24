@@ -1,4 +1,5 @@
 using Netstorm.Assets;
+using Netstorm.Assets.Enhanced;
 using Netstorm.Upscale;
 
 namespace Netstorm.Upscale.Tests;

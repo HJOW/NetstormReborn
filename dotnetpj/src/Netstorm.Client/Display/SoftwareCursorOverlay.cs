@@ -67,6 +67,8 @@ public sealed class SoftwareCursorOverlay
                 pixels.AsSpan(offset, width).CopyTo(background.AsSpan(y * width, width));
                 if (backgroundMask is not null) mask.Slice(offset, width).CopyTo(backgroundMask.AsSpan(y * width, width));
             }
+            // 커서는 다음 프레임 전에 되돌리므로 두 배 층의 바탕 그림을 바꾸지 않는다. 2026-12-25 DN-ENH-2
+            EnhancedLayer? layer = EnhancedLayer.Enter(null);
             try { RendererDraw.DrawIndexedImage(pixels, screen.Pitch, screen.Height, image, position.X, position.Y, rect); }
             catch
             {
@@ -79,6 +81,7 @@ public sealed class SoftwareCursorOverlay
                 }
                 throw;
             }
+            finally { EnhancedLayer.Exit(layer); }
         }
         finally { screen.Unlock(); }
         _screen = screen; _rect = rect; _background = background; _backgroundMask = backgroundMask; Present(screen, rect);

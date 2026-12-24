@@ -43,6 +43,10 @@ public sealed partial class Screen
     public MenuTitleLayer TitleLayer { get; } = new();
     /// <summary>최외곽 잠금에서만 유효한 스레드별 Draw 대여다.</summary>
     private MenuTitleScope? _titleScope;
+    /// <summary>「향상된 에셋」이 켜졌을 때 두 배 그림을 함께 그리는 표시 전용 층이다. 기본은 꺼짐이다. 2026-12-25 DN-ENH-2</summary>
+    public EnhancedLayer Enhanced { get; } = new();
+    /// <summary>최외곽 잠금을 풀 때 되돌릴 이전 활성 향상 층이다.</summary>
+    private EnhancedLayer? _outerEnhanced;
 
     /// <summary>현재 표시 팔레트(DAT_0059afe0).</summary>
     private readonly ScreenColor[] _current = new ScreenColor[256];
@@ -287,7 +291,7 @@ public sealed partial class Screen
     /// </summary>
     public byte[] Lock()
     {
-        if (_lockDepth++ == 0) { _buffer = _pixels; TitleLayer.Bind(_pixels, Pitch, Height); _titleScope = new(TitleLayer); }
+        if (_lockDepth++ == 0) { _buffer = _pixels; TitleLayer.Bind(_pixels, Pitch, Height); _titleScope = new(TitleLayer); _outerEnhanced = Enhanced.Enter(_pixels, Pitch, Height); }
         return _buffer!;
     }
 
@@ -295,7 +299,7 @@ public sealed partial class Screen
     public void Unlock()
     {
         if (_lockDepth <= 0) throw new InvalidOperationException("Screen.Unlock: 잠금 깊이가 0이다.");
-        if (--_lockDepth == 0) { _buffer = null; _titleScope?.Dispose(); _titleScope = null; }
+        if (--_lockDepth == 0) { _buffer = null; _titleScope?.Dispose(); _titleScope = null; EnhancedLayer.Exit(_outerEnhanced); _outerEnhanced = null; }
     }
 
     /// <summary>그리기 자르기 영역을 정한다(원본 004a1580). Right·Bottom은 포함하지 않는다.</summary>
@@ -312,6 +316,7 @@ public sealed partial class Screen
         rect = ScreenGeometry.ClipScreenRect(rect, _clip);
         if ((_flags & ScreenMode.ModeSet) == 0 || _buffer is null) return;
         TitleLayer.Clear(rect);
+        if (Enhanced.Enabled) Enhanced.Cover(rect);
         // 위에서 아래로 한 줄씩 채운다.
         for (int y = rect.Top; y < rect.Bottom; y++)
             _buffer.AsSpan(Pitch * y + rect.Left, Math.Max(rect.Right - rect.Left, 0)).Fill(color);
@@ -349,6 +354,7 @@ public sealed partial class Screen
         int width = Subtract(target.Right, target.Left), height = Subtract(target.Bottom, target.Top);
         if (width < 0 || height < 0 || sourcePitch < 0) throw new ArgumentOutOfRangeException(nameof(sourceRect), "구름 buffer 복사의 현재 물리 폭");
         long first = (long)Add(sourceRect.Top, Subtract(target.Top, y)) * sourcePitch + Add(sourceRect.Left, Subtract(target.Left, x));
+        if (Enhanced.Enabled) Enhanced.Cover(target);
         Span<byte> word = stackalloc byte[4];
         // 행마다 현재 원시 source와 같은 실제 잠긴 버퍼를 사용한다.
         for (int row = 0; row < height; row++)
@@ -398,7 +404,11 @@ public sealed partial class Screen
         if ((_flags & ScreenMode.BackBufferDib) == 0) throw new InvalidOperationException("화면 이동의 현재 DIB 장치 필요");
         if (dx == 0 && dy == 0) return;
         byte[] pixels = Lock();
-        try { ScreenPresentation.ScrollScreenPixels(pixels, Pitch, Width, Height, x, y, width, height, dx, dy); }
+        try
+        {
+            ScreenPresentation.ScrollScreenPixels(pixels, Pitch, Width, Height, x, y, width, height, dx, dy);
+            if (Enhanced.Enabled) Enhanced.Scroll(Width, Height, x, y, width, height, dx, dy);
+        }
         finally { Unlock(); }
     }
 

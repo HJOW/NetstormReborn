@@ -38,6 +38,7 @@ public sealed class GumpPixelTarget
     public void Lines(ReadOnlySpan<GumpLine> lines)
     {
         Span<byte> mask = MenuTitleScope.Mask(_pixels.Span); // 같은 실제 표면의 가림이다.
+        EnhancedLayer? layer = EnhancedLayer.ActiveFor(_pixels.Span); // 불투명 UI가 덮은 칸은 두 배 층에서도 덮는다. 2026-12-25 DN-ENH-2
         // 원래 선 호출 순서를 유지해 뒤 선이 모서리를 덮게 한다.
         foreach (GumpLine line in lines)
         {
@@ -51,6 +52,7 @@ public sealed class GumpPixelTarget
             long left = Math.Max(clip.Left, Math.Min(line.First.X, line.Last.X)); long top = Math.Max(clip.Top, Math.Min(line.First.Y, line.Last.Y));
             long right = Math.Min(clip.Right, (long)Math.Max(line.First.X, line.Last.X) + 1); long bottom = Math.Min(clip.Bottom, (long)Math.Max(line.First.Y, line.Last.Y) + 1);
             if (left >= right || top >= bottom) continue;
+            layer?.Cover(new((int)left, (int)top, (int)right, (int)bottom));
             // 모든 주소를 실제 표면 안으로 제한한 유효 행만 채운다.
             for (long y = top; y < bottom; y++)
             {
@@ -87,6 +89,7 @@ public sealed class GumpPixelTarget
         ScreenRect clip = ScreenGeometry.ClipScreenRect(bounds, Clip());
         long left = Math.Max(clip.Left, destination.X); long top = Math.Max(clip.Top, destination.Y);
         long right = Math.Min(clip.Right, (long)destination.X + size.X); long bottom = Math.Min(clip.Bottom, (long)destination.Y + size.Y);
+        if (left < right && top < bottom) EnhancedLayer.ActiveFor(_pixels.Span)?.Cover(new((int)left, (int)top, (int)right, (int)bottom));
         // 보이는 행만 원본 stride로 읽고 남은 여백은 그대로 둔다.
         for (long y = top; y < bottom; y++)
         {
@@ -122,6 +125,7 @@ public sealed class GumpPixelTarget
         Span<byte> mask = MenuTitleScope.Mask(_pixels.Span); // 같은 절대 체크 위상을 적용한다.
         ScreenRect visible = ScreenGeometry.ClipScreenRect(rect, Clip()); byte ink = unchecked((byte)color);
         if (visible.Left >= visible.Right || visible.Top >= visible.Bottom) return;
+        if (!checker) EnhancedLayer.ActiveFor(_pixels.Span)?.Cover(visible);
         // 실제 표면의 유효 행만 갱신한다.
         for (int y = visible.Top; y < visible.Bottom; y++)
         {

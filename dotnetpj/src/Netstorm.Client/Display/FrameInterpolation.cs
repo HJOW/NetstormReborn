@@ -21,6 +21,14 @@ public sealed class FrameInterpolation
     /// <summary>팔레트만 바뀐 정지 그림을 실제 이동과 구별하는 색 번호 사본이다.</summary>
     private byte[] _previousIndices = [], _indices = [];
 
+    /// <summary>격자마다 정한 양방향 이동이다. 정지 격자는 Still이 참이다. 두 배 층의 중간 그림이 같은 이동을 쓴다.</summary>
+    private (Flow Forward, Flow Backward, bool Still)[] _flows = [];
+    /// <summary>마지막 Push가 중간 그림을 만든 방법이다.</summary>
+    private MidpointKind _kind;
+
+    /// <summary>중간 그림을 만든 방법이다. 현재 그림 복사, 두 그림의 평균, 격자별 이동 세 가지다.</summary>
+    private enum MidpointKind { Copy, Average, Flow }
+
     /// <summary>현재 그림의 가로·세로다. <see cref="Reset"/> 직후에는 0이다.</summary>
     public int Width { get; private set; }
     /// <summary>현재 그림의 세로다.</summary>
@@ -62,22 +70,78 @@ public sealed class FrameInterpolation
         // 줄 여백을 뺀 실제 화면만 복사한다.
         for (int y = 0; y < height; y++) indices.Slice(y * pitch, width).CopyTo(_indices.AsSpan(y * width));
         colors.CopyTo(_current);
+        _kind = MidpointKind.Copy;
         if (!same) { _current.CopyTo(_midpoint, 0); return; }
         // 정지 화면은 재탐색하지 않고 원본을 그대로 쓴다.
         if (_previous.AsSpan().SequenceEqual(_current)) { _current.CopyTo(_midpoint, 0); return; }
         if (_previousIndices.AsSpan().SequenceEqual(_indices))
         {
             // 색 번호 그림이 같으면 팔레트 효과만 보간하고 가짜 이동을 만들지 않는다.
+            _kind = MidpointKind.Average;
             for (int index = 0; index < count; index++) _midpoint[index] = Average(_previous[index], _current[index]);
             return;
         }
+        _kind = MidpointKind.Flow;
         Interpolate(width, height);
+    }
+
+    /// <summary>
+    /// 마지막 <see cref="Push"/>에서 정한 격자별 이동을 배율이 있는 같은 두 그림에 적용한다. 이동을 다시 찾지 않으므로 논리 그림과 같은 방향으로 움직인다.
+    /// 사용법: 논리 그림을 Push한 뒤 같은 두 시각의 두 배 그림을 넘긴다.
+    /// </summary>
+    /// <param name="previous">이전 시각의 두 배 그림이다. 이력이 없으면 읽지 않는다.</param>
+    /// <param name="current">현재 시각의 두 배 그림이다.</param>
+    /// <param name="output">중간 그림을 받을 같은 크기의 버퍼다.</param>
+    /// <remarks>2026-12-25 DN-ENH-2에서 「향상된 에셋」과 「출력 프레임 향상」을 함께 켤 때 선명도가 번갈아 바뀌지 않도록 추가했다.</remarks>
+    public void ScaledMidpoint(uint[] previous, uint[] current, uint[] output)
+    {
+        const int scale = EnhancedLayer.Scale;
+        int width = Width * scale, height = Height * scale, count = width * height;
+        if (count == 0 || current.Length != count || output.Length != count || _kind != MidpointKind.Copy && previous.Length != count)
+            throw new ArgumentException("향상 중간 그림의 크기 오류");
+        if (_kind == MidpointKind.Copy) { current.CopyTo(output, 0); return; }
+        const int block = Block * scale;
+        int columns = (Width + Block - 1) / Block;
+        // 격자 행마다 자기 출력 행만 쓴다.
+        Parallel.For(0, (Height + Block - 1) / Block, row =>
+        {
+            int top = row * block, bottom = Math.Min(top + block, height);
+            if (_kind == MidpointKind.Average)
+            {
+                // 팔레트만 바뀐 그림은 같은 위치의 두 색을 섞는다.
+                for (int index = top * width; index < bottom * width; index++) output[index] = Average(previous[index], current[index]);
+                return;
+            }
+            // 한 행의 격자를 왼쪽부터 처리한다.
+            for (int column = 0; column < columns; column++)
+            {
+                int left = column * block, length = Math.Min(block, width - left);
+                (Flow forward, Flow backward, bool still) = _flows[row * columns + column];
+                // 논리 이동의 절반은 두 배 그림에서 정수 칸이므로 반 픽셀 표본이 필요 없다.
+                bool inside = left - forward.X >= 0 && left - backward.X >= 0 && left + length - forward.X <= width && left + length - backward.X <= width
+                    && top - forward.Y >= 0 && top - backward.Y >= 0 && bottom - forward.Y <= height && bottom - backward.Y <= height;
+                // 격자의 각 행을 채운다.
+                for (int y = top; y < bottom; y++)
+                {
+                    int target = y * width + left;
+                    if (still) { Array.Copy(current, target, output, target, length); continue; }
+                    // 화면 안이면 두 행을 바로 읽고, 밖을 읽으면 가장자리 색을 쓴다.
+                    for (int x = 0; x < length; x++)
+                        output[target + x] = inside
+                            ? Average(previous[(y - forward.Y) * width + left - forward.X + x], current[(y - backward.Y) * width + left - backward.X + x])
+                            : Average(Pixel(previous, width, height, left + x - forward.X, y - forward.Y), Pixel(current, width, height, left + x - backward.X, y - backward.Y));
+                }
+            }
+        });
     }
 
     /// <summary>이동 격자마다 양방향 이동을 추정해 중간 그림을 만든다.</summary>
     private void Interpolate(int width, int height)
     {
         uint[] previous = _previous, current = _current, midpoint = _midpoint;
+        int columns = (width + Block - 1) / Block; // 이동 기록의 행 간격이다.
+        if (_flows.Length != columns * ((height + Block - 1) / Block)) _flows = new (Flow, Flow, bool)[columns * ((height + Block - 1) / Block)];
+        var flows = _flows;
         Flow global = GlobalFlow(previous, current, width, height); // 화면 전체 이동은 후보일 뿐이며 블록이 정확히 맞을 때만 쓴다.
         // 격자 행마다 자기 행의 중간 그림만 쓰고 두 원본은 읽기만 하므로 행을 나눠 처리해도 결과가 같다.
         // 2026-12-19 2.322에서 화면 전체가 움직일 때 한 장에 45~63ms가 걸려 병렬로 바꿨다.
@@ -91,6 +155,7 @@ public sealed class FrameInterpolation
                 if (Cost(previous, current, width, height, cx, cy, default, uint.MaxValue) == 0)
                 {
                     int copy = Math.Min(Block, width - left);
+                    flows[row * columns + left / Block] = (default, default, true);
                     // 정지 조각은 반 픽셀 표본을 계산하지 않는다.
                     for (int y = top; y < Math.Min(top + Block, height); y++) Array.Copy(current, y * width + left, midpoint, y * width + left, copy);
                     continue;
@@ -104,6 +169,7 @@ public sealed class FrameInterpolation
                 // 새로 드러나거나 가려진 단색 배경은 반대 방향의 실제 윤곽을 따른다.
                 if (previousUniform && !currentUniform) forward = new(-backward.X, -backward.Y);
                 else if (!previousUniform && currentUniform) backward = new(-forward.X, -forward.Y);
+                flows[row * columns + left / Block] = (forward, backward, false);
                 int right = Math.Min(left + Block, width), bottom = Math.Min(top + Block, height);
                 if (((forward.X | forward.Y | backward.X | backward.Y) & 1) == 0
                     && left - forward.X / 2 >= 0 && left - backward.X / 2 >= 0 && right - forward.X / 2 <= width && right - backward.X / 2 <= width

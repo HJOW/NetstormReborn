@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 
-namespace Netstorm.Upscale;
+namespace Netstorm.Assets.Enhanced;
 
 /// <summary>NSEP 파일의 항목 하나다. 같은 그림을 쓰는 항목은 같은 payload 를 가리킨다. (2.385)</summary>
 /// <param name="Block">셰이프 블록 번호(커서는 0).</param>

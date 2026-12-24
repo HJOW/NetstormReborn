@@ -2,7 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Netstorm.Upscale;
+namespace Netstorm.Assets.Enhanced;
 
 /// <summary>묶음을 만든 도구 정보다.</summary>
 /// <param name="Name">도구 이름.</param>

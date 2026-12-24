@@ -85,6 +85,15 @@ public sealed class IndexedImage
 
     /// <summary>투명 건너뛰기는 색 번호와 분리하여 0/255로 저장한다.</summary>
     public byte[] Opacity { get; set; } = [];
+
+    /// <summary>이 그림을 푼 SHP 저장소다. 다른 곳에서 만든 그림은 null이다. 향상된 에셋이 같은 프레임의 두 배 그림을 찾는 데만 쓴다. 2026-12-25 DN-ENH-2</summary>
+    public ShapeDatabase? Shapes { get; set; }
+
+    /// <summary><see cref="Shapes"/> 안의 블록 번호다.</summary>
+    public int ShapeBlock { get; set; }
+
+    /// <summary><see cref="ShapeBlock"/> 안의 프레임 번호다.</summary>
+    public int ShapeFrame { get; set; }
 }
 
 /// <summary>
@@ -195,6 +204,9 @@ public sealed class ShapeDatabase
         }
     }
 
+    /// <summary>원본 파일 내용이다. 향상 묶음이 같은 파일에서 만들어졌는지 확인하는 데만 쓴다. 2026-12-25 DN-ENH-2</summary>
+    internal ReadOnlySpan<byte> Bytes => _bytes;
+
     /// <summary>파일의 블록 순서가 곧 타입의 그래픽 순서다.</summary>
     public IReadOnlyList<ShapeBlock> Blocks() => _blocks;
 
@@ -248,7 +260,7 @@ public sealed class ShapeDatabase
         {
             throw new InvalidDataException("셰이프 그림이 풀어내기 상한을 넘었습니다");
         }
-        var image = new IndexedImage { Width = (int)width, Height = (int)height };
+        var image = new IndexedImage { Width = (int)width, Height = (int)height, Shapes = this, ShapeBlock = blockIndex, ShapeFrame = frameIndex };
         image.Indices = new byte[(long)image.Width * image.Height];
         image.Opacity = new byte[image.Indices.Length];
         int position = frame.Offset + FrameHeaderSize;

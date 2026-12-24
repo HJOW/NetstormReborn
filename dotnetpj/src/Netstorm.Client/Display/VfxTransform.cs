@@ -185,6 +185,9 @@ public static class VfxTransform
         int startX = spanX != 0 ? (lastX > firstX ? 0 : sourceX) : (lastY > firstY ? sourceX : 0);
         uint firstU = Advance(TextureStart(startX), stepX, visible.Left - left);
         uint v = Advance(TextureStart(lastY > firstY ? 0 : sourceY), stepY, visible.Top - top);
+        // 향상된 에셋이 켜져 있으면 같은 사각형을 두 배 그림으로 나눈 표본을 함께 그린다. 2026-12-25 DN-ENH-2
+        EnhancedLayer? layer = EnhancedLayer.ActiveFor(pixels);
+        EnhancedMap? map = layer?.Map(image, left, top, spanX + 1, spanY + 1, lastX < firstX, lastY < firstY, colors, translated);
         // 마지막 y도 포함한다. 잘린 행은 원본 기울기를 누적한 위치에서 시작한다
         for (int y = visible.Top; y < visible.Bottom; y++)
         {
@@ -195,10 +198,13 @@ public static class VfxTransform
             for (int x = visible.Left; x < visible.Right; x++)
             {
                 long input = sourceRow + (u >> 16);
+                byte before = pixels[(int)targetRow + x];
+                bool drawn = false;
                 if (translated && image.Opacity[input] != 0 && image.Indices[input] != ScratchTransparent)
                 {
                     int output = (int)targetRow + x;
                     pixels[output] = colors![pixels[output]];
+                    drawn = true;
                 }
                 else if (!translated && image.Opacity[input] != 0)
                 {
@@ -206,8 +212,10 @@ public static class VfxTransform
                     if (ink != ScratchTransparent)
                     {
                         pixels[(int)targetRow + x] = ink;
+                        drawn = true;
                     }
                 }
+                if (map is not null) layer!.DrawMapped(map, x, y, drawn, before, pixels[(int)targetRow + x]);
                 u = Advance(u, stepX, 1);
             }
             v = Advance(v, stepY, 1);

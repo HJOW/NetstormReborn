@@ -209,11 +209,13 @@ public sealed class Renderer
         {
             ScreenRect clip = _painted[index]; uint flags = _paintFlags[index]; if (world is not null && (world.Collect is null || world.Background is null)) throw new InvalidOperationException("NativeRenderer현재지형배경장치누락");
             if ((flags & 4) == 0 && MenuTitleScope.Active is { } title && title.Matches(pixels.Span)) title.Clear(clip); // 실제 배경을 다시 그리는 영역만 버린다.
+            if ((flags & 4) == 0) EnhancedLayer.ActiveFor(pixels.Span)?.Forget(clip); // 두 배 층의 이전 그림도 배경부터 다시 그릴 영역에서 버린다. 2026-12-25 DN-ENH-2
             uint covered = world is null ? 0 : world.Collect!(clip, flags);
             if (world is null)
             {
                 // 독립 표시의 불투명 전용 항목은 기존 배경 픽셀을 보존한다.
                 if ((flags & 4) == 0) for (int y = clip.Top; y < clip.Bottom; y++) pixels.Span.Slice(y * pitch + clip.Left, clip.Right - clip.Left).Fill(background);
+                if ((flags & 4) == 0) EnhancedLayer.ActiveFor(pixels.Span)?.Cover(clip);
                 if (_background is not null) RendererDraw.DrawIndexedImage(pixels.Span, pitch, _height, _background, 0, 0, clip);
             }
             List<RenderSprite> combined = CopySprites(_extraCollection is not null ? _sourceSprites : _sprites);

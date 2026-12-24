@@ -368,6 +368,7 @@ public sealed partial class ClientHostGame : Game
             _nativeLanguageOptions?.Dispose();
             _driver.Screen.Output = null;
             ReleaseFrameOutput();
+            ReleaseEnhancedAssets();
             _output?.Dispose(); _output = null;
             _batch?.Dispose(); _batch = null;
         }
@@ -417,6 +418,7 @@ public sealed partial class ClientHostGame : Game
         // 메뉴가 해상도 목록을 만들기 전에 실제 FSR 장치를 준비한다. 2026-12-19 2.321
         PrepareNativeFsr();
         _nativeDomainStartup.Run(InitializeNativeDomain);
+        ApplyEnhancedAssets();
         _driver.Screen.Update(new ScreenRect(0, 0, _driver.Screen.Width, _driver.Screen.Height));
         _previousKeys = Keyboard.GetState();
         _previousMouse = Mouse.GetState();
@@ -1482,6 +1484,8 @@ public sealed partial class ClientHostGame : Game
         Netstorm.Client.Display.Screen screen = _driver.Screen;
         Rectangle client = Window.ClientBounds;
         ScreenRect output = OutputRect(client.Width, client.Height);
+        // 「향상된 에셋」의 두 배 층은 논리 화면을 그대로 내보낼 때만 쓴다. 2026-12-25 DN-ENH-2
+        if (source is null && sourceRgba is null && PresentNativeEnhanced(output, client, antiAlias)) return;
         if (_vulkan is not null || _dx12 is not null)
         {
             // GPU 출력 장치에는 8비트 화면 또는 중간 프레임 RGBA 전체를 직접 올린다. 일반 화면은 재사용 버퍼로 변환한다.

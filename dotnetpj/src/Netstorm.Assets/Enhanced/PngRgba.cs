@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 
-namespace Netstorm.Upscale;
+namespace Netstorm.Assets.Enhanced;
 
 /// <summary>
 /// 향상 GIF 를 담는 8비트 RGBA PNG 읽기·쓰기다. 외부 라이브러리 없이 필터 0 으로만 쓰고,

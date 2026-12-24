@@ -99,6 +99,14 @@ public sealed class MenuTitleLayer
         // dirty 밖의 색은 유지한다.
         for (int y = clip.Top; y < clip.Bottom; y++) if (clip.Left < clip.Right) _mask.AsSpan(y * _pitch + clip.Left, clip.Right - clip.Left).Clear();
     }
+    /// <summary>한 행의 가림 표시를 빌린다. 타이틀을 그린 적이 없으면 비어 있다. 두 배 출력 합성에 쓴다. 2026-12-25 DN-ENH-2</summary>
+    /// <param name="y">행 번호다.</param>
+    /// <param name="width">읽을 폭이다.</param>
+    public ReadOnlySpan<byte> Row(int y, int width) => _mask.Length == 0 ? default : _mask.AsSpan(y * _pitch, width);
+    /// <summary>한 픽셀의 타이틀 색을 출력 바이트 순서(R이 최하위)로 돌려준다.</summary>
+    /// <param name="y">행 번호다.</param>
+    /// <param name="x">열 번호다.</param>
+    public uint Color(int y, int x) { uint color = _colors[y * _pitch + x]; return color & 0xff00ff00u | (color >> 16 & 255) | (color & 255) << 16; }
     /// <summary>부분 업로드/전체 캡처의 RGBA에 UI가 가리지 않은 RGB만 합친다.</summary>
     public void CompositeRgba(Span<byte> rgba, ScreenRect rect)
     {
