@@ -584,6 +584,17 @@ try{
    await buildAltar(peer,peer,state.owner,'temple');const workshop=await buildAltar(peer,peer,state.owner,'workshop');const type=await produceFromWorkshop(peer,workshop,state.owner);
    await placeProduction(peer,peer,state.owner,type);report.produce={workshop,type,state:await buildingState(peer.page,state.owner,type)};await peer.page.screenshot({path:path.join(peer.directory,'produced.png')});await dnSnap(dn,'dn-after-produce');
   }
+  if(process.env.CROSS_DN_OBJECTS){ // R6-02(2026-12-24 DN 2.431): DN 서버가 검사 전용 test-object로 지정 TYPE(예: 146 비 벌룬, 150 성장형 아이스 타워)을 만들고, 60초 동안 두 끝의 같은 SID 상태(TYPE·좌표·앞 48바이트)를 표본으로 남겨 정기 처리가 종료 없이 도는지 본다.
+   const dnOwner=state.owner===1?2:1;report.objects=[];
+   const worldTypes=()=>peer.page.evaluate(()=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool,first=pool.layout.serverFirst;return s.world().objects().filter(o=>o.sid>=first).map(o=>({sid:o.sid,type:pool.slot(o.sid)[10]}));});
+   const peerSlot=sid=>peer.page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool;if(!s.world().objects().some(o=>o.sid===sid))return null;return Array.from(pool.slot(sid).subarray(0,48),b=>b.toString(16).padStart(2,'0')).join('');},sid);
+   for(const type of process.env.CROSS_DN_OBJECTS.split(',').map(Number)){
+    const before=await worldTypes();dnSend(dn,'1\ttest-object\t'+dnOwner+','+type);let sid=0;
+    await until(async()=>{const out=fs.readdirSync(dn.dir).filter(f=>f.startsWith('stdout-')).map(f=>fs.readFileSync(path.join(dn.dir,f),'latin1')).join('\n');const m=[...out.matchAll(new RegExp('test-object\\t'+dnOwner+','+type+'\\t\\d+\\t(\\d+)','gu'))].at(-1);sid=m?Number(m[1]):0;return Boolean(sid);},30000,300); // DN이 표준 출력에 남긴 SID로 추적한다(만든 직후 다른 TYPE으로 바뀔 수 있음).
+    const samples=[];for(let n=0;n<12;n+=1){const d=await dnCarrier(dn,sid,dnOwner,1);const file=fs.readdirSync(dn.dir).filter(f=>f.startsWith('carrier-')&&f.endsWith('.tsv')).sort((a,b)=>fs.statSync(path.join(dn.dir,a)).mtimeMs-fs.statSync(path.join(dn.dir,b)).mtimeMs).at(-1);const line=fs.readFileSync(path.join(dn.dir,file),'utf8').split(/\r?\n/u).find(l=>l.startsWith('slot\t'+sid+'\t'));samples.push({t:n*5,dn:line?line.split('\t')[2].slice(0,96):null,peer:await peerSlot(sid)});await sleep(5000);}
+    await dnSnap(dn,'object-'+type);report.objects.push({type,sid,samples,dnAlive:dn.exitCode===null});assert.equal(dn.exitCode,null,'시험 객체 '+type+' 뒤 DN 생존');
+   }
+  }
   if(process.env.CROSS_DN_CARRIER==='1'){ // DN-CP1522-1-03(2026-12-24 DN 2.428): DN 서버 아래 elecpj 소유(elecpj 입력)·DN 소유(DN 입력) 벌프의 Drop→Pickup→Drop.
    report.carrierDnOwner=state.owner===1?2:1;await carrierCross(peer,dn,state.owner,false,true);await carrierCross(peer,dn,report.carrierDnOwner,true,true);
   }

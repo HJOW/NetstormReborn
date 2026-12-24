@@ -19,6 +19,18 @@ public sealed partial class HostSession
     /// <remarks>2026-12-24 DN 2.428에서 DN이 서버인 방향의 Drop·Pickup 교차 시험(DN-CP1522-1-03)을 위해 추가했다.</remarks>
     public (int Bulf, int Content) CreateTestCarrier(uint owner, uint bulfType, Func<uint, bool> isPriest)
     {
+        int bulf = CreateTestObject(owner, bulfType, isPriest);
+        return (bulf, WorldContentCreate.Create(bulf, 154, 0, 0x20, 0, 0));
+    }
+
+    /// <summary>소유자 사제의 왼쪽 3칸에 지정 TYPE의 서버 SID 객체를 만들어 소유자를 주고 월드에 올린다.</summary>
+    /// <param name="owner">객체를 줄 소유자 번호(1..8)다.</param>
+    /// <param name="type">만들 TYPE 번호다.</param>
+    /// <param name="isPriest">TYPE 번호가 사제 종류인지 판정한다.</param>
+    /// <returns>만든 객체 SID다.</returns>
+    /// <remarks>사용법은 검사 전용 ui-script "test-object"(비 벌룬·성장형 아이스 타워 등의 정기 처리 관찰)와 <see cref="CreateTestCarrier"/>가 부른다. 2026-12-24 DN 2.431에서 추가했다.</remarks>
+    public int CreateTestObject(uint owner, uint type, Func<uint, bool> isPriest)
+    {
         if (owner is 0 or > 8) throw new ArgumentOutOfRangeException(nameof(owner), "시험 운반체 소유자 범위");
         var factory = _terrainFactory ?? throw new InvalidOperationException("시험 운반체: 실제 객체 공장 없음");
         int priest = 0;
@@ -30,9 +42,9 @@ public sealed partial class HostSession
         }
         if (priest == 0) throw new InvalidOperationException("시험 운반체: 소유자 사제 없음");
         float x = BinaryPrimitives.ReadSingleLittleEndian(Pool.Slot(priest)[14..]), y = BinaryPrimitives.ReadSingleLittleEndian(Pool.Slot(priest)[18..]);
-        int bulf = factory.Create(bulfType, Netstorm.Core.Simulation.SidAllocation.Server);
-        (_surfaceStorage ?? throw new InvalidOperationException("시험 운반체: 실제 표면 없음")).SetAssetOwner(bulf, owner);
-        PopWorldObject(bulf, x - 3, y, 0);
-        return (bulf, WorldContentCreate.Create(bulf, 154, 0, 0x20, 0, 0));
+        int created = factory.Create(type, Netstorm.Core.Simulation.SidAllocation.Server);
+        (_surfaceStorage ?? throw new InvalidOperationException("시험 운반체: 실제 표면 없음")).SetAssetOwner(created, owner);
+        PopWorldObject(created, x - 3, y, 0);
+        return created;
     }
 }

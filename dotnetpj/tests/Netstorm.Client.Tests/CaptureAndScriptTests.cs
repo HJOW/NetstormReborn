@@ -168,6 +168,22 @@ public sealed class CaptureAndScriptTests
         Assert.Throws<NotSupportedException>(() => unbound.BeforeInput(1));
     }
 
+    /// <summary>test-object 단계는 연결한 검사 전용 장치에 "소유자,TYPE" 인자를 그대로 넘기고 연결이 없으면 거부한다.</summary>
+    /// <remarks>2026-12-24 DN 2.431(R6-02)에서 추가했다.</remarks>
+    [Fact]
+    public void RunnerRoutesTestObject()
+    {
+        var input = new InputQueue();
+        var runner = new UiScriptRunner(UiScript.Parse(["1\ttest-object\t1,146"]), input, new Screen(8, 8));
+        var seen = new List<string>();
+        runner.BindTestObject(seen.Add);
+        runner.BeforeInput(1);
+        Assert.Equal(["1,146"], seen);
+        Assert.Empty(Drain(input));
+        var unbound = new UiScriptRunner(UiScript.Parse(["1\ttest-object\t1,146"]), new InputQueue(), new Screen(8, 8));
+        Assert.Throws<NotSupportedException>(() => unbound.BeforeInput(1));
+    }
+
     /// <summary>덧붙인 줄은 줄바꿈으로 끝난 것만 읽고, 현재 프레임에서 간격만큼 뒤에 실행하며, quit은 종료를 요청한다.</summary>
     /// <remarks>2026-12-23 DN 2.393에서 추가했다.</remarks>
     [Fact]

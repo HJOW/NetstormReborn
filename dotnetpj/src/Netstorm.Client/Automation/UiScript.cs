@@ -102,6 +102,9 @@ public sealed class UiScriptRunner
     /// <summary>test-carrier 동작(검사 전용 시험 운반체 준비) 장치다. 없으면 해당 단계를 거부한다. 2026-12-24 DN 2.428에서 추가했다.</summary>
     private Action<string>? _testCarrier;
 
+    /// <summary>test-object 동작("test-object 소유자,TYPE이름") 장치다. 없으면 해당 단계를 거부한다. 2026-12-24 DN 2.431에서 추가했다.</summary>
+    private Action<string>? _testObject;
+
     /// <summary>다음에 실행할 단계의 위치. AfterFrame에서만 앞으로 간다.</summary>
     private int _next;
 
@@ -182,6 +185,11 @@ public sealed class UiScriptRunner
     /// <param name="testCarrier">소유자 번호 문자열을 받아 서버 세션에 결정 실은 벌프를 만드는 장치다.</param>
     /// <remarks>2026-12-24 DN 2.428에서 DN이 서버인 Drop·Pickup 교차 시험(DN-CP1522-1-03)을 위해 추가했다.</remarks>
     public void BindTestCarrier(Action<string> testCarrier) => _testCarrier = testCarrier ?? throw new ArgumentNullException(nameof(testCarrier));
+
+    /// <summary>test-object 단계의 검사 전용 시험 객체 준비 장치를 연결한다.</summary>
+    /// <param name="testObject">"소유자,TYPE이름" 문자열을 받아 서버 세션에 객체를 만드는 장치다.</param>
+    /// <remarks>2026-12-24 DN 2.431에서 비 벌룬·아이스 타워의 실제 정기 처리 관찰(R6-02)을 위해 추가했다.</remarks>
+    public void BindTestObject(Action<string> testObject) => _testObject = testObject ?? throw new ArgumentNullException(nameof(testObject));
 
     /// <summary>
     /// 검사 폴링이 쓰는 마우스 상태. pointer·클릭·outside가 바꾸며 입력 큐에는 넣지 않는다.
@@ -281,6 +289,9 @@ public sealed class UiScriptRunner
                 return;
             case "test-carrier":
                 (_testCarrier ?? throw new NotSupportedException("UI 동작 미연결: test-carrier"))(step.Argument);
+                return;
+            case "test-object":
+                (_testObject ?? throw new NotSupportedException("UI 동작 미연결: test-object"))(step.Argument);
                 return;
             case "click" or "click-if" or "down" or "up" or "up-if" or "right" or "outside":
                 Pointer(step);
