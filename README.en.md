@@ -52,14 +52,14 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | Long press as right click | ✅ | ◐ UI, Options and world (meta map remains) | ✅ including the piece-rotation button | ✅ rotation button not yet checked in a real window |
 | At least two production-deck columns (over 24 units) | ✅ | ◐ checked in the editor; mission deck not checked | ✅ | ✅ |
 | Final victory ending | ✅ | ✅ natural completion not verified | ✅ | ✅ |
-| Enhanced assets (upscaled graphic assets) | — | ✕ planned | — | ✕ planned (shares dotnetpj's assets) |
+| Enhanced assets (upscaled graphic assets) | — | ✅ double-size artwork, selectable in Options | — | ✅ shares dotnetpj's assets; not yet run on Linux or macOS |
 
 ## Remaining work
 
 - **cpppj:** All permitted automated work is finished. The user's checks remain (natural playthrough, physical LAN, physical screen and sound, translated sentences, the Explorer icon, remote HP bars in natural combat). Investigating whether the enemy AI produces units without enough storm power, and checking AI production costs, wait for the user's go-ahead. Running CD 10.72, Korean glyph sharpness and a long-press substitute for piece rotation are on hold.
-- **dotnetpj:** the LAN connection-notice defect where work paused comes first, then the overdue regular full regression (when to run it is the user's call), then the phase 17–18 image-upscaling tool and enhanced assets (choosing the upscaling method is the user's decision). After that: the remaining translations and shortcut keys, rechecking languages, input and screens in the distribution build, finishing LAN multiplayer (reconnecting, the waiting room), screen and state parity with cpppj, a local MCP, and running on Linux and macOS. Modding, the DLSS 4.5 and FSR 3.1 study and the investigation of enemy-AI production funds (started when the user says so), and the user's play checks also remain.
+- **dotnetpj:** the LAN connection-notice defect where work paused comes first, then the overdue regular full regression (when to run it is the user's call). After that: the remaining translations and shortcut keys, rechecking languages, input and screens in the distribution build, finishing LAN multiplayer (reconnecting, the waiting room), screen and state parity with cpppj, a local MCP, and running on Linux and macOS. Modding, the DLSS 4.5 and FSR 3.1 study and the investigation of enemy-AI production funds (started when the user says so), and the user's play checks also remain.
 - **webpj:** regenerating the web copies of the shared translations (resolution text), settling the mapping-table entries for recent cpppj changes and checking a new public deployment, comparing modding results with dotnetpj, and the user's checks (completion of some missions, translated sentences, physical display and sound, real touch devices).
-- **elecpj:** full state restore on LAN reconnect (paused mid-replay at the user's request on 2026-12-22), meta-scene observations, cross-play with cpppj, the phase 18 enhanced assets (after dotnetpj's asset set exists), FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks.
+- **elecpj:** full state restore on LAN reconnect (paused mid-replay at the user's request on 2026-12-22), meta-scene observations, cross-play with cpppj, FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks.
 
 ## Recent shared fixes
 
@@ -101,7 +101,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | `webpj/` | HTML + JavaScript web clone (`www/`), static web server, tests and asset preparation tools |
 | `elecpj/` | Electron edition (shares webpj's game source; main process, preload, renderer entry, packaging and Windows/Linux/macOS distribution scripts, tests and porting map) |
 | `assets/game-data/` | Clone graphics, maps, missions, music and sound effects |
-| `assets/enhanced/` | High-resolution assets upscaled from the original graphics, with how they were made (the menu title in RGB; the phase 18 enhanced asset set is planned) |
+| `assets/enhanced/` | High-resolution assets upscaled from the original graphics, with how they were made (the menu title in RGB and the double-size artwork set `pack-2x`) |
 | `assets/lang/` | Shared translations (Korean, Japanese, German, French and Spanish translation tables and mission/help text). Used by all four editions. |
 | `fonts/` | Galmuri11 for Korean and Noto Sans fonts for other languages. dotnetpj ships Galmuri11 in its external `fonts/` folder and uses it for Korean and Japanese. |
 | `docs/` | Analysis evidence, reconstruction, build, gameplay and verification notes |
