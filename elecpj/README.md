@@ -70,7 +70,7 @@ npm --prefix elecpj run test:display # 실제 두 언어 해상도 즉시 적용
 
 ## 단독 로컬 서버(19차)
 
-게임 창 없이 cpppj `R.exe` 역할의 로컬 서버만 띄울 때는 `npm --prefix elecpj run build:host` 뒤 `node elecpj/server/netstorm-server.cjs`(기본 포트 6800·검색 8998, 끝내기 `stop`/Ctrl+C)를 쓴다. 인자와 파일 위치는 [단독 서버 사용법](../docs/elecpj-standalone-server-usage.md)에 있다.
+배포 ZIP에서는 게임 실행 파일 옆의 `run-server.bat`(Windows) / `run-server.sh`(리눅스·맥)를 실행한다(Node.js 22.13 이상 필요). 저장소에서 게임 창 없이 cpppj `R.exe` 역할의 로컬 서버만 띄울 때는 `npm --prefix elecpj run build:host` 뒤 `node elecpj/server/netstorm-server.cjs`(기본 포트 6800·검색 8998, 끝내기 `stop`/Ctrl+C)를 쓴다. 인자와 파일 위치는 [단독 서버 사용법](../docs/elecpj-standalone-server-usage.md)에 있다.
 
 ## 패키지 폴더 만들기
 

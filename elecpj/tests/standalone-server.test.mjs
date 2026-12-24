@@ -41,3 +41,31 @@ test('실제 단독 서버가 지정 포트에서 준비되고 stop으로 종료
     assert.deepEqual(fs.readdirSync(path.join(user, 'Server')), []);
     fs.rmSync(user, { recursive: true, force: true });
 });
+
+test('지원 Node.js 버전은 22.13 이상이다', () => {
+    const { supportedNode } = require(SCRIPT);
+    // 경계 앞뒤와 읽을 수 없는 이름을 함께 본다.
+    for (const [version, expected] of [['v22.12.9', false], ['v22.13.0', true], ['v20.19.0', false], ['v24.0.0', true], ['v26.1.0', true], ['?', false]]) assert.equal(supportedNode(version), expected, version);
+});
+
+// 배포판과 같은 배치(resources/app·data·server, 실행 파일 옆 run-server.*)를 임시 폴더에 만들어 실행 도우미로 서버를 켠다. (2026-12-25 E3014, EL-15-06)
+test('배포 배치의 실행 도우미가 저장소 밖에서 서버를 켜고 stop으로 끝낸다', { timeout: 60000 }, async () => {
+    const root = path.join(path.dirname(SCRIPT), '..'), folder = fs.mkdtempSync(path.join(os.tmpdir(), 'netstorm server-')), resources = path.join(folder, 'resources'), user = path.join(folder, 'user');
+    fs.cpSync(path.join(root, 'main'), path.join(resources, 'app', 'main'), { recursive: true });
+    fs.mkdirSync(path.join(resources, 'app', 'app', 'dist'), { recursive: true }); fs.copyFileSync(path.join(root, 'app', 'dist', 'root-host.cjs'), path.join(resources, 'app', 'app', 'dist', 'root-host.cjs'));
+    fs.mkdirSync(path.join(resources, 'app', 'server')); fs.copyFileSync(SCRIPT, path.join(resources, 'app', 'server', 'netstorm-server.cjs'));
+    fs.mkdirSync(path.join(resources, 'data', 'd'), { recursive: true }); fs.copyFileSync(path.join(root, '..', 'webpj', 'www', 'data', 'd', 'setup.cfg'), path.join(resources, 'data', 'd', 'setup.cfg'));
+    fs.cpSync(path.join(root, '..', 'cpppj', 'assets', 'server'), path.join(resources, 'server'), { recursive: true });
+    const windows = process.platform === 'win32', runner = path.join(folder, windows ? 'run-server.bat' : 'run-server.sh');
+    fs.copyFileSync(path.join(root, 'server', path.basename(runner)), runner);
+    const args = ['--port', '18992', '--broadcast-port', '18993', '--user-data', user], env = { ...process.env, NETSTORM_ROOT_PRESENCE_DATA: path.join(folder, 'presence') };
+    // cmd는 바깥 따옴표 한 겹을 벗기므로 공백이 든 경로를 한 번 더 감싼다.
+    const child = windows ? spawn('cmd.exe', ['/d', '/s', '/c', `""${runner}" ${args.map((value) => `"${value}"`).join(' ')}"`], { stdio: 'pipe', env, windowsVerbatimArguments: true }) : spawn('bash', [runner, ...args], { stdio: 'pipe', env });
+    let out = ''; child.stdout.on('data', (chunk) => { out += chunk; }); child.stderr.on('data', (chunk) => { out += chunk; });
+    const exited = new Promise((resolve) => child.once('exit', (code) => resolve(code)));
+    // 준비 줄이 나올 때까지 기다린다(서버가 먼저 끝나면 실패).
+    for (const end = Date.now() + 30000; !out.includes('준비 완료'); await new Promise((resolve) => setTimeout(resolve, 100))) { assert.equal(child.exitCode, null, '준비 전 종료: ' + out); assert.ok(Date.now() < end, '준비 시간 초과: ' + out); }
+    assert.ok(out.includes(path.join(resources, 'data', 'd', 'setup.cfg')), out);
+    child.stdin.write('stop\n'); assert.equal(await exited, 0, out);
+    fs.rmSync(folder, { recursive: true, force: true });
+});

@@ -2,9 +2,10 @@
 // cpppj R.exe(로컬 루트 서버)의 역할을 Electron 없이 Node.js만으로 단독 실행하는 진입 스크립트다.
 // elecpj 내장 서버와 같은 본체(src/root → app/dist/root-host.cjs)와 worker·사용자 자료 규칙(LocalRootService)을 그대로 쓰고,
 // Electron이 정하던 경로와 동기 경고 창만 이 스크립트가 콘솔로 대신한다.
+// 배포 ZIP에서는 resources/app/server/에 있고 실행 파일 옆의 run-server.bat/run-server.sh가 사용자가 설치한 Node.js로 실행한다(D-EL-10).
 // 사용: node elecpj/server/netstorm-server.cjs [--port 6800] [--broadcast-port 8998] [--user-data <폴더>] [--setup <setup.cfg>] [--templates <폴더>]
 //       실행 중 표준 입력에 stop(또는 quit) 한 줄을 넣거나 Ctrl+C로 끝낸다. 먼저 `npm --prefix elecpj run build:host`로 서버 번들을 만든다.
-// (2026-12-23 E2987, AGENTS elecpj 19차 · EL-15-01~03에서 추가)
+// (2026-12-23 E2987, AGENTS elecpj 19차 · EL-15-01~03에서 추가, 2026-12-25 E3014 EL-15-06에서 배포판 경로·Node 버전 확인을 더함)
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,12 +23,12 @@ const HOST_BUNDLE = path.join(__dirname, '..', 'app', 'dist', 'root-host.cjs');
 const USAGE = [
     'Netstorm 11.01 단독 로컬 서버 (cpppj R.exe 대체, Node.js)',
     '',
-    '사용: node elecpj/server/netstorm-server.cjs [옵션]',
+    '사용: node netstorm-server.cjs [옵션]  (또는 run-server.bat / run-server.sh [옵션])',
     `  --port <1~65535>            루트 서버 TCP/UDP 포트 (rootServerBasePort, 기본 ${DEFAULT_PORT})`,
     `  --broadcast-port <1~65535>  LAN 서버 검색 UDP 포트 (rootServerBroadcastPort, 기본 ${DEFAULT_BROADCAST_PORT})`,
     '  --user-data <폴더>          서버 작업 폴더·로그를 둘 사용자 루트 (기본: Saved Games\\Netstorm 또는 $HOME/.netstorm, 환경 변수 NETSTORM_USER_DATA)',
-    '  --setup <파일>              원본 setup.cfg (기본: 저장소 webpj/www/data/d/setup.cfg)',
-    '  --templates <폴더>          서버 템플릿(server/*.server) 상위 폴더 (기본: 저장소 cpppj/assets)',
+    '  --setup <파일>              원본 setup.cfg (기본: 배포판 resources/data, 저장소 webpj/www/data)',
+    '  --templates <폴더>          서버 템플릿(server/*.server) 상위 폴더 (기본: 배포판 resources, 저장소 cpppj/assets)',
     '  --help                      이 도움말',
     '',
     '끝내기: 표준 입력에 stop 또는 quit, 또는 Ctrl+C.',
@@ -55,11 +56,18 @@ function parseArguments(argv) {
 // 1~65535 정수 포트만 받는다. 0/소수/범위 밖은 거부한다.
 function portNumber(text, name) { const value = Number(text); if (!Number.isInteger(value) || value < 1 || value > 65535) throw new RangeError(name + '는 1~65535 정수여야 합니다: ' + text); return value; }
 
-// 기본 setup.cfg와 템플릿 폴더를 고른다. 저장소(개발·소스 배포본)와 스크립트 옆 data/ 배치를 차례로 찾는다.
+// 실행할 수 있는 Node.js 버전인지 본다. 기준은 elecpj package.json의 engines(22.13 이상)와 같다.
+// 사용: supportedNode('v22.12.0') → false. 읽을 수 없는 이름은 거짓이다. (2026-12-25 E3014)
+function supportedNode(version) {
+    const [major, minor] = String(version).replace(/^v/u, '').split('.').map(Number);
+    return major > 22 || (major === 22 && minor >= 13);
+}
+
+// 기본 setup.cfg와 템플릿 폴더를 고른다. 저장소(개발·소스 배포본)와 배포판 resources/ 배치를 차례로 찾는다.
 // 사용: resolveContent(options) → { setupFile, templateDirectory }. 찾지 못하면 Error.
 function resolveContent(options) {
-    const setupCandidates = options.setup ? [options.setup] : [path.join(REPO_ROOT, 'webpj', 'www', 'data', 'd', 'setup.cfg'), path.join(__dirname, '..', 'data', 'd', 'setup.cfg')];
-    const templateCandidates = options.templates ? [options.templates] : [path.join(REPO_ROOT, 'cpppj', 'assets'), path.join(__dirname, '..', 'resources')];
+    const setupCandidates = options.setup ? [options.setup] : [path.join(REPO_ROOT, 'webpj', 'www', 'data', 'd', 'setup.cfg'), path.join(__dirname, '..', '..', 'data', 'd', 'setup.cfg')];
+    const templateCandidates = options.templates ? [options.templates] : [path.join(REPO_ROOT, 'cpppj', 'assets'), path.join(__dirname, '..', '..')];
     const setupFile = setupCandidates.find((file) => fs.existsSync(file)), templateDirectory = templateCandidates.find((directory) => fs.existsSync(path.join(directory, 'server')));
     if (!setupFile) throw new Error('원본 setup.cfg를 찾지 못했습니다(--setup으로 지정): ' + setupCandidates.join(', '));
     if (!templateDirectory) throw new Error('서버 템플릿 폴더(server/*.server)를 찾지 못했습니다(--templates로 지정): ' + templateCandidates.join(', '));
@@ -75,6 +83,7 @@ async function main(argv, { stdout = process.stdout, stderr = process.stderr, st
     let options;
     try { options = parseArguments(argv); } catch (error) { say(stderr, error.message); stderr.write(USAGE + '\n'); return 2; }
     if (options.help) { stdout.write(USAGE + '\n'); return 0; }
+    if (!supportedNode(process.version)) { say(stderr, 'Node.js 22.13 이상이 필요합니다. 현재 버전: ' + process.version); return 1; }
     if (!fs.existsSync(HOST_BUNDLE)) { say(stderr, '서버 번들이 없습니다: ' + HOST_BUNDLE + ' — 먼저 `npm --prefix elecpj run build:host`를 실행하세요.'); return 1; }
     const { setupFile, templateDirectory } = resolveContent(options);
     const env = options.userData ? { ...process.env, NETSTORM_USER_DATA: options.userData } : process.env;
@@ -121,7 +130,7 @@ async function main(argv, { stdout = process.stdout, stderr = process.stderr, st
     return code;
 }
 
-module.exports = { parseArguments, resolveContent, main, DEFAULT_PORT, DEFAULT_BROADCAST_PORT, USAGE };
+module.exports = { parseArguments, resolveContent, supportedNode, main, DEFAULT_PORT, DEFAULT_BROADCAST_PORT, USAGE };
 
 // 직접 실행했을 때만 서버를 띄운다(시험에서 require할 때는 띄우지 않는다).
 if (require.main === module) main(process.argv.slice(2)).then((code) => { process.exit(code); }, (error) => { say(process.stderr, '치명 오류: ' + (error?.stack ?? error)); process.exitCode = 1; });

@@ -8,6 +8,7 @@ dir elecpj/main
 dir elecpj/preload
 dir elecpj/src
 dir elecpj/app
+dir elecpj/server
 dir elecpj/tools/linux
 file elecpj/tools/package.mjs
 file elecpj/tools/package-windows.ps1

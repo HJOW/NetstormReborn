@@ -18,6 +18,11 @@ const REPOSITORY = path.dirname(ROOT); // 자료·글꼴·원본 아이콘을 �
 // 배포에서 빼는 개인 프로필 fort 이름(소문자)이다. 원본 개발자의 멀티 이름/ID가 들어 있다. (2026-12-24 E2993, EL-CP1552-1)
 export const PERSONAL_PROFILE_FORTS = new Set(['myonlinegame.fort']);
 
+// 배포판에 넣는 단독 Node 서버 스크립트 이름이다. (2026-12-25 E3014, EL-15-06)
+const SERVER_SCRIPT = 'netstorm-server.cjs';
+// 대상 OS에서 단독 서버를 실행하는 도우미 파일 이름을 돌려준다. Windows는 bat, 그 밖은 sh다. (2026-12-25 E3014, EL-15-06)
+export function serverRunner(platform) { return platform === 'win32' ? 'run-server.bat' : 'run-server.sh'; }
+
 // AMD와 추가 기여자의 모든 고지가 남도록 원본 FSR 헤더 및 허가문을 배포한다.
 export function copyFsrNotices(directory) {
     const source = path.join(REPOSITORY, 'cpppj', 'third_party', 'fsr1'), destination = path.join(directory, 'licenses', 'amd-fsr1');
@@ -99,6 +104,9 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
         fs.copyFileSync(path.join(ROOT, 'app', name), path.join(application, 'app', name), fs.constants.COPYFILE_EXCL);
     }
     copyTree(path.join(ROOT, 'app', 'dist'), path.join(application, 'app', 'dist'));
+    // AGENTS 19차 단독 Node 서버의 본체다. 실행 도우미(run-server.*)는 buildPackage가 실행 파일 옆에 따로 둔다. (2026-12-25 E3014, EL-15-06)
+    fs.mkdirSync(path.join(application, 'server'));
+    fs.copyFileSync(path.join(ROOT, 'server', SERVER_SCRIPT), path.join(application, 'server', SERVER_SCRIPT), fs.constants.COPYFILE_EXCL);
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')); // 빌드 도구/개발 의존성은 실행 매니페스트에서 제거한다.
     fs.writeFileSync(path.join(application, 'package.json'), JSON.stringify({ name: 'netstorm-elecpj', productName: 'Netstorm', version: manifest.version, description: manifest.description, main: 'main/main.js', type: 'commonjs', author: 'HJOW' }, null, 2) + '\n');
     const dataRoot = path.join(REPOSITORY, 'webpj', 'www', 'data'); // fonts는 실행 파일 옆 별도 폴더로 한 번만 복사한다.
@@ -172,6 +180,8 @@ export function verifyPackage(directory, platform, arch) {
         const launcher = fs.readFileSync(path.join(directory, 'run-netstorm.sh'));
         if (launcher.includes(13) || !launcher.equals(fs.readFileSync(path.join(ROOT, 'tools', 'linux', 'run-netstorm.sh')))) throw new Error('Linux 실행 도우미가 소스와 다르거나 줄바꿈이 바뀌었습니다.');
     }
+    // 단독 서버 본체와 실행 도우미가 소스와 같은 바이트인지 확인한다. 줄바꿈이 바뀌면 셸/배치가 실행되지 않는다. (2026-12-25 E3014, EL-15-06)
+    for (const [file, source] of [[path.join(application, 'server', SERVER_SCRIPT), SERVER_SCRIPT], [path.join(directory, serverRunner(platform)), serverRunner(platform)]]) if (!fs.readFileSync(file).equals(fs.readFileSync(path.join(ROOT, 'server', source)))) throw new Error('단독 서버 파일이 소스와 다릅니다: ' + source);
     for (const name of ['node_modules', 'out', 'tests', 'tools', 'src']) if (fs.existsSync(path.join(application, name))) throw new Error('개발 파일이 배포판에 포함됐습니다: ' + name); // 실행에 필요 없는 디렉터리를 차단한다.
     return { directory, platform, ...(arch ? { arch } : {}), ...layout };
 }
@@ -197,6 +207,9 @@ export async function buildPackage({ platform = process.platform, arch = process
     copyPackageFonts(layout.fonts);
     fs.copyFileSync(path.join(REPOSITORY, 'LICENSE'), path.join(directory, 'LICENSE-Netstorm.txt'), fs.constants.COPYFILE_EXCL); // Electron의 LICENSE를 보존하고 게임 복원 코드의 허가문도 별도로 둔다.
     copyLicenseNotices(directory);
+    // 게임 없이 서버만 켜는 도우미를 실행 파일(맥은 Netstorm.app) 옆에 둔다. (2026-12-25 E3014, EL-15-06)
+    const runner = path.join(directory, serverRunner(platform));
+    fs.copyFileSync(path.join(ROOT, 'server', serverRunner(platform)), runner, fs.constants.COPYFILE_EXCL); if (platform !== 'win32') fs.chmodSync(runner, 0o755);
     // ZIP이 담지 못하는 chrome-sandbox 권한 안내용 실행 도우미를 게임 실행 파일 옆에 둔다(EL-11c3a).
     if (platform === 'linux') {
         const launcher = path.join(directory, 'run-netstorm.sh');
