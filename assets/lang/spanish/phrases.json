@@ -1640,7 +1640,7 @@
   "Ninja NocturnaL nogs or theprodigy none Nova nt": "Ninja NocturnaL nogs o theprodigy none Nova nt",
   "No": "No",
   "No Information for Player #": "No hay información para el jugador #",
-  "No More Tips": "No más propinas",
+  "No More Tips": "No más consejos",
   "No Network Detected": "No se detectó ninguna red",
   "No Owner": "Sin propietario",
   "No Production Yet.": "Aún no hay producción.",
@@ -2830,7 +2830,7 @@
   "You'll need Thunder Generators to build": "Necesitarás generadores de truenos para construir",
   "You'll need Wind Generators to build": "Necesitarás generadores eólicos para construir",
   "You'll need more Storm Power this time. Build a bridge out to a Geyser, then build several Golems and have them begin to harvest Storm Power from that Geyser. Notice that the Golems are much more efficient at gathering Storm Crystals than Priests are.": "Esta vez necesitarás más Storm Power. Construye un puente hacia un géiser, luego construye varios Golems y haz que comiencen a recolectar Storm Power de ese géiser. Tenga en cuenta que los Golems son mucho más eficientes a la hora de recolectar cristales de tormenta que los sacerdotes.",
-  "You're out of Tips! You can find more Tips at": "¡Se te acabaron las propinas! Puedes encontrar más consejos en",
+  "You're out of Tips! You can find more Tips at": "¡Se te acabaron los consejos! Puedes encontrar más consejos en",
   "You've built your Altar on an island other than your home. You won't be able to upgrade this Altar, because it won't return with you after battle. You may still Sacrifice priests for Knowledge or Storm Power at this Altar.": "Has construido tu Altar en una isla distinta a tu hogar. No podrás mejorar este Altar porque no volverá contigo después de la batalla. Aún puedes sacrificar sacerdotes por conocimiento o poder de tormenta en este altar.",
   "Your Altar is consumed! Your sacrifice is received! The Furies are merciful. Your people are imbued with knowledge of the": "¡Tu Altar está consumido! ¡Tu sacrificio es recibido! Las Furias son misericordiosas. Tu gente está imbuida del conocimiento de la",
   "Your Description Here": "Tu descripción aquí",
@@ -3461,5 +3461,5 @@
   "your chat messages will all be": "todos tus mensajes de chat serán",
   "your game name here": "tu nombre de juego aquí",
   "{@tell.tip": "{@tell.tip",
-  "|You're out of Tips!}": "|¡Se te acabaron las propinas!}"
+  "|You're out of Tips!}": "|¡Se te acabaron los consejos!}"
 }

@@ -1277,13 +1277,13 @@ $Button=OK,DoNothing,0
 [Tips]
 <h2>{H2}Le saviez-vous ?</h2>
 <p>{Text}
-{@tell.tip{tipNumber}|Vous n'avez plus de pourboires !}
+{@tell.tip{tipNumber}|Vous n'avez plus de conseils !}
 <p>
 <?{tipNumber}>
 $Button=Conseil préalable,TellTip,1
 </?>
 $Button=Conseil suivant,TellTip,2
-$Button=Plus de pourboires,Config,tellTips=0
+$Button=Plus de conseils,Config,tellTips=0
 $Button=OK,TellTip,3
 
 
@@ -1367,7 +1367,7 @@ tip35="En multijoueur, lorsque vous construisez votre temple, vous devez le plac
 tip36="Vous pouvez construire plus de ponts même lorsque celui auquel vous vous connectez est encore sombre."
 tip37="En multijoueur, si vous commencez à saisir le nom d'un autre joueur dans la fenêtre de discussion et que vous appuyez sur TAB, le reste du nom sera rempli."
 tip38="Lorsque votre allié est à court d’argent, vous pouvez {CText}clic droit{Text} sur une unité qui leur appartient, allez à {CText}Joueur{Text}, cliquez {CText}Envoyer de l'argent{Text} et choisissez le montant que vous souhaitez envoyer."
-tip39="Vous n'avez plus de pourboires ! Vous pouvez trouver plus de conseils sur <a href=`"http://www.netstormhq.com`">NetstormQG</a>.<$Config,tipNumber=0>"
+tip39="Vous n'avez plus de conseils ! Vous pouvez trouver plus de conseils sur <a href=`"http://www.netstormhq.com`">NetstormQG</a>.<$Config,tipNumber=0>"
 [***********************************************************]
 [AllianceRequested]
 <h2>{H2}Alliance demandée</h2>

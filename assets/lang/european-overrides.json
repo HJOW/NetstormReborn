@@ -74,7 +74,9 @@
     "Multiplayer Server IPv4[:port]?": "Mehrspielerserver IPv4[:Port]?",
     "Invalid server address. Enter IPv4[:port], port 1-65535.": "Ungültige Serveradresse. IPv4[:Port] und Port 1-65535 eingeben.",
     "Multiplayer server connection failed. Check the address and port.": "Verbindung zum Mehrspielerserver fehlgeschlagen. Adresse und Port prüfen.",
-    "Contacting multiplayer server.": "Verbindung zum Mehrspielerserver wird hergestellt."
+    "Contacting multiplayer server.": "Verbindung zum Mehrspielerserver wird hergestellt.",
+    "You're out of Tips! You can find more Tips at": "Sie haben keine Tipps mehr! Weitere Tipps finden Sie unter",
+    "|You're out of Tips!}": "|Sie haben keine Tipps mehr!}"
   },
   "french": {
     "1280 by 960": "1280 par 960",
@@ -154,7 +156,10 @@
     "Multiplayer Server IPv4[:port]?": "Serveur multijoueur IPv4[:port] ?",
     "Invalid server address. Enter IPv4[:port], port 1-65535.": "Adresse invalide. Saisissez IPv4[:port], avec un port de 1 à 65535.",
     "Multiplayer server connection failed. Check the address and port.": "Échec de connexion au serveur multijoueur. Vérifiez l’adresse et le port.",
-    "Contacting multiplayer server.": "Connexion au serveur multijoueur."
+    "Contacting multiplayer server.": "Connexion au serveur multijoueur.",
+    "No More Tips": "Plus de conseils",
+    "You're out of Tips! You can find more Tips at": "Vous n'avez plus de conseils ! Vous pouvez trouver plus de conseils sur",
+    "|You're out of Tips!}": "|Vous n'avez plus de conseils !}"
   },
   "spanish": {
     "1280 by 960": "1280 por 960",
@@ -231,7 +236,10 @@
     "Multiplayer Server IPv4[:port]?": "Servidor multijugador IPv4[:puerto]?",
     "Invalid server address. Enter IPv4[:port], port 1-65535.": "Dirección no válida. Introduce IPv4[:puerto], con un puerto de 1 a 65535.",
     "Multiplayer server connection failed. Check the address and port.": "No se pudo conectar al servidor multijugador. Comprueba la dirección y el puerto.",
-    "Contacting multiplayer server.": "Conectando al servidor multijugador."
+    "Contacting multiplayer server.": "Conectando al servidor multijugador.",
+    "No More Tips": "No más consejos",
+    "You're out of Tips! You can find more Tips at": "¡Se te acabaron los consejos! Puedes encontrar más consejos en",
+    "|You're out of Tips!}": "|¡Se te acabaron los consejos!}"
   },
   "bodyFixes": {
     "spanish": {

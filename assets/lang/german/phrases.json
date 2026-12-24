@@ -1696,7 +1696,7 @@
   "You'll need Thunder Generators to build": "Zum Bauen benötigen Sie Donnergeneratoren",
   "You'll need Wind Generators to build": "Zum Bauen benötigen Sie Windgeneratoren",
   "You'll need more Storm Power this time. Build a bridge out to a Geyser, then build several Golems and have them begin to harvest Storm Power from that Geyser. Notice that the Golems are much more efficient at gathering Storm Crystals than Priests are.": "Diesmal benötigen Sie mehr Sturmkraft. Bauen Sie eine Brücke zu einem Geysir, bauen Sie dann mehrere Golems und lassen Sie sie beginnen, Sturmkraft aus diesem Geysir zu gewinnen. Beachten Sie, dass die Golems beim Sammeln von Sturmkristallen viel effizienter sind als die Priester.",
-  "You're out of Tips! You can find more Tips at": "Du hast keine Trinkgelder mehr! Weitere Tipps finden Sie unter",
+  "You're out of Tips! You can find more Tips at": "Sie haben keine Tipps mehr! Weitere Tipps finden Sie unter",
   "You've built your Altar on an island other than your home. You won't be able to upgrade this Altar, because it won't return with you after battle. You may still Sacrifice priests for Knowledge or Storm Power at this Altar.": "Sie haben Ihren Altar auf einer anderen Insel als Ihrem Zuhause gebaut. Sie können diesen Altar nicht verbessern, da er nach dem Kampf nicht zu Ihnen zurückkehrt. Sie können an diesem Altar immer noch Priester für Wissen oder Sturmkraft opfern.",
   "Your Altar is consumed! Your sacrifice is received! The Furies are merciful. Your people are imbued with knowledge of the": "Dein Altar ist verbraucht! Dein Opfer ist angenommen! Die Furien sind barmherzig. Ihre Leute sind mit Wissen darüber durchdrungen",
   "Your Direct Draw mode has been changed.": "Ihr Direktzeichnungsmodus wurde geändert.",
@@ -2061,5 +2061,5 @@
   "you may notice icons such as": "Möglicherweise bemerken Sie Symbole wie",
   "your chat messages will all be": "Ihre Chat-Nachrichten werden alle sein",
   "{@tell.tip": "{@tell.tip",
-  "|You're out of Tips!}": "|Du hast keine Trinkgelder mehr!}"
+  "|You're out of Tips!}": "|Sie haben keine Tipps mehr!}"
 }

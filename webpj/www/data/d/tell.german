@@ -1273,7 +1273,7 @@ $Button=OK,DoNothing,0
 [Tips]
 <h2>{H2}Wussten Sie schon?</h2>
 <p>{Text}
-{@tell.tip{tipNumber}|Du hast keine Trinkgelder mehr!}
+{@tell.tip{tipNumber}|Sie haben keine Tipps mehr!}
 <p>
 <?{tipNumber}>
 $Button=Vorheriger Tipp,TellTip,1
@@ -1363,7 +1363,7 @@ tip35="Wenn Sie Ihren Tempel im Mehrspielermodus bauen, sollten Sie ihn in der N
 tip36="Sie können mehr Brücken bauen, selbst wenn die Verbindung, zu der Sie eine Verbindung herstellen, noch dunkel ist."
 tip37="Wenn Sie im Mehrspielermodus mit der Eingabe des Namens eines anderen Spielers im Chatfenster beginnen und die Tabulatortaste drücken, wird der Rest des Namens ausgefüllt."
 tip38="Wenn Ihr Verbündeter knapp bei Kasse ist, können Sie das tun {CText}Rechtsklick{Text} auf einer Einheit, die ihnen gehört, gehen Sie zu {CText}Spieler{Text}, klicken {CText}Geld senden{Text} und wählen Sie aus, wie viel Sie senden möchten."
-tip39="Du hast keine Trinkgelder mehr! Weitere Tipps finden Sie unter <a href=`"http://www.netstormhq.com`">NetstormHauptquartier</a>.<$Config,tipNumber=0>"
+tip39="Sie haben keine Tipps mehr! Weitere Tipps finden Sie unter <a href=`"http://www.netstormhq.com`">NetstormHauptquartier</a>.<$Config,tipNumber=0>"
 [***********************************************************]
 [AllianceRequested]
 <h2>{H2}Allianz angefordert</h2>

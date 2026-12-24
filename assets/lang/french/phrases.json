@@ -1640,7 +1640,7 @@
   "Ninja NocturnaL nogs or theprodigy none Nova nt": "Ninja NocturnaL nogs ou theprodigy aucun Nova nt",
   "No": "Non",
   "No Information for Player #": "Aucune information pour le joueur #",
-  "No More Tips": "Plus de pourboires",
+  "No More Tips": "Plus de conseils",
   "No Network Detected": "Aucun réseau détecté",
   "No Owner": "Aucun propriétaire",
   "No Production Yet.": "Pas encore de production.",
@@ -2830,7 +2830,7 @@
   "You'll need Thunder Generators to build": "Vous aurez besoin de générateurs de tonnerre pour construire",
   "You'll need Wind Generators to build": "Vous aurez besoin d'éoliennes pour construire",
   "You'll need more Storm Power this time. Build a bridge out to a Geyser, then build several Golems and have them begin to harvest Storm Power from that Geyser. Notice that the Golems are much more efficient at gathering Storm Crystals than Priests are.": "Vous aurez besoin de plus de puissance de tempête cette fois. Construisez un pont vers un geyser, puis construisez plusieurs Golems et demandez-leur de commencer à récolter la puissance de tempête de ce geyser. Notez que les Golems sont beaucoup plus efficaces que les prêtres pour collecter les cristaux de tempête.",
-  "You're out of Tips! You can find more Tips at": "Vous n'avez plus de pourboires ! Vous pouvez trouver plus de conseils sur",
+  "You're out of Tips! You can find more Tips at": "Vous n'avez plus de conseils ! Vous pouvez trouver plus de conseils sur",
   "You've built your Altar on an island other than your home. You won't be able to upgrade this Altar, because it won't return with you after battle. You may still Sacrifice priests for Knowledge or Storm Power at this Altar.": "Vous avez construit votre autel sur une île autre que votre maison. Vous ne pourrez pas améliorer cet autel, car il ne reviendra pas avec vous après la bataille. Vous pouvez toujours sacrifier des prêtres pour obtenir des connaissances ou de la puissance de tempête sur cet autel.",
   "Your Altar is consumed! Your sacrifice is received! The Furies are merciful. Your people are imbued with knowledge of the": "Votre Autel est consumé ! Votre sacrifice est reçu ! Les Furies sont miséricordieuses. Votre peuple est imprégné de la connaissance du",
   "Your Description Here": "Votre description ici",
@@ -3461,5 +3461,5 @@
   "your chat messages will all be": "vos messages de chat seront tous",
   "your game name here": "votre nom de jeu ici",
   "{@tell.tip": "{@tell.tip",
-  "|You're out of Tips!}": "|Vous n'avez plus de pourboires !}"
+  "|You're out of Tips!}": "|Vous n'avez plus de conseils !}"
 }

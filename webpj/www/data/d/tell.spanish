@@ -1277,13 +1277,13 @@ $Button=OK,DoNothing,0
 [Tips]
 <h2>{H2}¿Lo sabías?</h2>
 <p>{Text}
-{@tell.tip{tipNumber}|¡Se te acabaron las propinas!}
+{@tell.tip{tipNumber}|¡Se te acabaron los consejos!}
 <p>
 <?{tipNumber}>
 $Button=Consejo previo,TellTip,1
 </?>
 $Button=Siguiente consejo,TellTip,2
-$Button=No más propinas,Config,tellTips=0
+$Button=No más consejos,Config,tellTips=0
 $Button=OK,TellTip,3
 
 
@@ -1367,7 +1367,7 @@ tip35="En el modo multijugador, cuando construyas tu templo, debes colocarlo cer
 tip36="Puedes construir más puentes incluso cuando el puente al que te estás conectando todavía está oscuro."
 tip37="En el modo multijugador, si comienzas a escribir el nombre de otro jugador en la ventana de chat y presionas TAB, se completará el resto del nombre."
 tip38="Cuando tu aliado tiene poco efectivo, puedes {CText}haga clic derecho{Text} en una unidad de su propiedad, vaya a {CText}Jugador{Text}, haga clic {CText}enviar dinero{Text} y elige cuánto quieres enviar."
-tip39="¡Se te acabaron las propinas! Puedes encontrar más consejos en <a href=`"http://www.netstormhq.com`">Netstormsede</a>.<$Config,tipNumber=0>"
+tip39="¡Se te acabaron los consejos! Puedes encontrar más consejos en <a href=`"http://www.netstormhq.com`">Netstormsede</a>.<$Config,tipNumber=0>"
 [***********************************************************]
 [AllianceRequested]
 <h2>{H2}Alianza solicitada</h2>
