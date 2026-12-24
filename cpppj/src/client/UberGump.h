@@ -198,6 +198,8 @@ private:
     o::LocalMissionParentResult InstallBattleReturnNativeState(std::uint32_t selected); // 실제 State6의 보관 결과/출처와 일반 Fort 재설치를 기존 큰 부모에 연결한다.
     void OpenMultiplayerOptions(); // 실제 현재 Fort/이름/로컬 서버 설정과 원문 일반 옵션 창을 조립한다.
     void OpenMultiplayerInput(bool server); // 이름/로컬 서버 주소를 기존 HTML Input 공장으로 편집하고 실제 저장소에 반영한다.
+    void OpenMetaServerInput(); // 마지막 유효 IPv4:포트를 공통 입력창에서 편집하고 확정은 일반 입력 큐로 보낸다.
+    void RequestMetaServer(bool direct); // 실제 State19 준비 뒤 직접 서버 또는 기존 UDP 검색을 시작한다.
     bool MultiplayerOptionsEvent(const InputEvent& event); // 원문 SetName b9/Connect c4 예약을 실제 일반 입력 위치에서 처리한다.
     void PrepareNativeFortState(bool editor); //State1/3의 같은 실제 cleanup/Chat/listener/Fort/Core/Renderer/Chunk/options 준비를 실행한다. HUD는 각 원문 위치의 별도 호출이다.
     o::LocalMissionParentResult InstallMainMenuNativeState(std::uint32_t selected); //State3의 실제 전체 부모를 실행하며 호스트 메뉴 표시는 Native 공통 확정 뒤에만 공개한다.

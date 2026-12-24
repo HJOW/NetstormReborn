@@ -68,7 +68,13 @@
     "A local error occurred during MOD verification.": "Bei der MOD-Prüfung ist ein lokaler Fehler aufgetreten.",
     "Quit": "Beenden",
     "Quit now without saving?": "Jetzt ohne Speichern beenden?",
-    "View Netstorm Knowledge": "NetStorm-Wissen anzeigen"
+    "View Netstorm Knowledge": "NetStorm-Wissen anzeigen",
+    "Connect to Multiplayer Server": "Mit Mehrspielerserver verbinden",
+    "Find Multiplayer Server": "Mehrspielerserver suchen",
+    "Multiplayer Server IPv4[:port]?": "Mehrspielerserver IPv4[:Port]?",
+    "Invalid server address. Enter IPv4[:port], port 1-65535.": "Ungültige Serveradresse. IPv4[:Port] und Port 1-65535 eingeben.",
+    "Multiplayer server connection failed. Check the address and port.": "Verbindung zum Mehrspielerserver fehlgeschlagen. Adresse und Port prüfen.",
+    "Contacting multiplayer server.": "Verbindung zum Mehrspielerserver wird hergestellt."
   },
   "french": {
     "1280 by 960": "1280 par 960",
@@ -142,7 +148,13 @@
     "Volume 2": "Volume 2",
     "Volume 3": "Volume 3",
     "Volume 4": "Volume 4",
-    "Volume 5": "Volume 5"
+    "Volume 5": "Volume 5",
+    "Connect to Multiplayer Server": "Rejoindre un serveur multijoueur",
+    "Find Multiplayer Server": "Rechercher un serveur multijoueur",
+    "Multiplayer Server IPv4[:port]?": "Serveur multijoueur IPv4[:port] ?",
+    "Invalid server address. Enter IPv4[:port], port 1-65535.": "Adresse invalide. Saisissez IPv4[:port], avec un port de 1 à 65535.",
+    "Multiplayer server connection failed. Check the address and port.": "Échec de connexion au serveur multijoueur. Vérifiez l’adresse et le port.",
+    "Contacting multiplayer server.": "Connexion au serveur multijoueur."
   },
   "spanish": {
     "1280 by 960": "1280 por 960",
@@ -213,7 +225,13 @@
     "The network connection failed.": "Falló la conexión de red.",
     "The other side closed the connection.": "El otro equipo cerró la conexión.",
     "A local error occurred during MOD verification.": "Se produjo un error local durante la verificación del MOD.",
-    "View Netstorm Knowledge": "Ver conocimientos de NetStorm"
+    "View Netstorm Knowledge": "Ver conocimientos de NetStorm",
+    "Connect to Multiplayer Server": "Conectar a un servidor multijugador",
+    "Find Multiplayer Server": "Buscar servidor multijugador",
+    "Multiplayer Server IPv4[:port]?": "Servidor multijugador IPv4[:puerto]?",
+    "Invalid server address. Enter IPv4[:port], port 1-65535.": "Dirección no válida. Introduce IPv4[:puerto], con un puerto de 1 a 65535.",
+    "Multiplayer server connection failed. Check the address and port.": "No se pudo conectar al servidor multijugador. Comprueba la dirección y el puerto.",
+    "Contacting multiplayer server.": "Conectando al servidor multijugador."
   },
   "bodyFixes": {
     "spanish": {

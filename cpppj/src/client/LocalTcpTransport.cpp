@@ -24,6 +24,7 @@
 
 namespace netstorm::client { // 원문 Ztrans/Zocket의 OS 소켓과 패킷 분배를 명시적으로 나눈다.
 bool LocalTcpTransport::OwnsConnection(const o::PacketConnection& connection) const noexcept { return Find(connection)!=nullptr; } //번호/phase를 Source 정체성으로 대신하지 않는다.
+void LocalTcpTransport::AllowRemotePeers() { remotePeers_=true; } // 직접 접속을 선택한 상위만 호출하며 DNS/새 소켓은 열지 않는다.
 void LocalTcpTransport::RebindHooks(o::PacketDispatchHooks hooks) { if (!hooks.now || !hooks.record || !hooks.terminate || !hooks.close || !hooks.release) throw std::invalid_argument("TCP 인계의 실제 분배 장치 누락");hooks_=std::move(hooks); } //현재 wrapper가 매 효과에서 새 장치를 읽으며 socket/depth/버퍼는 보존한다.
 namespace { // TCP 주소·원문 비정렬 헤더와 오류 변환만 제공한다.
 constexpr std::size_t kHeader=4,kWireLimit=65535,kPlayerStride=180,kPlayerCount=9; // 원문 헤더/WORD 길이/Player9의 실제 폭이다.
@@ -67,6 +68,8 @@ std::array<std::uint8_t,4> ParseAddress(std::string_view text) {
 bool LocalAddress(const std::array<std::uint8_t,4>& address) {
     return address[0]==127 || address[0]==10 || (address[0]==172 && address[1]>=16 && address[1]<=31) || (address[0]==192 && address[1]==168) || (address[0]==169 && address[1]==254);
 }
+// 직접 서버 접속에서도 wildcard·멀티캐스트·제한 브로드캐스트는 목적지로 사용하지 않는다.
+bool UnicastAddress(const std::array<std::uint8_t,4>& address) { return address[0]>0 && address[0]<224; }
 // sockaddr의 network endian IP/port를 원문20BYTE에 그대로 기록한다.
 std::array<std::uint8_t,20> AddressBytes(const sockaddr_in& address) {
     std::array<std::uint8_t,20> result{};Put(result,0,AF_INET,2);std::memcpy(result.data()+2,&address.sin_port,2);std::memcpy(result.data()+4,&address.sin_addr,4);Put(result,16,kTcp);return result;
@@ -202,7 +205,7 @@ bool LocalTcpTransport::ConnectNew(std::string_view address,std::uint32_t port,s
     const bool numeric=std::all_of(address.begin(),address.end(),[](char value) { return (value>='0' && value<='9') || value=='.'; }); // 축약/잘못된 숫자 주소를 DNS 이름으로 재해석하지 않는다.
     if (numeric) parsed=ParseAddress(address);
     else { const auto resolved=platform::ResolveLanIpv4Name(address,lastError_);if (!resolved) { if (lastError_==WSAEACCES) throw std::invalid_argument("LAN TCP는 loopback/사설/link-local IPv4만 접속합니다");return false; }parsed=*resolved; }
-    if (!LocalAddress(parsed)) throw std::invalid_argument("LAN TCP는 loopback/사설/link-local IPv4만 접속합니다");const auto endpoint=SocketAddress(parsed,port);StartSockets();SocketOwner socket{::socket(AF_INET,SOCK_STREAM,IPPROTO_TCP)};
+    if (!LocalAddress(parsed) && !(remotePeers_ && UnicastAddress(parsed))) throw std::invalid_argument("LAN TCP는 loopback/사설/link-local IPv4만 접속합니다");const auto endpoint=SocketAddress(parsed,port);StartSockets();SocketOwner socket{::socket(AF_INET,SOCK_STREAM,IPPROTO_TCP)};
     if (socket.socket==INVALID_SOCKET) { lastError_=WSAGetLastError();return false; }u_long nonblocking=1;if (ioctlsocket(socket.socket,FIONBIO,&nonblocking)==SOCKET_ERROR) { lastError_=WSAGetLastError();return false; }
     const auto result=connect(socket.socket,reinterpret_cast<const sockaddr*>(&endpoint),sizeof(endpoint));const auto error=result==SOCKET_ERROR ? WSAGetLastError():0;
     if (error && error!=WSAEWOULDBLOCK && error!=WSAEINPROGRESS && error!=WSAEALREADY) { lastError_=error;return false; }auto& node=Adopt(static_cast<std::uintptr_t>(socket.Release()),id,error!=0,true,AddressBytes(endpoint),true);registry_->StoreConnectPacket(id,initialPacket,dispatcher_.Dispatch());if(!initialPacket.empty())node.connection.execution.Record(o::PacketExecutionStage::ConnectPacketStored);if(node.admissionPolicy){node.initialPacketId=id;node.initialPacketToken=registry_->Cleanup().buffers[static_cast<std::size_t>(id)];if(node.retired||(node.connection.flags&kClosed))DiscardAdmissionPacket(node);}return true; // 새 노드 성공 뒤 칸을 직접 대체하고 별도 버퍼를 처리한다. 이전 노드를 먼저 닫지 않으며 뒤 실패를 되돌리지 않는다.
@@ -229,7 +232,7 @@ void LocalTcpTransport::Accept() {
         if (!FD_ISSET(Socket(listener_),&readable)) return; // 현재 준비0은새노드/수락/진단없이자연반환한다.
         sockaddr_in address{};int size=sizeof(address);SocketOwner socket{accept(Socket(listener_),reinterpret_cast<sockaddr*>(&address),&size)};
         if (socket.socket==INVALID_SOCKET) { lastError_=WSAGetLastError();std::printf("listening socket shutdown\n");return; } // select뒤실제accept실패도원문음수결과다. would-block을별도성공으로바꾸지않는다.
-        std::array<std::uint8_t,4> bytes{};std::memcpy(bytes.data(),&address.sin_addr,bytes.size());if (address.sin_family!=AF_INET || !LocalAddress(bytes)) { lastError_=WSAEACCES;continue; }
+        std::array<std::uint8_t,4> bytes{};std::memcpy(bytes.data(),&address.sin_addr,bytes.size());if (address.sin_family!=AF_INET || (!LocalAddress(bytes) && !(remotePeers_ && UnicastAddress(bytes)))) { lastError_=WSAEACCES;continue; }
         static_cast<void>(Adopt(static_cast<std::uintptr_t>(socket.Release()),-1,false,false,AddressBytes(address))); //4dfb90/4e1130처럼수락socket의부모속성을사용하며추가ioctl/새실패분기를만들지않는다.
     }
 }

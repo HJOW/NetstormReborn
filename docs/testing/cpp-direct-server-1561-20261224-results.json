@@ -1,0 +1,118 @@
+{
+  "unit": 1561,
+  "host": "HJOW-Athlon",
+  "goalComplete": false,
+  "focusTests": {
+    "address": 4,
+    "transport": 34,
+    "masterLoss": 3,
+    "inputDialogs": 13,
+    "failedChecks": 0
+  },
+  "runs": {
+    "final-root": {
+      "mode": "root",
+      "port": 25780,
+      "passed": true,
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 1
+        }
+      ],
+      "protectedUnchanged": true
+    },
+    "node": {
+      "mode": "node",
+      "port": 24780,
+      "passed": true,
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 0
+        }
+      ],
+      "protectedUnchanged": true
+    },
+    "udp": {
+      "mode": "udp",
+      "port": 25380,
+      "passed": true,
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 1
+        }
+      ],
+      "protectedUnchanged": true
+    },
+    "final-invalid": {
+      "mode": "invalid",
+      "port": 24180,
+      "passed": true,
+      "exits": {
+        "host": 0
+      },
+      "errorShown": true,
+      "mainSeen": true,
+      "cleanup": [],
+      "protectedUnchanged": true
+    },
+    "refused": {
+      "mode": "refused",
+      "port": 25180,
+      "passed": true,
+      "exits": {
+        "host": 0
+      },
+      "errorShown": true,
+      "mainSeen": true,
+      "cleanup": [],
+      "protectedUnchanged": true
+    },
+    "final-timeout": {
+      "mode": "timeout",
+      "port": 25580,
+      "passed": true,
+      "exits": {
+        "host": 0
+      },
+      "errorShown": true,
+      "mainSeen": true,
+      "cleanup": [],
+      "protectedUnchanged": true
+    }
+  },
+  "restartExit": 0,
+  "netstormSha256": "10a60082951fd685a0062498e86655449aa133b259a182efe8b717cabac493a9",
+  "rootSha256": "1b51153e2578128d478ccacfcafca25cb6f60432bbffdab825319c1fc1550426",
+  "remaining": [
+    "R 원격 수락 정책",
+    "LAN 희생/랭크/사망 안내 결선",
+    "최종 회귀/문서/배포"
+  ]
+}

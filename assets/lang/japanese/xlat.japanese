@@ -3878,3 +3878,39 @@ View Netstorm Knowledge
 ---
 ネットストームの知識を見る
 ===
+
+***
+Connect to Multiplayer Server
+---
+マルチプレイサーバーに接続
+===
+
+***
+Find Multiplayer Server
+---
+マルチプレイサーバーを検索
+===
+
+***
+Multiplayer Server IPv4[:port]?
+---
+マルチプレイサーバー IPv4[:ポート]?
+===
+
+***
+Invalid server address. Enter IPv4[:port], port 1-65535.
+---
+サーバーアドレスが無効です。IPv4[:ポート]形式、ポート1〜65535で入力してください。
+===
+
+***
+Multiplayer server connection failed. Check the address and port.
+---
+マルチプレイサーバーに接続できません。アドレスとポートを確認してください。
+===
+
+***
+Contacting multiplayer server.
+---
+マルチプレイサーバーに接続中です。
+===

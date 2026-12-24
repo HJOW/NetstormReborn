@@ -14,6 +14,7 @@ struct UberGump::EditorRuntime {
     bool committed{}; //실제 Session.Commit 복귀의 호스트 관측이며 Native State나 loaded 대신 쓰지 않는다.
     std::function<void()> multiplayerOptions; // 일반 State6의 실제 옵션 공장을 빌리며 미연결을 빈 창/성공으로 대체하지 않는다.
     std::function<void()> connectLan; // 실제 로컬 host/join 선택을 같은 일반 입력 소비자에 연결한다.
+    std::string directMetaEndpoint;bool directMetaFailed{}; // 사용자 확정 주소는 State19 정리 뒤에도 보존하고 실패 안내는 메인 복귀 때 소비한다.
     explicit EditorRuntime(Client& value):client(value),files(ResolveEditorRoots(value.GameDirectory(),value.UserData()).work,ResolveEditorRoots(value.GameDirectory(),value.UserData()).protectedRoots) {} //기존에는 자산 디렉터리의 형제 작업본, 5차 사용자 홈 정책에서는 CustomMaps를 작업 루트로, 같은 보호 루트를 선택한다. 생성만으로 파일/게임 상태를 쓰지 않는다.
     //호스트 메인 메뉴/종료에서 Session 수신기를 반납한 뒤 남은 실제 양끝/리스너를 닫는다.
     void Close() { if (metaWorld && metaWorld->ConnectionCallbackActive()) throw std::logic_error("실제 Meta Runtime 배송 중 unique 자식 종료");metaInput.reset();metaDisplay.reset();metaWorld.reset();if (transport) { client.ConnectionGlobals()->CloseAll();transport->CloseListener();transport.reset(); }metaTransport.reset(); } //호스트 종료는 입력/출력기를 먼저 닫은 뒤 실제 메타 Session/노드를 자기 owner로 반납한다.
@@ -184,6 +185,9 @@ bool UberGump::MultiplayerOptionsEvent(const InputEvent& event) {
     case 4:OpenMultiplayerInput(true);break;
     case 5:StartLanLobby(true,true);break; // 이미 열린 host 대기실에만 Start 합의를 요청한다.
     case 6:CloseLanLobby();OpenMultiplayerOptions();break;
+    case 7:OpenMetaServerInput();break; // 기존 LAN 선택과 별개로 명시 메타 서버 주소를 입력한다.
+    case 8:RequestMetaServer(true);break; // 입력 모달이 반납된 뒤 실제 Native 준비를 시작한다.
+    case 9:RequestMetaServer(false);break; // 원본 UDP 검색/로컬 서버 실행을 명시 선택한다.
     default:throw std::invalid_argument("로컬 LAN Connect 선택 인자 범위");
     }return true;
 }

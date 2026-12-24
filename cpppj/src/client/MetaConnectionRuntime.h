@@ -24,6 +24,7 @@ public:
     o::LocalMissionParentResult Run(std::uint32_t selected); //20~27/34~38의부모와37의실제새R lan실행을연결하고공통144BYTE확정은바깥분배기에남긴다.
     o::LocalMissionParentResult RunConnected(std::uint32_t selected,const NativeMetaConnectedHooks& ui); //28~33의 같은 CS/State/포트·실제 TCP/표시/전송에 현재 HTML/카메라 장치를 결합한다.
     void Pump(); //같은 원문 slot4의 flush→수신을 World 없이 진행한다.
+    void UseDirectServer(); // 사용자 IP 입력 경로의 전송 정책·실패 복귀를 선택한다. 생성/기존 UDP 검색에는 기본 적용하지 않는다.
     bool CallbackActive() const; //동기 수신/송신 중 전체 Native 정리의 재진입을 막는다.
     MissionNetwork SharedNetwork(); //현재 안정된 TCP/UDP와 이 전체 callback owner를 반환하며 새 접속/등록표를 만들지 않는다.
     void NotifyMetaMaster(); //004b2c00의 현재 자기 flags에2000h를 저장하고 같은 TCP11로1fh/12BYTE를 전송한다.
@@ -45,7 +46,7 @@ private:
     void ExplodeBattleSlot(std::uint32_t battle,std::uint32_t slot); //479cf0/478720의 실제 현재 Pool/SHP/Snapshot/지면 효과·음향 장치다.
     NativeMetaSeatHooks SeatShapeDevices(); //좌석 배치와 추방 효과가 같은 실제 C 프레임/포구·복귀형 진단을 공유한다.
     NativeMetaSailHooks SailDevices(); //조회만으로 효과를 실행하지 않고 같은 현재 CS/SHP/카메라·전송/프로세스를 결합한다.
-    bool Connect(std::string_view endpoint,std::uint32_t port,std::uint32_t challenge); //004b3ed0의현재 해석 뒤 TCP10/11을 실제 선택한다. 공개/DNS 주소는 기존 LAN 장치가 거부한다.
+    bool Connect(std::string_view endpoint,std::uint32_t port,std::uint32_t challenge); //004b3ed0의 현재 해석 뒤 TCP10/11을 선택한다. 공인 IPv4는 사용자 직접 접속의 전송만 허용한다.
     std::span<std::uint8_t> Core(); //0048f0d0의 같은 현재 Client Core와 실제 진단을 읽는다.
     std::uint8_t Weight(std::span<const std::uint8_t> core); //0042b210의 현재 TYPE/기술 비트/level 합계다.
     void SendRootLogin(std::uint32_t connection); //004b40c0의16h/18BYTE 요청을 실제 인자10/11로 보내며 현재서버 subscriber/Core 기술 합계를 쓴다.
@@ -68,5 +69,6 @@ private:
     std::shared_ptr<LocalTcpTransport> tcp_; //일반 전투에 인계한 뒤에도 같은9/10/11의 실제 노드 주소를 보존한다.
     std::shared_ptr<LocalUdpTransport> udp_; //현재12도 같은 표/물리를 유지하고 마지막 실제 owner가 반납한다.
     bool pumping_{}; //호스트 재진입 보호이며 접속 성공/Native 상태를 나타내지 않는다.
+    bool directServer_{};double directDeadline_{}; // 직접 접속의 자동 로컬 전환 억제와 실제 벽시계 로그인 제한이다.
 };
 }

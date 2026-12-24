@@ -23,7 +23,13 @@ o::LocalMissionParentResult UberGump::InstallMetaNativeState(std::uint32_t selec
     hooks.cleanup=[this](auto reason) { CleanupNativeStateWorld(reason); };
     hooks.checkCd=[this] { return client_.CdGlobals()->Check(MakeWindowsCdPresenceHooks(&client_.StaticStrings()->FileNames())); };
     hooks.initializeRenderer=[this] { client_.InitializeNativeRendererView(); };hooks.assertion=[this](auto line) { client_.SurfaceStorage()->AssertDisplay("CS->listsInitialized",".\\State.cpp",line); }; //기존 CS 재사용 진단도 같은 현재 Client 장치를 호출하고 복귀 뒤 Reset을 계속한다.
-    hooks.request=[this](auto next) { editor_->state->Request(next); };
+    hooks.request=[this](auto next) {
+        if (next==34 && !editor_->directMetaEndpoint.empty()) { // 직접 접속은 기존 검색 결과 없이 같은36의 실제 주소/포트 입력만 준비한다.
+            const auto endpoint=ParseMultiplayerServerAddress(editor_->directMetaEndpoint,client_.Configuration().GetInt("rootServerBasePort"));auto state=client_.LocalStateGlobals()->State();
+            auto bytes=std::span<std::uint8_t>(reinterpret_cast<std::uint8_t*>(state.immediate.data()),sizeof(state.immediate));std::copy(endpoint.host.begin(),endpoint.host.end(),bytes.begin()+8);bytes[8+endpoint.host.size()]=0;
+            state.immediate[0x30/4]=endpoint.port;editor_->state->Request(36);
+        }else editor_->state->Request(next);
+    };
     hooks.selectCore=[this,&game,&surface](auto owner,auto templateOwner) { const std::uint32_t mode=surface.ownerMode.challenge;client_.CoreDataGlobals()->Select(game.player,mode,owner,templateOwner); };
     hooks.currentFortPath=[this] { return std::string(EnsureEditorFortFiles().PrepareCurrent()); }; //같은 사용자 홈/기존 자산 이관 정책에서 실제 현재 파일만 준비한다.
     hooks.loadFort=[this](auto owner,auto path) {
@@ -79,12 +85,14 @@ std::shared_ptr<MetaConnectionRuntime> UberGump::EnsureMetaConnectionSource() {
     EnsureNativeStateDispatcher();
     if (!editor_->metaTransport) editor_->metaTransport=std::make_shared<MetaConnectionRuntime>(client_,[this](auto text) { static_cast<void>(ShowLoginWaiting(FontBytes(text))); },[this](auto next) { editor_->state->Request(next); },[this] { RunMetaRequestedState(); },[this](auto section) { static_cast<void>(ShowMetaTell(section)); },[this] { rawButtons_->Menus()->RefreshMetaNsInfo(*client_.NsInfoGlobals()); },missionOptions_,[this] { rawButtons_->RecreateUberRoot(); },[this](auto source,bool direct) { DispatchNativeBattleStart({source->SharedNetwork(),source,source},direct); },[this](auto packet) { ReceiveChatMessage(packet); }); //같은87BYTE/NSInfo/HUD와1ah예약·1bh동기의실제전체Source및서버페이지41h의현재HTML수신을결합한다.
     client_.ConnectionGlobals()->PacketSources()->Publish(editor_->metaTransport); //shared 생성이 끝난 실제 Meta만 weak로 공개하며 대기 중 Source pin을 만들지 않는다.
+    if (!editor_->directMetaEndpoint.empty()) editor_->metaTransport->UseDirectServer(); // 명시 접속의 전송만 공인 주소/P2P를 허용한다.
     return editor_->metaTransport; //같은 현재 Meta controlblock이며 생성 자체는 소켓 열기/Run을 하지 않는다.
 }
 //실제19의 World 정리 뒤 같은 Client 물리로 메타 연결 owner를 처음 만들고 현재 큰 부모를 분배한다.
 o::LocalMissionParentResult UberGump::InstallMetaConnectionState(std::uint32_t selected) {
     if (!editor_ || world_ || selected<20 || selected>38) throw std::logic_error("World 없는 실제 메타 연결/로그인/감시/검색 부모 계약");
     const auto source=EnsureMetaConnectionSource(); //실제 기존 Source를 보유한 뒤에만 아래 원래 큰 State 부모를 실행한다.
+    if (selected==20 && !editor_->directMetaEndpoint.empty()) editor_->directMetaFailed=true; // 실제 실패가 선택됐을 때만 메인 메뉴 후행 안내를 예약한다.
     if (selected>=28 && selected<=33) {
         NativeMetaConnectedHooks ui;ui.tell=[this](auto section) { return ShowMetaTell(section); };ui.modalSerial=[this]()->std::optional<std::uint32_t> { const auto current=rawButtons_->CurrentDialog();if (!current) return {};return rawButtons_->GumpSerial(current); };ui.closeProgress=[this] { rawButtons_->Menus()->CloseMissionLoading(); };
         ui.resetCamera=[this] { if (!editor_->metaWorld) throw std::logic_error("메타 ResetCamera의 실제 Session 없음");auto& session=*editor_->metaWorld;const auto& camera=client_.GameplayGlobals()->Camera();CameraHomeState state;state.width=client_.GetScreen().Width();state.height=client_.GetScreen().Height();state.challengeType=client_.ChallengeGlobals()->ParticipantType();state.worldWidth=camera.Target().limits[0];state.worldHeight=camera.Target().limits[1];session.ResetCamera(state,[&session,&state](auto,auto) { session.CommitRequestedCamera(state.width,state.height); }); }; //4340d0의 현재 TYPE108/Renderer+48,+4c와 같은 로딩 깊이·497f20/497960을 사용한다.

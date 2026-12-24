@@ -20,6 +20,7 @@ public:
     ~LocalTcpTransport(); // 최종 owner 종료에서 자기 노드의 별칭과 OS 핸들을 반드시 반납한다. 정상 State cleanup은 CloseAll로 요청한다.
     void RebindHooks(o::PacketDispatchHooks hooks); //같은 현재 노드/등록표를 유지하고 새 World의 현재 Player/기록·수명 효과만 연결한다.
     void SetModAdmission(std::shared_ptr<const modding::ModLanAdmissionPolicy> policy); // 소켓/리스너 생성 전에만 입장 정책을 고정한다. 빈 값은 기존 전송 그대로다.
+    void AllowRemotePeers(); // 명시한 멀티플레이 서버 접속의 같은 전송만 공인 유니캐스트 IPv4와 원격 P2P 수락을 허용한다. 기본 LAN 정책은 바꾸지 않는다.
     bool ModAdmissionReady(std::int32_t id) const; // OS Status와 구별되는 현재 소켓의 입장 완료다.
     const std::string& LastModAdmissionError() const; // 닫힌 노드도 마지막 고정 원인 코드/id를 진단할 수 있다.
     LocalTcpTransport(const LocalTcpTransport&)=delete; // 실제 socket/노드와 현재 등록표의 반납 권한을 복제하지 않는다.
@@ -105,6 +106,7 @@ private:
     std::uint32_t port_{}; // 현재 listener가 성공한 실제 포트다.
     mutable std::int32_t lastError_{}; // 원문의 상태 조회도 갱신할 마지막 실제 Winsock 오류이며 정상값을 합성하지 않는다.
     bool socketsStarted_{},polling_{}; // Winsock 참조 수명과 같은 전송의 중첩 Poll 거부 상태다.
+    bool remotePeers_{}; // 사용자 직접 접속에서만 켜며 해당 전송과 전투 인계 수명 동안 유지한다.
     std::size_t activeCalls_{}; // callback/송신 중 재진입 Poll이 현재 노드를 조기 수거하지 못하게 하는 동기 대여 수다.
 };
 }

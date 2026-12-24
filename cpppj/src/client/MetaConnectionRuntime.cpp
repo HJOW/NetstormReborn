@@ -203,7 +203,11 @@ void MetaConnectionRuntime::DescendToZone(std::int32_t zone) {
     std::copy(saved.begin(),saved.end(),local.MetaZones().records.begin()); //동기Run이 정상 복귀한 뒤에만 같은 장기 존 표에 원문 보관값을 복원한다.
 }
 // 기존slot4의TCP뒤UDP를진행한다.66h발견은원문처럼수신뒤같은Run을동기실행한다.
-void MetaConnectionRuntime::Pump() { if (pumping_) throw std::logic_error("메타 TCP/UDP 중첩 Poll 금지");pumping_=true;try { tcp_->Flush();static_cast<void>(tcp_->Poll());static_cast<void>(udp_->Poll()); }catch (...) { pumping_=false;throw; }pumping_=false; }
+void MetaConnectionRuntime::Pump() { if (pumping_) throw std::logic_error("메타 TCP/UDP 중첩 Poll 금지");pumping_=true;try { tcp_->Flush();static_cast<void>(tcp_->Poll());static_cast<void>(udp_->Poll()); }catch (...) { pumping_=false;throw; }pumping_=false;
+    const auto state=client_.LocalStateGlobals()->State(); // 실제 로그인 대기 상태에서만 시간 초과를 적용한다.
+    if (directDeadline_ && (state.phase[0]==26 || state.phase[0]==27) && client_.WallSeconds()>=directDeadline_) { directDeadline_=0;client_.ConnectionGlobals()->Disconnect(11);state.next[0]=20; }
+}
+void MetaConnectionRuntime::UseDirectServer() { directServer_=true;tcp_->AllowRemotePeers(); } // 같은 실제 TCP owner의 메타/전투 인계에만 정책을 유지한다.
 // 완성한UTF-8문구를한번만번역한뒤호스트HTML장치가글꼴바이트로변환한다.
 void MetaConnectionRuntime::Progress(std::string_view source,bool protocol) { auto text=client_.Translate(source);if (protocol) { const auto at=text.find("%s");if (at!=std::string::npos) text.replace(at,2,"TCP/IP"); }progress_(text); }
 // 전송owner교체와무관한같은Client현재DWORD/double세개를빌린다.
@@ -215,11 +219,12 @@ o::LocalServerDiscoveryHooks MetaConnectionRuntime::DiscoveryHooks() {
     hooks.progress=[this] { Progress("Searching for local %s server.",true); };hooks.palette=[this] { const auto path=client_.Configuration().PathSpec("chalPal");client_.ChangeFortPalette({reinterpret_cast<const std::uint8_t*>(path.data()),path.size()+1}); };
     hooks.serverWindowExists=[] { bool found=false;EnumWindows(FindRootWindow,reinterpret_cast<LPARAM>(&found));return found; };return hooks;
 }
-// 지역80BYTE/기본 포트 조회 뒤 같은 기존 socket 재사용/로컬 IPv4 정책을 적용한다.
+// 지역80BYTE/기본 포트 조회 뒤 같은 socket 재사용과 선택한 LAN/명시 원격 IPv4 정책을 적용한다.
 bool MetaConnectionRuntime::Connect(std::string_view endpoint,std::uint32_t port,std::uint32_t challenge) {
     const auto selected=ResolveRootServerEndpoint(endpoint,port,[this] { return client_.Configuration().GetInt("rootServerBasePort"); });
+    if (directServer_) directDeadline_=client_.WallSeconds()+15.0; // 최초 접속과 영역 재접속 모두 이번 요청의 새 로그인 기한을 사용한다.
     try { return tcp_->ConnectPeerText(selected.host,selected.port,challenge ? 11 : 10); }
-    catch (const std::invalid_argument& error) { client_.WriteDiagnosticLog(9,std::string("메타 로컬 endpoint 접속 거부: ")+error.what()+"\n");return false; } //DNS/공개 주소와 잘못된 포트에 실제 외부 접속을 시도하지 않는다.
+    catch (const std::invalid_argument& error) { client_.WriteDiagnosticLog(9,std::string("메타 로컬 endpoint 접속 거부: ")+error.what()+"\n");return false; } // 선택한 전송의 주소/포트 정책을 벗어난 요청은 소켓에 전달하지 않는다.
 }
 // 진단이 정상 복귀하면 같은 실제 current 포인터를 다시 읽는 기존 Core getter다.
 std::span<std::uint8_t> MetaConnectionRuntime::Core() { const std::uint32_t mode=client_.SurfaceStorage()->ownerMode.challenge;return client_.CoreDataGlobals()->Read(client_.GameplayGlobals()->player,mode,{[](auto line) { std::clog<<"Player.cpp Core 진단:"<<line<<'\n'; }}); }
@@ -247,7 +252,7 @@ void MetaConnectionRuntime::SendChallengeLogin() {
 o::LocalMissionParentResult MetaConnectionRuntime::Run(std::uint32_t selected) {
     auto state=client_.LocalStateGlobals()->State();if (state.current[0]!=selected) throw std::logic_error("메타 연결의 실제 current 계약");
     switch (selected) {
-    case 20:Progress("Failed to connect.");state.next[0]=3;break;
+    case 20:Progress(directServer_ ? "Multiplayer server connection failed. Check the address and port." : "Failed to connect.");state.next[0]=3;break;
     case 21: {
         Progress("Contacting Root Server.");std::array<char,80> endpoint;endpoint[0]=0;client_.NsInfoGlobals()->ReadServerFields(std::bit_cast<std::int32_t>(state.current[0x44/4]),std::span<char>(endpoint).first(79),{},nullptr);
         if (!endpoint[0]) client_.WriteDiagnosticLog(9,"nextState.serverNum is invalid.\n");static_cast<void>(Connect(endpoint.data(),0,0));state.next[0]=22;break;
@@ -264,14 +269,14 @@ o::LocalMissionParentResult MetaConnectionRuntime::Run(std::uint32_t selected) {
         static_cast<void>(Connect(servers[static_cast<std::size_t>(index)],0,1));state.next[0]=26;break;
     }
     case 26: {
-        const auto status=tcp_->Status(11);const auto open=tcp_->IsOpen(11);if (!open || status<0) { client_.ConnectionGlobals()->Disconnect(11);state.next[0]=38; }
+        const auto status=tcp_->Status(11);const auto open=tcp_->IsOpen(11);if (!open || status<0) { client_.ConnectionGlobals()->Disconnect(11);state.next[0]=directServer_ ? 20U:38U; }
         else if (!status) state.next[0]=26;else { SendChallengeLogin();Progress("Challenge Server connected. Awaiting login reply.");request_(27); }break;
     }
     case 27:break; //원문4b874c 표의 실제4b86bd 공통 확정 직행 상태이며 로그인 응답은 별도 수신기가 예약한다.
     case 34:o::StartLocalServerSearch(state,Discovery(),client_.RandomGlobals()->Crt(),DiscoveryHooks());break;
     case 35:o::ContinueLocalServerSearch(state,Discovery(),client_.RandomGlobals()->Crt(),DiscoveryHooks());break;
     case 36: {
-        Progress("Local %s server found.",true);udp_->Close();client_.ConnectionGlobals()->Disconnect(13);const auto bytes=std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t*>(state.current.data()),sizeof(state.current));const auto first=bytes.begin()+8;const auto end=std::find(first,bytes.end(),0);
+        if (directServer_) { Progress("Contacting multiplayer server.");directDeadline_=client_.WallSeconds()+15.0; }else Progress("Local %s server found.",true);udp_->Close();client_.ConnectionGlobals()->Disconnect(13);const auto bytes=std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t*>(state.current.data()),sizeof(state.current));const auto first=bytes.begin()+8;const auto end=std::find(first,bytes.end(),0);
         if (end==bytes.end()) throw std::out_of_range("메타36현재주소NUL물리없음");static_cast<void>(Connect({reinterpret_cast<const char*>(bytes.data()+8),static_cast<std::size_t>(end-first)},state.current[0x30/4],1));state.next[0]=26;state.next[0x34/4]=1;break;
     }
     case 37: {
@@ -291,6 +296,7 @@ o::LocalMissionParentResult MetaConnectionRuntime::Run(std::uint32_t selected) {
 }
 //HTML/카메라의 실제 동기 장치만 바깥에서 받고 나머지는 이 owner의 같은 TCP/Client에 연결한다.
 o::LocalMissionParentResult MetaConnectionRuntime::RunConnected(std::uint32_t selected,const NativeMetaConnectedHooks& ui) {
+    if (selected==28) directDeadline_=0; // 성공/명시 거부 응답이 오면 사람의 안내창 확인 시간에는 접속 제한을 적용하지 않는다.
     auto& local=*client_.LocalStateGlobals();auto& game=*client_.GameplayGlobals();NativeMetaConnectedHooks hooks=ui;hooks.request=request_;hooks.translate=[this](auto source) { return client_.Translate(source); };hooks.progress=progress_;
     hooks.display=[this] { client_.RefreshNativeMetaDisplay(true); };hooks.rootLogin=[this](auto connection) { SendRootLogin(connection); };hooks.listen=[this](auto port) { tcp_->Listen(port); };
     hooks.closePending=[this] { client_.ConnectionGlobals()->ClosePending(); };hooks.closeConnection=[this](auto id) { client_.ConnectionGlobals()->Disconnect(std::bit_cast<std::int32_t>(id)); };hooks.open=[this](auto id) { return tcp_->IsOpen(std::bit_cast<std::int32_t>(id)); };hooks.status=[this](auto id) { return tcp_->Status(std::bit_cast<std::int32_t>(id)); };

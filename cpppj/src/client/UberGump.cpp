@@ -191,6 +191,7 @@
 #include "client/NativeIntroState.h" // 첫 설치의 영상 부재도 원문 39→40→41→3 순서를 사용한다.
 #include "client/NativeMetaState.h"
 #include "client/MetaConnectionRuntime.h"
+#include "client/RootServerEndpoint.h" // 사용자 직접 접속 입력을 원문 서버 목록 해석과 구별한다.
 #include "client/FortCoreDataLoad.h"
 #include "client/ClientChallengeGlobals.h"
 #include "client/NativeMetaDisplay.h" //메타 이탈도 같은 CS/Pool의 실제 삭제와 가변 배열 반납을 사용한다.
@@ -1022,6 +1023,10 @@ void UberGump::PublishNativeMainMenuState() {
     client_.GetRenderer().SetScene({});client_.GetRenderer().SetBackground(nullptr);client_.GetRenderer().SetOverlay(nullptr);popup_.clear();
     if (!rawButtons_->Menus()->HtmlWindowsOpen()) { state_.phase=ClientPhase::MainMenu;pageName_="main";page_={}; } //Welcome/검증 안내/Tips가 열려 있으면 그 실제 Dialog를 유지한다.
     input_.Cancel();RefreshWindowTitle();RebuildControls();
+    if (editor_ && editor_->directMetaFailed) { // 실패 창은 Native 정리가 끝난 메인 메뉴 위에서 한 번만 표시한다.
+        editor_->directMetaFailed=false;const auto body="<p>"+LanHtmlText(client_.Translate("Multiplayer server connection failed. Check the address and port."))+"\n$Button="+client_.Translate("OK")+",Tell,Blank\n";
+        rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(body),0,440,0);state_.phase=ClientPhase::Dialog;pageName_="main";RebuildControls();
+    }
 }
 // 등록 설정의 현재 ID만 Fort에 동기화한다. 외부 서버의 은퇴한 유효성 검사를 호출하지 않는다.
 void UberGump::SynchronizeRegisteredSubscriber(std::uint32_t id) {

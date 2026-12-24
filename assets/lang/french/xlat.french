@@ -3865,3 +3865,39 @@ View Netstorm Knowledge
 ---
 Voir les connaissances NetStorm
 ===
+
+***
+Connect to Multiplayer Server
+---
+Rejoindre un serveur multijoueur
+===
+
+***
+Find Multiplayer Server
+---
+Rechercher un serveur multijoueur
+===
+
+***
+Multiplayer Server IPv4[:port]?
+---
+Serveur multijoueur IPv4[:port] ?
+===
+
+***
+Invalid server address. Enter IPv4[:port], port 1-65535.
+---
+Adresse invalide. Saisissez IPv4[:port], avec un port de 1 à 65535.
+===
+
+***
+Multiplayer server connection failed. Check the address and port.
+---
+Échec de connexion au serveur multijoueur. Vérifiez l’adresse et le port.
+===
+
+***
+Contacting multiplayer server.
+---
+Connexion au serveur multijoueur.
+===

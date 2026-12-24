@@ -1239,6 +1239,18 @@
     "evidence": "docs/exe/cpp-lan-environment-contracts-20261108.md",
     "historicalPolicyNote": "unit684의아래기존정적인벤토리/제품해시/정책은당시상태다. hostname지원은이번현재정책으로대체한다."
   },
+  "directMultiplayerServer1561": {
+    "date": "2026-12-24",
+    "source": "사용자가 Multiplayer/Connect에서 확정한 IPv4[:포트]",
+    "savedKey": "multiplayerServerAddress",
+    "defaultPortKey": "rootServerBasePort",
+    "automaticDefaultServer": null,
+    "dns": false,
+    "tcpPolicy": "명시 메타 전송과 전투 인계에서만 공인 유니캐스트 IPv4 목적지/원격 참가자 P2P 허용. 기존 LAN 전송은 종전 범위 유지.",
+    "retiredValidation": "7f/80·온라인 클라이언트 유효성 검사 비활성 유지",
+    "runtimeEvidence": "docs/testing/cpp-direct-server-1561-20261224.md",
+    "remaining": "R.exe 공인 원격 수락 정책과 실물 WAN 연결 검증"
+  },
   "productDisplayPolicy1555": {
     "supportUrl": "https://github.com/HJOW/NetstormReborn",
     "retiredSite": "NetstormHQ",

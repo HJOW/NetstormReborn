@@ -30,11 +30,37 @@ void UberGump::CloseLanLobby() {
 void UberGump::OpenLanChoice() {
     if (!world_ || !editor_ || !client_.SurfaceStorage()->ownerMode.fort || client_.GameplayGlobals()->world.editor) throw std::logic_error("로컬 LAN 선택의 실제 일반 Fort 필요");if (!lan_) lan_=std::make_unique<LanRuntime>();CloseLanLobby();lan_->choosing=true;
     const auto address=LanServerAddress(client_.Configuration());
-    const auto body="<h2>"+LanHtmlText(client_.Translate("Local TCP/IP Battle"))+"</h2><p>"+LanHtmlText(client_.Translate("Server"))+": "+LanHtmlText(address)+"\n$Button="+client_.Translate("Host Local Battle")+",Connect,2\n$Button="+client_.Translate("Join Local Battle")+",Connect,3\n$Button="+client_.Translate("Server Address")+",Connect,4\n$Button="+client_.Translate("Cancel")+",Connect,6\n";
+    const auto body="<h2>"+LanHtmlText(client_.Translate("Local TCP/IP Battle"))+"</h2><p>"+LanHtmlText(client_.Translate("Server"))+": "+LanHtmlText(address)+"\n$Menu="+client_.Translate("Host Local Battle")+",Connect,2\n$Menu="+client_.Translate("Join Local Battle")+",Connect,3\n$Menu="+client_.Translate("Server Address")+",Connect,4\n$Menu="+client_.Translate("Connect to Multiplayer Server")+",Connect,7\n$Menu="+client_.Translate("Find Multiplayer Server")+",Connect,9\n$Button="+client_.Translate("Cancel")+",Connect,6\n";
     lan_->serial=rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(body),0,440,0);popup_.clear();page_={};state_.phase=ClientPhase::Dialog;pageName_="lan";RebuildControls();
 }
 // 옵션 행의 독립 주소 편집은 기존 옵션에 남고 LAN 선택의 주소 편집만 선택 화면을 재개한다.
 void UberGump::ResumeLanChoiceAfterInput() { if (lan_ && lan_->choosing) OpenLanChoice(); }
+// 공통 문자/클립보드 입력을 재사용하며 잘못된 값은 저장하거나 소켓에 전달하지 않는다.
+void UberGump::OpenMetaServerInput() {
+    if (!world_ || !editor_) throw std::logic_error("직접 메타 접속의 실제 Fort 없음");
+    SaveFortNameDialogContext context;context.editor.now=[this] { return client_.WallSeconds(); };BindTextClipboard(context.editor,textClipboard_);
+    context.translate=[this](auto text) { return FontBytes(client_.Translate(text)); };
+    context.editorAccept=[this](auto value) {
+        RootServerEndpoint endpoint; // 전체 검사 성공 뒤에만 사용자 설정과 후속 접속 주소를 갱신한다.
+        try { endpoint=ParseMultiplayerServerAddress(value,client_.Configuration().GetInt("rootServerBasePort")); }
+        catch (const std::invalid_argument&) {
+            const auto body="<p>"+LanHtmlText(client_.Translate("Invalid server address. Enter IPv4[:port], port 1-65535."))+"\n$Button="+client_.Translate("OK")+",Tell,Blank\n";
+            rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(body),0,440,0);rebuild_=true;return false;
+        }
+        editor_->directMetaEndpoint=endpoint.host+":"+std::to_string(endpoint.port);client_.Configuration().Set("multiplayerServerAddress",editor_->directMetaEndpoint);
+        client_.Input().PushCommand(0x020000c4U,0,8);return true;
+    };
+    context.editorCancel=[this] { client_.Input().PushCommand(0x020000c4U,0,1); }; // 취소는 입력을 저장하지 않고 실제 연결 선택으로 돌아간다.
+    std::string initial;client_.Configuration().ReadString("multiplayerServerAddress",initial);
+    rawButtons_->Menus()->ShowScenarioInputDialog(std::move(context),"Multiplayer Server IPv4[:port]?",initial,80,false);rebuild_=true;
+}
+// ACK/메타 성공을 합성하지 않고 원본 State19의 실제 Fort/Core/CS 설치를 예약한다.
+void UberGump::RequestMetaServer(bool direct) {
+    if (!world_ || !editor_ || !client_.SurfaceStorage()->ownerMode.fort || client_.GameplayGlobals()->world.editor) throw std::logic_error("메타 접속은 일반 Fort에서만 시작 가능합니다");
+    if (direct && editor_->directMetaEndpoint.empty()) throw std::logic_error("직접 메타 접속의 유효 주소 없음");
+    if (!direct) editor_->directMetaEndpoint.clear();editor_->directMetaFailed=false;CloseLanLobby();
+    auto state=client_.LocalStateGlobals()->State();state.next[0]=19;state.next[0x40/4]=0;state.next[0x44/4]=0xffffffffU;
+}
 // 명시 host/join을 열고 이미 열린 host의 Start 요청은 같은 대기실에서만 수행한다.
 void UberGump::StartLanLobby(bool host,bool startOnly) {
     if (!world_ || !editor_ || !client_.SurfaceStorage()->ownerMode.fort || client_.GameplayGlobals()->world.editor) throw std::logic_error("로컬 LAN 대기실의 실제 일반 Fort 필요");if (!lan_) lan_=std::make_unique<LanRuntime>();
