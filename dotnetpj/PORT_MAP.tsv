@@ -3358,8 +3358,8 @@ cpppj/src/zacket/LocalMissionTransport.cpp	Netstorm.Net/LocalMissionZone.cs	5756
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionTransport.Runtime.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionTransport.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionZone.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
-cpppj/src/o/AiImprovedStrategy.cpp	Netstorm.Core/Original/AiImprovedStrategy.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
-cpppj/src/o/AiImprovedStrategy.h	Netstorm.Core/Original/AiImprovedStrategy.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
-cpppj/src/o/AiImprovedDirector.cpp	Netstorm.Core/Original/AiImprovedDirector.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
-cpppj/src/o/AiImprovedDirector.h	Netstorm.Core/Original/AiImprovedDirector.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiImproved.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	session
+cpppj/src/o/AiImprovedStrategy.cpp	Netstorm.Core/Original/AiImprovedStrategy.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
+cpppj/src/o/AiImprovedStrategy.h	Netstorm.Core/Original/AiImprovedStrategy.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
+cpppj/src/o/AiImprovedDirector.cpp	Netstorm.Core/Original/AiImprovedDirector.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
+cpppj/src/o/AiImprovedDirector.h	Netstorm.Core/Original/AiImprovedDirector.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiImproved.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	session

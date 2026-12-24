@@ -173,7 +173,7 @@ public sealed class AiImprovedDirector
             plan.PathGeneration = plan.Generation;
         }
 
-        AiFootholdStatus status = Need(_hooks.Advance)(token, plan.Foothold.X, plan.Foothold.Y);
+        AiFootholdStatus status = Need(_hooks.Advance)(token, plan.Foothold.WayX, plan.Foothold.WayY); // 우회 중이면 경유점, 아니면 거점 자체다.
         bool valid = Need(_hooks.PathPoint)(token, out float x, out float y);
         AiImprovedStrategy.NoteAiBridgeProgress(plan, status, valid, x, y, _now(), entry.BridgePeriod, entry.BridgeStock, _weights);
         if (!plan.Foothold.Valid)

@@ -146,6 +146,14 @@ public sealed class AiImprovedWorld
     public bool[] TempleAlive { get; } = new bool[9];
     /// <summary>자기 사제가 포획/억류 상태면 참이다.</summary>
     public bool PriestCaptured { get; set; }
+    /// <summary>적 섬에 다리를 직접 이을 때 향할 객체 번호다(주 적의 신전, 신전이 없고 사제 포획 기능이 있으면 주 적의 사제). 0이면 없다.</summary>
+    public uint LinkTarget { get; set; }
+    /// <summary>그 객체의 발자국 중심 가로다.</summary>
+    public float LinkX { get; set; }
+    /// <summary>그 객체의 발자국 중심 세로다.</summary>
+    public float LinkY { get; set; }
+    /// <summary>자기 신전의 지면 그래프가 이미 그 객체가 선 지면과 이어져 있으면 참이다(걷는 운반체가 건너갈 수 있다).</summary>
+    public bool Linked { get; set; }
     /// <summary>칸 (x,y)의 점유 상태다. 비어 있으면 모든 칸이 열린 하늘이다.</summary>
     public Func<int, int, AiCell>? Cell { get; set; }
 }
@@ -210,7 +218,13 @@ public sealed record AiImprovedWeights
     public double ForceFloor { get; init; } = 150.0;
     /// <summary>기존 다리 탐색이 연속으로 이만큼 실패하면 그 거점을 포기한다(한 번의 실패는 재고 조각이 바뀌면 풀릴 수 있다).</summary>
     public int SearchFailureLimit { get; init; } = 3;
-    /// <summary>기존 화력이 기간 안에 표적 체력의 이 배수를 넘게 줄 수 있으면 과잉으로 보고 추가 배치를 받지 않는다.</summary>
+    /// <summary>우회 경로가 거친 격자로 이 걸음(한 걸음 4칸)을 넘으면 그 거점을 포기한다.</summary>
+    public int DetourLimitSteps { get; init; } = 60;
+    /// <summary>자기 화력 합이 적 화력 합의 이 배수 이상일 때만 적 섬에 직접 잇는다(우세할 때의 마무리).</summary>
+    public double LinkForceRatio { get; init; } = 1.0;
+    /// <summary>연결 거점의 점수다. 통상 거점보다 항상 높고 구출 거점만 이를 앞선다.</summary>
+    public double LinkScore { get; init; } = 1000.0;
+    /// <summary>지금 피해율이 기간 안에 표적 체력의 이 배수를 넘게 줄 수 있으면 과잉으로 보고 추가 배치 점수를 최소(1)로 낮춘다.</summary>
     public double SaturationRatio { get; init; } = 2.0;
     /// <summary>기존 화력이 충분한 표적의 배치 점수를 나누는 값이다.</summary>
     public int CoveredDivisor { get; init; } = 4;
@@ -257,8 +271,27 @@ public sealed record AiImprovedWeights
 /// <param name="Y">다리를 보낼 세로 좌표다.</param>
 /// <param name="Score">고를 때의 점수다(추가 성과 × 거리 할인 − 위험).</param>
 /// <param name="Rescue">자기 사제 구출 거점이면 참이다.</param>
-/// <remarks>2026-12-24 cpppj AiImprovedFoothold를 옮겼다. 기본값(default)이 cpppj의 빈 거점 <c>{}</c>과 같다.</remarks>
-public readonly record struct AiImprovedFoothold(bool Valid, uint Target, float X, float Y, double Score, bool Rescue);
+/// <param name="WayX">지금 다리를 보낼 경유점의 가로다. 직선으로 닿는 거점이면 X와 같고, 우회 중이면 우회 경로 위에서 지금 직선으로 닿는 가장 먼 지점이다.</param>
+/// <param name="WayY">지금 다리를 보낼 경유점의 세로다.</param>
+/// <param name="Detour">자기 지면에서 거점까지의 직선이 막혀 우회 경로를 따르는 중이면 참이다.</param>
+/// <param name="Link">적 섬에 다리를 직접 잇는 연결 거점이면 참이다. 좌표는 적 신전(또는 사제)의 중심이며 열린 하늘·사거리 조건을 보지 않는다.</param>
+/// <remarks>2026-12-24 cpppj AiImprovedFoothold를 옮겼다. 기본값(default)이 cpppj의 빈 거점 <c>{}</c>과 같다. 같은 날 CP-AI20-T1의 경유점·우회 표식을 더했다.</remarks>
+public readonly record struct AiImprovedFoothold(bool Valid, uint Target, float X, float Y, double Score, bool Rescue, float WayX = 0f, float WayY = 0f, bool Detour = false, bool Link = false);
+
+/// <summary>우회 경로를 찾는 거친 격자다. 지도를 4칸 블록 64×64개로 나누고, 자기 다리·본진이 있는 블록에서 남의 섬·다리·시설이 없는 블록만 밟아 가는 걸음 수를 적는다.</summary>
+/// <remarks>원본 다리 탐색은 목표와의 거리만 줄여 가므로 섬을 돌아가지 못한다. 이 격자의 경로를 경유점 삼아 한 구간씩 직선으로 이어 가게 한다.
+/// 2026-12-24 cpppj CP-AI20-T1의 AiRouteField를 옮겼다.</remarks>
+public sealed class AiRouteField
+{
+    /// <summary>블록 한 변의 칸 수다.</summary>
+    public const int Cell = 4;
+    /// <summary>한 변의 블록 수다(256칸 지도).</summary>
+    public const int Size = 64;
+    /// <summary>자기 지면에서의 걸음 수다. 닿지 못하면 -1이다.</summary>
+    public short[] Steps { get; } = new short[Size * Size];
+    /// <summary>한 걸음 앞 블록의 번호다. 출발 블록과 닿지 못한 블록은 -1이다.</summary>
+    public short[] Parent { get; } = new short[Size * Size];
+}
 
 /// <summary>마지막 평가가 낸 결론이다. 관측(로그·덤프)용이며 게임 판단에는 쓰지 않는다.</summary>
 /// <remarks>2026-12-24 cpppj AiImprovedReason을 옮겼다.</remarks>
@@ -278,7 +311,7 @@ public enum AiImprovedReason : byte
     AllCovered,
     /// <summary>남은 후보가 모두 손실 상한을 넘는다.</summary>
     TooDangerous,
-    /// <summary>남은 후보 지점이 모두 섬·시설 위이거나, 자기 지면에서 그 지점까지의 직선이 남의 섬·다리에 가로막혀 있다.</summary>
+    /// <summary>남은 후보 지점이 모두 섬·시설 위이거나, 자기 지면에서 그 지점까지 직선으로도 우회로도 닿을 수 없다.</summary>
     Blocked,
     /// <summary>적 화력이 자기 화력보다 훨씬 커서 전진하지 않고 본진에서 버틴다.</summary>
     Outgunned,
@@ -462,6 +495,8 @@ public static class AiImprovedStrategy
     private const int MaximumReservations = 64;
     /// <summary>제외 목록이 끝없이 자라지 않게 하는 상한이다.</summary>
     private const int MaximumHolds = 64;
+    /// <summary>우회 격자의 네 이웃 방향이다(동·남·서·북 고정 순서).</summary>
+    private static readonly int[][] RouteNeighbors = [[1, 0], [0, 1], [-1, 0], [0, -1]];
     /// <summary>아직 거점에 다가간 적이 없음을 뜻하는 거리다.</summary>
     private const double Far = 1.0e9;
     /// <summary>세 판본이 공유하는 기본 가중치다. 한 번 만든 기본값을 모든 호출이 공유한다.</summary>
@@ -674,6 +709,69 @@ public static class AiImprovedStrategy
     /// <returns>남은 필요 가치다.</returns>
     private static double Need(AiImprovedTargetNote note) => (double)note.Value * (1.0 - note.Coverage);
 
+    /// <summary>한 번의 평가 안에서 우회 격자를 필요할 때 한 번만 만든다.</summary>
+    /// <remarks>2026-12-24 cpppj CP-AI20-T1의 RouteCache를 옮겼다.</remarks>
+    private sealed class RouteCache
+    {
+        /// <summary>만들어 둔 격자다. 아직 만들지 않았으면 null이다(cpppj의 built 표식에 해당한다).</summary>
+        private AiRouteField? _field;
+
+        /// <summary>처음 필요할 때 만들고 같은 격자를 돌려준다.</summary>
+        /// <param name="world">현재 스냅샷이다.</param>
+        /// <returns>이번 평가의 우회 격자다.</returns>
+        public AiRouteField Get(AiImprovedWorld world) => _field ??= BuildAiRouteField(world);
+    }
+
+    /// <summary>좌표가 속한 블록 번호다. 지도 밖이면 -1이다.</summary>
+    /// <param name="x">가로 좌표다.</param><param name="y">세로 좌표다.</param>
+    /// <returns>블록 번호 또는 -1이다.</returns>
+    private static int RouteBlock(double x, double y)
+    {
+        int bx = (int)Math.Floor(x) / AiRouteField.Cell, by = (int)Math.Floor(y) / AiRouteField.Cell;
+        if (x < 0.0 || y < 0.0 || bx >= AiRouteField.Size || by >= AiRouteField.Size)
+        {
+            return -1;
+        }
+
+        return by * AiRouteField.Size + bx;
+    }
+
+    /// <summary>거점 (x,y)로 가는 우회 경로 위에서 지금 다리를 보낼 경유점을 정한다. 거점 쪽에서부터 거슬러 오며, 가장 가까운 자기 지면에서 직선으로 닿는 첫 블록 중심을 고른다.
+    /// 그런 블록이 없으면 출발 쪽에서 아직 자기 지면이 닿지 않은 첫 블록 중심을 쓴다(원본 탐색이 시도하고, 못 가면 정체 판단이 포기한다).</summary>
+    /// <param name="world">현재 스냅샷이다.</param><param name="field">이번 평가의 우회 격자다.</param><param name="x">거점 가로다.</param><param name="y">거점 세로다.</param>
+    /// <param name="weights">전략 가중치다.</param><param name="wayX">경유점 가로를 받는 곳이다.</param><param name="wayY">경유점 세로를 받는 곳이다.</param>
+    private static void RouteWaypoint(AiImprovedWorld world, AiRouteField field, double x, double y, AiImprovedWeights weights, out double wayX, out double wayY)
+    {
+        wayX = x;
+        wayY = y;
+        int block = RouteBlock(x, y);
+        double fallbackX = x, fallbackY = y;
+        // 부모 사슬을 따라 출발 블록까지 거슬러 간다. 사슬 길이는 걸음 수를 넘지 않는다.
+        for (int guard = 0; block >= 0 && guard <= AiRouteField.Size * AiRouteField.Size; ++guard)
+        {
+            double cx = (block % AiRouteField.Size) * AiRouteField.Cell + AiRouteField.Cell / 2, cy = (block / AiRouteField.Size) * AiRouteField.Cell + AiRouteField.Cell / 2;
+            double distance = NearestAnchor(world, cx, cy, out double ax, out double ay);
+            if (distance >= weights.ArriveDistance)
+            {
+                if (ClearLine(world, ax, ay, cx, cy))
+                {
+                    wayX = cx;
+                    wayY = cy;
+                    return;
+                }
+
+                // 출발 쪽에 더 가까운 미도달 블록으로 계속 바꿔 간다.
+                fallbackX = cx;
+                fallbackY = cy;
+            }
+
+            block = field.Parent[block];
+        }
+
+        wayX = fallbackX;
+        wayY = fallbackY;
+    }
+
     /// <summary>거점을 포기하고 표적을 실패 기한만큼 제외한다.</summary>
     /// <param name="plan">전략 상태다.</param><param name="now">게임 논리 시각이다.</param><param name="weights">전략 가중치다.</param>
     private static void FailFoothold(AiImprovedPlan plan, double now, AiImprovedWeights weights)
@@ -877,15 +975,119 @@ public static class AiImprovedStrategy
         return Min(1.0, dps * horizonSeconds / health);
     }
 
+    /// <summary>우회 격자를 만든다. 출발 블록은 번호 오름차순으로 넣고 이웃은 동·남·서·북 순서로 넓혀 같은 입력이면 같은 경로가 나온다.
+    /// 점유 조회(world.Cell)가 없으면 모든 블록을 지날 수 있다.</summary>
+    /// <remarks>출발 블록(자기 다리·본진)에서 너비 우선으로 넓힌다. 블록 16칸 가운데 하나라도 남의 것이면 지날 수 없다. 2026-12-24 cpppj CP-AI20-T1의 BuildAiRouteField를 옮겼다.</remarks>
+    /// <param name="world">현재 스냅샷이다.</param>
+    /// <returns>걸음 수와 부모 블록을 채운 격자다.</returns>
+    public static AiRouteField BuildAiRouteField(AiImprovedWorld world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        var field = new AiRouteField();
+        Array.Fill(field.Steps, (short)-1);
+        Array.Fill(field.Parent, (short)-1);
+        const int size = AiRouteField.Size, cell = AiRouteField.Cell;
+        var passable = new sbyte[size * size]; // 0 미확인, 1 지날 수 있음, 2 막힘이다. 필요한 블록만 점유를 읽는다.
+        // 블록의 16칸을 처음 볼 때만 읽어 둔다.
+        bool Open(int block)
+        {
+            if (passable[block] != 0)
+            {
+                return passable[block] == 1;
+            }
+
+            passable[block] = 1;
+            if (world.Cell is not null)
+            {
+                int left = (block % size) * cell, top = (block / size) * cell;
+                // 한 칸이라도 남의 섬·다리·시설이면 막힌 블록이다.
+                for (int dy = 0; dy < cell && passable[block] == 1; ++dy)
+                {
+                    // 한 줄의 네 칸을 왼쪽부터 본다.
+                    for (int dx = 0; dx < cell; ++dx)
+                    {
+                        if (world.Cell(left + dx, top + dy) == AiCell.Foreign)
+                        {
+                            passable[block] = 2;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            return passable[block] == 1;
+        }
+
+        var queue = new List<int>(size * size);
+        // 자기 지면이 있는 블록을 걸음 0의 출발점으로 넣는다.
+        void Seed(double x, double y)
+        {
+            int block = RouteBlock(x, y);
+            if (block >= 0 && field.Steps[block] < 0)
+            {
+                field.Steps[block] = 0;
+                queue.Add(block);
+            }
+        }
+
+        Seed(world.HomeX, world.HomeY);
+        // 자기 다리 표본을 스냅샷 순서로 넣은 뒤 블록 번호 순서로 정렬해 출발 순서를 고정한다.
+        foreach (RawPathPoint anchor in world.Anchors)
+        {
+            Seed(anchor.X, anchor.Y);
+        }
+
+        queue.Sort();
+        // 들어간 순서대로 꺼내며 이웃을 넓힌다.
+        for (int head = 0; head < queue.Count; ++head)
+        {
+            int block = queue[head];
+            int bx = block % size, by = block / size;
+            // 네 이웃을 고정 순서(동·남·서·북)로 본다.
+            foreach (int[] step in RouteNeighbors)
+            {
+                int nx = bx + step[0], ny = by + step[1];
+                if (nx < 0 || ny < 0 || nx >= size || ny >= size)
+                {
+                    continue;
+                }
+
+                int next = ny * size + nx;
+                if (field.Steps[next] >= 0 || !Open(next))
+                {
+                    continue;
+                }
+
+                field.Steps[next] = (short)(field.Steps[block] + 1);
+                field.Parent[next] = (short)block;
+                queue.Add(next);
+            }
+        }
+
+        return field;
+    }
+
     /// <summary>거점 좌표 하나를 평가한다. 지도 밖·막힌 칸·이미 자기 지면 가까이·손실 상한 초과·직선 경로 차단이면 값이 없고, 아니면 점수를 돌려준다.
+    /// 직선이 막혀 있으면 우회 격자의 걸음 수(×4칸)를 다리 거리로 쓰며, 우회로도 닿지 못하거나 걸음 한도를 넘으면 값이 없다.
     /// reason에는 값이 없는 이유(TooDangerous/Blocked/InPosition)를 적는다. 지도 가장자리 밖이면 reason을 바꾸지 않는다.</summary>
-    /// <remarks>지도 가장자리·이미 확보한 위치·손실 상한을 차례로 걸러 낸 뒤 점수를 계산한다.</remarks>
+    /// <remarks>공개 평가는 자기만의 우회 격자를 쓴다(여러 지점을 견주는 선택 함수는 격자 하나를 나눠 쓴다).</remarks>
     /// <param name="world">현재 스냅샷이다.</param><param name="note">표적 메모다.</param><param name="target">표적 객체다(현재 계산에는 쓰지 않는다).</param>
     /// <param name="x">거점 가로다.</param><param name="y">거점 세로다.</param><param name="weights">전략 가중치다.</param><param name="reason">값이 없는 이유를 받는 곳이다.</param>
     /// <returns>점수 또는 null이다.</returns>
     public static double? ScoreAiFootholdPoint(AiImprovedWorld world, AiImprovedTargetNote note, AiImprovedUnit target, double x, double y, AiImprovedWeights weights, ref AiImprovedReason reason)
     {
         _ = target;
+        return ScorePoint(world, note, x, y, weights, ref reason, new RouteCache(), out _);
+    }
+
+    /// <summary>거점 좌표 평가의 본체다. 우회가 필요하면 detour에 참을 적는다(경유점은 고른 뒤에 한 번만 계산한다).</summary>
+    /// <remarks>지도 가장자리·이미 확보한 위치·손실 상한·경로를 차례로 걸러 낸 뒤 점수를 계산한다. 2026-12-24 cpppj CP-AI20-T1의 ScorePoint를 옮겼다.</remarks>
+    /// <param name="world">현재 스냅샷이다.</param><param name="note">표적 메모다.</param><param name="x">거점 가로다.</param><param name="y">거점 세로다.</param><param name="weights">전략 가중치다.</param>
+    /// <param name="reason">값이 없는 이유를 받는 곳이다.</param><param name="route">이번 평가가 나눠 쓰는 우회 격자다.</param><param name="detour">우회가 필요하면 참을 받는 곳이다.</param>
+    /// <returns>점수 또는 null이다.</returns>
+    private static double? ScorePoint(AiImprovedWorld world, AiImprovedTargetNote note, double x, double y, AiImprovedWeights weights, ref AiImprovedReason reason, RouteCache route, out bool detour)
+    {
+        detour = false;
         double limit = (double)world.MapLimit;
         if (!(x > weights.EdgeMargin && y > weights.EdgeMargin && x < limit - weights.EdgeMargin && y < limit - weights.EdgeMargin))
         {
@@ -927,13 +1129,23 @@ public static class AiImprovedStrategy
             return null;
         }
 
+        double travel = distance; // 다리로 가야 하는 거리다.
         if (!ClearLine(world, ax, ay, x, y))
         {
-            reason = AiImprovedReason.Blocked;
-            return null;
+            // 직선이 막혔으면 우회 격자로 닿는지 본다.
+            int block = RouteBlock(x, y);
+            short steps = block < 0 ? (short)-1 : route.Get(world).Steps[block];
+            if (steps < 0 || steps > weights.DetourLimitSteps)
+            {
+                reason = AiImprovedReason.Blocked;
+                return null;
+            }
+
+            travel = Max(distance, (double)steps * AiRouteField.Cell);
+            detour = true;
         }
 
-        double score = Need(note) * 100.0 / (100.0 + distance * weights.DistanceScale) - threat * weights.ThreatWeight;
+        double score = Need(note) * 100.0 / (100.0 + travel * weights.DistanceScale) - threat * weights.ThreatWeight;
         if (!(score > 0.0))
         {
             reason = AiImprovedReason.TooDangerous;
@@ -958,6 +1170,7 @@ public static class AiImprovedStrategy
         AiImprovedFoothold best = default;
         bool anyTarget = false, anyNeed = false, anyDanger = false, anyInPosition = false, anyBlocked = false;
         double standoff = Standoff(world);
+        var route = new RouteCache();
         // 표적 메모를 번호 순서로 방문한다. 동점은 먼저 나온 후보가 유지된다.
         foreach (AiImprovedTargetNote note in plan.Targets)
         {
@@ -1017,7 +1230,7 @@ public static class AiImprovedStrategy
 
                     double x = Math.Floor(target.X + dx * radius), y = Math.Floor(target.Y + dy * radius); // 칸 좌표로 내려 판본 사이의 소수 차이를 없앤다.
                     AiImprovedReason local = AiImprovedReason.None;
-                    double? score = ScoreAiFootholdPoint(world, note, target, x, y, weights, ref local);
+                    double? score = ScorePoint(world, note, x, y, weights, ref local, route, out bool detour);
                     if (!score.HasValue)
                     {
                         if (local == AiImprovedReason.TooDangerous) anyDanger = true;
@@ -1028,10 +1241,17 @@ public static class AiImprovedStrategy
 
                     if (!best.Valid || score.Value > best.Score)
                     {
-                        best = new AiImprovedFoothold(true, note.Sid, (float)x, (float)y, score.Value, note.Rescue);
+                        best = new AiImprovedFoothold(true, note.Sid, (float)x, (float)y, score.Value, note.Rescue, (float)x, (float)y, detour);
                     }
                 }
             }
+        }
+
+        if (best.Valid && best.Detour)
+        {
+            // 고른 거점이 우회 거점이면 지금 보낼 경유점을 한 번 계산한다.
+            RouteWaypoint(world, route.Get(world), best.X, best.Y, weights, out double wayX, out double wayY);
+            best = best with { WayX = (float)wayX, WayY = (float)wayY };
         }
 
         if (best.Valid) reason = AiImprovedReason.Selected;
@@ -1045,7 +1265,7 @@ public static class AiImprovedStrategy
     }
 
     /// <summary>전략을 한 번 평가한다. 표적 메모·예정 화력·제외 목록을 갱신하고 거점을 유지/교체/해제한다. 평가 주기와 무관하게 호출 즉시 계산한다.</summary>
-    /// <remarks>표적 메모 갱신 → 관문(주 적·기능·자원) → 손실 창과 후퇴·전력 열세 → 현재 거점 재평가 → 새 거점 선택 순서다.</remarks>
+    /// <remarks>표적 메모 갱신 → 관문(주 적·기능·자원) → 손실 창과 후퇴·전력 열세 → 연결 거점(마무리) → 현재 거점 재평가 → 새 거점 선택 순서다.</remarks>
     /// <param name="plan">갱신할 전략 상태다.</param><param name="world">현재 스냅샷이다.</param><param name="weights">전략 가중치다.</param>
     public static void EvaluateAiImprovedPlan(AiImprovedPlan plan, AiImprovedWorld world, AiImprovedWeights weights)
     {
@@ -1195,6 +1415,37 @@ public static class AiImprovedStrategy
 
         bool rescueOnly = !economyReady || retreating || outgunned; // 자원이 먼저이거나 후퇴 중이거나 열세인 동안에는 구출 표적만 다리를 쓴다.
         AiImprovedFoothold candidate = ChooseAiFoothold(world, plan, weights, out AiImprovedReason chooseReason, rescueOnly);
+        // 마무리: 사격 시설로 적을 깎아도 사제를 잡으려면 걷는 운반체가 건너갈 지면 연결이 필요하다. 우세할 때 적 신전(없으면 사제) 쪽으로 원본의 신전 연결 목표처럼 다리를 직접 잇는다.
+        bool linkPossible = !rescueOnly && world.LinkTarget != 0 && !world.Linked && guns > 0 && ownPower >= enemyPower * weights.LinkForceRatio;
+        bool rescueCandidate = candidate.Valid && candidate.Rescue;
+        if (plan.Foothold.Valid && plan.Foothold.Link)
+        {
+            // 연결 거점은 표적 메모·지점 평가 대신 연결 여부만 본다.
+            if (world.Linked && plan.Foothold.Target == world.LinkTarget)
+            {
+                Hold(plan, plan.Foothold.Target, now + weights.ReachedHoldSeconds);
+                ClearFoothold(plan);
+                ++plan.Counters.Reached;
+                plan.Reason = AiImprovedReason.Reached;
+                return;
+            }
+
+            if (linkPossible && plan.Foothold.Target == world.LinkTarget && !rescueCandidate)
+            {
+                // 표적이 움직였으면(사제) 좌표만 따라간다.
+                plan.Foothold = plan.Foothold with { X = world.LinkX, WayX = world.LinkX, Y = world.LinkY, WayY = world.LinkY };
+                plan.Reason = AiImprovedReason.Kept;
+                return;
+            }
+
+            ClearFoothold(plan); // 우세를 잃었거나 표적이 사라졌다.
+        }
+
+        if (linkPossible && !rescueCandidate && !IsHeld(plan, world.LinkTarget, now))
+        {
+            candidate = new AiImprovedFoothold(true, world.LinkTarget, world.LinkX, world.LinkY, weights.LinkScore, false, world.LinkX, world.LinkY, false, true);
+        }
+
         if (plan.Foothold.Valid)
         {
             AiImprovedTargetNote? note = FindNote(plan.Targets, plan.Foothold.Target);
@@ -1210,7 +1461,8 @@ public static class AiImprovedStrategy
             else
             {
                 AiImprovedReason local = AiImprovedReason.None;
-                double? rescored = ScoreAiFootholdPoint(world, note, target, plan.Foothold.X, plan.Foothold.Y, weights, ref local);
+                var route = new RouteCache();
+                double? rescored = ScorePoint(world, note, plan.Foothold.X, plan.Foothold.Y, weights, ref local, route, out bool detour);
                 if (NearestAnchor(world, target.X, target.Y, out _, out _) <= Standoff(world))
                 {
                     // 자기 다리가 표적을 사거리 안에 두었다.
@@ -1235,10 +1487,23 @@ public static class AiImprovedStrategy
                 else
                 {
                     bool rescueSwitch = candidate.Valid && candidate.Rescue && !plan.Foothold.Rescue; // 구출은 유지 시간과 무관하게 바로 갈아탄다.
-                    bool betterSwitch = candidate.Valid && candidate.Target != plan.Foothold.Target && now - plan.FootholdSince >= weights.MinimumHoldSeconds && candidate.Score > rescored.Value * weights.SwitchRatio;
+                    bool betterSwitch = candidate.Valid && (candidate.Link || (candidate.Target != plan.Foothold.Target && now - plan.FootholdSince >= weights.MinimumHoldSeconds && candidate.Score > rescored.Value * weights.SwitchRatio)); // 연결 거점은 바로 갈아탄다.
                     if (!rescueSwitch && !betterSwitch)
                     {
-                        plan.Foothold = plan.Foothold with { Score = rescored.Value };
+                        double wayX = plan.Foothold.X, wayY = plan.Foothold.Y;
+                        if (detour)
+                        {
+                            RouteWaypoint(world, route.Get(world), plan.Foothold.X, plan.Foothold.Y, weights, out wayX, out wayY);
+                        }
+
+                        if ((float)wayX != plan.Foothold.WayX || (float)wayY != plan.Foothold.WayY)
+                        {
+                            // 경유점이 앞으로 옮겨 갔으면 다리가 우회로를 따라 나아간 것이다.
+                            plan.LastProgress = now;
+                            plan.SearchFailures = 0;
+                        }
+
+                        plan.Foothold = plan.Foothold with { WayX = (float)wayX, WayY = (float)wayY, Detour = detour, Score = rescored.Value };
                         plan.Reason = AiImprovedReason.Kept;
                         return;
                     }

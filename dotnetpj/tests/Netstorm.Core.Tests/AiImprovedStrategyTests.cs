@@ -1,6 +1,6 @@
 // 20차 개선 AI(CP-AI20): 전략 판본 선택·표적 분류·실제 피해율 관측·중복 화력 감점·핵심 표적 가산·전진 거점 선택·자기 사제 구출·정체 복구·손실 창·전력 열세 관문과
 // 세션 연결 계층(AiImprovedDirector)의 수명/경로 전환, 기존 다리 전략의 Foothold 관문을 게임 실행 없이 검사한다.
-// 근거: cpppj tests/AiImprovedStrategyTests.cpp의 17건 전부다. 입력과 기대값은 cpppj 시험과 같다.
+// 근거: cpppj tests/AiImprovedStrategyTests.cpp의 19건 전부다. 입력과 기대값은 cpppj 시험과 같다.
 // (2026-12-24 신규: AGENTS.md 20차 목표의 dotnetpj 이식)
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
@@ -438,11 +438,76 @@ public sealed class AiImprovedStrategyTests
         Evaluate(walled, wall);
         Assert.True(walled.Foothold.Valid);
         Assert.Equal(132.0f, walled.Foothold.X);
-        // 벽에 틈(y < 100)이 있어도 직선이 벽을 지나는 후보는 빠지고, 벽 바깥으로 직선이 닿는 후보가 없으면 포기한다(돌아가는 길은 기존 다리 탐색이 찾지 못한다).
-        wall.Cell = static (x, y) => x >= 90 && x <= 95 && y >= 100 ? AiCell.Foreign : AiCell.Open;
-        AiImprovedPlan gap = ImprovedPlan();
-        Evaluate(gap, wall);
-        Assert.True(!gap.Foothold.Valid || gap.Foothold.Y < 112.0f); // 고른다면 틈 위쪽으로 직선이 지나는 북쪽 후보뿐이다.
+    }
+
+    /// <summary>우회(CP-AI20-T1): 직선이 남의 섬에 막혀도 거친 격자(4칸 블록)로 돌아가는 길이 있으면 거점을 고르고, 그 길 위에서 지금 직선으로 닿는 가장 먼 블록을 경유점으로 삼아 한 구간씩 나아간다.</summary>
+    [Fact]
+    public void DetoursAroundBlockedLine()
+    {
+        AiImprovedWorld world = BaseWorld();
+        AiImprovedPlan plan = ImprovedPlan();
+        Add(world, 21, 2, AiTargetKind.Workshop, 150, 128, 3000);
+        world.Cell = static (x, y) => x >= 90 && x <= 95 && y >= 100 ? AiCell.Foreign : AiCell.Open; // 남의 섬이 x 90~95를 y 100부터 아래로 막고 위쪽(y < 100)만 열려 있다.
+        AiRouteField field = AiImprovedStrategy.BuildAiRouteField(world);
+        // 블록 번호다.
+        static int At(int bx, int by) => by * AiRouteField.Size + bx;
+        // 자기 다리 (60,128)와 본진 (40,128)의 블록이 출발점이다.
+        Assert.Equal(0, field.Steps[At(15, 32)]);
+        Assert.Equal(0, field.Steps[At(10, 32)]);
+        Assert.Equal(-1, field.Parent[At(15, 32)]);
+        // 벽 블록은 못 지나고, 틈(by 24)을 돌아 (137,115) 블록까지 31걸음이다.
+        Assert.Equal(-1, field.Steps[At(22, 30)]);
+        Assert.Equal(-1, field.Steps[At(23, 25)]);
+        Assert.Equal(15, field.Steps[At(22, 24)]);
+        Assert.Equal(31, field.Steps[At(34, 28)]);
+        Evaluate(plan, world);
+        // 우회 걸음이 가장 짧은 북서 후보다.
+        Assert.True(plan.Foothold.Valid);
+        Assert.True(plan.Foothold.Detour);
+        Assert.Equal(21u, plan.Foothold.Target);
+        Assert.Equal(137.0f, plan.Foothold.X);
+        Assert.Equal(115.0f, plan.Foothold.Y);
+        // 벽 위쪽 모퉁이 블록 (22,24)의 중심: 자기 다리에서 직선으로 닿는 가장 먼 경로 블록이다.
+        Assert.Equal(90.0f, plan.Foothold.WayX);
+        Assert.Equal(98.0f, plan.Foothold.WayY);
+        // 다리가 경유점 근처까지 가면(자기 다리 표본이 생기면) 경유점이 벽 너머로 옮겨 가고, 그 변화가 진척으로 기록된다.
+        double before = plan.LastProgress;
+        world.Anchors.Add(new RawPathPoint(90.0f, 98.0f));
+        world.Now += 10;
+        Evaluate(plan, world);
+        Assert.True(plan.Foothold.Valid);
+        Assert.Equal(AiImprovedReason.Kept, plan.Reason);
+        Assert.Equal(world.Now, plan.LastProgress);
+        Assert.True(plan.LastProgress > before);
+        // 모퉁이에서 거점 (137,115)까지의 직선은 아직 벽 끝 칸 (95,100)에 걸리지만, 거점이 속한 블록의 중심 (138,114)까지는 열려 있어 그곳이 경유점이 된다.
+        Assert.True(plan.Foothold.Detour);
+        Assert.Equal(138.0f, plan.Foothold.WayX);
+        Assert.Equal(114.0f, plan.Foothold.WayY);
+        // 벽을 넘어서면 거점까지 직선이 열려 우회가 끝난다.
+        world.Anchors.Add(new RawPathPoint(98.0f, 98.0f));
+        world.Now += 10;
+        Evaluate(plan, world);
+        Assert.True(plan.Foothold.Valid);
+        Assert.False(plan.Foothold.Detour);
+        Assert.Equal(137.0f, plan.Foothold.WayX);
+        Assert.Equal(115.0f, plan.Foothold.WayY);
+        Assert.Equal(world.Now, plan.LastProgress);
+        // 우회 걸음 한도(60걸음)를 넘는 먼 길은 고르지 않는다: 틈을 지도 위쪽 끝(y < 16)에만 두면 왕복이 너무 길다.
+        AiImprovedWorld far = BaseWorld();
+        AiImprovedPlan giveUp = ImprovedPlan();
+        Add(far, 21, 2, AiTargetKind.Workshop, 150, 128, 3000);
+        far.Cell = static (x, y) => x >= 90 && x <= 95 && y >= 16 ? AiCell.Foreign : AiCell.Open;
+        Evaluate(giveUp, far);
+        Assert.False(giveUp.Foothold.Valid);
+        Assert.Equal(AiImprovedReason.Blocked, giveUp.Reason);
+        // 점유 조회가 없으면 모든 블록이 열려 있고 격자는 출발 블록에서의 맨해튼 걸음이다. 같은 입력은 같은 격자를 낸다.
+        AiImprovedWorld open = BaseWorld();
+        AiRouteField first = AiImprovedStrategy.BuildAiRouteField(open), second = AiImprovedStrategy.BuildAiRouteField(open);
+        Assert.Equal(first.Steps, second.Steps);
+        Assert.Equal(first.Parent, second.Parent);
+        Assert.Equal(5, first.Steps[At(20, 32)]);
+        Assert.Equal(8, first.Steps[At(15, 40)]);
+        Assert.Equal(42, first.Steps[At(0, 0)]);
     }
 
     /// <summary>자원 연결이 먼저이고, 미션이 다리/접근 기능을 끄면 전진하지 않는다. 자원 다리가 오래 할 일이 없으면 공격 거점에 쓴다.</summary>
@@ -807,6 +872,91 @@ public sealed class AiImprovedStrategyTests
         Assert.True(saver.Foothold.Rescue);
     }
 
+    /// <summary>마무리(연결 거점): 우세할 때는 통상 거점보다 먼저 적 신전(없으면 사제) 쪽으로 다리를 직접 잇고, 지면이 이어지면 끝낸다. 열세이거나 사격 시설이 없으면 잇지 않는다.</summary>
+    [Fact]
+    public void LinksToEnemyIslandWhenSuperior()
+    {
+        AiImprovedWorld world = BaseWorld();
+        AiImprovedPlan plan = ImprovedPlan();
+        Add(world, 21, 2, AiTargetKind.Workshop, 150, 100, 3000);
+        Add(world, 22, 2, AiTargetKind.Temple, 160, 128, 5000);
+        world.LinkTarget = 22;
+        world.LinkX = 160;
+        world.LinkY = 128;
+        Evaluate(plan, world);
+        // 자기 사격 시설이 없으면 통상 거점(워크샾)이다.
+        Assert.True(plan.Foothold.Valid);
+        Assert.False(plan.Foothold.Link);
+        Assert.Equal(21u, plan.Foothold.Target);
+        Add(world, 10, 1, AiTargetKind.Gun, 40, 120, 600, 16, 20);
+        Add(world, 11, 1, AiTargetKind.Gun, 40, 124, 600, 16, 20);
+        world.Now += 2;
+        Evaluate(plan, world);
+        // 우세(32 ≥ 0)하면 유지 시간과 무관하게 신전 중심으로 바로 갈아탄다.
+        Assert.True(plan.Foothold.Valid);
+        Assert.True(plan.Foothold.Link);
+        Assert.Equal(22u, plan.Foothold.Target);
+        Assert.Equal(160.0f, plan.Foothold.X);
+        Assert.Equal(128.0f, plan.Foothold.Y);
+        Assert.Equal(160.0f, plan.Foothold.WayX);
+        Assert.False(plan.Foothold.Detour);
+        Assert.Equal(2u, plan.Generation);
+        world.Now += 2;
+        Evaluate(plan, world);
+        Assert.True(plan.Foothold.Link);
+        Assert.Equal(AiImprovedReason.Kept, plan.Reason);
+        Assert.Equal(2u, plan.Generation);
+        // 적 화력(40)이 자기 화력(32)을 넘으면 연결을 그만두고 통상 거점으로 돌아간다.
+        Add(world, 30, 2, AiTargetKind.Gun, 220, 220, 600, 40, 9);
+        world.Now += 2;
+        Evaluate(plan, world);
+        Assert.True(plan.Foothold.Valid);
+        Assert.False(plan.Foothold.Link);
+        world.Units.RemoveAt(world.Units.Count - 1);
+        world.Now += 30;
+        Evaluate(plan, world);
+        Assert.True(plan.Foothold.Link);
+        Assert.Equal(22u, plan.Foothold.Target);
+        // 지면이 이어지면 도달로 끝내고 그 표적을 잠시 뺀 뒤 통상 거점을 본다.
+        world.Linked = true;
+        world.Now += 2;
+        Evaluate(plan, world);
+        Assert.False(plan.Foothold.Valid);
+        Assert.Equal(AiImprovedReason.Reached, plan.Reason);
+        Assert.Equal(1u, plan.Counters.Reached);
+        world.Now += 2;
+        Evaluate(plan, world);
+        Assert.True(plan.Foothold.Valid);
+        Assert.False(plan.Foothold.Link);
+        Assert.Equal(21u, plan.Foothold.Target);
+        // 구출 표적이 있으면 연결보다 구출이 먼저다. 자원이 먼저인 동안(구출만 허용)에도 연결하지 않는다.
+        AiImprovedWorld rescue = BaseWorld();
+        AiImprovedPlan saver = ImprovedPlan();
+        rescue.PriestCaptured = true;
+        rescue.LinkTarget = 22;
+        rescue.LinkX = 160;
+        rescue.LinkY = 128;
+        Add(rescue, 10, 1, AiTargetKind.Gun, 40, 120, 600, 16, 20);
+        Add(rescue, 22, 2, AiTargetKind.Temple, 160, 128, 5000);
+        Add(rescue, 40, 2, AiTargetKind.Carrier, 120, 60, 100, 0, 0, true);
+        Evaluate(saver, rescue);
+        Assert.True(saver.Foothold.Valid);
+        Assert.True(saver.Foothold.Rescue);
+        Assert.False(saver.Foothold.Link);
+        Assert.Equal(40u, saver.Foothold.Target);
+        AiImprovedWorld poor = BaseWorld();
+        AiImprovedPlan waiter = ImprovedPlan();
+        poor.ResourcesReady = false;
+        poor.LinkTarget = 22;
+        poor.LinkX = 160;
+        poor.LinkY = 128;
+        Add(poor, 10, 1, AiTargetKind.Gun, 40, 120, 600, 16, 20);
+        Add(poor, 22, 2, AiTargetKind.Temple, 160, 128, 5000);
+        Evaluate(waiter, poor);
+        Assert.False(waiter.Foothold.Valid);
+        Assert.Equal(AiImprovedReason.EconomyFirst, waiter.Reason);
+    }
+
     /// <summary>거점 진동 방지: 유지 시간 안에는 더 좋은 후보가 생겨도 갈아타지 않고, 그 뒤에도 충분히 더 좋아야 갈아탄다.</summary>
     [Fact]
     public void Hysteresis()
@@ -931,6 +1081,10 @@ public sealed class AiImprovedStrategyTests
         Assert.Equal(1, advances);
         Assert.Equal(plan.Foothold.X, lastX);
         Assert.Equal(plan.Foothold.Y, lastY);
+        // 직선으로 닿는 거점이면 경유점은 거점 자체다(디렉터는 경유점으로 진행한다).
+        Assert.Equal(plan.Foothold.WayX, lastX);
+        Assert.Equal(plan.Foothold.WayY, lastY);
+        Assert.False(plan.Foothold.Detour);
         Assert.True(director.Bridges(0x2000));
         Assert.Equal(1, resets);
         Assert.Equal(2, advances);

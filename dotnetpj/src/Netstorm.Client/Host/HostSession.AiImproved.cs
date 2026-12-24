@@ -134,6 +134,7 @@ public sealed partial class HostSession
     /// <exception cref="InvalidOperationException">AI 런타임 장치(TYPE·섬·지형·화신·내용물 조회)가 미연결이다.</exception>
     /// <remarks>2026-12-24 추가. 근거: cpppj RawCampaignSession.cpp의 AiImprovedSnapshot이다. 지도 위에 실제로 놓인 객체(상태 바이트 하위 4비트 0, TYPE 70 이상)만 번호 순서로 읽고,
     /// 자기 다리는 다리 출발점 표본(anchor)으로, 자기 사격 시설과 적 표적만 전략 계산에 넘긴다.
+    /// 연결 표적(LinkTarget·LinkX/Y·Linked)은 cpppj 연결 거점(마무리 단계)의 같은 규칙으로 채운다.
     /// 유닛·자기 다리의 좌표는 원본 배치·사격이 쓰는 발자국 중심(004adea0, 본진과 같은 AiFootCenter)이다. 슬롯 좌표는 발자국의 먼 쪽 모서리라 그대로 쓰면 큰 건물이 어긋난다(cpppj 수정 반영).</remarks>
     public AiImprovedWorld AiImprovedSnapshot(uint token)
     {
@@ -203,6 +204,28 @@ public sealed partial class HostSession
         result.ResourcesReady = AiImprovedRead(raw, 0x2d0) != 0;
         result.GeyserIdle = AiImprovedRead(raw, 0x2d4) == 2 && AiImprovedRead(raw, 0x3cc) == 0;
         result.PriestCaptured = AiPriestCaptured(result.Owner);
+        // 마무리용 연결 표적: 원본 준비가 적어 둔 주 적의 신전(+2a8), 신전이 없고 CAPTURE_ENEMY_PRIEST(0x100)가 있으면 주 적의 사제(+2a0)다. 지도 위에 있을 때만 쓴다.
+        uint enemyTemple = AiImprovedRead(raw, 0x2a8), enemyPriest = AiImprovedRead(raw, 0x2a0), ownGraph = AiImprovedRead(raw, 0x298);
+        uint linkNumber = enemyTemple != 0 ? enemyTemple : (abilities & 0x100u) != 0 ? enemyPriest : 0u;
+        if (linkNumber != 0 && linkNumber < (uint)Pool.Capacity && linkNumber <= 65535 && (Pool.Slot(unchecked((int)linkNumber))[11] & 0x0f) == 0)
+        {
+            float[] center = AiFootCenter(unchecked((int)linkNumber));
+            result.LinkTarget = linkNumber;
+            result.LinkX = MathF.Floor(center[0]);
+            result.LinkY = MathF.Floor(center[1]);
+            if (enemyTemple != 0)
+            {
+                result.Linked = AiImprovedRead(raw, 0x2ac) == ownGraph; // 원본이 같은 프레임에 읽어 둔 적 신전 그래프다.
+            }
+            else
+            {
+                // 사제는 발밑 지면(hash 0)의 그래프로 본다.
+                int cx = (int)result.LinkX, cy = (int)result.LinkY;
+                ushort surface = cx >= 0 && cy >= 0 && cx < 256 && cy < 256 ? surfaces[cy * 256 + cx] : (ushort)0;
+                result.Linked = surface != 0 && (_aiGraph ?? throw new InvalidOperationException("개선 AI 스냅샷 그래프 조회 미연결")).GraphFor(surface) == ownGraph;
+            }
+        }
+
         uint technologyParent = player.Technology(unchecked((int)result.Owner));
         if (technologyParent != 0 && technologyParent < (uint)Pool.Capacity && technologyParent <= 65535)
         {
