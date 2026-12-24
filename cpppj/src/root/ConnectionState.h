@@ -20,6 +20,7 @@ public:
     std::uint32_t modeFlags{},localLaunch{},assertions{},exitRequested{}; //004d21b8/004d21cc/004d8ac4/004d2204의별도현재DWORD다.
     std::uint32_t udpBroadcastId{},ipxBroadcastId{}; //004d21d8/dc의 현재 일반 연결 번호이며 노드 토큰이나 OS 핸들이 아니다. 최초BSS는0이다.
     std::int32_t challengeStateCount{}; //004d21e0의현재signed개수이며LAN모드해석은1로쓴뒤마지막증가로2를만든다.
+    bool allowRemoteConnections{}; // 11.01의 명시 rootAllowRemoteConnections 설정이다. 원문 모드 비트/직렬화와 별개이며 기본은 LAN 전용이다.
 };
 struct ConnectionHooks {
     std::function<void(std::string_view,std::string_view,std::uint32_t)> assertion; //선택된원문표현식/파일/줄진단이며진단복귀뒤쓰기도보존한다.

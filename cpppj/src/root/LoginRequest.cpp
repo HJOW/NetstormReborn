@@ -23,6 +23,11 @@ void Put(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value,st
 }
 LoginRequest::LoginRequest(ConnectionState& state,TransceiverTransport& transport,ChallengeStore& challenges,LoginRequestHooks hooks)
     :state_(state),transport_(transport),challenges_(challenges),hooks_(std::move(hooks)) {}
+bool RootLoginPeerAllowed(const ConnectionState& state,std::span<const std::uint8_t,20> peer,const std::function<std::array<std::uint8_t,20>()>& localAddress) {
+    if (Read(peer,0,2)!=2) return true; // 원문 비IPv4 프로토콜의 별도 경계를 유지한다.
+    if (state.allowRemoteConnections) return RootPeerAddressAllowed(peer,true); // 명시 서버에는 로컬 어댑터와 다른 공인/사설 참가자도 입장할 수 있다.
+    const auto local=Need(localAddress)();const auto localIP=Read(local,4),peerIP=Read(peer,4);return peerIP==0x0100007fU || (localIP&0xffffU)==(peerIP&0xffffU);
+}
 std::unique_ptr<SocketDevice> LoginRequest::ClaimSocket(std::uint32_t token) {
     const auto found=sockets_.find(token);if (found==sockets_.end()) throw std::out_of_range("R CCh가 소비할 생존 socket 이전 토큰 없음");auto socket=std::move(found->second);sockets_.erase(found);return socket;
 }
@@ -34,9 +39,7 @@ void LoginRequest::Install() {
 void LoginRequest::Receive(std::int32_t sender,o::PacketConnection& connection,std::span<const std::uint8_t> request) {
     if (state_.exitRequested) { Need(transport_.Lifecycle().exit)(0);throw std::logic_error("R1Ch _exit 장치가 복귀했습니다"); }
     if (!(state_.modeFlags&kChallengeMode)) Need(transport_.Lifecycle().assertion)("smModeFlags & smCHAL","c:\\ns\\r\\r.cpp",1206);
-    if (Read(connection.address,0,2)==2) {
-        const auto local=Need(hooks_.localAddress)();const auto localIP=Read(local,4),peerIP=Read(connection.address,4);if (peerIP!=0x0100007fU && (localIP&0xffffU)!=(peerIP&0xffffU)) return; // 원문의 loopback 한 주소 예외와 낮은WORD 서브넷 비교를 보존한다.
-    }
+    if (!RootLoginPeerAllowed(state_,connection.address,hooks_.localAddress)) return; // 소켓 수락과 별개의 로그인 subnet 관문에도 같은 명시 정책을 적용한다.
     const auto zone=std::bit_cast<std::int8_t>(static_cast<std::uint8_t>(Read(request,19,1)));
     const auto valid=[&] { return zone>0 && zone<state_.challengeStateCount && state_.challenges.at(static_cast<std::size_t>(zone))!=0; }; // signed BYTE/현재 설정 개수/현재 토큰을 같은 순서로 평가한다.
     if (sender>0) {

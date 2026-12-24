@@ -37,13 +37,18 @@ struct SocketDevice::System { // 같은 accept 계열이 공유하는 실제 WSA
     ~System() { if (!result) WSACleanup(); } // 성공한 시작 한 번만 마지막 owner에서 반납한다.
 };
 SocketDevice::~SocketDevice() { Close(); } // 자기 핸들을 반납한 뒤 공유 WSA owner가 소멸한다.
+bool RootPeerAddressAllowed(std::span<const std::uint8_t,20> address,bool allowRemote) { // 송신 정책과 독립인 수락 대상의 실제 주소만 판정한다.
+    sockaddr_in peer{};std::memcpy(&peer,address.data(),sizeof(peer));
+    if (Local(peer)) return true;const auto first=address[4];return allowRemote && peer.sin_family==AF_INET && first>0 && first<224;
+}
+void SocketDevice::AllowRemotePeers(bool allow) { remotePeers_=allow; } // 현재 listener와 앞으로 수락할 자식만 이 값을 사용한다.
 bool SocketDevice::IsOpen() const { return socket_!=kInvalidSocket; } // 실제 소켓0도 현대 OS의 유효한 반환이면 보존한다.
 void SocketDevice::Close() { if (IsOpen()) { closesocket(Socket(socket_));socket_=kInvalidSocket; }flags_&=~0x40U; } // 원문 close의 반환 무시와 기존 오류 보존을 유지한다.
 void SocketDevice::CloseNative() {
     if (flags_&8U) throw std::logic_error("R 관리 명령의 원문 Zlocal 메모리 장치 미연결");if ((flags_&0x40U) && IsOpen()) { if (flags_&0x400U) Sleep(500);closesocket(Socket(socket_));socket_=kInvalidSocket; }error_=WSAGetLastError();flags_&=~0x40U; // 기존 RAII Close와 달리 원문 호출 시점의 오류를 캡처하고 부모 노드를 보존한다.
 }
 std::unique_ptr<SocketDevice> SocketDevice::Detach() {
-    auto result=std::make_unique<SocketDevice>();result->system_=system_;result->socket_=socket_;result->flags_=flags_;result->error_=error_;result->peer_=peer_;socket_=kInvalidSocket;return result; // 할당 성공 뒤에만 옛 핸들을 무효화한다. 새 소유자가 최종 close 권한과 WSA 수명을 유지한다.
+    auto result=std::make_unique<SocketDevice>();result->system_=system_;result->socket_=socket_;result->flags_=flags_;result->error_=error_;result->peer_=peer_;result->remotePeers_=remotePeers_;socket_=kInvalidSocket;return result; // 할당 성공 뒤에만 옛 핸들을 무효화한다. 새 소유자가 최종 close 권한과 WSA 수명을 유지한다.
 }
 void SocketDevice::PrepareTransferredStream() { flags_=0x444U;error_=0;peer_.fill(0); } // 새 CCh inline socket 초기값이며 실제 socket/WSA를 새로 열지 않는다.
 void SocketDevice::FinishTransferredStream() { const auto address=QueryPeerAddress();if ((std::uint32_t(address[0])|(std::uint32_t(address[1])<<8U))==AF_INET) flags_=0x54U; } // listener 비트를 상속한 이전 장치를 그대로 CCh stream으로 사용하지 않는다.
@@ -87,8 +92,8 @@ std::int32_t SocketDevice::Status() { if (flags_&0x220U) return 0;return Ready(t
 std::int32_t SocketDevice::Accept(std::unique_ptr<SocketDevice>& accepted) {
     if (!(flags_&0x80U)) return Error(WSAEINVAL);const auto ready=Ready(false);if (ready<=0) return ready;
     sockaddr_in peer{};int size=sizeof(peer);const auto socket=::accept(Socket(socket_),reinterpret_cast<sockaddr*>(&peer),&size);if (socket==INVALID_SOCKET) return Error(WSAGetLastError());
-    if (!Local(peer)) { closesocket(socket);return Error(WSAEACCES); } // 사용자 지시의 LAN 범위를 벗어난 연결을 상위 노드에 공개하지 않는다.
-    try { auto child=std::make_unique<SocketDevice>();child->system_=system_;child->socket_=socket;child->flags_=flags_;child->error_=error_;child->peer_=Address(peer);accepted=std::move(child); } catch (...) { closesocket(socket);throw; }
+    if (!RootPeerAddressAllowed(Address(peer),remotePeers_)) { closesocket(socket);return Error(WSAEACCES); } // 명시 허용하지 않은 원격 상대와 비유니캐스트는 기존처럼 반납한다.
+    try { auto child=std::make_unique<SocketDevice>();child->system_=system_;child->socket_=socket;child->flags_=flags_;child->error_=error_;child->peer_=Address(peer);child->remotePeers_=remotePeers_;accepted=std::move(child); } catch (...) { closesocket(socket);throw; }
     return 1;
 }
 std::int32_t SocketDevice::Receive(std::span<std::uint8_t> bytes) {

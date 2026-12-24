@@ -63,5 +63,7 @@ void Configuration::Startup(std::string_view root) {
     ReadInt("chalServerBadMajorVersion",values_.badMajorVersion);ReadInt("chalServerBadMinorVersion",values_.badMinorVersion);static_cast<void>(ReadString("chalServerPassword",values_.password));ReadInt("chalServerLimitPirates",values_.legacyLimitPirates);
     ReadInt("rootServerNumChalStatesWIN32",connections_.challengeStateCount);Need(hooks_.log)(0,"rootServerNumChalStates = "+std::to_string(connections_.challengeStateCount)+"\n");ReadInt("rootServerNumChalStatesPerProcess",values_.challengeStatesPerProcess);
     InterpretMode(connections_,[this](auto key,auto& value) { ReadInt(key,value); }); // 원문 세 임시0 옵션/OR·LAN1/마지막개수+1은 기존 같은 부모를 쓴다.
+    std::int32_t remote{};ReadInt("rootAllowRemoteConnections",remote);connections_.allowRemoteConnections=remote!=0; // 설정 생략/다시 읽기는 기본 LAN 경계로 돌아간다.
+    Need(hooks_.log)(0,"RemoteConnections="+std::to_string(connections_.allowRemoteConnections ? 1:0)+"\n"); // 서버가 실제 읽은 수락 정책을 시작 로그에서 확인한다.
 }
 }

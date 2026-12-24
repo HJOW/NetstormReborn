@@ -1,0 +1,84 @@
+{
+  "unit": 1562,
+  "host": "HJOW-Athlon",
+  "goalComplete": false,
+  "remotePolicyImplemented": true,
+  "focusTests": 8,
+  "failedChecks": 0,
+  "runs": {
+    "root": {
+      "mode": "root",
+      "port": 26180,
+      "remoteServer": true,
+      "passed": true,
+      "binarySha256": "cc36db160d953fdbf661016fe3e87d036d63e8c4654e70d80850914bbf81b402",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 1
+        }
+      ],
+      "protectedUnchanged": true,
+      "remoteServerPolicyRead": true
+    },
+    "udp": {
+      "mode": "udp",
+      "port": 26380,
+      "remoteServer": false,
+      "passed": false,
+      "binarySha256": "cc36db160d953fdbf661016fe3e87d036d63e8c4654e70d80850914bbf81b402",
+      "exits": {
+        "host": 1,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": false,
+        "bot": false
+      },
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 1
+        }
+      ],
+      "protectedUnchanged": true
+    },
+    "udp-r2": {
+      "mode": "udp",
+      "port": 26580,
+      "remoteServer": false,
+      "passed": true,
+      "binarySha256": "cc36db160d953fdbf661016fe3e87d036d63e8c4654e70d80850914bbf81b402",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 1
+        }
+      ],
+      "protectedUnchanged": true
+    }
+  },
+  "netstormSha256": "cc36db160d953fdbf661016fe3e87d036d63e8c4654e70d80850914bbf81b402",
+  "rootSha256": "228ec62e34371090df427cdabebb48940a807f34d1f5ffb52b9faabe03c3795b",
+  "remaining": [
+    "CP-MPSTART-1 간헐 고정 Login 수신",
+    "CM-DAIS-MP-1 희생/랭크/사망 안내",
+    "최종 전체 회귀/배포/문서"
+  ]
+}

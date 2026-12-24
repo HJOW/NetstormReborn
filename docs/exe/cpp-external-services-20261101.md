@@ -1,5 +1,7 @@
 # 외부 접속 기능 목록과 구 클라이언트 검증 비활성화 — 단위684
 
+**2026-12-24 / CP1562 서버 수락:** 새 R.exe의 `rootAllowRemoteConnections=1`은 TCP listener/accepted/CCh 이전과 1Ch 로그인 subnet 관문에만 공인 유니캐스트 참가자를 허용한다(기본0/LAN 전용). 서버 운영자의 명시 설정이며 UDP 공지·진단/관리 송신이나 외부 공식 서버 검색을 켜지 않는다. 실제 명시 설정의 R에 두 클라이언트 메타/전투 진입·종료0을 확인했다. 공인 주소 경계는 순수 바이트 검사이며 실물 WAN 시험은 아니다. 기본 UDP 시작의 간헐 Login 수신 결함은 CP-MPSTART-1로 계속 수정한다. [서버 사용법/검증](cpp-remote-root-server-1562-20261224.md).
+
 **2026-12-24 / CP1561 직접 메타 접속 추가:** Multiplayer → Connect → `Connect to Multiplayer Server`에서 사용자가 확정한 숫자 `IPv4[:포트]`로 TCP 로그인한다. 해당 메타 전송과 이를 인계한 게임 전송에 한해 공인 유니캐스트 IPv4 목적지/상대 수락을 허용한다. 전투는 원본 P2P이므로 명시 접속한 서버의 참가자 주소/게임 포트에도 연결할 수 있다. 주소 입력은 DNS를 사용하지 않고 고정 서버도 제공하지 않는다. 기존 UDP 검색·직접 선택하지 않은 LAN 전송의 범위는 그대로다. 폐기 7f/80·공식 서버 자동 접속·온라인 클라이언트 검증은 비활성 상태를 유지한다. 아래 과거의 '모든 TCP는 사설 주소만 허용'은 기본 LAN 경로에 대한 기록이며 이 사용자 직접 접속 경로에는 적용하지 않는다. R.exe의 공인 원격 수락 정책은 후속 검증 대상으로 남아 있고, 이번 실제 접속 검증은 loopback의 R/elecpj 단독 Node 서버다. [계약](cpp-multiplayer-server-address-1560-20261224.md)·[실행 근거](../testing/cpp-direct-server-1561-20261224.md).
 
 **2026-11-08 / 1163 갱신:** 명시 접속요청의 hostname을 OS gethostbyname으로 해석한다. OS 설정 DNS/hosts/LLMNR 등에 이름 질의가 생길 수 있으며 첫IPv4가loopback/RFC1918/link-local일 때만 실제TCP접속한다. 뒤사설주소 재검색/공인IP접속·폐기7f/80/온라인유효성검증 복구는 없다. 과거의 DNS 미사용/숫자IPv4만 지원 표기는 당시 상태이며 현재는 이 범위로 대체한다. 레지스트리 기본값 조회는 읽기 전용 OS환경 계약이고 폐기security.dat/검증은 연결하지 않는다. [1163 근거](cpp-lan-environment-contracts-20261108.md).

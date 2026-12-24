@@ -10,6 +10,7 @@ struct LoginRequestHooks { // 현재 프로세스 장치와 실제 CCh 로그인
     std::function<void(std::uint32_t,std::uint32_t,std::span<std::uint8_t>)> login; // 실제 CCh 토큰/원문 고정1/현재 요청을0044e940에 전달한다. 성공 응답을 합성하지 않는다.
     std::function<void(std::int32_t,std::string_view)> log; // 실제 선택된 level/완성된 줄번호·문구다.
 };
+bool RootLoginPeerAllowed(const ConnectionState& state,std::span<const std::uint8_t,20> peer,const std::function<std::array<std::uint8_t,20>()>& localAddress); // 명시 원격 허용 시 subnet 제한을 해제하고, 기본값에서는 원문 loopback/낮은 WORD 비교를 보존한다.
 class LoginRequest final { // 등록 뒤 같은 전송/CCh 장치와 이 부모는 receiver보다 오래 살아야 한다.
 public:
     LoginRequest(ConnectionState& state,TransceiverTransport& transport,ChallengeStore& challenges,LoginRequestHooks hooks); // 생성은 실제 소켓/파일/서버를 열지 않는다.

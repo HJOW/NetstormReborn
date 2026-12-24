@@ -21,15 +21,20 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=24180)
     parser.add_argument("--mode", choices=("root", "node", "udp", "invalid", "refused", "timeout"), default="root")
+    parser.add_argument("--remote-server", action="store_true")  # R의 명시 원격 허용 설정을 실제 읽기/로그인 경로에서 확인한다.
     args = parser.parse_args()
+    if not 1024 <= args.port <= 64800:
+        parser.error("검사 시작 포트는 1024..64800 범위여야 합니다")
+    if args.remote_server and args.mode not in ("root", "udp"):
+        parser.error("--remote-server는 R을 사용하는 root/udp 사례에만 적용합니다")
     output = args.output.resolve();output.mkdir(parents=True, exist_ok=False)
     port = choose_port(args.port)  # 병행 세션 포트 충돌은 자기 서버를 시작하기 전에 다른 묶음으로 재시도한다.
     before = protection()  # 기존 원본·fixture·AGENTS의 내용과 경로를 게임 실행 전에 보존한다.
     data = output / "game";shutil.copytree(ROOT / "assets/game-data", data)
     shutil.copy2(ROOT / "cpppj/build/bin/Release/R.exe", data / "R.exe")
-    (data / "d/user.cfg").write_text(f"rootMode=1\nuseIPAsLanProtocol=1\nrootServerBasePort={port}\nrootServerBroadcastPort={port+1}\n", encoding="utf8")
+    (data / "d/user.cfg").write_text(f"rootMode=1\nuseIPAsLanProtocol=1\nrootServerBasePort={port}\nrootServerBroadcastPort={port+1}\nrootAllowRemoteConnections={1 if args.remote_server else 0}\n", encoding="utf8")
     processes = {};logs = [];silent = None  # 직접 만든 프로세스와 자기 파일/무응답 검사 소켓만 소유한다.
-    result = dict(mode=args.mode, port=port, passed=False,
+    result = dict(mode=args.mode, port=port, remoteServer=args.remote_server, passed=False,
                   binarySha256=hashlib.sha256((ROOT / "cpppj/build/bin/Release/Netstorm.exe").read_bytes()).hexdigest())
     try:
         if args.mode == "timeout":
@@ -116,6 +121,9 @@ def main():
             silent.close()
         result["protectedUnchanged"] = protection() == before
         result["passed"] &= result["protectedUnchanged"]
+        if args.remote_server and args.mode in ("root", "udp"):
+            result["remoteServerPolicyRead"] = "RemoteConnections=1" in (output / "server.log").read_text(encoding="utf8", errors="replace")
+            result["passed"] &= result["remoteServerPolicyRead"]
         (output / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n", encoding="utf8")
     print(json.dumps({key:value for key,value in result.items() if key != "observations"}, ensure_ascii=False))
     return 0 if result["passed"] else 1

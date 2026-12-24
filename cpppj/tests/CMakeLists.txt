@@ -4215,3 +4215,9 @@ target_sources(netstorm_tests PRIVATE MultiplayerServerAddressTests.cpp)
 add_executable(netstorm_multiplayer_address_tests FocusedTestMain.cpp MultiplayerServerAddressTests.cpp)
 target_link_libraries(netstorm_multiplayer_address_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_multiplayer_address_tests)
+
+# 명시 원격 R 설정의 수락/로그인 경계와 기존 실제 WinSock 동작을 함께 확인한다.
+target_sources(netstorm_tests PRIVATE RootRemotePeerTests.cpp)
+add_executable(netstorm_root_remote_tests FocusedTestMain.cpp RootRemotePeerTests.cpp RootSocketDeviceTests.cpp)
+target_link_libraries(netstorm_root_remote_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_root_remote_tests)

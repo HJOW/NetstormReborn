@@ -5,6 +5,7 @@
 #include <span>
 
 namespace netstorm::root { // 실제 OS 핸들/WSA 수명과 LAN IPv4 경계만 담당한다.
+bool RootPeerAddressAllowed(std::span<const std::uint8_t,20> address,bool allowRemote); // TCP 수락 전 실제 IPv4를 검사한다. 기본 LAN 범위와 명시 원격 유니캐스트 범위를 구별하며 소켓을 열지 않는다.
 class SocketDevice final { // 생성은 WSA/소켓을 열지 않으며 명시 Open/Listen에서만 시작한다.
 public:
     SocketDevice()=default; // 최초 무효 핸들과 오류0만 구성한다.
@@ -12,6 +13,7 @@ public:
     SocketDevice(const SocketDevice&)=delete;SocketDevice& operator=(const SocketDevice&)=delete; // OS 핸들의 닫기 권한을 복제하지 않는다.
     bool OpenDatagram(std::uint32_t port); // IPv4 UDP wildcard bind/broadcast를 열고 실제 실패는false/LastError로 보존한다.
     bool Listen(std::uint32_t port); // R의 TCP wildcard listener를 backlog4로 연다.
+    void AllowRemotePeers(bool allow); // 명시 서버 설정을 TCP listener에만 적용한다. UDP·진단 송신 정책은 바꾸지 않는다.
     bool ConnectStream(std::span<const std::uint8_t,20> destination); //004875c0의 IPv4/client TCP 옵션·선택 nonblocking/connect를 실행한다. 주소 tail의 실제 모드와 LAN 경계를 사용한다.
     std::int32_t Accept(std::unique_ptr<SocketDevice>& accepted); //88760의 select0→accept이며0은준비없음/-1은오류/1은새 실제 소켓이다.
     std::int32_t Receive(std::span<std::uint8_t> bytes); //88a90의 select0→한번 recv이며 TCP EOF도 오류로 반환한다.
@@ -37,6 +39,7 @@ private:
     static constexpr std::uintptr_t kInvalidSocket=~std::uintptr_t{}; // 포인터 절삭 없이 Windows INVALID_SOCKET을 표현한다.
     std::uintptr_t socket_{kInvalidSocket};std::uint32_t flags_{};std::int32_t error_{}; // 실제 핸들/구현된 현재 플래그/마지막 OS 오류다.
     std::array<std::uint8_t,20> peer_{}; // TCP accept가 쓴 실제 주소이며 UDP 수신 주소는 caller의 현재20BYTE에 쓴다.
+    bool remotePeers_{}; // 수락 자식과 CCh 소켓 이전이 보존하는 명시 원격 참가자 허용 상태다.
     bool Open(std::uint32_t port,bool stream); // 기존 생존 핸들 교체를 거부하고 실제 socket/bind/listen 순서를 수행한다.
     std::int32_t Ready(bool writing); // 원문0초 select의 error/현재 read 또는 write 준비를 읽는다.
     std::int32_t Error(std::int32_t code); // 같은 마지막 코드와 원문 socket 오류 bit2000을 기록한다.

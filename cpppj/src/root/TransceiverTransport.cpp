@@ -39,7 +39,7 @@ std::uint32_t TransceiverTransport::Open(std::uint32_t port,std::uint32_t capaci
 }
 // 생성자와 표 공개를 분리해 상위 초기화가 현재 broadcast 번호를 원문 위치에서 다시 읽게 한다.
 std::uint32_t TransceiverTransport::CreateServer(std::uint32_t port,std::uint32_t sender,std::uint32_t capacity,bool listener) {
-    auto socket=std::make_unique<SocketDevice>();if (listener) static_cast<void>(socket->Listen(port));else static_cast<void>(socket->OpenDatagram(port));
+    auto socket=std::make_unique<SocketDevice>();if (listener) { socket->AllowRemotePeers(connections_.allowRemoteConnections);static_cast<void>(socket->Listen(port)); }else static_cast<void>(socket->OpenDatagram(port));
     const auto token=Adopt(std::move(socket),sender,listener ? 8U:capacity,listener,capacity);if (listener) InitializePending(connections_);return token; // 실제 열기 실패도 같은 노드/두 시각·버퍼를 만들며 상위에서 정리한다.
 }
 // 원문 주소 parser가 만든 낮은WORD 포트와 TCP/UDP 분기를 실제 기존 장치에 전달한다.
