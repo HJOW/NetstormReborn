@@ -123,3 +123,17 @@ test('일반 안내의 Idle 미연결은 wall 조회 전이며 기존 Warning/�
     const invalid = statusScene(); invalid.hooks.translate = () => '%d'; assert.throws(() => new MessageGump(invalid.create, invalid.hooks).construct(TOKEN, 7, 1, 4), TypeError);
     const noNul = statusScene(); noNul.hooks.playerText = () => new Uint8Array([65]); assert.throws(() => new MessageGump(noNul.create, noNul.hooks).construct(TOKEN, 7, 1, 4), RangeError);
 });
+
+// 피격·Spell 획득(12~14)은 원문 문구·10초·Idle, Cheated(15)는 경고음 뒤 현재 Player 색·이름·기한 없음, 19는 거부한다(cpppj 1566, 2026-12-24 WB E3008).
+test('MessageGump_AttackSpellCheated: 12~15는 원문 문구와 기한을 따른다', () => {
+    const cases = [[12, 1, '~E~rYour island is under attack!', 0, 12.5], [13, 1, '~E~rYour units are under attack!', 0, 12.5], [14, 1, '~E~rA Spell was collected ', 0, 12.5], [15, 3, '~E~wcurrent~w Cheated', 1, 0]];
+    for (const [kind, player, expected, sounds, deadline] of cases) {
+        const node = new MessageGumpNode(), name = new Uint8Array(40); name.set(Buffer.from('before\0', 'latin1')); let shown = null, sound = 0, idle = 0;
+        const hooks = { node: () => node, constructText: () => {}, challenge: () => 0, playerName: () => {}, playerText: () => name,
+            warningSound: () => { sound++; name.set(Buffer.from('current\0', 'latin1')); }, translate: (value) => value, style: (_, value) => { shown = value; },
+            wallSeconds: () => 2.5, idle: () => { idle++; }, fit: () => {} };
+        new MessageGump(new GumpCreateState(), hooks).construct(TOKEN, kind, player, 0);
+        assert.equal(shown, expected, String(kind)); assert.equal(sound, sounds); assert.equal(node.deadline, deadline); assert.equal(idle, deadline ? 1 : 0);
+        assert.throws(() => new MessageGump(new GumpCreateState(), hooks).construct(TOKEN, 19, 1, 0), /미복원/);
+    }
+});

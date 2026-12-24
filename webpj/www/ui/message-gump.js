@@ -8,9 +8,10 @@ import { TextGumpNode } from './text-gump.js';
 const VTABLE = 0x517b60; const COLORS = 'brwgmylo'; const INACTIVE_COLORS = 'brwumylo';
 const TIME_TEXT = '~E~yGame Time~r:~w %d:%02d:%02d'; const PAUSE_TEXT = '~E~wGame Paused!';
 // 원본 10.78에서 복원한 종류다. 다른 종류는 공통 생성 전에 거부한다.
-const SUPPORTED = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 16, 17, 18]);
+// 보호 PE 004d0600의 18칸 분기표 전체다. 12~15(섬·유닛 피격·Spell 획득·Cheated)는 cpppj 1566을 따라 2026-12-24 WB E3008에서 더했다.
+const SUPPORTED = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
 // 실제 첫 이름 포인터를 소비하는 종류다. 그 밖에는 이름 조회의 효과만 수행한다.
-const NAMED = new Set([2, 3, 4, 5, 6, 7, 8]);
+const NAMED = new Set([2, 3, 4, 5, 6, 7, 8, 15]); // 15(Cheated)도 이름을 서식에 쓴다(2026-12-24 WB E3008).
 
 // 선택된 이름/시계/소리/Idle 경계만 현재 위치에서 요구한다.
 function need(hook) { if (typeof hook !== 'function') throw new Error('메시지의 선택된 실제 장치 미연결'); return hook; }
@@ -113,7 +114,10 @@ export class MessageGump {
         const named = (pattern) => { const translated = h.translate(pattern); h.style(token, formatWarningMessage(translated, text(firstName, true))); };
         // 두 이름 안내는 번역 효과 뒤 현재 parameter의 두 번째 주소를 조회한다.
         const allied = (pattern) => { const translated = h.translate(pattern); const second = need(h.playerText)(this.#node(token).parameter); h.style(token, format(translated, 'ss', () => [text(firstName, true), text(second, true)], TypeError)); };
-        if (this.#node(token).kind === 3 || this.#node(token).kind === 5) {
+        if (this.#node(token).kind === 15) {
+            // Cheated: 경고음 뒤 현재 Player 번호를 다시 읽고 8색·번역 뒤 현재 이름으로 쓴다. 기한·Idle은 만들지 않는다(원문 004d074a, cpppj 1566, 2026-12-24 WB E3008).
+            need(h.warningSound)(); const owner = this.#node(token).player; if (owner >= 1 && owner <= 8) named(`~E~${INACTIVE_COLORS[owner - 1]}%s~w Cheated`);
+        } else if (this.#node(token).kind === 3 || this.#node(token).kind === 5) {
             if (this.#node(token).kind === 5) { need(h.warningSound)(); const owner = this.#node(token).player; if (owner >= 1 && owner <= 8) named(`~E~${COLORS[owner - 1]}%s~w has disconnected`); }
             else if (h.challenge()) named('~E~w%s is present');
             else if (need(h.battle)()) { const owner = this.#node(token).player; if (owner >= 1 && owner <= 8) named(`~E~${COLORS[owner - 1]}%s~w is present`); }
@@ -133,8 +137,12 @@ export class MessageGump {
             if (!broken) { if (row >= 1 && row <= 8) named(`~E~${COLORS[row - 1]}%s~w wishes to declare a Draw`); }
             else { const column = this.#node(token).parameter; if (row >= 1 && row <= 8 && column >= 1 && column <= 8) allied(`~E~${COLORS[row - 1]}%s~w and ~${COLORS[column - 1]}%s~w have broken their Alliance`); }
             this.#deadline(token, 10, true);
-        } else if (this.#node(token).kind === 7 || this.#node(token).kind === 9 || this.#node(token).kind === 10) {
+        } else if (this.#node(token).kind === 7 || this.#node(token).kind === 9 || this.#node(token).kind === 10 || (this.#node(token).kind >= 12 && this.#node(token).kind <= 14)) {
             if (this.#node(token).kind === 10) h.style(token, h.translate('~E~wGame completed!'));
+            // 섬·유닛 피격과 Spell 획득 안내다. 14는 원문처럼 끝 공백을 둔다(PE 00516098/74/58, cpppj 1566, 2026-12-24 WB E3008).
+            else if (this.#node(token).kind === 12) h.style(token, h.translate('~E~rYour island is under attack!'));
+            else if (this.#node(token).kind === 13) h.style(token, h.translate('~E~rYour units are under attack!'));
+            else if (this.#node(token).kind === 14) h.style(token, h.translate('~E~rA Spell was collected '));
             else if (this.#node(token).kind === 9) h.style(token, h.translate('~E~wGame started!'));
             else { need(h.warningSound)(); const row = this.#node(token).player; const column = this.#node(token).parameter; if (row >= 1 && row <= 8 && column >= 1 && column <= 8) allied(`~E~${COLORS[row - 1]}%s~w and ~${COLORS[column - 1]}%s~w are now Allies`); }
             this.#deadline(token, 10, true);

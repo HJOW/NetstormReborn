@@ -73,9 +73,10 @@ test('기준선 뒤 연결한 상태 안내도 같은 실제 공장을 사용하
     assert.equal(r.rows().length, 8); assert.equal(r.state.sounds, 5); assert.equal(r.rows()[0].deadline, 0); assert.equal(r.rows()[1].deadline, 0);
     assert.match(r.rows()[1].source, /^~E~uP4/); assert.match(r.rows()[3].source, /sent you 1 Storm Power/); assert.match(r.rows()[7].source, /Injection of 1 sp/);
     const count = r.create.count; const serial = r.create.serial;
-    // 원문의 실제 생성 미연결 경계를 숨기거나 MessageGump의 지원 목록으로 확장하지 않는다.
-    for (const kind of [6, 8, 10]) assert.throws(() => r.messages.battleStatus(kind, 4, 1), /미연결/);
-    assert.equal(r.create.count, count); assert.equal(r.create.serial, serial);
+    // cpppj 1565(2026-12-24 WB E3008): 공장은 생성자의 지원 검사에 위임한다. 6·8은 실제로 만들고, 완료10만 호스트 허용 없이는 기존 미연결 오류다.
+    for (const kind of [6, 8]) r.messages.battleStatus(kind, 4, 1);
+    assert.equal(r.create.count, count + 2); assert.notEqual(r.create.serial, serial);
+    assert.throws(() => r.messages.battleStatus(10, 4, 1), /미연결/); assert.equal(r.create.count, count + 2);
 });
 
 test('억제 관문은 Warning/전투만 막고 Pause/시간은 통과하며 시간 만료는 0.1초다', () => {
@@ -94,7 +95,7 @@ test('현재 팔레트/크기는 원본 순서로 갱신하고 이미 저장한 
 
 test('직계 링크 순환/미연결 종류는 명시 오류며 NULL/빈 입력은 공통 생성자에서 구별한다', () => {
     const r = warningScene(); r.messages.addNull(); r.messages.add(''); assert.deepEqual(r.rows().map((row) => row.source), ['(null)', '']);
-    const count = r.create.count; assert.throws(() => r.messages.battleStatus(6, 1, 0), /미연결/); assert.equal(r.create.count, count);
+    const count = r.create.count; assert.throws(() => r.messages.battleStatus(10, 1, 0), /미연결/); assert.equal(r.create.count, count); // 6은 cpppj 1565 뒤 생성된다(2026-12-24 WB E3008).
     const row = r.rows()[0]; const node = r.messages.node(row.token); const oldNext = node.next; node.next = row.token; assert.throws(() => r.messages.lookup(0x7fffffff), /순환/); node.next = oldNext;
 });
 
