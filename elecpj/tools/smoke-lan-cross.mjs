@@ -584,6 +584,21 @@ try{
    await buildAltar(peer,peer,state.owner,'temple');const workshop=await buildAltar(peer,peer,state.owner,'workshop');const type=await produceFromWorkshop(peer,workshop,state.owner);
    await placeProduction(peer,peer,state.owner,type);report.produce={workshop,type,state:await buildingState(peer.page,state.owner,type)};await peer.page.screenshot({path:path.join(peer.directory,'produced.png')});await dnSnap(dn,'dn-after-produce');
   }
+  if(process.env.CROSS_DN_GOLEM==='1'){ // R6-02(2026-12-24 DN 2.432): AI 없는 LAN에서 DN 서버가 test-object로 골렘(133)·간헐천(122)을 사제 곁에 만들고, DN 실제 좌클릭(골렘)→클릭(간헐천)으로 채집을 지시해 골렘이 결정(154)을 싣는지 본다.
+   const dnOwner=state.owner===1?2:1;const stdoutSid=(type)=>{const out=fs.readdirSync(dn.dir).filter(f=>f.startsWith('stdout-')).map(f=>fs.readFileSync(path.join(dn.dir,f),'latin1')).join('\n');const m=[...out.matchAll(new RegExp('test-object\\t'+dnOwner+','+type+'[^\\t]*\\t\\d+\\t(\\d+)','gu'))].at(-1);return m?Number(m[1]):0;};
+   dnSend(dn,'1\ttest-object\t'+dnOwner+',133,-3,0');let golem=0;await until(()=>{golem=stdoutSid(133);return Boolean(golem);},20000,300);
+   dnSend(dn,'1\ttest-object\t'+dnOwner+',122,-3,5');let geyser=0;await until(()=>{geyser=stdoutSid(122);return Boolean(geyser);},20000,300);
+   await sleep(3000);await viewRemotePriest(peer,dnOwner);
+   const read=async sid=>{const d=await dnCarrier(dn,sid,dnOwner,1);const file=fs.readdirSync(dn.dir).filter(f=>f.startsWith('carrier-')&&f.endsWith('.tsv')).sort((a,b)=>fs.statSync(path.join(dn.dir,a)).mtimeMs-fs.statSync(path.join(dn.dir,b)).mtimeMs).at(-1);const lines=fs.readFileSync(path.join(dn.dir,file),'utf8').split(/\r?\n/u);const slot=id=>{const l=lines.find(x=>x.startsWith('slot\t'+id+'\t'));return l?Buffer.from(l.split('\t')[2],'hex'):null;};const b=slot(sid);if(!b)return null;const child=b.readUInt16LE(6),c=child?slot(child):null;return{x:b.readFloatLE(14),y:b.readFloatLE(18),child,childKind:c?c.readUInt16LE(18):0,sp:d?.sp,camera:d?.camera};};
+   const screenOf=async(sid,fallbackDy)=>{const st=await read(sid);const o=await hitOffset(peer,sid).catch(()=>null);return{x:Math.round(st.x*16-st.camera[0]+(o?o.dx:0)),y:Math.round(st.y*11-st.camera[1]+(o?o.dy:fallbackDy)),hit:Boolean(o)};};
+   const stages=[];report.golem={golem,geyser,stages};stages.push({name:'start',golem:await read(golem),geyser:await read(geyser)});
+   for(let attempt=0;attempt<3;attempt+=1){
+    const u=await screenOf(golem,-10),g=await screenOf(geyser,-6);stages.push({name:'click',attempt,u,g});
+    dnSend(dn,'5\tclick\tscreen:'+u.x+','+u.y);await sleep(1500);dnSend(dn,'5\tpointer\t0,'+g.x+','+g.y,'10\tclick\tscreen:'+g.x+','+g.y);
+    let loaded=false;for(let k=0;k<10&&!loaded;k+=1){await sleep(2000);const st=await read(golem);stages.push({name:'sample',attempt,k,...st});loaded=st?.childKind===154;}
+    if(loaded)break;}
+   await dnSnap(dn,'golem-after');report.golem.loaded=stages.some(s=>s.childKind===154);assert.equal(dn.exitCode,null,'골렘 지시 뒤 DN 생존');
+  }
   if(process.env.CROSS_DN_OBJECTS){ // R6-02(2026-12-24 DN 2.431): DN 서버가 검사 전용 test-object로 지정 TYPE(예: 146 비 벌룬, 150 성장형 아이스 타워)을 만들고, 60초 동안 두 끝의 같은 SID 상태(TYPE·좌표·앞 48바이트)를 표본으로 남겨 정기 처리가 종료 없이 도는지 본다.
    const dnOwner=state.owner===1?2:1;report.objects=[];
    const worldTypes=()=>peer.page.evaluate(()=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool,first=pool.layout.serverFirst;return s.world().objects().filter(o=>o.sid>=first).map(o=>({sid:o.sid,type:pool.slot(o.sid)[10]}));});

@@ -27,9 +27,11 @@ public sealed partial class HostSession
     /// <param name="owner">객체를 줄 소유자 번호(1..8)다.</param>
     /// <param name="type">만들 TYPE 번호다.</param>
     /// <param name="isPriest">TYPE 번호가 사제 종류인지 판정한다.</param>
+    /// <param name="dx">사제 기준 가로 칸 오프셋이다(기본 -3).</param>
+    /// <param name="dy">사제 기준 세로 칸 오프셋이다(기본 0).</param>
     /// <returns>만든 객체 SID다.</returns>
     /// <remarks>사용법은 검사 전용 ui-script "test-object"(비 벌룬·성장형 아이스 타워 등의 정기 처리 관찰)와 <see cref="CreateTestCarrier"/>가 부른다. 2026-12-24 DN 2.431에서 추가했다.</remarks>
-    public int CreateTestObject(uint owner, uint type, Func<uint, bool> isPriest)
+    public int CreateTestObject(uint owner, uint type, Func<uint, bool> isPriest, float dx = -3, float dy = 0)
     {
         if (owner is 0 or > 8) throw new ArgumentOutOfRangeException(nameof(owner), "시험 운반체 소유자 범위");
         var factory = _terrainFactory ?? throw new InvalidOperationException("시험 운반체: 실제 객체 공장 없음");
@@ -44,7 +46,7 @@ public sealed partial class HostSession
         float x = BinaryPrimitives.ReadSingleLittleEndian(Pool.Slot(priest)[14..]), y = BinaryPrimitives.ReadSingleLittleEndian(Pool.Slot(priest)[18..]);
         int created = factory.Create(type, Netstorm.Core.Simulation.SidAllocation.Server);
         (_surfaceStorage ?? throw new InvalidOperationException("시험 운반체: 실제 표면 없음")).SetAssetOwner(created, owner);
-        PopWorldObject(created, x - 3, y, 0);
+        PopWorldObject(created, x + dx, y + dy, 0);
         return created;
     }
 }

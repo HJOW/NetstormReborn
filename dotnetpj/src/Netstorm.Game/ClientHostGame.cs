@@ -658,19 +658,20 @@ public sealed partial class ClientHostGame : Game
                 type => type < (uint)types.Count && types[(int)type].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
             Console.Error.WriteLine($"test-carrier\t{argument}\t{sid}\t{content}");
         });
-        // 검사 전용 test-object "소유자,TYPE이름|번호": 같은 서버 세션 준비로 지정 TYPE 객체 하나를 사제 곁에 만든다(비 벌룬·아이스 타워 정기 관찰). 2026-12-24 DN 2.431(R6-02)
+        // 검사 전용 test-object "소유자,TYPE이름|번호[,dx,dy]": 같은 서버 세션 준비로 지정 TYPE 객체 하나를 사제 곁에 만든다(비 벌룬·아이스 타워 정기 관찰). 2026-12-24 DN 2.431(R6-02)
         _driver.BindTestObject(argument =>
         {
             HostSession session = _missionSession ?? throw new InvalidOperationException("test-object: 현재 전투 세션 없음");
             if (!_gameplay.Authority.Server) throw new InvalidOperationException("test-object: 서버에서만 준비한다");
-            string[] parts = argument.Split(',', 2);
-            if (parts.Length != 2) throw new ArgumentException("test-object 인자는 \"소유자,TYPE이름\"이다");
+            string[] parts = argument.Split(',');
+            if (parts.Length is not (2 or 4)) throw new ArgumentException("test-object 인자는 \"소유자,TYPE[,dx,dy]\"이다");
+            float dx = parts.Length == 4 ? float.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture) : -3, dy = parts.Length == 4 ? float.Parse(parts[3], System.Globalization.CultureInfo.InvariantCulture) : 0;
             var types = _surfaceGlobals.Storage.Types;
             // TYPE은 이름이나 번호로 준다.
             uint type = uint.TryParse(parts[1], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out uint number) && number < (uint)types.Count ? number
                 : (uint)Enumerable.Range(0, types.Count).First(index => string.Equals(types[index].Name, parts[1], StringComparison.OrdinalIgnoreCase));
             int sid = session.CreateTestObject(uint.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture), type,
-                kind => kind < (uint)types.Count && types[(int)kind].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+                kind => kind < (uint)types.Count && types[(int)kind].Name.Contains("priest", StringComparison.OrdinalIgnoreCase), dx, dy);
             Console.Out.WriteLine($"test-object\t{argument}\t{type}\t{sid}");
         });
         // --mission은 cpppj의 StartMission처럼 메뉴의 MissionBegin(데모는 StartDemo)과 같은 제품 경로로 시작한다.
