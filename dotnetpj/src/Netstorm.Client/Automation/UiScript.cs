@@ -375,6 +375,8 @@ public sealed class UiScriptRunner
             else
             {
                 ScreenPoint? found = _controls?.ControlPoint(step.Argument);
+                // 한글·가나 라벨은 화면 컨트롤이 표시 바이트로 보관하므로 같은 변환으로 한 번 더 찾는다(검사 전용, 2026-12-24 DN 2.446 DN-ZIP-01 여섯 언어 점검).
+                found ??= _controls?.ControlPoint(Netstorm.Client.Host.HostSaveFortDialog.DisplayLatin1(step.Argument));
                 if (found is null && optional) return; // 결과나 게임 상태를 바꾸지 않고 없는 조작만 생략한다.
                 if (found is null) throw new InvalidOperationException("UI control not found: " + step.Argument);
                 point = found.Value;
