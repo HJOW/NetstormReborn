@@ -9,6 +9,7 @@ import { setRawSquidHitPoints } from './raw-squid-word.js';
 import { DaisRegularState, RawDaisRegular } from './raw-dais-regular.js';
 import { RawPriestSacrificeRequest } from './raw-priest-sacrifice-request.js';
 import { RawContainedFinder } from './raw-contained-finder.js';
+import { daisSacrificeTell } from './raw-dais-multiplayer.js'; // LAN 사망 안내 Tell(2026-12-24 WB E3010)
 import { SoundProcess } from './sound-process.js';
 import { grantForeignRitualSp, grantForeignRitualType } from './raw-foreign-ritual-reward.js';
 import { readPlayerSpAmount, setPlayerSpAmount } from './raw-fort-money-load.js';
@@ -142,12 +143,14 @@ export class RawCampaignSessionRitual {
             addLocalSp: (delta) => { this.#live(); o.hp.addSp(o.playerState.battleOwner, delta); },
             refreshOwner: (owner) => { this.#live(); o.priestParticipation.refresh(owner); },
             priestExists: (owner) => { this.#live(); if (!o.outcome) throw new Error('희생 완료 현재 참여 판정 설치 전 호출'); return o.outcome.priestDead(owner); },
-            chat: (notice) => { this.#live(); if (notice.kind !== 'Stormpower' && notice.kind !== 'Upgrade') throw new Error('멀티플레이 희생 사망 안내 미연결'); if (!o.services.priest.shield.tell) throw new Error('희생 완료 실제 Tell 소비자 미연결'); o.services.priest.shield.tell(notice.kind === 'Stormpower' ? 'SacrificeForStormpower' : 'AltarUpgrade'); },
+            // 고정 두 섹션과 LAN 사망 안내(현재 Player 색·이름의 원문 Tell)를 같은 Tell 소비자에 보낸다(cpppj CP1564, 2026-12-24 WB E3010).
+            chat: (notice) => { this.#live(); if (!o.services.priest.shield.tell) throw new Error('희생 완료 실제 Tell 소비자 미연결'); o.services.priest.shield.tell(daisSacrificeTell(notice, o.players)); },
             localType: (type) => { this.#live(); if (!o.learnNewTechnology) throw new Error('로컬 기술 획득 현재 Session 미연결'); o.learnNewTechnology(type); },
             refreshLocal: () => { this.#live(); if (!o.refreshLocalRitual) throw new Error('의식 뒤 현재 Session 갱신 미연결'); o.refreshLocalRitual(); },
             normalizeForeignSp: (owner) => { this.#live(); const reads = { clientActive: () => o.playerState.playerKnown, localOwner: () => o.playerState.battleOwner, editor: () => o.globals.editor }; grantForeignRitualSp(owner, (player) => readPlayerSpAmount(player, o.sp, reads), (player, amount) => setPlayerSpAmount(player, amount, o.sp, reads, o.services.refreshSp)); },
             grantForeignType: (owner, type) => { this.#live(); grantForeignRitualType({ bytes: o.coreDataGlobals.records(), origin: 0 }, owner, type, (selected) => { if (selected >= c.types.length) throw new RangeError('비로컬 의식 TYPE 범위'); return c.types[selected].techBitIndex; }, () => { throw new Error('비로컬 의식 실제 진단 미연결'); }); },
-            localSpecial: () => { throw new Error('다이스 로컬 특수 효과 미연결'); }, multiplayerStatus: () => { throw new Error('다이스 멀티플레이 상태 미연결'); },
+            // noIsland 획득의 0044fa00 전체와 00448fd0(TeamFinished) 0/1이다. 미션·스커미시는 missionPost라 Dais가 부르지 않는다(cpppj CP1564, 2026-12-24 WB E3010).
+            localSpecial: (argument) => { this.#live(); if (!o.advanceLocalRank) throw new Error('희생 뒤 랭크 상승의 현재 Session 진입 미연결'); o.advanceLocalRank(argument); }, multiplayerStatus: () => { this.#live(); if (!o.ritualTeamFinished) throw new Error('다이스 멀티플레이 상태의 현재 Session 미연결'); return o.ritualTeamFinished() ? 1 : 0; },
         };
         o.daisRegular = new RawDaisRegular(c.pool, c.hash, c.types, c.frames, o.templeRitual, o.runePostPop, o.priests.carrier, c.processes, o.ritualLookup, o.motion.paths.starter, state, this.daisHooks);
         this.sacrificeHooks = {

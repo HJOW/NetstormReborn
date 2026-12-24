@@ -7,6 +7,8 @@ import { RawCampaignSessionOwners } from './raw-campaign-session-owners.js';
 import { campaignUiInstallationAllowed, campaignProductionInstallationAllowed } from './raw-campaign-ui-installation.js';
 import { bindCampaignPacketTransport, campaignInstallingPacketRegistrationAllowed } from './raw-campaign-packet-transport.js';
 import { RawBattleCompletion } from './raw-battle-completion.js';
+import { advanceLocalRank } from './raw-dais-multiplayer.js'; // LAN 희생 noIsland 랭크 상승(0044fa00, 2026-12-24 WB E3010)
+import { RawContainedFinder } from './raw-contained-finder.js'; // 랭크 상승의 기술 부모 내용물 순회(2026-12-24 WB E3010)
 import { learnCampaignNewTechnology, runCampaignBattleResources, notifyCampaignPlayerResults } from './raw-campaign-callbacks.js';
 import { refreshLocalRitualData } from './raw-ritual-refresh.js';
 import { createCampaignAi, crankCampaignAiMoney, setCampaignAiParameter, prepareCampaignAi, initializeCampaignAi, makeCampaignAi } from './raw-campaign-session-ai-public.js';
@@ -119,6 +121,9 @@ export class RawCampaignSession {
             for (const name of CONSTRUCTOR_STEPS) o[`connect${name}`]();
             o.connectWorldInstall(fort, input.worldInstall ?? null); o.connectOutcome(); o.connectAiBrains(); o.connectAiWorld(); o.connectAiProduction();
             o.learnNewTechnology = (type) => this.learnNewTechnology(type);
+            // LAN 희생의 Dais 훅이 현재 Session의 TeamFinished와 랭크 상승을 빌린다(cpppj CP1564, 2026-12-24 WB E3010).
+            o.ritualTeamFinished = () => this.battleTeamFinished();
+            o.advanceLocalRank = (argument) => this.advanceLocalRank(argument);
             o.vortexSnapshot = () => this.#snapshotCurrent();
             o.writeCurrentFortCore = (slot) => this.#live().writeFortCoreDataBody(slot);
             o.createWorldGeysers = () => this.generateWorldGeysers();
@@ -1223,8 +1228,12 @@ export class RawCampaignSession {
     checkMissionOutcome() { this.#live().outcome.check(); }
     // 안내 표시가 현재 Player의 사제 생존 상태를 같은 판정기에서 조회한다.
     missionPriestDead(owner) { return this.#live().outcome.priestDead(owner); }
+    // 원문 00448fd0(TeamFinished)의 현재 Player·동맹·사제·서버 판정이다. LAN 희생 사망 안내의 상태 값으로 쓴다(cpppj CP1564, 2026-12-24 WB E3010).
+    battleTeamFinished() { return this.#battleCompletion().teamFinished(); }
     // 같은 Session의 현재 Player·동맹·로그인·사제로 일반 전투 종료 여부만 계산한다.
-    battleFinished() {
+    battleFinished() { return this.#battleCompletion().finished(); }
+    // 두 판정이 같은 현재 전역·장치로 RawBattleCompletion을 만든다. 2026-12-24 WB E3010에서 battleFinished 본체를 나눴다.
+    #battleCompletion() {
         const o = this.#live(), local = o.localStateGlobals;
         const globals = {
             players: o.players, options: o.battleOptions, alliances: o.alliances,
@@ -1236,7 +1245,27 @@ export class RawCampaignSession {
             serverConnection: () => { if (!o.login || typeof o.login.transport.exists !== 'function') throw new Error('종료 관문의 실제 서버 연결 조회 미연결'); return o.login.transport.exists(9); },
             priestDead: (owner) => o.outcome.priestDead(owner),
         };
-        return new RawBattleCompletion(globals, hooks).finished();
+        return new RawBattleCompletion(globals, hooks);
+    }
+    // noIsland 보상(원문 0044fa00)이다. Core rank·Chat 접두와, 인수 0이면 기술 재구성·NewRank 안내·snapshot·복구 저장까지 원문 순서로 실행한다.
+    // 근거: cpppj RawCampaignSession::AdvanceLocalRank(CP1564). 장치는 Fort 사제 준비(raw-campaign-session-install.js)의 기본/테마 기술 규칙과 같다. 2026-12-24 WB E3010에서 추가했다.
+    advanceLocalRank(argument) {
+        const o = this.#live(), c = o.core; if (!o.loaded) throw new Error('설치 전 로컬 랭크 상승');
+        const sid = (value) => { if (value > 65535 || value >= c.pool.capacity) throw new RangeError('랭크 상승의 현재 기술 부모 SID 범위'); return value; };
+        const role = (address) => { if (!o.tutorialTypes.has(address)) throw new RangeError('랭크 상승의 현재 TYPE 전역 미연결'); return o.tutorialTypes.get(address); };
+        // 004923a0: 현재 부모를 한 번 읽고 같은 부모의 종류 WORD가 없을 때만 기존 contained 생성자를 부른다.
+        const ensure = (type) => { const parent = sid(o.player.currentTechnology()), found = o.priests.carrier.findContained(parent, 4, type, 0), kind = found ? c.pool.slot(found)[18] | (c.pool.slot(found)[19] << 8) : 0; if (!kind) o.contained.create(parent, type, 0, 4, 0x10, 0); };
+        advanceLocalRank(argument >>> 0, {
+            core: () => o.coreDataGlobals.read(o.playerState, Number(Boolean(c.ownerMode.challenge)), { assertion: (line) => o.world.storage.assertDisplay('_myCoreData == &lastKnownCoreData', '\\Ns\\O\\Player.cpp', line) }),
+            maximumRank: () => { const type = o.daisState?.noIslandType; if (!Number.isInteger(type) || type >= c.frames.length) throw new RangeError('랭크 상승 icon TYPE 물리 범위'); return (Math.imul(c.frames[type].run('B').count, c.frames[type].run('C').count) - 1) | 0; },
+            refreshRank: () => { if (typeof o.services.fortTechnologyUi !== 'function') throw new Error('랭크 접두 갱신의 실제 UI 미연결'); o.services.fortTechnologyUi(); },
+            clearTechnology: () => { const finder = new RawContainedFinder(c.pool, o.contentFinder); for (let current = finder.begin(sid(o.player.currentTechnology())); current; current = finder.next()) if (c.pool.slot(current)[20] & 0x14) o.world.destroy(current, 0); },
+            ensureBaseTechnology: (index) => ensure(index === 0 ? o.templeProduct : index === 1 ? o.tutorialArcherType : role(0x541258)),
+            subscriber: () => o.globals.mySubscriber, ensureThemeTechnology: (theme) => ensure(role(0x541184 + theme * 4)),
+            tell: (name) => { if (!o.services.priest.shield.tell) throw new Error('NewRank 안내의 실제 Tell 소비자 미연결'); o.services.priest.shield.tell(name); },
+            snapshot: () => { if (c.ownerMode.battle) o.snapshotBattle(o.playerState.templateOwner); if (c.ownerMode.fort) o.snapshotFort(o.playerState.templateOwner); },
+            saveReconnect: () => { if (!o.login) throw new Error('랭크 상승의 현재 Login 재접속 저장 미연결'); o.login.reconnectSaveDevices().saveReconnect(); },
+        });
     }
     // 같은 현재 신전 슬롯과 프레임·위치 없는 상승 소리 장치로 레인 신전을 그린다.
     drawRainTemple(sid, frame) {

@@ -549,7 +549,7 @@ test('다이스 효과: 동일 Sound47 예약·지연 시각과 Tell 명령 경�
         assert.throws(() => hooks.reserveSound(), /중첩/);
         const sound = hooks.loadSound('priestSacrifice2.wav', 0, 12), form = hooks.attachSound(dais, sound, 0, 12);
         assert.equal(o.core.processes.fromForm(form), pending); hooks.setSoundStart(form, 12.5); assert.equal(pending.startTime, 12.5);
-        assert.throws(() => hooks.chat({ kind: 'LocalPriestDead' }), /멀티플레이/);
+        assert.throws(() => hooks.chat({ kind: 'LocalPriestDead' }), /Tell 소비자 미연결/); // LAN 사망 안내는 cpppj CP1564로 결선됐다. 이 장면에는 Tell 소비자가 없다(2026-12-24 WB E3010).
         assert.throws(() => hooks.stopVoice(1, 0, 0), /명령 큐 미연결/);
     } finally { o.dispose(); }
 });

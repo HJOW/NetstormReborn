@@ -200,7 +200,7 @@ export class RawCampaignSessionOwners {
     // 선택 플랫폼이 같은 실제 wire를 제공할 때만 빌리는 로그인 없는 등록 대여다.
     packetTransport = null;
     // 외곽이 구성 완료 뒤 연결하는 현재 Core/세계 간헐천/로컬 의식 callback과 건설 pin 슬롯이다.
-    writeCurrentFortCore = null; createWorldGeysers = null; refreshLocalRitual = null; constructionRuntimePin = null; constructionRuntime = null;
+    writeCurrentFortCore = null; createWorldGeysers = null; refreshLocalRitual = null; ritualTeamFinished = null; advanceLocalRank = null; constructionRuntimePin = null; constructionRuntime = null;
     // 생성자1611의 값형 World 훅과 뒤 생성자에서 채우는 실제 의식/내용물/주문 포인터다.
     runtimeModules = null; worldHooks = null; daisState = null; daisRegular = null; ritualExplosion = null;
     contentNotice = null; priestTakenNotice = null; devastationTargets = null; devastationEffect = null;
