@@ -116,6 +116,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
   - 18차 향상된 에셋 D-ENH-1~4(업스케일 방식 채택·「향상된 에셋 사용」 기본값·기존 타이틀 RGB를 옵션에 묶을지·묶음 크기 초과 시 보관) — DN 인계의 [사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)에서 묻고 elecpj(EL-14)도 같은 결정을 따른다. [계획 6절](docs/enhanced-assets-plan-20261222.md#decisions)
   - EL-9-89 메타 채팅 줄 단추 아래 18픽셀 — cpppj 값이 도킹 전 프레임 잔상으로 보여, elecpj도 지도 밖 백버퍼를 지우지 않게 맞출지(잔상 재현) 픽셀 대조에서 뺄지(2026-12-24 판정, [EL-9-89](#el-9d)).
   - D-EL-10 19차 단독 서버의 배포·실행 방식 — 배포 ZIP에 넣어 사용자가 설치한 Node.js로 실행할지, 배포본 실행 파일의 Node 모드로 실행할지, 소스 배포판·개발 체크아웃에만 둘지. 후보·권고는 [7.5](#el-decisions). EL-15-06만 막는다.
+  - D-EL-11 멀티플레이어 서버 IP 주소·포트 입력을 elecpj에도 둘지(AGENTS `3ab4e9c36`은 cpppj 3차만 바꿨고 elecpj 절은 로컬 네트워크만) — [0.21](#mp-server-ip)
 - **사용자 확인 묶음**(한 번의 세션에서 처리, 절차와 완료 기준은 [0.13](#verification-bundles) 표)
   - UV-1 웹 직접 플레이 — 공개 배포 주소에서 튜토리얼 후반(M4-01·02)·캠페인3-2·3-5(M4-03)·사제 훈련 ‘비밀’(M4-04)을 한국어로 진행하며 중간 안내(M4-05), 마나 아이콘(WB-UC-01)과 제보 2건([0.11](#user-reports-20261210))을 본다(첫 방문 시작 순서 WB-UC-02는 E2936 자동 확인 완료). 알려 줄 것: 미션별 완료 창·다음 미션 해제·저장과 지적. [M4](#wb-m4) · [3.5](#wb-user-checks)
   - UV-2 Electron 직접 확인 — 편집기 유닛·다리 배치와 저장/재열기(EL-8-03·04, 2026-12-12 지시), [절차](docs/elecpj-lan-user-check-20261222.md)(EL-9-40, E2936)대로 두 elecpj 실행본 LAN 전투(EL-9-41)와 승패 한국어 안내(EL-9-84), 전체화면 시작 구간 실제 커서(E2811), 자연 교전의 원격 HP 막대(EL-10-07 잔여). 알려 줄 것: 배치·재열기와 LAN 입장·Start·전투·재접속 결과. [EL-8](#el-8b3b2) · [EL-9](#el-9g)
@@ -323,6 +324,16 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 - [x] **WB-HQ-1 공유 웹 코어의 NetstormHQ 삭제·새 주소** [구현] **완료(E2989): DN 2.401과 같은 규칙을 `GameFiles.read`에서 읽을 때 적용(`retired-site-text.js`, 제품 모드만·원본 비교 모드는 원본 유지), 6언어 도움말·팁 0건. [E2989](docs/webpj-retired-site-text-2989-20261224.md)** — 도움말(F1 목차·본문 링크)·Tell 팁(시작 팁 0번·마지막 팁)·기술 지원 안내를 읽는 곳에서 6개 언어 모두 NetstormHQ 내용을 빼고 새 주소를 넣는다. 원본 `originals`·공통 `assets/lang`은 바꾸지 않는 DN 방식에 맞추되, 웹 공개 사본을 바꿀지는 `prepare-assets`/`check-assets` 계약과 함께 정한다. `webpj/www/ui/external-link.js`의 `{EMAIL1}` 치환 경로와 Credits 기여자 기록(DN은 `NSHQ Pip Icon Contest`를 남김)도 판정한다. 완료 기준: 웹 Chromium 6개 언어 도움말·팁·기술 지원 화면에 NetstormHQ 0건·새 주소 표시, lint·build·번들 같은 커밋·`check-assets` exit0. WV-4.
 - [x] **EL-HQ-1 Electron 확인** [검증] **완료(E2989, 개발 실행): 실제 창 6언어 도움말·팁 NetstormHQ 0·새 주소, F1 목차 표시(`smoke-retired-site-text.mjs`). 새 Windows ZIP 화면은 다음 배포 확인 때 함께 본다.** — WB-HQ-1 공유 결과를 Electron 메인/미션 메뉴의 도움말·팁과 앱 내부 기술 도움말(EL-13c, [E2183](docs/elecpj-technical-help-2183-20261212.md))에서 확인하고 새 주소 링크가 OS 기본 프로그램으로 열리는지 본다. 완료 기준: 개발·새 Windows x64 ZIP의 영어·한국어 화면 기록. WV-4.
+
+<a id="mp-server-ip"></a>
+### 0.21 AGENTS 3차 변경 — 멀티플레이어 서버 IP 주소·포트 입력(2026-12-24 AGENTS `3ab4e9c36`)과 DN 교차 도구 추가분
+
+**AGENTS 변경.** cpppj 3차가 "로컬 네트워크가 아닌 멀티플레이어 서버 접속 시에도 IP 주소(포트 포함)를 입력받는다"로 바뀌었다(공통 등록 [LEFT_JOBS.md 0.23](LEFT_JOBS.md#mp-server-ip)). AGENTS elecpj 절은 "멀티플레이는 TCP/IP 기반 로컬 네트워크만 구현한다"가 그대로라 elecpj 자체의 입력 창은 직접 대상이 아니다. webpj는 멀티플레이가 없어 해당 없다.
+
+- [ ] **D-EL-11 elecpj의 서버 주소 입력 여부** [결정] — cpppj·DN이 IP:포트 입력을 갖게 되면 elecpj도 같은 입력을 둘지(cpppj·DN과의 교차 접속, 단독 Node 서버 EL-15를 원격에서 쓰는 경우), 아니면 AGENTS elecpj 절대로 로컬 검색만 둘지. 어느 쪽이든 elecpj 서버(내장·단독 Node)는 IP:포트로 들어오는 cpppj·DN 클라이언트를 받아야 하며, 이 호환은 CP-MPIP-2·DN-MPIP-1의 완료 기준에 포함했다.
+
+**2026-12-24 DN 세션이 `elecpj/tools/smoke-lan-cross.mjs`에 더한 선택지**(DN 단위 문서 2.427~2.435에 결과): `CROSS_DN_CARRIER`(벌프 Drop/Pickup, elec-host·dn-host), `CROSS_DN_SPELL`(사제 주문 Cast), `CROSS_DN_RECHARGE`(덱 재충전), `CROSS_DN_OBJECTS`·`CROSS_DN_MOVE_TYPE`·`CROSS_DN_GOLEM`·`CROSS_DN_GEYSER_SP`(DN 서버 검사 전용 `test-object`), `CROSS_ACID_HOST`(elecpj 방장 Rain 생산 + DN 원격 회전 관찰, `NETSTORM_LAN_TEST_ACID=1`과 함께), `CROSS_DN_TYPE_AT_START`(NB12), `CROSS_DN_TRACE`(DN tracelevel 29), DN 표준 출력·오류 파일 기록, DN 덤프 옆 `.camera`로 DN 화면 좌표 계산. elecpj 제품 소스는 바꾸지 않았다. 같은 세션의 DN 발견 중 elecpj에 대응 확인이 필요한 것: LAN 희생 Dais 훅 [EL-CM-DAIS-MP-1](#el-10b)(공통 0.22). DN에서 고친 LAN 경로 누락(애시드 포획·다리 붕괴, DN 2.435)은 elecpj가 E2931에서 애시드 원격 회전을 이미 확인했고, 다리 붕괴는 아래 항목으로 본다.
+- [ ] **EL-LAN-BRIDGEDECAY-1 LAN 전투 다리 붕괴 결선 확인** [검증] — DN 2.435에서 LAN 전투에 다리 붕괴 장치가 빠져 지지를 잃은 다리가 무너질 때 종료할 수 있던 것을 고쳤다. elecpj LAN 전투 Session에도 다리 붕괴(cpppj `RawCampaignSession.cpp` 4000행 BindBridgeDecay에 해당)가 결선돼 있는지 코드로 확인하고, 빠졌으면 잇는다. 완료 기준: 결선 근거 또는 수정·시험.
 
 ## 1. 범위와 유지되는 결정
 
