@@ -61,7 +61,7 @@
 2. ~~[DN-PMAP-4](#dn-pmap-4) 대응표 보완~~ — 2.410 완료. 할 일: 2.391~2.401에서 행 없이 들어간 C# 파일의 행 또는 DN 전용 사유, `ModLanAdmission.h` 행 base 교정. 완료 기준: 항목의 완료 기준.
 3. **로컬 멀티플레이 마감(R11).** 할 일: [DN-CP1547-1·DN-CP1548-1](#dn-cp1547-1)(자기 서버 루프백 접속·검색 진행창 수명, CPP1547·1548; -01은 2.405·2.406 완료, -02 실제 확인 남음) → [DN-CP1549-1](#cpp-end-1557)(master 상실 -1 방어, CPP1549; -01은 2.407 완료, DN-CP1551-1은 2.393·2.397로 이미 완료) → ~~DN-MP-03-01~~(2.411 완료) → ~~DN-MP-14~~(2.409 판정: cpppj와 같음) → 나머지 [R11 목록](#now)을 [DN-V4](#verify-bundles) 한 실행으로. 완료 기준: 각 항목(별도 PC 간 통신은 사용자 확인).
 4. **[DN-ZIP](#user-reports-20261220) 배포 ZIP 확인([DN-V7](#verify-bundles)).** 할 일: ([DN-CP1552-1·DN-CP1553/1554-1](#cpp-end-1557)은 2.408 완료) DN-ZIP-01·03~06의 남은 범위(2.401 NetstormHQ 삭제의 다른 언어 화면 포함)를 돌려 자동화·개발 빌드에서 가려진 결함을 더 찾는다. 완료 기준: 각 항목과 새 결함의 등록.
-5. **17·18차 [DN-UPTOOL-4 → DN-ENH-1~5](#dotnet-asset-upscaling)(AGENTS `d8598ed8a`).** DN-UPTOOL-1~3·5는 끝났고(2.382~2.386) 4는 비교 시트까지다. 채택(D-ENH-1)은 사용자 결정이므로 답이 오면 이 순서로 돌아온다. 묶음(DN-ENH-1)이 나오면 [WB 인계 EL-14](LEFT_JOBS.webpj.md#el-14)에 알린다. 도구는 게임 배포 ZIP에 넣지 않는다. 완료 기준: [3.6](#dotnet-asset-upscaling) 각 항목. [계획](docs/enhanced-assets-plan-20261222.md)
+5. **17·18차 [DN-UPTOOL-4 → DN-ENH-1~5](#dotnet-asset-upscaling)(AGENTS `d8598ed8a`).** DN-UPTOOL-1~3·5는 끝났고(2.382~2.386) 4는 비교 시트까지다. 채택(D-ENH-1)은 [2026-12-24에 결정](#user-decisions-20261224)돼 착수한다. 묶음(DN-ENH-1)이 나오면 [WB 인계 EL-14](LEFT_JOBS.webpj.md#el-14)에 알린다. 도구는 게임 배포 ZIP에 넣지 않는다. 완료 기준: [3.6](#dotnet-asset-upscaling) 각 항목. [계획](docs/enhanced-assets-plan-20261222.md)
 6. **[SL-9-01](#sl9-mission-fort-login) 단일 미션의 자연 로그인과 9단계 적재.** 할 일: 로그인 8→14를 이어 `NativeLoaded`가 서게 하고 2.287의 대체 큐를 내부 루프백으로 바꾼다. 완료 기준: 항목의 완료 기준(함께 닫히는 것: R4-5a).
 7. **R6·R7 잔여.** 할 일: [R6-01~05](#r6-preports) → [DN-START-LOAD-1](#dn-cp1472)·[R7-02](#r7-detail) 화면·저장 대조. 완료 기준: 각 항목.
 8. **원본 상태·화면 일치(R4·R5 마감).** 할 일: 제품 경로로 [DN-V2](#verify-bundles)를 CPP1546 기준으로 다시 수집해([DN-CP1546-3-02](#cpp-recent-1546)) [R4-2c·2d·3a·4·5e2](#r4-detail)·[R5-4c3c1·4c4c3·5b3b](#r5-detail)의 남은 차이를 원인별로 닫는다. 완료 기준: R4-8 M1·R5 D2.
@@ -70,17 +70,26 @@
 
 **끝난 순서 항목(2026-12-22 순서 기준).** 1번 DN-MP-05-01·DN-MP-13(2.384), 3번의 DN-UPTOOL-1~3·5(2.382~2.386), 4번 사용자 제보 잔여(DN-OPTTR-1 2.387·DN-BRKEY-1-01·02 2.388, 1-03은 D-IME-1 결정 대기), 6번 DN-CP1546-2-03·DN-PMAP-3(2.390)과 DN-SRCPKG-1(2.395), 7번 R11의 DN-CP1500-1-02·DN-MP-02·05·08·11(2.393~2.404).
 
+<a id="user-decisions-20261224"></a>**2026-12-24 밤 사용자 결정(새 /goal 착수 때 받은 답).** 아래는 이제 자율로 진행한다. 고르지 않은 것은 현행 유지·보류다.
+
+- **착수:** 14차 모딩([MOD-1-CP~MOD-5c](#dotnet-modding), [DN-MODSP-1](#user-reports-20261210) 포함)과 17·18차 향상된 에셋([DN-UPTOOL-4 → DN-ENH-1~5](#dotnet-asset-upscaling), elecpj [EL-14](LEFT_JOBS.webpj.md#el-14)).
+- **D-ENH-1 확대 방식:** 유닛·건물·GIF는 AI(`realesrgan-x4plus`), **지형은 MMPX**(AI는 규칙 무늬가 생김), 색 띠가 보이는 정보창 초상 셰이프도 MMPX. **D-ENH-2** 기본값은 꺼짐. **D-ENH-3**은 묻지 않았으므로 현행(타이틀 RGB 항상 사용) 유지.
+- **R7-03:** fort가 없는 캠페인 4개를 고르면 종료 대신 안내 창을 띄운다.
+- **D-IME-1:** 글자 입력칸이 없을 때는 한글 입력 상태여도 글자 단축키가 듣게 한다(cpppj와의 의도적 차이).
+- **D-EL-10(elecpj):** 단독 Node 서버는 배포 ZIP과 소스 배포판에 스크립트·bat/sh 실행기로 넣고 사용자가 설치한 Node.js로 실행한다.
+- **고르지 않음(보류 유지):** 16차 DLSS 4.5·FSR 3.1(DN-DLSS-1~3·DN-FSR31-1~2), dotnetpj 조각 회전 버튼(DN-LPRC-4), `TEST02.fort` 교체.
+
 <a id="user-needed"></a>**사용자 개입이 필요한 항목(자율 순서에 넣지 않음).**
 
 - **결정이 필요한 것.**
   1. 정기 전체 회귀를 언제 돌릴지(4단위마다, 약 20분 + 빌드). 2.413에서 확정했다(2026-12-24 /goal 진행 중 실행). 다음은 4단위 뒤다([5절](#regression-next)).
-  2. 원본에 fort 파일이 없는 사용자 캠페인 4개(`Temple`·`Strike`·`Sun`·`george1`)를 고르면 게임이 종료된다. 안내 창으로 바꿀지([R7-03](#r7-detail)).
+  2. 원본에 fort 파일이 없는 사용자 캠페인 4개(`Temple`·`Strike`·`Sun`·`george1`)를 고르면 게임이 종료된다. **결정됨(2026-12-24): 안내 창으로 바꾼다**([R7-03](#r7-detail)).
   3. 일본어 글꼴: DN은 비트맵 글꼴만 읽어 갈무리11을 쓴다. cpppj·webpj의 Noto Sans JP(윤곽선)까지 지원할지([DN-LANG-3](#dotnet-language-expansion)).
-  4. `assets/game-data/d/TEST02.fort`가 `originals/d`보다 낡았다(2,121바이트 대 5,282바이트, 개발용 시험 맵·공통 자료). 바꿀지([2.327](docs/dotnet-canon-2327-20261220.md)).
+  4. `assets/game-data/d/TEST02.fort`가 `originals/d`보다 낡았다(2,121바이트 대 5,282바이트, 개발용 시험 맵·공통 자료). 바꿀지([2.327](docs/dotnet-canon-2327-20261220.md)). 2026-12-24에 물었으나 고르지 않아 현행 유지.
   5. D11 조각 회전 대체 → [DN-LPRC-4](#long-press-right-click). D8 한국어 글자 선명도 → [0.3](#korean-font-change)(DN 전체화면의 정수 1배 배율과 cpppj 화면비 맞춤 차이도 이 결정에서 정한다, [2.389](docs/dotnet-canon-2389-20261223.md)). D4 알려진 버그 12건의 재현 조건·올바른 동작([LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)).
-  6. **D-IME-1** 한글 입력 상태에서 글자 단축키가 듣지 않는 것(cpppj도 같음, [2.388](docs/dotnet-canon-2388-20261223.md))을 DN에서 고칠지. 고치면 글자 입력칸이 없을 때 게임 창의 IME를 떼며 cpppj와 달라진다([DN-BRKEY-1-03](#user-reports-20261220)).
-  7. 17·18차([계획 6절](docs/enhanced-assets-plan-20261222.md#decisions), elecpj도 같은 결정을 따른다): **D-ENH-1** 범주별 업스케일 방식 채택(DN-UPTOOL-4 비교 시트를 본 뒤), **D-ENH-2** 「향상된 에셋 사용」 기본값(권장 꺼짐), **D-ENH-3** 기존 타이틀 RGB(CP1442 `titleMenu2x.bmp`)를 이 옵션에 묶을지(결정 전 현행 유지), **D-ENH-4** 묶음 크기가 저장소 예산을 넘을 때의 보관 방식(측정 뒤 필요할 때만).
-- **착수 시점을 사용자가 정하는 것.** 14차 모딩 [MOD-1-CP~MOD-5c](#dotnet-modding)와 [DN-MODSP-1](#user-reports-20261210)(2026-11-23·2026-11-28 결정), 16차 [DN-DLSS-1~3·DN-FSR31-1~2](#dotnet-dlss)(착수 대기는 2026-12-01 결정 유지, 범위는 2026-12-22 AGENTS 변경 반영), (적 AI 생산 자금 [DN-AIPROD-1](#ai-production-funds)은 2026-12-24 진행 지시로 이 목록에서 빠졌다.)
+  6. **D-IME-1** 한글 입력 상태에서 글자 단축키가 듣지 않는 것(cpppj도 같음, [2.388](docs/dotnet-canon-2388-20261223.md))을 DN에서 고칠지. **결정됨(2026-12-24): 고친다.** 글자 입력칸이 없을 때 게임 창의 IME를 떼며 cpppj와 달라진다([DN-BRKEY-1-03](#user-reports-20261220)).
+  7. **D-ENH-1·2는 결정됨(2026-12-24, [위 기록](#user-decisions-20261224)), 3·4만 남음.** 17·18차([계획 6절](docs/enhanced-assets-plan-20261222.md#decisions), elecpj도 같은 결정을 따른다): **D-ENH-1** 범주별 업스케일 방식 채택(DN-UPTOOL-4 비교 시트를 본 뒤), **D-ENH-2** 「향상된 에셋 사용」 기본값(권장 꺼짐), **D-ENH-3** 기존 타이틀 RGB(CP1442 `titleMenu2x.bmp`)를 이 옵션에 묶을지(결정 전 현행 유지), **D-ENH-4** 묶음 크기가 저장소 예산을 넘을 때의 보관 방식(측정 뒤 필요할 때만).
+- **착수 시점을 사용자가 정하는 것.** (14차 모딩은 2026-12-24 착수 지시를 받아 빠졌다.) 16차 [DN-DLSS-1~3·DN-FSR31-1~2](#dotnet-dlss)(착수 대기는 2026-12-01 결정 유지, 범위는 2026-12-22 AGENTS 변경 반영), (적 AI 생산 자금 [DN-AIPROD-1](#ai-production-funds)은 2026-12-24 진행 지시로 이 목록에서 빠졌다.)
 - **사용자 환경에서 확인할 것.** 배포판 전체화면에서 커서가 보이지 않던 제보는 개발 PC에서 재현하지 못해 게임이 직접 그리도록 바꿨다. 제보한 환경의 확인이 필요하다([2.326](docs/dotnet-canon-2326-20261220.md)).
 - **사람이 직접 봐야 하는 확인 → [DN-V5](#verify-bundles).** 자연 승리·완주와 최종 엔딩([DN-END-03](#final-campaign-ending)), 튜토리얼 전체화면·후반([DN-TUT-4b](#tutorial-objective-port)), 스커미시 전투·승패, 전체화면 전환·재실행, 물리 키보드(타이틀 넘기기·F2~F9·방향키·ESC)·마우스(가장자리 스크롤·미니맵)·터치 길게 누르기, 소리 청취, 자동 데모 중 Esc 메뉴·나가기([2.391](docs/dotnet-canon-2391-20261223.md)), 탐색기 아이콘([0.4](#exe-icon)), 번역 문장 검수([DN-LANG-4](#dotnet-language-expansion)), 다른 DPI·모니터·4K, 향상된 에셋 켜짐 화면의 육안 판단([DN-ENH-5](#dotnet-asset-upscaling) 뒤).
 - **다른 PC·OS → [DN-V6](#verify-bundles).** PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM, 음향 실장치 2건·`DSERR_NODRIVER`, DLSS GPU.
@@ -264,7 +273,7 @@ DN-MPCANCEL-01·02를 2.334에서 마쳤다(영어·한국어 3회 왕복 뒤 Ca
 - [ ] **DN-BRKEY-1 미션 안 다리 건설 단축키 불능.** 원인: 키를 명령으로 바꾸는 `ProductionShortcuts.Queue`가 LAN 대기 지도 입력에서만 불리고 미션·전투 입력(`HostMenuInput.Dispatch`)에는 없었다(2.354에서 연결). 완료 기준: 배포 ZIP 일반 실행·실제 키 입력으로 튜토리얼·캠페인·스커미시·전투에서 원본·cpppj와 같은 다리 건설 단축키가 조각을 집고(회전·취소 포함) 섬 가장자리에 놓이며, 영어·한국어 입력 상태에서 같고 회귀 시험이 있다.
   - [x] **DN-BRKEY-1-01 다리·직전 항목 키(2.354 수정, 2.377·2.388 확인).** 1-1·스커미시의 Q·W·A·S·Z·X·E·D가 배포 ZIP 실제 입력에서 cpppj와 같고, LAN 전투 참가자 창에서도 같은 칸을 집으며 Esc 취소와 섬 가장자리 배치가 된다. [2.388](docs/dotnet-canon-2388-20261223.md)
   - [x] **DN-BRKEY-1-02 다른 키(2.354 수정, 2.377·2.388 확인).** T·Pause·C의 회전 방향·Tab이 cpppj와 같다. U는 회수 뒤에는 두 빌드 모두 움직이지 않고, DN 전투에서 객체를 잃은 뒤에는 그 지역으로 옮겨진다(cpppj의 전투 상황은 코드 확인). [2.388](docs/dotnet-canon-2388-20261223.md)
-  - [ ] **DN-BRKEY-1-03 한글 입력 상태(사용자 결정 D-IME-1 대기).** 2.388에서 게임 창의 IME가 한글이면 DN·cpppj 모두 글자 단축키가 듣지 않고 영문이면 동작함을 확인했다. 완료 기준: 결정에 따라 현행 유지로 닫거나, 글자 입력칸이 없을 때 IME를 떼고 대화·이름의 한글 입력이 유지되는 것을 확인한다.
+  - [ ] **DN-BRKEY-1-03 한글 입력 상태(D-IME-1 결정: IME를 뗀다, 2026-12-24).** 2.388에서 게임 창의 IME가 한글이면 DN·cpppj 모두 글자 단축키가 듣지 않고 영문이면 동작함을 확인했다. 완료 기준: 결정에 따라 현행 유지로 닫거나, 글자 입력칸이 없을 때 IME를 떼고 대화·이름의 한글 입력이 유지되는 것을 확인한다.
 - 완료: DN-OBJPOS-1 사제 우클릭 메뉴 위치(`Project` 정수 좌표 계약, 2.354·2.377), DN-ESC-1 메인 메뉴 창·Multiplayer Options·미션의 ESC(2.370, 2.354~2.369의 미션 ESC 회귀 수정 포함), DN-POPUP-1 객체 팝업 바깥 클릭·상단 메뉴 중 객체 메뉴(2.377). 모두 새 배포 ZIP·실제 입력으로 cpppj와 같다. [2.370](docs/dotnet-canon-2370-20261222.md) · [2.377](docs/dotnet-canon-2377-20261222.md)
 
 **같은 종류의 결함을 찾기 위한 배포 ZIP 확인.** 두 결함은 개발 빌드·자동화 입력·고정 시각 확인에서 드러나지 않았다([확인 범위](#verify-scope)). [DN-V7](#verify-bundles) 절차로 아래를 확인하고 찾은 결함은 이 절에 등록한다.
@@ -419,7 +428,7 @@ R6-G1 AI 세션 진입점(2.052)·G2 Dais·룬 진입점(2.053)·G3 배치 건�
 
 - [x] **R7-01 메인 메뉴의 자동 데모(2.391).** cpppj `IdleMainMenuActivity`를 옮겨 `Auto-Demo`가 켜져 있으면 메인 메뉴 45초 무조작 뒤 `DemoStormRages`가 시작되고 360초 뒤 같은 임무를 다시 적재한다. 실제 시계 15분 실행으로 확인했고 그때 찾은 약 2분 뒤 종료(성장형 바리케이드의 저장소 Pop)를 고쳤다. 데모 중 Esc 메뉴·나가기는 [DN-V5](#verify-bundles)다. [2.391](docs/dotnet-canon-2391-20261223.md)
 - [ ] **R7-02 화면·저장 대조.** 완료 기준: Add Island 창·Save as·시나리오 패널(2.323·2.326·2.327)을 cpppj 화면과 나란히 대조하고, 시나리오의 AI 항목 편집과 한글 이름 입력을 실제 창에서 확인하며, 미션 완료 저장(`Done*`)과 잠금 해제가 cpppj와 같음을 확인한다.
-- [ ] **R7-03 fort가 없는 사용자 캠페인 4개(결정 대기).** `Temple`·`Strike`·`Sun`·`george1`은 원본에도 fort가 없고 고르면 게임이 종료된다(2.320). 완료 기준: 사용자 결정대로 안내 창을 띄우거나 현행을 유지한다.
+- [ ] **R7-03 fort가 없는 사용자 캠페인 4개(결정: 안내 창, 2026-12-24).** `Temple`·`Strike`·`Sun`·`george1`은 원본에도 fort가 없고 고르면 게임이 종료된다(2.320). 완료 기준: 사용자 결정대로 안내 창을 띄우거나 현행을 유지한다.
 
 <a id="dotnet-current-plan-20261028"></a><a id="05-실행-순서-r0r8"></a><a id="04-기존-dotnetpj-소스의-재수정-판정"></a><a id="decisions"></a><a id="08-사용자-확인이-필요한-것-확인-전까지-에이전트-기본값으로-진행"></a><a id="dotnet-user-decisions"></a>
 
@@ -496,6 +505,7 @@ AGENTS.md의 현행 3~18차(2026-12-24 `6d57c7d72`로 3차 추가)와 이후 사
 - dotnetpj에 QuickJS(quickjs-ng, cpppj와 같은 v0.18.0 소스·provenance `cpppj/third_party/quickjs-ng`)를 탑재해 다른 사용자가 기능을 더하는 모딩을 지원한다.
 - 모드 API는 webpj의 함수·클래스 이름 체계를 따른다. webpj 내부 모듈(`Raw*`·원문 주소식 이름 등)을 그대로 노출하지 않고, 이름·형태를 webpj에 맞춘 얇은 공개 계약을 정한다. webpj가 기준 구현이고(브라우저 JS라 엔진 불필요) dotnetpj는 같은 계약을 QuickJS 바인딩으로 제공한다. 계약 설계 뒤 webpj도 맞춰 바뀔 수 있다([WB 모딩 API](LEFT_JOBS.webpj.md#modding-api)).
 - 게임 로직은 C#을 유지한다(로직을 JS로 옮겨 webpj 코드를 재사용하는 안은 채택하지 않음). cpppj에도 2026-11-29 사용자 결정으로 같은 계약의 CP-MOD-1~5를 적용한다(제품1428·배포1429에서1~5 전체 완료이며 D7의 추가 연동 보류를 대체, [LEFT_JOBS.md 0.10](LEFT_JOBS.md#cpp-modding)·[계획](docs/exe/cpp-modding-plan-20261129.md)). CP 진행을 DN MOD-2~5 완료로 세지 않는다.
+- **2026-12-24 사용자 착수 지시로 DN 구현을 재개한다**([결정 기록](#user-decisions-20261224)). 아래 2026-11-28 중지는 그때까지의 경과다.
 - **2026-11-28 사용자 변경:** DN 구현은 중지한다. WB가 공통 명세를 먼저 설계해 [공통 API v0.1.0](docs/netstorm-common-mod-api-v0-20261128.md)으로 확정했다(E1470). MOD-1은 이 산출물로 완료이며 WB가 기준 구현을 계속한다. DN 재개 후 MOD-2/3 → R6 해당 기능 결선 → MOD-4/5 순서로 적용한다. 이 문서 반영을 DN 엔진/게임 구현 완료로 세지 않는다.
 
 **CPP→DN 계획은 확정, DN 구현은 미완료다.** 공통1430의 [최종 대응/선행 조건/완료 기준](docs/dotnet-modding-port-plan-20261130.md)과1431의 제작자 안내([한국어](docs/modding/mod-development.ko.md)·[English](docs/modding/mod-development.en.md))를 사용한다. DN 이식 기준1323/오라클1322와 기존 복원 순서를 유지한다. 계획에 적힌 과거 제품 번호·다음 작업은 현행0.1을 대체하지 않는다.
@@ -579,7 +589,7 @@ DN-LANG-1 자료 대응은 완료다. 공통 자료 `assets/lang/`를 그대로 
 - [x] **DN-UPTOOL-1 자산 인벤토리·방식/형식 설계(2.382).** 셰이프 블록 116·그림 프레임 3,692(서로 다른 3,241)·특수 91·GIF 34·커서 18, 묶음 `assets/enhanced/pack-2x/`·키 `enhancedAssets`를 정했다. [설계](docs/enhanced-assets-design-20261222.md) · [2.382](docs/dotnet-canon-2382-20261222.md)
 - [x] **DN-UPTOOL-2 도구 골격·1배 왕복(2.385).** `dotnetpj/tools/nsupscale`가 셰이프 3,692·GIF 34·커서 18을 `pack`·`verify`로 1배 묶음에 옮긴다. 원본 해독과 픽셀 동일, 두 번 생성 비트 동일, manifest SHA 검사. 게임·배포 ZIP은 참조하지 않는다. [2.385](docs/dotnet-canon-2385-20261222.md)
 - [x] **DN-UPTOOL-3 업스케일 방식 구현(2.386).** 결정적 `nearest`·`epx`·`mmpx`(MIT 고지)와 로컬 Real-ESRGAN 어댑터(셰이프는 모양 MMPX·색은 원본 둘레 색 번호). 단위 검사·두 번 생성 비트 동일·좌표 2배·색 출처 검사, AI는 도구·모델 SHA 기록. [2.386](docs/dotnet-canon-2386-20261223.md)
-- [ ] **DN-UPTOOL-4 비교 시트·채택 결정.** 비교 시트는 만들었다(2.386, [실제 표시 크기](docs/dn-uptool-evidence/sheet.png)·[3배 확대](docs/dn-uptool-evidence/sheet-zoom.png), 열: 지금 화면·EPX·MMPX·AI). 완료 기준의 남은 몫: 사용자 채택(D-ENH-1) 기록.
+- [x] **DN-UPTOOL-4 비교 시트·채택 결정. 완료(2026-12-24 [채택 기록](#user-decisions-20261224): 유닛·건물·GIF는 AI, 지형·정보창 초상은 MMPX).** 비교 시트는 만들었다(2.386, [실제 표시 크기](docs/dn-uptool-evidence/sheet.png)·[3배 확대](docs/dn-uptool-evidence/sheet-zoom.png), 열: 지금 화면·EPX·MMPX·AI).
 - [x] **DN-UPTOOL-5 사용법 문서·검사(2.386).** [사용법](docs/dotnet-upscale-usage.md), 도구 검사 13/13, 새 배포 ZIP 1,629항목에 도구·AI 모델 없음.
 - [ ] **DN-ENH-1 향상 자산 묶음 생성·검수.** 완료 기준: 채택 방식의 전체 묶음과 manifest 전 항목 SHA, 대상 목록 대비 누락 0, 수작업 보정 목록, 크기 기록과 보관 방식 확정(D-ENH-4), `assets/enhanced/README.md` 출처 갱신. 묶음이 나오면 EL-14-02에 알린다.
 - [ ] **DN-ENH-2 월드 표시 합성층.** 논리 8비트 화면(입력·판정·캡처 기준)은 그대로 두고 표시용 N배 층에 셰이프·지형·효과·그림자·소유자 색을 그린다. 완료 기준: 꺼짐 픽셀 동일, 켜짐의 대표 미션 누락·어긋남 0(1배 화면 N배 확대와 위치 대조), 부분 갱신·출력 프레임 향상·FSR/AA·Vulkan/DX12 조합 동작, 성능 측정(p50/p95)과 GPU 합성 필요 판정.

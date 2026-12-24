@@ -110,16 +110,17 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 개입이 필요한 항목** (자동 검사 결과로 완료 처리하지 않는다)
 
+- **2026-12-24 밤 사용자 결정(새 /goal 착수 때 받은 답):** ① D-EL-10 = 배포 ZIP과 소스 배포판에 스크립트·bat/sh 실행기를 넣고 사용자가 설치한 Node.js로 실행(EL-15-06 착수) ② D-ENH-1 = 유닛·건물·GIF는 AI, 지형·정보창 초상 셰이프는 MMPX, D-ENH-2 기본값 꺼짐(EL-14-02~04는 DN-ENH-1 묶음 뒤 착수) ③ dotnetpj 14차 모딩 착수(WV-1 WB-MOD-01·02의 선행이 풀림). 16차는 고르지 않아 보류. [DN 기록](LEFT_JOBS.dotnetpj.md#user-decisions-20261224)
 - **재개·착수 시점**
   - 재개 상태 — 별도 지시가 없으면 [elecpj 순서](#next-elecpj)와 [webpj 순서](#next-webpj)를 잇고 도래한 정기 전체 회귀를 사이에 끼운다.
-  - dotnetpj 모딩 착수 — WV-1(WB-MOD-02)은 DN MOD-2~4(WB-MOD-01)가 있어야 한다. dotnetpj의 14차 모딩은 착수 시점을 사용자가 정한다([dotnetpj 사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)).
+  - dotnetpj 모딩 착수 — WV-1(WB-MOD-02)은 DN MOD-2~4(WB-MOD-01)가 있어야 한다. dotnetpj의 14차 모딩은 2026-12-24 사용자 지시로 착수했다([dotnetpj 사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)).
 - **결정**
   - D11 조각 회전 대체 — webpj·elecpj는 2026-12-22 회전 버튼으로 결정·구현했다(E2933). cpppj·dotnetpj(CP-LPRC-5·DN-LPRC-4)는 적용 지시가 없다. [0.10](#long-press-right-click)
   - 기본값 유지 중인 선택(D-EL-1 elecpj 번들 Git 미추적·Credits AI 문구) — 바꾸고 싶을 때만 지시하면 된다.
   - 메타 장면에서 **원본이 번역하지 않는 문구**(전투 옵션 이름·값 다수, NSInfo `Main Server`·`Game Type`·`Excluded:` 등)를 11.01에서 번역할지 — 네 판본 공통 결정이다(E2961, 현재 원본대로 영어).
-  - 18차 향상된 에셋 D-ENH-1~4(업스케일 방식 채택·「향상된 에셋 사용」 기본값·기존 타이틀 RGB를 옵션에 묶을지·묶음 크기 초과 시 보관) — DN 인계의 [사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)에서 묻고 elecpj(EL-14)도 같은 결정을 따른다. [계획 6절](docs/enhanced-assets-plan-20261222.md#decisions)
+  - (D-ENH-1·2는 2026-12-24 결정됨, 3·4만 남음) 18차 향상된 에셋 D-ENH-1~4(업스케일 방식 채택·「향상된 에셋 사용」 기본값·기존 타이틀 RGB를 옵션에 묶을지·묶음 크기 초과 시 보관) — DN 인계의 [사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)에서 묻고 elecpj(EL-14)도 같은 결정을 따른다. [계획 6절](docs/enhanced-assets-plan-20261222.md#decisions)
   - EL-9-89 메타 채팅 줄 단추 아래 18픽셀 — cpppj 값이 도킹 전 프레임 잔상으로 보여, elecpj도 지도 밖 백버퍼를 지우지 않게 맞출지(잔상 재현) 픽셀 대조에서 뺄지(2026-12-24 판정, [EL-9-89](#el-9d)).
-  - D-EL-10 19차 단독 서버의 배포·실행 방식 — 배포 ZIP에 넣어 사용자가 설치한 Node.js로 실행할지, 배포본 실행 파일의 Node 모드로 실행할지, 소스 배포판·개발 체크아웃에만 둘지. 후보·권고는 [7.5](#el-decisions). EL-15-06만 막는다.
+  - ~~D-EL-10~~(2026-12-24 결정: 후보 ①) 19차 단독 서버의 배포·실행 방식 — 배포 ZIP에 넣어 사용자가 설치한 Node.js로 실행할지, 배포본 실행 파일의 Node 모드로 실행할지, 소스 배포판·개발 체크아웃에만 둘지. 후보·권고는 [7.5](#el-decisions). EL-15-06만 막는다.
   - D-EL-11 AGENTS elecpj 절의 "TCP/IP 기반 로컬 네트워크만"(220행)을 3차 IP·포트 입력(`6d57c7d72`로 elecpj에 포함)과 어떻게 함께 읽을지 — [0.21](#mp-server-ip)
 - **사용자 확인 묶음**(한 번의 세션에서 처리, 절차와 완료 기준은 [0.13](#verification-bundles) 표)
   - UV-1 웹 직접 플레이 — 공개 배포 주소에서 튜토리얼 후반(M4-01·02)·캠페인3-2·3-5(M4-03)·사제 훈련 ‘비밀’(M4-04)을 한국어로 진행하며 중간 안내(M4-05), 마나 아이콘(WB-UC-01)과 제보 2건([0.11](#user-reports-20261210))을 본다(첫 방문 시작 순서 WB-UC-02는 E2936 자동 확인 완료). 알려 줄 것: 미션별 완료 창·다음 미션 해제·저장과 지적. [M4](#wb-m4) · [3.5](#wb-user-checks)
@@ -762,7 +763,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - **D-EL-4 확정: Electron 글꼴은 배포판 `fonts/`만.** AGENTS `309ffd034`와 일치하며 일본어도 로컬 TTF를 사용한다. 웹은 2026-12-02 사용자 결정으로 갈무리11 woff2 직접 제공·일본어 CDN의 현행을 유지한다(3.5절, 결정 대기 아님). 다른 OS 패키지도 같은 외장 글꼴을 동봉한다.
 - **D-EL-8·9 확정(2026-12-21 사용자 답변, E2826).** Capture는 **현행 WebM 저장 유지**, CreateHelpList는 **Electron에도 이식**한다. 두 선택은 더 이상 사용자 결정 대기가 아니다. HTML 구현은 EL-9-71, 기존 Capture 명령의 실제 창/파일 확인 누락은 EL-9-72로 추적한다. [결정/완료 기준](docs/elecpj-capture-helplist-decisions-2826-20261221.md) Capture 실제 검증은 E2855·HTML 이식/새 ZIP은 E2863에서 완료했다.
 - **D11(공통): 조각 회전 대체 방안.** webpj·elecpj는 2026-12-22 우측 하단 회전 버튼으로 결정·구현했다(E2933, [0.10](#long-press-right-click)). cpppj·dotnetpj는 적용 지시가 없다. 후보 자료는 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11), 결정 기록은 [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)에 있다.
-- **D-EL-10 결정 대기(2026-12-23 등록): 19차 단독 서버의 배포·실행 방식.** 후보 ① 배포 ZIP에 스크립트와 bat/sh 실행기를 넣고 사용자가 설치한 Node.js(`elecpj/package.json` engines `^22.13.0 || >=24.0.0`)로 실행 ② 같은 ZIP의 Electron 실행 파일을 Node 모드(`ELECTRON_RUN_AS_NODE`)로 실행(별도 설치 없음; 현재 패키징은 Electron 퓨즈를 바꾸지 않아 기본값으로 켜져 있으나 보안 재감사 EL-12 범위가 넓어진다) ③ 소스 배포판·개발 체크아웃에만 둠. 권고: ①과 소스 배포판 포함(AGENTS의 "node.js 기반, 별도 js 스크립트" 문구에 가장 가깝고 실행 파일의 Node 모드에 기대지 않는다). 결정 전에도 EL-15-01~05·07은 진행할 수 있고 EL-15-06만 기다린다.
+- **D-EL-10 확정(2026-12-24 사용자 결정: 후보 ①과 소스 배포판 포함): 19차 단독 서버의 배포·실행 방식.** 후보 ① 배포 ZIP에 스크립트와 bat/sh 실행기를 넣고 사용자가 설치한 Node.js(`elecpj/package.json` engines `^22.13.0 || >=24.0.0`)로 실행 ② 같은 ZIP의 Electron 실행 파일을 Node 모드(`ELECTRON_RUN_AS_NODE`)로 실행(별도 설치 없음; 현재 패키징은 Electron 퓨즈를 바꾸지 않아 기본값으로 켜져 있으나 보안 재감사 EL-12 범위가 넓어진다) ③ 소스 배포판·개발 체크아웃에만 둠. 권고: ①과 소스 배포판 포함(AGENTS의 "node.js 기반, 별도 js 스크립트" 문구에 가장 가깝고 실행 파일의 Node 모드에 기대지 않는다). 결정 전에도 EL-15-01~05·07은 진행할 수 있고 EL-15-06만 기다린다.
 
 ## 8. 정리 기록
 
