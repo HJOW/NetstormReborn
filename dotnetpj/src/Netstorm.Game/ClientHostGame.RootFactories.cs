@@ -226,7 +226,8 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>원문 글꼴 바이트에 끝 NUL을 덧붙인다.</summary>
-    private static byte[] Bytes(string text) => Encoding.Latin1.GetBytes(text + '\0');
+    // 한글·가나 번역문은 글꼴 바이트로 바꾼다. 한국어 메타의 "Sort Game Options By"·"Exclude which unit:" 제목과 제외 유닛 이름이 "??"이던 결함(2026-12-24 DN 2.445). 이미 표시 바이트인 글은 그대로다.
+    private static byte[] Bytes(string text) => Encoding.Latin1.GetBytes(HostSaveFortDialog.DisplayLatin1(text) + '\0');
 
     /// <summary>현재 포인터의 논리 화면 좌표다. 메뉴를 붙일 자리에 쓴다. 2026-12-23 RU-3a에서 추가했다.</summary>
     private ScreenPoint LogicalPointer()
