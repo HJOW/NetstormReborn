@@ -19,6 +19,7 @@
 | `--test-enemy-ai <easy\|normal\|hard>` | 옵션 메뉴 난이도 대신 적 AI 난이도로 쓴다. |
 | `--test-start-sp <0..10000000>` | 미션 `myStartMoney` 대신 로컬 시작 SP. 아군 AI의 지갑도 이 값에서 시작한다. 아군 AI 없이 사람이 플레이할 때도 쓸 수 있다. |
 | `--test-enemy-start-sp <0..10000000>` | 미션 `ai%sStartMoney` 대신 **적** AI의 시작 SP(지갑). 동맹 AI는 미션 값을 유지한다. |
+| `--test-ally-policy <legacy\|improved>` / `--test-enemy-policy <legacy\|improved>` | 20차 전략 판본 고정(2026-12-24, 1571 추가). 지정하지 않으면 로컬·동맹 AI는 개선 전략(`Improved20`), 적 AI는 난이도 규칙이다. [1571 문서](cpp-ai-improved-1571-20261224.md) |
 
 예(캠페인 1-1을 아군 어려움·적 쉬움, 시작 SP 30000, 적 시작 SP 2000으로):
 

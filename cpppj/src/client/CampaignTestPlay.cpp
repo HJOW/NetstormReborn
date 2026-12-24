@@ -40,6 +40,13 @@ o::AiDifficulty ParseLevel(std::string_view option, std::string_view text) {
     if (lower == "very-hard" || lower == "5") return o::AiDifficulty::VeryHard;
     throw std::invalid_argument(std::string(option) + " 값은 very-easy/easy/normal/hard/very-hard(4/1/2/3/5)여야 합니다: " + std::string(text));
 }
+// 20차 전략 판본 이름을 해석한다. legacy(기존)와 improved(개선)만 받는다(2026-12-24 추가).
+o::AiPolicy ParsePolicy(std::string_view option, std::string_view text) {
+    const auto lower = o::AsciiLower(text);
+    if (lower == "legacy") return o::AiPolicy::Legacy1078;
+    if (lower == "improved") return o::AiPolicy::Improved20;
+    throw std::invalid_argument(std::string(option) + " 값은 legacy/improved여야 합니다: " + std::string(text));
+}
 // 시작 SP 정수를 해석한다. 숫자 외 문자나 허용 범위 밖은 거부한다.
 std::int32_t ParseSp(std::string_view option, const std::string& text) {
     std::size_t used{}; long long value{};
@@ -68,6 +75,8 @@ bool ParseCampaignTestPlayOption(std::string_view argument, const std::function<
     if (argument == "--test-start-sp") { options.startSp = ParseSp(argument, value()); return true; }
     if (argument == "--test-enemy-start-sp") { options.enemyStartSp = ParseSp(argument, value()); return true; }
     if (argument == "--test-follow-battle") { options.followBattle = true; return true; } // 관전 카메라(2026-11-14 추가)다.
+    if (argument == "--test-ally-policy") { options.allyPolicy = ParsePolicy(argument, value()); return true; } // 20차: 아군 AI 전략 판본 고정이다.
+    if (argument == "--test-enemy-policy") { options.enemyPolicy = ParsePolicy(argument, value()); return true; } // 20차: 적 AI 전략 판본 고정이다.
     return false;
 }
 // 프리셋은 명시 값을 보존하며 빈 항목만 채운다. 관전 카메라도 함께 켠다.
@@ -89,6 +98,8 @@ std::string DescribeCampaignTestPlay(const CampaignTestPlayOptions& options) {
     text += " 시작SP="; text += options.startSp ? std::to_string(*options.startSp) : "(미션값)";
     text += " 적시작SP="; text += options.enemyStartSp ? std::to_string(*options.enemyStartSp) : "(미션값)";
     text += " 관전카메라="; text += options.followBattle ? "켬" : "끔";
+    text += " 아군전략="; text += options.allyPolicy ? o::AiPolicyName(*options.allyPolicy) : (options.allyAi ? "improved(테스트 아군 기본)" : "(난이도 규칙)");
+    text += " 적전략="; text += options.enemyPolicy ? o::AiPolicyName(*options.enemyPolicy) : "(난이도 규칙)";
     return text;
 }
 // 적/아군 구분은 호출자(Session)가 이미 계산한 enemy를 그대로 쓴다.

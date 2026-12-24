@@ -107,3 +107,15 @@ TEST_CASE(AiDropSelection_CarrierAndOrderedSupplyCooldown) {
 TEST_CASE(AiDropSelection_MissingNthPreservesPartialWrites) {
     DropSelectionScene scene;scene.Field(0x3e0,128);scene.Field(0x3e4,4);scene.hooks.nth={};CHECK(Throws([&] { scene.Select(); }) && scene.Field(0x3dc)==1 && scene.Field(0x3e0)==128 && scene.Field(0x3e4)==4 && scene.Field(0x3e8)==123 && scene.Field(0x3f0)==9 && scene.Field(0xaf8)==10);
 }
+// 20차 개선 AI: allowRepeat hook이 거부하면 원본이 고른 반복 배치 대신 새 순환 선택으로 간다. 난수 소비(1회)와 Hated 로그는 원본과 같고, hook이 없거나 허용하면 원본과 완전히 같다.
+TEST_CASE(AiDropSelection_ImprovedRepeatVetoKeepsNativeRandomDraw) {
+    DropSelectionScene native;native.Repeat();native.Field(0x570,1);native.Choice(0,11,12,7);native.Select();
+    CHECK(native.trace==std::vector<std::string>({"tech:1","count:5","hate","place:11","retry","scan:128:0"}) && native.Field(0x570)==1);
+    DropSelectionScene allowed;allowed.Repeat();allowed.Field(0x570,1);allowed.Choice(0,11,12,7);std::vector<std::uint32_t> asked;
+    allowed.hooks.allowRepeat=[&](auto brain,auto target) { CHECK(brain==allowed.token);asked.push_back(target);return true; };allowed.Select();
+    CHECK(allowed.trace==native.trace && allowed.random.State()==native.random.State() && asked==std::vector<std::uint32_t>({77}) && allowed.Field(0x570)==1); // 지난 표적(+3fc=77)을 묻고 허용하면 원본과 같다.
+    DropSelectionScene vetoed;vetoed.Repeat();vetoed.Field(0x570,1);vetoed.Choice(0,11,12,7);vetoed.hooks.allowRepeat=[](auto,auto) { return false; };vetoed.Select();
+    CHECK(vetoed.random.State()==native.random.State()); // 거부해도 난수는 원본과 같이 한 번만 소비한다.
+    CHECK(vetoed.trace==std::vector<std::string>({"tech:1","count:5","hate","nth:5:1","scan:129:0"}) && vetoed.Field(0x570)==0 && vetoed.Field(0x3e0)==129); // 후보를 버리고 다음 TYPE으로 순환한다.
+    DropSelectionScene idle;std::size_t calls{};idle.hooks.allowRepeat=[&](auto,auto) { ++calls;return false; };idle.Select();CHECK(calls==0); // 원본이 반복을 고르지 않으면 hook을 부르지 않는다.
+}

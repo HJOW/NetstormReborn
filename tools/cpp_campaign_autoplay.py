@@ -82,7 +82,7 @@ def float_bits(text):
 
 def parse_dump(path):
     """session-dump 한 파일에서 객체 수·SP·AI 토큰과 선택 본문 진단을 읽는다."""
-    owners, sp, brains, ai_state, frame = {}, {}, {}, {}, None
+    owners, sp, brains, ai_state, ai_plan, frame = {}, {}, {}, {}, {}, None
     # 탭 구분 행을 첫 열 이름으로 나눠 필요한 행만 해석한다.
     for line in path.read_text(encoding='ascii', errors='replace').splitlines():
         row = line.split('\t')
@@ -108,7 +108,15 @@ def parse_dump(path):
             # 기한은 모든 64비트를 보존한다. JSON 소비자가 필요할 때 double로 해석하며 NaN도 손실시키지 않는다.
             values['deadline_bits'] = {f'{offset:x}': int(value) for offset, value in zip((0x5a8, 0x5b0, 0x5b8, 0x5c0, 0x5c8, 0x5d0, 0x5d8, 0x5e0, 0x5e8, 0x630), row[27:37])}
             ai_state[int(row[1])] = values
+        elif row[0] == 'aiplan' and len(row) == 22:
+            # 20차 개선 AI 관측(DescribeAiImprovedPlan)이다. 기존 전략 AI도 policy=legacy 로 한 줄 나온다.
+            names = ('foothold', 'target', 'x', 'y', 'score', 'rescue', 'evaluations', 'selections', 'reached', 'failed', 'losses', 'bridge_ticks', 'adjusted', 'covered', 'vetoed_repeats', 'deployments', 'targets', 'holds')
+            plan = {'policy': row[2], 'reason': row[3]}
+            plan.update(zip(names, map(int, row[4:22])))
+            ai_plan[int(row[1])] = plan
     result = {'frame': frame, 'objects_by_owner': owners, 'sp': sp, 'ai_owners': sorted(owner for owner, token in brains.items() if token)}
+    if ai_plan:
+        result['ai_plan'] = ai_plan
     if ai_state:
         result['ai_state'] = ai_state
     return result
@@ -184,6 +192,8 @@ def main():
     parser.add_argument('--when-click', action='append', default=[], help="조건부 클릭 '보고정규식;;버튼' (여러 번 지정 가능). 예: 'page\\tAi2PriestCaptured;;Continue'")
     parser.add_argument('--ally-ai', default='hard', help='아군(로컬·동맹) AI 난이도 easy/normal/hard, none 이면 아군 AI 없음')
     parser.add_argument('--enemy-ai', default='easy', help='적 AI 난이도 easy/normal/hard, option 이면 옵션(스커미시는 화면) 값 사용')
+    parser.add_argument('--ally-policy', default='', choices=['', 'legacy', 'improved'], help='20차: 아군(로컬·동맹) AI 전략 판본 고정. 비우면 테스트 아군 기본(improved)')
+    parser.add_argument('--enemy-policy', default='', choices=['', 'legacy', 'improved'], help='20차: 적 AI 전략 판본 고정. 비우면 난이도 규칙(어려움/아주 어려움만 improved)')
     parser.add_argument('--start-sp', type=int, default=None, help='로컬 시작 SP (기본: 미션 값, 스커미시 5000)')
     parser.add_argument('--enemy-start-sp', type=int, default=None, help='적 AI 시작 SP (기본: 미션 값, 스커미시 5000)')
     parser.add_argument('--no-follow', action='store_true', help='관전 카메라(주요 전투·희생 의식 제단으로 화면 이동)를 끈다. 기본은 켬')
@@ -231,6 +241,10 @@ def main():
         command += ['--test-enemy-start-sp', str(args.enemy_start_sp)]
     if not args.no_follow:
         command += ['--test-follow-battle']
+    if args.ally_policy:
+        command += ['--test-ally-policy', args.ally_policy]
+    if args.enemy_policy:
+        command += ['--test-enemy-policy', args.enemy_policy]
 
     env = dict(os.environ, NETSTORM_USER_DATA=str(user_data))
     (out_dir / 'run.json').write_text(json.dumps({'argv': command, 'NETSTORM_USER_DATA': str(user_data)}, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -277,6 +291,9 @@ def main():
     print(f"종료 코드: {summary['exit_code']}{' (결과 확정 뒤 조기 종료)' if stopped_early else ''}{' (제한 시간 초과)' if timed_out else ''} / 로컬 AI 부착: {summary['local_ai_attached']} / AI 원본 진단: {summary['ai_diagnostics']} / 오류 로그: {len(summary['logs'])}")
     for item in dumps:
         print(f"frame {item['frame']}: AI={item['ai_owners']} objects={dict(sorted(item['objects_by_owner'].items()))} sp={item['sp']}")
+        # 20차 전략 관측이 있으면 소유자별 판본·결론·거점·횟수를 한 줄씩 덧붙인다.
+        for owner, plan in sorted(item.get('ai_plan', {}).items()):
+            print(f"    aiplan owner {owner}: {plan['policy']} {plan['reason']} foothold={plan['foothold']} target={plan['target']} ({plan['x']},{plan['y']}) sel={plan['selections']} reached={plan['reached']} failed={plan['failed']} losses={plan['losses']} covered={plan['covered']} veto={plan['vetoed_repeats']}")
     for item in reports:
         print(f"report {item['frame']}: page={item.get('page')} popup={item.get('popup')} paused={item.get('paused')} done={item.get('mission_progress')}")
     print(f"관전 카메라 이동: 전투 {summary['camera_moves']['battle']}회 / 희생 의식 {summary['camera_moves']['ritual']}회")

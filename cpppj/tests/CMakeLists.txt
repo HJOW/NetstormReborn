@@ -4233,3 +4233,8 @@ target_sources(netstorm_tests PRIVATE DaisMultiplayerTests.cpp)
 add_executable(netstorm_dais_multiplayer_tests FocusedTestMain.cpp DaisMultiplayerTests.cpp SessionPlayerCoreRefreshTests.cpp DaisRegularTests.cpp DaisProgressTests.cpp AltarSacrificeTests.cpp RitualRefreshTests.cpp ForeignRitualRewardTests.cpp DaisRitualConsumerTests.cpp)
 target_link_libraries(netstorm_dais_multiplayer_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_dais_multiplayer_tests)
+# 20차 개선 AI(CP-AI20): 순수 전략 계산과 연결 계층의 집중 검사다(2026-12-24 추가).
+target_sources(netstorm_tests PRIVATE AiImprovedStrategyTests.cpp)
+add_executable(netstorm_ai_improved_tests FocusedTestMain.cpp AiImprovedStrategyTests.cpp AiDropTargetsTests.cpp AiDropSelectionTests.cpp AiBridgeStrategiesTests.cpp AiDropActionsTests.cpp AiDropScanTests.cpp AiDropEvaluationTests.cpp AiBridgePathTests.cpp AiStrategySetupTests.cpp AiPreparationTests.cpp AiRuntimeTests.cpp)
+target_link_libraries(netstorm_ai_improved_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_ai_improved_tests)

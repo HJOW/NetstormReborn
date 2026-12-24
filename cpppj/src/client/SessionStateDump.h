@@ -45,6 +45,7 @@ struct SessionStateDumpInput {
     std::uint32_t kernelCapacity{}; // Kernel 끝 번호다.
     std::vector<SessionDumpProcess> processes; // pid 오름차순 프로세스 목록이다.
     std::vector<SessionDumpAi> ais; // 명시적으로 요청한 AI 진단 행이다. 비어 있으면 기존 덤프 바이트를 그대로 유지한다.
+    std::vector<std::pair<std::uint32_t,std::string>> aiPlans; // 20차 개선 AI 관측(owner, DescribeAiImprovedPlan 한 줄)이다. 비어 있으면 기존 덤프 바이트 그대로다(2026-12-24 추가).
     std::span<const std::uint8_t> players; // Player 9기록 원문(9×180)이다.
     std::span<const std::uint8_t> hiddenPlayers; // Chat 숨김 BYTE 9개다.
     std::span<const std::uint32_t> alliances; // 방향별 동맹 9×9 DWORD다.

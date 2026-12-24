@@ -40,6 +40,7 @@ double RawAiDropSelection::Time(std::uint32_t token,std::size_t at) const { retu
 void RawAiDropSelection::Select(std::uint32_t token) const {
     Field(token,0xaf8,10);Field(token,0xafc,10);Field(token,0x3ec,0);const auto technology=Need(hooks_.technology)(Field(token,0x260));const auto count=Need(hooks_.count)(technology);if (!count) { Field(token,0x3e0,0);Field(token,0x3f0,1);return; }
     bool repeat{};if (Field(token,0x248)&0x80U) { const auto draw=random_.Next(100);if (Field(token,0x3f4) && Field(token,0x3e0)) { if (Contains(token,Field(token,0x3fc))) { if (draw<80) { Log(token,AiDropSelectionLog::Hated);repeat=true; } }else if (!Field(token,0x374) && draw<30) repeat=true; } }
+    if (repeat && hooks_.allowRepeat && !hooks_.allowRepeat(token,Field(token,0x3fc))) repeat=false; // 20차: 개선 전략은 이미 충분히 덮인 표적에 같은 배치를 되풀이하지 않는다. 난수 소비는 원본과 같다.
     bool forceBlocker{};if (Field(token,0x404) && !(Type(Field(token,0x3e0)).flags2&kBlocker)) { if (Need(hooks_.blocker)(technology).value) forceBlocker=true;else Field(token,0x404,0); }
     if (repeat && !forceBlocker) { std::int32_t index{};
         // 제거시같은index/좌표위치에서압축된현재항목을재검사한다.

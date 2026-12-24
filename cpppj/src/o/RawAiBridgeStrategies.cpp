@@ -91,6 +91,12 @@ void RawAiBridgeStrategies::Update(std::uint32_t token) const {
     static_cast<void>(Body(token));if (!Field(token,0x294) || Field(token,0x298)==Need(globals_.invalidGraph)() || !(Field(token,0x248)&0x1000U) || (Need(globals_.checking)() && Need(globals_.disabled)())) return;const auto parent=Need(hooks_.technology)(Field(token,0x260));Need(hooks_.refresh)(token,parent);
     switch (Field(token,0x2d4)) { case 1:Temple(token);break;case 2:Geysers(token);break;case 3:Expand(token);break;case 4:Coordinate(token);break;default:break; }
 }
+// 20차 개선 AI: 관문과 재고 갱신은 Update와 같고, 목표별 분기 대신 거점 좌표 하나로 기존 다리 진행을 실행한다. 실패는 원본 Advance의 시간 초과뿐이다.
+AiFootholdStatus RawAiBridgeStrategies::Foothold(std::uint32_t token,RawPathPoint point) const {
+    static_cast<void>(Body(token));if (!Field(token,0x294) || Field(token,0x298)==Need(globals_.invalidGraph)() || !(Field(token,0x248)&0x1000U) || (Need(globals_.checking)() && Need(globals_.disabled)())) return AiFootholdStatus::Gated;
+    const auto parent=Need(hooks_.technology)(Field(token,0x260));Need(hooks_.refresh)(token,parent);if (!Ready(token,0x5b0)) return AiFootholdStatus::Waiting;
+    if (!Valid(point)) return AiFootholdStatus::Failed;return Need(hooks_.advance)(token,point) ? AiFootholdStatus::Advanced : AiFootholdStatus::Failed;
+}
 // 실제월드조립확인용같은풀이다.
 const SidPool& RawAiBridgeStrategies::Pool() const { return pool_; }
 }

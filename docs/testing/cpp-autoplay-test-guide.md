@@ -67,6 +67,7 @@ python -X utf8 tools/cpp_campaign_batch.py --missions TheWarBegins,GuardMyBack -
 | `--skirmish-ai-diff` | 모두 보통 | 스커미시 화면 AI별 난이도(예: `2=hard,3=easy`). `--ally-ai`/`--enemy-ai`가 지정되면 그쪽이 우선 |
 | `--skirmish-bans` | 없음 | 금지 유닛 TYPE 이름 쉼표 목록(최대 5개) |
 | `--no-follow` | (관전 카메라 켬) | 관전 카메라(주요 전투 위치·희생 의식 중 제단으로 화면 이동)를 끈다 |
+| `--ally-policy` / `--enemy-policy` | (규칙대로) | 20차 전략 판본 고정 `legacy`/`improved`. 비우면 아군(로컬·동맹) AI는 개선, 적 AI는 난이도 규칙(어려움/아주 어려움만 개선)이다. 기존/개선 비교 시험에 쓴다(2026-12-24 추가) |
 | `--buttons` / `--when-click` | 없음 | 항상 누를 추가 버튼 이름 쉼표 목록 / 조건부 클릭 `보고정규식;;버튼`(반복 가능, 예: `page\tAi2PriestCaptured;;Continue`) |
 | `--no-early-stop` / `--keep-reports` | 끔 / 1 | 승패가 확정돼도 끝까지 실행 / 확정 뒤 더 지켜볼 보고 개수(그 뒤 게임 종료) |
 | `--out` | `extracted/cpp-campaign-autoplay/<대상>-<시각>` | 출력 폴더(`extracted/`는 git 제외) |
@@ -83,6 +84,7 @@ python -X utf8 tools/cpp_campaign_batch.py --missions TheWarBegins,GuardMyBack -
 | `camera_moves` | 관전 카메라 이동 횟수(`battle`/`ritual`). `ritual`이 1 이상이면 그 실행에서 사제 희생 의식이 있었다는 뜻이다. |
 | `dumps[]` | 프레임별 `ai_owners`(AI가 붙은 소유자), `objects_by_owner`(소유자별 객체 수: 섬·다리·건물·유닛 포함), `sp`(소유자별 SP). 아군 AI가 일하면 로컬 소유자 객체 수가 늘고 SP가 오르내린다. |
 | `dumps[].ai_state` | 1326부터 테스트 자동 플레이에서만 현재 실제 AI 본문 관측을 추가한다. `initialized`(+258), `enemy`(+264), signed `wallet`(+2d8), `goal`(+2d4), 그래프·사제·신전·검색/다리 상태·`deadline_bits`를 쓴다. 일반 `session-dump`의 기존 바이트는 유지한다. 원문 위치와 한계는 [1326 문서](../exe/cpp-autoplay-ai-diagnostics-1326-20261122.md)를 따른다. |
+| `dumps[].ai_plan` | 20차(1571)부터 AI마다 전략 판본(`policy`: `legacy`/`improved`)·결론(`reason`)·거점(`foothold`/`target`/`x`/`y`)·횟수(선택·도달·실패·손실 포기·감점·반복 거부 등)를 쓴다. 덤프의 `aiplan` 행이며 형식은 [1571 문서 4절](../exe/cpp-ai-improved-1571-20261224.md)을 따른다. |
 | `reports[]` | 프레임별 `page`(현재 안내/화면 이름), `paused`, `mission_progress`(`Done<미션>` 설정 값) |
 | `outcome` / `outcome_frame` | `victory`: `Done<미션>`≠0 또는 page가 `BadTeamDead`/`Succeeded`/`Success`. `defeat`: page가 `GoodTeamDead`/`Failed`/`Ai<N>PriestDead`·`Ai<N>TempleDead`. page가 `Ai2PriestSaved`/`VictoryNote`여도 승리다. 그 외 `undecided`. 프레임은 처음 관측된 보고 시점(덤프 주기 단위)이다. |
 
@@ -105,6 +107,7 @@ cpppj\build\bin\Release\Netstorm.exe --run assets\game-data --mission thewarbegi
 | `--test-enemy-ai <easy\|normal\|hard>` | 적 AI 난이도(옵션 메뉴·스커미시 화면 값보다 우선) |
 | `--test-start-sp <N>` / `--test-enemy-start-sp <N>` | 로컬 / 적 시작 SP(0..10000000) |
 | `--test-follow-battle` | 관전 카메라. `--test-autoplay` 프리셋에 포함된다 |
+| `--test-ally-policy <legacy\|improved>` / `--test-enemy-policy <legacy\|improved>` | 20차 전략 판본 고정(비교 시험용). 지정하지 않으면 `--test-ally-ai`의 로컬·동맹 AI는 개선 전략, 적 AI는 난이도 규칙이다 |
 
 - 시작 시 stderr에 `테스트 전용 캠페인 자동 플레이 활성: ...`이 찍힌다. 잘못된 값이면 시작 단계에서 오류로 끝난다.
 - 결정론 재현이 필요하면 `--fixed-frame-ms 25`를 함께 쓴다(같은 인자·같은 가상 시계). 2026-11-14 확인: 같은 인자 두 실행은 난수·풀 해시까지 같았다. **단 화면 위치가 공용 난수 소비에 영향을 주므로 관전 카메라를 켠 실행과 끈 실행, `--set` 내용이 다른 실행은 서로 전개가 달라진다.** 비교할 실행끼리는 모든 인자를 맞춘다.
@@ -125,6 +128,19 @@ python -X utf8 tools/cpp_campaign_autoplay.py --mission thewarbegins --frame-ms 
 $env:NETSTORM_USER_DATA = "<빈 폴더>"
 cpppj\build\bin\Release\Netstorm.exe --run assets\game-data --mission thewarbegins --window --test-autoplay --test-start-sp 20000 --test-enemy-start-sp 1000
 ```
+
+### 4.2 기존/개선 전략 반복 비교 (20차, 2026-12-24 추가)
+
+`tools/cpp_ai_policy_compare.py`는 미션 × 가상 시각(`--seeds`, 난수 시드) × 아군 전략 판본(`legacy`/`improved`)을 같은 인자로 돌리고 `compare.md`/`compare.json`에 승패·확정 프레임·첫 유효 공격·다리/사격 시설 수·끝 SP·적 체력과 핵심 표적 잔존·개선 전략 관측 횟수를 모은다. 승리한 실행만 고르지 않고 상한 도달(미결)·패배도 표에 남긴다.
+
+```powershell
+python -X utf8 tools/cpp_ai_policy_compare.py --missions TheWarBegins,SaveTheIsland --seeds 946684800,946684801 --frames 48000 --out extracted/cp-ai20/compare1
+python -X utf8 tools/cpp_ai_policy_compare.py --collect extracted/cp-ai20/compare1   # 끝난 실행 폴더에서 표만 다시 만든다
+```
+
+- 기본 미션은 캠페인 1-1~1-5이며 `skirmish`를 넣으면 스커미시를 실행한다. 적 전략은 `--enemy-policy`로 고정할 수 있다.
+- 보조 SP(`--start-sp`/`--enemy-start-sp`)는 주 비교에 쓰지 않는다. 썼다면 별도 묶음으로 보고한다.
+- 전략이 달라지면 이후 난수 소비와 월드가 달라지므로 한 쌍의 결과만으로 우열을 단정하지 않는다. 같은 판본·같은 인자의 재실행은 같은 결과여야 한다.
 
 ## 5. 기록·보고 규칙
 

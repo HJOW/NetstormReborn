@@ -14,6 +14,7 @@ struct AiDropSelectionHooks {
     std::function<bool(const CanonPlacementQuery&)> mayPlace; //0049b510전체:argument0/flags0/현재ownerBYTE/mode1이다.
     std::function<void(std::uint32_t,std::int32_t)> remove; //0040f390의같은30후보안정압축이다.
     std::function<void(std::uint32_t,AiDropSelectionLog,std::uint32_t,std::int32_t)> log; //004105b0의현재출력이다.b00비영인실제위치에서만요구한다.
+    std::function<bool(std::uint32_t,std::uint32_t)> allowRepeat; // 20차 개선 AI: 원본이 반복 배치를 고른 뒤의 선택적 거부(token,지난 표적)다. 비어 있거나 기존 전략이면 항상 허용이다(2026-12-24 추가).
 };
 // 실제 본체/기술/공용 난수와 현재 네 방향 TYPE 전역만 사용한다.
 class RawAiDropSelection {

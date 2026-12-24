@@ -57,6 +57,13 @@ def run_one(mission, args, out_root):
         command += ['--enemy-start-sp', str(args.enemy_start_sp)]
     if args.no_follow:
         command += ['--no-follow']
+    # 20차: 전략 판본 고정과 가상 시각(시드)을 그대로 전달한다.
+    if args.ally_policy:
+        command += ['--ally-policy', args.ally_policy]
+    if args.enemy_policy:
+        command += ['--enemy-policy', args.enemy_policy]
+    if args.unix_seconds:
+        command += ['--unix-seconds', str(args.unix_seconds)]
     for item in MISSION_WHEN_CLICKS.get(mission, []):
         command += ['--when-click', item]
     started = time.time()
@@ -104,6 +111,9 @@ def main():
     parser.add_argument('--start-sp', type=int, default=None)
     parser.add_argument('--enemy-start-sp', type=int, default=None)
     parser.add_argument('--no-follow', action='store_true', help='관전 카메라 끄기')
+    parser.add_argument('--ally-policy', default='', choices=['', 'legacy', 'improved'], help='20차: 아군 AI 전략 판본 고정 (비우면 테스트 아군 기본 improved)')
+    parser.add_argument('--enemy-policy', default='', choices=['', 'legacy', 'improved'], help='20차: 적 AI 전략 판본 고정 (비우면 난이도 규칙)')
+    parser.add_argument('--unix-seconds', type=int, default=0, help='고정 시각 모드의 가상 유닉스 초(난수 시드가 달라진다, 0이면 기본값)')
     parser.add_argument('--timeout', type=int, default=2400, help='미션당 제한 시간 (초)')
     args = parser.parse_args()
 

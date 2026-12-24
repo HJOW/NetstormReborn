@@ -1,6 +1,7 @@
 // 원본 네 다리 전략의 공통 관문·목록 이동·현재 목표·확장 순서를 복원한다.
 #pragma once
 #include "o/RawAiBrain.h"
+#include "o/AiImprovedStrategy.h"
 #include "o/RawAiBuildSearch.h"
 #include "o/SpStore.h"
 
@@ -37,6 +38,9 @@ class RawAiBridgeStrategies {
 public:
     RawAiBridgeStrategies(RawAiBrainMemory& memory,const SidPool& pool,std::span<const RiftTypeRecord> types,GameRandom& random,AiBridgeStrategyGlobals globals,AiBridgeStrategyHooks hooks); //같은PATCH188세계와현재전역을빌린다.
     void Update(std::uint32_t token) const; //공통관문→현재재고갱신→현재목표1..4를원본순서로한번처리한다.
+    // 20차 개선 AI 전용: Update와 같은 공통 관문·재고 갱신·기한(+5b0) 뒤, 원본 목표(+2d4) 대신 지정한 거점 좌표로 기존 Advance(004174c0)를 한 번 호출한다.
+    // 원본 목표 필드와 +af0/+af4는 읽거나 쓰지 않는다. 사용법: 개선 전략의 거점이 있을 때 Update 대신 호출한다(2026-12-24 추가).
+    AiFootholdStatus Foothold(std::uint32_t token,RawPathPoint point) const;
     const SidPool& Pool() const; //실제Session조립에서다른월드혼합을확인한다.
 private:
     std::span<std::uint8_t> Body(std::uint32_t token) const; //살아있는정확한0xb08본체만허용한다.

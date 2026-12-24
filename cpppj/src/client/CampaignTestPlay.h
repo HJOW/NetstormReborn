@@ -5,6 +5,7 @@
 // (2026-11-14 사용자 요청: 우연성이 큰 캠페인 플레이 검증을 아군 AI 자동 플레이로 재현하기 위해 신규 추가, 같은 날 스커미시까지 확장)
 #pragma once
 #include "o/AiDifficulty.h"
+#include "o/AiImprovedStrategy.h"
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -26,13 +27,15 @@ struct CampaignTestPlayOptions {
     std::optional<std::int32_t> startSp; // 값이 있으면 미션의 myStartMoney 대신 로컬 플레이어 시작 SP로 쓴다(로컬 AI의 지갑도 같은 값에서 시작한다).
     std::optional<std::int32_t> enemyStartSp; // 값이 있으면 미션의 ai%sStartMoney 대신 적 AI의 시작 SP(지갑)로 쓴다.
     bool followBattle{}; // 관전 카메라: 주요 전투 위치, 사제 희생 의식 중에는 제단으로 화면을 옮긴다(2026-11-14 추가, --test-autoplay 프리셋에 포함).
+    std::optional<o::AiPolicy> allyPolicy; // 20차: 값이 있으면 로컬/동맹 AI의 전략 판본을 이 값으로 고정한다(기존/개선 비교 시험용, --test-ally-policy, 2026-12-24 추가).
+    std::optional<o::AiPolicy> enemyPolicy; // 20차: 값이 있으면 적 AI의 전략 판본을 이 값으로 고정한다(--test-enemy-policy, 2026-12-24 추가).
     // 하나라도 지정되어 일반 게임과 달라지는지 돌려준다. autoplay 단독은 Finalize 전에는 활성으로 보지 않는다.
-    bool Active() const { return allyAi.has_value() || enemyAi.has_value() || startSp.has_value() || enemyStartSp.has_value() || followBattle; }
+    bool Active() const { return allyAi.has_value() || enemyAi.has_value() || startSp.has_value() || enemyStartSp.has_value() || followBattle || allyPolicy.has_value() || enemyPolicy.has_value(); }
 };
 
 // 명령줄 인자 하나가 테스트 전용 옵션이면 해석해 options에 반영하고 true를 돌려준다. 값이 필요한 옵션은 value()로 다음 인자를 소비한다.
 // 지원: --test-autoplay, --test-ally-ai <easy|normal|hard|1|2|3>, --test-enemy-ai <같은 값>, --test-start-sp <0..10000000>, --test-enemy-start-sp <같은 범위>,
-// --test-follow-battle(관전 카메라, 2026-11-14 추가).
+// --test-follow-battle(관전 카메라, 2026-11-14 추가), --test-ally-policy <legacy|improved>, --test-enemy-policy <legacy|improved>(20차 전략 판본 고정, 2026-12-24 추가).
 // 잘못된 값은 std::invalid_argument로 거부하며 다른 인자는 false를 돌려준다(2026-11-14 신규).
 bool ParseCampaignTestPlayOption(std::string_view argument,const std::function<std::string()>& value,CampaignTestPlayOptions& options);
 // --test-autoplay 프리셋을 적용한다(아군 어려움·적 쉬움·관전 카메라). 명시한 --test-ally-ai/--test-enemy-ai 값은 덮어쓰지 않는다(2026-11-14 신규).

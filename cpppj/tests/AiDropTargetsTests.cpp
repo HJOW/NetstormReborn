@@ -94,3 +94,13 @@ TEST_CASE(AiDropTargets_DirectionalFilterAfterScoringAndCurrentGlobal) {
 TEST_CASE(AiDropTargets_FacingOddDirectionAndVerticalTie) {
     AiDropScene scene;scene.center={21,29};CHECK(scene.Actions().Facing({20,30},0,scene.target));scene.trace.clear();CHECK(!scene.Actions().Facing({20,30},1,scene.target));CHECK(scene.trace==std::vector<std::string>{"center:5"});
 }
+// 20차 개선 AI: adjust hook은 원본 계산이 모두 끝난 점수(주 적이 아니면 절반)를 받아 그 반환값이 최종 점수가 된다. hook이 없거나 항등이면 원본 값 그대로다.
+TEST_CASE(AiDropTargets_ImprovedAdjustHookReceivesFinalNativeScore) {
+    AiDropScene scene;CHECK(scene.Score()==10);std::vector<std::array<std::int32_t,3>> calls; // hook 없음: 원본 10이다.
+    scene.hooks.adjust=[&](auto brain,Sid target,auto score) { calls.push_back({brain==scene.token ? 1 : 0,target.value,score});return score*3+1; };
+    CHECK(scene.Score()==31 && calls.size()==1 && calls[0]==(std::array<std::int32_t,3>{1,5,10}));
+    scene.Field(0x264,3);CHECK(scene.Score()==16 && calls.back()[2]==5); // 표적 owner2가 주 적이 아니면 절반(5)을 넘긴다.
+    scene.found=scene.target;scene.Field(0x264,2);Sid result{};auto actions=scene.Actions();CHECK(actions.Gun(scene.token,128,{20,30},2,result)==31 && result==scene.target); // Gun/Ground/Blockers 평가도 같은 보정 점수를 쓴다.
+    scene.hooks.adjust=[](auto,Sid,auto score) { return score; };CHECK(scene.Score()==10); // 항등 hook은 원본과 같다.
+    scene.hooks.adjust=[](auto,Sid,auto) { return 0; };scene.found=scene.target;auto rejected=scene.Actions();CHECK(rejected.Gun(scene.token,128,{20,30},2,result)==0); // 0을 돌려주면 그 후보는 점수 없는 후보가 된다.
+}

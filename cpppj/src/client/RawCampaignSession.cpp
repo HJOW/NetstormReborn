@@ -259,6 +259,8 @@
 #include "o/RawAiBridgePlanning.h"
 #include "o/RawAiBridgeStrategies.h"
 #include "o/RawAiRuntime.h"
+#include "o/AiImprovedDirector.h" // 20차 개선 AI의 전략 상태와 프레임 연결이다(2026-12-24 추가).
+#include "client/CampaignTestPlay.h" // 테스트 자동 플레이의 아군 개선 전략·정책 명시 지정을 읽는다(2026-12-24 추가).
 #include "o/RawAiFactoryProduction.h"
 #include "o/RawAiDrySpots.h"
 #include "o/RawAiMovement.h"
@@ -538,6 +540,7 @@ struct RawCampaignSession::Impl {
     std::unique_ptr<RawAiBridgePlanning> aiBridgePlanning; //현재graph/코드/지도와공용난수의네전략하위다.
     std::unique_ptr<RawAiBridgeStrategies> aiBridgeStrategies; //원본네목표의현재대상/목록/경로행동이다.
     std::unique_ptr<RawAiRuntime> aiRuntime; //Player1..8의실제전체행동/초기화/종료수명이다.
+    std::unique_ptr<AiImprovedDirector> aiImproved; // 20차 개선 AI: token별 전략 판본과 계획이다. 원본 0xb08 본체와 별도로 Session이 소유하며 저장하지 않는다(2026-12-24 추가).
     std::uint32_t aiTiming{1}; //0052f3c4의현재실행시간로그초기값이다.
     bool aiBridgeDisabled{}; //0054db88의현재debug다리중단값이며checking일때만읽는다.
     std::uint32_t& aiBridgeLog{gameplayGlobals->AiDebug().Word(0x52f3cc)}; //0052f3cc의 현재 다리 로그 종류이며29에서만 디버그 표식을 배치한다.
@@ -2800,7 +2803,7 @@ struct RawCampaignSession::Impl {
             if (connectionAlliance) connectionAlliance(target,owner,mask);
             else { if (!otherAlliance) throw std::logic_error("실제 동맹 요청 전송 미연결");otherAlliance(target,owner,mask); }
         };
-        hooks.destructBrain=[this](std::uint32_t token) { aiConstructor->Destruct(token); };
+        hooks.destructBrain=[this](std::uint32_t token) { if (aiImproved) aiImproved->Forget(token);aiConstructor->Destruct(token); }; // 20차: 사라지는 본체의 개선 계획이 다음 AI에 남지 않게 한다.
         hooks.freeBrain=[this](std::uint32_t token) { aiConstructor->FreeBody(token); };
         participation=std::make_unique<RawPlayerParticipation>(core.pool.Edition(),players,alliances,hiddenPlayers,participationState,std::move(hooks));
         participation->BindCurrentInputs({[this] { return playerState.battleOwner; },[this] { return playerState.playerKnown; },
@@ -2842,9 +2845,21 @@ struct RawCampaignSession::Impl {
             const bool enemy=o::IsAiEnemyOfLocal(owner,local,Read(players,local*0xb4+0x54),settings); // Player+54는 소유자별 동맹 비트 마스크다.
             return services.ai.difficulty(owner,enemy); // 12차: 스커미시는 동맹 AI도 자기 난이도를 쓰므로 판정은 서비스에 맡긴다.
         };
-        createHooks.construct=[this](std::uint32_t owner,std::span<const std::uint8_t> settings,std::size_t bytes) { return aiConstructor->Construct(owner,settings,bytes); };
+        // 20차 개선 AI: 생성자가 본체를 만든 직후 이 AI의 전략 판본을 정해 등록한다. 생성자가 동맹을 기록하기 전의 설정으로 적/아군을 판정한다(11차와 같은 판정).
+        createHooks.construct=[this](std::uint32_t owner,std::span<const std::uint8_t> settings,std::size_t bytes) {
+            const auto policy=AiPolicyFor(owner,settings);const auto token=aiConstructor->Construct(owner,settings,bytes);
+            if (token && aiImproved) { aiImproved->Register(token,owner,policy);if (policy==AiPolicy::Improved20) std::clog<<"개선 AI(20차): owner "<<owner<<" 전략 improved 적용\n"; }
+            return token;
+        };
         createHooks.initialUpdate=[this](std::uint32_t token,std::span<const std::uint8_t> settings) { aiInitial->Update(token,settings); };
         aiCreate=std::make_unique<RawAiCreate>(core.pool.Edition(),*participation,std::move(createHooks));
+        AiImprovedDirectorHooks improved; // 20차 개선 AI: 스냅샷은 읽기 전용이고 다리 진행은 기존 Advance를 그대로 쓴다.
+        improved.world=[this](auto token) { return AiImprovedSnapshot(token); };
+        improved.advance=[this](auto token,float x,float y) { return aiBridgeStrategies->Foothold(token,RawPathPoint{x,y}); };
+        improved.resetPath=[this](auto token) { auto raw=aiMemory.Bytes(token);Put(raw,0x3cc,0);Put(raw,0x3d4,0xc61c4000U);Put(raw,0x3d0,0xc61c4000U);Put(raw,0x3d8,1);Put(raw,0x5f0,0); }; // 원본 SelectGoal의 목표 변경 초기화와 같은 다섯 필드다.
+        improved.pathPoint=[this](auto token,float& x,float& y) { const auto raw=aiMemory.Bytes(token);x=std::bit_cast<float>(Read(raw,0x3d0));y=std::bit_cast<float>(Read(raw,0x3d4));const auto limit=static_cast<float>(cursorManaGlobals.mapLimit);return x>0 && x<limit && y>0 && y<limit; };
+        improved.log=[this](auto token,std::string_view text) { const auto raw=aiMemory.Bytes(token);if (!Read(raw,0xb00) || !services.player.log) return;services.player.log(29,"AI"+std::to_string(std::bit_cast<std::int32_t>(Read(raw,0x260)))+": "+std::string(text)+"\n"); }; // 원본 AI 로그와 같은 +b00 관문·종류29 장치를 쓴다.
+        aiImproved=std::make_unique<AiImprovedDirector>(core.processState.Now(),std::move(improved));
         aiWallet=std::make_unique<RawAiWallet>(aiMemory,players,AiWalletReads{
             [this] { return core.ownerMode.challenge; }, // 원본00594fc8은 참여/동맹이 조회하는 같은 현재 모드다.
             [this] { return services.missionOutcome.demo()!=0; }}); //00463b50은 missionPost가 아니라 현재 미션+68의 demo를 읽는다.
@@ -2952,13 +2967,84 @@ struct RawCampaignSession::Impl {
             if (event==AiBridgeStrategyLog::Requeued) text="Put given-up-on geyser "+std::to_string(sid)+" back into the yetToConnect list.\n";else if (event==AiBridgeStrategyLog::Abandoned) text="Gave up on geyser "+std::to_string(sid)+".\n";else text="Trying geyser "+std::to_string(sid)+".\n";services.player.log(kind,"AI"+std::to_string(std::bit_cast<std::int32_t>(Read(aiMemory.Bytes(token),0x260)))+": "+text+"\n");
         };
         aiBridgeStrategies=std::make_unique<RawAiBridgeStrategies>(aiMemory,core.pool,core.types,random,AiBridgeStrategyGlobals{core.processState.Now(),cursorManaGlobals.mapLimit,[this] { return static_cast<std::uint32_t>(core.bookkeeping.invalidGraph); },[this] { return gunState.checking!=0; },[this] { return aiBridgeDisabled; },aiGeyserLog},std::move(bridges));
-        AiRuntimeHooks frameHooks;frameHooks.initialize=[this](auto token) { aiStrategySetup->Initialize(token); };frameHooks.prepare=[this](auto token) { aiPreparation->Update(token); };frameHooks.selectGoal=[this](auto token) { aiStrategySetup->SelectGoal(token); };frameHooks.collectors=[this](auto token) { aiCollectors->Ensure(token); };frameHooks.factories=[this](auto token) { aiFactoryProduction->Manage(token); };frameHooks.dryScan=[this](auto token) { return aiDrySpots->Scan(token); };
+        AiRuntimeHooks frameHooks;frameHooks.initialize=[this](auto token) { aiStrategySetup->Initialize(token); };frameHooks.prepare=[this](auto token) { aiPreparation->Update(token);aiImproved->Update(token); };frameHooks.selectGoal=[this](auto token) { aiStrategySetup->SelectGoal(token); };frameHooks.collectors=[this](auto token) { aiCollectors->Ensure(token); };frameHooks.factories=[this](auto token) { aiFactoryProduction->Manage(token); };frameHooks.dryScan=[this](auto token) { return aiDrySpots->Scan(token); };
         frameHooks.dryNotice=[this](auto token,auto kind,bool fake) { if (!Read(aiMemory.Bytes(token),0xb00)) return;if (!services.player.log) throw std::logic_error("AI 전체프레임 부족좌표 로그 미연결");services.player.log(kind,"AI"+std::to_string(std::bit_cast<std::int32_t>(Read(aiMemory.Bytes(token),0x260)))+": "+(fake ? "Killed Fake Dry Spot\n" : "Killed Dry Spot\n")+"\n"); };
-        frameHooks.priest=[this](auto token,auto number) { if (number>65535 || number>=core.pool.Capacity()) throw std::out_of_range("AI 전체프레임 현재 사제 SID 범위");aiPriestActions->Act(token,Sid{static_cast<std::uint16_t>(number)}); };frameHooks.drops=[this](auto token) { aiDropActions->Run(token); };frameHooks.bridges=[this](auto token) { aiBridgeStrategies->Update(token); };frameHooks.carriers=[this](auto token) { aiCarrierActions->Act(token); };frameHooks.economy=[this](auto token) { aiEconomy->Reconcile(token); };
+        frameHooks.priest=[this](auto token,auto number) { if (number>65535 || number>=core.pool.Capacity()) throw std::out_of_range("AI 전체프레임 현재 사제 SID 범위");aiPriestActions->Act(token,Sid{static_cast<std::uint16_t>(number)}); };frameHooks.drops=[this](auto token) { aiDropActions->Run(token);AiImprovedAfterDrops(token); };frameHooks.bridges=[this](auto token) { if (!aiImproved->Bridges(token)) aiBridgeStrategies->Update(token); };frameHooks.carriers=[this](auto token) { aiCarrierActions->Act(token); };frameHooks.economy=[this](auto token) { aiEconomy->Reconcile(token); };
         frameHooks.money=[this](auto owner) { return std::bit_cast<float>(sp.Get(owner)); };frameHooks.wall=services.construction.wallSeconds;
         frameHooks.took=[this](auto token,double elapsed) { if (!Read(aiMemory.Bytes(token),0xb00)) return;if (!services.player.log) throw std::logic_error("AI 실행시간 현재 로그 미연결");char text[80];std::snprintf(text,sizeof(text),"Took %02.1f seconds.\n",elapsed);services.player.log(29,"AI"+std::to_string(std::bit_cast<std::int32_t>(Read(aiMemory.Bytes(token),0x260)))+": "+text+"\n"); };
-        frameHooks.assertion=[this](std::string_view text,auto) { if (!services.ai.assertion) throw std::logic_error("AI 전체프레임 현재 진단 미연결");services.ai.assertion(text); };frameHooks.destruct=[this](auto token) { aiConstructor->Destruct(token); };frameHooks.free=[this](auto token) { aiConstructor->FreeBody(token); };
+        frameHooks.assertion=[this](std::string_view text,auto) { if (!services.ai.assertion) throw std::logic_error("AI 전체프레임 현재 진단 미연결");services.ai.assertion(text); };frameHooks.destruct=[this](auto token) { aiImproved->Forget(token);aiConstructor->Destruct(token); };frameHooks.free=[this](auto token) { aiConstructor->FreeBody(token); };
         aiRuntime=std::make_unique<RawAiRuntime>(aiMemory,players,AiRuntimeGlobals{[this] { return core.ownerMode.battle; },aiTiming,aiDrySpotLog},std::move(frameHooks));
+    }
+    // 20차 개선 AI: 생성 직전의 설정으로 이 AI의 전략 판본을 정한다. 데모·편집·LAN/메타는 기존 전략이고, 테스트 자동 플레이의 로컬/동맹 AI는 개선,
+    // 그 밖에는 적 AI의 유효 난이도가 어려움/아주 어려움일 때만 개선이다. 테스트 명시 지정(--test-ally-policy/--test-enemy-policy)이 있으면 그 값이 우선한다.
+    AiPolicy AiPolicyFor(std::uint32_t owner,std::span<const std::uint8_t> settings) const {
+        AiPolicyQuery query;query.editor=globals.editor!=0 || services.installMode==CampaignInstallMode::ExistingEditor;
+        query.multiplayer=services.installMode==CampaignInstallMode::GeneralBattle || services.installMode==CampaignInstallMode::MetaMap;
+        if (query.editor || query.multiplayer) return AiPolicy::Legacy1078; // 편집·LAN·메타는 미션 서비스(데모/난이도)를 읽지 않고 기존 전략으로 둔다.
+        query.demo=services.missionOutcome.demo && services.missionOutcome.demo()!=0;
+        const auto local=playerState.battleOwner;if (owner<1 || owner>=9 || local<1 || local>=9) return AiPolicy::Legacy1078; // 범위 밖 소유자는 동맹표를 읽지 않고 기존 전략으로 둔다.
+        query.enemyOfLocal=o::IsAiEnemyOfLocal(owner,local,Read(players,local*0xb4+0x54),settings);
+        query.level=AiDifficultyFromValue(services.ai.difficulty ? services.ai.difficulty(owner,query.enemyOfLocal) : 0U);
+        const auto& test=ConfiguredCampaignTestPlay();const bool testActive=test.Active() && !query.demo && !query.editor && !query.multiplayer; // 테스트 설정은 캠페인/일반 미션과 스커미시에만 적용한다.
+        if (testActive) { query.testAlly=test.allyAi.has_value() && !query.enemyOfLocal;query.forced=query.enemyOfLocal ? test.enemyPolicy : test.allyPolicy; }
+        return SelectAiPolicy(query);
+    }
+    // 20차 개선 AI: token의 AI 시점에서 현재 월드를 요약한다. 풀·Player·동맹·TYPE를 읽기만 하며 게임 상태·난수·AI 목록을 바꾸지 않는다.
+    AiImprovedWorld AiImprovedSnapshot(std::uint32_t token) {
+        const auto raw=aiMemory.Bytes(token);AiImprovedWorld result;result.owner=Read(raw,0x260);result.enemy=Read(raw,0x264);
+        if (result.owner<1 || result.owner>=9 || result.enemy>=9) throw std::out_of_range("개선 AI 스냅샷의 현재 owner/적 범위");
+        // 소유자 1..8의 적대 여부(방향별 동맹표의 자기 행)와 신전 생존을 읽는다.
+        for (std::uint32_t other=1;other<9;++other) {
+            result.hostile[other]=other!=result.owner && alliances[result.owner*9+other]==0;
+            const auto region=std::bit_cast<std::int32_t>(Read(players,other*180U+0x78));result.templeAlive[other]=region!=noRegion && islands->Temple(region)!=0;
+        }
+        result.homeX=std::bit_cast<float>(Read(raw,0x268));result.homeY=std::bit_cast<float>(Read(raw,0x26c)); // 신전이 없을 때의 자기 지역 중심이다.
+        const auto temple=Read(raw,0x294);
+        if (temple && temple<core.pool.Capacity() && temple<=65535) { const auto center=core.neighbors.Center(Sid{static_cast<std::uint16_t>(temple)});result.homeX=center[0];result.homeY=center[1]; }
+        result.bridgePeriod=std::bit_cast<float>(Read(raw,0x220));result.bridgeStock=std::bit_cast<std::int32_t>(Read(raw,0x238));result.mapLimit=cursorManaGlobals.mapLimit;result.now=core.processState.Now();
+        // 기존 다리 탐색과 같은 점유 지도(spot)와 지면 지도(hash0)다. 지도 밖과 남의 지면은 Foreign, 자기 지면과 지면 없는 점유 칸(다리 옆 시설)은 Own이다.
+        result.cell=[this,self=result.owner](std::int32_t x,std::int32_t y) {
+            if (x<0 || y<0 || x>=256 || y>=256) return AiCell::Foreign;const auto at=static_cast<std::size_t>(y)*256U+static_cast<std::size_t>(x);
+            if (!core.spots[at]) return AiCell::Open;const auto surface=core.hash.Entries(0)[at];if (!surface) return AiCell::Own;
+            return core.pool.Slot(Sid{surface})[34]==self ? AiCell::Own : AiCell::Foreign;
+        };
+        const auto abilities=Read(raw,0x248);result.mayAdvance=(abilities&0x1000U)!=0 && (abilities&0x24U)!=0; // BUILD_BRIDGES와 (ATTACH_TO_ENEMY_ISLAND 또는 ENCIRCLE_ENEMY_ISLAND)다.
+        result.wallet=std::bit_cast<std::int32_t>(Read(raw,0x2d8));result.baseCost=std::bit_cast<std::int32_t>(Read(raw,0x290));
+        result.resourcesReady=Read(raw,0x2d0)!=0;result.geyserIdle=Read(raw,0x2d4)==2 && Read(raw,0x3cc)==0;result.priestCaptured=outcome && outcome->PriestCaptured(result.owner);
+        const auto technologyParent=player->Technology(std::bit_cast<std::int32_t>(result.owner));
+        if (technologyParent && technologyParent<core.pool.Capacity() && technologyParent<=65535) {
+            const Sid parent{static_cast<std::uint16_t>(technologyParent)};const auto count=CountContained(core.pool,contentFinder,parent,8,0);
+            // 지금 생산할 수 있는 품목(mask 8) 가운데 아처·캐논·새집의 가장 긴 사거리를 대표 사거리로 쓴다.
+            for (std::uint32_t index=0;index<static_cast<std::uint32_t>(count);++index) {
+                const auto product=priests->Carrier().FindContained(parent,8,0,index);if (!product.value) continue;
+                const auto slot=core.pool.Slot(product);const auto type=static_cast<std::uint32_t>(slot[18])|(static_cast<std::uint32_t>(slot[19])<<8);
+                if (type<core.types.size() && (core.types[type].group==0 || core.types[type].group==1 || core.types[type].group==3) && core.types[type].range>result.reach) result.reach=core.types[type].range; // 아처·캐논·새집이다.
+            }
+        }
+        const auto capacity=core.pool.Capacity();
+        // 지도 위에 실제로 놓인(free·dead·void·contained가 아닌) 자산 객체만 번호 순서로 읽는다.
+        for (std::uint32_t number=2;number<capacity && number<=65535;++number) {
+            const Sid sid{static_cast<std::uint16_t>(number)};const auto slot=core.pool.Slot(sid);
+            if ((slot[11]&0x0fU) || slot[10]<70 || slot[10]>=core.types.size()) continue;
+            const auto& type=core.types[slot[10]];const std::uint32_t owner=slot[34];
+            const auto center=core.neighbors.Center(sid);const float x=center[0],y=center[1]; // 원본 배치·사격이 쓰는 발자국 중심(004adea0)이다. 슬롯 좌표는 발자국의 먼 쪽 모서리라 그대로 쓰면 큰 건물이 어긋난다.
+            if (owner==result.owner && slot[10]==contentState.bridgeType) { result.anchors.push_back({x,y});continue; } // 자기 다리는 다리 출발점의 표본이다.
+            const auto kind=ClassifyAiTarget(type.flags2,type.group);if (kind==AiTargetKind::Ignored || owner<1 || owner>=9) continue;
+            const bool own=owner==result.owner;if (!(own && kind==AiTargetKind::Gun) && !result.hostile[owner]) continue; // 자기 사격 시설과 적 표적만 전략 계산에 쓴다.
+            AiImprovedUnit unit;unit.sid=number;unit.owner=owner;unit.x=x;unit.y=y;unit.hp=std::bit_cast<std::int32_t>(Read(slot,26));unit.maxHp=type.maxHitPoints;unit.dps=AiUnitDps(type.group,type.damagePerSecond);unit.range=type.range;unit.kind=kind;
+            if (!own && result.priestCaptured) {
+                // 자기 사제의 실제 내용물/원래 소유자(WORD 하위 7비트)로 포획 운반체와 억류 제단을 식별한다. 다른 사제를 실은 운반체와 빈 제단은 해당하지 않는다.
+                if (kind==AiTargetKind::Carrier) { const auto captive=FindContainedGenus(core.pool,priestState.contained,core.types,sid,0x20,0x200000,0);unit.holdsOwnPriest=captive.value && (core.pool.Slot(captive)[12]&0x7fU)==result.owner; }
+                else if (kind==AiTargetKind::Altar) { const auto word=static_cast<std::uint32_t>(slot[12])|(static_cast<std::uint32_t>(slot[13])<<8);unit.holdsOwnPriest=word!=0 && (word&0x7fU)==result.owner; }
+            }
+            result.units.push_back(unit);
+        }
+        return result;
+    }
+    // 20차 개선 AI: 기존 배치 행동이 이번 호출에서 실제로 배치했으면(+3f4) 그 시설의 예정 화력을 표적(+3fc)에 예약한다. 기존 전략 AI에는 아무 일도 하지 않는다.
+    void AiImprovedAfterDrops(std::uint32_t token) {
+        if (aiImproved->Policy(token)!=AiPolicy::Improved20) return;const auto raw=aiMemory.Bytes(token);if (!Read(raw,0x3f4)) return;
+        const auto type=Read(raw,0x3e0);if (type>=core.types.size()) return;aiImproved->NoteDeployment(token,Read(raw,0x3fc),core.types[type].damagePerSecond);
     }
     // 생산선택/포획행동이같은492280의현재참여/포획상태를공유한다.
     bool AiEnemyAvailable(std::uint32_t owner) const { if (owner<1 || owner>8) { if (!services.ai.assertion) throw std::logic_error("AI 적 사제 참여 진단 미연결");services.ai.assertion("playerId > INVALID_PLAYER_ID && playerId < MAX_PLAYERS");return false; }return (players[owner*180+0x50]&0x22)!=0 && priests->Priests().OwnerState()[owner]==0; }
@@ -2989,6 +3075,7 @@ struct RawCampaignSession::Impl {
         aiGroundTarget=std::make_unique<RawGunGroundTarget>(core.pool,core.hash,core.types,gunTypes,*gunTarget,gunTargetState,std::move(ground));
         AiDropTargetHooks scores;scores.captive=[this](Sid target) { return FindContainedGenus(core.pool,priestState.contained,core.types,target,0x20,0x200000,0); };scores.rate=[this](Sid target) { return hitTypes.at(core.pool.Slot(target)[10]).damagePerSecond; };scores.maxHitPoints=[this](Sid target) { return hp.MaxHitPoints(target); };
         scores.ground=[this](float x,float y,auto type,auto owner) { return aiGroundTarget->Find(x,y,type,owner); };
+        scores.adjust=[this](auto token,Sid target,auto score) { return aiImproved->AdjustScore(token,target.value,score); }; // 20차: 기존 전략 AI에는 입력 그대로 돌려준다.
         scores.gun=[this](float x,float y,auto type,auto direction,auto owner) { return gunTarget->FindTarget(x,y,type,direction,owner); };scores.blockers=[this](auto owner,RawPathPoint point,auto capacity) { return gunBlocker->Collect(owner,{point.x,point.y},capacity); };scores.center=[this](Sid target) { const auto center=core.neighbors.Center(target);return RawPathPoint{center[0],center[1]}; };scores.assertion=[this](std::string_view text,auto line) { if (!services.ai.assertion) throw std::logic_error("AI 배치 표적 원본 진단 미연결 "+std::to_string(line));services.ai.assertion(text); };
         aiDropTargets=std::make_unique<RawAiDropTargets>(aiMemory,core.pool,core.types,AiDropTargetGlobals{runeState.AltarType(),constructionState.confirm.patternTypes[7]},std::move(scores));
         AiDropEvaluationHooks evaluation;evaluation.collect=[this](std::string& text,float x,float y,auto type,auto owner,auto theme) { energySupply->Collect(text,x,y,type,owner,theme); };evaluation.mayPlace=[this](const CanonPlacementQuery& query) { PrepareConstruction();return MayPlaceGameplay(query); };evaluation.energy=[this](std::string& text,float x,float y,auto type,auto owner) { return energySupply->Evaluate(text,x,y,type,owner); };evaluation.dry=[this](auto token,float x,float y,auto type) { return aiDrySpots->Add(token,x,y,type); };
@@ -2997,7 +3084,7 @@ struct RawCampaignSession::Impl {
         AiDropScanHooks dropScan;dropScan.free=[this](auto type,auto x,auto y) { return aiBuildSearch->FreeFootprint(type,x,y); };dropScan.consider=[this](auto token,auto type,RawPathPoint point,auto direction,RawPathPoint& bestPoint,Sid& target) { return aiDropEvaluation->ConsiderStored(token,type,point,direction,bestPoint,target); };dropScan.assertion=[this](std::string_view text,auto line) { if (!services.ai.assertion) throw std::logic_error("AI 배치 스캔 원본 진단 미연결 "+std::to_string(line));services.ai.assertion(text); };
         aiDropScan=std::make_unique<RawAiDropScan>(aiMemory,core.pool,core.types,core.frames,core.spots,core.hash.Entries(0),alliances,random,AiDropScanGlobals{core.bridgeState.bridgeType,aiDropScanBounds},std::move(dropScan));
         AiDropSelectionHooks selection;selection.technology=[this](auto owner) { const auto value=player->Technology(std::bit_cast<std::int32_t>(owner));if (value>65535 || value>=core.pool.Capacity()) throw std::out_of_range("AI 배치 선택 현재 기술부모 SID 범위");return Sid{static_cast<std::uint16_t>(value)}; };selection.count=[this](Sid parent) { return CountContained(core.pool,contentFinder,parent,8,0); };selection.blocker=[this](Sid parent) { return FindContainedGenus(core.pool,contentFinder,core.types,parent,8,0x4000000,0); };
-        selection.nth=[this](Sid parent,auto index) { const auto found=priests->Carrier().FindContained(parent,8,0,index);if (!found.value) return 0U;const auto raw=core.pool.Slot(found);return static_cast<std::uint32_t>(raw[18])|(static_cast<std::uint32_t>(raw[19])<<8); };selection.mayPlace=[this](const CanonPlacementQuery& query) { PrepareConstruction();return MayPlaceGameplay(query); };selection.remove=[this](auto token,auto index) { aiDropScan->Remove(token,index); };
+        selection.nth=[this](Sid parent,auto index) { const auto found=priests->Carrier().FindContained(parent,8,0,index);if (!found.value) return 0U;const auto raw=core.pool.Slot(found);return static_cast<std::uint32_t>(raw[18])|(static_cast<std::uint32_t>(raw[19])<<8); };selection.mayPlace=[this](const CanonPlacementQuery& query) { PrepareConstruction();return MayPlaceGameplay(query); };selection.remove=[this](auto token,auto index) { aiDropScan->Remove(token,index); };selection.allowRepeat=[this](auto token,auto target) { return aiImproved->AllowRepeat(token,target); }; // 20차: 기존 전략 AI는 항상 허용이다.
         selection.log=[this](auto token,AiDropSelectionLog action,auto type,auto direction) { if (!services.player.log) throw std::logic_error("AI 배치 TYPE 선택 로그 미연결");const auto kind=action==AiDropSelectionLog::Hated ? 29U : aiDropLog;std::string text;if (action==AiDropSelectionLog::Hated) text="I hated the last one...";else if (action==AiDropSelectionLog::Retried) text="That worked. Lets try it again!";else text="Scanning "+core.types[type].name+" at rotation "+std::to_string(direction)+".\n";services.player.log(kind,"AI"+std::to_string(std::bit_cast<std::int32_t>(Read(aiMemory.Bytes(token),0x260)))+": "+text+"\n"); };
         aiDropSelection=std::make_unique<RawAiDropSelection>(aiMemory,core.pool,core.types,std::span<const std::uint32_t>(constructionState.confirm.patternTypes).subspan(4),random,core.processState.Now(),std::move(selection));
         AiDryGeometryHooks geometry;geometry.surface=[this](auto x,auto y) { return core.hash.Cell(0,x,y); };geometry.create=[this](auto type,auto flags) { return world.Create(type,flags); };geometry.word=[this](Sid sid,auto word) { auto raw=core.pool.AllocatedBytes(sid);raw[12]=static_cast<std::uint8_t>(word);raw[13]=static_cast<std::uint8_t>(word>>8);if (raw[10]==core.bridgeState.bridgeType) core.building.NotifySurface(sid); };
@@ -4948,6 +5035,10 @@ void RawCampaignSession::MakeAi(std::uint32_t owner) {
 void RawCampaignSession::CrankAiMoney() {
     if (!impl_->loaded) throw std::logic_error("AI 직접 명령의 실제 Session 미설치");
     o::CrankAiMoney({[this] { return std::span<const std::uint8_t>(impl_->players); },[this](auto token) { return impl_->aiMemory.Bytes(token); }});
+}
+// 20차 개선 AI의 관측 한 줄이다. 계획이 등록되지 않은 owner는 빈 문자열이며 게임 상태를 바꾸지 않는다.
+std::string RawCampaignSession::AiImprovedObservation(std::uint32_t owner) const {
+    if (!impl_->aiImproved) return {};const auto* plan=impl_->aiImproved->PlanOfOwner(owner);return plan ? DescribeAiImprovedPlan(*plan) : std::string{};
 }
 // 덤프가 원래 Player+b0와 같은 장기 AI 메모리를 직접 읽게 하며 생성/준비/행동을 호출하지 않는다.
 std::span<const std::uint8_t> RawCampaignSession::AiBrainBytes(std::uint32_t owner) const {

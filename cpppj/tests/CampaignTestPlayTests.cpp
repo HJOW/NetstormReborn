@@ -52,6 +52,7 @@ struct TestPlayExternal {
     std::size_t ui{}; // 화면 요청 횟수만 관찰한다.
     const MissionFrameGateState* gate{}; // 실제 Start에서 빌린 현재 데모 상태다.
     std::map<std::uint32_t, bool> classified; // 난이도 조회가 받은 owner별 적 판정이다(11차 판정 수정 확인용).
+    std::uint32_t optionDifficulty{}; // 옵션 메뉴 난이도를 대신하는 값이다. 실제 클라이언트처럼 적 AI에만 돌려준다(20차 전략 판본 분배 확인용, 2026-12-24 추가).
     // 실제 월드 설치에 필요한 장치/표시 경계를 공급하고 그 외 게임 규칙은 Session 몸체에 맡긴다.
     RawCampaignSessionServices Services() {
         sounds.Initialize(); RawCampaignSessionServices s; s.soundNames = &sounds; s.unixSeconds = [] { return 946684800; };
@@ -82,7 +83,7 @@ struct TestPlayExternal {
         s.ai.participation.clearChat = [this](std::uint32_t) { ++ui; }; s.ai.participation.addChat = [this](std::uint32_t, std::string_view, std::uint32_t) { ++ui; };
         s.ai.participation.sendAlliance = [this](std::uint32_t, std::uint32_t, std::uint32_t) { ++ui; };
         s.ai.participation.assertion = [](PlayerParticipationAssertion) { throw std::logic_error("테스트 자동 플레이 Start의 예상하지 않은 원본 참여 진단"); };
-        s.ai.difficulty = [this](std::uint32_t owner, bool enemy) -> std::uint32_t { classified[owner] = enemy; return 0U; }; // 기본(옵션 없음)은 보통이며 판정만 기록한다.
+        s.ai.difficulty = [this](std::uint32_t owner, bool enemy) -> std::uint32_t { classified[owner] = enemy; return enemy ? optionDifficulty : 0U; }; // 기본(옵션 없음)은 보통이며 판정을 기록한다. 옵션 난이도는 적 AI에만 쓴다.
         return s;
     }
     // 미초기화 600BYTE 입력을 명시 패턴으로 공급한다.
@@ -107,12 +108,17 @@ struct StartedMission {
     float localSp{}; // Start 뒤 로컬 SP다.
     std::map<std::uint32_t, bool> classified; // 난이도 조회의 owner별 적 판정이다.
     std::vector<std::string> technology; // 확인 대상 기술 이름 중 로컬이 가진 것이다.
+    std::array<std::string, 9> plans; // owner별 20차 전략 관측 한 줄이다. AI가 없으면 빈 문자열이다(2026-12-24 추가).
 };
 // 지정 미션을 일반 캠페인(비데모)으로 시작한다. test가 있으면 UberGump와 같은 방식으로 난이도 조회와 Start 효과에 연결한다.
-StartedMission StartMission(std::string_view name, const std::optional<CampaignTestPlayOptions>& test, const std::vector<std::string>& probeTechnology) {
+StartedMission StartMission(std::string_view name, const std::optional<CampaignTestPlayOptions>& test, const std::vector<std::string>& probeTechnology, std::uint32_t optionDifficulty = 0) {
     const auto& assets = netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
     ConfigInterface config([&](std::string_view path) { return assets.files.TryRead(path); }); ConfigureStart(config); MissionScript script(config, name); CHECK(script.Loaded());
-    auto fort = FortTemplate::Parse(assets.files.Read(script.FortPath()), assets.game.TypeTable()); TestPlayExternal external;
+    auto fort = FortTemplate::Parse(assets.files.Read(script.FortPath()), assets.game.TypeTable()); TestPlayExternal external; external.optionDifficulty = optionDifficulty;
+    struct ConfiguredTestPlay { // 실제 실행의 main처럼 프로세스 설정에도 같은 테스트 값을 두고, 끝나면 비활성으로 되돌린다(20차 전략 판본이 이 설정을 읽는다).
+        explicit ConfiguredTestPlay(const std::optional<CampaignTestPlayOptions>& value) { ConfigureCampaignTestPlay(value ? *value : CampaignTestPlayOptions{}); }
+        ~ConfiguredTestPlay() { ConfigureCampaignTestPlay(CampaignTestPlayOptions{}); }
+    } configured(test);
     auto services = external.Services();
     if (test) services.ai.difficulty = WrapCampaignTestPlayDifficulty(*test, std::move(services.ai.difficulty)); // UberGump의 적격 미션 연결과 같다.
     RawCampaignSession session(assets.game, assets.files, std::move(fort), script.FortName(), std::move(services)); session.Load();
@@ -126,6 +132,7 @@ StartedMission StartMission(std::string_view name, const std::optional<CampaignT
     for (std::uint32_t owner = 1; owner < 9; ++owner) {
         result.allies[owner] = Dword(records, owner * 0xb4 + 0x54); result.brains[owner] = session.Participation().Brain(owner);
         if (result.brains[owner]) { const auto body = session.AiMemory().Bytes(result.brains[owner]); result.bodies[owner].assign(body.begin(), body.end()); }
+        result.plans[owner] = session.AiImprovedObservation(owner);
     }
     // 로컬이 가진 기술만 이름으로 남긴다.
     for (const auto& technology : probeTechnology) { const auto type = assets.game.TypeTable().Find(technology); CHECK(type > 0); if (session.FindTechnology(static_cast<std::int32_t>(result.local), type).value) result.technology.push_back(technology); }
@@ -209,7 +216,7 @@ TEST_CASE(CampaignTestPlay_ParseOptions) {
     CHECK(numeric.enemyAi == AiDifficulty::Hard && numeric.allyAi == AiDifficulty::Easy && numeric.Active());
     CampaignTestPlayOptions extremes; CHECK(ParseAll({"--test-enemy-ai", "very-hard", "--test-ally-ai", "4"}, extremes).empty());
     CHECK(extremes.enemyAi == AiDifficulty::VeryHard && extremes.allyAi == AiDifficulty::VeryEasy);
-    CHECK(DescribeCampaignTestPlay(extremes) == "아군AI=아주 쉬움 적AI=아주 어려움 시작SP=(미션값) 적시작SP=(미션값) 관전카메라=끔");
+    CHECK(DescribeCampaignTestPlay(extremes) == "아군AI=아주 쉬움 적AI=아주 어려움 시작SP=(미션값) 적시작SP=(미션값) 관전카메라=끔 아군전략=improved(테스트 아군 기본) 적전략=(난이도 규칙)");
     CampaignTestPlayOptions spOnly; CHECK(ParseAll({"--test-start-sp", "10000000"}, spOnly).empty() && spOnly.Active() && !spOnly.allyAi && !spOnly.enemyAi); // 시작 SP만 바꾸는 사람 플레이 검증도 가능하다.
     CampaignTestPlayOptions other; CHECK(ParseAll({"--window"}, other) == "--window" && !other.Active()); // 다른 인자는 기존 오류 처리로 넘긴다.
     CampaignTestPlayOptions bad;
@@ -218,7 +225,13 @@ TEST_CASE(CampaignTestPlay_ParseOptions) {
     CHECK(ThrowsInvalid([&] { ParseAll({"--test-start-sp", "10000001"}, bad); }));
     CHECK(ThrowsInvalid([&] { ParseAll({"--test-enemy-start-sp", "12abc"}, bad); }));
     CHECK(ThrowsInvalid([&] { ParseAll({"--test-ally-ai"}, bad); })); // 값 누락이다.
-    CHECK(DescribeCampaignTestPlay(mixed) == "아군AI=보통 적AI=쉬움 시작SP=30000 적시작SP=0 관전카메라=켬");
+    CHECK(DescribeCampaignTestPlay(mixed) == "아군AI=보통 적AI=쉬움 시작SP=30000 적시작SP=0 관전카메라=켬 아군전략=improved(테스트 아군 기본) 적전략=(난이도 규칙)");
+    // 20차: 전략 판본 고정 인자는 legacy/improved만 받고, 그것만 지정해도 테스트 설정이 활성이다.
+    CampaignTestPlayOptions policy; CHECK(ParseAll({"--test-ally-policy", "Legacy", "--test-enemy-policy", "improved"}, policy).empty());
+    CHECK(policy.Active() && policy.allyPolicy == AiPolicy::Legacy1078 && policy.enemyPolicy == AiPolicy::Improved20 && !policy.allyAi && !policy.enemyAi);
+    CHECK(DescribeCampaignTestPlay(policy) == "아군AI=(없음) 적AI=(옵션값) 시작SP=(미션값) 적시작SP=(미션값) 관전카메라=끔 아군전략=legacy 적전략=improved");
+    CHECK(ThrowsInvalid([&] { ParseAll({"--test-ally-policy", "smart"}, bad); }) && ThrowsInvalid([&] { ParseAll({"--test-enemy-policy"}, bad); }));
+    CHECK(!empty.allyPolicy && !empty.enemyPolicy && !preset.allyPolicy && !preset.enemyPolicy); // 지정하지 않으면 프리셋도 판본을 고정하지 않는다.
 }
 // 난이도 감싸기: 지정한 쪽만 바꾸고 지정하지 않은 쪽은 기존 조회(옵션/스커미시)를 그대로 부른다.
 TEST_CASE(CampaignTestPlay_DifficultyWrap) {
@@ -364,4 +377,41 @@ TEST_CASE(CampaignTestSpectator_BoundToWorld) {
     SetCurrentTestSpectator(std::make_shared<CampaignTestSpectator>(), &worldA);
     CHECK(CurrentTestSpectator(&worldA) != nullptr && CurrentTestSpectator(&worldB) == nullptr && CurrentTestSpectator(nullptr) == nullptr);
     SetCurrentTestSpectator(nullptr, nullptr); CHECK(CurrentTestSpectator(&worldA) == nullptr);
+}
+// 20차(CP-AI20-1): 실제 미션(2-4 GuardMyBack: 동맹 AI2·적 AI3)에서 전략 판본이 난이도 다섯 단계×적/동맹/로컬과 테스트 설정에 따라 분배되는지 확인한다.
+// 개선 전략은 어려움/아주 어려움의 적 AI와 테스트 자동 플레이의 로컬·동맹 AI에만 붙고, 나머지는 기존 전략이다.
+TEST_CASE(CampaignTestPlay_ActualAiPolicyDistribution) {
+    const auto policy = [](const StartedMission& mission, std::uint32_t owner) { return mission.plans[owner].substr(0, mission.plans[owner].find('\t')); }; // 관측 한 줄의 첫 칸이 판본 이름이다.
+    // 옵션 난이도 0(없음)/쉬움/보통/아주 쉬움: 모든 AI가 기존 전략이며 로컬에는 AI가 없다.
+    for (const auto level : {0U, 1U, 2U, 4U}) {
+        const auto mission = StartMission("GuardMyBack", std::nullopt, {}, level);
+        CHECK(mission.brains[1] == 0 && mission.plans[1].empty() && policy(mission, 2) == "legacy" && policy(mission, 3) == "legacy");
+    }
+    // 어려움/아주 어려움: 적 AI3만 개선이고 동맹 AI2는 기존이다. 11차 수치(시작 자금 가산)는 그대로 적용된다.
+    const auto baseline = StartMission("GuardMyBack", std::nullopt, {});
+    for (const auto level : {3U, 5U}) {
+        const auto mission = StartMission("GuardMyBack", std::nullopt, {}, level);
+        CHECK(policy(mission, 2) == "legacy" && policy(mission, 3) == "improved" && mission.brains[1] == 0);
+        CHECK(Dword(mission.bodies[3], 0x2d8) == Dword(baseline.bodies[3], 0x2d8) + (level == 3U ? 1000U : 2000U) && Dword(mission.bodies[2], 0x2d8) == Dword(baseline.bodies[2], 0x2d8));
+    }
+    // 기존 전략 AI의 본체는 판본 등록과 무관하게 같은 바이트다(등록이 원본 0xb08을 건드리지 않는다).
+    const auto again = StartMission("GuardMyBack", std::nullopt, {});
+    CHECK(again.bodies[2] == baseline.bodies[2] && again.bodies[3] == baseline.bodies[3]);
+    // 테스트 자동 플레이: 아군 난이도가 아주 쉬움이어도 로컬·동맹 AI는 개선이고, 적은 지정 난이도(쉬움) 규칙대로 기존이다.
+    CampaignTestPlayOptions test; test.allyAi = AiDifficulty::VeryEasy; test.enemyAi = AiDifficulty::Easy;
+    const auto played = StartMission("GuardMyBack", test, {});
+    CHECK(played.brains[1] != 0 && policy(played, 1) == "improved" && policy(played, 2) == "improved" && policy(played, 3) == "legacy");
+    CHECK(Float(played.bodies[1], 0x220) == 24.0F && Float(played.bodies[1], 0x228) == 12.0F); // 전략만 개선이고 11차 아주 쉬움 주기(4배)는 유지한다.
+    // 적 난이도 어려움이면 적도 개선이다.
+    test.enemyAi = AiDifficulty::Hard;
+    const auto hard = StartMission("GuardMyBack", test, {});
+    CHECK(policy(hard, 1) == "improved" && policy(hard, 2) == "improved" && policy(hard, 3) == "improved");
+    // 비교 시험용 명시 지정이 난이도·테스트 아군 규칙보다 우선한다.
+    test.allyPolicy = AiPolicy::Legacy1078; test.enemyPolicy = AiPolicy::Legacy1078;
+    const auto forcedLegacy = StartMission("GuardMyBack", test, {});
+    CHECK(policy(forcedLegacy, 1) == "legacy" && policy(forcedLegacy, 2) == "legacy" && policy(forcedLegacy, 3) == "legacy");
+    test.enemyAi = AiDifficulty::Easy; test.allyPolicy.reset(); test.enemyPolicy = AiPolicy::Improved20;
+    const auto forcedEnemy = StartMission("GuardMyBack", test, {});
+    CHECK(policy(forcedEnemy, 1) == "improved" && policy(forcedEnemy, 3) == "improved");
+    CHECK(!ConfiguredCampaignTestPlay().Active()); // 검사 뒤 프로세스 설정은 다시 비활성이다.
 }

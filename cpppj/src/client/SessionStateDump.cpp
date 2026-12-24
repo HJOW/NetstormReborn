@@ -125,6 +125,8 @@ std::string FormatSessionStateDump(const SessionStateDumpInput& input) {
         for (const auto offset:deadlines) out<<'\t'<<(std::uint64_t(ReadLittle(ai.body,offset+4,4))<<32|ReadLittle(ai.body,offset,4));
         out<<'\n';
     }
+    // 20차 개선 AI 관측을 별도 행으로 덧붙인다. 기존 ai 행의 열 수와 순서는 바꾸지 않는다.
+    for (const auto& [owner,text]:input.aiPlans) out<<"aiplan\t"<<owner<<'\t'<<text<<'\n';
     out<<"end\n";
     return out.str();
 }
@@ -157,6 +159,7 @@ std::string DumpSessionState(Client& client,RawCampaignSession* session) {
         for (std::uint32_t owner=1;owner<9;++owner) {
             const auto body=session->AiBrainBytes(owner); // 이 호출은 수명/크기를 확인할 뿐 AI를 실행하지 않는다.
             if (!body.empty()) input.ais.push_back({owner,ReadLittle(input.players,owner*kPlayerBytes+0xb0,4),body});
+            if (auto plan=session->AiImprovedObservation(owner);!body.empty() && !plan.empty()) input.aiPlans.emplace_back(owner,std::move(plan)); // 20차: 전략 판본과 거점 관측이다.
         }
     }
 

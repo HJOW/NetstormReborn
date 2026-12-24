@@ -19,6 +19,7 @@ struct AiDropTargetHooks {
     std::function<std::vector<std::uint32_t>(std::uint32_t,RawPathPoint,std::size_t)> blockers; //00469590의 같은 실제 Gun 수집이며 원본 임시 용량은30이다.
     std::function<RawPathPoint(Sid)> center; //004adea0의 현재 실제 발자국 중심이다.
     std::function<void(std::string_view,std::uint32_t)> assertion; //SID0 운반체에서 원본 진단 후 계속한다.
+    std::function<std::int32_t(std::uint32_t,Sid,std::int32_t)> adjust; // 20차 개선 AI: 원본 점수 계산이 끝난 뒤의 선택적 보정(token,표적,원본 점수)이다. 비어 있거나 기존 전략이면 원본 점수 그대로다(2026-12-24 추가).
 };
 // 같은 본체/물리 풀/현재 TYPE와 실제 검색 하위로만 점수·출력 SID를 계산한다.
 class RawAiDropTargets {

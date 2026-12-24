@@ -39,7 +39,8 @@ std::int32_t RawAiDropTargets::Score(std::uint32_t token,Sid target) const {
     value=std::bit_cast<std::uint32_t>(Ftol(static_cast<double>(Need(hooks_.rate)(target))+Signed(value)));
     if (Contains(token,0x36c,target)) value+=100;if (Contains(token,0x378,target)) value+=100;
     if (Field(token,0x3f8)==target.value) { const auto hp=Signed(Read(pool_.Slot(target),26));const auto maximum=Need(hooks_.maxHitPoints)(target);if (hp>=maximum/2) value+=50; }
-    const auto result=Signed(value);return pool_.Slot(target)[34]==Field(token,0x264) ? result : result/2;
+    const auto result=Signed(value);const auto original=pool_.Slot(target)[34]==Field(token,0x264) ? result : result/2;
+    return hooks_.adjust ? hooks_.adjust(token,target,original) : original; // 20차: 개선 전략만 중복 화력 감점·핵심 표적 가산을 적용한다. hook이 없으면 원본 값이다.
 }
 // 출력은 검색 뒤 점수 계산 전이며0도 기록한다.
 std::int32_t RawAiDropTargets::Gun(std::uint32_t token,std::uint32_t type,RawPathPoint point,std::int32_t direction,Sid& result) const { const auto owner=Field(token,0x260);const auto found=Need(hooks_.gun)(point.x,point.y,type,direction,owner);result=found;return found.value ? Score(token,found) : 0; }
