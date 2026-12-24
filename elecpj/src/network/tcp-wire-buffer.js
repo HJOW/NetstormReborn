@@ -49,6 +49,8 @@ export class TcpWireBuffer {
             const frame=this.#input;this.#input=new Uint8Array(0);return frame;
         }
     }
+    // 수신 장벽이 보관한 완성 frame을 같은 입력으로 되돌린다. 다음 receive가 IO 없이 같은 frame을 다시 돌려준다(cpppj CP1563, 2026-12-24 WB E3009).
+    restore(frame) { if(!(frame instanceof Uint8Array)||this.#input.length)throw new Error('TCP 수신 장벽 복원은 빈 입력에 완성 frame만 허용');this.#input=frame; }
     // 헤더/선언 body의 실제 응답을 같은 호출에서 기다리되 부분/준비0은 원래 입력 접두로 남긴다.
     async receiveAsync(assertCurrent) {
         assertDeliveryOwner(assertCurrent);if(this.#receiving)throw new Error('TCP 수신 완료 대기 중복');if(!this.#active()||!this.#ready())return null;

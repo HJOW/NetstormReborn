@@ -182,8 +182,15 @@ export class LocalTcpTransport {
         if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult();}if(!this.#complete(node))return transportPollResult();node.wire.drain();if(node.retired||(node.connection.flags&CLOSED)||node.device.hasPendingWrite())return transportPollResult();return this.#dispatchReceived(node,node.wire.receive());
     }
     // 동기/실제 IO 대기 경로가 같은 검증·observer·pin·현재 노드와 분배 효과를 공유한다.
+    // 완성 frame을 observer/분배 전에 원래 입력에 최대 5초 보관할지 고르는 장치다. null이면 비활성(기본)이다(cpppj LocalTcpTransport::SetReceiveBarrier, CP1563, 2026-12-24 WB E3009).
+    #receiveBarrier=null;#receiveBarrierLimit=5000;
+    // 사용: 메타에서 먼저 도착한 배정 상대27h를 State7 설치까지 기다릴 때 장기 Client가 한 번 설치한다. 다른 연결은 계속 진행하고 성공/응답을 합성하지 않는다.
+    setReceiveBarrier(barrier,limit=5000) { if(typeof barrier!=='function'||!Number.isInteger(limit)||limit<=0||limit>5000)throw new RangeError('TCP 수신 장벽은 1..5000ms 범위여야 합니다');this.#receiveBarrier=barrier;this.#receiveBarrierLimit=limit; }
     #dispatchReceived(node,frame) {
-        if(!frame)return transportPollResult();node.version=frame[0];if(frame[1]===0x7f||frame[1]===0x80)return transportPollResult(true,true);if(!this.dispatch.validate(frame))return transportPollResult(true,false);
+        if(!frame)return transportPollResult();
+        // 장벽이 고른 선두 frame은 바이트·observer·기록·consumed 없이 같은 입력으로 되돌리고 최초 대기 때 정한 기한까지 기다린다.
+        if(this.#receiveBarrier&&this.#receiveBarrier(node.connection,frame)){const now=performance.now();if(!node.receiveBarrierEnd)node.receiveBarrierEnd=now+this.#receiveBarrierLimit;if(now<node.receiveBarrierEnd){node.wire.restore(frame);return transportPollResult();}}
+        node.receiveBarrierEnd=0;node.version=frame[0];if(frame[1]===0x7f||frame[1]===0x80)return transportPollResult(true,true);if(!this.dispatch.validate(frame))return transportPollResult(true,false);
         const registration=this.dispatch.registration(frame[1]).clone(),pin=registration.pin();try{if(frame[1]!==4)registration.notifyObserver(frame,0);if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult(true,false);}return transportPollResult(true,this.#dispatcher.dispatchFrame(node.connection,frame)&&!node.retired);}finally{pin.release();}
     }
     // 현재 실제 ID에서 고른 한 노드를 await 동안 보유하며 FIFO→입장→wire→분배 순서를 지킨다.
