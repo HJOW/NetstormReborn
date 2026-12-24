@@ -64,3 +64,19 @@
 ## 6. 마감 확인(E3011, 2026-12-24)
 
 cpppj 커밋 뒤 표식을 E3011로 바꾸고 번들을 다시 만든 다음 확인했다: `npm --prefix webpj run lint` 통과, `npm --prefix webpj run build` 6,214,610바이트, webpj 집중 63파일 531/531(Node 기본, `--test-force-exit`), `node webpj/tools/port-map.mjs` 종료 0, `npm --prefix elecpj run build`·`lint`·`boundaries`·`port-map` 통과, elecpj 집중 5파일 21/21. 전체 회귀·실제 브라우저/Electron 창·Playwright e2e는 실행하지 않았다.
+
+## 7. 후속 — 우회 다리 계획(E3012, 2026-12-24)
+
+cpppj 작업 트리(미커밋 CP-AI20-T1)의 우회 다리 계획을 같은 모듈에 옮겼다. 근거는 `git diff -- cpppj`의 `o/AiImprovedStrategy.h/.cpp`·`o/AiImprovedDirector.cpp`·`tests/AiImprovedStrategyTests.cpp`다.
+
+- `ai-improved-strategy.js`: 거점에 `wayX`/`wayY`/`detour` 추가, 가중치 `detourLimitSteps`(60), 공개 `AiRouteField`(`kCell` 4·`kSize` 64)와 `buildAiRouteField(world)`, 내부 `createRouteCache`/`routeGet`(cpppj `RouteCache`)·`routeBlock`·`routeWaypoint`·`scorePoint`. `scoreAiFootholdPoint`는 `scorePoint`를 감싸고, `chooseAiFoothold`는 격자 하나를 나눠 쓰며 우회 거점이면 경유점을 한 번 계산한다. `evaluateAiImprovedPlan`의 유지 경로는 평가마다 경유점을 다시 계산하고 바뀌면 `lastProgress`·`searchFailures`를 갱신한다.
+- `ai-improved-director.js`: `bridges`가 `advance(token, foothold.wayX, foothold.wayY)`로 진행한다.
+- cpppj와의 표현 차이: 격자는 `{ steps: Int16Array(4096), parent: Int16Array(4096) }`, 경유점 출력 인자는 `{ x, y }` 상자, 우회 여부 출력 인자는 `{ value }` 상자다. 블록 번호의 정수 나눗셈은 `Math.trunc`로 옮겼다. 그 밖의 순서(출발 블록 번호 오름차순 정렬, 동·남·서·북 이웃, 필요한 블록만 점유 조회)는 같다.
+- 시험: `ai-improved-strategy.test.mjs`에서 `FootholdNeedsOpenSky` 끝의 "틈" 부분을 빼고 `AiImproved_DetoursAroundBlockedLine`을 cpppj 기대값 그대로 더했다(cpppj 18건 + 가중치 교차 확인 = 19건).
+- Session 결선·hook·대응표 행은 바뀌지 않았다. cpppj가 미커밋이라 대응표 base와 manifest 계산 칸은 그대로다.
+
+**연결 거점(같은 단위 E3012).** cpppj의 마무리 단계도 옮겼다. 월드 스냅샷에 `linkTarget`·`linkX`·`linkY`·`linked`, 거점 끝에 `link`, 가중치 `linkForceRatio`(1.0)·`linkScore`(1000.0)를 더했고, `evaluateAiImprovedPlan`은 우세할 때(자기 사격 시설이 있고 자기 화력 합 ≥ 적 화력 합) 구출 후보가 없으면 적 신전(없으면 사제) 중심으로 연결 거점을 열어 유지·도달(지면이 이어지면 Reached)·해제한다. `raw-campaign-session-ai-improved.js`의 스냅샷은 본체 +2a8(주 적 신전), 신전이 없고 능력 0x100이 있으면 +2a0(주 적 사제)을 연결 표적으로 읽어 지도 위에 있을 때만 발자국 중심을 내림해 넣고, `linked`는 신전이면 +2ac와 +298의 비교, 사제면 발밑 지면(hash 0)의 `anchor.graphFor`와 +298의 비교로 채운다. 시험은 `AiImproved_LinksToEnemyIslandWhenSuperior`를 cpppj 기대값 그대로 더했고(cpppj 19건 + 가중치 교차 확인 = 20건), Session 시험의 개선 AI에 능력 0x100을 주어 연결 표적 조회가 실제 풀에서 실행되게 했다. `webpj/eslint.config.cjs`의 브라우저 전역 허용 목록에 `tools/observe-ai-plan.cjs`를 더했다(그 도구의 `window` 참조 10곳이 lint 오류였다).
+
+## 8. E3012 마감 확인(2026-12-24)
+
+cpppj 커밋 `7b1b9bed1`(CP1572) 뒤 확인했다. 실제 Chromium(headless, `debug.html?fixed=25`)에서 `node tools/observe-ai-plan.cjs thewarbegins 8000`(우회 반영 시점)과 `… 6000`(연결 거점 반영 뒤)을 돌려 로컬 AI가 `improved`로 거점 선택 7회·도달 7회, 이후 연결 거점(점수 1000, 적 신전 방향)까지 진행했고 페이지 오류가 없었다. `… 3000 "" improved`로 적 AI도 개선 전략으로 도는 것을 봤다. Electron `npm --prefix elecpj run test:shell`은 종료 0이다. `webpj/tools/observe-ai-plan.cjs`는 이 확인을 위해 추가한 읽기 전용 관측 도구이고 `eslint.config.cjs`의 브라우저 전역 허용 목록에 넣었다. 3-1의 희생 의식 금지는 원본 사제 행동 관문이 읽으므로 개선 AI에서도 유지된다([CPP 1572 4절](exe/cpp-ai-improved-followup-1572-20261224.md)).

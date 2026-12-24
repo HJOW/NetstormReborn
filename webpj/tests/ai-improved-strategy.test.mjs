@@ -11,6 +11,7 @@ import { AiDifficulty, aiDifficultyToValue } from '../www/core/ai-difficulty.js'
 import {
     AiPolicy, AiTargetKind, AiCell, AiImprovedReason, AiFootholdStatus, createAiPolicyQuery, createAiImprovedUnit, createAiImprovedWorld, createAiImprovedPlan,
     selectAiPolicy, aiPolicyName, classifyAiTarget, aiUnitDps, isAiCoreTarget, defaultAiImprovedWeights, aiTargetValue, observeAiDamage, aiReservedDps, aiCoverage,
+    AiRouteField, buildAiRouteField,
     evaluateAiImprovedPlan, adjustAiDropScore, allowAiRepeat, noteAiBridgeProgress, noteAiDeployment, describeAiImprovedPlan,
 } from '../www/core/ai-improved-strategy.js';
 import { AiImprovedDirector } from '../www/core/ai-improved-director.js';
@@ -217,10 +218,34 @@ test('개선 AI: 거점은 열린 하늘과 막히지 않은 직선이 필요하
     evaluateAiImprovedPlan(walled, wall, weights); assert.ok(!walled.foothold.valid && walled.reason === AiImprovedReason.Blocked);
     wall.cell = (x) => (x >= 90 && x <= 95 ? AiCell.Own : AiCell.Open);
     wall.now += 2; evaluateAiImprovedPlan(walled, wall, weights); assert.ok(walled.foothold.valid && walled.foothold.x === 132.0);
-    // 벽에 틈(y < 100)이 있어도 직선이 벽을 지나는 후보는 빠지고, 벽 바깥으로 직선이 닿는 후보가 없으면 포기한다(돌아가는 길은 기존 다리 탐색이 찾지 못한다).
-    wall.cell = (x, y) => (x >= 90 && x <= 95 && y >= 100 ? AiCell.Foreign : AiCell.Open);
-    const gap = improvedPlan(); evaluateAiImprovedPlan(gap, wall, weights);
-    assert.ok(!gap.foothold.valid || gap.foothold.y < 112.0); // 고른다면 틈 위쪽으로 직선이 지나는 북쪽 후보뿐이다.
+});
+
+// 우회(CP-AI20-T1): 직선이 남의 섬에 막혀도 거친 격자(4칸 블록)로 돌아가는 길이 있으면 거점을 고르고, 그 길 위에서 지금 직선으로 닿는 가장 먼 블록을 경유점으로 삼아 한 구간씩 나아간다. (2026-12-24 E3012)
+test('개선 AI: 막힌 직선은 우회 격자로 돌아간다(AiImproved_DetoursAroundBlockedLine)', () => {
+    const world = baseWorld(), weights = defaultAiImprovedWeights(), plan = improvedPlan();
+    add(world, 21, 2, AiTargetKind.Workshop, 150, 128, 3000);
+    world.cell = (x, y) => (x >= 90 && x <= 95 && y >= 100 ? AiCell.Foreign : AiCell.Open); // 남의 섬이 x 90~95를 y 100부터 아래로 막고 위쪽(y < 100)만 열려 있다.
+    const field = buildAiRouteField(world);
+    const at = (bx, by) => by * AiRouteField.kSize + bx; // 블록 번호다.
+    assert.ok(field.steps[at(15, 32)] === 0 && field.steps[at(10, 32)] === 0 && field.parent[at(15, 32)] === -1); // 자기 다리 (60,128)와 본진 (40,128)의 블록이 출발점이다.
+    assert.ok(field.steps[at(22, 30)] === -1 && field.steps[at(23, 25)] === -1 && field.steps[at(22, 24)] === 15 && field.steps[at(34, 28)] === 31); // 벽 블록은 못 지나고, 틈(by 24)을 돌아 (137,115) 블록까지 31걸음이다.
+    evaluateAiImprovedPlan(plan, world, weights);
+    assert.ok(plan.foothold.valid && plan.foothold.detour && plan.foothold.target === 21 && plan.foothold.x === 137.0 && plan.foothold.y === 115.0); // 우회 걸음이 가장 짧은 북서 후보다.
+    assert.ok(plan.foothold.wayX === 90.0 && plan.foothold.wayY === 98.0); // 벽 위쪽 모퉁이 블록 (22,24)의 중심: 자기 다리에서 직선으로 닿는 가장 먼 경로 블록이다.
+    // 다리가 경유점 근처까지 가면(자기 다리 표본이 생기면) 경유점이 벽 너머로 옮겨 가고, 그 변화가 진척으로 기록된다.
+    const before = plan.lastProgress; world.anchors.push([90.0, 98.0]); world.now += 10; evaluateAiImprovedPlan(plan, world, weights);
+    assert.ok(plan.foothold.valid && plan.reason === AiImprovedReason.Kept && plan.lastProgress === world.now && plan.lastProgress > before);
+    assert.ok(plan.foothold.detour && plan.foothold.wayX === 138.0 && plan.foothold.wayY === 114.0); // 모퉁이에서 거점 (137,115)까지의 직선은 아직 벽 끝 칸 (95,100)에 걸리지만, 거점이 속한 블록의 중심 (138,114)까지는 열려 있어 그곳이 경유점이 된다.
+    world.anchors.push([98.0, 98.0]); world.now += 10; evaluateAiImprovedPlan(plan, world, weights);
+    assert.ok(plan.foothold.valid && !plan.foothold.detour && plan.foothold.wayX === 137.0 && plan.foothold.wayY === 115.0 && plan.lastProgress === world.now); // 벽을 넘어서면 거점까지 직선이 열려 우회가 끝난다.
+    // 우회 걸음 한도(60걸음)를 넘는 먼 길은 고르지 않는다: 틈을 지도 위쪽 끝(y < 16)에만 두면 왕복이 너무 길다.
+    const far = baseWorld(), giveUp = improvedPlan(); add(far, 21, 2, AiTargetKind.Workshop, 150, 128, 3000);
+    far.cell = (x, y) => (x >= 90 && x <= 95 && y >= 16 ? AiCell.Foreign : AiCell.Open);
+    evaluateAiImprovedPlan(giveUp, far, weights); assert.ok(!giveUp.foothold.valid && giveUp.reason === AiImprovedReason.Blocked);
+    // 점유 조회가 없으면 모든 블록이 열려 있고 격자는 출발 블록에서의 맨해튼 걸음이다. 같은 입력은 같은 격자를 낸다.
+    const open = baseWorld(), first = buildAiRouteField(open), second = buildAiRouteField(open);
+    assert.deepEqual(first.steps, second.steps); assert.deepEqual(first.parent, second.parent);
+    assert.ok(first.steps[at(20, 32)] === 5 && first.steps[at(15, 40)] === 8 && first.steps[at(0, 0)] === 42);
 });
 
 // 자원 연결이 먼저이고, 미션이 다리/접근 기능을 끄면 전진하지 않는다. 자원 다리가 오래 할 일이 없으면 공격 거점에 쓴다.
@@ -470,6 +495,35 @@ test('개선 AI: 전력이 열세면 전진하지 않는다(AiImproved_DoesNotAd
     // 멀리 있는 아처 스무 기(300)다.
     for (let index = 0; index < 20; index += 1) add(rescue, 60 + index, 2, AiTargetKind.Gun, 220, 200.0 + index, 300, 15, 9);
     evaluateAiImprovedPlan(saver, rescue, weights); assert.ok(saver.foothold.valid && saver.foothold.target === 40 && saver.foothold.rescue);
+});
+
+// 마무리(연결 거점): 우세할 때는 통상 거점보다 먼저 적 신전(없으면 사제) 쪽으로 다리를 직접 잇고, 지면이 이어지면 끝낸다. 열세이거나 사격 시설이 없으면 잇지 않는다. (2026-12-24 E3012)
+test('개선 AI: 우세하면 적 섬에 다리를 직접 잇는다(AiImproved_LinksToEnemyIslandWhenSuperior)', () => {
+    const world = baseWorld(), weights = defaultAiImprovedWeights(), plan = improvedPlan();
+    add(world, 21, 2, AiTargetKind.Workshop, 150, 100, 3000); add(world, 22, 2, AiTargetKind.Temple, 160, 128, 5000);
+    world.linkTarget = 22; world.linkX = 160; world.linkY = 128;
+    evaluateAiImprovedPlan(plan, world, weights);
+    assert.ok(plan.foothold.valid && !plan.foothold.link && plan.foothold.target === 21); // 자기 사격 시설이 없으면 통상 거점(워크샾)이다.
+    add(world, 10, 1, AiTargetKind.Gun, 40, 120, 600, 16, 20); add(world, 11, 1, AiTargetKind.Gun, 40, 124, 600, 16, 20);
+    world.now += 2; evaluateAiImprovedPlan(plan, world, weights);
+    assert.ok(plan.foothold.valid && plan.foothold.link && plan.foothold.target === 22 && plan.foothold.x === 160.0 && plan.foothold.y === 128.0 && plan.foothold.wayX === 160.0 && !plan.foothold.detour && plan.generation === 2); // 우세(32 ≥ 0)하면 유지 시간과 무관하게 신전 중심으로 바로 갈아탄다.
+    world.now += 2; evaluateAiImprovedPlan(plan, world, weights); assert.ok(plan.foothold.link && plan.reason === AiImprovedReason.Kept && plan.generation === 2);
+    // 적 화력(40)이 자기 화력(32)을 넘으면 연결을 그만두고 통상 거점으로 돌아간다.
+    add(world, 30, 2, AiTargetKind.Gun, 220, 220, 600, 40, 9);
+    world.now += 2; evaluateAiImprovedPlan(plan, world, weights);
+    assert.ok(plan.foothold.valid && !plan.foothold.link);
+    world.units.pop(); world.now += 30; evaluateAiImprovedPlan(plan, world, weights); assert.ok(plan.foothold.link && plan.foothold.target === 22);
+    // 지면이 이어지면 도달로 끝내고 그 표적을 잠시 뺀 뒤 통상 거점을 본다.
+    world.linked = true; world.now += 2; evaluateAiImprovedPlan(plan, world, weights);
+    assert.ok(!plan.foothold.valid && plan.reason === AiImprovedReason.Reached && plan.counters.reached === 1);
+    world.now += 2; evaluateAiImprovedPlan(plan, world, weights); assert.ok(plan.foothold.valid && !plan.foothold.link && plan.foothold.target === 21);
+    // 구출 표적이 있으면 연결보다 구출이 먼저다. 자원이 먼저인 동안(구출만 허용)에도 연결하지 않는다.
+    const rescue = baseWorld(), saver = improvedPlan(); rescue.priestCaptured = true; rescue.linkTarget = 22; rescue.linkX = 160; rescue.linkY = 128;
+    add(rescue, 10, 1, AiTargetKind.Gun, 40, 120, 600, 16, 20); add(rescue, 22, 2, AiTargetKind.Temple, 160, 128, 5000); add(rescue, 40, 2, AiTargetKind.Carrier, 120, 60, 100, 0, 0, true);
+    evaluateAiImprovedPlan(saver, rescue, weights); assert.ok(saver.foothold.valid && saver.foothold.rescue && !saver.foothold.link && saver.foothold.target === 40);
+    const poor = baseWorld(), waiter = improvedPlan(); poor.resourcesReady = false; poor.linkTarget = 22; poor.linkX = 160; poor.linkY = 128;
+    add(poor, 10, 1, AiTargetKind.Gun, 40, 120, 600, 16, 20); add(poor, 22, 2, AiTargetKind.Temple, 160, 128, 5000);
+    evaluateAiImprovedPlan(waiter, poor, weights); assert.ok(!waiter.foothold.valid && waiter.reason === AiImprovedReason.EconomyFirst);
 });
 
 // cpppj 헤더의 AiImprovedWeights 초기값을 읽어 웹 가중치와 이름·순서·값을 대조한다(세 판본이 같은 값을 쓴다는 계약의 교차 확인).

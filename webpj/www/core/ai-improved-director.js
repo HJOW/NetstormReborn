@@ -84,7 +84,7 @@ export class AiImprovedDirector {
             return false;
         }
         if (!plan.overriding || plan.pathGeneration !== plan.generation) { need(this.#hooks.resetPath)(token); plan.overriding = true; plan.pathGeneration = plan.generation; }
-        const status = need(this.#hooks.advance)(token, plan.foothold.x, plan.foothold.y);
+        const status = need(this.#hooks.advance)(token, plan.foothold.wayX, plan.foothold.wayY); // 우회 중이면 경유점, 아니면 거점 자체다. (2026-12-24 E3012: cpppj CP-AI20-T1)
         const point = { x: 0, y: 0 }; const valid = need(this.#hooks.pathPoint)(token, point);
         noteAiBridgeProgress(plan, status, valid, point.x, point.y, this.#now(), entry.bridgePeriod, entry.bridgeStock, this.#weights);
         if (!plan.foothold.valid) { need(this.#hooks.resetPath)(token); plan.overriding = false; this.#log(token, entry); } // 도달/실패 뒤에는 다음 프레임부터 원본 목표가 이어받는다.

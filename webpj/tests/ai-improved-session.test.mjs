@@ -114,9 +114,9 @@ test('개선 AI Session: 기존 전략 AI는 프레임을 돌려도 계획이 �
     try {
         let enemy = 0, before = null;
         quietly(() => {
-            // 두 AI 모두 다리 건설·적 섬 접근 능력(0x1000|0x24)을 가진다.
+            // 두 AI 모두 다리 건설·적 섬 접근 능력(0x1000|0x24)을 가지고, 개선 AI는 사제 포획 능력(0x100)도 가져 연결 표적(적 사제) 조회까지 실제 풀에서 실행한다(E3012).
             participation.removeBrain(2);
-            enemy = session.createAi(2, settings(false, 0x1024)); session.createAi(1, settings(true, 0x1024));
+            enemy = session.createAi(2, settings(false, 0x1024)); session.createAi(1, settings(true, 0x1124));
             assert.deepEqual([policyOf(session, 1), session.aiImprovedObservation(2)], ['improved', UNTOUCHED_LEGACY]);
             before = session.aiMemory().bytes(enemy).slice();
             scene.step(800); // 25ms × 800 = 20초: 2초 주기로 열 번 평가한다.

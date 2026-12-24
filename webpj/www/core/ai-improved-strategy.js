@@ -54,11 +54,14 @@ export function createAiImprovedUnit() {
 //  bridgePeriod: 다리 보충 주기(초, float +220), bridgeStock: 다리 재고 목표(+238), mapLimit: 지도 한 변의 칸 수, now: 게임 논리 시각(초),
 //  mayAdvance: 미션이 허용한 다리 건설+접근/포위 기능, resourcesReady: 자원 연결 충족(+2d0), wallet: 지갑(+2d8), baseCost: 기준 비용(+290),
 //  geyserIdle: 자원 연결 목표인데 시도할 간헐천이 없음, templeAlive[9]: 소유자별 신전 생존, priestCaptured: 자기 사제가 포획/억류 상태,
+//  linkTarget: 적 섬에 다리를 직접 이을 때 향할 객체 번호(주 적의 신전, 신전이 없고 사제 포획 기능이 있으면 주 적의 사제, 0이면 없음), linkX/linkY: 그 객체의 발자국 중심(float),
+//  linked: 자기 신전의 지면 그래프가 이미 그 객체가 선 지면과 이어져 있음(걷는 운반체가 건너갈 수 있다) — 이 네 필드는 E3012 추가,
 //  cell: (x, y)→AiCell 점유 조회(null이면 모든 칸이 열린 하늘). (2026-12-24 E3011)
 export function createAiImprovedWorld() {
     return {
         owner: 0, enemy: 0, hostile: Array(9).fill(false), units: [], anchors: [], homeX: 0, homeY: 0, reach: 0, bridgePeriod: 0, bridgeStock: 0, mapLimit: 256, now: 0,
-        mayAdvance: false, resourcesReady: false, wallet: 0, baseCost: 0, geyserIdle: false, templeAlive: Array(9).fill(false), priestCaptured: false, cell: null,
+        mayAdvance: false, resourcesReady: false, wallet: 0, baseCost: 0, geyserIdle: false, templeAlive: Array(9).fill(false), priestCaptured: false,
+        linkTarget: 0, linkX: 0, linkY: 0, linked: false, cell: null,
     };
 }
 
@@ -93,6 +96,9 @@ const DEFAULT_WEIGHTS = Object.freeze({
     forceRatio: 1.5,            // 적 사격 시설의 화력 합이 자기 화력 합의 이 배수(와 아래 하한)를 넘으면 열세로 보고 전진하지 않는다.
     forceFloor: 150.0,          // 적 화력 합이 이 값 이하면 자기 화력과 무관하게 열세로 보지 않는다(초반의 작은 적 방어를 상대로는 다리부터 보낸다).
     searchFailureLimit: 3,      // 기존 다리 탐색이 연속으로 이만큼 실패하면 그 거점을 포기한다.
+    detourLimitSteps: 60,       // 우회 경로가 거친 격자로 이 걸음(한 걸음 4칸)을 넘으면 그 거점을 포기한다. (E3012 추가)
+    linkForceRatio: 1.0,        // 자기 화력 합이 적 화력 합의 이 배수 이상일 때만 적 섬에 직접 잇는다(우세할 때의 마무리). (E3012 추가)
+    linkScore: 1000.0,          // 연결 거점의 점수다. 통상 거점보다 항상 높고 구출 거점만 이를 앞선다. (E3012 추가)
     saturationRatio: 2.0,       // 지금 피해율이 기간 안에 표적 체력의 이 배수를 넘게 줄 수 있으면 과잉으로 보고 추가 배치 점수를 최소(1)로 낮춘다.
     coveredDivisor: 4,          // 기존 화력이 충분한 표적의 배치 점수를 나누는 값이다.
     partialPenalty: 0.6,        // 부분적으로 덮인 표적의 배치 점수 감점 비율(덮인 정도에 곱한다)이다.
@@ -115,9 +121,12 @@ const DEFAULT_WEIGHTS = Object.freeze({
 });
 
 // 전진 거점 하나의 기본값이다(cpppj AiImprovedFoothold). valid: 거점이 정해졌는가, target: 노리는 표적 번호, x/y: 다리를 보낼 좌표(float),
-// score: 고를 때의 점수(추가 성과 × 거리 할인 − 위험), rescue: 자기 사제 구출 거점인가. (2026-12-24 E3011)
+// score: 고를 때의 점수(추가 성과 × 거리 할인 − 위험), rescue: 자기 사제 구출 거점인가,
+// wayX/wayY: 지금 다리를 보낼 경유점(float, 직선으로 닿는 거점이면 x/y와 같고 우회 중이면 우회 경로 위에서 지금 직선으로 닿는 가장 먼 지점),
+// detour: 자기 지면에서 거점까지의 직선이 막혀 우회 경로를 따르는 중인가,
+// link: 적 섬에 다리를 직접 잇는 연결 거점인가(좌표는 적 신전 또는 사제의 중심이며 열린 하늘·사거리 조건을 보지 않는다). (2026-12-24 E3011, wayX/wayY/detour/link 는 E3012 추가)
 export function createAiImprovedFoothold() {
-    return { valid: false, target: 0, x: 0, y: 0, score: 0, rescue: false };
+    return { valid: false, target: 0, x: 0, y: 0, score: 0, rescue: false, wayX: 0, wayY: 0, detour: false, link: false };
 }
 
 // 마지막 평가가 낸 결론이다. 관측(로그·덤프)용이며 게임 판단에는 쓰지 않는다. (2026-12-24 E3011)
@@ -129,7 +138,7 @@ export const AiImprovedReason = Object.freeze({
     NoTarget: 4,      // 노릴 표적이 없다.
     AllCovered: 5,    // 모든 표적을 기존 화력이 충분히 덮고 있다.
     TooDangerous: 6,  // 남은 후보가 모두 손실 상한을 넘는다.
-    Blocked: 7,       // 남은 후보 지점이 모두 섬·시설 위이거나, 자기 지면에서 그 지점까지의 직선이 남의 섬·다리에 가로막혀 있다.
+    Blocked: 7,       // 남은 후보 지점이 모두 섬·시설 위이거나, 자기 지면에서 그 지점까지 직선으로도 우회로도 닿을 수 없다.
     Outgunned: 8,     // 적 화력이 자기 화력보다 훨씬 커서 전진하지 않고 본진에서 버틴다.
     InPosition: 9,    // 이미 표적 가까이에 자기 지면이 있어 다리가 더 필요 없다.
     Selected: 10,     // 새 거점을 골랐다.
@@ -204,6 +213,14 @@ const RADIUS_COUNT = 3;
 const MAXIMUM_RESERVATIONS = 64, MAXIMUM_HOLDS = 64;
 // 아직 거점에 다가간 적이 없음을 뜻하는 거리다. (2026-12-24 E3011)
 const FAR = 1.0e9;
+// 우회 경로를 찾는 거친 격자의 크기다(cpppj AiRouteField 의 kCell·kSize). 지도를 4칸 블록 64×64개로 나눈다. buildAiRouteField 가 만드는 격자는
+// `{ steps: Int16Array(4096), parent: Int16Array(4096) }` 이며 steps 는 자기 지면에서의 걸음 수(닿지 못하면 -1), parent 는 한 걸음 앞 블록의 번호(출발 블록과 닿지 못한 블록은 -1)다. (2026-12-24 E3012: cpppj CP-AI20-T1 우회 다리 계획 이식)
+export const AiRouteField = Object.freeze({
+    kCell: 4,  // 블록 한 변의 칸 수다.
+    kSize: 64, // 한 변의 블록 수다(256칸 지도).
+});
+// 블록 중심까지의 칸 수다(cpppj 의 정수 나눗셈 kCell / 2). (2026-12-24 E3012: cpppj CP-AI20-T1 우회 다리 계획 이식)
+const HALF_CELL = 2;
 // int32 최댓값이다(배치 점수 보정의 상한). (2026-12-24 E3011)
 const INT32_MAX = 2147483647;
 
@@ -212,6 +229,9 @@ const minOf = (a, b) => (b < a ? b : a);
 const maxOf = (a, b) => (a < b ? b : a);
 // uint32 횟수를 1 올린다(C++ 부호 없는 넘침과 같다). (2026-12-24 E3011)
 const increment = (value) => (value + 1) >>> 0;
+
+// 우회 격자의 이웃 블록 방향이다(동·남·서·북 고정 순서). (2026-12-24 E3012: cpppj CP-AI20-T1 우회 다리 계획 이식)
+const ROUTE_NEIGHBORS = Object.freeze([[1, 0], [0, 1], [-1, 0], [0, -1]]);
 
 // 두 점 사이의 거리다. (2026-12-24 E3011)
 function distance(ax, ay, bx, by) { const dx = ax - bx, dy = ay - by; return Math.sqrt(dx * dx + dy * dy); }
@@ -286,6 +306,34 @@ function clearLine(world, ax, ay, x, y) {
 }
 // 표적의 남은 필요 가치(전략 가치 × 아직 덮이지 않은 비율)다. (2026-12-24 E3011)
 function need(note) { return note.value * (1.0 - note.coverage); }
+// 한 번의 평가 안에서 우회 격자를 필요할 때 한 번만 만드는 보관함이다(cpppj RouteCache). built: 격자를 이미 만들었는가, field: 만들어 둔 격자. (2026-12-24 E3012: cpppj CP-AI20-T1 우회 다리 계획 이식)
+function createRouteCache() { return { built: false, field: null }; }
+// 보관함의 격자를 처음 필요할 때 만들고 같은 격자를 돌려준다(cpppj RouteCache::Get). (2026-12-24 E3012: cpppj CP-AI20-T1 우회 다리 계획 이식)
+function routeGet(route, world) { if (!route.built) { route.field = buildAiRouteField(world); route.built = true; } return route.field; }
+// 좌표가 속한 블록 번호다. 지도 밖이면 -1이다. (2026-12-24 E3012: cpppj CP-AI20-T1 우회 다리 계획 이식)
+function routeBlock(x, y) {
+    const bx = Math.trunc(Math.floor(x) / AiRouteField.kCell), by = Math.trunc(Math.floor(y) / AiRouteField.kCell);
+    if (x < 0.0 || y < 0.0 || bx >= AiRouteField.kSize || by >= AiRouteField.kSize) return -1;
+    return by * AiRouteField.kSize + bx;
+}
+// 거점 (x,y)로 가는 우회 경로 위에서 지금 다리를 보낼 경유점을 정해 way `{ x, y }` 상자에 쓴다. 거점 쪽에서부터 거슬러 오며, 가장 가까운 자기 지면에서 직선으로 닿는 첫 블록 중심을 고른다.
+// 그런 블록이 없으면 출발 쪽에서 아직 자기 지면이 닿지 않은 첫 블록 중심을 쓴다(원본 탐색이 시도하고, 못 가면 정체 판단이 포기한다). (2026-12-24 E3012: cpppj CP-AI20-T1 우회 다리 계획 이식)
+function routeWaypoint(world, field, x, y, weights, way) {
+    way.x = x; way.y = y;
+    let block = routeBlock(x, y);
+    let fallbackX = x, fallbackY = y;
+    // 부모 사슬을 따라 출발 블록까지 거슬러 간다. 사슬 길이는 걸음 수를 넘지 않는다.
+    for (let guard = 0; block >= 0 && guard <= AiRouteField.kSize * AiRouteField.kSize; guard += 1) {
+        const cx = (block % AiRouteField.kSize) * AiRouteField.kCell + HALF_CELL, cy = Math.trunc(block / AiRouteField.kSize) * AiRouteField.kCell + HALF_CELL;
+        const anchor = { x: 0, y: 0 }; const length = nearestAnchor(world, cx, cy, anchor);
+        if (length >= weights.arriveDistance) {
+            if (clearLine(world, anchor.x, anchor.y, cx, cy)) { way.x = cx; way.y = cy; return; }
+            fallbackX = cx; fallbackY = cy; // 출발 쪽에 더 가까운 미도달 블록으로 계속 바꿔 간다.
+        }
+        block = field.parent[block];
+    }
+    way.x = fallbackX; way.y = fallbackY;
+}
 // 거점을 포기하고 표적을 실패 기한만큼 제외한다. (2026-12-24 E3011)
 function failFoothold(plan, now, weights) {
     hold(plan, plan.foothold.target, now + weights.failedHoldSeconds); clearFoothold(plan); plan.counters.failed = increment(plan.counters.failed); plan.reason = AiImprovedReason.Failed;
@@ -397,9 +445,63 @@ export function aiCoverage(hp, dps, horizonSeconds) {
     return minOf(1.0, dps * horizonSeconds / health);
 }
 
-// 거점 좌표 하나를 평가한다. 지도 가장자리·막힌 칸·이미 자기 지면 가까이·손실 상한 초과·직선 경로 차단을 차례로 걸러 값이 없으면 null, 아니면 점수를 돌려준다.
-// reason `{ value }` 상자에는 값이 없는 이유(TooDangerous/Blocked/InPosition)를 적는다. target은 cpppj 서명을 맞추기 위한 인자이며 읽지 않는다. (2026-12-24 E3011)
+// 우회 격자를 만든다. 출발 블록(자기 다리·본진)에서 너비 우선으로 넓히며, 블록 16칸 가운데 하나라도 남의 것(Foreign)이면 지날 수 없다.
+// 출발 블록은 번호 오름차순으로 넣고 이웃은 동·남·서·북 순서로 넓혀 같은 입력이면 같은 경로가 나온다. 점유 조회(world.cell)가 없으면 모든 블록을 지날 수 있다.
+// 원본 다리 탐색은 목표와의 거리만 줄여 가므로 섬을 돌아가지 못한다. 이 격자의 경로를 경유점 삼아 한 구간씩 직선으로 이어 가게 한다. (2026-12-24 E3012: cpppj CP-AI20-T1 우회 다리 계획 이식)
+export function buildAiRouteField(world) {
+    const size = AiRouteField.kSize, cell = AiRouteField.kCell;
+    const field = { steps: new Int16Array(size * size).fill(-1), parent: new Int16Array(size * size).fill(-1) };
+    const passable = new Int8Array(size * size); // 0 미확인, 1 지날 수 있음, 2 막힘이다. 필요한 블록만 점유를 읽는다.
+    // 블록의 16칸을 처음 볼 때만 읽어 둔다.
+    const open = (block) => {
+        if (passable[block] !== 0) return passable[block] === 1;
+        passable[block] = 1;
+        if (world.cell) {
+            const left = (block % size) * cell, top = Math.trunc(block / size) * cell;
+            // 한 칸이라도 남의 섬·다리·시설이면 막힌 블록이다.
+            for (let dy = 0; dy < cell && passable[block] === 1; dy += 1) for (let dx = 0; dx < cell; dx += 1) if (world.cell(left + dx, top + dy) === AiCell.Foreign) { passable[block] = 2; break; }
+        }
+        return passable[block] === 1;
+    };
+    const queue = [];
+    // 자기 지면이 있는 블록을 걸음 0의 출발점으로 넣는다.
+    const seed = (x, y) => {
+        const block = routeBlock(x, y);
+        if (block >= 0 && field.steps[block] < 0) { field.steps[block] = 0; queue.push(block); }
+    };
+    seed(world.homeX, world.homeY);
+    // 자기 다리 표본을 스냅샷 순서로 넣은 뒤 블록 번호 순서로 정렬해 출발 순서를 고정한다.
+    for (const anchor of world.anchors) seed(anchor[0], anchor[1]);
+    queue.sort((left, right) => left - right);
+    // 들어간 순서대로 꺼내며 이웃을 넓힌다.
+    for (let head = 0; head < queue.length; head += 1) {
+        const block = queue[head], bx = block % size, by = Math.trunc(block / size);
+        // 네 이웃을 고정 순서(동·남·서·북)로 본다.
+        for (const step of ROUTE_NEIGHBORS) {
+            const nx = bx + step[0], ny = by + step[1];
+            if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+            const next = ny * size + nx;
+            if (field.steps[next] >= 0 || !open(next)) continue;
+            field.steps[next] = field.steps[block] + 1;
+            field.parent[next] = block;
+            queue.push(next);
+        }
+    }
+    return field;
+}
+
+// 거점 좌표 하나를 평가한다. 지도 가장자리·막힌 칸·이미 자기 지면 가까이·손실 상한 초과·경로 차단을 차례로 걸러 값이 없으면 null, 아니면 점수를 돌려준다.
+// 직선이 막혀 있으면 우회 격자의 걸음 수(×4칸)를 다리 거리로 쓰며, 우회로도 닿지 못하거나 걸음 한도를 넘으면 값이 없다.
+// reason `{ value }` 상자에는 값이 없는 이유(TooDangerous/Blocked/InPosition)를 적는다. target은 cpppj 서명을 맞추기 위한 인자이며 읽지 않는다.
+// 공개 평가는 자기만의 우회 격자를 쓴다(여러 지점을 견주는 선택 함수는 격자 하나를 나눠 쓴다). (2026-12-24 E3011, E3012: 우회 반영)
 export function scoreAiFootholdPoint(world, note, target, x, y, weights, reason) {
+    const route = createRouteCache(), detour = { value: false };
+    return scorePoint(world, note, x, y, weights, reason, route, detour);
+}
+// 거점 좌표 평가의 본체다(cpppj ScorePoint). 지도 가장자리·이미 확보한 위치·손실 상한·경로를 차례로 걸러 낸 뒤 점수를 계산한다.
+// 우회가 필요하면 detour `{ value }` 상자에 참을 적는다(경유점은 고른 뒤에 한 번만 계산한다). route 는 createRouteCache 의 보관함이다. (2026-12-24 E3012: cpppj CP-AI20-T1 우회 다리 계획 이식)
+function scorePoint(world, note, x, y, weights, reason, route, detour) {
+    detour.value = false;
     const limit = world.mapLimit;
     if (!(x > weights.edgeMargin && y > weights.edgeMargin && x < limit - weights.edgeMargin && y < limit - weights.edgeMargin)) return null;
     if (!openSky(world, x, y)) { reason.value = AiImprovedReason.Blocked; return null; }
@@ -413,8 +515,13 @@ export function scoreAiFootholdPoint(world, note, target, x, y, weights, reason)
     }
     const budget = note.rescue ? weights.rescueThreatBudget : isAiCoreTarget(note.kind) ? weights.coreThreatBudget : weights.threatBudget;
     if (threat > budget) { reason.value = AiImprovedReason.TooDangerous; return null; }
-    if (!clearLine(world, anchor.x, anchor.y, x, y)) { reason.value = AiImprovedReason.Blocked; return null; }
-    const score = need(note) * 100.0 / (100.0 + length * weights.distanceScale) - threat * weights.threatWeight;
+    let travel = length; // 다리로 가야 하는 거리다.
+    if (!clearLine(world, anchor.x, anchor.y, x, y)) { // 직선이 막혔으면 우회 격자로 닿는지 본다.
+        const block = routeBlock(x, y); const steps = block < 0 ? -1 : routeGet(route, world).steps[block];
+        if (steps < 0 || steps > weights.detourLimitSteps) { reason.value = AiImprovedReason.Blocked; return null; }
+        travel = maxOf(length, steps * AiRouteField.kCell); detour.value = true;
+    }
+    const score = need(note) * 100.0 / (100.0 + travel * weights.distanceScale) - threat * weights.threatWeight;
     if (!(score > 0.0)) { reason.value = AiImprovedReason.TooDangerous; return null; }
     return score;
 }
@@ -425,7 +532,7 @@ export function scoreAiFootholdPoint(world, note, target, x, y, weights, reason)
 // reason `{ value }` 상자에 결론을 쓴다. (2026-12-24 E3011)
 export function chooseAiFoothold(world, plan, weights, reason, rescueOnly = false) {
     let best = createAiImprovedFoothold(), anyTarget = false, anyNeed = false, anyDanger = false, anyInPosition = false, anyBlocked = false;
-    const limit = standoff(world);
+    const limit = standoff(world), route = createRouteCache();
     // 표적 메모를 번호 순서로 방문한다. 동점은 먼저 나온 후보가 유지된다.
     for (const note of plan.targets) {
         if (rescueOnly && !note.rescue) continue; // 자원이 먼저일 때는 구출만 예외다.
@@ -447,12 +554,16 @@ export function chooseAiFoothold(world, plan, weights, reason, rescueOnly = fals
                 if (index === 0) { dx = (anchor.x - target.x) / anchorDistance; dy = (anchor.y - target.y) / anchorDistance; }
                 else { dx = DIRECTIONS[index - 1][0]; dy = DIRECTIONS[index - 1][1]; }
                 const x = Math.floor(target.x + dx * radius), y = Math.floor(target.y + dy * radius); // 칸 좌표로 내려 판본 사이의 소수 차이를 없앤다.
-                const local = { value: AiImprovedReason.None };
-                const score = scoreAiFootholdPoint(world, note, target, x, y, weights, local);
+                const local = { value: AiImprovedReason.None }, detour = { value: false };
+                const score = scorePoint(world, note, x, y, weights, local, route, detour);
                 if (score === null) { if (local.value === AiImprovedReason.TooDangerous) anyDanger = true; else if (local.value === AiImprovedReason.InPosition) anyInPosition = true; else if (local.value === AiImprovedReason.Blocked) anyBlocked = true; continue; }
-                if (!best.valid || score > best.score) best = { valid: true, target: note.sid, x: Math.fround(x), y: Math.fround(y), score, rescue: note.rescue };
+                if (!best.valid || score > best.score) best = { valid: true, target: note.sid, x: Math.fround(x), y: Math.fround(y), score, rescue: note.rescue, wayX: Math.fround(x), wayY: Math.fround(y), detour: detour.value, link: false };
             }
         }
+    }
+    if (best.valid && best.detour) { // 고른 거점이 우회 거점이면 지금 보낼 경유점을 한 번 계산한다.
+        const way = { x: 0, y: 0 }; routeWaypoint(world, routeGet(route, world), best.x, best.y, weights, way);
+        best.wayX = Math.fround(way.x); best.wayY = Math.fround(way.y);
     }
     if (best.valid) reason.value = AiImprovedReason.Selected;
     else if (anyDanger) reason.value = AiImprovedReason.TooDangerous;
@@ -521,14 +632,25 @@ export function evaluateAiImprovedPlan(plan, world, weights) {
     if ((retreating || outgunned) && !rescueActive) { clearFoothold(plan); plan.reason = retreating ? AiImprovedReason.Losses : AiImprovedReason.Outgunned; return; }
     const rescueOnly = !economyReady || retreating || outgunned; // 자원이 먼저이거나 후퇴 중이거나 열세인 동안에는 구출 표적만 다리를 쓴다.
     const chooseReason = { value: AiImprovedReason.None };
-    const candidate = chooseAiFoothold(world, plan, weights, chooseReason, rescueOnly);
+    let candidate = chooseAiFoothold(world, plan, weights, chooseReason, rescueOnly);
+    // 마무리: 사격 시설로 적을 깎아도 사제를 잡으려면 걷는 운반체가 건너갈 지면 연결이 필요하다. 우세할 때 적 신전(없으면 사제) 쪽으로 원본의 신전 연결 목표처럼 다리를 직접 잇는다. (2026-12-24 E3012: cpppj 연결 거점)
+    const linkPossible = !rescueOnly && world.linkTarget !== 0 && !world.linked && guns > 0 && ownPower >= enemyPower * weights.linkForceRatio;
+    const rescueCandidate = candidate.valid && candidate.rescue;
+    if (plan.foothold.valid && plan.foothold.link) { // 연결 거점은 표적 메모·지점 평가 대신 연결 여부만 본다.
+        if (world.linked && plan.foothold.target === world.linkTarget) { hold(plan, plan.foothold.target, now + weights.reachedHoldSeconds); clearFoothold(plan); plan.counters.reached = increment(plan.counters.reached); plan.reason = AiImprovedReason.Reached; return; }
+        if (linkPossible && plan.foothold.target === world.linkTarget && !rescueCandidate) { // 표적이 움직였으면(사제) 좌표만 따라간다.
+            plan.foothold.x = plan.foothold.wayX = world.linkX; plan.foothold.y = plan.foothold.wayY = world.linkY; plan.reason = AiImprovedReason.Kept; return;
+        }
+        clearFoothold(plan); // 우세를 잃었거나 표적이 사라졌다.
+    }
+    if (linkPossible && !rescueCandidate && !isHeld(plan, world.linkTarget, now)) candidate = { valid: true, target: world.linkTarget, x: world.linkX, y: world.linkY, score: weights.linkScore, rescue: false, wayX: world.linkX, wayY: world.linkY, detour: false, link: true };
     if (plan.foothold.valid) {
         const note = findNote(plan.targets, plan.foothold.target); const target = findUnit(world, plan.foothold.target);
         if (!note || !target || need(note) < weights.minimumNeed) clearFoothold(plan); // 표적이 사라졌거나 이제 충분히 덮였다.
         else if (plan.foothold.rescue !== note.rescue || (rescueOnly && !note.rescue)) clearFoothold(plan); // 사제가 풀려났거나 넘겨졌으면(또는 자원이 다시 먼저가 되면) 새로 고른다.
         else {
-            const local = { value: AiImprovedReason.None };
-            let rescored = scoreAiFootholdPoint(world, note, target, plan.foothold.x, plan.foothold.y, weights, local);
+            const local = { value: AiImprovedReason.None }, route = createRouteCache(), detour = { value: false };
+            let rescored = scorePoint(world, note, plan.foothold.x, plan.foothold.y, weights, local, route, detour);
             const near = { x: 0, y: 0 };
             if (nearestAnchor(world, target.x, target.y, near) <= standoff(world)) { rescored = null; local.value = AiImprovedReason.InPosition; } // 자기 다리가 표적을 사거리 안에 두었다.
             if (rescored === null && local.value === AiImprovedReason.InPosition) { // 자기 지면이 거점 가까이(또는 표적 사거리 안)에 닿았다.
@@ -537,8 +659,14 @@ export function evaluateAiImprovedPlan(plan, world, weights) {
             if (rescored === null) clearFoothold(plan); // 거점이 너무 위험해졌다.
             else {
                 const rescueSwitch = candidate.valid && candidate.rescue && !plan.foothold.rescue; // 구출은 유지 시간과 무관하게 바로 갈아탄다.
-                const betterSwitch = candidate.valid && candidate.target !== plan.foothold.target && now - plan.footholdSince >= weights.minimumHoldSeconds && candidate.score > rescored * weights.switchRatio;
-                if (!rescueSwitch && !betterSwitch) { plan.foothold.score = rescored; plan.reason = AiImprovedReason.Kept; return; }
+                const betterSwitch = candidate.valid && (candidate.link || (candidate.target !== plan.foothold.target && now - plan.footholdSince >= weights.minimumHoldSeconds && candidate.score > rescored * weights.switchRatio)); // 연결 거점은 바로 갈아탄다.
+                if (!rescueSwitch && !betterSwitch) {
+                    const way = { x: plan.foothold.x, y: plan.foothold.y };
+                    if (detour.value) routeWaypoint(world, routeGet(route, world), plan.foothold.x, plan.foothold.y, weights, way);
+                    if (Math.fround(way.x) !== plan.foothold.wayX || Math.fround(way.y) !== plan.foothold.wayY) { plan.lastProgress = now; plan.searchFailures = 0; } // 경유점이 앞으로 옮겨 갔으면 다리가 우회로를 따라 나아간 것이다.
+                    plan.foothold.wayX = Math.fround(way.x); plan.foothold.wayY = Math.fround(way.y); plan.foothold.detour = detour.value;
+                    plan.foothold.score = rescored; plan.reason = AiImprovedReason.Kept; return;
+                }
             }
         }
     }

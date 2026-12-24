@@ -91,6 +91,19 @@ export function aiImprovedSnapshot(o, token) {
     result.wallet = raw.getInt32(0x2d8, true); result.baseCost = raw.getInt32(0x290, true);
     result.resourcesReady = raw.getUint32(0x2d0, true) !== 0; result.geyserIdle = raw.getUint32(0x2d4, true) === 2 && raw.getUint32(0x3cc, true) === 0;
     result.priestCaptured = Boolean(o.outcome) && Boolean(o.outcome.priestCaptured(result.owner));
+    // 마무리용 연결 표적: 원본 준비가 적어 둔 주 적의 신전(+2a8), 신전이 없고 CAPTURE_ENEMY_PRIEST(0x100)가 있으면 주 적의 사제(+2a0)다. 지도 위에 있을 때만 쓴다. (2026-12-24 E3012: cpppj 연결 거점)
+    const enemyTemple = raw.getUint32(0x2a8, true), enemyPriest = raw.getUint32(0x2a0, true), ownGraph = raw.getUint32(0x298, true);
+    const linkNumber = enemyTemple ? enemyTemple : (abilities & 0x100) ? enemyPriest : 0;
+    if (linkNumber && linkNumber < pool.capacity && linkNumber <= 65535 && !(pool.physical(linkNumber)[11] & 0x0f)) {
+        const center = c.neighbors.center(linkNumber);
+        result.linkTarget = linkNumber; result.linkX = Math.fround(Math.floor(center[0])); result.linkY = Math.fround(Math.floor(center[1]));
+        if (enemyTemple) result.linked = raw.getUint32(0x2ac, true) === ownGraph; // 원본이 같은 프레임에 읽어 둔 적 신전 그래프다.
+        else { // 사제는 발밑 지면의 그래프로 본다.
+            const cx = Math.trunc(result.linkX), cy = Math.trunc(result.linkY);
+            const surface = cx >= 0 && cy >= 0 && cx < MAP_SIDE && cy < MAP_SIDE ? surfaces[cy * MAP_SIDE + cx] : 0;
+            result.linked = surface !== 0 && (o.anchor.graphFor(surface) >>> 0) === ownGraph;
+        }
+    }
     const technologyParent = o.player.technology(result.owner | 0);
     if (technologyParent && technologyParent < pool.capacity && technologyParent <= 65535) {
         const count = countContained(pool, o.priestState.contained, technologyParent, 8, 0);
