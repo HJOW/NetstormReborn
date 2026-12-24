@@ -3011,6 +3011,17 @@ struct RawCampaignSession::Impl {
         const auto abilities=Read(raw,0x248);result.mayAdvance=(abilities&0x1000U)!=0 && (abilities&0x24U)!=0; // BUILD_BRIDGES와 (ATTACH_TO_ENEMY_ISLAND 또는 ENCIRCLE_ENEMY_ISLAND)다.
         result.wallet=std::bit_cast<std::int32_t>(Read(raw,0x2d8));result.baseCost=std::bit_cast<std::int32_t>(Read(raw,0x290));
         result.resourcesReady=Read(raw,0x2d0)!=0;result.geyserIdle=Read(raw,0x2d4)==2 && Read(raw,0x3cc)==0;result.priestCaptured=outcome && outcome->PriestCaptured(result.owner);
+        // 마무리용 연결 표적: 원본 준비가 적어 둔 주 적의 신전(+2a8), 신전이 없고 CAPTURE_ENEMY_PRIEST(0x100)가 있으면 주 적의 사제(+2a0)다.
+        const auto enemyTemple=Read(raw,0x2a8),enemyPriest=Read(raw,0x2a0),ownGraph=Read(raw,0x298);const auto linkNumber=enemyTemple ? enemyTemple : (abilities&0x100U) ? enemyPriest : 0U;
+        if (linkNumber && linkNumber<core.pool.Capacity() && linkNumber<=65535 && !(core.pool.Slot(Sid{static_cast<std::uint16_t>(linkNumber)})[11]&0x0fU)) {
+            const auto center=core.neighbors.Center(Sid{static_cast<std::uint16_t>(linkNumber)});result.linkTarget=linkNumber;result.linkX=std::floor(center[0]);result.linkY=std::floor(center[1]);
+            if (enemyTemple) result.linked=Read(raw,0x2ac)==ownGraph; // 원본이 같은 프레임에 읽어 둔 적 신전 그래프다.
+            else { // 사제는 발밑 지면의 그래프로 본다.
+                const auto cx=static_cast<std::int32_t>(result.linkX),cy=static_cast<std::int32_t>(result.linkY);
+                const auto surface=cx>=0 && cy>=0 && cx<256 && cy<256 ? core.hash.Entries(0)[static_cast<std::size_t>(cy)*256U+static_cast<std::size_t>(cx)] : std::uint16_t{};
+                result.linked=surface!=0 && anchor->GraphFor(surface)==ownGraph;
+            }
+        }
         const auto technologyParent=player->Technology(std::bit_cast<std::int32_t>(result.owner));
         if (technologyParent && technologyParent<core.pool.Capacity() && technologyParent<=65535) {
             const Sid parent{static_cast<std::uint16_t>(technologyParent)};const auto count=CountContained(core.pool,contentFinder,parent,8,0);

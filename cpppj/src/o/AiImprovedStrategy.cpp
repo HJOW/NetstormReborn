@@ -94,6 +94,39 @@ bool ClearLine(const AiImprovedWorld& world, double ax, double ay, double x, dou
 }
 // 표적의 남은 필요 가치(전략 가치 × 아직 덮이지 않은 비율)다.
 double Need(const AiImprovedTargetNote& note) { return static_cast<double>(note.value) * (1.0 - note.coverage); }
+// 한 번의 평가 안에서 우회 격자를 필요할 때 한 번만 만든다.
+struct RouteCache {
+    bool built{};       // 격자를 이미 만들었으면 참이다.
+    AiRouteField field; // 만들어 둔 격자다.
+    // 처음 필요할 때 만들고 같은 격자를 돌려준다.
+    const AiRouteField& Get(const AiImprovedWorld& world) { if (!built) { field = BuildAiRouteField(world); built = true; } return field; }
+};
+// 좌표가 속한 블록 번호다. 지도 밖이면 -1이다.
+std::int32_t RouteBlock(double x, double y) {
+    const auto bx = static_cast<std::int32_t>(std::floor(x)) / AiRouteField::kCell, by = static_cast<std::int32_t>(std::floor(y)) / AiRouteField::kCell;
+    if (x < 0.0 || y < 0.0 || bx >= AiRouteField::kSize || by >= AiRouteField::kSize) return -1;
+    return by * AiRouteField::kSize + bx;
+}
+// 거점 (x,y)로 가는 우회 경로 위에서 지금 다리를 보낼 경유점을 정한다. 거점 쪽에서부터 거슬러 오며, 가장 가까운 자기 지면에서 직선으로 닿는 첫 블록 중심을 고른다.
+// 그런 블록이 없으면 출발 쪽에서 아직 자기 지면이 닿지 않은 첫 블록 중심을 쓴다(원본 탐색이 시도하고, 못 가면 정체 판단이 포기한다).
+void RouteWaypoint(const AiImprovedWorld& world, const AiRouteField& field, double x, double y, const AiImprovedWeights& weights, double& wayX, double& wayY) {
+    wayX = x; wayY = y;
+    std::int32_t block = RouteBlock(x, y);
+    double fallbackX = x, fallbackY = y;
+    // 부모 사슬을 따라 출발 블록까지 거슬러 간다. 사슬 길이는 걸음 수를 넘지 않는다.
+    for (std::int32_t guard = 0; block >= 0 && guard <= AiRouteField::kSize * AiRouteField::kSize; ++guard) {
+        const double cx = (block % AiRouteField::kSize) * AiRouteField::kCell + AiRouteField::kCell / 2, cy = (block / AiRouteField::kSize) * AiRouteField::kCell + AiRouteField::kCell / 2;
+        double ax{}, ay{}; const double distance = NearestAnchor(world, cx, cy, ax, ay);
+        if (distance >= weights.arriveDistance) {
+            if (ClearLine(world, ax, ay, cx, cy)) { wayX = cx; wayY = cy; return; }
+            fallbackX = cx; fallbackY = cy; // 출발 쪽에 더 가까운 미도달 블록으로 계속 바꿔 간다.
+        }
+        block = field.parent[static_cast<std::size_t>(block)];
+    }
+    wayX = fallbackX; wayY = fallbackY;
+}
+// 거점 좌표 평가의 본체다. 우회가 필요하면 detour에 참을 적는다(경유점은 고른 뒤에 한 번만 계산한다).
+std::optional<double> ScorePoint(const AiImprovedWorld& world, const AiImprovedTargetNote& note, double x, double y, const AiImprovedWeights& weights, AiImprovedReason& reason, RouteCache& route, bool& detour);
 // 거점을 포기하고 표적을 실패 기한만큼 제외한다.
 void FailFoothold(AiImprovedPlan& plan, double now, const AiImprovedWeights& weights) {
     Hold(plan, plan.foothold.target, now + weights.failedHoldSeconds); ClearFoothold(plan); ++plan.counters.failed; plan.reason = AiImprovedReason::Failed;
@@ -199,9 +232,58 @@ double AiCoverage(std::int32_t hp, double dps, double horizonSeconds) {
     return std::min(1.0, dps * horizonSeconds / health);
 }
 
-// 지도 가장자리·이미 확보한 위치·손실 상한을 차례로 걸러 낸 뒤 점수를 계산한다.
+// 출발 블록(자기 다리·본진)에서 너비 우선으로 넓힌다. 블록 16칸 가운데 하나라도 남의 것이면 지날 수 없다.
+AiRouteField BuildAiRouteField(const AiImprovedWorld& world) {
+    AiRouteField field; field.steps.fill(-1); field.parent.fill(-1);
+    constexpr std::int32_t size = AiRouteField::kSize, cell = AiRouteField::kCell;
+    std::array<std::int8_t, size * size> passable{}; // 0 미확인, 1 지날 수 있음, 2 막힘이다. 필요한 블록만 점유를 읽는다.
+    const auto open = [&world, &passable](std::int32_t block) { // 블록의 16칸을 처음 볼 때만 읽어 둔다.
+        auto& state = passable[static_cast<std::size_t>(block)];
+        if (state != 0) return state == 1;
+        state = 1;
+        if (world.cell) {
+            const std::int32_t left = (block % size) * cell, top = (block / size) * cell;
+            // 한 칸이라도 남의 섬·다리·시설이면 막힌 블록이다.
+            for (std::int32_t dy = 0; dy < cell && state == 1; ++dy) for (std::int32_t dx = 0; dx < cell; ++dx) if (world.cell(left + dx, top + dy) == AiCell::Foreign) { state = 2; break; }
+        }
+        return state == 1;
+    };
+    std::vector<std::int32_t> queue; queue.reserve(size * size);
+    const auto seed = [&field, &queue](double x, double y) { // 자기 지면이 있는 블록을 걸음 0의 출발점으로 넣는다.
+        const auto block = RouteBlock(x, y);
+        if (block >= 0 && field.steps[static_cast<std::size_t>(block)] < 0) { field.steps[static_cast<std::size_t>(block)] = 0; queue.push_back(block); }
+    };
+    seed(world.homeX, world.homeY);
+    // 자기 다리 표본을 스냅샷 순서로 넣은 뒤 블록 번호 순서로 정렬해 출발 순서를 고정한다.
+    for (const auto& anchor : world.anchors) seed(anchor[0], anchor[1]);
+    std::sort(queue.begin(), queue.end());
+    constexpr std::array<std::array<std::int32_t, 2>, 4> neighbors{{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}}; // 동·남·서·북이다.
+    // 들어간 순서대로 꺼내며 이웃을 넓힌다.
+    for (std::size_t head = 0; head < queue.size(); ++head) {
+        const auto block = queue[head]; const std::int32_t bx = block % size, by = block / size;
+        // 네 이웃을 고정 순서로 본다.
+        for (const auto& step : neighbors) {
+            const std::int32_t nx = bx + step[0], ny = by + step[1];
+            if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+            const std::int32_t next = ny * size + nx;
+            if (field.steps[static_cast<std::size_t>(next)] >= 0 || !open(next)) continue;
+            field.steps[static_cast<std::size_t>(next)] = static_cast<std::int16_t>(field.steps[static_cast<std::size_t>(block)] + 1);
+            field.parent[static_cast<std::size_t>(next)] = static_cast<std::int16_t>(block);
+            queue.push_back(next);
+        }
+    }
+    return field;
+}
+
+// 공개 평가는 자기만의 우회 격자를 쓴다(여러 지점을 견주는 선택 함수는 격자 하나를 나눠 쓴다).
 std::optional<double> ScoreAiFootholdPoint(const AiImprovedWorld& world, const AiImprovedTargetNote& note, const AiImprovedUnit& target, double x, double y, const AiImprovedWeights& weights, AiImprovedReason& reason) {
-    static_cast<void>(target);
+    static_cast<void>(target); RouteCache route; bool detour{};
+    return ScorePoint(world, note, x, y, weights, reason, route, detour);
+}
+namespace {
+// 지도 가장자리·이미 확보한 위치·손실 상한·경로를 차례로 걸러 낸 뒤 점수를 계산한다.
+std::optional<double> ScorePoint(const AiImprovedWorld& world, const AiImprovedTargetNote& note, double x, double y, const AiImprovedWeights& weights, AiImprovedReason& reason, RouteCache& route, bool& detour) {
+    detour = false;
     const double limit = static_cast<double>(world.mapLimit);
     if (!(x > weights.edgeMargin && y > weights.edgeMargin && x < limit - weights.edgeMargin && y < limit - weights.edgeMargin)) return std::nullopt;
     if (!OpenSky(world, x, y)) { reason = AiImprovedReason::Blocked; return std::nullopt; }
@@ -215,16 +297,22 @@ std::optional<double> ScoreAiFootholdPoint(const AiImprovedWorld& world, const A
     }
     const double budget = note.rescue ? weights.rescueThreatBudget : IsAiCoreTarget(note.kind) ? weights.coreThreatBudget : weights.threatBudget;
     if (threat > budget) { reason = AiImprovedReason::TooDangerous; return std::nullopt; }
-    if (!ClearLine(world, ax, ay, x, y)) { reason = AiImprovedReason::Blocked; return std::nullopt; }
-    const double score = Need(note) * 100.0 / (100.0 + distance * weights.distanceScale) - threat * weights.threatWeight;
+    double travel = distance; // 다리로 가야 하는 거리다.
+    if (!ClearLine(world, ax, ay, x, y)) { // 직선이 막혔으면 우회 격자로 닿는지 본다.
+        const auto block = RouteBlock(x, y); const auto steps = block < 0 ? std::int16_t{-1} : route.Get(world).steps[static_cast<std::size_t>(block)];
+        if (steps < 0 || steps > weights.detourLimitSteps) { reason = AiImprovedReason::Blocked; return std::nullopt; }
+        travel = std::max(distance, static_cast<double>(steps) * AiRouteField::kCell); detour = true;
+    }
+    const double score = Need(note) * 100.0 / (100.0 + travel * weights.distanceScale) - threat * weights.threatWeight;
     if (!(score > 0.0)) { reason = AiImprovedReason::TooDangerous; return std::nullopt; }
     return score;
+}
 }
 
 // 표적마다 정면(가장 가까운 자기 지면 쪽)과 여덟 방위의 물러난 지점을 평가해 최고 점수를 고른다.
 AiImprovedFoothold ChooseAiFoothold(const AiImprovedWorld& world, const AiImprovedPlan& plan, const AiImprovedWeights& weights, AiImprovedReason& reason, bool rescueOnly) {
     AiImprovedFoothold best; bool anyTarget{}, anyNeed{}, anyDanger{}, anyInPosition{}, anyBlocked{};
-    const double standoff = Standoff(world);
+    const double standoff = Standoff(world); RouteCache route;
     // 표적 메모를 번호 순서로 방문한다. 동점은 먼저 나온 후보가 유지된다.
     for (const auto& note : plan.targets) {
         if (rescueOnly && !note.rescue) continue; // 자원이 먼저일 때는 구출만 예외다.
@@ -246,12 +334,16 @@ AiImprovedFoothold ChooseAiFoothold(const AiImprovedWorld& world, const AiImprov
                 if (index == 0) { dx = (ax - target->x) / anchorDistance; dy = (ay - target->y) / anchorDistance; }
                 else { dx = kDirections[index - 1][0]; dy = kDirections[index - 1][1]; }
                 const double x = std::floor(target->x + dx * radius), y = std::floor(target->y + dy * radius); // 칸 좌표로 내려 판본 사이의 소수 차이를 없앤다.
-                AiImprovedReason local{AiImprovedReason::None};
-                const auto score = ScoreAiFootholdPoint(world, note, *target, x, y, weights, local);
+                AiImprovedReason local{AiImprovedReason::None}; bool detour{};
+                const auto score = ScorePoint(world, note, x, y, weights, local, route, detour);
                 if (!score) { if (local == AiImprovedReason::TooDangerous) anyDanger = true; else if (local == AiImprovedReason::InPosition) anyInPosition = true; else if (local == AiImprovedReason::Blocked) anyBlocked = true; continue; }
-                if (!best.valid || *score > best.score) best = {true, note.sid, static_cast<float>(x), static_cast<float>(y), *score, note.rescue};
+                if (!best.valid || *score > best.score) best = {true, note.sid, static_cast<float>(x), static_cast<float>(y), *score, note.rescue, static_cast<float>(x), static_cast<float>(y), detour};
             }
         }
+    }
+    if (best.valid && best.detour) { // 고른 거점이 우회 거점이면 지금 보낼 경유점을 한 번 계산한다.
+        double wayX{}, wayY{}; RouteWaypoint(world, route.Get(world), best.x, best.y, weights, wayX, wayY);
+        best.wayX = static_cast<float>(wayX); best.wayY = static_cast<float>(wayY);
     }
     if (best.valid) reason = AiImprovedReason::Selected;
     else if (anyDanger) reason = AiImprovedReason::TooDangerous;
@@ -319,14 +411,25 @@ void EvaluateAiImprovedPlan(AiImprovedPlan& plan, const AiImprovedWorld& world, 
     if ((retreating || outgunned) && !rescueActive) { ClearFoothold(plan); plan.reason = retreating ? AiImprovedReason::Losses : AiImprovedReason::Outgunned; return; }
     const bool rescueOnly = !economyReady || retreating || outgunned; // 자원이 먼저이거나 후퇴 중이거나 열세인 동안에는 구출 표적만 다리를 쓴다.
     AiImprovedReason chooseReason{AiImprovedReason::None};
-    const auto candidate = ChooseAiFoothold(world, plan, weights, chooseReason, rescueOnly);
+    auto candidate = ChooseAiFoothold(world, plan, weights, chooseReason, rescueOnly);
+    // 마무리: 사격 시설로 적을 깎아도 사제를 잡으려면 걷는 운반체가 건너갈 지면 연결이 필요하다. 우세할 때 적 신전(없으면 사제) 쪽으로 원본의 신전 연결 목표처럼 다리를 직접 잇는다.
+    const bool linkPossible = !rescueOnly && world.linkTarget != 0 && !world.linked && guns > 0 && ownPower >= enemyPower * weights.linkForceRatio;
+    const bool rescueCandidate = candidate.valid && candidate.rescue;
+    if (plan.foothold.valid && plan.foothold.link) { // 연결 거점은 표적 메모·지점 평가 대신 연결 여부만 본다.
+        if (world.linked && plan.foothold.target == world.linkTarget) { Hold(plan, plan.foothold.target, now + weights.reachedHoldSeconds); ClearFoothold(plan); ++plan.counters.reached; plan.reason = AiImprovedReason::Reached; return; }
+        if (linkPossible && plan.foothold.target == world.linkTarget && !rescueCandidate) { // 표적이 움직였으면(사제) 좌표만 따라간다.
+            plan.foothold.x = plan.foothold.wayX = world.linkX; plan.foothold.y = plan.foothold.wayY = world.linkY; plan.reason = AiImprovedReason::Kept; return;
+        }
+        ClearFoothold(plan); // 우세를 잃었거나 표적이 사라졌다.
+    }
+    if (linkPossible && !rescueCandidate && !IsHeld(plan, world.linkTarget, now)) candidate = {true, world.linkTarget, world.linkX, world.linkY, weights.linkScore, false, world.linkX, world.linkY, false, true};
     if (plan.foothold.valid) {
         const auto* note = FindNote(plan.targets, plan.foothold.target); const auto* target = FindUnit(world, plan.foothold.target);
         if (!note || !target || Need(*note) < weights.minimumNeed) ClearFoothold(plan); // 표적이 사라졌거나 이제 충분히 덮였다.
         else if (plan.foothold.rescue != note->rescue || (rescueOnly && !note->rescue)) ClearFoothold(plan); // 사제가 풀려났거나 넘겨졌으면(또는 자원이 다시 먼저가 되면) 새로 고른다.
         else {
-            AiImprovedReason local{AiImprovedReason::None};
-            auto rescored = ScoreAiFootholdPoint(world, *note, *target, plan.foothold.x, plan.foothold.y, weights, local);
+            AiImprovedReason local{AiImprovedReason::None}; RouteCache route; bool detour{};
+            auto rescored = ScorePoint(world, *note, plan.foothold.x, plan.foothold.y, weights, local, route, detour);
             double nearX{}, nearY{};
             if (NearestAnchor(world, target->x, target->y, nearX, nearY) <= Standoff(world)) { rescored.reset(); local = AiImprovedReason::InPosition; } // 자기 다리가 표적을 사거리 안에 두었다.
             if (!rescored && local == AiImprovedReason::InPosition) { // 자기 지면이 거점 가까이(또는 표적 사거리 안)에 닿았다.
@@ -335,8 +438,14 @@ void EvaluateAiImprovedPlan(AiImprovedPlan& plan, const AiImprovedWorld& world, 
             if (!rescored) ClearFoothold(plan); // 거점이 너무 위험해졌다.
             else {
                 const bool rescueSwitch = candidate.valid && candidate.rescue && !plan.foothold.rescue; // 구출은 유지 시간과 무관하게 바로 갈아탄다.
-                const bool betterSwitch = candidate.valid && candidate.target != plan.foothold.target && now - plan.footholdSince >= weights.minimumHoldSeconds && candidate.score > *rescored * weights.switchRatio;
-                if (!rescueSwitch && !betterSwitch) { plan.foothold.score = *rescored; plan.reason = AiImprovedReason::Kept; return; }
+                const bool betterSwitch = candidate.valid && (candidate.link || (candidate.target != plan.foothold.target && now - plan.footholdSince >= weights.minimumHoldSeconds && candidate.score > *rescored * weights.switchRatio)); // 연결 거점은 바로 갈아탄다.
+                if (!rescueSwitch && !betterSwitch) {
+                    double wayX = plan.foothold.x, wayY = plan.foothold.y;
+                    if (detour) RouteWaypoint(world, route.Get(world), plan.foothold.x, plan.foothold.y, weights, wayX, wayY);
+                    if (static_cast<float>(wayX) != plan.foothold.wayX || static_cast<float>(wayY) != plan.foothold.wayY) { plan.lastProgress = now; plan.searchFailures = 0; } // 경유점이 앞으로 옮겨 갔으면 다리가 우회로를 따라 나아간 것이다.
+                    plan.foothold.wayX = static_cast<float>(wayX); plan.foothold.wayY = static_cast<float>(wayY); plan.foothold.detour = detour;
+                    plan.foothold.score = *rescored; plan.reason = AiImprovedReason::Kept; return;
+                }
             }
         }
     }

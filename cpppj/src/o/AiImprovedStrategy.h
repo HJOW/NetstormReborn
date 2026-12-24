@@ -93,6 +93,9 @@ struct AiImprovedWorld {
     bool geyserIdle{};                // 자원 연결 목표인데 시도할 간헐천이 없는 상태면 참이다(자원 다리 정체). 거점용으로 경로 상태를 쓰는 동안에는 의미가 없어 평가가 읽지 않는다.
     std::array<bool, 9> templeAlive{}; // 소유자별로 신전이 살아 있으면 참이다(신전을 잃은 사제만 취약하다고 본다).
     bool priestCaptured{};            // 자기 사제가 포획/억류 상태면 참이다.
+    std::uint32_t linkTarget{};       // 적 섬에 다리를 직접 이을 때 향할 객체 번호다(주 적의 신전, 신전이 없고 사제 포획 기능이 있으면 주 적의 사제). 0이면 없다.
+    float linkX{}, linkY{};           // 그 객체의 발자국 중심이다.
+    bool linked{};                    // 자기 신전의 지면 그래프가 이미 그 객체가 선 지면과 이어져 있으면 참이다(걷는 운반체가 건너갈 수 있다).
     std::function<AiCell(std::int32_t, std::int32_t)> cell; // 칸 (x,y)의 점유 상태다. 비어 있으면 모든 칸이 열린 하늘이다.
 };
 
@@ -126,6 +129,9 @@ struct AiImprovedWeights {
     double forceRatio = 1.5;          // 적 사격 시설의 화력 합이 자기 화력 합의 이 배수(와 아래 하한)를 넘으면 열세로 보고 전진하지 않는다.
     double forceFloor = 150.0;        // 적 화력 합이 이 값 이하면 자기 화력과 무관하게 열세로 보지 않는다(초반의 작은 적 방어를 상대로는 다리부터 보낸다).
     std::int32_t searchFailureLimit = 3; // 기존 다리 탐색이 연속으로 이만큼 실패하면 그 거점을 포기한다(한 번의 실패는 재고 조각이 바뀌면 풀릴 수 있다).
+    std::int32_t detourLimitSteps = 60; // 우회 경로가 거친 격자로 이 걸음(한 걸음 4칸)을 넘으면 그 거점을 포기한다.
+    double linkForceRatio = 1.0;      // 자기 화력 합이 적 화력 합의 이 배수 이상일 때만 적 섬에 직접 잇는다(우세할 때의 마무리).
+    double linkScore = 1000.0;        // 연결 거점의 점수다. 통상 거점보다 항상 높고 구출 거점만 이를 앞선다.
     double saturationRatio = 2.0;     // 지금 피해율이 기간 안에 표적 체력의 이 배수를 넘게 줄 수 있으면 과잉으로 보고 추가 배치 점수를 최소(1)로 낮춘다.
     std::int32_t coveredDivisor = 4;  // 기존 화력이 충분한 표적의 배치 점수를 나누는 값이다.
     double partialPenalty = 0.6;      // 부분적으로 덮인 표적의 배치 점수 감점 비율(덮인 정도에 곱한다)이다.
@@ -156,6 +162,9 @@ struct AiImprovedFoothold {
     float x{}, y{};         // 다리를 보낼 좌표다.
     double score{};         // 고를 때의 점수다(추가 성과 × 거리 할인 − 위험).
     bool rescue{};          // 자기 사제 구출 거점이면 참이다.
+    float wayX{}, wayY{};   // 지금 다리를 보낼 경유점이다. 직선으로 닿는 거점이면 x/y와 같고, 우회 중이면 우회 경로 위에서 지금 직선으로 닿는 가장 먼 지점이다.
+    bool detour{};          // 자기 지면에서 거점까지의 직선이 막혀 우회 경로를 따르는 중이면 참이다.
+    bool link{};            // 적 섬에 다리를 직접 잇는 연결 거점이면 참이다. 좌표는 적 신전(또는 사제)의 중심이며 열린 하늘·사거리 조건을 보지 않는다.
 };
 // 마지막 평가가 낸 결론이다. 관측(로그·덤프)용이며 게임 판단에는 쓰지 않는다.
 enum class AiImprovedReason : std::uint8_t {
@@ -166,7 +175,7 @@ enum class AiImprovedReason : std::uint8_t {
     NoTarget,     // 노릴 표적이 없다.
     AllCovered,   // 모든 표적을 기존 화력이 충분히 덮고 있다.
     TooDangerous, // 남은 후보가 모두 손실 상한을 넘는다.
-    Blocked,      // 남은 후보 지점이 모두 섬·시설 위이거나, 자기 지면에서 그 지점까지의 직선이 남의 섬·다리에 가로막혀 있다.
+    Blocked,      // 남은 후보 지점이 모두 섬·시설 위이거나, 자기 지면에서 그 지점까지 직선으로도 우회로도 닿을 수 없다.
     Outgunned,    // 적 화력이 자기 화력보다 훨씬 커서 전진하지 않고 본진에서 버틴다.
     InPosition,   // 이미 표적 가까이에 자기 지면이 있어 다리가 더 필요 없다.
     Selected,     // 새 거점을 골랐다.
@@ -262,7 +271,19 @@ double ObserveAiDamage(AiImprovedDamageSample& sample, std::int32_t hp, double n
 double AiReservedDps(const std::vector<AiImprovedReservation>& reservations, std::uint32_t target, double now);
 // 피해율이 기간 안에 표적 체력을 얼마나 덮는지 0..1로 돌려준다. 체력이 1 미만이면 1로 본다.
 double AiCoverage(std::int32_t hp, double dps, double horizonSeconds);
+// 우회 경로를 찾는 거친 격자다. 지도를 4칸 블록 64×64개로 나누고, 자기 다리·본진이 있는 블록에서 남의 섬·다리·시설이 없는 블록만 밟아 가는 걸음 수를 적는다.
+// 원본 다리 탐색은 목표와의 거리만 줄여 가므로 섬을 돌아가지 못한다. 이 격자의 경로를 경유점 삼아 한 구간씩 직선으로 이어 가게 한다.
+struct AiRouteField {
+    static constexpr std::int32_t kCell = 4;   // 블록 한 변의 칸 수다.
+    static constexpr std::int32_t kSize = 64;  // 한 변의 블록 수다(256칸 지도).
+    std::array<std::int16_t, kSize * kSize> steps{};  // 자기 지면에서의 걸음 수다. 닿지 못하면 -1이다.
+    std::array<std::int16_t, kSize * kSize> parent{}; // 한 걸음 앞 블록의 번호다. 출발 블록과 닿지 못한 블록은 -1이다.
+};
+// 우회 격자를 만든다. 출발 블록은 번호 오름차순으로 넣고 이웃은 동·남·서·북 순서로 넓혀 같은 입력이면 같은 경로가 나온다.
+// 점유 조회(world.cell)가 없으면 모든 블록을 지날 수 있다.
+AiRouteField BuildAiRouteField(const AiImprovedWorld& world);
 // 거점 좌표 하나를 평가한다. 지도 밖·막힌 칸·이미 자기 지면 가까이·손실 상한 초과·직선 경로 차단이면 값이 없고, 아니면 점수를 돌려준다.
+// 직선이 막혀 있으면 우회 격자의 걸음 수(×4칸)를 다리 거리로 쓰며, 우회로도 닿지 못하거나 걸음 한도를 넘으면 값이 없다.
 // reason에는 값이 없는 이유(TooDangerous/Blocked/InPosition)를 적는다.
 std::optional<double> ScoreAiFootholdPoint(const AiImprovedWorld& world, const AiImprovedTargetNote& note, const AiImprovedUnit& target, double x, double y, const AiImprovedWeights& weights, AiImprovedReason& reason);
 // 표적 메모에서 가장 점수가 높은 거점을 고른다. 표적마다 "가장 가까운 자기 지면 방향"과 여덟 방위로, 사거리 안의 세 가지 거리만큼 물러난 열린 하늘 지점을 견준다(우회·측면 후보).

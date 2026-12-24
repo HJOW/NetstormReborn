@@ -57,7 +57,7 @@ bool AiImprovedDirector::Bridges(std::uint32_t token) {
         return false;
     }
     if (!plan.overriding || plan.pathGeneration != plan.generation) { Need(hooks_.resetPath)(token); plan.overriding = true; plan.pathGeneration = plan.generation; }
-    const auto status = Need(hooks_.advance)(token, plan.foothold.x, plan.foothold.y);
+    const auto status = Need(hooks_.advance)(token, plan.foothold.wayX, plan.foothold.wayY); // 우회 중이면 경유점, 아니면 거점 자체다.
     float x{}, y{}; const bool valid = Need(hooks_.pathPoint)(token, x, y);
     NoteAiBridgeProgress(plan, status, valid, x, y, now_, entry->bridgePeriod, entry->bridgeStock, weights_);
     if (!plan.foothold.valid) { Need(hooks_.resetPath)(token); plan.overriding = false; Log(token, *entry); } // 도달/실패 뒤에는 다음 프레임부터 원본 목표가 이어받는다.
