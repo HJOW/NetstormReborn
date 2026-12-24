@@ -52,7 +52,36 @@ public sealed partial class ClientHostGame
     }, !ModsAllowed);
 
     /// <summary>모드 관리자를 처음 쓸 때 만든다. 배포 자료가 없으면 예외다.</summary>
-    private ModManager Manager() => _modManager ??= new ModManager(UserDataRoot.Resolve(), ModTrustedSources.Load(), (packages, sources) => Mods().SetNextPackages(packages, sources));
+    private ModManager Manager() => _modManager ??= new ModManager(UserDataRoot.Resolve(), ModTrustedSources.Load(), (packages, sources) => Mods().SetNextPackages(packages, sources), PickModFile);
+
+    /// <summary>파일 열기 창으로 모드 파일을 고른다. 고르는 동안 게임 시계를 멈춘다.</summary>
+    /// <remarks>2026-12-25 MOD-5a2에서 추가했다. Windows에서만 된다.</remarks>
+    private string? PickModFile()
+    {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Mod file dialog is available on Windows only");
+        PushNativeGamePause();
+        try { return ModFilePicker.Pick(WindowsSdlWindow.NativeHandle(Window.Handle)); }
+        finally { PopNativeGamePause(); }
+    }
+
+    /// <summary>옵션 메뉴에 넣을 모드 관리 행의 이름이다. 모드를 쓸 수 없는 실행이면 null이고 행을 만들지 않는다.</summary>
+    private string? ModsOptionLabel() => ModsAllowed ? ModManagementPage.Label(ModLanguage) : null;
+    /// <summary>현재 언어 번호다.</summary>
+    private uint ModLanguage => ClientSurfaceGlobals.RootLanguageNumber(_startup?.Configuration.Configuration.Get("currentLanguage"));
+
+    /// <summary>모드 관리 화면의 Tell을 처리한다. 다른 대상이면 교체 확인을 취소하고 거짓을 돌려준다.</summary>
+    /// <param name="target">Tell 대상이다.</param>
+    /// <remarks>2026-12-25 MOD-5a2에서 추가했다.</remarks>
+    private bool DispatchModsTell(string target)
+    {
+        if (!ModManagementPage.IsTarget(target)) { _modManager?.CancelPending(); return false; }
+        if (!ModsAllowed || _menuInput is not { } menu) return true;
+        string body;
+        try { body = Manager().Handle(target, ModLanguage); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException) { ErrorLog.RecordException("Open mod management", error); body = ModManagementPage.UnavailableBody(ModLanguage); }
+        if (body.Length != 0) menu.ShowMods(body);
+        return true;
+    }
 
     /// <summary>게임을 켠 뒤 한 번, 설치한 모드가 있으면 읽어 다음 미션에 넘긴다. 없으면 엔진을 만들지 않는다.</summary>
     private void LoadStartupMods()

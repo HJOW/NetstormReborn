@@ -484,6 +484,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput = new HostMenuInput(_mainMenu, _htmlWindows, _htmlFactory, _driver.Input, _scriptStrings,
             () => _menuDirty = true, DispatchNativeMainMenuCommand);
         _menuInput.Skirmish = DispatchSkirmishTell;
+        _menuInput.Mods = DispatchModsTell; // 2026-12-25 MOD-5a2
         _menuInput.Resolution = target => DispatchResolutionTell(target) || DispatchGraphicsApiTell(target);
         // 참가자 메뉴의 정적 송금 토큰은 입력 고리 대신 같은 장기 버퍼에서 읽는다.
         _scriptStrings.ReserveToken(_nativePlayerMenuState.MissionTextToken);
@@ -494,7 +495,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.ScriptWarning = text => { if (text is null) NativeWarnings.AddNull(); else NativeWarnings.Add(text); };
         _menuInput.BindNativeIntro(_localState.State);
         _menuInput.BindPopup(new HostPopupMenu(_mainMenu, _htmlWindows, _htmlMenus, _driver.Screen, _startup, () => _menuDirty = true, _buttonSound.ApplyOptions, _scriptStrings, () => !_options.MuteAudio, _stateResources.Popup)
-            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y), GraphicsApis = AvailableGraphicsApis, EnhancedAssetsAvailable = () => EnhancedAssetsAvailable }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
+            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y), GraphicsApis = AvailableGraphicsApis, EnhancedAssetsAvailable = () => EnhancedAssetsAvailable, ModsLabel = ModsOptionLabel }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
         // RU-3c 숨은 입력줄의 문자 Enter를 실제 Chat 창의 표시·열기로 연결한다. 표시 중이면 아래로 넘긴다.
         _menuInput.BindChatEnter(input => NativeChatWindows.OpenInput(input));
         _menuInput.ChatToggleKey = input => _missionSession is not null && NativeChatWindows.ToggleKey(input); // F3는 표시 중인 입력줄보다 먼저 같은 도킹 부모로 보낸다.

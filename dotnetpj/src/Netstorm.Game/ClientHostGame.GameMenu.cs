@@ -93,6 +93,7 @@ public sealed partial class ClientHostGame
                 ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage")));
             hooks.PostProcessOptions = GpuScalingReady; // 후처리 장치가 준비된 환경에서만 게임 중 Anti-Aliasing 행을 노출한다. 2026-12-22 DN-OPTTR-1-04
             hooks.EnhancedAssetsOption = EnhancedAssetsAvailable; // 2026-12-25 DN-ENH-4
+            hooks.ModsOptionLabel = ModsOptionLabel() is { } modsLabel ? GameMenuCompatibility.FontBytes(modsLabel) : null; // 2026-12-25 MOD-5a2
             session.BindGameMenuSession(hooks);
             if (playerList) return new RawGameMenuPlayers(hooks).Open(true);
             Func<uint, uint> globals = hooks.Global!;

@@ -63,6 +63,7 @@ public sealed partial class ClientHostGame
     public void CleanupNativeWorld(uint reason, ClientStateWorldDevices devices)
     {
         var startup = _startup ?? throw new InvalidOperationException("전체State정리의실제시작자산미설치");
+        EndMods(reason == 1 ? "replace" : "leave"); // 14차: 다음 전투로 바꾸는 정리만 교체이고 메뉴로 나가면 나감이다. 웹판과 같다. 2026-12-25 MOD-5a2
         ClientStateWorldCleanup.Cleanup(reason, _stateResources.Context(_surfaceGlobals, _localState, _connections, startup.Cloud, _nsInfoGlobals),
             _surfaceGlobals, _spGlobals, devices, SelectNativeCursor, () => ClientStateWorldCleanup.CancelClientStateCursor(_gameplay, () => CancelNativeCursorForState()), () => ChatChannels.ResetOccupied(),
             RetireNativeMissionRuntimeForState);

@@ -135,6 +135,10 @@ public sealed class HostPopupMenu
     /// <summary>「향상된 에셋 사용」 행을 고를 수 있는지 알린다. 묶음이 없거나 손상됐으면 거짓이며 행은 흐리게 보인다. 연결하지 않으면 행이 없다. 2026-12-25 DN-ENH-4</summary>
     public Func<bool>? EnhancedAssetsAvailable { get; set; }
 
+    /// <summary>모드 관리 행의 현재 언어 이름을 돌려준다. null이면 행을 만들지 않는다.</summary>
+    /// <remarks>2026-12-25 MOD-5a2에서 추가했다.</remarks>
+    public Func<string?>? ModsLabel { get; set; }
+
     /// <summary>창에 내보내는 표시 크기를 조회한다. 없으면 논리 화면 크기다.</summary>
     /// <remarks>2026-12-19 2.321에서 추가했다.</remarks>
     public Func<(int Width, int Height)>? DisplaySize { get; set; }
@@ -318,6 +322,8 @@ public sealed class HostPopupMenu
         }
         ParentGap();
         ParentLabel("Pass Server Diagnostic ", "Tell", "ChangeFirewall");
+        // 14차 모드 관리다. 근거: cpppj RawGameMenus.cpp의 modsOptionLabel. 2026-12-25 MOD-5a2
+        if (ModsLabel?.Invoke() is { } mods) { ParentGap(); ParentChecked(false, ExtendedText.EncodeDisplayText(mods), new("Tell", ProductVersion.CreditsObject + ".Mods"), true); }
         // 15차 Reset All은 메인 메뉴 Options의 최하단에만 두며 바로 지우지 않고 확인 창을 연다. 근거: cpppj RawGameMenus.cpp 169행. (2026-12-19 2.289)
         if (CanEditDifficulty())
         {

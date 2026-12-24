@@ -3389,3 +3389,6 @@ cpppj/src/client/ClientMods.cpp	Netstorm.Game/ClientHostGame.Mods.cs	8d4f81b652c
 cpppj/src/client/ClientMods.h	Netstorm.Game/ClientHostGame.Mods.cs	489460d12af14d069f09ec32c4c3027f68ec385c	port
 cpppj/src/platform/ModStore.cpp	Netstorm.Game/Modding/ModStore.cs	a4141102af6f2648dd5aab1a55caab30c22a7a7e	port
 cpppj/src/platform/ModStore.h	Netstorm.Game/Modding/ModStore.cs	a4141102af6f2648dd5aab1a55caab30c22a7a7e	port
+cpppj/src/client/ClientModManager.cpp	Netstorm.Game/Modding/ModManager.cs	2c377a546913a907707c7e895a20ec980ddf06b1	port
+cpppj/src/client/ClientModManager.cpp	Netstorm.Game/Modding/ModManagementPage.cs	2c377a546913a907707c7e895a20ec980ddf06b1	port
+cpppj/src/client/ClientModManager.h	Netstorm.Game/Modding/ModManager.cs	2c377a546913a907707c7e895a20ec980ddf06b1	port

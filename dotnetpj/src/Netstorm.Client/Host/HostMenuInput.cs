@@ -318,6 +318,14 @@ public sealed class HostMenuInput
     /// <remarks>2026-12-22 DN-GFX-7에서 스커미시와 겹치지 않는 섹션 이름으로 추가했다.</remarks>
     public void ShowNotice(string body) => ShowGeneratedBody("Patch1101.Notice", body);
 
+    /// <summary>모드 관리 화면을 연다.</summary>
+    /// <param name="body">Tell 본문이다.</param>
+    /// <remarks>2026-12-25 MOD-5a2에서 추가했다.</remarks>
+    public void ShowMods(string body) => ShowGeneratedBody("Patch1101.Mods", body);
+
+    /// <summary>모드 관리 Tell을 처리하는 실제 Game 부분이다. 처리했으면 참이다.</summary>
+    public Func<string, bool>? Mods { get; set; }
+
     /// <summary>이름이 정해진 섹션 본문을 실제 Tell 공장에 넘긴다.</summary>
     /// <param name="name">섹션 이름이다.</param>
     /// <param name="body">Tell 본문이다.</param>
@@ -335,6 +343,7 @@ public sealed class HostMenuInput
         if (_popup?.TrySetLongPress(target) == true) return; // 길게 누르기 켜짐/꺼짐도 같은 메인 메뉴 제한을 적용한다.
         if (_popup?.TrySetLongPressMs(target) == true) return; // 기준 시간도 같은 메인 메뉴 제한을 적용한다.
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return; // 폐기한 숫자 FPS는 상태를 바꾸지 않고 소비한다.
+        if (Mods?.Invoke(target) == true) return; // 14차 모드 관리 화면이다(2026-12-25 MOD-5a2).
         if (Skirmish?.Invoke(target) == true) return; // 12차 스커미시 설정 화면·시작이다(2026-12-19 2.319).
         if (Resolution?.Invoke(target) == true) return; // 해상도 변경이다(2026-12-19 2.321).
         if (IsResetAllConfirmTarget(target)) return; // 대본·직접 Tell의 확정은 초기화하지 않는다. 확인 창 단추만 실행한다.

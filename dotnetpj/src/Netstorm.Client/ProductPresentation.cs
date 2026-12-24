@@ -112,6 +112,30 @@ public static class ProductPresentation
     public static string TellBody(string target, string original, uint language = 0)
     {
         ArgumentNullException.ThrowIfNull(target);
+        string body = ProductBody(target, original, language);
+        if (Lower(target) != Lower(ProductVersion.CreditsObject + ".resetall")) return body;
+        // 확인하기 전에 모드도 지운다는 것을 알린다. 2026-12-25 MOD-5a2
+        int buttons = body.IndexOf("$Button=", StringComparison.Ordinal);
+        return body.Insert(buttons < 0 ? body.Length : buttons, "<p>" + ModResetNotice(language) + "<br>\n");
+    }
+
+    /// <summary>설정 초기화가 모드도 지운다는 언어별 안내다.</summary>
+    /// <param name="language">현재 원문 언어 번호다.</param>
+    /// <remarks>2026-12-25 MOD-5a2(2.456)에서 cpppj <c>ModResetNotice</c>를 옮겼다.</remarks>
+    private static string ModResetNotice(uint language) => language switch
+    {
+        KoreanLanguage => "설치한 모드 원문과 활성 설정, 모드 오류 기록도 삭제합니다.",
+        JapaneseLanguage => "インストールしたMod、設定、Modのエラー記録も削除します。",
+        GermanLanguage => "Installierte Mods, ihre Einstellungen und Fehler werden ebenfalls gelöscht.",
+        FrenchLanguage => "Les mods installés, leurs réglages et leurs erreurs seront aussi supprimés.",
+        SpanishLanguage => "También se eliminarán los mods instalados, sus ajustes y sus errores.",
+        _ => "Installed mod sources, enable settings and mod errors will also be deleted.",
+    };
+
+    /// <summary>제품 본문 규칙이다. <see cref="TellBody"/>가 부른다.</summary>
+    /// <param name="target">Tell 대상 이름이다.</param><param name="original">원본 본문이다.</param><param name="language">현재 원문 언어 번호다.</param>
+    private static string ProductBody(string target, string original, uint language)
+    {
         ArgumentNullException.ThrowIfNull(original);
         bool korean = language == KoreanLanguage, japanese = language == JapaneseLanguage;
         // 유럽어는 공통 생성 자료를 쓴다. 근거: cpppj ProductPresentation.cpp의 european 분기.
