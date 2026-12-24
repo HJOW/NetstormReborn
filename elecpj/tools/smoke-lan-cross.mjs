@@ -599,6 +599,16 @@ try{
     if(loaded)break;}
    await dnSnap(dn,'golem-after');report.golem.loaded=stages.some(s=>s.childKind===154);assert.equal(dn.exitCode,null,'골렘 지시 뒤 DN 생존');
   }
+  if(process.env.CROSS_DN_MOVE_TYPE){ // R6-02(2026-12-24 DN 2.434): DN 서버가 test-object로 지정 TYPE(예: 146 비 벌룬)을 만들고, DN 실제 좌클릭(객체)→클릭(남쪽 6칸 땅)으로 이동을 지시해 좌표 변화를 본다.
+   const dnOwner=state.owner===1?2:1,type=Number(process.env.CROSS_DN_MOVE_TYPE);const outSid=()=>{const out=fs.readdirSync(dn.dir).filter(f=>f.startsWith('stdout-')).map(f=>fs.readFileSync(path.join(dn.dir,f),'latin1')).join('\n');const m=[...out.matchAll(new RegExp('test-object\\t'+dnOwner+','+type+'[^\\t]*\\t\\d+\\t(\\d+)','gu'))].at(-1);return m?Number(m[1]):0;};
+   dnSend(dn,'1\ttest-object\t'+dnOwner+','+type);let sid=0;await until(()=>{sid=outSid();return Boolean(sid);},20000,300);await sleep(3000);await viewRemotePriest(peer,dnOwner);
+   const read=async()=>{const d=await dnCarrier(dn,sid,dnOwner,1);return{x:d?.x,y:d?.y,camera:d?.camera,alive:d?.alive};};
+   const st0=await read(),o=await hitOffset(peer,sid).catch(()=>null);const u={x:Math.round(st0.x*16-st0.camera[0]+(o?o.dx:0)),y:Math.round(st0.y*11-st0.camera[1]+(o?o.dy:-10))},g={x:Math.round(st0.x*16-st0.camera[0]+8),y:Math.round((st0.y+6)*11-st0.camera[1]+5)};
+   const stages=[{name:'start',...st0,u,g,hit:Boolean(o)}];report.move={type,sid,stages};
+   dnSend(dn,'5\tclick\tscreen:'+u.x+','+u.y);await sleep(1500);dnSend(dn,'5\tpointer\t0,'+g.x+','+g.y,'10\tclick\tscreen:'+g.x+','+g.y);
+   for(let k=0;k<10;k+=1){await sleep(2000);stages.push({name:'sample',k,...await read()});}
+   await dnSnap(dn,'move-after');report.move.moved=stages.slice(1).some(s=>s.alive&&(Math.abs(s.x-st0.x)>0.5||Math.abs(s.y-st0.y)>0.5));assert.equal(dn.exitCode,null,'이동 지시 뒤 DN 생존');
+  }
   if(process.env.CROSS_DN_OBJECTS){ // R6-02(2026-12-24 DN 2.431): DN 서버가 검사 전용 test-object로 지정 TYPE(예: 146 비 벌룬, 150 성장형 아이스 타워)을 만들고, 60초 동안 두 끝의 같은 SID 상태(TYPE·좌표·앞 48바이트)를 표본으로 남겨 정기 처리가 종료 없이 도는지 본다.
    const dnOwner=state.owner===1?2:1;report.objects=[];
    const worldTypes=()=>peer.page.evaluate(()=>{const s=window.netstorm._campaignWorld.session(),pool=s.core().pool,first=pool.layout.serverFirst;return s.world().objects().filter(o=>o.sid>=first).map(o=>({sid:o.sid,type:pool.slot(o.sid)[10]}));});
