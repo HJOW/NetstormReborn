@@ -9,6 +9,7 @@
 import { GamePalette, buildButtonPalette, buildScreenPalette, buildShadeMaps } from './palette.js';
 import { decodeGif } from './gif.js';
 import { decodeMenuTitle } from '../render/menu-title-color.js'; // 선택적 고해상도 RGB를 원본 GIF와 분리한다.
+import { nameDrawImage } from '../render/draw-observer.js'; // 호스트의 선택적 표시 층에 그림의 출처를 알린다. 웹에는 없다.
 import { ShapeDatabase } from './shapes.js';
 import { TaffArchive } from './taff.js';
 import { ARCHIVE_PATH } from './game-data.js';
@@ -134,10 +135,10 @@ function requireFile(files, path) {
 export function buildMenuResources(files, korean = null) {
     const palette = buildScreenPalette(GamePalette.parse(requireFile(files, MENU_ASSET_PATHS.palette)));
     const shapes = new ShapeDatabase(requireFile(files, MENU_ASSET_PATHS.shapes));
-    const clouds = decodeGif(requireFile(files, MENU_ASSET_PATHS.clouds));
+    const clouds = nameDrawImage(decodeGif(requireFile(files, MENU_ASSET_PATHS.clouds)), MENU_ASSET_PATHS.clouds);
     const buttonPalette = buildButtonPalette(palette.logical);
     // 번호별 커서를 해독한다. 기본 커서(번호 1)는 MENU_ASSET_PATHS.cursor 와 같은 파일이다. (2026-10-31 WB03-L)
-    const cursors = Object.freeze(Object.fromEntries(Object.entries(CURSOR_PATHS).map(([number, cursorPath]) => [number, decodeCursorResource(requireFile(files, cursorPath))])));
+    const cursors = Object.freeze(Object.fromEntries(Object.entries(CURSOR_PATHS).map(([number, cursorPath]) => [number, nameDrawImage(decodeCursorResource(requireFile(files, cursorPath)), cursorPath)])));
     return Object.freeze({
         palette,
         shadeMaps: buildShadeMaps(palette.logical),
@@ -159,11 +160,11 @@ export function buildMenuResources(files, korean = null) {
         // 본문 그림 명령(~[I…]) 해석기이다(2026-10-30 WB03-G: 도움말 본문의 저장 에너지 아이콘).
         resolvePicture: createMenuPictureResolver(files, shapes),
         clouds: clouds.width === CLOUD_IMAGE_SIZE && clouds.height === CLOUD_IMAGE_SIZE ? clouds : null,
-        title: decodeGif(requireFile(files, MENU_ASSET_PATHS.title)),
+        title: nameDrawImage(decodeGif(requireFile(files, MENU_ASSET_PATHS.title)), MENU_ASSET_PATHS.title),
         titleColor: files.has(MENU_ASSET_PATHS.titleColor) ? decodeMenuTitle(files.get(MENU_ASSET_PATHS.titleColor)) : null,
         // 시작 title 그림 세 장(해독한 색 번호 그림 + 화면 팔레트)이다. 파일이 하나라도 없으면 null 이며 앱은 그때 title 장면을 건너뛴다(옛 자산 묶음·오라클 도구와의 호환). (2026-11-22 WB04-E1184)
         titleScreens: TITLE_SCREEN_ASSETS.every((screen) => files.get(screen.gif) && files.get(screen.palette)) ? Object.freeze(TITLE_SCREEN_ASSETS.map((screen) => Object.freeze({
-            image: decodeGif(files.get(screen.gif)), palette: buildScreenPalette(GamePalette.parse(files.get(screen.palette))),
+            image: nameDrawImage(decodeGif(files.get(screen.gif)), screen.gif), palette: buildScreenPalette(GamePalette.parse(files.get(screen.palette))),
         }))) : null,
         texture: shapes.decode(FORT_GUMP_BLOCK, STONE_BUTTON_TEXTURE_FRAME),
         textureMetrics: shapes.squidMetrics(FORT_GUMP_BLOCK, STONE_BUTTON_TEXTURE_FRAME),

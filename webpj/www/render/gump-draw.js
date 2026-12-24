@@ -5,6 +5,7 @@ import { clipRect, drawIndexedImage } from './indexed-surface.js';
 import { drawVfxLinePixels } from './vfx-line.js';
 import { drawScaledVfxImage } from './vfx-transform.js';
 import { menuTitleMask } from './menu-title-color.js'; // UI 픽셀의 실제 가림을 공유한다.
+import { drawLayerFor } from './draw-observer.js'; // 호스트의 선택적 표시 층이다. 웹에는 없다.
 
 // 이 플래그만 임시 클립을 요청한다. visible/dead/자식 재귀 조건을 추가하지 않는다.
 export const GUMP_DRAW_CLIP = 0x00400000;
@@ -81,6 +82,7 @@ export class GumpPixelTarget {
                 this.#pixels.fill(line.color & 255, y * this.#pitch + left, y * this.#pitch + right);
                 if (mask) mask.fill(0, y * this.#pitch + left, y * this.#pitch + right);
             }
+            drawLayerFor(this.#pixels)?.cover({ left, top, right, bottom });
         }
     }
     // 압축 해제한 그림의 투명도와 선택적 색 변환을 기존 합성기로 출력한다.
@@ -120,6 +122,11 @@ export class GumpPixelTarget {
                 if (mask) mask[y * this.#pitch + x] = 0;
             }
         }
+        const layer = left < right && top < bottom ? drawLayerFor(this.#pixels) : null; // 원본 한 장의 일부를 옮긴 복사다.
+        if (layer) {
+            const first = Number(base), row = Math.floor(first / stride); // 원본에서 읽기 시작한 행이다.
+            layer.bitmap(this.#pixels, source, stride, destination.x - (first - row * stride), destination.y - row, { left, top, right, bottom });
+        }
     }
     // signed16.16 직교 배율도 같은 현재 클립/대상 저장소로 출력한다.
     scaledImage(image, frame, position, scaleX, scaleY, colors = null) {
@@ -140,5 +147,6 @@ export class GumpPixelTarget {
                 for (let x = v.left; x < v.right; x += 1) if ((x ^ y) & 1) { this.#pixels[row + x] = color & 255; if (mask) mask[row + x] = 0; }
             }
         }
+        if (!checker) drawLayerFor(this.#pixels)?.cover(v);
     }
 }

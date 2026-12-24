@@ -3,6 +3,7 @@
 // 파일 해독은 기존 `decodeBackgroundGif`(첫 descriptor 규칙)를 쓰고 두 치수는 해독 앞에 먼저 출력한다(실패 전에도 남는다). 호스트 원시 이미지 주소 별칭은 입력/Help/Chat 문자열과 구별되는 0x72000000 대역이다.
 // 사용: const gifs = new RawBackgroundGifControls(tree, { files, config, dispatch, outside }, baseHandle); const token = gifs.create('titleMenu'); gifs.draw(token, pixelTarget); gifs.close(). (2026-11-14 WB04-E462)
 import { decodeBackgroundGif, gifFileDimensions } from '../assets/gif.js';
+import { nameDrawImage } from '../render/draw-observer.js'; // 호스트의 선택적 표시 층에 그림의 출처를 알린다. 웹에는 없다.
 import { BackgroundGifGump, BackgroundGifGumpNode, BackgroundGifGumpState } from './background-gif-gump.js';
 
 // 호스트 원시 이미지 주소 별칭의 시작/끝이다. 마지막 값까지 쓰면 소진이다.
@@ -34,7 +35,7 @@ export class RawBackgroundGifControls {
             load: (path, outputs) => {
                 const bytes = context.files.read(path); if (!bytes) throw new Error(`BackgroundGif 파일 없음: ${path}`);
                 const { width, height } = gifFileDimensions(bytes); outputs.width = width; outputs.height = height;
-                const image = decodeBackgroundGif(bytes);
+                const image = nameDrawImage(decodeBackgroundGif(bytes), path);
                 if (this.#nextBitmap === BITMAP_LAST) throw new RangeError('BackgroundGif 이미지 주소 별칭 소진');
                 const token = this.#nextBitmap++; this.#bitmaps.set(token, image); return token;
             },

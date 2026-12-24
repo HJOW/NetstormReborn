@@ -27,6 +27,8 @@ const IPC_CLOSE_READY = 'netstorm:close-ready';
 const IPC_REQUEST_CLOSE = 'netstorm:request-close';
 // 현재 크기 조회와 즉시 해상도 적용만 허용한다.
 const IPC_DISPLAY = 'netstorm:display';
+// 향상된 에셋 묶음의 존재 조회와 검증 통로다. 경로는 주고받지 않는다.
+const IPC_ENHANCED = 'netstorm:enhanced';
 // 전체화면만 제어하는 고정 통로다. 창이나 임의 IPC는 노출하지 않는다.
 const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 // 파일 경로 없이 맵 목록 표시 값만 전송한다.
@@ -174,6 +176,12 @@ const netstormHost = Object.freeze({
     }),
     // 창 크기와 파일 게시가 모두 성공한 뒤 변경된 두 축을 돌려준다.
     display: Object.freeze({ read: () => displayRequest({ op: 'read' }), apply: (width, height) => displayRequest({ op: 'apply', width, height }), applyUpscale: (width, height) => displayRequest({ op: 'applyUpscale', width, height }), setUpscaleModes: (modes) => displayRequest({ op: 'setUpscaleModes', modes }), readUpscale: () => displayRequest({ op: 'readUpscale' }), writeUpscale: (enabled) => displayRequest({ op: 'writeUpscale', enabled }), readAntiAlias: () => displayRequest({ op: 'readAntiAlias' }), writeAntiAlias: (enabled) => displayRequest({ op: 'writeAntiAlias', enabled }) }),
+    // 18차 향상된 에셋이다. 사용 여부는 options.cfg 에 동기로 저장하고, 묶음 검증은 메인에서 끝낸 뒤 결과만 받는다. (2026-12-25 E3015)
+    enhanced: Object.freeze({
+        read: () => displayRequest({ op: 'readEnhanced' }), write: (enabled) => displayRequest({ op: 'writeEnhanced', enabled }),
+        available: () => { const result = ipcRenderer.sendSync(IPC_ENHANCED); if (!result?.ok) throw new Error(result?.error || '향상 묶음 조회 실패'); return result.value; },
+        load: async () => { const result = await ipcRenderer.invoke(IPC_ENHANCED); if (!result?.ok) throw new Error(result?.error || '향상 묶음 검증 실패'); return result.value; },
+    }),
     // 현재 모드는 동기로 읽고 실제 전환은 OS 사건을 기다리는 비동기 요청으로 처리한다.
     screenMode: Object.freeze({
         read: () => { const result = ipcRenderer.sendSync(IPC_SCREEN_MODE); if (!result?.ok) throw new Error(result?.error || '화면 모드 조회 실패'); return result.value; },

@@ -62,7 +62,9 @@ function packScene(t) {
 
 test('향상 묶음 검증: 원천·출력 SHA가 맞으면 사용하고, 하나라도 다르거나 없으면 원본으로 돌아갈 사유를 준다', (t) => {
     const s = packScene(t);
-    assert.deepEqual(verifyEnhancedPack(s.pack, s.game), { usable: true, reason: 'ok', scale: 2, outputs: [{ path: 'shapes.nsep', bytes: s.manifest.outputs[0].bytes }] });
+    assert.deepEqual(verifyEnhancedPack(s.pack, s.game), { usable: true, reason: 'ok', scale: 2, outputs: [{ path: 'shapes.nsep', bytes: s.manifest.outputs[0].bytes }], sources: { 'd/_shapes.shp': 'd/_shapes.shp' } });
+    // 셰이프가 아닌 원천은 없어도 그 그림만 빠지고 묶음은 쓴다(E3015).
+    s.write({ ...s.manifest, sources: [...s.manifest.sources, { path: 'd/bulf.gif', sha256: '00' }] }); assert.deepEqual(Object.keys(verifyEnhancedPack(s.pack, s.game).sources), ['d/_shapes.shp']); s.write(s.manifest);
     fs.appendFileSync(path.join(s.pack, 'shapes.nsep'), Buffer.from([0])); assert.equal(verifyEnhancedPack(s.pack, s.game).reason, 'outputMismatch:shapes.nsep');
     fs.writeFileSync(path.join(s.game, 'd', '_shapes.shp'), 'other edition'); assert.equal(verifyEnhancedPack(s.pack, s.game).reason, 'sourceMismatch:d/_shapes.shp');
     s.write({ ...s.manifest, formatVersion: 2 }); assert.equal(verifyEnhancedPack(s.pack, s.game).reason, 'unsupportedFormat');

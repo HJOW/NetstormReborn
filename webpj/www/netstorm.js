@@ -59,6 +59,7 @@ import { WebSoundDevice } from './audio/web-sound-device.js';
 import { IndexedSurface, fitImageToHeight } from './render/indexed-surface.js';
 import { IndexedPresenter, normalizeScaling } from './render/presenter.js';
 import { menuTitleLayer } from './render/menu-title-color.js'; // 미션 DIB로 덮는 영역의 메뉴 RGB를 정리한다.
+import { copyDrawSurface, drawLayerFor, drawPictureFor, watchDrawSurface } from './render/draw-observer.js'; // 호스트의 선택적 표시 층이다. 웹에는 없다.
 import { GameAgentHost } from './platform/game-agent-host.js';
 import { installWebMcp } from './platform/webmcp-tools.js';
 import { Screen, ScreenMode } from './render/screen.js';
@@ -1221,6 +1222,7 @@ export class Netstorm {
             const source = row * view.pitch + rect.left, target = row * surface.width + rect.left;
             surface.pixels.set(view.pixels.subarray(source, source + rect.right - rect.left), target);
         }
+        copyDrawSurface(view.pixels, view.pitch, surface.pixels, surface.width, rect);
         this._displayDirty = true;
         if (layout.visible) {
             if (!this._ctx) throw new Error('Client Screen의 현재 Canvas 문맥 누락');
@@ -3108,7 +3110,7 @@ export class Netstorm {
             bitmap = this._titleBitmaps[index] = canvas;
         }
         const origin = titleScreenOrigin(width, height, bitmap.width, bitmap.height);
-        ctx.drawImage(bitmap, origin.x, origin.y);
+        ctx.drawImage(drawPictureFor(screens[index].image) ?? bitmap, origin.x, origin.y, bitmap.width, bitmap.height);
     }
 
     // 메인 메뉴로 들어간다. 메뉴 화면을 만들고(처음 한 번) 현재 논리 크기로 배치하며, 창 제목과 메뉴 음악을 원본처럼 맞춘다.
@@ -4034,6 +4036,7 @@ export class Netstorm {
         if (!this._displayDirty) return;
         menuTitleLayer(this._surface.pixels)?.clear();
         this._finalEnding.fit(this._surface.width, this._surface.height, this._surface.pixels);
+        drawLayerFor(this._surface.pixels)?.named(this._surface.pixels, FINAL_ENDING_IMAGE, 0, 0, this._surface.width, this._surface.height, this._surface.bounds);
         this._presenter.setPalette(this._resources.palette.rgb);
         this._presenter.present(ctx, this._surface, layout, true);
         this._displayDirty = false;
@@ -4097,7 +4100,7 @@ export class Netstorm {
         const width = layout.logicalWidth;
         const height = layout.logicalHeight;
         if (!this._surface || this._surface.width !== width || this._surface.height !== height) {
-            this._surface = new IndexedSurface(width, height);
+            this._surface = new IndexedSurface(width, height); watchDrawSurface(this._surface.pixels, width, height);
             this._mainMenu?.resize(width, height);
             this._displayDirty = true;
         } else if (this._mainMenu && (this._mainMenu.width !== width || this._mainMenu.height !== height)) {

@@ -11,6 +11,7 @@ import { applyScreenPaletteClear } from '../core/screen-palette-apply.js';
 import { buildPaletteColorTable } from '../core/palette-colors.js';
 import { buildShadeMaps, findPaletteColor } from '../assets/palette.js';
 import { clipRect } from './indexed-surface.js';
+import { drawLayerFor, watchDrawSurface } from './draw-observer.js'; // 호스트의 선택적 표시 층이다. 웹에는 없다.
 
 // 화면 모드 플래그(원본 DAT_005c78d4)이다. 설정 `windowScreenFlags`·`workingFullScreenFlags` 의 값이며 모드가 정해지면 `global.dd…` 설정으로도 적힌다.
 // 사용: (flags & ScreenMode.modeSet) 처럼 비트로 읽는다. (2026-11-13 WB04-E393)
@@ -139,6 +140,7 @@ export function scrollScreenPixels(pixels, pitch, width, height, x, y, regionWid
     const destinationX = x + Math.max(-dx, 0);
     const rows = regionHeight - Math.abs(dy);
     const columns = regionWidth - Math.abs(dx);
+    drawLayerFor(pixels)?.scroll(width, height, x, y, regionWidth, regionHeight, dx, dy);
     // 아래로 복사할 때는 뒤쪽 행부터 옮겨 겹친 원본을 보존한다.
     for (let index = 0; index < rows; index += 1) {
         const row = dy > 0 ? index : rows - 1 - index;
@@ -259,6 +261,7 @@ export class Screen {
     // 원본 004a4570("init dib section"): 8비트 DIB 표면을 만들고 모드 플래그와 자르기 영역을 비운다. 잠근 버퍼는 곧바로 얻어 둔다.
     initDibSection() {
         this.#dibSurface = new ScreenSurface('dib', this.#width, this.#height);
+        watchDrawSurface(this.#dibSurface.pixels, this.#dibSurface.pitch, this.#height);
         this.#flags = 0;
         this.#buffer = this.#dibSurface.lock();
         this.#clip = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -520,6 +523,7 @@ export class Screen {
             source.subarray === Uint8Array.prototype.subarray && this.#buffer.set === Uint8Array.prototype.set && origin >= 0 && sourceEnd <= source.length && destinationStart >= 0 && destinationEnd <= this.#buffer.length) {
             // 행 간격/패딩은 건드리지 않고 이미 검증한 각 행의 실제 폭만 복사한다.
             for (let row = 0; row < height; row += 1) this.#buffer.set(source.subarray(origin + row * sourcePitch, origin + row * sourcePitch + width), destinationStart + row * pitch);
+            drawLayerFor(this.#buffer)?.blit(this.#buffer, source, origin, sourcePitch, target);
             return;
         }
         const word = new Uint8Array(4);

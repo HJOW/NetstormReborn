@@ -132,7 +132,8 @@ export class IndexedPresenter {
             left: Math.max(0, Math.min(surface.width, dirtyRect.left | 0)), top: Math.max(0, Math.min(surface.height, dirtyRect.top | 0)),
             right: Math.max(0, Math.min(surface.width, dirtyRect.right | 0)), bottom: Math.max(0, Math.min(surface.height, dirtyRect.bottom | 0)),
         } : null;
-        if (changed || this.stale) {
+        const refreshed = changed || this.stale; // 별도 출력도 같은 갱신 여부와 영역을 받는다.
+        if (refreshed) {
             const title = menuTitleLayer(surface.pixels); // 같은 색 번호로 덮은 UI도 RGB를 다시 지워야 한다.
             // 같은 길이의 독립·정렬된 BYTE 입력만 이전 색 번호와 비교한다. 다른 입력은 기존 변환으로 복원한다.
             const snapshotSource = surface.pixels instanceof Uint8Array && surface.pixels.byteOffset % 4 === 0 && surface.pixels.length === this.imageWords.length && surface.pixels.buffer !== this.imageWords.buffer;
@@ -155,7 +156,7 @@ export class IndexedPresenter {
             this.scaledFactor = 0;
         }
         // 선택한 출력 장치가 완전히 표시한 경우에만 기존 Canvas 확대를 건너뛴다.
-        if (this.output?.present(ctx, this.source, layout) === true) { this.outputHandled = true; return; }
+        if (this.output?.present(ctx, this.source, layout, { surface, lookup: this.lookup, changed: refreshed, dirty }) === true) { this.outputHandled = true; return; }
         // 별도 출력의 이전 픽셀이 남지 않도록 처음 기본 경로로 돌아온 프레임은 전체를 교체한다.
         if (this.outputHandled) { dirty = null; this.outputHandled = false; }
         const targetWidth = layout.canvasWidth;

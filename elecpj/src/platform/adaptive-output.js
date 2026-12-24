@@ -32,12 +32,13 @@ export class ElectronAdaptiveOutput {
         try { this.#report(error); } catch { /* 진단 실패도 기존 화면 fallback을 막지 않는다. */ }
     }
     // 선택되지 않았거나 지원하지 않으면 Canvas를 건드리지 않고 false를 돌려준다.
-    present(context, source, layout) {
+    // sharpen=false 는 입력이 이미 출력 크기의 완성된 두 배 화면이라 FSR 을 건너뛴다(18차, E3015).
+    present(context, source, layout, { sharpen = true } = {}) {
         if (this.#state === 'disposed') throw new Error('반납한 업스케일 표시 장치입니다.');
         if (!this.#enabled() || this.#state === 'unsupported' || this.#state === 'failed') return false;
         // FSR은 원본보다 작은 출력에 쓰지 않는다. 안티앨리어싱만 남으면 C++처럼 논리 화면에 적용한 뒤 쌍선형으로 맞춘다.
         const selected = this.#options?.() ?? { fsr: true, antiAliasing: false };
-        const fsr = Boolean(selected.fsr) && layout.canvasWidth >= source.width && layout.canvasHeight >= source.height, antiAliasing = Boolean(selected.antiAliasing);
+        const fsr = sharpen && Boolean(selected.fsr) && layout.canvasWidth >= source.width && layout.canvasHeight >= source.height, antiAliasing = Boolean(selected.antiAliasing);
         if (!fsr && !antiAliasing) return false;
         try {
             if (!this.probe()) return false;

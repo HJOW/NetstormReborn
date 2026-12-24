@@ -3,6 +3,7 @@
 // _shapes.shp 의 프레임 앞 36바이트에는 Squid 추가 헤더(셀 크기·출력 크기·기준점)가 있다.
 // 복원 기준: cpppj VFXDraw.cpp(ShapeDatabase), 형식 문서 docs/formats/shp.md.
 // (2026-10-23 WB03-M1: 돌 버튼 질감(fortGump A00)과 원본 글꼴 글리프를 그리기 위해 추가)
+import { nameDrawShape } from '../render/draw-observer.js'; // 호스트의 선택적 표시 층에 그림의 출처를 알린다. 웹에는 없다.
 
 // VFX 1.10 셰이프 블록의 리틀 엔디언 매직("1.10")이다. (2026-10-23 WB03-M1)
 const SHAPE_MAGIC = 0x30312e31;
@@ -184,7 +185,7 @@ export class ShapeDatabase {
                 column += count;
             }
         }
-        const image = Object.freeze({ width, height, left: frame.rect.left, top: frame.rect.top, indices, opacity });
+        const image = nameDrawShape(Object.freeze({ width, height, left: frame.rect.left, top: frame.rect.top, indices, opacity }), this, blockIndex, frameIndex);
         this.cache.set(key, image);
         return image;
     }

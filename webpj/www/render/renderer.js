@@ -12,6 +12,7 @@
 // 글자는 `drawGlyphText` 에 표면 대역(`drawImage`)을 넘겨 그린다. 웹은 10.78 전용이라 edition 은 'patch1078' 만 받는다. 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-11-13 WB04-E391: 5-A Renderer 본체 이식으로 추가, Renderer.cpp 의 DirtyRegions 는 E59 이식분을 그대로 사용)
 import { menuTitleLayer } from './menu-title-color.js'; // 배경 갱신/미션 전환 때 이전 RGB를 지운다.
+import { drawLayerFor } from './draw-observer.js'; // 호스트의 선택적 표시 층이다. 웹에는 없다.
 import { DirtyRegions } from './dirty-regions.js';
 import { clipRect, drawIndexedImage } from './indexed-surface.js';
 import { sortDrawEntries } from './draw-sort.js';
@@ -289,7 +290,7 @@ export class Renderer {
         for (let index = 0; index < this.#painted.length; index += 1) {
             const clip = this.#painted[index];
             const flags = this.#paintFlags[index];
-            if (!(flags & OPAQUE)) menuTitleLayer(pixels)?.clear(clip);
+            if (!(flags & OPAQUE)) { menuTitleLayer(pixels)?.clear(clip); drawLayerFor(pixels)?.forget(clip); }
             if (world && (!world.collect || !world.background)) throw new Error('Native Renderer의 현재 지형/배경 장치 누락');
             // 실제 지형 수집 뒤 커서 kind4 미리보기를 수집한다.
             const covered = world ? world.collect(clip, flags) : 0;
@@ -297,6 +298,7 @@ export class Renderer {
                 // 독립 표시의 합성은 추가 수집보다 먼저 배경을 복원한다(불투명 영역은 다시 지우지 않음).
                 if ((flags & OPAQUE) === 0) {
                     for (let y = clip.top; y < clip.bottom; y += 1) pixels.fill(background, y * pitch + clip.left, y * pitch + clip.right);
+                    drawLayerFor(pixels)?.cover(clip);
                 }
                 if (this.#background) drawIndexedImage(pixels, pitch, this.#height, this.#background, 0, 0, clip);
             }

@@ -9,6 +9,7 @@
 // image = { width, height, indices, opacity }(ShapeDatabase.decode 결과), frame = { rect: { left, top, right, bottom }, special }(ShapeDatabase.frame 결과).
 // (2026-11-13 WB04-E378: 5-A VFXTransform 이식으로 추가, 기준선 뒤 cpppj 변경 없음)
 import { clipRect, drawIndexedImage } from './indexed-surface.js';
+import { drawLayerFor } from './draw-observer.js'; // 배율·뒤집기 그림도 호스트의 선택적 표시 층에 알린다.
 
 // 원본 배율 1 과 텍스처 좌표의 한 픽셀은 같은 16.16 단위(0x10000)다. (2026-11-13 WB04-E378)
 const FIXED_UNIT = 0x10000;
@@ -92,6 +93,8 @@ function drawVfxImage(pixels, pitch, height, image, frame, position, scaleX, sca
     const firstU = advance(textureStart(startX), stepX, visible.left - left);
     let v = advance(textureStart(lastY > firstY ? 0 : sourceY), stepY, visible.top - top);
     const { indices, opacity } = image;
+    const layer = drawLayerFor(pixels); // 호스트의 선택적 표시 층이다. 웹에는 없다.
+    const map = layer?.map(image, left, top, spanX + 1, spanY + 1, lastX < firstX, lastY < firstY, colors, translated); // 같은 변환의 표본 위치다.
     // 마지막 y 도 포함한다. 잘린 행은 원본 기울기를 누적한 위치에서 시작한다.
     for (let y = visible.top; y < visible.bottom; y += 1) {
         const sourceRow = (v >>> 16) * image.width;
@@ -99,7 +102,7 @@ function drawVfxImage(pixels, pitch, height, image, frame, position, scaleX, sca
         let u = firstU;
         // 마지막 x 도 포함한다. 일반 소스의 결과 255 와 translated 마스크의 255 는 각각 투명이다.
         for (let x = visible.left; x < visible.right; x += 1) {
-            const input = sourceRow + (u >>> 16);
+            const input = sourceRow + (u >>> 16), old = pixels[targetRow + x]; // 쓰기 전 색은 표시 층에 넘긴다.
             if (translated && opacity[input] && indices[input] !== SCRATCH_TRANSPARENT) {
                 // 0040351d 는 결과 255 도 불투명 대상으로 저장한다.
                 pixels[targetRow + x] = colors[pixels[targetRow + x]];
@@ -107,6 +110,7 @@ function drawVfxImage(pixels, pitch, height, image, frame, position, scaleX, sca
                 const ink = colors ? colors[indices[input]] : indices[input];
                 if (ink !== SCRATCH_TRANSPARENT) pixels[targetRow + x] = ink;
             }
+            if (layer) layer.mapped(map, x, y, opacity[input] !== 0 && (translated ? indices[input] : colors ? colors[indices[input]] : indices[input]) !== SCRATCH_TRANSPARENT, old, pixels[targetRow + x]);
             u = advance(u, stepX, 1);
         }
         v = advance(v, stepY, 1);

@@ -35,6 +35,8 @@ const { installCrashLogging } = require('./crash-logging.js');
 const { createQuitGate } = require('./quit-gate.js');
 // 현재 해상도 조회와 즉시 적용/원자 저장만 공개한다.
 const { makeDisplayHandler } = require('./display-ipc.js');
+// 18차 향상된 에셋 묶음의 검증과 그 결과에 따른 주소 개방을 맡는다(E3015).
+const { EnhancedPack, makeEnhancedHandlers } = require('./enhanced-ipc.js');
 // 비동기 전체화면 전환과 확인된 C++ 호환 저장을 소유한다.
 const { createScreenModeController } = require('./screen-mode.js');
 // 보호된 맵 목록만 제공하고 파일/Node 권한은 메인에 남긴다.
@@ -89,6 +91,8 @@ const IPC_CLOSE_READY = 'netstorm:close-ready';
 const IPC_REQUEST_CLOSE = 'netstorm:request-close';
 // 파일명이나 임의 창 설정을 받지 않는 화면 설정 통로다.
 const IPC_DISPLAY = 'netstorm:display';
+// 향상된 에셋 묶음의 존재 조회와 검증만 받는다. 경로는 주고받지 않는다.
+const IPC_ENHANCED = 'netstorm:enhanced';
 // 읽기와 제한된 비동기 모드 변경/상태 알림만 제공한다.
 const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 // 맵 목록의 갱신/표시 입력만 받는 고정 통로다.
@@ -180,9 +184,9 @@ function applyUserDataPaths() {
 }
 
 // 앱 전용 주소 요청을 실제 파일로 응답한다. 폴더 밖 경로나 없는 파일은 404 로 끝낸다. (2026-12-01 WB04-E1506)
-function registerAppProtocol(roots) {
+function registerAppProtocol(roots, enhancedPack) {
     protocol.handle(APP_SCHEME, async (request) => {
-        const file = resolveRequestFile(request.url, roots);
+        const file = resolveRequestFile(request.url, { ...roots, enhanced: enhancedPack.directory });
         if (file === null) return new Response('Not Found', { status: 404 });
         try { return await net.fetch(pathToFileURL(file).toString()); }
         catch (error) { errorLog.record('error', 'protocol.file', '로컬 자산 응답 실패', { error, context: { url: request.url, file } }); return new Response('Not Found', { status: 404 }); }
@@ -350,7 +354,11 @@ applyUserDataPaths();
 Menu.setApplicationMenu(null);
 
 app.whenReady().then(async () => {
-    registerAppProtocol(contentRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }));
+    const roots = contentRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() });
+    const enhancedPack = new EnhancedPack({ directory: roots.enhanced, data: roots.data, record: (reason) => errorLog.record('warning', 'enhanced-assets', '향상된 에셋을 쓸 수 없어 원본 그림을 사용', { context: { reason } }) });
+    registerAppProtocol(roots, enhancedPack);
+    const enhancedHandlers = makeEnhancedHandlers({ pack: enhancedPack, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents });
+    ipcMain.on(IPC_ENHANCED, enhancedHandlers.available); ipcMain.handle(IPC_ENHANCED, enhancedHandlers.load);
     registerPermissionPolicy();
     registerIpcHandlers();
     await createMainWindow();

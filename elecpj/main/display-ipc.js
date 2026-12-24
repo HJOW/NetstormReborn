@@ -26,6 +26,9 @@ function makeDisplayHandler({ store, current, getWindow, isTrustedSender, canUps
                 store.setUpscale(request.enabled); event.returnValue = { ok: true, value: request.enabled };
             }
             else if (request.op === 'readAntiAlias' && names === 'op') event.returnValue = { ok: true, value: store.getAntiAlias() };
+            // 18차 향상된 에셋의 사용 여부다. 묶음 검증은 enhanced-ipc.js 가 맡는다(E3015).
+            else if (request.op === 'readEnhanced' && names === 'op') event.returnValue = { ok: true, value: store.getEnhanced() };
+            else if (request.op === 'writeEnhanced' && names === 'enabled,op' && typeof request.enabled === 'boolean') { store.setEnhanced(request.enabled); event.returnValue = { ok: true, value: request.enabled }; }
             // 안티앨리어싱은 해상도와 무관하게 켜고 끌 수 있다(8차, E2759).
             else if (request.op === 'writeAntiAlias' && names === 'enabled,op' && typeof request.enabled === 'boolean') { store.setAntiAlias(request.enabled); event.returnValue = { ok: true, value: request.enabled }; }
             else if ((request.op === 'apply' || request.op === 'applyUpscale') && names === 'height,op,width' && (request.op === 'apply' ? store.supportsDisplay(request.width, request.height) : store.supportsDisplay(request.width, request.height, true) && request.width > 1280 && (approved.has(`${request.width}x${request.height}`) || canUpscale(request.width, request.height)))) {

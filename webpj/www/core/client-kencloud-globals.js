@@ -20,6 +20,7 @@ import { cleanKencloudDirty, drawKencloud, kencloudRowDirty, markKencloudDirty, 
 import { transitionFortPalette } from './raw-fort-palette-transition.js';
 import { decodeBackgroundGif, gifFileDimensions } from '../assets/gif.js';
 import { decodeWindows1252, encodeWindows1252 } from '../assets/text-encoding.js';
+import { trackDrawBuffer } from '../render/draw-observer.js'; // 호스트의 선택적 표시 층이 움직이는 구름을 따라가게 한다. 웹에는 없다.
 
 // 연속 전역의 DWORD 수(8216바이트)와 구름 이름이 시작하는 바이트 위치·길이이다. (2026-11-13 WB04-E396)
 const STATE_WORDS = 2054;
@@ -102,6 +103,8 @@ export class ClientKencloudGlobals {
     #allocation;
     // 각 PathSpec 반환을 동기 부모 동안 유지하는 NUL 포함 바이트이다.
     #filePath = new Uint8Array(0);
+    // 호스트 표시 층이 있을 때만 쓰는, 구름 각 칸이 파일에서 있던 위치와 그 구름의 주소이다. 웹에서는 null 이다. (2026-12-25 WB04-E3015)
+    #origin = null; #originToken = 0;
     #palettePath = new Uint8Array(0);
     // 연결한 Renderer(비소유)와 그 opaque32 토큰, 다음 토큰, 0059a8b0 dirty DWORD 와 그 상자이다.
     #renderer = null;
@@ -318,6 +321,7 @@ export class ClientKencloudGlobals {
         const image = decodeBackgroundGif(bytes);
         if (image.width !== width || image.height !== height || image.indices.length !== size) throw new Error('구름 Native descriptor/decoder 치수 불일치');
         this.memory(token).set(image.indices);
+        this.#origin = trackDrawBuffer(this.memory(token).buffer, name, size); this.#originToken = token;
         return token;
     }
 
@@ -337,7 +341,11 @@ export class ClientKencloudGlobals {
 
     // 같은 현재 캐시/행/dirty 에 원문 행 이동(00470b20)을 실행한다. 난수를 쓰지 않는다.
     step() {
-        stepKencloud(this.globals(), { memory: (address) => this.memory(address) });
+        const globals = this.globals(), hooks = { memory: (address) => this.memory(address) }, origin = this.#origin, cache = globals.cache;
+        if (!origin || cache !== this.#originToken) { stepKencloud(globals, hooks); return; }
+        // 각 칸이 처음에 있던 위치에도 색과 같은 이동을 한다. 원문은 행을 밀기 전에 첫 칸을 마지막 칸에 복사한다.
+        origin[origin.length - 1] = origin[0];
+        stepKencloud(globals, { ...hooks, afterMove: (target, source, length) => origin.copyWithin(target - cache, source - cache, source - cache + length) });
     }
 
     // raw-kencloud-render.js 전역 묶음이다: 같은 2054 DWORD 와 현재 speed 를 빌려 준다.

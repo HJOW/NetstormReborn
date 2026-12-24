@@ -1,5 +1,7 @@
 // cpppj MenuTitleColor의 표시 전용 RGB/가림이다. 원본 인덱스·팔레트·입력은 바꾸지 않는다.
 
+import { drawLayerFor } from './draw-observer.js'; // 호스트의 선택적 표시 층이다. 웹에는 없다.
+
 // 실제 ArrayBuffer별 계층이다. 같은 메모리의 정확한 범위만 공유하며 표면 소멸 시 함께 수거된다.
 const layers = new WeakMap();
 
@@ -84,4 +86,5 @@ export function paintMenuTitle(pixels, pitch, height, image, position, displayHe
     let layer = menuTitleLayer(pixels); // 같은 실제 표면의 기존 소유자다.
     if (!layer) layer = new MenuTitleLayer(pixels, pitch, height);
     layer.paint(image, position, displayHeight, clip);
+    drawLayerFor(pixels)?.title(pixels, image, position, Math.max(1, Math.round(image.width * displayHeight / image.height)), displayHeight, clip);
 }

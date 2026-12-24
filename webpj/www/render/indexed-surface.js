@@ -5,6 +5,7 @@
 // (2026-10-23 WB03-M1: 메인 메뉴 화면 합성을 위해 추가)
 
 import { menuTitleLayer, menuTitleMask } from './menu-title-color.js'; // 같은 표면의 실제 쓰기만 RGB를 가린다.
+import { drawLayerFor } from './draw-observer.js'; // 호스트의 선택적 표시 층이다. 웹에는 없다.
 // 사각형의 네 좌표를 각각 bounds 안으로 제한한다(원본 ClipScreenRect). 결과가 비어 있을 수도 있다.
 // 사용: 그림 출력 전에 클립 영역을 화면 경계와 겹칠 때 쓴다. (2026-10-23 WB03-M1)
 export function clipRect(rect, bounds) {
@@ -30,6 +31,7 @@ export function drawIndexedImage(pixels, pitch, height, image, left, top, clip =
     const endX = Math.min(left + image.width, area.right);
     const { indices, opacity } = image;
     const titleMask = menuTitleMask(pixels); // 선택적 타이틀 가림이다.
+    drawLayerFor(pixels)?.image(pixels, image, left, top, { left: startX, top: startY, right: endX, bottom: endY }, colorMap, shadow);
     // 클립 안에 들어오는 행만 처리한다.
     for (let y = startY; y < endY; y += 1) {
         const input = (y - top) * image.width - left;
@@ -85,7 +87,7 @@ export class IndexedSurface {
     // 표면 전체를 한 색 번호로 채운다.
     fill(color) {
         this.pixels.fill(color);
-        menuTitleLayer(this.pixels)?.clear();
+        menuTitleLayer(this.pixels)?.clear(); drawLayerFor(this.pixels)?.cover(this.bounds);
     }
 
     // 색 번호 그림을 (left, top) 에 그린다(원본 DrawIndexedImage). 투명 픽셀은 기존 색을 유지한다.
@@ -123,6 +125,7 @@ export class IndexedSurface {
                 this.pixels.fill(line.color & 255, y * this.width + left, y * this.width + right);
                 if (mask) mask.fill(0, y * this.width + left, y * this.width + right);
             }
+            drawLayerFor(this.pixels)?.cover({ left, top, right, bottom });
         }
     }
 }
