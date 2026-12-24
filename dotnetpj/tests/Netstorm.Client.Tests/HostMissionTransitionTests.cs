@@ -23,7 +23,7 @@ namespace Netstorm.Client.Tests;
 
 // 메뉴 경로 미션 전환의 다음 루프 소비와 State7 부모 진입을 실제 Game 장치로 확인한다.
 [Collection("ErrorLogSerial")]
-public sealed class HostMissionTransitionTests
+public sealed class HostMissionTransitionTests(ITestOutputHelper output)
 {
     /// <summary>실제 1-1 미션을 다섯 난이도로 적재해 적 AI brain의 주기·채취 수·시작 자금과 간헐천 기본량이 적용되는지 확인한다.</summary>
     /// <remarks>2026-12-22 2.371에서 DN-DIFF-1의 실제 제품 호출 경로(StartMission→AI 생성→난이도 적용) 확인으로 추가했다.</remarks>
@@ -1155,6 +1155,56 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(20, plan.Length);
         Assert.True(uint.Parse(plan[8], System.Globalization.CultureInfo.InvariantCulture) >= 100, "개선 전략 평가가 진행되지 않음: " + string.Join(' ', plan));
         Assert.StartsWith("legacy\tnone\t", session.AiImprovedObservation(2), StringComparison.Ordinal);
+    }
+
+    /// <summary>아군 AI와 적 AI가 함께 진행하는 캠페인에서 어떤 AI 지갑도 음수가 되지 않는다.</summary>
+    /// <param name="mission">캠페인 미션 이름이다.</param>
+    /// <param name="frames">0.05초 간격 프레임 수다. 환경 변수 NETSTORM_AI_WALLET_FRAMES가 있으면 그 값을 쓴다.</param>
+    /// <param name="upgrades">로컬 시설의 업그레이드 완료를 요구하면 참이다.</param>
+    /// <remarks>2026-12-25 2.450에서 DN-AIPROD-1로 추가했다. cpppj 1-5의 Thunder 워크샾 업그레이드에서 지갑이 −1300이 된 장면이 기준이다.</remarks>
+    [Theory]
+    [InlineData("thunderingpower", 16000, true)]
+    [InlineData("savetheisland", 6000, false)]
+    public void AiWalletsNeverGoNegative(string mission, int frames, bool upgrades)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        if (int.TryParse(Environment.GetEnvironmentVariable("NETSTORM_AI_WALLET_FRAMES"), out int longer)) frames = longer;
+        using var scene = new TransitionScene(false, "--test-ally-ai");
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", mission, scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        session.BindAiStarted(() => true);
+        object burning = Raw("_missionBurning")!;
+        burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        uint local = session.MissionPlayer.BattleOwner;
+        Assert.True(session.AiBrains.ContainsKey(local), "아군 AI가 생성되지 않음");
+        int lowest = int.MaxValue, level = 0;
+        // 매 프레임 모든 AI의 부호 있는 지갑과 로컬 시설의 단계를 본다.
+        for (int frame = 0; frame < frames; frame++)
+        {
+            session.ProcessTime.Value = frame * 0.05;
+            scene.Frame();
+            session.RunMissionFrame();
+            _ = session.UpdateProductionContents();
+            foreach ((uint owner, uint brain) in session.AiBrains)
+            {
+                int wallet = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x2d8));
+                lowest = Math.Min(lowest, wallet);
+                Assert.True(wallet >= 0, $"{mission} 프레임 {frame} owner {owner} 지갑 {wallet}");
+            }
+            if (frame % 100 != 0) continue;
+            for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++)
+            {
+                byte[] raw = session.Pool.Slot(sid).ToArray();
+                if ((raw[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && raw[34] == local && (types[raw[10]].Flags2 & 0x4000) != 0) level = Math.Max(level, raw[11] >> 5);
+            }
+        }
+        output.WriteLine($"{mission} {frames}프레임 최저 지갑 {lowest}, 로컬 시설 최고 단계 {level}");
+        if (upgrades) Assert.True(level > 0, "로컬 시설이 업그레이드되지 않음");
     }
 
     /// <summary>AI만 움직이는 장시간 전투가 미연결 장치로 종료되지 않는다.</summary>

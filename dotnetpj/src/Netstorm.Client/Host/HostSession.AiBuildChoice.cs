@@ -33,6 +33,38 @@ public sealed partial class HostSession
             || PriestState.Priests.GetOwnerState()[owner] == 2;
     }
 
+    /// <summary>세션의 SP 가산·환불·차감을 같은 소유자의 AI 본체 지갑에도 반영한다. AI가 없는 소유자는 효과가 없다.</summary>
+    /// <param name="owner">SP가 바뀐 소유자다.</param>
+    /// <param name="amount">더할 금액이다. 음수면 차감이다.</param>
+    /// <remarks>근거: cpppj RawSurfaceReward.cpp의 BindPatchWallet이다. 이 연결이 없어 세션 경로의 환불과 업그레이드 비용이
+    /// AI 지갑에 빠져 있던 것을 2026-12-25 2.450에서 고쳤다(DN-AIPROD-1).</remarks>
+    private void CreditAiWallet(uint owner, int amount)
+    {
+        // 세션 자신의 호출이므로 외곽 Runtime 대여 없이 같은 본체 메모리를 바로 쓴다(적재·정리 중에도 안전하다).
+        _aiCredit ??= new RawAiWallet(() => new(AiBrainMemory, this), () => new ReadOnlyMemory<byte>(PlayerRecords),
+            new AiWalletReads { Disabled = () => OwnerMode.Challenge, Demo = () => _aiDemo() != 0 });
+        _aiCredit.Credit(owner, amount);
+    }
+
+    /// <summary>세션 SP 변화를 AI 본체에 반영하는 지갑 장치다. 처음 쓸 때 만든다(2.450, DN-AIPROD-1).</summary>
+    private RawAiWallet? _aiCredit;
+
+    /// <summary>로컬 소유자를 AI가 맡을 때 표시 SP를 AI 지갑에 맞춘다.</summary>
+    /// <param name="delta">지갑에서 현재 SP를 뺀 차이다.</param>
+    /// <remarks>데모는 원본처럼 SP와 지갑에 함께 더한다. 데모가 아니면 지갑이 기준이므로 SP만 옮긴다.
+    /// 원본 방식으로는 배치·업그레이드 비용이 지갑에서 두 번 빠져 음수가 됐다(CP1573 기록). 2026-12-25 2.450에서 추가했다.</remarks>
+    private void SyncLocalAiSp(float delta)
+    {
+        uint owner = MissionPlayer.BattleOwner;
+        if (_aiDemo() != 0)
+        {
+            (_fortHp ?? throw new InvalidOperationException("AI 준비 로컬 SP 보상 미연결")).AddSp(owner, delta);
+            return;
+        }
+        float current = BitConverter.UInt32BitsToSingle(Sp.Get(owner));
+        Sp.Set(owner, BitConverter.SingleToUInt32Bits((float)((double)current + delta)));
+    }
+
     /// <summary>같은 실제 지갑·사제 상태·비용·SP에 건설 선택 본체를 연결한다.</summary>
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <remarks>2026-12-10 1.971에서 R6-live4c5 건설 선택 결선용으로 추가했다.

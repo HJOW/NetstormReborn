@@ -55,6 +55,9 @@ public sealed class AiDeploymentHooks
     public Action<ConstructionLocalRequest>? LocalPlace { get; set; }
     /// <summary>현재 데모 여부다.</summary>
     public Func<bool>? Demo { get; set; }
+    /// <summary>배치 직전 지갑 검사 여부다. null이거나 거짓이면 원본처럼 검사 없이 배치한다.</summary>
+    /// <remarks>제품 세션만 설치한다. 2026-12-24 2.450에서 AI 스톰파워가 음수가 되는 문제(DN-AIPROD-1)로 추가했다.</remarks>
+    public Func<bool>? BudgetEnabled { get; set; }
     /// <summary>반환 뒤 계속 진행하는 원본 진단이다.</summary>
     public Action<string>? Assertion { get; set; }
 }
@@ -117,9 +120,15 @@ public sealed class RawAiDeployment
         }
     }
 
-    /// <summary>생산 소비→대기 조각·Regular→비용→권한별 배치→이동 해제→시설 기한 순서다.</summary>
-    public void Place(uint token, uint type, float x, float y, uint argument, uint direction)
+    /// <summary>생산 소비→대기 조각·Regular→비용→권한별 배치→이동 해제→시설 기한 순서다.
+    /// 예산 관문이 켜진 제품 호출에서 비용이 부족하면 아무 상태도 바꾸지 않고 거짓을 돌려준다.</summary>
+    /// <remarks>예산 관문은 2026-12-24 2.450에서 추가했다. 근거: webpj ai-deployment-budget.js(E2845).</remarks>
+    public bool Place(uint token, uint type, float x, float y, uint argument, uint direction)
     {
+        if (_hooks.BudgetEnabled is { } budget && budget() && Type(type).Cost > 0 && !CanAfford(token, type))
+        {
+            return false;
+        }
         int product = Need(_hooks.Product)(token, type);
         bool charge;
         if (product != 0)
@@ -164,6 +173,7 @@ public sealed class RawAiDeployment
         {
             Deadline(token, 0x5c0);
         }
+        return true;
     }
 
     /// <summary>월드 조립 시 같은 풀 연결을 확인한다.</summary>

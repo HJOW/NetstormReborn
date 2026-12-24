@@ -178,7 +178,7 @@ public sealed class HostSessionAiRuntimeTests
         uint queue = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x318, 4));
         Put(session.AiBrainMemory.Bytes(queue), 0, (uint)factory);
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiFactories(2));
-        Assert.Contains("업그레이드 요청 미연결", error.Message);
+        Assert.Contains("업그레이드 미연결", error.Message); // 2.450부터 진행 여부 관문이 요청보다 먼저 실제 장치를 요구한다.
         Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x320, 4)));
         Assert.Equal(0ul, BinaryPrimitives.ReadUInt64LittleEndian(body.AsSpan(0x5a8, 8)));
     }

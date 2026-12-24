@@ -1451,6 +1451,7 @@ public sealed partial class HostSession
         RewardState.Checking.Bind(() => AiChecking.Read());
         _fortHp = new RawSquidReward(Pool, types, TerrainBookkeeping, RewardState, Sp);
         _fortHp.BindCurrentTypes(types);
+        _fortHp.BindPatchWallet(CreditAiWallet);
         _fortHp.BindHitPointDiagnostics((expression, file, line) =>
             throw new InvalidOperationException($"보상 HP 원본 진단: {expression} {file}:{line}"));
         _fortForms = new RawSquidForms(Pool, null, (_, _) => { });
@@ -3356,7 +3357,7 @@ public sealed partial class HostSession
                 Graph = sid => (_aiGraph ?? throw new InvalidOperationException("AI 그래프 조회 미연결")).GraphFor(sid),
                 RegionBounds = region => AiRegionBounds(islands, region),
                 StoredSp = owner => BitConverter.UInt32BitsToSingle(Sp.Get(owner)),
-                AddLocalSp = delta => (_fortHp ?? throw new InvalidOperationException("AI 준비 로컬 SP 보상 미연결")).AddSp(MissionPlayer.BattleOwner, delta),
+                AddLocalSp = SyncLocalAiSp,
                 Demo = () => _aiDemo(),
                 KnowledgeOpen = () => false,
                 BlockingGumpOpen = () => false,
@@ -3705,6 +3706,7 @@ public sealed partial class HostSession
         RegularHandler? fallback = processes.Regular();
         var footprint = new RawSquidNeighbors(Pool, hash, spots, types, new RiftFrameCodeTables(WorldFrames));
         var reward = new RawSquidReward(Pool, types, TerrainBookkeeping, new SquidRewardState(), Sp);
+        reward.BindPatchWallet(CreditAiWallet);
         // 의식 후속 단계는 생성 시 사본이 아니라 같은 Client의 현재 권한과 사제 TYPE을 읽는다.
         var templeState = new TempleRitualState { SharedAuthority = Gameplay.Authority, SharedPriestType = GameAux.PriestTypeBox, SharedRuneType = GameAux.RuneTypeBox };
         RawTempleRitual? ritual = null;

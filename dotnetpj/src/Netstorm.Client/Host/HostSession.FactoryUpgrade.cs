@@ -55,7 +55,7 @@ public sealed partial class HostSession
                 if (OwnerMode.Challenge || unchecked((int)owner) <= 0) return;
                 if (owner >= 9) throw new ArgumentOutOfRangeException(nameof(owner), "업그레이드완료AI Player 범위");
                 uint brain = BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan((int)owner * 0xb4 + 0xb0));
-                if (brain != 0) AiFactories.Upgraded(brain, parent);
+                if (brain != 0) AiFactories.Upgraded(brain, parent, true); // 비용은 요청 수신의 AddSp가 AI 지갑까지 이미 뺐다(2.450).
             },
             Assertion = line => throw new InvalidOperationException($"Factory 업그레이드 원본 진단 줄:0x{line:X}"),
         };

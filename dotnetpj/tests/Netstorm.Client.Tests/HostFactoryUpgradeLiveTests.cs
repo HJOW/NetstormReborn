@@ -138,7 +138,7 @@ public sealed partial class HostPriestWorldLiveTests
         session.SetFortObjectOwner(parent, 2); Assert.Equal(-1, session.WorldFactoryUpgrade.Finish(parent));
         Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x314)));
         Assert.Equal((uint)parent, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(list)));
-        Assert.Equal(unchecked(10000u - (uint)(int)scene.Types[85].Cost), BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x2d8)));
+        Assert.Equal(10000u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x2d8))); // 비용은 요청 수신에서 이미 뺐으므로 완료는 다시 빼지 않는다(2.450).
         BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 0xb4 + 0xb0), 0);
         session.AiBrainMemory.Free(list); session.AiBrainMemory.Free(brain);
     }

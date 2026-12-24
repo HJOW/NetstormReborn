@@ -32,6 +32,9 @@ public sealed class AiFactoryProductionHooks
     public Action<uint, int, uint>? AddProduct { get; set; }
     /// <summary>현재 시설의 가상 레벨을 읽는다.</summary>
     public Func<int, uint>? Level { get; set; }
+    /// <summary>대기 시설의 업그레이드 요청을 지금 허용할지 정한다. null이면 원본처럼 고정 예산만 본다.</summary>
+    /// <remarks>거절하면 대기열과 생각 기한을 소비하지 않는다. 2026-12-24 2.450에서 DN-AIPROD-1로 추가했다.</remarks>
+    public Func<uint, int, bool>? MayUpgrade { get; set; }
     /// <summary>실제 업그레이드를 요청한다.</summary>
     public Action<int>? Upgrade { get; set; }
     /// <summary>현재 로그 종류와 TYPE 이름을 기록할 장치다.</summary>
@@ -142,6 +145,10 @@ public sealed class RawAiFactoryProduction
                 && Signed(Field(token, 0x2d8)) > UpgradeBudget && Signed(Field(token, 0x320)) > 0)
             {
                 uint value = Item(token, 0x318, 0);
+                if (_hooks.MayUpgrade is { } allowed && !allowed(token, PhysicalSid(value)))
+                {
+                    return;
+                }
                 Need(_hooks.Upgrade)(PhysicalSid(value));
                 Remove(token, 0x318, value);
                 Action(token, AiFactoryAction.Upgrade, 0);
@@ -171,10 +178,35 @@ public sealed class RawAiFactoryProduction
         }
     }
 
+    /// <summary>수신 때 비용이 부족해 거절한 시설을 업그레이드 대기열에 한 번만 돌려놓는다.</summary>
+    /// <param name="token">현재 AI 본체다.</param>
+    /// <param name="factory">다시 시도할 시설 SID다.</param>
+    /// <remarks>2026-12-24 2.450에서 DN-AIPROD-1로 추가했다. 근거: webpj raw-ai-factory-production.js deferUpgrade(E2849).</remarks>
+    public void DeferUpgrade(uint token, int factory)
+    {
+        // 같은 시설이 이미 기다리면 중복 등록하지 않는다.
+        for (int index = 0; index < Signed(Field(token, 0x320)); index++)
+        {
+            if (Item(token, 0x318, index) == unchecked((uint)factory))
+            {
+                return;
+            }
+        }
+        Append(token, 0x318, unchecked((uint)factory));
+    }
+
     /// <summary>완료 시설을 중복 허용 추가한 뒤 현재 TYPE 음수 비용을 절삭 가산하고 데모 하한을 적용한다.</summary>
-    public void Upgraded(uint token, int factory)
+    /// <param name="token">현재 AI 본체다.</param>
+    /// <param name="factory">업그레이드가 끝난 시설 SID다.</param>
+    /// <param name="paid">참이면 요청 수신 때 이미 낸 비용을 다시 빼지 않고 생산 목록에만 돌려놓는다.
+    /// 2026-12-24 2.450에서 이중 차감을 막으려고 추가했다. 기본값은 원본 순서다.</param>
+    public void Upgraded(uint token, int factory, bool paid = false)
     {
         Append(token, 0x30c, unchecked((uint)factory));
+        if (paid)
+        {
+            return;
+        }
         uint delta = Truncate(-(double)Type(_pool.Slot(factory)[10]).Cost);
         Field(token, 0x2d8, unchecked(Field(token, 0x2d8) + delta));
         if (Need(_hooks.Demo)())
