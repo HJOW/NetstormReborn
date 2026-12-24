@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Client.Automation;
 using Netstorm.Client.Display;
+using Netstorm.Client.Host.Modding;
 using Netstorm.Client.Input;
 
 namespace Netstorm.Client.Host;
@@ -8,7 +9,7 @@ namespace Netstorm.Client.Host;
 /// <summary>
 /// 유일한 Netstorm.exe 진입이며 Netstorm.Client의 실제 논리 화면/입력/장치를 실행한다.
 /// 인자: [--window|--fullscreen] [--width N] [--height N] [--fps N] [--frames N]
-/// [--fixed-frame-ms N] [--fixed-unix-seconds S] [--ui-script steps.tsv] [--ui-report report.tsv] [--set "k=v;..."] [--log-crash-test 종류] [--mission name] [--handle name].
+/// [--fixed-frame-ms N] [--fixed-unix-seconds S] [--ui-script steps.tsv] [--ui-report report.tsv] [--set "k=v;..."] [--log-crash-test 종류] [--quickjs-selftest] [--mission name] [--handle name].
 /// 종료 코드 0(정상)·1(실행 오류)·2(인자 오류).
 /// 근거: cpppj/src/app/main.cpp 의 --run 진입. (R1-2a, 2026-10-28)
 /// </summary>
@@ -51,6 +52,13 @@ internal static class Program
             }
 #pragma warning restore CS1058
         }
+        // 14차: 창과 게임 자료 없이 QuickJS 엔진만 만들어 고정 식을 평가한다. 통과 0, 실패 1이다. 2026-12-25 MOD-2a(2.454)
+        if (args is ["--quickjs-selftest"])
+        {
+            bool passed = ScriptSelfCheck.Run(out string report, out _);
+            Console.Out.Write(report);
+            return passed ? Ok : RuntimeError;
+        }
         HostOptions options;
         try
         {
@@ -67,6 +75,8 @@ internal static class Program
             Console.Error.WriteLine($"UI 스크립트가 없습니다: {options.UiScriptPath}");
             return UsageError;
         }
+        // 14차: 모드 엔진을 게임마다 한 번 확인한다. 실패하면 경고만 남기고 모드 없이 계속한다. 2026-12-25 MOD-2a(2.454)
+        ScriptSelfCheck.RecordStartup();
         HostFrameDriver? driver = null;
         try
         {

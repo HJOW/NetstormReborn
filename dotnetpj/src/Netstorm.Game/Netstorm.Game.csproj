@@ -23,6 +23,12 @@
     <SmackerArchitecture Condition="'$(RuntimeIdentifier)' == 'win-arm64'">ARM64</SmackerArchitecture>
     <SmackerVendor>$(MSBuildProjectDirectory)/../../../cpppj/third_party/libsmacker</SmackerVendor>
     <SmackerOutput>$(MSBuildProjectDirectory)/obj/smacker/$(SmackerArchitecture)/$(Configuration)</SmackerOutput>
+    <!-- 14차 모딩의 QuickJS-ng 엔진 DLL이다. cpppj와 같은 고정 원천을 이 프로젝트의 C 경계와 함께 빌드한다. 2026-12-25 MOD-2(2.454) -->
+    <ScriptOutput>$(MSBuildProjectDirectory)/obj/script/$(SmackerArchitecture)/$(Configuration)</ScriptOutput>
+    <ScriptEngineVendor>$(MSBuildProjectDirectory)/../../../cpppj/third_party/quickjs-ng</ScriptEngineVendor>
+    <ScriptNativeSource>$(MSBuildProjectDirectory)/../../native/script</ScriptNativeSource>
+    <ScriptPlatformSource>$(MSBuildProjectDirectory)/../../../cpppj/src/platform</ScriptPlatformSource>
+    <ModdingAssets>$(MSBuildProjectDirectory)/../../../cpppj/assets/modding/v0</ModdingAssets>
     <!-- 현재 DesktopGL 문맥의 함수 포인터 호출에만 unsafe를 사용한다. 2026-12-19 2.321 -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -35,6 +41,19 @@
   </ItemGroup>
   <Target Name="BuildWindowsSmacker" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../build-smacker.ps1;$(SmackerVendor)/smacker.c;$(SmackerVendor)/smacker.h;$(SmackerVendor)/smk_malloc.h;$(SmackerVendor)/CMakeLists.txt" Outputs="$(SmackerOutput)/NetstormSmacker.dll">
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/../../build-smacker.ps1&quot; -OutputDirectory &quot;$(SmackerOutput)&quot; -Architecture $(SmackerArchitecture) -Configuration $(Configuration)" />
+  </Target>
+  <ItemGroup>
+    <!-- 엔진 DLL과 신뢰 모드 자료(공개 API·고정 수학·검증기·Acorn)다. 게임은 실행 파일 옆 modding/v0에서 읽는다. 2026-12-25 MOD-2·3(2.454) -->
+    <Content Include="$(ScriptOutput)/NetstormScript.dll" Link="NetstormScript.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
+    <Content Include="$(ModdingAssets)/**/*" Link="modding/v0/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MSBuildProjectDirectory)/../../../cpppj/third_party/acorn/acorn.mjs" Link="modding/v0/acorn.mjs" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- 실행 파일에 함께 배포하는 엔진과 분석기의 MIT 라이선스·출처다. -->
+    <Content Include="$(ScriptEngineVendor)/LICENSE;$(ScriptEngineVendor)/README.ko.md;$(ScriptEngineVendor)/provenance.json" Link="third-party/quickjs-ng/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(ScriptEngineVendor)/../acorn/LICENSE;$(ScriptEngineVendor)/../acorn/README.ko.md;$(ScriptEngineVendor)/../acorn/provenance.json" Link="third-party/acorn/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Modding/trusted/*.js" LogicalName="modding.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="BuildWindowsScript" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../build-script.ps1;$(ScriptNativeSource)/CMakeLists.txt;$(ScriptNativeSource)/NetstormScript.cpp;$(ScriptPlatformSource)/ScriptEngine.cpp;$(ScriptPlatformSource)/ScriptEngine.h;$(ScriptEngineVendor)/quickjs.c;$(ScriptEngineVendor)/quickjs.h;$(ScriptEngineVendor)/CMakeLists.txt" Outputs="$(ScriptOutput)/NetstormScript.dll">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/../../build-script.ps1&quot; -OutputDirectory &quot;$(ScriptOutput)&quot; -Architecture $(SmackerArchitecture) -Configuration $(Configuration)" />
   </Target>
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" />

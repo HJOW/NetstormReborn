@@ -3365,3 +3365,16 @@ cpppj/src/o/AiImprovedStrategy.h	Netstorm.Core/Original/AiImprovedStrategy.cs	7b
 cpppj/src/o/AiImprovedDirector.cpp	Netstorm.Core/Original/AiImprovedDirector.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
 cpppj/src/o/AiImprovedDirector.h	Netstorm.Core/Original/AiImprovedDirector.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiImproved.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	session
+cpppj/src/platform/ScriptEngine.cpp	Netstorm.Game/Modding/ScriptEngine.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
+cpppj/src/platform/ScriptEngine.h	Netstorm.Game/Modding/ScriptEngine.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
+cpppj/src/platform/ModRuntime.cpp	Netstorm.Game/Modding/ModRuntime.cs	da33e0d9813e3a1790df215523db6e33c7bc265e	port
+cpppj/src/platform/ModRuntime.h	Netstorm.Game/Modding/ModRuntime.cs	b031e3d222cc4966d24abf3fd3986c2fd4187396	port
+cpppj/src/platform/ModPackage.cpp	Netstorm.Game/Modding/ModPackage.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
+cpppj/src/platform/ModPackage.h	Netstorm.Game/Modding/ModPackage.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
+cpppj/src/platform/ModFiles.cpp	Netstorm.Game/Modding/ModFiles.cs	a4141102af6f2648dd5aab1a55caab30c22a7a7e	port
+cpppj/src/platform/ModFiles.h	Netstorm.Game/Modding/ModFiles.cs	a4141102af6f2648dd5aab1a55caab30c22a7a7e	port
+cpppj/src/platform/ModContract.h	Netstorm.Game/Modding/ModContract.cs	1a799739cedc47d560d4a46098e0a576df968443	port
+cpppj/src/platform/ModPrelude.h	Netstorm.Game/Modding/ModTrustedSources.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
+cpppj/src/platform/ModIsolation.h	Netstorm.Game/Modding/ModTrustedSources.cs	b031e3d222cc4966d24abf3fd3986c2fd4187396	port
+cpppj/src/platform/ScriptJson.cpp	Netstorm.Game/Modding/ModJson.cs	da33e0d9813e3a1790df215523db6e33c7bc265e	port
+cpppj/src/platform/ScriptJson.h	Netstorm.Game/Modding/ModJson.cs	da33e0d9813e3a1790df215523db6e33c7bc265e	port
