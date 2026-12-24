@@ -27,6 +27,7 @@
 #include "client/ClientChatWindowGlobals.h" //메타/일반이같은현재수신maskDWORD를공유한다.
 #include "client/ClientChallengeGlobals.h"
 #include "client/NativeMetaConnectedState.h"
+#include "client/NativeLoginPacketReceivers.h" // 메타에서 먼저 도착한 실제27h를 State7 설치까지 같은 TCP 입력에 보관한다.
 #include "client/CurrentAllocationBytes.h"
 #include "client/CdDirectory.h"
 #include "client/RootServerEndpoint.h"
@@ -118,6 +119,7 @@ MetaConnectionRuntime::MetaConnectionRuntime(Client& client,std::function<void(s
     hooks.terminate=[](auto& connection) { connection.flags|=0x40U; }; //실제소켓/노드반납은각TCP/UDP소유자가수행한다.
     hooks.close=[](auto&) {};hooks.release=[](auto&) {}; //이 위치의 추가 외부 장치가 없으며 TCP 노드가 실제 close/free를 소유한다.
     const auto udpHooks=hooks;tcp_=std::make_shared<LocalTcpTransport>(client_.PlayerRecords()->Records(),client_.GameplayGlobals()->Server(),std::move(hooks),client_.ConnectionGlobals());
+    tcp_->SetReceiveBarrier([client=&client_](const auto& connection,auto frame) { return PauseNativeMetaLoginRequest(*client,connection,frame); }); // 짧은 Meta가 아닌 장기 Client만 캡처하므로 전투로 인계한 뒤에도 유효하다.
     udp_=std::make_shared<LocalUdpTransport>(client_.PlayerRecords()->Records(),client_.GameplayGlobals()->Server(),udpHooks,client_.ConnectionGlobals(),tcp_->Dispatch().Registrations()); //실제등록표와연결표를복제하지않고공유한다.
     auto& dispatch=tcp_->Dispatch();InstallClientPacketDefaults(client_,dispatch);//41h는 같은 Client 기본 F가 현재 장기 데이터/UI를 선택하며 Meta this를 저장하지 않는다.
     //1a/1b의 metadata와 고정 전역 수신값은 앞선 같은 InstallClientPacketDefaults에서 설치한다.

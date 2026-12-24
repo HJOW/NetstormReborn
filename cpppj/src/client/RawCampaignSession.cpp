@@ -4103,7 +4103,7 @@ void RawCampaignSession::Impl::ReceiveFixedAlliancePacket(std::uint32_t entry,st
 // 호출 시점의 실제 Login만 지역 소유하여 본문 중 상태 전환 뒤에도 선택된 모듈의 정상/예외 반환을 보장한다.
 void RawCampaignSession::ReceiveFixedLoginPacket(std::uint32_t entry,std::uint32_t sender,PacketConnection* connection,std::span<const std::uint8_t> packet) {
     if (entry==0x00491220U || entry==0x0048f880U) { impl_->ReceiveFixedAlliancePacket(entry,packet);return; } //두 동맹 본문은 Editor에서도 실제 Session만 사용하고 Login을 새로 요구하지 않는다.
-    const auto login=impl_->login;if (!login) throw std::logic_error("고정 Login 수신의 실제 현재 Login 미연결");
+    const auto login=impl_->login;if (!login) throw std::logic_error("고정 Login 수신의 실제 현재 Login 미연결 entry="+std::to_string(entry)+" type="+std::to_string(packet.size()>1 ? packet[1]:0)+" sender="+std::to_string(sender)+" battle="+std::to_string(impl_->core.ownerMode.battle ? 1:0)+" meta="+std::to_string(impl_->core.ownerMode.challenge ? 1:0)); // 지연 패킷과 Native 전환의 실제 도달 지점을 같은 최상위 로그에 남긴다.
     switch (entry) {
     case 0x004a7800U:login->server->ReceiveDirect(std::bit_cast<std::int32_t>(sender),connection,packet);return;
     case 0x004a7510U:login->server->ReceiveReconnect(std::bit_cast<std::int32_t>(sender),packet);return;

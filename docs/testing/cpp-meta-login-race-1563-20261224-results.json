@@ -1,0 +1,297 @@
+{
+  "unit": 1563,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "goalComplete": false,
+  "focus": {
+    "native_login_prelude": {
+      "exit": 0,
+      "summary": [
+        "8 test(s), 0 failed check(s)"
+      ]
+    },
+    "local_transport": {
+      "exit": 0,
+      "summary": [
+        "34 test(s), 0 failed check(s)"
+      ]
+    },
+    "meta_master_loss": {
+      "exit": 0,
+      "summary": [
+        "3 test(s), 0 failed check(s)"
+      ]
+    },
+    "login_start": {
+      "exit": 0,
+      "summary": [
+        "19 test(s), 0 failed check(s)"
+      ]
+    },
+    "multiplayer_address": {
+      "exit": 0,
+      "summary": [
+        "4 test(s), 0 failed check(s)"
+      ]
+    },
+    "root_remote": {
+      "exit": 0,
+      "summary": [
+        "8 test(s), 0 failed check(s)"
+      ]
+    }
+  },
+  "runs": {
+    "udp": {
+      "mode": "udp",
+      "port": 30380,
+      "remoteServer": false,
+      "passed": true,
+      "binarySha256": "b67b25f138d7603f3f702b5ff762c0d6e0bf84ea6d4ac9f807cb80ff4cc6d614",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "startCompleted": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [],
+      "protectedUnchanged": true,
+      "lastReports": {
+        "host": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "4",
+              "772"
+            ]
+          ],
+          "receivedHeartbeats": 4
+        },
+        "bot": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "0",
+              "512"
+            ]
+          ],
+          "receivedHeartbeats": 14
+        }
+      }
+    },
+    "root": {
+      "mode": "root",
+      "port": 30580,
+      "remoteServer": false,
+      "passed": true,
+      "binarySha256": "b67b25f138d7603f3f702b5ff762c0d6e0bf84ea6d4ac9f807cb80ff4cc6d614",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "startCompleted": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [],
+      "protectedUnchanged": true,
+      "lastReports": {
+        "host": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "4",
+              "772"
+            ]
+          ],
+          "receivedHeartbeats": 4
+        },
+        "bot": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "0",
+              "512"
+            ]
+          ],
+          "receivedHeartbeats": 14
+        }
+      }
+    },
+    "node": {
+      "mode": "node",
+      "port": 30780,
+      "remoteServer": false,
+      "passed": true,
+      "binarySha256": "b67b25f138d7603f3f702b5ff762c0d6e0bf84ea6d4ac9f807cb80ff4cc6d614",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "startCompleted": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [
+        {
+          "role": "server",
+          "exit": 0
+        }
+      ],
+      "protectedUnchanged": true,
+      "lastReports": {
+        "host": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "4",
+              "772"
+            ]
+          ],
+          "receivedHeartbeats": 4
+        },
+        "bot": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "0",
+              "512"
+            ]
+          ],
+          "receivedHeartbeats": 14
+        }
+      }
+    },
+    "remote-root": {
+      "mode": "root",
+      "port": 30980,
+      "remoteServer": true,
+      "passed": true,
+      "binarySha256": "b67b25f138d7603f3f702b5ff762c0d6e0bf84ea6d4ac9f807cb80ff4cc6d614",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "startCompleted": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [],
+      "protectedUnchanged": true,
+      "remoteServerPolicyRead": true,
+      "lastReports": {
+        "host": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "4",
+              "772"
+            ]
+          ],
+          "receivedHeartbeats": 4
+        },
+        "bot": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "0",
+              "512"
+            ]
+          ],
+          "receivedHeartbeats": 14
+        }
+      }
+    },
+    "repeat-udp": {
+      "mode": "udp",
+      "port": 31180,
+      "remoteServer": false,
+      "passed": true,
+      "binarySha256": "b67b25f138d7603f3f702b5ff762c0d6e0bf84ea6d4ac9f807cb80ff4cc6d614",
+      "exits": {
+        "host": 0,
+        "bot": 0
+      },
+      "battleReady": {
+        "host": true,
+        "bot": true
+      },
+      "startCompleted": {
+        "host": true,
+        "bot": true
+      },
+      "cleanup": [],
+      "protectedUnchanged": true,
+      "lastReports": {
+        "host": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "4",
+              "772"
+            ]
+          ],
+          "receivedHeartbeats": 4
+        },
+        "bot": {
+          "frame": "4070\tend",
+          "loginStart": [
+            [
+              "0",
+              "0.000000",
+              "1",
+              "0",
+              "512"
+            ]
+          ],
+          "receivedHeartbeats": 14
+        }
+      }
+    }
+  }
+}

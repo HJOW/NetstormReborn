@@ -2,7 +2,10 @@
 #include "client/NativeLoginPacketReceivers.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
+#include "client/ClientConnectionGlobals.h" //27h 비서버 분기는 World 없는 현재 장기 연결표만 사용한다.
+#include "client/ClientLocalStateGlobals.h" // 비서버 접두의 현재/예약 상태를 진단할 때만 읽는다.
 #include "client/ClientPlayerRecords.h"
+#include "client/ClientChallengeGlobals.h" // 실제 현재 master/준비/좌석을 읽고 초기 로그인 대기만 선택한다.
 #include "client/ClientConnectionActivityGlobals.h"
 #include "client/RawCampaignSession.h"
 #include "client/RawSurfaceWorld.h"
@@ -47,6 +50,34 @@ void ObserveLogin(std::span<std::uint8_t> packet,std::uint32_t sending,const std
 }
 }
 // 전역 설치 자체는 현재 Session/Login/Player/모드를 조회하지 않는다.
+// 004a7800의 첫 server0 분기는 packet/연결 객체·현재 Session 없이 원래 sender의 연결만 종료한다.
+void ReceiveNativeLoginRequest(Client& client,std::uint32_t sender,o::PacketConnection* connection,std::span<const std::uint8_t> packet) {
+    const auto game=client.GameplayGlobals();
+    if (!game->Server()) {
+        const auto state=client.LocalStateGlobals()->State();client.WriteDiagnosticLog(29,"비서버 27h 연결 종료: sender="+std::to_string(sender)+" phase="+std::to_string(state.phase[0])+" next="+std::to_string(state.next[0])+" zonePending="+std::to_string(client.LocalStateGlobals()->ZonePending())+"\n"); // 패킷 본문을 읽지 않고 지연 로그인/전투 전환의 실제 순서만 남긴다.
+        client.ConnectionGlobals()->DisconnectNative(std::bit_cast<std::int32_t>(sender),[&client](auto expression,auto file,auto line) { client.SurfaceStorage()->AssertDisplay(expression,file,line); });return;
+    }
+    auto& session=game->RequireSession();const auto runtime=game->PinCurrentRuntime(session);session.ReceiveFixedLoginPacket(0x004a7800U,sender,connection,packet);
+}
+// 같은 TCP의 선두 집합도 원래 패킷 경계로 확인하며 잘못된 길이는 기존 검증기로 보낸다.
+bool PauseNativeMetaLoginRequest(Client& client,const o::PacketConnection& connection,std::span<const std::uint8_t> frame) {
+    const auto game=client.GameplayGlobals();if (game->Server() || !game->player.playerKnown || connection.sender<1 || connection.sender>8) return false;
+    const auto storage=client.SurfaceStorageIfInitialized();if (!storage || !storage->ownerMode.challenge || storage->ownerMode.battle) return false;
+    return PauseNativeMetaLoginFrame(*client.ChallengeGlobals(),game->player.battleOwner,connection.sender,frame);
+}
+// 모드 관문 뒤 같은 CS의 master/좌석 및 완전한 직접·집합27h만 선택한다.
+bool PauseNativeMetaLoginFrame(const ClientChallengeGlobals& state,std::uint32_t owner,std::uint32_t sender,std::span<const std::uint8_t> frame) {
+    const auto* challenge=&state;if (!challenge->Current() || owner<1 || owner>=o::kChallengeParticipantCount || sender<1 || sender>8) return false;
+    const auto own=challenge->Participant(owner);const auto read=[](auto bytes,std::size_t at) { std::uint32_t value{};for (std::size_t i=0;i<4;++i) value|=std::uint32_t(bytes[at+i])<<(8*i);return value; }; // CS의 같은 비정렬 DWORD만 읽는다.
+    if ((read(own,0x64)&0x2007U)!=0x2007U || !read(own,0xa4) || read(own,0xa4)>=10) return false; // active·ready·master와 실제 master 통지를 모두 마친 경우만 해당한다.
+    const auto battle=challenge->Battle(read(own,0xa4));const auto peer=read(battle,0x38+(sender-1)*4);if (!peer || peer>=o::kChallengeParticipantCount) return false;
+    const auto remote=challenge->Participant(peer);if ((read(remote,0x64)&3U)!=3U || read(remote,0xa4)!=read(own,0xa4) || read(remote,0xa8)+1!=sender) return false;
+    if (frame.size()<4) return false;const auto length=[](auto bytes,std::size_t at) { return std::size_t(bytes[at+2])|(std::size_t(bytes[at+3])<<8); }; // 원문 WORD 선언 길이는 물리 범위와 별도로 검사한다.
+    if (length(frame,0)!=frame.size()) return false;if (frame[1]==0x27) return true;if (frame[1]!=4) return false;bool found{};
+    for (std::size_t at=4;at<frame.size();) { // 전체 집합이 평탄하고 완전한 경우만 지연하며 잘못된 뒤꼬리를 숨기지 않는다.
+        if (frame.size()-at<4) return false;const auto count=length(frame,at);if (count<4 || count>frame.size()-at || frame[at+1]==4) return false;found|=frame[at+1]==0x27;at+=count;
+    }return found;
+}
 void InstallNativeLoginPacketReceivers(Client& client,o::RawPacketDispatch& dispatch) {
     const auto storage=client.SurfaceStorage();const auto game=client.GameplayGlobals(); //같은 장기 물리/현재 게임 전역만 보유한다.
     if (!storage || !game || !storage->UsesNativeTransmissionDevices()) throw std::invalid_argument("Native Login의 실제 Client owner 미연결");
@@ -58,7 +89,8 @@ void InstallNativeLoginPacketReceivers(Client& client,o::RawPacketDispatch& disp
         else if (spec.observer==ObserverKind::Metadata) dispatch.ObservePacket(spec.type,[storage](auto packet,auto sending) { o::ObserveMissionMetadataPacket(packet,sending,[storage](auto expression) { storage->AssertDisplay(expression,"\\Ns\\O\\_p_packets.cpp",0xb03); }); });
         else dispatch.Observe(spec.type,[](std::uint32_t) {}); //40b380의 실제 비NULL ret4다.
         dispatch.Version(spec.type,1,0);dispatch.RequireLength(spec.type,spec.length);
-        if (spec.type==0x52) dispatch.RegisterCanonicalDirect(spec.type,spec.entry,[players=client.PlayerRecords()](auto sender,auto*,auto) { ReceiveBattleLeave(sender,players->Records()); }); //같은 현재 Player에 직접 쓰며 Session/연결/payload를 요구하지 않는다.
+        if (spec.type==0x27) dispatch.RegisterCanonicalDirect(spec.type,spec.entry,[client=&client](auto sender,auto* connection,auto packet) { ReceiveNativeLoginRequest(*client,sender,connection,packet); }); // 원문 첫 권한 관문은 현재 Session/짧은 Login보다 먼저다.
+        else if (spec.type==0x52) dispatch.RegisterCanonicalDirect(spec.type,spec.entry,[players=client.PlayerRecords()](auto sender,auto*,auto) { ReceiveBattleLeave(sender,players->Records()); }); //같은 현재 Player에 직접 쓰며 Session/연결/payload를 요구하지 않는다.
         else if (spec.type==0x64) dispatch.RegisterCanonicalDirect(spec.type,spec.entry,[client=&client](auto sender,auto*,auto) {
             o::ConnectionActivityHooks hooks; //실제 Wall/Frame/server는 원문 호출 위치에서 그때 읽는다.
             hooks.wallSeconds=[client] { return client->WallSeconds(); };hooks.frameNumber=[client] { return static_cast<std::uint32_t>(client->Time().number); };hooks.server=[client] { return client->SurfaceStorage()->Processes().State().Server(); };

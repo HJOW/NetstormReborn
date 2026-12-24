@@ -4221,3 +4221,9 @@ target_sources(netstorm_tests PRIVATE RootRemotePeerTests.cpp)
 add_executable(netstorm_root_remote_tests FocusedTestMain.cpp RootRemotePeerTests.cpp RootSocketDeviceTests.cpp)
 target_link_libraries(netstorm_root_remote_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_root_remote_tests)
+
+# 메타에 늦게 도착한 27h의 원문 server0 접두와 실제 연결 반납 순서를 확인한다.
+target_sources(netstorm_tests PRIVATE NativeLoginPreludeTests.cpp NativeMetaLoginBarrierTests.cpp)
+add_executable(netstorm_native_login_prelude_tests FocusedTestMain.cpp NativeLoginPreludeTests.cpp NativeMetaLoginBarrierTests.cpp)
+target_link_libraries(netstorm_native_login_prelude_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_native_login_prelude_tests)

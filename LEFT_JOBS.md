@@ -1,5 +1,7 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
+**CP1563 완료(2026-12-24): 27h/004a7800의 비서버 연결 종료 접두를 Login 조회 앞으로 복원하고, 메타→전투 전환보다 먼저 온 배정 상대27h는 실제 TCP 입력에 최대5초 보관한다. 집중76/76·실제 UDP/R/Node/명시 원격 R/반복 UDP 다섯 시작에서 양끝 타이머 종료·저장 허용·활동 수신·Client10개 종료0을 확인했다. 기존 phase14 관측과 실제 시작 완료 판정을 구별했다. 다음1564는 CM-DAIS-MP-1, 이후 전체 회귀/최종 ZIP이다. 3차 전체는 미완료다. [근거](docs/testing/cpp-meta-login-race-1563-20261224.md).**
+
 **CP1562(2026-12-24): R의 rootAllowRemoteConnections(기본0)로 TCP 수락/CCh/1Ch subnet 정책을 연결했다. 집중8/8·실제 명시 설정 R의 두 Client 메타/전투·종료0. 기본 UDP 재검사 첫 실행은 고정 Login 미연결로 host 종료1, 다음 실행은 양쪽 통과했다. 간헐 결함을 CP-MPSTART-1로 미완료 등록하며 다음1563에서 먼저 수정한다. 3차 전체/최종 배포는 미완료다. [설정/근거](docs/exe/cpp-remote-root-server-1562-20261224.md).**
 
 **CP1561 완료(2026-12-24): 직접 IPv4[:포트] 입력·마지막 주소 저장/재시작·6언어 문구·원본 State19/36 로그인·실패/15초 무응답 복귀를 연결했다. 실제 R·Node·기존 UDP에서 양쪽 메타/전투 시작·Client6개 종료0, 오류/무응답/재시작 종료0·집중54/54. 3차 전체는 계속 진행 중이며 다음1562는 R 공인 수락 정책과 CM-DAIS-MP-1 희생 결선이다. [구현/검증](docs/testing/cpp-direct-server-1561-20261224.md).**
@@ -91,16 +93,16 @@
 
 <a id="next-cp"></a>
 
-**2026-12-24 새 3차 목표 재개:** CP-MPIP-1(1560 완료) → CP-MPIP-2 UI/두 서버/UDP/실패 관문(1561 완료)·R 공인 수락 정책(1562 구현/검증) → CP-MPSTART-1 고정 Login 시작 경합(다음1563) → CM-DAIS-MP-1 희생 훅 → CP-MPIP-3 최종 문서/전체 회귀/배포. 이전1557 마감은 당시 요구 범위이며 이번 완료를 뜻하지 않는다.
+**2026-12-24 새 3차 목표 재개:** CP-MPIP-1(1560 완료) → CP-MPIP-2 UI/두 서버/UDP/실패 관문(1561 완료)·R 공인 수락 정책(1562 구현/검증) → CP-MPSTART-1 고정 Login 시작 경합(1563 완료) → CM-DAIS-MP-1 희생 훅(다음1564) → CP-MPIP-3 최종 문서/전체 회귀/배포. 이전1557 마감은 당시 요구 범위이며 이번 완료를 뜻하지 않는다.
 
-- [ ] **CP-MPSTART-1 메타→전투 시작의 간헐 고정 Login 미연결(1562 발견, 다음1563).** 실제 UDP26380에서 host 메타33/Session login 없음에 고정 Login 수신이 호출돼 종료1, 다음26580은 양쪽 통과했다. 재시도 통과로 마감하지 않는다. 완료 기준: 수신 타입/Native entry/전환 시점을 계측해 원문 관문 또는 설치 순서를 복원하고, 실제 두 Client의 같은 조건 시작과 집중 검사·기존 직접 R/Node·UDP 경로를 확인한다. 원시는 extracted/evidence/cpppj/remote-root-1562-udp 및 udp-r2, source RawCampaignSession.cpp ReceiveFixedLoginPacket/NativeLoginPacketReceivers.cpp다.
+- [x] **CP-MPSTART-1 메타→전투 시작의 간헐 고정 Login 미연결(1563 완료).** 원문27h 첫 권한 관문 복원·초기 배정 상대의 TCP 입력 유한 보관·집중76/76·UDP/R/Node/명시 원격 R/반복 UDP 다섯 시작의 양끝 실제 완료/활동 수신/Client10개 종료0·보호 불변을 확인했다. 실패와 중간 실행도 보존했고 phase14 단독 성공 판정을 보강했다. [근거](docs/testing/cpp-meta-login-race-1563-20261224.md).
 
 - [x] **CP-REG-9 새 제보 반영 뒤 기본 전체 회귀(1556 완료).** 실제 등록/완료5,503·실패 체크0·CTest 종료0. 제품1555·원문/보호 불변,670.39초. [근거](docs/testing/cpp-regression-1556-20261224.md).
 - [x] **CP-ZIP-2 새 제보 반영 최종 ZIP(1557 완료).** 최신 제품/자산 ZIP2,138항목 전수·압축 해제 뒤6언어 표시·생산6회·동봉MOD2개 총14회 정상 종료0, 설치 전파일/보호 불변을 확인했다. [최종 배포/근거](docs/testing/cpp-final-package-1557-20261224.md).
 
 - [x] **CP-HQ-1 중단 사이트 도움말·팁 교정(1555 완료).** AGENTS 현행 마지막 두 항목에 따라 표시 읽기에서 NetstormHQ 안내를 제거하고 기술 지원에 프로젝트 GitHub 주소를 넣는다. 원본·공통 번역·대본 명령·팁 번호를 보존하며 실제6언어 파일/Config·Help 경계, 관련 집중 검사와 허용 GUI로 확인한 뒤 전체 회귀1556·최종 배포1557을 잇는다. DN2.401/WB E2989와 같은 표시 정책이다. 집중15/15·실제6언어 팁/기술지원/F1 각 표시와 종료0, 보호 불변을 확인했다. [근거](docs/testing/cpp-retired-site-1555-20261224.md).
 
-**2026-12-24 현재.** 아래 재개 순서의 허용 자동 작업은1557에서 모두 마감했다. 최신 기본 전체5,503/5,503·ZIP2,138 전수·배포 실제14회 종료0이다. D1/D8/D11·AI 자금/비용 조사 별도 보류·사용자 직접 확인만 남으며, 타 판본 전달은 [종료 목록](#cpp-end-handoff)을 따른다.
+**1557 당시 마감 기록. 현재 새 3차 목표는 위1560~1563 재개 순서를 따른다.** 아래 재개 순서의 허용 자동 작업은1557에서 모두 마감했다. 최신 기본 전체5,503/5,503·ZIP2,138 전수·배포 실제14회 종료0이다. D1/D8/D11·AI 자금/비용 조사 별도 보류·사용자 직접 확인만 남으며, 타 판본 전달은 [종료 목록](#cpp-end-handoff)을 따른다.
 
 **2026-12-23 재개 순서(1557 마감).** CP-UDPREUSE-3 로그인 → CP-UDPREUSE-4 검색 창 → CP-METARING-1 종료 경합 → 2.2a의 전투 옵션/결과·배포 프로필·번역/표시 → 관련 회귀와 최종 배포. D1/D8/D11·AI 자금 조사 별도 보류와 사용자 직접 확인은 유지한다.
 
@@ -122,7 +124,7 @@
 
 | 구분 | 현재 기준 / 다음 행동 |
 | --- | --- |
-| 제품·배포 | **제품1555/11.01·최신 ZIP1557**. 1547~1555의 로그인/검색·master 상실·전투 옵션/Continue·프로필 배포 제외·6언어 표시/도움말 사이트 교정을 포함한다. 기본 전체5,503/5,503·ZIP2,138항목 전수/실행 뒤 설치 불변·생산6+MOD2+6언어 총14회 종료0. [최종 근거](docs/testing/cpp-final-package-1557-20261224.md) |
+| 제품·배포 | **개발 제품1563/11.01·최신 ZIP1557**. 직접 서버 IP/포트·R 명시 원격 정책·시작 경합 수정이 개발 제품에 반영됐다. 새 전체 회귀/최종 ZIP은 CP-MPIP-3에 남는다. 이전1557의 전수/실행 검증은 당시 제품 범위다. [현행 근거](docs/testing/cpp-meta-login-race-1563-20261224.md) |
 | LAN | 상대 봇·재접속·서버 인수·추가 건설·기존 ID 복구1364~1380을 마쳤다. **D9: 원본대로 전투 중 새 ID 참가를 추가하지 않는다.** elecpj·dotnetpj의 LAN은 이 구현을 분석 기준으로 삼고, dotnetpj 배포판은 cpppj Release의 `R.exe`(11.01)를 동봉한다. [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
 | 관문·회귀 | 기존 M8/일본어 관문은 당시 범위다. **1556 현행 기본 CTest5,503/5,503·0실패체크·종료0**,1557 최신ZIP 전수/배포 실제14회·종료0·설치 불변. [전체 회귀](docs/testing/cpp-regression-1556-20261224.md)·[최종 배포](docs/testing/cpp-final-package-1557-20261224.md) |
 | WB | 고정 기준선1,160행·대상1,007단위(port275/session732)·partial/todo0·오류0. 미션31·데모·스커미시·6개 언어·진행 저장·최종 엔딩이 브라우저에서 동작한다. 5단계 난이도·생산 비용·적 AI 생산 자금 차단(E2817~E2854)과 CPP1546까지의 변경 판정·공유 반영(E2828~E2888)을 마쳤고, 2026-12-22 터치용 조각 회전 버튼(E2933, D11의 웹·Electron 적용)을 더했다. 정기 전체는 Node26 E2936 7,523/7,523(다음 차례까지 2단위)·Node22 E2926 7,516/7,516(주기 도래). **남음:** 공통 번역 웹 사본 재생성(WB-L13-06, DN 2.370이 공통표에 해상도 행을 더해 `check-assets` 실패)·웹 대응표 판정 필요9행(WB/EL-CP1546-5)·새 공개 자산 확인(WB/EL-CP1546-3)·DN 모딩 대조(DN 착수 뒤)·사용자 확인. [WB 인계](LEFT_JOBS.webpj.md#next-webpj)·[3.6](LEFT_JOBS.webpj.md#cpp-delta) |
@@ -137,6 +139,7 @@
 
 **목표 종료 시 사용자에게 전달할 타 판본 사항(2026-12-23 지시, 각 판본 문서는 더 수정하지 않음).**
 
+- CP1563: 비서버27h는 Session/Login 접근 전에 원래 sender 연결을 닫는 원문 접두가 필요하다. 메타7ch 배정 상대27h와 root1a/1b의 소켓 간 전환 순서 경합은 현재 CS 권한/좌석·유한 대기로 판정했다. DN/EL의 같은 수신/전환 순서를 확인한다. wire/fort 형식 변경 없음. [근거](docs/testing/cpp-meta-login-race-1563-20261224.md)
 - CP1562: CPP R.exe의 새 명시 서버 옵션 rootAllowRemoteConnections는 기본0이며 TCP 수락과1Ch subnet만 해제한다. 패킷/fort 형식은 불변이다. DN/EL 서버는 자체 원격 수락 정책을 같은 목적에 맞게 판정해야 한다. CPP 기본 UDP 시작 경합 CP-MPSTART-1은 미수정이므로 최종 계약으로 이식하지 않는다.
 - CP1560~1561: DN/EL은 직접 서버 주소 `IPv4[:포트]`, `multiplayerServerAddress` 저장, 생략 포트 `rootServerBasePort`, 자동 로컬 대체 없는 실패/15초 제한을 같은 계약으로 적용한다. 공통 xlat6키·유럽 override가 추가됐다. 현재 CPP의 R/Node/UDP 시작 검증은 타 판본 자체 검증을 대신하지 않는다. R 원격 수락/희생 결선은 후속으로 계속한다.
 - CP1555: DN2.401/WB E2989와 같은 도움말·팁 사이트 표시 정책을 CPP에도 적용했다. 원본/공통 번역 바이트를 보존하고 실제6언어 표시·집중15/15를 확인했다. WB 원본 비교 모드에서 CPP 제품을 쓸 때는 이전 원본 도움말과 표시 차이가 생긴다. 각 판본 문서는 수정하지 않았다.
@@ -509,7 +512,7 @@ AGENTS cpppj 3차 문구가 "공식 서버 도메인이 없어 TCP/IP 기반 로
 현재(2026-12-24 조사): 세 판본 모두 메타(멀티플레이어 서버, cpppj `R.exe`·elecpj 내장/단독 Node 서버) 접속은 같은 LAN의 UDP 브로드캐스트 검색(State34/35, [1058](docs/exe/cpp-meta-udp-discovery-20261107.md))으로만 서버를 찾는다. cpppj에는 `host:port` 문자열을 해석하는 `RootServerEndpoint.cpp` `ResolveRootServerEndpoint`(포트 없으면 `rootServerBasePort`)와 서버 기록 `endpoint;name;subscriber` 읽기가 이미 있으나, **사용자가 주소를 입력하는 창은 없다.** 로컬 TCP/IP 전투(대기실)는 별도 경로다.
 
 - [x] **CP-MPIP-1 진입·저장 설계(1560 완료).** Multiplayer 흐름 어디서 "서버 주소 입력"을 받을지(검색 실패/검색 창의 추가 단추 또는 별도 행), 입력 형식(`IPv4[:포트]`, 포트 생략 시 `rootServerBasePort`), 마지막 값 저장(`options.cfg`)과 6개 언어 문구를 정한다. 원본에 없는 UI이므로 원본 동작(UDP 검색)은 그대로 두고 추가 경로로만 둔다. 구현 선택: 기존 Connect 선택 창에 직접 접속/기존 UDP 검색 단추 추가, 기본 원격 주소 없음, 마지막 정규화 주소를 multiplayerServerAddress로 저장한다. 별도 필수 사용자 결정 없음. [계약/검증](docs/exe/cpp-multiplayer-server-address-1560-20261224.md).
-- [ ] **CP-MPIP-2 구현·검증(1561 UI/로컬 관문 완료, R 명시 원격 수락1562 구현, 시작 경합 잔여).** 입력한 주소로 UDP 검색을 거치지 않고 TCP 로그인(State 연결 단계)에 들어가 메타 진입·전투 시작까지. 완료 기준: 다른 포트로 띄운 `R.exe`·elecpj 단독 Node 서버에 IP:포트로 접속해 메타 진입, 잘못된 주소·포트의 안내와 메인 메뉴 복귀, 기존 UDP 검색 회귀 없음. **1561:** R25780·Node24780·UDP25380 두 참가자 메타/전투·Client6개 정상 종료, 잘못된 포트/취소·거부·15초 무응답·설정 사본 재시작 통과. 입력54사례 집중 통과·보호 불변, ZIP1557 유지. **1562:** rootAllowRemoteConnections(기본0)의 TCP 수락/CCh/1Ch subnet 결선·집중8/8·실제 명시 설정 두 참가자 메타/전투/종료0. **남음:** 기본 UDP 시작의 간헐 Login 미연결 CP-MPSTART-1을 수정한다. [R 설정/검증](docs/exe/cpp-remote-root-server-1562-20261224.md). 실물 WAN/P2P 라우팅은 별도 환경 확인이다. [1561](docs/testing/cpp-direct-server-1561-20261224.md).
+- [x] **CP-MPIP-2 구현·검증(1561 UI/오류 복귀·1562 R 원격 정책·1563 시작 경합 완료).** 직접 IPv4[:포트] 입력·저장/재시작·잘못된 포트/취소/거부/15초 무응답 복귀와 기존 UDP 검색을 구현했다. 1563의 새 실제 검사에서는 비기본 포트 R·Node·명시 원격 수락 R·UDP 반복의 양끝 시작 타이머 종료/저장 허용/활동 수신과 정상 종료를 확인했다. 실물 WAN/P2P 라우팅은 환경 확인으로 유지한다. [1561](docs/testing/cpp-direct-server-1561-20261224.md)·[1562](docs/exe/cpp-remote-root-server-1562-20261224.md)·[1563](docs/testing/cpp-meta-login-race-1563-20261224.md).
 - [ ] **CP-MPIP-3 문서.** 사용자가 입력한 원격 주소로만 나가는 접속임을 외부 접속 문서(AGENTS "외부 도메인·IP 접속 기능 문서화")에 기록하고 사용법 문서를 갱신한다. **1561 개발 경로의 기록/사용법은 작성했으며 최종 원격 서버 정책·회귀/배포 뒤 마감한다.**
 - 다른 판본(AGENTS `6d57c7d72`, 같은 날 11:05): dotnetpj는 "cpppj의 **3**~15차"로 바뀌어 [DN-MPIP-1](LEFT_JOBS.dotnetpj.md#mp-server-ip)이 요구가 됐고(cpppj 뒤 같은 UI·옵션 키), elecpj는 "그 외 (**3**, 6, 11, 12, 13차 포함)"으로 3차가 포함돼 [EL-MPIP-1](LEFT_JOBS.webpj.md#mp-server-ip)을 등록했다. webpj는 멀티플레이가 없어 해당 없다. elecpj 절의 "멀티플레이는 TCP/IP 기반 로컬 네트워크만 구현한다"(220행)는 그대로라, "외부 중계·시그널링 서버 없이"의 뜻으로 읽고 IP 입력을 구현하되 이 해석은 사용자 확인 질문 D-EL-11로 둔다.
 

@@ -25,6 +25,7 @@
 namespace netstorm::client { // 원문 Ztrans/Zocket의 OS 소켓과 패킷 분배를 명시적으로 나눈다.
 bool LocalTcpTransport::OwnsConnection(const o::PacketConnection& connection) const noexcept { return Find(connection)!=nullptr; } //번호/phase를 Source 정체성으로 대신하지 않는다.
 void LocalTcpTransport::AllowRemotePeers() { remotePeers_=true; } // 직접 접속을 선택한 상위만 호출하며 DNS/새 소켓은 열지 않는다.
+void LocalTcpTransport::SetReceiveBarrier(std::function<bool(const o::PacketConnection&,std::span<const std::uint8_t>)> barrier,std::chrono::milliseconds limit) { if (limit.count()<=0 || limit>std::chrono::seconds(5)) throw std::invalid_argument("TCP 수신 장벽은 1..5000ms 범위여야 합니다");receiveBarrier_=std::move(barrier);receiveBarrierLimit_=limit; } // 원래 노드/버퍼와 분배 장치는 교체하지 않는다.
 void LocalTcpTransport::RebindHooks(o::PacketDispatchHooks hooks) { if (!hooks.now || !hooks.record || !hooks.terminate || !hooks.close || !hooks.release) throw std::invalid_argument("TCP 인계의 실제 분배 장치 누락");hooks_=std::move(hooks); } //현재 wrapper가 매 효과에서 새 장치를 읽으며 socket/depth/버퍼는 보존한다.
 namespace { // TCP 주소·원문 비정렬 헤더와 오류 변환만 제공한다.
 constexpr std::size_t kHeader=4,kWireLimit=65535,kPlayerStride=180,kPlayerCount=9; // 원문 헤더/WORD 길이/Player9의 실제 폭이다.
@@ -101,6 +102,7 @@ struct LocalTcpTransport::Node {
     std::uint32_t token{}; // 장기 Registry에 등록한 재사용하지 않는 토큰이다.
     std::vector<std::uint8_t> input,wire,aggregate; // 부분 수신·확정 송신·아직 헤더를 확정하지 않은 payload다.
     std::size_t sent{}; // wire에서 이미 전달한 접두 길이이며 would-block이면 유지한다.
+    std::chrono::steady_clock::time_point receiveBarrierEnd{}; // 선두 프레임의 최초 대기 때만 정하며 Poll마다 기한을 연장하지 않는다.
     std::int32_t error{}; // 이 노드의 실제 마지막 OS 실패다.
     std::uint8_t version{0xff}; // type1/2가 보존하는 현재 원문 수신 버퍼의 첫 BYTE다.
     bool connecting{},connected{},notified{},retired{}; // OS 접속 진행·완료·최초 통지·실제 registry 반납을 구별한다.
@@ -336,7 +338,11 @@ bool LocalTcpTransport::ReceiveOne(Node& node,bool* consumed) {
             if (count==SOCKET_ERROR) { const auto error=WSAGetLastError();node.input.resize(before);if (error==WSAEWOULDBLOCK) return false;Fail(node,error);return false; }
             if (!count) { node.input.resize(before);Fail(node,0);return false; }node.input.resize(before+static_cast<std::size_t>(count));if (node.input.size()<required) return false;if (required==kHeader) continue;
         }
-        auto frame=std::move(node.input);node.input.clear();if (consumed) *consumed=true;node.version=frame[0];if (Retired(frame[1])) return true;if (!dispatcher_.Dispatch().Validate(frame)) return false;
+        if (receiveBarrier_ && receiveBarrier_(node.connection,node.input)) {
+            const auto now=std::chrono::steady_clock::now();if (node.receiveBarrierEnd==std::chrono::steady_clock::time_point{}) node.receiveBarrierEnd=now+receiveBarrierLimit_; // 해당 노드의 완성 선두 프레임만 최초 한 번 기한을 받는다.
+            if (now<node.receiveBarrierEnd) return false; // 바이트·observer·기록·consumed를 그대로 두고 다른 연결은 계속 진행한다.
+        }
+        node.receiveBarrierEnd={};auto frame=std::move(node.input);node.input.clear();if (consumed) *consumed=true;node.version=frame[0];if (Retired(frame[1])) return true;if (!dispatcher_.Dispatch().Validate(frame)) return false;
         const auto observer=dispatcher_.Dispatch().Registration(frame[1]);const auto sessionPin=observer.Pin(); // observer부터 뒤 분배까지 실제 Runtime 대여를 유지한다.
         if (frame[1]!=4) observer.NotifyObserver(frame,0); //004dfc00의 단일 observer0이며 집합 내부 observer는 기존 분배기가 한 번 실행한다.
         if (node.retired || (node.connection.flags&kClosed)) { CloseReady(node);return false; }return dispatcher_.DispatchFrame(node.connection,frame) && !node.retired;

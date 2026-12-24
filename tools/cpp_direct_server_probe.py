@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import socket
@@ -50,7 +51,7 @@ def main():
                 raise RuntimeError("자기 서버가 시작 중 종료됨")
         roles = ("host", "bot") if args.mode in ("root", "node", "udp") else ("host",)  # 오류 검사는 한 Client만 필요하다.
         for role in roles:  # 같은 링의 master가 먼저 들어가도록 시작 순서를 고정한다.
-            folder = output / role;folder.mkdir();limit = 1600 if len(roles) == 2 else (1900 if args.mode == "timeout" else 650)
+            folder = output / role;folder.mkdir();limit = 4300 if len(roles) == 2 else (1900 if args.mode == "timeout" else 650)
             steps = [(20, "click", "Multiplayer"), (40, "text", "DirectHost" if role == "host" else "DirectBot"),
                      (55, "click", "screen:480,420"), (90, "report", "fort"), (91, "click", "screen:40,746"), (100, "report", "choice"), (101, "snapshot", str(folder / "choice.bmp"))]
             if args.mode == "udp":
@@ -73,8 +74,8 @@ def main():
                 steps += [(750, "report", "meta"), (760, "click", "screen:350,110" if role == "host" else "screen:260,140"),
                           (920, "click", "screen:8,43" if role == "host" else "screen:8,84"), (960, "report", "prepared")]
                 if role == "host":
-                    steps.append((1200, "click", "screen:80,63"))
-                steps += [(1350, "report", "battle"), (1351, "snapshot", str(folder / "battle.bmp")), (1550, "report", "end")]
+                    steps += [(1190, "report", "before-start"), (1200, "click", "screen:80,63")]  # 실제 시작 단추의 현재 준비/권한을 클릭 직전에 기록한다.
+                steps += [(1350, "report", "battle"), (1351, "snapshot", str(folder / "battle.bmp")), (2000, "report", "started"), (3000, "report", "progress"), (4070, "report", "end"), (4071, "snapshot", str(folder / "end.bmp"))]
             script = folder / "steps.tsv";script.write_text("".join(f"{f}\t{op}\t{arg}\n" for f,op,arg in sorted(steps)), encoding="utf8")
             settings = (f"welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;passedDiags=1;tracelevel=29;SCREENW=1024;SCREENH=768;currentLanguage=english;"
                         f"registeredSubId={8457003 if role=='host' else 8457004};lastMultiplayerFort=Direct{role};rootServerBasePort={port+50};"
@@ -98,6 +99,14 @@ def main():
         if len(roles) == 2:
             result["battleReady"] = {role: any(row["battleReady"] for row in result["observations"][role]) for role in roles}
             result["passed"] &= all(result["battleReady"].values())
+            result["startCompleted"] = {}
+            for role in roles:  # phase14와 달리 실제 Begin 소비 뒤 타이머0·복구 저장 허용1·후속 활동을 확인한다.
+                report = (output / role / "report.tsv").read_text(encoding="utf8")
+                sections = re.split(r"(?m)^frame\t", report)[1:]
+                completed = any(len(row) >= 3 and row[1] == "0.000000" and row[2] == "1" for row in fields(sections[-1], "raw_login_start"))
+                heartbeats = [row for row in fields(sections[-1], "raw_packets") if "100" in row]
+                result["startCompleted"][role] = bool(completed and heartbeats and fields(sections[-1], "page") == [["battle"]])
+            result["passed"] &= all(result["startCompleted"].values())
         else:
             report = (output / "host/report.tsv").read_text(encoding="utf8")
             bodies = "\n".join(str(row) for row in fields(report, "raw_html_body"))  # 오류 문구는 실제 표시 본문에서 읽는다.
