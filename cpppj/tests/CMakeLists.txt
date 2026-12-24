@@ -4227,3 +4227,9 @@ target_sources(netstorm_tests PRIVATE NativeLoginPreludeTests.cpp NativeMetaLogi
 add_executable(netstorm_native_login_prelude_tests FocusedTestMain.cpp NativeLoginPreludeTests.cpp NativeMetaLoginBarrierTests.cpp)
 target_link_libraries(netstorm_native_login_prelude_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_native_login_prelude_tests)
+
+# LAN 희생 후반의 원문 인자/현재 랭크 순서와 실제 Session 기술 재구성을 확인한다.
+target_sources(netstorm_tests PRIVATE DaisMultiplayerTests.cpp)
+add_executable(netstorm_dais_multiplayer_tests FocusedTestMain.cpp DaisMultiplayerTests.cpp SessionPlayerCoreRefreshTests.cpp DaisRegularTests.cpp DaisProgressTests.cpp AltarSacrificeTests.cpp RitualRefreshTests.cpp ForeignRitualRewardTests.cpp DaisRitualConsumerTests.cpp)
+target_link_libraries(netstorm_dais_multiplayer_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_dais_multiplayer_tests)

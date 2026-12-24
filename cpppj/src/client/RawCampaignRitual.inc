@@ -128,9 +128,8 @@ void ConnectRitual() {
     dais.refreshOwner=[this](std::uint32_t owner) { priestParticipation->Refresh(owner); }; // 원본495060의 실제 목록/포획 조회와 같은ownerState 갱신이다.
     dais.priestExists=[this](std::uint32_t owner) { if (!outcome) throw std::logic_error("희생 완료의 현재 참여 판정 설치 전 호출");return outcome->PriestDead(owner); }; // 기존hook명과 달리 실제4922e0은 사망 여부다. 원본 호출부의 부정을 유지한다.
     dais.chat=[this](const DaisChat& notice) {
-        if (notice.kind!=DaisChat::Kind::Stormpower && notice.kind!=DaisChat::Kind::Upgrade) throw std::logic_error("멀티플레이 희생 사망 안내 미연결");
-        if (!services.priest.shield.tell) throw std::logic_error("희생 완료의 실제 Tell 소비자 미연결");services.priest.shield.tell(notice.kind==DaisChat::Kind::Stormpower ? "SacrificeForStormpower" : "AltarUpgrade");
-    }; // 원본4cf960은 같은Tell(key,0) wrapper다. 멀티플레이 이름/상태 인자 안내는 별도 경계로 남긴다.
+        if (!services.priest.shield.tell) throw std::logic_error("희생 완료의 실제 Tell 소비자 미연결");const auto original=DaisSacrificeTell(notice,players);services.priest.shield.tell(DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(original.data()),original.size()}));
+    }; // 원문 Player 이름의 표시 바이트는 기존 UTF8 Tell 진입에서만 변환한다.
     dais.localType=[this](auto type) { if (!learnNewTechnology) throw std::logic_error("로컬 기술 획득의 현재 Session 진입 미연결");learnNewTechnology(type); }; //Help와 같은 실제492a30을 사용하고 selectedType 쓰기는 원문 상위 부모에 남긴다.
     dais.refreshLocal=[this] { if (!refreshLocalRitual) throw std::logic_error("의식 뒤 현재 Session 갱신 진입 미연결");refreshLocalRitual(); }; //단순 화면 갱신이 아니라 원래 Core/CoreData/전체 snapshot 순서다.
     dais.normalizeForeignSp=[this](std::uint32_t owner) {
@@ -143,7 +142,8 @@ void ConnectRitual() {
             if (selected>=core.types.size()) throw std::out_of_range("비로컬 의식의 현재 TYPE 물리 범위");return core.types[selected].techBitIndex;
         },SessionMissing<void,std::uint32_t>());
     }; // Player contained 기술 목록이 아니라 실제 Client 장부9×16의 Core에 기록한다.
-    FillMissing(dais.localSpecial);FillMissing(dais.multiplayerStatus);
+    dais.localSpecial=[this](auto argument) { if (!advanceLocalRank) throw std::logic_error("희생 뒤 랭크 상승의 현재 Session 진입 미연결");advanceLocalRank(argument); }; // noIsland 획득은 전체0044fa00(0)을 요청한다.
+    dais.multiplayerStatus=[this] { return BattleGate().TeamFinished() ? 1U:0U; }; //00448fd0의 같은 현재 Player/동맹/사제/서버 판정이며 고정 성공값이 아니다.
     daisRegular=std::make_unique<RawDaisRegular>(core.pool,core.hash,core.types,core.frames,*templeRitual,*runePostPop,priests->Carrier(),core.processes,*ritualLookup,motion->Paths().Starter(),*daisState,std::move(dais));
     PriestSacrificeRequestHooks request; // 두 wrapper는 실제 같은 Dais/내용물/음악을 호출한다.
     request.allowed=[this](Sid dais,Sid priest) { PrepareRitual();return daisRegular->CanBridge(dais,priest); };

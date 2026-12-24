@@ -169,6 +169,7 @@ target_sources(netstorm PRIVATE client/HelpLinkPolicy.cpp client/HelpLinkPolicy.
 target_link_libraries(netstorm PUBLIC shell32 ole32 mmdevapi) # 원본 ShellExecuteA에 대응하는 Windows10/11 W API를 제공한다.
 
 target_sources(netstorm PRIVATE o/RawRitualRefresh.cpp o/RawRitualRefresh.h) # 의식 뒤 Core/기록/현재 snapshot의 원문 순서다.
+target_sources(netstorm PRIVATE o/RawDaisMultiplayer.cpp o/RawDaisMultiplayer.h) # LAN 희생 사망 안내와 로컬 랭크 상승의 실제 후반 효과다.
 
 target_sources(netstorm PRIVATE o/RawNewTechnology.cpp o/RawNewTechnology.h) # 기술 획득의 중복/저장/설정/안내 순서다.
 target_sources(netstorm PRIVATE client/CdDirectory.cpp client/CdDirectory.h) # 원문의 CD-ROM/깊이2 표시 파일 탐색과 실제 W API다.

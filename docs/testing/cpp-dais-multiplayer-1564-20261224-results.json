@@ -1,0 +1,35 @@
+{
+  "exit": 0,
+  "protectedUnchanged": true,
+  "binarySha256": {
+    "Netstorm.exe": "59f02683b1faa9126236d0c62ba59b1e8c2b349226f511f2ba42bc394405ade4",
+    "R.exe": "9092a2b14d3d83b3ade4886e6a1ec2b34ea8c0f21e3e50074860c7f833ffdc5b"
+  },
+  "unit": 1564,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "goalComplete": false,
+  "focusTests": 24,
+  "failedChecks": 0,
+  "lanSacrificeVerified": false,
+  "rawEvidence": "extracted/evidence/cpppj/dais-multiplayer-1564-focus-final",
+  "previousRuns": [
+    {
+      "folder": "dais-multiplayer-1564-focus",
+      "tests": 14,
+      "failedChecks": 1,
+      "reason": "새 실제 Session snapshot 검사에 생산 기본 설정 장치 누락"
+    },
+    {
+      "folder": "dais-multiplayer-1564-focus-r2",
+      "tests": 23,
+      "failedChecks": 1,
+      "reason": "Guide 없는 headless Session의 Mission0 조회 장치 누락"
+    },
+    {
+      "folder": "dais-multiplayer-1564-focus-r3",
+      "tests": 24,
+      "failedChecks": 0
+    }
+  ]
+}

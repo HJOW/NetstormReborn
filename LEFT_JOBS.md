@@ -1,5 +1,7 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
+**CP1564 코드/집중 완료(2026-12-24): LAN 희생의 multiplayerStatus를 실제 TeamFinished 0/1로, 사망 안내를 현재 Player 색/이름의 원문 Tell로 결선했다. localSpecial은 랭크/접두·기술 초기화/기본4개·NewRank·snapshot/복구의0044fa00 전체에 연결했다. 집중24/24·실제 Session 기술 재구성·보호 불변. CM-DAIS-MP-1은 두 참가자 LAN 희생 실행이 남아 미완료이며 다음1565에서 시험 준비하여 확인한다. 이후 전체 회귀/최종 ZIP/3차 감사가 남는다. [근거](docs/exe/cpp-dais-multiplayer-1564-20261224.md).**
+
 **CP1563 완료(2026-12-24): 27h/004a7800의 비서버 연결 종료 접두를 Login 조회 앞으로 복원하고, 메타→전투 전환보다 먼저 온 배정 상대27h는 실제 TCP 입력에 최대5초 보관한다. 집중76/76·실제 UDP/R/Node/명시 원격 R/반복 UDP 다섯 시작에서 양끝 타이머 종료·저장 허용·활동 수신·Client10개 종료0을 확인했다. 기존 phase14 관측과 실제 시작 완료 판정을 구별했다. 다음1564는 CM-DAIS-MP-1, 이후 전체 회귀/최종 ZIP이다. 3차 전체는 미완료다. [근거](docs/testing/cpp-meta-login-race-1563-20261224.md).**
 
 **CP1562(2026-12-24): R의 rootAllowRemoteConnections(기본0)로 TCP 수락/CCh/1Ch subnet 정책을 연결했다. 집중8/8·실제 명시 설정 R의 두 Client 메타/전투·종료0. 기본 UDP 재검사 첫 실행은 고정 Login 미연결로 host 종료1, 다음 실행은 양쪽 통과했다. 간헐 결함을 CP-MPSTART-1로 미완료 등록하며 다음1563에서 먼저 수정한다. 3차 전체/최종 배포는 미완료다. [설정/근거](docs/exe/cpp-remote-root-server-1562-20261224.md).**
@@ -93,7 +95,7 @@
 
 <a id="next-cp"></a>
 
-**2026-12-24 새 3차 목표 재개:** CP-MPIP-1(1560 완료) → CP-MPIP-2 UI/두 서버/UDP/실패 관문(1561 완료)·R 공인 수락 정책(1562 구현/검증) → CP-MPSTART-1 고정 Login 시작 경합(1563 완료) → CM-DAIS-MP-1 희생 훅(다음1564) → CP-MPIP-3 최종 문서/전체 회귀/배포. 이전1557 마감은 당시 요구 범위이며 이번 완료를 뜻하지 않는다.
+**2026-12-24 새 3차 목표 재개:** CP-MPIP-1(1560 완료) → CP-MPIP-2 UI/두 서버/UDP/실패 관문(1561 완료)·R 공인 수락 정책(1562 구현/검증) → CP-MPSTART-1 고정 Login 시작 경합(1563 완료) → CM-DAIS-MP-1 희생 훅(1564 코드/집중 완료, 다음1565 LAN) → CP-MPIP-3 최종 문서/전체 회귀/배포. 이전1557 마감은 당시 요구 범위이며 이번 완료를 뜻하지 않는다.
 
 - [x] **CP-MPSTART-1 메타→전투 시작의 간헐 고정 Login 미연결(1563 완료).** 원문27h 첫 권한 관문 복원·초기 배정 상대의 TCP 입력 유한 보관·집중76/76·UDP/R/Node/명시 원격 R/반복 UDP 다섯 시작의 양끝 실제 완료/활동 수신/Client10개 종료0·보호 불변을 확인했다. 실패와 중간 실행도 보존했고 phase14 단독 성공 판정을 보강했다. [근거](docs/testing/cpp-meta-login-race-1563-20261224.md).
 
@@ -124,7 +126,7 @@
 
 | 구분 | 현재 기준 / 다음 행동 |
 | --- | --- |
-| 제품·배포 | **개발 제품1563/11.01·최신 ZIP1557**. 직접 서버 IP/포트·R 명시 원격 정책·시작 경합 수정이 개발 제품에 반영됐다. 새 전체 회귀/최종 ZIP은 CP-MPIP-3에 남는다. 이전1557의 전수/실행 검증은 당시 제품 범위다. [현행 근거](docs/testing/cpp-meta-login-race-1563-20261224.md) |
+| 제품·배포 | **개발 제품1564/11.01·최신 ZIP1557**. 직접 서버 IP/포트·R 명시 원격 정책·시작 경합 수정·LAN 희생 후반 결선이 개발 제품에 반영됐다. 새 전체 회귀/최종 ZIP은 CP-MPIP-3에 남는다. 이전1557의 전수/실행 검증은 당시 제품 범위다. [현행 근거](docs/exe/cpp-dais-multiplayer-1564-20261224.md) |
 | LAN | 상대 봇·재접속·서버 인수·추가 건설·기존 ID 복구1364~1380을 마쳤다. **D9: 원본대로 전투 중 새 ID 참가를 추가하지 않는다.** elecpj·dotnetpj의 LAN은 이 구현을 분석 기준으로 삼고, dotnetpj 배포판은 cpppj Release의 `R.exe`(11.01)를 동봉한다. [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
 | 관문·회귀 | 기존 M8/일본어 관문은 당시 범위다. **1556 현행 기본 CTest5,503/5,503·0실패체크·종료0**,1557 최신ZIP 전수/배포 실제14회·종료0·설치 불변. [전체 회귀](docs/testing/cpp-regression-1556-20261224.md)·[최종 배포](docs/testing/cpp-final-package-1557-20261224.md) |
 | WB | 고정 기준선1,160행·대상1,007단위(port275/session732)·partial/todo0·오류0. 미션31·데모·스커미시·6개 언어·진행 저장·최종 엔딩이 브라우저에서 동작한다. 5단계 난이도·생산 비용·적 AI 생산 자금 차단(E2817~E2854)과 CPP1546까지의 변경 판정·공유 반영(E2828~E2888)을 마쳤고, 2026-12-22 터치용 조각 회전 버튼(E2933, D11의 웹·Electron 적용)을 더했다. 정기 전체는 Node26 E2936 7,523/7,523(다음 차례까지 2단위)·Node22 E2926 7,516/7,516(주기 도래). **남음:** 공통 번역 웹 사본 재생성(WB-L13-06, DN 2.370이 공통표에 해상도 행을 더해 `check-assets` 실패)·웹 대응표 판정 필요9행(WB/EL-CP1546-5)·새 공개 자산 확인(WB/EL-CP1546-3)·DN 모딩 대조(DN 착수 뒤)·사용자 확인. [WB 인계](LEFT_JOBS.webpj.md#next-webpj)·[3.6](LEFT_JOBS.webpj.md#cpp-delta) |
@@ -139,6 +141,7 @@
 
 **목표 종료 시 사용자에게 전달할 타 판본 사항(2026-12-23 지시, 각 판본 문서는 더 수정하지 않음).**
 
+- CP1564: Dais multiplayerStatus는 TeamFinished 0/1, 사망 Tell은 원래 사제 owner와 현재 Dais owner의 색/이름을 구별한다. localSpecial(0)은0044fa00 전체 rank/기술 재구성/안내/저장이다. DN/WB/EL의 같은 던지는 기본값과 사망 Tell을 연결한다. 현재 CPP 코드/집중24통과이며 LAN 실행 판정은1565 이후 전달한다. [근거](docs/exe/cpp-dais-multiplayer-1564-20261224.md)
 - CP1563: 비서버27h는 Session/Login 접근 전에 원래 sender 연결을 닫는 원문 접두가 필요하다. 메타7ch 배정 상대27h와 root1a/1b의 소켓 간 전환 순서 경합은 현재 CS 권한/좌석·유한 대기로 판정했다. DN/EL의 같은 수신/전환 순서를 확인한다. wire/fort 형식 변경 없음. [근거](docs/testing/cpp-meta-login-race-1563-20261224.md)
 - CP1562: CPP R.exe의 새 명시 서버 옵션 rootAllowRemoteConnections는 기본0이며 TCP 수락과1Ch subnet만 해제한다. 패킷/fort 형식은 불변이다. DN/EL 서버는 자체 원격 수락 정책을 같은 목적에 맞게 판정해야 한다. CPP 기본 UDP 시작 경합 CP-MPSTART-1은 미수정이므로 최종 계약으로 이식하지 않는다.
 - CP1560~1561: DN/EL은 직접 서버 주소 `IPv4[:포트]`, `multiplayerServerAddress` 저장, 생략 포트 `rootServerBasePort`, 자동 로컬 대체 없는 실패/15초 제한을 같은 계약으로 적용한다. 공통 xlat6키·유럽 override가 추가됐다. 현재 CPP의 R/Node/UDP 시작 검증은 타 판본 자체 검증을 대신하지 않는다. R 원격 수락/희생 결선은 후속으로 계속한다.
@@ -499,9 +502,9 @@
 
 ### 0.22 LAN 희생 때 Dais 미연결 훅 — 네 판본 공통, cpppj 선행(2026-12-24 DN 2.430 감사에서 발견)
 
-DN R6-05 분류에서 찾았다. `RawDaisRegular`의 두 훅 `multiplayerStatus`(희생 안내 Chat의 상태 값)와 `localSpecial`(noIsland 획득 시 로컬 특수 요청)이 **cpppj(`RawCampaignRitual.inc` 146행 `FillMissing`, 대입하는 곳 없음)·dotnetpj(`HostSession.cs` `MultiplayerStatus`/`LocalSpecial`)·webpj/elecpj(`raw-campaign-session-ritual.js` 150행) 모두 던지는 기본값**이다. 미션·스커미시는 `missionPost`라 억제 분기로 건너뛰지만, **LAN 전투(missionPost 거짓)에서 로컬 플레이어의 사제가 상대 Dais에서 희생되면** `FinishSacrifice`가 `multiplayerStatus`를 불러 종료할 수 있다(원문 Dais.cpp 0x2ba 부근). 포획/희생이라 자동 시험 범위 밖이었다.
+DN R6-05 분류에서 찾았다. 다음은 발견 당시 상태이며 CPP 결선은1564에서 수정했다. `RawDaisRegular`의 두 훅 `multiplayerStatus`(희생 안내 Chat의 상태 값)와 `localSpecial`(noIsland 획득 시 로컬 특수 요청)이 **cpppj(`RawCampaignRitual.inc` 146행 `FillMissing`, 대입하는 곳 없음)·dotnetpj(`HostSession.cs` `MultiplayerStatus`/`LocalSpecial`)·webpj/elecpj(`raw-campaign-session-ritual.js` 150행) 모두 던지는 기본값**이다. 미션·스커미시는 `missionPost`라 억제 분기로 건너뛰지만, **LAN 전투(missionPost 거짓)에서 로컬 플레이어의 사제가 상대 Dais에서 희생되면** `FinishSacrifice`가 `multiplayerStatus`를 불러 종료할 수 있다(원문 Dais.cpp 0x2ba 부근). 포획/희생이라 자동 시험 범위 밖이었다.
 
-- [ ] **CM-DAIS-MP-1 원문 의미 판정(cpppj).** 10.78 원문에서 두 helper의 실제 값/효과를 디컴파일 근거로 정해 cpppj에 결선한다. 완료 기준: cpppj 결선과 근거 문서, LAN 두 참가자 희생 흐름(사용자 확인 또는 시험 준비)에서 종료 없음.
+- [ ] **CM-DAIS-MP-1 원문 의미 판정·결선/LAN 실행(cpppj).** 1564에서 TeamFinished 0/1·Player 색/이름의 사망 Tell·0044fa00 전체 랭크/기술 재구성/저장을 결선했다. 집중24/24·실제 Session 기술 재구성·보호 불변. **남음(다음1565): 시험 준비한 실제 LAN 두 참가자의 희생 흐름에서 사망 안내/랭크와 종료 없음을 확인한다.** 자연 포획/승리는 사용자 확인 범위를 유지한다. [판정/검증](docs/exe/cpp-dais-multiplayer-1564-20261224.md).
 - [ ] **CM-DAIS-MP-2 DN·WB/EL 반영.** cpppj 판정 뒤 같은 값으로 잇는다. DN은 [R6-05](LEFT_JOBS.dotnetpj.md#r6-05), WB/EL은 LAN 희생 경로가 있는 elecpj만 해당.
 
 <a id="mp-server-ip"></a>

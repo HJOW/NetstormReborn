@@ -158,3 +158,18 @@ TEST_CASE(CameraView_ActualWorldProjectionAndResizePreserveFraction) {
     }
     CHECK(!gameplay->Borrowed() && camera.Snapshot().worldBits[0]==0x40100000U && camera.Snapshot().worldBits[1]==0x40600000U);
 }
+
+// 실제 Session의 noIsland 랭크 후반이 현재 Player·기술·Tell을 함께 갱신하는지 확인한다.
+TEST_CASE(SessionPlayerCoreRefresh_RankRewardRebuildsActualTechnologyAndNotifies) {
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);CoreRefreshSessionDevices devices;auto services=devices.Make(true);unsigned prefixes{};std::vector<std::string> tells;
+    services.fortTechnologyUi=[&] { ++prefixes; };services.priest.shield.tell=[&](auto section) { tells.emplace_back(section); };
+    services.production.effects.configInt=[](auto key) { CHECK(key=="getTeleportTechFree");return 0; }; // 실제 기본 설정의 무료 기술 미사용을 snapshot의 생산 재계산에 제공한다.
+    FortMissionSaveHooks mission;mission.current=[] { return 0U; };services.fortMission=std::move(mission); // Guide를 만들지 않은 현재 headless Session의 Mission0을 그대로 제공한다.
+    auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),"thewarbegins",std::move(services));session.LoadLocalConnection();session.ClearTechnology(1);session.AddTechnology(1,"windBattery");
+    auto current=session.PlayerRecords().subspan(session.LocalOwner()*180+0x6c,10);current[4]=2;session.AdvanceLocalRank(0);CHECK(current[4]==3 && prefixes==1);CHECK(tells==std::vector<std::string>{"NewRank(4)"});
+    const auto world=session.Core();RawContainedFinder finder(world.pool,session.ProductionFinder());std::vector<unsigned> types;
+    for (auto sid=finder.Begin(Sid{static_cast<std::uint16_t>(session.CurrentTechnologyParent())});sid.value;sid=finder.Next()) { // 실제 남은 기술 내용물의 종류WORD만 관측한다.
+        const auto raw=world.pool.Slot(sid);if (raw[20]&4U) types.push_back(unsigned(raw[18])|(unsigned(raw[19])<<8));
+    }
+    CHECK(types.size()==4);CHECK(std::find(types.begin(),types.end(),133U)!=types.end());CHECK(std::find(types.begin(),types.end(),71U)!=types.end());CHECK(std::find(types.begin(),types.end(),128U)!=types.end());CHECK(std::count_if(types.begin(),types.end(),[](auto type) { return type>=75 && type<=77; })==1);
+}

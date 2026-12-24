@@ -1,4 +1,5 @@
 #include "o/RawVortexOwnerDiagnostic.h" // 신전 상세/진단의 실제 Client 경계다.
+#include "o/RawDaisMultiplayer.h" // LAN 희생 사망 안내와 noIsland 로컬 랭크 상승 부모다.
 #include "o/RawFortMoneyLoad.h" // 일반 Login의 초기 SP도 기존00447810 전체 지정 몸체를 공유한다.
 #include "o/RawBattleIsland.h" // 원격 수신/일반 Login이 같은 실제 전투섬 부모를 사용한다.
 #include "o/RawCentralIsland.h" // metadata가 선택한 일반 중앙섬의 실제 생성 부모다.
@@ -618,6 +619,7 @@ struct RawCampaignSession::Impl {
     std::function<void(std::uint32_t)> learnNewTechnology; //고정 Session 소유자가 Impl 생성 뒤 연결하는 같은492a30 진입이다. 실제 이벤트는 생성 완료 뒤 호출한다.
     std::function<void()> refreshLocalRitual; //고정 Session의 실제 Core/CoreData/snapshot을 Impl 생성 뒤 묶는 완료 분기다.
     std::function<void(std::uint32_t)> writeCurrentFortCore; // 일반 시작의004beb30을 고정 외곽 Session에 연결한다.
+    std::function<void(std::uint32_t)> advanceLocalRank; // 완성된 외곽 Session의0044fa00을 Dais의 localSpecial에 연결한다.
     std::function<void()> createWorldGeysers; // 일반 타이머의00486440을 같은 실제 Session/세계 생성 부모에 연결한다.
     std::function<void(FortRandomRectangle,std::uint32_t)> placeBattleNuggets; // 같은 외곽 Session이 실제0040e050/큰 배치를 제공한다.
     std::unique_ptr<void,void(*)(void*)> pendingRitualSound{nullptr,[](void* storage) { ::operator delete(storage); }}; // Dais 지연 소리의 new40 확보 한 번을 같은 Sound47 생성까지 보관한다.
@@ -4352,6 +4354,7 @@ void RawCampaignSession::SendMutableLocalPacket(std::int32_t target,std::span<st
 RawCampaignSession::RawCampaignSession(const GameAssets& assets,const BaseFileSystem& files,FortTemplate fort,std::string mission,RawCampaignSessionServices services)
     :impl_(std::make_unique<Impl>(assets,files,std::move(fort),std::move(mission),std::move(services))) {
     impl_->learnNewTechnology=[this](auto type) { LearnNewTechnology(type); }; //복사/이동되지 않는 Session 주소를 실제 로컬 획득과 Help가 공유한다.
+    impl_->advanceLocalRank=[this](auto argument) { AdvanceLocalRank(argument); }; // 실제 요청 때 현재 장치를 연결하며 생성 중에 랭크를 변경하지 않는다.
     impl_->vortexSnapshot=[this] { if (impl_->core.ownerMode.battle) SnapshotBattle(impl_->playerState.templateOwner);if (impl_->core.ownerMode.fort) SnapshotFort(impl_->playerState.templateOwner); }; // 원문 두 독립 if에서 각각 현재 owner를 다시 읽는다.
     impl_->writeCurrentFortCore=[this](auto owner) { WriteFortCoreDataBody(owner); };impl_->createWorldGeysers=[this] { GenerateWorldGeysers(); }; // 같은 외곽 주소가 완성된 뒤에만 실제 일반 시작 장치를 공개한다.
     impl_->placeBattleNuggets=[this](auto rectangle,auto quantity) { PlaceBattleNuggets(rectangle,quantity); }; // 실제 같은 Session의 배치 장치는 최초 게임 객체 생성 전에 설치한다.
@@ -4743,6 +4746,20 @@ void RawCampaignSession::EmitDamageableExplosion(o::Sid sid) { const auto explos
 // 다이스 삭제가 실제 제단24를 선택한 경우에만 기존 전체449b30을 같은 현재 Session에서 실행한다.
 void RawCampaignSession::FinishDaisSacrificeForDeletion(o::Sid sid) {
     if (!impl_->daisRegular) throw std::logic_error("다이스 삭제의 실제 희생 완료 설치 전 호출");impl_->PrepareRitual();impl_->daisRegular->FinishSacrifice(sid);
+}
+// noIsland 보상은 랭크뿐 아니라 기존 기술 목록·기본 기술·안내·두 저장 경계를 갱신한다.
+void RawCampaignSession::AdvanceLocalRank(std::uint32_t argument) {
+    auto& s=*impl_;if (!s.loaded) throw std::logic_error("설치 전 로컬 랭크 상승");o::LocalRankAdvanceHooks hooks;
+    hooks.core=[&s] { const std::uint32_t metamap=s.core.ownerMode.challenge;return s.coreDataGlobals->Read(s.playerState,metamap,{[storage=s.world.Storage()](auto line) { storage->AssertDisplay("_myCoreData == &lastKnownCoreData","\\Ns\\O\\Player.cpp",line); }}); }; // 같은 getter의 진단과 선택된 실제 Core 주소를 사용한다.
+    hooks.maximumRank=[&s] { const auto type=s.daisState->noIslandType;if (type>=s.core.frames.size()) throw std::out_of_range("랭크 상승 icon TYPE 물리 범위");const auto minor=static_cast<std::uint32_t>(s.core.frames[type].Run('B').count),major=static_cast<std::uint32_t>(s.core.frames[type].Run('C').count);return std::bit_cast<std::int32_t>(minor*major-1U); }; // 원문004c6c20의 현재005411cc TYPE B/C 개수와32비트 곱이다.
+    hooks.refreshRank=s.services.fortTechnologyUi;
+    const auto sid=[&s](std::uint32_t value) { if (value>65535 || value>=s.core.pool.Capacity()) throw std::out_of_range("랭크 상승의 현재 기술 부모 SID 범위");return o::Sid{static_cast<std::uint16_t>(value)}; }; // 원문 DWORD를 실제 Pool 접근 때만 확인한다.
+    hooks.clearTechnology=[&s,sid] { o::RawContainedFinder finder(s.core.pool,s.contentFinder);for (auto current=finder.Begin(sid(s.player->CurrentTechnology()));current.value;current=finder.Next()) { if (s.core.pool.Slot(current)[20]&0x14U) s.world.Destroy(current,0); } }; // finder가 삭제 전에 저장한 next를 사용하고 flags4/10 내용물만 지운다.
+    const auto ensure=[&s,sid](std::uint32_t type) { const auto parent=sid(s.player->CurrentTechnology());const auto found=s.priests->Carrier().FindContained(parent,4,type,0);std::uint32_t kind{};if (found.value) { const auto raw=s.core.pool.Slot(found);kind=std::uint32_t(raw[18])|(std::uint32_t(raw[19])<<8); }if (!kind) static_cast<void>(s.contained->Create(parent,type,0,4,0x10,0)); }; //004923a0은 현재 부모를 한 번 저장하고 같은 부모의 종류WORD 검사 뒤 생성한다.
+    hooks.ensureBaseTechnology=[&s,ensure](auto index) { ensure(index==0 ? s.templeProduct:index==1 ? s.tutorialArcherType:s.tutorialTypes.at(0x541258)); }; //0054126c·00541174·00541258의 현재 값이다.
+    hooks.subscriber=[&s] { return s.globals.mySubscriber; };hooks.ensureThemeTechnology=[&s,ensure](auto theme) { ensure(s.tutorialTypes.at(0x541184+theme*4U)); }; //00470a90의 실제75/76/77 전역이며 워크샾 TYPE가 아니다.
+    hooks.tell=s.services.priest.shield.tell;hooks.snapshot=[this,&s] { if (s.core.ownerMode.battle) SnapshotBattle(s.playerState.templateOwner);if (s.core.ownerMode.fort) SnapshotFort(s.playerState.templateOwner); }; // 두 독립 모드 선택과 각 현재 templateOwner를 보존한다.
+    hooks.saveReconnect=[&s] { s.WriteReconnect(s.services.reconnectFile.value_or(SavedStateWriteHooks{})); };o::AdvanceLocalRank(s.core.pool.Edition(),argument,hooks);
 }
 float RawCampaignSession::HandleCarrierResourceRegular(o::Sid sid,std::uint32_t event,std::uint32_t count,float payload) { if (!impl_->carrierRegular) throw std::logic_error("실제 Carrier Regular 설치 전 호출");return impl_->carrierRegular->Handle(sid,event,count,payload); } // Client가 pin한 현재 전체 Runtime의 기존42a750 본체만 실행한다.
 void RawCampaignSession::SpawnReleasedPriest(float x,float y,std::uint32_t type,std::uint16_t word) { impl_->priests->Spawn().Spawn(x,y,type,word); } // 현재 권한/공간/원문 WORD의 실제 사제 생성이다.
