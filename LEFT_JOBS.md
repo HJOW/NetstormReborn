@@ -1,5 +1,7 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
+**CP1567 완료(2026-12-24): 현행 기본 CTest 등록/완료5,531·실패 체크0·종료0(365.55초)·보호 불변. 첫 전체의 대기실1건 Winsock10013은 검사 포트가 OS 연속 예약 구간을 건너뛰도록 교정해 집중10/10 뒤 전체 재검사했다. 제품1566 유지. 다음1568은 최종 ZIP 실제 실행/3차 감사다. [근거](docs/testing/cpp-regression-1567-20261224.md).**
+
 **CP1566 완료(2026-12-24): 보호 PE 분기표의 마지막 유효 메시지12~15를 복원했다. 피격/Spell은10초·Idle, Cheated는현재 색/이름·경고음·기한0/무Idle이다. 집중80/80·실제 Board/StyleText·보호 불변. CP-MPMSG-1 마감, 다음1567은 현행 전체 회귀,1568은 최종 ZIP/3차 감사다. [근거](docs/testing/cpp-message-kinds-1566-20261224.md).**
 
 **CP1565 완료(2026-12-24): 실제 R/Node의 두 CPP Client에서 준비한 LAN 희생·7Eh 수신·주최 rank0→1/NewRank 표시2·상대 사망 Warning·Fort/976BYTE 복구 Core 일치·Client4개 종료0을 확인했다. kind10을 막던 UI 공장 중복 허용 목록도 수정했다. 집중356/356·보호 불변, CM-DAIS-MP-1 마감. 다음1566은 유효 메시지12~15의 CP-MPMSG-1이며 이후 현행 전체 회귀/최종 ZIP/3차 감사가 남는다. [근거](docs/testing/cpp-lan-sacrifice-1565-20261224.md).**
@@ -105,6 +107,7 @@
 
 - [x] **CP-MPMSG-1 3차 메시지 생성 분기 최종 감사(1566 완료).** 1565 LAN 희생 실행에서 Wrapper의 오래된 허용 목록이 이미 복원된 kind10을 차단하는 결함을 발견해 공통 생성자 판정으로 연결해 실제 R/Node와 집중356/356을 확인했다. 최종 감사에서 `MessageGump`의 유효12/13/14/15 분기도 마감한다. 보호 PE004d2cdc 표와 문구 정적 확인:12=Your island is under attack(00516098),13=Your units are under attack(00516074),14=A Spell was collected 뒤 공백(00516058),15=색/현재 이름의 Cheated.12~14는 기존10초/Idle 꼬리,15는 경고음/문자/기한0·Idle 없음. 기존 fixture 변경 없이 현재 이름/8색/장치 누락·실제 공장/렌더링을 집중80/80으로 확인했다. [근거](docs/testing/cpp-message-kinds-1566-20261224.md).
 
+- [x] **CP-REG-10 새 3차 반영 기본 전체 회귀(1567 완료).** 등록/완료5,531·실패 체크0·종료0·보호 불변. 검사 포트의 OS 예약 구간 건너뛰기를 교정했고 제품1566은 그대로다. [근거](docs/testing/cpp-regression-1567-20261224.md).
 - [x] **CP-REG-9 새 제보 반영 뒤 기본 전체 회귀(1556 완료).** 실제 등록/완료5,503·실패 체크0·CTest 종료0. 제품1555·원문/보호 불변,670.39초. [근거](docs/testing/cpp-regression-1556-20261224.md).
 - [x] **CP-ZIP-2 새 제보 반영 최종 ZIP(1557 완료).** 최신 제품/자산 ZIP2,138항목 전수·압축 해제 뒤6언어 표시·생산6회·동봉MOD2개 총14회 정상 종료0, 설치 전파일/보호 불변을 확인했다. [최종 배포/근거](docs/testing/cpp-final-package-1557-20261224.md).
 

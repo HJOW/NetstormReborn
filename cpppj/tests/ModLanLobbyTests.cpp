@@ -42,9 +42,10 @@ struct Pair {
     std::uint32_t port=0; // 이 검사만 연 loopback 포트다.
     Pair(std::shared_ptr<const ModLanSnapshot> a,std::shared_ptr<const ModLanSnapshot> b,std::uint32_t hostPort=6801,std::uint32_t peerPort=6801){
         static unsigned next=49000+static_cast<unsigned>(GetTickCount64()%1000);
-        for(unsigned attempt=0;attempt<100;++attempt){ // 다른 작업이 점유한 포트는 새 대기실 수명으로 건너뛴다.
+        for(unsigned attempt=0;attempt<4;++attempt){ // 최초 한 번/최대3회 재시도하며 Windows의 연속 예약 구간도 건너뛴다.
+            if(attempt)next+=251;if(next>64000)next=39000; // 인접100포트를 모두 시도하다 같은 OS 예약 구간에서 소진하지 않는다.
             host=std::make_unique<LanBattleLobby>(*hostPlayers,hostPlayers,Now,a);port=++next;
-            try{host->Host(111,"Host",port,hostPort,42);break;}catch(const std::runtime_error&){if(attempt==99)throw;}
+            try{host->Host(111,"Host",port,hostPort,42);break;}catch(const std::runtime_error&){if(attempt==3)throw;}
         }
         peer=std::make_unique<LanBattleLobby>(*peerPlayers,peerPlayers,Now,std::move(b));peer->Join(222,"Peer","127.0.0.1",port,peerPort);
     }

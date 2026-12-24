@@ -1,0 +1,40 @@
+{
+  "unit": 1567,
+  "productUnit": 1566,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "registered": 5531,
+  "completed": 5531,
+  "failedChecks": 0,
+  "ctestExit": 0,
+  "wallSeconds": 365.554581299999,
+  "command": "ctest --test-dir cpppj/build -C Release -R ^netstorm_tests$ --output-on-failure -V",
+  "userData": "extracted\\cpp-regression-1567-retry\\user-data",
+  "testExeSha256": "e099d953ad7de496b873c96baa7ab258f57901025b331263c894bfb8e6947db5",
+  "productHashes": {
+    "Netstorm.exe": "a4d1ceda97f3b534a8af701d408a11072bf8308d59d04a29a297f4d73a320c4a",
+    "R.exe": "dfec0d4a6c4efb19c38868acce62ab6e983bbe2b0d2f392ef75184b66f14d3a8"
+  },
+  "protectionUnchanged": true,
+  "evidenceRoot": "extracted\\cpp-regression-1567-retry",
+  "repositoryHeadAtResult": "027b482afe2e75586854ad5068e91ef0530494fe",
+  "productSourceCommit": "938918a19",
+  "initialRun": {
+    "registered": 5531,
+    "completed": 5531,
+    "failedChecks": 1,
+    "ctestExit": 8,
+    "case": "ModLanLobby_MatchingSourcesAndBattleSurviveTakeBattle",
+    "error": "Winsock10013",
+    "evidenceRoot": "extracted/cpp-regression-1567"
+  },
+  "focused": {
+    "ModLanLobby": {
+      "passed": 10,
+      "failedChecks": 0,
+      "exit": 0
+    }
+  },
+  "testSourceSha256": "a84b4c671da3a4a88f3ebc99a8b0b519f2bb19427c3aabbac1355e58569d04cd"
+}
