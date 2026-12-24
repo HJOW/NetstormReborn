@@ -4209,3 +4209,9 @@ netstorm_apply_compiler_options(netstorm_meta_master_loss_tests)
 # 도움말과 팁의 표시 사본 정책을 실제 파일 경계에서 확인한다.
 target_sources(netstorm_tests PRIVATE RetiredSiteTextTests.cpp)
 target_sources(netstorm_file_tests PRIVATE RetiredSiteTextTests.cpp)
+
+# 사용자 직접 서버 접속의 엄격한 입력 경계는 원문 서버 목록 검사와 구별한다.
+target_sources(netstorm_tests PRIVATE MultiplayerServerAddressTests.cpp)
+add_executable(netstorm_multiplayer_address_tests FocusedTestMain.cpp MultiplayerServerAddressTests.cpp)
+target_link_libraries(netstorm_multiplayer_address_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_multiplayer_address_tests)

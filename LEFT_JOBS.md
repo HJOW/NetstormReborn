@@ -1,5 +1,7 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
+**CP1560 완료(2026-12-24): 새 3차 목표를 재개했다. 직접 서버 입력의 화면/저장/실패 계약과 엄격한 IPv4[:포트] parser를 추가해 집중4/4·실패0을 확인했다. 제품 UI/실제 접속은 아직 미구현이며 다음1561은 CP-MPIP-2다. [계약/검증](docs/exe/cpp-multiplayer-server-address-1560-20261224.md).**
+
 **CP1559 완료(2026-12-24, elecpj EL-9-19 지원): `test-meta-rig-trace`가 값이 바뀐 프레임에 메타 26h 배치 전역(geometryMode·ChallengeGeometry)·투영 전역(MetaProjectionState) `meta` 행도 남긴다. 제품 동작·원문 불변, ZIP 미갱신. [사용법](docs/exe/cpp-meta-rig-trace-1558-20261224.md).**
 
 **CP1558 완료(2026-12-24, elecpj EL-9-19 지원): 시험 전용 UI 스크립트 단계 `test-meta-rig-trace <파일>`을 더해 메타 CameraRig·IslandRig 필드를 프레임마다 남긴다. 제품 동작·원문 불변, 최신 ZIP은 다시 만들지 않았다(개발 빌드 `Netstorm.exe`만 새로 빌드). [사용법](docs/exe/cpp-meta-rig-trace-1558-20261224.md).**
@@ -84,6 +86,8 @@
 | 1546 | 동일 게임 소스 재빌드·최종 ZIP2,139 전수/실행 뒤 설치 불변·생산6+MOD2/종료0·허용 자동 작업 마감 | [1546](docs/testing/cpp-final-package-1546-20261221.md) |
 
 <a id="next-cp"></a>
+
+**2026-12-24 새 3차 목표 재개:** CP-MPIP-1(1560 완료) → CP-MPIP-2 실제 UI/접속/회귀 → CM-DAIS-MP-1 희생 훅 → CP-MPIP-3 문서/최종 관문. 이전1557 마감은 당시 요구 범위이며 이번 완료를 뜻하지 않는다.
 
 - [x] **CP-REG-9 새 제보 반영 뒤 기본 전체 회귀(1556 완료).** 실제 등록/완료5,503·실패 체크0·CTest 종료0. 제품1555·원문/보호 불변,670.39초. [근거](docs/testing/cpp-regression-1556-20261224.md).
 - [x] **CP-ZIP-2 새 제보 반영 최종 ZIP(1557 완료).** 최신 제품/자산 ZIP2,138항목 전수·압축 해제 뒤6언어 표시·생산6회·동봉MOD2개 총14회 정상 종료0, 설치 전파일/보호 불변을 확인했다. [최종 배포/근거](docs/testing/cpp-final-package-1557-20261224.md).
@@ -496,7 +500,7 @@ AGENTS cpppj 3차 문구가 "공식 서버 도메인이 없어 TCP/IP 기반 로
 
 현재(2026-12-24 조사): 세 판본 모두 메타(멀티플레이어 서버, cpppj `R.exe`·elecpj 내장/단독 Node 서버) 접속은 같은 LAN의 UDP 브로드캐스트 검색(State34/35, [1058](docs/exe/cpp-meta-udp-discovery-20261107.md))으로만 서버를 찾는다. cpppj에는 `host:port` 문자열을 해석하는 `RootServerEndpoint.cpp` `ResolveRootServerEndpoint`(포트 없으면 `rootServerBasePort`)와 서버 기록 `endpoint;name;subscriber` 읽기가 이미 있으나, **사용자가 주소를 입력하는 창은 없다.** 로컬 TCP/IP 전투(대기실)는 별도 경로다.
 
-- [ ] **CP-MPIP-1 진입·저장 설계.** Multiplayer 흐름 어디서 "서버 주소 입력"을 받을지(검색 실패/검색 창의 추가 단추 또는 별도 행), 입력 형식(`IPv4[:포트]`, 포트 생략 시 `rootServerBasePort`), 마지막 값 저장(`options.cfg`)과 6개 언어 문구를 정한다. 원본에 없는 UI이므로 원본 동작(UDP 검색)은 그대로 두고 추가 경로로만 둔다. 완료 기준: 설계 문서와 사용자 결정이 필요한 점(진입 위치·기본값)의 목록.
+- [x] **CP-MPIP-1 진입·저장 설계(1560 완료).** Multiplayer 흐름 어디서 "서버 주소 입력"을 받을지(검색 실패/검색 창의 추가 단추 또는 별도 행), 입력 형식(`IPv4[:포트]`, 포트 생략 시 `rootServerBasePort`), 마지막 값 저장(`options.cfg`)과 6개 언어 문구를 정한다. 원본에 없는 UI이므로 원본 동작(UDP 검색)은 그대로 두고 추가 경로로만 둔다. 구현 선택: 기존 Connect 선택 창에 직접 접속/기존 UDP 검색 단추 추가, 기본 원격 주소 없음, 마지막 정규화 주소를 multiplayerServerAddress로 저장한다. 별도 필수 사용자 결정 없음. [계약/검증](docs/exe/cpp-multiplayer-server-address-1560-20261224.md).
 - [ ] **CP-MPIP-2 구현·검증.** 입력한 주소로 UDP 검색을 거치지 않고 TCP 로그인(State 연결 단계)에 들어가 메타 진입·전투 시작까지. 완료 기준: 다른 포트로 띄운 `R.exe`·elecpj 단독 Node 서버에 IP:포트로 접속해 메타 진입, 잘못된 주소·포트의 안내와 메인 메뉴 복귀, 기존 UDP 검색 회귀 없음.
 - [ ] **CP-MPIP-3 문서.** 사용자가 입력한 원격 주소로만 나가는 접속임을 외부 접속 문서(AGENTS "외부 도메인·IP 접속 기능 문서화")에 기록하고 사용법 문서를 갱신한다.
 - 다른 판본(AGENTS `6d57c7d72`, 같은 날 11:05): dotnetpj는 "cpppj의 **3**~15차"로 바뀌어 [DN-MPIP-1](LEFT_JOBS.dotnetpj.md#mp-server-ip)이 요구가 됐고(cpppj 뒤 같은 UI·옵션 키), elecpj는 "그 외 (**3**, 6, 11, 12, 13차 포함)"으로 3차가 포함돼 [EL-MPIP-1](LEFT_JOBS.webpj.md#mp-server-ip)을 등록했다. webpj는 멀티플레이가 없어 해당 없다. elecpj 절의 "멀티플레이는 TCP/IP 기반 로컬 네트워크만 구현한다"(220행)는 그대로라, "외부 중계·시그널링 서버 없이"의 뜻으로 읽고 IP 입력을 구현하되 이 해석은 사용자 확인 질문 D-EL-11로 둔다.

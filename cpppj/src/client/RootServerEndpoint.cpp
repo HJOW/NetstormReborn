@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <charconv>
 #include <stdexcept>
 
 namespace netstorm::client { //동일한 원문 좁은 문자 C문자열만 읽고 DNS를 호출하지 않는다.
@@ -31,5 +32,26 @@ RootServerEndpoint ResolveRootServerEndpoint(std::string_view text,std::uint32_t
     }
     if (!matched) { if (!configuredPort) throw std::logic_error("현재 rootServerBasePort 조회 미연결");result.port=std::bit_cast<std::uint32_t>(configuredPort()); }
     if (port) result.port=port;return result;
+}
+// 원문 서버 목록 parser의 관대한 첫 일치 규칙은 보존하고 화면 입력만 전체 문자열을 검사한다.
+RootServerEndpoint ParseMultiplayerServerAddress(std::string_view text,std::int32_t defaultPort) {
+    while (!text.empty() && (text.front()==' ' || text.front()=='\t')) text.remove_prefix(1); // 붙여 넣은 주소 앞의 수평 공백만 허용한다.
+    while (!text.empty() && (text.back()==' ' || text.back()=='\t')) text.remove_suffix(1); // 주소 뒤의 수평 공백을 제거한다.
+    if (text.empty() || text.size()>=80 || text.find('\0')!=text.npos) throw std::invalid_argument("멀티플레이 서버 주소는 IPv4[:포트] 형식이어야 합니다");
+    RootServerEndpoint result;const auto colon=text.find(':');const auto host=text.substr(0,colon);std::array<unsigned,4> octets{};std::size_t begin{}; // DNS를 조회하지 않는 실제 네 필드와 선택 포트다.
+    for (std::size_t index=0;index<octets.size();++index) { // 정확히 네 개의 십진 옥텟 전체를 소비한다.
+        const auto end=index+1==octets.size() ? host.size():host.find('.',begin);
+        if (end==host.npos || end<=begin) throw std::invalid_argument("멀티플레이 서버 IPv4 필드가 부족합니다");
+        const auto parsed=std::from_chars(host.data()+begin,host.data()+end,octets[index]);
+        if (parsed.ec!=std::errc{} || parsed.ptr!=host.data()+end || octets[index]>255) throw std::invalid_argument("멀티플레이 서버 IPv4 필드 범위 오류");
+        if (index) result.host+='.';result.host+=std::to_string(octets[index]);begin=end+1;
+    }
+    if (!octets[0] || octets[0]>=224) throw std::invalid_argument("멀티플레이 서버에는 유니캐스트 IPv4 주소를 입력해야 합니다");
+    if (colon==text.npos) { if (defaultPort<1 || defaultPort>65535) throw std::invalid_argument("멀티플레이 서버 기본 포트 범위 오류");result.port=static_cast<std::uint32_t>(defaultPort); }
+    else {
+        const auto port=text.substr(colon+1);const auto parsed=std::from_chars(port.data(),port.data()+port.size(),result.port);
+        if (port.empty() || parsed.ec!=std::errc{} || parsed.ptr!=port.data()+port.size() || !result.port || result.port>65535) throw std::invalid_argument("멀티플레이 서버 포트는 1..65535 범위여야 합니다");
+    }
+    return result;
 }
 }

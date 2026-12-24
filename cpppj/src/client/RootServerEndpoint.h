@@ -13,4 +13,5 @@ struct RootServerEndpoint { //원문 지역80BYTE에서 선택한 host와 별도
 };
 void ReadRootServerRecord(std::string_view record,std::span<char> endpoint,std::span<char> name,std::int32_t* subscriber); //00458e70의 선택 출력0→첫';' 패턴→최대크기-1 복사/선택 subscriber atol이다. 빈 span/null은 원문 NULL 출력이다.
 RootServerEndpoint ResolveRootServerEndpoint(std::string_view text,std::uint32_t port,const std::function<std::int32_t()>& configuredPort); //004b3ed0의80BYTE 복사/첫([^:]*):([0-9]+) 선택→기본 포트 조회→명시 포트 우선이다.
+RootServerEndpoint ParseMultiplayerServerAddress(std::string_view text,std::int32_t defaultPort); // 사용자 입력 전용 IPv4[:포트]를 엄격히 검사하고 정규화한다. 실패는 invalid_argument이며 DNS/소켓을 호출하지 않는다.
 }
