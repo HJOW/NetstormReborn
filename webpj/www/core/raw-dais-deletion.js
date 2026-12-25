@@ -190,8 +190,8 @@ export class RawDaisDeletion {
             visited.add(found);
             const raw = pool.slot(found);
             const next = read(raw, 4, 2);
-            if (raw[TYPE_AT] <= 69) {
-                if (raw[TYPE_AT] < 10 || raw[TYPE_AT] >= host.processTypeEnd) throw new Error('다이스 제단 process finder isProcess assert');
+            // 프로세스 Form 만 본다. 원본 필터(0x4b1bf0)는 TYPE 10 미만과 프로세스 끝 이상을 건너뛴다(전에는 오류로 옮겨 제단에 메뉴·비용 표시가 붙은 채 희생이 끝나면 멈췄다. 2026-12-25 E3024).
+            if (raw[TYPE_AT] >= 10 && raw[TYPE_AT] <= 69 && raw[TYPE_AT] < host.processTypeEnd) {
                 const process = host.fromForm(found);
                 if (!process) throw new Error('다이스 제단 실제 Kernel 프로세스 누락');
                 const formType = pool.slot(process.form)[TYPE_AT];

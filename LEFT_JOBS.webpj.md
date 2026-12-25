@@ -34,6 +34,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.1 현재 값 (2026-12-23 E2985)
 
+**2026-12-25 E3024.** 제단에 메뉴나 비용 표시가 붙은 채 희생이 끝나면 진행이 멈추던 문제를 고쳤다. webpj·elecpj 공통이고 cpppj에도 같은 결함이 있다([기록](docs/webpj-dais-gump-on-altar-3024-20261225.md)).
+
 **2026-12-25 E3023.** elecpj의 LAN 선택 창(Local TCP/IP Battle)에서 Cancel이 화면 밖으로 나가던 문제를 고쳤다. 선택을 cpppj처럼 세로 메뉴로 바꿨다([기록](docs/elecpj-lan-choice-menu-3023-20261225.md)).
 
 **2026-12-25 E3022.** cpppj·dotnetpj에서 지운 맵이 elecpj의 Edit을 처음 열 때 다시 나타나던 문제를 고쳤다. elecpj에서 먼저 지운 맵은 cpppj·dotnetpj를 처음 열 때 다시 나온다([기록](docs/elecpj-shared-ledger-3022-20261225.md)).

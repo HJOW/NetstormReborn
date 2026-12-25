@@ -347,8 +347,8 @@ test('RawDaisDeletion.finishForms: 제단의 현재 Form 사슬을 다음 링크
     attach(noise, regularType, 24);
     noise.world.pool.physical(7)[8] = 0xff;
     assert.deepEqual(run(noise), [5]);
-    // 프로세스 Form TYPE 범위: 10 미만은 isProcess 진단 오류, 63(processTypeEnd) 이상 69 이하도 오류이며 70 이상은 프로세스가 아니라 건너뛴다.
-    for (const [type, fails] of [[9, true], [10, false], [62, false], [63, true], [64, true], [69, true], [70, false], [100, false]]) {
+    // 프로세스 Form TYPE 범위: 원본 필터(0x4b1bf0)처럼 10 미만(메뉴·비용 표시 3 등)과 63(processTypeEnd) 이상은 프로세스가 아니라 건너뛴다(2026-12-25 E3024, 전에는 오류 기대).
+    for (const type of [3, 9, 10, 62, 63, 64, 69, 70, 100]) {
         const w = scene();
         const process = type >= 10 && type <= 62 ? attach(w, type, 25) : null;
         const slot = process ? process.form : 12;
@@ -360,9 +360,7 @@ test('RawDaisDeletion.finishForms: 제단의 현재 Form 사슬을 다음 링크
         if (type === 10 || type === 62) {
             // Kernel 에 프로세스가 있는 정상 Form 이다(이벤트 25 라 완료는 부르지 않는다).
             assert.deepEqual(run(w), []);
-        } else if (fails && type !== 70) {
-            assert.throws(() => run(w), /isProcess assert/, `TYPE ${type}`);
-        } else if (type >= 70) {
+        } else {
             assert.deepEqual(run(w), [], `TYPE ${type}`);
         }
     }
