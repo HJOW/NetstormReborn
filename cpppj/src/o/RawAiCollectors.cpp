@@ -66,6 +66,7 @@ void RawAiCollectors::DeployWithNotice(std::uint32_t token,std::uint32_t type,fl
 }
 // 매 시도에 경계를 snapshot하고 y→x 순서로 두 원본 난수를 소비한다.
 void RawAiCollectors::PlaceInHome(std::uint32_t token,std::uint32_t type) const {
+    if (hooks_.enforceFunds && !Need(hooks_.canAfford,"AI 본섬 수집자 현재 비용 검사 미연결")(token,type)) return; //11.01: 특수 분기도 난수/공간/통지 전에 현재 자금을 확인한다.
     // 공간과 실제 공급이 허용한 첫 후보만 배치하고 최대20회 뒤에는 아무 조각도 만들지 않는다.
     for (std::int32_t remaining=kAttempts;remaining!=0;--remaining) {
         const auto left=std::bit_cast<float>(Field(token,0x270)),top=std::bit_cast<float>(Field(token,0x274)),right=std::bit_cast<float>(Field(token,0x278)),bottom=std::bit_cast<float>(Field(token,0x27c));

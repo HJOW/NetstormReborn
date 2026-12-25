@@ -71,4 +71,11 @@ TEST_CASE(AiDeployment_SelectedMissingEffectsPreservePrefix) {
 TEST_CASE(AiDeployment_CurrentInputsAfterChildEffects) {
     DeploymentInput input;input.hooks.reserveRegular=[&] { input.Field(0x224,std::bit_cast<std::uint32_t>(5.5F));input.Field(0x260,3);return true; };input.hooks.addRegular=[&](Sid form,float duration) { input.timers.emplace_back(form,duration);input.types[input.type].cost=12.5F; };input.hooks.request=[&](const auto& request) { CHECK(input.move);input.requests.push_back(request);input.now+=1; };input.Make().Place(input.token,input.type,10,11,0,0);CHECK(input.owners==std::vector<std::uint32_t>({2}) && input.timers[0].second==5.5F && input.requests[0].player==3 && input.Field(0x2d8)==988 && input.Time(0x5b8)==input.now+20 && !input.move);
 }
+// 최종 제품 관문은 앞선 선택 뒤 바뀐 현재 예산을 읽고, 부족하면 생산 조각/예약/요청의 어떤 효과도 내지 않는다.
+TEST_CASE(AiDeployment_ProductFundsGateRunsBeforeProductEffects) {
+    DeploymentInput input;input.Field(0x2d8,122);input.hooks.canSpend=[&](auto token,auto type) { CHECK(token==input.token && type==input.type);return input.Make().CanAfford(token,type); };
+    const auto original=input.product;input.Make().Place(input.token,input.type,10,11,0,0);CHECK(input.trace.empty() && input.product==original && input.born.empty() && input.Field(0x2d8)==122);
+    input.Field(0x2d8,123);input.Make().Place(input.token,input.type,10,11,0,0);CHECK(input.product.value==0 && input.Field(0x2d8)==0 && input.requests.size()==1);
+}
+
 }

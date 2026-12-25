@@ -82,7 +82,12 @@ void RawCarrierInput::Acknowledge(o::Sid parent,std::int32_t index) const {
     if (Raw(parent)[10]==state_.golemType) { if (index<0 || index>4) index=Need(hooks_.random)(0,4000)/1000;Need(hooks_.namedSound)(false,static_cast<std::uint32_t>(index));return; }
     Need(hooks_.sound)(audio_[Type(parent)].moveSound);
 }
-// 클릭 전의TYPE 포인터와 클릭 후 현재owner/전역을 원문 시점에 각각 읽는다.
+// 캠페인은 시계를 조회하지 않고, 일반 전투는 현재 벽시각을 읽은 뒤 희생 기한을 비교한다.
+bool CarrierSacrificeTooEarly(bool missionPost,const std::function<double()>& wallSeconds,const std::function<double()>& captureEnd) {
+    if (missionPost) return false;
+    const auto now=Need(wallSeconds)();return now<Need(captureEnd)(); // 원본54dbbc는 시작의0 이외 writer가 없어 개발자 우회는 활성화되지 않는다.
+}
+// 클릭 평가와 같은 현재 역할·내용물로 의식 요청을 분배한다.
 void RawCarrierInput::Commit(std::uint32_t number,o::RawPathPoint point) const {
     const auto snap=RawCarrierDropPoint::Snap({point.x,point.y});point={snap[0],snap[1]};if (!number) { Need(hooks_.highlight)(0);return; }const auto parent=Number(number);if (Raw(parent)[40]&1U) return;const auto type=Type(parent);
     if (types_[type].flags2&0x20000U) { if (point.x<=7.0F) point.x=7.0F;if (point.y<=5.0F) point.y=5.0F; }

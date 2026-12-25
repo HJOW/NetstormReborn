@@ -13,6 +13,7 @@ struct AiCollectorsGlobals {
 };
 // 이미 복원된 실제 생산/비용/배치와 현재 사제 상태·로그/음향을 연결한다.
 struct AiCollectorsHooks {
+    bool enforceFunds{}; //11.01 제품은 취약 사제용 특수 비행 수집자도 본섬 배치 직전에 자금을 검사한다. 원문 재생 기본값은 거짓이다.
     std::function<Sid(std::uint32_t,std::uint32_t)> product; //00410360/004103c0의 같은 본체→현재 기술부모 mask8 조회다.
     std::function<bool(std::uint32_t,std::uint32_t)> canAfford; //00410280의 실제 signed 비용/지갑 비교다.
     std::function<std::int32_t(Sid)> maxHitPoints; //004adcb0의 현재 최대HP이며 실제HP는 호출 전에 저장한다.

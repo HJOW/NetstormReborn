@@ -81,7 +81,13 @@ std::int32_t RawAiFactoryProduction::CountProducts(Sid factory) const {
 void RawAiFactoryProduction::Manage(std::uint32_t token) const {
     if (!Field(token,0x294) || Field(token,0x298)==Need(globals_.invalidGraph,"AI 시설 생산 현재 무효 그래프 조회 미연결")() || !Ready(token)) return;
     if (Signed(Field(token,0x314))<1) {
-        if (!Field(token,0x314) && Field(token,0x2cc) && Signed(Field(token,0x2d8))>Signed(kUpgradeBudget) && Signed(Field(token,0x320))>0) { const auto value=Item(token,0x318,0);Need(hooks_.upgrade,"AI 시설 업그레이드00453bf0 실제 요청 미연결")(PhysicalSid(value));Remove(token,0x318,value);Action(token,AiFactoryAction::Upgrade,0); }
+        if (!Field(token,0x314) && Field(token,0x2cc) && Signed(Field(token,0x320))>0) {
+            if (!hooks_.canUpgrade && Signed(Field(token,0x2d8))<=Signed(kUpgradeBudget)) return; //원문 재생은 자금 관문 전 대기 포인터를 읽지 않는다.
+            const auto value=Item(token,0x318,0);const auto factory=PhysicalSid(value); //부족한 시설은 대기 큐에 남겨 다음 판단 때 다시 검사한다.
+            const bool allowed=hooks_.canUpgrade ? hooks_.canUpgrade(token,factory):Signed(Field(token,0x2d8))>Signed(kUpgradeBudget); //제품은 고정1199 대신 실제 비용을 쓴다.
+            if (!allowed) return;
+            Need(hooks_.upgrade,"AI 시설 업그레이드00453bf0 실제 요청 미연결")(factory);Remove(token,0x318,value);Action(token,AiFactoryAction::Upgrade,0);
+        }
         return;
     }
     const auto value=Item(token,0x30c,0);const auto factory=PhysicalSid(value);const auto level=Need(hooks_.level,"AI 시설 현재 가상level 미연결")(factory);const auto capacity=Signed(level+2U),count=CountProducts(factory);const auto type=SelectTechnology(token,Theme(factory));
@@ -89,7 +95,7 @@ void RawAiFactoryProduction::Manage(std::uint32_t token) const {
     Remove(token,0x30c,value);if (type && Signed(Need(hooks_.level,"AI 시설 현재 가상level 재조회 미연결")(factory))<2 && SelectTechnology(token,Theme(factory))) Append(token,0x318,value);
 }
 // 큐가 가득 차도 비용/데모 처리는 계속하며 중복 시설도 원본처럼 추가한다.
-void RawAiFactoryProduction::Upgraded(std::uint32_t token,Sid factory) const { Append(token,0x30c,factory.value);const auto delta=Truncate(-static_cast<double>(Type(pool_.Slot(factory)[10]).cost));Field(token,0x2d8,Field(token,0x2d8)+delta);if (Need(hooks_.demo,"AI 업그레이드 현재 데모 판정 미연결")()) { const auto wallet=Signed(Field(token,0x2d8));Field(token,0x2d8,static_cast<std::uint32_t>(wallet>1190 ? wallet : 1190)); } }
+void RawAiFactoryProduction::Upgraded(std::uint32_t token,Sid factory,bool paid) const { Append(token,0x30c,factory.value);if (paid) return;const auto delta=Truncate(-static_cast<double>(Type(pool_.Slot(factory)[10]).cost));Field(token,0x2d8,Field(token,0x2d8)+delta);if (Need(hooks_.demo,"AI 업그레이드 현재 데모 판정 미연결")()) { const auto wallet=Signed(Field(token,0x2d8));Field(token,0x2d8,static_cast<std::uint32_t>(wallet>1190 ? wallet : 1190)); } }
 // 같은 실제 월드 연결 확인용 풀이다.
 const SidPool& RawAiFactoryProduction::Pool() const { return pool_; }
 }

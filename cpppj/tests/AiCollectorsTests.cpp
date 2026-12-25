@@ -116,4 +116,12 @@ TEST_CASE(AiCollectors_PhysicalAndSelectedMissingContracts) {
     CollectorsInput input;auto collectors=input.Make();Put(input.pool.AllocatedBytes(input.priest),26,50);CHECK(!collectors.Vulnerable(input.priest));Put(input.pool.AllocatedBytes(input.priest),26,49);CHECK(collectors.Vulnerable(input.priest));input.Field(0x2e4,1);input.Field(0x2dc,input.memory.Allocate(1));CHECK(Throws([&] { collectors.HasFlying(input.token); }));
     CollectorsInput missing;missing.hooks.mayPlace={};CHECK(Throws([&] { missing.Make().Ensure(missing.token); }));CHECK(missing.deployed.empty() && missing.Time(0x5a8)==0);CollectorsInput zero;zero.Bounds(16,32,80,32);CHECK(Throws([&] { zero.Make().PlaceInHome(zero.token,133); }));CollectorsInput unordered;unordered.Due(0x5a8,std::numeric_limits<double>::quiet_NaN());unordered.Make().Ensure(unordered.token);CHECK(unordered.deployed.empty() && unordered.productQueries.size()==2);
 }
+// 취약 사제용 특수 비행 분기도 제품에서는 자금이 없으면 후보 난수/배치/통지 없이 끝난다.
+TEST_CASE(AiCollectors_ProductFundsGateCoversVulnerableFlyingBranch) {
+    CollectorsInput input;input.hooks.enforceFunds=true;input.affordable=false;input.random.SetState(1);input.Field(0x248,0x100);input.Field(0x28c,2);input.Field(0x2cc,1);
+    GameRandom expected{1};static_cast<void>(expected.Next(1000));input.Make().Ensure(input.token);
+    CHECK(input.affordQueries==std::vector<std::uint32_t>({134}) && input.candidates.empty() && input.deployed.empty() && input.random.State()==expected.State() && !input.Time(0x5a8));
+    input.affordable=true;input.random.SetState(1);input.Make().Ensure(input.token);CHECK(input.deployed.size()==1 && std::get<0>(input.deployed[0])==134);
+}
+
 }

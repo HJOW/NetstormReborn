@@ -40,6 +40,8 @@ struct CarrierInputHooks {
     std::function<void(bool,std::uint32_t)> namedSound; //4a9cb0의 현재 사제/골렘 이름 표 인덱스다. 인접 index4도 경계에 그대로 전달한다.
     std::function<void(std::uint32_t)> sound; //4a9550(handle,0,0,0,1,0)의 실제 음향이다.
 };
+// 원문447a50의 캠페인 억제와 현재 벽시각/희생 기한 비교다. clock 효과 뒤 현재 기한을 읽는다.
+bool CarrierSacrificeTooEarly(bool missionPost,const std::function<double()>& wallSeconds,const std::function<double()>& captureEnd);
 // 참조 대상은 현재 입력 몸체보다 오래 살아야 하며 별도 경로나 선택 사본을 만들지 않는다.
 class RawCarrierInput {
 public:

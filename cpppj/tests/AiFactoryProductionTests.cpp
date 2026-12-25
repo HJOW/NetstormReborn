@@ -85,4 +85,13 @@ TEST_CASE(AiFactoryProduction_UpgradedRequeuesAndSubtractsTypeCost) {
 TEST_CASE(AiFactoryProduction_UpgradedFullQueueAndCurrentDemoWallet) {
     FactoryAiInput input;input.Field(0x314,4);input.types[85].cost=1500.75F;input.hooks.demo=[&] { CHECK(input.Field(0x314)==4 && std::bit_cast<std::int32_t>(input.Field(0x2d8))==-300);input.Field(0x2d8,1400);return true; };input.Make().Upgraded(input.token,input.factory);CHECK(input.Field(0x314)==4 && input.Field(0x2d8)==1400);input.hooks.demo=[] { return true; };input.Make().Upgraded(input.token,input.factory);CHECK(input.Field(0x2d8)==1190);
 }
+// 제품 정책은 실제 비용과 같으면 허용하고 부족하면 큐/기한을 그대로 남긴다. 원문1199 경계 시험은 위에서 유지한다.
+TEST_CASE(AiFactoryProduction_ProductFundsPolicyReplacesFixedBudgetAndPaidCompletion) {
+    FactoryAiInput input;input.Field(0x314,0);input.Field(0x320,1);Put(input.memory.Bytes(input.Field(0x318)),0,input.factory.value);input.types[85].cost=800;input.Field(0x2d8,799);
+    input.hooks.canUpgrade=[&](auto token,Sid factory) { CHECK(token==input.token && factory==input.factory);return input.Field(0x2d8)>=800; };
+    input.Make().Manage(input.token);CHECK(!input.upgrades && input.Field(0x320)==1 && input.Time(0x5a8)==0);
+    input.Field(0x2d8,800);input.Make().Manage(input.token);CHECK(input.upgrades==1 && input.Field(0x320)==0);
+    input.Field(0x2d8,0);input.hooks.demo={};input.Make().Upgraded(input.token,input.factory,true);CHECK(input.Field(0x314)==1 && input.Field(0x2d8)==0);
+}
+
 }

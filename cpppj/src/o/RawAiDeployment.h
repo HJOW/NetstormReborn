@@ -23,6 +23,7 @@ struct AiDeploymentHooks {
     std::function<void(ConstructionLocalRequest)> localPlace; //004433b0의 실제 로컬 예측/서버 송신이다.
     std::function<bool()> demo; //00463b50의 현재 데모 여부다.
     std::function<void(std::string_view)> assertion; //원본 진단 뒤 계속하는 장치 효과다.
+    std::function<bool(std::uint32_t,std::uint32_t)> canSpend; //11.01 제품은 실제 배치 직전 같은 AI의 현재 자금/유효 비용을 재검사한다. 없으면 원본 재생 계약이다.
 };
 // 실제 내용물과 본체 지갑만 변경하며 별도 SP 차감이나 임시 전략을 만들지 않는다.
 class RawAiDeployment {

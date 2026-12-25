@@ -134,6 +134,7 @@
 #include "o/RawMissionAiSettings.h"
 #include "client/RawCampaignCursor.h"
 #include "client/PriestPlacementAssets.h"
+#include "o/RawPriestPlacementTerrain.h" // 해방 사제는 일반 Canon과 다른 원문 사제 지형/충돌 체인을 사용한다.
 #include "client/ClientConstructionGlobals.h" // Native 건설 상태와 그 실제 owner를 Session 교체 뒤에도 유지한다.
 #include "client/RawCampaignGunQueries.h"
 #include "o/RawGunBlocker.h"
@@ -729,6 +730,13 @@ struct RawCampaignSession::Impl {
     std::uint32_t tutorialContainedCommand{0x030000b1U},tutorialTechnologyCommand{0x020000b5U},tutorialCaptureCommand{0x020000d7U},tutorialAscendCommand{0x020000dfU}; // 보호PE5429b8/5429c8/542a50/542a70의 실제 큐 사건이다.
     std::unique_ptr<RawCampaignAssetBindings> assetBindings; // 실제 저장 건물 후처리와 Gun/Regular다.
     CanonPlacementPipelineState localGameplayPlacement;CanonPlacementPipelineState& gameplayPlacement{world.Storage()->UsesNativeTransmissionDevices() ? services.constructionGlobals->PlacementState():localGameplayPlacement}; //Native는같은장기커서/요청상태를빌리고독립typed만지역상태를소유한다.
+    PriestPlacementTerrainState priestPlacementTerrainState; // 사제 전용 지역 누적 배열이며 미리보기·충돌 전역은 일반 배치와 공유한다.
+    std::unique_ptr<RawPriestPlacementTerrain> priestPlacementTerrain; // 현재 원본 surface 지도에서 사제 지형 효과를 계산한다.
+    std::unique_ptr<RawPriestPlacementGeometry> priestPlacementGeometry; // 실제 사제 Canon 순회와 지형 모양 경계를 연결한다.
+    std::unique_ptr<RawPriestPlacementCollision> priestPlacementCollision; // 현재 해시 후보의 무시·충돌·지형 효과를 판정한다.
+    std::unique_ptr<RawPriestPlacementPreview> priestPlacementPreview; // 일반 배치와 같은 차단 배열을 사제 후보에도 사용한다.
+    std::unique_ptr<RawPriestPlacementShape> priestPlacementShape; // 같은 보호 SHP와 핫스폿으로 사제 여백을 계산한다.
+    std::unique_ptr<RawPriestPlacement> priestPlacement; // 해방 사제 나선 탐색에 연결한 최종 원문 배치 접두다.
     std::array<CanonPlacementIslandRegion,100> gameplayRegions{}; // 같은 원본32바이트 섬 기록의 현재 제한/존재 view다.
     std::unique_ptr<RawCanonPlacementPipeline> localGameplayPipeline;RawCanonPlacementPipeline* gameplayPipeline{}; //Native전체배치본체는장기owner를빌리고독립typed만지역본체를소유한다.
     CanonPlacementPipelineState placement; // 실제 공간/기하/지형 허용 상태다.
@@ -2794,6 +2802,27 @@ struct RawCampaignSession::Impl {
         }
     }
     // 실제 AI 계산/색 표/섬 프레임은 Session이 연결하고 언어/채팅/표시 통지는 외부 소비자에 남긴다.
+    // 11.01 생산 정책은 같은 현재 Player가 소유한 실제 본체만 선택한다. 원문 분석 모듈의 기본 호출 계약은 바꾸지 않는다.
+    std::uint32_t AiOwnerToken(Sid object) const {
+        const auto owner=core.pool.Slot(object)[34];if (!owner) return 0;if (owner>=9) throw std::out_of_range("AI 생산 현재 owner 범위");return Read(players,owner*0xb4U+0xb0U);
+    }
+    // 선택/검색 뒤의 오래된 예산 대신 실제 배치 직전의 유효 비용과 같은 AI 지갑을 읽는다.
+    bool AiCanSpend(std::uint32_t token,std::uint32_t type) const {
+        const auto body=aiMemory.Bytes(token);const auto owner=Read(body,0x260);if (!owner || owner>=9 || Read(players,owner*0xb4U+0xb0U)!=token) return false;
+        const auto cost=hp.TypeCostUnits(type);return cost>=0 && std::bit_cast<std::int32_t>(Read(body,0x2d8))>=cost;
+    }
+    // 업그레이드 시작에는 진행 중 여부도 검사하고, 사람 플레이어는 기존 입력 부모의 자금 검사를 유지한다.
+    bool AiMayRequestUpgrade(Sid parent) const {
+        const auto token=AiOwnerToken(parent);return !token || (AiCanSpend(token,core.pool.Slot(parent)[10]) && (!factoryUpgrade || !factoryUpgrade->IsUpgrading(parent)));
+    }
+    // 송신 대기 사이의 다른 지출/소유자 변경을 실제58h 수신에서 다시 검사한다. 거절한 요청은 대기 그림/큐를 반납해 다음 판단에 재시도한다.
+    bool AiMayReceiveUpgrade(Sid parent,std::int32_t cost) {
+        const auto token=AiOwnerToken(parent);if (!token) return true;
+        if (core.processes.FindEvent(parent,3)) return false; //같은 업그레이드의 중복 수신은 차감과 완료 사건을 늘리지 않는다.
+        if (cost>=0 && std::bit_cast<std::int32_t>(Read(aiMemory.Bytes(token),0x2d8))>=cost) return true;
+        while (auto* pending=core.processes.FindEvent(parent,4)) core.processes.Kill(*pending,0); //AI 요청 대기만 제거하며 진행 중인 event3은 위에서 보존한다.
+        aiFactoryProduction->Upgraded(token,parent,true);return false;
+    }
     void ConnectAi() {
         auto hooks=services.ai.participation; // brain 수명은 외부 관찰 callback에 맡기지 않는다.
         const auto otherAssign=hooks.assignConnection; //독립검사의실제전송경계는로컬연결을선택하지않을때유지한다.
@@ -2896,7 +2925,7 @@ struct RawCampaignSession::Impl {
         preparation.pointDistance=[](auto source,auto target) { const double dx=static_cast<double>(source[0])-target[0],dy=static_cast<double>(source[1])-target[1];return std::sqrt(dx*dx+dy*dy); }; //0041cfc0은 두 사제의 raw 좌표 snapshot이며 발 중심을 추가하지 않는다.
         preparation.graph=[this](auto sid) { return anchor->GraphFor(sid); }; // 기존 DWORD getter가0/물리 범위를 원본 위치에서 검사한다.
         preparation.regionBounds=[this](auto region) { const auto bounds=chunks.Bounds(region);return std::array<float,4>{static_cast<float>(bounds.left*16),static_cast<float>(bounds.top*16),static_cast<float>(bounds.right*16),static_cast<float>(bounds.bottom*16)}; }; //00432210→0040d900의 실제 청크 범위를 칸 단위로 변환한다.
-        preparation.storedSp=[this](auto owner) { return std::bit_cast<float>(sp.Get(owner)); };preparation.addLocalSp=[this](float delta) { hp.AddSp(playerState.battleOwner,delta); }; // 같은 지갑 가산·SP 난수/표시 순서를 우회하지 않는다.
+        preparation.storedSp=[this](auto owner) { return std::bit_cast<float>(sp.Get(owner)); };preparation.addLocalSp=[this](float delta) { const auto owner=playerState.battleOwner;const auto current=std::bit_cast<float>(sp.Get(owner));sp.Set(owner,std::bit_cast<std::uint32_t>(static_cast<float>(static_cast<double>(current)+delta)));if (services.refreshSp) services.refreshSp(); }; //11.01: 지갑을 표시 SP로 동기화하는 차이는 새 수입/지출이 아니므로 같은 지갑에 재가산하지 않는다.
         preparation.demo=[this] { return services.missionOutcome.demo(); };preparation.knowledgeOpen=[this] { return cursorDrop.lockDepth==0; }; //00445330의 실제 공유 잠금 DWORD를 읽는다.
         preparation.blockingGumpOpen=[this] { if (!services.ai.blockingGumpOpen) throw std::logic_error("AI 현재 차단 Gump 조회 미연결");return services.ai.blockingGumpOpen(); };preparation.initialScan=[this](auto token) { aiWorld->FullScan(token); };
         aiPreparation=std::make_unique<RawAiPreparation>(aiMemory,core.pool,players,alliances,AiPreparationGlobals{playerState.battleOwner,playerState.playerKnown,noRegion,[this] { return static_cast<std::uint32_t>(core.bookkeeping.invalidGraph); },core.processState.Now()},std::move(preparation));
@@ -2914,8 +2943,9 @@ struct RawCampaignSession::Impl {
         deployment.addRegular=[this](Sid parent,float duration) { if (!aiPendingRegular) throw std::logic_error("AI 배치 실제 Regular 예약 누락");auto* memory=aiPendingRegular.release();std::destroy_at(memory);std::construct_at(memory,0U,duration);auto* attached=static_cast<RegularProcess*>(core.processes.AttachRegular(std::unique_ptr<RegularProcess>(memory),parent));if (!attached) throw std::logic_error("AI 배치 실제 Regular 부착 실패");attached->ResetTask(0U,core.processState.Now()); };
         deployment.request=[this](const ConstructionConfirmRequest& request) { PrepareConstruction();static_cast<void>(construction->Request(request)); };deployment.localPlace=[this](ConstructionLocalRequest request) { if (!cursor) throw std::logic_error("AI 배치 실제 로컬4433b0 미설치");cursor->PlaceLocal(request); };
         deployment.demo=[this] { return services.missionOutcome.demo()!=0; };deployment.assertion=[this](std::string_view text) { if (!services.ai.assertion) throw std::logic_error("AI 배치 원본 진단 미연결");services.ai.assertion(text); };
+        deployment.canSpend=[this](auto token,auto type) { return AiCanSpend(token,type); }; //11.01: 모든 AI 배치 caller의 마지막 현재 자금 관문이다.
         aiDeployment=std::make_unique<RawAiDeployment>(aiMemory,core.pool,core.types,*contained,AiDeploymentGlobals{assetState.Boss(),constructionState.notice.moveLocalBuilder,core.processState.Now()},std::move(deployment));
-        AiCollectorsHooks collectors;collectors.product=[this](auto token,auto type) { return aiStrategySetup->FindProduct(token,type); };collectors.canAfford=[this](auto token,auto type) { return aiDeployment->CanAfford(token,type); };collectors.maxHitPoints=[this](Sid sid) { return hp.MaxHitPoints(sid); };
+        AiCollectorsHooks collectors;collectors.enforceFunds=true;collectors.product=[this](auto token,auto type) { return aiStrategySetup->FindProduct(token,type); };collectors.canAfford=[this](auto token,auto type) { return aiDeployment->CanAfford(token,type); };collectors.maxHitPoints=[this](Sid sid) { return hp.MaxHitPoints(sid); };
         collectors.enemyAvailable=[this](auto owner) { return AiEnemyAvailable(owner); };
         collectors.mayPlace=[this](const CanonPlacementQuery& query) { PrepareConstruction();return MayPlaceGameplay(query); };collectors.deploy=[this](auto token,auto type,float x,float y,auto argument,auto direction) { aiDeployment->Place(token,type,x,y,argument,direction); };
         collectors.hasEnergy=[this](auto type,float x,float y,auto owner) { std::string text;return energySupply->Evaluate(text,x,y,type,owner)!=0; }; // 커서/저장 후보와 같은 실제 공급 장부·TYPE·동맹으로 본섬 수집자도 판정한다.
@@ -2928,6 +2958,7 @@ struct RawCampaignSession::Impl {
         factories.level=[this](Sid factory) { const auto table=Read(core.pool.Slot(factory),0);if (table!=0x509148U && table!=0x509210U) throw std::logic_error("AI 시설 가상level80 미지원 실제 표");return VirtualCount(factory); };
         // 같은58h요청/수신/실제Regular그림·완료가 연결된 원본 업그레이드 경로를 선택한다.
         factories.upgrade=[this](Sid parent) { factoryUpgradeCommand->Request(parent); };factories.demo=[this] { return services.missionOutcome.demo()!=0; };factories.log=[this](auto token,AiFactoryAction action,auto type) { if (!services.player.log) throw std::logic_error("AI 시설 생산 현재 로그 미연결");std::string message="Upgrade factory!\n";if (action==AiFactoryAction::AddedProduct) { if (type>=core.types.size()) throw std::out_of_range("AI 시설 생산 로그 TYPE 범위");message="Added "+core.types[type].name+" to factory.\n"; }services.player.log(aiFactoryLog,"AI"+std::to_string(std::bit_cast<std::int32_t>(Read(aiMemory.Bytes(token),0x260)))+": "+message+"\n"); };
+        factories.canUpgrade=[this](auto token,Sid parent) { return AiOwnerToken(parent)==token && AiMayRequestUpgrade(parent); }; //실제 시설 소유자와 현재 비용/지갑을 확인하고 부족하면 큐를 남긴다.
         aiFactoryProduction=std::make_unique<RawAiFactoryProduction>(aiMemory,core.pool,core.types,contentFinder,AiFactoryProductionGlobals{core.processState.Now(),[this] { return static_cast<std::uint32_t>(core.bookkeeping.invalidGraph); }},std::move(factories));
         AiDrySpotHooks dry;dry.energy=[this](std::string& text,float x,float y,auto type,auto owner) { return energySupply->Evaluate(text,x,y,type,owner); };dry.log=[this](auto token,bool fake) { if (!services.player.log) throw std::logic_error("AI DrySpot 실제 로그 미연결");services.player.log(aiDrySpotLog,"AI"+std::to_string(std::bit_cast<std::int32_t>(Read(aiMemory.Bytes(token),0x260)))+": "+(fake ? "Killed Fake Dry Spot\n" : "Killed Dry Spot\n")+"\n"); };
         aiDrySpots=std::make_unique<RawAiDrySpots>(aiMemory,core.pool,std::move(dry));
@@ -3287,6 +3318,7 @@ struct RawCampaignSession::Impl {
         FactoryUpgradeCommandHooks upgrade;upgrade.cost=[this](auto type) { return hp.TypeCostUnits(type); };upgrade.addSp=[this](auto owner,float delta) { hp.AddSp(owner,delta); };
         upgrade.reserveShared=[this] { try { factoryUpgradePending=std::make_unique<RegularProcess>(0U,0.0F);return true; }catch (const std::bad_alloc&) { return false; } };upgrade.addShared=[this](Sid parent,auto event,float delay) { if (!factoryUpgradePending) throw std::logic_error("Factory 업그레이드 실제 SharedRegular 예약 누락");auto* memory=factoryUpgradePending.release();std::destroy_at(memory);std::construct_at(memory,event,delay);auto* attached=static_cast<RegularProcess*>(core.processes.AttachRegular(std::unique_ptr<RegularProcess>(memory),parent,true));if (!attached) throw std::logic_error("Factory 업그레이드 실제 SharedRegular 부착 실패");attached->ResetTask(event,core.processState.Now()); };
         upgrade.send=[this](auto target,std::span<const std::uint8_t> packet) { if (!services.carrierRequest) throw std::logic_error("Factory 업그레이드 실제 요청 송신 미연결");services.carrierRequest(static_cast<std::int32_t>(target),packet); };upgrade.broadcast=[this](std::span<const std::uint8_t> packet) { broadcast->Send(packet); };upgrade.log=[this](auto kind,std::string_view text) { if (!services.player.log) throw std::logic_error("Factory 업그레이드 실제 로그 미연결");services.player.log(kind,text); };upgrade.assertion=[](std::string_view text) { std::fprintf(stderr,"Factory 업그레이드 원본 진단: %.*s\n",static_cast<int>(text.size()),text.data()); };
+        upgrade.canRequest=[this](Sid parent) { return AiMayRequestUpgrade(parent); };upgrade.canReceive=[this](Sid parent,auto cost) { return AiMayReceiveUpgrade(parent,cost); }; //11.01 AI 업그레이드의 송신 전/실제 수신 전 자금 관문이다.
         factoryUpgradeCommand=std::make_unique<RawFactoryUpgradeCommand>(core.pool,core.types,FactoryUpgradeCommandState{assetState.Boss(),gunState.checking,core.processState.Now()},std::move(upgrade));
         ConnectFactoryUpgrade();
         ConnectFactoryInput();
@@ -3303,7 +3335,8 @@ struct RawCampaignSession::Impl {
         FactoryUpgradeHooks hooks;hooks.level=[this](Sid parent) { const auto table=Read(core.pool.Slot(parent),0);if (table!=0x509148U && table!=0x509210U) throw std::logic_error("업그레이드 현재Factory level 가상표 미복원");return VirtualCount(parent); };hooks.setLevel=[this](Sid parent,std::uint32_t value) { assetBindings->SetState(parent,value); };hooks.maxHp=[this](Sid parent) { return hp.MaxHitPoints(parent); };hooks.adjustFrame=[this](Sid parent) { assetBindings->AdjustFactoryFrame(parent); };hooks.display=[this](Sid parent) { core.display.Update(core.pool.Slot(parent)); };
         hooks.soundAt=[this](float x,float y,std::string_view name) { if (!services.sound.playOnceAt) throw std::logic_error("업그레이드 실제 위치 소리 미연결");services.sound.playOnceAt(x,y,soundNames.Lookup(name),0,0); };hooks.sound=[this](std::string_view name) { if (!services.sound.play) throw std::logic_error("업그레이드 실제 로컬 소리 미연결");services.sound.play(soundNames.Lookup(name),0,0,0,1,0); };hooks.flare=[this](Sid parent,std::int32_t count,std::uint32_t event) { flare->Spawn(parent,count,event); };
         hooks.create=[this](auto type,auto flags) { return core.factory.Create(type,flags); };hooks.owner=[this](Sid parent,auto owner) { ownership->SetOwner(parent,owner); };hooks.pop=[this](Sid parent,float x,float y,auto flags) { world.Pop(parent,x,y,flags); };hooks.construction=[this](Sid parent,float duration) { PrepareBuilding(core.processState.Now());building->Start(parent,duration); };hooks.depend=[this](Sid watched,Sid watcher) { static_cast<void>(core.dependencies.Create(watched,watcher)); };hooks.watcher=[this](Sid form) { return core.dependencies.Watcher(form); };hooks.destroy=[this](Sid parent,auto flags) { world.Destroy(parent,flags); };
-        hooks.aiPresent=[this](Sid parent) { const auto owner=core.pool.Slot(parent)[34];if (!owner) return false;if (owner>=9) throw std::out_of_range("업그레이드현재AI Player 범위");return Read(players,owner*0xb4U+0xb0U)!=0; };hooks.notifyAi=[this](auto owner,Sid parent) { if (core.ownerMode.challenge || std::bit_cast<std::int32_t>(owner)<=0) return;if (owner>=9) throw std::out_of_range("업그레이드완료AI Player 범위");const auto token=Read(players,owner*0xb4U+0xb0U);if (token) aiFactoryProduction->Upgraded(token,parent); };
+        hooks.aiPresent=[this](Sid parent) { const auto owner=core.pool.Slot(parent)[34];if (!owner) return false;if (owner>=9) throw std::out_of_range("업그레이드현재AI Player 범위");return Read(players,owner*0xb4U+0xb0U)!=0; };hooks.notifyAi=[this](auto owner,Sid parent) { if (core.ownerMode.challenge || std::bit_cast<std::int32_t>(owner)<=0) return;if (owner>=9) throw std::out_of_range("업그레이드완료AI Player 범위");const auto token=Read(players,owner*0xb4U+0xb0U);if (token) aiFactoryProduction->Upgraded(token,parent,true); //58h 수신의 AddSp가 같은 지갑을 이미 차감했으므로 완료는 재등록만 한다.
+        };
         hooks.log=[this](auto kind,std::string_view text) { if (!services.player.log) throw std::logic_error("업그레이드진행 실제로그 미연결");services.player.log(kind,text); };hooks.assertion=[](std::uint32_t line) { std::fprintf(stderr,"Factory 업그레이드 원본 진단 줄:%x\n",line); };
         factoryUpgrade=std::make_unique<RawFactoryUpgrade>(core.pool,core.processes,FactoryUpgradeState{researchOutpost,world.Storage()->UsesNativeTransmissionDevices() ? gameplayGlobals->GameAux()->DependFormType():flyerDependType,playerState.battleOwner,gunState.checking,core.ownerMode.challenge,assetState.Boss()},std::move(hooks));
     }
@@ -3692,10 +3725,22 @@ struct RawCampaignSession::Impl {
     // 생성용 임의 동맹 표와 구별한 현재 게임 배치 파이프라인을 한 번 구성한다.
     void ConnectGameplayPlacement() {
         if (gameplayPipeline) throw std::logic_error("실제 게임 배치 중복 연결");
-        if (world.Storage()->UsesNativeTransmissionDevices()) { gameplayPipeline=&services.constructionGlobals->PlacementPipeline();return; } //새Native파이프라인/상태를만들거나초기값을재설치하지않는다.
-        gameplayPlacement.geometry=metadata.geometry;
-        gameplayPlacement.permission.useAlliances=1; // 실제540cb0의 PE 초기 DWORD는1이다. 이후에도 같은 장기 상태를 읽는다.
-        localGameplayPipeline=std::make_unique<RawCanonPlacementPipeline>(core.pool,core.hash,CanonPlacementPipelineData{core.types,metadata.frames,core.shapes,metadata.hotspots,core.spots,core.hash.Entries(0),gameplayRegions},core.bookkeeping,additional,contentFinder,gameplayPlacement);gameplayPipeline=localGameplayPipeline.get();
+        if (world.Storage()->UsesNativeTransmissionDevices()) gameplayPipeline=&services.constructionGlobals->PlacementPipeline(); // 같은 Native 상태를 빌리며 최초 값을 다시 쓰지 않는다.
+        else {
+            gameplayPlacement.geometry=metadata.geometry;
+            gameplayPlacement.permission.useAlliances=1; // 실제540cb0의 PE 초기 DWORD는1이다. 이후에도 같은 장기 상태를 읽는다.
+            localGameplayPipeline=std::make_unique<RawCanonPlacementPipeline>(core.pool,core.hash,CanonPlacementPipelineData{core.types,metadata.frames,core.shapes,metadata.hotspots,core.spots,core.hash.Entries(0),gameplayRegions},core.bookkeeping,additional,contentFinder,gameplayPlacement);gameplayPipeline=localGameplayPipeline.get();
+        }
+        // 원문49b510의 사제 분기는 같은 미리보기/관계 전역을 쓰되 사제 전용 지형 종료 조건을 가진다. (CP1578)
+        priestPlacementTerrain=std::make_unique<RawPriestPlacementTerrain>(core.pool,core.types,metadata.frames,core.hash.Entries(0),priestPlacementTerrainState);
+        priestPlacementGeometry=std::make_unique<RawPriestPlacementGeometry>(core.pool,core.types,metadata.frames,gameplayPlacement.geometry,MakePriestTerrainGeometryHooks(core.pool,*priestPlacementTerrain));
+        priestPlacementCollision=std::make_unique<RawPriestPlacementCollision>(core.pool,core.hash,core.types,gameplayPlacement.collision,gameplayPlacement.preview,MakePriestGeometryCollisionHooks(core.pool,*priestPlacementGeometry,MakePriestTerrainCollisionHooks(core.pool,*priestPlacementTerrain,{})));
+        priestPlacementPreview=std::make_unique<RawPriestPlacementPreview>(core.pool,core.types,core.spots,core.hash.Entries(0),gameplayPlacement.preview,MakePriestGeometryPreviewHooks(core.pool,*priestPlacementGeometry,MakePriestPlacementCollisionHooks(core.pool,*priestPlacementCollision,{})));
+        priestPlacementShape=std::make_unique<RawPriestPlacementShape>(core.pool,core.types,metadata.frames,core.shapes,metadata.hotspots,gameplayPlacement.geometry,gameplayPlacement.shape);
+        priestPlacement=std::make_unique<RawPriestPlacement>(core.pool,core.types,gameplayPlacement.placement,MakePriestShapePlacementHooks(core.pool,*priestPlacementShape,MakePriestPlacementPreviewHooks(core.pool,*priestPlacementPreview,{})));
+        priests->BindPlacement(*priestPlacement,[this] {
+            gameplayPlacement.placement.localPlayer=std::bit_cast<std::int32_t>(playerState.battleOwner);gameplayPlacement.collision.clientMode=core.processState.Server() ? 1U : 0U;gameplayPlacement.collision.ignoredGenus=buildingState.PushGenus();gameplayPlacement.geometry.patternTypes=constructionState.confirm.patternTypes;priestPlacementTerrainState.noIslandType=core.bridgeState.noIslandType;
+        }); // 생성 당시의 owner/모드 사본으로 해방 위치를 결정하지 않는다.
     }
     // 현재 Player/실제 방향 동맹/Graph와 IslandList를 요청 직전에 원본 소비 위치로 공급한다.
     bool MayPlaceGameplay(const CanonPlacementQuery& query) {

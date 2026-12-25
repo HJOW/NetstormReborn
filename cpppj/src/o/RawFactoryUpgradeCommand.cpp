@@ -28,6 +28,7 @@ std::uint32_t RawFactoryUpgradeCommand::Read(Sid factory,std::size_t offset) con
 std::uint32_t RawFactoryUpgradeCommand::Genus(Sid factory) const { const auto type=Read(factory,10);if (type>=types_.size()) throw std::out_of_range("Factory 업그레이드 현재 TYPE 범위");return types_[type].flags2; }
 // 원본 자체에는 비용/소유자/이미 진행 중인지 검사가 없다. 그런 관문은 입력 부모에 있다.
 void RawFactoryUpgradeCommand::Request(Sid factory) const {
+    if (hooks_.canRequest && !hooks_.canRequest(factory)) return; //11.01 자금 부족은 대기 사건과 송신도 만들지 않는다.
     if (Need(hooks_.reserveShared,"Factory 업그레이드 SharedRegular 예약 미연결")()) Need(hooks_.addShared,"Factory 업그레이드 SharedRegular 실제 부착 미연결")(factory,4,kRequestWait);
     std::array<std::uint8_t,kPacketBytes> packet{};WriteFactoryResearchCommand(factory,0,state_.now+kUpgradeDuration,packet);packet[7]=1;Need(hooks_.send,"Factory 업그레이드 실제 요청 송신 미연결")(9,packet);
 }
@@ -35,7 +36,7 @@ void RawFactoryUpgradeCommand::Request(Sid factory) const {
 void RawFactoryUpgradeCommand::Receive(std::span<const std::uint8_t> packet) const {
     const auto factory=Sid{static_cast<std::uint16_t>(Packet(packet,4,2))};if (Read(factory,11)&3U) return;if (Packet(packet,6,1) || Packet(packet,7,1)!=1) return;
     if (state_.checking && !(Genus(factory)&0x4000U)) Need(hooks_.assertion,"Factory 업그레이드 genus 진단 미연결")("factory.getGenus() & gFACTORY");if (!(Genus(factory)&0x4000U)) return;
-    const auto cost=Need(hooks_.cost,"Factory 업그레이드 현재 비용 조회 미연결")(Read(factory,10));const auto delta=static_cast<float>(-static_cast<double>(cost));Need(hooks_.addSp,"Factory 업그레이드 같은 실제 SP 가산 미연결")(Read(factory,34),delta);Need(hooks_.log,"Factory 업그레이드 원본 예약 로그 미연결")(4,"new ftUPGRADE sharedRegPro\n");
+    const auto cost=Need(hooks_.cost,"Factory 업그레이드 현재 비용 조회 미연결")(Read(factory,10));if (hooks_.canReceive && !hooks_.canReceive(factory,cost)) return;const auto delta=static_cast<float>(-static_cast<double>(cost));Need(hooks_.addSp,"Factory 업그레이드 같은 실제 SP 가산 미연결")(Read(factory,34),delta);Need(hooks_.log,"Factory 업그레이드 원본 예약 로그 미연결")(4,"new ftUPGRADE sharedRegPro\n");
     // 실제 x87 test ah,41 분기는 unordered에서도 원래 차이를 선택하므로 NaN을1초로 바꾸지 않는다.
     if (Need(hooks_.reserveShared,"Factory 업그레이드 수신 SharedRegular 예약 미연결")()) { const auto due=std::bit_cast<double>(Packet(packet,8,8));const auto difference=due-state_.now;const auto wait=static_cast<float>(difference<kMinimumWait ? kMinimumWait : difference);Need(hooks_.addShared,"Factory 업그레이드 수신 SharedRegular 실제 부착 미연결")(factory,3,wait); }
     if (state_.boss) { if (packet.size()<kPacketBytes) throw std::out_of_range("Factory 업그레이드 원문16바이트 방송 범위");Need(hooks_.broadcast,"Factory 업그레이드 실제 원문 방송 미연결")(packet.first(kPacketBytes)); }

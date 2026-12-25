@@ -69,8 +69,7 @@ void RawDaisDeletion::FinishForms(const SidPool& pool,SquidProcessHost& host,Sid
     while (current.value) { // 현재 후보의 next는 완료 콜백보다 먼저 저장한다.
         if (current.value>=pool.Capacity() || !visited.insert(current.value).second) throw std::logic_error("다이스 제단 프로세스 체인 손상");
         const auto raw=pool.Slot(current);const Sid next{static_cast<std::uint16_t>(Read(raw,4,2))};
-        if (raw[10]<=69) {
-            if (raw[10]<10 || raw[10]>=host.ProcessTypeEnd()) throw std::logic_error("다이스 제단 process finder isProcess assert");
+        if (raw[10]<=69 && raw[10]>=10 && static_cast<std::int32_t>(raw[10])<std::bit_cast<std::int32_t>(host.ProcessTypeEnd())) { // 원문4b1b80/4b1bf0은 메뉴·비용·내용물 Form을 건너뛰고 실제 Process만 반환한다. (CP1578)
             auto* process=host.FromForm(current);if (!process) throw std::logic_error("다이스 제단 실제 Kernel 프로세스 누락");
             if (pool.Slot(process->Form())[10]==regularType || pool.Slot(process->Form())[10]==sharedType) {
                 const auto* regular=dynamic_cast<const RegularProcess*>(process);if (!regular) throw std::logic_error("다이스 제단의 실제 Regular 필드 미복원");if (regular->Event()==24) Need(finish)(dais);

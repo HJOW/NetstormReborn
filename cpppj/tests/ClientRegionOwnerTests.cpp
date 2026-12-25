@@ -2145,3 +2145,18 @@ TEST_CASE(ClientAssetPostPop_MetaSpritePairUsesCommonPostPopWithoutWorld) { // �
         s.storage->PostPop().PostPopVirtual(sid,0);CHECK(s.storage->postPopState.depth==0 && RegionRead(s.storage->pool.Slot(sid),0)==table && !s.storage->Borrowed());
     }
 }
+
+// 제단에 메뉴/비용/내용물 Form이 섞여 있어도 실제 Regular24만 끝내고 저장한 next로 계속한다. (CP1578)
+TEST_CASE(ClientDais_FinishFormsSkipsUiAndContents) {
+    RegionScene scene;const auto dais=scene.Asset(0x507950U),altar=scene.Asset(0x5076b8U);auto& host=scene.storage->Processes().Host();
+    auto* first=host.AddRegular(altar,24,0.1F);auto* ignored=host.AddRegular(altar,23,0.1F);auto* second=host.AddRegular(altar,24,0.1F);CHECK(first && ignored && second);if (!first || !ignored || !second) return;
+    const auto menu=scene.storage->GumpForms().Create(2),floating=scene.storage->GumpForms().Create(3),content=scene.storage->Factory().Create(6,2); // 서로 다른 실제 공통 Form 생성자를 사용한다.
+    scene.storage->GumpForms().Attach(menu,altar,0x10U);scene.storage->GumpForms().Attach(floating,altar,0x10U);DependWord(scene.storage->pool,content,18,75);DependWord(scene.storage->pool,content,20,0x20);scene.storage->ContentForms().Attach(content,altar,0x10U); // 내용물은 공통 Form 부착이 거부하므로 원래 정렬 부착 가상 몸체를 사용한다.
+    std::vector<Sid> finished;RawDaisDeletion::FinishForms(scene.storage->pool,host,dais,altar,scene.gameplay->GameAux()->RegularProcessType(),scene.gameplay->GameAux()->SharedRegularProcessType(),[&](Sid value) { finished.push_back(value); });
+    CHECK(finished==(std::vector<Sid>{dais,dais}));CHECK(host.FromForm(first->Form())==first && host.FromForm(ignored->Form())==ignored && host.FromForm(second->Form())==second); // 콜백을 관측했을 뿐 프로세스/화면 Form을 직접 삭제하지 않는다.
+    const auto savedEnd=scene.gameplay->GameAux()->ProcessTypeEnd(); // 원문 signed 상한의 실제 장기 저장소다.
+    for (const auto limit:{scene.gameplay->GameAux()->RegularProcessType(),0xffffffffU,0U}) { // 정확 상한·음수·0은 모든 Regular를 건너뛴다.
+        finished.clear();scene.gameplay->GameAux()->ProcessTypeEnd()=limit;RawDaisDeletion::FinishForms(scene.storage->pool,host,dais,altar,scene.gameplay->GameAux()->RegularProcessType(),scene.gameplay->GameAux()->SharedRegularProcessType(),[&](Sid value) { finished.push_back(value); });CHECK(finished.empty());
+    }
+    scene.gameplay->GameAux()->ProcessTypeEnd()=savedEnd; // 이후 실제 Kernel/부모 반납은 원래 역할 상한으로 수행한다.
+}

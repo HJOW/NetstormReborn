@@ -1,3 +1,7 @@
+#include "o/RawAiFactoryProduction.h" //11.01 AI 자금과 원본 완료 통지의 경계를 검사한다.
+#include "o/RawAiWallet.h" //실제 지갑 본체의 소유 대여 장치를 사용한다.
+#include "client/TypeFileRead.h" //클론 제품 TYPE의 Native 읽기와 AI 단가를 함께 확인한다.
+#include "client/SendMoneyInput.h" //실제 송금 장치의 SP/AI 지갑 가산 함수 묶음을 사용한다.
 #include "o/RawFortObjectSave.h"
 #include "client/TutorialInit.h"
 #include "ReadyConstructionInput.h" //검사 사본의 원시 저장 stream에만 준비 부품을 삽입한다.
@@ -5614,6 +5618,7 @@ TEST_CASE(CampaignSession_ConstructionCostReadsCurrentMissionGuard) {
 //실제 생성 부모와 같은 소유권/HP/공간·장부의 CreateAt 접합만 검사한다.
 #include "CampaignCreateAtTests.inc"
 
+#include "CampaignAiFundsTests.inc" //11.01 AI의 현재 자금/실제 생산/업그레이드 수신/완료를 검사한다.
 #include "CampaignAiCommandStateTests.inc" //772의실제AI메모리/기존지갑reader와반납수명이다.
 
 #include "CampaignMakeAiTests.inc" //실제 battle0/기존brain만 검사하며 전략/owner0 양성 전이를 실행하지 않는다.
@@ -5696,4 +5701,20 @@ TEST_CASE(ContentFieldCurrent_ActualSessionRegularUsesVtableAndSharedReattach) {
         CHECK(!failed && !core.kernel.Get(pid) && (core.pool.Slot(processForm)[11]&1U));CHECK(core.bookkeeping.depth==depth && Get(core.pool.Slot(form),20,2)==0x20 && Get(core.pool.Slot(parent),6,2)==form.value && external.packets.size()==packets);
         CHECK(session.World().Destroy(parent,0)); // 같은 실제 혼합 삭제 경로로 남아 있는 Form/Regular까지 반납한다.
     }
+}
+
+// 붙잡힌 사제를 풀어 주는 실제 Spawn은 점유된 시작 칸에서 사제 전용 배치 검사로 빈 이웃을 찾는다. (CP1578)
+TEST_CASE(CampaignPriest_ReleasedPlacementUsesActualWorld) {
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services();
+    auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),"TheWarBegins",std::move(services));session.Load();session.Priests().ValidateReady();
+    auto core=session.Core();const Sid priest{static_cast<std::uint16_t>(session.FindPriestParticipation(1))};CHECK(priest.value);if (!priest.value) return;
+    const auto raw=core.pool.Slot(priest);const auto priestX=std::bit_cast<float>(Get(raw,14)),priestY=std::bit_cast<float>(Get(raw,18));const auto count=session.Priests().Priests().Priests().count; // 기존 사제·지면·점유는 바꾸지 않는다.
+    int blockedX{},blockedY{};double nearest=1e9;const std::vector<std::uint8_t> beforeSpots(core.spots.begin(),core.spots.end()); // 실제 저장 월드의 금지 비트만 읽어 시작 입력을 고른다.
+    for (int y=1;y<255;++y) for (int x=1;x<255;++x) { // 원문0044b2e0은 보존된 spot&0x10이 있으면 mayPlace 결과와 무관하게 그 후보를 거부한다.
+        if (!(beforeSpots[static_cast<std::size_t>(y)*256+static_cast<std::size_t>(x)]&0x10U)) continue;const auto dx=double(x)-priestX,dy=double(y)-priestY,distance=dx*dx+dy*dy;if (distance<nearest) { nearest=distance;blockedX=x;blockedY=y; }
+    }
+    CHECK(nearest<1e9);if (nearest>=1e9) return;session.Priests().Spawn().Spawn(static_cast<float>(blockedX),static_cast<float>(blockedY),raw[10],1);
+    CHECK(session.Priests().Priests().Priests().count==count+1);if (session.Priests().Priests().Priests().count!=count+1) return;const Sid released{static_cast<std::uint16_t>(session.Priests().Priests().Priests().entries[static_cast<std::size_t>(count)])};const auto result=core.pool.Slot(released);
+    const auto x=std::bit_cast<float>(Get(result,14)),y=std::bit_cast<float>(Get(result,18)); // 정상 Pop의 실제 나선 탐색 결과다.
+    CHECK(released!=priest && result[34]==1 && !(result[11]&7U));CHECK(x!=blockedX || y!=blockedY);CHECK(!(beforeSpots[static_cast<std::size_t>(y)*256+static_cast<std::size_t>(x)]&0x10U)); // 금지된 시작 칸을 피해 원래 금지 비트가 없던 실제 칸에 배치한다.
 }

@@ -20,6 +20,8 @@ struct FactoryUpgradeCommandHooks {
     std::function<void(std::span<const std::uint8_t>)> broadcast; //004e2e30의 현재 원문16바이트 방송이다.
     std::function<void(std::uint32_t,std::string_view)> log; //원본 종류4의 SharedRegular 예약 로그다.
     std::function<void(std::string_view)> assertion; //검사 모드의 원본 진단 뒤 현재 genus를 다시 읽는다.
+    std::function<bool(Sid)> canRequest; //11.01 AI의 현재 예산/진행 중 관문이다. 사람 입력과 원문 재생은 기존 부모가 처리한다.
+    std::function<bool(Sid,std::int32_t)> canReceive; //11.01 AI가 요청 후 다른 지출을 했으면 실제 수신의 차감/예약 직전에 거절한다.
 };
 // 실제 요청/수신은 복원하되 event3 진행/완료/예측 그림은 별도 가상 몸체에 맡긴다.
 class RawFactoryUpgradeCommand {

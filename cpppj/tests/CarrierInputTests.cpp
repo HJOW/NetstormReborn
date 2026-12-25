@@ -78,3 +78,13 @@ TEST_CASE(CarrierInput_Native454WholeParentsAndCurrentEffects) {
         if (actual!=expected) { for (std::size_t i=0;i<actual.size();++i) if (actual[i]!=expected[i]) std::cout<<"CarrierInput row"<<count<<" col"<<i<<" expected="<<expected[i]<<" actual="<<actual[i]<<'\n';return; }CHECK(expected==std::vector<std::string>(row.begin()+7,row.end()));++count;
     }CHECK(count==454);
 }
+
+// 희생 대기 기한은 캠페인에서는 읽지 않고 일반 전투의 현재 벽시각으로만 판정한다. (CP1578)
+TEST_CASE(CarrierInput_EarlySacrificeUsesCurrentWallDeadline) {
+    std::size_t clocks{},deadlines{};double now=100,deadline=101; // 실제 호출 순서와 경계 입력이다.
+    const auto wall=[&] { ++clocks;return now; };const auto end=[&] { ++deadlines;return deadline; }; // 기한은 벽시각 조회 뒤의 현재 값을 읽는다.
+    CHECK(!CarrierSacrificeTooEarly(true,wall,end));CHECK(clocks==0 && deadlines==0);
+    CHECK(CarrierSacrificeTooEarly(false,wall,end));now=101;CHECK(!CarrierSacrificeTooEarly(false,wall,end));now=102;CHECK(!CarrierSacrificeTooEarly(false,wall,end));deadline=0;now=0;CHECK(!CarrierSacrificeTooEarly(false,wall,end));
+    CHECK(CarrierSacrificeTooEarly(false,[&] { deadline=103;return 102.0; },end)); // clock 경계의 변경도 같은 호출에서 즉시 반영한다.
+    bool rejected{};try { static_cast<void>(CarrierSacrificeTooEarly(false,{},end)); }catch (const std::logic_error&) { rejected=true; }CHECK(rejected); // 선택한 시계 장치의 누락은 성공으로 숨기지 않는다.
+}

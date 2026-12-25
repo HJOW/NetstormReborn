@@ -149,7 +149,7 @@ public:
     // 사제 삭제의 Carrier→Damageable 실제 몸체를 연결한다. 목록/보호막 변경 전에 Validate를 실행한다.
     void BindDamageable(const o::RawDamageablePreDestroy& damageable);
     // 해방의 132개 나선 후보마다 실제 사제 배치 검사를 연결한다.
-    void BindPlacement(const o::RawPriestPlacement& placement);
+    void BindPlacement(const o::RawPriestPlacement& placement,std::function<void()> prepare={}); // 선택 prepare는 각 후보 검사 직전 현재 Player/모드 전역만 맞춘다.
     // 처음 전투 틱/명령을 허용하기 전에 모든 실제 하위 연결을 확인한다.
     void ValidateReady() const;
     // 로딩 깊이를 읽는 세 몸체를 동일 값으로 갱신한다. ownerMode는 core의 공유 모드를 읽는다.

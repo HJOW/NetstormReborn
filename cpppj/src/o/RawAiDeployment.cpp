@@ -52,6 +52,7 @@ void RawAiDeployment::Charge(std::uint32_t token,std::uint32_t type) const {
 void RawAiDeployment::Deadline(std::uint32_t token,std::size_t offset) const { const auto bits=std::bit_cast<std::uint64_t>(globals_.now+kDeploymentDelay);Field(token,offset,static_cast<std::uint32_t>(bits));Field(token,offset+4,static_cast<std::uint32_t>(bits>>32)); }
 // 성공을 가정한 임의 유닛 생성 대신 기존 생산/내용물/건설 몸체를 실행한다.
 void RawAiDeployment::Place(std::uint32_t token,std::uint32_t type,float x,float y,std::uint32_t argument,std::uint32_t direction) const {
+    if (hooks_.canSpend && !hooks_.canSpend(token,type)) return; //11.01: 생산 조각/지갑/난수/요청을 건드리기 전에 현재 자금 부족을 막는다.
     const auto product=Need(hooks_.product,"AI 배치 현재 생산 조회 미연결")(token,type);bool charge{};
     if (product.value) {
         Need(hooks_.destroy,"AI 배치 실제 생산 조각 삭제 미연결")(product,0);const auto replacement=create_.Create(Technology(token),type,0,0x108,0x10,0);

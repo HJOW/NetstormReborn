@@ -51,6 +51,7 @@ struct RawPriestWorldBindings::Impl {
     const o::RawDamageablePreDestroy* damageable{};
     // placement: 최종 배치 허용 여부를 판정하는 처리기 또는 상태.
     const o::RawPriestPlacement* placement{};
+    std::function<void()> preparePlacement; // 각 나선 후보가 현재 Client의 로컬 Player·충돌 모드를 읽게 하는 준비 경계다.
     // fallFrames: 추락 프레임.
     std::vector<o::PriestFallFrames> fallFrames;
     // lookup: 조건에 맞는 현재 객체를 찾는 조회 처리기.
@@ -156,7 +157,7 @@ struct RawPriestWorldBindings::Impl {
         regen=std::make_unique<o::RawPriestRegen>(core.pool,core.reward,*priest,state.hitPoints,
             o::PriestHitPointHooks{effects.unpop,effects.repop},core.random,state.regen,std::move(regeneration));
         spawn=std::make_unique<o::RawPriestSpawn>(core.pool,core.types,core.spots,state.spawn,o::PriestSpawnHooks{
-            [this](const o::PriestPlacementQuery& query) { return Placement().MayPlace(query); },
+            [this](const o::PriestPlacementQuery& query) { if (preparePlacement) preparePlacement();return Placement().MayPlace(query); },
             [this](std::uint32_t type,std::uint32_t flags) { return core.factory.Create(type,flags); },
             [this](o::Sid sid,std::uint32_t player) { SetOwner(sid,player); },effects.pop,effects.notifySurface,
             [this](o::Sid sid) { static_cast<void>(check->Check(sid)); }});
@@ -217,8 +218,8 @@ void RawPriestWorldBindings::BindDamageable(const o::RawDamageablePreDestroy& da
     if (&damageable.Pool()!=&impl_->core.pool || impl_->damageable) throw std::invalid_argument("사제 Damageable 풀/중복 연결 오류");impl_->damageable=&damageable;
 }
 // 해방하는 새 사제의 후보 검사에 실제 원본 배치 파이프라인을 사용한다.
-void RawPriestWorldBindings::BindPlacement(const o::RawPriestPlacement& placement) {
-    if (&placement.Pool()!=&impl_->core.pool || impl_->placement) throw std::invalid_argument("사제 Placement 풀/중복 연결 오류");impl_->placement=&placement;
+void RawPriestWorldBindings::BindPlacement(const o::RawPriestPlacement& placement,std::function<void()> prepare) {
+    if (&placement.Pool()!=&impl_->core.pool || impl_->placement) throw std::invalid_argument("사제 Placement 풀/중복 연결 오류");impl_->placement=&placement;impl_->preparePlacement=std::move(prepare);
 }
 // 전투 입력을 허용하기 전에 지연 연결의 누락을 명시 확인한다.
 void RawPriestWorldBindings::ValidateReady() const { (void)impl_->Host();(void)impl_->Damageable();(void)impl_->Placement(); }
