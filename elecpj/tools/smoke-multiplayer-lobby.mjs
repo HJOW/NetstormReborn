@@ -46,10 +46,10 @@ async function launch(name,port){
 }
 // 실제 옵션 Connect부터 동일 LAN 선택을 연다. 원문 Cancel 뒤 Fort를 보존한 재진입은 Connect0 parser를 사용한다.
 async function connect(app,reopen=false){if(reopen){await app.page.evaluate(()=>window.netstorm._runScriptCommand({name:'Connect',argument:'0'}));await app.page.waitForFunction(()=>window.netstorm._clientLocal.state().next[0]===0);}await option(app.page,'connect');await app.page.waitForFunction(()=>window.netstorm._mainMenu.dialog?.buttons.some((button)=>button.command.argument==='2'));await nativeChoice(app);}
-// 메뉴 사본 대신 실제 현재 Native HTML 노드/제어행을 읽고 같은 화면을 보존한다.
+// 실제 현재 Native HTML 노드와 창 안 메뉴 행·돌 단추를 읽고 같은 화면을 보존한다.
 async function nativeChoice(app){
-    const native=await app.page.evaluate(()=>{const current=window.netstorm,root=current._clientGump,token=root.lifetimeState().currentDialog,node=root.node(token);return{token,serial:node.serial,vtable:node.vtable,width:node.requestedWidth,height:node.requestedHeight,commands:node.controls.slice(0,node.controlCount).map(row=>[row.command,row.parameter]),text:current._mainMenu.dialog.content.styleText};});
-    assert.equal(native.vtable,0x515e7c);assert.equal(native.width,440);assert.equal(native.height,0);assert.deepEqual(native.commands,[2,3,4,6].map(value=>[0x020000c4,value]));
+    const native=await app.page.evaluate(()=>{const current=window.netstorm,root=current._clientGump,token=root.lifetimeState().currentDialog,node=root.node(token);return{token,serial:node.serial,vtable:node.vtable,width:node.requestedWidth,height:node.requestedHeight,commands:current._mainMenu.dialog.buttons.map(row=>[row.command.code,row.command.parameter]),text:current._mainMenu.dialog.content.styleText};});
+    assert.equal(native.vtable,0x515e7c);assert.equal(native.width,440);assert.equal(native.height,0);assert.deepEqual(native.commands,[2,3,4,7,9,6].map(value=>[0x020000c4,value]));
     app.nativeChoiceCount=(app.nativeChoiceCount??0)+1;await observe(app,'native-lan-choice-'+app.nativeChoiceCount);report.stages.at(-1).native=native;
 }
 // 실제 주소 입력의 전체 선택/확정·취소를 수행하고 같은 Native 선택 창의 복귀만 기다린다.

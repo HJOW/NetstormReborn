@@ -1,4 +1,5 @@
 // 같은 C++ 실행의 실제 앱 자산·제목42·메뉴3을 시각/난수 성공값 대입 없이 대조한다. 창은 열지 않고 Host/Join에서 실제 로컬 TCP를 연다.
+import './recorded-lan-choice-buttons.mjs'; // 기록 당시의 LAN 선택 단추를 재생한다(2026-12-25 E3023).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';

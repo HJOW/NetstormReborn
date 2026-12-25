@@ -68,6 +68,7 @@ export class ClientLoginWindowPresenter {
     // MCP/검사도 현재 실제 돌 버튼의 라벨과 경계를 사용한다.
     controlPoint(label) {
         this.#live(); const token = this.#window.currentToken(), node = token ? this.#root.node(token) : null; if (!node) return null; const expected = this.#app._resources.translate(String(label));
+        const item = this.#window.menuItems().find(row => row.label === expected); if (item) return { x: item.x, y: item.y }; // 창 안 메뉴 열의 행도 같은 라벨로 찾는다(2026-12-25 E3023).
         // Native 메타가 만든 현재 행만 순서대로 조회한다.
         for (let index = 0; index < node.controlCount; index += 1) { const child = node.controls[index].child, button = this.#root.node(child); if (!button || button.flags & 0x10000) continue; const end = button.label.indexOf(0), text = displayTextCodec.decode(button.label.subarray(0, end < 0 ? button.label.length : end)); if (text !== expected) continue; const rect = this.#root.collection().bounds(child); return { x: Math.trunc((rect.left + rect.right) / 2), y: Math.trunc((rect.top + rect.bottom) / 2) }; }
         return null;

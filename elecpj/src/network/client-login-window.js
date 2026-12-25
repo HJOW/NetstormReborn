@@ -1,10 +1,11 @@
 // 일반 전투의 실제 HTML 진행 창을 같은 Client Gump·원문 serial·입력 큐에 연결한다.
 import { ClientLoginWindowPresenter } from './client-login-window-presenter.js';
 import { GumpDecoration, GumpDecorationPixelTarget, bindGumpDecorationAssets } from '../../../webpj/www/ui/gump-decoration.js';
-import { createClientDecorationState } from '../../../webpj/www/ui/client-gump-decoration.js';
+import { ClientGumpDecoration, createClientDecorationState } from '../../../webpj/www/ui/client-gump-decoration.js';
 import { ClientGumpBackground } from '../../../webpj/www/ui/client-gump-background.js';
 import { GumpHelp, GumpHelpState } from '../../../webpj/www/ui/gump-help.js';
 import { ClientScrollControls } from '../../../webpj/www/ui/client-scroll-controls.js';
+import { ClientMenuGump } from '../../../webpj/www/ui/client-menu-gump.js';
 import { ClientStoneControls } from '../../../webpj/www/ui/client-stone-controls.js';
 import { ClientScrollingText } from '../../../webpj/www/ui/client-scrolling-text.js';
 import { ButtonGumpState } from '../../../webpj/www/ui/button-gump.js';
@@ -71,6 +72,7 @@ function bufferOf(value, capacity) {
 export class ClientLoginWindow {
     #app; #root; #background; #decoration; #scroll; #stones; #title; #window; #fit; #metadata; #factory; // 같은 실제 UI 장치다.
     #owned = new Set(); #constructed = new Set(); #output = null; #glyphs = new GumpGlyphColorState(); // 부분 할당·생성 여부와 현재 출력 범위다.
+    #menu = null; #menuRows = []; #menuToken = 0; // 창 안 $Menu 열의 작성기(처음 쓸 때 만든다)와 마지막 열의 라벨·명령·토큰이다(2026-12-25 E3023).
     #visibleSerial = null; // 일반 Tell은 진행 창 transientSerial과 별개의 실제 표시 serial을 보관한다.
     #deletingFlags = 0; #disposed = false; #presenter = null; // 파생 소멸의 기본 scalar 반납 인자·최종 수명 관문과 같은 창의 메뉴 합성 어댑터다.
 
@@ -111,8 +113,10 @@ export class ClientLoginWindow {
         this.#fit = new HtmlWindowFit({ node, base: node, fitButton: token => this.#stones.backend().fitToText(token), push: token => root.tree().push(token),
             fitHeight: token => this.#title.fitHeight(token), fitContent: (...args) => this.#title.fit(...args), slider: (...args) => this.#title.setSlider(...args),
             scrollable: (...args) => this.#title.setScrollable(...args), requestScroll: (...args) => this.#title.requestScroll(...args), attach,
+            currentMenu: () => this.#menus().current(), attachMenu: (x, y, parent) => { this.#menuToken = this.#menus().current(); this.#menus().attach({ x, y }, parent); },
             attachBase: (...args) => root.attachBase(...args), reference, read, addDepth: (...args) => root.tree().addDepth(...args) });
         this.#metadata = new HtmlWindowMetadata({ node, clearButtons: token => this.#window.clearButtons(token), addButton: (...args) => this.#window.addButton(...args),
+            beginMenu: () => { this.#menuRows = []; this.#menuToken = 0; return this.#menus().beginVertical(0); }, menuText: (label, command, parameter) => this.#menuText(label, command, parameter),
             commands, storeText: value => strings.store(value), wallSeconds, idle: (...args) => root.lifetime().setIdle(...args), read, queue, repairInlineList: true,
             // 이 창의 메타 인자는 이미 표시 BYTE 문자열이므로 그대로 현재 Client의 Zsend에 넘긴다. (2026-12-18 WB04-E2800)
             send: (...fields) => app.platform.extensions.invoke('network.client', () => null, app)?.sendHtmlZsend(...fields.map(value => Uint8Array.from(value, character => character.charCodeAt(0)))) });
@@ -129,6 +133,28 @@ export class ClientLoginWindow {
     #live() { if (this.#disposed || this.#root !== this.#app._clientGump) throw new Error('반납/교체한 로그인 HTML Client'); }
     // 실제 출력 호출 밖에서 임의 픽셀 표면을 만들지 않는다.
     #active() { if (!this.#output) throw new Error('로그인 HTML 현재 출력 표면 없음'); return this.#output; }
+    // 창 안 `$Menu=라벨,명령,인자` 열의 작성기를 처음 쓸 때 만든다. 창과 같은 배경·제목·글자·입력 큐를 쓴다. LAN 선택처럼 고를 것이 많은 창이 화면 밖으로 넘치지 않게 추가했다(2026-12-25 E3023).
+    #menus() {
+        if (this.#menu) return this.#menu;
+        const app = this.#app, root = this.#root, colors = app._clientPaletteScreen.colors(), game = app._gameAssets, type = game.find('fortGump').block + 70, text = app._clientChatWindows.uiOwner.text;
+        const invalidate = rect => app._clientRenderer.invalidate(rect, 0), help = new GumpHelp(root.createState(), new GumpHelpState(), { node: token => root.node(token) }), base = (...args) => help.handle(...args);
+        const dim = colors.named.find(color => color.red === 47 && color.green === 24 && color.blue === 17); if (!dim) throw new Error('HTML 창 메뉴 음영 팔레트 없음');
+        this.#menu = new ClientMenuGump(root, { assets: game, fonts: app._resources.fonts, text, background: this.#background, decoration: new ClientGumpDecoration(root, game, this.#background, createClientDecorationState(type), base, invalidate), title: this.#title,
+            formHost: () => { throw new Error('HTML 창 메뉴에는 객체 Form이 없음'); }, config: app._gameData, backgroundType: type, foreground: colors.basic[7], disabled: dim.index, shadow: dim.index,
+            inputState: { closedEvent: 0x020000be }, sound: name => app._audio?.playSound(name), command: (...args) => app._clientInputQueue.pushCommand(...args), invalidate }); // 고른 뒤 메뉴 닫힘 사건이 부모 창도 닫는다.
+        return this.#menu;
+    }
+    // 항목 하나를 추가하고 조회용 라벨·명령을 기억한다. label은 이미 표시 부호화한 BYTE 문자열이다.
+    #menuText(label, command, parameter) {
+        const text = wide(label); this.#menus().entry(text, command, parameter, true, true, false);
+        this.#menuRows.push({ label: text, command: { code: command >>> 0, parameter: parameter >>> 0, argument: String(parameter >>> 0) } });
+    }
+    // 현재 창에 붙어 살아 있는 메뉴 열의 행과 화면 중심점이다. 메뉴가 없거나 닫혔으면 빈 배열이다.
+    menuItems() {
+        this.#live(); const root = this.#root, node = this.#menuToken ? root.node(this.#menuToken) : null; if (!node || node.flags & 0x10000 || node.parent !== this.currentToken()) return [];
+        const rect = root.collection().bounds(this.#menuToken); // 부모 창을 옮긴 뒤에도 현재 화면 사각형을 읽는다.
+        return this.#menuRows.map((row, index) => ({ ...row, x: Math.trunc((rect.left + rect.right) / 2), y: Math.trunc(rect.top + node.offsets[index] + node.heights[index] / 2) }));
+    }
     // 부분 생성 자식도 같은 최종 반납 목록에 남긴다.
     #own(token) { this.#owned.add(token); return token; }
     // 원문 주소별 현재 논리 화면·지도 영역·루트만 조회한다. 다른 전역은 선택 시 명시 거부한다.
@@ -179,7 +205,7 @@ export class ClientLoginWindow {
     // 현재 Native 제어행의 표시/원시 명령만 읽는다. 별도 버튼 상태나 동작 모델은 만들지 않는다.
     buttons() {
         this.#live(); const token = this.currentToken(), node = token ? this.#root.node(token) : null; if (!node) return [];
-        const result = []; // 조회 결과만 복사하며 실제 입력/그리기는 같은 Native 노드를 사용한다.
+        const result = this.menuItems().map(({ label, command }) => ({ label, command })); // 메뉴 열이 있으면 먼저 싣는다. 조회 결과만 복사하며 실제 입력/그리기는 같은 Native 노드를 사용한다.
         for (let index = 0; index < node.controlCount; index++) {
             const row = node.controls[index], button = this.#root.node(row.child); if (!button || button.flags & 0x10000) continue;
             const end = button.label.indexOf(0), label = displayTextCodec.decode(button.label.subarray(0, end < 0 ? button.label.length : end));
@@ -250,6 +276,6 @@ export class ClientLoginWindow {
         if (this.#disposed) return; this.#live(); this.#presenter?.detach(); this.#presenter = null; const root = this.#root; root.lifetime().cleanup();
         // 부모가 자식도 반납하므로 매번 현재 등록 여부를 다시 확인한다.
         for (const token of this.#owned) { const node = root.node(token); if (!node) continue; if (root.createState().entries[node.id] === token) root.remove(token); else root.discardUnregistered(token); }
-        this.#owned.clear(); this.#constructed.clear(); this.#scroll.close(); this.#stones.close(); this.#disposed = true;
+        this.#owned.clear(); this.#constructed.clear(); this.#menu?.close(); this.#menu = null; this.#scroll.close(); this.#stones.close(); this.#disposed = true;
     }
 }

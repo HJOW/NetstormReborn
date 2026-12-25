@@ -30,7 +30,7 @@ export class NetstormLanChoice {
     #show(notice) {
         const world=this.#fort(),app=this.#app;this.close();this.#world=world;this.#choosing=notice===null;
         const tr=(text)=>app._resources.translate(text),address=app._gameData.get('lanServerAddress')||'127.0.0.1'; // 미설정/빈 주소만 CPP loopback 기본값으로 보인다.
-        const body='<h2>'+lanHtmlText(tr('Local TCP/IP Battle'))+'</h2><p>'+lanHtmlText(tr('Server'))+': '+lanHtmlText(address)+'\n$Button='+tr('Host Local Battle')+',Connect,2\n$Button='+tr('Join Local Battle')+',Connect,3\n$Button='+tr('Server Address')+',Connect,4\n$Button='+tr('Connect to Multiplayer Server')+',Connect,7\n$Button='+tr('Find Multiplayer Server')+',Connect,9\n$Button='+tr('Cancel')+',Connect,6\n'; // 7 직접 서버 입력·9 기존 UDP 검색을 더한다(cpppj CP1561·DN 2.439). 이 창의 HTML 공장에는 $Menu 장치가 없어 단추로 둔다(2026-12-24 EL-MPIP-1).
+        const body='<h2>'+lanHtmlText(tr('Local TCP/IP Battle'))+'</h2><p>'+lanHtmlText(tr('Server'))+': '+lanHtmlText(address)+'\n$Menu='+tr('Host Local Battle')+',Connect,2\n$Menu='+tr('Join Local Battle')+',Connect,3\n$Menu='+tr('Server Address')+',Connect,4\n$Menu='+tr('Connect to Multiplayer Server')+',Connect,7\n$Menu='+tr('Find Multiplayer Server')+',Connect,9\n$Button='+tr('Cancel')+',Connect,6\n'; // 7 직접 서버 입력·9 기존 UDP 검색을 더한다(cpppj CP1561·DN 2.439). 다섯 선택은 세로 메뉴로 둔다. 단추 여섯 개를 가로로 늘어놓으면 1024×768에서도 Cancel이 화면 밖으로 나갔다(2026-12-25 E3023).
         try {
             this.#window??=new ClientLoginWindow(app);const serial=this.#window.showHtml(notice??body,440,0);if(!serial)throw new Error('LAN 선택의 실제 Native HTML serial 누락');
             const dialog=app._mainMenu.dialog;this.#dialog=dialog;app._tellDialog=dialog;app._tellBriefing=false;app._displayDirty=true;return dialog;

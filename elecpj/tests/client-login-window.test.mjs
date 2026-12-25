@@ -78,7 +78,7 @@ test('한국어 표시 BYTE와 긴 본문 가상 Fit은 실제 글꼴·줄바꿈
 // 생성 뒤 미연결 목록 선택이 실패해도 앞선 실제 HTML 생성 효과와 최종 반납은 보존한다.
 test('선택된 미연결 메타의 부분 창은 성공으로 바꾸지 않고 최종 반납에서 실제 자식/count를 정리한다', t => {
     const { app, owner, root } = scene(t), before = root.createState().count;
-    assert.throws(() => owner.show('Waiting.\n$Menu=Players,DoNothing,0'), /실제 장치 미연결/u); assert.equal(app._clientHtml.window.instances, 1);
+    assert.throws(() => owner.show('Waiting.\n$Menu=*TECHLIST*,DoNothing,0'), /실제 장치 미연결/u); assert.equal(app._clientHtml.window.instances, 1);
     owner.dispose(); assert.equal(app._clientHtml.window.instances, 0); assert.equal(root.createState().count, before); assert.equal(root.lifetimeState().currentDialog, 0);
 });
 

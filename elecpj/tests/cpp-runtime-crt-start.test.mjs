@@ -1,4 +1,5 @@
 // 같은 C++ 실행의 실제 앱·자산·입력과 기록 IO를 대조한다. 성공/시각/난수를 대입하거나 실제 TCP를 다시 열지 않는다.
+import './recorded-lan-choice-buttons.mjs'; // 기록 당시의 LAN 선택 단추를 재생한다(2026-12-25 E3023).
 import { ClientLoginWindow } from '../src/network/client-login-window.js'; // LAN 선택 창의 실제 Native 창 공장이다.
 import test from 'node:test';
 import { compareSessionDumps } from '../../webpj/tools/session-dump-compare.mjs'; // 같은 실행의 전체 Session 행을 무시 항목 없이 비교한다.
@@ -64,7 +65,7 @@ function assertBoundary(app, tape, row) {
 // 수집 당시 cpppj(1546 이하)의 LAN 선택 창에는 멀티플레이어 서버 단추 둘(Connect 7·9, EL-MPIP-1 E3007)이 없었다. 단추 수는 창 serial과 단추 좌표(마우스 위치)를 바꾸므로
 // 이 재생에서만 그 두 줄을 뺀 수집 당시 본문으로 같은 Native 창을 연다. 현재 단추 구성은 netstorm-lan-choice.test.mjs가 본다(2026-12-25 E3021).
 const showLanHtml = ClientLoginWindow.prototype.showHtml;
-ClientLoginWindow.prototype.showHtml = function (body, ...rest) { return showLanHtml.call(this, body.replace(/\$Button=[^\n]*,Connect,[79]\n/gu, ''), ...rest); };
+ClientLoginWindow.prototype.showHtml = function (body, ...rest) { return showLanHtml.call(this, body.replace(/\$(?:Button|Menu)=[^\n]*,Connect,[79]\n/gu, ''), ...rest); };
 
 // 각 독립 실행의 부팅/IO/CRT·할당 입력을 섞지 않고 같은 실제 부모로 각각 재생한다.
 // 2026-12-22 사용자 결정(E2926): 옛 CPP 조기 저장 시계 기준의 과거 LAN 재생 15건(e2233·e2238·e2247·e2250~e2254·e2254-zero·e2259·e2261·e2264·e2267·e2286·e2303)은 폐기하고 현재 CPP 수집 재생으로 대체한다.

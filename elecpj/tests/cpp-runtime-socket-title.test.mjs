@@ -1,4 +1,5 @@
 // 같은 C++ 실행의 실제 앱·자산·입력과 기록 IO를 대조한다. 성공/시각/난수를 대입하거나 실제 TCP를 다시 열지 않는다.
+import './recorded-lan-choice-buttons.mjs'; // 기록 당시의 LAN 선택 단추를 재생한다(2026-12-25 E3023).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';

@@ -39,6 +39,15 @@ test('같은 Fort의 LAN 선택은 네 실제 Connect 단추·기본 주소를 �
     } finally { await s.finish(); }
 });
 
+test('여섯 선택의 실제 위치가 모두 화면 안에 있고 다섯은 세로 메뉴·Cancel은 그 아래 단추다(2026-12-25 E3023)',async(t)=>{
+    const s=scene(t),app=s.app;try{
+        const dialog=open(app),labels=['Host Local Battle','Join Local Battle','Server Address','Connect to Multiplayer Server','Find Multiplayer Server','Cancel'],points=labels.map((label)=>app._mainMenu.controlPoint(label));
+        // 폭이 넘치면 예전처럼 마지막 선택이 화면 밖으로 나간다.
+        for(const [index,point] of points.entries()){assert.ok(point,labels[index]);assert.ok(point.x>0&&point.x<app._layout.logicalWidth&&point.y>0&&point.y<app._layout.logicalHeight,labels[index]);if(index)assert.ok(point.y>points[index-1].y,labels[index]+' 세로 순서');}
+        Object.assign(app._input.pointer,{x:points[0].x,y:points[0].y,inside:true,buttons:0});dialog.pointerDown(points[0].x,points[0].y);dialog.pointerUp(points[0].x,points[0].y);app._runCampaignInputFrame();assert.equal(dialog.closed,true);
+    }finally{await s.finish();}
+});
+
 test('LAN 주소 취소는 설정을 보존해 선택으로 복귀하고 옵션의 독립 주소 취소는 LAN을 열지 않는다',async(t)=>{
     const s=scene(t),app=s.app;
     try {
