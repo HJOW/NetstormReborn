@@ -28,9 +28,6 @@ public sealed partial class ClientHostGame
     /// <summary>합의가 끝나 다음 프레임에 설치할 전투 요청이다.</summary>
     private LanLobbyBattle? _lanBattle;
 
-    /// <summary>마지막으로 시작한 LAN 전투의 참가자별 게임 포트다. 재접속할 상대의 포트를 고른다.</summary>
-    private LanBattleRoutes? _lanRoutes;
-
     /// <summary>원문 재접속이 다음 상태 7을 써 설치를 기다리면 참이다.</summary>
     private bool _lanReconnect;
 
@@ -229,8 +226,8 @@ public sealed partial class ClientHostGame
         BinaryPrimitives.WriteUInt32LittleEndian(next[0x80..], token);
         BinaryPrimitives.WriteUInt32LittleEndian(next[0x84..], 0);
         BinaryPrimitives.WriteUInt32LittleEndian(next[0x88..], 0);
-        _lanRoutes = battle.Routes;
-        _lanModStart = _lanFrozen is { } mods ? (battle.BattleId, mods, null, []) : null;
+        // 모드를 쓸 수 없는 실행도 전투 식별자와 포트는 저장에 남긴다. 2026-12-25 DN 2.458(MOD-5b4)
+        _lanModStart = battle.BattleId != 0 ? (battle.Routes, battle.BattleId, _lanFrozen ?? ModLanSnapshot.Empty, null, []) : null;
         _lanBattle = battle;
     }
 
@@ -242,10 +239,9 @@ public sealed partial class ClientHostGame
         CloseNativeLanLobby();
         _multiplayerOptions?.Close();
         Span<byte> port = _localState.State.Next.Span[0x7c..];
-        if (_lanRoutes is { } routes)
+        if (CarryLanModBattle() is { } routes)
             BinaryPrimitives.WriteUInt32LittleEndian(port, routes.Resolve(remoteSubscriber, BinaryPrimitives.ReadUInt32LittleEndian(port)));
         _lanReconnect = true;
-        CarryLanModBattle();
         ErrorLog.Note("새 서버로 재접속을 예약했다.");
     }
 

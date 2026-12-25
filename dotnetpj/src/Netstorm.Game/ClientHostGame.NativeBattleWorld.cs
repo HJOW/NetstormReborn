@@ -110,6 +110,7 @@ public sealed partial class ClientHostGame
             if (source?.Network.Composite is null) transport.Dispose();
             // LAN 대기실에서 시작한 전투만 모드를 합의한다. 접속을 받기 전에 정책을 지정해야 한다(2026-12-25 DN 2.457 MOD-5b3).
             if (source is null) PrepareLanModBattle(host, transport);
+            else { _lanModStart = null; _lanContext = null; } // 서버 메타맵의 전투는 일반 저장이다. 2026-12-25 DN 2.458(MOD-5b4)
 
             // 검증된 순서: 모듈→옵션→지형→섬→writer→시계 보정→로그인 상태/효과→Login→동시접속/Zone.
             PrepareNativeGeneralBattleModules(session);

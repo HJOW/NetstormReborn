@@ -20,8 +20,9 @@ public sealed partial class ClientHostGame
             WriteNativeDiagnosticLog(0x1d, "Reconnect checkpoint deferred until battle start completes\n");
             return;
         }
+        if (_lanRecoveryClosed) return; // 종료하거나 설정을 초기화한 뒤에는 저장하지 않는다. 2026-12-25 DN 2.458(MOD-5b4)
         var startup = _startup ?? throw new InvalidOperationException("커서 복구 저장의 실제 시작 설정 미연결");
         SavedStateFileWrite.WriteSelectedPath(session, _stateResources.FortNames, startup.Files, SavedStatePath, () => new WindowsBaseFileDevice(), _surfaceGlobals.WallSeconds,
-            (expression, line) => _surfaceGlobals.Storage.AssertDisplay(expression, @"\Ns\O\State.cpp", line));
+            (expression, line) => _surfaceGlobals.Storage.AssertDisplay(expression, @"\Ns\O\State.cpp", line), LanRecoveryLease(session));
     }
 }

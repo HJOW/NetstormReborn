@@ -266,7 +266,7 @@ public sealed partial class ClientHostGame
                 () => _surfaceGlobals.Storage.OwnerMode.Battle, background),
             new NativeBattleReturnHooks
             {
-                DeleteSavedState = () => { _ = SavedStateFiles.DeleteSavedStateFile(startup.Files.BaseDirectory, _staticStrings.FileNames(), Path.Combine(UserDataRoot.Resolve().Saves(), "!state.dat")); },
+                DeleteSavedState = DeleteNativeSavedState,
                 RequestMusic = NativeStateAudio.RequestSceneMusic,
                 SourceBackground = type =>
                 {

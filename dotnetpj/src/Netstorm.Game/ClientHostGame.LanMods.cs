@@ -13,8 +13,8 @@ public sealed partial class ClientHostGame
     /// <summary>현재 LAN 전투의 모드 합의다. 켜진 모드가 없는 전투면 null이다.</summary>
     private ModLanBattle? _modLanBattle;
 
-    /// <summary>다음 LAN 전투 설치에 넘길 전투 식별자와 모드다. 다시 들어올 때는 합의했던 난수 초깃값과 오류 목록도 담는다.</summary>
-    private (uint BattleId, ModLanSnapshot Mods, uint? Seed, IReadOnlyCollection<string> Faulted)? _lanModStart;
+    /// <summary>다음 LAN 전투 설치에 넘길 참가자 포트·전투 식별자·모드다. 다시 들어올 때는 합의했던 난수 초깃값과 오류 목록도 담는다.</summary>
+    private (LanBattleRoutes Routes, uint BattleId, ModLanSnapshot Mods, uint? Seed, IReadOnlyCollection<string> Faulted)? _lanModStart;
 
     /// <summary>입장이 거부된 원인이다. 메인 메뉴가 열리면 한 번 알린다.</summary>
     private string? _lanFailure;
@@ -32,8 +32,10 @@ public sealed partial class ClientHostGame
     /// <param name="transport">방금 만든 전투 전송이다.</param>
     private void PrepareLanModBattle(bool host, CompositeMissionTransport transport)
     {
+        _lanContext = null;
         if (_lanModStart is not { } start) return;
         _lanModStart = null;
+        _lanContext = new(start.Routes, start.BattleId, start.Mods); // 저장·재접속이 이 전투의 것인지 대조한다. 2026-12-25 DN 2.458(MOD-5b4)
         if (start.Mods.Packages.Count == 0) return;
         var battle = new ModLanBattle(start.Mods, start.BattleId, host, start.Seed, recovery: start.Seed is not null);
         // 앞선 전투에서 오류로 꺼진 모드는 다시 들어와도 켜지 않는다.
@@ -51,13 +53,24 @@ public sealed partial class ClientHostGame
         if (host && _modLanBattle is { Seed: null } battle) battle.FreezeHostSeed(session.Game.State());
     }
 
-    /// <summary>다시 들어올 전투에 현재 전투의 모드 합의를 넘긴다. 월드를 반납하기 전에 부른다.</summary>
-    private void CarryLanModBattle()
-        => _lanModStart = _modLanBattle is { Seed: { } seed } battle ? (battle.BattleId, battle.Frozen, seed, [.. battle.Faulted]) : null;
+    /// <summary>다시 들어올 전투에 저장에서 확인한 참가자 포트와 모드 합의를 넘긴다. 월드를 반납하기 전에 부른다.</summary>
+    /// <returns>참가자별 포트다. LAN 전투의 저장이 아니면 null이다.</returns>
+    private LanBattleRoutes? CarryLanModBattle()
+    {
+        LanRecoveryCapsule? restored = _lanRestored;
+        _lanRestored = null;
+        _lanModStart = restored is null ? null : (restored.Routes, restored.BattleId, restored.Mods, restored.Seed, restored.Faulted);
+        return restored?.Routes ?? _lanContext?.Routes;
+    }
 
     /// <summary>전투를 반납할 때 모드 합의를 끝낸다. 모드의 종료 사건을 보낸 뒤에 부른다.</summary>
     private void RetireLanModBattle()
     {
+        // 재접속을 예약한 뒤 종료 사건에서 난 오류도 다음 전투로 넘긴다. 2026-12-25 DN 2.458(MOD-5b4)
+        if (_modLanBattle is { } ending && _lanModStart is { Seed: not null } next && next.BattleId == ending.BattleId)
+            _lanModStart = next with { Faulted = [.. next.Faulted.Union(ending.Faulted)] };
+        RetireLanRecovery();
+        _lanContext = null;
         _modLanBattle?.Dispose();
         _modLanBattle = null;
     }

@@ -48,12 +48,7 @@ public sealed partial class ClientHostGame
             State = _localState.State, AbortPending = _localState.AbortPending, Outcome = _stateResources.Music.ResultStateBox,
             MissionPost = () => _gameplay.World.MissionPost, Editor = () => _gameplay.World.Editor,
             Metamap = () => _surfaceGlobals.Storage.OwnerMode.Challenge, Battle = () => _surfaceGlobals.Storage.OwnerMode.Battle,
-        }, () =>
-        {
-            var startup = _startup ?? throw new InvalidOperationException("일반 전투 중단의 실제 시작 파일 장치 없음");
-            _ = SavedStateFiles.DeleteSavedStateFile(startup.Files.BaseDirectory, _staticStrings.FileNames(),
-                Path.Combine(UserDataRoot.Resolve().Saves(), "!state.dat"));
-        });
+        }, DeleteNativeSavedState);
     }
     /// <summary>추가 벽시각을 조회하지 않고 현재 Frame.wall/번역으로 서식화한 뒤 실제 반환 serial을 같은 전역에 쓴다.</summary>
     public void UpdateNativeGeneralBattleLoginProgress(HostSession session)

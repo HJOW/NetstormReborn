@@ -3398,3 +3398,9 @@ cpppj/src/client/ModLanBattle.cpp	Netstorm.Game/Modding/ModLanBattle.cs	c55cbaec
 cpppj/src/client/ModLanBattle.h	Netstorm.Game/Modding/ModLanBattle.cs	c8e7aece4ee9089ef75e1d53282b06d1a698fa16	port
 cpppj/src/client/ModLanSnapshot.cpp	Netstorm.Game/Modding/ModLanBattle.cs	5824334703be6fbe932b6c45d7558ffd42e0a8c7	port
 cpppj/src/client/ModLanSnapshot.h	Netstorm.Game/Modding/ModLanBattle.cs	854239b6d83d234355956b45dd0dea93db5547d8	port
+cpppj/src/client/LanRecoveryCapsule.cpp	Netstorm.Game/Modding/LanRecoveryCapsule.cs	b9c646bc5c874013b1a6d2376d901c9df041f149	port
+cpppj/src/client/LanRecoveryCapsule.h	Netstorm.Game/Modding/LanRecoveryCapsule.cs	9e9abc6b9d8896938202d7499cdb9701cc678846	port
+cpppj/src/client/ClientLanRecovery.cpp	Netstorm.Game/ClientHostGame.LanRecovery.cs	64536bf08b1c1b5442cddef3cfd8da333a5cc088	port
+cpppj/src/client/ClientLanRecovery.h	Netstorm.Game/ClientHostGame.LanRecovery.cs	8f57a35c0f1d54c5ff24c4207a8dcf50a26399e2	port
+cpppj/src/client/LanRecoveryStore.cpp	Netstorm.Client/LanRecoveryStore.cs	c512ceebe6089b3cb6a65604615bc3559ea6fec4	port
+cpppj/src/client/LanRecoveryStore.h	Netstorm.Client/LanRecoveryStore.cs	ec5225aa1f0c6b358909ba0e18e2d80446c56495	port

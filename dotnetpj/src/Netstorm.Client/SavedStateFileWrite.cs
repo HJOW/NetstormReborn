@@ -6,6 +6,19 @@ using Netstorm.Core.Original;
 // 현재 Session 저장 본체를 사용자 경로의 실제 동기 파일 장치에 연결한다.
 namespace Netstorm.Client;
 
+/// <summary>전투 저장 파일을 여닫는 앞뒤에서 부르는 관문이다.</summary>
+/// <remarks>2026-12-25 DN 2.458(MOD-5b4)에서 추가했다. 구현은 <see cref="LanRecoverySession"/>이다.</remarks>
+public interface ISavedStateWriteGuard
+{
+    /// <summary>파일을 열기 직전에 부른다.</summary>
+    /// <param name="path">쓸 파일의 절대 경로다.</param>
+    /// <returns>거짓이면 파일을 열지 않고 이전 저장을 그대로 둔다.</returns>
+    bool BeforeOpen(string path);
+    /// <summary>파일을 닫은 뒤 부른다.</summary>
+    /// <param name="completed">원문 저장 본체가 예외 없이 끝났는지다.</param>
+    void Finished(bool completed);
+}
+
 /// <summary>같은 현재 Fort·SP·복구 슬롯을 실제 파일에 기록한다.</summary>
 public static class SavedStateFileWrite
 {
@@ -33,13 +46,18 @@ public static class SavedStateFileWrite
     /// <remarks>cpppj RawCampaignSession.cpp WriteReconnect(1526)를 따른다. 2026-12-22 2.378에서 추가했다.</remarks>
     public static bool CheckpointAllowed(bool battle, bool networkLogin, bool ready) => battle && (!networkLogin || ready);
 
+    /// <summary>관문이 파일 열기를 막았음을 저장 본체 밖으로 알리는 신호다.</summary>
+    private sealed class GuardCancelled : Exception;
+
     /// <summary>원문 저장 관문을 지나 실제 Open을 요청한 자리에서만 현재 사용자 경로와 파일명 고리를 선택한다.</summary>
+    /// <param name="guard">여닫는 앞뒤의 관문이다. 없으면 바로 저장한다(2026-12-25 DN 2.458).</param>
     public static void WriteSelectedPath(HostSession session, ClientFortGlobals fort, GameFileSystem files, Func<string> selectPath,
-        Func<IRawBaseFileDevice> devices, Func<double> wallSeconds, Action<string, uint> assertion)
+        Func<IRawBaseFileDevice> devices, Func<double> wallSeconds, Action<string, uint> assertion, ISavedStateWriteGuard? guard = null)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(fort); ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(selectPath); ArgumentNullException.ThrowIfNull(devices); ArgumentNullException.ThrowIfNull(wallSeconds); ArgumentNullException.ThrowIfNull(assertion);
         IRawBaseFileDevice? writer = null;
+        bool completed = false;
         try
         {
             var hooks = new SavedStateWriteHooks
@@ -52,6 +70,7 @@ public static class SavedStateFileWrite
                     if (!Path.IsPathFullyQualified(path)) throw new ArgumentException("저장 상태의 사용자 절대 경로가 필요합니다", nameof(path));
                     byte[] name = new UTF8Encoding(false, true).GetBytes(path + '\0');
                     Directory.CreateDirectory(Path.GetDirectoryName(path) ?? throw new ArgumentException("저장 상태 부모 경로 없음", nameof(path)));
+                    if (guard is not null && !guard.BeforeOpen(path)) throw new GuardCancelled();
                     writer = devices() ?? throw new InvalidOperationException("저장 상태 실제 파일 장치 없음");
                     RawBaseFileEnvironment.OpenByPolicy(files, writer.State, name, mode, create, writer.IO);
                 },
@@ -59,7 +78,9 @@ public static class SavedStateFileWrite
                 Close = () => { var current = writer ?? throw new InvalidOperationException("저장 상태 파일 미개방"); writer = null; current.Dispose(); },
             };
             session.WriteCurrentSavedState(hooks);
+            completed = true;
         }
-        finally { writer?.Dispose(); }
+        catch (GuardCancelled) { } // 이전 저장을 그대로 둔다. 원인은 관문이 기록한다.
+        finally { writer?.Dispose(); guard?.Finished(completed); }
     }
 }

@@ -46,7 +46,7 @@ public sealed partial class ClientHostGame
         return NativeMainMenuState.InstallNativeMainMenuState(BindNativeMainMenuStateGlobals(), new()
         {
             ConfigInt = key => startup.Configuration.GetInt(key), Request = dispatcher.Request,
-            DeleteSavedState = () => { _ = SavedStateFiles.DeleteSavedStateFile(startup.Files.BaseDirectory, _staticStrings.FileNames(), Path.Combine(UserDataRoot.Resolve().Saves(), "!state.dat")); },
+            DeleteSavedState = DeleteNativeSavedState,
             RequestMusic = NativeStateAudio.RequestSceneMusic,
             SourceBackground = type =>
             {

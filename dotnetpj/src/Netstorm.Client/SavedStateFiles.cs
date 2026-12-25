@@ -33,14 +33,18 @@ public static class SavedStateFiles
     public static int DeleteSavedStateFile(string gameDirectory, RawFileName formatter, string userFile = "")
     {
         string path = SavedStateFilePath(gameDirectory, formatter, userFile);
-        try
+        // 저장이 없어지면 곁의 복구 기록도 함께 지운다(2026-12-25 DN 2.458 MOD-5b4).
+        return LanRecoveryStore.DeleteCheckpoint(path, () =>
         {
-            File.Delete(path);
-            return 0;
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException)
-        {
-            return -1;
-        }
+            try
+            {
+                File.Delete(path);
+                return 0;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException)
+            {
+                return -1;
+            }
+        });
     }
 }

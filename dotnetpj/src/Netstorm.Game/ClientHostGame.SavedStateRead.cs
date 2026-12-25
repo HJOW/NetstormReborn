@@ -21,15 +21,12 @@ public sealed partial class ClientHostGame
     /// <remarks>2026-12-22 2.378, DN-CP1526-1.</remarks>
     public int InspectNativeSavedState()
     {
-        var startup = _startup ?? throw new InvalidOperationException("저장 상태 판독의 실제 시작 파일 장치 없음");
-        return SavedStateFileRead.Read(_surfaceGlobals, _stateResources.FortNames, startup.Files, SavedStatePath(),
-            () => new WindowsBaseFileDevice(), inspect: true);
-    }
-    /// <summary>부재 관문/부분 읽기/복구 슬롯과 현재 Player/Core/pending 이름을 같은 사용자 파일에서 처리한다.</summary>
-    public int ReadNativeSavedState()
-    {
-        var startup = _startup ?? throw new InvalidOperationException("저장 상태 판독의 실제 시작 파일 장치 없음");
-        return SavedStateFileRead.Read(_surfaceGlobals, _stateResources.FortNames, startup.Files, SavedStatePath(),
-            () => new WindowsBaseFileDevice(), pendingAssertion: () => ErrorLog.Note("저장상태 pending 이름 점 진단"));
+        try { return ReadLanRecovery(inspect: true); }
+        catch (LanRecoveryRejected rejected)
+        {
+            // 돌아갈 수 없는 저장이면 재접속을 묻지 않고, 메인 메뉴에서 한 번 알린다. 2026-12-25 DN 2.458(MOD-5b4)
+            RejectLanRecovery(rejected.Message);
+            return 0;
+        }
     }
 }

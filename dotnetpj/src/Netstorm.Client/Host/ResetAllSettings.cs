@@ -16,7 +16,7 @@ public static class ResetAllSettings
     public const string MarkerKey = "resetAllApplied";
 
     /// <summary>초기화 때 삭제하는 사용자 파일 이름이다. 저장 상태·옛 화면 표식·서버 목록 캐시다.</summary>
-    public static readonly string[] DiscardedFileNames = ["!state.dat", "fullscreenStateFile.dat", "!rootservers.dat"];
+    public static readonly string[] DiscardedFileNames = ["!state.dat", "!state.dat.lan", "!state.dat.lan.next", "!state.dat.lan.prev", "fullscreenStateFile.dat", "!rootservers.dat"];
 
     /// <summary>모든 대상 경로를 먼저 확인한 뒤 설정 파일을 비우고 명시 파일만 삭제한다.</summary>
     /// <param name="savesDirectory">사용자 Saves 폴더의 절대 경로다.</param>

@@ -31,10 +31,10 @@ public sealed partial class ClientHostGame
             BattleFinished = () => session?.BattleFinished() ?? false,
             Checking = () => _gameplay.AiDebug.Checking.Value != 0,
             CloseAll = () => session?.CampaignTransport.Registry.CloseAll(),
-            ReadSaved = () => _ = ReadNativeSavedState(),
+            ReadSaved = () => _ = ReadLanRecovery(inspect: false),
             TakeServer = () =>
             {
-                if (!ownsBattle) throw new ColdRecoveryRejected();
+                if (!ownsBattle) throw new LanRecoveryRejected("coldRecoveryRequiresLivePeer");
                 _nativeBattleLoginState!.Run();
             },
             RemoteSelected = subscriber => { remoteSubscriber = subscriber; KeepNativeReconnectName(); },
@@ -50,12 +50,13 @@ public sealed partial class ClientHostGame
         };
         bool remote;
         try { remote = RawBattleReconnect.Reconnect(reloadFile, globals, hooks); }
-        catch (ColdRecoveryRejected)
+        catch (LanRecoveryRejected rejected)
         {
-            // 상대가 살아 있지 않으면 인수하지 않는다. 이미 쓴 현재 15를 되돌리고 저장 파일은 남긴다.
+            // 저장이 손상됐거나 다른 전투의 것이거나, 살아 있는 상대가 없는 인수면 그만둔다. 이미 쓴 현재 15를 되돌리고 저장 파일은 남긴다.
             before.CopyTo(_localState.State.Current);
             BinaryPrimitives.WriteUInt32LittleEndian(_localState.State.Next.Span, 0);
-            ShowNativeRecoveryRejected();
+            RejectLanRecovery(rejected.Message);
+            if (session is null) ShowLanModFailure();
             return;
         }
 
@@ -81,31 +82,11 @@ public sealed partial class ClientHostGame
         name[..(end + 1)].CopyTo(previous);
     }
 
-    /// <summary>살아 있는 상대 없이 인수해야 하는 복구를 거절했음을 알린다.</summary>
-    /// <remarks>2026-12-23 DN 2.398. 문구는 cpppj LanRecoveryFailureBody와 같다.</remarks>
-    private void ShowNativeRecoveryRejected()
-    {
-        ErrorLog.Note("재접속 거절: 살아 있는 상대 없는 서버 인수");
-        string message = ClientSurfaceGlobals.RootLanguageNumber(_startup?.Configuration.Configuration.Get("currentLanguage")) switch
-        {
-            7 => "저장된 전투 구성으로 복구할 수 없습니다. 로그에서 원인을 확인해 주세요.",
-            2 => "Impossible de reprendre cette bataille avec sa configuration enregistrée. Consultez le journal.",
-            3 => "Diese Schlacht kann mit der gespeicherten Konfiguration nicht fortgesetzt werden. Siehe Protokoll.",
-            4 => "No se puede reanudar esta batalla con la configuración guardada. Consulta el registro.",
-            5 => "保存された構成で戦闘を再開できません。ログで原因を確認してください。",
-            _ => "This battle cannot be resumed with its saved configuration. Check the log for details.",
-        };
-        (_htmlFactory ?? throw new InvalidOperationException("복구 거절의 실제 HTML 공장 없음")).Factory.Show(
-            "<p>" + message + "\n$Button=OK,DoNothing\n", 0, 0, 0);
-        _menuDirty = true;
-    }
-
-    /// <summary>살아 있는 상대 없는 인수를 원문 부모 밖으로 알리는 신호다.</summary>
-    private sealed class ColdRecoveryRejected : Exception;
-
     /// <summary>저장 상태 파일을 지운다. DelStateFile 버튼과 재접속 실패가 같이 쓴다. 2026-12-20 2.353에서 추가했다.</summary>
     private void DeleteNativeSavedState()
     {
+        // 지운 저장을 같은 전투가 되살리지 않게 한다. 2026-12-25 DN 2.458(MOD-5b4)
+        RetireLanRecovery();
         var startup = _startup ?? throw new InvalidOperationException("저장 상태 삭제의 시작 설정 없음");
         _ = SavedStateFiles.DeleteSavedStateFile(startup.Files.BaseDirectory, _staticStrings.FileNames(), SavedStatePath());
     }

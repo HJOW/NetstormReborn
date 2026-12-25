@@ -749,11 +749,7 @@ public sealed partial class ClientHostGame : Game
             },
             () =>
             {
-                if (_startup is { } startup)
-                {
-                    _ = SavedStateFiles.DeleteSavedStateFile(startup.Files.BaseDirectory, _staticStrings.FileNames(),
-                        Path.Combine(UserDataRoot.Resolve().Saves(), "!state.dat"));
-                }
+                if (_startup is not null) DeleteNativeSavedState();
             },
             // 원문 SendBattleLeaveForState와 같이 항상 로컬 9번에 이탈 패킷을 보낸다. 상대가 없어도 보내며, 세션이 없으면 명시 실패한다.
             () => RawBattleLeave.SendForState((target, bytes) => { _ = (battleSession ?? throw new InvalidOperationException("전투 이탈 송신의 실제 Session 없음")).CampaignTransport.Send(target, bytes); }));

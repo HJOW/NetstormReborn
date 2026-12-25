@@ -178,6 +178,7 @@ public sealed partial class ClientHostGame
     {
         EndMods("destroy");
         RetireLanModBattle();
+        CloseLanRecovery();
         _modManager?.Dispose(); _modManager = null;
         _mods?.Dispose(); _mods = null;
         _modsChecked = true;
