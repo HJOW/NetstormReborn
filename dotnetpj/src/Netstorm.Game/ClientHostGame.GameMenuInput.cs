@@ -32,6 +32,7 @@ public sealed partial class ClientHostGame
     /// <returns>지식 화면 명령이면 참이다.</returns>
     public bool DispatchNativeKnowledgeCommand(InputEvent input)
     {
+        if (DispatchNativeRitualChoice(input)) return true;
         uint code = input.Code & 0x03ffffffu;
         if (code == KnowledgeMenuScript.GetTechnologyCommand) return DispatchNativeGetTechnology(input);
         if (code is not (KnowledgeMenuScript.ShowTechnologyCommand or GameMenuCommands.ShowTecSideMenuCommand or GameMenuCommands.ShowTecMenu2Command)) return false;

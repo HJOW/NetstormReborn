@@ -137,6 +137,8 @@
     <None Include="../../../cpppj/tests/fixtures/save-fort-name-x86.tsv" Link="X86/save-fort-name-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/fort-selection-x86.tsv" Link="X86/fort-selection-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/tell-map-menus-x86.tsv" Link="X86/tell-map-menus-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/technology-list-menu-x86.tsv" Link="X86/technology-list-menu-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/technology-all-menu-x86.tsv" Link="X86/technology-all-menu-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/mission-technology-x86.tsv" Link="X86/mission-technology-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/mission-fort-request-x86.tsv" Link="X86/mission-fort-request-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/mission-option-reset-x86.tsv" Link="X86/mission-option-reset-x86.tsv" CopyToOutputDirectory="PreserveNewest" />

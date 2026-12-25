@@ -22,18 +22,22 @@ public sealed class CarrierInputGuardsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => CarrierInputGuards.CheckDropContent(65536u));
     }
 
-    /// <summary>일반전투 제한시간은 거짓이다.</summary>
+    /// <summary>미션에서는 시각을 읽지 않고 언제나 희생할 수 있다.</summary>
     [Fact]
-    public void ResolveEarlySacrifice_MissionPostIsFalse()
+    public void ResolveEarlySacrifice_MissionNeverReadsClock()
     {
-        Assert.False(CarrierInputGuards.ResolveEarlySacrifice(true));
+        Assert.False(CarrierInputGuards.ResolveEarlySacrifice(true, () => throw new InvalidOperationException(), () => throw new InvalidOperationException()));
     }
 
-    /// <summary>캠페인이 아니면 실제 부모를 요구한다.</summary>
-    [Fact]
-    public void ResolveEarlySacrifice_NonMissionPostThrows()
+    /// <summary>대전은 기한(005c8618) 전까지만 이르다. 기한이 지워져 0이면 희생할 수 있다.</summary>
+    [Theory]
+    [InlineData(149.9, 150.0, true)]
+    [InlineData(150.0, 150.0, false)]
+    [InlineData(151.0, 150.0, false)]
+    [InlineData(10.0, 0.0, false)]
+    public void ResolveEarlySacrifice_BattleWaitsForDeadline(double now, double deadline, bool early)
     {
-        Assert.Throws<InvalidOperationException>(() => CarrierInputGuards.ResolveEarlySacrifice(false));
+        Assert.Equal(early, CarrierInputGuards.ResolveEarlySacrifice(false, () => now, () => deadline));
     }
 
     /// <summary>희생 메뉴는 임무 게시 때만 숨긴다.</summary>

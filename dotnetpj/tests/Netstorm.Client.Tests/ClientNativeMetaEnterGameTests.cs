@@ -547,6 +547,8 @@ public sealed class ClientNativeMetaEnterGameTests
                     var readyObserver = transport.Dispatch.Registration(0x6e).Observer; Assert.NotNull(readyObserver); int beginBroadcasts = 0;
                     transport.Dispatch.Observe(0x6e, sending => { readyObserver!(sending); if (sending != 0) beginBroadcasts++; });
                     Environment.SetEnvironmentVariable(UserDataRoot.OverrideVariable, timerUserRoot);
+                    // 저장소는 처음 쓴 사용자 폴더를 기억한다. 게임은 폴더를 도중에 바꾸지 않지만 이 시험은 바꾸므로 새로 만들게 한다. 2026-12-25 DN 2.460
+                    Set("_lanRecoveryStore", null!); Set("_lanRecoveryLease", null!);
                     try
                     {
                         gameplay.Authority.Server = true; gameplay.Authority.Boss = true;

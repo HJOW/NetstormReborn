@@ -78,7 +78,7 @@ public sealed partial class HostSession
             AltarAllowed = (altar, parent) => { RequireCarrierInputWorld(); return SessionDaisRegular.CanBridge(altar.Value, parent.Value); },
             LocalOwner = () => { RequireCarrierInputWorld(); return MissionPlayer.BattleOwner; },
             Checking = () => { RequireCarrierInputWorld(); return AiChecking.Read() != 0; },
-            EarlySacrifice = () => { RequireCarrierInputWorld(); return CarrierInputGuards.ResolveEarlySacrifice(WorldGlobals.MissionPost); },
+            EarlySacrifice = () => { RequireCarrierInputWorld(); return !WorldGlobals.MissionPost && (caller.EarlySacrifice ?? throw new InvalidOperationException("일반전투 희생 제한시간 소비자 미연결"))(); },
             Select = (sid, force, activate) => { RequireCarrierInputWorld(); SelectViaActiveSelection(sid, force, activate); },
             Request = (sid, destination, sacrifice) => { RequireCarrierInputWorld(); RequestWorldCarrierMove(unchecked((int)sid.Value), destination, sacrifice); },
             Pickup = sid => { RequireCarrierInputWorld(); RequestWorldCarrierPickup(unchecked((int)sid.Value)); },

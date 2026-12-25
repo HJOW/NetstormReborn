@@ -26,12 +26,14 @@ public static class CarrierInputGuards
 
     /// <summary>원문 조기 희생 제한시간 부모 판정이다.</summary>
     /// <param name="missionPost">현재 임무 게시 여부다.</param>
-    /// <returns>일반전투 제한시간이면 거짓이다.</returns>
-    /// <remarks>사용법은 희생 분배 때 읽는다. 캠페인이 아니면 실제 부모를 요구하며 성공을 합성하지 않는다. cpppj client/RawCampaignCarrierInput.inc와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
-    public static bool ResolveEarlySacrifice(bool missionPost)
+    /// <param name="wallSeconds">현재 벽시계다. 대전에서만 읽는다.</param>
+    /// <param name="captureEnd">희생을 허용하기 시작하는 벽시각(005c8618)이다. 대전에서만 읽는다.</param>
+    /// <returns>대전이고 기한 전이면 참이다.</returns>
+    /// <remarks>사용법은 희생 분배 때 읽는다. 원문 00447a50과 같다. 2026-12-07 H-1f3a3c에서 미션 갈래만 추가했고 2026-12-25 DN 2.460에서 대전 기한을 넣었다.</remarks>
+    public static bool ResolveEarlySacrifice(bool missionPost, Func<double> wallSeconds, Func<double> captureEnd)
     {
-        if (missionPost) return false;
-        throw new InvalidOperationException("일반전투 희생 제한시간 부모 미연결");
+        ArgumentNullException.ThrowIfNull(wallSeconds); ArgumentNullException.ThrowIfNull(captureEnd);
+        return !missionPost && wallSeconds() < captureEnd();
     }
 
     /// <summary>원문 희생 메뉴 표시 여부다.</summary>

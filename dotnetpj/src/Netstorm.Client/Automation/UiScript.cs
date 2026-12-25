@@ -73,6 +73,8 @@ public sealed class UiScriptRunner
     /// <summary>키 이름 → Win32 가상 키 번호. 검사도 실제 가상 키 번호를 같은 큐에 넣는다.</summary>
     private static readonly Dictionary<string, uint> VirtualKeys = new()
     {
+        // 편집·클립보드 키는 2026-12-25 DN 2.460에서 추가했다.
+        ["insert"] = 0x2d, ["delete"] = 0x2e,
         ["left"] = 0x25, ["up"] = 0x26, ["right"] = 0x27, ["down"] = 0x28, ["f1"] = 0x70, ["f2"] = 0x71, ["f3"] = 0x72, ["home"] = 0x73, ["priest"] = 0x74, ["f6"] = 0x75, ["f7"] = 0x76, ["f8"] = 0x77, ["f9"] = 0x78,
         // Tab·Pause처럼 글자로 오지 않는 물리 키의 가상 코드도 시험 스크립트에서 누를 수 있게 한다. 2026-12-22 DN-BRKEY-1-02 검증 도구 보강
         ["tab"] = 0x09, ["pause"] = 0x13,

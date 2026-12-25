@@ -459,8 +459,10 @@ public sealed partial class ClientHostGame : Game
         InitializeNativeTextPictures();
         InitializeNativeProductionContext();
         BindNativeMapView(() => (_mainMenu ?? throw new InvalidOperationException("현재 지도 영역의 실제 메뉴 owner 미설치")).CurrentMapView);
+        // 입력칸의 복사·붙여넣기 키가 쓰는 실제 클립보드다. 2.460까지는 없어서 그 키가 게임을 끝냈다.
+        var clipboard = new TextClipboard(SdlClipboard.Read, SdlClipboard.Write);
         _textEntry = new HostTextEntry(_mainMenu, _htmlWindows, _htmlText, _driver.Screen,
-            () => _clock.NowSeconds, (_, _) => _menuDirty = true);
+            () => _clock.NowSeconds, (_, _) => _menuDirty = true, clipboard.Read, clipboard.Write);
         InitializeNativeChatEditing();
         InitializeNativeChatGeometry();
         _htmlMenus = new HostHtmlMenus(_mainMenu, _htmlWindows, _htmlText, _startup, _driver.Screen, (_, _) => _menuDirty = true);
@@ -479,6 +481,7 @@ public sealed partial class ClientHostGame : Game
         _htmlFactory = new HostHtmlFactory(_mainMenu, _htmlWindows, _htmlMenus, _startup, _driver.Screen, _driver.Input,
             _scriptStrings, () => _clock.NowSeconds, _ => 0,
             name => Debug.WriteLine("HTML 메타 명령 미연결: " + name));
+        InitializeNativeSacrificeMenu();
         InitializeNativeChatReceive();
         InstallClientPacketDispatch();
         _menuInput = new HostMenuInput(_mainMenu, _htmlWindows, _htmlFactory, _driver.Input, _scriptStrings,
@@ -657,6 +660,16 @@ public sealed partial class ClientHostGame : Game
             HostSession session = _missionSession ?? throw new InvalidOperationException("test-carrier: 현재 전투 세션 없음");
             if (!_gameplay.Authority.Server) throw new InvalidOperationException("test-carrier: 서버에서만 준비한다");
             var types = _surfaceGlobals.Storage.Types;
+            // "소유자,상대,dx,dy"는 상대 사제를 이미 담은 제단을 만든다. 2026-12-25 DN 2.460(대전 희생 보상 창 확인)
+            if (argument.Split(',') is { Length: 4 } sacrifice)
+            {
+                uint daisType = (uint)Enumerable.Range(0, types.Count).First(index => types[index].Name == "dais");
+                (int dais, int captured) = session.CreateTestSacrifice(uint.Parse(sacrifice[0], System.Globalization.CultureInfo.InvariantCulture), uint.Parse(sacrifice[1], System.Globalization.CultureInfo.InvariantCulture), daisType,
+                    type => type < (uint)types.Count && types[(int)type].Name.Contains("priest", StringComparison.OrdinalIgnoreCase),
+                    float.Parse(sacrifice[2], System.Globalization.CultureInfo.InvariantCulture), float.Parse(sacrifice[3], System.Globalization.CultureInfo.InvariantCulture));
+                Console.Error.WriteLine($"test-sacrifice\t{argument}\t{dais}\t{captured}");
+                return;
+            }
             uint bulf = (uint)Enumerable.Range(0, types.Count).First(index => types[index].Name == "bulf");
             (int sid, int content) = session.CreateTestCarrier(uint.Parse(argument, System.Globalization.CultureInfo.InvariantCulture), bulf,
                 type => type < (uint)types.Count && types[(int)type].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));

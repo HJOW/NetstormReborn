@@ -170,10 +170,11 @@ public sealed partial class ClientHostGame
             Multiple = () => session.Gameplay.Selection.MultipleCount.Value > 0 ? 1u : 0u,
             Assertion = line => storage.AssertDisplay("Carrier input", @"\Ns\O\Carrier.cpp", line),
             EarlyLocal = () => (_menuInput ?? throw new InvalidOperationException("운반체 입력의 실제 안내 메뉴 없음")).ShowTell("EarlySacrifice"),
-            EarlyRemote = _ => throw new InvalidOperationException("운반체 입력의 원격 조기 희생 통지 미연결"),
+            EarlySacrifice = () => session.SacrificeTooEarly(_surfaceGlobals.WallSeconds),
+            EarlyRemote = SendNativeEarlySacrifice,
             Marker = (_, _) => throw new InvalidOperationException("운반체 입력의 이동 진단 표시 미연결"),
             RefreshCursor = () => throw new InvalidOperationException("운반체 입력의 진단 커서 표시 미연결"),
-            ShowSacrifice = _ => throw new InvalidOperationException("운반체 입력의 일반 전투 희생 메뉴 미연결")
+            ShowSacrifice = dais => ShowNativeSacrificeMenu(session, dais)
         }, _surfaceGlobals.Construction);
     }
 }
