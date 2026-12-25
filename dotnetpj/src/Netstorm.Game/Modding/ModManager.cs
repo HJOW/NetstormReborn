@@ -46,6 +46,17 @@ public sealed class ModManager : IDisposable
         try { _store.Load(); Synchronize(); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Failed("Mod management load", error); _configure([], _sources); }
     }
+    /// <summary>LAN 대기실을 열 때 목록을 다시 읽어 켜진 모드를 고정한다. 읽지 못하면 예외를 그대로 던져 대기실을 열지 않는다.</summary>
+    /// <remarks>2026-12-25 MOD-5b2(2.457)에서 cpppj <c>FreezeForLan</c>을 옮겼다.</remarks>
+    public ModLanSnapshot FreezeForLan()
+    {
+        ObjectDisposedException.ThrowIf(_configure is null, this);
+        _store.Load();
+        ModLanSnapshot snapshot = ModLanSnapshot.Freeze(_store.EnabledPackages(), _sources);
+        _initialized = true;
+        Synchronize();
+        return snapshot;
+    }
     /// <summary>실행 중 오류가 난 모드를 끈다. 그 사이 다른 판으로 바꾼 모드는 그대로 둔다.</summary>
     /// <param name="id">모드 id다.</param><param name="package">오류를 낸 원문이다.</param><param name="error">오류다.</param>
     public void Fault(string id, string package, string error)

@@ -108,6 +108,8 @@ public sealed partial class ClientHostGame
                 host ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
             // 신규 생성된 수송은 이제 Session의 CampaignTransportServices 대여가 수명을 보유하므로 초기 소유권을 반납해 세션 종료 시 함께 해제한다.
             if (source?.Network.Composite is null) transport.Dispose();
+            // LAN 대기실에서 시작한 전투만 모드를 합의한다. 접속을 받기 전에 정책을 지정해야 한다(2026-12-25 DN 2.457 MOD-5b3).
+            if (source is null) PrepareLanModBattle(host, transport);
 
             // 검증된 순서: 모듈→옵션→지형→섬→writer→시계 보정→로그인 상태/효과→Login→동시접속/Zone.
             PrepareNativeGeneralBattleModules(session);
@@ -170,6 +172,7 @@ public sealed partial class ClientHostGame
                     ShowNativeLoginProgress(LocalMissionProgress.ConnectingStarting, 0);
                 }
                 ChangeNativeFortPalette(Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("battlePal") + '\0'));
+                FreezeLanModSeed(session, host);
             });
             // 팔레트가 정해진 뒤 월드 화면 영역·수집·그리기 장치를 묶는다. 2026-12-20 2.346에서 추가했다.
             // 없으면 전투 Session이 만들어져도 월드를 그리지 않아 이전 메타맵 화면이 남았다.
@@ -212,6 +215,7 @@ public sealed partial class ClientHostGame
         {
             HostSession session = runtime.Session;
             EndMods("replace");
+            RetireLanModBattle();
             ReleaseNativeEditorPackets();
             _sessionDump?.UnbindSession(session);
             _worldSprites = null; _worldSpriteState = null; _worldTileModes = null;

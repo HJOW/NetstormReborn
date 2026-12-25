@@ -9,7 +9,7 @@ namespace Netstorm.Core.Tests;
 
 /// <summary>
 /// cpppj 참가자가 대기실 접속 앞에 보내는 MOD 입장 합의(NSML)를 주최자 쪽에서 검사한다.
-/// 구성 바이트 형식은 cpppj ModLanConfig.cpp 를 따른다. 2026-12-23 DN 2.399에서 추가했다.
+/// 구성 바이트 형식은 cpppj ModLanConfig.cpp 를 따른다. 2026-12-23 DN 2.399에서 추가했고, 2.457에서 양방향 합의로 바꿨다.
 /// </summary>
 public sealed class LanModAdmissionTests
 {
@@ -59,8 +59,15 @@ public sealed class LanModAdmissionTests
     /// <summary>수락된 구성의 확인 프레임을 만든다.</summary>
     private static byte[] ConfirmFrame(byte[] config, uint battle) => Frame(3, [.. config[^32..], .. U32(battle), .. U32(0)]);
 
+    /// <summary>형식 오류에 돌려주는 거부 프레임이다.</summary>
+    private static readonly byte[] Refusal = Frame(4, [.. Text("modInvalidAdmission"), .. Text("")]);
+
+    /// <summary>모드가 없는 주최자의 합의를 만든다.</summary>
+    /// <param name="started">연결 시작 시각(ms)이다.</param>
+    private static ModLanAdmission Host(long started = 0) => new(true, new(ModLanConfig.Make([]), BattleId, 0), default, started);
+
     /// <summary>장치가 원하는 만큼씩, 최대 <paramref name="step"/> 바이트로 나눠 넣는다.</summary>
-    private static void Feed(LanModAdmissionHost host, byte[] bytes, int step = int.MaxValue)
+    private static void Feed(ModLanAdmission host, byte[] bytes, int step = int.MaxValue)
     {
         int at = 0;
         // 장치가 더 원하지 않거나 입력이 끝날 때까지 넘긴다.
@@ -75,7 +82,7 @@ public sealed class LanModAdmissionTests
     }
 
     /// <summary>송신 대기를 모두 보낸 것으로 처리하고 그 바이트를 돌려준다.</summary>
-    private static byte[] Drain(LanModAdmissionHost host)
+    private static byte[] Drain(ModLanAdmission host)
     {
         byte[] bytes = host.Outgoing.ToArray();
         if (bytes.Length != 0) host.Sent(bytes.Length);
@@ -86,7 +93,7 @@ public sealed class LanModAdmissionTests
     [Fact]
     public void NativeParticipantPassesThroughWithItsFirstBytes()
     {
-        var host = new LanModAdmissionHost(() => BattleId, 0);
+        var host = Host();
         Assert.Equal(2, host.Wanted);
         Feed(host, [0x12, 0x34]);
         Assert.True(host.Ready);
@@ -103,7 +110,7 @@ public sealed class LanModAdmissionTests
     public void EmptyProfileIsWelcomedAndConfirmed(int step)
     {
         byte[] config = Config();
-        var host = new LanModAdmissionHost(() => BattleId, 0);
+        var host = Host();
         Feed(host, HelloFrame(config), step);
         Assert.False(host.Ready);
         Assert.Equal(0, host.Wanted);
@@ -117,44 +124,46 @@ public sealed class LanModAdmissionTests
     [Fact]
     public void DeclaredModIsRejectedByName()
     {
-        var host = new LanModAdmissionHost(() => BattleId, 0);
+        var host = Host();
         Feed(host, HelloFrame(Config("sample-mod")));
         Assert.False(host.Failed);
         Assert.Equal(Frame(4, [.. Text("modListMismatch"), .. Text("sample-mod")]), Drain(host));
         Assert.True(host.Failed);
-        Assert.Equal("modListMismatch:sample-mod", host.Failure);
+        Assert.Equal("modListMismatch:sample-mod", host.Failure.ToString());
     }
 
-    /// <summary>본문 해시가 다른 구성과 다른 전투의 확인은 응답 없이 닫는다.</summary>
+    /// <summary>본문 해시가 다른 구성과 다른 전투의 확인은 cpppj처럼 원인을 알린 뒤 닫는다.</summary>
     [Fact]
     public void CorruptConfigAndWrongConfirmationFail()
     {
         byte[] broken = Config();
         broken[^1] ^= 1;
-        var first = new LanModAdmissionHost(() => BattleId, 0);
+        var first = Host();
         Feed(first, HelloFrame(broken));
+        Assert.Equal(Refusal, Drain(first));
         Assert.True(first.Failed);
-        Assert.Empty(first.Outgoing.ToArray());
 
         byte[] config = Config();
-        var second = new LanModAdmissionHost(() => BattleId, 0);
+        var second = Host();
         Feed(second, HelloFrame(config));
         Drain(second);
         Feed(second, ConfirmFrame(config, BattleId + 1));
+        Assert.False(second.Failed);
+        Assert.Equal(Refusal, Drain(second));
         Assert.True(second.Failed);
-        Assert.Equal("modInvalidAdmission", second.Failure);
+        Assert.Equal("modInvalidAdmission", second.Failure.Code);
     }
 
     /// <summary>cpppj 와 같은 15초를 넘기면 실패한다.</summary>
     [Fact]
     public void SilentParticipantTimesOut()
     {
-        var host = new LanModAdmissionHost(() => BattleId, 100);
-        host.Tick(100 + LanModAdmissionHost.TimeoutMilliseconds - 1);
+        var host = Host(100);
+        host.Tick(100 + ModLanAdmission.TimeoutMilliseconds - 1);
         Assert.False(host.Failed);
-        host.Tick(100 + LanModAdmissionHost.TimeoutMilliseconds);
+        host.Tick(100 + ModLanAdmission.TimeoutMilliseconds);
         Assert.True(host.Failed);
-        Assert.Equal("modAdmissionTimeout", host.Failure);
+        Assert.Equal("modAdmissionTimeout", host.Failure.Code);
     }
 
     /// <summary>실제 DN 주최 대기실의 포트에 Hello 를 보내면 Welcome 이 돌아온다(전송 계층 결선).</summary>

@@ -77,6 +77,7 @@ public sealed partial class ClientHostGame
         if (!ReferenceEquals(session, _missionSession)) throw new InvalidOperationException("State 반납의 실제 현재 Session 불일치");
         session.EnsureStateRuntimeIdle();
         EndMods("replace"); // 14차: 월드를 반납하기 전에 모드를 끝낸다. 2026-12-25 MOD-4a
+        RetireLanModBattle();
         if (!session.ProcessBindingsReturned()) throw new InvalidOperationException("State 미션 장치 반납 전 실제 Kernel 반납 필요");
         // 현재 Guide가 빌린 튜토리얼 프레임을 실제 세션보다 먼저 반납한다.
         ReleaseNativeTutorialFrame();

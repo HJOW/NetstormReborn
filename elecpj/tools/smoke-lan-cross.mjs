@@ -223,7 +223,8 @@ async function launch(name,port,restart=false){
     let resolveEndpoint,rejectEndpoint;const endpoint=new Promise((resolve,reject)=>{resolveEndpoint=resolve;rejectEndpoint=reject;}),child=spawn(selectedExecutable,['--remote-debugging-port=0','--user-data-dir='+path.join(directory,'ChromiumProfile'),...(packaged?[]:[root])],{env,windowsHide:false,stdio:['ignore','pipe','pipe']});state.child=child;state.pid=child.pid;
     const timer=setTimeout(()=>rejectEndpoint(new Error('대기실 앱 Chromium 준비 기한 초과')),60000);state.exit=new Promise((resolve)=>child.once('exit',(code,signal)=>{clearTimeout(timer);rejectEndpoint(new Error('대기실 앱 조기 종료:'+code));resolve({code,signal});}));child.once('error',rejectEndpoint);child.stdout.on('data',(bytes)=>{state.stdout=(state.stdout+bytes).slice(-65536);});child.stderr.on('data',(bytes)=>{state.stderr=(state.stderr+bytes).slice(-65536);const match=state.stderr.match(/DevTools listening on (ws:\/\/[^\s]+)\r?\n/u);if(match){clearTimeout(timer);resolveEndpoint(match[1]);}});
     state.browser=await chromium.connectOverCDP(await endpoint);const context=state.browser.contexts()[0],page=context.pages()[0]||await context.waitForEvent('page');state.page=page;page.setDefaultTimeout(90000);page.on('pageerror',(error)=>state.errors.push(error.stack??error.message));page.on('console',(message)=>{if(message.type()==='error')state.consoleErrors.push(message.text());});page.on('request',(request)=>{if(/^https?:/iu.test(request.url()))state.external.push(request.url());});
-    await enterMainMenu(page);if(testAudio){state.audio=await page.evaluate(()=>({enabled:window.netstorm.options.audio,open:Boolean(window.netstorm._audio&&!window.netstorm._audio.closed)}));assert.deepEqual(state.audio,{enabled:true,open:true});}if(process.platform==='win32'){state.window=await readNativeTestWindow(child);assert.ok(state.window.running&&state.window.handle!=='0','실제 표시한 제품 창');}
+    state.modLines=[];page.on('console',message=>{if(/\[mod:|MOD/u.test(message.text()))state.modLines.push(message.text());});
+    await enterMainMenu(page);if(elecMod&&!restart)await page.evaluate(async text=>{const store=window.netstorm._mods.store;await store.install(text);await store.setEnabled(JSON.parse(text).manifest.id,true);},elecMod);if(testAudio){state.audio=await page.evaluate(()=>({enabled:window.netstorm.options.audio,open:Boolean(window.netstorm._audio&&!window.netstorm._audio.closed)}));assert.deepEqual(state.audio,{enabled:true,open:true});}if(process.platform==='win32'){state.window=await readNativeTestWindow(child);assert.ok(state.window.running&&state.window.handle!=='0','실제 표시한 제품 창');}
     if(testPlayers)await page.evaluate(()=>{const app=window.netstorm,core=app._clientCoreData,original=core.restore,hex=bytes=>Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');window.__playersCoreTrace=[];
         // 실제 복원 호출을 그대로 실행하고 호출 전후의 같은 Player·장부만 기록한다.
         core.restore=function(...args){const owner=args[3],rows=app._clientPlayers.records(),view=()=>hex(rows.subarray(owner*180+0x6c,owner*180+0x76)),entry={owner,localOwner:app._clientGameplay.player.battleOwner,before:view(),metadata:hex(core.records().subarray(owner*16,owner*16+16))};try{return original.apply(this,args);}finally{entry.after=view();window.__playersCoreTrace.push(entry);}};});
@@ -261,11 +262,21 @@ const role=process.env.CROSS_ROLE||'elec-host'; // elec-host: elecpj 호스트·
 function dnStart(name,args,follow){if(process.env.CROSS_DN_TRACE==='1'){const at=args.indexOf('--set');if(at>=0)args=[...args.slice(0,at+1),args[at+1]+';tracelevel=29',...args.slice(at+2)];} // CROSS_DN_TRACE=1이면 cpp 시험처럼 원문 1d(29) 결과 로그(Reconnection accepted/denied)를 켠다(2.430).
  const dir=path.join(output,name),user=path.join(dir,'user');fs.mkdirSync(user,{recursive:true});fs.writeFileSync(follow,'');
  if(process.env.CROSS_SEED_FORT){const target=path.join(user,'CustomMaps','D','MyOnlineGame.fort');fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.resolve(process.env.CROSS_SEED_FORT),target);} // 비영 통계 Fort를 DN 개인 Fort 자리에 미리 둔다(시작 전 상실의 통계 보존 확인용, 2026-12-24 DN 2.419).
+ if(dnMod){fs.mkdirSync(path.join(user,'Saves'),{recursive:true});fs.writeFileSync(path.join(user,'Saves','mods.json'),JSON.stringify({version:1,mods:[{enabled:true,lastError:null,package:dnMod.trim()}]}));const mod=JSON.parse(dnMod),folder=path.join(user,'Mods',mod.manifest.id);for(const [name,text] of [['manifest.json',JSON.stringify(mod.manifest)],...Object.entries(mod.modules)]){const file=path.join(folder,name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,text);}} // 검사용 모드를 켠 상태로 시작한다.
  const errFd=fs.openSync(path.join(dir,'stderr-'+Date.now()+'.log'),'w'); // DN 표준 오류(원문 진단 로그 Reconnection accepted/denied 등)를 남긴다(2026-12-24 DN 2.430, DN-MP-04b).
  const child=spawn(DN_EXE,['--window','--width','800','--height','600','--mute-audio','--ui-follow',follow,...args],{env:{...process.env,NETSTORM_USER_DATA:user},cwd:path.dirname(DN_EXE),stdio:['ignore',fs.openSync(path.join(dir,'stdout-'+Date.now()+'.log'),'w'),errFd]}); // 원문 진단 로그 기본 스트림은 표준 출력이다.
  const state={name,child,follow,dir,user,exitCode:null};child.once('exit',(code,signal)=>{state.exitCode=code??signal??'exited';});dnChildren.push(state);report.apps.push({name,dn:true});return state;}
 // 실패로 끝나도 finally에서 DN 프로세스를 닫도록 띄운 DN 상태를 모은다(실패 뒤 DN 창과 node가 남던 문제). (2026-12-23 E2983)
 const dnChildren=[];
+// CROSS_MODS(DN 쪽)·CROSS_MODS_ELEC(elecpj 쪽, 없으면 같은 파일)에 모드 패키지 경로를 주면 두 끝에 설치해 켠 채 LAN 전투를 연다. 모드는 shared/modding/lan-v1/examples/tcp-probe.nsmod.json처럼 lan-tcp-probe 줄을 남겨야 한다. (2026-12-25 DN 2.457 MOD-5b)
+const dnMod=process.env.CROSS_MODS?fs.readFileSync(path.resolve(process.env.CROSS_MODS),'utf8'):null,elecMod=process.env.CROSS_MODS_ELEC?fs.readFileSync(path.resolve(process.env.CROSS_MODS_ELEC),'utf8'):dnMod;
+// DN 사용자 로그에서 모드가 남긴 줄과 입장 거부 줄만 모은다.
+function dnModLog(dn){const logs=path.join(dn.user,'logs');return fs.existsSync(logs)?fs.readdirSync(logs).flatMap(name=>fs.readFileSync(path.join(logs,name),'utf8').split(/\r?\n/u)).filter(line=>/lan-tcp-probe|MOD|mod /u.test(line)):[];}
+// 두 끝의 모드가 같은 첫 난수를 얻고 자기 사제를 실제 입력으로 골랐는지 확인한다.
+async function checkMods(app,dn){const read=()=>({elec:app.modLines??[],dn:dnModLog(dn)}),done=lines=>lines.some(line=>line.includes('"selection"'));
+ try{await until(()=>{const lines=read();return done(lines.elec)&&done(lines.dn);},60000,500);}finally{report.mods=read();}
+ const starts=['elec','dn'].map(side=>{const line=report.mods[side].find(text=>text.includes('"sessionStart"'));assert.ok(line,side+' 모드 시작 기록');return JSON.parse(line.slice(line.indexOf('{"event"'),line.lastIndexOf('}')+1));});report.modStarts=starts;assert.deepEqual(starts[0].samples,starts[1].samples,'두 끝의 첫 모드 난수');assert.notEqual(starts[0].localOwner,starts[1].localOwner);
+}
 function dnSend(dn,...lines){fs.appendFileSync(dn.follow,lines.map(l=>l+'\n').join(''));}
 async function dnSnap(dn,name){const file=path.join(dn.dir,name+'.bmp');dnSend(dn,'1\tsnapshot\t'+file);await until(()=>fs.existsSync(file)||dn.exitCode!==null,20000,200);await new Promise(r=>setTimeout(r,300));return fs.existsSync(file);}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -474,7 +485,8 @@ try{
   if(process.env.CROSS_SEED_FORT)dnSend(dn,'40\tclick\tscreen:40,579'); // 시드 Fort가 있으면 Multiplayer가 이름 창 없이 Fort로 들어가므로 이름 입력·OK를 건너뛴다(그대로 두면 Fort 안 클릭이 된다).
   else dnSend(dn,'5\ttext\tdnguest','20\tclick\tscreen:370,335','40\tclick\tscreen:40,579');
   await sleep(4000);await dnSnap(dn,'dn-lan');
-  dnSend(dn,'5\tclick\tscreen:338,338');
+  dnSend(dn,'5\tclick\t#row:1');
+  if(dnMod!==elecMod){await sleep(5000);await dnSnap(dn,'dn-refused');report.refused=await lobbyState(host.page);await host.page.screenshot({path:path.join(host.directory,'refused.png')});assert.equal(report.refused.participants.length,1,'모드가 다른 DN 참가자 거부');assert.equal(dn.exitCode,null,'거부 뒤 DN 생존');dnSend(dn,'3\tquit');await until(()=>dn.exitCode!==null,30000,200);report.dnExit=dn.exitCode;await quit(host);break elecHost;} // 모드가 다르면 대기실에서 거부한다. (2026-12-25)
   await until(async()=>(await lobbyState(host.page)).participants.length===2,60000,250);await observe(host,'two-player-host');await dnSnap(dn,'dn-lobby');
   if(process.env.CROSS_PRESTART_LOSS==='1'){ // DN-CP1526-1-02(2026-12-24 DN 2.419): 방장이 Start를 누른 직후(시작 완료 전) 강제 종료되면 DN이 부분 적재 복구 파일을 쓰지 않고 기존 사용자 자료(Fort·저장)를 보존하는지 본다.
    const fortPath=path.join(dn.user,'CustomMaps','D','MyOnlineGame.fort'),coreBefore=fortCore(fortPath);const before=userFiles(dn.user);await click(host.page,'Start Battle');await sleep(Number(process.env.CROSS_PRESTART_DELAY||900));
@@ -489,7 +501,7 @@ try{
   if(process.env.CROSS_DN_START_SHOTS==='1'){for(let shot=0;shot<24;shot+=1){await dnSnap(dn,`dn-start-${String(shot).padStart(2,'0')}`);await sleep(250);}} // DN-MP-03-02(2026-12-24 DN 2.421): 일반 시작 직후 DN 진행 안내를 촘촘히 남긴다.
   let state=null;await until(async()=>{state=await battleState(host.page);return state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0;},90000,250);
   report.stages.push({app:'Host',name:'battle-ready-host',...state});await host.page.screenshot({path:path.join(host.directory,'battle.png')});
-  await sleep(8000);await dnSnap(dn,'dn-battle');await host.page.screenshot({path:path.join(host.directory,'battle-later.png')});
+  await sleep(8000);await dnSnap(dn,'dn-battle');await host.page.screenshot({path:path.join(host.directory,'battle-later.png')});if(dnMod)await checkMods(host,dn);
   if(process.env.CROSS_CHAT==='1'){ // 양쪽에서 채팅 한 줄씩 보내고 상대 화면을 본다. elecpj 글자는 GameAgentHost처럼 IME 조합 사건으로 넣는다.
    const compose=text=>host.page.evaluate(text=>{ /* global CompositionEvent */ const c=window.netstorm.canvas;c.focus();if(window.netstorm._clientNativeInputEnabled){c.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));c.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:text}));return 'ime';}return 'keys';},text);
    await host.page.bringToFront();report.chatMode=await compose('');await host.page.keyboard.press('Enter');await sleep(2000);await host.page.keyboard.type('elecpjhello',{delay:80});await sleep(800);await host.page.screenshot({path:path.join(host.directory,'chat-typed.png')});await host.page.keyboard.press('Enter');await sleep(1500);
@@ -579,15 +591,15 @@ try{
   const dn=dnStart('DnHost',['--set','passedDiags=1;WelcomeGiven=1;gameServerPort='+dnGamePort+';lanLobbyPort='+port+';lanServerAddress=127.0.0.1'],path.join(output,'dn-follow.txt'));
   await sleep(14000);dnSend(dn,'5\tesc','30\tesc');await sleep(3000);await dnSnap(dn,'dn-menu');
   dnSend(dn,'5\tclick\tscreen:362,264');await sleep(3000);dnSend(dn,'5\ttext\tdnhost','20\tclick\tscreen:370,335','40\tclick\tscreen:40,579');await sleep(4000);await dnSnap(dn,'dn-lan');
-  dnSend(dn,'5\tclick\tscreen:217,338');await sleep(3000);await dnSnap(dn,'dn-hosting');
+  dnSend(dn,'5\tclick\t#row:0');await sleep(3000);await dnSnap(dn,'dn-hosting');
   const peer=await launch('Peer',port);
   await peer.page.evaluate((value)=>{const current=window.netstorm;current._gameData.setInt('gameServerPort',value);current._interpretClientStateOptions();if(current._clientGameplay.gameServerPort().value!==value)throw new Error('LAN 게임 포트 해석 불일치');},elecGamePort);
   await connect(peer);await click(peer.page,'Join Local Battle');
   await until(async()=>(await lobbyState(peer.page)).participants.length===2,60000,250);await observe(peer,'two-player-peer');await dnSnap(dn,'dn-lobby');
-  dnSend(dn,'5\tclick\tscreen:353,352');
+  dnSend(dn,'5\tclick\tStart Battle');
   let state=null;await until(async()=>{state=await battleState(peer.page);return state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting&&state.owner>0;},90000,250);
   report.stages.push({app:'Peer',name:'battle-ready-peer',...state});
-  await sleep(8000);await dnSnap(dn,'dn-battle');await peer.page.screenshot({path:path.join(peer.directory,'battle-later.png')});
+  await sleep(8000);await dnSnap(dn,'dn-battle');await peer.page.screenshot({path:path.join(peer.directory,'battle-later.png')});if(dnMod)await checkMods(peer,dn);
   if(process.env.CROSS_BUILD==='1'){ // DN 호스트가 바람 신전을 짓고 elecpj 참가자 월드에 DN 소유 신전이 생기는지 본다.
    const temples=()=>peer.page.evaluate(owner=>{const pool=window.netstorm._campaignWorld.session().core().pool,out=[];for(let sid=5;sid<pool.capacity;sid++){const s=pool.slot(sid);if(s[11]&1)continue;const v=new DataView(s.buffer,s.byteOffset,s.byteLength);if(s[10]>=120&&s[10]<=123)out.push({sid,type:s[10],x:v.getFloat32(14,true),y:v.getFloat32(18,true)});}return out;},state.owner);
    const before=await temples();

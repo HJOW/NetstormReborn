@@ -447,6 +447,10 @@ public sealed class CompositeMissionTransport : IDisposable
         for (int id = -1; id > -32; id--) if (Select(id) is 1 or 2 or 3 or 5) Registry.Disconnect(id);
         CurrentTcp?.CloseAll(); _internal?.CloseAll(); _editor?.CloseListener(); _native?.Udp.Close();
     }
+    /// <summary>새 실제 TCP가 소켓을 열기 전에 MOD 입장 정책을 전한다.</summary>
+    /// <param name="policy">새 연결이 따를 정책이다.</param>
+    /// <remarks>근거: cpppj CompositeMissionTransport::SetModAdmission. 2026-12-25 DN 2.457(MOD-5b2)에서 추가했다.</remarks>
+    public void SetModAdmission(ModLanAdmissionPolicy policy) => (CurrentTcp ?? throw new InvalidOperationException("MOD 입장에는 실제 TCP 전송이 필요하다")).SetModAdmission(policy);
     /// <summary>같은 현재 자기 노드만 반환하며 다른 Source를 자기 노드로 가장하지 않는다.</summary>
     public PacketConnection? Connection(int id) => Select(id) switch { 0 => null, 1 => InternalTransport.Connection(id),
         2 => CurrentTcp!.Connection(id), 3 => _native!.Udp.Connection(id), 5 => _editor!.Connection(id),
@@ -460,7 +464,7 @@ public sealed class CompositeMissionTransport : IDisposable
         _ => throw new InvalidOperationException("다른 Source의 open 조회") };
     /// <summary>현재 내부/TCP/UDP/Editor 접속 완료/진행 값을 읽으며 buffered비트를 성공으로 쓰지 않는다.</summary>
     public int Status(int id) => Select(id) switch { 0 => 0, 1 => InternalTransport.ConnectionStatus(id),
-        2 => CurrentTcp!.Status(id), 3 => _native!.Udp.Status(id), 5 => IsOpen(id) ? 1 : 0,
+        2 => CurrentTcp!.AdmissionStatus(id), 3 => _native!.Udp.Status(id), 5 => IsOpen(id) ? 1 : 0,
         _ => throw new InvalidOperationException("다른 Source의 status 조회") };
     /// <summary>같은 현재 노드의 전체20바이트 주소를 반환한다.</summary>
     public byte[] Address(int id) { _ = Connection(id); return Registry.Address(id); }

@@ -677,8 +677,8 @@ cpppj/src/client/MissionLifecycle.h	Netstorm.Client/Mission/MissionLifecycle.cs	
 cpppj/src/client/MissionLoadingMessage.cpp	Netstorm.Client/ClientMissionLoading.cs	aba685cf9dd1b061061bfb02f46c06a89d4b42fa	port
 cpppj/src/client/MissionNetwork.h	Netstorm.Net/MissionNetwork.cs	a76499e35e6792f6039adda9a29d6328ac46cba9	port
 cpppj/src/client/MissionTechnology.cpp	Netstorm.Client/Mission/MissionTechnology.cs	119dc31a1e9f39d6e5c660d72cc7789806e4aa95	L1
-cpppj/src/client/ModLanAdmission.cpp	Netstorm.Net/LanModAdmission.cs	681b107196dee09102343810422149e20566495e	port
-cpppj/src/client/ModLanAdmission.h	Netstorm.Net/LanModAdmission.cs	eabbe0df2bb47241c91d092d7d35583eb417aba6	port
+cpppj/src/client/ModLanAdmission.cpp	Netstorm.Net/ModLanAdmission.cs	5b157fac51ec9da01f222a405156e9386db0f8ec	port
+cpppj/src/client/ModLanAdmission.h	Netstorm.Net/ModLanAdmission.cs	261aea2ad817e7c2c8b830a4ba92d807919e3e5c	port
 cpppj/src/client/MovieLifecycle.cpp	Netstorm.Client/MovieLifecycle.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
 cpppj/src/client/MovieLifecycle.h	Netstorm.Client/MovieLifecycle.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
 cpppj/src/client/MoviePcmOutput.cpp	Netstorm.Game/WindowsMoviePcmOutput.cs	b545db16ae5dca5e37e221907eef670f03b2cfc8	port
@@ -3392,3 +3392,9 @@ cpppj/src/platform/ModStore.h	Netstorm.Game/Modding/ModStore.cs	a4141102af6f2648
 cpppj/src/client/ClientModManager.cpp	Netstorm.Game/Modding/ModManager.cs	2c377a546913a907707c7e895a20ec980ddf06b1	port
 cpppj/src/client/ClientModManager.cpp	Netstorm.Game/Modding/ModManagementPage.cs	2c377a546913a907707c7e895a20ec980ddf06b1	port
 cpppj/src/client/ClientModManager.h	Netstorm.Game/Modding/ModManager.cs	2c377a546913a907707c7e895a20ec980ddf06b1	port
+cpppj/src/platform/ModLanConfig.cpp	Netstorm.Net/ModLanConfig.cs	a4b030dc121fe9e0bcc3add0531d41f2a777ab4a	port
+cpppj/src/platform/ModLanConfig.h	Netstorm.Net/ModLanConfig.cs	eb4b3da7e58411dd122175e31e4c7c14af972a6d	port
+cpppj/src/client/ModLanBattle.cpp	Netstorm.Game/Modding/ModLanBattle.cs	c55cbaec79f1e4283fd52e1458fbd3b1c5a17e56	port
+cpppj/src/client/ModLanBattle.h	Netstorm.Game/Modding/ModLanBattle.cs	c8e7aece4ee9089ef75e1d53282b06d1a698fa16	port
+cpppj/src/client/ModLanSnapshot.cpp	Netstorm.Game/Modding/ModLanBattle.cs	5824334703be6fbe932b6c45d7558ffd42e0a8c7	port
+cpppj/src/client/ModLanSnapshot.h	Netstorm.Game/Modding/ModLanBattle.cs	854239b6d83d234355956b45dd0dea93db5547d8	port

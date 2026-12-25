@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Net.Sockets;
 using System.Text;
 using Netstorm.Client.Display;
+using Netstorm.Client.Host.Modding;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
@@ -109,9 +110,12 @@ public sealed partial class ClientHostGame
         int lobbyPort = 6800;
         startup.Configuration.ReadInt("lanLobbyPort", ref lobbyPort);
         uint gamePort = _gameplay.GameServerPort.Value;
-        var lobby = new LanBattleLobby(() => _surfaceGlobals.WallSeconds(), () => _gameplay.PlayerRecords.Records);
+        LanBattleLobby? lobby = null;
         try
         {
+            // 대기실을 연 때의 모드를 고정한다. 뒤에 관리 화면에서 바꿔도 이 전투는 그대로다(2026-12-25 DN 2.457 MOD-5b2).
+            _lanFrozen = FreezeLanMods();
+            lobby = new LanBattleLobby(() => _surfaceGlobals.WallSeconds(), () => _gameplay.PlayerRecords.Records, _lanFrozen?.Config);
             uint subscriber = session.WorldGlobals.MySubscriber;
             byte[] handle = session.HandleBuffer;
             int end = Array.IndexOf(handle, (byte)0);
@@ -121,10 +125,10 @@ public sealed partial class ClientHostGame
             _lanLobby = lobby;
             ShowNativeLanLobby();
         }
-        catch (Exception error) when (error is ArgumentException or InvalidOperationException or SocketException)
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or SocketException or IOException or UnauthorizedAccessException)
         {
             // 실제 주소·포트·장치 실패를 창에 보여 주며 연결된 것처럼 꾸미지 않는다.
-            lobby.Dispose();
+            lobby?.Dispose();
             ErrorLog.Note("LAN 대기실 열기 실패: " + error.Message);
             ShowNativeLanWindow($"<h2>LAN</h2><p>{LanHtmlText(error.Message)}\n$Button={TranslateOuter("Back")},Connect,1\n");
         }
@@ -138,7 +142,7 @@ public sealed partial class ClientHostGame
         // 원격 문자열은 HTML로 실행하지 않는다.
         foreach (LanLobbyParticipant participant in lobby.Participants)
             body.Append($"<p>{participant.Slot + 1}. {LanHtmlText(ExtendedText.DecodeDisplayText(participant.Name))} {LanHtmlText(participant.Address)}");
-        if (lobby.Error.Length != 0) body.Append($"<p>{LanHtmlText(lobby.Error)}");
+        if (lobby.Error.Length != 0) body.Append($"<p>{LanHtmlText(ModLanErrorText.Describe(lobby.Error, TranslateOuter))}");
         if (!lobby.Failed)
         {
             if (lobby.Starting) body.Append($"<p>{LanHtmlText(TranslateOuter("Waiting for all players..."))}");
@@ -226,6 +230,7 @@ public sealed partial class ClientHostGame
         BinaryPrimitives.WriteUInt32LittleEndian(next[0x84..], 0);
         BinaryPrimitives.WriteUInt32LittleEndian(next[0x88..], 0);
         _lanRoutes = battle.Routes;
+        _lanModStart = _lanFrozen is { } mods ? (battle.BattleId, mods, null, []) : null;
         _lanBattle = battle;
     }
 
@@ -240,6 +245,7 @@ public sealed partial class ClientHostGame
         if (_lanRoutes is { } routes)
             BinaryPrimitives.WriteUInt32LittleEndian(port, routes.Resolve(remoteSubscriber, BinaryPrimitives.ReadUInt32LittleEndian(port)));
         _lanReconnect = true;
+        CarryLanModBattle();
         ErrorLog.Note("새 서버로 재접속을 예약했다.");
     }
 

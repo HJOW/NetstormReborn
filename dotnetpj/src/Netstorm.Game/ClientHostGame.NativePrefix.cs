@@ -40,6 +40,7 @@ public sealed partial class ClientHostGame
             battle.CampaignTransport.Flush();
             _nativeBattleClockSynchronization?.Poll();
             _ = battle.CampaignTransport.Poll();
+            PollLanModFailure();
         }
         // 편집 월드의 건설 요청도 같은 로컬 루프백(서버 9)을 지난다. 비우고 받지 않으면 놓은 다리·유닛이 확정되지 않고
         // 어두운 예측 조각으로만 남는다. 2026-12-19 2.326

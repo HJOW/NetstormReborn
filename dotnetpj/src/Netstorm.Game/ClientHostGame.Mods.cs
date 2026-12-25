@@ -48,7 +48,7 @@ public sealed partial class ClientHostGame
             return result.Results;
         },
         HoldClock = PushNativeGamePause, ReleaseClock = PopNativeGamePause,
-        Fault = (id, package, error) => _modManager?.Fault(id, package, error),
+        Fault = (id, package, error) => { _modLanBattle?.MarkFault(id, package); _modManager?.Fault(id, package, error); },
     }, !ModsAllowed);
 
     /// <summary>모드 관리자를 처음 쓸 때 만든다. 배포 자료가 없으면 예외다.</summary>
@@ -98,13 +98,17 @@ public sealed partial class ClientHostGame
     private HostSession? ModWorld(out string mission)
     {
         mission = "";
-        if (_missionSession is not { PlayerRecordViewsReleased: false } session || _nativeLoadingActive || (_nativeGuideOwner?.Mission ?? CurrentMissionScript) is not { } script) return null;
-        if (session.OwnerMode.Challenge || _gameplay.World.Editor != 0 || !_gameplay.World.MissionPost || _gameplay.RuntimeCallActive(session)) return null;
+        if (_missionSession is not { PlayerRecordViewsReleased: false } session || _nativeLoadingActive || session.OwnerMode.Challenge || _gameplay.World.Editor != 0 || _gameplay.RuntimeCallActive(session)) return null;
+        // LAN 전투는 참가자끼리 모드를 합의하고 로그인까지 마친 뒤에만 보인다(2026-12-25 DN 2.457 MOD-5b3).
+        bool lan = _modLanBattle is not null;
+        if (lan ? !_modLanBattle!.Ready || !session.LocalConnectionReady() : !_gameplay.World.MissionPost) return null;
+        string? name = lan ? "LAN" : (_nativeGuideOwner?.Mission ?? CurrentMissionScript)?.Name;
+        if (name is null) return null;
         if (_modRetiredWorld is { } retired && retired.TryGetTarget(out HostSession? old) && ReferenceEquals(old, session)) return null;
         // DN 미션은 참가자를 월드와 함께 넣으므로 로그인 단계 대신 자기 번호와 참가 표시로 접속 완료를 판정한다.
         uint owner = session.MissionPlayer.BattleOwner;
         if (session.MissionPlayer.PlayerKnown == 0 || owner is 0 or > 8 || (session.PlayerRecords[(int)owner * 180 + 0x50] & 1) == 0 || !session.Sp.Initialized) return null;
-        mission = script.Name;
+        mission = name;
         return session;
     }
 
@@ -115,7 +119,10 @@ public sealed partial class ClientHostGame
         if (ModWorld(out string mission) is not { } session) return ModInputBoundary.EmptySnapshot(width, height);
         if (_modWorld is null || !_modWorld.TryGetTarget(out HostSession? observed) || !ReferenceEquals(observed, session))
         {
-            _modWorld = new(session); _modSession = "session-" + ++_modSerial; _modClock.Reset(); _modSeed = _stateResources.FortCoreSeed.Value;
+            _modWorld = new(session); _modSession = "session-" + ++_modSerial; _modClock.Reset();
+            _modSeed = _modLanBattle?.Seed ?? _stateResources.FortCoreSeed.Value;
+            // LAN은 관리 화면의 다음 설정이 아니라 대기실에서 고정한 모드를 쓴다.
+            if (_modLanBattle is { } battle) Mods().SetSessionPackages(_modSession, battle.SessionPackages(), battle.Frozen.Sources);
         }
         ScreenRect map = NativeMapView();
         uint local = session.MissionPlayer.BattleOwner;
@@ -170,6 +177,7 @@ public sealed partial class ClientHostGame
     private void DisposeMods()
     {
         EndMods("destroy");
+        RetireLanModBattle();
         _modManager?.Dispose(); _modManager = null;
         _mods?.Dispose(); _mods = null;
         _modsChecked = true;

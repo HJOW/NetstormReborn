@@ -102,8 +102,23 @@ public sealed class LocalTcpTransport : IDisposable
         /// <summary>물리 제거가 끝났는지다.</summary>
         public bool Retired;
 
-        /// <summary>수락 연결의 MOD 입장 합의다. 끝났거나 쓰지 않으면 null이다.</summary>
-        public LanModAdmissionHost? Admission;
+        /// <summary>노드를 만들 때 고정한 MOD 입장 정책이다. 없으면 바로 원문 처리다(2026-12-25 DN 2.457 MOD-5b2).</summary>
+        public ModLanAdmissionPolicy? Policy;
+
+        /// <summary>진행 중인 MOD 입장 합의다. 자기 선언이 준비되기 전에는 null이다.</summary>
+        public ModLanAdmission? Admission;
+
+        /// <summary>수락한 연결인지다. 번호가 재배치돼도 바뀌지 않는다.</summary>
+        public bool Incoming;
+
+        /// <summary>입장 합의가 끝났는지와 거부를 이미 알렸는지다.</summary>
+        public bool AdmissionDone = true, AdmissionRejected;
+
+        /// <summary>입장 대기를 시작한 시각(ms)이다. OS 접속 대기도 포함한다.</summary>
+        public long AdmissionStarted;
+
+        /// <summary>접속 뒤 처음 보낼 패킷의 보관 토큰이다. 합의 전에 닫히면 이 토큰만 버린다.</summary>
+        public uint InitialPacket;
     }
 
     /// <summary>동기 콜백이 끝날 때까지 같은 TCP 장치를 보유한다.</summary>
@@ -550,6 +565,7 @@ public sealed class LocalTcpTransport : IDisposable
         };
         try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
         catch { socket.Dispose(); throw; }
+        AttachAdmission(node, incoming: false);
         _ = PublishNode(node, id);
         if (_nativeRegistry is { } registry)
         {
@@ -557,6 +573,7 @@ public sealed class LocalTcpTransport : IDisposable
             {
                 RawPacketDispatch dispatch = _packetObservers ?? throw new InvalidOperationException("TCP 접속 초기 패킷의 실제 분배기 미연결");
                 registry.StoreConnectPacket(id, initialPacket.IsEmpty ? (Memory<byte>?)null : initialPacket.ToArray().AsMemory(), dispatch);
+                if (node.Policy is not null) node.InitialPacket = registry.Cleanup().Buffers[id];
             }
         }
         else if (!initialPacket.IsEmpty)
@@ -681,6 +698,7 @@ public sealed class LocalTcpTransport : IDisposable
     {
         if (node.Retired || !node.Closed || node.Connection.Depth != 0)
             return;
+        DiscardInitialPacket(node);
         if (_nativeRegistry is { } registry && node.RegistryToken != 0 && registry.Owns(node.RegistryToken))
         {
             registry.Destroy(node.RegistryToken); registry.Release(node.RegistryToken);
@@ -720,7 +738,7 @@ public sealed class LocalTcpTransport : IDisposable
         if (Retired(packet[1]))
             return false;
         Node? node = CurrentNode(destination);
-        if (node is null || node.Closed || node.Socket is null)
+        if (node is null || node.Closed || node.Socket is null || !Admitted(node))
             return false;
         uint length = Read(packet, 2, 2);
         if (length < (uint)HeaderSize || length > (uint)packet.Length)
@@ -740,7 +758,7 @@ public sealed class LocalTcpTransport : IDisposable
         using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
         if (packet.Length >= HeaderSize && Retired(packet.Span[1])) return false;
         Node? node = CurrentNode(destination);
-        if (node is null || node.Closed || node.Socket is null) return false;
+        if (node is null || node.Closed || node.Socket is null || !Admitted(node)) return false;
         if (packet.Length < HeaderSize) throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 헤더 부족");
         if (packet.Span[1] == AggregateType && RetiredFrame(packet.Span)) return false;
         PacketRegistration registration = (_packetObservers ?? throw new InvalidOperationException("LAN TCP 송신 관찰기 표 미연결"))
@@ -756,7 +774,7 @@ public sealed class LocalTcpTransport : IDisposable
     {
         using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
         if (packet.Length >= HeaderSize && Retired(packet.Span[1])) return;
-        if (node.Retired || node.Closed || node.Socket is null) return;
+        if (node.Retired || node.Closed || node.Socket is null || !Admitted(node)) return;
         if (packet.Length < HeaderSize) throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 헤더 부족");
         if (packet.Span[1] == AggregateType && RetiredFrame(packet.Span)) return;
         PacketRegistration registration = (_packetObservers ?? throw new InvalidOperationException("LAN TCP 송신 관찰기 표 미연결"))
@@ -869,7 +887,7 @@ public sealed class LocalTcpTransport : IDisposable
     /// <param name="node">비울 노드다.</param>
     private void Drain(Node node)
     {
-        if (node.Retired || !node.Connected || node.Closed || node.Socket is null)
+        if (node.Retired || !node.Connected || node.Closed || node.Socket is null || !node.AdmissionDone)
             return;
         // 매 연결의 현재 확정 프레임을 OS가 받는 만큼만 전진시킨다.
         while (node.Sent < node.Wire.Count)
@@ -906,6 +924,7 @@ public sealed class LocalTcpTransport : IDisposable
     {
         if (node.Retired)
             return;
+        if (!Admitted(node)) { RefuseAdmission(node, new("modAdmissionIoError", ""), error); return; }
         if (error != 0) node.Error = _lastError = error;
         bool delayed = node.Connection.DelayQueue is not null;
         bool hasReceiver = _packetReceiver is null || _packetReceiver.Registration(NotifyTerminateType).Data.Receive is not null;
@@ -995,8 +1014,8 @@ public sealed class LocalTcpTransport : IDisposable
                 Socket = accepted,
                 Address = AddressBytes(remote.Address, remote.Port),
                 Connected = true,
-                Admission = IncomingAdmission?.Invoke(),
             };
+            AttachAdmission(node, incoming: true);
             try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
             catch { accepted.Dispose(); throw; }
             int published = PublishNode(node, _nextPending);
@@ -1137,6 +1156,12 @@ public sealed class LocalTcpTransport : IDisposable
     {
         if (node.Retired || node.Closed)
             return false;
+        // OS 접속 대기도 같은 입장 기한에 넣는다.
+        if (!node.AdmissionDone && Environment.TickCount64 - node.AdmissionStarted >= ModLanAdmission.TimeoutMilliseconds)
+        {
+            RefuseAdmission(node, new("modAdmissionTimeout", ""));
+            return false;
+        }
         if (node.Socket is null)
         {
             Fail(node, node.Error);
@@ -1169,7 +1194,7 @@ public sealed class LocalTcpTransport : IDisposable
             node.Connecting = false;
             node.Connected = true;
         }
-        if (node.Admission is not null && !CompleteAdmission(node))
+        if (!node.AdmissionDone && !CompleteAdmission(node))
             return false;
         if (!node.Notified)
         {
@@ -1179,35 +1204,108 @@ public sealed class LocalTcpTransport : IDisposable
         return !node.Retired && !node.Closed;
     }
 
-    /// <summary>
-    /// 수락한 연결마다 원문 프레임 앞에서 MOD 입장 합의를 받을 장치를 만든다. 없으면 기존처럼 바로 원문 처리다.
-    /// </summary>
-    /// <remarks>사용법은 LAN 대기실이 Listen 전에 지정한다. 게임 전송에는 지정하지 않는다. 2026-12-23 DN 2.399.</remarks>
-    public Func<LanModAdmissionHost>? IncomingAdmission { get; set; }
+    /// <summary>새 연결마다 원문 프레임 앞에서 따를 MOD 입장 정책이다. 없으면 기존처럼 바로 원문 처리다.</summary>
+    private ModLanAdmissionPolicy? _admissionPolicy;
+
+    /// <summary>MOD 입장 정책을 지정한다. 소켓을 열기 전에만 부를 수 있다.</summary>
+    /// <param name="policy">새 연결이 따를 정책이다.</param>
+    /// <remarks>2026-12-23 DN 2.399에서 수락 전용 장치로 시작했고, 2026-12-25 DN 2.457(MOD-5b2)에서 cpppj SetModAdmission과 같은 양방향 정책으로 바꿨다.</remarks>
+    public void SetModAdmission(ModLanAdmissionPolicy policy)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(policy);
+        if (_listener is not null || _ownedNodes.Any(node => !node.Retired)) throw new InvalidOperationException("MOD 입장 정책은 소켓을 열기 전에 지정한다");
+        _admissionPolicy = policy;
+        LastModAdmissionError = "";
+    }
+
+    /// <summary>마지막 입장 거부의 "코드:id"다. 연결을 반납한 뒤에도 남는다.</summary>
+    public string LastModAdmissionError { get; private set; } = "";
+
+    /// <summary>현재 정책을 새 노드에 고정한다.</summary>
+    private void AttachAdmission(Node node, bool incoming)
+    {
+        node.Incoming = incoming;
+        node.Policy = _admissionPolicy;
+        node.AdmissionDone = node.Policy is null;
+        node.AdmissionStarted = Environment.TickCount64;
+    }
+
+    /// <summary>원문 접속 통지까지 끝나 게임 패킷을 주고받아도 되는지다. 정책이 없으면 늘 참이다.</summary>
+    private static bool Admitted(Node node) => node.Policy is null || node.Notified;
+
+    /// <summary>합의 전에 닫는 연결이 보관하던 첫 패킷만 버린다. 새 연결의 패킷은 건드리지 않는다.</summary>
+    private void DiscardInitialPacket(Node node)
+    {
+        if (node.InitialPacket == 0 || Admitted(node)) return;
+        uint token = node.InitialPacket;
+        node.InitialPacket = 0;
+        _nativeRegistry?.DiscardConnectPacket(node.Id, token);
+    }
+
+    /// <summary>입장 전 거부를 기록하고 연결을 닫는다. 원문 종료 통지는 만들지 않는다.</summary>
+    /// <param name="node">닫을 노드다.</param>
+    /// <param name="fallback">합의 장치에 원인이 없을 때 쓸 원인이다.</param>
+    /// <param name="error">OS 실패 코드다. 없으면 0이다.</param>
+    private void RefuseAdmission(Node node, ModLanMismatch fallback, int error = 0)
+    {
+        if (node.Retired) return;
+        ModLanMismatch cause = node.Admission is { Failure.Code.Length: > 0 } admission ? admission.Failure : fallback;
+        node.Error = _lastError = error != 0 ? error : (int)SocketError.AccessDenied;
+        LastModAdmissionError = cause.ToString();
+        System.Diagnostics.Trace.WriteLine("MOD 입장 거부: " + LastModAdmissionError);
+        node.Closed = true;
+        if (!node.AdmissionRejected)
+        {
+            node.AdmissionRejected = true;
+            node.Policy?.Rejected?.Invoke(node.Incoming, cause);
+        }
+
+        CloseReady(node);
+    }
+
+    /// <summary>입장까지 끝난 연결인지다.</summary>
+    /// <param name="id">확인할 번호다.</param>
+    public bool ModAdmissionReady(int id) => CurrentNode(id) is { Closed: false, AdmissionDone: true, Notified: true };
+
+    /// <summary>게임이 보는 접속 상태다. 소켓이 열렸어도 입장 전이면 아직 0이다.</summary>
+    /// <param name="id">조회할 번호다.</param>
+    public int AdmissionStatus(int id)
+    {
+        int status = Status(id);
+        return status == 1 && CurrentNode(id) is { } node && !Admitted(node) ? 0 : status;
+    }
 
     /// <summary>합의의 부분 송수신을 진행한다. 거부·오류는 연결 종료 통지 없이 닫는다.</summary>
-    /// <param name="node">합의 중인 수락 노드다.</param>
+    /// <param name="node">합의 중인 노드다.</param>
     /// <returns>합의가 끝나 원문 처리를 이어 가면 참이다.</returns>
     private bool CompleteAdmission(Node node)
     {
-        LanModAdmissionHost admission = node.Admission!;
+        ModLanAdmissionPolicy policy = node.Policy!;
+        if (node.Admission is null)
+        {
+            // 주최자가 난수 초깃값을 고정하기 전이면 다음 Poll에 다시 묻는다.
+            if (policy.Offer(node.Incoming) is not { } offer) return false;
+            node.Admission = new(node.Incoming, offer, policy.Rules(node.Incoming), node.AdmissionStarted);
+        }
+
+        ModLanAdmission admission = node.Admission;
+        int error = 0;
         // 한 Poll의 제어 입출력 횟수를 제한해 느린 상대가 다른 연결을 막지 않게 한다.
         for (int step = 0; step <= 8; step++)
         {
             admission.Tick(Environment.TickCount64);
             if (admission.Failed)
             {
-                System.Diagnostics.Trace.WriteLine("MOD 입장 거부: " + admission.Failure);
-                node.Closed = true;
-                CloseReady(node);
+                RefuseAdmission(node, admission.Failure);
                 return false;
             }
 
             if (admission.Ready)
             {
                 node.Input.AddRange(admission.TakeNativePrefix());
-                node.Admission = null;
-                return true;
+                node.AdmissionDone = true;
+                policy.Accepted?.Invoke(node.Incoming, admission.Accepted);
+                return !node.Retired && !node.Closed;
             }
 
             if (step == 8) return false;
@@ -1217,7 +1315,7 @@ public sealed class LocalTcpTransport : IDisposable
                 {
                     int sent = node.Socket!.Send(admission.Outgoing, SocketFlags.None, out SocketError sendError);
                     if (sendError == SocketError.WouldBlock) return false;
-                    if (sendError != SocketError.Success || sent <= 0) break;
+                    if (sendError != SocketError.Success || sent <= 0) { error = (int)sendError; break; }
                     admission.Sent(sent);
                 }
                 else
@@ -1227,7 +1325,7 @@ public sealed class LocalTcpTransport : IDisposable
                     if (wanted <= 0) return false;
                     int count = node.Socket!.Receive(buffer[..wanted], SocketFlags.None, out SocketError receiveError);
                     if (receiveError == SocketError.WouldBlock) return false;
-                    if (receiveError != SocketError.Success || count <= 0) break;
+                    if (receiveError != SocketError.Success || count <= 0) { error = (int)receiveError; break; }
                     admission.Received(buffer[..count]);
                 }
             }
@@ -1235,8 +1333,7 @@ public sealed class LocalTcpTransport : IDisposable
         }
 
         // 합의 전에 상대가 끊겼다.
-        node.Closed = true;
-        CloseReady(node);
+        RefuseAdmission(node, new(error == 0 ? "modAdmissionClosed" : "modAdmissionIoError", ""), error);
         return false;
     }
 
@@ -1429,7 +1526,7 @@ public sealed class LocalTcpTransport : IDisposable
         foreach (Node node in _ownedNodes)
         {
             if (!node.Retired)
-                total += node.Wire.Count - node.Sent + node.Aggregate.Count;
+                total += node.Wire.Count - node.Sent + node.Aggregate.Count + (node.Admission?.Outgoing.Length ?? 0);
         }
         return total;
     }

@@ -32,13 +32,16 @@ public sealed class LanLobbyBattle
 
     /// <summary>시작 명단 전체의 광고 listen 포트다.</summary>
     public required LanBattleRoutes Routes { get; init; }
+
+    /// <summary>대기실을 열 때 고정한 모드 구성이다. 모드를 쓰지 않는 실행이면 null이다(2026-12-25 DN 2.457 MOD-5b2).</summary>
+    public ModLanConfig? Mods { get; init; }
 }
 
 /// <summary>별도 로컬 대기실 포트에서 TCP 접속과 명단·시작 확인만 처리한다. 게임 World는 만들지 않는다.</summary>
 /// <remarks>
 /// 사용법: <see cref="Host"/> 또는 <see cref="Join"/>으로 연 뒤 매 프레임 <see cref="Poll"/>을 부르고,
 /// 주최자는 <see cref="Start"/>로 명단을 고정한다. <see cref="TakeBattle"/>가 값을 주면 <see cref="Dispose"/>하고 전투를 설치한다.
-/// cpppj와 달리 MOD 입장 확인(NSML)은 없다. 2026-12-23 DN 2.396에서 추가했다.
+/// 2026-12-23 DN 2.396에서 추가했고, 2026-12-25 DN 2.457(MOD-5b2)에서 양쪽의 모드 구성을 참가 요청 앞에서 비교하게 했다.
 /// </remarks>
 public sealed class LanBattleLobby : IDisposable
 {
@@ -127,15 +130,26 @@ public sealed class LanBattleLobby : IDisposable
     /// <summary>대기실 전체의 실패 문장이다.</summary>
     private string _error = "";
 
+    /// <summary>주최자가 한 참가자를 거부한 원인이다. 대기실은 계속 열려 있다.</summary>
+    private string _warning = "";
+
+    /// <summary>대기실을 열 때 고정한 모드 구성이다. null이면 모드 합의를 먼저 제안하지 않는다.</summary>
+    private readonly ModLanConfig? _mods;
+
+    /// <summary>입장에서 합의한 전투 식별자다. 참가자는 명단의 식별자와 대조한다.</summary>
+    private uint? _admittedBattle;
+
     /// <summary>장치만 연결한다. <see cref="Host"/>·<see cref="Join"/> 전에는 소켓을 만들지 않는다.</summary>
     /// <param name="wallSeconds">실제 벽 시각(초)이다.</param>
     /// <param name="players">현재 Player 9칸 1,620바이트를 읽는 장치다.</param>
-    public LanBattleLobby(Func<double> wallSeconds, Func<ReadOnlyMemory<byte>> players)
+    /// <param name="mods">이 전투에 고정할 모드 구성이다. 모드가 없어도 빈 구성을 넘긴다. 모드를 아예 쓰지 않는 실행이면 null이다.</param>
+    public LanBattleLobby(Func<double> wallSeconds, Func<ReadOnlyMemory<byte>> players, ModLanConfig? mods = null)
     {
         ArgumentNullException.ThrowIfNull(wallSeconds);
         ArgumentNullException.ThrowIfNull(players);
         _now = wallSeconds;
         _players = players;
+        _mods = mods;
     }
 
     /// <summary>대기실 역할이 주최자인지 읽는다.</summary>
@@ -147,8 +161,8 @@ public sealed class LanBattleLobby : IDisposable
     /// <summary>대기실 전체가 실패했는지 읽는다.</summary>
     public bool Failed => _error.Length != 0;
 
-    /// <summary>접속·가입·시간 초과 같은 실제 실패 문장이다. 없으면 빈 문자열이다.</summary>
-    public string Error => _error;
+    /// <summary>접속·가입·시간 초과 같은 실제 실패 문장이다. 주최자는 한 참가자를 거부한 원인도 여기서 읽는다. 없으면 빈 문자열이다.</summary>
+    public string Error => _error.Length != 0 ? _error : _warning;
 
     /// <summary>현재 합의한 명단이다.</summary>
     public IReadOnlyList<LanLobbyParticipant> Participants => _participants;
@@ -235,7 +249,7 @@ public sealed class LanBattleLobby : IDisposable
         {
             if (!_ackSent && !Failed) _error = "LAN 대기실 서버 연결이 끊겼습니다.";
         }
-        else if (!_joinSent && tcp.Status(9) == 1 && tcp.Connection(9) is { } connection)
+        else if (!_joinSent && tcp.AdmissionStatus(9) == 1 && tcp.Connection(9) is { } connection)
         {
             _serverAddress = tcp.Address(9);
             var payload = new byte[36];
@@ -272,6 +286,7 @@ public sealed class LanBattleLobby : IDisposable
             Routes = _frozenRoutes,
             Zone = _host ? _frozenZone : [],
             ServerAddress = _host ? [] : _serverAddress,
+            Mods = _mods,
         };
     }
 
@@ -318,8 +333,15 @@ public sealed class LanBattleLobby : IDisposable
                 }
             });
             tcp.BindPacketReceiver(dispatch);
-            // cpppj 참가자는 로비 접속 뒤 빈 MOD 목록도 먼저 선언하고 응답을 기다린다.
-            tcp.IncomingAdmission = () => new LanModAdmissionHost(() => _zoneId, Environment.TickCount64);
+            // 참가 요청 앞에서 모드 목록 차이를 거부한다. 모드가 없는 실행도 cpppj 참가자의 빈 선언에는 답한다.
+            ModLanConfig config = _mods ?? ModLanConfig.Make([]);
+            tcp.SetModAdmission(new()
+            {
+                Offer = _ => new(config, _zoneId, 0),
+                Rules = _ => new(VerifyBattle: false, VerifySeed: false, SendEmptyProfile: _mods is not null),
+                Accepted = (_, offer) => { _admittedBattle = offer.BattleId; _warning = ""; },
+                Rejected = (_, cause) => { if (_host) _warning = cause.ToString(); else _error = cause.ToString(); },
+            });
         }
         catch
         {
@@ -529,6 +551,8 @@ public sealed class LanBattleLobby : IDisposable
         }
 
         if (!own) throw new ArgumentException("LAN 대기실 명단에 자기 구독자가 없다");
+        // 모드를 합의한 전투와 다른 전투의 명단은 받지 않는다(2026-12-25 DN 2.457 MOD-5b2).
+        if (_mods is not null && _admittedBattle != Read(bytes, 10)) throw new ArgumentException("LAN 대기실 합의 전투와 명단이 다르다");
         _participants.Clear();
         _participants.AddRange(result);
         _zoneId = Read(bytes, 10);

@@ -234,6 +234,16 @@ public sealed class RawConnectionRegistry
         using var selected = Select(token); using var owner = PinBinding(selected); selected.Value.Release();
         if (_cleanupDepth == 0) RemoveAliases(token); DropBinding(token);
     }
+    /// <summary>입장 전에 취소한 연결이 보관하던 첫 패킷만 반납한다. 칸이 다른 패킷으로 바뀌었으면 그대로 둔다.</summary>
+    /// <param name="id">연결 번호다.</param>
+    /// <param name="expected">보관할 때 받은 토큰이다.</param>
+    /// <remarks>근거: cpppj RawConnectionRegistry::DiscardConnectPacket. 2026-12-25 DN 2.457(MOD-5b2)에서 추가했다.</remarks>
+    public void DiscardConnectPacket(int id, uint expected)
+    {
+        if (expected == 0 || id < 0 || id >= _buffers.Length || _buffers[id] != expected) return;
+        Release(expected);
+        _buffers[id] = 0;
+    }
     /// <summary>호스트Source최종소멸에서남은자기별칭/장치만분리한다.Native전체종료대체가아니다.</summary>
     public void Forget(uint token) { if (token == 0) return; RemoveAliases(token); DropBinding(token); }
     /// <summary>성공한접속뒤기존버퍼free/0→observer1/현재길이/실제복제→현재칸공개순서다.</summary>
