@@ -120,7 +120,7 @@ test('이식 대응표: 기존 웹 모듈 대응과 3.6절 판정 기록', () =>
     // `port` 이상(port·session·oracle)이면 이식·검사를 통과한 행이다: `session`(앱 수명 연결)으로 오른 행도 같은 판정이다. (2026-11-23 WB04-E1282)
     const portOrAbove = (name) => ['port', 'session', 'oracle'].includes(row(name).status);
     assert.equal(row('o/SidPool').web, 'www/core/sid-pool.js'); assert.ok(portOrAbove('o/SidPool'));
-    assert.match(row('o/SidPool').base, /^[0-9a-f]{8}$/);
+    assert.match(row('o/SidPool').base, /^[0-9a-f]{8,9}$/);
     assert.ok(portOrAbove('o/SquidFactory'));
     // 감시 쌍 생성은 WB04-D5a 에서 옮겼고 Process VT 부착은 기준선도 DependFormHost 에서 명시 오류라 WB04-D5c 에서 port 로 올렸다.
     assert.ok(portOrAbove('o/RawDependCreate'));
@@ -154,7 +154,7 @@ test('이식 대응표: 기존 모듈 재판정과 시간 동기화 적응 판�
         // 기대 상태가 port 이면 session·oracle 로 오른 행도 받아들인다(승격은 `tools/port-map-session.mjs`). (2026-11-23 WB04-E1282)
         assert.equal(row.web, web, key);
         assert.ok(status === 'port' ? ['port', 'session', 'oracle'].includes(row.status) : row.status === status, `${key}: ${row.status}`);
-        assert.match(row.base, /^[0-9a-f]{8}$/, key);
+        assert.match(row.base, /^[0-9a-f]{8,9}$/, key);
         assert.match(row.note, /WB04-E514/, key);
     }
 });

@@ -26,11 +26,11 @@ export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url
 // 대응표 파일의 저장소 상대 경로이다. (2026-11-06 WB02-G)
 export const MAP_PATH = 'webpj/PORT_MAP.tsv';
 
-// 대응표 기준선 cpppj 커밋(제품1555·표시11.01)이다. 이 시점의 소스 단위마다 대응표에 한 행이 있어야 한다. 판정 근거는 LEFT_JOBS.webpj.md 3.6절에 있다.
-// (2026-11-15 WB04-E513 제품1313 `225553df`, 2026-12-24 E3000: 기준선 뒤 추가된 33단위를 등록하며 제품1555 `859f2b2f2`로 옮김)
-export const BASELINE = '859f2b2f2';
+// 대응표 기준선 cpppj 커밋(제품1579·표시11.01)이다. 이 시점의 소스 단위마다 대응표에 한 행이 있어야 한다. 판정 근거는 LEFT_JOBS.webpj.md 3.6절에 있다.
+// (2026-11-15 WB04-E513 제품1313 `225553df`, 2026-12-24 E3000: 기준선 뒤 추가된 33단위를 등록하며 제품1555 `859f2b2f2`, 2026-12-26 E3029: 개선 AI·LAN 희생 3단위를 등록하며 제품1579로 옮김)
+export const BASELINE = 'f99bf84d7';
 // 대응표 기준선의 cpppj 제품 번호다. 대응표 머리말에 쓴다. (2026-12-24 E3000)
-export const BASELINE_PRODUCT = '1555';
+export const BASELINE_PRODUCT = '1579';
 // cpppj 오라클 fixture(`tests/fixtures/cpppj/candidate-225553df`)를 모은 실행 파일의 기준선이다. 대응표 기준선과 따로 두어 기존 L2/L3 근거를 보존한다.
 // 오라클 시험은 이 값과 fixture의 `cpppjCommit`을 대조한다. (2026-12-24 E3000: BASELINE에서 분리)
 export const ORACLE_BASELINE = '225553df';
@@ -54,6 +54,8 @@ export const STATUSES = Object.freeze(['todo', 'partial', 'port', 'session', 'or
 const REBASELINE_CLASSES = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'webpj/tools/rebaseline-225553df.json'), 'utf8')).classes;
 // 제품1555 기준선으로 옮기며 225553df 뒤 추가된 33단위의 판정이다(Mod·LAN·진단·글꼴·튜토리얼 안내 등). (2026-12-24 E3000)
 const REBASELINE_1555_CLASSES = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'webpj/tools/rebaseline-859f2b2f2.json'), 'utf8')).classes;
+// 제품1579 기준선으로 옮기며 859f2b2f2 뒤 추가된 3단위(20차 개선 AI 둘, LAN 희생 안내)의 판정이다. (2026-12-26 E3029)
+const REBASELINE_1579_CLASSES = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'webpj/tools/rebaseline-f99bf84d7.json'), 'utf8')).classes;
 
 // 경로·이름 묶음으로 분류하는 규칙이다. 위에서부터 처음 맞는 규칙을 쓴다. keys 는 단위 경로, names 는 파일 이름, pattern 은 정규식이다.
 // 각 규칙의 reason 은 근거(cpppj 머리 주석·CMake 주석·호출 위치)를 줄여 쓴 것이며 상세는 docs/webpj-port-map-20261106.md 3절에 있다.
@@ -80,6 +82,7 @@ export const RULES = Object.freeze([
     { id: 'rebaseline1555-adapt', class: 'adapt', keys: REBASELINE_1555_CLASSES.adapt, reason: '제품1555 기준선의 웹 플랫폼 대체(E3000)' },
     { id: 'rebaseline1555-mp', class: 'exclude-mp', keys: REBASELINE_1555_CLASSES['exclude-mp'], reason: '제품1555 기준선의 LAN·MOD LAN 전용 경로(E3000)' },
     { id: 'rebaseline1555-host', class: 'exclude-host', keys: REBASELINE_1555_CLASSES['exclude-host'], reason: '제품1555 기준선의 CPP 검사 전용 진단(E3000)' },
+    { id: 'rebaseline1579-port', class: 'port', keys: REBASELINE_1579_CLASSES.port, reason: '제품1579 기준선의 20차 개선 AI와 LAN 희생 안내. 셋 다 공유 웹 코어가 이식했다(E3029)' },
     { id: 'mp-lan-tcp', class: 'exclude-mp', names: ['LocalTcpTransport'], reason: '로컬 LAN TCP 프레임 전송(982). 단독은 zlocal 내부 양끝만 쓴다' },
     { id: 'mp-saved-battle', class: 'exclude-mp', names: ['RawSavedStateRead', 'SavedStateFiles', 'RawStartupStateCheck'], reason: '일반 전투 저장상태(!state.dat) 읽기·정리와 재접속 질문. 웹은 저장상태 파일이 없다' },
     { id: 'skirmish-outpost', class: 'port', names: ['RawOutpostLifecycle'], reason: '12차 스커미시의 Outpost 배치·거리 목록과 지역 소유 갱신' },
@@ -167,11 +170,7 @@ export const WEB_ONLY = Object.freeze({
     'www/platform/game-platform.js': '웹 기본 기능과 주입된 호스트 기능/글꼴 제공자를 분리하는 플랫폼 경계(E1508, 원본 이식량에 가산하지 않음)',
     'www/platform/host-extensions.js': '명시적 호스트 기능 등록과 기존 오류/동작 fallback을 유지하는 플랫폼 경계(E1510, 원본 이식량에 가산하지 않음)',
     'www/platform/settings-transfer.js': '사용자 추가 요구의 전체 설정/진행 JSON 검증·복사·원문 복구 저장 경계(E1487, 웹 전용)',
-    // 20차 개선 AI(cpppj CP-AI20)의 순수 전략·연결 계층이다. cpppj 원천(o/AiImprovedStrategy·o/AiImprovedDirector)이 기준선 859f2b2f2 뒤의 새 단위라 행이 없으므로, 재기준선 때 이 두 항목을 지우고 새 행의 web 칸으로 옮긴다.
-    'www/core/ai-improved-strategy.js': '기준선 뒤 cpppj 20차 개선 AI의 순수 전략 계산 이식(o/AiImprovedStrategy, E3011). 재기준선 때 대응표 행으로 옮긴다',
-    'www/core/ai-improved-director.js': '기준선 뒤 cpppj 20차 개선 AI의 token별 계획 수명·프레임 연결 이식(o/AiImprovedDirector, E3011). 재기준선 때 대응표 행으로 옮긴다',
     'www/core/raw-campaign-session-sacrifice.js': '대응표에 있는 TechnologyListMenu·RitualChoiceInput을 현재 Session에 잇는 웹 접착 모듈(E3018)',
-    'www/core/raw-dais-multiplayer.js': '기준선 뒤 cpppj LAN 희생 Dais 훅 이식(o/RawDaisMultiplayer, E3010). E3010에서 등록이 빠져 E3011에서 표시했다. 재기준선 때 대응표 행으로 옮긴다',
     'www/core/mission-name-alias.js': 'MissionBegin 단추의 원본 오타 미션 이름(BC1Menu)을 웹 자산의 bc1menu76 으로 연결하는 별칭 표(WB04-E1245, 2026-11-23 사용자 결정)',
     // 일본어 배포 목록은 게임 규칙이 없는 웹 전용 자산 준비 설정이다(E1410).
     'www/platform/japanese-font.js': 'WOFF2가 없는일본어글꼴을Google Fonts CSS/FontFaceSet으로준비하고실패/취소를처리하는웹전용경계(E1412)',

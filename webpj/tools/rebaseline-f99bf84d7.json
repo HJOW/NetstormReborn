@@ -1,0 +1,12 @@
+{
+  "baseline": "f99bf84d7",
+  "product": "1579",
+  "note": "2026-12-26 E3029: 859f2b2f2(제품1555) 뒤 추가된 3단위의 판정. 오라클 기준선은 225553df로 둔다.",
+  "classes": {
+    "port": [
+      "o/AiImprovedDirector",
+      "o/AiImprovedStrategy",
+      "o/RawDaisMultiplayer"
+    ]
+  }
+}

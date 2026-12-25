@@ -1,10 +1,10 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-26, E3028까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작한다. 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. 새로 할 일은 cpppj 1577~1579 변경의 [후속 반영](#cpp-1577-1580)이다. 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3026 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3026)에 있다.
+**현재 상태(2026-12-26, E3029까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작한다. 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3026 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3026)에 있다.
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| 지금 이 PC에서 할 수 있는 일 | 도래한 정기 회귀(Electron·웹 Node26) → 메타 안내 창 EL-CP1579-01 → 대응표 WB-PMAP-01 → 종료 지연 관찰 EL-5-01 | [진행 순서](#next) |
+| 지금 이 PC에서 할 수 있는 일 | 도래한 정기 회귀(Electron·웹 Node26·Node22) → 종료 지연 관찰 EL-5-01 | [진행 순서](#next) |
 | 사용자가 할 일 | 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02), 대기실 범위 답(EL-RMT-08) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, D14 영어·독일어 외 첫 실행 인트로, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
@@ -49,8 +49,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 기준 값 | 최신 근거 |
 | --- | --- |
-| cpppj | 최신 소스 1579/11.01, 최신 ZIP·전체 회귀 1580(CTest 5,567/5,567, `61c2e53e0`). WB/EL 반영 판정은 [3.6](#cpp-1577-1580). 웹 대응표 기준선은 제품1555 `859f2b2f2`, 오라클 기준선은 제품1313 `225553df`다(E3000에서 분리). |
-| 웹 대응표 | 1,193행·대상1,029(port297·session732)·제외164·partial/todo0·오류0. 기준선 뒤 cpppj 변경 표시30행(판정 필요21·① 자동9)과 새 파일6이 있다(2026-12-26 `port-map` exit0) → [WB-PMAP-01](#cpp-1577-1580). |
+| cpppj | 최신 소스 1579/11.01, 최신 ZIP·전체 회귀 1580(CTest 5,567/5,567, `61c2e53e0`). WB/EL 반영 판정은 [3.6](#cpp-1577-1580). 웹 대응표 기준선은 제품1579 `f99bf84d7`(E3029), 오라클 기준선은 제품1313 `225553df`다. |
+| 웹 대응표 | 1,196행·대상1,032(port300·session732)·제외164·partial/todo0·오류0. 기준선 뒤 cpppj 변경 없음(2026-12-26 E3029 `port-map` exit0). |
 | Electron 대응표 | 239행: port140·adapt42·partial38·todo0·skip18·제외1, 원천과 일치(2026-12-26). 이 검사는 원천 행만 보고 cpppj 변경이 반영됐는지는 보지 않는다. |
 | 번들·자료 | 웹 커밋 번들6,229,713바이트(E3027, 웹 소스와 같은 커밋이라 신선함, 한도9.9MB). `check-assets` 통과(2026-12-26). 웹 fixture manifest1,353항목. Electron renderer·host 번들은 Git 제외다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(2026-12-26 `boundaries`). 웹은 Electron 전용 모듈을 import하지 않는다. |
@@ -63,7 +63,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감. E3027에서 AI가 나오는 넷(1-1 AI 12,000프레임, 1-4·2-4 대기, 2-2·3-4 대기)을 다시 맞췄다 | 전 구간 재실행 아님 |
 | 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·번들 일치·대응표/경계를 확인했다. 수치는 단위 문서에 있다 | — |
 
-차수는 E3021 뒤 비회귀 단위 E3022~E3028 일곱 개를 센 값이다. 실패하거나 중단한 첫 실행은 정기 완료로 합산하지 않는다.
+차수는 E3021 뒤 비회귀 단위 E3022~E3029 여덟 개를 센 값이다. 실패하거나 중단한 첫 실행은 정기 완료로 합산하지 않는다.
 
 <a id="next"></a>
 
@@ -81,7 +81,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 1. **도래한 정기 회귀** — Electron 전체. 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
 2. **다른 네트워크 참가자 받기** — EL-RMT-01~06 완료([E3028](docs/elecpj-remote-participants-3028-20261226.md)). 남은 07은 두 네트워크의 PC, 08은 사용자 답이 필요하다. [0.21](#el-remote-players)
-3. **메타 화면의 안내 창 EL-CP1579-01** — [3.6](#cpp-1577-1580)
+3. **메타 화면의 안내 창 EL-CP1579-01** — 완료([E3029](docs/webpj-elecpj-rebaseline-1579-3029-20261226.md)). 이미 cpppj 1579와 같았다.
 4. **종료 지연 원인 EL-5-01** — 실제 창 종료 기록을 계속 모으고 지연이 다시 나면 원인을 구분한다. [EL-5](#el-5)
 5. **두 대 PC: EL-9-65 → 82 → 88 → 13, EL-CP1518-1, EL-RMT-07** — 서로 다른 두 PC(AGENTS 예외 호스트 VM 포함)에 접근할 수 있을 때 한다. 접근이 없으면 UV-5로 남긴다.
 
@@ -92,7 +92,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 1. **도래한 정기 회귀** — 웹 Node26 전체(Node22는 8단위째). elecpj 단위도 센다.
 2. **AI 자금 후속 WB-CP1577-01~04** — 완료([E3027](docs/webpj-ai-funds-3027-20261226.md)).
 3. **지원 문구 마지막 절 WB-CP1579-01** — 완료([E3027](docs/webpj-ai-funds-3027-20261226.md)).
-4. **대응표 판정 WB-PMAP-01** — 행 base를 갱신한다. [3.6](#cpp-1577-1580)
+4. **대응표 판정 WB-PMAP-01** — 완료([E3029](docs/webpj-elecpj-rebaseline-1579-3029-20261226.md)). cpppj가 새로 바뀌면 `port-map`이 다시 알려 준다.
 5. **공유 웹 소스 변경 관문** — `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map`·`elecpj-separation`·`bundle-fresh`를 통과시킨다.
 
 <a id="on-hold"></a>
@@ -246,7 +246,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- | --- | --- | --- | --- |
 | EV-5 실제 elecpj 두 창 잔여 | EL-5-01 | 개발/배포 실행본(`packaged-test-session.mjs`·`native-test-window.mjs`)의 모든 종료 시간을 기록하고, 지연이 다시 나면 실제 OS 생존/창 반납·CDP 해제 전후로 원인을 나눈다 | 실제 창 종료 기록으로 원인 구분 | 없음 | 자율 |
 | EV-16 원격 참가자 접속 회귀 — 완료(E3028) | EL-RMT-05 | elecpj 내장 서버·단독 Node 서버·cpppj `R.exe` 1580에 cpppj·dotnetpj·elecpj가 접속(직접 입력·검색 일곱 사례) | 모두 메타 진입, 앱 오류0 | — | 자율 |
-| EV-17 메타 안내 창 | EL-CP1579-01 | 메타 링에 앉은 elecpj에서 퇴장 확인 안내를 열고 Esc → 상단 메뉴 → 평상시 Esc를 순서대로 넣는다(cpppj `cpp_meta_master_loss_probe.py --dialog-menu`와 같은 순서) | 안내가 지도 영역 가운데, 닫은 뒤 게임 메뉴 열림, 오류0 | 없음 | 자율 |
+| EV-17 메타 안내 창 — 완료(E3029) | EL-CP1579-01 | 메타 링에 앉은 elecpj에서 퇴장 확인 안내를 열고 Esc → 상단 메뉴 → 평상시 Esc를 순서대로 넣는다(cpppj `cpp_meta_master_loss_probe.py --dialog-menu`와 같은 순서) | 안내가 지도 영역 가운데, 닫은 뒤 게임 메뉴 열림, 오류0 | — | 자율 |
 | WV-5 AI 자금 재관측 — 완료(E3027) | WB-CP1577-04 | `webpj/tools/observe-ai-wallet.cjs`로 1-1~1-5를 다시 돌리고 AI가 나오는 L3 시험을 실행한다 | 모든 AI 지갑 음수0, 달라진 L3는 원인 판정 | — | 자율 |
 
 메타 두 앱 묶음 EV-4는 EL-9-89 보류(2026-12-26)로 남은 자율 항목이 없다. 두 대 PC 항목은 UV-5에 있다.
@@ -477,7 +477,7 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 | 1576·1580 | MSVC 호환·회귀·배포 | 이식 대상 아님 |
 | 1577 | AI 자금 재차감 | 완료(E3027) → WB-CP1577 |
 | 1578 | 제단 표시 필터·사제 해방 배치·희생 기한 | 이미 같음: E3024·E1269와 `sacrificeTooEarly`(`raw-campaign-session-carrier-input.js`, E3017). 자연 희생·해방의 화면은 사용자 확인 |
-| 1579 | 로딩 글꼴, 안내 창 위치와 Esc, 지원 문구 | 로딩 글꼴은 cpppj의 ANSI 변환 문제라 해당 없음. 지원 문구는 완료(E3027), 안내 창 → EL-CP1579-01 |
+| 1579 | 로딩 글꼴, 안내 창 위치와 Esc, 지원 문구 | 로딩 글꼴은 cpppj의 ANSI 변환 문제라 해당 없음. 지원 문구는 완료(E3027), 안내 창은 이미 같음(E3029) |
 
 <a id="cpp-1577-1580"></a>
 
@@ -489,8 +489,8 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
   - [x] **WB-CP1577-03 업그레이드 시작 금액** [구현] — `webpj/www/core/raw-ai-factory-production.js` 195행의 고정 관문 `> 1199`가 실제 비용 검사와 함께 남아 있다. cpppj 제품은 실제 비용만 보므로, 웹은 비용 800·1000인 시설도 1,200 이상이 있어야 업그레이드를 시작한다. 완료 기준: 비용과 같은 금액에서 시작하고 1 모자라면 시작하지 않는 시험. **완료:** 실제 비용만 본다. 데모 예외도 없앴다.
   - [x] **WB-CP1577-04 재관측** [검증] — 완료 기준: 1-1~1-5의 모든 AI 지갑 음수0과, 전개가 달라진 L3 시험의 원인 판정. WV-5. **완료:** 1-1~1-5 음수0. L3 1-1·1-4·2-4의 실패는 이 변경이 아니라 12월 21일의 난이도 배율·단가·이중 청구 수정이 원인이었고, 비교에서만 옛 조건을 되살려 다시 완전히 일치한다.
 - [x] **WB-CP1579-01 지원 문구가 마지막 절일 때** [구현] — `webpj/www/assets/retired-site-text.js`의 `TECH_SUPPORT`는 뒤에 다른 절이 있어야 바꾼다. 느슨한 번역 파일 다섯 개는 모두 뒤에 절이 있어 지금 화면에는 영향이 없다(영어는 TAFF 안이라 따로 보지 않음). 완료 기준: 마지막 절·줄바꿈 없는 끝·두 번 적용을 cpppj `RetiredSiteTextTests.cpp`와 같은 기대값으로 통과. **완료:** E3027.
-- [ ] **EL-CP1579-01 메타 화면의 안내 창 위치와 Esc** [검증] — cpppj는 메타에서 안내를 열고 Esc를 누르면 종료했고, 안내도 지도가 아닌 화면 전체 가운데에 놓였다. elecpj는 Esc를 다른 경로(`_escapeCloseTell`)로 처리하지만 실제 메타에서 보지 않았다. 위치는 `webpj/www/netstorm.js` `_openTell`이 전투 화면일 때만 지도 기준을 쓰므로 메타에서 어느 쪽인지 확인해야 한다. 완료 기준: 메타 안내가 지도 가운데 놓이고 Esc 뒤 게임 메뉴가 정상으로 열린 관측, 다르면 수정. EV-17. [cpppj 1579](docs/exe/cpp-ui-followups-1579-20261226.md)
-- [ ] **WB-PMAP-01 대응표 21행 판정과 새 파일 6개 등록** [판정] — 2026-12-26 `port-map`의 ②/③ 판정 필요21행(1563~1566·1571·1572·1576~1579)은 대부분 이미 반영한 변경이라 행 base만 남았다. 새 파일은 `AiImprovedDirector`·`AiImprovedStrategy`·`RawDaisMultiplayer`의 `.cpp`·`.h`다(WB-AI20-04와 함께). `npm --prefix elecpj run port-map`은 이 변경을 알려 주지 않으므로 LAN·Edit·메타 행(`UberMeta.inc`·`UberLan.inc`·`RootServerEndpoint.cpp`·`UberEditor.inc` 등)의 Electron base도 같이 본다. 완료 기준: 판정 필요0행, 행별 판정 기록. 선행: WB-CP1577·WB-CP1579-01.
+- [x] **EL-CP1579-01 메타 화면의 안내 창 위치와 Esc** [검증] — cpppj는 메타에서 안내를 열고 Esc를 누르면 종료했고, 안내도 지도가 아닌 화면 전체 가운데에 놓였다. elecpj는 Esc를 다른 경로(`_escapeCloseTell`)로 처리하지만 실제 메타에서 보지 않았다. 위치는 `webpj/www/netstorm.js` `_openTell`이 전투 화면일 때만 지도 기준을 쓰므로 메타에서 어느 쪽인지 확인해야 한다. 완료 기준: 메타 안내가 지도 가운데 놓이고 Esc 뒤 게임 메뉴가 정상으로 열린 관측, 다르면 수정. EV-17. [cpppj 1579](docs/exe/cpp-ui-followups-1579-20261226.md) **완료:** [E3029](docs/webpj-elecpj-rebaseline-1579-3029-20261226.md). 안내가 지도 가운데에 열리고, Esc로 닫히고, 다음 Esc에서 게임 메뉴가 열린다. 고칠 것이 없었다.
+- [x] **WB-PMAP-01 대응표 21행 판정과 새 파일 6개 등록** [판정] — 2026-12-26 `port-map`의 ②/③ 판정 필요21행(1563~1566·1571·1572·1576~1579)은 대부분 이미 반영한 변경이라 행 base만 남았다. 새 파일은 `AiImprovedDirector`·`AiImprovedStrategy`·`RawDaisMultiplayer`의 `.cpp`·`.h`다(WB-AI20-04와 함께). `npm --prefix elecpj run port-map`은 이 변경을 알려 주지 않으므로 LAN·Edit·메타 행(`UberMeta.inc`·`UberLan.inc`·`RootServerEndpoint.cpp`·`UberEditor.inc` 등)의 Electron base도 같이 본다. 완료 기준: 판정 필요0행, 행별 판정 기록. 선행: WB-CP1577·WB-CP1579-01. **완료:** [E3029](docs/webpj-elecpj-rebaseline-1579-3029-20261226.md). 30행 판정과 새 단위 셋 등록, 기준선 제품1579.
 - [ ] **EL-CP1518-1 메타→전투의 준비 Core — 메타 두 앱 실행 확인만 남음.** 웹①(GeneralBattle 미설치), EL②. 제품/생성자 수정과 일반·메타 포인터 검사는 E2857(`b3476d879`)에서 끝났다. 완료 기준: 실제 메타 두 Client의 입력 중 시작·최종 전투14·입력 정리·정상 종료. 메타 전투 시작은 서로 다른 두 PC가 필요해 EL-9-65와 같은 실행이다. UV-5(두 대 PC). [CPP 근거](docs/testing/cpp-native-core-1518-20261221.md) · [E2857](docs/elecpj-prepared-meta-core-2857-20261221.md)
 - <a id="cpp-end-1557"></a><a id="el-cp1472"></a>**지난 판정 원문:** 1547~1557 전달 항목은 [E3026 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3026) 3.6절, 1483~1546은 [E2985 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261223-through-e2985)·[E2931 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261222-through-wb04-e2931), 1472 시작 화면·Edit 장부 이동은 [웹 판정](docs/webpj-cp1472-startup-audit-2523-20261216.md)·[Electron 검증](docs/elecpj-editor-relocation-2510-20261216.md), 그 앞은 [E2805 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261219-through-wb04-e2805) 3.6절에 있다.
 
@@ -665,7 +665,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - [x] **EL-4 로그 파일(E1517).** 사용자 `logs/`의 14자리 UTF-8 파일·최근 활동1024·원인/스택/문맥, renderer 충돌·main 예외 기록 후 종료. [근거](docs/elecpj-error-logging-20261201.md)
 - [ ] **EL-5<a id="el-5"></a> 해상도·전체화면·종료.** 완료 기준: 종료·해상도 목록·전체화면 확인과 전체화면 재실행 오류 없음.
   - 완료: EL-5a 종료(E1519, Quit·창/OS 닫기 게이트)·EL-5b 해상도 목록(E1520, CPP 일반7항목 즉시 적용·업스케일12항목은 EL-6)·EL-5a1a 종료 진단 도구/비교 기준선(E1718, 제품 코드 변경 없음)·EL-5c1 전체화면 전환·저장(E1521, 두 Options·Alt+Enter·15초 복구·cpppj 호환 왕복·전체화면 재실행)·EL-5c2 전체화면 입력(E1522, F12 원본 커서·레터박스 밖 모니터 끝 스크롤)·메인 메뉴 전 소프트웨어 커서 정지 교정(E2811). [커서](docs/elecpj-cursor-before-menu-2811-20261220.md) · [종료](docs/elecpj-quit-20261201.md) · [해상도](docs/elecpj-resolution-20261201.md) · [진단](docs/elecpj-quit-isolation-1718-20261204.md)
-  - [ ] **EL-5-01 창 반납 뒤 간헐 종료 지연 원인** (EL-5a1b) [검증] E2981에서 개발 종료 47회·배포본 3회 모두 0.4초 안이라 미재현이다. [E2981](docs/elecpj-exit-delay-audit-2981-20261223.md) — E1715 첫 개발/E1717 첫 배포의30초 초과와 E1762 배포 peer 약20초 지연의 원인은 미확정이다(E1718~E1721 실제 창·E1992 새 배포 두 차례 약148~182ms 종료0으로 재현 없음). 실제 OS 생존/창 반납·CDP 연결 해제 전후·잔류 자원으로 제품/검사 조건의 원인을 구분한다. 기한 연장·강제 종료·미재현만으로 완료하지 않고 다른 채팅 프로세스를 종료하지 않는다. 완료 기준: 새 지연의 원인 구분 기록(LAN 실물 검증 마감 전 재감사). EV-5. [E1762](docs/elecpj-multiplayer-menu-1762-20261205.md) · [E1992](docs/elecpj-packaged-lan-start-1992-20261212.md)
+  - [ ] **EL-5-01 창 반납 뒤 간헐 종료 지연 원인** (EL-5a1b) [검증] E2981에서 개발 종료 47회·배포본 3회 모두 0.4초 안이라 미재현이다. [E2981](docs/elecpj-exit-delay-audit-2981-20261223.md) — E1715 첫 개발/E1717 첫 배포의30초 초과와 E1762 배포 peer 약20초 지연의 원인은 미확정이다(E1718~E1721 실제 창·E1992 새 배포 두 차례 약148~182ms 종료0으로 재현 없음). 실제 OS 생존/창 반납·CDP 연결 해제 전후·잔류 자원으로 제품/검사 조건의 원인을 구분한다. 기한 연장·강제 종료·미재현만으로 완료하지 않고 다른 채팅 프로세스를 종료하지 않는다. 완료 기준: 새 지연의 원인 구분 기록(LAN 실물 검증 마감 전 재감사). EV-5. [E1762](docs/elecpj-multiplayer-menu-1762-20261205.md) · [E1992](docs/elecpj-packaged-lan-start-1992-20261212.md) 2026-12-26 E3028·E3029의 실제 창 실행도 모두 종료0이고 잰 한 번은 185ms였다.
   - [ ] **EL-5-02 다중 모니터·재실행** (EL-5c3) [장치] — 완료 기준: 다른 모니터/해상도 전환 뒤 종료·재실행 오류 없음(원본 10.78의 전체화면 재실행 오류 재발 없음)과 물리 확인 기록(현재 DISPLAY1 하나). UV-4.
 - [ ] **EL-6<a id="el-6"></a> 업스케일링(8차)·안티앨리어싱(후순위).** 완료 기준: FSR 1.0 또는 준하는 방식(WebGL2 표시 경로·EASU/RCAS 이식, 기본 꺼짐, 1920/2560/3840 자동, 미지원 환경 선택 차단)의 옵션·자동 전환·미지원 처리 검사와 화면 확인, 안티앨리어싱 옵션(기본 꺼짐)과 화면 확인.
   - 완료(E2080~E2192·E2407·E2759·E2760): 대체 확대 장치·FSR 1.0 제품 결선과 C++ 픽셀 대조·옵션/미지원 처리·업스케일 해상도12개·강제125/150/200% 배율·대응표 판정·WebGL2 미지원 별도 프로세스(EL-6-06), 안티앨리어싱(EL-6-08·09, `GpuPresenter.cpp` 행 adapt), SwiftShader 4K 잔여 판정·1-1 장면 AMD 오차0·이 PC 성능 p50 기본31.2ms/4K62.6ms(EL-6-01·02·04). [제품 FSR](docs/elecpj-fsr-product-2123-20261212.md) · [안티앨리어싱](docs/elecpj-anti-aliasing-2759-20261217.md) · [FSR 장면](docs/elecpj-fsr-scenes-2760-20261218.md) · [WebGL2 미지원](docs/elecpj-webgl-unavailable-2407-20261216.md)
@@ -715,11 +715,11 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **WB-AI20-02 실제 브라우저에서 상대하기** [사용자] — 1-1 아군 AI의 개선 전략 동작은 실제 Chromium에서 확인했다. 완료 기준: 어려움/아주 어려움으로 직접 겨룬 결과.
   - [ ] **EL-AI20-02 Electron에서 상대하기** [사용자] — 완료 기준: 싱글·스커미시의 어려움 이상 전투와, 편집 Test Battle에서 기존 전략이 유지되는지의 확인.
   - [ ] **WB-AI20-03 방어·초반 경제 개선** [보류] — cpppj [CP-AIDEF-1](LEFT_JOBS.md)(2026-12-24 사용자 답 "나중에 결정")을 따른다. 자율로 할 일이 없다. cpppj 전략이 바뀌면 `ai-improved-strategy.js`와 `raw-campaign-session-ai-improved.js`에 같은 변경을 옮긴다.
-  - [ ] **WB-AI20-04 개선 AI·대전 희생 모듈의 대응표 행 등록** [판정] — `ai-improved-strategy.js`·`ai-improved-director.js`·`raw-dais-multiplayer.js`가 `webpj/tools/port-map.mjs`의 `WEB_ONLY`에 임시로 있다. 완료 기준: cpppj 새 파일 6개와 짝지은 행 등록. [WB-PMAP-01](#cpp-1577-1580)과 함께 한다.
+  - [x] **WB-AI20-04 개선 AI·대전 희생 모듈의 대응표 행 등록** [판정] — `ai-improved-strategy.js`·`ai-improved-director.js`·`raw-dais-multiplayer.js`가 `webpj/tools/port-map.mjs`의 `WEB_ONLY`에 임시로 있다. 완료 기준: cpppj 새 파일 6개와 짝지은 행 등록. [WB-PMAP-01](#cpp-1577-1580)과 함께 한다. **완료:** E3029.
 - <a id="cpp-stage3-1568"></a>**cpppj 3차 마감(1560~1568) 전달 — 완료, 원격 수락만 새 항목으로.** EL-CP1562-1(원격 참가자 수락)은 2026-12-26 결정으로 [EL-RMT-02·03](#el-remote-players)이 맡는다.
   - 완료: EL-CP1563-1 메타→전투 초기 로그인 경합([E3009](docs/webpj-elecpj-meta-login-race-3009-20261224.md), 실제 시작은 두 대 PC) · EL-CP1564-1·EL-CM-DAIS-MP-1 LAN 희생 훅([E3010](docs/webpj-elecpj-dais-multiplayer-3010-20261224.md), 실제 LAN 희생은 [E3018](docs/webpj-elecpj-sacrifice-guild-input-3017-20261225.md); 계급 상승 안내는 보지 못함) · WB-CP1565-1 경고 공장·WB-CP1566-1 전투 메시지 kind 12~15([E3008](docs/webpj-elecpj-message-kinds-3008-20261224.md)).
   - 확인하지 못한 화면(E3017~E3019): 계급 상승 안내, 제단 업그레이드·스톰 파워 보상 선택, 길드 가입 신청·승인·탈퇴·해산. 두 대 PC나 사용자 LAN 확인(UV-2·UV-5) 때 함께 본다.
-- **cpppj 1577~1579 후속(elecpj에도 적용):** 공유 소스 AI 자금 WB-CP1577-01~04·지원 문구 WB-CP1579-01은 E3027에서 마쳤고, 남은 것은 메타 안내 창 EL-CP1579-01. 체크는 [3.6](#cpp-1577-1580)에 있다.
+- **cpppj 1577~1579 후속(elecpj에도 적용):** 공유 소스 AI 자금 WB-CP1577-01~04·지원 문구 WB-CP1579-01과 메타 안내 창 EL-CP1579-01을 모두 마쳤다(E3027·E3029). 체크는 [3.6](#cpp-1577-1580)에 있다.
 - [ ] **EL-11<a id="el-11"></a> 배포 스크립트·패키징.** 완료 기준: 각 ZIP 압축 해제 후 실행(대상 OS·사용자 확인).
   - 완료: EL-11a 패키징 도구·배치(E1523, 고정 도구·`Netstorm.exe` 11.01·원본 PE 아이콘·자산509개·외장 fonts·Windows x64 실제 실행) · EL-11b1 Windows x64 bat(E1525, 입력/취소·한글/공백 경로 ZIP·압축 해제 실제 실행) · EL-11b2 Windows ARM64 bat(E1525, ZIP 생성·PE0xaa64 정적 검사) · EL-11e favicon·창 아이콘(E1524, 응답 바이트 동일·창16/32픽셀 차이0). [a](docs/elecpj-packaging-20261201.md) · [b1·b2](docs/elecpj-windows-distribution-20261201.md) · [e](docs/elecpj-icons-20261201.md)
   - 완료: EL-11c1 리눅스 x64 sh(E2185; `package-linux-x64.sh`·`package-linux-arm64.sh`의 인수·입력·빈 값 취소·기존 파일 보존, x64 압축 해제본의 WSLg 실제 메뉴·1-1·저장·종료0, `--no-sandbox` 미사용)와 사용자 지정 선착수 코드(E2270; 맥 `package-mac-arm64.sh`·`tools/package-mac.sh`, Linux ZIP `run-netstorm.sh` 이름공간 제한 안내, Windows 대역 검사까지). [Linux](docs/elecpj-linux-distribution-2185-20261212.md) · [E2270](docs/elecpj-deploy-scripts-2270-20261214.md)
