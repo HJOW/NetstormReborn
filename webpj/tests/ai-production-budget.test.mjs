@@ -53,12 +53,15 @@ test('AI 생산 자금: 앞선 배치가 예산을 쓰면 대기 중 다른 종�
     } finally { session.dispose(); }
 });
 
-test('AI 생산 자금: 현재 TYPE 비용 변경과 데모의 기존 예산 하한을 구분한다', () => {
+test('AI 생산 자금: 현재 TYPE 비용 변경을 보고, 데모도 예외 없이 막되 차감 뒤1190 하한은 유지한다', () => {
     const scene = aiProductionScene(), { session, core } = scene;
     try {
         const stock = scene.stock(71), at = scene.point(71); scene.setWallet(200); core.types[71].cost = 201;
         assert.equal(session.deployAi(2, 71, at.x, at.y, 0, 0), false); assert.equal(scene.wallet(2), 200); assert.equal(core.pool.slot(stock)[11] & 1, 0);
         core.types[71].cost = 200; scene.setWallet(199); scene.mode.demo = 1;
+        // 데모도 부족하면 배치하지 않는다(cpppj 1577과 같음, 2026-12-26 WB-CP1577).
+        assert.equal(session.deployAi(2, 71, at.x, at.y, 0, 0), false); assert.equal(scene.wallet(2), 199); assert.equal(core.pool.slot(stock)[11] & 1, 0);
+        scene.mode.demo = 0; scene.setWallet(200); scene.mode.demo = 1;
         assert.equal(session.deployAi(2, 71, at.x, at.y, 0, 0), true); assert.equal(scene.wallet(2), 1190);
     } finally { core.types[71].cost = 200; session.dispose(); }
 });

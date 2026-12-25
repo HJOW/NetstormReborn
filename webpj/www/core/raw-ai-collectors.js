@@ -169,6 +169,8 @@ export class RawAiCollectors {
 
     // 00415920: 매 시도에 경계를 snapshot 하고 y → x 순서로 두 원본 난수를 소비한다. (2026-11-09 WB04-E179)
     placeInHome(token, type) {
+        // 제품(enforceFunds)은 특수 비행 분기에서도 난수·공간·안내 전에 현재 자금을 확인한다. 독립 원문 대조는 이 값을 주지 않는다(cpppj 1577, 2026-12-26 WB-CP1577-02).
+        if (this.#hooks.enforceFunds && !need(this.#hooks.canAfford, 'AI 본섬 수집자 현재 비용 검사 미연결')(token, type)) return;
         // 전체 mayPlace 가 허용한 첫 후보만 배치하고 최대 20회 뒤에는 아무 조각도 만들지 않는다.
         for (let remaining = ATTEMPTS; remaining !== 0; remaining -= 1) {
             const left = bitsFloat(this.#field(token, 0x270));

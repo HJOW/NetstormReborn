@@ -3,15 +3,18 @@ const { assertAllyAiMission, allyAiCondition } = require('./ally-ai-scope');
 // preserveDifficulty=true이면 현재 스커미시/옵션 난이도를 그대로 사용해 배율을 관찰한다. 기본값은 기존 아군 어려움·적 쉬움이다.
 // allyPolicy/enemyPolicy('legacy'|'improved', 생략 가능)는 20차 전략 판본 고정이다(cpppj --test-ally-policy/--test-enemy-policy). 생략하면 cpppj 테스트 자동 플레이와 같이
 // 로컬/동맹 AI는 난이도와 무관하게 개선 전략, 적 AI는 난이도 규칙(어려움·아주 어려움만 개선)을 따른다. 변경 전 오라클과 견주는 검사는 allyPolicy: 'legacy'를 명시한다. (2026-12-24 E3011 추가)
-async function installAllyAi(page, mission, { preserveDifficulty = false, profile = 'default', allyPolicy, enemyPolicy } = {}) {
+// levels는 아군·적 AI에 줄 난이도 번호다(1 쉬움, 3 어려움, 4 아주 쉬움, 5 아주 어려움). 생략하면 아군 어려움·적 쉬움이다.
+// 11차(E2817) 전 자료와 견줄 때는 그때의 어려움(주기0.5배)·쉬움(4배)과 배율이 같은 { ally: 5, enemy: 4 }를 준다. (2026-12-26 E3027 추가)
+async function installAllyAi(page, mission, { preserveDifficulty = false, profile = 'default', allyPolicy, enemyPolicy, levels = { ally: 3, enemy: 1 } } = {}) {
   // 최신 사용자 범위를 공용 CLI와 공유하고 실제 페이지 접근 전에 검사한다.
   const normalized = assertAllyAiMission(mission);
   allyAiCondition(0, profile);
   if (typeof preserveDifficulty !== 'boolean') throw new TypeError('아군 AI 검사 난이도 보존 선택은 boolean이어야 한다');
   if (profile === 'boosted' && preserveDifficulty) throw new Error('boosted 검사는 아군 어려움·적 쉬움 고정이 필요하다');
+  for (const side of ['ally', 'enemy']) if (!Number.isInteger(levels?.[side]) || levels[side] < 1 || levels[side] > 5) throw new RangeError('아군 AI 검사 난이도는 ally·enemy 1~5여야 한다'); // 두 쪽을 모두 정해야 한다.
   // 전략 판본 이름은 실제 페이지 접근 전에 검사한다.
   for (const [option, value] of [['allyPolicy', allyPolicy], ['enemyPolicy', enemyPolicy]]) if (value !== undefined && value !== 'legacy' && value !== 'improved') throw new TypeError(`아군 AI 검사 ${option} 값은 legacy/improved여야 한다`);
-  await page.evaluate(async ({ name, preserveDifficulty, profile, allyPolicy, enemyPolicy }) => {
+  await page.evaluate(async ({ name, preserveDifficulty, profile, allyPolicy, enemyPolicy, levels }) => {
     // 원래 시작 몸체와 설정 초기화기를 그대로 빌린다.
     const { RawCampaignMissionStartBindings } = await import(new URL('./core/raw-campaign-mission-start-bindings.js', location.href));
     const { RawMissionAiSettings, MISSION_AI_SETTINGS_SIZE } = await import(new URL('./core/raw-mission-ai-settings.js', location.href));
@@ -26,7 +29,7 @@ async function installAllyAi(page, mission, { preserveDifficulty = false, profil
     app._campaignGameplayServices = function () {
       const services = gameplay.call(this), difficulty = services.ai.difficulty;
       const active = () => this._clientGuide?.current()?.script.name.toLowerCase() === name;
-      if (!preserveDifficulty) services.ai.difficulty = (owner, enemy) => active() ? (enemy ? 1 : 3) : difficulty(owner, enemy);
+      if (!preserveDifficulty) services.ai.difficulty = (owner, enemy) => active() ? (enemy ? levels.enemy : levels.ally) : difficulty(owner, enemy);
       services.ai.testPlay = () => active() ? { allyAi: true, allyPolicy: allyPolicy ?? null, enemyPolicy: enemyPolicy ?? null } : null;
       return services;
     };
@@ -45,7 +48,7 @@ async function installAllyAi(page, mission, { preserveDifficulty = false, profil
         // 설정의 양수 유한 주기만 단정도로 바꾸며 자원·가격·체력·좌표·목표/승패는 보존한다.
         for (const offset of offsets) { const rate = view.getFloat32(offset, true); if (rate > 0 && Number.isFinite(rate)) view.setFloat32(offset, Math.fround(rate * factor), true); }
         scaled.add(token);
-        window.netstormAllyTestCycles.push({ owner, token, enemy, difficulty: enemy ? 1 : 3, factor, before, after: offsets.map(offset => view.getFloat32(offset, true)), money, moneyAfter: session.sp(owner), wallet, walletAfter: view.getInt32(0x2d8, true) });
+        window.netstormAllyTestCycles.push({ owner, token, enemy, difficulty: enemy ? levels.enemy : levels.ally, factor, before, after: offsets.map(offset => view.getFloat32(offset, true)), money, moneyAfter: session.sp(owner), wallet, walletAfter: view.getInt32(0x2d8, true) });
         return token;
       };
     }
@@ -96,6 +99,6 @@ async function installAllyAi(page, mission, { preserveDifficulty = false, profil
       const abilities = view.getUint32(0x248, true), collectors = view.getInt32(0x234, true), moveInterval = view.getFloat32(0x228, true);
       window.netstormAllyTestState = { owner, token, reused: Boolean(existing), profile, abilities, collectors, moveInterval, originalMoney, startSpBonus: money - originalMoney, cycles: window.netstormAllyTestCycles, before, money: session.sp(owner), allies: players.getUint32(owner * 180 + 0x54, true), name: Array.from(records.subarray(owner * 180 + 12, owner * 180 + 12 + length)), technology: technology(), brain: session.participation().brain(owner) };
     };
-  }, { name: normalized, preserveDifficulty, profile, allyPolicy, enemyPolicy });
+  }, { name: normalized, preserveDifficulty, profile, allyPolicy, enemyPolicy, levels });
 }
 module.exports = { installAllyAi };

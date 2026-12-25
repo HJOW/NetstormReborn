@@ -13,6 +13,8 @@ import { RawPathProcess } from './raw-path-process.js';
 function dword(bytes, offset) { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true); }
 // 실제 분산 SP/기억 좌표 DWORD의 float 비트다.
 function float(bits) { const bytes = new DataView(new ArrayBuffer(4)); bytes.setUint32(0, bits, true); return bytes.getFloat32(0, true); }
+// 수를 단정도로 반올림한 DWORD 비트다. 분산 SP 저장에 쓴다.
+function bitsOf(value) { const bytes = new DataView(new ArrayBuffer(4)); bytes.setFloat32(0, value, true); return bytes.getUint32(0, true); }
 // 선택된 외부 장치만 요구한다.
 function need(effect, name) { if (typeof effect !== 'function') throw new Error(`Session AI 월드 실제 ${name} 미연결`); return effect; }
 
@@ -39,6 +41,12 @@ export class RawCampaignSessionAiWorld {
         this.#live(); const o = this.#owner;
         if (owner < 1 || owner > 8) need(o.services.ai.assertion, '사제 포획 진단')('playerId > INVALID_PLAYER_ID && playerId < MAX_PLAYERS');
         return o.outcome.priestCaptured(owner);
+    }
+    // 로컬 AI의 지갑에 표시 SP를 맞춘다. 새 수입이나 지출이 아니므로 표시 SP와 화면만 바꾸고 같은 지갑에는 다시 더하지 않는다.
+    // 사용: AI 준비가 넘긴 (지갑 − 표시 SP) 차이를 그대로 준다(cpppj 1577 addLocalSp, 2026-12-26 WB-CP1577-01).
+    syncLocalSp(delta) {
+        this.#live(); const o = this.#owner; const owner = o.playerState.battleOwner;
+        o.sp.set(owner, bitsOf(float(o.sp.get(owner)) + delta)); o.services.refreshSp?.();
     }
     // 원문은 동일 청크 signed 경계를16배 후 float로 저장한다.
     regionBounds(region) {
@@ -85,7 +93,7 @@ export class RawCampaignSessionAiWorld {
             priest: (owner) => new RawPriestLookup(c.pool, o.priestState.priests).find(owner), temple: (region) => o.islands.temple(region), maxHitPoints: (sid) => o.hp.maxHitPoints(sid),
             pointDistance: (source, target) => { const dx = source[0] - target[0]; const dy = source[1] - target[1]; return Math.sqrt(dx * dx + dy * dy); },
             graph: (sid) => o.anchor.graphFor(sid), regionBounds: (region) => this.regionBounds(region),
-            storedSp: (owner) => float(o.sp.get(owner)), addLocalSp: (delta) => o.hp.addSp(o.playerState.battleOwner, delta), demo: () => o.services.missionOutcome.demo(), knowledgeOpen: () => o.cursorDrop.lockDepth === 0,
+            storedSp: (owner) => float(o.sp.get(owner)), addLocalSp: (delta) => this.syncLocalSp(delta), demo: () => o.services.missionOutcome.demo(), knowledgeOpen: () => o.cursorDrop.lockDepth === 0,
             blockingGumpOpen: () => need(o.services.ai.blockingGumpOpen, '현재 차단 Gump 조회')(), initialScan: (token) => { this.#live(); o.aiWorld.fullScan(token); },
         }; this.preparationHooks = preparation;
         o.aiPreparation = new RawAiPreparation(o.aiMemory, c.pool, o.players, o.alliances, { localOwner: () => o.playerState.battleOwner, playerKnown: () => o.playerState.playerKnown, noRegion: () => o.noRegion, invalidGraph: () => c.bookkeeping.invalidGraph >>> 0, now: () => c.processState.now }, preparation, { correctGeyserCount: true });

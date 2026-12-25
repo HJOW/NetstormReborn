@@ -19,7 +19,10 @@ test('구 AI 정책 L3:현행 월드의7시점 덤프와7화면이 CPP1370 x64 �
  const legacy=legacyAiComparison(browser);
  const {results,errors}=await runL3({browser:legacy.browser,plan,oracleDir:ORACLE,compare:false,snapshotPhase:'frameEnd',sessionDumpOptions:{includeAi:true},batchIdleFrames:true,prepareMission:async(page)=>{
   // CPP1370 오라클은 20차 개선 전략 이전의 테스트 아군 AI이므로 기존 전략으로 고정한다(cpppj --test-ally-policy legacy 와 같다, 2026-12-24 E3011).
-  await installAllyAi(page,'thewarbegins',{allyPolicy:'legacy'});
+  // 자료의 난이도 배율은 11차 다섯 단계(E2817) 전의 어려움0.5배·쉬움4배라 지금의 아주 어려움·아주 쉬움으로 준다(2026-12-26 E3027).
+  await installAllyAi(page,'thewarbegins',{allyPolicy:'legacy',levels:{ally:5,enemy:4}});
+  // 자료의 cpppj 1370은 AI 워크샾 업그레이드 비용을 요청과 완료에서 두 번 청구했다. 제품은 E2849에서 한 번으로 고쳤으므로 이 비교에서만 완료 청구를 되살린다(2026-12-26 E3027).
+  await page.evaluate(async()=>{const {RawAiFactoryProduction}=await import(new URL('./core/raw-ai-factory-production.js',location.href)),upgraded=RawAiFactoryProduction.prototype.upgraded;RawAiFactoryProduction.prototype.upgraded=function(token,factory){return upgraded.call(this,token,factory,false);};});
   // 물리 Canvas 출력만 미루고 Kernel·Screen·Renderer는 원래 모든 프레임을 실행한다.
   await page.evaluate(()=>{window.netstorm._presenter.present=()=>{};});
  }});

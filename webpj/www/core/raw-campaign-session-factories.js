@@ -95,7 +95,7 @@ export class RawCampaignSessionFactories {
     // 실제 AI의58h는 현재 지갑으로 다시 검사한다. 거절한 요청은 예약을 반납하고 같은 후보를 재시도한다.
     #receiveUpgrade(packet) {
         const o = this.#owner, c = o.core, command = need(o.factoryUpgradeCommand, 'Factory 업그레이드 실제 수신 미설치');
-        if (packet.length >= 8 && packet[6] === 0 && packet[7] === 1 && !c.ownerMode.challenge && o.services.missionOutcome.demo() === 0) {
+        if (packet.length >= 8 && packet[6] === 0 && packet[7] === 1 && !c.ownerMode.challenge) {
             const parent = packet[4] | (packet[5] << 8), raw = c.pool.slot(parent), owner = raw[34];
             if (!(raw[11] & 3) && (c.types[raw[10]]?.flags2 & 0x4000) && owner > 0 && owner < 9) {
                 const token = read(o.players, owner * 0xb4 + 0xb0);
@@ -110,7 +110,7 @@ export class RawCampaignSessionFactories {
                 }
             }
         }
-        return command.receive(packet); // 사람·데모·원문 무시/진단 경계는 원래 수신을 유지한다.
+        return command.receive(packet); // 사람·원문 무시/진단 경계는 원래 수신을 유지한다.
     }
 
     // 반납한 세션의 현재 포인터/슬롯으로 다시 접근하지 않는다.

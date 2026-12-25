@@ -192,9 +192,10 @@ export class RawAiFactoryProduction {
     manage(token) {
         if (!this.#field(token, 0x294) || this.#field(token, 0x298) === need(this.#globals.invalidGraph, 'AI 시설 생산 현재 무효 그래프 조회 미연결')() || !this.#ready(token)) return;
         if (signed(this.#field(token, 0x314)) < 1) {
-            if (!this.#field(token, 0x314) && this.#field(token, 0x2cc) && signed(this.#field(token, 0x2d8)) > UPGRADE_BUDGET && signed(this.#field(token, 0x320)) > 0) {
+            if (!this.#field(token, 0x314) && this.#field(token, 0x2cc) && signed(this.#field(token, 0x320)) > 0) {
+                // 독립 원문 호출은 고정1199 관문을 대기 포인터보다 먼저 본다. 제품(mayUpgrade)은 실제 비용만 본다(cpppj 1577, 2026-12-26 WB-CP1577-03).
+                if (!this.#hooks.mayUpgrade && signed(this.#field(token, 0x2d8)) <= UPGRADE_BUDGET) return;
                 const value = this.#item(token, 0x318, 0);
-                // 제품 결선이 현재 비용/진행 여부를 검사할 때만 추가 관문을 적용한다. 독립 원문 호출은 기존 순서다.
                 if (this.#hooks.mayUpgrade && !this.#hooks.mayUpgrade(token, this.#physicalSid(value))) return;
                 need(this.#hooks.upgrade, 'AI 시설 업그레이드00453bf0 실제 요청 미연결')(this.#physicalSid(value));
                 this.#remove(token, 0x318, value);

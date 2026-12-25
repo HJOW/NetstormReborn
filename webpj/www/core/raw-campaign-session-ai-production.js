@@ -69,13 +69,14 @@ export class RawCampaignSessionAiProduction {
             request: (request) => { this.#live(); o.assetModules.prepareConstruction(); o.construction.request(request); },
             localPlace: (request) => { this.#live(); if (!o.cursor) throw new Error('AI 배치 실제 로컬4433b0 미설치'); o.cursor.placeLocal(request); },
             demo: () => o.services.missionOutcome.demo() !== 0, assertion: (text) => need(o.services.ai.assertion, '배치 진단')(text),
-            budgetEnabled: () => { this.#live(); return o.services.missionOutcome.demo() === 0; }, // 실제 플레이의 자금만 검사하며 데모의 기존1190 하한은 보존한다.
         }; this.deploymentHooks = deployment;
         const move = { get value() { return s.constructionState.notice.moveLocalBuilder; }, set value(value) { s.constructionState.notice.moveLocalBuilder = value; } };
         o.aiDeployment = new AiDeploymentWithBudget(o.aiMemory, c.pool, c.types, o.contained, { authority: () => o.gameplayGlobals.authority().boss, moveLocalBuilder: move, now: () => c.processState.now }, deployment);
         const collectors = {
             // 실제 생성 전의 완성/건설 중 합계를 같은 세션에서 조회한다.
             collectorCapacity: (token) => this.collectorCapacity(token),
+            // 취약한 적 사제용 비행 수집자도 난수·자리 찾기·안내 전에 자금을 확인한다(cpppj 1577 enforceFunds, 2026-12-26 WB-CP1577-02).
+            enforceFunds: true,
             product: (token, type) => o.aiStrategySetup.findProduct(token, type), canAfford: (token, type) => o.aiDeployment.canAfford(token, type), maxHitPoints: (sid) => o.hp.maxHitPoints(sid),
             enemyAvailable: (owner) => this.enemyAvailable(owner),
             mayPlace: (query) => { this.#live(); o.assetModules.prepareConstruction(); return o.constructionModules.mayPlace(query); },
@@ -93,7 +94,8 @@ export class RawCampaignSessionAiProduction {
             technology: (owner) => this.technology(owner), product: (token, type) => o.aiStrategySetup.findProduct(token, type), addProduct: (token, parent, type) => { this.#live(); o.aiStrategySetup.addProduct(token, parent, type); },
             level: (sid) => { this.#live(); const vt = dword(c.pool.slot(sid), 0); if (vt !== 0x509148 && vt !== 0x509210) throw new Error('AI 시설 가상level80 미지원 실제 표'); return o.rewardCount(sid); },
             // 업그레이드는 실제58h 수신과 같은 로딩 비용을 비교한다. 진행/예산 거절은 원래 대기열을 소비하지 않는다.
-            mayUpgrade: (token, sid) => { this.#live(); if (o.services.missionOutcome.demo() !== 0) return true; const owner = dword(o.aiMemory.bytes(token), 0x260), cost = o.hp.typeCostUnits(c.pool.slot(sid)[10]); return !need(o.factoryUpgrade?.isUpgrading?.bind(o.factoryUpgrade), '업그레이드 현재 진행 조회')(sid) && (cost <= 0 || o.aiWallet.balance(owner) >= cost); },
+            // 이 검사가 원문의 고정1199 관문을 대신하며 데모도 예외가 없다(cpppj 1577 canUpgrade, 2026-12-26 WB-CP1577-03).
+            mayUpgrade: (token, sid) => { this.#live(); const owner = dword(o.aiMemory.bytes(token), 0x260), cost = o.hp.typeCostUnits(c.pool.slot(sid)[10]); return !need(o.factoryUpgrade?.isUpgrading?.bind(o.factoryUpgrade), '업그레이드 현재 진행 조회')(sid) && (cost <= 0 || o.aiWallet.balance(owner) >= cost); },
             upgrade: (sid) => { this.#live(); o.factoryUpgradeCommand.request(sid); }, demo: () => o.services.missionOutcome.demo() !== 0,
             log: (token, action, type) => { need(o.services.player.log, '시설 생산 로그'); let text = 'Upgrade factory!\n'; if (action === AI_FACTORY_ACTION.addedProduct) { if (type >= c.types.length) throw new RangeError('AI 시설 생산 로그 TYPE 범위'); text = `Added ${c.types[type].name} to factory.\n`; } this.#log(0x52f3e0, token, text + '\n'); },
         }; this.factoryHooks = factories;

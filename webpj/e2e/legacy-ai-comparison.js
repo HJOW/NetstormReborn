@@ -8,6 +8,9 @@ const crypto = require('node:crypto');
 const FILES = ['raw-ai-collectors.js', 'raw-ai-preparation.js', 'raw-campaign-session-ai-production.js', 'raw-campaign-session-ai-world.js', 'raw-ai-drop-actions.js'];
 const FOLDER = path.join(__dirname, '..', 'tests', 'fixtures', 'legacy-ai-cpp1370');
 const SOURCE_COMMIT = '67eb097bded6a27fc4d3d00e061835442d15d339';
+// CPP1370 뒤에 사용자가 정한 단가(썬 디스크 발사기200·스톤 타워300)를 넣은 두 TYPE 덮어쓰기다(E2827). 비교할 때만 목록에서 빼 원본 아카이브의 단가300·400을 읽게 한다.
+// 빼지 않으면 배치 비용 합계(totals)가 달라지고 AI의 배치 선택과 난수도 함께 갈린다. (2026-12-26 E3027)
+const LATER_TYPES = ['d/sunArcher.type', 'd/sunBlocker.type'];
 
 // 원문 출처/정규화 해시를 먼저 검증한 다음 새 context의 정확히 다섯 요청에만 제공한다.
 // 반환 browser는 runL3의 newContext 경계, assertLoaded는 검사 종료 뒤 실제 다섯 모듈 소비 확인이다.
@@ -16,7 +19,7 @@ function legacyAiComparison(browser) {
     assert.equal(provenance.format, 'netstorm-cpp1370-legacy-ai-policy'); assert.equal(provenance.version, 1);
     assert.equal(provenance.sourceCommit, SOURCE_COMMIT); assert.equal(provenance.cpppjProduct, 1370);
     assert.deepEqual(provenance.files.map(file => file.name), FILES);
-    const sources = new Map(), loaded = new Set();
+    const sources = new Map(), loaded = new Set(); let typesRemoved = 0;
     // Windows checkout의 CRLF만 정규화하고 의미 있는 원문 변경은 거부한다.
     for (const file of provenance.files) {
         const body = fs.readFileSync(path.join(FOLDER, file.name), 'utf8').replace(/\r\n/g, '\n');
@@ -32,10 +35,15 @@ function legacyAiComparison(browser) {
                 loaded.add(path.posix.basename(name));
                 await route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body });
             });
+            await context.route('**/data/manifest.json', async route => {
+                const manifest = await (await route.fetch()).json(), files = manifest.files.filter(file => !LATER_TYPES.includes(file.path));
+                typesRemoved = manifest.files.length - files.length;
+                await route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ ...manifest, files }) });
+            });
             return context;
         } },
-        // 독립 CPP 기대값을 검사하면서 구 AI 입력이 실제로 사용되지 않은 혼합 실행도 거부한다.
-        assertLoaded: () => assert.deepEqual([...loaded].sort(), [...FILES].sort()),
+        // 독립 CPP 기대값을 검사하면서 구 AI 입력이나 옛 단가가 실제로 사용되지 않은 혼합 실행도 거부한다.
+        assertLoaded: () => { assert.deepEqual([...loaded].sort(), [...FILES].sort()); assert.equal(typesRemoved, LATER_TYPES.length); },
     };
 }
 module.exports = { legacyAiComparison };

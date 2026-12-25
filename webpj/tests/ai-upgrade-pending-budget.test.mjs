@@ -57,3 +57,28 @@ test('AI 업그레이드 중복 수신: 진행 중 같은58h는 이중 차감/�
         scene.step(700); assert.equal(scene.wallet(2), 1200); assert.equal(scene.core.pool.slot(scene.workshop)[11] >>> 5, 1);
     } finally { scene.session.dispose(); }
 });
+
+// 고정1199 관문 없이 실제 비용800만 본다(cpppj 1577, 2026-12-26 WB-CP1577-03).
+for (const amount of [799, 800, 801]) {
+    test(`AI 업그레이드 시작 경계: 예산${amount}과 실제 비용800`, () => {
+        const scene = aiProductionScene(), body = scene.brains.get(2);
+        try {
+            scene.setWallet(amount); scene.queueUpgrade(); scene.session.manageAiFactories(2);
+            assert.equal(scene.requests.length, amount < 800 ? 0 : 1);
+            assert.equal(body.getUint32(0x320, true), amount < 800 ? 1 : 0, '부족하면 대기열을 남긴다');
+        } finally { scene.session.dispose(); }
+    });
+}
+
+// 완료 때 추가로 빠지던 경로다. 표시 SP를 지갑에 맞추는 일은 같은 지갑을 다시 바꾸지 않는다(cpppj 1577, 2026-12-26 WB-CP1577-01).
+test('AI 자금: 로컬 AI의 표시 SP 맞춤은 지갑을 다시 차감하지 않는다', () => {
+    const scene = aiProductionScene();
+    try {
+        scene.addAi(1);
+        // 지갑이 표시 SP보다 적은 경우와 많은 경우를 모두 본다.
+        for (const [wallet, shown] of [[700, 1700], [2500, 300]]) {
+            scene.setWallet(wallet, 1); scene.session.setSp(1, shown); scene.session.prepareAi(1);
+            assert.equal(scene.wallet(1), wallet); assert.equal(scene.session.sp(1), wallet);
+        }
+    } finally { scene.session.dispose(); }
+});

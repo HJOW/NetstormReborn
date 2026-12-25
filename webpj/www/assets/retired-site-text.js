@@ -19,8 +19,9 @@ const PATCH_SITE_ITEM = /^[ \t]*<a href="http:\/\/te\.netstormhq\.com[^"]*">[^\r
 const SITE_ITEM = /<a href="http:\/\/(?:www\.)?netstormhq\.com[^"]*">\*[^\r\n]*?<\/a>/gi;
 // 문장 안의 옛 사이트 링크다. 1번 묶음이 보이는 글이다.
 const SITE_LINK = /<a href="http:\/\/(?:[a-z]+\.)?netstormhq\.com[^"]*">([\s\S]*?)<\/a>/gi;
-// 안내 파일의 [TechSupport] 절이다. 1번은 머리와 제목 줄, 2번은 본문이다(다음 '[' 줄 앞까지).
-const TECH_SUPPORT = /(^\[TechSupport\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)([\s\S]*?)(?=^\[)/gm;
+// 안내 파일의 [TechSupport] 절이다. 1번은 머리와 제목 줄, 2번은 본문이다. 본문은 다음 '[' 줄 앞이나 파일 끝까지다.
+// 마지막 절이면 줄바꿈 없는 끝도 포함한다(cpppj 1579 RetiredSiteText와 같은 경계, 2026-12-26 WB-CP1579-01).
+const TECH_SUPPORT = /(^\[TechSupport\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)((?:(?!\[)[^\n]*\n)*(?:(?!\[)[^\n]+)?)/gm;
 
 // 언어별 기술 지원 안내 한 문장이다. 모르는 언어는 영어다. (DN SupportSentence와 같은 문구)
 export function supportSentence(language) {

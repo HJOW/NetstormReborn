@@ -307,3 +307,15 @@ test('AI 수집자 생성자: 본체 소유자/PATCH 풀/TYPE 표/난수/현재 
     for (const name of ['now', 'localOwner']) assert.ok(throws(make(input.memory, input.pool, input.types, input.random, { ...globals, [name]: undefined })));
     assert.equal(input.make().pool, input.pool);
 });
+
+// cpppj AiCollectors_ProductFundsGateCoversVulnerableFlyingBranch와 같은 입력과 기대값이다(2026-12-26 WB-CP1577-02).
+test('AI 수집자 제품 자금: 취약 사제용 비행 분기도 부족하면 자리 난수·안내·배치가 없다', () => {
+    const input = new CollectorsInput(), expected = new GameRandom(1);
+    input.hooks.enforceFunds = true; input.affordable = false; input.random.setState(1);
+    input.field(0x248, 0x100); input.field(0x28c, 2); input.field(0x2cc, 1);
+    expected.next(1000); input.make().ensure(input.token);
+    assert.deepEqual(input.affordQueries, [134]); assert.equal(input.candidates.length, 0); assert.equal(input.deployed.length, 0);
+    assert.equal(input.random.state, expected.state); assert.equal(input.time(0x5a8), 0); assert.equal(input.sounds, 0);
+    input.affordable = true; input.random.setState(1); input.make().ensure(input.token);
+    assert.equal(input.deployed.length, 1); assert.equal(input.deployed[0][0], 134);
+});

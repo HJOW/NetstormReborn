@@ -52,3 +52,16 @@ test('대상이 아닌 파일·바뀐 것이 없는 파일은 같은 배열을 �
     assert.equal(files.read('d/other.txt'), plain);
     assert.equal(SUPPORT_URL, 'https://github.com/HJOW/NetstormReborn');
 });
+
+// cpppj RetiredSiteText_FinalAndImmediatelyFollowingSectionsRemainStable와 같은 입력과 기대값이다(2026-12-26 WB-CP1579-01).
+test('[TechSupport]가 마지막 절이거나 본문이 비어도 지원 문구로 한 번만 바뀐다', () => {
+    // 두 줄바꿈과 세 가지 끝(줄바꿈 없는 끝·줄바꿈 있는 끝·바로 다음 절)을 각각 본다.
+    for (const newline of ['\n', '\r\n']) for (const tail of ['Old support without final newline', 'Old support\n', '[Next]\nKeep this body\n']) {
+        const raw = new TextEncoder().encode('[TechSupport]' + newline + '<h2>Support</h2>' + newline + tail);
+        const once = applyRetiredSiteText('d/help.english', raw), after = text(once);
+        assert.ok(after.includes('HJOW/NetstormReborn')); assert.ok(!after.includes('Old support'));
+        assert.equal(after.match(/^\[/gm).length, tail.startsWith('[Next]') ? 2 : 1);
+        assert.equal(applyRetiredSiteText('d/help.english', once), once, '두 번 적용해도 같다');
+        if (tail.startsWith('[Next]')) assert.ok(after.endsWith(tail));
+    }
+});
