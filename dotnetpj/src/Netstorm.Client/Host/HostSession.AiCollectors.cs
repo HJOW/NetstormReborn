@@ -72,6 +72,7 @@ public sealed partial class HostSession
             },
             new AiCollectorsHooks
             {
+                EnforceFunds = true, // 특수 비행 수집자도 본섬 배치 전에 자금을 본다(2.474, cpppj 1577).
                 Product = strategy.FindProduct,
                 CanAfford = (token, type) => AiDeployment.CanAfford(token, type),
                 MaxHitPoints = priest => hp.MaxHitPoints(priest),

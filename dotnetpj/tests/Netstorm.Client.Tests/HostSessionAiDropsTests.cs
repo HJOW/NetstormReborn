@@ -57,6 +57,7 @@ public sealed class HostSessionAiDropsTests
         uint brain = session.AiBrainMemory.Allocate(RawAiBrainConstructor.BytesCount);
         session.AiBrains[owner] = brain;
         Put(session.AiBrainMemory.Bytes(brain), 0x260, owner);
+        Put(session.PlayerRecords, ((int)owner * 180) + 0xb0, brain); // 제품처럼 플레이어 기록에도 본체를 등록한다(2.474).
         return brain;
     }
 
@@ -208,6 +209,7 @@ public sealed class HostSessionAiDropsTests
         session.MissionPlayer.BattleOwner = 1u;
         uint brain = PrepareBrain(session, 1);
         Put(session.AiBrainMemory.Bytes(brain), 0x260, 1u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2d8, 1000000u); // 자금 관문을 지나 배치 갈래에 닿게 한다(2.474).
         uint safeType = 0u;
         for (uint candidate = 1; candidate < (uint)types.Count; candidate++)
         {
@@ -356,6 +358,7 @@ public sealed class HostSessionAiDropsTests
         session.MissionPlayer.BattleOwner = 1u;
         uint brain = PrepareBrain(session, 1);
         Put(session.AiBrainMemory.Bytes(brain), 0x260, 1u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2d8, 1000000u); // 자금 관문을 지나 배치 갈래에 닿게 한다(2.474).
         uint safeType = 0u;
         for (uint candidate = 1; candidate < (uint)types.Count; candidate++)
         {
@@ -384,6 +387,7 @@ public sealed class HostSessionAiDropsTests
         session.Gameplay.Authority.Server = false;
         uint brain = PrepareBrain(session, 1);
         Put(session.AiBrainMemory.Bytes(brain), 0x260, 1u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2d8, 1000000u); // 자금 관문을 지나 배치 갈래에 닿게 한다(2.474).
         int technology = EmptySlot(session, 0);
         Put(session.PlayerRecords, 1 * 180 + 0x9c, (uint)technology);
         uint safeType = 0u;

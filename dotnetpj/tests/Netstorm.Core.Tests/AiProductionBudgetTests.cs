@@ -15,7 +15,7 @@ public sealed class AiProductionBudgetTests
     /// <summary>지갑이 비용보다 1 적을 때만 생산 조각·차감·요청이 모두 그대로인지 확인한다.</summary>
     /// <param name="cost">TYPE 비용이다.</param>
     /// <param name="wallet">배치 직전 지갑이다.</param>
-    /// <param name="enabled">제품 예산 관문의 사용 여부다.</param>
+    /// <param name="enabled">제품 예산 관문의 설치 여부다. 설치하지 않으면 원본처럼 검사 없이 배치한다.</param>
     /// <param name="placed">배치되어야 하면 참이다.</param>
     [Theory]
     [InlineData(200f, 199, true, false)]
@@ -24,7 +24,8 @@ public sealed class AiProductionBudgetTests
     [InlineData(300f, 299, true, false)]
     [InlineData(300f, 300, true, true)]
     [InlineData(200f, -50, true, false)]
-    [InlineData(0f, -50, true, true)]
+    [InlineData(0f, -50, true, false)]
+    [InlineData(0f, 0, true, true)]
     [InlineData(200f, 199, false, true)]
     public void PlacementGateKeepsStateWhenShort(float cost, int wallet, bool enabled, bool placed)
     {
@@ -51,7 +52,13 @@ public sealed class AiProductionBudgetTests
                 Product = (_, _) => { looked++; return 0; },
                 Request = _ => requests++,
                 Demo = () => false,
-                BudgetEnabled = () => enabled,
+                CanSpend = enabled
+                    ? (token, type) =>
+                    {
+                        Assert.Equal((brain, Type), (token, type));
+                        return BinaryPrimitives.ReadInt32LittleEndian(memory.Bytes(token).AsSpan(0x2d8)) >= (int)cost;
+                    }
+                    : null,
             });
         Assert.Equal(placed, deployment.Place(brain, Type, 1, 2, 0, 0));
         Assert.Equal(placed ? 1 : 0, looked);
@@ -67,8 +74,16 @@ public sealed class AiProductionBudgetTests
     }
 
     /// <summary>거절된 업그레이드는 대기열·기한을 유지하고, 허용되면 한 번 요청하며, 선결제 완료는 다시 빼지 않는다.</summary>
-    [Fact]
-    public void UpgradeGateDeferAndPaidCompletion()
+    /// <param name="wallet">시작 지갑이다.</param>
+    /// <param name="gate">제품 판정의 설치 여부다. 설치하지 않으면 원본의 고정 예산 1199만 본다.</param>
+    /// <param name="requested">판정이 허용할 때 요청이 나가야 하면 참이다.</param>
+    /// <remarks>2026-12-26 2.474에서 제품 판정이 있으면 고정 예산을 함께 요구하지 않는지(지갑 800)와 원본 경계(1199/1200)를 더했다.</remarks>
+    [Theory]
+    [InlineData(5000, true, true)]
+    [InlineData(800, true, true)]
+    [InlineData(1199, false, false)]
+    [InlineData(1200, false, true)]
+    public void UpgradeGateQueueAndPaidCompletion(int wallet, bool gate, bool requested)
     {
         var pool = new RawSidPool(32768, true, null, OriginalEdition.Patch1078);
         var memory = new RawAiBrainMemory(0x45000000, bytes => bytes.Clear());
@@ -87,30 +102,38 @@ public sealed class AiProductionBudgetTests
         Write(memory, brain, 0x294, 1);
         Write(memory, brain, 0x298, 1);
         Write(memory, brain, 0x2cc, 1);
-        Write(memory, brain, 0x2d8, 5000);
+        Write(memory, brain, 0x2d8, wallet);
+        // 업그레이드 대기열에 시설 하나를 넣는다.
+        Write(memory, unchecked((uint)Read(memory, brain, 0x318)), 0, factory);
+        Write(memory, brain, 0x320, 1);
         bool allowed = false;
         int requests = 0;
         var production = new RawAiFactoryProduction(memory, pool, types, new ContainedFinderState(),
             new AiFactoryProductionGlobals { Now = () => 10.0, InvalidGraph = () => 0 },
             new AiFactoryProductionHooks
             {
-                MayUpgrade = (token, sid) => { Assert.Equal((brain, factory), (token, sid)); return allowed; },
+                MayUpgrade = gate ? (token, sid) => { Assert.Equal((brain, factory), (token, sid)); return allowed; } : null,
                 Upgrade = sid => { Assert.Equal(factory, sid); requests++; },
                 Demo = () => false,
             });
-        production.DeferUpgrade(brain, factory);
-        production.DeferUpgrade(brain, factory);
-        Assert.Equal(1, Read(memory, brain, 0x320));
+        if (gate)
+        {
+            production.Manage(brain);
+            Assert.Equal((0, 1, 0), (requests, Read(memory, brain, 0x320), Read(memory, brain, 0x5ac)));
+            allowed = true;
+        }
         production.Manage(brain);
-        Assert.Equal((0, 1, 0), (requests, Read(memory, brain, 0x320), Read(memory, brain, 0x5ac)));
-        allowed = true;
-        production.Manage(brain);
+        if (!requested)
+        {
+            Assert.Equal((0, 1, 0), (requests, Read(memory, brain, 0x320), Read(memory, brain, 0x5ac)));
+            return;
+        }
         Assert.Equal((1, 0), (requests, Read(memory, brain, 0x320)));
         Assert.NotEqual(0, Read(memory, brain, 0x5ac));
         production.Upgraded(brain, factory, true);
-        Assert.Equal((1, 5000), (Read(memory, brain, 0x314), Read(memory, brain, 0x2d8)));
+        Assert.Equal((1, wallet), (Read(memory, brain, 0x314), Read(memory, brain, 0x2d8)));
         production.Upgraded(brain, factory);
-        Assert.Equal((2, 4200), (Read(memory, brain, 0x314), Read(memory, brain, 0x2d8)));
+        Assert.Equal((2, wallet - 800), (Read(memory, brain, 0x314), Read(memory, brain, 0x2d8)));
     }
 
     /// <summary>AI 본체의 부호 있는 DWORD를 읽는다.</summary>

@@ -1,12 +1,12 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**현재(제품 2.473, 정기 전체 회귀 2.471, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고 PC 두 대의 통신도 보지 않았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
+**현재(제품 2.474, 정기 전체 회귀 2.471, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고 PC 두 대의 통신도 보지 않았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
 
-**다음 제품 단위 번호는 2.474다.** 정기 전체 회귀는 2.475 뒤다([5절](#regression-next)).
+**다음 제품 단위 번호는 2.475다.** 정기 전체 회귀는 2.475 뒤다([5절](#regression-next)).
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| 이 PC에서 바로 할 수 있는 일 | 일본어 글꼴 Noto Sans JP(DN-LANG-3), AI 자금 규칙을 cpppj 1577과 대조해 맞추기(DN-CP1577-1), 로딩 글꼴·지원 문구(DN-CP1579-1), 대응표(DN-PMAP-6), 정기 회귀, 새 배포 ZIP 확인(DN-ZIP-07) | [자율 진행 순서](#autonomous-order) |
+| 이 PC에서 바로 할 수 있는 일 | 일본어 글꼴 Noto Sans JP(DN-LANG-3), AI 자금 관문을 켠 cpppj 1580 재비교(DN-CP1577-1-04), 로딩 글꼴·지원 문구(DN-CP1579-1), 대응표(DN-PMAP-6), 정기 회귀, 새 배포 ZIP 확인(DN-ZIP-07) | [자율 진행 순서](#autonomous-order) |
 | 다른 PC·장치가 필요한 일 | Linux(vm-debian-codex), PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 첫 실행 인트로 언어(D14), 16차 DLSS 4.5·FSR 3.1, 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
@@ -53,7 +53,7 @@
 <a id="autonomous-order"></a>**자율 진행 순서(사용자 개입 없이 할 수 있는 일, 2026-12-26 정리).** 착수 전에 새 사용자 지시와 마지막 단위 문서의 "남은 것"을 확인하고, 사용자가 목표를 따로 주면 그것을 먼저 한다. 창이 뜨는 검증은 AGENTS.md 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서만 확인 없이 한다.
 
 1. **[DN-LANG-3](#dotnet-language-expansion) 일본어 글꼴을 Noto Sans JP로 바꾸기(2026-12-26 사용자 결정).** -01 설계부터 한다. 로딩 화면 글꼴 [DN-CP1579-1-01](#cpp-end-1580)을 같은 묶음에서 한다.
-2. **[DN-CP1577-1](#cpp-end-1580) AI 자금 규칙을 cpppj 1577과 대조해 맞추기.** 코드 대조에서 다른 곳 셋을 찾았다. 고친 뒤 cpppj 1580과 다시 견준다(-04).
+2. **[DN-CP1577-1-04](#cpp-end-1580) AI 자금 관문을 켠 재비교.** 규칙은 2.474에서 cpppj 1577과 맞췄다. cpppj 1580과 다시 견준다.
 3. **[DN-CP1579-1-02](#cpp-end-1580) 지원 문구의 마지막 절 경계**와 **[DN-PMAP-6](#dn-pmap-6) 대응표 정리.** 작은 일이라 1·2번의 단위에 붙여도 된다.
 4. **정기 전체 회귀([DN-V1](#verify-bundles)).** 2.475 뒤에 한다. 시작 전에 사용자에게 시점을 묻는다.
 5. **[DN-ZIP-07](#user-reports-20261220) 새 배포 ZIP 확인.** 위 변경과 2.473 수정을 담은 ZIP을 cpppj ZIP 1580과 나란히 본다.
@@ -241,7 +241,7 @@ DN-MPCANCEL-01·02를 2.334에서 마쳤다(영어·한국어 3회 왕복 뒤 Ca
 - **3. 소스·기능 전면 재점검(DN-AUDIT-1~3, 2.358~2.360·2.364).** 도구는 `dotnetpj/tools/audit_dn_inventory.py`·`classify_dn_*.py`다. [2.358](docs/dotnet-audit-2358-20261222.md) · [2.364](docs/dotnet-canon-2364-20261222.md)
 - <a id="dotnet-graphics-api"></a>**4. 그래픽 API(DN-GFX-1~8, 2.361~2.369).** Options의 「그래픽 모드」(Vulkan/DirectX 12)를 `options.cfg`의 `graphicsApi`(기본 Vulkan)에 저장하고 바꾸면 다시 실행한다. 초기화에 실패하면 Vulkan → DirectX 12 → OpenGL 순서로 복구하고 안내한다. 확인하지 않은 것: ARM64·다른 GPU·`vulkan-1.dll`이 없는 PC·실행 중 장치 손실·다른 모니터/DPI([DN-V6](#verify-bundles)). [계획](docs/dotnet-graphics-plan-20261222.md) · [2.369](docs/dotnet-canon-2369-20261222.md)
 - **5. 생산 비용(DN-COST-1, 2.355·2.365).** Sun disc Thrower 200 SP, Stone Tower 300 SP. 원천은 공통 `assets/game-data/d/sunArcher.type`·`sunBlocker.type`이다. [공통 계약](docs/unit-production-cost-contract-20261221.md)
-- <a id="ai-production-funds"></a>**6. AI 생산 자금(DN-AIPROD-1, [2.450](docs/dotnet-canon-2450-20261225.md)).** 2026-12-24 사용자 지시에 따라 모든 AI(테스트 아군·동맹 포함)의 배치와 업그레이드를 지갑 안에서만 하게 했다. cpppj도 [1577](docs/exe/cpp-ai-funds-1577-20261226.md)에서 같은 정책을 넣었다. 두 구현의 다른 곳은 [DN-CP1577-1](#cpp-end-1580)에서 맞춘다. [네 판본 공통 요구](LEFT_JOBS.md#ai-production-funds)
+- <a id="ai-production-funds"></a>**6. AI 생산 자금(DN-AIPROD-1, [2.450](docs/dotnet-canon-2450-20261225.md)).** 2026-12-24 사용자 지시에 따라 모든 AI(테스트 아군·동맹 포함)의 배치와 업그레이드를 지갑 안에서만 하게 했다. cpppj도 [1577](docs/exe/cpp-ai-funds-1577-20261226.md)에서 같은 정책을 넣었다. 두 구현의 세부는 [2.474](docs/dotnet-canon-2474-20261226.md)에서 맞췄다. [네 판본 공통 요구](LEFT_JOBS.md#ai-production-funds)
 
 <a id="mp-server-ip"></a>
 
@@ -456,16 +456,16 @@ DN-FR-1 설정(`frameQuality`)·DN-FR-2 논리/표시 분리(같은 입력의 1-
 | cpppj | DN 판정 |
 | --- | --- |
 | 1576 MSVC 호환·전체 회귀 | 옮길 것 없음(.NET에 해당 없음) |
-| 1577 AI 자금 | 정책은 2.450에 먼저 있었다. 세부가 다르다 → DN-CP1577-1 |
+| 1577 AI 자금 | 규칙을 맞췄다(2.474). 관문을 켠 재비교가 남았다 → DN-CP1577-1-04 |
 | 1578 사제 해방 배치·제단 완료 대상·희생 기한 | 이미 같음. `HostSession.ConstructionConfirm.cs`의 사제 배치 연결(2.468), `RawDaisFinishForms.cs`의 종류 범위(2.472), `CarrierInputGuards.ResolveEarlySacrifice`(2.460) |
 | 1579 안내 창 위치·메타 안내 닫기 | 이미 같음. DN이 먼저 정상이었다([2.467](docs/dotnet-canon-2467-20261225.md)) |
 | 1579 로딩 글꼴·지원 문구 경계 | 다르다 → DN-CP1579-1 |
 | 1580 최종 회귀·ZIP | 옮길 것 없음. 비교 기준만 바뀐다 |
 
 - [ ] **DN-CP1577-1 AI 자금 규칙을 cpppj 1577과 맞추기.** 같은 것: 배치 직전 비용 확인, 업그레이드 수신 때 한 번만 차감하고 중복 수신은 무시, 완료 때 다시 빼지 않음, 로컬 AI의 표시 SP 맞춤에서 다시 빼지 않음. [cpppj 1577](docs/exe/cpp-ai-funds-1577-20261226.md) · [2.450](docs/dotnet-canon-2450-20261225.md)
-  - [ ] **DN-CP1577-1-01 업그레이드 시작 조건.** DN은 옛 고정값(지갑 > 1,199)을 남긴 채 실제 비용도 본다(`RawAiFactoryProduction.cs`). 그래서 비용 800이나 1,000인 시설도 1,200 이상이 있어야 업그레이드를 시작한다. 완료 기준: cpppj처럼 실제 비용만 보고, 비용 −1/0/+1 경계 시험이 있다.
-  - [ ] **DN-CP1577-1-02 특수 수집자의 사전 확인.** cpppj는 자금이 모자라면 난수·자리 찾기·통지 전에 끝낸다. DN은 자리 찾기를 다 한 뒤 배치만 거절하고 통지와 소리는 그대로 낸다(`RawAiCollectors`). 완료 기준: 자금 부족 때 난수 소비·통지·소리가 0이다.
-  - [ ] **DN-CP1577-1-03 나머지 차이 판정.** 데모에서 관문을 끄는 것(cpppj는 예외 없음), 업그레이드 거절 때 되돌리는 큐, 소유자·본체 일치와 음수 비용 확인, 요청을 보내기 전 확인. 완료 기준: 넷을 각각 맞추거나 의도적 차이의 이유를 [2.1](#dn-intended-diff)에 적는다.
+  - [x] **DN-CP1577-1-01 업그레이드 시작 조건.** DN은 옛 고정값(지갑 > 1,199)을 남긴 채 실제 비용도 본다(`RawAiFactoryProduction.cs`). 그래서 비용 800이나 1,000인 시설도 1,200 이상이 있어야 업그레이드를 시작한다. 완료 기준: cpppj처럼 실제 비용만 보고, 비용 −1/0/+1 경계 시험이 있다. **완료([2.474](docs/dotnet-canon-2474-20261226.md)):** 실제 비용만 본다.
+  - [x] **DN-CP1577-1-02 특수 수집자의 사전 확인.** cpppj는 자금이 모자라면 난수·자리 찾기·통지 전에 끝낸다. DN은 자리 찾기를 다 한 뒤 배치만 거절하고 통지와 소리는 그대로 낸다(`RawAiCollectors`). 완료 기준: 자금 부족 때 난수 소비·통지·소리가 0이다. **완료([2.474](docs/dotnet-canon-2474-20261226.md)):** 난수를 쓰기 전에 끝난다.
+  - [x] **DN-CP1577-1-03 나머지 차이 판정.** 데모에서 관문을 끄는 것(cpppj는 예외 없음), 업그레이드 거절 때 되돌리는 큐, 소유자·본체 일치와 음수 비용 확인, 요청을 보내기 전 확인. 완료 기준: 넷을 각각 맞추거나 의도적 차이의 이유를 [2.1](#dn-intended-diff)에 적는다. **완료([2.474](docs/dotnet-canon-2474-20261226.md)):** 넷 모두 cpppj와 같게 했다. 의도적 차이는 없다.
   - [ ] **DN-CP1577-1-04 관문을 켠 재비교([DN-V2](#verify-bundles)).** 완료 기준: cpppj 1580 제품과 미션 경로 4,000프레임, 전에 갈렸던 `bc6mows76`, 개선 AI의 1-1~1-5를 AI 자금 관문을 켠 채 비교해 차이 0이거나 남은 차이의 원인을 적는다.
 - [ ] **DN-CP1579-1 cpppj 1579의 로딩 글꼴과 지원 문구.** 일본어 로딩 문구는 DN-LANG-3-04가 맡는다. [cpppj 1579](docs/exe/cpp-ui-followups-1579-20261226.md)
   - [ ] **DN-CP1579-1-01 한국어 로딩 문구를 갈무리11로.** DN은 모든 언어를 Arial로 그린다(글자는 깨지지 않는다). 완료 기준: 한국어 로딩 문구가 외부 갈무리11로 나오고, 글꼴 파일이 없으면 종전 경로로 정상 표시된다.
@@ -497,7 +497,7 @@ DN-FR-1 설정(`frameQuality`)·DN-FR-2 논리/표시 분리(같은 입력의 1-
 - **재집계(2026-12-26, 제품 2.473).** 자료 3,516행(port 2,454·L1 674·session 388), 고유 base 959개가 모두 커밋이다. base 뒤에 cpppj가 바뀐 행은 847행/201파일이다(2026-12-23에는 769행/177파일). 큰 파일은 `RawCampaignSession.cpp` 189행·`ClientMain.cpp` 72행·`UberGump.cpp` 49행이다. 이 수는 "다시 볼 후보"이며 결함 수가 아니다. 해당 소비자를 옮길 때 대조하고 base를 올린다.
 - [ ] <a id="dn-pmap-6"></a>**DN-PMAP-6 2.405~2.473 대응표 보완(2026-12-26 정리에서 발견).** [행 등록 규칙](#port-map-registration)을 따른다.
   - [ ] **DN-PMAP-6-01 행이 없는 새 C# 27파일.** 주석에 cpppj를 옮겼다고 적은 것은 `HostSession.BattleResourceFrame.cs`·`HostSession.Smoke.cs`·`ClientHostGame.BattleResources.cs`·`ClientHostGame.LanMods.cs`·`ClientHostGame.SacrificeMenu.cs`·`ClientHostGame.ServerMenu.cs`·`ClientHostGame.Mcp.cs`와 `Modding/`의 `ModFilePicker.cs`·`ModText.cs`·`ScriptSelfCheck.cs`다. 나머지 17개(향상된 에셋 표시 6·묶음 4, `HostSession.CursorProbe`·`HostSession.TestCarrier`·`StartupPathLimit`·`MissingFortNotice`·`ClientHostGame.InputMethod`·`SessionJournal`·`WindowsInputMethod`)는 DN 전용으로 보인다. 완료 기준: 옮긴 파일은 행을 더하고 DN 전용은 이유를 단위 문서에 적으며 `CppPortMapTests`가 통과한다.
-  - [ ] **DN-PMAP-6-02 cpppj 1576~1580으로 새로 낡은 30행.** `RawDaisDeletion.cpp` 5, `RawCampaignCarrierInput.inc` 4, AI 자금 관련 파일 등이다. 완료 기준: DN-CP1577-1·DN-CP1579-1을 고칠 때 함께 대조해 base를 올린다.
+  - [x] **DN-PMAP-6-02 cpppj 1576~1580으로 새로 낡은 30행.** `RawDaisDeletion.cpp` 5, `RawCampaignCarrierInput.inc` 4, AI 자금 관련 파일 등이다. 완료 기준: DN-CP1577-1·DN-CP1579-1을 고칠 때 함께 대조해 base를 올린다. **완료([2.474](docs/dotnet-canon-2474-20261226.md)):** 30행을 대조해 올렸다. 로딩 화면 행 하나는 DN-CP1579-1-01에서 올린다.
 - [x] <a id="dn-pmap-5"></a>**DN-PMAP-5 대응표에 없는 cpppj 파일 대조([2.471](docs/dotnet-canon-2471-20261225.md)).** 83행을 등록하고 찾은 누락을 고쳤다. 옮기지 않은 이유는 단위 문서의 표에 있다.
 - [ ] **DN-PMAP-5-02 [보류] 제작자용 명령.** `MakeAi`(0x020000b7), 객체·프로세스 덤프, 화면 연속 저장, `TakeScreenShot`·`URL`·`CreateHelpList`·`JoinTestBattle` 등은 DN에 받는 본체가 없다. 출하 자료와 정상 플레이에서 쓰지 않는다. 완료 기준: 필요해질 때 옮긴다.
 - 완료: <a id="dn-pmap-1"></a>DN-PMAP-1·2(2.182·2.364), <a id="dn-pmap-3"></a>DN-PMAP-3(2.390), <a id="dn-pmap-4"></a>DN-PMAP-4(2.410).

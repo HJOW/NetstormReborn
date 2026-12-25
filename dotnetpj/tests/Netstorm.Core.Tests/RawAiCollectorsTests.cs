@@ -291,6 +291,25 @@ public sealed class RawAiCollectorsTests
         Assert.Equal((60u, 2u), (energyQueries[2].Type, energyQueries[2].Owner));
     }
 
+    /// <summary>자금이 모자라면 난수·자리 찾기·배치·통지·소리를 하나도 하지 않는다.</summary>
+    /// <remarks>2026-12-26 2.474에서 DN-CP1577-1-02(cpppj 1577 enforceFunds)용으로 추가했다. Strict 갈고리가 다른 호출을 거부한다.</remarks>
+    [Fact]
+    public void PlaceInHomeStopsBeforeRandomWhenShortOfFunds()
+    {
+        (RawSidPool pool, RawAiBrainMemory memory, uint token, OriginalTypeRecord[] types) = BuildScene();
+        var asked = new List<(uint, uint)>();
+        var hooks = StrictHooks();
+        hooks.EnforceFunds = true;
+        hooks.CanAfford = (brain, type) => { asked.Add((brain, type)); return false; };
+        var random = new GameRandom(1u);
+        var before = random.State();
+        var body = new RawAiCollectors(memory, pool, types, random, BaseGlobals(), hooks);
+        SetHome(memory, token);
+        body.PlaceInHome(token, 60u);
+        Assert.Equal((token, 60u), Assert.Single(asked));
+        Assert.Equal(before, random.State());
+    }
+
     /// <summary>20회 모두 에너지가 부족하면 시도마다 난수 두 번만 쓰고 아무것도 만들지 않는다.</summary>
     /// <remarks>2026-12-19 2.293에서 추가했다. Strict 갈고리가 배치·로그·소리 호출을 거부한다.</remarks>
     [Fact]

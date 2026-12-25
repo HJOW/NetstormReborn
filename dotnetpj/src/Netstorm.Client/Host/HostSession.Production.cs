@@ -253,7 +253,7 @@ public sealed partial class HostSession
                 Send = (channel, packet) => (send ?? throw new InvalidOperationException("연구 실제 채널9 운반 미연결"))(channel, packet),
                 Help = (section, mode) => (help ?? throw new InvalidOperationException("연구 실제 도움말 UI 미연결(R5)"))(section, mode),
                 InputLog = (parent, slots) => log(5, $"{Pool.Slot(parent)[34]}: slotsRemaining/A={slots}\n"),
-                UpgradeReceive = ReceiveFactoryUpgrade,
+                UpgradeReceive = packet => WorldFactoryUpgradeCommand.Receive(packet),
                 Assertion = text => throw new InvalidOperationException($"연구 원본 진단: {text}"),
             });
             // Native 저장소는 현재 세션 본체와 외곽 Runtime 및 선택된 포획 안내를 빌린다.

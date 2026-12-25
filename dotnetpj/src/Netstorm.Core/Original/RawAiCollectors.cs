@@ -27,6 +27,10 @@ public sealed class AiCollectorsHooks
     /// <summary>실제 signed 비용/지갑 비교다. 0.655에서 추가했다.</summary>
     public Func<uint, uint, bool>? CanAfford { get; set; }
 
+    /// <summary>본섬 배치 직전에 자금을 다시 확인할지 정한다. 거짓이면 원본처럼 취약 사제용 비행 수집자가 비용 확인 없이 배치된다.</summary>
+    /// <remarks>제품 세션만 켠다. 근거: cpppj 1577 AiCollectorsHooks의 enforceFunds다. 2026-12-26 2.474에서 추가했다.</remarks>
+    public bool EnforceFunds { get; set; }
+
     /// <summary>현재 최대HP이며 실제HP는 호출 전에 저장한다. 0.655에서 추가했다.</summary>
     public Func<int, int>? MaxHitPoints { get; set; }
 
@@ -149,9 +153,15 @@ public sealed class RawAiCollectors
     }
 
     /// <summary>00415920: 자기 경계에서 y→x 난수로 최대 20회 후보를 찾는다. 0.655에서 추가했다.</summary>
-    /// <remarks>공간 검사를 통과한 후보도 에너지가 부족하면 배치하지 않는다. 원문과 다른 이 검사는 D12 승인에 따라 2.293에서 더했다.</remarks>
+    /// <remarks>공간 검사를 통과한 후보도 에너지가 부족하면 배치하지 않는다. 원문과 다른 이 검사는 D12 승인에 따라 2.293에서 더했다.
+    /// EnforceFunds가 켜져 있고 자금이 모자라면 난수·자리 찾기·배치·통지·소리 전에 끝낸다(2.474).</remarks>
     public void PlaceInHome(uint token, uint type)
     {
+        if (_hooks.EnforceFunds && !Need(_hooks.CanAfford)(token, type))
+        {
+            return;
+        }
+
         // 공간과 에너지를 모두 허용한 첫 후보만 배치하고 최대 20회 뒤에는 아무 조각도 만들지 않는다.
         for (int remaining = Attempts; remaining != 0; remaining--)
         {

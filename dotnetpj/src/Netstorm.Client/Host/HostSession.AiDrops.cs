@@ -185,7 +185,7 @@ public sealed partial class HostSession
                 Request = request => SendAiDeployRequest(request),
                 LocalPlace = request => PlaceCursorLocal(request),
                 Demo = () => _aiDemo() != 0,
-                BudgetEnabled = () => _aiDemo() == 0, // 데모가 아니면 배치 직전 지갑을 다시 확인한다(2.450, DN-AIPROD-1).
+                CanSpend = AiCanSpend, // 배치 직전 지갑을 다시 확인한다(2.450). 데모도 예외가 아니다(2.474, cpppj 1577).
                 Assertion = text => _aiRuntimeDiagnostics.Add("deployment:" + text),
             });
         _aiDropScan = scan;

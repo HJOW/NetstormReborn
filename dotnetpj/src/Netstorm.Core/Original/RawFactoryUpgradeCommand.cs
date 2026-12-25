@@ -46,6 +46,12 @@ public sealed class FactoryUpgradeCommandState
 /// <summary>실제 비용·SP·SharedRegular·전송과 진단 장치만 연결한다.</summary>
 public sealed class FactoryUpgradeCommandHooks
 {
+    /// <summary>시설을 받아 지금 요청을 보내도 되는지 정한다. null이면 원본처럼 항상 보낸다.</summary>
+    /// <remarks>거절하면 대기 예약도 송신도 하지 않는다. 근거: cpppj 1577 FactoryUpgradeCommandHooks의 canRequest다. 2026-12-26 2.474에서 추가했다.</remarks>
+    public Func<int, bool>? CanRequest { get; set; }
+    /// <summary>시설과 비용을 받아 수신한 요청의 차감·예약을 허용할지 정한다. null이면 원본처럼 항상 진행한다.</summary>
+    /// <remarks>거절하면 차감·예약·방송을 하지 않는다. 근거: cpppj 1577 FactoryUpgradeCommandHooks의 canReceive다. 2026-12-26 2.474에서 추가했다.</remarks>
+    public Func<int, int, bool>? CanReceive { get; set; }
     /// <summary>현재 TYPE별 복호화 비용 단위다.</summary>
     public Func<uint, int>? Cost { get; set; }
     /// <summary>현재 소유자에게 실제 SP와 AI 지갑을 가산한다.</summary>
@@ -105,6 +111,10 @@ public sealed class RawFactoryUpgradeCommand
     /// <summary>사건4/20초 예약 뒤 현재시각+15초의 kind0/mode1 요청을 송신한다.</summary>
     public void Request(int factory)
     {
+        if (_hooks.CanRequest is { } request && !request(factory))
+        {
+            return;
+        }
         if (Need(_hooks.ReserveShared)())
         {
             Need(_hooks.AddShared)(factory, 4, RequestWait);
@@ -136,6 +146,10 @@ public sealed class RawFactoryUpgradeCommand
             return;
         }
         int cost = Need(_hooks.Cost)(Read(factory, 10));
+        if (_hooks.CanReceive is { } receive && !receive(factory, cost))
+        {
+            return;
+        }
         float delta = (float)-(double)cost;
         Need(_hooks.AddSp)(Read(factory, 34), delta);
         Need(_hooks.Log)(4, "new ftUPGRADE sharedRegPro\n");

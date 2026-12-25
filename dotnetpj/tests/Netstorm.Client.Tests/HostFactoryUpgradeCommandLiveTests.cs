@@ -57,9 +57,11 @@ public sealed partial class HostPriestWorldLiveTests
             Broadcast = _ => throw new InvalidOperationException("요청 검사에서 방송 불필요"), Log = (_, _) => { },
         });
         uint brain = session.AiBrainMemory.Allocate(RawAiBrainConstructor.BytesCount), list = session.AiBrainMemory.Allocate(4);
+        int owner = session.Pool.Slot(parent)[34]; // 자금 판정이 시설 소유자의 등록된 본체인지 확인한다(2.474).
         try
         {
             byte[] raw = session.AiBrainMemory.Bytes(brain); raw.AsSpan().Clear();
+            BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x260), (uint)owner); BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(owner * 0xb4 + 0xb0), brain);
             BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x294), 1);
             BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x298), session.TerrainBookkeeping.InvalidGraph ^ 1u);
             BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x2cc), 1); BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x2d8), 5000);
@@ -70,7 +72,7 @@ public sealed partial class HostPriestWorldLiveTests
             Assert.Equal(parent, BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(4))); Assert.Equal(1, packet[7]);
             Assert.NotNull(session.PlayerProcesses.FindEvent(parent, 4)); Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x320)));
         }
-        finally { session.AiBrainMemory.Free(list); session.AiBrainMemory.Free(brain); }
+        finally { BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(owner * 0xb4 + 0xb0), 0); session.AiBrainMemory.Free(list); session.AiBrainMemory.Free(brain); }
     }
 
     /// <summary>실제 전송 누락과 중복 설치를 변경 전에 거부하고 설치 전 AI 요청도 명시 오류다.</summary>

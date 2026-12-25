@@ -53,6 +53,7 @@ public sealed class HostSessionAiRuntimeTests
         uint brain = session.AiBrainMemory.Allocate(RawAiBrainConstructor.BytesCount);
         session.AiBrains[owner] = brain;
         Put(session.AiBrainMemory.Bytes(brain), 0x260, owner);
+        Put(session.PlayerRecords, ((int)owner * 180) + 0xb0, brain); // 제품처럼 플레이어 기록에도 본체를 등록한다(2.474).
         return brain;
     }
 
@@ -93,6 +94,7 @@ public sealed class HostSessionAiRuntimeTests
         uint brain = PrepareBrain(session, owner);
         int technology = EmptySlot(session, 0);
         int factory = EmptySlot(session, 85);
+        session.Pool.AllocatedBytes(factory)[34] = (byte)owner; // 업그레이드 판정이 시설의 실제 소유자를 읽는다(2.474).
         // 실제 연결기가 방문할 기존 기술 조각은 원본 생성자로 가상표·링크 배치를 준비한다.
         int known = new RawSquidFactory(session.Pool, types).CreateContained(2u);
         Put(session.Pool.AllocatedBytes(factory), 0, 0x509148);
@@ -455,6 +457,7 @@ public sealed class HostSessionAiRuntimeTests
         session.Gameplay.Authority.Server = false;
         session.MissionPlayer.PlayerKnown = 1;
         uint brain = PrepareBrain(session, 2);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2d8, 1000000u); // 자금 관문을 지나 배치 갈래에 닿게 한다(2.474).
         int technology = EmptySlot(session, 1);
         Put(session.PlayerRecords, 2 * 180 + 0x9c, unchecked((uint)technology));
         int gun = -1;
@@ -1498,6 +1501,7 @@ public sealed class HostSessionAiRuntimeTests
         uint enemy = PrepareBrain(session, 2);
         Put(session.AiBrainMemory.Bytes(brain), 0x264, 2u);
         Put(session.AiBrainMemory.Bytes(enemy), 0x2d8, 0u);
+        Put(session.PlayerRecords, (2 * 180) + 0xb0, 0u); // 등록된 적 지갑은 실행 중인 미션 상태가 있어야 읽으므로, 여기서는 등록이 없는 적의 0원 판정만 본다(2.474).
         Assert.True(session.AiBuildChoice.EnemyLowFunds(brain));
         Assert.Empty(session.AiRuntimeDiagnostics);
     }

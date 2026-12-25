@@ -59,64 +59,89 @@ public sealed partial class HostSession
             });
     }
 
-    /// <summary>대기 시설을 지금 업그레이드해도 되는지 실제 수신과 같은 비용으로 확인한다. 데모는 항상 허용한다.</summary>
-    /// <param name="brain">현재 AI 본체다.</param>
-    /// <param name="parent">업그레이드할 시설 SID다.</param>
-    /// <returns>진행 중이 아니고 지갑이 비용 이상이면 참이다.</returns>
-    /// <remarks>원본의 고정 예산 1200은 시설 비용보다 작을 수 있어 지갑이 음수가 됐다. 2026-12-24 2.450에서 DN-AIPROD-1로 추가했다.</remarks>
-    private bool MayAiUpgradeFactory(uint brain, int parent)
+    /// <summary>시설을 가진 플레이어의 현재 AI 본체를 찾는다.</summary>
+    /// <param name="parent">시설 SID다.</param>
+    /// <returns>소유자가 없거나 사람이면 0이다.</returns>
+    /// <remarks>근거: cpppj 1577 RawCampaignSession.cpp의 AiOwnerToken이다. 2026-12-26 2.474에서 추가했다.</remarks>
+    private uint AiOwnerToken(int parent)
     {
-        if (_aiDemo() != 0)
+        int owner = Pool.Slot(parent)[34];
+        if (owner == 0)
         {
-            return true;
+            return 0;
         }
-        int cost = AiUpgradeCost(parent);
-        return !WorldFactoryUpgrade.IsUpgrading(parent) && (cost <= 0 || AiBrainWallet(brain) >= cost);
+        if (owner >= 9)
+        {
+            throw new ArgumentOutOfRangeException(nameof(parent), "AI 생산 현재 owner 범위");
+        }
+        return BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan((owner * PlayerRecordStride) + 0xb0, 4));
     }
 
-    /// <summary>시설 TYPE의 현재 업그레이드 비용이다. 요청 수신이 차감하는 값과 같다.</summary>
-    private int AiUpgradeCost(int parent) => (_fortHp ?? throw new InvalidOperationException("AI 시설 업그레이드 실제 비용 미연결"))
-        .TypeCostUnits(Pool.Slot(parent)[RawSidPool.TypeOffset]);
+    /// <summary>AI 본체가 지금 이 TYPE의 비용을 낼 수 있는지 확인한다. 배치·업그레이드 직전에 부른다.</summary>
+    /// <param name="brain">비용을 낼 AI 본체다.</param>
+    /// <param name="type">배치하거나 업그레이드할 TYPE이다.</param>
+    /// <returns>본체가 현재 그 플레이어의 것이고, 비용이 음수가 아니며, 지갑이 비용 이상이면 참이다.</returns>
+    /// <remarks>근거: cpppj 1577 RawCampaignSession.cpp의 AiCanSpend다. 2026-12-26 2.474에서 추가했다.</remarks>
+    private bool AiCanSpend(uint brain, uint type)
+    {
+        uint owner = BinaryPrimitives.ReadUInt32LittleEndian(AiBrainMemory.Bytes(brain).AsSpan(0x260, 4));
+        if (owner is 0 or >= 9
+            || BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan(((int)owner * PlayerRecordStride) + 0xb0, 4)) != brain)
+        {
+            return false;
+        }
+        int cost = (_fortHp ?? throw new InvalidOperationException("AI 생산 실제 비용 미연결")).TypeCostUnits(type);
+        return cost >= 0 && AiBrainWallet(brain) >= cost;
+    }
+
+    /// <summary>대기 시설을 지금 업그레이드해도 되는지 실제 비용으로 확인한다. 시설 생산 본체가 부른다.</summary>
+    /// <param name="brain">현재 AI 본체다.</param>
+    /// <param name="parent">업그레이드할 시설 SID다.</param>
+    /// <returns>같은 AI의 시설이고 요청 조건을 만족하면 참이다.</returns>
+    /// <remarks>원본의 고정 예산 1200은 시설 비용보다 작을 수 있어 지갑이 음수가 됐다. 2026-12-24 2.450에서 DN-AIPROD-1로 추가했고,
+    /// 2026-12-26 2.474에서 cpppj 1577의 canUpgrade와 맞춰 데모 예외를 없애고 소유자를 확인한다.</remarks>
+    private bool MayAiUpgradeFactory(uint brain, int parent) => AiOwnerToken(parent) == brain && AiMayRequestUpgrade(parent);
+
+    /// <summary>업그레이드 요청을 보내기 전에 AI의 자금과 진행 여부를 확인한다. 사람 시설은 항상 참이다.</summary>
+    /// <param name="parent">업그레이드할 시설 SID다.</param>
+    /// <remarks>근거: cpppj 1577 RawCampaignSession.cpp의 AiMayRequestUpgrade다. 2026-12-26 2.474에서 추가했다.</remarks>
+    private bool AiMayRequestUpgrade(int parent)
+    {
+        uint brain = AiOwnerToken(parent);
+        return brain == 0 || (AiCanSpend(brain, Pool.Slot(parent)[RawSidPool.TypeOffset]) && !WorldFactoryUpgrade.IsUpgrading(parent));
+    }
 
     /// <summary>AI 본체의 부호 있는 현재 지갑을 읽는다.</summary>
     private int AiBrainWallet(uint brain) => BinaryPrimitives.ReadInt32LittleEndian(AiBrainMemory.Bytes(brain).AsSpan(0x2d8, 4));
 
-    /// <summary>AI 시설의 업그레이드 수신을 비용·중복 관문에 통과시킨 뒤 원래 수신에 넘긴다.</summary>
-    /// <param name="packet">업그레이드 요청 원문이다.</param>
-    /// <remarks>사람 소유·데모·챌린지와 원본이 무시하는 요청은 원래 수신을 그대로 쓴다.
-    /// 근거: webpj raw-campaign-session-factories.js #receiveUpgrade(E2850). 2026-12-24 2.450에서 DN-AIPROD-1로 추가했다.</remarks>
-    private void ReceiveFactoryUpgrade(ReadOnlyMemory<byte> packet)
+    /// <summary>수신한 업그레이드 요청의 비용을 지금 뺄 수 있는지 확인한다. 사람 시설은 항상 참이다.</summary>
+    /// <param name="parent">업그레이드할 시설 SID다.</param>
+    /// <param name="cost">이번 수신이 뺄 비용이다.</param>
+    /// <returns>진행 중이 아니고 지갑이 비용 이상이면 참이다. 자금 부족으로 거절하면 요청 대기를 치우고 시설을 생산 처리 목록으로 돌려놓는다.</returns>
+    /// <remarks>요청과 수신 사이에 다른 지출이 있으면 여기서 거절된다. 2026-12-24 2.450에서 DN-AIPROD-1로 수신 앞에 추가했고,
+    /// 2026-12-26 2.474에서 cpppj 1577의 AiMayReceiveUpgrade와 같은 위치·규칙으로 옮겼다.</remarks>
+    private bool AiMayReceiveUpgrade(int parent, int cost)
     {
-        ReadOnlySpan<byte> bytes = packet.Span;
-        if (bytes.Length >= 8 && bytes[6] == 0 && bytes[7] == 1 && !OwnerMode.Challenge && _aiDemo() == 0)
+        uint brain = AiOwnerToken(parent);
+        if (brain == 0)
         {
-            int parent = BinaryPrimitives.ReadUInt16LittleEndian(bytes.Slice(4, 2));
-            ReadOnlySpan<byte> raw = Pool.Slot(parent);
-            int owner = raw[34];
-            IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes ?? throw new InvalidOperationException("AI 시설 업그레이드 현재 TYPE 미연결");
-            uint type = raw[RawSidPool.TypeOffset];
-            bool factory = type < (uint)types.Count && (types[(int)type].Flags2 & 0x4000u) != 0;
-            uint brain = owner is > 0 and < 9 ? BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan(owner * 0xb4 + 0xb0)) : 0;
-            if ((raw[RawSidPool.StateOffset] & 3) == 0 && factory && brain != 0)
-            {
-                if (PlayerProcesses.FindEvent(parent, 3) is not null)
-                {
-                    return; // 이미 진행 중인 업그레이드의 재수신은 비용을 다시 받지 않는다.
-                }
-                int cost = AiUpgradeCost(parent);
-                if (cost > 0 && AiBrainWallet(brain) < cost)
-                {
-                    // 거절한 요청이 남긴 20초 예약을 모두 치운다.
-                    while (PlayerProcesses.FindEvent(parent, 4) is { } pending)
-                    {
-                        PlayerProcesses.Kill(pending, 0);
-                    }
-                    AiFactories.DeferUpgrade(brain, parent);
-                    return;
-                }
-            }
+            return true;
         }
-        WorldFactoryUpgradeCommand.Receive(packet);
+        if (PlayerProcesses.FindEvent(parent, 3) is not null)
+        {
+            return false; // 이미 진행 중인 업그레이드의 재수신은 비용을 다시 받지 않는다.
+        }
+        if (cost >= 0 && AiBrainWallet(brain) >= cost)
+        {
+            return true;
+        }
+        // 거절한 요청이 남긴 20초 예약을 모두 치운다.
+        while (PlayerProcesses.FindEvent(parent, 4) is { } pending)
+        {
+            PlayerProcesses.Kill(pending, 0);
+        }
+        AiFactories.Upgraded(brain, parent, true);
+        return false;
     }
 
     /// <summary>현재 owner1..8의 실제 brain에 시설 관리를 실행한다. brain 부재는 효과 없이 거짓이다.</summary>

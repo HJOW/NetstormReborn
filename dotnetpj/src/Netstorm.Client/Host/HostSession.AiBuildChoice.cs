@@ -51,16 +51,11 @@ public sealed partial class HostSession
 
     /// <summary>로컬 소유자를 AI가 맡을 때 표시 SP를 AI 지갑에 맞춘다.</summary>
     /// <param name="delta">지갑에서 현재 SP를 뺀 차이다.</param>
-    /// <remarks>데모는 원본처럼 SP와 지갑에 함께 더한다. 데모가 아니면 지갑이 기준이므로 SP만 옮긴다.
-    /// 원본 방식으로는 배치·업그레이드 비용이 지갑에서 두 번 빠져 음수가 됐다(CP1573 기록). 2026-12-25 2.450에서 추가했다.</remarks>
+    /// <remarks>지갑이 기준이므로 SP만 옮긴다. 원본 방식(SP와 지갑에 함께 더하기)으로는 배치·업그레이드 비용이 지갑에서
+    /// 두 번 빠져 음수가 됐다(CP1573 기록). 2026-12-25 2.450에서 추가했고, 2026-12-26 2.474에서 cpppj 1577처럼 데모 예외를 없앴다.</remarks>
     private void SyncLocalAiSp(float delta)
     {
         uint owner = MissionPlayer.BattleOwner;
-        if (_aiDemo() != 0)
-        {
-            (_fortHp ?? throw new InvalidOperationException("AI 준비 로컬 SP 보상 미연결")).AddSp(owner, delta);
-            return;
-        }
         float current = BitConverter.UInt32BitsToSingle(Sp.Get(owner));
         Sp.Set(owner, BitConverter.SingleToUInt32Bits((float)((double)current + delta)));
     }

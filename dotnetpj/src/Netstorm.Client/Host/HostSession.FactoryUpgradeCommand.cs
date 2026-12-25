@@ -33,6 +33,7 @@ public sealed partial class HostSession
             Now = () => ProcessTime.Value,
         }, new()
         {
+            CanRequest = AiMayRequestUpgrade, CanReceive = AiMayReceiveUpgrade, // AI 시설만 자금을 다시 본다(2.474, cpppj 1577).
             Cost = hp.TypeCostUnits, AddSp = hp.AddSp,
             ReserveShared = ReserveFactoryUpgradeShared,
             AddShared = AddFactoryUpgradeShared,

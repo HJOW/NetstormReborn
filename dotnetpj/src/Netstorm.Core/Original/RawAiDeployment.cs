@@ -55,9 +55,10 @@ public sealed class AiDeploymentHooks
     public Action<ConstructionLocalRequest>? LocalPlace { get; set; }
     /// <summary>현재 데모 여부다.</summary>
     public Func<bool>? Demo { get; set; }
-    /// <summary>배치 직전 지갑 검사 여부다. null이거나 거짓이면 원본처럼 검사 없이 배치한다.</summary>
-    /// <remarks>제품 세션만 설치한다. 2026-12-24 2.450에서 AI 스톰파워가 음수가 되는 문제(DN-AIPROD-1)로 추가했다.</remarks>
-    public Func<bool>? BudgetEnabled { get; set; }
+    /// <summary>본체와 TYPE을 받아 지금 그 비용을 낼 수 있는지 판정한다. null이면 원본처럼 검사 없이 배치한다.</summary>
+    /// <remarks>제품 세션만 설치한다. 2026-12-24 2.450에서 AI 스톰파워가 음수가 되는 문제(DN-AIPROD-1)로 추가했고,
+    /// 2026-12-26 2.474에서 cpppj 1577의 canSpend와 같은 모양(본체·TYPE)으로 바꿨다.</remarks>
+    public Func<uint, uint, bool>? CanSpend { get; set; }
     /// <summary>반환 뒤 계속 진행하는 원본 진단이다.</summary>
     public Action<string>? Assertion { get; set; }
 }
@@ -121,11 +122,11 @@ public sealed class RawAiDeployment
     }
 
     /// <summary>생산 소비→대기 조각·Regular→비용→권한별 배치→이동 해제→시설 기한 순서다.
-    /// 예산 관문이 켜진 제품 호출에서 비용이 부족하면 아무 상태도 바꾸지 않고 거짓을 돌려준다.</summary>
+    /// 예산 관문을 설치한 제품 호출에서 비용이 부족하면 아무 상태도 바꾸지 않고 거짓을 돌려준다.</summary>
     /// <remarks>예산 관문은 2026-12-24 2.450에서 추가했다. 근거: webpj ai-deployment-budget.js(E2845).</remarks>
     public bool Place(uint token, uint type, float x, float y, uint argument, uint direction)
     {
-        if (_hooks.BudgetEnabled is { } budget && budget() && Type(type).Cost > 0 && !CanAfford(token, type))
+        if (_hooks.CanSpend is { } spend && !spend(token, type))
         {
             return false;
         }
