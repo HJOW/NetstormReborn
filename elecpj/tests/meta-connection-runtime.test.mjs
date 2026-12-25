@@ -9,6 +9,7 @@ import {createRequire} from 'node:module';
 import {MessageChannel} from 'node:worker_threads';
 import {createHash} from 'node:crypto';
 import {MetaConnectionRuntime} from '../src/network/meta-connection-runtime.js';
+import {DirectMetaServer} from '../src/network/direct-meta-server.js';
 
 // 실제 메타 Runtime 전송표에 참가자 추가의 관측·버전·가변 길이가 설치된다.
 test('메타 Runtime은 참가자 추가 송신 관측을 등록한다',t=>{
@@ -62,6 +63,14 @@ test('실제21 접속 준비 중 최종 반납과25의 잘못된 현재 행은 �
 
 test('실제 TCP10은 같은 Client 등록/Node를 유지하고18BYTE Root 요청을 실제 peer로 보낸다',async(t)=>{
     const s=scene(t),listener=s.socket();assert.equal(await listener.listen(0),true);const address=listener.localAddress(),port=address[2]<<8|address[3],runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui));assert.equal(s.connections.bindings.size,0);assert.equal(runtime.options,s.options);runtime.progress('Searching for local %s server.',true);assert.deepEqual(s.progress,['Searching for local TCP/IP server.']);assert.equal(await runtime.connect('tcp,127.0.0.1:'+port+',cn',0,0),true);const peer=s.adopt(await until(()=>{const result=listener.accept();return result.result===1?result.device:null;})),network=runtime.sharedNetwork(),node=network.tcp.connection(10);assert.ok(node);assert.equal(network.lifetime,runtime);s.ns.loadServerNames(new Uint8Array(Buffer.from('tcp,127.0.0.1;test;42\n')));await until(()=>{runtime.pump();return network.tcp.status(10)>0;});const originalObserver=runtime.dispatch.registration(22).clone();runtime.dispatch.observePacket(22,(bytes,sending)=>{if(sending)assert.throws(()=>runtime.dispose(),/callback/u);originalObserver.notifyObserver(bytes,sending);});assert.equal(runtime.sendRootLogin(10),true);const input=new Uint8Array(128),bytes=[];await until(()=>{runtime.pump();const count=peer.receive(input);if(count>0)bytes.push(...input.subarray(0,count));return bytes.length>=22;});assert.deepEqual(bytes.slice(4),[1,22,18,0,0,1,42,0,0,0,6,0,0,0,4,3,2,1]);assert.equal(network.tcp.connection(10),node);assert.equal(runtime.ownsConnection(node),true);assert.equal(runtime.callbackActive(),false);assert.equal(s.game.player.playerKnown,0);assert.equal(s.game.server().value,s.serverBefore);assert.deepEqual(s.players.records(),s.playersBefore);assert.ok(s.logs.length===0);assert.equal(await runtime.connect('8.8.8.8',123,0),true);assert.equal(network.tcp.connection(10),node);assert.equal(await runtime.connect('8.8.8.8',123,1),false);
+});
+
+// 주소를 직접 입력한 접속만 공인 주소 정책을 켜고, 검색 접속으로 돌아오면 다시 LAN 한정이다(2026-12-26 EL-RMT-01·04).
+test('메타 접속은 직접 서버 접속일 때만 같은 TCP의 원격 정책을 켜고 검색 접속에서 되돌린다',async(t)=>{
+    const s=scene(t),listener=s.socket();assert.equal(await listener.listen(0),true);const address=listener.localAddress(),port=address[2]<<8|address[3],direct=new DirectMetaServer();s.ui.direct=direct;
+    const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui)),tcp=runtime.sharedNetwork().tcp;assert.equal(tcp.remotePeersAllowed(),false);assert.equal(await runtime.connect('203.0.113.20',port,1),false);assert.equal(tcp.remotePeersAllowed(),false);
+    direct.select({host:'127.0.0.1',port});assert.equal(await runtime.connect('127.0.0.1',port,1),true);assert.equal(tcp.remotePeersAllowed(),true);assert.equal(runtime.sharedNetwork().tcp,tcp);
+    direct.clear();assert.equal(await runtime.connect('127.0.0.1',port,0),true);assert.equal(tcp.remotePeersAllowed(),false);
 });
 
 // 실제 메타 TCP11과 같은 Client 연결표를 통해 상태·자료 패킷을 전송한다.

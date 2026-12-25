@@ -1,7 +1,7 @@
 // 렌더러 전용 MessagePort의 고정 TCP/UDP 연산만 실제 Node 소켓에 연결한다. Node 객체/경로/임의 실행은 넘기지 않는다.
 // 사용: 검증된 최상위 문서에만 넘긴 MessagePortMain으로 생성하고 문서/앱 반납에서 dispose 완료를 기다린다.
 'use strict';
-const {RootSocketDevice}=require('./root-socket-device.js'); // 같은 실제 LAN TCP/UDP·부분 IO/최종 OS 닫힘 구현이다.
+const {RootSocketDevice,peerAddressAllowed}=require('./root-socket-device.js'); // 같은 실제 LAN TCP/UDP·부분 IO/최종 OS 닫힘 구현이다.
 const {resolveLanIpv4Name}=require('./lan-name-resolver.js'); // 링크 로컬 이름 조회는 현재 문서의 고정 연산에서만 실행한다.
 const {hostname}=require('node:os'); // UDP LocalAddress는 renderer가 준 이름이 아니라 실제 자기 hostname을 사용한다.
 // 원문의 정상22+pending31과 listener를 수용하되 악성 요청의 무한 자원 생성을 막는다.
@@ -13,11 +13,13 @@ function shape(value,keys) { return value&&typeof value==='object'&&!Array.isArr
 function portNumber(value) { if(!Number.isInteger(value)||value<1||value>65535)throw new RangeError('LAN 포트는 1~65535 정수여야 합니다.');return value; }
 // Client bind의 실제 네 BYTE만 허용하고 wildcard 또는 LAN IPv4를 정규 문자열로 만든다.
 function bindAddress(bytes) { if(!(bytes instanceof Uint8Array)||bytes.length!==4)throw new RangeError('LAN bind IPv4 네 BYTE 필요');const[a,b]=bytes;if(!bytes.every((value)=>value===0)&&!(a===127||a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===169&&b===254)))throw new RangeError('LAN bind는 wildcard/사설/link-local IPv4여야 합니다.');return Array.from(bytes).join('.'); }
-// 20BYTE network 주소의 현재 LAN 범위만 허용한다. DNS/외부 서버/legacy protocol은 선택하지 않는다.
-function tcpAddress(bytes) {
+// 연산의 정확한 키를 검사하되 직접 서버 접속이 고른 remote:true 하나만 선택적으로 받는다. 사용: tcpShape(value,[...base,'address']). 생략하면 기존 LAN 한정이다(2026-12-26 EL-RMT-01).
+function tcpShape(value,keys) { return shape(value,keys)||(shape(value,[...keys,'remote'])&&value.remote===true); }
+// 20BYTE network 주소의 현재 LAN 범위, remote면 공인 유니캐스트까지만 허용한다. DNS/legacy protocol은 선택하지 않는다.
+function tcpAddress(bytes,remote=false) {
     if(!(bytes instanceof Uint8Array)||bytes.length!==20||(bytes[0]|(bytes[1]<<8))!==2)throw new RangeError('LAN TCP 실제20BYTE AF_INET 주소 필요');
-    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),protocol=view.getUint32(16,true),a=bytes[4],b=bytes[5];
-    if(!(protocol&0x10)||(protocol&0x628)||!(a===127||a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===169&&b===254)))throw new RangeError('LAN TCP 주소는 loopback/사설/link-local IPv4여야 합니다.');
+    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),protocol=view.getUint32(16,true);
+    if(!(protocol&0x10)||(protocol&0x628)||!peerAddressAllowed(bytes,remote))throw new RangeError(remote?'TCP 주소는 유니캐스트 IPv4여야 합니다.':'LAN TCP 주소는 loopback/사설/link-local IPv4여야 합니다.');
     portNumber((bytes[2]<<8)|bytes[3]);return bytes.slice();
 }
 // UDP 목적지는 LAN IPv4 또는 명시 전역 브로드캐스트만 받으며 recvfrom의 protocol0도 보존한다.
@@ -33,10 +35,10 @@ function request(value) {
     else if(value.op==='udpRead'){if(!shape(value,[...base,'socket','size'])||!Number.isInteger(value.size)||value.size<1||value.size>DATAGRAM_LIMIT)throw new RangeError('LAN UDP 수신 물리 범위');}
     else if(value.op==='udpWrite'||value.op==='udpSendTo'){if(!shape(value,[...base,'socket','bytes',...(value.op==='udpSendTo'?['address']:[])])||!(value.bytes instanceof Uint8Array)||value.bytes.length>DATAGRAM_WRITE_LIMIT)throw new RangeError('LAN UDP 송신 물리 범위');if(value.op==='udpSendTo')udpAddress(value.address);}
     else if(value.op==='listen'){if(!shape(value,[...base,'port']))throw new TypeError('LAN listen 메시지 형식');portNumber(value.port);}
-    else if(value.op==='listenClient'){if(!shape(value,[...base,'port','address']))throw new TypeError('LAN Client listen 메시지 형식');portNumber(value.port);bindAddress(value.address);}
+    else if(value.op==='listenClient'){if(!tcpShape(value,[...base,'port','address']))throw new TypeError('LAN Client listen 메시지 형식');portNumber(value.port);bindAddress(value.address);}
     else if(value.op==='resolveName'){if(!shape(value,[...base,'name'])||typeof value.name!=='string')throw new TypeError('LAN 이름 조회 메시지 형식');}
     else if(value.op==='localAddress'){if(!shape(value,base))throw new TypeError('LAN 자기 주소 메시지 형식');}
-    else if(value.op==='connect'||value.op==='beginConnect'){if(!shape(value,[...base,'address']))throw new TypeError('LAN connect 메시지 형식');tcpAddress(value.address);}
+    else if(value.op==='connect'||value.op==='beginConnect'){if(!tcpShape(value,[...base,'address']))throw new TypeError('LAN connect 메시지 형식');tcpAddress(value.address,value.remote===true);}
     else if(['accept','status','close'].includes(value.op)){if(!shape(value,[...base,'socket']))throw new TypeError('LAN 현재 소켓 메시지 형식');}
     else if(value.op==='read'){if(!shape(value,[...base,'socket','size'])||!Number.isInteger(value.size)||value.size<1||value.size>READ_LIMIT)throw new RangeError('LAN 수신 크기/메시지 범위');}
     else if(value.op==='write'){if(!shape(value,[...base,'socket','bytes'])||!(value.bytes instanceof Uint8Array)||!value.bytes.length||value.bytes.length>BYTE_LIMIT)throw new RangeError('LAN 송신 BYTE/메시지 범위');}
@@ -64,8 +66,8 @@ class LanSocketSession {
     #close(socket) { socket.close();const pending=socket.waitClosed();this.#closing.add(pending);pending.finally(()=>this.#closing.delete(pending)); }
     // bind/connect 동안의 취소도 이미 만든 같은 실제 장치를 닫는다.
     async #open(message) {
-        if(this.#sockets.size+this.#opening.size>=SOCKET_LIMIT)throw new RangeError('LAN 소켓 수 상한');const socket=new RootSocketDevice();this.#opening.add(socket);
-        try{let endpoint;if(message.op==='connect'||message.op==='beginConnect'){endpoint=tcpAddress(message.address);endpoint.fill(0,16);endpoint[16]=message.op==='beginConnect'?0x15:0x14;} // 명시 beginConnect만 실제 비동기 OS 개시를 선택한다. caller의 임의 플래그는 실행하지 않는다.
+        if(this.#sockets.size+this.#opening.size>=SOCKET_LIMIT)throw new RangeError('LAN 소켓 수 상한');const socket=new RootSocketDevice();socket.allowRemotePeers(message.remote===true);this.#opening.add(socket); // 직접 서버 접속의 TCP만 원격 상대를 허용한다. UDP·일반 listen에는 remote 키가 없다.
+        try{let endpoint;if(message.op==='connect'||message.op==='beginConnect'){endpoint=tcpAddress(message.address,message.remote===true);endpoint.fill(0,16);endpoint[16]=message.op==='beginConnect'?0x15:0x14;} // 명시 beginConnect만 실제 비동기 OS 개시를 선택한다. caller의 임의 플래그는 실행하지 않는다.
             const success=await(message.op==='udpOpen'?socket.openDatagram(message.port,true):message.op==='listen'?socket.listen(message.port):message.op==='listenClient'?socket.listen(message.port,bindAddress(message.address),31):socket.connectStream(endpoint));if(this.#disposed)throw new Error('LAN 문서가 준비 중 종료됐습니다.');if(!success){const error=new Error('LAN '+message.op+' 실패 (Winsock '+socket.lastError()+')');error.code=socket.lastError();throw error;}const state=this.#publish(socket);if(message.op==='udpOpen')this.#datagrams.add(state.socket);return state;}
         catch(error){this.#close(socket);throw error;}finally{this.#opening.delete(socket);}
     }

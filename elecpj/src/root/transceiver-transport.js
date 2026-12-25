@@ -46,10 +46,11 @@ export class RootTransceiverTransport {
             if(this.#serial===0xffffffff)throw new RangeError('R 전송 숫자 토큰 소진');node.token=++this.#serial;this.#nodes.set(node.token,node);return node.token;
         }catch(error){socket?.close();throw error;}
     }
+    // TCP listener에만 현재 원격 참가자 설정을 준다. UDP 공지·검색은 LAN 한정이다(2026-12-26 EL-RMT-02).
     // 서버 socket의 열기 실패도 실제 Node/시각/버퍼를 만든다. 표 공개/open 판정은 caller의 원문 위치다.
     async #server(port,sender,capacity,listener) {
         const socket=need(this.#socketFactory)();
-        try{if(listener)await socket.listen(port);else await socket.openDatagram(port);}catch(error){socket.close();throw error;}
+        try{if(listener){socket.allowRemotePeers(this._connections.allowRemoteConnections);await socket.listen(port);}else await socket.openDatagram(port);}catch(error){socket.close();throw error;}
         const token=this.#adopt(socket,sender,listener?8:capacity,listener,capacity);if(listener)initializeRootPending(this._connections);return token;
     }
     // 일반 번호를 먼저 고르고 실제 서버 생성/표 공개 뒤 실패 장치만 닫는다.

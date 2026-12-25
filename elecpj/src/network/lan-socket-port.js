@@ -5,6 +5,8 @@ const REQUEST_LIMIT=64, READ_LIMIT=65535, WRITE_LIMIT=100000, WOULD_BLOCK=10035;
 
 // 실제 복제 바이트만 허용하고 소유 복사한다. host 검증은 별도로 다시 수행한다.
 function bytes(value,size=null) { if(!(value instanceof Uint8Array)||(size!==null&&value.length!==size))throw new TypeError('LAN 실제 BYTE 입력 필요');return value.slice(); }
+// 원격 허용을 고른 요청에만 remote:true를 붙인다. 기본 요청의 메시지 모양은 LAN 한정 그대로다(2026-12-26 EL-RMT-01).
+function remoteKey(remote) { return remote===true?{remote:true}:{}; }
 // 두 실제 BYTE 접두가 같은지 확인해 미확정 write를 다른 frame의 성공으로 소비하지 않는다.
 function samePrefix(current,pending) { if(current.length<pending.length)return false;for(let i=0;i<pending.length;i++)if(current[i]!==pending[i])return false;return true; } // 같은 송신 잔량의 BYTE만 순서대로 대조한다.
 
@@ -33,12 +35,12 @@ export class LanSocketPort {
     #device(state,listener=false) { if(this.#closed)throw new Error('LAN 장치 준비 전 문서가 종료됐습니다.');const device=new PortTcpSocket(state,listener,(message)=>this.#request(message),(value)=>this.#device(value),()=>this.#devices.delete(device));this.#devices.add(device);return device; }
     // 실제 bind가 끝난 현재 listener만 반환한다.
     async listen(port) { const state=await this.#request({op:'listen',port});if(this.#closed)throw new Error('LAN listen 완료 전 문서가 종료됐습니다.');return this.#device(state,true); }
-    // Client의 원문 backlog31/명시 IPv4 bind만 요청하며 실제 OS bind 완료 뒤 장치를 공개한다.
-    async listenClient(port,address) { const state=await this.#request({op:'listenClient',port,address:bytes(address,4)});if(this.#closed)throw new Error('LAN Client listen 완료 전 문서가 종료됐습니다.');return this.#device(state,true); }
-    // 실제 OS connect가 끝난 현재 장치만 반환하며 20BYTE 주소를 소유 복사한다.
-    async connect(address) { const state=await this.#request({op:'connect',address:bytes(address,20)});if(this.#closed)throw new Error('LAN connect 완료 전 문서가 종료됐습니다.');return this.#device(state); }
+    // Client의 원문 backlog31/명시 IPv4 bind만 요청하며 실제 OS bind 완료 뒤 장치를 공개한다. remote는 직접 서버 접속에서 이어진 전투가 다른 네트워크 참가자를 받을 때만 참이다(2026-12-26 EL-RMT-04).
+    async listenClient(port,address,remote=false) { const state=await this.#request({op:'listenClient',port,address:bytes(address,4),...remoteKey(remote)});if(this.#closed)throw new Error('LAN Client listen 완료 전 문서가 종료됐습니다.');return this.#device(state,true); }
+    // 실제 OS connect가 끝난 현재 장치만 반환하며 20BYTE 주소를 소유 복사한다. remote는 직접 서버 접속에서만 참이다(2026-12-26 EL-RMT-01).
+    async connect(address,remote=false) { const state=await this.#request({op:'connect',address:bytes(address,20),...remoteKey(remote)});if(this.#closed)throw new Error('LAN connect 완료 전 문서가 종료됐습니다.');return this.#device(state); }
     // 실제 OS 비동기 connect 개시만 기다린다. 연결 완료는 현재 status로 별도 관측해 입장 제한에 OS 대기도 포함한다.
-    async beginConnect(address) { const state=await this.#request({op:'beginConnect',address:bytes(address,20)});if(this.#closed)throw new Error('LAN connect 개시 전 문서가 종료됐습니다.');return this.#device(state); }
+    async beginConnect(address,remote=false) { const state=await this.#request({op:'beginConnect',address:bytes(address,20),...remoteKey(remote)});if(this.#closed)throw new Error('LAN connect 개시 전 문서가 종료됐습니다.');return this.#device(state); }
     // 실제 wildcard UDP bind가 끝난 뒤 같은 문서의 데이터그램 장치 하나만 공개한다.
     async openDatagram(port) { const state=await this.#request({op:'udpOpen',port});if(this.#closed)throw new Error('LAN UDP bind 완료 전 문서가 종료됐습니다.');const device=new PortUdpSocket(state,(message)=>this.#request(message),()=>this.#devices.delete(device));this.#devices.add(device);return device; }
     // 같은 링크의 IPv4 사본/대응 오류만 받고 네트워크 함수/Node 객체는 공개하지 않는다.

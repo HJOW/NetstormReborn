@@ -24,6 +24,9 @@ function addressInput(address) { if (!(address instanceof Uint8Array) || address
 function dword(bytes, offset) { return (bytes[offset] | (bytes[offset+1]<<8) | (bytes[offset+2]<<16) | (bytes[offset+3]<<24)) >>> 0; }
 // 현재 IPv4와 선택된 broadcast만 허용한다. 숫자 주소만 사용하므로 DNS를 호출하지 않는다.
 function lan(bytes, broadcast = false) { return bytes[0]===127 || bytes[0]===10 || (bytes[0]===172&&bytes[1]>=16&&bytes[1]<=31) || (bytes[0]===192&&bytes[1]===168) || (bytes[0]===169&&bytes[1]===254) || (broadcast&&bytes.every((value)=>value===255)); }
+// TCP 접속·수락 상대의 실제20BYTE 주소를 판정한다. 기본은 LAN 범위이고 allowRemote면 공인 유니캐스트 IPv4(첫 바이트1~223)도 받는다. 0·멀티캐스트·브로드캐스트·IPv6는 항상 거부하며 UDP에는 쓰지 않는다.
+// 사용: peerAddressAllowed(address, true). cpppj 1562 RootPeerAddressAllowed와 같은 판정이다(2026-12-26 EL-RMT-01·02).
+function peerAddressAllowed(address, allowRemote) { const bytes=addressInput(address),peer=bytes.subarray(4,8);return (bytes[0]|(bytes[1]<<8))===2&&(lan(peer)||(allowRemote===true&&peer[0]>0&&peer[0]<224)); }
 // 실제 OS가 돌려준 IPv4/포트를 network endian20BYTE로 복사한다. wildcard를 다른 IP로 바꾸지 않는다.
 function addressOf(host, port) {
     if (!net.isIPv4(host) || !Number.isInteger(port) || port < 0 || port > 65535) return null;
@@ -45,6 +48,8 @@ function nativeClosed(record) { if (!record.nativeClosed) { record.nativeClosed=
 class RootSocketDevice {
     // 현재 실제 자원·비동기 시작·마지막 닫힘과 원문의 flags/error/peer 전역이다.
     #record=null; #opening=null; #lastClosing=null; #flags=0; #error=0; #peer=new Uint8Array(20);
+    // 다른 네트워크의 TCP 상대를 받을지 여부다. 기본은 LAN 한정이며 수락한 자식과 detach한 장치가 같은 값을 물려받는다(2026-12-26 EL-RMT-02).
+    #remotePeers=false;
     // 생성은 OS 조회/소켓/파일/GUI를 실행하지 않는다.
     constructor() {}
     // 현재 논리 OS 소켓 수명과 flags/error/peer 사본만 조회한다. 토큰은 OS fd가 아니다.
@@ -57,6 +62,10 @@ class RootSocketDevice {
     lastError() { return this.#error; }
     // 외부 caller가 장치 내부 peer를 덮지 않게 현재 바이트를 복사한다.
     peerAddress() { return this.#peer.slice(); }
+    // 열기/접속 전에 TCP 상대 정책을 정한다. 사용: device.allowRemotePeers(true). UDP 송수신과 bind 주소 범위는 바꾸지 않는다(2026-12-26 EL-RMT-01·02).
+    allowRemotePeers(allow) { if(typeof allow!=='boolean')throw new TypeError('원격 참가자 허용은 논리값이어야 합니다.');this.#remotePeers=allow; }
+    // 현재 TCP 상대 정책을 조회한다.
+    remotePeersAllowed() { return this.#remotePeers; }
     // 현재 선택된 실패만 코드/오류 bit에 기록한다.
     #fail(code) { this.#error=code|0; this.#flags=(this.#flags|0x2000)>>>0; return -1; }
     // 같은 논리 자원/시작을 중복 생성하지 않는다.
@@ -113,8 +122,8 @@ class RootSocketDevice {
         const server=net.createServer({allowHalfOpen:true,noDelay:false},(socket)=>{
             if(record.closed){socket.destroy();return;}
             const remote=addressOf(socket.remoteAddress,socket.remotePort);
-            if(!remote||!lan(remote.subarray(4,8))){socket.destroy();record.accepted.push({error:10013});record.events.emit('change');return;}
-            const child=new RootSocketDevice(),childRecord=makeRecord(child,'tcp',socket);child.#record=childRecord;child.#flags=record.owner.#flags;child.#error=record.owner.#error;child.#peer.set(remote);childRecord.connected=true;childRecord.remote=remote;childRecord.local=addressOf(socket.localAddress,socket.localPort);child.#tcp(childRecord);
+            if(!remote||!peerAddressAllowed(remote,record.owner.#remotePeers)){socket.destroy();record.accepted.push({error:10013});record.events.emit('change');return;}
+            const child=new RootSocketDevice(),childRecord=makeRecord(child,'tcp',socket);child.#record=childRecord;child.#flags=record.owner.#flags;child.#error=record.owner.#error;child.#peer.set(remote);child.#remotePeers=record.owner.#remotePeers;childRecord.connected=true;childRecord.remote=remote;childRecord.local=addressOf(socket.localAddress,socket.localPort);child.#tcp(childRecord);
             record.accepted.push({device:child});record.events.emit('change');
         });
         const record=makeRecord(this,'listener',server);this.#record=record;this.#opening=record;
@@ -128,11 +137,11 @@ class RootSocketDevice {
         } catch(error){if(this.#record===record){this.#fail(socketError(error));this.close();}return false;}
         finally{if(this.#opening===record)this.#opening=null;}
     }
-    // c/TCP/LAN을 먼저 검사한다. b는 실제 비동기 접속 시작만 반환하고 status/수신은 실제 OS 준비를 기다린다.
+    // c/TCP/허용 주소를 먼저 검사한다. b는 실제 비동기 접속 시작만 반환하고 status/수신은 실제 OS 준비를 기다린다.
     async connectStream(input) {
         this.#unused();const address=addressInput(input);this.#flags=dword(address,16);this.#error=0;
         if((address[0]|(address[1]<<8))!==2||(this.#flags&0x30)!==0x10||!(this.#flags&4)||(this.#flags&2))throw new TypeError('R 송신 연결의 IPv4/client TCP 장치 범위');
-        if(!lan(address.subarray(4,8))){this.#error=10013;this.close();return false;}
+        if(!peerAddressAllowed(address,this.#remotePeers)){this.#error=10013;this.close();return false;}
         // Windows connect의 목적지0포트는 즉시10049로 실패한다. Node의 비동기 개시 성공으로 남기지 않는다.
         if(address[2]===0&&address[3]===0){this.#error=10049;this.close();return false;}
         const socket=new net.Socket({allowHalfOpen:true}),record=makeRecord(this,'tcp',socket);this.#record=record;this.#opening=record;this.#tcp(record);socket.setNoDelay(Boolean(this.#flags&0x100));
@@ -244,7 +253,7 @@ class RootSocketDevice {
     // 같은 native 객체/선행 BYTE/토큰의 닫기 권한만 이전한다. 원래 owner의 flags/error/peer는 보존한다.
     detach() {
         if(this.#opening)throw new Error('R 시작 중 socket 소유권 이전 불가');
-        const next=new RootSocketDevice();next.#flags=this.#flags;next.#error=this.#error;next.#peer.set(this.#peer);next.#record=this.#record;
+        const next=new RootSocketDevice();next.#flags=this.#flags;next.#error=this.#error;next.#peer.set(this.#peer);next.#remotePeers=this.#remotePeers;next.#record=this.#record;
         if(next.#record)next.#record.owner=next;this.#record=null;return next;
     }
     // 새 CCh의 inline socket 초기값을 같은 이전 핸들에 적용한다. OS 연결은 새로 열지 않는다.
@@ -287,4 +296,4 @@ class RootSocketDevice {
 }
 
 // main 전용 생성자만 공개하며 native Socket/Server와 레지스트리 표는 내보내지 않는다.
-module.exports={RootSocketDevice};
+module.exports={RootSocketDevice,peerAddressAllowed};

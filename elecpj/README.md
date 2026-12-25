@@ -72,6 +72,8 @@ npm --prefix elecpj run test:display # 실제 두 언어 해상도 즉시 적용
 
 배포 ZIP에서는 게임 실행 파일 옆의 `run-server.bat`(Windows) / `run-server.sh`(리눅스·맥)를 실행한다(Node.js 22.13 이상 필요). 저장소에서 게임 창 없이 cpppj `R.exe` 역할의 로컬 서버만 띄울 때는 `npm --prefix elecpj run build:host` 뒤 `node elecpj/server/netstorm-server.cjs`(기본 포트 6800·검색 8998, 끝내기 `stop`/Ctrl+C)를 쓴다. 인자와 파일 위치는 [단독 서버 사용법](../docs/elecpj-standalone-server-usage.md)에 있다.
 
+단독 서버와 게임 내장 서버는 기본으로 다른 네트워크의 참가자도 받는다. 열어야 할 포트와 끄는 방법(`--allow-remote 0`, `options.cfg`의 `rootAllowRemoteConnections=0`)은 [사용법의 해당 절](../docs/elecpj-standalone-server-usage.md#다른-네트워크의-참가자-받기)에 있다.
+
 ## 패키지 폴더 만들기
 
 의존성을 설치하고 두 프로젝트의 운영 번들을 만든 뒤 다음 명령을 실행한다. 패키징에는 고정된 Electron 런타임을 내려받을 수 있는 인터넷 연결이 필요하며, 완성된 게임 실행에는 다운로드가 없다.

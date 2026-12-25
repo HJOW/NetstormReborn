@@ -3,7 +3,7 @@
 // elecpj 내장 서버와 같은 본체(src/root → app/dist/root-host.cjs)와 worker·사용자 자료 규칙(LocalRootService)을 그대로 쓰고,
 // Electron이 정하던 경로와 동기 경고 창만 이 스크립트가 콘솔로 대신한다.
 // 배포 ZIP에서는 resources/app/server/에 있고 실행 파일 옆의 run-server.bat/run-server.sh가 사용자가 설치한 Node.js로 실행한다(D-EL-10).
-// 사용: node elecpj/server/netstorm-server.cjs [--port 6800] [--broadcast-port 8998] [--user-data <폴더>] [--setup <setup.cfg>] [--templates <폴더>]
+// 사용: node elecpj/server/netstorm-server.cjs [--port 6800] [--broadcast-port 8998] [--allow-remote <0|1>] [--user-data <폴더>] [--setup <setup.cfg>] [--templates <폴더>]
 //       실행 중 표준 입력에 stop(또는 quit) 한 줄을 넣거나 Ctrl+C로 끝낸다. 먼저 `npm --prefix elecpj run build:host`로 서버 번들을 만든다.
 // (2026-12-23 E2987, AGENTS elecpj 19차 · EL-15-01~03에서 추가, 2026-12-25 E3014 EL-15-06에서 배포판 경로·Node 버전 확인을 더함)
 'use strict';
@@ -26,6 +26,7 @@ const USAGE = [
     '사용: node netstorm-server.cjs [옵션]  (또는 run-server.bat / run-server.sh [옵션])',
     `  --port <1~65535>            루트 서버 TCP/UDP 포트 (rootServerBasePort, 기본 ${DEFAULT_PORT})`,
     `  --broadcast-port <1~65535>  LAN 서버 검색 UDP 포트 (rootServerBroadcastPort, 기본 ${DEFAULT_BROADCAST_PORT})`,
+    '  --allow-remote <0|1>        다른 네트워크(공인 IPv4) 참가자를 받을지 (rootAllowRemoteConnections, 기본: options.cfg 값, 없으면 1=받음)',
     '  --user-data <폴더>          서버 작업 폴더·로그를 둘 사용자 루트 (기본: Saved Games\\Netstorm 또는 $HOME/.netstorm, 환경 변수 NETSTORM_USER_DATA)',
     '  --setup <파일>              원본 setup.cfg (기본: 배포판 resources/data, 저장소 webpj/www/data)',
     '  --templates <폴더>          서버 템플릿(server/*.server) 상위 폴더 (기본: 배포판 resources, 저장소 cpppj/assets)',
@@ -35,7 +36,7 @@ const USAGE = [
 ].join('\n');
 
 // 명령줄 인자를 읽어 옵션 객체로 만든다. 잘못된 인자는 RangeError/TypeError로 알린다.
-// 사용: parseArguments(process.argv.slice(2)) → { help, port, broadcastPort, userData, setup, templates }.
+// 사용: parseArguments(process.argv.slice(2)) → { help, port, broadcastPort, userData, setup, templates[, allowRemote] }. allowRemote는 --allow-remote를 준 경우에만 있다.
 function parseArguments(argv) {
     const options = { help: false, port: DEFAULT_PORT, broadcastPort: DEFAULT_BROADCAST_PORT, userData: null, setup: null, templates: null };
     // 이름 있는 값 인자를 하나씩 소비한다. 모르는 인자는 거부한다.
@@ -44,6 +45,7 @@ function parseArguments(argv) {
         if (name === '--help' || name === '-h') options.help = true;
         else if (name === '--port') options.port = portNumber(value(), name);
         else if (name === '--broadcast-port') options.broadcastPort = portNumber(value(), name);
+        else if (name === '--allow-remote') { const flag = value(); if (flag !== '0' && flag !== '1') throw new RangeError('--allow-remote는 0 또는 1이어야 합니다: ' + flag); options.allowRemote = flag === '1'; } // 이 실행에만 적용하고 options.cfg는 바꾸지 않는다(2026-12-26 EL-RMT-03).
         else if (name === '--user-data') options.userData = path.resolve(value());
         else if (name === '--setup') options.setup = path.resolve(value());
         else if (name === '--templates') options.templates = path.resolve(value());
@@ -118,7 +120,7 @@ async function main(argv, { stdout = process.stdout, stderr = process.stderr, st
     say(stdout, `사용자 루트 ${userRoot}`);
     say(stdout, `setup.cfg ${setupFile} / 템플릿 ${templateDirectory}`);
     try {
-        const status = await service.start({ port: options.port, broadcastPort: options.broadcastPort });
+        const status = await service.start({ port: options.port, broadcastPort: options.broadcastPort, allowRemote: options.allowRemote });
         say(stdout, `준비 완료: 루트 서버 포트 ${status.port}, 검색 포트 ${options.broadcastPort}, 세대 ${status.generation}`);
     } catch (error) {
         say(stderr, '서버 시작 실패: ' + (error?.stack ?? error));

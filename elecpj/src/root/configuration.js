@@ -96,6 +96,8 @@ export class RootConfiguration {
         this.#ints(values, [['chalServerBadMajorVersion','badMajorVersion'],['chalServerBadMinorVersion','badMinorVersion']]); values.password = this.#readString('chalServerPassword', values.password); this.#ints(values, [['chalServerLimitPirates','legacyLimitPirates']]);
         this.#connections.challengeStateCount = this.#readInt('rootServerNumChalStatesWIN32', this.#connections.challengeStateCount); need(this.#hooks.log)(0, 'rootServerNumChalStates = ' + this.#connections.challengeStateCount + '\n'); this.#ints(values, [['rootServerNumChalStatesPerProcess','challengeStatesPerProcess']]);
         interpretRootMode(this.#connections, (key, current) => this.#readInt(key, current));
+        // 다른 네트워크 참가자를 받을지 읽는다. 값이 없으면 받고 0이면 LAN 한정이다. cpppj R.exe는 같은 키를 쓰지만 기본이 0이다(2026-12-26 사용자 결정, EL-RMT-03).
+        this.#connections.allowRemoteConnections = this.#readInt('rootAllowRemoteConnections', 1) !== 0; need(this.#hooks.log)(0, 'RemoteConnections=' + (this.#connections.allowRemoteConnections ? 1 : 0) + '\n');
     }
     // 자신이 등록한 변경 통지만 원문 위치에서 반납한다. ConfigStore 자체의 수명은 최종 owner가 관리한다.
     dispose() { if (this.#installed) this.#config.onChanged = null; this.#installed = false; }

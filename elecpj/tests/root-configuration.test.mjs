@@ -23,7 +23,7 @@ test('서버 설정 생성은 IO 없이 PE 초기값을 보존하고 실제 여�
     s.parent.startup('C:\\Game'); assert.equal(s.parent.dataPrefix(), 'C:\\Game\\d\\'); assert.equal(s.parent.values().basePort, 6778); assert.equal(s.parent.values().clientAdmin, 'Admin'); assert.equal(s.parent.values().telnetPort, 6801); assert.equal(s.connections.modeFlags, 10); assert.equal(s.connections.challengeStateCount, 2);
     assert.equal(s.events.filter((event) => event[0] === 'probe').length, 2); assert.deepEqual(s.events.filter((event) => event[0] === 'env').map((event) => event[1]), ['IDENTITY', 'USER']);
     const reads = s.events.filter((event) => event[0] === 'read').map((event) => path.win32.basename(event[1])); assert.deepEqual(reads, ['Tester.cfg', 'user.cfg', 'options.cfg', 'dev.cfg', 'guild.cfg', 'setup.cfg']);
-    assert.equal(s.config.configuration.get('version'), 'v10.71'); assert.equal(s.config.configuration.get('InstallDir'), null); assert.equal(s.config.registry.objects.length, 4); assert.deepEqual(s.events.filter((event) => event[0] === 'log').map((event) => event[2]), ['TraceLevel=29\n', 'chalServerKillLowVersions=0\n', 'FlushAfterTrace=0\n', 'rootServerNumChalStates = 0\n']);
+    assert.equal(s.config.configuration.get('version'), 'v10.71'); assert.equal(s.config.configuration.get('InstallDir'), null); assert.equal(s.config.registry.objects.length, 4); assert.deepEqual(s.events.filter((event) => event[0] === 'log').map((event) => event[2]), ['TraceLevel=29\n', 'chalServerKillLowVersions=0\n', 'FlushAfterTrace=0\n', 'rootServerNumChalStates = 0\n', 'RemoteConnections=1\n']);
     assert.equal(s.events.filter((event) => event[0] === 'close').length, 7); assert.equal(s.events.filter((event) => event[0] === 'reload').length, 1);
 });
 

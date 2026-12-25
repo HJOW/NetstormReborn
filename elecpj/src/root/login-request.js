@@ -2,6 +2,7 @@
 import {pendingRootTransceiver,closeRootPending} from './connection-lifecycle.js';
 import {readRootField as read,putRootField as put,needRootChallenge as need} from './challenge-detail.js';
 import {observeRootPacketFields} from './packet-observers.js';
+import {isRootPeerAllowed} from './inet-address.js'; // TCP 수락과 같은 원격 참가자 판정이다.
 
 // callback보다 오래 사는 실제 전송/CCh 장치를 빌린다. 생성은 파일/소켓/서버를 열지 않는다.
 export class RootLoginRequest {
@@ -22,6 +23,11 @@ export class RootLoginRequest {
     }
     // signed BYTE 존과 현재 물리 표의 C++ array.at 경계를 함께 검사한다.
     _valid(zone) { if(zone<=0||zone>=this._state.challengeStateCount)return false;if(zone>=this._state.challenges.length)throw new RangeError('R1Ch 현재 Challenge 표 물리 범위');return this._state.challenges[zone]!==0; }
+    // IPv4 상대의 로그인 관문이다. 원격 허용이면 유니캐스트를 모두 받고, 아니면 원문처럼 127.0.0.1 또는 서버와 앞 두 바이트가 같은 주소만 받는다(cpppj 1562 RootLoginPeerAllowed, 2026-12-26 EL-RMT-02).
+    async _peerAllowed(address) {
+        if(read(address,0,2)!==2)return true;if(this._state.allowRemoteConnections)return isRootPeerAllowed(address,true);
+        const local=await need(this._hooks.localAddress)();if(!(local instanceof Uint8Array)||local.length!==20)throw new RangeError('R1Ch 실제 로컬 주소20BYTE 필요');const localIP=read(local,4),peerIP=read(address,4);return peerIP===0x0100007f||(localIP&65535)===(peerIP&65535);
+    }
     // 현재 callback 전체를 대여하며 실제 localAddress/login await 뒤에도 자기 소켓 token 소유권을 유지한다.
     async receive(sender,connection,request) {
         if(this.#disposed)throw new Error('R 반납된 로그인 owner');this.#active++;
@@ -31,7 +37,7 @@ export class RootLoginRequest {
     async #receive(sender,connection,request) {
         if(this._state.exitRequested){need(this._transport.lifecycle().exit)(0);throw new Error('R1Ch _exit 장치가 복귀했습니다');}
         if(!(this._state.modeFlags&4))need(this._transport.lifecycle().assertion)('smModeFlags & smCHAL','c:\\ns\\r\\r.cpp',1206);
-        if(read(connection.address,0,2)===2){const local=await need(this._hooks.localAddress)();if(!(local instanceof Uint8Array)||local.length!==20)throw new RangeError('R1Ch 실제 로컬 주소20BYTE 필요');const localIP=read(local,4),peerIP=read(connection.address,4);if(peerIP!==0x0100007f&&(localIP&65535)!==(peerIP&65535))return;}
+        if(!await this._peerAllowed(connection.address))return;
         const zone=(read(request,19,1)<<24)>>24;
         if(sender>0){if(!this._valid(zone)){this._trace(1245);return;}const current=this._state.challenges[zone];if(current)await need(this._hooks.login)(current,1,request.slice());this._trace(1252);return;}
         if(!this._valid(zone)){this._trace(1257);return;}if(!(this._state.modeFlags&2)){need(this._hooks.log)(9,'Login packet to non-root\n');this._trace(1263);return;}if(!this._state.challenges[zone])return;

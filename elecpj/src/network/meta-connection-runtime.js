@@ -84,6 +84,7 @@ export class MetaConnectionRuntime {
     // endpoint 지역80BYTE/기본 포트를 먼저 해석한 뒤 실제 TCP10/11 선택과 LAN OS 정책을 사용한다.
     connect(endpoint,port,challenge) {
         this.#live();this.#ui.direct?.arm(this.#client.wallSeconds()); // 직접 서버 접속이면 요청마다 새 15초 로그인 기한(2026-12-24 EL-MPIP-1).
+        this.#tcp.allowRemotePeers(Boolean(this.#ui.direct?.active)); // 주소를 직접 입력한 접속만 공인 주소를 쓰고, 이 전송을 인계받는 전투도 같은 정책이다. 검색 접속은 LAN 한정으로 되돌린다(cpppj UseDirectServer, 2026-12-26 EL-RMT-01·04).
         const selected=resolveRootServerEndpoint(endpoint,port,()=>this.#client.configuration().getInt('rootServerBasePort'));return this.#track((async()=>{try{return await this.#tcp.connectPeerText(selected.host,selected.port,challenge?11:10);}catch(error){if(!(error instanceof TypeError)&&!(error instanceof RangeError))throw error;this.#client.writeDiagnosticLog(9,'메타 로컬 endpoint 접속 거부: '+error.message+'\n');return false;}})());
     }
     // 같은 현재 Core/TYPE 합계를 원문18BYTE 요청에 쓰고 실제 observer/선택10/11로 보낸다.

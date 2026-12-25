@@ -14,7 +14,7 @@ Windows 사용자 파일은 Saved Games의 `Netstorm` 아래에 저장한다. �
 
 ## 단독 로컬 서버(AGENTS 19차, E2987)
 
-`node elecpj/server/netstorm-server.cjs [--port 6800] [--broadcast-port 8998] [--user-data <폴더>]`(또는 `npm --prefix elecpj run server`)로 cpppj `R.exe` 역할의 로컬 서버를 Electron 없이 띄운다. 게임 내장 서버와 같은 본체(`src/root`, 번들 `app/dist/root-host.cjs` — 먼저 `npm --prefix elecpj run build:host`)이며 LAN 모드만 연다. 끝내기는 콘솔 `stop`/`quit` 또는 Ctrl+C(종료 코드 0). 인자·경로·로그는 [사용법](elecpj-standalone-server-usage.md). 배포본 포함은 D-EL-10 결정 뒤 EL-15-06이다.
+`node elecpj/server/netstorm-server.cjs [--port 6800] [--broadcast-port 8998] [--allow-remote <0|1>] [--user-data <폴더>]`(또는 `npm --prefix elecpj run server`)로 cpppj `R.exe` 역할의 로컬 서버를 Electron 없이 띄운다. 게임 내장 서버와 같은 본체(`src/root`, 번들 `app/dist/root-host.cjs` — 먼저 `npm --prefix elecpj run build:host`)이며 LAN 모드만 연다. 기본으로 다른 네트워크 참가자도 받으며 `--allow-remote 0`으로 끈다(E3028). 끝내기는 콘솔 `stop`/`quit` 또는 Ctrl+C(종료 코드 0). 인자·경로·로그는 [사용법](elecpj-standalone-server-usage.md). 배포본 포함은 D-EL-10 결정 뒤 EL-15-06이다.
 
 ## 주요 검사 도구
 

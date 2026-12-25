@@ -1,10 +1,10 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-26, E3026까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작한다. 새로 할 일은 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)와 cpppj 1577~1579 변경의 [후속 반영](#cpp-1577-1580)이다. 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3026 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3026)에 있다.
+**현재 상태(2026-12-26, E3028까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작한다. 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. 새로 할 일은 cpppj 1577~1579 변경의 [후속 반영](#cpp-1577-1580)이다. 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3026 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3026)에 있다.
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| 지금 이 PC에서 할 수 있는 일 | 도래한 정기 회귀(Electron·웹 Node26) → 다른 네트워크 참가자 받기 EL-RMT-01~06 → AI 자금 후속 WB-CP1577-01~04 → 메타 안내 창 EL-CP1579-01·지원 문구 WB-CP1579-01 → 대응표 WB-PMAP-01 → 종료 지연 관찰 EL-5-01 | [진행 순서](#next) |
+| 지금 이 PC에서 할 수 있는 일 | 도래한 정기 회귀(Electron·웹 Node26) → AI 자금 후속 WB-CP1577-01~04 → 메타 안내 창 EL-CP1579-01·지원 문구 WB-CP1579-01 → 대응표 WB-PMAP-01 → 종료 지연 관찰 EL-5-01 | [진행 순서](#next) |
 | 사용자가 할 일 | 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02), 대기실 범위 답(EL-RMT-08) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, D14 영어·독일어 외 첫 실행 인트로, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
@@ -13,7 +13,7 @@
 
 **2026-12-26 사용자 결정 네 가지**([공통 기록](LEFT_JOBS.md#user-decisions-20261226)).
 
-1. "elecpj LAN 서버가 다른 네트워크 참가자도 받음." → D-EL-11을 닫고 [EL-RMT-01~08](#el-remote-players)을 등록했다. 구현은 아직이다.
+1. "elecpj LAN 서버가 다른 네트워크 참가자도 받음." → D-EL-11을 닫고 [EL-RMT-01~08](#el-remote-players)을 등록했다. 구현은 [E3028](docs/elecpj-remote-participants-3028-20261226.md)에서 마쳤고, 실제 다른 네트워크의 확인(EL-RMT-07)과 대기실 범위의 답(EL-RMT-08)이 남았다.
 2. "18픽셀 차이 맞추는 건 보류." → [EL-9-89](#el-9d)를 [보류](#on-hold)로 옮겼다.
 3. "일본어 글꼴은 NotoSansJP 를 사용해야 함." → webpj(CDN Noto Sans JP, `www/assets/japanese-asset-config.js`)와 elecpj(`fonts/NotoSansJP-VariableFont_wght.ttf`, `src/platform/game-platform.js` 43행)는 이미 그렇게 쓴다. 바꿀 것이 없다. [공통](LEFT_JOBS.md#japanese-font)
 4. "일단 보류"(영어·독일어 외 언어의 첫 실행 인트로) → 공통 [D14](LEFT_JOBS.md#d14-intro-language). webpj·elecpj는 어느 언어에서도 인트로 영상을 재생하지 않는다(웹 E1202 제외, elecpj D-EL-2). 할 일이 없다.
@@ -80,7 +80,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **elecpj 자율 진행 순서**
 
 1. **도래한 정기 회귀** — Electron 전체. 완료 기준: 실패·취소·skip·todo0 결과를 0.1 표에 기록.
-2. **다른 네트워크 참가자 받기 EL-RMT-01 → 06** — 2026-12-26 사용자 결정. [0.21](#el-remote-players)
+2. **다른 네트워크 참가자 받기** — EL-RMT-01~06 완료([E3028](docs/elecpj-remote-participants-3028-20261226.md)). 남은 07은 두 네트워크의 PC, 08은 사용자 답이 필요하다. [0.21](#el-remote-players)
 3. **메타 화면의 안내 창 EL-CP1579-01** — [3.6](#cpp-1577-1580)
 4. **종료 지연 원인 EL-5-01** — 실제 창 종료 기록을 계속 모으고 지연이 다시 나면 원인을 구분한다. [EL-5](#el-5)
 5. **두 대 PC: EL-9-65 → 82 → 88 → 13, EL-CP1518-1, EL-RMT-07** — 서로 다른 두 PC(AGENTS 예외 호스트 VM 포함)에 접근할 수 있을 때 한다. 접근이 없으면 UV-5로 남긴다.
@@ -245,7 +245,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 묶음 | 포함 항목 | 한 번에 할 절차(도구) | 완료 기준 | 선행 | 주체 |
 | --- | --- | --- | --- | --- | --- |
 | EV-5 실제 elecpj 두 창 잔여 | EL-5-01 | 개발/배포 실행본(`packaged-test-session.mjs`·`native-test-window.mjs`)의 모든 종료 시간을 기록하고, 지연이 다시 나면 실제 OS 생존/창 반납·CDP 해제 전후로 원인을 나눈다 | 실제 창 종료 기록으로 원인 구분 | 없음 | 자율 |
-| EV-16 원격 참가자 접속 회귀(2026-12-26 등록) | EL-RMT-05 | LAN 한정을 기대하던 시험을 정책 켬/끔 두 벌로 고쳐 돌리고, 내장 서버·단독 Node 서버·cpppj `R.exe`에 cpppj·dotnetpj·elecpj Client를 `smoke-meta-cpp-cross.mjs`·`smoke-meta-dn-cross.mjs`로 접속시킨다 | 항목별 기준, Client·서버 종료0·포트 반납 | EL-RMT-01~04 | 자율 |
+| EV-16 원격 참가자 접속 회귀 — 완료(E3028) | EL-RMT-05 | elecpj 내장 서버·단독 Node 서버·cpppj `R.exe` 1580에 cpppj·dotnetpj·elecpj가 접속(직접 입력·검색 일곱 사례) | 모두 메타 진입, 앱 오류0 | — | 자율 |
 | EV-17 메타 안내 창 | EL-CP1579-01 | 메타 링에 앉은 elecpj에서 퇴장 확인 안내를 열고 Esc → 상단 메뉴 → 평상시 Esc를 순서대로 넣는다(cpppj `cpp_meta_master_loss_probe.py --dialog-menu`와 같은 순서) | 안내가 지도 영역 가운데, 닫은 뒤 게임 메뉴 열림, 오류0 | 없음 | 자율 |
 | WV-5 AI 자금 재관측(2026-12-26 등록) | WB-CP1577-04 | `webpj/tools/observe-ai-wallet.cjs`로 1-1~1-5를 다시 돌리고 AI가 나오는 L3 시험을 실행한다 | 모든 AI 지갑 음수0, 달라진 L3는 원인 판정 | WB-CP1577-01~03 | 자율 |
 
@@ -325,18 +325,18 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 <a id="mp-server-ip"></a>
 ### 0.21 AGENTS 3차 — 멀티플레이어 서버 IP·포트 접속과 다른 네트워크 참가자(elecpj 전용)
 
-- [x] **EL-MPIP-1 서버 주소(IP·포트) 입력 완료(E3007).** LAN 선택 창의 직접 접속 단추·입력창, `options.cfg` `multiplayerServerAddress`, 15초 기한, 실패 안내를 cpppj 1561·DN 2.439와 같게 넣고 단독 Node 서버·cpppj `R.exe`에 실제로 접속했다. 공인 주소는 아직 접속 실패로 안내한다. 선택 메뉴는 E3023에서 cpppj처럼 세로로 바꿨다. [E3007](docs/elecpj-direct-server-3007-20261224.md) · [E3023](docs/elecpj-lan-choice-menu-3023-20261225.md)
-- [x] **D-EL-11 결정(2026-12-26 사용자): "elecpj LAN 서버가 다른 네트워크 참가자도 받음."** 구현은 아래 EL-RMT가 맡는다. AGENTS의 "외부 서버(중계, 시그널링 등) 없이"는 그대로 지킨다. 참가자가 서버 주소로 직접 접속하는 방식만 쓴다.
+- [x] **EL-MPIP-1 서버 주소(IP·포트) 입력 완료(E3007).** LAN 선택 창의 직접 접속 단추·입력창, `options.cfg` `multiplayerServerAddress`, 15초 기한, 실패 안내를 cpppj 1561·DN 2.439와 같게 넣고 단독 Node 서버·cpppj `R.exe`에 실제로 접속했다. 공인 주소 접속은 E3028에서 열었다. 선택 메뉴는 E3023에서 cpppj처럼 세로로 바꿨다. [E3007](docs/elecpj-direct-server-3007-20261224.md) · [E3023](docs/elecpj-lan-choice-menu-3023-20261225.md)
+- [x] **D-EL-11 결정(2026-12-26 사용자): "elecpj LAN 서버가 다른 네트워크 참가자도 받음."** 구현은 아래 EL-RMT(E3028)다. AGENTS의 "외부 서버(중계, 시그널링 등) 없이"는 그대로 지킨다. 참가자가 서버 주소로 직접 접속하는 방식만 쓴다.
 
 <a id="el-remote-players"></a>
 
-- [ ] **EL-RMT 다른 네트워크 참가자 받기(2026-12-26 사용자 결정, 미착수).** 지금은 LAN 주소가 아니면 접속도 수락도 막는다. 정책은 cpppj [1562](docs/exe/cpp-remote-root-server-1562-20261224.md)를 따른다: TCP 수락과 로그인 관문만 풀고, UDP 검색과 관리 소켓은 LAN 한정으로 둔다. **기본값은 결정 문구를 따라 "받음"으로 계획한다(끄는 설정은 사용자가 따로 말하지 않았다).** cpppj `R.exe`의 기본은 받지 않음(`rootAllowRemoteConnections` 0)이라 두 판본이 달라진다. 끌 수 있게 같은 키를 두고, 그 위치와 안내는 EL-RMT-03에서 정한다. cpppj·dotnetpj도 같은 경로로 나뉜다: 메타 서버 직접 접속만 공인 IPv4를 쓰고 LAN 대기실은 공인 주소로 나가지도 받지도 않는다([DN](LEFT_JOBS.dotnetpj.md#mp-server-ip)). 착수 전 조사: [주소 정책 절](docs/elecpj-direct-server-3007-20261224.md).
-  - [ ] **EL-RMT-01 참가자 쪽 직접 접속** [구현] — 막는 곳: `elecpj/src/network/local-tcp-transport.js`(22·27·28·149행), `elecpj/main/lan-socket-session.js`(20행 `tcpAddress`), `elecpj/main/root-socket-device.js`(135행 `connectStream`, E3007 문서에 빠진 세 번째 곳). 직접 서버 접속일 때만 켜고(`src/network/meta-connection-runtime.js` 55·134행), 숫자 주소만 허용해 이름 조회는 LAN 전용으로 둔다. 완료 기준: 직접 접속에서 공인 유니캐스트 IPv4로 접속을 시도하고, 멀티캐스트·브로드캐스트·0 주소는 거부하며, UDP 검색 경로의 동작이 바뀌지 않는 시험.
-  - [ ] **EL-RMT-02 서버 쪽 수락** [구현] — 막는 곳: `elecpj/main/root-socket-device.js`(112행 listen·116행 accept의 `lan()` 검사, 자식 소켓과 `detach()` 뒤 정책 유지), `elecpj/src/root/transceiver-transport.js`(50행 listener 생성), `elecpj/src/root/login-request.js`(34행 1Ch 로그인의 subnet 관문). 완료 기준: cpppj `RootRemotePeerTests.cpp`와 같은 판정(203.0.113.20 수락, 224.0.0.1 거부), 설정을 끄면 지금과 같은 LAN 한정, UDP는 두 경우 모두 그대로.
-  - [ ] **EL-RMT-03 설정과 기본값** [구현] — `rootAllowRemoteConnections`를 `elecpj/src/root/configuration.js`가 읽게 하고, 내장·단독 서버의 `user.cfg`를 만드는 `elecpj/main/local-root-service.js`(26행)와 `elecpj/server/netstorm-server.cjs`의 인자에 넣는다. 서버 시작 로그에 현재 값을 적는다. 완료 기준: 값이 없으면 받음, 0이면 받지 않음, 내장·단독 서버가 같은 규칙이라는 시험과 끄는 방법의 확정.
-  - [ ] **EL-RMT-04 전투 직접 연결** [구현] — 참가자는 방장의 게임 포트(기본 6799)로 직접 접속한다. `elecpj/src/network/composite-mission-transport.js`(34·56행)가 새로 만드는 TCP 장치에 메타의 정책을 넘기고 방장 listener도 원격 참가자를 수락하게 한다. cpppj `MetaConnectionRuntime::UseDirectServer()`의 정책 인계가 기준이다. 완료 기준: 원격 정책의 메타에서 시작한 전투가 같은 정책으로 접속·수락하고, 일반 LAN 전투는 LAN 한정으로 남는 시험.
-  - [ ] **EL-RMT-05 자동 시험과 교차 회귀** [검증] — LAN 한정을 기대하는 시험(`root-socket-tcp`·`root-socket-udp-select`·`lan-datagram-session`·`lan-local-name`·`local-udp-transport`·`product-native-client-install`·`root-address-codec`)을 새 규칙에 맞추고 cpppj·dotnetpj와의 접속을 다시 본다. 완료 기준: 집중 시험 통과와 세 판본 교차 종료0. EV-16.
-  - [ ] **EL-RMT-06 사용법과 외부 접속 문서** [문서] — [단독 서버 사용법](docs/elecpj-standalone-server-usage.md)·`elecpj/README.md`·[실행 파일 사용법](docs/elecpj-executables-and-tools-2182-20261212.md)·[외부 접속](docs/elecpj-external-access-2179-20261212.md)에 열어야 할 포트(서버 6800, 전투 6799), 방화벽·공유기 설정, 끄는 방법, cpppj와 다른 기본값, 원격 참가자를 받는 데 따른 주의를 적는다. 완료 기준: 문서만 보고 다른 네트워크에서 접속을 준비할 수 있음.
+- [ ] **EL-RMT 다른 네트워크 참가자 받기(2026-12-26 사용자 결정, 구현 완료·실제 확인 남음).** 주소를 직접 입력한 메타 접속과 그 메타의 전투, 내장·단독 서버의 TCP 수락과 로그인이 공인 IPv4(첫 숫자 1~223)를 받는다. UDP 검색·이름 조회·관리 소켓·LAN 대기실은 같은 네트워크만이다. 기본은 받음이고 내장 서버는 `options.cfg`의 `rootAllowRemoteConnections=0`, 단독 서버는 `--allow-remote 0`으로 끈다. cpppj `R.exe`의 기본은 받지 않음이라 다르다. cpppj·dotnetpj의 대기실도 공인 주소를 쓰지 않는다([DN](LEFT_JOBS.dotnetpj.md#mp-server-ip)). 전투가 원격 참가자를 받으려면 방장도 주소 입력으로 메타에 들어와야 한다. [E3028](docs/elecpj-remote-participants-3028-20261226.md)
+  - [x] **EL-RMT-01 참가자 쪽 직접 접속** — 직접 접속에서만 공인 IPv4로 나간다. 검색으로 접속하면 같은 네트워크 한정으로 돌아간다.
+  - [x] **EL-RMT-02 서버 쪽 수락** — `peerAddressAllowed`(`elecpj/main/root-socket-device.js`)와 로그인 관문이 cpppj `RootRemotePeerTests.cpp`와 같은 판정을 쓴다.
+  - [x] **EL-RMT-03 설정과 기본값** — 값이 없으면 받음, 0이면 받지 않음. 시작 로그에 `RemoteConnections=1|0`을 남긴다.
+  - [x] **EL-RMT-04 전투 직접 연결** — 전투가 메타의 TCP 전송을 넘겨받아 정책도 이어진다. 일반 LAN 전투는 같은 네트워크 한정이다.
+  - [x] **EL-RMT-05 자동 시험과 교차 회귀** — 새 `remote-peer-policy.test.mjs`를 포함한 집중 634/634와 EV-16.
+  - [x] **EL-RMT-06 사용법과 외부 접속 문서** — [단독 서버 사용법](docs/elecpj-standalone-server-usage.md)·`elecpj/README.md`·[실행 파일](docs/elecpj-executables-and-tools-2182-20261212.md)·[외부 접속](docs/elecpj-external-access-2179-20261212.md).
   - [ ] **EL-RMT-07 실제 다른 네트워크 확인** [사용자·장치] — 완료 기준: 서로 다른 네트워크의 두 PC에서 로그인·메타 진입·전투 시작까지의 관측 기록. 공유기 뒤의 방장은 사설 주소가 전달돼 닿지 않을 수 있으며 중계 서버는 두지 않는다. UV-5.
   - [ ] **EL-RMT-08 대기실 Host의 범위** [사용자] — 메인 메뉴 LAN 대기실(`elecpj/src/network/lan-battle-lobby.js`)은 메타 서버와 다른 경로이고 cpppj 대기실도 같은 네트워크만 받는다. 이번 결정이 대기실까지 뜻하는지 사용자 말에 나와 있지 않다. 완료 기준: 사용자 답 기록. 답 전에는 LAN 한정을 유지한다.
 - [x] **EL-LAN-BRIDGEDECAY-1 LAN 전투 다리 붕괴** — 공유 세션 `RawCampaignSession.load()`가 LAN에서도 결선함을 코드로 확인했다(수정 불필요, 2026-12-24).
@@ -471,7 +471,7 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 | 1549~1554 | 메타 master 부재, 메뉴 끝 단독 `%`, 결과 Continue, 개인 fort 배포 제외, 번역·스커미시 시작 6언어 | 완료(EL-CP1549-1·WB/EL-CP1550-1·EL-CP1551-1·EL-CP1552-1·WB/EL-CP1554-1). [E2992](docs/webpj-elecpj-cpp-end-1550-1554-2992-20261224.md) · [E2993](docs/elecpj-cpp-end-1549-1552-2993-20261224.md) · [E2995](docs/elecpj-cpp-end-1550-1554-screens-2995-20261224.md) · [E2997](docs/elecpj-meta-master-leave-2997-20261224.md) · [E2998](docs/elecpj-lan-retreat-continue-2998-20261224.md) |
 | 1555 | NetstormHQ 안내 삭제 | 완료(E2989). 원본 비교 모드의 웹과 cpppj 제품은 도움말 표시가 다르다 |
 | 1560·1561 | 서버 IP·포트 직접 접속 | 완료(E3007) |
-| 1562 | 원격 참가자 수락 설정 | 2026-12-26 결정 → [EL-RMT](#el-remote-players) |
+| 1562 | 원격 참가자 수락 설정 | 완료(E3028). 실제 다른 네트워크 확인만 남음 → [EL-RMT-07](#el-remote-players) |
 | 1563~1566 | 메타→전투 로그인 경합, LAN 희생 훅·랭크, 메시지 종류 | 완료(E3008~E3010·E3018). [7.4절](#cpp-stage3-1568) |
 | 1569~1572 | 20차 개선 AI | 완료(E3011·E3012). [7.4절](#cpp-ai20-1571) |
 | 1576·1580 | MSVC 호환·회귀·배포 | 이식 대상 아님 |
@@ -613,7 +613,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - **공유·분리:** webpj 소스를 공유한다. 전용 소스·빌드 산출물은 `elecpj/`에 두고, `webpj/www`에는 elecpj 코드를 두지 않으며 webpj 배포물에 포함하지 않는다. 공유 소스 수정은 양쪽 검사를 모두 통과해야 하고 webpj 동작이 바뀌면 안 된다. Edit·멀티는 cpppj를 분석해 이식한다(디컴파일 불필요).
 - **차수별 적용:** 4차 로컬 MCP는 webpj의 WebMCP 방식을 쓰고 electron-mcp-server 사용을 검토한다(`29286ba26`; WebMCP 미지원 시 사용은 사용자 지시로 확정, D-EL-3). 4차의 2차 이유(AI 작업·AI 기반 인공지능 가능성)로 덱에서 집은 다리·유닛의 배치 가능 좌표 조회 도구를 둔다(`6ba6b1d58`, [WB/EL-MCP-1](#mcp-placement) E2949 완료). 와이드 해상도는 cpppj와 같다. 5·7·9·15차는 cpppj 방식(설정·진행·커스텀 맵·로그 파일 저장, 초기화 후 종료)이고 리눅스·맥은 `$HOME/.netstorm`, Windows는 cpppj와 같은 경로라 같은 파일(options.cfg·커스텀 맵 등)을 cpppj와 같은 형식으로 읽고 쓴다. 8차는 FSR 1.0(WebGL2 등 셰이더 이식) 또는 준하는 업스케일링으로 기본 꺼짐·옵션 선택이며, 해상도 목록은 cpppj와 같다(실질 최대 1280×720·800·960·1024, 1920×1080·2560×1440·3840×2160 선택 시 실질 1280×720을 자동 업스케일). 안티앨리어싱은 후순위. 10차는 멀티·Edit 관련 버그 포함. 14차는 webpj JS 모드 API(QuickJS 없음). 19차는 cpppj `R.exe` 서버 역할을 대신하는 node.js 기반 서버를 별도 js 스크립트로 단독 실행할 수 있게 만든다(`4d40ffaef`, [EL-15](#el-15)). 그 밖의 webpj 기능(6·11·12·13차 포함)은 모두 포함.
 - **화면·글꼴·아이콘:** “클릭하여 시작” 화면은 유지한다. 글꼴은 CDN 없이 배포판 `fonts`(맥 `Netstorm.app/Contents/Resources/fonts`)만 쓴다(AGENTS `309ffd034` 공통 글꼴 줄도 같은 내용: webpj는 Google Fonts CDN, elecpj는 fonts의 웹폰트, 7.5절 D-EL-4). 원본 실행 파일 아이콘을 favicon으로 탑재한다(`3d4fe4701`).
-- **멀티:** TCP/IP 로컬 네트워크. 3차(`6d57c7d72`)로 서버 IP·포트 입력이 포함됐고, **2026-12-26 사용자 결정으로 LAN 서버가 다른 네트워크 참가자도 받는다**(구현 전, [EL-RMT](#el-remote-players)). 로컬 서버(cpppj `R.exe`)도 elecpj 안에 구현해 모든 OS에서 별도 실행 파일 없이 열고(EL-9a·b), Electron 없이 띄우는 js 스크립트는 19차(EL-15)다. 외부 서버(중계·시그널링)는 쓰지 않는다. TCP가 어려울 때만 대체 통신(로컬 네트워크, elecpj끼리).
+- **멀티:** TCP/IP 로컬 네트워크. 3차(`6d57c7d72`)로 서버 IP·포트 입력이 포함됐고, **2026-12-26 사용자 결정으로 LAN 서버가 다른 네트워크 참가자도 받는다**(E3028, [EL-RMT](#el-remote-players)). 로컬 서버(cpppj `R.exe`)도 elecpj 안에 구현해 모든 OS에서 별도 실행 파일 없이 열고(EL-9a·b), Electron 없이 띄우는 js 스크립트는 19차(EL-15)다. 외부 서버(중계·시그널링)는 쓰지 않는다. TCP가 어려울 때만 대체 통신(로컬 네트워크, elecpj끼리).
 - **보안·외부 접속:** 자동 업데이트·충돌 보고 업로드 등 외부 접속 기능을 쓰지 않고, 렌더러·모드 실행 환경에 Node.js API를 직접 노출하지 않는다. 로컬 서버 접속 외 외부 접속 기능은 문서화한다(공통 규칙, EL-12c).
 - **배포:** Windows bat, 리눅스·맥 sh. 매개변수·저장 위치 입력·빈 값 취소·압축 해제 후 실행 규칙은 cpppj/dotnetpj와 같다. 맥 스크립트는 macOS에서 실행하고 공증 없이 ad-hoc 서명. Windows 실행 파일은 `Netstorm.exe`, 아이콘은 원본과 같다. 버전 표기 11.01. 소스코드 배포판 bat/sh는 elecpj 빌드에 필요한 소스·에셋·문서만 담는다(`d606a6e16`, [EL-SRCPKG-1](#dist-scripts-20261223) E2942 완료).
 - **실행 확인:** elecpj를 실제 창으로 띄우는 시험은 AGENTS “별도 창이 뜨는 작업” 확인 규칙을 적용한다.
@@ -646,7 +646,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-6 | 업스케일링(8차)·안티앨리어싱(후순위) | 일부(FSR 1.0·고해상도12개·안티앨리어싱·AMD C++ 대조·성능 완료; 다른 GPU 픽셀·성능·다중 모니터 EL-6-03·05·07 장치 확인 남음) |
 | EL-7 | 4차 MCP(WebMCP, 미지원 시 electron-mcp-server) | **완료(E2021~E2028, WebMCP 미지원 → electron-mcp-server)** |
 | EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(구현·cpppj 교차·원본 대조·대응표·한국어 문구 완료; 유닛·다리 배치 사용자 확인 EL-8-03·04만 남음) |
-| EL-9 | LAN 멀티(3차·로컬 서버) | 진행 중(서버·전송·대기실·전투·저장·재접속·메타·교차 접속 완료). 남은 것: 다른 네트워크 참가자 [EL-RMT](#el-remote-players), 두 대 PC EL-9-13·65·82·88·EL-CP1518-1, 다른 PC EL-9-33, 사용자 EL-9-41·84. EL-9-89는 보류 |
+| EL-9 | LAN 멀티(3차·로컬 서버) | 진행 중(서버·전송·대기실·전투·저장·재접속·메타·교차 접속 완료). 남은 것: 다른 네트워크의 실제 접속 확인 [EL-RMT-07](#el-remote-players), 두 대 PC EL-9-13·65·82·88·EL-CP1518-1, 다른 PC EL-9-33, 사용자 EL-9-41·84. EL-9-89는 보류 |
 | EL-10 | 10차 멀티·Edit 관련 버그 | **완료(E2152~E2931, 13건 판정; 배포본·자연 교전·다른 PC 확인은 해당 EL-9/UV 항목)** |
 | EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525, Linux x64 c1 E2185·새 ZIP/이름공간/아이콘 EL-11-03~05 E2351·공백 경로 EL-11-08과 최신 ZIP 재확인 EL-11-10 E2938, 새 Windows x64 배포본 EL-11-09 E2935 완료; Windows ARM64(EL-11-01)·Linux ARM64(EL-11-02)·맥(EL-11-06·07) 실제 실행 남음 — c3a·d1 코드는 E2270 사용자 지정 선착수) |
 | EL-12 | 보안·CSP·외부 접속 문서 | **완료**(최종 재감사 E2791; 이후 새 IPC·권한·외부 접속이 바뀌면 그 부분만 재확인) |
@@ -757,7 +757,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - **D-EL-8·9 확정(2026-12-21 사용자 답변, E2826).** Capture는 **현행 WebM 저장 유지**, CreateHelpList는 **Electron에도 이식**한다. 두 선택은 더 이상 사용자 결정 대기가 아니다. HTML 구현은 EL-9-71, 기존 Capture 명령의 실제 창/파일 확인 누락은 EL-9-72로 추적한다. [결정/완료 기준](docs/elecpj-capture-helplist-decisions-2826-20261221.md) Capture 실제 검증은 E2855·HTML 이식/새 ZIP은 E2863에서 완료했다.
 - **D11(공통): 조각 회전 대체 방안.** webpj·elecpj는 2026-12-22 우측 하단 회전 버튼으로 결정·구현했다(E2933, [0.10](#long-press-right-click)). cpppj·dotnetpj는 적용 지시가 없다. 후보 자료는 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11), 결정 기록은 [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)에 있다.
 - **D-EL-10 확정(2026-12-24 사용자 결정):** 단독 서버는 배포 ZIP과 소스 배포판에 스크립트와 bat/sh 실행기를 넣고 사용자가 설치한 Node.js(`^22.13.0 || >=24.0.0`)로 실행한다. E3014에서 구현했다.
-- **D-EL-11 확정(2026-12-26 사용자 결정): "elecpj LAN 서버가 다른 네트워크 참가자도 받음."** 구현은 [EL-RMT-01~08](#el-remote-players)이다. 중계·시그널링 서버는 두지 않는다. cpppj `R.exe`의 기본값(받지 않음)과 달라진다.
+- **D-EL-11 확정(2026-12-26 사용자 결정): "elecpj LAN 서버가 다른 네트워크 참가자도 받음."** 구현은 E3028([EL-RMT](#el-remote-players))이다. 중계·시그널링 서버는 두지 않는다. cpppj `R.exe`의 기본값(받지 않음)과 달라진다.
 - **EL-9-89 보류(2026-12-26 사용자 결정).** 채팅 줄 18픽셀은 맞추지 않은 채 둔다. [보류 목록](#on-hold)
 - **D14(공통) 보류(2026-12-26 사용자 결정).** 영어·독일어 외 언어의 첫 실행 인트로. elecpj는 D-EL-2로 인트로 영상 자체가 없다. [D14](LEFT_JOBS.md#d14-intro-language)
 

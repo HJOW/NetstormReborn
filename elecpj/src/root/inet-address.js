@@ -33,3 +33,6 @@ export function parseRootInetAddress(input) {
 
 // CPP와 같은 loopback/RFC1918/link-local IPv4만 선택한다. 공용 주소나 임의의 대체 loopback을 만들지 않는다.
 export function isRootLanIpv4(bytes) { return bytes?.length === 4 && (bytes[0] === 127 || bytes[0] === 10 || (bytes[0] === 172 && bytes[1] >= 16 && bytes[1] <= 31) || (bytes[0] === 192 && bytes[1] === 168) || (bytes[0] === 169 && bytes[1] === 254)); }
+
+// 로그인 상대의 실제20BYTE 주소를 판정한다. 사용: isRootPeerAllowed(address, allowRemote). 기본은 LAN 범위, allowRemote면 공인 유니캐스트(첫 바이트1~223)까지다. (cpppj 1562 RootPeerAddressAllowed, 2026-12-26 EL-RMT-02)
+export function isRootPeerAllowed(address, allowRemote) { const peer = address.subarray(4, 8); return (address[0] | (address[1] << 8)) === 2 && (isRootLanIpv4(peer) || (allowRemote === true && peer[0] > 0 && peer[0] < 224)); }

@@ -3,7 +3,8 @@
 // 프로세스 최초 BSS0과 pendingCount의 PE 초기1을 구성한다. 재초기화는 후속 Lifecycle의 선택된 칸만 지운다.
 export function createRootConnectionState() {
     return { transceivers: new Uint32Array(256), pending: new Uint32Array(32), challenges: new Uint32Array(51), pendingCount: 1, pendingInitialized: 0,
-        modeFlags: 0, localLaunch: 0, assertions: 0, exitRequested: 0, udpBroadcastId: 0, ipxBroadcastId: 0, challengeStateCount: 0 };
+        modeFlags: 0, localLaunch: 0, assertions: 0, exitRequested: 0, udpBroadcastId: 0, ipxBroadcastId: 0, challengeStateCount: 0,
+        allowRemoteConnections: false }; // 다른 네트워크 참가자의 TCP 수락·로그인 허용이다. 설정을 읽기 전에는 LAN 한정이다(2026-12-26 EL-RMT-02).
 }
 
 // 최초 네트워크 전역의 BSS0과 이전 참가자 수의 PE 초기1을 구성한다.
