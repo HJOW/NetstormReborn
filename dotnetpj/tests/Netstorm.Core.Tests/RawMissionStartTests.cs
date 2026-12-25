@@ -150,4 +150,22 @@ public sealed class RawMissionStartTests
         Assert.Equal(1u, gate.Started);
     }
 
+
+    /// <summary>실제 게임 전역을 연결한 보조 상태는 쓰는 즉시 그 전역이 바뀌고, 연결하지 않으면 자체 값만 바뀌는지 확인한다.</summary>
+    /// <remarks>대본의 moreGeysers와 allowAnyCapture가 게임에 전달되지 않던 결함의 회귀 검사로 2026-12-25 2.470에서 추가했다.</remarks>
+    [Fact]
+    public void SharedAuxWritesTheRealGlobals()
+    {
+        var game = new RawGameAuxState { OrdinaryGeysers = 7, AllowAnyCapture = 3 };
+        var linked = new MissionStartAux { Shared = game };
+        // 연결 직후에는 이미 있던 전역 값이 그대로 보인다.
+        Assert.Equal((7u, 3), (linked.OrdinaryGeysers, linked.AllowAnyCapture));
+        linked.OrdinaryGeysers = 1;
+        linked.AllowAnyCapture = -1;
+        Assert.Equal((1u, -1), (game.OrdinaryGeysers, game.AllowAnyCapture));
+        // 연결하지 않은 상태는 전역을 건드리지 않는다.
+        var alone = new MissionStartAux { OrdinaryGeysers = 0, AllowAnyCapture = 5 };
+        Assert.Equal((0u, 5), (alone.OrdinaryGeysers, alone.AllowAnyCapture));
+        Assert.Equal((1u, -1), (game.OrdinaryGeysers, game.AllowAnyCapture));
+    }
 }

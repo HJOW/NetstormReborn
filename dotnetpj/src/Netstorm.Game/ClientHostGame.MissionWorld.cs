@@ -158,6 +158,9 @@ public sealed partial class ClientHostGame
         // 원문 State7 끝처럼 천둥·고래 주변음의 다음 기한을 미션 진입 10초 뒤로 다시 잡는다. 메뉴에서 잡힌 기한을 이어 쓰지 않는다.
         // 근거: cpppj RawCampaignSessionLogin.inc 353행 ResetAmbientSoundDeadline. 2026-12-25 2.469
         _localState.ActivityEnd.Value = _surfaceGlobals.WallSeconds() + 10;
+        // 원문은 미션에 들어간 첫 프레임에 참가자 로그인이 끝나지 않아 간헐천을 보충하지 않고 다음 기한만 30초 뒤로 잡는다.
+        // DN은 같은 프레임에 월드 적재까지 끝내므로 그 기한을 여기서 잡는다. 없으면 시작하자마자 간헐천이 하나 더 생긴다. 2026-12-25 2.470
+        _gameplay.GameAux.SecondaryGeyserDeadline = _clientClock.Frame.Value.Game + RawBattleResourceFrame.SingleGeyserSeconds;
     }
 
     /// <summary>같은 State7 부모에서 제품 미션 월드의 완료 설치 게이트를 확인한다.</summary>

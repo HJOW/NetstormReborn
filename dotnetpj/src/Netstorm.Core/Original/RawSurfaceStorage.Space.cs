@@ -46,6 +46,7 @@ public sealed partial class RawSurfaceStorage
             post.SetIslandPrefix((sid, flags) => ConnectionsExecutor().IslandPostPopPrefix(sid, flags)); post.SetSurfacePrefix((sid, flags) => SurfaceExecutor().Prefix(sid, flags));
             // 분배보다 먼저 설치를 요청한 세션 자산 몸체를 같이 연결한다.
             if (_sessionAssetPostPop is not null) post.SetAssetPostPop(_sessionAssetPostPop);
+            if (_sessionPostPop is not null) post.SetSessionPostPop(_sessionPostPop);
             _postPopExecutor = post;
         }
         return _postPopExecutor;

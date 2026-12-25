@@ -25,11 +25,6 @@ public sealed partial class HostSession
     /// <summary>같은 현재 세션의 실제 0x6c 장치다. 2026-12-02 H-1f1b21b2에서 추가됐다.</summary>
     private MoneyNoticeDevices? _worldMoneyNotice;
 
-    /// <summary>원문 여섯 SP 지급 간격이다. 2026-12-02 H-1f1b21b2에서 추가됐다.</summary>
-    private static readonly int[] IncomePeriods = [0, 30, 60, 120, 300, 600];
-    /// <summary>원문 네 지급액이다. 2026-12-02 H-1f1b21b2에서 추가됐다.</summary>
-    private static readonly int[] IncomeAmounts = [500, 1000, 2500, 5000];
-
     /// <summary>실제 안내/방송/부족분/가산이 준비된 뒤 0x6c 장치를 한 번 연결한다.</summary>
     public void BuildMoneyNoticeWorldDevices(Action<uint, uint, int> notice, Action<byte[]> broadcast, Action<uint, uint, float, float, uint, uint> chargeShortfall, Action<uint, float> addOwner, Action<float> addLocal)
     {
@@ -37,22 +32,6 @@ public sealed partial class HostSession
         if (_playerRecordsReleased) throw new ObjectDisposedException(nameof(HostSession), "송금 장치 설치의 Player 뷰가 반납됨");
         if (_worldMoneyNotice is not null) throw new InvalidOperationException("송금 안내 장치 중복 연결");
         _worldMoneyNotice = new MoneyNoticeDevices { Notice = notice, Broadcast = broadcast, ChargeShortfall = chargeShortfall, AddOwner = addOwner, AddLocal = addLocal };
-    }
-
-    /// <summary>같은 실제 표로 지급 간격을 읽는다.</summary>
-    private int ReadIncomePeriod()
-    {
-        byte[] options = BattleOptions;
-        if (options.Length != 87 || options[20] >= IncomePeriods.Length) throw new ArgumentOutOfRangeException(nameof(options), "전투 자원 옵션의 실제 표 범위");
-        return IncomePeriods[options[20]];
-    }
-
-    /// <summary>같은 실제 표로 지급액을 읽는다.</summary>
-    private int ReadIncomeAmount()
-    {
-        byte[] options = BattleOptions;
-        if (options.Length != 87 || options[21] >= IncomeAmounts.Length) throw new ArgumentOutOfRangeException(nameof(options), "전투 자원 옵션의 실제 표 범위");
-        return IncomeAmounts[options[21]];
     }
 
     /// <summary>원격 전투의 0x6c 장치를 이 세션의 보상·건설·방송으로 묶는다(cpp 45c3c0의 같은 효과).</summary>
@@ -97,8 +76,8 @@ public sealed partial class HostSession
         }
         if (span[6] == 2)
         {
-            if (ReadIncomePeriod() == 0) return;
-            if (amount != ReadIncomeAmount()) return;
+            if (RawBattleResourceOptions.IncomePeriod(BattleOptions) == 0) return;
+            if (amount != RawBattleResourceOptions.IncomeAmount(BattleOptions)) return;
             (devices.Notice ?? throw new InvalidOperationException("송금 안내의 실제 상태 표시 미연결"))(18, span[5], amount);
         }
         uint recipient = span[4];

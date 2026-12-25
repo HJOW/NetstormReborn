@@ -1464,6 +1464,8 @@ public sealed partial class ClientHostGame : Game
         }
         // 메뉴의 번개/장기 프로세스도 같은 원문 Kernel 위치에서 실행한다. Movie 잠금은 그대로 건너뛴다.
         else if (_clientClock.Initialized && !movieLocked) _kernel.RunFrame();
+        // 원문 439b34: 월드 프레임 뒤·전투 종료 판정 앞에서 마법 결정·주기 수입·간헐천 보충의 기한을 처리한다. 2026-12-25 DN 2.470
+        if (_clientClock.Initialized && !movieLocked) PollNativeBattleResources();
         // 원문 439b3e: 주기 저장 뒤·시간 안내 앞에서 네트워크 전투의 종료를 판정한다. 2026-12-23 DN 2.394
         if (!movieLocked) PollNativeBattleCompletion();
         // 전투 중 T로 켠 게임 시간 안내를 매 프레임 갱신한다. 근거: cpppj ClientMain.cpp 652행. 2026-12-22 DN-BRKEY-1-02

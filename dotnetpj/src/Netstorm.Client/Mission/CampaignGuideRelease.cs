@@ -55,7 +55,7 @@ public static class CampaignGuideRelease
         if (owner.Runtime is { Guided: true } runtime)
         {
             var game = surface.Gameplay;
-            var start = new MissionStartGlobals { SharedDenySalvage = game.DenySalvageBox, SharedDenyAscend = game.DenyAscendBox };
+            var start = new MissionStartGlobals { SharedDenySalvage = game.DenySalvageBox, SharedDenyAscend = game.DenyAscendBox, Aux = new() { Shared = game.GameAux } };
             RawTutorialMissionRelease.ReleaseUsingCurrentBrains(start, runtime.Gate, tutorial,
                 allow => TotalMade.SetAllowAll(restrictions, unchecked((int)allow)), () => RemoveCurrentGuideBrains(game), ReleaseBase);
         }

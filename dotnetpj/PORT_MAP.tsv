@@ -2138,6 +2138,10 @@ cpppj/src/o/RawBattleBroadcast.h	Netstorm.Core/Original/RawWorldRuntimeHooks.cs	
 cpppj/src/o/RawBattleBroadcast.h	Netstorm.Net/RawBattleBroadcast.cs	77a0c3a47d5e54547da7fb0bb242161c3cd8020b	port
 cpppj/src/o/RawBattleCompletion.cpp	Netstorm.Core/Original/RawBattleCompletion.cs	3f766a97f7c4d5b290c195754be66a7ee5b929be	port
 cpppj/src/o/RawBattleCompletion.h	Netstorm.Core/Original/RawBattleCompletion.cs	3f766a97f7c4d5b290c195754be66a7ee5b929be	port
+cpppj/src/o/RawBattleResourceFrame.cpp	Netstorm.Core/Original/RawBattleResourceFrame.cs	d913ec6a5031704c200dc94c05fdb0257c455bcb	session
+cpppj/src/o/RawBattleResourceFrame.h	Netstorm.Core/Original/RawBattleResourceFrame.cs	d913ec6a5031704c200dc94c05fdb0257c455bcb	session
+cpppj/src/o/RawBattleResourceOptions.cpp	Netstorm.Core/Original/RawBattleResourceOptions.cs	53df9e6153602273edc3fc9428b342c04a78a5b0	session
+cpppj/src/o/RawBattleResourceOptions.h	Netstorm.Core/Original/RawBattleResourceOptions.cs	53df9e6153602273edc3fc9428b342c04a78a5b0	session
 cpppj/src/o/RawBattleIsland.cpp	Netstorm.Core/Original/RawBattleIsland.cs	dc6d19331da4212a048b85c6ad0d609cfe9f1c93	session
 cpppj/src/o/RawBattleIsland.h	Netstorm.Core/Original/RawBattleIsland.cs	dc6d19331da4212a048b85c6ad0d609cfe9f1c93	session
 cpppj/src/o/RawBattleNuggetPlacement.cpp	Netstorm.Core/Original/RawBattleNuggetPlacement.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	L1

@@ -180,6 +180,21 @@ public sealed partial class RawPostPop
     }
     /// <summary>등록한 접두가 현재 실제 가상 표를 처리하는지 확인한다.</summary>
     public bool HandlesBomb(int sid) => _bombPostPop is not null && _bombPostPop.Handles(sid);
+    /// <summary>저장소 분배가 처리하지 못하는 전용 몸체를 맡을 현재 세션의 분배다.</summary>
+    private RawPostPop? _sessionPostPop;
+    /// <summary>현재 세션의 분배를 저장소 분배의 대체 처리기로 등록하며 null이면 반납한다.</summary>
+    /// <param name="session">같은 풀과 같은 장부를 쓰는 세션 분배다.</param>
+    /// <exception cref="ArgumentException">풀이 다르거나 자기 자신을 넘겼을 때다.</exception>
+    /// <remarks>
+    /// 사용법은 세션이 월드 분배를 만든 직후 등록하고 월드를 반납할 때 null로 뗀다. cpppj는 두 분배가 같은 객체라 할 일이 없다.
+    /// 2026-12-25 2.470에서 붙잡힌 사제를 태운 운반체의 예고 그림이 저장소 Pop으로 만들어질 때 종료되던 것을 고치며 추가했다.
+    /// </remarks>
+    public void SetSessionPostPop(RawPostPop? session)
+    {
+        if (session is not null && (ReferenceEquals(session, this) || !ReferenceEquals(session._pool, _pool)))
+            throw new ArgumentException("세션 분배/저장소 분배 풀 불일치", nameof(session));
+        _sessionPostPop = session;
+    }
     /// <summary>짧은 Session/World 대여만 반납하고 장기 기본 장치·TYPE·목록·공통 깊이는 유지한다.</summary>
     public void ReleaseRuntimeBindings()
     {
@@ -248,6 +263,8 @@ public sealed partial class RawPostPop
             {
                 if ((flags & 1) != 0) { Action<int, uint> selected = _teleportPrefix ?? throw new InvalidOperationException("Teleport 선택 생성 접두 미연결"); selected(sid, flags); }
             }
+            // 저장소 분배에 없는 사제·크랩 같은 전용 몸체는 같은 장부를 쓰는 현재 세션 분배가 전체를 처리한다. 2026-12-25 2.470에서 추가했다.
+            else if (_sessionPostPop is { } session && session.HandlesDerived(sid)) { session.DispatchPostPop(sid, flags); return; }
             // 실제 선택된 슬롯·타입·가상표를 함께 남겨 미연결 파생의 원인을 추적한다.
             else if (!OriginalPopDisplay.Supports(_pool.Edition, Read(_pool.Slot(sid), 0, 4), flags))
                 throw new InvalidOperationException($"현재 가상 후처리 몸체 미복원: SID {sid}, TYPE {_pool.Slot(sid)[10]}, 가상표 0x{Read(_pool.Slot(sid), 0, 4):x8}, 기본자원분배={_defaultResourcePostPop is not null}");

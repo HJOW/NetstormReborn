@@ -40,7 +40,7 @@ public sealed partial class ClientHostGame
     {
         var startup = _startup ?? throw new InvalidOperationException("Guide 명령의 실제 시작 설정 없음");
         var menuInput = _menuInput ?? throw new InvalidOperationException("Guide 명령의 실제 메뉴 입력 없음");
-        var start = new MissionStartGlobals { SharedDenySalvage = _gameplay.DenySalvageBox, SharedDenyAscend = _gameplay.DenyAscendBox };
+        var start = new MissionStartGlobals { SharedDenySalvage = _gameplay.DenySalvageBox, SharedDenyAscend = _gameplay.DenyAscendBox, Aux = new() { Shared = _gameplay.GameAux } };
         // 실제 AI brains 반납은 현재 detach된 미션 범위 참여자를 쓴다. R6 live 틱이 연결되면 같은 세션의 실제 brains로 교체한다.
         var players = new PlayerParticipation(new byte[9 * PlayerParticipation.PlayerStride], new uint[9 * PlayerParticipation.PlayerCount], new byte[9], new(), new());
         _nativeGuideOwner = new GuideMissionOwner(startup.Configuration, _driver.Input, _scriptStrings, players, start,

@@ -62,6 +62,29 @@ public sealed partial class RawSurfaceStorage
         _postPopExecutor?.SetAssetPostPop(null);
     }
 
+    /// <summary>저장소 분배에 없는 전용 몸체를 맡는 현재 세션의 분배다. 저장소 분배가 나중에 만들어져도 같은 분배를 쓴다.</summary>
+    private RawPostPop? _sessionPostPop;
+
+    /// <summary>세션의 월드 분배(사제·크랩 등)를 저장소 분배의 대체 처리기로 설치한다.</summary>
+    /// <param name="body">같은 Pool과 같은 장부를 쓰는 현재 월드의 분배다.</param>
+    /// <remarks>사용법은 세션이 월드 분배를 만든 직후 부른다. 2026-12-25 2.470에서 운반체에 실린 사제의 예고 그림 때문에 종료되던 것을 고치며 추가했다.</remarks>
+    public void BindSessionPostPop(RawPostPop body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        _sessionPostPop = body;
+        _postPopExecutor?.SetSessionPostPop(body);
+    }
+
+    /// <summary>반납하는 세션의 분배가 아직 설치돼 있을 때만 저장소 분배에서 뗀다.</summary>
+    /// <param name="body">반납하는 세션이 설치했던 분배다.</param>
+    /// <remarks>사용법은 세션 반납에서 부른다. 같은 저장소를 쓰는 다음 세션의 설치는 지우지 않는다. 2026-12-25 2.470에서 추가했다.</remarks>
+    public void ReleaseSessionPostPop(RawPostPop body)
+    {
+        if (!ReferenceEquals(_sessionPostPop, body)) return;
+        _sessionPostPop = null;
+        _postPopExecutor?.SetSessionPostPop(null);
+    }
+
     /// <summary>현재 Native 가상표의 실제 자원 몸체를 선택하며 접두만 있는 몸체 뒤 공통 깊이는 한 번 줄인다.</summary>
     private void DispatchNativeResourcePostPop(int sid, uint flags)    {
         uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));

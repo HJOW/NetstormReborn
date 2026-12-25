@@ -122,6 +122,8 @@ public sealed partial class HostSession
         // 요새/지형과 같은 실제 건물 옆면을 공유해 신규 건물의 공간 등록과 완료 재등록을 처리한다.
         pop.SetBuildingSide(_fortBuilding); unpop.SetBuildingSide(_fortBuilding);
         _livePostPop = inner; _livePop = pop; _liveUnpop = unpop;
+        // 저장소 분배로 만들어지는 사제·크랩 예고 그림도 이 월드의 전용 몸체가 처리하게 한다. 2026-12-25 2.470에서 추가했다.
+        if (_surfaceStorage is { } fallbackStorage && fallbackStorage.UsesNativeTransmissionDevices()) fallbackStorage.BindSessionPostPop(inner);
         _liveFrame = new SquidFrame(Pool, types, SquidFrameBinding.MakeSquidFrameHooks(Pool, types, display, unpop, pop));
         _liveFrame.BindCurrentTypes(types);
         // Native만 같은 장기 pre/post 깊이를 빌리고 독립 typed 경로는 기존 지역 삭제 본체를 유지한다.
@@ -250,6 +252,7 @@ public sealed partial class HostSession
         }
         // 저장소 분배에 설치한 자산 몸체는 이 세션 장치를 가리키므로 먼저 뗀다.
         if (_vortexAssetPostPop is not null) _surfaceStorage?.ReleaseSessionAssetPostPop(_vortexAssetPostPop);
+        if (_livePostPop is not null) _surfaceStorage?.ReleaseSessionPostPop(_livePostPop);
         ReleaseCarrierDropWorld();
         ReleaseObjectCommandWorld();
         ReleaseCarrierPickupWorld();

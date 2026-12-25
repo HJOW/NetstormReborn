@@ -21,10 +21,26 @@ public sealed class MissionStartState
 /// <summary>월드가 공유할 수 있는 사제 포획과 일반 간헐천 설정 저장소다.</summary>
 public sealed class MissionStartAux
 {
+    /// <summary>실제 게임의 보조 전역이다. 주면 두 값을 이곳에 바로 쓰고, 없으면(독립 시험) 자체 값을 쓴다.</summary>
+    /// <remarks>제품에서 연결하지 않아 대본의 moreGeysers와 allowAnyCapture가 게임에 전달되지 않던 것을 2026-12-25 2.470에서 고쳤다.
+    /// 근거: cpppj RawCampaignSession.cpp의 missionStart.sharedAllowAnyCapture·sharedOrdinaryGeysers.</remarks>
+    public RawGameAuxState? Shared { get; init; }
+    /// <summary>연결된 전역이 없을 때 쓰는 포획 허용 값이다.</summary>
+    private int _allowAnyCapture;
+    /// <summary>연결된 전역이 없을 때 쓰는 간헐천 보충 금지 값이다.</summary>
+    private uint _ordinaryGeysers;
     /// <summary>모든 포획 허용의 원본 signed DWORD다.</summary>
-    public int AllowAnyCapture { get; set; }
-    /// <summary>일반 간헐천 생성 여부의 원본 DWORD다.</summary>
-    public uint OrdinaryGeysers { get; set; }
+    public int AllowAnyCapture
+    {
+        get => Shared is { } shared ? shared.AllowAnyCapture : _allowAnyCapture;
+        set { if (Shared is { } shared) shared.AllowAnyCapture = value; else _allowAnyCapture = value; }
+    }
+    /// <summary>간헐천 보충을 하지 않는지의 원본 DWORD다. 대본의 moreGeysers가 0이면 1이다.</summary>
+    public uint OrdinaryGeysers
+    {
+        get => Shared is { } shared ? shared.OrdinaryGeysers : _ordinaryGeysers;
+        set { if (Shared is { } shared) shared.OrdinaryGeysers = value; else _ordinaryGeysers = value; }
+    }
 }
 
 /// <summary>미션 시작이 읽거나 쓰는 현재 전역 및 공유 보조 상태다.</summary>
