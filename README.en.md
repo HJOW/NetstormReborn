@@ -46,7 +46,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | Wide resolutions, full screen, FSR | ✅ | ✅ physical display and 4K not checked | ✅ fits the window (no settings) | ◐ FSR 1.0 and AA done; other GPUs and multi-monitor not checked |
 | Graphics API choice (Vulkan, DirectX 12) | — | ✅ Vulkan (default) and DirectX 12; other GPUs and ARM64 not checked | — | — |
 | User-folder saves, logs, Reset All | ✅ | ✅ | ✅ browser storage | ✅ |
-| Modding with the shared mod API | ✅ QuickJS | ✕ porting plan only | ✅ reference implementation | ✅ |
+| Modding with the shared mod API | ✅ QuickJS | ✅ QuickJS | ✅ reference implementation | ✅ |
 | Output frames: basic/enhanced | ✅ | ✅ | basic only (enhanced locked) | basic only (enhanced locked) |
 | Tutorial next-step guidance | ✅ | ◐ checked at each aspect ratio; distribution build and full screen not checked | ✅ | ✅ |
 | Long press as right click | ✅ | ◐ UI, Options and world (meta map remains) | ✅ including the piece-rotation button | ✅ rotation button not yet checked in a real window |

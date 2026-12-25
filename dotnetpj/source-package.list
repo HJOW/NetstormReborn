@@ -55,3 +55,5 @@ match docs enhanced-assets-*.md
 match docs korean-unit-names.md
 match docs language-expansion-20261129.md
 dir docs/formats
+# 배포 ZIP에 넣는 모드 제작 안내
+dir docs/modding

@@ -1,6 +1,6 @@
 # NetStorm 11.01 MOD development guide
 
-[한국어](mod-development.ko.md) · API **0.1.0**, package format **1**, based on CPP product 1428/distribution 1429 and subsequent documentation work, 2026-11-30. The game version 11.01 and API version are independent.
+[한국어](mod-development.ko.md) · API **0.1.0**, package format **1**, as of 2026-12-25. The game version 11.01 and API version are independent.
 
 <a id="support"></a>
 ## Supported platforms
@@ -11,7 +11,8 @@ A MOD is a JavaScript ES module that receives events, reads public snapshots and
 | --- | --- |
 | cpppj/Windows | QuickJS-ng 0.18.0, a separate VM per MOD. Single-player, matching local TCP/IP battles, existing-ID recovery, management and distribution are validated. Editor MODs and new-ID joining during a battle are unsupported |
 | webpj | Shared package/API, reference implementation and management are available. A dedicated Worker runs inside an opaque-origin iframe. Browser MODs do not support multiplayer or the same hard heap/stack byte caps as QuickJS |
-| dotnetpj | The shared contract and CPP port plan are documented. Development is paused at product 1.274; the MOD engine/game integration and distribution are unimplemented. CPP validation does not establish DN support |
+| elecpj | Same API and execution model as webpj. Also runs in local TCP/IP battles and existing-ID recovery, and can share a battle with cpppj and dotnetpj |
+| dotnetpj/Windows | Same QuickJS-ng 0.18.0 engine and limits as cpppj. Supports single-player, local TCP/IP battles, existing-ID recovery and the management screen. Editor MODs and new-ID joining during a battle are unsupported |
 
 CPP validation covers recorded entry/waiting, input, production/construction and TCP recovery cases. It does not establish complete natural campaign playthroughs, physical LAN tests or other OS/ARM support. See the [CPP distribution gate](../exe/cpp-mod-distribution-1429-20261130.md) and [DN plan](../dotnet-modding-port-plan-20261130.md).
 
@@ -146,7 +147,7 @@ Use event `gameSeconds` and differences between samples. Date/performance, timer
 | Commands/results/logs | 8 commands and 8 logs per event; 16 result items per result event |
 | Log string/boundary message | 1,024 UTF16 units / 65,536 UTF8 bytes |
 | Registration/event time | 1,000ms |
-| CPP QuickJS heap/stack | 16,777,216B / 262,144B per MOD. The web profile lacks equivalent hard byte caps |
+| cpppj and dotnetpj QuickJS heap/stack | 16,777,216B / 262,144B per MOD. The web profile and elecpj lack equivalent hard byte caps |
 | Tick | One game second; at most once per boundary |
 | LAN configuration | 4,096B; 8 active MODs |
 
@@ -157,9 +158,9 @@ If the currently installed normalized source matches the failing instance, its n
 <a id="installation-lan"></a>
 ## Storage, updates and LAN
 
-CPP uses `%USERPROFILE%\Saved Games\Netstorm\` with `Mods/<id>/`, `Saves/mods.json` and `logs/`. Test tools may select an isolated root with `NETSTORM_USER_DATA`. Use explicit management-screen replacement instead of modifying installed assets. Final Reset All confirmation deletes installed MODs, settings and progress, then exits; CustomMaps/logs are preserved. The web profile uses the `netstorm.mods.v0` localStorage key.
+On Windows, cpppj, dotnetpj and elecpj use `%USERPROFILE%\Saved Games\Netstorm\` with `Mods/<id>/`, `Saves/mods.json` and `logs/`. Test tools may select an isolated root with `NETSTORM_USER_DATA`. Use explicit management-screen replacement instead of modifying installed assets. Final Reset All confirmation deletes installed MODs, settings and progress, then exits; CustomMaps/logs are preserved. The web profile uses the `netstorm.mods.v0` localStorage key.
 
-CPP LAN peers must have matching active IDs, exact versions, normalized package SHA256 and trusted API/fixed-math source bytes. The **active** list is ASCII-ID sorted; disabled installed packages are not part of it. Admission rejects in this order: `modListMismatch` → `modVersionMismatch` → `modContentMismatch` → `modRuntimeMismatch`. Matching EXE/DLL version labels or filenames alone do not establish compatibility. Start with the same CPP distribution and import the same MOD packages on every peer.
+LAN peers must have matching active IDs, exact versions, normalized package SHA256 and trusted API/fixed-math source bytes. The **active** list is ASCII-ID sorted; disabled installed packages are not part of it. Admission rejects in this order: `modListMismatch` → `modVersionMismatch` → `modContentMismatch` → `modRuntimeMismatch`. Matching EXE/DLL version labels or filenames alone do not establish compatibility. Start with the same 11.01 distribution and import the same MOD packages on every peer.
 
 Each battle freezes its source/configuration/seed. Management replacement, disabling and removal change only the next configuration. **Existing participant-ID recovery retains the original source/seed and that participant's local fault-stop state.** Enabling the next setting does not clear a fault in the recovered battle. Recovery files are host-managed; do not edit/copy them to bypass agreement. New-ID joining and automatic conversion between different MOD configurations are unsupported. Each MOD schedules its participant's local input, and native networking transports the game results.
 

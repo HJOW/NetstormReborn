@@ -331,6 +331,83 @@ function Get-PublishItems {
     return [pscustomobject]@{ Items = $items; Skipped = $skipped }
 }
 
+# 공통 모드 예제의 설치 방법이다. 영어 사용자도 볼 수 있게 두 언어로 쓴다. (2026-12-25 DN 2.459, MOD-5c)
+function New-ModExamplesText {
+    $lines = @(
+        'NetStorm 11.01 MOD 예제 / MOD samples (API 0.1.0)',
+        '',
+        'hello-observer.nsmod.json: 시작할 때 로그 파일을 열고 게임 상태·선택·난수를 기록합니다. 처음 볼 예제입니다.',
+        'session-observer.nsmod.json: 같은 내용을 INFO로만 기록합니다. 경고나 오류가 없으면 로그 파일이 생기지 않습니다.',
+        'tcp-probe.nsmod.json: LAN 전투의 난수를 기록하고 p 키로 사제를 선택합니다.',
+        '',
+        '1. Options > Manage Mods > Import File 에서 이 폴더의 파일을 고릅니다. 자동으로 설치되지 않습니다.',
+        '2. 가져온 모드는 꺼져 있습니다. Enable 을 누르면 다음 미션이나 전투부터 동작합니다.',
+        '3. 결과는 %USERPROFILE%\Saved Games\Netstorm\logs\ 의 로그에서 봅니다.',
+        '4. LAN 전투는 모든 참가자의 켜진 모드가 같아야 시작합니다. cpppj·elecpj 11.01 과도 같은 조건으로 만납니다.',
+        '모드 만드는 방법은 docs\modding\mod-development.ko.md 에 있습니다.',
+        '',
+        'hello-observer opens a log when a mission starts and records state, selection and random samples. Start here.',
+        'session-observer records the same data at INFO level only, so no log file appears unless a warning or error occurs.',
+        'tcp-probe records LAN random samples and selects your priest with the p key.',
+        '',
+        '1. Choose Options > Manage Mods > Import File and select a file in this folder. Samples are not installed automatically.',
+        '2. Imported mods start disabled. Enable one, then start the next mission or battle.',
+        '3. Read the results in %USERPROFILE%\Saved Games\Netstorm\logs\.',
+        '4. A LAN battle starts only when every player has the same enabled mods. This also applies to cpppj and elecpj 11.01 players.',
+        'See docs\modding\mod-development.en.md to write your own mod.')
+    return (($lines -join "`r`n") + "`r`n")
+}
+
+# 제작 안내의 링크를 ZIP 안의 실제 경로로 바꾼다. ZIP에 넣지 않는 자료는 저장소 경로만 글로 남긴다.
+# (2026-12-25 DN 2.459, MOD-5c. cpppj 배포 스크립트의 같은 함수를 따랐다)
+function New-ModGuideText {
+    param([string] $GuidePath)
+    $links = @{
+        'mod-development.ko.md' = 'mod-development.ko.md'
+        'mod-development.en.md' = 'mod-development.en.md'
+        '../../shared/modding/v0/examples/hello-observer.nsmod.json' = '../../examples/modding/hello-observer.nsmod.json'
+        '../../shared/modding/v0/examples/session-observer.nsmod.json' = '../../examples/modding/session-observer.nsmod.json'
+        '../../shared/modding/lan-v1/examples/tcp-probe.nsmod.json' = '../../examples/modding/tcp-probe.nsmod.json'
+        '../../shared/modding/v0/contract.json' = '../../modding/v0/contract.json'
+        '../../shared/modding/v0/manifest.schema.json' = '../../modding/v0/manifest.schema.json'
+        '../../cpppj/third_party/quickjs-ng/provenance.json' = '../../third-party/quickjs-ng/provenance.json'
+        '../../cpppj/third_party/acorn/provenance.json' = '../../third-party/acorn/provenance.json'
+        '../../cpppj/assets/modding/v0/math-sources.json' = '../../modding/v0/math-sources.json'
+    }
+    $text = [System.IO.File]::ReadAllText($GuidePath, [System.Text.Encoding]::UTF8)
+    return [regex]::Replace($text, '\[([^\]]+)\]\(([^)]+)\)', {
+        param($match)
+        $label = $match.Groups[1].Value
+        $target = $match.Groups[2].Value
+        if ($links.ContainsKey($target)) { return '[' + $label + '](' + $links[$target] + ')' }
+        if ($target -match '^[a-z]+://' -or $target.StartsWith('#')) { return $match.Value }
+        return $label + ' (source checkout: `' + $target + '`)'
+    })
+}
+
+# 모드 예제·계약·제작 안내를 목록에 더한다. 엔진과 신뢰 자료는 게시 결과에 이미 들어 있다. 사용자가 설치한 모드는 찾지 않는다.
+# (2026-12-25 DN 2.459, MOD-5c)
+function Add-ModdingItems {
+    param($Items)
+    $shared = Join-Path $RepoRoot 'shared/modding'
+    # 배포 경로와 저장소 원천을 짝지어 넣는다. 하나라도 없으면 Add-FileItem 이 멈춘다.
+    foreach ($pair in @(
+            @('modding/v0/contract.json', 'v0/contract.json'), @('modding/v0/manifest.schema.json', 'v0/manifest.schema.json'),
+            @('modding/lan-v1/contract.json', 'lan-v1/contract.json'),
+            @('examples/modding/hello-observer.nsmod.json', 'v0/examples/hello-observer.nsmod.json'),
+            @('examples/modding/session-observer.nsmod.json', 'v0/examples/session-observer.nsmod.json'),
+            @('examples/modding/tcp-probe.nsmod.json', 'lan-v1/examples/tcp-probe.nsmod.json'))) {
+        $source = Join-Path $shared $pair[1]
+        if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "모드 배포 자료가 없습니다: $source" }
+        Add-FileItem -Items $Items -Entry ($PackageRootName + '/' + $pair[0]) -Source $source
+    }
+    Add-TextItem -Items $Items -Entry ($PackageRootName + '/examples/modding/README.txt') -Text (New-ModExamplesText)
+    # 한국어와 영어 제작 안내를 링크만 고쳐 넣는다.
+    foreach ($name in @('mod-development.ko.md', 'mod-development.en.md')) {
+        Add-TextItem -Items $Items -Entry ($PackageRootName + '/docs/modding/' + $name) -Text (New-ModGuideText -GuidePath (Join-Path $RepoRoot ('docs/modding/' + $name)))
+    }
+}
+
 # NuGet 전역 패키지 폴더 경로를 돌려준다. NUGET_PACKAGES 환경 변수를 먼저 보고, 없으면 사용자 폴더의 기본 위치를 쓴다.
 # (2026-10-23 신규. 라이선스 정보를 패키지 메타데이터에서 읽기 위해 추가)
 function Get-NuGetPackagesRoot {
@@ -509,17 +586,23 @@ function New-ReadmeText {
         '  enhanced\             옵션의 「향상된 에셋 사용」을 켰을 때 쓰는 두 배 크기 그림과 출처 고지',
         '  sources\libsmacker\   교체 가능한 영상 디코더의 대응 소스/빌드 방법/라이선스',
         '  NetstormScript.dll    모드 실행용 QuickJS-ng 엔진',
-        '  modding\v0\           모드 실행기와 검증기가 읽는 자료와 라이선스',
+        '  modding\              모드 실행기와 검증기가 읽는 자료·계약과 라이선스',
+        '  examples\modding\     가져와서 써 볼 수 있는 모드 예제와 설치 방법',
+        '  docs\modding\         모드 제작 안내 (한국어/영어)',
         '  third-party\          QuickJS-ng와 Acorn의 라이선스·출처',
         '  fonts\                외부 글꼴과 라이선스 (한국어·일본어 화면에 사용)',
         '  licenses\             제3자 구성 요소 라이선스',
         '  BUILD_INFO.txt        이 배포판을 만든 소스와 실행 파일 정보',
         '  LICENSE.txt           라이선스',
         '',
+        '[모드]',
+        '- Options > Manage Mods(모드 관리)에서 .nsmod.json 파일을 가져와 켭니다. 다음 미션이나 전투부터 동작합니다.',
+        '  처음에는 examples\modding\ 의 예제를 써 보세요. LAN 전투는 모든 참가자의 켜진 모드가 같아야 시작합니다.',
+        '',
         '[알림]',
         '- 개발 중인 클론이라 원본과 다른 동작이 남아 있을 수 있습니다. 튜토리얼·캠페인·스커미시·편집은 실행되지만',
         '  모든 미션을 끝까지 확인한 것은 아닙니다.',
-        '- 로컬 TCP/IP 멀티플레이는 접속, 전투 방, 전투 시작과 건설까지 확인했습니다. 승패·재접속·별도 PC 통신은 확인 전입니다.',
+        '- 로컬 TCP/IP 멀티플레이는 접속, 전투 방, 전투 시작과 건설, 끊긴 뒤 재접속까지 확인했습니다. 별도 PC 두 대의 통신은 확인 전입니다.',
         '  처음 서버를 열 때 Windows 방화벽 확인 창이 뜨면 개인 네트워크를 허용합니다.',
         '',
         '[How to run]',
@@ -528,7 +611,8 @@ function New-ReadmeText {
         $runtimeEn,
         '4. Settings, saves, custom maps and logs go to %USERPROFILE%\Saved Games\Netstorm\ (nothing is written to the install folder).',
         '5. Requires Windows 10/11 x64. Video output uses Vulkan by default; DirectX 12 can be chosen in Options > Graphics Mode (falls back to DirectX 12 and then OpenGL). Tutorials, campaigns, skirmish and the editor run, but not every mission has been played to the end.',
-        '6. Local TCP/IP multiplayer (server R.exe) works through joining, battle start and construction; victory, reconnection and play across two PCs are not verified yet.')
+        '6. Local TCP/IP multiplayer (server R.exe) works through joining, battle start, construction and reconnecting; play across two PCs is not verified yet.',
+        '7. Mods: import a .nsmod.json file in Options > Manage Mods and enable it for the next mission or battle. Samples are in examples\modding\, the authoring guide in docs\modding\.')
     return (($lines -join "`r`n") + "`r`n")
 }
 
@@ -726,6 +810,7 @@ try {
         }
     }
 
+    Add-ModdingItems -Items $items
     Add-TextItem -Items $items -Entry ($PackageRootName + '/README.txt') -Text (New-ReadmeText -EmbedRuntime ([bool]$SelfContained))
     $licensePath = Join-Path $RepoRoot 'LICENSE'
     if (Test-Path -LiteralPath $licensePath -PathType Leaf) {

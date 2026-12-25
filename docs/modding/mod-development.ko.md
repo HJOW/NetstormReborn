@@ -1,6 +1,6 @@
 # NetStorm 11.01 MOD 제작 안내
 
-[English](mod-development.en.md) · API **0.1.0**, 패키지 형식 **1**, 2026-11-30 CPP 제품1428/배포1429 이후 기준. 게임 버전11.01과 API 버전은 별개입니다.
+[English](mod-development.en.md) · API **0.1.0**, 패키지 형식 **1**, 2026-12-25 기준. 게임 버전11.01과 API 버전은 별개입니다.
 
 <a id="support"></a>
 ## 지원 범위
@@ -11,7 +11,8 @@ MOD는 JavaScript ES 모듈로 사건을 받아 공개 상태를 읽고 일반 �
 | --- | --- |
 | cpppj/Windows | QuickJS-ng0.18.0, 모드별 VM. 단일 플레이·일치하는 로컬 TCP/IP 전투·기존 ID 복구·관리/배포 검증 완료. 편집기와 새 ID 중도 참가는 지원하지 않음 |
 | webpj | 공통 패키지/API·기준 구현·관리 지원. 불투명 iframe 안 전용 Worker 사용. 브라우저 모드는 멀티플레이 대상이 아니며 QuickJS의 강제 메모리/스택 바이트 상한을 보장하지 않음 |
-| dotnetpj | 공통 계약과 CPP 단계의 이식 계획만 마련됨. 제품1.274에서 중지 중이며 실제 MOD 엔진/게임 연동·배포 미구현. CPP 결과를 DN 지원으로 해석하지 말 것 |
+| elecpj | webpj와 같은 API·실행 방식. 로컬 TCP/IP 전투와 기존 ID 복구에서도 동작하며 cpppj·dotnetpj와 같은 전투에 들어갈 수 있음 |
+| dotnetpj/Windows | cpppj와 같은 QuickJS-ng0.18.0과 한도. 단일 플레이·로컬 TCP/IP 전투·기존 ID 복구·관리 화면 지원. 편집기와 새 ID 중도 참가는 지원하지 않음 |
 
 CPP의 실제 검증은 진입/대기·입력·생산/건설·TCP 복구 등의 기록 범위입니다. 모든 시나리오 자연 완주·실물 LAN·다른 OS/ARM의 검증을 뜻하지 않습니다. [CPP 관문](../exe/cpp-mod-distribution-1429-20261130.md)·[DN 계획](../dotnet-modding-port-plan-20261130.md).
 
@@ -146,7 +147,7 @@ LAN 내용 해시는 파일의 보기 좋은 공백/바깥 줄바꿈이 아니�
 | 명령/결과/로그 | 사건당8명령·8로그, 결과 사건당16항목 |
 | 로그 문자열/경계 메시지 | 1,024 UTF16단위 / 65,536 UTF8바이트 |
 | 등록/사건 시간 | 1,000ms |
-| CPP QuickJS 메모리/스택 | 모드당16,777,216B / 262,144B. 웹은 같은 hard byte limit 없음 |
+| cpppj·dotnetpj QuickJS 메모리/스택 | 모드당16,777,216B / 262,144B. 웹과 elecpj는 같은 hard byte limit 없음 |
 | tick | 1게임초, 경계당 최대1회 |
 | LAN 구성 | 4,096B·최대8활성 |
 
@@ -157,9 +158,9 @@ LAN 내용 해시는 파일의 보기 좋은 공백/바깥 줄바꿈이 아니�
 <a id="installation-lan"></a>
 ## 저장·업데이트·LAN
 
-CPP 기본 사용자 경로는 `%USERPROFILE%\Saved Games\Netstorm\` 아래 `Mods/<id>/`, `Saves/mods.json`, `logs/`입니다. `NETSTORM_USER_DATA`는 검사 도구용 별도 루트를 지정할 수 있습니다. 설치 자산을 직접 바꾸는 대신 관리 화면에서 명시 교체하세요. Reset All 최종 확인은 설치 MOD·설정·진행도 지우고 종료하며 CustomMaps/logs는 보존합니다. 웹은 `localStorage`의 `netstorm.mods.v0`를 사용합니다.
+cpppj·dotnetpj·elecpj의 Windows 기본 사용자 경로는 `%USERPROFILE%\Saved Games\Netstorm\` 아래 `Mods/<id>/`, `Saves/mods.json`, `logs/`입니다. `NETSTORM_USER_DATA`는 검사 도구용 별도 루트를 지정할 수 있습니다. 설치 자산을 직접 바꾸는 대신 관리 화면에서 명시 교체하세요. Reset All 최종 확인은 설치 MOD·설정·진행도 지우고 종료하며 CustomMaps/logs는 보존합니다. 웹은 `localStorage`의 `netstorm.mods.v0`를 사용합니다.
 
-CPP LAN은 각 참가자가 같은 활성 목록/버전/정규화 패키지 SHA256·신뢰 API/고정 수학 바이트를 가져야 합니다. 관리 설치 목록 전체가 아니라 **활성** 목록을 ASCII ID순으로 비교합니다. `modListMismatch` → `modVersionMismatch` → `modContentMismatch` → `modRuntimeMismatch` 순으로 진입 전에 거부합니다. DLL/EXE 버전 표기나 파일 이름이 같다는 사실만으로 일치를 판정하지 마세요. 가장 쉬운 준비는 같은 CPP 배포와 같은 MOD 패키지를 각 참가자가 가져오는 것입니다.
+LAN 전투는 각 참가자가 같은 활성 목록/버전/정규화 패키지 SHA256·신뢰 API/고정 수학 바이트를 가져야 합니다. 관리 설치 목록 전체가 아니라 **활성** 목록을 ASCII ID순으로 비교합니다. `modListMismatch` → `modVersionMismatch` → `modContentMismatch` → `modRuntimeMismatch` 순으로 진입 전에 거부합니다. DLL/EXE 버전 표기나 파일 이름이 같다는 사실만으로 일치를 판정하지 마세요. 가장 쉬운 준비는 같은 11.01 배포와 같은 MOD 패키지를 각 참가자가 가져오는 것입니다.
 
 전투 시작 때 원문/설정/seed를 고정합니다. 관리 교체·끄기·삭제는 다음 설정만 바꾸고 현재 전투는 원문을 유지합니다. **기존 참가자 ID의 복구도 최초 원문/seed와 해당 참가자의 로컬 오류 중지를 유지**합니다. 다음 설정 Enable이 현재 복구 오류를 해제하지 않습니다. 복구 파일은 호스트가 관리하므로 직접 편집/복사해 합의를 우회하지 마세요. 새 ID 중도 참가와 서로 다른 모드 구성을 자동 변환하는 기능은 없습니다. 모드의 입력은 각 참가자 로컬 입력이며 원래 게임 네트워크가 결과를 전달합니다.
 
