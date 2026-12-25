@@ -1,0 +1,11 @@
+# R7-02 미션 완료 저장 대조(2026-12-25 DN 2.464). 1-1을 시작해 원문 성공 안내(Tell Succeeded)를 띄우면 본문의 Done 저장 명령이 실제로 실행된다. 미션을 떠난 뒤 장 목록에서 1-1 완료 표시와 1-2 잠금 해제를 본다.
+5	click	Campaign
+25	click	screen:510,404
+45	snapshot	{OUT}\done-01-locked.bmp
+50	click	screen:500,422
+200	script-command	Tell,Succeeded
+225	snapshot	{OUT}\done-02-success.bmp
+230	click	Leave Missions
+300	click	Campaign
+320	click	screen:510,404
+340	snapshot	{OUT}\done-03-unlocked.bmp

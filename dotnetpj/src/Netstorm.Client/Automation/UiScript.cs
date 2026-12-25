@@ -351,6 +351,9 @@ public sealed class UiScriptRunner
             modifiers |= modifier;
             name = name[(shifted ? 6 : 5)..];
         }
+        // 지우기와 수정키가 붙은 글자도 cpppj 대본처럼 WM_CHAR의 아래 코드로 넣는다. 2026-12-25 DN 2.464에서 두 판본이 같은 편집 대본을 쓰도록 추가했다.
+        if (name == "backspace") { _input.Push(8u | modifiers | release, 0, 0); return; }
+        if (name.Length == 1 && name[0] >= 0x20 && name[0] < 0x7f) { _input.Push(name[0] | modifiers | release, 0, 0); return; }
         if (!VirtualKeys.TryGetValue(name, out uint virtualKey)) throw new ArgumentException("Unknown UI key: " + step.Argument);
         _input.Push((virtualKey << InputCode.VirtualKeyShift) | modifiers | release, 0, 0);
     }

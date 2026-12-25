@@ -30,15 +30,16 @@ public sealed class EditorCatalogWorkspace : IDisposable
     /// <param name="source">원본 데이터 폴더의 읽기 전용 파일 시스템.</param>
     /// <param name="workRoot">작업본 루트. 생략하면 원본 폴더의 형제 <c>이름-editor</c>다.</param>
     /// <param name="extraProtectedRoots">원본 폴더 외에 쓰기를 막을 루트. 생략하면 작업본 상위의 <c>originals</c>, <c>originalCD</c>다.</param>
-    public EditorCatalogWorkspace(GameFileSystem source, string? workRoot = null, IEnumerable<string>? extraProtectedRoots = null)
+    /// <param name="metadataRoot">장부와 잠금을 둘 폴더(사용자 폴더의 <c>Editor</c>, cpppj와 공용). 생략하면 작업본의 형제 <c>-state</c>다. (2026-12-25 DN 2.464)</param>
+    public EditorCatalogWorkspace(GameFileSystem source, string? workRoot = null, IEnumerable<string>? extraProtectedRoots = null, string? metadataRoot = null)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
         _paths = new EditorWorkspacePaths(source.BaseDirectory, workRoot);
         string parent = Path.GetDirectoryName(_paths.WorkRoot) ?? _paths.WorkRoot;
         IEnumerable<string> extra = extraProtectedRoots ?? new[] { Path.Combine(parent, "originals"), Path.Combine(parent, "originalCD") };
         _files = new EditorFiles(_paths.WorkRoot, new[] { _paths.SourceRoot }.Concat(extra));
-        // 장부 갱신은 작업 파일 장치의 형제 metadata 장치를 거쳐 write-through 교체와 일시 거부 재시도를 쓴다.
-        _ledger = new EditorCatalogLedger(_paths, _files.SiblingNamespace("-state"));
+        // 장부 갱신은 작업 파일 장치의 metadata 장치를 거쳐 write-through 교체와 일시 거부 재시도를 쓴다.
+        _ledger = new EditorCatalogLedger(_paths, metadataRoot == null ? _files.SiblingNamespace("-state") : _files.ExplicitNamespace(metadataRoot), metadataRoot);
     }
 
     /// <summary>같은 작업 namespace의 파일 장치다. 새 이름 확인과 이후 저장·삭제가 이 장치를 빌린다.</summary>

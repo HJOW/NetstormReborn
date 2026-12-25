@@ -1,0 +1,11 @@
+# R7-02 편집 Save as 대조(2026-12-25 DN 2.464). TEST01을 열고 Edit 메뉴의 Save as 창을 띄운 뒤 새 이름으로 저장한다. 좌표는 1024x768 기준이다.
+5	click	Edit
+40	script-command	ReadFort,TEST01
+205	esc	
+220	click	screen:151,8
+235	click	screen:178,25
+255	snapshot	{OUT}\sa-01-dialog.bmp
+260	text	MYFORT
+275	snapshot	{OUT}\sa-02-typed.bmp
+280	click	screen:482,419
+310	snapshot	{OUT}\sa-03-saved.bmp

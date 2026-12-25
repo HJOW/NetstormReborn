@@ -27,6 +27,9 @@ public sealed class HostMainMenu : IUiControlLocator
     private readonly GumpButtonTree _tree;
     /// <summary>버튼·장식·스크롤이 공유하는 실제 fortGump 타입 번호.</summary>
     public uint BackgroundType { get; }
+
+    /// <summary>섬 추가 창의 지도 뒤에 까는 하늘 무늬 타입이다. 자료에 없으면 0이다. 2026-12-25 DN 2.464에서 추가했다.</summary>
+    public uint SkyBackgroundType { get; }
     /// <summary>fortGump 체크 표시의 J 첫 프레임.</summary>
     internal int MarkerFrame { get; }
     /// <summary>HTML 등 파생 창이 메인 메뉴와 공유하는 실제 Gump 트리.</summary>
@@ -71,7 +74,14 @@ public sealed class HostMainMenu : IUiControlLocator
         if (frame < 0 || corners < 0) throw new InvalidDataException("fortGump A01 또는 I 모서리 프레임이 없다");
         var shapes = new Netstorm.Client.Display.ShapeDatabase(startup.Files.ReadAllBytes("d/_shapes.shp"));
         uint typeNumber = (uint)type.RuntimeIndex; BackgroundType = typeNumber;
-        var assets = new GumpBackgroundAssets(shapes, [new(typeNumber, type.LoadIndex, type.Definition.Frames.Codes.Count, type.Flags1)]);
+        var backgrounds = new List<GumpBackgroundAssetBinding> { new(typeNumber, type.LoadIndex, type.Definition.Frames.Codes.Count, type.Flags1) };
+        // 섬 추가 창의 지도 뒤 하늘 무늬(타입 127 mcloud)도 같은 배경 저장소에서 그린다. 2026-12-25 DN 2.464
+        if (types.Find("mcloud") is { } sky)
+        {
+            SkyBackgroundType = (uint)sky.RuntimeIndex;
+            backgrounds.Add(new(SkyBackgroundType, sky.LoadIndex, sky.Definition.Frames.Codes.Count, sky.Flags1));
+        }
+        var assets = new GumpBackgroundAssets(shapes, backgrounds);
         string face = startup.Configuration.PathSpec("fontFaceName");
         var fonts = new FontStore(startup.Files.TryReadAllBytes, face,
             generate ?? ((_, _, _, _) => throw new InvalidOperationException("원본 비트맵 글꼴 캐시가 없어 GDI 생성 경계가 필요하다")));

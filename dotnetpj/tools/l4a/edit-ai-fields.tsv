@@ -1,0 +1,56 @@
+# R7-02 시나리오 AI 항목 편집 대조(2026-12-25 DN 2.464). TEST01의 AI 2번 이름을 한글로, 시작 자금을 1500으로 바꿔 저장한 뒤 다시 열어 본다. 좌표는 1024x768 기준이다.
+5	click	Edit
+40	script-command	ReadFort,TEST01
+205	esc	
+220	click	screen:151,8
+235	click	screen:180,59
+250	click	screen:440,365
+265	click	screen:476,239
+280	key	backspace
+281	key	backspace
+282	key	backspace
+283	key	backspace
+284	key	backspace
+285	key	backspace
+286	key	backspace
+287	key	backspace
+288	key	backspace
+289	key	backspace
+290	key	backspace
+291	key	backspace
+292	key	backspace
+293	key	backspace
+294	key	backspace
+295	key	backspace
+296	key	backspace
+297	key	backspace
+298	key	backspace
+299	key	backspace
+300	key	backspace
+301	key	backspace
+302	key	backspace
+303	key	backspace
+314	text	바람의 부관
+326	snapshot	{OUT}\ai-01-name.bmp
+329	click	screen:482,418
+344	snapshot	{OUT}\ai-02-page.bmp
+347	click	screen:476,257
+362	key	backspace
+363	key	backspace
+364	key	backspace
+365	key	backspace
+366	key	backspace
+367	key	backspace
+368	key	backspace
+369	key	backspace
+371	text	1500
+374	click	screen:482,418
+389	snapshot	{OUT}\ai-03-money.bmp
+392	click	screen:460,526
+407	snapshot	{OUT}\ai-04-top.bmp
+410	click	screen:440,484
+430	esc	
+445	click	screen:151,8
+460	click	screen:180,59
+475	click	screen:440,365
+490	snapshot	{OUT}\ai-05-reopened.bmp

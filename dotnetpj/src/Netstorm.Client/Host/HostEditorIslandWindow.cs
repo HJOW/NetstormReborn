@@ -68,8 +68,8 @@ public sealed class HostEditorIslandWindow : IDisposable
     private readonly TerrainBitmapImage[] _images = new TerrainBitmapImage[HostSession.EditorIslandChoiceCount];
     /// <summary>현재 미리보기다.</summary>
     private (ChunkMap Map, TerrainBitmapImage Image)? _map;
-    /// <summary>창 부모·제목·본문·Done·그림 노드 토큰이다.</summary>
-    private uint _root, _title, _help, _done, _canvas;
+    /// <summary>창 부모·제목·본문·Done·그림·지도 배경 노드 토큰이다.</summary>
+    private uint _root, _title, _help, _done, _canvas, _sky;
     /// <summary>끌고 있는 후보 번호다. 없으면 -1이다.</summary>
     private int _drag = -1;
     /// <summary>창 왼쪽 위와 높이다.</summary>
@@ -122,8 +122,13 @@ public sealed class HostEditorIslandWindow : IDisposable
 
             _help = _tree.AllocateNode(new ScrollingTextGumpNode());
             _text.Widgets.Construct(_help, Width - (MapPixels + 32) - 40, _height - 100, 0, palette.Basic[7]);
-            _text.Parser.Parse(_help, Encoding.Latin1.GetBytes(PlainText(_devices.Help())));
+            _text.Parser.Parse(_help, Encoding.Latin1.GetBytes(Markup(_devices.Help())));
             attach(_help, MapPixels + 32 + 24, 48, _root, 0);
+
+            // 지도 뒤의 하늘 무늬 배경이다. 지도 그림보다 상하좌우 16픽셀 크다(원문 배경 127). 2026-12-25 DN 2.464
+            _sky = _tree.AllocateNode(new GumpBackgroundNode());
+            _tree.Backgrounds.Construct(_sky, MapPixels + 32, MapPixels + 32, 0x03e40000, 1, _menu.SkyBackgroundType, 0);
+            attach(_sky, 16, 48, _root, 0);
 
             _done = _tree.AllocateNode(new StoneButtonGumpNode());
             _tree.Stones.Construct(_done, 70, 18, Encoding.Latin1.GetBytes(_devices.Translate("Done") + '\0'), palette.Named[9].Index);
@@ -152,10 +157,10 @@ public sealed class HostEditorIslandWindow : IDisposable
     {
         if (_root == 0) return;
         // 소유한 노드를 공통 지연 삭제로 반납한다.
-        foreach (uint token in new[] { _canvas, _done, _help, _title, _root })
+        foreach (uint token in new[] { _canvas, _done, _sky, _help, _title, _root })
             if (token != 0 && _tree.Node(token) is { } node && (node.Flags & 0x10000) == 0) _tree.Lifetime.Kill(token);
         _tree.Lifetime.Cleanup();
-        _root = _title = _help = _done = _canvas = 0; _drag = -1; _map = null;
+        _root = _title = _help = _done = _canvas = _sky = 0; _drag = -1; _map = null;
         _devices.Changed();
     }
 
@@ -240,7 +245,6 @@ public sealed class HostEditorIslandWindow : IDisposable
     {
         var palette = _screen.Colors();
         ScreenRect map = MapBounds(), list = ListBounds();
-        target.Fill(new(map.Left - 2, map.Top - 2, map.Right + 2, map.Bottom + 2), palette.Basic[0]);
         if (_map is { } current) Blit(target, current.Image, map.Left, map.Top, MapPixels, MapPixels);
         target.Fill(list, palette.Basic[0], true);
         int cellWidth = (list.Right - list.Left) / Columns, cellHeight = CellHeight();
@@ -274,14 +278,9 @@ public sealed class HostEditorIslandWindow : IDisposable
         Blit(target, held, heldX, heldY, held.Width, held.Height, checker: !placeable);
     }
 
-    /// <summary>안내 섹션의 마크업을 지운 본문으로 만든다. 문단 표시는 빈 줄, 나머지 줄바꿈은 띄어쓰기다.</summary>
-    private static string PlainText(string body)
-    {
-        string text = System.Text.RegularExpressions.Regex.Replace(body, @"\{[^}]*\}", string.Empty);
-        // 문단 표시로 나눈 각 조각의 줄바꿈과 연속 공백을 하나로 합친다.
-        return string.Join("\n\n", text.Split("<p>", StringSplitOptions.RemoveEmptyEntries)
-            .Select(part => string.Join(' ', part.Split(['\r', '\n', ' '], StringSplitOptions.RemoveEmptyEntries))));
-    }
+    /// <summary>안내 섹션을 다른 대화창과 같은 HTML 변환기로 글자 명령 본문으로 바꾼다. 문단 표시와 굵기 명령이 살아 있다.</summary>
+    /// <remarks>2026-12-25 DN 2.464에서 바꿨다. 전에는 마크업을 지워 둘째 문단이 보이지 않고 글자가 굵었다.</remarks>
+    private static string Markup(string body) => new HtmlTextParser(new HtmlTextParserState(), new HtmlTextParserGlobals { ExtendedText = true }, new HtmlTextParserHooks()).Parse(body);
 
     /// <summary>팔레트 비트맵을 투명색 0을 빼고 원하는 크기로 옮긴다.</summary>
     private static void Blit(GumpPixelTarget target, TerrainBitmapImage image, int x, int y, int width, int height, bool checker = false)

@@ -289,6 +289,20 @@ public sealed class EditorFiles
         return new EditorFiles(expected, _protected.Append(RootPath));
     }
 
+    /// <summary>
+    /// 작업 루트의 형제가 아닌 명시한 폴더(사용자 폴더의 <c>Editor</c>)를 쓰는 metadata 장치를 만든다. 작업 루트와 겹치는 폴더는 거부하고, 파일은 쓰지 않는다.
+    /// </summary>
+    /// <param name="directory">장부와 잠금을 둘 폴더. 링크로 옮겨진 사용자 폴더는 실제 경로로 풀어 쓴다.</param>
+    /// <remarks>2026-12-25 DN 2.464에서 cpppj <c>EditorFiles::ExplicitNamespace</c>를 옮겼다. 두 판본이 같은 장부를 쓰게 한다.</remarks>
+    public EditorFiles ExplicitNamespace(string directory)
+    {
+        if (string.IsNullOrEmpty(directory)) throw new ArgumentException("편집 metadata 폴더 누락", nameof(directory));
+        string actual = EditorWorkspacePaths.Canonical(directory);
+        if (EditorWorkspacePaths.Inside(RootPath, actual) || EditorWorkspacePaths.Inside(actual, RootPath))
+            throw new ArgumentException("편집 metadata 폴더가 작업 root와 겹칩니다", nameof(directory));
+        return new EditorFiles(actual, _protected.Append(RootPath));
+    }
+
     /// <summary>외부 인덱서 등의 짧은 공유 거부만 기다리는 원자 교체의 최대 시도 횟수다(원문 51회, 약 1초).</summary>
     private const int ReplaceAttempts = 51;
 

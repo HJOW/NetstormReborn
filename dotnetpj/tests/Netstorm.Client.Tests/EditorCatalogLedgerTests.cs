@@ -35,4 +35,33 @@ public sealed class EditorCatalogLedgerTests
             Directory.Delete(target, true);
         }
     }
+
+    /// <summary>
+    /// 명시한 Editor 폴더에 장부가 없으면 옛 형제 폴더의 삭제 기록을 이어받고, 이미 있으면 그대로 쓴다. 작업본과 겹치는 폴더는 거부한다.
+    /// 2026-12-25 DN 2.464에서 cpppj와 장부 폴더를 합치며 추가했다.
+    /// </summary>
+    [Fact]
+    public void ExplicitMetadataRootTakesOverSiblingLedgerOnce()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "NetstormLedgerTests", Guid.NewGuid().ToString("N"));
+        string source = Path.Combine(root, "assets"), editor = Path.Combine(root, "Editor"); Directory.CreateDirectory(Path.Combine(source, "d"));
+        try
+        {
+            var paths = new EditorWorkspacePaths(source, Path.Combine(root, "CustomMaps"));
+            var files = new EditorFiles(paths.WorkRoot, [paths.SourceRoot]);
+            using (var old = new EditorCatalogLedger(paths)) old.SetState("d/Deleted.fort", 2);
+            using (var shared = new EditorCatalogLedger(paths, files.ExplicitNamespace(editor), editor))
+            {
+                Assert.Equal(2u, shared.State("d/Deleted.fort")); shared.SetState("d/New.fort", 2);
+            }
+            Assert.True(File.Exists(Path.Combine(editor, "catalog-v1.dat")));
+            using (var old = new EditorCatalogLedger(paths)) { Assert.Equal(0u, old.State("d/New.fort")); old.SetState("d/Later.fort", 2); }
+            using (var shared = new EditorCatalogLedger(paths, files.ExplicitNamespace(editor), editor))
+            {
+                Assert.Equal(2u, shared.State("d/New.fort")); Assert.Equal(0u, shared.State("d/Later.fort"));
+            }
+            Assert.Throws<ArgumentException>(() => files.ExplicitNamespace(Path.Combine(paths.WorkRoot, "inner")));
+        }
+        finally { Directory.Delete(root, true); }
+    }
 }

@@ -507,7 +507,8 @@ public sealed partial class ClientHostGame : Game
         // WP-5b: Edit 작업본 루트를 사용자 CustomMaps로 둔다. 설치 경로는 읽기만 하고 새 맵은 CustomMaps에 저장된다.
         // 사용자 루트를 정할 수 없으면 종전 형제 작업본 동작으로 둔다.
         EditorCatalogWorkspace? editorWorkspace = null;
-        try { editorWorkspace = new EditorCatalogWorkspace(_startup.Files, UserDataRoot.Resolve().CustomMaps()); }
+        // 가져오기 장부는 cpppj와 같은 Editor 폴더에 둔다. 한 판본에서 지운 맵이 다른 판본에서 되살아나지 않는다. (2026-12-25 DN 2.464)
+        try { UserDataRoot userRoot = UserDataRoot.Resolve(); editorWorkspace = new EditorCatalogWorkspace(_startup.Files, userRoot.CustomMaps(), metadataRoot: userRoot.Editor()); }
         catch (InvalidOperationException) { }
         _editor = new HostEditorSelection(_startup, _scriptStrings, _menuInput.ShowTell, workspace: editorWorkspace, sharedTemplates: _stateResources.Templates, fortNames: _stateResources.FortNames, importLoading: NativeEditorImportLoading(), stateNext: _localState.State.Next);
         _htmlFactory.BindMapCatalog(_editor.Catalog, _htmlMenus, _scriptStrings, () => _editor.CurrentName, () => _editor.PendingName,

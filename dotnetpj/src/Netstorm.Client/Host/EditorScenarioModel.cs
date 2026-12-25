@@ -232,7 +232,7 @@ public sealed class EditorScenarioModel
     private static string Effective(byte[] raw, string suffix)
     {
         static string Number(byte[] bytes, int at) => BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(at)).ToString(CultureInfo.InvariantCulture);
-        static string Rate(byte[] bytes, int at) => BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(at)).ToString("0.###", CultureInfo.InvariantCulture);
+        static string Rate(byte[] bytes, int at) => BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(at)).ToString("F6", CultureInfo.InvariantCulture);
         static string Line(byte[] bytes, int at)
         {
             int end = Array.IndexOf(bytes, (byte)0, at);

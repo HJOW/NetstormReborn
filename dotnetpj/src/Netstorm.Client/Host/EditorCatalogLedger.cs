@@ -9,8 +9,10 @@ public sealed class EditorCatalogLedger : IDisposable
     private static readonly byte[] Magic = [0x4e, 0x53, 0x45, 0x46, 0x4f, 0x52, 0x54, 1];
     /// <summary>원본과 작업본의 검증된 경로 선택기다.</summary>
     private readonly EditorWorkspacePaths _paths;
-    /// <summary>원본·작업본과 구분된 형제 장부 디렉터리다.</summary>
+    /// <summary>원본·작업본과 구분된 장부 디렉터리다. 명시한 폴더가 없으면 작업본의 형제 <c>-state</c>다.</summary>
     private readonly string _metadata;
+    /// <summary>명시한 폴더에 장부가 없을 때 한 번 이어받을 옛 형제 장부 파일이다. 형제 폴더를 그대로 쓰면 null이다. (2026-12-25 DN 2.464)</summary>
+    private readonly string? _previousLedger;
     /// <summary>장부 갱신을 flush·write-through 교체·일시 거부 재시도로 맡는 형제 metadata 파일 장치다.</summary>
     private readonly EditorFiles _files;
     /// <summary>전체 경로별 현재 이관 상태이며 ASCII 소문자 키를 사용한다.</summary>
@@ -27,11 +29,18 @@ public sealed class EditorCatalogLedger : IDisposable
     /// 작업 파일 장치의 형제 metadata 장치(<see cref="EditorFiles.SiblingNamespace"/>). 생략하면 원본과 작업본만 보호하는 같은 위치의 장치를 만든다.
     /// (0.127에서 추가: 장부 갱신이 cpppj <c>WriteAtomic</c>의 write-through 교체와 최대 약 1초 재시도를 쓰게 한다.)
     /// </param>
-    public EditorCatalogLedger(EditorWorkspacePaths paths, EditorFiles? files = null)
+    /// <param name="metadataRoot">
+    /// 장부를 둘 명시 폴더(사용자 폴더의 <c>Editor</c>). 생략하면 작업본의 형제 <c>-state</c>다. <paramref name="files"/>는 같은 폴더의 장치여야 한다.
+    /// (2026-12-25 DN 2.464에서 추가: cpppj와 같은 장부를 써서 한 판본에서 지운 맵이 다른 판본에서 되살아나지 않게 한다.)
+    /// </param>
+    public EditorCatalogLedger(EditorWorkspacePaths paths, EditorFiles? files = null, string? metadataRoot = null)
     {
-        _paths = paths ?? throw new ArgumentNullException(nameof(paths)); _metadata = paths.WorkRoot + "-state";
+        _paths = paths ?? throw new ArgumentNullException(nameof(paths));
+        string sibling = paths.WorkRoot + "-state";
+        _metadata = metadataRoot == null ? sibling : EditorWorkspacePaths.Canonical(metadataRoot);
+        if (metadataRoot != null) _previousLedger = Path.Combine(sibling, "catalog-v1.dat");
         CheckMetadata(); _files = files ?? new EditorFiles(_metadata, [paths.SourceRoot, paths.WorkRoot]);
-        if (!string.Equals(_files.RootPath, EditorWorkspacePaths.Canonical(_metadata), StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("편집 장부 파일 장치가 형제 상태 폴더가 아님", nameof(files));
+        if (!string.Equals(_files.RootPath, EditorWorkspacePaths.Canonical(_metadata), StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("편집 장부 파일 장치가 장부 폴더가 아님", nameof(files));
     }
     /// <summary>형제 상태 경로가 링크로 다른 위치에 매핑되지 않았는지 검사한다.</summary>
     private void CheckMetadata()
@@ -75,6 +84,8 @@ public sealed class EditorCatalogLedger : IDisposable
         CheckMetadata(); Directory.CreateDirectory(_metadata); CheckMetadata();
         _lock ??= new FileStream(MetadataFile("catalog.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         string path = MetadataFile("catalog-v1.dat");
+        // 2.463까지 형제 폴더에 쓰던 장부가 있으면 지운 맵 기록을 잃지 않게 한 번만 옮겨 적는다. 옛 파일은 남겨 둔다. (2026-12-25 DN 2.464)
+        if (!File.Exists(path) && _previousLedger != null && File.Exists(_previousLedger)) _files.WriteAtomic("catalog-v1.dat", File.ReadAllBytes(_previousLedger));
         if (!File.Exists(path)) { _loaded = true; return; }
         var entries = new SortedDictionary<string, uint>(StringComparer.Ordinal); bool relocated;
         // 읽기 handle을 닫은 뒤에만 교체할 수 있으므로 전체 검증을 안쪽 범위에서 끝낸다.

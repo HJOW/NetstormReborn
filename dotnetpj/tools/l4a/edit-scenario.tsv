@@ -1,0 +1,45 @@
+# R7-02 편집 화면 대조(2026-12-25 DN 2.464). TEST01을 편집으로 열고 Edit 메뉴·시나리오 여섯 쪽·Add Island를 차례로 연다.
+# 줄 형식: 프레임<TAB>동작<TAB>인자. {OUT} 은 l4a_compare.ps1 이 면별 폴더로 바꾼다. 좌표는 1024x768 기준이다.
+5	click	Edit
+40	script-command	ReadFort,TEST01
+200	snapshot	{OUT}\ed-01-map.bmp
+205	esc
+220	click	screen:151,8
+235	snapshot	{OUT}\ed-02-menu.bmp
+240	click	screen:180,59
+255	snapshot	{OUT}\ed-03-scenario.bmp
+260	esc
+270	esc
+285	click	screen:151,8
+300	click	screen:180,59
+315	click	screen:440,265
+330	snapshot	{OUT}\ed-04-player.bmp
+335	esc
+345	esc
+360	click	screen:151,8
+375	click	screen:180,59
+390	click	screen:440,282
+405	snapshot	{OUT}\ed-05-general.bmp
+410	esc
+420	esc
+435	click	screen:151,8
+450	click	screen:180,59
+465	click	screen:440,299
+480	snapshot	{OUT}\ed-06-briefing.bmp
+485	esc
+495	esc
+510	click	screen:151,8
+525	click	screen:180,59
+540	click	screen:440,332
+555	snapshot	{OUT}\ed-07-aicommon.bmp
+560	esc
+570	esc
+585	click	screen:151,8
+600	click	screen:180,59
+615	click	screen:440,365
+630	snapshot	{OUT}\ed-08-ai2.bmp
+635	esc
+645	esc
+660	click	screen:151,8
+675	click	screen:182,42
+695	snapshot	{OUT}\ed-09-island.bmp

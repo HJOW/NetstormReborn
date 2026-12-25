@@ -1,0 +1,4 @@
+# R7-02 완료 저장의 재실행 확인(2026-12-25 DN 2.464). mission-done-unlock.tsv를 마친 같은 사용자 폴더로 다시 켜서 장 목록을 본다.
+5	click	Campaign
+25	click	screen:510,404
+45	snapshot	{OUT}\done-04-relaunch.bmp

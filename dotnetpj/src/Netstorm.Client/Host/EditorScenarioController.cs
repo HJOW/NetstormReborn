@@ -134,6 +134,7 @@ public sealed class EditorScenarioController
             }
 
             rows.Add(new("AllyList: AI가 볼 동맹 owner; 1은 로컬", 0, 0, false));
+            rows.Add(new("능력/적/테크는 기존 영문 키 목록입니다", 0, 0, false));
         }
         else throw new ArgumentOutOfRangeException(nameof(page), "시나리오 페이지 범위");
 

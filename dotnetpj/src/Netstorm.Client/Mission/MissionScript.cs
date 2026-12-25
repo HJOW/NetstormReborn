@@ -177,7 +177,7 @@ public sealed class MissionScript : IDisposable
     /// 사제 훈련 첫 두 단계의 성공 안내에 공식 목록이 읽는 완료 명령을 앞에 붙인다.
     /// </summary>
     /// <param name="missionName">현재 미션 이름이며 대소문자를 구별하지 않는다.</param>
-    /// <param name="sectionName">Antialiasing 없이 원문 사건 이름이다.</param>
+    /// <param name="sectionName">가공하지 않은 원문 사건 이름이다.</param>
     /// <param name="body">현재 언어의 실제 성공 본문이다.</param>
     /// <returns>해당 성공 사건이면 <c>&lt;$Config,Done...=1&gt;</c> 접두가 붙은 같은 본문, 아니면 원문 본문이다.</returns>
     /// <remarks>
