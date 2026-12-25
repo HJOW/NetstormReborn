@@ -40,7 +40,16 @@ public sealed partial class HostSession
                 var process = PlayerProcesses.FromForm((int)token) as SoundProcess ?? throw new InvalidOperationException("내용물 현재 Sound47 객체 미연결"); process.Delay(seconds);
             },
             Sound = token => { RequireCarrierContentEffectsWorld(); sound(token); },
-            CheckCarrier = parent => { RequireCarrierContentEffectsWorld(); _ = PriestWorld.CheckCarrier(parent); },
+            // 원문 00426080은 부모 위에 새 내용물을 0.2초 뒤 띄우는 정기 0x491의 예약이다. 지면 확인(00427720)이 아니다.
+            // 앞서는 지면 확인에 이어져 있어, 수송 유닛이 결정이나 사제를 집어도 내용물 표시가 뜨지 않았다. 2026-12-25 2.469에서 고쳤다.
+            // 근거: cpppj RawCampaignSession.cpp 3189행의 carrierEffects.checkCarrier.
+            CheckCarrier = parent =>
+            {
+                RequireCarrierContentEffectsWorld();
+                RawSquidSelection.StartContentPreview(Pool, parent, _islandLoadingDepth.Value,
+                    (sid, ev, payload) => { _ = PlayerProcesses.AddRegular(sid, ev, payload); },
+                    () => throw new InvalidOperationException("내용물 통지 미리보기의 실제 Form 진단"));
+            },
             GenusAt = (x, y, genus) => { RequireCarrierContentEffectsWorld(); return storage.DamageablePost().GenusAt(x, y, genus); },
             TypeAt = (x, y, type) => { RequireCarrierContentEffectsWorld(); return FindWorldTypeAt(x, y, type); },
             FreeSound = name => { RequireCarrierContentEffectsWorld(); freeSound(name); },

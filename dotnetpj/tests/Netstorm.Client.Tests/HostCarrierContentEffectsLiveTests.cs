@@ -55,6 +55,8 @@ public sealed partial class HostPriestWorldLiveTests
         session.Pool.AllocatedBytes(parent)[34] = local ? (byte)session.MissionPlayer.BattleOwner : (byte)2; session.Gameplay.SavedGameBox.Value = saved; session.Gameplay.ContentBombBlockedBox.Value = blocked; session.SetWorldLoadingDepth(loading);
         int type = Enumerable.Range(70, scene.Types.Count - 70).First(kind => (scene.Types[kind].Flags2 & 0x100) != 0); int before = session.WorldLightning.Size;
         int form = session.WorldContentCreate.Create(parent, (uint)type, 0, 1, 0, 0); Assert.Equal(before + bolts, session.WorldLightning.Size); SoundProcess[] processes = CarrierContentSounds(session, parent); Assert.Equal(sounds, processes.Length);
+        // 저장 게임과 로딩이 아니면 부모 위의 내용물 표시(정기 0x491)도 0.2초 뒤로 잡힌다. 2026-12-25 2.469에서 추가했다.
+        Assert.Equal(!saved && loading == 0, session.PlayerProcesses.FindEvent(parent, 0x491) is not null);
         if (sounds != 0) { Assert.Equal(hooks.TypeWord!((uint)type, 0x6c), processes[0].Sound()); Assert.Equal(1.5, processes[0].StartTime()); Assert.Equal(12u, processes[0].Flags()); }
         session.SetWorldLoadingDepth(0); session.Gameplay.SavedGameBox.Value = false; session.Gameplay.ContentBombBlockedBox.Value = 0; Assert.Equal((uint)type, (uint)BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(form)[18..]));
     }

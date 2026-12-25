@@ -205,7 +205,9 @@ public sealed partial class HostSession
                 Scan = (token, type, direction) => scan.Scan(token, type, direction),
                 CanAfford = (token, type) => deployment.CanAfford(token, type),
                 MayPlace = query => MayPlaceMissionFortGameplay(query),
-                Deploy = (token, type, point, argument, direction) => deployment.Place(token, type, point.X, point.Y, argument, direction),
+                // 원문 004108f0처럼 배치 뒤 다음 생각 기한과 로컬 배치 소리까지 처리한다. 배치만 하면 AI가 쉬지 않고 다음 건설·생산으로 넘어간다.
+                // 2026-12-25 2.469에서 배치 본체 직접 호출을 고쳤다. 근거: cpppj RawCampaignSession.cpp 3107행의 drops.deploy.
+                Deploy = (token, type, point, argument, direction) => AiCollectors.DeployWithNotice(token, type, point.X, point.Y, argument, direction),
                 Fake = token => AiFakeDrySpots.Extend(token),
                 Seed = token => AiDrySpots.Seed(token, Game),
                 Remove = (brain, index) => scan.Remove(brain, index),

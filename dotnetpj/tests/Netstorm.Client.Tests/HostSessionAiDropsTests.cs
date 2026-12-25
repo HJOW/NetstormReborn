@@ -265,6 +265,51 @@ public sealed class HostSessionAiDropsTests
         Assert.Contains(session.AiRuntimeLogs, text => text.Contains(":drop:Target:150"));
     }
 
+    /// <summary>배치에 성공하면 건설 요청을 보내고 다음 생각 기한을 미룬다. 기한이 없으면 AI가 쉬지 않고 짓는다.</summary>
+    /// <remarks>2026-12-25 2.469에서 추가했다. 근거: cpppj RawCampaignSession.cpp 3107행의 drops.deploy(DeployWithNotice)다.</remarks>
+    [Fact]
+    public void DropsPlacementDelaysNextAiAction()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 2u; // 로컬 소리 갈래를 피해 기한만 본다.
+        session.GameAux.MissionSettings[1] = 1u;
+        // 에너지 요구가 없는 후보를 고른다. 생산품·다리 갈래에 걸리지 않는 첫 TYPE이다.
+        uint type = (uint)Enumerable.Range(128, types.Count - 128).First(kind => (types[kind].Flags2 & 0x74A00u) == 0
+            && session.EnergySupply.Evaluate(11f, 12f, (uint)kind, 1u, out _) != 0);
+        uint brain = PrepareBrain(session, 1);
+        byte[] body = session.AiBrainMemory.Bytes(brain);
+        int technology = EmptySlot(session, 0);
+        Put(session.Pool.AllocatedBytes(technology), 0, 0x0050ee08u); // 기술을 담는 부모는 Player 가상표다.
+        // 기술 목록의 첫 칸은 다른 종류의 내용물이고 둘째 칸이 쓸 수 있는 생산품이다. 배치는 생산품을 지우고 새 대기 조각을 첫 칸 앞에 붙인다.
+        int head = session.WorldContentCreate.Create(technology, 157u, 0, 0x20, 0x10, 0);
+        int product = new RawSquidFactory(session.Pool, types).CreateContained(2u);
+        Span<byte> raw = session.Pool.AllocatedBytes(product);
+        raw[18] = (byte)type;
+        raw[20] = 8;
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(head).Slice(4, 2), (ushort)product);
+        Put(session.PlayerRecords, 1 * 180 + 0x9c, (uint)technology);
+        int target = EmptySlot(session, 150);
+        Put(body, 0x260, 1u);
+        Put(body, 0x228, BitConverter.SingleToUInt32Bits(4f));
+        Put(body, 0x3e0, type);
+        Put(body, 0x2d8, 1000000u);
+        Put(body, 0x570, 1u);
+        Put(body, 0x3ec, 1u);
+        Put(body, 0x408, BitConverter.SingleToUInt32Bits(11f));
+        Put(body, 0x40c, BitConverter.SingleToUInt32Bits(12f));
+        Put(body, 0x4f8, (uint)target);
+        var sent = new List<ConstructionConfirmRequest>();
+        session.BindAiDeploySendRequest(sent.Add);
+        double now = session.ProcessTime.Value;
+        session.AiDrops.Run(brain);
+        Assert.Equal(type, Assert.Single(sent).Type);
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x3f4, 4)));
+        // 원본의 두 생각 기한은 각각 지금+성격 간격과 그 1초 뒤다.
+        Assert.Equal(now + 4.0, BinaryPrimitives.ReadDoubleLittleEndian(body.AsSpan(0x5a8, 8)));
+        Assert.Equal(now + 5.0, BinaryPrimitives.ReadDoubleLittleEndian(body.AsSpan(0x5b0, 8)));
+    }
+
     /// <summary>표식된 가짜 부족 좌표를 센다. 2.042에서 추가했다.</summary>
     /// <param name="session">가짜 부족 장치가 연결된 세션이다.</param>
     /// <returns>살아 있는 104번 표식 수다.</returns>

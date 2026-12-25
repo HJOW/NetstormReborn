@@ -344,6 +344,35 @@ public sealed class HostSessionMissionFortBuilderTests
         Assert.Equal(-1.0f, handler(sid, 6699, 0, 0.7f));
     }
 
+    /// <summary>옆 건물이 부서질 때 예약되는 피해(6699)는 제네레이터처럼 고유 정기가 없는 건물의 HP도 줄인다.</summary>
+    /// <param name="table">공통 피해 부모를 쓰는 10.78 가상표다.</param>
+    /// <param name="type">그 가상표를 쓰는 TYPE 번호다.</param>
+    /// <remarks>2026-12-25 2.469에서 추가했다. 이전에는 워크샾·신전·제단만 처리하고 나머지는 예약된 피해를 버렸다.
+    /// 근거: cpppj RawCampaignSession.cpp 1809행과 CampaignDamageableRegularTables.inc다.</remarks>
+    [Theory]
+    [InlineData(0x00501ea0u, 75)]
+    [InlineData(0x00501ea0u, 77)]
+    [InlineData(0x0050ea08u, 79)]
+    [InlineData(0x0050e940u, 78)]
+    [InlineData(0x0050b6e8u, 128)]
+    public void BuilderDamageChainHandlesCommonDamageableTables(uint table, byte type)
+    {
+        (HostSession session, ClientSurfaceGlobals surface, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, _) = BuildBuilderScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        BuildMotionChain(session, surface, types, definitions);
+        session.BuildGunImpactDevices((_, _) => { });
+        int sid = PrepareDaisSid(session);
+        Put(session.Pool.AllocatedBytes(sid), 0, table);
+        session.Pool.AllocatedBytes(sid)[RawSidPool.TypeOffset] = type;
+        Put(session.Pool.AllocatedBytes(sid), 26, 700u);
+        RegularHandler handler = session.PlayerProcesses.Regular() ?? throw new InvalidOperationException("정기 분배기 없음");
+        // 소유자 2가 준 피해 400이다. 상위 WORD가 소유자, 하위 WORD가 피해량이다.
+        Assert.Equal(0.0f, handler(sid, 6699, 0x20000u + 400u, 0.7f));
+        Assert.Equal(300u, BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(sid)[26..]));
+        // 표 밖의 사건은 앞처럼 payload를 그대로 돌려준다.
+        Assert.Equal(0.7f, handler(sid, 0x7777, 0, 0.7f));
+    }
+
     /// <summary>적재 사슬의 건설 재시도는 부착 조회 뒤 건설 진행 시작까지 이어진다.</summary>
     /// <remarks>2026-12-13 2.038에서 R4-4 잔여 연결 Dais 자산 부착 조회·건설 시작용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignAssetBindings.cpp 169행의 findAttached 조립과 RawCampaignSession.cpp 33~35행의 startConstruction 조립이다.

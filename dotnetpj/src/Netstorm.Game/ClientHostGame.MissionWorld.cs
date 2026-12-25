@@ -155,6 +155,9 @@ public sealed partial class ClientHostGame
             Serve = session.CampaignTransport.Serve,
             Assertion = expression => _surfaceGlobals.Storage.AssertDisplay(expression, "\\Ns\\O\\Uber.cpp", 0),
         }, unchecked((uint)ConfigInt("gameServerPort", 6799)), request);
+        // 원문 State7 끝처럼 천둥·고래 주변음의 다음 기한을 미션 진입 10초 뒤로 다시 잡는다. 메뉴에서 잡힌 기한을 이어 쓰지 않는다.
+        // 근거: cpppj RawCampaignSessionLogin.inc 353행 ResetAmbientSoundDeadline. 2026-12-25 2.469
+        _localState.ActivityEnd.Value = _surfaceGlobals.WallSeconds() + 10;
     }
 
     /// <summary>같은 State7 부모에서 제품 미션 월드의 완료 설치 게이트를 확인한다.</summary>

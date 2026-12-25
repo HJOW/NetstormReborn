@@ -70,7 +70,8 @@ public sealed partial class RawSurfaceStorage
         {
             Assertion = (expression, file, line) => AssertDisplay(expression, file, line),
             Trace = (level, text) => TraceGraph(level, text),
-            LoadedCostTypes = Types,
+            // 미션이 간헐천 비용을 바꿔도 삭제 때는 처음 읽은 비용을 뺀다. 만들 때 더한 값과 같아야 장부가 맞는다. 2026-12-25 2.469에서 현재 표를 최초 표로 고쳤다.
+            LoadedCostTypes = Source()?.LoadedTypes ?? Types,
         };
     }
 

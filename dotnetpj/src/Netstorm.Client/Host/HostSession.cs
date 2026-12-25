@@ -3639,6 +3639,14 @@ public sealed partial class HostSession
     /// <remarks>2026-11-23 0.895에서 R4-4 Dais 정기용으로 추가했다. Dais 가상표가 아니면 이전 처리기로 넘긴다.</remarks>
     private RegularHandler? _beforeDaisRegular;
 
+    /// <summary>정기 처리(가상 +5c)가 공통 피해 부모 0044b900인 10.78 가상표 14개다. 이 표의 객체가 받은 예약 피해는 자산 정기 본체가 처리한다.</summary>
+    /// <remarks>2026-12-25 2.469에서 추가했다. 근거: cpppj client/CampaignDamageableRegularTables.inc의 13개와 RawCampaignSession.cpp 1809행의 불워크(0x50ea08)다.</remarks>
+    private static readonly HashSet<uint> CommonDamageableRegularTables =
+    [
+        0x501ea0u, 0x509930u, 0x5099e8u, 0x509aa0u, 0x50a1e8u, 0x50a388u, 0x50b6e8u,
+        0x50b7c0u, 0x50b888u, 0x50b9b8u, 0x50bad0u, 0x50e940u, 0x50ea08u, 0x50ead0u,
+    ];
+
     /// <summary>Dais 가상표(패치 0x507950/CD 0x504090) 부모를 Dais 정기 본체에 분배하고 나머지는 이전 처리기로 넘긴다.</summary>
     /// <param name="fallback">Dais가 맡지 않는 부모의 기존 처리기다. 없으면 payload를 돌려준다.</param>
     /// <returns>같은 풀의 현재 가상표로 분배하는 처리기다.</returns>
@@ -3651,9 +3659,12 @@ public sealed partial class HostSession
         if (_worldContentForms is { } contentForms && BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid)) == new RawSquidForms(Pool).Vtable(6))
             return contentForms.Damage(sid, unchecked((int)count), payload);
         // 사제가 짓는 건물(워크샾 0x4000·신전 0x200·제단 0x400000)의 피해(6699)와 건설 시작(6700)은 Damageable 부모인 자산 정기 본체가 처리한다.
+        // 정기 처리가 공통 피해 부모인 14개 가상표(제네레이터·대포·불워크 등)의 예약 피해와 재건설도 같은 본체가 처리한다.
         // 이전 처리기 사슬에는 이 부모를 받는 곳이 없어 사제가 도착해도 완공되지 않던 것을 2026-12-19 2.300에서 고쳤다.
+        // 2.300은 사제 건물만 받아, 옆 건물이 부서질 때의 연쇄 피해가 제네레이터와 대포에는 들어가지 않았다. 2026-12-25 2.469에서 cpppj와 같은 표로 넓혔다.
         if (ev is 6699 or 6700 && _daisAssetRegular is { } asset && _terrainPopTypes is { } popTypes
-            && (popTypes[Pool.Slot(sid)[10]].Flags2 & 0x404200u) != 0)
+            && ((popTypes[Pool.Slot(sid)[10]].Flags2 & 0x404200u) != 0
+                || CommonDamageableRegularTables.Contains(BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid)))))
             return asset.DamageableHandle(sid, ev, count, payload);
 
         return fallback?.Invoke(sid, ev, count, payload) ?? payload;
