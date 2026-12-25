@@ -1926,4 +1926,24 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Equal(2, session.AiRuntimeDiagnostics.Count);
         Assert.All(session.AiRuntimeDiagnostics, text => Assert.Contains("layerId", text));
     }
+
+    /// <summary>처음 나타난 간헐천은 살아 있는 AI의 간헐천 목록에 실제로 들어가고, 제거하면 빠진다.</summary>
+    /// <remarks>2026-12-25 2.471에서 요청만 기록하고 등록하지 않던 결함을 고치며 추가했다.</remarks>
+    [Fact]
+    public void NewGeyserRegistersWithLivingAi()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        session.TerrainBookkeeping.Suppressed = true; types[122].Cost = 100f;
+        uint brain = PrepareBrain(session, 2); Put(session.PlayerRecords, 2 * 180 + 0xb0, brain);
+        byte[] body = session.AiBrainMemory.Bytes(brain);
+        // 실제 생성자가 만드는 자원 목록 다섯 개의 저장 공간·용량을 같은 메모리에 준비하는 반복문이다.
+        foreach (int list in new[] { 0x324, 0x330, 0x33c, 0x348, 0x354 }) { Put(body, list, session.AiBrainMemory.Allocate(160)); Put(body, list + 4, 40); }
+        int sid = EmptySlot(session, 122); Span<byte> raw = session.Pool.AllocatedBytes(sid);
+        Put(raw, 0, 0x0050da88); Put(raw, 14, BitConverter.SingleToUInt32Bits(50.75f)); Put(raw, 18, BitConverter.SingleToUInt32Bits(52.5f)); Put(raw, 36, 7);
+        session.RegionVortexPostPop.GeyserPostPop(sid, 1u);
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x32c)));
+        Assert.Equal((uint)sid, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x324)))));
+        session.NotifyGeyserAi(brain, (uint)sid, 0);
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x32c)));
+    }
 }

@@ -79,7 +79,6 @@ public sealed class HostSessionGeyserTests
         Put(session.Pool.AllocatedBytes(sid), 12, 80u, 2);
         session.RegionVortexPostPop.GeyserPostPop(sid, 1u);
         Assert.Equal(100u, BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[12..]));
-        Assert.Single(session.GeyserRegistrations);
         RegularProcess? found = session.Kernel.Get(1) as RegularProcess;
         Assert.NotNull(found);
         Assert.Equal(sid, found.Parent());
@@ -122,6 +121,5 @@ public sealed class HostSessionGeyserTests
     {
         var session = new HostSession(new Kernel(), new GameRandom(1u), new CrtRandom());
         Assert.Throws<InvalidOperationException>(() => session.RegionVortexPostPop);
-        Assert.Empty(session.GeyserRegistrations);
     }
 }

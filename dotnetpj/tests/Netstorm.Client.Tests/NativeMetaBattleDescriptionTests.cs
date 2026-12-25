@@ -149,4 +149,18 @@ public sealed class NativeMetaBattleDescriptionTests
         Assert.Equal([9u], scene.Refreshed);
         Assert.Equal([2u], scene.Updated);
     }
+
+    /// <summary>전투를 연 사람만 앞 40바이트를 보내고, 아니면 거절 안내만 한다. 2026-12-25 2.471에서 추가했다.</summary>
+    [Fact]
+    public void SendRequiresBattleMaster()
+    {
+        var scene = new Scene(); int denied = 0; var sent = new List<byte[]>();
+        void Send(string text) => NativeMetaBattleDescription.Send(scene.Challenge, 2, text, () => denied++, sent.Add);
+        Send("Xyz"); Assert.Equal(1, denied);
+        Span<byte> own = scene.Challenge.Participant(2).Span; own[0xa4] = 3;
+        Send("Xyz"); Assert.Equal(2, denied); Assert.Empty(sent);
+        own[0x64] |= 4;
+        Send("Xyz\0rest"); Assert.Equal("01710E00030000000004" + "58797A00", Convert.ToHexString(Assert.Single(sent)));
+        Send(new string('a', 60)); Assert.Equal(51, sent[1].Length); Assert.Equal(41, sent[1][9]); Assert.Equal(0, sent[1][^1]); Assert.Equal(2, denied);
+    }
 }

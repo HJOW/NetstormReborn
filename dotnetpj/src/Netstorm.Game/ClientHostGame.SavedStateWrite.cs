@@ -10,6 +10,18 @@ public sealed partial class ClientHostGame
     /// <param name="session">현재 Game이 소유한 Session이다.</param>
     private void WriteNativeCursorSavedState(HostSession session) => WriteNativeSavedState(session);
 
+    /// <summary>전투 중이면 기한이 지났을 때 복구 파일을 쓰고 다음 기한을 10초 뒤로 잡는다.</summary>
+    /// <remarks>사용법: 매 프레임 월드 갱신 뒤 부른다. 기한은 로그인 완료가 함께 쓰는 현재 Client 값이다. 근거: cpppj RawCampaignSession.cpp의 PollReconnectSave다.
+    /// 2026-12-25 DN 2.471(DN-PMAP-5-03)에서 추가했다. 그전에는 건설·로그인 때만 저장했다.</remarks>
+    private void PollNativeReconnectSave()
+    {
+        if (!_surfaceGlobals.Storage.OwnerMode.Battle || _missionSession is not { NativeLoaded: true } session) return;
+        double deadline = _localState.ReconnectSaveEnd.Value;
+        // 저장이 실패해도 다음 기한은 원문처럼 저장 앞에서 이미 정해진다.
+        try { Netstorm.Core.Original.RawSavedState.PollSavedStateWrite(true, ref deadline, _surfaceGlobals.WallSeconds, () => WriteNativeSavedState(session)); }
+        finally { _localState.ReconnectSaveEnd.Value = deadline; }
+    }
+
     /// <summary>커서/로그인이 같은 Session과 현재 사용자 경로 선택·FILE·Fort·벽시각을 실제 저장 관문 뒤에 사용한다.</summary>
     private void WriteNativeSavedState(HostSession session)
     {

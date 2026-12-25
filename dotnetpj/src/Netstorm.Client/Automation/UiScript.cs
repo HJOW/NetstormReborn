@@ -314,7 +314,7 @@ public sealed class UiScriptRunner
         static uint Number(string text) => text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
             ? Convert.ToUInt32(text[2..], 16) : uint.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
         uint code = Number(parts[0]);
-        int y = parts.Length > 1 ? checked((int)Number(parts[1])) : 0;
+        int y = parts.Length > 1 ? unchecked((int)Number(parts[1])) : 0; // 상위 비트를 쓰는 명령(ViewMeta 등)도 그대로 넣는다. 2026-12-25 DN 2.471
         _input.PushCommand(code, 0, y);
     }
 

@@ -83,6 +83,9 @@ public sealed class HostPopupMenu
         return true;
     }
 
+    /// <summary>언어가 실제로 바뀐 직후의 알림이다. 채팅 창 갱신 명령과 메타맵 다시 그리기를 잇는다. 2026-12-25 2.471에서 추가했다.</summary>
+    public Action? LanguageChanged { get; init; }
+
     /// <summary>하위 메뉴의 실제 언어 명령(0x020000a5)을 현재 설정에 반영한다.</summary>
     /// <remarks>사용법은 일반 입력 분배에서 언어 번호를 전달할 때 호출한다. 근거: cpppj LanguageRequest.cpp의 DispatchSetLanguage와 같은 번호→이름 대응이다.
     /// 전체 용어표 적재·LanguageChanged 알림·화면 다시 그리기는 R8 13차에서 잇는다. 2026-12-07 1.859에서 H-1f3a4b1 펼침 선택 흐름용으로 추가했다.</remarks>
@@ -92,9 +95,11 @@ public sealed class HostPopupMenu
         string name;
         try { name = RootLanguageNumbers.Name(number); }
         catch (ArgumentOutOfRangeException) { return false; }
-        if (number is 0 or 1 or 2 or 3 or 4 or 5 or 7)
+        // 같은 언어를 다시 고르면 원문처럼 설정·알림·표시를 모두 건드리지 않는다. 2026-12-25 2.471
+        if (number is 0 or 1 or 2 or 3 or 4 or 5 or 7
+            && !string.Equals(_startup.Configuration.Configuration.Get("currentLanguage"), name, StringComparison.OrdinalIgnoreCase))
         {
-            _startup.Configuration.Set("currentLanguage", name); _root.Relabel(); _changed();
+            _startup.Configuration.Set("currentLanguage", name); _root.Relabel(); _changed(); LanguageChanged?.Invoke();
         }
         return true;
     }

@@ -78,7 +78,7 @@ public sealed class HostSaveFortDialog
     /// <summary>원본 요청 크기의 부모·제목·테두리·버튼을 공통 저장소에 할당한다.</summary>
     private uint Allocate(int size)
     {
-        GumpCreateNode node = size switch { 0xdc or 0xd8 or 0x128 => new SaveFortNameDialogNode(), 0xa4 => new TextGumpNode(),
+        GumpCreateNode node = size switch { 0xdc or 0xd8 or 0x128 or 0xd4 => new SaveFortNameDialogNode(), 0xa4 => new TextGumpNode(),
             0xb8 => new GumpBackgroundNode(), 0x170 => new StoneButtonGumpNode(), _ => throw new ArgumentOutOfRangeException(nameof(size)) };
         uint token = _tree.AllocateNode(node); _windows.TrackChild(token); if (node is SaveFortNameDialogNode) _roots.Add(token); return token;
     }
@@ -108,6 +108,21 @@ public sealed class HostSaveFortDialog
     {
         uint token = _dialog.ShowInput(mode, title);
         BindScenario(token, context);
+        return token;
+    }
+
+    /// <summary>메타맵 전투 설명 입력창을 열고 확정한 글을 넘긴다.</summary>
+    /// <param name="initial">처음 채울 표시 바이트다. 없으면 안내 글을 쓴다.</param>
+    /// <param name="accept">첫 줄만 남긴 확정 글의 처리다. 창은 결과와 관계없이 닫힌다.</param><returns>창 토큰이다.</returns>
+    /// <remarks>2026-12-25 DN 2.471에서 추가했다. 근거: cpppj RawMenuSaveFort.inc의 battleDescription 확정 분기다.</remarks>
+    public uint ShowDescription(byte[]? initial, Action<string> accept)
+    {
+        ArgumentNullException.ThrowIfNull(accept);
+        uint token = _dialog.ShowDescription(initial is null ? null : Encoding.Latin1.GetString(initial));
+        BindScenario(token, new SaveFortDialogContext
+        {
+            EditorAccept = text => { accept(NativeMetaBattleDescription.Confirm(text.PadRight(256, '\0').AsSpan(0, 256))); return true; },
+        });
         return token;
     }
 

@@ -2057,9 +2057,15 @@ public sealed partial class HostSession
     /// <remarks>2026-11-19 0.629에서 R4-2 공장 정기 분배용으로 추가했다. 공장 가상표가 아니면 이전 처리기로 넘긴다.</remarks>
     private RegularHandler? _beforeFactoryRegular;
 
-    /// <summary>사전·사후Warning과 별개인 간헐천 AI 등록 요청 기록이다. 세션 연결 뒤에만 쌓이며 덤프에는 나가지 않는다.</summary>
-    /// <remarks>2026-11-19 0.634에서 R4-4 간헐천 Pop용으로 추가했다. 실제 AI 등록은 R4-5에서 잇는다.</remarks>
-    private readonly List<string> _geyserRegistrations = [];
+    /// <summary>간헐천 하나를 현재 살아 있는 모든 AI의 자원 목록에 넣거나 뺀다.</summary>
+    /// <param name="sid">간헐천 SID다.</param><param name="operation">1이면 등록, 0이면 제거다.</param>
+    /// <remarks>사용법: 간헐천의 첫 Pop에서 부른다. AI가 없으면 아무 일도 하지 않는다. 2026-12-25 2.471에서 기록만 남기던 것을 실제 등록으로 바꿨다.</remarks>
+    private void RegisterGeyserWithAi(int sid, uint operation)
+    {
+        var registration = new RawGeyserAiRegistration(Pool.Edition, PlayerRecords);
+        if (Pool.Edition == OriginalEdition.Patch1078) registration.BindPatch(NotifyGeyserAi);
+        registration.Register(unchecked((uint)sid), operation);
+    }
 
     /// <summary>공장 중복 삭제 직전의 원본 경고 기록이다. 세션 연결 뒤에만 쌓이며 덤프에는 나가지 않는다.</summary>
     /// <remarks>2026-11-19 0.625에서 R4-2 공장 정기 트리거용으로 추가했다. 원본 로그를 L1에서 대조할 때 쓴다.</remarks>
@@ -2343,9 +2349,9 @@ public sealed partial class HostSession
             CreateSlot = (sid, slot) => _ = WorldContentCreate.Create(sid, slot, 0, 0x10, 0x10, 0),
             RefreshProduction = NotifyRegionProduction,
             Assertion = (expression, file, line) => throw new InvalidOperationException($"사원 자산 후처리 원본 진단: {expression} {file}:{line}"),
-            // 간헐천 목록 등록은 실제 AI 등록 대신 기록만 남긴다. R4-5에서 실제 등록으로 잇는다.
-            // 2026-11-19 0.634에서 R4-4 간헐천 Pop용으로 추가했다. 근거: cpppj RawCampaignAssetBindings.cpp의 PostHooks 조립이다.
-            GeyserRegistration = (sid, op) => _geyserRegistrations.Add($"geyser sid={sid} op={op}"),
+            // 처음 나타난 간헐천을 현재 모든 AI의 자원 목록에 등록한다. 근거: cpppj RawCampaignAssetBindings.cpp의 PostHooks 조립이다.
+            // 2026-12-25 2.471 전에는 요청만 기록하고 등록하지 않아, 전투 중 새로 생긴 간헐천을 AI가 쓰지 못했다.
+            GeyserRegistration = RegisterGeyserWithAi,
             // 간헐천 이웃 찾기는 같은 월드의 실제 finder를 빌린다. 근거: cpppj RawAssetPostPop.cpp 257행의 visitAtPosition 분기다.
             VisitAtPosition = RawAssetPostPop.MakeAssetPostPopFinder(Pool, _terrainHash ?? throw new InvalidOperationException("간헐천 이웃 찾기 해시 미연결"), types),
             // 이웃 섬·종유 해제는 같은 월드의 실제 공간 해제를 쓴다. 근거: cpppj RawAssetPostPop.cpp 253행의 unpop 호출이다.
@@ -2611,11 +2617,6 @@ public sealed partial class HostSession
         IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes ?? throw new InvalidOperationException("간헐천 정기 TYPE 미연결");
         return RawGeyserRegular.Run(Pool, types, sid, @event, count, payload, hooks);
     }
-
-    /// <summary>간헐천 AI 등록 요청 기록을 빌려준다. 연결 뒤에도 비어 있을 수 있다.</summary>
-    /// <returns>등록 뒤 누적 기록이다. 실제 등록이 아니라 요청만 센다.</returns>
-    /// <remarks>2026-11-19 0.634에서 추가했다. L1에서 호출 순서와 좌표를 대조할 때 쓴다. 실제 AI 등록은 R4-5에서 잇는다.</remarks>
-    public IReadOnlyList<string> GeyserRegistrations => _geyserRegistrations;
 
     /// <summary>지역 투표가 읽는 테마 모드 조회다. BuildRegionOwnershipDevices로 연결하기 전에는 null이다.</summary>
     /// <remarks>2026-11-19 0.635에서 R4-4 거주 구역 정기용으로 추가했다. 거주 구역 신전 일치 판정이 같은 값을 읽는다.</remarks>

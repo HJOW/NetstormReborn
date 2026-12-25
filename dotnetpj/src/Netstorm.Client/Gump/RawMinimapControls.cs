@@ -244,6 +244,19 @@ public sealed class RawMinimapControls : IDisposable
         CheckAlive(); _dirty.Refresh(default); Construct(); _node.BaseWidth = _node.Width = 128; _node.BaseHeight = _node.Height = 128;
         _state.DisplayPresent = true; _state.DisplayFlags = unchecked((byte)_node.Flags); _state.FullRefresh = 1; Attach(_token, 0, 0, _tree.Create.Entries[0], 0); _node.Flags |= 0x20000;
     }
+    /// <summary>보이는 미니맵은 다음 정리 때 닫고, 닫혀 있으면 새로 만들어 (100,100)에 연다.</summary>
+    /// <remarks>월드 통지는 끊지 않는다. 다시 열 때 전체 갱신을 예약하므로 닫힌 동안의 변경도 반영된다. 근거: cpppj RawButtonControls::ToggleMinimap(00480810)이다. 2026-12-25 DN 2.471에서 추가했다.</remarks>
+    public void Toggle()
+    {
+        CheckAlive();
+        if (_token != 0 && _globals.Current == _token)
+        {
+            _tree.Lifetime.Kill(_token); _globals.Current = 0; _state.DisplayPresent = false; _hooks.Changed(); return;
+        }
+        if (_token != 0) _tree.Lifetime.Cleanup(); // 같은 프레임에 닫은 옛 표시가 남아 있으면 먼저 반납한다.
+        uint token = Construct(); Attach(token, 100, 100, _tree.Create.Entries[0], 0);
+        _state.FullRefresh = unchecked(_state.FullRefresh + 1); _hooks.Changed();
+    }
     /// <summary>자기 등록과 캡처/Idle을 같은 자식 우선 수명으로 반납한다. 부분 생성은 자기 물리만 반납한다.</summary>
     public void Close()
     {

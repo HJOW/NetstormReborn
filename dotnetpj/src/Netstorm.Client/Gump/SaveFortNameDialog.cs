@@ -129,9 +129,24 @@ public sealed class SaveFortNameDialog
     public uint ShowInput(uint mode, string title)
     {
         ArgumentNullException.ThrowIfNull(title);
-        uint token = Need(_hooks.Allocate)(0x128); Need(_hooks.Decoration)(token, 200, 100);
-        var root = Node(token); root.Vtable = 0x00517d00u; root.Command = 68; root.FortMode = mode; root.CanCancel = 1;
-        root.Entry = _hooks.Allocate!(0x110); Need(_hooks.TextEntry)(root.Entry, (int)((double)root.BaseWidth * .8f), 18, mode == 1 ? "Enter Text" : "Enter Number");
+        return CreateInput(0x128, 0x00517d00u, 68, mode, mode == 1 ? "Enter Text" : "Enter Number", title);
+    }
+
+    /// <summary>메타맵 전투의 설명 입력창을 연다.</summary>
+    /// <param name="initial">처음 채울 글이다. 없으면 번역한 안내 글을 쓴다.</param><returns>모달 토큰이다.</returns>
+    /// <remarks>cpppj SaveFortNameDialog::ShowDescription(004c9110)이다. 2026-12-25 DN 2.471에서 추가했다.</remarks>
+    public uint ShowDescription(string? initial) =>
+        CreateInput(0xd4, 0x00517c40u, 65, 0, initial ?? Need(_hooks.Translate)("Your Description Here"), "New battle description:");
+
+    /// <summary>제목·한 줄 입력·두 단추로 된 공통 입력창을 만든다.</summary>
+    /// <param name="size">원문 할당 크기다.</param><param name="vtable">창 종류를 구별하는 원문 표 주소다.</param>
+    /// <param name="command">원문 창 명령 번호다.</param><param name="mode">창에 적어 둘 값이다.</param>
+    /// <param name="initial">입력란의 첫 글이다.</param><param name="title">번역할 제목이다.</param><returns>모달 토큰이다.</returns>
+    private uint CreateInput(int size, uint vtable, uint command, uint mode, string initial, string title)
+    {
+        uint token = Need(_hooks.Allocate)(size); Need(_hooks.Decoration)(token, 200, 100);
+        var root = Node(token); root.Vtable = vtable; root.Command = command; root.FortMode = mode; root.CanCancel = 1;
+        root.Entry = _hooks.Allocate!(0x110); Need(_hooks.TextEntry)(root.Entry, (int)((double)root.BaseWidth * .8f), 18, initial);
         var entry = Need(_hooks.Entry)(root.Entry) ?? throw new InvalidOperationException("HTML 입력의 실제 편집 자식 없음"); entry.MaxLength = 0x29; entry.Multiline = 0;
         Need(_hooks.Attach)(root.Entry, (root.BaseWidth - Base(root.Entry).BaseWidth) * .5f, 45, token, 0);
         uint border = _hooks.Allocate!(0xb8); Need(_hooks.Background)(border, Base(root.Entry).BaseWidth + 8, Base(root.Entry).BaseHeight + 4);

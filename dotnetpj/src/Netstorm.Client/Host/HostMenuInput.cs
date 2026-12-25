@@ -159,6 +159,8 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? GameKnowledgeCommand { get; set; }
     /// <summary>서버 메뉴의 RequestMenu·RefreshPlayers 명령이다. 2026-12-25 DN 2.461에서 추가했다.</summary>
     public Func<InputEvent, bool>? ServerMenuCommand { get; set; }
+    /// <summary>팁 창·신전 하강·메타맵 구역과 전투 설명·강제 동맹처럼 따로 받는 곳이 없던 일반 명령을 처리한다. 2026-12-25 DN 2.471에서 추가했다.</summary>
+    public Func<InputEvent, bool>? RemainingCommand { get; set; }
     /// <summary>원본 게임 메뉴의 SP 가산 명령을 현재 장부에 전달한다.</summary>
     public Func<InputEvent, bool>? GameAddSpCommand { get; set; }
     /// <summary>게임 메뉴의 건물 숨김 명령을 현재 표시 전역에 전달한다.</summary>
@@ -193,7 +195,7 @@ public sealed class HostMenuInput
     /// <summary>새 이름 창을 여는 실제 현재 호스트 장치다.</summary>
     private Action<uint>? _newFort;
     private Func<uint>? _screenFlags;
-    private Action<uint, bool>? _changeScreen;
+    private Action<uint>? _changeScreen;
     private Action? _acceptScreen;
 
     /// <summary>미션·전투 입력의 생산 단축키를 현재 FIFO에 예약한다.</summary>
@@ -248,7 +250,7 @@ public sealed class HostMenuInput
     /// <summary>새 Fort 이름 입력 명령을 같은 호스트 모달에 연결한다.</summary>
     public void BindNewFort(Action<uint> show) => _newFort = show ?? throw new ArgumentNullException(nameof(show));
     /// <summary>실제 화면 장치의 현재 모드·변경·확인을 연결한다.</summary>
-    public void BindScreenMode(Func<uint> flags, Action<uint, bool> change, Action accept)
+    public void BindScreenMode(Func<uint> flags, Action<uint> change, Action accept)
     { _screenFlags = flags; _changeScreen = change; _acceptScreen = accept; }
 
     /// <summary>같은 실제 메뉴·창·큐와 후속 명령 경계를 빌린다.</summary>
@@ -427,7 +429,8 @@ public sealed class HostMenuInput
             _changed(); return false;
         }
         // 숨은 입력줄의 문자 Enter는 실제 Chat 창의 표시·열기가 먼저 소비한다. 표시 중이면 아래로 넘긴다.
-        if (_chatEnter?.Invoke(input) == true) { _changed(); return false; }
+        // 멀티플레이 옵션처럼 답해야 하는 창이 떠 있으면 원문(004d8c60)처럼 채팅을 열지 않는다. 2026-12-25 2.471
+        if (_menu.Tree.LifeState.CurrentDialog == 0 && _chatEnter?.Invoke(input) == true) { _changed(); return false; }
         uint code = input.Code & 0x03ffffff; bool released = (input.Code & InputCode.Release) != 0;
         // 원본 F1은 같은 일반 입력 큐에 정적 도움말 주제를 예약한다.
         if (code == 0x700000 && !released && QuickHelpCommand is not null) { _queue.PushCommand(0x02000017, 0, 0x61000003); return false; }
@@ -469,8 +472,8 @@ public sealed class HostMenuInput
         if (MetaSailCommand?.Invoke(input) == true) { _changed(); return false; }
         if (code == HostPopupMenu.QueuedSelectCommand && _popup != null) { if (!released) Post(_popup.Select(unchecked((uint)input.Y))); return false; }
         if (code == 0x02000079) { if (!released) { (_newFort ?? throw new InvalidOperationException("새 Fort 이름 창 미연결"))(unchecked((uint)input.Y)); _changed(); } return false; }
-        if (code == 0x02000030) { if (!released) { (_changeScreen ?? throw new InvalidOperationException("화면 모드 장치 미연결"))(unchecked((uint)input.Y), true); _changed(); } return false; }
-        if (code == 0x02000002) { if (!released) { uint previous = (_screenFlags ?? throw new InvalidOperationException("현재 화면 모드 미연결"))(); (_changeScreen ?? throw new InvalidOperationException("화면 모드 장치 미연결"))(previous ^ unchecked((uint)input.Y), false); ShowTell($"DirectDrawVerify({previous})"); } return false; }
+        if (code == 0x02000030) { if (!released) { (_changeScreen ?? throw new InvalidOperationException("화면 모드 장치 미연결"))(unchecked((uint)input.Y)); _changed(); } return false; }
+        if (code == 0x02000002) { if (!released) { uint previous = (_screenFlags ?? throw new InvalidOperationException("현재 화면 모드 미연결"))(); (_changeScreen ?? throw new InvalidOperationException("화면 모드 장치 미연결"))(previous ^ unchecked((uint)input.Y)); ShowTell($"DirectDrawVerify({previous})"); } return false; }
         if (code == 0x020000e4) { if (!released) { (_acceptScreen ?? throw new InvalidOperationException("화면 모드 확인 미연결"))(); ShowTell("AdjustDirectDraw"); } return false; }
         if (code == 0x020000be) { _windows.RequestCloseAll(); _changed(); return false; }
         if (code == 0x02000089) return false;
@@ -498,6 +501,7 @@ public sealed class HostMenuInput
         if (GameReloadThemesCommand?.Invoke(input) == true) { _changed(); return false; }
         if (QuickHelpCommand?.Invoke(input) == true) { _changed(); return false; }
         if (ServerMenuCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (RemainingCommand?.Invoke(input) == true) { _changed(); return false; }
         // e8 영역 하강은 누름에만 현재 부호 있는 번호의 확인 Tell을 시도하고 뗌은 소비만 한다.
         // 근거: cpppj/src/client/UberGump.cpp 1742행의 DispatchNativeMetaZoneRequest. 없는 섹션은 TryShowTell이 조용히 넘겨 원문의 누락 로그와 같이 둔다. 1.815 본체를 같은 일반 입력 꼬리에 연결한다(H-1f3a3c).
         if (NativeMetaObjectInput.DispatchZoneRequest(input, section => { _ = TryShowTell(section); })) return false;

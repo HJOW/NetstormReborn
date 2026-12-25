@@ -397,4 +397,16 @@ public sealed class RawMinimapControlsTests
         using var rig = new Rig(); byte[] bitmap = rig.State.Bitmap; uint old = rig.Mini.RootToken; rig.Tree.Input.Route(0x10000, 50, 187); rig.Mini.Close(); Assert.Equal(0U, rig.Tree.LifeState.Focus); Assert.DoesNotContain(old, rig.Tree.LifeState.Idle); Assert.Null(rig.Tree.Node(old)); Assert.Equal(0, rig.Tree.OwnedTextCount); Assert.Same(bitmap, rig.State.Bitmap);
         rig.Mini.Open(); Assert.NotEqual(old, rig.Mini.RootToken); Assert.Same(bitmap, rig.State.Bitmap); Assert.Equal(1U, rig.Gameplay.MapRevision.Value); rig.Mini.Resize(240); Assert.Equal(new ScreenPoint(0, 165), rig.Tree.Collection.Position(rig.Mini.RootToken)); Assert.Equal(80, rig.Node.BaseWidth); Assert.Equal(75, rig.Node.BaseHeight); Assert.Equal(1, rig.Changed); rig.Mini.Resize(240); Assert.Equal(1, rig.Changed); Assert.Equal(new ScreenPoint(12, 172), rig.Mini.Point("minimap:12,7"));
     }
+
+    /// <summary>전환 명령은 보이는 미니맵을 닫고, 다시 부르면 (100,100)에 새로 열면서 전체 갱신을 예약한다. 2026-12-25 2.471에서 추가했다.</summary>
+    [Fact]
+    public void ToggleClosesAndReopensAtOriginalPosition()
+    {
+        using var rig = new Rig(); uint refresh = rig.State.FullRefresh; int changed = rig.Changed;
+        rig.Mini.Toggle();
+        Assert.Equal(0u, rig.Globals.Current); Assert.False(rig.State.DisplayPresent); Assert.Equal(changed + 1, rig.Changed); Assert.Equal(refresh, rig.State.FullRefresh);
+        rig.Mini.Toggle();
+        Assert.Equal(rig.Mini.RootToken, rig.Globals.Current); Assert.NotEqual(0u, rig.Globals.Current); Assert.True(rig.State.DisplayPresent);
+        Assert.Equal((100, 100), (rig.Node.X, rig.Node.Y)); Assert.Equal(refresh + 1, rig.State.FullRefresh); Assert.Equal(changed + 2, rig.Changed);
+    }
 }

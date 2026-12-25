@@ -51,14 +51,15 @@ public sealed class ClientMetaConnectionStateTests
         Assert.Equal(expected, string.Join(',', calls)); Assert.Equal(next, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
     }
 
-    /// <summary>Challenge 접속 실패는 진단 뒤 예외를 유지하고 성공은 실제 연결 11을 사용한다.</summary>
+    /// <summary>Challenge 주소가 없으면 진단 뒤 접속 실패로 돌아가고 성공은 실제 연결 11을 사용한다.</summary>
     [Fact]
     public void ChallengeSelectionAndStatusPreserveFailurePrefix()
     {
         var state = State(25); var calls = new List<string>();
-        var missing = new ClientMetaConnectionHooks { Progress = _ => calls.Add("progress"), ChallengeAddress = _ => null, Diagnostic = _ => calls.Add("diagnostic") };
-        Assert.Throws<ArgumentOutOfRangeException>(() => ClientMetaConnectionState.Run(25, state, missing));
-        Assert.Equal(["progress", "diagnostic"], calls); Assert.Equal(0xa5a5a5a5u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
+        // 주소가 없으면 원문은 종료되지만 여기서는 접속 실패(20)로 돌아간다. 2026-12-25 2.471
+        var missing = new ClientMetaConnectionHooks { Progress = _ => calls.Add("progress"), ChallengeAddress = _ => null, Diagnostic = _ => calls.Add("diagnostic"), Request = id => calls.Add("request" + id) };
+        _ = ClientMetaConnectionState.Run(25, state, missing);
+        Assert.Equal(["progress", "diagnostic", "request20"], calls); Assert.Equal(0xa5a5a5a5u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
         BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span, 26); calls.Clear();
         var success = new ClientMetaConnectionHooks
         {

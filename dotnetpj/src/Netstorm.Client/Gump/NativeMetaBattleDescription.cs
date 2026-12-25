@@ -136,4 +136,33 @@ public static class NativeMetaBattleDescription
         int line = text.Slice(0, end).IndexOf('\n');
         return new string(text.Slice(0, line < 0 ? end : line));
     }
+
+    /// <summary>내가 연 전투의 설명을 메타 서버에 보낸다. 전투를 연 사람이 아니면 거절 안내만 한다.</summary>
+    /// <param name="challenge">같은 실제 CS 참가자 기록이다.</param>
+    /// <param name="localOwner">현재 내 참가자 번호다.</param>
+    /// <param name="description">표시 바이트를 Latin-1로 담은 새 설명이다. 앞 40바이트만 보낸다.</param>
+    /// <param name="denied">거절 안내를 여는 처리다.</param>
+    /// <param name="send">완성한 패킷을 보내는 처리다.</param>
+    /// <remarks>근거: cpppj NativeMetaBattleDescription.cpp의 SendNativeMetaBattleDescription(0042cc30)을 전투 번호 -1(내 전투)로 부르는 경로다. 2026-12-25 DN 2.471에서 추가했다.</remarks>
+    public static void Send(ClientChallengeGlobals challenge, uint localOwner, string description, Action denied, Action<byte[]> send)
+    {
+        ArgumentNullException.ThrowIfNull(challenge);
+        ArgumentNullException.ThrowIfNull(description);
+        ArgumentNullException.ThrowIfNull(denied);
+        ArgumentNullException.ThrowIfNull(send);
+        ReadOnlySpan<byte> own = challenge.Participant(localOwner).Span;
+        uint battle = Read(own, 0xa4);
+        if (battle == 0 || (Read(own, 0x64, 1) & 4u) == 0) { denied(); return; }
+        int end = description.IndexOf('\0');
+        byte[] text = System.Text.Encoding.Latin1.GetBytes(end < 0 ? description : description[..end]);
+        int length = Math.Min(text.Length, 40);
+        byte[] packet = new byte[11 + length];
+        packet[0] = 1;
+        packet[1] = 0x71;
+        Put(packet, 2, unchecked((uint)packet.Length), 2);
+        packet[4] = unchecked((byte)battle);
+        packet[9] = unchecked((byte)(length + 1));
+        text.AsSpan(0, length).CopyTo(packet.AsSpan(10));
+        send(packet);
+    }
 }

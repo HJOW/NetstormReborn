@@ -198,11 +198,11 @@ public sealed class HostStartupScene
         {
             string? directory = Path.GetDirectoryName(_userOptionsPath);
             if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-            HostOptionsFile.Save(Configuration, (_, bytes) => File.WriteAllBytes(_userOptionsPath, bytes));
+            HostOptionsFile.Save(Configuration, (_, bytes) => OptionsDiskWriter.Write(_userOptionsPath, bytes));
             return;
         }
 
-        HostOptionsFile.Save(Configuration, (_, bytes) => File.WriteAllBytes(_optionsPath, bytes));
+        HostOptionsFile.Save(Configuration, (_, bytes) => OptionsDiskWriter.Write(_optionsPath, bytes));
     }
 
     /// <summary>같은 시작 Config와 파일에서 Tell을 조회하고 현재 HTML 창 생성기에 전달한다.</summary>

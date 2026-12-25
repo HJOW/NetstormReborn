@@ -307,6 +307,21 @@ public sealed partial class ClientHostGame : Game
         };
     }
 
+    /// <summary>창 닫기 정리를 이미 시작했는지다. 정리 중 다시 들어오지 않게 한다.</summary>
+    private bool _nativeExitGuard;
+
+    /// <summary>창이 닫힐 때 요새·전투·메타맵이면 원문 State 정리를 한 번 실행한다. 개인 요새와 진행 중인 전투가 이때 저장된다.</summary>
+    /// <param name="sender">종료를 알린 게임이다.</param><param name="args">종료 사건이다.</param>
+    /// <remarks>근거: cpppj ClientAllocationFailure.cpp의 CleanupNativeGameForExit(WM_DESTROY)다. 2026-12-25 2.471에서 추가했다.</remarks>
+    protected override void OnExiting(object sender, ExitingEventArgs args)
+    {
+        base.OnExiting(sender, args);
+        var mode = _surfaceGlobals.Storage?.OwnerMode;
+        if (_nativeExitGuard || args.Cancel || mode is null || !(mode.Fort || mode.Battle || mode.Challenge)) return;
+        _nativeExitGuard = true;
+        CleanupNativeWorld(0);
+    }
+
     /// <summary>HTML 창과 메뉴 효과음 장치 및 그래픽 자원을 해제한다.</summary>
     protected override void Dispose(bool disposing)
     {
@@ -499,7 +514,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.ScriptWarning = text => { if (text is null) NativeWarnings.AddNull(); else NativeWarnings.Add(text); };
         _menuInput.BindNativeIntro(_localState.State);
         _menuInput.BindPopup(new HostPopupMenu(_mainMenu, _htmlWindows, _htmlMenus, _driver.Screen, _startup, () => _menuDirty = true, _buttonSound.ApplyOptions, _scriptStrings, () => !_options.MuteAudio, _stateResources.Popup)
-            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y), GraphicsApis = AvailableGraphicsApis, EnhancedAssetsAvailable = () => EnhancedAssetsAvailable, ModsLabel = ModsOptionLabel }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
+            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y), GraphicsApis = AvailableGraphicsApis, EnhancedAssetsAvailable = () => EnhancedAssetsAvailable, ModsLabel = ModsOptionLabel, LanguageChanged = NotifyNativeLanguageChanged }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
         // RU-3c 숨은 입력줄의 문자 Enter를 실제 Chat 창의 표시·열기로 연결한다. 표시 중이면 아래로 넘긴다.
         _menuInput.BindChatEnter(input => NativeChatWindows.OpenInput(input));
         _menuInput.ChatToggleKey = input => _missionSession is not null && NativeChatWindows.ToggleKey(input); // F3는 표시 중인 입력줄보다 먼저 같은 도킹 부모로 보낸다.
@@ -526,6 +541,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.MetaWorldInput = DispatchNativeMetaInput;
         _menuInput.MetaSailCommand = DispatchNativeMetaSailInput;
         _menuInput.ServerMenuCommand = DispatchNativeServerMenuCommand;
+        _menuInput.RemainingCommand = DispatchNativeRemainingCommand;
         // 2.326: 편집 Add Island 창을 연다.
         _menuInput.EditorAddIsland = DispatchNativeEditorAddIsland;
         // 2.328: 대본의 시작 화면 지정이다.
@@ -1466,6 +1482,8 @@ public sealed partial class ClientHostGame : Game
         else if (_clientClock.Initialized && !movieLocked) _kernel.RunFrame();
         // 원문 439b34: 월드 프레임 뒤·전투 종료 판정 앞에서 마법 결정·주기 수입·간헐천 보충의 기한을 처리한다. 2026-12-25 DN 2.470
         if (_clientClock.Initialized && !movieLocked) PollNativeBattleResources();
+        // 원문 439b39: 전투 중이면 10초마다 재접속 저장을 쓴다. 게임이 정지해 있어도 실제 벽시각으로 센다. 2026-12-25 DN 2.471
+        if (!movieLocked) PollNativeReconnectSave();
         // 원문 439b3e: 주기 저장 뒤·시간 안내 앞에서 네트워크 전투의 종료를 판정한다. 2026-12-23 DN 2.394
         if (!movieLocked) PollNativeBattleCompletion();
         // 전투 중 T로 켠 게임 시간 안내를 매 프레임 갱신한다. 근거: cpppj ClientMain.cpp 652행. 2026-12-22 DN-BRKEY-1-02
@@ -1602,7 +1620,7 @@ public sealed partial class ClientHostGame : Game
             if (key == ScreenModeKey)
             {
                 if (!_previousKeys.IsKeyDown(key) && (_driver.Screen.Flags & ScreenMode.FullScreen) != 0)
-                    ChangeScreenMode(_driver.Screen.Flags ^ ScreenMode.SoftwareMouse, false);
+                    ChangeScreenMode(_driver.Screen.Flags ^ ScreenMode.SoftwareMouse);
                 continue;
             }
             // 원본과 cpppj의 Alt+Enter 전체화면 전환이다. Enter는 게임 입력(채팅 열기)으로 보내지 않는다.
@@ -1734,21 +1752,24 @@ public sealed partial class ClientHostGame : Game
         return new InputEvent(_longPressPump.FilterPoll(polled.Code), polled.X, polled.Y);
     }
 
-    /// <summary>창 모드와 전체화면 borderless 를 바꾼다. 논리 화면 크기는 그대로 둔다.</summary>
-    private void ToggleFullscreen()
+    /// <summary>창 모드와 전체화면 borderless 를 바꾼다. 논리 화면 크기는 그대로 두고 다음 실행도 같은 모드로 시작하게 한다.</summary>
+    private void ToggleFullscreen() => ChangeScreenMode(ConfiguredScreenMode((_driver.Screen.Flags & ScreenMode.FullScreen) == 0));
+
+    /// <summary>화면 모드를 바꾼다. 실패하면 기록하고 이전 모드로 돌아가며 실제 결과를 다음 실행 모드로 저장한다.</summary>
+    /// <param name="requested">바라는 모드 비트다.</param>
+    /// <remarks>2026-12-25 2.471에서 복구·저장·메타맵 다시 그리기를 cpppj와 같은 순서로 묶었다.</remarks>
+    private void ChangeScreenMode(uint requested) => ScreenModeTransition.Run(requested, new()
     {
-        if ((_driver.Screen.Flags & ScreenMode.FullScreen) != 0)
-        {
-            ApplyWindowed();
-        }
-        else
-        {
-            ApplyFullscreen(false);
-        }
-    }
+        Current = () => _driver.Screen.Flags,
+        Change = SetScreenMode,
+        Diagnostic = text => WriteNativeDiagnosticLog(0x1d, text),
+        Remember = full => _startup?.Configuration.SetInt("startInFullScreen", full),
+        Refresh = () => _localState.MetaRefresh.Value++,
+    });
 
     /// <summary>원본 절대 모드를 같은 화면 장치에 적용하고 실제 현재 비트를 설정에 공개한다.</summary>
-    private void ChangeScreenMode(uint requested, bool remember)
+    /// <param name="requested">적용할 모드 비트다. 지원하지 않는 조합은 예외다.</param>
+    private void SetScreenMode(uint requested)
     {
         if (!ScreenGeometry.ScreenModeIsLegal(ScreenPresentation.ModernScreenMode(requested), true)) throw new InvalidOperationException("지원하지 않는 화면 모드 조합");
         bool currentFull = (_driver.Screen.Flags & ScreenMode.FullScreen) != 0, nextFull = (requested & ScreenMode.FullScreen) != 0;
@@ -1767,7 +1788,6 @@ public sealed partial class ClientHostGame : Game
             config.SetInt("global.ddParallax", (actual & ScreenMode.Parallax) != 0 ? 1 : 0);
             config.SetInt("global.ddSoftwareMouse", (actual & ScreenMode.SoftwareMouse) != 0 ? 1 : 0);
             config.SetInt("global.ddFourPage", 0);
-            if (remember) config.SetInt("startInFullScreen", (actual & ScreenMode.FullScreen) != 0 ? 1 : 0);
         }
         _menuDirty = true;
     }
@@ -1779,14 +1799,20 @@ public sealed partial class ClientHostGame : Game
             _startup.Configuration.SetInt("workingFullScreenFlags", unchecked((int)_driver.Screen.Flags));
     }
 
+    /// <summary>창 또는 전체화면에 저장된 모드 비트를 읽는다. 저장값이 없으면 기본값이다.</summary>
+    /// <param name="fullscreen">전체화면 설정을 읽을지다.</param><returns>전체화면 비트를 맞춘 모드다.</returns>
+    private uint ConfiguredScreenMode(bool fullscreen)
+    {
+        string key = fullscreen ? "workingFullScreenFlags" : "windowScreenFlags";
+        ConfigInterface? config = _startup?.Configuration;
+        return ScreenPresentation.ConfiguredScreenMode(fullscreen, config?.Configuration.Get(key) is null ? null : config.GetInt(key));
+    }
+
     /// <summary>선택한 창/전체화면 설정 비트를 현재 화면에 적용하고 불법 조합은 원본 기본값으로 복구한다.</summary>
     /// <param name="fullscreen">적용할 실제 전체화면 여부다.</param>
     private void ApplyConfiguredScreenMode(bool fullscreen)
     {
-        string key = fullscreen ? "workingFullScreenFlags" : "windowScreenFlags";
-        ConfigInterface? config = _startup?.Configuration;
-        int? stored = config?.Configuration.Get(key) is null ? null : config.GetInt(key);
-        uint requested = ScreenPresentation.ConfiguredScreenMode(fullscreen, stored);
+        uint requested = ConfiguredScreenMode(fullscreen);
         if (!_driver.Screen.SetMode(requested) && !_driver.Screen.SetMode(ScreenPresentation.ConfiguredScreenMode(fullscreen, null)))
             throw new InvalidOperationException("화면 기본 모드 적용 실패");
     }

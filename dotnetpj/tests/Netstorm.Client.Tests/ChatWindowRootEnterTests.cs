@@ -154,6 +154,22 @@ public sealed class ChatWindowRootEnterTests
         Assert.NotEqual(0u, scene.Geometry.InputVisible());
     }
 
+    /// <summary>답해야 하는 창이 떠 있는 동안에는 문자 Enter가 채팅 칸을 열지 않고, 창이 닫히면 다시 연다.</summary>
+    /// <remarks>개인 요새의 Multiplayer Options 창에서 빈 채팅 칸이 열리던 결함이다. 2026-12-25 DN 2.471에서 추가했다.</remarks>
+    [Fact]
+    public void EnterDoesNotOpenChatUnderModal()
+    {
+        using var scene = new Scene();
+        uint chat = scene.OpenChat(); int calls = 0;
+        scene.MenuInput.BindChatEnter(input => { calls++; return scene.Chat.OpenInput(input); });
+        scene.Menu.Tree.LifeState.CurrentDialog = chat;
+        scene.MenuInput.Dispatch(EnterKey());
+        Assert.Equal(0, calls); Assert.Equal(0u, scene.Geometry.InputVisible());
+        scene.Menu.Tree.LifeState.CurrentDialog = 0;
+        Assert.False(scene.MenuInput.Dispatch(EnterKey()));
+        Assert.Equal(1, calls); Assert.NotEqual(0u, scene.Geometry.InputVisible());
+    }
+
     /// <summary>연결하지 않으면 문자 Enter도 기존처럼 아래로 흐른다.</summary>
     [Fact]
     public void MenuDispatchWithoutBindingFallsThrough()

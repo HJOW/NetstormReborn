@@ -82,7 +82,7 @@ public static class ClientMetaConnectionState
             {
                 Need(hooks.Progress)("Contacting Challenge Server.");
                 string? endpoint = Need(hooks.ChallengeAddress)(unchecked((int)Read(state.Current, 0x44)));
-                if (endpoint is null) { Need(hooks.Diagnostic)("nextState.serverNum is invalid.\n"); throw new ArgumentOutOfRangeException(nameof(state), "원문 NULL challenge endpoint의 물리 읽기 거부"); }
+                if (endpoint is null) { Need(hooks.Diagnostic)("nextState.serverNum is invalid.\n"); Need(hooks.Request)(20); break; } // 원문은 없는 주소를 읽어 종료된다. 서버 목록이 없는 LAN에서 구역을 옮길 때 게임이 끝나지 않게 접속 실패(20)로 보낸다. 2026-12-25 DN 2.471
                 _ = Need(hooks.Connect)(endpoint, 0, 1); Write(state.Next, 26); break;
             }
             case 26:

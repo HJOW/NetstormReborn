@@ -166,6 +166,13 @@ public sealed class HostChatWindows : IDisposable
         _ = (_tree.EventHooks.Handle ?? throw new InvalidOperationException("귓속말 전달의 실제 사건 처리기 없음"))(token, code, subscriber, subscriber);
         return true;
     }
+    /// <summary>언어 변경 알림을 현재 채팅 창에 전달해 새 글자로 다시 붙게 한다.</summary>
+    /// <remarks>사용법: 언어 변경 뒤 큐에 넣은 0x020000a6을 받을 때 부른다. 창이 없으면 아무것도 하지 않는다. 2026-12-25 2.471에서 추가했다.</remarks>
+    public void NotifyLanguageChanged()
+    {
+        uint token = _globals.Current.Value;
+        if (token != 0) _ = (_tree.EventHooks.Handle ?? throw new InvalidOperationException("언어 알림의 실제 사건 처리기 없음"))(token, 0x020000a6, 0, 0);
+    }
     /// <summary>수정키 없는 F3로 채팅창을 열고 닫는다. 작성 중인 입력 버퍼는 보존하며 뗌은 전환하지 않는다.</summary>
     public bool ToggleKey(InputEvent input)
     {

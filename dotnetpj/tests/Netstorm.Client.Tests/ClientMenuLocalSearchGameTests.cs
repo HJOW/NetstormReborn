@@ -360,7 +360,14 @@ public sealed class ClientMenuLocalSearchGameTests
             var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
             menus.BindInput(input, _ => { }, (_, _) => { });
             var appliedAudio = new List<string>();
-            var popup = new HostPopupMenu(menu, windows, menus, screen, startup, () => { }, () => appliedAudio.Add("apply"), strings);
+            var popup = new HostPopupMenu(menu, windows, menus, screen, startup, () => { }, () => appliedAudio.Add("apply"), strings) { LanguageChanged = () => appliedAudio.Add("language") };
+            // 언어가 실제로 바뀔 때만 알리고, 같은 언어를 다시 고르면 아무것도 하지 않는다. 2026-12-25 DN 2.471
+            string language = startup.Configuration.Configuration.Get("currentLanguage") ?? "";
+            startup.Configuration.Set("currentLanguage", RootLanguageNumbers.Name(0));
+            Assert.True(popup.TrySetLanguage(0)); Assert.Empty(appliedAudio);
+            Assert.True(popup.TrySetLanguage(7)); Assert.Equal(["language"], appliedAudio);
+            Assert.Equal(RootLanguageNumbers.Name(7), startup.Configuration.Configuration.Get("currentLanguage"));
+            startup.Configuration.Set("currentLanguage", language); appliedAudio.Clear();
             Assert.True(popup.Open("help"));
             Assert.True(popup.Open("options"));
             Assert.False(popup.Open("bogus"));
