@@ -701,7 +701,7 @@ std::uint32_t UberGump::CurrentSubscriber() const { return client_.CurrentSubscr
 // 실제 공통 메뉴와 Client 전역을 사용하며 표시용 별도 로그/스타일을 만들지 않는다.
 void UberGump::ForwardDiagnosticChat(std::uint32_t enabled,std::string_view format) { rawButtons_->Menus()->ForwardDiagnosticChat(enabled,format); }
 void UberGump::ShowCaptureNotice(std::string_view body,std::uint32_t width,std::uint32_t height) {
-    const auto screenWidth=client_.GetScreen().Width(),screenHeight=client_.GetScreen().Height();const auto serial=rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext({mission_ ? 85:0,0,screenWidth,screenHeight}),CaptureNoticeFontBytes(body),0,width,height);
+    const auto serial=rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),CaptureNoticeFontBytes(body),0,width,height); // 원문 Fit처럼 현재 HUD의 지도 영역을 기준으로 놓는다.
     if (!serial) return;state_.phase=ClientPhase::Dialog;pageName_="capturewritten";popup_.clear();
     if (missionRuntime_ && missionRuntime_->tutorial) missionRuntime_->tutorial->Gate().PauseForDialog();else if (mission_) client_.Pause(true);RebuildControls();
 } //같은 전체HTML의기존모달/닫기수명을사용하며별도Tell섹션으로치환하지않는다.
@@ -892,7 +892,7 @@ bool UberGump::FortSelectionEvent(const InputEvent& event) {
 // 실제 전체 창의 Kill 직후 표시 phase만 복귀시키며 소멸/OnExit를 앞당기지 않는다.
 void UberGump::SyncTellPresentation() {
     if (!popup_.empty() || (state_.phase!=ClientPhase::Dialog && state_.phase!=ClientPhase::Briefing) || rawButtons_->Menus()->HtmlWindowsOpen()) return;
-    const bool inWorld=world_ || mission_; //Editor는 미션 Script가 없어도 같은 설치 World로 돌아간다.
+    const bool inWorld=InputSession() || mission_; // 편집·메타도 미션 대본 유무와 관계없이 현재 Session의 장면으로 돌아간다.
     state_.phase=inWorld ? ClientPhase::Mission : ClientPhase::MainMenu;pageName_=inWorld ? (world_ && client_.GameplayGlobals()->world.editor ? "editor" : "mission") : "main";page_={};
     if (!(missionRuntime_ && missionRuntime_->tutorial)) client_.Pause(false);RebuildControls();
 }
@@ -918,7 +918,7 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
     if (o::AsciiLower(target)=="blank") {
         popup_.clear();ClearPage(); //원문 Blank는 같은 HTML을 닫으며 Native 장치/연결/현재 State 분배기를 반납하지 않는다.
         if (client_.LocalStateGlobals()->State().current[0]==3) { state_.phase=ClientPhase::MainMenu;pageName_="main";RebuildControls();Compose();return true; } //원문 Blank의 실제 메인 부모는 뒤 Tips가 열리기 전에 구성한다. Native 공통 State 확정은 이 callback 밖에서 수행한다.
-        if (world_ || mission_) { state_.phase=ClientPhase::Mission;pageName_=world_ && client_.GameplayGlobals()->world.editor ? "editor" : "mission"; }
+        if (InputSession() || mission_) { state_.phase=ClientPhase::Mission;pageName_=world_ && client_.GameplayGlobals()->world.editor ? "editor" : "mission"; } // 메타 안내를 닫아도 살아 있는 Session의 메뉴 phase를 보존한다.
         else { state_.phase=ClientPhase::MainMenu;pageName_="main";page_={};input_.Cancel();RefreshWindowTitle(); }
         client_.Pause(false);RebuildControls();return true;
     }
@@ -939,8 +939,7 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
     const auto result=ShowTellInConfig(client_.HtmlWindowGlobals()->tell,FontBytes(target),suppress,client_.Configuration(),
         [this](auto section)->std::optional<std::string> { return mission_ ? mission_->Section(section) : std::nullopt; },
         [this,&target,&modBody](auto body,auto mode,auto width,auto height) { // 원문의 UTF-8 본문을 실제 좁은 HTML 공장에 한 번만 전달한다.
-            const auto screenWidth=client_.GetScreen().Width(),screenHeight=client_.GetScreen().Height();
-            return rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext({mission_ ? 85 : 0,0,screenWidth,screenHeight}),FontBytes(modBody ? *modBody : SkirmishOrProductBody(target,body)),mode,width,height); // 같은 HTML/메뉴/입력 장치를 사용한다.
+            return rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(modBody ? *modBody : SkirmishOrProductBody(target,body)),mode,width,height); // 원문 Fit의 현재 지도 영역과 같은 HTML/메뉴/입력 장치를 사용한다.
         });
     if (!result.found) return false;rebuild_=true;
     if (!result.serial) return true; // 빈 부모/창 생략은 기존 표시 부모나 phase를 교체하지 않는다.
@@ -1983,7 +1982,7 @@ void UberGump::Event(InputEvent event) {
     // 원본 ESC 글자 사건. 초기 브리핑은 확인 버튼으로만 닫는다.
     if (IsEscapeKeyPress(event)) {
         if (state_.phase == ClientPhase::Briefing || state_.phase == ClientPhase::LoadingMission) return;
-        if (!world_ && editor_ && editor_->metaInput && popup_.empty()) { //원문 ESC는 공통 정지 뒤가 아니며 같은 선택 정리를 먼저 실행한다.
+        if (!world_ && editor_ && editor_->metaInput && state_.phase==ClientPhase::Mission && popup_.empty()) { // 메타 안내가 열려 있으면 아래 Tell/Blank로 닫고, 평상시 ESC만 원문 선택 정리/메뉴에 보낸다.
             editor_->metaInput->ResetSelection();if (!editor_->metaWorld->CursorDropSettings().lockDepth) { editor_->metaWorld->CancelCursorForState();rawButtons_->RequestClosePopups();rebuild_=true; }else ToggleGameMenu();return;
         }
         if (world_ && userInput_ && state_.phase==ClientPhase::Mission && popup_.empty()) {

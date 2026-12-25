@@ -57,3 +57,16 @@ TEST_CASE(RetiredSiteText_AdjacentPatchSiteLinesAreAllRemoved) { // 연속된 �
     const auto result=client::RewriteRetiredSiteBytes("d/help.english",{reinterpret_cast<const std::uint8_t*>(text.data()),text.size()}); // 표시 사본이다.
     CHECK(result && o::DecodeOriginalText(*result)=="head\ntail\n");
 }
+
+TEST_CASE(RetiredSiteText_FinalAndImmediatelyFollowingSectionsRemainStable) { // 마지막 절과 빈 본문에서도 지원 문구와 절 경계가 한 번만 바뀐다.
+    for (const std::string newline:{"\n","\r\n"}) { // 두 기존 파일 줄바꿈을 각각 보존한다.
+        for (const std::string tail:{"Old support without final newline","Old support\n","[Next]\nKeep this body\n"}) { // EOF와 제목 바로 다음 절을 독립 입력으로 검사한다.
+            const auto text="[TechSupport]"+newline+"<h2>Support</h2>"+newline+tail;
+            const auto result=client::RewriteRetiredSiteBytes("d/help.english",{reinterpret_cast<const std::uint8_t*>(text.data()),text.size()}); // 실제 표시 정책에 원문을 전달한다.
+            CHECK(result);if (!result) continue;const auto after=o::DecodeOriginalText(*result);
+            CHECK(after.find("HJOW/NetstormReborn")!=after.npos && after.find("Old support")==after.npos);
+            CHECK(Markers(text)==Markers(after) && !client::RewriteRetiredSiteBytes("d/help.english",*result));
+            if (tail.starts_with("[Next]")) CHECK(after.ends_with(tail));
+        }
+    }
+}

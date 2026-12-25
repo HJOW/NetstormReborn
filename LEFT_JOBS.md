@@ -1,5 +1,6 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
+**CP1579 완료(2026-12-26): 시작 로딩을 UTF-16·외부 Galmuri11/Noto JP로 출력해6언어와 글꼴 누락2사본의 정상 종료를 확인했다. 안내창은 현재 지도 가운데로 통일했고, 메타 안내 Esc→상단/게임 메뉴 재진입의 종료1을 양끝 종료0으로 교정했다. 기술 지원 EOF/빈 본문 경계도 보완해관련4/4 통과. 결합 소스의 기본 전체5,567/5,567·실패0(342.24초), 독립 제단1/1. 다음1580은최종ZIP·설치본/보호검증이다. [근거](docs/exe/cpp-ui-followups-1579-20261226.md)·[결과](docs/exe/cpp-ui-followups-1579-20261226-results.json).**
 **CP1578 구현·집중 완료(2026-12-26): 일반 전투 희생 기한을 현재 벽시각/CaptureEnd에 연결하고, 제단의 비process Form은 원문대로 건너뛰며, 사제 해방에 원본 사제 전용 배치 체인을 결선했다. CarrierInput2·실제 사제1·제단1=4/4 통과. 최초 검사 입력 오류와 원문 근거는 보존했다. 실제 LAN의 희생 기한/자연 해방 장면은0.3 사용자 확인으로 남긴다. [근거](docs/exe/cpp-restored-crash-bindings-1578-20261226.md).**
 **CP1577 완료(2026-12-26): AI 최종 배치·특수 수집자·업그레이드 송신/수신에서 현재 자기 지갑/유효 단가를 검사하고, 완료 재청구 및 로컬 SP 동기화의 중복 차감을 제거했다. 실제 Session6+인접41=47/47·두 제품 단가6경계 통과. 허용 자동 플레이5회 정상 종료·4,229지갑 표본 음수0. CP-AIPROD-1~2·CP-COST-1 마감, 원문 기본 재생/fixture 보존. 다른 판본은 DN2.450·WB/EL E2849/E3013의 선행 수정과 계약을 대조하도록 종료 전달에 기록한다. 최종 전체 회귀/ZIP은1580 진행 중. [근거](docs/exe/cpp-ai-funds-1577-20261226.md).**
 **CP1576 중단 작업 마감(2026-12-26): MSVC C3850/정규식 호환·사이트 안내 재적용·개발 프리셋 모드 자료 경로의 남은 네 파일을 검토했다. HJOW-Athlon Release 제품/주 시험 새 빌드 종료0, 기본 전체5,555/5,555·실패0·CTest 종료0(350.32초). VS2022 기존 실행 파일의 관련10/10도 다시 통과했다. 보호2,817파일 불변·원문/재디컴파일 없음. 다음1577은 0.20의 AI 자금 차단이며 새로 등록된 복원 누락/UI 제보도 이어서 교정한다. [보고서](docs/testing/cpp-resume-1576-20261226.md)·[결과](docs/testing/cpp-resume-1576-20261226-results.json).**
@@ -155,7 +156,7 @@
 - [x] **CP-FONT-1 한국어·일본어 글꼴의 weight를 일반으로 변경.** D8의 나머지 보류와 구별해 진행한다. 완료 기준은 [0.18](#font-weight-normal).
 - [x] **CP-COST-1 특정 유닛의 생산 비용 변경(추가 요청 5번).** Sun disc Thrower 300 → 200 SP, Stone Tower 400 → 300 SP. 네 판본 공통 요구와 완료 기준은 [0.19](#unit-production-cost-change).
 - [x] **CP-COST-RESOURCE-1 단가 관리 원천 재검토(2026-12-21 사용자 요청,1525).** a4aca4317의 전용 헤더는 불필요해 제거했다. 기존 클론 TYPE의 cost와 일반 파일 우선 VFS를 사용하고 다른 유닛도 같은 리소스로 관리한다. 개발/압축 해제본 생산 경계12회·ZIP2,139 전수·관련 검사를 통과했다. [근거](docs/testing/cpp-unit-cost-resources-1525-20261221.md)
-- [x] **CP-AIPROD-1~2 AI의 스톰파워 부족 생산 조사·차단 — 다음 작업(2026-12-24 사용자 지시로 보류 해제).** 1-5에서 업그레이드 완료 때 지갑이 −1300까지 내려간 내역이 근거다([발생 내역 1573](docs/exe/cpp-ai-negative-sp-evidence-1573-20261224.md)). [0.20](#ai-production-funds)
+- [x] **CP-AIPROD-1~2 AI의 스톰파워 부족 생산 조사·차단 —1577 완료(2026-12-24 지시로 보류 해제·2026-12-26 구현/검증).** 1-5에서 업그레이드 완료 때 지갑이 −1300까지 내려간 내역이 근거다([발생 내역 1573](docs/exe/cpp-ai-negative-sp-evidence-1573-20261224.md)). [0.20](#ai-production-funds)
 - [x] **CP-METATHUNDER-1 메타맵 번개 발생 시 종료 수정(1512).** 원본대로 현재 참가자 객체를 조회한다. 집중 71/71 및 로컬 메타 창의 실제 번개 효과·정상 종료를 확인했다. [근거](docs/exe/cpp-meta-thunder-1512-20261221.md)
 
 1. **멀티 버그 선행 판정 [CP-MPBUG-1~5](#mp-bugs).** elecpj EL-10-02~07의 착수 조건이다. 완료 기준: 항목마다 재현/미재현 판정 기록, 재현되면 수정·집중 검사. 1529까지1~4는 마감했고5의 허용 건설/수치 경로를 확인·부분 수정했다. 자연 LAN 교전/원격 HP 막대는 사용자 확인으로 남기고 다음 자동 작업은3번 회귀 실패 판정이다.
@@ -181,6 +182,8 @@
 <a id="cpp-end-handoff"></a>
 
 **목표 종료 시 사용자에게 전달할 타 판본 사항(2026-12-23 지시, 각 판본 문서는 더 수정하지 않음).**
+
+- CP1579: CPP 로딩은 UTF-16 및 외부 한일 폰트, 안내 중심은 현재 지도, 메타 대화 닫기는 실제 Session을 보존한다. DN의 선행 로딩/지도 중심/메타 메뉴 동작과 맞췄다. WB/EL의 기존 대응은 자체 비교 기준을 유지하며 CPP 새 기준을 쓸 때 표시 차이를 반영한다. 타 판본 인계/소스는 수정하지 않았다. [근거](docs/exe/cpp-ui-followups-1579-20261226.md)
 
 - CP1578: 사제 해방·제단 비process 필터는 DN2.468/2.472·WB E1269/E3024의 선행 수정과 같은 경계이며 CPP 결선을 완료했다. 일반 전투 희생 기한은 현재 Wall/CaptureEnd를 소비한다. 자연 희생/해방과 실물 LAN은 사용자 확인이고 타 판본 문서는 수정하지 않았다. [근거](docs/exe/cpp-restored-crash-bindings-1578-20261226.md)
 
@@ -533,7 +536,7 @@
 | Sun disc Thrower | 300 SP | **200 SP** |
 | Stone Tower | 400 SP | **300 SP** |
 
-- [x] **CP-COST-1 비용 적용·검증·인계.** 제품 단가·플레이어 생산 표시/차감/경계와 다른 판본 인계는1496~1497 완료했다. **남음:** AI 생산 비용 적용 확인은 사용자 지시로 문서에만 등록한 [CP-AIPROD](#ai-production-funds)와 겹치므로 별도 진행 지시 전 보류한다. 과거 원본 400 SP에 고정된 `cpp_tutorial_five_production_smoke.py --output`은 역사 검증을 보존하며 최신 경계에는 `cpp_unit_cost_runtime_smoke.py`를 쓴다. **1525 사용자 재검토 완료:** 전용 ProductUnitCosts.h/시작 시 덮어쓰기를 제거하고 `assets/game-data/d/sunArcher.type`·`sunBlocker.type`의 기존 cost로 이관했다. 같은 일반 TYPE로 다른 유닛도 관리한다. CPP 개발/새 ZIP의 실제 경계12회, 값형/Native TYPE·배포 전수 확인. [관리 방법](docs/testing/cpp-unit-cost-resources-1525-20261221.md)
+- [x] **CP-COST-1 비용 적용·검증·인계.** 제품 단가·플레이어 생산 표시/차감/경계와 다른 판본 인계는1496~1497 완료했다. **1577 AI 확인 완료:** 제품 TYPE71/128의200/300을 실제 Native로 읽고 각각 부족/일치/초과의6경계에서 생산/차감/대기·다른 AI 지갑 보존을 확인했다([1577](docs/exe/cpp-ai-funds-1577-20261226.md)). 과거 원본 400 SP에 고정된 `cpp_tutorial_five_production_smoke.py --output`은 역사 검증을 보존하며 최신 경계에는 `cpp_unit_cost_runtime_smoke.py`를 쓴다. **1525 사용자 재검토 완료:** 전용 ProductUnitCosts.h/시작 시 덮어쓰기를 제거하고 `assets/game-data/d/sunArcher.type`·`sunBlocker.type`의 기존 cost로 이관했다. 같은 일반 TYPE로 다른 유닛도 관리한다. CPP 개발/새 ZIP의 실제 경계12회, 값형/Native TYPE·배포 전수 확인. [관리 방법](docs/testing/cpp-unit-cost-resources-1525-20261221.md)
 - **다른 판본의 다음 작업:** [DN-COST-1](LEFT_JOBS.dotnetpj.md#next-user-requests-20261220)·[WB-COST-1·EL-COST-1](LEFT_JOBS.webpj.md#unit-production-cost-change). CPP 제품은1496에서 적용하고 이식 기준을 등록했다. 다른 판본도 플레이어 생산의 적용·검증을 마쳤다(DN 2.365, WB/EL E2827·E2829).
 
 <a id="ai-production-funds"></a>
@@ -615,7 +618,7 @@ AGENTS cpppj 3차 문구가 "공식 서버 도메인이 없어 TCP/IP 기반 로
 - [x] **CP-AI20-6a 자기 사제 구출(1570 등록).** 완료 기준: 실제 원래 owner/포획 내용물로 적 운반체와 억류 제단 식별·Altar-Dais 관계 확인, 일반 공격보다 높은 구출 우선순위와 제한된 손실 예산, 기존 화력의 구출 시한 내 충분/부족 구별, 운반→제단 인계·Drop/해방·재포획·사망/희생·동맹 변경의 재표적/예약 해제, 정상 파괴→새 SID 포함 실제 자기 사제 복귀 확인. 다른 사제를 실은 운반체/빈 제단/이미 자유·사망한 사제에는 자기 구출 가산 없음. 사제 상태 직접 수정으로 구출을 대신하지 않는다. 새 구현/실행은 미착수다. **1571 완료:** 운반체 내용물의 원래 owner·제단 WORD로 식별, 가치+400/배치+600/손실 상한140, 인계·해방·사망은 매 평가 재판독으로 재표적. 단위 시험으로 고정했고 **실제 미션의 구출 장면은 표본에 없어 미확인**(CP-AI20-U1).
 - [x] **CP-AI20-7 반복 비교/회귀·판본 전달.** 같은 초기 조건/시드/상한의 여러 실행에서 기존/개선의 첫 유효 공격·정체율·종료/미결·중복 지출·자기 손실·계산량을 기록한다. 완료 기준: 상한 도달/패배도 집계, 개선 정책 자체 재생 결정성·기본/향상 표시 불변·원문 회귀와 통합 검증, CPP 계약 확정 뒤 DN/WB/EL 전달. 다리 개수만 늘었다고 개선 완료로 세지 않는다. **1571 완료:** 1-1~1-5×두 시드×기존/개선20실행(상한 미결·패배 포함), 개선 전략 재실행 결정성, 기본 전체5,551/5,551. 승패는 기존과 대체로 같고 우위는 입증되지 않았다. DN2.447·WB/EL E3011 반영.
 
-**범위 유지.** CP-AIPROD-1~2 생산 자금 부족의 재현 조사/차단은 기존 별도 보류다. 이번에는 그 비용 조회→잔액 검사→차감 경로를 감사하거나 수정하지 않았다.20차 계획의 비용 추정과 그 보류를 혼동하지 않는다. 테스트는 `NETSTORM_USER_DATA` 격리와5절의 허용 자동 플레이/사용자 확인 경계를 지킨다. 다른 판본 문서는 수정하지 않고 위 [종료 전달 목록](#cpp-end-handoff)에 조사 링크만 등록했다.
+**1571 당시 범위 기록(현행 CP-AIPROD는1577에서 마감).** CP-AIPROD-1~2 생산 자금 부족의 재현 조사/차단은 당시 별도 보류였다. 이번에는 그 비용 조회→잔액 검사→차감 경로를 감사하거나 수정하지 않았다.20차 계획의 비용 추정과 그 보류를 혼동하지 않는다. 테스트는 `NETSTORM_USER_DATA` 격리와5절의 허용 자동 플레이/사용자 확인 경계를 지킨다. 다른 판본 문서는 수정하지 않고 위 [종료 전달 목록](#cpp-end-handoff)에 조사 링크만 등록했다.
 
 <a id="done"></a>
 
@@ -746,9 +749,9 @@ cpppj·webpj·dotnetpj의 지원 목표는 **영어·한국어·일본어·독�
 - [x] **cpppj 전투 결과 창의 `Continue`(DN 2.393, 2026-12-23).** `tell.english` `BattleOver1`~`6`의 `GoMultiplayer,1` 이름이 `client/UberGump.cpp` `DialogScriptCode`에 없어 단추를 눌러도 아무 일도 없을 것으로 보인다(코드 확인만, 실행 안 함). 원본 명령 표의 번호는 `0x020000c4`다. **1551 완료:** 원본 PE 명령 표의0x020000c4에 별칭을 연결했다. 실제 두 CPP 전투 진입→퇴각 결과의 Continue→TCP/IP 선택 화면·양쪽 종료0, 수정 전 무반응 대조와 집중3/3을 확인했다. 승리 재현은 하지 않았다. [근거](docs/testing/cpp-result-continue-1551-20261223.md).
 - [x] **cpppj 배포판의 개발 환경 저장 게임(DN 2.393, 2026-12-23).** `package-cpppj.ps1`이 `originals/d`를 그대로 담아 `MyOnlineGame.fort`가 배포된다. 모든 설치본의 이름·Fort ID가 같아져 LAN의 두 번째 사람이 거절된다(DN 개발 빌드에서 재현). **1552 완료:** 원본을 보존하고 배포 제외/금지 검사를 추가했다. 새ZIP2,138항목 전수·압축 해제와 빈 사용자 첫 실행 Player Name? 모달·종료0 확인. [근거](docs/testing/cpp-profile-package-1552-20261223.md). [2.393](docs/dotnet-canon-2393-20261223.md)
 - [x] **독·불·서 팁 단추·마지막 팁의 "Tips" 오역(DN 2.439 배포 ZIP 확인, 2026-12-24).** 프랑스어 `Plus de pourboires`·`Vous n'avez plus de pourboires`, 스페인어 `No más propinas`·`Se te acabaron las propinas`, 독일어 `Du hast keine Trinkgelder mehr`가 '팁'을 사례금(돈)으로 옮겼다(독일어는 같은 문장에서 du/Sie도 섞임). **완료:** `assets/lang/european-overrides.json`에 바른 번역(`Plus de conseils`·`Vous n'avez plus de conseils !`, `No más consejos`·`Se te acabaron los consejos`, `Sie haben keine Tipps mehr!`)을 넣고 생성물 `phrases.json`·`d/tell.<언어>`와 webpj 사본(`node webpj/tools/prepare-assets.js`)을 같게 고쳤다. DN 자산 400/400·webpj `check-assets`·유럽 언어 시험 11/11. cpppj 배포는 `assets/lang`을 다시 묶을 때 반영된다.
-- [ ] **cpppj 시작 로딩 화면의 한국어 깨짐(DN 2.465, 2026-12-25).** 시작 직후 오른쪽 아래 `불러오는 중`/`잠시 기다려 주세요`가 `遺덈윭?ㅻ뒗 以?`처럼 나온다(개발 빌드 실제 창). `client/ClientMain.cpp`의 로딩 문구가 UTF-8 번역문을 `GetTextExtentPoint32A`·`TextOutA`로 그린다. 완료 기준: UTF-16으로 바꿔 폭을 재고 그려 여섯 언어가 바르게 나온다. dotnetpj는 바르게 나온다. [근거](docs/dotnet-canon-2465-20261225.md)
-- [ ] **cpppj LAN 전투 안내 창의 가로 위치(DN 2.466, 2026-12-25).** LAN 전투의 일반 안내(퇴각 확인·버전)가 왼쪽 덱을 뺀 지도 영역이 아니라 화면 전체의 가운데에 뜬다. `client/UberGump.cpp`의 `TryTell` 등이 `LoadingHtmlContext({mission_ ? 85 : 0, …})`를 넘기는데 LAN 전투에는 `mission_`이 없다. 같은 전투의 News는 `CurrentMapView()`를 쓴다. 완료 기준: 원본의 LAN 안내 창 위치를 확인하고, 지도 영역 기준이면 `CurrentMapView()`로 통일한다. 메타맵의 `Leave current battle?` 창도 같고 세로 위치도 화면 전체 기준이다(DN 2.467). [비교](docs/dotnet-canon-2466-20261225.md)
-- [ ] **cpppj 메타맵 게임 메뉴 종료(DN 2.467, 2026-12-25).** 메타맵의 링에 앉은 상태에서 `Leave current battle?` 창이 열린 채 Esc → 화면 위쪽(293,8, 800×600) 클릭을 이어 넣으면 `UberGump::OpenGameMenu`가 `게임메뉴의 현재 실제 Session 없음`으로 종료한다. 한 번 관측했고 다시 재현해 보지는 않았다. 완료 기준: 원인을 찾아 같은 입력에서 종료하지 않게 한다. [기록](docs/dotnet-canon-2467-20261225.md)
+- [x] **cpppj 시작 로딩 화면의 한국어 깨짐(DN 2.465, 2026-12-25).** 시작 직후 오른쪽 아래 `불러오는 중`/`잠시 기다려 주세요`가 `遺덈윭?ㅻ뒗 以?`처럼 나온다(개발 빌드 실제 창). `client/ClientMain.cpp`의 로딩 문구가 UTF-8 번역문을 `GetTextExtentPoint32A`·`TextOutA`로 그린다. 완료 기준: UTF-16으로 바꿔 폭을 재고 그려 여섯 언어가 바르게 나온다. dotnetpj는 바르게 나온다. [근거](docs/dotnet-canon-2465-20261225.md)
+- [x] **cpppj LAN 전투 안내 창의 가로 위치(DN 2.466, 2026-12-25).** LAN 전투의 일반 안내(퇴각 확인·버전)가 왼쪽 덱을 뺀 지도 영역이 아니라 화면 전체의 가운데에 뜬다. `client/UberGump.cpp`의 `TryTell` 등이 `LoadingHtmlContext({mission_ ? 85 : 0, …})`를 넘기는데 LAN 전투에는 `mission_`이 없다. 같은 전투의 News는 `CurrentMapView()`를 쓴다. 완료 기준: 원본의 LAN 안내 창 위치를 확인하고, 지도 영역 기준이면 `CurrentMapView()`로 통일한다. 메타맵의 `Leave current battle?` 창도 같고 세로 위치도 화면 전체 기준이다(DN 2.467). [비교](docs/dotnet-canon-2466-20261225.md)
+- [x] **cpppj 메타맵 게임 메뉴 종료(DN 2.467, 2026-12-25).** 메타맵의 링에 앉은 상태에서 `Leave current battle?` 창이 열린 채 Esc → 화면 위쪽(293,8, 800×600) 클릭을 이어 넣으면 `UberGump::OpenGameMenu`가 `게임메뉴의 현재 실제 Session 없음`으로 종료한다. 한 번 관측했고 다시 재현해 보지는 않았다. 완료 기준: 원인을 찾아 같은 입력에서 종료하지 않게 한다. [기록](docs/dotnet-canon-2467-20261225.md)
 - [x] **cpppj 붙잡힌 사제가 풀려날 때 종료(DN 2.468, 2026-12-25).** 사제가 든 건물이 부서져 사제를 풀어 줄 때, 원래 칸이 비어 있지 않으면 `사제 월드 배치 검사 몸체 미연결`로 종료될 수 있다. `RawPriestWorldBindings::BindPlacement`를 제품 코드가 부르지 않는다. 코드로 확인했고 cpppj에서 재현하지는 않았다. dotnetpj는 2.468([단위](docs/dotnet-canon-2468-20261225.md)), webpj는 E1269에서 고쳤다(`#bindPriestPlacement`가 참고가 된다).
 
 ### 2.3 cpppj 단위 — CP-LANG-1~5(1392~1394 완료)

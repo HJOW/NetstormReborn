@@ -31,6 +31,7 @@
 #include "client/KoreanResources.h" // 한국어 번역표와 일반/굵은 외부 글꼴 파일 탐색이다.
 #include "client/KoreanFontSettings.h" // 한국어 family는 JSON에서 생성한 공통 상수로만 지정한다.
 #include "client/DisplayTextInput.h" // IME/MCP 확정 문자와 기존 BYTE 큐를 안전하게 연결한다.
+#include "client/EmbeddedBitmapFont.h" // 시작 로딩도 외부 갈무리11의 실제 비트맵을 사용한다.
 #include "client/GpuPresenter.h" //7차: 후처리 장치 가용성 확인이다.
 #include "platform/PortableStartup.h" //6차: 실행 파일 폴더로 클론 데이터(lang, fonts) 위치를 찾는다.
 #include "o/RawXlat.h" //시작 때 함께 읽은 세 언어의 번역을 선택 변경 뒤에도 보존한다.
@@ -102,6 +103,7 @@
 #include <cerrno>
 #include <fstream>
 #include <iostream>
+#include <limits> // GDI 문자열 길이의 signed int 범위를 검사한다.
 #include <chrono> // 출력/게임 정지와 독립인 길게 누르기 실제 경과 시간이다.
 #include <sstream>
 #include <stdexcept>
@@ -116,6 +118,46 @@
 
 namespace netstorm::client {
 namespace {
+// 번역표의 UTF-8 로딩 문구를 시스템 ANSI 코드 페이지를 거치지 않고 GDI W 문자열로 바꾼다.
+std::wstring LoadingTextWide(std::string_view text) {
+    if (text.empty()) return {};if (text.size()>static_cast<std::size_t>(std::numeric_limits<int>::max())) throw std::length_error("로딩 문구 Win32 길이 범위");
+    const auto count=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,text.data(),static_cast<int>(text.size()),nullptr,0); // 실제 UTF-16 코드 단위 수다.
+    if (!count) throw std::invalid_argument("로딩 문구 UTF-8 형식");std::wstring result(static_cast<std::size_t>(count),L'\0');
+    if (MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,text.data(),static_cast<int>(text.size()),result.data(),count)!=count) throw std::runtime_error("로딩 문구 UTF-16 변환 실패");return result;
+}
+// 로딩 한 줄의 외부 비트맵 측정과 불투명 픽셀 사각형이다. GDI 폰트를 선택하기 전에 완성한다.
+struct LoadingBitmapLine {
+    SIZE size{}; // 원래 strike를 정수 확대한 줄의 폭/높이다.
+    std::vector<RECT> ink; // 투명 배경 위에 흰색으로 채울 실제 원본 잉크다.
+};
+// GDI가 등록하지 못하는 갈무리11 비트맵도 같은 측정 폭과 정수 픽셀로 로딩 문구를 만든다.
+std::optional<LoadingBitmapLine> MakeLoadingBitmapLine(const EmbeddedBitmapFont& font,std::wstring_view text,int requestedHeight) {
+    LoadingBitmapLine result;
+    for (const auto character:text) { // 번역문 순서대로 같은 외부 cmap/strike를 조회하며 없는 문자는 전체 GDI 경로에 맡긴다.
+        const auto glyph=font.Glyph(static_cast<std::uint32_t>(character));if (!glyph) return {};
+        const int scale=std::clamp((requestedHeight+glyph->ppem/2)/glyph->ppem,1,16); // 원본 비트맵의 획을 유지하는 가까운 정수 배율이다.
+        for (int row=0;row<glyph->height;++row) { // 실제 잉크 행만 방문한다.
+            for (int column=0;column<glyph->width;++column) { // 같은 원본 비트를 보간 없이 복제한다.
+                if (!glyph->pixels[static_cast<std::size_t>(row)*glyph->width+column]) continue;
+                const int left=result.size.cx+(glyph->bearingX+column)*scale,top=(glyph->ppem-glyph->bearingY+row)*scale;
+                result.ink.push_back({left,top,left+scale,top+scale});
+            }
+        }
+        result.size.cx+=glyph->advance*scale;result.size.cy=std::max<LONG>(result.size.cy,glyph->ppem*scale);
+    }
+    return result;
+}
+// 측정 때 보존한 같은 원본 잉크를 출력 위치만 옮겨 그린다. Stock brush는 Windows가 소유한다.
+void PaintLoadingBitmapLine(HDC dc,int x,int y,const LoadingBitmapLine& line) {
+    for (const auto& ink:line.ink) { const RECT rectangle{x+ink.left,y+ink.top,x+ink.right,y+ink.bottom};FillRect(dc,&rectangle,static_cast<HBRUSH>(GetStockObject(WHITE_BRUSH))); } // 글리프의 투명 칸에는 배경을 덮지 않는다.
+}
+// 로딩에서만 빌린 외부 일본어 GDI 글꼴과 private 등록을 같은 그리기 범위에서 반납한다.
+struct LoadingLanguageFont {
+    std::filesystem::path file; // 등록한 배포 fonts 파일이며 누락이면 비어 있다.
+    HFONT font{}; // 로딩 출력에만 선택할 Noto Sans JP 폰트다.
+    bool registered{}; // 자신이 성공시킨 AddFontResourceEx와만 짝을 맞춘다.
+    ~LoadingLanguageFont() { if (font) DeleteObject(font);if (registered) RemoveFontResourceExW(file.c_str(),FR_PRIVATE,nullptr); } // 호출자는 소멸 전에 원래 DC 폰트를 복원한다.
+};
 // 고정 검사 게임 시계와도 독립인 단조 벽시계 초다.
 double LongPressNow() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 // 밀린 창 메시지도 실제 발생 시각으로 비교한다. DWORD 차이는 시스템 시각의 32비트 감김을 보존한다.
@@ -961,19 +1003,30 @@ void Client::PaintLoadingLogical(NativeHandle dcHandle) {
         DeleteDC(memory);
     }
     if (!loadingFont_) return;
-    const HGDIOBJ previousFont = SelectObject(dc, static_cast<HFONT>(loadingFont_));
+    const auto loading=LoadingTextWide(Translate(kLoadingText)),wait=LoadingTextWide(Translate(kPleaseWaitText)); // 폭 측정과 출력에 같은 Unicode 문구를 쓴다.
+    LoadingLanguageFont languageFont;std::optional<LoadingBitmapLine> loadingBitmap,waitBitmap; // 선택 전 준비해 예외가 DC의 이전 폰트를 잃지 않게 한다.
+    const int textHeight=MulDiv(kLoadingFontPoints,GetDeviceCaps(dc,LOGPIXELSY),72); // 원래20포인트의 현재 논리 픽셀 높이다.
+    if (currentLanguage_==static_cast<std::int32_t>(kKoreanLanguageNumber) || currentLanguage_==static_cast<std::int32_t>(kJapaneseLanguageNumber)) {
+        const auto roots=CloneDataRoots(options_.gameDirectory,platform::CurrentExecutableFile().parent_path()); // 일반 화면과 같은 배포/개발 외부 fonts 검색이다.
+        if (currentLanguage_==static_cast<std::int32_t>(kKoreanLanguageNumber)) {
+            if (const auto font=EmbeddedBitmapFont::Load(FindKoreanFontFile(roots))) { loadingBitmap=MakeLoadingBitmapLine(*font,loading,textHeight);waitBitmap=MakeLoadingBitmapLine(*font,wait,textHeight); }
+        } else {
+            languageFont.file=FindJapaneseFontFile(roots);
+            if (!languageFont.file.empty()) { languageFont.registered=AddFontResourceExW(languageFont.file.c_str(),FR_PRIVATE,nullptr)>0;if (languageFont.registered) languageFont.font=CreateFontW(-textHeight,0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,OUT_TT_ONLY_PRECIS,0,0,FF_SWISS,L"Noto Sans JP"); } // 외부 폰트가 없거나 등록 실패면 기존 Unicode GDI 폰트를 유지한다.
+        }
+    }
+    const HGDIOBJ previousFont = SelectObject(dc,languageFont.font ? languageFont.font : static_cast<HFONT>(loadingFont_));
     SetTextAlign(dc, TA_LEFT | TA_TOP);
     SetBkMode(dc, TRANSPARENT);
     SetBkColor(dc, 0);
-    const auto loading = Translate(kLoadingText), wait = Translate(kPleaseWaitText);
     SIZE loadingSize{}, waitSize{};
-    GetTextExtentPoint32A(dc, loading.c_str(), static_cast<int>(loading.size()), &loadingSize);
-    GetTextExtentPoint32A(dc, wait.c_str(), static_cast<int>(wait.size()), &waitSize);
+    if (loadingBitmap && waitBitmap) { loadingSize=loadingBitmap->size;waitSize=waitBitmap->size; }
+    else { GetTextExtentPoint32W(dc, loading.c_str(), static_cast<int>(loading.size()), &loadingSize);GetTextExtentPoint32W(dc, wait.c_str(), static_cast<int>(wait.size()), &waitSize); }
     // 두 줄의 왼쪽을 더 긴 줄에 맞추고 화면 오른쪽 아래에 붙인다.
     const int x = std::min(screenWidth_ - loadingSize.cx, screenWidth_ - waitSize.cx) - kLoadingMarginX;
     SetTextColor(dc, RGB(255, 255, 255));
-    TextOutA(dc, x, (screenHeight_ - loadingSize.cy) - waitSize.cy - kLoadingMarginY, loading.c_str(), static_cast<int>(loading.size()));
-    TextOutA(dc, x, (screenHeight_ - waitSize.cy) - kLoadingMarginY, wait.c_str(), static_cast<int>(wait.size()));
+    if (loadingBitmap && waitBitmap) { PaintLoadingBitmapLine(dc,x,(screenHeight_-loadingSize.cy)-waitSize.cy-kLoadingMarginY,*loadingBitmap);PaintLoadingBitmapLine(dc,x,screenHeight_-waitSize.cy-kLoadingMarginY,*waitBitmap); }
+    else { TextOutW(dc, x, (screenHeight_ - loadingSize.cy) - waitSize.cy - kLoadingMarginY, loading.c_str(), static_cast<int>(loading.size()));TextOutW(dc, x, (screenHeight_ - waitSize.cy) - kLoadingMarginY, wait.c_str(), static_cast<int>(wait.size())); }
     SelectObject(dc, previousFont);
 }
 

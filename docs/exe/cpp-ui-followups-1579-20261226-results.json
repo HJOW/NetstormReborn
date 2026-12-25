@@ -1,0 +1,174 @@
+{
+  "unit": 1579,
+  "date": "2026-12-26",
+  "host": "HJOW-Athlon",
+  "lastDecompilationHost": "HJOW-Athlon",
+  "decompiledSourceChanged": false,
+  "newDecompilation": false,
+  "rawRoot": "extracted/cpp-ui-1579-*",
+  "metaBefore": {
+    "directory": "extracted/cpp-ui-1579-before-esc",
+    "hostExit": 1,
+    "peerExit": 0,
+    "fatal": "게임메뉴의 현재 실제 Session 없음",
+    "dialog": "ConfirmRetreat"
+  },
+  "metaAfter": {
+    "directory": "extracted/cpp-ui-1579-after-query",
+    "passed": true,
+    "exits": {
+      "host": 0,
+      "bot": 0
+    },
+    "dialogSeen": true,
+    "menuSeen": true,
+    "observedMenuSerial": 681,
+    "gameMenuOpen": true,
+    "mapRect": [
+      175,
+      0,
+      800,
+      504
+    ],
+    "beforeDialogCenter": [
+      400,
+      300
+    ],
+    "afterDialogCenter": [
+      488,
+      252
+    ]
+  },
+  "loading": [
+    {
+      "language": "english",
+      "binarySha256": "bdab56b29af3140734597a1164d3c4cdfa20be633ce458f601b148515ee18039",
+      "loadingObserved": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "png": "extracted/cpp-ui-1579-loading-final/english/02-loading.png",
+      "pngSha256": "6ea2662df3fdbfc07ff688ad06e26ff9cd86ddc1c49cc0a3d8a8b2235476af6c",
+      "textPixelBox": [
+        646,
+        522,
+        789,
+        574
+      ]
+    },
+    {
+      "language": "korean",
+      "binarySha256": "bdab56b29af3140734597a1164d3c4cdfa20be633ce458f601b148515ee18039",
+      "loadingObserved": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "png": "extracted/cpp-ui-1579-loading-final/korean/02-loading.png",
+      "pngSha256": "dfd8d78d444ef98847837d61e96d169a45db9260d163159ea318f001594b0533",
+      "textPixelBox": [
+        578,
+        526,
+        788,
+        580
+      ]
+    },
+    {
+      "language": "japanese",
+      "binarySha256": "bdab56b29af3140734597a1164d3c4cdfa20be633ce458f601b148515ee18039",
+      "loadingObserved": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "png": "extracted/cpp-ui-1579-loading-final/japanese/04-loading.png",
+      "pngSha256": "dcbd2a7e6ae1e774c065b5801308dbd8666eace81dac8f056b345b1c292df5d6",
+      "textPixelBox": [
+        496,
+        511,
+        787,
+        574
+      ]
+    },
+    {
+      "language": "german",
+      "binarySha256": "bdab56b29af3140734597a1164d3c4cdfa20be633ce458f601b148515ee18039",
+      "loadingObserved": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "png": "extracted/cpp-ui-1579-loading-final/german/02-loading.png",
+      "pngSha256": "250255d6e3ec662920d9b345ada3a3a32310abdbc9d101205b12f322e5016865",
+      "textPixelBox": [
+        636,
+        522,
+        787,
+        574
+      ]
+    },
+    {
+      "language": "french",
+      "binarySha256": "bdab56b29af3140734597a1164d3c4cdfa20be633ce458f601b148515ee18039",
+      "loadingObserved": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "png": "extracted/cpp-ui-1579-loading-final/french/02-loading.png",
+      "pngSha256": "b303b15b287323ebf300eb0767193b7110c1297136d7a99bac027458b74d4508",
+      "textPixelBox": [
+        584,
+        522,
+        789,
+        579
+      ]
+    },
+    {
+      "language": "spanish",
+      "binarySha256": "bdab56b29af3140734597a1164d3c4cdfa20be633ce458f601b148515ee18039",
+      "loadingObserved": true,
+      "normalExit": true,
+      "exitCode": 0,
+      "png": "extracted/cpp-ui-1579-loading-final/spanish/02-loading.png",
+      "pngSha256": "fc3c5fc03e0da50c397ed6595b083193febd9ccaee6358c0fb06ccb0395888aa",
+      "textPixelBox": [
+        593,
+        522,
+        788,
+        579
+      ]
+    }
+  ],
+  "fontlessFallback": [
+    {
+      "language": "korean",
+      "loadingObserved": true,
+      "normalExit": true,
+      "returnCode": 0,
+      "fontlessInstall": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-ui-1579-fontless\\a\\b\\c\\d\\e\\f\\g\\install",
+      "fontFilePresent": false
+    },
+    {
+      "language": "japanese",
+      "loadingObserved": true,
+      "normalExit": true,
+      "returnCode": 0,
+      "fontlessInstall": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-ui-1579-fontless\\a\\b\\c\\d\\e\\f\\g\\install",
+      "fontFilePresent": false
+    }
+  ],
+  "fontlessPassed": true,
+  "preparationFailures": [
+    {
+      "directory": "extracted/cpp-ui-1579-before",
+      "cause": "도구가 미지원 key esc 사용"
+    },
+    {
+      "directory": "extracted/cpp-ui-1579-before-valid",
+      "cause": "도구가 미지원 key escape 사용"
+    },
+    {
+      "directory": "extracted/cpp-ui-1579-after",
+      "cause": "상단 클릭은 실제 QueryLeaveChalBattle 안내 재표시인데 도구가 game_menu_bar 기대, 두 Client 종료는0"
+    }
+  ],
+  "intermediateLoading": {
+    "directory": "extracted/cpp-ui-1579-loading",
+    "captured": 6,
+    "normalExits": 6,
+    "knownIssue": "Arial의 일본어 読/込 누락을 실제 캡처로 발견해 외부 CJK 폰트 연결 후 다시 검증함"
+  },
+  "scope": "800x600 창 모드·단순 메타 UI·시작 로딩만 검사. 메타는 마지막 CJK 로딩 폰트 변경 전 제품에서 확인했고 UberGump와 입력 도구는 이후 불변. 자연 전투/희생·실물 LAN·전체화면 글자 품질 검증 아님."
+}
