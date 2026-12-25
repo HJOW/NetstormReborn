@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { aiProductionScene } from './ai-production-budget-support.mjs';
 import { AiPolicy } from '../www/core/ai-improved-strategy.js';
+import { captureSessionStateDump, formatSessionStateDump } from '../www/core/session-state-dump.js';
 import { aiPolicyFor, parseAiPolicyName } from '../www/core/raw-campaign-session-ai-improved.js';
 
 // 한 번도 평가하지 않은 기존 전략 계획의 관측 한 줄이다(20칸). (2026-12-24 E3011)
@@ -129,5 +130,14 @@ test('개선 AI Session: 기존 전략 AI는 프레임을 돌려도 계획이 �
         assert.notDeepEqual(session.aiMemory().bytes(enemy), before); // 기존 전략 AI도 같은 프레임 동안 실제로 실행되었다(본체의 기한·상태가 바뀌었다).
         assert.equal(session.aiImprovedObservation(2), UNTOUCHED_LEGACY); // 그래도 기존 전략 AI에는 평가·보정·예약·다리 전환이 한 번도 없다.
         assert.equal(session.aiImprovedObservation(3), ''); // AI가 없는 owner 는 빈 문자열이다.
+        // 상태 덤프의 실제 Session 수집 경로다. 두 선택을 모두 켰을 때만 AI가 있는 owner 의 aiplan 행이 끝 직전에 붙고, 수집은 AI 상태와 난수를 바꾸지 않는다. (2026-12-25 E3025)
+        const random = session.randomGlobals(), kernel = session.core().kernel;
+        const dump = (options) => formatSessionStateDump(captureSessionStateDump('patch1078', 800, random, kernel, session, options));
+        const plain = dump(), withAi = dump({ includeAi: true }), withPlans = dump({ includeAi: true, includeAiPlans: true });
+        const planRows = [1, 2].map((owner) => `aiplan\t${owner}\t${session.aiImprovedObservation(owner)}`);
+        assert.deepEqual(withPlans.split('\n').filter((row) => row.startsWith('aiplan\t')), planRows);
+        assert.equal(withPlans, withAi.replace(/end\n$/, `${planRows.join('\n')}\nend\n`));
+        assert.equal(dump({ includeAiPlans: true }), plain); // includeAi 없이 요청하면 기존 덤프 바이트 그대로다.
+        assert.equal(dump({ includeAi: true, includeAiPlans: true }), withPlans); // 다시 수집해도 같다.
     } finally { session.dispose(); }
 });

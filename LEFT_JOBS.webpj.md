@@ -722,7 +722,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [x] **WB-AI20-01 개선 AI 이식(공유 웹). 완료(E3011).** cpppj 시험 17건+hook 2건을 같은 기대값의 Node 시험으로 옮기고 실제 스커미시 Session의 판본 분배·기존 전략 무호출을 확인했다. cpppj 헤더의 `AiImprovedWeights`를 읽어 이름·순서·값을 대조하는 시험이 있어 CPP 가중치가 바뀌면 먼저 실패한다.
   - [x] **EL-AI20-01 elecpj 반영. 완료(E3011).** 전용 코드 변경 없이 공유 소스를 쓴다. 편집(`editor=1`)·LAN(`missionPost` 꺼짐/challenge)이 기존 전략으로 남는 것은 덕타입 owner 시험으로 확인했고, 실제 편집·LAN 세션에서 AI를 만드는 시험은 없다.
   - [x] **WB-AI20-05 CPP1572 후속 이식(공유 웹, E3012).** 우회 경유점·연결 거점. cpppj 시험 19건과 같은 기대값의 Node 시험 통과.
-  - [ ] **WB-AI20-02 [사용자] 실제 브라우저 확인(자동 확인분은 E3012에서 마침).** E3012에서 실제 Chromium(headless, 고정 25ms)으로 1-1 아군 AI의 개선 전략 동작과 `allyPolicy`/`enemyPolicy` 제어기를 확인했다. 남은 것은 사람이 어려움/아주 어려움으로 직접 상대하는 확인과 `includeAiPlans` 덤프의 실제 Session 수집 경로 시험이다.
+  - [ ] **WB-AI20-02 [사용자] 실제 브라우저 확인(자동 확인분은 E3012에서 마침).** E3012에서 실제 Chromium(headless, 고정 25ms)으로 1-1 아군 AI의 개선 전략 동작과 `allyPolicy`/`enemyPolicy` 제어기를 확인했다. `includeAiPlans` 덤프의 실제 Session 수집 경로 시험은 E3025(2026-12-25, `webpj/tests/ai-improved-session.test.mjs`)에서 더했다. 남은 것은 사람이 어려움/아주 어려움으로 직접 상대하는 확인이다.
   - [ ] **EL-AI20-02 [사용자] Electron 실제 창 확인.** E3012에서 실제 창 시작 스모크(`test:shell`)는 통과했다. 남은 것은 싱글·스커미시의 어려움 이상 적 전투와 편집 Test Battle·LAN에서 기존 전략이 유지되는지의 실제 플레이 확인이다.
   - [ ] **WB-AI20-03 CPP 후속 조정 반영.** CP-AI20-T1(우회·연결)은 E3012에서 옮겼다. CPP에는 방어·초반 경제 후속(CP-AI20-T2, 미착수)이 남아 있다. 바뀌면 같은 diff를 `ai-improved-strategy.js`, 스냅샷은 `raw-campaign-session-ai-improved.js`에 반영한다.
   - [ ] **WB-AI20-04 재기준선 때 대응표 행으로 이동.** `ai-improved-strategy.js`·`ai-improved-director.js`·`raw-dais-multiplayer.js`는 cpppj 원천이 기준선 `859f2b2f2` 뒤의 새 파일이라 `tools/port-map.mjs`의 `WEB_ONLY`에 있다. `RawAiDropTargets`·`RawAiDropSelection`·`RawAiBridgeStrategies`·`SessionStateDump`·`RawCampaignSession` 행은 메모만 덧붙였고 base는 그대로다.
