@@ -36,6 +36,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **2026-12-25 E3024.** 제단에 메뉴나 비용 표시가 붙은 채 희생이 끝나면 진행이 멈추던 문제를 고쳤다. webpj·elecpj 공통이고 cpppj에도 같은 결함이 있다([기록](docs/webpj-dais-gump-on-altar-3024-20261225.md)).
 
+**2026-12-25 명령 누락 대조.** cpppj가 받는 입력 명령 전체를 webpj·elecpj와 견주었다. 받는 곳이 없는 것은 `ToggleMinimap`(출하 자료에서 부르지 않음), `RecheckCD`(CD가 없는 판본), 제작자용 도움말 목록·화면 저장뿐이다. 실제로 닿는 누락은 없어 코드를 바꾸지 않았다.
+
 **2026-12-25 E3023.** elecpj의 LAN 선택 창(Local TCP/IP Battle)에서 Cancel이 화면 밖으로 나가던 문제를 고쳤다. 선택을 cpppj처럼 세로 메뉴로 바꿨다([기록](docs/elecpj-lan-choice-menu-3023-20261225.md)).
 
 **2026-12-25 E3022.** cpppj·dotnetpj에서 지운 맵이 elecpj의 Edit을 처음 열 때 다시 나타나던 문제를 고쳤다. elecpj에서 먼저 지운 맵은 cpppj·dotnetpj를 처음 열 때 다시 나온다([기록](docs/elecpj-shared-ledger-3022-20261225.md)).
