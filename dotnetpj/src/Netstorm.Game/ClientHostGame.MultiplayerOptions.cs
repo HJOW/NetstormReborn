@@ -114,7 +114,7 @@ public sealed partial class ClientHostGame
     private void ShowNativeMultiplayerNameInput()
     {
         var dialog = _saveFortDialog ?? throw new InvalidOperationException("이름 입력의 실제 대화상자 없음");
-        _ = dialog.ShowScenarioInput(TranslateOuter("Player Name?"), "", 40, false, new SaveFortDialogContext
+        _ = dialog.ShowInput(1, "Player Name?", new SaveFortDialogContext
         {
             EditorAccept = name =>
             {

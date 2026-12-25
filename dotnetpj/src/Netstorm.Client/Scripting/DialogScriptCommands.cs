@@ -18,6 +18,7 @@ public static class DialogScriptCommands
         {
             "tell" => 0x02000095, "donothing" => 0x02000089, "startdemo" => 0x020000c0, "playintro" => RawIntroMenu.PlayIntroCommand,
             "config" => 0x0200006d, "warning" => 0x02000102, "viewspot" => 0x020000d9,
+            "movedialog" => Gump.MoveDialog.Command, // 결과 창 등을 화면 가장자리로 옮긴다. (2026-12-25 DN 2.466)
             "setowner" => 0x020000cc, "salvage" => 0x0200005d,
             "send300bucks" => PlayerSendMoneyInput.SendFixed300Command, "send700bucks" => PlayerSendMoneyInput.SendFixed700Command,
             "sendbucks" => PlayerSendMoneyInput.SendFixed1000Command, "sendxbucks" => PlayerSendMoneyInput.SendCustomCommand,

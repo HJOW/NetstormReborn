@@ -172,6 +172,19 @@ public sealed class HostHtmlWindows
         uint result = Window.Construct(token, width, height); _constructed.Add(token); return result;
     }
 
+    /// <summary>아직 닫기를 예약하지 않은 HTML 안내 창이 있는지 조회한다. 팝업 메뉴 열은 세지 않는다.</summary>
+    /// <remarks>2026-12-25 DN 2.466에서 게임 중 ESC가 닫을 창이 있는지 보려고 추가했다.</remarks>
+    public bool AnyOpen
+    {
+        get
+        {
+            // 등록표에서 이 소유자가 만든 창만 본다.
+            foreach (uint token in _tree.Create.Entries)
+                if (token != 0 && _constructed.Contains(token) && _tree.Node(token) is HtmlWindowGumpNode node && (node.Flags & 0x10000) == 0) return true;
+            return false;
+        }
+    }
+
     /// <summary>소유한 등록 노드에 삭제를 예약한다. 실제 반납은 공통 Cleanup 단계에 맡긴다.</summary>
     public void RequestCloseAll()
     {

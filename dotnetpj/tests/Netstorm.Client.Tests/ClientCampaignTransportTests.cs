@@ -510,16 +510,17 @@ public sealed class ClientCampaignTransportTests
         Assert.Empty(records);
     }
 
-    /// <summary>닫기·반납 후크는 R11 backend 없이 명시 실패한다. 0.967에서 추가됐다.</summary>
+    /// <summary>닫기·반납 후크는 이 수송이 갖지 않은 노드에서도 예외 없이 기록만 한다. 실제 정리는 노드를 가진 쪽이 한다. 0.967에서 추가했고 2.466에서 cpppj처럼 바꿨다.</summary>
     [Fact]
-    public void CloseAndReleaseHooksFailExplicitly()
+    public void CloseAndReleaseHooksOnlyRecord()
     {
         var scene = new Scene();
         scene.Game.PlayerRecords.Initialize((_, _) => { });
         using var transport = scene.Make();
         transport.Dispatch.RegisterCanonicalDirect(0x24, 0x9999, static (_, node, _) => node!.Flags |= 0x40u);
-        var error = Assert.Throws<InvalidOperationException>(() => transport.Dispatch.Dispatch(new PacketConnection(), new byte[] { 1, 0x24, 5, 0, 0 }));
-        Assert.Contains("R11", error.Message);
+        var connection = new PacketConnection();
+        transport.Dispatch.Dispatch(connection, new byte[] { 1, 0x24, 5, 0, 0 });
+        Assert.Equal(0x40u, connection.Flags & 0x40u);
     }
 
     /// <summary>같은 owner 재진입은 같은 수송을 돌려주고 후크를 바꾼다. 0.967에서 추가됐다.</summary>

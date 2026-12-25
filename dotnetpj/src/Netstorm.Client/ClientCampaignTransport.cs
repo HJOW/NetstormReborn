@@ -115,9 +115,10 @@ public static class ClientCampaignTransport
             Sent = (connection, packet, length) => record(true, connection, packet, length),
             Record = (connection, packet, length) => record(false, connection, packet, length),
             Terminate = connection => connection.Flags |= 0x40u,
-            // 내부 노드의 실제 큐와 물리 반납은 해당 backend가 수행한다. 다른 노드는 R11 장치가 필요하다.
-            Close = node => { if (transport is null || !transport.OwnsConnection(node)) throw new InvalidOperationException("수송 팩토리의 실제 닫기 backend 미연결(R11)"); System.Diagnostics.Trace.WriteLine("로컬 연결 큐 종료"); },
-            Release = node => { if (transport is null || !transport.OwnsConnection(node)) throw new InvalidOperationException("수송 팩토리의 실제 반납 backend 미연결(R11)"); System.Diagnostics.Trace.WriteLine("로컬 연결 반납"); },
+            // 실제 큐·소켓 닫기와 물리 반납은 노드를 가진 backend가 하고, 여기는 cpppj처럼 같은 위치의 기록만 남긴다.
+            // 인계한 메타 연결 등 이 수송의 것이 아닌 노드에서도 예외를 내지 않는다. (2026-12-25 DN 2.466)
+            Close = _ => System.Diagnostics.Trace.WriteLine("로컬 연결 큐 종료"),
+            Release = _ => System.Diagnostics.Trace.WriteLine("로컬 연결 반납"),
         };
         if (existing?.Composite is null)
         {

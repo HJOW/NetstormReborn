@@ -145,7 +145,9 @@ public sealed class HostMultiplayerOptionsWindow
             attach(_cancel, 20 + (int)width, Height - (int)_tree.Node(_cancel)!.BaseHeight - 10, _root, 0);
             return 0;
         });
-        _tree.Tree.AddDepth(_root, unchecked(0u - 80u - _tree.Node(_root)!.Depth));
+        _tree.Tree.AddDepth(_root, unchecked(_tree.Node(_root)!.Depth - 80u));
+        // 원본처럼 모달로 등록한다. 창이 떠 있는 동안 뒤의 Fort와 게임 메뉴 줄은 입력을 받지 않는다. (2026-12-25 DN 2.466)
+        _tree.Modal.SetModal(_root, true);
         _devices.Changed();
     }
 

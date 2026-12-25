@@ -9,6 +9,9 @@ public sealed class GameMenuEscapeHooks
     public Func<bool>? WorldAvailable { get; set; }
     /// <summary>현재 별도 상위 팝업이 비어 있는지 조회한다.</summary>
     public Func<bool>? PopupEmpty { get; set; }
+    /// <summary>모달 창이 떠 있을 때 ESC를 처리한다. 처리했으면 참이고, 없으면 ESC를 뒤의 분배에 남긴다.</summary>
+    /// <remarks>근거: cpppj UberGump.cpp의 `ClientPhase::Dialog`→`Tell Blank`와 옵션 창 위의 `ToggleGameMenu`다. 2026-12-25 DN 2.466에서 추가했다.</remarks>
+    public Func<bool>? CloseDialog { get; set; }
     /// <summary>정지 중에도 현재 선택을 정리한다.</summary>
     public Action? ResetSelection { get; set; }
     /// <summary>현재 커서의 실제 잠금 깊이다.</summary>
@@ -36,7 +39,8 @@ public static class GameMenuEscape
         ArgumentNullException.ThrowIfNull(hooks);
         if (!GameMenuCommands.IsEscapeKeyPress(input)) return false;
         if (Need(hooks.Blocked)()) return true;
-        if (!Need(hooks.WorldAvailable)() || !Need(hooks.PopupEmpty)()) return false;
+        if (!Need(hooks.WorldAvailable)()) return false;
+        if (!Need(hooks.PopupEmpty)()) return hooks.CloseDialog?.Invoke() == true;
         Need(hooks.ResetSelection)();
         if (Need(hooks.CursorLockDepth)() == 0) { Need(hooks.CancelCursor)(); Need(hooks.ClosePopups)(); }
         else Need(hooks.ToggleMenu)();

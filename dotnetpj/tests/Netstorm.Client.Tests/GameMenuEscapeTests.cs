@@ -27,6 +27,20 @@ public sealed class GameMenuEscapeTests
         Assert.False(GameMenuEscape.Dispatch(new InputEvent(0x1b, 0, 0), hooks));
     }
 
+    /// <summary>모달 창이 떠 있으면 월드 효과 없이 창 처리 장치의 결과를 그대로 돌려준다. 2026-12-25 DN 2.466에서 추가했다.</summary>
+    /// <param name="handled">창 처리 장치가 ESC를 소비했는지다.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OpenDialogUsesOnlyDialogHandler(bool handled)
+    {
+        int calls = 0;
+        var hooks = new GameMenuEscapeHooks
+        { Blocked = () => false, WorldAvailable = () => true, PopupEmpty = () => false, CloseDialog = () => { calls++; return handled; } };
+        Assert.Equal(handled, GameMenuEscape.Dispatch(new InputEvent(0x1b, 0, 0), hooks));
+        Assert.Equal(1, calls);
+    }
+
     /// <summary>선택 정리 뒤 잡은 커서는 취소·팝업 닫기, 빈 커서는 메뉴 토글을 실행한다.</summary>
     [Theory]
     [InlineData(0u, "selection,lock,cancel,close")]

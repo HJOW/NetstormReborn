@@ -414,6 +414,12 @@ public sealed class HostMenuInput
         if (EditorTestBattle?.Invoke(input) == true) { _changed(); return false; }
         if (EditorAddIsland?.Invoke(input) == true) { _changed(); return false; }
         if (ViewSpot?.Invoke(input) == true) { _changed(); return false; }
+        // 원문 일반 입력처럼 누름에서만 현재 모달 창을 옮긴다. (2026-12-25 DN 2.466)
+        if ((input.Code & 0x03ffffff) == Gump.MoveDialog.Command)
+        {
+            if ((input.Code & InputCode.Release) == 0) { Gump.MoveDialog.Run(_menu.Tree, _strings.Resolve(unchecked((uint)input.Y))); _changed(); }
+            return false;
+        }
         if (GoMultiplayer?.Invoke(input) == true) { _changed(); return false; }
         if ((input.Code & 0x03ffffff) == RawIntroMenu.PlayIntroCommand)
         {

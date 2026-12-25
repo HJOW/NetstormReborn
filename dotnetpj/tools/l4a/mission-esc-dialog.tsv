@@ -1,0 +1,12 @@
+# 미션 중 안내 창의 ESC 대조(2026-12-25 DN 2.466). 단계 안내(esc-1→esc-2)는 ESC로 닫히지 않고, 게임 중에 연 일반 안내(esc-3→esc-4)는 닫혀야 한다.
+5	click	Campaign
+25	click	screen:510,404
+50	click	screen:500,422
+200	snapshot	{OUT}\esc-1.bmp
+205	esc	
+230	snapshot	{OUT}\esc-2.bmp
+232	click	Play Mission
+280	script-command	Tell,Patch1101.Credits
+300	snapshot	{OUT}\esc-3.bmp
+303	esc	
+330	snapshot	{OUT}\esc-4.bmp

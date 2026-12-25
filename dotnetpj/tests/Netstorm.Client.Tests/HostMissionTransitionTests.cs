@@ -1993,6 +1993,9 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         var panel = Assert.IsType<HostProductionWindows>(Raw("_missionProduction"));
         Assert.Equal(root.Minimap, minimap.RootToken);
         Assert.Equal(root.Production, panel.RootToken);
+        // 채팅 공장도 같은 교체가 부른다. (2026-12-25 DN 2.466 RU-3b)
+        Assert.Equal(root.Chat, game.NativeChatWindows.CurrentRoot);
+        Assert.NotEqual(0u, root.Chat);
     }
 
     /// <summary>설치된 미션의 일반 자산 제출이 실제 출력기로 명시 실패 없이 도는지 확인한다.</summary>

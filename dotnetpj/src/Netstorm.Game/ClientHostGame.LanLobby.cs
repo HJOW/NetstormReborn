@@ -73,10 +73,10 @@ public sealed partial class ClientHostGame
         CloseNativeLanLobby();
         _lanChoosing = true;
         ShowNativeLanWindow($"<h2>{LanHtmlText(TranslateOuter("Local TCP/IP Battle"))}</h2><p>{LanHtmlText(TranslateOuter("Server"))}: {LanHtmlText(NativeLanServerAddress())}\n"
-            // 여섯 선택을 세로 $Menu 목록으로 둔다. 가로 단추는 좁은 화면에서 Cancel이 밖으로 나갔다(cpppj CP1561, 2026-12-24 DN 2.439 DN-MPIP-1).
+            // 다섯 선택은 세로 $Menu 목록으로, Cancel은 아래 단추로 둔다(cpppj UberLan.inc와 같음, 2026-12-25 DN 2.466). 가로 단추는 좁은 화면에서 Cancel이 밖으로 나갔다(cpppj CP1561, 2026-12-24 DN 2.439 DN-MPIP-1).
             + $"$Menu={TranslateOuter("Host Local Battle")},Connect,2\n$Menu={TranslateOuter("Join Local Battle")},Connect,3\n"
             + $"$Menu={TranslateOuter("Server Address")},Connect,4\n$Menu={TranslateOuter("Connect to Multiplayer Server")},Connect,7\n"
-            + $"$Menu={TranslateOuter("Find Multiplayer Server")},Connect,9\n$Menu={TranslateOuter("Cancel")},Connect,6\n");
+            + $"$Menu={TranslateOuter("Find Multiplayer Server")},Connect,9\n$Button={TranslateOuter("Cancel")},Connect,6\n");
     }
 
     /// <summary>주최 또는 참가 대기실을 열고, 열린 주최 대기실에는 시작을 요청한다.</summary>
@@ -176,8 +176,7 @@ public sealed partial class ClientHostGame
     {
         var dialog = _saveFortDialog ?? throw new InvalidOperationException("주소 입력의 실제 대화상자 없음");
         bool resume = _lanChoosing;
-        _ = dialog.ShowScenarioInput(TranslateOuter("Local TCP/IP Server Address?"),
-            _startup!.Configuration.Configuration.Get("lanServerAddress") ?? "", 40, false, new SaveFortDialogContext
+        _ = dialog.ShowInput(1, "Local TCP/IP Server Address?", new SaveFortDialogContext
             {
                 EditorAccept = address =>
                 {

@@ -278,6 +278,7 @@ public sealed partial class ClientHostGame
             Blocked = () => _nativeLoadingActive,
             WorldAvailable = () => NativeGameMenuSessionReady(session),
             PopupEmpty = () => (_mainMenu ?? throw new InvalidOperationException("게임 ESC의 실제 루트 없음")).Tree.LifeState.DialogCount == 0,
+            CloseDialog = CloseNativeDialogByEscape,
             ResetSelection = () =>
             {
                 HostSession current = session ?? throw new InvalidOperationException("게임 ESC의 실제 Session 없음");
@@ -289,5 +290,27 @@ public sealed partial class ClientHostGame
             ClosePopups = () => (_htmlMenus ?? throw new InvalidOperationException("게임 ESC의 실제 메뉴 장치 없음")).RequestClosePopups(() => _menuDirty = true),
             ToggleMenu = ToggleNativeGameMenu
         });
+    }
+
+    /// <summary>게임 중 모달 창이 떠 있을 때의 ESC다. 안내 창은 닫고, 단계 브리핑은 그대로 두며, 옵션 창 위에서는 게임 메뉴 줄을 여닫는다.</summary>
+    /// <returns>ESC를 소비했으면 참이다. 글자 입력창처럼 여기서 다루지 않는 창이면 거짓이다.</returns>
+    /// <remarks>
+    /// 근거: cpppj UberGump.cpp의 ESC 분기(`Tell Blank`·`ToggleGameMenu`)다. LAN 창은 창만 닫으면 대기실이 남으므로 Cancel과 같게 처리한다.
+    /// 2026-12-25 DN 2.466에서 추가했다. 그 전에는 퇴각 확인 같은 창에서 ESC가 아무 일도 하지 않았다.
+    /// </remarks>
+    private bool CloseNativeDialogByEscape()
+    {
+        if (_htmlWindows?.AnyOpen == true)
+        {
+            HostHtmlMenus menus = _htmlMenus ?? throw new InvalidOperationException("게임 ESC의 실제 메뉴 장치 없음");
+            if (_nativeBriefingSerial != 0 && menus.ReferenceLiveSerial(_nativeBriefingSerial) != 0) return true;
+            if (_lanSerial.Value != 0 && menus.ReferenceLiveSerial(_lanSerial.Value) != 0) _driver.Input.PushCommand(0x020000c4, 0, 6);
+            else (_menuInput ?? throw new InvalidOperationException("게임 ESC의 실제 Tell 없음")).ShowTell("Blank");
+            return true;
+        }
+
+        if (_multiplayerOptions?.IsOpen != true) return false;
+        ToggleNativeGameMenu();
+        return true;
     }
 }

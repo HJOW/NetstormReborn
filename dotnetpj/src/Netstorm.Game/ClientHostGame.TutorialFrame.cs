@@ -62,10 +62,10 @@ public sealed partial class ClientHostGame
                 EndDemo = () => _driver.Input.PushCommand(GuideMissionTransitions.ReloadCommand, 0, 0),
                 Pause = PushNativeGamePause, Resume = PopNativeGamePause
             },
-            GuideTell = name => ShowNativeMissionSection(script, name) != 0,
+            GuideTell = name => ShowNativeBriefingSection(script, name) != 0,
             OutcomeTell = name =>
             {
-                if (ShowNativeMissionSection(script, name) == 0) return false;
+                if (ShowNativeBriefingSection(script, name) == 0) return false;
                 // 실제 결과 창이 표시된 공식 캠페인만 플레이 당시 난이도로 해금을 갱신한다. (2026-12-22 CPP1493)
                 bool official = _gameplay.World.MissionPost && runtime.Gate.Demo == 0 && runtime.Mode == 0
                     && _gameplay.World.Editor == 0 && script.FileSource() is null

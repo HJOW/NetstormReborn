@@ -97,8 +97,17 @@ public sealed class HostSaveFortDialog
     public uint ShowInput(uint mode, string title, string section, Action<string> tell)
     {
         ArgumentNullException.ThrowIfNull(tell);
+        return ShowInput(mode, title, new SaveFortDialogContext { EditorAccept = text => { tell(HtmlZsend.InputSection(section, text)); return true; } });
+    }
+
+    /// <summary>같은 <c>$Input</c> 입력창을 직접 준 확정·취소 처리로 연다.</summary>
+    /// <param name="mode">1이면 문자, 아니면 숫자 안내다.</param><param name="title">번역할 제목이다.</param>
+    /// <param name="context">확정·취소 처리다.</param><returns>창 토큰이다.</returns>
+    /// <remarks>cpppj UberGump::OpenMultiplayerInput처럼 플레이어 이름과 LAN 주소를 받을 때 쓴다. 2026-12-25 DN 2.466에서 추가했다.</remarks>
+    public uint ShowInput(uint mode, string title, SaveFortDialogContext context)
+    {
         uint token = _dialog.ShowInput(mode, title);
-        BindScenario(token, new SaveFortDialogContext { EditorAccept = text => { tell(HtmlZsend.InputSection(section, text)); return true; } });
+        BindScenario(token, context);
         return token;
     }
 
