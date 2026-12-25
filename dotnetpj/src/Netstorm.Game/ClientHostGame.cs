@@ -602,6 +602,7 @@ public sealed partial class ClientHostGame : Game
         // 메뉴 사제 건설은 같은 일반 명령 꼬리에 연결한다. 근거: cpppj CampaignObjectMenuClient.cpp 183~194행이다.
         _menuInput.PriestBuildCommand = HandleNativePriestBuildCommand;
         _menuInput.ObjectCommand = HandleNativeObjectCommand;
+        _menuInput.ScenarioWorldCommand = DispatchNativeScenarioWorldCommand;
         _menuInput.EditorViewKey = DispatchNativeEditorViewKey;
         // 원본 ESC 문자 사건은 같은 현재 선택·커서·게임 메뉴 수명에 전달한다.
         _menuInput.GameEscape = input => DispatchNativeScenario(input) || DispatchNativeGameMenuEscape(input);
@@ -1372,8 +1373,12 @@ public sealed partial class ClientHostGame : Game
             _driver.Input.PushCommand(RequestMenuCommand, 0, unchecked((int)menu.ScriptStrings.Store(argument)));
             return;
         }
-        if (!MissionGuideInput.QueueControlAction(name, argument, _driver.Input, menu.ScriptStrings))
-            throw new ArgumentException("지원하지 않는 ui-script 명령: " + command);
+        if (MissionGuideInput.QueueControlAction(name, argument, _driver.Input, menu.ScriptStrings)) return;
+        // 미션 제어가 아닌 이름은 대본 본문과 같은 이름표·문자열 고리로 예약한다. (2026-12-25 DN 2.462)
+        ScriptCommand.QueueScriptCommand(command, _driver.Input, menu.ScriptStrings, new ScriptCommandHooks
+        {
+            Lookup = DialogScriptCommands.Lookup, Unknown = _ => throw new ArgumentException("지원하지 않는 ui-script 명령: " + command),
+        });
     }
 
     /// <summary>

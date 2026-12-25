@@ -1802,6 +1802,33 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.True(Has());
     }
 
+    /// <summary>대본의 CheatAllTechnology는 고른 원소의 기술만 한 번씩 준다.</summary>
+    /// <remarks>2026-12-25 DN 2.462에서 사용자 제작 미션(vn10·vn11·BCFury)의 원소 지급이 무시되던 빈틈을 고정하려고 추가했다.</remarks>
+    [Fact]
+    public void MenuMissionThemeTechnologyAddsEachMissingTypeOnce()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 안내 단계와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 4; frame++) scene.Frame();
+        var session = (HostSession)typeof(ClientHostGame).GetField("_missionSession", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        var types = surface.Storage.Types;
+        int parent = (int)session.PlayerWorld.CurrentTechnology();
+        int[] Themed(int theme) => Enumerable.Range(0, types.Count).Where(type => types[type].Theme == theme && types[type].Group != 10).ToArray();
+        int Found(int type, uint index) => session.PriestWorld.Carrier.FindContained(parent, 4, (uint)type, index);
+        int[] others = Themed(3).Where(type => Found(type, 0) == 0).ToArray();
+        Assert.NotEmpty(others);
+        // 같은 원소를 두 번 줘도 기술은 하나씩만 있어야 한다.
+        for (int turn = 0; turn < 2; turn++) session.GiveThemeTechnology(1);
+        Assert.NotEmpty(Themed(1));
+        Assert.All(Themed(1), type => { Assert.NotEqual(0, Found(type, 0)); Assert.Equal(0, Found(type, 1)); });
+        Assert.All(others, type => Assert.Equal(0, Found(type, 0)));
+    }
+
     /// <summary>미션 초기 사제 배치가 실제 설치 월드에서 원문 진단만을 내리는지 확인한다.</summary>
     /// <remarks>
     /// 사용법은 설치된 미션 세션에서 직접 호출한다. 출하 요새(BC1Menu)는 발동 조건(깃발 설정·빈 지역)에

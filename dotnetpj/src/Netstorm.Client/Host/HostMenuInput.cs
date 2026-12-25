@@ -127,6 +127,9 @@ public sealed class HostMenuInput
     /// <summary>객체 메뉴의 연구·업그레이드·회수·기도·투하·시전 명령을 실행한다.</summary>
     /// <remarks>2026-12-19 2.301에서 워크샾 명령용으로 추가했고 2.302에서 나머지 객체 명령을 합쳤다. 근거: cpppj CampaignObjectMenuClient.cpp의 Command 분기다.</remarks>
     public Func<InputEvent, bool>? ObjectCommand { get; set; }
+    /// <summary>대본·콘솔의 월드 명령(AddRandom·CreateAt·DestroyAt·연기·번개·객체 명령·다리 품질)을 현재 월드에 전달한다.</summary>
+    /// <remarks>사용법은 제품 조립에서 한 번 묶는다. 객체 메뉴 명령 뒤에 묻는다. 2026-12-25 DN 2.462에서 추가했다.</remarks>
+    public Func<InputEvent, bool>? ScenarioWorldCommand { get; set; }
     /// <summary>공통 모달 뒤 정지 판정 전에 F8 표시 키를 처리한다.</summary>
     public Func<InputEvent, bool>? EditorViewKey { get; set; }
     /// <summary>일반 Gump·명령 뒤 현재 월드의 ESC 문자 사건을 처리한다.</summary>
@@ -456,6 +459,7 @@ public sealed class HostMenuInput
         // 메뉴 사제 건설은 일반 명령 꼬리에서 원문 순서대로 처리한다.
         if (!released && PriestBuildCommand?.Invoke(input) == true) { _changed(); return false; }
         if (!released && ObjectCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (ScenarioWorldCommand?.Invoke(input) == true) { _changed(); return false; }
         if (MetaSailCommand?.Invoke(input) == true) { _changed(); return false; }
         if (code == HostPopupMenu.QueuedSelectCommand && _popup != null) { if (!released) Post(_popup.Select(unchecked((uint)input.Y))); return false; }
         if (code == 0x02000079) { if (!released) { (_newFort ?? throw new InvalidOperationException("새 Fort 이름 창 미연결"))(unchecked((uint)input.Y)); _changed(); } return false; }

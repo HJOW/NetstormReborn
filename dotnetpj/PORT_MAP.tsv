@@ -405,6 +405,10 @@ cpppj/src/client/CursorObjectPickup.h	Netstorm.Client/Input/CursorObjectPickup.c
 cpppj/src/client/CursorPreviewSource.h	Netstorm.Client/Display/CursorPreviewRender.cs	c135438558c4055186ab254ea5ad37264e839b67	port
 cpppj/src/client/DataManagerFileRead.cpp	Netstorm.Client/Host/DataManagerFileRead.cs	ddf77d103039692d41078e89a8764c619b220922	session
 cpppj/src/client/DataManagerFileRead.h	Netstorm.Client/Host/DataManagerFileRead.cs	ddf77d103039692d41078e89a8764c619b220922	session
+cpppj/src/client/DestroyAtInput.cpp	Netstorm.Game/ClientHostGame.ScenarioCommands.cs	f5d46ada3fa52b8b4070084207ca4b9f3b19a1c6	port
+cpppj/src/client/DestroyAtInput.h	Netstorm.Game/ClientHostGame.ScenarioCommands.cs	f5d46ada3fa52b8b4070084207ca4b9f3b19a1c6	port
+cpppj/src/client/DetonateInput.cpp	Netstorm.Game/ClientHostGame.ScenarioCommands.cs	246dd7ce6d074b94d5bba22c847ea33a51de75e3	port
+cpppj/src/client/DetonateInput.h	Netstorm.Game/ClientHostGame.ScenarioCommands.cs	246dd7ce6d074b94d5bba22c847ea33a51de75e3	port
 cpppj/src/client/DialogExitCommand.cpp	Netstorm.Client/Scripting/DialogExitCommand.cs	9ad3ff97f51ac3900fbc1b957a3367e339982af6	L1
 cpppj/src/client/DialogExitCommand.h	Netstorm.Client/Scripting/DialogExitCommand.cs	9ad3ff97f51ac3900fbc1b957a3367e339982af6	L1
 cpppj/src/client/DialogScript.cpp	Netstorm.Assets/CampaignMenu.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	L1
@@ -2392,6 +2396,8 @@ cpppj/src/o/RawContentParentNotice.cpp	Netstorm.Core/Original/RawContentParentNo
 cpppj/src/o/RawContentParentNotice.h	Netstorm.Core/Original/RawContentParentNotice.cs	435a7032c649c653fc4bea0757e5db120724d633	port
 cpppj/src/o/RawContentPreviewProcess.cpp	Netstorm.Core/Original/RawContentPreviewProcess.cs	2c79a9b8070f55b951ffe5c28c421ccefd706cf3	port
 cpppj/src/o/RawContentPreviewProcess.h	Netstorm.Core/Original/RawContentPreviewProcess.cs	2c79a9b8070f55b951ffe5c28c421ccefd706cf3	port
+cpppj/src/o/RawCreateAt.cpp	Netstorm.Core/Original/RawCreateAt.cs	befbc1cba8826ad6ab05816e83dd138155c47242	L1
+cpppj/src/o/RawCreateAt.h	Netstorm.Core/Original/RawCreateAt.cs	befbc1cba8826ad6ab05816e83dd138155c47242	L1
 cpppj/src/o/RawCrossbowAnimation.cpp	Netstorm.Core/Original/CrossbowAnimation.cs	03320991f3a43d13f5d3b0f2863351d38e6b0a4d	port
 cpppj/src/o/RawCrossbowAnimation.cpp	Netstorm.Core/Original/RawCrossbowAnimation.cs	03320991f3a43d13f5d3b0f2863351d38e6b0a4d	port
 cpppj/src/o/RawCrossbowAnimation.h	Netstorm.Core/Original/CrossbowAnimation.cs	03320991f3a43d13f5d3b0f2863351d38e6b0a4d	port
@@ -2451,6 +2457,10 @@ cpppj/src/o/RawDecorationRegular.cpp	Netstorm.Core/Original/RawDecorationRegular
 cpppj/src/o/RawDecorationRegular.h	Netstorm.Core/Original/RawDecorationRegular.cs	e0d7775ee1bbbee33bb8c97d1968fb0c8307a258	port
 cpppj/src/o/RawDependCreate.cpp	Netstorm.Core/Original/RawDependCreate.cs	c0907232690d13a58eb28e2ffe46af83cc2454ec	L1
 cpppj/src/o/RawDependCreate.h	Netstorm.Core/Original/RawDependCreate.cs	c0907232690d13a58eb28e2ffe46af83cc2454ec	port
+cpppj/src/o/RawDestroyAt.cpp	Netstorm.Core/Original/RawDestroyAt.cs	f5d46ada3fa52b8b4070084207ca4b9f3b19a1c6	L1
+cpppj/src/o/RawDestroyAt.h	Netstorm.Core/Original/RawDestroyAt.cs	f5d46ada3fa52b8b4070084207ca4b9f3b19a1c6	L1
+cpppj/src/o/RawThemeTechnology.cpp	Netstorm.Client/Host/HostSession.ScenarioCommands.cs	229a2c10297613ddd82e20eae907650a07216c27	port
+cpppj/src/o/RawThemeTechnology.h	Netstorm.Client/Host/HostSession.ScenarioCommands.cs	229a2c10297613ddd82e20eae907650a07216c27	port
 cpppj/src/o/RawDeveloperCommandPacket.cpp	Netstorm.Core/Original/RawDeveloperCommandPacket.cs	29f2ebcd6988df6ccf4f07fe008f6d634ca5dd72	port
 cpppj/src/o/RawDeveloperCommandPacket.cpp	Netstorm.Net/DeveloperCommandRegistration.cs	29f2ebcd6988df6ccf4f07fe008f6d634ca5dd72	port
 cpppj/src/o/RawDeveloperCommandPacket.h	Netstorm.Core/Original/RawDeveloperCommandPacket.cs	29f2ebcd6988df6ccf4f07fe008f6d634ca5dd72	port

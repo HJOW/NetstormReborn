@@ -426,6 +426,9 @@
     <None Include="../../../cpppj/tests/fixtures/fort-territory-seed-x86.tsv" Link="X86/fort-territory-seed-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/fortfinishowner-x86.tsv" Link="X86/fortfinishowner-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/add-random-parent-x86.tsv" Link="X86/add-random-parent-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/create-at-parent-x86.tsv" Link="X86/create-at-parent-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/destroy-at-parent-x86.tsv" Link="X86/destroy-at-parent-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/destroy-at-parse-x86.tsv" Link="X86/destroy-at-parse-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/islandruntime-x86.tsv" Link="X86/islandruntime-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/farmcluster-x86.tsv" Link="X86/farmcluster-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/fort-notify-x86.tsv" Link="X86/fort-notify-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
