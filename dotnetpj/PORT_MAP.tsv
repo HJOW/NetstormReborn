@@ -3414,3 +3414,7 @@ cpppj/src/client/TechnologyListMenu.cpp	Netstorm.Client/Host/HostSession.Sacrifi
 cpppj/src/client/TechnologyListMenu.h	Netstorm.Client/Host/HostSession.SacrificeMenu.cs	a3cc939baa7e937fe479521a4e24c6e61159b1dd	port
 cpppj/src/client/RitualChoiceInput.cpp	Netstorm.Client/Input/RitualChoiceInput.cs	1d9f4f647cfc364089b97145d3a596344ace86ce	port
 cpppj/src/client/RitualChoiceInput.h	Netstorm.Client/Input/RitualChoiceInput.cs	1d9f4f647cfc364089b97145d3a596344ace86ce	port
+cpppj/src/client/HtmlZsend.cpp	Netstorm.Client/HtmlZsend.cs	5a40ee379d7ce6d0f6f2ad3771da3b78757fa3da	port
+cpppj/src/client/HtmlZsend.h	Netstorm.Client/HtmlZsend.cs	5a40ee379d7ce6d0f6f2ad3771da3b78757fa3da	port
+cpppj/src/client/HtmlInputDialog.cpp	Netstorm.Client/HtmlZsend.cs	967ca80d8f1f37d28ef3ae29a11ac54dc7b5dbca	port
+cpppj/src/client/HtmlInputDialog.h	Netstorm.Client/HtmlZsend.cs	967ca80d8f1f37d28ef3ae29a11ac54dc7b5dbca	port

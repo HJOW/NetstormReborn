@@ -579,6 +579,7 @@ function New-ReadmeText {
         '[폴더 구성]',
         '  Netstorm.exe     게임 실행 파일',
         '  R.exe            로컬 네트워크 멀티플레이 서버(재빌드 11.01). Multiplayer 의 Connect! 가 서버를 찾지 못하면 실행합니다',
+        '  server\          R.exe 가 쓰는 길드·관리자·공지 메뉴 페이지',
         '  *.dll, *.json         게임 라이브러리, Vulkan·DirectX 12 바인딩(Vortice/SharpGen), 셰이더 컴파일러(shaderc)와 실행 설정',
         '  SDL2.dll, openal.dll  MonoGame 이 쓰는 창/소리 라이브러리',
         '  game-data\            게임 데이터 (원본 Netstorm 10.78에서 옮긴 그래픽, 지도, 미션, 소리)',
@@ -807,6 +808,12 @@ try {
     if (-not $WithoutServer) {
         foreach ($serverItem in (Get-ServerItems -Source $ServerExe)) {
             Add-FileItem -Items $items -Entry ($PackageRootName + '/' + $serverItem.Name) -Source $serverItem.Source
+        }
+        # R.exe 가 길드·관리자·공지 메뉴에 답할 때 읽는 페이지다. 없으면 메뉴를 요청받은 서버가 끝난다. (2026-12-25 DN 2.461 추가)
+        foreach ($serverPage in @('Admin.server', 'Update.server', 'Guild.server')) {
+            $serverPagePath = Join-Path $RepoRoot ('cpppj\assets\server\' + $serverPage)
+            if (-not (Test-Path -LiteralPath $serverPagePath -PathType Leaf)) { throw ('로컬 서버 페이지가 없습니다: ' + $serverPagePath) }
+            Add-FileItem -Items $items -Entry ($PackageRootName + '/server/' + $serverPage) -Source $serverPagePath
         }
     }
 

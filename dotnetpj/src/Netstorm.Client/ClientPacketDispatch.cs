@@ -49,9 +49,20 @@ public static class ClientPacketDispatch
         public Action<Memory<byte>, ReadOnlyMemory<byte>>? ConstructParticipant;
         /// <summary>현재 참가자를 실제 Chat 채널에 추가한다.</summary>
         public Action<uint, ReadOnlyMemory<byte>, uint>? AddParticipantChat;
+        /// <summary>현재 모든 참가자의 이름표와 NSInfo를 다시 만든다. 2026-12-25 DN 2.461에서 추가했다.</summary>
+        public Action? RefreshPlayers;
     }
     /// <summary>분배기 수명과 같은 장치이며 별도 수송이나 UI의 수명을 붙잡지 않는다.</summary>
     private static readonly ConditionalWeakTable<RawPacketDispatch, MetaDisplayDevices> MetaDevices = new();
+    /// <summary>서버 메뉴의 RefreshPlayers 명령이 0x88 수신과 같은 장치로 참가자 이름표를 모두 다시 만든다.</summary>
+    /// <param name="packet">InstallDefaults를 마친 현재 분배기다.</param>
+    /// <remarks>cpppj UberGump의 004d7181과 같다. 참가자가 없으면 아무 일도 하지 않는다. 2026-12-25 DN 2.461에서 추가했다.</remarks>
+    public static void RefreshMetaPlayers(RawPacketDispatch packet)
+    {
+        ArgumentNullException.ThrowIfNull(packet);
+        if (!MetaDevices.TryGetValue(packet, out MetaDisplayDevices? devices) || devices.RefreshPlayers is null) throw new InvalidOperationException("참가자 이름표의 기본 표 미설치");
+        devices.RefreshPlayers();
+    }
     /// <summary>같은 장기 Client 장치만 읽으며 실제 수신 UI/진단/활동 장치를 묶는다.</summary>
     /// <param name="dispatch">공통 분배기의 실제 시계/기록/종료 장치다.</param>
     /// <param name="game">같은 실제 Player/권한/현재 세션 소유자다.</param>
@@ -435,6 +446,7 @@ public static class ClientPacketDispatch
             RefreshInfo = () => (metaDevices.RefreshInfo ?? (() => throw new InvalidOperationException("메타 참가자 이름의 실제 NSInfo 갱신 미연결(R6)")))(),
         };
         ClientMetaParticipantName.Install(packet, participantName);
+        metaDevices.RefreshPlayers = () => ClientMetaParticipantName.Refresh(participantName);
         // 0x67 전투 옵션을 같은 기본 표와 현재 실제 전역 음향·NSInfo에 잇는다. Uber 재생성은 후속이다.
         ClientMetaBattleOptions.Install(packet, new ClientMetaBattleOptionsHooks
         {

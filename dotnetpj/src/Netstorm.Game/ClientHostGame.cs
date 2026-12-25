@@ -482,6 +482,7 @@ public sealed partial class ClientHostGame : Game
             _scriptStrings, () => _clock.NowSeconds, _ => 0,
             name => Debug.WriteLine("HTML 메타 명령 미연결: " + name));
         InitializeNativeSacrificeMenu();
+        InitializeNativeServerMenu();
         InitializeNativeChatReceive();
         InstallClientPacketDispatch();
         _menuInput = new HostMenuInput(_mainMenu, _htmlWindows, _htmlFactory, _driver.Input, _scriptStrings,
@@ -523,6 +524,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.EditorTestBattle = DispatchNativeEditorTestBattle;
         _menuInput.MetaWorldInput = DispatchNativeMetaInput;
         _menuInput.MetaSailCommand = DispatchNativeMetaSailInput;
+        _menuInput.ServerMenuCommand = DispatchNativeServerMenuCommand;
         // 2.326: 편집 Add Island 창을 연다.
         _menuInput.EditorAddIsland = DispatchNativeEditorAddIsland;
         // 2.328: 대본의 시작 화면 지정이다.
@@ -1361,6 +1363,13 @@ public sealed partial class ClientHostGame : Game
             uint phase = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Phase.Span);
             if (phase is not (4 or 6)) throw new InvalidOperationException("로컬 검색 검사는 일반 Fort State4/6에서만 시작 가능: " + phase);
             RequestNativeLocalServerSelection(fromOptions: true);
+            return;
+        }
+        // 검사 전용: 서버 메뉴 한 쪽을 요청하는 원문 RequestMenu 명령을 넣는다(원본에서도 서버 페이지의 단추로만 온다). 2026-12-25 DN 2.461
+        if (name == "test-refresh-players") { _driver.Input.PushCommand(RefreshPlayersCommand, 0, 0); return; }
+        if (name == "test-server-menu")
+        {
+            _driver.Input.PushCommand(RequestMenuCommand, 0, unchecked((int)menu.ScriptStrings.Store(argument)));
             return;
         }
         if (!MissionGuideInput.QueueControlAction(name, argument, _driver.Input, menu.ScriptStrings))

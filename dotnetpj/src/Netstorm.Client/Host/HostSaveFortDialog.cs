@@ -89,6 +89,19 @@ public sealed class HostSaveFortDialog
     /// <remarks>사용법은 송금 X 입력이 숫자 창을 열 때 호출한다. 확정은 BindScenario으로 묶은 문맥의 송금 분기가 처리한다.</remarks>
     public uint ShowMoney(uint target) => _dialog.ShowMoney(target);
 
+    /// <summary>HTML <c>$Input</c> 입력창을 열고 확정하면 다음 Tell 섹션을 부른다.</summary>
+    /// <param name="mode">1이면 문자, 아니면 숫자 안내다.</param><param name="title">번역할 제목이다.</param>
+    /// <param name="section">확정한 글자를 인자로 받을 섹션 이름이다.</param><param name="tell">섹션을 여는 처리다.</param>
+    /// <returns>창 토큰이다.</returns>
+    /// <remarks>2026-12-25 DN 2.461에서 서버의 길드 메뉴용으로 추가했다.</remarks>
+    public uint ShowInput(uint mode, string title, string section, Action<string> tell)
+    {
+        ArgumentNullException.ThrowIfNull(tell);
+        uint token = _dialog.ShowInput(mode, title);
+        BindScenario(token, new SaveFortDialogContext { EditorAccept = text => { tell(HtmlZsend.InputSection(section, text)); return true; } });
+        return token;
+    }
+
     /// <summary>토큰에 시나리오·오류 문맥을 묶는다. R7 Edit 조립에서 Scenario 입력창 생성 뒤 호출한다.</summary>
     /// <param name="token">이름 모달 부모 토큰이다.</param>
     /// <param name="context">시나리오 확정·취소·오류 문맥이다.</param>

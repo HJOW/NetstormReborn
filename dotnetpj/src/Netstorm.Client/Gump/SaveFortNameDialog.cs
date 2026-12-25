@@ -122,6 +122,29 @@ public sealed class SaveFortNameDialog
     public uint Show(uint fortMode, uint canCancel, string current, string? initial = null) => Create(fortMode, canCancel, initial ?? current, false);
     /// <summary>대상을 보유하는 숫자 입력 모달을 연다.</summary>
     public uint ShowMoney(uint target) => Create(target, 1, "0", true);
+    /// <summary>HTML <c>$Input</c>의 문자·숫자 입력창을 연다.</summary>
+    /// <param name="mode">1이면 문자, 아니면 숫자 안내다. 숫자 여부를 검사하지는 않는다(원문과 같음).</param>
+    /// <param name="title">번역할 제목이다.</param><returns>모달 토큰이다.</returns>
+    /// <remarks>cpppj SaveFortNameDialog::ShowInput(004d3c20/004d3ed0)이다. 다음 섹션은 확정 문맥이 지닌다. 2026-12-25 DN 2.461에서 추가했다.</remarks>
+    public uint ShowInput(uint mode, string title)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        uint token = Need(_hooks.Allocate)(0x128); Need(_hooks.Decoration)(token, 200, 100);
+        var root = Node(token); root.Vtable = 0x00517d00u; root.Command = 68; root.FortMode = mode; root.CanCancel = 1;
+        root.Entry = _hooks.Allocate!(0x110); Need(_hooks.TextEntry)(root.Entry, (int)((double)root.BaseWidth * .8f), 18, mode == 1 ? "Enter Text" : "Enter Number");
+        var entry = Need(_hooks.Entry)(root.Entry) ?? throw new InvalidOperationException("HTML 입력의 실제 편집 자식 없음"); entry.MaxLength = 0x29; entry.Multiline = 0;
+        Need(_hooks.Attach)(root.Entry, (root.BaseWidth - Base(root.Entry).BaseWidth) * .5f, 45, token, 0);
+        uint border = _hooks.Allocate!(0xb8); Need(_hooks.Background)(border, Base(root.Entry).BaseWidth + 8, Base(root.Entry).BaseHeight + 4);
+        _hooks.Attach!(border, Base(root.Entry).X - 4, Base(root.Entry).Y - 2, token, 0);
+        string label = Need(_hooks.Translate)(title); root.Title = _hooks.Allocate!(0xa4); Need(_hooks.InputTitle)(root.Title, Base(root.Entry).X, label);
+        Base(root.Title).AlignFlags |= 4; _hooks.Attach!(root.Title, Base(root.Entry).X, 10, token, 0);
+        Need(_hooks.FitTitle)(root.Title); Need(_hooks.Push)(root.Title); Base(root.Title).AlignFlags = 4;
+        _hooks.Attach!(root.Title, Base(root.Title).X, Base(root.Title).Y, token, 2);
+        Buttons(token, Base(root.Entry).Y + Base(root.Entry).BaseHeight + 15); root.BaseHeight += 4; root.Height = root.BaseHeight * root.Scale;
+        root.BaseWidth = Math.Max(root.BaseWidth, Base(root.Title).BaseWidth + 32); root.Width = root.BaseWidth * root.Scale;
+        _hooks.Attach!(token, (_state.ScreenWidth - root.BaseWidth) * .5f, (_state.ScreenHeight - root.BaseHeight) * .5f, _state.Entries[0], 0);
+        Need(_hooks.Depth)(token, unchecked((int)root.Depth - 76)); Need(_hooks.Modal)(token); return token;
+    }
     /// <summary>기존 ShowInput/Show/ShowMoney의 원문 기하·제한을 바꾸지 않는 Scenario 전용 생성이다.</summary>
     /// <param name="title">입력창 제목이다.</param>
     /// <param name="maximum">바이트 상한(2..16384)이다.</param>

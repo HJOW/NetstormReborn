@@ -154,6 +154,8 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? PlayerSendMoneyCommand { get; set; }
     /// <summary>기술 화면 명령을 현재 세션과 같은 메뉴에 전달한다.</summary>
     public Func<InputEvent, bool>? GameKnowledgeCommand { get; set; }
+    /// <summary>서버 메뉴의 RequestMenu·RefreshPlayers 명령이다. 2026-12-25 DN 2.461에서 추가했다.</summary>
+    public Func<InputEvent, bool>? ServerMenuCommand { get; set; }
     /// <summary>원본 게임 메뉴의 SP 가산 명령을 현재 장부에 전달한다.</summary>
     public Func<InputEvent, bool>? GameAddSpCommand { get; set; }
     /// <summary>게임 메뉴의 건물 숨김 명령을 현재 표시 전역에 전달한다.</summary>
@@ -485,6 +487,7 @@ public sealed class HostMenuInput
         if (GameHideBuildingsCommand?.Invoke(input) == true) { _changed(); return false; }
         if (GameReloadThemesCommand?.Invoke(input) == true) { _changed(); return false; }
         if (QuickHelpCommand?.Invoke(input) == true) { _changed(); return false; }
+        if (ServerMenuCommand?.Invoke(input) == true) { _changed(); return false; }
         // e8 영역 하강은 누름에만 현재 부호 있는 번호의 확인 Tell을 시도하고 뗌은 소비만 한다.
         // 근거: cpppj/src/client/UberGump.cpp 1742행의 DispatchNativeMetaZoneRequest. 없는 섹션은 TryShowTell이 조용히 넘겨 원문의 누락 로그와 같이 둔다. 1.815 본체를 같은 일반 입력 꼬리에 연결한다(H-1f3a3c).
         if (NativeMetaObjectInput.DispatchZoneRequest(input, section => { _ = TryShowTell(section); })) return false;
