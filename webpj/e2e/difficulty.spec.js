@@ -69,3 +69,20 @@ test('해금된 양끝 난이도는 한국어 Options와 스커미시 AI별 선�
   expect(await page.evaluate(() => [window.netstorm._settings.get('difficulty'), window.netstorm._loadSkirmishSettings().ai[0].difficulty])).toEqual([5, 4]);
   expect(errors).toEqual([]);
 });
+// 실제 1-1 미션의 간헐천(TYPE 122)이 설정 난이도의 기본 자원량으로 놓이는지 본다(아주 쉬움 4000·보통 3000·어려움 2000).
+// 계산 함수와 별개로 로그인에서 월드 적재까지의 결선을 확인한다. dotnetpj가 이 결선을 놓쳐 모든 난이도가 3000이던 것(DN 2.473)과 같은 빈칸이 웹에 없는지 고정한다. (2026-12-25 E3026)
+for (const [difficulty, capacity] of [[4, 4000], [2, 3000], [3, 2000]]) test(`난이도 ${difficulty}의 미션 간헐천 기본량은 ${capacity}이다`, async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = []; page.on('pageerror', (error) => errors.push(error.message)); // 브라우저의 실제 예외를 수집한다.
+  await page.addInitScript((level) => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, autoDemo: 0, difficultyVeryEasyUnlocked: 1, difficulty: level } })), difficulty);
+  await openMain(page, '/?aspect=4:3');
+  await page.evaluate(() => window.netstorm._beginCampaignFromDialog('thewarbegins'));
+  await page.waitForFunction(() => window.netstorm?._campaignDisplayActive(), null, { timeout: 60000 });
+  const amounts = await page.evaluate(() => {
+    const pool = window.netstorm._campaignWorld.session().core().pool, found = new Set();
+    // 살아 있는 모든 간헐천의 자원량(+0c)을 모은다.
+    for (let sid = 1; sid < pool.capacity; sid += 1) { const raw = pool.slot(sid); if (!(raw[11] & 5) && raw[10] === 122) found.add(raw[12] | raw[13] << 8); }
+    return [...found];
+  });
+  expect(amounts).toEqual([capacity]); expect(errors).toEqual([]);
+});
