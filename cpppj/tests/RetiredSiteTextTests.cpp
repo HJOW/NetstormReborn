@@ -9,9 +9,9 @@ namespace { // 원본 파일의 내용과 독립적인 보존 조건을 모은�
 using namespace netstorm; // 실제 Client 파일/설정 읽기를 사용한다.
 // 대본 명령과 절/팁 번호를 순서대로 모아 표시 교정 전후를 대조한다.
 std::vector<std::string> Markers(const std::string& text) {
-    const std::regex pattern(R"((<\$[^>]*>)|(^\[[^\r\n]*\])|(^tip[0-9]+=))",std::regex::multiline); // 표시 문장과 구별되는 대본 구조다.
+    const std::regex pattern(R"((<\$[^>]*>)|(?:^|\n)(\[[^\r\n]*\]|tip[0-9]+=))"); // 표시 문장과 구별되는 대본 구조다. MSVC 14.44에 multiline이 없어 줄 경계를 명시한다. (CP1576)
     std::vector<std::string> result; // 원문 순서를 보존하는 기대값이다.
-    for (std::sregex_iterator it(text.begin(),text.end(),pattern),end;it!=end;++it) result.push_back(it->str()); // 원본 명령도 사본과 같은 방식으로 수집한다.
+    for (std::sregex_iterator it(text.begin(),text.end(),pattern),end;it!=end;++it) result.push_back((*it)[1].matched ? (*it)[1].str() : (*it)[2].str()); // 줄 경계 문자를 뺀 표지만 담고, 원본 명령도 사본과 같은 방식으로 수집한다.
     return result;
 }
 }
@@ -49,4 +49,11 @@ TEST_CASE(RetiredSiteText_UnrelatedAndAlreadyCurrentFilesKeepExactBytes) { // �
     CHECK(!client::RewriteRetiredSiteBytes("d/MISSION.english",bytes));CHECK(!client::RewriteRetiredSiteBytes("d/options.cfg",bytes));
     const std::string current="[TechSupport]\n<h2>Support</h2>\n<p>{Text}\nFor updates and technical support:<br>https://github.com/<br>HJOW/NetstormReborn\n<p>\n\n\n[Next]\n"; // 이미 교정된 표준 문구다.
     CHECK(!client::RewriteRetiredSiteBytes("d/help.english",{reinterpret_cast<const std::uint8_t*>(current.data()),current.size()}));
+}
+
+TEST_CASE(RetiredSiteText_AdjacentPatchSiteLinesAreAllRemoved) { // 연속된 패치 사이트 행은 모두 지우고 앞뒤 줄은 남긴다. (CP1576)
+    const std::string row="<a href=\"http://te.netstormhq.com\">* old</a>\n<br>\n"; // 중단된 사이트의 목록 두 줄이다.
+    const std::string text="head\n"+row+row+"tail\n"; // 사이 문장 없이 이어 붙인 입력이다.
+    const auto result=client::RewriteRetiredSiteBytes("d/help.english",{reinterpret_cast<const std::uint8_t*>(text.data()),text.size()}); // 표시 사본이다.
+    CHECK(result && o::DecodeOriginalText(*result)=="head\ntail\n");
 }

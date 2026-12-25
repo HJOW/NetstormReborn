@@ -1,0 +1,25 @@
+{
+  "unit": 1576,
+  "date": "2026-12-26",
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "buildExit": 0,
+  "ctestExit": 0,
+  "testCases": 5555,
+  "failedChecks": 0,
+  "seconds": 350.32,
+  "vs2022Focused": {
+    "ScriptJson": 7,
+    "RetiredSiteText": 3,
+    "failedChecks": 0
+  },
+  "protectedFiles": 2817,
+  "protectedChanged": [],
+  "rawLogs": "extracted/cpp-resume-1576",
+  "priorSessionLogs": "extracted/cpp-regression-1576",
+  "hashes": {
+    "Netstorm.exe": "bd75881b7a590a420a5abdb6c6f00222f92f415e716feeaa28bcc95281b82c82",
+    "R.exe": "937240cc06e9f99d16fabad5f888a2652df612594e14891580dd53aa0eef39e4",
+    "netstorm_tests.exe": "13cd31b3092cb2e5f0de016e2b4e3732be93dc5506941432b17beab3ec48f9b4"
+  }
+}

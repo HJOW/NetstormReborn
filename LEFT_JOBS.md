@@ -1,5 +1,6 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
+**CP1576 중단 작업 마감(2026-12-26): MSVC C3850/정규식 호환·사이트 안내 재적용·개발 프리셋 모드 자료 경로의 남은 네 파일을 검토했다. HJOW-Athlon Release 제품/주 시험 새 빌드 종료0, 기본 전체5,555/5,555·실패0·CTest 종료0(350.32초). VS2022 기존 실행 파일의 관련10/10도 다시 통과했다. 보호2,817파일 불변·원문/재디컴파일 없음. 다음1577은 0.20의 AI 자금 차단이며 새로 등록된 복원 누락/UI 제보도 이어서 교정한다. [보고서](docs/testing/cpp-resume-1576-20261226.md)·[결과](docs/testing/cpp-resume-1576-20261226-results.json).**
 **CP1575 회귀 결과 기록(2026-12-24): HJOW-X3D에서 Release 시험 대상을 컴파일했다. 최신 `netstorm_tests`는 `ScriptJsonTests.cpp`의 C3850 4건으로 빌드 종료1; 전체 CTest는 실행하지 않았다. CP1573에서 추가된 독립 `CampaignTestPlay_Actual` 필터는 타깃 컴파일 종료0·4/4 통과다. 코드/시험 소스 수정은 없다. 마지막 성공 전체 회귀는 CP1572의5,553/5,553이다. [보고서](docs/testing/cpp-regression-1575-20261224.md)·[결과](docs/testing/cpp-regression-1575-20261224-results.json). 다음 새 단위1576.**
 
 **CP1574 완료(2026-12-24): HJOW-X3D의 VS2022/MSVC에서 테스트 코드를 끄고 cpppj 제품만 컴파일했다. `RetiredSiteText.cpp`의 C++ 표준 라이브러리 미지원 `std::regex::multiline`을 명시적 줄바꿈 경계 패턴으로 바꾸고 선행 줄바꿈을 보존해 삭제/치환 의미를 유지했다. Release `NetstormCpp`·`NetstormRoot` 빌드 종료0, 각각 `Netstorm.exe`·`R.exe` 생성 완료. 게임 실행·테스트 컴파일은 하지 않았다. 다음 새 단위는1575다.**

@@ -11,19 +11,24 @@ namespace { // 게임/파일 권한은 검사 호스트에만 있다.
 using namespace netstorm::platform; // 실제 제품 JSON/JS 경계다.
 // 신뢰 API/parser/수학만 바이트 그대로 읽는다.
 std::string ReadScriptAsset(std::string_view name) { std::ifstream file(std::filesystem::path(NETSTORM_SCRIPT_JSON_ROOT) / name, std::ios::binary); CHECK(file.good()); return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()}; }
+// 짝 없는 대리 코드 단위의 JSON 원문이다. CHECK 안에 직접 쓰면 MSVC 14.44가 문자열화한 식을 C3850으로 거부하므로 밖에 둔다. (CP1576)
+constexpr std::string_view kLoneHighJson = R"("\ud800")"; // 낮은 짝이 없는 높은 대리 코드 단위다.
+constexpr std::string_view kLoneLowJson = R"("\udfff")"; // 높은 짝이 없는 낮은 대리 코드 단위다.
+constexpr std::string_view kSplitUnitsJson = R"("\ud800X\udc00")"; // 일반 문자로 갈라진 두 코드 단위의 JSON이다.
+constexpr std::string_view kSplitUnitsLog = R"(\ud800X\udc00)"; // 같은 값의 로그 표시 문자열이다.
 } // namespace
 
 // 기본 MCP 파서의 짝 없는 대리쌍 거부 정책을 유지한다.
 TEST_CASE(ScriptJson_DefaultParserStillRejectsLoneEscapes) {
-    CHECK(!Json::Parse(R"("\ud800")")); CHECK(!Json::Parse(R"("\udfff")"));
+    CHECK(!Json::Parse(kLoneHighJson)); CHECK(!Json::Parse(kLoneLowJson));
     const auto normal = Json::Parse(R"("\ud83d\ude00")"); const auto script = ParseScriptJson(R"("\ud83d\ude00")");
     CHECK(normal && script && normal->Dump() == script->Dump() && script->AsString().size() == 4);
 }
 // JS가 허용하는 두 짝 없는 코드 단위를 삭제/대체하지 않는다.
 TEST_CASE(ScriptJson_LoneUnitsRoundTripAndLogAsEscapes) {
-    const auto value = ParseScriptJson(R"("\ud800X\udc00")"); CHECK(value);
-    CHECK(value->AsString().size() == 7 && value->Dump() == R"("\ud800X\udc00")");
-    CHECK(EscapeScriptSurrogates(value->AsString()) == R"(\ud800X\udc00)");
+    const auto value = ParseScriptJson(kSplitUnitsJson); CHECK(value);
+    CHECK(value->AsString().size() == 7 && value->Dump() == kSplitUnitsJson);
+    CHECK(EscapeScriptSurrogates(value->AsString()) == kSplitUnitsLog);
     CHECK(ParseScriptJson(value->Dump())->AsString() == value->AsString());
 }
 // 뒤의 정상 대리쌍을 앞의 짝 없는 코드 단위가 소비하지 않는다.

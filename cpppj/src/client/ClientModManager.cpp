@@ -112,8 +112,11 @@ bool IsModManagementTarget(std::string_view target) { return target == "Patch110
 ClientModSources LoadClientModSources() {
     const auto directory = platform::CurrentExecutableFile().parent_path(); auto assets = directory / "modding" / "v0"; auto parser = assets / "acorn.mjs";
     if (!std::filesystem::exists(assets / "mod-api.js")) {
-        const auto project = directory.parent_path().parent_path().parent_path();
-        if (project.filename() != "cpppj" || directory.parent_path().filename() != "bin" || directory.parent_path().parent_path().filename() != "build") throw std::runtime_error("Mod runtime assets are missing beside Netstorm.exe");
+        // 개발 빌드만 소스 트리의 자료를 쓴다. build/bin/<구성>과 CMake 프리셋의 build/<이름>/bin/<구성>을 모두 인정한다. (CP1576)
+        auto build = directory.parent_path().parent_path(); // bin 폴더를 담은 빌드 폴더다.
+        if (build.filename() != "build") build = build.parent_path();
+        const auto project = build.parent_path(); // 소스 자료를 가진 cpppj 폴더 후보다.
+        if (project.filename() != "cpppj" || directory.parent_path().filename() != "bin" || build.filename() != "build") throw std::runtime_error("Mod runtime assets are missing beside Netstorm.exe");
         assets = project / "assets" / "modding" / "v0"; parser = project / "third_party" / "acorn" / "acorn.mjs";
     }
     ClientModSources sources; sources.validation = {ReadTrusted(assets / "mod-api.js"), ReadTrusted(assets / "mod-package.js"), ReadTrusted(parser)};

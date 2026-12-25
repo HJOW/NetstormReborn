@@ -9,10 +9,10 @@ namespace netstorm::client { // 표시 문구만 바꾸며 주소에 접속하�
 namespace { // 안내 파일과 표시 요소의 고정 문법이다.
 const std::regex kTarget(R"((?:^|[/\\])(?:help|tell|guide[a-z0-9]*)\.([a-z]+)$)",std::regex::icase); // 논리/실제 경로의 안내만 선택한다.
 const std::regex kTip(R"rx(((?:^|\n)tip[0-9]+=")([^\r\n]*netstormhq[^\r\n]*)("[ \t]*)(?=\r?(?:\n|$)))rx",std::regex::icase); // MSVC가 지원하는 명시 줄 경계로 번호와 명령을 남기는 팁이다.
-const std::regex kPatchSite(R"rx(((?:^|\n))[ \t]*<a href="http://te\.netstormhq\.com[^"]*">[^\r\n]*</a>[ \t]*\r?\n(?:<br>[ \t]*\r?\n)?)rx",std::regex::icase); // 선행 줄바꿈을 보존하며 패치 사이트 목록 행을 고른다.
+const std::regex kPatchSite(R"rx(((?:^|\n))(?:[ \t]*<a href="http://te\.netstormhq\.com[^"]*">[^\r\n]*</a>[ \t]*\r?\n(?:<br>[ \t]*\r?\n)?)+)rx",std::regex::icase); // 선행 줄바꿈을 보존하며 연속된 패치 사이트 목록 행까지 고른다. (CP1576)
 const std::regex kSiteItem(R"rx(<a href="http://(?:www\.)?netstormhq\.com[^"]*">\*[^\r\n]*?</a>)rx",std::regex::icase); // 도움말 목차 항목이다.
 const std::regex kSiteLink(R"rx(<a href="http://(?:[a-z]+\.)?netstormhq\.com[^"]*">([\s\S]*?)</a>)rx",std::regex::icase); // 본문의 옛 링크와 표시 글이다.
-const std::regex kSupport(R"rx(((?:^|\n)\[TechSupport\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)([\s\S]*?)(?=\r?\n\[|$))rx"); // MSVC가 지원하는 명시 줄 경계로 기술 지원 제목과 다음 절을 보존한다.
+const std::regex kSupport(R"rx(((?:^|\n)\[TechSupport\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)((?:[\s\S]*?\n)??)(?=\[))rx"); // 기술 지원 제목과 다음 절을 보존한다. 본문은 다음 절 앞 줄바꿈까지 포함해야 재적용 때 빈 줄이 늘지 않는다. (CP1576)
 
 // 좁은 창에서 주소가 잘리지 않도록 표시만 줄을 나눈다.
 std::string SupportSentence(std::string_view language) {
