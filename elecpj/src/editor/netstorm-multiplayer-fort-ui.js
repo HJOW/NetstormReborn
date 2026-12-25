@@ -4,11 +4,7 @@ import {displayTextCodec} from '../../../webpj/www/assets/display-text.js'; // �
 import {InputCode} from '../../../webpj/www/core/input-queue.js';
 import {queueFortSelectionAction,READ_FORT} from './fort-selection.js';
 import {MultiplayerOptionsAction as ACTION} from '../network/client-multiplayer-options.js';
-import {ClientFortNameDialog} from './client-fort-name-dialog.js';
-import {ClientGumpBackground} from '../../../webpj/www/ui/client-gump-background.js';
-import {ClientGumpDecoration,createClientDecorationState} from '../../../webpj/www/ui/client-gump-decoration.js';
-import {ClientTextGump} from '../../../webpj/www/ui/client-text-gump.js';
-import {GumpHelp,GumpHelpState} from '../../../webpj/www/ui/gump-help.js';
+import {createHtmlInputDialog} from './html-page-input.js'; // 서버 페이지의 $Input과 같은 HTML 입력 모달 조립이다(2026-12-25 E3019).
 import {NetstormLanChoice,lanHtmlText} from './netstorm-lan-choice.js'; // 같은 Client의 LAN 선택과 주소 입력 복귀 수명이다.
 import {parseMultiplayerServerAddress} from '../network/direct-meta-server.js'; // 직접 서버 주소 해석(2026-12-24 EL-MPIP-1)
 // 원문 일반 Connect의 공통 명령 ID다. y0은 마지막 Fort 선택이며 나머지 LAN 선택은 별도 caller다.
@@ -55,12 +51,12 @@ export class NetstormMultiplayerFortUi {
     // 원문 HTML 입력 공장은 파일/World를 만들지 않고 실제 공통 TextEntry·두 버튼을 빌린다.
     openInput(server){
         const app=this.#live(),world=app._campaignWorld;if(!world||app._clientGameplay.world.editor||!world.session().loaded)throw new Error('입력의 설치 완료된 실제 일반 Fort 없음');if(this.inputToken())return this.inputToken();this.closeInput();
-        const root=app._clientGump,game=app._gameAssets,screen=app._clientPaletteScreen,help=new GumpHelp(root.createState(),new GumpHelpState(),{node:(token)=>root.node(token)}),base=(...args)=>help.handle(...args),backgroundType=game.find('fortGump').block+70,background=new ClientGumpBackground(root,game,()=>35,()=>screen.shadeMaps(),()=>screen.colors(),base),decoration=new ClientGumpDecoration(root,game,background,createClientDecorationState(backgroundType),base,(rect)=>app._clientRenderer.invalidate(rect,0)),text=new ClientTextGump(root,app._resources.fonts,base),key=server==='meta'?'MetaServerAddress':server?'LanServerAddress':'LanPlayerName';
-        const dialog=new ClientFortNameDialog(root,game,app._resources.fonts,screen,{text,decoration,background,backgroundType,html:true},{now:()=>app._gameClock.wallSeconds(),poll:(code)=>app._clientInputPoll.poll(code),sound:(name)=>app._audio?.playSound(name),baseHandle:base,translate:(value)=>app._resources.translate(value),changed:()=>{app._displayDirty=true;},clipboardRead:(bytes)=>app._chatClipboardRead(bytes),clipboardWrite:(bytes)=>app._chatClipboardWrite(bytes),tell:(section)=>{
+        const root=app._clientGump,key=server==='meta'?'MetaServerAddress':server?'LanServerAddress':'LanPlayerName';
+        const dialog=createHtmlInputDialog(app,(section)=>{
             this.#live();if(app._campaignWorld!==world)throw new Error('교체한 Fort의 입력 확정');const prefix=key+'(';if(!section.startsWith(prefix)||!section.endsWith(')')){app._openTell(section);if(server&&section.toLowerCase()==='blank')this.#resumeLan=server==='meta'?'open':this.#lan.choosing();return;}const value=section.slice(prefix.length,-1);
             if(server==='meta'){this.#acceptMeta(value);return;} // 직접 서버 주소 확정(2026-12-24 EL-MPIP-1)
             if(server){app._gameData.set('lanServerAddress',value);app.platform.extensions.invoke('lan.saveServerAddress',()=>{},app,value);}else {if(typeof this.#changeName!=='function')missing('현재 Session Subscriber 변경');this.#changeName(Uint8Array.from(value+'\0',(letter)=>letter.charCodeAt(0)));}this.#refresh();if(server)this.#resumeLan=this.#lan.choosing();
-        }});
+        });
         this.#inputWorld=world;try{this.#dialog=dialog;const initial=server==='meta'?(this.#metaDraft??app._gameData.get('multiplayerServerAddress')??''):'';this.#metaDraft=null;const token=dialog.openHtml(1,server==='meta'?'Multiplayer Server IPv4[:port]?':server?'Local TCP/IP Server Address?':'Player Name?',key,initial);this.#resumeLan=server==='meta'?'open':server&&this.#lan.choosing();this.#nativeInputPrevious=app._clientNativeInputEnabled;app._clientNativeInputEnabled=true;if(app._canvas&&app._layout.visible){const bounds=root.collection().bounds(root.node(token).entry);app._activateClientTextInput(bounds.left,bounds.top);}return token;}catch(error){this.closeInput();throw error;}
     }
     // 직접 서버 주소를 검사한다. 성공하면 같은 Client의 직접 접속 상태·설정(options.cfg multiplayerServerAddress)에 정규화해 저장하고 Connect,8을 큐에 넣는다.

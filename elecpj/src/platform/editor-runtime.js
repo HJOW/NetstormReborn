@@ -22,6 +22,8 @@ import { netstormNativeTitle } from '../editor/netstorm-native-title.js';
 import { nativeMainMenuActivityNow } from '../editor/native-main-menu-activity.js'; // 실제 메인 부모만 생성과 같은 벽시계로 Idle한다.
 import { editorIceDeleteInput } from '../editor/ice-tower-delete-input.js';
 import { technicalHelpInput } from './technical-help.js';
+import { SACRIFICE_CHOICES, sacrificeMenuItems } from './sacrifice-menu.js';
+import { HtmlPageInput } from '../editor/html-page-input.js'; // 서버 페이지의 $Input 입력 모달이다. (2026-12-25 E3019)
 import { gameMenuScriptCode } from '../../../webpj/www/core/game-menu-commands.js';
 import { displayTextCodec } from '../../../webpj/www/assets/display-text.js';
 import { createScreenCapture } from './screen-capture.js';
@@ -59,7 +61,7 @@ export function createEditorExtensions(host) {
     // 최종 Client 종료에서만 기존 소비자를 조회한다. 정리 때문에 새 파일/State를 생성하지 않는다.
     const assertCanDispose = (app) => { const current=states.get(app);current?.state.assertCanDispose();current?.nameUi.assertCanDispose(); };
     // 같은 Root의 모달과 실제 편집 World를 반납한 뒤에만 이전 Client 참조를 장부에서 제거한다.
-    const dispose = (app) => { capture.dispose(app)?.catch?.(error => console.error('녹화 반납 실패:', error));const current=states.get(app);if(!current)return;assertCanDispose(app);current.nameUi.close();current.state.dispose();states.delete(app); };
+    const dispose = (app) => { pageInputs.get(app)?.close(); capture.dispose(app)?.catch?.(error => console.error('녹화 반납 실패:', error));const current=states.get(app);if(!current)return;assertCanDispose(app);current.nameUi.close();current.state.dispose();states.delete(app); };
     // 뗌은 Native 파일 owner를 만들기 전 소비하며 누름일 때만 실제 장치를 선택한다.
     const deleteCommand = (app, event) => dispatchSavedStateDelete(event, () => state(app).state.deleteSavedState());
     // release/미허용 모드/선택0은 파일·World owner를 만들지 않는다. 선택된 가상 변경만 실제 편집 Session을 요구한다.
@@ -70,8 +72,12 @@ export function createEditorExtensions(host) {
             state(app).state.setObjectOwner(sid, target);
         }, follow: (sid) => state(app).state.followObjectOwner(sid),
     });
+    // 서버·관리자 페이지의 $Input 모달이다. 요청한 앱에만 만든다. (2026-12-25 E3019)
+    const pageInputs = new WeakMap(), pageInput = app => { let input = pageInputs.get(app); if (!input) { input = new HtmlPageInput(app); pageInputs.set(app, input); } return input; };
     // 목록 훅에 HTML $Zsend를 더한다. 창 파서의 유니코드 인자를 표시 부호화해 현재 Client에 넘긴다. (2026-12-18 WB04-E2800)
     const tellHooks = (app, target) => ({ ...(catalog['editor.tellHooks']?.(app, target) ?? {}),
+        ...(target.toLowerCase().startsWith('sacrificemenu') ? { expandSpecialMenu: (label, _command, argument) => sacrificeMenuItems(app, label, argument) } : {}),
+        input: (title, mode, continuation) => pageInput(app).queue(title, mode, continuation), // $Input은 다음 입력 프레임에 한 줄 입력 모달로 연다. (2026-12-25 E3019)
         zsend: (...fields) => app.platform.extensions.invoke('network.client', () => null, app)?.sendHtmlZsend(...fields.map(value => displayTextCodec.encode(value))) });
     // 서버가 보낸 시스템 페이지(41h 뉴스 경로)를 원문처럼 HTML 창으로 연다. 본문은 표시 BYTE 문자열이다. (2026-12-18 WB04-E2800)
     const serverPage = (app, text) => app._openTell('ServerPage', { serverBody: displayTextCodec.decode(Uint8Array.from(text, character => character.charCodeAt(0))) });
@@ -131,6 +137,8 @@ export function createEditorExtensions(host) {
             if (catalog['editor.command']?.(app, command)) return true;
             const name = String(command.name).toLowerCase();
             if (gameMenuScriptCode(command.name) === CREATE_HELP_LIST_COMMAND) { app._clientInputQueue.pushCommand(CREATE_HELP_LIST_COMMAND, 0, 0); return true; } // 원문 이름표/첫NUL 규칙으로 같은 일반 큐에 보낸다.
+            // 희생 보상 창의 기술·업그레이드·스톰 파워 선택(시간이 지난 자동 선택 포함)을 현재 전투 Session의 서버 요청으로 보낸다. (2026-12-25 E3018)
+            if (SACRIFICE_CHOICES.has(name)) { const session = app._campaignWorld?.session(); if (!session || app._clientGameplay.world.missionPost) return false; session.dispatchRitualChoice({ code: gameMenuScriptCode(name), x: 0, y: Number.parseInt(command.argument, 10) >>> 0 }); return true; }
             if (name === 'openpiecelist') { void openPieceList(app, host); return true; }
             // Capture 단추/태그는 원문 CaptureInput 순서로 녹화를 끝내거나 시작한다(2026-12-18 E2803).
             if (name === 'capture') { capture.command(app, Number.parseInt(command.argument, 10)); return true; }
@@ -151,7 +159,7 @@ export function createEditorExtensions(host) {
             if(catalog['editor.readMode']?.()===0)state(app).state.queueMultiplayerRead(String(command.argument??''));else state(app).state.request(String(command.argument??'')); return true;
         },
         // 같은 입력 단계와 문자/붙여넣기 경계만 빌린다. World/Guide를 만들어 모달을 가장하지 않는다.
-        'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.state.multiplayerInputToken() || states.get(app)?.nameUi.current() || 0,
+        'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.state.multiplayerInputToken() || states.get(app)?.nameUi.current() || pageInputs.get(app)?.current() || 0,
         'input.frame': (app) => {
             const current = states.get(app), queue = app._clientInputQueue; let handled = false;
             if (current?.state.pendingConnectionWork()) return true; // listener/내부 접속 대기 중 큐를 보존한다.
@@ -165,7 +173,7 @@ export function createEditorExtensions(host) {
                     const event = queue.pop(false); if (((event.code & 0x03ffffff) >>> 0) === CREATE_HELP_LIST_COMMAND) pieceListInput(app, event, () => generatePieceList(app, host))(); else if (((event.code & 0x03ffffff) >>> 0) === SET_OBJECT_OWNER_COMMAND) objectOwnerCommand(app, event); else if ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes((event.code & 0x03ffffff) >>> 0)) state(app).state.generalBattleCommand(event)(); else deleteCommand(app, event); handled = true;
                 }
             }
-            return (states.get(app)?.nameUi.frame() ?? false) || (states.get(app)?.state.multiplayerFrame() ?? false) || handled;
+            return (pageInputs.get(app)?.frame() ?? false) || (states.get(app)?.nameUi.frame() ?? false) || (states.get(app)?.state.multiplayerFrame() ?? false) || handled;
         },
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         // cpppj ClientMetaPointerInput의 빈 바다 우클릭 조건(참가 확인·전투 미참가)을 길게 누르기 대상에 쓴다(EL-LPRC-2-01, E2771).

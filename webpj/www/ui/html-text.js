@@ -227,7 +227,7 @@ function makeCommand(name, argument) {
 // 알 수 없거나 지원하지 않는 지시문은 hooks.onUnsupported 로 알리고 본문에서는 지운다. (2026-10-28 WB03-D)
 export function extractDirectives(source, hooks = {}) {
     let text = source;
-    const result = { text, buttons: [], menuItems: [], menuStarted: false, timeout: null, onExit: null, handledAny: false };
+    const result = { text, buttons: [], menuItems: [], menuStarted: false, timeout: null, onExit: null, handledAny: false, closed: false };
     let processedButtons = 0;
     // 지시문이 더 없을 때까지 우선순위 순서대로 첫 일치를 처리한다.
     for (;;) {
@@ -275,6 +275,10 @@ export function extractDirectives(source, hooks = {}) {
         } else if (kind === 'zsend' && hooks.zsend) {
             // 호스트가 송신 장치를 주면 원본처럼 지시문 위치에서 세 문자열을 넘긴다. 기본 웹은 아래 미지원 안내를 유지한다. (2026-12-18 WB04-E2800)
             hooks.zsend(label, command, argument);
+        } else if (kind === 'input' && hooks.input) {
+            // 호스트가 입력 창을 주면 안내·형식·후속 섹션을 넘긴다. 기본 웹은 아래 미지원 안내를 유지한다. (2026-12-25 E3019)
+            // 원문은 입력 창을 띄운 바로 뒤 명령 0x020000be(MenuJustClosed)를 넣어 이 본문 창을 닫는다. (cpppj HtmlWindowMetadata.cpp 43행)
+            hooks.input(label, command, argument); result.closed = true;
         } else if (kind === 'input' || kind === 'zsend') {
             hooks.onUnsupported?.(`지시문 ${kind}`, match[0]);
         } else if (kind !== 'key') {

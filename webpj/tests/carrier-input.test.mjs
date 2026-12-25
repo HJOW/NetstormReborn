@@ -4,6 +4,7 @@
 //    caller 의 최종 점 8바이트, 전역 여섯 값(커서·제단·내부점·표시 카운터·로컬), TYPE 두 플래그와 프레임 장부, 여섯 슬롯 전체 raw. 53/64비트 정밀도 열이 같다.
 //  - 계약: 미연결 하위·판본/TYPE 표·음향 장부·SID 범위 오류를 해당 분기를 쓰는 시점에 거부한다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-08 WB04-E97: 운반물 입력 이식과 함께 추가)
+import { sacrificeTooEarly } from '../www/core/raw-campaign-session-carrier-input.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -167,4 +168,13 @@ test('CarrierInput: 미연결 하위·판본/TYPE 표/음향 장부/SID 범위 �
     assert.ok(throws(() => new RawCarrierInput(scene.pool, scene.types.slice(0, 171), scene.audio, scene.stamps, scene.frame, scene.state, {})));
     assert.ok(throws(() => new RawCarrierInput(scene.pool, scene.types, scene.audio.slice(0, 10), scene.stamps, scene.frame, scene.state, {})));
     assert.ok(throws(() => new RawCarrierInput(scene.pool, scene.types, scene.audio, new Uint32Array(10), scene.frame, scene.state, {})));
+});
+
+// 대전 희생의 제한시간이다(원문 00447a50). 미션에서는 시계와 기한을 읽지 않는다. (2026-12-25 E3017)
+test('대전 희생은 로그인 기한 전에만 이르다고 본다', () => {
+    const reads = [], ask = (post, wall, end) => sacrificeTooEarly(post, () => { reads.push('시계'); return wall; }, () => { reads.push('기한'); return end; });
+    assert.equal(ask(1, 0, 100), false); assert.deepEqual(reads, []);
+    assert.equal(ask(0, 99.5, 100), true); assert.deepEqual(reads, ['시계', '기한']);
+    assert.equal(ask(0, 100, 100), false); assert.equal(ask(0, 100.5, 100), false); assert.equal(ask(0, 5, 0), false);
+    assert.throws(() => sacrificeTooEarly(0, undefined, () => 1), /벽시각 미연결/);
 });

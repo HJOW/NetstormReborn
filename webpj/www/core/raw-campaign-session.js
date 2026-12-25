@@ -33,6 +33,7 @@ import { decodeCompressedSquid, observeCompressedSquid } from './raw-squid-compr
 import { registerGeyserMined } from './raw-geyser-mined.js';
 import { registerRemoteTellPacket, receiveRemoteTellPacket } from './raw-remote-tell-packet.js';
 import { receiveRitualChoice } from './raw-ritual-choice.js';
+import { appendSacrificeTechnology, dispatchSacrificeChoice } from './raw-campaign-session-sacrifice.js';
 import { executeDeveloperSettings } from './raw-campaign-developer-settings.js';
 import { executeDeveloperPlayers } from './raw-campaign-developer-players.js';
 import { executeDeveloperReports } from './raw-campaign-developer-reports.js';
@@ -494,6 +495,10 @@ export class RawCampaignSession {
         if (typeof tell !== 'function') throw new Error('의식 선택의 같은 실제 Tell 미연결');
         tell(text);
     }
+    // 희생 보상 창의 기술 목록을 채운다. theme가 null이면 전체, 아니면 그 원소만이다. (2026-12-25 E3018)
+    appendSacrificeTechnology(target, theme, ui) { appendSacrificeTechnology(() => this.#live(), target, theme, ui); }
+    // 보상 창에서 고른 기술·업그레이드·스톰 파워를 서버에 요청한다. 보상 명령이 아니면 false다. (2026-12-25 E3018)
+    dispatchRitualChoice(event) { return dispatchSacrificeChoice(() => this.#live(), event, () => this.#carrierInput.dais(), (target, packet) => this.sendLocalPacket(target, packet)); }
     // 원본처럼 설치·상태14·현재 Player와 연결 비트를 모두 확인한다.
     localConnectionReady() {
         const o = this.#live(); if (!this.#login || !o.loaded || o.localStateGlobals.state().phase[0] !== 14 || !o.playerState.playerKnown) return false;

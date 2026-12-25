@@ -3628,6 +3628,13 @@ export class Netstorm {
             applyScriptConfig(String(command.argument), (key, value) => this._gameData.set(key, value));
             return true;
         }
+        // `<$Tell,섹션>`: 창 없이 값만 정한 섹션이 다음 안내로 넘긴다(길드 만들기의 확인 창, 사용자 제작 미션의 선택 단추). 원본은 다음 입력에서 처리하므로 서로 부르는 섹션도 멈추지 않는다 — 여기서는 32단계에서 끊는다. (2026-12-25 E3019)
+        if (name === 'tell') {
+            if ((this._inlineTellDepth ?? 0) >= 32) { console.warn(`Netstorm: 서로 부르는 안내 섹션을 멈춥니다: ${command.argument}`); return false; }
+            this._inlineTellDepth = (this._inlineTellDepth ?? 0) + 1;
+            try { this._openTell(String(command.argument)); } finally { this._inlineTellDepth -= 1; }
+            return true;
+        }
         if (name === 'warning') {
             // 미션 HUD 가 있으면 오른쪽 위 경고 표시에 올린다(원본 UberGump 의 Warning 명령 → warnings_->Add). 인자의 `~B~E~y` 같은 서식 부호는 경고판이 해석한다. PriestImmobile·islandUnderAttack·WarnPriestTaken·
             // WarnYourPriestTaken·WarnNeutralPriestTaken·AllianceBroken 안내 섹션이 이 명령 한 줄뿐이라, 이전에는 콘솔에만 남아 미션 중 경고 문구가 화면에 나오지 않았다. HUD 가 없으면(메뉴 등) 콘솔에만 남긴다. (2026-11-22 WB04-E1228)

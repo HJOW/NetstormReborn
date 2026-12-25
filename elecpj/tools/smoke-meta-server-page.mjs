@@ -1,5 +1,6 @@
 // 두 elecpj 실제 창(Host 내장 서버·Peer)의 메타에서 서버 명령 페이지(41h) 표시와 페이지 단추의 $Zsend 왕복을 본다(EL-9-68, 2026-12-23 E2972).
 // 첫 페이지는 서버 페이지 단추가 쓰는 것과 같은 대화상자 명령 RequestMenu,Guild를 제품 경로로 실행해 연다(환영 창에는 진입 단추가 없음).
+// 이어 길드를 만들고 관리 로그인까지 한다(2026-12-25 E3019).
 // 사용: node elecpj/tools/smoke-meta-server-page.mjs <새 결과 폴더>. 실제 창을 띄우므로 AGENTS.md의 실행 확인 규칙(예외 호스트는 자율)을 따른다.
 /* global window */
 import assert from 'node:assert/strict';
@@ -90,6 +91,18 @@ try {
     // 3) 닫기.
     const close = report.joinPage?.buttons.find(button => button.command?.name === 'DoNothing'); if (close) { await peer.page.mouse.click(close.x, close.y, { delay: 80 }); await peer.page.waitForTimeout(1000); }
     report.closed = await dialog(peer);
+    // 4) 길드 만들기: 이름·암호를 $Input 모달에 실제 키보드로 넣고 확인 창의 Yes로 GUILDNEW를 보낸다. 이어 관리 로그인도 같은 모달로 한다. (2026-12-25 E3019)
+    const press = async label => { const row = (await dialog(peer))?.buttons.find(button => button.label === label); assert.ok(row, label + ' 단추: ' + JSON.stringify(await dialog(peer))); await peer.page.mouse.click(row.x, row.y, { delay: 80 }); };
+    // 입력 모달 하나를 기다려 글자를 넣고 Enter로 확정한다.
+    const answer = async (name, text) => { await peer.page.waitForFunction(() => Boolean(window.netstorm._campaignInputDialogOpen()), null, { timeout: 10000 }); await peer.page.waitForTimeout(400); await peer.page.keyboard.type(text, { delay: 60 }); await observe(peer, name); await peer.page.keyboard.press('Enter'); await peer.page.waitForTimeout(1200); };
+    // 서버의 [Guild] 페이지를 다시 연다.
+    const guildMenu = async () => { await peer.page.evaluate(() => window.netstorm._runDialogCommand({ name: 'RequestMenu', argument: 'Guild' })); await peer.page.waitForFunction(() => (window.netstorm._mainMenu.dialog?.buttons ?? []).some(button => button.label === 'Create guild'), null, { timeout: 20000 }); };
+    await guildMenu(); await press('Create guild'); await answer('guild-name', 'Stormers'); await answer('guild-password', 'pw77'); await observe(peer, 'guild-confirm');
+    await press('Yes'); await peer.page.waitForTimeout(3000); report.created = await dialog(peer); await observe(peer, 'guild-created');
+    if (report.created) await peer.page.evaluate(() => window.netstorm._runDialogCommand({ name: 'DoNothing', argument: '0' })); await peer.page.waitForTimeout(500);
+    await guildMenu(); await press('Guild administration'); await answer('admin-name', 'Stormers'); await answer('admin-password', 'pw77'); await peer.page.waitForTimeout(2500);
+    report.admin = await dialog(peer); await observe(peer, 'guild-admin'); assert.ok(report.admin?.buttons.some(button => button.label === 'Recruitment'), '관리 로그인 뒤의 관리 페이지: ' + JSON.stringify(report.admin));
+    report.guildSends = await peer.page.evaluate(() => window.__sends.slice()); assert.ok(report.guildSends.some(row => row.args.join() === 'GUILDNEW,Stormers,pw77'), 'GUILDNEW 송신');
     assert.deepEqual(report.sends.map(row => row.name), ['requestMetaMenu', 'sendHtmlZsend']); assert.deepEqual(report.sends[1].args, ['GUILDJOIN', '1', '6']);
     assert.ok(report.joinPage?.buttons.some(button => button.command?.name === 'DoNothing'), '응답 페이지(GuildJoin)의 Close 단추');
     assert.deepEqual(report.apps.flatMap(app => app.errors), []); assert.deepEqual(report.apps.flatMap(app => app.external), []);

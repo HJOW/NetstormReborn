@@ -302,6 +302,33 @@ async function measureMenu(host,sid,clickPoint,rows,{click=false}={}){
 }
 // 호스트 화면에서 sid 객체의 적중 논리 좌표(가운데)를 찾는다. 없으면 null이다. (2026-12-23 E2983)
 async function hitPoint(host,sid){return host.page.evaluate(sid=>{const app=window.netstorm,world=app._campaignWorld,hits=[];for(let y=10;y<app._layout.logicalHeight-8;y+=3)for(let x=90;x<app._layout.logicalWidth-8;x+=3)if(world.pick(x,y,0)===sid)hits.push([x,y]);if(!hits.length)return null;const hit=hits[Math.floor(hits.length/2)];return{x:hit[0],y:hit[1]};},sid);}
+// 호스트 사제 곁에 상대 사제를 이미 담은 제단을 준비하고, 자기 사제로 제단을 눌러 이른 희생 안내 → 기한 뒤 보상 창 → 보상 선택 → 의식 완료까지 실제 입력으로 본다.
+// 포획까지의 플레이만 시험 준비로 대신한다. 결과는 화면 PNG와 report.sacrifice에 남긴다. (2026-12-25 E3017, EL-CP1564-1)
+async function sacrificeCross(host,dn,owner){
+ const victim=owner===1?2:1,shot=name=>host.page.screenshot({path:path.join(host.directory,'sacrifice-'+name+'.png')});await host.page.bringToFront();
+ const prepared=await host.page.evaluate(({owner,victim})=>{const app=window.netstorm,s=app._campaignWorld.session(),w=s.world(),types=app._gameAssets.typeTable,priestSid=s.findPriestParticipation(owner),p=w.objects().find(o=>o.sid===priestSid).object;
+  // 제단 받침(기준점에서 왼쪽 위 약 7×7칸)이 통째로 들어가는, 사제가 선 섬의 가까운 빈자리를 찾는다(시험 섬은 매번 모양이 다르다).
+  const c=s.core(),group=(x,y)=>{const cx=Math.trunc(x+.9999),cy=Math.trunc(y+.9999);if(cx<0||cy<0||cx>255||cy>255)return -1;const sid=c.hash.cell(0,cx,cy);if(!sid)return -1;const b=c.pool.slot(sid);return b[8]|b[9]<<8;},home=group(p.x,p.y),blocked=w.objects().map(o=>o.object).filter(o=>o.owner===owner),spots=[];
+  for(let dx=-16;dx<=16;dx+=1)for(let dy=-16;dy<=16;dy+=1)spots.push([dx,dy]);spots.sort((l,r)=>l[0]**2+l[1]**2-r[0]**2-r[1]**2);
+  const spot=spots.find(([dx,dy])=>{const x=p.x+dx,y=p.y+dy;if(blocked.some(o=>o.x>x-9&&o.x<x+5&&o.y>y-9&&o.y<y+5))return false;for(let i=0;i<81;i+=1)if(group(x-7+i%9,y-7+Math.trunc(i/9))!==home)return false;return true;});if(!spot)throw new Error('희생: 섬에 제단을 놓을 빈자리 없음');
+  const dais=w.create(types.find('dais'),0);w.setAssetOwner(dais,owner);w.pop(dais,p.x+spot[0],p.y+spot[1],0);const captured=s.createContained(dais,p.type,victim,0x20,0,0);return{priest:priestSid,priestType:p.type,dais,captured,spot,home,wall:app._gameClock.wallSeconds()};},{owner,victim});
+ const look=()=>host.page.evaluate(({dais,owner})=>{const app=window.netstorm,s=app._campaignWorld.session(),pool=s.core().pool,contents=[];for(let sid=1;sid<pool.capacity;sid+=1){const b=pool.slot(sid);if(!b||(b[11]&0x60)||b[10]!==6)continue;const v=new DataView(b.buffer,b.byteOffset,b.byteLength);if(v.getUint16(8,true)===0&&(v.getUint16(18,true)===93||(b[20]&4)))contents.push([sid,v.getUint16(12,true),v.getUint16(18,true),b[20]]);}return{sp:s.sp(owner),daisAlive:s.world().objects().some(o=>o.sid===dais),contents:contents.length};},{dais:prepared.dais,owner});
+ report.sacrifice={prepared,before:await look()};await sleep(1500);await shot('prepared');
+ const priestPoint=await hitPoint(host,prepared.priest);assert.ok(priestPoint,'희생: 사제 화면 적중');await hostMouse(host,priestPoint);await sleep(800);
+ // 제단과 받침은 그림이 겹치므로 둘 가운데 화면에서 잡히는 쪽을 누른다.
+ const altarSid=await host.page.evaluate(dais=>{const s=window.netstorm._campaignWorld.session(),type=window.netstorm._gameAssets.typeTable.find('altar'),d=s.world().objects().find(o=>o.sid===dais).object;return s.world().objects().find(o=>o.object.type===type&&o.object.x===d.x&&o.object.y===d.y)?.sid??0;},prepared.dais);
+ const altarPoint=(altarSid?await hitPoint(host,altarSid):null)??await hitPoint(host,prepared.dais);assert.ok(altarPoint,'희생: 제단 화면 적중');report.sacrifice.points={priestPoint,altarPoint,altarSid};
+ await hostMouse(host,altarPoint);await sleep(1500);await shot('early');
+ const remaining=()=>host.page.evaluate(()=>{const app=window.netstorm;return app._campaignWorld.session()?app._clientLocal.captureEnd().value-app._gameClock.wallSeconds():null;}).catch(()=>null);
+ report.sacrifice.remaining=await remaining();await hostMouse(host,{x:554,y:463});await sleep(1000);await shot('early-closed'); // 1024×768 안내 창의 OK 단추다.
+ await sleep(Math.max(0,report.sacrifice.remaining??200)*1000+5000);await hostMouse(host,altarPoint);await sleep(2000);await shot('menu');
+ // 보상 창은 Tell 창이라 이름으로 행을 찾는다. 이미 가진 기술은 고를 수 없으므로 고를 수 있는 첫 유닛 행을 누른다.
+ const rows=await host.page.evaluate(()=>{const game=window.netstorm,menu=game._mainMenu.dialog?.menu,rect=game.canvas.getBoundingClientRect();return(menu?.items??[]).map(item=>{const label=item.label??'',point=label&&menu.controlPoint(label);return{label,enabled:item.enabled!==false,command:item.command??null,x:point?rect.left+point.x*rect.width/game._layout.logicalWidth:null,y:point?rect.top+point.y*rect.height/game._layout.logicalHeight:null};});});
+ report.sacrifice.menu=rows;const row=rows.find(r=>r.enabled&&r.x!==null&&r.command?.name==='GetNewTech'&&/Level/u.test(r.label));assert.ok(row,'희생 보상 창: '+JSON.stringify(rows));
+ assert.ok(rows.some(r=>r.command?.name==='UpgradeAltar'),'희생: 제단 업그레이드 행');report.sacrifice.choice=row;await host.page.mouse.click(row.x,row.y,{delay:70});await sleep(2500);await shot('chosen');report.sacrifice.chosen=await look();
+ for(let i=0;i<14;i+=1){await sleep(12000);await shot('ritual'+String(i).padStart(2,'0'));report.sacrifice.done=await look();if(!report.sacrifice.done.daisAlive)break;} // 의식이 끝나면 제단이 사라진다(약 2분 20초).
+ await sleep(4000);await shot('done');assert.equal(report.sacrifice.done.daisAlive,false,'희생: 의식 뒤 제단 소멸');await dnSnap(dn,'sacrifice-dn');assert.equal(dn.exitCode,null,'희생 뒤 DN 생존');
+}
 // DN 화면에서 빨간 불가 표시가 없는 배치 자리를 centre 주변 고리로 찾아 누른다. 유닛은 불가 표시가 작은 빨간 '!'라 0픽셀일 때만 누른다. verify가 있으면 누른 뒤 실제 배치를 확인하고, 실패면(건물 위라 표시가 숨은 자리 등) 다음 후보로 간다. 누른 점을 돌려주고, 없으면 null이다. (2026-12-23 E2983)
 async function dnPlace(dn,centre,tag,verify=null){
     const rings=[];for(let radius=50;radius<=230;radius+=30)for(let angle=0;angle<360;angle+=30)rings.push([Math.round(centre.x+radius*Math.cos(angle*Math.PI/180)),Math.round(centre.y+radius*0.75*Math.sin(angle*Math.PI/180))]);
@@ -541,6 +568,7 @@ try{
    await dnSnap(dn,'acid-dn');await host.page.screenshot({path:path.join(host.directory,'acid-host.png')});assert.equal(dn.exitCode,null,'애시드 관찰 뒤 DN 생존');
   }
  // EL-9-87·DN-MP-02-03: elecpj 서버 아래 DN 참가자의 워크샾 건설·생산·배치.
+  if(process.env.CROSS_SACRIFICE==='1')await sacrificeCross(host,dn,state.owner); // EL-CP1564-1(2026-12-25 E3017): 준비한 제단에 실제 입력으로 사제를 바친다.
   if(process.env.CROSS_DN_SPELL==='1')await spellCross(host,dn,state); // R6-02(2.430): DN 사제 주문 Cast의 실제 창 확인.
   if(process.env.CROSS_DN_CARRIER==='1'){ // DN-CP1522-1-02(2026-12-24 DN 2.427): 호스트 소유(elecpj 입력·DN 관측)와 DN 소유(DN 입력·elecpj 서버 처리) 벌프의 Drop→Pickup→Drop.
    report.carrierDnOwner=state.owner===1?2:1;if(!report.dnPriestStart)report.dnPriestStart=await host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(s.findPriestParticipation(owner)),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{x:raw.getFloat32(14,true),y:raw.getFloat32(18,true)};},report.carrierDnOwner); // 아직 움직이지 않은 DN 사제의 시작 위치다.

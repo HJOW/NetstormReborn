@@ -8,6 +8,7 @@ import { GameData } from '../www/assets/game-data.js';
 import { buildMenuResources } from '../www/assets/menu-assets.js';
 import { extractDirectives } from '../www/ui/html-text.js';
 import { createTellWindow } from '../www/ui/tell-window.js';
+import { Netstorm } from '../www/netstorm.js';
 
 // 메뉴 묶음 자료를 읽어 실제 게임 데이터·자원을 만든다.
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
@@ -41,4 +42,20 @@ test('출하 ZSEND 섹션: 이름 인자가 본문을 거쳐 송신 훅에 그�
         hooks: { zsend: (...args) => sent.push(args) } });
     assert.equal(result.missing, false);
     assert.deepEqual(sent, [['ADMIN', 'GETPLAYER', '1X1']]);
+});
+
+test('$Input 페이지: 입력 훅이 있으면 본문 창을 남기지 않고, 이어지는 확인 섹션은 넣은 값을 보여준다', () => {
+    const data = GameData.build({ files, language: 'english', options: { soundVolume: 3, musicVolume: 2 }, product: true }), inputs = [], open = (name, hooks = {}) => createTellWindow({ gameData: data, resources, name, screen: { width: 1024, height: 768 }, hooks });
+    const name = open('REGGUILD', { input: (...args) => inputs.push(args) }); assert.equal(name.window, null); assert.equal(name.missing, false);
+    const password = open('REGGUILD1(Storm)', { input: (...args) => inputs.push(args) }); assert.equal(password.window, null);
+    assert.deepEqual(inputs.map(([title, mode, next]) => [title, mode, next.trim()]), [['Enter Your Guild Name', '1', 'REGGUILD1'], ['Enter Your Guild Password', '1', 'REGGUILD2']]);
+    const last = open('REGGUILD2(pw)'); assert.equal(last.window, null); assert.deepEqual(last.inlineCommands.map(command => [command.name, command.argument]), [['Config', 'GUILDPARAM2=pw'], ['Tell', 'REGGUILD3']]);
+    assert.ok(open('REGGUILD').window); // 훅이 없는 웹은 전처럼 빈 안내 창만 연다.
+});
+
+test('본문의 <$Tell>은 다음 섹션을 열고 서로 부르는 섹션은 32단계에서 멈춘다', () => {
+    const opened = [], app = Object.assign(Object.create(Netstorm.prototype), { platform: { extensions: { invoke: (_name, fallback) => fallback() } }, _openTell(section) { opened.push(section); if (section === 'loop') this._runScriptCommand({ name: 'Tell', argument: 'loop' }); } });
+    app._runScriptCommand({ name: 'Tell', argument: 'REGGUILD3' }); assert.deepEqual(opened, ['REGGUILD3']);
+    const warn = console.warn; console.warn = () => {}; try { app._runScriptCommand({ name: 'tell', argument: 'loop' }); } finally { console.warn = warn; }
+    assert.equal(opened.length, 33); assert.equal(app._inlineTellDepth, 0);
 });

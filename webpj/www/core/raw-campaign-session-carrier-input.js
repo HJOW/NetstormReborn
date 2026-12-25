@@ -8,6 +8,15 @@ import { geyserTypeNow } from './raw-carrier-arrival.js';
 import { captureCampaignFlag } from './raw-campaign-session-state.js';
 import { campaignUiInstallationAllowed } from './raw-campaign-ui-installation.js';
 
+// 대전 초반이라 아직 희생할 수 없는지 본다(원문 00447a50). 전투 로그인이 정한 기한(로그인 제한시간+120초)을 벽시각과 비교하며 미션은 늘 거짓이다.
+// 원문의 셋째 조건은 0만 쓰이는 전역 0054dbbc를 보므로 늘 참이라 넣지 않았다.
+// 2026-12-25 E3017에서 추가했다. 그 전에는 대전에서 사제를 제단에 놓으면 '제한시간 부모 미연결' 예외였다.
+export function sacrificeTooEarly(missionPost, wallSeconds, captureEnd) {
+    if (missionPost) return false;
+    if (typeof wallSeconds !== 'function') throw new Error('일반전투 희생 제한시간의 실제 벽시각 미연결');
+    const wall = wallSeconds(); return wall < captureEnd(); // 원문은 시계를 먼저 읽는다.
+}
+
 // 같은 Session 수명에서 운반 입력의 전역·음향 표·투하 위치 상태를 보존한다.
 export class RawCampaignSessionCarrierInput {
     // 현재 owner 조회와 원본 입력 전역·TYPE별 음향·투하점 전역이다.
@@ -15,6 +24,8 @@ export class RawCampaignSessionCarrierInput {
     #drop = { mapLimit: 256, invalidPoint: [0, 0] };
     // 외곽이 반납되면 기존 입력 콜백도 같은 owner 조회에서 거부한다.
     constructor(live) { this.#live = live; }
+    // 마지막으로 사제를 놓은 제단 SID다. 보상 선택 요청이 읽는다. (2026-12-25 E3018)
+    dais() { return this.#state.dais; }
 
     // 설치된 실제 Session의 사용자 입력 몸체를 생성한다. UI 장치는 도달할 때만 요구한다.
     make(input = {}) {
@@ -51,7 +62,7 @@ export class RawCampaignSessionCarrierInput {
             daisAt: (p) => live().damageablePost.genusAt(p.x, p.y, 0x400000),
             altarAllowed: (dais, priest) => live().sacrificeRequest.allowed(dais, priest),
             localOwner: () => live().playerState.battleOwner, checking: () => { live(); return checking(); },
-            earlySacrifice: () => { if (live().globals.missionPost) return false; throw new Error('일반전투 희생 제한시간 부모 미연결'); },
+            earlySacrifice: () => { const current = live(); return sacrificeTooEarly(current.globals.missionPost, current.services.sound.wallSeconds, () => current.localStateGlobals.captureEnd().value); },
             showSacrifice: (dais) => { if (live().globals.missionPost) return; if (typeof external.showSacrifice !== 'function') throw new Error('일반전투 희생 메뉴 소비자 미연결'); external.showSacrifice(dais); },
             select: (sid, force, activate) => { const selection = live().activeSelection?.deref()?.selection; if (!selection) throw new Error('운반체 입력의 현재 선택 수명 미연결'); selection.select(sid, force, activate); },
             request: (sid, p, sacrifice) => live().carrierMove.request(sid, p, sacrifice),

@@ -138,7 +138,7 @@ export class TellWindow {
         // 호스트가 다중 열 계약을 제공할 때만 그 장치를 쓰며 일반 Tell은 단일 목록을 쓴다.
         if (menuItems.length > 0 && createMenu) this.menu = createMenu({ fonts, colors, items: menuItems, now, onSound: () => this.onSound?.('button') });
         else if (menuItems.length > 0) {
-            this.menu = new MenuList({ fonts, colors });
+            this.menu = new MenuList({ fonts, colors, resolvePicture: resources.resolvePicture });
             // 지시문 순서대로 항목을 추가한다.
             for (const item of menuItems) {
                 if (item.kind === 'checked') this.menu.addChecked(item.label, item.command, item.checked !== 0, item.enabled !== 0);
@@ -544,6 +544,7 @@ export function createTellWindow({ bodyFor = null, gameData, resources, name, sc
         }
         const content = prepareDialogContent(body, { substitute: (text) => gameData.substitute(text), okButton: gameData.get('OkButton') ?? undefined, hooks: mergedHooks });
         if (content.empty) return { window: null, empty: true, missing: false, blank: false, inlineCommands };
+        if (content.directives.closed) return { window: null, empty: false, missing: false, blank: false, inlineCommands }; // $Input 페이지는 입력 창만 남는다. (2026-12-25 E3019)
         const window = new TellWindow({ resources, content, screen, nowSeconds, links, now, onCommand, onLink, onSound, onUnsupported, onTrace, createMenu: mergedHooks.createMenu });
         window.fit();
         window.place();

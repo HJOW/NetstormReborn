@@ -59,7 +59,10 @@ function ftol(value) {
 export class MenuList {
     // fonts 는 FontSet, colors 는 StyleColors 이다. 글자 문맥은 원본 메뉴 생성자처럼 흰 글자 + 그림자(어두운 갈색, 오른쪽 1)로 시작한다.
     // raised 가 참이면 눌린 상자가 아니라 튀어나온 상자(펼침 메뉴)로 그린다. (2026-10-29 WB03-F: raised 추가)
-    constructor({ fonts, colors, raised = false }) {
+    // resolvePicture를 주면 행 글자의 `~[I그림.번호]`를 본문처럼 그림으로 넣는다(희생 보상 창의 스톰 파워 행). 없으면 그림 표시는 지금처럼 빠진다. (2026-12-25 E3018)
+    constructor({ fonts, colors, raised = false, resolvePicture = null }) {
+        // 행의 그림 이름을 그림 정보로 바꾸는 함수다. 없으면 null.
+        this.resolvePicture = resolvePicture;
         // 튀어나온 모양으로 그릴지 여부이다.
         this.raised = raised;
         // 글꼴 묶음이다.
@@ -98,7 +101,7 @@ export class MenuList {
         const source = disabled ? `~*~x${label}` : `~[C.0]~[B.0]~E${label}`;
         const context = { ...this.textContext, font: 0 };
         // 항목 글자는 글꼴 묶음의 부호화로 만든다(한국어 글꼴이 있으면 유니코드, 없으면 원본 글꼴). (2026-10-31 WB03-N)
-        return parseStyleText(source, context, this.colors, { encode: (text) => this.fonts.encode(text) });
+        return parseStyleText(source, context, this.colors, { encode: (text) => this.fonts.encode(text), resolvePicture: this.resolvePicture });
     }
 
     // 글자 항목을 추가한다(원본 AddText). command 는 실행할 명령(없으면 null), enabled 가 false 면 비활성(어두운 글자, 선택 불가)이다.

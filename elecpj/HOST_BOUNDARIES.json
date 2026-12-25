@@ -172,7 +172,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "b30d3b734938720b003c47ea3eb60b2d522191d6281133b6bc8b6656b88b0d42"
+      "sha256": "375a35e92bd9261d07a0c901e8ff072c477dd7efaacda6e248a83f4c63fbf441"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",
@@ -224,7 +224,7 @@
     },
     {
       "module": "webpj/www/ui/tell-window.js",
-      "sha256": "fce9270d8c787d63fc24e0bbf73b3e6cbda96baa06938646e4bd94829b8fde7a"
+      "sha256": "5c4b42893f9cc730fcf8ada7f934ef445546a4d345342b39356018717c316b35"
     }
   ],
   "throws": [
