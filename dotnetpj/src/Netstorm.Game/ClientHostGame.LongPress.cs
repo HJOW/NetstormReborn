@@ -3,6 +3,7 @@
 // 근거: cpppj ClientMain.cpp 의 창 메시지 분배·UpdateLongPress·폴링 일치(CP1452, 계약 2.6절).
 // 대상 조회(QueryFacts)는 2c·3·R6에서 잇는다. 기본 조회는 대상 없음이라 기존 사건열을 바꾸지 않는다.
 // 2026-12-07 DN-LPRC-2b용으로 추가했다.
+using System.Buffers.Binary;
 using Microsoft.Xna.Framework.Input;
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
@@ -40,13 +41,40 @@ public sealed partial class ClientHostGame
         _longPressPump.Tick(_clock.NowSeconds, _driver.Input);
     }
 
-    // 왼쪽 누름 좌표의 UI·월드 사실을 만든다. 설정·물리 표식은 펌프가 덧쓴다. 메타는 R11에서 잇는다.
-    // 근거: cpppj src/client/UberGump.cpp 1995~2008행의 UI→월드→메타 순서다. 2026-12-14 R6-G5c3a에서 월드를 이었다.
+    // 왼쪽 누름 좌표의 UI·월드 사실을 만든다. 설정·물리 표식은 펌프가 덧쓴다.
+    // 근거: cpppj src/client/UberGump.cpp LongPressAt의 UI→월드→메타 순서다. 2026-12-14 R6-G5c3a에서 월드를, 2026-12-25 2.467에서 메타를 이었다.
     private LongPressFacts QueryLongPressFacts(int x, int y)
     {
         LongPressFacts ui = _longPressUi.Query(x, y);
         if (ui.Surface == LongPressSurface.Ui || ui.Captured || ui.PieceHeld) return ui;
-        return QueryWorldLongPressFacts(x, y);
+        return _missionSession is { OwnerMode.Challenge: true } ? QueryMetaLongPressFacts(x, y) : QueryWorldLongPressFacts(x, y);
+    }
+
+    // 월드·메타의 오른쪽 동작을 막는 모달 대화(화살표 안내 포함)가 있는지 읽는다.
+    // cpppj UberGump::LongPressAt의 CurrentDialog 관문이다. LAN 전투·메타맵에 늘 떠 있는 채팅 줄과 참가자·정보 패널, 떠 있는 메뉴는 오른쪽 클릭도 막지 않으므로 세지 않는다(2026-12-25 2.467).
+    private bool LongPressModalOpen() => (_mainMenu?.Tree.LifeState.CurrentDialog ?? 0) != 0 || NativeArrowHelpOpen();
+
+    // 메타맵 지도 영역에서 원문 Pick·항해 메뉴 관문만 읽는다. 선택·메뉴·통신은 실행하지 않는다.
+    // 근거: cpppj ClientMetaPointerInput.cpp의 LongPressAt이다. 2026-12-25 2.467(DN-LPRC-3c)에서 오른쪽 클릭과 같은 장치에 이었다.
+    private LongPressFacts QueryMetaLongPressFacts(int x, int y)
+    {
+        var none = new LongPressFacts { Surface = LongPressSurface.None };
+        HostSession? session = _missionSession;
+        if (session is null || session.PlayerRecordViewsReleased || LongPressModalOpen() || _clientClock.Clock.IsPaused()) return none;
+        if (!ReferenceEquals(session.Pool, _surfaceGlobals.Storage.Pool)) return none;
+        try
+        {
+            return ClientMetaPointerInput.QueryMetaLongPressFacts(new InputEvent(InputCode.LeftButton | CurrentMouseModifiers(), x, y), NativeMapView(),
+                unchecked((int)session.Gameplay.Selection.Mode.Value), false, session.Gameplay.Player.Special, session.Gameplay.World.Editor, true,
+                session.Gameplay.Player.PlayerKnown != 0, BinaryPrimitives.ReadUInt32LittleEndian(_challenge.Participant(session.MissionPlayer.BattleOwner).Span.Slice(0xa4, 4)),
+                session.Gameplay.Cursor.LockDepth, session.Gameplay.Cursor.Preview,
+                (pressed, force) => unchecked((uint)PickNativeMetaWorldObject(pressed.X, pressed.Y, force)),
+                sid => sid > 0 && sid < (uint)session.Pool.Capacity);
+        }
+        catch (InvalidOperationException)
+        {
+            return none; // 메타 화면이 아직 조립되지 않은 순간에는 원래 왼쪽 누름을 그대로 보낸다.
+        }
     }
 
     // 미션·편집 월드의 지도 영역에서 원문 Pick 관문만 읽는다. 선택·메뉴·통신은 실행하지 않는다.
@@ -63,10 +91,7 @@ public sealed partial class ClientHostGame
         uint modifiers = CurrentMouseModifiers();
         var evt = new InputEvent(InputCode.LeftButton | modifiers, x, y);
         bool paused = _clientClock.Clock.IsPaused();
-        bool modal = (_mainMenu?.Tree.LifeState.CurrentDialog ?? 0) != 0
-            || (_htmlMenus?.State.Instances ?? 0) != 0
-            || NativeArrowHelpOpen()
-            || (_nativeChatGeometry?.InputVisible() ?? 0) != 0;
+        bool modal = LongPressModalOpen();
         bool pieceHeld = _gameplay.Cursor.Preview != 0;
         uint inputMode = session.Gameplay.Selection.Mode.Value;
         uint special = session.Gameplay.Player.Special;

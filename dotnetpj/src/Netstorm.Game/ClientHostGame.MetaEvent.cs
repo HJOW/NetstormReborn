@@ -44,7 +44,7 @@ public sealed partial class ClientHostGame
             Editor = session.Gameplay.World.Editor,
             Challenge = true,
             PlayerKnown = session.Gameplay.Player.PlayerKnown != 0,
-            OwnBattleFlag = _challenge.Participant(session.MissionPlayer.BattleOwner).Span[0xa4],
+            OwnBattleFlag = BinaryPrimitives.ReadUInt32LittleEndian(_challenge.Participant(session.MissionPlayer.BattleOwner).Span.Slice(0xa4, 4)),
             Selected = session.Gameplay.Selection.Selected.Value,
             LockDepth = session.Gameplay.Cursor.LockDepth,
             RotateMode = session.Gameplay.CursorGlobals.RotationMode.Value,
