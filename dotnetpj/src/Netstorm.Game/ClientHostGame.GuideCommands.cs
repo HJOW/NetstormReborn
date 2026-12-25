@@ -55,6 +55,9 @@ public sealed partial class ClientHostGame
                 // 원문은 대본의 Fort 이름을 읽는다(`mission_->FortName()`).
                 Created = runtime =>
                 {
+                    // cpppj CreateMission의 ClearPage처럼 앞 미션에서 열려 있던 안내 창을 모두 닫는다. 남겨 두면 Guide의 대화창 관문이
+                    // 플레이어가 그 창을 닫을 때까지 다음 미션을 시작하지 않는다. (2026-12-25 DN 2.465)
+                    _htmlWindows?.RequestCloseAll();
                     PauseNativeGame(false);
                     if (!runtime.Guided) _nativeTransitions.Post(new ClientDialogAction { Command = "LoadMissionWorld", Argument = _nativeGuideOwner?.Mission?.FortName() ?? runtime.Init.Name });
                 },

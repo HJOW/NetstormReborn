@@ -30,16 +30,39 @@ public sealed partial class ClientHostGame
             texture.SetData(pixels);
             Rectangle client = Window.ClientBounds;
             var output = HostPresentation.IntegerFitRect(width, height, Math.Max(1, client.Width), Math.Max(1, client.Height));
-            GraphicsDevice.Clear(Color.Black);
-            _batch.Begin(samplerState: SamplerState.PointClamp);
-            _batch.Draw(texture, new Rectangle(output.Left, output.Top, output.Right - output.Left, output.Bottom - output.Top), Color.White);
-            _batch.End();
-            GraphicsDevice.Present();
+            // MonoGame은 첫 반복 직전까지 창을 숨겨 두므로 여기서 먼저 보인다. 그러지 않으면 로딩이 끝난 뒤에야 창이 나타난다.
+            // 숨은 창에 한 번 그려 두고 보인 뒤 다시 그려서 흰 빈 창이 보이는 시간을 줄인다. (2026-12-25 DN 2.465)
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) ShowSdlWindow();
+                GraphicsDevice.Clear(Color.Black);
+                _batch.Begin(samplerState: SamplerState.PointClamp);
+                _batch.Draw(texture, new Rectangle(output.Left, output.Top, output.Right - output.Left, output.Bottom - output.Top), Color.White);
+                _batch.End();
+                GraphicsDevice.Present();
+            }
         }
         catch (Exception error) when (error is InvalidDataException or InvalidOperationException or ExternalException)
         {
             ErrorLog.Note("시작 로딩 화면 생략: " + error.Message);
         }
+    }
+
+    /// <summary>SDL2의 창 표시 함수 형식이다.</summary>
+    /// <param name="window">SDL 창 포인터다.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void SdlShowWindow(nint window);
+
+    /// <summary>숨겨진 게임 창을 바로 보인다. 이미 보이는 창에는 아무 일도 하지 않으며, SDL2를 찾지 못하면 종전처럼 나중에 나타난다.</summary>
+    /// <remarks>2026-12-25 DN 2.465에서 추가했다. 창 핸들은 MonoGame이 이미 쓰는 SDL 창이다.</remarks>
+    private void ShowSdlWindow()
+    {
+        if (!NativeLibrary.TryLoad("SDL2", typeof(Microsoft.Xna.Framework.Game).Assembly, null, out nint library)) return;
+        try
+        {
+            if (NativeLibrary.TryGetExport(library, "SDL_ShowWindow", out nint show)) Marshal.GetDelegateForFunctionPointer<SdlShowWindow>(show)(Window.Handle);
+        }
+        finally { NativeLibrary.Free(library); }
     }
 
     /// <summary>원본 RT_BITMAP147(8bpp, 아래 행부터)을 화면 가운데에 원래 크기로 그린다.</summary>

@@ -1,0 +1,12 @@
+# DN-CP1546-2-02 연속 미션 대조(2026-12-25 DN 2.465). 1-1의 성공 안내에서 Next Mission으로 1-2, 다시 1-3까지 이어서 연다. 앞 미션의 로컬 서버 종료가 다음 로그인보다 먼저 처리되어야 한다.
+5	click	Campaign
+25	click	screen:510,404
+50	click	screen:500,422
+200	script-command	Tell,Succeeded
+230	click	Next Mission
+420	snapshot	{OUT}\chain-02.bmp
+425	script-command	Tell,Succeeded
+455	click	Next Mission
+645	snapshot	{OUT}\chain-03.bmp
+650	click	Play Mission
+760	snapshot	{OUT}\chain-03-play.bmp

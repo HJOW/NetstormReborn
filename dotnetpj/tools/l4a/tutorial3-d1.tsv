@@ -1,0 +1,4 @@
+# DN-V3 Tutorial3 안내의 제네레이터 그림 세 개가 한 줄에 놓이는지 본다(2026-12-25 DN 2.465). 한국어로 실행한다.
+5	script-command	MissionBegin,Tutorial3
+250	script-command	Tell,D1.
+290	snapshot	{OUT}\t3-d1.bmp

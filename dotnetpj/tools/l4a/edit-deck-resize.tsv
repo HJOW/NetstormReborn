@@ -1,0 +1,13 @@
+# DN-DECKCOL-1c 24개를 넘는 덱의 크기 변경 대조(2026-12-25 DN 2.465). 편집 화면(덱 2열)에서 1024x768 → 1280x720 → 800x600으로 바꾼다.
+5	click	Edit
+40	script-command	ReadFort,TEST01
+205	esc	
+225	click	screen:269,8
+240	click	screen:293,42
+255	click	screen:459,93
+300	snapshot	{OUT}\deck-1280x720.bmp
+305	esc	
+325	click	screen:269,8
+340	click	screen:293,42
+355	click	screen:459,59
+400	snapshot	{OUT}\deck-800x600.bmp

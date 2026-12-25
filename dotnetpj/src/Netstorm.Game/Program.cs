@@ -86,6 +86,11 @@ internal static class Program
             // 탐색기 실행에서 자료가 없으면 빈 창 대신 이유를 알린다. 인자를 준 개발 실행은 자료 없는 창 검사를 그대로 쓴다. 2026-12-25 DN 2.463
             if (data is null && args.Length == 0)
                 throw new DirectoryNotFoundException($"게임 자료를 찾지 못했습니다. 압축을 모두 푼 뒤 실행하세요.\nGame data was not found. Extract the whole archive, then run it again.\n{Path.Combine(AppContext.BaseDirectory, "game-data")}");
+            // 원문 파일 이름 버퍼에 들어가지 않는 긴 경로는 자료를 읽다 내부 오류로 끝나기 전에 이유를 알린다. 2026-12-25 DN 2.465
+            string? userFolder = null;
+            try { userFolder = UserDataRoot.Resolve().Root; }
+            catch (InvalidOperationException) { }
+            if (StartupPathLimit.Describe(data, userFolder) is { } tooLong) throw new PathTooLongException(tooLong);
             // 5차 요구: 옵션은 사용자 루트(Saves/options.cfg)에 읽고 쓴다. 설치 경로는 읽기만 한다.
             // 사용자 루트를 정할 수 없으면 종전 설치 경로 동작으로 둔다.
             string? userOptions = null;
