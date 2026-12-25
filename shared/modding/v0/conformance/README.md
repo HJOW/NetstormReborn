@@ -1,5 +1,7 @@
 # 공통 적합성 입력 v0.1.0
 
+2026-12-25 dotnetpj 2.454·2.455도 이 자료를 그대로 실행한다. 등록과 다섯 사건 출력, 수학 285벡터의 비트, 난수 표본이 웹 기준과 모두 같다(`dotnetpj/tests/Netstorm.Client.Tests/ModRuntimeTests.cs`). 아래에서 DN을 미검증으로 적은 문장은 그 전의 기록이다.
+
 2026-11-29 CP1396에서 CPP도 같은 패키지/선언/입력을 채택했다. `../cpp-bindings.json`이 실제 값/원문 입력 대응표이며 `contract.json`의 `cpp` 프로필은 모드별 QuickJS runtime·강제 메모리/스택 한도다. `netstorm_mod_contract_tests`는 이름·한도·프로필·원문 FIFO 대응을 검사한다. 이는 계약 채택 검사이며 CPP의 실행/수학/5경계 적합성 완료는 아니다. DN 실행은 여전히 별도 재개 범위다.
 
 CP1397은 실제 WB `mod-api.js`와 같은 `core-probe.nsmod.json`·`core-trace.json`을 QuickJS에 공급해 등록/5경계 출력·문자열 로그 정확 일치를 확인했다(실행 수명/격리/한도 집중13/13). CPP는 패키지/AST1398·사용자 파일/로더1399·최소 전역/로그1400·고정 JS 수학/RNG1401까지 완료했다. 1401은 실제 QuickJS에서 수학285/285 비트·FNV 초기 상태/공개 xorshift 샘플 정확 일치와 게임 난수 보존을 확인했다([근거](../../../../docs/exe/cpp-modding-1401-20261129.md)). 실제 Session/입력 바인딩은 CP-MOD-4에서 별도 확인한다. 이를 CPP-WB 전체 적합성이나 DN 실행 통과로 세지 않는다. [구현/최초 실패/최종 결과](../../../../docs/exe/cpp-modding-1397-20261129.md).

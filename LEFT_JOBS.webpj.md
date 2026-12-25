@@ -104,7 +104,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 2. **공유 웹 소스 변경 관문** — elecpj 단위가 `webpj/www`를 바꿀 때마다 lint·`npm --prefix webpj run build`(번들 같은 커밋)·`port-map` 모듈 완전성·`elecpj-separation`·`bundle-fresh`를 통과시킨다. 완료 기준: 번들이 같은 커밋에 있고 `port-map` 오류0·exit0.
 3. ~~NetstormHQ 삭제 WB-HQ-1~~ — E2989 완료. [0.20](#netstormhq-removal)
 4. ~~**대응표 밖56파일 등록(다음 재기준선, elecpj 순서를 마친 뒤)**~~ **E3000 완료: 대응표 기준선을 제품1555로 옮기고 33단위(58파일) 등록, 오라클 기준선 분리([E3000](docs/webpj-rebaseline-1555-3000-20261224.md)).** — `webpj/PORT_MAP.tsv` 행으로 등록·분류하고 고정 기준선을 새 cpppj 제품으로 옮긴다. 완료 기준: `port-map`의 ‘새 파일’0행과 행별 분류·판정 기록, 기존 완료율 분모와의 관계 기록. [3.6](#cpp-delta) **2026-12-24 사전 조사:** 기준선 뒤 새 단위는 33개(파일 58개, 삭제 0; Mod 6·LAN 7·진단 4·글꼴/유럽 카탈로그 4·튜토리얼 안내 2·최종 엔딩·길게 누르기·Reset All·난이도 해금·마나 그림·메뉴 제목 색·프레임 보간·사이트 교정·내용 삭제 복제 각 1). 그런데 `webpj/tools/port-map.mjs`의 `BASELINE`은 오라클 fixture의 수집 커밋 검사(`cpp-oracle.test.mjs`·`cpp-oracle-tutorial1.test.mjs`의 `meta.cpppjCommit === BASELINE`)와 같은 상수라, 그대로 옮기면 225553df로 모은 오라클 시험이 깨진다. 착수 때 ① 대응표 기준선과 오라클 기준선을 두 상수로 나누고 대응표만 옮기거나 ② 새 제품으로 오라클을 다시 모으는 것 중 하나를 고른다(①이 작고 기존 L2/L3 근거를 보존한다).
-5. **DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)** — DN MOD-2~4 결과(WB-MOD-01)가 나오면(dotnetpj 인계 담당, 현재 미착수) 같은 패키지·정규화 입력의 출력·RNG·수학 비트를 대조한다. 완료 기준: 일치 또는 계약 문서 판정. [3.7 14차](#modding-api) · [0.13](#verification-bundles)
+5. ~~**DN–WB 모드 적합성 대조 WV-1(WB-MOD-02)**~~ — 2026-12-25 완료: DN 2.454의 실행기가 웹 기준 자료와 모두 같다. [3.7 14차](#modding-api)
 
 그 밖의 webpj 잔여는 모두 아래 사용자 확인 묶음(UV-1·UV-3·UV-4)이다.
 
@@ -115,7 +115,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - **2026-12-24 밤 사용자 결정(새 /goal 착수 때 받은 답):** ① D-EL-10 = 배포 ZIP과 소스 배포판에 스크립트·bat/sh 실행기를 넣고 사용자가 설치한 Node.js로 실행(EL-15-06 착수) ② D-ENH-1 = 유닛·건물·GIF는 AI, 지형·정보창 초상 셰이프는 MMPX, D-ENH-2 기본값 꺼짐(EL-14-02~04는 E3015·E3016에서 완료) ③ dotnetpj 14차 모딩 착수(WV-1 WB-MOD-01·02의 선행이 풀림). 16차는 고르지 않아 보류. [DN 기록](LEFT_JOBS.dotnetpj.md#user-decisions-20261224)
 - **재개·착수 시점**
   - 재개 상태 — 별도 지시가 없으면 [elecpj 순서](#next-elecpj)와 [webpj 순서](#next-webpj)를 잇고 도래한 정기 전체 회귀를 사이에 끼운다.
-  - dotnetpj 모딩 착수 — WV-1(WB-MOD-02)은 DN MOD-2~4(WB-MOD-01)가 있어야 한다. dotnetpj의 14차 모딩은 2026-12-24 사용자 지시로 착수했다([dotnetpj 사용자 개입 목록](LEFT_JOBS.dotnetpj.md#user-needed)).
+  - ~~dotnetpj 모딩 착수~~ — 2026-12-24 착수했고 WV-1은 2026-12-25에 끝났다.
 - **결정**
   - D11 조각 회전 대체 — webpj·elecpj는 2026-12-22 회전 버튼으로 결정·구현했다(E2933). cpppj·dotnetpj(CP-LPRC-5·DN-LPRC-4)는 적용 지시가 없다. [0.10](#long-press-right-click)
   - 기본값 유지 중인 선택(D-EL-1 elecpj 번들 Git 미추적·Credits AI 문구) — 바꾸고 싶을 때만 지시하면 된다.
@@ -264,7 +264,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | EV-5 실제 elecpj 두 창 잔여 | EL-5-01 (EL-9-36·70은 E2950·E2968, 앞선 31·32·34·35·40·42·54·66·67·71~73·EL-11-09·EL-LPRC-3·WB/EL-CP1546-3 완료) | 개발/새 배포 실행본(`packaged-test-session.mjs`·`native-test-window.mjs`)의 모든 종료 시간을 기록하고, 지연이 다시 나면 실제 OS 생존/창 반납·CDP 해제 전후로 원인을 나눈다(E2981 재감사: 미재현) | 실제 창 종료 기록으로 원인 구분 | 없음 | 자율 |
 | EV-14 18차 향상된 에셋(Windows x64는 E3015·E3016에서 완료) | EL-14-05(Linux 실행) | 개발 실행과 새 Windows x64 ZIP(그리고 WSL Linux x64 ZIP)에서 같은 격리 사용자 자료로 메인 메뉴·Options·1-1을 향상 꺼짐/켜짐 두 상태로 캡처하고, 같은 장면의 DN 캡처와 나란히 대조한 뒤 DN↔EL `options.cfg` 교차 읽기를 확인한다 | 항목별 기준(꺼짐 픽셀 동일, 켜짐 누락·어긋남0, 교차 일치) | DN-ENH-1(묶음)·EL-14-01 | 자율 |
 | EV-15 단독 Node 서버(19차, 2026-12-23 등록) | EL-15-03·04·06·07 | 개발 체크아웃과 새 Windows x64·WSL Linux x64 압축 해제본에서 격리 사용자 자료로 `node <스크립트>`를 띄우고, cpppj `Netstorm.exe`·dotnetpj·elecpj Client로 검색·로그인·메타 진입을 본 뒤 신호 종료·포트 반납을 확인한다(`smoke-meta-cpp-cross.mjs`·`smoke-lan-cross.mjs` 계열) | 항목별 기준, 서버·Client 종료0 | EL-15-01·02(06은 D-EL-10) | 자율 |
-| WV-1 DN–WB 모드 적합성 대조 | WB-MOD-02 | DN 결과와 공통 적합성 입력(`shared/modding/v0/conformance`)의 정규화 출력·RNG·수학 비트를 대조한다 | 일치 또는 계약 문서 판정 | WB-MOD-01(DN MOD-2~4, 착수 시점 사용자 결정) | 자율(선행 뒤) |
+| ~~WV-1 DN–WB 모드 적합성 대조~~ | WB-MOD-02 | 2026-12-25 완료: DN 2.454·2.455와 일치 | — | — | 완료 |
 | WV-4 NetstormHQ 삭제 확인(2026-12-23 등록, E2989 완료: Electron 6언어 실제 창·웹 규칙 시험) | WB-HQ-1·EL-HQ-1 | 웹 Chromium에서 6개 언어의 F1 도움말 목차·본문, 시작 팁 0번·마지막 팁, 기술 지원 안내를 열어 NetstormHQ 0건·새 주소를 캡처하고, Electron 개발·새 ZIP에서 같은 화면(영어·한국어)과 링크 열기 정책을 본다 | 언어별 화면 기록과 문자열 검사 0건 | WB-HQ-1 구현 | 자율 |
 
 **끝난 자율 묶음**(정의·절차 원문은 [E2985 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261223-through-e2985)·[E2938 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261222-through-wb04-e2938) 0.13절): EV-1 같은 입력 재생·나머지 전역(EL-9-01~05·43~45·47~52·64·74, E2323~E2924; 수집 `capture-cpp-lan-scene.py`·`cpp_remote_income.py`, 포장 `pack-cpp-lan-socket-fixture.py`, 재생 `elecpj/tests/cpp-runtime-crt-start.test.mjs`) · EV-2 다른 시작·Deck·Factory 조합(EL-9-06~10·75~79, E2896~E2922) · EV-3 재접속 세 Client C++↔JS(EL-9-11·12·14·15·80·81·85·86, E2937~E2978; `fixtures/cpp-lan-socket-input-e2937`) · EV-6 cpppj 교차 접속(EL-9-38·39 E2965, 11.01 대기실 직접 교차 E2957) · EV-7 멀티 버그 재현·수정(EL-10-01~07, E2787~E2931) · EV-8 대응표 정적 판정(EL-9-16 E2978, EL-9-69·EL-8-07 E2865, EL-9-37 E2325, EL-8-05 E2758) · EV-9 FSR·표시 품질(이 PC AMD, E2407·E2759·E2760, [E2760](docs/elecpj-fsr-scenes-2760-20261218.md); C++ FSR 검사기 `elecpj/tools/fsr-image-oracle`·`compare-fsr-image.py`·`probe-fsr-gather.mjs`·`smoke-fsr-mission-frames.mjs`는 EL-6-03·05 다른 GPU 대조에도 쓴다) · EV-10 Linux 실행(EL-11-03~05 E2351·EL-11-08·10 E2938, [E2938](docs/elecpj-wsl-linux-2938-20261222.md)) · EV-11 원본 10.78 편집기 관측(`originals`와 `smoke-editor-geyser.mjs`·`smoke-editor-spell.mjs` E2138~E2144 대조, EL-8-01·02 E2790) · EV-12 최종 보안 재감사(EL-12-01 E2791; 새 IPC·권한·외부 접속이 바뀌면 그 부분만 `smoke-csp-policy.mjs`·`smoke-navigation-policy.mjs`·`smoke-permission-policy.mjs`로 재확인) · EV-13 Electron 엔딩 경로(`smoke-final-ending.mjs`, EL-END-01 E2798) · WV-2 공유 엔딩 경로(WB-END-02 E2797) · WV-3 스커미시 시작 섬 후보(WB-SKM-01 E2840).
@@ -513,10 +513,10 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 <a id="modding-api"></a>
 
 - **14차 모딩 API 기준 구현(2026-11-28 사용자 결정).** WB가 공통 명세를 주도한다. [공통 API v0.1.0](docs/netstorm-common-mod-api-v0-20261128.md)·[이름/한도](shared/modding/v0/contract.json)·[선언 스키마](shared/modding/v0/manifest.schema.json)·[예제](shared/modding/v0/examples/session-observer.nsmod.json). WB 쪽 공개 계약·이름 정렬·모드 로드·관리 화면은 E1471~E1483에서 끝났다([근거](docs/webpj-mod-session-math-20261128.md) · [사용법](docs/webpj-mod-options-20261128.md)). cpppj는 CP-MOD-1~5를 끝냈고([LEFT_JOBS.md 0.10](LEFT_JOBS.md#cpp-modding)), DN은 MOD-1만 완료했다([DN 3.1](LEFT_JOBS.dotnetpj.md#dotnet-modding)). CP1431의 `tools/validate_mod_package.mjs`는 WB `www/modding/mod-package.js`의 `readModPackage`를 직접 import하므로 그 API를 바꿀 때 함께 확인한다. elecpj는 같은 모드 실행기(sandbox iframe·Worker)를 쓰며 Node API를 노출하지 않는다.
-- [ ] **WB-MOD 공통 적합성 시험** — 같은 모드 스크립트를 webpj와 dotnetpj·cpppj에서 돌려 결과를 비교한다. 완료 기준: WB 시험 통과와 DN MOD-4·CP-MOD-4 대조 결과 일치.
+- [x] **WB-MOD 공통 적합성 시험** — 같은 모드 스크립트를 webpj와 dotnetpj·cpppj에서 돌려 결과를 비교한다(2026-12-25 완료).
   - 완료: WB 쪽 — 공통 입력·순수 API(E1471), Chromium/Firefox 격리 5경계(E1478), 실제 Session 사건/장벽과 고정 JS 수학 285벡터(E1480) · CPP–WB 대조 — CP1397·1401·1407 일치, 계약 판정을 남길 차이 없음. [적합성 입력](shared/modding/v0/conformance/README.md)
-  - [ ] **WB-MOD-01 DN 결과 수집** [DN 선행] — DN MOD-2~4 구현으로 같은 패키지·정규화 입력의 결과를 낸다(DN 인계 담당, 착수 시점 사용자 결정). 완료 기준: DN 결과가 공통 형식으로 남는다.
-  - [ ] **WB-MOD-02 DN–WB 대조** [검증] — 완료 기준: 정규화 출력·RNG·수학 비트가 일치하고, 차이가 있으면 계약 문서에 판정을 남긴다. WV-1.
+  - [x] **WB-MOD-01 DN 결과 수집** — DN [2.454](docs/dotnet-canon-2454-20261225.md)·[2.455](docs/dotnet-canon-2455-20261225.md)가 같은 패키지와 정규화 입력으로 결과를 낸다(`dotnetpj/tests/Netstorm.Client.Tests/ModRuntimeTests.cs`).
+  - [x] **WB-MOD-02 DN–WB 대조** — `core-trace.json`의 등록과 다섯 사건 출력, 수학 285벡터의 배정밀도 비트, `rng-vectors.json`의 난수 표본, 웹에서 따로 실행한 유니코드·한도 네 건이 모두 같다. 판정을 남길 차이는 없다.
 
 <a id="wb-skm"></a>
 
