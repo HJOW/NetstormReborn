@@ -351,6 +351,23 @@ public sealed partial class HostSession
         return plan is null ? "" : AiImprovedStrategy.DescribeAiImprovedPlan(plan);
     }
 
+    /// <summary>상태 덤프의 ai 행에 쓸 살아 있는 AI 본문을 소유자 순서로 모은다. 시험 전용 옵션이 꺼져 있으면 비어 있다.</summary>
+    /// <returns>본문이 있는 소유자의 관측이다.</returns>
+    /// <remarks>근거: cpppj SessionStateDump.cpp DumpSessionState의 ais 수집이다. AI를 실행하지 않는다. 2026-12-25 DN 2.463에서 추가했다.</remarks>
+    public IReadOnlyList<Automation.SessionDumpAi> DumpAis()
+    {
+        var rows = new List<Automation.SessionDumpAi>();
+        if (!TestPlayActive) return rows;
+        // 실제 Player1..8의 현재 핸들 순서대로 관측한다.
+        for (uint owner = 1; owner < 9; ++owner)
+        {
+            uint token = AiImprovedRead(PlayerRecords, (int)owner * PlayerRecordStride + PlayerParticipation.BrainOffset);
+            if (token != 0 && AiBrainMemory.Contains(token)) rows.Add(new(owner, token, AiBrainMemory.Bytes(token)));
+        }
+
+        return rows;
+    }
+
     /// <summary>상태 덤프의 aiplan 행(owner, 관측 한 줄)을 소유자 순서로 모은다. 시험 전용 옵션이 꺼져 있으면 비어 있다.</summary>
     /// <returns>살아 있는 AI 본체가 있고 계획이 등록된 소유자의 행이다.</returns>
     /// <remarks>2026-12-24 추가. 근거: cpppj SessionStateDump.cpp DumpSessionState의 aiPlans 수집이다. 본문이 없는 Player에 가짜 행을 만들지 않는다.</remarks>

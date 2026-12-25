@@ -1656,9 +1656,11 @@ cpppj/src/client/SelectionKeyInput.cpp	Netstorm.Game/ClientHostGame.MissionSelec
 cpppj/src/client/SelectionKeyInput.h	Netstorm.Client/Input/SelectionKeyInput.cs	74c9383bf70055846c9d179b8c25b5dd3726637d	port
 cpppj/src/client/SendMoneyInput.cpp	Netstorm.Client/Input/PlayerSendMoneyInput.cs	ae3236e45b26ba9bfe6c16ed55241f966ccf9eb8	port
 cpppj/src/client/SendMoneyInput.h	Netstorm.Client/Input/PlayerSendMoneyInput.cs	ae3236e45b26ba9bfe6c16ed55241f966ccf9eb8	port
-cpppj/src/client/SessionStateDump.cpp	Netstorm.Client/Automation/SessionStateDump.cs	c91d9b849ac193a5d00ce3c6986e9bbb7328bd3e	port
-cpppj/src/client/SessionStateDump.cpp	Netstorm.Client/Host/HostSessionDump.cs	b43574aea7f7f56a6d761b0fd50846017c84cd5a	port
-cpppj/src/client/SessionStateDump.h	Netstorm.Client/Automation/SessionStateDump.cs	c91d9b849ac193a5d00ce3c6986e9bbb7328bd3e	port
+cpppj/src/client/CampaignTestPlay.cpp	Netstorm.Client/Host/HostOptions.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/client/CampaignTestPlay.h	Netstorm.Client/Host/HostOptions.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/client/SessionStateDump.cpp	Netstorm.Client/Automation/SessionStateDump.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/client/SessionStateDump.cpp	Netstorm.Client/Host/HostSessionDump.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
+cpppj/src/client/SessionStateDump.h	Netstorm.Client/Automation/SessionStateDump.cs	97c6c61ef905ae0632d5ea940035ee3fb4f7f877	port
 cpppj/src/client/SkirmishSetup.cpp	Netstorm.Client/SkirmishSetup.cs	05420d4290f9c2985fe9e8348d3a227e9a2f4ac9	port
 cpppj/src/client/SkirmishSetup.cpp	Netstorm.Game/ClientHostGame.Skirmish.cs	05420d4290f9c2985fe9e8348d3a227e9a2f4ac9	port
 cpppj/src/client/SkirmishSetup.h	Netstorm.Client/SkirmishSetup.cs	bda77381e54bc382937c720047ee4441086b46d7	port

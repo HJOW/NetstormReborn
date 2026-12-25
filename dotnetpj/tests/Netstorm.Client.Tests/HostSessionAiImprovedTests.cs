@@ -225,6 +225,12 @@ public sealed class HostSessionAiImprovedTests
         string text = Dump(rows);
         Assert.EndsWith("aiplan\t2\t" + session.AiImprovedObservation(2) + "\naiplan\t4\t" + session.AiImprovedObservation(4) + "\nend\n", text, StringComparison.Ordinal);
         Assert.Equal(plain, text.Replace("aiplan\t2\t" + session.AiImprovedObservation(2) + "\naiplan\t4\t" + session.AiImprovedObservation(4) + "\n", "", StringComparison.Ordinal));
+        // 실제 두 AI 본문의 관측 행도 같은 소유자 순서로 나온다. 2026-12-25 DN 2.463
+        IReadOnlyList<Netstorm.Client.Automation.SessionDumpAi> brains = session.DumpAis();
+        Assert.Equal(new uint[] { 2, 4 }, brains.Select(row => row.Owner).ToArray());
+        string observed = SessionStateDump.FormatWorld1("originals", 1, 0, 0, 0, 0, 39999, null, session.DumpPool(), session.DumpPlayers(), session.DumpSp(),
+            session.DumpGraph(), session.DumpTotals(), session.DumpTotalMade(), null, brains);
+        Assert.Equal(2, observed.Split('\n').Count(line => line.StartsWith("ai\t", StringComparison.Ordinal) && line.Split('\t').Length == 37));
         // 탭 수로 관측 한 줄의 열 수(20칸)를 확인한다.
         Assert.Equal(19, rows[0].Text.Count(character => character == '\t'));
     }

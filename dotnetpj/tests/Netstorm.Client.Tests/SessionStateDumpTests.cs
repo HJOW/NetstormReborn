@@ -217,6 +217,32 @@ public sealed class SessionStateDumpTests
         Assert.Contains("\ntotals\t-12\t0\t0\n", text, StringComparison.Ordinal);
     }
 
+    /// <summary>AI 관측을 요청하면 원문 필드 순서의 ai 한 행만 더하고, 어긋난 본문은 거부한다.</summary>
+    /// <remarks>근거: cpppj SessionStateDump_OptionalAiReadsRawBodyWithoutChangingExistingRows와 같은 입력·기대값이다. 2026-12-25 DN 2.463에서 추가했다.</remarks>
+    [Fact]
+    public void OptionalAiRowReadsRawBodyWithoutChangingOtherRows()
+    {
+        const uint token = 0x20000000u;
+        var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
+        var body = new byte[0xb08];
+        void Put(int offset, uint value) => System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(offset), value);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(180 + 0xb0), token);
+        Put(0x260, 1); Put(0x258, 1); Put(0x25c, 1); Put(0x264, 2); Put(0x248, 0x1234); Put(0x2d8, 0xfffffff6u); Put(0x5a8, 0x11223344u); Put(0x5ac, 0x55667788u);
+        string Dump(params SessionDumpAi[] ais) => SessionStateDump.FormatWorld1("originals", 1, 0, 0, 0, 0, 39999, null, session.DumpPool(),
+            session.DumpPlayers(), session.DumpSp(), session.DumpGraph(), session.DumpTotals(), session.DumpTotalMade(), null, ais);
+        string plain = Dump(), text = Dump(new SessionDumpAi(1, token, body));
+        int at = text.IndexOf("\nai\t1\t536870912\t1\t1\t0\t2\t4660\t4294967286\t", StringComparison.Ordinal);
+        Assert.True(at >= 0);
+        int end = text.IndexOf('\n', at + 1);
+        Assert.Equal(plain, text[..at] + text[end..]);
+        Assert.Contains("\t6153737367135073092\t0\t0\t0\t0\t0\t0\t0\t0\t0\nend\n", text, StringComparison.Ordinal);
+        Assert.Throws<ArgumentException>(() => Dump(new SessionDumpAi(1, token, body[..^1])));
+        Assert.Throws<ArgumentException>(() => Dump(new SessionDumpAi(1, token + 1, body)));
+        Assert.Throws<ArgumentException>(() => Dump(new SessionDumpAi(9, token, body)));
+        Put(0x260, 2);
+        Assert.Throws<ArgumentException>(() => Dump(new SessionDumpAi(1, token, body)));
+    }
+
     /// <summary>초기화한 SP 저장소는 소유자별 복호 값을 행에 쓴다.</summary>
     [Fact]
     public void FormatsInitializedSpRow()

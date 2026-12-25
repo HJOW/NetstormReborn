@@ -57,6 +57,24 @@ public static class ErrorLog
     /// <summary>치명 기록의 재귀(핸들러 안의 추가 오류)를 막는 깊이다.</summary>
     private static int _fatalDepth;
 
+    /// <summary>처리기를 거치지 못한 종료에 대비해 같은 줄을 받는 임시 기록이다. 없으면 null이다. 2026-12-25 DN 2.463에서 추가했다.</summary>
+    private static SessionJournal? _journal;
+
+    /// <summary>같은 활동 줄을 받을 임시 기록을 붙인다. 정상 종료(ProcessExit)에서 지운다.</summary>
+    /// <param name="journal">시작에서 만든 임시 기록이다.</param>
+    /// <remarks>사용법은 프로그램 시작에서 한 번 호출한다. 2026-12-25 DN 2.463에서 추가했다.</remarks>
+    public static void AttachJournal(SessionJournal journal)
+    {
+        ArgumentNullException.ThrowIfNull(journal);
+        lock (Mutex)
+        {
+            // 붙이기 전에 모인 시작 기록부터 옮긴다.
+            foreach (string line in Ring) journal.Append(line);
+            _journal = journal;
+        }
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => journal.Discard();
+    }
+
     /// <summary>표준 스트림 한 줄을 원래 출력으로 전달하면서 메모리 활동 기록에도 복제한다.</summary>
     /// <param name="inner">원래 출력이다.</param><param name="tag">기록에 붙일 스트림 이름이다.</param>
     private sealed class TeeWriter(TextWriter inner, string tag) : TextWriter
@@ -211,7 +229,7 @@ public static class ErrorLog
 
     /// <summary>파일 머리말(처음 한 번)이다. 제품·프로세스·OS 정보를 남긴다.</summary>
     /// <returns>머리말 본문이다.</returns>
-    private static string HeaderText()
+    internal static string HeaderText()
     {
         var text = new StringBuilder();
         text.Append("==== NetStorm 오류 로그 ====\n");
@@ -257,6 +275,7 @@ public static class ErrorLog
         string line = FormatLine(level, category, message);
         lock (Mutex)
         {
+            _journal?.Append(line);
             // 아직 파일이 없고 경고 이상이면 파일을 만들고 머리말과 이전 활동 기록을 먼저 쓴다
             if (_file is null && level >= LogLevel.Warning && EnsureOpenLocked())
             {
@@ -434,6 +453,8 @@ public static class ErrorLog
             }
             object? data = arguments.ExceptionObject;
             RecordFatal("unhandled", data is Exception error ? DescribeException(error, true) : "알 수 없는 형식의 종료 원인");
+            // 이미 로그를 남긴 종료는 다음 실행이 같은 내용을 다시 옮기지 않게 한다.
+            if (CurrentFile().Length != 0) _journal?.Discard();
         };
     }
 
@@ -505,11 +526,11 @@ public static class ErrorLog
     }
 
     /// <summary>개발 검사용: 지정한 종류로 의도적으로 비정상 종료한다. throw·인자 오류 종류만 프로세스 안에서 검사할 수 있다.</summary>
-    /// <param name="kind">throw·terminate·access·divzero·abort·stack·invalid·purecall 중 하나다.</param>
+    /// <param name="kind">throw·terminate·access·divzero·abort·native·stack·invalid·purecall 중 하나다.</param>
     /// <exception cref="ArgumentException">알 수 없는 종류다.</exception>
     /// <remarks>
     /// throw는 잡을 수 있는 예외라 단위 검사에서 확인한다. terminate·access·divzero·abort·stack은 프로세스를 끝내므로
-    /// 별도 프로세스에서 손으로만 확인한다. invalid·purecall에 대응하는 .NET 고유 경로가 없어 지원하지 않는다.
+    /// 별도 프로세스에서 확인한다(tools/smoke-crash-log.ps1). abort와 native는 .NET 처리기를 거치지 않는 네이티브 종료다. invalid·purecall에 대응하는 .NET 고유 경로가 없어 지원하지 않는다.
     /// </remarks>
     public static void CrashForTest(string kind)
     {
@@ -531,7 +552,12 @@ public static class ErrorLog
                 break;
             }
             case "abort":
-                Environment.Exit(3);
+                if (!OperatingSystem.IsWindows()) Environment.FailFast("로그 검사용 abort");
+                NativeAbort();
+                break;
+            case "native":
+                if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("네이티브 접근 위반 검사는 Windows 전용이다");
+                NativeFill(new IntPtr(16), 1, 64);
                 break;
             case "stack":
                 CauseStackOverflow(0);
@@ -543,6 +569,14 @@ public static class ErrorLog
                 throw new ArgumentException("알 수 없는 로그 검사 종류", nameof(kind));
         }
     }
+
+    /// <summary>C 런타임의 abort다. 로그 검사에만 쓴다. 2026-12-25 DN 2.463에서 추가했다.</summary>
+    [DllImport("ucrtbase.dll", EntryPoint = "abort", CallingConvention = CallingConvention.Cdecl)]
+    private static extern void NativeAbort();
+
+    /// <summary>C 런타임의 memset이다. 잘못된 주소로 네이티브 접근 위반을 일으키는 로그 검사에만 쓴다. 2026-12-25 DN 2.463에서 추가했다.</summary>
+    [DllImport("ucrtbase.dll", EntryPoint = "memset", CallingConvention = CallingConvention.Cdecl)]
+    private static extern IntPtr NativeFill(IntPtr target, int value, nuint count);
 
     /// <summary>스택 오버플로 시험용 의도적 무한 재귀다.</summary>
     /// <param name="depth">현재 깊이다.</param>

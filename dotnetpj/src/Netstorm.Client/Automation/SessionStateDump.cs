@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 
@@ -85,6 +86,12 @@ public sealed record SessionDumpTotals(int TotalCost, uint PostPopDepth, uint Pr
 /// <param name="Built">누적 로컬 생산 수(256칸).</param>
 /// <param name="Global">현재 전역 수(256칸).</param>
 public sealed record SessionDumpTotalMade(uint[] Local, uint[] Built, uint[] Global);
+
+/// <summary>AI 관측 한 행의 소유자·핸들과 실제 본문이다. 근거: cpppj SessionDumpAi다. 2026-12-25 DN 2.463에서 추가했다.</summary>
+/// <param name="Owner">실제 Player 번호(1~8)다.</param>
+/// <param name="Token">Player+b0의 AI 본문 핸들이다.</param>
+/// <param name="Body">실제 0xb08바이트 본문이다. 읽기만 한다.</param>
+public sealed record SessionDumpAi(uint Owner, uint Token, byte[] Body);
 
 /// <summary>실제 Session/World 상태를 기계가 읽는 TSV로 내보내는 검사 전용 관측이다. 상태를 바꾸지 않는다.
 /// 근거: cpppj/src/client/SessionStateDump.h·SessionStateDump.cpp의 FormatSessionStateDump·SessionDumpHash.
@@ -220,6 +227,36 @@ public static class SessionStateDump
         return output.ToString();
     }
 
+    /// <summary>ai 행의 DWORD 위치다. 초기화·탐색·멈춤·적·기능·지갑·목표·예산·수량·그래프·사제·신전·검색 순서다(cpppj와 같은 24칸).</summary>
+    private static readonly int[] AiFields = [0x258, 0x25c, 0x254, 0x264, 0x248, 0x2d8, 0x2d4, 0x290, 0x234, 0x2e4, 0x298, 0x2ac, 0x29c, 0x2a0, 0x294, 0x2a8, 0x2cc, 0x2d0, 0x394, 0x5a0, 0x5a4, 0x3cc, 0x3d8, 0x5f0];
+
+    /// <summary>ai 행의 다음 행동 기한(double 비트) 위치다. 전체 행동·생산·사제·검색·운반·건설·다리 재고 순서다(cpppj와 같은 10칸).</summary>
+    private static readonly int[] AiDeadlines = [0x5a8, 0x5b0, 0x5b8, 0x5c0, 0x5c8, 0x5d0, 0x5d8, 0x5e0, 0x5e8, 0x630];
+
+    /// <summary>AI 본문 관측 행을 쓴다. 본문·소유자·Player 핸들이 서로 맞지 않으면 거부한다.</summary>
+    /// <param name="output">덧붙일 덤프다.</param>
+    /// <param name="edition">판본 이름이다. 10.78만 받는다.</param>
+    /// <param name="players">핸들을 대조할 Player 9기록이다.</param>
+    /// <param name="ais">관측할 본문들이다.</param>
+    /// <remarks>근거: cpppj SessionStateDump.cpp의 ai 행이다. 2026-12-25 DN 2.463에서 추가했다.</remarks>
+    private static void AppendAis(StringBuilder output, string edition, byte[] players, IReadOnlyList<SessionDumpAi> ais)
+    {
+        // 소유자 순서로 받은 본문을 한 줄씩 쓴다.
+        foreach (SessionDumpAi ai in ais)
+        {
+            if (edition != "originals" || ai.Owner is < 1 or >= 9 || ai.Token == 0 || ai.Body.Length != 0xb08 || players.Length != 9 * 180
+                || BinaryPrimitives.ReadUInt32LittleEndian(players.AsSpan((int)ai.Owner * 180 + 0xb0)) != ai.Token
+                || BinaryPrimitives.ReadUInt32LittleEndian(ai.Body.AsSpan(0x260)) != ai.Owner)
+                throw new ArgumentException("Session AI 관측의 실제 본문/Player 계약 오류", nameof(ais));
+            output.Append("ai\t").Append(ai.Owner.ToString(CultureInfo.InvariantCulture)).Append('\t').Append(ai.Token.ToString(CultureInfo.InvariantCulture));
+            // 원본 비트를 부호 없는 십진수로 쓴다.
+            foreach (int offset in AiFields) output.Append('\t').Append(BinaryPrimitives.ReadUInt32LittleEndian(ai.Body.AsSpan(offset)).ToString(CultureInfo.InvariantCulture));
+            // 기한은 64비트 한 칸으로 쓴다.
+            foreach (int offset in AiDeadlines) output.Append('\t').Append(BinaryPrimitives.ReadUInt64LittleEndian(ai.Body.AsSpan(offset)).ToString(CultureInfo.InvariantCulture));
+            output.Append('\n');
+        }
+    }
+
     /// <summary>world 1 덤프(머리·난수·Kernel·풀·슬롯·Player·동맹·SP·Graph·장부·TotalMade)를 판번호 1 TSV 문자열로 만든다.</summary>
     /// <param name="edition">판본 이름(originals 또는 originalCD).</param>
     /// <param name="frame">현재 프레임 번호.</param>
@@ -236,6 +273,7 @@ public static class SessionStateDump
     /// <param name="totals">장부.</param>
     /// <param name="totalMade">TotalMade 세 표.</param>
     /// <param name="aiPlans">20차 개선 AI 관측(owner, DescribeAiImprovedPlan 한 줄)이다. null이거나 비어 있으면 기존 덤프 바이트 그대로다(2026-12-24 CP-AI20 추가).</param>
+    /// <param name="ais">AI 본문 관측이다. null이거나 비어 있으면 행을 쓰지 않는다(2026-12-25 DN 2.463 추가).</param>
     public static string FormatWorld1(
         string edition,
         ulong frame,
@@ -251,7 +289,8 @@ public static class SessionStateDump
         IReadOnlyList<SessionDumpGraphRow> graph,
         SessionDumpTotals totals,
         SessionDumpTotalMade totalMade,
-        IReadOnlyList<(uint Owner, string Text)>? aiPlans = null)
+        IReadOnlyList<(uint Owner, string Text)>? aiPlans = null,
+        IReadOnlyList<SessionDumpAi>? ais = null)
     {
         ArgumentNullException.ThrowIfNull(pool);
         ArgumentNullException.ThrowIfNull(players);
@@ -322,6 +361,7 @@ public static class SessionStateDump
                     .Append(totalMade.Built[type].ToString(CultureInfo.InvariantCulture)).Append('\t')
                     .Append(totalMade.Global[type].ToString(CultureInfo.InvariantCulture)).Append('\n');
         }
+        if (ais is not null) AppendAis(output, edition, players.Records, ais);
         // 20차 개선 AI 관측을 별도 행으로 덧붙인다. 기존 행의 열 수와 순서는 바꾸지 않는다.
         if (aiPlans is not null)
         {

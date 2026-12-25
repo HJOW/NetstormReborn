@@ -1,3 +1,4 @@
+using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
@@ -7,7 +8,7 @@ namespace Netstorm.Tests;
 /// <summary>
 /// 스크립트 명령→Config 쓰기 왕복을 실제 Config 객체로 검사한다.
 /// 근거: cpppj/tests/ScriptCommandTests.cpp 의 ConfigOverwriteAndQueueLifetime 중 Config 부분.
-/// 대화창 분리(ParseDialogPage) 부분은 대화창 단위에서 잇는다. (R3k-11, 2026-10-31)
+/// 대화창 분리(ParseDialogPage) 부분은 DN 제품이 쓰는 1차 HTML 파서로 검사한다. (R3k-11, 2026-10-31; 2026-12-25 DN 2.463)
 /// </summary>
 public sealed class ScriptCommandConfigTests
 {
@@ -48,5 +49,28 @@ public sealed class ScriptCommandConfigTests
             rejected = true;
         }
         Assert.True(rejected);
+    }
+
+    /// <summary>본문 사이의 명령은 순서대로 큐에 들어가고 따옴표 속 쉼표·꺾쇠는 나뉘지 않으며, 가려진 조건 안의 명령은 실행하지 않는다.</summary>
+    /// <remarks>근거: cpppj ConfigOverwriteAndQueueLifetime의 ParseDialogPage 부분이다. 2026-12-25 DN 2.463에서 추가했다.</remarks>
+    [Fact]
+    public void DialogBodyQueuesOnlyShownCommandsInOrder()
+    {
+        var strings = new ScriptStringRing();
+        var queue = new InputQueue();
+        var hooks = new ScriptCommandHooks { Lookup = name => name.Equals("Config", StringComparison.OrdinalIgnoreCase) ? ScriptCommand.ScriptConfig : ScriptCommand.ScriptWarning };
+        string Parse(string source) => new HtmlTextParser(new HtmlTextParserState(), new HtmlTextParserGlobals(), new HtmlTextParserHooks
+        {
+            Command = (_, raw) => ScriptCommand.QueueScriptCommand(raw, queue, strings, hooks),
+            Condition = (state, raw, close) => state.Shown = close || !raw.StartsWith("?0", StringComparison.Ordinal) ? 1u : 0u,
+        }).Parse(source);
+        string body = Parse("before <$Config,DoneTutorial1=1><$Warning,\"A, B > C\"> after\n$Button=OK,DoNothing,0");
+        InputEvent first = queue.Pop(false), second = queue.Pop(false);
+        Assert.Equal((ScriptCommand.ScriptConfig, "DoneTutorial1=1"), (first.Code, strings.Resolve(unchecked((uint)first.X))));
+        Assert.Equal((ScriptCommand.ScriptWarning, "A, B > C"), (second.Code, strings.Resolve(unchecked((uint)second.X))));
+        Assert.True(queue.Empty);
+        Assert.StartsWith("before", body); Assert.Contains("after", body); Assert.Contains("$Button=OK,DoNothing,0", body); Assert.DoesNotContain("Warning", body);
+        _ = Parse("<?0><$Config,Hidden=1></?>");
+        Assert.True(queue.Empty);
     }
 }

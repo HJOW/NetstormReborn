@@ -109,7 +109,7 @@ public sealed class HostSessionDump
             _edition, _frame(), BitConverter.DoubleToUInt64Bits(_session.ProcessTime.Value), _session.Game.State(), _session.TerrainCrt.Value,
             _session.Kernel.Size(), _session.Kernel.Capacity(), processes, _session.DumpPool(),
             _session.DumpPlayers(), _session.DumpSp(), _session.DumpGraph(), _session.DumpTotals(), _session.DumpTotalMade(),
-            _session.DumpAiPlans()); // 20차: 시험 전용 옵션이 켜진 실행에서만 aiplan 행을 덧붙인다. (2026-12-24 CP-AI20)
+            _session.DumpAiPlans(), _session.DumpAis()); // 20차: 시험 전용 옵션이 켜진 실행에서만 ai·aiplan 행을 덧붙인다. (2026-12-24 CP-AI20, ai 행은 2026-12-25 DN 2.463)
         // cpppj 덤프와 같은 ASCII·LF 바이트로 쓴다.
         File.WriteAllText(path, world1, new System.Text.ASCIIEncoding());
     }
