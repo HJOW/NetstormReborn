@@ -1683,6 +1683,8 @@ export class RawCampaignSession {
     recheckCurrentSelection() { return this.#aiActions().recheckSelection(); }
     // 외곽 callback이 같은 현재 기술 부모/안내 본문을 선택한다.
     learnNewTechnology(type) { learnCampaignNewTechnology(this.#live(), type); }
+    // 설치된 Session의 실제 owner로 대본 명령 몸체 하나를 실행한다(사용자 제작 미션의 AddRandom·DestroyAt·DigUp 등). 몸체는 호스트가 준다. 사용: session.runScriptBody((owner) => owner.gemReward.reveal(sid)). (2026-12-25 E3020)
+    runScriptBody(body) { const o = this.#live(); if (!o.loaded) throw new Error('설치 전 대본 명령'); return body(o); }
     // 프레임 끝 Player 결과 알림(원문 NotifyPlayerResults, 00490da0)이다: 알림 본체가 known·battle 관문을 다시 확인한다. (2026-11-22 WB04-E1233)
     notifyPlayerResults() { notifyCampaignPlayerResults(this.#live()); }
     // 전투 자원 프레임(원문 RunBattleResources, 00486bc0)이다: 간헐천 보충·스펠 소비·SP 주기 지급을 현재 전역과 실제 장치로 실행한다. Client 프레임이 Kernel 뒤에서 부른다. (2026-11-22 WB04-E1232)

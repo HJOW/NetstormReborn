@@ -6,7 +6,7 @@
 //  - parseStep(text, list): ';' 목록의 현재 항목을 이름 조회한다. "all"(대소문자 무시)이면 0번부터 group 10 이 아닌 모든 TYPE 을 넣고, 조회 번호가 양수면 그것을 넣는다.
 //    빈 항목이면 완료, 미등록 비빈 항목은 index 를 올리지 않아 원본이 같은 항목을 무한 반복한다(Stalled 로 관찰).
 //  - addList(owner, text): 정상 종료 목록 전체를 먼저 만든 뒤 순서대로 ensure 한다. 무진행 입력은 생성 전에 명시 경계 오류다.
-// hooks: findType(name) → 번호(-1=없음), assertion(kind) (타입 범위 진단, 선택 시 필수), destroy(sid, flags) (clear 에서 필수).
+// hooks: unknownTechnology(name) (선택, 미등록 이름을 알리고 건너뛴다. 없으면 오류), findType(name) → 번호(-1=없음), assertion(kind) (타입 범위 진단, 선택 시 필수), destroy(sid, flags) (clear 에서 필수).
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-08 WB04-E56: Player 기술 목록 이식으로 추가)
 import { configListItem } from './raw-mission-ai-settings.js';
 
@@ -145,12 +145,17 @@ export class RawPlayerTechnology {
 
     // 004915c0: 전체 목록 생성이 끝나기 전에는 어떤 ensure 도 실행하지 않는다.
     addList(owner, text) {
+        const unknown = this.#hooks.unknownTechnology;
+        // 제품 경계가 있으면 치환되지 않은 `{이름}`을 먼저 지우고 빈 항목도 없앤다(빈 항목은 목록 끝으로 읽힌다). DN HostSession과 같은 규칙이다. (2026-12-25 E3020)
+        if (typeof unknown === 'function' && text.includes('{')) text = text.replace(/\{[^{};]*\}/gu, '').split(';').filter((item) => item.length).join(';');
         const list = new PlayerTechnologyList();
-        // 미등록 항목의 무한 반복을 건너뛰기 성공으로 바꾸지 않고 잘못된 스크립트 경계로 보고한다.
+        // 제품 경계가 없으면 미등록 항목의 무한 반복을 건너뛰기 성공으로 바꾸지 않고 잘못된 스크립트 경계로 보고한다.
         for (;;) {
             const step = this.parseStep(text, list);
             if (step === PLAYER_TECHNOLOGY_PARSE_STEP.complete) break;
-            if (step === PLAYER_TECHNOLOGY_PARSE_STEP.stalled) throw new Error('원본 004914e0 이 미등록 기술 이름에서 같은 항목을 무한 반복합니다');
+            if (step !== PLAYER_TECHNOLOGY_PARSE_STEP.stalled) continue;
+            if (typeof unknown !== 'function') throw new Error('원본 004914e0 이 미등록 기술 이름에서 같은 항목을 무한 반복합니다');
+            unknown(configListItem(text, list.index)); list.index = (list.index + 1) | 0;
         }
         // 먼저 만든 40개까지의 순서/중복 제거 목록을 바꾸지 않고 실제 ensure 에 넘긴다.
         for (let index = 0; index < list.count; index += 1) this.ensure(owner, list.types[index]);

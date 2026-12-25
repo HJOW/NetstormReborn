@@ -213,3 +213,13 @@ test('PlayerTechnology: 같은 풀·이름 조회·TYPE 표 계약과 40개 용�
     assert.ok(Array.from(list.types).every((type) => type % 7 !== 0));
     assert.equal(technology.parseStep('ALL', list), PLAYER_TECHNOLOGY_PARSE_STEP.complete);
 });
+
+test('PlayerTechnology: 제품 경계가 있으면 미등록 이름과 치환 안 된 {변수}를 건너뛰고 나머지를 지급한다', () => {
+    // 사용자 제작 미션(sw_m17)의 "{sw_var1}{sw_var2}sunWalker" 같은 목록이 게임을 멈추지 않는지 본다. (2026-12-25 E3020)
+    const { types } = realPlayerAssets(), skipped = [];
+    const hooks = bindPlayerTechnologyTypes(types, { destroy: missing, assertion: missing, unknownTechnology: (name) => skipped.push(name) });
+    const scene = technologyScene('1,0,1,0,0|', types, hooks);
+    scene.technology.addList(1, '{sw_var1}{sw_var2};sunWalker;missing;{sw_var3}sunCannon');
+    assert.deepEqual(skipped, ['missing']);
+    assert.equal(scene.born.length, 2);
+});

@@ -123,15 +123,21 @@ export class RawCampaignSessionInstall {
         });
     }
 
+    // 원문0040dfd0: 벽시계 씨앗의 지역 난수로 로컬 섬에 객체를 놓고 만든 SID(실패0)를 돌려준다. 대본의 AddRandom과 아래 섬 채우기가 같이 쓴다. (cpppj RawCampaignSession::AddRandomObjects, 2026-12-25 E3020 분리)
+    addRandomObjects(kind, quantity, label = 'AddRandom') {
+        this.#live(); const o = this.#owner; const c = o.core;
+        const finish = this.#placement(label, () => need(o.services.player.log, `${label}의 실제 잘못된 타입 로그 미연결`)(0x1d, 'AddRandom: Invalid Type\n'));
+        return addRandomObjects(kind, quantity, {
+            wallSeconds: () => need(o.services.sound.wallSeconds, `${label}의 실제 벽시각 미연결`)(), local: () => o.playerState.battleOwner,
+            island: (owner, region) => findFortTerritoryIsland(o.islandBytes, c.ownerMode.fort, owner | 0, region), place: (random, rectangle, region, count, type, force) => finish.placeRandom(random, rectangle, region, count, type, force),
+        });
+    }
+
     // 원문 alternate Fort는 임시 rainFactory 배치→섬0 채우기→임시 객체 가상 삭제 순서다.
     populateAlternate(builder) {
         this.#live(); const o = this.#owner; const c = o.core; const rect = builder.bounds;
         if (rect.left === -1 || rect.top === -1 || rect.right === -1 || rect.bottom === -1) need(o.services.ai.assertion, 'Fort 섬 채우기의 실제 진단 미연결')('cRect.isValid()');
-        const finish = this.#placement('Fort 섬 채우기 AddRandom', () => need(o.services.player.log, 'Fort 섬 채우기 AddRandom의 실제 잘못된 타입 로그 미연결')(0x1d, 'AddRandom: Invalid Type\n'));
-        const created = addRandomObjects(o.gameplayGlobals.gameAux().secondTimerFactoryType, 1, {
-            wallSeconds: () => need(o.services.sound.wallSeconds, 'Fort 섬 채우기 AddRandom의 실제 벽시각 미연결')(), local: () => o.playerState.battleOwner,
-            island: (owner, region) => findFortTerritoryIsland(o.islandBytes, c.ownerMode.fort, owner | 0, region), place: (random, rectangle, region, count, type, force) => finish.placeRandom(random, rectangle, region, count, type, force),
-        });
+        const created = this.addRandomObjects(o.gameplayGlobals.gameAux().secondTimerFactoryType, 1, 'Fort 섬 채우기 AddRandom');
         this.withPopulation('Fort 섬 채우기', (fill) => fill.populate(0));
         if (created) { if (created > 65535 || created >= c.pool.capacity) throw new RangeError('Fort 섬 채우기 임시 객체의 현재 SID 물리 범위'); o.world.destroy(created, 0); }
     }

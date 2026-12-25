@@ -25,6 +25,7 @@ import { technicalHelpInput } from './technical-help.js';
 import { SACRIFICE_CHOICES, sacrificeMenuItems } from './sacrifice-menu.js';
 import { HtmlPageInput } from '../editor/html-page-input.js'; // 서버 페이지의 $Input 입력 모달이다. (2026-12-25 E3019)
 import { gameMenuScriptCode } from '../../../webpj/www/core/game-menu-commands.js';
+import { createMissionScriptCommands, userMissionSource } from './mission-script-commands.js'; // 사용자 제작 미션의 본문 명령이다. (2026-12-25 E3020)
 import { displayTextCodec } from '../../../webpj/www/assets/display-text.js';
 import { createScreenCapture } from './screen-capture.js';
 import { CAPTURE_COMMAND } from '../../../webpj/www/core/game-menu-commands.js';
@@ -48,6 +49,7 @@ export function createEditorExtensions(host) {
     const catalog = createEditorCatalogExtensions(host);
     if (typeof host?.editorFiles?.root !== 'function' || typeof host?.savedState?.path !== 'function') return catalog;
     const states = new WeakMap(); // 앱별 장기 Native owner이며 별도 전역 World/Player를 만들지 않는다.
+    const missionCommands = createMissionScriptCommands(); // 앱별 대본 명령 예약 목록이다. (2026-12-25 E3020)
     const capture = createScreenCapture(); // 앱별 WebM 녹화 수명이다. 편집 장치를 만들지 않아도 동작한다.
     // 첫 실제 파일/편집 명령까지 root/카탈로그/State 분배기를 만들지 않는다.
     const state = (app) => {
@@ -133,12 +135,15 @@ export function createEditorExtensions(host) {
             const client = app.platform.extensions.invoke('network.client', () => { throw new Error('메타 채팅의 현재 Client 미준비'); }, app).client();
             client.connectionGlobals().sendMutable(target, bytes, client.playerRecords().records()); return true;
         },
+        // 공식 목록 밖의 미션(사용자 제작 캠페인)은 설치·사용자 폴더의 대본과 섬 파일로 시작한다. (2026-12-25 E3020)
+        'campaign.missionSource': (app, name) => userMissionSource(app, (path) => host.editorFiles.catalogRead(path), name),
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
             const name = String(command.name).toLowerCase();
             if (gameMenuScriptCode(command.name) === CREATE_HELP_LIST_COMMAND) { app._clientInputQueue.pushCommand(CREATE_HELP_LIST_COMMAND, 0, 0); return true; } // 원문 이름표/첫NUL 규칙으로 같은 일반 큐에 보낸다.
             // 희생 보상 창의 기술·업그레이드·스톰 파워 선택(시간이 지난 자동 선택 포함)을 현재 전투 Session의 서버 요청으로 보낸다. (2026-12-25 E3018)
             if (SACRIFICE_CHOICES.has(name)) { const session = app._campaignWorld?.session(); if (!session || app._clientGameplay.world.missionPost) return false; session.dispatchRitualChoice({ code: gameMenuScriptCode(name), x: 0, y: Number.parseInt(command.argument, 10) >>> 0 }); return true; }
+            if (missionCommands.queue(app, command)) return true; // 사용자 제작 미션의 AddRandom·DestroyAt·GetTechnology 등이다. (2026-12-25 E3020)
             if (name === 'openpiecelist') { void openPieceList(app, host); return true; }
             // Capture 단추/태그는 원문 CaptureInput 순서로 녹화를 끝내거나 시작한다(2026-12-18 E2803).
             if (name === 'capture') { capture.command(app, Number.parseInt(command.argument, 10)); return true; }
@@ -161,6 +166,7 @@ export function createEditorExtensions(host) {
         // 같은 입력 단계와 문자/붙여넣기 경계만 빌린다. World/Guide를 만들어 모달을 가장하지 않는다.
         'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.state.multiplayerInputToken() || states.get(app)?.nameUi.current() || pageInputs.get(app)?.current() || 0,
         'input.frame': (app) => {
+            missionCommands.run(app); // 대본이 예약한 명령을 미션 World의 입력 단계 처음에 실행한다. (2026-12-25 E3020)
             const current = states.get(app), queue = app._clientInputQueue; let handled = false;
             if (current?.state.pendingConnectionWork()) return true; // listener/내부 접속 대기 중 큐를 보존한다.
             if (current?.state.lanWaitingInput()) return true; // 대기 중에는 아직 World 입력기를 공개하지 않는다.

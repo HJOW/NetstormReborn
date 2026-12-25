@@ -3936,12 +3936,15 @@ export class Netstorm {
     // 인자는 먼저 별칭을 풀어 쓴다: Priest Training 7 완료 안내의 Training Menu 단추가 가리키는 원본 오타 `BC1Menu` 는 bc1menu76 으로 연결한다. (2026-11-23 WB04-E1245)
     _beginCampaignFromDialog(argument) {
         const name = resolveMissionBeginName(argument);
-        if (!/^tutorial[1-6]$/iu.test(name) && !['thewarbegins', 'masterofwhirligigs', 'savetheisland', 'fragilefortune', 'thunderingpower', 'dissolvedalliance', 'thenoose', 'rainvsrain', 'runforit', 'guardmyback', 'surrounded', 'breakingthrough', 'totherescue', 'vicious', 'enemyterritory', 'finalconfrontation', 'bc1menu76', 'bc2bridging76', 'bc3acid_bar76', 'bc4bow_rush76', 'bc5walkers76', 'bc6mows76', 'bc7sun_bars76', 'bc8fury76', 'bc9ssun_bars76'].includes(name.toLowerCase())) { console.info(`Netstorm: 미션 '${name}' 은(는) 아직 연결되지 않았습니다.`); return false; }
+        const listed = /^tutorial[1-6]$/iu.test(name) || ['thewarbegins', 'masterofwhirligigs', 'savetheisland', 'fragilefortune', 'thunderingpower', 'dissolvedalliance', 'thenoose', 'rainvsrain', 'runforit', 'guardmyback', 'surrounded', 'breakingthrough', 'totherescue', 'vicious', 'enemyterritory', 'finalconfrontation', 'bc1menu76', 'bc2bridging76', 'bc3acid_bar76', 'bc4bow_rush76', 'bc5walkers76', 'bc6mows76', 'bc7sun_bars76', 'bc8fury76', 'bc9ssun_bars76'].includes(name.toLowerCase());
+        // 목록 밖의 이름(사용자 제작 미션)은 호스트가 파일 읽기 함수를 줄 때만 시작한다. 웹에는 그런 파일이 없어 안내만 남긴다. (2026-12-25 E3020)
+        const source = listed ? null : this.platform.extensions.invoke('campaign.missionSource', () => null, this, name);
+        if (!listed && typeof source !== 'function') { console.info(`Netstorm: 미션 '${name}' 은(는) 아직 연결되지 않았습니다.`); return false; }
         if (!this._clientGuide || this._state !== AppState.MAIN_MENU) throw new Error('미션 시작의 현재 Guide·메뉴 수명 누락');
         // 현재 미션이 있으면 원본 MissionBegin 처럼 먼저 떠나고(Guide 닫기·월드 반납·메인 메뉴 복귀) 새 미션을 시작한다. (2026-11-20 WB04-E1085)
         if (this._campaignWorld || this._clientGuide.current()) this._leaveCampaignMission();
         this._markSkirmishRun(name);
-        this._lastCampaignMission = { name, demo: 0, mode: 0 }; this._clientGuide.begin(name); return true;
+        this._lastCampaignMission = { name, demo: 0, mode: 0, source }; this._clientGuide.begin(name, 0, 0, source); return true;
     }
 
     // 메인 메뉴를 45초 동안 건드리지 않으면 Auto-Demo 옵션이 켜진 경우 DemoStormRages 데모를 시작한다(원본 `004cee80` 무활동 감시). 대화창·펼침 메뉴가 열려 있거나 포인터가 움직이면 기한을 다시 잡고, 미션 중에는 감시를 해제해 돌아올 때 새로 잡는다. (2026-11-20 WB04-E1092)

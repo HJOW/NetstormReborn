@@ -27,7 +27,7 @@ export class RawCampaignSessionProduction {
         if (this.#disposed || !o.contentModules?.lifetimeReady || this.#started) throw new Error('Session 생산의 초기화 전/반복 결선');
         this.#started = true;
         // loadedTypes는 동일 GameAssets 로딩 시 만든 불변 이름표다. 수정 가능한 World TYPE 이름으로 바꾸지 않는다.
-        this.technologyHooks = bindPlayerTechnologyTypes(o.assets.loadedTypes, { assertion: missing(3135), destroy: (sid, flags) => { this.#live(); o.world.destroy(sid, flags); } });
+        this.technologyHooks = bindPlayerTechnologyTypes(o.assets.loadedTypes, { unknownTechnology: (name) => console.warn(`Netstorm: 알 수 없는 기술 항목을 건너뜁니다: ${name}`), assertion: missing(3135), destroy: (sid, flags) => { this.#live(); o.world.destroy(sid, flags); } });
         o.technology = new RawPlayerTechnology(o.player, o.priests.carrier, o.contained, c.types, this.technologyHooks);
         o.totalMade = new RawTotalMade(c.types, c.bookkeeping, o.restrictions, missing(3140));
         o.productionDeck = new RawProductionDeck(o.player, (bytes) => {

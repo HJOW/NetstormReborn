@@ -34,6 +34,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.1 현재 값 (2026-12-23 E2985)
 
+**2026-12-25 E3020.** elecpj의 User Made Campaigns 미션이 실제로 시작되고 대본 명령(`AddRandom`·`DestroyAt`·`StartSmoke`·`InflictDamage` 등)이 실행된다. 전에는 미션 단추가 "아직 연결되지 않았습니다"로 끝났다. 실제 창에서 미션 10개를 시작했고 목표 달성은 사용자 확인으로 남긴다([기록](docs/elecpj-mission-script-commands-3020-20261225.md)).
+
 **2026-12-25 E3017~E3019.** DN 참가자와의 실제 LAN 전투에서 elecpj 방장이 사제 희생을 보상 선택·의식·기술 획득까지 마쳤다. 그 과정에서 빈 보상 목록, 처리되지 않던 선택, 이른 희생 안내를 고쳤다. 서버 페이지의 길드 만들기·관리 로그인 입력도 이어졌다([기록](docs/webpj-elecpj-sacrifice-guild-input-3017-20261225.md)).
 
 **2026-12-25 E3013~E3016.** 18차 「향상된 에셋 사용」을 elecpj에 넣었다([E3015](docs/elecpj-enhanced-assets-display-3015-20261225.md) 표시·옵션, [E3016](docs/elecpj-enhanced-assets-package-3016-20261225.md) 배포본). 1-1~1-5에서 AI 지갑이 음수가 되지 않음을 실제 Chromium과 새 Electron ZIP에서 확인했다([E3013](docs/webpj-elecpj-ai-wallet-3013-20261225.md)). 단독 Node 서버를 배포 ZIP·소스 배포판에 넣었다([E3014](docs/elecpj-standalone-server-package-3014-20261225.md)).
