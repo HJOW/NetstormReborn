@@ -1,0 +1,164 @@
+{
+  "unit": 1580,
+  "date": "2026-12-26",
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "sourceCommit": "f99bf84d7",
+  "fullCtest": {
+    "cases": 5567,
+    "failedChecks": 0,
+    "exit": 0,
+    "seconds": 342.24
+  },
+  "focusedCases": 55,
+  "focusedFailedChecks": 0,
+  "package": {
+    "path": "extracted/cpp-final-package-1580/NetstormReborn-11.01-cpppj-1580.zip",
+    "entries": 2138,
+    "verified": true,
+    "protectedFiles": 2817,
+    "protectedChanged": [],
+    "zipBytes": 210175980,
+    "zipSha256": "cd4cd85e7f50155015ce4924ca3230e9b3702f32f7e4dae3d5b6c21189173621",
+    "productHashes": {
+      "Netstorm.exe": "bdab56b29af3140734597a1164d3c4cdfa20be633ce458f601b148515ee18039",
+      "R.exe": "f61c0d03b1864b0f16b39bc85212694a8f852ec83aed790c40d6fa758593b76d",
+      "netstorm_tests.exe": "9419146cd10d41529fce732c37d6da77072895f2fc1717fc9d5d57356b06bac0"
+    }
+  },
+  "installedRuntime": {
+    "help": {
+      "exit": 0
+    },
+    "quickjs": {
+      "exit": 0
+    },
+    "menu": {
+      "exit": 0,
+      "menuReady": true,
+      "clickSeconds": [],
+      "seconds": 0.8,
+      "differentPixels": 0,
+      "comparedPixels": 575100
+    },
+    "autoplay": {
+      "exit": 0,
+      "outcome": "undecided",
+      "aiDiagnostics": 0,
+      "walletSamples": 118,
+      "minWallet": 100,
+      "negativeWallets": 0
+    },
+    "installedFiles": 2138,
+    "installUnchanged": true
+  },
+  "autoplay": {
+    "thunder-legacy": {
+      "exit": 0,
+      "outcome": "undecided",
+      "diagnostics": 0,
+      "wallets": {
+        "1": {
+          "samples": 1599,
+          "min": 100,
+          "negative": 0
+        },
+        "2": {
+          "samples": 1599,
+          "min": 300,
+          "negative": 0
+        }
+      },
+      "virtualFrameMs": 25,
+      "unixSeconds": 946684800,
+      "raw": "extracted\\cpp-resume-final-1580\\thunder-legacy"
+    },
+    "thunder-improved": {
+      "exit": 0,
+      "outcome": "undecided",
+      "diagnostics": 0,
+      "wallets": {
+        "1": {
+          "samples": 159,
+          "min": 0,
+          "negative": 0
+        },
+        "2": {
+          "samples": 159,
+          "min": 300,
+          "negative": 0
+        }
+      },
+      "virtualFrameMs": 25,
+      "unixSeconds": 946684800,
+      "raw": "extracted\\cpp-resume-final-1580\\thunder-improved"
+    },
+    "save-island": {
+      "exit": 0,
+      "outcome": "undecided",
+      "diagnostics": 0,
+      "wallets": {
+        "1": {
+          "samples": 59,
+          "min": 0,
+          "negative": 0
+        },
+        "2": {
+          "samples": 59,
+          "min": 200,
+          "negative": 0
+        }
+      },
+      "virtualFrameMs": 25,
+      "unixSeconds": 946684800,
+      "raw": "extracted\\cpp-resume-final-1580\\save-island"
+    },
+    "fragile": {
+      "exit": 0,
+      "outcome": "undecided",
+      "diagnostics": 0,
+      "wallets": {
+        "1": {
+          "samples": 59,
+          "min": 800,
+          "negative": 0
+        },
+        "2": {
+          "samples": 59,
+          "min": 200,
+          "negative": 0
+        }
+      },
+      "virtualFrameMs": 25,
+      "unixSeconds": 946684800,
+      "raw": "extracted\\cpp-resume-final-1580\\fragile"
+    },
+    "skirmish": {
+      "exit": 0,
+      "outcome": "undecided",
+      "diagnostics": 0,
+      "wallets": {
+        "1": {
+          "samples": 159,
+          "min": 0,
+          "negative": 0
+        },
+        "2": {
+          "samples": 159,
+          "min": 0,
+          "negative": 0
+        },
+        "3": {
+          "samples": 159,
+          "min": 0,
+          "negative": 0
+        }
+      },
+      "virtualFrameMs": 25,
+      "unixSeconds": 946684800,
+      "raw": "extracted\\cpp-resume-final-1580\\skirmish"
+    },
+    "runtimeExeSha256": "d65f7c06cebaa92f3e886615cf5a6562ae3a1bddc4e518b017acb9626466df7d"
+  },
+  "stopReason": "2026-12-26 사용자 사용한도 사유 중단 요청. 추가 개발/검증 없이 인계 후 종료."
+}
