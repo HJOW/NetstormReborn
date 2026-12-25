@@ -14,7 +14,9 @@ public sealed class RawSurfaceCommonDeletionTests
     }
 
     /// <summary>현재 TYPE/프레임/셰이프와 원문 생성자를 갖는 독립 장기 물리다.</summary>
-    private static Netstorm.Core.Original.RawSurfaceStorage Storage(bool withSource = false)
+    /// <param name="withSource">최초 적재 표를 따로 빌려주는지다.</param>
+    /// <param name="loadedCost">최초 적재 표의 TYPE 74 비용이다. 세션이 바꾸는 현재 표에는 넣지 않는다. 2026-12-25 2.471 회귀에서 추가했다.</param>
+    private static Netstorm.Core.Original.RawSurfaceStorage Storage(bool withSource = false, float loadedCost = 0f)
     {
         var types = Enumerable.Range(0, 188).Select(index => new Netstorm.Core.Original.OriginalTypeRecord
         {
@@ -28,6 +30,7 @@ public sealed class RawSurfaceCommonDeletionTests
         var shapes = Enumerable.Range(0, 188).Select(_ => new Netstorm.Core.Original.SquidDisplayShape()).ToArray();
         Netstorm.Core.Original.IRawSurfaceAssetSource? source = withSource ? new StubSource(types) : null;
         var storage = new Netstorm.Core.Original.RawSurfaceStorage(Netstorm.Core.Original.OriginalEdition.Patch1078, types, frames, shapes, assetSource: source);
+        types[74].Cost = loadedCost;
         storage.GameAux().SquidTransmission.Compress = 0;
         storage.GameAux().SquidTransmission.ClientSidAllowed = 1;
         storage.BindDisplayDevices(new Netstorm.Core.Original.RawSurfaceDisplayBindings
@@ -264,18 +267,18 @@ public sealed class RawSurfaceCommonDeletionTests
     [Fact]
     public void CommonPostDestroyRoutesViaEmit()
     {
-        var storage = Storage(withSource: true);
+        var storage = Storage(withSource: true, loadedCost: 100f);
         BindAll(storage);
         storage.EnablePatchDestroyDiagnostics();
         int asset = AssetWithVtable(storage, 0x00501dd0u);
         storage.Pool.RawSlot(asset)[10] = 74;
         storage.Types[74].Group = 0;
-        storage.Types[74].Cost = 100f;
+        storage.Types[74].Cost = 7f; // 현재 표를 바꿔도 원문처럼 최초 적재 표의 비용을 뺀다.
         storage.LoadingDepth = 0;
         int before = storage.GameAux().TotalCost;
         var hooks = storage.DefaultProcessAssetHooks();
         hooks.Emit!(new Netstorm.Core.Original.SquidDestroyEvent(Netstorm.Core.Original.SquidDestroyEffect.PostDestroy, asset, 0, 0));
         // 사후 비용 차감(원문 x87 뺄셈·0 방향 절삭)이 같은 장부에 남는다.
-        Assert.NotEqual(before, storage.GameAux().TotalCost);
+        Assert.Equal(before - 100, storage.GameAux().TotalCost);
     }
 }

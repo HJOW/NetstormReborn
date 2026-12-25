@@ -317,10 +317,9 @@ public sealed partial class ClientHostGame
                 ScreenWidth = () => _driver.Screen.Width,
                 Attach = (target, x, y) =>
                 {
-                    uint token = menus.Menu.Current();
-                    _ = target;
-                    menus.Widgets.Attach(token, x, y, menus.MenuRoot, 0);
-                    attachedRoot = menus.Menu.TakeCurrent();
+                    // 메뉴를 객체에 잇는다. 메뉴가 열린 동안 객체가 사라지면 메뉴도 닫힌다. 2026-12-25 DN 2.472에서 고쳤다(그전에는 화면에만 붙였다).
+                    attachedRoot = menus.Menu.Current();
+                    menus.Menu.AttachObjectCurrent(unchecked((uint)target), x, y);
                     _menuDirty = true;
                 },
             });

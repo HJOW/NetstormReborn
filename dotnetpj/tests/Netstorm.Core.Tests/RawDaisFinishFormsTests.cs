@@ -50,15 +50,22 @@ public sealed class RawDaisFinishFormsTests
         }
     }
 
-    /// <summary>잘못된 process TYPE은 임의로 생략하지 않고 진단 경계에서 중단한다.</summary>
-    [Fact]
-    public void RejectsInvalidProcessType()
+    /// <summary>프로세스가 아닌 Form(화면 부품 3·9, 프로세스 끝 이상 63·69)은 완료를 부르지 않고 건너뛴다.</summary>
+    /// <param name="type">제단에 붙은 Form의 TYPE이다.</param>
+    /// <remarks>2026-12-25 DN 2.472에서 거부 기대를 바꿨다. 근거는 원본 필터 0x4b1bf0의 기계어다.</remarks>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(9)]
+    [InlineData(63)]
+    [InlineData(69)]
+    public void SkipsNonProcessForms(byte type)
     {
         var pool = new RawSidPool(24000, false); var hash = new RawSquidHash();
         OriginalTypeRecord[] types = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray();
         var unpop = new RawUnpop(pool, hash, new byte[65536]);
         var host = new SquidProcessHost(pool, types, new Kernel(), new RawSquidDestroy(pool, unpop, types), new SquidProcessState());
-        BinaryPrimitives.WriteUInt16LittleEndian(pool.RawSlot(5)[6..], 6); pool.RawSlot(6)[10] = 9;
-        Assert.Throws<InvalidOperationException>(() => RawDaisFinishForms.Run(pool, host, 5, 5, () => 46, () => 61, null));
+        BinaryPrimitives.WriteUInt16LittleEndian(pool.RawSlot(5)[6..], 6); pool.RawSlot(6)[10] = type;
+        // 완료 장치가 없어도 예외가 없어야 건너뛴 것이다.
+        RawDaisFinishForms.Run(pool, host, 5, 5, () => 46, () => 61, null);
     }
 }

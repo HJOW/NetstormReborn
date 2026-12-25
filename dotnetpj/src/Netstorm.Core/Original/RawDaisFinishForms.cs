@@ -6,7 +6,9 @@ namespace Netstorm.Core.Original;
 /// <summary>제단에 부착된 Regular·SharedRegular 24를 같은 Host에서 찾는다.</summary>
 public static class RawDaisFinishForms
 {
-    /// <summary>각 후보의 다음 링크를 먼저 저장하고 현재 프로세스 역할과 사건을 다시 읽는다.</summary>
+    /// <summary>각 후보의 다음 링크를 먼저 저장하고 현재 프로세스 역할과 사건을 다시 읽는다. 프로세스가 아닌 Form(TYPE 10 미만의 화면 부품 등)은 건너뛴다.</summary>
+    /// <remarks>2026-12-25 DN 2.472에서 건너뛰게 고쳤다. 원본 순회기의 가상 필터(0x503ac4 → 0x425e80 → 0x4b1bf0)는 TYPE이 10 이상이고 프로세스 끝보다 작을 때만 1을 돌려준다.
+    /// 그전에는 예외로 옮겨, 제단에 메뉴나 비용 표시가 붙은 채 희생이 끝나면 게임이 종료됐다.</remarks>
     public static void Run(RawSidPool pool, SquidProcessHost host, int dais, int altar,
         Func<uint> regularType, Func<uint> sharedType, Action<int>? finish)
     {
@@ -22,9 +24,8 @@ public static class RawDaisFinishForms
             ReadOnlySpan<byte> raw = pool.Slot(current);
             int next = BinaryPrimitives.ReadUInt16LittleEndian(raw[4..]);
             byte type = raw[10];
-            if (type <= 69)
+            if (type >= 10 && type <= 69 && type < host.ProcessTypeEnd())
             {
-                if (type < 10 || type >= host.ProcessTypeEnd()) throw new InvalidOperationException("다이스 제단 process finder 진단");
                 SquidProcess process = host.FromForm(current) ?? throw new InvalidOperationException("다이스 제단 실제 Kernel 프로세스 누락");
                 if (pool.Slot(process.Form())[10] == regularType() || pool.Slot(process.Form())[10] == sharedType())
                 {

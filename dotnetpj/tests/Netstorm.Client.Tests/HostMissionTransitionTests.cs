@@ -587,6 +587,14 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         /// <summary>실제 시작 설정·파일 namespace다. 합성 대본 경로 계산에 쓴다.</summary>
         public HostStartupScene Startup { get; }
 
+        /// <summary>메뉴 객체 부착이 제품과 같은 풀의 폼(TYPE 3)을 만들게 잇는다. 월드를 적재한 뒤 객체 메뉴를 열기 전에 부른다.</summary>
+        /// <remarks>2026-12-25 DN 2.472에서 추가했다. 객체 메뉴가 화면에만 붙던 결함을 고치면서 시험 장면에도 같은 연결이 필요해졌다.</remarks>
+        public void BindObjectForms()
+        {
+            object Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+            ((HostHtmlMenus)Raw("_htmlMenus")).BindObjectForms(((ClientSurfaceGlobals)Raw("_surfaceGlobals")).Storage.GumpForms());
+        }
+
         /// <summary>실제 데이터와 자산으로 Game을 조립한다(State7 앞부분까지 도는 전체 장치).</summary>
         /// <param name="isolateUserData">참이면 사용자 데이터 경로도 이 장면의 임시 루트로 격리한다.</param>
         public TransitionScene(bool isolateUserData = false, params string[] options)
@@ -1321,6 +1329,9 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         session.Pool.AllocatedBytes(bulf)[34] = 1; // 로컬 소유자 1이다.
         session.PopWorldObject(bulf, px - 3, py, 0);
         Assert.NotEqual(0, session.WorldContentCreate.Create(bulf, 154, 0, 0x20, 0, 0));
+        int Forms() => Enumerable.Range(1, session.Pool.Capacity - 1).Count(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[10] == 3);
+        int formsBefore = Forms(); // 안내 창 등이 이미 가진 폼 수다.
+        scene.BindObjectForms();
         typeof(ClientHostGame).GetMethod("OpenNativeWorldObjectMenu")!.Invoke(game, [session, bulf, new InputEvent(InputCode.RightButton, 400, 300)]);
         // 열린 메뉴 Gump의 실제 항목 가운데 Drop 명령(0x03000076)이 켜진 행으로 있어야 한다.
         var menus = (HostHtmlMenus)Raw("_htmlMenus")!;
@@ -1329,6 +1340,13 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         var commands = tree.Entries.Where(token => token != 0).Select(token => menus.Tree.Node(token)).OfType<MenuGumpNode>()
             .SelectMany(node => node.Items.Take((int)node.ItemCount)).Select(item => item.Command).ToList();
         Assert.Contains(0x03000076u, commands);
+        // 메뉴는 벌프에 이어진 폼 객체(TYPE 3)를 갖고, 벌프가 사라지면 함께 닫힌다(2026-12-25 DN 2.472, 그전에는 화면에만 붙어 남았다).
+        Assert.Equal(formsBefore + 1, Forms());
+        session.DestroyWorldObject(bulf, 0);
+        // 지연 삭제와 화면 정리가 끝날 만큼 진행하는 반복문이다.
+        for (int frame = 0; frame < 4; frame++) scene.Frame();
+        Assert.Equal(formsBefore, Forms());
+        Assert.False(menus.HasOpenPopup());
     }
 
     /// <summary>단일 미션도 월드 적재 전에 기본 전투 옵션의 공급 반경·간헐천량·환불 비율을 적용하고 요새용 기술을 따로 만들지 않는다.</summary>
@@ -1411,6 +1429,43 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.InRange(Math.Abs(released.Value.X - x), 0, 6); Assert.InRange(Math.Abs(released.Value.Y - y), 0, 6);
     }
 
+    /// <summary>제단에 화면 부품(메뉴·비용 표시의 TYPE 3)이 붙은 채 희생으로 받침이 지워져도 게임이 멈추지 않는다.</summary>
+    /// <remarks>2026-12-25 DN 2.472에서 추가했다. 화면 부품을 프로세스로 잘못 읽어 종료되던 것을 고정한다(원본 필터 0x4b1bf0은 건너뛴다).</remarks>
+    [Fact]
+    public void SacrificeWithGumpOnAltarDoesNotStop()
+    {
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행한다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        uint daisType = session.GameAux.DaisTypeBox.Value;
+        uint altarType = session.GameAux.AltarTypeBox.Value;
+        Assert.NotEqual(daisType, altarType);
+        int priest = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
+            .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
+                && types[session.Pool.Slot(sid)[10]].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+        float px = BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[14..]), py = BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[18..]);
+        // 시험 준비: 사제 곁 같은 자리에 받침과 제단을 올린다.
+        var factory = (RawSquidFactory)typeof(HostSession).GetField("_terrainFactory", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        int dais = factory.Create(daisType, Netstorm.Core.Simulation.SidAllocation.Server);
+        int altar = factory.Create(altarType, Netstorm.Core.Simulation.SidAllocation.Server);
+        session.PopWorldObject(dais, px - 4, py, 0);
+        session.PopWorldObject(altar, px - 4, py, 0);
+        var storage = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage;
+        var forms = storage.GumpForms();
+        int form = forms.Create(2);
+        forms.Attach(form, altar, 0);
+        // 제단의 첫 후보가 화면 부품인지 확인한 뒤 희생 삭제(0x400000)를 보낸다.
+        Assert.Equal(form, BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(altar)[6..]));
+        session.DestroyWorldObject(dais, 0x400000);
+        Assert.NotEqual(0, session.Pool.Slot(altar)[11] & 3);
+    }
+
     /// <summary>제단 받침(Dais)을 선택하면 같은 자리 제단으로 선택이 넘어가고 예외가 없다.</summary>
     /// <remarks>2026-12-24 DN 2.429(R6-05)에서 추가했다. 선택의 Altar 훅이 미연결 예외를 던져 받침 좌클릭이 게임을 종료하던 것을 고정한다(cpp RawUserSelection 85행).</remarks>
     [Fact]
@@ -1471,6 +1526,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         int priest = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
             .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
                 && types[session.Pool.Slot(sid)[10]].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+        scene.BindObjectForms();
         typeof(ClientHostGame).GetMethod("OpenNativeWorldObjectMenu")!.Invoke(game, [session, priest, new InputEvent(InputCode.RightButton, 520, 383)]);
         Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativePriestBuildCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(game, [new InputEvent(0x02000060u, 0, (int)(factory << 16) | priest)])!);
