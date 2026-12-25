@@ -9,6 +9,8 @@ const { EditorFiles } = require('./editor-files.js');
 // C++의 별도 source identity 장부를 덮지 않도록 Electron 전용 이름을 쓴다. fort/시나리오 바이트는 공통이다.
 const EDITOR_LEDGER = 'electron-catalog-v1.json';
 const EDITOR_LEASE = 'electron-catalog.lock';
+// 같은 사용자 폴더를 쓰는 cpppj·dotnetpj의 이관 장부와 그 8바이트 서명이다. 처음 열 때 읽기만 한다. (2026-12-25 E3022)
+const NATIVE_LEDGER = 'catalog-v1.dat', NATIVE_MAGIC = Buffer.from([0x4e, 0x53, 0x45, 0x46, 0x4f, 0x52, 0x54, 1]);
 // 원본 이관의 복사 전/완료 상태다. 완료 뒤 부재는 삭제 표식으로 유지한다.
 const PENDING = 1, COMPLETED = 2;
 
@@ -20,6 +22,18 @@ function inside(root, candidate) { const relative = path.relative(root, candidat
 function processAlive(pid) { try { process.kill(pid, 0); return true; } catch (error) { return error.code !== 'ESRCH'; } }
 // 장부는 UTF-8 손상을 정상 대체 문자로 숨기지 않는다.
 function json(bytes) { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
+// cpppj 장부에서 이관을 마친 이름만 꺼낸다. 형식은 서명, 길이 붙은 UTF-8 경로 둘, 항목 수, (이름, 상태) 반복이며 모든 정수는 LE uint32다. 형식이 어긋나면 예외다.
+// 사용: nativeCompleted(bytes) -> ['d/alerted.fort', ...]. (2026-12-25 E3022)
+function nativeCompleted(bytes) {
+    if (bytes.length < NATIVE_MAGIC.length || !bytes.subarray(0, NATIVE_MAGIC.length).equals(NATIVE_MAGIC)) throw new Error('cpppj 편집 이관 장부 서명 오류');
+    let offset = NATIVE_MAGIC.length; const decoder = new TextDecoder('utf-8', { fatal: true }), names = [];
+    const word = () => { const value = bytes.readUInt32LE(offset); offset += 4; return value; };
+    const text = () => { const size = word(); if (size > bytes.length - offset) throw new RangeError('cpppj 편집 이관 장부 문자열 범위 오류'); const value = decoder.decode(bytes.subarray(offset, offset + size)); offset += size; return value; };
+    text(); text(); // 설치·작업 폴더 경로는 진단용이라 쓰지 않는다.
+    for (let left = word(); left > 0; left--) { const name = text(); if (word() === COMPLETED) names.push(name); } // 복사 도중(Pending)인 이름은 이어받지 않는다.
+    if (offset !== bytes.length) throw new Error('cpppj 편집 이관 장부 끝 범위 오류');
+    return names;
+}
 // 저장된 루트가 정규화된 절대 경로인지 확인한다. 이전 OS의 경로도 이동 대상이 될 수 있다.
 function validIdentity(value) {
     if (typeof value !== 'string' || !value || value.includes('\0') || value !== fold(value)) return false;
@@ -96,7 +110,7 @@ class EditorCatalogWorkspace {
     #load() {
         if (this.#closed) throw new Error('반납한 편집 이관 owner입니다.'); if (this.#poisoned) throw new Error('편집 이관 장부 갱신 실패 owner의 재사용 금지'); if (this.#loaded) return;
         this.#acquire(); const bytes = this.#metadata.read(EDITOR_LEDGER);
-        if (bytes === null) { this.#loaded = true; return; }
+        if (bytes === null) { this.#entries = this.#adoptNative(); this.#loaded = true; return; }
         try {
             const record = json(bytes), next = new Map();
             if (!record || record.version !== 1 || !validIdentity(record.source) || !validIdentity(record.work) || !Array.isArray(record.entries)) throw new Error('편집 이관 장부 버전/root identity 손상');
@@ -108,6 +122,13 @@ class EditorCatalogWorkspace {
             if (record.source !== fold(this.#source.root) || record.work !== fold(this.#files.root)) this.#persist(next);
             else { this.#entries = next; this.#loaded = true; }
         } catch (error) { this.#poisoned = true; throw error; }
+    }
+    // 이 판본을 처음 켠 사용자 폴더면 cpppj·dotnetpj에서 이미 이관한 이름을 이어받는다. 거기서 지운 맵이 되살아나지 않게 한다. 남의 장부는 고치지 않으며, 읽을 수 없으면 없는 것으로 보고 새로 이관한다. (2026-12-25 E3022)
+    #adoptNative() {
+        try {
+            const bytes = this.#metadata.read(NATIVE_LEDGER), names = bytes === null ? [] : nativeCompleted(bytes);
+            return new Map(names.filter((name) => fold(this.#key(name)) === name).map((name) => [name, COMPLETED]));
+        } catch (error) { console.warn('cpppj 편집 이관 장부를 읽지 못해 새로 이관합니다.', error); return new Map(); }
     }
     // durable 게시 실패 owner는 중간 메모리로 계속 성공할 수 없다. 기존 장부는 파일 장치가 보존한다.
     #persist(next) {

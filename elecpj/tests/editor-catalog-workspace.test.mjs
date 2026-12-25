@@ -190,3 +190,22 @@ test('이관 장부 실패: 마지막 진행 뒤 오류·owner 재사용 거부'
     const owner = env.open({ io }), iterator = owner.importSteps('d/*.fort'); assert.equal(iterator.next().value.completed, 4); assert.deepEqual(iterator.next().value, { completed: 5, total: 5 });
     assert.throws(() => iterator.next(), /최종 장부 거부/u); assert.throws(() => owner.needsImport('d/*.fort'), /재사용 금지/u);
 });
+
+// cpppj 장부의 바이트를 제품 코드 없이 만든다. (2026-12-25 E3022)
+function nativeLedger(entries) {
+    const word = (value) => { const bytes = Buffer.alloc(4); bytes.writeUInt32LE(value); return bytes; }, text = (value) => { const bytes = Buffer.from(value, 'utf8'); return Buffer.concat([word(bytes.length), bytes]); };
+    return Buffer.concat([Buffer.from('NSEFORT'), Buffer.from([1]), text('c:/old'), text('c:/work'), word(entries.length), ...entries.flatMap(([name, state]) => [text(name), word(state)])]);
+}
+test('처음 여는 사용자 폴더는 cpppj 장부의 삭제 기록을 이어받고 자기 장부가 생긴 뒤에는 읽지 않는다', (t) => {
+    const env = environment(t); for (const name of ['d/Deleted.fort', 'd/Half.fort', 'd/New.fort', 'd/한글.fort']) env.seed(name); // 지운 맵, 복사 도중, cpppj가 모르는 맵, 한글 이름이다.
+    fs.mkdirSync(env.metadataRoot, { recursive: true }); const file = path.join(env.metadataRoot, 'catalog-v1.dat'), bytes = nativeLedger([['d/deleted.fort', 2], ['d/half.fort', 1], ['d/한글.fort', 2]]); fs.writeFileSync(file, bytes);
+    const owner = env.open(); assert.deepEqual(owner.enumerate('d/*.fort').map((name) => path.basename(name)).sort(), ['Half.fort', 'New.fort']); assert.equal(owner.deleted('d/Deleted.fort'), true); assert.deepEqual(fs.readFileSync(file), bytes); owner.dispose();
+    fs.writeFileSync(file, nativeLedger([['d/new.fort', 2]])); env.seed('d/Later.fort'); const next = env.open(); assert.equal(next.enumerate('d/*.fort').length, 3); assert.equal(next.read('d/Deleted.fort'), null);
+});
+test('손상된 cpppj 장부는 고치지 않고 새로 이관한다', (t) => {
+    const env = environment(t); env.seed('d/Keep.fort'); fs.mkdirSync(env.metadataRoot, { recursive: true }); const file = path.join(env.metadataRoot, 'catalog-v1.dat'); t.mock.method(console, 'warn', () => {});
+    for (const bytes of [Buffer.from([1, 2, 3]), nativeLedger([['d/keep.fort', 2]]).subarray(0, -2), Buffer.concat([nativeLedger([['d/keep.fort', 2]]), Buffer.from([0])])]) { // 서명, 잘린 끝, 남는 바이트다.
+        fs.rmSync(path.join(env.metadataRoot, EDITOR_LEDGER), { force: true }); fs.rmSync(env.workRoot, { recursive: true, force: true }); fs.writeFileSync(file, bytes);
+        const owner = env.open(); assert.equal(owner.enumerate('d/*.fort').length, 1); assert.deepEqual(fs.readFileSync(file), bytes); owner.dispose();
+    }
+});
