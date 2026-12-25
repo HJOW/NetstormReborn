@@ -1,5 +1,6 @@
 import { pollNetstormBattleCompletion } from '../../../webpj/www/core/netstorm-menu-frame.js'; // 원문의 같은 Client 종료 프레임을 전투 부모에 연결한다.
 // 실제 앱의 편집 State1/2 설치와 다음 Poll4를 같은 Native 분배기/Client 수명에 연결한다. 프레임 호출 위치는 플랫폼이 제공한다.
+import { tryNetworkClient } from './startup-recovery-read.js'; // 네트워크 Client가 없을 수 있는 조회다(2026-12-25 E3021).
 import { CampaignGameWorld } from '../../../webpj/www/core/campaign-game-world.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../../webpj/www/core/raw-local-mission-state.js';
 import { cleanupNetstormStateWorld } from '../../../webpj/www/core/netstorm-state-world.js';
@@ -442,7 +443,7 @@ export class NetstormEditorState {
 
     // 직접 서버 접속 실패(State20) 뒤 메인 메뉴가 공개되면 번역한 안내를 한 번만 띄운다. cpppj UberGump의 directMetaFailed 소비와 같다(2026-12-24 EL-MPIP-1).
     #showDirectMetaFailure() {
-        const app = this.#live(), network = app.platform?.extensions.invoke('network.client', () => null, app), direct = network?.directMeta?.();
+        const app = this.#live(), direct = tryNetworkClient(app)?.directMeta?.(); // 네트워크 Client가 아직 없는 실행(지역 Edit만 여는 구성)에서는 안내할 실패도 없다(2026-12-25 E3021).
         if (!direct?.takeFailure()) return;
         const tr = value => app._resources.translate(value);
         this.#controls.startup.tell('<p>' + lanHtmlText(tr('Multiplayer server connection failed. Check the address and port.')) + '\n$Button=' + tr('OK') + ',Tell,Blank\n', 440, 0);
