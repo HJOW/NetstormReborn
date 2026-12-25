@@ -73,7 +73,7 @@ public sealed partial class ClientHostGame
         var devices = new FortCurrentNameDevices(names, session.Templates, startup.Configuration, new()
         {
             Owner = () => _gameplay.Player.TemplateOwner, Fort = () => _surfaceGlobals.Storage.OwnerMode.Fort ? 1u : 0u,
-            Editor = () => _gameplay.World.Editor, Mission = () => _nativeGuide.Script is null ? 0u : 1u,
+            Editor = () => _gameplay.World.Editor, Mission = () => CurrentMissionScript is null ? 0u : 1u,
             Dirty = () => names.Catalog.Dirty, SetDirty = value => names.Catalog.Dirty = value,
         }, new()
         {
@@ -105,7 +105,7 @@ public sealed partial class ClientHostGame
         var devices = new FortCurrentNameDevices(names, session.Templates, startup.Configuration, new()
         {
             Owner = () => _gameplay.Player.TemplateOwner, Fort = () => _surfaceGlobals.Storage.OwnerMode.Fort ? 1u : 0u,
-            Editor = () => _gameplay.World.Editor, Mission = () => _nativeGuide.Script is null ? 0u : 1u,
+            Editor = () => _gameplay.World.Editor, Mission = () => CurrentMissionScript is null ? 0u : 1u,
             Dirty = () => names.Catalog.Dirty, SetDirty = value => names.Catalog.Dirty = value,
         }, new()
         {

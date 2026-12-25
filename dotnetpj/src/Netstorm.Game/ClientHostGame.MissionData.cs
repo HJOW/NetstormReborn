@@ -14,8 +14,10 @@ public sealed partial class ClientHostGame
     private bool _nativeBattleMissionRunning;
     /// <summary>다음 루프용 실제 전환 큐를 공개하며 조회로 소비하지 않는다.</summary>
     public ClientStateTransitionQueue NativeTransitions => _nativeTransitions;
-    /// <summary>현재 실제 대본을 읽는다. 조회로 미션을 만들거나 초기화하지 않는다.</summary>
-    public MissionScript? CurrentMissionScript => _nativeGuide.Script;
+    /// <summary>현재 실제 대본을 읽는다. 메뉴로 시작한 미션은 Guide owner가, 개발용 직접 진입은 별도 보유분이 가진다. 조회로 미션을 만들거나 초기화하지 않는다.</summary>
+    /// <remarks>cpppj UberGump의 mission_에 해당한다. 2026-12-25 2.472까지 직접 진입 보유분만 읽어, 메뉴로 시작한 미션이
+    /// "미션 아님"으로 판정되고 난이도별 간헐천 기본량(아주 쉬움 4000·어려움 이상 2000)이 적용되지 않았다. 2.473에서 고쳤다.</remarks>
+    public MissionScript? CurrentMissionScript => _nativeGuideOwner?.Mission ?? _nativeGuide.Script;
     /// <summary>현재 미션의 Guide Runtime이다. 메뉴·편집 시험으로 시작한 미션은 Guide owner가, 개발용 직접 진입은 별도 보유분이 가진다.</summary>
     /// <remarks>2026-12-19 2.296까지 직접 진입 보유분만 읽어, 메뉴로 시작한 미션의 데모 값(아군 AI)·편집 시험 표식이 0으로 보였다.</remarks>
     public GuideMissionRuntime? CurrentMissionGuide => _nativeGuideOwner?.Runtime ?? _nativeGuide.Runtime;

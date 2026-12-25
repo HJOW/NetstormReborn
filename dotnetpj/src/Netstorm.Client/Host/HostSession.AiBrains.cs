@@ -425,10 +425,18 @@ public sealed partial class HostSession
         var priestLookup = new RawPriestLookup(Pool, PriestState.Priests);
         // 원문 RawMissionStart.cpp 46행처럼 숫자0~8 순서로 현재 살아 있는 사제가 있는 소유자만 생성한다.
         // aiName/Active/Computer 플래그로 참가자를 대신 정하지 않고, 데모에서만 로컬 owner도 포함한다. (2026-12-18 2.272)
-        for (uint owner = 1; owner <= (uint)MissionPlayers.PlayerCount; owner++)
+        // 시험 전용 아군 AI(--test-ally-ai)는 cpppj RawCampaignMissionStartBindings::Start처럼 원본 순회가 모두 끝난 뒤
+        // 마지막에 붙인다. AI 갱신 순서가 난수 소비 순서를 정하므로 순서가 다르면 전개가 달라진다. (2026-12-25 2.473)
+        for (uint step = 1; step <= (uint)MissionPlayers.PlayerCount + 1; step++)
         {
-            bool testAlly = owner == MissionPlayer.BattleOwner && _aiDemo() == 0 && TestAllyAi;
-            if (owner == MissionPlayer.BattleOwner && _aiDemo() == 0 && !testAlly)
+            bool testAlly = step > (uint)MissionPlayers.PlayerCount;
+            if (testAlly && (!TestAllyAi || _aiDemo() != 0))
+            {
+                break;
+            }
+
+            uint owner = testAlly ? MissionPlayer.BattleOwner : step;
+            if (!testAlly && owner == MissionPlayer.BattleOwner && _aiDemo() == 0)
             {
                 continue;
             }

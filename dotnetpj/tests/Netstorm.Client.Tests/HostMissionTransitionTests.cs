@@ -1140,6 +1140,8 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
         var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
         Assert.True(session.AiBrains.ContainsKey(session.MissionPlayer.BattleOwner), "아군 AI가 생성되지 않음");
+        // cpppj는 원본 미션 시작이 끝난 뒤 시험용 아군 AI를 붙이므로 적 AI가 먼저 만들어지고 먼저 갱신된다. (2.473)
+        Assert.True(session.AiBrains[2] < session.AiBrains[session.MissionPlayer.BattleOwner], "시험용 아군 AI가 적 AI보다 먼저 생성됨");
         float previous = BitConverter.UInt32BitsToSingle(session.Sp.Get(1));
         bool earned = false;
         // 골렘 전개와 첫 왕복이 끝나는 시간을 진행한다.
@@ -1302,6 +1304,40 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         var session = (HostSession)Raw("_missionSession")!;
         Assert.NotNull(game.CurrentMissionGuide);
         Assert.True(session.AiFrameStarted);
+    }
+
+    /// <summary>메뉴로 시작한 미션의 실제 간헐천은 설정 난이도의 기본 자원량으로 놓인다.</summary>
+    /// <param name="level">적용할 난이도다. 아주 쉬움은 해금 키를 함께 켠다.</param>
+    /// <param name="capacity">기대하는 간헐천 TYPE의 기본 자원량이다.</param>
+    /// <remarks>2026-12-25 2.473에서 추가했다. 메뉴 경로의 대본을 읽지 못해 모든 난이도가 3000이던 결함을 고정한다.
+    /// 함수만 부르는 2.371의 시험은 개발용 직접 진입 대본으로 판정해 이 결함을 보지 못했다.</remarks>
+    [Theory]
+    [InlineData(AiDifficultyLevel.VeryEasy, 4000)]
+    [InlineData(AiDifficultyLevel.Normal, 3000)]
+    [InlineData(AiDifficultyLevel.Hard, 2000)]
+    public void MenuMissionUsesDifficultyGeyserCapacity(AiDifficultyLevel level, int capacity)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene(isolateUserData: true);
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        scene.Startup.Configuration.SetInt(AiDifficulty.VeryEasyUnlockedKey, 1);
+        scene.Startup.Configuration.SetInt("difficulty", checked((int)AiDifficulty.ToValue(level)));
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 안내 단계와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        Assert.NotNull(game.CurrentMissionScript);
+        var session = (HostSession)Raw("_missionSession")!;
+        var amounts = new HashSet<ushort>();
+        // 살아 있는 모든 간헐천(TYPE 122)의 자원량(+0c)을 모은다.
+        for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++)
+        {
+            ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
+            if ((raw[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && raw[10] == 122) amounts.Add(BinaryPrimitives.ReadUInt16LittleEndian(raw[12..]));
+        }
+
+        Assert.Equal([(ushort)capacity], amounts);
     }
 
     /// <summary>결정을 실은 내 벌프를 우클릭하면 실제 경로 활성·내려놓기 위치 장치로 운반체 메뉴가 열리고 Drop 행이 있다.</summary>
