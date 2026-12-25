@@ -379,4 +379,29 @@ public sealed class RawPriestPlacementTerrain
     /// <param name="value">바이트 값이다.</param>
     /// <returns>부호 확장한 비트값이다.</returns>
     private static uint SignedByte(byte value) => unchecked((uint)(int)(sbyte)value);
+
+    /// <summary>지형 본체의 네 단계를 실제 모양 순회의 훅으로 잇는다.</summary>
+    /// <param name="pool">두 본체가 함께 써야 하는 실제 풀이다.</param>
+    /// <param name="terrain">같은 풀의 지형 본체다.</param>
+    /// <returns>새 모양 순회 훅이다.</returns>
+    /// <remarks>근거: cpppj RawPriestPlacementTerrain.cpp의 MakePriestTerrainGeometryHooks. 2026-12-25 DN 2.468에서 추가했다.</remarks>
+    public static PriestPlacementGeometryHooks MakePriestTerrainGeometryHooks(RawSidPool pool, RawPriestPlacementTerrain terrain)
+    {
+        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(terrain);
+        if (!ReferenceEquals(pool, terrain.Pool)) throw new ArgumentException("사제 지형/모양 SID 풀 불일치");
+        return new() { BeginRegions = terrain.Begin, EndShape = (query, _, _, _) => terrain.EndShape(query), FinishRegions = terrain.Finish, BeginShape = (query, _, x, y) => terrain.BeginShape(query, x, y) };
+    }
+
+    /// <summary>후보별 지형 효과만 충돌 훅에 더하고 나머지 순회는 그대로 둔다.</summary>
+    /// <param name="pool">두 본체가 함께 써야 하는 실제 풀이다.</param>
+    /// <param name="terrain">같은 풀의 지형 본체다.</param>
+    /// <param name="hooks">보존할 기존 충돌 훅이다.</param>
+    /// <returns>지형 효과를 더한 사본이다.</returns>
+    /// <remarks>근거: cpppj RawPriestPlacementTerrain.cpp의 MakePriestTerrainCollisionHooks. 2026-12-25 DN 2.468에서 추가했다.</remarks>
+    public static PriestPlacementCollisionHooks MakePriestTerrainCollisionHooks(RawSidPool pool, RawPriestPlacementTerrain terrain, PriestPlacementCollisionHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(terrain); ArgumentNullException.ThrowIfNull(hooks);
+        if (!ReferenceEquals(pool, terrain.Pool)) throw new ArgumentException("사제 지형/충돌 SID 풀 불일치");
+        PriestPlacementCollisionHooks result = hooks.Copy(); result.InspectCandidateTerrain = terrain.Candidate; return result;
+    }
 }

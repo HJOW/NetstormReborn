@@ -82,7 +82,7 @@ public sealed partial class HostSession
             State = (sid, state) => SetVortexState(sid.Value, state),
             ReadTerritory = ReadVortexTerritory,
             WriteTerritory = (owner, records) => WriteEditorTerritory(owner, records),
-            RefreshProduction = () => _regionVortexRefreshes++,
+            RefreshProduction = NotifyRegionProduction,
             Snapshot = hooks.Snapshot,
             Owner = (sid, owner) => SetFortObjectOwner(sid.Value, owner),
             Destroy = (sid, flags) => DestroyWorldObject(sid.Value, flags),

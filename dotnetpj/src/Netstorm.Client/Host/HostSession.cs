@@ -243,20 +243,20 @@ public sealed partial class HostSession
     /// <param name="reseed">재시드 값을 주는 콜백.</param>
     public void BindSpReseed(Func<uint> reseed) => _spReseed = reseed ?? throw new ArgumentNullException(nameof(reseed));
 
-    /// <summary>참가자의 시작 SP를 미션 목록 값으로 지정한다. 원본 로그인 setSp와 같은 분산 저장소를 쓴다.</summary>
+    /// <summary>시작 SP를 원본 순서로 지정한다. 로그인 SP 패킷처럼 1~8번을 모두 쓰고, 이어 MissionStart처럼 로컬 값을 한 번 더 쓴다.</summary>
     /// <param name="players">미션 플레이어 목록.</param>
     /// <remarks>2026-11-12 0.395에서 미션 값 채우기로 추가했다. 읽기는 로컬 활성·1번 owner·비편집 고정이며(세션 전역 연결은 다음 단위),
-    /// 표시는 바꾸지 않는다. 활성 참가자만 지정한다.</remarks>
+    /// 표시는 바꾸지 않는다. 비활성 번호에는 0을 쓴다. 전에는 활성 참가자만 월드 적재 전에 써서 그 뒤 게임 난수가 cpppj와 어긋났다.
+    /// 근거: cpppj RawMissionClientPackets.cpp Sp와 RawMissionStart.cpp Start다. 2026-12-25 2.468</remarks>
     public void StartPlayerSp(MissionPlayers players)
     {
         ArgumentNullException.ThrowIfNull(players);
         var reads = new PlayerSpSetReads { ClientActive = () => 1, LocalOwner = () => 1, Editor = () => 0 };
-        // 활성 참가자만 번호 순서대로 지정한다.
+        // 원본 로그인 SP 패킷의 1~8번 순서다.
         for (int owner = 1; owner <= MissionPlayers.PlayerCount; owner++)
-        {
-            if (!players.Players[owner].Active) continue;
-            RawFortMoneyLoad.SetPlayerSpAmount(owner, unchecked((int)players.Players[owner].StormPower), Sp, reads, () => { });
-        }
+            RawFortMoneyLoad.SetPlayerSpAmount(owner, players.Players[owner].Active ? unchecked((int)players.Players[owner].StormPower) : 0, Sp, reads, () => { });
+        // MissionStart가 로컬 시작 자금을 한 번 더 지정한다.
+        RawFortMoneyLoad.SetPlayerSpAmount(1, players.Players[1].Active ? unchecked((int)players.Players[1].StormPower) : 0, Sp, reads, () => { });
     }
 
     /// <summary>인공지능 소유자의 600바이트 설정을 미션 대본 값으로 채운다. 원본 미션 Start의 설정 준비와 같다.</summary>
@@ -1232,7 +1232,8 @@ public sealed partial class HostSession
         _islandConnections = new RawBridgeConnect(Pool, _islandNeighbors, BridgeState, new BridgeConnectHooks
         {
             Create = (type, flags) => _terrainFactory!.Create(type, (SidAllocation)flags),
-            SetOwner = _islandOwner.Set,
+            // 섬 받침·종유석은 가상 소유자 지정이 중립 프레임(8)까지 쓴다. 공통 지정만 부르면 유닛 받침이 1번 색(0)으로 남았다. 2026-12-25 2.468
+            SetOwner = RawBridgeConnect.MakeOwnerDispatch(Pool, BridgeState, _islandOwner.Set),
             Pop = (sid, x, y, flags) => TerrainPopObject(sid, x, y, flags),
             SetFrame = (sid, frame, flags) => (_terrainFrames ?? throw new InvalidOperationException("세션 연결 프레임 미연결")).Set(sid, frame, flags),
             NotifySurface = sid => (_fortBuilding ?? throw new InvalidOperationException("세션 연결 표면 통지 미연결(R6)")).NotifySurface(sid),
@@ -1289,7 +1290,7 @@ public sealed partial class HostSession
                 Objects = new BridgeConnectHooks
                 {
                     Create = (type, flags) => _terrainFactory!.Create(type, (SidAllocation)flags),
-                    SetOwner = owner.Set,
+                    SetOwner = RawBridgeConnect.MakeOwnerDispatch(Pool, BridgeState, owner.Set), // 새 발판도 중립 프레임 8부터 시작한다. 2026-12-25 2.468
                     Pop = (sid, x, y, flags) => TerrainPopObject(sid, x, y, flags),
                 },
                 Connect = sid => _islandConnections!.Connect(sid),
@@ -1510,23 +1511,10 @@ public sealed partial class HostSession
                     PopWorldObject(sid, x, y, flags);
                     return;
                 }
-                // 신전(소용돌이)은 지역 투표 목록에 등록한다. 일반 Pop 분배는 기존 경로를 유지한다.
-                if (IsRegionTempleType(types, sid))
-                {
-                    RegisterRegionTemple(sid, x, y);
-                }
                 // 다리·섬·표면과 공통 지원 타입은 지형 분배 Pop으로 등록한다. 전용 파생이 필요한 종류는 기록만 남긴다.
-                if (TryPopFortTerrain(sid, x, y, flags))
-                {
-                    // Pop 성공 뒤 실제 좌표의 소유자를 분배한다. 적재 SetOwner(좌표 0·void)와 달리 섬 소유자·첫 지역을 전파한다.
-                    // 2026-11-19 0.621에서 R4-2 지역 소유자 확정용으로 이었다. 근거: cpppj RawAssetPostPop.cpp 91행이다.
-                    if (IsRegionTempleType(types, sid))
-                    {
-                        DispatchRegionTempleOwner(sid);
-                    }
-
-                    return;
-                }
+                // 신전의 투표 목록 등록·섬 소유자·첫 지역은 이 Pop의 정식 후처리(RawAssetPostPop.Vortex)가 한 번 처리한다.
+                // 전에는 앞뒤의 임시 등록·분배까지 세 번 실행해 섬을 11번 칠하고 투표 목록에 두 번 올렸다. 2026-12-25 2.468
+                if (TryPopFortTerrain(sid, x, y, flags)) return;
                 _fortPopSkipped.Add(FormatFortPopSkip(sid, flags, _terrainPostPop is null || _terrainPop is null ? "missing-devices" : "dedicated-r6"));
             },
             Destroy = (_, _) => throw new InvalidOperationException("Fort 파괴 미연결(R6)"),
@@ -2113,6 +2101,21 @@ public sealed partial class HostSession
     /// <remarks>2026-11-19 0.621에서 R4-2 지역 소유자 확정용으로 추가했다. L1에서 호출 순서만 확인한다.</remarks>
     private uint _regionVortexRefreshes;
 
+    /// <summary>신전 소유·등장·삭제·승천 뒤 현재 생산 덱을 갱신하는 화면 장치다. 화면이 없으면 null이다.</summary>
+    /// <remarks>전에는 횟수만 세고 덱에 알리지 않았다. 근거: cpppj CampaignClientServices.cpp 259·261행이다. 2026-12-25 2.468</remarks>
+    private Action? _regionProductionRefresh;
+
+    /// <summary>현재 화면의 생산 덱 갱신 장치를 빌린다.</summary>
+    /// <param name="refresh">원본 0x02000003 생산 사건을 현재 Gump 트리에 보내는 장치다.</param>
+    public void BindRegionProductionRefresh(Action refresh)
+    {
+        ArgumentNullException.ThrowIfNull(refresh);
+        _regionProductionRefresh = refresh;
+    }
+
+    /// <summary>신전 사건의 갱신 횟수를 세고 연결된 생산 덱에 한 번 알린다.</summary>
+    private void NotifyRegionProduction() { _regionVortexRefreshes++; _regionProductionRefresh?.Invoke(); }
+
     /// <summary>신전 가상 Owner가 존재하지 않는 섬을 만나 보고한 진단이다. 보고 뒤에도 계속 진행한다.</summary>
     /// <remarks>2026-11-19 0.621에서 R4-2 지역 소유자 확정용으로 추가했다. 근거: cpppj RawVortexOwnerDiagnostic.cpp의 보고 뒤 계속이다.</remarks>
     private readonly List<string> _regionVortexDiagnostics = [];
@@ -2201,7 +2204,7 @@ public sealed partial class HostSession
 
     /// <summary>지역 투표 몸체를 빌려준다. 연결하기 전에는 예외다.</summary>
     /// <returns>같은 월드의 실제 지역 투표 몸체다.</returns>
-    /// <remarks>2026-11-18 0.619에서 추가했다. 공장·신전 트리거 결선(R4-6·R6) 전까지는 적재 중 신전 배치만 투표를 일으킨다.</remarks>
+    /// <remarks>2026-11-18 0.619에서 추가했다. 적재 중 신전은 정식 후처리의 가상 Owner가 투표를 일으킨다.</remarks>
     public RawRegionOwnership RegionOwnership => _regionOwnership ?? throw new InvalidOperationException("지역 투표 미연결");
 
     /// <summary>지역 도장 몸체를 빌려준다. 연결하기 전에는 예외다.</summary>
@@ -2218,30 +2221,6 @@ public sealed partial class HostSession
     /// <returns>섬 소유권 투표가 읽는 세션 공유 100칸 목록이다.</returns>
     /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다. 근거: cpppj o/RawAssetPostPop.h 59행의 Outposts()다.</remarks>
     public RawPostPopList RegionAdditional => _regionAdditional ?? throw new InvalidOperationException("지역 별도 목록 미연결");
-
-    /// <summary>신전 배치를 지역 투표 목록에 등록하고 즉시 투표·도장한다. Generate 뒤 Objects 적재에서 신전을 만나면 부른다.</summary>
-    /// <param name="sid">등록할 신전 슬롯 번호다.</param>
-    /// <param name="x">신전 가로 좌표다.</param>
-    /// <param name="y">신전 세로 좌표다.</param>
-    /// <remarks>2026-11-18 0.619에서 R4-2 지역 소유권 결선용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 2694행의 vortex regionOwnership 호출과 RawAssetPostPop.cpp 287행의 신전 목록 등록이다. 좌표 쓰기·목록 등록·투표까지만 수행하고 신전 전용 후처리 본체는 R6에서 잇는다.</remarks>
-    public void RegisterRegionTemple(int sid, float x, float y)
-    {
-        RawPostPopList temples = _regionTemples ?? throw new InvalidOperationException("지역 신전 목록 미연결");
-        RawRegionOwnership ownership = _regionOwnership ?? throw new InvalidOperationException("지역 투표 미연결");
-        Span<byte> raw = Pool.AllocatedBytes(sid);
-        uint xb = BitConverter.SingleToUInt32Bits(x);
-        uint yb = BitConverter.SingleToUInt32Bits(y);
-        raw[14] = unchecked((byte)xb);
-        raw[15] = unchecked((byte)(xb >> 8));
-        raw[16] = unchecked((byte)(xb >> 16));
-        raw[17] = unchecked((byte)(xb >> 24));
-        raw[18] = unchecked((byte)yb);
-        raw[19] = unchecked((byte)(yb >> 8));
-        raw[20] = unchecked((byte)(yb >> 16));
-        raw[21] = unchecked((byte)(yb >> 24));
-        temples.Append(sid);
-        ownership.Update(x, y);
-    }
 
     /// <summary>신전 가상 Owner 장치를 세션에 연결한다. 요새 적재의 소유자 지정이 신전을 만나면 섬·지역·Player 기록을 갱신한다.</summary>
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
@@ -2268,7 +2247,7 @@ public sealed partial class HostSession
             IslandExists = island => binding.Islands.Exists(island) != 0,
             SetIslandOwner = (island, owner) => binding.Islands.Owner(island, owner),
             RegionOwnership = (x, y) => ownership.Update(x, y),
-            RefreshProduction = () => { _regionVortexRefreshes++; },
+            RefreshProduction = NotifyRegionProduction,
             MissingIsland = (sid, island, owner) => _regionVortexDiagnostics.Add($"vortex-missing island={island} owner={owner} sid={sid}"),
         };
         _regionVortex = new RawVortexOwner(Pool, baseOwner, PlayerRecords, additional, _regionVortexRevision, hooks);
@@ -2362,7 +2341,7 @@ public sealed partial class HostSession
             Destroy = (sid, flags) => DestroyForState(sid, flags),
             HasContent = (sid, slot) => PriestWorld.Carrier.FindContained(sid, 0x10, slot, 0) != 0,
             CreateSlot = (sid, slot) => _ = WorldContentCreate.Create(sid, slot, 0, 0x10, 0x10, 0),
-            RefreshProduction = () => { _regionVortexRefreshes++; },
+            RefreshProduction = NotifyRegionProduction,
             Assertion = (expression, file, line) => throw new InvalidOperationException($"사원 자산 후처리 원본 진단: {expression} {file}:{line}"),
             // 간헐천 목록 등록은 실제 AI 등록 대신 기록만 남긴다. R4-5에서 실제 등록으로 잇는다.
             // 2026-11-19 0.634에서 R4-4 간헐천 Pop용으로 추가했다. 근거: cpppj RawCampaignAssetBindings.cpp의 PostHooks 조립이다.
@@ -2789,7 +2768,13 @@ public sealed partial class HostSession
     private Action<int, uint> BuildSessionDestroy(string name, SquidProcessHost processes)
     {
         SquidDestroyHooks hooks = BuildSessionDestroyHooks(name, processes);
-        return (sid, flags) => processes.Destroy().Destroy(sid, flags, hooks);
+        return (sid, flags) =>
+        {
+            // 전체 월드 삭제 분배가 있으면 원본 가상+10처럼 그 경로를 쓴다. 아래 부분 삭제는 공통 전·후 처리(그래프 분리, 현재 수·비용,
+            // 공급원·작업장 목록, 전송)를 하지 않아, 분배를 설치하지 않은 집중 검사 장면에만 남긴다. 2026-12-25 DN 2.468
+            if (_stateDeletion is not null) DestroyWorldObject(sid, flags);
+            else processes.Destroy().Destroy(sid, flags, hooks);
+        };
     }
 
     /// <summary>공통 삭제의 같은 실제 효과를 감시 쌍에도 빌려 프로세스와 양방향Form 수명을 보존한다.</summary>
@@ -4764,22 +4749,6 @@ public sealed partial class HostSession
         }
 
         SetWorldObjectOwner(sid, player);
-    }
-
-    /// <summary>Pop 시점 실제 좌표의 신전 소유자를 가상 Owner로 분배한다. 적재 갈고리에서 실제 좌표와 함께 부른다.</summary>
-    /// <param name="sid">분배할 신전 슬롯 번호다.</param>
-    /// <exception cref="InvalidOperationException">가상 Owner 미연결·미복원 신전 가상 표다.</exception>
-    /// <remarks>2026-11-19 0.621에서 R4-2 지역 소유자 확정용으로 추가했다. 근거: cpppj RawAssetPostPop.cpp 287행의 신전 목록 등록 뒤 91행의 SetOwner 분배다. 적재 SetOwner(좌표 0)와 달리 실제 좌표로 섬 소유자·첫 지역을 전파한다.</remarks>
-    public void DispatchRegionTempleOwner(int sid)
-    {
-        RawVortexOwner vortex = _regionVortex ?? throw new InvalidOperationException("지역 가상 Owner 미연결");
-        if (!RawVortexOwner.HandlesRawVortexOwner(Pool, sid))
-        {
-            throw new InvalidOperationException("미복원 신전 가상 Owner 표");
-        }
-
-        int ownerOffset = Pool.Edition == OriginalEdition.Patch1078 ? FortFinishOwnerShape.PatchOwnerOffset : FortFinishOwnerShape.CdOwnerOffset;
-        vortex.Set(sid, Pool.Slot(sid)[ownerOffset]);
     }
 
     public void RebuildWorldGraph(bool mode)

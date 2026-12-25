@@ -64,6 +64,34 @@ public sealed partial class ClientConstructionGlobals
             Spots = _storage.Spots, Islands = _storage.Hash.BorrowEntries(0), Regions = _placementRegions,
         }, _storage.PostPopState, _placementAdditional, gameplay.ProductionFinder, state);
     }
+    /// <summary>풀려난 사제의 자리를 고르는 배치 검사다. 일반 배치와 모양·충돌·미리보기 상태를 함께 쓰고 지형 배열만 따로 둔다.</summary>
+    private RawPriestPlacement? _priestPlacement;
+    /// <summary>사제 전용 지형 상태다. 무인도 타입은 검사할 때마다 현재 값으로 맞춘다.</summary>
+    private readonly PriestPlacementTerrainState _priestTerrain = new();
+    /// <summary>모양 → 지형 → 기하 → 충돌 → 미리보기 순서로 묶은 사제 배치 본체를 한 번 만들어 빌려준다.</summary>
+    /// <remarks>근거: webpj raw-campaign-session-construction.js의 #bindPriestPlacement(E1269). 이 결선이 없어 붙잡힌 사제가 든 건물이 부서지면 게임이 종료됐다. 2026-12-25 DN 2.468에서 추가했다.</remarks>
+    public RawPriestPlacement PriestPlacement()
+    {
+        if (_priestPlacement is not null) return _priestPlacement;
+        CanonPlacementPipelineState state = PlacementState(); var metadata = _storage.PlacementAssets(); RawSidPool pool = _storage.Pool; ushort[] surfaces = _storage.Hash.BorrowEntries(0);
+        var terrain = new RawPriestPlacementTerrain(pool, _storage.Types, metadata.Frames, surfaces, _priestTerrain);
+        var geometry = new RawPriestPlacementGeometry(pool, _storage.Types, metadata.Frames, state.Geometry, RawPriestPlacementTerrain.MakePriestTerrainGeometryHooks(pool, terrain));
+        var collision = new RawPriestPlacementCollision(pool, _storage.Hash, _storage.Types, state.Collision, state.Preview,
+            RawPriestPlacementGeometry.MakePriestGeometryCollisionHooks(pool, geometry, RawPriestPlacementTerrain.MakePriestTerrainCollisionHooks(pool, terrain, new())));
+        var preview = new RawPriestPlacementPreview(pool, _storage.Types, _storage.Spots, surfaces, state.Preview,
+            RawPriestPlacementGeometry.MakePriestGeometryPreviewHooks(pool, geometry, RawPriestPlacementCollision.MakePriestPlacementCollisionHooks(pool, collision, new())));
+        var shape = new RawPriestPlacementShape(pool, _storage.Types, metadata.Frames, _storage.Shapes, metadata.Hotspots, state.Geometry, state.Shape);
+        return _priestPlacement = new(pool, _storage.Types, state.Placement, RawPriestPlacementShape.MakePriestShapePlacementHooks(pool, shape, RawPriestPlacementPreview.MakePriestPlacementPreviewHooks(pool, preview, new())));
+    }
+    /// <summary>사제 배치 검사 직전에 로컬 자리·클라이언트 모드·무시 genus·무인도 타입을 현재 값으로 맞춘다.</summary>
+    /// <remarks>2026-12-25 DN 2.468에서 추가했다. MayPlace가 일반 배치마다 하는 갱신의 사제 몫이다.</remarks>
+    public void RefreshPriestPlacement()
+    {
+        CanonPlacementPipelineState state = PlacementState(); ClientGameplayGlobals gameplay = _boundsGameplay!;
+        state.Placement.LocalPlayer = unchecked((int)gameplay.Player.BattleOwner);
+        state.Collision.ClientMode = gameplay.Authority.Server ? 1u : 0; state.Collision.IgnoredGenus = _storage.GameAux().ConstructionDisplaceGenusBox.Value;
+        _priestTerrain.NoIslandType = _storage.Links.NoIslandType;
+    }
     /// <summary>현재 실제 전역/100개 섬을 읽은 뒤 원문 전체 MayPlace를 실행한다.</summary>
     public bool MayPlace(CanonPlacementQuery query)
     {

@@ -16,6 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 from PIL import Image, ImageChops
+from l2_compare import entry_args, entry_script
 
 # 저장소 루트다. 호출 디렉터리에 의존하지 않는다.
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,27 +38,18 @@ def sha256(path):
 
 
 def entry_steps(engine, frames, demo=False, mission=""):
-    """엔진·데모 여부에 따른 ui-script 진입부를 만든다. CPP 데모만 StartDemo 명령을 쓰고 DN 데모는 --demo로 연다.
-    두 판본의 미션 직접 진입은 메뉴와 같은 경로라 같은 브리핑 닫기를 쓴다(2026-12-20 2.335)."""
-    # L2의 진입 규약을 따른다. CPP 데모는 메뉴 클릭 대신 StartDemo 로 데모를 시작한다.
-    # 2026-12-07 R5-5b2d 데모 3경로용으로 demo 분기를 추가했다.
-    lines = []
-    if engine == "cpp" and demo:
-        lines.append(f"5\tscript-command\tStartDemo,{mission}")
-    elif not demo:
-        # 검증된 순서(1.169)를 유지한다. 미션 안에서는 같은 이름의 버튼이 없어 조용히 넘어간다.
-        lines.append("5\tclick-if\tPlay Mission")
-        lines.append("30\tclick-if\tPlay Mission")
+    """L2 도구와 같은 진입부 뒤에 촬영 단계를 붙인 ui-script를 만든다(진입 규약은 l2_compare.entry_script 한 곳만 고친다)."""
+    lines = entry_script(engine, mission, demo).splitlines()
+    # 기존 진입 단추 줄과 촬영 줄은 실행기가 프레임 순으로 읽으므로 아래에서 정렬한다.
     for frame in frames:
         lines.append(f"{frame}\tsnapshot\t{{OUT}}/f{frame}.bmp")
+    lines.sort(key=lambda line: int(line.split("\t")[0]))
     return "\n".join(lines) + "\n"
 
 
 def run_mission(engine, mission, frames, out_dir, seed, demo=False):
     """한 미션·한 엔진을 새 사용자 루트로 실행하고 프레임별 BMP를 남긴다."""
-    # L2의 진입 인자 규약을 따른다. CPP 데모는 --mission 없이 StartDemo 로 들어가고,
-    # DN 데모는 --mission 과 --handle 에 --demo 를 더한다(DN --demo 는 데모 1을 강제한다).
-    # 2026-12-07 R5-5b2d 데모 3경로용으로 demo 분기를 추가했다.
+    # 진입 인자는 L2 도구와 같다(2026-12-25 2.468에서 한 곳으로 모았다).
     dest = out_dir / mission / engine
     dest.mkdir(parents=True, exist_ok=True)
     steps = (dest / "steps.tsv")
@@ -68,12 +60,7 @@ def run_mission(engine, mission, frames, out_dir, seed, demo=False):
     args = [str(exe)]
     if engine == "cpp":
         args += ["--run", str(data)]
-    if not demo or engine == "dn":
-        args += ["--mission", mission]
-    if engine == "dn":
-        args += ["--handle", "Youpson"]
-        if demo:
-            args += ["--demo"]
+    args += entry_args(engine, mission, demo)
     args += ["--window", "--mute-audio", "--frames", str(max(frames) + 30), "--fixed-frame-ms", "25",
              "--fixed-unix-seconds", str(seed), "--set", OPTIONS,
              "--ui-script", str(steps), "--ui-report", str(dest / "report.tsv")]
@@ -103,7 +90,7 @@ def main():
     parser.add_argument("--frames", default="40,90", help="쉼표로 구분한 촬영 프레임 목록")
     parser.add_argument("--seed", type=int, default=1760000000, help="고정 유닉스 시각")
     parser.add_argument("--out", default="extracted/dotnet-l4a-missions", help="산출물 루트(저장소 상대)")
-    parser.add_argument("--demos", default="", help="쉼표로 구분한 데모 경로 키 목록(L2의 3데모, StartDemo/--demo 진입)")
+    parser.add_argument("--demos", default="", help="쉼표로 구분한 데모 경로 키 목록(L2의 3데모, StartDemo 진입)")
     args = parser.parse_args()
     missions = [m for m in args.missions.split(",") if m]
     demos = {m for m in args.demos.split(",") if m}

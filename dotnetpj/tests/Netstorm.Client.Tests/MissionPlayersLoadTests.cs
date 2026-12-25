@@ -139,14 +139,10 @@ public sealed class MissionPlayersLoadTests
         Assert.True(session.Sp.Initialized);
         Assert.Same(shared, session.Sp);
         session.StartPlayerSp(players);
-        // 활성 소유자마다 Set 잡음(32비트×5회)만 소비하고 재시드·재초기화하지 않는다.
-        int active = 0;
-        for (int owner = 1; owner <= MissionPlayers.PlayerCount; owner++)
-        {
-            if (players.Players[owner].Active) active++;
-        }
+        // 원본처럼 로그인 패킷의 1~8번과 MissionStart의 로컬 한 번, 모두 아홉 번의 Set 잡음(32비트×5회)만 소비하고 재시드·재초기화하지 않는다. 2026-12-25 2.468
+        const int Writes = MissionPlayers.PlayerCount + 1;
         var probe = new GameRandom(before);
-        for (int i = 0; i < active * 160; i++) probe.Next(2);
+        for (int i = 0; i < Writes * 160; i++) probe.Next(2);
         Assert.Equal(probe.State(), game.State());
         // SP 값은 기존 경로와 같게 기록된다(1번 1161527296).
         Assert.Equal(1161527296u, session.Sp.Get(1));

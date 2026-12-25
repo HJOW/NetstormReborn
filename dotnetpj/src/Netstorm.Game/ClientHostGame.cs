@@ -702,16 +702,13 @@ public sealed partial class ClientHostGame : Game
         // 2026-12-20 2.335에서 직접 세션 조립(StartMission)을 대신했다.
         if (!string.IsNullOrEmpty(_options.Mission) && _startup is not null)
         {
-            if (!_options.Demo) QueueNativeScriptStep("MissionBegin," + _options.Mission);
-            // StartDemo는 제어 명령 표 밖의 Demo 목록 명령이라 같은 입력 큐에 그 번호로 예약한다.
-            else ScriptCommand.QueueScriptCommand("StartDemo," + _options.Mission, _driver.Input,
-                (_menuInput ?? throw new InvalidOperationException("데모 진입의 메뉴 입력 미연결")).ScriptStrings,
-                new() { Lookup = _ => StartDemoCommand, Unknown = _ => { } });
+            QueueNativeScriptStep((_options.Demo ? "StartDemo," : "MissionBegin,") + _options.Mission);
         }
         _gumpDrawing.Draw();
         _menuDirty = false;
         // 원문 Uber 생성자는 이미 예약된42를 보존하며 그 밖의 기본 시작만3으로 예약한다.
-        if (string.IsNullOrEmpty(_options.Mission) && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) != 42) RequestNativeMainMenu();
+        // --mission 직접 진입도 cpppj처럼 메인 메뉴 준비(SP 정리·주변음 기한)를 먼저 거쳐 메뉴에서 고른 미션과 같은 난수 위치로 시작한다. 2026-12-25 2.468
+        if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) != 42) RequestNativeMainMenu();
     }
 
     /// <summary>미션 표를 장기 저장소에 독립 사본으로 넣어 공장 일원화의 바탕을 둔다. 풀 바이트는 바꾸지 않는다.</summary>
@@ -826,10 +823,11 @@ public sealed partial class ClientHostGame : Game
         byte[]? languageBytes = startup.Files.TryReadAllBytes("d/xlat." + language);
         var table = languageBytes is null ? null : Netstorm.Assets.XlatTable.FromFileBytes(languageBytes);
         string name = table?.Translate("You") ?? "You";
-        if ((CurrentMissionGuide?.Gate.Demo ?? 0) != 0
-            && script.Get("ai" + session.MissionPlayer.BattleOwner.ToString(System.Globalization.CultureInfo.InvariantCulture) + "Name")?.Trim('"') is { Length: > 0 } demoName)
+        if ((CurrentMissionGuide?.Gate.Demo ?? 0) != 0)
         {
-            name = demoName;
+            // 데모의 로컬 자리도 AI가 잡는다. 대본에 이름이 없으면 원본 AI 초기 갱신처럼 defaultAiName을 쓴다(DemoStormRages의 "Evil Duke"). 2026-12-25 DN 2.468
+            string? demoName = script.Get("ai" + session.MissionPlayer.BattleOwner.ToString(System.Globalization.CultureInfo.InvariantCulture) + "Name")?.Trim('"');
+            name = demoName is { Length: > 0 } ? demoName : startup.Configuration.PathSpec("defaultAiName");
         }
 
         byte[] encoded = Netstorm.Core.Original.ExtendedText.EncodeDisplayText(name);
@@ -925,7 +923,6 @@ public sealed partial class ClientHostGame : Game
             // 2026-12-22 2.365 DN-COST-1에서 실제 생산 비용 경계를 제품 미션에서 재현하려고 추가했다. 일반 실행에는 이 값이 없다.
             if (_options.TestStartSp is int testStartSp)
                 players.Players[1].StormPower = testStartSp;
-            session.StartPlayerSp(players);
             // 시험 전용 아군 AI(--test-ally-ai)는 AI 생성 때 읽는다. 2.311에서 추가했다.
             session.TestAllyAi = _options.TestAllyAi;
             // 20차 개선 AI: 시험 전용 전략 판본 고정값과 편집 시험(Test Battle) 여부를 AI 생성 전에 넣는다. 일반 실행에서는 모두 기본값이다. (2026-12-24 CP-AI20)
@@ -1065,6 +1062,7 @@ public sealed partial class ClientHostGame : Game
                 _startup.Configuration.ReadInt("theammode", ref mode);
                 return unchecked((uint)mode);
             });
+            session.BindRegionProductionRefresh(RefreshNativeProduction); // 신전 사건 뒤 현재 덱을 원본 사건으로 갱신한다. 2026-12-25 2.468
             // 요새의 buried도 최초 적재 때 같은 장기 몸체로 두 정기를 예약한다.
             // 보상 선택은 현재 로딩 깊이 관문이 막으며 장치를 적재 뒤에 공개하지 않는다.
             session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
@@ -1182,6 +1180,7 @@ public sealed partial class ClientHostGame : Game
             session.WorldLoadBypassesContentPin = true;
             try
             {
+                session.ApplyMissionBattleOptions(); // 원문은 로그인에서 받은 전투 옵션을 월드 적재보다 먼저 적용한다. 2026-12-25 2.468
                 worldLoad.Load();
                 // 스커미시는 빈 미션 fort를 적재한 뒤 참가자 섬을 LAN 규칙으로 만든다(2026-12-19 2.320).
                 if (SkirmishPlanFor(script) is { } skirmish)
@@ -1197,6 +1196,10 @@ public sealed partial class ClientHostGame : Game
             }
             // 원문 Session::Load 완료와 같은 생산 유지·갱신 관문을 공개한다. (2026-12-18 2.273)
             session.CompleteMissionWorldLoad();
+            session.StartPlayerSp(players); // 원문은 월드 적재 뒤 로그인 패킷과 MissionStart에서 SP를 쓴다. 2026-12-25 2.468
+            // 원문은 로그인 접속(Connected)의 UI 모드 통지가 시작 기술보다 먼저 와서, 이미 있는 생산창의 다리·지원 격자가
+            // 현재 기술 내용물과 양식으로 이어진다. 같은 통지를 같은 자리에서 보내 SID 배정 순서를 맞춘다. 2026-12-25 2.468
+            if (_missionProduction is { RootToken: not 0 }) ApplyNativeHudMode(1);
             // 원문 MissionStart처럼 로컬 기술을 비우고 대본 시작 기술 내용물을 실제 Player에 추가한다. AI 생성보다 먼저 실행해 원문 SID 순서를 유지한다. (2026-12-18 2.273)
             session.StartLocalPlayerTechnology(players, types);
             // 미션 시작의 AI 생성 시 난이도 옵션을 읽어 적 AI에만 적용한다. 0.641에서 옵션을 연결했다.
@@ -1374,6 +1377,12 @@ public sealed partial class ClientHostGame : Game
             _driver.Input.PushCommand(RequestMenuCommand, 0, unchecked((int)menu.ScriptStrings.Store(argument)));
             return;
         }
+        // StartDemo는 제어 명령 표 밖의 Demo 목록 명령이라 같은 입력 큐에 그 번호로 예약한다. ui-script에서도 쓴다. (2026-12-25 DN 2.468)
+        if (name == "StartDemo")
+        {
+            ScriptCommand.QueueScriptCommand(command, _driver.Input, menu.ScriptStrings, new() { Lookup = _ => StartDemoCommand, Unknown = _ => { } });
+            return;
+        }
         if (MissionGuideInput.QueueControlAction(name, argument, _driver.Input, menu.ScriptStrings)) return;
         // 미션 제어가 아닌 이름은 대본 본문과 같은 이름표·문자열 고리로 예약한다. (2026-12-25 DN 2.462)
         ScriptCommand.QueueScriptCommand(command, _driver.Input, menu.ScriptStrings, new ScriptCommandHooks
@@ -1402,6 +1411,7 @@ public sealed partial class ClientHostGame : Game
             base.Update(gameTime);
             return;
         }
+        PollNativeTutorialPointer(); // 원문004d65a7: 가장자리 스크롤·포인터 통지보다 먼저 현재 안내에 폴링 사건을 넘긴다. 2026-12-25 2.468
         // AGENTS.md 전체화면 가장자리 스크롤: 실제 포인터를 갱신한 뒤 같은 카메라 목표에 매 프레임 적용한다.
         if (_missionSession is { } edgeMission && !_localState.IsMovieUpdateLocked) ApplyNativeEdgeScrollFrame(edgeMission, gameTime);
         _menuInput?.NotifyPointer(Poll(0xffff));

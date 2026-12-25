@@ -41,6 +41,6 @@ public sealed partial class HostSession
     /// <summary>같은 실제 사제 생성기에 원문 현재 좌표·타입·WORD 전체를 전달한다.</summary>
     public void SpawnReleasedPriest(float x, float y, uint type, ushort word)
     {
-        RequireWorldEffectLifetime(); PriestWorld.Spawn.Spawn(x, y, type, word);
+        RequireWorldEffectLifetime(); _worldConstructionConfirmOwner?.RefreshPriestPlacement(); PriestWorld.Spawn.Spawn(x, y, type, word);
     }
 }

@@ -33,6 +33,10 @@ MISSIONS = (
 DEMOS = ("demostormrages", "guardmyback", "dissolvedalliance")
 # AGENTS.md에 실행 확인 예외로 명시한 PC 이름이다. 다른 PC에서는 수집하지 않는다.
 EXECUTION_HOSTS = {"hjow-athlon", "vm-w11-codex", "vm-debian-codex"}
+# 미션마다 다른 브리핑 닫기 단추의 이름이다. tools/cpp_solo_entry_smoke.py의 목록과 같다.
+DISMISS_LABELS = ("MORE", "More", "OK", "Ok", "ok", "Play Mission", "Lets do this!", " Sun", "Sun", "Fight On")
+# 브리핑 닫기를 시도하는 실행기 프레임이다. cpp는 4~5프레임에 월드와 브리핑이 갖춰진다.
+DISMISS_FRAMES = (30, 40, 50, 60)
 # 양쪽 모두 적용하는 기본 영어·창 모드·4:3 옵션이다.
 OPTIONS = "SCREENW=1024;SCREENH=768;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english"
 
@@ -140,25 +144,18 @@ def compare(cpp_path, dn_path):
 
 
 def entry_script(engine, mission, demo):
-    """엔진·데모 여부에 따른 ui-script 진입부를 만든다. cpp 데모만 StartDemo 명령을 쓰고 DN 데모는 --demo로 진입한다.
-    두 판본의 미션 직접 진입은 메뉴와 같은 경로라 브리핑이 뜨므로 같은 프레임에 닫는다(2026-12-20 2.335)."""
-    if engine == "cpp" and demo:
-        return f"5\tscript-command\tStartDemo,{mission}\n"
+    """데모 여부에 따른 ui-script 진입부를 만든다.
+    데모는 두 판본 모두 메뉴가 뜬 뒤 StartDemo 명령으로 들어간다. cpp는 로딩 창을 한 프레임 보인 뒤 월드를 만들고 메뉴도 프레임마다 난수를 한 번 쓰므로,
+    DN 명령을 한 프레임 늦춰 월드를 만드는 순간의 난수 위치를 맞춘다(2026-12-25 2.468).
+    미션 직접 진입은 메뉴와 같은 경로라 브리핑이 뜨므로 두 판본 모두 떠 있는 뒤의 같은 프레임에서만 닫는다(2026-12-20 2.335, 2026-12-25 2.468)."""
     if demo:
-        return ""
-    return "5\tclick-if\tPlay Mission\n30\tclick-if\tPlay Mission\n60\tclick-if\tPlay Mission\n"
+        return f"{5 if engine == 'cpp' else 6}\tscript-command\tStartDemo,{mission}\n"
+    return "".join(f"{frame}\tclick-if\t{label}\n" for frame in DISMISS_FRAMES for label in DISMISS_LABELS)
 
 
 def entry_args(engine, mission, demo):
-    """엔진·데모 여부에 따른 진입 인자를 만든다. DN 데모는 대본 키와 무관하게 --demo로 데모 1을 강제한다."""
-    args = []
-    if not demo or engine == "dn":
-        args += ["--mission", mission]
-    if engine == "dn":
-        args += ["--handle", "Youpson"]
-        if demo:
-            args += ["--demo"]
-    return args
+    """엔진·데모 여부에 따른 진입 인자를 만든다. 데모는 진입 대본이 시작하므로 미션 인자가 없다."""
+    return ([] if demo else ["--mission", mission]) + (["--handle", "Youpson"] if engine == "dn" else [])
 
 
 def capture(engine, mission, demo, directory, seed, host_exe=None):

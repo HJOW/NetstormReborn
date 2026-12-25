@@ -138,25 +138,13 @@ public sealed class HostSessionRegionVortexTests
         raw[40] = 0;
         Put(raw, 14, BitConverter.SingleToUInt32Bits(40.5f));
         Put(raw, 18, BitConverter.SingleToUInt32Bits(50.25f));
-        session.DispatchRegionTempleOwner(sid);
+        session.SetFortObjectOwner(sid, 2u);
         // 섬이 없어 진단을 남기고 계속 진행하며 첫 지역은 그대로 둔다.
         Assert.Single(session.RegionVortexDiagnostics);
         Assert.Equal(0u, Get(session.PlayerRecords, 2 * 180 + 0x78));
         Assert.Equal((uint)sid, Get(session.PlayerRecords, 2 * 180 + 0x7c));
         Assert.Equal(1u, session.RegionVortexRevision);
         Assert.Equal(1u, session.RegionVortexRefreshes);
-    }
-
-    /// <summary>장치가 없거나 가상 표가 아니면 분배를 거부한다.</summary>
-    [Fact]
-    public void RejectsDispatchWithoutDevicesOrTable()
-    {
-        var bare = new HostSession(new Kernel(), new GameRandom(1u), new CrtRandom());
-        Assert.Throws<InvalidOperationException>(() => bare.DispatchRegionTempleOwner(50));
-        (HostSession session, _) = BuildVortexScene();
-        int sid = session.Pool.Allocate(SidAllocation.Client);
-        session.Pool.AllocatedBytes(sid).Fill(0);
-        Assert.Throws<InvalidOperationException>(() => session.DispatchRegionTempleOwner(sid));
     }
 
     /// <summary>장치가 없으면 명시 예외로 멈춘다.</summary>

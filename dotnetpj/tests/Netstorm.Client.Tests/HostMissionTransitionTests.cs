@@ -1331,6 +1331,86 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.Contains(0x03000076u, commands);
     }
 
+    /// <summary>단일 미션도 월드 적재 전에 기본 전투 옵션의 공급 반경·간헐천량·환불 비율을 적용하고 요새용 기술을 따로 만들지 않는다.</summary>
+    /// <remarks>2026-12-25 2.468에서 추가했다. 로그인 0x67 단계를 거치지 않아 공급 반경 22·간헐천 2000·환불 25%로 진행하던 것과
+    /// 적재 중 기술 내용물 4개를 중복 생성하던 것을 고정한다. 기대값은 cpppj 같은 시드 덤프와 옵션 표에서 얻었다.</remarks>
+    [Fact]
+    public void MissionWorldAppliesBattleOptionsBeforeLoad()
+    {
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행하는 반복문이다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        Assert.True(session.WorldGlobals.MissionPost);
+        Assert.Equal(30f, session.Gameplay.ManaRadius);
+        Assert.Equal(900f, session.EnergyState.RadiusSquared);
+        Assert.Equal(50u, session.GameAux.RefundPercent);
+        // 이 지도의 간헐천 14개가 모두 기본량 3000으로 시작한다.
+        uint geyser = session.GameAux.GeyserType;
+        int[] geysers = [.. Enumerable.Range(1, session.Pool.Capacity - 1).Where(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0
+            && session.Pool.Slot(sid)[10] == geyser)];
+        Assert.Equal(14, geysers.Length);
+        Assert.All(geysers, sid => Assert.Equal(3000, BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[12..])));
+    }
+
+    /// <summary>표면 유닛이 만든 발판과 종유석이 1번 색(프레임 0)이 아니라 원본과 같은 중립 프레임 8로 시작한다.</summary>
+    /// <remarks>2026-12-25 2.468에서 추가했다. 기대값은 cpppj 같은 미션 덤프의 발판 24개·프레임 8이다.</remarks>
+    [Fact]
+    public void UnitSupportIslandsStartNeutral()
+    {
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "bc5walkers76", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행하는 반복문이다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        // 발판(94)과 종유석(95)을 모두 모아 프레임 DWORD를 확인하는 반복문이다.
+        foreach (byte type in (byte[])[94, 95])
+        {
+            int[] frames = [.. Enumerable.Range(1, session.Pool.Capacity - 1).Where(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0
+                && session.Pool.Slot(sid)[10] == type).Select(sid => BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(sid)[36..]))];
+            Assert.Equal(24, frames.Length);
+            Assert.All(frames, frame => Assert.Equal(8, frame));
+        }
+    }
+
+    /// <summary>붙잡힌 사제가 풀려날 때 점유된 칸을 건너뛰어 빈 자리에 한 명만 만들고 종료되지 않는다.</summary>
+    /// <remarks>2026-12-25 DN 2.468에서 추가했다. 배치 검사 미연결로 사제가 든 건물이 부서지면 게임이 종료되던 것을 고정한다.</remarks>
+    [Fact]
+    public void ReleasedPriestFindsFreeCell()
+    {
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 월드 적재와 첫 입력 전달이 끝날 때까지 진행하는 반복문이다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        // 살아 있는 사제(158)와 그 칸을 모은다.
+        Dictionary<int, (int X, int Y)> Priests() => Enumerable.Range(1, session.Pool.Capacity - 1)
+            .Where(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[10] == 158)
+            .ToDictionary(sid => sid, sid => ((int)BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(sid)[14..]), (int)BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(sid)[18..])));
+        var before = Priests(); Assert.NotEmpty(before);
+        // 건물(작업장 또는 신전)이 선 칸에서 풀려나게 한다. 원본도 부모 건물이 아직 있을 때 자리를 찾는다.
+        var types = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage.Types;
+        int building = Enumerable.Range(1, session.Pool.Capacity - 1).First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0
+            && (types[session.Pool.Slot(sid)[10]].Flags2 & 0x4200) != 0);
+        int x = (int)BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(building)[14..]), y = (int)BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(building)[18..]);
+        session.SpawnReleasedPriest(x, y, 158, session.Pool.Slot(building)[34]);
+        var added = Priests().Where(pair => !before.ContainsKey(pair.Key)).ToArray();
+        var released = Assert.Single(added);
+        output.WriteLine($"건물 {types[session.Pool.Slot(building)[10]].Name} ({x},{y}) → 사제 {released.Value}");
+        Assert.NotEqual((x, y), released.Value);
+        Assert.InRange(Math.Abs(released.Value.X - x), 0, 6); Assert.InRange(Math.Abs(released.Value.Y - y), 0, 6);
+    }
+
     /// <summary>제단 받침(Dais)을 선택하면 같은 자리 제단으로 선택이 넘어가고 예외가 없다.</summary>
     /// <remarks>2026-12-24 DN 2.429(R6-05)에서 추가했다. 선택의 Altar 훅이 미연결 예외를 던져 받침 좌클릭이 게임을 종료하던 것을 고정한다(cpp RawUserSelection 85행).</remarks>
     [Fact]
@@ -1359,6 +1439,10 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         session.PopWorldObject(dais, px - 4, py, 0);
         session.PopWorldObject(altar, px - 4, py, 0);
         var storage = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage;
+        // 안내 미션은 브리핑이 닫히기 전까지 월드 적재 때 잡은 정지 상태라 선택이 되지 않는다(cpppj와 같음, 2.468). 정지를 풀고 선택한다.
+        Assert.True(game.NativeGamePaused);
+        Assert.Equal(0u, game.EnsureNativeUserSelection(session, storage.Types, storage).Select((uint)dais, 0, 1));
+        while (game.NativeGamePaused) game.PopNativeGamePause();
         uint selected = game.EnsureNativeUserSelection(session, storage.Types, storage).Select((uint)dais, 0, 1);
         Assert.Equal((uint)altar, session.Gameplay.Selection.Selected.Value);
         Assert.NotEqual(0u, selected);

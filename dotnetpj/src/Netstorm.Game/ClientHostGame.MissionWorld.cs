@@ -62,6 +62,13 @@ public sealed partial class ClientHostGame
         // 원문은 정리의 실제 반납을 확인한 뒤에만 새 Session을 만든다.
         if (_missionSession is not null || _missionRuntime is not null)
             throw new InvalidOperationException("미션 State cleanup 뒤 이전 World 대여가 남아 있음");
+        // 적재 전부터 이 월드는 미션이다. 원본 State 정리가 00594fa4에 미션 값을 쓰고 새 세션 대여도 참으로 시작하므로
+        // 적재 중 사제 준비가 요새용 기본 기술 내용물을 따로 만들지 않는다. (2026-12-25 2.468)
+        _gameplay.World.MissionPost = true;
+        // 안내 미션은 월드를 만들기 전에 자기 정지를 잡는다. 브리핑이 뜰 때까지 게임 시각과 AI·정기 처리가 먼저 돌지 않게 한다.
+        // 원문 `UberGump::LoadMissionWorld`의 `PauseMissionWorldEntry`와 같은 위치다. (2026-12-25 2.468)
+        GuideMissionRuntime guide = owner.Runtime;
+        if (guide.Guided) GuideStagePresentation.PauseForDialog(guide.Gate, () => _clientClock.Clock.IsPaused(), PushNativeGamePause);
         MissionScript script = owner.Mission;
         // 단일 미션은 로컬 서버다. 상태 전환 정리가 권한을 끈 채 월드를 조립하면 서버에서만 만드는 총·화염 프로세스와
         // 종속 폼, aiNoTemple 신전 제거가 빠져 적 대포가 쏘지 않는다. 원본은 접속 준비 뒤 서버로 객체를 올리므로

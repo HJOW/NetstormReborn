@@ -43,6 +43,19 @@ public sealed partial class ClientHostGame
         return false;
     }
 
+    /// <summary>원문이 화면 위치를 얻으려고 매 프레임 폴링하는 Alt 키 요청(0x120000)이다.</summary>
+    private const uint TutorialPointerPoll = 0x00120000u;
+
+    /// <summary>매 프레임의 포인터 폴링 사건을 현재 안내 프레임에 한 번 넘긴다. 반환값은 원문처럼 검사하지 않는다.</summary>
+    /// <remarks>
+    /// 원문 004d65a7(cpppj UberGump::Input)은 안내 단계 프레임과 별개로 이 호출을 하므로 안내 잠금 10프레임과 재개 7프레임이
+    /// 화면 프레임마다 두 번씩 진행한다. 이 호출이 없어 브리핑을 닫은 뒤 게임이 3프레임 늦게 재개되던 것을 고쳤다. 2026-12-25 2.468
+    /// </remarks>
+    private void PollNativeTutorialPointer()
+    {
+        if (CurrentNativeTutorialFrame() is { } frame) _ = frame.Event(Poll(TutorialPointerPoll));
+    }
+
     /// <summary>설치된 현재 세션·대본에 실제 안내와 시계 장치를 묶는다.</summary>
     private void BindNativeTutorialFrame(GuideMissionRuntime runtime, MissionScript script)
     {

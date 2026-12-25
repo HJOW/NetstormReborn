@@ -738,6 +738,7 @@ cpppj·webpj·dotnetpj의 지원 목표는 **영어·한국어·일본어·독�
 - [ ] **cpppj 시작 로딩 화면의 한국어 깨짐(DN 2.465, 2026-12-25).** 시작 직후 오른쪽 아래 `불러오는 중`/`잠시 기다려 주세요`가 `遺덈윭?ㅻ뒗 以?`처럼 나온다(개발 빌드 실제 창). `client/ClientMain.cpp`의 로딩 문구가 UTF-8 번역문을 `GetTextExtentPoint32A`·`TextOutA`로 그린다. 완료 기준: UTF-16으로 바꿔 폭을 재고 그려 여섯 언어가 바르게 나온다. dotnetpj는 바르게 나온다. [근거](docs/dotnet-canon-2465-20261225.md)
 - [ ] **cpppj LAN 전투 안내 창의 가로 위치(DN 2.466, 2026-12-25).** LAN 전투의 일반 안내(퇴각 확인·버전)가 왼쪽 덱을 뺀 지도 영역이 아니라 화면 전체의 가운데에 뜬다. `client/UberGump.cpp`의 `TryTell` 등이 `LoadingHtmlContext({mission_ ? 85 : 0, …})`를 넘기는데 LAN 전투에는 `mission_`이 없다. 같은 전투의 News는 `CurrentMapView()`를 쓴다. 완료 기준: 원본의 LAN 안내 창 위치를 확인하고, 지도 영역 기준이면 `CurrentMapView()`로 통일한다. 메타맵의 `Leave current battle?` 창도 같고 세로 위치도 화면 전체 기준이다(DN 2.467). [비교](docs/dotnet-canon-2466-20261225.md)
 - [ ] **cpppj 메타맵 게임 메뉴 종료(DN 2.467, 2026-12-25).** 메타맵의 링에 앉은 상태에서 `Leave current battle?` 창이 열린 채 Esc → 화면 위쪽(293,8, 800×600) 클릭을 이어 넣으면 `UberGump::OpenGameMenu`가 `게임메뉴의 현재 실제 Session 없음`으로 종료한다. 한 번 관측했고 다시 재현해 보지는 않았다. 완료 기준: 원인을 찾아 같은 입력에서 종료하지 않게 한다. [기록](docs/dotnet-canon-2467-20261225.md)
+- [ ] **cpppj 붙잡힌 사제가 풀려날 때 종료(DN 2.468, 2026-12-25).** 사제가 든 건물이 부서져 사제를 풀어 줄 때, 원래 칸이 비어 있지 않으면 `사제 월드 배치 검사 몸체 미연결`로 종료될 수 있다. `RawPriestWorldBindings::BindPlacement`를 제품 코드가 부르지 않는다. 코드로 확인했고 cpppj에서 재현하지는 않았다. dotnetpj는 2.468([단위](docs/dotnet-canon-2468-20261225.md)), webpj는 E1269에서 고쳤다(`#bindPriestPlacement`가 참고가 된다).
 
 ### 2.3 cpppj 단위 — CP-LANG-1~5(1392~1394 완료)
 
