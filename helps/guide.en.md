@@ -1,0 +1,73 @@
+# Playing NetStorm 11.01
+
+NetStorm is a strategy game about bridging between floating islands, gathering resources and placing fixed combat units and defenses. Most combat units fight from their construction site. Protect your mobile priest and transports while expanding your bridges and energy coverage.
+
+## Start your first game
+
+1. Extract the complete distribution and run `Netstorm.exe`. For webpj, open the served game and click the start screen.
+2. Begin with the Early Missions training. Read the instructions and dismiss the briefing with its visible button. Choose campaigns from Campaigns.
+3. Find the production deck on the left, your Storm Power balance at the top, and the priest and temple on your island. Right-click units or buttons for information and available actions.
+4. Pick a bridge piece and move the cursor over the sky. Place it at a valid position connected to your network and extend toward another island. Shape and orientation affect placement.
+5. Select a transport and click a geyser to gather crystals. Watch for broken bridges and enemy fire along its route.
+6. Prepare workshops and matching energy with your priest, then place combat units from the deck. Follow the briefing and objective display for the mission's victory condition.
+
+## Basic controls
+
+| Input | Use |
+| --- | --- |
+| Left click | Select, set a destination, take or place a deck piece, depending on the current cursor and selection |
+| Right click | Object information, context actions or cancel selection. Rotates a held piece |
+| Hold left button | Alternative right click for object information. Main Options offers 1.0–3.0 seconds, default1.5, or off. Does not rotate held pieces |
+| P / R / N | P and R select the priest; N selects the next transport |
+| Q W A S Z X | Choose the six bridge deck slots |
+| C / D | Change rotation mode / take the last production item |
+| Arrow keys | Move camera; text editing, chat and piece rotation take priority |
+| Esc | Game menu; may first close a submenu or current selection |
+
+After canceling production or selection, check the cursor. With full-screen edge scrolling enabled, move the pointer to a screen edge to scroll the map. Keep the UI separate from the map and recheck placement after rotating.
+
+## Storm Power and energy are different
+
+**Storm Power (SP)** pays for production, construction and upgrades. Transports bring crystals from Storm Geysers to create income. Geysers can run dry, so prepare routes to other resources. A transport cannot carry a crystal and a priest at the same time.
+
+**Energy** determines which themed units can be built at a location. Check the coverage of Rain, Wind and Thunder Generators and temples. Sufficient SP alone does not provide energy or space. Protect your generators from enemy fire.
+
+## Temples, workshops and priests
+
+The priest is a vital mobile builder and ritual participant. Temples support your home production and energy, while workshops produce combat units of their theme. Assign knowledge to a workshop production slot, then take that unit from the deck. Upgrades add slots but cost SP. Choose production assignments carefully.
+
+Combat units have different ranges and firing directions. Sun, Ice and Thunder Cannons need suitable orientation; Vander Towers engage air targets. Stone, Wind and Ice Towers and Bulwarks protect your attackers in different ways. Compare the [illustrated unit reference](units.en.html). In 11.01 the Sun Disc Thrower costs 200 SP and the Stone Tower costs 300 SP.
+
+## Capture and sacrifice
+
+Reduce an enemy priest to half health or less to immobilize them. A transport can take the captive to an altar; send your own priest there to perform the ritual. Heavy damage to your priest or altar can interrupt it. Ground transports require a connected route.
+
+Not every mission ends with the same ritual. Read its objectives and restrictions first. LAN battles also impose a sacrifice delay and use different reward/knowledge choices. See the [priest](units.en.html#priest), [altar](units.en.html#altar) and transport descriptions.
+
+## Campaigns, skirmish and LAN
+
+Campaigns follow mission briefings and unlock order. Choose Skirmish from Campaigns, set AI count, each AI's difficulty and alliances, and up to five banned units. The battle starts on random islands. Cancel returns to campaign selection.
+
+cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has neither LAN nor Edit. The official online servers no longer operate.
+
+## Difficulty and display
+
+Initially you can select Easy, Normal or Hard; Normal is the default. Easy slows enemy AI construction/production decisions and reduces resource transports. Hard gives enemies more starting SP and an extra resource transport, while reducing basic geyser reserves. Hard and above use the improved attack strategy.
+
+Completing Final Confrontation on Normal or Hard permanently unlocks Very Hard. Losing The War Begins!, Master of Whirligigs or Save the Islands! on Easy or Normal permanently unlocks Very Easy. Reset All clears these unlocks.
+
+Options controls language, volume, display, edge scrolling and long press. Desktop editions support widescreen. cpppj scales a logical 1280-wide view with FSR at large output resolutions; dotnetpj offers high resolutions when device setup succeeds. webpj follows the browser view size. Basic/enhanced output availability depends on the edition.
+
+## Saving and troubleshooting
+
+Windows desktop editions save settings, progress, custom maps and logs under `%USERPROFILE%\Saved Games\Netstorm`. Supported Linux/Mac desktop editions use `$HOME/.netstorm`. Web saves use the current origin's localStorage; clearing site data can remove them. Mod installation is explained separately in moddev.
+
+| Problem | Check first |
+| --- | --- |
+| Cannot place a unit | SP, matching energy, space, bridge connection, orientation and mission production permissions |
+| Transport stopped | Connected bridges, exhausted geyser, cargo, return location and enemy fire |
+| Input unresponsive | Briefing, context menu, chat, pause and active window |
+| No sound | Sound/music options and system settings. The web edition needs the initial click |
+| LAN connection fails | Running server, address/port, matching game and active mods, server remote acceptance |
+
+After confirmation, Reset All clears settings, campaign progress and installed mods. Desktop editions exit; the web edition reloads. Custom maps and logs remain. When reporting a problem include edition, version, mission, language, recent actions and logs. Use the [project repository](https://github.com/HJOW/NetstormReborn) for support and issue reports.

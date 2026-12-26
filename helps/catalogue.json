@@ -1,0 +1,2668 @@
+[
+  {
+    "key": "priest",
+    "group": "core",
+    "typeId": 158,
+    "name": "High Priest",
+    "cost": null,
+    "hp": 100,
+    "range": 30,
+    "image": {
+      "file": "images/priest.png",
+      "block": 88,
+      "frame": 167,
+      "width": 153,
+      "height": 122,
+      "sha256": "132552f5a577e138540c805df5506313606bd95386c4c292b5b0477c32b7da6f"
+    },
+    "descriptions": {
+      "ko": [
+        "내 사제는 퓨리로부터 오는 지식과 힘을 담는 궁극의 그릇입니다. 사제는 특별한 건물과 제단을 지을 수 있고, 다른 사제를 퓨리에게 제물로 바치는 의식도 거행합니다.",
+        "사제는 제단 위에서만 파괴될 수 있습니다. 전투 유닛으로는 죽일 수 없고, 움직이지 못하게 만들 수만 있습니다. 또한 신전이 있다면 사제의 상처는 전투 중에 서서히 회복됩니다.",
+        "사제는 또한 \"Pray\" 를 해서 데버스테이션 주문을 얻을 수 있으며, 이 주문은 100 으로 걸 수 있습니다. 사제를 오른쪽 클릭하고 \"Pray\" 를 골라 어떻게 되는지 보십시오. (멀티플레이어 전용)",
+        "내 사제를 보려면 F5 를 누르면 됩니다. 사제를 선택하려면 P 또는 R 을 한 번 누르고, 보면서 선택하려면 두 번 누르십시오.",
+        "사제의 건설 능력",
+        "새 지식을 얻기 위해 사제를 제물로 바치기"
+      ],
+      "en": [
+        "Your High Priest is the ultimate vessel of Knowledge and power from the Furies. Your Priest can build special buildings and Altars, and also performs Sacrifices of other Priests to the Furies.",
+        "A Priest can only be destroyed on an Altar. He cannot be killed by battle units, only incapacitated. Furthermore, if the Priest has a Temple his wounds will gradually heal during battle.",
+        "Priests are also able to \"Pray\" in order to acquire the Devastation Spell which they are then able to cast for 100. Right-click your Priest and choose \"Pray\" to see how this works. (Multiplayer Only)",
+        "To view your High Priest simply press F5. If you wish to select your High Priest, press P or R once, to view and select it press it twice.",
+        "The Priest's Powers of Construction Sacrificing a Priest for new Knowledge"
+      ],
+      "ja": [
+        "自分の司祭は、フューリーからの知識と力を収める究極の器です。 特別な建物や祭壇を建て、他の司祭をフューリーに捧げる儀式を行えます。",
+        "司祭を破壊できるのは祭壇の上だけです。戦闘ユニットでは殺せず、動けなくするだけです。 また、神殿があれば、戦闘中も傷は徐々に回復します。",
+        "司祭は「Pray」でデバステーションの呪文を得ることもでき、 100で使用できます。 司祭を右クリックし、「Pray」を選んでみてください。（マルチプレイヤー専用）",
+        "司祭を見るにはF5を押します。選択するには、 PまたはRを一度、見ると同時に選択するには二度押してください。",
+        "司祭の建設能力",
+        "司祭を生け贄にし、新しい知識を得る"
+      ]
+    },
+    "names": {
+      "en": "High Priest",
+      "ko": "사제",
+      "ja": "大司祭"
+    }
+  },
+  {
+    "key": "windVortex",
+    "group": "core",
+    "typeId": 123,
+    "name": "Wind Temple",
+    "cost": 5000,
+    "hp": 5000,
+    "range": null,
+    "image": {
+      "file": "images/windVortex.png",
+      "block": 53,
+      "frame": 20,
+      "width": 153,
+      "height": 122,
+      "sha256": "f25909dcc09e3444de31c6231678ef22fc90c580ff3980f8d0a12b7e59f5f130"
+    },
+    "descriptions": {
+      "ko": [
+        "레인 신전",
+        "윈드 신전",
+        "썬더 신전",
+        "신전은 각 섬에서 에너지의 궁극적인 중심입니다. 신전은 위에 나열한 세 가지 형태 중 하나를 취합니다.",
+        "신전이 서 있는 한 내 사제는 전투 중에 체력을 회복합니다. 신전은 다음과 같은 이점도 줍니다:",
+        "1. 신전이 있는 섬에서 바깥으로 다리를 놓을 수 있습니다.",
+        "2. 그 섬은 적의 건설로부터 보호됩니다. 어떤 적도 그곳에 지을 수 없습니다.",
+        "3. 수송 유닛이 스톰 크리스탈을 신전에 가져다 놓으면 스톰 파워로 바뀝니다.",
+        "4. 섬은 내가 어떤 신전을 짓든 그 신전의 테마를 반영하도록 바뀝니다.",
+        "이러한 이점은 멀티플레이어 플레이의 핵심 유닛인 아웃포스트와 거의 같습니다.",
+        "게임 중 F4 를 누르면 신전으로 이동합니다.",
+        "신전을 이용하는 방법에 대해 알아보기:",
+        "스톰 파워 얻기",
+        "골렘 만들기",
+        "에너지 생성"
+      ],
+      "en": [
+        "Rain Temple Wind Temple Thunder Temple",
+        "The Temple is the ultimate center of Energy on each island. Temples take one of three forms, as listed above.",
+        "As long as your Temple is standing, your Priest will heal during battle. They also confer the following benefits:",
+        "1. You may build bridges off of the island containing the Temple.",
+        "2. The island is warded against enemy construction. No enemy may build on it.",
+        "3. Transports may return Storm Crystals to the Temple to turn them to Storm Power.",
+        "4. The island will change to reflect the theme of which ever temple you build.",
+        "These benefits are nearly identical to the Outpost, a key unit in multiplayer play.",
+        "Hit F4 to jump to your Temple during game play.",
+        "Find out about using the Temple for: Acquiring Storm Power Making Golems Generating Energy"
+      ],
+      "ja": [
+        "レインテンプル",
+        "ウィンドテンプル",
+        "サンダーテンプル",
+        "神殿は、各島のエネルギーの究極の中心です。 上に挙げた三つの形のいずれかを取ります。",
+        "神殿がある限り、自分の司祭は戦闘中も体力を回復します。また、次の利点があります。",
+        "1. 神殿がある島から外へ橋を架けられます。",
+        "2. 島を敵の建設から守ります。敵はそこへ何も建てられません。",
+        "3. 輸送ユニットがストームクリスタルを運び込むと、ストームパワーに変わります。",
+        "4. 建てた神殿の系統を反映するよう、島の姿が変わります。",
+        "これらの利点は、マルチプレイヤーの重要なユニットである前哨基地と ほぼ同じです。",
+        "ゲーム中にF4を押すと神殿へ移動します。",
+        "神殿の使い方を見る:",
+        "ストームパワーを得る",
+        "ゴーレムを作る",
+        "エネルギーの生成"
+      ]
+    },
+    "names": {
+      "en": "Wind Temple",
+      "ko": "윈드 신전",
+      "ja": "ウィンドテンプル"
+    }
+  },
+  {
+    "key": "rainVortex",
+    "group": "core",
+    "typeId": 124,
+    "name": "Rain Temple",
+    "cost": 5000,
+    "hp": 5000,
+    "range": null,
+    "image": {
+      "file": "images/rainVortex.png",
+      "block": 54,
+      "frame": 28,
+      "width": 153,
+      "height": 122,
+      "sha256": "4e45ac00cd05d1152c58aa48ae69a89c590adba6ac3730b02d60c581f78e0064"
+    },
+    "descriptions": {
+      "ko": [
+        "레인 신전",
+        "윈드 신전",
+        "썬더 신전",
+        "신전은 각 섬에서 에너지의 궁극적인 중심입니다. 신전은 위에 나열한 세 가지 형태 중 하나를 취합니다.",
+        "신전이 서 있는 한 내 사제는 전투 중에 체력을 회복합니다. 신전은 다음과 같은 이점도 줍니다:",
+        "1. 신전이 있는 섬에서 바깥으로 다리를 놓을 수 있습니다.",
+        "2. 그 섬은 적의 건설로부터 보호됩니다. 어떤 적도 그곳에 지을 수 없습니다.",
+        "3. 수송 유닛이 스톰 크리스탈을 신전에 가져다 놓으면 스톰 파워로 바뀝니다.",
+        "4. 섬은 내가 어떤 신전을 짓든 그 신전의 테마를 반영하도록 바뀝니다.",
+        "이러한 이점은 멀티플레이어 플레이의 핵심 유닛인 아웃포스트와 거의 같습니다.",
+        "게임 중 F4 를 누르면 신전으로 이동합니다.",
+        "신전을 이용하는 방법에 대해 알아보기:",
+        "스톰 파워 얻기",
+        "골렘 만들기",
+        "에너지 생성"
+      ],
+      "en": [
+        "Rain Temple Wind Temple Thunder Temple",
+        "The Temple is the ultimate center of Energy on each island. Temples take one of three forms, as listed above.",
+        "As long as your Temple is standing, your Priest will heal during battle. They also confer the following benefits:",
+        "1. You may build bridges off of the island containing the Temple.",
+        "2. The island is warded against enemy construction. No enemy may build on it.",
+        "3. Transports may return Storm Crystals to the Temple to turn them to Storm Power.",
+        "4. The island will change to reflect the theme of which ever temple you build.",
+        "These benefits are nearly identical to the Outpost, a key unit in multiplayer play.",
+        "Hit F4 to jump to your Temple during game play.",
+        "Find out about using the Temple for: Acquiring Storm Power Making Golems Generating Energy"
+      ],
+      "ja": [
+        "レインテンプル",
+        "ウィンドテンプル",
+        "サンダーテンプル",
+        "神殿は、各島のエネルギーの究極の中心です。 上に挙げた三つの形のいずれかを取ります。",
+        "神殿がある限り、自分の司祭は戦闘中も体力を回復します。また、次の利点があります。",
+        "1. 神殿がある島から外へ橋を架けられます。",
+        "2. 島を敵の建設から守ります。敵はそこへ何も建てられません。",
+        "3. 輸送ユニットがストームクリスタルを運び込むと、ストームパワーに変わります。",
+        "4. 建てた神殿の系統を反映するよう、島の姿が変わります。",
+        "これらの利点は、マルチプレイヤーの重要なユニットである前哨基地と ほぼ同じです。",
+        "ゲーム中にF4を押すと神殿へ移動します。",
+        "神殿の使い方を見る:",
+        "ストームパワーを得る",
+        "ゴーレムを作る",
+        "エネルギーの生成"
+      ]
+    },
+    "names": {
+      "en": "Rain Temple",
+      "ko": "레인 신전",
+      "ja": "レインテンプル"
+    }
+  },
+  {
+    "key": "thunderVortex",
+    "group": "core",
+    "typeId": 125,
+    "name": "Thunder Temple",
+    "cost": 5000,
+    "hp": 5000,
+    "range": null,
+    "image": {
+      "file": "images/thunderVortex.png",
+      "block": 55,
+      "frame": 15,
+      "width": 153,
+      "height": 122,
+      "sha256": "d2978d0d5bb6187aea3aa66a356fe7929ae22c88495b8c235b8c4c92d05ef2ca"
+    },
+    "descriptions": {
+      "ko": [
+        "레인 신전",
+        "윈드 신전",
+        "썬더 신전",
+        "신전은 각 섬에서 에너지의 궁극적인 중심입니다. 신전은 위에 나열한 세 가지 형태 중 하나를 취합니다.",
+        "신전이 서 있는 한 내 사제는 전투 중에 체력을 회복합니다. 신전은 다음과 같은 이점도 줍니다:",
+        "1. 신전이 있는 섬에서 바깥으로 다리를 놓을 수 있습니다.",
+        "2. 그 섬은 적의 건설로부터 보호됩니다. 어떤 적도 그곳에 지을 수 없습니다.",
+        "3. 수송 유닛이 스톰 크리스탈을 신전에 가져다 놓으면 스톰 파워로 바뀝니다.",
+        "4. 섬은 내가 어떤 신전을 짓든 그 신전의 테마를 반영하도록 바뀝니다.",
+        "이러한 이점은 멀티플레이어 플레이의 핵심 유닛인 아웃포스트와 거의 같습니다.",
+        "게임 중 F4 를 누르면 신전으로 이동합니다.",
+        "신전을 이용하는 방법에 대해 알아보기:",
+        "스톰 파워 얻기",
+        "골렘 만들기",
+        "에너지 생성"
+      ],
+      "en": [
+        "Rain Temple Wind Temple Thunder Temple",
+        "The Temple is the ultimate center of Energy on each island. Temples take one of three forms, as listed above.",
+        "As long as your Temple is standing, your Priest will heal during battle. They also confer the following benefits:",
+        "1. You may build bridges off of the island containing the Temple.",
+        "2. The island is warded against enemy construction. No enemy may build on it.",
+        "3. Transports may return Storm Crystals to the Temple to turn them to Storm Power.",
+        "4. The island will change to reflect the theme of which ever temple you build.",
+        "These benefits are nearly identical to the Outpost, a key unit in multiplayer play.",
+        "Hit F4 to jump to your Temple during game play.",
+        "Find out about using the Temple for: Acquiring Storm Power Making Golems Generating Energy"
+      ],
+      "ja": [
+        "レインテンプル",
+        "ウィンドテンプル",
+        "サンダーテンプル",
+        "神殿は、各島のエネルギーの究極の中心です。 上に挙げた三つの形のいずれかを取ります。",
+        "神殿がある限り、自分の司祭は戦闘中も体力を回復します。また、次の利点があります。",
+        "1. 神殿がある島から外へ橋を架けられます。",
+        "2. 島を敵の建設から守ります。敵はそこへ何も建てられません。",
+        "3. 輸送ユニットがストームクリスタルを運び込むと、ストームパワーに変わります。",
+        "4. 建てた神殿の系統を反映するよう、島の姿が変わります。",
+        "これらの利点は、マルチプレイヤーの重要なユニットである前哨基地と ほぼ同じです。",
+        "ゲーム中にF4を押すと神殿へ移動します。",
+        "神殿の使い方を見る:",
+        "ストームパワーを得る",
+        "ゴーレムを作る",
+        "エネルギーの生成"
+      ]
+    },
+    "names": {
+      "en": "Thunder Temple",
+      "ko": "썬더 신전",
+      "ja": "サンダーテンプル"
+    }
+  },
+  {
+    "key": "sunFactory",
+    "group": "core",
+    "typeId": 85,
+    "name": "Sun Workshop",
+    "cost": 800,
+    "hp": 3000,
+    "range": null,
+    "image": {
+      "file": "images/sunFactory.png",
+      "block": 15,
+      "frame": 16,
+      "width": 153,
+      "height": 122,
+      "sha256": "dc1c9b9e82bf71efa0c2db7f3e1ac913c73021e18a02b03336a1c90ee11be635"
+    },
+    "descriptions": {
+      "ko": [
+        "워크샾은 전투에 쓸 유닛을 만듭니다.",
+        "전투 중에 워크샾을 지어, 사제를 제물로 바쳐 얻은 지식을 바탕으로 전투 유닛을 만들게 됩니다. 이 지식은 전투가 끝나도 이어지므로 시간이 갈수록 유닛의 다양성과 힘이 늘어날 수 있습니다.",
+        "워크샾 하나가 만들 수 있는 유닛은 몇 개뿐이니 신중히 고르십시오!",
+        "새로 지은 1단계 워크샾에는 \"생산 칸\"이 두 개 있습니다. 만들 새 지식을 고르면 칸 하나가 채워집니다. 워크샾이 무엇을 만들지 한 번 정하면 바꿀 수 없습니다.",
+        "하지만 워크샾을 업그레이드할 때마다 칸이 하나씩 늘어납니다. 업그레이드하려면 일정량의 스톰 파워를 내야 합니다.",
+        "워크샾이 유닛을 만들 때는 워크샾에서 건설 위치로 스톰 파워 줄기가 뻗어 나갑니다. 이 줄기가 알맞은 에너지와 합쳐지면 그 자리에서 유닛이 만들어집니다. 하지만 워크샾이 파괴되면, 그 워크샾을 대신할 새 워크샾을 지을 때까지 그 워크샾이 만들던 것은 아무것도 만들 수 없게 됩니다."
+      ],
+      "en": [
+        "Workshops build your units for battle.",
+        "You'll build Workshops in battle to construct combat units based on the Knowledge that you've gained from Sacrificing High Priests. This Knowledge carries over from battle to battle so that your diversity and power of units can increase over time.",
+        "Each Workshop can build only a few units so choose carefully!",
+        "On a new, Level I Workshop you'll have two \"Production Slots.\" When you choose a new Knowledge to build, you are filling up one of the slots. Once you've chosen what a Workshop will build, you can't change it.",
+        "But, you get one additional slot each time you Upgrade a Workshop. In order to Upgrade you must pay a certain amount of Storm Power.",
+        "When a Workshop creates a unit, a Storm Power Stream streaks from the Workshop to the build site. When it combines with the proper Energy the unit will be created on the spot. However, if the Workshop is destroyed you will lose the ability to build anything that Workshop was making until you build another Workshop to replace it."
+      ],
+      "ja": [
+        "ワークショップは、戦闘に使うユニットを作ります。",
+        "戦闘中にワークショップを建て、司祭を生け贄にして得た知識に 基づいて戦闘ユニットを作ります。知識は戦闘が終わっても残るため、時とともに ユニットの種類や力を増やすことができます。",
+        "一つのワークショップで作れる種類はわずかなので、慎重に選んでください！",
+        "新しいレベル1のワークショップには、生産スロットが二つあります。生産する知識を選ぶと、一つ埋まります。 一度生産対象を決めると、変更できません。",
+        "ただし、アップグレードするたびにスロットが一つ増えます。 アップグレードには、一定量のストームパワーが必要です。",
+        "生産する時は、ワークショップから建設場所へストームパワーの流れが伸びます。適切な エネルギーと合わさると、その場でユニットが形になります。ただし、ワークショップが破壊されると、 代わりを建てるまで、そこで作っていたものは何も作れなくなります。"
+      ]
+    },
+    "names": {
+      "en": "Sun Workshop",
+      "ko": "썬 워크샾",
+      "ja": "サンワークショップ"
+    }
+  },
+  {
+    "key": "windFactory",
+    "group": "core",
+    "typeId": 86,
+    "name": "Wind Workshop",
+    "cost": 1000,
+    "hp": 4000,
+    "range": null,
+    "image": {
+      "file": "images/windFactory.png",
+      "block": 16,
+      "frame": 4,
+      "width": 153,
+      "height": 122,
+      "sha256": "2599e16c6d7baf2c2f0b4c7db4c74745d73d9e2d168b0e16358af55738e3bbe1"
+    },
+    "descriptions": {
+      "ko": [
+        "워크샾은 전투에 쓸 유닛을 만듭니다.",
+        "전투 중에 워크샾을 지어, 사제를 제물로 바쳐 얻은 지식을 바탕으로 전투 유닛을 만들게 됩니다. 이 지식은 전투가 끝나도 이어지므로 시간이 갈수록 유닛의 다양성과 힘이 늘어날 수 있습니다.",
+        "워크샾 하나가 만들 수 있는 유닛은 몇 개뿐이니 신중히 고르십시오!",
+        "새로 지은 1단계 워크샾에는 \"생산 칸\"이 두 개 있습니다. 만들 새 지식을 고르면 칸 하나가 채워집니다. 워크샾이 무엇을 만들지 한 번 정하면 바꿀 수 없습니다.",
+        "하지만 워크샾을 업그레이드할 때마다 칸이 하나씩 늘어납니다. 업그레이드하려면 일정량의 스톰 파워를 내야 합니다.",
+        "워크샾이 유닛을 만들 때는 워크샾에서 건설 위치로 스톰 파워 줄기가 뻗어 나갑니다. 이 줄기가 알맞은 에너지와 합쳐지면 그 자리에서 유닛이 만들어집니다. 하지만 워크샾이 파괴되면, 그 워크샾을 대신할 새 워크샾을 지을 때까지 그 워크샾이 만들던 것은 아무것도 만들 수 없게 됩니다."
+      ],
+      "en": [
+        "Workshops build your units for battle.",
+        "You'll build Workshops in battle to construct combat units based on the Knowledge that you've gained from Sacrificing High Priests. This Knowledge carries over from battle to battle so that your diversity and power of units can increase over time.",
+        "Each Workshop can build only a few units so choose carefully!",
+        "On a new, Level I Workshop you'll have two \"Production Slots.\" When you choose a new Knowledge to build, you are filling up one of the slots. Once you've chosen what a Workshop will build, you can't change it.",
+        "But, you get one additional slot each time you Upgrade a Workshop. In order to Upgrade you must pay a certain amount of Storm Power.",
+        "When a Workshop creates a unit, a Storm Power Stream streaks from the Workshop to the build site. When it combines with the proper Energy the unit will be created on the spot. However, if the Workshop is destroyed you will lose the ability to build anything that Workshop was making until you build another Workshop to replace it."
+      ],
+      "ja": [
+        "ワークショップは、戦闘に使うユニットを作ります。",
+        "戦闘中にワークショップを建て、司祭を生け贄にして得た知識に 基づいて戦闘ユニットを作ります。知識は戦闘が終わっても残るため、時とともに ユニットの種類や力を増やすことができます。",
+        "一つのワークショップで作れる種類はわずかなので、慎重に選んでください！",
+        "新しいレベル1のワークショップには、生産スロットが二つあります。生産する知識を選ぶと、一つ埋まります。 一度生産対象を決めると、変更できません。",
+        "ただし、アップグレードするたびにスロットが一つ増えます。 アップグレードには、一定量のストームパワーが必要です。",
+        "生産する時は、ワークショップから建設場所へストームパワーの流れが伸びます。適切な エネルギーと合わさると、その場でユニットが形になります。ただし、ワークショップが破壊されると、 代わりを建てるまで、そこで作っていたものは何も作れなくなります。"
+      ]
+    },
+    "names": {
+      "en": "Wind Workshop",
+      "ko": "윈드 워크샾",
+      "ja": "ウィンドワークショップ"
+    }
+  },
+  {
+    "key": "rainFactory",
+    "group": "core",
+    "typeId": 87,
+    "name": "Rain Workshop",
+    "cost": 1000,
+    "hp": 4000,
+    "range": null,
+    "image": {
+      "file": "images/rainFactory.png",
+      "block": 17,
+      "frame": 12,
+      "width": 153,
+      "height": 122,
+      "sha256": "8a59e18ef1fccf5bf07389a5a36d999fc298703dd79d373c2f5051d4b612ff1e"
+    },
+    "descriptions": {
+      "ko": [
+        "워크샾은 전투에 쓸 유닛을 만듭니다.",
+        "전투 중에 워크샾을 지어, 사제를 제물로 바쳐 얻은 지식을 바탕으로 전투 유닛을 만들게 됩니다. 이 지식은 전투가 끝나도 이어지므로 시간이 갈수록 유닛의 다양성과 힘이 늘어날 수 있습니다.",
+        "워크샾 하나가 만들 수 있는 유닛은 몇 개뿐이니 신중히 고르십시오!",
+        "새로 지은 1단계 워크샾에는 \"생산 칸\"이 두 개 있습니다. 만들 새 지식을 고르면 칸 하나가 채워집니다. 워크샾이 무엇을 만들지 한 번 정하면 바꿀 수 없습니다.",
+        "하지만 워크샾을 업그레이드할 때마다 칸이 하나씩 늘어납니다. 업그레이드하려면 일정량의 스톰 파워를 내야 합니다.",
+        "워크샾이 유닛을 만들 때는 워크샾에서 건설 위치로 스톰 파워 줄기가 뻗어 나갑니다. 이 줄기가 알맞은 에너지와 합쳐지면 그 자리에서 유닛이 만들어집니다. 하지만 워크샾이 파괴되면, 그 워크샾을 대신할 새 워크샾을 지을 때까지 그 워크샾이 만들던 것은 아무것도 만들 수 없게 됩니다."
+      ],
+      "en": [
+        "Workshops build your units for battle.",
+        "You'll build Workshops in battle to construct combat units based on the Knowledge that you've gained from Sacrificing High Priests. This Knowledge carries over from battle to battle so that your diversity and power of units can increase over time.",
+        "Each Workshop can build only a few units so choose carefully!",
+        "On a new, Level I Workshop you'll have two \"Production Slots.\" When you choose a new Knowledge to build, you are filling up one of the slots. Once you've chosen what a Workshop will build, you can't change it.",
+        "But, you get one additional slot each time you Upgrade a Workshop. In order to Upgrade you must pay a certain amount of Storm Power.",
+        "When a Workshop creates a unit, a Storm Power Stream streaks from the Workshop to the build site. When it combines with the proper Energy the unit will be created on the spot. However, if the Workshop is destroyed you will lose the ability to build anything that Workshop was making until you build another Workshop to replace it."
+      ],
+      "ja": [
+        "ワークショップは、戦闘に使うユニットを作ります。",
+        "戦闘中にワークショップを建て、司祭を生け贄にして得た知識に 基づいて戦闘ユニットを作ります。知識は戦闘が終わっても残るため、時とともに ユニットの種類や力を増やすことができます。",
+        "一つのワークショップで作れる種類はわずかなので、慎重に選んでください！",
+        "新しいレベル1のワークショップには、生産スロットが二つあります。生産する知識を選ぶと、一つ埋まります。 一度生産対象を決めると、変更できません。",
+        "ただし、アップグレードするたびにスロットが一つ増えます。 アップグレードには、一定量のストームパワーが必要です。",
+        "生産する時は、ワークショップから建設場所へストームパワーの流れが伸びます。適切な エネルギーと合わさると、その場でユニットが形になります。ただし、ワークショップが破壊されると、 代わりを建てるまで、そこで作っていたものは何も作れなくなります。"
+      ]
+    },
+    "names": {
+      "en": "Rain Workshop",
+      "ko": "레인 워크샾",
+      "ja": "レインワークショップ"
+    }
+  },
+  {
+    "key": "thunderFactory",
+    "group": "core",
+    "typeId": 88,
+    "name": "Thunder Workshop",
+    "cost": 1000,
+    "hp": 4000,
+    "range": null,
+    "image": {
+      "file": "images/thunderFactory.png",
+      "block": 18,
+      "frame": 4,
+      "width": 153,
+      "height": 122,
+      "sha256": "46784958d932829a85eb37d230a6b758b2cfc293e3d42c6a5937892fd220418e"
+    },
+    "descriptions": {
+      "ko": [
+        "워크샾은 전투에 쓸 유닛을 만듭니다.",
+        "전투 중에 워크샾을 지어, 사제를 제물로 바쳐 얻은 지식을 바탕으로 전투 유닛을 만들게 됩니다. 이 지식은 전투가 끝나도 이어지므로 시간이 갈수록 유닛의 다양성과 힘이 늘어날 수 있습니다.",
+        "워크샾 하나가 만들 수 있는 유닛은 몇 개뿐이니 신중히 고르십시오!",
+        "새로 지은 1단계 워크샾에는 \"생산 칸\"이 두 개 있습니다. 만들 새 지식을 고르면 칸 하나가 채워집니다. 워크샾이 무엇을 만들지 한 번 정하면 바꿀 수 없습니다.",
+        "하지만 워크샾을 업그레이드할 때마다 칸이 하나씩 늘어납니다. 업그레이드하려면 일정량의 스톰 파워를 내야 합니다.",
+        "워크샾이 유닛을 만들 때는 워크샾에서 건설 위치로 스톰 파워 줄기가 뻗어 나갑니다. 이 줄기가 알맞은 에너지와 합쳐지면 그 자리에서 유닛이 만들어집니다. 하지만 워크샾이 파괴되면, 그 워크샾을 대신할 새 워크샾을 지을 때까지 그 워크샾이 만들던 것은 아무것도 만들 수 없게 됩니다."
+      ],
+      "en": [
+        "Workshops build your units for battle.",
+        "You'll build Workshops in battle to construct combat units based on the Knowledge that you've gained from Sacrificing High Priests. This Knowledge carries over from battle to battle so that your diversity and power of units can increase over time.",
+        "Each Workshop can build only a few units so choose carefully!",
+        "On a new, Level I Workshop you'll have two \"Production Slots.\" When you choose a new Knowledge to build, you are filling up one of the slots. Once you've chosen what a Workshop will build, you can't change it.",
+        "But, you get one additional slot each time you Upgrade a Workshop. In order to Upgrade you must pay a certain amount of Storm Power.",
+        "When a Workshop creates a unit, a Storm Power Stream streaks from the Workshop to the build site. When it combines with the proper Energy the unit will be created on the spot. However, if the Workshop is destroyed you will lose the ability to build anything that Workshop was making until you build another Workshop to replace it."
+      ],
+      "ja": [
+        "ワークショップは、戦闘に使うユニットを作ります。",
+        "戦闘中にワークショップを建て、司祭を生け贄にして得た知識に 基づいて戦闘ユニットを作ります。知識は戦闘が終わっても残るため、時とともに ユニットの種類や力を増やすことができます。",
+        "一つのワークショップで作れる種類はわずかなので、慎重に選んでください！",
+        "新しいレベル1のワークショップには、生産スロットが二つあります。生産する知識を選ぶと、一つ埋まります。 一度生産対象を決めると、変更できません。",
+        "ただし、アップグレードするたびにスロットが一つ増えます。 アップグレードには、一定量のストームパワーが必要です。",
+        "生産する時は、ワークショップから建設場所へストームパワーの流れが伸びます。適切な エネルギーと合わさると、その場でユニットが形になります。ただし、ワークショップが破壊されると、 代わりを建てるまで、そこで作っていたものは何も作れなくなります。"
+      ]
+    },
+    "names": {
+      "en": "Thunder Workshop",
+      "ko": "썬더 워크샾",
+      "ja": "サンダーワークショップ"
+    }
+  },
+  {
+    "key": "altar",
+    "group": "core",
+    "typeId": 164,
+    "name": "Altar",
+    "cost": 500,
+    "hp": 1500,
+    "range": null,
+    "image": {
+      "file": "images/altar.png",
+      "block": 94,
+      "frame": 89,
+      "width": 153,
+      "height": 122,
+      "sha256": "40feedac7c484e234aba8eb42cc9b328b261cbd952c18bab44e2aeb1c3fd66ec"
+    },
+    "descriptions": {
+      "ko": [
+        "제단을 이용해 붙잡은 퓨리에게 제물로 바치십시오.",
+        "사제는 제단을 지을 수 있습니다. 각 제단에는 룬이 다섯 개 - 썬, 윈드, 레인, 썬더, 스톰 - 있으며, 제물 의식을 마치려면 이 룬을 모두 채워야 합니다. 룬이 하나 채워질 때마다 받치고 있던 다리 하나가 중앙에서 물러나고, 다섯 개가 모두 사라지면 적 사제가 심연으로 추락합니다.",
+        "캠페인에서는 적 사제를 모두 제물로 바치면 대체로 미션이 성공적으로 끝납니다.",
+        "멀티플레이어 모드에서 제물을 바치는 일은 의미가 조금 다릅니다. 퓨리에게서 지식을 얻기 위해 제물을 바칩니다. 더 높은 단계의 유닛을 얻으려면 (제물을 바쳐서) 제단을 업그레이드해야 합니다. 업그레이드된 제단(2단계 제단과 3단계 제단이 있습니다)은 게임이 끝난 뒤에도 내 섬에 남습니다. (본거지 섬에 있지 않은 제단은 업그레이드할 수 없다는 점에 주의하십시오.) 제단의 단계는 퓨리에게서 얻으려는 유닛의 단계와 같아야 합니다. 여기 모든 유닛과 그 단계를 보여 주는 표가 있습니다.",
+        "참고: 제단이 파괴되면 붙잡힌 사제는 풀려납니다.",
+        "사제를 붙잡아 제물로 바치는 방법을 알아보려면 여기를 누르십시오."
+      ],
+      "en": [
+        "Use your Altar to Sacrifice captured Furies.",
+        "Your Priest can build an Altar. Each Altar has five runes - Sun, Wind, Rain, Thunder and Storm - which must be filled in order to complete a Sacrifice. As each rune is filled, one of the supporting bridges leaves the center and when all five are gone, the enemy Priest plunges into the abyss.",
+        "In the Campaign when you Sacrifice all the enemy Priests, the mission will usually end successfully.",
+        "In Multiplayer mode Sacrificing has a different meaning. You Sacrifice to get Knowledge from the Furies. In order to get higher level units, you must Upgrade your Altar (by Sacrificing). The Upgraded Altar (there is a level two and a level three Altar) will stay with your island from game to game. (Note that you will not be able to Upgrade an Altar that is not on your home island.) Your Altar's level must match the level of the unit you're trying to get from the Furies. Here is a table of every unit and its level.",
+        "Note that when an Altar is destroyed, a captive Priest will go free.",
+        "Click here for to learn How To Capture and Sacrifice a Priest."
+      ],
+      "ja": [
+        "祭壇を使い、捕らえたフューリーへの生け贄に捧げてください。",
+        "司祭は祭壇を建てられます。祭壇にはサン、ウィンド、レイン、サンダー、ストームの五つのルーンがあり、儀式を終えるには、 すべてを満たす必要があります。一つ満ちるたびに支えの橋が中央から引き、 五つすべてがなくなると、敵の司祭は深淵に落ちます。",
+        "キャンペーンでは、敵の司祭を全員生け贄にすると、 通常はミッションが成功します。",
+        "マルチプレイヤーでは、生け贄の意味が少し異なります。フューリーから知識を得るために 捧げます。上位のユニットを得るには、生け贄によって祭壇をアップグレードする必要があります。 アップグレードされた祭壇（レベル2とレベル3）は、ゲーム終了後も自分の島に残ります。 （本島以外の祭壇はアップグレードできないことに注意してください。） 祭壇のレベルは、フューリーから得たいユニットのレベルと同じである必要があります。 すべてのユニットとレベルを示す一覧があります。",
+        "注意: 祭壇が破壊されると、捕らえられていた司祭は解放されます。",
+        "司祭を捕らえて生け贄にする手順を見るには、ここを押してください。"
+      ]
+    },
+    "names": {
+      "en": "Altar",
+      "ko": "제단",
+      "ja": "祭壇"
+    }
+  },
+  {
+    "key": "outpost",
+    "group": "core",
+    "typeId": 126,
+    "name": "Outpost",
+    "cost": 600,
+    "hp": 2000,
+    "range": null,
+    "image": {
+      "file": "images/outpost.png",
+      "block": 56,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "6b0b01252213c361fec17c94a283c8dfa94f159cfc8d420ce80e7e3112bd0220"
+    },
+    "descriptions": {
+      "ko": [
+        "아웃포스트는 멀티플레이어 플레이에서 섬에 대한 지배권을 줍니다.",
+        "멀티플레이어 게임에서는 사제로 섬에 아웃포스트를 만들어 그 섬을 차지하십시오. 아웃포스트를 만들면 네 가지 이점을 얻습니다:",
+        "1. 아웃포스트가 있는 섬에서 바깥으로 다리를 놓을 수 있습니다.",
+        "2. 그 섬은 적의 건설로부터 보호됩니다. 어떤 적도 그곳에 지을 수 없습니다.",
+        "3. 수송 유닛이 스톰 크리스탈을 아웃포스트에 가져다 놓으면 스톰 파워로 바뀝니다.",
+        "4. 워크샾에서 먼 거리를 이동해 올 필요 없이, 아웃포스트에서 곧바로 유닛을 순간이동시킬 수 있습니다.",
+        "섬 지배 규칙은 이렇습니다: 한 섬에 아웃포스트를 가장 많이 가진 플레이어가 그 섬을 지배합니다. 두 플레이어가 동시에 지으면, 한쪽이 그곳에 아웃포스트를 하나 더 만들 때까지 섬은 주인 없는 상태로 남을 수 있습니다.",
+        "아웃포스트는 멀티플레이어 게임에서만 쓸 수 있습니다.",
+        "참고: 아웃포스트를 지은 섬은 내 신전의 테마를 반영합니다."
+      ],
+      "en": [
+        "Outposts give you control over an island in Multiplayer play.",
+        "Use your Priest to create Outposts on islands in multiplayer games and take them over. When an Outpost is created you gain four benefits:",
+        "1. You may build bridges off of the island containing the Outpost.",
+        "2. The island is warded against enemy construction. No enemy may build on it.",
+        "3. Transports may return Storm Crystals to the Outpost to turn them to Storm Power.",
+        "4. Units can be teleported directly from an Outpost, rather than having to travel the entire distance from your Workshops.",
+        "The rule for island domination is: The player with the most Outposts on an island dominates. If two players build simultaneously, the island may still remain unowned until one player creates another Outpost there.",
+        "Outposts are only available in multiplayer games.",
+        "Note: The island you build an outpost on will reflect the theme of your Temple."
+      ],
+      "ja": [
+        "前哨基地は、マルチプレイヤーで島の支配権をもたらします。",
+        "司祭で島に前哨基地を建て、占領しましょう。 四つの利点があります。",
+        "1. 前哨基地がある島から、外へ橋を架けられます。",
+        "2. 島を敵の建設から守ります。敵はそこへ何も建てられません。",
+        "3. 輸送ユニットがストームクリスタルを運び込むと、ストームパワーに変わります。",
+        "4. ワークショップから長い距離を移動する代わりに、前哨基地から直接ユニットを転送できます。",
+        "島の支配ルールは次のとおりです。最も多くの前哨基地を持つプレイヤーが支配します。二人が 同時に建てた場合は、どちらかが追加で一つ建てるまで、無所属のままになることがあります。",
+        "前哨基地は、マルチプレイヤーでのみ使えます。",
+        "注意: 前哨基地を建てた島は、自分の神殿の系統を反映します。"
+      ]
+    },
+    "names": {
+      "en": "Outpost",
+      "ko": "아웃포스트",
+      "ja": "前哨基地"
+    }
+  },
+  {
+    "key": "windBattery",
+    "group": "economy",
+    "typeId": 75,
+    "name": "Wind Generator",
+    "cost": 400,
+    "hp": 700,
+    "range": null,
+    "image": {
+      "file": "images/windBattery.png",
+      "block": 5,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "ac4f8a5dd1523c2fa17ad4649cfc2ef46179715d2f3e300fd25c3e4df73ffb99"
+    },
+    "descriptions": {
+      "ko": [
+        "윈드 제네레이터는 주변 반경 안으로 윈드 에너지를 퍼뜨립니다.",
+        "윈드 에너지의 기호는 입니다.",
+        "왼쪽 클릭하면 그것이 만들어 내는 에너지를 볼 수 있습니다.",
+        "전투에서 윈드 계열 유닛을 지으려면 윈드 제네레이터가 필요합니다.",
+        "멀티플레이어 모드에서는 유닛을 오른쪽 클릭하고 Meltdown 을 골라 폭발시키면 적 유닛에 약간의 피해를 주거나 다리를 뚫을 수 있습니다."
+      ],
+      "en": [
+        "A Wind Generator spreads Wind Energy in a radius around it.",
+        "The symbol for Wind Energy is .",
+        "Left-click to see the Energy it produces.",
+        "You'll need Wind Generators to build Wind-aligned units in battle.",
+        "In Multiplayer mode you can cause it to Meltdown to slightly damage enemy units or break through bridges by right-clicking the unit and selecting Meltdown."
+      ],
+      "ja": [
+        "ウィンドジェネレーターは、周囲の範囲へウィンドのエネルギーを 供給します。",
+        "ウィンドエネルギーの記号はです。",
+        "左クリックすると、生成するエネルギーを確認できます。",
+        "戦闘でウィンドのユニットを建設するには、ウィンドジェネレーターが必要です。",
+        "マルチプレイヤーでは、右クリックしてMeltdownを選ぶと爆発させられます。敵に少し損害を与えたり、 橋に穴を開けたりできます。"
+      ]
+    },
+    "names": {
+      "en": "Wind Generator",
+      "ko": "윈드 제네레이터",
+      "ja": "ウィンドジェネレーター"
+    }
+  },
+  {
+    "key": "rainBattery",
+    "group": "economy",
+    "typeId": 76,
+    "name": "Rain Generator",
+    "cost": 400,
+    "hp": 700,
+    "range": null,
+    "image": {
+      "file": "images/rainBattery.png",
+      "block": 6,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "ac4f8a5dd1523c2fa17ad4649cfc2ef46179715d2f3e300fd25c3e4df73ffb99"
+    },
+    "descriptions": {
+      "ko": [
+        "레인 제네레이터는 주변 반경 안으로 레인 에너지를 퍼뜨립니다.",
+        "레인 에너지의 기호는 입니다.",
+        "왼쪽 클릭하면 그것이 만들어 내는 에너지를 볼 수 있습니다.",
+        "전투에서 레인 계열 유닛을 지으려면 레인 제네레이터가 필요합니다.",
+        "멀티플레이어 모드에서는 유닛을 오른쪽 클릭하고 Meltdown 을 골라 폭발시키면 적 유닛에 약간의 피해를 주거나 다리를 뚫을 수 있습니다."
+      ],
+      "en": [
+        "A Rain Generator spreads Rain Energy in a radius around it.",
+        "The symbol for Rain Energy is .",
+        "Left-click to see the Energy it produces.",
+        "You'll need Rain Generators to build Rain-aligned units in battle.",
+        "In Multiplayer mode you can cause it to Meltdown to slightly damage enemy units or break through bridges by right-clicking the unit and selecting Meltdown."
+      ],
+      "ja": [
+        "レインジェネレーターは、周囲の範囲へレインのエネルギーを 供給します。",
+        "レインエネルギーの記号はです。",
+        "左クリックすると、生成するエネルギーを確認できます。",
+        "戦闘でレインのユニットを建設するには、レインジェネレーターが必要です。",
+        "マルチプレイヤーでは、右クリックしてMeltdownを選ぶと爆発させられます。敵に少し損害を与えたり、 橋に穴を開けたりできます。"
+      ]
+    },
+    "names": {
+      "en": "Rain Generator",
+      "ko": "레인 제네레이터",
+      "ja": "レインジェネレーター"
+    }
+  },
+  {
+    "key": "thunderBattery",
+    "group": "economy",
+    "typeId": 77,
+    "name": "Thunder Generator",
+    "cost": 400,
+    "hp": 700,
+    "range": null,
+    "image": {
+      "file": "images/thunderBattery.png",
+      "block": 7,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "ac4f8a5dd1523c2fa17ad4649cfc2ef46179715d2f3e300fd25c3e4df73ffb99"
+    },
+    "descriptions": {
+      "ko": [
+        "썬더 제네레이터는 주변 반경 안으로 썬더 에너지를 퍼뜨립니다.",
+        "썬더 에너지의 기호는 입니다.",
+        "왼쪽 클릭하면 그것이 만들어 내는 에너지를 볼 수 있습니다.",
+        "전투에서 썬더 계열 유닛을 지으려면 썬더 제네레이터가 필요합니다.",
+        "멀티플레이어 모드에서는 유닛을 오른쪽 클릭하고 Meltdown 을 골라 폭발시키면 적 유닛에 약간의 피해를 주거나 다리를 뚫을 수 있습니다."
+      ],
+      "en": [
+        "A Thunder Generator spreads Thunder Energy in a radius around it.",
+        "The symbol for Thunder Energy is .",
+        "Left-click to see the Energy it produces.",
+        "You'll need Thunder Generators to build Thunder-aligned units in battle.",
+        "In Multiplayer mode you can cause it to Meltdown to slightly damage enemy units or break through bridges by right-clicking the unit and selecting Meltdown."
+      ],
+      "ja": [
+        "サンダージェネレーターは、周囲の範囲へサンダーのエネルギーを 供給します。",
+        "サンダーエネルギーの記号はです。",
+        "左クリックすると、生成するエネルギーを確認できます。",
+        "戦闘でサンダーのユニットを建設するには、サンダージェネレーターが必要です。",
+        "マルチプレイヤーでは、右クリックしてMeltdownを選ぶと爆発させられます。敵に少し損害を与えたり、 橋に穴を開けたりできます。"
+      ]
+    },
+    "names": {
+      "en": "Thunder Generator",
+      "ko": "썬더 제네레이터",
+      "ja": "サンダージェネレーター"
+    }
+  },
+  {
+    "key": "sunWalker",
+    "group": "economy",
+    "typeId": 133,
+    "name": "Golem",
+    "cost": null,
+    "hp": 50,
+    "range": null,
+    "image": {
+      "file": "images/sunWalker.png",
+      "block": 63,
+      "frame": 65,
+      "width": 153,
+      "height": 122,
+      "sha256": "af62b634c0ad318cb6e9738896bf674542212d335f3ace4f555d17eea9fd07c8"
+    },
+    "descriptions": {
+      "ko": [
+        "골렘은 화물을 나르는 지상 수송 유닛입니다. 스톰 파워 수집, 사제 포획, 주문 획득과 사용에 안성맞춤입니다.",
+        "신전이 만들어 내는, 내 편에 서는 초자연적인 하인입니다. 퓨리가 내리는 개인적인 선물입니다.",
+        "주의하십시오: 골렘은 멍청해서 다리가 부서져 있으면 그대로 걸어서 떨어집니다. 다른 모든 수송 유닛은 추락해 죽기 전에 멈춥니다.",
+        "기억하십시오: 수송 유닛은 사제와 스톰 크리스탈을 동시에 실을 수 없습니다."
+      ],
+      "en": [
+        "The Golem is a Ground Transport which carries cargo. He's ideal for gathering Storm Power, for capturing High Priests, and for collecting and casting Spells.",
+        "A supernatural servant generated by the Temple for your aid. A personal gift from the Furies.",
+        "Be aware: Golem are dumb, and they will walk straight off a bridge if it is broken. All other Transports stop before falling to their deaths.",
+        "Remember: Transports cannot carry both a Priest and a Storm Crystal at the same time."
+      ],
+      "ja": [
+        "ゴーレムは貨物を運ぶ地上輸送ユニットで、ストームパワーの収集、 司祭の捕獲、呪文の取得と使用に最適です。",
+        "神殿が生み出す超自然の従者であり、フューリーからの個人的な贈り物です。",
+        "注意: ゴーレムは愚かなため、壊れた橋からそのまま歩いて落ちます。他の輸送ユニットは、落ちる前に止まります。",
+        "注意: 輸送ユニットは、司祭とストームクリスタルを同時には運べません。"
+      ]
+    },
+    "names": {
+      "en": "Golem",
+      "ko": "골렘",
+      "ja": "ゴーレム"
+    }
+  },
+  {
+    "key": "windWalker",
+    "group": "economy",
+    "typeId": 137,
+    "name": "Sail Skater",
+    "cost": 600,
+    "hp": 100,
+    "range": null,
+    "image": {
+      "file": "images/windWalker.png",
+      "block": 67,
+      "frame": 36,
+      "width": 153,
+      "height": 122,
+      "sha256": "618e0f5fec310748ca966b225a2daf7dd578b661a22bf5efb853db026408acb1"
+    },
+    "descriptions": {
+      "ko": [
+        "세일 스케이터는 지상 수송 유닛으로, 스톰 파워 수집, 사제 포획, 주문 획득과 사용에 안성맞춤입니다.",
+        "세일 스케이터는 지상 수송 유닛 중에서 가장 빠릅니다.",
+        "기억하십시오: 수송 유닛은 사제와 스톰 크리스탈을 동시에 실을 수 없습니다."
+      ],
+      "en": [
+        "The Sail Skater is a Ground Transport ideal for gathering Storm Power, for capturing High Priests, and for collecting and casting Spells.",
+        "The Sail Skater is the speediest of the Ground Transports.",
+        "Remember: Transports cannot carry both a Priest and a Storm Crystal at the same time."
+      ],
+      "ja": [
+        "セイルスケーターは地上輸送ユニットで、ストームパワーの収集、 司祭の捕獲、呪文の取得と使用に最適です。",
+        "地上輸送ユニットの中で最も高速です。",
+        "注意: 輸送ユニットは、司祭とストームクリスタルを同時には運べません。"
+      ]
+    },
+    "names": {
+      "en": "Sail Skater",
+      "ko": "세일 스케이터",
+      "ja": "セイルスケーター"
+    }
+  },
+  {
+    "key": "rainWalker",
+    "group": "economy",
+    "typeId": 156,
+    "name": "Crystal Crab",
+    "cost": 500,
+    "hp": 200,
+    "range": null,
+    "image": {
+      "file": "images/rainWalker.png",
+      "block": 86,
+      "frame": 20,
+      "width": 153,
+      "height": 122,
+      "sha256": "aefd3b5ae022539faf5be48db912a4346443e48f7f0ecbca38726148556ecd6f"
+    },
+    "descriptions": {
+      "ko": [
+        "크리스탈 크랩은 지상 수송 유닛으로, 스톰 파워 수집, 사제 포획, 주문 획득과 사용에 안성맞춤입니다.",
+        "튼튼하고 빠릅니다. 같은 크랩이 아닌 다른 수송 유닛을 만나면 그것을 기절시키고, 사제든 스톰 크리스탈이든 싣고 있는 것을 빼앗습니다.",
+        "또한 밑의 다리가 위험해지면 더 안전한 곳으로 옮겨 갈 만큼 영리합니다.",
+        "기억하십시오: 수송 유닛은 사제와 스톰 크리스탈을 동시에 실을 수 없습니다."
+      ],
+      "en": [
+        "The Crystal Crab is a Ground Transport ideal for gathering Storm Power, for capturing High Priests, and for collecting and casting Spells.",
+        "It is sturdy, and quick. If it encounters another Transport other than a fellow Crab, it will stun it, and steal what it's carrying, whether Priest or Storm Crystal.",
+        "It is also smart enough to move to a safer location if the bridge underneath it becomes dangerous.",
+        "Remember: Transports cannot carry both a Priest and a Storm Crystal at the same time."
+      ],
+      "ja": [
+        "クリスタルクラブは地上輸送ユニットで、ストームパワーの収集、 司祭の捕獲、呪文の取得と使用に最適です。",
+        "丈夫で高速です。他のクリスタルクラブ以外の輸送ユニットに出会うと、気絶させ、司祭やストームクリスタルなどの 貨物を奪います。",
+        "足元の橋が危険になると、安全な場所へ移動するほど賢くもあります。",
+        "注意: 輸送ユニットは、司祭とストームクリスタルを同時には運べません。"
+      ]
+    },
+    "names": {
+      "en": "Crystal Crab",
+      "ko": "크리스탈 크랩",
+      "ja": "クリスタルクラブ"
+    }
+  },
+  {
+    "key": "bulf",
+    "group": "economy",
+    "typeId": 135,
+    "name": "Bulf",
+    "cost": 500,
+    "hp": 800,
+    "range": null,
+    "image": {
+      "file": "images/bulf.png",
+      "block": 65,
+      "frame": 80,
+      "width": 153,
+      "height": 122,
+      "sha256": "61698c700701cced93f0dae92798f65bf5848fdf38b4820a678b7bde6dba491a"
+    },
+    "descriptions": {
+      "ko": [
+        "벌프는 지상 수송 유닛으로, 스톰 파워 수집, 사제 포획, 주문 획득과 사용에 안성맞춤입니다.",
+        "님버스에서 가장 튼튼한 수송 유닛이지만 꽤 느립니다.",
+        "기억하십시오: 수송 유닛은 사제와 스톰 크리스탈을 동시에 실을 수 없습니다."
+      ],
+      "en": [
+        "The Bulf is a Ground Transport ideal for gathering Storm Power, for capturing High Priests, and for collecting and casting Spells.",
+        "It is the toughest Transport in Nimbus, but quite slow.",
+        "Remember: Transports cannot carry both a Priest and a Storm Crystal at the same time."
+      ],
+      "ja": [
+        "ブルフは地上輸送ユニットで、ストームパワーの収集、 司祭の捕獲、呪文の取得と使用に最適です。",
+        "ニンバスで最も丈夫な輸送ユニットですが、かなり低速です。",
+        "注意: 輸送ユニットは、司祭とストームクリスタルを同時には運べません。"
+      ]
+    },
+    "names": {
+      "en": "Bulf",
+      "ko": "벌프",
+      "ja": "ブルフ"
+    }
+  },
+  {
+    "key": "sunBalloon",
+    "group": "economy",
+    "typeId": 111,
+    "name": "Balloon",
+    "cost": 600,
+    "hp": 100,
+    "range": null,
+    "image": {
+      "file": "images/sunBalloon.png",
+      "block": 41,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "a85adf9a300f6b6e1bdbf4bb579eaf72570305df1153478c5bf6442587f722d2"
+    },
+    "descriptions": {
+      "ko": [
+        "벌룬은 공중 수송 유닛으로, 스톰 파워 수집, 사제 포획, 주문 획득과 사용에 안성맞춤입니다.",
+        "벌룬은 하늘을 날기 때문에 돌아다니는 데 다리가 필요 없지만 조심하십시오. 적의 공격 몇 번이면 비누 거품처럼 터져 버립니다.",
+        "기억하십시오: 수송 유닛은 사제와 스톰 크리스탈을 동시에 실을 수 없습니다."
+      ],
+      "en": [
+        "The Balloon is an Aerial Transport ideal for gathering Storm Power, for capturing High Priests, and for collecting and casting Spells.",
+        "Because the Balloon is airborne, it doesn't need bridges to move around, but be careful: a few enemy hits will pop it like a soap bubble.",
+        "Remember: Transports cannot carry both a Priest and a Storm Crystal at the same time."
+      ],
+      "ja": [
+        "バルーンは航空輸送ユニットで、ストームパワーの収集、 司祭の捕獲、呪文の取得と使用に最適です。",
+        "空を飛ぶため、移動に 橋は必要ありません。ただし、敵の攻撃を数回受けるだけで、泡のように破裂します。",
+        "注意: 輸送ユニットは、司祭とストームクリスタルを同時には運べません。"
+      ]
+    },
+    "names": {
+      "en": "Balloon",
+      "ko": "벌룬",
+      "ja": "バルーン"
+    }
+  },
+  {
+    "key": "windBalloon",
+    "group": "economy",
+    "typeId": 141,
+    "name": "Air Ship",
+    "cost": 1200,
+    "hp": 655,
+    "range": null,
+    "image": {
+      "file": "images/windBalloon.png",
+      "block": 71,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "43c3a25bd894dceacf3be7f6ed960f666cc463f2eea6b10835624e18146c6fd0"
+    },
+    "descriptions": {
+      "ko": [
+        "에어 쉽은 공중 수송 유닛으로, 스톰 파워 수집, 사제 포획, 주문 획득과 사용에 안성맞춤입니다.",
+        "벌룬에 비해 훨씬 튼튼하고 빠릅니다.",
+        "에어 쉽은 하늘을 날기 때문에 돌아다니는 데 다리가 필요 없습니다.",
+        "기억하십시오: 수송 유닛은 사제와 스톰 크리스탈을 동시에 실을 수 없습니다."
+      ],
+      "en": [
+        "The Air Ship is an Aerial Transport ideal for gathering Storm Power, for capturing High Priests, and for collecting and casting Spells.",
+        "Compared to the Balloon, it is much sturdier, and faster.",
+        "Because the Air Ship is airborne, it doesn't need bridges to move around.",
+        "Remember: Transports cannot carry both a Priest and a Storm Crystal at the same time."
+      ],
+      "ja": [
+        "飛行船は航空輸送ユニットで、ストームパワーの収集、 司祭の捕獲、呪文の取得と使用に最適です。",
+        "バルーンと比べて、 はるかに丈夫で高速です。",
+        "空を飛ぶため、移動に 橋は必要ありません。",
+        "注意: 輸送ユニットは、司祭とストームクリスタルを同時には運べません。"
+      ]
+    },
+    "names": {
+      "en": "Air Ship",
+      "ko": "에어 쉽",
+      "ja": "飛行船"
+    }
+  },
+  {
+    "key": "rainBalloon",
+    "group": "economy",
+    "typeId": 146,
+    "name": "Cloud Floater",
+    "cost": 1000,
+    "hp": 200,
+    "range": null,
+    "image": {
+      "file": "images/rainBalloon.png",
+      "block": 76,
+      "frame": 20,
+      "width": 153,
+      "height": 122,
+      "sha256": "b06b80ac095bacad4cf284f04bea47568a65a98603bef9e3b75560b5bac60b13"
+    },
+    "descriptions": {
+      "ko": [
+        "클라우드 플로터는 공중 수송 유닛으로, 스톰 파워 수집, 사제 포획, 주문 획득과 사용에 안성맞춤입니다.",
+        "플로터는 꽤 튼튼하지만 비쌉니다. 클라우드 플로터는 실체가 희박해 맞히기가 매우 어려워 적의 사격이 실제로 맞는 일이 드뭅니다.",
+        "하늘을 날기 때문에 돌아다니는 데 다리가 필요 없습니다.",
+        "기억하십시오: 수송 유닛은 사제와 스톰 크리스탈을 동시에 실을 수 없습니다."
+      ],
+      "en": [
+        "The Cloud Floater is an Aerial Transport ideal for gathering Storm Power, for capturing High Priests, and for collecting and casting Spells.",
+        "The Floater is quite sturdy, but it is expensive. The Cloud Floater is very difficult to hit due to its insubstantial nature, and enemy shots seldom actually hit it.",
+        "Because it is airborne, it doesn't need bridges to move around.",
+        "Remember: Transports cannot carry both a Priest and a Storm Crystal at the same time."
+      ],
+      "ja": [
+        "クラウドフローターは航空輸送ユニットで、 ストームパワーの収集、司祭の捕獲、 呪文の取得と使用に最適です。",
+        "かなり丈夫ですが、高価です。実体が希薄なため、敵の射撃が 実際に命中することはまれです。",
+        "空を飛ぶため、移動に 橋は必要ありません。",
+        "注意: 輸送ユニットは、司祭とストームクリスタルを同時には運べません。"
+      ]
+    },
+    "names": {
+      "en": "Cloud Floater",
+      "ko": "클라우드 플로터",
+      "ja": "クラウドフローター"
+    }
+  },
+  {
+    "key": "sunArcher",
+    "group": "attack",
+    "typeId": 71,
+    "name": "Sun Disc Thrower",
+    "cost": 200,
+    "hp": 300,
+    "range": 9,
+    "image": {
+      "file": "images/sunArcher.png",
+      "block": 1,
+      "frame": 34,
+      "width": 153,
+      "height": 122,
+      "sha256": "11bc7bcf2034f03db45e9ea0f664b92323e3a4105a79577bfaaa543599a035ff"
+    },
+    "descriptions": {
+      "ko": [
+        "썬 디스크 발사기는 근거리에서 모든 방향으로 발사합니다. 공중 공격을 막는 데 반드시 필요합니다.",
+        "거대한 회전 팔이 폭발하는 접시를 완벽한 정밀도로 던집니다."
+      ],
+      "en": [
+        "The Sun Disc Thrower fires in any direction at short range. It is crucial for defense against air attack.",
+        "A massive rotor arm flings the exploding saucers with perfect precision."
+      ],
+      "ja": [
+        "サンディスクスロワーは、近距離で全方向に発射します。航空攻撃への防衛に欠かせません。",
+        "巨大な回転アームが、爆発するディスクを正確無比に投げます。"
+      ]
+    },
+    "names": {
+      "en": "Sun Disc Thrower",
+      "ko": "썬 디스크 발사기",
+      "ja": "サンディスクスロワー"
+    }
+  },
+  {
+    "key": "sunCannon",
+    "group": "attack",
+    "typeId": 128,
+    "name": "Sun Cannon",
+    "cost": 400,
+    "hp": 600,
+    "range": 20,
+    "image": {
+      "file": "images/sunCannon.png",
+      "block": 58,
+      "frame": 28,
+      "width": 153,
+      "height": 122,
+      "sha256": "74b7d41a170c12cea86ddbf29443779a4eb416060ae1f4fcf19d87f9017c5310"
+    },
+    "descriptions": {
+      "ko": [
+        "썬 캐논은 정북, 정남, 정동, 정서 방향으로 곧게 사격합니다.",
+        "한 발당 썬 디스크 발사기보다 더 큰 피해를 주고 더 많은 피해를 견딜 수도 있지만, 발사 빈도는 낮습니다. 캐논은 적을 향해 스스로 회전합니다."
+      ],
+      "en": [
+        "The Sun Cannon shoots straight north, south, east, or west.",
+        "It inflicts more damage per shot than the Sun Disc Thrower, and it can suffer more damage than a Sun Disc Thrower, too, but fires less often. The Cannon will rotate itself to target an enemy."
+      ],
+      "ja": [
+        "サンキャノンは、東西南北の四方向にまっすぐ射撃します。",
+        "一発あたりの損害はサンディスクスロワーより大きく、耐久力もありますが、 発射間隔は長くなります。敵の方向へ自動的に旋回します。"
+      ]
+    },
+    "names": {
+      "en": "Sun Cannon",
+      "ko": "썬 캐논",
+      "ja": "サンキャノン"
+    }
+  },
+  {
+    "key": "windArcher",
+    "group": "attack",
+    "typeId": 140,
+    "name": "Crossbow",
+    "cost": 550,
+    "hp": 490,
+    "range": 16,
+    "image": {
+      "file": "images/windArcher.png",
+      "block": 70,
+      "frame": 100,
+      "width": 153,
+      "height": 122,
+      "sha256": "5c9ea42b3a4d5ed065ec1837ac1b3cdeb7e7ca1ff667c8efb48df6830ba99e62"
+    },
+    "descriptions": {
+      "ko": [
+        "크로스보우는 스스로 조준하는 사격 유닛입니다.",
+        "건설을 준비하는 동안 오른쪽 클릭으로 네 방향 중 하나로 조준 방향을 정할 수 있습니다. 크로스보우는 부채꼴 안에서 가장 가까운 유닛을 목표로 삼습니다. 공중 공격을 막아 내는 데 필수적이며, 정확하고 묵직한 일격을 날립니다."
+      ],
+      "en": [
+        "The Crossbow is a self-aiming Shooter.",
+        "As you're preparing to build it, right-click to aim it in one of four directions. The Crossbow will target the closest unit in an arc. Crucial to fending off attacks by air, the Crossbow packs a precise wallop."
+      ],
+      "ja": [
+        "クロスボウは、自動照準の射撃ユニットです。",
+        "配置前の右クリックで、四方向のいずれかに向きを決められます。 射界の中の最も近いユニットを狙います。航空攻撃への防衛に 欠かせず、正確で重い一撃を放ちます。"
+      ]
+    },
+    "names": {
+      "en": "Crossbow",
+      "ko": "크로스보우",
+      "ja": "クロスボウ"
+    }
+  },
+  {
+    "key": "rainCannon",
+    "group": "attack",
+    "typeId": 129,
+    "name": "Ice Cannon",
+    "cost": 600,
+    "hp": 600,
+    "range": 30,
+    "image": {
+      "file": "images/rainCannon.png",
+      "block": 59,
+      "frame": 12,
+      "width": 152,
+      "height": 122,
+      "sha256": "67667fd35b3a5539999678078f314c89ce4563d7ee4b24a25a5079f801086013"
+    },
+    "descriptions": {
+      "ko": [
+        "아이스 캐논은 뭉쳐 있는 적 지상 유닛을 노리기에 알맞은 사격 유닛입니다.",
+        "피해는 작습니다. 쏘려는 방향으로 맞춰 놓아야 합니다. 하지만 좋은 점으로, 포격이 명중하면 파편으로 갈라져 주변의 다른 목표에도 피해를 주니 그에 맞춰 전략을 세우십시오.",
+        "건설을 준비하는 동안 오른쪽 클릭으로 아이스 캐논을 북, 남, 동, 서로 회전시킬 수 있습니다."
+      ],
+      "en": [
+        "The Ice Cannon is a Shooter, ideal for targeting clustered enemy ground units.",
+        "It inflicts light damage. You must orient it in the direction you wish it to shoot. But on the upside, its artillery fire splinters into shrapnel on impact, damaging other nearby targets: strategize appropriately.",
+        "As you're preparing to build it, right-click to rotate the Ice Cannon north, south, east or west."
+      ],
+      "ja": [
+        "アイスキャノンは、密集した地上の敵に適した射撃ユニットです。",
+        "損害は小さく、撃つ方向へ向きを合わせる必要があります。 一方、命中すると破片となり、周囲の他の目標にも損害を与えます。それを生かして、 戦略を立てましょう。",
+        "配置前の右クリックで、東西南北へ回転できます。"
+      ]
+    },
+    "names": {
+      "en": "Ice Cannon",
+      "ko": "아이스 캐논",
+      "ja": "アイスキャノン"
+    }
+  },
+  {
+    "key": "thunderArcher",
+    "group": "attack",
+    "typeId": 148,
+    "name": "Vander Tower",
+    "cost": 600,
+    "hp": 600,
+    "range": 15,
+    "image": {
+      "file": "images/thunderArcher.png",
+      "block": 78,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "62de020282d1cc7166ed03820ba3d20b06325d4863d70b1a32465150c579585e"
+    },
+    "descriptions": {
+      "ko": [
+        "반더 타워는 공중 공격 유닛이나 공중 수송 유닛만 목표로 삼는 중거리 사격 유닛입니다.",
+        "반더 타워는 전하를 모았다가 격렬한 에너지의 충격으로 방출합니다. 어느 방향으로든 발사합니다."
+      ],
+      "en": [
+        "The Vander Tower is a medium range Shooter that only targets airborne attackers or airborne Transports.",
+        "The Vander Tower builds a charge and then releases it in a shock of violent energy. It fires in any direction."
+      ],
+      "ja": [
+        "ヴァンダータワーは、航空攻撃ユニットか航空輸送ユニットだけを狙う、 中距離の射撃ユニットです。",
+        "電荷を集め、激しいエネルギーの衝撃として放出します。 どの方向にも発射できます。"
+      ]
+    },
+    "names": {
+      "en": "Vander Tower",
+      "ko": "반더 타워",
+      "ja": "ヴァンダータワー"
+    }
+  },
+  {
+    "key": "thunderCannon",
+    "group": "attack",
+    "typeId": 131,
+    "name": "Thunder Cannon",
+    "cost": 1200,
+    "hp": 1000,
+    "range": 42,
+    "image": {
+      "file": "images/thunderCannon.png",
+      "block": 61,
+      "frame": 36,
+      "width": 153,
+      "height": 122,
+      "sha256": "96256cce0349be72a95781924e1ee3ab98b8dbdee2c2dadcb4b7254eacba5913"
+    },
+    "descriptions": {
+      "ko": [
+        "썬더 캐논은 님버스에서 가장 악랄한 사격 유닛입니다: 사거리가 길고, 큰 피해를 주며, 두들겨 맞아도 버팁니다.",
+        "다른 사격 유닛만큼 자주 발사하지 않으며, 북, 남, 동, 서 방향으로만 발사할 수 있어서 쏘려는 방향으로 맞춰 놓아야 합니다.",
+        "건설을 준비하는 동안 오른쪽 클릭으로 유닛을 회전시킬 수 있습니다."
+      ],
+      "en": [
+        "The Thunder Cannon is the meanest Shooter in Nimbus: long-range, inflicts heavy damage, and can take a beating.",
+        "It doesn't fire as often as other Shooters, and it can only fire north, south, east, or west, and you must orient it in the direction you wish it to fire.",
+        "As you're preparing to build it, right-click to rotate the unit."
+      ],
+      "ja": [
+        "サンダーキャノンはニンバスで最も凶悪な射撃ユニットです。長い射程と大きな損害を誇り、 打たれ強くもあります。",
+        "他の射撃ユニットほど頻繁には発射せず、東西南北の方向にしか 撃てないため、狙う方向に向きを合わせる必要があります。",
+        "配置前の右クリックで、ユニットを回転できます。"
+      ]
+    },
+    "names": {
+      "en": "Thunder Cannon",
+      "ko": "썬더 캐논",
+      "ja": "サンダーキャノン"
+    }
+  },
+  {
+    "key": "sunAviary",
+    "group": "air",
+    "typeId": 72,
+    "name": "Whirlibase",
+    "cost": null,
+    "hp": 200,
+    "range": 30,
+    "image": {
+      "file": "images/sunAviary.png",
+      "block": 2,
+      "frame": 31,
+      "width": 153,
+      "height": 122,
+      "sha256": "31c85428466103484300203bd11b6165365ce2dbbb7feedb1a515a34cd7be22b"
+    },
+    "descriptions": {
+      "ko": [
+        "훨리베이스는 공중 공격 유닛인 훨리기그를 만들고 연료를 채워 줍니다.",
+        "훨리베이스를 파괴하면 그 훨리기그는 연료를 채울 곳이 없어집니다. 훨리기그가 파괴될 때마다 그 기지가 새로 하나를 만듭니다.",
+        "참고: 어떤 것도 한 번에 세 대를 넘는 공중 공격 유닛의 목표가 될 수 없습니다."
+      ],
+      "en": [
+        "The Whirlibase builds and refuels Whirligigs--airborne attackers.",
+        "If you destroy it, its Whirligig will have no place to refuel. Each time a Whirligig is destroyed, its home base will make a new one.",
+        "Note: Nothing can ever be targeted by more than three Aerial Attackers at once."
+      ],
+      "ja": [
+        "ワーリベースは、航空攻撃ユニットのワーリギグを作り、燃料を補給します。",
+        "基地が破壊されると、ワーリギグは燃料を補給する場所を失います。ワーリギグが 破壊されるたびに、その基地が新しい一体を作ります。",
+        "注意: どんな対象でも、同時に狙う航空攻撃ユニットは三体までです。"
+      ]
+    },
+    "names": {
+      "en": "Whirlibase",
+      "ko": "훨리베이스",
+      "ja": "ワーリベース"
+    }
+  },
+  {
+    "key": "sunFlyer",
+    "group": "air",
+    "typeId": 73,
+    "name": "Whirligig",
+    "cost": null,
+    "hp": 50,
+    "range": 30,
+    "image": {
+      "file": "images/sunFlyer.png",
+      "block": 3,
+      "frame": 8,
+      "width": 153,
+      "height": 122,
+      "sha256": "31c85428466103484300203bd11b6165365ce2dbbb7feedb1a515a34cd7be22b"
+    },
+    "descriptions": {
+      "ko": [
+        "훨리기그는 적진으로 날아가 위에서 적 유닛을 파괴합니다.",
+        "훨리베이스에서 만들어지며, 무언가가 하늘에서 떨어뜨리기 전까지 목표에서 목표로 옮겨 다니지만 1분에 한 번 연료를 채워야 합니다. 훨리기그에는 화물을 실을 수 없습니다.",
+        "기억할 규칙: 훨리기그는 수송 유닛을 절대 목표로 삼지 않습니다.",
+        "참고: 어떤 것도 한 번에 세 대를 넘는 공중 공격 유닛의 목표가 될 수 없으며, 지상 수송 유닛은 한 번에 공중 공격 유닛 한 대만 목표로 삼습니다."
+      ],
+      "en": [
+        "The Whirligigs fly into enemy territory, wreaking havoc on enemy units from above.",
+        "Generated by Whirlibases, they go from target to target until something knocks them out of the sky, but they need to refuel once every minute. A Whirligig cannot be used for cargo.",
+        "Rule to remember: A Whirligig will never target a Transport.",
+        "Note: Nothing can ever be targeted by more than three Aerial Attackers at once, and Ground Transports are only targeted by one Aerial Attacker at a time."
+      ],
+      "ja": [
+        "ワーリギグは敵陣へ飛び、上空からユニットを破壊します。",
+        "ワーリベースで作られ、何かに撃ち落とされるまで 目標を渡り歩きますが、一分に一度は燃料補給が必要です。貨物は運べません。",
+        "基本ルール: ワーリギグは輸送ユニットを決して目標にしません。",
+        "注意: どんな対象でも、同時に狙う航空攻撃ユニットは三体までです。また、地上の 輸送ユニットを同時に狙う航空攻撃ユニットは一体だけです。"
+      ]
+    },
+    "names": {
+      "en": "Whirligig",
+      "ko": "훨리기그",
+      "ja": "ワーリギグ"
+    }
+  },
+  {
+    "key": "windAviary",
+    "group": "air",
+    "typeId": 139,
+    "name": "Devil Maker",
+    "cost": 800,
+    "hp": 400,
+    "range": 30,
+    "image": {
+      "file": "images/windAviary.png",
+      "block": 69,
+      "frame": 6,
+      "width": 153,
+      "height": 122,
+      "sha256": "552777df81fcfcda087c414b6a7687edd637ce77887ab9df94f146be9e606932"
+    },
+    "descriptions": {
+      "ko": [
+        "데빌 메이커는 성질 사나운 더스트 데빌--공중 공격 유닛을 만들어 냅니다.",
+        "데빌 메이커를 파괴하면 더스트 데빌이 잦아듭니다. 더스트 데빌이 파괴될 때마다 그 기지가 새로 하나를 만듭니다.",
+        "참고: 어떤 것도 한 번에 세 대를 넘는 공중 공격 유닛의 목표가 될 수 없습니다."
+      ],
+      "en": [
+        "The Devil Maker generates ornery Dust Devils--Aerial Attackers.",
+        "If you destroy it, the Dust Devils wind down. Each time a Dust Devil is destroyed, its home base will make a new one.",
+        "Note: Nothing can ever be targeted by more than three Aerial Attackers at once."
+      ],
+      "ja": [
+        "デビルメーカーは、荒々しい航空攻撃ユニットのダストデビルを生み出します。",
+        "基地が破壊されると、ダストデビルは 静まります。ダストデビルが破壊されるたび、その基地が新しい一体を作ります。",
+        "注意: どんな対象でも、同時に狙う航空攻撃ユニットは三体までです。"
+      ]
+    },
+    "names": {
+      "en": "Devil Maker",
+      "ko": "데빌 메이커",
+      "ja": "デビルメーカー"
+    }
+  },
+  {
+    "key": "windFlyer",
+    "group": "air",
+    "typeId": 138,
+    "name": "Dust Devil",
+    "cost": null,
+    "hp": null,
+    "range": 30,
+    "image": {
+      "file": "images/windFlyer.png",
+      "block": 68,
+      "frame": 22,
+      "width": 153,
+      "height": 122,
+      "sha256": "552777df81fcfcda087c414b6a7687edd637ce77887ab9df94f146be9e606932"
+    },
+    "descriptions": {
+      "ko": [
+        "더스트 데빌은 적진으로 날아가 위에서 파괴를 일으킵니다.",
+        "지나가면 다리에 금이 갑니다. 더스트 데빌은 언제나 20초 동안 지속되며, 데빌 메이커에서 32초마다 다시 생겨납니다. 화물을 싣는 데는 쓸 수 없습니다.",
+        "참고: 어떤 것도 한 번에 세 대를 넘는 공중 공격 유닛의 목표가 될 수 없으며, 지상 수송 유닛은 한 번에 공중 공격 유닛 한 대만 목표로 삼습니다."
+      ],
+      "en": [
+        "The Dust Devils fly into enemy territory, wreaking havoc from above.",
+        "It cracks bridge when it passes. The Dust Devil always lasts for twenty seconds, and regenerates from its Devil Maker every thirty-two seconds. It cannot be used for cargo.",
+        "Note: Nothing can ever be targeted by more than three Aerial Attackers at once, and Ground Transports are only targeted by one Aerial Attacker at a time."
+      ],
+      "ja": [
+        "ダストデビルは敵陣へ飛び、上空から破壊をもたらします。",
+        "通過すると橋にひびが入ります。 常に20秒間続き、デビルメーカーから32秒ごとに 再び生まれます。貨物は運べません。",
+        "注意: どんな対象でも、同時に狙う航空攻撃ユニットは三体までです。また、地上の 輸送ユニットを同時に狙う航空攻撃ユニットは一体だけです。"
+      ]
+    },
+    "names": {
+      "en": "Dust Devil",
+      "ko": "더스트 데빌",
+      "ja": "ダストデビル"
+    }
+  },
+  {
+    "key": "rainAviary",
+    "group": "air",
+    "typeId": 143,
+    "name": "Man o'War Pool",
+    "cost": 600,
+    "hp": 200,
+    "range": 28,
+    "image": {
+      "file": "images/rainAviary.png",
+      "block": 73,
+      "frame": 13,
+      "width": 153,
+      "height": 122,
+      "sha256": "61bd2680cd4a52ee81407beda0f911ce6659f22db8806d0138184c13b5ef62c6"
+    },
+    "descriptions": {
+      "ko": [
+        "맨 오 워 풀은 맨 오 워--공중 공격 유닛을 찍어 냅니다.",
+        "맨 오 워가 파괴될 때마다 그 기지인 풀이 새로 하나를 만듭니다.",
+        "참고: 어떤 것도 한 번에 세 대를 넘는 공중 공격 유닛의 목표가 될 수 없습니다."
+      ],
+      "en": [
+        "The Man o' War Pool cranks out Man o' War--Aerial Attackers.",
+        "Each time a Man o' War is destroyed, its home Pool will make a new one.",
+        "Note: Nothing can ever be targeted by more than three Aerial Attackers at once."
+      ],
+      "ja": [
+        "マンオブウォープールは、航空攻撃ユニットのマンオブウォーを生み出します。",
+        "マンオブウォーが破壊されるたびに、基地であるプールが新しい一体を作ります。",
+        "注意: どんな対象でも、同時に狙う航空攻撃ユニットは三体までです。"
+      ]
+    },
+    "names": {
+      "en": "Man o'War Pool",
+      "ko": "맨 오 워 풀",
+      "ja": "マンオブウォープール"
+    }
+  },
+  {
+    "key": "rainFlyer",
+    "group": "air",
+    "typeId": 144,
+    "name": "Man o'War",
+    "cost": null,
+    "hp": 150,
+    "range": 28,
+    "image": {
+      "file": "images/rainFlyer.png",
+      "block": 74,
+      "frame": 16,
+      "width": 153,
+      "height": 122,
+      "sha256": "61bd2680cd4a52ee81407beda0f911ce6659f22db8806d0138184c13b5ef62c6"
+    },
+    "descriptions": {
+      "ko": [
+        "맨 오 워 풀에서 만들어지는 맨 오 워는 적진으로 날아가 위에서 파괴를 일으킵니다.",
+        "각 개체는 1분 동안 살며 모든 지상 유닛을 목표로 삼습니다. 사격 유닛이 아닌 것을 죽이면 방출된 스톰 파워가 맨 오 워를 살찌워, 남은 수명에 15초가 더해진 채 계속 공격합니다.",
+        "맨 오 워는 지상 수송 유닛을 공격하기를 좋아하지만, 없으면 가장 가까운 유닛을 칩니다.",
+        "맨 오 워 한 마리는 벌룬보다 약 두 배 튼튼합니다. 화물을 싣는 데는 쓸 수 없습니다.",
+        "참고: 어떤 것도 한 번에 세 대를 넘는 공중 공격 유닛의 목표가 될 수 없으며, 지상 수송 유닛은 한 번에 공중 공격 유닛 한 대만 목표로 삼습니다.",
+        "수명은 1분을 넘을 수 없지만, 사격 유닛이 아닌 유닛을 하나 죽일 때마다 1분이 다시 채워질 때까지 15초가 더해집니다."
+      ],
+      "en": [
+        "Generated by Man o' War Pool, the Man o' War flies into enemy territory, wreaking havoc from above.",
+        "Each one lives for one minute targeting any ground units. If it kills something other than a shooter the Storm Power released nourishes the Man o' War and will continue on with an additional fifteen seconds added to its remaining life span.",
+        "The Man o' War prefers to attack Ground Transports, but if none are available it will strike at the nearest unit.",
+        "Each Man o' War is about twice as tough as a Balloon. It cannot be used for cargo.",
+        "Note: Nothing can ever be targeted by more than three Aerial Attackers at once, and Ground Transports are only targeted by one Aerial Attacker at a time.",
+        "The life span can not exceed one minute, but each unit that is killed other than a shooter will add fifteen seconds untill the full minute is restored."
+      ],
+      "ja": [
+        "マンオブウォープールで作られ、敵陣へ飛んで上空から破壊をもたらします。",
+        "一体の寿命は一分で、すべての地上ユニットを狙います。射撃ユニット以外を倒すと、 放出されたストームパワーを取り込み、残り寿命に15秒を加えて攻撃を続けます。",
+        "地上輸送ユニットを好んで攻撃しますが、いなければ、 最も近いユニットを攻撃します。",
+        "バルーンの約二倍の耐久力があります。貨物は運べません。",
+        "注意: どんな対象でも、同時に狙う航空攻撃ユニットは三体までです。また、地上の 輸送ユニットを同時に狙う航空攻撃ユニットは一体だけです。",
+        "寿命は一分を超えませんが、射撃ユニット以外を一つ倒すたびに、 一分に戻るまで15秒ずつ加算されます。"
+      ]
+    },
+    "names": {
+      "en": "Man o'War",
+      "ko": "맨 오 워",
+      "ja": "マンオブウォー"
+    }
+  },
+  {
+    "key": "sunBlocker",
+    "group": "defense",
+    "typeId": 78,
+    "name": "Stone Tower",
+    "cost": 300,
+    "hp": 2000,
+    "range": null,
+    "image": {
+      "file": "images/sunBlocker.png",
+      "block": 8,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "6f29afac547ebf9e2b604a9970251dcd93d6181f082d10efdc19da04f4bc3dce"
+    },
+    "descriptions": {
+      "ko": [
+        "스톤 타워는 피해를 흡수하는 유닛입니다. 소중한 유닛과 적의 사격 사이에 두어 날아오는 탄을 막으십시오."
+      ],
+      "en": [
+        "The Stone Tower is a damage-absorber. Set it between a valuable unit and hostile fire to block incoming shots."
+      ],
+      "ja": [
+        "ストーンタワーは損害を吸収します。大切なユニットと敵の射撃の間に置き、飛来する弾を防ぎましょう。"
+      ]
+    },
+    "names": {
+      "en": "Stone Tower",
+      "ko": "스톤 타워",
+      "ja": "ストーンタワー"
+    }
+  },
+  {
+    "key": "windBlocker",
+    "group": "defense",
+    "typeId": 142,
+    "name": "Wind Tower",
+    "cost": 800,
+    "hp": 600,
+    "range": null,
+    "image": {
+      "file": "images/windBlocker.png",
+      "block": 72,
+      "frame": 4,
+      "width": 153,
+      "height": 122,
+      "sha256": "9b5d2d3be3038c87f68da69fd0673d4f6aea9b3906ae59832f16596b9f13a461"
+    },
+    "descriptions": {
+      "ko": [
+        "윈드 타워는 피해를 흡수하는 유닛입니다. 소중한 유닛과 적의 사격 사이에 두십시오. 공격하던 유닛은 목표를 바꿔 윈드 타워를 공격합니다.",
+        "세 면에서는 보통의 피해를 입지만 둥글게 휜 뒷면은 완전히 무적입니다. 공중 공격에는 여전히 취약합니다.",
+        "건설을 준비하는 동안 오른쪽 클릭으로 무적인 면이 북, 남, 동, 서 중 어디를 향할지 정할 수 있습니다."
+      ],
+      "en": [
+        "The Wind Tower is a damage absorber. Place it between a valuable unit and enemy fire. The attacking unit will retarget to attack the Wind Tower.",
+        "On three sides it takes normal damage, but on its curved back it is utterly invulnerable. It is still vulnerable to air assault.",
+        "As you're preparing to build it, right-click to face the invulnerable side north, south, east or west."
+      ],
+      "ja": [
+        "ウィンドタワーは損害を吸収します。大切なユニットと敵の射撃の間に置くと、敵は目標を変えて タワーを攻撃します。",
+        "三面は通常の損害を受けますが、湾曲した背面は完全に無敵です。ただし、航空攻撃には弱いままです。",
+        "配置前の右クリックで、無敵の面を東西南北のどこへ向けるか選べます。"
+      ]
+    },
+    "names": {
+      "en": "Wind Tower",
+      "ko": "윈드 타워",
+      "ja": "ウィンドタワー"
+    }
+  },
+  {
+    "key": "thunderBlocker",
+    "group": "defense",
+    "typeId": 79,
+    "name": "Bulwark",
+    "cost": 800,
+    "hp": 3900,
+    "range": null,
+    "image": {
+      "file": "images/thunderBlocker.png",
+      "block": 9,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "6640263516dc6f1a934f421f17a1b9bba33ac01ced187a9078da7a751b8ea95d"
+    },
+    "descriptions": {
+      "ko": [
+        "불워크는 피해를 흡수하는 유닛입니다. 소중한 유닛과 적의 사격 사이에 두십시오. 공격하던 유닛은 목표를 바꿔 불워크를 공격합니다.",
+        "불워크는 님버스에서 가장 튼튼한 건물입니다. 공중 공격에는 완전히 무적이고, 지상 사격에도 매우 단단합니다. 불워크는 스펀지처럼 피해를 빨아들이지만 값이 싸지는 않습니다."
+      ],
+      "en": [
+        "The Bulwark is a damage-absorber. Set it between a valuable unit and hostile fire. The attacking unit will retarget to attack the Bulwark.",
+        "The Bulwark is the toughest building in Nimbus. It is utterly invulnerable to air assault, and very sturdy against ground fire. The Bulwark sucks up damage like a sponge, but it is not cheap."
+      ],
+      "ja": [
+        "ブルワークは損害を吸収します。大切なユニットと敵の射撃の間に置くと、敵は目標を変えて ブルワークを攻撃します。",
+        "ニンバスで最も丈夫な建物です。航空攻撃には完全に無敵で、地上の射撃にも非常に強いものです。 スポンジのように損害を吸収しますが、安くはありません。"
+      ]
+    },
+    "names": {
+      "en": "Bulwark",
+      "ko": "불워크",
+      "ja": "ブルワーク"
+    }
+  },
+  {
+    "key": "rainBlocker",
+    "group": "defense",
+    "typeId": 147,
+    "name": "Ice Tower",
+    "cost": 800,
+    "hp": 1060,
+    "range": null,
+    "image": {
+      "file": "images/rainBlocker.png",
+      "block": 77,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "fea4256e525b0c94d2505f580e23869c06eb93cf586cfbdf15432ca63aef41b1"
+    },
+    "descriptions": {
+      "ko": [
+        "아이스 타워는 피해를 흡수하는 유닛입니다. 소중한 유닛과 적의 사격 사이에 두십시오. 공격하던 유닛은 목표를 바꿔 아이스 타워를 공격합니다.",
+        "아이스 타워는 불워크나 스톤 타워 같은 다른 피해 흡수 유닛보다 약하지만, 파괴되어도 스스로 재생합니다.",
+        "떠다니는 섬 위에 지었다면 공격 주문으로 그 섬을 파괴해 아이스 타워를 영영 없앨 수 있습니다."
+      ],
+      "en": [
+        "The Ice Tower is a damage absorber. Set it between a valuable unit and hostile fire. The attacking unit will retarget to attack the Ice Tower.",
+        "The Ice Tower is weaker than other damage absorber, such as the Bulwark and Stone Tower, but it regenerates by itself if destroyed.",
+        "If built on a floating island, an Offensive Spell can destroy its island and kill the Ice Tower permanently."
+      ],
+      "ja": [
+        "アイスタワーは損害を吸収します。大切なユニットと敵の射撃の間に置くと、敵は目標を変えて タワーを攻撃します。",
+        "ブルワークや ストーンタワーなどより弱いものの、破壊されても再生します。",
+        "浮島に建てられている場合は、攻撃呪文で島を破壊して、 永久に除去できます。"
+      ]
+    },
+    "names": {
+      "en": "Ice Tower",
+      "ko": "아이스 타워",
+      "ja": "アイスタワー"
+    }
+  },
+  {
+    "key": "growingRainBlocker",
+    "group": "defense",
+    "typeId": 150,
+    "name": "Growing Ice Tower",
+    "cost": null,
+    "hp": null,
+    "range": null,
+    "image": {
+      "file": "images/growingRainBlocker.png",
+      "block": 80,
+      "frame": 14,
+      "width": 153,
+      "height": 122,
+      "sha256": "fea4256e525b0c94d2505f580e23869c06eb93cf586cfbdf15432ca63aef41b1"
+    },
+    "descriptions": {
+      "ko": [
+        "아이스 타워는 불워크나 스톤 타워 같은 다른 피해 흡수 유닛보다 약하지만, 파괴되어도 스스로 재생합니다.",
+        "피해 흡수 유닛으로서 아이스 타워는 비교적 약하지만, 파괴되어도 스스로 재생합니다.",
+        "떠다니는 섬 위에 지었다면 공격 주문으로 그 섬을 파괴해 아이스 타워를 영영 없앨 수 있습니다."
+      ],
+      "en": [
+        "The Ice Tower is weaker than other damage absorber, such as the Bulwark and Stone Tower, but it regenerates by itself if destroyed.",
+        "As a damage absorber, the Ice Tower is relatively weak, but it regenerates by itself if destroyed.",
+        "If built on a floating island, an Offensive Spell can destroy its island and kill the Ice Tower permanently."
+      ],
+      "ja": [
+        "ブルワークや ストーンタワーなどより弱いものの、破壊されても再生します。",
+        "損害を吸収するユニットとしては比較的弱いものの、破壊されても再生します。",
+        "浮島に建てられている場合は、攻撃呪文で島を破壊して、 永久に除去できます。"
+      ]
+    },
+    "names": {
+      "en": "Growing Ice Tower",
+      "ko": "아이스 타워(재생 중)",
+      "ja": "成長するアイスタワー"
+    }
+  },
+  {
+    "key": "sunFence",
+    "group": "defense",
+    "typeId": 136,
+    "name": "Sun Barricade",
+    "cost": 300,
+    "hp": 700,
+    "range": 50,
+    "image": {
+      "file": "images/sunFence.png",
+      "block": 66,
+      "frame": 9,
+      "width": 153,
+      "height": 122,
+      "sha256": "0e1cc665d9ff30ca7f86b78e4cb6fcd8420a73a706ecb9c4397bf4ef93ce906e"
+    },
+    "descriptions": {
+      "ko": [
+        "바리케이드는 적의 사격을 막아 줍니다.",
+        "바리케이드 기둥 두 개를 가로 또는 세로 직선으로 세우면 그 사이에 포스 필드가 생겨 귀찮은 적의 사격은 막아 주면서도 내 사격 유닛은 그대로 통과해 쏠 수 있습니다. 썬 바리케이드의 울타리는 내 본거지 섬의 색을 띱니다.",
+        "동맹은 자기 썬 바리케이드를 내 것에 연결할 수 있고 그 반대도 마찬가지입니다. 또한 적의 썬 바리케이드 울타리 사이에 내 썬 바리케이드를 세우면 그 울타리가 비활성화됩니다."
+      ],
+      "en": [
+        "The Barricade keeps out enemy fire.",
+        "If you set up two Barricade posts along straight horizontal or vertical lines, you'll create a force field between them that keeps out troublesome enemy fire, but lets your own Shooters fire right through. The fence of the Sun Barricades will represent the color of your home island.",
+        "Your allies can connect their Sun Barricade with yours and vice-versa. Also, placing a Sun Barricade of your own in between an Enemy Sun Barricade's fence will deactivate them."
+      ],
+      "ja": [
+        "バリケードは敵の射撃を防ぎます。",
+        "二本の支柱を水平または垂直の一直線に並べると、間に力場が生じ、 敵の射撃を防ぎながら、自分の射撃ユニットの弾は通します。 サンバリケードの壁は、本島と同じ色になります。",
+        "同盟のサンバリケードと自分のものは、互いにつなげられます。 また、敵のサンバリケードの壁の間に自分の支柱を置くと、その壁を無効にできます。"
+      ]
+    },
+    "names": {
+      "en": "Sun Barricade",
+      "ko": "썬 바리케이드",
+      "ja": "サンバリケード"
+    }
+  },
+  {
+    "key": "rainFence",
+    "group": "defense",
+    "typeId": 145,
+    "name": "Acid Barricade",
+    "cost": 400,
+    "hp": 700,
+    "range": 45,
+    "image": {
+      "file": "images/rainFence.png",
+      "block": 75,
+      "frame": 4,
+      "width": 153,
+      "height": 122,
+      "sha256": "b63181ff8f8dc72bd3d5c7139951fbbc3d71c1f8d67b2a943b3c0adf45895343"
+    },
+    "descriptions": {
+      "ko": [
+        "애시드 바리케이드는 모든 바리케이드 중 가장 빈틈없는 방어를 제공합니다.",
+        "애시드 바리케이드 기둥 두 개를 가로 또는 세로 직선으로 맞춰 세우면 산성 장벽이 만들어집니다. 바리케이드는 기둥 사이로 들어오는 모든 적 유닛을 녹여 버립니다.",
+        "애시드 바리케이드는 적의 사격은 막아 주지 못합니다."
+      ],
+      "en": [
+        "The Acid Barricade provides the tightest protection of any barricade.",
+        "If you line up two Acid Barricade posts along straight horizontal or vertical lines, an acidic barrier is created. The Barricade dissolves every enemy unit that comes between the posts.",
+        "The Acid Barricade does not protect against enemy fire."
+      ],
+      "ja": [
+        "アシッドバリケードは、あらゆるバリケードの中で最も隙のない防御を提供します。",
+        "二本の支柱を水平または垂直の一直線に並べると、 酸の障壁が生まれます。支柱の間に入るすべての敵ユニットを、 溶かしてしまいます。",
+        "ただし、敵の射撃は防げません。"
+      ]
+    },
+    "names": {
+      "en": "Acid Barricade",
+      "ko": "애시드 바리케이드",
+      "ja": "アシッドバリケード"
+    }
+  },
+  {
+    "key": "thunderFence",
+    "group": "defense",
+    "typeId": 149,
+    "name": "Arc Spire",
+    "cost": 400,
+    "hp": 1000,
+    "range": 45,
+    "image": {
+      "file": "images/thunderFence.png",
+      "block": 79,
+      "frame": 6,
+      "width": 153,
+      "height": 122,
+      "sha256": "e66d09fecc881503ca98f410028c84906c806793d637c964617a158df3a42a1b"
+    },
+    "descriptions": {
+      "ko": [
+        "아크 스파이어는 바리케이드를 이룹니다. 스파이어 두 개를 세우면 그 사이로 치명적인 파동이 흐릅니다.",
+        "아크 스파이어의 전하는 두 기둥 사이에 있는 모든 적 유닛에 걸쳐 끌립니다."
+      ],
+      "en": [
+        "The Arc Spires form barricades. Set up two Spires and a deadly pulse courses between them.",
+        "The Arc Spire's charge will be drawn across any enemy unit between its poles."
+      ],
+      "ja": [
+        "アークスパイアはバリケードを作ります。二本建てると、間に致命的な波動が流れます。",
+        "その電荷は、二本の支柱の間にいるすべての敵ユニットを通して引かれます。"
+      ]
+    },
+    "names": {
+      "en": "Arc Spire",
+      "ko": "아크 스파이어",
+      "ja": "アークスパイア"
+    }
+  },
+  {
+    "key": "bridge",
+    "group": "world",
+    "typeId": 82,
+    "name": "Bridge",
+    "cost": null,
+    "hp": null,
+    "range": null,
+    "image": {
+      "file": "images/bridge.png",
+      "block": 12,
+      "frame": 59,
+      "width": 153,
+      "height": 122,
+      "sha256": "e98ca6e43e0cb7a548951669b476b7f088589cc3219fedd660854859e656ca68"
+    },
+    "descriptions": {
+      "ko": [
+        "다리",
+        "파이로스피어(즉 전투)에서는 내 섬의 가장자리에서 바깥으로 다리를 놓게 됩니다.",
+        "신전을 지으면 화면 왼쪽 위의 생산 창에 다리 조각이 나타납니다. 다리 조각이 생산 창에 처음 나타날 때는 금이 가 있지만, 조각이 창에 몇 초 동안 남아 있으면 더 단단해집니다. 금이 간 다리 조각과 단단한 다리 조각을 쓰는 것의 의미와 미묘한 차이는 전투에서 각각 써 보면 알게 될 것입니다.",
+        "생산 창에서 다리를 하나씩 고르는 대신 Q, W, A, S, Z, X, E 키를 쓰면 됩니다. 각 키는 이웃한 다리 조각 하나에 대응합니다. E 키를 누르면 쓸 수 있는 다리 조각 중 아무거나 고를 수 있습니다. 다리를 90도 돌리려면 마우스 오른쪽 클릭을, 반대 방향으로 돌리려면 C 키를 누르십시오. 다리 조각을 특정 위치에 놓을 수 없으면 조각이 빨갛게 변합니다.",
+        "다리는 자원에 연결하거나, 적의 섬을 공격하거나, 유닛을 놓을 수 있는 영역을 만드는 데 쓰십시오. 고정형 유닛은 다리 위에 직접 놓는 것이 아니라 다리의 끝에 놓는다는 점을 기억하십시오!",
+        "기억할 규칙: 내 섬의 신전에서 지금 놓는 다리까지 끊김 없이 이어져 있어야 합니다. 또한 에지 팜이 가로막고 있으면 다리를 섬에 붙일 수 없습니다.",
+        "멀티플레이어 모드에서는 제네레이터를 오른쪽 클릭하고 Meltdown 을 골라 폭발시키면 적 유닛에 약간의 피해를 주거나 다리를 뚫을 수 있습니다."
+      ],
+      "en": [
+        "Bridge",
+        "In the Pyrosphere (i.e. in battle), you will build bridges out from the edges of your island.",
+        "When you build a Temple, bridge pieces will appear in the Production Window at the upper-left of your screen. When a bridge piece first appears in the Production Window it is cracked, but if the piece remains in the Window for a few seconds it becomes more solid. The implications and subtleties of using cracked bridge pieces versus solid ones will become clear as you experiment with each in battle.",
+        "Rather than selecting each bridge separately on the Production Window, simply use the Q, W, A, S, Z, X, and E keys. Each key corresponds to an adjacent bridge. Pressing the E key allows the user to select any available bridge unit. To rotate a bridge 90 degrees simply right-click with the mouse and to activate reverse bridge rotation, press the C key. A bridge piece will go red if it's not legal to lay it down in a particular place.",
+        "Use bridges to connect to resources, to assault enemy islands, and to create territory where you can lay your units. Remember that stationary units are placed at the end of bridges, never directly on them!",
+        "Rules to remember: There must be a continuous attachment from the Temple on your island to the bridge you are laying down. Also, bridges cannot be attached to an island if an Edge Farm stands in the way.",
+        "In Multiplayer mode you can cause Generators to Meltdown to slightly damage enemy units or break through bridges by right-clicking the unit and selecting Meltdown."
+      ],
+      "ja": [
+        "橋",
+        "パイロスフィア（戦闘）では、自分の島の端から外へ橋を架けていきます。",
+        "神殿を建てると、画面左上の 生産ウィンドウに橋の部品が現れます。 部品は最初ひび割れていますが、数秒間ウィンドウに残しておくと、より丈夫になります。 ひび割れた部品と丈夫な部品の使い方や微妙な違いは、 それぞれを戦闘で使ううちに分かるでしょう。",
+        "生産ウィンドウから橋を選ぶ代わりに、Q、W、A、S、Z、X、Eキーを使えます。 各キーは隣り合う橋の部品に対応します。Eキーでは使用可能な部品のいずれかを選べます。 橋を90度回すには右クリックを、逆方向に回すにはCキーを押してください。 その場所に置けない部品は赤くなります。",
+        "資源につなげたり、敵の島へ攻めたり、ユニットを配置する領域を作ったりするために橋を使いましょう。 固定ユニットは橋の上へ直接置くのではなく、橋の端に置くことを覚えておいてください！",
+        "基本ルール: 島の神殿から今置く橋まで、途切れずにつながっている必要があります。 また、エッジファームに遮られる場所では、橋を島につなげられません。",
+        "マルチプレイヤーでは、ジェネレーターを右クリックしてMeltdownを選び、爆発させることで、 敵ユニットに少し損害を与えたり、橋に穴を開けたりできます。"
+      ]
+    },
+    "names": {
+      "en": "Bridge",
+      "ko": "다리",
+      "ja": "橋"
+    }
+  },
+  {
+    "key": "geyser",
+    "group": "world",
+    "typeId": 122,
+    "name": "Storm Geyser",
+    "cost": 2000,
+    "hp": null,
+    "range": null,
+    "image": {
+      "file": "images/geyser.png",
+      "block": 52,
+      "frame": 50,
+      "width": 153,
+      "height": 122,
+      "sha256": "3d31e8e017e70ef215f6c8f066c3ed7f8d97ee65804c4db452567f7e51349c00"
+    },
+    "descriptions": {
+      "ko": [
+        "스톰 간헐천은 스톰 파워를 스톰 크리스탈 형태로 제공하며, 내 수송 유닛이 이를 모아 올 수 있습니다. 스톰 간헐천을 오른쪽 클릭하면 얻을 수 있는 스톰 파워의 양을 볼 수 있습니다.",
+        "각 전투가 시작될 때 간헐천 섬 몇 개가 나타나며, 아래의 퓨리 전투에서 스톰 파워가 계속 던져 올려지는 동안 전투 내내 더 많은 섬이 생겨납니다. 무언가가 파괴될 때마다 그 에너지의 일부가 퓨리의 전투 속으로 떨어졌다가 간헐천 섬으로 다시 나타납니다.",
+        "지상 또는 공중 수송 유닛을 간헐천으로 보내면, 수송 유닛은 간헐천이 고갈될 때까지 스톰 크리스탈을 모으는 순환 작업을 합니다. 스톰 간헐천이 고갈되기 시작하면 뿜어져 나오는 증기가 짧아집니다."
+      ],
+      "en": [
+        "Storm Geysers provide you with Storm Power in the form of Storm Crystals which your Transports can collect for you. Right-clicking on a Storm Geyser will show the available Storm Power.",
+        "Several Geyser islands appear at the opening of each battle, and more will be generated throughout the battle as Storm Power continues to be hurled up from the Fury battle below. Every time something is destroyed, part of its energy falls into this battle of the Furies, and reappears as Geyser islands.",
+        "If you send a Ground or Aerial Transport out to a Geyser, the Transport will set itself into a loop collecting Storm Crystals until the Geyser is depleted. As a Storm Geyser begins to deplete, the steam spewing will shorten."
+      ],
+      "ja": [
+        "ストーム間欠泉は、ストームパワーをストームクリスタルの形で供給します。 輸送ユニットで集められます。間欠泉を右クリックすると、得られるストームパワーの量を確認できます。",
+        "戦闘開始時に間欠泉の島がいくつか現れ、下で戦うフューリーから ストームパワーが投げ上げられる間、さらに島が現れ続けます。 何かが破壊されるたび、そのエネルギーの一部がフューリーの戦いに落ち、間欠泉の島となって再び現れます。",
+        "地上または航空輸送ユニットを間欠泉に送ると、枯れるまで ストームクリスタルを集める作業を繰り返します。枯れ始めると、噴き出す蒸気が短くなります。"
+      ]
+    },
+    "names": {
+      "en": "Storm Geyser",
+      "ko": "스톰 간헐천",
+      "ja": "ストーム間欠泉"
+    }
+  },
+  {
+    "key": "emptyGeyser",
+    "group": "world",
+    "typeId": 84,
+    "name": "Empty Storm Geyser",
+    "cost": 2000,
+    "hp": null,
+    "range": null,
+    "image": {
+      "file": "images/emptyGeyser.png",
+      "block": 14,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "3d31e8e017e70ef215f6c8f066c3ed7f8d97ee65804c4db452567f7e51349c00"
+    },
+    "descriptions": {
+      "ko": [
+        "스톰 간헐천은 스톰 파워를 스톰 크리스탈 형태로 제공하며, 내 수송 유닛이 이를 모아 올 수 있습니다. 스톰 간헐천을 오른쪽 클릭하면 얻을 수 있는 스톰 파워의 양을 볼 수 있습니다.",
+        "각 전투가 시작될 때 간헐천 섬 몇 개가 나타나며, 아래의 퓨리 전투에서 스톰 파워가 계속 던져 올려지는 동안 전투 내내 더 많은 섬이 생겨납니다. 무언가가 파괴될 때마다 그 에너지의 일부가 퓨리의 전투 속으로 떨어졌다가 간헐천 섬으로 다시 나타납니다.",
+        "지상 또는 공중 수송 유닛을 간헐천으로 보내면, 수송 유닛은 간헐천이 고갈될 때까지 스톰 크리스탈을 모으는 순환 작업을 합니다. 스톰 간헐천이 고갈되기 시작하면 뿜어져 나오는 증기가 짧아집니다."
+      ],
+      "en": [
+        "Storm Geysers provide you with Storm Power in the form of Storm Crystals which your Transports can collect for you. Right-clicking on a Storm Geyser will show the available Storm Power.",
+        "Several Geyser islands appear at the opening of each battle, and more will be generated throughout the battle as Storm Power continues to be hurled up from the Fury battle below. Every time something is destroyed, part of its energy falls into this battle of the Furies, and reappears as Geyser islands.",
+        "If you send a Ground or Aerial Transport out to a Geyser, the Transport will set itself into a loop collecting Storm Crystals until the Geyser is depleted. As a Storm Geyser begins to deplete, the steam spewing will shorten."
+      ],
+      "ja": [
+        "ストーム間欠泉は、ストームパワーをストームクリスタルの形で供給します。 輸送ユニットで集められます。間欠泉を右クリックすると、得られるストームパワーの量を確認できます。",
+        "戦闘開始時に間欠泉の島がいくつか現れ、下で戦うフューリーから ストームパワーが投げ上げられる間、さらに島が現れ続けます。 何かが破壊されるたび、そのエネルギーの一部がフューリーの戦いに落ち、間欠泉の島となって再び現れます。",
+        "地上または航空輸送ユニットを間欠泉に送ると、枯れるまで ストームクリスタルを集める作業を繰り返します。枯れ始めると、噴き出す蒸気が短くなります。"
+      ]
+    },
+    "names": {
+      "en": "Empty Storm Geyser",
+      "ko": "고갈된 스톰 간헐천",
+      "ja": "枯渇したストーム間欠泉"
+    }
+  },
+  {
+    "key": "nugget",
+    "group": "world",
+    "typeId": 154,
+    "name": "Storm Crystal",
+    "cost": 200,
+    "hp": null,
+    "range": null,
+    "image": {
+      "file": "images/nugget.png",
+      "block": 84,
+      "frame": 9,
+      "width": 153,
+      "height": 122,
+      "sha256": "2122c6dd4a00a53567cd3ffc4dad05ccd312e516f659aa74e84e98ced629332d"
+    },
+    "descriptions": {
+      "ko": [
+        "스톰 크리스탈은 스톰 간헐천이 던져 올린 응축된 스톰 파워입니다.",
+        "지상 또는 공중 수송 유닛을 간헐천으로 보내면, 수송 유닛은 간헐천이 고갈될 때까지 스톰 크리스탈을 모으는 순환 작업을 합니다."
+      ],
+      "en": [
+        "Storm Crystals are condensed Storm Power hurled up by Storm Geysers.",
+        "If you send a Ground or Aerial Transport out to a Geyser, it will set itself into a loop collecting Storm Crystals until the Geyser is depleted."
+      ],
+      "ja": [
+        "ストームクリスタルは、ストーム間欠泉が投げ出す、凝縮されたストームパワーです。",
+        "地上または航空輸送ユニットを間欠泉に送ると、 枯れるまでストームクリスタルを集める作業を繰り返します。"
+      ]
+    },
+    "names": {
+      "en": "Storm Crystal",
+      "ko": "스톰 크리스탈",
+      "ja": "ストームクリスタル"
+    }
+  },
+  {
+    "key": "residence",
+    "group": "world",
+    "typeId": 89,
+    "name": "Residence",
+    "cost": null,
+    "hp": null,
+    "range": null,
+    "image": {
+      "file": "images/residence.png",
+      "block": 19,
+      "frame": 24,
+      "width": 153,
+      "height": 122,
+      "sha256": "f8d68b7e6cf88989b239867f517a46e763edc5fc12d3bbcdfdd525fa2a4b2d90"
+    },
+    "descriptions": {
+      "ko": [
+        "신전을 지으면 그 신전의 계열이 거주 구역으로 퍼져 나갑니다.",
+        "님버스인들은 전투의 혼란 아래, 물에 잠긴 집에서 삽니다. 거주 구역은 옮기거나 파괴할 수 없습니다. 그리고 그 위에 건물을 지을 수도 없습니다."
+      ],
+      "en": [
+        "As a Temple is built, the alignment of that Temple grows into the Residence.",
+        "Nimbians live in submerged houses below the chaos of battle. You cannot move or destroy a residence. And you can't build on top of it."
+      ],
+      "ja": [
+        "神殿を建てると、その系統が居住区にも広がります。",
+        "ニンバス人は戦闘の混乱の下、水に沈む家で暮らします。居住区は移動も破壊もできず、 その上に建物を建てることもできません。"
+      ]
+    },
+    "names": {
+      "en": "Residence",
+      "ko": "거주 구역",
+      "ja": "居住区"
+    }
+  },
+  {
+    "key": "edgeFarm",
+    "group": "world",
+    "typeId": 121,
+    "name": "Edge Farm",
+    "cost": null,
+    "hp": null,
+    "range": null,
+    "image": {
+      "file": "images/edgeFarm.png",
+      "block": 51,
+      "frame": 172,
+      "width": 153,
+      "height": 122,
+      "sha256": "a87108814b2c98636daa3dde3ece4758d5095a523558c3ca052b1d5d5bb61a6a"
+    },
+    "descriptions": {
+      "ko": [
+        "에지 팜이 자라는 곳에는 다리를 붙일 수 없으므로 그곳에서 적이 올라타려는 시도는 좌절됩니다. 하지만 내 섬에서 바깥으로 다리를 놓으려는 내 시도도 막힐 수 있습니다.",
+        "신전을 지으면 그 신전의 계열이 에지 팜 자체로 퍼져 나갑니다.",
+        "섬의 주민들은 섬의 가장자리를 따라 식량을 길러, 안쪽 공간은 개발을 위해 비워 둡니다."
+      ],
+      "en": [
+        "No bridge may be attached where an Edge Farm grows, so enemy boarding attempts are foiled there --but this may also foil your attempts to build bridges out from your own island.",
+        "As a Temple is built, the alignment of that Temple grows into the Edge Farm itself.",
+        "The inhabitants of the islands grow their food around the island's perimeter, leaving interior space open for development."
+      ],
+      "ja": [
+        "エッジファームが育つ場所には橋をつなげられないため、 敵が上陸する試みを阻みます。ただし、自分の島から 外へ橋を伸ばすことも妨げられる場合があります。",
+        "神殿を建てると、その系統がエッジファームにも広がります。",
+        "住民は島の端に沿って食料を育て、内側の土地を開発のために空けています。"
+      ]
+    },
+    "names": {
+      "en": "Edge Farm",
+      "ko": "에지 팜",
+      "ja": "エッジファーム"
+    }
+  },
+  {
+    "key": "buried",
+    "group": "world",
+    "typeId": 112,
+    "name": "Obelisk",
+    "cost": null,
+    "hp": null,
+    "range": null,
+    "image": {
+      "file": "images/buried.png",
+      "block": 42,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "주문",
+        "수송 유닛은 세계에 특별한 효과를 일으키는 주문을 얻어 걸 수 있습니다.",
+        "주문은 세계에서 오벨리스크의 모습으로 나타납니다. 수송 유닛을 왼쪽 클릭한 뒤 커서를 오벨리스크 위에 올려 놓으십시오. 손 모양 커서가 나타나면 다시 왼쪽 클릭하면, 수송 유닛이 오벨리스크로 가서 주문을 얻습니다. 수송 유닛 하나는 주문 하나를 가질 수 있습니다. 그러면 그 주문의 아이콘이 수송 유닛 위에 겹쳐 나타납니다.",
+        "수송 유닛이 일단 주문을 얻으면, 플레이어의 스톰 파워만 충분하다면 그 주문을 횟수에 제한 없이 걸 수 있습니다. 수송 유닛은 파괴되거나 다른 주문을 얻어 이전 주문이 밀려나기 전까지 그 주문을 유지합니다. 수송 유닛을 왼쪽 클릭하면 주문의 범위를 볼 수 있습니다. 수송 유닛을 오른쪽 클릭하면 주문을 겁니다.",
+        "주문을 걸면 주문이 발동될 때까지 수송 유닛은 제자리에 멈춥니다. 몇 초가 걸립니다.",
+        "주문은 캠페인보다 멀티플레이어 모드에서 더 흔합니다.",
+        "주문은 시전자에게 영향을 주지 않습니다.",
+        "주문의 종류:",
+        "포인트 블라스트",
+        "데버스테이션",
+        "데시메이션",
+        "다리 하든",
+        "힐",
+        "인비저빌리티",
+        "패럴리시스",
+        "트리즌",
+        "밤바드먼트",
+        "그래비톤",
+        "썬더스톰",
+        "썬더 스트라이크",
+        "훨윈드",
+        "트위스터",
+        "보텍스",
+        "하이드라",
+        "하이드라 웨이브",
+        "하이드라 플러드"
+      ],
+      "en": [
+        "Spells",
+        "Transports can acquire and cast Spells that have special effects in the world.",
+        "Spells manifest in the world as Obelisks. Left-click your Transport and then position the cursor over an Obelisk. Left-click again when the hand-cursor appears, and now your Transport will travel to the Obelisk and acquire a Spell. Each transport can possess one Spell. An icon for that Spell will then appear overlaid on the Transport.",
+        "Once a Transport has acquired a Spell, it can cast the Spell an unlimited number of times, provided the player has sufficient Storm Power. The Transport keeps that Spell until destroyed, or until he acquires another Spell--displacing the previous one. Left-click on the Transport to see the range of the Spell. Right-click on the Transport to cast the Spell.",
+        "Once you cast the Spell, your Transport will halt in place until the Spell is cast. This will take a couple of seconds.",
+        "Spells are more common in multiplayer mode than in the Campaign.",
+        "Spells do not affect the caster.",
+        "The various kinds of Spells: Point Blast Devastation Decimation Bridge Harden Heal Invisibility Paralysis Treason Bombardment Graviton ThunderStorm Thunder Strike Whirlwind Twister Vortex Hydra Hydra Wave Hydra Flood"
+      ],
+      "ja": [
+        "呪文",
+        "輸送ユニットは、世界に特別な効果を起こす呪文を得て使えます。",
+        "呪文はオベリスクの形で現れます。輸送ユニットを左クリックし、オベリスクにカーソルを合わせてください。 手の形のカーソルになったら再び左クリックすると、そこへ移動して呪文を得ます。 一つの輸送ユニットは一つの呪文を持てます。呪文のアイコンがユニットに重ねて表示されます。",
+        "一度得た呪文は、ストームパワーが十分なら回数制限なく使えます。 ユニットが破壊されるか、別の呪文を得て置き換わるまで保持します。 輸送ユニットを左クリックすると呪文の範囲を表示し、右クリックすると呪文を使います。",
+        "呪文を使うと、発動するまで輸送ユニットはその場に止まります。数秒かかります。",
+        "呪文は、キャンペーンよりもマルチプレイヤーで多く見られます。",
+        "呪文は使用者自身には影響しません。",
+        "呪文の種類:",
+        "ポイントブラスト",
+        "デバステーション",
+        "デシメーション",
+        "ブリッジハーデン",
+        "ヒール",
+        "インビジビリティ",
+        "パラリシス",
+        "トリーズン",
+        "ボンバードメント",
+        "グラビトン",
+        "サンダーストーム",
+        "サンダーストライク",
+        "ワールウィンド",
+        "ツイスター",
+        "ボルテックス",
+        "ハイドラ",
+        "ハイドラウェーブ",
+        "ハイドラフラッド"
+      ]
+    },
+    "names": {
+      "en": "Obelisk",
+      "ko": "오벨리스크",
+      "ja": "オベリスク"
+    }
+  },
+  {
+    "key": "bombExplodeSmall",
+    "group": "spells",
+    "typeId": 113,
+    "name": "Point Blast",
+    "cost": 300,
+    "hp": null,
+    "range": 1,
+    "image": {
+      "file": "images/bombExplodeSmall.png",
+      "block": 43,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 파괴할 수 있는 모든 것을 파괴하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that destroys everything destructible in its range."
+      ],
+      "ja": [
+        "範囲内の破壊可能なものをすべて破壊する呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Point Blast",
+      "ko": "포인트 블라스트",
+      "ja": "ポイントブラスト"
+    }
+  },
+  {
+    "key": "bombExplodeMedium",
+    "group": "spells",
+    "typeId": 114,
+    "name": "Devastation",
+    "cost": 400,
+    "hp": null,
+    "range": 3,
+    "image": {
+      "file": "images/bombExplodeMedium.png",
+      "block": 44,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 파괴할 수 있는 모든 것을 파괴하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that destroys anything destructible in its range."
+      ],
+      "ja": [
+        "範囲内の破壊可能なものをすべて破壊する呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Devastation",
+      "ko": "데버스테이션",
+      "ja": "デバステーション"
+    }
+  },
+  {
+    "key": "bombExplodeLarge",
+    "group": "spells",
+    "typeId": 115,
+    "name": "Decimation",
+    "cost": 800,
+    "hp": null,
+    "range": 7,
+    "image": {
+      "file": "images/bombExplodeLarge.png",
+      "block": 45,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 파괴할 수 있는 모든 것을 파괴하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that destroys anything destructible in its range."
+      ],
+      "ja": [
+        "範囲内の破壊可能なものをすべて破壊する呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Decimation",
+      "ko": "데시메이션",
+      "ja": "デシメーション"
+    }
+  },
+  {
+    "key": "bombHeal",
+    "group": "spells",
+    "typeId": 116,
+    "name": "Heal",
+    "cost": 200,
+    "hp": null,
+    "range": 9,
+    "image": {
+      "file": "images/bombHeal.png",
+      "block": 46,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 모든 유닛이 잃은 체력의 일부를 되찾게 하는 주문입니다. 패럴리시스도 치료하며, 치유 마법의 무지갯빛 때문에 인비저빌리티를 없앱니다."
+      ],
+      "en": [
+        "A Spell that that restores all units in its range with some of their missing hit points. It also heals Paralysis, and, because of the iridescence of its healing magic, it negates Invisibility."
+      ],
+      "ja": [
+        "範囲内の全ユニットの失った体力を、一部回復する呪文です。 パラリシスも治します。また、治癒の魔法の虹色の輝きにより、 インビジビリティを解除します。"
+      ]
+    },
+    "names": {
+      "en": "Heal",
+      "ko": "치유",
+      "ja": "回復"
+    }
+  },
+  {
+    "key": "bombInvisible",
+    "group": "spells",
+    "typeId": 117,
+    "name": "Invisibility",
+    "cost": 1000,
+    "hp": null,
+    "range": 7,
+    "image": {
+      "file": "images/bombInvisible.png",
+      "block": 47,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 모든 유닛을 일시적으로 투명하게 만드는 주문입니다. 투명한 동안에는 아무것도 목표로 삼거나 집어 올릴 수 없다는 점에 주의하십시오. 투명한 방어 유닛은 여전히 길을 막지만, 이미 목표로 삼고 있던 다른 것은 투명해지는 순간 목표에서 풀립니다."
+      ],
+      "en": [
+        "A Spell that temporarily turns all units invisible in its range. Note that nothing can be targeted or picked up while it is invisible. Invisible blockers will still block, but anything else previously targeted becomes un-targeted when it becomes invisible."
+      ],
+      "ja": [
+        "範囲内の全ユニットを、一時的に透明にする呪文です。 透明な間は、何からも目標にされたり拾われたりしません。透明な防御ユニットは 道を塞ぎ続けますが、それを狙っていたものは透明になった時に目標を失います。"
+      ]
+    },
+    "names": {
+      "en": "Invisibility",
+      "ko": "투명화",
+      "ja": "不可視化"
+    }
+  },
+  {
+    "key": "bombParalyze",
+    "group": "spells",
+    "typeId": 118,
+    "name": "Paralysis",
+    "cost": 1000,
+    "hp": null,
+    "range": 7,
+    "image": {
+      "file": "images/bombParalyze.png",
+      "block": 48,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 모든 이동과 사격을 멈추게 하는 주문입니다. 영향을 받은 수송 유닛은 주문을 걸 수 없습니다. 마비된 유닛은 옆에 있는 주문 아이콘으로 알아볼 수 있습니다."
+      ],
+      "en": [
+        "A Spell that stops all movement and shooting in its range. Any affected Transports will not be able to cast their Spells. Paralyzed units can be distinguished by the Spell icon next to them."
+      ],
+      "ja": [
+        "範囲内のすべての移動と射撃を止める呪文です。影響を受けた 輸送ユニットは呪文を使えません。 麻痺したユニットは、横に表示される呪文アイコンで見分けられます。"
+      ]
+    },
+    "names": {
+      "en": "Paralysis",
+      "ko": "마비",
+      "ja": "麻痺"
+    }
+  },
+  {
+    "key": "bombHardener",
+    "group": "spells",
+    "typeId": 119,
+    "name": "Bridge Harden",
+    "cost": 150,
+    "hp": null,
+    "range": 7,
+    "image": {
+      "file": "images/bombHardener.png",
+      "block": 49,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 다리를 파괴할 수 없게 만드는 주문입니다."
+      ],
+      "en": [
+        "A Spell that makes bridges indestructible in its range."
+      ],
+      "ja": [
+        "範囲内の橋を破壊不能にする呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Bridge Harden",
+      "ko": "다리 강화",
+      "ja": "橋の強化"
+    }
+  },
+  {
+    "key": "bombTreason",
+    "group": "spells",
+    "typeId": 120,
+    "name": "Treason",
+    "cost": 2000,
+    "hp": null,
+    "range": 7,
+    "image": {
+      "file": "images/bombTreason.png",
+      "block": 50,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 모든 유닛의 소유권을 내게 주는 주문입니다. 여기에는 다리와, 사제가 아닌 모든 수송 유닛이 포함됩니다."
+      ],
+      "en": [
+        "A Spell that gives you the ownership of all units in its range, including bridges and all non-Priest Transports."
+      ],
+      "ja": [
+        "範囲内の全ユニットの所有権を得る呪文です。これには 橋と、司祭以外のすべての輸送ユニットが含まれます。"
+      ]
+    },
+    "names": {
+      "en": "Treason",
+      "ko": "반역",
+      "ja": "反逆"
+    }
+  },
+  {
+    "key": "bombTwister",
+    "group": "spells",
+    "typeId": 171,
+    "name": "Whirlwind",
+    "cost": 550,
+    "hp": null,
+    "range": 30,
+    "image": {
+      "file": "images/bombTwister.png",
+      "block": 101,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "더스트 데빌 두 마리를 불러 적 유닛을 공격하게 하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that summons two Dust Devils to attack enemy units."
+      ],
+      "ja": [
+        "二体のダストデビルを呼び、敵を攻撃させる呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Whirlwind",
+      "ko": "훨윈드",
+      "ja": "ワールウィンド"
+    }
+  },
+  {
+    "key": "bombIITwister",
+    "group": "spells",
+    "typeId": 172,
+    "name": "Twister",
+    "cost": 1100,
+    "hp": null,
+    "range": 30,
+    "image": {
+      "file": "images/bombIITwister.png",
+      "block": 102,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "더스트 데빌 네 마리를 불러 적 유닛을 공격하게 하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that summons four Dust Devils to attack enemy units."
+      ],
+      "ja": [
+        "四体のダストデビルを呼び、敵を攻撃させる呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Twister",
+      "ko": "트위스터",
+      "ja": "ツイスター"
+    }
+  },
+  {
+    "key": "bombIIITwister",
+    "group": "spells",
+    "typeId": 173,
+    "name": "Vortex",
+    "cost": 1650,
+    "hp": null,
+    "range": 30,
+    "image": {
+      "file": "images/bombIIITwister.png",
+      "block": 103,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "더스트 데빌 여섯 마리를 불러 적 유닛을 공격하게 하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that summons six Dust Devils to attack enemy units."
+      ],
+      "ja": [
+        "六体のダストデビルを呼び、敵を攻撃させる呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Vortex",
+      "ko": "볼텍스",
+      "ja": "ヴォルテックス"
+    }
+  },
+  {
+    "key": "bombGraviton",
+    "group": "spells",
+    "typeId": 175,
+    "name": "Graviton",
+    "cost": 500,
+    "hp": null,
+    "range": 5,
+    "image": {
+      "file": "images/bombGraviton.png",
+      "block": 105,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 모든 공중 유닛을 파괴하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that destroys all air units in its range."
+      ],
+      "ja": [
+        "範囲内のすべての航空ユニットを破壊する呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Graviton",
+      "ko": "그래비톤",
+      "ja": "グラビトン"
+    }
+  },
+  {
+    "key": "BOMBmeteor",
+    "group": "spells",
+    "typeId": 178,
+    "name": "Bombardment",
+    "cost": 1100,
+    "hp": null,
+    "range": 15,
+    "image": {
+      "file": "images/BOMBmeteor.png",
+      "block": 108,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 모든 것에 무작위 양의 피해를 주는 주문입니다."
+      ],
+      "en": [
+        "A Spell that deals a random amount of damage to everything in its range."
+      ],
+      "ja": [
+        "範囲内のすべてに、無作為な量の損害を与える呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Bombardment",
+      "ko": "봄바드먼트",
+      "ja": "ボンバードメント"
+    }
+  },
+  {
+    "key": "bombIMano",
+    "group": "spells",
+    "typeId": 179,
+    "name": "Hydra",
+    "cost": 500,
+    "hp": null,
+    "range": 28,
+    "image": {
+      "file": "images/bombIMano.png",
+      "block": 109,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "맨 오 워 한 마리를 불러 적 유닛을 공격하게 하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that summons a Man o' War to attack enemy units."
+      ],
+      "ja": [
+        "一体のマンオブウォーを呼び、敵を攻撃させる呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Hydra",
+      "ko": "하이드라",
+      "ja": "ヒドラ"
+    }
+  },
+  {
+    "key": "bombIIMano",
+    "group": "spells",
+    "typeId": 180,
+    "name": "Hydra Wave",
+    "cost": 1000,
+    "hp": null,
+    "range": 28,
+    "image": {
+      "file": "images/bombIIMano.png",
+      "block": 110,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "맨 오 워 두 마리를 불러 적 유닛을 공격하게 하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that summons two Man o' War to attack enemy units"
+      ],
+      "ja": [
+        "二体のマンオブウォーを呼び、敵を攻撃させる呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Hydra Wave",
+      "ko": "하이드라 웨이브",
+      "ja": "ヒドラウェーブ"
+    }
+  },
+  {
+    "key": "bombIIIMano",
+    "group": "spells",
+    "typeId": 181,
+    "name": "Hydra Flood",
+    "cost": 1500,
+    "hp": null,
+    "range": 28,
+    "image": {
+      "file": "images/bombIIIMano.png",
+      "block": 111,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "맨 오 워 세 마리를 불러 적 유닛을 공격하게 하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that summons three Man o' War to attack enemy units."
+      ],
+      "ja": [
+        "三体のマンオブウォーを呼び、敵を攻撃させる呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Hydra Flood",
+      "ko": "하이드라 플러드",
+      "ja": "ヒドラフラッド"
+    }
+  },
+  {
+    "key": "bombLightingZap",
+    "group": "spells",
+    "typeId": 182,
+    "name": "Thunder Strike",
+    "cost": 1800,
+    "hp": null,
+    "range": 15,
+    "image": {
+      "file": "images/bombLightingZap.png",
+      "block": 112,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 모든 것에 무작위 양의 피해를 주는 주문입니다."
+      ],
+      "en": [
+        "A Spell that deals a random amount of damage to everything in its range."
+      ],
+      "ja": [
+        "範囲内のすべてに、無作為な量の損害を与える呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Thunder Strike",
+      "ko": "썬더 스트라이크",
+      "ja": "サンダーストライク"
+    }
+  },
+  {
+    "key": "bombLightingwave",
+    "group": "spells",
+    "typeId": 183,
+    "name": "Thunderstorm",
+    "cost": 2500,
+    "hp": null,
+    "range": 15,
+    "image": {
+      "file": "images/bombLightingwave.png",
+      "block": 113,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    "descriptions": {
+      "ko": [
+        "범위 안의 파괴할 수 있는 모든 것을 파괴하는 주문입니다."
+      ],
+      "en": [
+        "A Spell that destroys everything destructible in its range."
+      ],
+      "ja": [
+        "範囲内の破壊可能なものをすべて破壊する呪文です。"
+      ]
+    },
+    "names": {
+      "en": "Thunderstorm",
+      "ko": "썬더스톰",
+      "ja": "サンダーストーム"
+    }
+  }
+]

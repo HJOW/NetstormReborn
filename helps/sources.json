@@ -1,0 +1,684 @@
+{
+  "archive": "assets/game-data/netstorm.tarc",
+  "archiveSha256": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6",
+  "overrides": [
+    {
+      "file": "assets/game-data/d/sunArcher.type",
+      "sha256": "631fc2c1040173a239237bcdf94066f640bc684dc03f5caf928c8efb4e79aa32"
+    },
+    {
+      "file": "assets/game-data/d/sunBlocker.type",
+      "sha256": "93ecdd4fb425c3a4f88e840a6b81c063420a46ceaaa5d3966acbfaf2666cdcfc"
+    },
+    {
+      "file": "assets/game-data/d/_shapes.shp",
+      "sha256": "c878353c8054208deef832e34c514b30fe670e175505b129333a5728ba70f68e"
+    },
+    {
+      "file": "assets/game-data/d/GIFCLOUD.COL",
+      "sha256": "785a2cda6ac1d3e295d375815b6d9650720683099db7c249382d598b5da00532"
+    }
+  ],
+  "localizedHelp": [
+    {
+      "file": "assets/lang/korean/d/help.korean",
+      "sha256": "67952cd78bc543aa1409548a22e1dfb1ffbb19a719d8e7522ea1df517f24d54f"
+    },
+    {
+      "file": "assets/lang/japanese/d/help.japanese",
+      "sha256": "b3fb317f0537c5d2388ea8e2c9c699958ac9b85290fa7ccbc5e98cdd3999d7f2"
+    }
+  ],
+  "images": [
+    {
+      "typeId": 158,
+      "key": "priest",
+      "file": "images/priest.png",
+      "block": 88,
+      "frame": 167,
+      "width": 153,
+      "height": 122,
+      "sha256": "132552f5a577e138540c805df5506313606bd95386c4c292b5b0477c32b7da6f"
+    },
+    {
+      "typeId": 123,
+      "key": "windVortex",
+      "file": "images/windVortex.png",
+      "block": 53,
+      "frame": 20,
+      "width": 153,
+      "height": 122,
+      "sha256": "f25909dcc09e3444de31c6231678ef22fc90c580ff3980f8d0a12b7e59f5f130"
+    },
+    {
+      "typeId": 124,
+      "key": "rainVortex",
+      "file": "images/rainVortex.png",
+      "block": 54,
+      "frame": 28,
+      "width": 153,
+      "height": 122,
+      "sha256": "4e45ac00cd05d1152c58aa48ae69a89c590adba6ac3730b02d60c581f78e0064"
+    },
+    {
+      "typeId": 125,
+      "key": "thunderVortex",
+      "file": "images/thunderVortex.png",
+      "block": 55,
+      "frame": 15,
+      "width": 153,
+      "height": 122,
+      "sha256": "d2978d0d5bb6187aea3aa66a356fe7929ae22c88495b8c235b8c4c92d05ef2ca"
+    },
+    {
+      "typeId": 85,
+      "key": "sunFactory",
+      "file": "images/sunFactory.png",
+      "block": 15,
+      "frame": 16,
+      "width": 153,
+      "height": 122,
+      "sha256": "dc1c9b9e82bf71efa0c2db7f3e1ac913c73021e18a02b03336a1c90ee11be635"
+    },
+    {
+      "typeId": 86,
+      "key": "windFactory",
+      "file": "images/windFactory.png",
+      "block": 16,
+      "frame": 4,
+      "width": 153,
+      "height": 122,
+      "sha256": "2599e16c6d7baf2c2f0b4c7db4c74745d73d9e2d168b0e16358af55738e3bbe1"
+    },
+    {
+      "typeId": 87,
+      "key": "rainFactory",
+      "file": "images/rainFactory.png",
+      "block": 17,
+      "frame": 12,
+      "width": 153,
+      "height": 122,
+      "sha256": "8a59e18ef1fccf5bf07389a5a36d999fc298703dd79d373c2f5051d4b612ff1e"
+    },
+    {
+      "typeId": 88,
+      "key": "thunderFactory",
+      "file": "images/thunderFactory.png",
+      "block": 18,
+      "frame": 4,
+      "width": 153,
+      "height": 122,
+      "sha256": "46784958d932829a85eb37d230a6b758b2cfc293e3d42c6a5937892fd220418e"
+    },
+    {
+      "typeId": 164,
+      "key": "altar",
+      "file": "images/altar.png",
+      "block": 94,
+      "frame": 89,
+      "width": 153,
+      "height": 122,
+      "sha256": "40feedac7c484e234aba8eb42cc9b328b261cbd952c18bab44e2aeb1c3fd66ec"
+    },
+    {
+      "typeId": 126,
+      "key": "outpost",
+      "file": "images/outpost.png",
+      "block": 56,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "6b0b01252213c361fec17c94a283c8dfa94f159cfc8d420ce80e7e3112bd0220"
+    },
+    {
+      "typeId": 75,
+      "key": "windBattery",
+      "file": "images/windBattery.png",
+      "block": 5,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "ac4f8a5dd1523c2fa17ad4649cfc2ef46179715d2f3e300fd25c3e4df73ffb99"
+    },
+    {
+      "typeId": 76,
+      "key": "rainBattery",
+      "file": "images/rainBattery.png",
+      "block": 6,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "ac4f8a5dd1523c2fa17ad4649cfc2ef46179715d2f3e300fd25c3e4df73ffb99"
+    },
+    {
+      "typeId": 77,
+      "key": "thunderBattery",
+      "file": "images/thunderBattery.png",
+      "block": 7,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "ac4f8a5dd1523c2fa17ad4649cfc2ef46179715d2f3e300fd25c3e4df73ffb99"
+    },
+    {
+      "typeId": 133,
+      "key": "sunWalker",
+      "file": "images/sunWalker.png",
+      "block": 63,
+      "frame": 65,
+      "width": 153,
+      "height": 122,
+      "sha256": "af62b634c0ad318cb6e9738896bf674542212d335f3ace4f555d17eea9fd07c8"
+    },
+    {
+      "typeId": 137,
+      "key": "windWalker",
+      "file": "images/windWalker.png",
+      "block": 67,
+      "frame": 36,
+      "width": 153,
+      "height": 122,
+      "sha256": "618e0f5fec310748ca966b225a2daf7dd578b661a22bf5efb853db026408acb1"
+    },
+    {
+      "typeId": 156,
+      "key": "rainWalker",
+      "file": "images/rainWalker.png",
+      "block": 86,
+      "frame": 20,
+      "width": 153,
+      "height": 122,
+      "sha256": "aefd3b5ae022539faf5be48db912a4346443e48f7f0ecbca38726148556ecd6f"
+    },
+    {
+      "typeId": 135,
+      "key": "bulf",
+      "file": "images/bulf.png",
+      "block": 65,
+      "frame": 80,
+      "width": 153,
+      "height": 122,
+      "sha256": "61698c700701cced93f0dae92798f65bf5848fdf38b4820a678b7bde6dba491a"
+    },
+    {
+      "typeId": 111,
+      "key": "sunBalloon",
+      "file": "images/sunBalloon.png",
+      "block": 41,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "a85adf9a300f6b6e1bdbf4bb579eaf72570305df1153478c5bf6442587f722d2"
+    },
+    {
+      "typeId": 141,
+      "key": "windBalloon",
+      "file": "images/windBalloon.png",
+      "block": 71,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "43c3a25bd894dceacf3be7f6ed960f666cc463f2eea6b10835624e18146c6fd0"
+    },
+    {
+      "typeId": 146,
+      "key": "rainBalloon",
+      "file": "images/rainBalloon.png",
+      "block": 76,
+      "frame": 20,
+      "width": 153,
+      "height": 122,
+      "sha256": "b06b80ac095bacad4cf284f04bea47568a65a98603bef9e3b75560b5bac60b13"
+    },
+    {
+      "typeId": 71,
+      "key": "sunArcher",
+      "file": "images/sunArcher.png",
+      "block": 1,
+      "frame": 34,
+      "width": 153,
+      "height": 122,
+      "sha256": "11bc7bcf2034f03db45e9ea0f664b92323e3a4105a79577bfaaa543599a035ff"
+    },
+    {
+      "typeId": 128,
+      "key": "sunCannon",
+      "file": "images/sunCannon.png",
+      "block": 58,
+      "frame": 28,
+      "width": 153,
+      "height": 122,
+      "sha256": "74b7d41a170c12cea86ddbf29443779a4eb416060ae1f4fcf19d87f9017c5310"
+    },
+    {
+      "typeId": 140,
+      "key": "windArcher",
+      "file": "images/windArcher.png",
+      "block": 70,
+      "frame": 100,
+      "width": 153,
+      "height": 122,
+      "sha256": "5c9ea42b3a4d5ed065ec1837ac1b3cdeb7e7ca1ff667c8efb48df6830ba99e62"
+    },
+    {
+      "typeId": 129,
+      "key": "rainCannon",
+      "file": "images/rainCannon.png",
+      "block": 59,
+      "frame": 12,
+      "width": 152,
+      "height": 122,
+      "sha256": "67667fd35b3a5539999678078f314c89ce4563d7ee4b24a25a5079f801086013"
+    },
+    {
+      "typeId": 148,
+      "key": "thunderArcher",
+      "file": "images/thunderArcher.png",
+      "block": 78,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "62de020282d1cc7166ed03820ba3d20b06325d4863d70b1a32465150c579585e"
+    },
+    {
+      "typeId": 131,
+      "key": "thunderCannon",
+      "file": "images/thunderCannon.png",
+      "block": 61,
+      "frame": 36,
+      "width": 153,
+      "height": 122,
+      "sha256": "96256cce0349be72a95781924e1ee3ab98b8dbdee2c2dadcb4b7254eacba5913"
+    },
+    {
+      "typeId": 72,
+      "key": "sunAviary",
+      "file": "images/sunAviary.png",
+      "block": 2,
+      "frame": 31,
+      "width": 153,
+      "height": 122,
+      "sha256": "31c85428466103484300203bd11b6165365ce2dbbb7feedb1a515a34cd7be22b"
+    },
+    {
+      "typeId": 73,
+      "key": "sunFlyer",
+      "file": "images/sunFlyer.png",
+      "block": 3,
+      "frame": 8,
+      "width": 153,
+      "height": 122,
+      "sha256": "31c85428466103484300203bd11b6165365ce2dbbb7feedb1a515a34cd7be22b"
+    },
+    {
+      "typeId": 139,
+      "key": "windAviary",
+      "file": "images/windAviary.png",
+      "block": 69,
+      "frame": 6,
+      "width": 153,
+      "height": 122,
+      "sha256": "552777df81fcfcda087c414b6a7687edd637ce77887ab9df94f146be9e606932"
+    },
+    {
+      "typeId": 138,
+      "key": "windFlyer",
+      "file": "images/windFlyer.png",
+      "block": 68,
+      "frame": 22,
+      "width": 153,
+      "height": 122,
+      "sha256": "552777df81fcfcda087c414b6a7687edd637ce77887ab9df94f146be9e606932"
+    },
+    {
+      "typeId": 143,
+      "key": "rainAviary",
+      "file": "images/rainAviary.png",
+      "block": 73,
+      "frame": 13,
+      "width": 153,
+      "height": 122,
+      "sha256": "61bd2680cd4a52ee81407beda0f911ce6659f22db8806d0138184c13b5ef62c6"
+    },
+    {
+      "typeId": 144,
+      "key": "rainFlyer",
+      "file": "images/rainFlyer.png",
+      "block": 74,
+      "frame": 16,
+      "width": 153,
+      "height": 122,
+      "sha256": "61bd2680cd4a52ee81407beda0f911ce6659f22db8806d0138184c13b5ef62c6"
+    },
+    {
+      "typeId": 78,
+      "key": "sunBlocker",
+      "file": "images/sunBlocker.png",
+      "block": 8,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "6f29afac547ebf9e2b604a9970251dcd93d6181f082d10efdc19da04f4bc3dce"
+    },
+    {
+      "typeId": 142,
+      "key": "windBlocker",
+      "file": "images/windBlocker.png",
+      "block": 72,
+      "frame": 4,
+      "width": 153,
+      "height": 122,
+      "sha256": "9b5d2d3be3038c87f68da69fd0673d4f6aea9b3906ae59832f16596b9f13a461"
+    },
+    {
+      "typeId": 79,
+      "key": "thunderBlocker",
+      "file": "images/thunderBlocker.png",
+      "block": 9,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "6640263516dc6f1a934f421f17a1b9bba33ac01ced187a9078da7a751b8ea95d"
+    },
+    {
+      "typeId": 147,
+      "key": "rainBlocker",
+      "file": "images/rainBlocker.png",
+      "block": 77,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "fea4256e525b0c94d2505f580e23869c06eb93cf586cfbdf15432ca63aef41b1"
+    },
+    {
+      "typeId": 150,
+      "key": "growingRainBlocker",
+      "file": "images/growingRainBlocker.png",
+      "block": 80,
+      "frame": 14,
+      "width": 153,
+      "height": 122,
+      "sha256": "fea4256e525b0c94d2505f580e23869c06eb93cf586cfbdf15432ca63aef41b1"
+    },
+    {
+      "typeId": 136,
+      "key": "sunFence",
+      "file": "images/sunFence.png",
+      "block": 66,
+      "frame": 9,
+      "width": 153,
+      "height": 122,
+      "sha256": "0e1cc665d9ff30ca7f86b78e4cb6fcd8420a73a706ecb9c4397bf4ef93ce906e"
+    },
+    {
+      "typeId": 145,
+      "key": "rainFence",
+      "file": "images/rainFence.png",
+      "block": 75,
+      "frame": 4,
+      "width": 153,
+      "height": 122,
+      "sha256": "b63181ff8f8dc72bd3d5c7139951fbbc3d71c1f8d67b2a943b3c0adf45895343"
+    },
+    {
+      "typeId": 149,
+      "key": "thunderFence",
+      "file": "images/thunderFence.png",
+      "block": 79,
+      "frame": 6,
+      "width": 153,
+      "height": 122,
+      "sha256": "e66d09fecc881503ca98f410028c84906c806793d637c964617a158df3a42a1b"
+    },
+    {
+      "typeId": 82,
+      "key": "bridge",
+      "file": "images/bridge.png",
+      "block": 12,
+      "frame": 59,
+      "width": 153,
+      "height": 122,
+      "sha256": "e98ca6e43e0cb7a548951669b476b7f088589cc3219fedd660854859e656ca68"
+    },
+    {
+      "typeId": 122,
+      "key": "geyser",
+      "file": "images/geyser.png",
+      "block": 52,
+      "frame": 50,
+      "width": 153,
+      "height": 122,
+      "sha256": "3d31e8e017e70ef215f6c8f066c3ed7f8d97ee65804c4db452567f7e51349c00"
+    },
+    {
+      "typeId": 84,
+      "key": "emptyGeyser",
+      "file": "images/emptyGeyser.png",
+      "block": 14,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "3d31e8e017e70ef215f6c8f066c3ed7f8d97ee65804c4db452567f7e51349c00"
+    },
+    {
+      "typeId": 154,
+      "key": "nugget",
+      "file": "images/nugget.png",
+      "block": 84,
+      "frame": 9,
+      "width": 153,
+      "height": 122,
+      "sha256": "2122c6dd4a00a53567cd3ffc4dad05ccd312e516f659aa74e84e98ced629332d"
+    },
+    {
+      "typeId": 89,
+      "key": "residence",
+      "file": "images/residence.png",
+      "block": 19,
+      "frame": 24,
+      "width": 153,
+      "height": 122,
+      "sha256": "f8d68b7e6cf88989b239867f517a46e763edc5fc12d3bbcdfdd525fa2a4b2d90"
+    },
+    {
+      "typeId": 121,
+      "key": "edgeFarm",
+      "file": "images/edgeFarm.png",
+      "block": 51,
+      "frame": 172,
+      "width": 153,
+      "height": 122,
+      "sha256": "a87108814b2c98636daa3dde3ece4758d5095a523558c3ca052b1d5d5bb61a6a"
+    },
+    {
+      "typeId": 112,
+      "key": "buried",
+      "file": "images/buried.png",
+      "block": 42,
+      "frame": 1,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 113,
+      "key": "bombExplodeSmall",
+      "file": "images/bombExplodeSmall.png",
+      "block": 43,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 114,
+      "key": "bombExplodeMedium",
+      "file": "images/bombExplodeMedium.png",
+      "block": 44,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 115,
+      "key": "bombExplodeLarge",
+      "file": "images/bombExplodeLarge.png",
+      "block": 45,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 116,
+      "key": "bombHeal",
+      "file": "images/bombHeal.png",
+      "block": 46,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 117,
+      "key": "bombInvisible",
+      "file": "images/bombInvisible.png",
+      "block": 47,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 118,
+      "key": "bombParalyze",
+      "file": "images/bombParalyze.png",
+      "block": 48,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 119,
+      "key": "bombHardener",
+      "file": "images/bombHardener.png",
+      "block": 49,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 120,
+      "key": "bombTreason",
+      "file": "images/bombTreason.png",
+      "block": 50,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 171,
+      "key": "bombTwister",
+      "file": "images/bombTwister.png",
+      "block": 101,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 172,
+      "key": "bombIITwister",
+      "file": "images/bombIITwister.png",
+      "block": 102,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 173,
+      "key": "bombIIITwister",
+      "file": "images/bombIIITwister.png",
+      "block": 103,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 175,
+      "key": "bombGraviton",
+      "file": "images/bombGraviton.png",
+      "block": 105,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 178,
+      "key": "BOMBmeteor",
+      "file": "images/BOMBmeteor.png",
+      "block": 108,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 179,
+      "key": "bombIMano",
+      "file": "images/bombIMano.png",
+      "block": 109,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 180,
+      "key": "bombIIMano",
+      "file": "images/bombIIMano.png",
+      "block": 110,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 181,
+      "key": "bombIIIMano",
+      "file": "images/bombIIIMano.png",
+      "block": 111,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 182,
+      "key": "bombLightingZap",
+      "file": "images/bombLightingZap.png",
+      "block": 112,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    },
+    {
+      "typeId": 183,
+      "key": "bombLightingwave",
+      "file": "images/bombLightingwave.png",
+      "block": 113,
+      "frame": 2,
+      "width": 153,
+      "height": 122,
+      "sha256": "718b07d9e66a6ce4608c780249fd6dcd38a6ed6cc3d6814ff7023cc4f48dd454"
+    }
+  ]
+}

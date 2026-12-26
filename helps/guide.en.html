@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetStorm 11.01 — Playing guide</title><link rel="stylesheet" href="style.css"></head><body><header id="top"><a href="index.html">NetStorm 11.01</a><nav aria-label="Language"><a href="guide.ko.html" lang="ko">한국어</a> · <a href="guide.en.html" lang="en">English</a> · <a href="guide.ja.html" lang="ja">日本語</a></nav><nav><a href="guide.en.html">Playing guide</a><a href="units.en.html">Illustrated reference</a></nav></header><main><h1>Playing NetStorm 11.01</h1>
+<p>NetStorm is a strategy game about bridging between floating islands, gathering resources and placing fixed combat units and defenses. Most combat units fight from their construction site. Protect your mobile priest and transports while expanding your bridges and energy coverage.</p>
+<h2>Start your first game</h2>
+<ol>
+<li>Extract the complete distribution and run <code>Netstorm.exe</code>. For webpj, open the served game and click the start screen.</li>
+<li>Begin with the Early Missions training. Read the instructions and dismiss the briefing with its visible button. Choose campaigns from Campaigns.</li>
+<li>Find the production deck on the left, your Storm Power balance at the top, and the priest and temple on your island. Right-click units or buttons for information and available actions.</li>
+<li>Pick a bridge piece and move the cursor over the sky. Place it at a valid position connected to your network and extend toward another island. Shape and orientation affect placement.</li>
+<li>Select a transport and click a geyser to gather crystals. Watch for broken bridges and enemy fire along its route.</li>
+<li>Prepare workshops and matching energy with your priest, then place combat units from the deck. Follow the briefing and objective display for the mission's victory condition.</li>
+</ol>
+<h2>Basic controls</h2>
+<div class="table-scroll"><table>
+<tr><th>Input</th><th>Use</th></tr>
+<tr><td>Left click</td><td>Select, set a destination, take or place a deck piece, depending on the current cursor and selection</td></tr>
+<tr><td>Right click</td><td>Object information, context actions or cancel selection. Rotates a held piece</td></tr>
+<tr><td>Hold left button</td><td>Alternative right click for object information. Main Options offers 1.0–3.0 seconds, default1.5, or off. Does not rotate held pieces</td></tr>
+<tr><td>P / R / N</td><td>P and R select the priest; N selects the next transport</td></tr>
+<tr><td>Q W A S Z X</td><td>Choose the six bridge deck slots</td></tr>
+<tr><td>C / D</td><td>Change rotation mode / take the last production item</td></tr>
+<tr><td>Arrow keys</td><td>Move camera; text editing, chat and piece rotation take priority</td></tr>
+<tr><td>Esc</td><td>Game menu; may first close a submenu or current selection</td></tr>
+</table></div>
+<p>After canceling production or selection, check the cursor. With full-screen edge scrolling enabled, move the pointer to a screen edge to scroll the map. Keep the UI separate from the map and recheck placement after rotating.</p>
+<h2>Storm Power and energy are different</h2>
+<p><strong>Storm Power (SP)</strong> pays for production, construction and upgrades. Transports bring crystals from Storm Geysers to create income. Geysers can run dry, so prepare routes to other resources. A transport cannot carry a crystal and a priest at the same time.</p>
+<p><strong>Energy</strong> determines which themed units can be built at a location. Check the coverage of Rain, Wind and Thunder Generators and temples. Sufficient SP alone does not provide energy or space. Protect your generators from enemy fire.</p>
+<h2>Temples, workshops and priests</h2>
+<p>The priest is a vital mobile builder and ritual participant. Temples support your home production and energy, while workshops produce combat units of their theme. Assign knowledge to a workshop production slot, then take that unit from the deck. Upgrades add slots but cost SP. Choose production assignments carefully.</p>
+<p>Combat units have different ranges and firing directions. Sun, Ice and Thunder Cannons need suitable orientation; Vander Towers engage air targets. Stone, Wind and Ice Towers and Bulwarks protect your attackers in different ways. Compare the <a href="units.en.html">illustrated unit reference</a>. In 11.01 the Sun Disc Thrower costs 200 SP and the Stone Tower costs 300 SP.</p>
+<h2>Capture and sacrifice</h2>
+<p>Reduce an enemy priest to half health or less to immobilize them. A transport can take the captive to an altar; send your own priest there to perform the ritual. Heavy damage to your priest or altar can interrupt it. Ground transports require a connected route.</p>
+<p>Not every mission ends with the same ritual. Read its objectives and restrictions first. LAN battles also impose a sacrifice delay and use different reward/knowledge choices. See the <a href="units.en.html#priest">priest</a>, <a href="units.en.html#altar">altar</a> and transport descriptions.</p>
+<h2>Campaigns, skirmish and LAN</h2>
+<p>Campaigns follow mission briefings and unlock order. Choose Skirmish from Campaigns, set AI count, each AI's difficulty and alliances, and up to five banned units. The battle starts on random islands. Cancel returns to campaign selection.</p>
+<p>cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has neither LAN nor Edit. The official online servers no longer operate.</p>
+<h2>Difficulty and display</h2>
+<p>Initially you can select Easy, Normal or Hard; Normal is the default. Easy slows enemy AI construction/production decisions and reduces resource transports. Hard gives enemies more starting SP and an extra resource transport, while reducing basic geyser reserves. Hard and above use the improved attack strategy.</p>
+<p>Completing Final Confrontation on Normal or Hard permanently unlocks Very Hard. Losing The War Begins!, Master of Whirligigs or Save the Islands! on Easy or Normal permanently unlocks Very Easy. Reset All clears these unlocks.</p>
+<p>Options controls language, volume, display, edge scrolling and long press. Desktop editions support widescreen. cpppj scales a logical 1280-wide view with FSR at large output resolutions; dotnetpj offers high resolutions when device setup succeeds. webpj follows the browser view size. Basic/enhanced output availability depends on the edition.</p>
+<h2>Saving and troubleshooting</h2>
+<p>Windows desktop editions save settings, progress, custom maps and logs under <code>%USERPROFILE%\Saved Games\Netstorm</code>. Supported Linux/Mac desktop editions use <code>$HOME/.netstorm</code>. Web saves use the current origin's localStorage; clearing site data can remove them. Mod installation is explained separately in moddev.</p>
+<div class="table-scroll"><table>
+<tr><th>Problem</th><th>Check first</th></tr>
+<tr><td>Cannot place a unit</td><td>SP, matching energy, space, bridge connection, orientation and mission production permissions</td></tr>
+<tr><td>Transport stopped</td><td>Connected bridges, exhausted geyser, cargo, return location and enemy fire</td></tr>
+<tr><td>Input unresponsive</td><td>Briefing, context menu, chat, pause and active window</td></tr>
+<tr><td>No sound</td><td>Sound/music options and system settings. The web edition needs the initial click</td></tr>
+<tr><td>LAN connection fails</td><td>Running server, address/port, matching game and active mods, server remote acceptance</td></tr>
+</table></div>
+<p>After confirmation, Reset All clears settings, campaign progress and installed mods. Desktop editions exit; the web edition reloads. Custom maps and logs remain. When reporting a problem include edition, version, mission, language, recent actions and logs. Use the <a href="https://github.com/HJOW/NetstormReborn">project repository</a> for support and issue reports.</p></main><footer>Descriptions use the existing game help and project translations. Pictures are help frames from the supplied game assets. <a href="sources.json">Sources</a></footer></body></html>

@@ -1,0 +1,152 @@
+{
+  "units": 65,
+  "localizedDescriptions": 195,
+  "images": 65,
+  "imageBytes": 887294,
+  "htmlPages": 7,
+  "localReferences": 480,
+  "browser": [
+    {
+      "name": "index.html",
+      "width": 1280,
+      "title": "NetStorm 11.01 — 게임 도움말 / Game help / ゲームヘルプ",
+      "lang": "ko",
+      "overflow": false,
+      "headings": 1,
+      "images": 1,
+      "broken": 0
+    },
+    {
+      "name": "guide.ko.html",
+      "width": 1280,
+      "title": "NetStorm 11.01 — 플레이 안내",
+      "lang": "ko",
+      "overflow": false,
+      "headings": 1,
+      "images": 0,
+      "broken": 0
+    },
+    {
+      "name": "guide.en.html",
+      "width": 1280,
+      "title": "NetStorm 11.01 — Playing guide",
+      "lang": "en",
+      "overflow": false,
+      "headings": 1,
+      "images": 0,
+      "broken": 0
+    },
+    {
+      "name": "guide.ja.html",
+      "width": 1280,
+      "title": "NetStorm 11.01 — プレイガイド",
+      "lang": "ja",
+      "overflow": false,
+      "headings": 1,
+      "images": 0,
+      "broken": 0
+    },
+    {
+      "name": "units.ko.html",
+      "width": 1280,
+      "title": "NetStorm 11.01 — 유닛·건물·주문 도감",
+      "lang": "ko",
+      "overflow": false,
+      "headings": 1,
+      "images": 65,
+      "broken": 0
+    },
+    {
+      "name": "units.en.html",
+      "width": 1280,
+      "title": "NetStorm 11.01 — Illustrated units, structures and spells",
+      "lang": "en",
+      "overflow": false,
+      "headings": 1,
+      "images": 65,
+      "broken": 0
+    },
+    {
+      "name": "units.ja.html",
+      "width": 1280,
+      "title": "NetStorm 11.01 — ユニット・建物・呪文図鑑",
+      "lang": "ja",
+      "overflow": false,
+      "headings": 1,
+      "images": 65,
+      "broken": 0
+    },
+    {
+      "name": "index.html",
+      "width": 390,
+      "title": "NetStorm 11.01 — 게임 도움말 / Game help / ゲームヘルプ",
+      "lang": "ko",
+      "overflow": false,
+      "headings": 1,
+      "images": 1,
+      "broken": 0
+    },
+    {
+      "name": "guide.ko.html",
+      "width": 390,
+      "title": "NetStorm 11.01 — 플레이 안내",
+      "lang": "ko",
+      "overflow": false,
+      "headings": 1,
+      "images": 0,
+      "broken": 0
+    },
+    {
+      "name": "guide.en.html",
+      "width": 390,
+      "title": "NetStorm 11.01 — Playing guide",
+      "lang": "en",
+      "overflow": false,
+      "headings": 1,
+      "images": 0,
+      "broken": 0
+    },
+    {
+      "name": "guide.ja.html",
+      "width": 390,
+      "title": "NetStorm 11.01 — プレイガイド",
+      "lang": "ja",
+      "overflow": false,
+      "headings": 1,
+      "images": 0,
+      "broken": 0
+    },
+    {
+      "name": "units.ko.html",
+      "width": 390,
+      "title": "NetStorm 11.01 — 유닛·건물·주문 도감",
+      "lang": "ko",
+      "overflow": false,
+      "headings": 1,
+      "images": 65,
+      "broken": 0
+    },
+    {
+      "name": "units.en.html",
+      "width": 390,
+      "title": "NetStorm 11.01 — Illustrated units, structures and spells",
+      "lang": "en",
+      "overflow": false,
+      "headings": 1,
+      "images": 65,
+      "broken": 0
+    },
+    {
+      "name": "units.ja.html",
+      "width": 390,
+      "title": "NetStorm 11.01 — ユニット・建物・呪文図鑑",
+      "lang": "ja",
+      "overflow": false,
+      "headings": 1,
+      "images": 65,
+      "broken": 0
+    }
+  ],
+  "searchLayouts": 6,
+  "runtimeProductChanged": false
+}
