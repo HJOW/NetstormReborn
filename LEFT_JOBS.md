@@ -7,7 +7,6 @@
 | cpppj·공통 자동 작업 | CI 경로 길이 검사 [CM-CI-1](#cm-orig-1). 그 밖에 등록된 구현 작업 없음. DN·WB·EL의 재개 순서는 각 인계 문서가 기준이다. |
 | 사용자 확인 | 자연 완주·개선 AI 체감·실물 LAN/WAN·음향·번역·물리 입력 — [0.3](#user-checks) |
 | 보류 | CD 10.72(D1), 한국어 선명도(D8), CP/DN 조각 회전(D11), 방어·초반 경제 AI(CP-AIDEF-1) — [0.2](#decisions) |
-| 결정 필요 | 원본 파일을 직접 읽는 시험을 원본 없는 체크아웃에서 어떻게 할지(D15 ②) — [0.2](#decisions) |
 | 정보 필요 | 알려진 버그 12건의 재현 조건(D4) |
 
 현재 상태·남은 작업·유효한 규칙을 유지한다. 정리 직전 전문·완료 세부·이전 보관본 색인은 [CP1583 보관본](LEFT_JOBS.old.md#archive-20261226-through-1583)에 있다. [dotnetpj](LEFT_JOBS.dotnetpj.md)와 [webpj·elecpj](LEFT_JOBS.webpj.md)는 각 문서가 기준이다.
@@ -20,7 +19,7 @@
 
 <a id="next-cp"></a>
 
-**재개 기준.** cpppj·공통의 자동 작업은 [CM-CI-1](#cm-orig-1)과 관찰 항목 [CM-BSOD-1](#cm-orig-1)이다(CM-ORIG-3은 D15 ② 결정 뒤). CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
+**재개 기준.** cpppj·공통의 자동 작업은 [CM-CI-1](#cm-orig-1)과 관찰 항목 [CM-BSOD-1](#cm-orig-1)이다. CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
 
 - [ ] **CP-AIDEF-1 [보류] 방어·초반 경제 개선.** 사용자 답은 “나중에 결정”(2026-12-24)이다. 재개하면 위협 평가와 수집 우선순위를 조정하고 같은 시드·미션으로 기존/개선 전략을 비교한다. 승률 개선과 원본에서 달라진 범위를 기록해야 완료다. 옛 이름 CP-AI20-T2는 쓰지 않는다.
 - [ ] **CP-LPRC-5 [보류] 조각 회전 대체** — D11과 [0.13](#long-press-right-click).
@@ -49,8 +48,8 @@
 - [x] **CM-ORIG-1b webpj·elecpj의 인트로 경로 점검(사용자 요청).** webpj는 영상을 쓰지 않아 해당이 없다(E1202). elecpj는 같은 날 사용자 지시로 재생을 구현했고(E3035) 저장소의 `cpppj/assets/MOVIE`를 쓴다. "인트로 봄" 표시(`intro=1`)는 cpppj와 같은 형식으로 `options.cfg`에 저장한다. [E3035](docs/elecpj-intro-movie-3035-20261226.md)
 - [x] **CM-ORIG-2 elecpj 편집 맵 원천(2026-12-26 사용자 결정, E3036).** `originals/d`의 지도 432개·본문·`!rootservers.dat` 1,017개를 [assets/original-maps/d](assets/original-maps/d)에 원본 바이트로 담았고 개발 실행·배포판·소스 배포판이 이 자리를 먼저 읽는다. [근거](docs/originals-free-build-20261227.md)
 - [x] **CM-ORIG-4 cpppj 배포판의 게임 데이터 원천(2026-12-27, CP1584).** `originals`가 없으면 `assets/game-data`와 `assets/original-maps`로 만든다. 원본 실행 파일에서 읽던 커서 18개를 제품에 넣어 원본 EXE가 없어도 같은 그림을 쓴다. 두 원천의 ZIP은 원본 EXE·색 캐시·맵 제작자 메모 등 24개를 빼면 게임 파일이 모두 같다. [근거](docs/originals-free-build-20261227.md)
-- [ ] **CM-ORIG-3 원본 파일을 직접 읽는 시험(D15 ② 사용자 결정 2026-12-27 "추천 방법대로", 진행 중).** 10.78 자료를 읽는 시험은 원본과 바이트가 같은 저장소 사본(`assets/original-maps`, `assets/game-data`)을 읽게 하고, 원본 `Netstorm.exe`·`R.exe`·CD판이 꼭 필요한 시험만 원본이 없을 때 건너뛴다. webpj·dotnetpj·elecpj는 적용을 마쳤고 원본 없는 폴더에서 해당 시험의 실패가 0이다. cpppj는 시험 102개 파일의 경로를 바꿨고 빌드·전체 실행 확인이 남았다(미커밋, 도구 `cpppj/tests/OriginalInputs.h`). 완료 기준: 원본 없는 체크아웃에서 네 판본 시험의 실패 0.
-- [ ] **CM-BSOD-1 개발 PC 블루스크린과 `ClientOptionsDisk` 시험(2026-12-27, 관찰 중).** HJOW-Athlon에서 12월에 난 중지 오류 7건이 모두 `netstorm_tests.exe`의 `ClientOptionsDisk_*` 시험 도중에 났다. 사용자가 Acronis 보호를 끈 뒤에는 이 시험 20회와 전체 검사 2회에서 나지 않았다. 원인으로 확정하기에는 횟수가 적으므로, 이 PC에서 전체 검사를 돌리기 전에 문서와 작업을 저장하고 결과를 조사 기록에 한 줄씩 더한다. 완료 기준: 보호를 끈 상태의 전체 검사가 충돌 없이 20회 쌓이거나, 다시 충돌해 다른 원인으로 넘어간다. [조사 기록](docs/testing/windows-bsod-options-disk-20261227.md)
+- [x] **CM-ORIG-3 원본 파일을 직접 읽는 시험(D15 ②, 2026-12-27).** 원본 폴더가 없어도 네 판본의 시험이 실패 없이 돈다. 10.78 자료를 읽는 시험은 저장소 사본을 읽고, 원본 `Netstorm.exe`나 CD판이 꼭 필요한 시험만 파일이 없을 때 건너뛴다(cpppj 27건, dotnetpj 10건, webpj 1건, elecpj 1건). 새 시험은 원본 폴더를 직접 읽지 말고 `cpppj/tests/OriginalInputs.h`, `dotnetpj/tests/Shared/OriginalInputs.cs`, `elecpj/tests/original-input.mjs`를 쓴다. `assets/game-data`에는 원본과 다른 파일(단가를 조정한 TYPE 두 개, 옛 `TEST02`, 줄바꿈이 다른 본문)이 있으므로 원본과 같다고 가정하지 않는다. [근거](docs/originals-free-build-20261227.md#original-tests)
+- [ ] **CM-BSOD-1 개발 PC 블루스크린과 `ClientOptionsDisk` 시험(2026-12-27, 관찰 중).** HJOW-Athlon에서 12월에 난 중지 오류 7건이 모두 `netstorm_tests.exe`의 `ClientOptionsDisk_*` 시험 도중에 났다. 사용자가 Acronis 보호를 끈 뒤에는 이 시험 20회와 전체 검사 7회에서 나지 않았다. 원인으로 확정하기에는 횟수가 적으므로, 이 PC에서 전체 검사를 돌리기 전에 문서와 작업을 저장하고 결과를 조사 기록에 한 줄씩 더한다. 완료 기준: 보호를 끈 상태의 전체 검사가 충돌 없이 20회 쌓이거나, 다시 충돌해 다른 원인으로 넘어간다. [조사 기록](docs/testing/windows-bsod-options-disk-20261227.md)
 - [ ] **CM-CI-1 GitHub Actions의 경로 길이 검사.** `.github/workflows/ci.yml`의 첫 검사인 `tools/path_audit.py`가 이 PC의 현재 파일에서 종료 코드 1이다(위반 5,732건, 대부분 추적 중인 `elecpj/tests`·`webpj/www`·`cpppj/assets`·`docs/exe`의 긴 이름). CI에서도 이 단계에서 멈춰 빌드까지 가지 못할 것으로 보인다. 실제 Actions 결과는 `gh` 로그인이 없어 보지 못했다. 완료 기준: 상한이나 예외 목록을 현재 저장소에 맞춘 뒤 검사 종료 0, CI가 빌드 단계까지 진행.
 
 
@@ -98,7 +97,7 @@
 | D12 | AI 수송 유닛의 에너지 없는 배치(2026-12-10 결정) | **에너지 검사를 추가한다 — 네 판본 완료.** 원본 `00415920`에는 검사가 없어 원본과 의도적으로 달라진다. cpppj1461·webpj/elecpj E1878~E1879·dotnetpj 2.293. 규칙은 [공통 계약 6절](docs/user-reports-sendall-ai-energy-20261210.md). |
 | D13 | 사용자 실제 폴더 부수 효과 | 2026-12-15 결정으로 정리 완료. 재발 방지는 [6절](#rules-ops) 12번이다. |
 | <a id="d14-intro-language"></a>D14 | 첫 실행 인트로 영상의 언어(2026-12-26 결정) | **결정·구현 완료.** 영어·독일어는 자기 영상을, 원본 영상이 없는 한국어·일본어·프랑스어·스페인어는 영어 영상을 쓴다. 사용자가 그 언어의 영상을 넣으면 그것을 먼저 쓴다. cpppj 1584·dotnetpj 2.480·elecpj E3036이 같은 규칙이고 webpj는 영상이 없다. [근거](docs/originals-free-build-20261227.md) |
-| <a id="d15-originals"></a>D15 | 원본 폴더가 없는 새 체크아웃의 지원 범위(2026-12-26 등록) | ① **결정·구현 완료:** 편집 맵과 서버 목록을 `assets/original-maps/d`에 담고, cpppj 배포판도 저장소 자료로 만든다. ② **결정 필요:** 원본을 직접 읽는 시험을 원본이 없을 때 건너뛰게 할지, 필요한 파일을 저장소에 담을지. 답이 없으면 지금대로 원본이 있는 PC에서만 그 시험을 한다. [CM-ORIG-3](#cm-orig-1) |
+| <a id="d15-originals"></a>D15 | 원본 폴더가 없는 새 체크아웃의 지원 범위(2026-12-26 등록) | ① **결정·구현 완료:** 편집 맵과 서버 목록을 `assets/original-maps/d`에 담고, cpppj 배포판도 저장소 자료로 만든다. ② **결정·구현 완료(2026-12-27 "추천 방법대로"):** 시험은 저장소 사본을 읽고, 원본 실행 파일이나 CD판이 꼭 필요한 시험만 없을 때 건너뛴다. [CM-ORIG-3](#cm-orig-1) |
 
 <a id="cd1072-resume"></a>
 

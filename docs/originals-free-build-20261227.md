@@ -39,9 +39,28 @@
 
 webpj의 `npm run check-assets`가 새 체크아웃에서만 실패했다. 공통 일본어 번역표 `assets/lang/japanese/xlat.japanese`는 CRLF와 LF가 섞여 있는데 줄바꿈 보존 규칙이 없어, Git이 새로 꺼낼 때 `webpj/www/data`의 사본과 바이트가 달라졌다. `.gitattributes`로 고정하고 본문을 다시 담았다. 글은 바뀌지 않았다. `core.autocrlf`를 켠 상태와 끈 상태 모두에서 통과한다.
 
+<a id="original-tests"></a>
+
+## 원본 폴더 없이 시험하기(D15 ②)
+
+사용자 결정(2026-12-27): "정해주실 것 추천 방법대로 해줘". 제안은 경로를 저장소 사본으로 바꾸고, 원본 실행 파일이나 `netstorm.tarc`가 필요한 시험은 원본이 없으면 건너뛰는 것이었다. `netstorm.tarc`는 저장소의 것이 원본과 바이트가 같아, 건너뛰지 않고 저장소 것으로 돌린다. 원본 `Netstorm.exe`와 CD판(`originalCD`)이 필요한 시험만 건너뛴다.
+
+| 판본 | 읽는 자리 | 원본 폴더 없는 결과 |
+| --- | --- | --- |
+| cpppj | `cpppj/tests/OriginalInputs.h`의 `PatchRoot`·`CdRoot`·`RequireOriginal`. 시험 파일 102개의 경로를 바꿨다 | 전체 5,569건 실패 0, 27건 건너뜀(CD판 26건, 원본 EXE 1건) |
+| dotnetpj | `dotnetpj/tests/Shared/OriginalInputs.cs`. 시험 파일 16개 | 고치기 전 실패 59건(Core 15·Client 44). 고친 뒤 전체 11,696건 실패 0, CD판 9건, 원본과 재빌드 `R.exe` 대조 1건, 전부터 따로 켜야 도는 소리 장치 시험 2건 건너뜀 |
+| webpj | `assets/game-data`. 시험 파일 5개 | 고치기 전 실패 5건. 고친 뒤 전체 7,577건 실패 0, 3건 건너뜀(CD판 1건 포함) |
+| elecpj | `elecpj/tests/original-input.mjs`, `assets/original-maps`, `assets/game-data`. 시험·보조 파일 32개 | 전체 4,137건 실패 0, 원본 EXE 대조 1건 건너뜀. 따로 도는 30분짜리 재생 묶음 9건 통과 |
+
+- 원본이 있는 작업 폴더: cpppj 전체 5,569건 실패 0·건너뜀 0(349초). dotnetpj 바뀐 시험 203건, webpj 56건, elecpj 715건과 lint 모두 통과.
+- **`assets/game-data`는 원본과 완전히 같지 않다.** 단가를 조정한 `d/sunArcher.type`·`d/sunBlocker.type`, `d/options.cfg`, `d/titleMenu2x.bmp`가 더해져 있고 `TEST02`는 옛 판이며 본문의 줄바꿈이 다르다. cpppj 시험은 이 파일들을 빼고 `assets/original-maps`를 덮은 사본을 `cpppj/build/test-data/original-1078`에 만들어 읽는다. 그 1,332개 파일이 모두 원본과 바이트가 같은 것을 대조했다.
+- cpppj에서 CD판 때문에 건너뛰는 시험 중 두 판본을 도는 것은 10.78 쪽을 먼저 모두 검사한 뒤 멈춘다. 건너뛴 시험은 `[SKIP]` 줄과 `N skipped` 줄로 따로 나온다.
+- **줄바꿈.** elecpj 관측 자료 36개는 LF 기준으로 해시가 적혀 있는데 새 체크아웃에서 CRLF로 풀려 200건 넘게 실패했다. `.gitattributes`에 LF로 고정했다. `cpp-title-callers-e2203`의 두 파일은 반대로 저장소 본문만 LF로 바뀌어 있어, 기록된 해시와 같은 CRLF 본문으로 다시 등록했다. elecpj 관측 기록 7개는 보조 파일의 경로 변경에 맞춰 원천 해시만 갱신하고 이전 해시를 함께 적었다. 관측값은 바꾸지 않았다.
+- **함께 고친 시험.** `ModLanBattle_RealTcpDeferredHostSeedArrivesBeforeNative1`이 PC가 바쁠 때 드물게 실패했다. TCP 접속이 끝나기 전에 상태를 확인했기 때문이다(16개씩 동시에 돌려 3,321회 중 19회 재현). 접속을 확인한 뒤 검사하도록 바꾸고 같은 부하로 1,920회 돌려 실패 0을 확인했다. 제품 코드는 바꾸지 않았다.
+
 ## 하지 않은 것
 
-- dotnetpj·webpj·elecpj의 전체 회귀는 돌리지 않았다. 직전 전체 회귀(DN 2.479, 웹·Electron E3035)는 모두 통과했다. webpj 소스는 바꾸지 않았다.
-- 원본 파일을 직접 읽는 시험은 원본이 없으면 여전히 실패하거나 건너뛴다([CM-ORIG-3](../LEFT_JOBS.md#cm-orig-1), 사용자 결정 대기). 새 체크아웃에서 이번 변경의 elecpj 시험 18건 중 4건이 `originals/d/TEST01.fort`를 못 찾아 실패했다. 원본이 있는 폴더에서는 모두 통과한다. dotnetpj 인트로 시험 28건은 새 체크아웃에서도 통과했다.
+- 제품 변경(CP1584·DN 2.480·E3036)을 커밋할 때는 세 판본의 전체 회귀를 돌리지 않았다. 같은 날 뒤이은 원본 없는 시험에서 전체를 돌려 모두 통과했다. webpj 제품 소스는 바꾸지 않았다.
+- cpppj의 원본 없는 최종 전체 실행은 위 LAN 시험을 고치기 직전 프로그램으로 했다. Acronis 서비스가 실행 파일을 잡고 있어 그 폴더에서 다시 링크하지 못했다. 고친 LAN 시험은 원본이 있는 작업 폴더의 전체 실행과 반복 실행으로 확인했다.
 - 새 체크아웃에서 만든 ZIP을 풀어 실행하지는 않았다. 실행 확인은 위 표의 앞선 ZIP으로 했다.
 - 리눅스·맥에서는 실행하지 않았다.
