@@ -381,7 +381,7 @@ AGENTS.md의 현행 문구(`2645d9333`, 2026-12-26)와 계속 유효한 사용�
 | DN 그래픽 API(차수 밖) | Vulkan 기본·DirectX 12 선택·OpenGL 복구(2.366~2.369) | [DN-V6](#verify-bundles) |
 
 - <a id="dn-hq-text"></a>**NetstormHQ 삭제와 기술지원 주소(DN-HQ-1, [2.401](docs/dotnet-canon-2401-20261223.md)).** 원본·공통 번역 파일은 바꾸지 않고 읽을 때 바꾼다(`RetiredSiteText`). 도움말·마지막 팁·진단 경고는 여섯 언어로 확인했다(2.401·2.440 뒤, 일부는 시험으로만). 절이 파일 끝에 오는 경계는 2.475에서 맞췄다.
-- <a id="dist-scripts-20261223"></a>**소스코드 배포판(DN-SRCPKG-1, [2.395](docs/dotnet-canon-2395-20261223.md)).** `dotnetpj/package-source-dotnetpj.bat`·`.sh`. 새 빌드 입력이 생기면 `dotnetpj/source-package.list`에 더한다. 네 판본을 함께 담는 루트 `package-source.bat`와는 별개다.
+- <a id="dist-scripts-20261223"></a>**소스코드 배포판(DN-SRCPKG-1, [2.395](docs/dotnet-canon-2395-20261223.md)).** `dotnetpj/package-source-dotnetpj.bat`·`.sh`. 새 빌드 입력이 생기면 `dotnetpj/source-package.list`에 더한다. 네 판본을 함께 담는 루트 `package-source.bat`와는 별개다. 인트로 영상은 2026-12-26부터 `cpppj/assets/MOVIE`에서 읽는다(빌드도 같다). CD 폴더가 없어도 빌드되며, 소스 배포 ZIP을 저장소 밖에 풀어 Release 빌드한 결과 오류 0이다([CM-ORIG-1](LEFT_JOBS.md#cm-orig-1)). 원본 폴더를 직접 읽는 시험의 처리는 [D15](LEFT_JOBS.md#d15-originals) 결정을 따른다.
 - **공통으로 들어간 것.** `Netstorm.exe` 이름·아이콘·배포 스크립트, 11.01·Credits 3항목·HJOW/AI 크레딧과 카피라이트(0.150·0.342), 폐기된 클라이언트 유효성 검사 비활성과 외부 접속 문서화(0.151), 도움말의 웹 링크는 브라우저를 열지 않음(2.314), `R.exe` 사용법(2.350). 새 소비자가 생기면 외부 접속 목록을 갱신한다. [배포 스크립트](dotnetpj/package-dotnetpj.ps1) · [서버 사용법](docs/dotnet-server-usage.md) · [외부 접속](docs/dotnet-external-endpoints-20261103.md)
 
 <a id="dotnet-modding"></a>

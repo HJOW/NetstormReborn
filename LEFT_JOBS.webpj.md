@@ -5,7 +5,7 @@
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
 | 지금 이 PC에서 할 수 있는 일 | 종료 지연 관찰 EL-5-01. 정기 회귀는 Electron이 E3034, 웹이 E3030에서 끝났다 | [진행 순서](#next) |
-| 사용자가 할 일 | 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02), 대기실 범위 답(EL-RMT-08) | [사용자 개입](#user-needed) |
+| 사용자가 할 일 | 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02), 대기실 범위 답(EL-RMT-08), 편집 맵 원천 답(D15) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, D14 영어·독일어 외 첫 실행 인트로, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
 
@@ -104,6 +104,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **사용자 개입이 필요한 항목** (자동 검사 결과로 완료 처리하지 않는다)
 
 - **결정**
+  - **D15 편집 맵 원천** — 원본 폴더가 없는 체크아웃에서도 elecpj Edit·배포판을 쓸 수 있게 `originals/d`의 맵과 서버 목록을 저장소에 담을지. [EL-ORIG-1](#el-orig-1)
   - **EL-RMT-08 대기실 범위** — 메인 메뉴 LAN 대기실의 Host(메타 서버를 거치지 않는 로컬 대전)도 다른 네트워크 참가자를 받아야 하는지. 답이 없으면 cpppj처럼 대기실은 같은 네트워크만 받는다. [0.21](#el-remote-players)
   - 메타 장면에서 **원본이 번역하지 않는 문구**(전투 옵션 이름·값 다수, NSInfo `Main Server`·`Game Type`·`Excluded:` 등)를 11.01에서 번역할지 — 네 판본 공통 결정이다(E2961, 현재 원본대로 영어).
   - 기본값 유지 중인 선택(D-EL-1 elecpj 번들 Git 미추적·Credits AI 문구) — 바꾸고 싶을 때만 지시하면 된다.
@@ -644,6 +645,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 끝난 세부 체크의 연결·검증 전문은 날짜별 보관본 7.4절(최근 [E2756](LEFT_JOBS.webpj.old.md#archive-webpj-20261217-through-wb04-e2756)·[E2425](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425), 전체 목록은 0.1절 [완료 이력 요약](#e951-e1081))에 있고, 각 보관본에는 그때 완료 줄로 옮긴 `[x]` 세부 원문이 있다. **2026-12-15 E2320 뒤 정리부터 체크 목록은 최대 2단계**(상위 `EL-n` → 작업 항목 `EL-n-NN`)이고 그 아래는 설명 bullet 1단계만 둔다. 상위마다 ‘완료(…)’ 요약 줄과 남은 작업 항목을 두며(끝난 세부를 부모의 ‘완료:’ 줄로 모으는 2026-12-08 사용자 결정의 연장), 항목 끝 표지와 묶음 ID(EV·UV)는 [0.13](#verification-bundles), 옛 ID는 [ID 대응표](docs/elecpj-task-id-map-20261215.md)를 따른다. 모듈의 port와 제품 GUI/전투 caller 완료를 구분한다.
 
+- [ ] **EL-ORIG-1<a id="el-orig-1"></a> 원본 폴더 없는 새 체크아웃의 편집 맵 원천** [사용자 결정 [D15](LEFT_JOBS.md#d15-originals)] — 2026-12-26부터 `originals`가 Git에 없다. `legacySourceRoot`(`elecpj/main/app-paths.js`)는 `originals/d`가 없으면 `assets/original-maps/d`를 찾는데 둘 다 없는 체크아웃에서는 개발 실행의 Edit 맵 목록·`!rootservers.dat`를 읽을 수 없고 `package.mjs`와 `package-source-elecpj.ps1`·`.sh`가 멈춘다. `assets/game-data/d`는 본문이 고쳐져 있고 서버 목록이 없어 대신 쓰지 못한다. 완료 기준: 담기로 정하면 소스 배포판과 같은 목록을 `assets/original-maps/d`에 넣고, `originals` 없이 Edit 목록과 배포 ZIP·소스 ZIP이 만들어진다. 인트로 영상 경로는 두 판본 모두 해당이 없다([CM-ORIG-1b](LEFT_JOBS.md#cm-orig-1)).
 - [x] **EL-0 계획·구조(E1506).** 메인 프로세스·preload·렌더러 진입·번들·검사·이식 대응표 210행·webpj 경계 검사. [근거](docs/elecpj-plan-20261201.md)
 - [x] **EL-1 실행 셸 검증(E1507).** 실제 창 기동(1a)·로컬 자산/모드(1b)·독립 프로필과 외부 요청0(1c). [근거·한계](docs/elecpj-shell-verification-20261201.md)
 - [x] **EL-2 공유 소스 확장 지점(E1508~1510).** 2a `new Netstorm({ platform })` 선언·일본어 로컬 글꼴, 2b 플랫폼 저장소 어댑터, 2c 앱별 호스트 등록소·경계 표지(당시59파일, E1598 이후57, E2237 이후 현재56)/직접 오류29곳·host37행 판정. [2a](docs/elecpj-platform-declaration-20261201.md) · [2b](docs/elecpj-storage-adapter-20261201.md) · [2c](docs/elecpj-host-boundaries-20261201.md) · [기계 목록](elecpj/HOST_BOUNDARIES.json)

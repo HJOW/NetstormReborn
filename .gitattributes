@@ -3551,3 +3551,5 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2924/** -text whitespace=-blank-at-e
 elecpj/tests/fixtures/cpp-lan-socket-input-e2937/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 # 18차 향상된 에셋 묶음은 manifest의 SHA-256으로 확인하므로 바이트 그대로 보존한다.
 assets/enhanced/pack-2x/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+# 인트로 영상 두 개는 원본 바이트 그대로 보존한다.
+cpppj/assets/MOVIE/*.smk binary

@@ -14,7 +14,7 @@ public sealed class WindowsSmackerDecoderTests
         // 검사 출력의 조상에서 현재 실제 저장소만 찾는다.
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
-            string media = Path.Combine(directory.FullName, "originalCD", "MOVIE", "englishintro2x.smk"); if (File.Exists(media)) return media;
+            string media = Path.Combine(directory.FullName, "cpppj", "assets", "MOVIE", "englishintro2x.smk"); if (File.Exists(media)) return media;
         }
         throw new FileNotFoundException("실제 CD englishintro2x.smk가 필요하다");
     }

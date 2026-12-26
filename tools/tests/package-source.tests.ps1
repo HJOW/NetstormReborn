@@ -104,8 +104,9 @@ try {
     Write-Fixture 'cpppj/custom-build/CMakeCache.txt'
     [IO.File]::WriteAllBytes((Join-Path $FixtureRoot 'tools/disguised.bin'), [byte[]]@(0x4d, 0x5a, 0, 0))
     [IO.File]::WriteAllBytes((Join-Path $FixtureRoot 'tools/elf-without-extension'), [byte[]]@(0x7f, 0x45, 0x4c, 0x46))
-    Write-Fixture 'originalCD/MOVIE/englishintro2x.smk' 'SMK2 영어 영상 에셋'
-    Write-Fixture 'originalCD/MOVIE/germanintro2x.smk' 'SMK2 독일어 영상 에셋'
+    Write-Fixture 'cpppj/assets/MOVIE/englishintro2x.smk' 'SMK2 영어 영상 에셋'
+    Write-Fixture 'cpppj/assets/MOVIE/germanintro2x.smk' 'SMK2 독일어 영상 에셋'
+    Write-Fixture 'originalCD/MOVIE/englishintro2x.smk' '배포에 들어가면 안 되는 CD 자료'
 
     $result = Invoke-Distribution -Preview # 계획 확인만으로 파일을 만들지 않는지 검사한다.
     Assert-True ($result.Code -eq 0) ('미리 보기 실패: ' + $result.Output)
@@ -118,7 +119,8 @@ try {
     foreach ($entry in $manifest.files) {
         Assert-True ((Get-FileHash -LiteralPath (Join-Path $ExportRoot $entry.path) -Algorithm SHA256).Hash -eq $entry.sha256) ('장부 해시 불일치: ' + $entry.path)
     }
-    Assert-True (@($manifest.files | Where-Object { $_.source -eq 'originalCD/MOVIE/englishintro2x.smk' -and $_.path -eq 'assets/game-data/MOVIE/englishintro2x.smk' }).Count -eq 1) '필수 인트로 이관 출처가 잘못됐습니다.'
+    Assert-True (@($manifest.files | Where-Object { $_.source -eq 'cpppj/assets/MOVIE/englishintro2x.smk' -and $_.path -eq 'cpppj/assets/MOVIE/englishintro2x.smk' }).Count -eq 1) '필수 인트로 이관 출처가 잘못됐습니다.'
+    Assert-True (@($manifest.files | Where-Object { $_.source -like 'originalCD/*' }).Count -eq 0) 'CD 원본 자료가 배포에 들어갔습니다.'
     $result = Invoke-Distribution -Root $ExportRoot -Target (Join-Path $TestRoot '재배포') # Git/CD 원천 없이 배포본에서 재배포할 수 있어야 한다.
     Assert-True ($result.Code -eq 0) ('원본 없는 재배포 실패: ' + $result.Output)
     $result = Invoke-Distribution -Target $ExportRoot # 기존 파일은 덮어쓰지 않는다.
@@ -148,7 +150,7 @@ try {
     $result = Invoke-Distribution -Batch # 빈 줄은 정상 취소다.
     Assert-True ($result.Code -eq 0) ('빈 입력 취소 실패: ' + $result.Output)
     # 입력 누락은 복사를 시작하기 전에 발견해야 한다.
-    Remove-Item -LiteralPath (Join-Path $FixtureRoot 'originalCD/MOVIE/germanintro2x.smk')
+    Remove-Item -LiteralPath (Join-Path $FixtureRoot 'cpppj/assets/MOVIE/germanintro2x.smk')
     $missingTarget = Join-Path $TestRoot '입력 누락 대상' # 오류로 생성되지 않아야 하는 출력 위치다.
     $result = Invoke-Distribution -Target $missingTarget
     Assert-True ($result.Code -eq 1 -and -not (Test-Path -LiteralPath $missingTarget)) '필수 인트로 누락 시 대상이 생성됐습니다.'

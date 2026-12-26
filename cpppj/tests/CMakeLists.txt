@@ -19,11 +19,11 @@ set_source_files_properties(NewTechnologyTests.cpp PROPERTIES COMPILE_DEFINITION
 set_source_files_properties(MovieTimerTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_MOVIE_TIMER_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/movie-timer-x86.tsv\"")
 set_source_files_properties(MoviePlaybackTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_MOVIE_PLAYBACK_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/movie-playback-x86.tsv\"")
 set_source_files_properties(MovieLifecycleTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_MOVIE_LIFECYCLE_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/movie-lifecycle-x86.tsv\"")
-# 영상 창 없이 실제 CD 프레임/오디오를 독립 해시와 대조할 진단 실행 파일이다.
+# 영상 창 없이 저장소에 담은 실제 CD 영상의 프레임/오디오를 독립 해시와 대조할 진단 실행 파일이다.
 add_executable(netstorm_smacker_dump SmackerDecoderDump.cpp)
 target_link_libraries(netstorm_smacker_dump PRIVATE netstorm bcrypt)
 netstorm_apply_compiler_options(netstorm_smacker_dump)
-set_source_files_properties(SmackerDecoderTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_SMACKER_DISC_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../../originalCD/MOVIE\";NETSTORM_SMACKER_TEST_ROOT=\"${CMAKE_CURRENT_BINARY_DIR}/smacker-data\"")
+set_source_files_properties(SmackerDecoderTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_SMACKER_DISC_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../assets/MOVIE\";NETSTORM_SMACKER_TEST_ROOT=\"${CMAKE_CURRENT_BINARY_DIR}/smacker-data\"")
 # NTFS readonly를 확인할 사용자 임시 경로와 원본/CD 보호 루트를 해당 검사에만 공급한다.
 file(TO_CMAKE_PATH "$ENV{TEMP}/netstorm-editor-file-devices" _netstorm_editor_file_device_root)
 get_filename_component(_netstorm_repository_root "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)

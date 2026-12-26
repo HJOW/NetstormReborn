@@ -4,9 +4,10 @@
 
 | 구분 | 남은 일 |
 | --- | --- |
-| cpppj·공통 자동 작업 | 현재 등록된 구현 작업 없음. DN·WB·EL의 재개 순서는 각 인계 문서가 기준이다. |
+| cpppj·공통 자동 작업 | CI 경로 길이 검사 [CM-CI-1](#cm-orig-1). 그 밖에 등록된 구현 작업 없음. DN·WB·EL의 재개 순서는 각 인계 문서가 기준이다. |
 | 사용자 확인 | 자연 완주·개선 AI 체감·실물 LAN/WAN·음향·번역·물리 입력 — [0.3](#user-checks) |
 | 보류 | CD 10.72(D1), 한국어 선명도(D8), CP/DN 조각 회전(D11), 인트로 대체(D14), 방어·초반 경제 AI(CP-AIDEF-1) — [0.2](#decisions) |
+| 결정 필요 | 원본 폴더가 없는 새 체크아웃을 어디까지 지원할지(D15) — [0.2](#decisions) |
 | 정보 필요 | 알려진 버그 12건의 재현 조건(D4) |
 
 현재 상태·남은 작업·유효한 규칙을 유지한다. 정리 직전 전문·완료 세부·이전 보관본 색인은 [CP1583 보관본](LEFT_JOBS.old.md#archive-20261226-through-1583)에 있다. [dotnetpj](LEFT_JOBS.dotnetpj.md)와 [webpj·elecpj](LEFT_JOBS.webpj.md)는 각 문서가 기준이다.
@@ -19,7 +20,7 @@
 
 <a id="next-cp"></a>
 
-**재개 기준.** cpppj·공통의 등록된 자동 구현 작업은 없다. CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
+**재개 기준.** cpppj·공통의 자동 작업은 [CM-CI-1](#cm-orig-1) 하나다(원본 폴더 관련 CM-ORIG-2~4는 D15 결정 뒤). CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
 
 - [ ] **CP-AIDEF-1 [보류] 방어·초반 경제 개선.** 사용자 답은 “나중에 결정”(2026-12-24)이다. 재개하면 위협 평가와 수집 우선순위를 조정하고 같은 시드·미션으로 기존/개선 전략을 비교한다. 승률 개선과 원본에서 달라진 범위를 기록해야 완료다. 옛 이름 CP-AI20-T2는 쓰지 않는다.
 - [ ] **CP-LPRC-5 [보류] 조각 회전 대체** — D11과 [0.13](#long-press-right-click).
@@ -38,7 +39,18 @@
 
 <a id="local-inputs"></a>
 
-**로컬 입력 자료.** `originals`·`originalCD`는 사용자 커밋 `25ed69a33`·`f9de99618`로 Git 추적에서 빠졌지만 이 PC에는 남아 있다. 새 체크아웃에 원본·디컴파일 결과·Release가 있다고 가정하지 않는다. 2026-12-26 HJOW-Athlon에서는 `extracted/refined/`와 Release EXE/R도 존재함을 확인했다. 원본·CD 파일 보호 규칙과 재디컴파일 호스트 확인 규칙은 유지한다.
+**로컬 입력 자료.** `originals`·`originalCD`는 사용자 커밋 `25ed69a33`·`f9de99618`로 Git 추적에서 빠졌지만 이 PC에는 남아 있다. 새 체크아웃에 원본·디컴파일 결과·Release가 있다고 가정하지 않는다([영향과 남은 일](#cm-orig-1)). 2026-12-26 HJOW-Athlon에서는 `extracted/refined/`와 Release EXE/R도 존재함을 확인했다. 원본·CD 파일 보호 규칙과 재디컴파일 호스트 확인 규칙은 유지한다.
+
+<a id="cm-orig-1"></a>
+
+**원본 폴더를 Git에서 뺀 영향(CM-ORIG, 2026-12-26).** 이 PC에서는 원본 폴더가 남아 있어 드러나지 않지만, 새 체크아웃·GitHub Actions에서는 원본을 읽던 빌드·배포·시험이 달라진다.
+
+- [x] **CM-ORIG-1 인트로 영상을 cpppj 에셋에 포함(사용자 요청).** `originalCD/MOVIE`의 `englishintro2x.smk`·`germanintro2x.smk`를 [cpppj/assets/MOVIE](cpppj/assets/MOVIE)에 바이트 그대로 담았다(약 63MB, SHA-256 앞자리 `bd180bee`·`df3c0ac5`). cpppj 배포 스크립트, dotnetpj 빌드·소스 배포판, 루트 소스 배포판, 배포 대조 도구, 두 판본의 해독기 시험이 이 자리를 읽는다. 그 전에는 CD 폴더가 없으면 dotnetpj 빌드가 오류로 멈추고 cpppj 배포판에 영상이 빠졌다. 확인: cpppj 배포 ZIP 2,138항목 전수 대조, dotnetpj 소스 배포 ZIP을 저장소 밖에 풀어 Release 빌드(오류 0), dotnetpj 영상 시험 8/8, cpppj 해독기 시험 3/3, 소스 배포 집중 검사 106개 단언. `.sh` 소스 배포 스크립트는 파일 배치까지 확인했고, 이 PC의 Git Bash에 `zip`과 실제 `python3`가 없어 압축 단계는 확인하지 못했다. 제품 번호·실행 파일은 그대로다.
+- [x] **CM-ORIG-1b webpj·elecpj의 인트로 경로 점검(사용자 요청).** 문제가 없다. 두 판본은 결정에 따라 인트로를 재생하지 않고(E1202·D-EL-2) 영상 파일·경로를 빌드·배포에서 쓰지 않는다. elecpj의 "인트로 봄" 표시(`intro=1`)는 실행 중 값이라 cpppj와 함께 쓰는 `options.cfg`에 저장되지 않는다.
+- [ ] **CM-ORIG-2 [사용자 결정 D15] elecpj 편집 맵 원천.** `originals/d`가 없으면 elecpj 개발 실행의 Edit 맵·서버 목록을 읽을 수 없고 배포판·소스 배포판 스크립트가 멈춘다. [EL-ORIG-1](LEFT_JOBS.webpj.md#el-orig-1)
+- [ ] **CM-ORIG-4 [사용자 결정 D15] cpppj 배포판의 게임 데이터 원천.** `cpppj/package-cpppj.ps1`은 기본으로 `originals`를 읽고, `-GameSource assets/game-data`로 바꿔도 필수 파일 `Netstorm.exe`(원본)가 없어 멈춘다. 개발 실행은 `--run assets/game-data`로 된다(1-1 200프레임 종료 0). 완료 기준: 정한 원천으로 `originals` 없이 배포 ZIP이 만들어지고 `tools/verify_cpp_package.py`가 통과.
+- [ ] **CM-ORIG-3 [사용자 결정 D15] 원본 파일을 직접 읽는 시험.** 원본 폴더를 직접 읽는 시험은 새 체크아웃에서 실패하거나 건너뛴다. 완료 기준: 원본 없는 체크아웃에서 각 판본의 시험을 돌려 실패 목록을 만들고, 정한 방식(건너뛰기 또는 필요한 파일만 fixture로 담기)을 적용해 실패 0.
+- [ ] **CM-CI-1 GitHub Actions의 경로 길이 검사.** `.github/workflows/ci.yml`의 첫 검사인 `tools/path_audit.py`가 이 PC의 현재 파일에서 종료 코드 1이다(위반 5,732건, 대부분 추적 중인 `elecpj/tests`·`webpj/www`·`cpppj/assets`·`docs/exe`의 긴 이름). CI에서도 이 단계에서 멈춰 빌드까지 가지 못할 것으로 보인다. 실제 Actions 결과는 `gh` 로그인이 없어 보지 못했다. 완료 기준: 상한이나 예외 목록을 현재 저장소에 맞춘 뒤 검사 종료 0, CI가 빌드 단계까지 진행.
 
 <a id="cpp-end-handoff"></a>
 
@@ -84,6 +96,7 @@
 | D12 | AI 수송 유닛의 에너지 없는 배치(2026-12-10 결정) | **에너지 검사를 추가한다 — 네 판본 완료.** 원본 `00415920`에는 검사가 없어 원본과 의도적으로 달라진다. cpppj1461·webpj/elecpj E1878~E1879·dotnetpj 2.293. 규칙은 [공통 계약 6절](docs/user-reports-sendall-ai-energy-20261210.md). |
 | D13 | 사용자 실제 폴더 부수 효과 | 2026-12-15 결정으로 정리 완료. 재발 방지는 [6절](#rules-ops) 12번이다. |
 | <a id="d14-intro-language"></a>D14 | 첫 실행 인트로 영상의 언어(2026-12-26 등록) | **보류.** 원본 CD의 인트로 영상은 영어와 독일어뿐이다. 다른 네 언어로 처음 실행하면 영상 없이 다음 화면으로 넘어가며, 이 동작은 cpppj와 dotnetpj가 같다([DN 2.472](docs/dotnet-canon-2472-20261225.md)). 영어 영상으로 대신할지는 사용자가 다시 정한다. |
+| <a id="d15-originals"></a>D15 | 원본 폴더가 없는 새 체크아웃의 지원 범위(2026-12-26 등록) | **결정 필요.** ① elecpj Edit 맵 원천(`originals/d`의 맵·본문과 `!rootservers.dat`)을 인트로 영상처럼 `assets/original-maps/d`에 담을지. elecpj 스크립트는 이미 이 자리를 찾는다(권장). cpppj 배포판의 게임 데이터도 저장소의 `assets/game-data`로 만들지. ② 원본을 직접 읽는 시험은 원본이 없을 때 건너뛰게 할지, 필요한 파일을 저장소에 담을지. 답이 없으면 지금대로 원본이 있는 PC에서만 해당 작업을 한다. [CM-ORIG-2~4](#cm-orig-1) |
 
 <a id="cd1072-resume"></a>
 
@@ -517,6 +530,8 @@ cmake --build cpppj/build --config Release --target NetstormCpp NetstormRoot --p
 ## 7. 근거·보관
 
 **2026-12-26 2차 정리 완료(CP1583·DN2.478·WB/EL E3034 기준).** 정리 직전 [원문 전문](LEFT_JOBS.old.md#archive-20261226-through-1583)을 바이트·SHA-256과 함께 보관했다. 완료한 사용자 요구·이전 관문·해시·시험 이력은 요약하고, CP1577·1579의 타 판본 반영 및 모드 문서 배포 완료를 공통 현황에 반영했다. AGENTS 최신 커밋과 Git에서 제외된 원본의 로컬 존재 여부도 갱신했다. 제품 변경·빌드·게임 실행·전체 회귀는 이번 작업에서 하지 않았다.
+
+**같은 날 보완.** 정리 뒤 원본 폴더가 Git에서 빠진 영향을 조사해 [CM-ORIG·CM-CI-1](#cm-orig-1)·D15를 등록하고 인트로 영상을 cpppj 에셋으로 옮겼다. README 한/영도 최신화했다.
 
 이전 전체 보관본 목록은 [직전 본문의 7절](LEFT_JOBS.old.md#archive-20261226-through-1583)에 있다. [1580 보관본](LEFT_JOBS.old.md#archive-20261226-through-1580)과 그 앞 원문·근거는 수정하지 않았다.
 

@@ -40,6 +40,9 @@ dir cpppj/third_party/fsr1
 dir cpppj/third_party/quickjs-ng
 dir cpppj/third_party/acorn
 dir cpppj/assets/modding
+# 인트로 영상 두 개. 빌드가 이 자리에서 읽는다(2026-12-26 CM-ORIG-1에서 originalCD 대신 추가).
+file cpppj/assets/MOVIE/englishintro2x.smk
+file cpppj/assets/MOVIE/germanintro2x.smk
 file cpppj/src/platform/ScriptEngine.cpp
 file cpppj/src/platform/ScriptEngine.h
 dir shared/modding

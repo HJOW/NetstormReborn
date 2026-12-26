@@ -11,13 +11,13 @@ namespace Netstorm.Client.Tests;
 /// <summary>원래 노드/dialog/override/idle/표면/지연 scalar와 독립 PCM 수명을 검사한다.</summary>
 public sealed class HostMovieControlsTests
 {
-    /// <summary>보호 CD 영상은 읽기만 하며 부재를 다른 파일로 대체하지 않는다.</summary>
+    /// <summary>저장소에 담은 CD 영상은 읽기만 하며 부재를 다른 파일로 대체하지 않는다.</summary>
     private static string Media()
     {
-        // 실제 검사 출력의 조상에서 보호 CD 경로를 찾는다.
+        // 실제 검사 출력의 조상에서 cpppj 에셋 경로를 찾는다.
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
-            string file = Path.Combine(directory.FullName, "originalCD/MOVIE/englishintro2x.smk"); if (File.Exists(file)) return file;
+            string file = Path.Combine(directory.FullName, "cpppj/assets/MOVIE/englishintro2x.smk"); if (File.Exists(file)) return file;
         }
         throw new FileNotFoundException("실제 CD 영어 영상 필요");
     }

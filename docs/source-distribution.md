@@ -22,7 +22,7 @@ package-source.bat -DryRun
 
 현재 작업 폴더의 파일을 읽으므로 **Git 미추적·무시된 소스도 포함**한다. 다른 작업에서 소스나 에셋을 수정하는 동안에는 배포 스크립트를 실행하지 않는 것이 좋다.
 
-`dotnetpj` 빌드가 요구하는 영어·독일어 인트로 `englishintro2x.smk`, `germanintro2x.smk`는 `assets/game-data/MOVIE/`에 배치한다. 관리 에셋 경로에 이미 있으면 이를 쓰고, 없으면 `originalCD/MOVIE/`에서 이 두 파일만 읽어 복사한다. 게임에 쓰는 영상 에셋이며 작업 중 촬영한 동영상은 아니다. 두 원천 모두 없으면 복사 전에 오류로 종료한다. 원본 CD의 파일은 수정하지 않는다.
+`cpppj` 배포와 `dotnetpj` 빌드가 쓰는 영어·독일어 인트로 `englishintro2x.smk`, `germanintro2x.smk`는 저장소의 `cpppj/assets/MOVIE/`에 있고 같은 자리에 담는다(2026-12-26 CM-ORIG-1, 그 전에는 `originalCD/MOVIE/`에서 복사했다). 게임에 쓰는 영상 에셋이며 작업 중 촬영한 동영상은 아니다. 없으면 복사 전에 오류로 종료한다.
 
 ## 제외되는 자료
 
@@ -57,6 +57,10 @@ npm --prefix elecpj run build
 도중에 실패하면 일부 파일이 대상에 남을 수 있으므로 오류를 해결하고 다른 빈 디렉토리에 다시 실행한다. 완료 장부가 없는 결과는 완성된 배포본으로 취급하지 않는다. 생성된 배포본에서 다시 `package-source.bat`를 실행할 수도 있다.
 
 집중 검사는 `powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/package-source.tests.ps1`로 실행한다. 게임을 실행하거나 별도 GUI 창을 만들지 않는다.
+
+## 확인 기록 (2026-12-26)
+
+- 인트로 영상 위치를 `cpppj/assets/MOVIE/`로 바꾼 뒤 집중 검사 106개 단언과 실제 저장소 `-DryRun`이 통과했다.
 
 ## 확인 기록 (2026-12-20)
 

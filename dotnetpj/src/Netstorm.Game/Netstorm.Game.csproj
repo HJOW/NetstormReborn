@@ -15,9 +15,9 @@
     <!-- DirectSound의 실제 Lock 구간을 복사 없는 Span으로 빌리는 좁은 플랫폼 경계에 사용한다. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GameDataSourceDirectory>$(MSBuildProjectDirectory)/../../../assets/game-data</GameDataSourceDirectory>
-    <!-- 이미 관리 자료에 동봉된 SMK를 먼저 쓰고, 없으면 보호 CD를 읽기 전용 원천으로 쓴다. 명시 원천은 전역 속성으로 덮어쓸 수 있다. -->
+    <!-- 이미 관리 자료에 동봉된 SMK를 먼저 쓰고, 없으면 cpppj와 같은 저장소 영상을 쓴다. 명시 원천은 전역 속성으로 덮어쓸 수 있다. 2026-12-26 CM-ORIG-1에서 원천을 originalCD/MOVIE에서 옮겼다. -->
     <MovieSourceDirectory Condition="'$(MovieSourceDirectory)' == '' And Exists('$(GameDataSourceDirectory)/MOVIE/englishintro2x.smk') And Exists('$(GameDataSourceDirectory)/MOVIE/germanintro2x.smk')">$(GameDataSourceDirectory)/MOVIE</MovieSourceDirectory>
-    <MovieSourceDirectory Condition="'$(MovieSourceDirectory)' == ''">$(MSBuildProjectDirectory)/../../../originalCD/MOVIE</MovieSourceDirectory>
+    <MovieSourceDirectory Condition="'$(MovieSourceDirectory)' == ''">$(MSBuildProjectDirectory)/../../../cpppj/assets/MOVIE</MovieSourceDirectory>
     <!-- 원본32비트 SDK를 로드하지 않고 같은 LGPL C 디코더를 교체 가능한 DLL로 빌드한다. -->
     <SmackerArchitecture Condition="'$(RuntimeIdentifier)' != 'win-arm64'">x64</SmackerArchitecture>
     <SmackerArchitecture Condition="'$(RuntimeIdentifier)' == 'win-arm64'">ARM64</SmackerArchitecture>
@@ -95,7 +95,7 @@
   </ItemGroup>
   <!-- 불완전한 데이터와 원본 실행 파일의 혼입을 빌드에서 거부한다. -->
   <Target Name="ValidateGameData" BeforeTargets="PrepareForBuild">
-    <Error Condition="!Exists('$(MovieSourceDirectory)/englishintro2x.smk') Or !Exists('$(MovieSourceDirectory)/germanintro2x.smk')" Text="영어·독일어 인트로 SMK가 필요합니다. originalCD/MOVIE 또는 MovieSourceDirectory 속성에 두 영상 파일을 준비하세요." />
+    <Error Condition="!Exists('$(MovieSourceDirectory)/englishintro2x.smk') Or !Exists('$(MovieSourceDirectory)/germanintro2x.smk')" Text="영어·독일어 인트로 SMK가 필요합니다. cpppj/assets/MOVIE 또는 MovieSourceDirectory 속성에 두 영상 파일을 준비하세요." />
     <Error Condition="!Exists('$(GameDataSourceDirectory)/netstorm.tarc') Or !Exists('$(GameDataSourceDirectory)/d/_shapes.shp') Or !Exists('$(GameDataSourceDirectory)/d/GIFCLOUD.COL')" Text="관리 게임 자료의 netstorm.tarc, d/_shapes.shp, d/GIFCLOUD.COL이 필요합니다." />
     <ItemGroup>
       <UnexpectedGameExecutable Include="@(ManagedGameData)" Condition="'%(ManagedGameData.Extension)' == '.exe' Or '%(ManagedGameData.Extension)' == '.dll' Or '%(ManagedGameData.Extension)' == '.php'" />

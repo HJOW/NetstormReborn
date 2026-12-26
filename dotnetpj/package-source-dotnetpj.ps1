@@ -28,8 +28,6 @@ $ExcludedDirectories = @('bin', 'obj', '__pycache__', 'TestResults', '.vs', '.id
 $ExcludedExtensions = @('.exe', '.dll', '.pdb', '.so', '.dylib', '.lib', '.obj', '.o', '.pyc', '.zip', '.user', '.suo', '.log', '.dmp')
 # 확장자 밖에서 따로 빼는 파일이다. 개발 중 플레이로 생긴 저장 게임은 설치본마다 같은 이름·Fort ID를 갖게 한다.
 $ExcludedFiles = @('assets/game-data/d/MyOnlineGame.fort')
-# 빌드에 필요하지만 관리 에셋에 없으면 CD 폴더에서 가져오는 인트로 영상이다.
-$Movies = @('englishintro2x.smk', 'germanintro2x.smk')
 
 # 저장 위치를 받는다. 빈 값은 취소다.
 if (-not $OutputFile) { $OutputFile = Read-Host '소스코드 배포 ZIP을 저장할 파일 경로 (빈 값이면 취소)' }
@@ -66,15 +64,6 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'source-pack
         'match' { foreach ($file in Get-ChildItem -LiteralPath $path -File -Filter $fields[2]) { Add-Entry $file.FullName } }
         default { throw "알 수 없는 목록 종류입니다: $text" }
     }
-}
-
-# 인트로 영상이 관리 에셋에 없으면 CD 폴더의 두 파일을 에셋 자리에 담는다(원본은 읽기만 한다).
-foreach ($movie in $Movies) {
-    $key = "assets/game-data/MOVIE/$movie"
-    if ($entries.ContainsKey($key)) { continue }
-    $source = Join-Path $RepoRoot "originalCD\MOVIE\$movie"
-    if (-not (Test-Path -LiteralPath $source)) { throw "인트로 영상이 없습니다: assets/game-data/MOVIE 또는 originalCD/MOVIE 에 $movie 를 두세요." }
-    $entries[$key] = $source
 }
 
 # 임시 파일에 먼저 만들고 끝까지 성공한 때에만 지정한 이름으로 옮긴다.

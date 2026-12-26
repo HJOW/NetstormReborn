@@ -4,7 +4,7 @@
 .DESCRIPTION
     저장소의 현재 파일을 사용하므로 Git 미추적 소스도 포함한다. Git이나 개발 SDK는 필요 없다.
     원본 설치본, 실행 바이너리, 빌드 출력, 작업 캡처, 의존성 캐시는 제외한다.
-    CD 인트로 두 개는 닷넷 빌드 입력이므로 assets/game-data/MOVIE로 복사한다.
+    인트로 영상 두 개는 cpppj 배포와 닷넷 빌드의 입력이므로 cpppj/assets/MOVIE에서 함께 담는다.
     기존 대상 파일을 덮어쓰거나 삭제하지 않는다. Windows PowerShell 5.1 이상에서 실행한다.
 .EXAMPLE
     .\package-source.bat "D:\배포\NetstormReborn-source"
@@ -51,13 +51,13 @@ $ExcludedExtensions = @(
     '.zip', '.7z', '.rar', '.tar', '.gz', '.xz', '.bz2', '.iso', '.cab',
     '.gpr', '.id0', '.id1', '.id2', '.i64', '.dd32', '.dd64', '.suo', '.user', '.tmp'
 )
-# 작업 화면/녹화는 에셋 경로 밖에서 제외한다. SMK는 아래 지정한 빌드용 인트로만 허용한다.
+# 작업 화면/녹화는 에셋 경로 밖에서 제외한다. SMK는 아래 에셋 경로의 빌드용 인트로만 허용한다.
 $MediaExtensions = @(
     '.png', '.bmp', '.gif', '.jpg', '.jpeg', '.webp', '.tif', '.tiff', '.avif',
     '.mp4', '.mkv', '.avi', '.mov', '.webm', '.wmv', '.smk', '.mp3', '.wav', '.ogg', '.flac', '.m4a'
 )
 # 그래픽·음향·아이콘을 캡처 자료와 구별하기 위한 실제 제품 입력 경로다.
-$AssetPathPattern = '^(assets/|fonts/|webpj/www/data/|cpppj/src/app/|elecpj/app/[^/]+$)'
+$AssetPathPattern = '^(assets/|fonts/|webpj/www/data/|cpppj/src/app/|cpppj/assets/MOVIE/|elecpj/app/[^/]+$)'
 # 로컬 캐시, 자동 생성 빌드 장부와 이 스크립트가 이전에 만든 배포 장부는 다시 배포하지 않는다.
 $ExcludedFileNames = @(
     'CMakeCache.txt', 'CMakeUserPresets.json', 'cmake_install.cmake', 'compile_commands.json',
@@ -77,6 +77,7 @@ $RequiredEntries = @(
     'AGENTS.md', 'README.md', 'PREPARE.ps1', 'PREPARE.sh',
     'package-source.bat', 'tools/package-source.ps1', 'docs/source-distribution.md',
     'cpppj/CMakeLists.txt', 'cpppj/build-cpppj.ps1', 'cpppj/src/app/Loading-147.bmp',
+    'cpppj/assets/MOVIE/englishintro2x.smk', 'cpppj/assets/MOVIE/germanintro2x.smk',
     'dotnetpj/Netstorm.sln', 'dotnetpj/build-smacker.ps1', 'analyzeManager/AnalyzeManager.csproj',
     'webpj/package.json', 'webpj/package-lock.json', 'elecpj/package.json', 'elecpj/package-lock.json',
     'assets/Netstorm.ico', 'assets/game-data/netstorm.tarc',
@@ -86,8 +87,6 @@ $RequiredEntries = @(
     'cpppj/third_party/quickjs-ng/quickjs.c', 'cpppj/third_party/fsr1/ffx_fsr1.h',
     'webpj/www/data/manifest.json'
 )
-# 기존 CD 전체가 아닌 빌드 필수 인트로만 관리 에셋 경로에 넣는다.
-$IntroNames = @('englishintro2x.smk', 'germanintro2x.smk')
 
 # 실행 파일의 머리말을 읽어 확장자가 없거나 바뀐 PE·ELF·Mach-O도 배포에서 제외한다.
 function Test-ExecutableContent {
@@ -178,7 +177,7 @@ try {
     }
 
     $plan = New-Object 'System.Collections.Generic.List[object]' # 사본 경로·원천 경로를 저장할 복사 계획이다.
-    $selectedPaths = @{} # 필수 입력/인트로 존재 조회를 전체 계획 반복 검색 없이 처리할 상대 경로 집합이다.
+    $selectedPaths = @{} # 필수 입력 존재 조회를 전체 계획 반복 검색 없이 처리할 상대 경로 집합이다.
     $pending = New-Object 'System.Collections.Generic.Stack[System.IO.DirectoryInfo]' # 링크를 따라가지 않는 반복 탐색 스택이다.
     $pending.Push((New-Object IO.DirectoryInfo($SourceRoot)))
     $skippedLinks = 0 # 배포에서 제외한 링크 수를 안내해 필요한 입력의 누락을 드러낸다.
@@ -219,18 +218,6 @@ try {
         Assert-NoReparseAncestor $patchReadme
         $plan.Add([pscustomobject]@{ Path = 'originalPatches/README.md'; Source = 'originalPatches/README.md'; FullName = $patchReadme; Bytes = (Get-Item -LiteralPath $patchReadme).Length })
         $selectedPaths['originalPatches/README.md'] = $true
-    }
-    # 관리 에셋이 이미 있으면 재배포에도 그대로 쓰고, 처음에는 CD에서 인트로 두 개만 읽는다.
-    foreach ($intro in $IntroNames) {
-        $relative = 'assets/game-data/MOVIE/' + $intro # 닷넷 빌드가 원본 CD 없이 찾을 수 있는 관리 에셋 위치다.
-        if ($selectedPaths.ContainsKey($relative)) { continue }
-        $sourceRelative = 'originalCD/MOVIE/' + $intro # 최초 배포에서만 사용하는 읽기 전용 원천이다.
-        $sourcePath = Join-Path $SourceRoot $sourceRelative # CD 설치본의 나머지 파일은 탐색/복사하지 않는다.
-        if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) { throw "빌드에 필요한 인트로 에셋이 없습니다: $relative 또는 $sourceRelative" }
-        Assert-NoReparseAncestor $sourcePath
-        if (Test-ExecutableContent $sourcePath) { throw "인트로 에셋에 실행 파일이 들어 있습니다: $sourceRelative" }
-        $plan.Add([pscustomobject]@{ Path = $relative; Source = $sourceRelative; FullName = $sourcePath; Bytes = (Get-Item -LiteralPath $sourcePath).Length })
-        $selectedPaths[$relative] = $true
     }
     # 필수 입력이 링크/제외 규칙 때문에 빠졌다면 복사를 시작하지 않는다.
     foreach ($required in $RequiredEntries) {

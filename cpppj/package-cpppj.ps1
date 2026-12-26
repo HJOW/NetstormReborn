@@ -27,7 +27,7 @@
     직접 지정하면 빌드와 오래됨 검사를 하지 않는다. 같은 폴더의 새11.01 R.exe도 필요하며 원본 R.exe로 대신하지 않는다.
 
 .PARAMETER MovieSource
-    인트로 SMK 원천 폴더다. 생략하면 게임 데이터의 MOVIE, 저장소 originalCD\MOVIE 순으로 찾는다.
+    인트로 SMK 원천 폴더다. 생략하면 게임 데이터의 MOVIE, 저장소 cpppj\assets\MOVIE 순으로 찾는다.
     원본은 CD 삽입 때만 읽었지만 배포본은 같은 영상을 game\MOVIE에 넣어 CD 없이 재생한다.
 
 .PARAMETER NoBuild
@@ -716,17 +716,18 @@ function Get-GameItems {
     return [pscustomobject]@{ Items = $items; Skipped = $skipped }
 }
 
-# 영상 원천을 명시값/게임 MOVIE/CD MOVIE 순으로 정하고 실제 SMK만 읽기 전용으로 등록한다.
+# 영상 원천을 명시값/게임 MOVIE/cpppj 에셋 MOVIE 순으로 정하고 실제 SMK만 읽기 전용으로 등록한다.
+# originalCD가 Git에서 빠져 새 체크아웃에도 있는 cpppj\assets\MOVIE를 쓴다. 2026-12-26 CM-ORIG-1에서 바꿨다.
 function Get-MovieItems {
     param([string] $DataSource, [string] $ExplicitSource)
     $selected = ''
-    $candidates = @((Join-Path $DataSource 'MOVIE'), (Join-Path $RepoRoot 'originalCD\MOVIE'))
+    $candidates = @((Join-Path $DataSource 'MOVIE'), (Join-Path $RepoRoot 'cpppj\assets\MOVIE'))
     if (-not [string]::IsNullOrWhiteSpace($ExplicitSource)) {
         if (-not [System.IO.Path]::IsPathRooted($ExplicitSource)) { $ExplicitSource = Join-Path (Get-Location).ProviderPath $ExplicitSource } # PowerShell 현재 위치를 기준으로 명시 상대 경로를 해석한다.
         $selected = [System.IO.Path]::GetFullPath($ExplicitSource)
         if (-not (Test-Path -LiteralPath $selected -PathType Container)) { throw "인트로 영상 원천 폴더가 없습니다: ${selected}" }
     } else {
-        # 게임 자료가 이미 영상을 동봉했다면 CD 저장소보다 그 원천을 우선한다.
+        # 게임 자료가 이미 영상을 동봉했다면 저장소 에셋보다 그 원천을 우선한다.
         foreach ($candidate in $candidates) {
             if ((Test-Path -LiteralPath $candidate -PathType Container) -and @([System.IO.Directory]::EnumerateFiles($candidate, '*.smk')).Count -gt 0) { $selected = $candidate; break }
         }

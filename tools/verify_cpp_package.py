@@ -6,7 +6,7 @@
     python tools/verify_cpp_package.py <zip 경로> [--extract <빈 폴더>] [--json <보고서 경로>]
 
 검사 내용:
-  1. 항목 대부분을 원천(빌드 산출물/저장소/originals/originalCD)과 바이트 단위로 대조한다.
+  1. 항목 대부분을 원천(빌드 산출물/저장소/originals)과 바이트 단위로 대조한다.
   2. 필수 항목(Netstorm.exe, R.exe, 글꼴+라이선스, 한국어 번역표/본문, 실행 배치 파일, QuickJS-ng 라이선스/출처)이 있는지 확인한다.
   3. 금지 항목(사용자 상태 파일, 내려받은 지도 잔재)이 없는지 확인한다.
   4. 글꼴 파일이 Netstorm.exe 안에 내장되어 있지 않은지(글꼴 시그니처 0) 확인한다.
@@ -42,6 +42,7 @@ REQUIRED = [
     *('lang/' + language + '/d/' + stem + '.' + language for language in ('korean', 'japanese', 'german', 'french', 'spanish') for stem in OFFICIAL_BODY_STEMS),
     *('lang/' + language + '/' + name for language in ('german', 'french', 'spanish') for name in ('xlat.' + language, 'ui.json', 'provenance.json')),
     'game/netstorm.tarc', 'game/Netstorm.exe', 'game/d/setup.cfg',
+    'game/MOVIE/englishintro2x.smk', 'game/MOVIE/germanintro2x.smk',
     *('game/d/' + path.name for path in CLONE_TYPE_FILES),
     # 14차: Netstorm.exe에 정적으로 넣은 QuickJS-ng 엔진의 MIT 라이선스와 출처(2026-11-11 추가).
     'third-party/quickjs-ng/LICENSE', 'third-party/quickjs-ng/provenance.json',
@@ -107,9 +108,8 @@ def resolve_source(relative):
             candidates.append(ROOT / 'assets/game-data' / rest)
         if Path(rest).parent.as_posix()=='d' and Path(rest).suffix.lower()=='.type': # 선택 원천의 일반 파일이 없으면 클론 TYPE를 동봉하는 배포 순서다.
             candidates.append(ROOT / 'assets/game-data' / rest)
-        if rest.startswith('MOVIE/'):  # 인트로 영상은 originalCD에서 읽어 game\MOVIE에 넣는다.
-            candidates.append(ROOT / 'originalCD' / rest)
-            candidates.append(ROOT / 'originalCD' / 'MOVIE' / rest[len('MOVIE/'):])
+        if rest.startswith('MOVIE/'):  # 인트로 영상은 cpppj/assets/MOVIE에서 읽어 game\MOVIE에 넣는다(2026-12-26 CM-ORIG-1에서 originalCD 대신 바꿈).
+            candidates.append(ROOT / 'cpppj' / 'assets' / rest)
         if rest in ('Admin.server', 'Update.server', 'Guild.server'):  # 원천에 없으면 클론 호환 페이지를 동봉한다.
             candidates.append(ROOT / 'cpppj' / 'assets' / 'server' / rest)
         for candidate in candidates:

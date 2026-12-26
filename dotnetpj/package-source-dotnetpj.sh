@@ -53,17 +53,6 @@ while read -r kind path pattern; do
     esac
 done < "$work/list"
 
-# 인트로 영상이 관리 에셋에 없으면 CD 폴더의 두 파일을 에셋 자리에 담는다(원본은 읽기만 한다).
-for movie in englishintro2x.smk germanintro2x.smk; do
-    target=$stage/assets/game-data/MOVIE/$movie
-    [ -f "$target" ] && continue
-    if [ ! -f "$root/originalCD/MOVIE/$movie" ]; then
-        echo "인트로 영상이 없습니다: assets/game-data/MOVIE 또는 originalCD/MOVIE 에 $movie 를 두세요." >&2; exit 1
-    fi
-    mkdir -p "$stage/assets/game-data/MOVIE"
-    cp "$root/originalCD/MOVIE/$movie" "$target"
-done
-
 # 솔루션에서 시험 프로젝트 블록과 그 번호가 있는 설정 줄을 지운다.
 sln=$stage/dotnetpj/Netstorm.sln
 awk '

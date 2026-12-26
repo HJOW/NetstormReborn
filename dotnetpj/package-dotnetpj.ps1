@@ -28,7 +28,7 @@
     -PublishDir 와 함께 쓰면 안내문과 검사 기준만 바뀐다(게시 결과는 그대로).
 
 .PARAMETER MovieSourceDirectory
-    직접 게시할 때 영어·독일어 SMK를 읽을 폴더다. 생략하면 게임 프로젝트의 관리 자료/MOVIE 또는 originalCD/MOVIE를 쓴다.
+    직접 게시할 때 영어·독일어 SMK를 읽을 폴더다. 생략하면 게임 프로젝트의 관리 자료/MOVIE 또는 cpppj/assets/MOVIE를 쓴다.
     이미 완성된 -PublishDir에는 두 영상이 포함되어 있어야 하며 이 인자와 함께 사용하지 않는다.
 
 .PARAMETER DryRun
