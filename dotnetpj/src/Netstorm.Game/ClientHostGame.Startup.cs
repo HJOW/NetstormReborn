@@ -39,8 +39,8 @@ public sealed partial class ClientHostGame
     {
         HostStartupScene startup = _startup ?? throw new InvalidOperationException("인트로 감지의 실제 설정 미설치");
         RawIntroMenu.DetectIntroMovie(_localState.IntroAvailable,
-            () => { string path = ""; startup.Configuration.ReadString("introMovie", ref path); return path; },
-            name => startup.Files.TryReadAllBytes(name) is not null ? 1u : 0u);
+            () => { string path = ""; startup.Configuration.ReadString("introMovie", ref path); return RawIntroMenu.ResolveIntroMovie(path, startup.Files.Exists); },
+            name => startup.Files.Exists(name) ? 1u : 0u); // 약 30MB인 영상 내용은 읽지 않는다.
     }
 
     /// <summary>첫 메뉴보다 먼저 Issue/Intro/Scene/Chat을 실제 순서로 한 번씩 실행한다.</summary>

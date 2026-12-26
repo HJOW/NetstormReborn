@@ -49,6 +49,46 @@ public sealed class IntroDetectTests
         Assert.Equal(1u, available.Value);
     }
 
+    /// <summary>영상이 없는 언어만 영어 영상으로 바꾸고, 영어·독일어·사용자 영상·다른 이름은 그대로 둔다. (2026-12-26 2.480, D14)</summary>
+    [Fact]
+    public void MissingLanguageUsesEnglishMovie()
+    {
+        const string folder = "C:\\게임/MOVIE\\";
+        List<string> files = [folder + "englishintro2x.smk", folder + "germanintro2x.smk"], calls = [];
+        bool Exists(string name) { calls.Add(name); return files.Contains(name); }
+        // 원본 영상이 없는 네 언어와 대문자 이름이다.
+        foreach (string language in new[] { "korean", "japanese", "french", "spanish", "KOREAN" })
+            Assert.Equal(folder + "englishintro2x.smk", RawIntroMenu.ResolveIntroMovie(folder + language + "intro2x.smk", Exists));
+        calls.Clear();
+        // 바꿀 대상이 아니면 파일도 조회하지 않는다.
+        foreach (string name in new[] { "englishintro2x.smk", "germanintro2x.smk", "intro2x.smk", "other.smk", "" })
+            Assert.Equal(folder + name, RawIntroMenu.ResolveIntroMovie(folder + name, Exists));
+        Assert.Empty(calls);
+        files.Add(folder + "koreanintro2x.smk");
+        Assert.Equal(folder + "koreanintro2x.smk", RawIntroMenu.ResolveIntroMovie(folder + "koreanintro2x.smk", Exists));
+        files.Clear();
+        Assert.Equal(folder + "koreanintro2x.smk", RawIntroMenu.ResolveIntroMovie(folder + "koreanintro2x.smk", Exists));
+    }
+
+    /// <summary>실제 설정과 배포 영상으로 여섯 언어의 경로가 모두 있는 파일로 풀린다. (2026-12-26 2.480, D14)</summary>
+    /// <param name="language">현재 언어다.</param>
+    /// <param name="movie">재생할 영상 이름이다.</param>
+    [Theory]
+    [InlineData("english", "englishintro2x.smk")]
+    [InlineData("german", "germanintro2x.smk")]
+    [InlineData("korean", "englishintro2x.smk")]
+    [InlineData("japanese", "englishintro2x.smk")]
+    [InlineData("french", "englishintro2x.smk")]
+    [InlineData("spanish", "englishintro2x.smk")]
+    public void EveryLanguageResolvesToAnExistingMovie(string language, string movie)
+    {
+        (HostStartupScene startup, _) = Scene();
+        startup.Configuration.Set("currentLanguage", language);
+        string path = RawIntroMenu.ResolveIntroMovie(startup.Configuration.PathSpec("introMovie"),
+            name => name.EndsWith("englishintro2x.smk", StringComparison.OrdinalIgnoreCase) || name.EndsWith("germanintro2x.smk", StringComparison.OrdinalIgnoreCase));
+        Assert.EndsWith("MOVIE\\" + movie, path, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>장치 누락은 명시 실패다.</summary>
     [Fact]
     public void MissingDevicesFailExplicitly()

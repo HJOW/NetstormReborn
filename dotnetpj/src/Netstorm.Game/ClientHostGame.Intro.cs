@@ -52,7 +52,7 @@ public sealed partial class ClientHostGame
         {
             Cleanup = () => CleanupNativeWorld(0), HideChatInput = () => NativeChatWindows.Geometry.SetInputVisible(NativeChatWindows.CurrentRoot, 0), HideChat = HideNativeCommandWindow,
             Core = () => { _gameplay.Player.FortMode = true; _gameplay.CoreData.Select(_gameplay.Player, 0, 1, 1); },
-            Renderer = InitializeNativeRendererView, Hud = () => ApplyNativeHudMode(1), MoviePath = () => startup.Configuration.PathSpec("introMovie"),
+            Renderer = InitializeNativeRendererView, Hud = () => ApplyNativeHudMode(1), MoviePath = () => RawIntroMenu.ResolveIntroMovie(startup.Configuration.PathSpec("introMovie"), startup.Files.Exists),
             MarkIntro = () => startup.Configuration.Set("intro", "1"), OpenMovie = path => { _ = OpenNativeMovie(path); }, MovieActive = () => _nativeMovies?.Active == true,
             Request = dispatcher.Request, TitleCursor = SetNativeCursorVisible, TitleSplash = RunNativeTitleBitmaps,
             RestoreTitlePalette = () =>

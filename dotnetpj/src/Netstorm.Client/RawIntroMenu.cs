@@ -29,6 +29,26 @@ public static class RawIntroMenu
         return available.Value;
     }
 
+    /// <summary>CD 인트로 파일 이름의 공통 뒷부분이다. 앞부분이 언어 이름이다.</summary>
+    private const string MovieSuffix = "intro2x.smk";
+    /// <summary>현재 언어의 영상이 없으면 같은 폴더의 영어 영상 경로를, 그 밖에는 받은 경로를 그대로 돌려준다.</summary>
+    /// <param name="path">현재 introMovie 경로다.</param>
+    /// <param name="exists">파일 존재를 조회하는 장치다. 바꿀 대상인 언어일 때만 부른다.</param>
+    /// <returns>실제로 감지하고 재생할 경로다.</returns>
+    /// <remarks>영어·독일어와 다른 이름의 사용자 지정 영상은 바꾸지 않는다. 2026-12-26 2.480에서 추가했다(사용자 결정 D14, cpppj CP1584의 ResolveIntroMovie). 원본 CD에는 영어·독일어 영상만 있다.</remarks>
+    public static string ResolveIntroMovie(string path, Func<string, bool> exists)
+    {
+        ArgumentNullException.ThrowIfNull(path); ArgumentNullException.ThrowIfNull(exists);
+        int nul = path.IndexOf('\0');
+        string actual = nul >= 0 ? path[..nul] : path;
+        int start = actual.LastIndexOfAny(['\\', '/']) + 1;
+        string name = actual[start..].ToLowerInvariant();
+        if (name.Length <= MovieSuffix.Length || !name.EndsWith(MovieSuffix, StringComparison.Ordinal)) return path;
+        if (name[..^MovieSuffix.Length] is "english" or "german" || exists(actual)) return path;
+        string english = actual[..start] + "englishintro2x.smk";
+        return exists(english) ? english : path;
+    }
+
     /// <summary>일반 입력의 현재 두 인자는 원문처럼 사용하지 않는다. release는 소비만 하고 나머지는 next[0]=39·next[35]=1을 쓴다.</summary>
     /// <param name="input">소비할 입력 사건이다.</param>
     /// <param name="state">같은 실제 로컬 상태 저장소다.</param>
