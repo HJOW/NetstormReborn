@@ -54,6 +54,32 @@ public sealed class RetiredSiteTextTests
         Assert.Same(other, RetiredSiteText.Apply("d/readme.txt", other));
     }
 
+    /// <summary>기술 지원 절이 파일의 마지막이거나 본문이 비어도 새 문장으로 바뀌고, 다음 절은 그대로 남는다.</summary>
+    /// <param name="body">제목 줄 뒤의 본문이다.</param>
+    /// <param name="next">뒤따르는 절이다. 비면 파일이 거기서 끝난다.</param>
+    /// <remarks>2026-12-26 DN 2.475(DN-CP1579-1-02)에서 cpppj 1579의 경계와 맞춰 추가했다.</remarks>
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("old text", "")]
+    [InlineData("old text\n<p>more\n", "")]
+    [InlineData("", "[Next]\nkeep\n")]
+    [InlineData("old text\n", "[Next]\nkeep\n")]
+    public void TechSupportSectionAtEndOrEmpty(string body, string next)
+    {
+        // LF와 CRLF 파일을 모두 본다.
+        foreach (string newline in new[] { "\n", "\r\n" })
+        {
+            string source = ("[First]\nstay\n[TechSupport]\n<h2>Support\n" + body + next).Replace("\n", newline, StringComparison.Ordinal);
+            string text = Encoding.UTF8.GetString(RetiredSiteText.Apply("d/tell.english", Encoding.ASCII.GetBytes(source)));
+            string tail = next.Replace("\n", newline, StringComparison.Ordinal);
+            string head = "[First]\nstay\n[TechSupport]\n<h2>Support\n<p>{Text}\n".Replace("\n", newline, StringComparison.Ordinal);
+            Assert.StartsWith(head + RetiredSiteText.SupportSentence("english"), text);
+            Assert.DoesNotContain("old text", text);
+            Assert.DoesNotContain("more", text);
+            Assert.EndsWith(tail, text);
+        }
+    }
+
     /// <summary>지정한 말로 시작하는 줄 수다.</summary>
     /// <param name="text">검사할 본문이다.</param>
     /// <param name="prefix">줄 머리다.</param>

@@ -22,7 +22,7 @@ public sealed partial class ClientHostGame
     /// <remarks>사용법은 메인 메뉴 글꼴을 만든 직후와 설정의 현재 언어가 바뀔 때 호출한다.
     /// 2026-12-22 DN-FONT-1에서 cpppj 1494~1495의 ApplyExtendedFontForLanguage를 옮겼다.
     /// 한국어·일본어는 모든 슬롯·굵은 스타일에서 weight 400과 갈무리11 일반 파일을 쓰고, 다른 언어는 기존 굵기를 보존한다.
-    /// 일본어 외부 윤곽선 글꼴(Noto Sans JP) 도입은 DN-LANG-3 결정 범위이므로 여기서는 현재 DN의 갈무리11 비트맵 확장을 유지한다.</remarks>
+    /// 일본어는 fonts 디렉토리의 Noto Sans JP를 굵기 400으로 쓴다. 파일이 없거나 이 운영체제에서 그릴 수 없으면 일본어 글자도 가진 갈무리11로 대신한다(2026-12-26 DN 2.475, DN-LANG-3).</remarks>
     public void ApplyExtendedFontForLanguage()
     {
         if (_mainMenu is null || _startup is null) return;
@@ -32,6 +32,11 @@ public sealed partial class ClientHostGame
         if (_appliedExtendedFontLanguage == number) return;
         _appliedExtendedFontLanguage = number;
         bool regularWeight = RootLanguageNumbers.IsExtended(number);
+        if (number == RootLanguageNumbers.Japanese && JapaneseFontFamily.FindFile(AppContext.BaseDirectory) is { } japanese && WindowsBitmapFont.RegisterPrivateFile(japanese))
+        {
+            _mainMenu.Tree.Fonts.SetExtendedFace(JapaneseFontFamily.Name, japanese, regularWeight: true);
+            return;
+        }
         _mainMenu.Tree.Fonts.SetExtendedFace(KoreanFontFamily.Name, KoreanFontFamily.RegularFile, KoreanFontFamily.BoldFile, regularWeight);
     }
 

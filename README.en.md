@@ -103,7 +103,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | `assets/game-data/` | Clone graphics, maps, missions, music and sound effects |
 | `assets/enhanced/` | High-resolution assets upscaled from the original graphics, with how they were made (the menu title in RGB and the double-size artwork set `pack-2x`) |
 | `assets/lang/` | Shared translations (Korean, Japanese, German, French and Spanish translation tables and mission/help text). Used by all four editions. |
-| `fonts/` | Galmuri11 for Korean and Noto Sans fonts for other languages. dotnetpj ships Galmuri11 in its external `fonts/` folder and uses it for Korean and Japanese. |
+| `fonts/` | Galmuri11 for Korean and Noto Sans fonts for other languages. dotnetpj ships Galmuri11 (Korean) and Noto Sans JP (Japanese) in its external `fonts/` folder. |
 | `docs/` | Analysis evidence, reconstruction, build, gameplay and verification notes |
 | `tools/`, `analyzeManager/` | Static analysis, original-game observation and verification tools |
 | `originals/`, `originalCD/` | Original version 10.78 and CD version 10.72 analysis material |
@@ -202,7 +202,7 @@ Builds, publishing and ZIP packages include the English and German intros. The `
 
 - Install the **.NET 10 SDK** and check it with `dotnet --version`. `dotnetpj/global.json` accepts the latest feature band of the .NET 10 SDK, 10.0.100 or later.
 - The first build or publish needs an internet connection to download NuGet packages and the runtime for the target OS.
-- Check out `assets/game-data/`, the regular and bold Galmuri11 TTFs and `fonts/Galmuri11-LICENSE.txt` together with the repository. The data and fonts are copied to build and publish output automatically.
+- Check out `assets/game-data/`, the regular and bold Galmuri11 TTFs, `fonts/Galmuri11-LICENSE.txt`, `fonts/NotoSansJP-VariableFont_wght.ttf` and `fonts/NotoSansJP-License.txt` together with the repository. The data and fonts are copied to build and publish output automatically.
 - The current run/verification target is **Windows 10/11 x64**; GUI Linux and macOS support have lower priority. A graphics driver with Vulkan or DirectX 12 support is required. Choose between them in main menu Options ▸ Graphics Mode (`graphicsApi` in `options.cfg`, Vulkan by default; changing it restarts the game); if neither can be initialized, the game runs on OpenGL and says so.
 
 The dotnetpj build, tests and runtime use the separate `assets/game-data/` and do not require the original executable. Keep `originals/` separately as protected analysis material. For the layout of the assets and the migration record, see [Clone game data](assets/README.md).
@@ -216,7 +216,7 @@ dotnet test dotnetpj/Netstorm.sln -c Release --no-build
 dotnet run --project dotnetpj/src/Netstorm.Game -c Release --no-build -- --window --set "currentLanguage=english"
 ```
 
-The game follows the OS language at first, and Options ▸ Language in the main menu switches between the six languages (`--set "currentLanguage=english"` also works). Korean and Japanese are drawn with the externally packaged Galmuri11 font. Settings and progress are written to `Saves/options.cfg` under the user root (`%USERPROFILE%\Saved Games\Netstorm\Saves\` on Windows, `$HOME/.netstorm/Saves/` on Linux); the install folder is only read. Build output goes to `dotnetpj/src/Netstorm.Game/bin/Release/net10.0/`. A normal build produces an executable for the OS it was built on; to build binaries for another OS, use the `-r` option shown below.
+The game follows the OS language at first, and Options ▸ Language in the main menu switches between the six languages (`--set "currentLanguage=english"` also works). Korean is drawn with the externally packaged Galmuri11 font and Japanese with Noto Sans JP. Settings and progress are written to `Saves/options.cfg` under the user root (`%USERPROFILE%\Saved Games\Netstorm\Saves\` on Windows, `$HOME/.netstorm/Saves/` on Linux); the install folder is only read. Build output goes to `dotnetpj/src/Netstorm.Game/bin/Release/net10.0/`. A normal build produces an executable for the OS it was built on; to build binaries for another OS, use the `-r` option shown below.
 
 ## Distributable binaries with the runtime included
 
@@ -253,6 +253,8 @@ dist/win-x64/
     Galmuri11Bitmap-Regular-2.40.4.ttf
     Galmuri11Bitmap-Bold-2.40.4.ttf
     Galmuri11-LICENSE.txt
+    NotoSansJP-VariableFont_wght.ttf
+    NotoSansJP-License.txt
   game-data/
     netstorm.tarc
     d/

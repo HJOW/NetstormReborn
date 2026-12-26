@@ -30,6 +30,8 @@ dir assets/lang
 file fonts/Galmuri11Bitmap-Regular-2.40.4.ttf
 file fonts/Galmuri11Bitmap-Bold-2.40.4.ttf
 file fonts/Galmuri11-LICENSE.txt
+file fonts/NotoSansJP-VariableFont_wght.ttf
+file fonts/NotoSansJP-License.txt
 
 # cpppj 폴더에 있지만 dotnetpj 빌드도 같은 파일을 읽는 제3자 소스와 로딩 그림
 dir cpppj/third_party/libsmacker

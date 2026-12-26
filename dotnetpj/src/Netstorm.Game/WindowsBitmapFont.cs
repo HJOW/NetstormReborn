@@ -62,6 +62,98 @@ public static class WindowsBitmapFont
     /// <summary>GDI 쓰기를 픽셀 읽기 전에 완료한다.</summary>
     [DllImport("gdi32.dll", ExactSpelling = true)] private static extern bool GdiFlush();
 
+    /// <summary>외부 글꼴 파일을 이 프로세스에서만 쓰도록 등록한다. 돌려주는 값은 등록한 글꼴 수다.</summary>
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern int AddFontResourceExW(string file, uint flags, nint reserved);
+    /// <summary>유니코드 글꼴 생성이다. 일본어 외부 글꼴에만 쓴다.</summary>
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern nint CreateFontW(int height, int width, int escapement, int orientation, int weight, uint italic, uint underline, uint strikeout, uint charset, uint outputPrecision, uint clipPrecision, uint quality, uint pitchAndFamily, string face);
+    /// <summary>TEXTMETRICW 전체 60바이트를 읽는다. 높이와 상승은 앞의 두 DWORD다.</summary>
+    [DllImport("gdi32.dll", ExactSpelling = true)] private static extern bool GetTextMetricsW(nint dc, [Out] byte[] metrics);
+    /// <summary>유니코드 한 글자의 A/B/C 폭을 읽는다.</summary>
+    [DllImport("gdi32.dll", ExactSpelling = true)] private static extern bool GetCharABCWidthsW(nint dc, uint first, uint last, [Out] int[] abc);
+    /// <summary>ABC 폭이 없는 글꼴의 전체 폭을 읽는다.</summary>
+    [DllImport("gdi32.dll", ExactSpelling = true)] private static extern bool GetCharWidth32W(nint dc, uint first, uint last, [Out] int[] widths);
+    /// <summary>유니코드 글자를 클립/불투명 옵션으로 그린다.</summary>
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)] private static extern bool ExtTextOutW(nint dc, int x, int y, uint options, in Rect rect, string text, uint count, nint spacing);
+
+    /// <summary>이미 등록을 시도한 글꼴 파일과 그 결과다. 같은 파일을 두 번 등록하지 않는다.</summary>
+    private static readonly Dictionary<string, bool> RegisteredFiles = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>외부 글꼴 파일을 프로세스 전용으로 한 번만 등록한다. 시스템 글꼴 목록은 바뀌지 않는다.</summary>
+    /// <param name="file">글꼴 파일의 전체 경로다.</param>
+    /// <returns>등록했으면 참이다. 파일이 없거나 글꼴이 아니면 거짓이다.</returns>
+    /// <remarks>근거: cpppj BitmapFont.cpp의 EnsurePrivateFontFile. 프로세스가 끝나면 Windows가 등록을 거둔다. 2026-12-26 DN 2.475(DN-LANG-3)에서 추가했다.</remarks>
+    public static bool RegisterPrivateFile(string file)
+    {
+        if (!OperatingSystem.IsWindows() || string.IsNullOrEmpty(file)) return false;
+        lock (RegisteredFiles)
+        {
+            if (!RegisteredFiles.TryGetValue(file, out bool registered)) RegisteredFiles[file] = registered = AddFontResourceExW(file, 0x10, 0) > 0;
+            return registered;
+        }
+    }
+
+    /// <summary>외부 윤곽선 글꼴 한 글자를 GDI로 그린다. 라틴 글꼴과 기준선을 맞추고 칸 전체를 전진 폭으로 쓴다.</summary>
+    /// <param name="request">글꼴·크기·글자 요청이다.</param>
+    /// <returns>Windows가 아니거나 등록·생성·측정에 실패하면 null이다.</returns>
+    /// <remarks>근거: cpppj BitmapFont::ExtendedGlyph의 GDI 경로와 같은 인자·순서다. 2026-12-26 DN 2.475(DN-LANG-3)에서 추가했다.</remarks>
+    public static OutlineGlyphPixels? DrawOutlineGlyph(OutlineGlyphRequest request)
+    {
+        if (request.CodePoint > 0xffff || !RegisterPrivateFile(request.File)) return null;
+        nint dc = 0, font = 0, bitmap = 0, oldFont = 0, oldBitmap = 0;
+        try
+        {
+            dc = CreateCompatibleDC(0);
+            // DEFAULT_CHARSET(1), OUT_TT_ONLY_PRECIS(7), FIXED_PITCH|FF_MODERN(0x31)
+            font = CreateFontW(request.Height, 0, 0, 0, request.Weight, request.Italic ? 1U : 0, request.Underline ? 1U : 0, request.Strikeout ? 1U : 0, 1, 7, 0, 0, 0x31, request.Face);
+            if (dc == 0 || font == 0) return null;
+            bitmap = CreateDIBSection(dc, GrayBitmapInfo(), 0, out nint pointer, 0, 0);
+            if (bitmap == 0 || pointer == 0) return null;
+            oldBitmap = SelectObject(dc, bitmap); oldFont = SelectObject(dc, font);
+            byte[] metrics = new byte[60];
+            if (!GetTextMetricsW(dc, metrics)) return null;
+            int height = BinaryPrimitives.ReadInt32LittleEndian(metrics), ascent = BinaryPrimitives.ReadInt32LittleEndian(metrics.AsSpan(4));
+            int[] abc = new int[3];
+            if (!GetCharABCWidthsW(dc, request.CodePoint, request.CodePoint, abc))
+            {
+                int[] whole = new int[1];
+                if (!GetCharWidth32W(dc, request.CodePoint, request.CodePoint, whole)) return null;
+                abc = [0, whole[0], 0];
+            }
+            SetTextAlign(dc, 0); SetBkMode(dc, 2); SetBkColor(dc, Background * 0x010101U); SetTextColor(dc, Ink * 0x010101U);
+            // 라틴 기준선보다 낮은 글꼴만 내린다. 높은 글꼴을 위로 올리면 윗부분이 잘린다.
+            int shift = Math.Max(0, request.LatinAscent - ascent), cell = abc[0] + abc[1] + abc[2];
+            int width = cell + 2, rows = Math.Max(height, request.LatinHeight) + 1 + shift;
+            if (cell <= 0 || width > CanvasWidth || rows >= CanvasHeight) return null;
+            byte[] pixels = new byte[CanvasWidth * CanvasHeight];
+            Array.Fill(pixels, Background);
+            Marshal.Copy(pixels, 0, pointer, pixels.Length);
+            var rect = new Rect { Left = 0, Top = 0, Right = width - 1, Bottom = rows };
+            if (!ExtTextOutW(dc, 0, shift, 6, in rect, ((char)request.CodePoint).ToString(), 1, 0)) return null;
+            GdiFlush(); Marshal.Copy(pointer, pixels, 0, pixels.Length);
+            return new(pixels, CanvasWidth, width, rows, cell);
+        }
+        finally
+        {
+            if (oldFont != 0) SelectObject(dc, oldFont);
+            if (oldBitmap != 0) SelectObject(dc, oldBitmap);
+            if (font != 0) DeleteObject(font);
+            if (bitmap != 0) DeleteObject(bitmap);
+            if (dc != 0) DeleteDC(dc);
+        }
+    }
+
+    /// <summary>안전 캔버스 크기의 256색 회색조 DIB 머리와 색 표다. 색 번호와 밝기가 같다.</summary>
+    /// <remarks>2026-12-26 DN 2.475에서 라틴·일본어 생성이 함께 쓰도록 나눴다.</remarks>
+    private static byte[] GrayBitmapInfo()
+    {
+        byte[] info = new byte[40 + 256 * 4];
+        BinaryPrimitives.WriteInt32LittleEndian(info, 40); BinaryPrimitives.WriteInt32LittleEndian(info.AsSpan(4), CanvasWidth); BinaryPrimitives.WriteInt32LittleEndian(info.AsSpan(8), -CanvasHeight);
+        BinaryPrimitives.WriteUInt16LittleEndian(info.AsSpan(12), 1); BinaryPrimitives.WriteUInt16LittleEndian(info.AsSpan(14), 8);
+        // 색 번호와 PALETTEINDEX가 같도록 실제 회색조 표를 만든다.
+        for (int i = 0; i < 256; i++) info[40 + i * 4] = info[41 + i * 4] = info[42 + i * 4] = (byte)i;
+        return info;
+    }
+
     /// <summary>캐시/셰이프의 WORD/DWORD를 명시 리틀 엔디언으로 쓴다.</summary>
     private static void Put(List<byte> bytes, int offset, uint value, int size = 4)
     {
@@ -107,12 +199,8 @@ public static class WindowsBitmapFont
         try
         {
             dc = CreateCompatibleDC(0); font = CreateFontA(height, 0, 0, 0, weight, style == FontStyle.Italic ? 1U : 0, style == FontStyle.Underline ? 1U : 0, style == FontStyle.Strikeout ? 1U : 0, 0, 7, 0, 0, 32, face);
-            if (dc == 0 || font == 0) throw new InvalidOperationException("글꼴 GDI 객체 생성 실패"); byte[] info = new byte[40 + 256 * 4];
-            BinaryPrimitives.WriteInt32LittleEndian(info, 40); BinaryPrimitives.WriteInt32LittleEndian(info.AsSpan(4), CanvasWidth); BinaryPrimitives.WriteInt32LittleEndian(info.AsSpan(8), -CanvasHeight);
-            BinaryPrimitives.WriteUInt16LittleEndian(info.AsSpan(12), 1); BinaryPrimitives.WriteUInt16LittleEndian(info.AsSpan(14), 8);
-            // 색 번호와 PALETTEINDEX가 같도록 실제 회색조 표를 만든다.
-            for (int i = 0; i < 256; i++) info[40 + i * 4] = info[41 + i * 4] = info[42 + i * 4] = (byte)i;
-            bitmap = CreateDIBSection(dc, info, 0, out nint pointer, 0, 0); if (bitmap == 0 || pointer == 0) throw new InvalidOperationException("글꼴 DIB 생성 실패"); oldBitmap = SelectObject(dc, bitmap); oldFont = SelectObject(dc, font);
+            if (dc == 0 || font == 0) throw new InvalidOperationException("글꼴 GDI 객체 생성 실패");
+            bitmap = CreateDIBSection(dc, GrayBitmapInfo(), 0, out nint pointer, 0, 0); if (bitmap == 0 || pointer == 0) throw new InvalidOperationException("글꼴 DIB 생성 실패"); oldBitmap = SelectObject(dc, bitmap); oldFont = SelectObject(dc, font);
             byte[] metrics = new byte[56]; int[] widths = new int[256], abc = new int[256 * 3];
             if (!GetTextMetricsA(dc, metrics) || !GetCharWidthA(dc, 0, 255, widths)) throw new InvalidOperationException("글꼴 메트릭 읽기 실패");
             if (!GetCharABCWidthsA(dc, 0, 255, abc))

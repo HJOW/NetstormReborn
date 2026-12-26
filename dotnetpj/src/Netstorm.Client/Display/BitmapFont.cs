@@ -49,6 +49,8 @@ public sealed class BitmapFont
     private const byte FontBackground = 32;
     /// <summary>원본 글자 색 번호다.</summary>
     private const byte FontInk = 100;
+    /// <summary>곱셈 기호의 Windows-1252 바이트이자 유니코드 번호다. 확장 글꼴이 있으면 그쪽 글자를 쓴다. 2026-12-26 DN 2.475에서 추가했다.</summary>
+    private const byte MultiplicationSign = 0xd7;
     /// <summary>파일의 실제 tmHeight.</summary>
     private readonly int _height;
     /// <summary>파일의 실제 tmAscent.</summary>
@@ -73,6 +75,9 @@ public sealed class BitmapFont
     private bool _extendedUnderline;
     /// <summary>확장 글리프의 취소선 여부다.</summary>
     private bool _extendedStrikeout;
+    /// <summary>비트맵 표가 없는 확장 글꼴을 그리는 플랫폼 장치다. 없으면 그런 글꼴의 글자는 지원하지 않는다.</summary>
+    /// <remarks>2026-12-26 DN 2.475(DN-LANG-3)에서 일본어 Noto Sans JP를 위해 추가했다.</remarks>
+    private OutlineGlyphSource? _extendedOutline;
     /// <summary>이미 만든 확장 코드 포인트의 보관 표다.</summary>
     private readonly Dictionary<uint, FontGlyph> _extendedGlyphs = [];
     /// <summary>확장 전진 폭 보관 값이다. -1이면 아직 계산하지 않았다.</summary>
@@ -121,23 +126,26 @@ public sealed class BitmapFont
     /// <param name="underline">밑줄 여부다.</param>
     /// <param name="strikeout">취소선 여부다.</param>
     /// <param name="boldFile">굵기 700 이상용 실제 굵은 파일이다. 비어 있으면 일반 파일을 공유한다.</param>
-    public void ConfigureExtended(string face, string fontFile, int height, int weight, bool italic, bool underline, bool strikeout, string boldFile = "")
+    /// <param name="outline">비트맵 표가 없는 글꼴을 그리는 플랫폼 장치다. 갈무리11만 쓰면 생략한다. 2026-12-26 DN 2.475에서 추가했다.</param>
+    public void ConfigureExtended(string face, string fontFile, int height, int weight, bool italic, bool underline, bool strikeout, string boldFile = "",
+        OutlineGlyphSource? outline = null)
     {
         ArgumentNullException.ThrowIfNull(face); ArgumentNullException.ThrowIfNull(fontFile); ArgumentNullException.ThrowIfNull(boldFile);
         _extendedFace = face; _extendedFile = fontFile; _extendedHeight = height; _extendedWeight = weight;
         _extendedItalic = italic; _extendedUnderline = underline; _extendedStrikeout = strikeout; _extendedBoldFile = boldFile;
+        _extendedOutline = outline;
         _extendedGlyphs.Clear(); _extendedAdvanceCache = -1;
     }
 
     /// <summary>같은 12칸 격자의 확장 전진 폭을 돌려준다. 설정이 없으면 0이다.</summary>
-    /// <returns>대표 한글 '가'의 전진 폭이며 없으면 0이다.</returns>
+    /// <returns>대표 글자의 전진 폭이며 없으면 0이다. 대표 글자는 한글 '가'이고 Noto Sans JP에서는 히라가나 'あ'다(2026-12-26 DN 2.475).</returns>
     public int ExtendedAdvance()
     {
         // 대표 문자로 격자 폭을 한 번만 확정한다.
         if (!HasExtended()) return 0;
         if (_extendedAdvanceCache < 0)
         {
-            FontGlyph? glyph = ExtendedGlyph(0xac00u);
+            FontGlyph? glyph = ExtendedGlyph(_extendedFace.Contains(JapaneseFontFamily.Name, StringComparison.Ordinal) ? JapaneseFontFamily.RepresentativeCodePoint : 0xac00u);
             _extendedAdvanceCache = glyph is null ? 0 : glyph.Advance;
         }
         return _extendedAdvanceCache;
@@ -156,7 +164,7 @@ public sealed class BitmapFont
         EmbeddedBitmapFont? loader;
         try { loader = EmbeddedBitmapFont.Load(full); }
         catch (Exception) { return null; }
-        if (loader is null) return null;
+        if (loader is null) return OutlineGlyph(full, codePoint);
         EmbeddedBitmapGlyph? bitmap = loader.Glyph(codePoint);
         // 굵은 파일에 없는 옛 호환 자모 등은 같은 갈무리11 일반 파일에서 찾는다.
         if (bitmap is null && file == _extendedBoldFile && !string.IsNullOrEmpty(_extendedFile))
@@ -224,6 +232,23 @@ public sealed class BitmapFont
         return result;
     }
 
+    /// <summary>비트맵 표가 없는 글꼴의 한 글자를 플랫폼 장치로 그려 보관한다.</summary>
+    /// <param name="file">글꼴 파일의 전체 경로다.</param>
+    /// <param name="codePoint">유니코드 BMP 문자다.</param>
+    /// <returns>장치가 없거나 그리지 못하면 null이다.</returns>
+    /// <remarks>근거: cpppj BitmapFont::ExtendedGlyph의 GDI 경로. 칸 전체가 전진 폭이라 bearing은 0이다. 2026-12-26 DN 2.475(DN-LANG-3)에서 추가했다.</remarks>
+    private FontGlyph? OutlineGlyph(string file, uint codePoint)
+    {
+        if (_extendedOutline?.Invoke(new(_extendedFace, file, _extendedHeight, _extendedWeight, _extendedItalic, _extendedUnderline, _extendedStrikeout,
+            _ascent, _height, codePoint)) is not { } drawn) return null;
+        var shape = new ShapeDatabase(EncodeGlyph(drawn.Pixels, drawn.Pitch, drawn.Width, drawn.Height));
+        // 라틴 글자처럼 잘못된 셰이프를 그리기 전에 찾는다.
+        if (!shape.Blocks()[0].Frames[0].IsSpecial()) shape.Decode(0, 0);
+        var result = new FontGlyph { Advance = drawn.Advance, Bearing = 0, DrawAdvance = drawn.Advance, Shape = shape };
+        _extendedGlyphs[codePoint] = result;
+        return result;
+    }
+
     /// <summary>바탕32가 아닌 최소 영역을 원본100색 투명 skip/반복 run으로 저장한다.</summary>
     /// <param name="pixels">행 간격 pitch의 8비트 픽셀이다.</param>
     /// <param name="pitch">한 행의 바이트 간격이다.</param>
@@ -284,12 +309,14 @@ public sealed class BitmapFont
             {
                 width += ExtendedAdvance(); position += ExtendedText.ExtendedTextLength - 1; continue;
             }
-            width += _glyphs[code].Advance;
+            width += Glyph(code).Advance;
         }
         if (width < int.MinValue || width > int.MaxValue) throw new OverflowException("글꼴 측정 폭 초과"); return (int)width;
     }
     /// <summary>코드의 안정된 글리프 객체.</summary>
-    public FontGlyph Glyph(byte code) => _glyphs[code];
+    /// <remarks>곱셈 기호(0xd7)는 확장 글꼴에 있으면 그 글자를 측정과 출력에 함께 쓴다. 한국어·일본어 Windows에서 생성한 캐시에는 이 자리가 다른 글자이기 때문이다.
+    /// 근거: cpppj BitmapFont::Glyph. 2026-12-26 DN 2.475(DN-LANG-3-02)에서 맞췄다.</remarks>
+    public FontGlyph Glyph(byte code) => code == MultiplicationSign && HasExtended() && ExtendedGlyph(MultiplicationSign) is { } sign ? sign : _glyphs[code];
     /// <summary>캐시 실제 높이.</summary>
     public int Height() => _height;
     /// <summary>캐시 기준선 위 높이.</summary>
@@ -316,6 +343,8 @@ public sealed class FontStore
     private readonly Func<string, byte[]?> _read;
     /// <summary>캐시가 없거나 손상됐을 때 원본 GDI와 같은 메모리 글꼴을 생성하는 플랫폼 경계.</summary>
     private readonly Func<string, int, int, FontStyle, BitmapFont> _generate;
+    /// <summary>비트맵 표가 없는 확장 글꼴을 그리는 플랫폼 장치다. 없으면 갈무리11처럼 비트맵 표가 있는 글꼴만 쓴다. 2026-12-26 DN 2.475에서 추가했다.</summary>
+    private readonly OutlineGlyphSource? _outline;
     /// <summary>설정의 fontFaceName. 빈 값은 Arial이다.</summary>
     private string _face;
     /// <summary>7슬롯×5스타일의 안정된 글꼴 참조.</summary>
@@ -335,8 +364,13 @@ public sealed class FontStore
     private string _extendedBoldFile = string.Empty;
 
     /// <summary>읽기/생성 경계를 빌린다. 생성 결과를 원본 캐시에 쓰지 않는다.</summary>
-    public FontStore(Func<string, byte[]?> read, string face, Func<string, int, int, FontStyle, BitmapFont> generate)
+    /// <param name="read">보호 원본의 읽기 전용 파일 조회다.</param>
+    /// <param name="face">설정의 글꼴 이름이다. 빈 값은 Arial이다.</param>
+    /// <param name="generate">캐시가 없을 때의 메모리 글꼴 생성기다.</param>
+    /// <param name="outline">윤곽선 확장 글꼴(Noto Sans JP)을 그리는 플랫폼 장치다. 2026-12-26 DN 2.475에서 추가했다.</param>
+    public FontStore(Func<string, byte[]?> read, string face, Func<string, int, int, FontStyle, BitmapFont> generate, OutlineGlyphSource? outline = null)
     {
+        _outline = outline;
         ArgumentNullException.ThrowIfNull(read); ArgumentNullException.ThrowIfNull(generate); _read = read; _face = face.Length == 0 ? "Arial" : face; _generate = generate;
     }
     /// <summary>캐시 tmHeight와 별개인 원본의 논리 슬롯 높이.</summary>
@@ -376,7 +410,7 @@ public sealed class FontStore
             int weight = RequestedWeight(slot, style);
             // 일반 파일과 굵은 파일을 둘 다 넘겨야 굵은 파일에 없는 글자를 일반 파일에서 찾는다. 굵은 파일을 일반 자리에도 넣어
             // 갈무리11 굵은체에 없는 일본어가 빈칸이던 것을 2026-12-19 2.316에서 고쳤다.
-            font.ConfigureExtended(_extendedFace, _extendedFile, Heights[slot], weight, style == FontStyle.Italic, style == FontStyle.Underline, style == FontStyle.Strikeout, _extendedBoldFile);
+            font.ConfigureExtended(_extendedFace, _extendedFile, Heights[slot], weight, style == FontStyle.Italic, style == FontStyle.Underline, style == FontStyle.Strikeout, _extendedBoldFile, _outline);
         }
         return font;
     }

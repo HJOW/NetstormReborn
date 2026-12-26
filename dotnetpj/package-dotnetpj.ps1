@@ -5,7 +5,7 @@
 .DESCRIPTION
     게임 프로젝트(Netstorm.Game)를 Release / win-x64 로 `dotnet publish` 한 결과에 안내문, 빌드 정보,
     라이선스 고지를 더해 하나의 zip 으로 묶는다. 받은 사람이 압축을 풀고 Netstorm.exe 를 실행하면
-    되도록 구성한다. 게임 데이터(game-data)와 한국어 글꼴(fonts)은 게시 결과에 이미 포함되어 있다.
+    되도록 구성한다. 게임 데이터(game-data)와 한국어·일본어 글꼴(fonts)은 게시 결과에 이미 포함되어 있다.
     (2026-10-23 신규. AGENTS.md 의 "배포판 압축파일 생성용 스크립트" 요구사항을 따른다.)
 
     - 저장 위치(파일명 포함)를 첫 번째 매개변수로 주면 그 위치를 쓴다.
@@ -132,21 +132,28 @@ $RequiredPublishEntries = @(
     'NetstormScript.dll', 'modding/v0/mod-api.js', 'modding/v0/mod-math.js', 'modding/v0/mod-package.js', 'modding/v0/acorn.mjs',
     'modding/v0/sources.json', 'modding/v0/math-sources.json', 'modding/v0/licenses/math/index.json',
     'third-party/quickjs-ng/LICENSE', 'third-party/quickjs-ng/provenance.json', 'third-party/acorn/LICENSE', 'third-party/acorn/provenance.json',
-    'fonts/Galmuri11Bitmap-Regular-2.40.4.ttf', 'fonts/Galmuri11Bitmap-Bold-2.40.4.ttf', 'fonts/Galmuri11-LICENSE.txt')
+    'fonts/Galmuri11Bitmap-Regular-2.40.4.ttf', 'fonts/Galmuri11Bitmap-Bold-2.40.4.ttf', 'fonts/Galmuri11-LICENSE.txt',
+    # 2026-12-26 DN-LANG-3(2.475): 일본어 화면의 외부 글꼴
+    'fonts/NotoSansJP-VariableFont_wght.ttf', 'fonts/NotoSansJP-License.txt')
 
 # 자체 포함 게시일 때 추가로 필요한 파일이다. .NET 런타임의 핵심 라이브러리가 들어 있는지 본다. (2026-10-23 신규)
 $RequiredSelfContainedEntries = @('coreclr.dll', 'hostfxr.dll')
 
 # 글꼴 폴더에서 찾아 함께 넣을 라이선스 전문 파일 후보 이름이다. 저장소에 전문이 추가되면 자동으로 포함된다.
 # (2026-10-23 SIL OFL 은 글꼴을 재배포할 때 전문을 함께 주어야 하는데 현재 저장소에 전문 파일이 없어 후보만 열어 둠)
-$FontLicenseCandidates = @('Galmuri11-LICENSE.txt')
+$FontLicenseCandidates = @('Galmuri11-LICENSE.txt', 'NotoSansJP-License.txt')
 
-# 배포하는 외부 갈무리11 두 글꼴의 실제 동봉 라이선스 고지다.
+# 배포하는 외부 글꼴(갈무리11 두 개와 Noto Sans JP)의 실제 동봉 라이선스 고지다.
 $FontNoticeLines = @(
     'Galmuri11Bitmap (Regular/Bold 2.40.4, fonts/)',
     '  Copyright (c) 2019–2025 Lee Minseo (quiple@quiple.dev)',
     '  This Font Software is licensed under the SIL Open Font License, Version 1.1.',
     '  Full license: fonts/Galmuri11-LICENSE.txt and licenses/Galmuri11-LICENSE.txt',
+    '',
+    'Noto Sans JP (Variable, fonts/)',
+    '  Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name ''Source''',
+    '  This Font Software is licensed under the SIL Open Font License, Version 1.1.',
+    '  Full license: fonts/NotoSansJP-License.txt and licenses/NotoSansJP-License.txt',
     '  SIL OFL 1.1 official site: https://openfontlicense.org')
 
 # shaderc_shared.dll(Silk.NET.Shaderc.Native 패키지)의 라이선스 고지다. 패키지에는 전문 파일이 없어 licenses 폴더에 따로 넣는다.
@@ -790,18 +797,15 @@ try {
         Add-FileItem -Items $items -Entry $licenseFile.Entry -Source $licenseFile.Source
     }
     Add-FileItem -Items $items -Entry ($PackageRootName + '/licenses/Apache-2.0.txt') -Source $ApacheLicensePath
-    $fontLicenseFound = $false
     # 글꼴 폴더에 라이선스 전문 후보 파일이 있으면 찾아서 넣는다.
     foreach ($candidate in $FontLicenseCandidates) {
         $candidatePath = Join-Path $RepoRoot (Join-Path 'fonts' $candidate)
         if (Test-Path -LiteralPath $candidatePath -PathType Leaf) {
             Add-FileItem -Items $items -Entry ($PackageRootName + '/licenses/' + $candidate) -Source $candidatePath
-            $fontLicenseFound = $true
-            break
         }
-    }
-    if (-not $fontLicenseFound) {
-        Write-Warning 'fonts 폴더에 갈무리11 라이선스 전문이 없어 고지문만 넣습니다.'
+        else {
+            Write-Warning ('fonts 폴더에 ' + $candidate + ' 라이선스 전문이 없어 고지문만 넣습니다.')
+        }
     }
 
     # 재빌드 로컬 서버와 그 Visual C++ 런타임을 실행 파일 옆에 둔다. 게임은 이 위치의 R.exe 로 서버를 연다.

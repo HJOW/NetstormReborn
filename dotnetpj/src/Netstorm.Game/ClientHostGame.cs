@@ -458,8 +458,8 @@ public sealed partial class ClientHostGame : Game
             Redraw = (_, _) => _menuDirty = true,
             HandleBase = (_, _, _, _) => 0
         }, action => (_menuInput ?? throw new InvalidOperationException("메인 메뉴 입력 소유자 미연결")).Post(action), introAvailable: _localState.IntroAvailable.Value != 0,
-            invalidateDecoration: rect => { NativeRenderer.Invalidate(rect); _menuDirty = true; }, translate: TranslateOuter, generate: WindowsBitmapFont.Generate);
-        // 현재 언어에 맞춰 갈무리11 확장 글꼴과 한일 일반 굵기 캐시를 적용한다. 원본 1252 글자는 기존 .chfnt, 확장 글자만 외부 글꼴로 그린다.
+            invalidateDecoration: rect => { NativeRenderer.Invalidate(rect); _menuDirty = true; }, translate: TranslateOuter, generate: WindowsBitmapFont.Generate, outline: WindowsBitmapFont.DrawOutlineGlyph);
+        // 현재 언어에 맞춰 갈무리11(일본어는 Noto Sans JP) 확장 글꼴과 한일 일반 굵기 캐시를 적용한다. 원본 1252 글자는 기존 .chfnt, 확장 글자만 외부 글꼴로 그린다.
         BindExtendedFontLanguage();
         InitializeNativeGumpForms();
         _htmlWindows = new HostHtmlWindows(_mainMenu, _driver.Input, () => _clock.NowSeconds,
