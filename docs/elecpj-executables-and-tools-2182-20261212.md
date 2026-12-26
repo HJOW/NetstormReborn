@@ -28,6 +28,7 @@ Windows 사용자 파일은 Saved Games의 `Netstorm` 아래에 저장한다. �
 | `smoke-permission-policy.mjs`, `smoke-navigation-policy.mjs`, `smoke-csp-policy.mjs` | 새 결과 폴더를 인수로 받는 실제 창 보안 검사다. 외부 링크는 관찰 대체 장치로 확인한다. [권한·탐색](elecpj-navigation-permission-2178-20261212.md) · [CSP](elecpj-content-security-policy-2177-20261212.md) |
 | `smoke-mod-sp.mjs` | `node elecpj/tools/smoke-mod-sp.mjs extracted/새결과`로 모드와 캠페인 1-1의 이벤트 수명을 검사한다. `--web`은 웹 검사다. |
 | `smoke-moddev-examples.mjs` | `node elecpj/tools/smoke-moddev-examples.mjs <압축 해제한 배포폴더> extracted/새결과`로 배포판에 든 모드 튜토리얼 예제 세 개를 두 번째 훈련에서 실행한다. 실제 창을 띄운다. |
+| `measure-packaged-exit.mjs` | `node elecpj/tools/measure-packaged-exit.mjs <압축 해제한 배포폴더> extracted/새결과 [횟수]`로 배포판을 되풀이해 켜고 끄며 종료 시간을 잰다. 실제 창을 띄운다. |
 | `compare-fsr-glsl.mjs` | `node elecpj/tools/compare-fsr-glsl.mjs extracted/새결과 electron`으로 고정 화면 GPU 출력을 비교한다. 수치와 한계는 해당 결과 기록을 확인한다. |
 | `netstorm-mcp-server.cjs` | 개발 저장소의 표준 입출력 MCP 서버다. 지정한 로컬 CDP 포트·게임을 먼저 준비하고 `NETSTORM_MCP_PORT`를 같은 값으로 설정한다. [시작과 사용법](elecpj-mcp-local-2025-20261212.md) · [게임 도구](elecpj-mcp-agent-2027-20261212.md) |
 | `*-oracle.mjs`, `*-probe.cpp` | C++ 관측기와 같은 입력을 비교하는 개발 도구다. 각 파일 맨 위의 사용법과 해당 단위 문서를 확인하고 빌드·결과 경로를 분리한다. 게임 배포 파일이 아니다. |
