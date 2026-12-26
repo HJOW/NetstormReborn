@@ -1,12 +1,12 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**현재(제품 2.476, 정기 전체 회귀 2.471, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고 PC 두 대의 통신도 보지 않았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
+**현재(제품 2.477, 정기 전체 회귀 2.471, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고 PC 두 대의 통신도 보지 않았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
 
-**다음 제품 단위 번호는 2.477이다.** 정기 전체 회귀가 차례다([5절](#regression-next)).
+**다음 제품 단위 번호는 2.478이다.** 정기 전체 회귀가 차례다([5절](#regression-next)).
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| 이 PC에서 바로 할 수 있는 일 | 정기 회귀, 새 배포 ZIP 확인(DN-ZIP-07·DN-LANG-3-05) | [자율 진행 순서](#autonomous-order) |
+| 이 PC에서 바로 할 수 있는 일 | 정기 전체 회귀(시작 시점을 사용자에게 묻는다). 모드 개발 문서의 배포판 포함([DN-MODDEV-1](#dotnet-moddev))은 문서가 만들어진 뒤에 한다 | [자율 진행 순서](#autonomous-order) |
 | 다른 PC·장치가 필요한 일 | Linux(vm-debian-codex), PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 첫 실행 인트로 언어(D14), 16차 DLSS 4.5·FSR 3.1, 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
@@ -27,7 +27,7 @@
 | 대본 전체·사용자 제작 | `originals/d` 대본 437개 중 423개가 600프레임을 통과했다(2.320). 10개는 안내 화면 파일이다. fort가 없는 4개는 안내 창을 띄운다(2.451) | — |
 | 스커미시 | 설정·시작·적 AI 건설·개선 AI 전개(2.318~2.320·2.473), 여섯 언어 시작 화면(2.408·2.446) | 전투·승패(사용자) |
 | Edit | 맵·시나리오 편집, Add Island, Save as, Test Battle. 화면·저장 파일이 cpppj와 같다(2.464) | — |
-| 설정·표시 | 6개 언어, 해상도 7 + FSR 12(Windows), 안티앨리어싱, 출력 프레임 기본/향상, 5단계 난이도, 그래픽 모드 Vulkan(기본)·DirectX 12와 OpenGL 복구, Reset All, 향상된 에셋, 자동 데모. 배포 ZIP으로 메뉴·옵션(2.370·2.387)·설정 저장(2.438)·향상된 에셋(2.453)을, 개발 빌드로 여섯 언어의 Campaign·Credits·브리핑(2.446)을 확인했다 | 일본어 글꼴(2.475)과 메뉴로 시작한 미션의 난이도별 간헐천 수정(2.473)은 아직 배포 ZIP으로 만들지 않았다([DN-ZIP-07](#user-reports-20261220)) |
+| 설정·표시 | 6개 언어, 해상도 7 + FSR 12(Windows), 안티앨리어싱, 출력 프레임 기본/향상, 5단계 난이도, 그래픽 모드 Vulkan(기본)·DirectX 12와 OpenGL 복구, Reset All, 향상된 에셋, 자동 데모. 배포 ZIP으로 메뉴·옵션(2.370·2.387)·설정 저장(2.438)·향상된 에셋(2.453)을, 개발 빌드로 여섯 언어의 Campaign·Credits·브리핑(2.446)을 확인했다 | 일본어 글꼴과 난이도별 간헐천도 배포 ZIP에서 확인했다([2.477](docs/dotnet-canon-2477-20261226.md)). 물리 화면의 육안 확인은 사용자 몫이다 |
 | 로컬 멀티플레이 | 한 PC에서 LAN 대기실 → 전투 → 건설·생산·송금·동맹·무승부·희생 → 인수·재접속·신전 상승, cpppj·elecpj 교차, 세 명 전투, 메타 서버 직접 접속(2.340~2.472). 배포 ZIP에 `R.exe`를 넣는다([사용법](docs/dotnet-server-usage.md)) | PC 두 대와 실제 인터넷 접속은 보지 않았다. 싸워서 이기고 지는 결과는 사용자 확인이다 |
 | 모딩·MCP | 14차 QuickJS 모드(2.454~2.459), 로컬 MCP(2.424~2.426) | Windows ARM64·Linux용 엔진 DLL |
 
@@ -52,16 +52,16 @@
 
 <a id="autonomous-order"></a>**자율 진행 순서(사용자 개입 없이 할 수 있는 일, 2026-12-26 정리).** 착수 전에 새 사용자 지시와 마지막 단위 문서의 "남은 것"을 확인하고, 사용자가 목표를 따로 주면 그것을 먼저 한다. 창이 뜨는 검증은 AGENTS.md 예외 호스트(10.0.0.15 vm-debian-codex·10.0.0.17 VM-W11-Codex·192.168.0.94 HJOW-Athlon)에서만 확인 없이 한다.
 
-1. **[DN-LANG-3](#dotnet-language-expansion) 일본어 글꼴** — 개발 빌드까지 끝났다([2.475](docs/dotnet-canon-2475-20261226.md)). 배포 ZIP 확인(-05)은 5번에서 한다.
+1. **[DN-LANG-3](#dotnet-language-expansion) 일본어 글꼴** — 끝났다([2.475](docs/dotnet-canon-2475-20261226.md)·[2.477](docs/dotnet-canon-2477-20261226.md)).
 2. **[DN-CP1577-1-04](#cpp-end-1580) AI 자금 관문을 켠 재비교** — 끝났다([2.476](docs/dotnet-canon-2476-20261226.md)).
 3. **지원 문구 경계와 대응표 정리** — 끝났다([2.475](docs/dotnet-canon-2475-20261226.md)).
 4. **정기 전체 회귀([DN-V1](#verify-bundles)).** 차례가 되었다(2.475 뒤). 시작 전에 사용자에게 시점을 묻는다.
-5. **[DN-ZIP-07](#user-reports-20261220) 새 배포 ZIP 확인.** 위 변경과 2.473 수정을 담은 ZIP을 cpppj ZIP 1580과 나란히 본다.
+5. **[DN-ZIP-07](#user-reports-20261220) 새 배포 ZIP 확인.** 끝났다([2.477](docs/dotnet-canon-2477-20261226.md)).
 6. **[R10](#r10-detail) Linux.** vm-debian-codex에서 한다. Linux·Mac 지원은 후순위다.
 
 <a id="user-decisions-20261226"></a>**2026-12-26 사용자 결정.** 네 판본 공통 기록은 [LEFT_JOBS.md 0.2](LEFT_JOBS.md#user-decisions-20261226)에 있다. 사용자 원문: "1. elecpj LAN 서버가 다른 네트워크 참가자도 받음. 2. 18픽셀 차이 맞추는 건 보류. 3. 일본어 글꼴은 NotoSansJP 를 사용해야 함. 4. 일단 보류." DN에 걸리는 것은 다음과 같다.
 
-- **일본어 글꼴:** NotoSansJP를 사용해야 한다. 적용했다([2.475](docs/dotnet-canon-2475-20261226.md)). 배포 ZIP 확인이 남았다 → [DN-LANG-3-05](#dotnet-language-expansion).
+- **일본어 글꼴:** NotoSansJP를 사용해야 한다. 적용했다([2.475](docs/dotnet-canon-2475-20261226.md)). 배포 ZIP도 확인했다([2.477](docs/dotnet-canon-2477-20261226.md)).
 - **첫 실행 인트로 언어(D14):** 일단 보류다 → [보류 목록](#on-hold).
 - **elecpj LAN 서버의 원격 참가자:** elecpj 쪽 작업이다. DN의 현재 동작은 [0.16](#mp-server-ip)에 사실만 적었다.
 
@@ -102,7 +102,7 @@
 | **DN-V4** 로컬 두 참가자 | 자율 몫은 끝났다(2.467·2.472) | 남은 [DN-MP-03-02](#dn-mp-03)는 PC 두 대가 필요해 DN-V6에서 본다 | — | — |
 | **DN-V5** 사람 확인(사용자) | [사용자 개입 목록](#user-needed)의 사람 확인 전부 | 배포 ZIP 압축 해제본 하나로 확인 | 사용자 확인 기록 | DN-ZIP-07의 새 ZIP |
 | **DN-V6** 다른 OS·하드웨어 | [R10](#r10-detail), PC 두 대의 LAN([DN-MP-03-02](#dn-mp-03)·메타 전투 시작), Windows 11/ARM·4K([3.2](#dotnet-resolution-1280)), [다른 GPU](#dotnet-graphics-api), ARM64·Linux 엔진 DLL([3.1](#dotnet-modding)), 음향 실장치 2건·`DSERR_NODRIVER` | 장치별로 같은 배포본·같은 체크리스트 | 장치별 확인 기록 | 해당 장치(Linux는 예외 호스트에서 자율) |
-| **DN-V7** 배포 ZIP 확인(자율) | [DN-ZIP-07](#user-reports-20261220)·[DN-LANG-3-05](#dotnet-language-expansion) | `package-dotnetpj.ps1`로 만든 ZIP을 새 폴더에 풀고 격리 사용자 루트로 `--fixed-frame-ms`·`--ui-script` 없이 띄운다. 조작은 운영체제의 실제 키·마우스 입력(방향키는 확장 키 표시)으로 하고 cpppj ZIP 1580과 나란히 캡처한다 | 각 항목의 완료 기준 | DN-LANG-3-04·DN-CP1577-1-03 |
+| **DN-V7** 배포 ZIP 확인(자율) | 이번 몫은 [2.477](docs/dotnet-canon-2477-20261226.md)에서 끝났다. 다음 ZIP에도 같은 절차를 쓴다 | `package-dotnetpj.ps1`로 만든 ZIP을 새 폴더에 풀고 격리 사용자 루트로 `--fixed-frame-ms`·`--ui-script` 없이 띄운다. 조작은 운영체제의 실제 키·마우스 입력(방향키는 확장 키 표시)으로 하고 cpppj ZIP 1580과 나란히 캡처한다 | 각 항목의 완료 기준 | DN-LANG-3-04·DN-CP1577-1-03 |
 
 **재개 시 지킬 경계.** 현재 프레임/TYPE·권한/MissionPost·레벨·공간·피해·Runtime pin과 공유 Player/Core·Surface·Source·Registry는 실제 장치를 쓴다. 장치 결선 위치는 단일 미션 `ClientHostGame.BuildMissionSession`·`LoadOwnedNativeMissionWorld`, LAN 전투 `LoadOwnedNativeBattleWorld`(`ClientHostGame.NativeBattleWorld`)다. 미연결 후크를 무동작이나 임시 표로 통과시키지 않는다(사슬에 없는 가상 표는 조용히 지연값을 돌려주므로 2.337처럼 동작이 빠져도 오류가 나지 않는다). 다른 채팅의 CPP/WB 변경은 DN 커밋에 넣지 않고 보호 원본을 유지하며 push하지 않는다. 단위 스냅샷을 복사할 때는 독립 새 산출물로 이전 DLL 재사용을 막는다([1.642](docs/dotnet-canon-1642-20261204.md)). 보호 원본/CD 1,817파일의 기준은 `extracted/dotnet-1493-protected-baseline.json`이다.
 
@@ -227,10 +227,10 @@ DN-MPCANCEL-01·02를 2.334에서 마쳤다(영어·한국어 3회 왕복 뒤 Ca
 2026-12-20 제보("dotnetpj 쪽은 더 자세히 봐야 해. …")의 두 결함과 같은 종류의 차이는 2.354에서 고쳤고, 배포 ZIP·실제 시계·실제 입력으로 cpppj와 나란히 확인했다. 원문과 조사는 [조사 문서](docs/dotnet-user-report-20261220.md)에 있다. 이런 결함은 개발 빌드·자동화 입력에서 드러나지 않으므로 [DN-V7](#verify-bundles) 절차를 계속 쓴다.
 
 - 완료: DN-OPTTR-1 메뉴 번역(2.370·2.387), DN-BRKEY-1 다리·직전·T·Pause·C·Tab·U 키와 한글 입력 상태(2.377·2.388·[2.451](docs/dotnet-canon-2451-20261225.md)), DN-OBJPOS-1·DN-ESC-1·DN-POPUP-1(2.370·2.377)
-- [ ] **DN-ZIP 배포 ZIP 확인.** 아래 열린 둘이 닫히면 체크한다.
+- [ ] **DN-ZIP 배포 ZIP 확인.** DN-ZIP-03이 닫히면 체크한다.
   - [x] **DN-ZIP-01·02·04·05·06.** 여섯 언어 글자([2.446](docs/dotnet-canon-2446-20261224.md), 메뉴는 배포 ZIP·브리핑 등은 개발 빌드, <a id="dn-zip-01-de"></a>독일어 LAN 창 머리글은 2.441), 키·마우스([2.389](docs/dotnet-canon-2389-20261223.md)), 튜토리얼(2.437), 화면 흐름과 설정·저장([2.438](docs/dotnet-canon-2438-20261224.md)).
   - [ ] **DN-ZIP-03 미션 조작(사용자, 2026-12-24 연기).** 완료 기준: 1-1을 일반 실행해 사제 건설·연구·생산·다리·선택/이동·채집·회수를 한 번씩 하고 멈춤·무반응·오류 로그가 없는지 적는다.
-  - [ ] **DN-ZIP-07 다음 배포 ZIP(자율, [DN-V7](#verify-bundles)).** 마지막 ZIP은 2.472라 2.473의 난이도별 간헐천 수정이 없다. 완료 기준: 새 ZIP의 압축 해제본에서 ① 메뉴로 시작한 미션의 간헐천이 난이도에 따라 4,000/3,000/2,000, ② 여러 AI의 지갑이 음수가 되지 않음(2.450에서 미룬 확인), ③ 동봉 `R.exe`가 빌드에 쓴 cpppj `R.exe`와 같은 SHA-256임을 기록한다. 일본어 글꼴은 DN-LANG-3-05에서 함께 본다.
+  - [x] **DN-ZIP-07 다음 배포 ZIP(자율, [DN-V7](#verify-bundles)).** 마지막 ZIP은 2.472라 2.473의 난이도별 간헐천 수정이 없다. 완료 기준: 새 ZIP의 압축 해제본에서 ① 메뉴로 시작한 미션의 간헐천이 난이도에 따라 4,000/3,000/2,000, ② 여러 AI의 지갑이 음수가 되지 않음(2.450에서 미룬 확인), ③ 동봉 `R.exe`가 빌드에 쓴 cpppj `R.exe`와 같은 SHA-256임을 기록한다. 일본어 글꼴은 DN-LANG-3-05에서 함께 본다. **완료([2.477](docs/dotnet-canon-2477-20261226.md)):** 셋 모두 확인했다.
 
 <a id="next-user-requests-20261220"></a>
 
@@ -261,7 +261,7 @@ LAN 선택 창의 `Connect to Multiplayer Server`(IPv4[:포트], 포트를 생�
 | R5 월드 화면·카메라·HUD → D2 | 완료([2.468](docs/dotnet-canon-2468-20261225.md)). [R5](#r5-detail) |
 | R6 플레이·규칙·AI·음향 → M2/M3 | 코드는 이었고 cpppj와 진행이 같다(2.471~2.473). 남은 것은 사용자 플레이([DN-ZIP-03](#user-reports-20261220)·[R6-02](#r6-preports))와 M3(1-1·1-2 승리, 2026-12-24 지시로 연기)다. 1-1은 아군 AI로 희생 완료까지 봤다(2.310). |
 | R7 미션 전체·Edit·설정·배포 → M4 | 완료. 자연 승리 뒤의 흐름은 사용자 확인이다. [R7](#r7-detail) |
-| R8 AGENTS 3~20차 | 16차(보류) 말고는 구현했다. 일본어 글꼴 변경이 남았다. [요구사항](#dotnet-r8-requirements) |
+| R8 AGENTS 3~20차 | 16차(보류) 말고는 구현했다. 모드 개발 문서의 배포판 포함([DN-MODDEV-1](#dotnet-moddev))이 남았다. [요구사항](#dotnet-r8-requirements) |
 | R9 출력 프레임 기본/향상 | 구현(2.317·2.322)과 배포 ZIP 저장 확인(2.438)까지 했다. 물리 주사율·육안은 사용자 확인이다. [3.3](#dotnet-output-frame-quality) |
 | R10 Linux·Mac | 미착수·후순위. [R10](#r10-detail) |
 | R11 로컬 멀티플레이·Outpost | 한 PC에서 할 수 있는 것은 끝났다. 남은 것은 [PC 두 대의 확인](#dn-mp-03)이다. |
@@ -368,9 +368,9 @@ AGENTS.md의 현행 문구(2026-12-24 `edb9a3811`)와 이후 사용자 결정을
 | 8 AA·FSR 1.0 | 구현(2.321·2.322·2.362·2.368)과 배포 ZIP 확인(2.363·2.369·2.438). Windows 전용. [CP1389 계약](docs/exe/cpp-resolution-auto-fsr-1389-20261129.md) | 4K·다른 GPU(사용자) |
 | 9 시나리오 Edit | 구현(2.323·2.326·2.327), cpppj 대조(2.464), 배포 ZIP 왕복(2.438). [cpppj 편집](docs/exe/cpp-scenario-s3-ui-20261111.md) | — |
 | 10 알려진 버그 | cpppj가 고친 10건과 멀티 버그 여섯 증상을 대조했다(2.324·2.435). [판정표](docs/exe/cpp-known-bugs-status-20261111.md) | 자료가 필요한 12건(D4 보류) |
-| 11 난이도 | 5단계·숨김/해금·스커미시 AI별 선택(2.356·2.371·2.473). [cpppj 난이도](docs/exe/cpp-difficulty-d-20261111.md) | 새 ZIP의 간헐천 확인(DN-ZIP-07), 실제 결과로의 해금 화면(사용자) |
+| 11 난이도 | 5단계·숨김/해금·스커미시 AI별 선택(2.356·2.371·2.473). [cpppj 난이도](docs/exe/cpp-difficulty-d-20261111.md) | 실제 결과로의 해금 화면(사용자) |
 | 12 스커미시 | 구현(2.318~2.320·2.408). [cpppj 스커미시](docs/exe/cpp-skirmish-sk-20261111.md) | 전투·승패(사용자) |
-| 13 기타 언어 | 여섯 언어 선택·저장(2.316·2.438). 화면은 배포 ZIP(2.370·2.387)과 개발 빌드(2.446)에서 확인 | [일본어 글꼴의 배포 ZIP 확인](#dotnet-language-expansion), 문장 검수(사용자) |
+| 13 기타 언어 | 여섯 언어 선택·저장(2.316·2.438). 화면은 배포 ZIP(2.370·2.387)과 개발 빌드(2.446)에서 확인. 일본어 글꼴은 배포 ZIP에서 확인(2.477) | [문장 검수](#dotnet-language-expansion)(사용자) |
 | 14 QuickJS | 완료(2.454~2.459) | [ARM64·Linux DLL](#dotnet-modding) |
 | 15 Reset All | 구현(2.289)과 배포 ZIP 확인(2.369·2.371·2.438). 설치한 모드도 지운다 | — |
 | 16 DLSS 4.5·FSR 3.1(DN 전용) | 검토·적용 미착수, 보류 | [3.5](#dotnet-dlss) |
@@ -391,6 +391,9 @@ AGENTS.md의 현행 문구(2026-12-24 `edb9a3811`)와 이후 사용자 결정을
 
 남은 것은 Windows ARM64와 Linux용 엔진 DLL(후순위, [DN-V6](#verify-bundles)·[R10-01](#r10-detail))이다.
 
+<a id="dotnet-moddev"></a>
+- [ ] **DN-MODDEV-1 모드 개발 문서를 배포판에 넣기(2026-12-26 AGENTS `a306783b0`).** 문서 세트 `moddev`는 네 판본 공통이며 [CM-DOC-1](LEFT_JOBS.md#docs-moddev-helps)에서 만든다. 완료 기준: `package-dotnetpj.ps1`의 ZIP에 `moddev`의 md판과 html판(한국어·영어·일본어, 튜토리얼과 API)이 들어가고, 압축 해제본에서 문서 사이의 링크와 그림이 열리며, `README.txt`의 안내가 새 위치를 가리킨다. 지금 ZIP에는 `docs/modding/mod-development.ko.md`·`.en.md`만 있다. 선행: CM-DOC-1.
+
 <a id="dotnet-resolution-1280"></a>
 
 ### 3.2 4·8차 해상도 — 1280 기본 상한과 FSR 출력(완료, 물리 화면 확인 남음)
@@ -405,7 +408,7 @@ DN-FR-1 설정(`frameQuality`)·DN-FR-2 논리/표시 분리(같은 입력의 1-
 
 <a id="dotnet-language-expansion"></a>
 
-### 3.4 13차 언어 확장 — 일본어 글꼴 변경·문장 검수 남음
+### 3.4 13차 언어 확장 — 문장 검수 남음
 
 공통 자료 `assets/lang/`를 그대로 쓰고 별도 번역을 만들지 않는다. DN-LANG-1 자료 대응(2.316)과 DN-LANG-2 여섯 언어의 화면 적용(2.387·[2.446](docs/dotnet-canon-2446-20261224.md))은 완료다. [공통 계획](LEFT_JOBS.md#language-expansion) · [공통 1506~1508 번역](docs/cpp-recent-changes-handoff-20261221.md#runtime)
 
@@ -415,12 +418,12 @@ DN-FR-1 설정(`frameQuality`)·DN-FR-2 논리/표시 분리(같은 입력의 1-
 - `fonts/NotoSansJP-VariableFont_wght.ttf`는 비트맵 표가 없는 윤곽선 가변 글꼴이다. 굵기 축은 최소 100·기본 100·최대 900이라 그냥 읽으면 가장 가는 글자가 나온다.
 - cpppj는 `fonts/`의 `NotoSansJP*.ttf`를 GDI에 등록해 굵기 400으로 그리고, 전진폭은 `あ`(U+3042)로 정하며, `×`(U+00D7)도 이 글꼴로 그린다(`ClientMain.cpp`·`KoreanResources.cpp`의 `FindJapaneseFontFile`·`BitmapFont.cpp`).
 
-- [ ] **DN-LANG-3 일본어 글꼴 Noto Sans JP.** 아래 다섯이 닫히면 체크한다.
+- [x] **DN-LANG-3 일본어 글꼴 Noto Sans JP.** 아래 다섯이 모두 끝났다.
   - [x] **DN-LANG-3-01 설계.** 정할 것: ① 굵기 400을 고르는 방법 ② 글리프를 만드는 방법(Windows는 cpppj와 같은 GDI가 후보, Linux·Mac은 R10-04, 새 NuGet 패키지가 필요하면 사용자에게 먼저 묻는다) ③ 글꼴과 라이선스 파일의 배치 ④ 파일이 없거나 읽지 못할 때의 대체(갈무리11 또는 종전 경로) ⑤ 비교할 화면. 완료 기준: 다섯 가지를 단위 문서에 정하고, 시험으로 굵기 400의 글자가 100과 다르게 나옴을 보인다. **완료([2.475](docs/dotnet-canon-2475-20261226.md)):** 다섯 가지를 단위 문서에 정했다.
   - [x] **DN-LANG-3-02 게임 글자 연결.** 완료 기준: 일본어에서만 Noto를 쓰고, 전진폭 기준 글자·`×`·언어를 바꿀 때의 글꼴 캐시 초기화가 cpppj와 같으며, 한국어와 영어 화면은 바뀌지 않는다. **완료([2.475](docs/dotnet-canon-2475-20261226.md)):** 메뉴·캠페인·도움말이 cpppj와 화소까지 같다. `×`만 cpppj처럼 모든 언어에서 외부 글꼴을 쓴다.
   - [x] **DN-LANG-3-03 배치와 고지.** 완료 기준: 게시본·배포 ZIP(`Netstorm.Game.csproj`·`package-dotnetpj.ps1`)·소스 배포(`dotnetpj/source-package.list`)의 `fonts/`에 글꼴과 `NotoSansJP-License.txt`가 들어가고 고지 문구가 있다. 실행 파일에는 넣지 않는다. 글꼴 파일을 지운 사본도 정한 대체로 정상 종료한다. **완료([2.475](docs/dotnet-canon-2475-20261226.md)):** 목록과 고지를 넣고 파일을 지운 사본의 정상 종료를 확인했다. 실제 ZIP에 들어갔는지는 -05에서 본다.
   - [x] **DN-LANG-3-04 로딩 화면의 일본어.** 완료 기준: 시작 로딩과 Edit 로딩의 일본어 문구가 cpppj 1579처럼 Noto Sans JP 굵기 400으로 나온다(지금은 Arial, `ClientHostGame.LoadingScreen.cs`). **완료([2.475](docs/dotnet-canon-2475-20261226.md)):** 시작 로딩을 cpppj 1579 화면과 견주었다. Edit 로딩은 같은 게임 글꼴을 쓰지만 화면으로 보지 않았으니 -05에서 함께 본다.
-  - [ ] **DN-LANG-3-05 배포 ZIP 대조([DN-V7](#verify-bundles)).** 완료 기준: cpppj ZIP 1580과 나란히 메뉴·도움말·입력창·브리핑·게임 중 메뉴·로딩을 캡처해 잘린 글자가 없고, 남은 차이를 목록으로 적는다.
+  - [x] **DN-LANG-3-05 배포 ZIP 대조([DN-V7](#verify-bundles)).** 완료 기준: cpppj ZIP 1580과 나란히 메뉴·도움말·입력창·브리핑·게임 중 메뉴·로딩을 캡처해 잘린 글자가 없고, 남은 차이를 목록으로 적는다. **완료([2.477](docs/dotnet-canon-2477-20261226.md)):** 잘린 글자가 없고 남은 차이를 적었다. 도움말 창의 글자색·테두리와 옵션의 서버 진단 체크를 고쳤다.
 - [ ] **DN-LANG-4 사람 문장 검수(사용자).** 완료 기준: 5개 번역 언어의 검수 결과를 반영한다. LAN 전용 문구 27개의 4개 언어 번역(E2807)은 공통 자료에 있다.
 
 <a id="dotnet-dlss"></a>

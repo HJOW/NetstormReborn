@@ -84,6 +84,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 3. **메타 화면의 안내 창 EL-CP1579-01** — 완료([E3029](docs/webpj-elecpj-rebaseline-1579-3029-20261226.md)). 이미 cpppj 1579와 같았다.
 4. **종료 지연 원인 EL-5-01** — 실제 창 종료 기록을 계속 모으고 지연이 다시 나면 원인을 구분한다. [EL-5](#el-5)
 5. **두 대 PC: EL-9-65 → 82 → 88 → 13, EL-CP1518-1, EL-RMT-07** — 서로 다른 두 PC(AGENTS 예외 호스트 VM 포함)에 접근할 수 있을 때 한다. 접근이 없으면 UV-5로 남긴다.
+6. **모드 개발 문서의 배포판 포함 [EL-MODDEV-1](#el-moddev)** — 공통 문서 `moddev`가 만들어진 뒤에 한다.
 
 <a id="next-webpj"></a>
 
@@ -522,6 +523,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 
 - **14차 모딩 API 기준 구현(2026-11-28 사용자 결정).** WB가 공통 명세를 주도한다. [공통 API v0.1.0](docs/netstorm-common-mod-api-v0-20261128.md)·[이름/한도](shared/modding/v0/contract.json)·[선언 스키마](shared/modding/v0/manifest.schema.json)·[예제](shared/modding/v0/examples/session-observer.nsmod.json). WB 쪽 공개 계약·이름 정렬·모드 로드·관리 화면은 E1471~E1483에서 끝났다([근거](docs/webpj-mod-session-math-20261128.md) · [사용법](docs/webpj-mod-options-20261128.md)). cpppj는 CP-MOD-1~5를 끝냈고([LEFT_JOBS.md 0.10](LEFT_JOBS.md#cpp-modding)), DN은 MOD-1만 완료했다([DN 3.1](LEFT_JOBS.dotnetpj.md#dotnet-modding)). CP1431의 `tools/validate_mod_package.mjs`는 WB `www/modding/mod-package.js`의 `readModPackage`를 직접 import하므로 그 API를 바꿀 때 함께 확인한다. elecpj는 같은 모드 실행기(sandbox iframe·Worker)를 쓰며 Node API를 노출하지 않는다.
 - [x] **WB-MOD 공통 적합성 시험(WB-MOD-01·02, 2026-12-25 완료).** 같은 모드 패키지를 webpj·cpppj·dotnetpj에서 돌려 등록·사건 출력, 수학 285벡터의 비트, 난수 표본, 유니코드·한도 결과가 모두 같음을 확인했다. [적합성 입력](shared/modding/v0/conformance/README.md) · [DN 2.454](docs/dotnet-canon-2454-20261225.md) · [DN 2.455](docs/dotnet-canon-2455-20261225.md)
+- [ ] <a id="el-moddev"></a> **EL-MODDEV-1 모드 개발 문서를 elecpj 배포판에 넣기(2026-12-26 AGENTS `a306783b0`).** 문서 세트 `moddev`는 네 판본 공통이며 [CM-DOC-1](LEFT_JOBS.md#docs-moddev-helps)에서 만든다. 완료 기준: 다섯 배포 스크립트(Windows x64·ARM64, 리눅스 x64·ARM64, 맥)의 결과물에 `moddev`의 md판과 html판이 들어가고, 이 PC에서 만들 수 있는 배포판의 압축 해제본에서 링크와 그림이 열린다. webpj 배포판은 AGENTS.md가 요구하지 않는다. 선행: CM-DOC-1.
 
 <a id="wb-skm"></a>
 

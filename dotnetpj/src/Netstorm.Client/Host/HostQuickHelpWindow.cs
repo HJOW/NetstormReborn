@@ -57,7 +57,8 @@ public sealed class HostQuickHelpWindow
         if (!ReferenceEquals(menu.Tree, text.Tree) || !ReferenceEquals(menu.Tree, bodies.Tree) || !ReferenceEquals(nodes.Tree, menu.Tree))
             throw new ArgumentException("도움말 창의 공통 트리 불일치");
         _tree = menu.Tree; _nodes = nodes;
-        State = new() { BackgroundType = menu.BackgroundType, BackgroundFrame = 1, NoPictureA = 109, NoPictureB = 161,
+        // 그림·본문 칸의 테두리 질감은 바깥 틀과 같은 프레임 0이다. 근거: cpppj RawMenuControls.cpp의 helpState.backgroundFrame=0. 앞서 단추 질감(1)을 써서 테두리만 밝던 차이를 고쳤다. (2026-12-26 2.477)
+        State = new() { BackgroundType = menu.BackgroundType, BackgroundFrame = 0, NoPictureA = 109, NoPictureB = 161,
             Color = screen.FindColor(219, 213, 203), ButtonUnused = screen.Colors().Named[9].Index };
         var hooks = new QuickHelpWindowHooks
         {

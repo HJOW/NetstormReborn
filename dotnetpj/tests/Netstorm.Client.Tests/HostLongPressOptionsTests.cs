@@ -99,6 +99,20 @@ public sealed class HostLongPressOptionsTests
         }
     }
 
+    /// <summary>메인 Options의 서버 진단 행은 현재 passedDiags 값을 체크로 보인다. 근거: cpppj RawGameMenus.cpp 167행. (2026-12-26 2.477)</summary>
+    [Theory]
+    [InlineData("0", false)]
+    [InlineData("1", true)]
+    public void ServerDiagnosticRowShowsCurrentCheck(string value, bool expected)
+    {
+        using var scene = new Scene();
+        scene.Startup.Configuration.SetInt("passedDiags", int.Parse(value));
+        var column = scene.OpenColumn();
+        // 길게 누르기 시간(18)과 구분선(19) 다음이 서버 진단(20)이다. 라벨은 언어에 따라 달라 행 번호로 찾는다.
+        var row = column.Items[20];
+        Assert.Equal(expected, (row.Flags & 4u) != 0);
+    }
+
     /// <summary>누락·잘못된 값은 기본값으로 읽는다.</summary>
     [Fact]
     public void MissingAndInvalidFallBackToDefaults()

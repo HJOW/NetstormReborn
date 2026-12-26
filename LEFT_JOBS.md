@@ -49,7 +49,7 @@
 | 제품·배포 | 제품 1579 / 11.01, ZIP 1580(2,138항목 전수, 설치본 메뉴·Options·QuickJS·1-5 실행 확인). 해시는 [0.5](#baseline-values) |
 | 회귀 | 1580 기본 전체 CTest 5,567/5,567, 독립 제단 검사 1/1. 선택형 묶음과 GUI 전체를 새로 돌린 것은 아니다. |
 | LAN | 상대 봇·재접속·서버 인수·추가 건설·기존 ID 복구·직접 IP 접속·희생·랭크까지 한 PC에서 확인했다. **D9: 전투 중 새 ID 참가는 추가하지 않는다.** dotnetpj 배포판은 cpppj의 `R.exe`를 동봉한다. [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[MOD LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
-| DN | 제품 2.473, 정기 회귀 2.471. 싱글플레이와 한 PC의 LAN 전투(cpppj·elecpj 교차 포함)까지 된다. 바로 할 일은 일본어 글꼴 Noto Sans JP([DN-LANG-3](LEFT_JOBS.dotnetpj.md#dotnet-language-expansion)), AI 자금 세부 차이([DN-CP1577-1](LEFT_JOBS.dotnetpj.md#cpp-end-1580)), 새 배포 ZIP 확인이다. 자연 완주·PC 두 대·Linux/Mac은 보지 않았다. [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
+| DN | 제품 2.477, 정기 회귀 2.471. 싱글플레이와 한 PC의 LAN 전투(cpppj·elecpj 교차 포함)까지 된다. 일본어 글꼴, AI 자금 세부 차이, 새 배포 ZIP 확인은 끝났다. 바로 할 일은 정기 전체 회귀다. 자연 완주·PC 두 대·Linux/Mac은 보지 않았다. [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
 | WB | E3026. 브라우저에서 플레이할 수 있고 고정 기준선의 이식 잔여는 0이다. 할 일은 공유 소스의 cpppj 1577·1579 후속([WB-CP1577·WB-CP1579-01](LEFT_JOBS.webpj.md#cpp-1577-1580)), 대응표 21행 판정(WB-PMAP-01), 차례가 된 정기 회귀(Node26)다. 그 밖은 사용자 확인이다. [WB 진행 순서](LEFT_JOBS.webpj.md#next) |
 | EL | E3026. 싱글플레이·편집·LAN 전투·단독 서버가 Windows x64·Linux x64 ZIP에서 동작한다. 할 일은 다른 네트워크 참가자 받기([EL-RMT-01~06](LEFT_JOBS.webpj.md#el-remote-players)), 메타 안내 창 확인(EL-CP1579-01), 차례가 된 정기 회귀다. macOS·ARM64와 PC 두 대는 확인하지 않았다. [EL 진행판](LEFT_JOBS.webpj.md#elecpj) |
 | 새 단위 착수 | 자동 플레이는 [AI 검사 안내](docs/testing/cpp-autoplay-test-guide.md)를 먼저 읽고 [도구](tools/cpp_campaign_autoplay.py)를 쓴다. CP 검증을 DN/WB/EL 검증으로 세지 않는다. |
@@ -195,7 +195,7 @@
 
 <a id="korean-font-change"></a>
 
-### 0.7 한국어·일본어 글꼴 — 한국어 갈무리11 네 판본 적용(cpppj1322), 일본어 Noto Sans JP(dotnetpj만 남음), 선명도 D8은 보류
+### 0.7 한국어·일본어 글꼴 — 한국어 갈무리11 네 판본 적용(cpppj1322), 일본어 Noto Sans JP 네 판본 적용, 선명도 D8은 보류
 
 작은 게임 글씨에서 D2Coding이 깨져 보인다는 제보로 세 프로젝트 모두 갈무리11을 사용한다. 이 사용자 지시가 AGENTS.md의 이전 D2Coding 지정과 기존 유지/업그레이드 계획보다 우선했으며(현재 AGENTS.md도 갈무리11 지정) AGENTS.md는 수정하지 않는다.
 
@@ -214,7 +214,7 @@
 | --- | --- |
 | cpppj | 적용됨. `ClientMain.cpp` `ApplyExtendedFontForLanguage`가 `KoreanResources.cpp` `FindJapaneseFontFile`로 찾은 파일을 등록하고, 시작 로딩 문구도 같은 글꼴을 쓴다(1579). |
 | webpj·elecpj | 적용됨. webpj는 CDN, elecpj는 배포판 `fonts/`의 파일이다. |
-| dotnetpj | 적용됨([2.475](docs/dotnet-canon-2475-20261226.md)). 실행 파일 옆 `fonts/`의 파일을 Windows GDI로 그리고 시작 로딩 문구도 같다. 배포 ZIP 확인은 [DN-LANG-3-05](LEFT_JOBS.dotnetpj.md#dotnet-language-expansion)에 남았다. |
+| dotnetpj | 적용됨([2.475](docs/dotnet-canon-2475-20261226.md)). 실행 파일 옆 `fonts/`의 파일을 Windows GDI로 그리고 시작 로딩 문구도 같다. 배포 ZIP에서도 확인했다([2.477](docs/dotnet-canon-2477-20261226.md)). |
 
 **WB E1288 점검의 cpppj 해당 여부(2026-11-23, 정적 대조·기존 화면 캡처, cpppj 실행 없음).** 사용자 지시로 기록만 한다([D8](#decisions)). webpj에서 고친 세 결함(11px 축소로 획 빠짐·SP 숫자 확대·Tutorial3 D1 그림 줄바꿈)은 cpppj에 없다: strike 비트맵을 정수배 복제하고(`EmbeddedBitmapFont`) Windows-1252 글자는 `EncodeBytes`→`.chfnt`로 그린다. [근거](docs/webpj-korean-glyph-grid-20261123.md)
 
@@ -403,6 +403,16 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 - **결과.** 우회 다리·적 섬 연결까지 구현했다. 1-1~1-5를 두 시드로 비교하면 승리 수는 기존과 같아(각 4/10) 승률이 나아졌다고는 말할 수 없다. 1-1은 두 시드 모두 이겼다. 다시 조정할 때는 `cpp_ai_policy_compare.py`로 같은 조건을 비교한다. [구현](docs/exe/cpp-ai-improved-1571-20261224.md)·[후속](docs/exe/cpp-ai-improved-followup-1572-20261224.md)·[조사·설계](docs/exe/cpp-ai-improvement-research-1569-20261224.md)
 - **유지할 점.** 난이도 값은 `Easy1/Normal2/Hard3/VeryEasy4/VeryHard5`라 `>=3`으로 비교하지 않는다. 전략을 고치면 같은 diff를 DN `AiImprovedStrategy.cs`와 WB `ai-improved-strategy.js`에 반영한다.
 - 작업 항목 CP-AI20-0~7·6a·T1·Z1·Q1은 모두 끝났다. 남은 것은 [0.3 사용자 확인](#user-checks-ai20)과 보류 중인 [CP-AIDEF-1](#next-cp)이다.
+
+<a id="docs-moddev-helps"></a>
+
+### 0.25 모드 개발 문서 `moddev`와 게임 도움말 문서 `helps`(2026-12-26 AGENTS `a306783b0`, 등록만 함)
+
+사용자가 AGENTS.md에 두 문서 세트를 추가했다. 둘 다 게임 개발 서브프로젝트가 아니다. 아직 착수하지 않았고 폴더도 없다. 요구 전문은 AGENTS.md의 `moddev`·`helps` 항목이 기준이다.
+
+- [ ] **CM-DOC-1 `moddev` 모드 개발 문서.** 한국어·영어·일본어, md판과 html판, 튜토리얼과 API 문서를 따로 만든다. 완료 기준: 네 판본(cpppj·dotnetpj·webpj·elecpj)마다 다르게 해야 하는 일을 적고, 튜토리얼의 예제를 실제로 설치해 돌려 본다. 바탕 자료는 [현행 안내 한국어](docs/modding/mod-development.ko.md)·[영어](docs/modding/mod-development.en.md), [공통 API v0](docs/netstorm-common-mod-api-v0-20261128.md), [LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md)이다.
+- [ ] **CM-DOC-2 `helps` 게임 도움말 문서.** 한국어·영어·일본어 html판. 일반 사용자에게 게임 소개와 플레이 방법을 안내하고 유닛마다 그림과 설명을 싣는다. 배포판에는 넣지 않는다. 유닛 이름은 AGENTS.md의 번역 규칙을 따른다.
+- **배포판에 넣기.** `moddev`는 dotnetpj([DN-MODDEV-1](LEFT_JOBS.dotnetpj.md#dotnet-moddev))와 elecpj([EL-MODDEV-1](LEFT_JOBS.webpj.md#el-moddev)) 배포판에 들어가야 한다. cpppj와 webpj는 AGENTS.md에 적혀 있지 않다.
 
 <a id="done"></a>
 

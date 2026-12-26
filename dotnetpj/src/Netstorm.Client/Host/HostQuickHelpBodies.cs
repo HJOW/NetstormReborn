@@ -29,7 +29,7 @@ public sealed class HostQuickHelpBodies
         ArgumentNullException.ThrowIfNull(menu); ArgumentNullException.ThrowIfNull(windows);
         ArgumentNullException.ThrowIfNull(text); ArgumentNullException.ThrowIfNull(screen);
         if (!text.BelongsTo(windows) || !ReferenceEquals(menu.Tree, text.Tree)) throw new ArgumentException("도움말 본문의 공통 트리/텍스트 불일치");
-        _tree = menu.Tree; _screen = screen; _state = new() { ScreenWidth = screen.Width, ScreenHeight = screen.Height, Color = screen.Colors().Basic[7] };
+        _tree = menu.Tree; _screen = screen; _state = new() { ScreenWidth = screen.Width, ScreenHeight = screen.Height, Color = BodyColor(screen) };
         var hooks = new HtmlBodyGumpHooks
         {
             Node = token => Owns(token) ? _tree.Node(token) as HtmlBodyGumpNode : null,
@@ -40,6 +40,12 @@ public sealed class HostQuickHelpBodies
         _body = new HtmlBodyGump(_state, hooks);
         HtmlBodyGump.BindHtmlBodyGump(_tree.TreeHooks, token => Owns(token) && _tree.Node(token) is HtmlBodyGumpNode ? _body : null);
     }
+
+    /// <summary>도움말 본문의 기본 글자색을 구한다. 그림 아래 정보 칸과 같은 설명 색(219,213,203)이다.</summary>
+    /// <param name="screen">현재 팔레트를 가진 실제 화면이다.</param>
+    /// <returns>현재 팔레트의 설명 기본색 번호다.</returns>
+    /// <remarks>근거: cpppj RawMenuControls::SetPalette는 helpState.color와 bodyState.color에 같은 색 번호를 넣는다. 앞서 흰색을 써서 본문만 밝게 보이던 차이를 고쳤다. (2026-12-26 2.477)</remarks>
+    internal static uint BodyColor(Screen screen) => screen.FindColor(219, 213, 203);
 
     /// <summary>실제 공통 소유 표에서 이 도움말의 노드인지 확인한다.</summary>
     /// <param name="token">조회할 공통 노드 토큰이다.</param>
@@ -59,7 +65,7 @@ public sealed class HostQuickHelpBodies
     /// <returns>생성된 본문 토큰이다.</returns>
     public uint Create()
     {
-        _state.ScreenWidth = _screen.Width; _state.ScreenHeight = _screen.Height; _state.Color = _screen.Colors().Basic[7];
+        _state.ScreenWidth = _screen.Width; _state.ScreenHeight = _screen.Height; _state.Color = BodyColor(_screen);
         return _tree.WithNodeOwner(this, () => _body.Construct(Allocate(0x40a4)));
     }
 

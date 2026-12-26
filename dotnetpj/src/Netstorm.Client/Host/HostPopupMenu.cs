@@ -326,7 +326,8 @@ public sealed class HostPopupMenu
             ParentSubmenu(LongPressLabel("Long Press Time"), longPressTimes);
         }
         ParentGap();
-        ParentLabel("Pass Server Diagnostic ", "Tell", "ChangeFirewall");
+        // 서버 진단 통과 표식도 현재 설정값으로 체크한다. 근거: cpppj RawGameMenus.cpp 167행. (2026-12-26 2.477)
+        ParentLabel("Pass Server Diagnostic ", "Tell", "ChangeFirewall", Get("passedDiags") != 0);
         // 14차 모드 관리다. 근거: cpppj RawGameMenus.cpp의 modsOptionLabel. 2026-12-25 MOD-5a2
         if (ModsLabel?.Invoke() is { } mods) { ParentGap(); ParentChecked(false, ExtendedText.EncodeDisplayText(mods), new("Tell", ProductVersion.CreditsObject + ".Mods"), true); }
         // 15차 Reset All은 메인 메뉴 Options의 최하단에만 두며 바로 지우지 않고 확인 창을 연다. 근거: cpppj RawGameMenus.cpp 169행. (2026-12-19 2.289)

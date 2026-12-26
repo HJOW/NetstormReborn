@@ -76,6 +76,11 @@ public sealed class HostQuickHelpNodesTests
         var bodyNode = Assert.IsType<HtmlBodyGumpNode>(menu.Tree.Node(node.Body));
         string body = Encoding.Latin1.GetString(bodyNode.Body, 0, Array.IndexOf(bodyNode.Body, (byte)0));
         Assert.Contains("Hello", body); Assert.NotEqual(0u, bodyNode.Text); Assert.Equal(root, node.Parent);
+        // 본문 기본 글자색은 cpppj의 설명 색(219,213,203)이며 흰색(기본 7번)이 아니다. (2026-12-26 2.477)
+        uint bodyColor = Assert.IsType<ScrollingTextGumpNode>(menu.Tree.Node(bodyNode.Text)).TextContext[2];
+        Assert.Equal(screen.FindColor(219, 213, 203), bodyColor); Assert.NotEqual(screen.Colors().Basic[7], bodyColor);
+        // 그림·본문 칸의 테두리는 바깥 틀과 같은 질감 프레임 0을 쓴다.
+        Assert.Equal(0u, Assert.IsType<GumpBackgroundNode>(menu.Tree.Node(node.BodyBackground)).Frame); Assert.Equal(0u, Assert.IsType<GumpBackgroundNode>(menu.Tree.Node(node.PictureBackground)).Frame);
         uint bodyToken = node.Body; nodes.CloseAll(); Assert.Null(menu.Tree.Node(token)); Assert.Null(menu.Tree.Node(bodyToken)); Assert.NotNull(menu.Tree.Node(root));
     }
 
