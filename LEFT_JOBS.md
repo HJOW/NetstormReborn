@@ -90,7 +90,7 @@
 | --- | --- |
 | elecpj LAN 서버는 다른 네트워크의 참가자도 받는다. | elecpj. 구현 전이다. 작업은 [EL-RMT-01~08](LEFT_JOBS.webpj.md#el-remote-players)이다. 원격 허용의 기본값과 메인 메뉴 LAN 대기실까지 넓힐지는 사용자 말에 없어 그 작업에서 묻는다. cpppj `R.exe`의 기본값(같은 LAN만 수락, `rootAllowRemoteConnections=1`로 허용)은 바꾸지 않는다. |
 | elecpj 메타맵 채팅 단추 아래 18픽셀 차이를 맞추는 일은 보류한다. | elecpj EL-9-89. 지시 전에는 착수하지 않는다. |
-| 일본어 글꼴은 NotoSansJP를 사용해야 한다. | 네 판본 공통. cpppj·webpj·elecpj는 이미 쓰고 있고 dotnetpj만 갈무리11이라 바꿔야 한다([DN-LANG-3](LEFT_JOBS.dotnetpj.md#dotnet-language-expansion)). 공통 기준은 [0.7](#japanese-font). |
+| 일본어 글꼴은 NotoSansJP를 사용해야 한다. | 네 판본 공통. 네 판본 모두 쓴다. dotnetpj는 2.475에서 바꿨다([DN-LANG-3](LEFT_JOBS.dotnetpj.md#dotnet-language-expansion)). 공통 기준은 [0.7](#japanese-font). |
 | 영어·독일어 외 언어의 첫 실행 인트로를 영어 영상으로 대신할지는 일단 보류한다. | D14(아래 표). |
 
 별도 지시 전에는 아래 현행 기준을 유지한다.
@@ -214,7 +214,7 @@
 | --- | --- |
 | cpppj | 적용됨. `ClientMain.cpp` `ApplyExtendedFontForLanguage`가 `KoreanResources.cpp` `FindJapaneseFontFile`로 찾은 파일을 등록하고, 시작 로딩 문구도 같은 글꼴을 쓴다(1579). |
 | webpj·elecpj | 적용됨. webpj는 CDN, elecpj는 배포판 `fonts/`의 파일이다. |
-| dotnetpj | **미적용.** 비트맵 글꼴만 읽어 갈무리11로 일본어를 그린다. 작업은 [DN-LANG-3](LEFT_JOBS.dotnetpj.md#dotnet-language-expansion)이다. |
+| dotnetpj | 적용됨([2.475](docs/dotnet-canon-2475-20261226.md)). 실행 파일 옆 `fonts/`의 파일을 Windows GDI로 그리고 시작 로딩 문구도 같다. 배포 ZIP 확인은 [DN-LANG-3-05](LEFT_JOBS.dotnetpj.md#dotnet-language-expansion)에 남았다. |
 
 **WB E1288 점검의 cpppj 해당 여부(2026-11-23, 정적 대조·기존 화면 캡처, cpppj 실행 없음).** 사용자 지시로 기록만 한다([D8](#decisions)). webpj에서 고친 세 결함(11px 축소로 획 빠짐·SP 숫자 확대·Tutorial3 D1 그림 줄바꿈)은 cpppj에 없다: strike 비트맵을 정수배 복제하고(`EmbeddedBitmapFont`) Windows-1252 글자는 `EncodeBytes`→`.chfnt`로 그린다. [근거](docs/webpj-korean-glyph-grid-20261123.md)
 

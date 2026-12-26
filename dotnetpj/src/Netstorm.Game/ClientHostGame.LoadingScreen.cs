@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Netstorm.Assets;
+using Netstorm.Client.Display;
 
 // 원본의 시작 로딩 화면(두루마리 그림과 우하단 Loading/Please Wait)을 첫 초기화 전에 한 번 보여 준다.
 // 근거: cpppj ClientMain.cpp의 PaintLoadingLogical(원본 00436260). 2026-12-19 2.325에서 DN-START-LOAD-1로 추가했다.
@@ -25,7 +26,7 @@ public sealed partial class ClientHostGame
             var pixels = new Color[width * height];
             Array.Fill(pixels, Color.Black);
             DrawLoadingBitmap(pixels, width, height);
-            if (OperatingSystem.IsWindows()) DrawLoadingText(pixels, width, height);
+            DrawLoadingText(pixels, width, height);
             using var texture = new Texture2D(GraphicsDevice, width, height);
             texture.SetData(pixels);
             Rectangle client = Window.ClientBounds;
@@ -95,21 +96,95 @@ public sealed partial class ClientHostGame
         }
     }
 
-    /// <summary>Arial 20포인트로 두 줄을 오른쪽 아래에 그린다. 두 줄의 왼쪽은 더 긴 줄에 맞춘다.</summary>
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    /// <summary>두 줄의 문구를 현재 언어의 글꼴로 오른쪽 아래에 그린다.</summary>
+    /// <param name="pixels">로딩 화면 픽셀이다.</param>
+    /// <param name="width">화면 폭이다.</param>
+    /// <param name="height">화면 높이다.</param>
+    /// <remarks>한국어는 갈무리11, 일본어는 Noto Sans JP, 그 밖은 Arial이다. 글꼴 파일이 없으면 Arial 경로로 돌아간다.
+    /// 근거: cpppj 1579의 PaintLoadingLogical. 2026-12-26 DN 2.475(DN-CP1579-1-01, DN-LANG-3-04)에서 언어별 글꼴을 나눴다.</remarks>
     private void DrawLoadingText(Color[] pixels, int width, int height)
     {
         string language = _startup?.Configuration.Configuration.Get("currentLanguage") ?? "english";
         byte[]? table = _startup?.Files.TryReadAllBytes("d/xlat." + language);
         XlatTable? translation = table is null ? null : XlatTable.FromFileBytes(table);
         string loading = translation?.Translate("Loading") ?? "Loading", wait = translation?.Translate("Please Wait") ?? "Please Wait";
+        if (language == RootLanguageNumbers.Names[RootLanguageNumbers.Korean] && DrawLoadingBitmapText(pixels, width, height, loading, wait)) return;
+        if (!OperatingSystem.IsWindows()) return;
+        string? japanese = language == RootLanguageNumbers.Names[RootLanguageNumbers.Japanese] ? JapaneseFontFamily.FindFile(AppContext.BaseDirectory) : null;
+        DrawLoadingOutlineText(pixels, width, height, loading, wait, japanese is not null && WindowsBitmapFont.RegisterPrivateFile(japanese));
+    }
+
+    /// <summary>원본 20포인트의 현재 화면 픽셀 높이다. 화면 배율을 알 수 없는 운영체제에서는 96dpi로 본다.</summary>
+    /// <remarks>2026-12-26 DN 2.475에서 비트맵 글꼴과 GDI 글꼴이 함께 쓰도록 나눴다.</remarks>
+    private static int LoadingTextHeight()
+    {
+        int dpi = 96;
+        if (OperatingSystem.IsWindows())
+        {
+            nint screen = GetDC(0);
+            try { dpi = GetDeviceCaps(screen, 90); } finally { _ = ReleaseDC(0, screen); }
+        }
+        return (int)Math.Round(LoadingFontPoints * dpi / 72.0);
+    }
+
+    /// <summary>외부 갈무리11 비트맵으로 두 줄을 그린다.</summary>
+    /// <param name="pixels">로딩 화면 픽셀이다.</param>
+    /// <param name="width">화면 폭이다.</param>
+    /// <param name="height">화면 높이다.</param>
+    /// <param name="loading">첫 줄이다.</param>
+    /// <param name="wait">둘째 줄이다.</param>
+    /// <returns>글꼴 파일이나 글자가 없어 그리지 못했으면 거짓이다.</returns>
+    /// <remarks>2026-12-26 DN 2.475(DN-CP1579-1-01)에서 추가했다.</remarks>
+    private static bool DrawLoadingBitmapText(Color[] pixels, int width, int height, string loading, string wait)
+    {
+        string file = Path.Combine(AppContext.BaseDirectory, KoreanFontFamily.RegularFile.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(file) || EmbeddedBitmapFont.Load(file) is not { } font) return false;
+        int textHeight = LoadingTextHeight();
+        if (LoadingBitmapLine.Create(font, loading, textHeight) is not { } first || LoadingBitmapLine.Create(font, wait, textHeight) is not { } second) return false;
+        int x = Math.Min(width - first.Width, width - second.Width) - LoadingMarginX;
+        FillLoadingLine(pixels, width, height, x, height - first.Height - second.Height - LoadingMarginY, first);
+        FillLoadingLine(pixels, width, height, x, height - second.Height - LoadingMarginY, second);
+        return true;
+    }
+
+    /// <summary>한 줄의 글자 네모를 흰색으로 채운다. 화면 밖은 자른다.</summary>
+    /// <param name="pixels">로딩 화면 픽셀이다.</param>
+    /// <param name="width">화면 폭이다.</param>
+    /// <param name="height">화면 높이다.</param>
+    /// <param name="x">줄의 왼쪽이다.</param>
+    /// <param name="y">줄의 위쪽이다.</param>
+    /// <param name="line">그릴 줄이다.</param>
+    /// <remarks>2026-12-26 DN 2.475(DN-CP1579-1-01)에서 추가했다.</remarks>
+    private static void FillLoadingLine(Color[] pixels, int width, int height, int x, int y, LoadingBitmapLine line)
+    {
+        // 네모마다 화면과 겹치는 행을 한 번에 칠한다.
+        foreach ((int left, int top, int size) in line.Ink)
+        {
+            int start = Math.Max(0, x + left), end = Math.Min(width, x + left + size);
+            for (int row = Math.Max(0, y + top); row < Math.Min(height, y + top + size) && start < end; row++) Array.Fill(pixels, Color.White, row * width + start, end - start);
+        }
+    }
+
+    /// <summary>GDI 윤곽선 글꼴로 두 줄을 그린다. 두 줄의 왼쪽은 더 긴 줄에 맞춘다.</summary>
+    /// <param name="pixels">로딩 화면 픽셀이다.</param>
+    /// <param name="width">화면 폭이다.</param>
+    /// <param name="height">화면 높이다.</param>
+    /// <param name="loading">첫 줄이다.</param>
+    /// <param name="wait">둘째 줄이다.</param>
+    /// <param name="japanese">참이면 등록해 둔 Noto Sans JP, 거짓이면 Arial을 쓴다.</param>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void DrawLoadingOutlineText(Color[] pixels, int width, int height, string loading, string wait, bool japanese)
+    {
         nint screen = GetDC(0), dc = CreateCompatibleDC(screen);
         nint font = 0, bitmap = 0, previousBitmap = 0, previousFont = 0;
         try
         {
             var info = new BitmapInfoHeader { Size = 40, Width = width, Height = -height, Planes = 1, BitCount = 32 };
             bitmap = CreateDIBSection(dc, ref info, 0, out nint data, 0, 0);
-            font = CreateFontW(-(int)Math.Round(LoadingFontPoints * GetDeviceCaps(screen, 90) / 72.0), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, "Arial");
+            // 일본어의 7과 0x20은 OUT_TT_ONLY_PRECIS와 FF_SWISS다.
+            font = japanese
+                ? CreateFontW(-LoadingTextHeight(), 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 7, 0, 0, 0x20, JapaneseFontFamily.Name)
+                : CreateFontW(-LoadingTextHeight(), 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 0, 0, 0, 0, "Arial");
             if (dc == 0 || bitmap == 0 || font == 0) throw new InvalidOperationException("로딩 글자 장치를 만들 수 없습니다");
             previousBitmap = SelectObject(dc, bitmap);
             previousFont = SelectObject(dc, font);
@@ -123,13 +198,14 @@ public sealed partial class ClientHostGame
             _ = GdiFlush();
             var drawn = new int[width * height];
             Marshal.Copy(data, drawn, 0, drawn.Length);
-            // 글자가 칠해진 화소만 덮는다. 흰 글자의 밝기를 그대로 쓴다.
+            // 글자가 칠해진 화소만 덮는다. Windows의 글꼴 다듬기(ClearType)는 색마다 밝기가 다르므로 세 색을 따로 옮긴다. (2026-12-26 DN 2.475)
             for (int index = 0; index < drawn.Length; index++)
             {
-                int level = drawn[index] & 0xff;
+                int level = drawn[index] & 0xffffff;
                 if (level == 0) continue;
+                int red = level >> 16, green = level >> 8 & 0xff, blue = level & 0xff;
                 Color under = pixels[index];
-                pixels[index] = new Color(under.R + (255 - under.R) * level / 255, under.G + (255 - under.G) * level / 255, under.B + (255 - under.B) * level / 255);
+                pixels[index] = new Color(under.R + (255 - under.R) * red / 255, under.G + (255 - under.G) * green / 255, under.B + (255 - under.B) * blue / 255);
             }
         }
         finally

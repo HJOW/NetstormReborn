@@ -103,7 +103,7 @@ webpj 는 바로 즐길 수 있습니다. [https://shuttingstars.pages.dev/etc/n
 | `assets/game-data/` | 클론용 그래픽·지도·미션·음악·효과음 데이터 |
 | `assets/enhanced/` | 원본 그래픽을 업스케일링한 고해상도 자산과 제작 기록(메뉴 타이틀 RGB, 두 배 크기 그림 묶음 `pack-2x`) |
 | `assets/lang/` | 공통 번역 자료(한국어·일본어·독일어·프랑스어·스페인어 번역표와 미션/도움말 본문). 네 판본이 사용한다. |
-| `fonts/` | 한국어 표시용 갈무리11(Galmuri11), 일본어·기타 언어용 Noto Sans 계열 글꼴. dotnetpj는 갈무리11을 외부 `fonts/`로 배포해 한국어·일본어를 표시한다. |
+| `fonts/` | 한국어 표시용 갈무리11(Galmuri11), 일본어·기타 언어용 Noto Sans 계열 글꼴. dotnetpj는 갈무리11(한국어)과 Noto Sans JP(일본어)를 외부 `fonts/`로 배포한다. |
 | `docs/` | 분석·복원 근거, 빌드·플레이·검증 문서 |
 | `tools/`, `analyzeManager/` | 정적 분석·원본 관찰·검증 도구 |
 | `originals/`, `originalCD/` | 분석용 원본 10.78 및 CD판 10.72 자료 |
@@ -202,7 +202,7 @@ Windows 빌드에는 .NET 10 SDK와 함께 CMake 3.21 이상, Visual Studio 2022
 
 - **.NET 10 SDK**를 설치하고 `dotnet --version`으로 확인합니다. `dotnetpj/global.json`은 10.0.100 이상인 .NET 10 SDK의 최신 기능 버전을 허용합니다.
 - 첫 빌드·배포 시 NuGet 패키지와 대상 OS의 런타임을 내려받을 인터넷 연결이 필요합니다.
-- 저장소의 `assets/game-data/`와 외부 갈무리11의 일반/굵은 TTF와 `fonts/Galmuri11-LICENSE.txt`를 함께 체크아웃합니다. 데이터·글꼴은 빌드·배포 출력에 자동으로 복사됩니다.
+- 저장소의 `assets/game-data/`와 외부 갈무리11의 일반/굵은 TTF와 `fonts/Galmuri11-LICENSE.txt`, Noto Sans JP의 `fonts/NotoSansJP-VariableFont_wght.ttf`와 `fonts/NotoSansJP-License.txt`를 함께 체크아웃합니다. 데이터·글꼴은 빌드·배포 출력에 자동으로 복사됩니다.
 - 현재 실행/검증 대상은 **Windows 10/11 x64**이며 리눅스·맥 GUI 지원은 후순위입니다. Vulkan 또는 DirectX 12를 지원하는 그래픽 드라이버가 필요합니다. 메인 메뉴 Options ▸ Graphics Mode(한국어 「그래픽 모드」)에서 고르며(`options.cfg`의 `graphicsApi`, 기본 Vulkan, 바꾸면 게임이 다시 실행됩니다) 둘 다 초기화하지 못하면 OpenGL로 실행하고 안내합니다.
 
 dotnetpj의 빌드·테스트·실행은 독립된 `assets/game-data/`를 사용하며 원본 실행 파일이 필요하지 않습니다. `originals/`는 분석용 보호 자료로 별도 보존합니다. 자산의 구성과 이관 기록은 [클론 게임 데이터](assets/README.md)를 참고합니다.
@@ -216,7 +216,7 @@ dotnet test dotnetpj/Netstorm.sln -c Release --no-build
 dotnet run --project dotnetpj/src/Netstorm.Game -c Release --no-build -- --window --set "currentLanguage=english"
 ```
 
-처음에는 OS 언어를 따르고, 메인 메뉴 Options ▸ Language에서 여섯 언어 중 하나로 바꿀 수 있습니다(`--set "currentLanguage=english"`로 지정할 수도 있습니다). 한국어·일본어는 외부에 배치한 갈무리11 글꼴로 출력합니다. 설정·진행은 사용자 루트의 `Saves/options.cfg`(Windows `%USERPROFILE%\Saved Games\Netstorm\Saves\`, Linux `$HOME/.netstorm/Saves/`)에 쓰며 설치 경로는 읽기만 합니다. 빌드 결과는 `dotnetpj/src/Netstorm.Game/bin/Release/net10.0/`에 생성됩니다. 일반 빌드는 빌드한 OS용 실행 파일을 만들며, 다른 OS용 바이너리는 아래의 `-r` 옵션으로 만듭니다.
+처음에는 OS 언어를 따르고, 메인 메뉴 Options ▸ Language에서 여섯 언어 중 하나로 바꿀 수 있습니다(`--set "currentLanguage=english"`로 지정할 수도 있습니다). 한국어는 외부에 배치한 갈무리11, 일본어는 Noto Sans JP 글꼴로 출력합니다. 설정·진행은 사용자 루트의 `Saves/options.cfg`(Windows `%USERPROFILE%\Saved Games\Netstorm\Saves\`, Linux `$HOME/.netstorm/Saves/`)에 쓰며 설치 경로는 읽기만 합니다. 빌드 결과는 `dotnetpj/src/Netstorm.Game/bin/Release/net10.0/`에 생성됩니다. 일반 빌드는 빌드한 OS용 실행 파일을 만들며, 다른 OS용 바이너리는 아래의 `-r` 옵션으로 만듭니다.
 
 ## 런타임을 포함한 배포용 바이너리
 
@@ -253,6 +253,8 @@ dist/win-x64/
     Galmuri11Bitmap-Regular-2.40.4.ttf
     Galmuri11Bitmap-Bold-2.40.4.ttf
     Galmuri11-LICENSE.txt
+    NotoSansJP-VariableFont_wght.ttf
+    NotoSansJP-License.txt
   game-data/
     netstorm.tarc
     d/

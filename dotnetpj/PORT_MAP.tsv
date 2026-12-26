@@ -4,12 +4,14 @@
 # base 이후 cpp 파일이 바뀌면 --ports 가 경고한다. 재대조를 마친 뒤 --ports-reflect 로 base 를 올린다. 기대값을 C# 결과로 바꾸지 않는다.
 # floor-commit: f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3
 cpppj/src/app/McpServer.cpp	Netstorm.Client/Automation/McpServer.cs	7c3abaf298636d47172b2709d4be413e1efbcfd5	port
+cpppj/src/app/McpServer.cpp	Netstorm.Game/ClientHostGame.Mcp.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/app/McpServer.h	Netstorm.Client/Automation/McpProtocol.cs	7c3abaf298636d47172b2709d4be413e1efbcfd5	port
 cpppj/src/app/main.cpp	Netstorm.Client/Automation/UiScript.cs	03c31cde6c413a9f70ed907474acfca881aa3f22	port
 cpppj/src/app/main.cpp	Netstorm.Client/Host/HostFrameDriver.cs	91d494c3b2814f00d2cae81a0f4b247e91e81922	port
 cpppj/src/app/main.cpp	Netstorm.Client/Host/HostOptions.cs	91d494c3b2814f00d2cae81a0f4b247e91e81922	port
 cpppj/src/app/main.cpp	Netstorm.Game/ClientHostGame.MenuMultiplayer.cs	d00b85970c0a60a496b5a3c98a01e3ecb139ffe4	port
 cpppj/src/app/main.cpp	Netstorm.Game/HostErrorLog.cs	14a97062aada719f1207b25cafe491232e05a403	port
+cpppj/src/app/main.cpp	Netstorm.Game/Modding/ScriptSelfCheck.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/app/main.cpp	Netstorm.Game/Program.cs	91d494c3b2814f00d2cae81a0f4b247e91e81922	port
 cpppj/src/client/AddRandomInput.cpp	Netstorm.Client/Menu/AddRandomInput.cs	108f76cc814769142a03e6923cb59966d76216b4	L1
 cpppj/src/client/AddRandomInput.h	Netstorm.Client/Menu/AddRandomInput.cs	108f76cc814769142a03e6923cb59966d76216b4	L1
@@ -22,9 +24,10 @@ cpppj/src/client/AiUtilityCommandInput.h	Netstorm.Client/Input/AiUtilityCommandI
 cpppj/src/client/BackgroundGifGump.cpp	Netstorm.Client/Gump/BackgroundGifGump.cs	a168082548e090f2f191e4b83106e7351fbc00ba	L1
 cpppj/src/client/BackgroundGifGump.h	Netstorm.Client/Gump/BackgroundGifGump.cs	a168082548e090f2f191e4b83106e7351fbc00ba	L1
 cpppj/src/client/BitmapFont.cpp	Netstorm.Assets/BitmapFont.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	L1
-cpppj/src/client/BitmapFont.cpp	Netstorm.Client/Display/BitmapFont.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
-cpppj/src/client/BitmapFont.cpp	Netstorm.Game/WindowsBitmapFont.cs	e074cad7f385caf5973f0ae4ee6ee824981e06f9	port
+cpppj/src/client/BitmapFont.cpp	Netstorm.Client/Display/BitmapFont.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
+cpppj/src/client/BitmapFont.cpp	Netstorm.Game/WindowsBitmapFont.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/BitmapFont.h	Netstorm.Client/Display/BitmapFont.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
+cpppj/src/client/BitmapFont.h	Netstorm.Client/Display/OutlineGlyph.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/BitmapFont.h	Netstorm.Game/WindowsBitmapFont.cs	e074cad7f385caf5973f0ae4ee6ee824981e06f9	port
 cpppj/src/client/BurningFrameCapture.cpp	Netstorm.Client/Display/BurningFrameCapture.cs	ab9361f11f2bc7618251f17d047f6d601c5c08fc	port
 cpppj/src/client/BurningFrameCapture.h	Netstorm.Client/Display/BurningFrameCapture.cs	ab9361f11f2bc7618251f17d047f6d601c5c08fc	port
@@ -230,6 +233,7 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.cs	329d2ac6
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientValueOptions.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientWindowOptions.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Display/ClientPaletteConsumers.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/Display/LoadingBitmapLine.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Display/ScreenCapture.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Host/HostInputMapper.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Host/ClientStartupStep.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	port
@@ -239,6 +243,7 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Client/Host/HostStartupScene.cs	329d2ac
 cpppj/src/client/ClientMain.cpp	Netstorm.Core/Original/CampaignWorldGlobals.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Assets.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.BackgroundGifs.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.BattleResources.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.CdPresence.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Chat.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.ChatGeometry.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
@@ -247,7 +252,7 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.ContentDevices.cs	a
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Display.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Intro.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Language.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.LoadingScreen.cs	14a97062aada719f1207b25cafe491232e05a403	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.LoadingScreen.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.LongPress.cs	b318a6326f867b8c27ce8970b40a30511cd1ea99	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Minimap.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.MonitorTime.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
@@ -603,6 +608,7 @@ cpppj/src/client/InventoryItemGump.h	Netstorm.Client/Gump/InventoryItemGump.cs	6
 cpppj/src/client/KnowledgeSort.cpp	Netstorm.Client/Gump/KnowledgeSort.cs	05df64c0813645883be86297f145b7252672dd75	port
 cpppj/src/client/KoreanFontSettings.h	Netstorm.Client/Display/KoreanFontFamily.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
 cpppj/src/client/KoreanFontSettings.h	Netstorm.Client/Display/KoreanGlyphMix.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
+cpppj/src/client/KoreanResources.cpp	Netstorm.Client/Display/JapaneseFontFamily.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/KoreanResources.cpp	Netstorm.Game/QuickHelpLocalizedFile.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
 cpppj/src/client/KoreanResources.h	Netstorm.Game/QuickHelpLocalizedFile.cs	5238ee833eb7727736fe86971ee8fb27c772c87e	port
 cpppj/src/client/LanBattleLobby.cpp	Netstorm.Net/LanBattleLobby.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
@@ -965,6 +971,7 @@ cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.EvilR
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.FieryTail.cs	249927974cd73af48c4dc08fa2d8593bfeccfc4c	session
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.Lightning.cs	fcb796dc0a425955584f3515593464d58323c1e3	session
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.Shrapnel.cs	5bfd5c8df4aa5a8645ddfdf286fe168e16cd155f	port
+cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.Smoke.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Game/HostMissionBurning.cs	247855746f40366e6c45c9c2b97dc378f0cb8bf8	port
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Game/HostMissionConstruction.cs	b7a4c8f4177912a91809b7e150aab49fa813e2b3	port
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Game/HostMissionDissolve.cs	247855746f40366e6c45c9c2b97dc378f0cb8bf8	port
@@ -1004,15 +1011,15 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ExistingEditorCommitStat
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Gump/NativeBattleTypeAliases.cs	9c682cbf7f26c28d5412b421963af99eab6838e0	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostProductionUpdate.cs	aed29e3d1540271664d155e80162d66ac0ac7d84	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AcidZap.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBrains.cs	14a97062aada719f1207b25cafe491232e05a403	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBrains.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBridges.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBuildChoice.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBuildSearch.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiCarriers.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiCollectors.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDevices.cs	68fa942631ca0c71da8b135339ac5bffc5aaa24f	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDropEvaluation.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDrops.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDropEvaluation.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDrops.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDrySpots.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiEconomy.cs	bb1dbd427f232659d229a3522ff425fd0e19cf4f	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiFactories.cs	f2765db7c1ee0e36937e99deab50b4cc20b4e98e	session
@@ -1023,6 +1030,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiResou
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ArcherAnimationPackets.cs	3c967040440041a0ced33c54c53667ae0c7f688b	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ArcherCombat.cs	14a97062aada719f1207b25cafe491232e05a403	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BattleCompletion.cs	9c682cbf7f26c28d5412b421963af99eab6838e0	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BattleResourceFrame.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BombHealing.cs	d07c93b25c399b99b511bc5940e76f7bd7f39b1e	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BombStatus.cs	1ca5743753f545595f1582a4e5d0f3ae4f35ee00	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BombSummons.cs	8e3bc39f008a23ed0e6b806b5e41f41d37cf8e94	session
@@ -1173,9 +1181,10 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.GeneralDama
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.Placement.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.PreparedObjectPackets.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.PriestPrayer.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.SacrificeMenu.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.SessionPackets.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.UserSelection.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.cs	b95113aa8e742a6d3bd3c4bda48b7558b3b98989	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionAudio.CarrierContent.cs	5176b28b6610247e144f7a35a3a42ddf2c63773e	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionAudio.DudeMotion.cs	d4df7372a9dccf7359a03819bb23a7bf8881fbbd	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionAudio.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	port
@@ -1595,7 +1604,7 @@ cpppj/src/client/Renderer.h	Netstorm.Client/Display/Renderer.cs	731c9dee99fdaf98
 cpppj/src/client/Renderer.h	Netstorm.Client/Display/RendererDraw.cs	ca0c01ebfceb9801ef1fcdb272deec4dc311a2db	port
 cpppj/src/client/ResetAllSettings.cpp	Netstorm.Client/Host/ResetAllSettings.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
 cpppj/src/client/ResetAllSettings.h	Netstorm.Client/Host/ResetAllSettings.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	port
-cpppj/src/client/RetiredSiteText.cpp	Netstorm.Assets/RetiredSiteText.cs	859f2b2f26f7a0c4271159961ce6ed31b4233940	port
+cpppj/src/client/RetiredSiteText.cpp	Netstorm.Assets/RetiredSiteText.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/RetiredSiteText.h	Netstorm.Assets/RetiredSiteText.cs	859f2b2f26f7a0c4271159961ce6ed31b4233940	port
 cpppj/src/client/RootServerEndpoint.cpp	Netstorm.Client/RootServerEndpoint.cs	6bff48b8bdd33350fd809c7a6a1b62eff4b4a8e4	port
 cpppj/src/client/RootServerEndpoint.h	Netstorm.Client/RootServerEndpoint.cs	6bff48b8bdd33350fd809c7a6a1b62eff4b4a8e4	port
@@ -1810,6 +1819,7 @@ cpppj/src/client/UberGump.cpp	Netstorm.Client/Mission/TutorialObjectiveGates.cs	
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.AiCommands.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.BattleCompletion.cs	05420d4290f9c2985fe9e8348d3a227e9a2f4ac9	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.BattleLoginServer.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	session
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.BattleResources.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.CameraArrow.cs	8b3b4957476e3850185e7a3643bac79fc9277760	L1
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.CampaignTransport.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.Difficulty.cs	14a97062aada719f1207b25cafe491232e05a403	port
@@ -1822,6 +1832,7 @@ cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GameMenuToggle.cs	8b3
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GuideCommands.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GuideInit.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GuideStage.cs	8b3b4957476e3850185e7a3643bac79fc9277760	session
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.LanMods.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MainMenuState.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MetaSail.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MissionData.cs	fd8173a4188950135acb4a30eab2a53598f837d6	port
@@ -1830,6 +1841,7 @@ cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MissionWorld.cs	8b3b4
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.PaletteRefresh.cs	fd8173a4188950135acb4a30eab2a53598f837d6	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.QuickHelp.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.RootFactories.cs	287d1c47ca98fc5d8aa218e588540f8c9f360a26	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.ServerMenu.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.Skirmish.cs	cefcc37c610d8e4beef8ecf1f944d9677315eb12	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.StateResources.cs	fd8173a4188950135acb4a30eab2a53598f837d6	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.TutorialFrame.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
@@ -1864,6 +1876,7 @@ cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.BattleFort.cs	7d38e666
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.BattleSession.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	session
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.DirectMetaServer.cs	f88d71467e19f9a2f59298b8a69eb84594dabddb	session
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.LanLobby.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
+cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.LanMods.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.MetaBattleHandoff.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.MetaBattleStart.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.MetaBattleStarting.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
@@ -3395,6 +3408,7 @@ cpppj/src/platform/ModContract.h	Netstorm.Game/Modding/ModContract.cs	1a799739ce
 cpppj/src/platform/ModPrelude.h	Netstorm.Game/Modding/ModTrustedSources.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
 cpppj/src/platform/ModIsolation.h	Netstorm.Game/Modding/ModTrustedSources.cs	b031e3d222cc4966d24abf3fd3986c2fd4187396	port
 cpppj/src/platform/ScriptJson.cpp	Netstorm.Game/Modding/ModJson.cs	da33e0d9813e3a1790df215523db6e33c7bc265e	port
+cpppj/src/platform/ScriptJson.cpp	Netstorm.Game/Modding/ModText.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/platform/ScriptJson.h	Netstorm.Game/Modding/ModJson.cs	da33e0d9813e3a1790df215523db6e33c7bc265e	port
 cpppj/src/client/ModInputBoundary.cpp	Netstorm.Game/Modding/ModInputBoundary.cs	c760f18fab9d3687e8bb3490f1bddec0bdc56c79	port
 cpppj/src/client/ModInputBoundary.h	Netstorm.Game/Modding/ModInputBoundary.cs	c760f18fab9d3687e8bb3490f1bddec0bdc56c79	port
@@ -3407,6 +3421,7 @@ cpppj/src/client/ClientMods.cpp	Netstorm.Game/ClientHostGame.Mods.cs	8d4f81b652c
 cpppj/src/client/ClientMods.h	Netstorm.Game/ClientHostGame.Mods.cs	489460d12af14d069f09ec32c4c3027f68ec385c	port
 cpppj/src/platform/ModStore.cpp	Netstorm.Game/Modding/ModStore.cs	a4141102af6f2648dd5aab1a55caab30c22a7a7e	port
 cpppj/src/platform/ModStore.h	Netstorm.Game/Modding/ModStore.cs	a4141102af6f2648dd5aab1a55caab30c22a7a7e	port
+cpppj/src/client/ClientModManager.cpp	Netstorm.Game/Modding/ModFilePicker.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/ClientModManager.cpp	Netstorm.Game/Modding/ModManager.cs	b2eb60d0c40664d962238da58fc3b43a4986e7b0	port
 cpppj/src/client/ClientModManager.cpp	Netstorm.Game/Modding/ModManagementPage.cs	b2eb60d0c40664d962238da58fc3b43a4986e7b0	port
 cpppj/src/client/ClientModManager.h	Netstorm.Game/Modding/ModManager.cs	2c377a546913a907707c7e895a20ec980ddf06b1	port

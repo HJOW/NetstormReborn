@@ -39,8 +39,9 @@ public static partial class RetiredSiteText
     [GeneratedRegex("<a href=\"http://(?:[a-z]+\\.)?netstormhq\\.com[^\"]*\">(.*?)</a>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
     private static partial Regex SiteLink();
 
-    /// <summary>안내 파일의 [TechSupport] 절이다. 1번은 머리와 제목 줄, 2번은 본문이다.</summary>
-    [GeneratedRegex("(^\\[TechSupport\\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)(.*?)(?=^\\[)", RegexOptions.Multiline | RegexOptions.Singleline)]
+    /// <summary>안내 파일의 [TechSupport] 절이다. 1번은 머리와 제목 줄, 2번은 다음 절 앞이나 파일 끝까지의 본문이다.</summary>
+    /// <remarks>2026-12-26 DN 2.475(DN-CP1579-1-02)에서 cpppj 1579처럼 뒤에 다른 절이 없는 경우도 바꾸도록 고쳤다.</remarks>
+    [GeneratedRegex("(^\\[TechSupport\\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)((?:(?!\\[)[^\n]*\n)*(?:(?!\\[)[^\n]+\\z)?)", RegexOptions.Multiline)]
     private static partial Regex TechSupport();
 
     /// <summary>도움말·안내 파일이면 옛 사이트 안내를 바꾼 바이트를, 아니면 받은 바이트를 그대로 돌려준다.</summary>
