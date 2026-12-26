@@ -120,6 +120,21 @@ public sealed class MissionPlayersLoadTests
         Assert.Contains($"\nsp\t1\t{session.Sp.Offset}\t0\t1161527296\t0\t0\t0\t0\t0\t0\t0\n", text, StringComparison.Ordinal);
     }
 
+    /// <summary>대본에 적은 AI 시작 자금은 시작 SP 지정에서 쓰지 않는다. AI가 첫 행동을 마칠 때 지갑에서 옮기며, 그 전에는 0이다.</summary>
+    /// <remarks>2026-12-26 DN 2.476에서 추가했다. `surrounded`·`vicious`에서 아직 행동하지 않은 AI가 cpppj와 달리 3,000 등을 갖던 것을 고정한다.</remarks>
+    [Fact]
+    public void StartPlayerSpLeavesAiMoneyToItsWallet()
+    {
+        var (_, players, _) = LoadTheWarBegins();
+        players.Players[2].Active = true;
+        players.Players[2].StormPower = 3000;
+        var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
+        session.BindSpReseed(() => 1u);
+        session.StartPlayerSp(players);
+        Assert.Equal(3000f, BitConverter.UInt32BitsToSingle(session.Sp.Get(1)));
+        Assert.Equal(0u, session.Sp.Get(2));
+    }
+
     /// <summary>호스트 시작 때 1회 초기화한 공유 SP 저장소는 미션 시작 SP 지정에서 재시드 없이 Set 잡음만 소비한다.</summary>
     /// <remarks>2026-11-12 0.464에서 cpppj 공유 SP 경로와 같은 시작 1회 초기화를 잇고 미션별 reseed를 없앴다(0.463 근본 원인 수정). 근거: ClientMain 349행.</remarks>
     [Fact]

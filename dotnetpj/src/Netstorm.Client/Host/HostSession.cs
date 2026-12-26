@@ -246,15 +246,17 @@ public sealed partial class HostSession
     /// <summary>시작 SP를 원본 순서로 지정한다. 로그인 SP 패킷처럼 1~8번을 모두 쓰고, 이어 MissionStart처럼 로컬 값을 한 번 더 쓴다.</summary>
     /// <param name="players">미션 플레이어 목록.</param>
     /// <remarks>2026-11-12 0.395에서 미션 값 채우기로 추가했다. 읽기는 로컬 활성·1번 owner·비편집 고정이며(세션 전역 연결은 다음 단위),
-    /// 표시는 바꾸지 않는다. 비활성 번호에는 0을 쓴다. 전에는 활성 참가자만 월드 적재 전에 써서 그 뒤 게임 난수가 cpppj와 어긋났다.
-    /// 근거: cpppj RawMissionClientPackets.cpp Sp와 RawMissionStart.cpp Start다. 2026-12-25 2.468</remarks>
+    /// 표시는 바꾸지 않는다. 전에는 활성 참가자만 월드 적재 전에 써서 그 뒤 게임 난수가 cpppj와 어긋났다(2026-12-25 2.468).
+    /// 로그인 패킷이 싣는 값은 그때 저장소에 있던 0이다. AI의 시작 자금은 AI가 첫 행동을 마칠 때 지갑에서 옮기므로(<see cref="RawAiEconomy.Reconcile"/>)
+    /// 여기서 미리 쓰면 시작 지역을 기다리느라 아직 행동하지 않은 AI가 cpppj에 없는 값을 갖는다(2026-12-26 2.476).
+    /// 근거: cpppj RawMissionClientPackets.cpp Sp, RawMissionLogin.cpp SendSp와 RawMissionStart.cpp Start다.</remarks>
     public void StartPlayerSp(MissionPlayers players)
     {
         ArgumentNullException.ThrowIfNull(players);
         var reads = new PlayerSpSetReads { ClientActive = () => 1, LocalOwner = () => 1, Editor = () => 0 };
-        // 원본 로그인 SP 패킷의 1~8번 순서다.
+        // 원본 로그인 SP 패킷의 1~8번 순서다. 값은 모두 0이고 쓰기 난수만 원본만큼 소비한다.
         for (int owner = 1; owner <= MissionPlayers.PlayerCount; owner++)
-            RawFortMoneyLoad.SetPlayerSpAmount(owner, players.Players[owner].Active ? unchecked((int)players.Players[owner].StormPower) : 0, Sp, reads, () => { });
+            RawFortMoneyLoad.SetPlayerSpAmount(owner, 0, Sp, reads, () => { });
         // MissionStart가 로컬 시작 자금을 한 번 더 지정한다.
         RawFortMoneyLoad.SetPlayerSpAmount(1, players.Players[1].Active ? unchecked((int)players.Players[1].StormPower) : 0, Sp, reads, () => { });
     }
