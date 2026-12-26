@@ -23,6 +23,10 @@ export const PERSONAL_PROFILE_FORTS = new Set(['myonlinegame.fort']);
 const SERVER_SCRIPT = 'netstorm-server.cjs';
 // 18차 향상된 에셋의 저장소 원본 폴더다. 도구와 AI 모델은 여기에 없다. (2026-12-25 E3016)
 const ENHANCED_SOURCE = path.join(REPOSITORY, 'assets', 'enhanced');
+// 네 판본 공통 모드 개발 문서의 저장소 폴더와 배포판 안의 폴더 이름이다. (2026-12-26 E3031, EL-MODDEV-1)
+const MOD_DOCS_SOURCE = path.join(REPOSITORY, 'moddev'), MOD_DOCS_NAME = 'moddev';
+// 배포판에 반드시 있어야 하는 문서다. 색인과 세 언어의 튜토리얼·API를 md판과 html판으로 센다. (2026-12-26 E3031, EL-MODDEV-1)
+export const REQUIRED_MOD_DOCS = Object.freeze(['index.html', 'style.css', ...['tutorial', 'api'].flatMap((kind) => ['ko', 'en', 'ja'].flatMap((language) => ['md', 'html'].map((format) => `${kind}.${language}.${format}`)))]);
 // 대상 OS에서 단독 서버를 실행하는 도우미 파일 이름을 돌려준다. Windows는 bat, 그 밖은 sh다. (2026-12-25 E3014, EL-15-06)
 export function serverRunner(platform) { return platform === 'win32' ? 'run-server.bat' : 'run-server.sh'; }
 
@@ -83,6 +87,31 @@ export function copyPackageFonts(destination, { fontRoot = path.join(REPOSITORY,
     copyTree(fontRoot, destination);
     // 최상위 fonts의 오래된 CRLF 체크아웃 대신 매니페스트와 같은 공개 복사본을 배포 폴더에 쓴다.
     for (const entry of fonts) fs.copyFileSync(path.join(dataRoot, entry.path), path.join(destination, entry.path.slice(6)));
+}
+
+// 폴더 아래 일반 파일의 상대 경로를 / 구분으로 정렬해 돌려준다. 문서 묶음의 누락과 목록 밖 파일을 비교할 때 쓴다. (2026-12-26 E3031)
+function listFiles(root) {
+    return fs.readdirSync(root, { recursive: true, withFileTypes: true }).filter((entry) => !entry.isDirectory()).map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/')).sort();
+}
+
+// 모드 개발 문서를 배포 폴더의 실행 파일(맥은 Netstorm.app) 옆에 폴더째 복사한다. 상대 링크가 폴더 안에서 끝나므로 내용은 바꾸지 않는다.
+// 사용: copyModDocs(배포폴더). 이미 있으면 덮어쓰지 않고 실패한다. (2026-12-26 E3031, EL-MODDEV-1)
+export function copyModDocs(directory, source = MOD_DOCS_SOURCE) {
+    const destination = path.join(directory, MOD_DOCS_NAME);
+    fs.mkdirSync(destination);
+    // 최상위 항목마다 링크·특수 파일을 거부하는 공통 복사를 쓴다.
+    for (const name of fs.readdirSync(source)) copyTree(path.join(source, name), path.join(destination, name));
+}
+
+// 배포판의 모드 개발 문서가 필수 목록을 갖추고 저장소와 파일 목록·바이트가 같은지 확인한다.
+// 사용: verifyModDocs(배포폴더). 다르면 예외를 던진다. (2026-12-26 E3031, EL-MODDEV-1)
+export function verifyModDocs(directory, source = MOD_DOCS_SOURCE) {
+    const packaged = path.join(directory, MOD_DOCS_NAME), files = listFiles(packaged);
+    // 세 언어의 문서 가운데 하나라도 빠지면 배포를 막는다.
+    for (const name of REQUIRED_MOD_DOCS) if (!files.includes(name)) throw new Error('모드 개발 문서가 없습니다: ' + name);
+    if (JSON.stringify(files) !== JSON.stringify(listFiles(source))) throw new Error('모드 개발 문서의 파일 목록이 소스와 다릅니다.');
+    // 각 파일의 바이트를 저장소와 비교한다.
+    for (const name of files) if (!fs.readFileSync(path.join(packaged, name)).equals(fs.readFileSync(path.join(source, name)))) throw new Error('모드 개발 문서가 소스와 다릅니다: ' + name);
 }
 
 // 선택된 대상의 실행 파일·resources·외장 fonts 경로를 계산한다. 실행 시 app-paths.js의 같은 계약을 따른다.
@@ -152,6 +181,7 @@ export function verifyPackage(directory, platform, arch) {
     for (const name of ['LICENSE.txt', 'ffx_a.h', 'ffx_fsr1.h']) {
         if (!fs.readFileSync(path.join(directory, 'licenses', 'amd-fsr1', name)).equals(fs.readFileSync(path.join(REPOSITORY, 'cpppj', 'third_party', 'fsr1', name)))) throw new Error('FSR 배포 고지가 원본과 다릅니다: ' + name);
     }
+    verifyModDocs(directory);
     // 시작 목록은 설치 파일에 쓰지 않으며 배포 자료가 원본과 같은지 확인한다.
     if (!fs.readFileSync(path.join(layout.resources, 'data', 'd', '!rootservers.dat')).equals(fs.readFileSync(path.join(legacySourceRoot(REPOSITORY), 'd', '!rootservers.dat')))) throw new Error('배포 Client 시작 서버 목록 바이트가 다릅니다.');
     // 필수 실행 파일/코어/원본 자료/두 언어 글꼴이 빠지면 성공으로 보고하지 않는다.
@@ -219,6 +249,7 @@ export async function buildPackage({ platform = process.platform, arch = process
     copyPackageFonts(layout.fonts);
     fs.copyFileSync(path.join(REPOSITORY, 'LICENSE'), path.join(directory, 'LICENSE-Netstorm.txt'), fs.constants.COPYFILE_EXCL); // Electron의 LICENSE를 보존하고 게임 복원 코드의 허가문도 별도로 둔다.
     copyLicenseNotices(directory);
+    copyModDocs(directory);
     // 게임 없이 서버만 켜는 도우미를 실행 파일(맥은 Netstorm.app) 옆에 둔다. (2026-12-25 E3014, EL-15-06)
     const runner = path.join(directory, serverRunner(platform));
     fs.copyFileSync(path.join(ROOT, 'server', serverRunner(platform)), runner, fs.constants.COPYFILE_EXCL); if (platform !== 'win32') fs.chmodSync(runner, 0o755);

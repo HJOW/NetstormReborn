@@ -84,7 +84,7 @@ npm --prefix elecpj run build
 node elecpj/tools/package.mjs --platform win32 --arch x64
 ```
 
-지원 조합은 `win32/x64`, `win32/arm64`, `linux/x64`, `linux/arm64`, `darwin/arm64`다. 맥 패키지는 macOS에서 만든다. 마지막 JSON의 `directory`가 `elecpj/out/packages/build-*/Netstorm-대상-아키텍처` 폴더를 가리킨다. 기존 폴더는 덮어쓰지 않는다. Windows에서는 폴더 전체를 옮겨 `Netstorm.exe`를 실행한다. `resources/data`와 실행 파일 옆 `fonts`도 필요하다(맥은 `Netstorm.app/Contents/Resources/fonts`). `licenses`·`LICENSE-Netstorm.txt`·Electron 고지와 글꼴 허가문을 함께 배포한다.
+지원 조합은 `win32/x64`, `win32/arm64`, `linux/x64`, `linux/arm64`, `darwin/arm64`다. 맥 패키지는 macOS에서 만든다. 마지막 JSON의 `directory`가 `elecpj/out/packages/build-*/Netstorm-대상-아키텍처` 폴더를 가리킨다. 기존 폴더는 덮어쓰지 않는다. Windows에서는 폴더 전체를 옮겨 `Netstorm.exe`를 실행한다. `resources/data`와 실행 파일 옆 `fonts`도 필요하다(맥은 `Netstorm.app/Contents/Resources/fonts`). `licenses`·`LICENSE-Netstorm.txt`·Electron 고지와 글꼴 허가문을 함께 배포한다. 모드 개발 문서 `moddev`도 실행 파일(맥은 `Netstorm.app`) 옆에 들어간다.
 
 도구는 자산 매니페스트 509개 파일의 크기·SHA-256, 글꼴 위치, 원본 ICO의 두 프레임과 Windows 실행 파일의 아이콘 바이트, PE 아키텍처, 개발 의존성 비포함을 검사한다. Windows x64의 실제 메뉴·1-1 진입·저장·종료를 확인했다. Linux x64도 Debian Wayland/X11에서 메뉴·미션·저장·종료를 확인했다(E2351). ARM64와 macOS의 실제 실행은 후속 단계다. [검증 기록](../docs/elecpj-packaging-20261201.md)
 

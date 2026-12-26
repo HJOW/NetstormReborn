@@ -318,7 +318,7 @@ npm --prefix elecpj start
 - [cpppj·공통 인수인계](LEFT_JOBS.md) / [dotnetpj 인수인계](LEFT_JOBS.dotnetpj.md) / [webpj·elecpj 인수인계](LEFT_JOBS.webpj.md): 최신 상태와 앞으로 할 작업. 지난 단위의 상세 이력은 [LEFT_JOBS.old.md](LEFT_JOBS.old.md)(cpppj·공통), [LEFT_JOBS.dotnetpj.old.md](LEFT_JOBS.dotnetpj.old.md)(dotnetpj), [LEFT_JOBS.webpj.old.md](LEFT_JOBS.webpj.old.md)(webpj·elecpj)에 있습니다.
 - [cpppj M8 최종 배포 관문 보고](docs/exe/cpp-m8-final-gate-1327-20261122.md): 제품 1326 기준 빌드·ZIP·배포본 실행·외부 접속 감사 결과(이전 제품 1310 기준은 [1311 보고](docs/exe/cpp-m8-final-gate-1310-20261114.md))
 - [해상도 정책](docs/resolution-policy-1280-20261128.md): AGENTS 4·8차 변경(화면비별 1280 폭 상한·FSR 출력)의 세 프로젝트 공통 기준과 cpppj 1384 근거
-- [공통 모드 API v0](docs/netstorm-common-mod-api-v0-20261128.md): webpj가 기준 구현하고 cpppj(1396~1429 완료)·dotnetpj가 QuickJS로 따르는 14차 모딩 계약([cpppj 계획](docs/exe/cpp-modding-plan-20261129.md)). MOD 제작 안내는 [한국어](docs/modding/mod-development.ko.md)·[English](docs/modding/mod-development.en.md)
+- [공통 모드 API v0](docs/netstorm-common-mod-api-v0-20261128.md): webpj가 기준 구현하고 cpppj(1396~1429 완료)·dotnetpj가 QuickJS로 따르는 14차 모딩 계약([cpppj 계획](docs/exe/cpp-modding-plan-20261129.md)). MOD 개발 문서는 [moddev](moddev/README.md)(튜토리얼과 API, 한국어·영어·일본어)이며 dotnetpj·elecpj 배포판에도 들어 있음
 - [elecpj 계획](docs/elecpj-plan-20261201.md): Electron 판의 AGENTS 요구 정리·폴더 구조·EL 단계와 결정 대기. 명령과 실행 구조는 [elecpj/README.md](elecpj/README.md)
 - [6개 언어 확장](docs/language-expansion-20261129.md): 원본 CD/10.78 번역 조사 결과와 독일어·프랑스어·스페인어 공통 번역 자료, cpppj 1392~1394 근거
 - `tools/port_inventory.py`: cpppj 소스 대비 dotnetpj·webpj의 남은 이식량을 영역별로 집계하는 도구(`python -X utf8 tools/port_inventory.py`). 두 인수인계의 단계별 남은 양 표를 다시 만들 때 씁니다.

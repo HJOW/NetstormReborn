@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-26, E3029까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작한다. 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3026 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3026)에 있다.
+**현재 상태(2026-12-26, E3031까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작한다. 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3026 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3026)에 있다.
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
@@ -57,9 +57,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 전체: Electron E3030(대상 `db93979e6`) | 4,129/4,129, 1,160초. 실패·취소·skip·todo 0([E3030](docs/elecpj-regression-3030-20261226.md)) | 0/3 |
-| 정기 전체: 웹 Node26 E3030(v26.13.0) | 7,577/7,577, 185초 | 0/4 |
-| 정기 전체: 웹 Node22 E3030(v22.23.3) | 7,577/7,577, 226초 | 0/8 |
+| 정기 전체: Electron E3030(대상 `db93979e6`) | 4,129/4,129, 1,160초. 실패·취소·skip·todo 0([E3030](docs/elecpj-regression-3030-20261226.md)) | 1/3 |
+| 정기 전체: 웹 Node26 E3030(v26.13.0) | 7,577/7,577, 185초 | 1/4 |
+| 정기 전체: 웹 Node22 E3030(v22.23.3) | 7,577/7,577, 226초 | 1/8 |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감. E3027에서 AI가 나오는 넷(1-1 AI 12,000프레임, 1-4·2-4 대기, 2-2·3-4 대기)을 다시 맞췄다 | 전 구간 재실행 아님 |
 | 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·번들 일치·대응표/경계를 확인했다. 수치는 단위 문서에 있다 | — |
 
@@ -84,7 +84,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 3. **메타 화면의 안내 창 EL-CP1579-01** — 완료([E3029](docs/webpj-elecpj-rebaseline-1579-3029-20261226.md)). 이미 cpppj 1579와 같았다.
 4. **종료 지연 원인 EL-5-01** — 실제 창 종료 기록을 계속 모으고 지연이 다시 나면 원인을 구분한다. [EL-5](#el-5)
 5. **두 대 PC: EL-9-65 → 82 → 88 → 13, EL-CP1518-1, EL-RMT-07** — 서로 다른 두 PC(AGENTS 예외 호스트 VM 포함)에 접근할 수 있을 때 한다. 접근이 없으면 UV-5로 남긴다.
-6. **모드 개발 문서의 배포판 포함 [EL-MODDEV-1](#el-moddev)** — 공통 문서 `moddev`가 만들어진 뒤에 한다.
+6. **모드 개발 문서의 배포판 포함 [EL-MODDEV-1](#el-moddev)** — 완료([E3031](docs/elecpj-moddev-package-3031-20261226.md)). 맥 배포판만 macOS에서 만들 때 확인한다.
 
 <a id="next-webpj"></a>
 
@@ -523,8 +523,8 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 
 - **14차 모딩 API 기준 구현(2026-11-28 사용자 결정).** WB가 공통 명세를 주도한다. [공통 API v0.1.0](docs/netstorm-common-mod-api-v0-20261128.md)·[이름/한도](shared/modding/v0/contract.json)·[선언 스키마](shared/modding/v0/manifest.schema.json)·[예제](shared/modding/v0/examples/session-observer.nsmod.json). WB 쪽 공개 계약·이름 정렬·모드 로드·관리 화면은 E1471~E1483에서 끝났다([근거](docs/webpj-mod-session-math-20261128.md) · [사용법](docs/webpj-mod-options-20261128.md)). cpppj는 CP-MOD-1~5를 끝냈고([LEFT_JOBS.md 0.10](LEFT_JOBS.md#cpp-modding)), DN은 MOD-1만 완료했다([DN 3.1](LEFT_JOBS.dotnetpj.md#dotnet-modding)). CP1431의 `tools/validate_mod_package.mjs`는 WB `www/modding/mod-package.js`의 `readModPackage`를 직접 import하므로 그 API를 바꿀 때 함께 확인한다. elecpj는 같은 모드 실행기(sandbox iframe·Worker)를 쓰며 Node API를 노출하지 않는다.
 - [x] **WB-MOD 공통 적합성 시험(WB-MOD-01·02, 2026-12-25 완료).** 같은 모드 패키지를 webpj·cpppj·dotnetpj에서 돌려 등록·사건 출력, 수학 285벡터의 비트, 난수 표본, 유니코드·한도 결과가 모두 같음을 확인했다. [적합성 입력](shared/modding/v0/conformance/README.md) · [DN 2.454](docs/dotnet-canon-2454-20261225.md) · [DN 2.455](docs/dotnet-canon-2455-20261225.md)
-- [ ] <a id="el-moddev"></a> **EL-MODDEV-1 모드 개발 문서를 elecpj 배포판에 넣기(2026-12-26 AGENTS `a306783b0`).** 문서 세트 `moddev`는 네 판본 공통이며 [CM-DOC-1](LEFT_JOBS.md#docs-moddev-helps)에서 만든다. 완료 기준: 다섯 배포 스크립트(Windows x64·ARM64, 리눅스 x64·ARM64, 맥)의 결과물에 `moddev`의 md판과 html판이 들어가고, 이 PC에서 만들 수 있는 배포판의 압축 해제본에서 링크와 그림이 열린다. webpj 배포판은 AGENTS.md가 요구하지 않는다. 선행: CM-DOC-1.
-  공통 문서 선행은 CP1581~1582에서 완료했다: [오프라인 색인](moddev/index.html), 세 언어 튜토리얼/API의 md·html, 세 예제와 계약 사본이 있다. 실제 예제 실행은 cpppj만 확인했으며 이 판본의 배포판 포함 검증으로 세지 않는다. 폴더 전체를 복사해 상대 링크를 유지한다.
+- [x] <a id="el-moddev"></a> **EL-MODDEV-1 모드 개발 문서를 elecpj 배포판에 넣기(2026-12-26 AGENTS `a306783b0`).** 문서 세트 `moddev`는 네 판본 공통이며 [CM-DOC-1](LEFT_JOBS.md#docs-moddev-helps)에서 만든다. 완료 기준: 다섯 배포 스크립트(Windows x64·ARM64, 리눅스 x64·ARM64, 맥)의 결과물에 `moddev`의 md판과 html판이 들어가고, 이 PC에서 만들 수 있는 배포판의 압축 해제본에서 링크와 그림이 열린다. webpj 배포판은 AGENTS.md가 요구하지 않는다. 선행: CM-DOC-1.
+  공통 문서 선행은 CP1581~1582에서 완료했다: [오프라인 색인](moddev/index.html), 세 언어 튜토리얼/API의 md·html, 세 예제와 계약 사본이 있다. **완료([E3031](docs/elecpj-moddev-package-3031-20261226.md)).** Windows x64·ARM64와 리눅스 x64·ARM64 ZIP에서 문서와 링크 120개를, Windows x64에서 세 예제의 실제 동작을 확인했다. 맥은 macOS가 없어 만들지 못했다(UV-5). 배포 검증 도구가 누락을 막는다.
 
 <a id="wb-skm"></a>
 

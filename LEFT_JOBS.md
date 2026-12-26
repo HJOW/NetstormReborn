@@ -55,7 +55,7 @@
 | 제품·배포 | 제품 1579 / 11.01, ZIP 1580(2,138항목 전수, 설치본 메뉴·Options·QuickJS·1-5 실행 확인). 해시는 [0.5](#baseline-values) |
 | 회귀 | 1580 기본 전체 CTest 5,567/5,567, 독립 제단 검사 1/1. 선택형 묶음과 GUI 전체를 새로 돌린 것은 아니다. |
 | LAN | 상대 봇·재접속·서버 인수·추가 건설·기존 ID 복구·직접 IP 접속·희생·랭크까지 한 PC에서 확인했다. **D9: 전투 중 새 ID 참가는 추가하지 않는다.** dotnetpj 배포판은 cpppj의 `R.exe`를 동봉한다. [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[MOD LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
-| DN | 제품 2.477, 정기 회귀 2.471. 싱글플레이와 한 PC의 LAN 전투(cpppj·elecpj 교차 포함)까지 된다. 일본어 글꼴, AI 자금 세부 차이, 새 배포 ZIP 확인은 끝났다. 바로 할 일은 정기 전체 회귀다. 자연 완주·PC 두 대·Linux/Mac은 보지 않았다. [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
+| DN | 제품 2.478, 정기 회귀 2.471. 싱글플레이와 한 PC의 LAN 전투(cpppj·elecpj 교차 포함)까지 된다. 일본어 글꼴, AI 자금 세부 차이, 새 배포 ZIP 확인은 끝났다. 바로 할 일은 정기 전체 회귀다. 자연 완주·PC 두 대·Linux/Mac은 보지 않았다. [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
 | WB | E3026. 브라우저에서 플레이할 수 있고 고정 기준선의 이식 잔여는 0이다. 할 일은 공유 소스의 cpppj 1577·1579 후속([WB-CP1577·WB-CP1579-01](LEFT_JOBS.webpj.md#cpp-1577-1580)), 대응표 21행 판정(WB-PMAP-01), 차례가 된 정기 회귀(Node26)다. 그 밖은 사용자 확인이다. [WB 진행 순서](LEFT_JOBS.webpj.md#next) |
 | EL | E3026. 싱글플레이·편집·LAN 전투·단독 서버가 Windows x64·Linux x64 ZIP에서 동작한다. 할 일은 다른 네트워크 참가자 받기([EL-RMT-01~06](LEFT_JOBS.webpj.md#el-remote-players)), 메타 안내 창 확인(EL-CP1579-01), 차례가 된 정기 회귀다. macOS·ARM64와 PC 두 대는 확인하지 않았다. [EL 진행판](LEFT_JOBS.webpj.md#elecpj) |
 | 새 단위 착수 | 자동 플레이는 [AI 검사 안내](docs/testing/cpp-autoplay-test-guide.md)를 먼저 읽고 [도구](tools/cpp_campaign_autoplay.py)를 쓴다. CP 검증을 DN/WB/EL 검증으로 세지 않는다. |
@@ -419,7 +419,7 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 - [x] **CM-DOC-1 `moddev` 모드 개발 문서(1581~1582 완료).** 한국어·영어·일본어, md판과 html판, 튜토리얼과 API 문서를 따로 만든다. 완료 기준: 네 판본(cpppj·dotnetpj·webpj·elecpj)마다 다르게 해야 하는 일을 적고, 튜토리얼의 예제를 실제로 설치해 돌려 본다. 바탕 자료는 [현행 안내 한국어](docs/modding/mod-development.ko.md)·[영어](docs/modding/mod-development.en.md), [공통 API v0](docs/netstorm-common-mod-api-v0-20261128.md), [LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md)이다.
 - [x] **CM-DOC-2 `helps` 게임 도움말 문서(1583 완료).** 한국어·영어·일본어 html판. 일반 사용자에게 게임 소개와 플레이 방법을 안내하고 유닛마다 그림과 설명을 싣는다. 배포판에는 넣지 않는다. 유닛 이름은 AGENTS.md의 번역 규칙을 따른다.
 - **1583 결과.** [helps 색인](helps/index.html)에서 세 언어 플레이 안내·그림 도감을 읽는다. 유닛·건물·환경·주문65종×3언어 설명195개·원본 그림65개, HTML7페이지·로컬 참조480개·Chromium 두 폭14레이아웃·검색6레이아웃을 확인했다. 그림은 비교 캡처가 아닌 문서용 원본 자산 변환이며 원천/프레임/해시는 `helps/sources.json`에 있다. [근거](docs/testing/cpp-game-help-1583-20261226.md).
-- **배포판에 넣기.** `moddev`는 dotnetpj([DN-MODDEV-1](LEFT_JOBS.dotnetpj.md#dotnet-moddev))와 elecpj([EL-MODDEV-1](LEFT_JOBS.webpj.md#el-moddev)) 배포판에 들어가야 한다. cpppj와 webpj는 AGENTS.md에 적혀 있지 않다.
+- **배포판에 넣기.** `moddev`는 dotnetpj([DN-MODDEV-1](LEFT_JOBS.dotnetpj.md#dotnet-moddev))와 elecpj([EL-MODDEV-1](LEFT_JOBS.webpj.md#el-moddev)) 배포판에 들어가야 한다. 둘 다 끝났다([2.478](docs/dotnet-canon-2478-20261226.md)·[E3031](docs/elecpj-moddev-package-3031-20261226.md)). cpppj와 webpj는 AGENTS.md에 적혀 있지 않다.
 
 <a id="done"></a>
 
