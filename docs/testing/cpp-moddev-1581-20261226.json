@@ -1,0 +1,65 @@
+{
+  "examples": [
+    {
+      "file": "moddev/examples/01-observer.nsmod.json",
+      "result": {
+        "id": "tutorial.observer",
+        "version": "1.0.0",
+        "apiVersion": "0.1.0",
+        "modules": 1,
+        "normalizedBytes": 818,
+        "normalizedSha256": "93fe288a69374ca4e8b92b6f2c9edf1d68f704b50583d07a80536bc6bdbe7893"
+      }
+    },
+    {
+      "file": "moddev/examples/02-modules.nsmod.json",
+      "result": {
+        "id": "tutorial.modules",
+        "version": "1.0.0",
+        "apiVersion": "0.1.0",
+        "modules": 2,
+        "normalizedBytes": 1164,
+        "normalizedSha256": "4dd62a875986b0035f0c3a1d6eaa51ecb67d7f86203603c6686a00473d2cffcf"
+      }
+    },
+    {
+      "file": "moddev/examples/03-selection.nsmod.json",
+      "result": {
+        "id": "tutorial.selection",
+        "version": "1.0.0",
+        "apiVersion": "0.1.0",
+        "modules": 1,
+        "normalizedBytes": 2598,
+        "normalizedSha256": "a17ce8cad575c269a50dc8b7fbd65dd963c58ef5fc70214789d4bfb6bcb6bdca"
+      }
+    }
+  ],
+  "contracts": [
+    "contract.json",
+    "manifest.schema.json",
+    "lan-contract.json"
+  ],
+  "api": [
+    {
+      "language": "ko",
+      "names": 51,
+      "limits": 14
+    },
+    {
+      "language": "en",
+      "names": 51,
+      "limits": 14
+    },
+    {
+      "language": "ja",
+      "names": 51,
+      "limits": 14
+    }
+  ],
+  "html": {
+    "pages": 7,
+    "localReferences": 120,
+    "browserLayouts": 14,
+    "errors": 0
+  }
+}

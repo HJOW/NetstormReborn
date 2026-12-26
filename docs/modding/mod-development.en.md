@@ -1,5 +1,7 @@
 # NetStorm 11.01 MOD development guide
 
+The new [documentation index](../../moddev/index.html) provides separate tutorials and API references in Korean, English and Japanese.
+
 [한국어](mod-development.ko.md) · API **0.1.0**, package format **1**, as of 2026-12-25. The game version 11.01 and API version are independent.
 
 <a id="support"></a>

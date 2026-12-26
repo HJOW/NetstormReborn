@@ -1,0 +1,16 @@
+{
+  "format": "netstorm-mod-package",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "tutorial.modules",
+    "name": "Split a mod into modules",
+    "version": "1.0.0",
+    "apiVersion": "0.1.0",
+    "entry": "main.js",
+    "description": "NetStorm 11.01 tutorial example 02-modules"
+  },
+  "modules": {
+    "lib/report.js": "// 공개 사본과 모드 전용 난수만 읽고 게임 입력은 만들지 않는 보고 함수다.\nexport function report(ns, event, level) {\n    const state = ns.getState(); // 이 사건 경계의 논리 화면과 게임 시각 사본이다.\n    ns.log(level, 'tutorial-02 ' + JSON.stringify({event, gameSeconds: state.gameSeconds, selection: ns.getSelection(), sample: ns.randomInt(100)}));\n}\n",
+    "main.js": "import { report } from './lib/report.js';\n\n// 패키지 내부의 보고 함수를 가져와 사건별 상태 사본을 전달한다.\nexport default function registerMod(ns) {\n    // 첫 경고로 로그를 열고 실제 준비 완료 상태를 기록한다.\n    ns.on('sessionStart', () => report(ns, 'start', 'warn'));\n    // 게임 시계마다 같은 함수로 선택과 별도 난수 표본을 기록한다.\n    ns.on('tick', () => report(ns, 'tick', 'info'));\n}\n"
+  }
+}

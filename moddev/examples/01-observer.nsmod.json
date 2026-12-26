@@ -1,0 +1,15 @@
+{
+  "format": "netstorm-mod-package",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "tutorial.observer",
+    "name": "Observe game time",
+    "version": "1.0.0",
+    "apiVersion": "0.1.0",
+    "entry": "main.js",
+    "description": "NetStorm 11.01 tutorial example 01-observer"
+  },
+  "modules": {
+    "main.js": "// 미션 시작과 게임 시간만 관찰하는 등록 함수다.\nexport default function registerMod(ns) {\n    // 최초 경고로 네이티브 로그 파일을 열고 현재 미션 사본을 기록한다.\n    ns.on('sessionStart', () => ns.log('warn', 'tutorial-01 ' + JSON.stringify({event: 'start', state: ns.getState(), players: ns.getPlayers()})));\n    // 게임 시계 사건은 벽시계 타이머를 대신한다.\n    ns.on('tick', event => ns.log('info', 'tutorial-01 ' + JSON.stringify({event: 'tick', gameSeconds: event.gameSeconds})));\n}\n"
+  }
+}

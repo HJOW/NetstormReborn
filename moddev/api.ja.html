@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetStorm 11.01 モッド API リファレンス</title><link rel="stylesheet" href="style.css"></head><body><header><a href="index.html">NetStorm 11.01</a><nav aria-label="Language"><a href="api.ko.html" lang="ko">한국어</a> · <a href="api.en.html" lang="en">English</a> · <a href="api.ja.html" lang="ja">日本語</a></nav><nav><a href="tutorial.ja.html">チュートリアル</a> · <a href="api.ja.html">API</a></nav></header><main><h1>NetStorm 11.01 モッド API リファレンス</h1>
+<p><a href="api.ko.html">한국어</a> · <a href="api.en.html">English</a> · <a href="tutorial.ja.html">チュートリアル</a></p>
+<p>API <strong>0.1.0</strong>、パッケージ形式 <strong>1</strong>。ゲーム版 11.01 とは別の番号です。この文書は公開された名前・引数・戻り値・制限を説明します。実行順の学習はチュートリアルを参照してください。</p>
+<a id="support"></a>
+<h2>対応する版</h2>
+<div class="table-scroll"><table>
+<tr><th>版</th><th>実装と保存</th><th>実行対象</th></tr>
+<tr><td>cpppj</td><td>モッドごとの QuickJS-ng 0.18.0、メモリー16 MiB・スタック256 KiB</td><td>シングルプレイ、構成が一致する LAN、既存 ID の復帰</td></tr>
+<tr><td>dotnetpj</td><td>同じ QuickJS と制限、Windows は同じ保存形式</td><td>シングルプレイ、LAN、既存 ID の復帰。ほかの OS の状態は配布案内を確認</td></tr>
+<tr><td>webpj</td><td>不透明 origin の iframe 内専用 Worker、localStorage</td><td>シングルプレイ。QuickJS と同じ強制メモリー・スタック上限はない</td></tr>
+<tr><td>elecpj</td><td>webpj と同じ隔離実行、ファイル保存。Node.js API は非公開</td><td>シングルプレイ、LAN、既存 ID の復帰</td></tr>
+</table></div>
+<p>編集モード、新しい ID の戦闘途中参加、全ユニット検索、内部 SID・ポインター、SP・ダメージ・技術の直接変更、専用 UI、ファイル・ネットワーク・OS API は対象外です。実機の複数 PC や全シナリオ自然クリアの検証を保証する文書ではありません。</p>
+<a id="package"></a>
+<h2>パッケージと manifest</h2>
+<p>UTF-8 JSON の最上位キーは <code>format</code>、<code>formatVersion</code>、<code>manifest</code>、<code>modules</code> だけです。format は <code>netstorm-mod-package</code>、formatVersion は <code>1</code>。不明なキー、重複 JSON キー、不正な UTF-8、単独 surrogate は拒否します。完全な例は <a href="examples/01-observer.nsmod.json">例1</a>、機械用の規則は <a href="reference/manifest.schema.json">manifest スキーマ</a> です。</p>
+<div class="table-scroll"><table>
+<tr><th>manifest フィールド</th><th>規則</th></tr>
+<tr><td>id</td><td>小文字英字で開始。小文字英数字の区間を <code>.</code> または <code>-</code> で接続、最大64 UTF16単位。例 <code>myteam.bridge-helper</code>。空区間と <code>_</code> は不可</td></tr>
+<tr><td>name</td><td>表示名、1～80 UTF16単位</td></tr>
+<tr><td>version</td><td>正確な非負十進数 <code>X.Y.Z</code>。0 自体を除き先頭0不可、最大32単位。範囲指定や prerelease 不可</td></tr>
+<tr><td>apiVersion</td><td>正確に <code>0.1.0</code></td></tr>
+<tr><td>entry</td><td>実在するパッケージ内 <code>.js</code> パス、最大128単位</td></tr>
+<tr><td>description</td><td>任意、最大1,024単位</td></tr>
+</table></div>
+<p><code>modules</code> は相対パスから JavaScript ソースへの辞書です。entry の default export は同期関数で、引数として <code>netstorm</code> オブジェクトを受け取ります。トップレベルのコードはセッション開始時のロードで評価され、インポート検査時には実行しません。</p>
+<p>ファイル名の各区間は ASCII 英数字・<code>_</code>・<code>-</code>、区切りは <code>/</code>、拡張子は <code>.js</code> です。絶対パス、逆スラッシュ、<code>.</code>・<code>..</code> 区間、URL・query・hash、Windows 予約名、大小文字だけ違うファイルは不可です。静的な相対 import/export は、正規化した結果がパッケージ内なら <code>../</code> を使えます。循環参照は ES モジュール規則に従います。bare/NPM import、外部 URL、動的 import、import.meta、import 属性、async/await は不可です。</p>
+<a id="validation"></a>
+<h2>検査とインポート</h2>
+<p>ソース環境で <code>node tools/validate_mod_package.mjs moddev/examples/01-observer.nsmod.json</code> を実行します。実装の検査器と Acorn 8.19.0 で静的検査し、終了0、ID・バージョン・モジュール数・正規化 UTF8 SHA256 を出力します。guest は実行しません。任意の第二引数は新しい正規化出力先で、既存ファイルは上書きしません。</p>
+<p>通常の利用は Options → Manage Mods → Import File です。インポート・置換の直後は無効なので Enable し、新しいミッションを開始します。フォルダーだけをコピーしてもインストール済みにはなりません。現在のセッションは開始時の原文を維持します。LAN の内容ハッシュは検査器の正規化文字列であり、見やすく整形した JSON 全体のハッシュではありません。モジュール文字列内の空白・コメントは内容に含みます。</p>
+<a id="api"></a>
+<h2>公開オブジェクトと参照</h2>
+<p>登録関数の引数名は自由です。オブジェクトと <code>commands</code> は凍結されます。戻り値はゲームと独立した新しいコピーです。登録中はセッションなしの値、<code>sessionStart</code> 以降は実際の状態になります。登録と同期コールバックの中で呼び出してください。</p>
+<div class="table-scroll"><table>
+<tr><th>名前</th><th>引数・戻り値</th></tr>
+<tr><td>apiVersion, modId</td><td>読み取り専用文字列</td></tr>
+<tr><td>on(name, handler)</td><td>同期関数を購読し、正の整数の購読番号を返す。登録順に呼ぶ</td></tr>
+<tr><td>off(subscription)</td><td>自分の購読を削除できれば true、既になければ false。事件中の変更は次の事件から適用</td></tr>
+<tr><td>getState()</td><td><code>{sessionId,mission,gameSeconds,localOwner,paused,logicalSize:{width,height},mapRect:{left,top,right,bottom}}</code>。セッションなしは sessionId/mission/localOwner=null、gameSeconds=0</td></tr>
+<tr><td>getPlayers()</td><td>owner 順の <code>{owner,stormPower,allies}</code> 配列。owner1～8、自己を除いた同盟番号順。実際のログイン・AI参加者のみ。セッションなしは <code>[]</code></td></tr>
+<tr><td>getSelection()</td><td>代表選択の <code>{typeId,owner,health}</code>、または null。TYPE 番号、owner0～8、整数 HP。個体 ID ではない</td></tr>
+<tr><td>randomInt(limit)</td><td>整数1～4,294,967,295。0以上 limit 未満の整数。モッド専用乱数のみ消費</td></tr>
+<tr><td>log(level,text)</td><td>info/warn/error と文字列。モッド ID と事件番号をプラットフォームのログに記録。チャット送信ではない</td></tr>
+<tr><td>commands</td><td>次節の7メソッド。現在の要求事件内の正の整数コマンド番号を返す</td></tr>
+</table></div>
+<p>境界で渡せる値は有限数・文字列・boolean・null・配列・通常のオブジェクトです。NaN、Infinity、BigInt、関数、アクセサー、循環参照は不可です。通常の文字列長は UTF16単位、ファイルとメッセージのサイズは UTF8バイトです。<code>session-1</code> のような番号は内部 SID ではありません。</p>
+<a id="commands"></a>
+<h2>入力命令</h2>
+<div class="table-scroll"><table>
+<tr><th>netstorm.commands</th><th>動作</th></tr>
+<tr><td>click(x,y,button='left',modifiers={})</td><td>論理画面内の整数座標。button は left/right、modifiers は <code>{shift:boolean,control:boolean}</code>。押す・離すを一括予約</td></tr>
+<tr><td>pressKey(key,modifiers={})</td><td>許可キーを押して離す。OS入力や自動リピートではない</td></tr>
+<tr><td>selectPriest()</td><td><code>pressKey(&#x27;p&#x27;)</code></td></tr>
+<tr><td>nextUnit(add=false)</td><td><code>pressKey(&#x27;n&#x27;,{shift:add})</code></td></tr>
+<tr><td>produceBridge(slot)</td><td>整数0～5 → q/w/a/s/z/x。デッキの現在のピースを取得する入力であり、配置成功ではない</td></tr>
+<tr><td>repeatProduction()</td><td><code>pressKey(&#x27;d&#x27;)</code></td></tr>
+<tr><td>rotatePiece()</td><td><code>pressKey(&#x27;c&#x27;)</code>。元の回転方向オプションに従う</td></tr>
+</table></div>
+<p>許可キーは <code>p r n h q w a s z x e d c ArrowLeft ArrowRight ArrowUp ArrowDown</code>。大小文字を区別します。座標はモニターや FSR 出力ではなく <code>logicalSize</code> です。<code>mapRect</code> で地図部分を確認します。</p>
+<p>命令は次の通常入力段階の直前に同じキューへ入ります。<code>queued</code> は受理であり、生産・建設・移動成功ではありません。SP、技術、地形、選択の判定は元の処理が担当します。一時停止・ブリーフィング・モーダル・チャット・未完了ログイン中は <code>inputBlocked</code>。キュー満杯、セッションや画面の変更も再確認します。人の入力より前へ割り込ませません。</p>
+<a id="events"></a>
+<h2>事件と寿命</h2>
+<p>全事件は <code>name,sequence</code> を持ちます。sequence はモッド・ミッションごとに1から一つずつ増えます。</p>
+<div class="table-scroll"><table>
+<tr><th>事件</th><th>追加フィールド</th></tr>
+<tr><td>sessionStart</td><td><code>{sessionId,mission,gameSeconds}</code>。実際の準備完了後に一度</td></tr>
+<tr><td>tick</td><td><code>{sessionId,gameSeconds}</code>。開始後1ゲーム秒から。遅れても境界ごとに最大一度、次の期限は現在+1</td></tr>
+<tr><td>commandResult</td><td><code>{sessionId,results:[{eventSequence,commandId,status,code}]}</code>。要求順、status は queued/rejected、queued の code は null</td></tr>
+<tr><td>sessionEnd</td><td><code>{sessionId,mission,gameSeconds,reason}</code>。reason は leave/restart/replace/destroy。最後のコピーで一度、新命令は拒否</td></tr>
+</table></div>
+<p>同じ境界では開始 → 前の命令結果 → tick → 終了の順。その中では ASCII モッドID → コールバック登録順です。同じ境界の状態は全モッドで同じです。結果事件から作る新しい結果は次の境界まで延期します。結果は境界ごと一度・最大16件、tick も一度です。新ミッションで購読・VM・乱数を初期化し、終了後の要求・遅着メッセージは破棄します。gameSeconds は公開境界間で後戻りせず、OS の時刻ではありません。</p>
+<a id="determinism"></a>
+<h2>決定論と隔離</h2>
+<p>時間は事件の gameSeconds と標本の差を使います。Date、performance、タイマー、Math.random、crypto、ファイル・ネットワーク・OS、eval・Function・Wasm 追加コンパイル、非同期 handler・Promise・thenable は不可です。API 外のグローバルが偶然存在しても互換機能ではありません。</p>
+<p>randomInt は最初のセッション seed の十進文字列+LF+modId を UTF8 FNV-1a32 でハッシュし、xorshift32（13/17/5、状態0の代替0x6d2b79f5）を進めて <code>% limit</code> を返します。ゲームや他のモッドの乱数を消費しません。<code>Math.sin/cos/atan2/pow</code> は固定 <code>stdlib-fdlibm-js-v0</code> バンドルを共有します。他の超越関数のエンジン間 binary64 一致は保証しません。CPU ごとの資源超過判定まで同一になる保証もありません。</p>
+<a id="limits-errors"></a>
+<h2>制限とエラー</h2>
+<div class="table-scroll"><table>
+<tr><th>対象</th><th>上限</th></tr>
+<tr><td>インストール</td><td>8モッド</td></tr>
+<tr><td>パッケージ / モジュール / モジュール数</td><td>1,048,576 B / 262,144 B / 32</td></tr>
+<tr><td>購読</td><td>モッドごと32</td></tr>
+<tr><td>命令 / 結果 / ログ</td><td>事件ごと8命令・8ログ、結果事件16件</td></tr>
+<tr><td>ログ文字列 / 境界メッセージ</td><td>1,024 UTF16単位 / 65,536 UTF8バイト</td></tr>
+<tr><td>登録・事件の実行時間</td><td>1,000 ms</td></tr>
+<tr><td>cpppj・dotnetpj のメモリー / スタック</td><td>モッドごと16,777,216 B / 262,144 B。webpj・elecpj に同じ強制バイト制限はない</td></tr>
+<tr><td>tick</td><td>1ゲーム秒、境界ごと一度まで</td></tr>
+<tr><td>LAN 構成</td><td>4,096 B、最大8有効モッド</td></tr>
+</table></div>
+<p>公開エラーコードは <code>invalidArgument</code>, <code>unsupportedVersion</code>, <code>invalidPackage</code>, <code>moduleNotFound</code>, <code>permissionDenied</code>, <code>quotaExceeded</code>, <code>noSession</code>, <code>staleSession</code>, <code>inputBlocked</code>, <code>queueFull</code>, <code>scriptError</code>, <code>timeLimit</code>, <code>disposed</code>。同期 API は ModError の code/message、入力結果は commandResult で確認します。パッケージの拒否はインストール前に表示します。</p>
+<p>未処理例外、時間・メモリー・スタック超過はそのモッドだけを停止し、他のモッドとゲームは継続します。失敗事件の未反映要求・ログは破棄します。現在のインストール原文が失敗したものと同じなら次回設定も無効化します。既に置換・削除した別のパッケージを古いエラーで変更しません。Enable しても現在の停止した実行は復活せず、新ミッションで再試行します。保存失敗は別に記録し、壊れた設定を自動上書きしません。</p>
+<a id="installation-lan"></a>
+<h2>保存・更新・LAN</h2>
+<p>Windows の cpppj・dotnetpj・elecpj は <code>%USERPROFILE%\Saved Games\Netstorm\</code> 内の <code>Mods/&lt;id&gt;/</code>、<code>Saves/mods.json</code>、<code>logs/</code> を使用します。elecpj の Linux/Mac は <code>$HOME/.netstorm</code>。NETSTORM_USER_DATA は試験用ルートです。webpj は localStorage の <code>netstorm.mods.v0</code>。Reset All の最終確認はインストールモッド・設定・進行を消去します。ネイティブ版は終了し CustomMaps/logs を保護、webpj はゲームを破棄して再ロードします。</p>
+<p>LAN は有効リストを ASCII ID順に比べます。ID・version・正規化パッケージ SHA256・信頼 API/固定数学のバイトが一致する必要があります。<code>modListMismatch</code> → <code>modVersionMismatch</code> → <code>modContentMismatch</code> → <code>modRuntimeMismatch</code> の順で開始前に拒否します。ファイル名やゲーム版番号だけで一致を判断しません。</p>
+<p>戦闘開始時に原文・設定・seed を固定します。管理画面での変更は次のミッション用です。既存 ID の復帰も最初の原文と seed、その参加者の実行エラー停止を維持します。次回 Enable で復帰中のエラーを消しません。モッドの入力は各参加者のローカル入力で、元のネットワークが結果を伝えます。webpj は LAN 対象外です。</p>
+<a id="references"></a>
+<h2>同梱資料</h2>
+<p><a href="reference/contract.json">公開契約</a> · <a href="reference/manifest.schema.json">manifest スキーマ</a> · <a href="reference/lan-contract.json">LAN 契約</a> · <a href="tutorial.ja.html">チュートリアル</a></p>
+<p>外部ライブラリーを同梱する場合は、そのライセンスと告知も配布します。ゲーム本体の告知は追加コードの配布義務を代わりに満たしません。</p></main><footer>API 0.1.0 · 2026-12-26</footer></body></html>

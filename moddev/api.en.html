@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetStorm 11.01 mod API reference</title><link rel="stylesheet" href="style.css"></head><body><header><a href="index.html">NetStorm 11.01</a><nav aria-label="Language"><a href="api.ko.html" lang="ko">한국어</a> · <a href="api.en.html" lang="en">English</a> · <a href="api.ja.html" lang="ja">日本語</a></nav><nav><a href="tutorial.en.html">Tutorial</a> · <a href="api.en.html">API</a></nav></header><main><h1>NetStorm 11.01 mod API reference</h1>
+<p><a href="api.ko.html">한국어</a> · <a href="api.en.html">English</a> · <a href="api.ja.html">日本語</a></p>
+<p>API <strong>0.1.0</strong>, package format <strong>1</strong>. This is distinct from game version 11.01. Follow the <a href="tutorial.en.html">tutorial</a> for a step-by-step introduction.</p>
+<a id="support"></a>
+<h2>Supported platforms</h2>
+<p>A MOD is a JavaScript ES module that receives events, reads public snapshots and schedules ordinary game input. The native host owns game rules, production, combat, RNG and input processing. The API does not expose world-wide unit searches, internal objects/SIDs/addresses, direct SP/health/technology changes, custom UI, files, networking or OS access.</p>
+<div class="table-scroll"><table>
+<tr><th>Platform</th><th>Current status</th></tr>
+<tr><td>cpppj/Windows</td><td>QuickJS-ng 0.18.0, a separate VM per MOD. Single-player, matching local TCP/IP battles, existing-ID recovery, management and distribution are validated. Editor MODs and new-ID joining during a battle are unsupported</td></tr>
+<tr><td>webpj</td><td>Shared package/API, reference implementation and management are available. A dedicated Worker runs inside an opaque-origin iframe. Browser MODs do not support multiplayer or the same hard heap/stack byte caps as QuickJS</td></tr>
+<tr><td>elecpj</td><td>Same API and execution model as webpj. Also runs in local TCP/IP battles and existing-ID recovery, and can share a battle with cpppj and dotnetpj</td></tr>
+<tr><td>dotnetpj/Windows</td><td>Same QuickJS-ng 0.18.0 engine and limits as cpppj. Supports single-player, local TCP/IP battles, existing-ID recovery and the management screen. Editor MODs and new-ID joining during a battle are unsupported</td></tr>
+</table></div>
+<p>CPP validation covers recorded entry/waiting, input, production/construction and TCP recovery cases. It does not establish complete natural campaign playthroughs, physical LAN tests or other OS/ARM support. See the CPP distribution gate and DN plan.</p>
+<a id="package"></a>
+<h2>Create a package</h2>
+<p>Save the following as UTF-8 <code>hello-observer.nsmod.json</code>. Module values are JavaScript strings: use JSON <code>\n</code> for newlines and escape quotes appropriately. Copying and editing the supplied file is a useful starting point. Code comments remain Korean in both guides under the project's source-comment rules.</p>
+<pre><code>{
+  &quot;format&quot;: &quot;netstorm-mod-package&quot;,
+  &quot;formatVersion&quot;: 1,
+  &quot;manifest&quot;: {
+    &quot;id&quot;: &quot;example.hello-observer&quot;,
+    &quot;name&quot;: &quot;Hello observer&quot;,
+    &quot;version&quot;: &quot;1.0.0&quot;,
+    &quot;apiVersion&quot;: &quot;0.1.0&quot;,
+    &quot;entry&quot;: &quot;main.js&quot;,
+    &quot;description&quot;: &quot;Reads public state and opens a diagnostic log without changing game input.&quot;
+  },
+  &quot;modules&quot;: {
+    &quot;main.js&quot;: &quot;// 미션마다 새 API와 별도 난수 상태를 받는다.\nexport default function registerMod(netstorm) {\n    // 경고 한 번으로 진단 파일을 열고 현재 미션/참가자 사본을 기록한다.\n    netstorm.on(&#x27;sessionStart&#x27;, () =&gt; netstorm.log(&#x27;warn&#x27;, JSON.stringify({ state: netstorm.getState(), players: netstorm.getPlayers() })));\n    // 1게임초 사건의 조회와 독립 난수를 기록하며 입력은 요청하지 않는다.\n    netstorm.on(&#x27;tick&#x27;, () =&gt; netstorm.log(&#x27;info&#x27;, JSON.stringify({ state: netstorm.getState(), selection: netstorm.getSelection(), sample: netstorm.randomInt(100) })));\n}\n&quot;
+  }
+}</code></pre>
+<p>The only top-level keys are <code>format</code>, <code>formatVersion</code>, <code>manifest</code> and <code>modules</code>; unknown keys are rejected. <code>modules</code> maps relative filenames to source strings. The entry's <strong>default export must be a synchronous function</strong>. Top-level module code is evaluated when an enabled session loads it, never during import or static validation.</p>
+<div class="table-scroll"><table>
+<tr><th>Manifest field</th><th>Rule</th></tr>
+<tr><td><code>id</code></td><td>Starts with a lowercase letter; lowercase alphanumeric segments separated by <code>.</code> or <code>-</code>. At most 64 UTF16 units. Example: <code>myteam.bridge-helper</code>. No underscores or empty segments</td></tr>
+<tr><td><code>name</code></td><td>Display name, 1–80 UTF16 units</td></tr>
+<tr><td><code>version</code></td><td>Exact nonnegative decimal <code>X.Y.Z</code>, no leading zeroes except zero itself, at most 32 units. <code>1.0.0</code> is valid; ranges/prereleases are not</td></tr>
+<tr><td><code>apiVersion</code></td><td>Exactly <code>0.1.0</code>, not the game version <code>11.01</code></td></tr>
+<tr><td><code>entry</code></td><td>An existing package <code>.js</code> path such as <code>main.js</code>, at most 128 units</td></tr>
+<tr><td><code>description</code></td><td>Optional, at most 1,024 units</td></tr>
+</table></div>
+<p>Path components and filename stems use ASCII letters/digits/<code>_</code>/<code>-</code>, separated by <code>/</code>. <code>lib/report.js</code> is valid. Absolute paths, backslashes, <code>.</code>/<code>..</code> file-key segments, URLs/query/hash/encoded escapes, Windows reserved names such as CON/COM1, case-only duplicate paths and duplicate JSON keys are rejected. Include the <code>.js</code> extension. JSON/source must be valid UTF-8; lone surrogate characters are rejected.</p>
+<p>Only package-internal <strong>static relative</strong> imports/exports are allowed. <code>import { report } from &#x27;./lib/report.js&#x27;</code>, or <code>../main.js</code> from inside <code>lib</code>, is allowed if the resolved path stays inside the package. Static cycles are allowed, subject to normal ES module initialization rules. Bare/NPM imports, external URLs, dynamic <code>import()</code>, <code>import.meta</code>, import attributes and async/await are rejected. Bundle permitted library code into the module dictionary; there is no runtime downloading.</p>
+<p>The CPP host also understands directory-form sources under user <code>Mods/&lt;id&gt;/manifest.json</code> plus static modules, but validates them together with installation state and stored package source. Copying a directory alone does not install or enable a MOD. Use management-screen <code>.nsmod.json</code> import for distribution and updates; you do not need to hand-edit <code>Saves/mods.json</code>.</p>
+<a id="validation"></a>
+<h2>Validate before running</h2>
+<p>With a source checkout and Node.js, run these commands from the repository root. Players running the game distribution do not need Node.js.</p>
+<pre><code>node tools/validate_mod_package.mjs shared/modding/v0/examples/hello-observer.nsmod.json
+node tools/validate_mod_package.mjs MyMod.nsmod.json MyMod.normalized.nsmod.json</code></pre>
+<p>The actual WB validator and pinned Acorn 8.19.0 check every module AST, declaration and reference. <strong>Guest code is never evaluated.</strong> The optional second argument creates a normalized copy and never overwrites an existing file. Success returns 0 and reports ID/version/module count and normalized UTF8 SHA256; failure returns 1 with an error. Static acceptance does not establish that registration or gameplay will succeed: also test through management and a real mission.</p>
+<p>LAN content hashes use the WB <strong>normalized JSON string</strong>, rather than outer JSON whitespace or its trailing newline. Comments/whitespace inside module source are string bytes and change the content hash. Do not reimplement normalization or assume arbitrary input-key order passed to <code>JSON.stringify</code> is canonical.</p>
+<a id="api"></a>
+<h2>Public API and values</h2>
+<p>The registration parameter may have any local name; the public contract is called <code>netstorm</code>. The API object and <code>commands</code> are frozen. Queries return fresh value copies whose mutation cannot change the game. During registration they contain the initial no-session state; read mission data from <code>sessionStart</code> onward. Call queries/commands only during registration or synchronous event callbacks.</p>
+<div class="table-scroll"><table>
+<tr><th>Name</th><th>Arguments and return value</th></tr>
+<tr><td><code>apiVersion</code>, <code>modId</code></td><td>Read-only strings</td></tr>
+<tr><td><code>on(name, handler)</code></td><td>Registers a synchronous callback; returns a positive subscription integer. Callbacks run in registration order</td></tr>
+<tr><td><code>off(subscription)</code></td><td>true if removed, false if already absent. Subscription changes during an event affect subsequent events</td></tr>
+<tr><td><code>getState()</code></td><td><code>{sessionId,mission,gameSeconds,localOwner,paused,logicalSize:{width,height},mapRect:{left,top,right,bottom}}</code>. With no session, sessionId/mission/localOwner=null and gameSeconds=0. Values such as <code>session-1</code> are not native SIDs</td></tr>
+<tr><td><code>getPlayers()</code></td><td>Owner-sorted <code>{owner,stormPower,allies}</code> array. owner 1–8; sorted allies exclude self. Includes actual logged-in/AI-brain participants only. <code>[]</code> without a session</td></tr>
+<tr><td><code>getSelection()</code></td><td>Representative selection <code>{typeId,owner,health}</code> or null. Native TYPE number, owner 0–8, current integer HP; not an object identifier</td></tr>
+<tr><td><code>randomInt(limit)</code></td><td>Integer limit 1–4,294,967,295; integer result from 0 inclusive to limit exclusive. Consumes only this MOD's RNG</td></tr>
+<tr><td><code>log(level,text)</code></td><td>info/warn/error and a string; records MOD ID/event number in platform diagnostics</td></tr>
+<tr><td><code>commands</code></td><td>Seven scheduling methods below; return a positive command number within the current requesting event</td></tr>
+</table></div>
+<p>Boundary data consists of finite numbers, strings, booleans, null, arrays and plain objects. NaN/Infinity/BigInt/functions/accessors/cycles cannot cross the boundary. String lengths normally count JS UTF16 code units; file/message sizes count UTF8 bytes.</p>
+<a id="commands"></a>
+<h2>Input commands</h2>
+<div class="table-scroll"><table>
+<tr><th><code>netstorm.commands</code> method</th><th>Meaning</th></tr>
+<tr><td><code>click(x,y,button=&#x27;left&#x27;,modifiers={})</code></td><td>Integer coordinates inside the current logical screen; left/right and <code>{shift:boolean,control:boolean}</code>. Queues a press/release pair atomically</td></tr>
+<tr><td><code>pressKey(key,modifiers={})</code></td><td>Allowed-key press/release. No arbitrary keys, OS input or repeat feature</td></tr>
+<tr><td><code>selectPriest()</code></td><td><code>pressKey(&#x27;p&#x27;)</code></td></tr>
+<tr><td><code>nextUnit(add=false)</code></td><td><code>pressKey(&#x27;n&#x27;,{shift:add})</code></td></tr>
+<tr><td><code>produceBridge(slot)</code></td><td>Integer 0–5 maps to q/w/a/s/z/x. Acquires the current deck item; does not complete production/placement</td></tr>
+<tr><td><code>repeatProduction()</code></td><td><code>pressKey(&#x27;d&#x27;)</code></td></tr>
+<tr><td><code>rotatePiece()</code></td><td><code>pressKey(&#x27;c&#x27;)</code>; native rotation-direction options apply</td></tr>
+</table></div>
+<p>Allowed keys are <code>p r n h q w a s z x e d c ArrowLeft ArrowRight ArrowUp ArrowDown</code>, case-sensitive. Coordinates use <code>logicalSize</code>, not monitor/FSR output pixels. Use <code>mapRect</code> to identify the map portion of the screen.</p>
+<p>Commands enter the existing queue <strong>just before the next native input step</strong>. <code>queued</code> means queue acceptance, not successful production/construction/movement. Native SP, technology, selection and terrain checks still apply. Pause, briefing/modal dialogs, chat entry and incomplete login produce <code>inputBlocked</code>. MOD input cannot dismiss briefings; dismiss them with normal user input. Queue capacity and changed session/screen conditions are rechecked. The complete TCP input example waits for a p-command result and verifies actual selection separately.</p>
+<a id="events"></a>
+<h2>Events and lifetime</h2>
+<div class="table-scroll"><table>
+<tr><th>Event</th><th>Fields in addition to <code>name,sequence</code></th></tr>
+<tr><td><code>sessionStart</code></td><td><code>sessionId,mission,gameSeconds</code>: once after the actual session is ready</td></tr>
+<tr><td><code>tick</code></td><td><code>sessionId,gameSeconds</code>: starts one game second later. At most once per boundary even after a longer delay; next deadline=current+1</td></tr>
+<tr><td><code>commandResult</code></td><td><code>sessionId,results:[{eventSequence,commandId,status,code}]</code>: requesting-event/command order; queued/rejected, queued code=null</td></tr>
+<tr><td><code>sessionEnd</code></td><td><code>sessionId,mission,gameSeconds,reason</code>: leave/restart/replace/destroy. Once with the final snapshot; new commands are rejected</td></tr>
+</table></div>
+<p>Within a host boundary the order is start → previous command results → tick → end, then ASCII MOD ID → callback registration → call order. Sequence numbers start at 1 <strong>per MOD per mission</strong>. All MODs read the same boundary snapshot. Results caused by a result callback wait until the next boundary. There is at most one result event with 16 items and one tick per boundary. Subscriptions/RNG/VM reset for each new mission; pending requests/late messages are discarded at termination. Public gameSeconds does not go backwards across boundaries; treat it through differences between samples, not as a wall-clock epoch or elapsed real time.</p>
+<a id="determinism"></a>
+<h2>Determinism and isolation</h2>
+<p>Use event <code>gameSeconds</code> and differences between samples. Date/performance, timers, Math.random/crypto, file/network/OS access, additional eval/Function/Wasm compilation, asynchronous handlers, Promise and thenables are unsupported. Bypassing hidden constructors to compile additional code is also prohibited. An accidentally available global outside the API is not a compatibility feature.</p>
+<p><code>randomInt</code> hashes decimal initial session seed+LF+modId with FNV-1a32, advances xorshift32(13/17/5; zero state becomes 0x6d2b79f5), then returns <code>% limit</code>. It consumes neither another MOD's stream nor game RNG. <code>Math.sin/cos/atan2/pow</code> use the same <code>stdlib-fdlibm-js-v0</code> JavaScript bundle. Other transcendental functions have no cross-engine binary64 guarantee; do not use them to decide reproducible input. Float32 conversion/tolerance does not replace bit equality. Resource-timeout outcomes need not match across different CPUs.</p>
+<a id="limits-errors"></a>
+<h2>Limits and errors</h2>
+<div class="table-scroll"><table>
+<tr><th>Item</th><th>Limit</th></tr>
+<tr><td>Installed/active MODs</td><td>8</td></tr>
+<tr><td>Package/single module/module count</td><td>1,048,576B / 262,144B / 32</td></tr>
+<tr><td>Subscriptions</td><td>32 per MOD</td></tr>
+<tr><td>Commands/results/logs</td><td>8 commands and 8 logs per event; 16 result items per result event</td></tr>
+<tr><td>Log string/boundary message</td><td>1,024 UTF16 units / 65,536 UTF8 bytes</td></tr>
+<tr><td>Registration/event time</td><td>1,000ms</td></tr>
+<tr><td>cpppj and dotnetpj QuickJS heap/stack</td><td>16,777,216B / 262,144B per MOD. The web profile and elecpj lack equivalent hard byte caps</td></tr>
+<tr><td>Tick</td><td>One game second; at most once per boundary</td></tr>
+<tr><td>LAN configuration</td><td>4,096B; 8 active MODs</td></tr>
+</table></div>
+<p>Public codes are <code>invalidArgument</code>, <code>unsupportedVersion</code>, <code>invalidPackage</code>, <code>moduleNotFound</code>, <code>permissionDenied</code>, <code>quotaExceeded</code>, <code>noSession</code>, <code>staleSession</code>, <code>inputBlocked</code>, <code>queueFull</code>, <code>scriptError</code>, <code>timeLimit</code> and <code>disposed</code>. A synchronous API <code>ModError</code> exposes code/message; input outcomes arrive through <code>commandResult</code>. Validation rejection is displayed before installation. Unhandled registration/event exceptions and time/heap/stack exhaustion stop the affected MOD while other MODs and the game continue. Uncommitted requests/logs from the failed event are discarded.</p>
+<p>If the currently installed normalized source matches the failing instance, its next-session setting is disabled and the last error recorded. An old fault cannot disable a replacement or resurrect a deleted installation. Enabling the next setting does not revive the currently faulted instance; retry in a new mission. Storage failure is reported separately, and corrupted settings are not silently overwritten.</p>
+<a id="installation-lan"></a>
+<h2>Storage, updates and LAN</h2>
+<p>On Windows, cpppj, dotnetpj and elecpj use <code>%USERPROFILE%\Saved Games\Netstorm\</code> with <code>Mods/&lt;id&gt;/</code>, <code>Saves/mods.json</code> and <code>logs/</code>. Test tools may select an isolated root with <code>NETSTORM_USER_DATA</code>. Use explicit management-screen replacement instead of modifying installed assets. Final Reset All confirmation deletes installed MODs, settings and progress, then exits; CustomMaps/logs are preserved. The web profile uses the <code>netstorm.mods.v0</code> localStorage key.</p>
+<p>LAN peers must have matching active IDs, exact versions, normalized package SHA256 and trusted API/fixed-math source bytes. The <strong>active</strong> list is ASCII-ID sorted; disabled installed packages are not part of it. Admission rejects in this order: <code>modListMismatch</code> → <code>modVersionMismatch</code> → <code>modContentMismatch</code> → <code>modRuntimeMismatch</code>. Matching EXE/DLL version labels or filenames alone do not establish compatibility. Start with the same 11.01 distribution and import the same MOD packages on every peer.</p>
+<p>Each battle freezes its source/configuration/seed. Management replacement, disabling and removal change only the next configuration. <strong>Existing participant-ID recovery retains the original source/seed and that participant's local fault-stop state.</strong> Enabling the next setting does not clear a fault in the recovered battle. Recovery files are host-managed; do not edit/copy them to bypass agreement. New-ID joining and automatic conversion between different MOD configurations are unsupported. Each MOD schedules its participant's local input, and native networking transports the game results.</p>
+<a id="references"></a>
+<h2>Bundled contracts</h2>
+<p><a href="reference/contract.json">Public contract</a> · <a href="reference/manifest.schema.json">Manifest schema</a> · <a href="reference/lan-contract.json">LAN contract</a> · <a href="tutorial.en.html">Tutorial</a></p>
+<p>Copy this whole directory to preserve links between Markdown, HTML and examples. Source validation commands require a repository checkout. Include the applicable licenses and notices when adding external code to a mod.</p></main><footer>API 0.1.0 · 2026-12-26</footer></body></html>

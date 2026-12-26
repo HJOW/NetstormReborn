@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build a NetStorm 11.01 mod</title><link rel="stylesheet" href="style.css"></head><body><header><a href="index.html">NetStorm 11.01</a><nav aria-label="Language"><a href="tutorial.ko.html" lang="ko">한국어</a> · <a href="tutorial.en.html" lang="en">English</a> · <a href="tutorial.ja.html" lang="ja">日本語</a></nav><nav><a href="tutorial.en.html">Tutorial</a> · <a href="api.en.html">API</a></nav></header><main><h1>Build a NetStorm 11.01 mod</h1>
+<p><a href="tutorial.ko.html">한국어</a> · <a href="tutorial.ja.html">日本語</a> · <a href="api.en.html">API reference</a></p>
+<p>Start with an observer, split it into modules, then queue the normal priest selection input. These three examples use API 0.1.0 and do not change combat, resources or victory conditions. Basic JavaScript functions, objects and imports are sufficient.</p>
+<h2>1. Choose your platform</h2>
+<p>Extract the complete distribution. Run <code>Netstorm.exe</code> for cpppj, dotnetpj or elecpj. Open the served webpj game in a browser and click its start screen first. This documentation itself opens directly through <code>index.html</code>. Running mods needs neither Node.js nor a separate QuickJS installation.</p>
+<div class="table-scroll"><table>
+<tr><th>Edition</th><th>Runtime and storage</th><th>Logs</th><th>Differences</th></tr>
+<tr><td>cpppj</td><td>Per-mod QuickJS-ng, user <code>Mods/</code> and <code>Saves/mods.json</code></td><td>User <code>logs/</code> files</td><td>Single player and LAN; no editor execution</td></tr>
+<tr><td>dotnetpj</td><td>Per-mod QuickJS, same Windows storage format</td><td>User <code>logs/</code> files</td><td>Check the distribution notes for Linux/Mac availability</td></tr>
+<tr><td>webpj</td><td>Dedicated Worker in an isolated iframe; same-origin localStorage</td><td>Browser developer console</td><td>No multiplayer or editor. Clearing site storage removes installations</td></tr>
+<tr><td>elecpj</td><td>Same isolated Worker as webpj; file storage</td><td>Developer console and user logs</td><td>LAN and editor available, but mods do not run during editing. No Node.js API in mods</td></tr>
+</table></div>
+<p>The Windows user root is <code>%USERPROFILE%\Saved Games\Netstorm</code>. On Linux/Mac, elecpj uses <code>$HOME/.netstorm</code>. Do not edit the game installation. Web storage belongs to its address and browser profile. Native <code>NETSTORM_USER_DATA</code> is an isolated root for development tests; ordinary players need not set it.</p>
+<h2>2. Example one: observe startup and game time</h2>
+<ol>
+<li>Save <a href="examples/01-observer.nsmod.json">01-observer.nsmod.json</a> as a local file and read its <a href="source/01-observer/main.js">main.js</a>.</li>
+<li>From the main menu, choose <strong>Options → Manage Mods → Import File</strong>, then select the JSON file.</li>
+<li>Open the <code>tutorial.observer</code> detail page and choose <strong>Enable</strong>. Importing alone leaves it disabled.</li>
+<li>Start the second training mission under Early Missions. Close the briefing with normal player input, close the manager and wait about four game seconds.</li>
+<li>Find <code>tutorial-01</code> in the logs. <code>start</code> contains the mission and participants; <code>tick</code> contains game time. Pausing stops game-time progress.</li>
+</ol>
+<pre><code>// 미션 시작과 게임 시간만 관찰하는 등록 함수다.
+export default function registerMod(ns) {
+    // 최초 경고로 네이티브 로그 파일을 열고 현재 미션 사본을 기록한다.
+    ns.on(&#x27;sessionStart&#x27;, () =&gt; ns.log(&#x27;warn&#x27;, &#x27;tutorial-01 &#x27; + JSON.stringify({event: &#x27;start&#x27;, state: ns.getState(), players: ns.getPlayers()})));
+    // 게임 시계 사건은 벽시계 타이머를 대신한다.
+    ns.on(&#x27;tick&#x27;, event =&gt; ns.log(&#x27;info&#x27;, &#x27;tutorial-01 &#x27; + JSON.stringify({event: &#x27;tick&#x27;, gameSeconds: event.gameSeconds})));
+}</code></pre>
+<p>Read live state after <code>sessionStart</code>. Changing a returned copy does not change the game. Logging <code>warn</code> does not disable a mod. Native INFO may remain buffered until a warning or error, so the example opens the log with one warning. To stop it, select Disable in the main-menu manager and start another mission.</p>
+<h2>3. Example two: split the source</h2>
+<ol>
+<li>Disable example one. Import and enable <a href="examples/02-modules.nsmod.json">02-modules.nsmod.json</a>.</li>
+<li>Compare <a href="source/02-modules/main.js">main.js</a> with <a href="source/02-modules/lib/report.js">lib/report.js</a>. The entry uses <code>import { report } from &#x27;./lib/report.js&#x27;</code> to load a packaged function.</li>
+<li>Start the same fresh mission, close the briefing and wait four game seconds. Inspect <code>tutorial-02</code> tick records for the selection copy and <code>sample</code>.</li>
+<li>Add a public field such as <code>ns.getState().paused</code> to the report. Do not fetch external code.</li>
+</ol>
+<p>Use <code>ns.randomInt(100)</code>. It advances a mod-specific generator rather than combat randomness. <code>Math.random</code>, <code>Date</code> and timers are unavailable. The same ID, initial seed and call order produce the same sample sequence. Changing the ID changes the independent sequence.</p>
+<h2>4. Example three: input and its result</h2>
+<ol>
+<li>Disable the previous example. Import and enable <a href="examples/03-selection.nsmod.json">03-selection.nsmod.json</a>, then open its <a href="source/03-selection/main.js">main.js</a>.</li>
+<li>Start the same training mission and close its briefing. At a tick the example requests <code>ns.commands.selectPriest()</code> once.</li>
+<li>Look for <code>request</code>, then <code>result</code>, then <code>selection</code> in <code>tutorial-03</code> logs. The priest becomes selected; the mod requests no production or movement.</li>
+<li>Even if <code>result.status</code> is <code>queued</code>, confirm the effect separately with <code>ns.getSelection()</code>. <code>selection.typeId</code> is a TYPE asset number, not an object identifier.</li>
+</ol>
+<p>The <code>pending</code> flag prevents duplicate requests while waiting. An <code>inputBlocked</code> rejection is retried on the next tick; other rejections are logged and stop further attempts. Pause, briefings and chat can block input. Mods cannot dismiss briefings; use normal player input. Do not request new commands in <code>sessionEnd</code>.</p>
+<h2>5. Edit and rebuild a package</h2>
+<p>A package is one UTF-8 JSON file. Its top-level keys are <code>format</code>, <code>formatVersion</code>, <code>manifest</code> and <code>modules</code>. Give your mod its own manifest ID and increment <code>version</code> from <code>1.0.0</code>. Keep <code>apiVersion</code> at <code>0.1.0</code>. The entry default export must be a synchronous function. Each <code>modules</code> value is JavaScript source text, not a disk filename.</p>
+<p>After editing the source, rebuild its JSON from the repository root. This developer command updates the existing package.</p>
+<pre><code>import json
+from pathlib import Path
+package = Path(&#x27;moddev/examples/02-modules.nsmod.json&#x27;)
+value = json.loads(package.read_text(encoding=&#x27;utf-8&#x27;))
+value[&#x27;modules&#x27;][&#x27;lib/report.js&#x27;] = Path(&#x27;moddev/source/02-modules/lib/report.js&#x27;).read_text(encoding=&#x27;utf-8&#x27;)
+package.write_text(json.dumps(value, ensure_ascii=False, indent=2) + &#x27;\n&#x27;, encoding=&#x27;utf-8&#x27;)</code></pre>
+<p>In a source checkout, run <code>node tools/validate_mod_package.mjs moddev/examples/02-modules.nsmod.json</code>. Exit 0 means static validation succeeded; it does not execute the guest. Import and run it in a fresh mission too. Reimporting the same ID asks for replacement, after which you must enable it again. Current missions retain their original code.</p>
+<h2>6. LAN and troubleshooting</h2>
+<p>cpppj, dotnetpj and elecpj LAN participants need matching active IDs, versions, normalized content and trusted runtime. Import the same packages on each machine, enable them and begin a new battle. webpj has no LAN. Existing-ID recovery retains the starting packages; joining a running battle with a new ID is unsupported.</p>
+<div class="table-scroll"><table>
+<tr><th>Symptom</th><th>Check</th></tr>
+<tr><td>Installed but no log</td><td>Enable it, enter a new mission, close briefings/manager; look for the file after warn</td></tr>
+<tr><td>Import rejected</td><td>UTF-8 JSON, exact versions, relative <code>.js</code> paths, synchronous functions and static relative imports</td></tr>
+<tr><td>inputBlocked</td><td>Close the modal with normal input and resume. Separate queue acceptance from action success</td></tr>
+<tr><td>Mod disabled itself</td><td>Inspect the last error code/message. Fix loops, exceptions or exceeded limits, replace, enable and restart the mission</td></tr>
+<tr><td>LAN mismatch</td><td>Compare active lists and exact source. Equal filenames do not imply equal content; even source comments count</td></tr>
+</table></div>
+<p>Continue with the <a href="api.en.html">API reference</a> and <a href="reference/contract.json">public contract</a>. There is no global unit search, direct SP/damage editing, file/network/OS access or custom UI API.</p></main><footer>API 0.1.0 · 2026-12-26</footer></body></html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetStorm 11.01 モッド作成チュートリアル</title><link rel="stylesheet" href="style.css"></head><body><header><a href="index.html">NetStorm 11.01</a><nav aria-label="Language"><a href="tutorial.ko.html" lang="ko">한국어</a> · <a href="tutorial.en.html" lang="en">English</a> · <a href="tutorial.ja.html" lang="ja">日本語</a></nav><nav><a href="tutorial.ja.html">チュートリアル</a> · <a href="api.ja.html">API</a></nav></header><main><h1>NetStorm 11.01 モッド作成チュートリアル</h1>
+<p><a href="tutorial.ko.html">한국어</a> · <a href="tutorial.en.html">English</a> · <a href="api.ja.html">API リファレンス</a></p>
+<p>最初に状態を観察し、次にソースをモジュールに分割し、最後に通常のプリースト選択入力を予約します。三つの例は API 0.1.0 を使用し、戦闘・資源・勝利条件を変更しません。JavaScript の関数、オブジェクト、import の基本知識があれば進められます。</p>
+<h2>1. 実行環境を選ぶ</h2>
+<p>配布物をすべて展開します。cpppj・dotnetpj・elecpj では <code>Netstorm.exe</code> を起動します。webpj は配布用サーバーで提供したゲームをブラウザーで開き、開始画面をクリックします。この文書は <code>index.html</code> を直接開けます。モッドの実行に Node.js や別の QuickJS インストールは不要です。</p>
+<div class="table-scroll"><table>
+<tr><th>版</th><th>実行環境と保存</th><th>ログ</th><th>相違点</th></tr>
+<tr><td>cpppj</td><td>モッドごとの QuickJS-ng、ユーザーの <code>Mods/</code> と <code>Saves/mods.json</code></td><td>ユーザーの <code>logs/</code></td><td>シングルプレイと LAN。編集モードでは実行しない</td></tr>
+<tr><td>dotnetpj</td><td>モッドごとの QuickJS、Windows は同じ保存形式</td><td>同じ <code>logs/</code></td><td>Linux/Mac の対応状況は各配布物の案内を確認</td></tr>
+<tr><td>webpj</td><td>隔離 iframe 内の専用 Worker、同一 origin の localStorage</td><td>開発者ツールの Console</td><td>マルチプレイとエディターなし。サイトデータを消すとモッドも消える</td></tr>
+<tr><td>elecpj</td><td>webpj と同じ隔離 Worker、ファイル保存</td><td>Console とユーザーログ</td><td>LAN とエディターあり。ただし編集中は実行しない。モッドには Node.js API を公開しない</td></tr>
+</table></div>
+<p>Windows のユーザールートは <code>%USERPROFILE%\Saved Games\Netstorm</code>、elecpj の Linux/Mac は <code>$HOME/.netstorm</code> です。ゲームのインストール先を変更しないでください。webpj は同じアドレスとブラウザープロファイルで開きます。ネイティブ版の <code>NETSTORM_USER_DATA</code> は開発試験用の隔離ルートであり、通常は設定不要です。</p>
+<h2>2. 例1：開始とゲーム時刻を観察する</h2>
+<ol>
+<li><a href="examples/01-observer.nsmod.json">01-observer.nsmod.json</a> をローカルに保存し、<a href="source/01-observer/main.js">main.js</a> を読みます。</li>
+<li>メインメニューの <strong>Options → Manage Mods → Import File</strong> で JSON を選びます。</li>
+<li><code>tutorial.observer</code> の詳細で <strong>Enable</strong> を選びます。インポート直後は無効です。</li>
+<li>Early Missions の二番目の訓練を新しく開始し、人が通常入力でブリーフィングを閉じます。管理画面も閉じ、約4ゲーム秒待ちます。</li>
+<li>ログの <code>tutorial-01</code> を探します。<code>start</code> にミッションと参加者、<code>tick</code> にゲーム時刻があります。一時停止中はゲーム時刻が進みません。</li>
+</ol>
+<pre><code>// 미션 시작과 게임 시간만 관찰하는 등록 함수다.
+export default function registerMod(ns) {
+    // 최초 경고로 네이티브 로그 파일을 열고 현재 미션 사본을 기록한다.
+    ns.on(&#x27;sessionStart&#x27;, () =&gt; ns.log(&#x27;warn&#x27;, &#x27;tutorial-01 &#x27; + JSON.stringify({event: &#x27;start&#x27;, state: ns.getState(), players: ns.getPlayers()})));
+    // 게임 시계 사건은 벽시계 타이머를 대신한다.
+    ns.on(&#x27;tick&#x27;, event =&gt; ns.log(&#x27;info&#x27;, &#x27;tutorial-01 &#x27; + JSON.stringify({event: &#x27;tick&#x27;, gameSeconds: event.gameSeconds})));
+}</code></pre>
+<p>実際の状態は <code>sessionStart</code> 後に参照します。戻り値のコピーを変更してもゲームは変わりません。<code>warn</code> はモッドを停止する命令ではありません。ネイティブ版の INFO は警告・エラーまでメモリーに保持されることがあるため、最初に警告を一度出します。止めるときはメインメニューの管理画面で Disable を選び、新しいミッションに入ります。コードのコメントはプロジェクトの規則により韓国語です。</p>
+<h2>3. 例2：ソースを分割する</h2>
+<ol>
+<li>例1を無効にして <a href="examples/02-modules.nsmod.json">02-modules.nsmod.json</a> をインポートし、有効にします。</li>
+<li><a href="source/02-modules/main.js">main.js</a> と <a href="source/02-modules/lib/report.js">lib/report.js</a> を比べます。<code>import { report } from &#x27;./lib/report.js&#x27;</code> はパッケージ内の関数を読み込みます。</li>
+<li>同じ訓練を新しく開始し、ブリーフィングを閉じて4ゲーム秒待ちます。<code>tutorial-02</code> の tick に選択状態のコピーと <code>sample</code> が出ます。</li>
+<li>例えば <code>ns.getState().paused</code> を report の出力に追加します。外部のコードを取得する処理は追加しません。</li>
+</ol>
+<p>乱数は <code>ns.randomInt(100)</code> を使います。モッド専用なので戦闘の乱数を消費しません。<code>Math.random</code>、<code>Date</code>、タイマーは使えません。同じ ID・初期 seed・呼び出し順なら同じ標本列になります。ID を変えると別の乱数列になります。</p>
+<h2>4. 例3：入力の予約と結果を分ける</h2>
+<ol>
+<li>前の例を無効にして <a href="examples/03-selection.nsmod.json">03-selection.nsmod.json</a> を有効にし、<a href="source/03-selection/main.js">main.js</a> を開きます。</li>
+<li>同じ訓練を新しく開始してブリーフィングを閉じます。例は tick で <code>ns.commands.selectPriest()</code> を一度予約します。</li>
+<li><code>tutorial-03</code> の <code>request</code> → <code>result</code> → <code>selection</code> を確認します。画面でもプリーストが選択されます。生産や移動は要求しません。</li>
+<li><code>result.status</code> が <code>queued</code> でも、実際の効果は後の <code>ns.getSelection()</code> で確認します。<code>selection.typeId</code> は TYPE 資料番号であり、個体の ID ではありません。</li>
+</ol>
+<p><code>pending</code> は結果待ち中の重複入力を防ぎます。<code>inputBlocked</code> のときだけ次の tick で再試行し、別の拒否は記録して要求を止めます。一時停止・ブリーフィング・チャット中は入力できないことがあります。モッドではブリーフィングを閉じられないため、通常入力を使ってください。<code>sessionEnd</code> では新しい命令を要求しません。</p>
+<h2>5. 自分のパッケージを作る</h2>
+<p>パッケージは UTF-8 の JSON 一つです。最上位キーは <code>format</code>、<code>formatVersion</code>、<code>manifest</code>、<code>modules</code> です。manifest の ID を自分の名前に変え、<code>version</code> を <code>1.0.0</code> から更新します。<code>apiVersion</code> は <code>0.1.0</code> のままです。entry の default export は同期関数でなければなりません。<code>modules</code> の値はディスク上のパスではなく JavaScript ソース文字列です。</p>
+<p>編集後はリポジトリーのルートで次を実行すると、既存パッケージを更新できます。開発者向けの例です。</p>
+<pre><code>import json
+from pathlib import Path
+package = Path(&#x27;moddev/examples/02-modules.nsmod.json&#x27;)
+value = json.loads(package.read_text(encoding=&#x27;utf-8&#x27;))
+value[&#x27;modules&#x27;][&#x27;lib/report.js&#x27;] = Path(&#x27;moddev/source/02-modules/lib/report.js&#x27;).read_text(encoding=&#x27;utf-8&#x27;)
+package.write_text(json.dumps(value, ensure_ascii=False, indent=2) + &#x27;\n&#x27;, encoding=&#x27;utf-8&#x27;)</code></pre>
+<p>ソース環境では <code>node tools/validate_mod_package.mjs moddev/examples/02-modules.nsmod.json</code> で静的検査をします。終了0は構文検査の成功であり、guest は実行しません。インポートと新しいミッションでの動作も確認します。同じ ID の再インポートは置換確認が必要で、その後は再び有効にします。現在のミッションのコードは変わりません。</p>
+<h2>6. LAN と問題の調べ方</h2>
+<p>cpppj・dotnetpj・elecpj の LAN 参加者は、有効な ID・バージョン・正規化した内容・信頼ランタイムを一致させます。同じパッケージを各自が取り込み、新しい戦闘を開始します。webpj に LAN はありません。既存 ID の復帰は開始時のパッケージを維持します。新しい ID の途中参加は非対応です。</p>
+<div class="table-scroll"><table>
+<tr><th>症状</th><th>確認すること</th></tr>
+<tr><td>インストールしたがログがない</td><td>Enable、新しいミッション、ブリーフィング・管理画面の閉鎖、warn 後のログファイル</td></tr>
+<tr><td>インポートできない</td><td>UTF-8 JSON、正確なバージョン、相対 <code>.js</code> パス、同期関数、静的な相対 import</td></tr>
+<tr><td>inputBlocked</td><td>通常入力でモーダルを閉じて再開。キューの受理と操作成功を別々に確認</td></tr>
+<tr><td>モッドが無効になった</td><td>最後のエラーの code/message を確認。ループ・例外・制限超過を直して置換、有効化、新ミッション</td></tr>
+<tr><td>LAN の不一致</td><td>有効リストとソース全文を確認。ファイル名が同じでもコメントが違えば内容も異なる</td></tr>
+</table></div>
+<p>次は <a href="api.ja.html">API リファレンス</a> と <a href="reference/contract.json">公開契約</a> を参照してください。全ユニット検索、SP・ダメージの直接変更、ファイル・ネットワーク・OS へのアクセス、専用 UI API はありません。</p></main><footer>API 0.1.0 · 2026-12-26</footer></body></html>
