@@ -32,7 +32,7 @@
 | 제품·배포 | 제품 1579 / ZIP 1580, 2,138항목 전수 대조·설치본 메뉴/Options/QuickJS/1-5 확인. [해시](#baseline-values) |
 | 회귀 | 기본 CTest 5,567/5,567·독립 제단 검사 1/1. 선택형·GUI 전체의 최신 반복 실행을 뜻하지 않는다. |
 | LAN | 한 PC에서 상대 봇·재접속·서버 인수·건설·기존 ID 복구·직접 IP·희생·랭크까지 확인. **D9: 새 ID 중도 참가는 추가하지 않는다.** [봇 안내](docs/testing/cpp-lan-opponent-guide.md) |
-| DN | 제품 2.478. CP1577·1579 반영, 일본어 글꼴·새 ZIP·`moddev` 동봉 완료. 정기 전체 회귀가 차례이며 시작 시점 확인은 DN의 기존 지시를 따른다. [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
+| DN | 제품 2.478. CP1577·1579 반영, 일본어 글꼴·새 ZIP·`moddev` 동봉 완료. 정기 전체 회귀 2.479 실패 0(11,687). [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
 | WB·EL | E3034. CP1577·1579와 대응표 후속은 E3027·E3029 완료. EL 모드 문서 배포는 E3031 완료, Electron 전체 4,131/4,131. 남은 것은 종료 지연 관찰·두 PC/실물 검증·사용자 확인이다. [WB·EL 재개 순서](LEFT_JOBS.webpj.md#next) |
 
 **현행 지침.** AGENTS.md는 `2645d9333`(2026-12-26)이 최신이다. 이번 변경은 목적 문구·원본 자료 안내를 정리했으며 단계별 요구·네트워크 문구는 바꾸지 않았다. 이전의 구체적 사용자 결정은 취소 지시가 없는 한 유지한다. cpppj의 설정·진행·fort/english·LAN 패킷이나 공통 복원 동작이 바뀌면 DN·WB/EL 대응 파일을 대조하고 각 인계에 후속을 등록한다.
@@ -46,7 +46,7 @@
 **원본 폴더를 Git에서 뺀 영향(CM-ORIG, 2026-12-26).** 이 PC에서는 원본 폴더가 남아 있어 드러나지 않지만, 새 체크아웃·GitHub Actions에서는 원본을 읽던 빌드·배포·시험이 달라진다.
 
 - [x] **CM-ORIG-1 인트로 영상을 cpppj 에셋에 포함(사용자 요청).** `originalCD/MOVIE`의 `englishintro2x.smk`·`germanintro2x.smk`를 [cpppj/assets/MOVIE](cpppj/assets/MOVIE)에 바이트 그대로 담았다(약 63MB, SHA-256 앞자리 `bd180bee`·`df3c0ac5`). cpppj 배포 스크립트, dotnetpj 빌드·소스 배포판, 루트 소스 배포판, 배포 대조 도구, 두 판본의 해독기 시험이 이 자리를 읽는다. 그 전에는 CD 폴더가 없으면 dotnetpj 빌드가 오류로 멈추고 cpppj 배포판에 영상이 빠졌다. 확인: cpppj 배포 ZIP 2,138항목 전수 대조, dotnetpj 소스 배포 ZIP을 저장소 밖에 풀어 Release 빌드(오류 0), dotnetpj 영상 시험 8/8, cpppj 해독기 시험 3/3, 소스 배포 집중 검사 106개 단언. `.sh` 소스 배포 스크립트는 파일 배치까지 확인했고, 이 PC의 Git Bash에 `zip`과 실제 `python3`가 없어 압축 단계는 확인하지 못했다. 제품 번호·실행 파일은 그대로다.
-- [x] **CM-ORIG-1b webpj·elecpj의 인트로 경로 점검(사용자 요청).** 문제가 없다. 두 판본은 결정에 따라 인트로를 재생하지 않고(E1202·D-EL-2) 영상 파일·경로를 빌드·배포에서 쓰지 않는다. elecpj의 "인트로 봄" 표시(`intro=1`)는 실행 중 값이라 cpppj와 함께 쓰는 `options.cfg`에 저장되지 않는다.
+- [x] **CM-ORIG-1b webpj·elecpj의 인트로 경로 점검(사용자 요청).** webpj는 영상을 쓰지 않아 해당이 없다(E1202). elecpj는 같은 날 사용자 지시로 재생을 구현했고(E3035) 저장소의 `cpppj/assets/MOVIE`를 쓴다. "인트로 봄" 표시(`intro=1`)는 cpppj와 같은 형식으로 `options.cfg`에 저장한다. [E3035](docs/elecpj-intro-movie-3035-20261226.md)
 - [ ] **CM-ORIG-2 [사용자 결정 D15] elecpj 편집 맵 원천.** `originals/d`가 없으면 elecpj 개발 실행의 Edit 맵·서버 목록을 읽을 수 없고 배포판·소스 배포판 스크립트가 멈춘다. [EL-ORIG-1](LEFT_JOBS.webpj.md#el-orig-1)
 - [ ] **CM-ORIG-4 [사용자 결정 D15] cpppj 배포판의 게임 데이터 원천.** `cpppj/package-cpppj.ps1`은 기본으로 `originals`를 읽고, `-GameSource assets/game-data`로 바꿔도 필수 파일 `Netstorm.exe`(원본)가 없어 멈춘다. 개발 실행은 `--run assets/game-data`로 된다(1-1 200프레임 종료 0). 완료 기준: 정한 원천으로 `originals` 없이 배포 ZIP이 만들어지고 `tools/verify_cpp_package.py`가 통과.
 - [ ] **CM-ORIG-3 [사용자 결정 D15] 원본 파일을 직접 읽는 시험.** 원본 폴더를 직접 읽는 시험은 새 체크아웃에서 실패하거나 건너뛴다. 완료 기준: 원본 없는 체크아웃에서 각 판본의 시험을 돌려 실패 목록을 만들고, 정한 방식(건너뛰기 또는 필요한 파일만 fixture로 담기)을 적용해 실패 0.
@@ -95,7 +95,7 @@
 | D11 | 조각 회전 대체 | **cpppj·dotnetpj는 보류**, webpj·elecpj는 2026-12-22 오른쪽 아래 회전 버튼으로 적용(E2933). 터치에서는 조각을 든 상태의 오른쪽 클릭 회전을 할 수 없어 다른 방법이 필요하다. 후보는 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11). 결정 통보 전에는 CP-LPRC-5·DN-LPRC-4에 착수하지 않는다. |
 | D12 | AI 수송 유닛의 에너지 없는 배치(2026-12-10 결정) | **에너지 검사를 추가한다 — 네 판본 완료.** 원본 `00415920`에는 검사가 없어 원본과 의도적으로 달라진다. cpppj1461·webpj/elecpj E1878~E1879·dotnetpj 2.293. 규칙은 [공통 계약 6절](docs/user-reports-sendall-ai-energy-20261210.md). |
 | D13 | 사용자 실제 폴더 부수 효과 | 2026-12-15 결정으로 정리 완료. 재발 방지는 [6절](#rules-ops) 12번이다. |
-| <a id="d14-intro-language"></a>D14 | 첫 실행 인트로 영상의 언어(2026-12-26 등록) | **보류.** 원본 CD의 인트로 영상은 영어와 독일어뿐이다. 다른 네 언어로 처음 실행하면 영상 없이 다음 화면으로 넘어가며, 이 동작은 cpppj와 dotnetpj가 같다([DN 2.472](docs/dotnet-canon-2472-20261225.md)). 영어 영상으로 대신할지는 사용자가 다시 정한다. |
+| <a id="d14-intro-language"></a>D14 | 첫 실행 인트로 영상의 언어(2026-12-26 등록) | **보류.** 원본 CD의 인트로 영상은 영어와 독일어뿐이다. 다른 네 언어로 처음 실행하면 영상 없이 다음 화면으로 넘어가며, 이 동작은 cpppj·dotnetpj·elecpj가 같다([DN 2.472](docs/dotnet-canon-2472-20261225.md), [EL E3035](docs/elecpj-intro-movie-3035-20261226.md)). 두 영상은 그림이 완전히 같고 소리만 다르다. 영어 영상으로 대신할지는 사용자가 다시 정한다. |
 | <a id="d15-originals"></a>D15 | 원본 폴더가 없는 새 체크아웃의 지원 범위(2026-12-26 등록) | **결정 필요.** ① elecpj Edit 맵 원천(`originals/d`의 맵·본문과 `!rootservers.dat`)을 인트로 영상처럼 `assets/original-maps/d`에 담을지. elecpj 스크립트는 이미 이 자리를 찾는다(권장). cpppj 배포판의 게임 데이터도 저장소의 `assets/game-data`로 만들지. ② 원본을 직접 읽는 시험은 원본이 없을 때 건너뛰게 할지, 필요한 파일을 저장소에 담을지. 답이 없으면 지금대로 원본이 있는 PC에서만 해당 작업을 한다. [CM-ORIG-2~4](#cm-orig-1) |
 
 <a id="cd1072-resume"></a>

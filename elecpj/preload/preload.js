@@ -29,6 +29,8 @@ const IPC_REQUEST_CLOSE = 'netstorm:request-close';
 const IPC_DISPLAY = 'netstorm:display';
 // 향상된 에셋 묶음의 존재 조회와 검증 통로다. 경로는 주고받지 않는다.
 const IPC_ENHANCED = 'netstorm:enhanced';
+// 인트로 영상의 파일 목록과 봤음 표시만 받는다. (2026-12-26 E3035)
+const IPC_INTRO = 'netstorm:intro';
 // 전체화면만 제어하는 고정 통로다. 창이나 임의 IPC는 노출하지 않는다.
 const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 // 파일 경로 없이 맵 목록 표시 값만 전송한다.
@@ -83,6 +85,9 @@ function displayRequest(request) {
     if (!result || result.ok !== true) throw new Error(result?.error || '화면 설정 응답을 받지 못했습니다.');
     return result.value;
 }
+
+// 인트로 요청은 고정 연산 이름만 전송한다. 영상 바이트는 앱 전용 주소로 읽는다. (2026-12-26 E3035)
+function introRequest(op) { const result = ipcRenderer.sendSync(IPC_INTRO, { op }); if (!result?.ok) throw new Error(result?.error || '인트로 정보 응답 실패'); return result.value; }
 
 // Node/경로 인수 없이 고정 파일과 현재 대여 토큰만 전송한다.
 function savedStateRequest(request) { const result = ipcRenderer.sendSync(IPC_SAVED_STATE, request); if (!result?.ok) throw new Error(result?.error || '저장 상태 파일 응답 실패'); return result.value; }
@@ -182,6 +187,8 @@ const netstormHost = Object.freeze({
         available: () => { const result = ipcRenderer.sendSync(IPC_ENHANCED); if (!result?.ok) throw new Error(result?.error || '향상 묶음 조회 실패'); return result.value; },
         load: async () => { const result = await ipcRenderer.invoke(IPC_ENHANCED); if (!result?.ok) throw new Error(result?.error || '향상 묶음 검증 실패'); return result.value; },
     }),
+    // 인트로 영상의 { seen, autoPlay, files } 조회와 봤음 저장이다. (2026-12-26 E3035)
+    intro: Object.freeze({ read: () => introRequest('read'), markSeen: () => introRequest('markSeen') }),
     // 현재 모드는 동기로 읽고 실제 전환은 OS 사건을 기다리는 비동기 요청으로 처리한다.
     screenMode: Object.freeze({
         read: () => { const result = ipcRenderer.sendSync(IPC_SCREEN_MODE); if (!result?.ok) throw new Error(result?.error || '화면 모드 조회 실패'); return result.value; },

@@ -22,7 +22,7 @@ package-source.bat -DryRun
 
 현재 작업 폴더의 파일을 읽으므로 **Git 미추적·무시된 소스도 포함**한다. 다른 작업에서 소스나 에셋을 수정하는 동안에는 배포 스크립트를 실행하지 않는 것이 좋다.
 
-`cpppj` 배포와 `dotnetpj` 빌드가 쓰는 영어·독일어 인트로 `englishintro2x.smk`, `germanintro2x.smk`는 저장소의 `cpppj/assets/MOVIE/`에 있고 같은 자리에 담는다(2026-12-26 CM-ORIG-1, 그 전에는 `originalCD/MOVIE/`에서 복사했다). 게임에 쓰는 영상 에셋이며 작업 중 촬영한 동영상은 아니다. 없으면 복사 전에 오류로 종료한다.
+`cpppj` 배포와 `dotnetpj`·`elecpj` 빌드가 쓰는 영어·독일어 인트로 `englishintro2x.smk`, `germanintro2x.smk`는 저장소의 `cpppj/assets/MOVIE/`에 있고 같은 자리에 담는다(2026-12-26 CM-ORIG-1, 그 전에는 `originalCD/MOVIE/`에서 복사했다). 게임에 쓰는 영상 에셋이며 작업 중 촬영한 동영상은 아니다. 없으면 복사 전에 오류로 종료한다.
 
 ## 제외되는 자료
 

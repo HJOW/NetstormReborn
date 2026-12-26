@@ -74,6 +74,20 @@ export function writeEnhancedOption(bytes, enabled) {
     finally { config.dispose(); }
 }
 
+// CPP·dotnetpj와 같은 intro 정수 키를 읽는다. 0이 아니면 첫 실행 인트로를 이미 본 것이다(E3035).
+export function readIntroOption(bytes) {
+    const config = configuration(bytes);
+    try { return configParseLong(config.getRaw('intro') ?? '0') !== 0; }
+    finally { config.dispose(); }
+}
+
+// 인트로를 봤다는 표시(intro=1)만 저장하고 다른 설정과 주석을 보존한다. 지우는 것은 전체 초기화가 맡는다(E3035).
+export function writeIntroOption(bytes) {
+    const config = configuration(bytes);
+    try { config.set('intro', '1'); return encodeOptionsText(config.text); }
+    finally { config.dispose(); }
+}
+
 // 웹 선택 번호와 native currentLanguage 문자열의 명시 대응이다. 자동0은 빈 native 선택이다.
 const LANGUAGE_NAMES = Object.freeze(['', 'english', 'korean', 'japanese', 'german', 'french', 'spanish']);
 // 저장소에서 이 변환이 맡는 두 키다. 모드 패키지는 별도 JSON에 둔다.

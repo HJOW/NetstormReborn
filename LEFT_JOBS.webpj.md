@@ -1,10 +1,10 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-26, E3034까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작한다. 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
+**현재 상태(2026-12-26, E3035까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작하고, 영어·독일어에서는 첫 실행 인트로 영상도 나온다([E3035](docs/elecpj-intro-movie-3035-20261226.md)). 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| 지금 이 PC에서 할 수 있는 일 | 종료 지연 관찰 EL-5-01. 정기 회귀는 Electron이 E3034, 웹이 E3030에서 끝났다 | [진행 순서](#next) |
+| 지금 이 PC에서 할 수 있는 일 | 종료 지연 관찰 EL-5-01. 정기 회귀는 Electron·웹 모두 E3035에서 끝났다 | [진행 순서](#next) |
 | 사용자가 할 일 | 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02), 대기실 범위 답(EL-RMT-08), 편집 맵 원천 답(D15) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, D14 영어·독일어 외 첫 실행 인트로, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
@@ -16,14 +16,14 @@
 1. "elecpj LAN 서버가 다른 네트워크 참가자도 받음." → D-EL-11을 닫고 [EL-RMT-01~08](#el-remote-players)을 등록했다. 구현은 [E3028](docs/elecpj-remote-participants-3028-20261226.md)에서 마쳤고, 실제 다른 네트워크의 확인(EL-RMT-07)과 대기실 범위의 답(EL-RMT-08)이 남았다.
 2. "18픽셀 차이 맞추는 건 보류." → [EL-9-89](#el-9d)를 [보류](#on-hold)로 옮겼다.
 3. "일본어 글꼴은 NotoSansJP 를 사용해야 함." → webpj(CDN Noto Sans JP, `www/assets/japanese-asset-config.js`)와 elecpj(`fonts/NotoSansJP-VariableFont_wght.ttf`, `src/platform/game-platform.js` 43행)는 이미 그렇게 쓴다. 바꿀 것이 없다. [공통](LEFT_JOBS.md#japanese-font)
-4. "일단 보류"(영어·독일어 외 언어의 첫 실행 인트로) → 공통 [D14](LEFT_JOBS.md#d14-intro-language). webpj·elecpj는 어느 언어에서도 인트로 영상을 재생하지 않는다(웹 E1202 제외, elecpj D-EL-2). 할 일이 없다.
+4. "일단 보류"(영어·독일어 외 언어의 첫 실행 인트로) → 공통 [D14](LEFT_JOBS.md#d14-intro-language). webpj는 인트로 영상이 없다(E1202 제외). elecpj는 2026-12-26 사용자 지시로 영어·독일어 영상을 재생하며(E3035), 다른 네 언어는 cpppj와 같이 영상 없이 넘어간다.
 
 <a id="resume-check"></a>
 
 **재개 전 확인.**
 
 - **정기 전체 회귀:** 최신 결과와 다음 차수는 0.1절 표만 따른다. 세는 규칙은 0.5절 5번이다.
-- **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs`가 852초 동안 끝나지 않아 중단됐다. 그 뒤 회차에서는 재발하지 않았다. 재발하면 `npm test`의 `--test-force-exit`를 뺀 실행과 비교한다([E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7). ③ `cpp-runtime-title`의 Connect70 시험이 전체 부하 때 한 번 실패했다(E2927 무렵, 단독 3/3).
+- **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs`가 852초 동안 끝나지 않아 중단됐다. 그 뒤 회차에서는 재발하지 않았다. 재발하면 `npm test`의 `--test-force-exit`를 뺀 실행과 비교한다([E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7). ③ `cpp-runtime-title`의 Connect70 시험이 전체 부하 때 한 번 실패했다(E2927 무렵, 단독 3/3). 2026-12-26 E3035의 전체 회귀에서도 한 번 재발했고 단독과 다음 전체 실행에서는 통과했다. 이 시험만 실제 소켓을 열며, 다음에 실패하면 제품이 띄운 안내 문구가 실패 메시지에 나온다.
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 하지 않는다(EL-8-03·04, UV-2). 실제 창은 `NETSTORM_USER_DATA`를 격리한다([D13](LEFT_JOBS.md#decisions)). `extracted/` 미러·초안의 junction(`LinkType`)을 확인한다. 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
 - **교차 도구:** 구현 간 LAN 교차는 `elecpj/tools/smoke-lan-cross.mjs`·`cpp-lan-side.py`, 메타 cpppj 교차는 `smoke-meta-cpp-cross.mjs`(`CROSS_CASE`, 단독 Node 서버는 `CROSS_ROOT=node`), 메타 DN 교차는 `smoke-meta-dn-cross.mjs`다. DN용 선택지 목록은 [0.21](#mp-server-ip)에 있다. CPP 쪽은 Git 제외 Release `Netstorm.exe`·`R.exe`를 쓰므로 결과에 제품 번호를 적는다(현재 소스 1579).
 - **Linux 확인:** 이 PC의 WSL `Ubuntu-26.04`는 등록만 있고 가상 디스크가 없어 시작하지 않는다(E3014, 2026-12-25). Linux 확인은 디스크를 복구하거나 다른 Linux 장치가 생길 때 한다. [WSL 절차](#wsl-linux)
@@ -36,7 +36,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-26 E3034)
+### 0.1 현재 값 (2026-12-26 E3035)
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
@@ -51,15 +51,15 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- |
 | cpppj | 최신 소스 1579/11.01, 최신 ZIP·전체 회귀 1580(CTest 5,567/5,567, `61c2e53e0`). WB/EL 반영 판정은 [3.6](#cpp-1577-1580). 웹 대응표 기준선은 제품1579 `f99bf84d7`(E3029), 오라클 기준선은 제품1313 `225553df`다. |
 | 웹 대응표 | 1,196행·대상1,032(port300·session732)·제외164·partial/todo0·오류0. 기준선 뒤 cpppj 변경 없음(2026-12-26 E3029 `port-map` exit0). |
-| Electron 대응표 | 239행: port140·adapt42·partial38·todo0·skip18·제외1, 원천과 일치(2026-12-26). 이 검사는 원천 행만 보고 cpppj 변경이 반영됐는지는 보지 않는다. |
-| 번들·자료 | 웹 커밋 번들6,229,713바이트(E3027, 웹 소스와 같은 커밋이라 신선함, 한도9.9MB). `check-assets` 통과(2026-12-26). 웹 fixture manifest1,353항목. Electron renderer·host 번들은 Git 제외다. |
+| Electron 대응표 | 239행: port140·adapt47·partial38·todo0·skip13·제외1, 원천과 일치(2026-12-26 E3035). 이 검사는 원천 행만 보고 cpppj 변경이 반영됐는지는 보지 않는다. |
+| 번들·자료 | 웹 커밋 번들6,230,364바이트(E3035, 웹 소스와 같은 커밋이라 신선함, 한도9.9MB). `check-assets` 통과(2026-12-26). 웹 fixture manifest1,353항목. Electron renderer·host 번들은 Git 제외다. |
 | 공유 경계 | 56파일·직접 throw28곳/15파일(2026-12-26 `boundaries`). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 정기 전체: Electron E3034(대상 `01086f3f4`) | 4,131/4,131, 1,210초. 실패·취소·skip·todo 0([E3034](docs/elecpj-regression-3034-20261226.md)) | 0/3 |
-| 정기 전체: 웹 Node26 E3030(v26.13.0) | 7,577/7,577, 185초 | 3/4 |
-| 정기 전체: 웹 Node22 E3030(v22.23.3) | 7,577/7,577, 226초 | 3/8 |
+| 정기 전체: Electron E3035 | 4,145/4,145, 550초(LAN 재생 9개를 따로 띄움). 실패·취소·skip·todo 0. 앞선 두 회차의 실패와 조치는 [E3035](docs/elecpj-intro-movie-3035-20261226.md) | 0/3 |
+| 정기 전체: 웹 Node26 E3035(v26.13.0) | 7,577/7,577, 196초([E3035](docs/elecpj-intro-movie-3035-20261226.md)) | 0/4 |
+| 정기 전체: 웹 Node22 E3035 | 7,577/7,577, 231초([E3035](docs/elecpj-intro-movie-3035-20261226.md)) | 0/8 |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감. E3027에서 AI가 나오는 넷(1-1 AI 12,000프레임, 1-4·2-4 대기, 2-2·3-4 대기)을 다시 맞췄다 | 전 구간 재실행 아님 |
 | 단위별 집중 검사 | 단위마다 필요한 집중/연관·lint/build·번들 일치·대응표/경계를 확인했다. 수치는 단위 문서에 있다 | — |
 
@@ -82,7 +82,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 1. **EL-5-01 종료 지연 관찰.** 다른 실제 창 검증 때 종료 시간·프로세스 생존을 함께 기록한다. 지연이 재발하면 측정 도구로 원인을 구분한다. 미재현을 이유로 닫지 않으며 반복 종료 시험만을 계속할 필요는 없다. [EL-5](#el-5)
 2. **두 PC 환경이 생기면 EL-9-65 → 82 → 88 → 13과 EL-CP1518-1.** 같은 LAN의 메타 시작·복귀·복구를 함께 확인한다. 원격 EL-RMT-07은 서로 다른 네트워크가 따로 필요하다. 접근이 없으면 UV-5로 남긴다.
 3. **EL-RMT-08 대기실 범위는 사용자 결정 대기.** 답 전에는 대기실의 LAN 한정을 유지한다.
-4. **정기 회귀는 0.1절 차수에 맞춰 수행.** E3034 Electron 전체는 완료했다. macOS·ARM64·Linux 최신 기능 확인은 해당 장치가 있을 때 한다.
+4. **정기 회귀는 0.1절 차수에 맞춰 수행.** Electron·웹 전체는 E3035에서 완료했다. macOS·ARM64·Linux 최신 기능 확인은 해당 장치가 있을 때 한다.
 
 메타 안내 EL-CP1579-01·EL-RMT-01~06·EL-MODDEV-1은 완료했다. E3031의 macOS 패키지 실물 확인은 EL-11-06·07에 남긴다.
 
@@ -95,7 +95,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **보류 목록** (사용자 지시가 있을 때까지 착수하지 않는다)
 
 - **EL-9-89 메타 채팅 줄 단추 아래 18픽셀** — 2026-12-26 사용자 결정으로 보류. 조사 결과는 [C 묶음](#el-9d)에 있다.
-- **D14 영어·독일어 외 언어의 첫 실행 인트로** — 2026-12-26 "일단 보류". webpj·elecpj는 인트로 영상이 없어 답이 나와도 D-EL-2(인트로 제외)를 바꾸는 지시가 함께 있어야 할 일이 생긴다. [D14](LEFT_JOBS.md#d14-intro-language)
+- **D14 영어·독일어 외 언어의 첫 실행 인트로** — 2026-12-26 "일단 보류". elecpj가 영어·독일어 영상을 재생하므로(E3035) 답에 따라 elecpj도 바뀐다(`intro-movie.js`의 `movieFileName`). 두 영상은 그림이 같고 소리만 다르다. webpj는 영상이 없어 해당 없다. [D14](LEFT_JOBS.md#d14-intro-language)
 - **WB-AI20-03 방어·초반 경제 개선** — cpppj `CP-AIDEF-1`(2026-12-24 사용자 답 "나중에 결정")을 따른다. 자율로 할 일이 없다. [개선 AI](#cpp-ai20-1571)
 - **16차** — 2026-12-24 밤 사용자가 고르지 않았다. dotnetpj 전용이다.
 
@@ -360,7 +360,7 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 | Electron 셸·저장·Edit·LAN·MCP | E1506~E2062. [계획](docs/elecpj-plan-20261201.md)·[두 창 전투](docs/elecpj-packaged-lan-gameplay-2002-20261212.md)·[MCP](docs/elecpj-mcp-local-2025-20261212.md) |
 | FSR/AA·Linux·같은 입력 재생·보안 | E2065~E2795. [FSR](docs/elecpj-fsr-product-2123-20261212.md)·[전체 Session](docs/elecpj-full-scene-replay-2240-20261214.md)·[재감사](docs/elecpj-security-reaudit-2791-20261218.md) |
 | 사용자 요구·버그·메타·교차·AI·배포 | E2796~E3026. [난이도](docs/webpj-difficulty-unlock-2820-20261221.md)·[재접속](docs/elecpj-reconnect-remote2-restart-2947-20261223.md)·[Node 서버](docs/elecpj-standalone-server-2987-20261223.md)·[개선 AI](docs/webpj-elecpj-ai-improved-20261224.md) |
-| 최신 후속·문서·배포본 확인 | E3027~E3034. [AI 자금](docs/webpj-ai-funds-3027-20261226.md)·[원격 참가자](docs/elecpj-remote-participants-3028-20261226.md)·[제품1579 기준선](docs/webpj-elecpj-rebaseline-1579-3029-20261226.md)·[moddev](docs/elecpj-moddev-package-3031-20261226.md)·[종료 시간/소스 배포 빌드](docs/elecpj-exit-delay-packaged-3032-20261226.md)·[DN 배포본 교차](docs/elecpj-dn-packaged-lan-3033-20261226.md) |
+| 최신 후속·문서·배포본 확인 | E3027~E3035. [인트로 영상](docs/elecpj-intro-movie-3035-20261226.md)·[AI 자금](docs/webpj-ai-funds-3027-20261226.md)·[원격 참가자](docs/elecpj-remote-participants-3028-20261226.md)·[제품1579 기준선](docs/webpj-elecpj-rebaseline-1579-3029-20261226.md)·[moddev](docs/elecpj-moddev-package-3031-20261226.md)·[종료 시간/소스 배포 빌드](docs/elecpj-exit-delay-packaged-3032-20261226.md)·[DN 배포본 교차](docs/elecpj-dn-packaged-lan-3033-20261226.md) |
 
 정기 회귀의 최신 결과와 다음 차수는 **0.1절 표만** 갱신한다.
 
@@ -582,7 +582,7 @@ npm --prefix elecpj run test:shell   # 실제 창 검사(test:quit·test:display
 - 개발 서버는 `http://localhost:9803/`이다. `?map=savetheisland&mute&lang=ko&aspect=4:3`는 규칙 없는 개발용 미리보기다.
 - 필요한 항목만 `node webpj/tools/fixture-manifest.mjs --write --only <아이디,아이디>`로 갱신한다. 자산 변경 시 `npm --prefix webpj run prepare-assets`를 쓴다.
 - Node v22는 HJOW-Athlon의 webpj 폴더에서 `& "C:\Program Files\nodejs22\node.exe" --test "tests/*.test.mjs"`로 순차 실행한다.
-- Electron 전체는 CPP LAN 재생(`tests/cpp-runtime-crt-start.test.mjs`)을 포함한다. 최신 E3034는 1,210초(Node 26)였고 과거 E3021의 약580초를 현행 소요 시간으로 쓰지 않는다. 시험을 나눠 돌릴 때의 시험 수 합산 방법은 [E2814](docs/webpj-elecpj-regression-2814-20261220.md)를 따른다.
+- Electron 전체는 CPP LAN 재생(`tests/cpp-runtime-crt-start.test.mjs`)을 포함한다. 한 번에 돌린 E3034는 1,210초, 아홉 재생을 네 개씩 따로 띄운 E3035는 550초였다(Node 26). 시험을 나눠 돌릴 때의 시험 수 합산 방법은 [E2814](docs/webpj-elecpj-regression-2814-20261220.md)를 따른다.
 - `webpj/node_modules`가 오래되면(예: 2026-11-28 추가된 `ses`·`@stdlib/*`·`@endo/*` 누락) webpj·elecpj 빌드가 모두 실패한다. `npm --prefix webpj install`로 잠금 파일 기준 의존성을 맞춘다(E1506에서 DESKTOP-HJOW 보충).
 - [이식 대응표 사용법](docs/webpj-port-map-20261106.md) · [실행 자산](docs/runtime-resources.md) · [형식 목록](docs/formats/README.md) · [공유 명칭](assets/unit-names.korean.json) · [cpppj 소스 지도](cpppj/SOURCE_MAP.md) · [외부 접속 정책](docs/webpj-external-access-20261105.md) · [elecpj README](elecpj/README.md)
 
@@ -645,7 +645,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 끝난 세부 체크의 연결·검증 전문은 날짜별 보관본 7.4절(최근 [E2756](LEFT_JOBS.webpj.old.md#archive-webpj-20261217-through-wb04-e2756)·[E2425](LEFT_JOBS.webpj.old.md#archive-webpj-20261216-through-wb04-e2425), 전체 목록은 0.1절 [완료 이력 요약](#e951-e1081))에 있고, 각 보관본에는 그때 완료 줄로 옮긴 `[x]` 세부 원문이 있다. **2026-12-15 E2320 뒤 정리부터 체크 목록은 최대 2단계**(상위 `EL-n` → 작업 항목 `EL-n-NN`)이고 그 아래는 설명 bullet 1단계만 둔다. 상위마다 ‘완료(…)’ 요약 줄과 남은 작업 항목을 두며(끝난 세부를 부모의 ‘완료:’ 줄로 모으는 2026-12-08 사용자 결정의 연장), 항목 끝 표지와 묶음 ID(EV·UV)는 [0.13](#verification-bundles), 옛 ID는 [ID 대응표](docs/elecpj-task-id-map-20261215.md)를 따른다. 모듈의 port와 제품 GUI/전투 caller 완료를 구분한다.
 
-- [ ] **EL-ORIG-1<a id="el-orig-1"></a> 원본 폴더 없는 새 체크아웃의 편집 맵 원천** [사용자 결정 [D15](LEFT_JOBS.md#d15-originals)] — 2026-12-26부터 `originals`가 Git에 없다. `legacySourceRoot`(`elecpj/main/app-paths.js`)는 `originals/d`가 없으면 `assets/original-maps/d`를 찾는데 둘 다 없는 체크아웃에서는 개발 실행의 Edit 맵 목록·`!rootservers.dat`를 읽을 수 없고 `package.mjs`와 `package-source-elecpj.ps1`·`.sh`가 멈춘다. `assets/game-data/d`는 본문이 고쳐져 있고 서버 목록이 없어 대신 쓰지 못한다. 완료 기준: 담기로 정하면 소스 배포판과 같은 목록을 `assets/original-maps/d`에 넣고, `originals` 없이 Edit 목록과 배포 ZIP·소스 ZIP이 만들어진다. 인트로 영상 경로는 두 판본 모두 해당이 없다([CM-ORIG-1b](LEFT_JOBS.md#cm-orig-1)).
+- [ ] **EL-ORIG-1<a id="el-orig-1"></a> 원본 폴더 없는 새 체크아웃의 편집 맵 원천** [사용자 결정 [D15](LEFT_JOBS.md#d15-originals)] — 2026-12-26부터 `originals`가 Git에 없다. `legacySourceRoot`(`elecpj/main/app-paths.js`)는 `originals/d`가 없으면 `assets/original-maps/d`를 찾는데 둘 다 없는 체크아웃에서는 개발 실행의 Edit 맵 목록·`!rootservers.dat`를 읽을 수 없고 `package.mjs`와 `package-source-elecpj.ps1`·`.sh`가 멈춘다. `assets/game-data/d`는 본문이 고쳐져 있고 서버 목록이 없어 대신 쓰지 못한다. 완료 기준: 담기로 정하면 소스 배포판과 같은 목록을 `assets/original-maps/d`에 넣고, `originals` 없이 Edit 목록과 배포 ZIP·소스 ZIP이 만들어진다. elecpj의 인트로 영상은 저장소의 `cpppj/assets/MOVIE`를 쓰므로 원본 폴더가 필요 없다([CM-ORIG-1b](LEFT_JOBS.md#cm-orig-1)).
 - [x] **EL-0 계획·구조(E1506).** 메인 프로세스·preload·렌더러 진입·번들·검사·이식 대응표 210행·webpj 경계 검사. [근거](docs/elecpj-plan-20261201.md)
 - [x] **EL-1 실행 셸 검증(E1507).** 실제 창 기동(1a)·로컬 자산/모드(1b)·독립 프로필과 외부 요청0(1c). [근거·한계](docs/elecpj-shell-verification-20261201.md)
 - [x] **EL-2 공유 소스 확장 지점(E1508~1510).** 2a `new Netstorm({ platform })` 선언·일본어 로컬 글꼴, 2b 플랫폼 저장소 어댑터, 2c 앱별 호스트 등록소·경계 표지(당시59파일, E1598 이후57, E2237 이후 현재56)/직접 오류29곳·host37행 판정. [2a](docs/elecpj-platform-declaration-20261201.md) · [2b](docs/elecpj-storage-adapter-20261201.md) · [2c](docs/elecpj-host-boundaries-20261201.md) · [기계 목록](elecpj/HOST_BOUNDARIES.json)
@@ -708,7 +708,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 ### 7.5 사용자 결정과 남은 대기
 
 - **2026-12-12 공통 사용자 결정: 생산 덱 유닛24개 초과 최소2열.** 네 판본 공통이며 원본과의 의도적 차이다. 웹·Electron은 [WB-DECKCOL-1·EL-DECKCOL-1](#wb-el-deck-columns)로 E2053~E2062에 완료했다. [공통 규칙](docs/production-deck-columns-20261212.md)
-- **완료·확정된 지난 결정(경과는 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)·[E1828 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261208-through-wb04-e1828) 7.5절):** 2026-12-11 결정 3건([EL-SPV-1](#el-single-play-check) 등록·완료, EL-8b3a2b2c 두 창 검사와 함께 닫음, 길게 누르기 착수 순서) · EL-10b7 완료 기준(로컬 서버로 재현, “해당 없음” 판정도 완료, E2173) · D-EL-2 인트로 영상 당분간 제외(cpppj에는 있음, 웹 E1202 제외; 지시가 있으면 재검토) · D-EL-3 WebMCP 미지원 시 [electron-mcp-server](https://github.com/ohah/electron-mcp-server)(E1515 지시, EL-7 E2021~E2028, [근거](docs/elecpj-webmcp-fallback-20261201.md)) · D-EL-5 첫 Edit 로딩창 우선(E1604~E1606, 두 열 목록은 원본 배치, [근거](#el-edit-first-load)) · AGENTS 남은 줄 해소(공통 규칙 대상에 elecpj 포함 `3d4fe4701`, ‘Netstorm.exe 외 실행 파일 사용법’은 cpppj·dotnetpj만 — elecpj는 로컬 서버 내장, 19차 단독 서버 스크립트의 사용법은 EL-15-05).
+- **완료·확정된 지난 결정(경과는 [E2816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261220-through-wb04-e2816)·[E1828 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261208-through-wb04-e1828) 7.5절):** 2026-12-11 결정 3건([EL-SPV-1](#el-single-play-check) 등록·완료, EL-8b3a2b2c 두 창 검사와 함께 닫음, 길게 누르기 착수 순서) · EL-10b7 완료 기준(로컬 서버로 재현, “해당 없음” 판정도 완료, E2173) · D-EL-2 인트로 영상 제외는 2026-12-26 사용자 지시로 해제하고 [E3035](docs/elecpj-intro-movie-3035-20261226.md)에서 구현(웹 E1202 제외는 유지) · D-EL-3 WebMCP 미지원 시 [electron-mcp-server](https://github.com/ohah/electron-mcp-server)(E1515 지시, EL-7 E2021~E2028, [근거](docs/elecpj-webmcp-fallback-20261201.md)) · D-EL-5 첫 Edit 로딩창 우선(E1604~E1606, 두 열 목록은 원본 배치, [근거](#el-edit-first-load)) · AGENTS 남은 줄 해소(공통 규칙 대상에 elecpj 포함 `3d4fe4701`, ‘Netstorm.exe 외 실행 파일 사용법’은 cpppj·dotnetpj만 — elecpj는 로컬 서버 내장, 19차 단독 서버 스크립트의 사용법은 EL-15-05).
 - **D-EL-6 확정: LAN 서버 UDP는 첫 bind부터 공유한다.** Electron E1721 정책을 유지했고 사용자 결정에 따라 CPP도 CP1446~1447에서 같게 고쳤다. 수정된 양쪽 실행본의 교차 실물 검사(EL-9-38·39)는 E2965에서 끝났다. [완료 근거](docs/exe/cpp-lan-udp-reuse-1447-20261205.md)
 - **D-EL-7 확정(2026-12-04 사용자 결정): `UberReconnect.inc`를 elecpj 대응표에 추가했다**(`port-map-seed.mjs`의 `WEB_SPLIT_UNITS`, `[web-split]`, mp todo). LAN 재접속 분기는 EL-9 B 묶음(EL-9-11~16)에서 판정해 E2978에 행을 port로 닫았다.
 - **D-EL-1** elecpj 렌더러 번들의 Git 미추적(E1506 기본값). 추적하려면 `.gitignore`와 신선도 검사를 추가한다.
@@ -718,7 +718,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - **D-EL-10 확정(2026-12-24 사용자 결정):** 단독 서버는 배포 ZIP과 소스 배포판에 스크립트와 bat/sh 실행기를 넣고 사용자가 설치한 Node.js(`^22.13.0 || >=24.0.0`)로 실행한다. E3014에서 구현했다.
 - **D-EL-11 확정(2026-12-26 사용자 결정): "elecpj LAN 서버가 다른 네트워크 참가자도 받음."** 구현은 E3028([EL-RMT](#el-remote-players))이다. 중계·시그널링 서버는 두지 않는다. cpppj `R.exe`의 기본값(받지 않음)과 달라진다.
 - **EL-9-89 보류(2026-12-26 사용자 결정).** 채팅 줄 18픽셀은 맞추지 않은 채 둔다. [보류 목록](#on-hold)
-- **D14(공통) 보류(2026-12-26 사용자 결정).** 영어·독일어 외 언어의 첫 실행 인트로. elecpj는 D-EL-2로 인트로 영상 자체가 없다. [D14](LEFT_JOBS.md#d14-intro-language)
+- **D14(공통) 보류(2026-12-26 사용자 결정).** 영어·독일어 외 언어의 첫 실행 인트로. elecpj도 두 언어의 영상만 재생한다(E3035). [D14](LEFT_JOBS.md#d14-intro-language)
 
 ## 8. 정리 기록
 

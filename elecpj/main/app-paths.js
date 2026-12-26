@@ -25,26 +25,31 @@ const FONTS_PREFIX = '/data/fonts/';
 // 18차 향상된 에셋 묶음을 내주는 주소 접두어다. 검증을 통과하기 전에는 열리지 않는다. (2026-12-25 E3015)
 const ENHANCED_PREFIX = '/enhanced/';
 
+// 원본 CD의 인트로 영상(SMK)을 내주는 주소 접두어다. (2026-12-26 E3035)
+const MOVIE_PREFIX = '/movie/';
+
 // 개발 실행에서 elecpj 폴더와 저장소 최상위 폴더의 절대 경로다. (2026-12-01 WB04-E1506)
 const ELECPJ_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(ELECPJ_ROOT, '..');
 
-// 화면(index.html·dist)·자료·글꼴·18차 향상된 에셋 묶음 폴더의 절대 경로를 정한다(묶음은 2026-12-25 E3015 에서 추가).
+// 화면(index.html·dist)·자료·글꼴·18차 향상된 에셋 묶음·인트로 영상 폴더의 절대 경로를 정한다(묶음은 2026-12-25 E3015, 영상은 2026-12-26 E3035 에서 추가).
+// 영상은 개발 실행에서 cpppj와 같은 파일(cpppj/assets/MOVIE)을, 배포판에서 resources/movie 의 사본을 읽는다.
 // 사용: contentRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() })
 // 개발 실행은 webpj/www/data 를 그대로 읽고(복사하지 않음), 패키징 실행은 resources/data 와 실행 파일 옆 fonts 를 읽는다.
 // 패키징 배치는 EL-11(배포 스크립트)에서 확정하며 지금 값은 그 계획의 기본안이다. (2026-12-01 WB04-E1506)
 function contentRoots({ isPackaged, resourcesPath, execPath, platform, appPath }) {
     if (!isPackaged) {
         const data = path.join(REPO_ROOT, 'webpj', 'www', 'data');
-        return { app: path.join(ELECPJ_ROOT, 'app'), data, fonts: path.join(REPO_ROOT, 'fonts'), enhanced: path.join(REPO_ROOT, 'assets', 'enhanced', 'pack-2x') };
+        return { app: path.join(ELECPJ_ROOT, 'app'), data, fonts: path.join(REPO_ROOT, 'fonts'), enhanced: path.join(REPO_ROOT, 'assets', 'enhanced', 'pack-2x'), movie: path.join(REPO_ROOT, 'cpppj', 'assets', 'MOVIE') };
     }
     const fonts = platform === 'darwin' ? path.join(resourcesPath, 'fonts') : path.join(path.dirname(execPath), 'fonts');
-    return { app: path.join(appPath, 'app'), data: path.join(resourcesPath, 'data'), fonts, enhanced: path.join(appPath, 'enhanced', 'pack-2x') };
+    return { app: path.join(appPath, 'app'), data: path.join(resourcesPath, 'data'), fonts, enhanced: path.join(appPath, 'enhanced', 'pack-2x'), movie: path.join(resourcesPath, 'movie') };
 }
 
 // 앱 전용 주소 하나를 실제 파일 경로로 바꾼다. 잘못된 호스트·디코딩 실패·폴더 밖으로 나가는 경로는 null 이다.
 // 사용: const file = resolveRequestFile(request.url, roots); if (file === null) → 404 응답.
 // '/enhanced/' → roots.enhanced(검증 전에는 null 이라 찾을 수 없음)이다.
+// '/movie/' → 인트로 영상 폴더다(폴더를 정하지 않은 호출에서는 찾을 수 없음). (2026-12-26 E3035)
 // '/data/fonts/' → 글꼴 폴더, '/data/' → 자료 폴더, 그 밖은 화면 폴더이며 '/' 는 index.html 이다. (2026-12-01 WB04-E1506)
 function resolveRequestFile(requestUrl, roots) {
     let url;
@@ -58,6 +63,7 @@ function resolveRequestFile(requestUrl, roots) {
     if (pathname.startsWith(FONTS_PREFIX)) { root = roots.fonts; relative = pathname.slice(FONTS_PREFIX.length); }
     else if (pathname.startsWith(DATA_PREFIX)) { root = roots.data; relative = pathname.slice(DATA_PREFIX.length); }
     else if (pathname.startsWith(ENHANCED_PREFIX)) { if (!roots.enhanced) return null; root = roots.enhanced; relative = pathname.slice(ENHANCED_PREFIX.length); }
+    else if (pathname.startsWith(MOVIE_PREFIX)) { if (!roots.movie) return null; root = roots.movie; relative = pathname.slice(MOVIE_PREFIX.length); }
     const file = path.resolve(root, relative);
     const inside = path.relative(root, file);
     if (inside === '' || inside.startsWith('..') || path.isAbsolute(inside)) return null;

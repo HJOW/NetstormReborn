@@ -59,7 +59,7 @@
 ## 6. 사용자 결정과 남은 대기
 
 - **D-EL-1** elecpj 렌더러 번들을 Git 에 넣지 않는다(이번 단위 기본값). webpj 처럼 추적하려면 `.gitignore` 와 신선도 검사를 추가한다.
-- **D-EL-2** 인트로 영상: cpppj 에는 있고 webpj 는 제외(E1202)했다. AGENTS elecpj 항목에 언급이 없어 지금은 제외로 둔다.
+- **D-EL-2** 인트로 영상: cpppj 에는 있고 webpj 는 제외(E1202)했다. AGENTS elecpj 항목에 언급이 없어 지금은 제외로 둔다. → 2026-12-26 사용자 지시로 해제하고 [E3035](elecpj-intro-movie-3035-20261226.md)에서 구현했다.
 - **D-EL-3 확정(E1515).** 수정 AGENTS.md `29286ba26`와 2026-12-01 사용자 지시에 따라 Electron45 WebMCP 미지원 시 electron-mcp-server를 사용한다. 로컬 설치/동봉·Netstorm 전용 CDP 대상·Node 격리와 실제 소리 포함 녹화까지 EL-7a~c에서 검증한다. [결정 근거](elecpj-webmcp-fallback-20261201.md)
 - **AGENTS 남은 줄:** 별도 실행 파일 문서화(182줄)·`wepbj` 오타(183줄)·주석 규칙 대상(195줄)·작업 전 읽을 문서에 LEFT_JOBS.webpj.md 누락(196줄)·배포 스크립트 규칙 대상(206줄)·진행 요약 대상(213줄)에 elecpj 가 아직 없다. 이 단위는 elecpj 코드에도 주석 규칙을 적용했다.
 

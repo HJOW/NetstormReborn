@@ -23,6 +23,8 @@ export const PERSONAL_PROFILE_FORTS = new Set(['myonlinegame.fort']);
 const SERVER_SCRIPT = 'netstorm-server.cjs';
 // 18차 향상된 에셋의 저장소 원본 폴더다. 도구와 AI 모델은 여기에 없다. (2026-12-25 E3016)
 const ENHANCED_SOURCE = path.join(REPOSITORY, 'assets', 'enhanced');
+// 원본 CD의 인트로 영상 폴더다. cpppj와 같은 파일을 그대로 넣는다. (2026-12-26 E3035)
+const MOVIE_SOURCE = path.join(REPOSITORY, 'cpppj', 'assets', 'MOVIE');
 // 네 판본 공통 모드 개발 문서의 저장소 폴더와 배포판 안의 폴더 이름이다. (2026-12-26 E3031, EL-MODDEV-1)
 const MOD_DOCS_SOURCE = path.join(REPOSITORY, 'moddev'), MOD_DOCS_NAME = 'moddev';
 // 배포판에 반드시 있어야 하는 문서다. 색인과 세 언어의 튜토리얼·API를 md판과 html판으로 센다. (2026-12-26 E3031, EL-MODDEV-1)
@@ -127,7 +129,7 @@ export function packageLayout(directory, platform) {
 // 현재 빌드의 제한된 파일만 새로운 고유 스테이지로 준비한다. 기존 출력이나 사용자 저장을 지우지 않는다.
 export function stageApplication(parent = path.join(ROOT, 'out')) {
     fs.mkdirSync(parent, { recursive: true });
-    const stage = fs.mkdtempSync(path.join(path.resolve(parent), 'package-')), application = path.join(stage, 'application'), data = path.join(stage, 'data'), editorMaps = path.join(stage, 'editor-maps'), server = path.join(stage, 'server');
+    const stage = fs.mkdtempSync(path.join(path.resolve(parent), 'package-')), application = path.join(stage, 'application'), data = path.join(stage, 'data'), editorMaps = path.join(stage, 'editor-maps'), server = path.join(stage, 'server'), movie = path.join(stage, 'movie');
     fs.mkdirSync(application);
     // CommonJS 호스트와 preload는 모두 자체 파일/Node 내장 API만 사용한다.
     for (const directory of ['main', 'preload']) copyTree(path.join(ROOT, directory), path.join(application, directory));
@@ -159,7 +161,8 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
     }
     // 원문 서버 페이지는 불변 외장 자산이며 사용자 설정/로그는 여기에 쓰지 않는다.
     copyTree(path.join(REPOSITORY, 'cpppj', 'assets', 'server'), server);
-    return { stage, application, data, editorMaps, server, electronVersion: manifest.devDependencies.electron };
+    copyTree(MOVIE_SOURCE, movie); // resources/movie로 들어가며 앱 전용 주소 movie/가 읽는다. (2026-12-26 E3035)
+    return { stage, application, data, editorMaps, server, movie, electronVersion: manifest.devDependencies.electron };
 }
 
 // 맥 번들의 실행 파일 아키텍처(thin arm64 Mach-O), Info.plist가 가리키는 원본 아이콘, 11.01 버전 표기를 확인한다.
@@ -190,6 +193,8 @@ export function verifyPackage(directory, platform, arch) {
     }
     // 개인 프로필 fort는 배포 금지다(CPP1552). 편집 지도 폴더에 들어가면 실패로 알린다. (2026-12-24 E2993, EL-CP1552-1)
     for (const name of fs.existsSync(path.join(layout.resources, 'editor-maps', 'd')) ? fs.readdirSync(path.join(layout.resources, 'editor-maps', 'd')) : []) if (PERSONAL_PROFILE_FORTS.has(name.toLowerCase())) throw new Error('배포판에 개인 프로필 fort가 있습니다: ' + name);
+    // 인트로 영상이 빠지거나 잘리면 메뉴의 Intro 단추가 사라지므로 바이트까지 확인한다. (2026-12-26 E3035)
+    for (const name of fs.readdirSync(MOVIE_SOURCE)) if (!fs.readFileSync(path.join(layout.resources, 'movie', name)).equals(fs.readFileSync(path.join(MOVIE_SOURCE, name)))) throw new Error('배포 인트로 영상이 원본과 다릅니다: ' + name);
     // 실제 세 서버 템플릿이 빠지거나 소스와 다르면 배포 성공으로 세지 않는다.
     for (const name of ['Admin.server', 'Update.server', 'Guild.server']) if (!fs.readFileSync(path.join(layout.resources, 'server', name)).equals(fs.readFileSync(path.join(REPOSITORY, 'cpppj', 'assets', 'server', name)))) throw new Error('배포 서버 템플릿 바이트가 다릅니다: ' + name);
     if (!fs.readFileSync(path.join(application, 'app', 'favicon.ico')).equals(fs.readFileSync(path.join(REPOSITORY, 'webpj', 'www', 'favicon.ico')))) throw new Error('원본 favicon 바이트가 다릅니다.');
@@ -242,7 +247,7 @@ export async function buildPackage({ platform = process.platform, arch = process
         asar: false, prune: false, overwrite: false, appVersion, buildVersion, appCopyright: 'Copyright 2026 HJOW',
         icon: path.join(ROOT, 'app', platform === 'win32' ? 'favicon.ico' : platform === 'darwin' ? 'icon.icns' : 'icon.png'),
         win32metadata: { CompanyName: 'HJOW', FileDescription: 'NetStorm 11.01', ProductName: 'NetStorm 11.01', OriginalFilename: 'Netstorm.exe' },
-        extraResource: [input.data, input.editorMaps, input.server],
+        extraResource: [input.data, input.editorMaps, input.server, input.movie],
     });
     if (paths.length !== 1) throw new Error('배포판 출력 수가 올바르지 않습니다.');
     const directory = paths[0], layout = packageLayout(directory, platform);

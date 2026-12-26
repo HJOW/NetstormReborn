@@ -61,7 +61,8 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
     });
 }
 
-// State3가 같은 Poll에서 즉시 요청한 인트로도 원문 부모에 맡긴다. 배포 자산에 없는 영상은 실제 읽기 실패로 열린 재생기가 없다.
+// State3가 같은 Poll에서 즉시 요청한 인트로도 원문 부모에 맡긴다. 현재 언어의 영상이 없으면 원문의 열기 실패와 같이 재생기 없이 메뉴로 넘어간다.
+// 재생 장치는 메인 메뉴 단추와 같은 확장(intro.open·intro.active·intro.mark)이다. (2026-12-26 E3035)
 export function installNetstormEditorIntro(app, context, devices, state, controls = {}) {
     const { gameplay, storage, local } = context;
     const title = local.state().current[0] === 42 ? netstormNativeTitle(app, true) : null; // 다른 인트로 상태는 제목 장치를 만들지 않는다.
@@ -71,13 +72,14 @@ export function installNetstormEditorIntro(app, context, devices, state, control
         core: () => { gameplay.player.fortMode = true; context.coreData.select(gameplay.player, 0, 1, 1); },
         renderer: () => gameplay.camera().initializeNativeRenderer(context.client.screenWidth(), context.client.screenHeight(), gameplay.worldCells().value, context.kencloud.worldRedraw(), gameplay.mapRevision()),
         hud: () => { app._campaignProduction.ui.routeHudModeCommands(true); app._clientGump.input().route(local.hudModeCommand().value, 1, 0, true); },
-        moviePath: () => app._gameData.pathSpec('introMovie'), markIntro: () => app._gameData.set('intro', 1),
+        moviePath: () => app._gameData.pathSpec('introMovie'), markIntro: () => { if (!app.platform.extensions.invoke('intro.mark', () => false, app)) app._gameData.set('intro', 1); },
         openMovie: (name) => {
-            hostDisplayShadow(app).openIntroMovie(); // CPP RawMovieControls::Open의 등록 노드(영상 재생 없음, EL-9-74)
+            hostDisplayShadow(app).openIntroMovie(); // CPP RawMovieControls::Open의 등록 노드(EL-9-74)
             if (controls.introMovie?.open) { controls.introMovie.open(name); return; }
-            if (app._gameData.files.read(name) !== null) missing('존재하는 인트로 영상 해독기');
+            if (app.platform.extensions.has('intro.open')) { app.platform.extensions.invoke('intro.open', () => false, app, name); return; }
+            if (app._gameData.files.read(name) !== null) missing('존재하는 인트로 영상 재생 장치');
         },
-        movieActive: () => Boolean(controls.introMovie?.active()), request: (selected) => state.request(selected),
+        movieActive: () => Boolean(controls.introMovie?.active() ?? app.platform.extensions.invoke('intro.active', () => false, app)), request: (selected) => state.request(selected),
         titleSplash: () => title.begin(), restoreTitlePalette: () => title.restorePalette(), titleCursor: (show) => title.cursor(show),
     };
     if (title?.completed()) return completeNativeTitleState(local.state(), hooks);

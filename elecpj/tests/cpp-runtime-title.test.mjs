@@ -115,7 +115,7 @@ test('실제 세 LAN 앱은 Connect70 캡처 뒤 전역 Host854·Peer71까지 C+
                     assert.equal(name, source.actions[1].argument); assert.equal(app.platform.extensions.invoke('input.dialog', () => assert.fail('실제 이름 입력 창 미연결'), app), 0);
                 }
                 if (frame >= 63 && frame < 70) { assert.ok(app._mainMenu.controlPoint('Host Local Battle')); assert.equal(current.openedSessions(), 0); }
-                if (frame === 70) { assert.equal(current.openedSessions(), 1); assert.ok(current.network.lanLobby().current()); assert.equal(current.network.lanLobby().current().isHost(), client.role === 'host'); }
+                if (frame === 70) { assert.equal(current.openedSessions(), 1); assert.ok(current.network.lanLobby().current(), client.role + ' 실제 소켓 열기 실패 안내: ' + app._mainMenu.dialog?.content?.styleText); /* 부하 때만 드물게 실패해 제품이 띄운 실제 이유를 남긴다. (2026-12-26 E3035) */ assert.equal(current.network.lanLobby().current().isHost(), client.role === 'host'); }
                 if (frame === 71) { const lobby = current.network.lanLobby().current(); console.info('LAN 재생 수신 관측', JSON.stringify({ role: client.role, frame, failed: lobby?.failed(), error: lobby?.error(), participants: lobby?.participants() })); } // 경계 일치와 실제 명단/전송 상태를 구분해 후속 수신 대조에 남긴다.
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
             }

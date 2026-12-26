@@ -1,0 +1,21 @@
+{
+  "note": "cpppj 해독기(netstorm_smacker_dump, 2026-12-26 실행)의 결과다. frames는 프레임마다 \"번호 탭 색번호SHA256 탭 팔레트SHA256 줄바꿈\"을 이은 문자열의 SHA256이다.",
+  "english": {
+    "width": 640,
+    "height": 320,
+    "frameCount": 1890,
+    "microsecondsPerFrame": 66660,
+    "frames": "9f64a1fb87ab39f3f28ff17ce5c3199cd46d666d220ffdac908338023197c607",
+    "pcmBytes": 11112056,
+    "pcm": "d1f6ac7782ae2f1f5a8c3255ed8589ec6153c64761502c6da75fd31e8982f59a"
+  },
+  "german": {
+    "width": 640,
+    "height": 320,
+    "frameCount": 1890,
+    "microsecondsPerFrame": 66660,
+    "frames": "9f64a1fb87ab39f3f28ff17ce5c3199cd46d666d220ffdac908338023197c607",
+    "pcmBytes": 11112056,
+    "pcm": "05d3aa119317a8b801f259b0a2a06ca66a5c1ccd4410f9f3d6a6735c3c562d24"
+  }
+}

@@ -113,6 +113,13 @@ class OptionsFileStore {
         if (this.#reset) throw new Error('전체 초기화 뒤에는 저장할 수 없습니다.');
         this.#write(this.#codec.writeEnhancedOption(this.#read(), enabled));
     }
+    // 첫 실행 인트로를 봤는지 cpppj와 같은 intro 키로 읽는다(E3035).
+    getIntroSeen() { return this.#codec.readIntroOption(this.#read()); }
+    // 봤다는 표시만 저장한다. 초기화 가드와 원자 게시는 다른 설정과 같다.
+    setIntroSeen() {
+        if (this.#reset) throw new Error('전체 초기화 뒤에는 저장할 수 없습니다.');
+        this.#write(this.#codec.writeIntroOption(this.#read()));
+    }
     // 해상도·웹 설정과 별개로 C++ 호환 화면 모드를 읽고 확인된 모드만 원자 저장한다.
     getScreenMode() { return this.#codec.readScreenModeOptions(this.#read()); }
     // 미리보기는 이 메서드를 호출하지 않으므로 비정상 종료 뒤에도 마지막 확인 모드로 시작한다.

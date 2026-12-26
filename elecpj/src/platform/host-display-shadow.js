@@ -37,7 +37,9 @@ export class HostDisplayShadow {
         const root = this.#root(); if (!root) return 0;
         const rootToken = root.createState().entries[0];
         const parent = root.createBase(62, 0, 0, 1, INERT); root.attach(parent, 0, 0, rootToken, 0);
-        for (let index = 0; index < STONE_BUTTONS; index += 1) {
+        // 인트로 영상이 있으면 CPP 메뉴도 Intro 단추를 하나 더 만든다. (2026-12-26 E3035)
+        const buttons = STONE_BUTTONS + (this.#app.platform?.extensions?.invoke?.('intro.available', () => false, this.#app) ? 1 : 0);
+        for (let index = 0; index < buttons; index += 1) {
             const stone = root.createBase(0, 0, 0, 1, INERT); root.attach(stone, 0, 0, parent, 1);
             const background = root.createBase(0, STONE_BACKGROUND.width, STONE_BACKGROUND.height, 1, INERT); root.attach(background, 0, 0, stone, 1);
         }
@@ -50,7 +52,7 @@ export class HostDisplayShadow {
         const rootToken = root.createState().entries[0];
         const gif = root.createBase(0, 0, 0, 1, INERT); root.attach(gif, 0, 0, rootToken, 0); return gif;
     }
-    // CPP `RawMovieControls::Open`의 등록 노드(너비·높이 0, flags 1)를 현재 루트 아래에 하나 만든다. 영상은 재생하지 않으며 다음 루트 교체가 함께 반납한다.
+    // CPP `RawMovieControls::Open`의 등록 노드(너비·높이 0, flags 1)를 현재 루트 아래에 하나 만든다. 실제 재생은 intro-movie.js가 맡고 이 노드는 다음 루트 교체가 함께 반납한다.
     openIntroMovie() {
         const root = this.#root(); if (!root) return 0;
         const rootToken = root.createState().entries[0];

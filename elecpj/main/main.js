@@ -37,6 +37,8 @@ const { createQuitGate } = require('./quit-gate.js');
 const { makeDisplayHandler } = require('./display-ipc.js');
 // 18차 향상된 에셋 묶음의 검증과 그 결과에 따른 주소 개방을 맡는다(E3015).
 const { EnhancedPack, makeEnhancedHandlers } = require('./enhanced-ipc.js');
+// 인트로 영상의 파일 목록과 봤음 표시만 다룬다. (2026-12-26 E3035)
+const { automated, makeIntroHandler } = require('./intro-ipc.js');
 // 비동기 전체화면 전환과 확인된 C++ 호환 저장을 소유한다.
 const { createScreenModeController } = require('./screen-mode.js');
 // 보호된 맵 목록만 제공하고 파일/Node 권한은 메인에 남긴다.
@@ -93,6 +95,8 @@ const IPC_REQUEST_CLOSE = 'netstorm:request-close';
 const IPC_DISPLAY = 'netstorm:display';
 // 향상된 에셋 묶음의 존재 조회와 검증만 받는다. 경로는 주고받지 않는다.
 const IPC_ENHANCED = 'netstorm:enhanced';
+// 인트로 영상의 파일 목록과 봤음 표시만 받는다. 영상 바이트는 앱 전용 주소로 읽는다. (2026-12-26 E3035)
+const IPC_INTRO = 'netstorm:intro';
 // 읽기와 제한된 비동기 모드 변경/상태 알림만 제공한다.
 const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 // 맵 목록의 갱신/표시 입력만 받는 고정 통로다.
@@ -251,8 +255,10 @@ function getLocalRootService() {
 }
 
 // 실행 환경 조회·제한된 문자열 저장·확인된 전체 초기화·게임 종료의 고정 IPC 기능을 등록한다.
-function registerIpcHandlers() {
+function registerIpcHandlers(roots) {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
+    const autoPlay = () => !automated({ hasSwitch: name => app.commandLine.hasSwitch(name), argv: process.argv, env: process.env }); // 자동화 실행은 첫 인트로를 틀지 않는다.
+    ipcMain.on(IPC_INTRO, makeIntroHandler({ directory: roots.movie, store, autoPlay, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents }));
     const recoveryReset = createRecoveryResetBoundary({ store, service: lanRecoveryService, file: savedStateFile }); // 같은 사용자 저장소와 복구 장치만 연결한다.
     // 개발은 원본을 읽기만 하고 배포는 외장 data/d의 같은 원본 BYTE를 읽는다. 쓰기는 항상 사용자 Saves다.
     const rootListData = app.isPackaged ? path.join(contentRoots({ isPackaged: true, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }).data, 'd') : path.join(legacySourceRoot(REPO_ROOT), 'd');
@@ -360,7 +366,7 @@ app.whenReady().then(async () => {
     const enhancedHandlers = makeEnhancedHandlers({ pack: enhancedPack, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents });
     ipcMain.on(IPC_ENHANCED, enhancedHandlers.available); ipcMain.handle(IPC_ENHANCED, enhancedHandlers.load);
     registerPermissionPolicy();
-    registerIpcHandlers();
+    registerIpcHandlers(roots);
     await createMainWindow();
 });
 

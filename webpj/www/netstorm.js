@@ -3070,6 +3070,8 @@ export class Netstorm {
             this._finishTitleScreens();
         } else if (this._state === AppState.CLICK_TO_START) {
             this._unlockAudio();
+            // 호스트가 메뉴 앞의 시작 장면(원본 State 39 인트로 영상)을 맡았으면 그 장면이 끝난 뒤 메인 메뉴를 연다. 기본 웹에는 제공자가 없다. (2026-12-26 E3035)
+            if (this.platform.extensions.invoke('intro.start', () => false, this)) return;
             // title 그림과 State 39 정리는 이 화면을 열기 전에 끝났으므로 바로 메인 메뉴로 간다. (2026-12-20 WB04-E2812)
             this._enterMainMenu();
             // 개발용 맵도 클릭/오디오 활성화 관문 뒤에만 연다. 없는 맵은 메뉴를 유지하며 원인을 알린다. (2026-11-02 WB03-AA)
@@ -3127,6 +3129,7 @@ export class Netstorm {
                 canQuit: this._canQuit(),
                 canEdit: this._canEdit(),
                 canMultiplayer: this._canMultiplayer(), // 실제 LAN 기능과 진입 제공자가 함께 있는 호스트만 원문 칸을 공개한다.
+                canIntro: this._canIntro(), // 현재 언어의 인트로 영상이 있는 호스트만 원문 칸을 공개한다. (2026-12-26 E3035)
                 translate: (key) => this._menuLabel(key),
                 // 메인 메뉴 배경은 팔레트 전환이 만든 Kencloud 구름 캐시이다(원본 DrawKencloud). 캐시가 없으면 메뉴가 구름 GIF 를 깐다. (2026-11-24 WB04-E1298)
                 cloudSource: () => this._clientKencloud?.cacheImage() ?? null,
@@ -3182,6 +3185,7 @@ export class Netstorm {
         if (command.type === 'quit' && this._canQuit()) { this._queueQuitCommand(0x02000094, 0, 0); return; }
         if (command.type === 'edit' && this._canEdit()) { this.platform.extensions.invoke('editor.openList', () => false, this); return; }
         if (command.type === 'multiplayer' && this._canMultiplayer()) { this.platform.extensions.invoke('multiplayer.connect', () => false, this); return; }
+        if (command.type === 'intro' && this._canIntro()) { this.platform.extensions.invoke('intro.play', () => false, this); return; }
         console.info(`Netstorm: 메인 메뉴 '${label}' 실행(다음 화면은 아직 구현되지 않음)`, command);
     }
 
@@ -3193,6 +3197,9 @@ export class Netstorm {
 
     // 기능 선언과 같은 Client 입력 큐의 실제 진입 제공자가 모두 있어야 Multiplayer를 표시한다.
     _canMultiplayer() { return this.platform.capabilities.hasLan && this.platform.extensions.has('multiplayer.connect'); }
+
+    // 재생 제공자와 현재 언어의 영상 파일이 모두 있어야 Intro를 표시한다(원본 00435de0의 존재 조회). 기본 웹에는 제공자가 없다. (2026-12-26 E3035)
+    _canIntro() { return this.platform.extensions.has('intro.play') && this.platform.extensions.invoke('intro.available', () => false, this); }
 
     // 실제 표시 제공자의 메뉴만 공개한다. 웹에는 해상도 선택을 추가하지 않는다.
     _displayResolutions() { return this.platform.capabilities.hasDisplayModes ? this.platform.extensions.invoke('display.resolutions', () => []) : []; }
@@ -5085,6 +5092,8 @@ export class Netstorm {
         if (this._hostQuitPending || this._hostResetPending || this._mods?.pending) { this._startFrameLoop(); return; }
         // 최종 엔딩 동안에는 입력/Guide/Kernel/난수와 게임 프레임을 진행하지 않고 그림만 유지한다. (2026-12-18 WB04-E2797)
         if (this._finalEnding.active) { this._render(now); this._startFrameLoop(); return; }
+        // 호스트의 전체 화면 영상 동안에는 시작 그림과 같이 시각만 흐르고 상태·입력·난수를 진행하지 않는다. (2026-12-26 E3035)
+        if (this.platform.extensions.invoke('intro.frame', () => false, this)) { this._gameClock?.advanceWithoutCapture(); this._clock.tick(now); this._frameSeconds = now / 1000; this._render(now); this._startFrameLoop(); return; }
         // 이미 캡처한 프레임의 Poll은 다시 호출하지 않는다. 완료 꼬리는 새 시계 캡처 없이 이어간다.
         if (this._stateFrame) {
             const frame = this._stateFrame;
@@ -5371,6 +5380,7 @@ export class Netstorm {
         const layout = this._layout;
         if (!ctx || !layout?.visible) return;
         const { logicalWidth: width, logicalHeight: height, drawScaleX, drawScaleY } = layout;
+        if (this.platform.extensions.invoke('intro.render', () => false, this, ctx, layout)) return; // 호스트 영상이 화면 전체를 맡는다. (2026-12-26 E3035)
         if (this._finalEnding.active) { this._renderFinalEnding(ctx, layout); return; } // 종료 전에는 월드·메뉴를 노출하지 않는다. (2026-12-18 WB04-E2797)
         if (this._campaignDisplayActive() && this._mainMenu && this._surface) {
             // 기존 Tell 창은 별도 Gump 이식 전까지 실제 월드 위에 합성한다. 창이 있거나 바뀌면 이전 픽셀을 전체 복구한다.

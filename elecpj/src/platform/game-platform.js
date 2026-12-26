@@ -24,6 +24,8 @@ import { createScreenModeExtensions } from './screen-mode.js';
 import { createSoftwareCursorExtensions } from './software-cursor.js';
 // 실제 목록 제공자가 연결된 배포판에만 Edit 메뉴를 주입한다.
 import { createEditorExtensions } from './editor-runtime.js';
+// 첫 실행과 Intro 단추의 인트로 영상 재생 장치다. (2026-12-26 E3035)
+import { createIntroExtensions } from './intro-movie.js';
 // 실제 Client의 연결 owner/현재 시계·CRT와 최종 비동기 정리만 제공한다. LAN 메뉴는 후속 UI가 맡는다.
 import { createNetworkClientExtensions } from './network-client.js';
 // Player 메뉴가 원문 주소 구문을 해석할 때 기존 로컬 전용 코덱을 사용한다.
@@ -58,7 +60,7 @@ export async function createLocalJapaneseGlyphRasterizer({ document }) {
 export function createElectronPlatform(host = electronHost(), { createUpscaler = null, report = reportGameError, readCrtClock = () => Math.trunc(performance.now()) } = {}) {
     if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
     if (typeof readCrtClock !== 'function') throw new TypeError('Electron CRT clock의 실제 동기 장치 필요');
-    const editor=createEditorExtensions(host),network=createNetworkClientExtensions(host),recording=createBuildRecordRuntime(host),playerAddresses=new RootAddressCodec({ resolveLocalName: name => typeof host.localName === 'function' ? host.localName(name) : null }); // 이름 실패도 원문처럼 주소 없음이며 외부 DNS를 부르지 않는다.
+    const intro=createIntroExtensions(host),editor=createEditorExtensions(host),network=createNetworkClientExtensions(host),recording=createBuildRecordRuntime(host),playerAddresses=new RootAddressCodec({ resolveLocalName: name => typeof host.localName === 'function' ? host.localName(name) : null }); // 이름 실패도 원문처럼 주소 없음이며 외부 DNS를 부르지 않는다.
     // 현재 앱 수명의 출력 장치와 실제 표시 설정을 서로 빌린다. 웹 플랫폼에는 설치되지 않는다.
     let activeOutput = null, activeApp = null, activeDocument = null;
     const displayError = error => report('upscale-display', error, {}, '업스케일 화면 설정을 복구하지 못했습니다.');
@@ -87,7 +89,7 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
     const assertCanDispose=(app)=>{network['client.assertCanDispose']?.(app);editor['client.assertCanDispose']?.(app);};
     // CPP Client 소멸자의 DisposeMods→ShutdownDevices→menu.reset 순서다. 같은 Player/시계가 살아 있을 때 Editor도 반납하고 OS 완료는 기다린다.
     const dispose=(app)=>{
-        assertCanDispose(app);app._mods?.end('destroy');app._campaignWorld?.session().retireRecovery();network['client.shutdownDevices']?.(app);let failure; // MOD 종료 뒤 저장 세대를 닫고 Native 장치를 종료한다. 파일/장부 조회는 World 반납까지 유지한다.
+        assertCanDispose(app);intro.dispose(app);app._mods?.end('destroy');app._campaignWorld?.session().retireRecovery();network['client.shutdownDevices']?.(app);let failure; // MOD 종료 뒤 저장 세대를 닫고 Native 장치를 종료한다. 파일/장부 조회는 World 반납까지 유지한다.
         try{editor['client.dispose']?.(app);}catch(error){failure=error;}
         try{recording.dispose(app);}catch(error){failure??=error;} // Client 진단 FILE도 같은 수명에서 반납한다.
         const pending=network['client.dispose']?.(app);
@@ -140,6 +142,6 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
     const buildReplay = createBuildReplayExtensions(host)['input.buildReplayKey'];
     // 기록 파일 장치가 없는 호스트에는 원래처럼 입력 확장을 만들지 않는다.
     const buildReplayKey = buildReplay && ((app, event) => { dumpDiagnosticKey(app, event); return buildReplay(app, event); });
-    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...display, ...createUpscaleMenuExtensions({ report, isForced: () => display['display.currentSize']().width > 1280 }), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions({ enhancedCursor: (cursor) => activeOutput?.enhanced?.cursorFor(cursor) ?? null }), ...createBuildReplayExtensions(host), ...(buildReplayKey ? { 'input.buildReplayKey': buildReplayKey } : {}), ...editor, ...network, 'input.frame': inputFrame, 'input.menuBuildRecordEnabled': () => true, 'input.buildRecordKey': (app, event) => recording.key(app, event), 'cursor.recordDeveloperBuildPlacement': (app, ...args) => recording.record(app, ...args), 'developer.recordLabel': (app, name) => recording.label(app, name), 'client.ready': (app) => { const owner=network['client.ready']?.(app); recording.ready(app); hostDisplayShadow(app).composeMainMenu(); return owner; }, 'production.deferGridAttach': () => true, // CPP는 LAN 시작 도킹에서 생산 격자를 다시 붙이지 않고 프레임 Idle에 맡긴다(EL-9-76).
+    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...display, ...createUpscaleMenuExtensions({ report, isForced: () => display['display.currentSize']().width > 1280 }), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions({ enhancedCursor: (cursor) => activeOutput?.enhanced?.cursorFor(cursor) ?? null }), ...createBuildReplayExtensions(host), ...(buildReplayKey ? { 'input.buildReplayKey': buildReplayKey } : {}), ...editor, ...network, ...intro.extensions, 'input.frame': inputFrame, 'input.menuBuildRecordEnabled': () => true, 'input.buildRecordKey': (app, event) => recording.key(app, event), 'cursor.recordDeveloperBuildPlacement': (app, ...args) => recording.record(app, ...args), 'developer.recordLabel': (app, name) => recording.label(app, name), 'client.ready': (app) => { const owner=network['client.ready']?.(app); recording.ready(app); intro.ready(app); hostDisplayShadow(app).composeMainMenu(); return owner; }, 'production.deferGridAttach': () => true, // CPP는 LAN 시작 도킹에서 생산 격자를 다시 붙이지 않고 프레임 Idle에 맡긴다(EL-9-76).
  'client.crtClock': () => readCrtClock(), 'presentation.technicalHelpAvailable': () => true, 'presentation.technicalHelp': openTechnicalHelp, 'presentation.createOutput':createOutput, 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'network.parsePlayerAddress': (_app, address, port) => playerAddresses.parse(address, port), 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
 }

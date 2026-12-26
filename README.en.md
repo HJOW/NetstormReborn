@@ -51,6 +51,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | Tutorial next-step guidance | ✅ | ◐ checked at each aspect ratio and in the distribution build; full screen and later steps not checked | ✅ | ✅ |
 | Long press as right click | ✅ piece-rotation substitute on hold | ✅ piece-rotation substitute on hold | ✅ including the piece-rotation button | ✅ including the piece-rotation button |
 | At least two production-deck columns (over 24 units) | ✅ | ✅ checked in the editor and LAN; mission deck not checked | ✅ | ✅ |
+| First-run intro movie (English, German) | ✅ | ✅ | — | ✅ not yet run on Linux or macOS |
 | Final victory ending | ✅ | ✅ natural completion not verified | ✅ | ✅ |
 | Enhanced assets (upscaled graphic assets) | — | ✅ double-size artwork, selectable in Options | — | ✅ shares dotnetpj's assets; not yet run on Linux or macOS |
 | Improved enemy AI (Hard and Very Hard) | ✅ | ✅ | ✅ | ✅ |
@@ -59,7 +60,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 ## Remaining work
 
 - **cpppj:** All permitted automated work is finished. The user's checks remain (natural playthrough, physical LAN, physical screen and sound, translated sentences, playing against the improved AI). Running CD 10.72, Korean glyph sharpness and a long-press substitute for piece rotation are on hold.
-- **dotnetpj:** The periodic full regression run and running on Linux and macOS remain. The DLSS 4.5 and FSR 3.1 study is on hold. The user's checks also remain (playing missions through, playing the distribution build, translated sentences, a physical LAN).
+- **dotnetpj:** Running on Linux and macOS remains. The DLSS 4.5 and FSR 3.1 study is on hold. The user's checks also remain (playing missions through, playing the distribution build, translated sentences, a physical LAN).
 - **webpj:** All work that can be done automatically is finished. A new public deployment and the user's checks remain (completion of some missions, translated sentences, physical display and sound, real touch devices).
 - **elecpj:** Nearly all work that can be done automatically is finished. Meta battles on two PCs, connections from another network, FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks of unit and bridge editing and of play remain.
 
@@ -100,7 +101,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 
 | Path | Purpose |
 | --- | --- |
-| `cpppj/` | C++20/Win32 reconstruction and tests (main line). Also holds the intro movies (`assets/MOVIE/`), which dotnetpj shares |
+| `cpppj/` | C++20/Win32 reconstruction and tests (main line). Also holds the intro movies (`assets/MOVIE/`), which dotnetpj and elecpj share |
 | `dotnetpj/` | C#/MonoGame remake (MonoGame DesktopGL for the window and input, Vulkan or DirectX 12 for display output) and tests |
 | `webpj/` | HTML + JavaScript web remake (`www/`), static web server, tests and asset preparation tools |
 | `elecpj/` | Electron edition (shares webpj's game source; main process, preload, renderer entry, packaging and Windows/Linux/macOS distribution scripts, tests and porting map) |
