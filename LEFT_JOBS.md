@@ -4,7 +4,7 @@
 
 | 구분 | 남은 일 |
 | --- | --- |
-| cpppj·공통 자동 작업 | CI 경로 길이 검사 [CM-CI-1](#cm-orig-1). 그 밖에 등록된 구현 작업 없음. DN·WB·EL의 재개 순서는 각 인계 문서가 기준이다. |
+| cpppj·공통 자동 작업 | 등록된 구현 작업 없음. 관찰 항목 [CM-BSOD-1](#cm-orig-1)만 남았다. DN·WB·EL의 재개 순서는 각 인계 문서가 기준이다. |
 | 사용자 확인 | 자연 완주·개선 AI 체감·실물 LAN/WAN·음향·번역·물리 입력 — [0.3](#user-checks) |
 | 보류 | CD 10.72(D1), 한국어 선명도(D8), CP/DN 조각 회전(D11), 방어·초반 경제 AI(CP-AIDEF-1) — [0.2](#decisions) |
 | 정보 필요 | 알려진 버그 12건의 재현 조건(D4) |
@@ -19,7 +19,7 @@
 
 <a id="next-cp"></a>
 
-**재개 기준.** cpppj·공통의 자동 작업은 [CM-CI-1](#cm-orig-1)과 관찰 항목 [CM-BSOD-1](#cm-orig-1)이다. CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
+**재개 기준.** cpppj·공통의 자동 작업은 관찰 항목 [CM-BSOD-1](#cm-orig-1)뿐이다. CI 검사 수정 [CM-CI-1](#cm-orig-1)은 끝났고 원격 실행 결과만 사용자 확인으로 남았다. CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
 
 - [ ] **CP-AIDEF-1 [보류] 방어·초반 경제 개선.** 사용자 답은 “나중에 결정”(2026-12-24)이다. 재개하면 위협 평가와 수집 우선순위를 조정하고 같은 시드·미션으로 기존/개선 전략을 비교한다. 승률 개선과 원본에서 달라진 범위를 기록해야 완료다. 옛 이름 CP-AI20-T2는 쓰지 않는다.
 - [ ] **CP-LPRC-5 [보류] 조각 회전 대체** — D11과 [0.13](#long-press-right-click).
@@ -50,7 +50,8 @@
 - [x] **CM-ORIG-4 cpppj 배포판의 게임 데이터 원천(2026-12-27, CP1584).** `originals`가 없으면 `assets/game-data`와 `assets/original-maps`로 만든다. 원본 실행 파일에서 읽던 커서 18개를 제품에 넣어 원본 EXE가 없어도 같은 그림을 쓴다. 두 원천의 ZIP은 원본 EXE·색 캐시·맵 제작자 메모 등 24개를 빼면 게임 파일이 모두 같다. [근거](docs/originals-free-build-20261227.md)
 - [x] **CM-ORIG-3 원본 파일을 직접 읽는 시험(D15 ②, 2026-12-27).** 원본 폴더가 없어도 네 판본의 시험이 실패 없이 돈다. 10.78 자료를 읽는 시험은 저장소 사본을 읽고, 원본 `Netstorm.exe`나 CD판이 꼭 필요한 시험만 파일이 없을 때 건너뛴다(cpppj 27건, dotnetpj 10건, webpj 1건, elecpj 1건). 새 시험은 원본 폴더를 직접 읽지 말고 `cpppj/tests/OriginalInputs.h`, `dotnetpj/tests/Shared/OriginalInputs.cs`, `elecpj/tests/original-input.mjs`를 쓴다. `assets/game-data`에는 원본과 다른 파일(단가를 조정한 TYPE 두 개, 옛 `TEST02`, 줄바꿈이 다른 본문)이 있으므로 원본과 같다고 가정하지 않는다. [근거](docs/originals-free-build-20261227.md#original-tests)
 - [ ] **CM-BSOD-1 개발 PC 블루스크린과 `ClientOptionsDisk` 시험(2026-12-27, 관찰 중).** HJOW-Athlon에서 12월에 난 중지 오류 7건이 모두 `netstorm_tests.exe`의 `ClientOptionsDisk_*` 시험 도중에 났다. 사용자가 Acronis 보호를 끈 뒤에는 이 시험 20회와 전체 검사 7회에서 나지 않았다. 원인으로 확정하기에는 횟수가 적으므로, 이 PC에서 전체 검사를 돌리기 전에 문서와 작업을 저장하고 결과를 조사 기록에 한 줄씩 더한다. 완료 기준: 보호를 끈 상태의 전체 검사가 충돌 없이 20회 쌓이거나, 다시 충돌해 다른 원인으로 넘어간다. [조사 기록](docs/testing/windows-bsod-options-disk-20261227.md)
-- [ ] **CM-CI-1 GitHub Actions의 경로 길이 검사.** `.github/workflows/ci.yml`의 첫 검사인 `tools/path_audit.py`가 이 PC의 현재 파일에서 종료 코드 1이다(위반 5,732건, 대부분 추적 중인 `elecpj/tests`·`webpj/www`·`cpppj/assets`·`docs/exe`의 긴 이름). CI에서도 이 단계에서 멈춰 빌드까지 가지 못할 것으로 보인다. 실제 Actions 결과는 `gh` 로그인이 없어 보지 못했다. 완료 기준: 상한이나 예외 목록을 현재 저장소에 맞춘 뒤 검사 종료 0, CI가 빌드 단계까지 진행.
+- [x] **CM-CI-1 GitHub Actions의 경로 길이 검사(2026-12-27).** 검사가 첫 단계에서 멈추던 원인 세 가지를 고쳤다. (1) 파일명 40자·폴더 24자 상한에 5,732건이 걸렸다. 이름을 바꾸지 않고 상한을 64자로 맞췄다. 긴 경로 오류를 실제로 막는 상대경로 160자·절대경로 200자 기준은 그대로이고 넘는 파일이 없다([기준](docs/path-rules.md)). (2) 출력 인코딩이 cp1252인 환경에서는 한글을 쓰다가 `UnicodeEncodeError`로 끝났다. 도구가 UTF-8로 쓰게 했다. (3) `dotnetpj/build-smacker.ps1`·`build-script.ps1`은 `Visual Studio 17 2022` 생성기를 지정하는데 GitHub 안내에서 `windows-latest`가 Visual Studio 2026 이미지로 바뀌어, Windows 작업을 `windows-2022`로 고정했다. 확인(HJOW-Athlon): 검사 40,921개 위반 0·종료 0(cp1252 출력에서도 같음), 65자 이름은 거부, CI와 같은 cpppj 구성·전체 대상 빌드와 dotnetpj 솔루션 빌드 종료 0.
+- [ ] **CM-CI-2 [사용자] GitHub Actions 실제 실행 결과.** push한 뒤 Actions 화면에서 세 작업(dotnetpj Windows·Ubuntu, cpppj Windows)이 어디까지 가는지 확인한다. 이 PC에서는 원격 실행을 볼 수 없고, WSL에 디스크가 없어 Ubuntu의 dotnetpj 빌드·시험도 돌려 보지 못했다. 완료 기준: 세 작업의 결과를 받아, 실패한 단계가 있으면 후속으로 등록한다.
 
 
 <a id="cpp-end-handoff"></a>
