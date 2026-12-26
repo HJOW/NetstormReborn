@@ -17,7 +17,7 @@ function inputs() {
 test('배포/개발 루트는 설치 입력과 사용자 CustomMaps/Editor를 분리한다', () => {
     const repositoryRoot = path.resolve('/repo'), resourcesPath = path.resolve('/game/resources'), userRoot = path.resolve('/user/Netstorm');
     const dev = editorCatalogRoots({ isPackaged: false, repositoryRoot, resourcesPath, userRoot }), shipped = editorCatalogRoots({ isPackaged: true, repositoryRoot, resourcesPath, userRoot });
-    assert.equal(dev.sourceRoot, path.join(repositoryRoot, 'originals')); assert.deepEqual(dev.protectedRoots, [path.join(repositoryRoot, 'originalCD')]);
+    assert.equal(dev.sourceRoot, path.join(repositoryRoot, 'originals')); assert.deepEqual(dev.protectedRoots, ['originals', 'originalCD'].map(name => path.join(repositoryRoot, name)));
     assert.equal(shipped.sourceRoot, path.join(resourcesPath, 'editor-maps')); assert.equal(shipped.workRoot, path.join(userRoot, 'CustomMaps')); assert.equal(shipped.metadataRoot, path.join(userRoot, 'Editor'));
 });
 

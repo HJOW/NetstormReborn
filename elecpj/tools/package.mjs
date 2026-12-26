@@ -8,7 +8,7 @@ import { packager } from '@electron/packager';
 import { resedit } from '@electron/packager/resedit';
 import { NtExecutable, NtExecutableResource } from 'resedit';
 import { createHash } from 'node:crypto';
-// 저장소의 originals 또는 소스코드 배포본의 assets/original-maps 를 고르는 실행과 같은 규칙이다.
+// 개발 실행과 같이 assets/original-maps 의 원본 지도 사본을 읽는다.
 import { legacySourceRoot } from '../main/app-paths.js';
 import { verifyEnhancedPack } from '../main/enhanced-pack-verify.js'; // 배포본의 향상된 에셋 묶음을 게임과 같은 규칙으로 검증한다(E3016).
 

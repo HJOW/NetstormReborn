@@ -76,12 +76,12 @@ function isAppUrl(value) {
 }
 
 // 개발 실행과 패키징이 원본 지도·서버 목록을 읽는 폴더다(둘 다 아래에 d/ 가 있다).
-// 저장소에는 originals/ 가 있고, 소스코드 배포본에는 원본과 같은 바이트의 사본이 assets/original-maps/ 에 있다.
-// 사용: path.join(legacySourceRoot(REPO_ROOT), 'd'). originals/d 가 없고 사본이 있을 때만 사본을 고른다.
-// (2026-12-23 WB04-E2942: elecpj 소스코드 배포본만으로 빌드·개발 실행이 되게 추가)
+// 원본과 같은 바이트의 사본이 저장소와 소스코드 배포본의 assets/original-maps/ 에 있다. originals/ 는 Git에 없으므로 사본이 없을 때만 쓴다.
+// 사용: path.join(legacySourceRoot(REPO_ROOT), 'd').
+// (2026-12-23 WB04-E2942: elecpj 소스코드 배포본만으로 빌드·개발 실행이 되게 추가. 2026-12-26 E3036: 사본을 저장소에 담아 먼저 고른다)
 function legacySourceRoot(repositoryRoot = REPO_ROOT) {
     const original = path.join(repositoryRoot, 'originals'), copy = path.join(repositoryRoot, 'assets', 'original-maps');
-    return !fs.existsSync(path.join(original, 'd')) && fs.existsSync(path.join(copy, 'd')) ? copy : original;
+    return fs.existsSync(path.join(copy, 'd')) ? copy : original;
 }
 
 // AGENTS 5차의 사용자 데이터 루트를 돌려준다. 설정·진행·커스텀 맵·로그와 Electron 자체 프로필이 모두 이 아래에 생긴다.

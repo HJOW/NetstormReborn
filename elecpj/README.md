@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-26 E3035): 개발 실행과 Windows x64·리눅스 x64 배포본에서 싱글플레이·스커미시·Edit·LAN 전투와 재접속, 인트로 영상(영어·독일어), 최종 엔딩, FSR 1.0·안티앨리어싱, 향상된 에셋(18차), 모드 관리와 단독 Node.js 서버(19차)가 동작한다. cpppj·dotnetpj와의 교차 접속은 한 PC에서 확인했다. 다른 네트워크의 참가자를 받는 서버는 구현했고 실제 확인은 남았다. 그 밖에 PC 두 대의 메타 전투, 다른 GPU·다중 모니터, Windows·리눅스 ARM64와 맥 실행, 편집기 유닛·다리 배치의 사용자 확인이 남았다. Edit 맵 목록과 배포판 생성에는 저장소에 없는 `originals/d`가 필요하다([EL-ORIG-1](../LEFT_JOBS.webpj.md#el-orig-1)). 작업 순서와 검증 수치는 [인계 문서](../LEFT_JOBS.webpj.md)를 따른다.
+> 현재 단계(2026-12-27 E3036): 개발 실행과 Windows x64·리눅스 x64 배포본에서 싱글플레이·스커미시·Edit·LAN 전투와 재접속, 인트로 영상, 최종 엔딩, FSR 1.0·안티앨리어싱, 향상된 에셋(18차), 모드 관리와 단독 Node.js 서버(19차)가 동작한다. cpppj·dotnetpj와의 교차 접속은 한 PC에서 확인했다. 다른 네트워크의 참가자를 받는 서버는 구현했고 실제 확인은 남았다. 그 밖에 PC 두 대의 메타 전투, 다른 GPU·다중 모니터, Windows·리눅스 ARM64와 맥 실행, 편집기 유닛·다리 배치의 사용자 확인이 남았다. 작업 순서와 검증 수치는 [인계 문서](../LEFT_JOBS.webpj.md)를 따른다.
 
 ## 폴더 구조
 
@@ -122,11 +122,11 @@ Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-nets
 
 ## 실행 경로와 저장
 
-- 편집용 기존 loose 맵/시나리오는 배포판 `resources/editor-maps/d`(개발은 보호된 `originals/d`)에서 읽고 사용자 `CustomMaps/d`에 최초 이관한다. 일반 미션 자료 `resources/data`와 분리돼 있다. 목록 IPC·이관 장부/삭제 표식과 종료 때 lease 반납을 확인했고, 메뉴 연결(E1530)과 최초 이관 로딩창·진행률(E1606)도 마쳤다. [목록 IPC 검증](../docs/elecpj-editor-catalog-ipc-20261201.md)
+- 편집용 기존 loose 맵/시나리오는 배포판 `resources/editor-maps/d`(개발은 `assets/original-maps/d`)에서 읽고 사용자 `CustomMaps/d`에 최초 이관한다. 일반 미션 자료 `resources/data`와 분리돼 있다. 목록 IPC·이관 장부/삭제 표식과 종료 때 lease 반납을 확인했고, 메뉴 연결(E1530)과 최초 이관 로딩창·진행률(E1606)도 마쳤다. [목록 IPC 검증](../docs/elecpj-editor-catalog-ipc-20261201.md)
 
 - 원본 ICO를 favicon과 Windows 창16/32픽셀 아이콘으로 사용한다. 실제 배포 창의 두 아이콘은 원본과 차이0픽셀이며 다른 플랫폼의 창은 원본32픽셀 PNG를 사용한다. Linux X11 실제 창도 원본과 차이0픽셀이고, Wayland 제목 표시줄의 표시를 확인했다(E2351). [검증](../docs/elecpj-icons-20261201.md)
 
-- 인트로 영상은 배포판 `resources/movie`(개발은 `cpppj/assets/MOVIE`)에서 읽는다. 첫 실행에서 한 번 재생하고 메인 메뉴의 Intro로 다시 볼 수 있다. 원격 디버깅 포트나 `--netstorm-mcp`로 띄운 자동화 실행은 자동 재생하지 않으며 `NETSTORM_PLAY_INTRO=1`이면 재생한다. 실제 창 검사는 `node elecpj/tools/smoke-intro-movie.mjs <새 폴더> [english|german|korean] [full]`이다. [검증](../docs/elecpj-intro-movie-3035-20261226.md)
+- 인트로 영상은 배포판 `resources/movie`(개발은 `cpppj/assets/MOVIE`)에서 읽는다. 첫 실행에서 한 번 재생하고 메인 메뉴의 Intro로 다시 볼 수 있다. 영어·독일어 외의 언어는 영어 영상을 쓴다. 원격 디버깅 포트나 `--netstorm-mcp`로 띄운 자동화 실행은 자동 재생하지 않으며 `NETSTORM_PLAY_INTRO=1`이면 재생한다. 실제 창 검사는 `node elecpj/tools/smoke-intro-movie.mjs <새 폴더> [english|german|korean] [full]`이다. [검증](../docs/elecpj-intro-movie-3035-20261226.md)
 - 렌더러 주소는 `netstorm-app://game/index.html` 이다. `/data/` 는 게임 자료(개발 실행은 `webpj/www/data` 를 그대로 읽음), `/data/fonts/` 는 글꼴(배포판은 실행 파일 옆 `fonts`, 맥은 `Netstorm.app/Contents/Resources/fonts`), 나머지는 `app/` 이다. 폴더 밖으로 나가는 주소는 404 다.
 - 사용자 데이터 루트는 Windows `%USERPROFILE%\Saved Games\Netstorm`, 리눅스·맥 `$HOME/.netstorm` 이다. Electron 자체 프로필(Chromium 캐시·저장소·충돌 덤프 폴더)도 그 아래 `ElectronProfile` 로 옮겼다(AGENTS 5차: 자동 생성 파일은 모두 이 루트 아래).
 - 독립 검사에는 `NETSTORM_USER_DATA`에 절대 경로를 지정할 수 있다. 실제 창 검사 도구는 `elecpj/out/shell-*` 아래에 별도 저장소·PNG·JSON 보고서를 만들며 기존 사용자의 진행을 변경하지 않는다. [EL-1 검증](../docs/elecpj-shell-verification-20261201.md)

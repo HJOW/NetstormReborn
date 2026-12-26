@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { createIntroExtensions, createMovieAudio, darkestColor, IntroMoviePlayer, movieFileName } from '../src/platform/intro-movie.js';
+import { createIntroExtensions, createMovieAudio, darkestColor, IntroMoviePlayer, movieFileName, resolveMovie } from '../src/platform/intro-movie.js';
 import { SmackerDecoder } from '../src/platform/smacker-decoder.js';
 import { createMainMenuButtons } from '../../webpj/www/ui/main-menu.js';
 import * as codec from '../src/host/options-codec.js';
@@ -46,12 +46,24 @@ test('첫 실행은 한 번만 재생하고 봤음을 저장한 뒤 메인 메�
     assert.equal(extension['intro.start'](app), false); assert.equal(extension['intro.play'](app), true); assert.equal(host.marks, 1); intro.dispose(app); assert.equal(extension['intro.active'](app), false);
 });
 
-test('이미 봤거나 자동화·고정 시각 실행이면 자동으로 틀지 않고, 영상 없는 언어는 표시만 남긴다', () => {
+test('이미 봤거나 자동화·고정 시각 실행이면 자동으로 틀지 않고, 영상 파일이 없으면 표시만 남긴다', () => {
     for (const state of [{ seen: true }, { autoPlay: false }]) { const app = makeApp(), host = makeHost(state), intro = createIntroExtensions(host); intro.ready(app); assert.equal(app.data.get('intro'), 1); assert.equal(intro.extensions['intro.start'](app), false); assert.equal(host.marks, 0); }
     const fixed = makeApp(), fixedHost = makeHost(); fixed.options.fixedFrameMs = 25; assert.equal(createIntroExtensions(fixedHost).extensions['intro.start'](fixed), false); assert.equal(fixedHost.marks, 0);
-    const korean = makeApp({ language: 'korean' }), host = makeHost(), extension = createIntroExtensions(host).extensions; // 한국어 영상은 원본 CD에 없다(D14).
+    const korean = makeApp({ language: 'korean' }), host = makeHost({ files: [] }), extension = createIntroExtensions(host).extensions; // 영어 영상까지 빠진 설치본이다.
     assert.equal(extension['intro.available'](korean), false); assert.equal(extension['intro.play'](korean), false); assert.equal(extension['intro.start'](korean), false); assert.equal(host.marks, 1); assert.equal(extension['intro.open'](korean, 'C:\\x\\koreanintro2x.smk'), false);
     assert.deepEqual(createIntroExtensions({}).extensions, {}); // 영상 장치가 없는 호스트에는 단추도 없다.
+});
+
+test('원본 영상이 없는 네 언어는 영어 영상을 틀고 영어·독일어·사용자 영상은 바꾸지 않는다', async () => {
+    const both = ['englishintro2x.smk', 'germanintro2x.smk'];
+    // 원본 CD에 영상이 없는 언어다. 단추가 보이고 첫 실행에 영어 영상을 읽는다.
+    for (const language of ['korean', 'japanese', 'french', 'spanish']) {
+        const app = makeApp({ language }), host = makeHost(), loaded = [], intro = createIntroExtensions(host, { load: async name => { loaded.push(name); return MOVIE; }, now: () => 0 });
+        assert.equal(intro.extensions['intro.available'](app), true); assert.equal(intro.extensions['intro.start'](app), true); assert.equal(host.marks, 1); await settle(); assert.deepEqual(loaded, ['englishintro2x.smk']); intro.dispose(app);
+        assert.equal(intro.extensions['intro.open'](app, `C:\\x\\${language}intro2x.smk`), true); intro.dispose(app); // 편집에서 돌아오는 길도 같다.
+    }
+    assert.equal(resolveMovie('MOVIE/englishintro2x.smk', both), 'englishintro2x.smk'); assert.equal(resolveMovie('MOVIE/germanintro2x.smk', both), 'germanintro2x.smk'); assert.equal(resolveMovie('germanintro2x.smk', ['englishintro2x.smk']), null);
+    assert.equal(resolveMovie('koreanintro2x.smk', [...both, 'koreanintro2x.smk']), 'koreanintro2x.smk'); assert.equal(resolveMovie('other.smk', both), null); assert.equal(resolveMovie('intro2x.smk', both), null); assert.equal(resolveMovie('', both), null);
 });
 
 test('벽시계 재생은 원래 간격으로 장을 넘기고 마지막 장 앞에서 끝난다', async () => {

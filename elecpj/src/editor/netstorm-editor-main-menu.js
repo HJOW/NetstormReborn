@@ -61,7 +61,7 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
     });
 }
 
-// State3가 같은 Poll에서 즉시 요청한 인트로도 원문 부모에 맡긴다. 현재 언어의 영상이 없으면 원문의 열기 실패와 같이 재생기 없이 메뉴로 넘어간다.
+// State3가 같은 Poll에서 즉시 요청한 인트로도 원문 부모에 맡긴다. 현재 언어의 영상이 없으면 영어 영상을 쓰고(D14), 그것도 없으면 원문의 열기 실패와 같이 재생기 없이 메뉴로 넘어간다.
 // 재생 장치는 메인 메뉴 단추와 같은 확장(intro.open·intro.active·intro.mark)이다. (2026-12-26 E3035)
 export function installNetstormEditorIntro(app, context, devices, state, controls = {}) {
     const { gameplay, storage, local } = context;

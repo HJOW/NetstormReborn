@@ -69,10 +69,10 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot 'source-pack
     }
 }
 
-# 원본 지도·서버 목록을 에셋 자리에 담는다(원본은 읽기만 한다). 배포본에서 다시 만들 때는 그 사본을 읽는다.
-$MapRoot = Join-Path $RepoRoot 'originals\d'
-if (-not (Test-Path -LiteralPath $MapRoot)) { $MapRoot = Join-Path $RepoRoot 'assets\original-maps\d' }
-if (-not (Test-Path -LiteralPath (Join-Path $MapRoot '!rootservers.dat'))) { throw '원본 지도 폴더가 없습니다: originals/d 또는 assets/original-maps/d 에 !rootservers.dat와 지도를 두세요.' }
+# 원본 지도·서버 목록의 사본을 같은 자리에 담는다. 사본이 없을 때만 원본 폴더를 읽는다(원본은 읽기만 한다).
+$MapRoot = Join-Path $RepoRoot 'assets\original-maps\d'
+if (-not (Test-Path -LiteralPath $MapRoot)) { $MapRoot = Join-Path $RepoRoot 'originals\d' }
+if (-not (Test-Path -LiteralPath (Join-Path $MapRoot '!rootservers.dat'))) { throw '원본 지도 폴더가 없습니다: assets/original-maps/d 에 !rootservers.dat와 지도를 두세요.' }
 # 폴더 바로 아래의 지도·언어 파일과 서버 목록만 고른다.
 foreach ($file in Get-ChildItem -LiteralPath $MapRoot -File) {
     if ($file.Name -ne '!rootservers.dat' -and $MapExtensions -notcontains $file.Extension.ToLowerInvariant()) { continue }

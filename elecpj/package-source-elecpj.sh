@@ -56,11 +56,11 @@ while read -r kind path pattern; do
     esac
 done < "$work/list"
 
-# 원본 지도·서버 목록을 에셋 자리에 담는다(원본은 읽기만 한다). 배포본에서 다시 만들 때는 그 사본을 읽는다.
-maps=originals/d
-[ -d "$root/$maps" ] || maps=assets/original-maps/d
+# 원본 지도·서버 목록의 사본을 같은 자리에 담는다. 사본이 없을 때만 원본 폴더를 읽는다(원본은 읽기만 한다).
+maps=assets/original-maps/d
+[ -d "$root/$maps" ] || maps=originals/d
 if [ ! -f "$root/$maps/!rootservers.dat" ]; then
-    echo '원본 지도 폴더가 없습니다: originals/d 또는 assets/original-maps/d 에 !rootservers.dat와 지도를 두세요.' >&2; exit 1
+    echo '원본 지도 폴더가 없습니다: assets/original-maps/d 에 !rootservers.dat와 지도를 두세요.' >&2; exit 1
 fi
 (cd "$root/$maps" && find . -maxdepth 1 -type f) > "$work/found"
 # 폴더 바로 아래의 지도·언어 파일과 서버 목록만 고른다.

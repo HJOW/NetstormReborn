@@ -1,9 +1,9 @@
 // 원본 CD의 인트로 영상을 게임 화면에서 재생하는 장치다(elecpj 전용). cpppj RawMovieControls·NativeIntroState와 같은 순서로 동작한다.
 // 사용: const intro = createIntroExtensions(host); 확장 묶음에 `...intro.extensions`를 넣고, 준비된 앱에 intro.ready(app), 반납할 앱에 intro.dispose(app)을 부른다.
 //   - 첫 실행(options.cfg의 intro가 0이거나 없음): '클릭하여 시작' 뒤, 메인 메뉴 앞에서 한 번 재생하고 intro=1을 저장한다.
-//   - 메인 메뉴의 Intro 단추: 현재 언어의 영상 파일이 있을 때만 보이며 언제든 다시 재생한다.
+//   - 메인 메뉴의 Intro 단추: 재생할 영상 파일이 있을 때만 보이며 언제든 다시 재생한다.
 //   - 마우스 왼쪽·오른쪽 단추, ESC, Space를 누르면 바로 끝난다. 영상은 원래 크기로 가운데에 놓고 바깥은 검게 둔다.
-// 원본 CD에는 영어·독일어 영상만 있다. 다른 언어는 cpppj처럼 재생 없이 넘어가고 단추도 보이지 않는다(공통 결정 D14 보류).
+// 원본 CD에는 영어·독일어 영상만 있다. 영상이 없는 다른 언어는 cpppj·dotnetpj와 같이 영어 영상을 쓴다(2026-12-26 E3036, 사용자 결정 D14).
 // (2026-12-26 E3035: 사용자 요청으로 결정 D-EL-2의 "당분간 제외"를 풀고 추가)
 import { SmackerDecoder } from './smacker-decoder.js';
 import { reportGameError } from '../../../webpj/www/platform/error-reporting.js';
@@ -21,6 +21,14 @@ const BLOCKED_EVENTS = Object.freeze(['pointerdown', 'pointerup', 'pointercancel
 
 // 설정의 introMovie 경로에서 파일 이름만 꺼낸다. 사용: movieFileName('C:\\NS\\MOVIE\\englishintro2x.smk') → 'englishintro2x.smk'
 export function movieFileName(path) { return String(path ?? '').split(/[\\/]/u).pop().toLowerCase(); }
+
+// 재생할 영상 이름을 고른다. 현재 언어의 <언어>intro2x.smk가 없으면 영어 영상이며, 쓸 영상이 없으면 null이다.
+// 영어·독일어와 다른 이름의 사용자 지정 영상은 바꾸지 않는다. 사용: resolveMovie(경로, ['englishintro2x.smk']) (2026-12-26 E3036: cpppj CP1584 ResolveIntroMovie와 같은 규칙)
+export function resolveMovie(path, files) {
+    const name = movieFileName(path), language = /^(.+)intro2x\.smk$/u.exec(name)?.[1];
+    if (files.includes(name)) return name;
+    return language && language !== 'german' && files.includes('englishintro2x.smk') ? 'englishintro2x.smk' : null;
+}
 
 // 팔레트에서 가장 어두운 색 번호를 고른다. 영상 바깥을 검게 칠할 때 쓴다.
 export function darkestColor(palette) {
@@ -201,8 +209,8 @@ export function createIntroExtensions(host, playerOptions = {}) {
     };
     // 앱의 재생 장치를 처음 쓸 때 만든다.
     const player = app => { let current = players.get(app); if (!current) { current = new IntroMoviePlayer(app, playerOptions); players.set(app, current); } return current; };
-    // 경로의 영상 파일이 실제로 있으면 이름을, 없으면 null을 돌려준다. 경로를 주지 않으면 현재 언어의 설정을 쓴다.
-    const movie = (app, path = app._gameData?.pathSpec('introMovie')) => { const name = movieFileName(path); return name && read().files.includes(name) ? name : null; };
+    // 경로의 영상 파일이 실제로 있으면 이름을, 없으면 null을 돌려준다. 경로를 주지 않으면 현재 언어의 설정을 쓴다. 영상이 없는 언어는 영어 영상이다.
+    const movie = (app, path = app._gameData?.pathSpec('introMovie')) => resolveMovie(path, read().files);
     // 원본처럼 영상을 열기 전에 봤음을 표시하고 options.cfg의 intro에 저장한다. 저장 실패는 재생을 막지 않는다.
     const mark = app => { app._gameData?.set('intro', 1); if (read().seen) return; state.seen = true; try { host.intro.markSeen(); } catch (error) { reportGameError('intro-movie', error, {}, '인트로 표시를 저장하지 못했습니다.'); } };
     const extensions = {

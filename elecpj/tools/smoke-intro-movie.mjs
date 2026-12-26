@@ -39,9 +39,9 @@ const labels = page => page.evaluate(() => window.netstorm._mainMenu.slots.map(s
 
 try {
     let page = await launch(); const clicked = Date.now(); await canvas(page).click();
-    if (language === 'korean') { await ended(page); assert.equal((await labels(page))[5], null); await page.screenshot({ path: path.join(output, 'menu.png') }); }
-    else {
-        await reach(page, 0); report.result.openMs = Date.now() - clicked; assert.equal(options.getIntroSeen(), true); await reach(page, 170);
+    {
+        // 한국어는 원본 영상이 없어 영어 영상을 쓴다(2026-12-26 E3036, D14).
+        await reach(page, 0); assert.equal((await status(page)).name, (language === 'german' ? 'german' : 'english') + 'intro2x.smk'); report.result.openMs = Date.now() - clicked; assert.equal(options.getIntroSeen(), true); await reach(page, 170);
         const first = await status(page), at = Date.now(); await page.screenshot({ path: path.join(output, 'intro.png') }); await page.waitForTimeout(4000);
         const second = await status(page), elapsed = (Date.now() - at) / 1000; report.result.play = { first, second, elapsed, moved: second.position - first.position }; assert.equal(second.clock, 'audio'); assert.ok(Math.abs(second.position - first.position - elapsed) < 0.35, '소리 시계와 실제 시간');
         assert.equal(await page.evaluate(() => window.netstorm.state), 'clickToStart'); assert.equal(await page.evaluate(() => window.netstorm._audio.musicMuteDepth), 1);
