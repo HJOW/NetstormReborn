@@ -12,15 +12,15 @@
     - 매개변수를 생략하면 실행 중에 입력을 받는다. 빈 값을 입력하면 취소로 보고 종료한다(종료 코드 0).
     - 폴더만 입력하면 그 폴더 안에 기본 파일명으로 만든다. 확장자를 생략하면 .zip 을 붙인다.
     - 기본 실행은 NetstormCpp 대상만 Release 증분 빌드해 모든 CMake 입력을 확인한다(-NoBuild 로 끈다).
-    - 게임 데이터는 기본적으로 저장소의 originals 폴더에서 읽기만 한다. 원본 파일은 수정하지 않는다.
+    - 게임 데이터는 기본적으로 저장소의 originals 폴더에서 읽기만 한다(없으면 assets\game-data). 원본 파일은 수정하지 않는다.
     - 사용자별 상태 파일(d\options.cfg, d\MyOnlineGame.fort, fullscreenStateFile.dat)은 넣지 않는다. 받은 사람의 첫 실행에서 새로 만들어진다.
 
 .PARAMETER OutputPath
     배포판 압축파일을 저장할 위치(파일명 포함). 생략하면 실행 중에 입력받는다.
 
 .PARAMETER GameSource
-    게임 데이터를 가져올 폴더. 기본값은 저장소의 originals 이다.
-    netstorm.tarc, Netstorm.exe, d, sound, music 이 들어 있어야 한다.
+    게임 데이터를 가져올 폴더. 기본값은 저장소의 originals 이고, 없으면 assets\game-data 이다.
+    netstorm.tarc, d, sound, music 이 들어 있어야 한다. 원본 Netstorm.exe 는 있으면 함께 넣는다.
 
 .PARAMETER ExePath
     묶을 클론 실행 파일. 기본값은 cpppj\build\bin\Release\Netstorm.exe 이다.
@@ -107,9 +107,15 @@ $DefaultExePath = Join-Path $CppRoot 'build\bin\Release\Netstorm.exe'
 $DefaultZipName = 'NetstormReborn-cpppj-{0}.zip' -f (Get-Date -Format 'yyyyMMdd')
 
 # 게임 데이터 원천에서 그대로 복사할 파일이다.
-# Netstorm.exe 는 실행하지 않고 아이콘·커서·로딩 그림 리소스를 읽는 자료로만 쓴다(ClientMain.cpp 의 LOAD_LIBRARY_AS_DATAFILE).
+# 원본 Netstorm.exe 는 원천에 있을 때만 아이콘·커서·로딩 그림을 읽는 자료로 함께 넣는다. 없으면 제품이 자체 리소스를 쓴다. (2026-12-27 CM-ORIG-4에서 필수에서 뺌)
 # netstorm.tarc 는 타입·지도·미션 아카이브이다. (2026-10-23 클라이언트가 읽는 파일을 소스에서 확인해 정함)
-$GameFiles = @('netstorm.tarc', 'Netstorm.exe')
+$GameFiles = @('netstorm.tarc')
+$OptionalGameFiles = @('Netstorm.exe')
+
+# 원본 폴더가 없는 체크아웃에서 쓰는 저장소의 게임 데이터다. 원본과 다른 것은 본문의 줄바꿈과 개발용 TEST02.fort뿐이다.
+# 지도·본문·서버 목록은 원본 바이트 그대로인 사본 폴더에 있으면 그쪽을 먼저 넣어, 원본 폴더로 만든 배포판과 같은 바이트가 되게 한다. (2026-12-27 CM-ORIG-4)
+$RepositoryGameData = Join-Path $RepoRoot 'assets\game-data'
+$OriginalMapCopies = Join-Path $RepoRoot 'assets\original-maps\d'
 
 # 게임 데이터 원천에서 통째로 복사할 폴더다. d 는 셰이프·팔레트·지도·미션·글꼴, sound 는 효과음, music 은 음악이다.
 # help/w는 별도이며 실제 인트로 MOVIE는 선택한 영상 원천에서 아래 Get-MovieItems가 추가한다.
@@ -125,7 +131,7 @@ $ExcludedRelativePaths = @('d/options.cfg', 'd/MyOnlineGame.fort')
 $ExcludedNamePatterns = @('*.php', 'fullscreenStateFile.dat', 'Thumbs.db', 'desktop.ini')
 
 # 게임 데이터 원천에 반드시 있어야 하는 파일(원천 기준 상대 경로)이다. 하나라도 없으면 불완전한 데이터로 보고 멈춘다. (2026-10-23 신규)
-$RequiredGameEntries = @('netstorm.tarc', 'Netstorm.exe', 'd/setup.cfg', 'd/_shapes.shp', 'd/gifcloud.col')
+$RequiredGameEntries = @('netstorm.tarc', 'd/setup.cfg', 'd/_shapes.shp', 'd/gifcloud.col')
 
 # 실행 파일이 가져올 수 있는 Visual C++ 런타임 DLL 이름이다.
 # 실행 파일 안에서 이름이 발견된 것만 동봉한다. UCRT(api-ms-win-crt-*)는 Windows 10/11 에 기본 포함되어 넣지 않는다. (2026-10-23 신규)
@@ -457,8 +463,8 @@ function New-ReadmeText {
         '  game\               게임 데이터 (원본 Netstorm 10.78)',
         '    netstorm.tarc, d\, sound\, music\, MOVIE\ (영상 원천이 있을 때)',
         '    Admin.server, Update.server, Guild.server  로컬 서버 명령 페이지',
-        '    Netstorm.exe      원본 실행 파일. 클론이 아이콘, 커서, 로딩 그림을 읽는 자료로만 쓰며',
-        '                      직접 실행하지 않습니다.',
+        '    Netstorm.exe      원본 실행 파일(없을 수도 있습니다). 클론이 아이콘, 커서, 로딩 그림을 읽는 자료로만',
+        '                      쓰며 직접 실행하지 않습니다. 없으면 클론에 든 같은 그림을 씁니다.',
         '  BUILD_INFO.txt      이 배포판을 만든 소스와 실행 파일 정보',
         '  LICENSE.txt         라이선스',
         '',
@@ -487,7 +493,7 @@ function New-ReadmeText {
         '%USERPROFILE%\Saved Games\Netstorm\Saves\options.cfg 와 fullscreenStateFile.dat 를 지우면 기본 설정으로 돌아갑니다.',
         '',
         '[알림]',
-        '- 첫 실행의 인트로는 동봉된 원본 언어별 SMK를 사용합니다. ESC/Space/좌우 클릭으로 건너뜁니다.',
+        '- 첫 실행의 인트로는 동봉된 원본 영어·독일어 SMK를 사용합니다(다른 언어는 영어 영상). ESC/Space/좌우 클릭으로 건너뜁니다.',
         '- 원본의 CD 전용 영상은 이 배포본에서 game\MOVIE에 동봉됩니다. 영상 원천이 없으면 생략됩니다.',
         '- 로컬 TCP/IP 멀티플레이와 재빌드된 로컬 서버 R.exe를 지원합니다. 실물 LAN과 전체 시나리오 자연 완주는 사용자 확인이 남아 있습니다.',
         '- 전투 중에는 기존 참가자 ID의 저장 복구만 지원하며 새 ID의 중도 참가는 지원하지 않습니다.',
@@ -496,7 +502,7 @@ function New-ReadmeText {
         '1. Extract the archive anywhere. Settings and saves go to %USERPROFILE%\Saved Games\Netstorm\, so the install folder may be read-only.',
         '2. Run the top-level Netstorm.exe (saved screen mode). Use Netstorm.bat to force window mode.',
         '3. Requires Windows 10/11 x64. The Visual C++ runtime DLLs are bundled in this folder.',
-        '4. game\Netstorm.exe is the original executable. The clone only reads its icon/cursor resources; do not run it directly.',
+        '4. game\Netstorm.exe, if present, is the original executable. The clone only reads its icon/cursor resources; do not run it directly.',
         '5. Delete %USERPROFILE%\Saved Games\Netstorm\Saves\options.cfg and fullscreenStateFile.dat to reset settings.',
         ('6. Korean: fonts\ ({0}, regular and bold) and lang\korean\xlat.korean and all 43 Korean bodies are bundled; pick Options > Language > Korean.' -f $KoreanFontSettings.family),
         '7. Japanese: the Noto Sans JP font, license, translation table and all 43 Japanese bodies are bundled; pick Options > Language > Japanese.',
@@ -670,6 +676,12 @@ function Get-GameItems {
     foreach ($name in $GameFiles) {
         Add-FileItem -Items $items -Entry ($prefix + '/' + $name) -Source (Join-Path $Source $name)
     }
+    # 원본 실행 파일은 원천에 있을 때만 넣는다.
+    foreach ($name in $OptionalGameFiles) {
+        if (Test-Path -LiteralPath (Join-Path $Source $name) -PathType Leaf) { Add-FileItem -Items $items -Entry ($prefix + '/' + $name) -Source (Join-Path $Source $name) }
+    }
+    # 저장소 데이터를 쓸 때만 원본 바이트의 지도 사본을 겹친다. 사용자가 지정한 다른 폴더의 내용은 바꾸지 않는다.
+    $useMapCopies = $Source.TrimEnd('\', '/') -ieq $RepositoryGameData -and (Test-Path -LiteralPath $OriginalMapCopies -PathType Container)
     # 실제 Client가 기본 폴더의 모든 TAFF를 등록하므로 추가 아카이브도 같은 게임 폴더에 동봉한다.
     foreach ($archive in [System.IO.Directory]::EnumerateFiles($Source, '*.tarc', [System.IO.SearchOption]::TopDirectoryOnly)) {
         $name = [System.IO.Path]::GetFileName($archive)
@@ -696,7 +708,20 @@ function Get-GameItems {
                 $skipped.Add($relative)
                 continue
             }
+            if ($useMapCopies -and [System.IO.Path]::GetDirectoryName($relative) -ieq 'd') {
+                $copy = Join-Path $OriginalMapCopies ([System.IO.Path]::GetFileName($file))
+                if (Test-Path -LiteralPath $copy -PathType Leaf) { $file = $copy }
+            }
             Add-FileItem -Items $items -Entry ($prefix + '/' + $relative) -Source $file
+        }
+    }
+    # 저장소 데이터에 없는 서버 목록(!rootservers.dat)처럼 사본 폴더에만 있는 파일도 넣는다.
+    if ($useMapCopies) {
+        $present = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+        foreach ($item in $items) { [void]$present.Add($item.Entry) }
+        foreach ($copy in ([System.IO.Directory]::GetFiles($OriginalMapCopies) | Sort-Object)) {
+            $relative = 'd/' + [System.IO.Path]::GetFileName($copy)
+            if (-not (Test-GameExcluded -Relative $relative) -and $present.Add($prefix + '/' + $relative)) { Add-FileItem -Items $items -Entry ($prefix + '/' + $relative) -Source $copy }
         }
     }
     # 원본 GIF를 보존하고 별도 RGB 타이틀을 게임 VFS의 같은 d 폴더에 동봉한다.
@@ -921,7 +946,11 @@ try {
     }
 
     # 2) 게임 데이터 원천을 정하고 항목을 모은다.
-    if ([string]::IsNullOrWhiteSpace($GameSource)) { $GameSource = Join-Path $RepoRoot 'originals' }
+    # 원본 폴더는 Git에 없다. 있으면 그대로 쓰고, 없는 새 체크아웃에서는 저장소의 게임 데이터를 쓴다. (2026-12-27 CM-ORIG-4)
+    if ([string]::IsNullOrWhiteSpace($GameSource)) {
+        $GameSource = Join-Path $RepoRoot 'originals'
+        if (-not (Test-Path -LiteralPath (Join-Path $GameSource 'netstorm.tarc') -PathType Leaf)) { $GameSource = $RepositoryGameData }
+    }
     $GameSource = [System.IO.Path]::GetFullPath($GameSource)
     $game = Get-GameItems -Source $GameSource
     $movies = Get-MovieItems -DataSource $GameSource -ExplicitSource $MovieSource

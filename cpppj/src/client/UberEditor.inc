@@ -271,7 +271,7 @@ o::LocalMissionParentResult UberGump::InstallIntroNativeState(std::uint32_t sele
     hooks.hideChat=[this] { if (commandGump_) static_cast<void>(rawButtons_->BubbleGump(commandGump_,0x02000088U,0,0)); };
     hooks.core=[this,&game] { game.player.fortMode=true;client_.CoreDataGlobals()->Select(game.player,0,1,1); };
     hooks.renderer=[this] { client_.InitializeNativeRendererView(); };hooks.hud=[this] { ApplyHudModeForState(1); };
-    hooks.moviePath=[this] { return client_.Configuration().PathSpec("introMovie"); };hooks.markIntro=[this] { client_.Configuration().Set("intro","1"); };
+    hooks.moviePath=[this] { return ResolveIntroMovie(client_.Configuration().PathSpec("introMovie"),[this](auto name) { return client_.Files().Probe(name); }); };hooks.markIntro=[this] { client_.Configuration().Set("intro","1"); };
     hooks.openMovie=[this](auto name) {
         const std::filesystem::path path(std::u8string(reinterpret_cast<const char8_t*>(name.data()),name.size()));const auto actual=path.is_absolute() ? path : client_.GameDirectory()/path; // Windows10/11의 한글 설치 경로는 원본 ANSI 대신 UTF-8/W 경로로 연다.
         auto& movies=rawButtons_->Menus()->EnableMovies(MovieDevices());static_cast<void>(movies.Open(actual)); // 원문은 실제 열기 실패도 State40으로 진행한다.

@@ -7,8 +7,14 @@
 #include "client/ClientMain.h"
 #include "client/RawCursorPreviews.h"
 #include "client/RawSurfaceWorld.h"
+#include "client/Cursor.h"
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
 #include <type_traits>
+#include <vector>
 
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
@@ -83,4 +89,16 @@ TEST_CASE(CursorPreviewDword_CancelRejectsAfterOriginalPrefix) {
 TEST_CASE(CursorPreviewDword_FirstMenuActualCancelClearsWholeWord) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);Client client(CursorOwnerOptions());auto globals=client.GameplayGlobals();auto surface=MakeRawSurfaceStorage(assets.game,globals->Authority(),globals->GameAux());auto& camera=globals->Camera();std::uint32_t redraw{},revision{};camera.InitializeNativeRenderer(1024,768,256,redraw,revision);SetCameraViewWorld(camera.Snapshot(),5,5);globals->cursor.preview=0xffffffffU;globals->cursor.lockDepth=1;const auto* address=&globals->cursor.preview;Renderer renderer(128,128);std::uint32_t queried{};
     CancelClientCursorForState(client,*surface,{},[&]() -> Renderer& { ++queried;return renderer; });CHECK(queried==2 && globals->cursor.preview==0 && &globals->cursor.preview==address && globals->cursor.lockDepth==1 && globals->CursorGlobals().Lifecycle().previewCount==0);
+}
+
+// 제품에 넣은 커서 18개가 저장소의 원본 RT_CURSOR 바이트와 같고 리소스 목록에 모두 있는지 본다. 원본 EXE가 없는 배포판이 이 자료를 쓴다. (2026-12-27 CP1584, CM-ORIG-4)
+TEST_CASE(ClientCursorGlobals_EmbeddedCursorsMatchOriginalBytes) {
+    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path();const auto read=[](const std::filesystem::path& path) { std::ifstream input(path,std::ios::binary);return std::string(std::istreambuf_iterator<char>(input),{}); };
+    std::vector<std::string> originals;for (int image=3;image<=20;++image) originals.push_back(read(root/"assets/game-data/cursors"/("RT_CURSOR_"+std::to_string(image)+".bin"))); // 핫스팟4바이트와 DIB304바이트다.
+    const auto script=read(root/"cpppj/src/app/ProductVersion.rc");std::vector<std::string> embedded;
+    for (std::size_t index=1;index<kCursorResources.size();++index) { // 번호0은 아직 정하지 않은 모양이라 자료가 없다.
+        const auto id=std::to_string(kCursorResources[index]);const auto file=read(root/"cpppj/src/app/cursors"/("cursor-"+id+".cur"));CHECK(file.size()==22+304);if (file.size()!=326) continue;
+        embedded.push_back(file.substr(10,4)+file.substr(22));CHECK(script.find("\n"+id+" CURSOR \"app/cursors/cursor-"+id+".cur\"")!=script.npos);
+    }
+    std::sort(originals.begin(),originals.end());std::sort(embedded.begin(),embedded.end());CHECK(originals==embedded && originals.front().size()==308);
 }

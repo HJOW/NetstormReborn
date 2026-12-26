@@ -103,7 +103,7 @@ def resolve_source(relative):
         return ROOT / 'shared/modding' / edition / 'examples' / name
     if relative.startswith('game/'):
         rest = relative[len('game/'):]
-        candidates = [ROOT / 'originals' / rest]
+        candidates = [ROOT / 'originals' / rest] if not REPOSITORY_DATA else [ROOT / 'assets/original-maps' / rest, ROOT / 'assets/game-data' / rest]  # 원본 폴더 없이 만든 ZIP은 저장소 사본과 대조한다(2026-12-27 CM-ORIG-4).
         if rest == 'd/titleMenu2x.bmp':  # 기본 자료에 없으면 배포기가 추가하는 고해상도 이미지다.
             candidates.append(ROOT / 'assets/game-data' / rest)
         if Path(rest).parent.as_posix()=='d' and Path(rest).suffix.lower()=='.type': # 선택 원천의 일반 파일이 없으면 클론 TYPE를 동봉하는 배포 순서다.
@@ -162,6 +162,10 @@ def expected_mod_generated(relative):
     return None
 
 
+# ZIP이 원본 폴더 대신 저장소의 게임 데이터로 만들어졌는지 여부다. BUILD_INFO.txt의 원천 표시로 정한다. (2026-12-27 CM-ORIG-4)
+REPOSITORY_DATA = False
+
+
 def main():
     """ZIP 전체를 대조하고 결과를 출력/저장한다. 문제가 있으면 종료 코드 1이다."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -178,6 +182,9 @@ def main():
         names = [info.filename for info in archive.infolist()]
         report['entries'] = len(names)
         prefix = PACKAGE_ROOT + '/'
+        global REPOSITORY_DATA
+        REPOSITORY_DATA = b'original 10.78 files from "assets\\game-data"' in archive.read(prefix + 'BUILD_INFO.txt')
+        report['repositoryData'] = REPOSITORY_DATA
         present = set()
         for info in archive.infolist():
             if info.is_dir():
@@ -212,7 +219,7 @@ def main():
                 report['mismatches'].append(relative + ' != ' + str(source))
             else:
                 report['verified'] += 1
-        report['missingRequired'] = [name for name in REQUIRED if name not in present]
+        report['missingRequired'] = [name for name in REQUIRED if name not in present and not (REPOSITORY_DATA and name == 'game/Netstorm.exe')]  # 저장소에는 원본 실행 파일이 없고 제품 자체 리소스가 대신한다.
         # 글꼴 내장 검사: exe 안의 글꼴 시그니처 개수다(TrueType 시그니처는 우연 일치가 많아 TTC/WOFF2/OTF만 센다).
         exe = archive.read(prefix + 'Netstorm.exe')
         for signature, label in FONT_SIGNATURES.items():

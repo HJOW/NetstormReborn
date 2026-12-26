@@ -34,3 +34,23 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 144 ICON "app/Netstorm-16.ico"
 // 원본 RT_BITMAP147의 DIB 바이트를 보존한 초기 로딩 그림이다. 원본 EXE를 동봉하지 않은 설치에서 대체 리소스로 쓴다.
 147 BITMAP "app/Loading-147.bmp"
+// 원본의 커서 18개를 원래 그룹 ID로 포함한다(Cursor.h의 kCursorResources). 원본 EXE가 없는 설치에서 같은 모양·핫스팟을 쓴다.
+// .cur는 assets/game-data/cursors의 원본 RT_CURSOR 바이트에 파일 머리말만 붙인 것이다. (2026-12-27 CP1584, CM-ORIG-4)
+107 CURSOR "app/cursors/cursor-107.cur"
+108 CURSOR "app/cursors/cursor-108.cur"
+109 CURSOR "app/cursors/cursor-109.cur"
+110 CURSOR "app/cursors/cursor-110.cur"
+111 CURSOR "app/cursors/cursor-111.cur"
+113 CURSOR "app/cursors/cursor-113.cur"
+115 CURSOR "app/cursors/cursor-115.cur"
+116 CURSOR "app/cursors/cursor-116.cur"
+117 CURSOR "app/cursors/cursor-117.cur"
+129 CURSOR "app/cursors/cursor-129.cur"
+130 CURSOR "app/cursors/cursor-130.cur"
+131 CURSOR "app/cursors/cursor-131.cur"
+132 CURSOR "app/cursors/cursor-132.cur"
+133 CURSOR "app/cursors/cursor-133.cur"
+134 CURSOR "app/cursors/cursor-134.cur"
+136 CURSOR "app/cursors/cursor-136.cur"
+141 CURSOR "app/cursors/cursor-141.cur"
+148 CURSOR "app/cursors/cursor-148.cur"

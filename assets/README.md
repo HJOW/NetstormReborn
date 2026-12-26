@@ -8,7 +8,8 @@
 | --- | --- |
 | `game-data/netstorm.tarc` | 타입 정의·기본 지도·미션·언어표 246개를 담은 TAFF 데이터 아카이브 |
 | `game-data/d/` | 최초 1,102개 파일: 셰이프, 팔레트, 메뉴 GIF, 지도 432개, 영어·독일어 미션/도움말, 글리프 자료, 기본 설정. 원본 분석용 커스텀 맵 `TEST01`·`TEST02`의 `.fort`·`.english`(`originals/d/`의 복사본)를 더했다 — `--test-battle TEST01/TEST02`와 통합 테스트가 쓴다 |
-| `game-data/cursors/` | 원본 RT_CURSOR 단색 리소스 5개. 화살표·금지·사제 이동·신전·건물 배치의 그림/핫스폿([출처](game-data/cursors/README.md)) |
+| `game-data/cursors/` | 원본 RT_CURSOR 단색 리소스 18개의 그림/핫스폿([출처](game-data/cursors/README.md)). cpppj 실행 파일의 커서 리소스도 이 바이트로 만들었다 |
+| `original-maps/d/` | 원본 `originals/d`의 지도 432개·영어/독일어 본문·`!rootservers.dat`의 사본(1,017개, 원본 바이트 그대로). elecpj의 Edit 맵 목록·배포판과, 원본 폴더가 없을 때의 cpppj 배포판이 읽는다. 고치지 않는다 |
 | `game-data/sound/` | 효과음 WAV 218개 |
 | `game-data/music/` | RIFF WAV 형식의 음악 MUS 9개 |
 | `migration-manifest.json` | 최초 이관한 1,327개 파일의 상대 경로·크기·SHA-256 |

@@ -51,7 +51,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | Tutorial next-step guidance | ✅ | ◐ checked at each aspect ratio and in the distribution build; full screen and later steps not checked | ✅ | ✅ |
 | Long press as right click | ✅ piece-rotation substitute on hold | ✅ piece-rotation substitute on hold | ✅ including the piece-rotation button | ✅ including the piece-rotation button |
 | At least two production-deck columns (over 24 units) | ✅ | ✅ checked in the editor and LAN; mission deck not checked | ✅ | ✅ |
-| First-run intro movie (English, German) | ✅ | ✅ | — | ✅ not yet run on Linux or macOS |
+| First-run intro movie (English, German; other languages use the English one) | ✅ | ✅ | — | ✅ not yet run on Linux or macOS |
 | Final victory ending | ✅ | ✅ natural completion not verified | ✅ | ✅ |
 | Enhanced assets (upscaled graphic assets) | — | ✅ double-size artwork, selectable in Options | — | ✅ shares dotnetpj's assets; not yet run on Linux or macOS |
 | Improved enemy AI (Hard and Very Hard) | ✅ | ✅ | ✅ | ✅ |
@@ -67,7 +67,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 ## Recent shared fixes
 
 - **Enemy AI (2026-12-24 to 12-26, all four editions):** the enemy AI can no longer produce units without enough storm power, and Hard and Very Hard use an improved AI. It has not been shown yet that the improved AI wins more often.
-- **Documents and data (2026-12-26):** [mod development documents](moddev/README.md) and [game help](helps/index.html) were added in Korean, English and Japanese. The original game folders were taken out of the repository, and the intro movies the build needs are now in `cpppj/assets/MOVIE/`.
+- **Documents and data (2026-12-26):** [mod development documents](moddev/README.md) and [game help](helps/index.html) were added in Korean, English and Japanese. The original game folders were taken out of the repository, and the files that building and packaging need are now in the repository: the intro movies in `cpppj/assets/MOVIE/` and the editor maps in `assets/original-maps/`.
 - **Five difficulty levels (2026-12-21, all four editions):** Very Easy and Very Hard join Easy, Normal and Hard. The two new levels stay hidden until set campaign results unlock them permanently (losing an early campaign, clearing Final Confrontation), and Reset All hides them again. The harder levels lower geyser storm power and give the enemy AI more starting funds and resource gatherers.
 - **Unit production costs (2026-12-21, all four editions):** the Sun disc Thrower now costs 200 SP instead of 300 and the Stone Tower 300 SP instead of 400. The values live in the existing unit definition files (`.type`).
 - **Known multiplayer bugs (2026-12-21 to 12-22, cpppj → elecpj and dotnetpj):** acid barricade rotation on remote screens, the SP paid for crystals dropped by bulfs, keeping the fort record when the host quits, and remote HP bars were checked over real two-player connections and either fixed or found not to reproduce any more.
@@ -112,7 +112,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | `docs/` | Analysis evidence, reconstruction, build, gameplay and verification notes |
 | `moddev/`, `helps/` | Mod development documents (tutorial and API) and game help for players, in Korean, English and Japanese |
 | `tools/`, `analyzeManager/` | Static analysis, original-game observation and verification tools |
-| `originals/`, `originalCD/` | Original version 10.78 and CD version 10.72 analysis material. Not in Git since December 26, 2026, so prepare it yourself if needed. Building the four editions does not need it, but packaging cpppj and elecpj, elecpj's Edit map list, and some tests that compare with the original, need `originals/`. |
+| `originals/`, `originalCD/` | Original version 10.78 and CD version 10.72 analysis material. Not in Git since December 26, 2026, so prepare it yourself if needed. Building and packaging the four editions does not need it, but some tests that compare with the original need `originals/`. |
 | `originalPatches/` | The 10.37 → 10.62 patch (NSP1062). Not in Git since December 26, 2026. The original 10.37 comparison material (`original1037/`) was removed from the repository on December 3, 2026; only the analysis documents remain |
 | `extracted/` | Refined decompilation output and raw build/test logs. Not in Git, so present only on the PC that produced it. |
 | `screenShots/`, `playingVideos/`, `originalFanGame/` | Screenshot, recording and fan-game references. Large recordings and fan-game code are excluded from Git and may be absent on a given PC. |
@@ -186,7 +186,7 @@ Run CTest after building the combined tests. See the [handover](LEFT_JOBS.md) fo
 
 ## Building and running the distributable archive
 
-Use the script below to create a distributable archive containing the executables, Visual C++ runtime, game data, Korean/Japanese/German/French/Spanish translations, external fonts/licenses, QuickJS/FSR licenses and launchers. Omitting the output path prompts for one; an empty answer cancels. See [C++ build, section 7](docs/cpp-build.md) for layout and options. The game data is read from `originals/`, which is not in the repository, so the archive must be made on a PC that has that folder.
+Use the script below to create a distributable archive containing the executables, Visual C++ runtime, game data, Korean/Japanese/German/French/Spanish translations, external fonts/licenses, QuickJS/FSR licenses and launchers. Omitting the output path prompts for one; an empty answer cancels. See [C++ build, section 7](docs/cpp-build.md) for layout and options. The game data is read from `originals/` if that folder exists, and otherwise from `assets/` in the repository.
 
 On the receiving PC, extract the archive and run `Netstorm.exe`, `Netstorm-SavedMode.bat` (saved display mode) or `Netstorm.bat` (forced windowed mode). Settings, progress and captures are written under `%USERPROFILE%\Saved Games\Netstorm\`, allowing a read-only install folder. Use Reset All in Options to reset settings/progress.
 

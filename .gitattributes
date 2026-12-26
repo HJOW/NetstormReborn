@@ -3553,3 +3553,6 @@ elecpj/tests/fixtures/cpp-lan-socket-input-e2937/** -text whitespace=-blank-at-e
 assets/enhanced/pack-2x/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 # 인트로 영상 두 개는 원본 바이트 그대로 보존한다.
 cpppj/assets/MOVIE/*.smk binary
+# elecpj Edit이 읽는 원본 지도·본문·서버 목록의 사본도 원본 바이트 그대로 보존한다.
+assets/original-maps/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+cpppj/src/app/cursors/*.cur binary

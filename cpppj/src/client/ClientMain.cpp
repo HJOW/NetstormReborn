@@ -387,7 +387,8 @@ int Client::Run() {
         if (!resources_ && std::filesystem::exists(path))
             resources_ = LoadLibraryExW(path.c_str(), nullptr, LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE);
     }
-    const HMODULE resources = static_cast<HMODULE>(resources_);
+    // 원본 실행 파일이 없으면 같은 ID로 넣어 둔 제품 자체 리소스를 쓴다. (2026-12-27 CP1584: 원본 폴더 없이 만든 배포판에서도 아이콘·커서가 같게)
+    const HMODULE resources = static_cast<HMODULE>(resources_ ? resources_ : instance_);
 
     WNDCLASSEXA windowClass{};
     windowClass.cbSize = sizeof windowClass;
@@ -496,7 +497,7 @@ int Client::Run() {
     renderer_ = std::make_unique<Renderer>(screenWidth_, screenHeight_,options_.edition);
     kencloudGlobals_->BindRenderer(renderer_.get()); // Native renderer 존재 관문은 실제 현재 장치와 같은 수명을 사용한다.
     InitializeNativeRendererView();
-    cursor_ = std::make_unique<Cursor>(resources_, window_);
+    cursor_ = std::make_unique<Cursor>(resources_ ? resources_ : instance_, window_); // 원본 EXE가 없으면 제품에 넣은 같은 커서 18개다.
     if ((mode & ScreenMode::kSoftwareMouse) != 0) cursor_->BuildSoftware(screen_->Palette());
     screen_->ShowCursor(true);
     if (!PumpMessages()) return 0;
@@ -848,7 +849,7 @@ void Client::InterpretNetworkOptions() {
     connectionGlobals_->PacketDelays()->SelectLag(configuration_.GetInt("lag")); //435220의1/2/3만 현재 선택 분포를 바꾸고 누락/다른 값은 보존한다.
 } //현재 DWORD를 signed ReadInt 임시값으로 전달하고 같은 비트를 쓰며 참조 별칭이나 누락 기본값 재설정을 만들지 않는다.
 // 최초 감지는 영상 내용을 읽거나 디코더를 열지 않는다. 감지 뒤 옵션 변경이 이 값을 자동으로 덮지 않는다.
-void Client::DetectIntroAvailability() { DetectIntroMovie(localStateGlobals_->IntroAvailable(),[this] { std::string path;configuration_.ReadString("introMovie",path);return path; },[this](auto name) { return files_.Probe(name); }); }
+void Client::DetectIntroAvailability() { DetectIntroMovie(localStateGlobals_->IntroAvailable(),[this] { std::string path;configuration_.ReadString("introMovie",path);return ResolveIntroMovie(std::move(path),[this](auto name) { return files_.Probe(name); }); },[this](auto name) { return files_.Probe(name); }); }
 void Client::InterpretOwnerColorOptions() { // 준비 전의 원문 무시와 현재 DWORD·같은 전체 dirty 증가를 보존한다.
     colorSortInput_->OwnerTables()->SetEnabled(std::bit_cast<std::uint32_t>(configuration_.GetInt("useBanners")),kencloudGlobals_->WorldRedraw());
 }

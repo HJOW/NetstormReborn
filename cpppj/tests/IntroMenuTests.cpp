@@ -43,6 +43,19 @@ TEST_CASE(IntroMenu_DetectionZeroStoreCurrentPathAndPartialFailure) {
     value=9;failed=false;try { DetectIntroMovie(value,[] { return "intro.smk"; },[](auto)->std::uint32_t { throw std::runtime_error("probe"); }); }catch (const std::runtime_error&) { failed=true; }CHECK(failed && !value);
 }
 
+// 영상이 없는 언어만 같은 폴더의 영어 영상으로 바꾸고 영어·독일어·사용자 영상·다른 이름은 그대로 둔다. (2026-12-26 CP1584, D14)
+TEST_CASE(IntroMenu_MissingLanguageUsesEnglishMovie) {
+    const std::string folder="C:\\게임/MOVIE\\";std::vector<std::string> files,calls; // 있는 파일과 조회한 이름이다.
+    const auto probe=[&](std::string_view name) { calls.emplace_back(name);return static_cast<std::uint32_t>(std::count(files.begin(),files.end(),std::string(name))); };
+    files={folder+"englishintro2x.smk",folder+"germanintro2x.smk"};
+    for (const auto* language:{"korean","japanese","french","spanish","KOREAN"}) CHECK(ResolveIntroMovie(folder+language+"intro2x.smk",probe)==folder+"englishintro2x.smk"); // 원본 영상이 없는 네 언어와 대문자 이름이다.
+    CHECK(ResolveIntroMovie("koreanintro2x.smk",[](auto name) { return name=="englishintro2x.smk" ? 3U : 0U; })=="englishintro2x.smk");
+    calls.clear();for (const auto* name:{"englishintro2x.smk","germanintro2x.smk","intro2x.smk","other.smk",""}) CHECK(ResolveIntroMovie(folder+name,probe)==folder+name);
+    CHECK(calls.empty()); // 바꿀 대상이 아니면 파일도 조회하지 않는다.
+    files={folder+"englishintro2x.smk",folder+"koreanintro2x.smk"};CHECK(ResolveIntroMovie(folder+"koreanintro2x.smk",probe)==folder+"koreanintro2x.smk");
+    files.clear();CHECK(ResolveIntroMovie(folder+"koreanintro2x.smk",probe)==folder+"koreanintro2x.smk" && ResolveIntroMovie(folder+"germanintro2x.smk",probe)==folder+"germanintro2x.smk");
+}
+
 // 원문00435de0의 독립 CPU 관측84행을 같은 명시 파일 장치로 재생해 전역/반환/조회 횟수를 대조한다.
 TEST_CASE(IntroMenu_IndependentNativeDetection84) {
     std::ifstream input(kIntroRoot/"cpppj/tests/fixtures/intro-menu-x86.tsv");CHECK(input.good());std::string line;std::size_t count{};
