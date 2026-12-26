@@ -44,7 +44,8 @@ public sealed class FileSpecQueryTests
     [Fact]
     public void ActualUnicodeSearchKeepsHostCurrentDirectoryAndRootedRelativePolicy()
     {
-        Assert.True(OperatingSystem.IsWindows()); string current = Environment.CurrentDirectory;
+        // Windows 파일 검색 장치를 직접 부르므로 다른 OS에서는 건너뛴다. 2026-12-27 CM-CI-2
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows 파일 검색 검사입니다"); string current = Environment.CurrentDirectory;
         string root = Path.Combine(Path.GetTempPath(), "Netstorm-FileSpec-" + Guid.NewGuid().ToString("N"), "한글😀"), data = Path.Combine(root, "d"); Directory.CreateDirectory(data); File.WriteAllBytes(Path.Combine(data, "하나😀.cfg"), [1]); File.WriteAllBytes(Path.Combine(data, "둘.cfg"), [2]);
         var hooks = FileSpecQuery.DirectoryHooks(root);
         // 일반 상대/루트 디렉터리만 있는 상대/같은 드라이브 상대가 같은 실제 게임 폴더를 검색한다.

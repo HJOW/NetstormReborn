@@ -325,6 +325,8 @@ R7-01 자동 데모([2.391](docs/dotnet-canon-2391-20261223.md)), R7-02 편집·
 
 R10-04의 네 장치가 한 항목에 묶여 있던 것을 이번 정리에서 R10-06~09로 분리했다. 구현 착수를 뜻하지 않는다.
 
+GitHub Actions의 Ubuntu에서 전체 빌드는 통과한다. `Netstorm.Client.Tests`는 미션 소리 장치 등이 Windows 전용이라 384건 실패 뒤 프로세스가 139로 끝나 CI의 Linux 시험에서 뺐다(2026-12-27, CM-CI-2). R10-02의 소리·화면 장치를 마련하면 `.github/workflows/ci.yml`의 Linux 시험에 다시 넣는다.
+
 <a id="dotnet-current-plan-20261028"></a><a id="05-실행-순서-r0r8"></a><a id="04-기존-dotnetpj-소스의-재수정-판정"></a><a id="decisions"></a><a id="08-사용자-확인이-필요한-것-확인-전까지-에이전트-기본값으로-진행"></a><a id="dotnet-user-decisions"></a>
 
 ## 2. 계속 유효한 결정

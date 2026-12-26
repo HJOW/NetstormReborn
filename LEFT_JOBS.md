@@ -19,7 +19,7 @@
 
 <a id="next-cp"></a>
 
-**재개 기준.** cpppj·공통의 자동 작업은 관찰 항목 [CM-BSOD-1](#cm-orig-1)뿐이다. CI 검사 수정 [CM-CI-1](#cm-orig-1)은 끝났고 원격 실행 결과만 사용자 확인으로 남았다. CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
+**재개 기준.** cpppj·공통의 자동 작업은 관찰 항목 [CM-BSOD-1](#cm-orig-1)뿐이다. CI 검사 수정 [CM-CI-1](#cm-orig-1)은 끝났고, 원격 실행의 Windows 실패 1건은 다음 실행 결과를 기다린다(CM-CI-2). CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
 
 - [ ] **CP-AIDEF-1 [보류] 방어·초반 경제 개선.** 사용자 답은 “나중에 결정”(2026-12-24)이다. 재개하면 위협 평가와 수집 우선순위를 조정하고 같은 시드·미션으로 기존/개선 전략을 비교한다. 승률 개선과 원본에서 달라진 범위를 기록해야 완료다. 옛 이름 CP-AI20-T2는 쓰지 않는다.
 - [ ] **CP-LPRC-5 [보류] 조각 회전 대체** — D11과 [0.13](#long-press-right-click).
@@ -51,7 +51,11 @@
 - [x] **CM-ORIG-3 원본 파일을 직접 읽는 시험(D15 ②, 2026-12-27).** 원본 폴더가 없어도 네 판본의 시험이 실패 없이 돈다. 10.78 자료를 읽는 시험은 저장소 사본을 읽고, 원본 `Netstorm.exe`나 CD판이 꼭 필요한 시험만 파일이 없을 때 건너뛴다(cpppj 27건, dotnetpj 10건, webpj 1건, elecpj 1건). 새 시험은 원본 폴더를 직접 읽지 말고 `cpppj/tests/OriginalInputs.h`, `dotnetpj/tests/Shared/OriginalInputs.cs`, `elecpj/tests/original-input.mjs`를 쓴다. `assets/game-data`에는 원본과 다른 파일(단가를 조정한 TYPE 두 개, 옛 `TEST02`, 줄바꿈이 다른 본문)이 있으므로 원본과 같다고 가정하지 않는다. [근거](docs/originals-free-build-20261227.md#original-tests)
 - [ ] **CM-BSOD-1 개발 PC 블루스크린과 `ClientOptionsDisk` 시험(2026-12-27, 관찰 중).** HJOW-Athlon에서 12월에 난 중지 오류 7건이 모두 `netstorm_tests.exe`의 `ClientOptionsDisk_*` 시험 도중에 났다. 사용자가 Acronis 보호를 끈 뒤에는 이 시험 20회와 전체 검사 7회에서 나지 않았다. 원인으로 확정하기에는 횟수가 적으므로, 이 PC에서 전체 검사를 돌리기 전에 문서와 작업을 저장하고 결과를 조사 기록에 한 줄씩 더한다. 완료 기준: 보호를 끈 상태의 전체 검사가 충돌 없이 20회 쌓이거나, 다시 충돌해 다른 원인으로 넘어간다. [조사 기록](docs/testing/windows-bsod-options-disk-20261227.md)
 - [x] **CM-CI-1 GitHub Actions의 경로 길이 검사(2026-12-27).** 검사가 첫 단계에서 멈추던 원인 세 가지를 고쳤다. (1) 파일명 40자·폴더 24자 상한에 5,732건이 걸렸다. 이름을 바꾸지 않고 상한을 64자로 맞췄다. 긴 경로 오류를 실제로 막는 상대경로 160자·절대경로 200자 기준은 그대로이고 넘는 파일이 없다([기준](docs/path-rules.md)). (2) 출력 인코딩이 cp1252인 환경에서는 한글을 쓰다가 `UnicodeEncodeError`로 끝났다. 도구가 UTF-8로 쓰게 했다. (3) `dotnetpj/build-smacker.ps1`·`build-script.ps1`은 `Visual Studio 17 2022` 생성기를 지정하는데 GitHub 안내에서 `windows-latest`가 Visual Studio 2026 이미지로 바뀌어, Windows 작업을 `windows-2022`로 고정했다. 확인(HJOW-Athlon): 검사 40,921개 위반 0·종료 0(cp1252 출력에서도 같음), 65자 이름은 거부, CI와 같은 cpppj 구성·전체 대상 빌드와 dotnetpj 솔루션 빌드 종료 0.
-- [ ] **CM-CI-2 [사용자] GitHub Actions 실제 실행 결과.** push한 뒤 Actions 화면에서 세 작업(dotnetpj Windows·Ubuntu, cpppj Windows)이 어디까지 가는지 확인한다. 이 PC에서는 원격 실행을 볼 수 없고, WSL에 디스크가 없어 Ubuntu의 dotnetpj 빌드·시험도 돌려 보지 못했다. 완료 기준: 세 작업의 결과를 받아, 실패한 단계가 있으면 후속으로 등록한다.
+- [ ] **CM-CI-2 [사용자] GitHub Actions 실제 실행 결과.** 첫 결과(2026-12-27, `20261227-09`)를 사용자가 전달했다. dotnetpj는 두 OS 모두 경로 검사와 빌드를 지나 시험에서 실패했다. cpppj 작업의 결과는 받지 못했다.
+  - **Ubuntu:** `Netstorm.Client.Tests` 384건 실패 뒤 시험 프로세스가 139로 죽었다. 전달받은 로그(일부 생략)의 실패는 모두 미션 소리 장치가 Windows 전용이라는 예외였다. 리눅스 지원은 미착수([R10](LEFT_JOBS.dotnetpj.md#r10-detail))이므로 CI의 Linux 작업은 전체 빌드와 OS에 매이지 않는 세 프로젝트(Core·Assets·Upscale) 시험만 한다. Windows 검색 장치를 부르는 Assets 시험 1건은 다른 OS에서 건너뛴다.
+  - **Windows:** Client 6,296건 중 1건 실패(통과 6,291·건너뜀 4). 받은 로그에 시험 이름이 없어 **원인은 미확정**이다. 이 PC에서 짧은 이름의 임시 폴더와 영어 문화권(6,296건), CPU 4개에 묶은 부하에서 시간 제한 시험 116건 6벌을 돌렸으나 재현되지 않았다. 남은 후보는 GitHub 러너의 관리자 권한·영어 ANSI 코드 페이지(1252)·소리 장치 없음·글꼴, 그리고 빈 포트를 고른 뒤 다시 여는 사이의 충돌이다.
+  - **진단 보강:** `tools/ci_test_failures.py`가 실패한 시험의 이름·오류를 마지막 단계와 실행 요약 화면에 모아 보여 준다.
+  - 완료 기준: 다음 실행에서 Windows 실패 시험의 이름을 확인해 고치고, dotnetpj 두 작업과 cpppj 작업이 끝까지 통과한다.
 
 
 <a id="cpp-end-handoff"></a>
