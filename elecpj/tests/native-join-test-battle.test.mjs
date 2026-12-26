@@ -31,9 +31,12 @@ test('직접 Join은 현재 생성 헤더와 seed0·NUL만40BYTE에 쓰고 할�
     Object.assign(game.gameAux().battleStartPeerHeader(),{message:27,protocol:0x81,length:65535});assert.throws(()=>joinNativeTestBattle(client,()=>null,{allocationBytes}),/UI State 부모/u);assert.equal(Buffer.from(packet).toString('hex'),'011bffff000000007800'+'a5'.repeat(30));
 });
 
+// 대조할 원본 실행 파일이다. 저장소에 담지 않으므로 없는 체크아웃에서는 이 대조만 건너뛴다(2026-12-27 D15 사용자 결정).
+const ORIGINAL_EXE=new URL('../../originals/Netstorm.exe',import.meta.url);
+
 // 직접 생성자 헤더는 원본 PE 초기값과 독립 owner/reset 수명으로 보존한다.
-test('직접1bh 생성 헤더는 보호 PE의 BYTE/BYTE/WORD이며 일반 reset이 바꾸지 않는다',()=>{
-    const exe=fs.readFileSync(new URL('../../originals/Netstorm.exe',import.meta.url)),pe=exe.readUInt32LE(0x3c),sections=exe.readUInt16LE(pe+6),optional=pe+24,base=exe.readUInt32LE(optional+28),table=optional+exe.readUInt16LE(pe+20);
+test('직접1bh 생성 헤더는 보호 PE의 BYTE/BYTE/WORD이며 일반 reset이 바꾸지 않는다',{skip:!fs.existsSync(ORIGINAL_EXE)&&'originals/Netstorm.exe 없음'},()=>{
+    const exe=fs.readFileSync(ORIGINAL_EXE),pe=exe.readUInt32LE(0x3c),sections=exe.readUInt16LE(pe+6),optional=pe+24,base=exe.readUInt32LE(optional+28),table=optional+exe.readUInt16LE(pe+20);
     // PE의 실제 섹션을 따라 원문 가상 주소의 파일 BYTE를 읽는다.
     const byte=(address)=>{for(let section=0;section<sections;section++){const at=table+section*40,rva=exe.readUInt32LE(at+12),size=exe.readUInt32LE(at+16);if(address-base>=rva&&address-base-rva<size)return exe[exe.readUInt32LE(at+20)+address-base-rva];}throw new Error('보호 PE 주소 없음');};
     const first=new GameAuxState(),second=new GameAuxState(),header=first.battleStartPeerHeader();assert.deepEqual(header,{message:byte(0x52ed78),protocol:byte(0x52ed79),length:byte(0x52ed7c)|(byte(0x52ed7d)<<8)});assert.deepEqual(header,{message:27,protocol:1,length:38});

@@ -1,4 +1,5 @@
 // 실제 Client 공급기가 현재 폴링/원문 바이트와 caller의 미복원 경계를 보존하는지 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/CampaignCursorClientEffects.h"
 #include "client/ClientMain.h"
@@ -7,7 +8,7 @@
 using namespace netstorm::client;
 // Run 없이 현재 장치 경계를 조립하고 현재 폴링 교체/원본 바이트 인코딩을 검증한다.
 TEST_CASE(CampaignCursorClientEffects_CurrentPollAndOriginalTextPreserveOtherEffects) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();
     Client client(std::move(options));RawButtonControls controls(netstorm::o::OriginalEdition::Patch1078);
     CampaignCursorEffects supplied;std::uint32_t selected{},closed{},sent{}; // 선택·팝업·전송은 caller의 실제 소비자를 그대로 빌린다.
     supplied.lifecycle.highlight=[&](std::uint32_t mode) { selected=mode; };

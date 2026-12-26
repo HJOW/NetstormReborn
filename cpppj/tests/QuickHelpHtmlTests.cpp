@@ -1,4 +1,5 @@
 // 제품 작성 전 동결한 전용 Help83행·추가 중첩3행과 실제 기본 HTML/링크/원본 파일을 대조한다.
+#include "OriginalInputs.h"
 #include "GumpRawSupport.h"
 #include "client/QuickHelpHtml.h"
 #include "o/BaseFile.h"
@@ -27,7 +28,7 @@ std::vector<PriestMenuArgument> Input(std::string_view source) {
 }
 // 실제 보호 도움말을 같은 디스크 우선 VFS에서 읽으며 게임/창을 생성하지 않는다.
 std::string Help() {
-    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";netstorm::o::BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");const auto bytes=files.Read("d/help.english");return {bytes.begin(),bytes.end()};
+    const auto root=::netstorm::test::PatchRoot();netstorm::o::BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");const auto bytes=files.Read("d/help.english");return {bytes.begin(),bytes.end()};
 }
 // native의 명시 고정%s/%d 서식과 같은 계약을 공급한다. 번역/정답 분기는 제품이 수행한다.
 std::string Print(std::string_view pattern,std::span<const PriestMenuArgument> arguments) {

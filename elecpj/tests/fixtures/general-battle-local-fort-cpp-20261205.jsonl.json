@@ -4,6 +4,7 @@
     "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6"
   },
   "exposureHeaderSha256": "a099bbf523b1fd3c7189cb0be637613187785dd88924ed70bcf3a8e3caae7977",
+  "replaySourceUpdate": "2026-12-27 D15: general-battle-local-fort-support.mjs 가 원본 입력을 originals 대신 저장소의 같은 바이트 사본에서 읽도록 바뀌어 해시를 갱신했다. 이전 14ef52f4b5572450f9038d0d79d5ac68679f51e3db555a80f8c268272068bf32. 관측값은 바꾸지 않았다.",
   "kind": "CPP actual RawCampaignSession::Impl::Login::LocalFort; same Session/Template/Player/Badges/Core/Technology/Deck; explicit inactive factory inputs; visibility-only header; no Run GUI sockets writes",
   "host": "HJOW-ATHLON",
   "node": "v26.13.0",
@@ -23,6 +24,6 @@
     "elecpj/tools/general-battle-local-fort-probe.cpp": "e2411702351d5fe69fb1c05742c3440063f097a69568c85d23dcfef19875cf4e",
     "elecpj/tools/general-battle-local-fort-oracle.mjs": "728a60d6b1c1c50fdfc5bfe3156ed4413d2e0007e177755232305cda2071239e",
     "elecpj/tools/general-battle-local-fort-oracle/CMakeLists.txt": "8535692f8f97b69bf8073a671765875d658499aad2c1aa6737be55067665157d",
-    "elecpj/tests/general-battle-local-fort-support.mjs": "14ef52f4b5572450f9038d0d79d5ac68679f51e3db555a80f8c268272068bf32"
+    "elecpj/tests/general-battle-local-fort-support.mjs": "69f1ea19474390056ebe166496325fefbd86e59c02f28a170c24fd690f46ea98"
   }
 }

@@ -11,7 +11,7 @@ import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conver
 import { RawFortBadgesGlobals } from '../../webpj/www/core/raw-fort-badges-globals.js';
 
 // 보호 원본은 읽기만 하며 검사마다 새 Template에 설치한다.
-const original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url));
+const original = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url));
 // 완성 레코드 대신 같은 실제 manager의 지형과 빈 원시 Objects/Technology 입력을 사용한다.
 function scene() {
     const calls = [], extension = makeExistingEditorWorldInstall(), o = campaignOwners({ worldInstall: extension, fortTypeConversion: new FortTypeConversionStorage(), fortBadges: new RawFortBadgesGlobals(), fortTechnologyUi: () => { calls.push('rank'); }, player: { log: (...args) => { calls.push(args); } }, production: { allocationBytes: (bytes) => bytes.fill(0x31), effects: { configInt: () => 0 } } });

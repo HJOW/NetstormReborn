@@ -1,4 +1,5 @@
 // 실제 Client의 초기 안내 DWORD/현재 옵션 writer/음향 결과의 동일 주소를 창 없이 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientAudio.h"
@@ -13,7 +14,7 @@ namespace { //보호 자산은 읽기만 하며 Run/Window/파일 저장을 호�
 using namespace netstorm::client;
 using namespace netstorm::o;
 // 비활성 실제 음향 계층을 사용하는 Client의 기존 headless 구성이다.
-ClientOptions MainMenuOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; }
+ClientOptions MainMenuOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; }
 static_assert(std::is_same_v<decltype(std::declval<ClientAudio&>().ResultState()),std::uint32_t&>); //mutable getter는 실제 DWORD를 직접 빌린다.
 static_assert(std::is_same_v<decltype(std::declval<const ClientAudio&>().ResultState()),const std::uint32_t&>); //const getter도 임시 사본을 반환하지 않는다.
 }

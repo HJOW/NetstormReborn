@@ -1,4 +1,5 @@
 // 실제 Client HTML 전역·20돌 버튼·ScrollingText/Slider/StyleText와 같은 공통 등록표 수명을 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/RawButtonControls.h"
@@ -10,7 +11,7 @@
 #include <sstream>
 using namespace netstorm::client;
 namespace { // 실제 소유자와 외부 입력 관측만 구성한다.
-ClientOptions HtmlOptions() { ClientOptions value;value.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";value.noAudio=true;return value; } // 창/소리/게임 루프 없이 Client 소유자를 만든다.
+ClientOptions HtmlOptions() { ClientOptions value;value.gameDirectory=::netstorm::test::PatchRoot();value.noAudio=true;return value; } // 창/소리/게임 루프 없이 Client 소유자를 만든다.
 struct HtmlScene { // 같은 보호 자산/글꼴/공통 노드/Client 전역을 유지한다.
     const netstorm::test::dudespawn::DudeAssets& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);Client client{HtmlOptions()};FontStore fonts{assets.files,"Arial"}; // 실제 자산과 장기 소유자다.
     RawButtonControls buttons{OriginalEdition::Patch1078,{[] { return 0.0; }}};RawMenuControls* menus{};InputQueue input; // 같은 공통 UI와 실제40칸 raw 큐다.

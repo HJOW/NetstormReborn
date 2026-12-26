@@ -1,4 +1,5 @@
 // 먼저 고정한 실제 PE 출력으로 마커·Zone의 폭/순서와 실제 Client 저장소 수명을 대조한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
@@ -34,7 +35,7 @@ struct StorageStop {};
 // 짧은 물리·잘못된 선택의 실제 호스트 예외만 관측한다.
 template<class F> bool StorageThrows(F&& function) { try { function();return false; }catch (const std::exception&) { return true; } }
 // 비활성 실제 Client를 구성하며 화면·장치를 만들지 않는다.
-ClientOptions StorageOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; }
+ClientOptions StorageOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; }
 }
 
 // signed 첫 관문·DWORD SID 산술·가상 복귀 뒤0·명시중단을 먼저 고정한86입력과 대조한다.

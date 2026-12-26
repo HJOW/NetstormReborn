@@ -1,3 +1,4 @@
+using Netstorm.Tests;
 using Netstorm.Assets;
 using Netstorm.Core.Original;
 
@@ -7,19 +8,12 @@ namespace Netstorm.Core.Tests;
 /// <summary>hpPerSec와PATCH전용signed모드/float공중피해를 실제원본선언과 비교한다.</summary>
 public sealed class RiftTypeDamageRateTests
 {
-    /// <summary>보호원본이 있는 실제저장소 루트를읽기전용으로 찾는다.</summary>
-    private static string Root()
-    {
-        // 실제원본 경계까지 부모를따라가며 파일을수정하지 않는다.
-        for (DirectoryInfo? current = new(AppContext.BaseDirectory); current is not null; current = current.Parent) if (File.Exists(Path.Combine(current.FullName, "originals", "Netstorm.exe"))) return current.FullName;
-        throw new DirectoryNotFoundException("보호원본 루트 없음");
-    }
     /// <summary>누락/기본0만 비교하지 않고 실제비영 자산선언과 내장초기0을 확인한다.</summary>
     [Theory]
     [InlineData(OriginalEdition.Patch1078)] [InlineData(OriginalEdition.Cd1072)]
     public void ProtectedDamageRatesMatchEveryOriginalAsset(OriginalEdition edition)
     {
-        string path = Path.Combine(Root(), edition == OriginalEdition.Patch1078 ? "originals" : "originalCD", edition == OriginalEdition.Patch1078 ? "netstorm.tarc" : "NETSTORM.TARC"); TaffArchive archive = TaffArchive.Open(path); IReadOnlyList<string> order = RiftTypeLoadOrder.Get(edition); List<RiftTypeSource> sources = []; List<RiftTypeDefinition> definitions = [];
+        string path = Path.Combine(OriginalInputs.Root(edition), edition == OriginalEdition.Patch1078 ? "netstorm.tarc" : "NETSTORM.TARC"); TaffArchive archive = TaffArchive.Open(path); IReadOnlyList<string> order = RiftTypeLoadOrder.Get(edition); List<RiftTypeSource> sources = []; List<RiftTypeDefinition> definitions = [];
         // 기대값의원본선언을타입표와독립해서읽는다.
         foreach (string name in order) { Assert.True(archive.TryFind("d/" + name + ".type", out TaffEntry entry)); var definition = RiftTypeDefinition.Parse(OriginalText.DecodeWindows1252(archive.Read(entry))); definitions.Add(definition); sources.Add(new(name, definition)); }
         var table = new RiftTypeTable(edition, sources); int positive = 0, airEnabled = 0, airPositive = 0;

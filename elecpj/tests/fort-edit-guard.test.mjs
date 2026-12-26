@@ -6,7 +6,7 @@ import { canOpenEditorFort } from '../src/editor/fort-edit-guard.js';
 
 // 고정 입력은 읽기만 하고 각 검사의 장치가 별도 바이트를 반환한다.
 const multiplayer = fs.readFileSync(new URL('./fixtures/nb14-generated-multiplayer.fort', import.meta.url));
-const editor = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url));
+const editor = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url));
 // 같은 출하 맵의 State+17만 1로 바꾼 격리 미션 분류 입력이다.
 const mission = Buffer.from(editor), state = 2 + mission.readUInt16LE(2) + 2; mission[state + 17] = 1;
 

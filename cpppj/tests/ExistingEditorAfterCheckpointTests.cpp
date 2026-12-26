@@ -1,4 +1,5 @@
 // PE 정적 순서에 근거한 적용후 제안 검사다. 전체 Editor 설치/GUI 성공을 대신하지 않는다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientLocalStateGlobals.h"
@@ -97,7 +98,7 @@ TEST_CASE(ExistingEditorAfterCheckpoint_ImmediateAndPartialFailureStayDistinct) 
 // 실제 Run 없는 Client getter/설정변경/반납과 다음 새Client의 BSS0을 구별한다.
 TEST_CASE(ExistingEditorAfterCheckpoint_ActualClientOwnsBlocksAndDeadline) {
     static_assert(std::is_same_v<decltype(std::declval<const Client&>().LocalStateGlobals()),const std::shared_ptr<ClientLocalStateGlobals>&>); //실제소유슬롯 provider만 사용한다.
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals"; //보호 archive 읽기만 하고 Run/창을 실행하지 않는다.
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot(); //보호 archive 읽기만 하고 Run/창을 실행하지 않는다.
     std::shared_ptr<ClientLocalStateGlobals> previous;std::weak_ptr<ClientLocalStateGlobals> life; //Client 소멸 뒤 빌린 소비자의 공유 수명을 검사한다.
     {
         Client client(options);previous=client.LocalStateGlobals();life=previous;auto state=previous->State(); //같은 Client 실제 소유자다.

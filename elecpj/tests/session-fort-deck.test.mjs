@@ -10,7 +10,7 @@ import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conver
 import { GameRandom } from '../../webpj/www/core/random.js';
 
 // 보존된 실제 원본은 읽기만 하며 각 검사owner가 자기 Template에 설치한다.
-const original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url));
+const original = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url));
 // 현재 물리DWORD만 읽는 독립 관측이다.
 const read = (bytes, offset) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
 // 같은 장기 Client 저장소와 실제 Session 생성자 구간을 준비한다. World Load는 실행하지 않는다.

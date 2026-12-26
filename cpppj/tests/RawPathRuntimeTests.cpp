@@ -1,4 +1,5 @@
 // 원본 Path의 전체 생성자 이미지·시간표·한 단계씩 움직이는 보간을 독립 native 결과와 비교한다.
+#include "OriginalInputs.h"
 #include "FormTypeInputs.h" // 공통 ProcessForm 생성이 읽는 원문 내장 생성자 주소를 입력에 명시한다.
 #include "RawSceneSupport.h"
 #include "o/RawPathProcess.h"
@@ -368,7 +369,7 @@ TEST_CASE(rawProcessRemoval_missing_process_guard) {
 #include "client/ClientGameplayGlobals.h"
 // 같은 Client checking과 실제 Kernel/Host의 자기 삭제 뒤 진단 복귀를 확인한다. 부모는 일반134다.
 TEST_CASE(PathHaltChecking_ActualClientHostDeletionAndCurrentDiagnostic) {
-    netstorm::client::ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;netstorm::client::Client client(std::move(options));
+    netstorm::client::ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;netstorm::client::Client client(std::move(options));
     for (const auto initial:{0U,0x80000000U,0xffffffffU}) { // 현재 진단0/상위비트/전체비트를 각각 같은 실제 Host에 연결한다.
         PathScene scene(OriginalEdition::Patch1078,false);auto& checking=client.GameplayGlobals()->AiDebug().Checking();checking=std::bit_cast<std::int32_t>(initial);scene.state.checking.Bind(checking);scene.haltCode=0;std::uint32_t diagnostics{};
         scene.haltDiagnostic=[&](auto expression,auto file,auto line) { CHECK(expression=="result == haltALREADY_DEAD" && file=="\\Ns\\O\\Pathprocess.cpp" && line==0x2d5);CHECK(!scene.kernel.Get(scene.pid) && scene.deleted);++diagnostics;checking=0; };
@@ -378,7 +379,7 @@ TEST_CASE(PathHaltChecking_ActualClientHostDeletionAndCurrentDiagnostic) {
 
 // 실제 Client DWORD와 같은 Host의 삭제 뒤 현재 진단/겹침 정리를 확인한다. 실제 포획은 실행하지 않는다.
 TEST_CASE(PathArrivalChecking_ActualClientHostDeletionAndBlockedClear) {
-    netstorm::client::ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;netstorm::client::Client client(std::move(options));
+    netstorm::client::ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;netstorm::client::Client client(std::move(options));
     for (const auto variant:{0U,1U,2U,3U}) { // 정상/비정상 반환과 살아남은/자기 삭제 경로를 구별한다.
         PathScene scene(OriginalEdition::Patch1078,false);auto& checking=client.GameplayGlobals()->AiDebug().Checking();checking=variant ? std::bit_cast<std::int32_t>(0x80000000U) : 0;scene.state.checking.Bind(checking);scene.returnCode=variant<2 ? 1000U : 999U;std::vector<std::uint32_t> diagnostics;
         const auto candidate=scene.pool.Allocate(2);auto raw=scene.pool.AllocatedBytes(candidate);raw[10]=1;raw[11]=0;Put(raw,4,0,2);Put(raw,14,std::bit_cast<std::uint32_t>(10.0F));Put(raw,18,std::bit_cast<std::uint32_t>(20.0F));scene.types[1].footX=scene.types[1].footY=1;scene.types[1].flags2=0x200;scene.hash.Cell(0,10,20)=candidate.value;scene.spots[20*256+10]|=8;

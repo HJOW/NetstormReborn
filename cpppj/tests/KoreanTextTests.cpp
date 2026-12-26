@@ -1,4 +1,5 @@
 // 6차 한국어: 한글을 8비트 글꼴 바이트 경로에 싣는 확장 시퀀스 부호화(o/OriginalText)의 계약을 게임/GUI 없이 확인한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/BitmapFont.h"
 #include "client/ClientMain.h"
@@ -157,7 +158,7 @@ TEST_CASE(KoreanFont_FontStoreAppliesExtendedFaceToEverySlot) {
 TEST_CASE(KoreanTranslation_RepositoryFileIsFoundParsedAndEncodable) {
     using namespace netstorm::client;
     const auto repo = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path();
-    const auto roots = CloneDataRoots(repo / "originals", repo / "cpppj" / "build" / "bin"); // 실행 파일 위치에서 위로 올라가 저장소 루트를 찾는다.
+    const auto roots = CloneDataRoots(::netstorm::test::PatchRoot(), repo / "cpppj" / "build" / "bin"); // 실행 파일 위치에서 위로 올라가 저장소 루트를 찾는다.
     CHECK(!roots.empty() && roots.front() == repo / "cpppj" / "build" / "bin"); // 실행 파일 폴더가 가장 가깝다.
     CHECK(std::find(roots.begin(), roots.end(), repo) != roots.end()); // 저장소 루트도 후보다.
     const auto text = ReadKoreanTranslationFile(roots);
@@ -197,9 +198,9 @@ TEST_CASE(KoreanTranslation_RepositoryFileIsFoundParsedAndEncodable) {
 TEST_CASE(KoreanResources_FontFileFindsConfiguredFaces) {
     using namespace netstorm::client;
     const auto repo = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path();
-    const auto found = FindKoreanFontFile({repo / "originals", repo});
+    const auto found = FindKoreanFontFile({::netstorm::test::PatchRoot(), repo});
     CHECK(found == repo / "fonts" / kKoreanFontRegularFile && std::filesystem::is_regular_file(found));
-    CHECK(FindKoreanFontFile({repo / "originals", repo}, true) == repo / "fonts" / kKoreanFontBoldFile);
+    CHECK(FindKoreanFontFile({::netstorm::test::PatchRoot(), repo}, true) == repo / "fonts" / kKoreanFontBoldFile);
     CHECK(found == KoreanFontFile()); // 검사 경로도 제품의 공통 설정을 사용한다.
     CHECK(FindKoreanFontFile({repo / "cpppj" / "src"}).empty()); // fonts가 없는 폴더만 주면 빈 경로다.
 }
@@ -220,7 +221,7 @@ TEST_CASE(KoreanLanguage_ClientTranslatesAndSwitchesBack) {
     using namespace netstorm::client;
     const auto repo = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path();
     ClientOptions options;
-    options.gameDirectory = repo / "originals";
+    options.gameDirectory = ::netstorm::test::PatchRoot();
     options.noAudio = true;
     Client client(options);
     auto& config = client.Configuration();

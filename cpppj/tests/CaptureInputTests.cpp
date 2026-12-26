@@ -1,4 +1,5 @@
 // 원문 일반입력192행과 실제 Client owner/공유고리/이름·큐를 대조한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/CaptureInput.h"
 #include "client/ClientCaptureSequence.h"
@@ -42,7 +43,7 @@ TEST_CASE(CaptureInput_MetadataQueueAndSelectedEffects) {
 
 // 창/Run 전에 inactive 프레임은 화면을 요구하지 않고 Client의 같은 장기 상태를 빌린다.
 TEST_CASE(CaptureInput_ActualClientOwnerWithoutScreenAndStableStart) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));auto& owner=client.ScreenCapture();const auto* state=&owner.State();owner.Frame();CHECK(!state->active && !state->count && !owner.AllocatedFrames());
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));auto& owner=client.ScreenCapture();const auto* state=&owner.State();owner.Frame();CHECK(!state->active && !state->count && !owner.AllocatedFrames());
     CHECK(DispatchCaptureInput({kCaptureCommand,0,1},state->active,{[&] { owner.Start(); },{}, {}}));CHECK(state==&client.ScreenCapture().State() && state->active==1 && state->first==1 && state->count==0 && owner.AllocatedFrames()==0);client.Configuration().Set("GifSequenceName","unchanged-owner");CHECK(state==&owner.State() && state->active==1);
 }
 

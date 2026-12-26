@@ -1,4 +1,5 @@
 // 실제 Client·표면·UI를 사용해 Native State 직접 전역의 값 사본 없는 연결과 폭을 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientStateWorldGlobals.h"
 #include "client/ClientMain.h"
@@ -26,7 +27,7 @@ namespace { // 원본 파일은 읽기만 하고 창·장치를 만들지 않는
 using namespace netstorm::client;
 using namespace netstorm::o;
 // 같은 보호 자산 경로의 비활성 음향 Client를 준비한다.
-ClientOptions CleanupOptions() { ClientOptions result;result.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";result.noAudio=true;return result; }
+ClientOptions CleanupOptions() { ClientOptions result;result.gameDirectory=::netstorm::test::PatchRoot();result.noAudio=true;return result; }
 // 실패하는 선택 경계의 예외만 관측한다. 원문 반환·효과를 대체하지 않는다.
 template<class Function> bool CleanupThrows(Function&& function) { try { function();return false; }catch (const std::exception&) { return true; } }
 // 실제 DWORD 저장소와 Native 주소의 독립 대응 입력이다.

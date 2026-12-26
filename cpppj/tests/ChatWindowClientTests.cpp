@@ -1,4 +1,5 @@
 // 실제 Client 전역/명령 표와 전체 Chat 공장·공통 자식·공유 로그·픽셀·수명을 검증한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientChatWindowGlobals.h"
@@ -36,7 +37,7 @@
 #include <sstream>
 using namespace netstorm::client;
 namespace { // 실제 조립과 명시 외부 장치의 입력/관측만 모은다.
-ClientOptions ChatOptions() { ClientOptions value;value.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";value.noAudio=true;return value; } // Run/창 없이 Client 소유자를 만든다.
+ClientOptions ChatOptions() { ClientOptions value;value.gameDirectory=::netstorm::test::PatchRoot();value.noAudio=true;return value; } // Run/창 없이 Client 소유자를 만든다.
 std::uint32_t ChatDword(std::span<const std::uint8_t> bytes,std::size_t offset) { std::uint32_t value{};std::memcpy(&value,bytes.data()+offset,4);return value; } // 실제 인접 표의 같은 네BYTE를 읽는다.
 struct ChatScene { // 모든 Client/글꼴/공통 UI 소비자의 실제 수명을 유지한다.
     const netstorm::test::dudespawn::DudeAssets& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);Client client{ChatOptions()}; // 보호 파일과 실제 전역이다.

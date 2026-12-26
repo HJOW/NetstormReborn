@@ -1,4 +1,5 @@
 // 실제 Client가 소유한 저장 관문 DWORD와 설정/스크립트 연결을 Run 없이 검사한다. 창/장치/파일쓰기는 실행하지 않는다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientMain.h"
 #include "client/ScriptCommand.h"
@@ -17,7 +18,7 @@ namespace {
 // 기존 ClientPause 검사처럼 실제 보호 자산을 읽기만 하는 Client 구성값이다.
 netstorm::client::ClientOptions Options() {
     netstorm::client::ClientOptions options; // Run을 호출하지 않아 시작 설정 저장/Win32 창을 만들지 않는다.
-    options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    options.gameDirectory=::netstorm::test::PatchRoot();
     return options;
 }
 // 파일 저장에 빌릴 API가 임시값이나 bool이 아니라 실제 const DWORD 참조인지 컴파일 때 확인한다.

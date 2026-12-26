@@ -1,4 +1,5 @@
 {
+  "replaySourceUpdate": "2026-12-27 D15: general-battle-surrounded-central-support.mjs 가 원본 입력을 originals 대신 저장소의 같은 바이트 사본에서 읽도록 바뀌어 해시를 갱신했다. 이전 4ac6c9ecdd7fceabb3e6936d46e47fdb6bb4395bbd33807abab3fc9acd05c392. 관측값은 바꾸지 않았다.",
   "kind": "CPP actual Session Login::SurroundedCentral/BuildSurroundedCentral with actual LocalFort and actual gameplay placement; entire pool/spots/hash/islands/chunks/Graph and whole Session before/after; explicit Native-equivalent display and audio request devices; visibility-only two headers; no Run GUI sockets or original writes",
   "host": "HJOW-ATHLON",
   "node": "v26.13.0",
@@ -35,7 +36,7 @@
     "elecpj/tools/general-battle-surrounded-central-probe.cpp": "ce060832bec16e5e81e40ee82f8b7edfd9d8b227a3e24c219e128dd839651aa3",
     "elecpj/tools/general-battle-surrounded-central-oracle.mjs": "b1f8c1d424ca542ad39b416c39f54a5e03c669a4cde3c90b858212753b5c25ab",
     "elecpj/tools/general-battle-surrounded-central-oracle/CMakeLists.txt": "9053e5e7abbbe206df59f8cfbf769a72999cb5b161eef9020cf800831cbb6505",
-    "elecpj/tests/general-battle-surrounded-central-support.mjs": "4ac6c9ecdd7fceabb3e6936d46e47fdb6bb4395bbd33807abab3fc9acd05c392",
+    "elecpj/tests/general-battle-surrounded-central-support.mjs": "1467075a00f113a0cc79791f7f62a0e70a2532b991c5975b3e5ecd7f0752d34d",
     "elecpj/tests/general-battle-island-scene.mjs": "fa102d6a125ee9bda11e8d206ec440b81dd36139c31b514c1f4a8fdfbe4d63d3"
   }
 }

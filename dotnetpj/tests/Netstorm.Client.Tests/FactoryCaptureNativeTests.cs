@@ -20,7 +20,7 @@ public sealed class FactoryCaptureNativeTests
     [Fact]
     public void FactoryNative200Pixels()
     {
-        GameFileSystem files = GameFileSystem.Open(Path.Combine(BackgroundGifAssetsNativeTests.Root(), "originals"));
+        GameFileSystem files = GameFileSystem.Open(OriginalInputs.Patch);
         RiftTypeTable table = MissionFortLoad.LoadTypeTable(files);
         IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(files);
         byte[] shp = files.ReadAllBytes("d/_shapes.shp");

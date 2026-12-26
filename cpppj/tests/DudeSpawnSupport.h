@@ -1,5 +1,6 @@
 #pragma once
 // 실제 보호 Dude65클러스터/130물리프레임과 같은 factory/owner/Pop/Frame/장부를 대조한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "o/RawDudeSpawn.h"
 #include "o/SquidFrameBinding.h"
@@ -20,7 +21,7 @@ struct DudeAssets {
     std::vector<RiftTypeFrames> frames; // 실제 Dude I00/64를 포함하는 현재 Run 표다.
     std::vector<SquidDisplayShape> shapes; // 같은130물리프레임의 실제 크기/핫스폿이다.
     // 같은 보호 자산을 읽기 전용으로 연결하며 창/장치를 만들지 않는다.
-    explicit DudeAssets(OriginalEdition edition):root(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/(edition==OriginalEdition::Patch1078 ? "originals" : "originalCD")),files(root),game(Register(),edition),types(game.TypeTable().Types().begin(),game.TypeTable().Types().end()),frames(types.size(),RiftTypeFrames({})),shapes(netstorm::client::SquidRenderer::Shapes(game,edition)) {
+    explicit DudeAssets(OriginalEdition edition):root(::netstorm::test::OriginalRoot(edition==OriginalEdition::Patch1078)),files(root),game(Register(),edition),types(game.TypeTable().Types().begin(),game.TypeTable().Types().end()),frames(types.size(),RiftTypeFrames({})),shapes(netstorm::client::SquidRenderer::Shapes(game,edition)) {
         // 물리 블록의 자산 번호70부터 실제 프레임 Run을 채운다.
         for (const auto& asset:game.Types()) frames[70+asset.block]=asset.definition.FrameTable();
         CHECK(types[70].footX==0 && types[70].footY==0 && types[70].maxHitPoints==20 && frames[70].Run('I').first==64 && shapes[70].frameCount==65);
@@ -31,7 +32,11 @@ struct DudeAssets {
     const BaseFileSystem& Register() { files.RegisterArchive(root/"netstorm.tarc");return files; }
 };
 // 판본마다 보호 자산을 한 번 읽으며 반복 행에서 원본 입력으로 재사용한다.
-inline const DudeAssets& Assets(OriginalEdition edition) { static const DudeAssets patch(OriginalEdition::Patch1078),cd(OriginalEdition::Cd1072);return edition==OriginalEdition::Patch1078 ? patch : cd; }
+inline const DudeAssets& Assets(OriginalEdition edition) {
+    // 요청한 판본만 처음 한 번 읽는다. CD판이 없어도 10.78만 쓰는 시험은 건너뛰지 않는다(2026-12-27 D15).
+    if (edition==OriginalEdition::Patch1078) { static const DudeAssets patch(OriginalEdition::Patch1078);return patch; }
+    static const DudeAssets cd(OriginalEdition::Cd1072);return cd;
+}
 // 원본 표시 변경 표와 같은 병합/전체 갱신 상태를 보관한다.
 struct DudeSink final:SquidDisplaySink {
     netstorm::client::DirtyRegions dirty{1024,768}; // 원본 viewport의 실제 변경 영역 저장소다.

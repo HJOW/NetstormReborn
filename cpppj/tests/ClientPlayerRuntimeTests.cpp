@@ -1,4 +1,5 @@
 // 실제 공통 Player 할당·Core0 선행·초기화된 기록 대여와 실패의 부분 수명을 확인한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientPlayerRuntime.h"
@@ -13,7 +14,7 @@
 
 namespace { // GUI/설정 저장 없이 실제 Client 소유자를 사용한다.
 using namespace netstorm::client;
-ClientOptions PlayerRuntimeOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";return options; } // 실제 archive를 읽기만 한다.
+ClientOptions PlayerRuntimeOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();return options; } // 실제 archive를 읽기만 한다.
 template<class Function> bool PlayerRuntimeRejects(Function operation) { try { operation(); }catch (const std::logic_error&) { return true; }return false; } // 실제 수명 관문 거부만 인정한다.
 std::uint32_t PlayerRuntimeDword(std::span<const std::uint8_t> bytes,std::size_t offset) { std::uint32_t value{};for (std::size_t byte=0;byte<4;++byte) value|=std::uint32_t(bytes[offset+byte])<<(byte*8);return value; } // 실제 Native 헤더의 네 BYTE만 읽는다.
 }

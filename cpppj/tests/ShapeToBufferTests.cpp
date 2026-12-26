@@ -1,4 +1,5 @@
 // 두 실제 ShapeToBuffer와 보호 Dude 프레임의 전체 plain RLE 메모리 출력을 대조한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/RawShapeToBuffer.h"
 #include "client/SquidRenderer.h"
@@ -23,12 +24,16 @@ struct BufferAssets {
     std::vector<RiftTypeRecord> types; // 입력 TYPE 기준점만−2/3으로 바꾸는 실제 타입 표다.
     std::vector<SquidDisplayShape> shapes; // 전체 물리 프레임/현재 frameCount의 실제 메타데이터다.
     // 창/장치를 만들지 않고 같은 보호 파일만 읽는다.
-    explicit BufferAssets(OriginalEdition edition):root(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/(edition==OriginalEdition::Patch1078 ? "originals" : "originalCD")),files(root),game(Register(),edition),types(game.TypeTable().Types().begin(),game.TypeTable().Types().end()),shapes(netstorm::client::SquidRenderer::Shapes(game,edition)) { types[70].hotspotX=-2;types[70].hotspotY=3; }
+    explicit BufferAssets(OriginalEdition edition):root(::netstorm::test::OriginalRoot(edition==OriginalEdition::Patch1078)),files(root),game(Register(),edition),types(game.TypeTable().Types().begin(),game.TypeTable().Types().end()),shapes(netstorm::client::SquidRenderer::Shapes(game,edition)) { types[70].hotspotX=-2;types[70].hotspotY=3; }
     // GameAssets 초기화 전에 동일 archive를 등록한다.
     const BaseFileSystem& Register() { files.RegisterArchive(root/"netstorm.tarc");return files; }
 };
 // 각 판본의 보호 파일을 반복 행에서 다시 읽지 않는다.
-const BufferAssets& Assets(OriginalEdition edition) { static const BufferAssets patch(OriginalEdition::Patch1078),cd(OriginalEdition::Cd1072);return edition==OriginalEdition::Patch1078 ? patch : cd; }
+const BufferAssets& Assets(OriginalEdition edition) {
+    // 요청한 판본만 처음 한 번 읽는다. CD판이 없어도 10.78만 쓰는 시험은 건너뛰지 않는다(2026-12-27 D15).
+    if (edition==OriginalEdition::Patch1078) { static const BufferAssets patch(OriginalEdition::Patch1078);return patch; }
+    static const BufferAssets cd(OriginalEdition::Cd1072);return cd;
+}
 // 현재 raw/배율/옵션 입력만 공급하고 실제 픽셀 캡처의 메타데이터/전체 버퍼를 직렬화한다.
 std::vector<std::string> RunBuffer(const std::vector<std::string>& row) {
     SidPool pool(row[0]=="originals" ? OriginalEdition::Patch1078 : OriginalEdition::Cd1072,32768,true);

@@ -1,4 +1,5 @@
 // 실제 Client 명령표/Config/Chat 할당과 보호 icon/현재 Core를 같은 Native 부모에 연결해 확인한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientChatRuntime.h"
 #include "client/ClientMain.h"
@@ -14,7 +15,7 @@
 using namespace netstorm::client;
 namespace { // 창/게임 실행 없이 실제 장기 owner와 보호 자료를 읽는다.
 // 실제 Client 생성자는 archive만 읽고 Run의 별도 창/설정 저장은 실행하지 않는다.
-ClientOptions ChatRuntimeOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";return options; }
+ClientOptions ChatRuntimeOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();return options; }
 // Native 부모가 이미 작성한 DWORD만 읽고 미정 할당 꼬리는 관측하지 않는다.
 std::uint32_t ChatRuntimeWord(std::span<const std::uint8_t> bytes,std::size_t offset) {
     std::uint32_t value{};for (std::size_t byte=0;byte<4;++byte) value|=std::uint32_t(bytes[offset+byte])<<(8*byte);return value; // 네 실제 little endian BYTE다.

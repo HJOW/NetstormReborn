@@ -1,3 +1,4 @@
+#include "OriginalInputs.h"
 #include "client/CampaignCursorClientEffects.h"
 // 실제 Client 장기 표와 Session의 일반64h 수신/타이머/현재 모드 소비를 창 없이 검사한다.
 #include "DudeSpawnSupport.h"
@@ -27,7 +28,7 @@ using CameraViewWords=std::array<std::uint32_t,16>; // padding 없는 실제16DW
 
 // Client::Run/장치 초기화를 호출하지 않고 보호 파일만 읽는 Client 옵션이다.
 ClientOptions ActivitySessionOptions() {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options;
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options;
 }
 
 // 일반 Login과 같은 Session을 구성한다. Player/Reply/상태/수신 결과를 가짜 성공으로 쓰지 않는다.

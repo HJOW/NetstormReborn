@@ -1,4 +1,5 @@
 // Pop의 부분 변경·현재 읽기·진단 정상 복귀와 실제 World 연결을 창/게임/통신 없이 검사한다.
+#include "OriginalInputs.h"
 #include "FormTypeInputs.h" // 공통 ProcessForm 생성이 읽는 원문 내장 생성자 주소를 입력에 명시한다.
 #include "TestSupport.h"
 #include "o/RawSquidPopParent.h"
@@ -172,7 +173,7 @@ TEST_CASE(SquidPopParent_ActualWorldFrameFailurePreservesCoordinatesAndSpots) { 
 }
 
 TEST_CASE(SquidPopParent_ActualClientWorldDiagnosticAndTraceShareCurrentOwner) { // 실제 Client checking과 World 진단/수준29 로그가 같은 현재 상태를 사용한다.
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));
     std::vector<RiftTypeRecord> types=::netstorm::test::MakeFormTypeInputs(188);types[74].name="source";types[74].flags1=0x800;types[74].footX=types[74].footY=1;types[75].name="surface";
     std::vector<RiftTypeFrames> frames(188,RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(188);shapes[74].loaded=true;shapes[74].frameCount=1;shapes[74].frames.resize(1);shapes[74].frames[0].cellWidth=shapes[74].frames[0].cellHeight=1;
     auto storage=std::make_shared<RawSurfaceStorage>(OriginalEdition::Patch1078,types,frames,shapes);auto& checking=client.GameplayGlobals()->AiDebug().Checking();checking=1;storage->BindChecking(RawCheckingFlag{checking});

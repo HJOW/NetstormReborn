@@ -1,4 +1,5 @@
 // 클론한국어43본문/표1개와실제Config/미션/HTML경계를창·게임·MP없이대조한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/KoreanResources.h"
 #include "client/ConfigFileRead.h"
@@ -79,7 +80,7 @@ TEST_CASE(KoreanIntegration_UnknownAbsoluteAndOtherLanguagesNeverSelectBuiltin) 
 }
 
 TEST_CASE(EuropeanIntegration_All129BodiesOverrideArchiveAndPreserveBom) { // 실제 공통43본문과 원본 아카이브의 시험 자료 우선순위를 검사한다.
-    using namespace netstorm::client;const auto repo=KoreanRepo();netstorm::o::BaseFileSystem files(repo/"originals");std::size_t count{}; // 원본은 읽기만 한다.
+    using namespace netstorm::client;const auto repo=KoreanRepo();netstorm::o::BaseFileSystem files(::netstorm::test::PatchRoot());std::size_t count{}; // 원본은 읽기만 한다.
     for (const std::string language:{"german","french","spanish"}) { // 원문 내부 번호가 달라도 같은 공통 resolver를 쓴다.
         for (const auto& entry:std::filesystem::directory_iterator(repo/"assets/lang"/language/"d")) { // 모든 공개 본문을 원본 TAFF와 함께 조회한다.
             const auto name="d/"+entry.path().filename().string();const auto selected=FindBuiltinKoreanFile(files,{repo},name);CHECK(selected.has_value());

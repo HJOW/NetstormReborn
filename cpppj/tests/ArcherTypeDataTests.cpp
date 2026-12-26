@@ -1,4 +1,5 @@
 // 보호 TYPE/실제SHP와 원본 callback의 방향수·물리프레임·특수프레임을 대조한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "o/RawArcherTypeData.h"
 #include "o/RawBuildingSpace.h"
@@ -39,7 +40,7 @@ std::vector<std::string> ArcherTypeProjection(const RiftTypeDefinition& definiti
 }
 // 두 판본의 같은 보호 자산을 읽어 실제35프레임과 모든 독립 AST 투영 입력을 대조한다.
 void ReplayArcherType(std::string_view edition) {
-    const auto original=edition=="originals" ? OriginalEdition::Patch1078 : OriginalEdition::Cd1072;const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/edition;BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");netstorm::client::GameAssets game(files,original);std::size_t count=0;int failures=0;const auto& asset=game.Find("sunArcher");const auto shapeCount=game.Shapes().Blocks()[asset.block].frames.size();
+    const auto original=edition=="originals" ? OriginalEdition::Patch1078 : OriginalEdition::Cd1072;const auto root=::netstorm::test::OriginalRoot(edition=="originals");BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");netstorm::client::GameAssets game(files,original);std::size_t count=0;int failures=0;const auto& asset=game.Find("sunArcher");const auto shapeCount=game.Shapes().Blocks()[asset.block].frames.size();
     CHECK(shapeCount==35 && !asset.definition.Number("orientations").has_value());
     // 각 행의 input 투영문과 실제PE 출력만 사용한다.
     for (const auto& row:ArcherTypeRows()) {
@@ -78,7 +79,7 @@ TEST_CASE(ArcherTypeData_InvalidDirectionPropertiesRejected) {
 TEST_CASE(ArcherTypeData_ActualAssetsGunSkipsRotateAndStartsFire) {
     // 실제 양판본 보호 TYPE/SHP와 같은 풀·공간·표시·Form·Kernel을 사용한다.
     for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
-        const bool patch=edition==OriginalEdition::Patch1078;const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/(patch ? "originals" : "originalCD");BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");netstorm::client::GameAssets game(files,edition);const auto types=game.TypeTable().Types();const auto& definition=game.Find("sunArcher").definition;std::vector<ArcherTypeData> data(types.size());data[71]=ReadRawArcherTypeData(definition);CHECK(data[71].directions==0 && data[71].frameCount==35 && definition.specialFrames.defaultFrame==32 && types[71].group==0);
+        const bool patch=edition==OriginalEdition::Patch1078;const auto root=::netstorm::test::OriginalRoot(patch);BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");netstorm::client::GameAssets game(files,edition);const auto types=game.TypeTable().Types();const auto& definition=game.Find("sunArcher").definition;std::vector<ArcherTypeData> data(types.size());data[71]=ReadRawArcherTypeData(definition);CHECK(data[71].directions==0 && data[71].frameCount==35 && definition.specialFrames.defaultFrame==32 && types[71].group==0);
         SidPool pool(edition,kCapacity,true);SquidHash hash;std::vector<std::uint8_t> spots(65536);auto shapes=netstorm::client::SquidRenderer::Shapes(game,edition);ArcherTypeDisplay sink;SquidDisplay display(edition,types,shapes,sink,{0,0,65536,{0,0,1024,768}});SquidUnpop unpop(pool,hash,spots,&display);
         // 비전투 초기등록도 실제71 가상 후처리와 같은 Damageable/공통 장부를 연결해야 한다.
         SquidPostPopState bookkeeping;SquidPostPop post(pool,types,bookkeeping);CarrierPostPopState carrierState;

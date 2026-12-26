@@ -1,4 +1,5 @@
 // 실제 파일을 쓰거나 게임/AI/통신을 시작하지 않는 시나리오 문서·설정 미리보기 검사다.
+#include "OriginalInputs.h"
 #include "client/ScenarioDocument.h"
 #include "client/EditorScenarioModel.h"
 #include "o/BaseFile.h"
@@ -100,7 +101,7 @@ TEST_CASE(EditorScenarioModel_ValidatesOnlyRequestedSupportedChanges) {
 
 // 전체 원문 전수를 주장하지 않는 선정32 입력의 왕복 identity이며 원본은 읽기만 한다.
 TEST_CASE(ScenarioDocument_Selected32OriginalScriptsRoundTripIdentity) {
-    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");
+    const auto root=::netstorm::test::PatchRoot();BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");
     const std::array<std::string_view,32> names{{"TEST01","Duel","BC3Acid_Bar","Tutorial1","Tutorial2","Tutorial3","Tutorial4","Tutorial5","Tutorial6","TheWarBegins","SaveTheIsland","MasterOfWhirligigs","BreakingThrough","EnemyTerritory","FinalConfrontation","FragileFortune","RunForIt","ThunderingPower","DissolvedAlliance","GuardMyBack","DemoStormRages","BC1Menu","BC2Bridging","BC4Bow_Rush","BC5Walkers","BC8Mows","BC9Sun_Bars","BCSSun_Bars","BCFury","GuideBattle","GuideFW1","TpVsetup"}};
     for (const auto name:names) { // loose/TAFF를 같은 기존 VFS로 읽되 실제 게임/대본 명령은 실행하지 않는다.
         const auto bytes=files.Read("d/"+std::string(name)+".english");const auto document=ScenarioDocument::FromBytes(bytes);CHECK(document.Serialize()==bytes);CHECK(!document.Changed());CHECK(document.Text().find('[')!=std::string::npos);EditorScenarioModel model(document);CHECK(model.Document().Serialize()==bytes);

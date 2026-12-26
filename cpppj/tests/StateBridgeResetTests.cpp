@@ -1,4 +1,5 @@
 // 실제 PE64관측과 같은 Client 물리의 색/다리 스캔 초기화 범위를 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
@@ -33,7 +34,7 @@ void BridgeResetPut(std::span<std::uint8_t> bytes,std::size_t at,std::uint64_t v
 // 호스트 물리 부족/다른 owner의 도달 위치만 예외로 관측한다.
 template<class F> bool BridgeResetThrows(F&& operation) { try { operation();return false; }catch (const std::exception&) { return true; } }
 // 창 없이 같은 보호 경로를 읽는 실제 Client다.
-ClientOptions BridgeResetOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; }
+ClientOptions BridgeResetOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; }
 }
 
 // 두 실제 몸체의 전체 네 영역212BYTE와 실제 store의 주소/폭을 원문 기대에서 대조한다.

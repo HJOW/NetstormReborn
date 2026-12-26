@@ -4,6 +4,7 @@
     "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6"
   },
   "exposureHeaderSha256": "a099bbf523b1fd3c7189cb0be637613187785dd88924ed70bcf3a8e3caae7977",
+  "replaySourceUpdate": "2026-12-27 D15: general-battle-remote-fort-support.mjs 가 원본 입력을 originals 대신 저장소의 같은 바이트 사본에서 읽도록 바뀌어 해시를 갱신했다. 이전 d928e5bbfe491c3ceb68405aa8cf8d4dfe26a5bdefd1355740afe2eaff214a69. 관측값은 바꾸지 않았다.",
   "kind": "CPP actual RawCampaignSession::Impl::Login::OpenRemoteFort/ReadRemoteFort; whole Session/all section16BYTE and buffers/manager lifetimes and actual protected temporary files/Changed; visibility-only header; same argument refusal category; no Run GUI sockets or original writes",
   "host": "HJOW-ATHLON",
   "node": "v26.13.0",
@@ -25,6 +26,6 @@
     "elecpj/tools/general-battle-remote-fort-probe.cpp": "a41f0d07c38ca0bf38ea42abf26f1fcd7e1f05abe0422ce3e6916f1626f25634",
     "elecpj/tools/general-battle-remote-fort-oracle.mjs": "7c019d3553b791d27605eb8e9948cbb9cb8e50eaa57794cc55533cdc571055fb",
     "elecpj/tools/general-battle-remote-fort-oracle/CMakeLists.txt": "55cf5265f603ce5e401d8756f711d5ac03b729cdde78d4d7a65cf1b9913ace60",
-    "elecpj/tests/general-battle-remote-fort-support.mjs": "d928e5bbfe491c3ceb68405aa8cf8d4dfe26a5bdefd1355740afe2eaff214a69"
+    "elecpj/tests/general-battle-remote-fort-support.mjs": "eab03852dd43de24414c5dd6395cd6160f6f65552e2ba65a17abcadece20af72"
   }
 }

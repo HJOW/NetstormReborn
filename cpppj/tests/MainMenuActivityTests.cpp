@@ -1,4 +1,5 @@
 // 창/미션 실행 없이 실제 원문 활동 관측과 옵션/부분 효과를 대조한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/MainMenuActivity.h"
 #include "client/ClientMain.h"
@@ -31,5 +32,5 @@ TEST_CASE(MainMenuActivity_LazyCurrentAndPartialEffects) {
 }
 // 실제 동기 Config 변경과 장기 DWORD의 누락/음수 비트를 확인하고 창/파일 저장은 하지 않는다.
 TEST_CASE(MainMenuActivity_ClientCurrentOptionOwner) {
-    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path();ClientOptions options;options.gameDirectory=root/"originals";options.noAudio=true;Client client(options);auto& value=client.LocalStateGlobals()->AutoDemo();CHECK(value==0);value=0x12345678U;client.Configuration().Set("tellTips","1");CHECK(value==0x12345678U);client.Configuration().Set("autoDemo","-1");CHECK(value==0xffffffffU);client.Configuration().Set("autoDemo","0");CHECK(value==0);
+    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path();ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(options);auto& value=client.LocalStateGlobals()->AutoDemo();CHECK(value==0);value=0x12345678U;client.Configuration().Set("tellTips","1");CHECK(value==0x12345678U);client.Configuration().Set("autoDemo","-1");CHECK(value==0xffffffffU);client.Configuration().Set("autoDemo","0");CHECK(value==0);
 }

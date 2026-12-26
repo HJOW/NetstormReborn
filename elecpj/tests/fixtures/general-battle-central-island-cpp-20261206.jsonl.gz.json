@@ -1,4 +1,5 @@
 {
+  "replaySourceUpdate": "2026-12-27 D15: general-battle-central-island-support.mjs 가 원본 입력을 originals 대신 저장소의 같은 바이트 사본에서 읽도록 바뀌어 해시를 갱신했다. 이전 7abece2b0665405e0fd6dd6068e95971a1c21e35d39c5552e302b9ea9b3fc33d. 관측값은 바꾸지 않았다.",
   "kind": "CPP actual Session BuildCentralIsland with actual LocalFort and actual gameplay placement; entire pool/spots/hash/islands/chunks/Graph and whole Session before/after; explicit Native-equivalent display and audio request devices; visibility-only two headers; no Run GUI sockets or original writes",
   "host": "HJOW-ATHLON",
   "node": "v26.13.0",
@@ -34,7 +35,7 @@
     "elecpj/tools/general-battle-central-island-probe.cpp": "17711c9a58111eecc69b05cc2debc734981f2fa6cc812debc69ebf495e3df855",
     "elecpj/tools/general-battle-central-island-oracle.mjs": "ac56d805f38020c1b3a903be23147682c2d5164138364ca34a59dbf464201941",
     "elecpj/tools/general-battle-central-island-oracle/CMakeLists.txt": "e6f66ff22b95cc0ffb96838acb6020e013e9e4920012d63cd4d1b143412d8eed",
-    "elecpj/tests/general-battle-central-island-support.mjs": "7abece2b0665405e0fd6dd6068e95971a1c21e35d39c5552e302b9ea9b3fc33d",
+    "elecpj/tests/general-battle-central-island-support.mjs": "521835c714dab611ab231418340ad1e6d5e6721139ed5d20b71dae1c7dabaed2",
     "elecpj/tests/general-battle-island-scene.mjs": "fa102d6a125ee9bda11e8d206ec440b81dd36139c31b514c1f4a8fdfbe4d63d3"
   }
 }

@@ -1,4 +1,5 @@
 // Take의 원문 진단 복귀와 실제 World/Session 상세 소유자를 창·게임·통신 없이 검사한다.
+#include "OriginalInputs.h"
 #include "FormTypeInputs.h" // 공통 ProcessForm 생성이 읽는 원문 내장 생성자 주소를 입력에 명시한다.
 #include "TestSupport.h"
 #include <filesystem>
@@ -103,7 +104,7 @@ TEST_CASE(FactoryTakeDiagnostics_AssertionAbortKeepsCopiedDetailAndOldType) { //
 TEST_CASE(FactoryTakeDiagnostics_ActualWorldsShareClientDetailOwner) { // 두 번 대여한 실제 World의 공장이 같은 Client 상세와 현재 TYPE를 사용한다.
     std::vector<RiftTypeRecord> types=::netstorm::test::MakeFormTypeInputs(188);types[74].name="server";types[75].name="client";
     std::vector<RiftTypeFrames> frames(188,RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(188);
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));
     auto& detail=client.GameplayGlobals()->AiDebug().AssertionDetail(); // 실제 Client가 기존 표시 오류와 공유하는005e4798 소유자다. Run/창/네트워크는 실행하지 않는다.
     auto storage=std::make_shared<RawSurfaceStorage>(OriginalEdition::Patch1078,types,frames,shapes);std::uint32_t assertions{};
     storage->BindDisplayDiagnostics(detail,[&](auto expression,auto file,auto line) { CHECK(expression=="0" && file=="\\Ns\\O\\Squid.cpp" && line==0x1ba);CHECK(detail=="Invalid take. Server type server, client type client");++assertions;storage->types[74].zOrder=0x144; });

@@ -2,6 +2,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "FileProbeTestSupport.h"
 #include "client/GameAssets.h"
@@ -48,7 +49,7 @@ TEST_CASE(NativeShapeFile_UnicodeRootsAndArchiveSelectionKeepDirectMapBoundary) 
 }
 
 TEST_CASE(NativeShapeFile_ActualOriginalGameAssetsMatchLegacyStorage) { // 보호원본의실제5618120BYTE와프레임/픽셀을읽기만대조한다.
-    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";BaseFileSystem files(root);files.RegisterArchives();GameAssets legacy(files,OriginalEdition::Patch1078);bool called{};const std::uint8_t* pointer{};
+    const auto root=::netstorm::test::PatchRoot();BaseFileSystem files(root);files.RegisterArchives();GameAssets legacy(files,OriginalEdition::Patch1078);bool called{};const std::uint8_t* pointer{};
     GameAssets mapped(files,OriginalEdition::Patch1078,GameAssets::kDefaultPalettePath,{},[&] { called=true;auto shapes=LoadNativeShapeDatabase(files,root);pointer=shapes.Bytes().data();return shapes; });const auto& a=legacy.Shapes();const auto& b=mapped.Shapes();CHECK(called && b.Bytes().data()==pointer && a.Bytes().size()==5618120 && a.Bytes().size()==b.Bytes().size() && std::equal(a.Bytes().begin(),a.Bytes().end(),b.Bytes().begin()) && a.Blocks().size()==b.Blocks().size() && mapped.Types().size()==legacy.Types().size());
     bool decoded{};for (std::size_t block=0;block<a.Blocks().size();++block) { // 모든프레임수와일반프레임하나의실제그림을비교하며게임행동은재현하지않는다.
         CHECK(a.Blocks()[block].frames.size()==b.Blocks()[block].frames.size());if (decoded) continue;

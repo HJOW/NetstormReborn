@@ -1,4 +1,5 @@
 // 실제 x86 주변음/재예약/바람을 대조하고 실제 Client의 공유 기한/난수/비활성 음향을 확인한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "o/RawAmbientSound.h"
 #include "o/RawAmbientWind.h"
@@ -43,7 +44,7 @@ TEST_CASE(AmbientSound_ReplaysNativeCpuWithResetAndWindOrder) {
 }
 // 실제 Client는 noAudio/게임 정지에서도 같은 난수를 소비하고 실제 이름표에 요청을 남긴다.
 TEST_CASE(AmbientSound_ActualNoAudioClientUsesSameOwnerAndNameTable) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));client.InitializeNativeAudio();
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));client.InitializeNativeAudio();
     auto owner=client.LocalStateGlobals();auto view=owner->AmbientSound();CHECK(&view.deadline==&owner->ActivityEnd() && view.deadline==0 && view.kind==0 && view.forced==0);view.kind=2;view.forced=1;view.deadline=-1;client.RandomGlobals()->Game().SetState(55);client.Pause(true);
     auto& names=client.WorldAudio().Names();const auto before=names.FirstFree();client.UpdateAmbientSound();
     const auto& rows=AmbientRows();const auto native=std::find_if(rows.begin(),rows.end(),[](const auto& row) { return row[0]=="originals" && Number(row[2])==55 && Wide(row[3])==0 && row[4]=="2" && row[5]=="1" && Number(row[6])==0 && Number(row[10])==0 && Number(row[11])==0; });

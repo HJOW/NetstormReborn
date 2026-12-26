@@ -1,4 +1,5 @@
 // 실제 할당 소유권·현재 Player factory 헤더·고정뷰의 세션 수명을 함께 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientPlayerRecords.h"
 #include "client/ClientMain.h"
@@ -80,7 +81,7 @@ TEST_CASE(ClientPlayerRecords_InitializationFailureKeepsReachedPrefix) {
 
 // 창 없는 실제 Client의 getter는 같은 owner를 반환하며 조회만으로 Player를 할당하지 않는다.
 TEST_CASE(ClientPlayerRecords_ActualClientOwnerStartsWithoutAllocation) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";Client client(options);const auto owner=client.PlayerRecords(); // 창/게임 실행 없이 실제 Client 생성자를 확인한다.
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();Client client(options);const auto owner=client.PlayerRecords(); // 창/게임 실행 없이 실제 Client 생성자를 확인한다.
     CHECK(owner && owner==client.PlayerRecords() && owner->Base()==0 && owner->Records().empty());
     auto use=owner->Acquire();OwnerInitialize(*owner,*use);CHECK(client.PlayerRecords()->Records().data()==owner->Records().data());
 }

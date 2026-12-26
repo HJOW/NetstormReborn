@@ -1,4 +1,5 @@
 // 실제 Client의 네트워크 설정과 원문 simulconnect 로그인 분기를 창/소켓 없이 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
@@ -18,7 +19,7 @@ namespace { // 기존 Client와 같은 설정 callback만 사용하며 Run/네�
 // 보호 자산은 읽기만 하고 설정 저장/Win32 창을 시작하지 않는 실제 Client 구성이다.
 netstorm::client::ClientOptions NetworkOptions() {
     netstorm::client::ClientOptions options; // 원본 경로만 지정하고 실제 시작은 검사에서 별도로 선택한다.
-    options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    options.gameDirectory=::netstorm::test::PatchRoot();
     return options;
 }
 // 임시 bool이나 복제 저장소가 아니라 실제 Client 수명의 참조를 사용하는지 확인한다.

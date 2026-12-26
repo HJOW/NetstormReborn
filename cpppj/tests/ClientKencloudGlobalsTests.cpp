@@ -1,4 +1,5 @@
 // 실제 구름 물리/파일/옵션과 기존 Native 본체를 같은 소유자에 조립해 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "FileProbeTestSupport.h"
 #include "client/ClientKencloudGlobals.h"
@@ -15,7 +16,7 @@
 
 namespace { // 실제 보호 파일은 읽기만 하며 실패/할당 입력만 명시한다.
 using namespace netstorm;using namespace netstorm::client;
-std::filesystem::path CloudRoot() { return std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals"; } // 현재 저장소의 보호 자료 위치다.
+std::filesystem::path CloudRoot() { return ::netstorm::test::PatchRoot(); } // 현재 저장소의 보호 자료 위치다.
 ClientOptions CloudOptions() { ClientOptions options;options.gameDirectory=CloudRoot();return options; } // Run 없는 실제 Client 생성 입력이다.
 template<class Error,class Operation> bool CloudRejects(Operation operation) { try { operation(); }catch (const Error&) { return true; }return false; } // 실제 선택된 오류만 인정한다.
 void CloudConfig(Client& client,const char* name="d/Gifcloud.gif") { client.Configuration().Configuration().AppendSection("END");client.Configuration().Set("CloudFileSpec",name); } // 실제 현재 ConfigInterface/VFS 경로를 사용한다.

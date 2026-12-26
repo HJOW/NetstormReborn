@@ -1,4 +1,5 @@
 // 현재checking/다리타입의원문부모·실제예약/대여수명을대조한다.
+#include "OriginalInputs.h"
 #include "FormTypeInputs.h" // 공통 ProcessForm 생성이 읽는 원문 내장 생성자 주소를 입력에 명시한다.
 #include "TestSupport.h"
 #include "RawSceneSupport.h"
@@ -42,6 +43,6 @@ TEST_CASE(BridgeFallParent_ActualHostChecksBeforeRegistrationAndKeepsChild) { //
     types[82].flags2=0;word=std::bit_cast<std::int32_t>(0x80000000U);std::uint32_t assertions{};auto* resumed=ScheduleBridgeFallChecked(host,pool,types,parent,20.75F,21.9F,checking,[&](auto condition,auto source,auto sourceLine) { CHECK(condition=="s.getGenus() & gBRIDGE" && source=="\\Ns\\O\\Bridge.cpp" && sourceLine==0x323);++assertions;types[82].flags2=TypeFlag2::kBridge; });CHECK(resumed && assertions==1 && kernel.Size()==3 && resumed->Payload()==5396.0F);kernel.Clear(); // 프레임/낙하행동은실행하지않고검사소유C++프로세스만반납한다.
 }
 TEST_CASE(BridgeFallParent_StorageViewRetainsDwordAcrossWorldUses) { // 실제공유저장소의현재뷰가Acquire/반납후에도같은owner를읽는다.
-    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";BaseFileSystem files(root);files.RegisterArchives();netstorm::client::GameAssets assets(files,OriginalEdition::Patch1078);const auto storage=netstorm::client::MakeRawSurfaceStorage(assets);std::int32_t word{};storage->BindChecking(RawCheckingFlag{word});const auto view=storage->Checking();CHECK(!view);
+    const auto root=::netstorm::test::PatchRoot();BaseFileSystem files(root);files.RegisterArchives();netstorm::client::GameAssets assets(files,OriginalEdition::Patch1078);const auto storage=netstorm::client::MakeRawSurfaceStorage(assets);std::int32_t word{};storage->BindChecking(RawCheckingFlag{word});const auto view=storage->Checking();CHECK(!view);
     auto first=storage->Acquire();word=std::bit_cast<std::int32_t>(0x80000000U);CHECK(view.Read()==0x80000000U && storage->Checking().Read()==0x80000000U);first.reset();word=-1;auto second=storage->Acquire();CHECK(view.Read()==0xffffffffU && storage->Checking().Read()==0xffffffffU && storage->Generation()==2);second.reset();word=0;CHECK(!view && !storage->Checking());
 }

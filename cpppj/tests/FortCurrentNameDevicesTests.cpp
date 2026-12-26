@@ -1,4 +1,5 @@
 // 실제 Client 이름/목록·Template manager·Notify 파일 저장과 작업본 삭제의 결합을 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientFortGlobals.h"
@@ -21,8 +22,8 @@ template<class Function> bool NameRejects(Function function) { try { function();
 struct NameScene {
     const netstorm::test::dudespawn::DudeAssets& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078); // 보호 파일과 TYPE를 읽는 기존 소유자다.
     Client client{NameOptions()};ClientFortGlobals& names=*client.FortGlobals();CampaignTemplateStorage storage; // 실제 Client와 같은 이름/목록 및 단일 manager 저장소다.
-    std::filesystem::path root=assets.root.parent_path()/"cpppj/build/test-data"/("fort-name-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())); // 기존 작업본과 겹치지 않는 검사 소유 경로다.
-    EditorFiles files{root,{assets.root,assets.root.parent_path()/"originalCD"}}; // 쓰기/삭제 모두 같은 보호 namespace를 쓴다.
+    std::filesystem::path root=::netstorm::test::RepositoryRoot()/"cpppj/build/test-data"/("fort-name-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())); // 기존 작업본과 겹치지 않는 검사 소유 경로다.
+    EditorFiles files{root,{assets.root,::netstorm::test::RepositoryRoot()/"originalCD"}}; // 쓰기/삭제 모두 같은 보호 namespace를 쓴다.
     std::uint32_t owner{1},fort{1},editor{1},mission{},depth{},readOnly{},saveCount{},notifyCount{},titles{};bool inMission{}; // 원문 외부 모드/장치의 명시 검사 입력과 관측이다.
     std::array<std::uint8_t,9> hidden{};std::vector<std::string> snapshots;std::vector<std::uint32_t> assertions; // 별도 snapshot 경계 요청과 실제 진단만 기록한다.
     RawPlayerTemplateState state{OriginalEdition::Patch1078,storage.Headers(),[this](auto slot)->PlayerTemplateStateStream& { return storage.SelectState(slot); },

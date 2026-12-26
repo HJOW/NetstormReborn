@@ -35,7 +35,7 @@ const encode = (text) => new TextEncoder().encode(text + '\0'), decode = (value)
 export function editorCheckpointScene(t, kind = 'existing', additionalServices = {}, constructSession = (...args) => new RawCampaignSession(...args)) {
     const parent = path.resolve(os.tmpdir()), root = fs.mkdtempSync(path.join(parent, 'netstorm-editor-checkpoint-')), sourceRoot = path.join(root, 'protected'), workRoot = path.join(root, '작업본'); fs.mkdirSync(sourceRoot); fs.mkdirSync(workRoot);
     t.after(() => { assert.equal(path.dirname(root), parent); assert.ok(path.basename(root).startsWith('netstorm-editor-checkpoint-')); fs.rmSync(root, { recursive: true }); });
-    const original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url)); fs.writeFileSync(path.join(sourceRoot, 'original.fort'), original);
+    const original = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url)); fs.writeFileSync(path.join(sourceRoot, 'original.fort'), original);
     const files = new EditorFiles(workRoot, { protectedRoots: [sourceRoot] }), source = new EditorFiles(sourceRoot, { readOnly: true }), config = GameData.build({ files: configFiles, language: 'english' }), names = { current: '한글지도', pending: '한글지도' }, events = [];
     config.set('fortSpec', 'd/{local.1}.fort'); config.set('startupStateCheck', 0); config.set('registeredSubId', 12345);
     const devices = new EditorFortFileDevices(files, source, config, { currentName: () => names.current, selectFileSpec: () => {}, fileSpecKey: () => 'fortSpec', assertion: (line) => { throw new Error('경로 진단:' + line); } });

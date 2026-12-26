@@ -1,4 +1,5 @@
 // 비멀티 공통 Activate의 진단 복귀/부분 효과/깊이와 실제 World의 현재 진단을 검사한다.
+#include "OriginalInputs.h"
 #include "FormTypeInputs.h" // 공통 ProcessForm 생성이 읽는 원문 내장 생성자 주소를 입력에 명시한다.
 #include "TestSupport.h"
 #include "o/RawSquidActivate.h"
@@ -93,7 +94,7 @@ TEST_CASE(SquidActivate_ActualCommonPostPopKeepsStatisticsBeforeCurrentDiagnosti
 }
 
 TEST_CASE(SquidActivate_ActualWorldUsesCurrentClientDiagnosticWithCheckingOff) { //실제통지가교체한같은Client장치를후처리반환뒤읽으며checking0에서도진단한다.
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));
     std::vector<RiftTypeRecord> types=::netstorm::test::MakeFormTypeInputs(188);types[74].footX=types[74].footY=1;std::vector<RiftTypeFrames> frames(188,RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(188);shapes[74].loaded=true;shapes[74].frameCount=1;shapes[74].frames.resize(1);shapes[74].frames[0].cellWidth=shapes[74].frames[0].cellHeight=1;
     auto storage=std::make_shared<RawSurfaceStorage>(OriginalEdition::Patch1078,types,frames,shapes);auto& checking=client.GameplayGlobals()->AiDebug().Checking();checking=0;storage->BindChecking(RawCheckingFlag{checking});
     storage->BindDisplayDiagnostics(client.GameplayGlobals()->AiDebug().AssertionDetail(),[](auto,auto,auto) { throw std::logic_error("교체전진단장치호출금지"); });

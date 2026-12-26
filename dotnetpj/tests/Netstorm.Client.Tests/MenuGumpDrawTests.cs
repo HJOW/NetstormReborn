@@ -66,20 +66,13 @@ public sealed class MenuGumpDrawTests
     {
         var s = new MenuDrawScene(); s.Begin(); s.Ui.Menu.Layout.Append(40, "A\0"u8.ToArray(), 4); s.Attach(); GumpDraw.SetGumpDrawClip(s.Ui.Scene.Clip, new(1, 2, 50, 60)); s.Hooks.Marker = (_, _) => throw new InvalidOperationException("명시 입력 오류"); Assert.Throws<InvalidOperationException>(() => s.Draw.Draw(40)); Assert.Equal(new ScreenRect(1, 2, 50, 60), s.Ui.Scene.Clip.Clip); Assert.Equal(new ScreenRect(1, 2, 49, 59), s.Ui.Scene.Clip.VfxClip); Assert.Equal(9, s.Ui.Scene.Pixels.Span[3 * 64 + 2]); s.Ui.Menu.Node.ItemCount = uint.MaxValue; s.Hooks.Marker = null; s.Draw.Draw(40); s.Ui.Menu.Node.ItemCount = 41; s.Ui.Menu.Node.Items[0].Flags = 0; Assert.Throws<ArgumentOutOfRangeException>(() => s.Draw.Draw(40)); Assert.Equal(new ScreenRect(1, 2, 50, 60), s.Ui.Scene.Clip.Clip);
     }
-    /// <summary>보호 원본 폴더가 있는 저장소 최상위를 찾는다.자료는 읽기만 한다.</summary>
-    private static string Root()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        // 실제 원본이 있는 최상위를 찾을 때까지 부모만 방문한다.
-        while (dir is not null) { if (File.Exists(Path.Combine(dir.FullName, "originals", "Netstorm.exe"))) return dir.FullName; dir = dir.Parent; } throw new InvalidOperationException("보호 원본 저장소 경로 없음");
-    }
     /// <summary>두 보호 SHP의 고정 J02=60을 독립 직접 합성해 실제 바인딩/상대 RECT/clip/padding과 전 바이트를 대조한다.</summary>
     [Theory]
     [InlineData("originals", "d")]
     [InlineData("originalCD", "D")]
     public void OriginalFortGumpJ02PixelsAndClip(string directory, string data)
     {
-        string root = Root(); var files = Netstorm.Assets.GameFileSystem.Open(Path.Combine(root, "originals")); var types = new Netstorm.Assets.TypeCatalog(files); var art = types.Find("fortGump")!; Assert.Equal(22, art.LoadIndex); Assert.Equal(58, art.Definition.Frames.Find('J', Netstorm.Assets.TypeFrameTable.DefaultVariant, 0)); var shapes = new ShapeDatabase(File.ReadAllBytes(Path.Combine(root, directory, data, "_shapes.shp"))); var frame = shapes.Blocks()[22].Frames[60]; var image = shapes.Decode(22, 60); Assert.Equal((-6, -6, 12, 12), (frame.Rect.Left, frame.Rect.Top, image.Width, image.Height)); var assets = new GumpDecorationAssets(shapes, [new(92, 22, 54)]);
+        string root = directory == "originals" ? OriginalInputs.Patch : OriginalInputs.Cd; var files = Netstorm.Assets.GameFileSystem.Open(OriginalInputs.Patch); var types = new Netstorm.Assets.TypeCatalog(files); var art = types.Find("fortGump")!; Assert.Equal(22, art.LoadIndex); Assert.Equal(58, art.Definition.Frames.Find('J', Netstorm.Assets.TypeFrameTable.DefaultVariant, 0)); var shapes = new ShapeDatabase(File.ReadAllBytes(Path.Combine(root, data, "_shapes.shp"))); var frame = shapes.Blocks()[22].Frames[60]; var image = shapes.Decode(22, 60); Assert.Equal((-6, -6, 12, 12), (frame.Rect.Left, frame.Rect.Top, image.Width, image.Height)); var assets = new GumpDecorationAssets(shapes, [new(92, 22, 54)]);
         // 두 실제 파일의 같은 고정60번 픽셀로 정상/부분/빈 클립을 각각 독립 합성한다.
         foreach (var point in new ScreenPoint[] { new(35, 24), new(10, 8), new(80, 56) })
         {

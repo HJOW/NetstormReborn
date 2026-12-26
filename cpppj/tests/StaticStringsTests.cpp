@@ -1,4 +1,5 @@
 // 제품 전에 고정한 원본204관측의 전체 물리/현재 전역/부분 중단을 대조한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "o/RawStaticStrings.h"
 #include "client/ClientStaticStrings.h"
@@ -64,7 +65,7 @@ TEST_CASE(StaticStrings_CrtFailurePreservesReservation) {
 
 // 실제 Client 번역과 같은 고리의 서로 다른 결과 주소가 일곱 Computer 이름 복사 동안 유지된다.
 TEST_CASE(StaticStrings_ActualClientEditorTranslationAndSharedLifetime) {
-    netstorm::client::ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";netstorm::client::Client client(std::move(options));client.StaticStrings()->Initialize(10240);const auto shared=client.StaticStrings();auto hooks=netstorm::client::MakeEditorPlayerClientHooks(client);
+    netstorm::client::ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();netstorm::client::Client client(std::move(options));client.StaticStrings()->Initialize(10240);const auto shared=client.StaticStrings();auto hooks=netstorm::client::MakeEditorPlayerClientHooks(client);
     CHECK(StaticText(hooks.translate("Human Player"))=="Human Player" && StaticText(hooks.translate("Player"))=="Player");std::vector<std::span<const std::uint8_t>> outputs;
     for (std::int32_t value=1;value<=7;++value) outputs.push_back(hooks.format(30,hooks.translate("Computer #%d"),value)); // 각 번역 scratch는 다음 조회에서만 재사용하고 결과는 같은 별도 고리에 둔다.
     for (std::size_t index=0;index<outputs.size();++index) CHECK(StaticText(outputs[index])=="Computer #"+std::to_string(index+1)); // 뒤 서식이 앞의 아직 살아 있는 결과를 덮지 않는다.

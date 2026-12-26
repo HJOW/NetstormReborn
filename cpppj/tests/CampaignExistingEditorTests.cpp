@@ -1,4 +1,5 @@
 // 실제 Client/Storage의 기존Fort World·Deck 단계만 검사하며 전체 Editor 완료나 메뉴 실행으로 표현하지 않는다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/CampaignTemplateStorage.h"
@@ -115,7 +116,7 @@ void EditorSnapshotStillUnavailable(RawCampaignSession& session,CampaignTemplate
 TEST_CASE(CampaignExistingEditor_FirstWorldModesPlayerHpSpAndTechnology) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);const auto original=assets.files.Read("d/thewarbegins.fort"); // 보호 원문은 읽기만 한다.
     ClientOptions options;options.gameDirectory=assets.root;Client client(std::move(options)); // Run 없이 실제 Client의 장부/변환표 수명만 생성한다.
-    auto storage=std::make_shared<CampaignTemplateStorage>();EditorFiles files(EditorWorkRoot(assets.root.parent_path(),"first-world"),{assets.root,assets.root.parent_path()/"originalCD"}); // 두 소유자는 Session보다 오래 산다.
+    auto storage=std::make_shared<CampaignTemplateStorage>();EditorFiles files(EditorWorkRoot(::netstorm::test::RepositoryRoot(),"first-world"),{assets.root,::netstorm::test::RepositoryRoot()/"originalCD"}); // 두 소유자는 Session보다 오래 산다.
     const auto path=files.Prepare("ExistingFirstWorld",original);EditorDevices devices; // 실제 작업본과 장치는 Session 생성 전에 준비한다.
     const auto badgeAddress=client.FortBadges()->Records().data();const auto conversionAddress=&client.FortTypeConversion()->Current(); // 같은 Client 저장소 주소를 보존한다.
     RawCampaignSession session(assets.game,assets.files,FortTemplate::Parse(original,assets.game.TypeTable()),path.string(),devices.Make(client,storage,original));
@@ -148,7 +149,7 @@ TEST_CASE(CampaignExistingEditor_FirstWorldModesPlayerHpSpAndTechnology) {
 TEST_CASE(CampaignExistingEditor_WorkingTerritoryBadgesAndFullDeck) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);const auto original=assets.files.Read("d/thewarbegins.fort"); // 원문 바이트/보호 TYPE가 독립 기대의 기준이다.
     ClientOptions options;options.gameDirectory=assets.root;Client client(std::move(options)); // 실제 공유 장부/변환표를 생성하며 Run은 실행하지 않는다.
-    auto storage=std::make_shared<CampaignTemplateStorage>();EditorFiles files(EditorWorkRoot(assets.root.parent_path(),"working-recovery"),{assets.root,assets.root.parent_path()/"originalCD"}); // 작업본 소유자를 Session보다 먼저 생성한다.
+    auto storage=std::make_shared<CampaignTemplateStorage>();EditorFiles files(EditorWorkRoot(::netstorm::test::RepositoryRoot(),"working-recovery"),{assets.root,::netstorm::test::RepositoryRoot()/"originalCD"}); // 작업본 소유자를 Session보다 먼저 생성한다.
     const auto path=files.Prepare("ExistingRecovery",original);EditorDevices devices; // 이 파일과 원본은 이후 메모리편집에도 아직 원문 상태다.
     RawCampaignSession session(assets.game,assets.files,FortTemplate::Parse(original,assets.game.TypeTable()),path.string(),devices.Make(client,storage,original));session.BindFortFileSave(client.ReadOnlyForts(),files);
     const auto territory=EditorOriginalSection(original,6),originalState=EditorOriginalSection(original,1); // 제품 회복 reader가 아닌 원문 길이표를 직접 읽는다.
@@ -192,12 +193,12 @@ TEST_CASE(CampaignExistingEditor_MissingOwnerAndUiKeepPartialEffects) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);const auto original=assets.files.Read("d/thewarbegins.fort"); // 모든 누락 경우가 같은 보호 원문으로 시작한다.
     ClientOptions options;options.gameDirectory=assets.root;Client client(std::move(options)); // 두 독립 Session은 같은 실제 Client 장부/변환표를 차례로 빌린다.
     {
-        auto storage=std::make_shared<CampaignTemplateStorage>();EditorFiles files(EditorWorkRoot(assets.root.parent_path(),"missing-owner"),{assets.root,assets.root.parent_path()/"originalCD"}); // 실패한 생성자 뒤에도 작업manager가 남는 소유 수명이다.
+        auto storage=std::make_shared<CampaignTemplateStorage>();EditorFiles files(EditorWorkRoot(::netstorm::test::RepositoryRoot(),"missing-owner"),{assets.root,::netstorm::test::RepositoryRoot()/"originalCD"}); // 실패한 생성자 뒤에도 작업manager가 남는 소유 수명이다.
         const auto path=files.Prepare("MissingConversion",original);EditorDevices devices;auto services=devices.Make(client,storage,original);services.fortTypeConversion.reset(); // 필요한 소유자만 명시 누락한다.
         CHECK(EditorRejects<std::logic_error>([&] { RawCampaignSession session(assets.game,assets.files,FortTemplate::Parse(original,assets.game.TypeTable()),path.string(),std::move(services)); }));
         CHECK(storage->OwnedImages()==1 && storage->Name(1)==path.string() && ReadFileBytes(path)==original && client.FortTypeConversion()->Current()==0); // child factory 앞 파일/manager 설치효과는 남는다.
     }
-    auto storage=std::make_shared<CampaignTemplateStorage>();EditorFiles files(EditorWorkRoot(assets.root.parent_path(),"missing-ui"),{assets.root,assets.root.parent_path()/"originalCD"}); // 장치/저장소 모두 두번째 Session보다 오래 산다.
+    auto storage=std::make_shared<CampaignTemplateStorage>();EditorFiles files(EditorWorkRoot(::netstorm::test::RepositoryRoot(),"missing-ui"),{assets.root,::netstorm::test::RepositoryRoot()/"originalCD"}); // 장치/저장소 모두 두번째 Session보다 오래 산다.
     const auto path=files.Prepare("MissingTechnologyUi",original);EditorDevices devices;auto services=devices.Make(client,storage,original);services.fortTechnologyUi={}; // UI만 실제도달시점에 누락시킨다.
     RawCampaignSession session(assets.game,assets.files,FortTemplate::Parse(original,assets.game.TypeTable()),path.string(),std::move(services));session.BindFortFileSave(client.ReadOnlyForts(),files);
     CHECK(EditorRejects<std::logic_error>([&] { session.LoadExistingEditorWorld(); }));const auto core=session.Core(); // 첫World가 기술UI에서 중단한 실제 부분상태다.

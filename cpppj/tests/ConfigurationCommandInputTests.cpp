@@ -1,4 +1,5 @@
 // 원문238입력/30이름과 같은 Client priority/State 저장/UI kind reader/팔레트 부모의 접합을 검사한다.
+#include "OriginalInputs.h"
 #include "GumpRawSupport.h"
 #include "client/ConfigurationCommandInput.h"
 #include "client/GameMenuCommands.h"
@@ -23,7 +24,7 @@ namespace { //검사 장치의 문자열 해독·부분 중단·명시 메모리
 std::string ConfigurationHex(std::string_view text) { return Hex({reinterpret_cast<const std::uint8_t*>(text.data()),text.size()}); } //원문 문자열의 빈 값과 NUL 뒤 바이트를 보존한다.
 std::string ConfigurationText(std::string_view hex) { const auto bytes=Bytes(std::string(hex));return {bytes.begin(),bytes.end()}; } //TSV의 실제 hex를 좁은 문자열로 해독한다.
 template<class F> bool ConfigurationFails(F operation) { try { operation(); }catch (const std::exception&) { return true; }return false; } //명시 실패가 조용히 성공으로 바뀌지 않았는지 검사한다.
-ClientOptions ConfigurationClientOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; } //Run/창/OS 우선순위 호출을 하지 않는 기존 headless Client 구성이다.
+ClientOptions ConfigurationClientOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; } //Run/창/OS 우선순위 호출을 하지 않는 기존 headless Client 구성이다.
 FortTemplate ConfigurationEmptyFort() { FortTemplate fort;fort.sections.resize(FortTemplate::kSectionCount);return fort; } //현재 원문35개 섹션을 빈 입력으로 소유한다.
 }
 

@@ -1,4 +1,5 @@
 // 원문 SHP 진단 복귀와 현재 TYPE 배열의 실제 후처리/그래프/이웃 연결을 창 없이 검사한다.
+#include "OriginalInputs.h"
 #include "FormTypeInputs.h" // 공통 ProcessForm 생성이 읽는 원문 내장 생성자 주소를 입력에 명시한다.
 #include "TestSupport.h"
 #include "o/RawRiftShapeAccess.h"
@@ -104,7 +105,7 @@ TEST_CASE(CurrentTypeBindings_ActualWorldPostPopKeepsLoadedCostBeforeCurrentAiNo
     core.postPop.BindPatchAiNotice([&](auto,Sid object,bool) { CHECK(object==sid && core.bookkeeping.TotalCost()==0);current[74].cost=99;core.pool.AllocatedBytes(sid)[10]=75; });world.Pop(sid,30,40,0x40);CHECK(core.bookkeeping.TotalCost()==0 && core.bookkeeping.GlobalCounts()[75]==1 && current[74].cost==99 && core.bookkeeping.depth==0);
 }
 TEST_CASE(RiftShapeAccess_ActualWorldUsesSelectedShapeAfterCurrentDiagnostic) { // checking0의 실제 Client 상세/e1 뒤 raw TYPE/frame 변경과 선택 SHP/frame을 구별한다.
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));auto types=CurrentTypeRows();types[74].name="source";types[74].flags2=1;std::vector<RiftTypeFrames> frames(188,RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(188);
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));auto types=CurrentTypeRows();types[74].name="source";types[74].flags2=1;std::vector<RiftTypeFrames> frames(188,RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(188);
     for (const auto number:{74U,75U}) { shapes[number].loaded=true;shapes[number].frameCount=1;shapes[number].frames.resize(2);shapes[number].frames[0].cellWidth=shapes[number].frames[0].cellHeight=1; } // 선택/변경 TYPE의 물리 입력을 독립적으로 둔다.
     auto storage=std::make_shared<RawSurfaceStorage>(OriginalEdition::Patch1078,types,frames,shapes);auto& checking=client.GameplayGlobals()->AiDebug().Checking();checking=0;storage->BindChecking(RawCheckingFlag{checking});RawSurfaceWorld world(OriginalEdition::Patch1078,types,frames,shapes,ShapeLinks(),83,nullptr,storage);auto core=world.Core();const auto sid=world.Create(74);auto raw=core.pool.AllocatedBytes(sid);raw[36]=1;raw[40]=1;std::uint32_t diagnoses{};
     storage->BindDisplayDiagnostics(client.GameplayGlobals()->AiDebug().AssertionDetail(),[&](auto expression,auto file,auto line) { CHECK(expression=="frameCheck( abstract, frame, false )" && file==R"(..\o\rifttype.h)" && line==0xe1);CHECK(client.GameplayGlobals()->AiDebug().AssertionDetail()=="Frame assertion failed. Asking for type=74 (source) frame=1 abs=0\n\nType has 1 frames\n" && core.spots[40*256+30]==1);++diagnoses;raw[10]=75;raw[36]=0;storage->shapes[74].frames[1].cellWidth=storage->shapes[74].frames[1].cellHeight=5; });

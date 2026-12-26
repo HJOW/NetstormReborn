@@ -1,4 +1,5 @@
 // 실제CPU 공간 변경 전체와 현재 Client/World의 진단 복귀를 대조한다.
+#include "OriginalInputs.h"
 #include "FormTypeInputs.h" // 공통 ProcessForm 생성이 읽는 원문 내장 생성자 주소를 입력에 명시한다.
 #include "RawSceneSupport.h"
 #include "o/RawSquidUnpopParent.h"
@@ -60,7 +61,7 @@ TEST_CASE(SquidUnpopChecking_SelectedDiagnosticPreservesPartialEffects) { // 체
     UnpopCheckingScene missingContained(row);missingContained.Raw(50)[11]=8;missingContained.hooks.contained={};missingContained.hooks.assertion=[](auto,auto,auto) {};CHECK(Throws([&] { missingContained.Run(); }) && missingContained.Raw(50)[11]==12); // 미연결 종단을 성공으로 대체하지 않는다.
 }
 TEST_CASE(SquidUnpopChecking_ActualClientWorldCurrentDiagnosticAndSavedSpot) { // 실제 두 World 대여와 같은 Client 현재 DWORD/서비스를 사용한다.
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));std::vector<RiftTypeRecord> types=::netstorm::test::MakeFormTypeInputs(188);types[74].footX=types[74].footY=types[75].footX=types[75].footY=1;types[74].flags2=4;types[75].flags2=1;std::vector<RiftTypeFrames> frames(188,RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(188);auto storage=std::make_shared<RawSurfaceStorage>(OriginalEdition::Patch1078,types,frames,shapes);storage->BindChecking(client.GameplayGlobals()->AiDebug().Checking());std::optional<std::string> detail;RawWorldCore* current{};Sid victim{};std::uint32_t variant{},diagnostics{};
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));std::vector<RiftTypeRecord> types=::netstorm::test::MakeFormTypeInputs(188);types[74].footX=types[74].footY=types[75].footX=types[75].footY=1;types[74].flags2=4;types[75].flags2=1;std::vector<RiftTypeFrames> frames(188,RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(188);auto storage=std::make_shared<RawSurfaceStorage>(OriginalEdition::Patch1078,types,frames,shapes);storage->BindChecking(client.GameplayGlobals()->AiDebug().Checking());std::optional<std::string> detail;RawWorldCore* current{};Sid victim{};std::uint32_t variant{},diagnostics{};
     storage->BindDisplayDiagnostics(detail,[&](auto expression,auto file,auto line) { CHECK(current && file=="\\Ns\\O\\Squid.cpp");CHECK(line==(variant==0 ? 0x617U : variant==1 ? 0x629U : 0x65dU));CHECK(expression==(variant==0 ? "(flags & effectiveGenus) == ( unsigned char)effectiveGenus" : variant==1 ? "getGridSid( (float)fx, (float)fy) == getSid()" : "found"));++diagnostics;client.GameplayGlobals()->AiDebug().Checking()=0;current->pool.AllocatedBytes(victim)[10]=75;if (!variant) current->spots[20*256+16]=0xf0; });
     BridgeConnectState links;links.bridgeType=82;links.islandType=94;links.stalagType=95;links.connectorType=155;links.noIslandType=157;
     for (std::uint32_t generation=0;generation<2;++generation) for (variant=0;variant<3;++variant) { // 다시 대여 후에도 같은 진단 주소와 실제 공간을 사용한다.

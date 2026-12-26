@@ -1,4 +1,5 @@
 // 전체 Fort 부모와 실제 Client 저장 관문을 작업파일/재파싱/별도 Session 재로드로 확인한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/RawCampaignSession.h"
 #include "client/CampaignTemplateStorage.h"
@@ -115,7 +116,7 @@ TEST_CASE(CampaignFortSnapshot_WholeParentRealFileAndReload) {
     ClientOptions options;options.gameDirectory=assets.root;Client client(std::move(options)); // 실제 Client의 Config/장부만 만들며 Run과 창/장치는 실행하지 않는다.
     const auto original=assets.files.Read("d/thewarbegins.fort");const auto source=FortTemplate::Parse(original,assets.game.TypeTable()); // 원본 파일과 논리 섹션의 고정 기준이다.
     const auto storage=std::make_shared<CampaignTemplateStorage>();const auto badges=client.FortBadges(); // 같은 실제 Client 장부를 복제 없이 Session에 전달한다.
-    const auto root=assets.root.parent_path();EditorFiles files(FullSnapshotRoot(root,"whole-parent"),{assets.root,root/"originalCD"});const auto path=files.Prepare("WholeSnapshot",original); // 파일 장치도 Session보다 먼저 생성해 더 오래 유지한다.
+    const auto root=::netstorm::test::RepositoryRoot();EditorFiles files(FullSnapshotRoot(root,"whole-parent"),{assets.root,root/"originalCD"});const auto path=files.Prepare("WholeSnapshot",original); // 파일 장치도 Session보다 먼저 생성해 더 오래 유지한다.
     const auto& readOnly=client.ReadOnlyForts();client.Configuration().Configuration().AppendSection("END");client.Configuration().SetInt("readOnlyForts",std::bit_cast<std::int32_t>(0x80000000U)); // 실제 Config 알림이 같은 저장 DWORD를 즉시 갱신한다.
     CHECK(readOnly==0x80000000U);
     FullSnapshotServices external;auto services=external.Make();services.templateStorage=storage;services.fortBadges=badges; // 실제 선택 장치를 모두 명시한다.
@@ -161,7 +162,7 @@ TEST_CASE(CampaignFortSnapshot_SelectedMissingBoundariesKeepPartialWrites) {
     for (std::uint32_t missing=0;missing<4;++missing) { //0=Fort모드,1=Mission,2=Badges,3=FileSave의 명시 누락 입력이다.
         FullSnapshotServices external;auto services=external.Make(missing!=1);const auto storage=std::make_shared<CampaignTemplateStorage>();services.templateStorage=storage;
         if (missing!=2) services.fortBadges=std::make_shared<RawFortBadgesGlobals>();
-        const auto root=assets.root.parent_path();EditorFiles files(FullSnapshotRoot(root,"missing-"+std::to_string(missing)),{assets.root,root/"originalCD"});const auto path=files.Prepare("PartialSnapshot",original);std::uint32_t readOnly{}; // 장치와 관문은 Session보다 오래 유지한다.
+        const auto root=::netstorm::test::RepositoryRoot();EditorFiles files(FullSnapshotRoot(root,"missing-"+std::to_string(missing)),{assets.root,root/"originalCD"});const auto path=files.Prepare("PartialSnapshot",original);std::uint32_t readOnly{}; // 장치와 관문은 Session보다 오래 유지한다.
         RawCampaignSession session(assets.game,assets.files,FortTemplate::Parse(original,assets.game.TypeTable()),"thewarbegins",std::move(services));session.Load();FullSnapshotFortInput(session);const auto core=session.Core();
         storage->InstallFile(1,FortTemplate::Parse(original,assets.game.TypeTable()),original,path.string()); // Notify가 선택되면 저장 가능한 현재 헤더/장치 입력이다.
         if (missing!=3) session.BindFortFileSave(readOnly,files);
@@ -184,7 +185,7 @@ TEST_CASE(CampaignFortSnapshot_ExplicitNoMissionAndPreventSave) {
     FullSnapshotServices external;auto services=external.Make(false);FortMissionSaveHooks mission;std::uint32_t currentReads{}; // 존재0일 때 다른 Mission 효과는 요구하지 않는 명시 입력이다.
     mission.current=[&] { ++currentReads;return 0U; };services.fortMission=std::move(mission);
     const auto storage=std::make_shared<CampaignTemplateStorage>();services.templateStorage=storage;services.fortBadges=std::make_shared<RawFortBadgesGlobals>(); // 실제 저장소와 정상 빈 장부다.
-    const auto root=assets.root.parent_path();EditorFiles files(FullSnapshotRoot(root,"no-mission"),{assets.root,root/"originalCD"});const auto path=files.Prepare("NoMissionSnapshot",original);std::uint32_t readOnly{}; // 같은 장치/관문이 Session보다 오래 유지된다.
+    const auto root=::netstorm::test::RepositoryRoot();EditorFiles files(FullSnapshotRoot(root,"no-mission"),{assets.root,root/"originalCD"});const auto path=files.Prepare("NoMissionSnapshot",original);std::uint32_t readOnly{}; // 같은 장치/관문이 Session보다 오래 유지된다.
     RawCampaignSession session(assets.game,assets.files,FortTemplate::Parse(original,assets.game.TypeTable()),"thewarbegins",std::move(services));session.Load();FullSnapshotFortInput(session);
     storage->InstallFile(1,FortTemplate::Parse(original,assets.game.TypeTable()),original,path.string());storage->Headers()[1*20+16]=1; // 같은 실제 preventSave DWORD의 현재값1이다.
     session.SnapshotFort(1);CHECK(currentReads==1 && ReadFileBytes(path)==original); // 파일 장치 미설치라도 원본 preventSave가 마지막에 자연 반환한다.

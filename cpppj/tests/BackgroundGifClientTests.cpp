@@ -1,4 +1,5 @@
 // 실제 보호 VFS/설정과 공통 등록표에 원문 GIF 공장·원시 픽셀·입력 큐·수명을 접합한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "FileProbeTestSupport.h"
 #include "client/ClientMain.h"
@@ -14,7 +15,7 @@
 #include <sstream>
 using namespace netstorm::client;
 namespace { // 보호 자산의 같은 실제 UI와 외부 입력 관측만 구성한다.
-ClientOptions GifOptions() { ClientOptions value;value.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";value.noAudio=true;return value; } // 창/게임 루프 없이 현재 Client를 만든다.
+ClientOptions GifOptions() { ClientOptions value;value.gameDirectory=::netstorm::test::PatchRoot();value.noAudio=true;return value; } // 창/게임 루프 없이 현재 Client를 만든다.
 std::uint64_t GifFingerprint(std::span<const std::uint8_t> bytes) { std::uint64_t value=14695981039346656037ULL;for (const auto byte:bytes) value=(value^byte)*1099511628211ULL;return value; } // 실제 출력 바이트만 독립 Native 관측과 비교한다.
 std::vector<std::uint8_t> GifVariant(std::span<const std::uint8_t> original,std::string_view name) { // 독립 Native와 같은 입력 헤더만 바꾸며 기대 픽셀은 계산하지 않는다.
     const std::size_t descriptor=13+(3U<<((original[10]&7)+1));std::vector<std::uint8_t> data(original.begin(),original.end()); // 같은 보호 전역 팔레트 뒤 descriptor다.

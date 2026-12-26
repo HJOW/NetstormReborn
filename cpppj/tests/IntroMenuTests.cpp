@@ -1,4 +1,5 @@
 // Intro 감지·출처·현재 Client 장부와 실제 이름/입력/State 예약을 창 없이 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/IntroMenu.h"
 #include "client/ClientMain.h"
@@ -70,8 +71,8 @@ TEST_CASE(IntroMenu_IndependentNativeDetection84) {
 // 실제 상대/절대/한글 파일과 TAFF 메타데이터를 사용한다. 영상 내용의 디코드/Window 실행은 없다.
 TEST_CASE(IntroMenu_ActualFileProbeAndClientStartupOwner) {
     const auto work=kIntroRoot/"extracted/cpp-intro-menu-699/files";std::filesystem::create_directories(work);const auto file=work/std::filesystem::path(u8"인트로😀.smk");{ std::ofstream stream(file,std::ios::binary);CHECK(stream.good()); } // 빈 파일도 rb 존재 성공이며 유효한 영상 여부는 열기 부모의 별도 책임이다.
-    const auto text=file.u8string();const std::string path(text.begin(),text.end());BaseFileSystem files(work);CHECK(files.Probe(path)==5 && files.Probe("missing.smk")==0);CHECK(files.RegisterArchive(kIntroRoot/"originals/netstorm.tarc"));CHECK(files.Probe("d/tell.english")==2);
-    ClientOptions options;options.gameDirectory=kIntroRoot/"originals";options.noAudio=true;Client client(options);const auto owner=client.LocalStateGlobals();const auto* address=&owner->IntroAvailable();CHECK(!*address);client.Configuration().Set("introMovie",path);client.DetectIntroAvailability();CHECK(*address==1);
+    const auto text=file.u8string();const std::string path(text.begin(),text.end());BaseFileSystem files(work);CHECK(files.Probe(path)==5 && files.Probe("missing.smk")==0);CHECK(files.RegisterArchive(::netstorm::test::PatchRoot()/"netstorm.tarc"));CHECK(files.Probe("d/tell.english")==2);
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(options);const auto owner=client.LocalStateGlobals();const auto* address=&owner->IntroAvailable();CHECK(!*address);client.Configuration().Set("introMovie",path);client.DetectIntroAvailability();CHECK(*address==1);
     client.Configuration().Set("introMovie",path+".missing");CHECK(*address==1);client.DetectIntroAvailability();CHECK(!*address && address==&owner->IntroAvailable()); // Config 알림/다른 State는 최초 감지값을 자동 재계산하지 않는다.
 }
 

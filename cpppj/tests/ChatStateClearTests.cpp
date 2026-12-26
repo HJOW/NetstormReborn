@@ -1,4 +1,5 @@
 // State의 실제 Chat 전체 행 정리와 기존 채널 flags 정리를 같은 Client 저장소에서 구별한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/RawChatChannels.h"
 #include "client/ClientMain.h"
@@ -89,7 +90,7 @@ TEST_CASE(ChatStateClear_PreservesEmptyRowsAndGuardBytesWithoutEffects) {
 
 // 실제 Client의 같은 Chat 기록을 비우고 AI 두 소비자가 그 저장소의 첫 행을 다시 사용한다.
 TEST_CASE(ChatStateClear_ActualClientReusesRecordsAndKeepsSubscriberOwners) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals"; // Run/GUI 없이 보호 자산만 읽는다.
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot(); // Run/GUI 없이 보호 자산만 읽는다.
     Client client(std::move(options));const auto owner=client.SubscriberGlobals();owner->MySubscriber()=71;owner->LoginSubscriber()=81; // 두 DWORD는 Chat 행 반납 대상이 아니다.
     const auto* address=client.ChatRecords().data();CampaignAiServices first,second;BindCampaignAiClientServices(client,first);BindCampaignAiClientServices(client,second); // 두 binder가 같은 실제 Client를 빌린다.
     first.participation.addChat(77,"First",0x40);second.participation.addChat(88,"Second",0x80);

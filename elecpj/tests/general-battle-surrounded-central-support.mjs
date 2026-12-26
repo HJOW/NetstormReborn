@@ -8,9 +8,9 @@ import {loadGeneralBattleSurroundedCentral} from '../src/network/general-battle-
 import {samePointer} from '../../webpj/www/core/raw-player-core-data.js';
 
 // CPP와 같은 보호 원본 아카이브를 실제 VFS에 등록한다. checkpoint 전용 거부 장치는 사용하지 않는다.
-const files=new GameFiles({archives:[new TaffArchive(fs.readFileSync(new URL('../../originals/netstorm.tarc',import.meta.url)))]});
+const files=new GameFiles({archives:[new TaffArchive(fs.readFileSync(new URL('../../assets/game-data/netstorm.tarc',import.meta.url)))]});
 // 보호 원본은 읽기만 하며 각 호출이 사용할 데이터는 별도 byte 입력으로 복사한다.
-const original=fs.readFileSync(new URL('../../originals/d/TEST01.fort',import.meta.url));
+const original=fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort',import.meta.url));
 // 실제 BYTE/Word 배열을 전체 little-endian hex로 읽는다.
 const hex=(view)=>Buffer.from(new Uint8Array(view.buffer,view.byteOffset,view.byteLength)).toString('hex'),words=(value)=>hex(ArrayBuffer.isView(value)?value:Uint32Array.from(value)),nameHex=(value)=>Buffer.from(value,'latin1').toString('hex');
 // 정렬 가정 없이 같은 실제 헤더/Player의 DWORD만 읽는다.

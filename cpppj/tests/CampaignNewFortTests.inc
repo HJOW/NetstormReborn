@@ -7,7 +7,7 @@ namespace { // 새 Session과 장치의 수명을 동기 검사 범위에 함께
 template<class Body> void WithNewFortSession(Body body,const std::function<void(RawCampaignSessionServices&)>& before={}) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);ClientOptions options;options.gameDirectory=assets.root;options.noAudio=true;Client client(std::move(options));
     client.StaticStrings()->Initialize(10240);client.SpGlobals()->Store().Initialize();InitializeClientPlayerRecords(client);InitializeClientChatManager(client);client.Configuration().SetInt("registeredSubId",7);
-    EditorFiles work(CheckpointRoot(assets.root.parent_path(),"new-fort-472"),{assets.root,assets.root.parent_path()/"originalCD"});CheckpointDevices devices;devices.current=devices.pending="Fresh472";auto checkpoint=devices.Effects(client,work);
+    EditorFiles work(CheckpointRoot(::netstorm::test::RepositoryRoot(),"new-fort-472"),{assets.root,::netstorm::test::RepositoryRoot()/"originalCD"});CheckpointDevices devices;devices.current=devices.pending="Fresh472";auto checkpoint=devices.Effects(client,work);
     work.EnsureDirectory("d"); // 실제 호스트와 같이 저장 디렉터리만 준비하며 Fort 파일은 미리 만들지 않는다.
     auto storage=std::make_shared<CampaignTemplateStorage>();auto services=devices.Make(client,storage,{});services.missionFortImage.reset(); // 없는 파일을 byte stream으로 공급하지 않는다.
     const auto surface=MakeRawSurfaceStorage(assets.game,client.GameplayGlobals()->Authority(),client.GameplayGlobals()->GameAux());

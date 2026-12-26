@@ -11,8 +11,9 @@ import {replayGeneralBattleIsland} from './general-battle-island-support.mjs';
 import {generalBattleBeginInput,generalBattleIslandScene} from './general-battle-island-scene.mjs';
 import {createGeneralBattleSessionLogin} from '../src/network/general-battle-session-login-front.js';
 import {PacketConnection} from '../../webpj/www/core/raw-packet-dispatch.js';
+import { originalInputUrl } from './original-input.mjs'; // 원본 입력의 저장소 사본이다.
 // 실제 main 파일 장치는 Node 검사에서만 가져오며 보호 원본은 읽기만 한다.
-const require=createRequire(import.meta.url),{EditorFiles}=require('../main/editor-files.js'),image=fs.readFileSync(new URL('../../originals/d/TEST01.fort',import.meta.url));
+const require=createRequire(import.meta.url),{EditorFiles}=require('../main/editor-files.js'),image=fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort',import.meta.url));
 // 자기 임시 파일 경계가 맞는 경우에만 재귀 정리를 허용한다.
 function removeRoot(root,parent){assert.equal(path.dirname(root),parent);assert.ok(path.basename(root).startsWith('netstorm-island-'));fs.rmSync(root,{recursive:true});}
 // 같은 실제 Session/등록 대여에 일반 Login과 실제 원격 파일 장치를 연결한다.
@@ -44,7 +45,7 @@ test('CPP15사례의 압축 전후 전체 물리와 관측/재생 출처가 보�
     assert.equal(rows.length,15);assert.equal(metadata.cases,15);assert.equal(data.length,metadata.bytes);assert.equal(archive.length,metadata.archiveBytes);assert.equal(sha(data),metadata.sha256);assert.equal(sha(archive),metadata.archiveSha256);assert.deepEqual(rows.map((row)=>row.id),Array.from({length:15},(_,index)=>index));
     for(const hash of Object.values(metadata.exposureHeaders))assert.match(hash,/^[a-f0-9]{64}$/u); // 두 임시 헤더의 실제 빌드 해시다.
     for(const[name,hash]of Object.entries(metadata.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // 고정 재생 원문도 검증한다.
-    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name); // 원본/CD는 읽기 전용 입력이다.
+    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(originalInputUrl(name))),hash,name); // 원본/CD는 읽기 전용 입력이다.
 });
 // 값/키/길이는 모두 비교하며 큰 BYTE열의 오류 출력만 첫 차이 위치로 제한한다. 기대값이나 관측값은 바꾸지 않는다.
 function wholeEqual(actual,expected,at='row'){

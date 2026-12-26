@@ -26,7 +26,7 @@ function subscriber(bytes) { const length = bytes.readUInt16LE(2), raw = bytes.s
 
 // 사용 후 자기 임시 leaf만 정리하며 실제 원본/사용자 파일은 수정하지 않는다. Session/World는 생성하지 않는다.
 function environment(t, install = true) {
-    const parent = path.resolve(os.tmpdir()), root = fs.mkdtempSync(path.join(parent, 'netstorm-client-subscriber-')), work = new EditorFiles(root), file = work.resolvePath('한글 등록.fort'), original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url));
+    const parent = path.resolve(os.tmpdir()), root = fs.mkdtempSync(path.join(parent, 'netstorm-client-subscriber-')), work = new EditorFiles(root), file = work.resolvePath('한글 등록.fort'), original = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url));
     t.after(() => { assert.equal(path.dirname(root), parent); assert.ok(path.basename(root).startsWith('netstorm-client-subscriber-')); fs.rmSync(root, { recursive: true }); });
     const subscribers = new ClientSubscriberGlobals(), gameplay = new ClientGameplayGlobals(subscribers), random = new ClientRandomGlobals(), surface = new RawSurfaceStorage(Array.from({ length: 188 }, () => ({})), Array.from({ length: 188 }, () => ({ codes: [] })), Array(188).fill(null), { authority: gameplay.authority(), gameAux: gameplay.gameAux() }), configuration = GameData.build({ files, language: 'english' }), storage = new CampaignTemplateStorage();
     surface.ownerMode.fort = true; surface.links.mission = false; gameplay.player.templateOwner = 1; gameplay.player.battleOwner = 1; subscribers.handle().set(Buffer.from('CurrentName\0')); configuration.set('readOnlyForts', '0');

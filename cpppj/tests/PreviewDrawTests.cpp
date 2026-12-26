@@ -1,4 +1,5 @@
 // 미리보기 Draw의 원본 명령열과 실제 SHP 색·투명·체크 무늬 출력을 검사한다.
+#include "OriginalInputs.h"
 #include "ConstructionSupport.h"
 #include "CursorPreviewBindingSupport.h"
 #include "client/PreviewDraw.h"
@@ -192,7 +193,7 @@ TEST_CASE(PreviewDraw_SharedCursorCurrentReadsAndContracts) {
 
 // 실제 Take 자산 어댑터가 준 현재 비용 SHP를 사용하며 저장소 변경 뒤 낡은 바인딩을 재사용하지 않는다.
 TEST_CASE(PreviewDraw_CurrentCursorProtectedAssetBinding) {
-    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    const auto root=::netstorm::test::PatchRoot();
     BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");GameAssets assets(files,OriginalEdition::Patch1078);
     FontStore fonts(files,"Arial");GumpText text(fonts);CursorLifecycleHooks hooks;BindCursorLifecycleAssets(hooks,assets,text);
     CursorLifecycleState lifecycle;lifecycle.costImage=hooks.costImage(92,3).token;

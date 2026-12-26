@@ -1,4 +1,5 @@
 // 실제 CPU 시간/서식과 현재 Client 옵션/기한을 창·통신 없이 대조한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/RawMonitorTime.h"
 #include "client/ClientMain.h"
@@ -64,7 +65,7 @@ TEST_CASE(MonitorTime_TemporaryFailureKeepsOriginalPartialWrite) {
 }
 // 실제 동기 Config writer가 두 현재 DWORD만 갱신하며 정지/옵션해제로 기존 기한을 지우지 않는다.
 TEST_CASE(MonitorTime_ActualClientOptionsAndDeadlineLifetime) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));const auto owner=client.LocalStateGlobals();auto& state=owner->MonitorTime();state.initialized=0x80000000U;state.deadline=123;client.UpdateMonitorTime();CHECK(state.initialized==0x80000001U && std::bit_cast<std::uint64_t>(state.deadline)==0);
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));const auto owner=client.LocalStateGlobals();auto& state=owner->MonitorTime();state.initialized=0x80000000U;state.deadline=123;client.UpdateMonitorTime();CHECK(state.initialized==0x80000001U && std::bit_cast<std::uint64_t>(state.deadline)==0);
     client.Configuration().Set("monitor","-2147483648");client.Configuration().Set("alert","1");CHECK(state.monitor==(-2147483647-1) && state.alert==1);client.Pause(true);client.UpdateMonitorTime();const auto deadline=state.deadline;CHECK(deadline>0 && state.initialized==0x80000001U && &state==&owner->MonitorTime());
     client.Configuration().Set("monitor","0");client.Configuration().Set("alert","0");client.UpdateMonitorTime();CHECK(state.deadline==deadline);client.Configuration().Set("unrelatedMonitorTest","1");CHECK(!state.monitor && !state.alert && state.deadline==deadline);client.Pause(false);
     const auto calendar=MonitorCalendarText();CHECK(calendar.size()==25 && calendar.back()=='\n'); // 실제 CRT 달력 경계만 호출하며 GUI/통신은 실행하지 않는다.

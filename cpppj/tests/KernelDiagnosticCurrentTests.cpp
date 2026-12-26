@@ -1,4 +1,5 @@
 // 양판본 Kernel 원문의 단언 복귀/소진 부분 효과와 실제 Client 진단 연결을 창 없이 대조한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "DudeSpawnSupport.h"
 #include "FormTypeInputs.h"
@@ -129,7 +130,7 @@ TEST_CASE(KernelDiagnosticCurrent_ClientSummaryUsesUserDirectoryAndSafeLongOwner
 
 TEST_CASE(KernelDiagnosticCurrent_ClientWorldPreUsesChangedEmptyPidAndFinishesForm) { // 유효한 pre 객체를 먼저 조회한 뒤 PID가 바뀌는 경우는 초기 NULL PID와 다르다.
     for (const ProcessId replacement:{0U,2U}) { // 빈0/정상 범위의 빈2를 같은 실제 Client 장치에서 비교한다.
-        std::size_t assertions{},destroyed{};ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));
+        std::size_t assertions{},destroyed{};ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));
         auto types=netstorm::test::MakeFormTypeInputs(188);std::vector<RiftTypeFrames> frames(types.size(),RiftTypeFrames({}));std::vector<SquidDisplayShape> shapes(types.size());const auto gameplay=client.GameplayGlobals();auto storage=std::make_shared<RawSurfaceStorage>(OriginalEdition::Patch1078,types,frames,shapes,nullptr,gameplay->Authority(),gameplay->GameAux());
         storage->Processes().BindDevices(client.ProcessKernelOwner(),client.FrameClockOwner());BindClientKernelDiagnostics(client.ProcessKernelOwner(),storage,gameplay,{},false);
         storage->BindDisplayDiagnostics(gameplay->AiDebug().AssertionDetail(),[&](auto expression,auto file,auto line) { CHECK(expression=="processes[pid] != NULL" && file=="\\Ns\\O\\Kernel.cpp" && line==0x82);++assertions; });

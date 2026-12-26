@@ -1,4 +1,5 @@
 // 실제 보호 자산/Client/80칸 고리/메뉴/idle/원시 큐로 메타 본체의 연결을 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
@@ -14,7 +15,7 @@
 #include <sstream>
 using namespace netstorm::client;
 namespace { // 실제 장기 소유자와 명시 외부 화면 입력만 준비한다.
-ClientOptions MetadataOptions() { ClientOptions value;value.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";value.noAudio=true;return value; } // 게임 루프/창을 실행하지 않는다.
+ClientOptions MetadataOptions() { ClientOptions value;value.gameDirectory=::netstorm::test::PatchRoot();value.noAudio=true;return value; } // 게임 루프/창을 실행하지 않는다.
 template<class F> bool MetadataRejected(F action) { try { action(); }catch (const std::logic_error&) { return true; }return false; } // 선택된 누락 장치를 빈 성공과 구분한다.
 struct MetadataScene { // UI callback이 참조하는 모든 실제 장치를 UI보다 오래 유지한다.
     const netstorm::test::dudespawn::DudeAssets& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);Client client{MetadataOptions()};FontStore fonts{assets.files,"Arial"}; // 보호 자료와 같은 Client 전역이다.

@@ -11,7 +11,7 @@ struct ReloadSourceScene483 { //보호 VFS와 다른 실제 작업 폴더/장부
     ConfigInterface config; //Session reader보다 오래 사는 Client Config 경계다.
     std::vector<std::uint8_t> original,changed; //최초 적재와 로그인 직전 재작성할 서로 다른 전체 원본 Fort 입력이다.
     explicit ReloadSourceScene483(std::string_view label):root(std::filesystem::temp_directory_path()/("netstorm-login-source-"+std::string(label)+'-'+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()))),
-        files(std::make_shared<EditorFiles>(root,std::vector<std::filesystem::path>{assets.root,assets.root.parent_path()/"originalCD"})),
+        files(std::make_shared<EditorFiles>(root,std::vector<std::filesystem::path>{assets.root,::netstorm::test::RepositoryRoot()/"originalCD"})),
         workspace(std::make_shared<EditorCatalogWorkspace>(files,EditorCatalogSourceDevices{assets.root,[this](auto path) { return assets.files.TryReadArchiveOnly(path); }})),
         config([this](auto path) { return assets.files.TryRead(path); }) {
         config.Configuration().Assign("DataDir=\"d\"\nmissionSpec=\"d/{local.1}.english\"\nfortSpec=\"d/{local.1}.fort\"\n[END]\n");original=assets.files.Read("d/thewarbegins.fort");

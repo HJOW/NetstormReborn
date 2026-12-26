@@ -1,4 +1,5 @@
 // Client의 실제 CRT/Subscriber 초기화 소유자와 Session의 Seed·지형 alias를 검사하는 적용후용 제안이다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientRandomGlobals.h"
@@ -21,7 +22,7 @@ namespace {
 // Run 없이 실제 Client의 소유권만 생성하므로 창/화면/음향 장치의 초기화는 실행하지 않는다.
 ClientOptions RandomClientOptions() {
     ClientOptions options; // 실제 보호 archive는 기존 Client 생성자처럼 읽기만 한다.
-    options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";return options;
+    options.gameDirectory=::netstorm::test::PatchRoot();return options;
 }
 // 두 Session에 같은 실제 Client 소유자를 주며 소리/번역/표시만 명시 장치로 공급한다.
 struct RandomSessionDevices {

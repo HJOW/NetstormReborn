@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url), { EditorCatalogDevice, editorCat
 
 // 실제 TEST01 원문을 별도 사본에서 종류/손상 입력으로만 바꾼다. 실제 originals에는 쓰지 않는다.
 function inputs() {
-    const edit = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url)), mission = Buffer.from(edit), state = 2 + edit.readUInt16LE(2) + 2;
+    const edit = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url)), mission = Buffer.from(edit), state = 2 + edit.readUInt16LE(2) + 2;
     assert.equal(edit[state + 17], 2); mission[state + 17] = 1; mission[state] |= 1; return { edit, mission };
 }
 

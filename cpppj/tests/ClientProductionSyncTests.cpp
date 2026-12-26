@@ -1,4 +1,5 @@
 // 실제 Client/Player/Pool/공통 UI로 World 없는 HUD mode1과 다음 Native 정리를 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientPlayerRuntime.h"
@@ -12,7 +13,7 @@
 
 using namespace netstorm::client;
 namespace { // 보호 자산은 읽기만 하며 창/World/Session을 생성하지 않는다.
-ClientOptions NoWorldProductionOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; } //실제 Client의 장기 전역만 만든다.
+ClientOptions NoWorldProductionOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; } //실제 Client의 장기 전역만 만든다.
 std::uint32_t NoWorldProductionRead(std::span<const std::uint8_t> bytes,std::size_t offset) { std::uint32_t value{};for (std::size_t byte=0;byte<4;++byte) value|=std::uint32_t(bytes[offset+byte])<<(byte*8);return value; } //인접 필드를 섞지 않는 명시 검사 읽기다.
 void NoWorldProductionPut(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value,std::size_t width=4) { for (std::size_t byte=0;byte<width;++byte) bytes[offset+byte]=static_cast<std::uint8_t>(value>>(byte*8)); } //손상/선택 경계의 실제 raw 입력만 준비한다.
 template<class Operation> std::string NoWorldProductionFailure(Operation operation) { try { operation(); }catch (const std::logic_error& error) { return error.what(); }return {}; } //현재 실제 실패 위치만 비교한다.

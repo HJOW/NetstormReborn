@@ -199,7 +199,7 @@ test('destruct: 가상 표를 다시 쓰고 bitmap 이 있으면 반납한 뒤 �
 });
 
 // 원본 보호 자료의 실제 GIF 를 읽기만 한다(없으면 건너뛴다).
-const DEFEAT = path.join(REPO_ROOT, 'originals', 'd', 'Defeat.gif');
+const DEFEAT = path.join(REPO_ROOT, 'assets', 'game-data', 'd', 'Defeat.gif');
 test('실제 Defeat.gif: 실제 해독기/치수/GumpPixelTarget.rawBitmap 에 연결해 위치·클립 안에 색 번호가 그대로 복사된다', { skip: !fs.existsSync(DEFEAT) }, () => {
     const decoded = decodeBackgroundGif(new Uint8Array(fs.readFileSync(DEFEAT)));
     const pitch = decoded.width + 40; const height = decoded.height + 30; const surface = new Uint8Array(pitch * height).fill(0xee);

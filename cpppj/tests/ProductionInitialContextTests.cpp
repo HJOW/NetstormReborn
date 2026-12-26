@@ -1,4 +1,5 @@
 // 실제 Client 전역과 공통 UI로 Session 이전의 생산 전체 생성/자식/문자열/정리를 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ScriptCommand.h"
@@ -30,7 +31,7 @@ using namespace netstorm::client;
 using namespace netstorm::o;
 namespace {
 // 창/장치를 열지 않고 실제 보호 파일을 사용하는 Client를 만든다.
-ClientOptions ProductionInitialOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; }
+ClientOptions ProductionInitialOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; }
 // 실제 자산/Client/UI를 사용하며 Player나 Session의 대체 객체를 만들지 않는다.
 struct InitialProductionScene {
     const netstorm::test::dudespawn::DudeAssets& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078); // 보호 자산을 읽기만 한다.

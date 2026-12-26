@@ -1,4 +1,5 @@
 // 원문 techBit 선관측과 현재 보호 TYPE116개를 실제 parser/동일 Record 필드로 대조한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "o/BaseFile.h"
 #include "o/OriginalText.h"
@@ -89,7 +90,7 @@ TEST_CASE(TypeTechBit_Protected116DefinitionsMatchAll188NativeFields) {
 #ifdef NETSTORM_TYPE_TECH_BIT_ORIGINALS
     const std::filesystem::path root=NETSTORM_TYPE_TECH_BIT_ORIGINALS; // 실제 보호 디렉터리는 읽기만 한다.
 #else
-    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    const auto root=::netstorm::test::PatchRoot();
 #endif
     const auto archive=TaffArchive::Open(root/"netstorm.tarc"); // Native와 같은 원본 단일 아카이브 바이트를 읽는다.
     const auto order=TypeLoadOrder(OriginalEdition::Patch1078);std::vector<RiftTypeDefinition> definitions;definitions.reserve(order.size()); // source 주소를 이동하지 않도록 먼저 확보한다.

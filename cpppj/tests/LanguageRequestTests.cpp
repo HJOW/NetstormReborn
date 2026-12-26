@@ -1,4 +1,5 @@
 // 원문 언어 요청/현재 Config·큐와 기존 Chat 재부착을 창/월드/MP 없이 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/LanguageRequest.h"
 #include "client/ClientMain.h"
@@ -47,7 +48,7 @@ TEST_CASE(LanguageRequest_NaturalReturnAndPartialFailures) {
 // 이름→실제 Script 큐→입력 부모→현재 Client/Config/번역·공유 카운터를 하나로 연결한다.
 TEST_CASE(LanguageRequest_ActualClientNameQueueAndConfig) {
     CHECK(GameMenuScriptCode("SetLanguage")==kSetLanguageCommand && GameMenuScriptCode("lAnGuAgEcHaNgEd")==kLanguageChangedCommand && GameMenuCommandValue(0x542988U)==kSetLanguageCommand && GameMenuCommandValue(0x54298cU)==kLanguageChangedCommand);
-    ClientOptions options;options.gameDirectory=kLanguageRequestRoot/"originals";options.noAudio=true;Client client(options);auto& config=client.Configuration();config.Configuration().AppendArguments("currentLanguage=english;LanguageSpec=\"d/language.{LOCAL.1}\"",{});client.InterpretLanguageOptions();client.InitializeNativeTranslations();auto& refresh=client.LocalStateGlobals()->MetaRefresh();const auto* address=&refresh;refresh=0xffffffffU;
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(options);auto& config=client.Configuration();config.Configuration().AppendArguments("currentLanguage=english;LanguageSpec=\"d/language.{LOCAL.1}\"",{});client.InterpretLanguageOptions();client.InitializeNativeTranslations();auto& refresh=client.LocalStateGlobals()->MetaRefresh();const auto* address=&refresh;refresh=0xffffffffU;
     ScriptStringRing strings;QueueScriptCommand("SetLanguage,3",client.Input(),strings,{GameMenuScriptCode,{}});const auto event=client.Input().Pop(false);CHECK(DispatchSetLanguage(event,[&](auto requested) { client.SetLanguage(requested); }));CHECK(client.LanguageNumber()==3 && config.PathSpec("currentLanguage")=="german" && client.Translate("Loading")=="Ladevorgang" && refresh==0 && &client.LocalStateGlobals()->MetaRefresh()==address);
     const auto notification=client.Input().Pop(false);CHECK(notification.code==kLanguageChangedCommand && notification.x==0 && notification.y==0 && client.Input().Empty());client.SetLanguage(3);CHECK(refresh==0 && client.Input().Empty());client.SetLanguage(6);CHECK(client.Translate("Loading")=="los" && refresh==1 && client.Input().Pop(false).code==kLanguageChangedCommand);
     std::size_t calls{};CHECK(DispatchSetLanguage({kSetLanguageCommand|InputCode::kRelease,1,0},{}) && !DispatchSetLanguage({kLanguageChangedCommand,0,0},{}));CHECK(DispatchSetLanguage({kSetLanguageCommand|InputCode::kControl,-7,2},[&](auto value) { CHECK(value==2);++calls; }) && calls==1);

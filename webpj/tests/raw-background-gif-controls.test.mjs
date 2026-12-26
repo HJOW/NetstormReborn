@@ -26,8 +26,8 @@ const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex'
 // 탭 구분 fixture 를 머리글 한 줄 뒤부터 열 목록으로 읽는다.
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter(Boolean).slice(1).map((line) => line.split('\t')); }
 
-// 원본 설치 폴더의 d/*.gif 전체(34개)를 이름 그대로 읽는다. 공개 웹 자료에는 없는 파일이라 원본 폴더에서만 읽는다.
-const ORIGINAL_D = path.join(REPO_ROOT, 'originals', 'd');
+// 원본 d/*.gif 전체(34개)를 이름 그대로 읽는다. 공개 웹 자료에는 없는 파일이라 원본과 바이트가 같은 공통 자료 사본에서 읽는다(2026-12-27 D15).
+const ORIGINAL_D = path.join(REPO_ROOT, 'assets', 'game-data', 'd');
 function originalGifs() { return new Map(fs.readdirSync(ORIGINAL_D).filter((name) => /\.gif$/i.test(name)).map((name) => [`d/${name}`, new Uint8Array(fs.readFileSync(path.join(ORIGINAL_D, name)))])); }
 
 // 실제 GameData 를 설정/파일 인터페이스로 열고 추가 파일을 느슨한 파일로 등록한다.

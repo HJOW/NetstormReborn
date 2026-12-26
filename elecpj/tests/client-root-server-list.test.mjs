@@ -50,5 +50,5 @@ test('읽기 전용 파일과 실제 사용자 Saves junction을 따라 쓰지 �
 });
 
 test('새 배포 스테이지의 외장 Client 시작 목록은 원본 BYTE와 같고 웹 자산에는 추가하지 않는다',(t)=>{
-    const s=fixture(t),stage=stageApplication(s.root),original=fs.readFileSync(new URL('../../originals/d/!rootservers.dat',import.meta.url));assert.deepEqual(fs.readFileSync(path.join(stage.data,'d','!rootservers.dat')),original);assert.equal(fs.existsSync(new URL('../../webpj/www/data/d/!rootservers.dat',import.meta.url)),false);assert.ok(fs.readFileSync(path.join(stage.application,'main','client-root-server-list.js'),'utf8').includes('class ClientRootServerListFile'));
+    const s=fixture(t),stage=stageApplication(s.root),original=fs.readFileSync(new URL('../../assets/original-maps/d/!rootservers.dat',import.meta.url));assert.deepEqual(fs.readFileSync(path.join(stage.data,'d','!rootservers.dat')),original);assert.equal(fs.existsSync(new URL('../../webpj/www/data/d/!rootservers.dat',import.meta.url)),false);assert.ok(fs.readFileSync(path.join(stage.application,'main','client-root-server-list.js'),'utf8').includes('class ClientRootServerListFile'));
 });

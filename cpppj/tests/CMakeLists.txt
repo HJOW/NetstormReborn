@@ -2137,7 +2137,7 @@ set_source_files_properties(MetaZoneCleanupTests.cpp PROPERTIES COMPILE_DEFINITI
 # 기술 비트의 원문 숫자 변환과 보호 TYPE 전체188필드를 별도2검사로 대조한다.
 target_sources(netstorm_tests PRIVATE TypeTechBitTests.cpp)
 set_source_files_properties(TypeTechBitTests.cpp PROPERTIES COMPILE_DEFINITIONS
-    "NETSTORM_TYPE_TECH_BIT_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/type-tech-bit-x86.tsv\";NETSTORM_TYPE_TECH_BIT_ASSETS_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/type-tech-bit-assets-x86.tsv\";NETSTORM_TYPE_TECH_BIT_ORIGINALS=\"${CMAKE_CURRENT_SOURCE_DIR}/../../originals\"")
+    "NETSTORM_TYPE_TECH_BIT_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/type-tech-bit-x86.tsv\";NETSTORM_TYPE_TECH_BIT_ASSETS_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/type-tech-bit-assets-x86.tsv\";NETSTORM_TYPE_TECH_BIT_ORIGINALS=\"${CMAKE_CURRENT_SOURCE_DIR}/../../assets/game-data\"")
 
 # 같은 Core/Subscriber/색상 소유자의 실제 접합과 보존된 원문 관측을 함께 검사한다.
 target_sources(netstorm_tests PRIVATE SessionPlayerCoreRefreshTests.cpp ClientLocalStateGlobalsTests.cpp SubscriberGlobalsTests.cpp

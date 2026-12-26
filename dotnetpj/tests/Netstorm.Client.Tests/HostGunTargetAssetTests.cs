@@ -1,3 +1,4 @@
+using Netstorm.Tests;
 using System.Globalization;
 using Netstorm.Assets;
 using Netstorm.Client.Host;
@@ -22,11 +23,7 @@ public sealed class HostGunTargetAssetTests
     [Fact]
     public void CannonAssetRay48MatchesProtectedOriginalThroughProductShapes()
     {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        // 검사 출력 위치에서 저장소 루트까지 올라가 보호 원본을 읽을 위치만 정한다.
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AGENTS.md"))) directory = directory.Parent;
-        Assert.NotNull(directory);
-        GameFileSystem files = GameFileSystem.Open(Path.Combine(directory!.FullName, "originals"));
+        GameFileSystem files = GameFileSystem.Open(OriginalInputs.Patch);
         RiftTypeTable table = MissionFortLoad.LoadTypeTable(files);
         IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(files);
         var database = new ShapeDatabase(files.ReadAllBytes("d/_shapes.shp"));

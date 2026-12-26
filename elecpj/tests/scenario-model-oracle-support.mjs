@@ -11,8 +11,8 @@ import { ScenarioDocument } from '../src/editor/scenario-document.js';
 export const scenarioDigest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 // 모델 constructor/get/set이 같은 실제 원문 바이트를 변경하지 않는지 독립 읽기에 사용한다.
 export function makeScenarioOriginalReader() {
-    const directory = new URL('../../originals/d/', import.meta.url), entries = new Map(fs.readdirSync(directory).map((name) => [name.toLowerCase(), name])), loose = new Map();
-    const archive = new GameFiles(); archive.addArchive(new Uint8Array(fs.readFileSync(new URL('../../originals/netstorm.tarc', import.meta.url))));
+    const directory = new URL('../../assets/original-maps/d/', import.meta.url), entries = new Map(fs.readdirSync(directory).map((name) => [name.toLowerCase(), name])), loose = new Map();
+    const archive = new GameFiles(); archive.addArchive(new Uint8Array(fs.readFileSync(new URL('../../assets/game-data/netstorm.tarc', import.meta.url))));
     return (name) => {
         const key = (name + '.english').toLowerCase(), actual = entries.get(key);
         if (actual && !loose.has(key)) loose.set(key, new Uint8Array(fs.readFileSync(new URL(actual, directory))));

@@ -1,4 +1,5 @@
 // 최초 원문264입력과 같은 현재 Client 옵션/실제 Config의 연결을 확인한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/RotationKeyInput.h"
 #include "client/ClientMain.h"
@@ -39,7 +40,7 @@ TEST_CASE(RotationKeyInput_ExactCodesAndPartialEffects) {
 
 // 창/게임 실행 없이 실제 Client의 현재 전역과 같은 Config parser·동기 옵션 해석을 연결한다.
 TEST_CASE(RotationKeyInput_ActualClientConfigAndWorldResetLifetime) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();
     Client client(std::move(options));auto& config=client.Configuration();auto& globals=client.GameplayGlobals()->CursorGlobals();auto& mode=globals.RotationMode();
     CHECK(mode==0);mode=37;config.Set("rotationProbe","1");CHECK(mode==0); //원문435220은 누락 rotmode를 매번0으로 시작한다.
     config.Set("rotmode","-2147483648");CHECK(mode==0x80000000U);globals.ResetForGeneralWorld();CHECK(mode==0x80000000U); //월드/커서 정리는 사용자 옵션을 지우지 않는다.

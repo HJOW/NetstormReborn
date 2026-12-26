@@ -1,4 +1,5 @@
 {
+  "replaySourceUpdate": "2026-12-27 D15: general-battle-island-support.mjs 가 원본 입력을 originals 대신 저장소의 같은 바이트 사본에서 읽도록 바뀌어 해시를 갱신했다. 이전 ab7282c0b505ca78e6ada2e4b33ed1691941a70e282d87aca06646458ee299ee. 관측값은 바꾸지 않았다.",
   "kind": "CPP actual Session BuildBattleIsland with actual LocalFort; entire pool/spots/hash/islands/chunks/Graph and whole Session before/after; explicit Native-equivalent display and audio request devices; visibility-only two headers; no Run GUI sockets or original writes",
   "host": "HJOW-ATHLON",
   "node": "v26.13.0",
@@ -31,7 +32,7 @@
     "elecpj/tools/general-battle-island-probe.cpp": "74a80b8c1ddfbd72fca627939173278da13ae848d9a9b280a1653f5eed2c496c",
     "elecpj/tools/general-battle-island-oracle.mjs": "693a9b4711127d3c107a5f0233df0e3834f97d935924d99e7bd916d081b21011",
     "elecpj/tools/general-battle-island-oracle/CMakeLists.txt": "bb166634ff7a813124b4a726d927ca8e579febef7a363b719f659e469de169f2",
-    "elecpj/tests/general-battle-island-support.mjs": "ab7282c0b505ca78e6ada2e4b33ed1691941a70e282d87aca06646458ee299ee",
+    "elecpj/tests/general-battle-island-support.mjs": "f0f8758fa53e3a8eb176d4867c0f4a814d851f4da051a8066203c6e91e76501d",
     "elecpj/tests/general-battle-island-scene.mjs": "fa102d6a125ee9bda11e8d206ec440b81dd36139c31b514c1f4a8fdfbe4d63d3"
   }
 }

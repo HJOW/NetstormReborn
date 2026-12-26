@@ -19,7 +19,7 @@ function sections(bytes) { const result = []; let position = 2; for (let index =
 function environment(t) {
     const parent = path.resolve(os.tmpdir()), root = fs.mkdtempSync(path.join(parent, 'netstorm-template-save-')), source = path.join(root, 'source'), work = path.join(root, '사용자 작업본'); fs.mkdirSync(source); fs.mkdirSync(work);
     t.after(() => { assert.equal(path.dirname(root), parent); assert.ok(path.basename(root).startsWith('netstorm-template-save-')); fs.rmSync(root, { recursive: true }); });
-    const original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url)); fs.writeFileSync(path.join(source, 'original.fort'), original);
+    const original = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url)); fs.writeFileSync(path.join(source, 'original.fort'), original);
     const files = new EditorFiles(work, { protectedRoots: [source] }), storage = new CampaignTemplateStorage(), imageHooks = { typeCount: () => 188, assertion: () => { throw new Error('예상 밖 이미지 진단'); } }, state = { readOnlyForts: 0, localOwner: 1, hiddenPlayers: new Uint8Array(9) };
     return { root, source, work, original, files, storage, imageHooks, state };
 }

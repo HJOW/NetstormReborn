@@ -11,11 +11,12 @@ import {generalBattleBeginInput,generalBattleIslandScene} from './general-battle
 import {createGeneralBattleSessionLogin} from '../src/network/general-battle-session-login-front.js';
 import {loadGeneralBattleLocalFort} from '../src/network/general-battle-local-fort.js';
 import {PacketConnection} from '../../webpj/www/core/raw-packet-dispatch.js';
+import { originalInputUrl } from './original-input.mjs'; // 원본 입력의 저장소 사본이다.
 
 // CPP와 같은 보호 원본 아카이브를 실제 VFS에 등록한다. checkpoint 전용 거부 장치는 사용하지 않는다.
-const files=new GameFiles({archives:[new TaffArchive(fs.readFileSync(new URL('../../originals/netstorm.tarc',import.meta.url)))]});
+const files=new GameFiles({archives:[new TaffArchive(fs.readFileSync(new URL('../../assets/game-data/netstorm.tarc',import.meta.url)))]});
 // 보호 원본의 실제 자기 Fort를 읽기 전용 입력으로 사용한다.
-const image=fs.readFileSync(new URL('../../originals/d/TEST01.fort',import.meta.url));
+const image=fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort',import.meta.url));
 // 같은 실제 Session/등록표·자기 Fort/배치와 고정 지역 Template를 사용한다. 외부 효과는 요청을 기록한다.
 function scene(t){
     const events=[],s=generalBattleIslandScene(generalBattleBeginInput(0),{player:{log:(level)=>events.push('log:'+level)},ownership:{refreshProduction:()=>events.push('production'),themeMode:()=>0},construction:{refresh:()=>events.push('construction')},assets:{postPop:{playImpactSound:(sound)=>events.push('impact:'+sound)},queueCommand:(...command)=>events.push('queue:'+command.join(':'))},sound:{wallSeconds:()=>0,playLoopAt:()=>{throw new Error('미선택 반복 소리');},play:()=>{throw new Error('미선택 소리 재생');},stop:()=>{throw new Error('미선택 소리 정지');},isPlaying:()=>{throw new Error('미선택 소리 상태');},playOnceAt:(_x,_y,sound)=>{events.push('sound:'+sound);return sound;}}}),o=s.owner,dispatch=s.front.transport.dispatch,issued=[];
@@ -47,7 +48,7 @@ test('CPP16사례의 전체 관측·압축 전후 해시·관측과 재생 출�
     assert.equal(rows.length,16);assert.equal(metadata.cases,16);assert.equal(data.length,metadata.bytes);assert.equal(archive.length,metadata.archiveBytes);assert.equal(sha(data),metadata.sha256);assert.equal(sha(archive),metadata.archiveSha256);assert.deepEqual(rows.map((row)=>row.id),Array.from({length:16},(_,index)=>index));
     for(const hash of Object.values(metadata.exposureHeaders))assert.match(hash,/^[a-f0-9]{64}$/u); // 임시 헤더의 실제 빌드 해시다.
     for(const[name,hash]of Object.entries(metadata.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // 고정 재생 원문도 확인한다.
-    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name); // 보호 원본은 읽기만 한다.
+    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(originalInputUrl(name))),hash,name); // 보호 원본은 읽기만 한다.
 });
 // 큰 문자열의 오류 출력만 첫 차이 위치로 제한한다. 비교 대상/키/길이/값은 변경하지 않는다.
 function wholeEqual(actual,expected,at='row'){

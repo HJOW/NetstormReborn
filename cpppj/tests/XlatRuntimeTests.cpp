@@ -1,4 +1,5 @@
 // 최초 다중 장부와 원문 파일 바이트·동일 키의 언어별 값을 창 없이 대조한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "o/RawXlat.h"
 #include "o/OriginalText.h"
@@ -68,7 +69,7 @@ TEST_CASE(XlatRuntime_IndependentActualTarcFiles) {
 }
 // 실제 TARC의 세 언어를 Client 수명에 읽고 선택 변경 뒤 파일을 다시 읽지 않는 번역 경로를 확인한다.
 TEST_CASE(XlatRuntime_ActualClientArchiveAndLanguageChanges) {
-    ClientOptions options;options.gameDirectory=kXlatRoot/"originals";options.noAudio=true;Client client(options);auto& config=client.Configuration();config.Configuration().AppendArguments("currentLanguage=german;LanguageSpec=\"d/language.{LOCAL.1}\"",{});client.InterpretLanguageOptions();
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(options);auto& config=client.Configuration();config.Configuration().AppendArguments("currentLanguage=german;LanguageSpec=\"d/language.{LOCAL.1}\"",{});client.InterpretLanguageOptions();
     CHECK(client.Translate("Loading")=="Ladevorgang");client.InitializeNativeTranslations();CHECK(client.Translate("Loading")=="Ladevorgang"); // 검증 공통 번역은 원문 다중 장부 초기화와 독립적으로 사용할 수 있다.
     config.Set("currentLanguage","portuguese");CHECK(client.LanguageNumber()==6 && client.Translate("Loading")=="los");const auto portuguese=client.Translate("Loading");
     config.Set("currentLanguage","french");CHECK(client.LanguageNumber()==2 && client.Translate("Loading")=="Chargement"); // 신규 지원 언어는 원본 시험 자료 대신 공통 확정 번역표를 쓴다.

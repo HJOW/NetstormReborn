@@ -37,7 +37,7 @@ test('현재 이름/고정 키/실제 Config를 다시 읽되 경로 조회만�
 });
 
 test('명시 준비만 원본을 복사하고 수정한 작업본·mtime을 보존하며 일반 읽기는 원본으로 fallback하지 않는다', (t) => {
-    const env = environment(t), original = fs.readFileSync(path.join(REPO_ROOT, 'originals', 'd', 'TEST01.fort')); fs.mkdirSync(path.join(env.sourceRoot, 'd')); fs.writeFileSync(path.join(env.sourceRoot, 'd', 'one.fort'), original);
+    const env = environment(t), original = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'original-maps', 'd', 'TEST01.fort')); fs.mkdirSync(path.join(env.sourceRoot, 'd')); fs.writeFileSync(path.join(env.sourceRoot, 'd', 'one.fort'), original);
     const file = env.devices.currentPath(); assert.equal(env.devices.read(file).length, 0); assert.throws(() => env.devices.readOnly(file)); assert.deepEqual(env.assertions, [0x48e]);
     assert.equal(env.devices.prepareCurrent(), file); assert.equal(env.devices.exists(file), 5); assert.deepEqual(Buffer.from(env.devices.read(file)), original);
     const edited = Buffer.from(original); edited[edited.length - 1] ^= 1; env.work.writeAtomic(file, edited); const time = fs.statSync(file).mtimeMs;
@@ -53,7 +53,7 @@ test('보호 경로/탈출을 쓰기 전에 거부하고 이관 prepare/resolve 
 });
 
 test('같은 Template LoadFile에 한글 경로를 UTF-8 BYTE로 전달하고 valid는 header DWORD만 읽는다', (t) => {
-    const env = environment(t), storage = new CampaignTemplateStorage(), original = fs.readFileSync(path.join(REPO_ROOT, 'originals', 'd', 'TEST01.fort')); env.current.name = '한글'; fs.mkdirSync(path.join(env.sourceRoot, 'd')); fs.writeFileSync(path.join(env.sourceRoot, 'd', '한글.fort'), original);
+    const env = environment(t), storage = new CampaignTemplateStorage(), original = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'original-maps', 'd', 'TEST01.fort')); env.current.name = '한글'; fs.mkdirSync(path.join(env.sourceRoot, 'd')); fs.writeFileSync(path.join(env.sourceRoot, 'd', '한글.fort'), original);
     const file = env.devices.prepareCurrent(); let titles = 0;
     env.devices.loadFile(storage, 1, { sections: [] }, file, { typeCount: () => 188, currentSlot: () => 1, refreshTitle: () => titles++, wrongName: () => { throw new Error('이름 불일치'); }, tooManyTypes: () => { throw new Error('TYPE 범위'); }, rejectFile: () => { throw new Error('서명 실패'); } });
     assert.equal(existingEditorTemplateValid(storage, 1), 1); assert.equal(decodeEditorManagerName(storage.name(1)), file); assert.equal(titles, 1);

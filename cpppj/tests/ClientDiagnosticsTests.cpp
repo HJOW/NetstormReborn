@@ -1,4 +1,5 @@
 // 원문167입력/두 정밀도334관측의 개발자 진단 호출과 현재 물리/모드 참조를 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientDiagnostics.h"
 #include "client/ClientMain.h"
@@ -37,7 +38,7 @@ TEST_CASE(ClientDiagnostics_CurrentPhysicalCountAndBooleanOwners) {
 }
 
 TEST_CASE(ClientDiagnostics_ConfigChangeUsesSameClientLogLevel) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";Client client{options}; // 장치/창 없이 실제 Config/Client owner만 구성한다.
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();Client client{options}; // 장치/창 없이 실제 Config/Client owner만 구성한다.
     auto* state=&client.DiagnosticGlobals();CHECK(state->log.level==29 && state->depth==0 && state->suppress==0);
     client.TraceObject(0);CHECK(state->log.stream==0 && state->depth==0); // 첫 자산/Pool/창이 없어도 원문SID0은 장치 없이 복귀한다.
     client.Configuration().SetInt("tracelevel",7);CHECK(&client.DiagnosticGlobals()==state && state->log.level==7);
@@ -46,7 +47,7 @@ TEST_CASE(ClientDiagnostics_ConfigChangeUsesSameClientLogLevel) {
 
 // 실제 Client 로그 장치의0관문과 초기 NULL Chat 경계를 창/파일 없이 실행한다.
 TEST_CASE(ClientDiagnostics_TraceChatGateAndActualNullCurrentBeforeUi) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";Client client{options}; // Run 없이 BSS0인 같은 Client 전역만 만든다.
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();Client client{options}; // Run 없이 BSS0인 같은 Client 전역만 만든다.
     auto& globals=client.DiagnosticGlobals();auto hooks=client.DiagnosticLogHooks(); // 실제 제품의 CRT 로그/console 연결이며 console만 선택한다.
     CHECK(globals.traceToChat==0 && globals.log.stream==0);hooks.console("%s");globals.traceToChat=1;hooks.console("100%% trace\n");CHECK(globals.log.stream==0 && globals.traceToChat==1);
     bool rejected{};try { hooks.console("%s"); }catch (const std::logic_error&) { rejected=true; }CHECK(rejected); // NULL Chat에서도 서식 뒤 포인터 조회 순서를 유지한다.

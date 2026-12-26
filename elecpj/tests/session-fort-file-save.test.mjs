@@ -17,7 +17,7 @@ function stateBytes(bytes) { let at = 2, state; for (let i = 0; i < 35; i++) { c
 function scene(t) {
     const parent = path.resolve(os.tmpdir()), root = fs.mkdtempSync(path.join(parent, 'netstorm-session-fort-save-')), source = path.join(root, 'protected'), work = path.join(root, '작업본'); fs.mkdirSync(source); fs.mkdirSync(work);
     t.after(() => { assert.equal(path.dirname(root), parent); assert.ok(path.basename(root).startsWith('netstorm-session-fort-save-')); fs.rmSync(root, { recursive: true }); });
-    const original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url)); fs.writeFileSync(path.join(source, 'original.fort'), original); const files = new EditorFiles(work, { protectedRoots: [source] }), file = files.resolvePath('한글 지도.fort'), tail = Buffer.from([91, 92, 93]); files.prepare(file, Buffer.concat([original, tail]));
+    const original = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url)); fs.writeFileSync(path.join(source, 'original.fort'), original); const files = new EditorFiles(work, { protectedRoots: [source] }), file = files.resolvePath('한글 지도.fort'), tail = Buffer.from([91, 92, 93]); files.prepare(file, Buffer.concat([original, tail]));
     const extension = makeExistingEditorWorldInstall(), o = campaignOwners({ worldInstall: extension }); o.templateStorage.installFile(1, { sections: [] }, original, Buffer.from(file, 'utf8').toString('latin1'));
     return { o, original, source, files, file, tail };
 }

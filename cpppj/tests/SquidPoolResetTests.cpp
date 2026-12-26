@@ -1,4 +1,5 @@
 // 실제 양판본 부모12관측과 같은 Pool·기록·실패점 및 Client 대여 경계를 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
@@ -55,7 +56,7 @@ std::array<std::uint32_t,9> PoolResetSnapshot(const SidPool& pool) {
 //실패한 물리/대여 입력의 실제 예외만 관측한다.
 template<class Function> bool PoolResetThrows(Function&& function) { try { function();return false; }catch (const std::exception&) { return true; } }
 //같은 보호 경로의 Client를 장치 없이 만든다.
-ClientOptions PoolResetOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; }
+ClientOptions PoolResetOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; }
 }
 
 //원문 부모·하위 Pool·80DWORD·Y/X 모두 실제 CPU로 먼저 고정한12사례를 재생한다.

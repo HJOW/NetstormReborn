@@ -1,5 +1,6 @@
 // 현재 Client의 Technical Help 가용성/설정 재조회와 실제 로컬 W API 실행을 확인한다.
 #define NOMINMAX
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/TechnicalHelp.h"
 #include "client/ClientMain.h"
@@ -25,7 +26,7 @@ struct Environment { //다른 프로세스/시스템 설정은 바꾸지 않고 
 TEST_CASE(TechnicalHelpClient_CurrentPathsMetadataAndUnicodeExecution) {
     const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path();const auto work=root/"extracted/cpp-technical-help-602-20261030/os-tests"/std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())/std::filesystem::path(u8"한글 기술 도움말");std::filesystem::create_directories(work);
     const auto helper=work/"proof.exe",proof=work/"received.txt",first=work/"first.hlp",second=work/"second.hlp";std::filesystem::copy_file(std::filesystem::path(NETSTORM_TECHNICAL_PROBE),helper);std::ofstream(first)<<"first";std::ofstream(second)<<"second";Environment environment(proof);
-    ClientOptions options;options.gameDirectory=root/"originals";Client client(std::move(options));client.Configuration().Set("CDDir",Utf8(work)); //창/Run 없이 실제 Config/보호 TAFF 메타데이터만 사용한다.
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();Client client(std::move(options));client.Configuration().Set("CDDir",Utf8(work)); //창/Run 없이 실제 Config/보호 TAFF 메타데이터만 사용한다.
     client.Configuration().Set("techHelpExe",Literal('"'+Utf8(helper)+'"'));client.Configuration().Set("techHelpFile",Literal('"'+Utf8(first)+'"'));CHECK(ClientTechnicalHelpAvailable(client));CHECK(!std::filesystem::exists(proof));
     client.Configuration().Set("techHelpFile",Literal('"'+Utf8(second)+'"'));CHECK(LaunchClientTechnicalHelp(client));const auto expected='"'+Utf8(helper)+"\" \""+Utf8(second)+'"';std::string actual;
     for (int attempt=0;attempt<200;++attempt) { //비대기 제품의 기록 완료만 최대5초 관측한다.

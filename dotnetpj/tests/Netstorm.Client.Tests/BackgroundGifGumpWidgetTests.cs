@@ -14,7 +14,7 @@ public sealed class BackgroundGifGumpWidgetTests
         /// <summary>동일 객체를 사용하는 실제 공통 UI 장치.</summary>
         internal ScrollWidgetScene Common { get; } = new();
         /// <summary>보호 파일의 읽기 전용 VFS.</summary>
-        internal GameFileSystem Files { get; } = GameFileSystem.Open(Path.Combine(BackgroundGifAssetsNativeTests.Root(), "originals"));
+        internal GameFileSystem Files { get; } = GameFileSystem.Open(OriginalInputs.Patch);
         /// <summary>시험에서 명시한 경로 치환 입력이다.전체 ConfigInterface 시작 복원은 후속이다.</summary>
         internal ConfigStore Config { get; } = new();
         /// <summary>행 끝7바이트까지 검사하는 실제 표면.</summary>
@@ -85,7 +85,7 @@ public sealed class BackgroundGifGumpWidgetTests
     [Fact]
     public void RawCopyHonorsFlatSourceStrideAndOnlyVisibleOutsideReads()
     {
-        byte[] source = GameFileSystem.Open(Path.Combine(BackgroundGifAssetsNativeTests.Root(), "originals")).ReadAllBytes("d/titleMenu.gif"); var reads = new List<long>(); var storage = new BackgroundGifStorage(_ => source, (token, offset) => { Assert.NotEqual(0U, token); reads.Add(offset); return 213; }); int width = 0, height = 0; uint bitmap = storage.Load("explicit-input", ref width, ref height); byte[] pixels = new byte[4]; var clip = new GumpDrawState(); GumpDraw.SetGumpDrawClip(clip, new(0, 0, 1, 1)); var target = new GumpPixelTarget(pixels, 2, 2, clip); storage.Copy(new(new(0, 0), bitmap, width + 1, new(1, 0, 3, 2)), target); Assert.Equal(storage.Bitmap(bitmap).Indices[1], pixels[0]); Assert.Empty(reads);
+        byte[] source = GameFileSystem.Open(OriginalInputs.Patch).ReadAllBytes("d/titleMenu.gif"); var reads = new List<long>(); var storage = new BackgroundGifStorage(_ => source, (token, offset) => { Assert.NotEqual(0U, token); reads.Add(offset); return 213; }); int width = 0, height = 0; uint bitmap = storage.Load("explicit-input", ref width, ref height); byte[] pixels = new byte[4]; var clip = new GumpDrawState(); GumpDraw.SetGumpDrawClip(clip, new(0, 0, 1, 1)); var target = new GumpPixelTarget(pixels, 2, 2, clip); storage.Copy(new(new(0, 0), bitmap, width + 1, new(1, 0, 3, 2)), target); Assert.Equal(storage.Bitmap(bitmap).Indices[1], pixels[0]); Assert.Empty(reads);
         long outside = (long)width * height; storage.Copy(new(new(0, 0), bitmap, checked((int)outside), new(0, 1, 2, 3)), target); Assert.Equal(new[] { outside }, reads); Assert.Equal(213, pixels[0]); Assert.Equal(new byte[3], pixels.AsSpan(1).ToArray()); storage.Release(bitmap); Assert.Equal(0, storage.ImageCount);
     }
 }

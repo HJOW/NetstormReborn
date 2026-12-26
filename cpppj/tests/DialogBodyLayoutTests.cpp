@@ -1,4 +1,5 @@
 // 보호 원본 폰트/팔레트를 읽기만 하여 Tell 본문의 실제 조각·높이·래핑·클립을 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/DialogBodyLayout.h"
 #include "client/GameAssets.h"
@@ -25,12 +26,12 @@ struct BodyAssets {
     PaletteColorTable palette; // 실제 COL의 기본/명명 색 번호 표다.
     std::unique_ptr<GameAssets> game; // 그림 검사 때만 원본 TYPE/SHP 전체를 읽는다.
     // archive를 등록한 뒤에만 같은 VFS로 폰트/팔레트를 읽는다.
-    BodyAssets():files(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals"),fonts(Register(),"Arial"),palette(BodyPalette(files)) {
+    BodyAssets():files(::netstorm::test::PatchRoot()),fonts(Register(),"Arial"),palette(BodyPalette(files)) {
         CHECK(files.TryRead("d/!Arial.normal.14.700.chfnt").has_value());CHECK(files.TryRead("d/!Arial.bold.14.700.chfnt").has_value());
     }
     // 생성 초기화 순서에서 원본 archive를 한 번 등록한다.
     const netstorm::o::BaseFileSystem& Register() {
-        files.RegisterArchive(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals/netstorm.tarc");return files;
+        files.RegisterArchive(::netstorm::test::PatchRoot()/"netstorm.tarc");return files;
     }
     // TextGump 기본 생성과 같은 normal/font0/흰색/그림자(1,1) 문맥이다.
     std::array<std::uint32_t,8> Context() const { return {0,0,palette.basic[7],0,0,0,1,1}; }
@@ -123,7 +124,7 @@ TEST_CASE(DialogBodyLayout_ActualFontRasterUsesContentClip) {
 TEST_CASE(DialogBodyLayout_EarlyMissionActualPicturesAndHeaders) {
     auto& assets=Assets();auto& game=assets.Game();DialogBodyLayout body(assets.fonts,assets.palette,game);HtmlTextParserState state;HtmlTextParserGlobals globals;
     HtmlTextParserHooks hooks;BindHtmlPictureText(hooks,true); // 실제 PATCH Tell/Help와 같은 마나 별칭 호환 경계를 선택한다.
-    const auto cdRoot=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originalCD";netstorm::o::BaseFileSystem cdFiles(cdRoot);cdFiles.RegisterArchive(cdRoot/"netstorm.tarc");
+    const auto cdRoot=::netstorm::test::CdRoot();netstorm::o::BaseFileSystem cdFiles(cdRoot);cdFiles.RegisterArchive(cdRoot/"netstorm.tarc");
     const GameAssets cd(cdFiles,netstorm::o::OriginalEdition::Cd1072);const auto& cdMana=cd.Find("mana");bool checkedSupplement{}; // 제품 내장 보충 배열과 독립적인 보호 CD 원본을 기대 자료로 사용한다.
     CHECK(cd.Shapes().Blocks()[cdMana.block].frames.size()==25 && game.Find("mana").definition.clusters.size()==8); // UI 보충과 월드8프레임은 구별한다.
     // 원본 tutorial1/2.english의 그림에 닫는 따옴표가 빠진 형태도 그대로 검사한다.

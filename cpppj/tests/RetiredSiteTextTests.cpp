@@ -1,4 +1,5 @@
 // 실제 여섯 언어 안내의 표시 사본과 원본/명령 보존을 검사한다.
+#include "OriginalInputs.h"
 #include "QuickHelpFileReadTestSupport.h"
 #include "client/RetiredSiteText.h"
 #include "client/QuickHelpFileRead.h"
@@ -19,7 +20,7 @@ std::vector<std::string> Markers(const std::string& text) {
 TEST_CASE(RetiredSiteText_AllSixActualLanguagesKeepSourceAndScriptMarkers) { // 번역본과 원본 TAFF를 실제 제품 경계에서 읽는다.
     using namespace netstorm::test::helpread;
     const auto repo=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path(); // 이 검사 소스의 저장소 루트다.
-    o::BaseFileSystem originals(repo/"originals");originals.RegisterArchives(); // 원본 아카이브를 읽기 전용으로 명시 등록한다.
+    o::BaseFileSystem originals(::netstorm::test::PatchRoot());originals.RegisterArchives(); // 원본 아카이브를 읽기 전용으로 명시 등록한다.
     for (const std::string language:{"english","korean","japanese","german","french","spanish"}) { // 모든 제품 언어의 실제 안내를 확인한다.
         const auto root=Work(); // 쓰기는 원본과 분리한 새 검사 폴더에 한정한다.
         for (const std::string stem:{"help","tell"}) { // F1 직접 읽기와 Config의 팁 읽기를 모두 준비한다.

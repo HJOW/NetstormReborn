@@ -1,4 +1,5 @@
 // 실제Client에서시작한장기Core/Chat소유권만검사한다.Run/Session자동접합완료를주장하지않는다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientCoreDataGlobals.h"
@@ -12,7 +13,7 @@
 using namespace netstorm::client;
 namespace {
 // 기존headlessClient검사와같이보호archive를읽기만하며창/장치/옵션파일쓰기를실행하지않는다.
-ClientOptions ChatCoreClientOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";return options; }
+ClientOptions ChatCoreClientOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();return options; }
 }
 // 새Client의한번생성/고정getter와설정변경뒤동일소유권을확인한다.
 TEST_CASE(ClientChatCoreOwners_ActualClientStableOwnersWithoutStartup) {

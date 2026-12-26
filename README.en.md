@@ -112,7 +112,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | `docs/` | Analysis evidence, reconstruction, build, gameplay and verification notes |
 | `moddev/`, `helps/` | Mod development documents (tutorial and API) and game help for players, in Korean, English and Japanese |
 | `tools/`, `analyzeManager/` | Static analysis, original-game observation and verification tools |
-| `originals/`, `originalCD/` | Original version 10.78 and CD version 10.72 analysis material. Not in Git since December 26, 2026, so prepare it yourself if needed. Building and packaging the four editions does not need it, but some tests that compare with the original need `originals/`. |
+| `originals/`, `originalCD/` | Original version 10.78 and CD version 10.72 analysis material. Not in Git since December 26, 2026, so prepare it yourself if needed. Building and packaging the four editions does not need it, and the few tests that require the original executables or the CD version are skipped when those files are missing. |
 | `originalPatches/` | The 10.37 → 10.62 patch (NSP1062). Not in Git since December 26, 2026. The original 10.37 comparison material (`original1037/`) was removed from the repository on December 3, 2026; only the analysis documents remain |
 | `extracted/` | Refined decompilation output and raw build/test logs. Not in Git, so present only on the PC that produced it. |
 | `screenShots/`, `playingVideos/`, `originalFanGame/` | Screenshot, recording and fan-game references. Large recordings and fan-game code are excluded from Git and may be absent on a given PC. |

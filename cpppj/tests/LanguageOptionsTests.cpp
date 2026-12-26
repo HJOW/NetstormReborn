@@ -1,4 +1,5 @@
 // 원문 언어 번호/옵션 prefix와 같은 실제 Client의 동기 설정 변경을 창 없이 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/LanguageOptions.h"
 #include "client/ClientMain.h"
@@ -49,7 +50,7 @@ TEST_CASE(LanguageOptions_CurrentWritesReloadOrderAndFailures) {
 }
 // 실제 Config/LanguageSpec/Client callback을 사용하며 파일/창/월드/네트워크는 만들지 않는다.
 TEST_CASE(LanguageOptions_ActualClientConfigAndScenarioPath) {
-    ClientOptions options;options.gameDirectory=kLanguageRoot/"originals";options.noAudio=true;Client client(options);auto& config=client.Configuration();
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(options);auto& config=client.Configuration();
     config.Configuration().AppendArguments("LanguageSpec=\"language.{LOCAL.1}\";missionSpec=\"D/{LOCAL.1}.{languageTag}\";currentLanguage=german",{});
     client.InterpretLanguageOptions();CHECK(client.LanguageNumber()==3);
     config.Set("currentLanguage","french");CHECK(client.LanguageNumber()==2);config.Set("currentLanguage","French");CHECK(client.LanguageNumber()==0); //unknown 대소문자는 이전 프랑스어 번호를 유지하지 않는다.
@@ -58,7 +59,7 @@ TEST_CASE(LanguageOptions_ActualClientConfigAndScenarioPath) {
 }
 
 TEST_CASE(LanguageOptions_SixLanguageCommonTablesAndProductText) { // 실제 Client 설정/용어표와 추가 UI가 원본 시험 번역을 노출하지 않는지 검사한다.
-    ClientOptions options;options.gameDirectory=kLanguageRoot/"originals";options.noAudio=true;Client client(options);auto& config=client.Configuration(); // 창/네트워크를 열지 않는다.
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(options);auto& config=client.Configuration(); // 창/네트워크를 열지 않는다.
     config.Configuration().AppendArguments("LanguageSpec=\"D/config.{LOCAL.1}\";currentLanguage=english",{});client.InterpretLanguageOptions();
     const std::array<std::string_view,3> names{"french","german","spanish"},cancel{"Annuler","Abbrechen","Cancelar"}; // 원문 번호2/3/4와 교정한 메뉴 용어다.
     for (std::uint32_t index=0;index<names.size();++index) { // 기존 세 언어 번호와 유럽어의 설정 저장 이름을 보존한다.

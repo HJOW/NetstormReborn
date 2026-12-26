@@ -1,10 +1,11 @@
+using Netstorm.Tests;
 using Netstorm.Assets;
 using Netstorm.Core.Original;
 
 namespace Netstorm.Core.Tests;
 
 /// <summary>
-/// 보호된 실제 원본 파일(<c>originals</c>·<c>originalCD</c>)로 타입 표와 <see cref="FortTemplate.Parse"/>를 대조한다. 원본 파일은 읽기만 한다.
+/// 실제 원본 파일(10.78은 저장소의 같은 바이트 사본, CD판은 <c>originalCD</c>)로 타입 표와 <see cref="FortTemplate.Parse"/>를 대조한다. 원본 파일은 읽기만 한다.
 /// (1) 두 판본의 .type 전체를 새 파서로 읽어 타입 표를 만든다. (2) 패치판 techBit 188필드를 원본 관측과 대조한다(cpppj <c>TypeTechBit_Protected116…</c>).
 /// (3) 기존 경로의 독립 파서(<c>Netstorm.Assets.TypeDefinition</c>)와 이름·수식어·플래그·클러스터·이미지 참조를 비교한다.
 /// (4) 모든 .fort의 <c>TypeNames</c> 해시가 해당 판본의 타입 표 해시와 같은지 확인하고 그 파일을 끝까지 해석한다. (F1, 2026-11-02)
@@ -16,25 +17,11 @@ namespace Netstorm.Core.Tests;
 /// </remarks>
 public sealed class RiftTypeOriginalFilesTests
 {
-    /// <summary>실행 출력 폴더에서 보호 원본이 있는 저장소 루트를 찾는다.</summary>
-    private static string Root()
-    {
-        // 실제 저장소 경계까지 부모를 따라가며 원본 파일은 읽기만 한다
-        for (DirectoryInfo? directory = new(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "originals", "Netstorm.exe")))
-            {
-                return directory.FullName;
-            }
-        }
-        throw new DirectoryNotFoundException("보호 원본 루트(originals/Netstorm.exe)를 찾지 못했다");
-    }
-
     /// <summary>판본의 원본 아카이브를 연다.</summary>
     /// <param name="edition">원본 판본.</param>
     private static TaffArchive Archive(OriginalEdition edition) => edition == OriginalEdition.Patch1078
-        ? TaffArchive.Open(Path.Combine(Root(), "originals", "netstorm.tarc"))
-        : TaffArchive.Open(Path.Combine(Root(), "originalCD", "NETSTORM.TARC"));
+        ? TaffArchive.Open(Path.Combine(OriginalInputs.Patch, "netstorm.tarc"))
+        : TaffArchive.Open(Path.Combine(OriginalInputs.Cd, "NETSTORM.TARC"));
 
     /// <summary>원본 텍스트를 cpppj <c>DecodeOriginalText</c>와 같이 읽는다: UTF-8 BOM이면 그 뒤를 UTF-8로, 아니면 Windows-1252로.</summary>
     /// <param name="bytes">파일 바이트.</param>
@@ -68,31 +55,30 @@ public sealed class RiftTypeOriginalFilesTests
     }
 
     /// <summary>두 판본의 실제 .type 전체(패치 116개, CD 101개)가 새 파서와 타입 표를 오류 없이 통과하고, 입력이 모두 ASCII라 문자 단위 한도가 바이트 단위와 같다.</summary>
-    [Fact]
-    public void ProtectedTypesBuildBothEditionTables()
+    [Theory]
+    [InlineData(OriginalEdition.Patch1078, 116, 188)]
+    [InlineData(OriginalEdition.Cd1072, 101, 171)]
+    public void ProtectedTypesBuildBothEditionTables(OriginalEdition edition, int assets, int total)
     {
-        foreach ((OriginalEdition edition, int assets, int total) in new[] { (OriginalEdition.Patch1078, 116, 188), (OriginalEdition.Cd1072, 101, 171) })
+        // 입력이 모두 ASCII인지 확인한다(원본 바이트 = 문자 하나 = 바이트 하나의 전제)
+        foreach (byte[] bytes in TypeBytes(edition))
         {
-            // 입력이 모두 ASCII인지 확인한다(원본 바이트 = 문자 하나 = 바이트 하나의 전제)
-            foreach (byte[] bytes in TypeBytes(edition))
-            {
-                bool bom = bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]);
-                Assert.True(bom || bytes.All(value => value < 0x80), $"{edition}: 비ASCII 바이트가 있는 .type");
-            }
-            RiftTypeTable table = BuildTable(edition, out List<RiftTypeDefinition> definitions);
-            Assert.Equal(assets, definitions.Count);
-            Assert.Equal(total, table.Types.Count);
-            // 자산 타입은 표시된 번호의 파일 이름을 갖고, 이름 해시는 이름 필드의 C 문자열 읽기와 같다
-            for (int index = 0; index < assets; index++)
-            {
-                OriginalTypeRecord record = table.Types[RiftTypeTable.FirstAssetTypeNumber + index];
-                Assert.True(record.FromAsset);
-                Assert.Equal(RiftTypeLoadOrder.Get(edition)[index], record.AssetName);
-                Assert.StartsWith(record.AssetName.Length > 20 ? record.AssetName[..20] : record.AssetName, record.Name);
-                Assert.NotEmpty(definitions[index].Clusters);
-            }
-            Assert.True(table.BridgeType() == 82 && table.IslandType() == 94);
+            bool bom = bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]);
+            Assert.True(bom || bytes.All(value => value < 0x80), $"{edition}: 비ASCII 바이트가 있는 .type");
         }
+        RiftTypeTable table = BuildTable(edition, out List<RiftTypeDefinition> definitions);
+        Assert.Equal(assets, definitions.Count);
+        Assert.Equal(total, table.Types.Count);
+        // 자산 타입은 표시된 번호의 파일 이름을 갖고, 이름 해시는 이름 필드의 C 문자열 읽기와 같다
+        for (int index = 0; index < assets; index++)
+        {
+            OriginalTypeRecord record = table.Types[RiftTypeTable.FirstAssetTypeNumber + index];
+            Assert.True(record.FromAsset);
+            Assert.Equal(RiftTypeLoadOrder.Get(edition)[index], record.AssetName);
+            Assert.StartsWith(record.AssetName.Length > 20 ? record.AssetName[..20] : record.AssetName, record.Name);
+            Assert.NotEmpty(definitions[index].Clusters);
+        }
+        Assert.True(table.BridgeType() == 82 && table.IslandType() == 94);
     }
 
     /// <summary>
@@ -138,33 +124,32 @@ public sealed class RiftTypeOriginalFilesTests
     /// 기존 경로의 독립 .type 파서(<c>Netstorm.Assets.TypeDefinition</c>)와 이름·수식어·플래그 단어·클러스터 이름·이미지 참조를 두 판본 모두 비교한다.
     /// 두 파서는 따로 쓰였으므로 일치하면 문법 해석의 독립 근거가 된다. 기존 경로를 은퇴시킬 때 이 비교도 함께 지운다.
     /// </summary>
-    [Fact]
-    public void ParserAgreesWithLegacyIndependentParser()
+    [Theory]
+    [InlineData(OriginalEdition.Patch1078)]
+    [InlineData(OriginalEdition.Cd1072)]
+    public void ParserAgreesWithLegacyIndependentParser(OriginalEdition edition)
     {
-        foreach (OriginalEdition edition in new[] { OriginalEdition.Patch1078, OriginalEdition.Cd1072 })
+        List<byte[]> files = TypeBytes(edition);
+        for (int index = 0; index < files.Count; index++)
         {
-            List<byte[]> files = TypeBytes(edition);
-            for (int index = 0; index < files.Count; index++)
+            string name = RiftTypeLoadOrder.Get(edition)[index];
+            RiftTypeDefinition mine = RiftTypeDefinition.Parse(Decode(files[index]));
+            TypeDefinition legacy = TypeDefinition.Parse(files[index]);
+            Assert.True(string.Equals(mine.Name, legacy.Name, StringComparison.OrdinalIgnoreCase), $"{name}: typename");
+            Assert.True(string.Equals(mine.Constructor, legacy.Modifier, StringComparison.OrdinalIgnoreCase), $"{name}: 수식어");
+            Assert.True(mine.Flags.SequenceEqual(legacy.Flags, StringComparer.OrdinalIgnoreCase), $"{name}: 플래그 단어");
+            Assert.True(mine.Properties.Count == legacy.PropertySequence.Count, $"{name}: 속성 수");
+            Assert.True(mine.Clusters.Count == legacy.Clusters.Count, $"{name}: 클러스터 수");
+            // 클러스터마다 이름과 이미지 참조(파일, 번호)를 비교한다
+            for (int cluster = 0; cluster < mine.Clusters.Count; cluster++)
             {
-                string name = RiftTypeLoadOrder.Get(edition)[index];
-                RiftTypeDefinition mine = RiftTypeDefinition.Parse(Decode(files[index]));
-                TypeDefinition legacy = TypeDefinition.Parse(files[index]);
-                Assert.True(string.Equals(mine.Name, legacy.Name, StringComparison.OrdinalIgnoreCase), $"{name}: typename");
-                Assert.True(string.Equals(mine.Constructor, legacy.Modifier, StringComparison.OrdinalIgnoreCase), $"{name}: 수식어");
-                Assert.True(mine.Flags.SequenceEqual(legacy.Flags, StringComparer.OrdinalIgnoreCase), $"{name}: 플래그 단어");
-                Assert.True(mine.Properties.Count == legacy.PropertySequence.Count, $"{name}: 속성 수");
-                Assert.True(mine.Clusters.Count == legacy.Clusters.Count, $"{name}: 클러스터 수");
-                // 클러스터마다 이름과 이미지 참조(파일, 번호)를 비교한다
-                for (int cluster = 0; cluster < mine.Clusters.Count; cluster++)
+                Assert.True(string.Equals(mine.Clusters[cluster].Name, legacy.Clusters[cluster].Name, StringComparison.OrdinalIgnoreCase), $"{name}[{cluster}]: 이름");
+                Assert.True(mine.Clusters[cluster].Images.Count == legacy.Clusters[cluster].Layers.Count, $"{name}[{cluster}]: 이미지 수");
+                for (int layer = 0; layer < mine.Clusters[cluster].Images.Count; layer++)
                 {
-                    Assert.True(string.Equals(mine.Clusters[cluster].Name, legacy.Clusters[cluster].Name, StringComparison.OrdinalIgnoreCase), $"{name}[{cluster}]: 이름");
-                    Assert.True(mine.Clusters[cluster].Images.Count == legacy.Clusters[cluster].Layers.Count, $"{name}[{cluster}]: 이미지 수");
-                    for (int layer = 0; layer < mine.Clusters[cluster].Images.Count; layer++)
-                    {
-                        TypeImageReference image = mine.Clusters[cluster].Images[layer];
-                        Assert.True(string.Equals(image.File, legacy.Clusters[cluster].Layers[layer].Image, StringComparison.OrdinalIgnoreCase)
-                            && (int)image.Number == legacy.Clusters[cluster].Layers[layer].Frame, $"{name}[{cluster}][{layer}]: 이미지 참조");
-                    }
+                    TypeImageReference image = mine.Clusters[cluster].Images[layer];
+                    Assert.True(string.Equals(image.File, legacy.Clusters[cluster].Layers[layer].Image, StringComparison.OrdinalIgnoreCase)
+                        && (int)image.Number == legacy.Clusters[cluster].Layers[layer].Frame, $"{name}[{cluster}][{layer}]: 이미지 참조");
                 }
             }
         }
@@ -180,7 +165,7 @@ public sealed class RiftTypeOriginalFilesTests
     {
         List<FortFile> result = [];
         // 패치판 낱개 파일
-        foreach (string path in Directory.GetFiles(Path.Combine(Root(), "originals", "d"), "*.fort"))
+        foreach (string path in Directory.GetFiles(OriginalInputs.PatchMaps, "*.fort"))
         {
             result.Add(new FortFile(path, File.ReadAllBytes(path)));
         }

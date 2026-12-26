@@ -1,4 +1,5 @@
 // 단위377: 두 실제Terr와Chaff의현재객체변경을전체Objects저장·작업파일·실제Session재로드로확인한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/RawCampaignSession.h"
 #include "client/CampaignTemplateStorage.h"
@@ -130,7 +131,7 @@ TEST_CASE(CampaignFortObjectsSnapshot_TwoTerritoriesAndChaffRealRoundtrip) {
         const auto region=index<2 ? static_cast<int>(index) : -1;const auto point=ObjectsSnapshotPoint(core,layout,region);const auto sid=session.World().Create(static_cast<std::uint32_t>(type));core.owner.Set(sid,1);session.World().Pop(sid,static_cast<float>(point[0]),static_cast<float>(point[1]),0);
         targets[index]={sid,point[0],point[1],region};const auto raw=core.pool.Slot(sid);CHECK(!(raw[11]&7U) && !(raw[40]&9U));CHECK(core.building.HasIsland(static_cast<float>(point[0]),static_cast<float>(point[1]))==(region>=0));
     }
-    const auto root=assets.root.parent_path();const auto stamp=std::chrono::steady_clock::now().time_since_epoch().count();EditorFiles files(root/"cpppj/build/test-data"/("snapshot-full-objects-"+std::to_string(stamp)),{assets.root,root/"originalCD"});const auto path=files.Prepare("FullObjectsSnapshot",original);
+    const auto root=::netstorm::test::RepositoryRoot();const auto stamp=std::chrono::steady_clock::now().time_since_epoch().count();EditorFiles files(root/"cpppj/build/test-data"/("snapshot-full-objects-"+std::to_string(stamp)),{assets.root,root/"originalCD"});const auto path=files.Prepare("FullObjectsSnapshot",original);
     storage->InstallFile(1,FortTemplate::Parse(original,assets.game.TypeTable()),original,path.string());std::vector<std::uint8_t> previous;
     const std::array<std::array<std::uint8_t,3>,2> owners{{{6,7,8},{3,4,5}}}; // 두pass의명시현재owner입력이며저장결과를쓰지않는다.
     // 같은세실제객체의다른현재owner가두차례저장·재로드에반영되어야한다.

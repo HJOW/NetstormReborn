@@ -60,13 +60,14 @@ TEST_CASE(EditorFiles_SaveParentPreservesTailWhenCurrentTemplateGetsShorter) { /
 
 // 파일 경로와 권한 변경 모두 원본/CD 또는 작업 디렉터리 밖을 대상으로 할 수 없어야 한다.
 TEST_CASE(EditorFiles_RejectsProtectedPathsAndKeepsExistingWork) {
-    const auto roots=Protected();const auto original=ReadFileBytes(roots[0]/"d/TEST01.fort");const auto root=WorkRoot("guards");EditorFiles files(root,roots);
+    const auto roots=Protected();const auto original=ReadFileBytes(netstorm::test::PatchRoot()/"d/TEST01.fort");const auto root=WorkRoot("guards");EditorFiles files(root,roots);
     CHECK(Rejects([&] { EditorFiles wrong(roots[0]/"forbidden",roots); }));CHECK(Rejects([&] { EditorFiles wrong(root,{}); }));
     for (const auto name:{"","../outside","with.dot","x/y","x\\y","x:y"}) CHECK(Rejects([&] { files.Prepare(name,original); })); //원본 pending 이름과 물리 파일 경로 계약을 확인한다.
     CHECK(Rejects([&] { files.Write((roots[0]/"d/TEST01.fort").string(),{}); }));CHECK(Rejects([&] { files.MakeWritable((roots[0]/"d/TEST01.fort").string(),0x180); }));
     CHECK(Rejects([&] { files.Write((roots[1]/"NETSTORM.EXE").string(),{}); }));CHECK(Rejects([&] { files.Write("../outside.fort",{}); }));
     const auto path=files.Prepare("valid",original);std::vector<std::uint8_t> edited{1,2,3};files.Write(path.string(),edited);CHECK(files.Prepare("valid",original)==path && ReadFileBytes(path)==edited);CHECK(Rejects([&] { files.MakeWritable(path.string(),0); }));
-    CHECK(ReadFileBytes(roots[0]/"d/TEST01.fort")==original);
+    // 보호 거부는 경로만으로 정해지므로 원본 폴더가 없어도 검사한다. 있으면 파일이 그대로인지도 본다(2026-12-27 D15).
+    if (std::filesystem::exists(roots[0]/"d/TEST01.fort")) CHECK(ReadFileBytes(roots[0]/"d/TEST01.fort")==original);
 }
 
 // 잘못된 원본 이름을 저장 부모에 넘겨도 실제 파일 권한/내용을 바꾸기 전에 거부한다.

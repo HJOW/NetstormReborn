@@ -1,4 +1,5 @@
 // 원본 세 행과1280 폭의 네 화면비 및FSR 전용 출력 정책을 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ScreenResolutions.h"
 #include "client/ClientMain.h"
@@ -43,7 +44,7 @@ namespace { // 실제 Client의 설정 알림·저장 경계를 게임 창 없�
 // 보호 자산 경로는 읽기 전용이며 Run을 부르지 않아 게임·화면·음향·디스크 저장을 시작하지 않는다.
 ClientOptions ResolutionClientOptions() {
     ClientOptions options; // 실제 Client가 소유할 경로와 비활성 음향 설정이다.
-    options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    options.gameDirectory=::netstorm::test::PatchRoot();
     options.noAudio=true;return options;
 }
 // 실제 SetSize2와 같은 두 Config 명령을 순서대로 적용하고 저장된 해상도·FSR과 다른 옵션 보존을 확인한다.

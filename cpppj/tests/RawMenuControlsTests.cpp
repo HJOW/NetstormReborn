@@ -1,4 +1,5 @@
 // 실제 공통 트리의 메뉴 입력/하위 메뉴/제목·픽셀/삭제와 기존 버튼 복귀를 검사한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/RawMenuControls.h"
 #include "client/DrawSort.h"
@@ -58,7 +59,7 @@ struct MenuClient {
         c.read=[this](auto address)->std::uint32_t { switch (address) { case 0x531860:case 0x5c78f0:return screenWidth;case 0x531864:case 0x5c78f4:return screenHeight;case 0x5ca9b4:return htmlView.right-htmlView.left;case 0x5ca9cc:return htmlView.left;case 0x5ca9d0:return htmlView.top;case 0x5ca9d4:return htmlView.right;case 0x5ca9d8:return htmlView.bottom;case 0x563e38:return buttons.RootToken();default:throw std::logic_error("안내 검사 미등록 전역"); } };return c;
     }
     // 게임/창을 열지 않고 실제 보호 자산과 모든 복원 모듈을 조립한다.
-    explicit MenuClient(OriginalEdition edition=OriginalEdition::Patch1078,std::uint32_t* sharedFullRefresh=nullptr):root(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals"),files(root),assets(Register(),edition),fonts(files,"Arial"),
+    explicit MenuClient(OriginalEdition edition=OriginalEdition::Patch1078,std::uint32_t* sharedFullRefresh=nullptr):root(::netstorm::test::PatchRoot()),files(root),assets(Register(),edition),fonts(files,"Arial"),
         buttons(edition,{[this] { if (mainRedrawFailureDelay) { remainingRedraws=mainRedrawFailureDelay;mainRedrawFailureDelay=0; }if (failNextMainClock) { failNextMainClock=false;throw std::runtime_error("메인 생성 시각 장치의 명시 실패"); }return wallSeconds; },[this](auto) { return poll; },[] {},{},[this](auto rect,auto flags) { CheckMainRedrawFailure();redrawRectangles.emplace_back(rect,flags); },[this] { CheckMainRedrawFailure();++fullRequests; }},sharedFullRefresh) {
         RawMenuHooks hooks;hooks.command=[this](auto command,auto id,auto argument) { commands.push_back({command,id,argument}); };
         hooks.readInt=[](std::string_view,std::int32_t& value) { value=0; };hooks.sound=[this](std::string_view name) { sounds.emplace_back(name); };

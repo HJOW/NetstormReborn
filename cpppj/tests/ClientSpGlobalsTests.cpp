@@ -1,4 +1,5 @@
 // 실제 SP 초기화48관측·장기 난수/추적 참조와 Client 생성자/공통 시작의 차이를 검증한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientSpGlobals.h"
 #include "client/ClientMain.h"
@@ -43,7 +44,7 @@ TEST_CASE(ClientSpGlobals_ExplicitStartupUsesSameRandomAndLongLivedTracking) {
 }
 
 TEST_CASE(ClientSpGlobals_ActualClientCreationAndGetterDoNotInitialize) {
-    netstorm::client::ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";std::shared_ptr<netstorm::client::ClientSpGlobals> retained;
+    netstorm::client::ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();std::shared_ptr<netstorm::client::ClientSpGlobals> retained;
     { netstorm::client::Client client(options);retained=client.SpGlobals();CHECK(retained->RandomGlobals()==client.RandomGlobals() && !retained->Store().Initialized() && client.RandomGlobals()->Game().State()==55 && client.RandomGlobals()->CrtState()==1);retained->Store().Initialize();retained->Store().Set(1,0x447a0000U); }
     CHECK(retained->Store().Initialized() && retained->Store().Get(1)==0x447a0000U); // 실제 Client 반납 뒤에도 장기 소비자가 같은 난수/SP 소유자를 함께 유지한다.
     { netstorm::client::Client fresh(options);CHECK(fresh.SpGlobals()!=retained && !fresh.SpGlobals()->Store().Initialized() && fresh.RandomGlobals()->Game().State()==55 && fresh.RandomGlobals()->CrtState()==1); }

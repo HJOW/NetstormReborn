@@ -1,4 +1,5 @@
 // Native커서데이터의장기수명/DWORD목록/실제첫메뉴Cancel꼬리를창없이검사한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientCursorGlobals.h"
@@ -20,7 +21,7 @@ using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
 namespace { // 실제장치없이Native전역과선택된외부효과만관측한다.
 // Client::Run을시작하지않는보호파일읽기옵션이다.
-ClientOptions CursorOwnerOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; }
+ClientOptions CursorOwnerOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; }
 // 현재원래사각형을네좌표로그대로대조한다.
 bool CursorRect(ScreenRect rect,int l,int t,int r,int b) { return rect.left==l && rect.top==t && rect.right==r && rect.bottom==b; }
 }

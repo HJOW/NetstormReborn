@@ -3,6 +3,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientAudio.h"
 #include "client/ClientMain.h"
@@ -235,7 +236,7 @@ TEST_CASE(ClientAudio_SharedRandomInterleavesCurrentSpState) {
 
 // 실제 Client의 noAudio 분기도 장치·창 없이 공통 전역을 빌리고 초기화/재초기화 실패로 시드를 쓰지 않는다.
 TEST_CASE(ClientAudio_ActualClientWithoutDeviceUsesGameGlobals) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;
     std::shared_ptr<ClientRandomGlobals> globals;
     {
         Client client(std::move(options));globals=client.RandomGlobals();globals->Game().SetState(1);client.InitializeNativeAudio();

@@ -1,3 +1,4 @@
+using Netstorm.Tests;
 using System.Buffers.Binary;
 using System.Text;
 using Netstorm.Assets;
@@ -28,17 +29,11 @@ public sealed class MissionTechnologyTests
 
     private static string Decode(string value) => value == "-" ? "" : Encoding.Latin1.GetString(Convert.FromHexString(value));
     private static string Visible(string value) { int n = value.IndexOf('\0'); return n < 0 ? value : value[..n]; }
-    private static string Root()
-    {
-        DirectoryInfo? dir = new(AppContext.BaseDirectory);
-        while (dir != null) { if (File.Exists(Path.Combine(dir.FullName, "originals", "Netstorm.exe"))) return dir.FullName; dir = dir.Parent; }
-        throw new InvalidOperationException("보호 원본 저장소 경로 없음");
-    }
 
     [Fact]
     public void MatchesNativeTechnologyLists()
     {
-        var files = GameFileSystem.Open(Path.Combine(Root(), "originals")); var types = new TypeCatalog(files);
+        var files = GameFileSystem.Open(OriginalInputs.Patch); var types = new TypeCatalog(files);
         string path = Path.Combine(AppContext.BaseDirectory, "X86", "mission-technology-x86.tsv");
         string[] rows = File.ReadAllLines(path).Where(x => x.Length != 0 && x[0] != '#').ToArray(); Assert.Equal(55, rows.Length);
         foreach (string row in rows)

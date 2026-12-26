@@ -1,4 +1,5 @@
 // 같은 실제 메뉴/Gump/QuickHelp/기본 HTML 파서가 지역파일 stream을 기록하는지 검사한다.
+#include "OriginalInputs.h"
 #include "GumpRawSupport.h"
 #include "client/RawMenuControls.h"
 #include "client/RawButtonControls.h"
@@ -20,7 +21,7 @@ namespace { //게임/장치 실행 없이 현재 Client 경계만 공급하는 �
 std::string SourceBytes(std::string_view hex) { const auto value=Bytes(std::string(hex));return {value.begin(),value.end()}; } //원문 CRLF/HTML을 그대로 공급한다.
 //같은 원본 객체/글꼴과 실제 메뉴/버튼/Gump 수명을 소유한다.
 struct HelpClient {
-    std::filesystem::path root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals"; //읽기 전용 보호 원문이다.
+    std::filesystem::path root=::netstorm::test::PatchRoot(); //읽기 전용 보호 원문이다.
     BaseFileSystem files{root}; //같은 실제 TAFF/VFS 공급자다.
     GameAssets assets;FontStore fonts;RawButtonControls buttons; //현재 실제 자산/글꼴/공통 등록표다.
     RawMenuControls* menus{};HtmlTextParserGlobals globals;ScriptStringRing strings; //같은 실제 메뉴/단락 전역/문자열 수명이다.

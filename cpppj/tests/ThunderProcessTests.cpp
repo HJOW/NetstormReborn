@@ -1,4 +1,5 @@
 // 번개를 실제 World/Host/Form에 붙여 자연 종료·중단·부모 삭제의 단일 수명을 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ThunderProcess.h"
 #include "client/ClientMain.h"
@@ -99,7 +100,7 @@ TEST_CASE(IssueCommands_ThunderBrightnessUsesActualFormPalette) {
 
 // 현재 Client FrameTime/Kernel과 checking owner를 빌린 같은 프로세스의 자연 종료/정리를 확인한다.
 TEST_CASE(PaletteFrameChecking_ActualClientClockKernelAndFormRetirement) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));const auto clock=client.FrameClockOwner();clock->wall=4.0;clock->game=0;
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));const auto clock=client.FrameClockOwner();clock->wall=4.0;clock->game=0;
     auto storage=MakeRawSurfaceStorage(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078).game);storage->BindChecking(RawCheckingFlag{client.GameplayGlobals()->AiDebug().Checking()});storage->Processes().BindDevices(client.ProcessKernelOwner(),clock);
     RawSurfaceWorld world(OriginalEdition::Patch1078,storage->types,storage->frames,storage->shapes,ThunderLinks(),97,nullptr,storage);auto core=world.Core();const auto parent=core.factory.Create(82,2);unsigned reads{},applies{},restores{},destroyed{};
     auto process=std::make_unique<ThunderProcess>(true,PaletteFlashHooks{[clock] { return clock->wall; },[] { return true; },[&](auto,auto count,auto colors) { ++reads;std::fill_n(colors,count,ScreenColor{10,20,30,99}); },[&](auto,auto,auto) { ++applies; },[&] { ++restores; }},[&](ProcessId) { ++destroyed; });

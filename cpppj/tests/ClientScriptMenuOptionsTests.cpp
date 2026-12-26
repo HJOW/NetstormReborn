@@ -1,4 +1,5 @@
 // 실제 Client의 설정 알림/장기 전역을 원문 설정 슬라이스와 대조한다. 창/게임 루프는 실행하지 않는다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
@@ -11,7 +12,7 @@
 
 using namespace netstorm::client;
 namespace { // 창 없는 실제 Client와 원문 입력 열만 준비한다.
-ClientOptions CheckedOptions() { ClientOptions value;value.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";value.noAudio=true;return value; } // 보호 VFS를 읽지만 Run/설정 저장은 호출하지 않는다.
+ClientOptions CheckedOptions() { ClientOptions value;value.gameDirectory=::netstorm::test::PatchRoot();value.noAudio=true;return value; } // 보호 VFS를 읽지만 Run/설정 저장은 호출하지 않는다.
 }
 
 // 누락 ReadInt/이전 허용값/거부값과 두 선행0 쓰기를 실제 설정 알림에서 재생한다.

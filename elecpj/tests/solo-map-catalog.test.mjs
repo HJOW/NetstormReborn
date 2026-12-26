@@ -28,7 +28,7 @@ function effects(files, { allocation = () => {}, spec = new SoloMapFileSpec() } 
 }
 
 test('보호 원본의 모든 loose fort 종류를 독립 State+17과 대조하고 읽기 전후 바이트가 같다', () => {
-    const directory = new URL('../../originals/d/', import.meta.url), files = new Map(), expected = new Map();
+    const directory = new URL('../../assets/original-maps/d/', import.meta.url), files = new Map(), expected = new Map();
     for (const name of fs.readdirSync(directory).filter((value) => /\.fort$/iu.test(value))) { // 실제 파일들은 읽기만 하며 경로를 생성/수정하지 않는다.
         const bytes = fs.readFileSync(new URL(name, directory)), raw = sections(bytes), stem = name.slice(0, -5); files.set(stem, bytes); expected.set(stem, raw[1][17] ?? 0);
     }

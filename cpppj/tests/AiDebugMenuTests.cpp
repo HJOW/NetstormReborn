@@ -1,4 +1,5 @@
 // 원문메뉴60입력과현재Player/본문재조회·효과실패접두를게임없이검사한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/RawAiDebugMenu.h"
 #include "client/AiDebugCommandInput.h"
@@ -87,7 +88,7 @@ TEST_CASE(AiDebugInput_Native200RowsAndCommonReleaseEnvelope) {
 
 // 같은Client의현재설정/로그/특수DWORD를읽으며짧은전역대여가진단값을재초기화하지않는다.
 TEST_CASE(AiDebugInput_ActualClientOptionsAndStableDebugWords) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(options);auto game=client.GameplayGlobals();client.Configuration().Configuration().AppendSection("END");
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(options);auto game=client.GameplayGlobals();client.Configuration().Configuration().AppendSection("END");
     CHECK(game->AiDebug().Checking()==0 && game->ReadDebugWord(0x52f3cc)==99 && game->ReadDebugWord(0x52f3d4)==29);client.Configuration().SetInt("showSoftAsserts",73);CHECK(game->AiDebug().Checking()==73);client.Configuration().SetInt("anotherOption",3);CHECK(game->AiDebug().Checking()==73);
     AiDebugInputState state;state.readDebug=[&](auto address) { return game->ReadDebugWord(address); };state.writeDebug=[&](auto address,auto value) { game->WriteDebugWord(address,value); };
     for (const auto address:std::array<std::uint32_t,3>{0x52f3cc,0x55a480,0x55a484}) { // 실제안정저장소의원시29/99를BOOL로좁히지않는다.

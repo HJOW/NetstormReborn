@@ -1,4 +1,5 @@
 {
+  "replaySourceUpdate": "2026-12-27 D15: template-remote-image-support.mjs 가 원본 입력을 originals 대신 저장소의 같은 바이트 사본에서 읽도록 바뀌어 해시를 갱신했다. 이전 98a541522e678ab9b1c4edff762d4f1117a0b3fdb302ddc08f270fb942f737fc. 관측값은 바꾸지 않았다.",
   "kind": "CPP actual CampaignTemplateStorage::ReadImage; whole headers/managers and all section16BYTE/physical buffers; fixed signature this/current body/Changed; no GUI network writes",
   "host": "HJOW-ATHLON",
   "node": "v26.13.0",
@@ -18,7 +19,7 @@
     "elecpj/tools/template-remote-image-probe.cpp": "54bd22cc9a74255d92240d1262792c6b742ccee6f99ac1e558d403be4dc1df54",
     "elecpj/tools/template-remote-image-oracle.mjs": "56b26ed274e3df07116d8714e4cc71f06e89afb024c477282c7ca1b1d6041a2a",
     "elecpj/tools/template-remote-image-oracle/CMakeLists.txt": "c868270524e1b3e403d9a6b64725c72179ba9d6ae52bc4ca1a8112e909c90795",
-    "elecpj/tests/template-remote-image-support.mjs": "98a541522e678ab9b1c4edff762d4f1117a0b3fdb302ddc08f270fb942f737fc"
+    "elecpj/tests/template-remote-image-support.mjs": "f31833251137930d8820b98632c53365ddaa786fb5a54d5068dea7f8c102f922"
   },
   "inputs": {
     "originals/d/TEST01.fort": "3c8a7d73be785f5b06f4c94aea633697b52d95129ed502ebc43f1efe326bad8f"

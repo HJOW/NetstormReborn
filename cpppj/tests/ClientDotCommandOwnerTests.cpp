@@ -1,4 +1,5 @@
 // 실제 Client의 명령 표 소유권만 검사하며 Run 초기화·명령 실행 완료로 세지 않는다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientDotCommandGlobals.h"
@@ -8,7 +9,7 @@
 using namespace netstorm::client;
 namespace {
 // 기존 headless 검사처럼 보호 archive를 읽기만 하고 창·설정 저장을 실행하지 않는다.
-ClientOptions DotClientOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";return options; }
+ClientOptions DotClientOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();return options; }
 // 같은 인접 표에서 현재 count DWORD를 읽으며 별도 상태로 보유하지 않는다.
 std::uint32_t DotOwnerCount(const ClientDotCommandGlobals& owner) {
     const auto bytes=owner.Bytes();std::uint32_t result{}; // 실제 count의 네 바이트를 읽는다.

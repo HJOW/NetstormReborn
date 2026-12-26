@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {CampaignTemplateStorage} from '../../webpj/www/core/campaign-template-storage.js';
 // 보호 입력은 한 번 읽고 사례마다 별도 BYTE를 복사한다.
-const original=fs.readFileSync(new URL('../../originals/d/TEST01.fort',import.meta.url));
+const original=fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort',import.meta.url));
 // 비정렬 DWORD와 전체 실제 BYTE의 관측/입력 작성 도구다.
 const hex=(view)=>Buffer.from(view).toString('hex'),read=(bytes,at)=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(at,true),put=(bytes,at,value)=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).setUint32(at,value,true);
 // 모든 실제 섹션을 Find로 빌린 뒤 원래 current를 복원한다. pos/end와 버퍼는 초기화하지 않는다.

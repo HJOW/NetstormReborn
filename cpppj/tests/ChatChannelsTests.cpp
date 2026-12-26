@@ -1,4 +1,5 @@
 // 보호 PATCH의 실제 Chat Add/Clear와100기록전체/하위진입순서를 독립 관찰 fixture에 대조한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/RawChatChannels.h"
 #include "client/CampaignClientServices.h"
@@ -94,7 +95,7 @@ TEST_CASE(ChatChannels_StorageAndEditionContracts) {
 // 실제 Client는 Run 없이 장치/창을 만들지 않으며 여러 AI 서비스가 같은 장기 기록에 직접 쓴다.
 TEST_CASE(ChatChannels_ClientLifetimeAndSharedAiBinding) {
     ClientOptions options; // 보호 아카이브는 읽기 전용 등록만 하며 실제 게임/GUI를 시작하지 않는다.
-    options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    options.gameDirectory=::netstorm::test::PatchRoot();
     Client client(std::move(options));
     CHECK(client.Menu()==nullptr && client.CurrentSubscriber()==0xffffffffU);
     const auto records=client.ChatRecords(); // 이 주소는 각 binder가 생성한 서비스보다 오래 유지되는 실제4800바이트다.
@@ -119,7 +120,7 @@ TEST_CASE(ChatChannels_ClientLifetimeAndSharedAiBinding) {
 // 실제 언어 Config의 변경/치환을 요청마다 읽고 독일어를 UTF-8이 아닌 원본 CP1252 바이트로 전달한다.
 TEST_CASE(ChatChannels_ClientDefaultAiNameUsesCurrentPathSpec) {
     ClientOptions options; // Run을 호출하지 않아 장치·설정 저장·게임 실행은 없다.
-    options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    options.gameDirectory=::netstorm::test::PatchRoot();
     Client client(std::move(options));CampaignAiServices ai;BindCampaignAiClientServices(client,ai);
     client.Configuration().Configuration().Assign("[END]\r\n"); // Run의 Startup 대신 실제 전역 Config 버퍼를 설치해 원본 Get의 널 관문을 통과한다.
     client.Configuration().Language().Assign("defaultAiName = \"{aiTitle}\"\naiTitle = \"Fürst des Bösen\"\n");
@@ -133,7 +134,7 @@ TEST_CASE(ChatChannels_ClientDefaultAiNameUsesCurrentPathSpec) {
 // 기본 AI 이름은 확장 문자 경계를 지키며 Player의32BYTE 이름 칸과 마지막 NUL 안에 들어가야 한다.
 TEST_CASE(ChatChannels_ClientDefaultAiNameBoundsExtendedPlayerName) {
     ClientOptions options; // 원본은 읽기만 하고 Client.Run·장치·창·사용자 저장은 호출하지 않는다.
-    options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";
+    options.gameDirectory=::netstorm::test::PatchRoot();
     Client client(std::move(options));CampaignAiServices ai;BindCampaignAiClientServices(client,ai);
     client.Configuration().Configuration().Assign("[END]\r\n");
     client.Configuration().Language().Assign("defaultAiName = \"{aiTitle}\"\naiTitle = \"イービル・デューク\"\n");

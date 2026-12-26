@@ -94,8 +94,8 @@ test('시나리오 문서: 원본 loose/TAFF32대본의 전체 바이트가 무�
     const names = ['TEST01', 'Duel', 'BC3Acid_Bar', 'Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6', 'TheWarBegins', 'SaveTheIsland', 'MasterOfWhirligigs', 'BreakingThrough', 'EnemyTerritory', 'FinalConfrontation', 'FragileFortune', 'RunForIt', 'ThunderingPower', 'DissolvedAlliance', 'GuardMyBack', 'DemoStormRages', 'BC1Menu', 'BC2Bridging', 'BC4Bow_Rush', 'BC5Walkers', 'BC8Mows', 'BC9Sun_Bars', 'BCSSun_Bars', 'BCFury', 'GuideBattle', 'GuideFW1', 'TpVsetup'];
     const loose = new Map();
     // 기존 원본의 느슨한 파일만 읽으며 없으면 같은 TAFF 조회로 넘긴다.
-    for (const name of names) { const file = new URL('../../originals/d/' + name + '.english', import.meta.url); if (fs.existsSync(file)) loose.set('d/' + name + '.english', new Uint8Array(fs.readFileSync(file))); }
-    const files = new GameFiles({ loose }); files.addArchive(new Uint8Array(fs.readFileSync(new URL('../../originals/netstorm.tarc', import.meta.url))));
+    for (const name of names) { const file = new URL('../../assets/original-maps/d/' + name + '.english', import.meta.url); if (fs.existsSync(file)) loose.set('d/' + name + '.english', new Uint8Array(fs.readFileSync(file))); }
+    const files = new GameFiles({ loose }); files.addArchive(new Uint8Array(fs.readFileSync(new URL('../../assets/game-data/netstorm.tarc', import.meta.url))));
     // CPP와 같은32개 명시 이름을 그대로 사용하며 실제 대본 명령은 실행하지 않는다.
     for (const name of names) {
         const bytes = files.read('d/' + name + '.english'); assert.ok(bytes, name);

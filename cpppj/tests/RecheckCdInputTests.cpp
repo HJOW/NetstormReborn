@@ -1,4 +1,5 @@
 // 원문 RecheckCD 일반 입력 332행과 실제 등록 표 조회·이름/메타/큐·Client 장기 owner를 대조한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientCdGlobals.h"
 #include "client/ClientMain.h"
@@ -79,7 +80,7 @@ TEST_CASE(RecheckCdInput_NameMetadataQueueAndCommandTable) {
 
 // 실제 Client가 005c85ec를 최초 BSS 0으로 장기 보관하고 같은 참조를 모든 입력이 빌린다.
 TEST_CASE(RecheckCdInput_ActualClientOwnerStartsZeroAndStaysStable) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));
     auto& serial=client.CdGlobals()->RecheckSerial();const auto* address=&serial;CHECK(serial==0 && address==&std::as_const(*client.CdGlobals()).RecheckSerial());
     serial=77;std::uint32_t found{};CHECK(DispatchRecheckCdInput({kRecheckCdCommand,0,0},client.CdGlobals()->RecheckSerial(),{[&](auto value) { found=value;return 0U; },{}}));
     CHECK(found==77 && serial==0 && address==&client.CdGlobals()->RecheckSerial()); //조회는 쓰기 전의 현재 값이며 같은 owner의 같은 주소가 0이 된다.

@@ -17,7 +17,7 @@ function environment(t) {
 }
 
 test('원본 바이트를 사용자 작업본에 최초 복사하고 기존 수정·설치 입력·UTF-8 경로를 보존한다', (t) => {
-    const env = environment(t), original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url));
+    const env = environment(t), original = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url));
     fs.writeFileSync(path.join(env.legacy, '한글 TEST01.fort'), original);
     assert.equal(fs.existsSync(env.work), false); assert.deepEqual(env.files.enumerate(), []); assert.equal(fs.existsSync(env.work), false);
     env.files.copyMissing(env.source, '한글 TEST01.fort'); assert.deepEqual(env.files.read('한글 TEST01.fort'), original);

@@ -8,9 +8,10 @@ import {generalBattleBeginInput,generalBattleBeginScene} from './general-battle-
 import {loadGeneralBattleLocalFort} from '../src/network/general-battle-local-fort.js';
 import {createGeneralBattleSessionLogin} from '../src/network/general-battle-session-login-front.js';
 import {PacketConnection} from '../../webpj/www/core/raw-packet-dispatch.js';
+import { originalInputUrl } from './original-input.mjs'; // 원본 입력의 저장소 사본이다.
 
 // 보호 원본은 읽기 전용 입력으로만 사용한다. manager의 readOnly1도 이 입력 정책이며 게임 완료 표식이 아니다.
-const fortBytes=fs.readFileSync(new URL('../../originals/d/TEST01.fort',import.meta.url));
+const fortBytes=fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort',import.meta.url));
 // 실제 일반 World와 파일 reader를 구성하고 선택된 원문 효과의 순서만 관측한다.
 function scene(){
     const s=generalBattleBeginScene(generalBattleBeginInput(0)),o=s.owner,events=[],storage=o.templateStorage;
@@ -68,6 +69,6 @@ const fixture=new URL('./fixtures/general-battle-local-fort-cpp-20261205.jsonl',
 test('CPP32사례의 실제 자기 Fort 전체 관측과 입력 자산/관측 도구 해시가 보존된다',()=>{
     assert.equal(rows.length,32);assert.equal(metadata.cases,32);assert.equal(sha(data),metadata.sha256);assert.match(metadata.exposureHeaderSha256,/^[a-f0-9]{64}$/u);assert.deepEqual(rows.map((row)=>row.id),Array.from({length:32},(_,index)=>index));
     for(const[name,hash]of Object.entries(metadata.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // CPP 해시는 실제 실행 빌드 출처이며 OS 개행을 현재 제품 변경으로 세지 않는다.
-    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name); // 보호 자산은 읽기만 한다.
+    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(originalInputUrl(name))),hash,name); // 보호 자산은 읽기만 한다.
 });
 for(const row of rows)test('CPP 실제 자기 일반 Fort '+row.id,()=>{assert.deepEqual(replayGeneralBattleLocalFort(row.config),{input:row.input,result:row.result,error:row.error,events:row.events});}); // SID50BYTE/Player·배지·템플릿/덱·공용 목록을 결과 마스킹 없이 전체 비교한다.

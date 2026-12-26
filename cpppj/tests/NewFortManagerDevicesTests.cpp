@@ -1,4 +1,5 @@
 // 새 맵 부모가 실제 manager/공유 이름표/작업 파일 보호 장치를 함께 사용하는지 검사한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/NewFortManagerDevices.h"
 #include "client/CampaignTemplateStorage.h"
@@ -56,7 +57,7 @@ TEST_CASE(NewFortManagerDevices_RelativeNameChecksAndDeletesSameWorkspaceFile) {
 
 // 보호 경로 거부는 실제 파일 효과 전에 중단하지만 원문이 먼저 쓴 두 헤더 필드를 복원하지 않는다.
 TEST_CASE(NewFortManagerDevices_ProtectedPathRejectionKeepsNativePrefixWithoutFileMutation) {
-    CampaignTemplateStorage storage;EditorFiles files(NewManagerWork("protected"),NewManagerProtected());const auto source=NewManagerProtected().front()/"Netstorm.exe";
+    CampaignTemplateStorage storage;EditorFiles files(NewManagerWork("protected"),NewManagerProtected());const auto source=netstorm::test::RequireOriginal("originals/Netstorm.exe"); // 없으면 건너뛴다(2026-12-27 D15).
     const auto size=std::filesystem::file_size(source);const auto modified=std::filesystem::last_write_time(source);Put(storage.Headers(),24,0x12345678);Put(storage.Headers(),28,0xa5a5a5a5);
     CHECK(Throws([&] { CreateNewEditorFortManager(storage,files,1,source.string(),7); }));
     CHECK(!Get(storage.Headers(),20) && !Get(storage.Headers(),24) && Get(storage.Headers(),28)==0xa5a5a5a5 && Get(storage.Headers(),36)==7);

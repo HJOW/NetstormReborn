@@ -1,4 +1,5 @@
 // 같은 실제 Client 음향이 World 통지 없이 Native snapshot 변경과 재초기화를 즉시 읽는지 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientAudio.h"
 #include "client/ClientMain.h"
@@ -10,7 +11,7 @@ using namespace netstorm::client;
 namespace { // 실제 Client 소유자만 조립하며 창·소리 장치는 초기화하지 않는다.
 ClientOptions SoundViewClientOptions(netstorm::o::OriginalEdition edition) { // 보호 게임은 읽기 경로만 지정하며 기존 파일이나 설정을 저장하지 않는다.
     ClientOptions options;options.edition=edition;options.noAudio=true;
-    options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/(edition==netstorm::o::OriginalEdition::Patch1078 ? "originals" : "originalCD");return options;
+    options.gameDirectory=::netstorm::test::OriginalRoot(edition==netstorm::o::OriginalEdition::Patch1078);return options;
 }
 }
 TEST_CASE(ClientSoundView_ActualOwnerReadsSnapshotAndNativeResetWithoutWorld) { // 메뉴 복귀의 실제 Renderer 초기화가 위치 음향의 과거 World 사본에 가려지지 않아야 한다.

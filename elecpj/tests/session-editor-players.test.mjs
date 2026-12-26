@@ -10,7 +10,7 @@ import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conver
 import { RawFortBadgesGlobals } from '../../webpj/www/core/raw-fort-badges-globals.js';
 
 // 보호 원본의 지형을 매 검사 Template에만 설치한다.
-const original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url));
+const original = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url));
 // 실제 기록의 unsigned DWORD와 NUL 이름을 독립적으로 읽는다.
 const get = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
 const name = (bytes) => new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));

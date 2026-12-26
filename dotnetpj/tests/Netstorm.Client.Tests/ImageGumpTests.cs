@@ -8,18 +8,13 @@ namespace Netstorm.Tests; // 원본 이미지 UI를 실제 자산/픽셀/공통 
 /// <summary>독립 원본 관찰과 별도로 실제 SHP/배율/색표/적중·공통 수명 연결을 검증한다.</summary>
 public sealed class ImageGumpTests
 {
-    /// <summary>보호 원본이 있는 저장소 루트를 찾으며 파일은 읽기만 한다.</summary>
-    private static string Root() { var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        // 상위 경로만 방문하고 원본 실행 파일을 실행하거나 수정하지 않는다.
-        while (dir is not null) { if (File.Exists(Path.Combine(dir.FullName, "originals", "Netstorm.exe"))) return dir.FullName; dir = dir.Parent; } throw new InvalidOperationException("이미지 UI 보호 자료 경로 없음");
-    }
     /// <summary>원문 TYPE hotFootRatio의 float32 입력과16/11 배율을 실제 검사 입력으로 읽는다.</summary>
     private static int Hotspot(Netstorm.Assets.TypeDefinition type, bool vertical) => (int)((double)(float)(type.GetDouble(vertical ? "hotFootRatioY" : "hotFootRatioX") ?? 0) * (vertical ? 11 : 16));
     /// <summary>실제 썬 캐논/골렘의 일반/축소/반전/0배율·선택색·클립/guard와 투명 적중을 대조한다.</summary>
     [Fact]
     public void OriginalCannonAndGolemActualPixelsHitAndColor()
     {
-        var files = Netstorm.Assets.GameFileSystem.Open(Path.Combine(Root(), "originals")); var catalog = new Netstorm.Assets.TypeCatalog(files); var shapes = new ShapeDatabase(files.ReadAllBytes("d/_shapes.shp")); var palette = new GamePalette(files.ReadAllBytes("d/gifcloud.col")); uint[] logical = new uint[256];
+        var files = Netstorm.Assets.GameFileSystem.Open(OriginalInputs.Patch); var catalog = new Netstorm.Assets.TypeCatalog(files); var shapes = new ShapeDatabase(files.ReadAllBytes("d/_shapes.shp")); var palette = new GamePalette(files.ReadAllBytes("d/gifcloud.col")); uint[] logical = new uint[256];
         // 원본 파일의 실제RGB를 기존 원본 명암표 생성기에 공급한다.
         for (int i = 0; i < logical.Length; i++) { var c = palette.Color((byte)i); logical[i] = (uint)c.Red | ((uint)c.Green << 8) | ((uint)c.Blue << 16); }
         var maps = PaletteShade.BuildGumpShadeMaps(logical); var clip = new GumpDrawState(); GumpDraw.SetGumpDrawClip(clip, new(0, 0, 200, 200)); byte[] pixels = new byte[40032], current = new byte[256]; var target = new GumpPixelTarget(pixels, 200, 200, clip); var create = new GumpCreateState(); var node = new ImageGumpNode(); var factory = new GumpCreate(create, new() { Node = t => t == 2 ? node : null }); var state = new ImageGumpState { OwnerMaps = new uint[188] };

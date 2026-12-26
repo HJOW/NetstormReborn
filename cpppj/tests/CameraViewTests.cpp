@@ -1,4 +1,5 @@
 // 실제 PE의 독립64BYTE 관측과 장기owner/첫메뉴 Project·dirty 장치를 창 없이 대조한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/RawCameraView.h"
 #include "client/ClientCameraGlobals.h"
@@ -19,7 +20,7 @@ RawCameraViewState CameraImage(std::string_view hex) {
 // padding이 없는 실제64BYTE를 Native fixture와 같은 표현으로 관측한다.
 std::string CameraBytes(const RawCameraViewState& view) { return Hex({reinterpret_cast<const std::uint8_t*>(&view),sizeof(view)}); }
 // 실제 HWND/DirectDraw/음향 장치를 열지 않는 Client 옵션이다.
-ClientOptions CameraClientOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; }
+ClientOptions CameraClientOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; }
 // 검사 출력 비교는 사각형의 각 signed 좌표와 원래 flags를 보존한다.
 bool CameraRect(ScreenRect rect,int l,int t,int r,int b) { return rect.left==l && rect.top==t && rect.right==r && rect.bottom==b; }
 }

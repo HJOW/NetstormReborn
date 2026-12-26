@@ -1,4 +1,5 @@
 // 실제Client seed소유권과선택CoreRefresh누락만검사하며전체Session직렬화성공으로표현하지않는다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientRandomGlobals.h"
@@ -15,7 +16,7 @@
 using namespace netstorm::client;
 namespace {
 // Run없이실제Client의장기소유자만구성하며창/옵션저장/게임을시작하지않는다.
-ClientOptions CoreSeedClientOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";return options; }
+ClientOptions CoreSeedClientOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();return options; }
 // 실제Template헤더/stream의지정DWORD를관측하며부모기대를생성하지않는다.
 std::uint32_t CoreSeedDword(std::span<const std::uint8_t> bytes,std::size_t offset) {
     std::uint32_t value{}; //비정렬필드의현재전체비트다.

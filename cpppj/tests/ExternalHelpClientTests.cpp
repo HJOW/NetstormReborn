@@ -1,4 +1,5 @@
 // 실제 로컬 GUI 도우미로 UTF-8/긴 명령과 현재 Client 프로토콜 연결을 확인한다. 게임/브라우저는 열지 않는다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/ExternalHelpClient.h"
 #include "client/ClientMain.h"
@@ -40,7 +41,7 @@ std::string WaitProof(const std::filesystem::path& path,std::string_view expecte
 TEST_CASE(ExternalHelpClient_WindowsUnicodeLongCommandAndCurrentConfig) {
     const auto work=Work();const auto helper=work/"proof.exe";std::filesystem::copy_file(std::filesystem::path(NETSTORM_HELP_PROBE),helper);const auto proof=work/"received.txt";Environment environment(proof);
     const std::string prefix='"'+Utf8(helper)+"\" \""+std::string(600,'x')+"\" ";const auto expected=prefix+"  payload"; // 원문 첫%1 대체의 공백 둘과 기존 구분 공백 하나를 그대로 기대한다.
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";Client client(std::move(options)); // 창/Run 없이 현재 설정만 만든다.
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();Client client(std::move(options)); // 창/Run 없이 현재 설정만 만든다.
     client.Configuration().Set("autoOpen","");client.Configuration().Set("probe:",ConfigLiteral(prefix+"%1"));std::string configured;CHECK(client.Configuration().ReadString("probe:",configured) && configured==prefix+"%1"); //원래 Config 문법에서 인용을 보존한 명시 입력이다.
     OpenClientExternalHelp(client,"probe:payload");const auto observed=WaitProof(proof,expected);CHECK(!observed.empty());CHECK(expected.size()>512); // 현재 Config/정책과 실제 자식의 결과다.
     const auto missing=work/"does-not-exist.exe";CHECK(!StartWindowsHelpCommand('"'+Utf8(missing)+"\" payload")); // 원래 OS 실패 반환도 다른 프로그램의 실행으로 바꾸지 않는다.

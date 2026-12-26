@@ -25,11 +25,7 @@ public sealed class BurningFrameOracleTests
         /// <summary>원본과 같은 로딩순서/클러스터/실제SHP 헤더를 연결한다.</summary>
         public Assets(OriginalEdition edition)
         {
-            DirectoryInfo? directory = new(AppContext.BaseDirectory);
-            // 보호 원본의 저장소 루트만 찾으며 파일/설정을 쓰거나 게임을 실행하지 않는다.
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AGENTS.md"))) directory = directory.Parent;
-            Assert.NotNull(directory); string root = Path.Combine(directory!.FullName, edition == OriginalEdition.Patch1078 ? "originals" : "originalCD");
-            GameFileSystem files = GameFileSystem.Open(root); IReadOnlyList<string> order = RiftTypeLoadOrder.Get(edition); var sources = new RiftTypeSource[order.Count];
+            GameFileSystem files = GameFileSystem.Open(OriginalInputs.Root(edition)); IReadOnlyList<string> order = RiftTypeLoadOrder.Get(edition); var sources = new RiftTypeSource[order.Count];
             // 원본 로딩목록의 실제 정의만 읽어 같은TYPE표를 만든다.
             for (int i = 0; i < order.Count; i++)
             {
@@ -143,7 +139,7 @@ public sealed class BurningFrameOracleTests
     [InlineData("originalCD", true)]
     public void ActualProtectedCaptureAndFullFrameMatchOriginal(string edition, bool sharedWind)
     {
-        string[][] rows = X86Fixture.Read("burningframe", edition); Assert.Equal(213, rows.Length);
+        OriginalInputs.Require(edition); string[][] rows = X86Fixture.Read("burningframe", edition); Assert.Equal(213, rows.Length);
         X86Fixture.CheckRows(rows, row => { Assert.Equal(row[14..29], Run(row, sharedWind)); return true; });
     }
 

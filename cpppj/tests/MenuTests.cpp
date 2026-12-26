@@ -1,4 +1,5 @@
 // 메뉴의 클릭 경계·정지 중 전환·원본 조건·GIF 손상 입력을 실제 게임 없이 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/DialogScript.h"
 #include "client/GifImage.h"
@@ -122,7 +123,7 @@ TEST_CASE(BaseFile_WildcardCampaignDiscovery) {
 TEST_CASE(BaseFile_FileFinderDiskArchiveSecondaryOrderAndFirstDuplicate) {
     TemporaryDirectory base,secondary,outside;std::filesystem::create_directory(base.path/"d");std::filesystem::create_directory(secondary.path/"d");
     std::ofstream(base.path/"d/offical3.english")<<"disk";std::ofstream(secondary.path/"d/offical0.english")<<"secondary";std::ofstream(secondary.path/"d/offical1.english")<<"shadowed";
-    netstorm::o::BaseFileSystem files(base.path,secondary.path);const auto original=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";files.RegisterArchive(original/"netstorm.tarc");
+    netstorm::o::BaseFileSystem files(base.path,secondary.path);const auto original=::netstorm::test::PatchRoot();files.RegisterArchive(original/"netstorm.tarc");
     const std::vector<std::string> expected{"\\d\\offical3.english","\\d\\offical1.english","\\d\\offical2.english","\\d\\offical2sep.english","\\d\\offical4.english","\\d\\offical5.english","\\d\\offical5sep.english","\\d\\offical6.english","\\d\\offical0.english"}; // 원문의 디스크 우선과 후속 중복 제거로 결정되는 실제 자료 순서다.
     CHECK(files.MatchFinder("d\\offical*.english")==expected && files.Read(expected[0])==std::vector<std::uint8_t>({'d','i','s','k'}));CHECK(files.Read(expected[1])!=std::vector<std::uint8_t>({'s','h','a','d','o','w','e','d'}));
     const auto upper=files.MatchFinder("D\\OFFICAL*.ENGLISH");CHECK(upper.size()==expected.size() && upper.front()=="\\D\\offical3.english" && upper.back()=="\\D\\offical0.english"); // 최초 디스크 경로의 대소문자는 정규화하지 않는다.

@@ -1,4 +1,5 @@
 // 실제 Client/글꼴/StyleText/돌 버튼/메뉴/공통 트리·픽셀에 원문 전체 HTML Fit을 접합한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/RawButtonControls.h"
@@ -14,7 +15,7 @@
 #include <sstream>
 using namespace netstorm::client;
 namespace { // 실제 소유자/외부 화면 입력과 순수 관측만 준비한다.
-ClientOptions FitOptions() { ClientOptions value;value.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";value.noAudio=true;return value; } // 게임 루프와 창을 만들지 않는다.
+ClientOptions FitOptions() { ClientOptions value;value.gameDirectory=::netstorm::test::PatchRoot();value.noAudio=true;return value; } // 게임 루프와 창을 만들지 않는다.
 std::string FitLongBody() { std::string result;for (int index=0;index<120;++index) result+="Storm islands and bridges require careful planning. ";result+='\n';return result; } // 원문8192BYTE 이내의 실제 긴 문장 입력이다.
 struct FitScene { // callback보다 오래 살아 있는 같은 실제 자산/Client/화면·공통 UI다.
     const netstorm::test::dudespawn::DudeAssets& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);Client client{FitOptions()};FontStore fonts{assets.files,"Arial"}; // 보호 자산/장기 전역/실제 글꼴이다.

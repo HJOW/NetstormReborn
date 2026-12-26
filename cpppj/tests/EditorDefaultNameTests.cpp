@@ -1,4 +1,5 @@
 // 기본 이름의 실제 원문 조건·두 선택 순서와 선택 뒤 작업 파일 이관을 확인한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "DudeSpawnSupport.h"
 #include "client/FortCurrentNameDevices.h"
@@ -42,8 +43,8 @@ TEST_CASE(EditorDefaultName_IndependentNative252CurrentGateAndSelectionOrder) {
 // 기본 이름 선택 후의 실제 경로에서 보호 원문을 작업본으로 이관하며 앞선 빈 pending 경로를 쓰지 않는다.
 TEST_CASE(EditorDefaultName_LateSelectedPathPreparesActualSourceBeforeExists) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);const auto original=assets.files.Read("d/thewarbegins.fort");
-    const auto root=assets.root.parent_path()/"extracted/cpp-editor-default-name-653-disk"/std::filesystem::path(u8"한글-😀")/std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
-    auto files=std::make_shared<EditorFiles>(root,std::vector<std::filesystem::path>{assets.root,assets.root.parent_path()/"originalCD"});EditorCatalogSourceDevices source;source.root=assets.root;source.archiveOnly=[&](auto path) { return assets.files.TryReadArchiveOnly(path); };EditorCatalogWorkspace workspace(files,std::move(source));
+    const auto root=::netstorm::test::RepositoryRoot()/"extracted/cpp-editor-default-name-653-disk"/std::filesystem::path(u8"한글-😀")/std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+    auto files=std::make_shared<EditorFiles>(root,std::vector<std::filesystem::path>{assets.root,::netstorm::test::RepositoryRoot()/"originalCD"});EditorCatalogSourceDevices source;source.root=assets.root;source.archiveOnly=[&](auto path) { return assets.files.TryReadArchiveOnly(path); };EditorCatalogWorkspace workspace(files,std::move(source));
     ConfigInterface config([](auto)->std::optional<std::vector<std::uint8_t>> { return {}; });config.Set("fortSpec","d/{local.1}.fort");config.Set("newFort","thewarbegins");std::string current,pending;std::size_t selected{};
     EditorFortPathEffects paths;paths.currentName=[&]()->std::string_view { return current; };paths.selectFileSpec=[] {};paths.fileSpecKey=[]()->std::string_view { return "fortSpec"; };paths.resolve=[&](auto path) { return workspace.Resolve(path); };paths.prepare=[&](auto path) { static_cast<void>(workspace.Prepare(path)); };paths.assertion=[](auto) { throw std::logic_error("기본 이름 뒤 선택 경로의 예상 밖 진단"); };EditorFortFileDevices device(*files,assets.files,config,std::move(paths));
     ExistingEditorFortHooks hooks;hooks.currentName=[&]()->std::string_view { return current; };hooks.pendingName=[&]()->std::string_view { return pending; };hooks.compare=CompareDataManagerSectionNames;

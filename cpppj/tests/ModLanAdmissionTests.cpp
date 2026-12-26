@@ -147,7 +147,10 @@ TEST_CASE(ModLanBattle_RoleAwareOfferWaitsAndZeroSeedIsValid){
 TEST_CASE(ModLanBattle_RealTcpDeferredHostSeedArrivesBeforeNative1){
     Endpoint server(true),client(false);auto a=std::make_shared<ModLanBattle>(FrozenBattle(),42,true),b=std::make_shared<ModLanBattle>(FrozenBattle(),42,false);server.tcp->SetModAdmission(a->Policy());client.tcp->SetModAdmission(b->Policy());server.Listen();const auto clientServices=BindTcpCampaignTransport(client.tcp),serverServices=BindTcpCampaignTransport(server.tcp);
     client.tcp->Dispatch().Register(1,[&](auto sender,auto&,auto){CHECK(b->Ready()&&b->Seed()==0x12345678U);++client.connects;client.tcp->Registry()->SendConnectPacket(std::bit_cast<std::int32_t>(sender));});
-    auto initial=Initial();CHECK(client.tcp->Connect("127.0.0.1",server.tcp->ListeningPort(),9,initial));for(unsigned step=0;step<20;++step){server.tcp->Poll();client.tcp->Poll();}CHECK(client.connects==0&&server.connects==0&&!b->Ready());CHECK(client.tcp->Status(9)==1&&client.tcp->AdmissionStatus(9)==0);CHECK(clientServices.status(9)==0&&serverServices.status(-1)==0&&server.tcp->Status(-1)==1); // 실제 초기화 대기만 진행한다.
+    auto initial=Initial();CHECK(client.tcp->Connect("127.0.0.1",server.tcp->ListeningPort(),9,initial));
+    // 양쪽 TCP 접속이 끝날 때까지 먼저 기다린다. 그 뒤 여러 번 폴링해도 seed가 정해지기 전에는 합의가 끝나지 않아야 한다(2026-12-27: PC가 바쁘면 접속 전에 확인해 드물게 실패).
+    Poll(client,server,[&]{return client.tcp->Status(9)==1&&server.tcp->Status(-1)==1;});
+    for(unsigned step=0;step<20;++step){server.tcp->Poll();client.tcp->Poll();}CHECK(client.connects==0&&server.connects==0&&!b->Ready());CHECK(client.tcp->Status(9)==1&&client.tcp->AdmissionStatus(9)==0);CHECK(clientServices.status(9)==0&&serverServices.status(-1)==0&&server.tcp->Status(-1)==1); // 실제 초기화 대기만 진행한다.
     a->FreezeHostSeed(0x12345678U);Poll(client,server,[&]{return server.received==1;});CHECK(client.connects==1&&server.connects==1&&b->Seed()==a->Seed()&&client.tcp->AdmissionStatus(9)==1);CHECK(!a->TakeFailure()&&!b->TakeFailure());CHECK(clientServices.status(9)==1&&serverServices.status(-1)==1);
 }
 // 복구의 기존 seed/전투 ID 차이는 Native1 전에 닫으며 host 전체를 중단하지 않는다.

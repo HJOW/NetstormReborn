@@ -1,4 +1,5 @@
 // 실제 제단 부모 CPU1596행과 현재 Client owner/선택 장치를 대조한다. 사제 본체는 호출하지 않는다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "o/RawAltarReleaseParent.h"
 #include "client/ClientMain.h"
@@ -47,7 +48,7 @@ TEST_CASE(AltarReleaseParent_SelectedDevicesAndPartialEffects) {
 }
 // 같은 Client DWORD를 첫 finder 뒤 읽고 진단의 현재값 변경을 다음 호출에서도 유지한다.
 TEST_CASE(AltarReleaseParent_ActualClientCheckingOwner) {
-    ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;Client client(std::move(options));auto row=AltarReleaseRows().front();row[1]="12";row[3]="0";row[4]="0";AltarReleaseScene scene(row);auto find=scene.hooks.findDais;auto diagnostic=scene.hooks.assertion;std::uint32_t calls{};
+    ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;Client client(std::move(options));auto row=AltarReleaseRows().front();row[1]="12";row[3]="0";row[4]="0";AltarReleaseScene scene(row);auto find=scene.hooks.findDais;auto diagnostic=scene.hooks.assertion;std::uint32_t calls{};
     scene.hooks.findDais=[&](Sid sid) { client.GameplayGlobals()->AiDebug().Checking()=std::bit_cast<std::int32_t>(0x80000000U);return find(sid); };scene.hooks.assertion=[&](auto expression,auto file,auto line) { ++calls;diagnostic(expression,file,line);client.GameplayGlobals()->AiDebug().Checking()=0; };RunAltarReleaseParent(Sid{50},RawCheckingFlag{client.GameplayGlobals()->AiDebug().Checking()},scene.hooks);CHECK(calls==1 && scene.directions==1 && !client.GameplayGlobals()->AiDebug().Checking());
     scene.hooks.findDais=std::move(find);scene.hooks.direction={};RunAltarReleaseParent(Sid{50},RawCheckingFlag{client.GameplayGlobals()->AiDebug().Checking()},scene.hooks);CHECK(calls==1 && scene.directions==1); // 같은 owner의0에서는 미선택 방향/진단을 호출하지 않는다.
 }

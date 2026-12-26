@@ -1,3 +1,4 @@
+using Netstorm.Tests;
 using System.Buffers.Binary;
 using System.Globalization;
 using Netstorm.Assets;
@@ -12,11 +13,7 @@ public sealed class RawPriestRitualFrameTests
     /// <summary>보호된 패치 자료에서 사제 코드표를 읽기 전용으로 얻는다.</summary>
     private static RiftTypeFrames PriestFrames()
     {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        // 원본 자료가 위치한 저장소 루트를 찾으며 원본 파일을 수정하지 않는다.
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AGENTS.md"))) directory = directory.Parent;
-        Assert.NotNull(directory);
-        var files = GameFileSystem.Open(Path.Combine(directory!.FullName, "originals"));
+        var files = GameFileSystem.Open(OriginalInputs.Patch);
         string name = RiftTypeLoadOrder.Get(OriginalEdition.Patch1078)[158 - 70];
         byte[] data = files.ReadAllBytes("d/" + name + ".type");
         return RiftTypeDefinition.Parse(OriginalText.DecodeWindows1252(data)).FrameTable();

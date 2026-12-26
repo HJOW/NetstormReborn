@@ -2,8 +2,10 @@
 #include <cstdio>
 #include <exception>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "SurfaceLifecycleInspect.h"
 
@@ -55,6 +57,7 @@ int main(int argc,char** argv) {
     }
     const auto& cases = netstorm::test::Registry();
     std::size_t executed=0;
+    std::size_t skipped=0; // 저장소에 담지 않는 원본 자료가 없어 건너뛴 사례 수다. 통과로 세지 않고 따로 알린다(2026-12-27 D15).
     bool reached=!resumed; // 후반 진단은 경계 사례 자체를 재실행하지 않고 다음 실제 등록 사례부터 실행한다.
     // 등록 순서대로 실행한다. 한 테스트가 실패해도 나머지를 계속 실행한다.
     for (const auto& testCase : cases) {
@@ -63,17 +66,21 @@ int main(int argc,char** argv) {
         if (trace) { std::printf("[RUN ] %s\n",testCase.name);std::fflush(stdout); } // 프로세스가 비정상 종료돼도 시작한 실제 사례가 출력 파일에 남는다.
         ++executed;
         const int failuresBefore = netstorm::test::FailureCount();
+        std::string skipReason; // 비어 있지 않으면 이 사례를 건너뛰었다.
         // 파서 예외도 실패로 기록하여 뒤 테스트를 계속 확인한다.
         try { testCase.function(); }
+        catch (const netstorm::test::SkipTest& skip) { skipReason=skip.reason; }
         catch (const std::exception& error) {
             netstorm::test::ReportFailure(__FILE__, __LINE__, error.what());
         }
         const bool passed = netstorm::test::FailureCount() == failuresBefore;
-        std::printf("[%s] %s\n", passed ? " OK " : "FAIL", testCase.name);
+        if (passed && !skipReason.empty()) { ++skipped;std::printf("[SKIP] %s (%s)\n",testCase.name,skipReason.c_str()); }
+        else std::printf("[%s] %s\n", passed ? " OK " : "FAIL", testCase.name);
         if (trace) std::fflush(stdout); // 완료된 사례와 다음 시작 사이의 경계를 파일에 보존한다.
     }
     if (filtered && executed==0) netstorm::test::ReportFailure(__FILE__,__LINE__,"필터와 일치하는 검사가 없습니다");
     if (resumed && executed==0) netstorm::test::ReportFailure(__FILE__,__LINE__,"지정한 경계 뒤에 실행할 검사가 없습니다"); // 없는 경계와 마지막 사례를 정상 성공으로 세지 않는다.
+    if (skipped!=0) std::printf("%d skipped (원본 자료 없음)\n",static_cast<int>(skipped)); // 마지막 줄의 형식은 기존 도구가 읽으므로 그대로 둔다.
     std::printf("%d test(s), %d failed check(s)\n",
                 static_cast<int>(executed), netstorm::test::FailureCount());
     return netstorm::test::FailureCount() == 0 ? 0 : 1;

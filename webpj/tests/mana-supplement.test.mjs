@@ -79,9 +79,11 @@ test('mana-picture-data.js: cpppj ManaPictureData.inc 와 같은 바이트', (t)
     return undefined;
 });
 
+// CD판 자료는 저장소에 담지 않으므로 없는 체크아웃에서는 아래 대조만 건너뛴다(2026-12-27 D15 사용자 결정).
+const CD_SHAPES = path.join(REPO_ROOT, 'originalCD', 'D', '_shapes.shp');
 // 제품 보충 배열 대신 보호 CD의 독립 SHP를 읽어 25개 전체 헤더·그림·투명도를 대조한다.
-test('CPP1544 마나 UI: 보호 CD의 25레코드 전체 추가 헤더·특수 VFX·픽셀/투명도가 보충본과 같다', () => {
-    const cd = new ShapeDatabase(Uint8Array.from(fs.readFileSync(path.join(REPO_ROOT, 'originalCD', 'D', '_shapes.shp'))));
+test('CPP1544 마나 UI: 보호 CD의 25레코드 전체 추가 헤더·특수 VFX·픽셀/투명도가 보충본과 같다', { skip: !fs.existsSync(CD_SHAPES) && 'originalCD/D/_shapes.shp 없음' }, () => {
+    const cd = new ShapeDatabase(Uint8Array.from(fs.readFileSync(CD_SHAPES)));
     const resource = resolveTextPictureResource(shapes, MANA_BLOCK, 8);
     assert.equal(cd.blocks[MANA_BLOCK].frames.length, 25);
     assert.equal(resource.shapes.blocks[0].frames.length, 25);

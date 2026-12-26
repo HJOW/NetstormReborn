@@ -1,4 +1,5 @@
 // 실제 한글·보충 평면 경로의 편집 읽기/쓰기/이관/장부를 게임 창 없이 확인한다.
+#include "OriginalInputs.h"
 #include "client/EditorFiles.h"
 #include "client/EditorMapCatalogFiles.h"
 #include "client/EditorFortFileDevices.h"
@@ -83,7 +84,7 @@ TEST_CASE(EditorUnicode_CurrentFortDeviceRoundTrip) {
 // 작업본 부재를 source VFS의 장치 경로 재조회와 혼동해 원본 내용을 되살리면 안 된다.
 TEST_CASE(EditorUnicode_MissingWorkDoesNotReadSourceArchive) {
     const auto root=NewRoot(),repository=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path(); // 원본 아카이브는 읽기 입력으로만 사용한다.
-    const auto archive=repository/"originals/netstorm.tarc";const auto parsed=netstorm::o::TaffArchive::Open(archive); // 보호 자료의 실제 기존 엔트리를 고른다.
+    const auto archive=::netstorm::test::PatchRoot()/"netstorm.tarc";const auto parsed=netstorm::o::TaffArchive::Open(archive); // 보호 자료의 실제 기존 엔트리를 고른다.
     std::string key; // 기대 파일 내용을 제품 출력으로 만들지 않고 격리할 실제 이름만 선택한다.
     for (const auto& entry:parsed.Entries()) { // d/ 엔트리는 source/work 공통 접두 제거의 충돌을 실제로 일으킬 수 있다.
         const auto candidate=netstorm::o::NormalizeGamePath(entry.name);if (candidate.starts_with("d/") && entry.size) { key=candidate;break; }

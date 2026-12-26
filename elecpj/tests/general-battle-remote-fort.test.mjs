@@ -12,8 +12,9 @@ import {openGeneralBattleRemoteFort,readGeneralBattleRemoteFort} from '../src/ne
 import {createGeneralBattleSessionLogin} from '../src/network/general-battle-session-login-front.js';
 import {decodeEditorManagerName} from '../src/editor/new-fort-manager-devices.js';
 import {PacketConnection} from '../../webpj/www/core/raw-packet-dispatch.js';
+import { originalInputUrl } from './original-input.mjs'; // 원본 입력의 저장소 사본이다.
 // main 파일 장치는 Node 시험에서만 직접 구성하며 제품 renderer에는 노출하지 않는다.
-const require=createRequire(import.meta.url),{EditorFiles}=require('../main/editor-files.js'),input=fs.readFileSync(new URL('../../originals/d/TEST01.fort',import.meta.url));
+const require=createRequire(import.meta.url),{EditorFiles}=require('../main/editor-files.js'),input=fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort',import.meta.url));
 // 실제 사용자 작업본과 읽기 전용 입력을 분리하고 같은 전체 Session 장치를 빌린다.
 function scene(t){
     const s=generalBattleBeginScene(generalBattleBeginInput(0)),parent=path.resolve(os.tmpdir()),root=fs.mkdtempSync(path.join(parent,'netstorm-remote-fort-')),source=path.join(root,'source'),work=path.join(root,'작업 폴더'),events=[];fs.mkdirSync(source);fs.writeFileSync(path.join(source,'original.fort'),input);
@@ -59,6 +60,6 @@ const fixture=new URL('./fixtures/general-battle-remote-fort-cpp-20261205.jsonl'
 test('CPP16사례의 전체 Session/파일과 보호 입력/관측 도구 해시를 보존한다',()=>{
     assert.equal(rows.length,16);assert.equal(metadata.cases,16);assert.equal(sha(data),metadata.sha256);assert.match(metadata.exposureHeaderSha256,/^[a-f0-9]{64}$/u);assert.deepEqual(rows.map((row)=>row.id),Array.from({length:16},(_,index)=>index));
     for(const[name,hash]of Object.entries(metadata.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // CPP 해시는 실행 빌드 출처이며 OS의 원문 개행을 현재 변경으로 세지 않는다.
-    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name); // 원본/CD는 읽기 전용 입력이다.
+    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(originalInputUrl(name))),hash,name); // 원본/CD는 읽기 전용 입력이다.
 });
 for(const row of rows)test('CPP 실제 일반 Login 원격 Fort '+row.id,()=>{assert.deepEqual(replayGeneralBattleRemoteFort(row.id),row);}); // 실제 manager/모든 섹션16BYTE/물리 버퍼와 파일 전후·전체 World/부분 실패를 생략하지 않는다.

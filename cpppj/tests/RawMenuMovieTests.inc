@@ -18,7 +18,7 @@ struct MovieProbe {
 
 // 파일 부재의 부분 생성 노드도 공통 지연 삭제가 반납하고 가짜 singleton은 만들지 않는다.
 TEST_CASE(RawMenuMovie_FailedOpenHasNoSingletonAndUsesCommonScalar) {
-    MovieProbe probe;MenuClient app;auto& movie=app.menus->EnableMovies(probe.Context());CHECK(!movie.Open(app.root.parent_path()/"missing-movie-594.smk"));CHECK(!movie.Active());CHECK(probe.updateDepth==0 && probe.gameDepth==0 && probe.clears==0);
+    MovieProbe probe;MenuClient app;auto& movie=app.menus->EnableMovies(probe.Context());CHECK(!movie.Open(::netstorm::test::RepositoryRoot()/"missing-movie-594.smk"));CHECK(!movie.Active());CHECK(probe.updateDepth==0 && probe.gameDepth==0 && probe.clears==0);
     app.buttons.CleanupGumps();CHECK(movie.Report().find("movie_runtime\t0\t0\t1\t0\t0")!=std::string::npos);
 }
 
@@ -27,7 +27,7 @@ TEST_CASE(RawMenuMovie_ActualDiscPixelsFourSkipInputsAndDelayedSingleton) {
     constexpr std::array<std::array<int,3>,4> cases{{{1024,768,27},{1280,720,32},{1280,800,0x10000},{1024,768,0x20000}}}; // ESC/Space/좌/우 버튼의 실제 원시 입력이다.
     // 각 실제 영상은 별도 공통 UI에 연결해 이전 singleton/팔레트를 빌리지 않는다.
     for (const auto entry:cases) {
-        MovieProbe probe;probe.palette.fill({1,2,3,0});MenuClient app;app.Resize(entry[0],entry[1]);auto& movie=app.menus->EnableMovies(probe.Context());const auto path=app.root.parent_path()/"originalCD/MOVIE/englishintro2x.smk";
+        MovieProbe probe;probe.palette.fill({1,2,3,0});MenuClient app;app.Resize(entry[0],entry[1]);auto& movie=app.menus->EnableMovies(probe.Context());const auto path=::netstorm::test::RepositoryRoot()/"cpppj/assets/MOVIE/englishintro2x.smk";
         CHECK(movie.Open(path));CHECK(movie.Active() && probe.updateDepth==1 && probe.gameDepth==1 && probe.muteDepth==1 && probe.cursorDepth==1);CHECK(!movie.Open(path));
         app.buttons.IdleGumps(); // SDK의 최초 기한을 준비하고 아래에서 명시 시각만 진행한다. 프레임 번호를 강제로 바꾸지 않는다.
         // 실제 첫180개 프레임을 공통 idle로 진행한다.
@@ -48,7 +48,7 @@ TEST_CASE(RawMenuMovie_ActualDiscPixelsFourSkipInputsAndDelayedSingleton) {
 
 // 자연 종료의 원문 마지막 프레임 관문과 다음 정상 Cleanup의 실제 singleton 해제를 검사한다.
 TEST_CASE(RawMenuMovie_DiscNaturalEndKeepsNativeLastFrameGate) {
-    MovieProbe probe;MenuClient app;auto& movie=app.menus->EnableMovies(probe.Context());CHECK(movie.Open(app.root.parent_path()/"originalCD/MOVIE/englishintro2x.smk"));probe.now=0;
+    MovieProbe probe;MenuClient app;auto& movie=app.menus->EnableMovies(probe.Context());CHECK(movie.Open(::netstorm::test::RepositoryRoot()/"cpppj/assets/MOVIE/englishintro2x.smk"));probe.now=0;
     // 원문처럼 갱신 잠금 중에는 idle만 실행하고 end가 잠금을 반납한 다음 바퀴에 Cleanup한다.
     for (int frame=0;frame<1900 && movie.Active();++frame) { probe.now+=0.07;if (!probe.updateDepth) app.buttons.CleanupGumps();app.buttons.IdleGumps(); }
     CHECK(!movie.Active() && probe.updateDepth==0 && probe.gameDepth==0 && probe.muteDepth==0 && probe.restore==1);CHECK(movie.Report().find("movie_runtime\t0\t0\t1\t1889\t0")!=std::string::npos);
@@ -86,17 +86,17 @@ TEST_CASE(RawMenuMovie_OverrideIsInstalledBeforePresentAndBegin) {
         CHECK(!captured && probe.updateDepth==0 && probe.gameDepth==0);presented=true;
     }; // 원문의 depth-99/부착 뒤 즉시 출력이며 별도 overlay 표 등록은 없어야 한다.
     const auto clear=context.devices.clear;context.devices.clear=[&,clear](auto rect,auto color) { CHECK(app.buttons.CurrentOverride()==token);ended=true;clear(rect,color); }; // End 동안은 유지하고 뒤 공통 Kill에서만 override를 반납한다.
-    movie=&app.menus->EnableMovies(std::move(context));CHECK(movie->Open(app.root.parent_path()/"originalCD/MOVIE/englishintro2x.smk"));if (!movie->Active() || !token) return;
-    CHECK(presented && captured && !ended && app.buttons.CurrentOverride()==token && probe.updateDepth==1 && probe.gameDepth==1);CHECK(!movie->Open(app.root.parent_path()/"missing-override-670.smk") && app.buttons.CurrentOverride()==token);
+    movie=&app.menus->EnableMovies(std::move(context));CHECK(movie->Open(::netstorm::test::RepositoryRoot()/"cpppj/assets/MOVIE/englishintro2x.smk"));if (!movie->Active() || !token) return;
+    CHECK(presented && captured && !ended && app.buttons.CurrentOverride()==token && probe.updateDepth==1 && probe.gameDepth==1);CHECK(!movie->Open(::netstorm::test::RepositoryRoot()/"missing-override-670.smk") && app.buttons.CurrentOverride()==token);
     CHECK(movie->Handle(token,0x1bU)==1);CHECK(ended && !app.buttons.CurrentOverride() && movie->Active() && probe.updateDepth==0 && probe.gameDepth==0); // singleton의 지연 반납과 즉시 override 해제를 구별한다.
     app.buttons.CleanupGumps();CHECK(!movie->Active() && !app.buttons.CurrentOverride());
-    CHECK(!movie->Open(app.root.parent_path()/"missing-override-670.smk") && !app.buttons.CurrentOverride());app.buttons.CleanupGumps();
+    CHECK(!movie->Open(::netstorm::test::RepositoryRoot()/"missing-override-670.smk") && !app.buttons.CurrentOverride());app.buttons.CleanupGumps();
 }
 
 //실제 수집 머리와 Renderer override 분기를 같은 영화 writer에 연결하고 Kill/Close 뒤 원래 순회를 확인한다. 영상 프레임은 진행하지 않는다.
 TEST_CASE(RawMenuMovie_OverrideSelectsCollectionAndRendererUntilCommonKill) {
     MovieProbe probe;MenuClient app;MovieOverrideRendererProbe renderer(app.buttons);renderer.Prepare();CHECK(renderer.updates==1 && renderer.rows==30);
-    auto& movie=app.menus->EnableMovies(probe.Context());const auto path=app.root.parent_path()/"originalCD/MOVIE/englishintro2x.smk";CHECK(movie.Open(path));if (!movie.Active()) return;const auto token=app.buttons.CurrentOverride();CHECK(token!=0);if (!token) return;
+    auto& movie=app.menus->EnableMovies(probe.Context());const auto path=::netstorm::test::RepositoryRoot()/"cpppj/assets/MOVIE/englishintro2x.smk";CHECK(movie.Open(path));if (!movie.Active()) return;const auto token=app.buttons.CurrentOverride();CHECK(token!=0);if (!token) return;
     std::uint32_t laterMenu{};app.menus->Open({200,100},[&](const auto& widgets,const auto& controls,const auto&) { laterMenu=widgets.BeginVertical();controls.AddText("Later",0x02000060U,0); }); // 영화 뒤 부착된 실제 새 root 자식이 override 앞에 있어야 한다.
     CHECK(laterMenu!=0);std::array<netstorm::o::RenderCollectionEntry,5000> entries{};const auto count=app.menus->CollectDrawing({0,0,640,480},entries,5000);const auto visible=std::span(entries).first(static_cast<std::size_t>(count));
     CHECK(std::any_of(visible.begin(),visible.end(),[&](const auto& entry) { return entry.token==token; }));CHECK(std::none_of(visible.begin(),visible.end(),[&](const auto& entry) { return entry.token==laterMenu; }));

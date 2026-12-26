@@ -1,4 +1,5 @@
 // 실제 Client/Session의 두 Subscriber alias를 검사한다. Run/창/음향 시작을 호출하지 않는다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
@@ -17,7 +18,7 @@ using namespace netstorm::client;
 // 기존 실제 Client 생성자 검사처럼 보호 자산 읽기만 허용한다.
 ClientOptions SubscriberClientOptions() {
     ClientOptions options; // 경로는 공용 tests에 복사한 뒤의 실제 저장소 기준이다.
-    options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";return options;
+    options.gameDirectory=::netstorm::test::PatchRoot();return options;
 }
 // Session constructor의 도달 효과만 기존 실제 몸체에 제공한다. Subscriber 알고리즘을 대체하지 않는다.
 struct SubscriberSessionDevices {

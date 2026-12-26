@@ -36,11 +36,7 @@ public sealed class DudeSpawnDropReplayTests
         /// <summary>실제 보호 archive와 디스크 파일만 읽으며 창이나 설정 파일은 만들지 않는다.</summary>
         internal Assets(OriginalEdition edition)
         {
-            DirectoryInfo? root = new(AppContext.BaseDirectory);
-            // 실제 저장소 루트의 보호 파일을 찾으며 내용은 읽기만 한다.
-            while (root is not null && !File.Exists(Path.Combine(root.FullName, "originals", "Netstorm.exe"))) root = root.Parent;
-            if (root is null) throw new DirectoryNotFoundException("Dude 보호 원본 루트 미발견");
-            GameFileSystem files = GameFileSystem.Open(Path.Combine(root.FullName, edition == OriginalEdition.Patch1078 ? "originals" : "originalCD"));
+            GameFileSystem files = GameFileSystem.Open(OriginalInputs.Root(edition));
             IReadOnlyList<string> order = RiftTypeLoadOrder.Get(edition); var sources = new List<RiftTypeSource>(); var definitions = new List<RiftTypeDefinition>();
             // 판본 로딩 순서대로 독립 실제 .type 입력을 파싱한다.
             foreach (string name in order)
@@ -190,7 +186,7 @@ public sealed class DudeSpawnDropReplayTests
     [InlineData("originalCD")]
     public void MatchesNativeSpawnRows(string edition)
     {
-        int count = 0;
+        OriginalInputs.Require(edition); int count = 0;
         // 실제 실행 후에만 원문 독립 기대 출력과 비교한다.
         foreach (string[] row in Rows("dudespawn").Where(row => row[0] == edition))
         {
@@ -205,7 +201,7 @@ public sealed class DudeSpawnDropReplayTests
     [InlineData("originalCD")]
     public void MatchesNativeDropRows(string edition)
     {
-        int count = 0;
+        OriginalInputs.Require(edition); int count = 0;
         // 생성 장면은 부모의 population·blocked 입력만 빌리고 기대값은 실행 뒤 비교한다.
         foreach (string[] row in Rows("dudedrop").Where(row => row[0] == edition))
         {

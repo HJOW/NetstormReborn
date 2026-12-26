@@ -9,14 +9,6 @@ namespace Netstorm.Tests; // 독립 원본 GIF 픽셀 관찰과 읽기 전용 �
 /// <summary>기대값을 C#으로 생성하지 않고 원본 LZW의 픽셀/입력 SHA와 비교한다.</summary>
 public sealed class BackgroundGifAssetsNativeTests
 {
-    /// <summary>실행 출력 폴더에서 보호 원본의 저장소 루트를 찾는다.</summary>
-    internal static string Root()
-    {
-        // 실제 저장소 경계까지 부모를 따라가며 원본 파일은 읽기만 한다.
-        for (DirectoryInfo? directory = new(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-            if (File.Exists(Path.Combine(directory.FullName, "originals", "Netstorm.exe"))) return directory.FullName;
-        throw new DirectoryNotFoundException("BackgroundGif 보호 자산 루트 없음");
-    }
     /// <summary>동일 입력의 SHA-256을 소문자로 관측한다.</summary>
     private static string Sha(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     /// <summary>독립 원본 fixture와 동일한 FNV-1a64 지문을 관측한다.</summary>
@@ -46,7 +38,7 @@ public sealed class BackgroundGifAssetsNativeTests
     [Fact]
     public void All34ProtectedGifSourcesAndNativePixelsMatch()
     {
-        var files = GameFileSystem.Open(Path.Combine(Root(), "originals")); var storage = new BackgroundGifStorage(files.ReadAllBytes); int count = 0;
+        var files = GameFileSystem.Open(OriginalInputs.Patch); var storage = new BackgroundGifStorage(files.ReadAllBytes); int count = 0;
         // 첫 열 경로만 입력으로 쓰고 뒤 SHA/치수는 비교에만 사용한다.
         foreach (string[] row in X86Fixture.Read("background-gif-assets").Skip(1))
         {
@@ -58,7 +50,7 @@ public sealed class BackgroundGifAssetsNativeTests
     [Fact]
     public void All4NativeDescriptorInterlaceAndLocalPaletteVariantsMatch()
     {
-        byte[] original = GameFileSystem.Open(Path.Combine(Root(), "originals")).ReadAllBytes("d/titleMenu.gif"); int count = 0;
+        byte[] original = GameFileSystem.Open(OriginalInputs.Patch).ReadAllBytes("d/titleMenu.gif"); int count = 0;
         // 원본 fixture의 변형 이름만 입력으로 쓰며 해시는 항상 독립 관찰값이다.
         foreach (string[] row in X86Fixture.Read("background-gif-variants").Skip(1))
         {
@@ -70,6 +62,6 @@ public sealed class BackgroundGifAssetsNativeTests
     [Fact]
     public void BackgroundRejectsExtensionBeforeFirstDescriptorWhileGeneralKeepsOpacity()
     {
-        byte[] source = GameFileSystem.Open(Path.Combine(Root(), "originals")).ReadAllBytes("d/titleMenu.gif"); int descriptor = 13 + (3 << ((source[10] & 7) + 1)); byte[] extension = [0x21, 0xf9, 4, 1, 0, 0, 0, 0]; byte[] modified = [.. source.AsSpan(0, descriptor), .. extension, .. source.AsSpan(descriptor)]; var general = Gif.DecodeGif(modified); Assert.Equal(639, general.Width); Assert.Contains((byte)0, general.Indices); Assert.Equal(general.Indices.Select(index => index == 0 ? (byte)0 : (byte)255), general.Opacity); Assert.Throws<InvalidDataException>(() => Gif.DecodeBackgroundGif(modified)); Assert.Throws<InvalidDataException>(() => Gif.DecodeBackgroundGif([]));
+        byte[] source = GameFileSystem.Open(OriginalInputs.Patch).ReadAllBytes("d/titleMenu.gif"); int descriptor = 13 + (3 << ((source[10] & 7) + 1)); byte[] extension = [0x21, 0xf9, 4, 1, 0, 0, 0, 0]; byte[] modified = [.. source.AsSpan(0, descriptor), .. extension, .. source.AsSpan(descriptor)]; var general = Gif.DecodeGif(modified); Assert.Equal(639, general.Width); Assert.Contains((byte)0, general.Indices); Assert.Equal(general.Indices.Select(index => index == 0 ? (byte)0 : (byte)255), general.Opacity); Assert.Throws<InvalidDataException>(() => Gif.DecodeBackgroundGif(modified)); Assert.Throws<InvalidDataException>(() => Gif.DecodeBackgroundGif([]));
     }
 }

@@ -9,6 +9,7 @@ import {generalBattleBeginInput,generalBattleIslandScene} from './general-battle
 import {createGeneralBattleSessionLogin} from '../src/network/general-battle-session-login-front.js';
 import {RawCampaignSessionLoginFront} from '../../webpj/www/core/raw-campaign-session-login-front.js';
 import {PacketConnection} from '../../webpj/www/core/raw-packet-dispatch.js';
+import { originalInputUrl } from './original-input.mjs'; // 원본 입력의 저장소 사본이다.
 
 // 실제 같은 Session/등록 대여에 일반 Login을 교체하고 metadata가 읽을 현재 Zone6BYTE를 공급한다.
 function scene(t){
@@ -45,7 +46,7 @@ test('CPP24사례의 전체 관측·압축 전후 해시·관측과 재생 출�
     assert.equal(rows.length,24);assert.equal(metadata.cases,24);assert.equal(data.length,metadata.bytes);assert.equal(archive.length,metadata.archiveBytes);assert.equal(sha(data),metadata.sha256);assert.equal(sha(archive),metadata.archiveSha256);assert.deepEqual(rows.map((row)=>row.id),Array.from({length:24},(_,index)=>index));
     for(const hash of Object.values(metadata.exposureHeaders))assert.match(hash,/^[a-f0-9]{64}$/u); // 임시 헤더의 실제 빌드 해시다.
     for(const[name,hash]of Object.entries(metadata.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // 고정 재생 원문도 확인한다.
-    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name); // 보호 원본은 읽기만 한다.
+    for(const[name,hash]of Object.entries(metadata.inputs))assert.equal(sha(fs.readFileSync(originalInputUrl(name))),hash,name); // 보호 원본은 읽기만 한다.
 });
 // 큰 문자열의 오류 출력만 첫 차이 위치로 제한한다. 비교 대상/키/길이/값은 변경하지 않는다.
 function wholeEqual(actual,expected,at='row'){

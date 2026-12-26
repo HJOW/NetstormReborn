@@ -1,4 +1,5 @@
 // 실제 NSInfo 전체 자식/문자/Slider/공통 수명과 Client 전역을 창 없이 검사한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
 #include "client/ClientGameplayGlobals.h"
@@ -16,7 +17,7 @@
 using namespace netstorm::client;
 namespace {
 // 실제 Client 소유자를 만들며 Run/창/오디오 장치를 실행하지 않는다.
-ClientOptions NsOptions() { ClientOptions value;value.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";value.noAudio=true;return value; }
+ClientOptions NsOptions() { ClientOptions value;value.gameDirectory=::netstorm::test::PatchRoot();value.noAudio=true;return value; }
 // 같은 실제 자산과 Client 전역으로 공통 Gump를 구성한다. 게임 값/성공 결과의 대체 객체는 없다.
 struct NsScene {
     const netstorm::test::dudespawn::DudeAssets& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);Client client{NsOptions()}; // 모든 전역/물리 소비자보다 오래 유지한다.

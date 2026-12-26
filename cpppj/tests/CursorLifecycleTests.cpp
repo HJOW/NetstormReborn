@@ -1,4 +1,5 @@
 // 커서 취득/취소/삭제의 실제565고유 입력과 전체 상태·raw WORD·가상 효과 순서를 대조한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/RawCursorLifecycle.h"
 #include "client/GameAssets.h"
@@ -127,7 +128,7 @@ TEST_CASE(CursorLifecycle_SharedMenuDropBindingsAndGuards) {
 }
 // 실제 보호 자산의 기본 프레임·비용 SHP 헤더와 기존 글꼴 측정기로 연결한다. 파일은 읽기만 한다.
 TEST_CASE(CursorLifecycle_ProtectedAssetsAndActualText) {
-    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");GameAssets assets(files,OriginalEdition::Patch1078);
+    const auto root=::netstorm::test::PatchRoot();BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");GameAssets assets(files,OriginalEdition::Patch1078);
     FontStore fonts(files,"Arial");GumpText text(fonts);CursorLifecycleHooks hooks;BindCursorLifecycleAssets(hooks,assets,text);
     CHECK(hooks.defaultArgument(123)==static_cast<std::uint32_t>(assets.Types()[123-70].definition.specialFrames.defaultFrame));
     const auto image=hooks.costImage(92,3);const auto metrics=assets.Shapes().SquidMetrics(assets.Types()[92-70].block,3);
@@ -151,7 +152,7 @@ TEST_CASE(CursorLifecycle_NativeTypeNumberAndRange) {
 }
 // 자산 연결기가 SHP 토큰 대신 실제 TYPE 번호를 사정거리 판정에 전달하고 Take가 그 판정을 소비한다.
 TEST_CASE(CursorLifecycle_ActualAssetTypeRangeDuringTake) {
-    const auto root=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals"; // 읽기 전용 보호 자산의 루트다.
+    const auto root=::netstorm::test::PatchRoot(); // 읽기 전용 보호 자산의 루트다.
     BaseFileSystem files(root);files.RegisterArchive(root/"netstorm.tarc");GameAssets assets(files,OriginalEdition::Patch1078);
     FontStore fonts(files,"Arial");GumpText text(fonts);CursorLifecycleHooks actual;BindCursorLifecycleAssets(actual,assets,text);
     // 내장 타입0~69도 번호 변환은 유효하며 자산 블록을 요구하지 않는다.

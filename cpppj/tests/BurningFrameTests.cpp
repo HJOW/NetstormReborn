@@ -1,4 +1,5 @@
 // 실제 두 PE의 전체 Burning 프레임을 보호 캡처·기존 Sources/Append·dirty 소비자에 대조한다.
+#include "OriginalInputs.h"
 #include "ConstructionSupport.h"
 #include "client/BurningFrameCapture.h"
 #include "client/Renderer.h"
@@ -20,12 +21,16 @@ struct FrameAssets {
     std::vector<RiftTypeRecord> types; // 원본과 동일 로딩 순서의 현재 타입 표다.
     std::vector<SquidDisplayShape> shapes; // 같은 물리 프레임의 표시 헤더다.
     // 같은 자산을 읽기 전용으로 해석하고 원본의 명시 HP/guy 입력과 일치함을 확인한다.
-    explicit FrameAssets(OriginalEdition edition):root(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/(edition==OriginalEdition::Patch1078 ? "originals" : "originalCD")),files(root),game(Register(),edition),types(game.TypeTable().Types().begin(),game.TypeTable().Types().end()),shapes(netstorm::client::SquidRenderer::Shapes(game,edition)) { CHECK(types[70].maxHitPoints==20 && (types[70].flags1&0x10U) && (types[70].flags2&0x400U)); }
+    explicit FrameAssets(OriginalEdition edition):root(::netstorm::test::OriginalRoot(edition==OriginalEdition::Patch1078)),files(root),game(Register(),edition),types(game.TypeTable().Types().begin(),game.TypeTable().Types().end()),shapes(netstorm::client::SquidRenderer::Shapes(game,edition)) { CHECK(types[70].maxHitPoints==20 && (types[70].flags1&0x10U) && (types[70].flags2&0x400U)); }
     // GameAssets를 만들기 전에 실제 archive를 등록한다.
     const BaseFileSystem& Register() { files.RegisterArchive(root/"netstorm.tarc");return files; }
 };
 // 각 판본의 전체 보호 자산은 입력 행 사이에 불변으로 공유한다.
-const FrameAssets& Assets(OriginalEdition edition) { static const FrameAssets patch(OriginalEdition::Patch1078),cd(OriginalEdition::Cd1072);return edition==OriginalEdition::Patch1078 ? patch : cd; }
+const FrameAssets& Assets(OriginalEdition edition) {
+    // 요청한 판본만 처음 한 번 읽는다. CD판이 없어도 10.78만 쓰는 시험은 건너뛰지 않는다(2026-12-27 D15).
+    if (edition==OriginalEdition::Patch1078) { static const FrameAssets patch(OriginalEdition::Patch1078);return patch; }
+    static const FrameAssets cd(OriginalEdition::Cd1072);return cd;
+}
 // 기존 DirtyRegions 실제 병합 몸체를 같은 clipping 결과에 사용한다.
 struct FrameSink final:SquidDisplaySink {
     netstorm::client::DirtyRegions regions{1024,768}; // 원본 명시 viewport와 같은 현재 화면 크기다.

@@ -1,4 +1,5 @@
 // CD 루트/캐시의 독립 PE 전체 BYTE와 같은 실제 Client/Windows 파일 장치를 확인한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "DudeSpawnSupport.h"
 #include "client/CdPresence.h"
@@ -66,7 +67,7 @@ TEST_CASE(CdPresence_MissingBoundariesKeepEarlierEffects) {
 TEST_CASE(CdPresence_ActualClientOwnerAndUnicodeAttributeDevice) {
     const auto& assets=netstorm::test::dudespawn::Assets(netstorm::o::OriginalEdition::Patch1078);ClientOptions options;options.gameDirectory=assets.root;Client client(std::move(options));const auto owner=client.CdGlobals();CHECK(std::all_of(owner->CachedRoot().begin(),owner->CachedRoot().end(),[](auto byte) { return byte==0; }));
     client.RandomGlobals()->CrtState()=0xfedcba98U;client.LocalStateGlobals()->CdPresent()=7;CHECK(&client.LocalStateGlobals()->CdPresent()!=&client.RandomGlobals()->CrtState());
-    const auto directory=assets.root.parent_path()/"extracted/cpp-cd-presence-654-disk"/std::filesystem::path(u8"한글-😀");std::filesystem::create_directories(directory/std::string(kCdPresenceMarker));const auto bytes=directory.u8string();CHECK(bytes.size()+1<=owner->CachedRoot().size());if (bytes.size()+1>owner->CachedRoot().size()) return;
+    const auto directory=::netstorm::test::RepositoryRoot()/"extracted/cpp-cd-presence-654-disk"/std::filesystem::path(u8"한글-😀");std::filesystem::create_directories(directory/std::string(kCdPresenceMarker));const auto bytes=directory.u8string();CHECK(bytes.size()+1<=owner->CachedRoot().size());if (bytes.size()+1>owner->CachedRoot().size()) return;
     auto cached=owner->CachedRoot();std::fill(cached.begin(),cached.end(),char{});std::copy(bytes.begin(),bytes.end(),cached.begin());auto hooks=MakeWindowsCdPresenceHooks();hooks.roots=[](auto)->std::uint32_t { throw std::logic_error("캐시 성공에서 실제 CD 드라이브를 열거하면 안 됩니다"); };const auto mode=GetThreadErrorMode();
     client.LocalStateGlobals()->CdPresent()=owner->Check(hooks);CHECK(client.LocalStateGlobals()->CdPresent()==1 && GetThreadErrorMode()==mode && client.RandomGlobals()->CrtState()==0xfedcba98U);CHECK(client.CdGlobals().get()==owner.get() && owner->Check(hooks)==1); // 표시 파일이 디렉터리여도 원문의 속성 판단은 true다.
 }

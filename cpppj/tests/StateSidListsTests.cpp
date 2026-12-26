@@ -1,4 +1,5 @@
 // 제품 이전의 실제 PE 관측과 장기 SID 목록의 대여·정리 범위를 검증한다.
+#include "OriginalInputs.h"
 #include "FormTypeInputs.h" // 공통 ProcessForm 생성이 읽는 원문 내장 생성자 주소를 입력에 명시한다.
 #include "DudeSpawnSupport.h"
 #include "client/ClientMain.h"
@@ -38,7 +39,7 @@ std::array<SquidPostPopList*,8> SidListOwners(RawStateSidLists& lists) { return 
 // 정리 실패와 정상 생략을 구분하는 좁은 예외 관측이다.
 template<class F> bool SidListThrows(F&& function) { try { function();return false; }catch (const std::exception&) { return true; } }
 // 디바이스 없는 실제 Client의 보호 자산 경로만 지정한다.
-ClientOptions SidListOptions() { ClientOptions options;options.gameDirectory=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals";options.noAudio=true;return options; }
+ClientOptions SidListOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; }
 // 같은 owner의 실제 장기 표면을 구성하며 Native State 부모의 실행으로 세지 않는다.
 std::shared_ptr<RawSurfaceStorage> SidListStorage(Client& client) { return MakeRawSurfaceStorage(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078).game,client.GameplayGlobals()->Authority(),client.GameplayGlobals()->GameAux()); }
 }

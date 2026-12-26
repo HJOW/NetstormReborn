@@ -1,4 +1,5 @@
 // 실제9개 색표와 mapped/plain 보호 SHP 캡처 전체를 원문 기대값과 비교한다.
+#include "OriginalInputs.h"
 #include "RawSceneSupport.h"
 #include "client/RawShapeToBuffer.h"
 #include "client/OwnerColorMaps.h"
@@ -24,7 +25,7 @@ struct Assets {
     std::vector<RiftTypeRecord> types; // 캡처 진단과 기준점의 현재 TYPE 입력이다.
     std::vector<SquidDisplayShape> shapes; // 실제 클러스터 수/물리 헤더다.
     // GUI 없이 보호 자산만 읽고 native와 같은 명시 기준점을 설정한다.
-    Assets():root(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"originals"),files(root),game(Register(),OriginalEdition::Patch1078),types(game.TypeTable().Types().begin(),game.TypeTable().Types().end()),shapes(netstorm::client::SquidRenderer::Shapes(game,OriginalEdition::Patch1078)) {
+    Assets():root(::netstorm::test::PatchRoot()),files(root),game(Register(),OriginalEdition::Patch1078),types(game.TypeTable().Types().begin(),game.TypeTable().Types().end()),shapes(netstorm::client::SquidRenderer::Shapes(game,OriginalEdition::Patch1078)) {
         // 이번 명시 입력의 네 타입만 추가 기준점을 바꾼다.
         for (const auto type:{70,73,128,144}) { types[type].hotspotX=-2;types[type].hotspotY=3; }
     }

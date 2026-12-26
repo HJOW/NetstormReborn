@@ -20,7 +20,7 @@ import { Renderer } from '../www/render/renderer.js';
 import { Screen, ScreenMode } from '../www/render/screen.js';
 
 // 원본 보호 자료 폴더와 존재 여부이다(읽기만 한다). (2026-11-13 WB04-E396)
-const ORIGINALS = path.join(REPO_ROOT, 'originals');
+const ORIGINALS = path.join(REPO_ROOT, 'assets', 'game-data'); // 원본과 바이트가 같은 공통 자료 사본이다(2026-12-27 D15).
 const present = ['netstorm.tarc', 'd/setup.cfg', 'd/Gifcloud.gif', 'd/Defeat.gif'].every((name) => fs.existsSync(path.join(ORIGINALS, name)));
 // cpppj 시험의 난수 시작 상태와 seed 400·파일 경로 생성 뒤의 기대 난수 상태·간격이다. (2026-11-13 WB04-E396)
 const SEED_STATE = 0x89abcdef;

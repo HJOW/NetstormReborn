@@ -1,4 +1,5 @@
 // 미션 script/추가 설정/실제 Fort 설치가 같은 작업 namespace와 수명을 사용하는지 확인한다.
+#include "OriginalInputs.h"
 #include "DudeSpawnSupport.h"
 #include "client/Mission.h"
 #include "client/EditorFiles.h"
@@ -17,7 +18,7 @@ struct MissionFileScene { //실제 VFS/Config와 canonical 작업 장치/장부�
     ConfigInterface config; //일반 reader는 원본 VFS로 유지하며 특정 미션의 source만 별도로 넘긴다.
     explicit MissionFileScene(std::string_view label):assets(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078)),
         root(std::filesystem::temp_directory_path()/("netstorm-mission-source-"+std::string(label)+'-'+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()))),
-        files(std::make_shared<EditorFiles>(root,std::vector<std::filesystem::path>{assets.root,assets.root.parent_path()/"originalCD"})),
+        files(std::make_shared<EditorFiles>(root,std::vector<std::filesystem::path>{assets.root,::netstorm::test::RepositoryRoot()/"originalCD"})),
         workspace(std::make_shared<EditorCatalogWorkspace>(files,EditorCatalogSourceDevices{assets.root,[this](auto path) { return assets.files.TryReadArchiveOnly(path); }})),
         config([this](auto path) { return assets.files.TryRead(path); }) {
         files->EnsureDirectory("d");config.Configuration().Assign("DataDir=\"d\"\ncurrentLanguage=\"english\"\nmissionSpec=\"{DataDir}/{local.1}.{currentLanguage}\"\nfortSpec=\"{DataDir}/{local.1}.fort\"\n[END]\n");

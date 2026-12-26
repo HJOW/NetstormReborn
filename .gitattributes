@@ -3559,3 +3559,41 @@ cpppj/assets/MOVIE/*.smk binary
 # elecpj Edit이 읽는 원본 지도·본문·서버 목록의 사본도 원본 바이트 그대로 보존한다.
 assets/original-maps/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 cpppj/src/app/cursors/*.cur binary
+
+# 해시·행을 LF 기준으로 대조하는 elecpj 관측 자료다. 새 체크아웃에서도 LF로 풀리게 한다(2026-12-27 원본 없는 체크아웃 검사).
+elecpj/tests/fixtures/asset-deletion-cpp-20261207.tsv text eol=lf
+elecpj/tests/fixtures/asset-deletion-cpp-20261207.tsv.json text eol=lf
+elecpj/tests/fixtures/bridge-defense-regular-cpp-20261208.tsv text eol=lf
+elecpj/tests/fixtures/bridge-defense-regular-cpp-20261208.tsv.json text eol=lf
+elecpj/tests/fixtures/build-replay-cpp-e2296.json text eol=lf
+elecpj/tests/fixtures/content-forms-cpp-20261207.tsv text eol=lf
+elecpj/tests/fixtures/content-forms-cpp-20261207.tsv.json text eol=lf
+elecpj/tests/fixtures/converted-deck-load-e2066.json text eol=lf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2286/actions.json text eol=lf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2303/actions.json text eol=lf
+elecpj/tests/fixtures/depend-forms-cpp-20261207.tsv text eol=lf
+elecpj/tests/fixtures/depend-forms-cpp-20261207.tsv.json text eol=lf
+elecpj/tests/fixtures/dude-wind-regular-cpp-20261208.tsv text eol=lf
+elecpj/tests/fixtures/dude-wind-regular-cpp-20261208.tsv.json text eol=lf
+elecpj/tests/fixtures/factory-production-e2071.json text eol=lf
+elecpj/tests/fixtures/fsr-cpp-2111/manifest.json text eol=lf
+elecpj/tests/fixtures/gump-forms-cpp-20261207.tsv text eol=lf
+elecpj/tests/fixtures/gump-forms-cpp-20261207.tsv.json text eol=lf
+elecpj/tests/fixtures/intro-movie-cpp.json text eol=lf
+elecpj/tests/fixtures/meta-rig-trace-cpp-20261224.tsv.gz.json text eol=lf
+elecpj/tests/fixtures/native-fort-descend-snapshot-cpp-20261206.tsv.json text eol=lf
+elecpj/tests/fixtures/players-lan-core-2751.json text eol=lf
+elecpj/tests/fixtures/populated-deck-load-e2065.json text eol=lf
+elecpj/tests/fixtures/postpop-storage-cpp-20261207.tsv text eol=lf
+elecpj/tests/fixtures/postpop-storage-cpp-20261207.tsv.json text eol=lf
+elecpj/tests/fixtures/process-form-dispatch-cpp-20261207.tsv text eol=lf
+elecpj/tests/fixtures/process-form-dispatch-cpp-20261207.tsv.json text eol=lf
+elecpj/tests/fixtures/production-refresh-e2069.json text eol=lf
+elecpj/tests/fixtures/residence-factory-player-regular-cpp-20261208.tsv text eol=lf
+elecpj/tests/fixtures/residence-factory-player-regular-cpp-20261208.tsv.json text eol=lf
+elecpj/tests/fixtures/ritual-vortex-regular-cpp-20261208.tsv text eol=lf
+elecpj/tests/fixtures/ritual-vortex-regular-cpp-20261208.tsv.json text eol=lf
+elecpj/tests/fixtures/swapped-deck-e2073.json text eol=lf
+elecpj/tests/fixtures/type-names-load-e2068.json text eol=lf
+elecpj/tests/fixtures/virtual-owner-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/virtual-owner-cpp-20261206.tsv.json text eol=lf

@@ -1,4 +1,5 @@
 // 11차 일본어: 히라가나/가타카나 정적 구간, 한자 동적 배정, 일본어 번역표(assets/lang/japanese/xlat.japanese)의 계약을 게임/GUI 없이 검사한다.
+#include "OriginalInputs.h"
 #include "TestSupport.h"
 #include "client/KoreanResources.h"
 #include "client/LanguageOptions.h"
@@ -71,7 +72,7 @@ TEST_CASE(JapaneseText_TutorialManaHtmlAliasesPreserveOtherPictures) {
 // 보충 자산이 실제 비어 있지 않은 슬롯이며 기존8그림/월드 자료를 바꾸지 않는지 검사한다.
 TEST_CASE(JapaneseText_TutorialManaPicturesUseOriginalPixelsAndFullMetrics) {
     using namespace netstorm::client;
-    const auto root=JapaneseRepo()/"originals";netstorm::o::BaseFileSystem files(root);CHECK(files.RegisterArchive(root/"netstorm.tarc"));GameAssets assets(files,netstorm::o::OriginalEdition::Patch1078); // 실제 타입은 느슨한 파일이 아니라 같은 TAFF를 등록한 뒤 읽는다.
+    const auto root=::netstorm::test::PatchRoot();netstorm::o::BaseFileSystem files(root);CHECK(files.RegisterArchive(root/"netstorm.tarc"));GameAssets assets(files,netstorm::o::OriginalEdition::Patch1078); // 실제 타입은 느슨한 파일이 아니라 같은 TAFF를 등록한 뒤 읽는다.
     const auto& mana=assets.Find("mana");const auto resource=ResolveTextPictureResource(assets,mana);MarkupAssets markup(assets);
     const auto type=static_cast<std::uint32_t>(mana.block+netstorm::o::kFirstAssetTypeNumber);CHECK(mana.definition.clusters.size()==8 && assets.Shapes().Blocks()[mana.block].frames.size()==8);
     CHECK(resource.frames==25 && markup.Type(type)->frameCount==25 && resource.shapes!=&assets.Shapes());
@@ -166,7 +167,7 @@ TEST_CASE(JapaneseText_LanguageNumberAndFontLookup) {
     using namespace netstorm::client;
     CHECK(kJapaneseLanguageNumber == 5 && OriginalLanguageName(kJapaneseLanguageNumber) == "japanese" && FindOriginalLanguage("japanese") == kJapaneseLanguageNumber);
     CHECK(IsExtendedLanguageNumber(kJapaneseLanguageNumber) && IsExtendedLanguageNumber(kKoreanLanguageNumber) && !IsExtendedLanguageNumber(0) && !IsExtendedLanguageNumber(3));
-    const auto roots = CloneDataRoots(JapaneseRepo() / "originals", JapaneseRepo() / "cpppj" / "build" / "bin");
+    const auto roots = CloneDataRoots(::netstorm::test::PatchRoot(), JapaneseRepo() / "cpppj" / "build" / "bin");
     const auto font = FindJapaneseFontFile(roots);
     CHECK(!font.empty() && font.filename().string().starts_with("NotoSansJP") && font.extension() == ".ttf"); // 외부 파일 글꼴이며 exe에 내장하지 않는다.
 }
@@ -174,7 +175,7 @@ TEST_CASE(JapaneseText_LanguageNumberAndFontLookup) {
 // 언어별 번역 범위를 독립 확인하고 한국어 기준 키의 일본어 번역/영어 대체가 표시 부호화로 왕복하는지 검사한다.
 TEST_CASE(JapaneseText_TranslationTableMatchesKoreanKeysAndEncodes) {
     using namespace netstorm::client;
-    const auto roots = CloneDataRoots(JapaneseRepo() / "originals", JapaneseRepo() / "cpppj" / "build" / "bin");
+    const auto roots = CloneDataRoots(::netstorm::test::PatchRoot(), JapaneseRepo() / "cpppj" / "build" / "bin");
     const auto japanese = ReadLanguageTranslationFile(roots, "japanese"), korean = ReadLanguageTranslationFile(roots, "korean");
     CHECK(japanese.has_value() && korean.has_value() && !japanese->starts_with("\xEF\xBB\xBF"));
     if (!japanese || !korean) return;
