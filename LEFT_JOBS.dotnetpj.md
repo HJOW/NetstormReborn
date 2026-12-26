@@ -1,12 +1,12 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**현재(제품 2.478, 정기 전체 회귀 2.471, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고 PC 두 대의 통신도 보지 않았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
+**현재(제품 2.478, 정기 전체 회귀 2.479, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고 PC 두 대의 통신도 보지 않았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
 
-**다음 제품 단위 번호는 2.479이다.** 정기 전체 회귀가 차례다([5절](#regression-next)).
+**다음 제품 단위 번호는 2.480이다.** 정기 전체 회귀는 2.479에서 실패 없이 끝났고 다음은 2.483 뒤다([5절](#regression-next)).
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| 이 PC에서 바로 할 수 있는 일 | 정기 전체 회귀(시작 시점을 사용자에게 묻는다) | [자율 진행 순서](#autonomous-order) |
+| 이 PC에서 바로 할 수 있는 일 | 없음. 정기 전체 회귀는 2.479에서 끝났다 | [자율 진행 순서](#autonomous-order) |
 | 다른 PC·장치가 필요한 일 | Linux(vm-debian-codex), PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 첫 실행 인트로 언어(D14), 16차 DLSS 4.5·FSR 3.1, 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
@@ -52,7 +52,7 @@
 
 <a id="autonomous-order"></a>**재개 순서(2026-12-26, 제품 2.478 기준).** 새 사용자 목표와 마지막 단위의 남은 일을 먼저 확인한다. 창 실행은 AGENTS.md의 확인·예외 호스트 규칙을 따른다.
 
-1. **DN-V1 정기 전체 회귀.** 차례가 되었다(2.475 뒤). 기존 사용자 지시에 따라 시작 시점을 확인한다. [단일 기준·명령](#regression-next)
+1. **DN-V1 정기 전체 회귀.** 2.479에서 끝났다. 다음 차례는 2.483 뒤이고 그때 시작 시점을 사용자에게 확인한다. [단일 기준·명령](#regression-next)
 2. **R10 Linux·Mac(후순위).** 해당 장치에 접근할 수 있을 때 [R10 세부 단위](#r10-detail)를 따른다. 사용자 플레이·자연 완주는 연기를 유지한다.
 
 끝난 재개 항목은 다시 수행하지 않는다. 일본어 글꼴/로딩/지원 문구·대응표는 2.475, AI 자금은 2.474·2.476, 새 ZIP은 2.477, `moddev` 배포는 2.478에서 마감했다. [동기화 요약](#cpp-end-1580)
@@ -85,7 +85,7 @@
 
 <a id="user-needed"></a>**사용자 개입이 필요한 항목.**
 
-- **답이 필요한 것.** 정기 전체 회귀를 언제 돌릴지(차례가 되었음, 약 20분 + 빌드, [5절](#regression-next)). 그 밖에 답을 기다리는 결정은 없다.
+- **답이 필요한 것.** 없다. 정기 전체 회귀는 2.479에서 끝났고 다음 차례(2.483 뒤)에 시점을 묻는다([5절](#regression-next)).
 - **사용자 환경에서 확인할 것.** 배포판 전체화면에서 커서가 보이지 않던 제보는 개발 PC에서 재현하지 못해 게임이 직접 그리도록 바꿨다. 제보한 환경의 확인이 필요하다([2.326](docs/dotnet-canon-2326-20261220.md)).
 - **사람이 직접 봐야 하는 확인 → [DN-V5](#verify-bundles).** 자연 승리·완주와 최종 엔딩([DN-END-03](#final-campaign-ending)), 미션 조작([DN-ZIP-03](#user-reports-20261220)·[R6-02](#r6-preports)), 어려움 이상의 개선 AI와 싸우기([DN-AI20-02](#dn-ai20)), 튜토리얼 전체화면·후반([DN-TUT-4b](#tutorial-objective-port)), 스커미시와 LAN 전투의 승패([DN-GMENU-1b](#r6-flow)), 난이도 해금 화면, 전체화면 전환·재실행, 물리 키보드·마우스·터치 길게 누르기, 소리 청취([R4-4 남음 2b](#r4-detail)), 자동 데모 중 Esc 메뉴([2.391](docs/dotnet-canon-2391-20261223.md)), 탐색기 아이콘([0.4](#exe-icon)), 번역 문장 검수([DN-LANG-4](#dotnet-language-expansion)), 다른 DPI·모니터·4K, 향상된 에셋의 육안 판단.
 - **다른 PC·OS → [DN-V6](#verify-bundles).**
@@ -94,7 +94,7 @@
 
 | 묶음 | 포함 항목 | 한 번에 할 절차 | 완료 기준 | 선행 조건 |
 | --- | --- | --- | --- | --- |
-| **DN-V1** 정기 전체 회귀 | 5절 [정기 단일 기준](#regression-next) | 5절 명령을 백그라운드로 1회 실행하고 세 결과 줄과 TRX `<Counters`를 확인한 뒤 5절 한 줄만 갱신 | 실패 0(음향 실장치 2건 미실행은 구분), `%USERPROFILE%\Saved Games\Netstorm` 전후 불변([DN-ISO-1](#dn-iso-1)) | 사용자에게 시점 확인 |
+| **DN-V1** 정기 전체 회귀 | 5절 [정기 단일 기준](#regression-next) | 5절 명령을 백그라운드로 1회 실행하고 세 결과 줄과 TRX `<Counters`를 확인한 뒤 5절 한 줄만 갱신 | 실패 0(음향 실장치 2건 미실행은 구분), `%USERPROFILE%\Saved Games\Netstorm` 전후 불변([DN-ISO-1](#dn-iso-1)) | 2.479 완료. 다음 차례에 사용자에게 시점 확인 |
 | **DN-V5** 사람 확인 | [사용자 개입 목록](#user-needed)의 직접 플레이·완주·물리 입력·청취·문장 검수 | 배포 ZIP에서 확인하고 항목별 기록 | 사용자 확인 기록 | 사용자 플레이 재개 |
 | **DN-V6** 다른 OS·장치 | R10·PC 두 대의 LAN·Windows 11/ARM·4K·다른 GPU·엔진 DLL·음향 실장치 | 같은 배포본·체크리스트로 장치별 확인 | 장치별 결과 | 해당 장치 |
 | **DN-V7** 다음 배포 ZIP의 표준 절차 | 이번 몫은 2.477 완료 | 새 폴더에 풀고 격리 사용자 루트, 실제 시계·OS 키/마우스 입력으로 cpppj ZIP과 비교 | 해당 변경의 완료 기준 | 다음 배포 변경 |
@@ -506,7 +506,7 @@ Linux·Mac의 글꼴 대체는 [R10-07](#r10-detail), 물리 화면/문장 검�
 - **오라클과 자료.** `cpppj/build/bin/Release/Netstorm.exe`를 PowerShell에서 빌드한다. 실행은 `extracted/dotnet-oracle-data/` 사본과 분리한 사용자 루트로 하고 `originals/` 해시를 전후 확인한다. `l2_compare.py`는 `--capture` 없이 실행하면 출력 폴더의 옛 덤프를 비교하므로 주의한다(2.328).
 - **검사 명령.** `dotnet build dotnetpj/Netstorm.sln -c Release`, `dotnet test dotnetpj/Netstorm.sln -c Release`, `python -X utf8 dotnetpj/tools/cpp_sync.py`를 쓴다. fixture는 사본 없이 한 소비자 프로젝트에 링크하고 `cpp_sync.py --update --add`로 매니페스트에 등록한다. 정기 전체(약 16분 + 빌드)는 도구 포그라운드 제한(600초)을 넘으므로 Git Bash에서 `dotnet test dotnetpj/Netstorm.sln -c Release --artifacts-path extracted/dotnet-NNNN-full-artifacts -m:1 -p:UseSharedCompilation=false --logger "trx;LogFilePrefix=dotnet-NNNN-full" > extracted/dotnet-NNNN-full.log 2>&1`을 백그라운드로 실행하고 Assets·Core·Client 세 결과 줄을 확인한다. 실행 중에는 소스를 바꾸지 않는다(2.242 실패 전례). [L2 도구](docs/dotnet-l2-batch-20261114.md) · [L4a 도구](dotnetpj/tools/l4a_compare.ps1) · [덤프 형식](docs/exe/cpp-session-state-dump-20261109.md)
 - **검사 전용 실행 옵션.** `--fixed-frame-ms`·`--fixed-unix-seconds`·`--frames`·`--ui-script`(`script-command` 포함, 2.284)·`--ui-report`·`--mute-audio`·`--test-ally-ai`(2.311)·`--test-start-sp`(2.365)·`--test-peer-port`(2.384)·`--ui-follow`(2.393, 실행 중 계속 읽는 자동 입력, 2.404부터 객체 메뉴 행 `#row:N`)·`--log-crash-test`. 그래픽 진단 환경 변수는 `NETSTORM_GFX_DIAG=1`·`NETSTORM_GFX_FAIL=vulkan,directx12`(2.368)다. 한 PC에서 두 클라이언트를 띄우는 제약은 [서버 사용법](docs/dotnet-server-usage.md)에 있다.
-- <a id="regression-next"></a>**정기 회귀 단일 기준(이 줄만 갱신).** 마지막 실행은 **2.471**(`98d31bd07`, 2026-12-25 HJOW-Athlon, 합계 **11,664·실패 1**. 낡은 시험 `CommonPostDestroyRoutesViaEmit`이라 고치고 그 클래스만 다시 돌려 통과, 음향 하드웨어 2건 미실행, [2.472](docs/dotnet-canon-2472-20261225.md)). 실패 없이 끝난 마지막 실행은 2.463(11,601)이다. 주기는 4단위이고 다음은 **2.475 뒤**다. 앞선 실행의 수치는 [2.473 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261226-through-2473) 5절에 있다.
+- <a id="regression-next"></a>**정기 회귀 단일 기준(이 줄만 갱신).** 마지막 실행은 **2.479**(대상 제품 2.478, 2026-12-26 HJOW-Athlon, 합계 **11,687·실패 0**. 음향 하드웨어 2건 미실행, [2.479](docs/dotnet-canon-2479-20261226.md)). 주기는 4단위이고 다음은 **2.483 뒤**다. 앞선 실행의 수치는 [2.473 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261226-through-2473) 5절에 있다.
 - <a id="dn-iso-1"></a>**시험의 사용자 폴더 격리(DN-ISO-1, 2.195 완료).** Client 시험은 `TestUserDataDefaults`가 `NETSTORM_USER_DATA`가 비었을 때만 임시 폴더로 고정하고, 사용자 데이터를 쓰는 하네스는 `EditorTempRoot(isolateUserData: true)`를 쓴다. 새 시험도 실제 `%USERPROFILE%\Saved Games\Netstorm`에 쓰지 않게 하고 정기 회귀마다 전후 불변을 확인한다. [2.195](docs/dotnet-canon-2195-20261216.md)
 - <a id="port-map-registration"></a>**새 C# 파일의 PORT_MAP 행 등록(2026-12-08 사용자 결정).** cpppj 코드를 옮긴 새 C# 파일을 만들면 같은 단위에서 그 파일이 옮긴 cpppj 원본(.cpp/.h)마다 `dotnetpj/PORT_MAP.tsv`에 `cpp`·`C#`·`base`·`상태` 행을 반드시 등록한다. 같은 cpp가 다른 C# 파일 행으로 이미 있어도 "기존 행 공유"로 대신하지 않는다. `cpp_sync.py --ports`는 cpppj가 바뀐 뒤 다시 대조할 대상을 C# 파일 단위로 알려 주므로, 행이 없는 파일은 cpppj 수정이 있어도 그 경고에서 빠진다(예: `ClientHostGame.MetaPick.cs`가 옮긴 `ClientMetaPointerInput.cpp`의 `Pick`). base는 실제로 대조한 cpp의 마지막 변경 커밋 40자(`git log -1 --format=%H -- <cpp>`)로 하고 floor나 그보다 앞선 커밋을 쓰지 않는다. 표가 정렬돼 있지 않아 `--ports-add`(표 전체 재정렬)는 쓰지 않고 파일 끝에 LF로 덧붙인다. 커밋 전 `dotnet test dotnetpj/tests/Netstorm.Core.Tests -c Release --filter FullyQualifiedName~CppPortMapTests`를 통과시키고, 단위 문서의 PORT_MAP 항목에 추가한 행을 적는다. cpppj 코드를 옮기지 않은 순수 DN 기반 파일은 행이 필요 없으며 그 이유를 단위 문서에 적는다.
 - **착수·보호·커밋.** AGENTS.md·해당 인계·git status/log를 확인하고 자기 파일만 `YYYYMMDD-NN DN 요약`으로 로컬 커밋한다(번호는 그날 전체 최대+1). push하지 않는다. AGENTS·원본/CD·README 개요·기존 fixture와 다른 채팅 변경을 보호한다. 새 코드/문서는 UTF-8, 코드 주석은 AGENTS 범위의 설명/사용법을 한국어로 쓴다.
@@ -520,7 +520,7 @@ Linux·Mac의 글꼴 대체는 [R10-07](#r10-detail), 물리 화면/문장 검�
 
 정기 회귀 2.471의 최초 실패·집중 재통과는 그대로 구별하며 회귀를 새로 실행하지 않았다. 새 코드·빌드·게임 실행은 없다. 이전 단위별 문서 이름·보관본 색인과 1.034~2.473 이력은 [직전 전문 6절](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261226-through-2478), 더 앞 전체 보관본은 [old 문서 머리](LEFT_JOBS.dotnetpj.old.md)에 있다.
 
-2.474~2.478의 근거는 `docs/dotnet-canon-2474~2478-20261226.md`이며 소스 배포판 빌드 재확인은 [E3032](docs/elecpj-exit-delay-packaged-3032-20261226.md)에 있다.
+2.474~2.479의 근거는 `docs/dotnet-canon-2474~2479-20261226.md`이며 소스 배포판 빌드 재확인은 [E3032](docs/elecpj-exit-delay-packaged-3032-20261226.md)에 있다.
 
 **이전 이관 색인.** 전체 보관본은 [old 문서 머리](LEFT_JOBS.dotnetpj.old.md)에 날짜/범위별로 연결돼 있다. 아래는 외부 문서의 기존 링크를 보존하는 앵커이며 같은 이름의 상세는 보관본에서 찾는다.
 <a id="018-단위-기록--r0-4-네-번째-묶음-사제-panic기도와-회복-허용-2026-10-28-hjow-athlon"></a><a id="dotnet-current-plan-20261022"></a><a id="legacy-dotnet-031"></a><a id="legacy-dotnet-032"></a><a id="legacy-dotnet-033"></a><a id="legacy-dotnet-038"></a><a id="legacy-dotnet-039"></a><a id="legacy-dotnet-040"></a><a id="legacy-dotnet-041"></a><a id="legacy-dotnet-042"></a><a id="legacy-dotnet-043"></a><a id="legacy-dotnet-044"></a><a id="legacy-dotnet-045"></a><a id="legacy-dotnet-046"></a><a id="legacy-dotnet-047"></a><a id="legacy-dotnet-048"></a><a id="legacy-dotnet-049"></a><a id="legacy-dotnet-050"></a><a id="legacy-dotnet-052"></a><a id="legacy-dotnet-053"></a><a id="legacy-dotnet-055"></a><a id="legacy-dotnet-056"></a><a id="legacy-dotnet-057"></a><a id="legacy-dotnet-058"></a><a id="legacy-dotnet-059"></a><a id="legacy-dotnet-064"></a><a id="legacy-dotnet-065"></a><a id="legacy-dotnet-066"></a><a id="legacy-dotnet-067"></a><a id="legacy-dotnet-068"></a><a id="legacy-dotnet-069"></a><a id="legacy-dotnet-070"></a><a id="legacy-dotnet-071"></a><a id="legacy-dotnet-072"></a><a id="legacy-dotnet-073"></a><a id="legacy-dotnet-074"></a><a id="legacy-dotnet-075"></a><a id="legacy-dotnet-077"></a><a id="legacy-dotnet-078"></a><a id="legacy-dotnet-079"></a><a id="legacy-dotnet-080"></a><a id="legacy-dotnet-082"></a><a id="legacy-dotnet-083"></a><a id="legacy-dotnet-084"></a><a id="legacy-dotnet-088"></a><a id="legacy-dotnet-092"></a><a id="legacy-dotnet-093"></a><a id="legacy-dotnet-094"></a><a id="legacy-dotnet-096"></a><a id="legacy-dotnet-097"></a><a id="legacy-dotnet-098"></a><a id="legacy-dotnet-099"></a><a id="legacy-dotnet-100"></a><a id="legacy-dotnet-101"></a><a id="legacy-dotnet-102"></a><a id="legacy-dotnet-103"></a><a id="legacy-dotnet-104"></a><a id="legacy-dotnet-105"></a><a id="legacy-dotnet-106"></a><a id="legacy-dotnet-107"></a><a id="legacy-dotnet-history"></a><a id="sid-session-plan"></a>
