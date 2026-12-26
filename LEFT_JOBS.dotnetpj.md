@@ -1,12 +1,12 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**현재(제품 2.477, 정기 전체 회귀 2.471, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고 PC 두 대의 통신도 보지 않았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
+**현재(제품 2.478, 정기 전체 회귀 2.471, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고 PC 두 대의 통신도 보지 않았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
 
-**다음 제품 단위 번호는 2.478이다.** 정기 전체 회귀가 차례다([5절](#regression-next)).
+**다음 제품 단위 번호는 2.479이다.** 정기 전체 회귀가 차례다([5절](#regression-next)).
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| 이 PC에서 바로 할 수 있는 일 | 정기 전체 회귀(시작 시점을 사용자에게 묻는다). 모드 개발 문서의 배포판 포함([DN-MODDEV-1](#dotnet-moddev))은 문서가 만들어진 뒤에 한다 | [자율 진행 순서](#autonomous-order) |
+| 이 PC에서 바로 할 수 있는 일 | 정기 전체 회귀(시작 시점을 사용자에게 묻는다) | [자율 진행 순서](#autonomous-order) |
 | 다른 PC·장치가 필요한 일 | Linux(vm-debian-codex), PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 첫 실행 인트로 언어(D14), 16차 DLSS 4.5·FSR 3.1, 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
@@ -261,7 +261,7 @@ LAN 선택 창의 `Connect to Multiplayer Server`(IPv4[:포트], 포트를 생�
 | R5 월드 화면·카메라·HUD → D2 | 완료([2.468](docs/dotnet-canon-2468-20261225.md)). [R5](#r5-detail) |
 | R6 플레이·규칙·AI·음향 → M2/M3 | 코드는 이었고 cpppj와 진행이 같다(2.471~2.473). 남은 것은 사용자 플레이([DN-ZIP-03](#user-reports-20261220)·[R6-02](#r6-preports))와 M3(1-1·1-2 승리, 2026-12-24 지시로 연기)다. 1-1은 아군 AI로 희생 완료까지 봤다(2.310). |
 | R7 미션 전체·Edit·설정·배포 → M4 | 완료. 자연 승리 뒤의 흐름은 사용자 확인이다. [R7](#r7-detail) |
-| R8 AGENTS 3~20차 | 16차(보류) 말고는 구현했다. 모드 개발 문서의 배포판 포함([DN-MODDEV-1](#dotnet-moddev))이 남았다. [요구사항](#dotnet-r8-requirements) |
+| R8 AGENTS 3~20차 | 16차(보류) 말고는 구현했다. 모드 개발 문서도 배포판에 넣었다([2.478](docs/dotnet-canon-2478-20261226.md)). [요구사항](#dotnet-r8-requirements) |
 | R9 출력 프레임 기본/향상 | 구현(2.317·2.322)과 배포 ZIP 저장 확인(2.438)까지 했다. 물리 주사율·육안은 사용자 확인이다. [3.3](#dotnet-output-frame-quality) |
 | R10 Linux·Mac | 미착수·후순위. [R10](#r10-detail) |
 | R11 로컬 멀티플레이·Outpost | 한 PC에서 할 수 있는 것은 끝났다. 남은 것은 [PC 두 대의 확인](#dn-mp-03)이다. |
@@ -392,8 +392,8 @@ AGENTS.md의 현행 문구(2026-12-24 `edb9a3811`)와 이후 사용자 결정을
 남은 것은 Windows ARM64와 Linux용 엔진 DLL(후순위, [DN-V6](#verify-bundles)·[R10-01](#r10-detail))이다.
 
 <a id="dotnet-moddev"></a>
-- [ ] **DN-MODDEV-1 모드 개발 문서를 배포판에 넣기(2026-12-26 AGENTS `a306783b0`).** 문서 세트 `moddev`는 네 판본 공통이며 [CM-DOC-1](LEFT_JOBS.md#docs-moddev-helps)에서 만든다. 완료 기준: `package-dotnetpj.ps1`의 ZIP에 `moddev`의 md판과 html판(한국어·영어·일본어, 튜토리얼과 API)이 들어가고, 압축 해제본에서 문서 사이의 링크와 그림이 열리며, `README.txt`의 안내가 새 위치를 가리킨다. 지금 ZIP에는 `docs/modding/mod-development.ko.md`·`.en.md`만 있다. 선행: CM-DOC-1.
-  공통 문서 선행은 CP1581~1582에서 완료했다: [오프라인 색인](moddev/index.html), 세 언어 튜토리얼/API의 md·html, 세 예제와 계약 사본이 있다. 실제 예제 실행은 cpppj만 확인했으며 이 판본의 배포판 포함 검증으로 세지 않는다. 폴더 전체를 복사해 상대 링크를 유지한다.
+- [x] **DN-MODDEV-1 모드 개발 문서를 배포판에 넣기(2026-12-26 AGENTS `a306783b0`).** 문서 세트 `moddev`는 네 판본 공통이며 [CM-DOC-1](LEFT_JOBS.md#docs-moddev-helps)에서 만든다. 완료 기준: `package-dotnetpj.ps1`의 ZIP에 `moddev`의 md판과 html판(한국어·영어·일본어, 튜토리얼과 API)이 들어가고, 압축 해제본에서 문서 사이의 링크와 그림이 열리며, `README.txt`의 안내가 새 위치를 가리킨다. 지금 ZIP에는 `docs/modding/mod-development.ko.md`·`.en.md`만 있다. 선행: CM-DOC-1.
+  공통 문서 선행은 CP1581~1582에서 완료했다: [오프라인 색인](moddev/index.html), 세 언어 튜토리얼/API의 md·html, 세 예제와 계약 사본이 있다. **완료([2.478](docs/dotnet-canon-2478-20261226.md)).** 배포 ZIP과 소스 배포판에 폴더째 넣었고, 압축 해제본에서 링크 120개와 세 예제의 실제 동작을 확인했다. 배포판의 옛 `docs/modding`은 뺐다.
 
 <a id="dotnet-resolution-1280"></a>
 

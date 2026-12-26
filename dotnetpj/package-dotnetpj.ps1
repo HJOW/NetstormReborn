@@ -351,7 +351,7 @@ function New-ModExamplesText {
         '2. 가져온 모드는 꺼져 있습니다. Enable 을 누르면 다음 미션이나 전투부터 동작합니다.',
         '3. 결과는 %USERPROFILE%\Saved Games\Netstorm\logs\ 의 로그에서 봅니다.',
         '4. LAN 전투는 모든 참가자의 켜진 모드가 같아야 시작합니다. cpppj·elecpj 11.01 과도 같은 조건으로 만납니다.',
-        '모드 만드는 방법은 docs\modding\mod-development.ko.md 에 있습니다.',
+        '모드 만드는 방법은 moddev\index.html 에 있습니다 (튜토리얼과 API, 한국어/영어/일본어).',
         '',
         'hello-observer opens a log when a mission starts and records state, selection and random samples. Start here.',
         'session-observer records the same data at INFO level only, so no log file appears unless a warning or error occurs.',
@@ -361,39 +361,36 @@ function New-ModExamplesText {
         '2. Imported mods start disabled. Enable one, then start the next mission or battle.',
         '3. Read the results in %USERPROFILE%\Saved Games\Netstorm\logs\.',
         '4. A LAN battle starts only when every player has the same enabled mods. This also applies to cpppj and elecpj 11.01 players.',
-        'See docs\modding\mod-development.en.md to write your own mod.')
+        'Open moddev\index.html to write your own mod (tutorial and API in Korean, English and Japanese).')
     return (($lines -join "`r`n") + "`r`n")
 }
 
-# 제작 안내의 링크를 ZIP 안의 실제 경로로 바꾼다. ZIP에 넣지 않는 자료는 저장소 경로만 글로 남긴다.
-# (2026-12-25 DN 2.459, MOD-5c. cpppj 배포 스크립트의 같은 함수를 따랐다)
-function New-ModGuideText {
-    param([string] $GuidePath)
-    $links = @{
-        'mod-development.ko.md' = 'mod-development.ko.md'
-        'mod-development.en.md' = 'mod-development.en.md'
-        '../../shared/modding/v0/examples/hello-observer.nsmod.json' = '../../examples/modding/hello-observer.nsmod.json'
-        '../../shared/modding/v0/examples/session-observer.nsmod.json' = '../../examples/modding/session-observer.nsmod.json'
-        '../../shared/modding/lan-v1/examples/tcp-probe.nsmod.json' = '../../examples/modding/tcp-probe.nsmod.json'
-        '../../shared/modding/v0/contract.json' = '../../modding/v0/contract.json'
-        '../../shared/modding/v0/manifest.schema.json' = '../../modding/v0/manifest.schema.json'
-        '../../cpppj/third_party/quickjs-ng/provenance.json' = '../../third-party/quickjs-ng/provenance.json'
-        '../../cpppj/third_party/acorn/provenance.json' = '../../third-party/acorn/provenance.json'
-        '../../cpppj/assets/modding/v0/math-sources.json' = '../../modding/v0/math-sources.json'
+# 배포판에 반드시 있어야 하는 모드 개발 문서다(moddev 폴더 기준). 하나라도 없으면 압축을 만들지 않는다.
+# (2026-12-26 DN 2.478, DN-MODDEV-1. AGENTS.md 가 dotnetpj 배포판에 moddev 를 넣으라고 정했다)
+$RequiredModDocs = @(
+    'index.html', 'style.css', 'README.md',
+    'tutorial.ko.md', 'tutorial.en.md', 'tutorial.ja.md', 'tutorial.ko.html', 'tutorial.en.html', 'tutorial.ja.html',
+    'api.ko.md', 'api.en.md', 'api.ja.md', 'api.ko.html', 'api.en.html', 'api.ja.html')
+
+# 네 판본 공통 모드 개발 문서 moddev 를 폴더 그대로 목록에 더한다. 상대 링크가 폴더 안에서 끝나므로 내용을 바꾸지 않는다.
+# (2026-12-26 DN 2.478, DN-MODDEV-1. 두 언어 안내 docs/modding 을 대신한다)
+function Add-ModDocItems {
+    param($Items)
+    $root = Join-Path $RepoRoot 'moddev'
+    # 필수 문서가 저장소에 모두 있는지 먼저 본다.
+    foreach ($name in $RequiredModDocs) {
+        if (-not (Test-Path -LiteralPath (Join-Path $root $name) -PathType Leaf)) { throw "모드 개발 문서가 없습니다: moddev/$name" }
     }
-    $text = [System.IO.File]::ReadAllText($GuidePath, [System.Text.Encoding]::UTF8)
-    return [regex]::Replace($text, '\[([^\]]+)\]\(([^)]+)\)', {
-        param($match)
-        $label = $match.Groups[1].Value
-        $target = $match.Groups[2].Value
-        if ($links.ContainsKey($target)) { return '[' + $label + '](' + $links[$target] + ')' }
-        if ($target -match '^[a-z]+://' -or $target.StartsWith('#')) { return $match.Value }
-        return $label + ' (source checkout: `' + $target + '`)'
-    })
+    # 예제·원문·계약 사본까지 하위 파일을 모두 넣는다. 탐색기가 만든 파일은 뺀다.
+    foreach ($file in (Get-ChildItem -LiteralPath $root -Recurse -File | Sort-Object FullName)) {
+        if ($ExcludedNamePatterns -contains $file.Name) { continue }
+        $relative = $file.FullName.Substring($root.Length + 1).Replace('\', '/')
+        Add-FileItem -Items $Items -Entry ($PackageRootName + '/moddev/' + $relative) -Source $file.FullName
+    }
 }
 
 # 모드 예제·계약·제작 안내를 목록에 더한다. 엔진과 신뢰 자료는 게시 결과에 이미 들어 있다. 사용자가 설치한 모드는 찾지 않는다.
-# (2026-12-25 DN 2.459, MOD-5c)
+# (2026-12-25 DN 2.459, MOD-5c. 2026-12-26 DN 2.478 에서 제작 안내를 moddev 문서로 바꿈)
 function Add-ModdingItems {
     param($Items)
     $shared = Join-Path $RepoRoot 'shared/modding'
@@ -409,10 +406,7 @@ function Add-ModdingItems {
         Add-FileItem -Items $Items -Entry ($PackageRootName + '/' + $pair[0]) -Source $source
     }
     Add-TextItem -Items $Items -Entry ($PackageRootName + '/examples/modding/README.txt') -Text (New-ModExamplesText)
-    # 한국어와 영어 제작 안내를 링크만 고쳐 넣는다.
-    foreach ($name in @('mod-development.ko.md', 'mod-development.en.md')) {
-        Add-TextItem -Items $Items -Entry ($PackageRootName + '/docs/modding/' + $name) -Text (New-ModGuideText -GuidePath (Join-Path $RepoRoot ('docs/modding/' + $name)))
-    }
+    Add-ModDocItems -Items $Items
 }
 
 # NuGet 전역 패키지 폴더 경로를 돌려준다. NUGET_PACKAGES 환경 변수를 먼저 보고, 없으면 사용자 폴더의 기본 위치를 쓴다.
@@ -596,7 +590,7 @@ function New-ReadmeText {
         '  NetstormScript.dll    모드 실행용 QuickJS-ng 엔진',
         '  modding\              모드 실행기와 검증기가 읽는 자료·계약과 라이선스',
         '  examples\modding\     가져와서 써 볼 수 있는 모드 예제와 설치 방법',
-        '  docs\modding\         모드 제작 안내 (한국어/영어)',
+        '  moddev\               모드 개발 문서. index.html 을 열면 튜토리얼과 API 를 읽을 수 있습니다 (한국어/영어/일본어)',
         '  third-party\          QuickJS-ng와 Acorn의 라이선스·출처',
         '  fonts\                외부 글꼴과 라이선스 (한국어·일본어 화면에 사용)',
         '  licenses\             제3자 구성 요소 라이선스',
@@ -606,6 +600,7 @@ function New-ReadmeText {
         '[모드]',
         '- Options > Manage Mods(모드 관리)에서 .nsmod.json 파일을 가져와 켭니다. 다음 미션이나 전투부터 동작합니다.',
         '  처음에는 examples\modding\ 의 예제를 써 보세요. LAN 전투는 모든 참가자의 켜진 모드가 같아야 시작합니다.',
+        '  직접 만들려면 moddev\index.html 의 튜토리얼을 따라 하세요.',
         '',
         '[알림]',
         '- 개발 중인 클론이라 원본과 다른 동작이 남아 있을 수 있습니다. 튜토리얼·캠페인·스커미시·편집은 실행되지만',
@@ -620,7 +615,7 @@ function New-ReadmeText {
         '4. Settings, saves, custom maps and logs go to %USERPROFILE%\Saved Games\Netstorm\ (nothing is written to the install folder).',
         '5. Requires Windows 10/11 x64. Video output uses Vulkan by default; DirectX 12 can be chosen in Options > Graphics Mode (falls back to DirectX 12 and then OpenGL). Tutorials, campaigns, skirmish and the editor run, but not every mission has been played to the end.',
         '6. Local TCP/IP multiplayer (server R.exe) works through joining, battle start, construction and reconnecting; play across two PCs is not verified yet.',
-        '7. Mods: import a .nsmod.json file in Options > Manage Mods and enable it for the next mission or battle. Samples are in examples\modding\, the authoring guide in docs\modding\.')
+        '7. Mods: import a .nsmod.json file in Options > Manage Mods and enable it for the next mission or battle. Samples are in examples\modding\, the tutorial and API documents in moddev\index.html (Korean, English, Japanese).')
     return (($lines -join "`r`n") + "`r`n")
 }
 
