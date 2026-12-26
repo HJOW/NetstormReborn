@@ -1,6 +1,6 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-26, CP1581 완료·1582 진행).** 새 goal로 cpppj·공통 작업을 재개했다. 기존 구현·검증·배포는 CP1580에서 마감했고, 새 공통 문서 CM-DOC-1·2를 진행한다. 제품 1579 / 11.01, 최신 ZIP 1580, 기본 전체 CTest 5,567/5,567(실패 0). 모드 문서 **1581**을 완료했다. 현재 **1582**(예제 실제 실행), 다음 **1583**(게임 도움말) 순서다. 현재·마지막 디컴파일 PC는 HJOW-Athlon이다. [최종 결과](docs/testing/cpp-resume-final-1580-20261226.md)
+**현재 상태(2026-12-26, CP1582 완료·1583 진행).** 새 goal로 cpppj·공통 작업을 재개했다. 기존 구현·검증·배포는 CP1580에서 마감했고, 새 공통 문서 CM-DOC-1·2를 진행한다. 제품 1579 / 11.01, 최신 ZIP 1580, 기본 전체 CTest 5,567/5,567(실패 0). 모드 문서 **1581**과 예제 실제 실행 **1582**를 완료했다. 현재 **1583**(게임 도움말)을 진행한다. 현재·마지막 디컴파일 PC는 HJOW-Athlon이다. [최종 결과](docs/testing/cpp-resume-final-1580-20261226.md)
 
 | 남은 것 | 내용 |
 | --- | --- |
@@ -40,7 +40,7 @@
 **다음 작업(2026-12-26 goal 재개).** CM-DOC-1a → 1b → CM-DOC-2 순으로 진행한다. 각 단위의 완료 기준은 [0.25](#docs-moddev-helps)에 있다. 기존 보류는 유지한다.
 
 - [x] **CM-DOC-1a / CP1581:** 한국어·영어·일본어 튜토리얼/API의 md·html판, 오프라인 링크·계약 대조.
-- [ ] **CM-DOC-1b / CP1582:** 튜토리얼 예제를 실제 cpppj 설치 저장소와 미션에서 실행·관측하고 결과를 기록.
+- [x] **CM-DOC-1b / CP1582:** 튜토리얼 예제를 실제 cpppj 설치 저장소와 미션에서 실행·관측하고 결과를 기록.
 - [ ] **CM-DOC-2 / CP1583:** 세 언어 HTML 도움말과 원본 자산 기반 유닛 그림·설명, 링크/화면 검사.
 
 아래는 개별 사용자 결정 뒤에만 착수한다.
@@ -412,11 +412,11 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 
 <a id="docs-moddev-helps"></a>
 
-### 0.25 모드 개발 문서 `moddev`와 게임 도움말 문서 `helps`(2026-12-26 AGENTS `a306783b0`, CP1581 완료·1582 진행)
+### 0.25 모드 개발 문서 `moddev`와 게임 도움말 문서 `helps`(2026-12-26 AGENTS `a306783b0`, CP1582 완료·1583 진행)
 
-사용자가 AGENTS.md에 두 문서 세트를 추가했다. 둘 다 게임 개발 서브프로젝트가 아니다. 새 goal에서 CP1581~1583으로 진행한다. 1581은 [moddev 색인](moddev/index.html)·세 언어 튜토리얼/API md·html·세 패키지·계약 사본을 작성했다. API 이름51개/한도14개×3언어, 정적 패키지3/3, HTML7페이지 로컬 참조120개, Chromium 두 폭14화면을 확인했다. 실제 실행은 1582에서 한다. [근거](docs/testing/cpp-moddev-1581-20261226.md). DN·EL 배포판 포함은 각각 DN-MODDEV-1·EL-MODDEV-1이 맡는다. 요구 전문은 AGENTS.md의 `moddev`·`helps` 항목이 기준이다.
+사용자가 AGENTS.md에 두 문서 세트를 추가했다. 둘 다 게임 개발 서브프로젝트가 아니다. 새 goal에서 CP1581~1583으로 진행한다. 1581은 [moddev 색인](moddev/index.html)·세 언어 튜토리얼/API md·html·세 패키지·계약 사본을 작성했다. API 이름51개/한도14개×3언어, 정적 패키지3/3, HTML7페이지 로컬 참조120개, Chromium 두 폭14화면을 확인했다. 실제 실행은 1582에서 세 예제의 guest 생성/등록/시작·tick·선택을 확인했다. 최초 선택 검사의 TYPE 기대1은 검사 오류였고 원문 대응158로 교정 후 해당1/1이 통과했다. 세 실행은 각각 종료0·보호3,956파일 불변이다. [실행 근거](docs/testing/cpp-moddev-examples-1582-20261226.md). [근거](docs/testing/cpp-moddev-1581-20261226.md). DN·EL 배포판 포함은 각각 DN-MODDEV-1·EL-MODDEV-1이 맡는다. 요구 전문은 AGENTS.md의 `moddev`·`helps` 항목이 기준이다.
 
-- [ ] **CM-DOC-1 `moddev` 모드 개발 문서.** 한국어·영어·일본어, md판과 html판, 튜토리얼과 API 문서를 따로 만든다. 완료 기준: 네 판본(cpppj·dotnetpj·webpj·elecpj)마다 다르게 해야 하는 일을 적고, 튜토리얼의 예제를 실제로 설치해 돌려 본다. 바탕 자료는 [현행 안내 한국어](docs/modding/mod-development.ko.md)·[영어](docs/modding/mod-development.en.md), [공통 API v0](docs/netstorm-common-mod-api-v0-20261128.md), [LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md)이다.
+- [x] **CM-DOC-1 `moddev` 모드 개발 문서(1581~1582 완료).** 한국어·영어·일본어, md판과 html판, 튜토리얼과 API 문서를 따로 만든다. 완료 기준: 네 판본(cpppj·dotnetpj·webpj·elecpj)마다 다르게 해야 하는 일을 적고, 튜토리얼의 예제를 실제로 설치해 돌려 본다. 바탕 자료는 [현행 안내 한국어](docs/modding/mod-development.ko.md)·[영어](docs/modding/mod-development.en.md), [공통 API v0](docs/netstorm-common-mod-api-v0-20261128.md), [LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md)이다.
 - [ ] **CM-DOC-2 `helps` 게임 도움말 문서.** 한국어·영어·일본어 html판. 일반 사용자에게 게임 소개와 플레이 방법을 안내하고 유닛마다 그림과 설명을 싣는다. 배포판에는 넣지 않는다. 유닛 이름은 AGENTS.md의 번역 규칙을 따른다.
 - **배포판에 넣기.** `moddev`는 dotnetpj([DN-MODDEV-1](LEFT_JOBS.dotnetpj.md#dotnet-moddev))와 elecpj([EL-MODDEV-1](LEFT_JOBS.webpj.md#el-moddev)) 배포판에 들어가야 한다. cpppj와 webpj는 AGENTS.md에 적혀 있지 않다.
 

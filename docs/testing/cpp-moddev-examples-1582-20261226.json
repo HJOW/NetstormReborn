@@ -1,0 +1,353 @@
+{
+  "passed": true,
+  "firstRun": {
+    "passed": false,
+    "protectedFiles": 3956,
+    "protectedUnchanged": true,
+    "results": [
+      {
+        "example": "01-observer.nsmod.json",
+        "passed": true,
+        "normalizedSha256": "93fe288a69374ca4e8b92b6f2c9edf1d68f704b50583d07a80536bc6bdbe7893",
+        "guestEntries": {
+          "guestCreateEntered": 1,
+          "guestRegisterEntered": 1,
+          "guestStartEntered": 1
+        },
+        "elapsedGameSeconds": 4.195999999996275,
+        "snapshot": {
+          "players": [
+            {
+              "allies": [],
+              "owner": 1,
+              "stormPower": 10000
+            }
+          ],
+          "selection": null,
+          "state": {
+            "gameSeconds": 1382753.56,
+            "localOwner": 1,
+            "logicalSize": {
+              "height": 768,
+              "width": 1024
+            },
+            "mapRect": {
+              "bottom": 768,
+              "left": 85,
+              "right": 1024,
+              "top": 0
+            },
+            "mission": "Tutorial2",
+            "paused": false,
+            "sessionId": "session-1"
+          }
+        },
+        "active": 1,
+        "exitCode": 0,
+        "events": [
+          {
+            "event": "start",
+            "state": {
+              "sessionId": "session-1",
+              "mission": "Tutorial2",
+              "gameSeconds": 1382749.12,
+              "localOwner": 1,
+              "paused": true,
+              "logicalSize": {
+                "width": 1024,
+                "height": 768
+              },
+              "mapRect": {
+                "left": 85,
+                "top": 0,
+                "right": 1024,
+                "bottom": 768
+              }
+            },
+            "players": [
+              {
+                "owner": 1,
+                "stormPower": 10000,
+                "allies": []
+              }
+            ]
+          },
+          {
+            "event": "tick",
+            "gameSeconds": 1382750.128
+          },
+          {
+            "event": "tick",
+            "gameSeconds": 1382751.1320000002
+          },
+          {
+            "event": "tick",
+            "gameSeconds": 1382752.1400000001
+          },
+          {
+            "event": "tick",
+            "gameSeconds": 1382753.1400000001
+          }
+        ]
+      },
+      {
+        "example": "02-modules.nsmod.json",
+        "passed": true,
+        "normalizedSha256": "4dd62a875986b0035f0c3a1d6eaa51ecb67d7f86203603c6686a00473d2cffcf",
+        "guestEntries": {
+          "guestCreateEntered": 1,
+          "guestRegisterEntered": 1,
+          "guestStartEntered": 1
+        },
+        "elapsedGameSeconds": 4.195000000065193,
+        "snapshot": {
+          "players": [
+            {
+              "allies": [],
+              "owner": 1,
+              "stormPower": 10000
+            }
+          ],
+          "selection": null,
+          "state": {
+            "gameSeconds": 1382768.582,
+            "localOwner": 1,
+            "logicalSize": {
+              "height": 768,
+              "width": 1024
+            },
+            "mapRect": {
+              "bottom": 768,
+              "left": 85,
+              "right": 1024,
+              "top": 0
+            },
+            "mission": "Tutorial2",
+            "paused": false,
+            "sessionId": "session-1"
+          }
+        },
+        "active": 1,
+        "exitCode": 0,
+        "events": [
+          {
+            "event": "start",
+            "gameSeconds": 1382764.143,
+            "selection": null,
+            "sample": 34
+          },
+          {
+            "event": "tick",
+            "gameSeconds": 1382765.1509999998,
+            "selection": null,
+            "sample": 98
+          },
+          {
+            "event": "tick",
+            "gameSeconds": 1382766.1549999998,
+            "selection": null,
+            "sample": 18
+          },
+          {
+            "event": "tick",
+            "gameSeconds": 1382767.163,
+            "selection": null,
+            "sample": 26
+          },
+          {
+            "event": "tick",
+            "gameSeconds": 1382768.163,
+            "selection": null,
+            "sample": 9
+          }
+        ]
+      },
+      {
+        "example": "03-selection.nsmod.json",
+        "passed": false,
+        "normalizedSha256": "a17ce8cad575c269a50dc8b7fbd65dd963c58ef5fc70214789d4bfb6bcb6bdca",
+        "guestEntries": {
+          "guestCreateEntered": 1,
+          "guestRegisterEntered": 1,
+          "guestStartEntered": 1
+        },
+        "elapsedGameSeconds": 4.193999999668449,
+        "snapshot": {
+          "players": [
+            {
+              "allies": [],
+              "owner": 1,
+              "stormPower": 10000
+            }
+          ],
+          "selection": {
+            "health": 100,
+            "owner": 1,
+            "typeId": 158
+          },
+          "state": {
+            "gameSeconds": 1382783.5509999997,
+            "localOwner": 1,
+            "logicalSize": {
+              "height": 768,
+              "width": 1024
+            },
+            "mapRect": {
+              "bottom": 768,
+              "left": 85,
+              "right": 1024,
+              "top": 0
+            },
+            "mission": "Tutorial2",
+            "paused": false,
+            "sessionId": "session-1"
+          }
+        },
+        "active": 1,
+        "exitCode": 0,
+        "events": [
+          {
+            "event": "start",
+            "state": {
+              "sessionId": "session-1",
+              "mission": "Tutorial2",
+              "gameSeconds": 1382779.114,
+              "localOwner": 1,
+              "paused": true,
+              "logicalSize": {
+                "width": 1024,
+                "height": 768
+              },
+              "mapRect": {
+                "left": 85,
+                "top": 0,
+                "right": 1024,
+                "bottom": 768
+              }
+            }
+          },
+          {
+            "event": "request",
+            "commandId": 1
+          },
+          {
+            "event": "result",
+            "results": [
+              {
+                "eventSequence": 2,
+                "commandId": 1,
+                "status": "queued",
+                "code": null
+              }
+            ]
+          },
+          {
+            "event": "selection",
+            "selection": {
+              "typeId": 158,
+              "owner": 1,
+              "health": 100
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "selectionRetry": {
+    "passed": true,
+    "protectedFiles": 3956,
+    "protectedUnchanged": true,
+    "results": [
+      {
+        "example": "03-selection.nsmod.json",
+        "passed": true,
+        "normalizedSha256": "a17ce8cad575c269a50dc8b7fbd65dd963c58ef5fc70214789d4bfb6bcb6bdca",
+        "guestEntries": {
+          "guestCreateEntered": 1,
+          "guestRegisterEntered": 1,
+          "guestStartEntered": 1
+        },
+        "elapsedGameSeconds": 4.196999999927357,
+        "snapshot": {
+          "players": [
+            {
+              "allies": [],
+              "owner": 1,
+              "stormPower": 10000
+            }
+          ],
+          "selection": {
+            "health": 100,
+            "owner": 1,
+            "typeId": 158
+          },
+          "state": {
+            "gameSeconds": 1382829.543,
+            "localOwner": 1,
+            "logicalSize": {
+              "height": 768,
+              "width": 1024
+            },
+            "mapRect": {
+              "bottom": 768,
+              "left": 85,
+              "right": 1024,
+              "top": 0
+            },
+            "mission": "Tutorial2",
+            "paused": false,
+            "sessionId": "session-1"
+          }
+        },
+        "active": 1,
+        "exitCode": 0,
+        "events": [
+          {
+            "event": "start",
+            "state": {
+              "sessionId": "session-1",
+              "mission": "Tutorial2",
+              "gameSeconds": 1382825.102,
+              "localOwner": 1,
+              "paused": true,
+              "logicalSize": {
+                "width": 1024,
+                "height": 768
+              },
+              "mapRect": {
+                "left": 85,
+                "top": 0,
+                "right": 1024,
+                "bottom": 768
+              }
+            }
+          },
+          {
+            "event": "request",
+            "commandId": 1
+          },
+          {
+            "event": "result",
+            "results": [
+              {
+                "eventSequence": 2,
+                "commandId": 1,
+                "status": "queued",
+                "code": null
+              }
+            ]
+          },
+          {
+            "event": "selection",
+            "selection": {
+              "typeId": 158,
+              "owner": 1,
+              "health": 100
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "limitation": "실제 OS 파일 선택기 대신 새 격리 Store를 준비하고 제품의 파일·원문·AST 재검증으로 설치 상태를 적재했다. 다른 판본의 실행 검증은 아니다."
+}

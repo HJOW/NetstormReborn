@@ -393,6 +393,7 @@ AGENTS.md의 현행 문구(2026-12-24 `edb9a3811`)와 이후 사용자 결정을
 
 <a id="dotnet-moddev"></a>
 - [ ] **DN-MODDEV-1 모드 개발 문서를 배포판에 넣기(2026-12-26 AGENTS `a306783b0`).** 문서 세트 `moddev`는 네 판본 공통이며 [CM-DOC-1](LEFT_JOBS.md#docs-moddev-helps)에서 만든다. 완료 기준: `package-dotnetpj.ps1`의 ZIP에 `moddev`의 md판과 html판(한국어·영어·일본어, 튜토리얼과 API)이 들어가고, 압축 해제본에서 문서 사이의 링크와 그림이 열리며, `README.txt`의 안내가 새 위치를 가리킨다. 지금 ZIP에는 `docs/modding/mod-development.ko.md`·`.en.md`만 있다. 선행: CM-DOC-1.
+  공통 문서 선행은 CP1581~1582에서 완료했다: [오프라인 색인](moddev/index.html), 세 언어 튜토리얼/API의 md·html, 세 예제와 계약 사본이 있다. 실제 예제 실행은 cpppj만 확인했으며 이 판본의 배포판 포함 검증으로 세지 않는다. 폴더 전체를 복사해 상대 링크를 유지한다.
 
 <a id="dotnet-resolution-1280"></a>
 
