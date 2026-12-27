@@ -2844,8 +2844,8 @@
       "path": "d/help.japanese",
       "source": "assets/lang/japanese/d/help.japanese",
       "bundle": "japanese",
-      "size": 129075,
-      "sha256": "5d883bbb0358c7b3679ea89f7897b3860a893ed96928ec6053c9003627fa5557",
+      "size": 131619,
+      "sha256": "d49655e6e5dbbdd43b7d61429bc0e6d2c15ad0e0347764beae85cb20b9e4dd00",
       "use": "공용 일본어 공식 미션/목록/Tell/용어/도움말(UTF-8), 원본 실행 명령 보존"
     },
     {
