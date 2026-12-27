@@ -183,5 +183,67 @@
         }
       }
     }
+  },
+  "observation": {
+    "status": "추가 관찰 생략 — 사용자 결정",
+    "completedAfterProtectionDisabled": 11,
+    "crashes": 0,
+    "additionalCompletedRuns": [
+      {
+        "number": 8,
+        "start": "2026-12-27T22:46:10.589314",
+        "end": "2026-12-27T22:52:19.619414",
+        "seconds": 369.03,
+        "exit": 0,
+        "cases": 5574,
+        "failedChecks": 0,
+        "policyLastWrite": "2026-12-27 00:20:16"
+      },
+      {
+        "testExeSha256": "24488d9959d5a19bd13b82d3e03a3f14a825e35ac0917f392ca7b31cc71ec778",
+        "number": 9,
+        "start": "2026-12-27T22:59:02.902103",
+        "end": "2026-12-27T23:06:14.622486",
+        "seconds": 431.72,
+        "exit": 0,
+        "cases": 5574,
+        "failedChecks": 0,
+        "policyLastWrite": "2026-12-27 00:20:16"
+      },
+      {
+        "testExeSha256": "24488d9959d5a19bd13b82d3e03a3f14a825e35ac0917f392ca7b31cc71ec778",
+        "number": 10,
+        "start": "2026-12-27T23:06:14.700877",
+        "end": "2026-12-27T23:14:06.047985",
+        "seconds": 471.35,
+        "exit": 0,
+        "cases": 5574,
+        "failedChecks": 0,
+        "policyLastWrite": "2026-12-27 00:20:16"
+      },
+      {
+        "testExeSha256": "24488d9959d5a19bd13b82d3e03a3f14a825e35ac0917f392ca7b31cc71ec778",
+        "number": 11,
+        "start": "2026-12-27T23:14:06.120447",
+        "end": "2026-12-27T23:20:42.031171",
+        "seconds": 395.91,
+        "exit": 0,
+        "cases": 5574,
+        "failedChecks": 0,
+        "policyLastWrite": "2026-12-27 00:20:16"
+      }
+    ],
+    "finalCodeFullRuns": [
+      9,
+      10,
+      11
+    ],
+    "interruptedRun": {
+      "number": 12,
+      "started": "2026-12-27T23:20:42.102013",
+      "stopped": "2026-12-27T23:29:25",
+      "reason": "사용자가 10회 정도면 충분하다고 정해 추가 관찰 중단",
+      "countedAsCompleted": false
+    }
   }
 }
