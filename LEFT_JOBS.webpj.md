@@ -6,7 +6,7 @@
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| 지금 이 PC에서 할 수 있는 일 | 종료 지연 관찰 EL-5-01. 정기 회귀는 Electron·웹 모두 E3035에서 끝났다 | [진행 순서](#next) |
+| 지금 이 PC에서 할 수 있는 일 | **Linux x64(WSL) EL-LNX**, 종료 지연 관찰 EL-5-01. 정기 회귀는 Electron·웹 모두 E3035에서 끝났다 | [진행 순서](#next) |
 | 사용자가 할 일 | 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02), 대기실 범위 답(EL-RMT-08) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
@@ -28,7 +28,7 @@
 - **미해결 원인:** ① E2805 웹 Node26 첫 실행에서 `webpj/tests/path-search.test.mjs`가 852초 동안 끝나지 않아 중단됐다. 그 뒤 회차에서는 재발하지 않았다. 재발하면 `npm test`의 `--test-force-exit`를 뺀 실행과 비교한다([E2805](docs/webpj-elecpj-regression-2805-20261219.md)). ② E2636 Electron 전체 첫 실행의 MCP 첫 페이지 빈 목록(7.4절 EL-7). ③ `cpp-runtime-title`의 Connect70 시험이 전체 부하 때 한 번 실패했다(E2927 무렵, 단독 3/3). 2026-12-26 E3035의 전체 회귀에서도 한 번 재발했고 단독과 다음 전체 실행에서는 통과했다. 이 시험만 실제 소켓을 열며, 다음에 실패하면 제품이 띄운 안내 문구가 실패 메시지에 나온다.
 - **유지되는 제한:** 편집기의 유닛·다리 실제 배치 시험은 사용자 지시로 하지 않는다(EL-8-03·04, UV-2). 실제 창은 `NETSTORM_USER_DATA`를 격리한다([D13](LEFT_JOBS.md#decisions)). `extracted/` 미러·초안의 junction(`LinkType`)을 확인한다. 정기 전체 회귀 중에는 추적 소스 변경·번들 빌드·다른 전체 회귀·실제 창 실행을 겹치지 않는다.
 - **교차 도구:** 구현 간 LAN 교차는 `elecpj/tools/smoke-lan-cross.mjs`·`cpp-lan-side.py`, 메타 cpppj 교차는 `smoke-meta-cpp-cross.mjs`(`CROSS_CASE`, 단독 Node 서버는 `CROSS_ROOT=node`), 메타 DN 교차는 `smoke-meta-dn-cross.mjs`다. DN용 선택지 목록은 [0.21](#mp-server-ip)에 있다. CPP 쪽은 Git 제외 Release `Netstorm.exe`·`R.exe`를 쓰므로 결과에 제품 번호를 적는다(현재 소스 1579).
-- **Linux 확인:** 이 PC의 WSL `Ubuntu-26.04`는 등록만 있고 가상 디스크가 없어 시작하지 않는다(E3014, 2026-12-25). Linux 확인은 디스크를 복구하거나 다른 Linux 장치가 생길 때 한다. [WSL 절차](#wsl-linux)
+- **Linux 확인:** 2026-12-27 사용자가 WSL을 재설정해 `Ubuntu-26.04`가 다시 시작한다. Linux x64는 이 PC의 작업 대상이다([EL-LNX](#el-lnx), [환경과 절차](#wsl-linux)).
 
 **구조(2026-12-15 재편).** 남은 체크는 깊이 2단계(상위 → 작업 항목)와 평면 ID `<상위 ID>-NN`(예 `EL-9-01`·`M4-03`)을 쓰고 검증은 [0.13 검증 묶음](#verification-bundles)(EV·WV·UV)으로 묶는다. 옛 ID는 [ID 대응표](docs/elecpj-task-id-map-20261215.md)에서 찾는다.
 
@@ -84,7 +84,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 1. **EL-5-01 종료 지연 관찰.** 다른 실제 창 검증 때 종료 시간·프로세스 생존을 함께 기록한다. 지연이 재발하면 측정 도구로 원인을 구분한다. 미재현을 이유로 닫지 않으며 반복 종료 시험만을 계속할 필요는 없다. [EL-5](#el-5)
 2. **두 PC 환경이 생기면 EL-9-65 → 82 → 88 → 13과 EL-CP1518-1.** 같은 LAN의 메타 시작·복귀·복구를 함께 확인한다. 원격 EL-RMT-07은 서로 다른 네트워크가 따로 필요하다. 접근이 없으면 UV-5로 남긴다.
 3. **EL-RMT-08 대기실 범위는 사용자 결정 대기.** 답 전에는 대기실의 LAN 한정을 유지한다.
-4. **정기 회귀는 0.1절 차수에 맞춰 수행.** Electron·웹 전체는 E3035에서 완료했다. macOS·ARM64·Linux 최신 기능 확인은 해당 장치가 있을 때 한다.
+4. **Linux x64는 [EL-LNX](#el-lnx)를 따른다.** 첫 작업은 메뉴 단추의 글꼴(EL-LNX-01), 다음은 LAN 재접속 저장(EL-LNX-05)이다.
+5. **정기 회귀는 0.1절 차수에 맞춰 수행.** Electron·웹 전체는 E3035에서 완료했다. macOS·ARM64 확인은 해당 장치가 있을 때 한다.
 
 메타 안내 EL-CP1579-01·EL-RMT-01~06·EL-MODDEV-1은 완료했다. E3031의 macOS 패키지 실물 확인은 EL-11-06·07에 남긴다.
 
@@ -113,9 +114,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
   - UV-2 Electron 직접 확인 — 편집기 유닛·다리 배치와 저장/재열기(EL-8-03·04, 2026-12-12 지시), [절차](docs/elecpj-lan-user-check-20261222.md)(EL-9-40, E2936)대로 두 elecpj 실행본 LAN 전투(EL-9-41)와 승패 한국어 안내(EL-9-84), 전체화면 시작 구간 실제 커서(E2811), 자연 교전의 원격 HP 막대(EL-10-07 잔여). 알려 줄 것: 배치·재열기와 LAN 입장·Start·전투·재접속 결과. [EL-8](#el-8b3b2) · [EL-9](#el-9g)
   - UV-3 문장 검수 — 한국어 문장·용어(M4-06)와 독일어·프랑스어·스페인어 모국어 검수(WB-L13-01~03), 일본어 LAN 문구(WB-L13-05). 네 언어의 LAN 27문구(E2807)는 AI가 작성했다. 알려 줄 것: 언어별 지적 목록. [3.9](#web-language-expansion)
   - UV-4 물리 표시·음향 — 실제 60/120Hz 모니터·모니터 이동/OS 배율·와이드 전투 육안·청취(M5-01~04), 실물 터치의 길게 누르기·회전 버튼(M5-05), Electron 다중 모니터 재실행(EL-5-02)·다른 DPI/두 번째 모니터(EL-6-07). 알려 줄 것: 측정·확인 기록(현재 DISPLAY1 하나). [M5](#wb-m5) · [EL-5](#el-5) · [EL-6](#el-6)
-  - UV-5 다른 장치 — 다른 GPU 픽셀·성능(EL-6-03·05), 같은 LAN의 다른 PC 이름(EL-9-33), 두 대 PC의 메타 시작 인계·전투 뒤 메타 복귀·링 전투 Start·메타 UDP 상속 복구·준비 Core(EL-9-65·82·88·13·EL-CP1518-1, 예외 호스트 VM에 접근되면 자율), 다른 네트워크의 두 PC 접속(EL-RMT-07), Linux x64 배포본의 향상된 에셋·단독 서버(EL-14-05·EL-15-09), Windows ARM64(EL-11-01)·Linux ARM64(EL-11-02), macOS에서 `./elecpj/package-mac-arm64.sh`와 압축 해제 실행(EL-11-06·07). 알려 줄 것: 장치별 실행·측정 결과. [EL-11](#el-11)
+  - UV-5 다른 장치 — 다른 GPU 픽셀·성능(EL-6-03·05), 같은 LAN의 다른 PC 이름(EL-9-33), 두 대 PC의 메타 시작 인계·전투 뒤 메타 복귀·링 전투 Start·메타 UDP 상속 복구·준비 Core(EL-9-65·82·88·13·EL-CP1518-1, 예외 호스트 VM에 접근되면 자율), 다른 네트워크의 두 PC 접속(EL-RMT-07), Windows ARM64(EL-11-01)·Linux ARM64(EL-11-02), macOS에서 `./elecpj/package-mac-arm64.sh`와 압축 해제 실행(EL-11-06·07). 알려 줄 것: 장치별 실행·측정 결과. [EL-11](#el-11)
   - UV-6 최종 미션 자연 엔딩 — Final Confrontation을 직접 승리해 엔딩·메뉴 복귀·저장을 확인한다(EL-END-02, 웹도 같이 가능). 알려 줄 것: 화면·입력·저장 결과와 지적. [절차](docs/elecpj-final-ending-2798-20261218.md)
   - 개선 AI 상대 — 어려움 이상 난이도로 웹(WB-AI20-02)과 Electron(EL-AI20-02)에서 직접 겨룬다. [개선 AI](#cpp-ai20-1571)
+- **cpppj 1585:** 스톰파워 숫자의 굵기 변경은 해당이 없다. 이 숫자를 원본 굵은 글꼴 파일로 그린다(코드 확인).
 - **자료**
   - 10차 NB 자료 미확정14건(3.7절 10차) — 재현 자료·제보.
   - 지도·지형 회전2/3의 실제 원본 저장 사례(4절) — 해당 fort 자료.
@@ -260,7 +262,7 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 | UV-2 Electron 직접 확인 | EL-8-03·04·EL-9-41·84 | 편집기에서 유닛·다리를 배치해 저장/재열기하고, [EL-9-40 절차](docs/elecpj-lan-user-check-20261222.md)로 두 elecpj 실행본 LAN 입장·Start·전투(승패 한국어 안내 포함)·재접속을 하고, 전체화면 시작 구간에서 실제 마우스 커서를 움직여 본다. 자연 교전의 원격 HP 막대(EL-10-07 잔여)와 사용자 제작 미션의 목표 달성(E3020)도 본다 | 배치·재열기 결과와 LAN 확인 결과·지적 | 없음(EL-9-40 절차는 E2936 완료) | 사용자 |
 | UV-3 문장 검수 | M4-06·WB-L13-01~03·05 | 한국어 문장·용어, 독일어·프랑스어·스페인어 문장과 일본어 LAN 문구를 모국어 화자가 검수한다 | 언어별 지적 목록(반영은 새 단위) | 없음 | 사용자 |
 | UV-4 물리 표시·음향 | M5-01~05·EL-5-02·EL-6-07 | 60/120Hz 등 실제 모니터·두 번째 모니터·OS 배율·스피커·실물 터치 기기 앞에서 웹 기본 표시/속도·모니터 이동·와이드 전투·청취·길게 누르기와 회전 버튼, Electron 다중 모니터 재실행·다른 DPI 선택/복구를 확인한다 | 측정·확인 기록 | 없음 | 사용자·물리 장치 |
-| UV-5 다른 장치 | EL-6-03·05·EL-9-13·33·65·82·88·EL-CP1518-1·EL-11-01·02·06·07·EL-14-05·EL-15-09·EL-RMT-07 | 다른 GPU에서 FSR 대조·성능, 같은 LAN의 이름 있는 다른 PC에서 Player 메뉴 이름 입력, 두 대 PC의 메타 시작 인계·링 전투 Start(cpppj 교차 포함)·전투 뒤 메타 복귀·메타 UDP 상속 복구·준비 Core(예외 호스트 VM에 접근되면 자율), Windows/Linux ARM64와 macOS Apple Silicon에서 패키징·압축 해제 실행, Linux x64에서 향상된 에셋·단독 서버 실행, 서로 다른 네트워크의 두 PC에서 접속·전투 | 장치별 실행·측정 결과 | EL-9-33은 EL-9-32 | 사용자·장치 |
+| UV-5 다른 장치 | EL-6-03·05·EL-9-13·33·65·82·88·EL-CP1518-1·EL-11-01·02·06·07·EL-RMT-07 | 다른 GPU에서 FSR 대조·성능, 같은 LAN의 이름 있는 다른 PC에서 Player 메뉴 이름 입력, 두 대 PC의 메타 시작 인계·링 전투 Start(cpppj 교차 포함)·전투 뒤 메타 복귀·메타 UDP 상속 복구·준비 Core(예외 호스트 VM에 접근되면 자율), Windows/Linux ARM64와 macOS Apple Silicon에서 패키징·압축 해제 실행, Linux x64에서 향상된 에셋·단독 서버 실행, 서로 다른 네트워크의 두 PC에서 접속·전투 | 장치별 실행·측정 결과 | EL-9-33은 EL-9-32 | 사용자·장치 |
 | UV-6 최종 미션 자연 엔딩 | EL-END-02(Electron)·웹 자연 완주 확인 | 실제 Final Confrontation을 승리해 메시지 확인 → 엔딩 → 종료 후 메뉴 이동·저장 재실행을 승인된11.01 흐름으로 확인한다(원본과의 완전 일치 불필요). Electron 절차는 [E2798](docs/elecpj-final-ending-2798-20261218.md) | 각 제품의 자연 완주·표시/복귀·진행 보존 기록 | 없음(WB-END-01·EL-END-01 완료) | 사용자 |
 
 <a id="final-campaign-ending"></a>
@@ -617,7 +619,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 ### 7.3 elecpj 단계 진행판
 
-선행 순서: EL-1 → EL-2 → EL-3·EL-4 → EL-5 → EL-11a·b·e → EL-8 → EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13. EL-12(보안)는 새 IPC·권한·외부 접속이 바뀌면 그 부분만 다시 본다(EL-RMT가 여기에 해당한다). 상위 체크는 **9/16**이다: EL-0~EL-4·EL-7·EL-10·EL-12·EL-13 완료, 나머지 일곱은 세부 일부가 남았다. EL-14·EL-15는 Linux 실제 실행만 남았다. EL-RMT(0.21절)는 상위 수에 세지 않는다.
+선행 순서: EL-1 → EL-2 → EL-3·EL-4 → EL-5 → EL-11a·b·e → EL-8 → EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13. EL-12(보안)는 새 IPC·권한·외부 접속이 바뀌면 그 부분만 다시 본다(EL-RMT가 여기에 해당한다). 상위 체크는 **11/17**이다: EL-0~EL-4·EL-7·EL-10·EL-12~EL-15 완료, 나머지 여섯(EL-LNX 포함)은 세부 일부가 남았다. EL-RMT(0.21절)는 상위 수에 세지 않는다.
 
 | 단계 | 내용 | 상태 |
 | --- | --- | --- |
@@ -635,8 +637,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525, Linux x64 c1 E2185·새 ZIP/이름공간/아이콘 EL-11-03~05 E2351·공백 경로 EL-11-08과 최신 ZIP 재확인 EL-11-10 E2938, 새 Windows x64 배포본 EL-11-09 E2935 완료; Windows ARM64(EL-11-01)·Linux ARM64(EL-11-02)·맥(EL-11-06·07) 실제 실행 남음 — c3a·d1 코드는 E2270 사용자 지정 선착수) |
 | EL-12 | 보안·CSP·외부 접속 문서 | **완료**(최종 재감사 E2791; 이후 새 IPC·권한·외부 접속이 바뀌면 그 부분만 재확인) |
 | EL-13 | 문서·사용법 | **완료(E1722·E2182~E2183, README·실행 파일/도구 사용법·기술 도움말)** |
-| EL-14 | 18차 향상된 에셋(DN 공용 묶음 소비, webpj 제외) | 개발 완료(E2960·E3015·E3016), Linux 실행 확인(EL-14-05)만 남음 |
-| EL-15 | 19차 단독 Node.js 서버(cpppj `R.exe` 대용, webpj 제외) | 개발·배포 완료(E2987·E3001·E3014), Linux 실행 확인(EL-15-09)만 남음 |
+| EL-14 | 18차 향상된 에셋(DN 공용 묶음 소비, webpj 제외) | 개발 완료(E2960·E3015·E3016), Linux 실행 확인(EL-14-05)도 2026-12-27 완료 |
+| EL-15 | 19차 단독 Node.js 서버(cpppj `R.exe` 대용, webpj 제외) | 개발·배포 완료(E2987·E3001·E3014), Linux 실행 확인(EL-15-09)도 2026-12-27 완료 |
 
 ### 7.4 단계별 체크
 
@@ -686,17 +688,24 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - 확인하지 못한 화면(E3017~E3019): 계급 상승 안내, 제단 업그레이드·스톰 파워 보상 선택, 길드 가입 신청·승인·탈퇴·해산. 두 대 PC나 사용자 LAN 확인(UV-2·UV-5) 때 함께 본다.
 - **cpppj 1577~1579 후속(elecpj에도 적용):** 공유 소스 AI 자금 WB-CP1577-01~04·지원 문구 WB-CP1579-01과 메타 안내 창 EL-CP1579-01을 모두 마쳤다(E3027·E3029). 체크는 [3.6](#cpp-1577-1580)에 있다.
 - [ ] **EL-11<a id="el-11"></a> 배포 스크립트·패키징.** 완료 기준: 각 ZIP 압축 해제 후 실행(대상 OS·사용자 확인).
-  - <a id="wsl-linux"></a>**WSL 검증 환경(2026-12-22, HJOW-Athlon).** `Ubuntu-26.04`(WSL2·WSLg, 커널 6.18.58.1)가 2026-12-22에는 기동했으나 **2026-12-25 현재 가상 디스크가 없어 시작하지 않는다**(`ERROR_PATH_NOT_FOUND`, E3014). 아래는 복구했을 때의 절차다. 창 실행은 예외 호스트라 자율이되 `NETSTORM_USER_DATA`는 격리한다. nvm Node v24.21.0(`~/.nvm/versions/node/v24.21.0/bin`을 PATH 앞에; 비로그인 셸은 Windows `npm`이 잡힘)을 쓰고, `/mnt/h`에서 `npm ci`하면 Windows `node_modules`를 덮으므로 커밋 상태를 ext4(`~/`)에 복제해 `npm ci` 뒤 `./elecpj/package-linux-x64.sh`로 패키징·압축 해제한다(`/mnt/*`는 Linux 권한을 유지하지 않음). 이름공간 제한은 기본 없음(`user.max_user_namespaces=55597`)이라 `wsl -u root`의 시험용 이름공간 안에서만 재현한다(하네스 `extracted/e2938-wsl/harness/`, Git 제외). [기록](docs/elecpj-wsl-linux-2938-20261222.md)
+  - <a id="wsl-linux"></a>**WSL 검증 환경(2026-12-27 갱신, HJOW-Athlon).** `Ubuntu-26.04`(WSL2·WSLg)를 쓴다. Node v24.24.0·.NET 10·필요한 라이브러리는 관리자 권한 없이 `~/netstorm-linux`에만 풀었고 `. ~/netstorm-linux/env.sh`로 켠다. 창 실행은 예외 호스트라 자율이되 `NETSTORM_USER_DATA`는 격리한다. `env.sh`를 켜지 않으면 Windows `npm`이 잡힌다. `/mnt/h`에서 `npm ci`하면 Windows `node_modules`를 덮으므로 커밋 상태를 ext4(`~/`)에 복제해 `npm ci` 뒤 `./elecpj/package-linux-x64.sh`로 패키징·압축 해제한다(`/mnt/*`는 Linux 권한을 유지하지 않음). 이름공간 제한은 기본 없음(`user.max_user_namespaces=55597`)이라 `wsl -u root`의 시험용 이름공간 안에서만 재현한다(하네스 `extracted/e2938-wsl/harness/`, Git 제외). [기록](docs/elecpj-wsl-linux-2938-20261222.md)
   - [ ] **EL-11-01 Windows ARM64 실제 실행** (EL-11b3) [장치] — 완료 기준: ARM64 Windows 장치에서 ZIP 압축 해제 후 메뉴·미션·저장·정상 종료 확인. UV-5.
   - [ ] **EL-11-02 리눅스 ARM64 실제 실행** (EL-11c2) [장치] — E2185에서 ZIP 생성·AArch64 ELF·무결성을 확인했다. 완료 기준: ARM64 장치의 압축 해제 실행 기록과 elecpj README의 Linux ARM64 사용법 보탬. UV-5.
   - [ ] **EL-11-06 맥 패키징/서명** (EL-11d1) [장치] — E2270 스크립트(11.01 표시 버전, 맥 번들의 버전·아이콘·arm64 검증, 대역 검사5/5·합성 번들1/1)를 macOS에서 실행한다. 완료 기준: 매개변수·저장 위치 입력·빈 값 취소·ZIP 생성, ad-hoc 서명과 외장 글꼴/아이콘 경로 확인. UV-5.
   - [ ] **EL-11-07 맥 압축 해제 실행** (EL-11d2) [장치] — 완료 기준: Apple Silicon에서 메뉴·미션·저장·정상 종료, 앱 아이콘 실제 표시 확인. UV-5.
+- [ ] **EL-LNX<a id="el-lnx"></a> Linux x64(2026-12-27 사용자 지시로 작업 대상, WSL).** 최신 소스로 만든 ZIP(392,441,414바이트)을 공백·한글 경로에 풀어 Wayland와 X11에서 한국어 메뉴·1-1·저장·정상 종료를 확인했다. 자동 시험은 재생 30건이 모두 통과했고 나머지 4,063건 중 48건이 실패했다. [기록](docs/linux-wsl-check-20261227.md) 완료 기준: 아래 항목이 모두 끝난다.
+  - [ ] **EL-LNX-01 화면 단추의 글꼴 [결함 확인].** 게임 오른쪽 위 메뉴 단추의 한글이 네모(□□)로 나온다. `webpj/www/ui/game-menu-button.js`와 `rotate-button.js`가 Windows 글꼴(`Segoe UI`·`Malgun Gothic`)만 지정해, 한글 글꼴이 없는 Linux에서는 그릴 글꼴이 없다. 이미 적재한 게임 글꼴을 넘기고, 캔버스 밖의 다른 글자(도움말·오류 안내·입력칸)도 함께 점검한다. 공유 소스이므로 webpj도 검사한다. 완료 기준: 한글 글꼴이 없는 Linux에서 여섯 언어의 단추 글자가 보이고 Windows 화면은 그대로다.
+  - [ ] **EL-LNX-02 GPU가 없을 때의 안내.** WebGL2를 쓸 수 없으면 확대와 향상된 에셋의 효과가 없다. 옵션에 그 상태가 드러나는지, 큰 해상도를 고른 사용자가 이유를 알 수 있는지 확인한다.
+  - [ ] **EL-LNX-03 소리와 실제 창 조작.** WSLg 창에서 소리 출력·전체화면·창 크기 변경·한글 입력을 확인한다. 지금까지는 자동 입력과 앱 안의 캡처만 봤다.
+  - [ ] **EL-LNX-04 편집·LAN·모드.** 배포본에서 편집기 저장과 다시 열기, Linux와 Windows의 LAN 전투, 모드 실행을 확인한다.
+  - [ ] **EL-LNX-05 LAN 재접속 저장의 경로 [시험에서 확인, 제품 미확인].** Linux 절대 경로 앞에 `.\`가 붙어 복구 저장이 거부된다(`elecpj/src/network/lan-recovery-store.js`, 시험 22건 실패). 두 창 LAN 전투에서 `!state.dat`가 저장되는지 먼저 보고, 원본 경로 규칙은 유지한 채 Linux 경로를 넘기는 자리를 고친다. 완료 기준: Linux에서 끊긴 전투에 다시 들어가고 해당 시험이 통과한다.
+  - [ ] **EL-LNX-06 자동 시험의 나머지 실패.** 서버 경로 5건, 서로 다른 원인 8건, 끝나지 않는 `cpp-runtime-crt-start.test.mjs`를 제품 결함과 시험의 Windows 전제로 나눈다. `python` 이름과 `extracted` 폴더가 필요한 10건은 시험 쪽을 고친다. 완료 기준: Linux 전체 실행이 끝까지 돌고 남는 실패마다 이유가 적혀 있다.
 - [x] **EL-12 보안·외부 접속(E2175~E2179, 최종 재감사 E2791).** CSP(실제 모드 iframe·Worker·캠페인 중 위반0, 인라인/eval 허용 제약 기록)·탐색/새 창·네 권한·외부 접속 문서와 <a id="el-12d"></a>최종 재감사(EL-12-01). 남은 기능이 새 IPC·권한·외부 접속을 바꾸면 그 부분만 재확인한다. [CSP](docs/elecpj-content-security-policy-2177-20261212.md) · [권한](docs/elecpj-permission-origin-2175-20261212.md) · [외부 접속](docs/elecpj-external-access-2179-20261212.md) · [재감사](docs/elecpj-security-reaudit-2791-20261218.md)
 - [x] **EL-13 문서·기술 도움말(E1722·E2182~E2183).** EL-13a 실행 파일·도구 사용법(E2182; Windows x64 배포의 실행 파일은 `Netstorm.exe` 하나이고 로컬 서버는 게임에 내장, 개발·패키징·검사 도구) · EL-13b elecpj README 현행화(E1722; 현재 단계 줄은 README 최신화 때 갱신) · EL-13c TechnicalHelp2의 앱 내부 기술 도움말 대체(E2183; 영어·한국어 메인/미션 메뉴, 대응표 두 행 adapt, 웹 기존 메뉴 불변). 맥 ZIP 사용법은 E2270에서 README에 넣었고(macOS 실행 확인은 EL-11-06·07), Linux ARM64 사용법은 EL-11-02에서 실행 확인과 함께 보탠다. [사용법](docs/elecpj-executables-and-tools-2182-20261212.md) · [기술 도움말](docs/elecpj-technical-help-2183-20261212.md) · [README](elecpj/README.md)
-- [ ] **EL-14<a id="el-14"></a> 18차 향상된 에셋(2026-12-22 AGENTS `d8598ed8a` 등록).** dotnetpj 18차를 elecpj에 적용한다. 업스케일링 도구(17차)는 DN 전용이므로 DN이 만든 공용 묶음(`assets/enhanced/` 아래, manifest SHA 고정)과 공용 `options.cfg` 키를 그대로 쓰고, 원본 에셋도 함께 배포한다. webpj에는 넣지 않는다(AGENTS). 설계·위험 전문은 [계획](docs/enhanced-assets-plan-20261222.md), DN 진행은 [DN 3.6](LEFT_JOBS.dotnetpj.md#dotnet-asset-upscaling). 완료 기준: Options 「향상된 에셋 사용」의 켜기/끄기·저장·복구, 꺼짐의 기존 화면 불변, 켜짐의 대표 장면 대조, 모든 OS 패키지 동봉, webpj 배포물·번들 불변.
-  - [ ] **EL-14-05 Linux x64 배포본의 두 상태 실행** [장치] (E3016에서 나눔) — 완료 기준: Linux x64 압축 해제본에서 `smoke-enhanced-assets.mjs` 통과. 이 PC의 WSL은 가상 디스크가 없어 시작하지 않는다. UV-5.
-- [ ] **EL-15<a id="el-15"></a> AGENTS 19차 — 단독 실행 Node.js 서버(cpppj `R.exe` 대용, 2026-12-23 AGENTS `4d40ffaef`).** `elecpj/server/netstorm-server.cjs`가 내장 서버와 같은 본체(`elecpj/src/root/`)를 Electron 없이 띄운다. webpj 배포물에는 들어가지 않는다. 완료 기준: 세 판본 Client 접속, 정상 종료·포트 반납, 배포판·소스 배포판 포함과 각 OS 실행.
-  - [ ] **EL-15-09 Linux 배포본의 단독 서버 실제 실행** [장치] (E3014에서 나눔) — 완료 기준: Linux x64 압축 해제본에서 `./run-server.sh` 시작·`stop` 종료 0·포트 반납 기록. 이 PC의 WSL `Ubuntu-26.04`는 2026-12-25 현재 가상 디스크 파일이 없어 시작하지 않는다. UV-5.
+- [x] **EL-14<a id="el-14"></a> 18차 향상된 에셋(2026-12-22 AGENTS `d8598ed8a` 등록).** dotnetpj 18차를 elecpj에 적용한다. 업스케일링 도구(17차)는 DN 전용이므로 DN이 만든 공용 묶음(`assets/enhanced/` 아래, manifest SHA 고정)과 공용 `options.cfg` 키를 그대로 쓰고, 원본 에셋도 함께 배포한다. webpj에는 넣지 않는다(AGENTS). 설계·위험 전문은 [계획](docs/enhanced-assets-plan-20261222.md), DN 진행은 [DN 3.6](LEFT_JOBS.dotnetpj.md#dotnet-asset-upscaling). 완료 기준: Options 「향상된 에셋 사용」의 켜기/끄기·저장·복구, 꺼짐의 기존 화면 불변, 켜짐의 대표 장면 대조, 모든 OS 패키지 동봉, webpj 배포물·번들 불변.
+  - [x] **EL-14-05 Linux x64 배포본의 두 상태 실행(2026-12-27, WSL).** 압축 해제본에서 `smoke-enhanced-assets.mjs`가 통과했다(1920×1080, 꺼짐·켜짐·재시작 복원). WSL에는 쓸 수 있는 GPU가 없어 CPU로 그리는 WebGL2(`--enable-unsafe-swiftshader`)를 켜고 확인했다. 켜지 않으면 확대 없이 1280×720으로 표시되어 두 상태의 화면이 같다. 실제 GPU의 Linux는 보지 않았다. [기록](docs/linux-wsl-check-20261227.md)
+- [x] **EL-15<a id="el-15"></a> AGENTS 19차 — 단독 실행 Node.js 서버(cpppj `R.exe` 대용, 2026-12-23 AGENTS `4d40ffaef`).** `elecpj/server/netstorm-server.cjs`가 내장 서버와 같은 본체(`elecpj/src/root/`)를 Electron 없이 띄운다. webpj 배포물에는 들어가지 않는다. 완료 기준: 세 판본 Client 접속, 정상 종료·포트 반납, 배포판·소스 배포판 포함과 각 OS 실행.
+  - [x] **EL-15-09 Linux 배포본의 단독 서버 실제 실행(2026-12-27, WSL).** 압축 해제본의 `./run-server.sh`가 포트 6800·검색 포트 8998로 시작하고 `stop`에 종료 0, 두 포트가 모두 반납됐다. [기록](docs/linux-wsl-check-20261227.md)
 <a id="el-single-play-check"></a>
 - [x] **EL-SPV-1 Electron 실제 창 싱글플레이 승리·진행 저장 확인(2026-12-11 사용자 결정 등록, 상위 수에 세지 않음).** 개발 실행(EL-SPV-1a E2132)과 새 Windows x64 ZIP 압축 해제본(EL-SPV-1b E2134)에서 각각 새 격리 데이터의 1-1 아군 AI 자연 승리·`Saves/options.cfg` 완료값·별도 프로세스 재시작·실제 1-2 브리핑을 확인했다. 기본 자금·기술·난이도·규칙을 유지했다(E2131 아군 AI 시작 보존 확인). [개발](docs/elecpj-ally-campaign-victory-2132-20261212.md) · [ZIP](docs/elecpj-packaged-ally-victory-2134-20261212.md)
 - **사용자 추가 요구 EL-LPRC-1~3(2026-12-06 등록, 상위 수에 세지 않음, EL-LPRC-1·2 완료 E1922~E1924·E2771, EL-LPRC-3 회전 버튼 실제 창 E2944).** 체크와 완료 기준은 [0.10](#long-press-right-click)에 있다. 웹 공유 입력 변환(WB-LPRC-2)·회전 버튼(WB-LPRC-4) 위에서 `options.cfg` 교차 호환과 편집기·메타맵·실제 창 경로를 확인한다.

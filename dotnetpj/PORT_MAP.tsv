@@ -24,9 +24,9 @@ cpppj/src/client/AiUtilityCommandInput.h	Netstorm.Client/Input/AiUtilityCommandI
 cpppj/src/client/BackgroundGifGump.cpp	Netstorm.Client/Gump/BackgroundGifGump.cs	a168082548e090f2f191e4b83106e7351fbc00ba	L1
 cpppj/src/client/BackgroundGifGump.h	Netstorm.Client/Gump/BackgroundGifGump.cs	a168082548e090f2f191e4b83106e7351fbc00ba	L1
 cpppj/src/client/BitmapFont.cpp	Netstorm.Assets/BitmapFont.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	L1
-cpppj/src/client/BitmapFont.cpp	Netstorm.Client/Display/BitmapFont.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
+cpppj/src/client/BitmapFont.cpp	Netstorm.Client/Display/BitmapFont.cs	fdc3dad192c76bb8d057cb5dac685bd3123cd8cb	port
 cpppj/src/client/BitmapFont.cpp	Netstorm.Game/WindowsBitmapFont.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
-cpppj/src/client/BitmapFont.h	Netstorm.Client/Display/BitmapFont.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
+cpppj/src/client/BitmapFont.h	Netstorm.Client/Display/BitmapFont.cs	fdc3dad192c76bb8d057cb5dac685bd3123cd8cb	port
 cpppj/src/client/BitmapFont.h	Netstorm.Client/Display/OutlineGlyph.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/BitmapFont.h	Netstorm.Game/WindowsBitmapFont.cs	e074cad7f385caf5973f0ae4ee6ee824981e06f9	port
 cpppj/src/client/BurningFrameCapture.cpp	Netstorm.Client/Display/BurningFrameCapture.cs	ab9361f11f2bc7618251f17d047f6d601c5c08fc	port
@@ -1426,7 +1426,7 @@ cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionUp
 cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Children.cs	0cca2c8dd36ebcc2f447722cf16cf35a41d3c31d	port
 cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Drawing.cs	4ee69f4f8f38835ce5b48213e55d98e162636aba	port
 cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Events.cs	4ee69f4f8f38835ce5b48213e55d98e162636aba	port
-cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Root.cs	e2b0cf431c9d4e14c4f667d736149a2705753217	port
+cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.Root.cs	fdc3dad192c76bb8d057cb5dac685bd3123cd8cb	port
 cpppj/src/client/RawProductionControls.cpp	Netstorm.Client/Host/HostProductionWindows.cs	4ee69f4f8f38835ce5b48213e55d98e162636aba	port
 cpppj/src/client/RawProductionControls.cpp	Netstorm.Game/ClientHostGame.ProductionDeck.cs	4ee69f4f8f38835ce5b48213e55d98e162636aba	port
 cpppj/src/client/RawProductionControls.h	Netstorm.Client/Gump/ProductionInventoryBindings.cs	b601503d0edaceed695568b843ef20b828463968	port

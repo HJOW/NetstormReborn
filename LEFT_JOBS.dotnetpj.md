@@ -8,8 +8,8 @@
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| 이 PC에서 바로 할 수 있는 일 | **플레이 경험 재대조 DN-EXP**(최우선), FSR 3.1(확정, DN-FSR31) | [재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss) |
-| 다른 PC·장치가 필요한 일 | Linux(vm-debian-codex), PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
+| 이 PC에서 바로 할 수 있는 일 | **플레이 경험 재대조 DN-EXP**(최우선), FSR 3.1(확정, DN-FSR31), Linux x64(WSL, R10) | [재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
+| 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 16차 중 DLSS 4.5, 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
 
@@ -57,7 +57,7 @@
 1. **DN-EXP 플레이 경험 재대조(최우선).** [0.17](#dn-experience)의 진행 순서를 따른다. 첫 단위는 게임 시계(F-01), 다음은 채취 커서(I-01)다.
 2. **DN-FSR31 FSR 3.1(확정).** 재대조의 [확정] 항목을 끝낸 뒤 [3.5](#dotnet-dlss)의 순서로 한다. 사용자가 순서를 바꾸면 그대로 따른다.
 3. **DN-V1 정기 전체 회귀.** 2.479에서 끝났다. 다음 차례는 2.483 뒤이고 그때 시작 시점을 사용자에게 확인한다. [단일 기준·명령](#regression-next)
-4. **R10 Linux·Mac(후순위).** 해당 장치에 접근할 수 있을 때 [R10 세부 단위](#r10-detail)를 따른다. 사용자 플레이·자연 완주는 연기를 유지한다.
+4. **R10 Linux x64(2026-12-27 사용자 지시로 작업 대상).** 이 PC의 WSL에서 할 수 있다. [R10](#r10-detail)의 R10-01부터 한다. Mac(R10-05)은 장비가 생길 때 한다. 사용자 플레이·자연 완주는 연기를 유지한다.
 
 끝난 재개 항목은 다시 수행하지 않는다. 일본어 글꼴/로딩/지원 문구·대응표는 2.475, AI 자금은 2.474·2.476, 새 ZIP은 2.477, `moddev` 배포는 2.478에서 마감했다. [동기화 요약](#cpp-end-1580)
 
@@ -341,7 +341,7 @@ LAN 선택 창의 `Connect to Multiplayer Server`(IPv4[:포트], 포트를 생�
 | R7 미션 전체·Edit·설정·배포 → M4 | 완료. 자연 승리 뒤의 흐름은 사용자 확인이다. [R7](#r7-detail) |
 | R8 AGENTS 3~20차 | 16차(FSR 3.1 확정·미착수, DLSS 보류) 말고는 구현했다. 모드 개발 문서도 배포판에 넣었다([2.478](docs/dotnet-canon-2478-20261226.md)). [요구사항](#dotnet-r8-requirements) |
 | R9 출력 프레임 기본/향상 | 구현(2.317·2.322)과 배포 ZIP 저장 확인(2.438)까지 했다. 물리 주사율·육안은 사용자 확인이다. [3.3](#dotnet-output-frame-quality) |
-| R10 Linux·Mac | 미착수·후순위. [R10](#r10-detail) |
+| R10 Linux·Mac | Linux x64는 작업 대상(2026-12-27), WSL에서 빌드 성공·실행은 시작 직후 멈춤. Mac은 후순위. [R10](#r10-detail) |
 | R11 로컬 멀티플레이·Outpost | 한 PC에서 할 수 있는 것은 끝났다. 남은 것은 [PC 두 대의 확인](#dn-mp-03)이다. |
 
 <a id="r4-detail"></a>
@@ -392,10 +392,15 @@ R7-01 자동 데모([2.391](docs/dotnet-canon-2391-20261223.md)), R7-02 편집·
 
 <a id="r10-detail"></a>
 
-### 1.7 R10 Linux·Mac(후순위)
+### 1.7 R10 Linux x64(작업 대상)·Mac(후순위)
 
-두 OS 모두 `$HOME/.netstorm/` 아래 `Saves/`·`CustomMaps/`·`logs/`를 쓴다. FSR·시작 로딩 글자·Smacker 디코더·글꼴의 GDI 경로는 지금 Windows 전용이다. Linux는 vm-debian-codex에서 자율로 할 수 있다.
+두 OS 모두 `$HOME/.netstorm/` 아래 `Saves/`·`CustomMaps/`·`logs/`를 쓴다. FSR·시작 로딩 글자·Smacker 디코더·글꼴의 GDI 경로는 지금 Windows 전용이다.
 
+**Linux 작업 환경(2026-12-27 확인).** 이 PC의 WSL2 `Ubuntu-26.04`를 쓴다. .NET SDK와 도구는 관리자 권한 없이 `~/netstorm-linux`에만 풀었고 `~/netstorm-linux/env.sh`로 켠다. 화면(WSLg)·소리 서버·Vulkan 1.4·OpenGL 4.5가 잡히지만 GPU 가속이 아니라 CPU로 그린다. 그래서 동작 확인에는 쓰되 성능과 실제 GPU 확인에는 쓰지 않는다. vm-debian-codex는 이날 응답이 없었다. [확인 기록](docs/linux-wsl-check-20261227.md)
+
+**2026-12-27 결과.** 솔루션 전체 빌드는 오류가 없다. Assets 404건·Upscale 15건 통과, Core는 4,972건 통과·2건 실패다. 실패 2건은 Git 이력과 cpppj 소스를 빼고 옮겨 생긴 것이다(CI의 Ubuntu에서는 통과). **실행하면 시작 직후 "현재 CD 장치는 Windows 전용입니다"로 끝난다**(`WindowsCdPresence.cs`). 메인 메뉴는 아직 보지 못했다.
+
+- [ ] **R10-10 시작을 막는 Windows 전용 장치(첫 작업).** CD 확인 장치부터 Linux용으로 바꾸고, 다음에 막히는 장치를 차례로 찾아 메인 메뉴까지 연다. CD는 Linux에서 "없음"으로 답하면 되는지 cpppj의 CD 없는 경로와 대조한다. 완료 기준: WSL에서 한국어 메인 메뉴 300프레임, 정상 종료 0, 멈춘 장치 목록.
 - [ ] **R10-01 Linux 빌드·게시.** x86-64 게시본에 필요한 SDL2·OpenAL·Vulkan·모드 엔진 라이브러리와 설치 방법을 기록하고 시작 가능한 산출물을 만든다.
 - [ ] **R10-02 Linux 화면·입력·소리.** Vulkan 메인 메뉴 → 1-1 진입 600프레임의 오류 없음과 입력/소리 장치 결과를 기록한다.
 - [ ] **R10-03 Linux 파일 장치.** 사용자 경로·권한·원자 저장·읽기 전용 설치·이름 정규화·대소문자 경로를 확인한다.
@@ -406,7 +411,7 @@ R7-01 자동 데모([2.391](docs/dotnet-canon-2391-20261223.md)), R7-02 편집·
 - [ ] **R10-08 Smacker 대체.** Windows 전용 디코더 경로를 교체하거나 미지원 범위를 명시하고 영상/음향 수명과 언어별 건너뛰기를 확인한다.
 - [ ] **R10-09 모드 엔진 네이티브 배포.** Linux 엔진 라이브러리를 마련하고 적재·공통 적합성·배포 의존성/고지를 확인한다. Windows ARM64 DLL은 DN-V6의 해당 장치에서 확인한다.
 
-R10-04의 네 장치가 한 항목에 묶여 있던 것을 이번 정리에서 R10-06~09로 분리했다. 구현 착수를 뜻하지 않는다.
+R10-04의 네 장치가 한 항목에 묶여 있던 것을 R10-06~09로 분리했다. 권장 순서는 R10-10 → 01 → 02 → 03 → 06~09 → 04다.
 
 GitHub Actions의 Ubuntu에서 전체 빌드는 통과한다. `Netstorm.Client.Tests`는 미션 소리 장치 등이 Windows 전용이라 384건 실패 뒤 프로세스가 139로 끝나 CI의 Linux 시험에서 뺐다(2026-12-27, CM-CI-2). R10-02의 소리·화면 장치를 마련하면 `.github/workflows/ci.yml`의 Linux 시험에 다시 넣는다.
 
