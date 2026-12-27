@@ -75,7 +75,7 @@ public sealed class HostMainMenu : IUiControlLocator
         if (frame < 0 || corners < 0) throw new InvalidDataException("fortGump A01 또는 I 모서리 프레임이 없다");
         var shapes = new Netstorm.Client.Display.ShapeDatabase(startup.Files.ReadAllBytes("d/_shapes.shp"));
         uint typeNumber = (uint)type.RuntimeIndex; BackgroundType = typeNumber;
-        var backgrounds = new List<GumpBackgroundAssetBinding> { new(typeNumber, type.LoadIndex, type.Definition.Frames.Codes.Count, type.Flags1) };
+        var backgrounds = new List<GumpBackgroundAssetBinding> { new(typeNumber, type.LoadIndex, type.Definition.Frames.Codes.Count, type.Flags1, type.Definition.Frames.Find('A', TypeFrameTable.DefaultVariant, 2)) }; // A02는 왼쪽 막대다. 세로가 긴 화면에서 머리 행을 빼고 반복한다(2026-12-28 DN 2.492).
         // 섬 추가 창의 지도 뒤 하늘 무늬(타입 127 mcloud)도 같은 배경 저장소에서 그린다. 2026-12-25 DN 2.464
         if (types.Find("mcloud") is { } sky)
         {

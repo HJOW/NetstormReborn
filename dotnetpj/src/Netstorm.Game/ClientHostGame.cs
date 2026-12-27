@@ -336,6 +336,7 @@ public sealed partial class ClientHostGame : Game
             ReleaseNativeEditorPackets();
             _connections.ShutdownDevices();
             _nativeMetaTransport?.Dispose(); _nativeMetaTransport = null;
+            _nodeServer?.Dispose(); _nodeServer = null; // 연결을 먼저 닫은 뒤 이 게임이 연 서버를 끝낸다. 2026-12-28 R10-11
             _nativeEditorTransport?.Dispose(); _nativeEditorTransport = null;
             // 전체 HUD의 파생 분배와 소유 노드를 자식 공장보다 먼저 반납한다.
             ReleaseNativeUberRoot();

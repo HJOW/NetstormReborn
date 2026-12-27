@@ -55,6 +55,7 @@ NetStorm Reborn (dotnetpj) - Linux x86-64
 - 필요한 시스템 라이브러리: Vulkan(libvulkan.so.1) 또는 OpenGL, FreeType(libfreetype.so.6), PulseAudio·PipeWire·ALSA 가운데 하나.
 - 저장과 설정, 로그는 ~/.netstorm 에 만들어집니다.
 - 모드 파일을 고르는 창은 zenity 나 kdialog 를 씁니다.
+- 로컬 멀티플레이 서버를 이 컴퓨터에서 열려면 Node.js 22.13 이상이 필요합니다(https://nodejs.org). 다른 컴퓨터가 연 서버에 들어갈 때는 필요 없습니다.
 
 [English]
 1. Install the .NET 10 runtime. https://dotnet.microsoft.com/download/dotnet/10.0
@@ -62,6 +63,7 @@ NetStorm Reborn (dotnetpj) - Linux x86-64
 - System libraries: Vulkan (libvulkan.so.1) or OpenGL, FreeType (libfreetype.so.6), and PulseAudio, PipeWire or ALSA.
 - Saves, settings and logs go to ~/.netstorm.
 - The mod file dialog uses zenity or kdialog.
+- Opening a local multiplayer server on this computer needs Node.js 22.13 or later (https://nodejs.org). Joining a server on another computer does not.
 
 https://github.com/HJOW/NetstormReborn
 TEXT
@@ -73,6 +75,7 @@ done
 for name in libNetstormSmacker.so libNetstormScript.so; do
     if [ ! -e "$stage/$name" ]; then echo "주의: $name 이 없어 이 배포판에서는 해당 기능(인트로 영상 또는 모드)이 꺼집니다."; fi
 done
+if [ ! -e "$stage/lan-server/app/dist/root-host.cjs" ]; then echo '주의: 서버 묶음이 없어 이 배포판에서는 로컬 멀티플레이 서버를 열 수 없습니다. npm --prefix elecpj run build:host 뒤 다시 만드세요.'; fi
 mkdir -p "$(dirname -- "$output")"
 tar -C "$work" -czf "$output" NetstormReborn
 echo "만들었습니다: $output"

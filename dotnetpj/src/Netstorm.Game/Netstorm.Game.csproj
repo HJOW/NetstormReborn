@@ -68,6 +68,17 @@
       <Content Include="@(LinuxNativeLibrary)" TargetPath="%(LinuxNativeLibrary.Filename)%(LinuxNativeLibrary.Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
+  <!-- Windows 밖에서 방을 여는 Node.js 서버다. 서버 묶음(elecpj의 npm run build:host 결과)이 있을 때만 넣는다. 2026-12-28 R10-11(2.492) -->
+  <PropertyGroup>
+    <LanServerSource>$(MSBuildProjectDirectory)/../../../elecpj</LanServerSource>
+    <LanServerTemplates>$(MSBuildProjectDirectory)/../../../cpppj/assets/server</LanServerTemplates>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OS)' != 'Windows_NT' And Exists('$(LanServerSource)/app/dist/root-host.cjs')">
+    <Content Include="$(LanServerSource)/server/netstorm-server.cjs" Link="lan-server/server/netstorm-server.cjs" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(LanServerSource)/main/root-*.js;$(LanServerSource)/main/local-root-service.js;$(LanServerSource)/main/app-paths.js;$(LanServerSource)/main/user-data-root.js" LinkBase="lan-server/main" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(LanServerSource)/app/dist/root-host.cjs" Link="lan-server/app/dist/root-host.cjs" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(LanServerTemplates)/*.server" LinkBase="lan-server/templates/server" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" />
     <!-- 2026-12-22 DN-GFX-2: Windows DirectX 12 스왑체인·셰이더 경로 -->

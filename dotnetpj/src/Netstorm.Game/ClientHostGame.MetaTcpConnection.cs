@@ -51,7 +51,9 @@ public sealed partial class ClientHostGame
             Broadcast = packet => { _ = udp.Broadcast(packet, unchecked((uint)_nsInfoGlobals.RootServerBroadcastPort.Value)); },
             Progress = () => ShowNativeMetaSearchProgress("Searching for local %s server.", true),
             Palette = () => ChangeNativeFortPalette(System.Text.Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("chalPal") + '\0')),
-            ServerWindowExists = WindowsLocalServerProcess.RootServerWindowExists,
+            // Windows 밖에서는 서버 창이 없으므로 포트로 본다. 2026-12-28 R10-11
+            ServerWindowExists = OperatingSystem.IsWindows() ? WindowsLocalServerProcess.RootServerWindowExists
+                : () => NodeLocalServerProcess.PortInUse(startup.Configuration.GetInt("rootServerBasePort")),
         };
         return ClientMetaSearchState.Run(selected, _localState.State, new() { Search = search, Random = _crtRandom });
     }
@@ -76,6 +78,7 @@ public sealed partial class ClientHostGame
             throw new InvalidOperationException("메타 서버 실행의 실제 현재 상태 계약");
         var startup = _startup ?? throw new InvalidOperationException("메타 서버 실행의 실제 설정 없음");
         var source = EnsureNativeMetaTransport();
+        if (!OperatingSystem.IsWindows()) return RunNativeNodeServerLaunch();
         return ClientLocalServerLaunch.Run(_localState.State, new()
         {
             Progress = () => ShowNativeMetaSearchProgress("Becoming local %s server.", true),
@@ -86,6 +89,34 @@ public sealed partial class ClientHostGame
             Exists = path => WindowsLocalServerProcess.IsRebuilt(path) ? 1u : 0u,
             Launch = (path, arguments, wait) => { _ = WindowsLocalServerProcess.Start(path, arguments, wait, startup.Files.BaseDirectory); },
         });
+    }
+
+    /// <summary>이 게임이 연 Node.js 서버다. Windows에서는 쓰지 않는다.</summary>
+    private NodeLocalServerProcess? _nodeServer;
+    /// <summary>방을 열지 못했을 때 메인 메뉴에 한 번 띄울 문장이다. 없으면 null이다.</summary>
+    private string? _nodeServerNotice;
+
+    /// <summary>R.exe가 없는 운영체제에서 State37을 실행한다. 열 수 없으면 이유를 예약하고 기존 접속 실패 State20으로 메뉴에 돌아간다.</summary>
+    /// <remarks>후보 순서와 다음 상태는 원문 State37 그대로이고 실행 장치만 다르다. 2026-12-28 DN 2.492 R10-11에서 추가했다.</remarks>
+    private LocalMissionParentResult RunNativeNodeServerLaunch()
+    {
+        var startup = _startup ?? throw new InvalidOperationException("메타 서버 실행의 실제 설정 없음"); var source = EnsureNativeMetaTransport();
+        _nodeServer ??= new NodeLocalServerProcess(AppContext.BaseDirectory);
+        NodeServerProblem problem = _nodeServer.Find(); bool started = false;
+        LocalMissionParentResult result = ClientLocalServerLaunch.Run(_localState.State, new()
+        {
+            Progress = () => ShowNativeMetaSearchProgress("Becoming local %s server.", true),
+            CloseDiscovery = () => { source.Udp.Close(); _connections.Registry.DisconnectNative(13, _surfaceGlobals.Storage.AssertDisplay); },
+            Executable = () => NodeLocalServerProcess.ScriptPath(AppContext.BaseDirectory), Format = (_, script) => script,
+            Exists = _ => problem == NodeServerProblem.None ? 1u : 0u,
+            Launch = (_, _, _) => started = _nodeServer.Start(startup.Configuration.GetInt("rootServerBasePort"), unchecked((int)(uint)_nsInfoGlobals.RootServerBroadcastPort.Value)),
+        });
+        if (started) return result;
+        if (problem == NodeServerProblem.None) problem = NodeServerProblem.MissingServer;
+        ErrorLog.Note("로컬 서버를 열지 못함: " + problem + "\n" + _nodeServer.LastOutput());
+        _nodeServerNotice = NodeLocalServerProcess.Message(problem, ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage")));
+        EnsureNativeStateDispatcher().Request(20);
+        return result;
     }
 
     /// <summary>현재 State38의 실제 로컬 주소와 같은 TCP·상태 장치를 연결한다.</summary>

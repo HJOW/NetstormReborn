@@ -60,7 +60,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 ## Remaining work
 
 - **cpppj:** All permitted automated work is finished. The user's checks remain (natural playthrough, physical LAN, physical screen and sound, translated sentences, playing against the improved AI). Running CD 10.72, Korean glyph sharpness and a long-press substitute for piece rotation are on hold.
-- **dotnetpj:** On Linux x64, menus, missions and battles work; the intro movie, mods and opening a LAN room remain. Running on macOS also remains, and DLSS 4.5 is on hold. FSR 3.1 and FSR 1.0 can be chosen under Options → Upscaling Method. The user's checks also remain (playing missions through, playing the distribution build, translated sentences, a physical LAN).
+- **dotnetpj:** On Linux x64, menus, missions, battles and opening a LAN room work; the intro movie and mods remain. Running on macOS also remains, and DLSS 4.5 is on hold. FSR 3.1 and FSR 1.0 can be chosen under Options → Upscaling Method. The user's checks also remain (playing missions through, playing the distribution build, translated sentences, a physical LAN).
 - **webpj:** All work that can be done automatically is finished. A new public deployment and the user's checks remain (completion of some missions, translated sentences, physical display and sound, real touch devices).
 - **elecpj:** Nearly all work that can be done automatically is finished. Meta battles on two PCs, connections from another network, FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks of unit and bridge editing and of play remain.
 

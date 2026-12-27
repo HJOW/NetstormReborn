@@ -108,6 +108,8 @@ public sealed partial class ClientHostGame
     private void ShowNativeDirectMetaFailure()
     {
         if (_directMeta.TakeFailure()) ShowNativeDirectMetaNotice("Multiplayer server connection failed. Check the address and port.");
+        // Linux에서 방을 열지 못한 이유다. 이미 현재 언어 문장이다. 2026-12-28 R10-11
+        if (_nodeServerNotice is { } notice) { _nodeServerNotice = null; ShowNativeDirectMetaNotice(notice); }
     }
 
     /// <summary>번역한 한 줄 안내와 OK 단추를 가진 알림 창을 연다.</summary>
