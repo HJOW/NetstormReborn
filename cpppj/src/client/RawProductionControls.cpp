@@ -167,9 +167,9 @@ struct RawProductionControls::Impl {
     void Style(std::uint32_t token,std::string_view value) { auto& n=*Text(token);menus.StyleBackend().Parse(n.head,value,n.textContext); }
     // 원본43da10의 단계색·그림·점멸과 깊이 보존이다.
     void BudgetText() {
-        const auto color=budget.amount<1001 ? 'r' : budget.amount<2001 ? 'y' : 'w';const auto text="~3~E~"+std::string(1,color)+std::to_string(budget.amount)+"~[I"+std::to_string(backgroundType)+".3]";
+        const auto color=budget.amount<1001 ? 'r' : budget.amount<2001 ? 'y' : 'w';const auto text="~E~"+std::string(1,color)+std::to_string(budget.amount)+"~[I"+std::to_string(backgroundType)+".3]";
         menus.TextBackend().Clear(budgetToken);const auto depth=budget.depth;common.tree.Push(budgetToken);
-        if (!(budget.flash&1)) { Style(budgetToken,editor ? std::string_view{} : std::string_view(text));if (!editor) menus.TextBackend().Fit(budgetToken); }
+        if (!(budget.flash&1)) { if (!editor) budget.textContext[1]=FontStore::kStormPowerSlot; /* 원본~3과 같은 크기이며 한국어·일본어에서도 굵기를 지킨다(2026-12-27 CP1585). */ Style(budgetToken,editor ? std::string_view{} : std::string_view(text));if (!editor) menus.TextBackend().Fit(budgetToken); }
         common.tree.Attach(budgetToken,0,2,0,2);budget.depth=depth;common.changed();
     }
     // 같은 실제 배경 생성자의 TYPE/SHP 정보로 자식을 만든다.

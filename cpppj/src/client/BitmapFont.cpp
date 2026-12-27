@@ -360,11 +360,13 @@ void FontStore::Rebuild(std::optional<std::string_view> requested) {
 std::string_view FontStore::CurrentFace() const { return {currentFace_.data(),static_cast<std::size_t>(std::find(currentFace_.begin(),currentFace_.end(),'\0')-currentFace_.begin())}; }
 // 캐시 내부의 tmHeight 대신 원본의 CreateFontA 요청 높이 전역을 읽는다.
 int FontStore::LogicalHeight(int slot) {
+    if (slot==kStormPowerSlot) return kHeights[kTitleSlot]; // 스톰파워 숫자는 제목 슬롯과 같은 크기다(2026-12-27 CP1585).
     if (slot<0 || slot>=static_cast<int>(kHeights.size())) throw std::invalid_argument("Gump 글꼴 슬롯 범위 오류");
     return kHeights[static_cast<std::size_t>(slot)];
 }
 // 원본이 만들지 않는 조합을 GDI fallback으로 채우지 않는다.
 bool FontStore::Available(int slot,FontStyle style) {
+    if (slot==kStormPowerSlot) return style==FontStyle::Normal; // 제목 슬롯처럼 보통 스타일만 있다.
     return slot>=0 && slot<7 && slot!=2 && static_cast<std::size_t>(style)<kStyles.size() &&
         ((slot!=1 && slot!=3 && slot!=4) || style==FontStyle::Normal);
 }
@@ -376,10 +378,12 @@ void FontStore::SetUserCacheDirectory(std::filesystem::path directory) {
 const BitmapFont& FontStore::Get(int slot, FontStyle style) {
     const auto index = static_cast<std::size_t>(style);
     if (!Available(slot,style)) throw std::invalid_argument("Unavailable font slot/style");
-    auto& font = (extendedRegularWeight_ ? regularFonts_ : fonts_)[static_cast<std::size_t>(slot)][index]; // 한일 일반체와 원본 캐시를 각자 유지한다.
+    const bool regular=extendedRegularWeight_ && slot!=kStormPowerSlot; // 스톰파워 숫자만 한국어·일본어에서도 원래 굵기를 쓴다(2026-12-27 CP1585).
+    if (slot==kStormPowerSlot) slot=kTitleSlot; // 원본 표의 제목 글꼴 객체를 함께 쓴다.
+    auto& font = (regular ? regularFonts_ : fonts_)[static_cast<std::size_t>(slot)][index]; // 한일 일반체와 원본 캐시를 각자 유지한다.
     if (!font) {
         const std::string face = slot == 1 ? "Courier New" : face_;
-        const auto literal=(extendedRegularWeight_ ? "!1101-regular-" : "!")+face+"."+kStyles[index]+"."+std::to_string(kHeights[slot])+"."+std::to_string(extendedRegularWeight_ ? 400 : kWeights[slot])+".chfnt";const std::array<o::FileNamePart,2> parts{{{-2,"d"},{-3,literal}}};const std::string path(files_.FileNameOwner()->Format(parts)); // 기존 원본 캐시와 한일 일반체 파일명을 분리한다.
+        const auto literal=(regular ? "!1101-regular-" : "!")+face+"."+kStyles[index]+"."+std::to_string(kHeights[slot])+"."+std::to_string(regular ? 400 : kWeights[slot])+".chfnt";const std::array<o::FileNamePart,2> parts{{{-2,"d"},{-3,literal}}};const std::string path(files_.FileNameOwner()->Format(parts)); // 기존 원본 캐시와 한일 일반체 파일명을 분리한다.
         if (userCache_) { // 5차: 사용자 캐시를 먼저 읽는다(설치 폴더가 읽기 전용이어도 한 번 만든 글꼴 캐시를 재사용한다).
             try { if (const auto bytes=LoadNativeFontCache(*userCache_,literal)) font=std::make_unique<BitmapFont>(*bytes); }
             catch (const std::runtime_error&) { /* 손상된 사용자 캐시는 아래 설치 캐시/GDI 재생성으로 처리하고 지우지 않는다. */ }
@@ -387,7 +391,7 @@ const BitmapFont& FontStore::Get(int slot, FontStyle style) {
         try { if (!font) if (const auto bytes=LoadNativeFontCache(files_,path)) font=std::make_unique<BitmapFont>(*bytes); } // 설치에 함께 배포된 기존 d 캐시는 읽기 전용으로 계속 사용한다.
         catch (const std::runtime_error&) { /* 기존 호스트의 손상 캐시 물리/metrics 검증 실패는 같은 GDI 재생성으로 처리한다. */ }
         if (!font) {
-            font=BitmapFont::Generate(face,kHeights[slot],extendedRegularWeight_ ? 400 : style==FontStyle::Bold ? kWeights[slot]+(slot==0 ? 100:700):kWeights[slot],style);
+            font=BitmapFont::Generate(face,kHeights[slot],regular ? 400 : style==FontStyle::Bold ? kWeights[slot]+(slot==0 ? 100:700):kWeights[slot],style);
             if (userCache_) { // 5차: 새 캐시는 사용자 폴더에만 쓴다. 쓰기 실패는 이미 만든 메모리 글꼴을 유지한다.
                 try { platform::UserDataRoot::EnsureDirectory(userCacheDirectory_);static_cast<void>(SaveNativeFontCache(*userCache_,literal,font->CacheBytes())); }
                 catch (const std::exception&) { /* 캐시는 성능용이므로 저장 실패가 게임 시작을 막지 않는다. */ }
@@ -395,7 +399,7 @@ const BitmapFont& FontStore::Get(int slot, FontStyle style) {
         }
     }
     if (!extendedFace_.empty() && !font->HasExtended()) { // 6차: 한글 글꼴을 같은 높이/굵기/스타일로 맞춘다.
-        const int weight = extendedRegularWeight_ ? 400 : style == FontStyle::Bold ? kWeights[slot] + (slot == 0 ? 100 : 700) : kWeights[slot]; // 한국어·일본어는 굵은 슬롯과 스타일도 일반체로 출력한다.
+        const int weight = regular ? 400 : style == FontStyle::Bold ? kWeights[slot] + (slot == 0 ? 100 : 700) : kWeights[slot]; // 한국어·일본어는 굵은 슬롯과 스타일도 일반체로 출력한다.
         const auto& file = weight >= 700 && !extendedBoldFontFile_.empty() ? extendedBoldFontFile_ : extendedFontFile_;
         font->ConfigureExtended({extendedFace_, file, kHeights[slot], weight, style == FontStyle::Italic, style == FontStyle::Underline, style == FontStyle::Strikeout});
     }

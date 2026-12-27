@@ -146,6 +146,25 @@ public sealed class RegularWeightFontTests
         Assert.Equal(1, generated);
     }
 
+    /// <summary>스톰파워 슬롯은 한일 일반 굵기에서도 원래 제목 글꼴을 쓰고, 제목 슬롯 자체는 일반 굵기로 남는지 검사한다. 2026-12-27 DN 2.481.</summary>
+    [Fact]
+    public void StormPowerSlotKeepsTitleWeightInRegularLanguages()
+    {
+        var generated = new List<(int Height, int Weight)>();
+        var store = new FontStore(_ => null, "Arial", (_, height, weight, _) => { generated.Add((height, weight)); return GumpFontFixture.PixelFont(); });
+        store.SetExtendedFace(KoreanFontFamily.Name, KoreanFontFamily.RegularFile, KoreanFontFamily.BoldFile, regularWeight: true);
+        BitmapFont title = store.Get(3), money = store.Get(FontStore.StormPowerSlot);
+        Assert.Equal(new[] { (20, FontStore.RegularWeight), (20, 700) }, generated);
+        Assert.NotSame(title, money);
+        Assert.Equal("d/!Arial.normal.20.700.chfnt", store.CachePath(FontStore.StormPowerSlot));
+        Assert.Equal("d/!1101-regular-Arial.normal.20.400.chfnt", store.CachePath(3));
+        Assert.Equal(FontStore.LogicalHeight(3), FontStore.LogicalHeight(FontStore.StormPowerSlot));
+        Assert.False(FontStore.Available(FontStore.StormPowerSlot, FontStyle.Bold));
+        // 다른 언어에서는 제목 슬롯과 같은 객체라 화면이 달라지지 않는다.
+        store.SetExtendedFace(KoreanFontFamily.Name, KoreanFontFamily.RegularFile, KoreanFontFamily.BoldFile);
+        Assert.Same(money, store.Get(3)); Assert.Same(money, store.Get(FontStore.StormPowerSlot));
+    }
+
     /// <summary>한일 일반체로 글꼴을 다시 만들 때 두 캐시 표를 모두 비우고 현재 일반 굵기로 18개를 다시 만드는지 검사한다.</summary>
     [Fact]
     public void RebuildClearsBothTablesAndRecreatesRegularWeight()

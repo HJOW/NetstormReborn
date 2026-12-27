@@ -73,6 +73,7 @@ using FontFaceEnumeration=std::function<void(const FontFaceVisitor&)>; //실제 
 // 요청한 이름·크기의 글꼴을 읽어 캐시하는 저장소이다.
 class FontStore {
 public:
+    static constexpr int kStormPowerSlot=7; // 스톰파워 숫자용 추가 슬롯이다. 제목 슬롯3과 같은 글꼴이며 한국어·일본어의 일반 굵기 규칙을 받지 않는다. 원본에 없는 번호라 `~숫자`로는 고를 수 없다(2026-12-27 사용자 요청, CP1585).
     // 원본 기본 글꼴 슬롯을 초기화한다. 파일 시스템은 이 객체보다 오래 살아야 한다.
     FontStore(const o::BaseFileSystem& files,std::string face,FontFaceEnumeration enumerate={});
     std::optional<std::string_view> FaceAt(std::int32_t index) const; //4a2df0의 현재 목록 인덱스다. 음수는 원문 assert 영역의 호스트 오류, 양수 범위 밖은 NULL이다.
@@ -87,6 +88,7 @@ public:
     // 10.78 초기화가 실제로 만드는 슬롯/스타일 조합인지 확인한다. 빈 조합은 Gump 측정에서 폭 0이다.
     static bool Available(int slot,FontStyle style);
 private:
+    static constexpr int kTitleSlot=3; // 스톰파워 슬롯이 빌리는 원본 제목 슬롯이다.
     // files_: 디스크·보조 디렉터리·아카이브 순서로 게임 파일을 찾는 파일 시스템 (o::BaseFileSystem).
     const o::BaseFileSystem& files_;
     // face_: GDI 글꼴 생성에 요청할 글꼴 이름.

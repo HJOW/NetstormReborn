@@ -1,3 +1,4 @@
+using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 
 namespace Netstorm.Client.Host; // 생산 부모/예산의 실제 생성과 재부착 순서다.
@@ -44,10 +45,11 @@ public sealed partial class HostProductionWindows
     /// <summary>같은 owner 범위에서 실제 자식 생성/부착을 실행한다.</summary>
     private void Owned(Action action) => _tree.WithNodeOwner(this, () => { action(); return 0; });
     /// <summary>예산의 단계색/아이콘·점멸·실제 문자 Fit와 원문 깊이를 보존한다.</summary>
+    /// <remarks>글꼴은 원본 <c>~3</c>과 같은 크기의 스톰파워 슬롯이다. 한국어·일본어에서도 숫자를 굵게 유지하려고 2026-12-27 DN 2.481에서 바꿨다.</remarks>
     private void BudgetText()
     {
-        char color = _budget.Amount < 1001 ? 'r' : _budget.Amount < 2001 ? 'y' : 'w'; string text = "~3~E~" + color + _budget.Amount + "~[I" + _globals.BackgroundType + ".3]"; _text.Single.Clear(_root.Budget); var depth = _budget.Depth; _tree.Tree.Push(_root.Budget);
-        if ((_budget.Flash & 1) == 0) { bool editor = _context.Gameplay.World.Editor != 0; Style(_root.Budget, editor ? "" : text); if (!editor) _text.Single.Fit(_root.Budget); }
+        char color = _budget.Amount < 1001 ? 'r' : _budget.Amount < 2001 ? 'y' : 'w'; string text = "~E~" + color + _budget.Amount + "~[I" + _globals.BackgroundType + ".3]"; _text.Single.Clear(_root.Budget); var depth = _budget.Depth; _tree.Tree.Push(_root.Budget);
+        if ((_budget.Flash & 1) == 0) { bool editor = _context.Gameplay.World.Editor != 0; if (!editor) _budget.TextContext[1] = FontStore.StormPowerSlot; Style(_root.Budget, editor ? "" : text); if (!editor) _text.Single.Fit(_root.Budget); }
         _tree.Tree.Attach(_root.Budget, 0, 2, 0, 2); _budget.Depth = depth; _devices.Changed();
     }
     /// <summary>같은 가상 부착을 분배하고 현재 실제 자식만 Push→크기→재부착한다.</summary>

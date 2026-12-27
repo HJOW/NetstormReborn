@@ -337,6 +337,12 @@ public sealed class FontStore
     private static readonly string[] Styles = ["normal", "italic", "bold", "strikeout", "underline"];
     /// <summary>한국어·일본어 화면의 라틴·확장 글리프에 쓰는 일반 굵기다.</summary>
     public const int RegularWeight = 400;
+    /// <summary>스톰파워 숫자용 추가 슬롯이다. 제목 슬롯3과 같은 글꼴이며 한국어·일본어에서도 원래 굵기 700을 지킨다.</summary>
+    /// <remarks>사용법은 글자 문맥의 글꼴 번호에 넣는 것이다. 원본에 없는 번호라 <c>~숫자</c> 명령으로는 고를 수 없다.
+    /// 일반 굵기 규칙(DN-FONT-1)이 숫자까지 얇게 만들어 2026-12-27 사용자 요청으로 DN 2.481에서 추가했다.</remarks>
+    public const int StormPowerSlot = 7;
+    /// <summary>스톰파워 슬롯이 빌리는 원본 제목 슬롯이다.</summary>
+    private const int TitleSlot = 3;
     /// <summary>한일 일반체 캐시 파일의 별도 접두다. 원본 캐시를 덮어쓰지 않는다.</summary>
     private const string RegularCachePrefix = "!1101-regular-";
     /// <summary>보호 원본/아카이브의 읽기 전용 파일 공급 경계.</summary>
@@ -374,35 +380,39 @@ public sealed class FontStore
         ArgumentNullException.ThrowIfNull(read); ArgumentNullException.ThrowIfNull(generate); _read = read; _face = face.Length == 0 ? "Arial" : face; _generate = generate;
     }
     /// <summary>캐시 tmHeight와 별개인 원본의 논리 슬롯 높이.</summary>
-    public static int LogicalHeight(int slot) => slot >= 0 && slot < Heights.Length ? Heights[slot] : throw new ArgumentException("Gump 글꼴 슬롯 범위 오류");
+    public static int LogicalHeight(int slot) => slot == StormPowerSlot ? Heights[TitleSlot] : slot >= 0 && slot < Heights.Length ? Heights[slot] : throw new ArgumentException("Gump 글꼴 슬롯 범위 오류");
     /// <summary>원본10.78 초기화가 실제 만드는 조합. 나머지를 생성으로 채우지 않는다.</summary>
-    public static bool Available(int slot, FontStyle style) => slot >= 0 && slot < 7 && slot != 2 && (uint)style < Styles.Length && ((slot != 1 && slot != 3 && slot != 4) || style == FontStyle.Normal);
+    public static bool Available(int slot, FontStyle style) => slot == StormPowerSlot ? style == FontStyle.Normal : slot >= 0 && slot < 7 && slot != 2 && (uint)style < Styles.Length && ((slot != 1 && slot != 3 && slot != 4) || style == FontStyle.Normal);
     /// <summary>캐시 파일의 원본 경로. Bold도 원래 슬롯 굵기로 파일 이름을 만든다. 한일 일반체는 별도 접두와 400을 쓴다.</summary>
     public string CachePath(int slot, FontStyle style = FontStyle.Normal)
     {
         if (!Available(slot, style)) throw new ArgumentException("없는 글꼴 슬롯/스타일");
-        string prefix = _regularWeight ? RegularCachePrefix : "!";
-        int weight = _regularWeight ? RegularWeight : Weights[slot];
+        bool regular = UsesRegular(slot); if (slot == StormPowerSlot) slot = TitleSlot;
+        string prefix = regular ? RegularCachePrefix : "!";
+        int weight = regular ? RegularWeight : Weights[slot];
         return $"d/{prefix}{(slot == 1 ? "Courier New" : _face)}.{Styles[(int)style]}.{Heights[slot]}.{weight}.chfnt";
     }
+    /// <summary>이 슬롯이 현재 한일 일반체를 쓰는지다. 스톰파워 슬롯만 언제나 원래 굵기다.</summary>
+    private bool UsesRegular(int slot) => _regularWeight && slot != StormPowerSlot;
     /// <summary>슬롯·스타일에 요청할 GDI 굵기다. 한일 일반체는 굵은 스타일도 400이다.</summary>
     private int RequestedWeight(int slot, FontStyle style) =>
-        _regularWeight ? RegularWeight : style == FontStyle.Bold ? Weights[slot] + (slot == 0 ? 100 : 700) : Weights[slot];
+        slot == StormPowerSlot ? Weights[TitleSlot] : _regularWeight ? RegularWeight : style == FontStyle.Bold ? Weights[slot] + (slot == 0 ? 100 : 700) : Weights[slot];
     /// <summary>한 번만 캐시를 읽거나 생성한다. 손상 캐시의 파일 오류는 메모리 생성으로 대체한다.</summary>
     public BitmapFont Get(int slot = 0, FontStyle style = FontStyle.Normal)
     {
         if (!Available(slot, style)) throw new ArgumentException("없는 글꼴 슬롯/스타일"); int index = (int)style;
         // 한일 일반체와 다른 언어 원본은 서로 다른 표를 써서 언어 전환 때 기존 글꼴을 보존한다.
-        BitmapFont?[,] table = _regularWeight ? _regularFonts : _fonts;
-        BitmapFont? font = table[slot, index];
+        // 스톰파워 슬롯은 언어와 관계없이 원본 표의 제목 글꼴 객체를 함께 쓴다.
+        BitmapFont?[,] table = UsesRegular(slot) ? _regularFonts : _fonts; int source = slot == StormPowerSlot ? TitleSlot : slot;
+        BitmapFont? font = table[source, index];
         if (font is null)
         {
             if (_read(CachePath(slot, style)) is { } bytes)
             {
                 try { font = new(bytes); } catch (InvalidDataException) { /* 원본도 손상 캐시를 GDI로 다시 만든다. */ }
             }
-            font ??= _generate(slot == 1 ? "Courier New" : _face, Heights[slot], RequestedWeight(slot, style), style);
-            table[slot, index] = font;
+            font ??= _generate(slot == 1 ? "Courier New" : _face, Heights[source], RequestedWeight(slot, style), style);
+            table[source, index] = font;
         }
         // 같은 높이/굵기/스타일로 확장 글꼴을 맞춘다.
         if (!string.IsNullOrEmpty(_extendedFace) && !font.HasExtended())
@@ -410,7 +420,7 @@ public sealed class FontStore
             int weight = RequestedWeight(slot, style);
             // 일반 파일과 굵은 파일을 둘 다 넘겨야 굵은 파일에 없는 글자를 일반 파일에서 찾는다. 굵은 파일을 일반 자리에도 넣어
             // 갈무리11 굵은체에 없는 일본어가 빈칸이던 것을 2026-12-19 2.316에서 고쳤다.
-            font.ConfigureExtended(_extendedFace, _extendedFile, Heights[slot], weight, style == FontStyle.Italic, style == FontStyle.Underline, style == FontStyle.Strikeout, _extendedBoldFile, _outline);
+            font.ConfigureExtended(_extendedFace, _extendedFile, Heights[source], weight, style == FontStyle.Italic, style == FontStyle.Underline, style == FontStyle.Strikeout, _extendedBoldFile, _outline);
         }
         return font;
     }

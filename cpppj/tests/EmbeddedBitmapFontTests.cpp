@@ -148,6 +148,20 @@ TEST_CASE(KoreanBitmap_RegularLanguageKeepsSeparateLatinCache) {
     store.SetExtendedFace("Noto Sans JP",FindJapaneseFontFile({FontRepo()}),{},true);CHECK(store.Get(0,FontStyle::Normal).CacheBytes()==expected->CacheBytes());
 }
 
+// 스톰파워 숫자 슬롯은 한국어·일본어에서도 원래 제목 글꼴(굵기700)을 쓰고 제목 슬롯은 일반 굵기로 남는다(2026-12-27 CP1585).
+TEST_CASE(KoreanBitmap_StormPowerSlotKeepsTitleWeight) {
+    using namespace netstorm::client;
+    const auto root=FontRepo()/"cpppj/build/test-data/storm-power-weight";std::filesystem::create_directories(root/"d");
+    netstorm::o::BaseFileSystem files(root);FontStore store(files,"Arial",[](const auto&) {});store.SetUserCacheDirectory(root/"cache");
+    const auto regular=FontRepo()/"fonts"/kKoreanFontRegularFile,bold=FontRepo()/"fonts"/kKoreanFontBoldFile;
+    store.SetExtendedFace(kKoreanFontFamily,regular,bold,true);
+    const auto expected=BitmapFont::Generate("Arial",20,700,FontStyle::Normal),thin=BitmapFont::Generate("Arial",20,400,FontStyle::Normal);
+    CHECK(store.Get(FontStore::kStormPowerSlot).CacheBytes()==expected->CacheBytes() && store.Get(3).CacheBytes()==thin->CacheBytes());
+    CHECK(expected->CacheBytes()!=thin->CacheBytes());
+    CHECK(FontStore::LogicalHeight(FontStore::kStormPowerSlot)==FontStore::LogicalHeight(3) && !FontStore::Available(FontStore::kStormPowerSlot,FontStyle::Bold));
+    store.SetExtendedFace(kKoreanFontFamily,regular,bold);CHECK(&store.Get(3)==&store.Get(FontStore::kStormPowerSlot)); // 다른 언어에서는 제목 슬롯과 같은 글꼴이라 화면이 달라지지 않는다.
+}
+
 // SFNT 디렉터리나 참조 테이블이 잘리면 예외로 거부한다. 보호 파일의 바이트는 수정하지 않는다.
 TEST_CASE(KoreanBitmap_TruncatedFontIsRejected) {
     using namespace netstorm::client;
