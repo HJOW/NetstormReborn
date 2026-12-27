@@ -97,13 +97,13 @@ public sealed partial class ClientHostGame
             Title = token => menus.Controls.AddTitle(Encoding.Latin1.GetBytes(tree.ReadOwnedText(token))),
             Entry = (_, _, topic, _, _, _) => menus.Controls.AddText(Encoding.Latin1.GetBytes(topic), 0, 0),
             AttachMenu = (x, y, parent) => { uint current = menus.Menu.TakeCurrent(); menus.Widgets.Attach(current, x, y, parent, 0); _menuDirty = true; },
-            Sound = name => _buttonSound?.PlayByName(name),
+            Sound = name => _missionAudio?.PlayGlobal(name),
         });
         _productionHelp = help;
         var devices = new HostProductionDevices
         {
             Now = () => _clock.NowSeconds,
-            Sound = name => _buttonSound?.PlayByName(name),
+            Sound = name => _missionAudio?.PlayGlobal(name),
             Tell = target => _menuInput?.ShowTell(target),
             ConfigInt = (key, fallback) => { int value = fallback; startup.Configuration.ReadInt(key, ref value); return value; },
             Translate = value => TranslateOuter(value),

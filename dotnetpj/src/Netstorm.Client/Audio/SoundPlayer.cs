@@ -143,6 +143,14 @@ public sealed class SoundPlayer
     /// <summary>현재 한도/원본 적재/복제 사슬을 거쳐 실제 선택 버퍼에 우선·일련·음량을 쓰고 재생한다.</summary>
     public uint Play(uint sound, uint loop, int volume, int pan, uint priority, int limit)
     {
+        uint played = PlayEntry(sound, loop, volume, pan, priority, limit);
+        // 검사 기록은 실제 결과만 관측하며 재생 순서를 바꾸지 않는다. (2026-12-27 DN 2.482)
+        if (Automation.ExperienceTrace.Enabled && sound != 0) Automation.ExperienceTrace.Sound(_list.Name(sound), priority, volume, pan, loop, played != 0, _state.Playing);
+        return played;
+    }
+    /// <summary>재생 관문부터 장치 재생까지의 원문 본체다. 재생한 항목을, 관문에서 막히면 0을 돌려준다.</summary>
+    private uint PlayEntry(uint sound, uint loop, int volume, int pan, uint priority, int limit)
+    {
         if (!_state.Initialized || sound == 0 || !_state.Enabled) return 0;
         if (priority == 0 && _state.MaxPlaying != 0 && _state.Playing >= _state.MaxPlaying) return 0;
         string file = _list.Edition == OriginalEdition.Patch1078 ? @".\Sound.cpp" : "sound.cpp";

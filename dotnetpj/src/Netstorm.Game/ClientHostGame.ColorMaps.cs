@@ -54,12 +54,12 @@ public sealed partial class ClientHostGame
             _missionAudio = audio;
             BindNativeSceneMusic();
         }
-        _buttonSound ??= new HostButtonSound(startup); _cursor ??= new HostOriginalCursor(startup);
+        _cursor ??= new HostOriginalCursor(startup);
         PrepareNativeAssetTables(); return AssetTables;
     }
 
     /// <summary>첫 표시와 재합성이 같은 준비/fort 갱신 경계를 사용한다. 누락 장치를 무시하지 않는다.</summary>
-    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_buttonSound), nameof(_cursor))]
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_missionAudio), nameof(_cursor))]
     private void DrawStartupScreen()
     {
         HostStartupScene startup = _startup ?? throw new InvalidOperationException("실제 시작 장면 미연결");
@@ -69,7 +69,7 @@ public sealed partial class ClientHostGame
             colors.Rebuild(screen);
             RefreshPaletteConsumers();
         }, LoadNativeStartupPalette);
-        if (_buttonSound is null || _cursor is null) throw new InvalidOperationException("실제 시작 색표의 음향/커서 준비 미완료");
+        if (_missionAudio is null || _cursor is null) throw new InvalidOperationException("실제 시작 색표의 음향/커서 준비 미완료");
     }
 
     /// <summary>완성 경로와 원래 clear를 같은 현재 Screen/FILE 장치에 전달한다. 진단 복귀도 중앙 정책을 따른다.</summary>

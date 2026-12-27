@@ -192,7 +192,7 @@ public sealed partial class ClientHostGame
             0x531864 or 0x5c78f4 => unchecked((uint)_driver.Screen.Height),
             0x5c78d4 => _driver.Screen.Flags,
             0x5c7910 => 1u,
-            0x5c7b14 => _missionAudio?.DeviceReady == true ? 1u : 0u,
+            0x5c7b14 => NativeSoundOptionsAvailable ? 1u : 0u,
             0x531900 => unchecked((uint)ClientAudioOptions.Read(startup.Configuration).SoundVolumeStep),
             0x531904 => unchecked((uint)ClientAudioOptions.Read(startup.Configuration).MusicVolumeStep),
             0x55b4b0 => _clientClock.Clock.IsPaused() ? 1u : 0u,

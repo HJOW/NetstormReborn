@@ -121,9 +121,6 @@ public sealed partial class ClientHostGame : Game
     /// <remarks>2026-11-25 0.985에서 R4-6 시작·수명 묶음용으로 추가했다. 근거: cpppj ClientMain.cpp 253행의 files_.FileNameOwner 공유.</remarks>
     private readonly ClientStaticStrings _staticStrings;
 
-    /// <summary>메뉴 효과음의 MonoGame 장치 경계.</summary>
-    private HostButtonSound? _buttonSound;
-
     /// <summary>미션 프로세스보다 오래 사는 실제 소리 표·장치·재생기다.</summary>
     private HostMissionAudio? _missionAudio;
 
@@ -373,7 +370,6 @@ public sealed partial class ClientHostGame : Game
             _editor?.Dispose();
             _textEntry?.Dispose();
             _htmlFactory?.Dispose();
-            _buttonSound?.Dispose();
             _softwareCursorOverlay.Remove();
             ReleaseNativeRenderer();
             _cursor?.Dispose();
@@ -454,7 +450,7 @@ public sealed partial class ClientHostGame : Game
         {
             Now = () => _clock.NowSeconds,
             Poll = Poll,
-            Sound = _buttonSound.Play,
+            Sound = () => _missionAudio?.PlayGlobal("button.wav"),
             Redraw = (_, _) => _menuDirty = true,
             HandleBase = (_, _, _, _) => 0
         }, action => (_menuInput ?? throw new InvalidOperationException("메인 메뉴 입력 소유자 미연결")).Post(action), introAvailable: _localState.IntroAvailable.Value != 0,
@@ -467,7 +463,7 @@ public sealed partial class ClientHostGame : Game
         _htmlWindows.BindParser(_startup, raw => ScriptCommand.QueueScriptCommand(raw, _driver.Input, _scriptStrings,
             new ScriptCommandHooks { Lookup = DialogScriptCommands.Lookup, Unknown = name => Debug.WriteLine("HTML 스크립트 명령 미연결: " + name) }));
         _htmlText = new HostHtmlText(_mainMenu, _htmlWindows, _driver.Screen, Poll, (_, _) => _menuDirty = true,
-            cursor => _cursor.Set((GameCursor)cursor), _buttonSound.PlayByName);
+            cursor => _cursor.Set((GameCursor)cursor), PlayNativeInterfaceSound);
         _htmlText.Bind(_htmlWindows);
         BindLongPressUi();
         InitializeNativeWarningMessages();
@@ -486,7 +482,7 @@ public sealed partial class ClientHostGame : Game
         InitializeNativeObjectHints();
         // 비용 표시도 같은 실제 메뉴/Form·게임 시계·카메라를 공유한다.
         InitializeNativeFloatingSp();
-        _htmlMenus.BindInput(_driver.Input, _buttonSound.PlayByName, (_, _) => _menuDirty = true);
+        _htmlMenus.BindInput(_driver.Input, PlayNativeInterfaceSound, (_, _) => _menuDirty = true);
         InitializeNativeChatWindows();
         InitializeNativeChatSubmit();
         InitializeNativeMinimap();
@@ -513,7 +509,8 @@ public sealed partial class ClientHostGame : Game
         // Warning 명령은 같은 장기 메시지 게시판과 실제 문자열 고리를 사용한다.
         _menuInput.ScriptWarning = text => { if (text is null) NativeWarnings.AddNull(); else NativeWarnings.Add(text); };
         _menuInput.BindNativeIntro(_localState.State);
-        _menuInput.BindPopup(new HostPopupMenu(_mainMenu, _htmlWindows, _htmlMenus, _driver.Screen, _startup, () => _menuDirty = true, _buttonSound.ApplyOptions, _scriptStrings, () => !_options.MuteAudio, _stateResources.Popup)
+        _menuInput.ConfigApplied = ApplyNativeAudioOptions; // 대본·ESC 메뉴의 소리 토글도 옵션 메뉴와 같은 장치 적용을 탄다.
+        _menuInput.BindPopup(new HostPopupMenu(_mainMenu, _htmlWindows, _htmlMenus, _driver.Screen, _startup, () => _menuDirty = true, ApplyNativeAudioOptions, _scriptStrings, () => !_options.MuteAudio && NativeSoundOptionsAvailable, _stateResources.Popup)
             { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y), GraphicsApis = AvailableGraphicsApis, EnhancedAssetsAvailable = () => EnhancedAssetsAvailable, ModsLabel = ModsOptionLabel, LanguageChanged = NotifyNativeLanguageChanged }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
         // RU-3c 숨은 입력줄의 문자 Enter를 실제 Chat 창의 표시·열기로 연결한다. 표시 중이면 아래로 넘긴다.
         _menuInput.BindChatEnter(input => NativeChatWindows.OpenInput(input));
@@ -571,7 +568,9 @@ public sealed partial class ClientHostGame : Game
             if (session is null) return;
             // 원본 월드 폴링 좌표는 화면 밖과 커서 잠금 중에도 현재 선택 강조가 공유한다.
             session.Gameplay.Selection.MouseX.Value = pointer.X; session.Gameplay.Selection.MouseY.Value = pointer.Y;
-            if ((pointer.Code & InputCode.Outside) != 0 || !session.CursorPositionReady || session.Gameplay.Cursor.LockDepth != 0) return;
+            if (session.Gameplay.Cursor.LockDepth != 0) { PollNativeMovementCursor(session, pointer); TraceNativeSelection(session); return; }
+            TraceNativeSelection(session);
+            if ((pointer.Code & InputCode.Outside) != 0 || !session.CursorPositionReady) return;
             HostStartupScene startup = _startup ?? throw new InvalidOperationException("커서 설정의 실제 시작 장치 미연결");
             int snap = 0, cannotPlace = 0;
             startup.Configuration.ReadInt("cursorSnapToGrid", ref snap); startup.Configuration.ReadInt("cursorShowCannotPlace", ref cannotPlace);
@@ -1414,9 +1413,11 @@ public sealed partial class ClientHostGame : Game
     protected override void Update(GameTime gameTime)
     {
         // 이전 프레임의 커서 픽셀을 모든 화면 갱신보다 먼저 되돌린다.
+        Netstorm.Client.Automation.ExperienceTrace.Phase("대기");
         BeginNativeSoftwareCursorFrame();
         try { _driver.BeginFrame(PrepareNativeFrameInput); }
         catch (NativeTitleQuit) { Exit(); return; } // 실제 창 닫기는 State41 후반을 합성하지 않고 프레임워크 정상 종료로 전달한다.
+        Netstorm.Client.Automation.ExperienceTrace.Phase("준비");
         PumpKeyboard();
         PumpMouse();
         UpdateNativeInputMethod();
@@ -1437,6 +1438,7 @@ public sealed partial class ClientHostGame : Game
         // SL-7: 영상 갱신 잠금 중에는 설정 저장·주변음·바람·미션 프레임을 건너뛰고 idle·그리기만 실행한다.
         // 근거: cpppj ClientMain.cpp 598행(원문439abe은 Moviegump 소유 0054dc58의 양수만 검사)과 618행(잠금 중 Idle만 계속). 영상 재생(R6) 없이는 잠기지 않는다.
         bool movieLocked = _localState.IsMovieUpdateLocked;
+        Netstorm.Client.Automation.ExperienceTrace.Phase("입력");
         if (_startup?.Configuration.Configuration.Changed == true && !movieLocked) _startup.SaveOptions();
         // 원문439ae3: 입력 뒤·주변음 앞에서 현재 World Session의 Login 타이머를 매 프레임 한 번 실행한다.
         // Login이 없는 메타/편집 Session은 아무 것도 하지 않는다. 일반 전투와 미션 Fort 타이머는 각자 준비된 쪽만 돈다.
@@ -1467,6 +1469,7 @@ public sealed partial class ClientHostGame : Game
         // 원문439b13/439b18의지연삭제와Idle은현재입력뒤·Kernel준비앞에서실행한다.
         _menuInput?.FinishFrame();
         UpdateNativeEditorIslandWindow();
+        Netstorm.Client.Automation.ExperienceTrace.Phase("주변");
         // 원문 메인 메뉴 Idle: 조작이 없으면 자동 데모를 시작한다. 2026-12-23 R7-01
         if (!movieLocked) UpdateNativeAutoDemo();
         // 미션 프레임의 월드·건설 효과(연소 준비·Kernel 정기)는 현재 Runtime pin 안에서 실행한다.
@@ -1491,6 +1494,7 @@ public sealed partial class ClientHostGame : Game
             && _surfaceGlobals.Storage.OwnerMode.Battle && _gameplay.ShowGameTime.Value != 0)
             _nativeWarnings.GameTimeStatus();
         bool menuDrew = false;
+        Netstorm.Client.Automation.ExperienceTrace.Phase("월드");
         ApplyEnhancedAssets(); // 옵션에서 「향상된 에셋 사용」을 바꿨으면 이번 그리기부터 적용한다. 2026-12-25 DN-ENH-4
         // 튜토리얼 목표 표시: 원본 Frame·Compose 끝의 두 호출과 같은 그리기 전 위치에서 갱신한다.
         UpdateNativeTutorialObjective();
@@ -1514,6 +1518,7 @@ public sealed partial class ClientHostGame : Game
         PresentNativeFinalEnding();
         // 공통 월드와 UI가 모두 그려진 뒤 현재 소프트웨어 커서를 맨 위에 합성한다.
         EndNativeSoftwareCursorFrame();
+        Netstorm.Client.Automation.ExperienceTrace.Phase("그리기");
         base.Update(gameTime);
     }
 
@@ -1523,6 +1528,7 @@ public sealed partial class ClientHostGame : Game
     {
         PresentNativeMidpoint();
         DrawNativeOutput();
+        Netstorm.Client.Automation.ExperienceTrace.Phase("출력");
         _driver.EndFrame();
         if (_driver.ShouldExit(_options.Frames))
         {

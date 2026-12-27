@@ -155,6 +155,27 @@ public sealed partial class ClientHostGame
         _nativeUserHighlight = null;
     }
 
+    /// <summary>건설 조각을 들지 않은 동안 현재 마우스 점으로 이동·채취·포획 커서를 다시 판정한다.</summary>
+    /// <param name="session">현재 월드의 실제 Session이다. 미션·LAN·편집·메타가 같은 길을 쓴다.</param>
+    /// <param name="pointer">이번 프레임의 폴링 사건이다.</param>
+    /// <remarks>사용법은 포인터 overlay 뒤 매 프레임 한 번이다. 강조 모드 2·5가 아니거나 화면 밖이면 아무것도 바꾸지 않는다.
+    /// 근거: cpppj GameWorldInput.inc의 GameWorld::UpdateMovementCursor. 이 호출이 없어 운반체를 고른 뒤 결정·사제·신전 위로
+    /// 옮겨도 커서가 고른 순간의 모양에 머물렀다. 2026-12-27 DN 2.482(DN-EXP-I-01)에서 추가했다.</remarks>
+    private void PollNativeMovementCursor(HostSession session, InputEvent pointer)
+    {
+        var selection = session.Gameplay.Selection;
+        ClientMetaPointerInput.PollMetaPointer(pointer, session.Gameplay.Cursor.LockDepth, unchecked((int)selection.Mode.Value),
+            selection.Selected.Value, pointer.X, pointer.Y,
+            static (_, _) => throw new InvalidOperationException("이동 커서 폴링이 활성 건설 커서로 들어옴"),
+            (x, y) => RawCameraView.ScreenToWorld(session.Gameplay.Camera.Snapshot, x, y),
+            (sid, point, force) => { EnsureNativeCarrierInput(session); session.WorldCarrierInput.Highlight(sid, point, force); });
+    }
+
+    /// <summary>검사 기록이 켜져 있을 때 현재 강조 모드·선택·커서 잠금의 변화를 남긴다.</summary>
+    /// <param name="session">현재 월드의 실제 Session이다.</param>
+    private static void TraceNativeSelection(HostSession session) => Netstorm.Client.Automation.ExperienceTrace.Selection(
+        unchecked((uint)session.Gameplay.Selection.Mode.Value), session.Gameplay.Selection.Selected.Value, session.Gameplay.Cursor.LockDepth);
+
     /// <summary>현재 선택이 처음 이동 강조를 요구할 때 같은 미션의 실제 Carrier 입력과 음향 장치를 설치한다.</summary>
     private void EnsureNativeCarrierInput(HostSession session)
     {

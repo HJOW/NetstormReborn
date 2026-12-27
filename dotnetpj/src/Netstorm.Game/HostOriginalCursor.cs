@@ -87,6 +87,7 @@ internal sealed class HostOriginalCursor : IDisposable
     public void Set(GameCursor kind)
     {
         Kind = kind;
+        Netstorm.Client.Automation.ExperienceTrace.Cursor((int)kind);
         if (_get() != _handles[kind]) _set(_handles[kind]);
     }
 

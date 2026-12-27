@@ -82,8 +82,10 @@ public sealed class SpriteWorldRenderer
     /// <param name="clip">현재 dirty 클립이다.</param>
     public void Draw(RenderCollectionEntry entry, byte[] pixels, int pitch, int height, ScreenRect clip)
     {
+        // 같은 화면·클립이면 앞 객체에 쓴 장치를 그대로 쓴다. 한 프레임의 수천 객체가 장치를 새로 만들지 않게 한다. (2026-12-27 DN 2.482)
+        if (_drawing is { } ready && ReferenceEquals(_drawingPixels, pixels) && _drawingSurface == (pitch, height, clip)) { ready.Draw(entry); return; }
         var target = new SpritePixelTarget(pixels, pitch, height, clip,
-            SpriteAssetViews.BindShapes(_database, _definitions.Count, _state), _colors.Color);
+            SpriteAssetViews.BindShapes(_database, _definitions.Count, _state), _colors.Color, _images);
         SpriteDrawHooks hooks = target.Hooks(_rules);
         Action<int, ScreenPoint>? bridge = _bridge is null ? null : (sid, point) => _bridge(sid, point, pixels, pitch, height, clip);
         Action<int, ScreenPoint>? meta = _meta is null ? null : (sid, point) => _meta(sid, point, pixels, pitch, height, clip);
@@ -91,8 +93,18 @@ public sealed class SpriteWorldRenderer
             _types, _definitions, () => _state.LocalPlayer, _shapes, _templeAscend);
         hooks.VirtualFrame = _virtualFrames.Read;
         hooks.VirtualDraw = additional.Draw;
-        new SpriteDraw(_pool, _types, _views, _state, hooks, 0).Draw(entry);
+        _drawing = new SpriteDraw(_pool, _types, _views, _state, hooks, 0); _drawingPixels = pixels; _drawingSurface = (pitch, height, clip);
+        _drawing.Draw(entry);
     }
+
+    /// <summary>해독한 셰이프 그림을 화면·클립이 바뀌어도 이어 쓰는 표다.</summary>
+    private readonly Dictionary<(ShapeDatabase, int, uint), IndexedImage> _images = [];
+    /// <summary>마지막 화면·클립에 묶어 만든 객체 그리기 장치다.</summary>
+    private SpriteDraw? _drawing;
+    /// <summary>마지막 장치가 빌린 화면 배열이다.</summary>
+    private byte[]? _drawingPixels;
+    /// <summary>마지막 장치의 행 간격·높이·클립이다.</summary>
+    private (int Pitch, int Height, ScreenRect Clip) _drawingSurface;
 
     /// <summary>현재 객체를 별도 200×200 원본 선택 버퍼에 그려 화면점의 실제 픽셀을 판정한다.</summary>
     /// <param name="sid">같은 실제 풀의 현재 객체다.</param>

@@ -39,7 +39,7 @@ public sealed partial class ClientHostGame
         try
         {
             // 소리는 월드가 없어도 낸다.
-            if (code == PlaySoundCommand) { _buttonSound?.PlayByName(Text()); return true; }
+            if (code == PlaySoundCommand) { _missionAudio?.PlayGlobal(Text()); return true; }
             HostSession? session = _missionSession;
             if (_nativeLoadingActive || !NativeGameMenuSessionReady(session) || session!.OwnerMode.Challenge)
             {

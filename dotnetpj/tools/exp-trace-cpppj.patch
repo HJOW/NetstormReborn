@@ -1,0 +1,88 @@
+diff --git a/cpppj/src/client/ClientMain.cpp b/cpppj/src/client/ClientMain.cpp
+index dfb7d2f0f..2a250e583 100644
+--- a/cpppj/src/client/ClientMain.cpp
++++ b/cpppj/src/client/ClientMain.cpp
+@@ -645,7 +645,7 @@ int Client::Run() {
+         screen_->BeginFrameOutput(); // 향상은 이번 원본 프레임의 팔레트/부분 출력을 완성 화면까지 모은다.
+         // 1. 시각 고정(FUN_00460e90). 검사 전용 고정 시각 모드에서는 먼저 가상 시계를 한 프레임 전진한다(기본 OS 시계에서는 아무것도 하지 않는다, 2026-11-09 추가).
+         AdvanceFixedClientTime();
+-        *time_ = clock_->Capture(ClientMilliseconds());
++        { const auto expNow=ClientMilliseconds();*time_ = clock_->Capture(expNow);extern void ExpTraceFrameForClient(unsigned long long,unsigned);ExpTraceFrameForClient(static_cast<unsigned long long>(time_->number),expNow); }
+         if (options_.edition==o::OriginalEdition::Patch1078) surfaceStorage_->SoundState().frame=static_cast<std::uint32_t>(time_->number); // NoWorld를 포함한 모든 호출자는 같은 현재 하위DWORD 프레임을 읽는다.
+         if (menu_) { try { menu_->Tick(); }catch (const TitleBitmapQuit&) { return 0; } } //시작435b30의실제WM_QUIT만정상종료로연결한다.파일/표시예외는숨기지않는다.
+         // 3. 재생 중인 효과음 수를 다시 센다(FUN_004a8e60). 2는 위 실제 상태 전환 부분이다.
+diff --git a/cpppj/src/client/Cursor.cpp b/cpppj/src/client/Cursor.cpp
+index fcf7a1d05..8a53caa92 100644
+--- a/cpppj/src/client/Cursor.cpp
++++ b/cpppj/src/client/Cursor.cpp
+@@ -5,6 +5,7 @@
+ #define WIN32_LEAN_AND_MEAN
+ #define NOMINMAX
+ #include <windows.h>
++void ExpTraceCursor(int kind);
+ 
+ namespace netstorm::client {
+ namespace {
+@@ -38,7 +39,7 @@ void Cursor::Set(int index) {
+     if (index < 1 || index >= static_cast<int>(kCursorResources.size())) throw std::out_of_range("Invalid cursor index");
+     const HCURSOR cursor = resources_ ? LoadCursorA(static_cast<HINSTANCE>(resources_), MAKEINTRESOURCEA(kCursorResources[index])) : LoadCursorA(nullptr, IDC_ARROW);
+     if (!cursor) throw std::runtime_error("Unable to load original cursor resource");
+-    index_ = index; handle_ = cursor;
++    index_ = index; handle_ = cursor; ExpTraceCursor(index);
+     SetCursor(cursor);
+     if (window_) SetClassLongPtrA(static_cast<HWND>(window_), GCLP_HCURSOR, reinterpret_cast<LONG_PTR>(cursor));
+ }
+diff --git a/cpppj/src/client/Sound.cpp b/cpppj/src/client/Sound.cpp
+index 71c3dc567..2d8e10fd5 100644
+--- a/cpppj/src/client/Sound.cpp
++++ b/cpppj/src/client/Sound.cpp
+@@ -6,7 +6,17 @@
+ #include <stdexcept>
+ #include <string>
+ #include <utility>
+-
++#include <cstdio>
++#include <cstdlib>
++// 검사 전용 기록이다. dotnetpj ExperienceTrace와 같은 줄 형식이며 제품에는 넣지 않는다.
++std::FILE* ExpTraceFile() { static std::FILE* file=[]() -> std::FILE* { const char* path=std::getenv("NETSTORM_EXP_TRACE");return path && *path ? std::fopen(path,"wb") : nullptr; }();return file; }
++unsigned long long expTraceFrame=0;
++void ExpTraceFrame(unsigned long long number,unsigned milliseconds) { if (auto* f=ExpTraceFile()) { expTraceFrame=number;std::fprintf(f,"FRM\t%llu\t%u\n",number,milliseconds);std::fflush(f); } }
++void ExpTraceCursor(int kind) { static int last=-1;if (auto* f=ExpTraceFile();f && last!=kind) { last=kind;std::fprintf(f,"CUR\t%llu\t%d\n",expTraceFrame,kind);std::fflush(f); } }
++void ExpTraceSelection(unsigned mode,unsigned selected,unsigned lock) { static unsigned a=~0U,b=~0U,c=~0U;if (auto* f=ExpTraceFile();f && (a!=mode || b!=selected || c!=lock)) { a=mode;b=selected;c=lock;std::fprintf(f,"SEL\t%llu\t%u\t%u\t%u\n",expTraceFrame,mode,selected,lock);std::fflush(f); } }
++
++void ExpTraceFrameForClient(unsigned long long number,unsigned milliseconds) { ExpTraceFrame(number,milliseconds); }
++void ExpTraceSelectionForClient(unsigned mode,unsigned selected,unsigned lock) { ExpTraceSelection(mode,selected,lock); }
+ namespace netstorm::client {
+ namespace {
+ // CD판이 순회 중 항목 이름의 끝 글자를 검사할 때 보고하는 조건식과 줄 번호다.
+@@ -353,6 +363,7 @@ void SoundPlayer::SetMasterVolume(std::int32_t volume) {
+ 
+ // 순서: 준비 확인 → 동시 재생 한도 → (미적재면 적재/되살리기) → 소리 없음 확인 → 쓸 항목 고르기 → 필드 기록 → 음량·좌우·재생.
+ SoundHandle SoundPlayer::Play(SoundHandle sound,std::uint32_t loop,std::int32_t volume,std::int32_t pan,std::uint32_t priority,std::int32_t limit) {
++    const auto body=[&]() -> SoundHandle {
+     if (!state_.initialized || sound==0 || !state_.enabled) return 0;
+     if (priority==0 && state_.maxPlaying!=0 && state_.playing>=state_.maxPlaying) return 0;
+     const std::string file=list_.Edition()==o::OriginalEdition::Patch1078 ? ".\\Sound.cpp" : "sound.cpp";
+@@ -416,6 +427,10 @@ SoundHandle SoundPlayer::Play(SoundHandle sound,std::uint32_t loop,std::int32_t
+     hooks_.play(buffer,loop!=0 ? 1U : 0U);
+     state_.playing=static_cast<std::int32_t>(static_cast<std::uint32_t>(state_.playing)+1U);
+     return entry;
++    };
++    const auto played=body();
++    if (auto* f=ExpTraceFile();f && sound!=0) { std::fprintf(f,"SND\t%llu\t%s\t%u\t%d\t%d\t%u\t%d\t%d\n",expTraceFrame,std::string(list_.Name(sound)).c_str(),priority,volume,pan,loop,played!=0 ? 1 : 0,state_.playing);std::fflush(f); }
++    return played;
+ }
+ 
+ // 순서: 옵션/장치 확인 → 이름 비교(다르면 현재 항목 정지) → 화면 위치 → (필요하면 시작) → 화면 밖이면 정지 → 재생 중이면 음량/좌우 갱신.
+diff --git a/cpppj/src/client/UserInput.cpp b/cpppj/src/client/UserInput.cpp
+index e5c4c261f..40b3d7726 100644
+--- a/cpppj/src/client/UserInput.cpp
++++ b/cpppj/src/client/UserInput.cpp
+@@ -110,6 +110,7 @@ void netstorm::client::UserInput::ReadCursorOptions() {
+ }
+ // 원본445330의 깊이0 조건에서만 실제 정수 마우스 갱신446b50을 호출한다.
+ void netstorm::client::UserInput::UpdateCursor(InputEvent mouse) {
++    extern void ExpTraceSelectionForClient(unsigned,unsigned,unsigned);ExpTraceSelectionForClient(world_.InputMode(),world_.Selected(),world_.Session().CursorDropSettings().lockDepth);
+     world_.SetMousePoint({mouse.x,mouse.y}); // 강조/커서 모두 같은 현재 폴링 좌표를 사용한다.
+     if (mouse.code&InputCode::kOutside) return;
+     if (world_.Session().CursorDropSettings().lockDepth) { world_.UpdateMovementCursor();return; }

@@ -12,6 +12,7 @@ public sealed partial class ClientHostGame
     private void PrepareNativeFrameInput()
     {
         if (_clientClock.Initialized) _clientClock.CaptureFrame(_clock.Milliseconds);
+        Netstorm.Client.Automation.ExperienceTrace.Frame(unchecked((ulong)_clientClock.Frame.Value.Number), _clock.Milliseconds);
         _missionAudio?.SetFrame(unchecked((uint)_clientClock.Frame.Value.Number));
         // 메뉴 Tick이 예약한 Fort State(예: Edit 목록의 next1)를 같은 프레임의 실제 분배기가 먼저 소비한다.
         // 그 뒤에 편집 선택 Poll이 남은 예약을 잘못 가로채지 않게 순서를 지킨다.
@@ -29,6 +30,8 @@ public sealed partial class ClientHostGame
             PollNativeMainMenuState();
             PollNativeGeneralBattleLoginFrame();
         }
+        // 재생 중인 효과음 수는 메뉴·State 뒤, 패킷 앞의 원문 위치에서 다시 센다. (2026-12-27 DN 2.482)
+        _missionAudio?.CountPlaying();
         _editor?.Poll();
         // 메뉴 Tick 이후 같은 메타 전송의 송신과 수신을 입력보다 먼저 진행한다.
         if (_nativeMetaTransport is { Released: false } meta) meta.Pump();

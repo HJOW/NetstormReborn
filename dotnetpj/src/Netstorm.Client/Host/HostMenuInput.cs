@@ -61,6 +61,9 @@ public sealed class HostMenuInput
     public Func<string, string?>? MissionSection { get; set; }
     /// <summary>현재 포인터 프레임의 Pan이 일반 입력 큐를 소비해야 하는지다.</summary>
     public bool CameraPanConsumed { get; private set; }
+    /// <summary>스크립트·게임 메뉴의 설정 명령이 Config를 바꾼 직후 실제 장치에 다시 적용한다.</summary>
+    /// <remarks>근거: cpppj UberGump.cpp의 hooks.config가 부르는 ApplyAudioOptions다. 2026-12-27 DN 2.482(DN-EXP-S-03)에서 추가했다.</remarks>
+    public Action? ConfigApplied { get; set; }
     /// <summary>공통 포인터 처리 뒤 현재 실제 커서를 갱신한다.</summary>
     public Action<InputEvent>? CursorAfterOverlay { get; set; }
     /// <summary>잡은 커서가 있으면 놓고 참을 돌려준다. 미연결이면 무시하고 거짓으로 둔다. 1.046에서 DI-3 커서 호출자용으로 추가했다.</summary>
@@ -563,7 +566,7 @@ public sealed class HostMenuInput
         }
         if (code == 0x0200006d)
         {
-            if (!released && input.Y != 0) _factory.ApplyConfig(_strings.Resolve(unchecked((uint)input.Y)));
+            if (!released && input.Y != 0) { _factory.ApplyConfig(_strings.Resolve(unchecked((uint)input.Y))); ConfigApplied?.Invoke(); }
             if (!released) _changed(); return false;
         }
         if (GameQuitRequest?.Invoke(input) == true) { _changed(); return false; }

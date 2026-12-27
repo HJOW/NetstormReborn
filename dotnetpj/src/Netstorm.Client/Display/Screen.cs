@@ -355,6 +355,22 @@ public sealed partial class Screen
         if (width < 0 || height < 0 || sourcePitch < 0) throw new ArgumentOutOfRangeException(nameof(sourceRect), "구름 buffer 복사의 현재 물리 폭");
         long first = (long)Add(sourceRect.Top, Subtract(target.Top, y)) * sourcePitch + Add(sourceRect.Left, Subtract(target.Left, x));
         if (Enhanced.Enabled) Enhanced.Cover(target);
+        // 원본과 화면이 겹치지 않고 모든 행이 범위 안이면 단어 단위 앞으로 복사와 결과가 같으므로 행째로 옮긴다. (2026-12-27 DN 2.482)
+        long lastSource = first + (long)Math.Max(0, height - 1) * sourcePitch + width, lastTarget = (long)(target.Top + Math.Max(0, height - 1)) * Pitch + target.Left + width;
+        if (width == 0 || height == 0) return;
+        if (first >= 0 && lastSource <= source.Length && target.Left >= 0 && target.Top >= 0 && lastTarget <= (long)Pitch * Height && lastTarget <= _buffer.Length
+            && !source.Overlaps(_buffer))
+        {
+            Span<byte> mask = TitleLayer.Mask(_buffer);
+            // 같은 너비의 행을 위에서 아래로 옮기고 겹친 타이틀 가림을 지운다.
+            for (int row = 0; row < height; row++)
+            {
+                int to = (target.Top + row) * Pitch + target.Left;
+                source.Slice((int)(first + (long)row * sourcePitch), width).CopyTo(_buffer.AsSpan(to, width));
+                if (!mask.IsEmpty) mask.Slice(to, width).Clear();
+            }
+            return;
+        }
         Span<byte> word = stackalloc byte[4];
         // 행마다 현재 원시 source와 같은 실제 잠긴 버퍼를 사용한다.
         for (int row = 0; row < height; row++)

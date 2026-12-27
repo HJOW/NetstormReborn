@@ -652,6 +652,21 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         finally { _deviceApi.vkDestroyShaderModule(pixel); }
     }
 
+    /// <summary>게임 루프가 화면 주사율을 기다리지 않는 표시 방식을 고른다.</summary>
+    /// <returns>찢어짐이 없는 Mailbox, 없으면 Immediate, 둘 다 없으면 항상 있는 Fifo다.</returns>
+    /// <remarks>Fifo는 60Hz 화면에서 13.3ms 프레임을 16~32ms로 늘려 움직임이 고르지 않았다. DX12·OpenGL 경로와 cpppj는 처음부터 기다리지 않는다.
+    /// 2026-12-27 DN 2.482에서 추가했다.</remarks>
+    private VkPresentModeKHR ChoosePresentMode()
+    {
+        uint count = 0;
+        if (_instanceApi.vkGetPhysicalDeviceSurfacePresentModesKHR(_physicalDevice, _surface, &count, null) != VkResult.Success || count == 0) return VkPresentModeKHR.Fifo;
+        var modes = new VkPresentModeKHR[count];
+        fixed (VkPresentModeKHR* first = modes)
+            if (_instanceApi.vkGetPhysicalDeviceSurfacePresentModesKHR(_physicalDevice, _surface, &count, first) != VkResult.Success) return VkPresentModeKHR.Fifo;
+        return modes.Contains(VkPresentModeKHR.Mailbox) ? VkPresentModeKHR.Mailbox
+            : modes.Contains(VkPresentModeKHR.Immediate) ? VkPresentModeKHR.Immediate : VkPresentModeKHR.Fifo;
+    }
+
     /// <summary>현재 클라이언트 크기에 맞춰 스왑체인과 백버퍼 뷰·프레임버퍼를 만든다.</summary>
     private void CreateSwapChain(int width, int height)
     {
@@ -665,7 +680,9 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
             extent.height = (uint)Math.Clamp(height, (int)capabilities.minImageExtent.height, (int)capabilities.maxImageExtent.height);
         }
         _swapchainFormat = ChooseSurfaceFormat();
-        uint imageCount = Math.Max(capabilities.minImageCount, 2u);
+        VkPresentModeKHR presentMode = ChoosePresentMode();
+        // Mailbox는 표시 중·대기 중 그림 말고 새로 그릴 한 장이 더 있어야 획득이 기다리지 않는다.
+        uint imageCount = Math.Max(capabilities.minImageCount, presentMode == VkPresentModeKHR.Mailbox ? 3u : 2u);
         if (capabilities.maxImageCount != 0) imageCount = Math.Min(imageCount, capabilities.maxImageCount);
         VkCompositeAlphaFlagsKHR composite = (capabilities.supportedCompositeAlpha & VkCompositeAlphaFlagsKHR.Opaque) != 0
             ? VkCompositeAlphaFlagsKHR.Opaque : (capabilities.supportedCompositeAlpha & VkCompositeAlphaFlagsKHR.Inherit) != 0
@@ -684,7 +701,7 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
             preTransform = (capabilities.supportedTransforms & VkSurfaceTransformFlagsKHR.Identity) != 0
                 ? VkSurfaceTransformFlagsKHR.Identity : capabilities.currentTransform,
             compositeAlpha = composite,
-            presentMode = VkPresentModeKHR.Fifo,
+            presentMode = presentMode,
             clipped = true,
             oldSwapchain = VkSwapchainKHR.Null,
         };

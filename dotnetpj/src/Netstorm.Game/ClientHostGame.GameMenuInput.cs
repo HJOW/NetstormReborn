@@ -259,7 +259,7 @@ public sealed partial class ClientHostGame
         HostSession session = _missionSession ?? throw new InvalidOperationException("동맹·무승부 명령의 실제 Session 없음");
         return RawPlayerParticipation.HandleAllianceRequestInput(input.Code, input.Y, _chatWindowGlobals.AllianceRequests, session.PlayerRecords.AsSpan(), new AllianceRequestInputHooks
         {
-            Clock = () => unchecked((uint)Environment.TickCount),
+            Clock = () => _clock.Milliseconds,
             Tell = text => (_menuInput ?? throw new InvalidOperationException("무승부 안내의 실제 Tell 없음")).ShowTell(text),
             LocalOwner = () => session.MissionPlayer.BattleOwner,
             Send = packet => { _ = session.SendMissionRequest(9, new Memory<byte>(packet)); },

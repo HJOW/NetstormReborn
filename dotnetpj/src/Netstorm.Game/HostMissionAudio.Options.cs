@@ -15,6 +15,12 @@ public sealed partial class HostMissionAudio
 
     /// <summary>같은 실제 장치 준비 상태다. mute 인자나 sound 옵션으로 대신 판정하지 않는다.</summary>
     public bool DeviceReady => _state.Initialized;
+    /// <summary>사용자가 Sound를 꺼서 이쪽에서 장치를 닫은 상태다. 다시 켤 수 있는지 판정에만 쓴다.</summary>
+    private bool _closedByOption;
+    /// <summary>소리 메뉴 행을 고를 수 있는지 반환한다. 장치가 열려 있거나 옵션으로 닫은 장치면 참이다.</summary>
+    /// <remarks>cpppj는 장치 준비 전역(0x5c7b14)을 그대로 써서 Sound를 끈 뒤에는 "Sound On" 행까지 회색이 되어 게임 안에서 다시 켤 수 없다.
+    /// DN은 다시 켤 수 있게 의도적으로 다르게 둔다. 2026-12-27 DN 2.482(DN-EXP-S-03)에서 추가했다.</remarks>
+    public bool OptionsAvailable => _state.Initialized || _closedByOption;
     /// <summary>현재 실제 효과음 옵션이다. 장치 실패가 끈 값을 그대로 읽는다.</summary>
     public bool SoundEnabled => _state.Enabled;
     /// <summary>마지막 요청한 불변 옵션 값이다. 조회 자체로 현재 설정이나 장치를 적용하지 않는다.</summary>
@@ -63,7 +69,7 @@ public sealed partial class HostMissionAudio
     {
         Globals = ApplyOptionGlobals,
         Open = quality => { _ = OpenDevice(window, quality, false); },
-        Close = CloseDeviceCore,
+        Close = () => { _closedByOption |= _state.Initialized; CloseDeviceCore(); },
         EffectVolume = _player.SetMasterVolume,
         MusicVolume = _musicControl.SetVolume,
         SelectMusic = SelectCurrentMusic,
@@ -89,6 +95,7 @@ public sealed partial class HostMissionAudio
         // 준비 생성자와 같은 Windows 장치 경계를 명시해 실제 native 호출 범위를 보존한다.
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 장기 음향 장치 열기는 Windows 전용이다");
         bool initialized = _device.Initialize(window, quality);
+        _closedByOption = false; // 다시 연 결과가 실제 준비 상태를 정한다.
         // 1.209의 실제 장치 반환/주소 관측은 유지하고 기록 실패가 장치·worker 수명을 중단하지 않게 한다.
         if (initialized) LogMusic(9, $"미션 소리 장치 초기화 완료: HWND=0x{window.ToInt64():X}");
         else if (!_state.Initialized) LogMusic(9, "미션 소리 장치 초기화 실패: " + _device.LastInitializationFailure);

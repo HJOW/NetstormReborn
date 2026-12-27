@@ -24,12 +24,15 @@ public sealed class SpritePixelTarget
     /// <summary>마지막으로 설정한 소유자 색 문맥.</summary>
     private byte[]? _current;
     /// <summary>저장소/블록/프레임별 디코딩 그림 캐시.</summary>
-    private readonly Dictionary<(ShapeDatabase, int, uint), IndexedImage> _images = [];
+    private readonly Dictionary<(ShapeDatabase, int, uint), IndexedImage> _images;
 
     /// <summary>표면/클립을 검증하고 현재 그림·색 조회 경계를 빌린다. 저장소는 출력기보다 오래 살아야 한다.</summary>
     public SpritePixelTarget(byte[] pixels, int pitch, int height, ScreenRect clip,
-        Func<uint, PreviewShapeBinding>? shape, Func<SpriteShapeMode, uint, uint, byte[]>? colors)
+        Func<uint, PreviewShapeBinding>? shape, Func<SpriteShapeMode, uint, uint, byte[]>? colors,
+        Dictionary<(ShapeDatabase, int, uint), IndexedImage>? images = null)
     {
+        // 장기 출력기는 해독한 그림을 여러 대상이 같이 쓰도록 표를 넘긴다. (2026-12-27 DN 2.482)
+        _images = images ?? [];
         ArgumentNullException.ThrowIfNull(pixels);
         if (pitch <= 0 || height <= 0 || (long)pitch * height > pixels.Length || clip.Left > clip.Right || clip.Top > clip.Bottom)
             throw new ArgumentException("Sprite Draw 표면/클립 오류");
@@ -41,7 +44,7 @@ public sealed class SpritePixelTarget
     /// <summary>게임 조회와 가상 처리기는 보존하고 그림·선·막대 경계만 이 표면에 연결한 사본을 만든다.</summary>
     public SpriteDrawHooks Hooks(SpriteDrawHooks? rules = null) => new()
     {
-        SetOwnerColors = (type, owner) => _current = (byte[])(_colors ?? throw new ArgumentException("Sprite Draw 색 경계 누락"))(SpriteShapeMode.Owner, type, owner).Clone(),
+        SetOwnerColors = (type, owner) => (_colors ?? throw new ArgumentException("Sprite Draw 색 경계 누락"))(SpriteShapeMode.Owner, type, owner).AsSpan().CopyTo(_current ??= new byte[256]),
         Shape = Shape,
         Line = Line,
         Fill = Fill,

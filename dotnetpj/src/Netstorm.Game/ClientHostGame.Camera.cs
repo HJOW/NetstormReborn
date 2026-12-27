@@ -43,7 +43,7 @@ public sealed partial class ClientHostGame
     {
         Paused = () => _clientClock.Clock.IsPaused(),
         Language = () => unchecked((int)ClientSurfaceGlobals.RootLanguageNumber(_startup?.Configuration.Configuration.Get("currentLanguage") ?? "english")),
-        Sound = () => _buttonSound?.PlayByName("select.wav"),
+        Sound = () => _missionAudio?.PlayGlobal("select.wav"),
         Capture = () =>
         {
             ConfigureMissionCameraViewport(session);

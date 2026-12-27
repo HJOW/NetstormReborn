@@ -114,7 +114,7 @@ public sealed class ConfigText
                 pos++;
             }
             int start = pos;
-            if (StartsWithFolded(text.Substring(pos), key))
+            if (StartsWithFolded(text.AsSpan(pos), key))
             {
                 pos += key.Length;
                 // 공백·탭을 건너뛰어 '='를 확인한다
@@ -229,7 +229,7 @@ public sealed class ConfigText
     }
 
     /// <summary>앞부분 대소문자 무시 비교. 짧으면 거짓이다.</summary>
-    private static bool StartsWithFolded(string left, string right)
+    private static bool StartsWithFolded(ReadOnlySpan<char> left, string right)
     {
         if (right.Length > left.Length)
         {
@@ -512,8 +512,23 @@ public sealed class Config : IDisposable
         {
             return null;
         }
-        return ConfigText.GetRawFrom(_text, key);
+        // 같은 본문에서 이미 찾은 키는 다시 훑지 않는다. 본문이 바뀌면 문자열 참조가 달라져 표를 새로 만든다.
+        RawLookupCache cache = _lookups;
+        if (!ReferenceEquals(cache.Text, _text)) _lookups = cache = new RawLookupCache(_text);
+        return cache.Values.GetOrAdd(key, static (name, text) => ConfigText.GetRawFrom(text, name), _text);
     }
+
+    /// <summary>본문 하나에서 찾은 원시 값의 표다. 본문 문자열이 바뀌면 통째로 버린다.</summary>
+    /// <param name="Text">표를 만든 본문이다. 내용이 아니라 참조로 비교한다.</param>
+    /// <remarks>화면 갱신마다 수백 번 읽는 설정 때문에 프레임 시간의 절반을 쓰던 것을 줄인다. 2026-12-27 DN 2.482(DN-EXP-F)에서 추가했다.</remarks>
+    private sealed record RawLookupCache(string? Text)
+    {
+        /// <summary>키 표기 그대로의 원시 값이며 없는 키는 null로 남긴다.</summary>
+        public System.Collections.Concurrent.ConcurrentDictionary<string, string?> Values { get; } = new(StringComparer.Ordinal);
+    }
+
+    /// <summary>현재 본문의 조회 표다.</summary>
+    private RawLookupCache _lookups = new((string?)null);
 
     /// <summary>원본 004409d0: 버퍼가 없으면 null. 찾아도 치환한 값이 없으면 "Not Found" 표시를 내지 않는다.</summary>
     /// <param name="key">찾을 키.</param>
@@ -824,7 +839,7 @@ public sealed class Config : IDisposable
                 // 이 줄의 '['마다 비교한다
                 while (true)
                 {
-                    if (StartsWithFolded(text.Substring(pos), header))
+                    if (StartsWithFolded(text.AsSpan(pos), header))
                     {
                         matched = true;
                         break;
@@ -975,7 +990,7 @@ public sealed class Config : IDisposable
     }
 
     /// <summary>앞부분 대소문자 무시 비교. 짧으면 거짓이다.</summary>
-    private static bool StartsWithFolded(string left, string right)
+    private static bool StartsWithFolded(ReadOnlySpan<char> left, string right)
     {
         if (right.Length > left.Length)
         {

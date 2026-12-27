@@ -31,6 +31,11 @@ public sealed class HostTimeSource
     /// <summary>기본 모드의 단조 실시간 시계다.</summary>
     private readonly Stopwatch _wall = Stopwatch.StartNew();
 
+    /// <summary>시계를 만든 순간의 OS 틱이다. 1ms 눈금 경과를 더해 timeGetTime과 같은 값 범위를 유지한다.</summary>
+    /// <remarks>Environment.TickCount는 약 15.6ms 눈금이라 프레임 시각이 0 또는 16ms로만 전진했다.
+    /// cpppj는 timeBeginPeriod(1) 뒤 timeGetTime의 1ms 눈금을 쓴다. 2026-12-27 DN 2.482(DN-EXP-F-01)에서 추가했다.</remarks>
+    private readonly uint _tickOrigin = unchecked((uint)Environment.TickCount);
+
     /// <summary>켠 고정 설정이다. null이면 꺼진 상태다.</summary>
     private HostFixedTime? _fixed;
 
@@ -55,9 +60,9 @@ public sealed class HostTimeSource
         _elapsed = 0;
     }
 
-    /// <summary>현재 호스트 밀리초다. 기본은 OS 틱(timeGetTime 상당), 고정 모드는 원점+가상 경과(unsigned 32비트 감김)다.</summary>
+    /// <summary>현재 호스트 밀리초다. 기본은 시작 OS 틱에 단조 1ms 경과를 더한 값(timeGetTime 상당), 고정 모드는 원점+가상 경과(unsigned 32비트 감김)다.</summary>
     public uint Milliseconds => _fixed is null
-        ? unchecked((uint)Environment.TickCount)
+        ? unchecked(_tickOrigin + (uint)_wall.ElapsedMilliseconds)
         : unchecked(_fixed.OriginMilliseconds + (uint)_elapsed);
 
     /// <summary>현재 유닉스 초다. 기본은 OS 시계, 고정 모드는 설정 초+가상 경과 초(내림)다. time32 범위 밖은 거부한다.</summary>

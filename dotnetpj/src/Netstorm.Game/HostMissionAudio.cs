@@ -226,6 +226,11 @@ public sealed partial class HostMissionAudio : IDisposable
     /// <summary>장기 이름표와 같은 실제 재생기에서 반복 중인 버퍼만 정지한다. 음향 장치와 미션 연결 수명은 유지한다.</summary>
     public void StopLoops() => _player.StopLoops();
 
+    /// <summary>장치에서 실제로 재생 중인 효과음 수를 다시 센다. 프레임마다 메뉴 Tick 뒤, 패킷 처리 전에 한 번 부른다.</summary>
+    /// <remarks>이 호출이 없으면 재생 수가 늘기만 해 동시 재생 상한에 닿은 뒤 우선순위 0 소리가 모두 사라진다.
+    /// 근거: cpppj ClientMain.cpp의 audio_->CountPlaying(FUN_004a8e60). 2026-12-27 DN 2.482(DN-EXP-S-01)에서 추가했다.</remarks>
+    public void CountPlaying() { EnsureAudioAlive(); _ = _player.Recount(); }
+
     /// <summary>저HP 벌프의 실제 파일명/현재좌표를 같은 이름표·위치 재생기로 보낸다.</summary>
     public void BulfHurt(int sid, float x, float y) => _player.PlayOnceAt(x, y, _list.Lookup("bulfHurt.wav"), 0, 0);
 
@@ -243,6 +248,7 @@ public sealed partial class HostMissionAudio : IDisposable
     public void PlayEffectTokenAt(float x, float y, uint token) => _player.PlayOnceAt(x, y, token, 0, 0);
 
     /// <summary>Chat 등 위치 없는 전역 요청을 같은 장기 이름표/원문 재생기에 우선순위0으로 전달한다.</summary>
+    /// <remarks>메뉴·단추·대본의 전역 효과음도 이 한 재생기를 쓴다. 2026-12-27 DN 2.482에서 별도 단추 재생기를 없앴다.</remarks>
     public void PlayGlobal(string name) => _player.Play(_list.Lookup(name), 0, 0, 0, 0, 0);
 
     /// <summary>피해 삭제의 사제 해방은 전역 우선순위1, 붕괴/폭발은 원문 위치 단발 재생으로 보낸다.</summary>

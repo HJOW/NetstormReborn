@@ -80,7 +80,7 @@ public sealed partial class HostSession
         for (int type = 0; type < types.Count; type++)
         {
             uint token = 0;
-            if (type >= 70 && type - 70 < source.Definitions.Count) { string? name = source.Definitions[type - 70].String("firingSound"); if (!string.IsNullOrEmpty(name)) token = names.Lookup(name); }
+            if (type >= 70 && type - 70 < source.Definitions.Count) { string? name = source.Definitions[type - 70].String("fireSound"); if (!string.IsNullOrEmpty(name)) token = names.Lookup(name); }
             ranges[type] = WorldGunTargetTypes[type].Range; frames[type] = new(ranges[type], token); bombs[type] = new(WorldFrames[type].Run((byte)'A').Count, WorldFrames[type].Run((byte)'B').First, WorldFrames[type].Run((byte)'B').Count, token);
         }
         var hitHooks = WorldDamageBindings.DamageHooks(new() { NotifySurface = sid => { RequireFlyerWorld(); FixedPacketNeed(_fortBuilding).NotifySurface(sid); }, ApplyOverride = ApplyWorldFlyerHit });
