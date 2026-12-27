@@ -91,6 +91,10 @@ public sealed partial class HostSession
         || WorldGlobals.Editor != 0 || AiPolicyEditing || OwnerMode.Challenge || _generalBattleRequest is not null
             ? AiDifficultyLevel.Normal : AllyDifficulty();
 
+    /// <summary>난이도에 따른 AI 시작 자금 가산을 적용할지 정한다. 튜토리얼(Early Missions) 1~6에서는 호스트가 거짓으로 둔다.</summary>
+    /// <remarks>2026-12-27 사용자 결정(보유 자금 정책에서 튜토리얼 제외)으로 2.488에서 추가했다. 채취 유닛 수와 AI 전략에는 영향을 주지 않는다.</remarks>
+    public bool DifficultyStartMoney { get; set; } = true;
+
     /// <summary>적 AI에는 어려움·아주 어려움의 시작 자금과 채취 유닛을, 동맹 AI에는 쉬움·아주 쉬움의 시작 자금을 더한 복사본을 만든다.</summary>
     /// <param name="owner">AI 소유자 번호다.</param>
     /// <param name="settings">현재 600바이트 설정이다.</param>
@@ -110,11 +114,11 @@ public sealed partial class HostSession
         byte[] result = settings.ToArray();
         if (!AiAllianceSide.IsAiEnemyOfLocal(owner, localOwner, localAllies, settings))
         {
-            AiDifficulty.AddAllyDifficultyStartMoney(result, ally);
+            if (DifficultyStartMoney) AiDifficulty.AddAllyDifficultyStartMoney(result, ally);
             return result;
         }
 
-        AiDifficulty.AddEnemyDifficultyStartMoney(result, level);
+        if (DifficultyStartMoney) AiDifficulty.AddEnemyDifficultyStartMoney(result, level);
         AiDifficulty.AddEnemyDifficultyCollector(result, level);
         return result;
     }

@@ -111,6 +111,9 @@ public sealed class HostSessionAiImprovedTests
         Assert.Equal(excluded, Run(AiDifficultyLevel.VeryEasy, session => session.BindAiDemo(() => 1u)));
         Assert.Equal(excluded, Run(AiDifficultyLevel.VeryEasy, session => session.AiPolicyEditing = true));
         Assert.Equal(excluded, Run(AiDifficultyLevel.VeryEasy, session => session.OwnerMode.Challenge = true));
+        // 튜토리얼 1~6은 동맹·적 모두 시작 자금만 빠지고 전략 정책은 그대로다. 2026-12-27 2.488
+        Assert.Equal((0, "improved", 0, "legacy"), Run(AiDifficultyLevel.VeryEasy, session => session.DifficultyStartMoney = false));
+        Assert.Equal((0, "legacy", 0, "improved"), Run(AiDifficultyLevel.VeryHard, session => session.DifficultyStartMoney = false));
     }
 
     /// <summary>11차 수치(적 시작 자금 가산)는 판본과 무관하게 그대로 적용되고, 판본 등록은 원본 0xb08 본체를 건드리지 않는다.</summary>

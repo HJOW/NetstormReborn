@@ -952,6 +952,8 @@ public sealed partial class ClientHostGame : Game
             session.AiPolicyEditing = _gameplay.World.Editor != 0 || (CurrentMissionGuide?.Mode ?? 0u) != 0;
             // 플레이어와 동맹의 가산·전략은 스커미시에서도 메인 옵션 난이도를 쓴다(공통 난이도 계약). 2026-12-27 2.487
             session.AllyDifficulty = () => DifficultyRules.CurrentDifficulty(_startup.Configuration);
+            // 보유 자금 가산은 플레이어·동맹·적 모두 튜토리얼 1~6에서 뺀다. 2026-12-27 2.488
+            session.DifficultyStartMoney = !DifficultyRules.IsTutorialMission(script.Name);
             AddNativeFriendlyStartMoney(players, script);
             session.PrepareAiSettings(players, key => script.Get(key));
             session.StartPlayers(players, handle);
