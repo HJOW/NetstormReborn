@@ -62,6 +62,19 @@ public static class ClientMetaPeerState
         Need(hooks.Connect)(9, record[0x1a0..], port);
     }
 
+    /// <summary>방장 주소가 127.0.0.1인데 서버는 다른 PC에 있으면 서버 주소로 바꾼다. 그 밖에는 받은 주소를 그대로 돌려준다.</summary>
+    /// <param name="address">참가자 기록의 주소 문자열이다. 뒤에 NUL이 이어질 수 있다.</param>
+    /// <param name="server">현재 메타 서버 연결(11)의 20바이트 주소다. 앞 두 바이트가 2이고 4~7번이 IPv4다.</param>
+    /// <returns>접속할 주소 문자열이다.</returns>
+    /// <remarks>cpppj의 R.exe는 자기 PC의 방장이 127.0.0.1로 들어오면(CP1547) 그 주소를 다른 PC의 참가자에게 그대로 알린다. (2026-12-28 2.493)</remarks>
+    public static string ReachableMaster(string address, ReadOnlySpan<byte> server)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        int end = address.IndexOf('\0'); string text = end < 0 ? address : address[..end];
+        if (text != "127.0.0.1" || server.Length < 8 || server[0] != 2 || server[4] is 0 or 127) return address;
+        return $"{server[4]}.{server[5]}.{server[6]}.{server[7]}";
+    }
+
     /// <summary>현재 자기 참가자의 전투에서 첫 Master 표시 참가자를 찾는다.</summary>
     /// <param name="challenge">현재 실제 CS 소유자다.</param>
     /// <param name="owner">현재 자기 참가자 번호다.</param>

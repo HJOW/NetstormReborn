@@ -97,6 +97,10 @@ public sealed class ClientNsInfoGlobals
     }
 
     /// <summary>LAN은 strcpy 범위만 쓰고 무효 선택은 보존하며 유효 행만 같은80BYTE를 초기화한다.</summary>
+    /// <remarks>
+    /// dotnetpj 배포 자료에는 원본 서버 목록(!rootservers.dat)이 없다. 서비스가 끝난 외부 서버 주소뿐이라 넣지 않는다.
+    /// 목록이 비고 첫 서버가 선택돼 있으면 표시 이름만 원본 첫 행과 같게 채워, 메타 화면 맨 위 줄이 cpppj와 같아지게 한다. (2026-12-28 2.493)
+    /// </remarks>
     public ReadOnlyMemory<byte> ResolveServerName(Func<string, ReadOnlyMemory<byte>>? translate)
     {
         if (ServerSelection.Value == -1)
@@ -108,6 +112,8 @@ public sealed class ClientNsInfoGlobals
         }
         else if (ServerSelection.Value >= 0 && ServerSelection.Value < Servers.Count)
             ReadServerFields(ServerSelection.Value, [], ServerName, null);
+        else if (ServerSelection.Value == 0 && Servers.Count == 0 && ServerName[0] == 0)
+            "Main Server\0"u8.CopyTo(ServerName);
         int end = Array.IndexOf(ServerName, (byte)0);
         return ServerName.AsMemory(0, end < 0 ? ServerName.Length : end);
     }

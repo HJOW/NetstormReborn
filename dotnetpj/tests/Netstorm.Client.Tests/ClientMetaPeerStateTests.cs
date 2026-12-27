@@ -18,6 +18,24 @@ public sealed class ClientMetaPeerStateTests
         return (globals, challenge, new PlayerWorldState { PlayerKnown = 1, BattleOwner = 1 });
     }
 
+    /// <summary>서버 PC의 방장이 127.0.0.1로 알려지면 다른 PC의 참가자는 서버 주소로 접속한다.</summary>
+    /// <param name="address">참가자 기록의 주소다.</param>
+    /// <param name="server">서버 연결(11)의 IPv4다. 빈칸이면 연결 전이다.</param>
+    /// <param name="expected">접속할 주소다.</param>
+    /// <remarks>2026-12-28 2.493 두 컴퓨터 메타 전투에서 추가했다.</remarks>
+    [Theory]
+    [InlineData("127.0.0.1\0\0", "172.30.1.2", "172.30.1.2")]
+    [InlineData("127.0.0.1", "127.0.0.1", "127.0.0.1")]
+    [InlineData("127.0.0.1", "", "127.0.0.1")]
+    [InlineData("127.0.0.10", "172.30.1.2", "127.0.0.10")]
+    [InlineData("192.168.0.7", "172.30.1.2", "192.168.0.7")]
+    public void LoopbackMasterUsesServerAddress(string address, string server, string expected)
+    {
+        byte[] record = new byte[20];
+        if (server.Length != 0) { record[0] = 2; System.Net.IPAddress.Parse(server).GetAddressBytes().CopyTo(record, 4); }
+        Assert.Equal(expected, ClientMetaPeerState.ReachableMaster(address, record));
+    }
+
     /// <summary>Challenge 연결이 끊기면 번역과 표시 뒤 다음 상태3만 쓴다.</summary>
     [Fact]
     public void LostChallengePreservesActualProgressOrder()

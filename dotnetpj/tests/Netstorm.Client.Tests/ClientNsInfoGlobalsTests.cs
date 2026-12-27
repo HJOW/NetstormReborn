@@ -96,6 +96,16 @@ public sealed class ClientNsInfoGlobalsTests
         info.Servers.Add("host;Named;1"); info.ServerSelection.Value = 0; Assert.Equal("Named", Text(info.ResolveServerName(null).Span)); Assert.Equal(0, info.ServerName[^1]);
     }
 
+    /// <summary>서버 목록 파일이 없는 dotnetpj에서도 첫 서버의 표시 이름은 원본 첫 행과 같고, 외부 주소 행은 생기지 않는다.</summary>
+    /// <remarks>2026-12-28 2.493에서 추가했다.</remarks>
+    [Fact]
+    public void EmptyServerListShowsOriginalFirstServerName()
+    {
+        var info = new ClientNsInfoGlobals(); info.ServerSelection.Value = 0;
+        Assert.Equal("Main Server", Text(info.ResolveServerName(null).Span)); Assert.Empty(info.Servers);
+        var other = new ClientNsInfoGlobals(); other.ServerSelection.Value = 1; Assert.Equal("", Text(other.ResolveServerName(null).Span));
+    }
+
     /// <summary>실제행초기화와CR제거순서·긴행실패의이전목록/합계보존을확인한다.</summary>
     [Fact]
     public void LoadingNamesKeepsOrderChecksumAndFailurePrefix()
