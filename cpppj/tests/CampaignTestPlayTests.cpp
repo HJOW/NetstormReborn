@@ -400,14 +400,16 @@ TEST_CASE(CampaignTestSpectator_BoundToWorld) {
     SetCurrentTestSpectator(nullptr, nullptr); CHECK(CurrentTestSpectator(&worldA) == nullptr);
 }
 // 20차(CP-AI20-1): 실제 미션(2-4 GuardMyBack: 동맹 AI2·적 AI3)에서 전략 판본이 난이도 다섯 단계×적/동맹/로컬과 테스트 설정에 따라 분배되는지 확인한다.
-// 개선 전략은 어려움/아주 어려움의 적 AI와 테스트 자동 플레이의 로컬·동맹 AI에만 붙고, 나머지는 기존 전략이다.
+// 개선 전략은 어려움/아주 어려움의 적 AI·아주 쉬움의 일반 동맹·테스트 자동 플레이의 로컬·동맹 AI에 붙는다.
 TEST_CASE(CampaignTestPlay_ActualAiPolicyDistribution) {
     const auto policy = [](const StartedMission& mission, std::uint32_t owner) { return mission.plans[owner].substr(0, mission.plans[owner].find('\t')); }; // 관측 한 줄의 첫 칸이 판본 이름이다.
-    // 옵션 난이도 0(없음)/쉬움/보통/아주 쉬움: 모든 AI가 기존 전략이며 로컬에는 AI가 없다.
-    for (const auto level : {0U, 1U, 2U, 4U}) {
+    // 옵션 난이도 0(없음)/쉬움/보통: 모든 AI가 기존 전략이며 로컬에는 AI가 없다.
+    for (const auto level : {0U, 1U, 2U}) {
         const auto mission = StartMission("GuardMyBack", std::nullopt, {}, level);
         CHECK(mission.brains[1] == 0 && mission.plans[1].empty() && policy(mission, 2) == "legacy" && policy(mission, 3) == "legacy");
     }
+    const auto veryEasy = StartMission("GuardMyBack", std::nullopt, {}, 4); // 실제 적 전용 조회가 동맹을 보통으로 만들어도 메인 아주 쉬움 정책은 별도로 유지된다.
+    CHECK(veryEasy.brains[1] == 0 && policy(veryEasy, 2) == "improved" && policy(veryEasy, 3) == "legacy");
     // 어려움/아주 어려움: 적 AI3만 개선이고 동맹 AI2는 기존이다. 11차 수치(시작 자금 가산)는 그대로 적용된다.
     const auto baseline = StartMission("GuardMyBack", std::nullopt, {});
     for (const auto level : {3U, 5U}) {

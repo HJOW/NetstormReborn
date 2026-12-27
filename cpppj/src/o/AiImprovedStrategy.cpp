@@ -138,6 +138,7 @@ AiPolicy SelectAiPolicy(const AiPolicyQuery& query) {
     if (query.demo || query.editor || query.multiplayer) return AiPolicy::Legacy1078;
     if (query.forced) return *query.forced;
     if (query.testAlly) return AiPolicy::Improved20;
+    if (!query.enemyOfLocal && query.level == AiDifficulty::VeryEasy) return AiPolicy::Improved20; // 아주 쉬움의 일반 동맹은 메인 Options 정책으로 개선 전략을 쓴다.
     if (query.enemyOfLocal && (query.level == AiDifficulty::Hard || query.level == AiDifficulty::VeryHard)) return AiPolicy::Improved20;
     return AiPolicy::Legacy1078;
 }

@@ -36,14 +36,14 @@ const AiImprovedTargetNote* Note(const AiImprovedPlan& plan, std::uint32_t sid) 
 }
 }
 
-// 난이도 다섯 단계 × 적/아군과 데모·편집·멀티플레이·테스트 아군·명시 지정의 분배를 확인한다. 아주 쉬움(4)을 개선으로 잘못 켜지 않는다.
+// 난이도 다섯 단계 × 적/동맹과 데모·편집·멀티플레이·테스트 아군·명시 지정의 분배를 확인한다. 아주 쉬움(4)은 일반 동맹만 개선이다.
 TEST_CASE(AiImproved_PolicySelection) {
     const auto pick = [](AiDifficulty level, bool enemy) { AiPolicyQuery query; query.level = level; query.enemyOfLocal = enemy; return SelectAiPolicy(query); }; // 일반 미션의 판정이다.
     CHECK(pick(AiDifficulty::Hard, true) == AiPolicy::Improved20 && pick(AiDifficulty::VeryHard, true) == AiPolicy::Improved20);
     // 보통 이하와 아주 쉬움은 적이어도 기존 전략이다.
     for (const auto level : {AiDifficulty::Easy, AiDifficulty::Normal, AiDifficulty::VeryEasy}) CHECK(pick(level, true) == AiPolicy::Legacy1078);
-    // 일반 동맹 AI는 어느 난이도에서도 기존 전략이다.
-    for (const auto level : {AiDifficulty::Easy, AiDifficulty::Normal, AiDifficulty::Hard, AiDifficulty::VeryEasy, AiDifficulty::VeryHard}) CHECK(pick(level, false) == AiPolicy::Legacy1078);
+    // 일반 동맹은 메인 아주 쉬움에서만 개선 전략을 쓴다.
+    for (const auto level : {AiDifficulty::Easy, AiDifficulty::Normal, AiDifficulty::Hard, AiDifficulty::VeryEasy, AiDifficulty::VeryHard}) CHECK(pick(level, false) == (level == AiDifficulty::VeryEasy ? AiPolicy::Improved20 : AiPolicy::Legacy1078));
     CHECK(AiDifficultyToValue(AiDifficulty::VeryEasy) == 4 && AiDifficultyToValue(AiDifficulty::Hard) == 3); // `>= 3` 비교가 틀리는 이유를 고정한다.
     AiPolicyQuery test; test.testAlly = true; test.level = AiDifficulty::VeryEasy; CHECK(SelectAiPolicy(test) == AiPolicy::Improved20); // 테스트 아군은 지정 난이도와 무관하게 개선이다.
     test.forced = AiPolicy::Legacy1078; CHECK(SelectAiPolicy(test) == AiPolicy::Legacy1078); // 비교 시험의 명시 지정이 우선한다.

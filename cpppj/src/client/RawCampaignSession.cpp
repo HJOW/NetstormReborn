@@ -3014,7 +3014,7 @@ struct RawCampaignSession::Impl {
         return services.ai.friendlyDifficulty();
     }
     // 20차 개선 AI: 생성 직전의 설정으로 이 AI의 전략 판본을 정한다. 데모·편집·LAN/메타는 기존 전략이고, 테스트 자동 플레이의 로컬/동맹 AI는 개선,
-    // 그 밖에는 적 AI의 유효 난이도가 어려움/아주 어려움일 때만 개선이다. 테스트 명시 지정(--test-ally-policy/--test-enemy-policy)이 있으면 그 값이 우선한다.
+    // 그 밖에는 어려움/아주 어려움의 적과 메인 Options가 아주 쉬움인 일반 동맹이 개선이다. 테스트 명시 지정(--test-ally-policy/--test-enemy-policy)이 있으면 그 값이 우선한다.
     AiPolicy AiPolicyFor(std::uint32_t owner,std::span<const std::uint8_t> settings) const {
         AiPolicyQuery query;query.editor=globals.editor!=0 || services.installMode==CampaignInstallMode::ExistingEditor;
         query.multiplayer=services.installMode==CampaignInstallMode::GeneralBattle || services.installMode==CampaignInstallMode::MetaMap;
@@ -3022,7 +3022,7 @@ struct RawCampaignSession::Impl {
         query.demo=services.missionOutcome.demo && services.missionOutcome.demo()!=0;
         const auto local=playerState.battleOwner;if (owner<1 || owner>=9 || local<1 || local>=9) return AiPolicy::Legacy1078; // 범위 밖 소유자는 동맹표를 읽지 않고 기존 전략으로 둔다.
         query.enemyOfLocal=o::IsAiEnemyOfLocal(owner,local,Read(players,local*0xb4+0x54),settings);
-        query.level=AiDifficultyFromValue(services.ai.difficulty ? services.ai.difficulty(owner,query.enemyOfLocal) : 0U);
+        query.level=AiDifficultyFromValue(query.enemyOfLocal ? (services.ai.difficulty ? services.ai.difficulty(owner,true) : 0U) : FriendlyMissionDifficulty(owner,settings)); // 동맹을 보통으로 만드는 적 전용 조회와 새 아군 정책 원천을 분리한다.
         const auto& test=ConfiguredCampaignTestPlay();const bool testActive=test.Active() && !query.demo && !query.editor && !query.multiplayer; // 테스트 설정은 캠페인/일반 미션과 스커미시에만 적용한다.
         if (testActive) { query.testAlly=test.allyAi.has_value() && !query.enemyOfLocal;query.forced=query.enemyOfLocal ? test.enemyPolicy : test.allyPolicy; }
         return SelectAiPolicy(query);

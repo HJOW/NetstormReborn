@@ -16,7 +16,7 @@ namespace netstorm::o { // 게임 규칙 계산만 두며 UI·설정 파일·Ses
 // AI 전략 판본이다. Legacy1078은 원본 10.78 전략 그대로이고 Improved20은 이 파일의 전략 계층을 더한다.
 enum class AiPolicy : std::uint32_t {
     Legacy1078 = 0, // 기존(원본) 전략이다. 보통 이하 난이도와 데모·편집·멀티플레이가 쓴다.
-    Improved20 = 1  // 20차 개선 전략이다. 어려움/아주 어려움의 적 AI와 테스트 자동 플레이의 아군 AI가 쓴다.
+    Improved20 = 1  // 20차 개선 전략이다. 어려움/아주 어려움의 적 AI·아주 쉬움의 일반 동맹·테스트 자동 플레이의 아군 AI가 쓴다.
 };
 // AI 하나의 전략 판본을 정할 때 필요한 사실들이다. 생성 직전에 Session이 채운다.
 struct AiPolicyQuery {
@@ -24,12 +24,12 @@ struct AiPolicyQuery {
     bool editor{};       // 편집 모드(Test Battle 포함)이면 참이다.
     bool multiplayer{};  // LAN/메타 멀티플레이이면 참이다. 양쪽 클라이언트의 결정성을 위해 기존 전략을 쓴다.
     bool enemyOfLocal{}; // 이 AI가 로컬 플레이어의 적이면 참이다(AiAllianceSide.h의 판정).
-    AiDifficulty level{AiDifficulty::Normal}; // 이 AI의 유효 난이도다(옵션·스커미시·테스트 지정이 반영된 값).
+    AiDifficulty level{AiDifficulty::Normal}; // 적은 옵션·스커미시·테스트 지정의 유효 난이도이며 일반 동맹은 메인 Options 난이도다.
     bool testAlly{};     // 테스트 자동 플레이(--test-ally-ai)가 켜져 있고 이 AI가 로컬 자신이거나 로컬의 동맹이면 참이다.
     std::optional<AiPolicy> forced; // 테스트 비교용 명시 지정(--test-ally-policy/--test-enemy-policy)이다. 일반 실행에는 없다.
 };
 // 전략 판본을 고른다. 데모·편집·멀티플레이는 항상 기존, 명시 지정이 있으면 그 값, 테스트 아군은 개선,
-// 그 밖에는 적 AI의 난이도가 어려움 또는 아주 어려움일 때만 개선이다(아주 쉬움 4를 `>= 3`으로 잘못 켜지 않도록 명시 비교한다).
+// 그 밖에는 어려움/아주 어려움의 적과 아주 쉬움의 일반 동맹이 개선이다(저장값 크기로 비교하지 않는다).
 AiPolicy SelectAiPolicy(const AiPolicyQuery& query);
 // 전략 판본의 영어 이름("legacy"/"improved")이다. 로그·덤프·테스트 인자가 같은 이름을 쓴다.
 const char* AiPolicyName(AiPolicy policy);
