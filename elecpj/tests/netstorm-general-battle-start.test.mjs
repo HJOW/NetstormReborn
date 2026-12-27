@@ -137,7 +137,7 @@ test('실제 LAN 메뉴 복귀는 마지막 MOD 오류/저장 뒤 World·전투 
 test('같은 일반 World의 실제 로그인 Ready 뒤 제품 완료 API가 HUD/입력/표시와 정상 저장/종료를 공개한다', { timeout: 30000 }, async t => {
     const s = await readyScene(t), { app, world, session } = s, forms = app._clientGump.formHost();
     assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('일반 완료 API'), app), true); assert.equal(app._campaignWorld, world); assert.equal(world.connecting, false); assert.ok(app._campaignUserInput); assert.equal(app._campaignProduction.worldBound, true); assert.equal(app._campaignProduction.session, session); assert.ok(app._campaignProduction.maintenance); assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignDisplayActive(), true); assert.equal(app._clientGump.formHost(), forms); assert.equal(forms, session.gumpFormHost());
-    const reconnect = fs.readFileSync(s.host.savedState.path()); assert.equal(reconnect.length, 976); assert.equal(reconnect.readUInt32LE(0), 0x0a004e); assert.ok(fs.existsSync(path.join(s.workRoot, 'd', 'GeneralStart.fort')));
+    const reconnect = fs.readFileSync(s.host.savedState.path()); assert.equal(reconnect.length, 976); assert.equal(reconnect.readUInt32LE(0), 0x0a004e); assert.ok(fs.readdirSync(path.join(s.workRoot, 'd')).some((name) => name.toLowerCase() === 'generalstart.fort'));
     assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('일반 완료 API'), app), false); await s.finish(); assert.equal(app._campaignWorld, null); assert.equal(app._clientHtml.window.instances, 0); assert.equal(app._clientGameplay.borrowed(), false); assert.equal(app._surfaceStorage.borrowed, false); assert.throws(() => s.network.client(), /반납/u);
 });
 

@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';
 import { replayInputHash } from '../tools/cpp-lan-replay-input.mjs';
+// Linux·맥에는 python 이름이 없는 배포판이 많아 python3을 부른다. (2026-12-28 E3041)
+const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
 
 // 시험이 직접 만든 임시 폴더만 확인한 뒤 재귀 정리한다.
 function removeOwnedTemporary(temporary) {
@@ -20,7 +22,7 @@ function removeOwnedTemporary(temporary) {
 // Python parser·수집·패커는 같은 합성 응답과 선언·손상을 검사한다.
 test('Python 청크 수집과 패커는 같은 응답을 보존한다',()=>{
     for(const file of ['chunk-map-parser-python.py','chunk-map-capture-python.py','chunk-map-pack-python.py']) { // 각 독립 검사 결과를 빠짐없이 확인한다.
-        const result=spawnSync('python',['-X','utf8',fileURLToPath(new URL('./'+file,import.meta.url))],{encoding:'utf8',windowsHide:true});
+        const result=spawnSync(PYTHON,['-X','utf8',fileURLToPath(new URL('./'+file,import.meta.url))],{encoding:'utf8',windowsHide:true});
         assert.ifError(result.error);assert.equal(result.status,0,result.stdout+result.stderr);
     }
 });

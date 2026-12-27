@@ -9,6 +9,8 @@ import {fileURLToPath} from 'node:url';
 import {SidPool} from '../../webpj/www/core/sid-pool.js';
 import {SquidHash} from '../../webpj/www/core/squid-hash.js';
 import {dumpCppSurfaceSpatial,parseCppSurfaceSpatial} from '../tools/cpp-surface-spatial.mjs';
+// Linux·맥에는 python 이름이 없는 배포판이 많아 python3을 부른다. (2026-12-28 E3041)
+const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
 
 // C++ 독립 프로브와 같은 공개 입력을 실제 JS 풀/해시에 작성한다.
 function makeSpatial() {
@@ -39,6 +41,6 @@ test('공간 관측은 형식·물리 길이·해시 및 삭제 기록 손상을
 });
 
 test('Python 공간 관측기는 독립 C++ 원문과 손상된 꼬리를 검사한다',()=>{
-    const result=spawnSync('python',['-X','utf8',fileURLToPath(new URL('./surface-spatial-observation-python.py',import.meta.url))],{encoding:'utf8',windowsHide:true}); // 프로세스는 파서만 실행한다.
+    const result=spawnSync(PYTHON,['-X','utf8',fileURLToPath(new URL('./surface-spatial-observation-python.py',import.meta.url))],{encoding:'utf8',windowsHide:true}); // 프로세스는 파서만 실행한다.
     assert.ifError(result.error);assert.equal(result.status,0,result.stdout+result.stderr);
 });

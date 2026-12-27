@@ -27,7 +27,7 @@ test('현재 Session Subscriber는 실제 Config/제목·같은 manager 파일·
     try {
         ui.preparePrefix(); assert.equal(s.install.install(), true);
         const world = app._campaignWorld, records = app._clientPlayers.records(), random = app._clientRandom, beforeRandom = [random.crt.state, random.game.state], sourceFile = path.join(s.sourceRoot, 'd/TEST01.fort'), beforeSource = fs.readFileSync(sourceFile); // 논리 source는 작업본도 읽으므로 실제 설치 원본 경로를 별도로 비교한다.
-        const workFile = path.join(s.workRoot, 'd/TEST01.fort'), beforeWork = fs.readFileSync(workFile); // 실제 Notify의 사용자 파일 쓰기도 관측한다.
+        const workFile = path.join(s.workRoot, 'd', fs.readdirSync(path.join(s.workRoot, 'd')).find((name) => name.toLowerCase() === 'test01.fort')), beforeWork = fs.readFileSync(workFile); // 실제 Notify의 사용자 파일 쓰기도 관측한다.
         assert.deepEqual(beforeSource, s.original);
         const blocks = app._clientLocal.state(), beforeBlocks = [blocks.old, blocks.phase, blocks.immediate, blocks.current, blocks.next].map((block) => block.slice()); // 전체 Native 물리를 보존한다.
         const title = owner.services.install.refreshWindowTitle; let titles = 0;

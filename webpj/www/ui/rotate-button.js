@@ -3,6 +3,8 @@
 // 사용: const button = new RotateButton(root, { language: 'korean', onClick }); button.layout(layout); button.setVisible(true); button.destroy().
 // (2026-12-22 E2933, 사용자 요청: 터치 화면의 다리·유닛 회전 수단)
 
+import { UI_FONT_FAMILY } from '../assets/korean-font-config.js';
+
 // 버튼 지름과 Canvas 오른쪽/아래 모서리에서의 간격(CSS 픽셀)이다. 손가락으로 누르기 쉬운 크기로 둔다.
 const SIZE = 72;
 const MARGIN = 16;
@@ -20,7 +22,7 @@ export class RotateButton {
     #button; #listener; #visible = false;
     // 호스트 문서에서 버튼을 만들어 루트 끝에 붙인다. 처음에는 숨겨 둔다.
     // fontFamily 는 이미 적재한 언어 글꼴이며 생략하면 기본 UI 글꼴을 쓴다.
-    constructor(root, { language = 'english', onClick, fontFamily = '"Segoe UI", "Malgun Gothic", sans-serif' }) {
+    constructor(root, { language = 'english', onClick, fontFamily = UI_FONT_FAMILY }) {
         if (!root?.ownerDocument || typeof onClick !== 'function') throw new TypeError('회전 버튼의 루트·클릭 처리기 필요');
         const label = ROTATE_BUTTON_LABELS[language] ?? ROTATE_BUTTON_LABELS.english, button = root.ownerDocument.createElement('button');
         button.type = 'button'; button.textContent = `⟳\n${label}`; button.title = label; button.setAttribute('aria-label', label);

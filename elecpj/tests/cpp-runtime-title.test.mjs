@@ -126,7 +126,7 @@ test('실제 세 LAN 앱은 Connect70 캡처 뒤 전역 Host854·Peer71까지 C+
             assert.equal(plan.jobs.length, 787);
             for (const job of plan.jobs) { // Host70 뒤 원래 시각 순서로 Host854 수락/Peer71까지 실행한다.
                 const current = clients.find(value => value.client.role === job.role); assertBoundary(current.app, current.tape, job.capture); await fortFrame(current, job.frame);
-                await new Promise(resolve => setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다.
+                await new Promise(resolve => job.role === 'peer' && job.frame === 70 ? setTimeout(resolve, 100) : setImmediate(resolve)); // 실제 OS/MessagePort 콜백 기회이며 시각/상태를 쓰지 않는다. Peer70의 실제 TCP 접속은 Linux에서 한 번의 양보보다 늦게 도착하므로 그 프레임 뒤만 더 기다린다.
             }
             assert.deepEqual(clients.map(value => value.openedSessions()), [1, 1, 0]);
         });

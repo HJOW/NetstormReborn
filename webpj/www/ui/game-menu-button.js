@@ -3,6 +3,8 @@
 // 사용: const button = new GameMenuButton(root, { label: 'Menu', title: '게임 메뉴 (ESC)', onClick }); button.layout({ left, top, cssWidth, cssHeight }); button.show(); button.hide(); button.setPressed(true); button.destroy().
 // 입력 리스너는 Canvas 에만 있으므로 버튼 위의 포인터는 게임 입력이 아니다. 눌러도 포커스를 Canvas 로 돌려 ESC 같은 키 입력이 계속 게임에 전달되게 하는 것은 onClick 호출자의 몫이다. (2026-11-20 WB04-E1084)
 
+import { UI_FONT_FAMILY } from '../assets/korean-font-config.js';
+
 // 버튼과 Canvas 오른쪽 위 모서리 사이 간격(CSS 픽셀)이다.
 const MARGIN = 8;
 
@@ -12,7 +14,7 @@ export class GameMenuButton {
     #root; #button; #layout = null; #listener;
     // 호스트 문서에서 버튼을 만들어 루트 끝에 붙인다. 처음에는 숨겨 둔다.
     // fontFamily는이미적재한언어글꼴이다. 일본어는Noto Sans JP를전달하고생략하면기존UI글꼴을쓴다.
-    constructor(root, { label, title, onClick, fontFamily = '"Segoe UI", "Malgun Gothic", sans-serif' }) {
+    constructor(root, { label, title, onClick, fontFamily = UI_FONT_FAMILY }) {
         if (!root?.ownerDocument || typeof onClick !== 'function') throw new TypeError('게임 메뉴 버튼의 루트·클릭 처리기 필요');
         const button = root.ownerDocument.createElement('button');
         button.type = 'button'; button.textContent = `☰ ${label}`; button.title = title ?? label; button.setAttribute('aria-label', title ?? label); button.setAttribute('aria-pressed', 'false');

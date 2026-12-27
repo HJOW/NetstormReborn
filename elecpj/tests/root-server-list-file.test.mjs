@@ -8,7 +8,7 @@ import {createRequire} from 'node:module';
 import {RootServerList} from '../src/root/server-list.js';
 
 // main의 실제 동기 파일 부모를 사용한다. DOM/renderer/게임은 실행하지 않는다.
-const {RootServerListFiles}=createRequire(import.meta.url)('../main/root-server-list-file.js');
+const {RootServerListFiles}=createRequire(import.meta.url)('../main/root-server-list-file.js'),{RootSharedFileStorage}=createRequire(import.meta.url)('../main/root-shared-file-storage.js');
 // 임시 설치 입력과 사용자 Saves를 분리한다. 정리 대상은 mkdtemp가 돌려준 이 시험의 절대 경로뿐이다.
 function scene(t,files=new RootServerListFiles()) {
     const root=fs.mkdtempSync(path.join(os.tmpdir(),'netstorm-root-list-')),installed=path.join(root,'installed.dat'),saved=path.join(root,'Saves','rootservers.dat'),options={rootServersChecksum:0},names={format:(parts)=>{assert.deepEqual(parts,[{kind:-2,text:'..'},{kind:-2,text:'d'},{kind:-3,text:'rootservers.dat'}]);return '..\\d\\rootservers.dat';}},storage={workingFile:(name)=>{assert.equal(name,'..\\d\\rootservers.dat');return fs.existsSync(saved)?saved:installed;},writableFile:(name)=>{assert.equal(name,'rootservers.dat');fs.mkdirSync(path.dirname(saved),{recursive:true});return saved;}},list=new RootServerList(options,names,storage,files);
@@ -32,4 +32,14 @@ test('부재/조회 실패는 현재 표를 비우며 실제 열기/읽기 오�
 
 test('쓰기 실패/부분 반환을 재시도하지 않고 다음 원문 쓰기와 close를 계속한다',(t)=>{
     const events=[],fault={openSync:(name,mode)=>{assert.equal(mode,'w+');return 9;},writeSync:(file,bytes,at,length)=>{events.push([...bytes.subarray(at,at+length)]);if(events.length===1)throw new Error('write IO');return length?1:0;},closeSync:(file)=>events.push(['close',file])},{list}=scene(t,new RootServerListFiles(fault));list.add('aa');list.add('bb\ncc');list.save();assert.deepEqual(events,[[97,97],[10],[98,98,10,99,99],['close',9]]);
+});
+
+// 원문이 만든 역슬래시 이름을 두 OS의 경로 규칙으로 각각 찾는다. 실제 파일은 만들지 않고 존재 조회만 기록한다. (2026-12-28 E3041)
+test('서버 저장소는 원문의 역슬래시 경로를 Linux에서도 Saves와 자료 폴더의 파일로 찾는다',()=>{
+    // 사용자 파일이 없는 경우의 설치 자료 후보까지 두 규칙에서 같은 자리를 가리켜야 한다.
+    for(const [paths,root] of [[path.posix,'/game'],[path.win32,'C:\\game']]){
+        const asked=[],storage=new RootSharedFileStorage(root,paths.join(root,'d'),paths.join(root,'user'),{paths,moduleDirectory:root,fs:{statSync(file){asked.push(file);throw Object.assign(new Error('부재'),{code:'ENOENT'});}}});
+        assert.equal(storage.workingFile('d\\rootservers.dat'),paths.join(root,'d','rootservers.dat'));assert.deepEqual(asked,[paths.join(root,'user','Saves','rootservers.dat')]);
+        storage.dataDirectory('.\\d\\');assert.equal(storage.dataFile('news.txt'),paths.join(root,'d','news.txt'));
+    }
 });

@@ -51,9 +51,9 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | Tutorial next-step guidance | ✅ | ◐ checked at each aspect ratio and in the distribution build; full screen and later steps not checked | ✅ | ✅ |
 | Long press as right click | ✅ piece-rotation substitute on hold | ✅ piece-rotation substitute on hold | ✅ including the piece-rotation button | ✅ including the piece-rotation button |
 | At least two production-deck columns (over 24 units) | ✅ | ✅ checked in the editor and LAN; mission deck not checked | ✅ | ✅ |
-| First-run intro movie (English, German; other languages use the English one) | ✅ | ✅ | — | ✅ not yet run on Linux or macOS |
+| First-run intro movie (English, German; other languages use the English one) | ✅ | ✅ | — | ✅ not yet run on macOS |
 | Final victory ending | ✅ | ✅ natural completion not verified | ✅ | ✅ |
-| Enhanced assets (upscaled graphic assets) | — | ✅ double-size artwork, selectable in Options | — | ✅ shares dotnetpj's assets; not yet run on Linux or macOS |
+| Enhanced assets (upscaled graphic assets) | — | ✅ double-size artwork, selectable in Options | — | ✅ shares dotnetpj's assets; not yet run on macOS |
 | Improved enemy AI (Hard and Very Hard) | ✅ | ✅ | ✅ | ✅ |
 | Local MCP (AI tools can control and capture the game) | ✅ | ✅ | ✅ WebMCP | ✅ WebMCP |
 

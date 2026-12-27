@@ -9,9 +9,11 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';
 import { replayInputHash } from '../tools/cpp-lan-replay-input.mjs';
+// Linux·맥에는 python 이름이 없는 배포판이 많아 python3을 부른다. (2026-12-28 E3041)
+const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
 
 test('Python 수집기는 하나의 응답을 분리하며 잘못된 선언·폭·사건 순서를 거부한다', () => {
-    const result = spawnSync('python', ['-X', 'utf8', fileURLToPath(new URL('./gameplay-owners-observation-python.py', import.meta.url))], { encoding: 'utf8', windowsHide: true }); // 창 없는 순수 파서/collector 시험이다.
+    const result = spawnSync(PYTHON, ['-X', 'utf8', fileURLToPath(new URL('./gameplay-owners-observation-python.py', import.meta.url))], { encoding: 'utf8', windowsHide: true }); // 창 없는 순수 파서/collector 시험이다.
     assert.ifError(result.error); assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 

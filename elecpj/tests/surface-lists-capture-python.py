@@ -120,6 +120,7 @@ class LocalRegistryCaptureTests(unittest.TestCase):
         original = ROOT / "elecpj/tests/fixtures/cpp-lan-socket-input-e2247"  # 기존 기록의 원문은 읽기만 한다.
         result = json.loads((original / "result.json").read_bytes())
         actions = json.loads((original / "actions.json").read_bytes())
+        (ROOT / "extracted").mkdir(exist_ok=True)  # Git 제외 폴더라 새 체크아웃에는 없다.
         with tempfile.TemporaryDirectory(prefix="gameplay-pack-test-", dir=ROOT / "extracted") as temporary:
             base = Path(temporary)
             source, build = base / "source", base / "build"

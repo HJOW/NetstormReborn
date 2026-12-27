@@ -47,8 +47,10 @@ class RootSharedFileStorage {
     #working;#data;#saves;#module;#fs;#paths;#platform;
     // 사용: new RootSharedFileStorage(cwd,data,userRoot,{moduleDirectory,fs,platform}).
     constructor(workingDirectory,dataDirectory,userRoot,options={}) { this.#working=workingDirectory;this.#data=dataDirectory;this.#paths=options.paths??path;this.#saves=this.#paths.join(this.#paths.resolve(userRoot),'Saves');this.#module=options.moduleDirectory??this.#paths.dirname(process.execPath);this.#fs=options.fs??fs;this.#platform=options.platform??process.platform; }
-    // 최종 Configuration의 현재 dataPrefix만 갱신한다.
-    dataDirectory(directory) { this.#data=directory; }
+    // 원문이 만든 '\\' 구분 이름을 현재 OS의 구분자로 바꾼다. Windows에서는 같은 문자열이다. (2026-12-28 E3041)
+    #local(name) { return String(name).replaceAll('\\',this.#paths.sep??path.sep); }
+    // 최종 Configuration의 현재 dataPrefix만 갱신한다. 상대 접두는 프로세스 CWD가 아니라 이 저장소의 CWD가 기준이다.
+    dataDirectory(directory) { this.#data=this.#paths.resolve(this.#working,this.#local(directory)); }
     // 단일 실제 이름만 선택하고 writable일 때만 점 이름을 추가 거부한다.
     #leaf(name,writable=false) { if(typeof name!=='string'||!name||name.includes('\0')||this.#paths.basename(name)!==name||this.#paths.parse(name).root||(writable&&(name==='.'||name==='..')))throw new TypeError('R 관리 파일의 단일 파일 이름 필요');return name; }
     // 원문의 exists(error_code)는 부재만 false이며 다른 조회 오류를 파일시스템 오류로 전파한다.
@@ -60,7 +62,7 @@ class RootSharedFileStorage {
     // 같은 사용자 우선 정책과 현재 dataPrefix를 실제 전체 읽기/시각 경로로 반환한다.
     dataFile(name) { return this.#select(name,this.#data); }
     // 원문 상대 디렉터리는 CWD 기준이며 사용자 Saves에서는 같은 마지막 파일명만 우선한다.
-    workingFile(relative) { const parent=this.#paths.dirname(relative),fallback=this.#paths.isAbsolute(relative)?parent:this.#paths.join(this.#working,parent);return this.#select(this.#paths.basename(relative),fallback); }
+    workingFile(name) { const relative=this.#local(name),parent=this.#paths.dirname(relative),fallback=this.#paths.isAbsolute(relative)?parent:this.#paths.join(this.#working,parent);return this.#select(this.#paths.basename(relative),fallback); }
     // 모든 자동 파일은 사용자 Saves를 만든 뒤 그 아래 단일 이름으로 반환한다.
     writableFile(name) { const leaf=this.#leaf(name,true);this.#fs.mkdirSync(this.#saves,{recursive:true});return this.#paths.join(this.#saves,leaf); }
     // 기본 ofstream의 실패 상태를 유지하고 뒤의 caller 필드 조회/검사는 계속 수행한다.

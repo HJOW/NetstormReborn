@@ -17,11 +17,13 @@ import { editorCheckpointScene } from './editor-session-support.mjs';
 // 실제 고정 이름 버퍼를 입력으로 작성하며 부모의 기대 출력은 계산하지 않는다.
 function nameInput(target, value) { const bytes = encodeOriginalText(value); target.set(bytes); target[bytes.length] = 0; }
 // 기존 장면의 파일 경로 callback도 실제 Client 이름을 매번 읽도록 연결한다.
+// 제품의 편집 작업본처럼 대소문자만 다른 실제 파일 이름을 찾는다. Windows에서는 어느 이름이든 같은 파일이다. (2026-12-28 E3041)
+function sameName(files, file) { const directory = path.posix.dirname(file); try { return directory + '/' + (fs.readdirSync(files.resolvePath(directory)).find((name) => name.toLowerCase() === path.posix.basename(file).toLowerCase()) ?? path.posix.basename(file)); } catch { return file; } }
 function scene(t, current = '', pending = 'Selected', existing = false) {
     const s = editorCheckpointScene(t, 'new'), names = new ClientFortGlobals(), guide = new ClientCampaignGuide(s.config, s.owner.gameplayGlobals, s.playerRecords, s.owner.world.storage); nameInput(names.currentBytes(), current); nameInput(names.pendingBytes(), pending);
     Object.defineProperties(s.names, { current: { get: () => names.current() }, pending: { get: () => names.pending() } }); s.config.set('newFort', 'DefaultChoice');
     const device = new SessionEditorFortNames(s.owner, names, s.config, s.checkpoint, s.files, { refreshTitle: () => s.events.push('name-title'), assertion: (line) => { throw new Error('이름 진단:' + line); } });
-    const catalog = new SoloMapCatalog({ pathSpec: (key, name) => s.config.pathSpec(key, name), fileSpecKey: () => names.selectedFileSpec(), readFile: (file) => s.files.read(file.replaceAll('\\', '/')), typeCount: () => s.owner.core.types.length, allocationBytes: (bytes) => bytes.fill(0) });
+    const catalog = new SoloMapCatalog({ pathSpec: (key, name) => s.config.pathSpec(key, name), fileSpecKey: () => names.selectedFileSpec(), readFile: (file) => s.files.read(sameName(s.files, file.replaceAll('\\', '/'))), typeCount: () => s.owner.core.types.length, allocationBytes: (bytes) => bytes.fill(0) });
     s.effects.fort = { ...s.effects.fort, ...device.checkpointEffects(catalog, guide) }; s.effects.invalid.isDefaultName = () => device.isDefaultName(); s.owner.services.fortMission = { current: () => guide.current() ? 1 : 0 };
     if (existing) s.files.prepare('d/' + current.toLowerCase() + '.fort', s.original); return { ...s, names, guide, catalog, device };
 }

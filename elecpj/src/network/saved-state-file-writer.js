@@ -56,7 +56,8 @@ export function makeSavedStateFileWriteHooks(fileNames, device, currentFort, sel
     if (guard !== null && typeof guard !== 'function') throw new TypeError('저장 상태 guard 계약 위반');
     const watch = observer ? makeWriteObservation(observer) : null; // 선택 관찰이 없으면 사본/추가 CRT 조회도 수행하지 않는다.
     // 경로 고리와 VFS 정책은 실제 open 위치에서 수행하고 이름/FILE을 미리 캐시하지 않는다.
-    const resolveSpec = () => { fileNames.format([{ kind: -2, text: '' }, { kind: -2, text: 'd' }, { kind: -3, text: '!state.dat' }]); const name = device.path().split('\0')[0]; return /[\\:]/u.test(name) ? name : '.\\' + name; };
+    // Linux·맥의 절대 경로('/'로 시작)도 완성된 이름이므로 앞에 '.\'를 붙이지 않는다. (2026-12-28 E3041)
+    const resolveSpec = () => { fileNames.format([{ kind: -2, text: '' }, { kind: -2, text: 'd' }, { kind: -3, text: '!state.dat' }]); const name = device.path().split('\0')[0]; return /^\/|[\\:]/u.test(name) ? name : '.\\' + name; };
     return {
         // 확인용/쓰기용 이름 조회는 각각 원문 writer가 선택한 시점에 실행한다.
         currentFort,

@@ -3,8 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { dumpCppProductionDeck, parseCppProductionDeck, parseCppPlayerFort, dumpCppPlayerFort, compareCppProductionDeckObservations } from '../tools/cpp-production-deck.mjs';
 import { RawProductionDeckStorage } from '../../webpj/www/core/raw-production-deck.js';
+// Linux·맥에는 python 이름이 없는 배포판이 많아 python3을 부른다. (2026-12-28 E3041)
+const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
 
 // 352바이트 블록을 만든다: 첫 항목 5바이트, 개수(+0x14c)와 가중합(+0x150).
 function block({ count = 1, entry = [0x85, 1, 1, 0xff, 0], residue = 0 } = {}) {
@@ -60,8 +63,8 @@ test('실제 JS 저장소의 블록을 덤프하며 Python 분리기가 같은 �
     const text = dumpCppProductionDeck(storage);
     assert.equal(parseCppProductionDeck(text).length, 1);
     const python = "import sys;sys.path.insert(0,'tools');from cpp_production_deck_observation import split_production_deck_sidecar as s;t=sys.stdin.read();head,deck=s('PREFIX\\n'+t,True);print(head.strip(),deck==t)";
-    assert.equal(execFileSync('python', ['-X', 'utf8', '-I', '-c', python.replace("'tools'", "'" + new URL('../tools', import.meta.url).pathname.slice(1) + "'")], { input: text, encoding: 'utf8' }).trim(), 'PREFIX True');
-    assert.throws(() => execFileSync('python', ['-X', 'utf8', '-c', "import sys;sys.path.insert(0,'" + new URL('../tools', import.meta.url).pathname.slice(1) + "');from cpp_production_deck_observation import split_production_deck_sidecar as s;s('abc\\n',True)"], { stdio: 'pipe' }), /Command failed/u);
+    assert.equal(execFileSync(PYTHON, ['-X', 'utf8', '-I', '-c', python.replace("'tools'", "'" + fileURLToPath(new URL('../tools', import.meta.url)).replaceAll('\\', '/') + "'")], { input: text, encoding: 'utf8' }).trim(), 'PREFIX True');
+    assert.throws(() => execFileSync(PYTHON, ['-X', 'utf8', '-c', "import sys;sys.path.insert(0,'" + fileURLToPath(new URL('../tools', import.meta.url)).replaceAll('\\', '/') + "');from cpp_production_deck_observation import split_production_deck_sidecar as s;s('abc\\n',True)"], { stdio: 'pipe' }), /Command failed/u);
 });
 
 // 판 2 추가 행(Subscriber·Fort 이름·배지)을 가진 원문과 같은 값을 읽는 JS 앱 대역이다.

@@ -42,7 +42,7 @@ test('같은 호출의 비동기 accept/read/write는 실제 OS 응답·부분 B
 test('실제 비동기 완료 대기 중 같은 작업의 중복과 동기 혼용은 바이트/수락을 소비하지 않고 거부한다',async(t)=>{
     const s=await pair(t),input=Uint8Array.of(1,6,4,0);assert.equal(s.client.send(input),0);const writing=s.client.sendAsync(input);
     assert.throws(()=>s.client.send(input),/혼용/u);await assert.rejects(s.client.sendAsync(input),/중복/u);assert.equal(await writing,4);
-    const output=new Uint8Array(4),reading=s.accepted.receiveAsync(output);assert.throws(()=>s.accepted.receive(output),/혼용/u);await assert.rejects(s.accepted.receiveAsync(output),/중복/u);assert.equal(await reading,4);assert.deepEqual(output,input);
+    const output=new Uint8Array(4),reading=s.accepted.receiveAsync(output);assert.throws(()=>s.accepted.receive(output),/혼용/u);await assert.rejects(s.accepted.receiveAsync(output),/중복/u);let received=await reading;/* Linux는 보낸 바이트가 곧바로 읽히지 않을 수 있어 도착할 때까지 다시 읽는다. */while(received===0){await new Promise((resolve)=>setImmediate(resolve));received=await s.accepted.receiveAsync(output);}assert.equal(received,4);assert.deepEqual(output,input);
     const accepting=s.listener.acceptAsync();assert.throws(()=>s.listener.accept(),/혼용/u);await assert.rejects(s.listener.acceptAsync(),/중복/u);assert.deepEqual(await accepting,{result:0});
     assert.equal(await s.accepted.receiveAsync(output),0); // 완료0 뒤 작업 관문도 반납돼 다음 요청이 가능하다.
 });
