@@ -104,7 +104,13 @@ public sealed class OpenGlFsrPresenterTests
             Assert.Equal(Color.White, At(10, 20)); Assert.Equal(Color.White, At(39, 59));
             Assert.Equal(Color.Black, At(40, 60)); Assert.Equal(Color.Black, At(9, 19));
         });
-        game.RunOneFrame();
+        // OpenGL 3 기능이 없는 컴퓨터에서는 장치를 만들 수 없어 건너뛴다. 다른 이유의 장치 생성 실패는 그대로 실패로 둔다.
+        // GPU가 없는 GitHub Windows 러너에서 실패해 2026-12-27 CM-CI-2에서 추가했다.
+        try { game.RunOneFrame(); }
+        catch (NoSuitableGraphicsDeviceException error) when (error.InnerException is PlatformNotSupportedException inner && inner.Message.Contains("framebuffer_object", StringComparison.Ordinal))
+        {
+            Assert.Skip("OpenGL framebuffer_object를 지원하는 그래픽 장치가 없습니다: " + inner.Message);
+        }
         Assert.True(ran, "검사 본문이 실행되지 않았다");
         if (game.Failure is not null) throw new Xunit.Sdk.XunitException(game.Failure.ToString());
     }

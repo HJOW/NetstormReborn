@@ -19,7 +19,7 @@
 
 <a id="next-cp"></a>
 
-**재개 기준.** cpppj·공통의 자동 작업은 관찰 항목 [CM-BSOD-1](#cm-orig-1)뿐이다. CI 검사 수정 [CM-CI-1](#cm-orig-1)은 끝났고, 원격 실행의 Windows 실패 1건은 다음 실행 결과를 기다린다(CM-CI-2). CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
+**재개 기준.** cpppj·공통의 자동 작업은 관찰 항목 [CM-BSOD-1](#cm-orig-1)뿐이다. CI 검사 수정 [CM-CI-1](#cm-orig-1)은 끝났고, 원격 실행에서 나온 실패도 모두 고쳐 다음 실행 결과를 기다린다(CM-CI-2). CM-DOC-1a/1b(모드 문서·예제 실행, CP1581~1582)와 CM-DOC-2(세 언어 도움말, CP1583)는 완료했다. 기존 보류는 개별 재개 지시 뒤에만 착수한다.
 
 - [ ] **CP-AIDEF-1 [보류] 방어·초반 경제 개선.** 사용자 답은 “나중에 결정”(2026-12-24)이다. 재개하면 위협 평가와 수집 우선순위를 조정하고 같은 시드·미션으로 기존/개선 전략을 비교한다. 승률 개선과 원본에서 달라진 범위를 기록해야 완료다. 옛 이름 CP-AI20-T2는 쓰지 않는다.
 - [ ] **CP-LPRC-5 [보류] 조각 회전 대체** — D11과 [0.13](#long-press-right-click).
@@ -53,10 +53,10 @@
 - [x] **CM-CI-1 GitHub Actions의 경로 길이 검사(2026-12-27).** 검사가 첫 단계에서 멈추던 원인 세 가지를 고쳤다. (1) 파일명 40자·폴더 24자 상한에 5,732건이 걸렸다. 이름을 바꾸지 않고 상한을 64자로 맞췄다. 긴 경로 오류를 실제로 막는 상대경로 160자·절대경로 200자 기준은 그대로이고 넘는 파일이 없다([기준](docs/path-rules.md)). (2) 출력 인코딩이 cp1252인 환경에서는 한글을 쓰다가 `UnicodeEncodeError`로 끝났다. 도구가 UTF-8로 쓰게 했다. (3) `dotnetpj/build-smacker.ps1`·`build-script.ps1`은 `Visual Studio 17 2022` 생성기를 지정하는데 GitHub 안내에서 `windows-latest`가 Visual Studio 2026 이미지로 바뀌어, Windows 작업을 `windows-2022`로 고정했다. 확인(HJOW-Athlon): 검사 40,921개 위반 0·종료 0(cp1252 출력에서도 같음), 65자 이름은 거부, CI와 같은 cpppj 구성·전체 대상 빌드와 dotnetpj 솔루션 빌드 종료 0.
 - [ ] **CM-CI-2 [사용자] GitHub Actions 실제 실행 결과.** 첫 결과(2026-12-27, `20261227-09`)를 사용자가 전달했다. dotnetpj는 두 OS 모두 경로 검사와 빌드를 지나 시험에서 실패했다. cpppj 작업의 결과는 받지 못했다.
   - **Ubuntu:** `Netstorm.Client.Tests` 384건 실패 뒤 시험 프로세스가 139로 죽었다. 전달받은 로그(일부 생략)의 실패는 모두 미션 소리 장치가 Windows 전용이라는 예외였다. 리눅스 지원은 미착수([R10](LEFT_JOBS.dotnetpj.md#r10-detail))이므로 CI의 Linux 작업은 전체 빌드와 OS에 매이지 않는 세 프로젝트(Core·Assets·Upscale) 시험만 한다. Windows 검색 장치를 부르는 Assets 시험 1건은 다른 OS에서 건너뛴다.
-  - **Windows:** Client 6,296건 중 1건 실패(통과 6,291·건너뜀 4). 받은 로그에 시험 이름이 없어 **원인은 미확정**이다. 이 PC에서 짧은 이름의 임시 폴더와 영어 문화권(6,296건), CPU 4개에 묶은 부하에서 시간 제한 시험 116건 6벌을 돌렸으나 재현되지 않았다. 남은 후보는 GitHub 러너의 관리자 권한·영어 ANSI 코드 페이지(1252)·소리 장치 없음·글꼴, 그리고 빈 포트를 고른 뒤 다시 여는 사이의 충돌이다.
+  - **Windows:** Client 1건 실패의 이름을 `20261227-10` 결과에서 확인했다. `OpenGlFsrPresenterTests.UpscalesWithOrientationAndRestoresState`이며, GitHub 러너에 OpenGL framebuffer_object를 지원하는 그래픽 장치가 없어 MonoGame이 장치를 만들지 못했다. 실제 GPU가 있어야 하는 시험이므로 바로 그 오류일 때만 건너뛰고, 다른 이유의 장치 생성 실패는 그대로 실패로 둔다. 확인(HJOW-Athlon): GPU 있음 통과, 같은 오류를 일으키면 건너뜀, 다른 오류는 실패. GitHub에서는 이 시험이 건너뜀으로 남으므로 FSR 실제 출력은 GPU가 있는 PC에서 확인한다.
   - **진단 보강:** `tools/ci_test_failures.py`가 실패한 시험의 이름·오류를 마지막 단계와 실행 요약 화면에 모아 보여 준다.
-  - **두 번째 결과(`20261227-10`, Ubuntu):** Core 4,980건 중 `CppPortMapTests.PortMapBasesResolveToCommitObjects` 1건 실패. CI가 최근 커밋만 내려받아 `PORT_MAP.tsv`의 기준 커밋이 없었다. dotnetpj 작업이 전체 커밋 이력을 받되 지난 파일 내용은 빼도록(`fetch-depth: 0`, `filter: blob:none`) 고쳤다. 로컬 복제로 확인: 최근 커밋만 받으면 고유 기준 커밋 956개가 모두 없어 같은 오류, 고친 방식이면 956개가 모두 있고 시험도 통과. GitHub 재실행 확인은 남았다. 전달받은 내용에 Assets·Upscale과 Windows 결과는 없었다. 같은 설정을 쓰는 Windows 작업에서도 이 시험은 실패했을 것이며, 위의 Client 1건과는 별개다.
-  - 완료 기준: 다음 실행에서 Windows 실패 시험의 이름을 확인해 고치고, dotnetpj 두 작업과 cpppj 작업이 끝까지 통과한다.
+  - **두 번째 결과(`20261227-10`, 두 OS 공통):** Core 4,980건 중 `CppPortMapTests.PortMapBasesResolveToCommitObjects` 1건 실패. CI가 최근 커밋만 내려받아 `PORT_MAP.tsv`의 기준 커밋이 없었다. dotnetpj 작업이 전체 커밋 이력을 받되 지난 파일 내용은 빼도록(`fetch-depth: 0`, `filter: blob:none`) 고쳤다. 로컬 복제로 확인: 최근 커밋만 받으면 고유 기준 커밋 956개가 모두 없어 같은 오류, 고친 방식이면 956개가 모두 있고 시험도 통과. GitHub 재실행 확인은 남았다. Windows에서도 같은 시험이 실패했고 Assets 405건·Upscale 15건은 통과했다. Ubuntu의 Assets·Upscale 결과는 전달받은 내용에 없었다.
+  - 완료 기준: 위 두 수정이 들어간 실행에서 dotnetpj 두 작업과 cpppj 작업이 끝까지 통과한다.
 
 
 <a id="cpp-end-handoff"></a>
