@@ -132,7 +132,9 @@ export class RawCampaignMissionStartBindings {
         // 대본 누적 뒤 새 적 AI에는 어려움 계열, 동맹 AI에는 쉬움 계열의 가산을 한 번 적용한다. 일반 MakeAi는 원래 자원을 유지한다.
         const level = this.#session.enemyMissionAiDifficulty(owner, bytes); // 현재 실제 동맹·데모·편집 경계를 검사한다.
         const ally = this.#session.friendlyMissionDifficulty(owner, bytes); // 적이면 0이라 두 가산이 겹치지 않는다. (2026-12-27 E3038)
-        return this.#session.createAi(owner, addAllyDifficultyMoney(addEnemyDifficultyResources(bytes, level), ally));
+        const money = !TUTORIAL_NAME.test(this.#script.name ?? ''); // 튜토리얼 1~6은 동맹·적의 보유 자금도 대본 값 그대로다. (2026-12-27 E3039)
+        const enemy = addEnemyDifficultyResources(bytes, level, money);
+        return this.#session.createAi(owner, money ? addAllyDifficultyMoney(enemy, ally) : enemy);
     }
 
     // 테스트 전용 자동 플레이 설정이다. 웹에는 해당 기능이 없어 항상 null 이다. (2026-11-15 WB04-E520)

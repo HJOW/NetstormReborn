@@ -80,7 +80,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-mission-start-bindings.js",
-      "sha256": "6bbd4df104daf25bdefb31323017d4948ab3db2b2eee00ac3e31de8f28f9029d"
+      "sha256": "3be2233d7fda32a387ec7bc99dbbe3764a9c4e44486b49a1fc684d362125351c"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",

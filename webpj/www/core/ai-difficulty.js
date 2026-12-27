@@ -89,11 +89,12 @@ export function addAllyDifficultyMoney(settings, level) {
 }
 
 // 적 미션 AI의 시작 자금과 채취 목표(어려움 +1, 아주 어려움 +2)를 가산한 사본이다. 일반 동맹에는 호출하지 않는다. (2026-12-27 E3038: 아주 어려움을 +1에서 +2로 바꿈)
-export function addEnemyDifficultyResources(settings, level) {
+// money 를 거짓으로 주면 시작 자금은 두고 채취 유닛만 더한다. 보유 자금 정책에서 빠지는 튜토리얼 1~6이 쓴다. (2026-12-27 E3039)
+export function addEnemyDifficultyResources(settings, level, money = true) {
     const { copy, view } = copyOf(settings, 'AI 적 자원: 설정은 600바이트여야 한다');
     const bonus = level === AiDifficulty.Hard ? 1000 : level === AiDifficulty.VeryHard ? 2000 : 0; // 단계별 시작 SP 가산액이다.
     if (!bonus) return copy;
-    view.setInt32(START_MONEY_OFFSET, Math.min(2147483647, view.getInt32(START_MONEY_OFFSET, true) + bonus), true);
+    if (money) view.setInt32(START_MONEY_OFFSET, Math.min(2147483647, view.getInt32(START_MONEY_OFFSET, true) + bonus), true);
     const collectors = view.getInt32(COLLECTORS_OFFSET, true); // 음수 오류값과 signed 상한은 유지한다.
     if (collectors >= 0) view.setInt32(COLLECTORS_OFFSET, Math.min(2147483647, collectors + (level === AiDifficulty.VeryHard ? 2 : 1)), true);
     return copy;

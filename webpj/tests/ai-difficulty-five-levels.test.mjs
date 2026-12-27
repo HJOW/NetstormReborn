@@ -52,6 +52,9 @@ test('적 가산은 signed 상한 포화·음수 채취 보존·600BYTE 범위 �
         assert.equal(capped.getInt32(0x22c, true), 2147483647); assert.equal(capped.getInt32(0x234, true), 2147483647);
         assert.equal(new DataView(addEnemyDifficultyResources(settings(-1), level).buffer).getInt32(0x234, true), -1);
     }
+    // 튜토리얼 1~6은 시작 자금만 빼고 채취 목표는 그대로 더한다. (2026-12-27 E3039)
+    const noMoney = new DataView(addEnemyDifficultyResources(settings(), AiDifficulty.VeryHard, false).buffer);
+    assert.deepEqual([noMoney.getInt32(0x22c, true), noMoney.getInt32(0x234, true)], [2500, 8]);
     assert.throws(() => addEnemyDifficultyResources(new Uint8Array(599), 3), RangeError);
     assert.deepEqual(addEnemyDifficultyResources(settings(), 99), settings());
 });
