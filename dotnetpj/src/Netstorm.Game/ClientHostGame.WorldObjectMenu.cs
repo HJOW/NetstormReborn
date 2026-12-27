@@ -339,10 +339,11 @@ public sealed partial class ClientHostGame
             case 0x004754b0u: return opener.OpenFactory(sid, evt);
             case 0x004268c0u:
             case 0x00492080u:
-                _ = session.SelectViaActiveSelection(unchecked((uint)sid), 0, 0);
+                // 원문은 +40 하위 비트가 선 객체의 선택을 바꾸지 않고 메뉴만 연다. 2026-12-27 2.485 DN-EXP-I-14
+                if ((session.Pool.Slot(sid)[40] & 1) == 0) _ = session.SelectViaActiveSelection(unchecked((uint)sid), 0, 0);
                 return opener.Open(sid, evt);
             case 0x0041e660u:
-                _ = session.SelectViaActiveSelection(unchecked((uint)sid), 0, 1);
+                if ((session.Pool.Slot(sid)[40] & 1) == 0) _ = session.SelectViaActiveSelection(unchecked((uint)sid), 0, 1);
                 return opener.Open(sid, evt);
             default: throw new InvalidOperationException("월드 객체 메뉴의 실제 파생 열기 미연결(R6-G5c2b2)");
         }

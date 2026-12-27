@@ -52,6 +52,7 @@ public sealed partial class ClientHostGame
                 throw;
             }
             _missionAudio = audio;
+            audio.BindCurrentView(CurrentNativeSoundView);
             BindNativeSceneMusic();
         }
         _cursor ??= new HostOriginalCursor(startup);

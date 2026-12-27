@@ -54,7 +54,7 @@ public sealed partial class ClientHostGame
             Descend = territory => DescendNativeFort(territory),
         })) return true;
         uint code = input.Code & 0x03ffffffu;
-        if (code == LanguageChangedCommand) { NativeChatWindows.NotifyLanguageChanged(); return true; } // 원문 채팅 처리기는 뗌도 같게 받는다.
+        if (code == LanguageChangedCommand) { NativeChatWindows.NotifyLanguageChanged(); _htmlFactory?.InvalidateLanguageFiles(); return true; } // 원문 채팅 처리기는 뗌도 같게 받는다.
         if (code is not (ToggleMinimapCommand or DescendZoneCommand or RefreshZonesCommand or BattleDescriptionCommand
             or ForcedAllianceCommand or GameMenuCommands.RecheckCdCommand)) return false;
         if ((input.Code & InputCode.Release) != 0) return true;

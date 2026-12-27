@@ -32,7 +32,7 @@ public sealed partial class ClientHostGame
             },
             SelectCursor = SelectNativeCursor,
             ClosePopups = () => (_htmlMenus ?? throw new InvalidOperationException("커서 팝업의 실제 메뉴 미설치")).RequestClosePopups(() => _menuDirty = true),
-            Translate = TranslateOuter,
+            Translate = TranslateNativeChatText, // 폭을 재는 글도 그리는 글과 같은 표시 바이트여야 한다. 한글 경고가 오른쪽으로 밀리던 원인이다. 2026-12-27 2.485
             // Take 꼬리는 커서 그림 기준점이 아닌 현재 논리 마우스 입력을 다시 읽는다.
             Mouse = () => { var pointer = Poll(0xffff); return (pointer.X, pointer.Y); },
             Sound = name => (_missionAudio ?? throw new InvalidOperationException("커서 효과음의 실제 음향 미설치")).PlayGlobal(name),

@@ -104,6 +104,11 @@ public sealed class HostHtmlFactory : IDisposable
     public (bool Found, uint Serial) ShowTell(string target, uint suppress = 0, Func<string, string?>? mission = null, uint width = 0) =>
         _startup.ShowTell(target, suppress, mission, (body, hide, w, height) => Factory.Show(Raw(body), hide, width != 0 ? width : w, height));
 
+    /// <summary>언어를 바꾼 뒤 이미 읽어 둔 미션·지도 목록의 제목을 새 언어로 다시 읽게 한다.</summary>
+    /// <remarks>사용법은 언어 변경 알림을 소비할 때 한 번 부른다. 근거: cpppj UberGump.cpp의 fileMenus_->InvalidateLanguageFiles다.
+    /// 2026-12-27 2.485 DN-EXP-H-05에서 추가했다.</remarks>
+    public void InvalidateLanguageFiles() => _fileMenus.InvalidateLanguageFiles();
+
     /// <summary>파일 목록이 만든 장기 설정 객체를 Client 종료 때 반납한다.</summary>
     public void Dispose() => _fileMenus.Dispose();
 }

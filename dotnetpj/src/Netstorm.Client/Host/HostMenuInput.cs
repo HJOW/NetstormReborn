@@ -402,6 +402,9 @@ public sealed class HostMenuInput
         if (GuideCommand?.Invoke(input) == true) { _changed(); return false; }
         CameraArrowRouting arrow = GameCameraArrow?.Invoke(input) ?? CameraArrowRouting.Unrelated;
         if (arrow == CameraArrowRouting.WorldHandled) { _changed(); return false; }
+        // 언어 변경 알림은 채팅 창을 형제 목록의 맨 앞으로 다시 붙인다. 공통 전달이 형제를 도는 중에 옮기면 순환 검사에 걸려
+        // 게임이 종료되므로, 전달하지 않고 채팅 창에 바로 한 번 알린다. 2026-12-27 2.485 DN-EXP-H-05에서 고쳤다.
+        if ((input.Code & 0x03ffffff) == GameMenuCommands.LanguageChangedCommand && RemainingCommand?.Invoke(input) == true) { _changed(); return false; }
         if (_menu.Route(input) != 0) { _changed(); return false; }
         // UI가 소비하지 않은 좌/우 누름은 열린 팝업(객체 메뉴·게임 가로 메뉴)을 닫고 같은 사건을 월드에 계속 보낸다.
         // 근거: cpppj UberGump.cpp 1662행. 2026-12-22 2.377에서 배포 ZIP의 팝업이 안 닫히던 결함(DN-POPUP-1)으로 추가했다.

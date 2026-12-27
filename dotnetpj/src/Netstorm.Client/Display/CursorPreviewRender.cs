@@ -44,11 +44,17 @@ public sealed class CursorPreviewAssets
     public required byte BadColor { get; init; }
     /// <summary>경고(번호 0~4) 또는 비용(번호 5) 문구를 화면에 쓴다.</summary>
     public required Action<int, ScreenPoint, byte[], int, int, ScreenRect> Text { get; init; }
+    /// <summary>현재 화면 모드 비트다. 0번 비트(전체화면)가 켜져 있으면 막힌 칸을 체크무늬로 표시한다.</summary>
+    /// <remarks>2026-12-27 2.485 DN-EXP-H-03에서 추가했다.</remarks>
+    public uint GridOption { get; init; }
+    /// <summary>마지막 배치 검사가 기록한 12×12 막힌 칸 표다. (열+1)*12+(행+1)로 읽는다.</summary>
+    /// <remarks>2026-12-27 2.485 DN-EXP-H-03에서 추가했다.</remarks>
+    public ReadOnlyMemory<byte> Grid { get; init; }
 }
 
 /// <summary>원본 00446060(수집)·00446270(그리기)의 커서 미리보기다.</summary>
-/// <remarks>근거: cpppj <c>client/PreviewCollection.cpp</c>·<c>PreviewDraw.cpp</c>. 배치 격자 표시 옵션과 SP 강조 시각은
-/// 기본 꺼짐이라 옮기지 않았다. 2026-12-19 2.298에서 추가했다.</remarks>
+/// <remarks>근거: cpppj <c>client/PreviewCollection.cpp</c>·<c>PreviewDraw.cpp</c>. SP 강조 시각은 기본 꺼짐이라 옮기지 않았다.
+/// 2026-12-19 2.298에서 추가했고, 전체화면의 막힌 칸 격자는 2026-12-27 2.485에서 더했다.</remarks>
 public static class CursorPreviewRender
 {
     /// <summary>원본 +0.9999 단정도 비트다. 배치 칸 번호를 올림 없이 고른다.</summary>
@@ -151,6 +157,8 @@ public static class CursorPreviewRender
             return;
         }
 
+        if (!legal && outlined && (assets.GridOption & 1u) != 0 && assets.Grid.Length >= GridSide * GridSide)
+            BlockedGrid(raw, record, placement, assets, new(left, top, x, y), pixels, pitch, height, clip);
         if (life.CurrentGump != 0) return;
         int labelX = x + (placement.LabelSpacing - placement.Bounds[0]);
         int labelY = y - 2;
@@ -193,6 +201,49 @@ public static class CursorPreviewRender
             {
                 int iconX = x + (life.CostTextWidth - drop.CursorWidth / 2 - half) + life.CostHotspotX;
                 Block(assets.Database, unchecked((int)life.CostImage - 1), 3, iconX, y + 3 + life.CostHotspotY, null, pixels, pitch, height, clip);
+            }
+        }
+    }
+
+    /// <summary>막힌 칸 표의 한 변이다.</summary>
+    private const int GridSide = 12;
+
+    /// <summary>놓을 수 없는 위치에서 막힌 칸마다 발자국 안쪽을 거부 색 체크무늬로 채운다.</summary>
+    /// <param name="raw">미리보기 객체의 원문 슬롯이다.</param>
+    /// <param name="record">그 객체의 TYPE 기록이다.</param>
+    /// <param name="placement">화면 원점을 가진 배치 상태다.</param>
+    /// <param name="assets">막힌 칸 표와 거부 색이다.</param>
+    /// <param name="foot">발자국의 화면 사각형이다. 칸을 이 안으로 자른다.</param>
+    /// <param name="pixels">8비트 화면 버퍼다.</param>
+    /// <param name="pitch">한 행의 바이트 수다.</param>
+    /// <param name="height">화면 높이다.</param>
+    /// <param name="clip">이번 그리기의 클립이다.</param>
+    /// <remarks>사용법은 Draw가 전체화면이고 거부 상태일 때만 부른다. 근거: cpppj PreviewDraw.cpp의 격자 단계와 PreviewPixelTarget::Rectangle이다.
+    /// 2026-12-27 2.485 DN-EXP-H-03에서 추가했다.</remarks>
+    private static void BlockedGrid(ReadOnlySpan<byte> raw, OriginalTypeRecord record, CursorPlacementState placement, CursorPreviewAssets assets,
+        ScreenRect foot, byte[] pixels, int pitch, int height, ScreenRect clip)
+    {
+        if (record.FootX > 10 || record.FootY > 10) throw new InvalidOperationException("미리보기 격자의 발자국 범위 오류");
+        float worldX = BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), worldY = BinaryPrimitives.ReadSingleLittleEndian(raw[18..]);
+        int anchorX = (int)(Math.Floor(worldX + 0.5) * 16 + 0.5) - placement.CurrentOriginX(), anchorY = (int)(Math.Floor(worldY + 0.5) * 11 + 0.5) - placement.CurrentOriginY();
+        int firstX = (double)worldX - (int)worldX < 0.5 ? -1 : 0, firstY = (double)worldY - (int)worldY < 0.5 ? -1 : 0;
+        int clipLeft = Math.Max(0, clip.Left), clipTop = Math.Max(0, clip.Top), clipRight = Math.Min(pitch, clip.Right), clipBottom = Math.Min(height, clip.Bottom);
+        ReadOnlySpan<byte> grid = assets.Grid.Span;
+        // 원문처럼 행을 먼저 돈다. 한 행 아래로 갈수록 화면 y는 11씩 줄어든다.
+        for (int row = firstY; row <= record.FootY; row++)
+        {
+            // 한 열마다 화면 x는 16씩 줄어든다.
+            for (int column = firstX; column <= record.FootX; column++)
+            {
+                if (grid[(column + 1) * GridSide + row + 1] == 0) continue;
+                int right = anchorX - column * 16, bottom = anchorY - row * 11;
+                int fillLeft = Math.Max(clipLeft, Math.Clamp(right - 16, foot.Left, foot.Right)), fillRight = Math.Min(clipRight, Math.Clamp(right, foot.Left, foot.Right));
+                int fillTop = Math.Max(clipTop, Math.Clamp(bottom - 11, foot.Top, foot.Bottom)), fillBottom = Math.Min(clipBottom, Math.Clamp(bottom, foot.Top, foot.Bottom));
+                // 화면 절대 좌표의 가로·세로 홀짝이 다른 픽셀만 칠한다.
+                for (int y = fillTop; y < fillBottom; y++)
+                    // 한 행 안에서도 한 칸씩 걸러 칠한다.
+                    for (int x = fillLeft; x < fillRight; x++)
+                        if (((x ^ y) & 1) != 0) pixels[y * pitch + x] = assets.BadColor;
             }
         }
     }

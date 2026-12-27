@@ -92,6 +92,12 @@ public sealed partial class HostMissionAudio : IDisposable
     /// <param name="view">실제 카메라 원점과 지도 영역이다.</param>
     public void SetView(SoundView view) { EnsureAudioAlive(); _state.View = view; }
 
+    /// <summary>위치 소리를 계산할 때마다 현재 카메라와 지도 영역을 직접 읽게 한다.</summary>
+    /// <param name="reader">호출 순간의 카메라 원점과 지도 영역을 돌려주는 읽기다.</param>
+    /// <remarks>사용법은 음향 장치를 만든 직후 한 번 부른다. 근거: cpppj ClientMain.cpp의 BindCurrentView와 CurrentSoundView다.
+    /// 메타 화면에서 옛 카메라 기준으로 소리가 나던 것을 고치려고 2026-12-27 2.485 DN-EXP-S-06에서 추가했다.</remarks>
+    public void BindCurrentView(Func<SoundView> reader) { ArgumentNullException.ThrowIfNull(reader); EnsureAudioAlive(); _state.CurrentView = reader; }
+
     /// <summary>같은 Client 프레임 카운터를 연결된 소리 상태에 반영한다.</summary>
     public void SetFrame(uint frame) { if (_processState is not null) _processState.Frame = frame; }
 
@@ -244,6 +250,22 @@ public sealed partial class HostMissionAudio : IDisposable
         int type = session.Pool.Slot(sid)[10]; if (type < 70) return 0; if (type - 70 >= definitions.Count) throw new ArgumentOutOfRangeException(nameof(sid), "EvilRay 현재 음향 TYPE 범위");
         string? name = definitions[type - 70].String(end ? "impactSound" : "fireSound"); return string.IsNullOrEmpty(name) ? 0u : _list.Lookup(name);
     }
+    /// <summary>신전이 놓일 때 나는 타입별 소리를 같은 이름표와 전역 재생기에 잇는다.</summary>
+    /// <param name="session">지역 소유권 장치를 만든 미션 또는 편집 Session이다.</param>
+    /// <param name="definitions">70번부터 이어지는 현재 자산 정의다.</param>
+    /// <remarks>사용법은 월드를 적재하기 전에 한 번 부른다. 원본 자료에서는 천둥 신전(tVortexReady.wav)만 소리가 있다.
+    /// 2026-12-27 2.485 DN-EXP-S-07에서 추가했다.</remarks>
+    public void BindTempleImpact(HostSession session, IReadOnlyList<RiftTypeDefinition> definitions)
+    {
+        ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(definitions);
+        session.TempleImpactSound = type =>
+        {
+            string? name = type >= 70 && type - 70 < definitions.Count ? definitions[(int)type - 70].String("impactSound") : null;
+            return string.IsNullOrEmpty(name) ? 0u : _list.Lookup(name);
+        };
+        session.PlayTempleImpactSound = sound => _player.Play(sound, 0, 0, 0, 0, 0);
+    }
+
     /// <summary>같은 실제 위치 재생기에 이미 선택한 음향 번호를 전달한다.</summary>
     public void PlayEffectTokenAt(float x, float y, uint token) => _player.PlayOnceAt(x, y, token, 0, 0);
 

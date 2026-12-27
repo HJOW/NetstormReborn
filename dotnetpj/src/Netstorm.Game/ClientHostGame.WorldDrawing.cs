@@ -162,7 +162,7 @@ public sealed partial class ClientHostGame
             MarkCloudDirty = () => clouds.MarkDirty(),
             QueueCloudDirty = rect => RawRendererClouds.AppendRendererCloudDirty(_worldCloudQueue,
                 rect, unchecked((uint)_gameplay.AiDebug.Checking.Value), cloudHooks),
-            OverrideActive = () => 0,
+            OverrideActive = () => _mainMenu?.Tree.Create.Collection.OverrideHead ?? 0, // 동영상 창이 화면을 차지하면 구름을 갱신하지 않는다. 2026-12-27 2.485 DN-EXP-F-05
             UpdateClouds = () => clouds.Update(_startup.Files, _startup.Configuration, _gameRandom),
             RowDirty = (row, y) => clouds.RowDirty(unchecked((uint)row), unchecked((uint)y)),
             Invalidate = (rect, flags) => NativeRenderer.Invalidate(rect, flags),
@@ -189,7 +189,7 @@ public sealed partial class ClientHostGame
                     RawRendererClouds.DrawRendererBackdrop(cut, flags, covered, new RendererBackdropGlobals
                     {
                         Mode = _driver.Screen.Flags,
-                        HideGroups = 0,
+                        HideGroups = 0, // 원문에도 이 값을 바꾸는 곳이 없어 항상 0이다(0059a8b4, DN-EXP-F-05).
                         Tint = tint,
                         Black = black,
                         CameraX = cameraX,

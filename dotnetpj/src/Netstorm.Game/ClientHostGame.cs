@@ -1080,6 +1080,7 @@ public sealed partial class ClientHostGame : Game
                 _startup.Configuration.ReadInt("theammode", ref mode);
                 return unchecked((uint)mode);
             });
+            _missionAudio?.BindTempleImpact(session, worldDefinitions); // 신전이 놓일 때의 소리. 2026-12-27 2.485 DN-EXP-S-07
             session.BindRegionProductionRefresh(RefreshNativeProduction); // 신전 사건 뒤 현재 덱을 원본 사건으로 갱신한다. 2026-12-25 2.468
             // 요새의 buried도 최초 적재 때 같은 장기 몸체로 두 정기를 예약한다.
             // 보상 선택은 현재 로딩 깊이 관문이 막으며 장치를 적재 뒤에 공개하지 않는다.
@@ -1090,7 +1091,7 @@ public sealed partial class ClientHostGame : Game
                         // 원문 번역·서식 뒤 설정을 쓰며 키가 없으면 영어 원문을 그대로 쓴다.
                         string format = table?.Translate("%d Priest%s") ?? "%d Priest%s";
                         string text = format.Replace("%d", count.ToString(System.Globalization.CultureInfo.InvariantCulture)).Replace("%s", count == 1 ? "" : "s");
-                        HostSession.BuildSetConfigHook(_startup.Configuration)("global.priests", System.Text.Encoding.Latin1.GetBytes(text + "\0"));
+                        _startup.Configuration.Set("global.priests", text); // 설정에는 화면 바이트가 아닌 원래 글자를 둔다. Latin1로 옮기면 한글이 ?가 됐다. 2026-12-27 2.485
                     },
                     refreshProduction: null,
                     log: (kind, text) => ErrorLog.Note($"미션 사제 배치 종류{kind}: {text}"));
@@ -1418,6 +1419,7 @@ public sealed partial class ClientHostGame : Game
         // 이전 프레임의 커서 픽셀을 모든 화면 갱신보다 먼저 되돌린다.
         Netstorm.Client.Automation.ExperienceTrace.Phase("대기");
         BeginNativeSoftwareCursorFrame();
+        ApplyNativeThreadPriority();
         try { _driver.BeginFrame(PrepareNativeFrameInput); }
         catch (NativeTitleQuit) { Exit(); return; } // 실제 창 닫기는 State41 후반을 합성하지 않고 프레임워크 정상 종료로 전달한다.
         Netstorm.Client.Automation.ExperienceTrace.Phase("준비");
@@ -1523,6 +1525,9 @@ public sealed partial class ClientHostGame : Game
         PresentNativeFinalEnding();
         // 공통 월드와 UI가 모두 그려진 뒤 현재 소프트웨어 커서를 맨 위에 합성한다.
         EndNativeSoftwareCursorFrame();
+        SleepNativeFrame();
+        // 원문 436532: 그리기 뒤 프레임 끝에서 현재 카메라(배율 포함)를 사본에 옮긴다. 2026-12-27 2.485 DN-EXP-F-03
+        _gameplay.Camera.CopyRendererSnapshot();
         // 원문 439c33: 그리기 뒤 프레임 끝에서 전투 의식의 대기 결과를 안내·보상으로 바꾼다. 2026-12-27 2.484 DN-EXP-F-02
         if (_missionSession is { PlayerRecordViewsReleased: false } results && !_nativeLoadingActive && _surfaceGlobals.Storage.OwnerMode.Battle && _menuInput is { } resultMenu)
             results.NotifyPlayerResults(resultMenu.ShowTell);

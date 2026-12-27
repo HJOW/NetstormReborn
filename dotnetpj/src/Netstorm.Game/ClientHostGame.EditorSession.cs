@@ -108,6 +108,7 @@ public sealed partial class ClientHostGame
             {
                 int mode = 1; startup.Configuration.ReadInt("theammode", ref mode); return unchecked((uint)mode);
             });
+            audio.BindTempleImpact(session, assets.Definitions); // 신전이 놓일 때의 소리. 2026-12-27 2.485 DN-EXP-S-07
             session.BindRegionProductionRefresh(RefreshNativeProduction); // 신전 사건 뒤 현재 덱을 원본 사건으로 갱신한다. 2026-12-25 2.468
             // 신규 일반 Fort의 population이 고르는 임시 객체 삭제를 World 적재 전에 같은 전체 가상 분배에 연결한다.
             session.BuildWorldDeletionRootDevices();

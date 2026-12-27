@@ -83,6 +83,16 @@ public sealed partial class ClientHostGame
         HostCameraWorldView.Publish(_surfaceGlobals, session, NativeMapView(), () => NativeRenderer, burning.BindCurrentView, audio.SetView);
     }
 
+    /// <summary>현재 카메라 사본과 현재 지도 영역으로 위치 소리의 기준을 만든다.</summary>
+    /// <returns>메뉴를 만들기 전에는 화면 전체, 그 뒤에는 HUD가 정한 지도 영역이다.</returns>
+    /// <remarks>사용법은 소리 재생기가 좌우와 음량을 계산할 때마다 부른다. 2026-12-27 2.485 DN-EXP-S-06에서 추가했다.</remarks>
+    private Netstorm.Client.Audio.SoundView CurrentNativeSoundView()
+    {
+        var pixels = _gameplay.Camera.Snapshot.Pixels;
+        ScreenRect map = _mainMenu is null ? new(0, 0, _driver.Screen.Width, _driver.Screen.Height) : NativeMapView();
+        return new(pixels[0], pixels[1], map.Left, map.Top, map.Right, map.Bottom);
+    }
+
     /// <summary>프레임/동기 checkpoint가 같은 실제 지도 영역과 현재 포인터로 Commit 입력을 준비한다.</summary>
     private void ConfigureMissionCameraViewport(HostSession session)
     {

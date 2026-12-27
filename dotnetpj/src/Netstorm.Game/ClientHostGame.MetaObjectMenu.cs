@@ -30,7 +30,7 @@ public sealed partial class ClientHostGame
         uint vtable = BinaryPrimitives.ReadUInt32LittleEndian(raw.Slice(0, 4));
         uint open = RawMetaObjectMenuSlots.OpenForVtable(vtable);
         // 원문 바이트 NUL 종료 좁은 바이트를 그대로 둔다.
-        byte[] Bytes(string text) => Encoding.Latin1.GetBytes(text + '\0');
+        // 글자는 한글·가나를 표시 바이트로 바꾸는 공용 Bytes(RootFactories)를 쓴다. 여기 있던 Latin1 변환은 한글을 ?로 만들었다. 2026-12-27 2.485
         string Translate(string key)
         {
             byte[]? bytes = startup.Files.TryReadAllBytes("d/xlat." + (startup.Configuration.Configuration.Get("currentLanguage") ?? "english"));
@@ -82,7 +82,7 @@ public sealed partial class ClientHostGame
     {
         HostStartupScene startup = _startup ?? throw new InvalidOperationException("메타 항해 메뉴의 실제 시작 장치 없음");
         HostHtmlMenus menus = _htmlMenus ?? throw new InvalidOperationException("메타 항해 메뉴의 실제 메뉴 없음");
-        byte[] Bytes(string text) => Encoding.Latin1.GetBytes(text + '\0');
+        // 글자는 한글·가나를 표시 바이트로 바꾸는 공용 Bytes(RootFactories)를 쓴다. 여기 있던 Latin1 변환은 한글을 ?로 만들었다. 2026-12-27 2.485
         string Translate(string key)
         {
             byte[]? bytes = startup.Files.TryReadAllBytes("d/xlat." + (startup.Configuration.Configuration.Get("currentLanguage") ?? "english"));

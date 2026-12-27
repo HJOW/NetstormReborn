@@ -129,6 +129,9 @@ public sealed class HostMissionAudioOwnerTests
         Assert.Equal(view, state.View); Assert.Equal(view, player.CurrentView());
         Assert.False(audio.DeviceReady); Assert.False(state.Device);
         var next = new SoundView(-1, 42, 0, 0, 1024, 768); audio.SetView(next); Assert.Equal(next, player.CurrentView());
+        // 현재 카메라 읽기를 묶으면 마지막 통지 대신 부를 때마다 새 값을 쓴다. 2026-12-27 2.485 DN-EXP-S-06
+        var live = new SoundView(5, 6, 7, 8, 9, 10); audio.BindCurrentView(() => live); Assert.Equal(live, player.CurrentView());
+        live = new SoundView(50, 60, 0, 0, 640, 480); Assert.Equal(live, player.CurrentView()); Assert.Equal(next, state.View);
         audio.Dispose(); Assert.Throws<ObjectDisposedException>(() => audio.SetView(view));
     }
 

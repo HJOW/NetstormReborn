@@ -97,9 +97,9 @@ public sealed partial class ClientHostGame
             {
                 string body = TellSection.FindInConfig(startup.TellState, "PlacingIslands", startup.Configuration, null)
                     ?? "{Text}\nLeft click an island below, then click again on the map to drop it.";
-                return startup.Configuration.SubstituteLocal(body); // {Text} 같은 글자 명령 이름을 현재 설정 값으로 바꾼다. 2026-12-25 DN 2.464
+                return HostSaveFortDialog.DisplayLatin1(startup.Configuration.SubstituteLocal(body)); // 한글은 표시 바이트로 바꾼다(2026-12-27 2.485). {Text} 같은 글자 명령 이름을 현재 설정 값으로 바꾼다. 2026-12-25 DN 2.464
             },
-            Translate = TranslateOuter,
+            Translate = TranslateNativeChatText, // 창이 Latin1로 옮기므로 한글을 표시 바이트로 바꿔 넘긴다. 2026-12-27 2.485
             Pointer = () => { InputEvent pointer = Poll(0xffff); return new(pointer.X, pointer.Y); },
             Changed = () => _menuDirty = true,
         };

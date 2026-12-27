@@ -48,6 +48,8 @@ public sealed partial class ClientHostGame
             Destroy = ColorSortInput.Maps[1], Illegal = ColorSortInput.Maps[2], LabelShadow = ColorSortInput.Maps[5],
             GoodColor = unchecked((byte)palette.Basic[7]), BadColor = unchecked((byte)palette.Basic[1]),
             Text = DrawNativeCursorText,
+            // 원문 UberGump는 그릴 때마다 현재 화면 비트를 격자 표시 옵션으로 넘긴다. 2026-12-27 2.485 DN-EXP-H-03
+            GridOption = _driver.Screen.Flags, Grid = _surfaceGlobals.Construction.PlacementState().Preview.Blocked,
         };
         CursorPreviewRender.Draw(source, assets, entry, pixels, pitch, height, clip);
     }

@@ -133,7 +133,9 @@ public sealed partial class ClientHostGame
         {
             TypeName = type => _surfaceGlobals.Storage.Types[checked((int)type)].Name, Translate = Translate, Text = ResolveNativeQuickHelpText,
             Lookup = AssetTables.TypeTable.Find, Link = DispatchNativeQuickHelpLink,
-            Learn = _ => throw new InvalidOperationException("도움말 기술 학습 미연결"),
+            // 원문은 의식의 로컬 기술 획득과 같은 본체를 부른다. 2026-12-27 2.485 DN-EXP-H-04
+            Learn = type => LearnNativeDaisLocalTechnology(_missionSession ?? throw new InvalidOperationException("도움말 기술 획득의 현재 Session 없음"), type,
+                _menuInput ?? throw new InvalidOperationException("도움말 기술 획득 안내의 실제 메뉴 입력 없음")),
             Queue = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)_scriptStrings.Store(Encoding.Latin1.GetString(first.Span))), unchecked((int)_scriptStrings.Store(Encoding.Latin1.GetString(second.Span)))),
             Battle = () => _surfaceGlobals.Storage.OwnerMode.Battle, Challenge = () => _surfaceGlobals.Storage.OwnerMode.Challenge,
             ScriptName = () => { byte[] bytes = startup.TellState.Current; int end = Array.IndexOf(bytes, (byte)0); return Encoding.Latin1.GetString(bytes, 0, end < 0 ? bytes.Length : end); },

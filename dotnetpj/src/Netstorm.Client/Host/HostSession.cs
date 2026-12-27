@@ -2337,7 +2337,7 @@ public sealed partial class HostSession
             CheckForms = sid => RawCheckingDiagnostics.CheckRawObjectForms(Pool, sid),
             RemoveAnimation = sid => FixedPacketNeed(_squidPacketEffects?.Command)(_assetArcherNoticeCommand, unchecked((uint)sid), 0),
             TypeDword = TempleTypeDword,
-            PlayImpactSound = _ => { _vortexAssetSoundRequests++; },
+            PlayImpactSound = sound => { _vortexAssetSoundRequests++; PlayTempleImpactSound?.Invoke(sound); },
             ClearPlacement = () => { },
             IslandNumber = (x, y) => RegionIslandAt(x, y),
             IslandExists = island => binding.Islands.Exists(island) != 0,
@@ -4696,8 +4696,17 @@ public sealed partial class HostSession
             return unchecked((uint)WorldFrames[(int)number].Run((byte)'B').First);
         }
 
-        return 0u;
+        return offset == 0x74 ? TempleImpactSound?.Invoke(number) ?? 0u : 0u;
     }
+
+    /// <summary>타입 번호의 impactSound를 소리 이름표에서 찾는 조회다. 음향 장치가 없으면 null이며 번호는 0이 된다.</summary>
+    /// <remarks>사용법은 지역 소유권 장치를 만든 뒤 음향 장치가 넣는다. 근거: cpppj RawCampaignSession.cpp의 postPop.typeDword다.
+    /// 천둥 신전의 완성 소리가 나지 않던 것을 고치려고 2026-12-27 2.485 DN-EXP-S-07에서 추가했다.</remarks>
+    public Func<uint, uint>? TempleImpactSound { get; set; }
+
+    /// <summary>신전이 놓일 때 그 타입의 소리를 위치 없이 한 번 재생하는 장치다.</summary>
+    /// <remarks>근거: cpppj CampaignClientServices.cpp의 postPop.playImpactSound다. 2026-12-27 2.485 DN-EXP-S-07에서 추가했다.</remarks>
+    public Action<uint>? PlayTempleImpactSound { get; set; }
 
     /// <summary>같은 월드의 실제 신전 가상 Owner 몸체를 빌려준다. 연결하기 전에는 예외다.</summary>
     /// <returns>요새 적재의 소유자 지정이 신전을 만나면 쓰는 가상 몸체다.</returns>
