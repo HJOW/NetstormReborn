@@ -18,6 +18,7 @@ AI 를 이용해 되살리는 프로젝트입니다.
 - webpj - HTML/JavaScript 기반으로 개발, 웹에서 캠페인을 편리하게 경험할 수 있도록 개발, 웹 브라우저가 지원되는 모든 플랫폼을 지원하나, 일부 기능은 구현하지 않을 예정
 - elecpj - electron 기반으로 개발. webpj 의 소스를 사용합니다.
     
+[다운로드](https://github.com/HJOW/NetstormReborn/releases)    
 webpj 는 바로 즐길 수 있습니다. [https://shuttingstars.pages.dev/etc/netstorm/](https://shuttingstars.pages.dev/etc/netstorm/)
 
 # 현재 개발 진행상황

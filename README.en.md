@@ -18,6 +18,7 @@ The revival work is split into four subprojects.
 - webpj - Developed in HTML/JavaScript so the campaigns can be enjoyed conveniently on the web. It supports every platform with a web browser, but some features will not be implemented.
 - elecpj - Developed with Electron, using webpj's source.
     
+[Downloads](https://github.com/HJOW/NetstormReborn/releases)    
 Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://shuttingstars.pages.dev/etc/netstorm/)
 
 # Current development status
