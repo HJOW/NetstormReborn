@@ -1582,6 +1582,7 @@ public sealed partial class ClientHostGame : Game
                 if (_dx12Rgba is null || _dx12Rgba.Length != bytes) _dx12Rgba = new byte[bytes];
                 ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height), _dx12Rgba);
                 pixels = _dx12Rgba;
+                DumpTemporalInputs(pixels, width, height); // 진단을 켰을 때만 동작한다. 2026-12-27 DN-FSR31-2(2.490)
             }
             else
             {
