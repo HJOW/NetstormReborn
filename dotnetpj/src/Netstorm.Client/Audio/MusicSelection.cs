@@ -145,6 +145,7 @@ public sealed class MusicSelection
             if (selected.Length != 0 && current.Length != 0 && MusicFileLookup.FindMusicFile(selected, _directories, _find) is not null)
                 _music.Stop(_devices);
             _state.Assign(selected);
+            Automation.ExperienceTrace.Music(selected, enabled);
         }
         if (enabled != 0)
             _ = _music.Play(selected, MusicByteText.Same(selected, "fanfare.mus") || MusicByteText.Same(selected, "defeat.mus") ? 0u : 1u,

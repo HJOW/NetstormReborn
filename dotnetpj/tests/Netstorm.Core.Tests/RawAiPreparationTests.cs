@@ -158,6 +158,31 @@ public sealed class RawAiPreparationTests
         Assert.Equal(unchecked((uint)enemyPriest), Get(memory, token, 0x2a0));
     }
 
+    /// <summary>데모에서 사용자가 조각을 들고 있거나 창을 열면 로컬 AI의 다음 행동 기한이 실수 간격만큼 미뤄진다. 2026-12-27 DN 2.486에서 추가했다.</summary>
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    public void DemoDelaysLocalAiWhileUserIsBusy(bool piece, bool gump, bool delayed)
+    {
+        (RawAiBrainMemory memory, RawSidPool pool, uint token, byte[] players, uint[] allies) = BuildScene();
+        int enemyPriest = PreparePriest(pool, 100);
+        Put(players, 2 * 180 + 0x2c, 1u);
+        var hooks = StrictHooks();
+        hooks.Priest = owner => owner == 2 ? unchecked((uint)enemyPriest) : 0u;
+        hooks.Temple = _ => 0u; hooks.MaxHitPoints = _ => 100; hooks.RegionBounds = _ => new float[] { 0, 0, 10, 10 };
+        hooks.StoredSp = _ => 0.0f; hooks.InitialScan = _ => { };
+        hooks.Demo = () => 1u; hooks.KnowledgeOpen = () => piece; hooks.BlockingGumpOpen = () => gump;
+        AiPreparationGlobals globals = BaseGlobals();
+        var body = new RawAiPreparation(memory, pool, players, allies, globals, hooks);
+        Set(memory, token, 0x260, globals.LocalOwner!()); Set(memory, token, 0x264, 2); Set(memory, token, 0x25c, 1);
+        Set(memory, token, 0x228, BitConverter.SingleToUInt32Bits(1.5f));
+        ulong before = Get(memory, token, 0x5a8) | (ulong)Get(memory, token, 0x5ac) << 32;
+        body.Update(token);
+        ulong bits = Get(memory, token, 0x5a8) | (ulong)Get(memory, token, 0x5ac) << 32;
+        Assert.Equal(delayed ? BitConverter.DoubleToUInt64Bits(1.5 + globals.Now!()) : before, bits);
+    }
+
     /// <summary>절반 미만 적 사제는 가장 가까운 동맹 사제의 주인이면 목표로 삼는다. 0.645에서 추가했다.</summary>
     [Fact]
     public void UpdateRetargetsWeakEnemy()

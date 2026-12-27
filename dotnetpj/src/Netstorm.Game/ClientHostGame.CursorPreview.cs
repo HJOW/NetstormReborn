@@ -24,6 +24,31 @@ public sealed partial class ClientHostGame
         life.CostFont = palette.Basic[5];
     }
 
+    /// <summary>이번 프레임 월드에서 그린 커서 미리보기 항목이다. UI 위에서 다시 그릴 때만 쓴다.</summary>
+    /// <remarks>수집을 두 번 하지 않으려고 월드가 제출한 순서 그대로 둔다. 2026-12-27 2.486에서 추가했다.</remarks>
+    private readonly List<RenderCollectionEntry> _nativePreviewEntries = [];
+
+    /// <summary>UI를 그린 뒤 포인터가 UI 위에 있으면 든 조각을 화면 전체 범위로 다시 그린다.</summary>
+    /// <remarks>
+    /// 사용법은 매 프레임 메뉴 트리 그리기 바로 뒤에 한 번 부른다. 같은 불투명 그림을 같은 자리에 덮으므로 두 번 그려도 결과가 같다.
+    /// 근거: cpppj는 UI와 미리보기를 한 목록에서 깊이순으로 그린다. 2026-12-27 2.486(DN-EXP-I-16)에서 추가했다.
+    /// </remarks>
+    private void DrawNativeCursorPreviewAboveUi()
+    {
+        if (_nativePreviewEntries.Count == 0) return;
+        RenderCollectionEntry[] entries = [.. _nativePreviewEntries];
+        _nativePreviewEntries.Clear();
+        if (_missionSession is not { } mission || mission.CursorPreviewState is not { } source || !CursorPreviewRender.AboveUi(source)) return;
+        byte[] pixels = _driver.Screen.Lock();
+        try
+        {
+            // 월드가 제출한 본체·설명 순서를 그대로 되풀이한다.
+            foreach (RenderCollectionEntry entry in entries)
+                DrawNativeCursorPreview(mission, entry, pixels, _driver.Screen.Pitch, _driver.Screen.Height, new(0, 0, _driver.Screen.Width, _driver.Screen.Height));
+        }
+        finally { _driver.Screen.Unlock(); }
+    }
+
     /// <summary>수집한 커서 미리보기 한 항목을 현재 화면에 그린다.</summary>
     /// <param name="session">현재 미션 세션이다.</param>
     /// <param name="entry">월드 목록의 kind 4 항목이다.</param>
@@ -72,7 +97,7 @@ public sealed partial class ClientHostGame
         if (text.Length == 0) return;
         var state = new GumpDrawState(); GumpDraw.SetGumpDrawClip(state, clip);
         var target = new GumpPixelTarget(pixels, pitch, height, state);
-        byte[] bytes = [.. Encoding.Latin1.GetBytes(text), 0];
+        byte[] bytes = [.. Encoding.Latin1.GetBytes(HostSaveFortDialog.DisplayLatin1(text)), 0];
         new GumpTextDraw(_mainMenu.Tree.Fonts, GumpTextDraw.MakeGumpGlyphPixelHooks(target, new GumpGlyphColorState()))
             .Draw(bytes, at, GumpText.DecodeGumpTextContext(index == 5 ? life.CostContext : life.WarningContext));
     }

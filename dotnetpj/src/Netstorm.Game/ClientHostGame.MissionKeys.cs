@@ -1,3 +1,4 @@
+using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
@@ -30,6 +31,23 @@ public sealed partial class ClientHostGame
     /// <returns>열린 HTML/안내 창이 있으면 참이다.</returns>
     /// <remarks>사용법은 원본 UberGump의 CurrentDialog 관문을 단축키 메서드들이 공유할 때 쓴다. 2026-12-22 DN-BRKEY-1-02에서 추가했다.</remarks>
     private bool NativeGameKeyDialogOpen() => (_mainMenu ?? throw new InvalidOperationException("단축키의 실제 Gump 트리 없음")).Tree.LifeState.CurrentDialog != 0;
+
+    /// <summary>열린 창이나 누른 자리의 UI 때문에 이 사건이 세계에 닿지 않아야 하는지 조회한다.</summary>
+    /// <param name="input">공통 GUI가 소비하지 않은 현재 입력이다.</param>
+    /// <returns>대화·도움말 창이 열려 있거나, 마우스 사건이 화면 UI 위에서 일어났으면 참이다.</returns>
+    /// <remarks>
+    /// 사용법은 HostMenuInput의 WorldInputBlocked에서 호출한다. 근거는 cpppj UberGump.cpp의 CurrentDialog·HelpOpen·PickGump 관문이다.
+    /// 2026-12-27 DN 2.486(DN-EXP-H-08)에서 정보 창 여백을 누르면 뒤의 지도가 눌리던 결함으로 추가했다.
+    /// </remarks>
+    private bool NativeWorldInputBlocked(InputEvent input)
+    {
+        if (_mainMenu is not { } menu) return false;
+        var tree = menu.Tree;
+        if (tree.LifeState.CurrentDialog != 0 || NativeArrowHelpOpen()) return true;
+        uint code = input.Code & 0x03ffffffu;
+        return code is InputCode.LeftButton or InputCode.RightButton
+            && (tree.LifeState.Focus != 0 || tree.Events.PickTopLevel(new ScreenPoint(input.X, input.Y)) != 0);
+    }
 
     /// <summary>Pause 키로 현재 일시정지 명령을 입력 큐에 예약한다.</summary>
     /// <param name="input">현재 입력이다.</param>

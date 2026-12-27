@@ -100,7 +100,7 @@ public sealed class ClientMetaSceneLabelDevices
             AppendText = (token, value, context, length) =>
             {
                 GumpButtonTree tree = _tree();
-                Text(tree).Single.AppendText(token, Encoding.Latin1.GetBytes(value + "\0"), context, length);
+                Text(tree).Single.AppendText(token, Encoding.Latin1.GetBytes(Netstorm.Client.Host.HostSaveFortDialog.DisplayLatin1(value) + "\0"), context, length);
             },
         };
     }

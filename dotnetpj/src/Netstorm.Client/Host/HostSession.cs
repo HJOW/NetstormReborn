@@ -3347,8 +3347,8 @@ public sealed partial class HostSession
                 StoredSp = owner => BitConverter.UInt32BitsToSingle(Sp.Get(owner)),
                 AddLocalSp = SyncLocalAiSp,
                 Demo = () => _aiDemo(),
-                KnowledgeOpen = () => false,
-                BlockingGumpOpen = () => false,
+                KnowledgeOpen = () => Gameplay.Cursor.LockDepth == 0,
+                BlockingGumpOpen = () => _aiBlockingGump(),
                 InitialScan = token => (_aiWorld ?? throw new InvalidOperationException("AI 초기 전체 등록 미연결")).FullScan(token),
             });
         var objects = new RawAiObjectNotice(AiBrainMemory, Pool, types, PlayerRecords,

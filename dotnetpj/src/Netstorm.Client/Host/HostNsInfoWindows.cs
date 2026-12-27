@@ -183,7 +183,7 @@ public sealed class HostNsInfoWindows : IDisposable
         _ => _devices.Read(address),
     };
     /// <summary>NUL 끝을 붙인 원문 글꼴 바이트로 본문 추가 길이를 센다. 0.921에서 추가됐다.</summary>
-    private static byte[] AppendBytes(string text) => Encoding.Latin1.GetBytes(text + '\0');
+    private static byte[] AppendBytes(string text) => Encoding.Latin1.GetBytes(HostSaveFortDialog.DisplayLatin1(text) + '\0');
     /// <summary>소유 문자열의 기존 반납/새 토큰/현재 노드 저장 순서를 도움말과 메타 창이 공유한다. 공통 트리 소유 표를 사용한다. 0.921에서 추가됐다.</summary>
     private void SetNodeHelp(uint token, string text, bool word)
     {

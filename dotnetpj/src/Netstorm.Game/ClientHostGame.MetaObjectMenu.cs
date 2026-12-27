@@ -17,7 +17,8 @@ public sealed partial class ClientHostGame
     /// <param name="sid">열 대상 객체 SID다.</param>
     /// <param name="evt">이번 입력 사건이다.</param>
     /// <remarks>사용법은 메타 우클릭·챌린지 분배에서 유효 객체를 골랐을 때 호출한다. 원문 `ClientMetaObjectInput.cpp:19~40`의 장치 조립(`BindMetaObjectInput`+`typeName`+`helpWord`+`command`+`descriptionParameter`+`translate`+`project`+`frameZero`+`query`+`queue`+`assertion`)과 VT 라우팅(`RawObjectMenuSlots`→0x4789b0 객체·0x479390 구역)을 같은 DN 장치에 연결한다. `typeName`(49af80)은 DN-CP1456-1b로 1a 조회(`HostSession.ObjectBaseName`)를 공급해 전투 Load/AI/Factory 없이 현재 언어·설정·80BYTE 경계를 지킨다.</remarks>
-    public void OpenNativeMetaObject(HostSession session, uint sid, InputEvent evt)
+    /// <returns>메뉴를 열었거나 입력을 받았으면 참이다. 참이면 부르는 쪽이 여는 소리를 낸다(2026-12-27 DN 2.486).</returns>
+    public bool OpenNativeMetaObject(HostSession session, uint sid, InputEvent evt)
     {
         ArgumentNullException.ThrowIfNull(session);
         if (sid > ushort.MaxValue || sid >= (uint)session.Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(sid), "메타 객체 입력의 현재 SID 물리 범위");
@@ -67,11 +68,10 @@ public sealed partial class ClientHostGame
         var globals = new NativeMetaObjectInputGlobals { Challenge = _challenge, LocalOwner = session.MissionPlayer.BattleOwner };
         if (open == 0x479390u)
         {
-            _ = NativeMetaObjectInput.InputNativeMetaZoneObject(sid, raw.ToArray(), evt, _localState.MetaZoneRecords, hooks);
-            return;
+            return NativeMetaObjectInput.InputNativeMetaZoneObject(sid, raw.ToArray(), evt, _localState.MetaZoneRecords, hooks);
         }
         if (open != 0x4789b0u) throw new InvalidOperationException("실제 메타 객체+ac의 원문 입력 미등록");
-        _ = NativeMetaObjectInput.InputNativeMetaObject(sid, raw.ToArray(), evt, globals, hooks);
+        return NativeMetaObjectInput.InputNativeMetaObject(sid, raw.ToArray(), evt, globals, hooks);
     }
 
     /// <summary>같은 실제 메타 Session의 빈 바다 항해 메뉴를 연다.</summary>

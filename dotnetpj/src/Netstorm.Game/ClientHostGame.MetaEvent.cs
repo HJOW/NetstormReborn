@@ -101,7 +101,7 @@ public sealed partial class ClientHostGame
             Select = (sid, force, activate) => session.SelectViaActiveSelection(sid, force, activate),
             Highlight = mode => { if (_nativeUserHighlight is null) throw new InvalidOperationException("메타 강조의 실제 선택 미설치"); _nativeUserHighlight.Highlight(mode); },
             Follow = sid => session.FollowObjectOwner(sid),
-            Open = (sid, evt) => OpenNativeMetaObject(session, sid, evt),
+            Open = (sid, evt) => ClientMetaPointerInput.DispatchMetaOpen(sid, evt, (target, input) => OpenNativeMetaObject(session, target, input), (name, loop, volume, pan, priority, limit) => audio.PlayAmbient(name, loop, volume, pan, priority, limit)),
             Project = (x, y) => { (float worldX, float worldY) = RawCameraView.ScreenToWorld(session.Gameplay.Camera.Snapshot, x, y); return (worldX, worldY); },
             OpenSail = (packed, evt) => OpenNativeMetaSail(packed, evt),
             ReadType = sid =>

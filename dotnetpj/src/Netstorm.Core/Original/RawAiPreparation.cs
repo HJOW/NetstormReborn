@@ -199,7 +199,8 @@ public sealed class RawAiPreparation
         if (Need(_hooks.Demo)() != 0 && Field(token, 0x260) == Need(_globals.LocalOwner)()
             && (Need(_hooks.KnowledgeOpen)() || Need(_hooks.BlockingGumpOpen)()))
         {
-            double due = (float)Field(token, 0x228) + Need(_globals.Now)();
+            // 0x228은 float 비트다. 정수로 읽으면 기한이 수억 초 뒤가 된다. 2026-12-27 DN 2.486에서 고쳤다.
+            double due = BitConverter.UInt32BitsToSingle(Field(token, 0x228)) + Need(_globals.Now)();
             ulong bits = BitConverter.DoubleToUInt64Bits(due);
             Field(token, 0x5a8, unchecked((uint)bits));
             Field(token, 0x5ac, unchecked((uint)(bits >> 32)));

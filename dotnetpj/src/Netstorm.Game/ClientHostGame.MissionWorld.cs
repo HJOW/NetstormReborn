@@ -151,7 +151,8 @@ public sealed partial class ClientHostGame
         {
             LoginTimeout = () => ConfigInt("loginTimeout", 30),
             Seconds = () => _surfaceGlobals.WallSeconds(),
-            StoreName = (_, _) => { },
+            StoreName = (_, _) => { }, // 바로 아래의 바이트판이 있으면 불리지 않는다.
+            StoreNameBytes = (subscriber, name) => RawMissionPacketFields.SanitizePlayerName(subscriber, name.Span), // 금지 문자를 지운다. 2026-12-27 DN 2.486
             Serve = session.CampaignTransport.Serve,
             Assertion = expression => _surfaceGlobals.Storage.AssertDisplay(expression, "\\Ns\\O\\Uber.cpp", 0),
         }, unchecked((uint)ConfigInt("gameServerPort", 6799)), request);

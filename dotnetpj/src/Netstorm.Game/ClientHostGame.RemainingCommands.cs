@@ -54,6 +54,15 @@ public sealed partial class ClientHostGame
             Descend = territory => DescendNativeFort(territory),
         })) return true;
         uint code = input.Code & 0x03ffffffu;
+        if (code == UtilityCommandInput.MoveIslandCommand)
+        {
+            // 메타맵 내 섬 메뉴의 "전투 떠나기"다. 다음 클릭을 섬이 옮겨 갈 자리로 받는다. 근거: cpppj UberGump.cpp의 utility.highlight. 2026-12-27 DN 2.486
+            if ((input.Code & InputCode.Release) != 0 || _missionSession is not { } current) return true;
+            if (!current.HasActiveSelection) _ = EnsureNativeUserSelection(current, _surfaceGlobals.Storage.Types, _surfaceGlobals.Storage);
+            (_nativeUserHighlight ?? throw new InvalidOperationException("섬 옮기기의 실제 선택 강조 없음")).Highlight(6);
+            return true;
+        }
+
         if (code == LanguageChangedCommand) { NativeChatWindows.NotifyLanguageChanged(); _htmlFactory?.InvalidateLanguageFiles(); return true; } // 원문 채팅 처리기는 뗌도 같게 받는다.
         if (code is not (ToggleMinimapCommand or DescendZoneCommand or RefreshZonesCommand or BattleDescriptionCommand
             or ForcedAllianceCommand or GameMenuCommands.RecheckCdCommand)) return false;

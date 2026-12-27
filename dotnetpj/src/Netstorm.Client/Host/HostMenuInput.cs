@@ -72,6 +72,12 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? CursorRotate { get; set; }
     /// <summary>현재 월드 입력을 정지해야 하는지 조회한다.</summary>
     public Func<bool>? CursorInputPaused { get; set; }
+    /// <summary>열린 대화·도움말 창이나 누른 자리의 UI가 이 사건을 세계로 보내지 않아야 하는지 조회한다. 참이면 세계 처리에 넘기지 않는다.</summary>
+    /// <remarks>
+    /// 사용법: Game이 실제 Gump 트리로 연결한다. 비어 있으면 막지 않는다. 근거: cpppj UberGump.cpp의 CurrentDialog·HelpOpen·PickGump 관문이다.
+    /// 2026-12-27 DN 2.486에서 정보 창의 테두리·여백을 누르면 뒤의 지도가 눌려 선택이 풀리던 결함(DN-EXP-H-08)으로 추가했다.
+    /// </remarks>
+    public Func<InputEvent, bool>? WorldInputBlocked { get; set; }
     /// <summary>활성 커서의 좌클릭 누름을 내려놓기로 소비한다.</summary>
     public Func<InputEvent, bool>? CursorDrop { get; set; }
     /// <summary>
@@ -455,16 +461,19 @@ public sealed class HostMenuInput
         // 원본 공통 관문은 정지 중 월드 커서를 건드리지 않으며 마우스 사건은 소비한다.
         bool cursorPaused = CursorInputPaused?.Invoke() == true;
         if (cursorPaused && (code == InputCode.LeftButton || code == InputCode.RightButton)) { _changed(); return false; }
+        // 창 안쪽을 눌렀는데 창이 소비하지 않은 마우스 사건은 여기서 끝낸다. 숫자·회전·생산 키도 창이 열려 있으면 세계로 보내지 않는다. (2.486)
+        bool worldBlocked = code < 0x02000000 && WorldInputBlocked?.Invoke(input) == true;
+        if (worldBlocked && (code == InputCode.LeftButton || code == InputCode.RightButton)) return false;
         // DI-3: Esc(누름)는 정지하지 않은 잡은 커서가 있을 때만 놓는다.
         if (!cursorPaused && !released && code == 0x1B0000 && (CursorCancel?.Invoke() == true)) { _changed(); return false; }
         // 활성 조각 회전은 저장 카메라와 남은 월드 입력보다 먼저 처리한다.
-        if (!cursorPaused && CursorRotate?.Invoke(input) == true) { _changed(); return false; }
-        if (!cursorPaused && CursorDrop?.Invoke(input) == true) { _changed(); return false; }
+        if (!cursorPaused && !worldBlocked && CursorRotate?.Invoke(input) == true) { _changed(); return false; }
+        if (!cursorPaused && !worldBlocked && CursorDrop?.Invoke(input) == true) { _changed(); return false; }
         // DI-4d: 숫자·기호 입력은 저장 카메라 분배가 먼저 소비한다. 미연결·미소비면 종전 흐름을 유지한다.
-        if (SavedCameraKey?.Invoke(input) == true) { _changed(); return false; }
+        if (!worldBlocked && SavedCameraKey?.Invoke(input) == true) { _changed(); return false; }
         // 생산 단축키는 방향키·커서 입력 다음, 선택 키 앞에서 현재 입력 큐에 예약한다.
         // 근거: cpppj UserInput.cpp의 QueueProductionShortcut 위치. 2026-12-22 DN-BRKEY-1-01에서 추가했다.
-        if (ProductionShortcut?.Invoke(input) == true) { _changed(); return false; }
+        if (!worldBlocked && ProductionShortcut?.Invoke(input) == true) { _changed(); return false; }
         // 공통 Gump와 저장 카메라 뒤에 실제 미션의 선택 키를 처리한다.
         if (GameSelectionKey?.Invoke(input) == true) { _changed(); return false; }
         // 월드 취득은 공통 GUI·활성 커서와 정지 관문 뒤의 좌클릭 누름만 받는다.

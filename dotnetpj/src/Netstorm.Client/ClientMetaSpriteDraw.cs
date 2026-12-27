@@ -29,7 +29,7 @@ public static class ClientMetaSpriteDraw
     }
 
     /// <summary>원문 글자 바이트를 NUL 종료하여 현재 글꼴 측정기와 출력기에 전달한다.</summary>
-    private static byte[] TextBytes(string value) => [.. Encoding.Latin1.GetBytes(value), 0];
+    private static byte[] TextBytes(string value) => [.. Encoding.Latin1.GetBytes(Netstorm.Client.Host.HostSaveFortDialog.DisplayLatin1(value)), 0];
 
     /// <summary>동일 CS·TYPE·SHP·글꼴과 현재 표면을 동기 호출 동안 빌려 출력한다.</summary>
     public static void Draw(RawSurfaceStorage storage, ClientChallengeGlobals challenge, IReadOnlyList<RiftTypeFrames> frames,

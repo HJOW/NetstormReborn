@@ -18,9 +18,9 @@ public sealed partial class ClientHostGame
     private ConstructionPlaceHooks NativeConstructionFinancial() => new()
     {
         SendMoney = (player, notice) => ClientConstructionPacketSender.SendMoney(_gameplay, _surfaceGlobals, _connections, player, notice),
-        Format = (pattern, name) => MessageTextFormat.Warning(pattern, System.Text.Encoding.Latin1.GetBytes(name)),
-        TellOthers = (player, text) => ClientConstructionPacketSender.SendTell(_gameplay, _surfaceGlobals, _connections, player, System.Text.Encoding.Latin1.GetBytes(text), true),
-        TellPlayer = (player, text) => ClientConstructionPacketSender.SendTell(_gameplay, _surfaceGlobals, _connections, player, System.Text.Encoding.Latin1.GetBytes(text), false),
+        Format = (pattern, name) => MessageTextFormat.Warning(pattern, System.Text.Encoding.Latin1.GetBytes(HostSaveFortDialog.DisplayLatin1(name))),
+        TellOthers = (player, text) => ClientConstructionPacketSender.SendTell(_gameplay, _surfaceGlobals, _connections, player, System.Text.Encoding.Latin1.GetBytes(HostSaveFortDialog.DisplayLatin1(text)), true),
+        TellPlayer = (player, text) => ClientConstructionPacketSender.SendTell(_gameplay, _surfaceGlobals, _connections, player, System.Text.Encoding.Latin1.GetBytes(HostSaveFortDialog.DisplayLatin1(text)), false),
         Tell = ShowNativeConstructionTell,
         SendReject = (player, notice) => ClientConstructionPacketSender.SendReject(_gameplay, _surfaceGlobals, _connections, player, notice),
     };

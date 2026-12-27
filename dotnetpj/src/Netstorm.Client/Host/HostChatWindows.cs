@@ -72,7 +72,7 @@ public sealed class HostChatWindows : IDisposable
     /// <summary>선택된 현재 장치만 요구하며 가짜 성공으로 대신하지 않는다.</summary>
     private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("Chat 공장의 실제 선택 장치 미연결");
     /// <summary>표시 BYTE 문자열에 안정된 첫NUL을 덧붙인다.</summary>
-    private static byte[] Bytes(string text) => Encoding.Latin1.GetBytes(text + '\0');
+    private static byte[] Bytes(string text) => Encoding.Latin1.GetBytes(HostSaveFortDialog.DisplayLatin1(text) + '\0');
     /// <summary>현재 같은 공통 저장소의 실제 Chat root다.</summary>
     private HudChatNode? Node(uint token) => _tree.Node(token) as HudChatNode;
     /// <summary>같은 현재 Client 포인터를 임의 복구하지 않고 죽음 표시도 확인한다.</summary>

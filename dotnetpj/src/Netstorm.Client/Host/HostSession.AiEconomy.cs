@@ -35,6 +35,17 @@ public sealed partial class HostSession
         _aiDemo = demo;
     }
 
+    /// <summary>화면을 막는 창이 떠 있는지 읽는 조회기다. 창 목록이 없는 조립에서는 항상 거짓이다.</summary>
+    private Func<bool> _aiBlockingGump = () => false;
+
+    /// <summary>데모 중 로컬 AI가 다음 행동을 미룰지 정할 때 쓰는 창 조회기를 잇는다. 창 목록은 화면 쪽이 소유한다.</summary>
+    /// <remarks>근거: cpppj RawCampaignSession.cpp의 preparation.blockingGumpOpen이다. 2026-12-27 DN 2.486에서 추가했다.</remarks>
+    public void BindAiBlockingGump(Func<bool> open)
+    {
+        ArgumentNullException.ThrowIfNull(open);
+        _aiBlockingGump = open;
+    }
+
     /// <summary>현재 참여 플래그와 같은 사제 상태9DWORD로 포획 상태를 판정한다.</summary>
     /// <remarks>근거: cpppj RawCampaignSession.cpp의 AiPriestCaptured와 RawMissionOutcome.cpp의 PriestCaptured다.
     /// 범위 밖은 진단 후 참이라는 원본 특수 결과를 보존한다. 실제 포획 행동은 실행하지 않는다.</remarks>

@@ -68,7 +68,7 @@ public sealed class HostObjectHintGump : IDisposable
     private void Style(uint token, string value)
     {
         var node = Node(token) ?? throw new InvalidOperationException("객체 안내 현재 문자 노드 없음");
-        _text.Style.Parse(ref node.Head, Encoding.Latin1.GetBytes(value), node.TextContext);
+        _text.Style.Parse(ref node.Head, Encoding.Latin1.GetBytes(HostSaveFortDialog.DisplayLatin1(value)), node.TextContext);
     }
     /// <summary>이미 투영한 화면점과 같은 객체에 안내를 생성한다.</summary>
     public uint Show(uint objectId, ScreenPoint point, string translated)

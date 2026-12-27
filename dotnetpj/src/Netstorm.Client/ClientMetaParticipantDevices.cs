@@ -43,7 +43,7 @@ public sealed class ClientMetaParticipantDevices
         HostHtmlText text=_text();if(!ReferenceEquals(text.Tree,_tree()))throw new InvalidOperationException("메타 참가자 문자와 현재 Gump 트리 불일치");return text;
     }
     /// <summary>원본 입력처럼 현재 표시 바이트와 종단 NUL을 만든다.</summary>
-    private static byte[] Bytes(string value)=>Encoding.Latin1.GetBytes(value+"\0");
+    private static byte[] Bytes(string value)=>Encoding.Latin1.GetBytes(Netstorm.Client.Host.HostSaveFortDialog.DisplayLatin1(value)+"\0");
     /// <summary>현재 팔레트의 선택된 실제 색이다.</summary>
     private PaletteColorTable Colors()
     {

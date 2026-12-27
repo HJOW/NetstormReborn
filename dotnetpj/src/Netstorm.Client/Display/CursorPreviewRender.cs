@@ -110,6 +110,22 @@ public static class CursorPreviewRender
         return result;
     }
 
+    /// <summary>포인터가 UI 위에 있어 든 조각을 그 UI보다 앞에 그려야 하는지 조회한다.</summary>
+    /// <param name="source">현재 커서 상태다.</param>
+    /// <returns>잠기지 않은 커서가 UI 위에 있고, 표면·섬 종류가 아니면 참이다.</returns>
+    /// <remarks>
+    /// 사용법: DN은 월드와 UI를 따로 그리므로 UI를 그린 뒤 참일 때만 같은 항목을 다시 그린다.
+    /// 근거: cpppj PreviewCollection.cpp가 포인터 아래 UI의 깊이보다 9만큼 앞에 둔다. 표면·섬 종류는 깊이를 고정하므로 UI 뒤에 남는다.
+    /// 2026-12-27 DN 2.486에서 생산 덱 위에서 든 조각이 사라지던 결함(DN-EXP-I-16)으로 추가했다.
+    /// </remarks>
+    public static bool AboveUi(CursorPreviewSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        CursorLifecycleState life = source.Lifecycle;
+        return source.Drop.LockDepth == 0 && life.CurrentGump != 0 && life.AbstractType < source.Types.Count
+            && (source.Types[(int)life.AbstractType].Flags2 & (SurfaceBit | IslandBit)) == 0;
+    }
+
     /// <summary>수집한 한 항목을 현재 표면에 그린다. tail 0은 본체, tail 2는 설명·비용이다.</summary>
     /// <param name="source">현재 커서 상태다.</param>
     /// <param name="assets">색표·그림·글자 장치다.</param>

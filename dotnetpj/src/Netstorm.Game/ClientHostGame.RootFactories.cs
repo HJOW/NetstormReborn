@@ -106,7 +106,7 @@ public sealed partial class ClientHostGame
         var rootHooks = new HostNsInfoRootDevicesHooks
         {
             SendStatus = packet => _ = SendNativeMetaPacket(packet.ToArray()),
-            KickoffSound = () => audio.PlayGlobal("chalKickedoff.wav"),
+            KickoffSound = () => _ = audio.PlayAmbient("chalKickedoff.wav", 0, 0, 0, 1, 0), // 원문도 우선순위 1이다. 2026-12-27 DN 2.486
             BattleGuySound = () => audio.PlayGlobal("guy.wav"),
             // 전투 방 참가자 메뉴·카메라·전투 옵션 메뉴를 잇는다. 그전에는 누르면 예외로 종료했다. (2026-12-23 RU-3a)
             ParticipantMenu = (index, point) => OpenNativeMetaParticipantMenu(menu, menus, ReadOuter, Translate, index, point),

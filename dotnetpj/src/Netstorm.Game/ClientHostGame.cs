@@ -245,7 +245,7 @@ public sealed partial class ClientHostGame : Game
                 sid =>
                 {
                     HostMissionAudio audio = _missionAudio ?? throw new InvalidOperationException("공통 삭제 소리의 실제 장기 음향 장치 미연결");
-                    audio.PlayGlobal("unitLost.wav");
+                    _ = audio.PlayAmbient("unitLost.wav", 0, 0, 0, 1, 0); // 우선순위 1이라 재생 자리가 차도 난다. 2026-12-27 DN 2.486
                     _ = sid;
                 });
             // 공통 삭제 다음에 실제 장기 finder/피해 효과를 연결하며 큰 효과는 선택 시 현재 Runtime을 유지한다.
@@ -582,6 +582,7 @@ public sealed partial class ClientHostGame : Game
             session.MoveCursor(pointer.X, pointer.Y);
         };
         _menuInput.CursorInputPaused = () => _missionSession is not null && _clientClock.Clock.IsPaused();
+        _menuInput.WorldInputBlocked = NativeWorldInputBlocked; // 열린 창·UI 위의 누름은 지도에 닿지 않는다(2026-12-27 2.486).
         _menuInput.CursorCancel = () => _missionSession?.TryCancelCursor() == true;
         // 원문 입력 때마다 같은 설정의 회전 모드를 재해석하고 활성 조각에 전달한다.
         _menuInput.CursorRotate = input =>
@@ -907,6 +908,7 @@ public sealed partial class ClientHostGame : Game
             session = new HostSession(_kernel, _gameRandom, _crtRandom, sharedSp: _spGlobals.Store, sharedCrtBox: _spCrtBox, sharedGameplay: _gameplay, sharedLists: _sidLists, pool: storage.Pool, sharedLocal: _localState, sharedConnections: _connections, sharedPlayerRecords: _gameplay.PlayerRecords, sharedProcessTime: _clientClock.GameTime, sharedPlayerProcesses: _surfaceGlobals.Processes, sharedTemplates: _stateResources.Templates, sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals, sharedConstruction: _surfaceGlobals.Construction);
             // 미션 데모 값을 실제 현재 Guide 게이트에서 읽어 데모 로컬 AI 생성과 AI 경제·전략 판정에 공급한다. (2026-12-18 2.275)
             session.BindAiDemo(() => CurrentMissionGuide?.Gate.Demo ?? 0);
+            session.BindAiBlockingGump(NativeBlockingGumpOpen);
             // 원문 MissionStart가 AI 뇌를 만든 뒤에만 AI 프레임이 돌도록 Guide 시작 표식과 비튜토리얼 메뉴 공개 표식을 공급한다. (2026-12-18 2.276·2.277)
             session.BindAiStarted(() => CurrentMissionGuide?.Gate.Started != 0 || _nativeBattleMissionRunning);
             // 개발용일반미션의실제manager1을최초읽기의같은이미지/경로로설치한다. Native로그인의지연파일선택은별도부모에서연결한다.
@@ -1518,6 +1520,7 @@ public sealed partial class ClientHostGame : Game
         {
             _gumpDrawing.Draw();
         }
+        DrawNativeCursorPreviewAboveUi(); // 포인터가 UI 위면 든 조각이 UI 앞에 보인다. 2026-12-27 2.486 DN-EXP-I-16
         // 원문439b96처럼 현재 그리기 뒤 같은 Chat 입력줄 전환 요청을 한 번 소비한다.
         ConsumeNativeChatInputToggle();
         ModsAfterFrame(); // 14차: 프레임의 최종 상태로 모드 사건을 보낸다. 2026-12-25 MOD-4a

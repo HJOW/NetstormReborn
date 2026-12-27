@@ -72,7 +72,7 @@ public sealed class HostWarningMessages : IDisposable
     private void Style(uint token, string value)
     {
         var node = (WarningNode)(Node(token) ?? throw new InvalidOperationException("메시지 현재 Text 없음"));
-        node.Source = value; _text.Style.Parse(ref node.Head, Encoding.Latin1.GetBytes(value), node.TextContext);
+        node.Source = value; _text.Style.Parse(ref node.Head, Encoding.Latin1.GetBytes(HostSaveFortDialog.DisplayLatin1(value)), node.TextContext);
     }
     /// <summary>같은 파생 할당/생성/예외 반납만 수행하며 표가 serial/부착을 담당한다.</summary>
     private MessageBoardRecord Create(int kind, int player, int parameter, string? source)
