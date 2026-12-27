@@ -1,59 +1,70 @@
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 using Netstorm.Client.Display;
 using Netstorm.Client.Input;
-using Netstorm.Core.Display;
-using Netstorm.Core.Original;
 
-// 전체화면에서 커서가 화면 끝에 닿으면 같은 실제 카메라 목표를 옮긴다.
+// 전체화면 가장자리 스크롤과 Alt·가운데 버튼 화면 이동을 같은 실제 카메라 목표에 연결한다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
-/// AGENTS.md의 전체화면 가장자리 스크롤 요구를 제품 프레임에 연결한다.
-/// 사용법: <see cref="Update"/>가 마우스 상태를 갱신한 뒤 미션 Session이 있으면 매 프레임
-/// <see cref="ApplyNativeEdgeScrollFrame"/>을 부르고, 여기서 옵션·전체화면·커서·가속을 <see cref="EdgeScrollInput"/>으로
-/// 조립해 <see cref="NativeEdgeScroll.Apply"/>로 카메라 목표를 갱신한다.
-/// 2026-12-05 R5-5a에서 추가했다. 구 실행기 제거(D2) 뒤 <see cref="Netstorm.Core.Display.EdgeScrollController"/>와
-/// 원문 RequestCameraDelta(497e00)는 있었지만 제품 루프 호출자가 없었으므로 같은 실제 장치로 잇는다.
-/// 근거: docs/exe/edge-scroll.md(속도 곡선·1픽셀 가장자리·전체화면 한정·팝업/드래그 제외).
+/// 포인터로 카메라를 옮기는 두 원문 본체의 제품 결선이다.
+/// 사용법: <see cref="PollNativeEdgeScroll"/>은 포인터 통지 앞에서, <see cref="PollNativeCameraPan"/>은 커서 갱신 뒤 큐 처리 앞에서 프레임마다 한 번 부른다.
+/// 미션·LAN·편집·메타가 같은 현재 세션 카메라를 쓴다. 근거: cpppj UberGumpCamera.cpp의 PollEdgeScroll, UberGump.cpp의 PollCameraPan이다.
+/// 2026-12-05 R5-5a에서 가장자리 스크롤을 추가했고, 2026-12-27 DN 2.483(DN-EXP-I-02·I-04·I-05)에서 원문 본체로 바꾸고 화면 이동을 이었다.
 /// </summary>
 public sealed partial class ClientHostGame
 {
-    /// <summary>가속 시간을 프레임 사이에 이어 가는 같은 장기 컨트롤러다. 설정 변경은 매 프레임 MaxSpeed만 갱신한다.</summary>
-    private readonly EdgeScrollController _edgeScroll = new();
+    /// <summary>가장자리에 닿은 시각을 프레임 사이에 이어 간다.</summary>
+    private readonly RawEdgeScrollState _edgeScroll = new();
 
-    /// <summary>
-    /// 현재 포인터·화면·옵션으로 가장자리 스크롤을 한 프레임 진행한다.
-    /// </summary>
-    /// <param name="session">현재 미션 Session이며 같은 실제 카메라 목표를 빌린다.</param>
-    /// <param name="gameTime">경과 시간을 얻는 현재 프레임 시각이다.</param>
-    /// <remarks>
-    /// 전체화면 여부는 현재 화면 플래그의 FullScreen만 본다. DN 창 모드는 테두리가 있으므로 원문의 "창 테두리 오프셋 0"
-    /// 조건을 만족하지 않는다. 위쪽 가장자리 예외는 현재 ESC 게임 메뉴가 상단에 상주하지 않으므로 막지 않고,
-    /// 모달/팝업은 현재 공통 트리의 대화 수로 판정한다. 이동량은 <see cref="NativeEdgeScroll"/>가 정수로 자른다.
-    /// </remarks>
-    private void ApplyNativeEdgeScrollFrame(HostSession session, GameTime gameTime)
+    /// <summary>입력 설정 하나를 현재 설정에서 읽는다.</summary>
+    /// <param name="key">설정 이름이다.</param><param name="fallback">설정이 없을 때의 원문 처음 값이다.</param>
+    private int NativeInputOption(string key, int fallback) { _startup?.Configuration.ReadInt(key, ref fallback); return fallback; }
+
+    /// <summary>떠 있는 일반 팝업을 닫고 다시 그리게 한다.</summary>
+    private void CloseNativePopups() => _htmlMenus?.RequestClosePopups(() => _menuDirty = true);
+
+    /// <summary>현재 포인터가 전체화면 끝에 닿았으면 카메라 목표를 옮긴다.</summary>
+    /// <param name="session">현재 미션·편집·메타 세션이다.</param>
+    /// <param name="pointer">이번 프레임의 Alt 폴링 사건이며 논리 좌표를 싣는다.</param>
+    private void PollNativeEdgeScroll(HostSession session, InputEvent pointer)
     {
-        HostStartupScene? startup = _startup;
-        if (startup is null) return;
-        // 원문 setup.cfg 기본값은 켜짐 1이며 없는 설정 파일에서도 같은 기본을 쓴다.
-        int enabled = 1, speed = EdgeScrollController.DefaultMaxSpeed;
-        startup.Configuration.ReadInt("edgeScroll", ref enabled);
-        startup.Configuration.ReadInt("edgeScrollSpeed", ref speed);
-        _edgeScroll.MaxSpeed = speed;
-        Rectangle client = Window.ClientBounds;
-        MouseState mouse = Mouse.GetState();
-        KeyboardState keyboard = Keyboard.GetState();
-        var input = new EdgeScrollInput(
-            mouse.X, mouse.Y, Math.Max(1, client.Width), Math.Max(1, client.Height),
-            enabled != 0, (_driver.Screen.Flags & ScreenMode.FullScreen) != 0,
-            mouse.LeftButton == ButtonState.Pressed && !_longPressPump.HidesLeft,
-            keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift),
-            (_mainMenu?.Tree.LifeState.CurrentDialog ?? 0) != 0,
-            // 현재 제품에는 상단에 상주하는 원문 게임 메뉴 막대가 없으므로 위쪽 스크롤을 막지 않는다.
-            false);
-        // 처음 프레임의 긴 적체가 화면을 크게 뛰게 하지 않도록 실제 원문 한 프레임 안쪽으로 제한한다.
-        double seconds = Math.Clamp(gameTime.ElapsedGameTime.TotalSeconds, 0, 0.1);
-        _ = NativeEdgeScroll.Apply(_edgeScroll, session, _driver.Screen.Height, input, seconds);
+        // 없는 설정은 원문 실행 파일의 처음 값(켜짐·20픽셀)을 쓴다.
+        int enabled = NativeInputOption("edgeScroll", 1), speed = NativeInputOption("edgeScrollSpeed", 20);
+        var menus = _htmlMenus;
+        if (menus is null) return;
+        // 비활성 창은 바깥 포인터로 배경 카메라를 옮기지 않는다.
+        _ = RawEdgeScroll.Process(_edgeScroll, new(enabled != 0 && IsActive, (_driver.Screen.Flags & ScreenMode.FullScreen) == 0,
+            menus.Tree.LifeState.CurrentDialog, NativeGameMenuSerial, _driver.Screen.Width, _driver.Screen.Height,
+            pointer.X, pointer.Y, speed, _clientClock.Clock.WallSeconds(_clock.Milliseconds)), new()
+        {
+            Poll = Poll, Menu = menus.ReferenceLiveSerial, BlockingPopup = menus.HasOpenPopup, ClosePopups = CloseNativePopups,
+            Request = (dx, dy) => session.RequestCameraDelta(dx, dy, _driver.Screen.Height),
+        });
+    }
+
+    /// <summary>Alt나 가운데 버튼을 누르고 있으면 지도 중심에서 포인터까지의 방향으로 카메라 목표를 옮긴다.</summary>
+    /// <param name="pointer">이번 프레임의 Alt 폴링 사건이다.</param>
+    /// <returns>이동 전용 프레임이라 입력 큐의 일반 명령을 버려야 하면 참이다.</returns>
+    private bool PollNativeCameraPan(InputEvent pointer)
+    {
+        HostSession? session = _missionSession; var menus = _htmlMenus;
+        if (session is null || menus is null || _nativeLoadingActive || session.PlayerRecordViewsReleased || _localState.IsMovieUpdateLocked) return false;
+        return RawCameraPan.ProcessCameraPan(pointer, new()
+        {
+            Poll = Poll,
+            Globals = () =>
+            {
+                ScreenRect map = NativeMapView();
+                // 전체화면은 논리 화면을 확대하므로 논리 크기를, 창은 실제 클라이언트 크기를 쓴다.
+                bool full = (_driver.Screen.Flags & ScreenMode.FullScreen) != 0; var client = Window.ClientBounds;
+                return new()
+                {
+                    ScrollWhileMouseOut = NativeInputOption("scrollWhileMouseOut", 1), Dialog = unchecked((int)menus.Tree.LifeState.CurrentDialog), Active = IsActive ? 1 : 0,
+                    ClientWidth = full ? _driver.Screen.Width : client.Width, ClientHeight = full ? _driver.Screen.Height : client.Height,
+                    ViewX = map.Left, ViewY = map.Top, ViewWidth = map.Right - map.Left, ViewHeight = map.Bottom - map.Top,
+                };
+            },
+            ClosePopups = CloseNativePopups,
+            Request = (dx, dy) => session.RequestCameraDelta(dx, dy, _driver.Screen.Height),
+        });
     }
 }

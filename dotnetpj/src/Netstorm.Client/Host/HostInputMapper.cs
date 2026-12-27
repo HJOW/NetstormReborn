@@ -67,6 +67,16 @@ public static class HostInputMapper
         return code;
     }
 
+    /// <summary>키 누름을 가상 키 코드로 큐에 넣어야 하는지 정한다.</summary>
+    /// <param name="virtualKey">Win32 가상 키 번호다.</param>
+    /// <param name="first">첫 누름이면 참, 운영체제의 자동 반복이면 거짓이다.</param>
+    /// <returns>넣어야 하면 참이다.</returns>
+    /// <remarks>Tab은 글자 9로 이미 들어오므로 가상 키로 또 넣지 않는다(cpppj KeyEvent의 ToAscii 관문). 두 번 넣으면 최근 건설 위치가 두 칸씩 넘어갔다.
+    /// 자동 반복은 화살표·페이지·Home/End·Insert/Delete만 넣는다. 글자의 반복은 글자 사건이 맡고, 기능 키·Pause는 한 번만 실행한다.
+    /// 2026-12-27 DN 2.483(DN-EXP-I-03·I-10)에서 추가했다.</remarks>
+    public static bool SendsKeyDown(int virtualKey, bool first) =>
+        virtualKey != 9 && (first || virtualKey is >= 0x21 and <= 0x28 or 0x2d or 0x2e);
+
     /// <summary>
     /// 글자 입력을 입력 코드로 바꾼다. WM_CHAR처럼 글자를 아래 코드에 그대로 넣는다.
     /// </summary>

@@ -155,8 +155,8 @@ public sealed partial class ClientHostGame : Game
     /// <summary>마지막 물리 폴링 뒤 관측한 가상 키 눌림.</summary>
     private readonly HashSet<int> _pressedSince = [];
 
-    /// <summary>이전 프레임의 키 상태(눌림·뗌 가림용).</summary>
-    private KeyboardState _previousKeys;
+    /// <summary>창이 받은 버튼 사건이다. 설치하지 못한 환경에서는 null이며 프레임마다 버튼 상태를 읽는다.</summary>
+    private SdlMouseButtons? _mouseEvents;
 
     /// <summary>이전 프레임의 마우스 상태(버튼 가림용).</summary>
     private MouseState _previousMouse;
@@ -291,12 +291,14 @@ public sealed partial class ClientHostGame : Game
         // 2026-12-19 2.317에서 추가했다.
         MaxElapsedTime = TargetElapsedTime;
         IsMouseVisible = true;
+        BindKeyboardEvents();
         // 글자 입력은 WM_CHAR처럼 아래 코드에 넣고 그때 눌린 수정키 비트를 함께 싣는다.
         Window.TextInput += (_, arguments) =>
         {
             KeyboardState keys = Keyboard.GetState();
             // Alt+Enter는 전체화면 전환이므로 같은 Enter 글자를 게임에 넣지 않는다.
             if (arguments.Character is '\r' or '\n' && (keys.IsKeyDown(Keys.LeftAlt) || keys.IsKeyDown(Keys.RightAlt))) return;
+            if (arguments.Character == '\r') _enterCharacters++;
             if (HostInputMapper.TextCode(arguments.Character,
                 keys.IsKeyDown(Keys.LeftShift) || keys.IsKeyDown(Keys.RightShift),
                 keys.IsKeyDown(Keys.LeftControl) || keys.IsKeyDown(Keys.RightControl),
@@ -325,6 +327,7 @@ public sealed partial class ClientHostGame : Game
         if (disposing)
         {
             if (_missionRuntime is { } runtime && _gameplay.RuntimeCallActive(runtime.Session)) throw new InvalidOperationException("실제 Runtime 배송 종료 전 호스트 종료");
+            _mouseEvents?.Dispose(); _mouseEvents = null;
             DisposeMods(); // 모드의 종료 사건은 월드와 시계가 살아 있을 때 보낸다.
             // 영상의 End/PCM/scalar는 같은 화면·음향·정지 장치가 살아 있을 때 먼저 반납한다.
             _nativeMovies?.Dispose(); _nativeMovies = null;
@@ -432,8 +435,8 @@ public sealed partial class ClientHostGame : Game
         _nativeDomainStartup.Run(InitializeNativeDomain);
         ApplyEnhancedAssets();
         _driver.Screen.Update(new ScreenRect(0, 0, _driver.Screen.Width, _driver.Screen.Height));
-        _previousKeys = Keyboard.GetState();
         _previousMouse = Mouse.GetState();
+        _mouseEvents = SdlMouseButtons.TryInstall();
     }
 
     /// <summary>장기 Native 메뉴/입력/미션을 한 번 만든다. 부분 실패 뒤 전체 domain을 다시 만들지 않는다.</summary>
@@ -644,7 +647,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.GameCameraArrow = DispatchNativeCameraArrow;
         _menuInput.GameSelectionKey = DispatchNativeMissionSelectionKey;
         // DI-4d: 이동 전용 경로는 미션 세션의 Pan에, 숫자·기호 입력은 저장 카메라 분배에 맡긴다. 미션 없으면 거짓으로 종전 흐름을 유지한다.
-        _menuInput.CameraPan = pointer => _missionSession?.ProcessCameraPan(pointer) == true;
+        _menuInput.CameraPan = PollNativeCameraPan;
         _menuInput.SavedCameraKey = input => _missionSession?.DispatchSavedCameraKey(input) == true;
         _gumpDrawing = new HostGumpDrawing(_mainMenu, _htmlText, _htmlMenus, _driver.Screen, _textEntry);
         // R5-4c1: 미션 중 메인 메뉴 배경 숨김. 같은 트리의 임무 UI는 그대로 그리고 입력도 그대로 전달한다.
@@ -1430,8 +1433,10 @@ public sealed partial class ClientHostGame : Game
         }
         PollNativeTutorialPointer(); // 원문004d65a7: 가장자리 스크롤·포인터 통지보다 먼저 현재 안내에 폴링 사건을 넘긴다. 2026-12-25 2.468
         // AGENTS.md 전체화면 가장자리 스크롤: 실제 포인터를 갱신한 뒤 같은 카메라 목표에 매 프레임 적용한다.
-        if (_missionSession is { } edgeMission && !_localState.IsMovieUpdateLocked) ApplyNativeEdgeScrollFrame(edgeMission, gameTime);
-        _menuInput?.NotifyPointer(Poll(0xffff));
+        // 원문은 포인터를 Alt 키 코드로 폴링해 같은 사건으로 화면 이동 여부도 판정한다. 2026-12-27 2.483 DN-EXP-I-02
+        InputEvent pointer = Poll(0x120000);
+        if (_missionSession is { } edgeMission && !_localState.IsMovieUpdateLocked) PollNativeEdgeScroll(edgeMission, pointer);
+        _menuInput?.NotifyPointer(pointer);
         ModsBeforeInput(); // 14차: 사람 입력 뒤에만 모드 명령을 넣는다. 2026-12-25 MOD-4b
         // Pan이 소비한 프레임은 같은 입력 큐를 버리고 일반 명령을 분배하지 않는다.
         if (_driver.ProcessInput(_menuInput?.CameraPanConsumed == true)) { Exit(); return; }
@@ -1608,59 +1613,14 @@ public sealed partial class ClientHostGame : Game
         ? ScreenPresentation.FitScreenPresentation(_driver.Screen.Width, _driver.Screen.Height, Math.Max(1, clientWidth), Math.Max(1, clientHeight))
         : HostPresentation.IntegerFitRect(_driver.Screen.Width, _driver.Screen.Height, Math.Max(1, clientWidth), Math.Max(1, clientHeight));
 
-    /// <summary>키보드 눌림·뗌을 입력 큐에 넣는다. F11은 전환에 쓰고 큐에는 넣지 않는다.</summary>
-    private void PumpKeyboard()
-    {
-        KeyboardState current = Keyboard.GetState();
-        bool shift = current.IsKeyDown(Keys.LeftShift) || current.IsKeyDown(Keys.RightShift);
-        bool control = current.IsKeyDown(Keys.LeftControl) || current.IsKeyDown(Keys.RightControl);
-        bool alt = current.IsKeyDown(Keys.LeftAlt) || current.IsKeyDown(Keys.RightAlt);
-        foreach (Keys key in current.GetPressedKeys())
-        {
-            // 전환 키는 뗌까지 기다리지 않고 누르는 순간 바꾼다
-            if (key == FullscreenKey)
-            {
-                if (!_previousKeys.IsKeyDown(key)) ToggleFullscreen();
-                continue;
-            }
-            if (key == ScreenModeKey)
-            {
-                if (!_previousKeys.IsKeyDown(key) && (_driver.Screen.Flags & ScreenMode.FullScreen) != 0)
-                    ChangeScreenMode(_driver.Screen.Flags ^ ScreenMode.SoftwareMouse);
-                continue;
-            }
-            // 원본과 cpppj의 Alt+Enter 전체화면 전환이다. Enter는 게임 입력(채팅 열기)으로 보내지 않는다.
-            if (key == Keys.Enter && alt)
-            {
-                if (!_previousKeys.IsKeyDown(key)) ToggleFullscreen();
-                continue;
-            }
-            if (!_previousKeys.IsKeyDown(key))
-            {
-                _pressedSince.Add((int)key);
-                if (key is Keys.LeftAlt or Keys.RightAlt) _pressedSince.Add(0x12);
-                if (key is Keys.LeftControl or Keys.RightControl) _pressedSince.Add(0x11);
-                _driver.Input.Push(HostInputMapper.KeyCode((int)key, released: false, shift, control, alt), 0, 0);
-                // DesktopGL3.8.5.1은 제어 문자도 실제 TextInput으로 한 번 전달하므로 수동 Escape를 중복 예약하지 않는다.
-            }
-        }
-        foreach (Keys key in _previousKeys.GetPressedKeys())
-        {
-            if (!current.IsKeyDown(key) && key is not (FullscreenKey or ScreenModeKey) && !(key == Keys.Enter && alt))
-            {
-                _driver.Input.Push(HostInputMapper.KeyCode((int)key, released: true, shift, control, alt), 0, 0);
-            }
-        }
-        _previousKeys = current;
-    }
-
     /// <summary>마우스 버튼 눌림·뗌을 논리 좌표와 함께 입력 큐에 넣는다. 전체화면에서는 창 밖 커서를 안으로 모은다.</summary>
     private void PumpMouse()
     {
         MouseState current = Mouse.GetState();
         Rectangle client = Window.ClientBounds;
         // 전체화면 커서 제한: 창 밖이면 안쪽 가장자리로 옮긴다
-        if ((_driver.Screen.Flags & ScreenMode.FullScreen) != 0)
+        // 다른 창으로 전환한 동안에는 커서를 돌려준다(cpppj Screen.cpp도 비활성이면 제한을 푼다). 2026-12-27 2.483 DN-EXP-I-06
+        if ((_driver.Screen.Flags & ScreenMode.FullScreen) != 0 && IsActive)
         {
             ScreenPoint? confined = HostInputMapper.ConfinePoint(current.X, current.Y,
                 Math.Max(1, client.Width), Math.Max(1, client.Height));
@@ -1673,6 +1633,27 @@ public sealed partial class ClientHostGame : Game
         ScreenRect output = OutputRect(client.Width, client.Height);
         ScreenPoint logical = ScreenPresentation.MapScreenPresentationPoint(
             new ScreenPoint(current.X, current.Y), output, _driver.Screen.Width, _driver.Screen.Height);
+        if (_mouseEvents is { } events)
+        {
+            // 짧은 클릭도 누름과 뗌을 모두, 누른 순간의 좌표로 넣는다. 2026-12-27 2.483 DN-EXP-I-12
+            while (events.TryTake(out var item))
+            {
+                ScreenPoint at = ScreenPresentation.MapScreenPresentationPoint(new(item.X, item.Y), output, _driver.Screen.Width, _driver.Screen.Height);
+                ButtonState now = item.Down ? ButtonState.Pressed : ButtonState.Released, before = item.Down ? ButtonState.Released : ButtonState.Pressed;
+                ref bool accepted = ref item.Button == HostMouseButton.Left ? ref _acceptedLeft : ref item.Button == HostMouseButton.Right ? ref _acceptedRight : ref _acceptedMiddle;
+                // 게임이 받지 않은 누름의 뗌과 이미 받은 누름의 중복은 건너뛴다.
+                if (accepted != item.Down) accepted = FilterButton(now, before, accepted, item.X >= 0 && item.Y >= 0 && item.X < client.Width && item.Y < client.Height, item.Button, at);
+            }
+            if (!IsActive)
+            {
+                // 다른 창에서 뗀 버튼은 사건이 오지 않을 수 있으므로 실제로 떼어진 누름을 놓는다.
+                if (_acceptedLeft && current.LeftButton == ButtonState.Released) _acceptedLeft = FilterButton(ButtonState.Released, ButtonState.Pressed, true, false, HostMouseButton.Left, logical);
+                if (_acceptedRight && current.RightButton == ButtonState.Released) _acceptedRight = FilterButton(ButtonState.Released, ButtonState.Pressed, true, false, HostMouseButton.Right, logical);
+                if (_acceptedMiddle && current.MiddleButton == ButtonState.Released) _acceptedMiddle = FilterButton(ButtonState.Released, ButtonState.Pressed, true, false, HostMouseButton.Middle, logical);
+            }
+            _lastPumpLogical = logical; PumpLongPressFrame(); _previousMouse = current;
+            return;
+        }
         // 비활성 창이나 클라이언트 영역 밖에서 시작한 누름은 게임 입력이 아니다. 받은 누름의 뗌은 밖에서도 전달한다.
         bool canStart = CanStartPress(current, client);
         _acceptedLeft = FilterButton(current.LeftButton, _previousMouse.LeftButton, _acceptedLeft, canStart, HostMouseButton.Left, logical);
@@ -1725,7 +1706,8 @@ public sealed partial class ClientHostGame : Game
             _longPressPump.Cancel(_driver.Input);
             _pressedSince.Add(button switch { HostMouseButton.Left => 1, HostMouseButton.Right => 2, _ => 4 });
         }
-        _driver.Input.Push(HostInputMapper.ButtonCode(button, released: current == ButtonState.Released),
+        // 원본처럼 Ctrl·Shift·Alt 비트를 함께 싣는다. 2026-12-27 2.483 DN-EXP-I-09
+        _driver.Input.Push(HostInputMapper.ButtonCode(button, released: current == ButtonState.Released) | CurrentMouseModifiers(),
             logical.X, logical.Y);
     }
 
@@ -1741,12 +1723,13 @@ public sealed partial class ClientHostGame : Game
         KeyboardState keyboard = Keyboard.GetState();
         Rectangle client = Window.ClientBounds;
         // 폴링도 입력 큐와 같이 창 안에서 시작한 누름만 눌림으로 본다.
-        bool canStart = CanStartPress(mouse, client);
+        bool canStart = _mouseEvents is null && CanStartPress(mouse, client); // 사건을 받는 환경에서는 큐에 넣은 누름만 눌림이다.
         bool down = key switch
         {
             1 => HostInputMapper.AcceptButton(mouse.LeftButton == ButtonState.Pressed, _previousMouse.LeftButton == ButtonState.Pressed, _acceptedLeft, canStart),
             2 => HostInputMapper.AcceptButton(mouse.RightButton == ButtonState.Pressed, _previousMouse.RightButton == ButtonState.Pressed, _acceptedRight, canStart),
             4 => HostInputMapper.AcceptButton(mouse.MiddleButton == ButtonState.Pressed, _previousMouse.MiddleButton == ButtonState.Pressed, _acceptedMiddle, canStart),
+            0x10 => keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift), // MonoGame은 좌우를 나눠 알리고 원문은 공통 번호로 묻는다.
             0x11 => keyboard.IsKeyDown(Keys.LeftControl) || keyboard.IsKeyDown(Keys.RightControl),
             0x12 => keyboard.IsKeyDown(Keys.LeftAlt) || keyboard.IsKeyDown(Keys.RightAlt),
             >= 1 and <= 255 => keyboard.IsKeyDown((Keys)key),

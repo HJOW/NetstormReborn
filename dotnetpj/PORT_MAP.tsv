@@ -1293,7 +1293,7 @@ cpppj/src/client/RawDotCommandDispatch.h	Netstorm.Client/ClientDotCommandGlobals
 cpppj/src/client/RawDotCommandDispatch.h	Netstorm.Client/Scripting/RawDotCommandDispatch.cs	13ea2e60219d8009f0b2cd6ca5dc615056402f54	port
 cpppj/src/client/RawDotCommandRegister.cpp	Netstorm.Client/Scripting/RawDotCommandRegister.cs	d207940cd190bbf84cba9e7d024e84b137aad5dd	port
 cpppj/src/client/RawDotCommandRegister.h	Netstorm.Client/Scripting/RawDotCommandRegister.cs	d207940cd190bbf84cba9e7d024e84b137aad5dd	port
-cpppj/src/client/RawEdgeScroll.cpp	Netstorm.Client/Input/NativeEdgeScroll.cs	72df1d73145ff3e6c814fa4cae54fcfe72cd4261	port
+cpppj/src/client/RawEdgeScroll.cpp	Netstorm.Client/Input/RawEdgeScroll.cs	72df1d73145ff3e6c814fa4cae54fcfe72cd4261	port
 cpppj/src/client/RawEdgeScroll.cpp	Netstorm.Client/Input/RawCameraPan.cs	72df1d73145ff3e6c814fa4cae54fcfe72cd4261	port
 cpppj/src/client/RawEdgeScroll.cpp	Netstorm.Game/ClientHostGame.EdgeScroll.cs	72df1d73145ff3e6c814fa4cae54fcfe72cd4261	port
 cpppj/src/client/RawFactoryMenu.cpp	Netstorm.Client/Input/RawWorldFactoryMenu.cs	05df64c0813645883be86297f145b7252672dd75	port

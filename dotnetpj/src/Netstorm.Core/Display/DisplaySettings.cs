@@ -55,7 +55,7 @@ public sealed class DisplaySettings
     public bool EdgeScroll { get; set; } = true;
 
     /// <summary>가장자리 스크롤 속도 상한, 프레임당 픽셀 (원본 edgeScrollSpeed)</summary>
-    public int EdgeScrollSpeed { get; set; } = EdgeScrollController.DefaultMaxSpeed;
+    public int EdgeScrollSpeed { get; set; } = 35;
 
     /// <summary>
     /// 화면 루프의 초당 바퀴 수 상한 (원본 설정 <c>maxFPS</c>, 기본 75 = 기존 게임 수준의 프레임). 0 이면 제한하지 않는다.
