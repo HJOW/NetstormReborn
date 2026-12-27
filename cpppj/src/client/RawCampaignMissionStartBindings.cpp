@@ -39,6 +39,8 @@ o::MissionStartHooks RawCampaignMissionStartBindings::Hooks() {
     hooks.set=[this](std::string_view key,std::string_view value) { static_cast<void>(script_.Set(key,value)); };
     hooks.gameSeconds=[this] { return effects_.gameSeconds(); };
     hooks.setSp=[this](std::uint32_t owner,float money) {
+        // 현재 SP가 아니라 대본 기본 자금에만 가산해 재시작·로컬 시험용 AI 생성에서 누적하지 않는다.
+        money+=static_cast<float>(o::FriendlyDifficultyStartBonus(o::AiDifficultyFromValue(session_.FriendlyMissionDifficulty(owner))));
         // 테스트 전용: --test-start-sp가 있으면 myStartMoney 대신 지정한 로컬 시작 SP를 쓴다(2026-11-14 추가). 일반 실행은 원본 값 그대로다.
         if (const auto* test=TestPlay();test && test->startSp && owner==session_.LocalOwner()) money=static_cast<float>(*test->startSp);
         session_.SetSp(owner,money);
@@ -71,6 +73,8 @@ std::uint32_t RawCampaignMissionStartBindings::CreateAi(std::uint32_t owner) con
     // 미션에서 새로 만드는 적 AI에만 시작 자금과 채취 유닛 가산을 적용한다. 데모·편집과 동맹은 보통이다.
     const auto enemyDifficulty=o::AiDifficultyFromValue(session_.EnemyMissionAiDifficulty(owner,bytes));
     o::AddEnemyDifficultyStartMoney(bytes,enemyDifficulty);o::AddEnemyDifficultyCollector(bytes,enemyDifficulty);
+    // 적과 동맹을 생성 전 설정으로 구별하며 동맹은 메인 Options의 아군 보너스만 한 번 받는다.
+    o::AddFriendlyDifficultyStartMoney(bytes,o::AiDifficultyFromValue(session_.FriendlyMissionDifficulty(owner,bytes)));
     // 테스트 전용: --test-enemy-start-sp가 있으면 적 AI의 시작 자금(ai%sStartMoney)만 바꾼다. 동맹 AI는 미션 값을 유지한다(2026-11-14 추가).
     if (const auto* test=TestPlay();test && test->enemyStartSp) {
         const auto local=session_.LocalOwner();

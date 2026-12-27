@@ -84,6 +84,7 @@ struct TestPlayExternal {
         s.ai.participation.sendAlliance = [this](std::uint32_t, std::uint32_t, std::uint32_t) { ++ui; };
         s.ai.participation.assertion = [](PlayerParticipationAssertion) { throw std::logic_error("테스트 자동 플레이 Start의 예상하지 않은 원본 참여 진단"); };
         s.ai.difficulty = [this](std::uint32_t owner, bool enemy) -> std::uint32_t { classified[owner] = enemy; return enemy ? optionDifficulty : 0U; }; // 기본(옵션 없음)은 보통이며 판정을 기록한다. 옵션 난이도는 적 AI에만 쓴다.
+        s.ai.friendlyDifficulty = [this] { return optionDifficulty; }; // 실제 Client와 같이 메인 Options를 시험용 주기 지정과 별도로 공급한다.
         return s;
     }
     // 미초기화 600BYTE 입력을 명시 패턴으로 공급한다.
@@ -111,7 +112,7 @@ struct StartedMission {
     std::array<std::string, 9> plans; // owner별 20차 전략 관측 한 줄이다. AI가 없으면 빈 문자열이다(2026-12-24 추가).
 };
 // 지정 미션을 일반 캠페인(비데모)으로 시작한다. test가 있으면 UberGump와 같은 방식으로 난이도 조회와 Start 효과에 연결한다.
-StartedMission StartMission(std::string_view name, const std::optional<CampaignTestPlayOptions>& test, const std::vector<std::string>& probeTechnology, std::uint32_t optionDifficulty = 0) {
+StartedMission StartMission(std::string_view name, const std::optional<CampaignTestPlayOptions>& test, const std::vector<std::string>& probeTechnology, std::uint32_t optionDifficulty = 0, bool repeatStart = false) {
     const auto& assets = netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
     ConfigInterface config([&](std::string_view path) { return assets.files.TryRead(path); }); ConfigureStart(config); MissionScript script(config, name); CHECK(script.Loaded());
     auto fort = FortTemplate::Parse(assets.files.Read(script.FortPath()), assets.game.TypeTable()); TestPlayExternal external; external.optionDifficulty = optionDifficulty;
@@ -126,6 +127,7 @@ StartedMission StartMission(std::string_view name, const std::optional<CampaignT
     auto effects = external.Effects(gate); if (test) effects.testPlay = *test;
     RawCampaignMissionStartBindings start(session, script, gate, state, globals, ai, std::move(effects));
     start.Start(); CHECK(gate.started == 1);
+    if (repeatStart) start.Start(); // 새 시작 대본을 다시 적용해도 현재 지갑에 보너스가 누적되지 않아야 한다.
     StartedMission result; result.local = session.LocalOwner(); result.localSp = session.Sp(result.local); result.classified = external.classified;
     const auto records = session.PlayerRecords(); result.localName = Text(records, result.local * 0xb4 + 12, 32);
     // owner1..8의 AI 토큰·본체·동맹을 Start 직후 그대로 기록한다.
@@ -317,6 +319,25 @@ TEST_CASE(CampaignTestPlay_EnemyDifficultyStartMoney) {
     test.enemyStartSp = 777;
     const auto override = StartMission("GuardMyBack", test, {});
     CHECK(Dword(override.bodies[3], 0x2d8) == 777); // 테스트 전용 명시 자금은 난이도 가산보다 우선한다.
+}
+// 실제 GuardMyBack의 플레이어·일반 동맹만 쉬움 계열의 시작 보너스를 받으며 재시작과 시험용 AI도 중복 가산하지 않는다.
+TEST_CASE(CampaignTestPlay_FriendlyDifficultyStartMoney) {
+    const auto baseline = StartMission("GuardMyBack", std::nullopt, {}, 2);
+    // 다섯 단계의 적·동맹·로컬 시작 자금을 같은 대본 기본값과 비교한다.
+    for (const auto [level, bonus] : {std::pair{4U, 2000U}, {1U, 1000U}, {2U, 0U}, {3U, 0U}, {5U, 0U}}) {
+        const auto mission = StartMission("GuardMyBack", std::nullopt, {}, level);
+        CHECK(mission.localSp == baseline.localSp + bonus);
+        CHECK(Dword(mission.bodies[2], 0x2d8) == Dword(baseline.bodies[2], 0x2d8) + bonus);
+        CHECK(Dword(mission.bodies[3], 0x2d8) == Dword(baseline.bodies[3], 0x2d8) + (level == 3 ? 1000U : level == 5 ? 2000U : 0U));
+        const auto repeated = StartMission("GuardMyBack", std::nullopt, {}, level, true);
+        CHECK(repeated.localSp == mission.localSp && repeated.bodies[2] == mission.bodies[2] && repeated.bodies[3] == mission.bodies[3]);
+    }
+    CampaignTestPlayOptions test; test.allyAi = AiDifficulty::Normal; test.enemyAi = AiDifficulty::Normal;
+    const auto played = StartMission("GuardMyBack", test, {}, 4);
+    CHECK(played.localSp == baseline.localSp + 2000 && Dword(played.bodies[1], 0x2d8) == played.localSp);
+    CHECK(Dword(played.bodies[2], 0x2d8) == Dword(baseline.bodies[2], 0x2d8) + 2000);
+    test.startSp = 777;
+    CHECK(StartMission("GuardMyBack", test, {}, 4).localSp == 777); // 명시 시작 SP가 메인 보너스보다 우선한다.
 }
 // 관전 카메라: 첫 표본은 기준만 기록하고, 피해가 모인 곳의 가중 중심을 고르며, 작은 소모는 무시한다.
 TEST_CASE(CampaignTestSpectator_PicksHeaviestBattle) {

@@ -114,9 +114,11 @@ TEST_CASE(Skirmish_ClientDifficultyUnlockGate) {
     ClientOptions options;options.noAudio=true;Client client(std::move(options));
     auto& config=client.Configuration();config.Configuration().AppendSection("END");CampaignAiServices ai;BindCampaignAiClientServices(client,ai);
     config.SetInt("difficulty",4);CHECK(ai.difficulty(2,true)==2 && ai.difficulty(1,false)==0);
-    config.SetInt("difficultyVeryEasyUnlocked",1);CHECK(ai.difficulty(2,true)==4);
+    CHECK(ai.friendlyDifficulty()==2); // 잠긴 메인 아주 쉬움은 아군 정책에서도 보통이다.
+    config.SetInt("difficultyVeryEasyUnlocked",1);CHECK(ai.difficulty(2,true)==4 && ai.friendlyDifficulty()==4);
     config.SetInt("skirmishRun",1);config.SetInt("skirmishAi2Diff",5);CHECK(ai.difficulty(2,true)==2 && ai.difficulty(2,false)==2);
     config.SetInt("difficultyVeryHardUnlocked",1);CHECK(ai.difficulty(2,true)==5 && ai.difficulty(2,false)==5);
+    CHECK(ai.friendlyDifficulty()==4); // 개별 AI가 아주 어려움이어도 새 아군 정책은 메인 아주 쉬움이다.
 }
 
 // 시작 대본: AI 수만큼 소유자 2..N+1이 있고, 동맹/금지/AI 이름이 설정을 따른다.

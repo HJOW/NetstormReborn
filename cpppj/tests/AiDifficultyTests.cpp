@@ -82,6 +82,20 @@ TEST_CASE(AiDifficulty_EnemyStartMoney) {
     CHECK(GetInt(settings, 0x22c) == 0x7fffffff);
 }
 
+// 아군 시작 보너스는 쉬움 계열에만 적용하고 AI의 signed 자금 상한에서도 포화한다.
+TEST_CASE(AiDifficulty_FriendlyStartMoney) {
+    auto settings = SampleSettings();
+    // 메인 난이도별 독립 설정에 가산하며 다른 바이트는 그대로인지 확인한다.
+    for (const auto [level, bonus] : {std::pair{AiDifficulty::VeryEasy, 2000}, {AiDifficulty::Easy, 1000}, {AiDifficulty::Normal, 0}, {AiDifficulty::Hard, 0}, {AiDifficulty::VeryHard, 0}}) {
+        CHECK(FriendlyDifficultyStartBonus(level) == bonus);
+        PutInt(settings, 0x22c, 1200); const auto before = settings;
+        AddFriendlyDifficultyStartMoney(settings, level); CHECK(GetInt(settings, 0x22c) == 1200 + bonus);
+        // 시작 자금 외 바이트의 불변성을 확인한다.
+        for (std::size_t at = 0; at < settings.size(); ++at) if (at < 0x22c || at >= 0x230) CHECK(settings[at] == before[at]);
+    }
+    PutInt(settings, 0x22c, 0x7fffffff - 1); AddFriendlyDifficultyStartMoney(settings, AiDifficulty::VeryEasy); CHECK(GetInt(settings, 0x22c) == 0x7fffffff);
+    PutInt(settings, 0x22c, -2000); AddFriendlyDifficultyStartMoney(settings, AiDifficulty::VeryEasy); CHECK(GetInt(settings, 0x22c) == 0);
+}
 // 적 채취 수는 어려움 +1·아주 어려움 +2이며 0·음수·정수 상한 경계를 구분한다.
 TEST_CASE(AiDifficulty_EnemyExtraCollector) {
     auto settings = SampleSettings();

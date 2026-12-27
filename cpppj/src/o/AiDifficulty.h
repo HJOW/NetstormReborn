@@ -36,6 +36,10 @@ std::int32_t DifficultyGeyserCapacity(std::int32_t original, AiDifficulty level,
 // 보통과 어려움은 입력과 같다. 다른 단계는 +0x220/+0x224/+0x228 주기에 배율을 곱한다.
 // 쉬움과 아주 쉬움의 +0x234 음수가 아닌 채취 수는 각각 2/3과 1/2로 내림하며 최소 1이다. 비유한/0 이하 주기는 유지한다.
 std::vector<std::uint8_t> ApplyAiDifficulty(std::span<const std::uint8_t> settings, AiDifficulty level);
+// 메인 Options 난이도에 따른 플레이어·동맹 시작 자금 가산액이다. 아주 쉬움 2000·쉬움 1000이며 그 밖에는 0이다.
+std::int32_t FriendlyDifficultyStartBonus(AiDifficulty level);
+// 새 미션 동맹 AI의 대본 시작 자금에 아군 가산액을 더한다. signed DWORD 상한에서 포화한다.
+void AddFriendlyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level);
 // 적 AI의 미션 시작 설정에만 시작 자금을 더한다. 어려움은 1000, 아주 어려움은 2000이며 signed DWORD 상한을 넘지 않는다.
 void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level);
 // 적 AI의 채취 유닛 목표를 어려움에서 하나, 아주 어려움에서 둘 늘린다. 음수 오류값은 보존하고 signed DWORD 상한을 넘지 않는다.

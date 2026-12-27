@@ -125,6 +125,8 @@ void BindCampaignAiClientServices(Client& client,CampaignAiServices& ai) {
         auto& config=client.Configuration();
         return config.GetInt("skirmishRun")!=0 ? 1U+static_cast<std::uint32_t>(std::clamp(config.GetInt("skirmishAiCount"),1,7)) : 0U;
     };
+    // 아군 정책은 스커미시의 AI별 설정 대신 해금 검사를 거친 메인 Options만 읽는다.
+    ai.friendlyDifficulty=[&client] { auto& config=client.Configuration();return AvailableDifficultyValue(static_cast<std::uint32_t>(config.GetInt(std::string(o::kDifficultyConfigKey))),ReadDifficultyUnlocks(config)); };
     ai.difficulty=[&client](std::uint32_t owner,bool enemy)->std::uint32_t {
         auto& config=client.Configuration();
         if (config.GetInt("skirmishRun")!=0 && owner>=2 && owner<=8) return AvailableDifficultyValue(static_cast<std::uint32_t>(config.GetInt("skirmishAi"+std::to_string(owner)+"Diff")),ReadDifficultyUnlocks(config)); // 스커미시는 동맹을 포함해 AI별 해금된 난이도를 쓴다.

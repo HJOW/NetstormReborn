@@ -49,6 +49,14 @@ std::int32_t DifficultyGeyserCapacity(std::int32_t original, AiDifficulty level,
     if (level == AiDifficulty::Hard || level == AiDifficulty::VeryHard) return 2000;
     return original;
 }
+// 메인 난이도에서 플레이어와 동맹의 시작 가산액을 고른다.
+std::int32_t FriendlyDifficultyStartBonus(AiDifficulty level) {
+    return level == AiDifficulty::VeryEasy ? 2000 : level == AiDifficulty::Easy ? 1000 : 0;
+}
+// 적 자금 계산과 같은 포화 규칙을 아군의 양수 시작 보너스에도 사용한다.
+void AddFriendlyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level) {
+    AddEnemyDifficultyStartMoney(settings, level == AiDifficulty::VeryEasy ? AiDifficulty::VeryHard : level == AiDifficulty::Easy ? AiDifficulty::Hard : AiDifficulty::Normal);
+}
 // 미션에 지정된 시작 자금에 적 난이도의 가산액을 더한다.
 void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level) {
     if (settings.size() != kSettingsBytes) throw std::invalid_argument("AI 시작 자금: 설정은 600바이트여야 한다");

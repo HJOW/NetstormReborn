@@ -3006,6 +3006,13 @@ struct RawCampaignSession::Impl {
         frameHooks.assertion=[this](std::string_view text,auto) { if (!services.ai.assertion) throw std::logic_error("AI 전체프레임 현재 진단 미연결");services.ai.assertion(text); };frameHooks.destruct=[this](auto token) { aiImproved->Forget(token);aiConstructor->Destruct(token); };frameHooks.free=[this](auto token) { aiConstructor->FreeBody(token); };
         aiRuntime=std::make_unique<RawAiRuntime>(aiMemory,players,AiRuntimeGlobals{[this] { return core.ownerMode.battle; },aiTiming,aiDrySpotLog},std::move(frameHooks));
     }
+    // 아군 시작 자금·전략에 쓸 메인 난이도다. 실제 새 미션에서만 공급하고 적·데모·편집·LAN을 먼저 제외한다.
+    std::uint32_t FriendlyMissionDifficulty(std::uint32_t owner,std::span<const std::uint8_t> settings) const {
+        const auto local=playerState.battleOwner;
+        if (!loaded || !services.ai.friendlyDifficulty || globals.editor!=0 || services.installMode==CampaignInstallMode::ExistingEditor || services.installMode==CampaignInstallMode::GeneralBattle || services.installMode==CampaignInstallMode::MetaMap || (services.missionOutcome.demo && services.missionOutcome.demo()!=0) || owner<1 || owner>=9 || local<1 || local>=9) return 0;
+        if (owner!=local && o::IsAiEnemyOfLocal(owner,local,Read(players,local*0xb4+0x54),settings)) return 0;
+        return services.ai.friendlyDifficulty();
+    }
     // 20차 개선 AI: 생성 직전의 설정으로 이 AI의 전략 판본을 정한다. 데모·편집·LAN/메타는 기존 전략이고, 테스트 자동 플레이의 로컬/동맹 AI는 개선,
     // 그 밖에는 적 AI의 유효 난이도가 어려움/아주 어려움일 때만 개선이다. 테스트 명시 지정(--test-ally-policy/--test-enemy-policy)이 있으면 그 값이 우선한다.
     AiPolicy AiPolicyFor(std::uint32_t owner,std::span<const std::uint8_t> settings) const {
@@ -5067,6 +5074,10 @@ std::uint32_t RawCampaignSession::EnemyMissionAiDifficulty(std::uint32_t owner,s
     if (!s.loaded || !s.services.ai.difficulty || s.services.missionOutcome.demo()!=0 || s.globals.editor!=0 || owner<1 || owner>=9 || local<1 || local>=9) return 0;
     if (!o::IsAiEnemyOfLocal(owner,local,Read(s.players,local*0xb4+0x54),settings)) return 0;
     return s.services.ai.difficulty(owner,true);
+}
+// 같은 실제 Session의 모드·동맹 판정으로 메인 난이도를 공급한다. 보너스를 쓰거나 누적하지 않는 조회다.
+std::uint32_t RawCampaignSession::FriendlyMissionDifficulty(std::uint32_t owner,std::span<const std::uint8_t> settings) const {
+    return impl_->FriendlyMissionDifficulty(owner,settings);
 }
 // 일반 MakeAi는 기본600BYTE 설정만 준비하며 미션 시작의 공통/owner 키 override를 읽지 않는다.
 void RawCampaignSession::MakeAi(std::uint32_t owner) {

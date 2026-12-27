@@ -152,6 +152,7 @@ struct CampaignAiServices {
     std::function<const SkirmishWorldPlan*()> skirmishWorld; // 12차: 스커미시 실행 중이면 이번 시작의 월드 계획(없으면 nullptr)이다. 미션 시작 때 MP 전투섬 규칙으로 섬을 만드는 데 쓴다.
     std::function<std::uint32_t()> skirmishPlayers; // 12차: 스커미시 실행 중이면 사람+AI 참가자 수, 아니면 0이다(세계 간헐천 예산에만 쓴다).
     std::function<std::uint32_t(std::uint32_t,bool)> difficulty; // 11차: owner AI의 난이도 설정값(1쉬움/2보통/3어려움, 0=보통)이다. 두 번째 인자는 이 AI가 로컬 플레이어의 적인지 여부다. 없으면 모든 AI가 보통이다.
+    std::function<std::uint32_t()> friendlyDifficulty; // 메인 Options의 해금된 난이도다. 스커미시 개별값·시험용 적/아군 주기 지정과 분리해 아군 시작 자금과 일반 동맹 전략에 쓴다.
     std::function<void(std::uint32_t,std::uint32_t)> changeColor; // 실제0043ca70의 표/섬 프레임 변경을 마친 뒤 보내는 선택형 화면 통지다.
     o::PlayerParticipationHooks participation; // 실제 Chat/동맹 송신/연결·진단이다. brain 소멸/반납은 Session의 실제 소유자로 교체한다.
     std::function<bool()> localTransport; // CheckLogin이 현재 로컬 전송 모드를 읽는 실제 경계다.
@@ -461,6 +462,8 @@ public:
     std::uint32_t CreateAi(std::uint32_t owner,std::span<const std::uint8_t> settings);
     // 미션 시작 시 적 AI에 적용할 난이도만 조회한다. 아군·데모·편집 및 판정 불가에는 보통을 돌려준다.
     std::uint32_t EnemyMissionAiDifficulty(std::uint32_t owner,std::span<const std::uint8_t> settings) const;
+    // 새 미션의 플레이어·동맹 정책에 쓸 메인 난이도다. 로컬은 빈 설정을 허용하며 적·데모·편집·LAN/메타에는 보통을 돌려준다.
+    std::uint32_t FriendlyMissionDifficulty(std::uint32_t owner,std::span<const std::uint8_t> settings={}) const;
     void MakeAi(std::uint32_t owner); //일반417fa0 기본설정/현재SP와 owner0의 실제 객체 수명을 공유한다.
     // 현재 Player owner1..8의 살아 있는 실제 0xb08 AI 본문을 읽기 전용으로 빌린다. AI가 없으면 빈 span이며 수명/크기 불일치는 거부한다.
     std::span<const std::uint8_t> AiBrainBytes(std::uint32_t owner) const;
