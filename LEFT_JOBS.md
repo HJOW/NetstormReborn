@@ -55,6 +55,7 @@
   - **Ubuntu:** `Netstorm.Client.Tests` 384건 실패 뒤 시험 프로세스가 139로 죽었다. 전달받은 로그(일부 생략)의 실패는 모두 미션 소리 장치가 Windows 전용이라는 예외였다. 리눅스 지원은 미착수([R10](LEFT_JOBS.dotnetpj.md#r10-detail))이므로 CI의 Linux 작업은 전체 빌드와 OS에 매이지 않는 세 프로젝트(Core·Assets·Upscale) 시험만 한다. Windows 검색 장치를 부르는 Assets 시험 1건은 다른 OS에서 건너뛴다.
   - **Windows:** Client 6,296건 중 1건 실패(통과 6,291·건너뜀 4). 받은 로그에 시험 이름이 없어 **원인은 미확정**이다. 이 PC에서 짧은 이름의 임시 폴더와 영어 문화권(6,296건), CPU 4개에 묶은 부하에서 시간 제한 시험 116건 6벌을 돌렸으나 재현되지 않았다. 남은 후보는 GitHub 러너의 관리자 권한·영어 ANSI 코드 페이지(1252)·소리 장치 없음·글꼴, 그리고 빈 포트를 고른 뒤 다시 여는 사이의 충돌이다.
   - **진단 보강:** `tools/ci_test_failures.py`가 실패한 시험의 이름·오류를 마지막 단계와 실행 요약 화면에 모아 보여 준다.
+  - **두 번째 결과(`20261227-10`, Ubuntu):** Core 4,980건 중 `CppPortMapTests.PortMapBasesResolveToCommitObjects` 1건 실패. CI가 최근 커밋만 내려받아 `PORT_MAP.tsv`의 기준 커밋이 없었다. dotnetpj 작업이 전체 커밋 이력을 받되 지난 파일 내용은 빼도록(`fetch-depth: 0`, `filter: blob:none`) 고쳤다. 로컬 복제로 확인: 최근 커밋만 받으면 고유 기준 커밋 956개가 모두 없어 같은 오류, 고친 방식이면 956개가 모두 있고 시험도 통과. GitHub 재실행 확인은 남았다. 전달받은 내용에 Assets·Upscale과 Windows 결과는 없었다. 같은 설정을 쓰는 Windows 작업에서도 이 시험은 실패했을 것이며, 위의 Client 1건과는 별개다.
   - 완료 기준: 다음 실행에서 Windows 실패 시험의 이름을 확인해 고치고, dotnetpj 두 작업과 cpppj 작업이 끝까지 통과한다.
 
 

@@ -23,7 +23,12 @@ jobs:
         # global.json 과 솔루션이 있는 폴더에서 실행한다
         working-directory: dotnetpj
     steps:
+      # CppPortMapTests 가 PORT_MAP.tsv 의 기준 커밋이 이력에 있는지 확인하므로 전체 커밋 이력을 받는다.
+      # 지난 판본의 파일 내용은 쓰지 않으므로 blob:none 으로 빼서 내려받는 양을 줄인다 (2026-12-27 CM-CI-2)
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
 
       - name: 경로 길이 검사
         run: python -X utf8 tools/path_audit.py
