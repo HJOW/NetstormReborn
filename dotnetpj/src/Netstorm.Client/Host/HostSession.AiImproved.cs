@@ -115,7 +115,8 @@ public sealed partial class HostSession
 
         uint localAllies = AiImprovedRead(PlayerRecords, checked((int)local * PlayerParticipation.PlayerStride + PlayerParticipation.AllyMaskOffset));
         query.EnemyOfLocal = AiAllianceSide.IsAiEnemyOfLocal(owner, local, localAllies, settings.Span);
-        query.Level = AiDifficulty.FromValue(difficulty is null ? 0u : difficulty(owner, settings));
+        // 동맹 AI는 적용할 난이도를 따로 묻는다(적 AI용 조회는 동맹에게 보통을 준다). 2026-12-27 2.487
+        query.Level = query.EnemyOfLocal ? AiDifficulty.FromValue(difficulty is null ? 0u : difficulty(owner, settings)) : AllyDifficultyFor(owner);
         // 테스트 설정은 캠페인/일반 미션과 스커미시에만 적용한다.
         bool testActive = (TestAllyAi || TestAllyPolicy.HasValue || TestEnemyPolicy.HasValue) && !query.Demo && !query.Editor && !query.Multiplayer;
         if (testActive)

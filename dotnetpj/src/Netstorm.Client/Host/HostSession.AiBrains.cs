@@ -78,24 +78,42 @@ public sealed partial class HostSession
             ? level : AiDifficultyLevel.Normal);
     }
 
-    /// <summary>어려움·아주 어려움의 적 AI 설정 복사본에 시작 자금과 채취 유닛 가산을 적용한다.</summary>
+    /// <summary>동맹 AI가 따를 메인 옵션 난이도 조회다. 스커미시의 AI별 난이도와는 따로이며 null이면 보통이다.</summary>
+    /// <remarks>2026-12-27 AGENTS.md 11차 변경(아주 쉬움·쉬움의 동맹 지원)으로 2.487에서 추가했다. 적 AI의 난이도는 기존 조회를 쓴다.</remarks>
+    public Func<AiDifficultyLevel>? AllyDifficulty { get; set; }
+
+    /// <summary>현재 전투에서 동맹 AI에 적용할 난이도를 정한다. 데모·편집·LAN·범위 밖·로컬 자신은 보통이다.</summary>
+    /// <param name="owner">AI 소유자 번호다.</param>
+    /// <returns>적용할 난이도다. 적인지는 호출자가 먼저 가린다.</returns>
+    /// <remarks>2026-12-27 2.487에서 추가했다.</remarks>
+    private AiDifficultyLevel AllyDifficultyFor(uint owner) =>
+        AllyDifficulty is null || owner is < 1 or >= 9 || owner == MissionPlayer.BattleOwner || _aiDemo() != 0
+        || WorldGlobals.Editor != 0 || AiPolicyEditing || OwnerMode.Challenge || _generalBattleRequest is not null
+            ? AiDifficultyLevel.Normal : AllyDifficulty();
+
+    /// <summary>적 AI에는 어려움·아주 어려움의 시작 자금과 채취 유닛을, 동맹 AI에는 쉬움·아주 쉬움의 시작 자금을 더한 복사본을 만든다.</summary>
     /// <param name="owner">AI 소유자 번호다.</param>
     /// <param name="settings">현재 600바이트 설정이다.</param>
     /// <param name="difficulty">현재 난이도 조회다.</param>
     /// <returns>가산한 복사본 또는 원래 설정이다.</returns>
     /// <remarks>2026-12-22 2.356에서 CPP1493의 RawCampaignMissionStartBindings.cpp 72~73행 적 AI 가산을 옮겼다.
-    /// 아군 AI와 데모·보통 이하는 원래 설정을 유지한다.</remarks>
+    /// 데모·보통은 원래 설정을 유지한다. 2026-12-27 2.487에서 동맹 AI 가산을 더했다.</remarks>
     private byte[] ApplyEnemyDifficultyBonuses(uint owner, byte[] settings, Func<uint, ReadOnlyMemory<byte>, uint>? difficulty)
     {
-        if (difficulty is null) return settings;
-        AiDifficultyLevel level = AiDifficulty.FromValue(difficulty(owner, settings));
-        if (level is not (AiDifficultyLevel.Hard or AiDifficultyLevel.VeryHard)) return settings;
         uint localOwner = MissionPlayer.BattleOwner;
         if (localOwner >= 9) return settings;
+        AiDifficultyLevel level = AiDifficulty.FromValue(difficulty is null ? 0u : difficulty(owner, settings));
+        AiDifficultyLevel ally = AllyDifficultyFor(owner);
+        if (level is not (AiDifficultyLevel.Hard or AiDifficultyLevel.VeryHard) && AiDifficulty.FriendlyStartBonus(ally) == 0) return settings;
         int offset = checked((int)localOwner * PlayerParticipation.PlayerStride + PlayerParticipation.AllyMaskOffset);
         uint localAllies = BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan(offset));
-        if (!AiAllianceSide.IsAiEnemyOfLocal(owner, localOwner, localAllies, settings)) return settings;
         byte[] result = settings.ToArray();
+        if (!AiAllianceSide.IsAiEnemyOfLocal(owner, localOwner, localAllies, settings))
+        {
+            AiDifficulty.AddAllyDifficultyStartMoney(result, ally);
+            return result;
+        }
+
         AiDifficulty.AddEnemyDifficultyStartMoney(result, level);
         AiDifficulty.AddEnemyDifficultyCollector(result, level);
         return result;

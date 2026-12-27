@@ -10,6 +10,14 @@ public static class DifficultyRules
     /// <summary>메인 옵션 난이도 명령의 고정 접두이다.</summary>
     private const string DifficultyTargetPrefix = "patch1101.setdifficulty(";
 
+    /// <summary>대본 이름이 원본 튜토리얼 Tutorial1~Tutorial6인지 본다. 대소문자는 가리지 않는다.</summary>
+    /// <param name="name">미션 대본 이름이다. null이면 거짓이다.</param>
+    /// <returns>튜토리얼이면 참이다.</returns>
+    /// <remarks>2026-12-27 2.487에서 시작 스톰파워 가산을 튜토리얼에서 빼려고 추가했다.
+    /// 미션 종류 값(missionType)은 스커미시와 사용자 맵도 "Tutorial"이라 이름으로 가린다.</remarks>
+    public static bool IsTutorialMission(string? name) =>
+        name is { Length: 9 } && name.StartsWith("tutorial", StringComparison.OrdinalIgnoreCase) && name[8] is >= '1' and <= '6';
+
     /// <summary>현재 설정에서 두 난이도 해금 키를 읽는다. 키가 없거나 0이면 잠금이다.</summary>
     /// <param name="config">현재 설정 인터페이스다.</param>
     /// <returns>아주 쉬움·아주 어려움 해금 상태다.</returns>

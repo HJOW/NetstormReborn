@@ -950,6 +950,9 @@ public sealed partial class ClientHostGame : Game
             session.TestEnemyPolicy = _options.TestEnemyPolicy;
             session.TestPlayActive = _options.TestPlayActive;
             session.AiPolicyEditing = _gameplay.World.Editor != 0 || (CurrentMissionGuide?.Mode ?? 0u) != 0;
+            // 플레이어와 동맹의 가산·전략은 스커미시에서도 메인 옵션 난이도를 쓴다(공통 난이도 계약). 2026-12-27 2.487
+            session.AllyDifficulty = () => DifficultyRules.CurrentDifficulty(_startup.Configuration);
+            AddNativeFriendlyStartMoney(players, script);
             session.PrepareAiSettings(players, key => script.Get(key));
             session.StartPlayers(players, handle);
             session.StartPlayerMasks(players);

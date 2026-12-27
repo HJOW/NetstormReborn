@@ -20,7 +20,7 @@ public enum AiDifficultyLevel : uint
     Hard = 3,
     /// <summary>아주 쉬움: 인공지능의 다리 건설·유닛 생성 주기가 4배로 늘고 채취 유닛 수가 절반(최소 1)으로 준다.</summary>
     VeryEasy = 4,
-    /// <summary>아주 어려움: 인공지능의 다리 건설·유닛 생성 주기가 절반으로 줄고 채취 유닛 수가 하나 늘어난다.</summary>
+    /// <summary>아주 어려움: 인공지능의 다리 건설·유닛 생성 주기가 절반으로 줄고 채취 유닛 수가 둘 늘어난다.</summary>
     VeryHard = 5,
 }
 
@@ -202,17 +202,39 @@ public static class AiDifficulty
         BinaryPrimitives.WriteInt32LittleEndian(settings.Slice(StartMoneyOffset, 4), (int)total);
     }
 
-    /// <summary>적 AI의 채취 유닛 목표를 어려움·아주 어려움에서 하나 늘린다. 음수 오류값은 보존하고 signed DWORD 상한을 넘지 않는다.</summary>
+    /// <summary>플레이어와 동맹이 더 갖고 시작하는 스톰파워다. 아주 쉬움 2000, 쉬움 1000이고 나머지는 0이다.</summary>
+    /// <param name="level">적용할 난이도다.</param>
+    /// <returns>더할 금액이다.</returns>
+    /// <remarks>2026-12-27 AGENTS.md 11차 변경으로 2.487에서 추가했다.</remarks>
+    public static int FriendlyStartBonus(AiDifficultyLevel level) =>
+        level == AiDifficultyLevel.VeryEasy ? 2000 : level == AiDifficultyLevel.Easy ? 1000 : 0;
+
+    /// <summary>동맹 AI의 미션 시작 설정에 <see cref="FriendlyStartBonus"/>를 더한다. signed DWORD 상한을 넘지 않는다.</summary>
     /// <param name="settings">600바이트 AI 설정 버퍼다.</param>
     /// <param name="level">적용할 난이도다.</param>
     /// <exception cref="ArgumentException">설정이 600바이트가 아니다.</exception>
-    /// <remarks>2026-12-22 CPP1493의 AddEnemyDifficultyCollector 이식이다.</remarks>
+    /// <remarks>2026-12-27 AGENTS.md 11차 변경으로 2.487에서 추가했다. 적 AI에는 부르지 않는다.</remarks>
+    public static void AddAllyDifficultyStartMoney(Span<byte> settings, AiDifficultyLevel level)
+    {
+        CheckSize(settings);
+        int bonus = FriendlyStartBonus(level);
+        if (bonus == 0) return;
+        long total = Math.Min((long)BinaryPrimitives.ReadInt32LittleEndian(settings.Slice(StartMoneyOffset, 4)) + bonus, int.MaxValue);
+        BinaryPrimitives.WriteInt32LittleEndian(settings.Slice(StartMoneyOffset, 4), (int)total);
+    }
+
+    /// <summary>적 AI의 채취 유닛 목표를 어려움에서 하나, 아주 어려움에서 둘 늘린다. 음수 오류값은 보존하고 signed DWORD 상한을 넘지 않는다.</summary>
+    /// <param name="settings">600바이트 AI 설정 버퍼다.</param>
+    /// <param name="level">적용할 난이도다.</param>
+    /// <exception cref="ArgumentException">설정이 600바이트가 아니다.</exception>
+    /// <remarks>2026-12-22 CPP1493의 AddEnemyDifficultyCollector 이식이다. 2026-12-27 2.487에서 아주 어려움을 하나에서 둘로 바꿨다(AGENTS.md 11차 변경).</remarks>
     public static void AddEnemyDifficultyCollector(Span<byte> settings, AiDifficultyLevel level)
     {
         CheckSize(settings);
         if (level is not (AiDifficultyLevel.Hard or AiDifficultyLevel.VeryHard)) return;
         int count = BinaryPrimitives.ReadInt32LittleEndian(settings.Slice(CollectorsOffset, 4));
-        if (count >= 0 && count < int.MaxValue) BinaryPrimitives.WriteInt32LittleEndian(settings.Slice(CollectorsOffset, 4), count + 1);
+        int extra = level == AiDifficultyLevel.VeryHard ? 2 : 1;
+        if (count >= 0) BinaryPrimitives.WriteInt32LittleEndian(settings.Slice(CollectorsOffset, 4), (int)Math.Min((long)count + extra, int.MaxValue));
     }
 
     /// <summary>

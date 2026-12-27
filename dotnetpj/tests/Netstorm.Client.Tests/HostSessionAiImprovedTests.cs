@@ -62,7 +62,7 @@ public sealed class HostSessionAiImprovedTests
         return tab < 0 ? text : text[..tab];
     }
 
-    /// <summary>개선 전략은 어려움/아주 어려움의 적 AI에만 붙고, 보통 이하·아주 쉬움과 동맹 AI는 기존 전략이다. 난이도 조회가 없어도 기존 전략이다.</summary>
+    /// <summary>동맹 난이도를 주지 않으면 개선 전략은 어려움/아주 어려움의 적 AI에만 붙고, 보통 이하·아주 쉬움의 적과 동맹 AI는 기존 전략이다. 난이도 조회가 없어도 기존 전략이다.</summary>
     /// <param name="level">옵션 난이도다(0이면 조회 없음).</param><param name="allied">2번 AI가 동맹인지다.</param><param name="expected">2번 AI의 기대 판본 이름이다.</param>
     [Theory]
     [InlineData(0u, false, "legacy")]
@@ -84,6 +84,33 @@ public sealed class HostSessionAiImprovedTests
         // 방금 등록한 계획은 아직 평가하지 않았다.
         Assert.StartsWith(expected + "\tnone\t0\t0\t", scene.Session.AiImprovedObservation(2), StringComparison.Ordinal);
         Assert.Equal(2, scene.Session.AiImproved.Size());
+    }
+
+    /// <summary>동맹 AI는 따로 준 난이도로 시작 자금과 개선 전략을 받고, 적과 데모·편집·LAN은 그 영향을 받지 않는다.</summary>
+    /// <remarks>2026-12-27 AGENTS.md 11차 변경으로 2.487에서 추가했다.</remarks>
+    [Fact]
+    public void AllyFollowsLowDifficultyPolicy()
+    {
+        // 한 장면을 만들어 2번(동맹)과 4번(적)의 시작 자금 증가와 판본을 돌려준다.
+        static (int Ally, string AllyPolicy, int Enemy, string EnemyPolicy) Run(AiDifficultyLevel level, Action<HostSession>? change = null)
+        {
+            var scene = NewScene(true);
+            scene.Session.AllyDifficulty = () => level;
+            change?.Invoke(scene.Session);
+            Create(scene, level);
+            int Money(uint owner) => BinaryPrimitives.ReadInt32LittleEndian(scene.Session.AiBrainMemory.Bytes(scene.Session.AiBrains[owner]).AsSpan(0x22c));
+            return (Money(2), Policy(scene.Session, 2), Money(4), Policy(scene.Session, 4));
+        }
+
+        Assert.Equal((2000, "improved", 0, "legacy"), Run(AiDifficultyLevel.VeryEasy));
+        Assert.Equal((1000, "legacy", 0, "legacy"), Run(AiDifficultyLevel.Easy));
+        Assert.Equal((0, "legacy", 0, "legacy"), Run(AiDifficultyLevel.Normal));
+        Assert.Equal((0, "legacy", 1000, "improved"), Run(AiDifficultyLevel.Hard));
+        Assert.Equal((0, "legacy", 2000, "improved"), Run(AiDifficultyLevel.VeryHard));
+        var excluded = (0, "legacy", 0, "legacy");
+        Assert.Equal(excluded, Run(AiDifficultyLevel.VeryEasy, session => session.BindAiDemo(() => 1u)));
+        Assert.Equal(excluded, Run(AiDifficultyLevel.VeryEasy, session => session.AiPolicyEditing = true));
+        Assert.Equal(excluded, Run(AiDifficultyLevel.VeryEasy, session => session.OwnerMode.Challenge = true));
     }
 
     /// <summary>11차 수치(적 시작 자금 가산)는 판본과 무관하게 그대로 적용되고, 판본 등록은 원본 0xb08 본체를 건드리지 않는다.</summary>

@@ -85,8 +85,9 @@ public sealed class AiImprovedStrategyTests
             Assert.Equal(AiPolicy.Legacy1078, Pick(level, true));
         }
 
-        // 일반 동맹 AI는 어느 난이도에서도 기존 전략이다.
-        foreach (AiDifficultyLevel level in new[] { AiDifficultyLevel.Easy, AiDifficultyLevel.Normal, AiDifficultyLevel.Hard, AiDifficultyLevel.VeryEasy, AiDifficultyLevel.VeryHard })
+        // 일반 동맹 AI는 아주 쉬움에서만 개선 전략이다(2026-12-27 2.487 AGENTS.md 11차 변경).
+        Assert.Equal(AiPolicy.Improved20, Pick(AiDifficultyLevel.VeryEasy, false));
+        foreach (AiDifficultyLevel level in new[] { AiDifficultyLevel.Easy, AiDifficultyLevel.Normal, AiDifficultyLevel.Hard, AiDifficultyLevel.VeryHard })
         {
             Assert.Equal(AiPolicy.Legacy1078, Pick(level, false));
         }

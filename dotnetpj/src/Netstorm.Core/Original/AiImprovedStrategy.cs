@@ -783,7 +783,7 @@ public static class AiImprovedStrategy
     }
 
     /// <summary>전략 판본을 고른다. 데모·편집·멀티플레이는 항상 기존, 명시 지정이 있으면 그 값, 테스트 아군은 개선,
-    /// 그 밖에는 적 AI의 난이도가 어려움 또는 아주 어려움일 때만 개선이다(아주 쉬움 4를 <c>&gt;= 3</c>으로 잘못 켜지 않도록 명시 비교한다).</summary>
+    /// 그 밖에는 적 AI의 난이도가 어려움 또는 아주 어려움이거나 동맹 AI의 난이도가 아주 쉬움일 때만 개선이다(아주 쉬움 4를 <c>&gt;= 3</c>으로 잘못 켜지 않도록 명시 비교한다).</summary>
     /// <remarks>데모·편집·멀티플레이는 명시 지정보다 먼저 기존 전략으로 고정한다.</remarks>
     /// <param name="query">생성 직전에 세션이 채운 사실들이다.</param>
     /// <returns>이 AI가 쓸 전략 판본이다.</returns>
@@ -806,6 +806,12 @@ public static class AiImprovedStrategy
         }
 
         if (query.EnemyOfLocal && (query.Level == AiDifficultyLevel.Hard || query.Level == AiDifficultyLevel.VeryHard))
+        {
+            return AiPolicy.Improved20;
+        }
+
+        // 아주 쉬움에서는 플레이어의 동맹 AI가 개선 전략을 쓴다. 2026-12-27 2.487(AGENTS.md 11차 변경)
+        if (!query.EnemyOfLocal && query.Level == AiDifficultyLevel.VeryEasy)
         {
             return AiPolicy.Improved20;
         }

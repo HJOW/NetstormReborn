@@ -135,7 +135,7 @@ public sealed class AiDifficultyTests
     public void AddsEnemyBonusesAtHighDifficulties()
     {
         foreach (var (level, money, collectors) in new[] { (AiDifficultyLevel.Easy, 100, 5), (AiDifficultyLevel.Normal, 100, 5),
-            (AiDifficultyLevel.Hard, 1100, 6), (AiDifficultyLevel.VeryHard, 2100, 6) })
+            (AiDifficultyLevel.Hard, 1100, 6), (AiDifficultyLevel.VeryHard, 2100, 7) })
         {
             byte[] settings = Settings();
             Put(settings, 0x22c, 100u); Put(settings, 0x234, 5u);
@@ -148,6 +148,31 @@ public sealed class AiDifficultyTests
         AiDifficulty.AddEnemyDifficultyStartMoney(edge, AiDifficultyLevel.VeryHard); AiDifficulty.AddEnemyDifficultyCollector(edge, AiDifficultyLevel.Hard);
         Assert.Equal(int.MaxValue, BinaryPrimitives.ReadInt32LittleEndian(edge.AsSpan(0x22c, 4)));
         Assert.Equal(-1, BinaryPrimitives.ReadInt32LittleEndian(edge.AsSpan(0x234, 4)));
+        Put(edge, 0x234, int.MaxValue - 1);
+        AiDifficulty.AddEnemyDifficultyCollector(edge, AiDifficultyLevel.VeryHard);
+        Assert.Equal(int.MaxValue, BinaryPrimitives.ReadInt32LittleEndian(edge.AsSpan(0x234, 4)));
+    }
+
+    /// <summary>동맹의 시작 자금은 쉬움 +1000, 아주 쉬움 +2000만 늘고 채취 수는 그대로이며 상한을 넘지 않는다.</summary>
+    /// <remarks>2026-12-27 AGENTS.md 11차 변경으로 2.487에서 추가했다.</remarks>
+    [Fact]
+    public void AddsFriendlyMoneyAtLowDifficulties()
+    {
+        foreach (var (level, bonus) in new[] { (AiDifficultyLevel.VeryEasy, 2000), (AiDifficultyLevel.Easy, 1000),
+            (AiDifficultyLevel.Normal, 0), (AiDifficultyLevel.Hard, 0), (AiDifficultyLevel.VeryHard, 0) })
+        {
+            byte[] settings = Settings();
+            Put(settings, 0x22c, 100u); Put(settings, 0x234, 5u);
+            Assert.Equal(bonus, AiDifficulty.FriendlyStartBonus(level));
+            AiDifficulty.AddAllyDifficultyStartMoney(settings, level);
+            Assert.Equal(100 + bonus, BinaryPrimitives.ReadInt32LittleEndian(settings.AsSpan(0x22c, 4)));
+            Assert.Equal(5, BinaryPrimitives.ReadInt32LittleEndian(settings.AsSpan(0x234, 4)));
+        }
+
+        byte[] edge = Settings();
+        Put(edge, 0x22c, int.MaxValue);
+        AiDifficulty.AddAllyDifficultyStartMoney(edge, AiDifficultyLevel.VeryEasy);
+        Assert.Equal(int.MaxValue, BinaryPrimitives.ReadInt32LittleEndian(edge.AsSpan(0x22c, 4)));
     }
 
     /// <summary>기본 간헐천 3000만 미션 난이도에 맞추고 다른 값과 비미션은 유지한다.</summary>

@@ -50,6 +50,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             {
                 AiDifficultyLevel.VeryEasy => Math.Max(1, normal.Collectors / 2),
                 AiDifficultyLevel.Easy => Math.Max(1, normal.Collectors * 2 / 3),
+                AiDifficultyLevel.VeryHard => normal.Collectors + 2,
                 _ => normal.Collectors + 1,
             };
             Assert.Equal(collectors, got.Collectors);
@@ -1266,6 +1267,36 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.True(geysers > 0, "스커미시 간헐천이 없다");
     }
 
+    /// <summary>스커미시의 플레이어와 동맹은 메인 옵션 난이도로 가산·전략을 받고, 적은 자기 난이도만 따른다.</summary>
+    /// <param name="level">메인 옵션 난이도다.</param>
+    /// <param name="bonus">플레이어와 동맹의 기대 가산이다.</param>
+    /// <param name="ally">동맹 AI의 기대 전략 이름이다.</param>
+    /// <remarks>2026-12-27 AGENTS.md 11차 변경으로 2.487에서 추가했다. 2번은 보통 난이도의 동맹, 3번은 보통 난이도의 적이다.</remarks>
+    [Theory]
+    [InlineData(AiDifficultyLevel.VeryEasy, 2000, "improved")]
+    [InlineData(AiDifficultyLevel.Easy, 1000, "legacy")]
+    [InlineData(AiDifficultyLevel.VeryHard, 0, "legacy")]
+    public void SkirmishFriendsFollowMainDifficulty(AiDifficultyLevel level, int bonus, string ally)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene(isolateUserData: true);
+        var config = scene.Startup.Configuration;
+        config.SetInt(AiDifficulty.VeryEasyUnlockedKey, 1); config.SetInt(AiDifficulty.VeryHardUnlockedKey, 1);
+        config.SetInt("difficulty", checked((int)AiDifficulty.ToValue(level)));
+        config.SetInt("skirmishAiCount", 2); config.SetInt("skirmishAi2Diff", 2); config.SetInt("skirmishAi2Ally", 1); config.SetInt("skirmishAi3Diff", 2);
+        scene.MenuInput.Skirmish = target => (bool)typeof(ClientHostGame).GetMethod("DispatchSkirmishTell", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(scene.Game, [target])!;
+        scene.MenuInput.ShowTell("Patch1101.SkirmishStart");
+        // 로딩 안내와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 12; frame++) scene.Frame();
+        var session = (HostSession)typeof(ClientHostGame).GetField("_missionSession", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        int Start(uint owner) => BinaryPrimitives.ReadInt32LittleEndian(session.AiBrainMemory.Bytes(session.AiBrains[owner]).AsSpan(0x22c));
+        Assert.Equal(5000 + bonus, BitConverter.UInt32BitsToSingle(session.Sp.Get(1)));
+        Assert.Equal(5000 + bonus, Start(2)); Assert.Equal(5000, Start(3));
+        Assert.StartsWith(ally + "\t", session.AiImprovedObservation(2), StringComparison.Ordinal);
+        Assert.StartsWith("legacy\t", session.AiImprovedObservation(3), StringComparison.Ordinal);
+    }
+
     /// <summary>메인 메뉴 Demo로 시작한 미션은 데모 값을 읽어 로컬 플레이어에도 AI 두뇌를 만든다.</summary>
     /// <remarks>2026-12-19 2.296에서 메뉴 경로의 현재 Guide를 읽지 않아 데모의 아군 AI가 빠지던 결함을 고정하려고 추가했다.</remarks>
     [Fact]
@@ -1338,6 +1369,34 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         }
 
         Assert.Equal([(ushort)capacity], amounts);
+    }
+
+    /// <summary>메뉴로 시작한 미션의 플레이어 시작 스톰파워는 아주 쉬움 +2000, 쉬움 +1000이고 튜토리얼과 나머지 난이도는 대본 값이다.</summary>
+    /// <param name="mission">시작할 미션이다.</param>
+    /// <param name="level">적용할 난이도다. 아주 쉬움은 해금 키를 함께 켠다.</param>
+    /// <param name="bonus">기대하는 가산이다.</param>
+    /// <remarks>2026-12-27 AGENTS.md 11차 변경으로 2.487에서 추가했다. 튜토리얼 1은 보유량으로 단계가 넘어가므로 제외한다.</remarks>
+    [Theory]
+    [InlineData("thewarbegins", AiDifficultyLevel.VeryEasy, 2000)]
+    [InlineData("thewarbegins", AiDifficultyLevel.Easy, 1000)]
+    [InlineData("thewarbegins", AiDifficultyLevel.Normal, 0)]
+    [InlineData("thewarbegins", AiDifficultyLevel.Hard, 0)]
+    [InlineData("Tutorial1", AiDifficultyLevel.VeryEasy, 0)]
+    public void MenuMissionAddsFriendlyStartMoney(string mission, AiDifficultyLevel level, int bonus)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new TransitionScene(isolateUserData: true);
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        scene.Startup.Configuration.SetInt(AiDifficulty.VeryEasyUnlockedKey, 1);
+        scene.Startup.Configuration.SetInt("difficulty", checked((int)AiDifficulty.ToValue(level)));
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", mission, scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 안내 단계와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
+        for (int frame = 0; frame < 6; frame++) scene.Frame();
+        var session = (HostSession)Raw("_missionSession")!;
+        int script = int.Parse(game.CurrentMissionScript!.Get("myStartMoney")!, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(script + bonus, BitConverter.UInt32BitsToSingle(session.Sp.Get(1)));
     }
 
     /// <summary>결정을 실은 내 벌프를 우클릭하면 실제 경로 활성·내려놓기 위치 장치로 운반체 메뉴가 열리고 Drop 행이 있다.</summary>

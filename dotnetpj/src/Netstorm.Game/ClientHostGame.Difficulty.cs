@@ -21,4 +21,18 @@ public sealed partial class ClientHostGame
         AiDifficultyLevel level = DifficultyRules.CurrentDifficulty(_startup.Configuration);
         return AiDifficulty.DifficultyGeyserCapacity(original, level, mission);
     }
+
+    /// <summary>아주 쉬움·쉬움에서 로컬 플레이어의 시작 스톰파워에 2000·1000을 더한다. 간헐천과 같은 미션 범위와 옵션 난이도를 쓴다.</summary>
+    /// <param name="players">대본에서 읽은 참가자 시작 값이다. 로컬 1번만 바꾼다.</param>
+    /// <param name="script">현재 미션 대본이다.</param>
+    /// <remarks>2026-12-27 AGENTS.md 11차 변경으로 2.487에서 추가했다. 데모·편집·Test Battle·LAN은 그대로 둔다.
+    /// 튜토리얼 1~6도 제외한다. 튜토리얼 1은 보유량이 일정 금액을 넘으면 다음 단계로 넘어가므로 더하면 수업이 건너뛰어진다.
+    /// 시험용 시작 금액(--test-start-sp)을 지정했으면 그 값을 그대로 쓴다.</remarks>
+    private void AddNativeFriendlyStartMoney(MissionPlayers players, Netstorm.Client.Mission.MissionScript script)
+    {
+        var runtime = CurrentMissionGuide;
+        if (_startup is null || _options.TestStartSp.HasValue || runtime is null || !_gameplay.World.MissionPost || _gameplay.World.Editor != 0
+            || runtime.Gate.Demo != 0 || runtime.Mode != 0 || DifficultyRules.IsTutorialMission(script.Name)) return;
+        players.Players[1].StormPower += AiDifficulty.FriendlyStartBonus(DifficultyRules.CurrentDifficulty(_startup.Configuration));
+    }
 }
