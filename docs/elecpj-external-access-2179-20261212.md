@@ -16,3 +16,5 @@ Electron의 제품 소스 `elecpj/main`, `elecpj/preload`, `elecpj/src`, `elecpj
 정적 검색은 주소 문자열과 `fetch`, WebSocket, EventSource, XMLHttpRequest, DNS, `openExternal`, TCP 연결, 자동 업데이트·충돌 보고 호출을 살폈다. 선택적 MCP의 고정 `@ohah/electron-mcp-server` 배포 코드에는 일반 HTTP/WebSocket 라이브러리도 포함되므로 문자열 존재만으로 접속 여부를 판정하지 않았고, Netstorm 발견 래퍼의 로컬 제한을 함께 확인했다. 빌드·개발 도구와 npm 의존성 설치 과정의 접속은 제품 게임 실행과 구분한다.
 
 Node26 집중 검사에서 LAN 이름·TCP/UDP·MCP 37/37과 웹 외부 접근 검사 7/7이 통과했다. 실제 창의 외부 프로그램 전달 대체 관찰은 [E2178](elecpj-navigation-permission-2178-20261212.md), 일반 모드 실행과 의도된 CSP 차단은 [E2177](elecpj-content-security-policy-2177-20261212.md)이다. 검사에서 원격 DNS나 구 공식 서버에 접속하지 않았다.
+
+> 2026-12-28 보정: Chromium의 맞춤법 사전 내려받기가 이 목록에서 빠져 있었다. [E3044](elecpj-external-dictionary-3044-20261228.md)에서 없앴다.

@@ -365,6 +365,8 @@ app.whenReady().then(async () => {
     registerAppProtocol(roots, enhancedPack);
     const enhancedHandlers = makeEnhancedHandlers({ pack: enhancedPack, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents });
     ipcMain.on(IPC_ENHANCED, enhancedHandlers.available); ipcMain.handle(IPC_ENHANCED, enhancedHandlers.load);
+    // 게임은 맞춤법 검사를 쓰지 않는다. 창의 spellcheck:false나 검사 끄기만으로는 Chromium이 첫 실행에 사전을 외부 서버에서 내려받으므로 언어 목록을 비워 요청 자체를 없앤다. (2026-12-28 WB E3044)
+    session.defaultSession.setSpellCheckerLanguages([]); session.defaultSession.setSpellCheckerEnabled(false);
     registerPermissionPolicy();
     registerIpcHandlers(roots);
     await createMainWindow();

@@ -4,7 +4,7 @@
 import { clipRect, drawIndexedImage } from './indexed-surface.js';
 import { drawVfxLinePixels } from './vfx-line.js';
 import { drawScaledVfxImage } from './vfx-transform.js';
-import { menuTitleMask } from './menu-title-color.js'; // UI 픽셀의 실제 가림을 공유한다.
+import { menuTitleMask, paintMenuTitle } from './menu-title-color.js'; // UI 픽셀의 실제 가림을 공유한다.
 import { drawLayerFor } from './draw-observer.js'; // 호스트의 선택적 표시 층이다. 웹에는 없다.
 
 // 이 플래그만 임시 클립을 요청한다. visible/dead/자식 재귀 조건을 추가하지 않는다.
@@ -92,6 +92,8 @@ export class GumpPixelTarget {
             || image.width * image.height !== image.indices.length || image.opacity.length !== image.indices.length) throw new TypeError('Invalid renderer image');
         drawIndexedImage(this.#pixels, this.#pitch, this.#height, image, position.x, position.y, this.#clip(), colors);
     }
+    // 색 번호로 그린 타이틀 위치에 별도 고해상도 RGB를 같은 클립으로 놓는다(cpppj GumpPixelTarget::TitleImage). height는 화면에 맞춘 그림 높이다. (2026-12-28 E3044: elecpj 전투 결과 창의 제목 배경)
+    title(image, position, height) { paintMenuTitle(this.#pixels, this.#pitch, this.#height, image, position, height, this.#clip()); }
     // 공유 전역은 바꾸지 않고 전체 Gump bounds와 현재 표면 클립의 교집합을 빌린다.
     linesClipped(lines, bounds) {
         const clipped = new GumpDrawState(); Object.assign(clipped.clip, this.#state.clip); Object.assign(clipped.vfxClip, this.#state.vfxClip);

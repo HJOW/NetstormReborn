@@ -100,6 +100,7 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
     const inputFrame=(app)=>{const handled=editor['input.frame']?.(app)??false;return handled||dispatchMenuBuildRecordFrame(app,recording);};
     // 네트워크가 맡지 않은 실제 편집 Poll만 같은 위치에서 실행한다. Promise의 진릿값으로 소비 여부를 추정하지 않는다.
     const pollNative=(app)=>{
+        hostDisplayShadow(app).followScreen(); // 전투 결과 배경을 현재 화면 크기에 맞춘다(E3044).
         const destination=network['network.stateDestination']?.(app)??0; // 실제 현재 메타가 예약한 같은 next만 다른 Native 부모에 넘긴다.
         if(destination===3){if(typeof editor['state.pollMainMenu']!=='function')throw new Error('메타 복귀의 실제 메뉴 부모 미연결');return editor['state.pollMainMenu'](app);}
         if(destination===6){if(typeof editor['state.pollMultiplayerFort']!=='function')throw new Error('메타 복귀의 실제 일반 Fort 부모 미연결');return editor['state.pollMultiplayerFort'](app);}

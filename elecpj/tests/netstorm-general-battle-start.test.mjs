@@ -192,6 +192,7 @@ test('메뉴 Host/Start의 Poll은 실제 비동기 시작을 끝내고 Cancel �
     const first = await startFromMenu(s); assert.equal(first.connecting, true); assert.equal(s.network.pendingLanBattle().consumed, true);
     const point = app._mainMenu.controlPoint('Cancel'); app._mainMenu.pointerDown(point.x, point.y); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 Cancel'), app); app._mainMenu.pointerUp(point.x, point.y); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 뗌'), app);
     assert.equal(app._clientLocal.state().next[0], 6); assert.equal(s.poll(), true); assert.notEqual(app._campaignWorld, first);
+    const picture = [...app._clientGump.createState().entries].filter(Boolean).map((token) => app._clientGump.node(token)).filter((node) => node.width === app._mainMenu.titleImage.width && node.height === app._mainMenu.titleImage.height); assert.equal(picture.length, 1); // 결과 창 뒤에는 자기 섬이 아니라 제목 그림이 있다(cpppj State6의 titleMenu, E3044).
     const returned = app._mainMenu.dialog; assert.ok(returned?.buttons?.length); returned.onCommand(returned.buttons[0].command); // 실제 BattleOver3의 확인 버튼으로 다음 메뉴 입력을 연다.
     // CPP1551: BattleOver의 Continue(`GoMultiplayer,1`)는 옵션 Connect와 같은 번호로 큐에 올라 LAN 선택 창(Local TCP/IP Battle)을 연다. (2026-12-24 E2993, EL-CP1551-1)
     assert.equal(String(returned.buttons[0].command.name).toLowerCase(), 'gomultiplayer');

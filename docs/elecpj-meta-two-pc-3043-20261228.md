@@ -29,7 +29,7 @@
 ## 남은 것
 
 - **cpppj:** `R.exe`가 자기 PC의 방장 주소를 `127.0.0.1`로 알리고 cpppj 참가자는 그대로 접속한다. 연결 목록에서 cpppj 참가자의 상대가 `127.0.0.1:6799`임을 확인했다. 실제 두 PC에서는 cpppj끼리의 메타 전투가 시작되지 않는다. 이 단위는 cpppj를 고치지 않았다([CP-METAADDR-1](../LEFT_JOBS.md#cp-metaaddr-1)).
-- **elecpj:** 전투 결과 창 뒤에 cpppj·dotnetpj와 달리 제목 그림이 아닌 자기 섬이 보인다([EL-9-91](../LEFT_JOBS.webpj.md#el-9-91)).
+- **elecpj:** 전투 결과 창 뒤에 cpppj·dotnetpj와 달리 제목 그림이 아닌 자기 섬이 보인다([EL-9-91](../LEFT_JOBS.webpj.md#el-9-91)). E3044에서 고쳤다.
 
 ## 시험
 
