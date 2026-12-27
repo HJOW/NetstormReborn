@@ -13,7 +13,7 @@ elecpj는 새 사용자 폴더로 처음 켤 때 Chromium이 구글 서버에서
 | 내려받기 주소 바꾸기, 이름 해석 막기 | 시도한 뒤 실패 |
 | `setSpellCheckerLanguages([])` | 시도하지 않음 |
 
-`elecpj/main/main.js`가 창을 만들기 전에 언어 목록을 비우고 검사를 끈다. 새 사용자 폴더의 개발 실행과 새 Windows x64 ZIP에서 원격 접속 0, 사전 파일 없음을 확인했다. Linux와 macOS에서는 소켓 목록으로 다시 보지 않았다. 이미 받은 사전 파일은 지우지 않으며 게임은 쓰지 않는다.
+`elecpj/main/main.js`가 창을 만들기 전에 언어 목록을 비우고 검사를 끈다. 새 사용자 폴더의 개발 실행과 새 Windows x64 ZIP에서 원격 접속 0, 사전 파일 없음을 확인했다. WSL의 Linux 개발 실행도 수정 전에는 `en-US-10-2.bdic`을 받았고 수정 뒤에는 원격 접속과 사전 파일이 없었다. 새 Linux ZIP과 macOS는 보지 않았다. 이미 받은 사전 파일은 지우지 않으며 게임은 쓰지 않는다.
 
 확인 도구: `node elecpj/tools/smoke-no-external.mjs <새 폴더> [Netstorm.exe]`(Windows).
 
