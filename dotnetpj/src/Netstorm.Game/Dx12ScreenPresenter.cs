@@ -17,7 +17,7 @@ namespace Netstorm.Client.Host;
 /// 사용법: <see cref="Create"/>로 창 소유 시점에 만들고, 매 프레임 <see cref="Present"/>에 RGBA 픽셀과 출력 사각형을 넘긴다.
 /// 2026-12-22 DN-GFX-2에서 MonoGame OpenGL 최종 출력과 OpenGlFsrPresenter를 대체하는 제품 경로로 추가했다.
 /// </summary>
-public sealed unsafe class Dx12ScreenPresenter : IDisposable
+public sealed unsafe partial class Dx12ScreenPresenter : IDisposable
 {
     /// <summary>백버퍼와 중간 텍스처의 공통 픽셀 형식이다.</summary>
     private const Format ColorFormat = Format.R8G8B8A8_UNorm;
@@ -28,7 +28,7 @@ public sealed unsafe class Dx12ScreenPresenter : IDisposable
     /// <summary>셰이더 기본 컴포넌트 매핑이다. D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING(0x1688).</summary>
     private const uint DefaultComponentMapping = 0x1688;
     /// <summary>프레임당 한 슬롯씩 쓰는 RTV 디스크립터 수다. 백버퍼2·AA·FSR 확대·최종 출력.</summary>
-    private const int RenderTargetSlots = 5;
+    private const int RenderTargetSlots = 6;
 
     /// <summary>SDL 창에서 얻은 Windows HWND다. 스왑체인을 이 창에 묶는다.</summary>
     private readonly nint _windowHandle;
@@ -224,6 +224,7 @@ public sealed unsafe class Dx12ScreenPresenter : IDisposable
         _aaPipeline = CreatePipeline(vertex, aaPixel);
         _easuPipeline = CreatePipeline(vertex, easuPixel);
         _rcasPipeline = CreatePipeline(vertex, rcasPixel);
+        if (FidelityFxUpscaler.Installed(FidelityFxUpscaler.Dx12Library)) _jitterPipeline = CreatePipeline(vertex, CompileShader(JitterSource, "PSMain", "ps_5_0"));
     }
 
     /// <summary>HLSL 원본을 지정 진입점·프로파일로 컴파일하고 바이트 배열을 돌려준다.</summary>
@@ -255,10 +256,10 @@ public sealed unsafe class Dx12ScreenPresenter : IDisposable
     /// <summary>RTV·SRV 디스크립터 힙을 만들고 시작 핸들을 보관한다.</summary>
     private void CreateDescriptorHeaps()
     {
-        // RTV 힙은 백버퍼 두 장과 중간 타깃 세 장을 담는다.
+        // RTV 힙은 백버퍼 두 장과 중간 타깃 네 장을 담는다.
         _rtvHeap = _device.CreateDescriptorHeap(new DescriptorHeapDescription(DescriptorHeapType.RenderTargetView, RenderTargetSlots));
-        // SRV 힙은 픽셀 셰이더가 바인딩하는 텍스처 네 장을 담는다.
-        _srvHeap = _device.CreateDescriptorHeap(new DescriptorHeapDescription(DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView, 4, DescriptorHeapFlags.ShaderVisible));
+        // SRV 힙은 픽셀 셰이더가 바인딩하는 텍스처 여섯 장을 담는다.
+        _srvHeap = _device.CreateDescriptorHeap(new DescriptorHeapDescription(DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView, 6, DescriptorHeapFlags.ShaderVisible));
         _srvCpuStart = _srvHeap.GetCPUDescriptorHandleForHeapStart();
         _srvGpuStart = _srvHeap.GetGPUDescriptorHandleForHeapStart();
     }
@@ -384,8 +385,11 @@ public sealed unsafe class Dx12ScreenPresenter : IDisposable
     /// <param name="clientWidth">현재 창 클라이언트 폭이다.</param>
     /// <param name="clientHeight">현재 창 클라이언트 높이다.</param>
     /// <param name="antiAlias">8x AA 다운샘플을 먼저 수행할지 여부다.</param>
-    /// <param name="upscale">FSR 1.0 EASU/RCAS 업스케일을 수행할지 여부다.</param>
-    public void Present(byte[] pixels, int sourceWidth, int sourceHeight, ScreenRect output, int clientWidth, int clientHeight, bool antiAlias, bool upscale)
+    /// <param name="upscale">업스케일을 수행할지 여부다.</param>
+    /// <param name="temporal">같은 화면에서 만든 FSR 3.1 입력이다. 없거나 쓸 수 없으면 FSR 1.0으로 확대한다.</param>
+    /// <param name="milliseconds">이전 화면부터 흐른 시간이다. FSR 3.1만 쓴다.</param>
+    public void Present(byte[] pixels, int sourceWidth, int sourceHeight, ScreenRect output, int clientWidth, int clientHeight, bool antiAlias, bool upscale,
+        TemporalUpscaleInputs? temporal = null, float milliseconds = 0)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (clientWidth <= 0 || clientHeight <= 0) return;
@@ -397,6 +401,7 @@ public sealed unsafe class Dx12ScreenPresenter : IDisposable
             throw new ArgumentOutOfRangeException(nameof(output), "DX12 출력 사각형의 크기가 양수가 아니다");
         ResizeSwapChain(clientWidth, clientHeight);
         EnsureTextures(sourceWidth, sourceHeight, destWidth, destHeight, antiAlias, upscale);
+        bool accumulate = upscale && PrepareTemporal(temporal, sourceWidth, sourceHeight, destWidth, destHeight);
         // 이전 프레임이 끝난 뒤 업로드 버퍼와 명령 할당자를 다시 쓴다.
         WaitForGpu();
         _allocator.Reset();
@@ -412,7 +417,10 @@ public sealed unsafe class Dx12ScreenPresenter : IDisposable
             Transition(_commandList, _smoothedTexture!, ref _smoothedState, ResourceStates.PixelShaderResource);
             currentSourceSlot = 1;
         }
-        if (upscale)
+        if (accumulate) accumulate = RecordTemporal(temporal!, currentSourceSlot, milliseconds);
+        _temporalContinuous = accumulate;
+        if (accumulate) { currentSourceSlot = TemporalSlot; currentSourceWidth = destWidth; currentSourceHeight = destHeight; }
+        else if (upscale)
         {
             // EASU는 선택된 원본을 출력 사각형 크기로 확대한다.
             Transition(_commandList, _scaledTexture!, ref _scaledState, ResourceStates.RenderTarget);
@@ -523,9 +531,10 @@ public sealed unsafe class Dx12ScreenPresenter : IDisposable
         if (_disposed) return;
         _disposed = true;
         try { WaitForGpu(); } catch (Exception) { /* 종료 중 장치 손실·대기 초과는 남은 자원을 계속 정리한다. */ }
+        DestroyTemporal();
         _sourceTexture?.Dispose(); _uploadBuffer?.Dispose(); _smoothedTexture?.Dispose(); _scaledTexture?.Dispose(); _finalTexture?.Dispose();
         _commandList?.Dispose(); _allocator?.Dispose(); _fence?.Dispose();
-        _outputPipeline?.Dispose(); _aaPipeline?.Dispose(); _easuPipeline?.Dispose(); _rcasPipeline?.Dispose();
+        _outputPipeline?.Dispose(); _aaPipeline?.Dispose(); _easuPipeline?.Dispose(); _rcasPipeline?.Dispose(); _jitterPipeline?.Dispose();
         _rootSignature?.Dispose(); _srvHeap?.Dispose(); _rtvHeap?.Dispose(); _swapChain?.Dispose();
         _queue?.Dispose(); _device?.Dispose(); _adapter?.Dispose(); _factory?.Dispose();
         _fenceEvent.Dispose();

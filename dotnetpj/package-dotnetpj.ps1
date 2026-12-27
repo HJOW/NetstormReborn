@@ -139,6 +139,13 @@ $RequiredPublishEntries = @(
 # 자체 포함 게시일 때 추가로 필요한 파일이다. .NET 런타임의 핵심 라이브러리가 들어 있는지 본다. (2026-10-23 신규)
 $RequiredSelfContainedEntries = @('coreclr.dll', 'hostfxr.dll')
 
+# FSR 3.1 확대에 쓰는 AMD 서명 DLL과 라이선스다. 저장소에 DLL이 있을 때만 필수로 본다.
+# 소스 배포본에는 DLL이 없으며 그때는 FSR 1.0만 든 배포판을 만든다. (2026-12-28 DN-FSR31-5, 2.491)
+$FidelityFxRoot = Join-Path $DotnetRoot 'third_party\fidelityfx-sdk'
+if (Test-Path -LiteralPath (Join-Path $FidelityFxRoot 'amd_fidelityfx_vk.dll') -PathType Leaf) {
+    $RequiredPublishEntries += @('amd_fidelityfx_vk.dll', 'amd_fidelityfx_dx12.dll', 'licenses/FidelityFX-SDK-LICENSE.txt')
+}
+
 # 글꼴 폴더에서 찾아 함께 넣을 라이선스 전문 파일 후보 이름이다. 저장소에 전문이 추가되면 자동으로 포함된다.
 # (2026-10-23 SIL OFL 은 글꼴을 재배포할 때 전문을 함께 주어야 하는데 현재 저장소에 전문 파일이 없어 후보만 열어 둠)
 $FontLicenseCandidates = @('Galmuri11-LICENSE.txt', 'NotoSansJP-License.txt')
@@ -435,6 +442,10 @@ function Get-ThirdPartyNotices {
     $lines.Add('')
     foreach ($line in $ShadercNoticeLines) { $lines.Add($line) }
     $lines.Add('')
+    $lines.Add('[FidelityFX SDK]')
+    $lines.Add('amd_fidelityfx_vk.dll, amd_fidelityfx_dx12.dll (FSR 3.1, unmodified signed binaries): MIT License, Copyright (C) 2024 Advanced Micro Devices, Inc. (licenses/FidelityFX-SDK-LICENSE.txt).')
+    $lines.Add('FSR 1.0 shaders: MIT License, Copyright (c) 2021 Advanced Micro Devices, Inc. (licenses/FSR1-LICENSE.txt).')
+    $lines.Add('')
     $lines.Add('[Native Smacker decoder]')
     $lines.Add('NetstormSmacker.dll: libsmacker, GNU Lesser General Public License 2.1.')
     $lines.Add('Corresponding source, build instructions and license: sources/libsmacker/.')
@@ -582,6 +593,7 @@ function New-ReadmeText {
         '  R.exe            로컬 네트워크 멀티플레이 서버(재빌드 11.01). Multiplayer 의 Connect! 가 서버를 찾지 못하면 실행합니다',
         '  server\          R.exe 가 쓰는 길드·관리자·공지 메뉴 페이지',
         '  *.dll, *.json         게임 라이브러리, Vulkan·DirectX 12 바인딩(Vortice/SharpGen), 셰이더 컴파일러(shaderc)와 실행 설정',
+        '  amd_fidelityfx_*.dll  큰 해상도에서 화면을 선명하게 확대하는 AMD FSR 3.1 (없으면 FSR 1.0 사용)',
         '  SDL2.dll, openal.dll  MonoGame 이 쓰는 창/소리 라이브러리',
         '  game-data\            게임 데이터 (원본 Netstorm 10.78에서 옮긴 그래픽, 지도, 미션, 소리)',
         '  game-data\MOVIE\      CD 영어·독일어 인트로 SMK (원본 바이트)',

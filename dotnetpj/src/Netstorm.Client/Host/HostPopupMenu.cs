@@ -26,6 +26,10 @@ public sealed class HostPopupMenu
     /// <remarks>2026-12-22 DN-GFX-7에서 dotnetpj 전용 그래픽 API 선택용으로 추가했다.</remarks>
     public Func<IReadOnlyList<(GraphicsApi Api, bool Supported)>>? GraphicsApis { get; set; }
 
+    /// <summary>지금 출력 장치에서 FSR 3.1을 쓸 수 있는지 조회한다. 거짓이면 고를 것이 없으므로 「업스케일링 방법」 행을 두지 않는다.</summary>
+    /// <remarks>2026-12-28 DN-FSR31-5(2.491)에서 사용자 지시로 추가했다.</remarks>
+    public Func<bool>? UpscalerSelectable { get; set; }
+
     /// <summary>팝업 행의 실제 명령 인자로 쓰는 공유 문자열 고리다.</summary>
     private readonly ScriptStringRing _strings;
     /// <summary>음향 장치 준비 판정이다. 거짓이면 소리 행을 사용 안 함으로 그린다.</summary>
@@ -236,6 +240,19 @@ public sealed class HostPopupMenu
             });
             ParentSubmenu(ExtendedText.EncodeDisplayText(GraphicsApiOption.MenuLabel(
                 ClientSurfaceGlobals.RootLanguageNumber(_startup.Configuration.Configuration.Get("currentLanguage")))), graphics);
+        }
+        // 1280보다 큰 출력에 쓰는 업스케일링 방법이다. 다시 시작하지 않고 바로 바뀌므로 미션 중에도 고를 수 있다. 2026-12-28 DN-FSR31-5
+        if (UpscalerSelectable?.Invoke() == true)
+        {
+            uint upscalers = TakeChild(() =>
+            {
+                Upscaler current = UpscalerOption.Parse(_startup.Configuration.Configuration.Get(UpscalerOption.ConfigKey));
+                // 기본값부터 두 방법을 놓는다.
+                foreach (Upscaler upscaler in UpscalerOption.Choices)
+                    ChildChecked(upscaler == current, Encoding.Latin1.GetBytes(UpscalerOption.Name(upscaler)), 0x02000095U, _strings.Store(UpscalerOption.Target(upscaler)));
+            });
+            ParentSubmenu(ExtendedText.EncodeDisplayText(UpscalerOption.MenuLabel(
+                ClientSurfaceGlobals.RootLanguageNumber(_startup.Configuration.Configuration.Get("currentLanguage")))), upscalers);
         }
         // 6차·13차의 여섯 언어다. 각 언어 자신의 표기를 쓰고 현재 언어에 체크한다(2.316에서 유럽어 셋 추가).
         // 근거: cpppj RawGameMenus.cpp 128~131행의 Check(…,0x542988,번호)와 GameMenuCommands.cpp의 (0x00542988→0x020000a5) 대응이다.

@@ -13,7 +13,7 @@ namespace Netstorm.Client.Host;
 /// 사용법: <see cref="Create"/>로 창 소유 시점에 만들고 매 프레임 <see cref="Present"/>에 RGBA 픽셀과 출력 사각형을 넘긴다.
 /// </summary>
 /// <remarks>2026-12-22 DN-GFX-5에서 Windows Vulkan 우선 출력 경로로 추가했다. 기존 DirectX 12 presenter와 같은 공개 계약을 따른다.</remarks>
-public sealed unsafe class VulkanScreenPresenter : IDisposable
+public sealed unsafe partial class VulkanScreenPresenter : IDisposable
 {
     /// <summary>중간 텍스처와 CPU RGBA의 공통 픽셀 형식이다.</summary>
     private const VkFormat ColorFormat = VkFormat.R8G8B8A8Unorm;
@@ -242,7 +242,8 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
                 applicationVersion = new VkVersion(1),
                 pEngineName = (byte*)engineName,
                 engineVersion = new VkVersion(1),
-                apiVersion = VkVersion.Version_1_1,
+                // FSR 3.1의 셰이더는 1.2 이상이 필요하다. DLL이 없으면 전과 같은 1.1을 쓴다. 2026-12-28 DN-FSR31-3(2.491)
+                apiVersion = FidelityFxUpscaler.Installed(FidelityFxUpscaler.VulkanLibrary) ? VkVersion.Version_1_3 : VkVersion.Version_1_1,
             };
             var createInfo = new VkInstanceCreateInfo
             {
@@ -348,6 +349,7 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         nint swapchainExt = Marshal.StringToHGlobalAnsi("VK_KHR_swapchain");
         try
         {
+            if (TryCreateTemporalDevice(&queueInfo)) goto Created; // FSR 3.1용 기능을 켠 장치를 먼저 시도한다. 2026-12-28 DN-FSR31-3(2.491)
             byte* extension = (byte*)swapchainExt;
             var createInfo = new VkDeviceCreateInfo
             {
@@ -360,6 +362,7 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
             VkDevice device = _device;
             Check(_instanceApi.vkCreateDevice(_physicalDevice, &createInfo, &device), "Vulkan 논리 장치 생성");
             _device = device;
+        Created:;
         }
         finally { Marshal.FreeHGlobal(swapchainExt); }
         _deviceApi = Vulkan.GetApi(_instance, _device);
@@ -449,35 +452,36 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         _pipelineLayout = pipelineLayout;
     }
 
-    /// <summary>네 텍스처를 담는 디스크립터 풀과 전용 셋 네 개를 만든다.</summary>
+    /// <summary>다섯 텍스처를 담는 디스크립터 풀과 전용 셋 다섯 개를 만든다.</summary>
     private void CreateDescriptors()
     {
-        var poolSize = new VkDescriptorPoolSize(VkDescriptorType.CombinedImageSampler, 4);
+        var poolSize = new VkDescriptorPoolSize(VkDescriptorType.CombinedImageSampler, 5);
         var poolInfo = new VkDescriptorPoolCreateInfo
         {
             sType = VkStructureType.DescriptorPoolCreateInfo,
-            maxSets = 4,
+            maxSets = 5,
             poolSizeCount = 1,
             pPoolSizes = &poolSize,
         };
         VkDescriptorPool pool = _descriptorPool;
         Check(_deviceApi.vkCreateDescriptorPool(&poolInfo, &pool), "Vulkan 디스크립터 풀 생성");
         _descriptorPool = pool;
-        var layouts = stackalloc VkDescriptorSetLayout[4];
-        for (int index = 0; index < 4; index++) layouts[index] = _descriptorSetLayout;
+        var layouts = stackalloc VkDescriptorSetLayout[5];
+        for (int index = 0; index < 5; index++) layouts[index] = _descriptorSetLayout;
         var allocateInfo = new VkDescriptorSetAllocateInfo
         {
             sType = VkStructureType.DescriptorSetAllocateInfo,
             descriptorPool = _descriptorPool,
-            descriptorSetCount = 4,
+            descriptorSetCount = 5,
             pSetLayouts = layouts,
         };
-        var sets = stackalloc VkDescriptorSet[4];
+        var sets = stackalloc VkDescriptorSet[5];
         Check(_deviceApi.vkAllocateDescriptorSets(&allocateInfo, sets), "Vulkan 디스크립터 셋 할당");
         _sourceSet = sets[0];
         _smoothedSet = sets[1];
         _scaledSet = sets[2];
         _finalSet = sets[3];
+        _temporalSet = sets[4];
     }
 
     /// <summary>두 렌더패스와 네 그래픽 파이프라인을 만든다. 표면 형식은 이미 정해져 있어야 한다.</summary>
@@ -497,6 +501,7 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
             _aaPipeline = CreateGraphicsPipeline(_internalRenderPass, vertexModule, CreateShaderModule(aaSource));
             _easuPipeline = CreateGraphicsPipeline(_internalRenderPass, vertexModule, CreateShaderModule(easuSource));
             _rcasPipeline = CreateGraphicsPipeline(_internalRenderPass, vertexModule, CreateShaderModule(rcasSource));
+            if (_temporalFailure.Length == 0) _jitterPipeline = CreateGraphicsPipeline(_internalRenderPass, vertexModule, CreateShaderModule(ShaderSource("jitter.glsl", JitterSource, ShaderKind.GLSL_FragmentShader)));
         }
         finally { _deviceApi.vkDestroyShaderModule(vertexModule); }
     }
@@ -1003,8 +1008,11 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
     /// <param name="clientWidth">현재 창 클라이언트 폭이다.</param>
     /// <param name="clientHeight">현재 창 클라이언트 높이다.</param>
     /// <param name="antiAlias">13탭 AA를 먼저 수행할지 여부다.</param>
-    /// <param name="upscale">FSR 1.0 EASU/RCAS 업스케일을 수행할지 여부다.</param>
-    public void Present(byte[] pixels, int sourceWidth, int sourceHeight, ScreenRect output, int clientWidth, int clientHeight, bool antiAlias, bool upscale)
+    /// <param name="upscale">업스케일을 수행할지 여부다.</param>
+    /// <param name="temporal">같은 화면에서 만든 FSR 3.1 입력이다. 없거나 쓸 수 없으면 FSR 1.0으로 확대한다.</param>
+    /// <param name="milliseconds">이전 화면부터 흐른 시간이다. FSR 3.1만 쓴다.</param>
+    public void Present(byte[] pixels, int sourceWidth, int sourceHeight, ScreenRect output, int clientWidth, int clientHeight, bool antiAlias, bool upscale,
+        TemporalUpscaleInputs? temporal = null, float milliseconds = 0)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (clientWidth <= 0 || clientHeight <= 0) return;
@@ -1014,7 +1022,8 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         if (destWidth <= 0 || destHeight <= 0) throw new ArgumentOutOfRangeException(nameof(output), "Vulkan 출력 사각형의 크기가 양수가 아니다");
         ResizeSwapChain(clientWidth, clientHeight);
         EnsureTextures(sourceWidth, sourceHeight, destWidth, destHeight, antiAlias, upscale);
-        EnsureUploadBuffer(pixels.Length);
+        bool accumulate = upscale && PrepareTemporal(temporal, sourceWidth, sourceHeight, destWidth, destHeight);
+        EnsureUploadBuffer(accumulate ? pixels.Length + sourceWidth * sourceHeight * 9 : pixels.Length);
         // 이전 프레임이 끝난 뒤 업로드 버퍼와 명령 버퍼·세마포어를 다시 쓴다.
         WaitIdle();
         uint imageIndex = 0;
@@ -1067,7 +1076,10 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
                 TransitionToSampled(_smoothedTexture, ref _smoothedLayout);
                 currentSet = _smoothedSet;
             }
-            if (upscale)
+            accumulate = accumulate && RecordTemporal(temporal!, currentSet, pixels.Length, milliseconds);
+            _temporalContinuous = accumulate;
+            if (accumulate) { currentSet = _temporalSet; currentWidth = destWidth; currentHeight = destHeight; }
+            else if (upscale)
             {
                 // EASU는 선택된 원본을 출력 사각형 크기로 확대한다.
                 TransitionToColorAttachment(_scaledTexture, ref _scaledLayout);
@@ -1233,6 +1245,7 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         DestroyUploadBuffer();
         if (!_device.IsNull)
         {
+            DestroyTemporal();
             DestroyTarget(ref _finalTexture, ref _finalView, ref _finalMemory, ref _finalFramebuffer, null);
             DestroyTarget(ref _scaledTexture, ref _scaledView, ref _scaledMemory, ref _scaledFramebuffer, null);
             DestroyTarget(ref _smoothedTexture, ref _smoothedView, ref _smoothedMemory, ref _smoothedFramebuffer, null);
@@ -1242,6 +1255,7 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
             if (!_aaPipeline.IsNull) _deviceApi.vkDestroyPipeline(_aaPipeline);
             if (!_easuPipeline.IsNull) _deviceApi.vkDestroyPipeline(_easuPipeline);
             if (!_rcasPipeline.IsNull) _deviceApi.vkDestroyPipeline(_rcasPipeline);
+            if (!_jitterPipeline.IsNull) _deviceApi.vkDestroyPipeline(_jitterPipeline);
             if (!_pipelineLayout.IsNull) _deviceApi.vkDestroyPipelineLayout(_pipelineLayout);
             if (!_descriptorPool.IsNull) _deviceApi.vkDestroyDescriptorPool(_descriptorPool);
             if (!_descriptorSetLayout.IsNull) _deviceApi.vkDestroyDescriptorSetLayout(_descriptorSetLayout);

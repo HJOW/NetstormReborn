@@ -181,7 +181,7 @@ public sealed partial class ClientHostGame
         if (presenter is null) return;
         try
         {
-            presenter.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output));
+            presenter.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output), _temporalPresent, _temporalElapsed);
             return;
         }
         catch (Exception error) when (IsVulkanDeviceLost(error))
@@ -201,7 +201,7 @@ public sealed partial class ClientHostGame
             if (_vulkan is not null)
             {
                 if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("Vulkan 장치 재생성 완료");
-                _vulkan.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output));
+                _vulkan.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output), _temporalPresent, _temporalElapsed);
                 return;
             }
             ErrorLog.Note("Vulkan 장치 재생성 실패: " + reason);
@@ -218,7 +218,7 @@ public sealed partial class ClientHostGame
             {
                 try
                 {
-                    _dx12.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output));
+                    _dx12.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output), _temporalPresent, _temporalElapsed);
                     _driver.Screen.Output = null;
                     return;
                 }
@@ -260,7 +260,7 @@ public sealed partial class ClientHostGame
         if (presenter is null) return;
         try
         {
-            presenter.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output));
+            presenter.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output), _temporalPresent, _temporalElapsed);
             return;
         }
         catch (Exception error) when (IsDx12DeviceLost(error))
@@ -283,7 +283,7 @@ public sealed partial class ClientHostGame
             if (_dx12 is not null)
             {
                 if (Environment.GetEnvironmentVariable("NETSTORM_GFX_DIAG") == "1") Console.Error.WriteLine("DirectX 12 장치 재생성 완료");
-                _dx12.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output));
+                _dx12.Present(pixels, sourceWidth, sourceHeight, output, clientWidth, clientHeight, antiAlias, SourceUpscale(sourceWidth, output), _temporalPresent, _temporalElapsed);
                 return;
             }
             // 새 DX12 장치도 만들지 못하면 기존 OpenGL FSR/출력 경로로 내려간다. 2026-12-22 DN-GFX-2

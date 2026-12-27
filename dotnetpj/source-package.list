@@ -6,6 +6,8 @@
 dir dotnetpj/src
 dir dotnetpj/tools/nsupscale
 dir dotnetpj/licenses
+# FSR 3.1 DLL의 출처와 라이선스다. DLL 자체는 바이너리라 스크립트가 뺀다.
+dir dotnetpj/third_party
 file dotnetpj/Netstorm.sln
 file dotnetpj/Directory.Build.props
 file dotnetpj/Directory.Packages.props

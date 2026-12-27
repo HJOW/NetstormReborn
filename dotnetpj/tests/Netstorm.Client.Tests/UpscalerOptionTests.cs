@@ -1,0 +1,35 @@
+using Netstorm.Client.Display;
+
+namespace Netstorm.Client.Tests;
+
+/// <summary>업스케일링 방법의 설정 해석·명령·표기를 확인한다.</summary>
+/// <remarks>2026-12-28 DN-FSR31-5(2.491)에서 추가했다.</remarks>
+public sealed class UpscalerOptionTests
+{
+    /// <summary>fsr1만 FSR 1.0이고 없거나 모르는 값은 기본값 FSR 3.1이다.</summary>
+    [Theory]
+    [InlineData(null, Upscaler.Fsr31)]
+    [InlineData("", Upscaler.Fsr31)]
+    [InlineData("dlss", Upscaler.Fsr31)]
+    [InlineData("fsr31", Upscaler.Fsr31)]
+    [InlineData(" FSR1 ", Upscaler.Fsr1)]
+    public void ParsesStoredValue(string? value, Upscaler expected) => Assert.Equal(expected, UpscalerOption.Parse(value));
+
+    /// <summary>메뉴가 만든 Tell 대상은 같은 방법으로 되읽히고 다른 대상은 무시한다.</summary>
+    [Fact]
+    public void TargetRoundTrips()
+    {
+        // 두 선택지를 모두 왕복한다.
+        foreach (Upscaler upscaler in UpscalerOption.Choices) Assert.Equal(upscaler, UpscalerOption.ParseTarget(UpscalerOption.Target(upscaler)));
+        Assert.Null(UpscalerOption.ParseTarget("Patch1101.SetUpscaler(dlss)"));
+        Assert.Null(UpscalerOption.ParseTarget("Patch1101.SetGraphicsApi(vulkan)"));
+    }
+
+    /// <summary>여섯 언어의 메뉴 표기가 비지 않고 서로 다르다.</summary>
+    [Fact]
+    public void LabelsDifferByLanguage()
+    {
+        uint[] languages = [0, ProductPresentation.FrenchLanguage, ProductPresentation.GermanLanguage, ProductPresentation.SpanishLanguage, ProductPresentation.JapaneseLanguage, ProductPresentation.KoreanLanguage];
+        Assert.Equal(languages.Length, languages.Select(UpscalerOption.MenuLabel).Where(label => label.Length != 0).Distinct().Count());
+    }
+}

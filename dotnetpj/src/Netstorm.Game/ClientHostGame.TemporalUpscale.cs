@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using Netstorm.Client.Display;
 
 // FSR 3.1에 줄 시간 누적 입력과 그 진단 출력을 담는 Game 부분이다.
 namespace Netstorm.Client.Host;
@@ -16,21 +17,60 @@ public sealed partial class ClientHostGame
     private int _temporalFrame, _temporalCameraX, _temporalCameraY;
     private double _temporalMilliseconds;
     private long _temporalUnmatched;
+    /// <summary>이번 화면을 FSR 3.1로 확대할 때 출력 장치에 넘길 입력이다. 없으면 FSR 1.0이나 확대 없는 출력이다.</summary>
+    private TemporalUpscaleInputs? _temporalPresent;
+    /// <summary>마지막으로 입력을 만든 시각과 그 사이에 흐른 밀리초다.</summary>
+    private long _temporalStamp;
+    private float _temporalElapsed;
 
-    /// <summary>진단을 켰을 때 이번 화면의 움직임·깊이·반응 마스크를 만들고 정해진 간격으로 그림을 남긴다.</summary>
+    /// <summary>현재 출력 장치에서 FSR 3.1을 쓸 수 있는지다. DLL이 없거나 한 번 실패한 장치에서는 쓰지 않는다.</summary>
+    private bool TemporalAvailable => _vulkan is not null
+        ? _vulkan.TemporalFailure.Length == 0 && FidelityFxUpscaler.Installed(FidelityFxUpscaler.VulkanLibrary)
+        : _dx12 is not null && _dx12.TemporalFailure.Length == 0 && FidelityFxUpscaler.Installed(FidelityFxUpscaler.Dx12Library);
+
+    /// <summary>옵션에 저장된 업스케일링 방법이다. 느리다고 게임이 스스로 바꾸지 않는다.</summary>
+    private Upscaler SelectedUpscaler => UpscalerOption.Parse(_startup?.Configuration.Configuration.Get(UpscalerOption.ConfigKey));
+
+    /// <summary><c>Patch1101.SetUpscaler(fsr31|fsr1)</c> Tell을 처리한다. 저장하고 다음 화면부터 바로 적용한다.</summary>
+    /// <param name="target">Tell 대상 문자열이다.</param>
+    /// <returns>업스케일링 명령을 처리했으면 참이다.</returns>
+    /// <remarks>2026-12-28 DN-FSR31-5(2.491)에서 사용자 지시로 추가했다.</remarks>
+    private bool DispatchUpscalerTell(string target)
+    {
+        if (UpscalerOption.ParseTarget(target) is not { } upscaler) return false;
+        if (_startup is null || !TemporalAvailable) return true;
+        _htmlWindows?.RequestCloseAll(); _menuDirty = true;
+        _startup.Configuration.Set(UpscalerOption.ConfigKey, UpscalerOption.ToConfig(upscaler));
+        _startup.SaveOptions();
+        return true;
+    }
+
+    /// <summary>FSR 3.1로 확대할 화면이면 입력을 만들어 출력 장치에 넘긴다.</summary>
     /// <param name="pixels">업로드할 RGBA 화면이다. 바꾸지 않는다.</param>
     /// <param name="width">화면 폭이다.</param>
     /// <param name="height">화면 높이다.</param>
-    private void DumpTemporalInputs(byte[] pixels, int width, int height)
+    /// <remarks>「출력 프레임 향상」의 중간 그림은 두 화면을 섞은 것이라 이전 화면과 맞지 않는다. 그 설정에서는 FSR 1.0을 쓴다. 2026-12-28 DN-FSR31-3·4(2.491)</remarks>
+    private void PrepareTemporalInputs(byte[] pixels, int width, int height)
     {
-        if (Environment.GetEnvironmentVariable(TemporalDumpVariable) is not { Length: > 0 } folder) return;
+        bool wanted = FsrActive && TemporalAvailable && !_frameOutputEnhanced && SelectedUpscaler == Upscaler.Fsr31;
+        if (wanted || Environment.GetEnvironmentVariable(TemporalDumpVariable) is { Length: > 0 }) BuildTemporalInputs(pixels, width, height);
+        if (wanted) _temporalPresent = _temporalInputs;
+    }
+
+    /// <summary>이번 화면의 움직임·깊이·반응 마스크를 만든다. 진단을 켰으면 정해진 간격으로 그림을 남긴다.</summary>
+    /// <param name="pixels">업로드할 RGBA 화면이다. 바꾸지 않는다.</param>
+    /// <param name="width">화면 폭이다.</param>
+    /// <param name="height">화면 높이다.</param>
+    private void BuildTemporalInputs(byte[] pixels, int width, int height)
+    {
         _temporalInputs ??= new TemporalUpscaleInputs();
         int cameraX = _gameplay.Camera.Snapshot.Pixels[0], cameraY = _gameplay.Camera.Snapshot.Pixels[1];
         long started = Stopwatch.GetTimestamp();
+        _temporalElapsed = (float)Stopwatch.GetElapsedTime(_temporalStamp, started).TotalMilliseconds; _temporalStamp = started;
         _temporalInputs.Build(pixels, width, height, cameraX, cameraY);
         _temporalMilliseconds += Stopwatch.GetElapsedTime(started).TotalMilliseconds; _temporalUnmatched += _temporalInputs.UnmatchedPixels;
         int moveX = cameraX - _temporalCameraX, moveY = cameraY - _temporalCameraY; _temporalCameraX = cameraX; _temporalCameraY = cameraY;
-        if (++_temporalFrame % 60 != 0) return;
+        if (Environment.GetEnvironmentVariable(TemporalDumpVariable) is not { Length: > 0 } folder || ++_temporalFrame % 60 != 0) return;
         Directory.CreateDirectory(folder);
         WriteBmp(Path.Combine(folder, $"temporal-{_temporalFrame:d5}.bmp"), _temporalInputs.Visualize(pixels, moveX, moveY), width, height);
         Console.Error.WriteLine($"시간 누적 입력: 프레임 {_temporalFrame}, 평균 {_temporalMilliseconds / 60:f2}ms, 설명 안 된 픽셀 {100.0 * _temporalUnmatched / 60 / (width * height):f2}%, 카메라 이동 {moveX},{moveY}, 초기화 {_temporalInputs.Reset}");
