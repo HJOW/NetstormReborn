@@ -1523,6 +1523,9 @@ public sealed partial class ClientHostGame : Game
         PresentNativeFinalEnding();
         // 공통 월드와 UI가 모두 그려진 뒤 현재 소프트웨어 커서를 맨 위에 합성한다.
         EndNativeSoftwareCursorFrame();
+        // 원문 439c33: 그리기 뒤 프레임 끝에서 전투 의식의 대기 결과를 안내·보상으로 바꾼다. 2026-12-27 2.484 DN-EXP-F-02
+        if (_missionSession is { PlayerRecordViewsReleased: false } results && !_nativeLoadingActive && _surfaceGlobals.Storage.OwnerMode.Battle && _menuInput is { } resultMenu)
+            results.NotifyPlayerResults(resultMenu.ShowTell);
         Netstorm.Client.Automation.ExperienceTrace.Phase("그리기");
         base.Update(gameTime);
     }

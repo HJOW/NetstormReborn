@@ -14,7 +14,7 @@ public sealed partial class ClientHostGame
         if ((input.Code & InputCode.Release) != 0 || code is not ((uint)'H' or (uint)'h' or (uint)'N' or (uint)'n'
             or (uint)'P' or (uint)'p' or (uint)'R' or (uint)'r' or 0x730000u or 0x740000u or 0x750000u)) return false;
         HostSession? session = _missionSession;
-        if (_nativeLoadingActive || session is null || session.PlayerRecordViewsReleased || session.OwnerMode.Challenge || session.Gameplay.World.Editor != 0) return false;
+        if (_nativeLoadingActive || session is null || session.PlayerRecordViewsReleased || session.OwnerMode.Challenge) return false; // 원문은 편집에서도 같은 키를 받는다. 2026-12-27 2.484 DN-EXP-I-08
         if (!session.NativeLoaded && (_missionRuntime is null || _missionRuntime.Released || !ReferenceEquals(_missionRuntime.Session, session))) return false;
         var tree = (_mainMenu ?? throw new InvalidOperationException("미션 선택 키의 실제 Gump 트리 없음")).Tree;
         // 선택 키는 상단 게임 메뉴·객체 메뉴·기술 카드가 떠 있어도 cpppj처럼 받는다(방향키만 메뉴가 가로챈다).

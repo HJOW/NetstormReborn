@@ -76,7 +76,9 @@ public sealed class MissionSelectionKeyGameTests
             Assert.True(prepared.Game.DispatchNativeMissionSelectionKey(new InputEvent(0x730000u, 0, 0)));
             InputEvent withMenu = driver.Input.Pop(false); Assert.Equal(0x020000aeu, withMenu.Code);
             menus.State.Instances = 0; prepared.Battle.Gameplay.World.Editor = 1;
-            Assert.False(prepared.Game.DispatchNativeMissionSelectionKey(new InputEvent(0x740000u, 0, 0)));
+            // 편집에서도 원문(UserInput.cpp)처럼 같은 키를 받는다. 막던 조건은 2.484 DN-EXP-I-08에서 뺐다(2026-12-27).
+            Assert.True(prepared.Game.DispatchNativeMissionSelectionKey(new InputEvent(0x730000u, 0, 0)));
+            Assert.Equal(0x020000aeu, driver.Input.Pop(false).Code);
             prepared.Battle.Gameplay.World.Editor = 0; Assert.True(driver.Input.Empty);
         }
     }

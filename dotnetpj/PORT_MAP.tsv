@@ -3534,3 +3534,4 @@ cpppj/src/platform/PortableStartup.cpp	Netstorm.Game/HostErrorLog.cs	7abbabd6bb1
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.RemainingCommands.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FortDescend.cs	b8c4142a716a9869483194c02ae42bc5607e579a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/NativeMetaZoneDescend.cs	b8507740177ee6e505d327906ae9be9c07f91585	port
+cpppj/src/o/RawPlayerNotification.cpp	Netstorm.Core/Original/RawPlayerNotification.cs	c8f775b1049cfc7de6b46c50c948a3efbbbb1469	port

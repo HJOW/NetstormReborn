@@ -38,10 +38,11 @@ public sealed partial class ClientHostGame
         if ((input.Code & 0x03ffffffu) != InputCode.LeftButton || (input.Code & InputCode.Release) != 0) return false;
         HostSession? session = _missionSession;
         if (session is null) return false;
-        if (session.Gameplay.World.Editor != 0) return HandleNativeEditorObjectPickup(input);
         if (session.PlayerRecordViewsReleased || session.OwnerMode.Challenge || _nativeLoadingActive || _clientClock.Clock.IsPaused()) return false;
-        if (_missionRuntime is null || _missionRuntime.Released || !ReferenceEquals(_missionRuntime.Session, session)) return false;
+        if (!session.NativeLoaded && (_missionRuntime is null || _missionRuntime.Released || !ReferenceEquals(_missionRuntime.Session, session))) return false;
         uint mode = session.Gameplay.Selection.Mode.Value;
+        // 원문은 편집 여부가 아니라 선택 모드 1에서만 조각을 집는다. 2026-12-27 2.484 DN-EXP-I-07
+        if (mode == 1) return HandleNativeEditorObjectPickup(input);
         // 모드 6은 메타맵 항해 전용이다.
         if (mode == 6) return false;
         ScreenRect view = NativeMapView();
@@ -66,6 +67,22 @@ public sealed partial class ClientHostGame
         uint special = session.Gameplay.Player.Special;
         uint forceSelect = (input.Code & InputCode.Control) != 0 && special != 0 ? 1u : 0u;
         _ = session.SelectViaActiveSelection(unchecked((uint)PickNativeMissionWorldObject(input.X, input.Y, forceSelect)), forceSelect, 1);
+        FinishNativeEditorPrimarySelection(session, (input.Code & InputCode.Control) != 0);
         return true;
+    }
+
+    /// <summary>편집 월드의 좌클릭 선택 뒤 소유자 따라가기와 Ctrl 클릭의 소유자 바꾸기·다리 품질 순환을 실행한다.</summary>
+    /// <param name="session">같은 현재 세션이다. 편집이 아니면 아무것도 하지 않는다.</param>
+    /// <param name="control">Ctrl을 누른 클릭이면 참이다.</param>
+    /// <remarks>근거: cpppj GameWorld.cpp의 SelectFromPointer와 ObjectOwnerCommands.cpp의 FinishEditorPrimarySelection이다. 2026-12-27 DN 2.484(DN-EXP-I-07)에서 추가했다.</remarks>
+    private void FinishNativeEditorPrimarySelection(HostSession session, bool control)
+    {
+        ObjectOwnerCommands.FinishEditorPrimarySelection(control, new()
+        {
+            Editor = () => session.Gameplay.World.Editor, Selected = () => session.Gameplay.Selection.Selected.Value,
+            LocalOwner = () => session.MissionPlayer.BattleOwner, ReadOwner = sid => session.Pool.Slot(checked((int)sid))[34],
+            Flags2 = sid => _surfaceGlobals.Storage.Types[session.Pool.Slot(checked((int)sid))[10]].Flags2,
+            AssignOwner = session.AssignWorldObjectOwner, CycleBridge = session.CycleBridgeQuality, Follow = session.FollowObjectOwner,
+        });
     }
 }

@@ -36,6 +36,17 @@ public sealed partial class ClientHostGame
             var camera = game._gameplay.Camera.Snapshot;
             string head = $"frame\t{game._driver.Frame}\ncamera\t{camera.Pixels[0]}\t{camera.Pixels[1]}\n";
             if (cameraOnly) return head;
+            if (game._missionSession is { NativeLoaded: true, PlayerRecordViewsReleased: false } loaded)
+            {
+                // 세션 덤프에 이어지지 않는 편집 월드도 cpppj 보고서의 raw_object처럼 객체 번호·TYPE·소유자·프레임을 싣는다. 2026-12-27 DN 2.484
+                var objects = new System.Text.StringBuilder(head);
+                for (int sid = 5; sid < loaded.Pool.Capacity; sid++)
+                {
+                    ReadOnlySpan<byte> raw = loaded.Pool.Slot(sid);
+                    if (raw[10] != 0 && (raw[11] & 3) == 0) objects.Append(System.Globalization.CultureInfo.InvariantCulture, $"raw_object\t{sid}\t{raw[10]}\t{raw[34]}\t{System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(raw[36..])}\n");
+                }
+                head = objects.ToString();
+            }
             string path = Path.Combine(Path.GetTempPath(), $"netstorm-mcp-{Environment.ProcessId}.tsv");
             try { game._sessionDump!.Write(path); return head + File.ReadAllText(path); } finally { try { File.Delete(path); } catch (IOException) { } }
         }
