@@ -2700,8 +2700,8 @@
       "path": "d/xlat.japanese",
       "source": "assets/lang/japanese/xlat.japanese",
       "bundle": "japanese",
-      "size": 43975,
-      "sha256": "bf4d31976d018ea4b93eea2be6f96d7d0c35aa7cf0bb7ba4de59d78c7368fbbd",
+      "size": 43958,
+      "sha256": "141d9f5088c0500b023ba23bdb9c1ecfe73575391e3cad064856caab7bc3ba03",
       "use": "공용 일본어 UI/튜토리얼 안내39키 번역표(UTF-8)"
     },
     {
@@ -2788,8 +2788,8 @@
       "path": "d/config.japanese",
       "source": "assets/lang/japanese/d/config.japanese",
       "bundle": "japanese",
-      "size": 2653,
-      "sha256": "cc3b5f4ce464d2992a1cc520bd03b90505bd4d3b19383e581f53063462f8f03f",
+      "size": 2638,
+      "sha256": "fba8d019e4bf6d13b495059a8c78143ac643d6b3205d46ff2a29d1b7e1c201a4",
       "use": "공용 일본어 공식 미션/목록/Tell/용어/도움말(UTF-8), 원본 실행 명령 보존"
     },
     {
@@ -2844,8 +2844,8 @@
       "path": "d/help.japanese",
       "source": "assets/lang/japanese/d/help.japanese",
       "bundle": "japanese",
-      "size": 131807,
-      "sha256": "b3fb317f0537c5d2388ea8e2c9c699958ac9b85290fa7ccbc5e98cdd3999d7f2",
+      "size": 129075,
+      "sha256": "5d883bbb0358c7b3679ea89f7897b3860a893ed96928ec6053c9003627fa5557",
       "use": "공용 일본어 공식 미션/목록/Tell/용어/도움말(UTF-8), 원본 실행 명령 보존"
     },
     {
@@ -3404,8 +3404,8 @@
       "path": "d/xlat.french",
       "source": "assets/lang/french/xlat.french",
       "bundle": "french",
-      "size": 41219,
-      "sha256": "4d0256b22aa005e0f042f93cfd2f12861078a7af75588140e93b77a58d1e7eab",
+      "size": 41218,
+      "sha256": "9baa3865e8077238e0a60212d91873a94733333a19b06278396074ef8911b350",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -3757,7 +3757,7 @@
       "source": "assets/lang/spanish/xlat.spanish",
       "bundle": "spanish",
       "size": 40720,
-      "sha256": "8444ee4d1c4cd750e869e59f4f93bf1a5872a96ab7bacfb027aa00daaf266aab",
+      "sha256": "260e92b76632e86ddf3ddb0cd34b9a9c3f81cba539ea22af296c509ffe07fbd3",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {

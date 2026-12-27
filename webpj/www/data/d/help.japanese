@@ -344,7 +344,7 @@ NetStormを開発したTitanicは、残念ながら今はもう存在しませ�
 <a name="moneyGumpHelp">
 <h2>ストームパワー残量ウィンドウ</h2>
 <p>
-<q>「ストームパワーこそ真髄！ 創造と破壊が一つになる！」 — 第十の円の教え</q>
+<q>「ストームパワーこそ真髄！ 創造と破壊が一つになる！」-第十の円の教え</q>
 <p>
 この数字は、<a href="#unitHelp">ユニット</a>や建物の建設に使う<a href="#stormPowerHelp">ストームパワー</a>の残量です。
 <p>
@@ -363,7 +363,7 @@ NetStormを開発したTitanicは、残念ながら今はもう存在しませ�
 <a name="bridgeType">
 <h2>橋</h2>
 <p>
-<q>「我々は平和を築くために橋を架けるのではない。」 — ヤン・マサリク将軍</q>
+<q>「我々は平和を築くために橋を架けるのではない。」-ヤン・マサリク将軍</q>
 <p>
 <a href="#pyrosphereHelp">パイロスフィア</a>（戦闘）では、自分の島の端から外へ橋を架けていきます。
 <p>
@@ -734,7 +734,7 @@ NetStormを開発したTitanicは、残念ながら今はもう存在しませ�
 <a name="altarType">
 <info>
 <q>「それはあらゆる栄光の中で最も偉大な栄光へ、<br>
-そしてあらゆる忘却の中で最も深い忘却へと開く窓である。」 — アスケルド・ウルボヌス、ニンバスの大司祭</q>
+そしてあらゆる忘却の中で最も深い忘却へと開く窓である。」-アスケルド・ウルボヌス、ニンバスの大司祭</q>
 <p>
 祭壇を使い、捕らえた<a href="#priestType>司祭</a>を<a href="#themeHelp">フューリー</a>への<a href="#sacrificeOutline">生け贄に捧げてください</a>。
 <p>
@@ -763,7 +763,7 @@ NetStormを開発したTitanicは、残念ながら今はもう存在しませ�
 <info>
 <q>「お前たちの誰がフューリーと対するのか？<br>
 誰が神聖と恐怖を知るのか？<br>
-そして誰が滅びるのか？」 — ニンバスの書</q>
+そして誰が滅びるのか？」-ニンバスの書</q>
 <p>
 自分の司祭は、<a href="#themeHelp">フューリー</a>からの知識と力を収める究極の器です。
 特別な建物や祭壇を建て、他の司祭をフューリーに捧げる儀式を行えます。
@@ -1020,7 +1020,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="edgeFarmType">
 <info>
-<q>「他の文化では、耕すことはこれほど危険ではない。」 — パーヴェル・ミリュコフ、ニンバスの農夫</q>
+<q>「他の文化では、耕すことはこれほど危険ではない。」-パーヴェル・ミリュコフ、ニンバスの農夫</q>
 <p>
 エッジファームが育つ場所には<a href="#bridgeType">橋</a>をつなげられないため、
 敵が上陸する試みを阻みます。ただし、自分の島から
@@ -1039,7 +1039,7 @@ If you have trouble use the troubleshooting guide.
 <a name="bombHelp">
 <h2>呪文</h2>
 <p>
-<q>「殺戮に少しばかりの風味を添えてくれる。」 — オルトル・ハマーショルド、ニンバスの戦場料理人。</q>
+<q>「殺戮に少しばかりの風味を添えてくれる。」-オルトル・ハマーショルド、ニンバスの戦場料理人。</q>
 <p>
 輸送ユニットは、世界に特別な効果を起こす呪文を得て使えます。
 <p>
@@ -1086,7 +1086,7 @@ If you have trouble use the troubleshooting guide.
 <info>
 <q>「ニンバスの空が陰鬱な闇に染まり、全身の毛が逆立ち始める。一瞬、ほろ苦くも甘い
 静けさが訪れる…そして、サンダーキャノン千門にも勝る骨を砕くような
-轟音が響き、空から降り注ぐ稲妻が行く手のすべてに破滅をもたらす…」 — ニンバスの艦隊提督</q>
+轟音が響き、空から降り注ぐ稲妻が行く手のすべてに破滅をもたらす…」-ニンバスの艦隊提督</q>
 <p>
 <!"bombLightingZap.1">
 <Br>
@@ -1098,7 +1098,7 @@ If you have trouble use the troubleshooting guide.
 <q>「心清らかな者のため、サンダーのフューリーが鍛え上げた。<br>
 稲妻を呼び、標的に届ける力が来る。<br>
 雲の中が灰色に染まると、多くは逃げ、さらに多くは隠れるだろう。<br>
-だが電流がその体を満たし、やがて死んで倒れる。」 — カンタータ、第三サンダーコアの第4番</q>
+だが電流がその体を満たし、やがて死んで倒れる。」-カンタータ、第三サンダーコアの第4番</q>
 <p>
 <!"bombLightingwave.1>
 <Br>
@@ -1107,7 +1107,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombTwisterType">
 <info>
-<q>「空から落ちた悪魔は、気が済むまで破壊を続ける。」 — ディーコン、神聖委員会</q>
+<q>「空から落ちた悪魔は、気が済むまで破壊を続ける。」-ディーコン、神聖委員会</q>
 <p>
 <!"bombTwister.1">
 <Br>
@@ -1119,7 +1119,7 @@ If you have trouble use the troubleshooting guide.
 <q>「稲妻と雷鳴が轟く大地から<br>
 死の風が吹き上がり、<br>
 それが静まり、静寂が戻った時、<br>
-無傷で残ったものはなかった。」 — DWMI、ニンバスの詩人</q>
+無傷で残ったものはなかった。」-DWMI、ニンバスの詩人</q>
 <p>
 <!"bombIITwister.1">
 <Br>
@@ -1128,7 +1128,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombIIITwisterType">
 <info>
-<q>「痛いのは風ではありませんよ…飛んでくる橋に当たったことはありますか？ — ペイパース、ニンバスの安全検査官」</q>
+<q>「痛いのは風ではありませんよ…飛んでくる橋に当たったことはありますか？-ペイパース、ニンバスの安全検査官」</q>
 <p>
 <!"bombIIITwister.1">
 <Br>
@@ -1138,7 +1138,7 @@ If you have trouble use the troubleshooting guide.
 <a name="bombIManoType">
 <info>
 <q>「心の毒を洗い流すには、自分自身の恐れという形にして表す必要があることも多い。」
-— ドウィア卿、XIIIBYの大司祭</q>
+- ドウィア卿、XIIIBYの大司祭</q>
 <p>
 <!"bombIMano.1">
 <Br>
@@ -1147,7 +1147,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombIIManoType">
 <info>
-<q>「ようやく気を抜けると思った時に、破壊を呼ぶ者たちが現れる。」 — ケンゾー、熟練の射手</q>
+<q>「ようやく気を抜けると思った時に、破壊を呼ぶ者たちが現れる。」-ケンゾー、熟練の射手</q>
 <p>
 <!"bombIIMano.1">
 <Br>
@@ -1156,7 +1156,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombIIIManoType">
 <info>
-<q>「一つが良ければ、三つならもっと良い。」 — ドウィンドリン、ニンバスの数学者</q>
+<q>「一つが良ければ、三つならもっと良い。」-ドウィンドリン、ニンバスの数学者</q>
 <p>
 <!"bombIIIMano.1">
 <Br>
@@ -1166,7 +1166,7 @@ If you have trouble use the troubleshooting guide.
 <a name="bombGravitonType">
 <info>
 <q>「飛行装置は、特定の重力定数の下で働くよう設計されている。
-それが少し変わるだけで、致命的な故障につながる。」 — ベントゥスモリ、ニンバスの技術者</q>
+それが少し変わるだけで、致命的な故障につながる。」-ベントゥスモリ、ニンバスの技術者</q>
 <p>
 <!"bombGraviton.1">
 <Br>
@@ -1175,7 +1175,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombMeteorType">
 <info>
-<q>「空から降る雨に味方はいない。」 — アンスピークンワン、ニンバスの賢人</q>
+<q>「空から降る雨に味方はいない。」-アンスピークンワン、ニンバスの賢人</q>
 <p>
 <!"bombMeteor.1">
 <Br>
@@ -1184,7 +1184,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombExplodeSmallType">
 <info>
-<q>「『かわいい』は、君が探している言葉ではないと思うが。」 — アーヴィン・グロッツ、見習い</q>
+<q>「『かわいい』は、君が探している言葉ではないと思うが。」-アーヴィン・グロッツ、見習い</q>
 <p>
 <!"bombExplodeSmall.1">
 <br>
@@ -1195,7 +1195,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombSpecialOneType">
 <info>
-<q>「日々の大混乱にうってつけ。」 — テルセン・ロット、</q>
+<q>「日々の大混乱にうってつけ。」-テルセン・ロット、</q>
 <p>
 <!"bombExplodeMedium.1">
 <br>
@@ -1205,7 +1205,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombExplodeLargeType">
 <info>
-<q>「走れ。もっと速く。」 — クヌート・ハムスン船長、ニンバスの犠牲者。</q>
+<q>「走れ。もっと速く。」-クヌート・ハムスン船長、ニンバスの犠牲者。</q>
 <p>
 <!"bombExplodeLarge.1">
 <br>
@@ -1214,7 +1214,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombHardenerType">
 <info>
-<q>「モルタルそのものが、地獄のような頑固さを帯びる。」 — ヒューレ・グンダーソン、石工の親方</q>
+<q>「モルタルそのものが、地獄のような頑固さを帯びる。」-ヒューレ・グンダーソン、石工の親方</q>
 <p>
 <!"bombHardener.1">
 <br>
@@ -1224,7 +1224,7 @@ If you have trouble use the troubleshooting guide.
 <a name="bombHealType">
 <info>
 <q>「そして、お前の病は幻であり、<br>
-お前の熱は夢だった。」 — ニンバスの書</q>
+お前の熱は夢だった。」-ニンバスの書</q>
 <p>
 <!"bombHeal.1">
 <br>
@@ -1235,7 +1235,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombInvisibleType">
 <info>
-<q>「見ていないのではなく、目が知覚できないだけだ。」 — ルポール・ハギニット、ニンバスの論理学者</q>
+<q>「見ていないのではなく、目が知覚できないだけだ。」-ルポール・ハギニット、ニンバスの論理学者</q>
 <p>
 <!"bombInvisible.1">
 <br>
@@ -1246,7 +1246,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombParalyzeType">
 <info>
-<q>「エーテルそのものとの膠着状態。」 — ダグ・ハバーリンク、ニンバスの勝負師</q>
+<q>「エーテルそのものとの膠着状態。」-ダグ・ハバーリンク、ニンバスの勝負師</q>
 <p>
 <!"bombParalyze.1">
 <br>
@@ -1257,7 +1257,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="bombTreasonType">
 <info>
-<q>「どんな敵にも最も痛快な勝利は、その右手に左手を切り落とさせることだ。」 — グレイグ・ハムリンケン将軍</q>
+<q>「どんな敵にも最も痛快な勝利は、その右手に左手を切り落とさせることだ。」-グレイグ・ハムリンケン将軍</q>
 <p>
 <!"bombTreason.1">
 <br>
@@ -1267,7 +1267,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="residenceType">
 <info>
-<q>「地上に暮らすのも構わないが、戦闘の十字砲火で家を焼かれることが多くてね。」 — デイモン・
+<q>「地上に暮らすのも構わないが、戦闘の十字砲火で家を焼かれることが多くてね。」-デイモン・
 ラニアン、普通の男</q>
 <p>
 <a href="#vortexHelp">神殿</a>を建てると、その系統が居住区にも広がります。
@@ -1315,7 +1315,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="thunderFactoryType">
 <info>
-<q>「複雑な機械にかけて、ニンバス人の才能に並ぶ者はいない。」 — ニンバスの機械工</q>
+<q>「複雑な機械にかけて、ニンバス人の才能に並ぶ者はいない。」-ニンバスの機械工</q>
 <p>
 ワークショップは、戦闘に使う<a href="#unitHelp">ユニット</a>を作ります。
 <p>
@@ -1340,7 +1340,7 @@ If you have trouble use the troubleshooting guide.
 <a name="upgradeHelp">
 <h2>ワークショップのアップグレード</h2>
 <p>
-<q>「さらなる力、さらなる速さ。絶対の力、光の速さ！」 — スフェン・ロデル、サンの弟子</q>
+<q>「さらなる力、さらなる速さ。絶対の力、光の速さ！」-スフェン・ロデル、サンの弟子</q>
 <p>
 新たな種類の<a href="#unitHelp">ユニット</a>を戦闘に投入するため、ワークショップをアップグレードしましょう。
 <p>
@@ -1357,7 +1357,7 @@ If you have trouble use the troubleshooting guide.
 <h2>知識</h2>
 <p>
 <q>「血まみれの内臓を、製図工の設計図のように読み解けるのだ。」<br>
-— ハルドル・フルメン、ニンバスの司祭にして機械技師</q>
+- ハルドル・フルメン、ニンバスの司祭にして機械技師</q>
 <p>
 知識によって、戦闘中に<a href="#unitHelp">ユニット</a>を作れるようになります。<a href="multiQuickHelp">マルチプレイヤー</a>では、
 蓄積した知識はオンライン対戦の終了後も、次の戦闘に引き継がれます。
@@ -1419,7 +1419,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="sunArcherType">
 <info>
-<q>「サンディスクスロワーは、のろまの首を刈る。」 — トーマス・ルルトフ少佐。</q>
+<q>「サンディスクスロワーは、のろまの首を刈る。」-トーマス・ルルトフ少佐。</q>
 <p>
 サンディスクスロワーは、近距離で全方向に発射します。航空攻撃への防衛に欠かせません。
 <p>
@@ -1440,7 +1440,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="sunFlyerType">
 <info>
-<q>「この装置は、自らの不可能性によって浮かび、否定の力によって破壊する。」 — ヤーコプ・ハマーショルト、
+<q>「この装置は、自らの不可能性によって浮かび、否定の力によって破壊する。」-ヤーコプ・ハマーショルト、
  ワーリギグの発明者。</q>
 <p>
 ワーリギグは敵陣へ飛び、上空からユニットを破壊します。
@@ -1464,7 +1464,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="sunCannonType">
 <info>
-<q>「人生で無視できないものが二つある。大砲と、その砲弾だ。」 — ペトリック・
+<q>「人生で無視できないものが二つある。大砲と、その砲弾だ。」-ペトリック・
 「ボンバード」ロンバード司令官</q>
 <p>
 サンキャノンは、東西南北の四方向にまっすぐ<a href="#shooterHelp">射撃</a>します。
@@ -1489,7 +1489,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="sunFenceType">
 <info>
-<q>「ニンバスと彼方の間には、永遠に燃える障壁が立つ。」 — ニンバスの書。</q>
+<q>「ニンバスと彼方の間には、永遠に燃える障壁が立つ。」-ニンバスの書。</q>
 <p>
 バリケードは敵の射撃を防ぎます。
 <p>
@@ -1504,7 +1504,7 @@ If you have trouble use the troubleshooting guide.
 <a name="sunWalkerType">
 <info>
 <q>「ゴーレムは愚かで、のろく、ユーモアがなく、臭い。<br>
-だが戦時には、かけがえのない親友だ。」 — セイン・ルソー少佐</q>
+だが戦時には、かけがえのない親友だ。」-セイン・ルソー少佐</q>
 <p>
 ゴーレムは貨物を運ぶ<a href="#transportHelp">地上輸送ユニット</a>で、<a href="#stormpowerhelp">ストームパワー</a>の収集、
 <a href="#priestType">司祭</a>の捕獲、<a href="#buriedType">呪文</a>の取得と使用に最適です。
@@ -1531,7 +1531,7 @@ If you have trouble use the troubleshooting guide.
 <a name="windAviaryType">
 <info>
 <q>「デビルメーカーの実験は、また壁にぶつかった。今日は島全体を逆さのこまのように回転させ、
-ペットや幼い子供を端から深淵へ飛ばしてしまった。設計を考え直さなければ。」 — 日誌、
+ペットや幼い子供を端から深淵へ飛ばしてしまった。設計を考え直さなければ。」-日誌、
 デア・デルカス博士。</q>
 <p>
 デビルメーカーは、荒々しい航空攻撃ユニットの<a href="#windFlyerType">ダストデビル</a>を生み出します。
@@ -1544,7 +1544,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="windFlyerType">
 <info>
-<q>「死すべき者は、ダストデビルのうなりの中に、自分の名を呼ぶ声を聞く。」 — ニンバスのことわざ</q>
+<q>「死すべき者は、ダストデビルのうなりの中に、自分の名を呼ぶ声を聞く。」-ニンバスのことわざ</q>
 <p>
 ダストデビルは敵陣へ飛び、上空から破壊をもたらします。
 <p>
@@ -1558,7 +1558,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="windBatteryType">
 <info>
-<q>「百基のウィンドジェネレーターなら、ハリケーンにも力を与えられる。」 — デフ・イルデリス、ニンバスの賢者。</q>
+<q>「百基のウィンドジェネレーターなら、ハリケーンにも力を与えられる。」-デフ・イルデリス、ニンバスの賢者。</q>
 <p>
 ウィンドジェネレーターは、周囲の範囲へウィンドの<a href="#influenceHelp">エネルギー</a>を
 供給します。
@@ -1588,7 +1588,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="windBalloonType">
 <info>
-<q>「ニンバスに、これほど優雅で美しいものはない。」 — ギルデン・プラジ、ニンバスの詩人</q>
+<q>「ニンバスに、これほど優雅で美しいものはない。」-ギルデン・プラジ、ニンバスの詩人</q>
 <p>
 飛行船は<a href="#transportHelp">航空輸送ユニット</a>で、<a href="#stormpowerhelp">ストームパワー</a>の収集、
 <a href="#priestType">司祭</a>の捕獲、<a href="#buriedType">呪文</a>の取得と使用に最適です。
@@ -1630,7 +1630,7 @@ If you have trouble use the troubleshooting guide.
 <q>「夜が我らを包み、<br>
 倒れた仲間をいたわった、<br>
 輝くジェネレーターの明かりのそばで。」<br>
-   — 『サンダーの尾根の賛歌』より</q>
+  -『サンダーの尾根の賛歌』より</q>
 <p>
 サンダージェネレーターは、周囲の範囲へサンダーの<a href="#influenceHelp">エネルギー</a>を
 供給します。
@@ -1647,7 +1647,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="thunderBlockerType">
 <info>
-<q>「ブルワークと君の母親は、どう似ていると思う？」 — ニンバスの芸人バーニー・ラヴェルの最期の言葉。</q>
+<q>「ブルワークと君の母親は、どう似ていると思う？」-ニンバスの芸人バーニー・ラヴェルの最期の言葉。</q>
 <p>
 ブルワークは損害を吸収します。大切なユニットと敵の射撃の間に置くと、敵は目標を変えて
 ブルワークを攻撃します。
@@ -1658,7 +1658,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="thunderCannonType">
 <info>
-<q>「永久に耳が聞こえなくなる覚悟をせよ。」 — 『第十サンダー砲兵教本』の冒頭</q>
+<q>「永久に耳が聞こえなくなる覚悟をせよ。」-『第十サンダー砲兵教本』の冒頭</q>
 <p>
 サンダーキャノンはニンバスで最も凶悪な<a href="#shooterHelp">射撃ユニット</a>です。長い射程と大きな損害を誇り、
 打たれ強くもあります。
@@ -1672,7 +1672,7 @@ If you have trouble use the troubleshooting guide.
 <a name="thunderFenceType">
 <info>
 <q>「前方にアークスパイアが見えても船長が家へ引き返さないなら、その者は
-とても勇敢か、とても愚かか、失うものが何もないのだ。」 — 空軍提督ハイケ・カマリング</q>
+とても勇敢か、とても愚かか、失うものが何もないのだ。」-空軍提督ハイケ・カマリング</q>
 <p>
 アークスパイアはバリケードを作ります。二本建てると、間に致命的な波動が流れます。
 <p>
@@ -1684,7 +1684,7 @@ If you have trouble use the troubleshooting guide.
 <a name="bulfType">
 <info>
 <q>「野生のブルフは砲弾ほどの大きさだが、ニッケルと石灰岩だけの厳しい食事を与えると、
-百倍もの大きさに育つ。」 — 野外調査日誌、J・T・キルケン</q>
+百倍もの大きさに育つ。」-野外調査日誌、J・T・キルケン</q>
 <p>
 ブルフは<a href="#transportHelp">地上輸送ユニット</a>で、<a href="#stormpowerhelp">ストームパワー</a>の収集、
 <a href="#priestType">司祭</a>の捕獲、<a href="#buriedType">呪文</a>の取得と使用に最適です。
@@ -1709,7 +1709,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="rainFlyerType">
 <info>
-<q>「それを見るだけで互いを切り刻むよう、部下を訓練している。」 — デイセン・トロ、セイリン団の指導者</q>
+<q>「それを見るだけで互いを切り刻むよう、部下を訓練している。」-デイセン・トロ、セイリン団の指導者</q>
 <p>
 <a href="#rainAviaryType">マンオブウォープール</a>で作られ、敵陣へ飛んで上空から破壊をもたらします。
 <p>
@@ -1730,7 +1730,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="rainBatteryType">
 <info>
-<q>「彼方には、絶えず聞こえる音が一つある。流れ落ちる水の、はるかな音楽だ。」 — ニンバスの
+<q>「彼方には、絶えず聞こえる音が一つある。流れ落ちる水の、はるかな音楽だ。」-ニンバスの
 書</q>
 <p>
 レインジェネレーターは、周囲の範囲へレインの<a href="#influenceHelp">エネルギー</a>を
@@ -1806,7 +1806,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="rainFenceType">
 <info>
-<q>「水さえ、時には火のように燃える。」 — ニンバスの書</q>
+<q>「水さえ、時には火のように燃える。」-ニンバスの書</q>
 <p>
 アシッドバリケードは、あらゆるバリケードの中で最も隙のない防御を提供します。
 <p>
@@ -1819,7 +1819,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="rainWalkerType">
 <info>
-<q>「ただの機械かもしれないが、意地悪な機械だ。」 — バートラム・フライリグ、クリスタルクラブに
+<q>「ただの機械かもしれないが、意地悪な機械だ。」-バートラム・フライリグ、クリスタルクラブに
 初めてひかれたニンバス人</q>
 <p>
 クリスタルクラブは<a href="#transportHelp">地上輸送ユニット</a>で、<a href="#stormpowerhelp">ストームパワー</a>の収集、
@@ -2070,7 +2070,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="edgeFarmType">
 <info>
-<q>「他の文化では、畑を耕すのはこれほど危険ではない。」 — パーヴェル・ミリュコフ、ニンビアンの農夫</q>
+<q>「他の文化では、畑を耕すのはこれほど危険ではない。」-パーヴェル・ミリュコフ、ニンビアンの農夫</q>
 <p>
 エッジファームが育つ場所には<a href="#bridgeType">橋</a>をつなげられず、敵の上陸を阻みます。ただし、自分の島から外へ橋を架けることも妨げられます。
 <p>
@@ -2118,7 +2118,7 @@ If you have trouble use the troubleshooting guide.
 
 <a name="outpostHelp">
 <info>
-<q>島を支配する力が、感じられるほどだ！ — サール・クインセット</q>
+<q>島を支配する力が、感じられるほどだ！-サール・クインセット</q>
 <p>
 前哨基地は、<a href="multiQuickHelp">マルチプレイヤー</a>で島の支配権をもたらします。
 <p>

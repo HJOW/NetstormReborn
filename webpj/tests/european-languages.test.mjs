@@ -92,3 +92,14 @@ test('지식 보기 우클릭 항목이 다섯 언어의 공개 자산에 있다
         assert.equal(table.translate('View Netstorm Knowledge'), text, language);
     }
 });
+
+// 유닛 정보 창은 "종류 이름 + 번역(Type)"으로 도움말 주제를 찾으므로 이 말이 번역되면 창이 빈다(2026-12-27 E3037).
+test('다섯 번역은 도움말 주제를 만드는 Type을 바꾸지 않는다', () => {
+    // 공개 번역표마다 항목 하나와 실제 사제 주제를 함께 본다.
+    for (const name of ['korean', 'japanese', 'german', 'french', 'spanish']) {
+        const table = fs.readFileSync(path.join(DATA_ROOT, 'd', `xlat.${name}`), 'utf8').replaceAll('\r\n', '\n');
+        const word = /\nType\n---\n([^]*?)\n===/.exec(table)?.[1] ?? 'Type'; // 항목이 없으면 원문을 그대로 쓴다.
+        assert.equal(word, 'Type', name);
+        assert.ok(fs.readFileSync(path.join(DATA_ROOT, 'd', `help.${name}`), 'utf8').includes(`<a name="priest${word}">`), name);
+    }
+});

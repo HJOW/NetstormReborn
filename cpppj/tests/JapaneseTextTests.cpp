@@ -102,7 +102,7 @@ TEST_CASE(JapaneseText_BuiltinConfigCampaignsAndExactFilePriority) {
     }
     for (const auto invalid:{"d/custom.japanese","d/../config.japanese","d/sub/config.japanese","//server/d/config.japanese","C:/CustomMaps/d/config.japanese","d/config.portuguese"}) CHECK(!FindBuiltinKoreanFile(files,{repo},invalid)); // 사용자/미지원 언어/경로 우회를 번들로 바꾸지 않는다.
     netstorm::o::ConfigInterface config([&](auto name) { return ReadLocalizedGameFile(files,{repo},name); },files.FileNameOwner(),MakeConfigFileSearchHooks([&] { return work; }),MakeConfigFileReadHooks(files,[&](auto name) { return FindBuiltinKoreanFile(files,{repo},name); }));
-    config.Configuration().Append("languageSpec=\"d/config.{local.1}\"\n");config.LoadLanguage("japanese");CHECK(config.Language().Get("factory")=="ワークショップ" && config.Language().Get("helpWord")=="バージョン情報");
+    config.Configuration().Append("languageSpec=\"d/config.{local.1}\"\n");config.LoadLanguage("japanese");CHECK(config.Language().Get("factory")=="ワークショップ" && config.Language().Get("helpWord")=="情報");
     const auto campaigns=MatchLocalizedGameFiles(files,{repo},"d/offical*.japanese");CHECK(campaigns.size()==8);
     for (const auto& name:campaigns) CHECK(name.ends_with(".japanese") && FindBuiltinKoreanFile(files,{repo},name)); // Finder도 같은 공식8파일만 일본어 논리 이름으로 돌려준다.
     const std::string exact="\xef\xbb\xbf" "factory=\"USER EXACT\"\n"; // 사용자가 설치한 같은 논리 이름의 명시 파일이다.
