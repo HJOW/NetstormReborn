@@ -1,0 +1,187 @@
+{
+  "zip": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-package-1590\\NetstormReborn-11.01-cpppj-1590.zip",
+  "bytes": 209435270,
+  "sha256": "5eba8bd07cb2716aba3c0ef7d78f5244a687cbfec47649273c285b1c48ba5d87",
+  "entries": 2114,
+  "repositoryData": true,
+  "installedFilesUnchangedAfterLiveRuns": true,
+  "mismatches": [],
+  "quickjs": {
+    "passed": 6,
+    "total": 6
+  },
+  "netstormSha256": "8c4de3cc19e23503e2cfd710c5a8d2e6fbed08dde14750f0cc7808c20ea6f628",
+  "serverSha256": "c94a2eac762e154e162d067e2c4fe27160596f7e6e3b91ede4e0f2f544e4af1d",
+  "live": {
+    "2": {
+      "frame": 6,
+      "localSp": 1200.0,
+      "ai": {
+        "2": {
+          "wallet": 8000,
+          "collectors": 4,
+          "policy": "legacy"
+        },
+        "3": {
+          "wallet": 8000,
+          "collectors": 3,
+          "policy": "legacy"
+        },
+        "4": {
+          "wallet": 4000,
+          "collectors": 4,
+          "policy": "legacy"
+        }
+      }
+    },
+    "4": {
+      "frame": 6,
+      "localSp": 3200.0,
+      "ai": {
+        "2": {
+          "wallet": 10000,
+          "collectors": 4,
+          "policy": "improved"
+        },
+        "3": {
+          "wallet": 8000,
+          "collectors": 1,
+          "policy": "legacy"
+        },
+        "4": {
+          "wallet": 4000,
+          "collectors": 2,
+          "policy": "legacy"
+        }
+      }
+    },
+    "1": {
+      "frame": 6,
+      "localSp": 2200.0,
+      "ai": {
+        "2": {
+          "wallet": 9000,
+          "collectors": 4,
+          "policy": "legacy"
+        },
+        "3": {
+          "wallet": 8000,
+          "collectors": 2,
+          "policy": "legacy"
+        },
+        "4": {
+          "wallet": 4000,
+          "collectors": 2,
+          "policy": "legacy"
+        }
+      }
+    },
+    "3": {
+      "frame": 6,
+      "localSp": 1200.0,
+      "ai": {
+        "2": {
+          "wallet": 8000,
+          "collectors": 4,
+          "policy": "legacy"
+        },
+        "3": {
+          "wallet": 9000,
+          "collectors": 4,
+          "policy": "improved"
+        },
+        "4": {
+          "wallet": 5000,
+          "collectors": 5,
+          "policy": "improved"
+        }
+      }
+    },
+    "5": {
+      "frame": 6,
+      "localSp": 1200.0,
+      "ai": {
+        "2": {
+          "wallet": 8000,
+          "collectors": 4,
+          "policy": "legacy"
+        },
+        "3": {
+          "wallet": 10000,
+          "collectors": 5,
+          "policy": "improved"
+        },
+        "4": {
+          "wallet": 6000,
+          "collectors": 6,
+          "policy": "improved"
+        }
+      }
+    },
+    "skirmish-2": {
+      "frame": 56,
+      "localSp": 5000.0,
+      "ai": {
+        "2": {
+          "wallet": 7000,
+          "collectors": 8,
+          "policy": "improved"
+        },
+        "3": {
+          "wallet": 5000,
+          "collectors": 6,
+          "policy": "legacy"
+        }
+      }
+    },
+    "skirmish-4": {
+      "frame": 56,
+      "localSp": 7000.0,
+      "ai": {
+        "2": {
+          "wallet": 7000,
+          "collectors": 8,
+          "policy": "improved"
+        },
+        "3": {
+          "wallet": 7000,
+          "collectors": 6,
+          "policy": "improved"
+        }
+      }
+    },
+    "tutorial-2": {
+      "frame": 6,
+      "localSp": 7500.0,
+      "ai": {
+        "2": {
+          "wallet": 6500,
+          "collectors": 3,
+          "policy": "legacy"
+        }
+      }
+    },
+    "tutorial-3": {
+      "frame": 6,
+      "localSp": 7500.0,
+      "ai": {
+        "2": {
+          "wallet": 6500,
+          "collectors": 4,
+          "policy": "improved"
+        }
+      }
+    },
+    "tutorial-5": {
+      "frame": 6,
+      "localSp": 7500.0,
+      "ai": {
+        "2": {
+          "wallet": 6500,
+          "collectors": 5,
+          "policy": "improved"
+        }
+      }
+    }
+  }
+}
