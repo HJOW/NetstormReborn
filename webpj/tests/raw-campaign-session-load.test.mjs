@@ -318,7 +318,7 @@ test('Client State 부모: 로그인과 AI 미션 시작 뒤 정리', () => {
         const gate = createMissionFrameGateState(), state = createMissionStartState();
         const effects = { settingsBytes: (_owner, bytes) => bytes.fill(0xa7), gameSeconds: () => 123.5, refreshSp: () => {}, refreshCommandGump: () => {}, resetCamera: () => {}, randomGeysers: forbidden('예상하지 않은 간헐천') };
         new RawCampaignMissionStartBindings(s, script, gate, state, s.missionStartSettings(), s.missionAiSettings(), effects).start();
-        assert.equal(gate.started, 1); assert.ok(s.participation().brain(2)); assert.equal(s.sp(1), 1200);
+        assert.equal(gate.started, 1); assert.ok(s.participation().brain(2)); assert.equal(s.sp(1), 2200); // 쉬움이라 대본 1200에 1000을 더한다(2026-12-27 E3038).
         assert.ok(difficultySelections.some(([, enemy, value]) => enemy && value === 1)); assert.ok(chatBytes.some((value) => value !== 0));
         s.cursor().setEffects({ placement: { invalidate: () => {} }, lifecycle: { selectCursor: () => {}, highlight: () => {} } });
         const devices = { cancelInitialCursor: () => {}, refreshSp: () => {}, selectCursor: () => {}, killGumps: () => events.push('kill'), cleanupGumps: () => events.push('cleanup'),
@@ -3507,6 +3507,21 @@ test('Session 객체 메뉴 명령: Cast/Drop·기도는 설치 전 거부하고
         assert.deepEqual(sent, [[9, [1, 0x6d, 8, 0, priest & 0xff, priest >>> 8, 0x20, 0]]]);
         // Cast/Drop: 소유자가 로컬이 아닌 부모는 공통 메뉴로 넘기고 숫자를 돌려준다(예외·전송 없음).
         sent.length = 0; assert.equal(typeof s.commandCarrierDrop(plain, 0x0300011a, plain), 'number'); assert.deepEqual(sent, []);
+    } finally { s.dispose(); }
+});
+
+// 쉬움 계열의 플레이어·동맹 조회는 적·데모·편집·LAN을 빼고 서비스가 준 난이도를 돌려준다. (2026-12-27 E3038: AGENTS.md 11차 변경)
+test('CampaignSession 난이도 자원: 플레이어와 동맹 조회의 제외 경계', () => {
+    let demo = 0; const gameplay = new ClientGameplayGlobals(), records = new ClientPlayerRecords();
+    const { s } = scene({ gameplayGlobals: gameplay, playerRecords: records, missionOutcome: { demo: () => demo }, ai: { difficulty: () => 0, friendlyDifficulty: () => 4 } });
+    const profile = localAiProfile(), view = new DataView(profile.buffer); view.setUint32(0x23c, 2, true); // 대본이 로컬 1번을 동맹으로 선언한 AI다.
+    try {
+        assert.equal(s.friendlyMissionDifficulty(1), 0); s.load(); gameplay.player.battleOwner = 1; gameplay.world.missionPost = true;
+        assert.deepEqual([s.friendlyMissionDifficulty(1), s.friendlyMissionDifficulty(2, profile), s.friendlyMissionDifficulty(2)], [4, 4, 0]);
+        view.setUint32(0x23c, 0, true); assert.equal(s.friendlyMissionDifficulty(2, profile), 0); view.setUint32(0x23c, 2, true); // 적은 제외한다.
+        demo = 1; assert.equal(s.friendlyMissionDifficulty(1), 0); demo = 0;
+        gameplay.world.editor = 1; assert.equal(s.friendlyMissionDifficulty(1), 0); gameplay.world.editor = 0;
+        gameplay.world.missionPost = false; assert.equal(s.friendlyMissionDifficulty(1), 0); // LAN 일반 전투다.
     } finally { s.dispose(); }
 });
 

@@ -48,7 +48,10 @@ export function aiPolicyFor(o, owner, settings, known = null) {
     if (owner < 1 || owner >= 9 || local < 1 || local >= 9) return AiPolicy.Legacy1078; // 범위 밖 소유자는 동맹표를 읽지 않고 기존 전략으로 둔다.
     query.demo = known ? known.demo : o.services.missionOutcome.demo() !== 0;
     query.enemyOfLocal = isAiEnemyOfLocal(owner, local, viewOf(o.players).getUint32(local * PLAYER_BYTES + PLAYER_ALLIES, true), settings);
-    query.level = aiDifficultyFromValue(known ? known.value : typeof difficulty === 'function' && !query.demo ? difficulty(owner, query.enemyOfLocal) : 0);
+    // 동맹 AI의 난이도는 따로 묻는다(difficulty 는 동맹에게 보통을 준다). (2026-12-27 E3038)
+    const friendly = o.services.ai.friendlyDifficulty;
+    if (!query.enemyOfLocal) query.level = aiDifficultyFromValue(typeof friendly === 'function' && !query.demo ? friendly() : 0);
+    else query.level = aiDifficultyFromValue(known ? known.value : typeof difficulty === 'function' && !query.demo ? difficulty(owner, query.enemyOfLocal) : 0);
     const test = typeof testPlay === 'function' ? testPlay() : null;
     const testActive = Boolean(test) && !query.demo && !query.editor && !query.multiplayer; // 테스트 설정은 캠페인/일반 미션과 스커미시에만 적용한다.
     if (testActive) {

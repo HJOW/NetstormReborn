@@ -55,6 +55,7 @@ function makeStartScene(overrides = {}) {
         editor: () => 0,
         // 이 독립 장면은 기본 난이도이며 별도 시험에서 실제 가산 단계를 선택한다.
         enemyMissionAiDifficulty: () => 0,
+        friendlyMissionDifficulty: () => 0,
         setSp: (owner, money) => { events.push(`setSp:${owner}:${money}`); },
         clearTechnology: (owner) => { events.push(`clearTech:${owner}`); },
         addTechnology: (owner, list2) => { events.push(`addTech:${owner}:${list2}`); },
@@ -106,6 +107,18 @@ test('RawCampaignMissionStartBindings: Start 는 prepareWorld → SP → 기술 
     assert.equal(scene.script.get('tellAtList'), 'A;B');
     // 같은 객체의 시작 상태를 한 번 올렸다.
     assert.equal(scene.state.sequence, 1);
+});
+
+// AGENTS.md 11차(2026-12-27)의 플레이어·동맹 시작 자금이 실제 Start 경로에서 한 번만 더해지는지 본다. (E3038)
+test('RawCampaignMissionStartBindings: 쉬움 계열은 플레이어와 동맹의 시작 자금을 더하고 튜토리얼의 플레이어는 대본 값이다', () => {
+    // 2번은 동맹, 3번은 적이다. 난이도 저장값은 아주 쉬움 4다.
+    const run = (name) => {
+        const scene = makeStartScene({ values: { ai2StartMoney: '700', ai3StartMoney: '700' }, session: { friendlyMissionDifficulty: (owner) => (owner === 3 ? 0 : 4) } });
+        scene.script.name = name; scene.make().start();
+        return [scene.events.find((item) => item.startsWith('setSp')), ...scene.aiCalls.map(([, bytes]) => new DataView(bytes.buffer).getInt32(0x22c, true))];
+    };
+    assert.deepEqual(run('thewarbegins'), ['setSp:1:2123', 2700, 700]);
+    assert.deepEqual(run('Tutorial1'), ['setSp:1:123', 2700, 700]);
 });
 
 test('RawCampaignMissionStartBindings: prepareWorld 가 없으면 원본 Start 와 같고 데모는 로컬 owner 의 AI 도 만든다', () => {
@@ -313,7 +326,7 @@ test('RawCampaignTutorialOneBindings: 판정기가 예외를 내도 현재 사�
 // 실제 대본 누적이 끝난 뒤 적 전용 조회의 결과를 시작 자금·채취 목표에 한 번만 가산한다.
 test('MissionStart 난이도 자원: 최종 대본 뒤 가산하며 원래 Script와 동맹 기본값은 보존한다', () => {
     // 높은 두 단계와 일반 동맹의 보통 선택을 대조한다.
-    for (const [level, money, collectors] of [[0, 777, 6], [3, 1777, 7], [5, 2777, 7]]) {
+    for (const [level, money, collectors] of [[0, 777, 6], [3, 1777, 7], [5, 2777, 8]]) {
         const scene = makeStartScene({ values: { ai2StartMoney: '777', ai2Collectors: '6' }, session: { enemyMissionAiDifficulty: (owner, bytes) => { assert.equal(owner, 2); assert.equal(new DataView(bytes.buffer).getInt32(0x22c, true), 777); return level; } } }); // 실제 조회는 최종 설정 바이트를 받는다.
         scene.make().createAi(2);
         const view = new DataView(scene.aiCalls[0][1].buffer); // 실제 Session 생성에 전달된 설정이다.

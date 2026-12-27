@@ -1,7 +1,7 @@
 // CPP1493의 다섯 단계·정수 경계·간헐천 기본값 계약을 독립 기대값으로 검사한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AiDifficulty, applyAiDifficulty, addEnemyDifficultyResources, difficultyGeyserCapacity } from '../www/core/ai-difficulty.js';
+import { AiDifficulty, applyAiDifficulty, addAllyDifficultyMoney, addEnemyDifficultyResources, difficultyGeyserCapacity, friendlyStartBonus } from '../www/core/ai-difficulty.js';
 
 // 실제 600BYTE 설정에서 세 주기·시작 SP·채취 목표를 준비한다.
 function settings(collectors = 6, money = 2500) {
@@ -14,7 +14,7 @@ function settings(collectors = 6, money = 2500) {
 
 test('다섯 단계: 주기·채취·적 시작 SP와 간헐천 용량이 확정 계약을 따른다', () => {
     // 저장 번호순이 아닌 실제 표시 순서와 단계별 독립 기대값이다.
-    for (const [level, cycle, collectors, money, capacity] of [[4, 8, 3, 2500, 4000], [1, 4, 4, 2500, 3000], [2, 2, 6, 2500, 3000], [3, 2, 7, 3500, 2000], [5, 1, 7, 4500, 2000]]) {
+    for (const [level, cycle, collectors, money, capacity] of [[4, 8, 3, 2500, 4000], [1, 4, 4, 2500, 3000], [2, 2, 6, 2500, 3000], [3, 2, 7, 3500, 2000], [5, 1, 8, 4500, 2000]]) {
         const original = settings(), result = applyAiDifficulty(addEnemyDifficultyResources(original, level), level), view = new DataView(result.buffer); // 실제 순서대로 적 가산 뒤 AI 주기를 적용한다.
         assert.deepEqual([view.getFloat32(0x220, true), view.getFloat32(0x224, true), view.getFloat32(0x228, true), view.getInt32(0x234, true), view.getInt32(0x22c, true)], [cycle, cycle, cycle, collectors, money]);
         assert.deepEqual(original, settings());
@@ -30,6 +30,19 @@ test('쉬운 단계는 0도 최소1·음수 보존이며 정수 2/3 내림이 si
         assert.equal(new DataView(applyAiDifficulty(settings(count), AiDifficulty.Easy).buffer).getInt32(0x234, true), easy);
         assert.equal(new DataView(applyAiDifficulty(settings(count), AiDifficulty.VeryEasy).buffer).getInt32(0x234, true), veryEasy);
     }
+});
+
+// AGENTS.md 11차(2026-12-27)의 플레이어·동맹 시작 자금이다. (E3038)
+test('동맹 가산은 아주 쉬움 2000·쉬움 1000만 더하고 채취 목표와 입력을 바꾸지 않는다', () => {
+    // 저장 번호별 독립 기대값이다. 범위 밖 값은 가산하지 않는다.
+    for (const [level, bonus] of [[4, 2000], [1, 1000], [2, 0], [3, 0], [5, 0], [0, 0], [99, 0]]) {
+        const original = settings(), view = new DataView(addAllyDifficultyMoney(original, level).buffer);
+        assert.equal(friendlyStartBonus(level), bonus);
+        assert.deepEqual([view.getInt32(0x22c, true), view.getInt32(0x234, true)], [2500 + bonus, 6]);
+        assert.deepEqual(original, settings());
+    }
+    assert.equal(new DataView(addAllyDifficultyMoney(settings(6, 2147483000), 4).buffer).getInt32(0x22c, true), 2147483647);
+    assert.throws(() => addAllyDifficultyMoney(new Uint8Array(599), 4), RangeError);
 });
 
 test('적 가산은 signed 상한 포화·음수 채취 보존·600BYTE 범위 거부를 지킨다', () => {

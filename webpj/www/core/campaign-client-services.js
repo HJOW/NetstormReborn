@@ -53,6 +53,13 @@ export function bindCampaignAiClientServices(client, ai) {
         if (config.getInt('skirmishRun') !== 0 && owner >= 2 && owner <= 8) return availableDifficulty(config.getInt(`skirmishAi${owner}Diff`), unlocks);
         return enemy ? availableDifficulty(config.getInt(DIFFICULTY_CONFIG_KEY), unlocks) : 0;
     };
+    // 플레이어·동맹에 적용할 난이도 저장값이다. 스커미시에서도 AI별 선택이 아니라 메인 옵션 난이도를 쓴다(공통 난이도 계약).
+    // friendlyMission 이 거짓(데모·Test Battle)이면 0(보통)이다. (2026-12-27 E3038: AGENTS.md 11차 변경)
+    ai.friendlyDifficulty = () => {
+        if (typeof client.friendlyMission === 'function' && !client.friendlyMission()) return 0;
+        const config = client.configuration(); // 미션 시작 때의 설정이다.
+        return availableDifficulty(config.getInt(DIFFICULTY_CONFIG_KEY), readDifficultyUnlocks((key) => config.getInt(key)));
+    };
     // 현재 설정의 확장 이름만 Player32BYTE의 NUL 자리를 남기며 완전한 표시 문자로 제한한다(C++1345).
     ai.defaultName = () => {
         // CP1252 원문 복사는 유지하고4BYTE 확장 토큰이 있는 이름만31BYTE 이내로 자른다.

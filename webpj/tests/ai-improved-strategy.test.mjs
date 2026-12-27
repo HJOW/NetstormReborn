@@ -49,8 +49,9 @@ test('개선 AI: 전략 판본 선택(AiImproved_PolicySelection)', () => {
     assert.ok(pick(AiDifficulty.Hard, true) === AiPolicy.Improved20 && pick(AiDifficulty.VeryHard, true) === AiPolicy.Improved20);
     // 보통 이하와 아주 쉬움은 적이어도 기존 전략이다.
     for (const level of [AiDifficulty.Easy, AiDifficulty.Normal, AiDifficulty.VeryEasy]) assert.equal(pick(level, true), AiPolicy.Legacy1078);
-    // 일반 동맹 AI는 어느 난이도에서도 기존 전략이다.
-    for (const level of [AiDifficulty.Easy, AiDifficulty.Normal, AiDifficulty.Hard, AiDifficulty.VeryEasy, AiDifficulty.VeryHard]) assert.equal(pick(level, false), AiPolicy.Legacy1078);
+    // 일반 동맹 AI는 아주 쉬움에서만 개선 전략이다. (2026-12-27 E3038: AGENTS.md 11차 변경)
+    assert.equal(pick(AiDifficulty.VeryEasy, false), AiPolicy.Improved20);
+    for (const level of [AiDifficulty.Easy, AiDifficulty.Normal, AiDifficulty.Hard, AiDifficulty.VeryHard]) assert.equal(pick(level, false), AiPolicy.Legacy1078);
     assert.ok(aiDifficultyToValue(AiDifficulty.VeryEasy) === 4 && aiDifficultyToValue(AiDifficulty.Hard) === 3); // `>= 3` 비교가 틀리는 이유를 고정한다.
     const tested = createAiPolicyQuery(); tested.testAlly = true; tested.level = AiDifficulty.VeryEasy; assert.equal(selectAiPolicy(tested), AiPolicy.Improved20); // 테스트 아군은 지정 난이도와 무관하게 개선이다.
     tested.forced = AiPolicy.Legacy1078; assert.equal(selectAiPolicy(tested), AiPolicy.Legacy1078); // 비교 시험의 명시 지정이 우선한다.

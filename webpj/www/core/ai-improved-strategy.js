@@ -340,12 +340,13 @@ function failFoothold(plan, now, weights) {
 }
 
 // 전략 판본을 고른다. 데모·편집·멀티플레이는 명시 지정보다 먼저 기존 전략으로 고정하고, 명시 지정이 있으면 그 값, 테스트 아군은 개선,
-// 그 밖에는 적 AI의 난이도가 어려움 또는 아주 어려움일 때만 개선이다(아주 쉬움 4를 `>= 3`으로 잘못 켜지 않도록 명시 비교한다). (2026-12-24 E3011)
+// 그 밖에는 적 AI의 난이도가 어려움 또는 아주 어려움이거나 동맹 AI의 난이도가 아주 쉬움일 때만 개선이다(아주 쉬움 4를 `>= 3`으로 잘못 켜지 않도록 명시 비교한다). (2026-12-24 E3011, 동맹은 2026-12-27 E3038)
 export function selectAiPolicy(query) {
     if (query.demo || query.editor || query.multiplayer) return AiPolicy.Legacy1078;
     if (query.forced !== null && query.forced !== undefined) return query.forced;
     if (query.testAlly) return AiPolicy.Improved20;
     if (query.enemyOfLocal && (query.level === AiDifficulty.Hard || query.level === AiDifficulty.VeryHard)) return AiPolicy.Improved20;
+    if (!query.enemyOfLocal && query.level === AiDifficulty.VeryEasy) return AiPolicy.Improved20;
     return AiPolicy.Legacy1078;
 }
 // 전략 판본의 영어 이름("legacy"/"improved")이다. 로그·덤프·테스트 인자가 같은 이름을 쓴다. (2026-12-24 E3011)

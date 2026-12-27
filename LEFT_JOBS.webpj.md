@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-27, E3037까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작하고, 첫 실행 인트로 영상도 여섯 언어에서 나온다([E3035](docs/elecpj-intro-movie-3035-20261226.md), 네 언어의 영어 영상은 [E3036](docs/originals-free-build-20261227.md)). 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
+**현재 상태(2026-12-27, E3038까지).** webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작하고, 첫 실행 인트로 영상도 여섯 언어에서 나온다([E3035](docs/elecpj-intro-movie-3035-20261226.md), 네 언어의 영어 영상은 [E3036](docs/originals-free-build-20261227.md)). 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 나머지는 사용자 확인과 다른 장치가 필요한 일이라 전체 목표는 미완료다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
 
 **목적 변경(2026-12-27 사용자).** 프로젝트의 주 목적이 원본 복각에서 버그 수정·경험 개선·새 콘텐츠 추가로 바뀌었다([공통 기준](LEFT_JOBS.md#project-purpose)). webpj의 복각은 사실상 끝났고 캠페인 스테이지 플레이도 마쳤다는 사용자 판단에 따라, 원본과의 동일성만을 위한 새 작업은 만들지 않는다. 지금 등록된 버그·개선 작업은 아래 표가 전부이고, 새 콘텐츠는 정해진 항목이 아직 없다. elecpj는 웹 소스를 공유하므로 같은 기준을 쓰며, 멀티플레이의 두 PC 확인은 그대로 남는다. dotnetpj에서 드러난 [체감 차이](LEFT_JOBS.dotnetpj.md#dn-experience)가 웹에도 있는지는 확인하지 않았다. FSR 3.1은 dotnetpj 전용이다. E3037은 프랑스어·스페인어·일본어에서 유닛 정보 창이 비던 번역표 결함을 고쳤다([근거](docs/dotnet-canon-2486-20261227.md)).
 
@@ -285,7 +285,7 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 ### 0.16 난이도 체계 변경(webpj·elecpj, 2026-12-20 사용자 요청) — 완료 E2817~E2824
 
 - [x] **WB-DIFF-01·WB-DIFF-1·2·03·EL-DIFF-1.** 5단계(기본 보통) 수치·적 AI/간헐천, 양 끝 난이도 숨김과 공식 결과 해금·Reset All, cpppj 호환 `options.cfg`, 새 Windows x64 ZIP 4회 실행, 실제 1-3 패배 뒤 아주 쉬움 해금(아주 어려움 해금은 최종 미션 자연 완주라 UV-6). [공통 표](LEFT_JOBS.md#difficulty-system-change) · [공통 계약](docs/difficulty-contract-20261221.md) · [해금](docs/webpj-difficulty-unlock-2820-20261221.md) · [Electron](docs/elecpj-difficulty-package-2821-20261221.md)
-- [ ] **WB-DIFF-4·EL-DIFF-2 2026-12-27 추가 정책 대조.** cpppj CP-DIFF-4~8의 [최신 계약](docs/difficulty-contract-20261221.md)을 따른다. 완료 기준: 아주 어려움 적 채취 +2, 쉬움/아주 쉬움의 플레이어·동맹 시작 +1000/+2000, 아주 쉬움 일반 동맹의 개선 AI를 메인 Options 기준으로 적용하고, 스커미시 개별 적 난이도·제외 모드·중복 가산·숨김/해금·저장/Reset All 및 해당 판본 배포 검사를 통과한다. CP1586은 계산·계약 완료이며 cpppj의 실제 연결 결과는 후속 단위에서 갱신한다. 현재 병행 작업의 미커밋 구현은 완료로 세지 않았다.
+- [x] **WB-DIFF-4·EL-DIFF-2 2026-12-27 추가 정책.** E3038에서 끝났다. 아주 어려움 적 채취 +2, 쉬움/아주 쉬움의 플레이어·동맹 +1000/+2000, 아주 쉬움 동맹의 개선 AI를 메인 옵션 기준으로 적용했다. 튜토리얼 1~6의 플레이어 가산은 뺐다. 실제 Electron 창에서 다섯 난이도의 1-1과 스커미시 값을 확인했다. 남은 것은 다음 배포 ZIP의 확인이다. [근거](docs/dotnet-difficulty-2487-20261227.md)
 - 범위 구분: 한국어·일본어 글꼴의 일반 굵기 변경은 cpppj·dotnetpj만, 소스 전면 재점검과 DirectX 12/Vulkan 전환은 dotnetpj만 대상이다([DN 0.15](LEFT_JOBS.dotnetpj.md#next-user-requests-20261220)). webpj·elecpj의 글꼴은 현행을 유지한다.
 
 <a id="unit-production-cost-change"></a>

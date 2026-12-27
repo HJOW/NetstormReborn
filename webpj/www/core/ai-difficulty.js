@@ -77,14 +77,25 @@ export function difficultyGeyserCapacity(original, level, mission) {
     return original;
 }
 
-// 적 미션 AI의 시작 자금과 채취 목표만 가산한 사본이다. 일반 동맹에는 호출하지 않는다.
+// 플레이어와 동맹이 더 갖고 시작하는 스톰파워다. 아주 쉬움 2000, 쉬움 1000이고 나머지는 0이다. (2026-12-27 E3038: AGENTS.md 11차 변경)
+export function friendlyStartBonus(level) { return level === AiDifficulty.VeryEasy ? 2000 : level === AiDifficulty.Easy ? 1000 : 0; }
+
+// 동맹 AI 설정의 시작 자금에 friendlyStartBonus 를 더한 사본이다. signed DWORD 상한을 넘지 않으며 적 AI에는 호출하지 않는다. (2026-12-27 E3038)
+export function addAllyDifficultyMoney(settings, level) {
+    const { copy, view } = copyOf(settings, 'AI 동맹 자원: 설정은 600바이트여야 한다');
+    const bonus = friendlyStartBonus(level); // 단계별 시작 SP 가산액이다.
+    if (bonus) view.setInt32(START_MONEY_OFFSET, Math.min(2147483647, view.getInt32(START_MONEY_OFFSET, true) + bonus), true);
+    return copy;
+}
+
+// 적 미션 AI의 시작 자금과 채취 목표(어려움 +1, 아주 어려움 +2)를 가산한 사본이다. 일반 동맹에는 호출하지 않는다. (2026-12-27 E3038: 아주 어려움을 +1에서 +2로 바꿈)
 export function addEnemyDifficultyResources(settings, level) {
     const { copy, view } = copyOf(settings, 'AI 적 자원: 설정은 600바이트여야 한다');
     const bonus = level === AiDifficulty.Hard ? 1000 : level === AiDifficulty.VeryHard ? 2000 : 0; // 단계별 시작 SP 가산액이다.
     if (!bonus) return copy;
     view.setInt32(START_MONEY_OFFSET, Math.min(2147483647, view.getInt32(START_MONEY_OFFSET, true) + bonus), true);
     const collectors = view.getInt32(COLLECTORS_OFFSET, true); // 음수 오류값과 signed 상한은 유지한다.
-    if (collectors >= 0 && collectors < 2147483647) view.setInt32(COLLECTORS_OFFSET, collectors + 1, true);
+    if (collectors >= 0) view.setInt32(COLLECTORS_OFFSET, Math.min(2147483647, collectors + (level === AiDifficulty.VeryHard ? 2 : 1)), true);
     return copy;
 }
 

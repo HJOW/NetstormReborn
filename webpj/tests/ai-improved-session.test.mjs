@@ -98,11 +98,11 @@ test('개선 AI Session: 편집·LAN/메타는 미션 서비스를 읽지 않고
     // 범위 밖 owner/로컬은 동맹표를 읽지 않고 기존 전략이다.
     assert.equal(aiPolicyFor(owner(), 9, settings(false)), AiPolicy.Legacy1078);
     assert.equal(aiPolicyFor(owner({ playerState: { battleOwner: 9 } }), 2, settings(false)), AiPolicy.Legacy1078);
-    // 일반 실행(테스트 서비스 없음)의 난이도 규칙: 어려움 3·아주 어려움 5만 개선이고 아주 쉬움 4는 기존이다. 동맹은 어느 난이도에서도 기존이다.
+    // 일반 실행(테스트 서비스 없음)의 난이도 규칙: 어려움 3·아주 어려움 5만 개선이고 아주 쉬움 4는 기존이다. 동맹은 아주 쉬움 4만 개선이다. (동맹은 2026-12-27 E3038)
     for (const [value, expected] of [[0, 0], [1, 0], [2, 0], [3, 1], [4, 0], [5, 1], [99, 0]]) {
-        const normal = owner({ services: { missionOutcome: { demo: () => 0 }, ai: { difficulty: (who, enemy) => (enemy ? value : 0) } } });
+        const normal = owner({ services: { missionOutcome: { demo: () => 0 }, ai: { difficulty: (who, enemy) => (enemy ? value : 0), friendlyDifficulty: () => value } } });
         assert.equal(aiPolicyFor(normal, 2, settings(false)), expected ? AiPolicy.Improved20 : AiPolicy.Legacy1078, `적 난이도 ${value}`);
-        assert.equal(aiPolicyFor(normal, 3, settings(true)), AiPolicy.Legacy1078, `동맹 난이도 ${value}`);
+        assert.equal(aiPolicyFor(normal, 3, settings(true)), value === 4 ? AiPolicy.Improved20 : AiPolicy.Legacy1078, `동맹 난이도 ${value}`);
     }
     assert.ok(parseAiPolicyName('x', 'LEGACY') === AiPolicy.Legacy1078 && parseAiPolicyName('x', 'improved') === AiPolicy.Improved20 && parseAiPolicyName('x', undefined) === null);
     assert.throws(() => parseAiPolicyName('enemyPolicy', 'smart'), RangeError);

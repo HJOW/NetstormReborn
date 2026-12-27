@@ -1464,7 +1464,9 @@ export class Netstorm {
             skirmishWorld: () => this._skirmishPlan };
         bindCampaignAiClientServices({ configuration: () => this._gameData, languageNumber: () => originalLanguageNumber(this._gameData?.language ?? this.options.language),
             translate: (text) => this._resources.translate(text), encodeDisplayText: (text) => displayTextCodec.encode(text),
-            decodeDisplayText: (bytes) => displayTextCodec.decode(bytes), chatChannels: () => this._clientChatChannels }, services.ai);
+            decodeDisplayText: (bytes) => displayTextCodec.decode(bytes), chatChannels: () => this._clientChatChannels,
+            // 데모와 편집기의 Test Battle은 쉬움 계열의 플레이어·동맹 가산에서 뺀다. (2026-12-27 E3038)
+            friendlyMission: () => { const runtime = this._clientGuide?.current()?.runtime; return Boolean(runtime) && !runtime.gate.demo && !runtime.mode64; } }, services.ai);
         // 섬 피격·사제 방어와 생산 자금 안내는 같은 현재 Tell 창을, Factory 연구 도움말(0x03000080 kind=0)은 현재 도움말 창을 사용한다. (2026-11-24 WB04-E1328: 누락된 factoryHelp·removeConnectionStatus·templateStateBytes 연결)
         services.factoryTell = (section) => this._openTell(section);
         services.factoryHelp = (section) => { this._closeCampaignPopups(); this._openHelp(section); };

@@ -85,6 +85,11 @@ test('캠페인 Client AI: 실제 설정·로컬 치환·채팅·난이도', () 
     data.setInt('skirmishRun', 1); data.setInt('skirmishAiCount', 20); data.setInt('skirmishAi2Diff', 1);
     assert.equal(ai.skirmishPlayers(), 8); assert.equal(ai.difficulty(2, false), 1); assert.equal(ai.difficulty(1, true), 3);
     data.setInt('skirmishAiCount', -3); assert.equal(ai.skirmishPlayers(), 2);
+    // 플레이어와 동맹은 스커미시에서도 메인 옵션을 쓰며 잠긴 아주 쉬움은 보통이다. (2026-12-27 E3038)
+    assert.equal(ai.friendlyDifficulty(), 3);
+    data.setInt('difficulty', 4); assert.equal(ai.friendlyDifficulty(), 2);
+    data.setInt('difficultyVeryEasyUnlocked', 1); assert.equal(ai.friendlyDifficulty(), 4);
+    client.friendlyMission = () => false; assert.equal(ai.friendlyDifficulty(), 0);
     assert.throws(() => ai.names.translate('가'), /원문 바이트 범위/);
 });
 

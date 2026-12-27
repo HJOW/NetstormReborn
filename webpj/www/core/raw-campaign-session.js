@@ -1593,6 +1593,18 @@ export class RawCampaignSession {
         const mask = new DataView(o.players.buffer, o.players.byteOffset, o.players.byteLength).getUint32(local * 180 + 0x54, true); // 현재 로컬 동맹 마스크다.
         return isAiEnemyOfLocal(owner, local, mask, settings) ? o.services.ai.difficulty(owner, true) : 0;
     }
+    // 로컬 플레이어나 동맹 AI에 적용할 난이도 저장값이다. settings 는 생성 직전의 동맹 AI 설정이며 로컬 자신이면 주지 않는다.
+    // 데모·편집·LAN/메타·Test Battle·적이면 0(보통)이다. (2026-12-27 E3038: AGENTS.md 11차의 플레이어·동맹 시작 자금)
+    friendlyMissionDifficulty(owner, settings = null) {
+        const o = this.#live(), local = o.playerState.battleOwner; // 같은 현재 Player와 생성 전 동맹 설정을 사용한다.
+        if (!o.loaded || typeof o.services.ai.friendlyDifficulty !== 'function' || (o.services.installMode !== undefined && o.services.installMode !== 'campaign') || !o.globals.missionPost
+            || o.globals.editor || o.services.missionOutcome.demo() !== 0 || owner < 1 || owner >= 9 || local < 1 || local >= 9) return 0;
+        if (owner !== local) {
+            const mask = new DataView(o.players.buffer, o.players.byteOffset, o.players.byteLength).getUint32(local * 180 + 0x54, true); // 현재 로컬 동맹 마스크다.
+            if (!settings || isAiEnemyOfLocal(owner, local, mask, settings)) return 0;
+        }
+        return o.services.ai.friendlyDifficulty();
+    }
     // 일반 AI 설정과 객체 이전을 현재 Session에서 실행한다.
     makeAi(owner) { makeCampaignAi(this.#live(), owner); }
     // 현재 생존 AI 지갑에 원본 직접 명령을 실행한다.
