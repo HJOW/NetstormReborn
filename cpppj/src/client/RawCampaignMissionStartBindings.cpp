@@ -40,7 +40,8 @@ o::MissionStartHooks RawCampaignMissionStartBindings::Hooks() {
     hooks.gameSeconds=[this] { return effects_.gameSeconds(); };
     hooks.setSp=[this](std::uint32_t owner,float money) {
         // 현재 SP가 아니라 대본 기본 자금에만 가산해 재시작·로컬 시험용 AI 생성에서 누적하지 않는다.
-        money+=static_cast<float>(o::FriendlyDifficultyStartBonus(o::AiDifficultyFromValue(session_.FriendlyMissionDifficulty(owner))));
+        const auto name=o::AsciiLower(script_.Name());const bool tutorial=name.size()==9 && name.starts_with("tutorial") && name.back()>='1' && name.back()<='6'; // 2026-12-27 사용자 결정: SP 수집 수업을 보존하도록 공식 튜토리얼 1~6은 플레이어 가산에서 제외한다.
+        if (!tutorial) money+=static_cast<float>(o::FriendlyDifficultyStartBonus(o::AiDifficultyFromValue(session_.FriendlyMissionDifficulty(owner))));
         // 테스트 전용: --test-start-sp가 있으면 myStartMoney 대신 지정한 로컬 시작 SP를 쓴다(2026-11-14 추가). 일반 실행은 원본 값 그대로다.
         if (const auto* test=TestPlay();test && test->startSp && owner==session_.LocalOwner()) money=static_cast<float>(*test->startSp);
         session_.SetSp(owner,money);

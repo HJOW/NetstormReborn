@@ -3,6 +3,7 @@
 // (2026-11-14 사용자 요청: 아군 AI 자동 플레이 테스트 기능 추가와 함께 신규 작성)
 #include "DudeSpawnSupport.h"
 #include "client/CampaignTestPlay.h"
+#include "client/ClientGameplayGlobals.h" // 모드 제외 검사는 실제 Session이 빌린 같은 editor 전역을 사용한다.
 #include "client/DifficultyUnlockPersistence.h"
 #include "client/ClientOptionsFile.h"
 #include "client/TypeFileRead.h" // 제품도 기존 TYPE 일반 파일과 실제 Native 읽기를 통해 단가를 얻는다.
@@ -112,7 +113,7 @@ struct StartedMission {
     std::array<std::string, 9> plans; // owner별 20차 전략 관측 한 줄이다. AI가 없으면 빈 문자열이다(2026-12-24 추가).
 };
 // 지정 미션을 일반 캠페인(비데모)으로 시작한다. test가 있으면 UberGump와 같은 방식으로 난이도 조회와 Start 효과에 연결한다.
-StartedMission StartMission(std::string_view name, const std::optional<CampaignTestPlayOptions>& test, const std::vector<std::string>& probeTechnology, std::uint32_t optionDifficulty = 0, bool repeatStart = false) {
+StartedMission StartMission(std::string_view name, const std::optional<CampaignTestPlayOptions>& test, const std::vector<std::string>& probeTechnology, std::uint32_t optionDifficulty = 0, bool repeatStart = false, std::uint32_t excludedMode = 0) {
     const auto& assets = netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
     ConfigInterface config([&](std::string_view path) { return assets.files.TryRead(path); }); ConfigureStart(config); MissionScript script(config, name); CHECK(script.Loaded());
     auto fort = FortTemplate::Parse(assets.files.Read(script.FortPath()), assets.game.TypeTable()); TestPlayExternal external; external.optionDifficulty = optionDifficulty;
@@ -121,10 +122,12 @@ StartedMission StartMission(std::string_view name, const std::optional<CampaignT
         ~ConfiguredTestPlay() { ConfigureCampaignTestPlay(CampaignTestPlayOptions{}); }
     } configured(test);
     auto services = external.Services();
+    const auto gameplay = std::make_shared<ClientGameplayGlobals>(); services.gameplayGlobals = gameplay; // 실제 편집 전역의 주소를 Session과 공유한다.
     if (test) services.ai.difficulty = WrapCampaignTestPlayDifficulty(*test, std::move(services.ai.difficulty)); // UberGump의 적격 미션 연결과 같다.
     RawCampaignSession session(assets.game, assets.files, std::move(fort), script.FortName(), std::move(services)); session.Load();
     MissionFrameGateState gate; MissionStartState state; MissionStartGlobals globals; MissionAiSettingsState ai;
     auto effects = external.Effects(gate); if (test) effects.testPlay = *test;
+    gate.demo = excludedMode == 1 ? 1U : 0U; gameplay->world.editor = excludedMode == 2 ? 1U : 0U; // 준비된 실제 Session에 데모/편집 Start 입력을 공급한다.
     RawCampaignMissionStartBindings start(session, script, gate, state, globals, ai, std::move(effects));
     start.Start(); CHECK(gate.started == 1);
     if (repeatStart) start.Start(); // 새 시작 대본을 다시 적용해도 현재 지갑에 보너스가 누적되지 않아야 한다.
@@ -338,6 +341,29 @@ TEST_CASE(CampaignTestPlay_FriendlyDifficultyStartMoney) {
     CHECK(Dword(played.bodies[2], 0x2d8) == Dword(baseline.bodies[2], 0x2d8) + 2000);
     test.startSp = 777;
     CHECK(StartMission("GuardMyBack", test, {}, 4).localSp == 777); // 명시 시작 SP가 메인 보너스보다 우선한다.
+}
+// 공식 튜토리얼 1~6은 SP 수집 수업을 보존하도록 플레이어 시작 보너스를 받지 않는다.
+TEST_CASE(CampaignTestPlay_TutorialsKeepScriptedStartMoney) {
+    // 독립 대본 감사값과 쉬움·아주 쉬움의 실제 Start를 모두 비교한다.
+    for (const auto [name, expected] : {std::pair{"Tutorial1",0.0F},{"Tutorial2",10000.0F},{"Tutorial3",2000.0F},{"Tutorial4",2000.0F},{"Tutorial5",4000.0F},{"Tutorial6",7500.0F}}) {
+        // 두 쉬움 단계 모두 기본 자금을 보존해야 한다.
+        for (const auto level : {1U,4U}) CHECK(StartMission(name,std::nullopt,{},level).localSp==expected);
+    }
+}
+// 데모·편집/Test Battle의 실제 Start에는 아주 쉬움의 새 아군 자금·전략이 유입되지 않는다.
+TEST_CASE(CampaignTestPlay_FriendlyPolicyExcludedModes) {
+    // 같은 미션의 보통과 아주 쉬움을 각각 실제 데모와 편집 전역으로 시작한다.
+    for (const auto mode : {1U, 2U}) {
+        const auto normal = StartMission("GuardMyBack", std::nullopt, {}, 2, false, mode);
+        const auto easy = StartMission("GuardMyBack", std::nullopt, {}, 4, false, mode);
+        CHECK(normal.localSp == easy.localSp);
+        // 존재하는 AI 지갑과 전략은 모드별 보통 기준선과 같아야 한다.
+        for (std::uint32_t owner = 1; owner < 9; ++owner) {
+            CHECK(normal.bodies[owner].empty() == easy.bodies[owner].empty());
+            if (!easy.bodies[owner].empty()) CHECK(Dword(normal.bodies[owner],0x2d8) == Dword(easy.bodies[owner],0x2d8)); // 새 정책의 지갑을 비교한다. 기존 편집 입력의 주기/수량 조정은 이 자금 검사의 대상이 아니다.
+            if (!easy.plans[owner].empty()) CHECK(easy.plans[owner].starts_with("legacy\t"));
+        }
+    }
 }
 // 관전 카메라: 첫 표본은 기준만 기록하고, 피해가 모인 곳의 가중 중심을 고르며, 작은 소모는 무시한다.
 TEST_CASE(CampaignTestSpectator_PicksHeaviestBattle) {
