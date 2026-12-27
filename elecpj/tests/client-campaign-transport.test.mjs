@@ -82,6 +82,7 @@ test('같은 실제 기록 FILE의 방향0이 현재 전체 Session보다 먼저
         let peer; await until(() => { const accepted = s.listener.accept(); if (accepted.result === 1) { peer = accepted.device; s.peers.push(peer); return true; } return false; }); wire.poll(); events.length = 0;
         const node = wire.connection(9), packet = Uint8Array.of(1, 0x42, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0); assert.equal(peer.send(packet), packet.length); await until(() => { wire.poll(); return events.length >= 2; }); assert.deepEqual(events, ['record', 'session']); events.length = 0;
         assert.equal(wire.send(9, packet), true); wire.flush(); await until(() => { wire.flush(); return events.length > 0; }); assert.deepEqual(events, ['send']); events.length = 0; assert.equal(node.execution.ledger, s.app._clientConnections.executionLedger());
+        s.world.isLive = () => false; wire.dispatch.hooks.record(node, packet, packet.length); delete s.world.isLive; assert.deepEqual(events, ['record']); events.length = 0; // 반납한 World는 건너뛰고 기록만 남긴다. (2026-12-28 E3043)
         reject = true; assert.throws(() => wire.dispatch.hooks.record(node, packet, packet.length), /실제 기록 경계 실패/u); assert.deepEqual(events, ['record']);
     } finally { record.write = write; session.recordConnectionPacket = receive; await finish(s, wires); }
 });

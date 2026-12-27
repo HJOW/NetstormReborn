@@ -40,7 +40,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | Single-player missions (campaign, tutorial, demo) | ✅ | ◐ enter and play; completion not verified | ✅ | ✅ |
 | Edit and scenario editing | ✅ | ✅ map and scenario editing, Test Battle | — | ◐ usable; unit and bridge placement left to the user's check |
 | Skirmish | ✅ | ◐ setup, start and enemy AI; combat and outcome not verified | ✅ | ✅ |
-| Local TCP/IP multiplayer (including entering a server IP address) | ✅ | ◐ battles and reconnecting against cpppj and elecpj; two PCs not checked | — | ◐ battles, reconnecting and cross-play; two PCs not checked |
+| Local TCP/IP multiplayer (including entering a server IP address) | ✅ | ◐ battles and reconnecting against cpppj and elecpj; meta battles between Windows and Linux checked; two physical PCs not checked | — | ◐ battles, reconnecting and cross-play; meta battles between Windows and Linux checked; two physical PCs not checked |
 | Six languages (English, Korean, Japanese, German, French, Spanish) | ✅ | ✅ sentences not yet reviewed | ✅ | ✅ |
 | Five difficulty levels (including unlocking the hidden ones) | ✅ | ✅ unlocking through actual mission results not seen on screen yet | ✅ | ✅ |
 | Wide resolutions, full screen, FSR | ✅ | ✅ physical display and 4K not checked | ✅ fits the window (no settings) | ◐ FSR 1.0 and AA done; other GPUs and multi-monitor not checked |
@@ -62,7 +62,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 - **cpppj:** All permitted automated work is finished. The user's checks remain (natural playthrough, physical LAN, physical screen and sound, translated sentences, playing against the improved AI). Running CD 10.72, Korean glyph sharpness and a long-press substitute for piece rotation are on hold.
 - **dotnetpj:** On Linux x64, menus, missions, battles and opening a LAN room work; the intro movie and mods remain. Running on macOS also remains, and DLSS 4.5 is on hold. FSR 3.1 and FSR 1.0 can be chosen under Options → Upscaling Method. The user's checks also remain (playing missions through, playing the distribution build, translated sentences, a physical LAN).
 - **webpj:** All work that can be done automatically is finished. A new public deployment and the user's checks remain (completion of some missions, translated sentences, physical display and sound, real touch devices).
-- **elecpj:** Nearly all work that can be done automatically is finished. Meta battles on two PCs, connections from another network, FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks of unit and bridge editing and of play remain.
+- **elecpj:** Nearly all work that can be done automatically is finished. Connections from another network, FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks of unit and bridge editing and of play remain.
 
 ## Recent shared fixes
 

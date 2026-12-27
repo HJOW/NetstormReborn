@@ -25,6 +25,17 @@ export function copyRootBytes(to,at,from) { if(!(from instanceof Uint8Array))thr
 export function putRootText(bytes,at,text) { const input=typeof text==='string'?new TextEncoder().encode(text):text;if(!(input instanceof Uint8Array))throw new TypeError('R CCh 실제 문자열 입력 필요');const end=input.indexOf(0),selected=input.subarray(0,end<0?input.length:end);copyRootBytes(bytes,at,selected);putRootField(bytes,at+selected.length,0,1); }
 // CCh444ba0은 version1 전체BYTE를 쓰므로 Transport의 BYTE0 보존 헤더와 구별한다.
 export function writeRootChallengeHeader(bytes,type,length) { putRootField(bytes,0,1,1);putRootField(bytes,1,type,1);putRootField(bytes,2,length,2); }
+// 두 참가자 중 앞쪽만 이 서버와 같은 PC(127.0.0.1)에서 들어왔는지 본다. 이때만 주소를 바꿔 알려야 한다. (2026-12-28 E3043)
+export function rootNeedsReachableAddress(runtime,token,recipient) { const loopback=(id)=>{const address=runtime._transport.connection(id).address;return readRootField(address,0,2)===2&&readRootField(address,4)===0x0100007f;};return loopback(token)&&!loopback(recipient); }
+// 참가자의 접속 주소를 받는 쪽이 실제로 닿을 수 있는 문자열로 만든다. 사용: rootReachableAddress(runtime, 참가자 token, 받는 쪽 token).
+// 방장은 자기 PC의 서버에 127.0.0.1로 들어오므로(CP1547) 그대로 알리면 다른 PC의 참가자가 자기 자신에게 접속한다.
+// 받는 쪽이 다른 PC면 그 참가자가 이 서버에 들어올 때 쓴 서버 쪽 주소를 쓰고, 그 주소가 없으면 서버의 LAN 주소를 쓴다. (2026-12-28 E3043)
+export function rootReachableAddress(runtime,token,recipient) {
+    const format=(address)=>needRootChallenge(runtime._hooks.addressText)(address,false),address=runtime._transport.connection(token).address;
+    if(!rootNeedsReachableAddress(runtime,token,recipient))return format(address);
+    const local=runtime._transport.socketLocalAddress(recipient);if(readRootField(local,0,2)===2&&readRootField(local,4)&&readRootField(local,4)!==0x0100007f)return format(local);
+    const own=address.slice();needRootChallenge(runtime._hooks.localAddress)(own);return format(own);
+}
 // 실제 ff allocator/최소4BYTE 헤더와 논리 길이를 분리한다. 선언 WORD는 원문처럼 절삭한다.
 export function rootChallengePacket(type,capacity,length=4) { if(!Number.isInteger(capacity)||capacity<4||capacity>0xffffffff)throw new RangeError('R CCh 실제 packet capacity');const bytes=new Uint8Array(capacity).fill(255);writeRootChallengeHeader(bytes,type,length);return bytes; }
 // 미작성 CRT 입력은 host의 동기 allocator에서 실제로 받아 복사한다. 임의0/난수로 성공을 합성하지 않는다.

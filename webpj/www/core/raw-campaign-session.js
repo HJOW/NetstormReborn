@@ -290,7 +290,7 @@ export class RawCampaignSession {
     // 현재 Player의 실제 기술 부모에 kind를 표시하며 중복 여부는 생산 본체가 판정한다.
     indicateTechnology(type) { const o = this.#live(); if (!o.production) throw new Error('현재 기술표시의 실제 생산/Player 부모 미설치'); o.production.indicateTechnology(type); }
     // 서버 표식이 있는 Player의 연결 비트부터 정리하고 미션/미확정 Player는 저장 장치 없이 반환한다.
-    // CPP 004b6560의 고정8행 뒤 실제 Login 재접속 저장을 실행한다. Login이 없으면 명시 오류이며 메타는 EL-9d다. (2026-12-09 WB04-E1859)
+    // CPP 004b6560의 고정8행 뒤 실제 Login 재접속 저장을 실행한다. 메타 지도는 저장을 미루고, 그 밖에 Login이 없으면 명시 오류다. (2026-12-09 WB04-E1859, 2026-12-28 E3043)
     saveServerFailure() {
         const o = this.#live(), view = new DataView(o.players.buffer, o.players.byteOffset, o.players.byteLength);
         // 원본의 고정 Player 1..8을 순서대로 갱신한다.
@@ -300,6 +300,8 @@ export class RawCampaignSession {
         }
         if (o.globals.missionPost || !o.playerState.playerKnown) return;
         if (this.#login) { this.#login.reconnectSaveDevices().saveReconnect(); return; }
+        // 메타 지도에는 Login이 없다. CPP WriteReconnect처럼 전투가 시작되기 전의 저장은 기록만 남기고 미룬다. (2026-12-28 WB E3043)
+        if (o.core.ownerMode.challenge) { o.services.player?.log?.(0x1d, 'Reconnect checkpoint deferred until battle start completes\n'); return; }
         throw new Error('서버 장애 저장의 실제 Login 없음');
     }
     // 현재 Player와 연결표를 사용해 접속 중인 각 대상에게 실제 2bh 상태를 보낸다.

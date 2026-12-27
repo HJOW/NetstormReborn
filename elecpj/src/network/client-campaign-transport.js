@@ -36,8 +36,8 @@ export function makeClientCampaignTransport(client, role, world, clock, channel,
         players: () => players.records(), now: () => clock.wallSeconds() >>> 0,
         // 송신 본문 복사 뒤 같은 기록 FILE에 방향1을 쓴다.
         sent: (connection, packet, length) => record.write(true, connection, packet, length),
-        // 방향0 기록을 먼저 실행하고 그 뒤 현재 전체 World/Session만 배송 구간에 빌린다.
-        record: (connection, packet, length) => { record.write(false, connection, packet, length); const current = runtime.deref(); if (current) current.session().recordConnectionPacket(connection, packet); },
+        // 방향0 기록을 먼저 실행하고 그 뒤 현재 전체 World/Session만 배송 구간에 빌린다. 전투를 떠난 뒤에도 같은 서버 연결을 메타가 이어 쓰므로 반납한 World는 건너뛴다(cpppj의 weak_ptr, 2026-12-28 E3043).
+        record: (connection, packet, length) => { record.write(false, connection, packet, length); const current = runtime.deref(); if (current?.isLive()) current.session().recordConnectionPacket(connection, packet); },
         // 원문 종료 표시/진단만 수행하고 물리 close/free는 실제 하위 owner에 남긴다.
         terminate: connection => { connection.flags |= 0x40; log('로컬 미션 연결 종료'); },
         // 노드 owner가 실제 큐/소켓을 닫은 위치의 진단이다.

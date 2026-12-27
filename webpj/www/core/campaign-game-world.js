@@ -96,6 +96,8 @@ export class CampaignGameWorld {
 
     // 반납한 World가 이전 Session이나 표시기를 다시 공개하지 못하게 한다.
     #live() { if (this.#disposed || !this.#session) throw new Error('반납한 캠페인 GameWorld'); return this.#session; }
+    // 아직 반납하지 않은 World인지 본다. 약하게 빌린 쪽이 cpppj weak_ptr::lock처럼 반납한 World를 건너뛸 때 쓴다. (2026-12-28 E3043)
+    isLive() { return !this.#disposed && Boolean(this.#session); }
     // 같은 실제 Session을 빌린다. 외곽이 더 오래 살아야 한다.
     session() { return this.#live(); }
     // 같은 Session의 풀·자산·신전 그림을 빌리는 표시기다.

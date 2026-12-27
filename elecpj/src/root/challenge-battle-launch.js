@@ -1,6 +1,6 @@
 // CCh 전투 시작/재배치의 현재 명단·접속 안내·연결 종료를 보존한다. 근거: cpppj/src/root/ChallengeBattleLaunch.cpp.
 import {RootChallengeDirectoryView} from './root-directory.js';
-import {readRootField as read,putRootField as put,copyRootBytes as copy,putRootText,rootChallengePacket as packet,writeRootChallengeHeader as header,supplyRootAllocationInput,needRootChallenge as need} from './challenge-detail.js';
+import {readRootField as read,putRootField as put,copyRootBytes as copy,putRootText,rootChallengePacket as packet,writeRootChallengeHeader as header,supplyRootAllocationInput,needRootChallenge as need,rootReachableAddress,rootNeedsReachableAddress} from './challenge-detail.js';
 
 // string은 현대 CPP UTF-8로, wire 문자열은 raw BYTE로 전달한다. 길이 검사는 첫NUL 뒤도 포함한다.
 function textBytes(text) { const bytes=typeof text==='string'?new TextEncoder().encode(text):text;if(!(bytes instanceof Uint8Array))throw new TypeError('R 전투 시작의 실제 주소 문자열 BYTE');return bytes; }
@@ -36,8 +36,8 @@ export async function rootStartBattle(runtime,challenge,battle) {
     // 같은 R process 난수를 정확히 네 번 소비해 큰BYTE부터 DWORD를 만든다.
     for(let byte=0;byte<4;byte++)seed=((seed<<8)|(runtime._random.next()&255))>>>0;
     put(launch,10,seed);if(!master)runtime.assertion('masterId',5273);await runtime.send(challenge,master,launch);const peer=runtime._transport.connection(connection(runtime,challenge,master)).address.slice();if(read(peer,0,2)===2&&read(peer,4)===0x0100007f)need(runtime._hooks.localAddress)(peer);const address=textBytes(need(runtime._hooks.addressText)(peer,false));if(address.length+1>30)throw new RangeError('R 전투 시작 주소의 실제30BYTE 범위');const connect=packet(0x1b,38,38);supplyRootAllocationInput(connect,runtime._hooks.allocate);header(connect,0x1b,38);putRootText(connect,8,address);put(connect,4,seed);
-    // master 자신을 포함한 현재 명단에1Bh를 전송한다.
-    for(let slot=0;slot<8;slot++){const member=read(record,0x20+slot*4);if(member)await runtime.send(challenge,member,connect);}
+    // master 자신을 포함한 현재 명단에1Bh를 전송한다. 방장이 서버 PC에 있으면 다른 PC의 참가자에게는 그 PC가 닿은 서버 주소를 적는다(2026-12-28 E3043).
+    for(let slot=0;slot<8;slot++){const member=read(record,0x20+slot*4);if(!member)continue;const target=connection(runtime,challenge,member),origin=connection(runtime,challenge,master);if(rootNeedsReachableAddress(runtime,origin,target))putRootText(connect,8,rootReachableAddress(runtime,origin,target));else putRootText(connect,8,address);await runtime.send(challenge,member,connect);}
     // 해당 전투뿐 아니라 CCh0..39의 현재 모든 연결을 먼저 flush한다.
     for(let participant=0;participant<40;participant++){const current=connection(runtime,challenge,participant);if(current)await runtime._transport.flush(current);}
     // 실제 종료가 명단을 지우므로 매번 현재 슬롯/연결을 읽는다.

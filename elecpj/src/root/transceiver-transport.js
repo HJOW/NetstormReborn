@@ -101,6 +101,8 @@ export class RootTransceiverTransport {
     socketFlags(token) { return this._get(token).socket.flags(); }
     // 마지막 실제 peer 조회 결과만 복사하고 새 OS 조회는 하지 않는다.
     socketPeerAddress(token) { return this._get(token).socket.peerAddress(); }
+    // 이 연결을 받은 서버 쪽 실제 주소다. 상대가 이 서버에 닿을 때 쓴 주소이며 다른 어댑터의 주소와 섞지 않는다. (2026-12-28 E3043)
+    socketLocalAddress(token) { return this._get(token).socket.localAddress(); }
     // 현재 Node/번호표를 유지하고 하위 Native close만 실행한다.
     closeSocket(token) { return this._get(token).socket.closeNative(); }
     // 원문 참조 인자의 읽기/쓰기를 명시 API로 표현한다. 실제 DWORD0/비영을 유지한다.

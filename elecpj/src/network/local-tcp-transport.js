@@ -144,7 +144,8 @@ export class LocalTcpTransport {
             node.wire=new TcpWireBuffer({io:device,active:()=>!node.retired&&!(connection.flags&CLOSED)&&device.isOpen(),ready:()=>node.connected&&!node.connecting&&(!node.admissionPolicy||node.notified),failed:(code)=>this.#fail(node,code),record:(bytes,length)=>this.#hooks.sent?.(connection,bytes,length)});this.#nodes.push(node);
             try{
                 node.token=this.#registry.track(connection,()=>this.#call(()=>{this.#closeSocket(node);this.#hooks.close(connection);}),()=>this.#call(()=>{this.#hooks.release(connection);connection.execution?.record('closed');connection.delayQueue?.dispose();connection.delayQueue=null;connection.delayed=false;node.retired=true;}),(packet)=>this.#sendPacket(connection.sender|0,packet,packet,node),()=>this.#readiness(node),()=>{
-                    if(device.hasPendingWrite())throw new Error('TCP buffered 전환 전 실제 write 완료를 소비해야 합니다.');connection.flags|=BUFFERED;node.wire.resetOutput();
+                    // CPP의 동기 send는 직전 응답을 이미 OS에 넘긴 뒤 전환한다. 여기서는 쓰기 완료가 늦게 오므로 보내는 중인 확정 바이트는 남기고 미확정 집합만 비운다. (2026-12-28 E3043)
+                    connection.flags|=BUFFERED;if(device.hasPendingWrite())node.wire.clearAggregate();else node.wire.resetOutput();
                 },()=>this.#call(()=>{node.wire.finalize();node.wire.drain();}),()=>this.#call(()=>this.#receiveNode(node)));
                 connection.execution=new PacketExecutionMark(this.#hooks.execution??null,this.#hooks.execution?.open(node.token,this.#hooks.executionChannel??'game',id<0,Boolean(node.admissionPolicy))??0);
                 if(id<0)connection.sender=this.#registry.accept(node.token)>>>0;else if(publish)this.#registry.publishConnect(id,node.token);else this.#registry.register(id,node.token);

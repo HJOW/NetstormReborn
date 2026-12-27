@@ -3267,8 +3267,8 @@ test('CampaignSession TheWarBegins: Client 연결 종료와 실제 Player 방송
 
 // 실제 Session의 연결 실패 정리와 Player 방송은 같은 현재 기록을 사용한다.
 test('CampaignSession TheWarBegins: 연결 실패 정리와 현재 Player 방송', () => {
-    const players = new ClientPlayerRecords(), registry = new ClientConnectionGlobals(), sent = [];
-    const { s } = scene({ playerRecords: players, connectionRegistry: registry });
+    const players = new ClientPlayerRecords(), registry = new ClientConnectionGlobals(), gameplay = new ClientGameplayGlobals(), sent = [];
+    const { s } = scene({ playerRecords: players, connectionRegistry: registry, gameplayGlobals: gameplay });
     try {
         s.load(); const core = s.core(), bytes = players.records(), view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
         view.setUint32(180 + 0x50, 0x49, true); view.setUint32(2 * 180 + 0x50, 1, true); view.setUint32(3 * 180 + 0x50, 1, true);
@@ -3276,6 +3276,10 @@ test('CampaignSession TheWarBegins: 연결 실패 정리와 현재 Player 방송
         s.saveServerFailure(); assert.equal(view.getUint32(180 + 0x50, true), 0x108);
         core.processState.server = true;
         registry.sendMutable = (target, packet, current) => { assert.equal(current, bytes); sent.push([target, packet.slice()]); view.setUint32(3 * 180 + 0x50, 0, true); };
+        // 메타 지도에는 Login이 없으므로 전투 전 저장은 기록만 남기고 미룬다. (2026-12-28 E3043)
+        const play = gameplay.player, saved = [play.playerKnown, gameplay.world.missionPost]; play.playerKnown = 1; gameplay.world.missionPost = false;
+        assert.throws(() => s.saveServerFailure(), /Login 없음/); core.ownerMode.challenge = true; assert.doesNotThrow(() => s.saveServerFailure());
+        core.ownerMode.challenge = false; [play.playerKnown, gameplay.world.missionPost] = saved;
         s.broadcastConnectionPlayer(1);
         assert.equal(sent.length, 1); assert.equal(sent[0][0], 2); assert.equal(sent[0][1][1], 0x2b); assert.equal(sent[0][1][0x32], 1);
     } finally { s.dispose(); }

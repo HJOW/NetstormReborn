@@ -52,8 +52,8 @@
 | 제품·배포 | 제품·ZIP 1590, 저장소 원천 2,114항목 전수·설치 파일 불변·압축 해제본 난이도/스커미시/튜토리얼 10경로·QuickJS 6/6. [해시](#baseline-values) |
 | 회귀 | 최종 코드 기본 전체 5,574/5,574(1590)·실패 0, 집중 32/32. CM-BSOD-1은 전체 11회 충돌 0·사용자 결정으로 추가 관찰 종료. 선택형·GUI 전체의 최신 반복 실행을 뜻하지 않는다. |
 | LAN | 한 PC에서 상대 봇·재접속·서버 인수·건설·기존 ID 복구·직접 IP·희생·랭크까지 확인. **D9: 새 ID 중도 참가는 추가하지 않는다.** [봇 안내](docs/testing/cpp-lan-opponent-guide.md) |
-| DN | 제품 2.492. 첫 작업은 플레이 경험 재대조이고 FSR 3.1과 Linux x64도 작업 대상이다(2026-12-27). CP1577·1579 반영, 일본어 글꼴·새 ZIP·`moddev` 동봉 완료. 정기 전체 회귀 2.479 실패 0(11,687). [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
-| WB·EL | E3042. Linux x64는 배포본에서 플레이·편집·LAN을 확인했고 사람이 듣는 소리만 남았다. CP1577·1579와 대응표 후속은 E3027·E3029 완료. EL 모드 문서 배포는 E3031 완료, Electron 전체 4,131/4,131. 남은 것은 종료 지연 관찰·두 PC/실물 검증·사용자 확인이다. [WB·EL 재개 순서](LEFT_JOBS.webpj.md#next) |
+| DN | 제품 2.493. 첫 작업은 플레이 경험 재대조이고 FSR 3.1과 Linux x64도 작업 대상이다(2026-12-27). CP1577·1579 반영, 일본어 글꼴·새 ZIP·`moddev` 동봉 완료. 정기 전체 회귀 2.479 실패 0(11,687). [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
+| WB·EL | E3043. Linux x64는 배포본에서 플레이·편집·LAN을 확인했고 사람이 듣는 소리만 남았다. CP1577·1579와 대응표 후속은 E3027·E3029 완료. EL 모드 문서 배포는 E3031 완료, Electron 전체 4,131/4,131. 두 컴퓨터의 메타 전투 시작·복귀를 확인했다([E3043](docs/elecpj-meta-two-pc-3043-20261228.md)). 남은 것은 전투 결과 배경·종료 지연 관찰·실물 검증·사용자 확인이다. [WB·EL 재개 순서](LEFT_JOBS.webpj.md#next) |
 
 **현행 지침.** AGENTS.md는 **`7e3c5b148`(2026-12-27, 난이도 정책 변경)**이 최신이다. 쉬움·아주 쉬움의 플레이어/동맹 시작 자금 가산, 아주 쉬움 동맹 개선 AI, 아주 어려움 채취 유닛 +2를 [0.17](#difficulty-system-change)과 CP-DIFF-4~9에서 완료했다. 이전의 구체적 사용자 결정은 취소 지시가 없는 한 유지한다. cpppj의 설정·진행·fort/english·LAN 패킷이나 공통 복원 동작이 바뀌면 DN·WB/EL 대응 파일을 대조하고 각 인계에 후속을 등록한다.
 
@@ -397,6 +397,7 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 로컬 네트워크가 아닌 멀티플레이어 서버에도 `IPv4[:포트]`를 입력해 접속한다(CP-MPIP-1~3). 포트를 생략하면 `rootServerBasePort`를 쓰고 마지막 주소는 `options.cfg`의 `multiplayerServerAddress`에 저장한다. 기존 UDP 검색은 그대로 두며, 실패하거나 15초 동안 응답이 없으면 안내 뒤 돌아온다. [접속](docs/testing/cpp-direct-server-1561-20261224.md)·[감사](docs/testing/cpp-stage3-audit-1568-20261224.md)
 
 - **서버의 원격 수락.** cpppj `R.exe`는 `rootAllowRemoteConnections=1`일 때만 다른 네트워크의 참가자를 받는다(기본 0, [1562](docs/exe/cpp-remote-root-server-1562-20261224.md)). elecpj 서버는 2026-12-26 결정으로 다른 네트워크 참가자도 받는다([0.2](#user-decisions-20261226)).
+- [ ] <a id="cp-metaaddr-1"></a>**CP-METAADDR-1 다른 PC에 알리는 방장 주소.** 방장이 자기 PC의 `R.exe`에 `127.0.0.1`로 접속하므로([1547](docs/testing/cpp-local-self-connect-1547-20261223.md)) 서버가 그 주소를 참가자에게 그대로 알린다(`cpppj/src/root/ChallengeLogin.cpp`·`ChallengeParticipants.cpp`). 다른 PC의 cpppj 참가자는 자기 자신에게 접속해 메타 전투가 시작되지 않는다. 완료 기준: 서버가 받는 쪽이 닿은 서버 주소로 알리거나 참가자가 서버 주소로 바꿔 접속하고, 두 컴퓨터에서 연결 목록의 상대 주소가 서버 PC임을 확인한다. elecpj·dotnetpj는 [E3043·2.493](docs/elecpj-meta-two-pc-3043-20261228.md)에서 두 방법 중 자기 몫을 넣었다(cpppj 소스는 손대지 않음).
 - **다른 판본.** DN 2.439([DN-MPIP-1](LEFT_JOBS.dotnetpj.md#mp-server-ip))와 elecpj E3007([EL-MPIP-1](LEFT_JOBS.webpj.md#mp-server-ip))이 같은 화면·옵션 키로 넣었다. 실물 WAN은 사용자 확인이다.
 
 <a id="ai-improvement-stage20"></a>

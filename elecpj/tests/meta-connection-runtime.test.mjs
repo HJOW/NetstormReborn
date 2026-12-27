@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {MessageChannel} from 'node:worker_threads';
 import {createHash} from 'node:crypto';
-import {MetaConnectionRuntime} from '../src/network/meta-connection-runtime.js';
+import {MetaConnectionRuntime,reachableMasterAddress} from '../src/network/meta-connection-runtime.js';
 import {DirectMetaServer} from '../src/network/direct-meta-server.js';
 
 // 실제 메타 Runtime 전송표에 참가자 추가의 관측·버전·가변 길이가 설치된다.
@@ -205,4 +205,13 @@ test('같은 Client 연결 owner는 현재 동기화·장부·지연·Source를 
 test('실제 TCP10의 Meta→Composite 최신 Source와 원래 weak 배송값을 보존하고 Node 뒤 listener를 정리한다',async(t)=>{
     const s=scene(t),listener=s.socket();assert.equal(await listener.listen(0),true);const address=listener.localAddress(),port=address[2]<<8|address[3],runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui)),sources=s.connections.packetSources();assert.throws(()=>sources.publishMeta({sharedNetwork:()=>runtime.sharedNetwork()}),/실제 Meta/u);assert.throws(()=>sources.publishComposite(runtime),/실제 Composite/u);assert.equal(await runtime.connect('127.0.0.1',port,0),true);const peer=s.adopt(await until(()=>{const result=listener.accept();return result.result===1?result.device:null;}));await until(()=>{runtime.pump();return runtime.sharedNetwork().tcp.status(10)>0;});const network=runtime.sharedNetwork(),node=network.tcp.connection(10);assert.equal(sources.resolve(node),null);sources.publishMeta(runtime);let selected=sources.resolve(node);assert.equal(selected.meta,runtime);assert.equal(selected.device,runtime);assert.equal(selected.network.tcp,network.tcp);const pending=new WeakNativeBattleSource(selected),fake=new PacketConnection({sender:10});assert.equal(sources.resolve(fake),null);node.depth++;assert.throws(()=>s.connections.shutdownDevices(),/배송/u);node.depth--;assert.equal(sources.resolve(node).device,runtime);
     const events=[],hooks={now:()=>1,record:()=>{},terminate:(connection)=>{connection.flags|=0x40;},close:()=>events.push('close'),release:()=>events.push('release')},composite=s.own(new ElectronCompositeMissionTransport('LanClient',s.players.records(),s.game.server(),hooks,s.connections,{},s.channel,network));composite.bindMetaSource(runtime);sources.publishComposite(composite);selected=sources.resolve(node);assert.equal(selected.device,composite);assert.equal(selected.meta,runtime);assert.equal(selected.network.composite,composite);assert.equal(pending.lock().device,runtime);assert.equal(pending.lock().network.tcp,network.tcp);const close=network.tcp.closeAll.bind(network.tcp);network.tcp.closeAll=()=>{assert.equal(s.connections.bindings.size,0);assert.equal(sources.resolve(node).device,composite);events.push('listener');close();};try{s.connections.shutdownDevices();}finally{network.tcp.closeAll=close;}assert.deepEqual(events,['close','release','listener','listener']);assert.equal(sources.resolve(node),null);assert.equal(s.connections.bindings.size,0);assert.equal(s.ledger.read().count,1);assert.equal(s.ledger.read().nodes[0].closed,true);await until(()=>peer.receive(new Uint8Array(1))===-1);assert.equal(s.game.player.playerKnown,0);assert.deepEqual(s.players.records(),s.playersBefore);
+});
+
+// cpppj R.exe가 알린 방장의 127.0.0.1을 다른 PC의 참가자가 서버 주소로 바꿔 쓰는지 본다. (2026-12-28 E3043)
+test('방장의 127.0.0.1은 서버가 다른 PC일 때만 서버 주소로 바꾼다',()=>{
+    const text=value=>new TextEncoder().encode(value+'\0'),server=(...ip)=>Uint8Array.of(2,0,0x4a,0x24,...ip,0,0,0,0,0,0,0,0,0,0,0,0),read=bytes=>new TextDecoder().decode(bytes);
+    const loopback=text('127.0.0.1'),other=text('192.168.0.7'),longer=text('127.0.0.10');
+    assert.equal(read(reachableMasterAddress(loopback,server(172,30,1,2))),'172.30.1.2\0');
+    assert.equal(reachableMasterAddress(loopback,server(127,0,0,1)),loopback);assert.equal(reachableMasterAddress(loopback,new Uint8Array(20)),loopback); // 같은 PC의 서버와 연결 전에는 그대로 둔다.
+    assert.equal(reachableMasterAddress(other,server(172,30,1,2)),other);assert.equal(reachableMasterAddress(longer,server(172,30,1,2)),longer);
 });
