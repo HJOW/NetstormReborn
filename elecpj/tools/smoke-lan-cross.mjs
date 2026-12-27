@@ -354,8 +354,9 @@ async function dnWorkshopProduction(host,dn,state){
     const dnPriestNow=await host.page.evaluate(owner=>{const s=window.netstorm._campaignWorld.session(),slot=s.core().pool.slot(s.findPriestParticipation(owner)),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{x:raw.getFloat32(14,true),y:raw.getFloat32(18,true)};},dnOwner);
     const p=await dnScreen(host,start,dnPriestNow);report.dnPriestScreen=p;const beforeDn=await objects(dnOwner);
     dnSend(dn,'5\tright\tscreen:'+p.x+','+p.y,...report.menuWorkshop.map(level=>'20\tclick\t#row:'+level.index));await sleep(3500);await dnSnap(dn,'dn-workshop-menu');
-    const placed=await dnPlace(dn,p,'workshop');assert.ok(placed,'DN 워크샾 배치 위치');
-    let workshop=null;await until(async()=>{const list=await objects(dnOwner);workshop=list.find(o=>!beforeDn.some(b=>b.sid===o.sid)&&o.type!==123);return Boolean(workshop);},30000,500);
+    // 불가 표시가 신전 뒤에 가리면 놓을 수 없는 자리를 고르므로, 누른 뒤 서버에 새 건물이 생겼는지 보고 아니면 다음 자리로 간다. (2026-12-28 DN 2.491)
+    let workshop=null;const findWorkshop=async()=>{const list=await objects(dnOwner);workshop=list.find(o=>!beforeDn.some(b=>b.sid===o.sid)&&o.type!==123);return Boolean(workshop);};
+    const placed=await dnPlace(dn,p,'workshop',()=>until(findWorkshop,8000,500).then(()=>true,()=>false));assert.ok(placed,'DN 워크샾 배치 위치');
     const workshopSid=workshop.sid;await until(async()=>{const list=await objects(dnOwner);workshop=list.find(o=>o.sid===workshopSid);return Boolean(workshop)&&!workshop.building;},180000,1000);report.dnWorkshop=workshop;await dnSnap(dn,'dn-workshop-done');
     // 3) DN 워크샾 우클릭 → 생산 → 첫 유닛(DN 첫 생산 행은 원소별 목록이라 호스트와 다를 수 있어 새 서버 객체로 판정한다). 생산이 끝나면 재고 첫 칸을 집어 사제 주변에 배치한다.
     const w={x:placed.x,y:placed.y-8};report.dnWorkshopScreen=w;await dnSnap(dn,'dn-panel-before'); // 생산 전 왼쪽 패널(재고 아이콘 위치 차이 계산용)이다. // 건물 기준점은 사제와 달라 투영 차로 맞추지 않고, DN에서 배치를 누른 점(건물 자리)을 쓴다.
