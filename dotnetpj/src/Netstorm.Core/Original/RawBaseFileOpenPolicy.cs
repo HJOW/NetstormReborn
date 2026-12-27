@@ -53,7 +53,7 @@ public static class RawBaseFileOpenPolicy
     /// <summary>FileSpec→같은 Device 고리→실제 선택 순서/키/현재 suffix와 반납을 유지한다.</summary>
     public static void OpenBaseFileByPolicy(RawBaseFileState state, ReadOnlyMemory<byte> name, uint mode, uint create, RawFileName names, RawBaseFileIOHooks io, BaseFileOpenPolicyHooks hooks)
     {
-        using var spec = new FileSpecQuery(Text(name, true), hooks.Search); bool device = !names.Device(spec.Text).IsEmpty;
+        using var spec = new FileSpecQuery(Text(name, true), hooks.Search); bool device = !names.Device(spec.Text).IsEmpty || PortablePath.IsNativeAbsolute(name.Span);
         // 한 번 얻은 지역 메타데이터로 실제 archive FILE을 열고 성공 뒤에만 키를 설치한다.
         bool Archive(ReadOnlyMemory<byte> query, bool secondary)
         {

@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace Netstorm.Client.Host;
 
 /// <summary>MoviePcmOutput.cpp의 고정 WAVEHDR/청크·일곱 장치·실제 재생 커서 수명이다.</summary>
-public sealed unsafe class WindowsMoviePcmOutput : IDisposable
+public sealed unsafe class WindowsMoviePcmOutput : IMoviePcmOutput
 {
     /// <summary>원래 PCM의 한 비동기 청크와 OS가 보유하는 고정 헤더다.</summary>
     private sealed class Block : IDisposable

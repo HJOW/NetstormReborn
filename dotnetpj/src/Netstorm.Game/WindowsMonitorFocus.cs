@@ -17,7 +17,7 @@ public static class WindowsMonitorFocus
     public static bool IsFocused(Func<nint> currentWindow)
     {
         ArgumentNullException.ThrowIfNull(currentWindow);
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("참가자 monitor 포커스는 Windows 전용입니다");
+        if (!OperatingSystem.IsWindows()) return SdlLibrary.HasFocus(currentWindow()); // 2026-12-27 R10-10(2.489)
         nint focused = GetFocus(); return focused == WindowsSdlWindow.NativeHandle(currentWindow());
     }
 
@@ -25,7 +25,7 @@ public static class WindowsMonitorFocus
     public static void Focus(Func<nint> currentWindow)
     {
         ArgumentNullException.ThrowIfNull(currentWindow);
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("참가자 monitor 포커스는 Windows 전용입니다");
+        if (!OperatingSystem.IsWindows()) { SdlLibrary.Raise(currentWindow()); return; } // 2026-12-27 R10-10(2.489)
         _ = SetFocus(WindowsSdlWindow.NativeHandle(currentWindow()));
     }
 }

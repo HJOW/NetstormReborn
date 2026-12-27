@@ -25,18 +25,17 @@ public static class WindowsClientWindowOptions
         // 원문 변경 분기의 지역 const HWND를 같은 Interpret 호출 안에서 유지한다.
         nint Handle()
         {
-            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("옵션 창 효과는 Windows 전용입니다");
             if (!captured) { window = currentWindow(); captured = true; }
             return window;
         }
         return new()
         {
-            WindowRectangle = () => { _ = GetWindowRect(Handle(), out NativeRect value); return value.Value(); },
-            ClientRectangle = () => { _ = GetClientRect(Handle(), out NativeRect value); return value.Value(); },
+            WindowRectangle = () => { if (!OperatingSystem.IsWindows()) { var bounds = SdlLibrary.Bounds(Handle()); return new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom); } _ = GetWindowRect(Handle(), out NativeRect value); return value.Value(); },
+            ClientRectangle = () => { if (!OperatingSystem.IsWindows()) { var bounds = SdlLibrary.Bounds(Handle()); return new(0, 0, bounds.Width, bounds.Height); } _ = GetClientRect(Handle(), out NativeRect value); return value.Value(); },
             Move = (x, y, width, height, repaint) =>
             {
                 // HWND는 앞선 사각형 조회의 같은 지역 캡처이며 이동 인자는 원문 값을 그대로 사용한다.
-                void Execute() { _ = MoveWindow(Handle(), x, y, width, height, repaint); }
+                void Execute() { if (OperatingSystem.IsWindows()) _ = MoveWindow(Handle(), x, y, width, height, repaint); else SdlLibrary.Move(Handle(), x, y, width, height); }
                 if (moveScope is null) Execute(); else moveScope(Execute);
             },
         };

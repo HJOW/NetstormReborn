@@ -37,7 +37,7 @@ public sealed class HostMovieControls : IDisposable
         /// <summary>원래 저장 팔레트/현재 옵션·내부 영상 사각형이다.</summary>
         public readonly MovieLifecycleState Movie = new();
         /// <summary>현재 실제 압축 스트림과 비동기 PCM 소유자다.</summary>
-        public WindowsSmackerDecoder? Decoder; public WindowsMoviePcmOutput? Pcm;
+        public WindowsSmackerDecoder? Decoder; public IMoviePcmOutput? Pcm;
         /// <summary>실제 OpenFile이 성공한 원래 경로 인자다. 재생 판단이나 파일 선택을 바꾸지 않는 관측이다.</summary>
         public string? SourcePath;
         /// <summary>현재 공개 픽셀과 다음 준비 RGB다.</summary>
@@ -146,7 +146,7 @@ public sealed class HostMovieControls : IDisposable
         node.SourcePath = path;
         try
         {
-            var info = node.Decoder.Info; node.Buffer = new byte[checked((int)((ulong)info.Width * info.Height))]; node.Pcm = new(_context.Audio, _context.Mute); node.Pcm.Prepare(info.Audio); node.Timer.Interval = checked((uint)Math.Round(info.MicrosecondsPerFrame / 10, MidpointRounding.AwayFromZero)); Prepare(node);
+            var info = node.Decoder.Info; node.Buffer = new byte[checked((int)((ulong)info.Width * info.Height))]; node.Pcm = OperatingSystem.IsWindows() ? new WindowsMoviePcmOutput(_context.Audio, _context.Mute) : new PortableMoviePcmOutput(_context.Audio, _context.Mute); node.Pcm.Prepare(info.Audio); node.Timer.Interval = checked((uint)Math.Round(info.MicrosecondsPerFrame / 10, MidpointRounding.AwayFromZero)); Prepare(node);
         }
         catch { node.Decoder.Dispose(); node.Decoder = null; _tree.Lifetime.Kill(token); throw; }
         _current = token; node.BaseWidth = _tree.Create.ScreenWidth; node.BaseHeight = _tree.Create.ScreenHeight; node.Width = node.BaseWidth * node.Scale; node.Height = node.BaseHeight * node.Scale;

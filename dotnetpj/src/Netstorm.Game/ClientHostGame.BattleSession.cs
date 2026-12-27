@@ -12,7 +12,6 @@ public sealed partial class ClientHostGame
     public HostSession PrepareNativeGeneralBattleSession(ClientNativeBattleStartingRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 전투 실제 표시/연소 장치는 Windows 전용이다");
         var storage = _surfaceGlobals.Storage;
         if (_missionSession is not null || _missionRuntime is not null || _gameplay.Borrowed() || storage.Borrowed())
             throw new InvalidOperationException("전투 Session의 이전 실제 Runtime 반납 필요");

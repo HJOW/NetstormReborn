@@ -137,7 +137,7 @@ public sealed class FortCurrentNameDevices
         {
             path = resolve is not null
                 ? resolve(path)
-                : _work.ResolvePath(Path.IsPathFullyQualified(path) ? path : EditorFortFileDevices.NormalizeGamePath(path));
+                : _work.ResolvePath(PortablePath.IsFullyQualified(path) ? path : EditorFortFileDevices.NormalizeGamePath(path));
         }
         byte[] bytes = Encoding.UTF8.GetBytes(path);
         _path = new byte[bytes.Length + 1];

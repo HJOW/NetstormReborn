@@ -92,8 +92,6 @@ public sealed partial class HostMissionAudio
     /// <summary>실제 장치→최초 천둥 preload→Runtime 순서다. 재해석 재열기는 preload를 반복하지 않는다.</summary>
     private bool OpenDevice(nint window, int quality, bool preload)
     {
-        // 준비 생성자와 같은 Windows 장치 경계를 명시해 실제 native 호출 범위를 보존한다.
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 장기 음향 장치 열기는 Windows 전용이다");
         bool initialized = _device.Initialize(window, quality);
         _closedByOption = false; // 다시 연 결과가 실제 준비 상태를 정한다.
         // 1.209의 실제 장치 반환/주소 관측은 유지하고 기록 실패가 장치·worker 수명을 중단하지 않게 한다.
@@ -122,8 +120,6 @@ public sealed partial class HostMissionAudio
     /// <summary>Stop의 예외도 Runtime이 합류/반납한 뒤 장치를 닫는다. 실제 파일 저장소는 최종 Dispose까지 유지한다.</summary>
     private void CloseDeviceCore()
     {
-        // 생성 가능한 소유자와 같은 플랫폼만 허용하며 다른 OS의 장치를 대신 닫지 않는다.
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 장기 음향 장치 반납은 Windows 전용이다");
         try
         {
             if (_musicRuntimeRunning)
@@ -146,6 +142,6 @@ public sealed partial class HostMissionAudio
         if (_audioDisposed) return;
         _audioDisposed = true;
         try { CloseDeviceCore(); }
-        finally { if (OperatingSystem.IsWindows()) _musicFiles.Dispose(); }
+        finally { _musicFiles.Dispose(); }
     }
 }

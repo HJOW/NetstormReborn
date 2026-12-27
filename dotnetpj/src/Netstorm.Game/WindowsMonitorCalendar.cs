@@ -41,7 +41,8 @@ public static class WindowsMonitorCalendar
     /// <summary>세 실제 CRT 호출을 순서대로 실행한다. 게임 정지/고정 프레임 시계로 OS 달력을 대체하지 않는다.</summary>
     public static string Read()
     {
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 시간 알림 달력은 Windows CRT 전용이다");
+        // asctime과 같은 25글자와 줄바꿈이다. 2026-12-27 R10-10(2.489)
+        if (!OperatingSystem.IsWindows()) return DateTime.Now.ToString("ddd MMM dd HH:mm:ss yyyy", System.Globalization.CultureInfo.InvariantCulture) + "\n";
         if (ReadTime(out int now) == -1) throw new InvalidOperationException("시간 알림 time32 실패");
         if (LocalTime(out NativeTm local, in now) != 0) throw new InvalidOperationException("시간 알림 localtime32 실패");
         var text = new byte[26];

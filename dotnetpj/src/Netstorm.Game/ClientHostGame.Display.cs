@@ -51,11 +51,10 @@ public sealed partial class ClientHostGame
     /// <summary>설정 options.cfg의 그래픽 API다. 누락·무효 값은 Vulkan이다.</summary>
     private GraphicsApi RequestedGraphicsApi => GraphicsApiOption.Parse(_startup?.Configuration.Configuration.Get(GraphicsApiOption.ConfigKey));
 
-    /// <summary>옵션 메뉴가 보여 줄 API 목록과 지원 여부다. Windows가 아니면 비어 있다.</summary>
+    /// <summary>옵션 메뉴가 보여 줄 API 목록과 지원 여부다.</summary>
     /// <remarks>2026-12-22 DN-GFX-7에서 추가했다.</remarks>
     private IReadOnlyList<(GraphicsApi Api, bool Supported)> AvailableGraphicsApis()
     {
-        if (!OperatingSystem.IsWindows()) return [];
         // 실제로 쓰고 있는 API는 다시 조사하지 않고, 나머지는 장치 생성 없이 지원만 확인한다.
         return _graphicsApis ??= GraphicsApiOption.Choices.Select(api => (api, api switch
         {
@@ -64,6 +63,10 @@ public sealed partial class ClientHostGame
             _ => false,
         })).ToArray();
     }
+
+    /// <summary>출력 장치에 넘길 창이다. Windows는 HWND, 그 밖은 SDL 창이다.</summary>
+    /// <remarks>2026-12-27 R10-06(2.489)에서 추가했다.</remarks>
+    private nint PresenterWindow => OperatingSystem.IsWindows() ? WindowsSdlWindow.NativeHandle(Window.Handle) : Window.Handle;
 
     /// <summary>요청한 API 순서대로 출력 장치를 만들고, 모두 실패하면 기존 OpenGL 경로를 쓴다.</summary>
     /// <remarks>2026-12-19 2.321의 FSR 장치 준비를 2026-12-22 DN-GFX-5~7에서 Vulkan·DirectX 12 선택으로 넓혔다.</remarks>
@@ -74,7 +77,7 @@ public sealed partial class ClientHostGame
         string reason = "NETSTORM_NO_GPU=1";
         bool noGpu = Environment.GetEnvironmentVariable("NETSTORM_NO_GPU") == "1";
         GraphicsApi requested = RequestedGraphicsApi;
-        if (!noGpu && OperatingSystem.IsWindows())
+        if (!noGpu)
         {
             // 요청한 API부터 순서대로 시도한다. DirectX 12를 고른 경우에는 Vulkan으로 바꾸지 않는다.
             foreach (GraphicsApi api in GraphicsApiOption.Order(requested))
@@ -90,7 +93,7 @@ public sealed partial class ClientHostGame
         GraphicsApi? actual = _vulkan is not null ? GraphicsApi.Vulkan : _dx12 is not null ? GraphicsApi.DirectX12 : null;
         ErrorLog.Note("그래픽 API 요청 " + GraphicsApiOption.Name(requested) + ", 사용 " + (actual is { } used ? GraphicsApiOption.Name(used) : "OpenGL"));
         // 요청과 실제가 다르면 메인 메뉴에서 알린다. NETSTORM_NO_GPU 진단 실행은 알리지 않는다.
-        if (!noGpu && OperatingSystem.IsWindows() && actual != requested)
+        if (!noGpu && actual != requested)
             _graphicsNotice = GraphicsApiOption.FallbackBody(
                 ClientSurfaceGlobals.RootLanguageNumber(_startup?.Configuration.Configuration.Get("currentLanguage")), requested, actual);
         // Vulkan·DX12가 최종 화면을 직접 올리므로 MonoGame GL 화면 텍스처의 프레임마다 갱신을 끊는다.
@@ -109,15 +112,15 @@ public sealed partial class ClientHostGame
     /// <remarks>시험용 환경 변수 NETSTORM_GFX_FAIL에 적은 설정 값(vulkan,directx12)은 초기화 실패로 처리해 복구 경로를 확인한다. 2026-12-22 DN-GFX-7</remarks>
     private string CreateGraphicsPresenter(GraphicsApi api)
     {
-        if (!OperatingSystem.IsWindows()) return "Windows 전용";
+        if (!OperatingSystem.IsWindows() && api == GraphicsApi.DirectX12) return "Windows 전용";
         string? forced = Environment.GetEnvironmentVariable("NETSTORM_GFX_FAIL");
         if (forced is not null && forced.Split(',').Contains(GraphicsApiOption.ToConfig(api), StringComparer.OrdinalIgnoreCase))
             return "NETSTORM_GFX_FAIL 시험 실패";
         string reason;
         try
         {
-            if (api == GraphicsApi.Vulkan) _vulkan = VulkanScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason);
-            else _dx12 = Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason);
+            if (api == GraphicsApi.Vulkan) _vulkan = VulkanScreenPresenter.Create(PresenterWindow, out reason);
+            else _dx12 = Dx12ScreenPresenter.Create(PresenterWindow, out reason);
         }
         catch (Exception error) when (error is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
         { return error.Message; }
@@ -188,12 +191,11 @@ public sealed partial class ClientHostGame
                 Console.Error.WriteLine("Vulkan 장치 손실 복구: " + error.Message);
             // 손실된 presenter의 자원을 반납하고 같은 API로 제한적으로 다시 만든다.
             _vulkan?.Dispose(); _vulkan = null;
-            string reason = "Windows 전용";
-            if (OperatingSystem.IsWindows())
-                for (int attempt = 0; attempt < 4 && _vulkan is null; attempt++)
+            string reason = "";
+            for (int attempt = 0; attempt < 4 && _vulkan is null; attempt++)
                 {
                     if (attempt > 0) Thread.Sleep(100);
-                    try { _vulkan = VulkanScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
+                    try { _vulkan = VulkanScreenPresenter.Create(PresenterWindow, out reason); }
                     catch (Exception createError) { reason = createError.Message; _vulkan = null; }
                 }
             if (_vulkan is not null)
@@ -208,7 +210,7 @@ public sealed partial class ClientHostGame
             // Vulkan 재생성도 실패하면 같은 프레임을 기존 DirectX 12 경로로 넘겨 본다.
             if (OperatingSystem.IsWindows())
             {
-                try { _dx12 ??= Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
+                try { _dx12 ??= Dx12ScreenPresenter.Create(PresenterWindow, out reason); }
                 catch (Exception createError) when (createError is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
                 { reason = createError.Message; _dx12 = null; }
             }
@@ -274,7 +276,7 @@ public sealed partial class ClientHostGame
                 for (int attempt = 0; attempt < 4 && _dx12 is null; attempt++)
                 {
                     if (attempt > 0) Thread.Sleep(100);
-                    try { _dx12 = Dx12ScreenPresenter.Create(WindowsSdlWindow.NativeHandle(Window.Handle), out reason); }
+                    try { _dx12 = Dx12ScreenPresenter.Create(PresenterWindow, out reason); }
                     catch (Exception createError) when (createError is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
                     { reason = createError.Message; _dx12 = null; }
                 }

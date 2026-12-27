@@ -33,7 +33,7 @@ public sealed class ClientPacketRecord : IDisposable
     public void Open(string name)
     {
         ArgumentNullException.ThrowIfNull(name); Close(); _enabled = 1;
-        int nul = name.IndexOf('\0'); string leaf = Path.GetFileName(nul < 0 ? name : name[..nul]);
+        int nul = name.IndexOf('\0'); string leaf = Path.GetFileName((nul < 0 ? name : name[..nul]).Replace('\\', Path.DirectorySeparatorChar));
         if (leaf is "" or "." or "..") throw new ArgumentException("Client 패킷 기록 파일 이름 누락", nameof(name));
         var user = _user ?? UserDataRoot.Resolve(); UserDataRoot.EnsureDirectory(user.Diagnostics());
         try { _file = new FileStream(Path.Combine(user.Diagnostics(), leaf), FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite); }

@@ -13,7 +13,6 @@ public sealed class HostAmbientSoundTests
     /// <returns>시작 장면과 미션 음향이다.</returns>
     private static (HostStartupScene Startup, HostMissionAudio Audio) MutedScene()
     {
-        if (!OperatingSystem.IsWindows()) Assert.Fail("주변음 검사는 Windows 전용이다");
         string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
         var startup = new HostStartupScene(data);
         // 실제 준비 소유자를 구성한 뒤 음소거 보류만 적용하고 OS 자원은 열지 않는다.

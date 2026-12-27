@@ -77,10 +77,7 @@ public sealed unsafe class OpenGlFsrPresenter : IDisposable
     /// <summary>현재 SDL GL 문맥의 함수와 셰이더를 준비한다. 실패 시 이미 만든 자원을 모두 반납한다.</summary>
     private OpenGlFsrPresenter()
     {
-        if(!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 FSR 출력은 Windows DesktopGL에서 지원합니다");
-        string architecture=RuntimeInformation.ProcessArchitecture==Architecture.Arm64?"win-arm64":"win-x64"; // 배포된 현재 프로세스와 같은 SDL만 읽는다.
-        string bundled=Path.Combine(AppContext.BaseDirectory,"runtimes",architecture,"native","SDL2.dll");
-        _sdl=File.Exists(bundled)?NativeLibrary.Load(bundled):NativeLibrary.Load("SDL2.dll",typeof(Microsoft.Xna.Framework.Game).Assembly,null);
+        _sdl=SdlLibrary.Load(); // MonoGame과 같은 SDL이다. 2026-12-27 R10-06(2.489)
         try
         {
             _getProc=NativeLibrary.GetExport(_sdl,"SDL_GL_GetProcAddress");

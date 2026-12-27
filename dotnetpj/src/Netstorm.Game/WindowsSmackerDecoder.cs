@@ -56,8 +56,8 @@ public sealed unsafe class WindowsSmackerDecoder : IDisposable
     /// <summary>누락/잘못된 파일·누락/다른 DLL은null이다. 실제 해제 오류는 후속 Next에서 구분한다.</summary>
     public static WindowsSmackerDecoder? Open(ReadOnlySpan<byte> encoded, string? decoderDll = null)
     {
-        if (encoded.Length < 4 || !OperatingSystem.IsWindows()) return null;
-        NativeApi? api = NativeApi.Load(Path.GetFullPath(decoderDll ?? Path.Combine(AppContext.BaseDirectory, "NetstormSmacker.dll")));
+        if (encoded.Length < 4) return null;
+        NativeApi? api = NativeApi.Load(Path.GetFullPath(decoderDll ?? Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "NetstormSmacker.dll" : "libNetstormSmacker.so")));
         if (api is null) return null;
         WindowsSmackerDecoder? decoder = null; bool published = false;
         try
@@ -83,7 +83,7 @@ public sealed unsafe class WindowsSmackerDecoder : IDisposable
     {
         try
         {
-            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var file = new FileStream(Netstorm.Assets.PortablePath.Resolve(path), FileMode.Open, FileAccess.Read, FileShare.Read);
             if (file.Length < 4 || file.Length > int.MaxValue) return null;
             byte[] bytes = new byte[(int)file.Length]; file.ReadExactly(bytes); return Open(bytes, decoderDll);
         }

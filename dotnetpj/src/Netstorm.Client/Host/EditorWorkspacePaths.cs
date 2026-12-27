@@ -27,7 +27,7 @@ public sealed class EditorWorkspacePaths
     /// <summary>기존 경로 요소의 링크를 해석하고 없는 나머지 요소는 정규화해 반환한다.</summary>
     internal static string Canonical(string input)
     {
-        string absolute = Path.GetFullPath(input); string root = Path.GetPathRoot(absolute) ?? throw new ArgumentException("절대 경로 루트 없음");
+        string absolute = PortablePath.Resolve(Path.GetFullPath(input)); string root = Path.GetPathRoot(absolute) ?? throw new ArgumentException("절대 경로 루트 없음");
         string current = root;
         // 기존 경로의 각 링크를 실제 대상으로 해석한 뒤 존재하지 않는 끝도 이어 붙인다.
         foreach (string part in absolute[root.Length..].Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
@@ -48,7 +48,7 @@ public sealed class EditorWorkspacePaths
         ArgumentNullException.ThrowIfNull(configured); if (configured.Contains('\0')) throw new ArgumentException("편집 경로의 NUL");
         string path = configured.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
         string relative;
-        if (Path.IsPathFullyQualified(path))
+        if (PortablePath.IsFullyQualified(path))
         {
             string absolute = Path.GetFullPath(path); string canonical = Canonical(absolute);
             if (Inside(WorkRoot, canonical)) relative = Path.GetRelativePath(WorkRoot, canonical);

@@ -24,7 +24,7 @@ public sealed partial class ClientHostGame
             {
                 CapturePalette = palette => screen.Palette.CopyTo(palette), ApplyPalette = palette => screen.SetPalette(0, 256, palette, true),
                 ShutdownSound = () => NativeStateAudio.CloseDevice(), MuteSound = () => NativeStateAudio.PushMute(), UnmuteSound = () => NativeStateAudio.PopMute(), SoundEnabled = () => NativeStateAudio.SoundEnabled,
-                RestoreSound = quality => { if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("영상의 실제 음향 복원은 Windows 전용이다"); var options = NativeStateAudio.ReadOptions() with { Quality = checked((int)quality) }; _ = NativeStateAudio.Initialize(WindowsSdlWindow.NativeHandle(Window.Handle), options); },
+                RestoreSound = quality => { var options = NativeStateAudio.ReadOptions() with { Quality = checked((int)quality) }; _ = NativeStateAudio.Initialize(OperatingSystem.IsWindows() ? WindowsSdlWindow.NativeHandle(Window.Handle) : Window.Handle, options); },
                 PauseUpdates = _localState.PauseMovieUpdates, PauseGame = paused => { if (paused) PushNativeGamePause(); else PopNativeGamePause(); },
                 ShowCursor = SetNativeCursorVisible, RefreshCursor = () => { if (_cursor is { } cursor) cursor.Set(cursor.Kind); SetNativeCursorVisible(true); },
                 Clear = (rect, color) => screen.Clear(rect, unchecked((byte)color)), Black = () => screen.Colors().Basic[0],

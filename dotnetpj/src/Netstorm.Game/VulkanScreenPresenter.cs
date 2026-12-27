@@ -30,7 +30,7 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         VkResult.ErrorOutOfDeviceMemory, VkResult.ErrorOutOfHostMemory,
     ];
     /// <summary>MSVC C 런타임의 DLL 로드 요청을 거부하는 실패 원인들이다.</summary>
-    private const string VulkanLibrary = "vulkan-1.dll";
+    private static readonly string VulkanLibrary = OperatingSystem.IsWindows() ? "vulkan-1.dll" : "libvulkan.so.1";
 
     /// <summary>SDL 창에서 얻은 Windows HWND다. 표면과 스왑체인을 이 창에 묶는다.</summary>
     private readonly nint _windowHandle;
@@ -158,7 +158,6 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
     /// <remarks>2026-12-22 DN-GFX-7에서 옵션 메뉴의 지원 판정용으로 추가했다.</remarks>
     public static bool IsSupported()
     {
-        if (!OperatingSystem.IsWindows()) return false;
         VulkanScreenPresenter? probe = null;
         try
         {
@@ -180,7 +179,8 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
     public static VulkanScreenPresenter? Create(nint windowHandle, out string reason)
     {
         reason = "";
-        if (!OperatingSystem.IsWindows()) { reason = "Vulkan 출력은 이 단위에서 Windows 전용이다"; return null; }
+        // Linux는 SDL의 X11 창에만 표면을 만든다. 다른 표시 서버는 OpenGL 경로를 쓴다. 2026-12-27 R10-06(2.489)
+        if (!OperatingSystem.IsWindows() && SdlLibrary.NativeWindow(windowHandle).Kind != SdlLibrary.X11) { reason = "X11 창이 아니다"; return null; }
         if (windowHandle == 0) { reason = "SDL 창 HWND가 없다"; return null; }
         VulkanScreenPresenter? presenter = null;
         try
@@ -229,7 +229,7 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
         nint appName = Marshal.StringToHGlobalAnsi("NetstormReborn");
         nint engineName = Marshal.StringToHGlobalAnsi("NetstormReborn");
         nint surfaceExt = Marshal.StringToHGlobalAnsi("VK_KHR_surface");
-        nint win32Ext = Marshal.StringToHGlobalAnsi("VK_KHR_win32_surface");
+        nint win32Ext = Marshal.StringToHGlobalAnsi(OperatingSystem.IsWindows() ? "VK_KHR_win32_surface" : "VK_KHR_xlib_surface");
         try
         {
             byte** extensions = stackalloc byte*[2];
@@ -268,6 +268,15 @@ public sealed unsafe class VulkanScreenPresenter : IDisposable
     /// <summary>SDL HWND에 Windows 표면을 만든다.</summary>
     private void CreateSurface()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // Xlib 표면은 SDL이 가진 Display와 창 번호를 빌린다.
+            (_, nint display, nint window) = SdlLibrary.NativeWindow(_windowHandle);
+            var xlib = new VkXlibSurfaceCreateInfoKHR { sType = VkStructureType.XlibSurfaceCreateInfoKHR, dpy = display, window = (nuint)window };
+            VkSurfaceKHR linux = _surface;
+            Check(_instanceApi.vkCreateXlibSurfaceKHR(&xlib, &linux), "Vulkan X11 표면 생성");
+            _surface = linux; return;
+        }
         var createInfo = new VkWin32SurfaceCreateInfoKHR
         {
             sType = VkStructureType.Win32SurfaceCreateInfoKHR,

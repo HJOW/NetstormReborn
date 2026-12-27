@@ -7,7 +7,6 @@ using System.Runtime.Versioning;
 namespace Netstorm.Client.Host;
 
 /// <summary>색수*4바이트만 확보한다. 추가 snapshot DWORD는 생성색이 아닌 실제 인접 메모리다.</summary>
-[SupportedOSPlatform("windows")]
 public sealed class ParticlePaletteMemory : IDisposable
 {
     /// <summary>현재 객체가 소유한 전용 Win32 heap이다.</summary>
@@ -33,6 +32,11 @@ public sealed class ParticlePaletteMemory : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (colors.Length == 0 || colors.Length > 256) throw new ArgumentException("입자 색 배열 요청 수 오류", nameof(colors));
+        if (!OperatingSystem.IsWindows())
+        {
+            // 인접 칸은 Windows x64 힙에서 관측한 값과 같이 0이다(webpj E1380과 같은 결정). 2026-12-27 R10-10(2.489)
+            Count = colors.Length; _readable = new uint[Count + 1]; colors.CopyTo(_readable); return;
+        }
         if (_heap == 0)
         {
             _heap = HeapCreate(0, 0x1000, 0);
@@ -49,6 +53,7 @@ public sealed class ParticlePaletteMemory : IDisposable
     public ReadOnlyMemory<uint> Snapshot()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        if (!OperatingSystem.IsWindows()) return Count == 0 ? throw new InvalidOperationException("입자 색 배열 생성 전 조회") : _readable.ToArray();
         if (_allocation == 0 || Count == 0) throw new InvalidOperationException("입자 색 배열 생성 전 조회");
         byte[] bytes = new byte[_readable.Length * 4];
         if (!ReadProcessMemory(GetCurrentProcess(), _allocation, bytes, (nuint)bytes.Length, out nuint received) || received != (nuint)bytes.Length)

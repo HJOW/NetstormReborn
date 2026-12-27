@@ -10,9 +10,12 @@ public static class WindowsCrtClock
     [DllImport("ucrtbase.dll", EntryPoint = "clock", CallingConvention = CallingConvention.Cdecl)]
     private static extern int ReadNative();
     /// <summary>실제 선택 위치에서만 호출하며 게임 정지/검사 고정 시각으로 대체하지 않는다.</summary>
+    private static readonly DateTime Started = System.Diagnostics.Process.GetCurrentProcess().StartTime;
+
     public static uint Read()
     {
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Subscriber CRT clock은 현재 Windows 전용입니다");
+        // Windows의 clock()처럼 프로세스가 시작된 뒤 흐른 시간의 밀리초다. 2026-12-27 R10-10(2.489)
+        if (!OperatingSystem.IsWindows()) return unchecked((uint)(long)(DateTime.Now - Started).TotalMilliseconds);
         return unchecked((uint)ReadNative());
     }
 }

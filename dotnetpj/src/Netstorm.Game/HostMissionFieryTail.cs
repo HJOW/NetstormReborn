@@ -26,7 +26,6 @@ public sealed class HostMissionFieryTail : IDisposable
     /// <summary>제품 프레임과 카메라가 갱신하는 같은 현재 전역이다.</summary>
     public FieryTailFrameState FrameState { get; } = new();
     /// <summary>현재 색·공통 dirty·실제 선 출력으로 두 표시 관리자를 설치한다.</summary>
-    [SupportedOSPlatform("windows")]
     public HostMissionFieryTail(HostSession session, HostStartupScene startup, DirtyRegions dirty, HostMissionLightning lightning)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(startup); ArgumentNullException.ThrowIfNull(dirty); ArgumentNullException.ThrowIfNull(lightning);
@@ -69,7 +68,7 @@ public sealed class HostMissionFieryTail : IDisposable
     /// <summary>출력 직전 두 실제 할당의 현재 인접 메모리를 다시 읽는다.</summary>
     public void RefreshPalettes()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this); if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 불꽃 팔레트 메모리는 Windows 전용이다");
+        ObjectDisposedException.ThrowIf(_disposed, this);
         if (_memory.Count != 0) { _palette.Count = _memory.Count; _palette.Readable = _memory.Snapshot(); }
         if (_smokeMemory.Count != 0) { _smokePalette.Count = _smokeMemory.Count; _smokePalette.Readable = _smokeMemory.Snapshot(); }
         _lightning.RefreshStreakPalette();
@@ -77,6 +76,6 @@ public sealed class HostMissionFieryTail : IDisposable
     /// <summary>공통 Form들을 먼저 반납하고 독립 불꽃 메모리를 해제한다.</summary>
     public void Dispose()
     {
-        if (_disposed) return; _session.ReleaseSmokeWorld(); _session.ReleaseFieryTailWorld(); if (OperatingSystem.IsWindows()) { _memory.Dispose(); _smokeMemory.Dispose(); } _smokePalette.Count = 0; _smokePalette.Readable = ReadOnlyMemory<uint>.Empty; _palette.Count = 0; _palette.Readable = ReadOnlyMemory<uint>.Empty; _disposed = true;
+        if (_disposed) return; _session.ReleaseSmokeWorld(); _session.ReleaseFieryTailWorld(); _memory.Dispose(); _smokeMemory.Dispose(); _smokePalette.Count = 0; _smokePalette.Readable = ReadOnlyMemory<uint>.Empty; _palette.Count = 0; _palette.Readable = ReadOnlyMemory<uint>.Empty; _disposed = true;
     }
 }

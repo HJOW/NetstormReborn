@@ -12,7 +12,7 @@ public sealed partial class HostMissionAudio
     /// <summary>실제 쓰기 실패를 제한된 저장소에 보관하고 종료/합류를 계속 허용하는 같은 로그 owner다.</summary>
     private readonly HostAudioLog _audioLog;
     /// <summary>worker 합류와 장치 종료 뒤까지 실제 열린 Winmm 파일을 소유한다.</summary>
-    private readonly WindowsMusicFileStore _musicFiles;
+    private readonly IMusicFileStore _musicFiles;
     /// <summary>같은 실제 기본 채널의96BYTE다. 새 미션에서 다시 할당하지 않는다.</summary>
     private readonly MusicChannelState _primaryMusicState = new();
     /// <summary>원문 초기화/삭제에 함께 참여하는 두 번째96BYTE다.</summary>
@@ -38,25 +38,26 @@ public sealed partial class HostMissionAudio
     public HostMissionAudio(HostStartupScene startup, Func<double> wallSeconds, SceneMusicState? scene = null, HostAudioLog? audioLog = null)
     {
         ArgumentNullException.ThrowIfNull(startup); ArgumentNullException.ThrowIfNull(wallSeconds);
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 미션 소리 장치는 Windows 전용이다");
         _audioStartup = startup; _audioLog = audioLog ?? new HostAudioLog(); _wallSeconds = wallSeconds; Scene = scene ?? new SceneMusicState();
         _list.Initialize();
-        _device = new WindowsSoundDevice(_list, _state,
-            WindowsSoundFiles.MakeDiskResolver(startup.Files.BaseDirectory, startup.Files.SecondaryDirectory ?? ""),
-            startup.Configuration.Configuration.Get("currentLanguage") ?? "english", report: ReportMusicAssertion);
+        // DirectSound·Winmm이 없는 운영체제에서는 같은 계약의 SDL 장치를 쓴다. 2026-12-27 R10-02(2.489)
+        var resolver = WindowsSoundFiles.MakeDiskResolver(startup.Files.BaseDirectory, startup.Files.SecondaryDirectory ?? "");
+        string language = startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
+        _device = OperatingSystem.IsWindows() ? new WindowsSoundDevice(_list, _state, resolver, language, report: ReportMusicAssertion)
+            : new PortableSoundDevice(_list, _state, resolver, language, report: ReportMusicAssertion);
         _player = new SoundPlayer(_list, _state, _device.Hooks());
-        WindowsMusicFileStore? pendingFiles = null;
+        IMusicFileStore? pendingFiles = null;
         MusicRuntime? pendingRuntime = null;
         try
         {
-            pendingFiles = new WindowsMusicFileStore(ReportMusicAssertion);
+            pendingFiles = OperatingSystem.IsWindows() ? new WindowsMusicFileStore(ReportMusicAssertion) : new PortableMusicFileStore(ReportMusicAssertion);
             MusicChannelHooks channels = _device.BindMusicBuffers(pendingFiles.FileHooks(new() { Log = LogMusic }));
             _primaryMusic = new(OriginalEdition.Patch1078, _primaryMusicState, channels);
             _secondaryMusic = new(OriginalEdition.Patch1078, _secondaryMusicState, channels);
             _musicControl = SoundMusicControl.ForPrimary(OriginalEdition.Patch1078, _state, _player, _primaryMusic);
             MusicBufferHooks buffers = _device.MusicBuffers();
             pendingRuntime = new(_state, _musicRuntimeState, _primaryMusic, _secondaryMusic, _musicControl,
-                buffers, WindowsMusicRuntime.CreateHooks(LogMusic, ReportMusicAssertion));
+                buffers, OperatingSystem.IsWindows() ? WindowsMusicRuntime.CreateHooks(LogMusic, ReportMusicAssertion) : PortableMusicRuntime.CreateHooks(LogMusic, ReportMusicAssertion));
             MusicOpenHooks files = pendingFiles.OpenHooks(WindowsSoundFiles.MakeDiskResolver(startup.Files.BaseDirectory));
             _musicPlayback = _primaryMusic.BindPlaybackDevices(files, buffers);
             _musicSelection = new(_musicSelected, _musicControl, new("music", null), files.Find!, _musicPlayback);

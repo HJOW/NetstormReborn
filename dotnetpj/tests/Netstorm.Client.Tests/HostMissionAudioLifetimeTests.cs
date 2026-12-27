@@ -41,7 +41,6 @@ public sealed class HostMissionAudioLifetimeTests
     /// <summary>외부 음향 장치를 열지 않는 실제 자산·장기 음악 상태를 준비한다.</summary>
     private static (HostStartupScene Startup, HostMissionAudio Audio) MutedAudio()
     {
-        Assert.True(OperatingSystem.IsWindows(), "미션 음향 장치는 Windows 전용이다");
         string? data = GameDataLocator.FindDataDirectory();
         Assert.NotNull(data);
         var startup = new HostStartupScene(data);

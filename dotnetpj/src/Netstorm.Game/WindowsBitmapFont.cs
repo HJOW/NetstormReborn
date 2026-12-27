@@ -9,13 +9,13 @@ namespace Netstorm.Client.Host; // Windows 전용 메모리 GDI 글꼴 생성 �
 public static class WindowsBitmapFont
 {
     /// <summary>원본 안전 캔버스의 행 간격.</summary>
-    private const int CanvasWidth = 512;
+    internal const int CanvasWidth = 512;
     /// <summary>원본 안전 캔버스 높이.</summary>
-    private const int CanvasHeight = 256;
+    internal const int CanvasHeight = 256;
     /// <summary>원본 투명 바탕 색 번호.</summary>
-    private const byte Background = 32;
+    internal const byte Background = 32;
     /// <summary>원본 글자 색 번호.</summary>
-    private const byte Ink = 100;
+    internal const byte Ink = 100;
 
     /// <summary>원본 GDI 클립 사각형. 네 signed LONG의 순서/크기를 유지한다.</summary>
     [StructLayout(LayoutKind.Sequential)]
@@ -84,7 +84,8 @@ public static class WindowsBitmapFont
     /// <remarks>근거: cpppj BitmapFont.cpp의 EnsurePrivateFontFile. 프로세스가 끝나면 Windows가 등록을 거둔다. 2026-12-26 DN 2.475(DN-LANG-3)에서 추가했다.</remarks>
     public static bool RegisterPrivateFile(string file)
     {
-        if (!OperatingSystem.IsWindows() || string.IsNullOrEmpty(file)) return false;
+        if (string.IsNullOrEmpty(file)) return false;
+        if (!OperatingSystem.IsWindows()) return FreeTypeFont.CanOpen(file); // 2026-12-27 R10-07(2.489)
         lock (RegisteredFiles)
         {
             if (!RegisteredFiles.TryGetValue(file, out bool registered)) RegisteredFiles[file] = registered = AddFontResourceExW(file, 0x10, 0) > 0;
@@ -98,6 +99,7 @@ public static class WindowsBitmapFont
     /// <remarks>근거: cpppj BitmapFont::ExtendedGlyph의 GDI 경로와 같은 인자·순서다. 2026-12-26 DN 2.475(DN-LANG-3)에서 추가했다.</remarks>
     public static OutlineGlyphPixels? DrawOutlineGlyph(OutlineGlyphRequest request)
     {
+        if (!OperatingSystem.IsWindows()) return FreeTypeFont.DrawOutlineGlyph(request); // 2026-12-27 R10-07(2.489)
         if (request.CodePoint > 0xffff || !RegisterPrivateFile(request.File)) return null;
         nint dc = 0, font = 0, bitmap = 0, oldFont = 0, oldBitmap = 0;
         try
@@ -194,8 +196,9 @@ public static class WindowsBitmapFont
     /// <summary>같은 Windows ANSI GDI로 원본 네 표/실제 VFX를 메모리에 생성한다. 성공/예외 모두 선택 객체와 소유 핸들을 정리한다.</summary>
     public static BitmapFont Generate(string face, int height, int weight, FontStyle style)
     {
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("원본 GDI 글꼴 생성은 Windows 호스트 경계다");
-        if (height <= 0 || height > 128) throw new ArgumentException("생성 글꼴 높이 오류"); nint dc = 0, font = 0, bitmap = 0, oldFont = 0, oldBitmap = 0;
+        if (height <= 0 || height > 128) throw new ArgumentException("생성 글꼴 높이 오류");
+        if (!OperatingSystem.IsWindows()) return FreeTypeFont.Generate(height, weight, style); // 2026-12-27 R10-07(2.489)
+        nint dc = 0, font = 0, bitmap = 0, oldFont = 0, oldBitmap = 0;
         try
         {
             dc = CreateCompatibleDC(0); font = CreateFontA(height, 0, 0, 0, weight, style == FontStyle.Italic ? 1U : 0, style == FontStyle.Underline ? 1U : 0, style == FontStyle.Strikeout ? 1U : 0, 0, 7, 0, 0, 32, face);
@@ -229,5 +232,30 @@ public static class WindowsBitmapFont
         {
             if (oldFont != 0) SelectObject(dc, oldFont); if (oldBitmap != 0) SelectObject(dc, oldBitmap); if (font != 0) DeleteObject(font); if (bitmap != 0) DeleteObject(bitmap); if (dc != 0) DeleteDC(dc);
         }
+    }
+
+    /// <summary>글자 256개를 그려 원본 캐시 형식의 글꼴을 만든다. GDI가 아닌 장치가 쓴다.</summary>
+    /// <param name="height">글자 칸 높이다.</param>
+    /// <param name="ascent">기준선까지의 높이다.</param>
+    /// <param name="draw">바탕색으로 채운 캔버스에 한 글자를 그리고 왼쪽 여백·잉크 폭·오른쪽 여백을 돌려준다.</param>
+    /// <returns>네 표와 글자 그림이 있는 글꼴이다.</returns>
+    /// <remarks>2026-12-27 R10-07(2.489)에서 추가했다. 표의 뜻은 <see cref="Generate"/>와 같다.</remarks>
+    internal static BitmapFont BuildCache(int height, int ascent, Func<byte, byte[], (int Before, int Body, int After)> draw)
+    {
+        var cache = new List<byte>(new byte[BitmapFont.PayloadStart]);
+        for (int i = 0; i < BitmapFont.Signature.Length; i++) cache[i] = BitmapFont.Signature[i];
+        Put(cache, 16, 1); Put(cache, 32, 256); Put(cache, 20, (uint)height); Put(cache, 24, (uint)ascent); Put(cache, 28, (uint)(height - ascent));
+        byte[] pixels = new byte[CanvasWidth * CanvasHeight];
+        // 글자마다 전진 폭·왼쪽 여백·그림 길이를 표에 적고 그림을 뒤에 붙인다.
+        for (int code = 0; code < 256; code++)
+        {
+            Array.Fill(pixels, Background); (int before, int body, int after) = draw((byte)code, pixels); int width = body + 2;
+            if (width <= 0 || width > CanvasWidth || height >= CanvasHeight) throw new InvalidOperationException("생성 글리프 범위 초과");
+            byte[] shape = EncodeGlyph(pixels, width, height + 1); uint advance = unchecked((uint)(body + after));
+            Put(cache, BitmapFont.TableStart + code * 4, advance); Put(cache, BitmapFont.TableStart + BitmapFont.TableBytes + code * 4, unchecked((uint)before));
+            Put(cache, BitmapFont.TableStart + BitmapFont.TableBytes * 2 + code * 4, advance); Put(cache, BitmapFont.TableStart + BitmapFont.TableBytes * 3 + code * 4, (uint)shape.Length);
+            cache.AddRange(shape);
+        }
+        return new(cache.ToArray());
     }
 }

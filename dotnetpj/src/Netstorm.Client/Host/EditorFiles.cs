@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Netstorm.Assets;
 
 namespace Netstorm.Client.Host;
 
@@ -49,7 +50,7 @@ public sealed class EditorFiles
     /// <summary>현재 링크를 해석한 실제 경로가 작업 루트 안이고 모든 보호 루트 밖인지 확인해 그 경로를 돌려준다.</summary>
     private string Checked(string path)
     {
-        string target = EditorWorkspacePaths.Canonical(Path.IsPathFullyQualified(path) ? path : Path.Combine(RootPath, path));
+        string target = EditorWorkspacePaths.Canonical(PortablePath.IsFullyQualified(path) ? path : Path.Combine(RootPath, OperatingSystem.IsWindows() ? path : path.TrimStart('/')));
         if (!EditorWorkspacePaths.Inside(RootPath, target)) throw new InvalidOperationException("편집 파일 쓰기가 현재 작업 디렉터리를 벗어납니다");
         // 작업 루트가 원본의 상위 폴더인 경우도 각 보호 루트를 다시 검사한다.
         foreach (string source in _protected)

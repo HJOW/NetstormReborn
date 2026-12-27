@@ -49,13 +49,13 @@ jobs:
         if: runner.os == 'Windows'
         run: dotnet test Netstorm.sln --configuration Release --no-build --verbosity normal --logger trx --results-directory test-results
 
-      # Linux 는 OS 와 무관한 세 프로젝트만 시험한다. Netstorm.Client.Tests 는 소리·화면 장치가 아직 Windows 전용이라
-      # 뺀다 (dotnetpj R10). 하나가 실패해도 나머지를 끝까지 돌리고 마지막에 실패로 끝낸다 (2026-12-27 CM-CI-2)
+      # Linux 도 네 프로젝트를 모두 시험한다. Client 의 영상·모드 시험은 앞 빌드가 만든 .so 를 쓴다 (2026-12-27 DN 2.489).
+      # 하나가 실패해도 나머지를 끝까지 돌리고 마지막에 실패로 끝낸다 (2026-12-27 CM-CI-2)
       - name: 테스트 (Linux)
         if: runner.os == 'Linux'
         run: |
           result=0
-          for name in Core Assets Upscale; do
+          for name in Core Assets Upscale Client; do
             dotnet test tests/Netstorm.$name.Tests --configuration Release --no-build --verbosity normal --logger trx --results-directory test-results || result=1
           done
           exit $result

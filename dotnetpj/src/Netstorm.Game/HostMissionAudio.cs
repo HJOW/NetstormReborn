@@ -13,7 +13,7 @@ public sealed partial class HostMissionAudio : IDisposable
     /// <summary>실제 장치 준비·소리 옵션·음량을 같은 재생기가 읽는다.</summary>
     private readonly SoundState _state = new();
     /// <summary>실제 파일·DirectSound 경계다. 최초에는 sound와 무관하게 열고 음소거는 같은 공통 음량 보류로 적용한다.</summary>
-    private readonly WindowsSoundDevice _device;
+    private readonly IMissionSoundDevice _device;
     /// <summary>같은 이름/전역/실제 장치를 사용하는 재생 몸체다.</summary>
     private readonly SoundPlayer _player;
     /// <summary>소리 프로세스의 원문 벽시계 공급이다.</summary>

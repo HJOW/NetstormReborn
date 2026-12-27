@@ -9,7 +9,7 @@ namespace Netstorm.Client.Host;
 
 /// <summary>cpppj SoundMusicFile.cpp의 실제 파일 저장소다. 장치·worker를 만들지 않고 채널보다 오래 파일 핸들을 소유한다.</summary>
 [SupportedOSPlatform("windows")]
-public sealed class WindowsMusicFileStore : IDisposable
+public sealed class WindowsMusicFileStore : IMusicFileStore
 {
     /// <summary>원문 MMCKINFO의 DWORD 다섯 개다.</summary>
     [StructLayout(LayoutKind.Sequential)]

@@ -99,7 +99,7 @@ public sealed class EditorFortFileDevices
         Need(_effects.SelectFileSpec)(); string key = Need(_effects.FileSpecKey)(); string current = Need(_effects.CurrentName)();
         _configuredPath = _config.PathSpec(key, current);
         // 절대 경로는 그대로 두어 작업 루트 검사가 거부하게 하고, 상대 경로만 기존 게임 경로 규칙으로 정규화한다.
-        _namespacePath = Path.IsPathFullyQualified(_configuredPath) ? _configuredPath : NormalizeGamePath(_configuredPath);
+        _namespacePath = PortablePath.IsFullyQualified(_configuredPath) ? _configuredPath : NormalizeGamePath(_configuredPath);
         _workingPath = _effects.Resolve is { } resolve ? resolve(_configuredPath) : _work.ResolvePath(_namespacePath);
         return _workingPath;
     }

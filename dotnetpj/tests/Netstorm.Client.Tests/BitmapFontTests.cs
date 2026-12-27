@@ -56,7 +56,7 @@ public sealed class BitmapFontTests
         var fonts = new FontStore(path => { reads.Add(path); return [0]; }, "", (face, height, weight, style) => { generated.Add((face, height, weight, style)); return font; });
         Assert.Same(font, fonts.Get(0, FontStyle.Bold)); Assert.Same(font, fonts.Get(0, FontStyle.Bold)); Assert.Equal(new[] { "d/!Arial.bold.14.700.chfnt" }, reads); Assert.Equal(new[] { ("Arial", 14, 800, FontStyle.Bold) }, generated);
         Assert.Equal("d/!Courier New.normal.13.0.chfnt", fonts.CachePath(1)); fonts.Get(5, FontStyle.Bold); Assert.Equal(("Arial", 14, 700, FontStyle.Bold), generated[^1]);
-        Assert.Throws<ArgumentException>(() => fonts.Get(2)); Assert.Throws<ArgumentException>(() => fonts.Get(3, FontStyle.Bold)); Assert.Throws<ArgumentException>(() => fonts.Get(0, (FontStyle)(-1))); Assert.Throws<ArgumentException>(() => FontStore.LogicalHeight(7));
+        Assert.Throws<ArgumentException>(() => fonts.Get(2)); Assert.Throws<ArgumentException>(() => fonts.Get(3, FontStyle.Bold)); Assert.Throws<ArgumentException>(() => fonts.Get(0, (FontStyle)(-1))); Assert.Throws<ArgumentException>(() => FontStore.LogicalHeight(FontStore.StormPowerSlot + 1));
     }
 
     /// <summary>cpppj RendererTests의 GDI fallback과 같은 실제 창 없는 메모리 생성 계약이다. Linux에서는 캐시 사용 경로만 대상이다.</summary>

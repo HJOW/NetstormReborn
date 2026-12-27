@@ -58,6 +58,7 @@ public sealed partial class ClientHostGame
     /// <remarks>2026-12-25 DN 2.465에서 추가했다. 창 핸들은 MonoGame이 이미 쓰는 SDL 창이다.</remarks>
     private void ShowSdlWindow()
     {
+        if (!OperatingSystem.IsWindows()) { SdlLibrary.Show(Window.Handle); return; } // 2026-12-27 R10-10(2.489)
         if (!NativeLibrary.TryLoad("SDL2", typeof(Microsoft.Xna.Framework.Game).Assembly, null, out nint library)) return;
         try
         {
@@ -109,9 +110,34 @@ public sealed partial class ClientHostGame
         XlatTable? translation = table is null ? null : XlatTable.FromFileBytes(table);
         string loading = translation?.Translate("Loading") ?? "Loading", wait = translation?.Translate("Please Wait") ?? "Please Wait";
         if (language == RootLanguageNumbers.Names[RootLanguageNumbers.Korean] && DrawLoadingBitmapText(pixels, width, height, loading, wait)) return;
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { DrawLoadingFreeType(pixels, width, height, loading, wait); return; }
         string? japanese = language == RootLanguageNumbers.Names[RootLanguageNumbers.Japanese] ? JapaneseFontFamily.FindFile(AppContext.BaseDirectory) : null;
         DrawLoadingOutlineText(pixels, width, height, loading, wait, japanese is not null && WindowsBitmapFont.RegisterPrivateFile(japanese));
+    }
+
+    /// <summary>GDI가 없는 운영체제에서 외부 Noto Sans JP로 두 줄을 그린다. 글꼴이 없으면 그리지 않는다.</summary>
+    /// <param name="pixels">로딩 화면 픽셀이다.</param>
+    /// <param name="width">화면 폭이다.</param>
+    /// <param name="height">화면 높이다.</param>
+    /// <param name="loading">첫 줄이다.</param>
+    /// <param name="wait">둘째 줄이다.</param>
+    /// <remarks>2026-12-27 R10-07(2.489)에서 추가했다. 줄 배치는 GDI 경로와 같다.</remarks>
+    private static void DrawLoadingFreeType(Color[] pixels, int width, int height, string loading, string wait)
+    {
+        if (JapaneseFontFamily.FindFile(AppContext.BaseDirectory) is not { } file || FreeTypeFont.DrawText(file, LoadingTextHeight(), loading) is not { } first
+            || FreeTypeFont.DrawText(file, LoadingTextHeight(), wait) is not { } second) return;
+        int x = Math.Min(width - first.Width, width - second.Width) - LoadingMarginX;
+        // 덮임만큼 흰색을 섞는다.
+        void Blend((byte[] Coverage, int Width, int Height) line, int top)
+        {
+            for (int row = 0; row < line.Height; row++)
+                for (int column = 0; column < line.Width; column++)
+                {
+                    int level = line.Coverage[row * line.Width + column], px = x + column, py = top + row;
+                    if (level != 0 && px >= 0 && px < width && py >= 0 && py < height) pixels[py * width + px] = Color.Lerp(pixels[py * width + px], Color.White, level / 255f);
+                }
+        }
+        Blend(first, height - first.Height - second.Height - LoadingMarginY); Blend(second, height - second.Height - LoadingMarginY);
     }
 
     /// <summary>원본 20포인트의 현재 화면 픽셀 높이다. 화면 배율을 알 수 없는 운영체제에서는 96dpi로 본다.</summary>

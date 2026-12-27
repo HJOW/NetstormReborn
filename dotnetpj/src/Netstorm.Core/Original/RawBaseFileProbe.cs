@@ -35,6 +35,7 @@ public static class RawBaseFileProbe
         ArgumentNullException.ThrowIfNull(lookup); name = Text(name);
         using FileSpecQuery? spec = formatter is null ? null : new(name, search);
         bool device = formatter is null ? LiteralDevice(name.Span) : !formatter.Device(spec!.Text).IsEmpty;
+        device |= PortablePath.IsNativeAbsolute(name.Span);
         if (device) return lookup(BaseFileReadSite.DirectDisk, name) ? 5u : 0u;
         // 첫 성공 뒤의 디스크/TAFF는 조회하거나 고리를 작성하지 않는다.
         foreach (BaseFileReadSite site in Sites) if (lookup(site, name)) return (uint)site;

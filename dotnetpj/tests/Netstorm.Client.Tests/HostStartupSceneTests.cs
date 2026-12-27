@@ -98,7 +98,7 @@ public sealed class HostStartupSceneTests
         Assert.Equal(expected, paths.Resolve(Path.Combine(paths.SourceRoot, "d", "example.fort")), ignoreCase: true);
         Assert.Equal(expected, paths.Resolve(expected), ignoreCase: true);
         Assert.Throws<ArgumentException>(() => paths.Resolve("../outside.fort"));
-        Assert.Throws<ArgumentException>(() => paths.Resolve(Path.Combine(Path.GetPathRoot(paths.SourceRoot)!, "outside.fort")));
+        Assert.Throws<ArgumentException>(() => paths.Resolve(Path.Combine(Path.GetTempPath(), "outside.fort")));
     }
 
     /// <summary>실제 호스트 트리에서 문자 입력과 두 Slider를 생성·표시·반납한다.</summary>

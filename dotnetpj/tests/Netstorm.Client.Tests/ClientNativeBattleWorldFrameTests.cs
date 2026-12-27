@@ -1303,7 +1303,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         using var server = new TcpListener(IPAddress.Loopback, 0);
         server.Start();
         int port = ((IPEndPoint)server.LocalEndpoint).Port;
-        startup.Configuration.SetInt("gameServerPort", port);
+        startup.Configuration.SetInt("gameServerPort", OperatingSystem.IsWindows() ? port : FreePort()); // Linux는 루프백에 묶인 포트를 전체 주소로 다시 열 수 없다.
         EnterMeta();
         NativeBattleSource connectFailSource = connections.PacketSources.Resolve(game.EnsureNativeMetaTransport().Udp.Connection(12)!)!;
         BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 7);
@@ -1320,7 +1320,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         game.DispatchOwnedNativeBattleStart(connectFailSource, false);
 
         var connectFailure = Assert.Throws<TargetInvocationException>(() => Init("PrepareNativeFrameInput"));
-        Assert.IsType<ArgumentException>(connectFailure.InnerException);
+        Assert.True(connectFailure.InnerException is ArgumentException, connectFailure.InnerException?.ToString());
         Assert.False(game.NativeLoadingActive);
         Assert.False(game.NativeMissionLoadingOpen());
         Assert.False(gameplay.Borrowed());
@@ -1881,5 +1881,12 @@ public sealed class ClientNativeBattleWorldFrameTests
         {
             game.Dispose();
         }
+    }
+
+    /// <summary>지금 비어 있는 로컬 TCP 포트 번호를 고른다.</summary>
+    private static int FreePort()
+    {
+        using var probe = new TcpListener(IPAddress.Loopback, 0); probe.Start();
+        return ((IPEndPoint)probe.LocalEndpoint).Port;
     }
 }

@@ -235,6 +235,7 @@ public sealed partial class GameFileSystem
         if (directory == null) return [];
         var options = new EnumerationOptions { MatchType = MatchType.Win32, MatchCasing = MatchCasing.CaseInsensitive, AttributesToSkip = 0, ReturnSpecialDirectories = true };
         string[] names = Directory.EnumerateFileSystemEntries(directory, mask, options).Select(path => folder.Length == 0 ? Path.GetFileName(path) : folder + "/" + Path.GetFileName(path)).ToArray();
+        if (!OperatingSystem.IsWindows()) Array.Sort(names, StringComparer.OrdinalIgnoreCase); // NTFS와 같은 이름순이다. 2026-12-27 R10-03(2.489)
         return names.Length == 0 && EnglishFallback(pattern) is { } english ? MatchDisk(english) : names; // 번역 파일이 하나도 없으면 영어 목록이다.
     }
 
@@ -283,7 +284,7 @@ public sealed partial class GameFileSystem
             string? directory = folder.Length == 0 ? root : GameDataLocator.FindDirectory(root, folder);
             if (directory is null || !Directory.Exists(directory)) return;
             // 실제 파일 시스템 열거 순서와 이름의 대소문자를 유지하며 디렉터리도 제외하지 않는다.
-            foreach (string entry in Directory.EnumerateFileSystemEntries(directory))
+            foreach (string entry in OperatingSystem.IsWindows() ? Directory.EnumerateFileSystemEntries(directory) : Directory.EnumerateFileSystemEntries(directory).Order(StringComparer.OrdinalIgnoreCase))
             {
                 string name = Path.GetFileName(entry);
                 if (Matches(name)) Append(originalFolder.Length == 0 ? name : originalFolder + "/" + name);

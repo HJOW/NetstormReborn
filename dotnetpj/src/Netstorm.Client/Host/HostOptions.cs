@@ -109,7 +109,7 @@ public sealed class HostOptions
     private bool _widthExplicit, _heightExplicit, _fullscreenExplicit;
 
     /// <summary>직접 인자가 없는 값에 현재 설정 파일의 저장값을 적용한다.</summary>
-    public void ApplyStartupConfiguration(ConfigInterface config) => ApplyStartupConfiguration(config, OperatingSystem.IsWindows());
+    public void ApplyStartupConfiguration(ConfigInterface config) => ApplyStartupConfiguration(config, OperatingSystem.IsWindows() || OperatingSystem.IsLinux());
 
     /// <summary>설정 파일의 시작 값을 적용한다. FSR 출력 가능 여부를 직접 정한다.</summary>
     /// <param name="config">시작 설정이다.</param>

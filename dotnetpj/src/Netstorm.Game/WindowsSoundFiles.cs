@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using Netstorm.Assets;
 using Netstorm.Client.Audio;
 using Netstorm.Core.Original;
 
@@ -8,7 +9,6 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Host;
 
 /// <summary>cpp SoundDevice의 실제 디스크/Winmm 함수다. 읽기만 하며 오디오 장치를 열지 않는다.</summary>
-[SupportedOSPlatform("windows")]
 public static class WindowsSoundFiles
 {
     /// <summary>MMCKINFO의 원문 DWORD 다섯 개다.</summary>
@@ -87,6 +87,12 @@ public static class WindowsSoundFiles
     {
         string root = alternate ? secondary : primary;
         if (root.Length == 0) return null;
+        if (!OperatingSystem.IsWindows())
+        {
+            // 같은 패턴의 첫 이름을 대소문자 구분 없이 찾는다. 2026-12-27 R10-02(2.489)
+            string resolved = PortablePath.Resolve(Path.Combine(root, pattern.Replace('\\', '/')));
+            return PortablePath.Find(resolved) is [var first, ..] && Path.Combine(Path.GetDirectoryName(resolved) ?? "", first) is var file && File.Exists(file) ? file : null;
+        }
         string query = Path.Combine(root, pattern); nint find = FindFirst(query, out FindData found);
         if (find == -1) return null;
         FindClose(find); if ((found.Attributes & 0x10) != 0) return null;
@@ -111,6 +117,14 @@ public static class WindowsSoundFiles
     /// <summary>전체 경로 첫 '-' 이후의 MS CRT signed long32 감쇠를 원문 형식으로 읽는다.</summary>
     public static int Attenuation(string path)
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 첫 '-' 뒤의 정수다. 설치 폴더 이름의 '-'에 흔들리지 않도록 파일 이름만 본다. 2026-12-27 R10-02(2.489)
+            string name = Path.GetFileName(path); int dash = name.IndexOf('-'); if (dash <= 0) return 0;
+            int end = dash + 1; if (end < name.Length && name[end] is '-' or '+') end++;
+            while (end < name.Length && char.IsAsciiDigit(name[end])) end++;
+            return int.TryParse(name.AsSpan(dash + 1, end - dash - 1), System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out int parsed) ? parsed : 0;
+        }
         nint value = Marshal.AllocHGlobal(4), args = Marshal.AllocHGlobal(nint.Size);
         try
         {
@@ -123,6 +137,17 @@ public static class WindowsSoundFiles
     /// <summary>실제 Winmm의 WAVE→fmt→data 읽기와 진단/크기 보정을 수행한다. 세 판본의 계약은 같다.</summary>
     public static SoundWave? ReadWave(string path, OriginalEdition edition, Action<string, int>? report = null)
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            try
+            {
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                if (RiffWaveHeader.Read(stream, report) is not { } header) return null;
+                byte[] data = new byte[(int)header.DataBytes]; stream.Position = header.DataOffset; stream.ReadExactly(data);
+                return new SoundWave { Format = header.Format, DataOffset = header.DataOffset, Samples = data };
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return null; }
+        }
         _ = edition; nint file = Open(path, 0, 0x10000); if (file == 0) return null;
         try
         {

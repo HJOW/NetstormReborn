@@ -1003,7 +1003,6 @@ public sealed partial class ClientHostGame : Game
             session.BuildMissionFortPlacementDevices(storage.Types, worldDefinitions, popShapes);
             // 같은 Player·공통 Pop·프로세스에 실제 사제/보호막 후처리를 등록한다.
             if (_missionAudio is null) throw new InvalidOperationException("미션의 실제 장기 WorldAudio 미설치");
-            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 미션 연소 장치는 Windows 전용이다");
             session.BuildPriestWorldDevices(MakeNativePriestEffects(_missionAudio, session));
             // 건설 진행음도 같은 미션의 Sound47을 빌리므로 음향/사제 장치 설치 뒤 표시 장치를 조립한다.
             pendingBurning = new HostMissionBurning(session, _startup, _driver.Screen, storage.Types, worldDefinitions, popShapes, shpRaw, _missionAudio, ColorSortInput.OwnerTables);

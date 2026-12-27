@@ -957,7 +957,7 @@ cpppj/src/client/RawCampaignHitBindings.cpp	Netstorm.Client/Host/HostSession.Pri
 cpppj/src/client/RawCampaignHitBindings.cpp	Netstorm.Client/Mission/RawCampaignHitBindings.Damage.cs	576422e5b5308972064dd3935f348dbcf4ff3375	port
 cpppj/src/client/RawCampaignHitBindings.h	Netstorm.Client/Mission/RawCampaignHitBindings.Damage.cs	576422e5b5308972064dd3935f348dbcf4ff3375	port
 cpppj/src/client/RawCampaignMeltdown.inc	Netstorm.Client/Host/HostSession.Meltdown.cs	40a6a9ca3ee9da07a8fab3fce9ae2bab938932d1	session
-cpppj/src/client/RawCampaignMissionStartBindings.cpp	Netstorm.Client/Host/HostSession.AiBrains.cs	14a97062aada719f1207b25cafe491232e05a403	session
+cpppj/src/client/RawCampaignMissionStartBindings.cpp	Netstorm.Client/Host/HostSession.AiBrains.cs	917c5419f249b2b0e266a3c51283af3a41f5962a	session
 cpppj/src/client/RawCampaignMissionStartBindings.cpp	Netstorm.Client/Mission/MissionTimeSchedule.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	session
 cpppj/src/client/RawCampaignMotionBindings.cpp	Netstorm.Client/Host/HostSession.Motion.cs	ab3ef43d3685245aeaad8ecf53d55de4a1b92a97	port
 cpppj/src/client/RawCampaignMotionBindings.cpp	Netstorm.Client/Host/HostSession.PathParents.cs	ab3ef43d3685245aeaad8ecf53d55de4a1b92a97	port
@@ -1011,7 +1011,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ExistingEditorCommitStat
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Gump/NativeBattleTypeAliases.cs	9c682cbf7f26c28d5412b421963af99eab6838e0	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostProductionUpdate.cs	aed29e3d1540271664d155e80162d66ac0ac7d84	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AcidZap.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBrains.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBrains.cs	a7e2ff1287da06c30c2df496bbb8d968e65f1922	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBridges.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBuildChoice.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBuildSearch.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
@@ -1930,8 +1930,8 @@ cpppj/src/client/WarningMessages.h	Netstorm.Client/Host/HostWarningMessages.cs	c
 cpppj/src/client/WindowTitle.cpp	Netstorm.Client/WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	port
 cpppj/src/client/WindowTitle.h	Netstorm.Client/WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	port
 cpppj/src/o/AiAllianceSide.h	Netstorm.Core/Original/AiAllianceSide.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	port
-cpppj/src/o/AiDifficulty.cpp	Netstorm.Core/Original/AiDifficulty.cs	d904993acff6e5cbecb44b5cc421f29568414016	port
-cpppj/src/o/AiDifficulty.h	Netstorm.Core/Original/AiDifficulty.cs	d904993acff6e5cbecb44b5cc421f29568414016	port
+cpppj/src/o/AiDifficulty.cpp	Netstorm.Core/Original/AiDifficulty.cs	80b8dbea50a39c64624f856503c8b0f7c79f1f4e	port
+cpppj/src/o/AiDifficulty.h	Netstorm.Core/Original/AiDifficulty.cs	80b8dbea50a39c64624f856503c8b0f7c79f1f4e	port
 cpppj/src/o/BaseFile.cpp	Netstorm.Assets/GameFileSystem.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
 cpppj/src/o/BaseFile.cpp	Netstorm.Assets/GameFileSystem.OpenMetadata.cs	0444b4b6c163de9b6ee48fbbc8e17a7e9b2bbd19	port
 cpppj/src/o/BaseFile.cpp	Netstorm.Assets/TaffArchive.cs	0444b4b6c163de9b6ee48fbbc8e17a7e9b2bbd19	port
@@ -3391,11 +3391,11 @@ cpppj/src/zacket/LocalMissionTransport.cpp	Netstorm.Net/LocalMissionZone.cs	5756
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionTransport.Runtime.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionTransport.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionZone.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
-cpppj/src/o/AiImprovedStrategy.cpp	Netstorm.Core/Original/AiImprovedStrategy.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
-cpppj/src/o/AiImprovedStrategy.h	Netstorm.Core/Original/AiImprovedStrategy.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
+cpppj/src/o/AiImprovedStrategy.cpp	Netstorm.Core/Original/AiImprovedStrategy.cs	a7e2ff1287da06c30c2df496bbb8d968e65f1922	port
+cpppj/src/o/AiImprovedStrategy.h	Netstorm.Core/Original/AiImprovedStrategy.cs	a7e2ff1287da06c30c2df496bbb8d968e65f1922	port
 cpppj/src/o/AiImprovedDirector.cpp	Netstorm.Core/Original/AiImprovedDirector.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
 cpppj/src/o/AiImprovedDirector.h	Netstorm.Core/Original/AiImprovedDirector.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiImproved.cs	b8c4142a716a9869483194c02ae42bc5607e579a	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiImproved.cs	a7e2ff1287da06c30c2df496bbb8d968e65f1922	session
 cpppj/src/platform/ScriptEngine.cpp	Netstorm.Game/Modding/ScriptEngine.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
 cpppj/src/platform/ScriptEngine.h	Netstorm.Game/Modding/ScriptEngine.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
 cpppj/src/platform/ModRuntime.cpp	Netstorm.Game/Modding/ModRuntime.cs	da33e0d9813e3a1790df215523db6e33c7bc265e	port

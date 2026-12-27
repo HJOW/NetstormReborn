@@ -60,7 +60,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 ## Remaining work
 
 - **cpppj:** All permitted automated work is finished. The user's checks remain (natural playthrough, physical LAN, physical screen and sound, translated sentences, playing against the improved AI). Running CD 10.72, Korean glyph sharpness and a long-press substitute for piece rotation are on hold.
-- **dotnetpj:** Running on Linux and macOS remains. The DLSS 4.5 and FSR 3.1 study is on hold. The user's checks also remain (playing missions through, playing the distribution build, translated sentences, a physical LAN).
+- **dotnetpj:** On Linux x64, menus, missions and battles work; the intro movie, mods and opening a LAN room remain. Running on macOS and FSR 3.1 also remain, and DLSS 4.5 is on hold. The user's checks also remain (playing missions through, playing the distribution build, translated sentences, a physical LAN).
 - **webpj:** All work that can be done automatically is finished. A new public deployment and the user's checks remain (completion of some missions, translated sentences, physical display and sound, real touch devices).
 - **elecpj:** Nearly all work that can be done automatically is finished. Meta battles on two PCs, connections from another network, FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks of unit and bridge editing and of play remain.
 
@@ -274,7 +274,7 @@ Run in Windows PowerShell:
 .\dist\win-x64\Netstorm.exe --window --set "currentLanguage=english"
 ```
 
-Run on Linux (not verified before the R10 Linux stage):
+Run on Linux (menus, missions and battles were checked in WSL; the intro movie and mods need a build on Linux with `cmake`, `gcc` and `g++`):
 
 ```sh
 chmod +x dist/linux-x64/Netstorm

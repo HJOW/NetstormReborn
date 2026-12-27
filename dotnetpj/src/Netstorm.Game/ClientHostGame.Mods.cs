@@ -55,12 +55,11 @@ public sealed partial class ClientHostGame
     private ModManager Manager() => _modManager ??= new ModManager(UserDataRoot.Resolve(), ModTrustedSources.Load(), (packages, sources) => Mods().SetNextPackages(packages, sources), PickModFile);
 
     /// <summary>파일 열기 창으로 모드 파일을 고른다. 고르는 동안 게임 시계를 멈춘다.</summary>
-    /// <remarks>2026-12-25 MOD-5a2에서 추가했다. Windows에서만 된다.</remarks>
+    /// <remarks>2026-12-25 MOD-5a2에서 추가했다. Windows가 아니면 zenity나 kdialog를 쓴다.</remarks>
     private string? PickModFile()
     {
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Mod file dialog is available on Windows only");
         PushNativeGamePause();
-        try { return ModFilePicker.Pick(WindowsSdlWindow.NativeHandle(Window.Handle)); }
+        try { return OperatingSystem.IsWindows() ? ModFilePicker.Pick(WindowsSdlWindow.NativeHandle(Window.Handle)) : ModFilePicker.PickPortable(); }
         finally { PopNativeGamePause(); }
     }
 

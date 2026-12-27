@@ -52,7 +52,7 @@ internal sealed class MonoGameEventPump : IDisposable
         MethodInfo pump = platform.GetType().GetMethod("SdlRunLoop", flags, Type.EmptyTypes) ?? throw new InvalidOperationException("MonoGame 실제 SDL pump 미연결");
         _pump = pump.CreateDelegate<Action>(platform);
         _shouldExit = typeof(Game).GetField("_shouldExit", flags) ?? throw new InvalidOperationException("MonoGame 실제 종료 예약 필드 미연결");
-        _library = NativeLibrary.Load("SDL2.dll");
+        _library = SdlLibrary.Load();
         try
         {
             _removeWatch = Marshal.GetDelegateForFunctionPointer<WatchRegistration>(NativeLibrary.GetExport(_library, "SDL_DelEventWatch"));

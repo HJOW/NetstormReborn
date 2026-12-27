@@ -55,6 +55,19 @@
   <Target Name="BuildWindowsScript" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../build-script.ps1;$(ScriptNativeSource)/CMakeLists.txt;$(ScriptNativeSource)/NetstormScript.cpp;$(ScriptPlatformSource)/ScriptEngine.cpp;$(ScriptPlatformSource)/ScriptEngine.h;$(ScriptEngineVendor)/quickjs.c;$(ScriptEngineVendor)/quickjs.h;$(ScriptEngineVendor)/CMakeLists.txt" Outputs="$(ScriptOutput)/NetstormScript.dll">
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/../../build-script.ps1&quot; -OutputDirectory &quot;$(ScriptOutput)&quot; -Architecture $(SmackerArchitecture) -Configuration $(Configuration)" />
   </Target>
+  <!-- Linux 영상 디코더와 모드 엔진이다. 컴파일러가 없으면 만들지 않고, 있는 라이브러리만 출력·게시에 넣는다. 2026-12-27 R10-08·09(2.489) -->
+  <PropertyGroup>
+    <LinuxNativeOutput>$(MSBuildProjectDirectory)/obj/native/linux/$(Configuration)</LinuxNativeOutput>
+  </PropertyGroup>
+  <Target Name="BuildLinuxNative" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Linux'))" Inputs="$(MSBuildProjectDirectory)/../../build-native.sh;$(ScriptNativeSource)/CMakeLists.txt;$(ScriptNativeSource)/NetstormScript.cpp;$(ScriptPlatformSource)/ScriptEngine.cpp;$(ScriptPlatformSource)/ScriptEngine.h;$(ScriptEngineVendor)/quickjs.c;$(SmackerVendor)/smacker.c" Outputs="$(LinuxNativeOutput)/libNetstormSmacker.so;$(LinuxNativeOutput)/libNetstormScript.so">
+    <Exec Command="sh &quot;$(MSBuildProjectDirectory)/../../build-native.sh&quot; &quot;$(LinuxNativeOutput)&quot; $(Configuration)" StandardOutputImportance="high" ContinueOnError="WarnAndContinue" />
+  </Target>
+  <Target Name="IncludeLinuxNative" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildLinuxNative" Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+    <ItemGroup>
+      <LinuxNativeLibrary Include="$(LinuxNativeOutput)/libNetstorm*.so" />
+      <Content Include="@(LinuxNativeLibrary)" TargetPath="%(LinuxNativeLibrary.Filename)%(LinuxNativeLibrary.Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" />
     <!-- 2026-12-22 DN-GFX-2: Windows DirectX 12 스왑체인·셰이더 경로 -->

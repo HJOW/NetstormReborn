@@ -57,7 +57,7 @@ public sealed class EditorCatalogWorkspace : IDisposable
     /// <summary>키에 해당하는 원본 물리 경로를 돌려준다. 링크가 원본 루트 밖으로 향하면 거부하며 원본에는 쓰지 않는다.</summary>
     private string SourcePath(string key)
     {
-        string path = Path.Combine(_paths.SourceRoot, key.Replace('/', Path.DirectorySeparatorChar));
+        string path = Netstorm.Assets.PortablePath.Resolve(Path.Combine(_paths.SourceRoot, key.Replace('/', Path.DirectorySeparatorChar)));
         if (!EditorWorkspacePaths.Inside(_paths.SourceRoot, EditorWorkspacePaths.Canonical(path))) throw new InvalidOperationException("편집 원본 입력의 외부 링크 경계");
         return path;
     }

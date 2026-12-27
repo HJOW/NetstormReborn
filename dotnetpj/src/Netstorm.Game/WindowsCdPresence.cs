@@ -29,19 +29,23 @@ public static class WindowsCdPresence
     /// <summary>캐시/루트가 빌린128BYTE에 직접 OS MULTI_SZ를 쓰고 미작성 꼬리는 유지한다.</summary>
     private static unsafe uint LogicalDrives(Memory<byte> output)
     {
-        RequireWindows(); using MemoryHandle pin = output.Pin();
+        // Windows가 아니면 CD 드라이브가 없는 PC와 같은 답이다. 2026-12-27 R10-10(2.489)
+        if (!OperatingSystem.IsWindows()) return 0;
+        using MemoryHandle pin = output.Pin();
         return GetLogicalDriveStrings(CdPresence.BufferSize, (nint)pin.Pointer);
     }
     /// <summary>현재 루트 BYTE의 NUL 종료 사본을 원문 A API에 전달한다.</summary>
     private static uint DriveType(ReadOnlyMemory<byte> root)
     {
-        RequireWindows(); byte[] terminated = new byte[root.Length + 1]; root.Span.CopyTo(terminated);
+        if (!OperatingSystem.IsWindows()) return 0;
+        byte[] terminated = new byte[root.Length + 1]; root.Span.CopyTo(terminated);
         return GetDriveType(terminated);
     }
     /// <summary>빈 매체 오류 창을 현재 스레드에서만 억제하고 정상·예외 뒤 원래 모드를 복구한다.</summary>
     private static bool Exists(string rawPath)
     {
-        RequireWindows(); bool changed = SetThreadErrorMode(GetThreadErrorMode() | 1u, out uint previous);
+        if (!OperatingSystem.IsWindows()) { string local = Netstorm.Assets.PortablePath.Resolve(NativeUtf8.GetString(Encoding.Latin1.GetBytes(rawPath))); return File.Exists(local) || Directory.Exists(local); }
+        bool changed = SetThreadErrorMode(GetThreadErrorMode() | 1u, out uint previous);
         try
         {
             string path = NativeUtf8.GetString(Encoding.Latin1.GetBytes(rawPath));
@@ -49,8 +53,6 @@ public static class WindowsCdPresence
         }
         finally { if (changed) _ = SetThreadErrorMode(previous, out _); }
     }
-    /// <summary>현재 Windows 전용 실제 장치 경계를 다른 OS에서 성공으로 대체하지 않는다.</summary>
-    private static void RequireWindows() { if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 CD 장치는 Windows 전용입니다"); }
     /// <summary>GetLogicalDriveStringsA의 실제128BYTE·DWORD 반환 경계다.</summary>
     [DllImport("kernel32.dll", EntryPoint = "GetLogicalDriveStringsA", ExactSpelling = true)]
     private static extern uint GetLogicalDriveStrings(uint length, nint output);

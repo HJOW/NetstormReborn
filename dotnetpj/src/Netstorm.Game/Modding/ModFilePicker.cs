@@ -69,4 +69,28 @@ internal static partial class ModFilePicker
         uint error = CommDlgExtendedError();
         return error == 0 ? null : throw new IOException("Mod file dialog failed: " + error);
     }
+
+    /// <summary>Windows가 아닌 곳에서 데스크톱의 zenity나 kdialog로 파일을 고른다. 취소하면 null이다.</summary>
+    /// <returns>고른 경로 또는 null이다. 두 프로그램이 모두 없으면 예외를 던진다.</returns>
+    /// <remarks>2026-12-27 R10-03(2.489)에서 추가했다.</remarks>
+    public static string? PickPortable()
+    {
+        (string Program, string[] Arguments)[] choices =
+        [
+            ("zenity", ["--file-selection", "--title=NetStorm Mod", "--file-filter=NetStorm Mod | *.nsmod.json *.json"]),
+            ("kdialog", ["--getopenfilename", ".", "*.nsmod.json *.json"]),
+        ];
+        // 설치된 첫 프로그램을 쓴다.
+        foreach (var (program, arguments) in choices)
+        {
+            try
+            {
+                using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(program, arguments) { RedirectStandardOutput = true, UseShellExecute = false })!;
+                string path = process.StandardOutput.ReadToEnd().TrimEnd('\n'); process.WaitForExit();
+                return process.ExitCode == 0 && path.Length != 0 ? path : null;
+            }
+            catch (System.ComponentModel.Win32Exception) { /* 설치되지 않았으면 다음 프로그램을 찾는다. */ }
+        }
+        throw new IOException("Mod file dialog needs zenity or kdialog");
+    }
 }

@@ -12,8 +12,10 @@ file dotnetpj/Directory.Packages.props
 file dotnetpj/global.json
 file dotnetpj/build-smacker.ps1
 file dotnetpj/build-script.ps1
+file dotnetpj/build-native.sh
 dir dotnetpj/native
 file dotnetpj/package-dotnetpj.ps1
+file dotnetpj/package-dotnetpj.sh
 file dotnetpj/package-source-dotnetpj.bat
 file dotnetpj/package-source-dotnetpj.ps1
 file dotnetpj/package-source-dotnetpj.sh

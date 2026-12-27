@@ -35,10 +35,10 @@ public static class WindowsSoftwareCursorCapture
     public static (IndexedImage Image, ScreenPoint Hotspot) Capture(byte[] resource, ReadOnlySpan<ScreenColor> palette)
     {
         ArgumentNullException.ThrowIfNull(resource);
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("원본 소프트웨어 커서의 Windows GDI 장치가 필요합니다");
         if (palette.Length != 256) throw new ArgumentException("소프트웨어 커서에 256색 팔레트가 필요합니다", nameof(palette));
         CursorBitmap parsed = CursorBitmap.Parse(resource);
         if (parsed.Width != 32 || parsed.Height != 32) throw new ArgumentException("원본 소프트웨어 커서는 32x32여야 합니다", nameof(resource));
+        if (!OperatingSystem.IsWindows()) return Portable(parsed, palette);
         byte[] info = new byte[40 + 256 * 4];
         BinaryPrimitives.WriteInt32LittleEndian(info, 40); BinaryPrimitives.WriteInt32LittleEndian(info.AsSpan(4), 32); BinaryPrimitives.WriteInt32LittleEndian(info.AsSpan(8), -32);
         BinaryPrimitives.WriteInt16LittleEndian(info.AsSpan(12), 1); BinaryPrimitives.WriteInt16LittleEndian(info.AsSpan(14), 8);
@@ -67,5 +67,37 @@ public static class WindowsSoftwareCursorCapture
             if (dc != 0) _ = DeleteDC(dc);
             if (icon != 0) _ = DestroyCursor(icon);
         }
+    }
+
+    /// <summary>GDI 없이 흑백 커서를 같은 배경 번호 위에 그린다.</summary>
+    /// <param name="cursor">읽은 32x32 커서다.</param>
+    /// <param name="palette">현재 256색 팔레트다.</param>
+    /// <returns>색 번호 그림과 핫스팟이다.</returns>
+    /// <remarks>검정·흰색은 가장 가까운 팔레트 번호로 바꾸고, 반전 픽셀은 배경색을 뒤집어 찾는다. 2026-12-27 R10-02(2.489)에서 추가했다.</remarks>
+    private static (IndexedImage Image, ScreenPoint Hotspot) Portable(CursorBitmap cursor, ReadOnlySpan<ScreenColor> palette)
+    {
+        const byte background = 103;
+        // 세 색 차이의 제곱합이 가장 작은 첫 번호를 찾는다.
+        static byte Nearest(ReadOnlySpan<ScreenColor> colors, int red, int green, int blue)
+        {
+            int best = 0, distance = int.MaxValue;
+            for (int i = 0; i < colors.Length; i++)
+            {
+                int r = colors[i].Red - red, g = colors[i].Green - green, b = colors[i].Blue - blue, d = r * r + g * g + b * b;
+                if (d < distance) { best = i; distance = d; }
+            }
+            return (byte)best;
+        }
+        byte black = Nearest(palette, 0, 0, 0), white = Nearest(palette, 255, 255, 255);
+        byte inverted = Nearest(palette, 255 - palette[background].Red, 255 - palette[background].Green, 255 - palette[background].Blue);
+        byte[] pixels = new byte[1024], opacity = new byte[1024];
+        // SDL 커서의 두 비트(data, mask)는 (1,1) 검정, (0,1) 흰색, (0,0) 투명, (1,0) 반전이다.
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            int bit = 0x80 >> i % 8; bool data = (cursor.Data[i / 8] & bit) != 0, mask = (cursor.Mask[i / 8] & bit) != 0;
+            pixels[i] = mask ? data ? black : white : data ? inverted : background;
+        }
+        for (int i = 0; i < pixels.Length; i++) opacity[i] = pixels[i] == pixels[0] ? (byte)0 : (byte)255;
+        return (new IndexedImage { Width = 32, Height = 32, Indices = pixels, Opacity = opacity }, new ScreenPoint(cursor.HotX, cursor.HotY));
     }
 }

@@ -56,7 +56,6 @@ public sealed class HostMissionBurning : IDisposable
 
     /// <summary>같은 실제 타입/프레임·COL·SHP·소리장치를 세션의 단일연소 owner에 연결한다.</summary>
     /// <param name="deferConstruction">일반 전투이면 건설 진행과 의존 장치를 실제 Source Building 단계까지 지연한다. 기존 미션/Editor는 생성 시 연결한다.</param>
-    [SupportedOSPlatform("windows")]
     public HostMissionBurning(HostSession session, HostStartupScene startup, Screen screen,
         IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions,
         IReadOnlyList<SquidDisplayShape> shapes, byte[] shp, HostMissionAudio audio, OwnerColorTableState ownerTables, bool deferConstruction = false)
@@ -64,7 +63,6 @@ public sealed class HostMissionBurning : IDisposable
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(startup); ArgumentNullException.ThrowIfNull(screen);
         ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(shapes);
         ArgumentNullException.ThrowIfNull(shp); ArgumentNullException.ThrowIfNull(audio); ArgumentNullException.ThrowIfNull(ownerTables);
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 연소 팔레트 메모리는 Windows 전용이다");
         _memory = new(); _session = session; _screen = screen; Dirty = new(screen.Width, screen.Height);
         var factory = new RawFactoryDraw(session.Pool, session.WorldFrames);
         var bridge = new RawBridgeDraw(session.Pool, () => session.Gameplay.BridgeLifeNumbers.Value);
@@ -248,6 +246,6 @@ public sealed class HostMissionBurning : IDisposable
     {
         if (_disposed) return;
         _constructionFactory = null; _constructionTail = null;
-        EvilRay.Dispose(); FieryTail.Dispose(); Lightning.Dispose(); Dissolve.Dispose(); Shrapnel.Dispose(); _construction?.Dispose(); _session.ReleaseBurningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _disposed = true;
+        EvilRay.Dispose(); FieryTail.Dispose(); Lightning.Dispose(); Dissolve.Dispose(); Shrapnel.Dispose(); _construction?.Dispose(); _session.ReleaseBurningWorld(); _memory.Dispose(); _disposed = true;
     }
 }

@@ -60,6 +60,7 @@ internal sealed class EditorTempRoot : IDisposable
     /// <summary>NTFS 디렉터리 접합(권한 상승이 필요 없음)으로 링크를 만든다.</summary>
     public static void Junction(string link, string target)
     {
+        if (!OperatingSystem.IsWindows()) { Directory.CreateSymbolicLink(link, target); return; }
         var start = new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"") { RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
         using var process = Process.Start(start)!; process.WaitForExit();
         if (process.ExitCode != 0) throw new InvalidOperationException("검사용 디렉터리 접합 생성 실패");

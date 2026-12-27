@@ -22,7 +22,7 @@ public static class SavedStateFiles
         string text = Encoding.Latin1.GetString(path.Span);
         if (!text.StartsWith(".\\", StringComparison.Ordinal)) throw new InvalidOperationException("원문 저장 상태 이름의 상대 접두 불일치");
         if (!string.IsNullOrEmpty(userFile)) return Path.GetFullPath(userFile);
-        return Path.GetFullPath(Path.Combine(gameDirectory, text[2..]));
+        return Path.GetFullPath(Path.Combine(gameDirectory, text[2..].Replace('\\', Path.DirectorySeparatorChar)));
     }
 
     /// <summary>원문 unlink와 오류 매핑을 수행하고 0과 -1을 돌려준다. Native State3는 이 반환을 원문처럼 무시한다. 0.985에서 추가됐다.</summary>

@@ -30,7 +30,6 @@ public sealed class HostMissionLightning : IDisposable
     /// <summary>현재 실제 공유 색의 읽기 전용 view다.</summary>
     public ReadOnlySpan<uint> Colors => _colors;
     /// <summary>동일 COL·현재 dirty/clip·파일명 위치 음향을 실제 본체에 공급한다.</summary>
-    [SupportedOSPlatform("windows")]
     public HostMissionLightning(HostSession session, HostStartupScene startup, Screen screen, DirtyRegions dirty, Func<bool> viewBound, HostMissionAudio audio)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(startup); ArgumentNullException.ThrowIfNull(screen); ArgumentNullException.ThrowIfNull(dirty); ArgumentNullException.ThrowIfNull(viewBound); ArgumentNullException.ThrowIfNull(audio);
@@ -66,7 +65,7 @@ public sealed class HostMissionLightning : IDisposable
     /// <summary>출력 직전 실제 할당의 색과 인접 DWORD를 현재 상태로 다시 읽는다.</summary>
     public void RefreshStreakPalette()
     {
-        ObjectDisposedException.ThrowIf(_disposed, this); if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 빔 팔레트 메모리는 Windows 전용이다"); if (_memory.Count == 0) return; StreakPalette.Count = _memory.Count; StreakPalette.Readable = _memory.Snapshot();
+        ObjectDisposedException.ThrowIf(_disposed, this); if (_memory.Count == 0) return; StreakPalette.Count = _memory.Count; StreakPalette.Readable = _memory.Snapshot();
     }
     /// <summary>현재 dirty clip의 실제8비트 선 래스터화 본체를 호출하고 잠금을 반납한다.</summary>
     public void Draw(int x1, int y1, int x2, int y2, uint color)
@@ -78,6 +77,6 @@ public sealed class HostMissionLightning : IDisposable
     /// <summary>같은 실제 Form을 먼저 지우고 외부 공유 색 저장소를 반납한다.</summary>
     public void Dispose()
     {
-        if (_disposed) return; _session.ReleaseLightningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _colors = []; StreakPalette.Readable = ReadOnlyMemory<uint>.Empty; StreakPalette.Count = 0; _disposed = true;
+        if (_disposed) return; _session.ReleaseLightningWorld(); _memory.Dispose(); _colors = []; StreakPalette.Readable = ReadOnlyMemory<uint>.Empty; StreakPalette.Count = 0; _disposed = true;
     }
 }

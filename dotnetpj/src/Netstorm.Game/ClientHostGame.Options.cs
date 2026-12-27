@@ -18,8 +18,7 @@ public sealed partial class ClientHostGame
         // FSR 장치를 확인하기 전에는 저장한 큰 표시 크기를 지우지 않는다. 2026-12-19 2.321
         .Interpret(!_fsrPrepared || GpuScalingReady, WindowsClientWindowOptions.CreateHooks(() =>
         {
-            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 옵션 HWND 선택은 Windows 전용입니다");
-            return WindowsSdlWindow.NativeHandle(Window.Handle);
+            return OperatingSystem.IsWindows() ? WindowsSdlWindow.NativeHandle(Window.Handle) : Window.Handle; // 그 밖에서는 SDL 창을 그대로 쓴다. 2026-12-27 R10-10(2.489)
         }, MoveNativeOptionWindow));
     /// <summary>SDL 고정 크기 제한을 실제 이동 동안만 풀고 원래 사용자 크기 조절 허용 상태를 정상/예외 뒤 복원한다.</summary>
     private void MoveNativeOptionWindow(Action move)

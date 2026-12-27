@@ -49,8 +49,7 @@ public sealed partial class HostPriestWorldLiveTests
         }
         else
         {
-            Assert.Throws<PlatformNotSupportedException>(() => WindowsMonitorFocus.IsFocused(() => 0));
-            Assert.Throws<PlatformNotSupportedException>(() => WindowsMonitorFocus.Focus(() => 0));
+            Assert.True(WindowsMonitorFocus.IsFocused(() => 0)); // 입력을 받는 SDL 창이 없으면 0과 같다.
         }
     }
 }

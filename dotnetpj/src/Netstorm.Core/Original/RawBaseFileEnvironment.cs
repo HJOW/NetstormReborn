@@ -43,8 +43,10 @@ public static class RawBaseFileEnvironment
             {
                 var open = io.Open ?? throw new InvalidOperationException("BaseFile 환경의 실제 FILE 장치 미연결"); string path;
                 try { path = StrictUtf8.GetString(raw.Span); } catch (DecoderFallbackException) { return 0; }
+                // 원문 경로의 역슬래시를 먼저 바꿔야 "\home\…"을 절대 경로로 알아본다. 2026-12-27 R10-10(2.489)
+                if (!OperatingSystem.IsWindows()) path = path.Replace('\\', '/');
                 string root = Path.GetFullPath(files.BaseDirectory); bool drive = path.Length >= 2 && path[1] == ':', unc = path.StartsWith("\\\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal);
-                if (!Path.IsPathFullyQualified(path))
+                if (!PortablePath.IsFullyQualified(path))
                 {
                     if (!drive && !unc) path = Path.IsPathRooted(path) ? Path.Combine(Path.GetPathRoot(root)!, path.TrimStart('\\', '/')) : Path.Combine(root, path);
                     else if (drive && (path.Length == 2 || path[2] is not ('\\' or '/')) && string.Equals(path[..2], Path.GetPathRoot(root)?.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)) path = Path.Combine(root, path[2..]);

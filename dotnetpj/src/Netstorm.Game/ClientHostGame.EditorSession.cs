@@ -9,7 +9,6 @@ public sealed partial class ClientHostGame
     /// <summary>같은 실제 prefix 뒤 단일 Session을 조립한다. 파일/World/후반 UI/최종 loaded는 실행하지 않는다. Game이 반환 Session과 Runtime의 수명을 소유한다.</summary>
     public HostSession PrepareNativeExistingEditorSession()
     {
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 Editor 실제 표시/연소 장치는 Windows 전용이다");
         var storage = _surfaceGlobals.Storage;
         if (_missionSession is not null || _missionRuntime is not null || _gameplay.Borrowed() || storage.Borrowed())
             throw new InvalidOperationException("Editor Session의 이전 실제 Runtime 반납 필요");
@@ -37,7 +36,6 @@ public sealed partial class ClientHostGame
 
     /// <summary>현재 준비된 Player/Surface를 재초기화하지 않고 Editor 또는 일반 전투의 같은 장기 장치에 대여한다.</summary>
     /// <param name="battle">일반 전투의 실제 State7 요청이며 기존 Editor이면 null이다.</param>
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private HostSession CreateNativePreparedWorldSession(ClientNativeBattleStartingRequest? battle)
     {
         var storage = _surfaceGlobals.Storage;

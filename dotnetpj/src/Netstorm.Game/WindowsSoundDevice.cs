@@ -8,7 +8,7 @@ namespace Netstorm.Client.Host;
 
 /// <summary>cpp SoundDevice의 실제 Windows 효과음 장치다. MonoGame 화면 HWND를 빌리고 DirectSound 자원은 직접 소유한다.</summary>
 [SupportedOSPlatform("windows")]
-public sealed partial class WindowsSoundDevice : IDisposable
+public sealed partial class WindowsSoundDevice : IMissionSoundDevice
 {
     /// <summary>원문 DSERR_INVALIDPARAM HRESULT다.</summary>
     private const int InvalidParameter = unchecked((int)0x80070057);
