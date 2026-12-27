@@ -17,7 +17,7 @@ from cpp_campaign_autoplay import build_steps, parse_dump
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_case(exe, game, output, name, level, skirmish=False):
+def run_case(exe, game, output, name, level, skirmish=False, mission="GuardMyBack", required_owners=(2, 3)):
     """일반 게임 경로를 시작하고 첫 AI 생성 직후의 덤프와 종료 코드를 보존한다."""
     folder = output / name
     folder.mkdir(parents=True, exist_ok=False)
@@ -37,7 +37,7 @@ def run_case(exe, game, output, name, level, skirmish=False):
     # 관전 카메라 옵션만으로 진단 행을 켠다. 로컬 AI·자금·난이도·전략의 시험용 강제 지정은 사용하지 않는다.
     command = [str(exe), '--run', str(game), '--window', '--mute-audio', '--frames', '360', '--fixed-frame-ms', '25', '--test-follow-battle', '--set', settings, '--ui-script', str(script), '--ui-report', str(folder / 'report.tsv')]
     if not skirmish:
-        command += ['--mission', 'GuardMyBack']
+        command += ['--mission', mission]
     (folder / 'run.json').write_text(json.dumps(command, ensure_ascii=False, indent=2), encoding='utf-8')
     environment = dict(os.environ, NETSTORM_USER_DATA=str(user_data))
     with (folder / 'console.txt').open('w', encoding='utf-8') as log:
@@ -46,10 +46,10 @@ def run_case(exe, game, output, name, level, skirmish=False):
     # 참가 AI 전체가 생성된 최초 관측을 선택한다. 사전 브리핑의 빈 덤프는 성공으로 세지 않는다.
     for path in sorted(folder.glob('dump-*.tsv')):
         sample = parse_dump(path)
-        if all(owner in sample.get('ai_state', {}) for owner in (2, 3)):
+        if all(owner in sample.get('ai_state', {}) for owner in required_owners):
             sample['source'] = str(path)
             return sample
-    raise AssertionError(f'{name}: AI 2/3의 실제 초기 상태가 없다')
+    raise AssertionError(f'{name}: 필요한 AI {required_owners}의 실제 초기 상태가 없다')
 
 
 def main():
@@ -88,7 +88,16 @@ def main():
     assert easy['ai_state'][2]['wallet'] == normal['ai_state'][2]['wallet']
     assert normal['ai_plan'][3]['policy'] == 'legacy' and easy['ai_plan'][3]['policy'] == 'improved'
     assert all(cases[f'skirmish-{level}']['ai_plan'][2]['policy'] == 'improved' for level in (2, 4))
-    print('실제 미션 5단계·혼합 난이도 스커미시 2조합 통과')
+    # Tutorial6은 진입 직후만 관찰한다. 어려움 계열에서도 적 AI의 시작 지갑은 보통 대본값이어야 한다.
+    for level in (2, 3, 5):
+        cases[f'tutorial-{level}'] = run_case(args.exe.resolve(), args.game.resolve(), output, f'tutorial-{level}', level, mission='Tutorial6', required_owners=(2,))
+        (output / 'results.json').write_text(json.dumps(cases, ensure_ascii=False, indent=2), encoding='utf-8')
+        sample = cases[f'tutorial-{level}']
+        assert sample['sp'][1] == 7500, (level, 'tutorial local', sample)
+        # 생성된 모든 AI의 지갑을 같은 튜토리얼 보통 시작 관측과 비교한다.
+        for owner, ai in sample['ai_state'].items():
+            assert ai['wallet'] == cases['tutorial-2']['ai_state'][owner]['wallet'], (level, owner, 'tutorial AI money', sample)
+    print('실제 미션 5단계·혼합 스커미시 2조합·Tutorial6 자금 3단계 통과')
     return 0
 
 

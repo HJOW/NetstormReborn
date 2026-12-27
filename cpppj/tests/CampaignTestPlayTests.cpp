@@ -346,8 +346,13 @@ TEST_CASE(CampaignTestPlay_FriendlyDifficultyStartMoney) {
 TEST_CASE(CampaignTestPlay_TutorialsKeepScriptedStartMoney) {
     // 독립 대본 감사값과 쉬움·아주 쉬움의 실제 Start를 모두 비교한다.
     for (const auto [name, expected] : {std::pair{"Tutorial1",0.0F},{"Tutorial2",10000.0F},{"Tutorial3",2000.0F},{"Tutorial4",2000.0F},{"Tutorial5",4000.0F},{"Tutorial6",7500.0F}}) {
-        // 두 쉬움 단계 모두 기본 자금을 보존해야 한다.
-        for (const auto level : {1U,4U}) CHECK(StartMission(name,std::nullopt,{},level).localSp==expected);
+        const auto baseline=StartMission(name,std::nullopt,{},2);
+        // 네 비기본 난이도 모두 플레이어·동맹·적의 대본 시작 자금을 보존해야 한다.
+        for (const auto level : {1U,3U,4U,5U}) {
+            const auto actual=StartMission(name,std::nullopt,{},level);CHECK(actual.localSp==expected);
+            // 실제로 생성된 AI의 지갑을 보통 기준선과 비교한다.
+            for (std::uint32_t owner=1;owner<9;++owner) if (!actual.bodies[owner].empty()) CHECK(Dword(actual.bodies[owner],0x2d8)==Dword(baseline.bodies[owner],0x2d8));
+        }
     }
 }
 // 데모·편집/Test Battle의 실제 Start에는 아주 쉬움의 새 아군 자금·전략이 유입되지 않는다.

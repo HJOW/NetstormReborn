@@ -10,6 +10,13 @@
 #include <utility>
 
 namespace netstorm::client {
+namespace { // 난이도 시작 자금에서 제외할 공식 튜토리얼 이름만 판정한다.
+// 공식 튜토리얼 1~6은 학습용 자금을 고정한다. 일반 미션·비슷한 이름의 사용자 맵은 제외하지 않는다.
+bool IsDifficultyTutorial(std::string_view name) {
+    const auto lower=o::AsciiLower(name);
+    return lower.size()==9 && lower.starts_with("tutorial") && lower.back()>='1' && lower.back()<='6';
+}
+}
 // 모든 외부 소비자를 명시 요구한다. 현재 미선택 경계도 자동 GUI 통합 때 빈 성공으로 남기지 않는다.
 RawCampaignMissionStartBindings::RawCampaignMissionStartBindings(RawCampaignSession& session,MissionScript& script,
     o::MissionFrameGateState& gate,o::MissionStartState& state,o::MissionStartGlobals& globals,
@@ -40,7 +47,7 @@ o::MissionStartHooks RawCampaignMissionStartBindings::Hooks() {
     hooks.gameSeconds=[this] { return effects_.gameSeconds(); };
     hooks.setSp=[this](std::uint32_t owner,float money) {
         // 현재 SP가 아니라 대본 기본 자금에만 가산해 재시작·로컬 시험용 AI 생성에서 누적하지 않는다.
-        const auto name=o::AsciiLower(script_.Name());const bool tutorial=name.size()==9 && name.starts_with("tutorial") && name.back()>='1' && name.back()<='6'; // 2026-12-27 사용자 결정: SP 수집 수업을 보존하도록 공식 튜토리얼 1~6은 플레이어 가산에서 제외한다.
+        const bool tutorial=IsDifficultyTutorial(script_.Name()); // 2026-12-27 사용자 결정: 공식 튜토리얼의 SP 수집 수업을 보존한다.
         if (!tutorial) money+=static_cast<float>(o::FriendlyDifficultyStartBonus(o::AiDifficultyFromValue(session_.FriendlyMissionDifficulty(owner))));
         // 테스트 전용: --test-start-sp가 있으면 myStartMoney 대신 지정한 로컬 시작 SP를 쓴다(2026-11-14 추가). 일반 실행은 원본 값 그대로다.
         if (const auto* test=TestPlay();test && test->startSp && owner==session_.LocalOwner()) money=static_cast<float>(*test->startSp);
@@ -73,9 +80,12 @@ std::uint32_t RawCampaignMissionStartBindings::CreateAi(std::uint32_t owner) con
     effects_.settingsBytes(owner,bytes);settings_.Prepare(bytes,static_cast<std::int32_t>(owner));
     // 미션에서 새로 만드는 적 AI에만 시작 자금과 채취 유닛 가산을 적용한다. 데모·편집과 동맹은 보통이다.
     const auto enemyDifficulty=o::AiDifficultyFromValue(session_.EnemyMissionAiDifficulty(owner,bytes));
-    o::AddEnemyDifficultyStartMoney(bytes,enemyDifficulty);o::AddEnemyDifficultyCollector(bytes,enemyDifficulty);
-    // 적과 동맹을 생성 전 설정으로 구별하며 동맹은 메인 Options의 아군 보너스만 한 번 받는다.
-    o::AddFriendlyDifficultyStartMoney(bytes,o::AiDifficultyFromValue(session_.FriendlyMissionDifficulty(owner,bytes)));
+    o::AddEnemyDifficultyCollector(bytes,enemyDifficulty); // 튜토리얼에서도 채취 목표·주기·전략의 기존 난이도 정책은 유지한다.
+    // 튜토리얼은 적·동맹도 대본 자금을 보존한다. 일반 미션은 생성 전 동맹 판정으로 해당 편의 자금을 한 번 가산한다.
+    if (!IsDifficultyTutorial(script_.Name())) {
+        o::AddEnemyDifficultyStartMoney(bytes,enemyDifficulty);
+        o::AddFriendlyDifficultyStartMoney(bytes,o::AiDifficultyFromValue(session_.FriendlyMissionDifficulty(owner,bytes)));
+    }
     // 테스트 전용: --test-enemy-start-sp가 있으면 적 AI의 시작 자금(ai%sStartMoney)만 바꾼다. 동맹 AI는 미션 값을 유지한다(2026-11-14 추가).
     if (const auto* test=TestPlay();test && test->enemyStartSp) {
         const auto local=session_.LocalOwner();
