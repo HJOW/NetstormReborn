@@ -16,10 +16,13 @@ function rootWrite(descriptor,input) { const bytes=consoleBytes(input);let offse
 function need(callback,name) { if(typeof callback!=='function')throw new Error('R OS의 선택된 실제 장치 미연결:'+name);return callback; }
 // 현재 실제 파일이 없을 때만 NULL이며 접근 오류/디렉터리 읽기를 빈 파일로 바꾸지 않는다.
 function readFile(file) { try{return fs.readFileSync(file);}catch(error){if(error.code==='ENOENT'||error.code==='ENOTDIR')return null;throw error;} }
-// 현재 OS 어댑터 순서를 보존하고 IPv4만 네 바이트로 소유한다.
-function adapters() { return Object.values(os.networkInterfaces()).map((entries)=>({up:true,addresses:(entries??[]).filter((entry)=>entry.family==='IPv4').map((entry)=>({family:4,bytes:Uint8Array.from(entry.address.split('.').map(Number))})) })); }
+// 현재 OS 어댑터를 루프백이 맨 뒤인 순서로 돌려준다. 첫 LAN 주소가 서버 자신의 주소가 되어 로그인 범위와 방장 주소에 쓰인다.
+// Windows는 원래 루프백이 마지막이지만 Linux·Mac은 맨 앞이라, 그대로 쓰면 다른 컴퓨터의 참가자를 거절하고 방장 주소를 127.0.0.1로 알린다. (2026-12-28 E3042)
+function interfaces() { const internal=(entries)=>Number(Boolean(entries?.some((entry)=>entry.internal)));return Object.values(os.networkInterfaces()).sort((left,right)=>internal(left)-internal(right)); }
+// 어댑터 순서를 보존하고 IPv4만 네 바이트로 소유한다.
+function adapters() { return interfaces().map((entries)=>({up:true,addresses:(entries??[]).filter((entry)=>entry.family==='IPv4').map((entry)=>({family:4,bytes:Uint8Array.from(entry.address.split('.').map(Number))})) })); }
 // localhost/자기 이름은 현재 OS 주소만 사용하며 다른 이름의 외부 DNS를 실행하지 않는다.
-function localName(name) { const value=String(name).split('\0',1)[0].toLowerCase();if(value!=='localhost'&&value!==os.hostname().toLowerCase())return null;for(const entries of Object.values(os.networkInterfaces()))for(const entry of entries??[]){if(entry.family!=='IPv4'||(value==='localhost'&&(!entry.internal||!entry.address.startsWith('127.'))))continue;return Uint8Array.from(entry.address.split('.').map(Number));}return null; }
+function localName(name) { const value=String(name).split('\0',1)[0].toLowerCase();if(value!=='localhost'&&value!==os.hostname().toLowerCase())return null;for(const entries of interfaces())for(const entry of entries??[]){if(entry.family!=='IPv4'||(value==='localhost'&&(!entry.internal||!entry.address.startsWith('127.'))))continue;return Uint8Array.from(entry.address.split('.').map(Number));}return null; }
 
 // 생성은 경로 값/실제 callback만 보관하고 파일/시계/우선순위·창/소켓을 실행하지 않는다.
 class RootPlatformDevices {

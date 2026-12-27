@@ -3,7 +3,7 @@
 // elecpj 내장 서버와 같은 본체(src/root → app/dist/root-host.cjs)와 worker·사용자 자료 규칙(LocalRootService)을 그대로 쓰고,
 // Electron이 정하던 경로와 동기 경고 창만 이 스크립트가 콘솔로 대신한다.
 // 배포 ZIP에서는 resources/app/server/에 있고 실행 파일 옆의 run-server.bat/run-server.sh가 사용자가 설치한 Node.js로 실행한다(D-EL-10).
-// 사용: node elecpj/server/netstorm-server.cjs [--port 6800] [--broadcast-port 8998] [--allow-remote <0|1>] [--user-data <폴더>] [--setup <setup.cfg>] [--templates <폴더>]
+// 사용: node elecpj/server/netstorm-server.cjs [--port 6800] [--broadcast-port 8998] [--allow-remote <0|1>] [--stop-with-stdin <0|1>] [--user-data <폴더>] [--setup <setup.cfg>] [--templates <폴더>]
 //       실행 중 표준 입력에 stop(또는 quit) 한 줄을 넣거나 Ctrl+C로 끝낸다. 먼저 `npm --prefix elecpj run build:host`로 서버 번들을 만든다.
 // (2026-12-23 E2987, AGENTS elecpj 19차 · EL-15-01~03에서 추가, 2026-12-25 E3014 EL-15-06에서 배포판 경로·Node 버전 확인을 더함)
 'use strict';
@@ -27,6 +27,7 @@ const USAGE = [
     `  --port <1~65535>            루트 서버 TCP/UDP 포트 (rootServerBasePort, 기본 ${DEFAULT_PORT})`,
     `  --broadcast-port <1~65535>  LAN 서버 검색 UDP 포트 (rootServerBroadcastPort, 기본 ${DEFAULT_BROADCAST_PORT})`,
     '  --allow-remote <0|1>        다른 네트워크(공인 IPv4) 참가자를 받을지 (rootAllowRemoteConnections, 기본: options.cfg 값, 없으면 1=받음)',
+    '  --stop-with-stdin <0|1>     표준 입력이 닫히면 서버도 끝낼지 (기본 0. 서버를 직접 실행한 게임이 끝날 때 함께 끝내는 용도)',
     '  --user-data <폴더>          서버 작업 폴더·로그를 둘 사용자 루트 (기본: Saved Games\\Netstorm 또는 $HOME/.netstorm, 환경 변수 NETSTORM_USER_DATA)',
     '  --setup <파일>              원본 setup.cfg (기본: 배포판 resources/data, 저장소 webpj/www/data)',
     '  --templates <폴더>          서버 템플릿(server/*.server) 상위 폴더 (기본: 배포판 resources, 저장소 cpppj/assets)',
@@ -36,7 +37,7 @@ const USAGE = [
 ].join('\n');
 
 // 명령줄 인자를 읽어 옵션 객체로 만든다. 잘못된 인자는 RangeError/TypeError로 알린다.
-// 사용: parseArguments(process.argv.slice(2)) → { help, port, broadcastPort, userData, setup, templates[, allowRemote] }. allowRemote는 --allow-remote를 준 경우에만 있다.
+// 사용: parseArguments(process.argv.slice(2)) → { help, port, broadcastPort, userData, setup, templates[, allowRemote, stopWithStdin] }. 뒤의 둘은 그 인자를 준 경우에만 있다.
 function parseArguments(argv) {
     const options = { help: false, port: DEFAULT_PORT, broadcastPort: DEFAULT_BROADCAST_PORT, userData: null, setup: null, templates: null };
     // 이름 있는 값 인자를 하나씩 소비한다. 모르는 인자는 거부한다.
@@ -46,6 +47,7 @@ function parseArguments(argv) {
         else if (name === '--port') options.port = portNumber(value(), name);
         else if (name === '--broadcast-port') options.broadcastPort = portNumber(value(), name);
         else if (name === '--allow-remote') { const flag = value(); if (flag !== '0' && flag !== '1') throw new RangeError('--allow-remote는 0 또는 1이어야 합니다: ' + flag); options.allowRemote = flag === '1'; } // 이 실행에만 적용하고 options.cfg는 바꾸지 않는다(2026-12-26 EL-RMT-03).
+        else if (name === '--stop-with-stdin') { const flag = value(); if (flag !== '0' && flag !== '1') throw new RangeError('--stop-with-stdin은 0 또는 1이어야 합니다: ' + flag); options.stopWithStdin = flag === '1'; } // 2026-12-28 DN R10-11
         else if (name === '--user-data') options.userData = path.resolve(value());
         else if (name === '--setup') options.setup = path.resolve(value());
         else if (name === '--templates') options.templates = path.resolve(value());
@@ -114,9 +116,11 @@ async function main(argv, { stdout = process.stdout, stderr = process.stderr, st
     const signals = process.platform === 'win32' ? ['SIGINT', 'SIGTERM', 'SIGBREAK'] : ['SIGINT', 'SIGTERM', 'SIGHUP'];
     // 콘솔 종료 신호는 모두 같은 정상 종료로 보낸다.
     for (const name of signals) process.on(name, onSignal);
-    // 표준 입력 명령(stop/quit)으로도 끝낸다. 표준 입력이 닫혀도 서버는 계속 돈다.
+    // 표준 입력 명령(stop/quit)으로도 끝낸다. 표준 입력이 닫혀도 --stop-with-stdin 1이 아니면 서버는 계속 돈다.
     const lines = readline.createInterface({ input: stdin, terminal: false });
     lines.on('line', (line) => { const command = line.trim().toLowerCase(); if (command === 'stop' || command === 'quit' || command === 'exit') void shutdown(0); else if (command) say(stdout, '알 수 없는 명령: ' + command + ' (stop/quit)'); });
+    // 서버를 연 게임이 끝나면 표준 출력도 함께 닫힌다. 그 쓰기 오류로 죽지 않고 작업 폴더까지 치우고 끝낸다.
+    if (options.stopWithStdin) { const ignore = () => {}; stdout.on('error', ignore); stderr.on('error', ignore); lines.on('close', () => { void shutdown(0); }); }
     say(stdout, `사용자 루트 ${userRoot}`);
     say(stdout, `setup.cfg ${setupFile} / 템플릿 ${templateDirectory}`);
     try {

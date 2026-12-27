@@ -1,11 +1,12 @@
 // elecpj의 멀티플레이어 서버 IPv4[:포트] 직접 접속(EL-MPIP-1)을 실제 창으로 확인한다(cpppj CP1561·dotnetpj 2.439와 같은 흐름).
-// 사용: node elecpj/tools/smoke-direct-server.mjs <결과폴더> [node|refused|timeout|invalid]
+// 사용: node elecpj/tools/smoke-direct-server.mjs <결과폴더> [node|refused|timeout|invalid|udp|root|remote]
 //   node    : elecpj/server/netstorm-server.cjs를 격리 폴더로 띄우고 LAN 선택 창 → Connect to Multiplayer Server → 주소 입력으로 메타(33)에 들어가는지 본다.
 //             설정 rootServerBasePort는 일부러 다른 값(+50)으로 두어 입력한 포트가 쓰이는지 확인하고, 정상 종료 뒤 options.cfg의 multiplayerServerAddress와 재실행 입력창을 본다.
 //   refused : 서버 없는 포트로 접속해 메인 메뉴 실패 안내를 본다. timeout: 연결만 받고 응답하지 않는 소켓으로 15초 기한 뒤 같은 안내를 본다.
 //   invalid : 포트 70000을 넣어 형식 안내 → OK로 같은 입력 유지 → 입력창 취소 → LAN 선택 복귀를 본다.
 //   udp     : 같은 Node 서버를 기본 포트로 두고 Find Multiplayer Server(기존 UDP 검색)로 메타에 들어가는지 본다.
 //   root    : R_EXE(기본 DN 배포 ZIP 동봉 R.exe)를 게임 자료 사본에서 `lan`으로 주소 입력 직전에 띄우고(약 15초 안에 로그인이 없으면 R이 스스로 끝남) 직접 접속한다.
+//   remote  : 이미 열려 있는 다른 컴퓨터·OS의 서버(DIRECT_HOST, DIRECT_PORT)에 접속한다. dotnetpj Linux가 연 방 확인에 썼다(2026-12-28).
 // 실제 창을 띄우는 검사다(AGENTS 실행 확인 규칙: 예외 호스트에서만 자율 실행). 2026-12-24 EL-MPIP-1에서 추가했다.
 /* global window */
 import { spawn } from 'node:child_process';
@@ -20,7 +21,7 @@ import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json'));
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'direct-server-' + Date.now())), mode = process.argv[3] || 'node';
-const port = Number(process.env.DIRECT_PORT || 27580);
+const port = Number(process.env.DIRECT_PORT || 27580), host = mode === 'remote' ? process.env.DIRECT_HOST : '127.0.0.1'; // 접속할 포트와 주소다.
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
 const report = { mode, port, stages: [], errors: [], external: [] }, sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -94,8 +95,8 @@ try {
         server = spawn(path.join(data, 'R.exe'), ['lan'], { cwd: data, env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'server-user') }, stdio: ['pipe', out, out], windowsHide: true }); await sleep(2000);
     }
     await click(page, 'Connect to Multiplayer Server'); await sleep(800); await observe(page, 'input');
-    await typeAddress(page, mode === 'invalid' ? '127.0.0.1:70000' : '127.0.0.1:' + port);
-    if (mode === 'node' || mode === 'root') {
+    await typeAddress(page, mode === 'invalid' ? '127.0.0.1:70000' : host + ':' + port);
+    if (mode === 'node' || mode === 'root' || mode === 'remote') {
         await until(async () => (await page.evaluate(() => window.netstorm._clientLocal.state().phase[0])) === 33, 60000, 300, '메타33 진입');
         await sleep(2000); report.meta = await observe(page, 'meta');
     } else if (mode === 'invalid') {

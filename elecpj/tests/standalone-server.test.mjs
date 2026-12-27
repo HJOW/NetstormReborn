@@ -42,6 +42,21 @@ test('실제 단독 서버가 지정 포트에서 준비되고 stop으로 종료
     fs.rmSync(user, { recursive: true, force: true });
 });
 
+// 서버를 연 게임이 사라지면 표준 입력·출력이 한꺼번에 닫힌다. 그때도 작업 폴더를 치우고 끝나야 한다. (2026-12-28 DN R10-11)
+test('--stop-with-stdin 1이면 부모와의 관이 닫힐 때 서버도 정상으로 끝난다', { timeout: 60000 }, async () => {
+    assert.equal(parseArguments(['--stop-with-stdin', '1']).stopWithStdin, true); assert.throws(() => parseArguments(['--stop-with-stdin', 'x']));
+    const user = fs.mkdtempSync(path.join(os.tmpdir(), 'netstorm-standalone-'));
+    const child = spawn(process.execPath, [SCRIPT, '--port', '18992', '--broadcast-port', '18993', '--user-data', user, '--stop-with-stdin', '1'], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, NETSTORM_ROOT_PRESENCE_DATA: path.join(user, 'presence') } });
+    let out = '';
+    child.stdout.on('data', (chunk) => { out += chunk; });
+    const exited = new Promise((resolve) => child.once('exit', (code) => resolve(code)));
+    // 준비된 뒤에 세 관을 모두 끊는다.
+    while (!out.includes('준비 완료')) { assert.equal(child.exitCode, null, out); await new Promise((resolve) => setTimeout(resolve, 50)); }
+    child.stdout.destroy(); child.stderr.destroy(); child.stdin.end();
+    assert.equal(await exited, 0); assert.deepEqual(fs.readdirSync(path.join(user, 'Server')), []);
+    fs.rmSync(user, { recursive: true, force: true });
+});
+
 test('지원 Node.js 버전은 22.13 이상이다', () => {
     const { supportedNode } = require(SCRIPT);
     // 경계 앞뒤와 읽을 수 없는 이름을 함께 본다.

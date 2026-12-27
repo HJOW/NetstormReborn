@@ -29,6 +29,7 @@ node elecpj/server/netstorm-server.cjs
 | `--port <1~65535>` | 루트 서버 TCP/UDP 포트(`rootServerBasePort`) | 6800(원본 `d/setup.cfg`) |
 | `--broadcast-port <1~65535>` | LAN 서버 검색 UDP 포트(`rootServerBroadcastPort`) | 8998(원본 `d/setup.cfg`) |
 | `--allow-remote <0\|1>` | 다른 네트워크(공인 IPv4) 참가자를 받을지. 이 실행에만 적용한다 | `options.cfg`의 `rootAllowRemoteConnections`, 없으면 1(받음) |
+| `--stop-with-stdin <0\|1>` | 표준 입력이 닫히면 서버도 끝낼지. 다른 프로그램이 서버를 실행할 때 쓴다 | 0 |
 | `--user-data <폴더>` | 서버 작업 폴더·로그를 둘 사용자 루트 | Windows `%USERPROFILE%\Saved Games\Netstorm`, 리눅스·맥 `$HOME/.netstorm`(환경 변수 `NETSTORM_USER_DATA`가 있으면 그 값) |
 | `--setup <파일>` | 원본 `setup.cfg` | 배포판 `resources/data/d/setup.cfg`, 저장소 `webpj/www/data/d/setup.cfg` |
 | `--templates <폴더>` | 서버 템플릿(`server/*.server`)의 상위 폴더 | 배포판 `resources`, 저장소 `cpppj/assets` |
