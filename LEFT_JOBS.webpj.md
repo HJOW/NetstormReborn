@@ -285,6 +285,7 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 ### 0.16 난이도 체계 변경(webpj·elecpj, 2026-12-20 사용자 요청) — 완료 E2817~E2824
 
 - [x] **WB-DIFF-01·WB-DIFF-1·2·03·EL-DIFF-1.** 5단계(기본 보통) 수치·적 AI/간헐천, 양 끝 난이도 숨김과 공식 결과 해금·Reset All, cpppj 호환 `options.cfg`, 새 Windows x64 ZIP 4회 실행, 실제 1-3 패배 뒤 아주 쉬움 해금(아주 어려움 해금은 최종 미션 자연 완주라 UV-6). [공통 표](LEFT_JOBS.md#difficulty-system-change) · [공통 계약](docs/difficulty-contract-20261221.md) · [해금](docs/webpj-difficulty-unlock-2820-20261221.md) · [Electron](docs/elecpj-difficulty-package-2821-20261221.md)
+- [ ] **WB-DIFF-4·EL-DIFF-2 2026-12-27 추가 정책 대조.** cpppj CP-DIFF-4~8의 [최신 계약](docs/difficulty-contract-20261221.md)을 따른다. 완료 기준: 아주 어려움 적 채취 +2, 쉬움/아주 쉬움의 플레이어·동맹 시작 +1000/+2000, 아주 쉬움 일반 동맹의 개선 AI를 메인 Options 기준으로 적용하고, 스커미시 개별 적 난이도·제외 모드·중복 가산·숨김/해금·저장/Reset All 및 해당 판본 배포 검사를 통과한다. CP1586은 계산·계약 완료이며 cpppj의 실제 연결 결과는 후속 단위에서 갱신한다. 현재 병행 작업의 미커밋 구현은 완료로 세지 않았다.
 - 범위 구분: 한국어·일본어 글꼴의 일반 굵기 변경은 cpppj·dotnetpj만, 소스 전면 재점검과 DirectX 12/Vulkan 전환은 dotnetpj만 대상이다([DN 0.15](LEFT_JOBS.dotnetpj.md#next-user-requests-20261220)). webpj·elecpj의 글꼴은 현행을 유지한다.
 
 <a id="unit-production-cost-change"></a>

@@ -58,12 +58,16 @@ void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty
     const auto total = std::min<std::int64_t>(static_cast<std::int64_t>(current) + bonus, std::numeric_limits<std::int32_t>::max());
     WriteDword(settings, kStartMoneyOffset, std::bit_cast<std::uint32_t>(static_cast<std::int32_t>(total)));
 }
-// 적 AI의 채취 수를 높은 두 난이도에서 하나 늘리고 다른 설정은 유지한다.
+// 적 AI의 채취 수를 어려움에서 하나, 아주 어려움에서 둘 늘리고 다른 설정은 유지한다.
 void AddEnemyDifficultyCollector(std::span<std::uint8_t> settings, AiDifficulty level) {
     if (settings.size() != kSettingsBytes) throw std::invalid_argument("AI 채취 유닛: 설정은 600바이트여야 한다");
     if (level != AiDifficulty::Hard && level != AiDifficulty::VeryHard) return;
     const auto count = std::bit_cast<std::int32_t>(ReadDword(settings, kCollectorsOffset));
-    if (count >= 0 && count < std::numeric_limits<std::int32_t>::max()) WriteDword(settings, kCollectorsOffset, std::bit_cast<std::uint32_t>(count + 1));
+    const std::int64_t bonus = level == AiDifficulty::VeryHard ? 2 : 1; // 정수 상한 직전에서도 덧셈을 넓은 정수로 계산한다.
+    if (count >= 0) {
+        const auto total = std::min<std::int64_t>(static_cast<std::int64_t>(count) + bonus, std::numeric_limits<std::int32_t>::max());
+        WriteDword(settings, kCollectorsOffset, std::bit_cast<std::uint32_t>(static_cast<std::int32_t>(total)));
+    }
 }
 // 공식 캠페인에서 지정된 난이도의 확정 승패만 양끝 해금에 반영한다.
 DifficultyUnlocks UpdateDifficultyUnlocks(DifficultyUnlocks current, std::string_view mission, AiDifficulty level, DifficultyMissionResult result, bool campaign) {

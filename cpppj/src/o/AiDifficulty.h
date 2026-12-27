@@ -38,7 +38,7 @@ std::int32_t DifficultyGeyserCapacity(std::int32_t original, AiDifficulty level,
 std::vector<std::uint8_t> ApplyAiDifficulty(std::span<const std::uint8_t> settings, AiDifficulty level);
 // 적 AI의 미션 시작 설정에만 시작 자금을 더한다. 어려움은 1000, 아주 어려움은 2000이며 signed DWORD 상한을 넘지 않는다.
 void AddEnemyDifficultyStartMoney(std::span<std::uint8_t> settings, AiDifficulty level);
-// 적 AI의 채취 유닛 목표를 어려움과 아주 어려움에서 하나 늘린다. 음수 오류값은 보존하고 signed DWORD 상한을 넘지 않는다.
+// 적 AI의 채취 유닛 목표를 어려움에서 하나, 아주 어려움에서 둘 늘린다. 음수 오류값은 보존하고 signed DWORD 상한을 넘지 않는다.
 void AddEnemyDifficultyCollector(std::span<std::uint8_t> settings, AiDifficulty level);
 // 결과가 확정된 캠페인의 승패이며 중단과 미확정은 Other다.
 enum class DifficultyMissionResult { Other, Victory, Defeat };

@@ -82,16 +82,19 @@ TEST_CASE(AiDifficulty_EnemyStartMoney) {
     CHECK(GetInt(settings, 0x22c) == 0x7fffffff);
 }
 
-// 적 채취 수는 높은 두 단계에서 1개 추가하며 0·음수·정수 상한 경계를 구분한다.
+// 적 채취 수는 어려움 +1·아주 어려움 +2이며 0·음수·정수 상한 경계를 구분한다.
 TEST_CASE(AiDifficulty_EnemyExtraCollector) {
     auto settings = SampleSettings();
     // 다섯 단계의 독립 설정을 같은 기준값과 비교한다.
-    for (const auto [level, expected] : {std::pair{AiDifficulty::VeryEasy, 6}, {AiDifficulty::Easy, 6}, {AiDifficulty::Normal, 6}, {AiDifficulty::Hard, 7}, {AiDifficulty::VeryHard, 7}}) {
+    for (const auto [level, expected] : {std::pair{AiDifficulty::VeryEasy, 6}, {AiDifficulty::Easy, 6}, {AiDifficulty::Normal, 6}, {AiDifficulty::Hard, 7}, {AiDifficulty::VeryHard, 8}}) {
         PutInt(settings, 0x234, 6); AddEnemyDifficultyCollector(settings, level); CHECK(GetInt(settings, 0x234) == expected);
     }
     PutInt(settings, 0x234, 0); AddEnemyDifficultyCollector(settings, AiDifficulty::Hard); CHECK(GetInt(settings, 0x234) == 1);
     PutInt(settings, 0x234, -1); AddEnemyDifficultyCollector(settings, AiDifficulty::Hard); CHECK(GetInt(settings, 0x234) == -1);
-    PutInt(settings, 0x234, 0x7fffffff); AddEnemyDifficultyCollector(settings, AiDifficulty::VeryHard); CHECK(GetInt(settings, 0x234) == 0x7fffffff);
+    // 아주 어려움의 두 개 가산이 0·음수 특수값·상한 직전과 상한을 정확히 처리하는지 검사한다.
+    for (const auto [input, expected] : {std::pair{0, 2}, {-1, -1}, {-2147483647 - 1, -2147483647 - 1}, {0x7ffffffd, 0x7fffffff}, {0x7ffffffe, 0x7fffffff}, {0x7fffffff, 0x7fffffff}}) {
+        PutInt(settings, 0x234, input); AddEnemyDifficultyCollector(settings, AiDifficulty::VeryHard); CHECK(GetInt(settings, 0x234) == expected);
+    }
 }
 
 // 공식 미션 식별자·승패·난이도 경계와 이미 해금된 상태의 누적을 확인한다.
