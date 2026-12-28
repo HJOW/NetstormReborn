@@ -3,7 +3,8 @@
 
 사용: python dotnetpj/tools/dn_keep_island_run.py 결과폴더 [--lose] [--lang korean] [--stages 1,2] [--frame-ms 100]
 고정 시각(--fixed-frame-ms)으로 돌리고 MCP 입력을 쓴다. 가려진 구역을 벗어난 적은 검사 전용 test-keep-island 명령이 전투 피해로 없앤다.
---lose는 적을 그대로 두어 신전이 무너지는 쪽을 본다. 균형을 확인하는 도구가 아니다. 2026-12-29 DN 2.495(DN-KYIS-06)에서 추가했다.
+--lose는 적을 그대로 두어 신전이 무너지는 쪽을 본다. 균형을 확인하는 도구가 아니다.
+승패를 재현하므로 사용자가 요청할 때만 쓴다(LEFT_JOBS.dotnetpj.md의 사용자 검사 범위). 2026-12-29 DN 2.495(DN-KYIS-06)에서 추가했다.
 """
 import argparse, shutil, sys, time
 from pathlib import Path

@@ -78,7 +78,7 @@
   - [x] **DN-KYIS-03 웨이브 진행.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 승리·패배·다시 시작·다음 미션을 확인했다.
   - [x] **DN-KYIS-04 적.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 적 종류별 모양과 수입 25%, 실제 포격 처치를 확인했다.
   - [x] **DN-KYIS-05 사용 제한과 가격.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 아크 스파이어 800, 다시 시작해도 800이고 금지 유닛은 목록에 없다.
-  - [x] **DN-KYIS-06 검증과 배포.** [2.496](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 여섯 스테이지를 개발 빌드와 배포 ZIP에서 끝까지 돌려 처치 수가 webpj와 같다. 소스 배포판은 빌드까지 확인했고 도움말은 세 언어에 넣었다. 실제로 방어하며 하는 완주와 난이도 체감은 사용자 확인이다([DN-V5](#verify-bundles)).
+  - [x] **DN-KYIS-06 검증과 배포.** [2.496](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 여섯 스테이지를 개발 빌드와 배포 ZIP에서 끝까지 돌려 처치 수가 webpj와 같다. **이 자동 승리·패배 재현은 [사용자 검사 범위](#user-test-scope)를 벗어난 시험이었다.** 참고 기록으로만 두고 사용자 확인을 대신하지 않는다. 소스 배포판은 빌드까지 확인했고 도움말은 세 언어에 넣었다. 실제로 방어하며 하는 완주와 난이도 체감은 사용자 확인이다([DN-V5](#verify-bundles)).
 
 <a id="user-decisions-20261226"></a>**2026-12-26 사용자 결정.** 네 판본 공통 기록은 [LEFT_JOBS.md 0.2](LEFT_JOBS.md#user-decisions-20261226)에 있다. 사용자 원문: "1. elecpj LAN 서버가 다른 네트워크 참가자도 받음. 2. 18픽셀 차이 맞추는 건 보류. 3. 일본어 글꼴은 NotoSansJP 를 사용해야 함. 4. 일단 보류." DN에 걸리는 것은 다음과 같다.
 
@@ -125,7 +125,7 @@ DN-V2 상태·화면 재수집은 2.476, DN-V3 메뉴 경로는 2.465·2.472, DN
 
 **재개 시 지킬 경계.** 현재 프레임/TYPE·권한/MissionPost·레벨·공간·피해·Runtime pin과 공유 Player/Core·Surface·Source·Registry는 실제 장치를 쓴다. 장치 결선 위치는 단일 미션 `ClientHostGame.BuildMissionSession`·`LoadOwnedNativeMissionWorld`, LAN 전투 `LoadOwnedNativeBattleWorld`(`ClientHostGame.NativeBattleWorld`)다. 미연결 후크를 무동작이나 임시 표로 통과시키지 않는다(사슬에 없는 가상 표는 조용히 지연값을 돌려주므로 2.337처럼 동작이 빠져도 오류가 나지 않는다). 다른 채팅의 CPP/WB 변경은 DN 커밋에 넣지 않고 보호 원본을 유지하며 push하지 않는다. 단위 스냅샷을 복사할 때는 독립 새 산출물로 이전 DLL 재사용을 막는다([1.642](docs/dotnet-canon-1642-20261204.md)). 보호 원본/CD 1,817파일의 기준은 `extracted/dotnet-1493-protected-baseline.json`이다.
 
-<a id="user-test-scope"></a>**사용자 검사 범위(2026-11-22·2026-12-19 지시).** 포획/희생·특정 적 공격·시나리오 승리는 캠페인 1-1~1-5와 스커미시의 아군 AI(`--test-ally-ai`)로만 재현하고 나머지는 사용자 확인으로 둔다. 완주 시험은 하지 않고 진입을 막는 결함과 진입 뒤 600프레임 무오류만 확인한다(플레이는 사용자). `--test-ally-ai`·`--ui-script` 등 검사 옵션은 일반 실행·메뉴에 노출하지 않는다.
+<a id="user-test-scope"></a>**사용자 검사 범위(2026-11-22·2026-12-19 지시).** 포획/희생·특정 적 공격·시나리오 승리는 캠페인 1-1~1-5와 스커미시의 아군 AI(`--test-ally-ai`)로만 재현하고 나머지는 사용자 확인으로 둔다. 완주 시험은 하지 않고 진입을 막는 결함과 진입 뒤 600프레임 무오류만 확인한다(플레이는 사용자). `--test-ally-ai`·`--ui-script` 등 검사 옵션은 일반 실행·메뉴에 노출하지 않는다. **21차 캠페인도 범위 밖이다.** 승리·패배를 자동으로 재현하지 않고 진입·대기·생산·건설까지만 본다. 2.495~2.496에서 이를 어기고 여섯 스테이지를 끝까지 돌렸다(2026-12-29 지적). `dn_keep_island_run.py`는 사용자가 요청할 때만 쓴다.
 
 <a id="dn-ai20"></a>**20차 개선 AI(2.447·2.448).** cpppj의 개선 AI(전략 판본 `Improved20`)를 옮겼다. 기존 AI는 그대로이고 어려움/아주 어려움의 적 AI와 `--test-ally-ai`의 로컬·동맹 AI만 개선 전략을 쓴다(데모·편집·LAN/메타는 기존). 코드는 `AiImprovedStrategy.cs`·`AiImprovedDirector.cs`·`HostSession.AiImproved.cs`다. [2.447](docs/dotnet-canon-2447-20261224.md) · [2.448](docs/dotnet-canon-2448-20261224.md) · [CPP 1571](docs/exe/cpp-ai-improved-1571-20261224.md)
 
