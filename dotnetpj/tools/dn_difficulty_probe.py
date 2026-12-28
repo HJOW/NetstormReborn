@@ -41,7 +41,7 @@ def mission(out, name, settings, extra=()):
     with exp_mcp.Game('dn', out, mission=None if skirmish else name, lang='english', extra=('--set', settings, *extra)) as game:
         if skirmish:
             game.wait(150)
-            game.act(('click', 'Campaign'), wait=60); game.click(473, 489, wait=60); game.act(('click', 'Start'), wait=60)  # 가운데 좌표는 1024x768 캠페인 목록의 Skirmish 행이다.
+            game.act(('click', 'Campaign'), wait=60); game.click(473, 472, wait=60); game.act(('click', 'Start'), wait=60)  # 가운데 좌표는 1024x768 캠페인 목록의 Skirmish 행이다. 21차 캠페인 행이 아래에 생겨 위로 17화소 옮겼다(2026-12-29 DN 2.497).
         # 자금이 정해질 때까지 기다린 뒤 브리핑이 뜬 상태에서 한 번 더 읽는다.
         for _ in range(60):
             game.wait(10); sp, ai = values(game)
