@@ -56,7 +56,7 @@ public sealed partial class HostSession
         hooks = RawSquidDefense.MakeHooks(Pool, CampaignDamageVtables.Defenses, hooks);
         // 기본 방어의 인자 무관 false 경로에서도 반납 뒤 HP 쓰기 전에 같은 수명을 검사한다.
         Func<int, int, bool> defense = hooks.RejectDamage!;
-        hooks.RejectDamage = (victim, attacker) => { RequireWorldEffectLifetime(); return defense(victim, attacker); };
+        hooks.RejectDamage = (victim, attacker) => { RequireWorldEffectLifetime(); return _keepIsland?.Protects(victim) == true || defense(victim, attacker); }; // 21차 캠페인의 가려진 구역 안의 적을 먼저 막는다. 2026-12-29 DN 2.495
         hooks.Refresh = sid => { RequireWorldEffectLifetime(); burning.Refresh(sid); };
         var general = new RawDamageableHit(Pool, types, state, hooks);
         var contained = new RawContainedLookup(Pool, DestroyWorldObject);

@@ -51,6 +51,8 @@ public sealed class FlyerPostPopHooks
     public Func<bool>? AllocateWindRegular { get; set; }
     /// <summary>확보한 실제46객체를event0/0.25f/flags50으로 부착한다.</summary>
     public Action<ushort, uint, float>? CreateWindRegular { get; set; }
+    /// <summary>둥지 없이 나는 비행체인지 묻는다. 참이면 둥지 처리와 비행 프로세스를 만들지 않는다. 평소 null이다. 21차 캠페인의 적에만 쓴다. 2026-12-29 DN 2.495(DN-KYIS-04)에서 추가했다.</summary>
+    public Func<ushort, bool>? FreeFlight { get; set; }
     /// <summary>외부 함수 슬롯의 값만 복사한다.</summary>
     internal FlyerPostPopHooks Copy() => (FlyerPostPopHooks)MemberwiseClone();
 }
@@ -99,18 +101,19 @@ public sealed class RawFlyerPostPop
     {
         if (!Handles(sid)) throw new ArgumentException("다른 비행 파생 PostPop 미복원");
         bool sun = Read(Pool.Slot(sid), 0) == 0x50a1e8, wind = Read(Pool.Slot(sid), 0) == 0x50a050;
+        bool free = _hooks.FreeFlight?.Invoke(sid) == true;
         if (wind && (flags & 1) != 0 && !Need(_hooks.HasRegular)(sid, 0) && Need(_hooks.AllocateWindRegular)()) Need(_hooks.CreateWindRegular)(sid, 0, 0.25f);
         if (sun && (flags & 1) != 0)
         {
             FlyerPostPopType original = _details[TypeOf(sid)];
-            if (_server())
+            if (_server() && !free)
             {
                 ushort home = Word(Pool.Slot(sid), 12); Need(_hooks.Unpop)(home, 0); Put(Pool.AllocatedBytes(home), 36, 10); Need(_hooks.Repop)(home, 0);
                 if (Need(_hooks.AllocateSunProcess)()) Need(_hooks.CreateSunProcess)(sid, Word(Pool.Slot(sid), 12), original.Speed, 0.6f);
             }
             if (Need(_hooks.AllocateSound)()) Need(_hooks.CreateSound)(sid, original.ImpactSound, original.ActiveSound, 1);
         }
-        if (!sun && !wind && (flags & 1) != 0 && _server() && Need(_hooks.AllocateRainProcess)())
+        if (!sun && !wind && !free && (flags & 1) != 0 && _server() && Need(_hooks.AllocateRainProcess)())
         {
             ushort home = Word(Pool.Slot(sid), 12); uint speed = _details[TypeOf(sid)].Speed; Need(_hooks.CreateRainProcess)(sid, home, speed, 0.5f);
         }

@@ -1,0 +1,346 @@
+using System.Buffers.Binary;
+using Netstorm.Core.Original;
+
+// 21차 캠페인 "Keep Your Island Sacred"의 스테이지를 실제 월드에 놓고 적·피해·수입·승패를 처리한다.
+namespace Netstorm.Client.Mission;
+
+/// <summary>정해진 경로를 따라가는 적의 이동 종류다.</summary>
+public enum KeepIslandMovement
+{
+    /// <summary>골렘처럼 기어간다.</summary>
+    Worm,
+    /// <summary>다리로 걷는다.</summary>
+    Walker,
+    /// <summary>벌프처럼 걷는다.</summary>
+    Bulf,
+    /// <summary>벌룬처럼 떠서 곧장 난다.</summary>
+    Balloon,
+}
+
+/// <summary>한 판의 시작 계획이다.</summary>
+/// <param name="Data">여섯 스테이지의 공통 자료다.</param>
+/// <param name="Stage">시작할 스테이지다.</param>
+/// <param name="HitPoints">난이도에 따른 적 HP 배율이다.</param>
+public sealed record KeepIslandPlan(KeepIslandStages Data, KeepIslandStage Stage, double HitPoints);
+
+/// <summary>월드 처리가 빌리는 실제 세션의 장치다.</summary>
+/// <remarks>단위 시험은 같은 자리에 기록용 함수를 넣는다. 2026-12-29 DN 2.495(DN-KYIS-02)에서 추가했다.</remarks>
+public sealed class KeepIslandWorldHooks
+{
+    /// <summary>객체 슬롯을 읽고 쓰는 실제 풀이다.</summary>
+    public required RawSidPool Pool { get; init; }
+    /// <summary>현재 게임 시각(초)이다. 일시 정지하면 멈춘다.</summary>
+    public required Func<double> Now { get; init; }
+    /// <summary>유닛 이름의 TYPE 번호다. 모르는 이름이면 예외를 낸다.</summary>
+    public required Func<string, uint> Type { get; init; }
+    /// <summary>TYPE의 발자국 크기 등을 읽는다.</summary>
+    public required Func<uint, OriginalTypeRecord> Record { get; init; }
+    /// <summary>TYPE의 프레임 코드 표다.</summary>
+    public required Func<uint, RiftTypeFrames> Frames { get; init; }
+    /// <summary>객체를 만들고 SID를 돌려준다.</summary>
+    public required Func<uint, int> Create { get; init; }
+    /// <summary>소유자를 정한다.</summary>
+    public required Action<int, uint> Owner { get; init; }
+    /// <summary>월드에 놓는다(SID, 가로 칸, 세로 칸, 플래그).</summary>
+    public required Action<int, float, float, uint> Pop { get; init; }
+    /// <summary>월드에서 잠시 뺀다(SID, 플래그).</summary>
+    public required Action<int, uint> Unpop { get; init; }
+    /// <summary>객체를 지운다.</summary>
+    public required Action<int> Destroy { get; init; }
+    /// <summary>현재 HP를 정한다.</summary>
+    public required Action<int, int> HitPoints { get; init; }
+    /// <summary>칸이 섬 지면인지 본다.</summary>
+    public required Func<int, int, bool> Ground { get; init; }
+    /// <summary>배치가 끝난 뒤 다리 연결을 다시 계산한다.</summary>
+    public required Action RebuildGraph { get; init; }
+    /// <summary>객체가 얼어 있는지 본다.</summary>
+    public required Func<int, bool> Frozen { get; init; }
+    /// <summary>정해진 경로 이동을 시작한다(SID, 종류, 점, 방향, 초당 칸 수, 도착 때 부를 함수).</summary>
+    public required Func<int, KeepIslandMovement, RawPathPoint[], int[], float, Action, RawPathRuntime?> Walk { get; init; }
+    /// <summary>불을 붙인다.</summary>
+    public required Action<int> Burn { get; init; }
+    /// <summary>객체에 피해를 준다.</summary>
+    public required Action<int, int> Damage { get; init; }
+    /// <summary>플레이어의 스톰파워를 늘린다.</summary>
+    public required Action<int> Reward { get; init; }
+    /// <summary>대본의 승패 안내를 연다. 다른 창이 열려 있어 열지 못했으면 거짓이다.</summary>
+    public required Func<string, bool> Outcome { get; init; }
+}
+
+/// <summary>스테이지 하나의 배치·적·승패다.</summary>
+/// <remarks>사용법은 만들고 <see cref="Build"/>를 한 번 부른 뒤 일시 정지가 아닌 프레임마다 <see cref="Frame"/>을 부르는 것이다.
+/// 월드의 다른 부분은 <see cref="IsEnemy"/>·<see cref="Protects"/>·<see cref="HidesPlacement"/>·<see cref="Destroying"/>만 물어본다. 다른 미션에는 이 객체가 없다.
+/// 본보기는 webpj의 core/keep-island-world.js다. 2026-12-29 DN 2.495(DN-KYIS-02~04)에서 추가했다.</remarks>
+public sealed class KeepIslandWorld
+{
+    /// <summary>플레이어의 소유자 번호다.</summary>
+    public const uint Player = 1;
+    /// <summary>적의 소유자 번호다. 원본 인공지능은 만들지 않는다.</summary>
+    public const uint Enemy = 2;
+    /// <summary>다리의 공용 TYPE 번호다.</summary>
+    private const uint BridgeType = 82;
+    /// <summary>레인 신전의 공용 TYPE 번호다.</summary>
+    private const uint TempleType = 124;
+    /// <summary>간헐천의 공용 TYPE 번호다.</summary>
+    private const uint GeyserType = 122;
+    /// <summary>벌룬 이동이 떠 있는 높이다.</summary>
+    private const byte CruiseHeight = 44;
+    /// <summary>신전에 닿은 적이 타다가 사라질 때까지의 초다.</summary>
+    private const double BurnSeconds = 0.6;
+    /// <summary>직접 나는 비행체가 프레임을 넘기는 간격(초)이다.</summary>
+    private const double FlyerFrameSeconds = 0.08;
+    /// <summary>움직이는 객체를 다시 놓을 때의 Pop 플래그다.</summary>
+    private const uint MovePopFlags = 0x40;
+    /// <summary>공중 적이 가려진 구역의 아래쪽 끝에서 몇 칸 위에 나오는지다.</summary>
+    private const int AirSpawnRows = 8;
+    /// <summary>슬롯에서 상태 바이트의 위치다.</summary>
+    private const int StateAt = 11;
+    /// <summary>슬롯에서 수량의 위치다.</summary>
+    private const int QuantityAt = 12;
+    /// <summary>슬롯에서 세로 좌표의 위치다.</summary>
+    private const int YAt = 18;
+    /// <summary>슬롯에서 고도의 위치다.</summary>
+    private const int HeightAt = 30;
+    /// <summary>슬롯에서 프레임 번호의 위치다.</summary>
+    private const int FrameAt = 36;
+    /// <summary>빈 칸이거나 삭제 중인 상태 비트다.</summary>
+    private const int Gone = 3;
+    /// <summary>강화된(하얀) 다리의 프레임을 이웃 연결 마스크(1 북, 2 동, 4 남, 8 서)로 찾는 표다.</summary>
+    private static readonly byte[] WhiteBridgeFrames = [58, 55, 49, 34, 52, 40, 25, 17, 0, 31, 46, 22, 28, 12, 7, 2];
+
+    /// <summary>살아 있는 적 하나의 기록이다.</summary>
+    /// <param name="Air">하늘을 나는 적이면 참이다.</param>
+    /// <param name="Speed">초당 이동 칸 수다.</param>
+    /// <param name="Damage">신전에 주는 피해다.</param>
+    /// <param name="Value">처치 수입을 계산하는 가치다.</param>
+    /// <param name="Look">겉모습이다.</param>
+    /// <param name="Start">나온 자리다.</param>
+    /// <param name="End">도착할 자리다.</param>
+    /// <param name="Begin">나온 게임 시각이다.</param>
+    private sealed record EnemyRecord(bool Air, double Speed, int Damage, int Value, KeepIslandLook Look, RawPathPoint Start, RawPathPoint End, double Begin)
+    {
+        /// <summary>원본 이동을 쓰는 적의 경로다. 직접 옮기는 비행체는 null이다.</summary>
+        public RawPathRuntime? Path { get; set; }
+        /// <summary>신전에 닿아 타는 적이 사라질 게임 시각이다. 타지 않으면 null이다.</summary>
+        public double? BurnUntil { get; set; }
+    }
+
+    /// <summary>실제 세션의 장치다.</summary>
+    private readonly KeepIslandWorldHooks _hooks;
+    /// <summary>시작 계획이다.</summary>
+    private readonly KeepIslandPlan _plan;
+    /// <summary>SID로 찾는 살아 있는 적이다.</summary>
+    private readonly Dictionary<int, EnemyRecord> _enemies = [];
+    /// <summary>부서지지 않는 다리의 SID다.</summary>
+    private readonly HashSet<int> _bridges = [];
+    /// <summary>지난 프레임의 게임 시각이다. 배치가 끝나기 전에는 null이다.</summary>
+    private double? _last;
+    /// <summary>방금 사라진 적의 SID다. 이어지는 삭제 보상 판정에서도 적으로 본다.</summary>
+    private int _leaving;
+    /// <summary>승패 안내를 열었는지다.</summary>
+    private bool _reported;
+    /// <summary>월드를 떠났는지다.</summary>
+    private bool _closed;
+
+    /// <summary>계획과 장치를 받아 둔다. 월드는 바꾸지 않는다.</summary>
+    /// <param name="plan">시작 계획이다.</param>
+    /// <param name="hooks">실제 세션의 장치다.</param>
+    public KeepIslandWorld(KeepIslandPlan plan, KeepIslandWorldHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(plan); ArgumentNullException.ThrowIfNull(hooks);
+        _plan = plan; _hooks = hooks; Waves = new(plan.Stage, plan.Data.Rules, Spawn);
+    }
+
+    /// <summary>웨이브 진행이다. 화면과 메뉴가 읽는다.</summary>
+    public KeepIslandWaves Waves { get; }
+    /// <summary>신전의 SID다.</summary>
+    public int Temple { get; private set; }
+    /// <summary>가려진 위쪽 칸 수다.</summary>
+    public int HiddenRows => _plan.Stage.HiddenRows;
+    /// <summary>지금 살아 있는 적의 SID다.</summary>
+    public IReadOnlyCollection<int> Enemies => _enemies.Keys;
+    /// <summary>부서지지 않는 다리의 SID다.</summary>
+    public IReadOnlyCollection<int> Bridges => _bridges;
+    /// <summary>화면에 보일 현재 상태다.</summary>
+    public KeepIslandStatus Status => new(Waves.Phase, Waves.Wave + 1, Waves.WaveCount, (int)Math.Ceiling(Waves.Countdown), Waves.Remaining);
+
+    /// <summary>적의 겉모습이다. 적이 아니면 null이다.</summary>
+    public KeepIslandLook? Look(int sid) => _enemies.GetValueOrDefault(sid)?.Look;
+    /// <summary>이 객체가 이 캠페인의 적인지다.</summary>
+    public bool IsEnemy(int sid) => sid != 0 && (sid == _leaving || _enemies.ContainsKey(sid));
+    /// <summary>삭제해도 보상을 주지 않을 객체인지다. 적의 수입은 자료의 가치로 따로 주고 강화 다리는 지워지지 않는다.</summary>
+    public bool WithoutRefund(int sid) => IsEnemy(sid) || _bridges.Contains(sid);
+
+    /// <summary>피해와 사격을 막는 객체인지다. 강화 다리, 가려진 구역 안의 적, 신전에 닿아 타는 적이 해당한다.</summary>
+    public bool Protects(int sid) => _bridges.Contains(sid) || (_enemies.TryGetValue(sid, out EnemyRecord? enemy)
+        && (enemy.BurnUntil is not null || BinaryPrimitives.ReadSingleLittleEndian(_hooks.Pool.Slot(sid)[YAt..]) < HiddenRows));
+
+    /// <summary>가려진 구역에 걸치는 배치인지다. 처음 배치를 놓는 동안에는 막지 않는다.</summary>
+    /// <param name="query">좌표가 발자국의 오른쪽 아래 칸인 배치 질의다.</param>
+    public bool HidesPlacement(CanonPlacementQuery query) => _last is not null && query.Y - _hooks.Record(query.Type).FootY + 1 < HiddenRows;
+
+    /// <summary>자료의 경로를 이동용 점과 방향으로 편다. 꺾이는 곳은 같은 점을 새 방향으로 한 번 더 넣어 제자리에서 돈다.</summary>
+    /// <param name="path">꼭짓점이다.</param>
+    /// <returns>점과 방향(0 북, 2 동, 4 남, 6 서)이다.</returns>
+    public static (RawPathPoint[] Points, int[] Directions) Route(IReadOnlyList<KeepIslandCell> path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        var points = new List<RawPathPoint>(); var directions = new List<int>();
+        // 이어지는 두 점마다 그 구간의 시작과 끝을 같은 방향으로 넣는다.
+        for (int index = 1; index < path.Count; index++)
+        {
+            KeepIslandCell from = path[index - 1], to = path[index]; int direction = RawSquidNeighbors.Direction(from.X, from.Y, to.X, to.Y);
+            points.Add(new(from.X, from.Y)); points.Add(new(to.X, to.Y)); directions.Add(direction); directions.Add(direction);
+        }
+        return ([.. points], [.. directions]);
+    }
+
+    /// <summary>모든 갈래가 지나는 칸이다. 갈래가 합쳐지는 칸은 한 번만 든다.</summary>
+    /// <param name="paths">갈래마다의 꼭짓점이다.</param>
+    /// <returns>처음 지나는 순서의 칸이다.</returns>
+    public static IReadOnlyList<KeepIslandCell> Cells(IReadOnlyList<IReadOnlyList<KeepIslandCell>> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        var seen = new HashSet<KeepIslandCell>(); var cells = new List<KeepIslandCell>();
+        // 갈래의 구간마다 시작 칸부터 끝 칸까지 한 칸씩 넣는다.
+        foreach (IReadOnlyList<KeepIslandCell> path in paths)
+            for (int index = 1; index < path.Count; index++)
+            {
+                KeepIslandCell cell = path[index - 1], to = path[index]; int stepX = Math.Sign(to.X - cell.X), stepY = Math.Sign(to.Y - cell.Y);
+                if (stepX != 0 && stepY != 0) throw new InvalidDataException("Keep Your Island Sacred 경로가 가로나 세로가 아닙니다");
+                // 끝 칸을 넣으면 다음 구간으로 넘어간다.
+                while (true) { if (seen.Add(cell)) cells.Add(cell); if (cell == to) break; cell = new(cell.X + stepX, cell.Y + stepY); }
+            }
+        return cells;
+    }
+
+    /// <summary>시작 배치를 간헐천, 신전, 워크샾, 강화 다리 순서로 놓는다.</summary>
+    public void Build()
+    {
+        if (_last is not null || _closed) throw new InvalidOperationException("Keep Your Island Sacred 배치 중복");
+        KeepIslandStage stage = _plan.Stage;
+        // 간헐천마다 매장량을 자료의 값으로 바꾼다.
+        foreach (KeepIslandGeyser geyser in stage.Geysers)
+        {
+            int sid = Place(GeyserType, geyser.Cell, 0);
+            BinaryPrimitives.WriteUInt16LittleEndian(_hooks.Pool.RawSlot(sid)[QuantityAt..], checked((ushort)geyser.Power));
+        }
+        Temple = Place(TempleType, stage.Temple, Player);
+        // 속성마다 하나씩 놓는다.
+        foreach ((string name, KeepIslandCell cell) in stage.Workshops) Place(_hooks.Type(name), cell, Player);
+        IReadOnlyList<KeepIslandCell> cells = Cells(stage.Paths); var white = new HashSet<KeepIslandCell>(cells);
+        // 이웃 칸이 하얀 다리나 섬이면 잇는다.
+        int Linked(int x, int y, int bit) => white.Contains(new(x, y)) || _hooks.Ground(x, y) ? bit : 0;
+        // 섬 지면이 아닌 경로 칸마다 이웃에 맞는 강화 프레임의 다리를 놓는다.
+        foreach (KeepIslandCell cell in cells)
+        {
+            if (_hooks.Ground(cell.X, cell.Y)) continue;
+            int mask = Linked(cell.X, cell.Y - 1, 1) | Linked(cell.X + 1, cell.Y, 2) | Linked(cell.X, cell.Y + 1, 4) | Linked(cell.X - 1, cell.Y, 8);
+            _bridges.Add(Place(BridgeType, cell, Player, WhiteBridgeFrames[mask]));
+        }
+        _hooks.RebuildGraph(); _last = _hooks.Now();
+    }
+
+    /// <summary>게임 시각까지 진행한다. 배치 전이거나 월드를 떠난 뒤에는 아무 일도 하지 않는다.</summary>
+    /// <param name="now">현재 게임 시각(초)이다.</param>
+    public void Frame(double now)
+    {
+        if (_closed || _last is not { } last) return;
+        _leaving = 0; double seconds = Math.Max(0, now - last); _last = now;
+        // 진행 중 목록이 바뀌므로 사본을 돈다.
+        foreach ((int sid, EnemyRecord enemy) in _enemies.ToArray()) Step(sid, enemy, now, seconds);
+        Waves.Advance(seconds);
+        // 승패 안내는 다른 창이 열려 있으면 거부되므로 열릴 때까지 매 프레임 다시 요청한다.
+        if (Waves.Finished && !_reported) _reported = _hooks.Outcome(Waves.Phase == KeepIslandPhase.Won ? "Succeeded" : "Failed");
+    }
+
+    /// <summary>월드를 떠난다. 이 뒤에는 어떤 판정도 하지 않는다. 여러 번 불러도 된다.</summary>
+    public void Close() { _closed = true; _enemies.Clear(); _bridges.Clear(); _leaving = 0; }
+
+    /// <summary>모든 삭제 앞의 관문이다. 강화 다리는 거부하고 적과 신전은 집계한 뒤 그대로 지우게 둔다.</summary>
+    /// <param name="sid">지울 객체다.</param>
+    /// <returns>지우면 안 되는 객체면 참이다.</returns>
+    public bool Destroying(int sid)
+    {
+        if (_closed) return false;
+        if (_bridges.Contains(sid)) return true;
+        if (_enemies.TryGetValue(sid, out EnemyRecord? enemy)) Leave(sid, enemy);
+        else if (sid == Temple && Temple != 0) Waves.TempleLost();
+        return false;
+    }
+
+    /// <summary>객체를 만들어 소유자와 프레임을 정하고 월드에 놓는다.</summary>
+    private int Place(uint type, KeepIslandCell cell, uint owner, byte? frame = null)
+    {
+        int sid = _hooks.Create(type);
+        if (frame is { } number) BinaryPrimitives.WriteUInt32LittleEndian(_hooks.Pool.RawSlot(sid)[FrameAt..], number);
+        _hooks.Owner(sid, owner); _hooks.Pop(sid, cell.X, cell.Y, 0); return sid;
+    }
+
+    /// <summary>적 하나를 경로 시작점(지상)이나 가려진 구역(공중)에 내보내고 이동을 시작한다.</summary>
+    private void Spawn(KeepIslandSpawn spawn)
+    {
+        KeepIslandStage stage = _plan.Stage; KeepIslandUnit unit = _plan.Data.Units[spawn.Unit]; KeepIslandTier tier = _plan.Data.Tiers[spawn.Tier];
+        uint type = _hooks.Type(spawn.Unit); OriginalTypeRecord record = _hooks.Record(type); IReadOnlyList<KeepIslandCell> path = stage.Paths[spawn.Path];
+        (RawPathPoint[] points, int[] directions) = Route(path); double speed = unit.Speed * tier.Speed;
+        // 공중 적의 좌표는 발자국의 오른쪽 아래라 절반만큼 옮겨 가운데를 맞춘다.
+        float footX = (record.FootX - 1) / 2f, footY = (record.FootY - 1) / 2f;
+        RawPathPoint start = unit.Air ? new(path[0].X + footX, Math.Max(4, stage.HiddenRows - AirSpawnRows)) : points[0];
+        RawPathPoint end = unit.Air ? new(stage.Temple.X - 3.5f + footX, stage.Temple.Y - 3.5f + footY) : points[^1];
+        int sid = _hooks.Create(type);
+        var enemy = new EnemyRecord(unit.Air, speed, Round(unit.Damage * tier.Damage), (int)Math.Floor(unit.Value * tier.Value), tier.Look, start, end, _hooks.Now());
+        _enemies.Add(sid, enemy); _hooks.Owner(sid, Enemy);
+        KeepIslandMovement? movement = Movement(spawn.Unit);
+        if (movement == KeepIslandMovement.Balloon) _hooks.Pool.RawSlot(sid)[HeightAt] = CruiseHeight;
+        _hooks.Pop(sid, start.X, start.Y, 0);
+        _hooks.HitPoints(sid, Math.Max(1, Round(unit.Hp * tier.Hp * _plan.HitPoints)));
+        if (movement is { } kind) enemy.Path = _hooks.Walk(sid, kind, unit.Air ? [start, end] : points, directions, (float)speed, () => Arrive(sid, enemy));
+    }
+
+    /// <summary>유닛이 쓰는 원본 이동이다. 훨리기그와 맨 오 워는 원본 이동이 둥지를 요구하므로 null이며 여기서 직접 옮긴다.</summary>
+    private static KeepIslandMovement? Movement(string unit) => unit switch
+    {
+        "sunWalker" => KeepIslandMovement.Worm,
+        "windWalker" or "rainWalker" => KeepIslandMovement.Walker,
+        "bulf" => KeepIslandMovement.Bulf,
+        "sunBalloon" or "windBalloon" or "rainBalloon" => KeepIslandMovement.Balloon,
+        _ => null,
+    };
+
+    /// <summary>다른 판본과 같이 절반을 올려 반올림한다.</summary>
+    private static int Round(double value) => (int)Math.Floor(value + 0.5);
+
+    /// <summary>적 하나의 프레임이다. 사라진 적, 타는 시간, 얼림, 직접 나는 비행체를 차례로 처리한다.</summary>
+    private void Step(int sid, EnemyRecord enemy, double now, double seconds)
+    {
+        if ((_hooks.Pool.Slot(sid)[StateAt] & Gone) != 0) { Leave(sid, enemy); return; }
+        if (enemy.BurnUntil is { } until) { if (now >= until) _hooks.Destroy(sid); return; }
+        if (enemy.Path is { } path) { if (seconds > 0 && !enemy.Air && _hooks.Frozen(sid)) path.Delay(seconds); return; }
+        double wide = enemy.End.X - enemy.Start.X, tall = enemy.End.Y - enemy.Start.Y, ratio = Math.Min(1, (now - enemy.Begin) * enemy.Speed / Math.Sqrt(wide * wide + tall * tall));
+        if (ratio >= 1) { Arrive(sid, enemy); return; }
+        ReadOnlySpan<byte> slot = _hooks.Pool.Slot(sid); RiftTypeFrames frames = _hooks.Frames(slot[RawSidPool.TypeOffset]);
+        RiftTypeFrames.LetterRun run = frames.Run(frames.Codes[BinaryPrimitives.ReadInt32LittleEndian(slot[FrameAt..])].Side);
+        _hooks.Unpop(sid, 0);
+        // 현재 방향 글자의 프레임만 차례로 돌린다.
+        if (run.Count > 1) BinaryPrimitives.WriteInt32LittleEndian(_hooks.Pool.RawSlot(sid)[FrameAt..], run.First + (int)((long)Math.Floor(now / FlyerFrameSeconds) % run.Count));
+        _hooks.Pop(sid, (float)(enemy.Start.X + wide * ratio), (float)(enemy.Start.Y + tall * ratio), MovePopFlags);
+    }
+
+    /// <summary>신전에 닿은 적이다. 불이 붙은 채 잠시 뒤 사라지고 신전에 종류별 피해를 준다. 파괴 수에는 세지 않는다.</summary>
+    private void Arrive(int sid, EnemyRecord enemy)
+    {
+        if (enemy.BurnUntil is not null || _closed) return;
+        enemy.BurnUntil = _hooks.Now() + BurnSeconds; _hooks.Burn(sid);
+        if (Temple != 0 && (_hooks.Pool.Slot(Temple)[StateAt] & Gone) == 0) _hooks.Damage(Temple, enemy.Damage);
+    }
+
+    /// <summary>적 하나를 목록에서 빼고, 전투로 파괴됐으면 가치의 정해진 비율을 플레이어에게 준다.</summary>
+    private void Leave(int sid, EnemyRecord enemy)
+    {
+        _leaving = sid; _enemies.Remove(sid);
+        if (enemy.BurnUntil is not null) { Waves.EnemyArrived(); return; }
+        Waves.EnemyKilled();
+        int reward = enemy.Value * _plan.Data.Rules.KillRewardPercent / 100;
+        if (reward > 0) _hooks.Reward(reward);
+    }
+}

@@ -58,6 +58,7 @@ public sealed partial class HostSession
     public void CheckMissionOutcome()
     {
         if (PlayerRecordViewsReleased) throw new ObjectDisposedException(nameof(HostSession), "미션 승패 Player 뷰 반납");
+        if (_keepIsland is not null) return; // 21차 캠페인은 사제가 없어 원래 승패 조건을 쓰지 않는다. 2026-12-29 DN 2.495
         (_missionOutcome ?? throw new InvalidOperationException("미션 승패 실제 세션 미연결")).Check();
     }
 

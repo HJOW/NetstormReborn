@@ -123,6 +123,9 @@ public sealed partial class HostSession
         RawDrawSubmission.DispatchDrawEntries(sorted, false, false, hooks);
     }
 
+    /// <summary>원래 상자보다 크게 그리는 객체의 여유(화소)다. 평소 null이다. 21차 캠페인의 적에 쓴다. 2026-12-29 DN 2.495(DN-KYIS-04)</summary>
+    public Func<int, int>? WorldObjectMargin { get; set; }
+
     /// <summary>실제 지도 영역 전역으로 타일 묶음·일반 자산을 순서대로 수집한다.</summary>
     /// <param name="clip">실제 dirty 사각형이다.</param>
     /// <returns>순차 병합한 표시 항목이다. 배경 덮음은 타일 수집기가 정한다.</returns>
@@ -131,6 +134,7 @@ public sealed partial class HostSession
         RawTileGroupCollection tiles = _worldTiles ?? throw new InvalidOperationException("월드 수집 장치 미연결");
         RawObjectCollection objects = _worldObjects ?? throw new InvalidOperationException("월드 수집 장치 미연결");
         Func<ScreenRect> mapView = _worldMapView ?? throw new InvalidOperationException("월드 수집 지도 영역 미설정(R5: 전체 viewport 대체 없음)");
+        objects.Margin = WorldObjectMargin;
         RenderWorldRect visible = RawRendererViewport.CollectionViewport(clip, mapView(), Gameplay.Camera.Snapshot);
         int rowLimit = RawRendererViewport.CollectionRowLimit(_worldScreenWidth, _worldScreenHeight);
         RenderProcessSystem? rendering = _worldRendering;

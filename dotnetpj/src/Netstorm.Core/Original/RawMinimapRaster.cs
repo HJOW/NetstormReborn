@@ -27,6 +27,8 @@ public sealed class MinimapRasterState
     public uint NeutralNoIsland { get; set; }
     /// <summary>Challenge BattleIsland의 전용 색이다.</summary>
     public uint ChallengeGreen { get; set; }
+    /// <summary>이 칸보다 위쪽은 검게 둔다. 평소 0이다. 21차 캠페인의 가려진 구역에만 쓴다. 2026-12-29 DN 2.495(DN-KYIS-02)에서 추가했다.</summary>
+    public int HiddenRows { get; set; }
     /// <summary>owner1..8의 실제 미니맵 전용 색이며 일반 Player 색표와 다르다.</summary>
     public uint[] Owners { get; } = new uint[8];
 }
@@ -83,7 +85,7 @@ public sealed class RawMinimapRaster
                 if ((flags & 6) != 0)
                 {
                     int x = Coordinate(raw, 14), y = Coordinate(raw, 18);
-                    if ((flags & 4) != 0) Pixel(bitmap, x / 2, y / 2, OwnerColor(raw[34], 246));
+                    if ((flags & 4) != 0 && y >= _state.HiddenRows) Pixel(bitmap, x / 2, y / 2, OwnerColor(raw[34], 246));
                 }
             }
             else if (challengeMarks && (raw[10] == _state.BattleIslandType || raw[10] == _state.PlayerIslandType))
@@ -107,7 +109,7 @@ public sealed class RawMinimapRaster
             // Hash0의 현재 머리만 지면으로 읽으며 next는 따라가지 않는다.
             for (int x = cellX * 4; x < cellX * 4 + 4; x++)
             {
-                ushort sid = _hash.Cell(0, x, y); if (sid == 0) continue; var raw = _pool.Slot(sid);
+                ushort sid = _hash.Cell(0, x, y); if (sid == 0 || y < _state.HiddenRows) continue; var raw = _pool.Slot(sid);
                 if (raw[10] == _state.IsleType || raw[10] == _state.NoIslandType) Pixel(bitmap, x / 2, y / 2, OwnerColor(raw[34], raw[10] == _state.IsleType ? _state.NeutralIsle : _state.NeutralNoIsland));
             }
         }

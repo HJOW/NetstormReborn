@@ -74,6 +74,7 @@ public sealed partial class HostSession
         }
         var hooks = new FlyerPostPopHooks
         {
+            FreeFlight = sid => _keepIsland?.IsEnemy(sid) == true, // 21차 캠페인의 적 비행체는 둥지가 없다. 2026-12-29 DN 2.495
             AllocateRainProcess = () => ReserveWorldFlyerProcess(112), CreateRainProcess = (parent, home, speed, parameter) => ConstructWorldFlyer(parent, home, speed, parameter, 0x509f60),
             AllocateSunProcess = () => ReserveWorldFlyerProcess(136), CreateSunProcess = (parent, home, speed, parameter) => ConstructWorldFlyer(parent, home, speed, parameter, 0x509f24),
             Create = (type, flags) => checked((ushort)BuildPlayerWorldHooks().Create!(type, flags)), Pop = (sid, x, y, flags) => PopWorldObject(sid, x, y, flags), Unpop = (sid, flags) => UnpopWorldObject(sid, flags), Repop = (sid, flags) => RepopWorldObject(sid, flags), InitializeUnit = SetWorldGunTime,

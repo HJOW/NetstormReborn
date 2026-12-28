@@ -192,6 +192,13 @@ public static class ProductPresentation
                 body = back < 0 ? body + entry : body.Insert(back, entry);
             }
         }
+        // 21차 캠페인은 맨 아래에 두고 바로 위에 구분선을 넣는다. 이름은 그 언어의 목록 대본 제목을 쓴다. (2026-12-29 DN 2.495, DN-KYIS-01)
+        if (IsUCampaign(target) && !body.Contains("KeepIsland.", StringComparison.Ordinal))
+        {
+            string file = language switch { KoreanLanguage => "korean", JapaneseLanguage => "japanese", GermanLanguage => "german", FrenchLanguage => "french", SpanishLanguage => "spanish", _ => "english" };
+            string entry = "$Menu=@\\D\\offical5sep." + file + ",Tell,{cur.file}.overview\n$Menu=@\\D\\KeepIsland." + file + ",Tell,{cur.file}.overview\n";
+            int back = body.IndexOf("$Button=", StringComparison.Ordinal); body = back < 0 ? body + entry : body.Insert(back, entry);
+        }
         if (!IsCredits(target) || body.Contains(ProductVersion.CreditsTarget, StringComparison.Ordinal))
         {
             return body;

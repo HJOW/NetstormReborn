@@ -70,7 +70,8 @@ public sealed class TutorialObjectiveGump
     /// <param name="viewport">실제 지도 영역이다.</param>
     /// <param name="color">본문 색 번호다.</param>
     /// <param name="shadow">그림자 색 번호다.</param>
-    public void Sync(TutorialObjectiveGumpHosts hosts, uint root, BitmapFont font, byte[] bytes, ScreenRect viewport, byte color, byte shadow)
+    /// <param name="top">참이면 지도 위쪽 가운데에 놓는다. 21차 캠페인의 웨이브 표시가 쓴다. 2026-12-29 DN 2.495(DN-KYIS-03)에서 추가했다.</param>
+    public void Sync(TutorialObjectiveGumpHosts hosts, uint root, BitmapFont font, byte[] bytes, ScreenRect viewport, byte color, byte shadow, bool top = false)
     {
         ArgumentNullException.ThrowIfNull(hosts); ArgumentNullException.ThrowIfNull(font); ArgumentNullException.ThrowIfNull(bytes);
         // 부모가 먼저 정리한 노드도 다시 생성할 수 있다.
@@ -96,7 +97,7 @@ public sealed class TutorialObjectiveGump
         // 배경 없이 한 픽셀 그림자와 보통체 글리프만 출력한다.
         uint[] context = [2, 0, color, 0, 0, shadow, 1, 1];
         // 마지막 줄 아래에 지도 여백을 남긴다.
-        int y = viewport.Bottom - Margin - lines.Count * lineHeight;
+        int y = top ? viewport.Top + Margin : viewport.Bottom - Margin - lines.Count * lineHeight;
         // 실제 공통 노드마다 한 줄을 넣어 오른쪽 정렬하고 입력 후보에서는 제외한다.
         foreach (byte[] line in lines)
         {
@@ -105,7 +106,8 @@ public sealed class TutorialObjectiveGump
             _nodes.Add((token, created.Serial)); hosts.SetDisplayOnly(token, created.Serial, true);
             hosts.AppendText(token, line, context, line.Length);
             hosts.Fit(token, 2, 2);
-            hosts.Attach(token, (float)(viewport.Right - Margin - font.Measure(line) - 2), (float)y, root, 1);
+            int x = top ? (viewport.Left + viewport.Right - font.Measure(line)) >> 1 : viewport.Right - Margin - font.Measure(line) - 2;
+            hosts.Attach(token, (float)x, (float)y, root, 1);
             y += lineHeight;
         }
     }

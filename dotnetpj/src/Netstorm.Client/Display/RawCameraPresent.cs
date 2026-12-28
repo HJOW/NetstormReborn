@@ -69,6 +69,7 @@ public static class RawCameraPresent
         target.Pixels[0] = Limit(target.Pixels[0], target.Limits[0]); target.Pixels[1] = Limit(target.Pixels[1], target.Limits[1]);
         int maximumX = WorldLimit(globals.WorldCells, 16u, globals.Width), maximumY = WorldLimit(globals.WorldCells, 11u, globals.Height);
         target.Pixels[0] = Limit(target.Pixels[0], maximumX); target.Pixels[1] = Limit(target.Pixels[1], maximumY);
+        target.HoldBelowHidden(); // 21차 캠페인의 가려진 위쪽 구역이다(평소 0). 2026-12-29 DN 2.495
         Need(hooks.Commit)();
     }
 }

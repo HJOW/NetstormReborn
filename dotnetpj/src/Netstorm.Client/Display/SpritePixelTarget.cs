@@ -58,25 +58,35 @@ public sealed class SpritePixelTarget
         TypeHitPoints = rules?.TypeHitPoints,
     };
 
+    /// <summary>같은 그림 요청을 일그러뜨려 그린다. 발밑 기준점을 고정한 채 배율을 적용하고 가로 띠마다 좌우로 민다.</summary>
+    /// <param name="request">원래 그림 요청이다.</param>
+    /// <param name="shape"><see cref="KeepIslandDistortion.Of"/>가 계산한 모양이다.</param>
+    /// <remarks>일반·소유자 그림에만 색을 섞고 그림자·파괴 표시는 원래 색표를 쓴다. 2026-12-29 DN 2.495(DN-KYIS-04)에서 21차 캠페인의 적에 쓰려고 추가했다.</remarks>
+    public void ShapeDistorted(SpriteShapeRequest request, KeepIslandShape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        if (Resolve(request, out IndexedImage image, out ShapeFrame frame, out byte[]? colors) is false) return;
+        bool tinted = request.Mode is SpriteShapeMode.Plain or SpriteShapeMode.Owner; if (tinted) colors = shape.Colors(colors);
+        static int Round(double value) => (int)Math.Floor(value + 0.5);
+        double tall = shape.ScaleY / 65536.0;
+        var position = new ScreenPoint(Round(request.Position.X + shape.HotspotX * (1 - shape.ScaleX / 65536.0)), Round(request.Position.Y + shape.HotspotY * (1 - tall)));
+        int top = Math.Max(_clip.Top, (int)Math.Floor(position.Y + frame.Rect.Top * tall) - 1), bottom = Math.Min(_clip.Bottom, (int)Math.Ceiling(position.Y + (frame.Rect.Bottom + 1) * tall) + 1);
+        int origin = request.Position.Y + shape.HotspotY;
+        // 띠의 번호를 발밑에서 세므로 다시 그리는 영역이 달라도 같은 줄은 같은 만큼 밀린다.
+        for (int band = (int)Math.Floor((top - origin) / (double)KeepIslandDistortion.Strip); origin + band * KeepIslandDistortion.Strip < bottom; band++)
+        {
+            int row = band * KeepIslandDistortion.Strip, from = Math.Max(top, origin + row), to = Math.Min(bottom, origin + row + KeepIslandDistortion.Strip);
+            if (from >= to) continue;
+            var place = new ScreenPoint(position.X + shape.Sway(row), position.Y); var clip = new ScreenRect(_clip.Left, from, _clip.Right, to);
+            if (tinted) VfxTransform.DrawScaledVfxImage(_pixels, _pitch, _height, image, frame, place, shape.ScaleX, shape.ScaleY, clip, colors);
+            else VfxTransform.DrawTranslatedVfxImage(_pixels, _pitch, _height, image, frame, place, shape.ScaleX, shape.ScaleY, clip, colors!);
+        }
+    }
+
     /// <summary>원색·소유자색은 그림을 합성하고 명시 표는 마스크 아래 현재 화면색에 적용한다.</summary>
     private void Shape(SpriteShapeRequest request)
     {
-        PreviewShapeBinding binding = (_shape ?? throw new ArgumentException("Sprite Draw SHP 경계 누락"))(request.Type);
-        if (binding.Database is null) throw new ArgumentException("Sprite Draw SHP 바인딩 누락");
-        IReadOnlyList<ShapeBlock> blocks = binding.Database.Blocks();
-        if (binding.Block < 0 || binding.Block >= blocks.Count || request.Frame >= blocks[binding.Block].Frames.Count)
-            throw new ArgumentOutOfRangeException(nameof(request), "Sprite Draw 프레임 오류");
-        ShapeFrame frame = blocks[binding.Block].Frames[(int)request.Frame];
-        if (frame.IsSpecial()) return;
-        var key = (binding.Database, binding.Block, request.Frame);
-        if (!_images.TryGetValue(key, out IndexedImage? image))
-        {
-            image = binding.Database.Decode(binding.Block, (int)request.Frame);
-            _images.Add(key, image);
-        }
-        byte[]? colors = null;
-        if (request.Mode == SpriteShapeMode.Owner) colors = _current ?? throw new InvalidOperationException("Sprite Draw 소유자 색 미설정");
-        else if (request.Mode != SpriteShapeMode.Plain) colors = (_colors ?? throw new ArgumentException("Sprite Draw 색 경계 누락"))(request.Mode, request.Type, 0);
+        if (!Resolve(request, out IndexedImage image, out ShapeFrame frame, out byte[]? colors)) return;
         if ((request.Mode is SpriteShapeMode.Plain or SpriteShapeMode.Owner) && request.Scaled)
             VfxTransform.DrawScaledVfxImage(_pixels, _pitch, _height, image, frame, request.Position, request.ScaleX, request.ScaleY, _clip, colors);
         else if (request.Mode is SpriteShapeMode.Plain or SpriteShapeMode.Owner)
@@ -85,6 +95,29 @@ public sealed class SpritePixelTarget
         else
             VfxTransform.DrawTranslatedVfxImage(_pixels, _pitch, _height, image, frame, request.Position,
                 request.Scaled ? request.ScaleX : 0x10000, request.Scaled ? request.ScaleY : 0x10000, _clip, colors!);
+    }
+
+    /// <summary>요청의 그림·프레임·색표를 찾는다. 그리지 않는 특수 프레임이면 거짓이다.</summary>
+    /// <remarks>2026-12-29 DN 2.495에서 보통 그리기와 일그러진 그리기가 함께 쓰도록 나눴다.</remarks>
+    private bool Resolve(SpriteShapeRequest request, out IndexedImage image, out ShapeFrame frame, out byte[]? colors)
+    {
+        PreviewShapeBinding binding = (_shape ?? throw new ArgumentException("Sprite Draw SHP 경계 누락"))(request.Type);
+        if (binding.Database is null) throw new ArgumentException("Sprite Draw SHP 바인딩 누락");
+        IReadOnlyList<ShapeBlock> blocks = binding.Database.Blocks();
+        if (binding.Block < 0 || binding.Block >= blocks.Count || request.Frame >= blocks[binding.Block].Frames.Count)
+            throw new ArgumentOutOfRangeException(nameof(request), "Sprite Draw 프레임 오류");
+        frame = blocks[binding.Block].Frames[(int)request.Frame]; colors = null;
+        if (frame.IsSpecial()) { image = null!; return false; }
+        var key = (binding.Database, binding.Block, request.Frame);
+        if (!_images.TryGetValue(key, out IndexedImage? found))
+        {
+            found = binding.Database.Decode(binding.Block, (int)request.Frame);
+            _images.Add(key, found);
+        }
+        image = found;
+        if (request.Mode == SpriteShapeMode.Owner) colors = _current ?? throw new InvalidOperationException("Sprite Draw 소유자 색 미설정");
+        else if (request.Mode != SpriteShapeMode.Plain) colors = (_colors ?? throw new ArgumentException("Sprite Draw 색 경계 누락"))(request.Mode, request.Type, 0);
+        return true;
     }
 
     /// <summary>양 끝 포함 직교선을 원래 끝점에서 정규화하고 자른다. 대각선은 이 출력의 계약 밖이다.</summary>

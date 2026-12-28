@@ -103,17 +103,17 @@ public sealed class ProductPresentationTests
         Assert.Contains("Copyright 2026 HJOW", ProductPresentation.PatchCreditsJapaneseBody);
     }
 
-    /// <summary>Campaign 목록에는 Back 버튼 앞에 언어별 Skirmish 항목을 넣는다.</summary>
+    /// <summary>Campaign 목록에는 언어별 Skirmish 항목을 21차 캠페인의 구분선 앞에 넣는다.</summary>
     [Fact]
     public void TellBodyInsertsSkirmishBeforeBackButton()
     {
         const string menu = "[UCampaign]\n$Menu=Campaign,Tell,First\n$Button=Back,Tell,Blank\n";
         string english = ProductPresentation.TellBody("ucampaign", menu);
-        Assert.Contains("$Menu=Skirmish,Tell,Patch1101.Skirmish\n$Button=Back", english);
+        Assert.Contains("$Menu=Skirmish,Tell,Patch1101.Skirmish\n$Menu=@\\D\\offical5sep.english,", english);
         string korean = ProductPresentation.TellBody("UCampaign", menu, 7);
-        Assert.Contains("$Menu=스커미시,Tell,Patch1101.Skirmish\n$Button=Back", korean);
+        Assert.Contains("$Menu=스커미시,Tell,Patch1101.Skirmish\n$Menu=@\\D\\offical5sep.korean,", korean);
         string japanese = ProductPresentation.TellBody("ucampaign", menu, 5);
-        Assert.Contains("$Menu=スカーミッシュ,Tell,Patch1101.Skirmish\n$Button=Back", japanese);
+        Assert.Contains("$Menu=スカーミッシュ,Tell,Patch1101.Skirmish\n$Menu=@\\D\\offical5sep.japanese,", japanese);
         // 중복 확장도 피한다
         Assert.Equal(english, ProductPresentation.TellBody("ucampaign", english));
     }

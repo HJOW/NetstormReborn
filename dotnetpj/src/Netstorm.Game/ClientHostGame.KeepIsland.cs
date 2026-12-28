@@ -1,0 +1,157 @@
+using System.Buffers.Binary;
+using Netstorm.Client.Display;
+using Netstorm.Client.Gump;
+using Netstorm.Client.Input;
+using Netstorm.Client.Mission;
+using Netstorm.Core.Original;
+
+// 21차 캠페인 "Keep Your Island Sacred"의 시작·배치 호출·화면 표시·메뉴 연결이다.
+namespace Netstorm.Client.Host;
+
+/// <summary>캠페인 목록에서 고른 스테이지를 시작하고 웨이브 표시와 Game 메뉴 행을 그 판에 잇는 실제 Game 부분이다.</summary>
+/// <remarks>본보기는 webpj의 netstorm.js(_startKeepIsland·_updateKeepIslandStatus)다. 2026-12-29 DN 2.495(DN-KYIS-01~04)에서 추가했다.</remarks>
+public sealed partial class ClientHostGame
+{
+    /// <summary>마지막으로 시작한 스테이지의 계획이다. 다시 시작할 때도 같은 계획을 쓴다.</summary>
+    private KeepIslandPlan? _keepIslandPlan;
+    /// <summary>한 번 읽은 여섯 스테이지의 자료다.</summary>
+    private KeepIslandStages? _keepIslandStages;
+    /// <summary>화면 문구 틀과 그것을 읽은 파일 경로다. 언어가 바뀌면 경로가 달라져 다시 읽는다.</summary>
+    private (string Path, IReadOnlyDictionary<string, string> Texts)? _keepIslandTexts;
+    /// <summary>지도 위쪽 가운데의 웨이브 표시 줄이다. 없으면 표시하지 않는다.</summary>
+    private TutorialObjectiveGump? _keepIslandGump;
+
+    /// <summary>현재 대본이 이 캠페인의 스테이지면 그 계획을 돌려준다.</summary>
+    /// <param name="script">현재 미션 대본이다.</param>
+    private KeepIslandPlan? KeepIslandPlanFor(MissionScript script) =>
+        _keepIslandPlan is { } plan && string.Equals(script.Name, plan.Stage.Id, StringComparison.OrdinalIgnoreCase) ? plan : null;
+
+    /// <summary>이 캠페인의 미션 시작 명령이면 스테이지를 시작하고 참을 돌려준다.</summary>
+    /// <param name="input">메뉴 입력 사건이다.</param>
+    /// <remarks>대본과 월드 파일을 만들어 넘겨야 하므로 일반 미션 시작보다 먼저 가로챈다. 앞 스테이지의 "다음 미션" 단추도 여기로 온다.</remarks>
+    private bool BeginNativeKeepIsland(InputEvent input)
+    {
+        if ((input.Code & 0x03ffffff) != GuideMissionTransitions.BeginCommand || (input.Code & InputCode.Release) != 0 || input.Y <= 100) return false;
+        string name = _scriptStrings.Resolve(unchecked((uint)input.Y));
+        if (!KeepIslandStages.IsMission(name)) return false;
+        StartKeepIsland(name); return true;
+    }
+
+    /// <summary>스테이지의 대본과 월드 fort를 만들어 일반 미션처럼 시작한다. 파일은 쓰지 않는다.</summary>
+    /// <param name="name">미션 이름이다(KeepIsland1~6).</param>
+    /// <remarks>자료나 바탕 요새를 읽지 못하면 기록만 남기고 화면을 그대로 둔다.</remarks>
+    private void StartKeepIsland(string name)
+    {
+        var startup = _startup ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 설정 없음");
+        var owner = _nativeGuideOwner ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 Guide owner 없음");
+        var config = startup.Configuration;
+        if (_keepIslandStages is null)
+        {
+            if (startup.Files.TryReadAllBytes(KeepIslandStages.DataPath) is not { } json) { ErrorLog.Note("Keep Your Island Sacred: 스테이지 자료 없음 " + KeepIslandStages.DataPath); return; }
+            _keepIslandStages = KeepIslandStages.Parse(json);
+        }
+        KeepIslandStages data = _keepIslandStages;
+        if (data.Find(name) is not { } stage) { ErrorLog.Note("Keep Your Island Sacred: 자료에 없는 스테이지 " + name); return; }
+        if (startup.Files.TryReadAllBytes(config.PathSpec("fortSpec", KeepIslandStages.BaseFort)) is not { } fort) { ErrorLog.Note("Keep Your Island Sacred: 바탕 요새 없음 " + KeepIslandStages.BaseFort); return; }
+        // 난이도는 적의 체력에만 쓰며 시작할 때 정한다.
+        _keepIslandPlan = new(data, stage, data.DifficultyHp(DifficultyRules.CurrentDifficulty(config)));
+        var source = data.FileSource(stage, AssetTables.TypeTable, KeepIslandStages.WorldFort(fort, stage), config.PathSpec("fortSpec", stage.Id), path => startup.Files.TryReadAllBytes(path));
+        _menuInput?.ShowTell("Blank");
+        owner.Begin(stage.Id, demo: 0, mode: 0, source: source);
+        _menuDirty = true;
+    }
+
+    /// <summary>미션 장치를 모두 설치한 뒤 스테이지의 시작 배치를 놓고 신전을 화면 가운데에 둔다. 다른 미션에서는 아무 일도 하지 않는다.</summary>
+    /// <param name="session">조립 중인 실제 세션이다.</param>
+    /// <param name="script">현재 미션 대본이다.</param>
+    private void BuildNativeKeepIsland(HostSession session, MissionScript script)
+    {
+        // 다음 미션에서도 같은 관문을 쓰며, 이 캠페인이 아니면 항상 거짓이다.
+        _surfaceGlobals.Construction.Hidden = query => _missionSession?.KeepIsland?.HidesPlacement(query) == true;
+        _minimapGlobals.Colors.HiddenRows = 0;
+        if (KeepIslandPlanFor(script) is not { } plan) return;
+        _minimapGlobals.Colors.HiddenRows = plan.Stage.HiddenRows;
+        session.BuildKeepIslandWorld(plan);
+        KeepIslandWorld island = session.KeepIsland ?? throw new InvalidOperationException("Keep Your Island Sacred 배치 실패");
+        RawSurfaceStorage storage = _surfaceGlobals.Storage;
+        // 사제가 없어 원본 규칙은 지도 한가운데를 고르므로 지킬 신전에서 시작한다.
+        ReadOnlySpan<byte> temple = storage.Pool.Slot(island.Temple);
+        session.CameraWorldRedraw.Value = unchecked(session.CameraWorldRedraw.Value + 1);
+        session.Gameplay.Camera.RequestCenter(BinaryPrimitives.ReadSingleLittleEndian(temple[14..]), BinaryPrimitives.ReadSingleLittleEndian(temple[18..]),
+            _driver.Screen.Width, _driver.Screen.Height, session.LocalState.MetaRebuild);
+        var distortion = new KeepIslandDistortion(storage.Pool, storage.Types, storage.Shapes, _worldShapesDb ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 그림 없음"),
+            island.Look, () => session.PlayerProcessClock.Now);
+        (_worldSprites ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 출력기 없음")).Distortion = distortion;
+        session.WorldObjectMargin = distortion.Margin;
+    }
+
+    /// <summary>일그러진 적의 색표를 현재 팔레트에 맞추고 지난 자리와 새 자리를 다시 그리게 한다.</summary>
+    /// <param name="mission">현재 세션이다.</param>
+    private void InvalidateKeepIslandEnemies(HostSession mission)
+    {
+        if (_worldSprites?.Distortion is not { } distortion || mission.KeepIsland is not { } island) return;
+        distortion.SetPalette(_worldLogicalPalette);
+        int[] pixels = mission.Gameplay.Camera.Snapshot.Pixels;
+        distortion.Invalidate(rect => NativeRenderer.Invalidate(rect, 0), pixels[0], pixels[1], island.Enemies);
+    }
+
+    /// <summary>현재 언어의 목록 대본에서 화면 문구 틀을 읽는다. 그 언어 파일이 없으면 빈 글이다.</summary>
+    /// <param name="key">문구의 키다.</param>
+    private string KeepIslandTemplate(string key)
+    {
+        var startup = _startup ?? throw new InvalidOperationException("Keep Your Island Sacred 문구의 실제 설정 없음");
+        string path = startup.Configuration.PathSpec("missionSpec", KeepIslandStages.ListName);
+        if (_keepIslandTexts?.Path != path) _keepIslandTexts = (path, KeepIslandText.Read(startup.Files.TryReadAllBytes(path)));
+        return _keepIslandTexts!.Value.Texts.GetValueOrDefault(key, "");
+    }
+
+    /// <summary>웨이브 번호와 카운트다운(또는 남은 적)을 지도 위쪽 가운데에 표시한다. 안내 창이나 메뉴가 열려 있으면 지운다.</summary>
+    /// <remarks>튜토리얼 목표 표시와 같은 자리에서 매 프레임 부른다. 값이 같으면 다시 만들지 않는다.</remarks>
+    private void UpdateKeepIslandStatus()
+    {
+        if (_mainMenu is not { } menu) { _keepIslandGump = null; return; }
+        KeepIslandWorld? island = _missionSession?.KeepIsland;
+        if (island is null) { _minimapGlobals.Colors.HiddenRows = 0; if (_keepIslandGump is null) return; }
+        var tree = menu.Tree;
+        bool visible = island is not null && _htmlText is not null && _htmlWindows is { State.Instances: 0 } && tree.LifeState is { CurrentDialog: 0, DialogCount: 0 }
+            && !NativeGameMenuOpen() && (_htmlMenus?.State.Instances ?? 0) == 0;
+        string text = visible ? KeepIslandText.Status(island!.Status, KeepIslandTemplate) : "";
+        if (text.Length == 0)
+        {
+            _keepIslandGump?.Clear(TutorialObjectiveHosts()); _keepIslandGump = null; return;
+        }
+        PaletteColorTable palette = _driver.Screen.Colors();
+        (_keepIslandGump ??= new()).Sync(TutorialObjectiveHosts(), tree.Create.Entries[0], tree.Fonts.Get(0), ExtendedText.EncodeDisplayText(text), NativeMapView(),
+            unchecked((byte)palette.Basic[7]), unchecked((byte)palette.Basic[0]), top: true);
+    }
+
+    /// <summary>검사 전용: 방어 시설을 짓지 않고 여섯 스테이지의 웨이브 진행과 승패를 확인한다. ui-script의 <c>script-command test-keep-island,인자</c>로만 온다.</summary>
+    /// <param name="argument">kill이면 가려진 구역을 벗어난 적을 모두 전투 피해로 없앤다. 그 밖에는 상태만 적는다.</param>
+    /// <remarks>피해는 포격과 같은 경로로 주므로 처치 수입과 집계도 함께 확인된다.</remarks>
+    private void TestKeepIsland(string argument)
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("test-keep-island: 현재 미션 없음");
+        KeepIslandWorld island = session.KeepIsland ?? throw new InvalidOperationException("test-keep-island: 21차 캠페인이 아님");
+        if (argument == "kill")
+        {
+            // 피해를 받는 동안 목록이 바뀌므로 사본을 돈다.
+            foreach (int sid in island.Enemies.ToArray()) if (!island.Protects(sid)) _ = session.DamageWorldResult(sid, 60000, 0);
+        }
+        KeepIslandStatus status = island.Status; int temple = (session.Pool.Slot(island.Temple)[11] & 3) != 0 ? 0 : BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(island.Temple)[26..]);
+        Console.Error.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"keep-island\t{status.Phase}\t{status.Wave}/{status.Waves}\tleft={status.Remaining}\tkills={island.Waves.Kills}\ttime={island.Waves.Elapsed:0.0}\ttemple={temple}\tbridges={island.Bridges.Count}\tsp={BitConverter.UInt32BitsToSingle(session.Sp.Get(KeepIslandWorld.Player))}"));
+    }
+
+    /// <summary>Game 메뉴의 "다음 웨이브 바로 시작" 행이다. 이 캠페인이 아니면 null이다. 카운트다운 때만 고를 수 있다.</summary>
+    private (string Label, string Target, bool Enabled)? KeepIslandMenuRow() => _missionSession?.KeepIsland is { } island
+        ? (GameMenuCompatibility.FontBytes(KeepIslandTemplate(KeepIslandText.NextWaveKey)), KeepIslandText.NextWaveTarget, island.Waves.Phase == KeepIslandPhase.Countdown) : null;
+
+    /// <summary>"다음 웨이브 바로 시작" Tell을 처리한다. 창을 열지 않으며 카운트다운이 아니면 아무것도 바꾸지 않는다.</summary>
+    /// <param name="target">Tell 대상이다.</param>
+    /// <returns>이 대상이면 참이다.</returns>
+    private bool DispatchKeepIslandTell(string target)
+    {
+        if (!string.Equals(target, KeepIslandText.NextWaveTarget, StringComparison.OrdinalIgnoreCase)) return false;
+        _missionSession?.KeepIsland?.Waves.StartNow(); _menuDirty = true; return true;
+    }
+}

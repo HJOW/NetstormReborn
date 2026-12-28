@@ -77,6 +77,7 @@ public sealed partial class ClientHostGame
                 if ((input.Code & 0x03ffffff) == GuideMissionTransitions.ReloadCommand) EndMods("restart");
                 else if ((input.Code & 0x03ffffff) is GuideMissionTransitions.BeginCommand or StartDemoCommand) EndMods("replace");
             }
+            if (BeginNativeKeepIsland(input)) return true; // 21차 캠페인은 대본과 월드를 만들어 시작한다. 2026-12-29 DN 2.495
             if (owner.Dispatch(input)) return true;
             // 메인 메뉴 Demo 목록의 StartDemo는 MissionBegin과 같은 Guide 공장에 demo=1로 시작한다. (cpppj UberGump.cpp 1854행, 2026-12-19 2.286)
             if ((input.Code & 0x03ffffff) == StartDemoCommand)
@@ -123,7 +124,7 @@ public sealed partial class ClientHostGame
     {
         uint command = input.Code & 0x03ffffff;
         if (command is not (GuideMissionTransitions.BeginCommand or StartDemoCommand) || (input.Code & InputCode.Release) != 0 || input.Y <= 100) return false;
-        if (_startup is not { } startup || _menuInput is not { } menu || _scriptStrings.Resolve(unchecked((uint)input.Y)) is not { Length: > 0 } mission) return false;
+        if (_startup is not { } startup || _menuInput is not { } menu || _scriptStrings.Resolve(unchecked((uint)input.Y)) is not { Length: > 0 } mission || KeepIslandStages.IsMission(mission)) return false;
         if (MissingFortNotice.Find(startup.Configuration, mission) is not { } fort) return false;
         ErrorLog.Note("맵 파일이 없어 미션을 시작하지 않음: " + mission + " (" + fort + ".fort)");
         menu.ShowNotice(MissingFortNotice.Body(ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage")), fort));

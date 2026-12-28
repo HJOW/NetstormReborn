@@ -1,3 +1,4 @@
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
 // 실제 경로의 생성·시작·프레임·현재 조회를 같은 Host 소유 자원에 연결한다.
@@ -130,7 +131,8 @@ public sealed partial class HostSession
         };
     }
     /// <summary>기존 실제 부모/공간/정리와 동일 BFS를 각 원문 클래스에 연결한다.</summary>
-    private RawPathProcess CreatePathVariant(bool priest, bool flying, bool worm, bool balloon, bool dude, bool bulf, bool walker)
+    /// <param name="adjust">이 경로에만 쓰는 효과로 바꾸는 함수다. 없으면 공통 효과를 그대로 쓴다. 2026-12-29 DN 2.495에서 추가했다.</param>
+    private RawPathProcess CreatePathVariant(bool priest, bool flying, bool worm, bool balloon, bool dude, bool bulf, bool walker, Func<RawPathProcessHooks, RawPathProcessHooks>? adjust = null)
     {
         HostPathEffects effects = FixedPacketNeed(_pathEffects); RawPathProcessState state = PathProcessState;
         RawPathProcessHooks hooks = new()
@@ -152,8 +154,32 @@ public sealed partial class HostSession
             ObservationStamp = effects.ObservationStamp, BalloonFlame = effects.BalloonFlame, BulfRandom = effects.BulfRandom, BulfSound = effects.BulfSound,
             Cleanup = (runtime, parent, _) => FixedPacketNeed(_pathCleanup).AfterSpatial(runtime, parent),
         };
+        if (adjust is not null) hooks = adjust(hooks);
         hooks = RawPathSearch.MakeHooks(Pool, PathSearch, hooks);
         return new(Pool, FixedPacketNeed(_terrainHash), FixedPacketNeed(_terrainPopTypes), WorldFrames, FixedPacketNeed(_terrainPopShapes), FixedPacketNeed(_terrainSpots), state, hooks, priest, flying, worm, balloon, dude, bulf, walker);
+    }
+    /// <summary>탐색 없이 정해진 점만 따라가는 이동을 시작한다. 21차 캠페인의 적에 쓴다.</summary>
+    /// <param name="parent">움직일 객체의 SID다. 이미 월드에 놓여 있어야 한다.</param>
+    /// <param name="kind">이동 종류다.</param>
+    /// <param name="points">지나갈 칸 좌표다. 첫 점은 현재 위치다. 벌룬은 마지막 점으로 곧장 난다.</param>
+    /// <param name="directions">각 점의 방향이다(0 북·2 동·4 남·6 서). 벌룬은 읽지 않는다.</param>
+    /// <param name="speed">초당 이동 칸 수다.</param>
+    /// <param name="arrive">끝에 닿으면 한 번 부른다.</param>
+    /// <returns>부착한 경로다. 부착하지 못했으면 null이다.</returns>
+    /// <remarks>본보기는 webpj의 raw-campaign-path-bindings.js startFixed다. 2026-12-29 DN 2.495(DN-KYIS-04)에서 추가했다.</remarks>
+    public RawPathProcess? StartFixedPath(int parent, KeepIslandMovement kind, ReadOnlySpan<RawPathPoint> points, ReadOnlySpan<int> directions, float speed, Action arrive)
+    {
+        ArgumentNullException.ThrowIfNull(arrive);
+        if (points.Length < 2) throw new ArgumentException("정해진 경로에는 두 점 이상이 필요합니다", nameof(points));
+        ValidatePathCarrier(parent);
+        RawPathProcess process = CreatePathVariant(false, false, kind == KeepIslandMovement.Worm, kind == KeepIslandMovement.Balloon, false, kind == KeepIslandMovement.Bulf, kind == KeepIslandMovement.Walker,
+            hooks => hooks with { Halt = _ => 10, Arrival = (_, _, _) => { arrive(); return 1000; }, ClearBlocked = (_, _, _, _) => { }, BalloonFlame = (_, _) => { } });
+        RawPathPoint destination = points[^1]; RawPathStartType type = FixedPacketNeed(FixedPacketNeed(_pathEffects).Metadata)(parent);
+        if (kind == KeepIslandMovement.Balloon) process.InitializePath(parent, destination, points[0]);
+        else { process.Runtime.SetPath(points, directions); process.Runtime.ResetCurrent(); }
+        process.Runtime.SetFinished(false); process.Runtime.SetTargets(0, 0); process.Runtime.SetCommandFields(0, 0, 0, destination);
+        process.Prepare(speed, type.Speed, type.TurningSpeed);
+        return RawPathProcess.Attach(PlayerProcesses, process, parent, 0);
     }
     /// <summary>Kernel/경로 정리 뒤 자기 전송 체인만 반납하고 다른 Runtime의 장치를 덮어쓰지 않는다.</summary>
     private void ReleasePathDevices()

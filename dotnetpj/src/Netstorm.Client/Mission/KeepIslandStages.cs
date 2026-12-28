@@ -1,0 +1,241 @@
+using System.Text;
+using System.Text.Json;
+using Netstorm.Core.Original;
+
+// 21차 캠페인 "Keep Your Island Sacred"의 스테이지 자료를 읽고 시작에 쓸 대본·월드 fort를 만든다.
+namespace Netstorm.Client.Mission;
+
+/// <summary>칸 좌표 하나다.</summary>
+/// <param name="X">가로 칸이다.</param>
+/// <param name="Y">세로 칸이다.</param>
+public readonly record struct KeepIslandCell(int X, int Y);
+
+/// <summary>모든 스테이지가 함께 쓰는 규칙이다.</summary>
+/// <param name="StartMoney">시작 스톰파워다. 난이도와 관계없다.</param>
+/// <param name="KillRewardPercent">적의 가치 가운데 처치 수입으로 주는 비율(%)이다.</param>
+/// <param name="FirstCountdown">첫 웨이브까지의 초다.</param>
+/// <param name="NextCountdown">다음 웨이브까지의 초다.</param>
+/// <param name="DifficultyHp">아주 쉬움부터 아주 어려움까지의 적 HP 배율이다.</param>
+/// <param name="Prices">이 캠페인에서만 다른 가격을 쓰는 유닛이다.</param>
+/// <param name="Forbidden">만들 수 없는 유닛의 이름이다.</param>
+public sealed record KeepIslandRules(int StartMoney, int KillRewardPercent, double FirstCountdown, double NextCountdown,
+    IReadOnlyList<double> DifficultyHp, IReadOnlyDictionary<string, int> Prices, IReadOnlyList<string> Forbidden);
+
+/// <summary>적 유닛 한 종류의 기본값이다.</summary>
+/// <param name="Air">하늘을 나는 적이면 참이다.</param>
+/// <param name="Hp">체력이다.</param>
+/// <param name="Speed">초당 이동 칸 수다.</param>
+/// <param name="Damage">신전에 닿았을 때의 피해다.</param>
+/// <param name="Value">처치 수입을 계산하는 가치다.</param>
+public sealed record KeepIslandUnit(bool Air, double Hp, double Speed, double Damage, double Value);
+
+/// <summary>강화 단계마다의 겉모습이다. 그림을 새로 만들지 않고 실행 중에 일그러뜨린다.</summary>
+/// <param name="Red">섞는 색의 빨강이다.</param>
+/// <param name="Green">섞는 색의 초록이다.</param>
+/// <param name="Blue">섞는 색의 파랑이다.</param>
+/// <param name="Mix">색을 섞는 비율이다.</param>
+/// <param name="Scale">크기 배율이다.</param>
+/// <param name="Stretch">세로 늘임 배율이다.</param>
+/// <param name="Wobble">좌우로 흔들리는 최대 화소다.</param>
+public sealed record KeepIslandLook(int Red, int Green, int Blue, double Mix, double Scale, double Stretch, double Wobble);
+
+/// <summary>적의 강화 단계다. 앞의 네 값은 유닛 기본값에 곱한다.</summary>
+/// <param name="Hp">체력 배율이다.</param>
+/// <param name="Speed">속도 배율이다.</param>
+/// <param name="Damage">피해 배율이다.</param>
+/// <param name="Value">가치 배율이다.</param>
+/// <param name="Look">겉모습이다.</param>
+public sealed record KeepIslandTier(double Hp, double Speed, double Damage, double Value, KeepIslandLook Look);
+
+/// <summary>웨이브 안의 한 묶음이다.</summary>
+/// <param name="Unit">유닛 이름이다.</param>
+/// <param name="Tier">강화 단계 번호다.</param>
+/// <param name="Count">마릿수다.</param>
+/// <param name="Gap">한 마리씩 나오는 간격(초)이다.</param>
+/// <param name="Delay">웨이브가 시작되고 첫 마리가 나올 때까지의 초다.</param>
+/// <param name="Path">따라갈 갈래 번호다.</param>
+public sealed record KeepIslandGroup(string Unit, int Tier, int Count, double Gap, double Delay, int Path);
+
+/// <summary>간헐천 하나다.</summary>
+/// <param name="Cell">오른쪽 아래 칸이다.</param>
+/// <param name="Power">매장량이다.</param>
+public sealed record KeepIslandGeyser(KeepIslandCell Cell, int Power);
+
+/// <summary>스테이지에 놓이는 섬이다.</summary>
+/// <param name="Pattern">영역 패턴 번호다.</param>
+/// <param name="Rotation">회전이다.</param>
+/// <param name="Column">16칸 단위의 가로 위치다. 1부터 센다.</param>
+/// <param name="Row">16칸 단위의 세로 위치다. 1부터 센다.</param>
+/// <param name="Seed">지형 씨앗이다.</param>
+public sealed record KeepIslandTerrain(int Pattern, int Rotation, int Column, int Row, int Seed);
+
+/// <summary>스테이지 하나의 자료다.</summary>
+/// <param name="Id">미션 이름이다(KeepIsland1~6).</param>
+/// <param name="HiddenRows">이 줄보다 위가 가려진 구역이다.</param>
+/// <param name="Island">섬이다.</param>
+/// <param name="Temple">신전의 오른쪽 아래 칸이다.</param>
+/// <param name="Workshops">워크샾 이름과 오른쪽 아래 칸이다.</param>
+/// <param name="Geysers">간헐천이다.</param>
+/// <param name="Paths">갈래마다의 꼭짓점이다. 첫 점에서 적이 나오고 끝 점이 신전 앞이다.</param>
+/// <param name="Waves">웨이브마다의 묶음이다.</param>
+public sealed record KeepIslandStage(string Id, int HiddenRows, KeepIslandTerrain Island, KeepIslandCell Temple,
+    IReadOnlyList<KeyValuePair<string, KeepIslandCell>> Workshops, IReadOnlyList<KeepIslandGeyser> Geysers,
+    IReadOnlyList<IReadOnlyList<KeepIslandCell>> Paths, IReadOnlyList<IReadOnlyList<KeepIslandGroup>> Waves);
+
+/// <summary>여섯 스테이지의 공통 자료와 시작 자료를 만드는 규칙이다.</summary>
+/// <remarks>사용법은 <see cref="Parse"/>로 읽고 <see cref="Find"/>로 스테이지를 골라 <see cref="FileSource"/>를 Guide의 Begin에 넘기는 것이다.
+/// 자료 형식은 assets/keep-your-island/README.md, 본보기는 webpj의 core/keep-island-setup.js다. 2026-12-29 DN 2.495(DN-KYIS-01)에서 추가했다.</remarks>
+public sealed class KeepIslandStages
+{
+    /// <summary>게임 자료 안의 스테이지 자료 경로다.</summary>
+    public const string DataPath = "d/keepIslandStages.json";
+    /// <summary>캠페인 목록 대본의 이름이다. 확장자는 언어다.</summary>
+    public const string ListName = "KeepIsland";
+    /// <summary>빈 월드를 만들 때 바탕으로 쓰는 요새다. 스커미시의 시작 섬과 같은 원본 파일이다.</summary>
+    public const string BaseFort = "FWOS9";
+    /// <summary>받아들이는 자료 형식 번호다.</summary>
+    private const int Format = 1;
+    /// <summary>fort 섹션 가운데 Territory의 위치다.</summary>
+    private const int TerritorySection = 6;
+
+    /// <summary>공통 규칙이다.</summary>
+    public required KeepIslandRules Rules { get; init; }
+    /// <summary>이름으로 찾는 적 유닛이다.</summary>
+    public required IReadOnlyDictionary<string, KeepIslandUnit> Units { get; init; }
+    /// <summary>강화 단계다.</summary>
+    public required IReadOnlyList<KeepIslandTier> Tiers { get; init; }
+    /// <summary>여섯 스테이지다.</summary>
+    public required IReadOnlyList<KeepIslandStage> Stages { get; init; }
+
+    /// <summary>이 이름이 이 캠페인의 스테이지인지 본다. 대소문자는 가리지 않는다.</summary>
+    /// <param name="name">미션 이름이다. null이면 거짓이다.</param>
+    public static bool IsMission(string? name) => name is { Length: 11 } && name.StartsWith(ListName, StringComparison.OrdinalIgnoreCase) && name[10] is >= '1' and <= '6';
+
+    /// <summary>이름으로 스테이지를 찾는다.</summary>
+    /// <returns>없으면 null이다.</returns>
+    public KeepIslandStage? Find(string name) => Stages.FirstOrDefault(stage => stage.Id.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>UTF-8 JSON 자료를 읽는다.</summary>
+    /// <param name="json">stages.json의 바이트다.</param>
+    /// <exception cref="InvalidDataException">형식 번호가 다르거나 스테이지가 없다.</exception>
+    public static KeepIslandStages Parse(ReadOnlyMemory<byte> json)
+    {
+        using var document = JsonDocument.Parse(json);
+        JsonElement root = document.RootElement;
+        if (root.GetProperty("format").GetInt32() != Format || root.GetProperty("stages").GetArrayLength() == 0) throw new InvalidDataException("Keep Your Island Sacred 스테이지 자료 형식 오류");
+        JsonElement rules = root.GetProperty("rules");
+        return new()
+        {
+            Rules = new(rules.GetProperty("startMoney").GetInt32(), rules.GetProperty("killRewardPercent").GetInt32(),
+                rules.GetProperty("firstCountdown").GetDouble(), rules.GetProperty("nextCountdown").GetDouble(),
+                [.. rules.GetProperty("difficultyHp").EnumerateArray().Select(item => item.GetDouble())],
+                rules.GetProperty("prices").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
+                [.. rules.GetProperty("forbidden").EnumerateArray().Select(item => item.GetString()!)]),
+            Units = root.GetProperty("units").EnumerateObject().ToDictionary(item => item.Name, item => Unit(item.Value), StringComparer.OrdinalIgnoreCase),
+            Tiers = [.. root.GetProperty("tiers").EnumerateArray().Select(Tier)],
+            Stages = [.. root.GetProperty("stages").EnumerateArray().Select(Stage)],
+        };
+    }
+
+    /// <summary>적 유닛 한 종류를 읽는다.</summary>
+    private static KeepIslandUnit Unit(JsonElement item) => new(item.GetProperty("kind").GetString() == "air", item.GetProperty("hp").GetDouble(),
+        item.GetProperty("speed").GetDouble(), item.GetProperty("damage").GetDouble(), item.GetProperty("value").GetDouble());
+
+    /// <summary>강화 단계 하나를 읽는다.</summary>
+    private static KeepIslandTier Tier(JsonElement item)
+    {
+        JsonElement look = item.GetProperty("look"), tint = look.GetProperty("tint");
+        return new(item.GetProperty("hp").GetDouble(), item.GetProperty("speed").GetDouble(), item.GetProperty("damage").GetDouble(), item.GetProperty("value").GetDouble(),
+            new(tint[0].GetInt32(), tint[1].GetInt32(), tint[2].GetInt32(), look.GetProperty("mix").GetDouble(), look.GetProperty("scale").GetDouble(),
+                look.GetProperty("stretch").GetDouble(), look.GetProperty("wobble").GetDouble()));
+    }
+
+    /// <summary>[가로, 세로] 배열을 칸으로 읽는다.</summary>
+    private static KeepIslandCell Cell(JsonElement item) => new(item[0].GetInt32(), item[1].GetInt32());
+
+    /// <summary>스테이지 하나를 읽는다.</summary>
+    private static KeepIslandStage Stage(JsonElement item)
+    {
+        JsonElement island = item.GetProperty("island");
+        return new(item.GetProperty("id").GetString()!, item.GetProperty("hiddenRows").GetInt32(),
+            new(island.GetProperty("pattern").GetInt32(), island.GetProperty("rotation").GetInt32(), island.GetProperty("column").GetInt32(), island.GetProperty("row").GetInt32(), island.GetProperty("seed").GetInt32()),
+            Cell(item.GetProperty("temple")),
+            [.. item.GetProperty("workshops").EnumerateObject().Select(shop => KeyValuePair.Create(shop.Name, Cell(shop.Value)))],
+            [.. item.GetProperty("geysers").EnumerateArray().Select(geyser => new KeepIslandGeyser(Cell(geyser), geyser[2].GetInt32()))],
+            [.. item.GetProperty("paths").EnumerateArray().Select(path => (IReadOnlyList<KeepIslandCell>)[.. path.EnumerateArray().Select(Cell)])],
+            [.. item.GetProperty("waves").EnumerateArray().Select(wave => (IReadOnlyList<KeepIslandGroup>)[.. wave.EnumerateArray().Select(group =>
+                new KeepIslandGroup(group.GetProperty("unit").GetString()!, group.GetProperty("tier").GetInt32(), group.GetProperty("count").GetInt32(),
+                    group.GetProperty("gap").GetDouble(), group.GetProperty("delay").GetDouble(), group.GetProperty("path").GetInt32()))])]);
+    }
+
+    /// <summary>난이도를 HP 배율 자리로 바꾼다. 이 캠페인에서 난이도는 적의 체력에만 쓴다.</summary>
+    /// <param name="level">현재 난이도다.</param>
+    public double DifficultyHp(AiDifficultyLevel level) => Rules.DifficultyHp[level switch
+    {
+        AiDifficultyLevel.VeryEasy => 0, AiDifficultyLevel.Easy => 1, AiDifficultyLevel.Hard => 3, AiDifficultyLevel.VeryHard => 4, _ => 2,
+    }];
+
+    /// <summary>시작 기술 목록을 만든다. 원본의 all과 같은 종류에서 금지 유닛만 뺀다.</summary>
+    /// <param name="types">현재 타입 표다.</param>
+    /// <returns>세미콜론으로 이은 이름이다.</returns>
+    /// <remarks>all을 그대로 쓰면 금지 유닛이 워크샾의 지식 목록에 남아 생산 칸만 차지한다.</remarks>
+    public string Technology(RiftTypeTable types)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        return string.Join(';', types.Types.Where(type => type.FromAsset && type.Group != RiftTypeTable.NoGroup && !Rules.Forbidden.Contains(type.Name, StringComparer.OrdinalIgnoreCase)).Select(type => type.Name));
+    }
+
+    /// <summary>언어 대본 앞에 붙일 [Header]를 만든다.</summary>
+    /// <param name="technology"><see cref="Technology"/>의 결과다.</param>
+    public string Header(string technology) => "[Header]\nmissionType=\"Tutorial\"\nmissionNumber=1\nmyStartMoney=" + Rules.StartMoney + "\nmyTech=\"" + technology + "\"\n"
+        + (Rules.Forbidden.Count == 0 ? "" : "techAllowed=\"deny;" + string.Join(';', Rules.Forbidden) + "\"\n");
+
+    /// <summary>바탕 요새에서 섬 하나만 있는 월드 fort를 만든다.</summary>
+    /// <param name="baseFort">원본 요새의 바이트다.</param>
+    /// <param name="stage">놓을 섬의 스테이지다.</param>
+    /// <exception cref="InvalidDataException">바탕 요새를 읽을 수 없다.</exception>
+    public static byte[] WorldFort(ReadOnlySpan<byte> baseFort, KeepIslandStage stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        byte[] fort = SkirmishSetup.MakeEmptyWorldFort(baseFort);
+        if (fort.Length == 0) throw new InvalidDataException("Keep Your Island Sacred 바탕 요새를 읽을 수 없습니다");
+        KeepIslandTerrain island = stage.Island;
+        int position = 2;
+        // Territory 앞의 섹션을 적힌 길이만큼 건너뛴다.
+        for (int section = 0; section < TerritorySection; section++) position += fort[position] | (fort[position + 1] << 8);
+        byte[] record = [unchecked((byte)(island.Pattern | (island.Rotation << 6))), 1, unchecked((byte)(((island.Row - 1) << 4) | (island.Column - 1))), unchecked((byte)island.Seed), 0, 0];
+        record.CopyTo(fort, position + 2);
+        return fort;
+    }
+
+    /// <summary>언어 대본의 UTF-8 표식 뒤에 머리말을 끼운다.</summary>
+    public static byte[] JoinScript(string header, ReadOnlySpan<byte> body)
+    {
+        ReadOnlySpan<byte> mark = body.StartsWith<byte>([0xef, 0xbb, 0xbf]) ? body[..3] : default;
+        return [.. mark, .. Encoding.UTF8.GetBytes(header), .. body[mark.Length..]];
+    }
+
+    /// <summary>이 스테이지의 대본과 월드 fort를 먼저 내주고 나머지는 게임 자료에서 읽는 함수를 만든다.</summary>
+    /// <param name="stage">시작할 스테이지다.</param>
+    /// <param name="types">현재 타입 표다.</param>
+    /// <param name="world"><see cref="WorldFort"/>의 결과다.</param>
+    /// <param name="fortPath">설정이 만드는 이 스테이지의 fort 경로다.</param>
+    /// <param name="read">게임 자료의 파일 읽기다.</param>
+    /// <returns>없는 파일이면 null을 돌려주는 읽기 함수다.</returns>
+    /// <remarks>미션 중에 언어를 바꾸면 새 언어의 대본 경로로 다시 물으므로 이름만 보고 매번 게임 자료에서 읽는다.</remarks>
+    public Func<string, byte[]?> FileSource(KeepIslandStage stage, RiftTypeTable types, byte[] world, string fortPath, Func<string, byte[]?> read)
+    {
+        ArgumentNullException.ThrowIfNull(stage); ArgumentNullException.ThrowIfNull(world); ArgumentNullException.ThrowIfNull(fortPath); ArgumentNullException.ThrowIfNull(read);
+        string header = Header(Technology(types)), fort = Key(fortPath), stem = "/" + stage.Id.ToLowerInvariant() + ".";
+        return path =>
+        {
+            string wanted = Key(path);
+            if (wanted == fort) return world;
+            byte[]? body = read(path);
+            return body is { Length: > 0 } && wanted.Contains(stem, StringComparison.Ordinal) ? JoinScript(header, body) : body;
+        };
+    }
+
+    /// <summary>경로를 구분자와 대소문자에 관계없이 비교할 꼴로 바꾼다.</summary>
+    private static string Key(string path) => "/" + path.Replace('\\', '/').TrimStart('/').ToLowerInvariant();
+}

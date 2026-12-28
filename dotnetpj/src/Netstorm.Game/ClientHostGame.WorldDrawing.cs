@@ -175,6 +175,7 @@ public sealed partial class ClientHostGame
         // 같은 Renderer+60·+64를 앞단 뒤 현재 값으로 둔다. 직접 DWORD 표를 쓰는 caller가 아니므로 ClearDirty는 위 갈고리로 끝냈다.
         NativeRenderer.BackgroundRedraw.Value = prelude.BackgroundRedraw;
         _worldPrelude = prelude;
+        InvalidateKeepIslandEnemies(mission); // 21차 캠페인의 적은 원래 상자를 넘치고 서 있어도 모양이 바뀐다. 2026-12-29 DN-KYIS-04
         uint black = _driver.Screen.Colors().Basic[0];
         uint tint = _missionAudio?.Scene.Tint ?? 167u;
         byte[] buffer = _driver.Screen.Lock();

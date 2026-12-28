@@ -98,6 +98,8 @@ public sealed class GameMenuGameHooks
     /// <summary>후처리 출력 장치가 있을 때만 Anti-Aliasing 토글 행을 표시한다.</summary>
     /// <remarks>사용법은 Options 작성이 안티앨리어싱 토글 행을 넣을지 결정할 때 읽는다. 근거: cpppj RawGameMenus.cpp 155행과 UberGump.cpp ConnectPostProcessMenu다. 2026-12-22 DN-OPTTR-1-04에서 추가했다.</remarks>
     public bool PostProcessOptions { get; set; }
+    /// <summary>21차 캠페인의 "다음 웨이브 바로 시작" 행이다(글꼴 바이트 이름, Tell 대상, 고를 수 있는지). null이면 만들지 않아 다른 미션의 목록은 그대로다. 2026-12-29 DN 2.495(DN-KYIS-03)</summary>
+    public (string Label, string Target, bool Enabled)? NextWave { get; set; }
     /// <summary>모드 관리 행의 이름이다. 표시 글자 바이트로 넣는다. null이면 행을 만들지 않는다. 2026-12-25 MOD-5a2</summary>
     public string? ModsOptionLabel { get; set; }
     /// <summary>「향상된 에셋 사용」 토글 행을 표시할지다. 묶음을 쓸 수 있을 때만 참으로 채운다. 2026-12-25 DN-ENH-4</summary>
@@ -281,6 +283,11 @@ public sealed class RawGameMenuGame
                 Need(_hooks.Checked)(check, label, Global(0x542a60), GameMenuParameter.Numeric(), enabled);
             }
             if (Global(0x594fc8) != 0) Item("Main Menu", 0x542a08, GameMenuParameter.Numeric(1));
+        }
+        if (_hooks.NextWave is { } wave)
+        {
+            uint tell = Global(0x542948); Need(_hooks.Separator)();
+            Need(_hooks.Item)(wave.Label, tell, GameMenuParameter.String(wave.Target), 1, wave.Enabled ? 1u : 0u);
         }
         Need(_hooks.Separator)(); Item("Quit Game", 0x542944); return Need(_hooks.Take)();
     }

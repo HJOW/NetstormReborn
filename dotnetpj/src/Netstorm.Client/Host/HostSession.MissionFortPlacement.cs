@@ -195,6 +195,7 @@ public sealed partial class HostSession
     /// 건설 확정 패턴 일치는 조립 값을 쓰고 실제 확정 장치 결선은 다음 묶음에서 잇는다.</remarks>
     public bool MayPlaceMissionFortGameplay(CanonPlacementQuery query)
     {
+        if (_keepIsland?.HidesPlacement(query) == true) return false; // 21차 캠페인의 가려진 구역에는 놓지 못한다. 2026-12-29 DN 2.495
         // 조립한 파이프라인·상태·앵커가 없으면 판정하지 않는다
         CanonPlacementPipelineState state = _missionFortPlacementState ?? throw new InvalidOperationException("미션 게임 배치 파이프라인 미연결");
         RawCanonPlacementPipeline pipeline = _missionFortPlacementPipeline ?? throw new InvalidOperationException("미션 게임 배치 파이프라인 미연결");

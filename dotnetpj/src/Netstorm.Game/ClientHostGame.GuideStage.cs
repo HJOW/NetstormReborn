@@ -21,7 +21,8 @@ public sealed partial class ClientHostGame
         var windows = _htmlWindows ?? throw new InvalidOperationException("안내의 실제 HTML 창 없음");
         var factory = _htmlFactory ?? throw new InvalidOperationException("안내의 실제 HTML 공장 없음");
         windows.SetMapView(NativeMapView);
-        var result = factory.ShowTell(section, 0, mission.Section);
+        // 21차 캠페인의 승리 창에는 이번 판의 플레이 시간과 파괴한 적 수를 넣는다. 2026-12-29 DN 2.495
+        var result = factory.ShowTell(section, 0, name => mission.Section(name) is { } body ? KeepIslandText.Result(body, _missionSession?.KeepIsland?.Waves) : null);
         serial = result.Serial; _menuDirty = true; return result.Serial != 0 ? 1u : 0u;
     }
 

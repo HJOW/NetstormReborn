@@ -136,6 +136,7 @@ public sealed partial class HostSession
     public uint HaltWorldCarrierSteal(int parent)
     {
         RequireWorldEffectLifetime();
+        if (_keepIsland?.IsEnemy(parent) == true) return 10; // 21차 캠페인의 적 크랩은 멈춰서 빼앗지 않는다. 2026-12-29 DN 2.495
         return (_worldCarrierSteal ?? throw new InvalidOperationException("실제 크랩 정지 미설치")).Halt(parent);
     }
 
@@ -146,6 +147,7 @@ public sealed partial class HostSession
     public uint TryWorldCarrierSteal(int parent)
     {
         RequireWorldEffectLifetime();
+        if (_keepIsland?.IsEnemy(parent) == true) return 10; // 21차 캠페인의 적은 아무것도 줍지 않는다(10은 계속 이동). 2026-12-29 DN 2.495
         return (_worldCarrierSteal ?? throw new InvalidOperationException("실제 크랩 포획 미설치")).Try(parent);
     }
 

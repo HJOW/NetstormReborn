@@ -21,6 +21,7 @@ public sealed partial class HostSession
     /// </remarks>
     public void RunBattleResources()
     {
+        if (_keepIsland is not null) return; // 21차 캠페인은 처음 놓은 간헐천만 쓰고 보충하지 않는다. 2026-12-29 DN 2.495
         ClientConstructionGlobals? owner = _worldConstructionConfirmOwner;
         RawBattleResourceFrame.Run(new()
         {

@@ -92,6 +92,7 @@ public sealed partial class RawGunTarget
         if (owner > 8) throw new ArgumentOutOfRangeException(nameof(target), "Gun 후보 소유자 오류");
         if (!_state.FriendlyFire && (_state.AllyMask(query.Owner) & (1u << owner)) != 0) return false;
         if ((extra & 0x11) != 0) return false;
+        if (_state.Excluded?.Invoke(target) == true) return false; // 21차 캠페인에서 표적이 될 수 없는 객체다. 2026-12-29 DN 2.495
         if ((_types[number].Flags2 & 0x200000) != 0)
         {
             int quantity = patch ? BinaryPrimitives.ReadInt32LittleEndian(raw[26..]) : BinaryPrimitives.ReadInt16LittleEndian(raw[26..]);

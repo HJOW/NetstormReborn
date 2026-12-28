@@ -74,6 +74,12 @@ public sealed class SpriteWorldRenderer
         _templeAscend = templeAscend;
     }
 
+    /// <summary>21차 캠페인 적의 겉모습이다. 평소 null이라 다른 미션의 그리기는 그대로다.</summary>
+    /// <remarks>2026-12-29 DN 2.495(DN-KYIS-04)에서 추가했다.</remarks>
+    public KeepIslandDistortion? Distortion { get; set; }
+    /// <summary>지금 그리는 객체의 일그러진 모양이다. 보통 객체면 null이다.</summary>
+    private KeepIslandShape? _distorted;
+
     /// <summary>현재 dirty 클립과 화면을 빌려 수집한 객체 하나를 출력한다.</summary>
     /// <param name="entry">SID 주소 토큰을 포함한 현재 수집 항목이다.</param>
     /// <param name="pixels">현재 8비트 화면이다.</param>
@@ -82,11 +88,14 @@ public sealed class SpriteWorldRenderer
     /// <param name="clip">현재 dirty 클립이다.</param>
     public void Draw(RenderCollectionEntry entry, byte[] pixels, int pitch, int height, ScreenRect clip)
     {
+        _distorted = Distortion?.Of((int)(entry.Token / (uint)_pool.SlotStride));
         // 같은 화면·클립이면 앞 객체에 쓴 장치를 그대로 쓴다. 한 프레임의 수천 객체가 장치를 새로 만들지 않게 한다. (2026-12-27 DN 2.482)
         if (_drawing is { } ready && ReferenceEquals(_drawingPixels, pixels) && _drawingSurface == (pitch, height, clip)) { ready.Draw(entry); return; }
         var target = new SpritePixelTarget(pixels, pitch, height, clip,
             SpriteAssetViews.BindShapes(_database, _definitions.Count, _state), _colors.Color, _images);
         SpriteDrawHooks hooks = target.Hooks(_rules);
+        // 장치를 여러 객체가 이어 쓰므로 그릴 때마다 현재 객체의 모양을 본다.
+        Action<SpriteShapeRequest> shape = hooks.Shape!; hooks.Shape = request => { if (_distorted is { } distorted) target.ShapeDistorted(request, distorted); else shape(request); };
         Action<int, ScreenPoint>? bridge = _bridge is null ? null : (sid, point) => _bridge(sid, point, pixels, pitch, height, clip);
         Action<int, ScreenPoint>? meta = _meta is null ? null : (sid, point) => _meta(sid, point, pixels, pitch, height, clip);
         var additional = new SpriteVirtualAdditional(_pool, _frames, hooks.Shape!, bridge, meta,

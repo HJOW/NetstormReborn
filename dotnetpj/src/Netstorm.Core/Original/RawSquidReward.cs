@@ -42,6 +42,9 @@ public sealed class SquidRewardState
     /// <summary>보상하지 않은 가치의 누적(원본 DAT_00595088). 샘 생성 비교에 쓴다.</summary>
     public int GeyserPool { get; set; }
 
+    /// <summary>삭제 보상과 간헐천 누적을 만들지 않을 객체를 고른다. 평소 null이다. 21차 캠페인의 적은 자료의 가치로 따로 지급하므로 쓴다. 2026-12-29 DN 2.495(DN-KYIS-04)에서 추가했다.</summary>
+    public Func<int, bool>? Excluded { get; set; }
+
     /// <summary>SP 를 고정값으로 만드는 첫 전역(원본 DAT_00594fb8).</summary>
     public bool FixedSpA { get; set; }
 
@@ -674,6 +677,10 @@ public sealed class RawSquidReward
     /// <param name="salvage">참이면 해체 환불, 거짓이면 삭제 보상 비율이다.</param>
     public SquidRewardResult Refund(int sid, uint recipient, bool salvage)
     {
+        if (_state.Excluded?.Invoke(sid) == true)
+        {
+            return default;
+        }
         SquidRewardResult plan = Plan(sid, recipient, salvage);
         if (!plan.Applied)
         {

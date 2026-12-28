@@ -134,6 +134,10 @@ public sealed class RawObjectCollection
         return !(left > cdX) && !(cdX > view.Right) && dy >= cdTop && !(dy > view.Bottom);
     }
 
+    /// <summary>객체의 그림이 원래 상자를 넘칠 수 있는 화소 수를 묻는 함수다. 평소 null이라 원래 판정 그대로다.</summary>
+    /// <remarks>21차 캠페인의 일그러진 적에만 쓴다. 2026-12-29 DN 2.495(DN-KYIS-04)에서 추가했다.</remarks>
+    public Func<int, int>? Margin { get; set; }
+
     /// <summary>1~3단계에서 각 SID의 본체/그림자를 별도로 판정한다. 정상 반환 때 해시는 2단계가 된다.</summary>
     /// <param name="view">수집에 쓰는 월드 사각형이다.</param>
     /// <param name="output">쓸 작업 배열이다.</param>
@@ -210,14 +214,17 @@ public sealed class RawObjectCollection
                                 throw new InvalidOperationException("객체 수집 개수가 limit에 닿았습니다");
                             }
                         }
-                        if (Visible(view, positionX, positionY, Frame(type, frame)))
+                        // 크게 그리는 객체만 화소 여유를 칸 단위(16×11)로 바꿔 넓게 판정한다.
+                        int extra = Margin?.Invoke(sid) ?? 0;
+                        RenderWorldRect seen = extra == 0 ? view : new(view.Left - extra / 16f, view.Top - extra / 11f, view.Right + extra / 16f, view.Bottom + extra / 11f);
+                        if (Visible(seen, positionX, positionY, Frame(type, frame)))
                         {
                             Append(false);
                         }
                         if ((record.Flags1 & Shadow) != 0)
                         {
                             int shadowFrame = unchecked((int)((uint)frame + (uint)_shapes[(int)type].FrameCount));
-                            if (Visible(view, positionX, positionY, Frame(type, shadowFrame)))
+                            if (Visible(seen, positionX, positionY, Frame(type, shadowFrame)))
                             {
                                 Append(true);
                             }

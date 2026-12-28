@@ -80,6 +80,8 @@ public sealed class GunTargetState
     public Func<uint, uint>? AllyMaskRead { get; set; }
     /// <summary>진단 출력 조건에서 같은 실제 Player+50을 조회한다.</summary>
     public Func<uint, uint>? PlayerFlagsRead { get; set; }
+    /// <summary>표적에서 뺄 객체를 고른다. 평소 null이다. 21차 캠페인의 가려진 구역 안의 적에만 쓴다. 2026-12-29 DN 2.495(DN-KYIS-02)에서 추가했다.</summary>
+    public Func<int, bool>? Excluded { get; set; }
     /// <summary>같은 현재 Client의 보드 각도 진단이다.</summary>
     public BoardAngleDiagnostics Angles { get; set; } = new();
     /// <summary>현재 소유자의 동맹 비트 마스크를 읽는다.</summary>

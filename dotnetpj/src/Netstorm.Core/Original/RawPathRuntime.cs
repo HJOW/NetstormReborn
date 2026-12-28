@@ -233,6 +233,14 @@ public sealed class RawPathRuntime
         if (cruiseHeight != 0) Append(new(destination.X, (float)((double)destination.Y - rise)), 0);
         Append(destination, RawSquidNeighbors.Direction(parent.X, parent.Y, destination.X, destination.Y)); ResetCurrent();
     }
+    /// <summary>모든 꼭짓점 시각을 같은 만큼 늦춘다. 멈춰 있던 시간만큼 뒤로 미뤄, 다시 움직일 때 건너뛰지 않게 한다.</summary>
+    /// <param name="seconds">늦출 초다.</param>
+    /// <remarks>원본에 없는 11.01 추가이며 21차 캠페인의 적이 얼었을 때만 쓴다. 2026-12-29 DN 2.495(DN-KYIS-04)에서 추가했다.</remarks>
+    public void Delay(double seconds)
+    {
+        // 꼭짓점마다 같은 시간을 더한다.
+        for (int index = 0; index < Count; index++) WriteBits(Layout.Times + index * 8, BitConverter.DoubleToUInt64Bits(Time(index) + seconds), 8);
+    }
     /// <summary>Init이 실제로 바꾸는 current DWORD만0으로 쓴다.</summary>
     public void ResetCurrent() => WriteBits(Layout.Current, 0);
     /// <summary>도착 본체가 관리하는 별도 finished DWORD만 쓴다.</summary>

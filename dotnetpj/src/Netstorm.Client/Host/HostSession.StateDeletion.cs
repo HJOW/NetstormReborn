@@ -61,6 +61,7 @@ public sealed partial class HostSession
     /// <remarks>2026-11-26 1.036에서 WP-3용으로 추가했다. 테스트용 5개 가상표 한정이 아니라 원문 표 전체를 허용한다.</remarks>
     private bool AssetDestroyFull(int sid, uint flags, SquidDestroyHooks hooks)
     {
+        if (_keepIsland?.Destroying(sid) == true) return false; // 21차 캠페인의 부서지지 않는 다리다. 2026-12-29 DN 2.495
         uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
         if (!RawSquidFactory.SupportsConstructedVtable(Pool.Edition, table))
             throw new InvalidOperationException($"전체 Native 자산 가상 삭제의 미복원 가상표: 0x{table:X8}");

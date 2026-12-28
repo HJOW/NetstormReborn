@@ -133,6 +133,43 @@ public class EnhancedLayerTests
         Assert.Equal(Replicate(on), Compose(on));
     }
 
+    /// <summary>21차 캠페인의 일그러진 적은 논리 화면이 꺼짐과 같고, 그려진 자리에만 물들인 색의 두 배 그림이 놓인다. 다시 그리는 영역을 나눠도 결과가 같다. 2026-12-29 DN 2.495(DN-KYIS-04)</summary>
+    [Fact]
+    public void DistortedShapesUseTheEnhancedPictureInTheSamePlace()
+    {
+        byte[] file = ShapeFile(); var database = new ShapeDatabase(file); Screen off = CreateScreen(), on = CreateScreen(), split = CreateScreen();
+        on.Enhanced.Shapes = new(Doubled(database), Convert.ToHexStringLower(SHA256.HashData(file)));
+        var tint = new byte[256]; for (int i = 0; i < 255; i++) tint[i] = (byte)(200 + i % 40); tint[255] = 255; // 물들인 색은 200~239만 쓴다.
+        var shape = new KeepIslandShape(0x18000, 0x1C000, 2, 4, row => row % 3, _ => tint);
+        void Draw(Screen screen, ScreenRect clip)
+        {
+            byte[] pixels = screen.Lock();
+            new SpritePixelTarget(pixels, screen.Pitch, Height, clip, _ => new(database, 0), null).ShapeDistorted(new(0, 1, new(25, 25), SpriteShapeMode.Plain), shape);
+            screen.Unlock();
+        }
+        Draw(off, new(0, 0, Width, Height)); Draw(on, new(0, 0, Width, Height)); Draw(split, new(0, 0, Width, 21)); Draw(split, new(0, 21, 24, Height)); Draw(split, new(24, 21, Width, Height));
+        Assert.Equal(off.Pixels.ToArray(), on.Pixels.ToArray()); Assert.Equal(off.Pixels.ToArray(), split.Pixels.ToArray());
+        uint[] drawn = Compose(on); int painted = 0, enlarged = 0;
+        // 물들인 색 번호의 화면 색을 따로 그려 얻는다.
+        Screen reference = CreateScreen(); byte[] inks = reference.Lock(); for (int i = 0; i < 40; i++) inks[i] = (byte)(200 + i); reference.Unlock();
+        HashSet<uint> tinted = [.. Replicate(reference).Take(80)]; uint empty = Replicate(reference)[^1];
+        bool Inked(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height && off.Pixels[y * off.Pitch + x] != 0;
+        // 두 배 그림의 윤곽은 반 칸쯤 다를 수 있으므로 물든 색은 논리 그림에서 한 칸 안에만 있어야 한다.
+        for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Width; x++)
+            {
+                bool near = false; if (Inked(x, y)) painted++;
+                for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) near |= Inked(x + dx, y + dy);
+                for (int part = 0; part < 4; part++)
+                {
+                    uint color = drawn[(y * 2 + part / 2) * Width * 2 + x * 2 + part % 2];
+                    if (color != empty) { enlarged++; Assert.True(near); Assert.Contains(color, tinted); }
+                }
+            }
+        Assert.InRange(enlarged, painted * 3, painted * 5);
+        Assert.InRange(painted, 100, 400);
+    }
+
     /// <summary>두 배 그림이 실제로 쓰이고, 층이 모르는 쓰기는 그 칸만 논리 색으로 돌아가며, 커서를 지우면 두 배 그림이 남는다.</summary>
     [Fact]
     public void EnhancedPixelsAreShownUntilAnotherPathOverwritesThem()

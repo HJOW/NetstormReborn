@@ -14,6 +14,10 @@ public sealed class RawCameraTargetState
     public int[] Pixels { get; } = new int[2];
     /// <summary>+58의 다음 Q16 배율이다.</summary>
     public uint Zoom { get; set; }
+    /// <summary>카메라 위쪽 끝이 더 올라가지 못하는 픽셀이다. 평소 0이라 원래 제한과 같다. 21차 캠페인의 가려진 구역에만 쓴다. 2026-12-29 DN 2.495(DN-KYIS-02)에서 추가했다.</summary>
+    public int MinimumY { get; set; }
+    /// <summary>목표가 가려진 구역에 걸치면 그 아래로 내린다.</summary>
+    public void HoldBelowHidden() { if (MinimumY > 0 && Pixels[1] < MinimumY) Pixels[1] = MinimumY; }
 }
 
 /// <summary>00540ce0/ce4의 별도 배경 분모이며 view.zoom과 합치지 않는다.</summary>
@@ -54,6 +58,10 @@ public sealed class ClientCameraGlobals
     {
         Target.Limits[0] = RawCameraView.FtolLow((double)RendererView.CellPixels[0] * worldWidth - width); Target.Limits[1] = RawCameraView.FtolLow((double)RendererView.CellPixels[1] * worldHeight - height);
     }
+    /// <summary>지도 위쪽 rows칸을 카메라가 보지 못하게 한다. 0이면 제한이 없다.</summary>
+    /// <param name="rows">가릴 칸 수다.</param>
+    /// <remarks>21차 캠페인을 시작할 때 정하고 떠날 때 0으로 되돌린다. 2026-12-29 DN 2.495(DN-KYIS-02)에서 추가했다.</remarks>
+    public void SetHiddenRows(int rows) => Target.MinimumY = Math.Max(0, rows) * 11;
     /// <summary>목표만 쓰며 현재 Renderer/snapshot을 변경하지 않는다.</summary>
     public void RequestPixels(int x, int y) { Target.Pixels[0] = x; Target.Pixels[1] = y; }
     /// <summary>PATCH497f20의 음수16/11 곱→ftol→NEG/SUB 뒤 revision을 증가시킨다.</summary>
@@ -64,7 +72,7 @@ public sealed class ClientCameraGlobals
     /// <summary>433aa0의 redraw 증가→목표 이동→실제 commit 순서이며 누락도 선행 쓰기를 보존한다.</summary>
     public void CenterImmediately(float x, float y, int width, int height, UIntBox worldRedraw, UIntBox revision, Action? commit)
     {
-        worldRedraw.Value = unchecked(worldRedraw.Value + 1); RequestCenter(x, y, width, height, revision); (commit ?? throw new InvalidOperationException("즉시카메라실제497960장치미연결"))();
+        worldRedraw.Value = unchecked(worldRedraw.Value + 1); RequestCenter(x, y, width, height, revision); Target.HoldBelowHidden(); (commit ?? throw new InvalidOperationException("즉시카메라실제497960장치미연결"))();
     }
     /// <summary>497960의 두 setter 조각이며 scroll/dirty/커서 통지 전체 부모와 구분한다.</summary>
     public void ApplyPixelsToRendererAndSnapshot(int x, int y) { RawCameraView.SetPixels(RendererView, x, y); RawCameraView.SetPixels(Snapshot, x, y); }

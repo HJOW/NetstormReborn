@@ -29,6 +29,8 @@ file assets/Netstorm.ico
 file assets/README.md
 file assets/unit-names.korean.json
 file assets/intro-subtitles.json
+# 21차 캠페인의 스테이지 자료와 여섯 언어 대본(2026-12-29 DN 2.495, DN-KYIS-01)
+dir assets/keep-your-island
 dir assets/game-data
 dir assets/enhanced
 dir assets/lang

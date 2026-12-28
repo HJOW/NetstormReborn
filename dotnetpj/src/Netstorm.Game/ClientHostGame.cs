@@ -502,7 +502,7 @@ public sealed partial class ClientHostGame : Game
         InstallClientPacketDispatch();
         _menuInput = new HostMenuInput(_mainMenu, _htmlWindows, _htmlFactory, _driver.Input, _scriptStrings,
             () => _menuDirty = true, DispatchNativeMainMenuCommand);
-        _menuInput.Skirmish = DispatchSkirmishTell;
+        _menuInput.Skirmish = target => DispatchSkirmishTell(target) || DispatchKeepIslandTell(target);
         _menuInput.Mods = DispatchModsTell; // 2026-12-25 MOD-5a2
         _menuInput.Resolution = target => DispatchResolutionTell(target) || DispatchGraphicsApiTell(target) || DispatchUpscalerTell(target);
         // 참가자 메뉴의 정적 송금 토큰은 입력 고리 대신 같은 장기 버퍼에서 읽는다.
@@ -1345,6 +1345,7 @@ public sealed partial class ClientHostGame : Game
         EnsureMissionProductionDeck();
         // R5-4c3 미션 미니맵 부착. 왼쪽 아래 80×75에 현재 지형을 갱신해 그린다. 중앙·선택 이동과 입력 모드·폴링은 R5/R6에서 잇는다.
         // 근거: cpppj RawMinimapControls.cpp의 Open 뒤 80×75 부착과 HudDock.cpp의 왼쪽 아래 도킹이다. 시작 덤프에는 닿지 않는다.
+        BuildNativeKeepIsland(session, script); // 21차 캠페인의 시작 배치다. 장치를 모두 설치한 뒤, 미니맵을 처음 그리기 전에 놓는다. 2026-12-29 DN-KYIS-02
         NativeMinimap.BindStorageExecutors();
         minimapBound = true;
         // 같은 세션이 별도로 보유한 지형·Player의 공간 변경도 같은 미니맵 큐로 보낸다.
@@ -1403,6 +1404,7 @@ public sealed partial class ClientHostGame : Game
             _driver.Input.PushCommand(RequestMenuCommand, 0, unchecked((int)menu.ScriptStrings.Store(argument)));
             return;
         }
+        if (name == "test-keep-island") { TestKeepIsland(argument); return; }
         // StartDemo는 제어 명령 표 밖의 Demo 목록 명령이라 같은 입력 큐에 그 번호로 예약한다. ui-script에서도 쓴다. (2026-12-25 DN 2.468)
         if (name == "StartDemo")
         {
@@ -1512,6 +1514,7 @@ public sealed partial class ClientHostGame : Game
         ApplyEnhancedAssets(); // 옵션에서 「향상된 에셋 사용」을 바꿨으면 이번 그리기부터 적용한다. 2026-12-25 DN-ENH-4
         // 튜토리얼 목표 표시: 원본 Frame·Compose 끝의 두 호출과 같은 그리기 전 위치에서 갱신한다.
         UpdateNativeTutorialObjective();
+        UpdateKeepIslandStatus(); // 21차 캠페인의 웨이브 표시다. 2026-12-29 DN-KYIS-03
         if (_menuDirty && _gumpDrawing is not null && _startup is not null)
         {
             // R5-4c: 타이틀 화면은 메뉴에서만 그리고 미션에서는 월드·임무 UI만 그린다.

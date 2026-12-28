@@ -92,9 +92,14 @@ public sealed partial class ClientConstructionGlobals
         state.Collision.ClientMode = gameplay.Authority.Server ? 1u : 0; state.Collision.IgnoredGenus = _storage.GameAux().ConstructionDisplaceGenusBox.Value;
         _priestTerrain.NoIslandType = _storage.Links.NoIslandType;
     }
+    /// <summary>아무것도 놓지 못하는 구역에 걸치는지 묻는 함수다. 평소 null이라 원래 판정만 한다.</summary>
+    /// <remarks>21차 캠페인의 가려진 위쪽 구역에만 쓴다. 2026-12-29 DN 2.495(DN-KYIS-02)에서 추가했다.</remarks>
+    public Func<CanonPlacementQuery, bool>? Hidden { get; set; }
+
     /// <summary>현재 실제 전역/100개 섬을 읽은 뒤 원문 전체 MayPlace를 실행한다.</summary>
     public bool MayPlace(CanonPlacementQuery query)
     {
+        if (Hidden?.Invoke(query) == true) return false;
         CanonPlacementPipelineState state = PlacementState(); ClientGameplayGlobals gameplay = _boundsGameplay!; PlayerPlacementAnchorState anchor = PlacementAnchor();
         state.Placement.LocalPlayer = unchecked((int)gameplay.Player.BattleOwner); state.Permission.Editor = gameplay.World.Editor;
         state.Permission.GraphReady = anchor.GraphReady; Array.Copy(gameplay.PlayerRecords.Alliances, state.Permission.Alliances, state.Permission.Alliances.Length);
