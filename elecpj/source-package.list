@@ -53,6 +53,8 @@ file cpppj/assets/modding/v0/mod-api.js
 file cpppj/assets/modding/v0/mod-math.js
 dir cpppj/third_party/fsr1
 dir assets/enhanced
+# 21차 캠페인의 공통 자료이다. 빌드는 webpj/www/data의 사본을 쓰지만 원본도 함께 담는다. (2026-12-29 E3058)
+dir assets/keep-your-island
 
 # 문서
 file AGENTS.md

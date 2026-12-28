@@ -421,7 +421,7 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 `moddev`는 DN2.478·EL E3031에서 바이너리/소스 배포판에 포함했다. EL macOS 실제 패키징은 장치 확인으로 남긴다. `helps`는 배포판에 넣지 않는다. 네 판본의 모드 API 차이·세 언어 지원·유닛 이름 규칙은 AGENTS.md를 따른다.
 <a id="keep-your-island"></a>
 
-### 0.26 21차 캠페인 "Keep Your Island Sacred" — dotnetpj·webpj·elecpj 공통(2026-12-29 사용자 결정, 착수 전)
+### 0.26 21차 캠페인 "Keep Your Island Sacred" — dotnetpj·webpj·elecpj 공통(2026-12-29 사용자 결정) — webpj·elecpj 완료, dotnetpj 착수 전
 
 터렛 디펜스 규칙의 새 캠페인이다. 규칙·수치·사용자 결정·확인할 점은 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md)이 기준이다. AGENTS.md 21차는 `6b482c886`에서 추가됐고, 두 번째 카운트다운부터 30초라는 변경은 2026-12-29 사용자가 이어서 고쳤다.
 

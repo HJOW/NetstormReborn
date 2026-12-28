@@ -1,0 +1,99 @@
+// 21차 캠페인 "Keep Your Island Sacred" 를 실제 Electron 창에서 확인한다: 와이드 배치·가려진 구역·MCP 조작·향상된 에셋의 적 표시·승리·options.cfg 저장·재시작 뒤 잠금 해제·cpppj 재저장·종료 시간.
+// 사용: node elecpj/tools/smoke-keep-island.mjs <새 결과 폴더> [너비x높이, 기본 1920x1080]. 실제 창 실행 전 AGENTS.md 확인/예외를 적용한다. 사용자 폴더 대신 결과 폴더의 user 하위만 쓴다.
+// NETSTORM_TEST_PACKAGE=<elecpj 압축 해제 폴더>를 주면 배포 실행 파일로, NETSTORM_OPTIONS_ORACLE=<options-oracle.exe>를 주면 cpppj 저장 코드로 다시 저장한 뒤의 값까지 본다.
+// (2026-12-29 E3058 에서 추가)
+/* global window */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+import { launchPackagedTest } from './packaged-test-session.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json'));
+const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
+if (!process.argv[2]) throw new Error('새 결과 폴더가 필요합니다.');
+const output = path.resolve(process.argv[2]), user = path.join(output, 'user'), [width, height] = (process.argv[3] || '1920x1080').split('x').map(Number);
+if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+const packaged = process.env.NETSTORM_TEST_PACKAGE, oracle = process.env.NETSTORM_OPTIONS_ORACLE, options = new OptionsFileStore(user);
+options.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 2, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })); options.setDisplay(width, height, true); options.setUpscale(true); options.setEnhanced(true);
+const report = { output, packaged: Boolean(packaged), errors: [], external: [], closeMilliseconds: [], ok: false }; let application = null;
+
+// 같은 사용자 폴더로 창을 띄우고 메인 메뉴까지 간다. 화면은 고정 시각(프레임마다 25ms)으로만 진행한다.
+async function open() {
+    application = packaged ? await launchPackagedTest(packaged, user) : await electron.launch({ executablePath: require('electron'), args: [root, '--netstorm-mcp'], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    const page = await application.firstWindow(); page.setDefaultTimeout(120000);
+    page.on('pageerror', (error) => report.errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') report.errors.push(message.text()); });
+    page.on('request', (request) => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
+    await page.goto('netstorm-app://game/index.html?fixed=25&mute&lang=ko'); await enterMainMenu(page); return page;
+}
+// 창을 닫고 걸린 시간을 남긴다(EL-5-01: 간헐 종료 지연의 재현 기록).
+async function close() { const started = Date.now(); await application.close(); application = null; report.closeMilliseconds.push(Date.now() - started); }
+// 고정 프레임을 진행한다.
+const step = (page, frames) => page.evaluate((count) => { window.netstorm.stepFixedFrames(count); }, frames);
+// 메뉴의 항목이나 단추를 실제 마우스로 누른다.
+async function click(page, label) {
+    // 창은 자료를 받은 뒤 열리므로 단추가 나타날 때까지 조금씩 진행하며 기다린다.
+    for (let attempt = 0; attempt < 100 && !await page.evaluate((text) => Boolean(window.netstorm._mainMenu.controlPoint(text)), label); attempt += 1) { await step(page, 5); await page.waitForTimeout(50); }
+    const point = await page.evaluate((text) => { const app = window.netstorm, found = app._mainMenu.controlPoint(text), rect = app.canvas.getBoundingClientRect(); if (!found) throw new Error('단추 없음: ' + text);
+        return { x: rect.left + found.x * rect.width / app._layout.logicalWidth, y: rect.top + found.y * rect.height / app._layout.logicalHeight }; }, label);
+    await page.mouse.click(point.x, point.y); await step(page, 20);
+}
+// 스테이지가 시작될 때까지 프레임을 진행한다.
+async function waitStage(page, name) {
+    for (let attempt = 0; attempt < 200; attempt += 1) { // 자료를 비동기로 받는 동안 조금씩 기다린다.
+        if (await page.evaluate((stage) => { const app = window.netstorm, current = app._clientGuide?.current(); return current?.script.name === stage && app._campaignDisplayActive() && current.runtime.gate.started === 1; }, name)) return;
+        await step(page, 5); await page.waitForTimeout(50);
+    }
+    throw new Error('스테이지 시작 시간 초과: ' + name);
+}
+const shot = (page, name) => page.screenshot({ path: path.join(output, name + '.png') });
+
+try {
+    let page = await open(); for (let attempt = 0; attempt < 100 && !await page.evaluate(() => window.netstorm._presenter.output.enhanced.active); attempt += 1) await page.waitForTimeout(100);
+    await click(page, '캠페인'); await shot(page, 'campaign'); await click(page, '섬을 신성하게 지켜라'); await shot(page, 'stages');
+    await click(page, '1 첫 발소리'); await waitStage(page, 'KeepIsland1'); await click(page, '미션 시작'); await step(page, 40);
+    // 와이드 화면에서 표시 줄은 지도 가운데 위에 있고, 카메라는 가려진 구역에 닿지 않는다.
+    report.start = await page.evaluate(() => { const app = window.netstorm, view = app._campaignWorld.mapView(), camera = app._clientGameplay.camera(); app._campaignWorld.centerCamera(136, 0); app.stepFixedFrames(40);
+        return { enhanced: app._presenter.output.enhanced.active, logical: [app._layout.logicalWidth, app._layout.logicalHeight], view, text: app._keepIslandGump.text(), top: camera.snapshot().pixels.y + view.top, limit: app._keepIslandPlan.stage.hiddenRows * 11, sp: app._campaignWorld.session().sp(1) }; });
+    assert.equal(report.start.enhanced, true); assert.equal(report.start.sp, 2000); assert.match(report.start.text, /^웨이브 1\/10\n/u); assert.ok(report.start.top >= report.start.limit); await shot(page, 'top');
+    // 개발 실행에서는 로컬 MCP 가 쓰는 조작으로 다리를 집어 하얀 다리 옆에 놓는다. 후보에는 가려진 구역의 칸이 없어야 한다.
+    if (!packaged) {
+        const agent = (name, input) => page.evaluate(([tool, value]) => window.netstormAgent[tool](value), [name, input]); report.mcp = { state: (await agent('netstorm_get_state')).state };
+        const bridges = () => page.evaluate(() => window.netstorm._campaignWorld.session().world().objects().filter((row) => row.object.type === 82).length), before = await bridges();
+        await agent('netstorm_input', { type: 'pointer', action: 'click', x: 20, y: 43 }); await step(page, 20);
+        // 화면 위쪽(가려진 구역의 바로 아래)과 신전 옆에서 차례로 후보를 찾는다. 하얀 다리의 곧은 칸에는 옆으로 이을 면이 없어 위쪽 후보는 없을 수 있다.
+        const at = async (y) => { const x = await page.evaluate(() => { const app = window.netstorm, pixels = app._clientGameplay.camera().snapshot().pixels; return Math.round(app._keepIslandPlan.stage.temple[0] * 16 - pixels.x); });
+            await agent('netstorm_input', { type: 'pointer', action: 'move', x, y }); await step(page, 10); return agent('netstorm_placement_candidates', { radius: 24, limit: 200 }); };
+        const upper = await at(30), lower = await at(330), rows = [...upper.candidates, ...lower.candidates]; report.mcp.candidates = [upper.candidates.length, lower.candidates.length, Math.min(...rows.map((row) => row.cellY))];
+        assert.equal(upper.holding, true); assert.ok(lower.candidates.length > 0); assert.ok(rows.every((row) => row.cellY >= report.start.limit / 11));
+        await agent('netstorm_input', { type: 'pointer', action: 'click', x: lower.candidates[0].x, y: lower.candidates[0].y }); await step(page, 40); report.mcp.placed = await bridges() - before; assert.ok(report.mcp.placed > 0); await shot(page, 'mcp-bridge');
+    }
+    // 첫 웨이브의 적이 보이는 곳까지 나왔을 때의 모습을 향상된 에셋으로 남긴다.
+    await page.evaluate(() => window.netstorm._openTell('Patch1101.KeepIslandNextWave')); 
+    // 선두가 하얀 다리의 보이는 부분을 12칸 넘게 걸을 때까지 진행한다.
+    for (let round = 0; round < 200; round += 1) {
+        if (await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), island = session.keepIsland(), hidden = app._keepIslandPlan.stage.hiddenRows; app.stepFixedFrames(20);
+            return session.runScriptBody((owner) => island.enemies.some((sid) => { const raw = owner.core.pool.slot(sid); return new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getFloat32(18, true) > hidden + 12; })); })) break;
+    }
+    await shot(page, 'enemies');
+    // 모든 웨이브를 끝까지 진행한다. 카운트다운만 건너뛰고, 보이는 적은 실제 피해로 없앤다.
+    for (let round = 0; round < 1200; round += 1) {
+        const phase = await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), island = session.keepIsland(); island.startNow(); session.runScriptBody((owner) => { for (const sid of island.enemies) owner.developerDamage(sid, 1000000, 1, 0); }); app.stepFixedFrames(60); return island.waves.phase; });
+        if (phase === 'won' || phase === 'lost') break;
+    }
+    await step(page, 60); report.won = await page.evaluate(() => { const waves = window.netstorm._campaignWorld.session().keepIsland().waves; return { phase: waves.phase, kills: waves.kills, dialog: Boolean(window.netstorm._mainMenu.dialog) }; });
+    assert.deepEqual(report.won, { phase: 'won', kills: 95, dialog: true }); await shot(page, 'won'); await click(page, '미션 나가기'); await step(page, 40); await close();
+    // 저장 파일에 완료 값이 있고, cpppj 의 저장 코드가 다시 저장해도 남는다.
+    const cfg = path.join(user, 'Saves', 'options.cfg'), done = () => Object.entries(JSON.parse(new OptionsFileStore(user).getItem('netstorm.progress')).values).filter(([key]) => /^donekeepisland1$/iu.test(key)).map(([, value]) => value);
+    assert.deepEqual(done(), ['1']);
+    if (oracle) { const resaved = path.join(output, 'cpp-resaved.cfg'); execFileSync(oracle, ['resave', cfg, resaved], { windowsHide: true, timeout: 60000 }); fs.copyFileSync(resaved, cfg); assert.deepEqual(done(), ['1']); report.cppResaved = true; }
+    // 다시 시작하면 클리어 표시가 있고 둘째 스테이지가 열려 있다.
+    page = await open(); await click(page, '캠페인'); await click(page, '섬을 신성하게 지켜라'); await shot(page, 'stages-after');
+    report.unlocked = await page.evaluate(() => [2, 3].map((number) => Boolean(window.netstorm._mainMenu.controlPoint({ 2: '2 굽이진 길', 3: '3 긴 행군' }[number])))); assert.deepEqual(report.unlocked, [true, false]);
+    await click(page, '2 굽이진 길'); await waitStage(page, 'KeepIsland2'); await close();
+    assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []); report.ok = true;
+} catch (error) { report.failure = error.stack || String(error); process.exitCode = 1; }
+finally { if (application) await application.close().catch(() => {}); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n'); console.log(JSON.stringify(report)); }

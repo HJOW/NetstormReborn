@@ -72,7 +72,7 @@
 
 <a id="keep-your-island"></a>
 
-- [ ] **DN-KYIS 21차 캠페인 "Keep Your Island Sacred"(2026-12-29 사용자 요청).** 규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj·elecpj가 먼저 구현하므로 그 결과와 자료를 맞춘다.
+- [ ] **DN-KYIS 21차 캠페인 "Keep Your Island Sacred"(2026-12-29 사용자 요청).** 규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj·elecpj는 2026-12-29에 구현을 마쳤다. 만들기 전에 [연결 지점과 고친 문제](docs/webpj-keep-your-island-3055-20261229.md)와 [실제 창 확인](docs/elecpj-keep-your-island-3058-20261229.md)을 읽고, 그 결과와 자료를 맞춘다.
   - [ ] **DN-KYIS-01 자료와 캠페인 창.** 공통 자료를 빌드·배포판·`source-package.list`에 넣고, 구분선·스테이지 선택·순서 잠금·클리어 표시를 만든다. 완료 기준: 여섯 언어에서 목록이 열리고 `options.cfg`의 완료 값과 Reset All이 맞다.
   - [ ] **DN-KYIS-02 시작 배치와 가려진 구역.** 신전·워크샾 4기·간헐천·강화 다리를 놓고 사제 없이 시작한다. 위쪽 구역의 카메라·미니맵·건설·사격을 막는다. 완료 기준: 시작 직후 승패가 나지 않고 난이도와 관계없이 2000 SP다.
   - [ ] **DN-KYIS-03 웨이브 진행.** 180초·30초 카운트다운, ESC 메뉴의 바로 시작, 승리·패배, 승리 창의 플레이 시간과 파괴 수를 만든다. 완료 기준: 일시 정지와 마지막 웨이브를 포함한 단위 시험이 통과한다.
