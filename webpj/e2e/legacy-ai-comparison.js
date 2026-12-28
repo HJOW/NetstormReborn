@@ -19,7 +19,7 @@ function legacyAiComparison(browser) {
     assert.equal(provenance.format, 'netstorm-cpp1370-legacy-ai-policy'); assert.equal(provenance.version, 1);
     assert.equal(provenance.sourceCommit, SOURCE_COMMIT); assert.equal(provenance.cpppjProduct, 1370);
     assert.deepEqual(provenance.files.map(file => file.name), FILES);
-    const sources = new Map(), loaded = new Set(); let typesRemoved = 0;
+    const sources = new Map(), loaded = new Set();
     // Windows checkout의 CRLF만 정규화하고 의미 있는 원문 변경은 거부한다.
     for (const file of provenance.files) {
         const body = fs.readFileSync(path.join(FOLDER, file.name), 'utf8').replace(/\r\n/g, '\n');
@@ -35,15 +35,25 @@ function legacyAiComparison(browser) {
                 loaded.add(path.posix.basename(name));
                 await route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body });
             });
-            await context.route('**/data/manifest.json', async route => {
-                const manifest = await (await route.fetch()).json(), files = manifest.files.filter(file => !LATER_TYPES.includes(file.path));
-                typesRemoved = manifest.files.length - files.length;
-                await route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ ...manifest, files }) });
-            });
             return context;
         } },
-        // 독립 CPP 기대값을 검사하면서 구 AI 입력이나 옛 단가가 실제로 사용되지 않은 혼합 실행도 거부한다.
-        assertLoaded: () => { assert.deepEqual([...loaded].sort(), [...FILES].sort()); assert.equal(typesRemoved, LATER_TYPES.length); },
+        // 독립 CPP 기대값을 검사하면서 구 AI 입력이 실제로 사용되지 않은 혼합 실행도 거부한다.
+        assertLoaded: () => { assert.deepEqual([...loaded].sort(), [...FILES].sort()); },
     };
 }
-module.exports = { legacyAiComparison };
+
+// 비용 변경 전 자료를 대조하는 전용 문맥에서만 당시 단가를 선택한다. AI 정책은 각 검사에서 따로 정한다.
+async function useOracleCosts(context) {
+    let loaded = false;
+    await context.route('**/data/manifest.json', async route => {
+        const response = await route.fetch(), manifest = await response.json();
+        const files = manifest.files.filter(file => !LATER_TYPES.includes(file.path));
+        assert.equal(manifest.files.length - files.length, LATER_TYPES.length);
+        await route.fulfill({ response, json: { ...manifest, files } });
+        loaded = true;
+    });
+    // 자료가 캐시에 남아 현재 가격과 기준선 가격을 섞은 실행은 거부한다.
+    return () => assert.ok(loaded, '기준선 단가가 적용된 자료 목록을 읽어야 한다.');
+}
+
+module.exports = { legacyAiComparison, useOracleCosts };

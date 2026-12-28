@@ -9,6 +9,7 @@
 const { expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
+const { useOracleCosts } = require('./legacy-ai-comparison');
 const { passTitleScreens } = require('./start-screens');
 
 // 단계 동작마다 웹에서 입력을 넣을 프레임 보정(단계 프레임에 더한다)이다. 위 규칙을 값으로 옮겼다. (2026-11-24 WB04-E1305, E1333 right -1 정리)
@@ -38,6 +39,9 @@ async function runL3({ browser, plan, oracleDir, compare = true, inspect = null,
   if (prepareMission !== null && typeof prepareMission !== 'function') throw new TypeError('L3 미션 준비는 함수여야 합니다.');
   if (typeof batchIdleFrames !== 'boolean') throw new TypeError('L3 호출 묶음 선택은 불리언이어야 합니다.');
   const context = await browser.newContext({ viewport: { width: plan.screen.width, height: plan.screen.height }, locale: 'en-US' }), page = await context.newPage();
+  // CPP 기준 자료를 수집할 때의 TYPE 단가로 비용·난수·표시를 함께 대조한다.
+  const baseline = path.basename(path.dirname(oracleDir));
+  const checkCosts = ['candidate-225553df', 'product-1370-ai'].includes(baseline) ? await useOracleCosts(context) : null;
   const errors = []; page.on('pageerror', (error) => errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
   await page.goto('/debug.html?fixed=25&originalTutorialPresentation=1&aspect=4:3&title=1'); await passTitleScreens(page);
@@ -96,6 +100,7 @@ async function runL3({ browser, plan, oracleDir, compare = true, inspect = null,
     }
   }
   await context.close();
+  checkCosts?.();
   // 어긋남을 조사할 때 웹 쪽 덤프를 파일로 남긴다: 환경 변수 L3_DUMP_DIR 가 있으면 체크포인트마다 `<이름>.web.tsv` 를 쓴다(오라클 `<이름>.tsv` 와 비교해 첫 어긋난 행을 찾는다). (2026-11-24 WB04-E1299)
   if (process.env.L3_DUMP_DIR) for (const [key, value] of Object.entries(results)) if (key.startsWith('session-dump:')) fs.writeFileSync(path.join(process.env.L3_DUMP_DIR, `${key.slice(13)}.web.tsv`), value);
   if (!compare) return { results, errors };

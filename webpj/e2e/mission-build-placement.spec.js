@@ -77,30 +77,35 @@ async function pickBuilding(page, path) {
   return { priest, type };
 }
 
-// 논리 화면 버퍼(팔레트 번호)에서 미리보기 테두리(흰색 basic[7]·빨간색 basic[1] 1픽셀 선, 원본 goodColor/badColor)의 바깥 범위를 논리 좌표로 읽는다. 맵 영역(x≥85)만 본다.
-// 표시 캔버스는 화면비에 따라 줄어들어 선 색이 번지므로(16:9 등) 번지지 않는 버퍼를 쓴다. 지형의 흩어진 같은 색을 피하려고 가로 80픽셀·세로 50픽셀 넘게 같은 번호가 이어진 선만 센다.
-// (변 하나가 지형에 가려져도 나머지 변으로 범위를 잡는다.) 마우스 좌표도 논리 좌표로 돌려 함께 반환한다. (2026-11-21 WB04-E1143)
+// 건물과 화살표가 선의 일부를 가릴 수 있어 같은 색 네 모서리와 그 사이에 남은 선을 함께 센다.
+// 지형의 다른 흰색 선을 피하도록 선택한 건물의 실제 발자국과 같은 직사각형만 비교한다.
 const previewBox = (page) => page.evaluate(() => {
-  const app = window.netstorm, surface = app._surface, width = surface.width, height = surface.height, data = surface.pixels, basic = app._clientPaletteScreen.colors().basic, good = basic[7] & 255, bad = basic[1] & 255; let minX = 1e9, minY = 1e9, maxX = -1, maxY = -1, count = 0;
-  // 상자 색이 아닌 번호는 -1 로 보아 같은 번호가 길게 이어진 지형·HUD 영역을 상자로 오인하지 않는다.
-  const at = (x, y) => { const value = data[y * width + x]; return value === good || value === bad ? value : -1; };
-  // 한 줄(가로 또는 세로)에서 같은 번호가 minRun 이상 이어진 구간의 양 끝을 범위에 더한다.
-  const take = (fixed, from, length, minRun, horizontal) => {
-    let run = 0, last = -1;
-    for (let index = from; index <= length; index += 1) {
-      const value = index < length ? (horizontal ? at(index, fixed) : at(fixed, index)) : -2;
-      if (value === last) { run += 1; continue; }
-      if (run >= minRun && last !== -1) {
-        count += run; const start = index - run, end = index - 1;
-        if (horizontal) { minX = Math.min(minX, start); maxX = Math.max(maxX, end); minY = Math.min(minY, fixed); maxY = Math.max(maxY, fixed); }
-        else { minY = Math.min(minY, start); maxY = Math.max(maxY, end); minX = Math.min(minX, fixed); maxX = Math.max(maxX, fixed); }
+  const app = window.netstorm, session = app._campaignWorld.session(), surface = app._surface;
+  const { width, height, pixels } = surface, basic = app._clientPaletteScreen.colors().basic;
+  const record = session.core().types[session.cursorDropSettings().type];
+  const dx = record.footX * 16 - 1, dy = record.footY * 11 - 1;
+  let best = { count: 0 };
+  // 지도 영역의 가려지지 않은 두 모서리에서 실제 영상의 위치를 찾는다.
+  for (let y = 0; y + dy < height; y += 1) {
+    // 윗변 양 끝이 표시된 사각형만 아래쪽과 대조한다.
+    for (let x = 85; x + dx < width; x += 1) {
+      const offset = y * width + x, color = pixels[offset], bottom = offset + dy * width;
+      if (color !== (basic[7] & 255) && color !== (basic[1] & 255)) continue;
+      if (pixels[offset + dx] !== color || pixels[bottom] !== color || pixels[bottom + dx] !== color) continue;
+      let horizontal = 0, vertical = 0;
+      // 위아래 가운데 더 많이 남은 선을 세되 양쪽 세로선도 실제로 있어야 한다.
+      for (let i = 0; i <= dx; i += 1) {
+        if (pixels[offset + i] === color || pixels[bottom + i] === color) horizontal += 1;
       }
-      run = 1; last = value;
+      // 세로선은 같은 높이의 양쪽 중 한쪽이라도 보여야 그 행을 센다.
+      for (let i = 0; i <= dy; i += 1) {
+        const left = offset + i * width;
+        if (pixels[left] === color || pixels[left + dx] === color) vertical += 1;
+      }
+      if (horizontal > best.count && vertical > dy / 2) best = { count: horizontal, minX: x, minY: y, maxX: x + dx, maxY: y + dy };
     }
-  };
-  for (let y = 0; y < height; y += 1) take(y, 85, width, 80, true);
-  for (let x = 85; x < width; x += 1) take(x, 0, height, 50, false);
-  return { count, minX, minY, maxX, maxY };
+  }
+  return best;
 });
 
 // 브라우저(CSS) 좌표를 논리 화면 좌표로 바꾼다.

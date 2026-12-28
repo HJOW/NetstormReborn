@@ -41,8 +41,8 @@ test('아군 AI 검사: 스커미시의 원래 개별 난이도를 보존한다'
   await page.mouse.click(point.x, point.y); await page.evaluate(() => window.netstorm.stepFixedFrames(300));
   const state = await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), raw = session.aiMemory().bytes(session.participation().brain(2)), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); return { activated: window.netstormAllyTestState, rates: [0x220, 0x224, 0x228].map((offset) => view.getFloat32(offset, true)), desired: view.getInt32(0x234, true), initialized: view.getUint32(0x258, true) }; });
   expect(state.activated.brain).toBe(state.activated.token);
-  // 저장된 적 어려움의 배율0.5와 채취6이 실제 AI 본문까지 보존돼야 한다.
-  expect(state.rates).toEqual([0.5, 0.5, 1]); expect(state.desired).toBe(6); expect(state.initialized).toBe(1);
+  // 저장된 적 어려움의 기본 주기와 채취 목표 7이 실제 AI 본문까지 보존돼야 한다.
+  expect(state.rates).toEqual([1, 1, 2]); expect(state.desired).toBe(7); expect(state.initialized).toBe(1);
   expect(state.activated.money).toBe(state.activated.before.money); expect(state.activated.allies).toBe(state.activated.before.allies);
   expect(state.activated.name).toEqual(state.activated.before.name); expect(state.activated.technology).toEqual(state.activated.before.technology);
   expect(errors).toEqual([]);
@@ -74,7 +74,8 @@ test(`아군 AI 검사: ${mission} ${profile}의 실제 brain과 현재 Player �
   // 보호 전략은 사제 채취 능력, lean은 원래 설정 로더의 수집자 목표도 바꾼다.
   if (profile === 'guard-priest' || profile === 'lean-guard') expect(activated.abilities & 0x800).toBe(0);
   expect(activated.collectors).toBe(profile === 'lean-guard' ? 1 : 3);
-  expect(activated.moveInterval).toBeCloseTo(profile === 'boosted' ? 0.15 : 1.5, 6);
+  // 현행 어려움의 이동 주기는 3초이고 검사 전용 boosted만 0.1배를 적용한다.
+  expect(activated.moveInterval).toBeCloseTo(profile === 'boosted' ? 0.3 : 3, 6);
   if (profile === 'boosted') {
     expect(activated.originalMoney).toBe(2000); expect(activated.money).toBe(1000000); expect(activated.startSpBonus).toBe(998000);
     expect(activated.abilities).toBe(65535);
