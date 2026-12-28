@@ -53,6 +53,17 @@ public sealed class EditorFilesDeviceTests
 
     // ---- Template 저장 쓰기 (cpppj EditorFileWriterTests) ----
 
+    /// <summary>맵 목록이 어느 OS에서나 대소문자를 가리지 않는 이름순으로 나온다. Linux 폴더의 순서가 그대로 보이던 오류를 막는다(2026-12-29 2.498).</summary>
+    [Fact]
+    public void MapListIsSortedByNameOnEveryOs()
+    {
+        using var temp = new EditorTempRoot(); EditorFiles files = Open(temp); string folder = Path.Combine(WorkFolder(temp), "d"); Directory.CreateDirectory(folder);
+        string[] expected = ["Alerted.fort", "atcheat.fort", "b1.fort", "b10.fort", "b2.fort", "Battle1.fort", "BC1Menu.fort", "sw_m1.fort", "tnron1.fort", "Zed.fort"];
+        // 이름순과 다른 순서로 만들어 만든 순서가 드러나게 한다.
+        foreach (string name in expected.OrderBy(name => name.Length).ThenByDescending(name => name, StringComparer.Ordinal)) File.WriteAllBytes(Path.Combine(folder, name), [1]);
+        Assert.Equal(expected, files.MatchDisk("d/*.fort").Select(path => Path.GetFileName(path)));
+    }
+
     /// <summary>Template 저장은 기존 파일 끝을 보존하고 없는 파일만 만들며, 일반 Write는 계속 잘라쓴다.</summary>
     [Fact]
     public void TemplateWriteKeepsExistingTailCreatesMissingAndGeneralWriteTruncates()

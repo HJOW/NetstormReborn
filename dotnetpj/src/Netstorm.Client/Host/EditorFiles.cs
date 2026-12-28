@@ -100,8 +100,11 @@ public sealed class EditorFiles
         else if (Directory.Exists(directory))
         {
             var options = new EnumerationOptions { MatchType = MatchType.Win32, MatchCasing = MatchCasing.CaseInsensitive, AttributesToSkip = 0, ReturnSpecialDirectories = true };
+            string[] entries = Directory.EnumerateFileSystemEntries(directory, name, options).ToArray();
+            // Linux의 폴더는 이름순이 아니어서 맵 목록이 뒤섞였다. NTFS와 같은 이름순으로 맞춘다. 2026-12-29 R10-03(2.498)
+            if (!OperatingSystem.IsWindows()) Array.Sort(entries, StringComparer.OrdinalIgnoreCase);
             // 원본 FindFirst/Next 순서를 유지하며 이름만 취해 작업 디렉터리 경로에 붙인다.
-            foreach (string entry in Directory.EnumerateFileSystemEntries(directory, name, options).ToArray())
+            foreach (string entry in entries)
                 result.Add(Path.Combine(directory, Path.GetFileName(entry)));
         }
         // OS 자체의 "."·".." 후보는 읽기 요청이 아니므로 부모 검사만 통과하면 보존하고 나머지는 링크 경계를 다시 확인한다.
