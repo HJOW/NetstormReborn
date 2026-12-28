@@ -38,6 +38,7 @@ import { executeDeveloperSettings } from './raw-campaign-developer-settings.js';
 import { executeDeveloperPlayers } from './raw-campaign-developer-players.js';
 import { executeDeveloperReports } from './raw-campaign-developer-reports.js';
 import { RawCampaignSessionSkirmish } from './raw-campaign-session-skirmish.js';
+import { KeepIslandWorld } from './keep-island-world.js';
 import { executeDeveloperObjects } from './raw-campaign-developer-objects.js';
 import { executeDeveloperBridge } from './raw-campaign-developer-bridge.js';
 import { executeDeveloperSubscriber } from './raw-campaign-developer-subscriber.js';
@@ -640,6 +641,7 @@ export class RawCampaignSession {
         o.state.soundState.frame = current.number >>> 0;
         if (!paused) { if (!o.aiRuntime) throw new Error('실제 Session 자동 AI 프레임 설치 전 호출'); o.aiRuntime.frame(); }
         o.world.prepareFrame(current);
+        if (!paused) o.keepIsland?.frame(current.game); // 21차 캠페인의 적과 웨이브를 Kernel 앞에서 진행한다. (2026-12-29 E3056)
     }
     // Client 공통 프레임이 Kernel 앞에서 부르는 다리 붕괴 검사이다(원본 ClientMain 의 RunClientBridgeDecay, 00422bc0). 같은 스캔 커서·기한으로 한 프레임에 칸 하나를 골라 붕괴 몸체에 넘긴다.
     // 앱은 Session.runFrame 대신 Client 단일 Kernel 을 쓰므로 이 호출이 없으면 다리에 금이 가거나 무너지지 않았다. (2026-11-22 WB04-E1230)
@@ -1233,7 +1235,8 @@ export class RawCampaignSession {
     // 현재 Session의 사제 처리기와 같은 공유 목록을 빌린다.
     priests() { return this.#live().priests; }
     // 공통 미션 프레임이 현재 세션의 실제 승패 판정기를 호출한다.
-    checkMissionOutcome() { this.#live().outcome.check(); }
+    // 21차 캠페인은 사제가 없으므로 원래 승패 조건을 쓰지 않는다. 승패는 KeepIslandWorld 가 정한다. (2026-12-29 E3056)
+    checkMissionOutcome() { const o = this.#live(); if (!o.keepIsland) o.outcome.check(); }
     // 안내 표시가 현재 Player의 사제 생존 상태를 같은 판정기에서 조회한다.
     missionPriestDead(owner) { return this.#live().outcome.priestDead(owner); }
     // 원문 00448fd0(TeamFinished)의 현재 Player·동맹·사제·서버 판정이다. LAN 희생 사망 안내의 상태 값으로 쓴다(cpppj CP1564, 2026-12-24 WB E3010).
@@ -1724,6 +1727,14 @@ export class RawCampaignSession {
     generateWorldGeysers() { this.#live().generateWorldGeysers(); }
     // 12차 스커미시: 미션 Start 직전에 MP 시작 규칙으로 월드(중앙섬·참가자별 시작 섬)를 만든다. 계획(services.ai.skirmishWorld)이 없는 일반 미션은 아무 일도 하지 않는다. (2026-11-20 WB04-E1105)
     buildSkirmishWorld() { new RawCampaignSessionSkirmish(this.#live()).buildSkirmishWorld(); }
+    // 21차 캠페인: 미션 Start 직전에 스테이지 배치를 놓는다. 계획(services.ai.keepIsland)이 없는 다른 미션은 아무 일도 하지 않는다. (2026-12-29 E3056)
+    buildKeepIslandWorld() {
+        const o = this.#live(), plan = o.services.ai.keepIsland?.() ?? null; if (!plan) return;
+        if (!o.loaded || o.keepIsland) throw new Error('실제 Session 설치 전 또는 중복 Keep Your Island Sacred 배치');
+        o.assetModules.prepareConstruction(); o.keepIsland = new KeepIslandWorld(o, plan); o.keepIsland.build(); o.gameplayGlobals.camera().setHiddenRows(plan.stage.hiddenRows);
+    }
+    // 현재 스테이지 처리이다. 21차 캠페인이 아니면 null 이다. (2026-12-29 E3056)
+    keepIsland() { return this.#live().keepIsland; }
     // Impl callback 슬롯과 실제 typed 배치 본문을 구별한다.
     placeBattleNuggets(rectangle, quantity) { this.#live().placeBattleNuggetsBody(rectangle, quantity); }
 
@@ -1759,6 +1770,7 @@ export class RawCampaignSession {
         if (this.#disposed) return;
         const o = this.#live();
         if (o.gameplayGlobals.runtimeCallActive(this)) throw new Error('실제 Runtime 배송 종료 전 외곽 Session 반납');
+        if (o.keepIsland) { o.keepIsland.dispose(); o.gameplayGlobals.camera().setHiddenRows(0); } // 21차 캠페인의 관문과 카메라 제한을 먼저 푼다. (2026-12-29 E3056)
         this.retireRecovery(); // 자식·전송 반납에서 발생하는 늦은 저장도 먼저 차단한다(CPP 소멸자 순서).
         try {
             this.bindRuntimePin(null); this.detachConnectionTransport();

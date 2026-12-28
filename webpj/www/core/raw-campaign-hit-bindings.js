@@ -77,8 +77,10 @@ export class RawCampaignHitBindings {
                 return rejectDamage(victim, attacker);
             },
         };
-        this.#generalDamage = new RawDamageableHit(pool, core.types, generalState,
-            makeDamageableHitBurningHooks(pool, this.#burning, makeRawSquidDefenseHooks(pool, CAMPAIGN_DAMAGE_DEFENSE_ENTRIES, general)));
+        const defended = makeRawSquidDefenseHooks(pool, CAMPAIGN_DAMAGE_DEFENSE_ENTRIES, general), native = defended.rejectDamage;
+        // 21차 캠페인의 가려진 구역 안의 적은 원래 방어 판정보다 먼저 피해를 거부한다. 장치가 없는 다른 미션은 원래 판정만 쓴다. (2026-12-29 E3055)
+        if (typeof general.protect === 'function') defended.rejectDamage = (victim, attacker) => general.protect(victim) === true || native(victim, attacker);
+        this.#generalDamage = new RawDamageableHit(pool, core.types, generalState, makeDamageableHitBurningHooks(pool, this.#burning, defended));
         this.#vortex = {
             ...effects.vortex, find: (victim, type, index, remove) => contained.find(victim, type, index, remove),
             general: (victim, amount, owner, attacker) => this.#generalDamage.hit(victim, amount, owner, attacker),

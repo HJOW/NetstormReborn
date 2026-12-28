@@ -1,0 +1,36 @@
+﻿title = "La larga marcha"
+
+[A.]
+<h2>La larga marcha</h2>
+<p>
+Los exploradores contaron cuarenta oleadas y dejaron de contar.
+El camino es largo, y también lo es la fila de criaturas.
+<p>
+Gasta tu energía con cuidado.
+La defensa que resiste hoy debe resistir hasta el final.
+
+$Button=Comenzar misión,DoNothing,0
+
+
+[Succeeded]
+<h2>¡Victoria!</h2>
+<p>
+Cuarenta oleadas se rompieron contra tu isla, y la isla resistió.
+Hasta la tormenta parece contener el aliento.
+<p>
+Tiempo de juego: %KEEP_TIME%<br>
+Enemigos destruidos: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Salir de la misión,MissionAbort,1
+$Button=Siguiente misión,MissionBegin,KeepIsland4
+
+
+[Failed]
+<h2>¡Derrota!</h2>
+<p>
+El templo ha caído y las criaturas cubren la isla.
+El puente blanco ha cumplido su tarea y se pierde en la tormenta.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]

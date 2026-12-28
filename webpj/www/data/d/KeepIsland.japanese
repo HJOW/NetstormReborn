@@ -1,0 +1,22 @@
+﻿title = "聖なる島を守れ"
+textWave = "ウェーブ %1/%2"
+textCountdown = "次のウェーブまで %1"
+textEnemies = "残りの敵: %1"
+textNextWave = "次のウェーブをすぐに開始"
+
+[Overview]
+<background="nsstart">
+<h2>{KeepIsland.title}</h2>
+<p>
+嵐の中から白い橋が降りてきました。
+ゆがんだ怪物たちが橋を渡り、神殿だけを狙っています。
+最後のウェーブが過ぎるまで島を守り抜いてください。
+
+$Checked=1 最初の足音,MissionBegin,KeepIsland1,{DoneKeepIsland1},1
+$Checked=2 曲がりくねった道,MissionBegin,KeepIsland2,{DoneKeepIsland2},{DoneKeepIsland1}
+$Checked=3 長い行軍,MissionBegin,KeepIsland3,{DoneKeepIsland3},{DoneKeepIsland2}
+$Checked=4 二つの道,MissionBegin,KeepIsland4,{DoneKeepIsland4},{DoneKeepIsland3}
+$Checked=5 息つく間もなく,MissionBegin,KeepIsland5,{DoneKeepIsland5},{DoneKeepIsland4}
+$Checked=6 四方からの破滅,MissionBegin,KeepIsland6,{DoneKeepIsland6},{DoneKeepIsland5}
+
+$Button=戻る,Tell,UCampaign

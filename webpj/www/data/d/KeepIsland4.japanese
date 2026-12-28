@@ -1,0 +1,36 @@
+﻿title = "二つの道"
+
+[A.]
+<h2>二つの道</h2>
+<p>
+今度は嵐の中から二本の橋が降りてきます。
+二本の橋は神殿のすぐ前で合流します。
+<p>
+両方の道を守るか、合流する場所で迎え撃ってください。
+すべての場所に同時にいることはできません。
+
+$Button=ミッション開始,DoNothing,0
+
+
+[Succeeded]
+<h2>勝利！</h2>
+<p>
+二つの道は空になりました。
+島の人々は道ごとに灯をともします。
+<p>
+プレイ時間: %KEEP_TIME%<br>
+倒した敵: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=ミッションを終了,MissionAbort,1
+$Button=次のミッション,MissionBegin,KeepIsland5
+
+
+[Failed]
+<h2>敗北！</h2>
+<p>
+神殿は倒れ、怪物が島を覆いました。
+役目を終えた白い橋は嵐の中へ消えていきます。
+$Button=続ける,Tell,TryAgain
+
+
+[END]

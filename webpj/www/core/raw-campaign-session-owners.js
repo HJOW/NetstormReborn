@@ -192,6 +192,7 @@ export class RawCampaignSessionOwners {
     // 독립 Session의 지역없음 번호와 실제 Subscriber64BYTE 이름 주소다.
     noRegion = 127; handle;
     // 현재 자산 처리기/예약 피해와 후속 생성자에서 채울 실제 이동·건설·의식 슬롯이다.
+    keepIsland = null; // 21차 캠페인의 월드 처리이다(다른 미션은 null). (2026-12-29 E3056)
     assetModules = null; developerDamage = null; decorationHit = null; archerCommand = 0x030000b0;
     dudeSpawn = null; dudeTask = null; nuggetPostPop = null; iceTower = null; factoryUpgrade = null; flare = null;
     contained = null; sunAviary = null; rainAviary = null; windAviary = null; fencePostPop = null; altarSacrifice = null; templeRitual = null;

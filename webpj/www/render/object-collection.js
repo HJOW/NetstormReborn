@@ -47,6 +47,11 @@ export class ObjectCollection {
     #types;
     #shapes;
     #tokenBase;
+    // 객체마다 그림이 원래 상자를 넘칠 수 있는 화소 수를 묻는 함수이다(bindMargin, 평소 null). (2026-12-29 E3057)
+    #margin = null;
+
+    // 원래 상자보다 크게 그리는 객체의 여유(화소)를 돌려주는 함수를 정한다. null 이면 원본 판정 그대로이다. (2026-12-29 E3057)
+    bindMargin(margin) { this.#margin = margin; }
 
     // 표 길이/토큰 범위를 검증하고 기존 raw 풀과 타입/프레임 저장소를 참조한다. (2026-11-13 WB04-E389)
     constructor(hash, pool, types, shapes, tokenBase = 0) {
@@ -120,6 +125,7 @@ export class ObjectCollection {
                         const positionX = readFloat(raw, 14);
                         const positionY = readFloat(raw, 18);
                         // 수집되는 레이어만 기록하고 원본 strict limit 은 기록 후 검사한다. 실제 span 넘침은 쓰기 전에 거부한다.
+                        const extra = this.#margin?.(sid) ?? 0, seen = extra ? { left: view.left - extra / 16, top: view.top - extra / 11, right: view.right + extra / 16, bottom: view.bottom + extra / 11 } : view;
                         const append = (shadow) => {
                             if (count >= capacity) throw new RangeError('Object collection output capacity');
                             const current = pool.slot(sid);
@@ -136,10 +142,10 @@ export class ObjectCollection {
                             count += 1;
                             if (count >= limit) throw new RangeError('Object collection count < limit');
                         };
-                        if (ObjectCollection.#visible(view, positionX, positionY, this.#frame(type, frame))) append(false);
+                        if (ObjectCollection.#visible(seen, positionX, positionY, this.#frame(type, frame))) append(false);
                         if (record.flags1 & SHADOW) {
                             const shadowFrame = (frame + this.#shapes[type].frameCount) | 0;
-                            if (ObjectCollection.#visible(view, positionX, positionY, this.#frame(type, shadowFrame))) append(true);
+                            if (ObjectCollection.#visible(seen, positionX, positionY, this.#frame(type, shadowFrame))) append(true);
                         }
                         sid = readField(pool.slot(sid), 4, 2);
                     }

@@ -1,0 +1,22 @@
+﻿title = "섬을 신성하게 지켜라"
+textWave = "웨이브 %1/%2"
+textCountdown = "다음 웨이브까지 %1"
+textEnemies = "남은 적: %1"
+textNextWave = "다음 웨이브 바로 시작"
+
+[Overview]
+<background="nsstart">
+<h2>{KeepIsland.title}</h2>
+<p>
+폭풍 속에서 하얀 다리가 뻗어 내려왔습니다.
+일그러진 괴물들이 그 다리를 걸어오며, 노리는 것은 오직 신전입니다.
+마지막 웨이브가 지나갈 때까지 섬을 지켜 내십시오.
+
+$Checked=1 첫 발소리,MissionBegin,KeepIsland1,{DoneKeepIsland1},1
+$Checked=2 굽이진 길,MissionBegin,KeepIsland2,{DoneKeepIsland2},{DoneKeepIsland1}
+$Checked=3 긴 행군,MissionBegin,KeepIsland3,{DoneKeepIsland3},{DoneKeepIsland2}
+$Checked=4 두 갈래 길,MissionBegin,KeepIsland4,{DoneKeepIsland4},{DoneKeepIsland3}
+$Checked=5 숨 돌릴 틈 없이,MissionBegin,KeepIsland5,{DoneKeepIsland5},{DoneKeepIsland4}
+$Checked=6 네 갈래의 파멸,MissionBegin,KeepIsland6,{DoneKeepIsland6},{DoneKeepIsland5}
+
+$Button=뒤로,Tell,UCampaign

@@ -14,6 +14,7 @@
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-13 WB04-E388: 5-A 타입별 Draw로 추가, 기준선 뒤 cpppj 변경 없음)
 import { clipRect, drawIndexedImage } from './indexed-surface.js';
 import { drawScaledVfxImage, drawTranslatedVfxImage } from './vfx-transform.js';
+import { DISTORTION_STRIP } from './keep-island-distortion.js';
 import { squidRendererShapes } from './squid-renderer.js';
 import { readSpriteHitPointBar } from '../core/sprite-hit-point-bar.js';
 import { FIRST_ASSET_TYPE_NUMBER, typeNumber } from '../assets/type-table.js';
@@ -398,26 +399,48 @@ export class SpritePixelTarget {
         };
     }
 
+    // 같은 그림 요청을 일그러뜨려 그린다(21차 캠페인의 적). shape 는 KeepIslandDistortion.of 의 결과이며, 발밑 기준점을 고정한 채 배율을 적용하고 가로 띠마다 좌우로 민다.
+    // 소유자·일반 그림에만 색을 섞고, 그림자·파괴 표시는 원래 색표를 그대로 쓴다. (2026-12-29 E3057)
+    drawDistorted(request, shape) {
+        const found = this.#resolve(request); if (!found) return;
+        const { image, frame } = found, tinted = request.mode === SpriteShapeMode.plain || request.mode === SpriteShapeMode.owner, colors = tinted ? shape.colors(found.colors) : found.colors, clip = this.#clip;
+        const position = { x: Math.round(request.position.x + shape.hotspotX * (1 - shape.scaleX / 65536)), y: Math.round(request.position.y + shape.hotspotY * (1 - shape.scaleY / 65536)) };
+        const top = Math.max(clip.top, Math.floor(position.y + frame.rect.top * shape.scaleY / 65536) - 1), bottom = Math.min(clip.bottom, Math.ceil(position.y + (frame.rect.bottom + 1) * shape.scaleY / 65536) + 1);
+        const draw = tinted ? drawScaledVfxImage : drawTranslatedVfxImage, origin = request.position.y + shape.hotspotY;
+        // 띠의 번호를 발밑에서 세어 다시 그리는 영역이 달라도 같은 줄은 같은 만큼 밀린다.
+        for (let band = Math.floor((top - origin) / DISTORTION_STRIP); origin + band * DISTORTION_STRIP < bottom; band += 1) {
+            const from = Math.max(top, origin + band * DISTORTION_STRIP), to = Math.min(bottom, origin + (band + 1) * DISTORTION_STRIP); if (from >= to) continue;
+            draw(this.#pixels, this.#pitch, this.#height, image, frame, { x: position.x + shape.sway(band * DISTORTION_STRIP), y: position.y }, shape.scaleX, shape.scaleY, { left: clip.left, top: from, right: clip.right, bottom: to }, colors);
+        }
+    }
+
     // 004dab90 의 고정 표는 소스 마스크 아래의 대상 색을 바꾼다. 소유자 RLE 의 소스 색 치환과 구별한다. (2026-11-13 WB04-E388)
     #drawShape(request) {
-        const binding = required(this.#shape)(request.type);
-        if (!binding?.database) throw new TypeError('Sprite Draw shape binding');
-        const blocks = binding.database.blocks;
-        if (binding.block >= blocks.length || request.frame >= blocks[binding.block].frames.length) throw new RangeError('Sprite Draw frame');
-        const frame = blocks[binding.block].frames[request.frame];
-        if (frame.special) return;
-        const image = binding.database.decode(binding.block, request.frame);
-        let colors = null;
-        if (request.mode === SpriteShapeMode.owner) {
-            if (!this.#current) throw new Error('Sprite Draw owner colors missing');
-            colors = this.#current;
-        } else if (request.mode !== SpriteShapeMode.plain) colors = required(this.#colors)(request.mode, request.type, 0);
+        const found = this.#resolve(request); if (!found) return;
+        const { image, frame, colors } = found;
         const scaleX = request.scaled ? request.scaleX : 65536;
         const scaleY = request.scaled ? request.scaleY : 65536;
         if (request.mode !== SpriteShapeMode.plain && request.mode !== SpriteShapeMode.owner) {
             drawTranslatedVfxImage(this.#pixels, this.#pitch, this.#height, image, frame, request.position, scaleX, scaleY, this.#clip, colors);
         } else if (request.scaled) drawScaledVfxImage(this.#pixels, this.#pitch, this.#height, image, frame, request.position, request.scaleX, request.scaleY, this.#clip, colors);
         else drawIndexedImage(this.#pixels, this.#pitch, this.#height, image, add(request.position.x, frame.rect.left), add(request.position.y, frame.rect.top), this.#clip, colors);
+    }
+
+    // 요청의 그림·프레임·색표를 찾는다. 그리지 않는 특수 프레임이면 null 이다. (2026-12-29 E3057: 두 그리기가 함께 쓰도록 분리)
+    #resolve(request) {
+        const binding = required(this.#shape)(request.type);
+        if (!binding?.database) throw new TypeError('Sprite Draw shape binding');
+        const blocks = binding.database.blocks;
+        if (binding.block >= blocks.length || request.frame >= blocks[binding.block].frames.length) throw new RangeError('Sprite Draw frame');
+        const frame = blocks[binding.block].frames[request.frame];
+        if (frame.special) return null;
+        const image = binding.database.decode(binding.block, request.frame);
+        let colors = null;
+        if (request.mode === SpriteShapeMode.owner) {
+            if (!this.#current) throw new Error('Sprite Draw owner colors missing');
+            colors = this.#current;
+        } else if (request.mode !== SpriteShapeMode.plain) colors = required(this.#colors)(request.mode, request.type, 0);
+        return { image, frame, colors };
     }
 
     // 양 끝 포함 직교 선분을 정규화해 자른다. 대각선 입력은 이 Draw 의 계약 밖이다. (2026-11-13 WB04-E388)

@@ -59,6 +59,9 @@ export class RawGameMenus {
                 this.#item('Review Mission Objectives - ~iF8~.', C.review); need(hooks.separator, '게임 메뉴의 구분선 연결 누락')(); this.#item('Restart Mission', C.restart); this.#item('Leave Mission', C.leave);
             } else { this.#item('Restart Demo', C.restart); this.#item('Exit Demo', C.leave, 1); }
         }
+        // 21차 캠페인의 "다음 웨이브 바로 시작" 행이다. 제공자가 없거나 null 이면 만들지 않아 다른 미션의 목록은 그대로다. (2026-12-29 E3056)
+        const wave = hooks.nextWave?.() ?? null;
+        if (wave) { const code = this.#global(C.tell); need(hooks.separator, '게임 메뉴의 구분선 연결 누락')(); hooks.item(wave.label, code, wave.target, 1, wave.enabled && this.#wired(code, 1) ? 1 : 0); }
         if (hooks.canQuit?.()) { need(hooks.separator, '게임 메뉴의 구분선 연결 누락')(); this.#item('Quit Game', C.quit); }
         return need(hooks.take, '게임 메뉴의 꺼내기 연결 누락')();
     }

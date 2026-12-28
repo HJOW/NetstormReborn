@@ -72,7 +72,8 @@ export class RawCampaignPathBindings {
     createByConstructor(address) { return this.pool.edition === 'patch1078' && CONSTRUCTORS.has(address) ? this.#createVariant(CONSTRUCTORS.get(address)) : null; }
 
     // 실제 부모 Halt/Arrival과 공간·BFS·정리·외부 장치의 같은 호출 순서를 조립한다.
-    #createVariant(kinds) {
+    // overrides 는 이 경로에만 쓰는 효과 함수이다(정해진 경로 startFixed).
+    #createVariant(kinds, overrides = null) {
         const { priest, worm, balloon, dude, bulf, walker } = kinds;
         // 값 사본으로 보관한 큰 외부 효과 함수이다.
         const effects = this.#effects; const world = this.#world;
@@ -97,6 +98,7 @@ export class RawCampaignPathBindings {
             balloonFlame: effects.balloonFlame, bulfRandom: effects.bulfRandom, bulfSound: effects.bulfSound,
             cleanup: (runtime, parent) => this.#cleanup.afterSpatial(runtime, parent),
         };
+        if (overrides) Object.assign(hooks, overrides);
         // 같은 Pool/배열/Host/시계를 빌리는 현재 Core이다.
         const core = this.#core;
         return new RawPathProcess(core.pool, core.hash, core.types, core.frames, core.shapes, core.spots, this.#processState, makePathSearchHooks(core.pool, this.#search, hooks), kinds);
@@ -140,6 +142,19 @@ export class RawCampaignPathBindings {
     startCarrier(request) { this.#validateCarrier(request.parent); return this.#starter.start(request); }
     // Dude의 두 큰 부모 가상 효과를 시작 전에 요구한다.
     startDude(request) { this.#validateDude(request.parent); if (typeof this.#effects.dudeHalt !== 'function' || typeof this.#effects.dudeArrival !== 'function') throw new Error('Dude24 실제 부모 효과 미연결'); return this.#starter.start(request); }
+
+    // 탐색 없이 정해진 점만 따라가는 이동을 시작한다. 21차 캠페인의 적에 쓴다.
+    // points 는 { x, y } 칸 좌표 목록(첫 점은 현재 위치), directions 는 각 점의 방향(0 북·2 동·4 남·6 서)이다. balloon 종류는 마지막 점으로 곧장 난다. speed 는 초당 칸 수이다.
+    // 끝에 닿으면 onArrive(sid) 를 한 번 부르고 경로를 끝낸다. 반환은 부착한 경로(없으면 null)이다. (2026-12-29 E3055)
+    startFixed({ parent, kinds, points, directions, speed, onArrive }) {
+        this.#validateCarrier(parent);
+        const process = this.#createVariant(kinds, { halt: () => 10, arrival: (sid) => { onArrive(sid); return 1000; }, clearBlocked: () => {}, balloonFlame: () => {} });
+        const runtime = process.runtime, destination = points.at(-1), type = this.#effects.metadata(parent);
+        if (kinds.balloon) process.initializePath(parent, destination); else { runtime.setPath(points, directions); runtime.resetCurrent(); }
+        runtime.setFinished(false); runtime.setTargets(0, 0); runtime.setCommandFields(0, 0, 0, destination);
+        process.prepare(speed, type.speed, type.turningSpeed);
+        return RawPathProcess.attach(this.#core.processes, process, parent, 0);
+    }
 
     // 매 호출 실제 종속 Form과 현재 PID를 조회하며 오래된 Path 포인터를 캐시하지 않는다.
     currentPath(parent) {

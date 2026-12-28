@@ -1,0 +1,36 @@
+﻿title = "息つく間もなく"
+
+[A.]
+<h2>息つく間もなく</h2>
+<p>
+橋は短く、ほとんどまっすぐです。
+怪物は弱いものの、あっという間に神殿へ届きます。
+<p>
+今回は時間を稼いでくれる長い道がありません。
+素早く、そして近くに築いてください。
+
+$Button=ミッション開始,DoNothing,0
+
+
+[Succeeded]
+<h2>勝利！</h2>
+<p>
+始まってすぐに終わったような戦いでしたが、神殿は倒れませんでした。
+今、嵐がすべての力を集めています。
+<p>
+プレイ時間: %KEEP_TIME%<br>
+倒した敵: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=ミッションを終了,MissionAbort,1
+$Button=次のミッション,MissionBegin,KeepIsland6
+
+
+[Failed]
+<h2>敗北！</h2>
+<p>
+神殿は倒れ、怪物が島を覆いました。
+役目を終えた白い橋は嵐の中へ消えていきます。
+$Button=続ける,Tell,TryAgain
+
+
+[END]

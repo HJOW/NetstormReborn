@@ -1,0 +1,36 @@
+﻿title = "Zwei Wege, ein Tempel"
+
+[A.]
+<h2>Zwei Wege, ein Tempel</h2>
+<p>
+Nun senken sich zwei Brücken aus dem Sturm herab.
+Sie treffen sich erst am Fuß deines Tempels.
+<p>
+Bewache beide Wege oder stelle dich dort, wo sie sich vereinen.
+Du kannst nicht überall zugleich sein.
+
+$Button=Mission starten,DoNothing,0
+
+
+[Succeeded]
+<h2>Sieg!</h2>
+<p>
+Beide Wege sind leer.
+Die Menschen der Insel entzünden an jedem eine Laterne.
+<p>
+Spielzeit: %KEEP_TIME%<br>
+Zerstörte Feinde: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Mission verlassen,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,KeepIsland5
+
+
+[Failed]
+<h2>Niederlage!</h2>
+<p>
+Der Tempel ist gefallen, und die Kreaturen bedecken die Insel.
+Die weiße Brücke hat ihr Werk getan und verschwindet im Sturm.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]

@@ -160,6 +160,12 @@ export const WEB_ONLY = Object.freeze({
     'www/ui/mod-panel.js': '기준선에 없는 모드 파일 가져오기/명시교체·활성/삭제·오류 관리 DOM(E1483)',
     'www/ui/settings-transfer-panel.js': '사용자 추가 요구의 설정 JSON 입력/클립보드 복사 DOM 창(E1487, 웹 전용)',
     'www/platform/game-agent-host.js': 'WebMCP에서 현재 게임의 값 조회·실제 DOM 입력·PNG와 녹화 장치를 연결하는 웹 전용 경계(WB04-E1372)',
+    // 21차 캠페인 "Keep Your Island Sacred" 는 원본과 cpppj 에 없는 새 기능이다. (2026-12-29 E3055~E3057)
+    'www/core/keep-island-setup.js': '21차 캠페인의 스테이지 자료 해석·머리말·월드 fort·파일 읽기(원본 없음, E3055)',
+    'www/core/keep-island-waves.js': '21차 캠페인의 카운트다운·웨이브·승패 진행(원본 없음, E3055)',
+    'www/core/keep-island-world.js': '21차 캠페인의 시작 배치·적 이동·신전 피해·보호·수입(원본 없음, E3056)',
+    'www/core/keep-island-text.js': '21차 캠페인의 웨이브 표시와 승리 창 문구(원본 없음, E3056)',
+    'www/render/keep-island-distortion.js': '21차 캠페인 적의 실행 중 색·크기·물결 왜곡(원본 없음, E3057)',
     'www/platform/placement-candidates.js': '덱에서 집은 다리·유닛의 배치 가능 좌표를 커서 순수 판정으로 찾는 WebMCP·elecpj MCP 분석 도구(원본 없음, AGENTS 4차, WB/EL-MCP-1 E2949)',
     'www/platform/game-recorder.js': '브라우저 Canvas와 게임 소리 출력 버스를 WebM으로 녹화하는 웹 전용 경계(WB04-E1372)',
     'www/platform/webmcp-tools.js': 'Document WebMCP의 도구 등록과 Abort 수명을 관리하는 웹 전용 경계(WB04-E1372)',

@@ -1,0 +1,36 @@
+﻿title = "La route sinueuse"
+
+[A.]
+<h2>La route sinueuse</h2>
+<p>
+Le pont a repoussé, plus long et plus tortueux qu'avant.
+Chaque virage vous offre un nouvel endroit où frapper.
+<p>
+Les premières vagues sont faibles. Les suivantes ne le sont pas.
+Préparez-vous tant que la route vous fait gagner du temps.
+
+$Button=Commencer la mission,DoNothing,0
+
+
+[Succeeded]
+<h2>Victoire !</h2>
+<p>
+La route sinueuse est redevenue silencieuse.
+Tout là-haut, quelque chose de bien plus grand s'est mis en marche.
+<p>
+Temps de jeu : %KEEP_TIME%<br>
+Ennemis détruits : %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter la mission,MissionAbort,1
+$Button=Mission suivante,MissionBegin,KeepIsland3
+
+
+[Failed]
+<h2>Défaite !</h2>
+<p>
+Le temple est tombé et les créatures couvrent l'île.
+Le pont blanc a fini son œuvre et disparaît dans la tempête.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]

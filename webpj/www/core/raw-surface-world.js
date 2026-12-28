@@ -147,6 +147,8 @@ export class RawSurfaceWorld {
     #lifecycle;
     #events;
     #formDispatch;
+    // 모든 삭제 앞에서 부르는 관문이다(bindDestroyGuard, 평소 null). (2026-12-29 E3055)
+    #destroyGuard = null;
     #dependencies;
     #bridgeDecay = null;
     // 같은 Storage의 실제 송신기와 World 수명 동안만 빌리는 typed 방송/대상/현재 Host 장치다.
@@ -765,10 +767,18 @@ export class RawSurfaceWorld {
     }
 
     // 가상 삭제가 거부되면 changed 를 새로 켜지 않는다. 다리 거부 조건과 파생 pre/post 를 동일한 호출로 실행한다. (2026-11-11 WB04-E299)
+    // 21차 캠페인의 관문(bindDestroyGuard)이 true 를 돌려주면 부서지지 않는 객체이므로 삭제를 거부한다. (2026-12-29 E3055)
     destroy(sid, flags = 0) {
+        if (this.#destroyGuard !== null && this.#destroyGuard(sid, flags) === true) return false;
         const result = this.#formDispatch.destroy(sid, flags);
         if (result) this.#changed = true;
         return result;
+    }
+
+    // 모든 삭제 앞에서 부를 관문을 정한다. guard(sid, flags) 가 true 면 삭제하지 않는다. null 이면 관문이 없다. (2026-12-29 E3055)
+    bindDestroyGuard(guard) {
+        if (guard !== null && typeof guard !== 'function') throw new TypeError('삭제 관문은 함수여야 합니다');
+        this.#destroyGuard = guard;
     }
 
     // 예약 프로세스를 연결 모듈보다 먼저 해제해 가상 소멸자의 참조 수명을 보장한다. (2026-11-11 WB04-E299)

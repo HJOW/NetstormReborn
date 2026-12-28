@@ -405,10 +405,12 @@ export class RawFlyerPostPop {
     }
 
     // 전용 45fac0/45ef30 → 45e6b0 → Damageable 의 실제 순서이다. 0045e6b0 은 TYPE 포인터를 처음 snapshot 하고 효과 뒤에도 그 TYPE 의 현재 프레임 수를 쓴다. (2026-11-13 WB04-E352)
+    // hooks.freeFlight(sid) 가 참이면 둥지 없이 나는 비행체라 둥지 처리와 비행 프로세스를 만들지 않는다(21차 캠페인의 적). (2026-12-29 E3055)
     postPop(sid, flags) {
         if (!this.handles(sid)) throw new TypeError('다른 비행 파생 PostPop 미복원');
         const pool = this.#pool;
         const hooks = this.#hooks;
+        const free = hooks.freeFlight?.(sid) === true;
         // 효과가 가상 표를 바꿔도 진입한 전용 몸체를 유지한다.
         const sun = read(pool.slot(sid), 0) === SUN_POST_TABLE;
         // 더스트 데빌은 생산기가 비행 프로세스를 따로 부착한다.
@@ -417,7 +419,7 @@ export class RawFlyerPostPop {
         if (sun && (flags & 1)) {
             // 홈/확보/부착 전에 읽은 TYPE 보충 자료이다.
             const original = this.#detail(pool.slot(sid)[10]);
-            if (this.#server()) {
+            if (this.#server() && !free) {
                 // 두 가상 공간 효과가 공유하는 최초 홈이다.
                 const home = read(pool.slot(sid), 12, 2);
                 need(hooks.unpop)(home, 0);
@@ -427,7 +429,7 @@ export class RawFlyerPostPop {
             }
             if (need(hooks.allocateSound)()) need(hooks.createSound)(sid, original.impactSound, original.activeSound, 1);
         }
-        if (!sun && !wind && (flags & 1) && this.#server() && need(hooks.allocateRainProcess)()) {
+        if (!sun && !wind && !free && (flags & 1) && this.#server() && need(hooks.allocateRainProcess)()) {
             const home = read(pool.slot(sid), 12, 2);
             const speed = this.#detail(pool.slot(sid)[10]).speed;
             need(hooks.createRainProcess)(sid, home, speed, Math.fround(0.5));

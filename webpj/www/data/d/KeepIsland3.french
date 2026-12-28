@@ -1,0 +1,36 @@
+﻿title = "La longue marche"
+
+[A.]
+<h2>La longue marche</h2>
+<p>
+Les éclaireurs ont compté quarante vagues, puis ont cessé de compter.
+La route est longue, et la file des créatures l'est aussi.
+<p>
+Dépensez votre énergie avec soin.
+Une défense qui tient aujourd'hui doit tenir jusqu'au bout.
+
+$Button=Commencer la mission,DoNothing,0
+
+
+[Succeeded]
+<h2>Victoire !</h2>
+<p>
+Quarante vagues se sont brisées sur votre île, et l'île est restée.
+La tempête elle-même semble retenir son souffle.
+<p>
+Temps de jeu : %KEEP_TIME%<br>
+Ennemis détruits : %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter la mission,MissionAbort,1
+$Button=Mission suivante,MissionBegin,KeepIsland4
+
+
+[Failed]
+<h2>Défaite !</h2>
+<p>
+Le temple est tombé et les créatures couvrent l'île.
+Le pont blanc a fini son œuvre et disparaît dans la tempête.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]

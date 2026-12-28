@@ -1,0 +1,35 @@
+﻿title = "Vier Winde des Verderbens"
+
+[A.]
+<h2>Vier Winde des Verderbens</h2>
+<p>
+Aus vier Richtungen des Sturms greifen vier Brücken nach deiner Insel.
+Das ist alles, was der Dunkelheit geblieben ist.
+<p>
+Halte alle vier Wege, bis die letzte Kreatur fällt.
+Dann wagt es niemand mehr, diese Insel anzurühren.
+
+$Button=Mission starten,DoNothing,0
+
+
+[Succeeded]
+<h2>Sieg!</h2>
+<p>
+Die vier Brücken zerfallen in den Wolken.
+Deine Insel ist wieder heilig, und ganz Nimbus weiß es.
+<p>
+Spielzeit: %KEEP_TIME%<br>
+Zerstörte Feinde: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Mission verlassen,MissionAbort,1
+
+
+[Failed]
+<h2>Niederlage!</h2>
+<p>
+Der Tempel ist gefallen, und die Kreaturen bedecken die Insel.
+Die weiße Brücke hat ihr Werk getan und verschwindet im Sturm.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]

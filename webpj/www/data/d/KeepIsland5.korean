@@ -1,0 +1,36 @@
+﻿title = "숨 돌릴 틈 없이"
+
+[A.]
+<h2>숨 돌릴 틈 없이</h2>
+<p>
+다리는 짧고 거의 곧습니다.
+괴물은 약하지만 순식간에 신전에 닿습니다.
+<p>
+이번에는 시간을 벌어 줄 긴 길이 없습니다.
+빠르게, 그리고 가까이 지으십시오.
+
+$Button=미션 시작,DoNothing,0
+
+
+[Succeeded]
+<h2>승리!</h2>
+<p>
+시작하자마자 끝난 듯한 싸움이었지만 신전은 무너지지 않았습니다.
+이제 폭풍이 모든 힘을 모으고 있습니다.
+<p>
+플레이 시간: %KEEP_TIME%<br>
+파괴한 적: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=미션 나가기,MissionAbort,1
+$Button=다음 미션,MissionBegin,KeepIsland6
+
+
+[Failed]
+<h2>패배!</h2>
+<p>
+신전이 무너졌고 괴물들이 섬을 뒤덮었습니다.
+할 일을 마친 하얀 다리는 폭풍 속으로 사라집니다.
+$Button=계속,Tell,TryAgain
+
+
+[END]

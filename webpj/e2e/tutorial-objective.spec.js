@@ -42,7 +42,7 @@ async function logicalPoint(page, point) {
 // 각 언어의 세 화면비를 실제 브라우저로 확인하며 같은 실행에서 다른 화면비로도 전환한다.
 const MODES = {
   '4:3': { width: 1024, height: 768 },
-  '16:9': { width: 1366, height: 768 },
+  '16:9': { width: 1280, height: 720 }, // 논리 화면의 상한이다. 더 큰 창에서는 논리 크기가 창과 같아지지 않는다. (2026-12-29 E3057)
   '16:10': { width: 1280, height: 800 },
 };
 for (const language of ['english', 'korean']) for (const [aspect, viewport] of Object.entries(MODES)) {

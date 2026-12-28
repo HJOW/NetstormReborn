@@ -1,0 +1,36 @@
+﻿title = "長い行軍"
+
+[A.]
+<h2>長い行軍</h2>
+<p>
+偵察兵はウェーブを四十まで数え、数えるのをやめました。
+道は長く、その上の怪物の列も長く続きます。
+<p>
+ストームパワーを大切に使ってください。
+今日の守りは、最後の瞬間まで持ちこたえねばなりません。
+
+$Button=ミッション開始,DoNothing,0
+
+
+[Succeeded]
+<h2>勝利！</h2>
+<p>
+四十のウェーブが島にぶつかって砕け、島は残りました。
+嵐さえ息をひそめているようです。
+<p>
+プレイ時間: %KEEP_TIME%<br>
+倒した敵: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=ミッションを終了,MissionAbort,1
+$Button=次のミッション,MissionBegin,KeepIsland4
+
+
+[Failed]
+<h2>敗北！</h2>
+<p>
+神殿は倒れ、怪物が島を覆いました。
+役目を終えた白い橋は嵐の中へ消えていきます。
+$Button=続ける,Tell,TryAgain
+
+
+[END]

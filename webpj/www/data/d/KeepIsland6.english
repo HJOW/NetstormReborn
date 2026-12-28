@@ -1,0 +1,35 @@
+title = "Four Winds of Ruin"
+
+[A.]
+<h2>Four Winds of Ruin</h2>
+<p>
+From four corners of the storm, four bridges reach for your island.
+This is everything the darkness has left.
+<p>
+Hold all four roads until the last creature falls,
+and no one will dare to touch this island again.
+
+$Button=Start Mission,DoNothing,0
+
+
+[Succeeded]
+<h2>Victory!</h2>
+<p>
+The four bridges crumble into the clouds.
+Your island is sacred once more, and all of Nimbus knows it.
+<p>
+Play time: %KEEP_TIME%<br>
+Enemies destroyed: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Leave Mission,MissionAbort,1
+
+
+[Failed]
+<h2>Defeat!</h2>
+<p>
+The temple has fallen, and the creatures cover the island.
+The white bridge fades back into the storm, its work complete.
+$Button=Continue,Tell,TryAgain
+
+
+[END]

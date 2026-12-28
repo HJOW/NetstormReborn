@@ -1,0 +1,36 @@
+﻿title = "두 갈래 길"
+
+[A.]
+<h2>두 갈래 길</h2>
+<p>
+이제 폭풍 속에서 다리가 두 개 내려옵니다.
+두 다리는 신전 바로 앞에서야 만납니다.
+<p>
+두 길을 모두 지키거나, 만나는 곳에서 맞서십시오.
+모든 곳에 동시에 있을 수는 없습니다.
+
+$Button=미션 시작,DoNothing,0
+
+
+[Succeeded]
+<h2>승리!</h2>
+<p>
+두 길이 모두 비었습니다.
+섬사람들은 길목마다 등불을 하나씩 밝힙니다.
+<p>
+플레이 시간: %KEEP_TIME%<br>
+파괴한 적: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=미션 나가기,MissionAbort,1
+$Button=다음 미션,MissionBegin,KeepIsland5
+
+
+[Failed]
+<h2>패배!</h2>
+<p>
+신전이 무너졌고 괴물들이 섬을 뒤덮었습니다.
+할 일을 마친 하얀 다리는 폭풍 속으로 사라집니다.
+$Button=계속,Tell,TryAgain
+
+
+[END]

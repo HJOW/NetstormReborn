@@ -300,6 +300,7 @@ export class RawGunTarget {
         const extra = raw[EXTRA];
         if ((type.flags2 & DAIS) ? !(extra & 1) : !(type.flags1 & HIT_POINTS)) return false;
         if (target >= 5 && target <= RESERVED_LAST) return false;
+        if (this.#state.excluded?.(target)) return false; // 21차 캠페인의 가려진 구역 안의 적은 표적이 아니다(다른 미션은 장치가 없다). (2026-12-29 E3055)
         const owner = raw[OWNER];
         if (owner > PLAYER_LAST) throw new RangeError('Gun 후보 소유자 오류');
         if (!this.#state.friendlyFire && (this.#allyMask(query.owner) & (1 << owner))) return false;

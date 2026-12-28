@@ -51,6 +51,7 @@ export class RawCampaignSessionHits {
             o.services.sound.play(o.soundNames.lookup('islandUnderAttack.wav'), 0, 0, 0, 1, 0);
         };
         h.general.warningText ??= () => {
+            if (o.keepIsland) return; // 21차 캠페인은 적이 신전에 닿을 때마다 안내 창이 열리지 않게 소리만 낸다. (2026-12-29 E3056)
             if (typeof o.services.priest.shield.tell !== 'function') throw new Error('실제 섬 피격 Tell 소비자 미연결');
             o.services.priest.shield.tell('islandUnderAttack');
         };
@@ -71,6 +72,7 @@ export class RawCampaignSessionHits {
             o.prepareConstruction(); module(o, 'building', '피격의 실제 건설 기한').resetEndFromForm(form, amount);
         };
         h.vortex.refresh ??= (victim) => { c.display.update(c.pool.slot(victim), 0); };
+        h.general.protect ??= (victim) => o.keepIsland?.protects(victim) === true; // 21차 캠페인의 가려진 구역 안의 적이다. (2026-12-29 E3055)
         h.dudes.createBurning ??= (victim) => { module(o, 'particles', 'Dude 피격 Burning').addBurning(victim, 0); };
         h.dudes.pathEndpoint ??= (sid) => {
             const path = module(o, 'motion', 'Dude 현재 경로 조회 전 이동').paths.currentPath(sid); if (!path) return null;

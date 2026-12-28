@@ -184,7 +184,9 @@ export function productTellBody(target, body, language, { skirmish = false } = {
     if (skirmish && lower === CAMPAIGN_SECTION) {
         if (body.includes(PRODUCT_SKIRMISH_TARGET)) return body;
         // 사용자 제작 캠페인을 제외하며 잘린 끝 구분선을 원본 목록 파일로 다시 넣어 세 캠페인 묶음과 스커미시를 나눈다.
-        const entry = `$Menu=@\\D\\offical5sep.${productLanguage(language)},Tell,{cur.file}.overview\n$Menu=${PRODUCT_SKIRMISH_LABELS[productLanguage(language)]},Tell,${PRODUCT_SKIRMISH_TARGET}\n`, back = body.indexOf('$Button=');
+        const entry = `$Menu=@\\D\\offical5sep.${productLanguage(language)},Tell,{cur.file}.overview\n$Menu=${PRODUCT_SKIRMISH_LABELS[productLanguage(language)]},Tell,${PRODUCT_SKIRMISH_TARGET}\n`
+            // 21차 캠페인은 맨 아래에 두고 바로 위에 같은 구분선을 넣는다. 이름은 그 언어의 목록 대본 제목을 쓴다. (2026-12-29 E3055)
+            + `$Menu=@\\D\\offical5sep.${productLanguage(language)},Tell,{cur.file}.overview\n$Menu=@\\D\\KeepIsland.${productLanguage(language)},Tell,{cur.file}.overview\n`, back = body.indexOf('$Button=');
         return back === -1 ? `${body}${entry}` : `${body.slice(0, back)}${entry}${body.slice(back)}`;
     }
     if (lower !== CREDITS_SECTION || body.includes(PRODUCT_CREDITS_TARGET)) return body;

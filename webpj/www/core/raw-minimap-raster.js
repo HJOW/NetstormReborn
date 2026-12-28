@@ -37,8 +37,9 @@ export function createMinimapRasterState({
     isleType = 97, noIslandType = 157, battleIslandType = 109, playerIslandType = 108,
     challenge = 0, suppressColors = 0, frame = 0,
     black = 0, neutralIsle = 0, neutralNoIsland = 0, challengeGreen = 0, owners = new Array(8).fill(0),
+    hiddenRows = 0, // 이 칸보다 위쪽은 검게 덮는다(21차 캠페인의 가려진 구역, 평소 0). (2026-12-29 E3055)
 } = {}) {
-    return { isleType, noIslandType, battleIslandType, playerIslandType, challenge, suppressColors, frame, black, neutralIsle, neutralNoIsland, challengeGreen, owners: owners.slice() };
+    return { hiddenRows, isleType, noIslandType, battleIslandType, playerIslandType, challenge, suppressColors, frame, black, neutralIsle, neutralNoIsland, challengeGreen, owners: owners.slice() };
 }
 
 // 좌표를 float → signed64 하위 DWORD 로 절삭한다. 원본 integer-indefinite 의 하위 DWORD 는 0 이다. (2026-11-09 WB04-E204)
@@ -96,7 +97,7 @@ export class RawMinimapRaster {
                     // 원본은 island 에서도 먼저 좌표를 절삭한다.
                     const x = coordinate(raw, X_AT);
                     const y = coordinate(raw, Y_AT);
-                    if (flags & DOT_FLAG) pixel(bitmap, (x / 2) | 0, (y / 2) | 0, this.#ownerColor(raw[OWNER_AT], DEFAULT_OWNER_COLOR));
+                    if ((flags & DOT_FLAG) && y >= state.hiddenRows) pixel(bitmap, (x / 2) | 0, (y / 2) | 0, this.#ownerColor(raw[OWNER_AT], DEFAULT_OWNER_COLOR));
                 }
             } else if (challengeMarks && (raw[TYPE_AT] === state.battleIslandType || raw[TYPE_AT] === state.playerIslandType)) {
                 // signed /2 뒤 각 축 bit0 만 지운다.
@@ -132,7 +133,7 @@ export class RawMinimapRaster {
             // 같은 0단계의 현재 머리만 지면으로 읽으며 next 를 따라가지 않는다.
             for (let x = cellX * 4; x < cellX * 4 + 4; x += 1) {
                 const sid = this.#hash.cell(0, x, y);
-                if (!sid) continue;
+                if (!sid || y < state.hiddenRows) continue; // 가려진 구역은 처음 칠한 검정으로 남긴다.
                 const raw = this.#pool.slot(sid);
                 const type = raw[TYPE_AT];
                 if (type === state.isleType || type === state.noIslandType) {

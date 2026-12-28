@@ -1,0 +1,36 @@
+﻿title = "Dos caminos, un templo"
+
+[A.]
+<h2>Dos caminos, un templo</h2>
+<p>
+Ahora dos puentes descienden de la tormenta.
+Solo se unen al pie de tu templo.
+<p>
+Vigila ambos caminos, o resiste donde se juntan.
+No puedes estar en todas partes a la vez.
+
+$Button=Comenzar misión,DoNothing,0
+
+
+[Succeeded]
+<h2>¡Victoria!</h2>
+<p>
+Los dos caminos están vacíos.
+La gente de la isla enciende un farol en cada uno.
+<p>
+Tiempo de juego: %KEEP_TIME%<br>
+Enemigos destruidos: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Salir de la misión,MissionAbort,1
+$Button=Siguiente misión,MissionBegin,KeepIsland5
+
+
+[Failed]
+<h2>¡Derrota!</h2>
+<p>
+El templo ha caído y las criaturas cubren la isla.
+El puente blanco ha cumplido su tarea y se pierde en la tormenta.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]

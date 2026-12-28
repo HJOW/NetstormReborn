@@ -1,0 +1,217 @@
+// 21차 캠페인 "Keep Your Island Sacred" 의 스테이지를 실제 세션 월드에 놓고 적·피해·수입·승패를 처리하는 모듈이다.
+// 사용: o.keepIsland = new KeepIslandWorld(o, plan); o.keepIsland.build(); 프레임마다 o.keepIsland.frame(게임 초) 를 부른다. o 는 RawCampaignSession 의 장기 소유자이고,
+//       plan 은 { data, stage, difficulty(0~4), status(status) } 이다. status 는 화면 표시 값이 바뀔 때 부른다. 승패가 나면 대본의 Succeeded/Failed 안내를 한 번 연다.
+// 월드의 다른 부분은 isEnemy(적인가)·protects(피해를 막는가)·hidesPlacement(놓을 수 없는가)만 물어 본다. 다른 미션에는 이 객체가 없다. 이 모듈은 DOM 을 쓰지 않는다.
+// (2026-12-29 E3056: AGENTS.md 21차 캠페인 추가)
+import { KeepIslandWaves } from './keep-island-waves.js';
+import { RawSquidNeighbors } from './raw-squid-neighbors.js';
+import { setRawSquidHitPoints } from './raw-squid-word.js';
+
+// 플레이어와 적의 소유자 번호이다.
+const PLAYER = 1;
+const ENEMY = 2;
+// 공용 TYPE 번호이다: 다리, 레인 신전, 간헐천.
+const BRIDGE = 82;
+const TEMPLE = 124;
+const GEYSER = 122;
+// 강화된(하얀) 다리의 프레임을 이웃 연결 마스크(1 북·2 동·4 남·8 서)로 찾는 표이다. 원본 프레임 표에서 강화 표시(0x40)가 있는 프레임 번호이다.
+const WHITE_BRIDGE_FRAMES = Object.freeze([58, 55, 49, 34, 52, 40, 25, 17, 0, 31, 46, 22, 28, 12, 7, 2]);
+// 지상 적의 이동 종류와 공중 적 중 벌룬 이동을 쓰는 이름이다. 훨리기그·맨 오 워는 원본 이동이 둥지를 요구해 이 모듈이 직접 옮긴다.
+const GROUND_KINDS = Object.freeze({ sunWalker: { worm: true }, windWalker: { walker: true }, rainWalker: { walker: true }, bulf: { bulf: true } });
+const BALLOONS = Object.freeze(['sunBalloon', 'windBalloon', 'rainBalloon']);
+// 벌룬 이동의 순항 고도, 신전에 닿은 적이 타다 사라지는 시간, 얼림 사건 번호, 비행체 프레임 간격, 재등록 표시이다.
+const CRUISE_HEIGHT = 44;
+const BURN_SECONDS = 0.6;
+const FROZEN_EVENT = 0x5105;
+const FLYER_FRAME_SECONDS = 0.08;
+const MOVE_POP_FLAGS = 0x40;
+// 가려진 구역의 몇 칸 위에서 공중 적이 나오는지이다.
+const AIR_SPAWN_ROWS = 8;
+// 슬롯의 TYPE·상태·수량·좌표·고도·프레임 위치와 사라진 상태 비트이다.
+const TYPE_AT = 10, STATE_AT = 11, QUANTITY_AT = 12, Y_AT = 18, HEIGHT_AT = 30, FRAME_AT = 36;
+const GONE = 3;
+
+// 자료의 경로점을 이동용 점과 방향으로 편다. 꺾이는 곳은 같은 점을 새 방향으로 한 번 더 넣어 제자리에서 돈다. (방향 0 북·2 동·4 남·6 서)
+export function keepIslandRoute(points) {
+    const route = { points: [], directions: [] };
+    // 이어지는 두 점마다 그 구간의 시작과 끝을 같은 방향으로 넣는다.
+    for (let index = 1; index < points.length; index += 1) {
+        const [fromX, fromY] = points[index - 1], [toX, toY] = points[index], direction = RawSquidNeighbors.direction(fromX, fromY, toX, toY);
+        route.points.push({ x: fromX, y: fromY }, { x: toX, y: toY }); route.directions.push(direction, direction);
+    }
+    return route;
+}
+
+// 모든 경로가 지나는 칸을 'x,y' 집합으로 돌려준다(갈래가 합쳐지는 칸은 한 번만 든다).
+export function keepIslandCells(paths) {
+    const cells = new Set();
+    for (const points of paths) for (let index = 1; index < points.length; index += 1) {
+        const [fromX, fromY] = points[index - 1], [toX, toY] = points[index], stepX = Math.sign(toX - fromX), stepY = Math.sign(toY - fromY);
+        // 구간의 시작 칸부터 끝 칸까지 한 칸씩 넣는다.
+        for (let x = fromX, y = fromY; ; x += stepX, y += stepY) { cells.add(`${x},${y}`); if (x === toX && y === toY) break; }
+    }
+    return cells;
+}
+
+// 스테이지 하나의 월드 처리이다.
+export class KeepIslandWorld {
+    // 세션 소유자, 시작 계획, 웨이브 진행, 살아 있는 적(SID → 기록), 강화 다리 SID, 신전 SID, 지난 프레임 시각이다.
+    #owner; #plan; #waves; #enemies = new Map(); #bridges = new Set(); #temple = 0; #last = null;
+    // 아직 월드에 나오기 전(생성 중)인 비행 적, 결과 통지 여부, 월드를 정리하는 중인지, 마지막 표시 값이다.
+    #creating = 0; #reported = false; #shown = { result: 0 }; #closed = false; #status = '';
+
+    constructor(owner, plan) {
+        this.#owner = owner; this.#plan = plan;
+        this.#waves = new KeepIslandWaves(plan.stage, plan.data.rules, { spawn: (enemy) => { this.#spawn(enemy); } });
+    }
+
+    // 웨이브 진행(화면·메뉴·시험이 읽는다)이다.
+    get waves() { return this.#waves; }
+    // 지금 살아 있는 적의 SID 목록이다.
+    get enemies() { return [...this.#enemies.keys()]; }
+    // 신전 SID 이다.
+    get temple() { return this.#temple; }
+    // 가려진 위쪽 칸 수이다.
+    get hiddenRows() { return this.#plan.stage.hiddenRows; }
+    // 적의 겉모습 단계 자료(기울기·색·크기)이다. 적이 아니면 null 이다.
+    look(sid) { return this.#enemies.get(sid)?.look ?? null; }
+
+    // 이 SID 가 적인지이다(생성 중인 적 포함).
+    isEnemy(sid) { return sid === this.#creating || this.#enemies.has(sid); }
+    // 피해와 사격을 막는 객체인지이다: 강화 다리, 가려진 구역 안의 적, 신전에 닿아 타는 적.
+    protects(sid) {
+        if (this.#bridges.has(sid)) return true;
+        const enemy = this.#enemies.get(sid);
+        return Boolean(enemy) && (enemy.burnUntil !== null || this.#view(sid).getFloat32(Y_AT, true) < this.hiddenRows);
+    }
+    // 가려진 구역에 걸치는 배치인지이다. 좌표는 발자국의 오른쪽 아래 칸이다.
+    hidesPlacement(query) { return this.#last !== null && query.y - this.#height(query.type) + 1 < this.hiddenRows; }
+
+    // 시작 배치를 놓고 월드의 관문을 연결한다. 간헐천·신전·워크샾·강화 다리 순서이다.
+    build() {
+        const o = this.#owner, { stage, data } = this.#plan, rules = data.rules;
+        // 간헐천마다 매장량을 자료의 값으로 바꾼다.
+        for (const [x, y, power] of stage.geysers) { const sid = this.#place(GEYSER, x, y, 0); this.#write(sid).setUint16(QUANTITY_AT, power, true); }
+        this.#temple = this.#place(TEMPLE, stage.temple[0], stage.temple[1], PLAYER);
+        for (const [name, [x, y]] of Object.entries(stage.workshops)) this.#place(this.#type(name), x, y, PLAYER);
+        const cells = keepIslandCells(stage.paths), spots = o.world.storage.spots;
+        const linked = (x, y) => cells.has(`${x},${y}`) || Boolean(spots[y * 256 + x] & 2); // 이웃 칸이 하얀 다리나 섬이면 잇는다.
+        // 섬 지면이 아닌 경로 칸마다 이웃에 맞는 강화 프레임의 다리를 놓는다.
+        for (const cell of cells) {
+            const [x, y] = cell.split(',').map(Number); if (spots[y * 256 + x] & 2) continue;
+            const mask = (linked(x, y - 1) ? 1 : 0) | (linked(x + 1, y) ? 2 : 0) | (linked(x, y + 1) ? 4 : 0) | (linked(x - 1, y) ? 8 : 0);
+            this.#bridges.add(this.#place(BRIDGE, x, y, PLAYER, WHITE_BRIDGE_FRAMES[mask]));
+        }
+        o.core.graph.rebuild(true);
+        o.hp.bindPrices(new Map(Object.entries(rules.prices).map(([name, price]) => [this.#type(name), price])));
+        o.hp.bindExclusion((sid) => this.isEnemy(sid) || this.#bridges.has(sid)); // 강화 다리를 회수해도 돈을 주지 않는다(삭제도 거부된다).
+        o.state.gunTargetState.excluded = (sid) => this.protects(sid);
+        o.world.bindDestroyGuard((sid) => this.#destroying(sid));
+        this.#last = o.core.processState.now; this.#publish();
+    }
+
+    // 게임 시각까지 진행한다. 일시 정지 중에는 시각이 그대로라 아무 일도 하지 않는다.
+    frame(now) {
+        if (this.#closed || this.#last === null) return;
+        this.#creating = 0;
+        const seconds = Math.max(0, now - this.#last); this.#last = now;
+        // 진행 중 목록이 바뀌므로 사본을 돈다.
+        for (const [sid, enemy] of [...this.#enemies]) this.#step(sid, enemy, now, seconds);
+        this.#waves.advance(seconds); this.#publish();
+        // 승패 안내는 다른 대화창이 열려 있으면 거부되므로 열릴 때까지 매 프레임 다시 요청한다.
+        if (this.#waves.finished && !this.#reported) this.#reported = this.#owner.outcome.event(this.#shown, 'result', true, this.#waves.phase === 'won' ? 'Succeeded' : 'Failed');
+    }
+
+    // 카운트다운을 건너뛰고 다음 웨이브를 시작한다. 카운트다운이 아니면 false 이다.
+    startNow() { const started = this.#waves.startNow(); if (started) this.#publish(); return started; }
+
+    // 월드를 떠날 때 관문을 모두 풀고 더 진행하지 않는다. 여러 번 불러도 된다.
+    dispose() {
+        if (this.#closed) return; this.#closed = true;
+        const o = this.#owner; o.world?.bindDestroyGuard(null); o.hp?.bindExclusion(null); o.hp?.bindPrices(null);
+        if (o.state?.gunTargetState) o.state.gunTargetState.excluded = null;
+        this.#enemies.clear(); this.#bridges.clear();
+    }
+
+    // 슬롯 읽기/쓰기 보기이다.
+    #view(sid) { const raw = this.#owner.core.pool.slot(sid); return new DataView(raw.buffer, raw.byteOffset, raw.byteLength); }
+    #write(sid) { const raw = this.#owner.core.pool.allocated(sid); return new DataView(raw.buffer, raw.byteOffset, raw.byteLength); }
+    // 유닛 이름의 TYPE 번호와 발자국 높이이다.
+    #type(name) { const type = this.#owner.assets.game.typeTable.find(name); if (!(type > 0)) throw new Error(`Keep Your Island Sacred 의 모르는 유닛: ${name}`); return type; }
+    #height(type) { return this.#owner.core.types[type]?.footY ?? 1; }
+    // 객체를 만들어 소유자와 프레임을 정하고 월드에 놓는다.
+    #place(type, x, y, owner, frame = null) {
+        const o = this.#owner, sid = o.world.create(type, 0);
+        if (frame !== null) this.#write(sid).setUint32(FRAME_AT, frame, true);
+        o.ownership.setOwner(sid, owner); o.world.pop(sid, x, y, 0); return sid;
+    }
+
+    // 적 하나를 경로 시작점(지상) 또는 가려진 구역 위쪽(공중)에 내보내고 이동을 시작한다.
+    #spawn({ unit, tier, path }) {
+        const o = this.#owner, { data, stage, difficulty } = this.#plan, base = data.units[unit], step = data.tiers[tier], type = this.#type(unit), record = o.core.types[type];
+        const route = keepIslandRoute(stage.paths[path]), air = base.kind === 'air', speed = base.speed * step.speed;
+        const foot = air ? { x: ((record.footX ?? 1) - 1) / 2, y: ((record.footY ?? 1) - 1) / 2 } : { x: 0, y: 0 };
+        const start = air ? { x: stage.paths[path][0][0] + foot.x, y: Math.max(4, stage.hiddenRows - AIR_SPAWN_ROWS) } : route.points[0];
+        const end = air ? { x: stage.temple[0] - 3.5 + foot.x, y: stage.temple[1] - 3.5 + foot.y } : route.points.at(-1);
+        const sid = o.world.create(type, 0); this.#creating = sid;
+        const enemy = { unit, air, speed, damage: Math.round(base.damage * step.damage), value: Math.floor(base.value * step.value), look: step.look, start, end, begin: o.core.processState.now, path: null, burnUntil: null };
+        this.#enemies.set(sid, enemy); this.#creating = 0;
+        o.ownership.setOwner(sid, ENEMY);
+        if (BALLOONS.includes(unit)) this.#write(sid).setUint8(HEIGHT_AT, CRUISE_HEIGHT);
+        o.world.pop(sid, start.x, start.y, 0);
+        setRawSquidHitPoints(o.core.pool, sid, Math.max(1, Math.round(base.hp * step.hp * data.rules.difficultyHp[difficulty])));
+        const kinds = GROUND_KINDS[unit] ?? (BALLOONS.includes(unit) ? { balloon: true } : null);
+        if (kinds) enemy.path = o.motion.paths.startFixed({ parent: sid, kinds, points: air ? [start, end] : route.points, directions: route.directions, speed, onArrive: () => { this.#arrive(sid, enemy); } });
+    }
+
+    // 적 하나의 프레임이다: 사라진 적 정리, 타는 시간, 얼림, 직접 나는 비행체의 이동을 처리한다.
+    #step(sid, enemy, now, seconds) {
+        const o = this.#owner;
+        if (this.#view(sid).getUint8(STATE_AT) & GONE) { this.#removed(sid, enemy); return; }
+        if (enemy.burnUntil !== null) { if (now >= enemy.burnUntil) o.world.destroy(sid, 0); return; }
+        if (enemy.path) { if (seconds > 0 && !enemy.air && o.core.processes.findEvent(sid, FROZEN_EVENT) !== null) enemy.path.runtime.delay(seconds); return; }
+        const length = Math.hypot(enemy.end.x - enemy.start.x, enemy.end.y - enemy.start.y), ratio = Math.min(1, (now - enemy.begin) * enemy.speed / length);
+        if (ratio >= 1) { this.#arrive(sid, enemy); return; }
+        const slot = this.#view(sid), frame = slot.getUint32(FRAME_AT, true), codes = o.core.frames[slot.getUint8(TYPE_AT)], code = codes.codes[frame], run = codes.run(code.side);
+        o.world.unpop(sid, 0);
+        // 현재 방향 글자의 프레임만 차례로 돌린다.
+        if (run.count > 1) this.#write(sid).setUint32(FRAME_AT, run.first + Math.floor(now / FLYER_FRAME_SECONDS) % run.count, true);
+        o.world.pop(sid, enemy.start.x + (enemy.end.x - enemy.start.x) * ratio, enemy.start.y + (enemy.end.y - enemy.start.y) * ratio, MOVE_POP_FLAGS);
+    }
+
+    // 신전에 닿은 적이다. 불이 붙은 채 잠시 뒤 사라지고 신전에 종류별 피해를 준다. 파괴 수에는 세지 않는다.
+    #arrive(sid, enemy) {
+        if (enemy.burnUntil !== null || this.#closed) return;
+        const o = this.#owner; enemy.burnUntil = o.core.processState.now + BURN_SECONDS;
+        o.particles?.addBurning(sid, 1);
+        if (this.#temple && !(this.#view(this.#temple).getUint8(STATE_AT) & GONE)) o.developerDamage(this.#temple, enemy.damage, 0, 0);
+    }
+
+    // 모든 삭제 앞의 관문이다. 강화 다리는 거부하고, 적과 신전은 집계한 뒤 그대로 삭제하게 둔다.
+    #destroying(sid) {
+        if (this.#closed) return false;
+        if (this.#bridges.has(sid)) return true;
+        const enemy = this.#enemies.get(sid);
+        if (enemy) this.#gone(sid, enemy);
+        else if (sid === this.#temple) this.#waves.templeLost();
+        return false;
+    }
+    // 관문을 거치지 않고 사라진 적도 한 번만 집계한다.
+    #removed(sid, enemy) { this.#gone(sid, enemy); }
+    // 적 하나를 목록에서 빼고 전투 파괴면 가치의 정해진 비율을 플레이어에게 준다.
+    #gone(sid, enemy) {
+        this.#creating = sid; // 이어지는 삭제 보상 판정에서도 적으로 남긴다.
+        this.#enemies.delete(sid);
+        if (enemy.burnUntil !== null) { this.#waves.enemyArrived(); return; }
+        this.#waves.enemyKilled();
+        const reward = Math.floor(enemy.value * this.#plan.data.rules.killRewardPercent / 100);
+        if (reward) this.#owner.hp.addSp(PLAYER, Math.fround(reward));
+    }
+
+    // 화면에 보일 값이 바뀌었을 때만 알린다.
+    #publish() {
+        const waves = this.#waves, status = { phase: waves.phase, wave: waves.wave + 1, waves: waves.waveCount, countdown: Math.ceil(waves.countdown), remaining: waves.remaining };
+        const text = JSON.stringify(status); if (text === this.#status) return;
+        this.#status = text; this.#plan.status?.(status);
+    }
+}

@@ -165,6 +165,8 @@ export class SquidReward {
     #hitPointAssertion = null;
     #creditWallet = null;
     #virtualCalls = 0;
+    #prices = null; // 이 월드에서만 쓰는 TYPE 별 가격이다(bindPrices). (2026-12-29 E3056)
+    #excluded = null; // 삭제 보상을 주지 않을 객체의 판정이다(bindExclusion). (2026-12-29 E3055)
 
     // 판본/크기·장부·저장소를 확인한다. 패치판 보상은 SP 저장소가 필요하다.
     constructor(pool, types, bookkeeping, state, store, hooks = {}) {
@@ -236,6 +238,7 @@ export class SquidReward {
     typeCostUnits(type) {
         const costs = this.#loadedCostTypes ?? this.#types;
         if (!Number.isInteger(type) || type < 0 || type >= costs.length) throw new RangeError('보상 로딩 비용표 번호 범위 오류');
+        const price = this.#prices?.get(type); if (price !== undefined) return price;
         const encoded = Math.fround(costs[type].cost ?? 0) + type * COST_BIAS;
         if (encoded < -2147483648 || encoded >= 2147483648) throw new RangeError('보상 패치 비용 표 범위 오류');
         return (Math.trunc(encoded) - type * COST_BIAS) | 0;
@@ -409,7 +412,20 @@ export class SquidReward {
     }
 
     // 0044c2f0: 계획한 지급을 SP 로 주고(로컬/다른 소유자 모두 패치판 SP 가산) 그 뒤 현재 샘 풀에 비용−지급을 더한다.
+    // 이 월드에서만 다른 가격을 쓸 TYPE 번호 → 정수 가격 표를 정한다. null 이면 모두 원래 가격이다. TYPE 자료를 고치지 않아 다른 미션에 남지 않는다. (2026-12-29 E3056)
+    bindPrices(prices) {
+        if (prices !== null && !(prices instanceof Map)) throw new TypeError('가격 표는 Map 이어야 합니다');
+        this.#prices = prices;
+    }
+
+    // excluded(sid) 가 true 인 객체는 보상과 간헐천 자원을 만들지 않는다. null 이면 모두 원래 규칙이다. 21차 캠페인의 적은 자료의 가치로 따로 지급하므로 쓴다. (2026-12-29 E3055)
+    bindExclusion(excluded) {
+        if (excluded !== null && typeof excluded !== 'function') throw new TypeError('보상 제외 판정은 함수여야 합니다');
+        this.#excluded = excluded;
+    }
+
     refund(sid, recipient, salvage) {
+        if (this.#excluded !== null && this.#excluded(sid) === true) return { applied: false, cost: 0, refund: 0 };
         const plan = this.plan(sid, recipient, salvage);
         if (!plan.applied) return plan;
         // 로컬 소유자는 0040eec0, 다른 소유자는 0041df80 이며 패치판에서는 같은 SP 가산 몸체다.

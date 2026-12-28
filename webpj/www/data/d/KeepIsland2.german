@@ -1,0 +1,36 @@
+﻿title = "Der gewundene Weg"
+
+[A.]
+<h2>Der gewundene Weg</h2>
+<p>
+Die Brücke ist nachgewachsen, länger und gewundener als zuvor.
+Jede Biegung gibt dir einen weiteren Ort zum Angreifen.
+<p>
+Die ersten Wellen sind schwach. Die späteren sind es nicht.
+Bereite dich vor, solange der Weg dir Zeit verschafft.
+
+$Button=Mission starten,DoNothing,0
+
+
+[Succeeded]
+<h2>Sieg!</h2>
+<p>
+Der gewundene Weg ist verstummt.
+Weit oben hat sich etwas viel Größeres in Bewegung gesetzt.
+<p>
+Spielzeit: %KEEP_TIME%<br>
+Zerstörte Feinde: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Mission verlassen,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,KeepIsland3
+
+
+[Failed]
+<h2>Niederlage!</h2>
+<p>
+Der Tempel ist gefallen, und die Kreaturen bedecken die Insel.
+Die weiße Brücke hat ihr Werk getan und verschwindet im Sturm.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]

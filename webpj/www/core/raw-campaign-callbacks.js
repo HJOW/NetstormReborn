@@ -70,7 +70,9 @@ export function generateCampaignWorldGeysers(owner) {
 // 원문 RawCampaignSession::RunBattleResources(00486bc0 의 현재 전역·장치 연결): 로그인 중이면 자연 반환하고, 스펠 만료 보충·SP 주기 지급·일반 간헐천 보충(단독 미션은 30초마다 전체 한 개 조건, 일반 전투는 3×3 구역)을
 // 같은 장기 전역(보조 전역·전투 옵션·Player 기록)과 실제 Pool/MayPlace/난수에 연결한다. send(packet)는 서버(9)로 가는 로컬 송신이다. 설치 전에도 호출할 수 있다(원문은 State8 준비 중 로그인 기한 관문의 자연 반환을 오류로 바꾸지 않는다).
 // 앱은 이 호출이 없어 단독 미션·스커미시의 간헐천 보충과 스펠 소비가 한 번도 일어나지 않았다. (2026-11-22 WB04-E1232)
+// 21차 캠페인은 간헐천을 처음 배치만 쓰고 보충하지 않으므로 이 처리를 건너뛴다(주문도 없다). (2026-12-29 E3056)
 export function runCampaignBattleResources(owner, send) {
+    if (owner.keepIsland) return;
     const aux = owner.gameplayGlobals.gameAux();
     const bounds = new RawWorldGeyserBounds({ // 같은 현재 모드/세계 크기/여백을 각 원문 읽기 위치에서 조회한다.
         get missionPost() { return owner.globals.missionPost; }, get mapLimit() { return owner.gameplayGlobals.worldCells().value; },

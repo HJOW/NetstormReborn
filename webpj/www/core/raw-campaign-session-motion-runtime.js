@@ -124,7 +124,7 @@ export class RawCampaignSessionMotionRuntime {
             commonHalt: (sid) => { this.#live(); if (!o.motion) throw new Error('현재 이동 연결 전 고갈된 캐리어 정지'); return o.motion.commonHalt(sid); },
         };
         fillMissing(transfer, 'goHome');
-        e.halt.carrierPickup = (sid) => { this.#live(); return o.carrierSteal.try(sid); };
+        e.halt.carrierPickup = (sid) => { this.#live(); return o.keepIsland?.isEnemy(sid) ? 10 : o.carrierSteal.try(sid); }; // 21차 캠페인의 적은 아무것도 줍지 않는다(10 = 계속 이동). (2026-12-29 E3057)
         o.carrierTransfer = new RawCarrierTransfer(c.pool, c.hash, c.types, () => s.assetState.readBoss(), () => o.globals.editor, () => o.playerState.battleOwner, s.carrierTransferState, transfer);
         e.halt.nuggetTransfer = (sid) => { this.#live(); return o.carrierTransfer.transfer(sid); };
         e.priest.neutralReturn = (sid) => { this.#live(); if (!o.priestPanic) throw new Error('사제 panic 실제 설치 전 호출'); o.priestPanic.run(sid); };
@@ -133,7 +133,7 @@ export class RawCampaignSessionMotionRuntime {
             if (!definition) throw new RangeError('경로 현재 TYPE 정의 범위');
             return { speed: kind === 70 || kind === 158 ? o.dudeSpeeds[kind].speed : requiredNumber(definition, 'speed'), turningSpeed: requiredNumber(definition, 'turningSpeed'), defaultFrame: definition.defaultFrame };
         };
-        e.path.crabHalt = (sid) => { this.#live(); return o.carrierSteal.halt(sid); };
+        e.path.crabHalt = (sid) => { this.#live(); return o.keepIsland?.isEnemy(sid) ? 10 : o.carrierSteal.halt(sid); }; // 21차 캠페인의 적 크랩은 크리스탈을 빼앗지 않는다. (2026-12-29 E3057)
         e.path.dudeHalt = (sid) => { this.#live(); return o.dudeBehavior.halt(sid); };
         e.path.dudeArrival = (sid) => { this.#live(); return o.dudeBehavior.arrival(sid); };
         e.path.soundId = (sid) => { this.#live(); const sound = typeString(o.assets.game.typeTable.definitions[c.pool.slot(sid)[10] - 70], 'stepSound'); return sound ? o.soundNames.lookup(sound) : 0; };

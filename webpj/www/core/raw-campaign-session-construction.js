@@ -148,6 +148,7 @@ export class RawCampaignSessionConstruction {
     // 현재 실제 파이프라인에 Player/방향 동맹/Graph·섬 기록을 원문 소비 위치로 공급한다.
     mayPlace(query) {
         this.#live(); const o = this.#owner; const c = o.core;
+        if (o.keepIsland?.hidesPlacement(query)) return false; // 21차 캠페인의 가려진 구역에는 아무것도 놓지 못한다. (2026-12-29 E3055)
         if (o.services.constructionGlobals) return o.services.constructionGlobals.placement().mayPlace(query, o.playerRecords, o.state.constructionState);
         // 일반 Fort 초기 배치도 실제 전체 파이프라인을 선택할 수 있다. 장치가 없는 기존 호출의 물리 관문은 유지한다.
         if (!o.gameplayPipeline && typeof o.services.prepareGameplayPlacement === 'function') o.services.prepareGameplayPlacement(o);

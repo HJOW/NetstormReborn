@@ -30,5 +30,6 @@ export function presentCameraTarget(target, globals, hooks = {}) {
     const maximumY = worldLimit(globals.worldCells.value, 11, globals.height.value);
     target.pixels[0] = limit(target.pixels[0], maximumX);
     target.pixels[1] = limit(target.pixels[1], maximumY);
+    if (target.minimumY && target.pixels[1] < target.minimumY) target.pixels[1] = target.minimumY; // 21차 캠페인의 가려진 위쪽 구역이다(평소 0). (2026-12-29 E3055)
     need(hooks.commit)();
 }

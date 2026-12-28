@@ -192,6 +192,8 @@ import { ModWorker, validateModPackageIsolated } from './modding/mod-worker.js';
 import { MOD_LIMITS } from './modding/mod-api.js';
 import { ModPanel, MOD_PANEL_TARGET, modPanelTexts } from './ui/mod-panel.js';
 import { PRODUCT_RESET_ALL_CONFIRMED_TARGET, PRODUCT_RESET_ALL_TARGET } from './assets/product.js';
+import { KEEP_ISLAND_DATA_PATH, createKeepIslandFileSource, findKeepIslandStage, isKeepIslandMissionName, keepIslandDifficultyIndex, keepIslandTechnology, makeKeepIslandWorldFort, parseKeepIslandStages } from './core/keep-island-setup.js';
+import { KEEP_ISLAND_NEXT_WAVE_TARGET, fillKeepIslandResult, keepIslandStatusText, readKeepIslandTexts } from './core/keep-island-text.js';
 import { createCanvasGlyphRasterizer } from './platform/glyph-rasterizer.js';
 import { MainMenuScreen, drawMainMenuBackground } from './ui/main-menu.js';
 import { ClientGumpRoot } from './ui/client-gump-root.js';
@@ -766,6 +768,8 @@ export class Netstorm {
         this._quitPromise = null; this._hostQuitPending = false; this._hostResetPending = false;
         // 12차 스커미시의 현재 월드 계획(시작 섬 fort 바이트·중앙섬 기록·맵 크기)이다. 스커미시가 아닌 미션을 시작하면 비운다. 세션이 미션 Start 때 services.ai.skirmishWorld 로 읽는다. (2026-11-20 WB04-E1105)
         this._skirmishPlan = null;
+        // 21차 캠페인의 현재 스테이지 계획·화면 표시 값·표시 줄이다. 다른 미션을 시작하면 계획을 비운다. (2026-12-29 E3056)
+        this._keepIslandPlan = null; this._keepIslandStatus = null; this._keepIslandGump = null; this._keepIslandTexts = null;
         // 메인 메뉴 무활동(45초) 감시 상태다. armed 가 false 이면 다음 메인 메뉴 프레임에서 기한을 새로 잡는다. (2026-11-20 WB04-E1092)
         this._mainMenuActivity = { armed: false, deadline: 0, pointer: { x: 0, y: 0 } };
         // 실제 미션 Guide는 자산과 장기 저장소가 준비된 뒤 생성한다.
@@ -1463,12 +1467,14 @@ export class Netstorm {
             // 편집 Test Battle에서 월드를 교체해도 Guide의 모드로 기존 AI 전략을 유지한다.
             testBattle: () => Boolean(this._clientGuide?.current()?.runtime.mode64),
             // 12차 스커미시: 세션이 미션 Start 때 읽는 월드 계획이다(일반 미션은 null). (2026-11-20 WB04-E1105)
-            skirmishWorld: () => this._skirmishPlan };
+            skirmishWorld: () => this._skirmishPlan,
+            // 21차 캠페인: 세션이 미션 Start 때 읽는 스테이지 계획이다(다른 미션은 null). (2026-12-29 E3056)
+            keepIsland: () => this._keepIslandPlan };
         bindCampaignAiClientServices({ configuration: () => this._gameData, languageNumber: () => originalLanguageNumber(this._gameData?.language ?? this.options.language),
             translate: (text) => this._resources.translate(text), encodeDisplayText: (text) => displayTextCodec.encode(text),
             decodeDisplayText: (bytes) => displayTextCodec.decode(bytes), chatChannels: () => this._clientChatChannels,
             // 데모와 편집기의 Test Battle은 쉬움 계열의 플레이어·동맹 가산에서 뺀다. (2026-12-27 E3038)
-            friendlyMission: () => { const runtime = this._clientGuide?.current()?.runtime; return Boolean(runtime) && !runtime.gate.demo && !runtime.mode64; } }, services.ai);
+            friendlyMission: () => { const runtime = this._clientGuide?.current()?.runtime; return Boolean(runtime) && !runtime.gate.demo && !runtime.mode64 && !this._keepIslandPlan; } }, services.ai);
         // 섬 피격·사제 방어와 생산 자금 안내는 같은 현재 Tell 창을, Factory 연구 도움말(0x03000080 kind=0)은 현재 도움말 창을 사용한다. (2026-11-24 WB04-E1328: 누락된 factoryHelp·removeConnectionStatus·templateStateBytes 연결)
         services.factoryTell = (section) => this._openTell(section);
         services.factoryHelp = (section) => { this._closeCampaignPopups(); this._openHelp(section); };
@@ -2051,6 +2057,8 @@ export class Netstorm {
             screenMode: () => this._hostScreenMode(),
             // 웹은 빈 목록이며 호스트가 제공한 선택 항목만 게임 Options에 전달한다.
             hostOptions: () => this.platform.extensions.invoke('presentation.options', () => [], this),
+            // 21차 캠페인의 Game 메뉴 행이다. 카운트다운 중에만 고를 수 있고, 다른 미션에는 없다. (2026-12-29 E3056)
+            nextWave: () => this._keepIslandPlan ? { label: this._keepIslandText('textNextWave'), target: KEEP_ISLAND_NEXT_WAVE_TARGET, enabled: this._keepIslandStatus?.phase === 'countdown' } : null,
             enabled: (code) => WIRED_MENU_COMMANDS.has(code >>> 0) || (this._canQuit() && [0x02000001, 0x02000094].includes(code >>> 0)) || ((code >>> 0) === 0x02000049 && this.platform.extensions.invoke('presentation.technicalHelpAvailable', () => false)), configEnabled: () => true, storeText: (value) => this._clientChatWindows.store(value),
             // 호스트에 기술 도움말이 없으면 웹의 기존 제외 상태를 유지한다.
             about: () => this._resources.translate('About'), technicalHelp: () => Number(this.platform.extensions.invoke('presentation.technicalHelpAvailable', () => false)), width: () => this._layout.logicalWidth,
@@ -2707,6 +2715,7 @@ export class Netstorm {
 
     // 미션/State/Client 반납 전에 실제 표시 줄과 장기 루트 참조를 함께 정리한다.
     _clearCampaignTutorialObjective() {
+        this._keepIslandGump?.clear(); this._keepIslandGump = null; // 21차 캠페인의 위쪽 표시 줄도 같은 루트에 있다. (2026-12-29 E3056)
         if (!this._campaignTutorialObjective) return;
         this._campaignTutorialObjective.clear(); this._campaignTutorialObjective = null;
         this._clientRenderer?.invalidateAll();
@@ -2728,12 +2737,30 @@ export class Netstorm {
         if (this._campaignTutorialObjective.sync(key ? this._resources.translate(key) : '', world?.mapView() ?? root.mapView(), colors.basic[7], colors.basic[0])) this._clientRenderer.invalidateAll();
     }
 
+    // 21차 캠페인의 화면 문구 틀을 현재 언어의 목록 대본에서 읽는다. 목록 창을 거치지 않고 시작해도 같으며, 언어가 바뀌면 다시 읽는다. (2026-12-29 E3056)
+    _keepIslandText(key) {
+        const data = this._gameData;
+        if (this._keepIslandTexts?.data !== data || this._keepIslandTexts.language !== data.language) this._keepIslandTexts = { data, language: data.language, values: readKeepIslandTexts(data) };
+        return this._keepIslandTexts.values[key] ?? '';
+    }
+
+    // 21차 캠페인의 웨이브 번호와 카운트다운(또는 남은 적)을 지도 위쪽 가운데에 표시한다. 안내 창이나 메뉴가 열려 있으면 지운다. (2026-12-29 E3056)
+    _updateKeepIslandStatus() {
+        const root = this._clientGump, status = this._keepIslandStatus, ui = this._campaignProduction?.ui;
+        if (!root || (!this._keepIslandPlan && !this._keepIslandGump)) return;
+        const visible = this._keepIslandPlan && status && this._campaignDisplayActive() && !this._mainMenu?.dialog && !root.lifetimeState().currentDialog && !this._clientHtml?.window.instances
+            && !ui?.knowledge()?.isOpen() && !ui?.gameMenu()?.isOpen();
+        this._keepIslandGump ??= new TutorialObjectiveGump(root, this._resources.fonts, { top: true });
+        const colors = this._clientPaletteScreen.colors(), text = visible ? keepIslandStatusText(status, (key) => this._keepIslandText(key)) : '';
+        if (this._keepIslandGump.sync(text, this._campaignWorld?.mapView() ?? root.mapView(), colors.basic[7], colors.basic[0])) this._clientRenderer.invalidateAll();
+    }
+
     // 현재 미션의 준비·DIB 합성·구름 정리·표시를 원본 순서로 한 번 실행한다.
     _drawCampaignRendererFrame() {
         const world = this._campaignWorld, screen = this._clientPaletteScreen, renderer = this._clientRenderer;
         const clouds = this._clientKencloud, game = this._clientGameplay, data = this._gameData, gump = this._clientGump;
         if (!world || world.connecting || !screen || !renderer || !clouds || !game || !data || !gump || !this._clientRendererFrame || !this._clientRandom) throw new Error('미션 Renderer 출력의 현재 장치 수명 오류');
-        this._updateCampaignTutorialObjective();
+        this._updateCampaignTutorialObjective(); this._updateKeepIslandStatus();
         const camera = game.camera();
         const drawing = new CampaignRendererDrawing({ world, screen, camera: camera.snapshot(), globals: this._clientRendererFrame,
             clouds, files: data.files, config: data, random: this._clientRandom.game, denominator: camera.denominator(), clearOutsideMap: true,
@@ -2744,6 +2771,8 @@ export class Netstorm {
                 gump.draw(token, state, new GumpPixelTarget(pixels, pitch, height, state));
             } });
         this._prepareCampaignRendererFrame(); screen.setClip(0, 0, screen.width, screen.height);
+        // 일그러진 적은 원래 상자를 넘치고 서 있어도 모양이 바뀌므로 지난 자리와 새 자리를 매번 다시 그린다. (2026-12-29 E3057)
+        world.factoryDisplay().distortion()?.invalidate((rect) => renderer.invalidate(rect, 0), camera.snapshot().pixels, world.session().keepIsland()?.enemies ?? []);
         const pixels = screen.lock();
         try { renderer.draw(pixels, screen.pitch, 0, drawing); } finally { screen.unlock(); }
         clouds.cleanDirty(); renderer.present((rect) => screen.update(rect)); clouds.worldRedraw().value = 0;
@@ -3340,6 +3369,8 @@ export class Netstorm {
     _presentTellBody(target, presented) {
         // 실제 호스트의 편집 목록 본문을 기존 Tell 파서에 전달한다.
         presented = this.platform.extensions.invoke('presentation.editor', (body) => body, presented, String(target), this._gameData?.language);
+        // 21차 캠페인의 승리 창에 이번 판의 플레이 시간과 파괴한 적 수를 넣는다. (2026-12-29 E3056)
+        if (this._keepIslandPlan) presented = fillKeepIslandResult(presented, this._campaignWorld?.session()?.keepIsland()?.waves ?? null);
         const skirmish = this._skirmishScreenBody(target), name = String(target).toLowerCase(); // 실제 전체 대상 이름과 스커미시 전용 본문이다.
         if (skirmish !== null && skirmish !== undefined) return skirmish;
         if (name === PRODUCT_RESET_ALL_TARGET.toLowerCase()) return this.platform.extensions.invoke('presentation.resetAll', (body) => body, presented, this._gameData?.language);
@@ -3565,6 +3596,8 @@ export class Netstorm {
         // 난이도 선택은 메인 메뉴에서만 저장한다. 미션 중의 오래된 메뉴/직접 Tell도 같은 관문에서 막는다.
         const difficulty = parseDifficultyTarget(name);
         if (difficulty !== null) { if (!this._campaignWorld && !this._clientGuide?.current()) this._settings?.set('difficulty', availableDifficulty(difficulty, readDifficultyUnlocks((key) => this._settings?.get(key)))); this._displayDirty = true; return true; }
+        // 21차 캠페인의 "다음 웨이브 바로 시작" 이다. 창을 열지 않으며 카운트다운이 아니면 아무것도 하지 않는다. (2026-12-29 E3056)
+        if (String(name) === KEEP_ISLAND_NEXT_WAVE_TARGET) { this._campaignWorld?.session()?.keepIsland()?.startNow(); this._displayDirty = true; return true; }
         // 스커미시 설정 변경(`Patch1101.SkirmishSet(...)`)은 창 없이 설정에 쓰고 알맞은 화면을 다시 연다. 시작(`Patch1101.SkirmishStart`)은 창 없이 미션 시작으로 간다(cpppj UberGump TryTell). (2026-11-20 WB04-E1102)
         const skirmish = parseSkirmishTarget(name);
         if (skirmish.kind === 'set' || skirmish.kind === 'start') {
@@ -3735,6 +3768,7 @@ export class Netstorm {
     _markSkirmishRun(name) {
         const skirmish = isSkirmishMissionName(name);
         if (!skirmish) this._skirmishPlan = null;
+        this._keepIslandPlan = null; this._keepIslandStatus = null; // 21차 캠페인은 이 호출 뒤에 자기 계획을 넣는다. (2026-12-29 E3056)
         this._gameData?.set('skirmishRun', skirmish ? '1' : '0', { silent: true });
     }
 
@@ -3947,6 +3981,7 @@ export class Netstorm {
     // 인자는 먼저 별칭을 풀어 쓴다: Priest Training 7 완료 안내의 Training Menu 단추가 가리키는 원본 오타 `BC1Menu` 는 bc1menu76 으로 연결한다. (2026-11-23 WB04-E1245)
     _beginCampaignFromDialog(argument) {
         const name = resolveMissionBeginName(argument);
+        if (isKeepIslandMissionName(name)) return this._startKeepIsland(name);
         const listed = /^tutorial[1-6]$/iu.test(name) || ['thewarbegins', 'masterofwhirligigs', 'savetheisland', 'fragilefortune', 'thunderingpower', 'dissolvedalliance', 'thenoose', 'rainvsrain', 'runforit', 'guardmyback', 'surrounded', 'breakingthrough', 'totherescue', 'vicious', 'enemyterritory', 'finalconfrontation', 'bc1menu76', 'bc2bridging76', 'bc3acid_bar76', 'bc4bow_rush76', 'bc5walkers76', 'bc6mows76', 'bc7sun_bars76', 'bc8fury76', 'bc9ssun_bars76'].includes(name.toLowerCase());
         // 목록 밖의 이름(사용자 제작 미션)은 호스트가 파일 읽기 함수를 줄 때만 시작한다. 웹에는 그런 파일이 없어 안내만 남긴다. (2026-12-25 E3020)
         const source = listed ? null : this.platform.extensions.invoke('campaign.missionSource', () => null, this, name);
@@ -3956,6 +3991,30 @@ export class Netstorm {
         if (this._campaignWorld || this._clientGuide.current()) this._leaveCampaignMission();
         this._markSkirmishRun(name);
         this._lastCampaignMission = { name, demo: 0, mode: 0, source }; this._clientGuide.begin(name, 0, 0, source); return true;
+    }
+
+    // 21차 캠페인의 스테이지를 시작한다. 기준 fort 가 스커미시 묶음에 있어 비동기로 받으며, 받는 동안 진행 창을 유지한다. 시작을 예약했으면 true 이다. (2026-12-29 E3056)
+    _startKeepIsland(name) {
+        if (!this._assetLoader || !this._gameData) throw new Error('Keep Your Island Sacred 시작에 필요한 자료 누락');
+        if (!this._clientGuide || this._state !== AppState.MAIN_MENU) throw new Error('미션 시작의 현재 Guide·메뉴 수명 누락');
+        const loading = this._missionLoadingWindow, close = () => { if (loading && this._missionLoadingWindow === loading) this._closeMissionLoading(); };
+        this._beginKeepIsland(name, loading).then((started) => { if (!started) close(); })
+            .catch((error) => { close(); reportGameError('keep-island-start', error, { state: this._state }); });
+        return true;
+    }
+
+    // 스테이지 계획(자료·난이도·표시 통지)과 대본·월드 파일 읽기를 만들고 미션을 시작한다. 받는 사이 메뉴를 떠났거나 진행 창이 바뀌었으면 시작하지 않는다. (2026-12-29 E3056)
+    async _beginKeepIsland(name, loading = null) {
+        const generation = this._loadGeneration, bundle = await this._assetLoader.loadBundle(SKIRMISH_BUNDLE);
+        if (generation !== this._loadGeneration || !this._clientGuide || this._state !== AppState.MAIN_MENU || (loading && this._missionLoadingWindow !== loading)) return false;
+        const files = this._gameData.files, data = parseKeepIslandStages(files.read(KEEP_ISLAND_DATA_PATH)), stage = findKeepIslandStage(data, name);
+        const source = createKeepIslandFileSource({ data, stage, technology: keepIslandTechnology(createFortTypes(this._gameAssets.typeTable).records, data.rules), emptyWorld: makeKeepIslandWorldFort(bundle.get('d/FWOS9.fort'), stage),
+            pathSpec: (key, value) => this._gameData.pathSpec(key, value), read: (path) => files.read(path) });
+        if (this._campaignWorld || this._clientGuide.current()) this._leaveCampaignMission();
+        if (loading && this._missionLoadingWindow === loading && !this._mainMenu?.dialog) this._mainMenu.setDialog(loading);
+        this._markSkirmishRun(stage.id);
+        this._keepIslandPlan = { data, stage, difficulty: keepIslandDifficultyIndex(this._settings?.get('difficulty')), status: (status) => { this._keepIslandStatus = status; this._displayDirty = true; } };
+        this._lastCampaignMission = { name: stage.id, demo: 0, mode: 0, source }; this._clientGuide.begin(stage.id, 0, 0, source); return true;
     }
 
     // 메인 메뉴를 45초 동안 건드리지 않으면 Auto-Demo 옵션이 켜진 경우 DemoStormRages 데모를 시작한다(원본 `004cee80` 무활동 감시). 대화창·펼침 메뉴가 열려 있거나 포인터가 움직이면 기한을 다시 잡고, 미션 중에는 감시를 해제해 돌아올 때 새로 잡는다. (2026-11-20 WB04-E1092)

@@ -1,0 +1,22 @@
+title = "Keep Your Island Sacred"
+textWave = "Wave %1 of %2"
+textCountdown = "Next wave in %1"
+textEnemies = "Enemies left: %1"
+textNextWave = "Start Next Wave Now"
+
+[Overview]
+<background="nsstart">
+<h2>{KeepIsland.title}</h2>
+<p>
+A white bridge reaches down from the storm.
+Twisted creatures walk it, and your temple is all they want.
+Hold the island until the last wave has passed.
+
+$Checked=1 First Footsteps,MissionBegin,KeepIsland1,{DoneKeepIsland1},1
+$Checked=2 The Winding Road,MissionBegin,KeepIsland2,{DoneKeepIsland2},{DoneKeepIsland1}
+$Checked=3 The Long March,MissionBegin,KeepIsland3,{DoneKeepIsland3},{DoneKeepIsland2}
+$Checked=4 Two Roads One Temple,MissionBegin,KeepIsland4,{DoneKeepIsland4},{DoneKeepIsland3}
+$Checked=5 No Time to Breathe,MissionBegin,KeepIsland5,{DoneKeepIsland5},{DoneKeepIsland4}
+$Checked=6 Four Winds of Ruin,MissionBegin,KeepIsland6,{DoneKeepIsland6},{DoneKeepIsland5}
+
+$Button=Back,Tell,UCampaign

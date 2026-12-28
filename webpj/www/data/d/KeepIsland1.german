@@ -1,0 +1,36 @@
+﻿title = "Die ersten Schritte"
+
+[A.]
+<h2>Die ersten Schritte</h2>
+<p>
+Die Wolken haben sich geteilt, und eine weiße Brücke berührt dein Ufer.
+Nichts kann sie zerstören. Die ersten Schritte sind schon zu hören.
+<p>
+Baue deine Verteidigung am Weg, bevor die Kreaturen eintreffen.
+Fällt der Tempel, fällt auch die Insel.
+
+$Button=Mission starten,DoNothing,0
+
+
+[Succeeded]
+<h2>Sieg!</h2>
+<p>
+Die ersten Kreaturen sind fort, und der Tempel steht noch.
+Doch die weiße Brücke ist nicht verschwunden. Sie wächst weiter.
+<p>
+Spielzeit: %KEEP_TIME%<br>
+Zerstörte Feinde: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Mission verlassen,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,KeepIsland2
+
+
+[Failed]
+<h2>Niederlage!</h2>
+<p>
+Der Tempel ist gefallen, und die Kreaturen bedecken die Insel.
+Die weiße Brücke hat ihr Werk getan und verschwindet im Sturm.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]

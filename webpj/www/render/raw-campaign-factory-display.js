@@ -210,9 +210,14 @@ export class RawCampaignFactoryDisplay {
                 return this.#statusSlots;
             },
         };
-        const hooks = target.hooks(rules); const shape = hooks.shape; hooks.virtualDraw = (object, point) => this.#additional(object, point, shape, bridge, meta);
+        const hooks = target.hooks(rules), distorted = this.#distortion?.of(sid) ?? null; if (distorted) hooks.shape = (item) => { target.drawDistorted(item, distorted); }; // 21차 캠페인의 적 (2026-12-29 E3057)
+        const shape = hooks.shape; hooks.virtualDraw = (object, point) => this.#additional(object, point, shape, bridge, meta);
         new SpriteDraw(core.pool, core.types, this.#views, state, hooks).draw(entry);
     }
+    // 21차 캠페인의 적 겉모습(KeepIslandDistortion)을 연결한다. 연결하지 않은 다른 미션의 그리기는 그대로다. (2026-12-29 E3057)
+    #distortion = null; #logical = null;
+    bindDistortion(distortion) { this.#distortion = distortion; if (this.#logical) distortion?.setPalette(this.#logical); }
+    distortion() { return this.#distortion; }
     // 현재 메타 장치만 설치하며 설치 자체는 그림/선택을 실행하지 않는다.
     bindMetaPixels(draw) { if (typeof draw !== 'function') throw new TypeError('현재 메타 선택 픽셀 장치 누락'); this.#metaPixels = draw; return () => { if (this.#metaPixels === draw) this.#metaPixels = null; }; }
     // 통합kind0/지형 목록은 같은 현재 카메라/로컬소유자/메뉴값과 실제 추가Draw 장치를 사용한다.
@@ -226,7 +231,7 @@ export class RawCampaignFactoryDisplay {
     }
     // 현재 파일 명명색과 고정 lookup 입력/실제 캐시9표의 용도를 분리한다.
     setPalette(palette, colorSortLogical = [], colorMaps = null) {
-        const logical = cursorDisplayLogicalPalette(palette); const named = buildPaletteColorTable(logical); const fixed = () => colorSortLogicalInput(colorSortLogical, logical);
+        const logical = cursorDisplayLogicalPalette(palette); this.#logical = logical; this.#distortion?.setPalette(logical); const named = buildPaletteColorTable(logical); const fixed = () => colorSortLogicalInput(colorSortLogical, logical);
         this.#colors = colorMaps ? { bright: colorMaps[4].slice(), dead: colorMaps[6].slice(), shadow: colorMaps[7].slice() } : buildSpriteColorMaps(fixed()); this.#state.barBackground = named.basic[0];
         if (colorMaps) this.#intense = colorMaps[0].slice();
         else { const independent = new ClientColorSortInput(); independent.capture(fixed()); this.#intense = independent.rebuild(named.basic[1])[0].slice(); }

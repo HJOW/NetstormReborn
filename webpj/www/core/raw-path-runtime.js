@@ -255,6 +255,12 @@ export class RawPathRuntime {
         }
     }
 
+    // 모든 꼭짓점 시각을 seconds 만큼 늦춘다. 얼어 있는 동안 멈춘 시간만큼 뒤로 미뤄 녹은 뒤 건너뛰지 않게 한다. 원본에 없는 11.01 추가이며 21차 캠페인의 적만 쓴다. (2026-12-29 E3055)
+    delay(seconds) {
+        // 꼭짓점마다 같은 시간을 더한다.
+        for (let index = 0; index < this.count; index += 1) this.#view.setFloat64(PATH_LAYOUT.times + index * 8, this.time(index) + seconds, true);
+    }
+
     // 0048a330: 도착 시각보다 빠를 때만 보간하며 원본 currentPathVert 를 한 번씩만 전진한다. 짝수 전환에서 현재 부모 위치의 발소리를 요청한다. (2026-11-08 WB04-E98)
     step(now, parent, observation, stepSound) {
         const result = { position: { x: parent.x, y: parent.y }, angle: this.angle, finished: false };

@@ -15,6 +15,7 @@ import { gameMenuCommandValue } from './game-menu-commands.js';
 import { createCameraHomeState } from './camera-home.js';
 import { RawCampaignSession } from './raw-campaign-session.js';
 import { RawCampaignFactoryDisplay } from '../render/raw-campaign-factory-display.js';
+import { KeepIslandDistortion } from '../render/keep-island-distortion.js';
 import { cursorDisplayLogicalPalette } from '../render/raw-campaign-cursor-display.js';
 import { traceSpecialPointer } from '../ui/special-pointer-trace.js';
 
@@ -100,6 +101,11 @@ export class CampaignGameWorld {
     isLive() { return !this.#disposed && Boolean(this.#session); }
     // 같은 실제 Session을 빌린다. 외곽이 더 오래 살아야 한다.
     session() { return this.#live(); }
+    // 21차 캠페인의 시작 배치를 놓고 적의 일그러진 그리기를 연결한다. 다른 미션에서는 아무 일도 하지 않는다. (2026-12-29 E3057)
+    buildKeepIslandWorld() {
+        const session = this.#live(); session.buildKeepIslandWorld(); const island = session.keepIsland();
+        if (island) this.#factoryDisplay.bindDistortion(new KeepIslandDistortion(session.core(), this.#assets.shapes, (sid) => island.look(sid)));
+    }
     // 같은 Session의 풀·자산·신전 그림을 빌리는 표시기다.
     factoryDisplay() { this.#live(); return this.#factoryDisplay; }
     // World와 Session이 함께 쓰는 Client 카메라다.
@@ -137,6 +143,8 @@ export class CampaignGameWorld {
     resetCampaignCamera() {
         const session = this.#live(); this.#cameraHome.width = this.#width; this.#cameraHome.height = this.#height;
         session.resetCamera(this.#cameraHome, () => this.#commitCamera());
+        // 21차 캠페인은 사제가 없어 원본 규칙이 지도 한가운데를 고른다. 지킬 신전에서 시작한다. (2026-12-29 E3057)
+        const temple = session.keepIsland()?.temple; if (temple) this.centerOnObject(temple);
     }
     // 외곽이 Session을 공개한 뒤 같은 World의 비동기 로컬 연결을 시작한다.
     startLocalConnection() {

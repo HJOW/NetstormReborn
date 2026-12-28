@@ -18,6 +18,8 @@ import { XlatTable } from '../www/assets/xlat.js';
 // 각 언어에서 원본 영어 자료와 같은 실행 입력을 사용한다.
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
 const menuFiles = readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path));
+// 21차 캠페인의 언어별 대본 일곱 개는 공용 번역 묶음과 다른 폴더에서 오므로 따로 센다. (2026-12-29 E3055)
+const isKeepIsland = (entry) => /^d\/KeepIsland[1-6]?\./u.test(entry.path ?? entry);
 const english = GameData.build({ files: menuFiles, language: 'english', product: false });
 
 test('6개 언어 선택/자동감지/저장과 원문 번호는 기존 세 언어 설정을 보존한다', () => {
@@ -43,7 +45,7 @@ for (const language of EUROPEAN_LANGUAGES) {
     const localized = GameData.build({ files: new Map([...menuFiles, ...support.languageFiles]), language, product: false });
 
     test(`${language}:43본문과 번역표는 공통 원천과 바이트가 같고 UTF-8이다`, () => {
-        assert.equal(entries.length, 44);
+        assert.equal(entries.filter((entry) => !isKeepIsland(entry)).length, 44); assert.equal(entries.filter(isKeepIsland).length, 7);
         for (const entry of entries) {
             assert.deepEqual(Buffer.from(files.get(entry.path)), fs.readFileSync(path.join(REPO_ROOT, entry.source)), entry.path);
             assert.doesNotThrow(() => new TextDecoder('utf-8', { fatal: true }).decode(files.get(entry.path)));
@@ -51,7 +53,7 @@ for (const language of EUROPEAN_LANGUAGES) {
     });
 
     test(`${language}:32미션의 실행 헤더를 보존하고 누락 본문은 영어로 읽는다`, () => {
-        const missions = entries.filter(({ path: name }) => !/^d\/(?:offical|tell\.|config\.|help\.|xlat\.)/u.test(name));
+        const missions = entries.filter(({ path: name }) => !isKeepIsland(name) && !/^d\/(?:offical|tell\.|config\.|help\.|xlat\.)/u.test(name));
         assert.equal(missions.length, 32);
         for (const { path: file } of missions) {
             const name = path.basename(file, `.${language}`), actual = new MissionScript(localized, name), original = new MissionScript(english, name);

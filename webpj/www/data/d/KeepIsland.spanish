@@ -1,0 +1,22 @@
+﻿title = "Protege tu isla sagrada"
+textWave = "Oleada %1 de %2"
+textCountdown = "Próxima oleada en %1"
+textEnemies = "Enemigos restantes: %1"
+textNextWave = "Iniciar la próxima oleada"
+
+[Overview]
+<background="nsstart">
+<h2>{KeepIsland.title}</h2>
+<p>
+Un puente blanco desciende de la tormenta.
+Criaturas deformes lo cruzan, y solo quieren tu templo.
+Defiende la isla hasta que pase la última oleada.
+
+$Checked=1 Primeros pasos,MissionBegin,KeepIsland1,{DoneKeepIsland1},1
+$Checked=2 El camino sinuoso,MissionBegin,KeepIsland2,{DoneKeepIsland2},{DoneKeepIsland1}
+$Checked=3 La larga marcha,MissionBegin,KeepIsland3,{DoneKeepIsland3},{DoneKeepIsland2}
+$Checked=4 Dos caminos un templo,MissionBegin,KeepIsland4,{DoneKeepIsland4},{DoneKeepIsland3}
+$Checked=5 Sin tiempo para respirar,MissionBegin,KeepIsland5,{DoneKeepIsland5},{DoneKeepIsland4}
+$Checked=6 Los cuatro vientos de la ruina,MissionBegin,KeepIsland6,{DoneKeepIsland6},{DoneKeepIsland5}
+
+$Button=Volver,Tell,UCampaign

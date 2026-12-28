@@ -59,6 +59,7 @@ export class ClientGameMenuBar {
         // 실제 호스트의 전체화면 상태만 전달한다. 웹은 null을 제공해 기존 행을 유지한다.
         if (typeof devices.screenMode === 'function') menus.screenMode = () => devices.screenMode();
         // 호스트 전용 선택 행은 제공자가 있을 때만 같은 Options 작성기에 전달한다.
+        if (typeof devices.nextWave === 'function') menus.nextWave = () => devices.nextWave(); // 21차 캠페인의 Game 행 (2026-12-29 E3056)
         if (typeof devices.hostOptions === 'function') menus.hostOptions = () => devices.hostOptions();
         // 호스트가 같은 작성기에 추가 부모를 연결한 경우만 빌린다. 기본 웹은 기존 부모를 그대로 만든다.
         const parents = devices.createMenus?.(menus) ?? new RawGameMenus(menus);

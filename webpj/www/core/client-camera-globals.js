@@ -27,7 +27,8 @@ export class ClientCameraGlobals {
     // 논리 Native Renderer 의 별도 앞 64BYTE(전역 snapshot 과 주소가 같지 않음)이다.
     #rendererView = new CameraView();
     // 원문 +48/+4c(한계), +50/+54(다음 픽셀 원점), +58(다음 배율)이며 현재 view 와 독립이다.
-    #target = { limits: new Int32Array(2), pixels: new Int32Array(2), zoom: 0 };
+    // minimumY 는 카메라 위쪽 끝이 더 올라가지 못하는 픽셀이다. 원본에는 없는 11.01 추가 값이며 평소 0 이라 기존 제한과 같다. (2026-12-29 E3055)
+    #target = { limits: new Int32Array(2), pixels: new Int32Array(2), zoom: 0, minimumY: 0 };
     // 00540ce0/ce4: PE 초기값 15/15 의 별도 배경 분모 두 DWORD 이다(Q16 이나 카메라 원점과 합치지 않음).
     #denominator = { defaultValue: 15, current: 15 };
     // 최초 BSS 0 의 최근 건설 위치 이력과 숫자 키 저장 위치이다.
@@ -81,12 +82,16 @@ export class ClientCameraGlobals {
         this.#target.pixels[1] = y;
     }
 
+    // 지도 위쪽 rows 칸을 카메라가 보지 못하게 한다. 0 이면 제한이 없다. 21차 캠페인의 가려진 구역에 쓰며 미션을 떠날 때 0 으로 되돌린다. 사용: camera.setHiddenRows(124). (2026-12-29 E3055)
+    setHiddenRows(rows) { this.#target.minimumY = Math.max(0, rows | 0) * 11; }
+
     // 10.78 의 497f20: 음수 16/11 곱 → ftol 하위 DWORD → NEG/SUB 로 목표 X/Y 를 쓰고 두 store 뒤에만 005c85dc(revision)를 증가한다. 화면 가장자리 제한은 뒤 Present 의 별도 경로이다. (2026-11-12 WB04-E333)
     requestCenter(x, y, width, height, revision) {
         const fx = Math.fround(x);
         const fy = Math.fround(y);
         this.#target.pixels[0] = wrap(0 - (cameraFtolLow(-16 * fx) >>> 0) - (Math.trunc(width / 2) >>> 0));
         this.#target.pixels[1] = wrap(0 - (cameraFtolLow(-11 * fy) >>> 0) - (Math.trunc(height / 2) >>> 0));
+        if (this.#target.minimumY && this.#target.pixels[1] < this.#target.minimumY) this.#target.pixels[1] = this.#target.minimumY; // 즉시 이동도 가려진 구역을 한 프레임도 보이지 않는다.
         revision.value = (revision.value + 1) >>> 0;
     }
 

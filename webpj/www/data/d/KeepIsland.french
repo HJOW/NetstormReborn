@@ -1,0 +1,22 @@
+﻿title = "Protégez votre île sacrée"
+textWave = "Vague %1 sur %2"
+textCountdown = "Prochaine vague dans %1"
+textEnemies = "Ennemis restants : %1"
+textNextWave = "Lancer la prochaine vague"
+
+[Overview]
+<background="nsstart">
+<h2>{KeepIsland.title}</h2>
+<p>
+Un pont blanc descend de la tempête.
+Des créatures difformes le traversent et ne veulent que votre temple.
+Tenez l'île jusqu'à la dernière vague.
+
+$Checked=1 Premiers pas,MissionBegin,KeepIsland1,{DoneKeepIsland1},1
+$Checked=2 La route sinueuse,MissionBegin,KeepIsland2,{DoneKeepIsland2},{DoneKeepIsland1}
+$Checked=3 La longue marche,MissionBegin,KeepIsland3,{DoneKeepIsland3},{DoneKeepIsland2}
+$Checked=4 Deux routes un temple,MissionBegin,KeepIsland4,{DoneKeepIsland4},{DoneKeepIsland3}
+$Checked=5 Pas le temps de souffler,MissionBegin,KeepIsland5,{DoneKeepIsland5},{DoneKeepIsland4}
+$Checked=6 Les quatre vents de la ruine,MissionBegin,KeepIsland6,{DoneKeepIsland6},{DoneKeepIsland5}
+
+$Button=Retour,Tell,UCampaign

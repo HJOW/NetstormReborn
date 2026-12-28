@@ -42,12 +42,12 @@ const buttonLabels = (app) => app._mainMenu.dialog.buttons.map((button) => butto
 test('제품 본문: 스커미시를 켠 판본만 Campaign 목록에 Skirmish 항목을 첫 버튼 앞에 한 번 넣는다', () => {
     const original = '<h2>Campaign</h2>\n$Menu=Early Missions,Tell,x\n$Button=Back,Tell,Blank\n';
     const english = productTellBody('UCampaign', original, 'english', { skirmish: true });
-    assert.ok(english.includes('$Menu=@\\D\\offical5sep.english,Tell,{cur.file}.overview\n$Menu=Skirmish,Tell,Patch1101.Skirmish\n$Button=Back')); assert.equal(english.indexOf('$Menu=Skirmish'), english.lastIndexOf('$Menu=Skirmish'));
+    assert.ok(english.includes('$Menu=@\\D\\offical5sep.english,Tell,{cur.file}.overview\n$Menu=Skirmish,Tell,Patch1101.Skirmish\n$Menu=@\\D\\offical5sep.english,Tell,{cur.file}.overview\n$Menu=@\\D\\KeepIsland.english,Tell,{cur.file}.overview\n$Button=Back')); assert.equal(english.indexOf('$Menu=Skirmish'), english.lastIndexOf('$Menu=Skirmish'));
     assert.equal(productTellBody('ucampaign', english, 'english', { skirmish: true }), english); // 두 번 가공해도 한 번만 들어간다.
     assert.ok(productTellBody('UCampaign', original, 'korean', { skirmish: true }).includes('$Menu=스커미시,Tell,Patch1101.Skirmish\n'));
     assert.equal(productTellBody('UCampaign', original, 'english'), original); assert.equal(productTellBody('UCampaign', original, 'english', { skirmish: false }), original); // 켜지 않으면 원문 그대로이다.
     assert.equal(productTellBody('Blank', original, 'english', { skirmish: true }), original); // 다른 섹션은 건드리지 않는다.
-    assert.equal(productTellBody('UCampaign', '<h2>x</h2>\n$Menu=a,Tell,b\n', 'english', { skirmish: true }), '<h2>x</h2>\n$Menu=a,Tell,b\n$Menu=@\\D\\offical5sep.english,Tell,{cur.file}.overview\n$Menu=Skirmish,Tell,Patch1101.Skirmish\n'); // 버튼이 없으면 끝에 붙는다.
+    assert.equal(productTellBody('UCampaign', '<h2>x</h2>\n$Menu=a,Tell,b\n', 'english', { skirmish: true }), '<h2>x</h2>\n$Menu=a,Tell,b\n$Menu=@\\D\\offical5sep.english,Tell,{cur.file}.overview\n$Menu=Skirmish,Tell,Patch1101.Skirmish\n$Menu=@\\D\\offical5sep.english,Tell,{cur.file}.overview\n$Menu=@\\D\\KeepIsland.english,Tell,{cur.file}.overview\n'); // 버튼이 없으면 끝에 붙는다.
     assert.equal(PRODUCT_SKIRMISH_TARGET, 'Patch1101.Skirmish');
     // Patch1101 객체에는 네 화면의 자리 틀 섹션이 모든 언어에 있다.
     for (const language of ['english', 'korean']) for (const section of ['[Skirmish]', '[SkirmishCount]', '[SkirmishAi]', '[SkirmishBans]']) assert.ok(productCreditsText(language).includes(`\n${section}\n`), `${language} ${section}`);
@@ -104,14 +104,16 @@ test('앱 연결: 스커미시를 켜지 않으면 Campaign 목록에 항목이 
     korean._openTell('Patch1101.Skirmish'); assert.ok(menuLabels(korean).includes('인공지능 수: 1')); assert.deepEqual(buttonLabels(korean), ['시작', '취소']);
 });
 
-test('실제 세 언어 Campaign 목록은 스커미시 바로 위를 구분하고 스커미시 꺼짐에서는 끝 구분선을 남기지 않는다', () => {
+test('실제 세 언어 Campaign 목록은 스커미시와 21차 캠페인(맨 아래)의 바로 위를 구분하고 스커미시 꺼짐에서는 끝 구분선을 남기지 않는다', () => {
     // 언어별 원본 구분선 자산과 웹 제외 목록을 함께 통과한 최종 행을 확인한다.
     for (const language of ['english', 'korean', 'japanese']) {
         const app = makeApp({ language }); app._openTell('UCampaign');
         const items = app._mainMenu.dialog.menu.items;
-        assert.equal(items.at(-1).command.argument, 'Patch1101.Skirmish', language);
+        assert.match(items.at(-1).command.argument, /^KeepIsland\b.*overview$/iu, language); // 맨 아래는 21차 캠페인이다(E3055).
         assert.equal(items.at(-2).kind, 'separator', language);
-        assert.equal(items.filter((item) => item.kind === 'separator').length, 2, language);
+        assert.equal(items.at(-3).command.argument, 'Patch1101.Skirmish', language);
+        assert.equal(items.at(-4).kind, 'separator', language);
+        assert.equal(items.filter((item) => item.kind === 'separator').length, 3, language);
         const off = makeApp({ language, skirmish: false }); off._openTell('UCampaign');
         assert.notEqual(off._mainMenu.dialog.menu.items.at(-1).kind, 'separator', language);
         app._openTell('Patch1101.SkirmishCount');

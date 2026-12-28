@@ -441,6 +441,350 @@
       "use": "공통 Stone Tower TYPE: 생산 가격300 SP와 기존 프레임/속성"
     },
     {
+      "path": "d/keepIslandStages.json",
+      "source": "assets/keep-your-island/stages.json",
+      "bundle": "menu",
+      "size": 51648,
+      "sha256": "0f13b5c87d48b35ef546f55aa03b69ad021bdf6df40f332044e76515707b74b9",
+      "use": "21차 캠페인 Keep Your Island Sacred 스테이지 배치·경로·웨이브 공통 자료"
+    },
+    {
+      "path": "d/KeepIsland.english",
+      "source": "assets/keep-your-island/english/KeepIsland.english",
+      "bundle": "menu",
+      "size": 938,
+      "sha256": "72835603b5579756330c62169b6ede3d9ddbc763a0ee0921a60d59f520fde49e",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland1.english",
+      "source": "assets/keep-your-island/english/KeepIsland1.english",
+      "bundle": "menu",
+      "size": 869,
+      "sha256": "9bbf6cb1215358883476252ad8f2e05fe2e13d2b85c5b656942e980488f0c185",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland2.english",
+      "source": "assets/keep-your-island/english/KeepIsland2.english",
+      "bundle": "menu",
+      "size": 803,
+      "sha256": "ed42f02131aa307928aa2e7de4eda76a7faa88970166f0e371f7b0912327e02b",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland3.english",
+      "source": "assets/keep-your-island/english/KeepIsland3.english",
+      "bundle": "menu",
+      "size": 825,
+      "sha256": "31681b5ef3ddf0286c5d58c76f8ad0df225f7ae24019273566d336e9dd675c75",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland4.english",
+      "source": "assets/keep-your-island/english/KeepIsland4.english",
+      "bundle": "menu",
+      "size": 771,
+      "sha256": "61c0355a234a55bc48a406178f25af8b73ed3c5aaf1a9555db3887528b66e0e4",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland5.english",
+      "source": "assets/keep-your-island/english/KeepIsland5.english",
+      "bundle": "menu",
+      "size": 799,
+      "sha256": "ab4221d2e5c590734e26a66219b074b8092214cb2e511886fb350a1019b28a19",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland6.english",
+      "source": "assets/keep-your-island/english/KeepIsland6.english",
+      "bundle": "menu",
+      "size": 783,
+      "sha256": "52fc41ae2f5eb9b3de80fba586ed82d0fe484721135ba5fc44f9e126db21f794",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland.korean",
+      "source": "assets/keep-your-island/korean/KeepIsland.korean",
+      "bundle": "korean",
+      "size": 1034,
+      "sha256": "21dcce1ade9395c6d2df1419c67dcad6c53dfd46c62b2060f965fe4c4d20db7e",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland1.korean",
+      "source": "assets/keep-your-island/korean/KeepIsland1.korean",
+      "bundle": "korean",
+      "size": 987,
+      "sha256": "0a9aa27beacf415b1b23bd2e9fde3c8c24cd9f6962ccf66e6ef2afb620dac92c",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland2.korean",
+      "source": "assets/keep-your-island/korean/KeepIsland2.korean",
+      "bundle": "korean",
+      "size": 906,
+      "sha256": "fdcf96e359070f299a4ac0411920d785d3dd1d93720cc9564e6a873a543fb65f",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland3.korean",
+      "source": "assets/keep-your-island/korean/KeepIsland3.korean",
+      "bundle": "korean",
+      "size": 880,
+      "sha256": "e9399c739bff51534db156b43b2f1db9a5077a7d87961cf2eba1edbff8461991",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland4.korean",
+      "source": "assets/keep-your-island/korean/KeepIsland4.korean",
+      "bundle": "korean",
+      "size": 858,
+      "sha256": "bca5f3751bc807d370f711577eb391c4b37ffb4e8f88d35a6492e9f1327b2eb0",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland5.korean",
+      "source": "assets/keep-your-island/korean/KeepIsland5.korean",
+      "bundle": "korean",
+      "size": 891,
+      "sha256": "3ddb097075e79d8083da64b57d591f4d6b2a2fa0eb00a9a3fdd1ea666320f099",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland6.korean",
+      "source": "assets/keep-your-island/korean/KeepIsland6.korean",
+      "bundle": "korean",
+      "size": 890,
+      "sha256": "617293008d84f875f76f1e40b78ee514333df4cbe039ad874572b6f3739e3986",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland.japanese",
+      "source": "assets/keep-your-island/japanese/KeepIsland.japanese",
+      "bundle": "japanese",
+      "size": 1033,
+      "sha256": "6d506ff25f3b383ca8a7328ecef4c214e87e36be7d7c79f97df45d55aac82047",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland1.japanese",
+      "source": "assets/keep-your-island/japanese/KeepIsland1.japanese",
+      "bundle": "japanese",
+      "size": 939,
+      "sha256": "8bfca92ad07824bd5918d9579f09f208019cbb840ba468bd2d904fdaf43e5f51",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland2.japanese",
+      "source": "assets/keep-your-island/japanese/KeepIsland2.japanese",
+      "bundle": "japanese",
+      "size": 975,
+      "sha256": "7969d6e85f02ac09e913eff061fdfa4e8d5b0152b38fe0710e32e7a72b983a72",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland3.japanese",
+      "source": "assets/keep-your-island/japanese/KeepIsland3.japanese",
+      "bundle": "japanese",
+      "size": 951,
+      "sha256": "15945f593c52d35e92f4bd97ab049d7b7a3693f22eaa7fd4893175a0f564a59a",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland4.japanese",
+      "source": "assets/keep-your-island/japanese/KeepIsland4.japanese",
+      "bundle": "japanese",
+      "size": 888,
+      "sha256": "07618a3247df1c87935c73bc3019d6d3dc96a5040486dbdb115975375d9ec529",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland5.japanese",
+      "source": "assets/keep-your-island/japanese/KeepIsland5.japanese",
+      "bundle": "japanese",
+      "size": 951,
+      "sha256": "8daf4c7718e19d9fb8c1010ff80a333632a53ff53f9ef5f8f812d9aa8d0d06ac",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland6.japanese",
+      "source": "assets/keep-your-island/japanese/KeepIsland6.japanese",
+      "bundle": "japanese",
+      "size": 920,
+      "sha256": "32c027ed46e1e539717ff2ce58b5b7ba31d249ca10bc2d9dfedad5e526458188",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland.german",
+      "source": "assets/keep-your-island/german/KeepIsland.german",
+      "bundle": "german",
+      "size": 1008,
+      "sha256": "40f6106bd003555b717bd1739ad6fe038ea08c7cd3125e7456fe7a666d78d5d2",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland1.german",
+      "source": "assets/keep-your-island/german/KeepIsland1.german",
+      "bundle": "german",
+      "size": 914,
+      "sha256": "fac9ecab9047a4d33b05203b5c4abc6775b2c22163c8c5cc82d74d13db31a87b",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland2.german",
+      "source": "assets/keep-your-island/german/KeepIsland2.german",
+      "bundle": "german",
+      "size": 864,
+      "sha256": "0752527ddb47aba0e12d5b27e39a7b0e3604b7bdc08ab15b79016fea9dcc127b",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland3.german",
+      "source": "assets/keep-your-island/german/KeepIsland3.german",
+      "bundle": "german",
+      "size": 861,
+      "sha256": "0f9521f0a035c266cff92394e66fbdd52b4864711bb4564417202dd6e9cf04a4",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland4.german",
+      "source": "assets/keep-your-island/german/KeepIsland4.german",
+      "bundle": "german",
+      "size": 820,
+      "sha256": "a44a483d6bba084a169731b04179b10f5a516049d1d24d0730aa4e322428f891",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland5.german",
+      "source": "assets/keep-your-island/german/KeepIsland5.german",
+      "bundle": "german",
+      "size": 834,
+      "sha256": "dff2c2548fb544468d1ce295c48ceee7e0c7bb747d42f3f9697963e45c8fc499",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland6.german",
+      "source": "assets/keep-your-island/german/KeepIsland6.german",
+      "bundle": "german",
+      "size": 824,
+      "sha256": "1f94aaf72098b0d50a411cf8dc86ae3819d43f96e903287411ece4e8856661eb",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland.french",
+      "source": "assets/keep-your-island/french/KeepIsland.french",
+      "bundle": "french",
+      "size": 984,
+      "sha256": "31bbd0b833d6a135406a6a4a2c2f8a822f8335f3ba9f9f018e537209faab28fd",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland1.french",
+      "source": "assets/keep-your-island/french/KeepIsland1.french",
+      "bundle": "french",
+      "size": 890,
+      "sha256": "25461961d312023eff7359d5b06e5cbf2461498ac62b73c1cc4d9143472035d8",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland2.french",
+      "source": "assets/keep-your-island/french/KeepIsland2.french",
+      "bundle": "french",
+      "size": 896,
+      "sha256": "7aa995c1a5abe106e4934fc6ce7e6fdbcfd44f7cbb53527a1ca21e487ec386ec",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland3.french",
+      "source": "assets/keep-your-island/french/KeepIsland3.french",
+      "bundle": "french",
+      "size": 893,
+      "sha256": "e6aaf6859cda5ae092b51e26bbae7e6ad81305dc21c13ee5cfbf1efc2257af88",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland4.french",
+      "source": "assets/keep-your-island/french/KeepIsland4.french",
+      "bundle": "french",
+      "size": 848,
+      "sha256": "942c1c2ca05447dc027172afdeee78831de3ec122c1b3bf91a5c2a6388fd6608",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland5.french",
+      "source": "assets/keep-your-island/french/KeepIsland5.french",
+      "bundle": "french",
+      "size": 880,
+      "sha256": "542a8064cfb2cc05d84577d692dc4a9698d572c8c9e9f10743b121f0794375a7",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland6.french",
+      "source": "assets/keep-your-island/french/KeepIsland6.french",
+      "bundle": "french",
+      "size": 856,
+      "sha256": "ecd14acdedba6cf79155f10e570d73d2b3666ab030a526b13e523039bf8534cd",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland.spanish",
+      "source": "assets/keep-your-island/spanish/KeepIsland.spanish",
+      "bundle": "spanish",
+      "size": 981,
+      "sha256": "b5861ab8d9ed5a0cc91fcd16af5e0851f5abbe3b2cf77fa739f47c52d768c09a",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland1.spanish",
+      "source": "assets/keep-your-island/spanish/KeepIsland1.spanish",
+      "bundle": "spanish",
+      "size": 870,
+      "sha256": "555b4e38b67779d73314e98a3ab798ddf3b2d6f2ad94665e1306ffb4b743bbd5",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland2.spanish",
+      "source": "assets/keep-your-island/spanish/KeepIsland2.spanish",
+      "bundle": "spanish",
+      "size": 863,
+      "sha256": "90025f111567fab25f5b2adb01301a68bf4910bae743b809c4480bfe10d78e13",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland3.spanish",
+      "source": "assets/keep-your-island/spanish/KeepIsland3.spanish",
+      "bundle": "spanish",
+      "size": 862,
+      "sha256": "ed451da5ecc19b8dfd4f8124b63b598e39f562e2242481e56326d36cbfa1e628",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland4.spanish",
+      "source": "assets/keep-your-island/spanish/KeepIsland4.spanish",
+      "bundle": "spanish",
+      "size": 805,
+      "sha256": "3d20383cd3ad84bfae43727f8a9136688373ffbcddc2d3d23d0eb6649d632b84",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland5.spanish",
+      "source": "assets/keep-your-island/spanish/KeepIsland5.spanish",
+      "bundle": "spanish",
+      "size": 842,
+      "sha256": "f2862b187f9b41e09faeb9bff7f5da81679b52f231338230fdd3fb3759de7bf3",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland6.spanish",
+      "source": "assets/keep-your-island/spanish/KeepIsland6.spanish",
+      "bundle": "spanish",
+      "size": 843,
+      "sha256": "0abefd82388c1c838329b8b791e593a7cc4bdee70ab64c29fde7e9f5d61ee284",
+      "use": "21차 캠페인 Keep Your Island Sacred 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
       "path": "music/ser22.mus",
       "source": "assets/game-data/music/ser22.mus",
       "bundle": "menu-music",

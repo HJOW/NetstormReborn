@@ -77,6 +77,7 @@ export class RawCampaignSessionFlyers {
         };
         this.#bindFrame();
         const post = {
+            freeFlight: (sid) => o.keepIsland?.isEnemy(sid) === true, // 21차 캠페인의 적 비행체는 둥지가 없다. (2026-12-29 E3055)
             allocateRainProcess: () => this.#allocateFlyer(), allocateSunProcess: () => this.#allocateFlyer(), // JS 필드 확보는 각각 같은112/136BYTE 이미지의 수명을 소유한다.
             createRainProcess: (parent, home, speed, parameter) => { this.#live(); const current = need(o.pendingFlyer, '비행 생성자의 실제 할당 누락'); o.flyer.construct(current.fields, parent, home, speed, parameter); RawFlyerProcess.specializeRain(current.fields); }, // 기본 부착 뒤 전용 표를 쓴다.
             createSunProcess: (parent, home, speed, parameter) => { this.#live(); const current = need(o.pendingFlyer, '훨리기그 생성자의 실제 할당 누락'); o.flyer.construct(current.fields, parent, home, speed, parameter); RawFlyerProcess.specializeSun(current.fields); }, // 같은136BYTE 원문의 꼬리를 유지한다.

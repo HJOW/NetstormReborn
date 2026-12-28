@@ -34,10 +34,11 @@ export class TutorialObjectiveGump {
     // 루트보다 먼저 clear해야 하는 실제 노드 소유자와 글자/측정 장치다.
     #root; #fonts; #text; #measure;
     // 토큰 재사용을 구분하는 serial과 마지막 제출 문구·지도·색이다.
-    #records = []; #submitted = ''; #view = null; #color = 0; #shadow = 0;
+    // #top 이 true 이면 지도 위쪽 가운데에 놓는다(21차 캠페인의 웨이브 표시). 평소는 오른쪽 아래이다. (2026-12-29 E3056)
+    #top; #records = []; #submitted = ''; #view = null; #color = 0; #shadow = 0;
     // 입력을 처리하지 않는 기존 TextGump와 같은 FontSet을 사용한다. 자체 DOM/Canvas 층을 만들지 않는다.
-    constructor(root, fonts) {
-        this.#root = root; this.#fonts = fonts;
+    constructor(root, fonts, { top = false } = {}) {
+        this.#top = top; this.#root = root; this.#fonts = fonts;
         this.#text = new ClientTextGump(root, fonts, () => 0); this.#measure = new GumpText(fonts);
     }
     // 부모가 먼저 지운 토큰이나 새 serial은 건드리지 않고 자기 노드만 지운다.
@@ -62,14 +63,15 @@ export class TutorialObjectiveGump {
         const lines = wrapTutorialObjective(text, Math.min(maximumWidth, viewport.right - viewport.left - 2 * margin), (line) => measure(line).width);
         const lineHeight = measure(text).height + lineSpacing;
         if (lines.length * lineHeight > viewport.bottom - viewport.top - 2 * margin) throw new RangeError('튜토리얼 안내가 지도 표시 높이를 초과했습니다');
-        let y = viewport.bottom - margin - lines.length * lineHeight;
+        let y = this.#top ? viewport.top + margin : viewport.bottom - margin - lines.length * lineHeight;
         // 각 줄은 배경 없는 기본 글리프 조각뿐이며 기존 노드의 표시/입력 플래그를 변조하지 않는다.
         for (const line of lines) {
             const token = this.#text.allocate(); this.#text.construct(token, 0, 0, 0, color);
             const node = this.#root.node(token), serial = node.serial; this.#records.push({ token, serial });
             this.#root.setDisplayOnly(token, serial, true); node.textContext.set([2, 0, color, 0, 0, shadow, 1, 1]);
             this.#text.style(token, line); this.#text.fit(token, 2, 2);
-            this.#root.attach(token, viewport.right - margin - measure(line).width - 2, y, this.#root.createState().entries[0], 1);
+            const width = measure(line).width, x = this.#top ? (viewport.left + viewport.right - width) >> 1 : viewport.right - margin - width - 2;
+            this.#root.attach(token, x, y, this.#root.createState().entries[0], 1);
             y += lineHeight;
         }
         this.#submitted = text; this.#view = { ...viewport }; this.#color = color; this.#shadow = shadow; return true;

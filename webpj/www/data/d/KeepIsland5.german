@@ -1,0 +1,36 @@
+﻿title = "Keine Zeit zum Atmen"
+
+[A.]
+<h2>Keine Zeit zum Atmen</h2>
+<p>
+Die Brücke ist kurz und fast gerade.
+Die Kreaturen sind schwach, doch sie erreichen den Tempel im Nu.
+<p>
+Diesmal gibt es keinen langen Weg, der dir Zeit verschafft.
+Baue schnell, und baue nah.
+
+$Button=Mission starten,DoNothing,0
+
+
+[Succeeded]
+<h2>Sieg!</h2>
+<p>
+Es war fast vorbei, bevor es begann, und der Tempel fiel nicht.
+Nun sammelt der Sturm seine ganze Kraft.
+<p>
+Spielzeit: %KEEP_TIME%<br>
+Zerstörte Feinde: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Mission verlassen,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,KeepIsland6
+
+
+[Failed]
+<h2>Niederlage!</h2>
+<p>
+Der Tempel ist gefallen, und die Kreaturen bedecken die Insel.
+Die weiße Brücke hat ihr Werk getan und verschwindet im Sturm.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]

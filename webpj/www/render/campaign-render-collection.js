@@ -16,6 +16,7 @@ export class CampaignRenderCollection {
         const core = world.session().core(); this.#world = world; this.#camera = camera; this.#width = width; this.#height = height; this.#ui = uiCollector;
         this.#groups = new TileGroupCollection(core.hash, core.pool, { screenHeight: height });
         this.#objects = new ObjectCollection(core.hash, core.pool, core.types, core.shapes);
+        const distortion = world.factoryDisplay?.()?.distortion?.() ?? null; if (distortion) this.#objects.bindMargin((sid) => distortion.margin(sid)); // 21차 캠페인의 적은 상자보다 크게 그린다. (2026-12-29 E3057)
     }
 
     // UI→입자→지면 묶음→객체→커서 순서로 같은 작업 배열을 채운다.
