@@ -41,7 +41,8 @@ export function aiPolicyFor(o, owner, settings, known = null) {
     const query = createAiPolicyQuery();
     query.editor = Boolean(o.globals.editor);
     query.multiplayer = (o.services.installMode !== undefined && o.services.installMode !== 'campaign') || !o.globals.missionPost || Boolean(o.core.ownerMode.challenge);
-    if (query.editor || query.multiplayer) return AiPolicy.Legacy1078; // 편집·LAN·메타는 미션 서비스(데모/난이도)를 읽지 않고 기존 전략으로 둔다.
+    // Test Battle은 편집 플래그를 내린 새 월드이므로 Guide의 현재 전투 모드도 난이도·강제 전략보다 먼저 제외한다.
+    if (query.editor || query.multiplayer || o.services.ai.testBattle?.()) return AiPolicy.Legacy1078; // 편집·LAN·메타는 미션 서비스(데모/난이도)를 읽지 않고 기존 전략으로 둔다.
     const difficulty = o.services.ai.difficulty, testPlay = o.services.ai.testPlay;
     if (typeof difficulty !== 'function' && typeof testPlay !== 'function') return AiPolicy.Legacy1078; // 난이도도 테스트 설정도 없으면 항상 기존 전략이다.
     const local = o.playerState.battleOwner;

@@ -91,6 +91,13 @@ test('개선 AI Session: 편집·LAN/메타는 미션 서비스를 읽지 않고
     assert.equal(aiPolicyFor(owner(), 2, settings(false)), AiPolicy.Improved20); // 기준: 일반 미션의 아주 어려움 적은 개선이다.
     const strict = { missionOutcome: { demo: forbidden }, ai: { difficulty: forbidden, testPlay: forbidden } };
     assert.equal(aiPolicyFor(owner({ globals: { editor: 1, missionPost: true }, services: strict }), 2, settings(false)), AiPolicy.Legacy1078); // 편집(Test Battle 포함)이다.
+    // 편집기에서 Test Battle을 시작하면 새 World에는 editor 비트가 없고 실제 Guide의 모드만 남는다.
+    const battle = owner();
+    battle.services.ai.testBattle = () => true;
+    assert.equal(aiPolicyFor(battle, 2, settings(false), { demo: false, value: 5 }), AiPolicy.Legacy1078);
+    assert.equal(aiPolicyFor(battle, 3, settings(true)), AiPolicy.Legacy1078);
+    battle.services.ai.testBattle = () => false;
+    assert.equal(aiPolicyFor(battle, 2, settings(false)), AiPolicy.Improved20);
     assert.equal(aiPolicyFor(owner({ globals: { editor: 0, missionPost: false }, services: strict }), 2, settings(false)), AiPolicy.Legacy1078); // LAN 일반 전투는 미션 장부가 꺼져 있다.
     assert.equal(aiPolicyFor(owner({ core: { ownerMode: { challenge: true } }, services: strict }), 2, settings(false)), AiPolicy.Legacy1078); // 메타맵이다.
     assert.equal(aiPolicyFor(owner({ services: { ...strict, installMode: 'general' } }), 2, settings(false)), AiPolicy.Legacy1078); // 캠페인이 아닌 설치 모드다.

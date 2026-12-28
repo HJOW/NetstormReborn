@@ -1460,6 +1460,8 @@ export class Netstorm {
         // AI 이름·난이도와 채팅은 같은 Client 설정·번역·Subscriber 기록을 읽는다.
         services.ai = { assertion: (expression) => console.error(`미션 AI 원본 진단: ${expression}`), allocationBytes: currentAllocationBytes, bridgeScratchBytes: currentAllocationBytes,
             blockingGumpOpen: () => this._clientGump.blockingPopups(),
+            // 편집 Test Battle에서 월드를 교체해도 Guide의 모드로 기존 AI 전략을 유지한다.
+            testBattle: () => Boolean(this._clientGuide?.current()?.runtime.mode64),
             // 12차 스커미시: 세션이 미션 Start 때 읽는 월드 계획이다(일반 미션은 null). (2026-11-20 WB04-E1105)
             skirmishWorld: () => this._skirmishPlan };
         bindCampaignAiClientServices({ configuration: () => this._gameData, languageNumber: () => originalLanguageNumber(this._gameData?.language ?? this.options.language),

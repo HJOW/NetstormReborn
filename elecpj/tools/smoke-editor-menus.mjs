@@ -329,13 +329,19 @@ async function observe(name) {
 }
 
 try {
+    const verifyAi = process.argv[3] === '--test-battle'; // 기존 TEST01에서 맵 수정 없이 전투 전략까지 확인한다.
+    if (verifyAi) {
+        const { OptionsFileStore } = createRequire(path.join(root, 'package.json'))('./main/options-file-store.js');
+        // 실제 창 첫 로드에서 아주 어려움이 선택되도록 이 실행만의 옵션을 준비한다.
+        new OptionsFileStore(dataRoot).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 1, difficulty: 5, difficultyVeryHardUnlocked: 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
+    }
     application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: dataRoot }, timeout: 60000 });
     page = await application.firstWindow(); page.setDefaultTimeout(120000);
     page.on('pageerror', (error) => { report.errors.push(error.stack ?? error.message); console.error('실제 페이지 오류', error.stack ?? error.message); });
     page.on('console', (message) => { if (message.type() === 'error') { report.consoleErrors.push(message.text()); console.error('실제 console 오류', message.text()); } });
     page.on('request', (request) => report.requests.push(request.url()));
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
-    await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
+    if (!verifyAi) await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
     await page.goto('netstorm-app://game/index.html?lang=english&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
     if (process.argv[3] === '--long-press') {
@@ -419,6 +425,15 @@ try {
         const first = await page.evaluate(() => window.netstorm._gameClock.time().number); await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 90 && !window.netstorm._mainMenu.dialog, first);
         const observed = await page.evaluate(() => { const app = window.netstorm, current = app._clientGuide.current(); return { name: current.script.name, mode: current.runtime.mode64, sequence: current.runtime.state.sequence, phase: app._clientLocal.state().phase[0], editor: app._clientGameplay.world.editor, loaded: app._campaignWorld.session().loaded, worldBound: app._campaignProduction.worldBound, initialMoney: Number(current.script.get('myStartMoney')), money: app._campaignWorld.session().sp(1), frame: app._gameClock.time().number, node: { process: typeof window.process, require: typeof window.require } }; });
         assert.equal(observed.name.toLowerCase(), name.toLowerCase()); assert.equal(observed.mode, 1); assert.equal(observed.sequence, 4); assert.equal(observed.initialMoney, fresh ? 5000 : 50000); assert.equal(observed.editor, 0); assert.equal(observed.phase, 14); assert.equal(observed.loaded, true); assert.equal(observed.worldBound, true); assert.deepEqual(observed.node, { process: 'undefined', require: 'undefined' }); report.stages.push({ stage: 'TestBattleStarted', ...observed }); await page.screenshot({ path: path.join(output, 'Test-Battle-Started.png') });
+        if (verifyAi) {
+            // 일반 전투에서 개선 전략을 쓰는 난이도로 기존 맵의 두 AI를 확인한다. AI 판본을 덮어쓰지 않는다.
+            const observedAi = await page.evaluate(() => {
+                const app = window.netstorm, session = app._campaignWorld.session();
+                return { difficulty: app._settings.get('difficulty'), policies: [2, 3].map((owner) => session.aiImprovedObservation(owner).split('\t')[0]) };
+            });
+            assert.deepEqual(observedAi, { difficulty: 5, policies: ['legacy', 'legacy'] });
+            report.stages.push({ stage: 'TestBattleAi', ...observedAi });
+        }
         if (returning) {
             const battle = await page.evaluateHandle(() => window.netstorm._campaignWorld), english = await page.evaluate((name) => Array.from(window.netstormHost.editorFiles.read('d/' + name + '.english')), name);
             await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
@@ -934,6 +949,12 @@ try {
     if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
     console.error(report.failure);
 } finally {
+    if (application) {
+        // 실제 편집 창을 반납할 때 종료 지연과 프로세스 잔류를 함께 기록한다.
+        const child = application.process(), start = Date.now();
+        await application.close().catch((error) => { report.closeError = String(error); process.exitCode = 1; });
+        report.exit = { ms: Date.now() - start, code: child.exitCode };
+        if (child.exitCode !== 0) process.exitCode = 1;
+    }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
-    if (application) await application.close().catch(() => {});
 }
