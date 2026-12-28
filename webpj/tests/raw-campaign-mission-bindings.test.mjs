@@ -110,15 +110,28 @@ test('RawCampaignMissionStartBindings: Start 는 prepareWorld → SP → 기술 
 });
 
 // AGENTS.md 11차(2026-12-27)의 플레이어·동맹 시작 자금이 실제 Start 경로에서 한 번만 더해지는지 본다. (E3038)
-test('RawCampaignMissionStartBindings: 쉬움 계열은 플레이어와 동맹의 시작 자금을 더하고 튜토리얼의 플레이어는 대본 값이다', () => {
-    // 2번은 동맹, 3번은 적이다. 난이도 저장값은 아주 쉬움 4다.
+test('RawCampaignMissionStartBindings: 일반 미션의 동맹·적 자금 가산은 튜토리얼 여섯 편에서 모두 제외한다', () => {
+    // 1·2번은 아주 쉬운 팀, 3번은 아주 어려운 적으로 두어 양쪽 자금 가산을 독립적으로 검사한다.
     const run = (name) => {
-        const scene = makeStartScene({ values: { ai2StartMoney: '700', ai3StartMoney: '700' }, session: { friendlyMissionDifficulty: (owner) => (owner === 3 ? 0 : 4) } });
-        scene.script.name = name; scene.make().start();
+        const scene = makeStartScene({
+            values: { ai2StartMoney: '700', ai3StartMoney: '700' },
+            session: {
+                // 사람과 같은 팀에만 아주 쉬움 지원금을 적용한다.
+                friendlyMissionDifficulty: (owner) => (owner === 3 ? 0 : 4),
+                // 상대에게만 아주 어려움 추가 자금을 적용한다.
+                enemyMissionAiDifficulty: (owner) => (owner === 3 ? 5 : 0),
+            },
+        });
+        scene.script.name = name;
+        scene.make().start();
+        // 실제 AI 생성 훅에서 복사한 두 설정의 시작 자금을 소유자 순으로 읽는다.
         return [scene.events.find((item) => item.startsWith('setSp')), ...scene.aiCalls.map(([, bytes]) => new DataView(bytes.buffer).getInt32(0x22c, true))];
     };
-    assert.deepEqual(run('thewarbegins'), ['setSp:1:2123', 2700, 700]);
-    assert.deepEqual(run('Tutorial1'), ['setSp:1:123', 2700, 700]);
+    assert.deepEqual(run('thewarbegins'), ['setSp:1:2123', 2700, 2700]);
+    // 대소문자가 다른 경로와 마지막 단계까지 원래 대본 자금으로 시작해야 한다.
+    for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'tutorial6']) {
+        assert.deepEqual(run(name), ['setSp:1:123', 700, 700], name);
+    }
 });
 
 test('RawCampaignMissionStartBindings: prepareWorld 가 없으면 원본 Start 와 같고 데모는 로컬 owner 의 AI 도 만든다', () => {
