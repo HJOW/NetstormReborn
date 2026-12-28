@@ -50,6 +50,18 @@ Campaigns follow mission briefings and unlock order. Choose Skirmish from Campai
 
 cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has neither LAN nor Edit. The official online servers no longer operate.
 
+## Keep Your Island Sacred
+
+This defense campaign is new in 11.01. Find it at the bottom of the campaign list. It is available in dotnetpj, webpj and elecpj, but not in cpppj. There are six stages, and winning one opens the next.
+
+- **Goal:** Stop every creature that comes down the white bridge toward your temple. You lose if the temple falls and win if it outlasts the final wave. You have no priest.
+- **Time to prepare:** You start with 2000 storm power. The first wave comes after three minutes. After that, you get 30 seconds once every enemy is gone. The top center of the screen shows the wave number, the time left and the enemies left.
+- **Starting early:** When you are ready, press ESC and choose Game → Start Next Wave Now.
+- **Income:** Besides what you collect from geysers, each enemy you destroy pays 25% of its value. An enemy that reaches the temple damages it, disappears and pays nothing.
+- **Where to build:** If you build only beside the temple, enemies pass before your guns are ready. Extend your own bridges and set up near the white bridge first. Later waves include flying enemies, so keep some units that can shoot upward.
+- **What is different:** The white bridge cannot be destroyed or salvaged. You cannot see or build in the hidden area at the top of the map. An [Arc Spire](units.en.html#thunderfence) costs double, 800. [Acid Barricades](units.en.html#rainfence), [Crystal Crabs](units.en.html#rainwalker) and spells are not available.
+- **Difficulty:** The difficulty setting changes only the enemies' health.
+
 ## Difficulty and display
 
 Initially you can select Easy, Normal or Hard; Normal is the default. Easy slows enemy AI construction/production decisions and reduces resource transports. Hard gives enemies more starting SP and an extra resource transport, while reducing basic geyser reserves. Hard and above use the improved attack strategy.

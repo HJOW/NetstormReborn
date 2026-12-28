@@ -9,7 +9,7 @@ import json, os, struct, subprocess, threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DN = ROOT / 'dotnetpj/src/Netstorm.Game/bin/Release/net10.0/Netstorm.exe'
+DN = Path(os.environ.get('EXP_DN_EXE', ROOT / 'dotnetpj/src/Netstorm.Game/bin/Release/net10.0/Netstorm.exe'))  # 압축을 푼 배포본을 볼 때는 EXP_DN_EXE로 바꾼다(2026-12-29 DN 2.496).
 CP = Path(os.environ.get('EXP_CPP_EXE', ROOT / 'cpppj/build/bin/Release/Netstorm.exe'))
 
 

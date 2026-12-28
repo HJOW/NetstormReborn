@@ -1,14 +1,14 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**현재(제품 2.495, 정기 전체 회귀 2.479, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고, 두 컴퓨터의 통신은 Windows와 WSL 사이에서만 보았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
+**현재(제품 2.496, 정기 전체 회귀 2.479, 문서 정리 2026-12-26).** 싱글플레이는 메뉴에서 시작해 건설·생산·전투까지 진행되고, 한 PC에서 창 두세 개로 하는 LAN 전투도 cpppj·elecpj를 상대로 접속·전투·희생·인수·재접속까지 된다. 34경로의 시작 90프레임 화면과 상태, 미션 경로의 4,000프레임 진행이 cpppj와 같다(진행 비교는 AI 자금 관문을 끈 비교 빌드, [2.468](docs/dotnet-canon-2468-20261225.md)·[2.471](docs/dotnet-canon-2471-20261225.md)). **완성된 상태로 보지 않는다.** 미션을 끝까지 이겨 확인한 적이 없고, 두 컴퓨터의 통신은 Windows와 WSL 사이에서만 보았다. "구현"·"확인"의 대부분은 개발 빌드·자동화 입력에서 본 것이다([확인 범위 표](#verify-scope)).
 
 **목적 변경(2026-12-27 사용자).** 프로젝트의 주 목적이 원본 복각에서 버그 수정·경험 개선·새 콘텐츠 추가로 바뀌었다([공통 기준](LEFT_JOBS.md#project-purpose)). dotnetpj는 cpppj와 체감 차이가 남아 있으므로 [플레이 경험 재대조](#dn-experience)가 첫 작업이고, FSR 3.1을 [확정 작업](#dotnet-dlss)으로 올렸다.
 
-**다음 제품 단위 번호는 2.496이다.** 2.495는 21차 캠페인 "Keep Your Island Sacred"를 만들었다([근거](docs/dotnet-keep-your-island-2495-20261229.md)). 2.494는 영어 인트로를 대신 보여 주는 네 언어에 번역 자막을 붙였다([근거](docs/dotnet-intro-subtitles-2494-20261229.md)). 2.493는 다른 컴퓨터의 메타 전투에서 방장 주소를 바로잡고 메타 화면의 서버 이름 줄을 채웠다([근거](docs/elecpj-meta-two-pc-3043-20261228.md)). 2.492는 Linux에서 Node.js로 로컬 서버를 열고, 세로가 긴 화면의 왼쪽 막대 검은 띠를 고치고, 새 ZIP의 난이도와 FSR을 확인했다([근거](docs/dotnet-linux-server-2492-20261228.md)). 2.491은 FSR 3.1을 Vulkan·DirectX 12에 연결하고 옵션에 업스케일링 방법을 넣었다([근거](docs/dotnet-fsr31-2491-20261228.md)). 2.490는 FSR 3.1의 SDK 판과 연결 방식을 정하고 움직임·깊이·반응 마스크를 만드는 계산을 넣었다([근거](docs/dotnet-fsr31-design-2490-20261227.md)). 2.489는 Linux x64에서 메뉴·미션·전투·배포본이 동작하게 하고 난이도 대응표를 대조했다([근거](docs/dotnet-linux-2489-20261227.md)). 2.488는 튜토리얼 1~6에서 동맹·적 AI의 난이도별 시작 자금도 뺐다(사용자 결정)([근거](docs/difficulty-tutorial-money-20261227.md)). 2.487는 2026-12-27 난이도 정책(쉬움 계열의 플레이어·동맹 지원, 아주 어려움 채취 +2)을 적용했다([근거](docs/dotnet-difficulty-2487-20261227.md)). 2.486는 창 뒤로 새는 클릭과 세 언어의 빈 정보 창, 금액 부족의 물음표를 고치고 장면별로 cpppj와 대조했다([근거](docs/dotnet-canon-2486-20261227.md)). 2.485는 언어를 바꾸면 게임이 종료되던 결함과 한글이 ?로 나오던 자리를 고치고 막힌 칸 격자·신전 소리·카메라 사본을 연결했다([근거](docs/dotnet-canon-2485-20261227.md)). 2.484는 전투 결과 알림을 잇고 편집기의 좌클릭 선택과 선택 키를 원문과 맞췄다([근거](docs/dotnet-canon-2484-20261227.md)). 2.483는 화면 이동(Alt·가운데 버튼)·방향키 반복·가장자리 스크롤·짧은 클릭을 원문 순서로 이었다([근거](docs/dotnet-canon-2483-20261227.md)). 2.482는 게임 시계·채취 커서·소리 연결과 프레임 속도를 고쳤다([근거](docs/dotnet-canon-2482-20261227.md)). 2.481은 한국어·일본어의 스톰파워 숫자를 원본 굵기로 되돌렸다([근거](docs/storm-power-font-weight-20261227.md)). 2.480은 원본 영상이 없는 네 언어의 인트로를 영어 영상으로 바꿨다([근거](docs/originals-free-build-20261227.md)). 정기 전체 회귀는 2.479에서 실패 없이 끝났고 다음은 2.483 뒤다([5절](#regression-next)).
+**다음 제품 단위 번호는 2.497이다.** 2.496은 새 배포 ZIP에서 21차 캠페인과 인트로 자막을 확인하고 도움말에 캠페인 설명을 넣었다([근거](docs/dotnet-keep-your-island-2495-20261229.md)). 2.495는 21차 캠페인 "Keep Your Island Sacred"를 만들었다([근거](docs/dotnet-keep-your-island-2495-20261229.md)). 2.494는 영어 인트로를 대신 보여 주는 네 언어에 번역 자막을 붙였다([근거](docs/dotnet-intro-subtitles-2494-20261229.md)). 2.493는 다른 컴퓨터의 메타 전투에서 방장 주소를 바로잡고 메타 화면의 서버 이름 줄을 채웠다([근거](docs/elecpj-meta-two-pc-3043-20261228.md)). 2.492는 Linux에서 Node.js로 로컬 서버를 열고, 세로가 긴 화면의 왼쪽 막대 검은 띠를 고치고, 새 ZIP의 난이도와 FSR을 확인했다([근거](docs/dotnet-linux-server-2492-20261228.md)). 2.491은 FSR 3.1을 Vulkan·DirectX 12에 연결하고 옵션에 업스케일링 방법을 넣었다([근거](docs/dotnet-fsr31-2491-20261228.md)). 2.490는 FSR 3.1의 SDK 판과 연결 방식을 정하고 움직임·깊이·반응 마스크를 만드는 계산을 넣었다([근거](docs/dotnet-fsr31-design-2490-20261227.md)). 2.489는 Linux x64에서 메뉴·미션·전투·배포본이 동작하게 하고 난이도 대응표를 대조했다([근거](docs/dotnet-linux-2489-20261227.md)). 2.488는 튜토리얼 1~6에서 동맹·적 AI의 난이도별 시작 자금도 뺐다(사용자 결정)([근거](docs/difficulty-tutorial-money-20261227.md)). 2.487는 2026-12-27 난이도 정책(쉬움 계열의 플레이어·동맹 지원, 아주 어려움 채취 +2)을 적용했다([근거](docs/dotnet-difficulty-2487-20261227.md)). 2.486는 창 뒤로 새는 클릭과 세 언어의 빈 정보 창, 금액 부족의 물음표를 고치고 장면별로 cpppj와 대조했다([근거](docs/dotnet-canon-2486-20261227.md)). 2.485는 언어를 바꾸면 게임이 종료되던 결함과 한글이 ?로 나오던 자리를 고치고 막힌 칸 격자·신전 소리·카메라 사본을 연결했다([근거](docs/dotnet-canon-2485-20261227.md)). 2.484는 전투 결과 알림을 잇고 편집기의 좌클릭 선택과 선택 키를 원문과 맞췄다([근거](docs/dotnet-canon-2484-20261227.md)). 2.483는 화면 이동(Alt·가운데 버튼)·방향키 반복·가장자리 스크롤·짧은 클릭을 원문 순서로 이었다([근거](docs/dotnet-canon-2483-20261227.md)). 2.482는 게임 시계·채취 커서·소리 연결과 프레임 속도를 고쳤다([근거](docs/dotnet-canon-2482-20261227.md)). 2.481은 한국어·일본어의 스톰파워 숫자를 원본 굵기로 되돌렸다([근거](docs/storm-power-font-weight-20261227.md)). 2.480은 원본 영상이 없는 네 언어의 인트로를 영어 영상으로 바꿨다([근거](docs/originals-free-build-20261227.md)). 정기 전체 회귀는 2.479에서 실패 없이 끝났고 다음은 2.483 뒤다([5절](#regression-next)).
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| 이 PC에서 바로 할 수 있는 일 | 다음 작업은 21차 새 캠페인의 배포 ZIP 확인과 도움말([DN-KYIS-06](#keep-your-island))이다. 컴파일러(cmake·gcc·g++)를 WSL에 설치하면 Linux 영상·모드 라이브러리 R10-08·09 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
+| 이 PC에서 바로 할 수 있는 일 | 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. 컴파일러(cmake·gcc·g++)를 WSL에 설치하면 Linux 영상·모드 라이브러리 R10-08·09 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 16차 중 DLSS 4.5, 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
@@ -52,9 +52,9 @@
 
 <a id="dotnet-pause-1274-20261129"></a><a id="resume-1394-1395"></a>
 
-<a id="autonomous-order"></a>**재개 순서(2026-12-29, 제품 2.495 기준).** 새 사용자 목표와 마지막 단위의 남은 일을 먼저 확인한다. 창 실행은 AGENTS.md의 확인·예외 호스트 규칙을 따른다.
+<a id="autonomous-order"></a>**재개 순서(2026-12-29, 제품 2.496 기준).** 새 사용자 목표와 마지막 단위의 남은 일을 먼저 확인한다. 창 실행은 AGENTS.md의 확인·예외 호스트 규칙을 따른다.
 
-**다음은 [DN-KYIS-06](#keep-your-island)이다.** 구현과 개발 빌드 확인은 2.495에서 끝났고 배포 ZIP 확인과 도움말이 남았다.
+**[DN-KYIS 21차 새 캠페인](#keep-your-island)은 2.495~2.496에서 끝났다.** 남은 것은 사용자의 플레이다. 다음 작업은 아래 목록에서 사용자가 고르거나 허락한 항목이다.
 
 1. **DN-EXP 플레이 경험 재대조(재대조 항목 중 최우선).** [0.17](#dn-experience)의 진행 순서를 따른다. F-01·I-01·S-01~S-05·F-09는 2.482에서 끝났다. I-02~I-06·I-09~I-12는 2.483, F-02·I-07·I-08은 2.484에서 끝났다. S-06~S-08·F-03~F-06·H-03~H-06·H-14·I-14는 2.485에서 끝났다. [대조] 항목 대부분은 2.486에서 끝났다. 남은 것은 사람이 봐야 하는 T-01·T-07(기도·대피)·S-11·H-15다. 재대조에서 이 PC로 할 구현은 마쳤다.
 2. **DN-FSR31 FSR 3.1.** 연결과 옵션은 [2.491](docs/dotnet-fsr31-2491-20261228.md), 배포 ZIP 확인은 [2.492](docs/dotnet-linux-server-2492-20261228.md)에서 끝났다. 남은 것은 [사용자] 별도 그래픽 카드와 실제 4K 화면이다([3.5](#dotnet-dlss)).
@@ -65,20 +65,20 @@
 
 <a id="dn-sub"></a>
 
-- [x] **DN-SUB 인트로 번역 자막(2026-12-28 사용자 요청).** [2.494](docs/dotnet-intro-subtitles-2494-20261229.md)에서 끝냈다. 배포 ZIP 확인은 DN-KYIS-06에서 함께 한다. 번역 문장 검수와 스피커 청취는 사용자 확인이다([DN-V5](#verify-bundles)).
+- [x] **DN-SUB 인트로 번역 자막(2026-12-28 사용자 요청).** [2.494](docs/dotnet-intro-subtitles-2494-20261229.md)에서 끝냈다. 배포 ZIP 확인도 2.496에서 끝냈다. 번역 문장 검수와 스피커 청취는 사용자 확인이다([DN-V5](#verify-bundles)).
   - [x] **DN-SUB-01 공통 자막 연결.** [EL-SUB-01](LEFT_JOBS.webpj.md#el-sub)에서 영어 음성을 받아쓰고 대사별 시작·종료 프레임과 한국어·일본어·프랑스어·스페인어 번역을 담은 파일을 만든다. 같은 파일을 dotnetpj 빌드와 배포판에 포함한다. [D14](LEFT_JOBS.md#d14-intro-language)에 따라 네 언어에서 `englishintro2x.smk`를 대신 재생할 때만 선택한 언어의 자막을 표시한다. 영어·독일어와 사용자가 넣은 해당 언어 영상은 자막 없이 재생한다.
   - [x] **DN-SUB-02 표시와 동기화.** [HostMovieControls.cs](dotnetpj/src/Netstorm.Game/HostMovieControls.cs)의 실제 표시 프레임(`BufferFrame`)에 맞춰 자막을 띄우고 지운다. 640×320 영상 바로 아래 검은 여백에 가운데 정렬로 최대 두 줄을 그린다. 자막이 바뀔 때 이전 글자가 남지 않도록 여백도 다시 그린다.
   - [x] **DN-SUB-03 검증.** 여섯 언어의 첫 실행과 메뉴 Intro 재생을 확인한다. 640×480(하단 80픽셀)과 와이드 화면에서 글자 잘림·영상 겹침, 실제 음성과 자막의 시작·종료 시점, 건너뛰기·자연 종료 뒤 자막 제거와 재재생 시 동기화를 확인한다.
 
 <a id="keep-your-island"></a>
 
-- [ ] **DN-KYIS 21차 캠페인 "Keep Your Island Sacred"(2026-12-29 사용자 요청).** 규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj·elecpj는 2026-12-29에 구현을 마쳤다. 만들기 전에 [연결 지점과 고친 문제](docs/webpj-keep-your-island-3055-20261229.md)와 [실제 창 확인](docs/elecpj-keep-your-island-3058-20261229.md)을 읽고, 그 결과와 자료를 맞춘다.
+- [x] **DN-KYIS 21차 캠페인 "Keep Your Island Sacred"(2026-12-29 사용자 요청).** 규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj·elecpj는 2026-12-29에 구현을 마쳤다. 만들기 전에 [연결 지점과 고친 문제](docs/webpj-keep-your-island-3055-20261229.md)와 [실제 창 확인](docs/elecpj-keep-your-island-3058-20261229.md)을 읽고, 그 결과와 자료를 맞춘다.
   - [x] **DN-KYIS-01 자료와 캠페인 창.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 여섯 언어 목록, 완료 값 저장, 설정 초기화를 확인했다.
   - [x] **DN-KYIS-02 시작 배치와 가려진 구역.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 시작 배치와 2000 SP, 카메라 제한을 확인했다. 배치·미니맵·사격 제한은 단위 시험과 코드로 확인했다.
   - [x] **DN-KYIS-03 웨이브 진행.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 승리·패배·다시 시작·다음 미션을 확인했다.
   - [x] **DN-KYIS-04 적.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 적 종류별 모양과 수입 25%, 실제 포격 처치를 확인했다.
   - [x] **DN-KYIS-05 사용 제한과 가격.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 아크 스파이어 800, 다시 시작해도 800이고 금지 유닛은 목록에 없다.
-  - [ ] **DN-KYIS-06 검증과 배포.** 여섯 스테이지를 시간 단축으로 끝까지 돌려 처치 수가 webpj와 같음을 확인했다([2.495](docs/dotnet-keep-your-island-2495-20261229.md)). 남은 일: 새 배포 ZIP과 소스 배포판에서 이 캠페인과 [인트로 자막](#dn-sub)을 확인하고, 도움말(`helps`)에 캠페인 설명을 세 언어로 더한다. 체감·완주는 사용자 확인으로 남긴다.
+  - [x] **DN-KYIS-06 검증과 배포.** [2.496](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 여섯 스테이지를 개발 빌드와 배포 ZIP에서 끝까지 돌려 처치 수가 webpj와 같다. 소스 배포판은 빌드까지 확인했고 도움말은 세 언어에 넣었다. 실제로 방어하며 하는 완주와 난이도 체감은 사용자 확인이다([DN-V5](#verify-bundles)).
 
 <a id="user-decisions-20261226"></a>**2026-12-26 사용자 결정.** 네 판본 공통 기록은 [LEFT_JOBS.md 0.2](LEFT_JOBS.md#user-decisions-20261226)에 있다. 사용자 원문: "1. elecpj LAN 서버가 다른 네트워크 참가자도 받음. 2. 18픽셀 차이 맞추는 건 보류. 3. 일본어 글꼴은 NotoSansJP 를 사용해야 함. 4. 일단 보류." DN에 걸리는 것은 다음과 같다.
 
@@ -488,7 +488,7 @@ AGENTS.md의 현행 문구(`2645d9333`, 2026-12-26)와 계속 유효한 사용�
 | 17 이미지 업스케일링 도구(DN 전용) | `dotnetpj/tools/nsupscale`(2.382~2.386), [사용법](docs/dotnet-upscale-usage.md) | — |
 | 18 향상된 에셋(DN·elecpj) | 표시층·묶음·옵션·배포(2.452·2.453) | 승리 그림 대조(완주 확인 때), elecpj는 [EL-14](LEFT_JOBS.webpj.md#el-14) |
 | 20 개선된 컴퓨터 AI | 구현(2.447·2.448)과 cpppj 대조(2.473) | [DN-AI20-02·03](#dn-ai20) |
-| 21 새 캠페인 Keep Your Island Sacred | 구현 완료([2.495](docs/dotnet-keep-your-island-2495-20261229.md)), 배포 ZIP 확인과 도움말이 남음 | [DN-KYIS](#keep-your-island) |
+| 21 새 캠페인 Keep Your Island Sacred | 완료([2.495~2.496](docs/dotnet-keep-your-island-2495-20261229.md)), 체감·완주는 사용자 확인 | [DN-KYIS](#keep-your-island) |
 | DN 그래픽 API(차수 밖) | Vulkan 기본·DirectX 12 선택·OpenGL 복구(2.366~2.369) | [DN-V6](#verify-bundles) |
 
 - <a id="dn-hq-text"></a>**NetstormHQ 삭제와 기술지원 주소(DN-HQ-1, [2.401](docs/dotnet-canon-2401-20261223.md)).** 원본·공통 번역 파일은 바꾸지 않고 읽을 때 바꾼다(`RetiredSiteText`). 도움말·마지막 팁·진단 경고는 여섯 언어로 확인했다(2.401·2.440 뒤, 일부는 시험으로만). 절이 파일 끝에 오는 경계는 2.475에서 맞췄다.

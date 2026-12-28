@@ -55,7 +55,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | First-run intro movie (English, German; other languages use the English one) | ✅ | ✅ | — | ✅ not yet run on macOS |
 | Final victory ending | ✅ | ✅ natural completion not verified | ✅ | ✅ |
 | Enhanced assets (upscaled graphic assets) | — | ✅ double-size artwork, selectable in Options | — | ✅ shares dotnetpj's assets; not yet run on macOS |
-| New campaign "Keep Your Island Sacred" (six tower-defense stages) | — | ✕ | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested |
+| New campaign "Keep Your Island Sacred" (six tower-defense stages) | — | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested |
 | Improved enemy AI (Hard and Very Hard) | ✅ | ✅ | ✅ | ✅ |
 | Local MCP (AI tools can control and capture the game) | ✅ | ✅ | ✅ WebMCP | ✅ WebMCP |
 

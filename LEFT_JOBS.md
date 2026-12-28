@@ -52,7 +52,7 @@
 | 제품·배포 | 제품·ZIP 1590, 저장소 원천 2,114항목 전수·설치 파일 불변·압축 해제본 난이도/스커미시/튜토리얼 10경로·QuickJS 6/6. [해시](#baseline-values) |
 | 회귀 | 최종 코드 기본 전체 5,574/5,574(1590)·실패 0, 집중 32/32. CM-BSOD-1은 전체 11회 충돌 0·사용자 결정으로 추가 관찰 종료. 선택형·GUI 전체의 최신 반복 실행을 뜻하지 않는다. |
 | LAN | 한 PC에서 상대 봇·재접속·서버 인수·건설·기존 ID 복구·직접 IP·희생·랭크까지 확인. **D9: 새 ID 중도 참가는 추가하지 않는다.** [봇 안내](docs/testing/cpp-lan-opponent-guide.md) |
-| DN | 제품 2.493. 첫 작업은 플레이 경험 재대조이고 FSR 3.1과 Linux x64도 작업 대상이다(2026-12-27). CP1577·1579 반영, 일본어 글꼴·새 ZIP·`moddev` 동봉 완료. 정기 전체 회귀 2.479 실패 0(11,687). [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
+| DN | 제품 2.496. 첫 작업은 플레이 경험 재대조이고 FSR 3.1과 Linux x64도 작업 대상이다(2026-12-27). CP1577·1579 반영, 일본어 글꼴·새 ZIP·`moddev` 동봉 완료. 정기 전체 회귀 2.479 실패 0(11,687). [DN 재개 순서](LEFT_JOBS.dotnetpj.md#autonomous-order) |
 | WB·EL | E3044. Linux x64는 배포본에서 플레이·편집·LAN을 확인했고 사람이 듣는 소리만 남았다. CP1577·1579와 대응표 후속은 E3027·E3029 완료. EL 모드 문서 배포는 E3031 완료, Electron 전체 4,131/4,131. 두 컴퓨터의 메타 전투 시작·복귀를 확인했다([E3043](docs/elecpj-meta-two-pc-3043-20261228.md)). elecpj가 첫 실행 때 맞춤법 사전을 외부에서 받던 것을 없앴다([E3044](docs/elecpj-external-dictionary-3044-20261228.md)). 남은 것은 종료 지연 관찰·실물 검증·사용자 확인이다. [WB·EL 재개 순서](LEFT_JOBS.webpj.md#next) |
 
 **현행 지침.** AGENTS.md는 **`7e3c5b148`(2026-12-27, 난이도 정책 변경)**이 최신이다. 쉬움·아주 쉬움의 플레이어/동맹 시작 자금 가산, 아주 쉬움 동맹 개선 AI, 아주 어려움 채취 유닛 +2를 [0.17](#difficulty-system-change)과 CP-DIFF-4~9에서 완료했다. 이전의 구체적 사용자 결정은 취소 지시가 없는 한 유지한다. cpppj의 설정·진행·fort/english·LAN 패킷이나 공통 복원 동작이 바뀌면 DN·WB/EL 대응 파일을 대조하고 각 인계에 후속을 등록한다.
@@ -421,7 +421,7 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 `moddev`는 DN2.478·EL E3031에서 바이너리/소스 배포판에 포함했다. EL macOS 실제 패키징은 장치 확인으로 남긴다. `helps`는 배포판에 넣지 않는다. 네 판본의 모드 API 차이·세 언어 지원·유닛 이름 규칙은 AGENTS.md를 따른다.
 <a id="keep-your-island"></a>
 
-### 0.26 21차 캠페인 "Keep Your Island Sacred" — dotnetpj·webpj·elecpj 공통(2026-12-29 사용자 결정) — webpj·elecpj 완료, dotnetpj 착수 전
+### 0.26 21차 캠페인 "Keep Your Island Sacred" — dotnetpj·webpj·elecpj 공통(2026-12-29 사용자 결정) — 세 판본 구현 완료, 사용자 플레이 남음
 
 터렛 디펜스 규칙의 새 캠페인이다. 규칙·수치·사용자 결정·확인할 점은 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md)이 기준이다. AGENTS.md 21차는 `6b482c886`에서 추가됐고, 두 번째 카운트다운부터 30초라는 변경은 2026-12-29 사용자가 이어서 고쳤다.
 
