@@ -1,0 +1,121 @@
+[
+  {
+    "startFrame": 12, "endFrame": 49,
+    "korean": "아무도 기억하지 못할 만큼 먼 옛날부터",
+    "japanese": "誰の記憶にも残らぬ太古の昔から",
+    "french": "Depuis des temps immémoriaux,",
+    "spanish": "Desde tiempos inmemoriales,"
+  },
+  {
+    "startFrame": 51, "endFrame": 92,
+    "korean": "윈드, 레인, 썬더. 이 세 퓨리는",
+    "japanese": "風と雨と雷を司る三柱の神々は",
+    "french": "les trois Furies du Vent,\nde la Pluie et du Tonnerre",
+    "spanish": "las tres Furias del Viento,\nla Lluvia y el Trueno"
+  },
+  {
+    "startFrame": 92, "endFrame": 136,
+    "korean": "님버스의 하늘을 차지하려고\n싸워 왔다.",
+    "japanese": "ニンバスの空の覇権を巡り\n争い続けてきた。",
+    "french": "se disputent la maîtrise\ndu ciel de Nimbus.",
+    "spanish": "se disputan el dominio\nde los cielos de Nimbus."
+  },
+  {
+    "startFrame": 143, "endFrame": 180,
+    "korean": "그 싸움에 구름이 천둥처럼 울려도",
+    "japanese": "その戦いで雲が鳴り響こうとも、",
+    "french": "Leur guerre fait gronder les nuages.",
+    "spanish": "Su guerra hace retumbar las nubes."
+  },
+  {
+    "startFrame": 182, "endFrame": 219,
+    "korean": "우리 인간도 그들 틈에 서서",
+    "japanese": "我ら人間も神々の間に立ち、",
+    "french": "Mais nous, simples mortels,\ndevons nous mêler à eux",
+    "spanish": "Pero nosotros, simples mortales,\ndebemos luchar entre ellas"
+  },
+  {
+    "startFrame": 219, "endFrame": 265,
+    "korean": "발밑의 부서지기 쉬운 땅을\n지키기 위해 싸워야 한다.",
+    "japanese": "足元のもろい大地を守るために\n戦わねばならない。",
+    "french": "et nous battre pour la terre fragile\nqui nous porte.",
+    "spanish": "para defender la frágil tierra\nque pisamos."
+  },
+  {
+    "startFrame": 326, "endFrame": 345,
+    "korean": "포탄이 날아온다!",
+    "japanese": "砲撃だ！",
+    "french": "Tir ennemi !",
+    "spanish": "¡Fuego enemigo!"
+  },
+  {
+    "startFrame": 350, "endFrame": 366,
+    "korean": "다들 피해!",
+    "japanese": "伏せろ！",
+    "french": "À couvert !",
+    "spanish": "¡A cubierto!"
+  },
+  {
+    "startFrame": 746, "endFrame": 781,
+    "korean": "아래쪽은 어떻게 돼 가나?",
+    "japanese": "下の様子はどうだ？",
+    "french": "Où en êtes-vous, en bas ?",
+    "spanish": "¿Cómo va todo ahí abajo?"
+  },
+  {
+    "startFrame": 789, "endFrame": 813,
+    "korean": "신전을 다 지었습니다!",
+    "japanese": "神殿が完成しました！",
+    "french": "Le temple est terminé !",
+    "spanish": "¡El templo está listo!"
+  },
+  {
+    "startFrame": 931, "endFrame": 976,
+    "korean": "함장님, 적 사제를 생포해\n배에 태웠습니다.",
+    "japanese": "艦長、敵の司祭を捕らえ、\n船に連れてまいりました。",
+    "french": "Capitaine, nous avons capturé\nle prêtre ennemi. Il est à bord.",
+    "spanish": "Capitán, hemos capturado al sacerdote\nenemigo. Ya está a bordo."
+  },
+  {
+    "startFrame": 980, "endFrame": 992,
+    "korean": "좋아.",
+    "japanese": "よし。",
+    "french": "Très bien.",
+    "spanish": "Muy bien."
+  },
+  {
+    "startFrame": 992, "endFrame": 1025,
+    "korean": "전원 상승 준비를 하라고 전해라.",
+    "japanese": "全員に上昇の準備をさせろ。",
+    "french": "Que tout le monde se prépare\nà prendre de l’altitude.",
+    "spanish": "Que todos se preparen para ascender."
+  },
+  {
+    "startFrame": 1349, "endFrame": 1365,
+    "korean": "들어와.",
+    "japanese": "入れ。",
+    "french": "Entrez.",
+    "spanish": "Adelante."
+  },
+  {
+    "startFrame": 1373, "endFrame": 1403,
+    "korean": "함장님, 본섬에 접근 중입니다.",
+    "japanese": "艦長、まもなく本島です。",
+    "french": "Capitaine, nous approchons\nde notre île.",
+    "spanish": "Capitán, nos acercamos\na nuestra isla."
+  },
+  {
+    "startFrame": 1404, "endFrame": 1416,
+    "korean": "알았다.",
+    "japanese": "分かった。",
+    "french": "Bien.",
+    "spanish": "Bien."
+  },
+  {
+    "startFrame": 1416, "endFrame": 1444,
+    "korean": "지금 간다고 함교에 전해라.",
+    "japanese": "今向かうと艦橋に伝えろ。",
+    "french": "Prévenez la passerelle que j’arrive.",
+    "spanish": "Avisa al puente de que ya voy."
+  }
+]

@@ -12,7 +12,7 @@
     },
     {
       "module": "webpj/www/core/campaign-game-world.js",
-      "sha256": "36c63eaf30d085f4b94a410684474d77bd0e48ea7612fb0931b645a64149461a"
+      "sha256": "d32e98c5e896f7e79bba05348ac0366fb2eec9be75ced0efb57b5b164f65342f"
     },
     {
       "module": "webpj/www/core/campaign-transport-services.js",
@@ -265,7 +265,7 @@
     },
     {
       "module": "webpj/www/core/campaign-game-world.js",
-      "line": 288,
+      "line": 290,
       "expression": "new Error('웹 제외 편집 좌클릭 미연결')"
     },
     {

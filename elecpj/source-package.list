@@ -48,6 +48,7 @@ dir fonts
 file assets/Netstorm.ico
 dir cpppj/assets/server
 dir cpppj/assets/MOVIE
+file assets/intro-subtitles.json
 file cpppj/assets/modding/v0/mod-api.js
 file cpppj/assets/modding/v0/mod-math.js
 dir cpppj/third_party/fsr1
