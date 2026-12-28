@@ -7,7 +7,7 @@
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
 | 지금 이 PC에서 할 수 있는 일 | **다음 작업은 elecpj 인트로 번역 자막 [EL-SUB](#el-sub)이다.** 실제 창 확인 때 종료 지연도 관찰한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 Electron·웹 모두 E3035에서 끝났다 | [진행 순서](#next) |
-| 사용자가 할 일 | 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02), 대기실 범위 답(EL-RMT-08) | [사용자 개입](#user-needed) |
+| 사용자가 할 일 | 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
 
@@ -15,7 +15,7 @@
 
 **계속 유효한 2026-12-26 사용자 결정 네 가지**([공통 기록](LEFT_JOBS.md#user-decisions-20261226)). 현행 AGENTS.md는 `2645d9333`이며 이번 변경은 네트워크 조항을 바꾸지 않았다. 원격 접속은 일반 LAN 범위에 대한 구체적 승인 예외로 보존하고, 대기실까지 임의로 확대하지 않는다.
 
-1. "elecpj LAN 서버가 다른 네트워크 참가자도 받음." → D-EL-11을 닫고 [EL-RMT-01~08](#el-remote-players)을 등록했다. 구현은 [E3028](docs/elecpj-remote-participants-3028-20261226.md)에서 마쳤고, 실제 다른 네트워크의 확인(EL-RMT-07)과 대기실 범위의 답(EL-RMT-08)이 남았다.
+1. "elecpj LAN 서버가 다른 네트워크 참가자도 받음." → D-EL-11을 닫고 [EL-RMT-01~08](#el-remote-players)을 등록했다. 구현은 [E3028](docs/elecpj-remote-participants-3028-20261226.md)에서 마쳤고, 대기실은 같은 네트워크만 받기로 확정했다(EL-RMT-08). 실제 다른 네트워크 확인(EL-RMT-07)이 남았다.
 2. "18픽셀 차이 맞추는 건 보류." → [EL-9-89](#el-9d)를 [보류](#on-hold)로 옮겼다.
 3. "일본어 글꼴은 NotoSansJP 를 사용해야 함." → webpj(CDN Noto Sans JP, `www/assets/japanese-asset-config.js`)와 elecpj(`fonts/NotoSansJP-VariableFont_wght.ttf`, `src/platform/game-platform.js` 43행)는 이미 그렇게 쓴다. 바꿀 것이 없다. [공통](LEFT_JOBS.md#japanese-font)
 4. 첫 실행 인트로 언어: 처음에는 "일단 보류"였고, 같은 날 "영어판과 독일어판은 기존 그대로, 그외 언어는 영어판으로"로 정했다 → 공통 [D14](LEFT_JOBS.md#d14-intro-language). elecpj는 E3036에서 적용했고 webpj는 인트로 영상이 없다(E1202 제외).
@@ -84,7 +84,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 1. **[EL-SUB 인트로 번역 자막](#el-sub).** dotnetpj와 함께 쓸 자막을 먼저 만들고 elecpj에서 표시와 음성 동기화를 확인한다.
 2. **EL-5-01 종료 지연 관찰.** 다른 실제 창 검증 때 종료 시간·프로세스 생존을 함께 기록한다. 지연이 재발하면 측정 도구로 원인을 구분한다. 미재현을 이유로 닫지 않으며 반복 종료 시험만을 계속할 필요는 없다. [EL-5](#el-5)
 3. **두 컴퓨터의 메타 전투(끝남).** 시작·교차·복귀(EL-9-65·88·82)는 [E3043](docs/elecpj-meta-two-pc-3043-20261228.md), 복구·입력 중 시작(EL-9-13·EL-CP1518-1)은 [E3044](docs/elecpj-external-dictionary-3044-20261228.md)에서 Windows와 WSL로 확인했다. 원격 EL-RMT-07은 서로 다른 네트워크가 따로 필요하다.
-4. **EL-RMT-08 대기실 범위는 사용자 결정 대기.** 답 전에는 대기실의 LAN 한정을 유지한다.
+4. **EL-RMT-08 완료.** 메타를 거치지 않는 대기실은 같은 네트워크만 받는다(2026-12-28 사용자 결정).
 5. **Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 자동으로 할 수 있는 확인을 마쳤다.** 남은 것은 사람이 듣는 소리와 한글 입력기다([EL-LNX-03](#el-lnx)).
 6. **정기 회귀는 0.1절 차수에 맞춰 수행.** Electron·웹 전체는 E3035에서 완료했다. macOS·ARM64 확인은 해당 장치가 있을 때 한다.
 
@@ -107,7 +107,6 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **사용자 개입이 필요한 항목** (자동 검사 결과로 완료 처리하지 않는다)
 
 - **결정**
-  - **EL-RMT-08 대기실 범위** — 메인 메뉴 LAN 대기실의 Host(메타 서버를 거치지 않는 로컬 대전)도 다른 네트워크 참가자를 받아야 하는지. 답이 없으면 cpppj처럼 대기실은 같은 네트워크만 받는다. [0.21](#el-remote-players)
   - 메타 장면에서 **원본이 번역하지 않는 문구**(전투 옵션 이름·값 다수, NSInfo `Main Server`·`Game Type`·`Excluded:` 등)를 11.01에서 번역할지 — 네 판본 공통 결정이다(E2961, 현재 원본대로 영어).
   - 기본값 유지 중인 선택(D-EL-1 elecpj 번들 Git 미추적·Credits AI 문구) — 바꾸고 싶을 때만 지시하면 된다.
 - **사용자 확인 묶음**(한 번의 세션에서 처리, 절차와 완료 기준은 [0.13](#verification-bundles) 표)
@@ -338,7 +337,7 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
   - [x] **EL-RMT-05 자동 시험과 교차 회귀** — 새 `remote-peer-policy.test.mjs`를 포함한 집중 634/634와 EV-16.
   - [x] **EL-RMT-06 사용법과 외부 접속 문서** — [단독 서버 사용법](docs/elecpj-standalone-server-usage.md)·`elecpj/README.md`·[실행 파일](docs/elecpj-executables-and-tools-2182-20261212.md)·[외부 접속](docs/elecpj-external-access-2179-20261212.md).
   - [ ] **EL-RMT-07 실제 다른 네트워크 확인** [사용자·장치] — 완료 기준: 서로 다른 네트워크의 두 PC에서 로그인·메타 진입·전투 시작까지의 관측 기록. 공유기 뒤의 방장은 사설 주소가 전달돼 닿지 않을 수 있으며 중계 서버는 두지 않는다. UV-5.
-  - [ ] **EL-RMT-08 대기실 Host의 범위** [사용자] — 메인 메뉴 LAN 대기실(`elecpj/src/network/lan-battle-lobby.js`)은 메타 서버와 다른 경로이고 cpppj 대기실도 같은 네트워크만 받는다. 이번 결정이 대기실까지 뜻하는지 사용자 말에 나와 있지 않다. 완료 기준: 사용자 답 기록. 답 전에는 LAN 한정을 유지한다.
+  - [x] **EL-RMT-08 대기실 Host의 범위** — 2026-12-28 사용자 답 “같은 네트워크만 허용하는 현행 유지”. 메타 서버를 거치지 않는 LAN 대기실에 적용한다. `remote-peer-policy`·`lan-battle-lobby` 34/34 통과.
 - [x] **EL-LAN-BRIDGEDECAY-1 LAN 전투 다리 붕괴** — 공유 세션 `RawCampaignSession.load()`가 LAN에서도 결선함을 코드로 확인했다(수정 불필요, 2026-12-24).
 
 **`elecpj/tools/smoke-lan-cross.mjs`의 DN 선택지**(결과는 DN 단위 2.416~2.435): `CROSS_DN_BUILD`·`CROSS_DN_UPGRADE`·`CROSS_DN_SALVAGE`·`CROSS_DN_START_SHOTS`, `CROSS_PRESTART_LOSS`+`CROSS_SEED_FORT`, `CROSS_DN_CARRIER`(벌프 Drop/Pickup), `CROSS_DN_SPELL`(주문 Cast), `CROSS_DN_RECHARGE`, `CROSS_DN_OBJECTS`·`CROSS_DN_MOVE_TYPE`·`CROSS_DN_GOLEM`·`CROSS_DN_GEYSER_SP`(DN 서버 검사 전용), `CROSS_ACID_HOST`(`NETSTORM_LAN_TEST_ACID=1`과 함께), `CROSS_DN_TYPE_AT_START`, `CROSS_DN_TRACE`. 메타 DN 교차 `smoke-meta-dn-cross.mjs`는 `DN_PICKS`(오른쪽 클릭·ESC)·`DN_CASE=sail-error`(추방 → 재착석 25h)를 받는다.
