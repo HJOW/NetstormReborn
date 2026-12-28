@@ -26,7 +26,7 @@ export function createClientProductionAssembly(root, context, game, fonts, scree
         return ownerTables.colorToken(token);
     };
     const background = new ClientGumpBackground(root, game, () => 35, () => screen.shadeMaps(), () => screen.colors(), devices.baseHandle);
-    const text = new ClientTextGump(root, fonts, devices.baseHandle, makeClientTextMarkup(game, () => screen.colors(), () => colors.maps[2], devices.sound));
+    const text = new ClientTextGump(root, fonts, devices.baseHandle, makeClientTextMarkup(game, () => screen.colors(), () => colors.maps[7], devices.sound));
     const hint = new ClientProductionHint(root, text, { now: devices.now, translate: devices.translate, palette: () => screen.colors(), changed: devices.changed });
     const floating = devices.gameSeconds ? new ClientFloatingSp(root, text, devices.gameSeconds, devices.changed) : null;
     const budget = new ClientProductionBudget(root, text, { now: devices.now, money: () => readProductionControlMoney(context, context.gameplay.player.battleOwner),

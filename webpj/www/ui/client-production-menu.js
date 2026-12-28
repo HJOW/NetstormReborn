@@ -42,7 +42,7 @@ function clientMenuText(root, game, fonts, screen, colors, devices) {
     }
     owner = { root, game, fonts, screen, colors, devices, text: null, pictures: null, markup: null, buffers: null };
     owner.text = new ClientTextGump(root, fonts, (...args) => owner.devices.baseHandle(...args),
-        makeClientTextMarkup(game, () => owner.screen.colors(), () => owner.colors.maps[2], (...args) => owner.devices.sound(...args), undefined,
+        makeClientTextMarkup(game, () => owner.screen.colors(), () => owner.colors.maps[7], (...args) => owner.devices.sound(...args), undefined,
             (pictures, markup) => { owner.pictures = pictures; owner.markup = markup; }));
     owner.buffers = new ClientStyleTextBuffers(owner.text, fonts, owner.pictures);
     if (globals) globals.uiOwner = owner;

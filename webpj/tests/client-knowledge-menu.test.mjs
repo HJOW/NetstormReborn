@@ -2,6 +2,7 @@
 // 근거: cpppj `RawMenuControls::OpenKnowledge`/`KnowledgeOpen`(PlayerKnown·메타맵 관문, 첫 카드 직전 팝업 정리, 살아 있는 팝업만 열림으로 셈). (2026-11-20 WB04-E1088)
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { ClientKnowledgeMenu } from '../www/ui/client-knowledge-menu.js';
 import { KnowledgeMenuKind } from '../www/core/raw-knowledge-menu.js';
 
@@ -64,4 +65,13 @@ test('지식 창 장치 누락: 필수 Session·작성·화면 장치가 없으�
     assert.throws(() => new ClientKnowledgeMenu(null, {}, {}), /지식 창/u);
     assert.throws(() => new ClientKnowledgeMenu({ showKnowledge() {}, knowledgeAvailable() {}, core() {} }, { knowledgeWriter() {}, closePopups() {}, root() {} }, {}), /지식 창/u);
     assert.throws(() => new ClientKnowledgeMenu({ showKnowledge() {}, knowledgeAvailable() {}, core() {} }, { knowledgeWriter() {}, closePopups() {}, root() {}, nodeOf() {} }, { translate() {} }), /지식 창/u);
+});
+
+// 메뉴 글자 작성기 두 곳은 어두운 그림의 색표로 7번(그림자)을 넘긴다. cpppj RawMenuControls 의 `s.pictureColors=currentMaps[7]` 과 같다.
+// 2번(비활성)을 넘기면 아직 없는 유닛이 원본처럼 어두워지지 않고 붉게 나온다. (2026-12-29 E3059: 원본 10.78 의 F6 화면과 비교해 찾았다)
+test('지식 창 그림 색표: 아직 없는 유닛의 그림은 비활성 붉은 표가 아니라 그림자 표를 쓴다', () => {
+    for (const file of ['client-production-assembly.js', 'client-production-menu.js']) {
+        const text = fs.readFileSync(new URL('../www/ui/' + file, import.meta.url), 'utf8'), call = /makeClientTextMarkup\(game,[^\n]*?colors\.maps\[(\d)\]/u.exec(text);
+        assert.equal(call?.[1], '7', file);
+    }
 });
