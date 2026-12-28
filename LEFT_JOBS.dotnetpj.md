@@ -8,7 +8,7 @@
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| 이 PC에서 바로 할 수 있는 일 | 다음 작업은 영어 인트로의 4개 언어 번역 자막이다. 컴파일러(cmake·gcc·g++)를 WSL에 설치하면 Linux 영상·모드 라이브러리 R10-08·09 | [DN-SUB](#dn-sub)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
+| 이 PC에서 바로 할 수 있는 일 | 다음 작업은 영어 인트로의 4개 언어 번역 자막이고, 그다음은 21차 새 캠페인([DN-KYIS](#keep-your-island))이다. 컴파일러(cmake·gcc·g++)를 WSL에 설치하면 Linux 영상·모드 라이브러리 R10-08·09 | [DN-SUB](#dn-sub)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 16차 중 DLSS 4.5, 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
@@ -54,7 +54,7 @@
 
 <a id="autonomous-order"></a>**재개 순서(2026-12-28, 제품 2.493 기준).** 새 사용자 목표와 마지막 단위의 남은 일을 먼저 확인한다. 창 실행은 AGENTS.md의 확인·예외 호스트 규칙을 따른다.
 
-**다음 구현은 [DN-SUB](#dn-sub)다.** [elecpj에서 먼저 만드는 공통 자막](LEFT_JOBS.webpj.md#el-sub)을 dotnetpj에서도 사용한다.
+**다음 구현은 [DN-SUB](#dn-sub), 그다음은 [DN-KYIS 21차 새 캠페인](#keep-your-island)이다.** DN-KYIS는 공통 자료(CM-KYIS)가 준비된 뒤 시작한다. [elecpj에서 먼저 만드는 공통 자막](LEFT_JOBS.webpj.md#el-sub)을 dotnetpj에서도 사용한다.
 
 1. **DN-EXP 플레이 경험 재대조(재대조 항목 중 최우선).** [0.17](#dn-experience)의 진행 순서를 따른다. F-01·I-01·S-01~S-05·F-09는 2.482에서 끝났다. I-02~I-06·I-09~I-12는 2.483, F-02·I-07·I-08은 2.484에서 끝났다. S-06~S-08·F-03~F-06·H-03~H-06·H-14·I-14는 2.485에서 끝났다. [대조] 항목 대부분은 2.486에서 끝났다. 남은 것은 사람이 봐야 하는 T-01·T-07(기도·대피)·S-11·H-15다. 재대조에서 이 PC로 할 구현은 마쳤다.
 2. **DN-FSR31 FSR 3.1.** 연결과 옵션은 [2.491](docs/dotnet-fsr31-2491-20261228.md), 배포 ZIP 확인은 [2.492](docs/dotnet-linux-server-2492-20261228.md)에서 끝났다. 남은 것은 [사용자] 별도 그래픽 카드와 실제 4K 화면이다([3.5](#dotnet-dlss)).
@@ -69,6 +69,16 @@
   - [ ] **DN-SUB-01 공통 자막 연결.** [EL-SUB-01](LEFT_JOBS.webpj.md#el-sub)에서 영어 음성을 받아쓰고 대사별 시작·종료 프레임과 한국어·일본어·프랑스어·스페인어 번역을 담은 파일을 만든다. 같은 파일을 dotnetpj 빌드와 배포판에 포함한다. [D14](LEFT_JOBS.md#d14-intro-language)에 따라 네 언어에서 `englishintro2x.smk`를 대신 재생할 때만 선택한 언어의 자막을 표시한다. 영어·독일어와 사용자가 넣은 해당 언어 영상은 자막 없이 재생한다.
   - [ ] **DN-SUB-02 표시와 동기화.** [HostMovieControls.cs](dotnetpj/src/Netstorm.Game/HostMovieControls.cs)의 실제 표시 프레임(`BufferFrame`)에 맞춰 자막을 띄우고 지운다. 640×320 영상 바로 아래 검은 여백에 가운데 정렬로 최대 두 줄을 그린다. 자막이 바뀔 때 이전 글자가 남지 않도록 여백도 다시 그린다.
   - [ ] **DN-SUB-03 검증.** 여섯 언어의 첫 실행과 메뉴 Intro 재생을 확인한다. 640×480(하단 80픽셀)과 와이드 화면에서 글자 잘림·영상 겹침, 실제 음성과 자막의 시작·종료 시점, 건너뛰기·자연 종료 뒤 자막 제거와 재재생 시 동기화를 확인한다.
+
+<a id="keep-your-island"></a>
+
+- [ ] **DN-KYIS 21차 캠페인 "Keep Your Island Sacred"(2026-12-29 사용자 요청).** 규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj·elecpj가 먼저 구현하므로 그 결과와 자료를 맞춘다.
+  - [ ] **DN-KYIS-01 자료와 캠페인 창.** 공통 자료를 빌드·배포판·`source-package.list`에 넣고, 구분선·스테이지 선택·순서 잠금·클리어 표시를 만든다. 완료 기준: 여섯 언어에서 목록이 열리고 `options.cfg`의 완료 값과 Reset All이 맞다.
+  - [ ] **DN-KYIS-02 시작 배치와 가려진 구역.** 신전·워크샾 4기·간헐천·강화 다리를 놓고 사제 없이 시작한다. 위쪽 구역의 카메라·미니맵·건설·사격을 막는다. 완료 기준: 시작 직후 승패가 나지 않고 난이도와 관계없이 2000 SP다.
+  - [ ] **DN-KYIS-03 웨이브 진행.** 180초·30초 카운트다운, ESC 메뉴의 바로 시작, 승리·패배, 승리 창의 플레이 시간과 파괴 수를 만든다. 완료 기준: 일시 정지와 마지막 웨이브를 포함한 단위 시험이 통과한다.
+  - [ ] **DN-KYIS-04 적.** 지상은 정해진 경로, 공중은 직선으로 움직인다. 개체별 HP 배율, 신전 피해와 연소 효과, 처치 수입 25%, 왜곡 표시를 만든다. 완료 기준: 플레이어가 다리를 이어도 적의 경로가 같고, 플레이어의 같은 유닛 HP는 변하지 않는다.
+  - [ ] **DN-KYIS-05 사용 제한과 가격.** 주문·애시드 바리케이드·효과 없는 유닛을 막고 아크 스파이어를 800 SP로 한다. 완료 기준: 다른 캠페인과 스커미시의 가격·목록은 그대로다.
+  - [ ] **DN-KYIS-06 검증과 배포.** 여섯 스테이지를 시험용 시간 단축으로 끝까지 돌리고, 공통 자료 결과를 webpj·elecpj와 대조하고, 배포 ZIP을 확인한다. 도움말(`helps`)에 캠페인 설명을 더한다. 체감과 완주는 사용자 확인으로 남긴다.
 
 <a id="user-decisions-20261226"></a>**2026-12-26 사용자 결정.** 네 판본 공통 기록은 [LEFT_JOBS.md 0.2](LEFT_JOBS.md#user-decisions-20261226)에 있다. 사용자 원문: "1. elecpj LAN 서버가 다른 네트워크 참가자도 받음. 2. 18픽셀 차이 맞추는 건 보류. 3. 일본어 글꼴은 NotoSansJP 를 사용해야 함. 4. 일단 보류." DN에 걸리는 것은 다음과 같다.
 
@@ -478,6 +488,7 @@ AGENTS.md의 현행 문구(`2645d9333`, 2026-12-26)와 계속 유효한 사용�
 | 17 이미지 업스케일링 도구(DN 전용) | `dotnetpj/tools/nsupscale`(2.382~2.386), [사용법](docs/dotnet-upscale-usage.md) | — |
 | 18 향상된 에셋(DN·elecpj) | 표시층·묶음·옵션·배포(2.452·2.453) | 승리 그림 대조(완주 확인 때), elecpj는 [EL-14](LEFT_JOBS.webpj.md#el-14) |
 | 20 개선된 컴퓨터 AI | 구현(2.447·2.448)과 cpppj 대조(2.473) | [DN-AI20-02·03](#dn-ai20) |
+| 21 새 캠페인 Keep Your Island Sacred | 착수 전(2026-12-29 등록) | [DN-KYIS](#keep-your-island) |
 | DN 그래픽 API(차수 밖) | Vulkan 기본·DirectX 12 선택·OpenGL 복구(2.366~2.369) | [DN-V6](#verify-bundles) |
 
 - <a id="dn-hq-text"></a>**NetstormHQ 삭제와 기술지원 주소(DN-HQ-1, [2.401](docs/dotnet-canon-2401-20261223.md)).** 원본·공통 번역 파일은 바꾸지 않고 읽을 때 바꾼다(`RetiredSiteText`). 도움말·마지막 팁·진단 경고는 여섯 언어로 확인했다(2.401·2.440 뒤, 일부는 시험으로만). 절이 파일 끝에 오는 경계는 2.475에서 맞췄다.

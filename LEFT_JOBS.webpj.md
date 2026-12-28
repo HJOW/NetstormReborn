@@ -6,7 +6,7 @@
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| 지금 이 PC에서 할 수 있는 일 | **[EL-SUB](#el-sub)는 E3047에서 완료했다.** 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
+| 지금 이 PC에서 할 수 있는 일 | **다음 작업은 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)다.** [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
 | 사용자가 할 일 | 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
@@ -77,6 +77,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - **정기 전체 회귀:** 0.1절 표가 도래하면 아래 단계 사이에 끼운다. 회귀만 한 단위와 주기 정정은 세지 않는다(0.5절).
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
+**다음 구현은 [21차 캠페인 "Keep Your Island Sacred"](#keep-your-island)다(2026-12-29).** 공통 자료 [CM-KYIS](LEFT_JOBS.md#keep-your-island) → WB-KYIS → EL-KYIS 순으로 한다.
+
 <a id="next-elecpj"></a>
 
 **elecpj 재개 순서**
@@ -92,7 +94,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 <a id="next-webpj"></a>
 
-**webpj 재개 기준.** 등록된 자동 구현 잔여는 없다. WB-CP1577-01~04·WB-CP1579-01(E3027), WB-PMAP-01(E3029), 정기 전체(E3030)는 끝났다. 다음 회귀는 0.1절 차수에 따른다. 공유 소스를 새로 바꾸면 양쪽 집중/연관 검사·lint/build·대응표·분리/번들 신선도를 함께 확인한다. 사용자 직접 플레이·번역·물리 환경 확인은 아래 묶음에 남긴다.
+**webpj 재개 기준.** 자동 구현 잔여는 [WB-KYIS](#keep-your-island)뿐이다. WB-CP1577-01~04·WB-CP1579-01(E3027), WB-PMAP-01(E3029), 정기 전체(E3030)는 끝났다. 다음 회귀는 0.1절 차수에 따른다. 공유 소스를 새로 바꾸면 양쪽 집중/연관 검사·lint/build·대응표·분리/번들 신선도를 함께 확인한다. 사용자 직접 플레이·번역·물리 환경 확인은 아래 묶음에 남긴다.
 
 <a id="on-hold"></a>
 
@@ -341,6 +343,22 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 - [x] **EL-LAN-BRIDGEDECAY-1 LAN 전투 다리 붕괴** — 공유 세션 `RawCampaignSession.load()`가 LAN에서도 결선함을 코드로 확인했다(수정 불필요, 2026-12-24).
 
 **`elecpj/tools/smoke-lan-cross.mjs`의 DN 선택지**(결과는 DN 단위 2.416~2.435): `CROSS_DN_BUILD`·`CROSS_DN_UPGRADE`·`CROSS_DN_SALVAGE`·`CROSS_DN_START_SHOTS`, `CROSS_PRESTART_LOSS`+`CROSS_SEED_FORT`, `CROSS_DN_CARRIER`(벌프 Drop/Pickup), `CROSS_DN_SPELL`(주문 Cast), `CROSS_DN_RECHARGE`, `CROSS_DN_OBJECTS`·`CROSS_DN_MOVE_TYPE`·`CROSS_DN_GOLEM`·`CROSS_DN_GEYSER_SP`(DN 서버 검사 전용), `CROSS_ACID_HOST`(`NETSTORM_LAN_TEST_ACID=1`과 함께), `CROSS_DN_TYPE_AT_START`, `CROSS_DN_TRACE`. 메타 DN 교차 `smoke-meta-dn-cross.mjs`는 `DN_PICKS`(오른쪽 클릭·ESC)·`DN_CASE=sail-error`(추방 → 재착석 25h)를 받는다.
+<a id="keep-your-island"></a>
+
+### 0.22 21차 캠페인 "Keep Your Island Sacred"(webpj·elecpj, 2026-12-29 사용자 요청) — 착수 전
+
+규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj는 번들 결과물이 늘지 않아 포함하고(사용자 확인), elecpj는 조건 없이 포함한다. 공유 소스는 `webpj/www`에 둔다.
+
+- [ ] **WB-KYIS webpj와 공유 소스**
+  - [ ] **WB-KYIS-01 자료와 캠페인 창.** 공통 자료를 `webpj/www/data`에 넣고 구분선·스테이지 선택·순서 잠금·클리어 표시를 만든다. 완료 기준: 여섯 언어에서 열리고 localStorage 저장과 Reset All이 맞다.
+  - [ ] **WB-KYIS-02 시작 배치와 가려진 구역.** 신전·워크샾 4기·간헐천·강화 다리를 놓고 사제 없이 시작한다. 위쪽 구역의 카메라·미니맵·건설·사격을 막는다. 완료 기준: 시작 직후 승패가 나지 않고 난이도와 관계없이 2000 SP다.
+  - [ ] **WB-KYIS-03 웨이브 진행.** 180초·30초 카운트다운, ESC 메뉴의 바로 시작, 승리·패배, 승리 창의 플레이 시간과 파괴 수를 만든다. 완료 기준: 일시 정지와 마지막 웨이브를 포함한 단위 시험이 통과한다.
+  - [ ] **WB-KYIS-04 적.** 지상은 정해진 경로, 공중은 직선으로 움직인다. 개체별 HP 배율, 신전 피해와 연소 효과, 처치 수입 25%, 왜곡 표시를 만든다. 완료 기준: 플레이어가 다리를 이어도 적의 경로가 같고, 플레이어의 같은 유닛 HP는 변하지 않는다.
+  - [ ] **WB-KYIS-05 사용 제한과 가격.** 주문·애시드 바리케이드·효과 없는 유닛을 막고 아크 스파이어를 800 SP로 한다. 완료 기준: 다른 캠페인과 스커미시의 가격·목록은 그대로다.
+  - [ ] **WB-KYIS-06 검증.** 여섯 스테이지를 시험용 시간 단축으로 끝까지 돌린다. 번들 결과물이 하나이고 9.9MB 이하인지, 기존 캠페인 검사가 그대로 통과하는지 확인한다. 체감과 완주는 사용자 확인으로 남긴다.
+- [ ] **EL-KYIS elecpj**
+  - [ ] **EL-KYIS-01 저장과 배포.** 완료 값을 `options.cfg`에 저장하고 자료를 배포판과 `source-package.list`에 넣는다. 완료 기준: cpppj가 같은 `options.cfg`를 저장한 뒤에도 완료 값이 남는지 확인한다.
+  - [ ] **EL-KYIS-02 실제 창 확인.** 와이드 해상도의 카운트다운 위치와 가려진 구역, 향상된 에셋을 켠 상태의 적 표시, MCP 조작을 확인한다.
 
 ## 1. 범위와 유지되는 결정
 
@@ -501,6 +519,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 | 14 | QuickJS 불필요. webpj가 공통 모드 API 기준 구현이다(아래). |
 | 15 | Reset All 확인 창·확정 가드와 모드 저장 키 삭제(E863·E1251·E1480·E1483), JSON 두 행(E1487) 완료. |
 | DN 16~18 | dotnetpj 전용 차수(16 DLSS/FSR 3.1·17 업스케일링 도구)는 웹 대상이 아니다. **18차 향상된 에셋은 AGENTS `d8598ed8a`에 따라 webpj 제외, elecpj 포함([EL-14](#el-14)).** 웹 배포물·번들·`webpj/www/data`·`prepare-assets` 결과에 향상 자산·옵션 행·저장 키·코드가 들어가지 않음을 EL-14-01 분리 검사로 지킨다. 기존 공통 메뉴 타이틀 RGB(CP1442·E1603 `titleMenu2x.bmp`)는 18차 이전 개선이라 웹에서 현행을 유지한다. |
+| 21 | 새 캠페인 "Keep Your Island Sacred". 웹·Electron 모두 포함(2026-12-29 사용자 확인), 착수 전 → [0.22](#keep-your-island) |
 | EL 19 | elecpj 전용 차수(AGENTS `4d40ffaef`): cpppj `R.exe` 대용 단독 Node.js 서버는 웹 대상이 아니다 → [EL-15](#el-15). 스크립트·서버 번들이 webpj 배포물에 들어가지 않음을 EL-15-07로 확인한다. |
 
 <a id="mcp-placement"></a>
@@ -645,6 +664,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-14 | 18차 향상된 에셋(DN 공용 묶음 소비, webpj 제외) | 개발 완료(E2960·E3015·E3016), Linux 실행 확인(EL-14-05)도 2026-12-27 완료 |
 | EL-15 | 19차 단독 Node.js 서버(cpppj `R.exe` 대용, webpj 제외) | 개발·배포 완료(E2987·E3001·E3014), Linux 실행 확인(EL-15-09)도 2026-12-27 완료 |
 | [EL-SUB](#el-sub) | 인트로 번역 자막 | **완료** · E3045~E3047. [검증](docs/elecpj-intro-subtitles-20261228.md) |
+| [EL-KYIS](#keep-your-island) | 21차 새 캠페인(webpj와 공유) | 착수 전(2026-12-29 등록) |
 
 ### 7.4 단계별 체크
 
