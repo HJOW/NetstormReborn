@@ -1,0 +1,36 @@
+title = "The Long March"
+
+[A.]
+<h2>The Long March</h2>
+<p>
+The scouts counted forty waves and then stopped counting.
+The road is long, and so is the line of creatures upon it.
+<p>
+Spend your Storm Power with care.
+A defense that holds today must still hold at the very end.
+
+$Button=Start Mission,DoNothing,0
+
+
+[Succeeded]
+<h2>Victory!</h2>
+<p>
+Forty waves broke against your island, and your island remained.
+Even the storm seems to hold its breath.
+<p>
+Play time: %KEEP_TIME%<br>
+Enemies destroyed: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Leave Mission,MissionAbort,1
+$Button=Next Mission,MissionBegin,KeepIsland4
+
+
+[Failed]
+<h2>Defeat!</h2>
+<p>
+The temple has fallen, and the creatures cover the island.
+The white bridge fades back into the storm, its work complete.
+$Button=Continue,Tell,TryAgain
+
+
+[END]

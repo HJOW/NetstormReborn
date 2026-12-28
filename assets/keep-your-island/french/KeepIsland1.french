@@ -1,0 +1,36 @@
+﻿title = "Premiers pas"
+
+[A.]
+<h2>Premiers pas</h2>
+<p>
+Les nuages se sont ouverts et un pont blanc touche votre rivage.
+Rien ne peut le briser. On entend déjà les premiers pas.
+<p>
+Bâtissez vos défenses le long de la route avant leur arrivée.
+Si le temple tombe, l'île tombe avec lui.
+
+$Button=Commencer la mission,DoNothing,0
+
+
+[Succeeded]
+<h2>Victoire !</h2>
+<p>
+Les premières créatures ont disparu et le temple tient toujours.
+Mais le pont blanc est encore là. Il continue de grandir.
+<p>
+Temps de jeu : %KEEP_TIME%<br>
+Ennemis détruits : %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter la mission,MissionAbort,1
+$Button=Mission suivante,MissionBegin,KeepIsland2
+
+
+[Failed]
+<h2>Défaite !</h2>
+<p>
+Le temple est tombé et les créatures couvrent l'île.
+Le pont blanc a fini son œuvre et disparaît dans la tempête.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]

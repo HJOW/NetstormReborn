@@ -1,0 +1,36 @@
+title = "Two Roads, One Temple"
+
+[A.]
+<h2>Two Roads, One Temple</h2>
+<p>
+Now two bridges come down from the storm.
+They meet only at the foot of your temple.
+<p>
+Guard both roads, or make your stand where they join.
+You cannot be everywhere at once.
+
+$Button=Start Mission,DoNothing,0
+
+
+[Succeeded]
+<h2>Victory!</h2>
+<p>
+Both roads are empty.
+The people of the island light a lantern at each one.
+<p>
+Play time: %KEEP_TIME%<br>
+Enemies destroyed: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Leave Mission,MissionAbort,1
+$Button=Next Mission,MissionBegin,KeepIsland5
+
+
+[Failed]
+<h2>Defeat!</h2>
+<p>
+The temple has fallen, and the creatures cover the island.
+The white bridge fades back into the storm, its work complete.
+$Button=Continue,Tell,TryAgain
+
+
+[END]

@@ -1,0 +1,35 @@
+﻿title = "Les quatre vents de la ruine"
+
+[A.]
+<h2>Les quatre vents de la ruine</h2>
+<p>
+Des quatre coins de la tempête, quatre ponts s'étendent vers votre île.
+C'est tout ce qui reste aux ténèbres.
+<p>
+Tenez les quatre routes jusqu'à la chute de la dernière créature.
+Personne n'osera plus jamais toucher à cette île.
+
+$Button=Commencer la mission,DoNothing,0
+
+
+[Succeeded]
+<h2>Victoire !</h2>
+<p>
+Les quatre ponts s'effondrent dans les nuages.
+Votre île est de nouveau sacrée, et tout Nimbus le sait.
+<p>
+Temps de jeu : %KEEP_TIME%<br>
+Ennemis détruits : %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter la mission,MissionAbort,1
+
+
+[Failed]
+<h2>Défaite !</h2>
+<p>
+Le temple est tombé et les créatures couvrent l'île.
+Le pont blanc a fini son œuvre et disparaît dans la tempête.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]

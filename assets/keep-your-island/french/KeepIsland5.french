@@ -1,0 +1,36 @@
+﻿title = "Pas le temps de souffler"
+
+[A.]
+<h2>Pas le temps de souffler</h2>
+<p>
+Le pont est court et presque droit.
+Les créatures sont faibles, mais atteignent le temple en un instant.
+<p>
+Cette fois, aucune longue route ne vous fera gagner du temps.
+Bâtissez vite, et bâtissez près.
+
+$Button=Commencer la mission,DoNothing,0
+
+
+[Succeeded]
+<h2>Victoire !</h2>
+<p>
+Tout s'est fini presque aussitôt, et le temple n'est pas tombé.
+À présent, la tempête rassemble toutes ses forces.
+<p>
+Temps de jeu : %KEEP_TIME%<br>
+Ennemis détruits : %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter la mission,MissionAbort,1
+$Button=Mission suivante,MissionBegin,KeepIsland6
+
+
+[Failed]
+<h2>Défaite !</h2>
+<p>
+Le temple est tombé et les créatures couvrent l'île.
+Le pont blanc a fini son œuvre et disparaît dans la tempête.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]

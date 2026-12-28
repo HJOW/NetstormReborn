@@ -4,6 +4,8 @@
 assets/lang/german/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 assets/lang/french/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 assets/lang/spanish/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+# 21차 캠페인 공통 자료도 게임별 복사본과 바이트가 같도록 보존한다.
+assets/keep-your-island/** -text whitespace=-blank-at-eol,-blank-at-eof
 assets/lang/european-*.json text eol=lf
 cpppj/src/client/European*Catalog.inc text eol=lf
 webpj/www/assets/european-ui.js text eol=lf

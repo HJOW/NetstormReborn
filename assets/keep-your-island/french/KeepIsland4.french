@@ -1,0 +1,36 @@
+﻿title = "Deux routes, un temple"
+
+[A.]
+<h2>Deux routes, un temple</h2>
+<p>
+Deux ponts descendent maintenant de la tempête.
+Ils ne se rejoignent qu'au pied de votre temple.
+<p>
+Gardez les deux routes, ou résistez là où elles se rejoignent.
+Vous ne pouvez pas être partout à la fois.
+
+$Button=Commencer la mission,DoNothing,0
+
+
+[Succeeded]
+<h2>Victoire !</h2>
+<p>
+Les deux routes sont vides.
+Les habitants de l'île allument une lanterne sur chacune.
+<p>
+Temps de jeu : %KEEP_TIME%<br>
+Ennemis détruits : %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter la mission,MissionAbort,1
+$Button=Mission suivante,MissionBegin,KeepIsland5
+
+
+[Failed]
+<h2>Défaite !</h2>
+<p>
+Le temple est tombé et les créatures couvrent l'île.
+Le pont blanc a fini son œuvre et disparaît dans la tempête.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]

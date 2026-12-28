@@ -1,0 +1,36 @@
+﻿title = "굽이진 길"
+
+[A.]
+<h2>굽이진 길</h2>
+<p>
+다리가 다시 자라났습니다. 전보다 더 길고 더 구불구불합니다.
+굽이마다 적을 칠 자리가 하나씩 늘어납니다.
+<p>
+처음 웨이브는 약합니다. 하지만 나중은 다릅니다.
+길이 시간을 벌어 주는 동안 준비하십시오.
+
+$Button=미션 시작,DoNothing,0
+
+
+[Succeeded]
+<h2>승리!</h2>
+<p>
+굽이진 길이 조용해졌습니다.
+저 위에서 훨씬 큰 무언가가 움직이기 시작했습니다.
+<p>
+플레이 시간: %KEEP_TIME%<br>
+파괴한 적: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=미션 나가기,MissionAbort,1
+$Button=다음 미션,MissionBegin,KeepIsland3
+
+
+[Failed]
+<h2>패배!</h2>
+<p>
+신전이 무너졌고 괴물들이 섬을 뒤덮었습니다.
+할 일을 마친 하얀 다리는 폭풍 속으로 사라집니다.
+$Button=계속,Tell,TryAgain
+
+
+[END]

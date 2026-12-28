@@ -1,0 +1,22 @@
+﻿title = "Beschütze deine heilige Insel"
+textWave = "Welle %1 von %2"
+textCountdown = "Nächste Welle in %1"
+textEnemies = "Verbleibende Feinde: %1"
+textNextWave = "Nächste Welle sofort starten"
+
+[Overview]
+<background="nsstart">
+<h2>{KeepIsland.title}</h2>
+<p>
+Aus dem Sturm senkt sich eine weiße Brücke herab.
+Verzerrte Kreaturen überqueren sie und wollen nur deinen Tempel.
+Halte die Insel, bis die letzte Welle vorüber ist.
+
+$Checked=1 Die ersten Schritte,MissionBegin,KeepIsland1,{DoneKeepIsland1},1
+$Checked=2 Der gewundene Weg,MissionBegin,KeepIsland2,{DoneKeepIsland2},{DoneKeepIsland1}
+$Checked=3 Der lange Marsch,MissionBegin,KeepIsland3,{DoneKeepIsland3},{DoneKeepIsland2}
+$Checked=4 Zwei Wege ein Tempel,MissionBegin,KeepIsland4,{DoneKeepIsland4},{DoneKeepIsland3}
+$Checked=5 Keine Zeit zum Atmen,MissionBegin,KeepIsland5,{DoneKeepIsland5},{DoneKeepIsland4}
+$Checked=6 Vier Winde des Verderbens,MissionBegin,KeepIsland6,{DoneKeepIsland6},{DoneKeepIsland5}
+
+$Button=Zurück,Tell,UCampaign

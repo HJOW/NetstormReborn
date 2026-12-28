@@ -1,0 +1,36 @@
+﻿title = "긴 행군"
+
+[A.]
+<h2>긴 행군</h2>
+<p>
+정찰병은 웨이브를 마흔까지 세고는 더 세지 않았습니다.
+길은 길고, 그 위의 괴물 행렬도 깁니다.
+<p>
+스톰 파워를 아껴 쓰십시오.
+오늘 버틴 방어선은 마지막 순간까지 버텨야 합니다.
+
+$Button=미션 시작,DoNothing,0
+
+
+[Succeeded]
+<h2>승리!</h2>
+<p>
+마흔 번의 웨이브가 섬에 부딪혀 부서졌고, 섬은 남았습니다.
+폭풍마저 숨을 죽인 듯합니다.
+<p>
+플레이 시간: %KEEP_TIME%<br>
+파괴한 적: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=미션 나가기,MissionAbort,1
+$Button=다음 미션,MissionBegin,KeepIsland4
+
+
+[Failed]
+<h2>패배!</h2>
+<p>
+신전이 무너졌고 괴물들이 섬을 뒤덮었습니다.
+할 일을 마친 하얀 다리는 폭풍 속으로 사라집니다.
+$Button=계속,Tell,TryAgain
+
+
+[END]

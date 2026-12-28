@@ -1,0 +1,36 @@
+﻿title = "曲がりくねった道"
+
+[A.]
+<h2>曲がりくねった道</h2>
+<p>
+橋がまた伸びてきました。前より長く、曲がりくねっています。
+曲がり角のたびに、敵を討つ場所が増えます。
+<p>
+最初のウェーブは弱い敵です。しかし後は違います。
+道が時間を稼いでくれる間に備えてください。
+
+$Button=ミッション開始,DoNothing,0
+
+
+[Succeeded]
+<h2>勝利！</h2>
+<p>
+曲がりくねった道は静かになりました。
+はるか上で、もっと大きな何かが動き始めました。
+<p>
+プレイ時間: %KEEP_TIME%<br>
+倒した敵: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=ミッションを終了,MissionAbort,1
+$Button=次のミッション,MissionBegin,KeepIsland3
+
+
+[Failed]
+<h2>敗北！</h2>
+<p>
+神殿は倒れ、怪物が島を覆いました。
+役目を終えた白い橋は嵐の中へ消えていきます。
+$Button=続ける,Tell,TryAgain
+
+
+[END]

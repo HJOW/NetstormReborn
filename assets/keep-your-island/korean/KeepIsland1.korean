@@ -1,0 +1,36 @@
+﻿title = "첫 발소리"
+
+[A.]
+<h2>첫 발소리</h2>
+<p>
+구름이 갈라지고 하얀 다리가 섬의 기슭에 닿았습니다.
+그 다리는 무엇으로도 부술 수 없습니다. 첫 발소리가 벌써 들려옵니다.
+<p>
+괴물들이 도착하기 전에 길을 따라 방어 시설을 지으십시오.
+신전이 무너지면 섬도 함께 무너집니다.
+
+$Button=미션 시작,DoNothing,0
+
+
+[Succeeded]
+<h2>승리!</h2>
+<p>
+첫 괴물들은 사라졌고 신전은 그대로 서 있습니다.
+하지만 하얀 다리는 사라지지 않았습니다. 오히려 자라고 있습니다.
+<p>
+플레이 시간: %KEEP_TIME%<br>
+파괴한 적: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=미션 나가기,MissionAbort,1
+$Button=다음 미션,MissionBegin,KeepIsland2
+
+
+[Failed]
+<h2>패배!</h2>
+<p>
+신전이 무너졌고 괴물들이 섬을 뒤덮었습니다.
+할 일을 마친 하얀 다리는 폭풍 속으로 사라집니다.
+$Button=계속,Tell,TryAgain
+
+
+[END]

@@ -1,0 +1,36 @@
+﻿title = "Primeros pasos"
+
+[A.]
+<h2>Primeros pasos</h2>
+<p>
+Las nubes se han abierto y un puente blanco toca tu orilla.
+Nada puede romperlo. Ya se oyen los primeros pasos.
+<p>
+Construye tus defensas junto al camino antes de que lleguen.
+Si cae el templo, la isla caerá con él.
+
+$Button=Comenzar misión,DoNothing,0
+
+
+[Succeeded]
+<h2>¡Victoria!</h2>
+<p>
+Las primeras criaturas han desaparecido y el templo sigue en pie.
+Pero el puente blanco no se ha ido. Sigue creciendo.
+<p>
+Tiempo de juego: %KEEP_TIME%<br>
+Enemigos destruidos: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Salir de la misión,MissionAbort,1
+$Button=Siguiente misión,MissionBegin,KeepIsland2
+
+
+[Failed]
+<h2>¡Derrota!</h2>
+<p>
+El templo ha caído y las criaturas cubren la isla.
+El puente blanco ha cumplido su tarea y se pierde en la tormenta.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]

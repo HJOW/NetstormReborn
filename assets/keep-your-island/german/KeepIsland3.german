@@ -1,0 +1,36 @@
+﻿title = "Der lange Marsch"
+
+[A.]
+<h2>Der lange Marsch</h2>
+<p>
+Die Späher zählten vierzig Wellen und hörten dann auf zu zählen.
+Der Weg ist lang, und ebenso lang ist der Zug der Kreaturen.
+<p>
+Geh sparsam mit deiner Sturmkraft um.
+Was heute hält, muss auch ganz am Ende noch halten.
+
+$Button=Mission starten,DoNothing,0
+
+
+[Succeeded]
+<h2>Sieg!</h2>
+<p>
+Vierzig Wellen zerbrachen an deiner Insel, und die Insel blieb.
+Selbst der Sturm scheint den Atem anzuhalten.
+<p>
+Spielzeit: %KEEP_TIME%<br>
+Zerstörte Feinde: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Mission verlassen,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,KeepIsland4
+
+
+[Failed]
+<h2>Niederlage!</h2>
+<p>
+Der Tempel ist gefallen, und die Kreaturen bedecken die Insel.
+Die weiße Brücke hat ihr Werk getan und verschwindet im Sturm.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]

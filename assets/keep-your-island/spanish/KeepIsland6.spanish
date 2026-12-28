@@ -1,0 +1,35 @@
+﻿title = "Los cuatro vientos de la ruina"
+
+[A.]
+<h2>Los cuatro vientos de la ruina</h2>
+<p>
+Desde los cuatro rincones de la tormenta, cuatro puentes buscan tu isla.
+Es todo lo que le queda a la oscuridad.
+<p>
+Defiende los cuatro caminos hasta que caiga la última criatura.
+Nadie se atreverá a tocar esta isla otra vez.
+
+$Button=Comenzar misión,DoNothing,0
+
+
+[Succeeded]
+<h2>¡Victoria!</h2>
+<p>
+Los cuatro puentes se deshacen entre las nubes.
+Tu isla vuelve a ser sagrada, y todo Nimbus lo sabe.
+<p>
+Tiempo de juego: %KEEP_TIME%<br>
+Enemigos destruidos: %KEEP_KILLS%
+<$Config,Done{mission.fileName}=1>
+$Button=Salir de la misión,MissionAbort,1
+
+
+[Failed]
+<h2>¡Derrota!</h2>
+<p>
+El templo ha caído y las criaturas cubren la isla.
+El puente blanco ha cumplido su tarea y se pierde en la tormenta.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
