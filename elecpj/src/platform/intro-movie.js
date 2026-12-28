@@ -5,6 +5,9 @@
 //   - 마우스 왼쪽·오른쪽 단추, ESC, Space를 누르면 바로 끝난다. 영상은 원래 크기로 가운데에 놓고 바깥은 검게 둔다.
 // 원본 CD에는 영어·독일어 영상만 있다. 영상이 없는 다른 언어는 cpppj·dotnetpj와 같이 영어 영상을 쓴다(2026-12-26 E3036, 사용자 결정 D14).
 // (2026-12-26 E3035: 사용자 요청으로 결정 D-EL-2의 "당분간 제외"를 풀고 추가)
+import subtitles from '../../../assets/intro-subtitles.json' with { type: 'json' };
+import { KOREAN_FONT_FAMILY, UI_FONT_FAMILY } from '../../../webpj/www/assets/korean-font-config.js';
+import { JAPANESE_FONT_FAMILY } from '../../../webpj/www/assets/japanese-asset-config.js';
 import { SmackerDecoder } from './smacker-decoder.js';
 import { reportGameError } from '../../../webpj/www/platform/error-reporting.js';
 
@@ -28,6 +31,35 @@ export function resolveMovie(path, files) {
     const name = movieFileName(path), language = /^(.+)intro2x\.smk$/u.exec(name)?.[1];
     if (files.includes(name)) return name;
     return language && language !== 'german' && files.includes('englishintro2x.smk') ? 'englishintro2x.smk' : null;
+}
+
+// 요청한 현지 영상이 없어 영어판으로 바뀐 경우에만 공통 번역을 사용한다.
+export function subtitleLanguage(path, name) {
+    if (name !== 'englishintro2x.smk') return null;
+    return /^(korean|japanese|french|spanish)intro2x\.smk$/u.exec(movieFileName(path))?.[1] ?? null;
+}
+
+// 표시기가 화면 전체를 덮은 뒤 영상 아래 여백에만 그린다. 다음 장의 전체 출력이 자막도 지운다.
+function drawSubtitles(context, layout, videoHeight, text, language) {
+    const { logicalWidth: width, logicalHeight: height } = layout;
+    const bottom = Math.trunc((height - videoHeight) / 2) + videoHeight;
+    const margin = height - bottom, lines = text.split('\n');
+    if (margin < 1) return;
+    const family = language === 'korean' ? KOREAN_FONT_FAMILY : language === 'japanese' ? JAPANESE_FONT_FAMILY : UI_FONT_FAMILY;
+    const spacing = Math.min(30, margin / (lines.length + 1));
+    context.save();
+    try {
+        context.setTransform(layout.canvasWidth / width, 0, 0, layout.canvasHeight / height, 0, 0);
+        context.font = Math.min(22, Math.floor(spacing * 0.85)) + 'px ' + family;
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillStyle = '#fff';
+        // 두 줄의 중심을 검은 여백의 가운데에 맞추고 작은 화면에서도 좌우에 여유를 둔다.
+        for (const [index, line] of lines.entries()) {
+            const y = bottom + margin / 2 + (index - (lines.length - 1) / 2) * spacing;
+            context.fillText(line, width / 2, y, width - 32);
+        }
+    } finally { context.restore(); }
 }
 
 // 팔레트에서 가장 어두운 색 번호를 고른다. 영상 바깥을 검게 칠할 때 쓴다.
@@ -66,9 +98,10 @@ export class IntroMoviePlayer {
     status() { const s = this.#session; return s && { name: s.name, phase: s.decoder ? 'playing' : 'loading', frame: s.shown, frameCount: s.decoder?.info.frameCount ?? 0, position: s.position, clock: s.source && !s.audioDead ? 'audio' : 'wall' }; }
 
     // 재생을 시작한다. completed는 끝난 뒤(건너뛰기·자연 종료·읽기 실패 모두) 한 번 불린다. 이미 재생 중이면 false다.
-    open(name, completed = () => {}) {
+    // language에는 영어 대체 영상의 번역 언어만 넘긴다. 매번 새 세션에 저장해 재생 사이에 섞이지 않게 한다.
+    open(name, completed = () => {}, language = null) {
         if (this.#session) return false;
-        const app = this.#app, session = { name, completed, decoder: null, source: null, context: null, startAt: 0, position: 0, lastWall: 0, stalledAt: 0, audioDead: false, shown: -1, surface: null, lookup: null, openedAt: this.#now() };
+        const app = this.#app, session = { name, completed, language, decoder: null, source: null, context: null, startAt: 0, position: 0, lastWall: 0, stalledAt: 0, audioDead: false, shown: -1, surface: null, lookup: null, openedAt: this.#now() };
         this.#session = session; this.#swallow = false; this.#listen();
         app._audio?.pushMute?.(); app._gameClock?.pushGamePause?.(); this.#cursor(false); app._displayDirty = true;
         console.info('인트로 영상 시작', name);
@@ -148,6 +181,11 @@ export class IntroMoviePlayer {
             }
         }
         presenter.setPalette(palette); presenter.present(context, session.surface, layout, true);
+        // 소리 시계로 디코더가 건너뛴 장이 있어도 실제 화면 번호로 구간을 찾는다.
+        if (session.language && frame >= 0) {
+            const cue = subtitles.find(item => item.startFrame <= frame && frame < item.endFrame);
+            if (cue) drawSubtitles(context, layout, decoder.info.height, cue[session.language], session.language);
+        }
         session.shown = frame; app._displayDirty = false; return true;
     }
 
@@ -209,8 +247,11 @@ export function createIntroExtensions(host, playerOptions = {}) {
     };
     // 앱의 재생 장치를 처음 쓸 때 만든다.
     const player = app => { let current = players.get(app); if (!current) { current = new IntroMoviePlayer(app, playerOptions); players.set(app, current); } return current; };
-    // 경로의 영상 파일이 실제로 있으면 이름을, 없으면 null을 돌려준다. 경로를 주지 않으면 현재 언어의 설정을 쓴다. 영상이 없는 언어는 영어 영상이다.
-    const movie = (app, path = app._gameData?.pathSpec('introMovie')) => resolveMovie(path, read().files);
+    // 실제 영상 파일 이름과 자막 언어를 함께 고르고 재생할 파일이 없으면 null을 돌려준다. 경로를 주지 않으면 현재 언어의 설정을 쓴다. 영상이 없는 언어는 영어 영상이다.
+    const movie = (app, path = app._gameData?.pathSpec('introMovie')) => {
+        const name = resolveMovie(path, read().files);
+        return name ? { name, language: subtitleLanguage(path, name) } : null;
+    };
     // 원본처럼 영상을 열기 전에 봤음을 표시하고 options.cfg의 intro에 저장한다. 저장 실패는 재생을 막지 않는다.
     const mark = app => { app._gameData?.set('intro', 1); if (read().seen) return; state.seen = true; try { host.intro.markSeen(); } catch (error) { reportGameError('intro-movie', error, {}, '인트로 표시를 저장하지 못했습니다.'); } };
     const extensions = {
@@ -218,14 +259,22 @@ export function createIntroExtensions(host, playerOptions = {}) {
         'intro.start': app => {
             if (players.get(app)?.active()) { players.get(app).finish(); return true; }
             if (read().seen || !read().autoPlay || app.options?.fixedFrameMs > 0) return false;
-            const name = movie(app); mark(app);
-            return name ? player(app).open(name, () => app._enterMainMenu()) : false;
+            const clip = movie(app); mark(app);
+            return clip ? player(app).open(clip.name, () => app._enterMainMenu(), clip.language) : false;
         },
         // 메인 메뉴 Intro 단추의 표시 여부와 실행이다.
         'intro.available': app => movie(app) !== null,
-        'intro.play': app => { const name = movie(app); if (!name) return false; mark(app); return player(app).open(name); },
+        'intro.play': app => {
+            const clip = movie(app);
+            if (!clip) return false;
+            mark(app);
+            return player(app).open(clip.name, undefined, clip.language);
+        },
         // Native State 39·40(편집에서 메뉴로 돌아오는 길)이 쓰는 같은 재생 장치다. 파일이 없으면 열지 않고 false다.
-        'intro.open': (app, path) => { const name = movie(app, path); return name ? player(app).open(name) : false; },
+        'intro.open': (app, path) => {
+            const clip = movie(app, path);
+            return clip ? player(app).open(clip.name, undefined, clip.language) : false;
+        },
         'intro.active': app => players.get(app)?.active() ?? false,
         'intro.mark': app => { mark(app); return true; },
         // 재생 중에는 주 루프와 그리기를 영상이 맡는다.

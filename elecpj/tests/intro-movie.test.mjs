@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { createIntroExtensions, createMovieAudio, darkestColor, IntroMoviePlayer, movieFileName, resolveMovie } from '../src/platform/intro-movie.js';
+import { createIntroExtensions, createMovieAudio, darkestColor, IntroMoviePlayer, movieFileName, resolveMovie, subtitleLanguage } from '../src/platform/intro-movie.js';
 import { SmackerDecoder } from '../src/platform/smacker-decoder.js';
 import { createMainMenuButtons } from '../../webpj/www/ui/main-menu.js';
 import * as codec from '../src/host/options-codec.js';
@@ -52,6 +52,49 @@ test('이미 봤거나 자동화·고정 시각 실행이면 자동으로 틀지
     const korean = makeApp({ language: 'korean' }), host = makeHost({ files: [] }), extension = createIntroExtensions(host).extensions; // 영어 영상까지 빠진 설치본이다.
     assert.equal(extension['intro.available'](korean), false); assert.equal(extension['intro.play'](korean), false); assert.equal(extension['intro.start'](korean), false); assert.equal(host.marks, 1); assert.equal(extension['intro.open'](korean, 'C:\\x\\koreanintro2x.smk'), false);
     assert.deepEqual(createIntroExtensions({}).extensions, {}); // 영상 장치가 없는 호스트에는 단추도 없다.
+});
+
+test('대체 영어 영상만 자막 언어를 정하며 직접 지정하거나 현지 영상을 넣으면 표시하지 않는다', () => {
+    // 네 언어의 요청 경로가 대소문자와 디렉터리를 포함해도 파일 이름만 본다.
+    for (const language of ['korean', 'japanese', 'french', 'spanish']) {
+        const path = 'MOVIE/' + language.toUpperCase() + 'INTRO2X.SMK';
+        assert.equal(subtitleLanguage(path, 'englishintro2x.smk'), language);
+        assert.equal(subtitleLanguage(path, movieFileName(path)), null);
+    }
+    // 영어·독일어 영상과 사용자가 따로 지정한 경로는 번역 대상에서 제외한다.
+    for (const name of ['englishintro2x.smk', 'germanintro2x.smk', 'customintro2x.smk', 'other.smk']) {
+        assert.equal(subtitleLanguage(name, 'englishintro2x.smk'), null);
+    }
+});
+
+test('표시 프레임이 자막 경계를 지날 때와 다시 그릴 때만 아래 여백을 갱신한다', async () => {
+    const audio = makeContext(), app = makeApp({ context: audio, language: 'korean' });
+    const intro = createIntroExtensions(makeHost(), { load: async () => MOVIE, now: () => 0 }), api = intro.extensions;
+    const lines = [], context = {
+        // 글자 위치만 기록하고 영상의 실제 그리기는 기존 표시기 대역에 맡긴다.
+        save() {}, restore() {}, setTransform() {}, fillText(text, x, y) { lines.push([text, x, y]); },
+    };
+    const layout = { logicalWidth: 640, logicalHeight: 480, canvasWidth: 640, canvasHeight: 480 };
+    // 오디오 시계를 프레임 중간으로 옮겨 중간 장을 생략한 경우도 검사한다.
+    const show = frame => {
+        audio.currentTime = audio.started[0] + (frame + 0.5) * 0.06666;
+        lines.length = 0;
+        api['intro.frame'](app);
+        api['intro.render'](app, context, layout);
+        return lines.slice();
+    };
+    assert.ok(api['intro.start'](app)); await settle();
+    assert.deepEqual(show(11), []);
+    assert.equal(show(12).length, 1);
+    assert.deepEqual(show(49), []);
+    const pair = show(92);
+    assert.equal(pair.length, 2);
+    assert.ok(pair.every(([, x, y]) => x === 320 && y > 400 && y < 480));
+    assert.deepEqual(show(92), []);
+    app._displayDirty = true;
+    assert.deepEqual(show(92), pair);
+    assert.deepEqual(show(136), []);
+    intro.dispose(app);
 });
 
 test('원본 영상이 없는 네 언어는 영어 영상을 틀고 영어·독일어·사용자 영상은 바꾸지 않는다', async () => {
