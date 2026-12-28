@@ -222,7 +222,7 @@
     },
     {
       "file": "tell.french",
-      "sha256": "b7c4f91f92bebe868d61b33bc413e778e10df4f5620439033acccd80a2bc1675",
+      "sha256": "cd45fd70af501a676fef9ee097366476b2233d84f9d88bae66c50ea8068bff6e",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tell.english"
@@ -305,7 +305,7 @@
       "source": "originals/netstorm.tarc:d/vicious.english"
     }
   ],
-  "xlatKeys": 625,
+  "xlatKeys": 632,
   "originalXlatKeys": [],
   "correctedXlatKeys": [
     "Cancel",
@@ -322,6 +322,7 @@
     "Credits",
     "OK",
     "Back",
+    "Type",
     "Language",
     "Difficulty",
     "Easy",
@@ -374,7 +375,14 @@
     "The network connection failed.",
     "The other side closed the connection.",
     "A local error occurred during MOD verification.",
-    "View Netstorm Knowledge"
+    "View Netstorm Knowledge",
+    "Connect to Multiplayer Server",
+    "Find Multiplayer Server",
+    "Multiplayer Server IPv4[:port]?",
+    "Invalid server address. Enter IPv4[:port], port 1-65535.",
+    "Multiplayer server connection failed. Check the address and port.",
+    "Contacting multiplayer server.",
+    "Use Enhanced Assets"
   ],
   "machineXlatKeys": [
     "EVERYONE",
@@ -649,7 +657,6 @@
     "%s to Build: <c>None</c>",
     "Sacrifice",
     "No help information available",
-    "Type",
     "Chat Window",
     "Select chat view",
     "Select help view",

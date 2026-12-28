@@ -3812,8 +3812,8 @@
       "path": "d/bc7sun_bars76.spanish",
       "source": "assets/lang/spanish/d/bc7sun_bars76.spanish",
       "bundle": "spanish",
-      "size": 2553,
-      "sha256": "fb323608f413fca9cc65d9a25c0e042d64e89a797e36b125f8db013cf4e501b7",
+      "size": 2554,
+      "sha256": "66c58a08281958e96dcbacdd16632583f690372fb71807263c7e231f59014ab1",
       "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
     },
     {
@@ -3821,7 +3821,7 @@
       "source": "assets/lang/spanish/d/bc8fury76.spanish",
       "bundle": "spanish",
       "size": 3390,
-      "sha256": "30e7bb04911c7b5903bc5f25606f5af6f0d920435c6455bd8f2405e8ba83c3f7",
+      "sha256": "df1f18bbc462e66e8b4218e994dd5ba54dee3d4c9a5ffe9ef07020bd60c1fb95",
       "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
     },
     {

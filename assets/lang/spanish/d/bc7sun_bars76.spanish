@@ -79,7 +79,7 @@ $Button=¡Hagamos esto!,DoNothing,0
 $Button=Menú de entrenamiento,MissionBegin,BC1Menu
 <p>
 $Button=Reiniciar,Tell,TryAgain
-$Button=¡TERMINELOS!,MissionBegin,BC8Fury76
+$Button=¡TERMÍNELOS!,MissionBegin,BC8Fury76
 <p>
 $Button=Dejar Misiones,MissionAbort,0
 

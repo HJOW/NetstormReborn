@@ -1178,7 +1178,7 @@
     },
     {
       "file": "tell.german",
-      "sha256": "d716a769f92a393243dd659b305d3d79c16fa1be9264a4406b94a1afef5f99ae",
+      "sha256": "23fdb6c72ec553d1ee3e24edf7bc0e9393f589ecc2e8cf4b74ef5bbaaf326b1f",
       "originalReusedBlocks": 111,
       "reusedSections": [
         {
@@ -2677,7 +2677,7 @@
       "source": "originals/netstorm.tarc:d/vicious.english"
     }
   ],
-  "xlatKeys": 625,
+  "xlatKeys": 632,
   "originalXlatKeys": [
     "EVERYONE",
     "ALLIES",
@@ -3233,7 +3233,14 @@
     "The network connection failed.",
     "The other side closed the connection.",
     "A local error occurred during MOD verification.",
-    "View Netstorm Knowledge"
+    "View Netstorm Knowledge",
+    "Connect to Multiplayer Server",
+    "Find Multiplayer Server",
+    "Multiplayer Server IPv4[:port]?",
+    "Invalid server address. Enter IPv4[:port], port 1-65535.",
+    "Multiplayer server connection failed. Check the address and port.",
+    "Contacting multiplayer server.",
+    "Use Enhanced Assets"
   ],
   "machineXlatKeys": [
     "Resolution",

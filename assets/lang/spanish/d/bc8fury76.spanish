@@ -70,10 +70,10 @@ $Button=¡Hagamos esto!,DoNothing,0
 <p>Elige tu tecnología:
 <p><!"mana.8">                  <!"mana.9">                  <!"mana.10">                  <!"mana.11">
 
-$Button= viento,tell,W
+$Button= Viento,tell,W
 $Button= Lluvia,tell,R
 $Button= Trueno,tell,T
-$Button= sol,tell,S
+$Button= Sol,tell,S
 
 [W]
 <$CheatAllTechnology,0>

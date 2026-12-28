@@ -47,14 +47,14 @@
     },
     {
       "file": "bc7sun_bars76.spanish",
-      "sha256": "fb323608f413fca9cc65d9a25c0e042d64e89a797e36b125f8db013cf4e501b7",
+      "sha256": "66c58a08281958e96dcbacdd16632583f690372fb71807263c7e231f59014ab1",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/bc7sun_bars76.english"
     },
     {
       "file": "bc8fury76.spanish",
-      "sha256": "30e7bb04911c7b5903bc5f25606f5af6f0d920435c6455bd8f2405e8ba83c3f7",
+      "sha256": "df1f18bbc462e66e8b4218e994dd5ba54dee3d4c9a5ffe9ef07020bd60c1fb95",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/bc8fury76.english"
@@ -222,7 +222,7 @@
     },
     {
       "file": "tell.spanish",
-      "sha256": "60caf0228e5db248d54160db51bd78e178726af2d7f43cc1557ec071ff0900e0",
+      "sha256": "bc3b7425a089f117c841e4795ee8c977791a8dff61d3557624566cfd6f07f847",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tell.english"
@@ -305,7 +305,7 @@
       "source": "originals/netstorm.tarc:d/vicious.english"
     }
   ],
-  "xlatKeys": 625,
+  "xlatKeys": 632,
   "originalXlatKeys": [],
   "correctedXlatKeys": [
     "Cancel",
@@ -318,6 +318,7 @@
     "Quit",
     "OK",
     "Back",
+    "Type",
     "Language",
     "Difficulty",
     "Easy",
@@ -370,7 +371,14 @@
     "The network connection failed.",
     "The other side closed the connection.",
     "A local error occurred during MOD verification.",
-    "View Netstorm Knowledge"
+    "View Netstorm Knowledge",
+    "Connect to Multiplayer Server",
+    "Find Multiplayer Server",
+    "Multiplayer Server IPv4[:port]?",
+    "Invalid server address. Enter IPv4[:port], port 1-65535.",
+    "Multiplayer server connection failed. Check the address and port.",
+    "Contacting multiplayer server.",
+    "Use Enhanced Assets"
   ],
   "machineXlatKeys": [
     "EVERYONE",
@@ -649,7 +657,6 @@
     "%s to Build: <c>None</c>",
     "Sacrifice",
     "No help information available",
-    "Type",
     "Chat Window",
     "Select chat view",
     "Select help view",
