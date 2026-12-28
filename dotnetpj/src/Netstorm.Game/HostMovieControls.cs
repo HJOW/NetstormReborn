@@ -40,6 +40,8 @@ public sealed class HostMovieControls : IDisposable
         public WindowsSmackerDecoder? Decoder; public IMoviePcmOutput? Pcm;
         /// <summary>실제 OpenFile이 성공한 원래 경로 인자다. 재생 판단이나 파일 선택을 바꾸지 않는 관측이다.</summary>
         public string? SourcePath;
+        /// <summary>영어 대체 영상에만 붙는 번역 자막이다. 없으면 null이다. 2026-12-29 DN 2.494(DN-SUB-02)에서 추가했다.</summary>
+        public IntroSubtitles? Subtitles;
         /// <summary>현재 공개 픽셀과 다음 준비 RGB다.</summary>
         public byte[] Buffer = []; public readonly byte[] Palette = new byte[768];
         /// <summary>원문의 현재 변경/시작/종료 판단이다.</summary>
@@ -67,6 +69,10 @@ public sealed class HostMovieControls : IDisposable
     public ReadOnlyMemory<byte> CurrentPixels => _nodes.TryGetValue(_current, out var node) ? node.Buffer : ReadOnlyMemory<byte>.Empty;
     /// <summary>현재 singleton이 실제 열기에 사용한 경로만 읽으며 파일·프레임·시계를 진행시키지 않는다.</summary>
     public string? CurrentSourcePath => _nodes.TryGetValue(_current, out var node) ? node.SourcePath : null;
+    /// <summary>현재 그려진 자막 줄이다. 자막이 없는 프레임이면 비어 있다. 검사와 진단에서 읽는다. 2026-12-29 DN 2.494에서 추가했다.</summary>
+    public IReadOnlyList<IntroSubtitleLine> SubtitleLines { get; private set; } = [];
+    /// <summary>소리 장치가 지금까지 재생한 영상 시각이다. 장치가 없거나 영상이 없으면 null이다. 화면과 소리의 차이를 재는 관측이다. 2026-12-29 DN 2.494에서 추가했다.</summary>
+    public double? AudioSeconds => _nodes.TryGetValue(_current, out var node) && node.Pcm is { Ready: true } pcm ? pcm.ElapsedSeconds() : null;
     /// <summary>같은 실제 트리에 자기 파생 가상 입력/idle/scalar/출력만 결합한다.</summary>
     public HostMovieControls(GumpButtonTree tree, HostMovieContext context)
     {
@@ -82,7 +88,7 @@ public sealed class HostMovieControls : IDisposable
         tree.FrameHooks.Idle = t => { if (Resolve(t) is { } owner) owner.Idle(t); else (idle ?? throw new InvalidOperationException("영상 이전 idle 없음"))(t); };
         tree.LifetimeHooks.DeletingDestructor = (t, flags) => { if (Resolve(t) is { } owner) owner.DeleteScalar(t, flags); else (scalar ?? throw new InvalidOperationException("영상 이전 scalar 없음"))(t, flags); };
         tree.LifetimeHooks.Release = t => { if (weak.TryGetTarget(out var owner)) owner._nodes.Remove(t); (release ?? throw new InvalidOperationException("영상 이전 반납 없음"))(t); };
-        _drawing = tree.ExternalDrawing.RegisterExternalGumps(new() { Owns = t => Resolve(t) is not null, Draw = (t, pixels, _, _) => (Resolve(t) ?? throw new InvalidOperationException("영상 실제 출력 owner 없음")).Draw(t, pixels) });
+        _drawing = tree.ExternalDrawing.RegisterExternalGumps(new() { Owns = t => Resolve(t) is not null, Draw = (t, pixels, colors, _) => (Resolve(t) ?? throw new InvalidOperationException("영상 실제 출력 owner 없음")).Draw(t, pixels, colors) });
     }
     /// <summary>현재 실제 마지막 번호 비교다. 예상 경과시간을 종료로 쓰지 않는다.</summary>
     private static bool AtEnd(MovieNode node) => node.Decoder is { } decoder && decoder.FrameIndex == decoder.Info.FrameCount - 1;
@@ -137,13 +143,15 @@ public sealed class HostMovieControls : IDisposable
         };
     }
     /// <summary>실제 열기 실패는false이며 준비 실패는 앞선 노드를 Kill한 뒤 원래 예외를 전달한다.</summary>
-    public bool Open(string path)
+    /// <param name="path">실제로 열 영상 경로다.</param>
+    /// <param name="subtitles">이번 재생에만 붙일 번역 자막이다. 필요 없으면 null이다.</param>
+    public bool Open(string path, IntroSubtitles? subtitles = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_current != 0) { if (!AtEnd(_nodes[_current])) return false; _tree.Lifetime.Kill(_current); _current = 0; }
         var node = new MovieNode(); uint token = _tree.AllocateNode(node); _nodes.Add(token, node); _tree.Factory.Construct(token, 0, 0, 0, 1); node.Vtable = 0x50d8d8; node.Command = 42; node.Flags |= 0x600;
         node.Decoder = WindowsSmackerDecoder.OpenFile(path); if (node.Decoder is null) { ErrorLog.Note("인트로 영상 열기 실패: " + path); _tree.Lifetime.Kill(token); return false; }
-        node.SourcePath = path;
+        node.SourcePath = path; node.Subtitles = subtitles; SubtitleLines = [];
         try
         {
             var info = node.Decoder.Info; node.Buffer = new byte[checked((int)((ulong)info.Width * info.Height))]; node.Pcm = OperatingSystem.IsWindows() ? new WindowsMoviePcmOutput(_context.Audio, _context.Mute) : new PortableMoviePcmOutput(_context.Audio, _context.Mute); node.Pcm.Prepare(info.Audio); node.Timer.Interval = checked((uint)Math.Round(info.MicrosecondsPerFrame / 10, MidpointRounding.AwayFromZero)); Prepare(node);
@@ -159,12 +167,43 @@ public sealed class HostMovieControls : IDisposable
     /// <summary>공통 표의 같은 가상 idle에서 현재 영상만 진행한다.</summary>
     private void Idle(uint token) => MoviePlayback.Idle(_nodes[token].Movie.Playback, _dirty, Playback(token));
     /// <summary>현재 잠긴 표면/clip에 원래 해상도의 색 번호를 재표본화 없이 그린다.</summary>
-    private void Draw(uint token, GumpPixelTarget pixels)
+    private void Draw(uint token, GumpPixelTarget pixels, GumpGlyphColorState colors)
     {
         var node = _nodes[token]; MovieLifecycleHooks original = Lifecycle(token);
         var hooks = new MovieLifecycleHooks { IsOpen = original.IsOpen, Assertion = original.Assertion, Bounds = original.Bounds, Clip = () => pixels.CurrentClip, Fill = (rect, color) => pixels.Fill(rect, color), Black = original.Black, ApplyPalette = original.ApplyPalette, HasBuffer = original.HasBuffer, VideoSize = original.VideoSize,
             Blit = (position, size) => pixels.RawBitmap(node.Buffer, size.X, 0, size, position, new(int.MinValue, int.MinValue, int.MaxValue, int.MaxValue)) };
-        MovieLifecycle.Draw(node.Movie, hooks);
+        MovieLifecycle.Draw(node.Movie, hooks); DrawSubtitles(token, node, pixels, colors);
+    }
+    /// <summary>표시 버퍼에 담긴 프레임의 대사를 영상 아래 검은 여백에 그린다.</summary>
+    /// <param name="token">현재 영상 노드다.</param><param name="node">그 노드의 상태다.</param><param name="pixels">현재 잠긴 표면이다.</param><param name="colors">글자 색 치환표다.</param>
+    /// <remarks>영상이 640×320이라 네 화면비 모두 여백이 남는다. 앞 자막은 위의 원래 그리기가 여백을 매번 다시 칠해 지운다. 소리 때문에 프레임을 건너뛰어도 실제로 보이는 번호로 고른다. 2026-12-29 DN 2.494(DN-SUB-02)에서 추가했다.</remarks>
+    private void DrawSubtitles(uint token, MovieNode node, GumpPixelTarget pixels, GumpGlyphColorState colors)
+    {
+        SubtitleLines = [];
+        if (node.Subtitles is not { } subtitles || node.Displayed == 0 || node.Decoder is null) return;
+        ScreenRect bounds = _tree.Collection.Bounds(token);
+        int height = (int)node.Decoder.Info.Height, below = bounds.Top + (bounds.Bottom - bounds.Top - height) / 2 + height;
+        var margin = new ScreenRect(bounds.Left, below, bounds.Right, bounds.Bottom);
+        if (subtitles.At(node.Displayed - 1) is not { } cue) return;
+        BitmapFont font = _tree.Fonts.Subtitle(); GumpGlyphHooks glyphs = GumpTextDraw.MakeGumpGlyphPixelHooks(pixels, colors);
+        var context = new GumpTextContext { Color = White(node.Palette) };
+        SubtitleLines = IntroSubtitles.Layout(cue, margin, font);
+        // 계산한 자리마다 같은 글꼴로 한 줄씩 그린다.
+        foreach (IntroSubtitleLine line in SubtitleLines) GumpTextDraw.DrawBitmapGlyphText(line.Text, font, line.Position, context, glyphs, line.Text.Length);
+    }
+    /// <summary>현재 영상 팔레트에서 가장 밝은 색 번호를 고른다. 원본 영어 영상에서는 255번 흰색이다.</summary>
+    /// <param name="palette">256색의 RGB 바이트다.</param>
+    /// <returns>세 성분의 합이 가장 큰 번호다.</returns>
+    private static uint White(byte[] palette)
+    {
+        int best = 255, light = -1;
+        // 같은 밝기면 뒤 번호를 쓴다. 255번은 Windows 정적 색이라 화면에서도 언제나 흰색이다.
+        for (int index = 255; index >= 0; index--)
+        {
+            int sum = palette[index * 3] + palette[index * 3 + 1] + palette[index * 3 + 2];
+            if (sum > light) { light = sum; best = index; }
+        }
+        return (uint)best;
     }
     /// <summary>PCM→decoder→singleton→기본 소멸→실제 메모리를 같은 scalar 위치에서 반납한다.</summary>
     private void DeleteScalar(uint token, uint flags)

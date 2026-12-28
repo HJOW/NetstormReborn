@@ -193,8 +193,30 @@ public static class WindowsBitmapFont
         return shape.ToArray();
     }
 
+    /// <summary>유럽 언어 글자(0x80 이상)의 A/B/C 폭을 유니코드 함수로 다시 읽어 표에 넣는다.</summary>
+    /// <param name="dc">글꼴을 선택한 DC다.</param>
+    /// <param name="abc">256글자의 A/B/C 표다. 읽지 못한 글자는 그대로 둔다.</param>
+    /// <remarks>한국어·일본어 Windows의 GetCharABCWidthsA는 이 범위를 앞바이트로 보고 모두 같은 폭을 돌려준다. 그래서 프랑스어 자막의 "maîtrise"가 "maî trise"처럼 벌어졌다. 2026-12-29 DN 2.494에서 추가했다.</remarks>
+    private static void ReadWesternWidths(nint dc, int[] abc)
+    {
+        int[] one = new int[3];
+        // Windows-1252의 글자마다 같은 유니코드 글자의 폭을 읽는다.
+        for (int code = 0x80; code < 256; code++)
+        {
+            uint letter = Netstorm.Assets.OriginalText.DecodeWindows1252([(byte)code])[0];
+            if (GetCharABCWidthsW(dc, letter, letter, one)) one.CopyTo(abc, code * 3);
+        }
+    }
+
     /// <summary>같은 Windows ANSI GDI로 원본 네 표/실제 VFX를 메모리에 생성한다. 성공/예외 모두 선택 객체와 소유 핸들을 정리한다.</summary>
-    public static BitmapFont Generate(string face, int height, int weight, FontStyle style)
+    public static BitmapFont Generate(string face, int height, int weight, FontStyle style) => Generate(face, height, weight, style, false);
+
+    /// <summary>유럽 언어 글자의 폭을 유니코드 기준으로 읽는 글꼴을 만든다. 인트로 자막처럼 원본에 없던 글자에만 쓴다.</summary>
+    /// <remarks>메뉴 글꼴은 cpppj·원본 캐시와 같은 값을 지켜야 하므로 <see cref="Generate(string, int, int, FontStyle)"/>를 그대로 쓴다. 2026-12-29 DN 2.494에서 추가했다.</remarks>
+    public static BitmapFont GenerateWestern(string face, int height, int weight, FontStyle style) => Generate(face, height, weight, style, true);
+
+    /// <summary>두 공개 생성기의 공통 본문이다. <paramref name="western"/>이 참이면 0x80 이상 폭만 다시 읽는다.</summary>
+    private static BitmapFont Generate(string face, int height, int weight, FontStyle style, bool western)
     {
         if (height <= 0 || height > 128) throw new ArgumentException("생성 글꼴 높이 오류");
         if (!OperatingSystem.IsWindows()) return FreeTypeFont.Generate(height, weight, style); // 2026-12-27 R10-07(2.489)
@@ -211,6 +233,7 @@ public static class WindowsBitmapFont
                 // 비트맵/비트루타입 글꼴은 원본처럼 A=C=0과 기본 폭B를 사용한다.
                 for (int code = 0; code < 256; code++) { abc[code * 3] = abc[code * 3 + 2] = 0; abc[code * 3 + 1] = widths[code]; }
             }
+            else if (western) ReadWesternWidths(dc, abc);
             SetTextAlign(dc, 0); SetBkMode(dc, 2); SetBkColor(dc, Background * 0x010101U); SetTextColor(dc, Ink * 0x010101U);
             var cache = new List<byte>(new byte[BitmapFont.PayloadStart]);
             // 마지막 NUL까지 원본 서명을 복사한다.

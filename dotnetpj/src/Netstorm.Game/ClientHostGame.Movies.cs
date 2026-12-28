@@ -34,9 +34,23 @@ public sealed partial class ClientHostGame
         return _nativeMovies;
     }
     /// <summary>현재 게임 디렉터리 기준 실제 파일을 열며 원문의 열기 실패를 그대로false로 반환한다.</summary>
-    public bool OpenNativeMovie(string path)
+    /// <param name="path">실제로 재생할 영상 경로다.</param>
+    /// <param name="subtitles">이번 재생에만 붙일 번역 자막이다. 없으면 null이다.</param>
+    public bool OpenNativeMovie(string path, IntroSubtitles? subtitles = null)
     {
         var startup = _startup ?? throw new InvalidOperationException("영상 실제 파일 디렉터리 없음");
-        string actual = Path.IsPathRooted(path) ? path : Path.Combine(startup.Files.BaseDirectory, path); return EnsureNativeMovies().Open(actual);
+        string actual = Path.IsPathRooted(path) ? path : Path.Combine(startup.Files.BaseDirectory, path); return EnsureNativeMovies().Open(actual, subtitles);
+    }
+    /// <summary>영어 영상으로 바뀐 네 언어의 자막을 읽는다. 읽지 못하면 기록하고 자막 없이 재생한다.</summary>
+    /// <param name="requested">설정의 introMovie 경로다.</param>
+    /// <param name="selected">실제로 재생할 경로다.</param>
+    /// <returns>자막이 필요 없거나 읽지 못했으면 null이다.</returns>
+    /// <remarks>영상을 열 때마다 새로 읽어 언어를 바꾼 뒤의 재생에도 맞는다. 2026-12-29 DN 2.494(DN-SUB-01)에서 추가했다.</remarks>
+    private static IntroSubtitles? LoadIntroSubtitles(string requested, string selected)
+    {
+        if (IntroSubtitles.LanguageFor(requested, selected) is not { } language) return null;
+        string file = Path.Combine(AppContext.BaseDirectory, IntroSubtitles.RelativeFile.Replace('/', Path.DirectorySeparatorChar));
+        try { return IntroSubtitles.Load(File.ReadAllBytes(file), language); }
+        catch (Exception error) { ErrorLog.Note("인트로 자막을 읽지 못해 자막 없이 재생: " + file + " " + error); return null; }
     }
 }

@@ -27,6 +27,9 @@ public sealed partial class ClientHostGame
                 ["phase"] = First(state.Phase), ["old"] = First(state.Old), ["immediate"] = First(state.Immediate), ["current"] = First(state.Current), ["next"] = First(state.Next),
                 ["mission"] = game._missionSession is not null, ["player_known"] = game._gameplay.Player.PlayerKnown,
             };
+            // 인트로 재생 중에만 화면에 나온 프레임·소리 시각·자막 줄 수를 덧붙인다. 2026-12-29 DN 2.494(DN-SUB-03)에서 추가했다.
+            if (game._nativeMovies is { Active: true } movies)
+                status["movie"] = new JsonObject { ["file"] = Path.GetFileName(movies.CurrentSourcePath), ["frame"] = movies.Snapshot().BufferFrame, ["audio_seconds"] = movies.AudioSeconds, ["subtitle_lines"] = movies.SubtitleLines.Count };
             return status;
         }
 

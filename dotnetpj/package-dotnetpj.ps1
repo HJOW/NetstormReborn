@@ -126,6 +126,8 @@ $RequiredPublishEntries = @(
     # 2026-12-22 DN-GFX-8: Vulkan 기본 출력의 바인딩과 시작할 때 GLSL을 SPIR-V로 바꾸는 shaderc
     'Vortice.Vulkan.dll', 'Vortice.ShaderCompiler.dll', 'shaderc_shared.dll',
     'game-data/netstorm.tarc', 'game-data/d/_shapes.shp', 'game-data/d/GIFCLOUD.COL',
+    # 2026-12-29 DN-SUB-01(2.494): 네 언어의 인트로 번역 자막
+    'lang/intro-subtitles.json',
     # 2026-12-25 DN-ENH-5: 옵션 「향상된 에셋 사용」이 읽는 묶음과 출처 고지
     'enhanced/pack-2x/manifest.json', 'enhanced/pack-2x/shapes.nsep', 'enhanced/pack-2x/cursors.nsep', 'enhanced/NOTICE.txt',
     # 2026-12-25 MOD-2·3(2.454): 모드 엔진 DLL과 신뢰 실행 자료, 라이선스·출처

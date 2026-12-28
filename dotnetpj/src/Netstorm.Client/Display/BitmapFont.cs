@@ -351,6 +351,8 @@ public sealed class FontStore
     private readonly Func<string, int, int, FontStyle, BitmapFont> _generate;
     /// <summary>비트맵 표가 없는 확장 글꼴을 그리는 플랫폼 장치다. 없으면 갈무리11처럼 비트맵 표가 있는 글꼴만 쓴다. 2026-12-26 DN 2.475에서 추가했다.</summary>
     private readonly OutlineGlyphSource? _outline;
+    /// <summary>인트로 자막 전용 생성기다. 유럽 언어 글자의 폭을 바르게 읽는다. 2026-12-29 DN 2.494에서 추가했다.</summary>
+    private readonly Func<string, int, int, FontStyle, BitmapFont> _generateSubtitle;
     /// <summary>설정의 fontFaceName. 빈 값은 Arial이다.</summary>
     private string _face;
     /// <summary>7슬롯×5스타일의 안정된 글꼴 참조.</summary>
@@ -374,9 +376,10 @@ public sealed class FontStore
     /// <param name="face">설정의 글꼴 이름이다. 빈 값은 Arial이다.</param>
     /// <param name="generate">캐시가 없을 때의 메모리 글꼴 생성기다.</param>
     /// <param name="outline">윤곽선 확장 글꼴(Noto Sans JP)을 그리는 플랫폼 장치다. 2026-12-26 DN 2.475에서 추가했다.</param>
-    public FontStore(Func<string, byte[]?> read, string face, Func<string, int, int, FontStyle, BitmapFont> generate, OutlineGlyphSource? outline = null)
+    /// <param name="subtitle">인트로 자막 글꼴 생성기다. 없으면 <paramref name="generate"/>를 쓴다. 2026-12-29 DN 2.494에서 추가했다.</param>
+    public FontStore(Func<string, byte[]?> read, string face, Func<string, int, int, FontStyle, BitmapFont> generate, OutlineGlyphSource? outline = null, Func<string, int, int, FontStyle, BitmapFont>? subtitle = null)
     {
-        _outline = outline;
+        _outline = outline; _generateSubtitle = subtitle ?? generate;
         ArgumentNullException.ThrowIfNull(read); ArgumentNullException.ThrowIfNull(generate); _read = read; _face = face.Length == 0 ? "Arial" : face; _generate = generate;
     }
     /// <summary>캐시 tmHeight와 별개인 원본의 논리 슬롯 높이.</summary>
@@ -425,6 +428,21 @@ public sealed class FontStore
         return font;
     }
 
+    /// <summary>인트로 자막의 글자 높이다. 갈무리11이 정수 두 배로 그려지고 640×480의 80픽셀 여백에 두 줄이 들어간다.</summary>
+    private const int SubtitleHeight = 24;
+    /// <summary>자막 전용 글꼴이다. 확장 글꼴이나 이름이 바뀌면 다시 만든다.</summary>
+    private BitmapFont? _subtitle;
+    /// <summary>인트로 자막에 쓰는 일반 굵기 글꼴을 돌려준다. 원본 슬롯에는 이 크기가 없어 메모리에서 만들고 캐시 파일은 읽지 않는다.</summary>
+    /// <returns>현재 언어의 확장 글꼴이 설정된 글꼴이다.</returns>
+    /// <remarks>제목 슬롯3은 한국어가 한 배로만 그려져 영상 옆에서 작았다. 2026-12-29 DN 2.494(DN-SUB-02)에서 추가했다.</remarks>
+    public BitmapFont Subtitle()
+    {
+        if (_subtitle is not null) return _subtitle;
+        BitmapFont font = _generateSubtitle(_face, SubtitleHeight, RegularWeight, FontStyle.Normal);
+        if (!string.IsNullOrEmpty(_extendedFace)) font.ConfigureExtended(_extendedFace, _extendedFile, SubtitleHeight, RegularWeight, false, false, false, string.Empty, _outline);
+        return _subtitle = font;
+    }
+
     /// <summary>일반/굵은 외부 글꼴을 설정하고 기존 슬롯도 갱신한다.</summary>
     /// <param name="face">확장 글리프 family 이름이다. 비어 있으면 확장을 끈다.</param>
     /// <param name="fontFile">외부 글꼴 파일의 실행 파일 상대 경로다.</param>
@@ -433,7 +451,7 @@ public sealed class FontStore
     public void SetExtendedFace(string face, string fontFile, string boldFile = "", bool regularWeight = false)
     {
         ArgumentNullException.ThrowIfNull(face); ArgumentNullException.ThrowIfNull(fontFile); ArgumentNullException.ThrowIfNull(boldFile);
-        _extendedFace = face; _extendedFile = fontFile; _extendedBoldFile = boldFile; _regularWeight = regularWeight;
+        _extendedFace = face; _extendedFile = fontFile; _extendedBoldFile = boldFile; _regularWeight = regularWeight; _subtitle = null;
         // 기존 글꼴의 명세를 비워 다음 Get이 새 글꼴로 다시 설정하게 한다. 원본/한일 일반 표의 객체는 각자 유지한다.
         foreach (BitmapFont? font in _fonts)
         {
@@ -452,7 +470,7 @@ public sealed class FontStore
     public void Rebuild(string? face)
     {
         Array.Clear(_fonts);
-        Array.Clear(_regularFonts);
+        Array.Clear(_regularFonts); _subtitle = null;
         if (face is null)
         {
             _face = "Arial";

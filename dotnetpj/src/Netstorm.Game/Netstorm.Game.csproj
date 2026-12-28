@@ -109,6 +109,8 @@
     <Content Include="../../../assets/lang/german/d/help.german" Link="lang/german/d/help.german" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../assets/lang/french/d/help.french" Link="lang/french/d/help.french" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../assets/lang/spanish/d/help.spanish" Link="lang/spanish/d/help.spanish" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- 인트로 영상이 없는 네 언어의 번역 자막이다. elecpj와 같은 파일을 쓴다. 2026-12-29 DN-SUB-01(2.494)에서 추가했다. -->
+    <Content Include="../../../assets/intro-subtitles.json" Link="lang/intro-subtitles.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- 18차 향상된 에셋 묶음과 출처 고지다. 게임은 game-data 옆의 enhanced/pack-2x에서 찾는다. 2026-12-25 DN-ENH-5(2.453)에서 추가했다. -->
     <Content Include="../../../assets/enhanced/pack-2x/**/*" Link="enhanced/pack-2x/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../../assets/enhanced/NOTICE.txt" Link="enhanced/NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
