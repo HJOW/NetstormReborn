@@ -444,16 +444,16 @@
       "path": "d/keepIslandStages.json",
       "source": "assets/keep-your-island/stages.json",
       "bundle": "menu",
-      "size": 51594,
-      "sha256": "5c2149f2ca929e378e1f4cef46a7bb4de6b5ada29b5528fd1bd8a7dd3e53adc8",
+      "size": 51685,
+      "sha256": "756115134025e768facd38de73ebfa460c94f5da66133f7ce2b092cd284eb37d",
       "use": "21차 캠페인 Keep Your Island Pure 스테이지 배치·경로·웨이브 공통 자료"
     },
     {
       "path": "d/KeepIsland.english",
       "source": "assets/keep-your-island/english/KeepIsland.english",
       "bundle": "menu",
-      "size": 936,
-      "sha256": "7425f77dfb4e4e539f431c9e9dc83477c482798e6cda6edd9857d3decff345b8",
+      "size": 1057,
+      "sha256": "75f884b29339f57b17913ef160a399ae65ed05c8f1924c4961b9274d03a54302",
       "use": "21차 캠페인 Keep Your Island Pure 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -508,8 +508,8 @@
       "path": "d/KeepIsland.korean",
       "source": "assets/keep-your-island/korean/KeepIsland.korean",
       "bundle": "korean",
-      "size": 1034,
-      "sha256": "49899ee9b6fa8142fd4020654e9f50463b34bd045fc0555e59e683f62b0364e4",
+      "size": 1181,
+      "sha256": "33a8a1e2a8faad009f999f773de461e6cbbf48b9cd5755b03497d776d190dfe2",
       "use": "21차 캠페인 Keep Your Island Pure 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -564,8 +564,8 @@
       "path": "d/KeepIsland.japanese",
       "source": "assets/keep-your-island/japanese/KeepIsland.japanese",
       "bundle": "japanese",
-      "size": 1036,
-      "sha256": "340d9f5651bd0dbbd51453c096bc33c092cf8b9d0f10affec6aaa4aec1d9200b",
+      "size": 1192,
+      "sha256": "9058b83a25bdaed9a7f2402b42f33ae374e82e9a995674083cd453837d736d37",
       "use": "21차 캠페인 Keep Your Island Pure 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -620,8 +620,8 @@
       "path": "d/KeepIsland.german",
       "source": "assets/keep-your-island/german/KeepIsland.german",
       "bundle": "german",
-      "size": 1000,
-      "sha256": "f8a1f80cb2b79d95abcb951617f112fad8475b8e925911225e85b7cc9fe4d925",
+      "size": 1137,
+      "sha256": "6c9ff683f4ae736c42ebad603100a69f8d7c446fa12d19d119c38c4acf19484c",
       "use": "21차 캠페인 Keep Your Island Pure 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -676,8 +676,8 @@
       "path": "d/KeepIsland.french",
       "source": "assets/keep-your-island/french/KeepIsland.french",
       "bundle": "french",
-      "size": 978,
-      "sha256": "eb4f54952d0d31cbcb9bf292775938eb428ef469d292cdae8f3766b69e136ee2",
+      "size": 1118,
+      "sha256": "80e9857fb918a456f5d99102c7b989dde2b41913b62576a8666c3e04de098c75",
       "use": "21차 캠페인 Keep Your Island Pure 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -732,8 +732,8 @@
       "path": "d/KeepIsland.spanish",
       "source": "assets/keep-your-island/spanish/KeepIsland.spanish",
       "bundle": "spanish",
-      "size": 978,
-      "sha256": "7d3ff23afe629c42845fa4dd4452698bb277115ef57147953c1a0360744142da",
+      "size": 1099,
+      "sha256": "841d7029e5164bd7fddb615a3f5020da63da224ad8c4033e440113773e202efc",
       "use": "21차 캠페인 Keep Your Island Pure 목록/스테이지 대본(공통 자료 그대로)"
     },
     {

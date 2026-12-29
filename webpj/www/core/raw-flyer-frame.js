@@ -344,7 +344,7 @@ export class RawFlyerFrame {
         if (targetOf(fields)) {
             const current = fields.parent;
             if (!need(hooks.checkForms)(current)) need(hooks.assertion)(0x4f3);
-            const range = this.#detail(pool.slot(current)[10]).range;
+            const scale = hooks.scale ? hooks.scale(current) : 1, base = this.#detail(pool.slot(current)[10]).range, range = scale === 1 ? base : Math.fround(base * scale); // 배율 장치는 21차 캠페인만 쓴다. (2026-12-29 E3066)
             const target = targetOf(fields);
             let keep = need(hooks.mayTarget)(fields.parent, targetOf(fields));
             if (keep) {

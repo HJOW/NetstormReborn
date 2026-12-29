@@ -1549,7 +1549,7 @@ export class RawCampaignSession {
         const state = createObjectMenuInfoState({ localOwner: () => live().playerState.battleOwner, editor: () => live().globals.editor, missionPost: () => live().globals.missionPost });
         // 제단과 크리스탈 종류는 다른 시스템과 같은 현재 공유 전역이다.
         Object.defineProperties(state, { altar: { get: () => live().world.storage.gameAux.altarType }, nugget: { get: () => live().world.storage.gameAux.nuggetType } });
-        const hooks = { ...input, count: (sid) => live().assetModules.virtualCount(sid),
+        const hooks = { ...input, count: (sid) => live().assetModules.virtualCount(sid), upgrading: (sid) => live().keepIsland?.upgrades?.busy(sid) === true,
             alliance: (owner, local) => { if (owner >= 9 || local >= 9) throw new RangeError('객체 정보 동맹 범위 오류'); return live().alliances[owner * 9 + local]; },
             groundImmobile: (sid) => live().priests.priestState.groundImmobile(sid), ownerStatus: (owner) => { if (owner >= 9) throw new RangeError('객체 정보 Player 범위 오류'); return live().players[owner * 180 + 0x50]; } };
         return new RawObjectMenuInfo(o.core.pool, o.core.types, classes, state, hooks);

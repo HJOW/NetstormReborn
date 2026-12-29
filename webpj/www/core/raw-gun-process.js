@@ -344,7 +344,7 @@ export class RawGunProcess {
             if (globals.server() && (!globals.fortMode() || globals.friendlyFire())) {
                 if (!hooks.targetingMode || !hooks.findTarget || !hooks.randomBetween) throw new Error('GunProcess 검색 경계 누락');
                 const mode = hooks.targetingMode(fields.parent, parent[OWNER_AT]);
-                const found = hooks.findTarget(coordinate(parent, 14), coordinate(parent, 18), type, mode, parent[OWNER_AT]);
+                const found = hooks.findTarget(coordinate(parent, 14), coordinate(parent, 18), type, mode, parent[OWNER_AT], fields.parent); // 마지막 인자는 유닛별 배율 장치만 읽는다. (2026-12-29 E3066)
                 if (found) this.setTarget(fields, found);
                 else {
                     setTime(fields, globals.now());

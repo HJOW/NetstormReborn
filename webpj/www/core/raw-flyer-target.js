@@ -267,7 +267,7 @@ export class RawFlyerTarget {
         const home = fields.home;
         // 원문 raw 는 살아 있는 읽기 전용 보기라 이동 보정 효과 뒤의 +42/+46 을 본다.
         const raw = pool.physical(parent);
-        const range = this.#ranges[raw[TYPE]];
+        const scale = hooks.scale ? hooks.scale(parent) : 1, range = scale === 1 ? this.#ranges[raw[TYPE]] : Math.fround(this.#ranges[raw[TYPE]] * scale); // 배율 장치는 21차 캠페인만 쓴다. (2026-12-29 E3066)
         let origin = this.#center(parent);
         const offset = need(hooks.offset)(parent);
         origin = [Math.fround(origin[0] - offset[0]), Math.fround(origin[1] - offset[1])];

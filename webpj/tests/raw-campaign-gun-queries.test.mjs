@@ -92,9 +92,10 @@ test('CampaignGunQueries: float/DWORD/BYTE ABI·문맥 읽기 순서와 Core 참
     const core = { ...value.core }; const intervals = Array.from(value.firingIntervals); intervals[128] = 0.1;
     const hooks = makeCampaignGunQueryHooks(core, mode, target, value.gunHit, value.gunState, intervals);
     core.pool = null; core.types = [];
-    assert.deepEqual(hooks.shotContext(cannon), [0x7fa12345, 0x80000000, 0x3fa00000, 0x80000000, 128, 4, 6, 0xffffffff]);
+    calls.length = 0; assert.equal(hooks.shotContext(cannon).source, cannon); calls.length = 0; // 여덟 DWORD 밖의 시설 번호다(E3066).
+    put(raw, 36, 0xffffffff); assert.deepEqual(hooks.shotContext(cannon), [0x7fa12345, 0x80000000, 0x3fa00000, 0x80000000, 128, 4, 6, 0xffffffff]);
     assert.deepEqual(calls, [['center', cannon], ['mode', cannon]]);
     calls.length = 0; assert.equal(hooks.findTarget(0.1, 0.2, 0x100000080, 0xffffffff, 258), 91);
-    assert.deepEqual(calls[0], [Math.fround(0.1), Math.fround(0.2), 128, -1, 2]);
+    assert.deepEqual(calls[0], [Math.fround(0.1), Math.fround(0.2), 128, -1, 2, 0]);
     assert.equal(hooks.firingInterval(cannon), Math.fround(0.1)); intervals[128] = 0.3; assert.equal(hooks.firingInterval(cannon), Math.fround(0.3));
 });

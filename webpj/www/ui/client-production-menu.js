@@ -80,7 +80,7 @@ export function createClientSharedProductionMenu(root, game, data, fonts, screen
         about = new ClientProductionAbout(session, game, data, menu, devices);
         if (worldDevices) {
             const current = worldDevices, player = new ClientPlayerMenu(session, current.identity, menu, current.player);
-            const objects = new ClientObjectMenu(session, current.identity, player, menu, data, { translate: devices.translate, helpWord: devices.helpWord, staticText: current.staticText });
+            const objects = new ClientObjectMenu(session, current.identity, player, menu, data, { translate: devices.translate, helpWord: devices.helpWord, staticText: current.staticText, extraItem: current.extraItem });
             const carrier = new ClientCarrierMenu(session, menu, objects, devices.translate); playerOpen = (subscriber) => player.open(subscriber); playerViewInfo = () => player.viewInfoCommand();
             playerStatic = (token) => player.staticText(token);
             const priest = new ClientPriestMenu(session, menu, { translate: devices.translate, baseMenu: (sid) => carrier.open(sid), tell: current.tell });

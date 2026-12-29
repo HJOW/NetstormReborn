@@ -47,7 +47,7 @@ WORKSHOPS = ("sunFactory", "windFactory", "rainFactory", "thunderFactory")
 # 이 캠페인에서 반드시 막아야 하는 플레이어 생산 유닛이다. 앞의 둘은 AGENTS.md, 나머지는 계약 3절이 정했다. (2026-12-29 CM-KYIS-01)
 FORBIDDEN = ("rainFence", "rainWalker", "sunAviary", "sunBlocker", "windBlocker", "thunderBlocker", "rainBlocker", "sunFence")
 # 목록 대본이 가져야 하는 화면 문구 키이다. (2026-12-29 CM-KYIS-03)
-TEXT_KEYS = ("title", "textWave", "textCountdown", "textEnemies", "textNextWave")
+TEXT_KEYS = ("title", "textWave", "textCountdown", "textEnemies", "textNextWave", "textUpgrade", "textUpgradeBusy", "textUpgradeMax")
 # 승리 창이 바꿔 넣는 자리표시이다. (2026-12-29 CM-KYIS-03)
 RESULT_TOKENS = ("%KEEP_TIME%", "%KEEP_KILLS%")
 
@@ -99,6 +99,9 @@ class Checker:
             self.problem("rules", "difficultyHp 는 아주 쉬움부터 아주 어려움까지 커지는 값 5개이고 보통은 1이어야 합니다.")
         if rules.get("prices", {}).get("thunderFence") != 800:
             self.problem("rules", "thunderFence 가격은 800이어야 합니다.")
+        # 유닛 업그레이드의 최대 레벨, 증가율, 시간, 제외 유닛이다. (2026-12-29 CM-KYIS-07)
+        if rules.get("upgrade") != {"maxLevel": 3, "percent": 20, "seconds": 4, "excluded": ["thunderFence"]}:
+            self.problem("rules", f"upgrade 는 최대 레벨 3, 20%, 4초, thunderFence 제외여야 합니다: {rules.get('upgrade')!r}")
         # 금지 목록에서 빠진 유닛을 찾는다.
         for name in FORBIDDEN:
             if name not in rules.get("forbidden", []):

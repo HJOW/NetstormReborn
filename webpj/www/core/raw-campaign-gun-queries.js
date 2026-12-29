@@ -27,13 +27,14 @@ export function makeCampaignGunQueryHooks(core, mode, target, hit, state, interv
         // 두 번째 owner BYTE는 원문에서 읽지 않는다.
         targetingMode: (sid) => mode.get(sid),
         // C++ float/DWORD/BYTE 인수 폭과 방향 DWORD의 signed 재해석을 보존한다.
-        findTarget: (x, y, type, direction, owner) => target.findTarget(Math.fround(x), Math.fround(y), type >>> 0, direction | 0, owner & 0xff),
+        findTarget: (x, y, type, direction, owner, source = 0) => target.findTarget(Math.fround(x), Math.fround(y), type >>> 0, direction | 0, owner & 0xff, source),
         // 같은 실제 시간 WORD setter와 공간 통지를 사용한다.
         refreshRange: (sid) => { hit.setTime(sid, state.now); },
         // raw→현재 중심→owner BYTE→여덟 DWORD 순서다. 좌표 원문 비트는 NaN payload까지 산술 변환 없이 보존한다.
         shotContext: (sid) => {
             const raw = core.pool.physical(sid); const center = target.center(sid); const owner = raw[34];
-            return [dword(raw, 14), dword(raw, 18), floatBits(center[0]), floatBits(center[1]), raw[10], mode.get(sid) >>> 0, owner, dword(raw, 36)];
+            const words = [dword(raw, 14), dword(raw, 18), floatBits(center[0]), floatBits(center[1]), raw[10], mode.get(sid) >>> 0, owner, dword(raw, 36)];
+            return Object.defineProperty(words, 'source', { value: sid }); // 여덟 DWORD 밖의 시설 번호이며 유닛별 배율 장치만 읽는다. (2026-12-29 E3066)
         },
         // 실제 float 표의 현재 칸을 double로 승격한다. JS 배열 입력도 span<float>와 같은 저장 폭으로 읽는다.
         firingInterval: (sid) => {

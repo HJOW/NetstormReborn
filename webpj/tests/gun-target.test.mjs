@@ -269,11 +269,11 @@ test('GunTarget 연결: findTarget 훅은 방향 모드를 signed 로, shoot 훅
     const hooks = makeGunTargetHooks(pool, target, {});
     assert.equal(hooks.findTarget(1.5, -2.25, 128, 0xfffffffe, 3), 77);
     assert.equal(hooks.findTarget(0, 0, 129, 2, 4), 77);
-    assert.deepEqual(calls.slice(0, 2), [['find', 1.5, -2.25, 128, -2, 3], ['find', 0, 0, 129, 2, 4]]);
+    assert.deepEqual(calls.slice(0, 2), [['find', 1.5, -2.25, 128, -2, 3, 0], ['find', 0, 0, 129, 2, 4, 0]]);
     const words = [floatToBits(1.5), floatToBits(-2.25), floatToBits(50.25), floatToBits(52.5), 128, 0xfffffffd, 6, 0xffffffff];
     assert.equal(hooks.shoot(words, 5), true);
     assert.equal(hooks.shoot(words, 6), false);
-    assert.deepEqual(calls[2], ['fire', { x: 1.5, y: -2.25, centerX: 50.25, centerY: 52.5, type: 128, direction: -3, owner: 6, frame: -1 }, 5]);
+    assert.deepEqual(calls[2], ['fire', { x: 1.5, y: -2.25, centerX: 50.25, centerY: 52.5, type: 128, direction: -3, owner: 6, frame: -1, source: 0 }, 5]);
     assert.equal(calls[3][2], 6);
 });
 

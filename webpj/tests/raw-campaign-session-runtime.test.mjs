@@ -82,7 +82,7 @@ test('Session Runtime: 표적 중심 호출 뒤 같은 raw의 현재 좌표/TYPE
     const o = scene(); try { const sid = actor(o, 140); const raw = o.core.pool.physical(sid); const center = o.gunTarget.center.bind(o.gunTarget); const may = o.gunTarget.mayTarget.bind(o.gunTarget); let expectedCenter; let query;
         o.gunTarget.center = (parent) => { expectedCenter = center(parent); put(raw, 14, floatToBits(42)); put(raw, 18, floatToBits(43)); raw[34] = 7; put(raw, 36, 0x80000000); return expectedCenter; };
         o.gunMode.get = () => 0xfedcba98; o.gunTarget.mayTarget = (current, target) => { query = { ...current }; return may(current, target); };
-        assert.equal(o.worldHooks.attacks.mayTarget(sid, 0), false); assert.deepEqual(query, { x: 42, y: 43, centerX: expectedCenter[0], centerY: expectedCenter[1], type: 140, direction: 0xfedcba98 | 0, owner: 7, frame: -2147483648 });
+        assert.equal(o.worldHooks.attacks.mayTarget(sid, 0), false); assert.deepEqual(query, { x: 42, y: 43, centerX: expectedCenter[0], centerY: expectedCenter[1], type: 140, direction: 0xfedcba98 | 0, owner: 7, frame: -2147483648, source: sid });
     } finally { o.dispose(); }
 });
 

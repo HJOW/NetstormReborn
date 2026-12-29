@@ -3,6 +3,7 @@
 //       plan 은 { data, stage, difficulty(0~4), status(status) } 이다. status 는 화면 표시 값이 바뀔 때 부른다. 승패가 나면 대본의 Succeeded/Failed 안내를 한 번 연다.
 // 월드의 다른 부분은 isEnemy(적인가)·protects(피해를 막는가)·hidesPlacement(놓을 수 없는가)만 물어 본다. 다른 미션에는 이 객체가 없다. 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-12-29 E3056: AGENTS.md 21차 캠페인 추가, E3061: 간헐천 받침 바위 추가)
+import { KeepIslandUpgrades } from './keep-island-upgrades.js';
 import { KeepIslandWaves } from './keep-island-waves.js';
 import { RawSquidNeighbors } from './raw-squid-neighbors.js';
 import { setRawSquidHitPoints } from './raw-squid-word.js';
@@ -58,7 +59,7 @@ export class KeepIslandWorld {
     // 세션 소유자, 시작 계획, 웨이브 진행, 살아 있는 적(SID → 기록), 강화 다리 SID, 신전 SID, 지난 프레임 시각이다.
     #owner; #plan; #waves; #enemies = new Map(); #bridges = new Set(); #temple = 0; #last = null;
     // 아직 월드에 나오기 전(생성 중)인 비행 적, 결과 통지 여부, 월드를 정리하는 중인지, 마지막 표시 값이다.
-    #creating = 0; #reported = false; #shown = { result: 0 }; #closed = false; #status = '';
+    #creating = 0; #reported = false; #shown = { result: 0 }; #closed = false; #status = ''; #upgrades = null; // 마지막은 유닛 업그레이드(E3066)다.
 
     constructor(owner, plan) {
         this.#owner = owner; this.#plan = plan;
@@ -69,6 +70,8 @@ export class KeepIslandWorld {
     get waves() { return this.#waves; }
     // 지금 살아 있는 적의 SID 목록이다.
     get enemies() { return [...this.#enemies.keys()]; }
+    // 유닛 업그레이드(메뉴·시험이 읽는다)이다. (2026-12-29 E3066)
+    get upgrades() { return this.#upgrades; }
     // 신전 SID 이다.
     get temple() { return this.#temple; }
     // 가려진 위쪽 칸 수이다.
@@ -107,6 +110,7 @@ export class KeepIslandWorld {
         o.hp.bindExclusion((sid) => this.isEnemy(sid) || this.#bridges.has(sid)); // 강화 다리를 회수해도 돈을 주지 않는다(삭제도 거부된다).
         o.state.gunTargetState.excluded = (sid) => this.protects(sid);
         o.world.bindDestroyGuard((sid) => this.#destroying(sid));
+        this.#upgrades = new KeepIslandUpgrades(o, rules.upgrade, { eligible: (sid) => !this.#bridges.has(sid) && sid !== this.#temple }); this.#upgrades.bind();
         this.#last = o.core.processState.now; this.#publish();
     }
 
@@ -117,7 +121,7 @@ export class KeepIslandWorld {
         const seconds = Math.max(0, now - this.#last); this.#last = now;
         // 진행 중 목록이 바뀌므로 사본을 돈다.
         for (const [sid, enemy] of [...this.#enemies]) this.#step(sid, enemy, now, seconds);
-        this.#waves.advance(seconds); this.#publish();
+        this.#upgrades.frame(now); this.#waves.advance(seconds); this.#publish();
         // 승패 안내는 다른 대화창이 열려 있으면 거부되므로 열릴 때까지 매 프레임 다시 요청한다.
         if (this.#waves.finished && !this.#reported) this.#reported = this.#owner.outcome.event(this.#shown, 'result', true, this.#waves.phase === 'won' ? 'Succeeded' : 'Failed');
     }
@@ -127,7 +131,7 @@ export class KeepIslandWorld {
 
     // 월드를 떠날 때 관문을 모두 풀고 더 진행하지 않는다. 여러 번 불러도 된다.
     dispose() {
-        if (this.#closed) return; this.#closed = true;
+        if (this.#closed) return; this.#closed = true; this.#upgrades?.dispose();
         const o = this.#owner; o.world?.bindDestroyGuard(null); o.hp?.bindExclusion(null); o.hp?.bindPrices(null);
         if (o.state?.gunTargetState) o.state.gunTargetState.excluded = null;
         this.#enemies.clear(); this.#bridges.clear();
@@ -200,6 +204,7 @@ export class KeepIslandWorld {
         const enemy = this.#enemies.get(sid);
         if (enemy) this.#gone(sid, enemy);
         else if (sid === this.#temple) this.#waves.templeLost();
+        else this.#upgrades?.removed(sid);
         return false;
     }
     // 관문을 거치지 않고 사라진 적도 한 번만 집계한다.

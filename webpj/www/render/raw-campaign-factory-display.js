@@ -211,6 +211,7 @@ export class RawCampaignFactoryDisplay {
             },
         };
         const hooks = target.hooks(rules), distorted = this.#distortion?.of(sid) ?? null; if (distorted) hooks.shape = (item) => { target.drawDistorted(item, distorted); }; // 21차 캠페인의 적 (2026-12-29 E3057)
+        state.statusHidden = this.#upgrading !== null && this.#upgrading(sid); // 업그레이드 중인 유닛에는 마비 표시를 그리지 않는다. (2026-12-29 E3066)
         const shape = hooks.shape; hooks.virtualDraw = (object, point) => this.#additional(object, point, shape, bridge, meta);
         new SpriteDraw(core.pool, core.types, this.#views, state, hooks).draw(entry);
     }
@@ -218,6 +219,9 @@ export class RawCampaignFactoryDisplay {
     #distortion = null; #logical = null;
     bindDistortion(distortion) { this.#distortion = distortion; if (this.#logical) distortion?.setPalette(this.#logical); }
     distortion() { return this.#distortion; }
+    // 21차 캠페인에서 업그레이드 중인 유닛의 판정 함수를 연결한다. 다른 미션은 null 이다. (2026-12-29 E3066)
+    #upgrading = null;
+    bindUpgrading(upgrading) { this.#upgrading = upgrading; }
     // 현재 메타 장치만 설치하며 설치 자체는 그림/선택을 실행하지 않는다.
     bindMetaPixels(draw) { if (typeof draw !== 'function') throw new TypeError('현재 메타 선택 픽셀 장치 누락'); this.#metaPixels = draw; return () => { if (this.#metaPixels === draw) this.#metaPixels = null; }; }
     // 통합kind0/지형 목록은 같은 현재 카메라/로컬소유자/메뉴값과 실제 추가Draw 장치를 사용한다.

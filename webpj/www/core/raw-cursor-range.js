@@ -220,7 +220,7 @@ export class RawCursorRange {
             const content = this.raw(need(h.firstContent)(parent));
             rangeType = content[18] | (content[19] << 8);
         }
-        putF(fields, 0x1b0, need(h.range)(rangeType));
+        putF(fields, 0x1b0, need(h.range)(rangeType, rangeType === currentType ? parent : 0));
         putF(fields, 0x1bc, 5);
         put(fields, 0x1a8, timeInteger(F(fields, 0x1b0) * Math.fround(0.20000000298023224)) >>> 0);
         // 목록 100칸만 0 으로 초기화하고 원본의 다른 padding 을 유지한다.

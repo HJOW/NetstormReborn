@@ -166,6 +166,7 @@ export class SquidReward {
     #creditWallet = null;
     #virtualCalls = 0;
     #prices = null; // 이 월드에서만 쓰는 TYPE 별 가격이다(bindPrices). (2026-12-29 E3056)
+    #hitPointScale = null; // 유닛별 최대 HP 배율이다(bindHitPointScale). (2026-12-29 E3066)
     #excluded = null; // 삭제 보상을 주지 않을 객체의 판정이다(bindExclusion). (2026-12-29 E3055)
 
     // 판본/크기·장부·저장소를 확인한다. 패치판 보상은 SP 저장소가 필요하다.
@@ -288,6 +289,8 @@ export class SquidReward {
     maxHitPoints(sid) {
         const raw = this.#raw(sid);
         const type = this.#record(raw[TYPE]);
+        const scale = this.#hitPointScale === null ? 1 : this.#hitPointScale(sid);
+        if (scale !== 1) return Math.round(this.typeHitPoints(raw[TYPE]) * scale);
         if (!((type.flags2 >>> 0) & DAIS_KIND)) return this.typeHitPoints(raw[TYPE]);
         return (raw[DAIS_EXTRA] & 1) ? this.typeHitPoints(this.#state.currentAltarType()) : 0;
     }
@@ -416,6 +419,12 @@ export class SquidReward {
     bindPrices(prices) {
         if (prices !== null && !(prices instanceof Map)) throw new TypeError('가격 표는 Map 이어야 합니다');
         this.#prices = prices;
+    }
+
+    // scale(sid) 를 그 유닛의 최대 HP 에 곱한다. null 이면 모두 종류별 값이다. 21차 캠페인의 업그레이드가 쓴다. (2026-12-29 E3066)
+    bindHitPointScale(scale) {
+        if (scale !== null && typeof scale !== 'function') throw new TypeError('최대 HP 배율은 함수여야 합니다');
+        this.#hitPointScale = scale;
     }
 
     // excluded(sid) 가 true 인 객체는 보상과 간헐천 자원을 만들지 않는다. null 이면 모두 원래 규칙이다. 21차 캠페인의 적은 자료의 가치로 따로 지급하므로 쓴다. (2026-12-29 E3055)

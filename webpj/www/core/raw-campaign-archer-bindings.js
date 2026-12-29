@@ -33,7 +33,7 @@ function targetQuery(words) {
     const view = new DataView(new ArrayBuffer(16));
     // 좌표 네 DWORD를 부동소수 연산 없이 먼저 복사한다.
     for (let index = 0; index < 4; index += 1) view.setUint32(index * 4, words[index] >>> 0, true);
-    return { x: view.getFloat32(0, true), y: view.getFloat32(4, true), centerX: view.getFloat32(8, true), centerY: view.getFloat32(12, true), type: words[4] >>> 0, direction: words[5] | 0, owner: words[6] >>> 0, frame: words[7] | 0 };
+    return { x: view.getFloat32(0, true), y: view.getFloat32(4, true), centerX: view.getFloat32(8, true), centerY: view.getFloat32(12, true), type: words[4] >>> 0, source: words.source ?? 0, direction: words[5] | 0, owner: words[6] >>> 0, frame: words[7] | 0 };
 }
 
 // 같은 Core/전역/난수의 참조를 빌리고 실제 하위 처리기만 소유한다. Kernel/콜백 사용 종료 후 반납한다. (2026-11-16 WB04-E567)

@@ -224,7 +224,7 @@ export class RawGunTarget {
         let y = fround(header.muzzleY / state.scaleY + query.y);
         x = fround(-type.hotspotX / state.scaleX + x);
         y = fround(-type.hotspotY / state.scaleY + y);
-        const range = this.#targetTypes[query.type].range;
+        const range = this.#reach(query);
         const endX = fround(DX[direction] * range + x);
         const endY = fround(DY[direction] * range + y);
         const rect = { left: x, top: y, right: x, bottom: y };
@@ -257,7 +257,7 @@ export class RawGunTarget {
         const dx = query.centerX < rect.left ? rect.left - query.centerX : rect.right < query.centerX ? query.centerX - rect.right : 0;
         const dy = query.centerY < rect.top ? rect.top - query.centerY : rect.bottom < query.centerY ? query.centerY - rect.bottom : 0;
         const distance = fround(Math.sqrt(dx * dx + dy * dy));
-        if (!(distance < this.#targetTypes[query.type].range)) return false;
+        if (!(distance < this.#reach(query))) return false;
         const state = this.#state;
         if (query.type !== state.windArcherType) return true;
         const center = this.center(target);
@@ -327,6 +327,12 @@ export class RawGunTarget {
         return [direction === 2 ? rect.right : rect.left, fround((rect.bottom - rect.top) * 0.5 + rect.top)];
     }
 
+    // 질의한 시설의 사거리이다. 종류마다 한 값이며, 21차 캠페인처럼 배율 장치가 있고 질의에 시설 번호(source)가 있으면 그 유닛의 배율을 곱한다. (2026-12-29 E3066)
+    #reach(query) {
+        const base = this.#targetTypes[query.type].range, scale = query.source && this.#state.scale ? this.#state.scale(query.source) : 1;
+        return scale === 1 ? base : fround(base * scale);
+    }
+
     // 일반 finder 의 타입별 확장 높이 입력을 번호순으로 만든다. (2026-11-08 WB04-E82)
     #heights() {
         return this.#targetTypes.map((type) => type.heightExtension);
@@ -334,7 +340,7 @@ export class RawGunTarget {
 
     // 실제 Archer finder 는 center±trunc(range) 범위와 flags 5 를 쓰며 ground 에 1000 을 더한다. (2026-11-08 WB04-E82)
     #findArcher(query) {
-        const range = truncate(this.#targetTypes[query.type].range);
+        const range = truncate(this.#reach(query));
         const x = ceiling(query.centerX);
         const y = ceiling(query.centerY);
         const finder = new RawSquidFinder(this.#pool, this.#hash, this.#types, this.#heights());
@@ -358,7 +364,7 @@ export class RawGunTarget {
 
     // Cannon 은 0/2/4/6 ray 범위마다 finder 를 새로 시작한다. 같거나 먼 점수는 첫 표적을 유지한다. (2026-11-08 WB04-E82)
     #findCannon(query) {
-        const range = this.#targetTypes[query.type].range;
+        const range = this.#reach(query);
         let best = fround(range * range * 2);
         let result = 0;
         // 원본 네 짝수 방향의 순서를 유지한다.
@@ -379,10 +385,11 @@ export class RawGunTarget {
     }
 
     // 외부 검색은 현재 타입 발자국 중심/공격 모드 프레임으로 문맥을 구성한다. (2026-11-08 WB04-E82)
-    findTarget(x, y, type, direction, owner) {
+    // source 는 이미 놓인 시설의 번호이며 배율 장치만 읽는다. 놓기 전의 후보를 보는 AI 검색은 생략한다. (2026-12-29 E3066)
+    findTarget(x, y, type, direction, owner, source = 0) {
         if (type >= this.#types.length) throw new RangeError('Gun 검색 타입 오류');
         const record = this.#types[type];
-        const query = { x, y, centerX: fround(x - record.footX * 0.5), centerY: fround(y - record.footY * 0.5), type, direction, owner, frame: this.directionFrame(type, direction) };
+        const query = { x, y, centerX: fround(x - record.footX * 0.5), centerY: fround(y - record.footY * 0.5), type, direction, owner, frame: this.directionFrame(type, direction), source };
         this.#validate(query);
         const group = record.group;
         if (group !== 0 && group !== 1) throw new Error('Gun FindTarget group 원본 assert');
@@ -422,11 +429,11 @@ export function makeGunTargetHooks(pool, target, hooks) {
     return {
         ...hooks,
         // 방향 모드는 DWORD 를 signed 로 본다.
-        findTarget: (x, y, type, mode, owner) => target.findTarget(x, y, type, mode | 0, owner),
+        findTarget: (x, y, type, mode, owner, source = 0) => target.findTarget(x, y, type, mode | 0, owner, source),
         // 문맥 8DWORD 를 질의로 풀어 MayFire 에 넘긴다(x·y·중심 x·중심 y 는 float 비트, 방향·프레임은 signed).
         shoot: (words, sid) => target.mayFire({
             x: wordFloat(words[0]), y: wordFloat(words[1]), centerX: wordFloat(words[2]), centerY: wordFloat(words[3]),
-            type: words[4], direction: words[5] | 0, owner: words[6], frame: words[7] | 0,
+            type: words[4], direction: words[5] | 0, owner: words[6], frame: words[7] | 0, source: words.source ?? 0,
         }, sid),
     };
 }

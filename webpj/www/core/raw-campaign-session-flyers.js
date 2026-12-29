@@ -106,7 +106,7 @@ export class RawCampaignSessionFlyers {
     #offset(sid, home) { const table = read(this.#owner.core.pool.slot(sid), 0); if (table === 0x50a050) return [0, 0]; if (table === 0x50a1e8) return [2, home ? -2.5 : -4]; if (table !== 0x50a388) throw new Error('다른 플라이어 이동 offset 미복원'); return [1, 0]; }
 
     // 현재 좌표·중심·모드/소유자/프레임으로 같은 GunTarget 문맥을 만든다.
-    #mayTarget(sid, target) { this.#live(); const o = this.#owner; const raw = o.core.pool.slot(sid); const center = o.gunTarget.center(sid); return o.gunTarget.mayTarget({ x: coordinate(raw, 14), y: coordinate(raw, 18), centerX: center[0], centerY: center[1], type: raw[10], direction: o.gunMode.get(sid) | 0, owner: raw[34], frame: read(raw, 36) | 0 }, target); }
+    #mayTarget(sid, target) { this.#live(); const o = this.#owner; const raw = o.core.pool.slot(sid); const center = o.gunTarget.center(sid); return o.gunTarget.mayTarget({ x: coordinate(raw, 14), y: coordinate(raw, 18), centerX: center[0], centerY: center[1], type: raw[10], direction: o.gunMode.get(sid) | 0, owner: raw[34], frame: read(raw, 36) | 0, source: sid }, target); }
 
     // 같은 현재 프레임 코드 글자의 run count다. 프레임 범위 오류를 사전 보정하지 않는다.
     #runCount(sid) { this.#live(); const o = this.#owner; const raw = o.core.pool.slot(sid); const frame = read(raw, 36) | 0; const table = o.core.frames[raw[10]]; if (frame < 0 || frame >= table.codes.length) throw new RangeError('플라이어 현재 글자 프레임 범위'); return table.run(String.fromCharCode(table.codes[frame].side)).count; }
@@ -136,7 +136,7 @@ export class RawCampaignSessionFlyers {
             removeSound: (sid, type) => { this.#live(); const form = findAttachedProcess(c.pool, sid, type); if (form && (c.processState.server || (form > 4 && form < 15000))) o.world.destroy(form, 0); }, // 원문 client/server 권한으로 첫 일치 하나만 지운다.
             unpop: (sid, flags) => { this.#live(); o.world.unpop(sid, flags); }, pop: (sid, x, y, flags) => { this.#live(); o.world.pop(sid, x, y, flags); }, repop: (sid, flags) => { this.#live(); o.world.repop(sid, flags); }, // 같은 현재 가상 공간이다.
             movedCell: (sid) => { this.#live(); const raw = c.pool.slot(sid); const table = read(raw, 0); if (!((raw[10] === 73 && table === 0x50a1e8) || (raw[10] === 144 && table === 0x50a388) || (raw[10] === 138 && table === 0x50a050))) throw new Error('다른 비행체 칸 이동+d4 미복원'); }, // 원문 Flyer의 세 TYPE/VT 조합 관문과 실제 ret 몸체다.
-            checkForms: (sid) => { this.#live(); return o.flyerFrame.checkForms(sid); }, mayTarget: (sid, target) => this.#mayTarget(sid, target), // 같은 Form과 현재 문맥이다.
+            checkForms: (sid) => { this.#live(); return o.flyerFrame.checkForms(sid); }, scale: (sid) => o.unitScale?.(sid) ?? 1, mayTarget: (sid, target) => this.#mayTarget(sid, target), // 같은 Form과 현재 문맥이다.
             closerCount: (target, flyer) => { this.#live(); return o.flyerTarget.closerCount(target, flyer); }, capacity: (sid) => { this.#live(); return o.flyerTarget.capacity(sid); }, findTarget: (fields) => { this.#live(); o.flyerTarget.find(fields); }, // 실제 표적 경쟁이다.
             addDepend: (target, form) => { this.#live(); c.dependencies.create(target, form); }, removeDepend: (form, target) => { this.#live(); c.dependencies.remove(form, target, 0); }, // 같은 watcher 수명이다.
             refreshForm: (fields) => { this.#live(); const process = c.processes.fromForm(fields.form); if (!(process instanceof FlyerProcess) || process.fields !== fields) throw new Error('비행 Frame 현재 Host/raw 이미지 불일치'); c.processes.refreshForm(process); }, // 같은 부착 객체다.
@@ -161,7 +161,7 @@ export class RawCampaignSessionFlyers {
         o.flyerFrame = new RawFlyerFrame(c.pool, c.types, this.frameTypes, s.soundState.typeFrames.subarray(0, c.types.length), this.frameGlobals, hooks); o.sunFlyerFrame = new RawSunFlyerFrame(c.pool, c.shapes, this.bombTypes, this.sunGlobals, sun);
         const damage = o.hits.damageHooks({}).damage;
         const wind = { runCount: (sid) => this.#runCount(sid), assertion: (line) => { this.#live(); windAssertion(o, line); }, damageable: (sid, event, count, value) => { this.#live(); return o.assetBindings.regular.damageableHandle(sid, event, count, value); }, destroy: hooks.destroy, sound: hooks.sound, mayTarget: hooks.mayTarget,
-            damageRate: (sid, target) => { this.#live(); const type = o.hitTypes[c.pool.slot(sid)[10]]; return type.specialFlyerDamage && (c.types[c.pool.slot(target)[10]].flags2 & 0x120000) ? type.flyerDamagePerSecond : type.damagePerSecond; }, // 같은 현재 표의 대공 피해다.
+            damageRate: (sid, target) => { this.#live(); const type = o.hitTypes[c.pool.slot(sid)[10]]; const rate = type.specialFlyerDamage && (c.types[c.pool.slot(target)[10]].flags2 & 0x120000) ? type.flyerDamagePerSecond : type.damagePerSecond, scale = o.unitScale?.(sid) ?? 1; return scale === 1 ? rate : Math.fround(rate * scale); }, // 같은 현재 표의 대공 피해다.
             damage: (target, amount, owner, source) => { this.#live(); need(damage, 'Wind Flyer 현재 피해 미연결')(target, amount | 0, owner & 0xff, source); }, weaken: (sid) => { this.#live(); o.damageableModules.preparePost(); o.damageablePost.weaken(sid); } }; // 현재 피해 함수 값과 후처리 준비다.
         this.windActiveSounds = new Uint32Array(c.types.length);
         // 같은 이름표로 원본TYPE+6c의 활성 소리를 읽는다.
@@ -176,7 +176,7 @@ export class RawCampaignSessionFlyers {
         const o = this.#owner; const c = o.core; const s = o.state;
         const hooks = { assertion: (line) => { this.#live(); throw new Error(`Flyer Target 실제 진단 미연결 ${line}`); }, checkForms: (sid) => { this.#live(); return o.flyerFrame.checkForms(sid); }, offset: (sid) => { this.#live(); return this.#offset(sid, false); },
             begin: (area, flags) => { this.#live(); this.#finder = new RawSquidFinder(c.pool, c.hash, c.types); return this.#finder.begin(area, flags); }, next: () => { this.#live(); return need(this.#finder, '비행 표적 일반 finder 커서 누락').next(); }, // 같은 단일 커서의 수명이다.
-            mayTarget: (sid, target) => this.#mayTarget(sid, target), watcher: (form) => { this.#live(); return c.dependencies.watcher(form); }, processParent: (form) => { this.#live(); return need(c.processes.fromForm(form), '비행 경쟁의 현재 Host 프로세스 조회 실패').parent; }, // 같은 공간/의존/Host다.
+            scale: (sid) => o.unitScale?.(sid) ?? 1, mayTarget: (sid, target) => this.#mayTarget(sid, target), watcher: (form) => { this.#live(); return c.dependencies.watcher(form); }, processParent: (form) => { this.#live(); return need(c.processes.fromForm(form), '비행 경쟁의 현재 Host 프로세스 조회 실패').parent; }, // 같은 공간/의존/Host다.
             returnDelay: (fields) => { this.#live(); return RawFlyerProcess.returnDelay(fields); }, command: (parent, command) => { this.#live(); o.broadcastFlyerCommand(parent, command); } }; // 현재 전용 표와 방송을 공유한다.
         this.targetRanges = o.gunTypes.map((type) => type.range); this.targetHooks = hooks;
         this.targetGlobals = { server: () => c.processState.server, checking: captureCampaignFlag(s.gunState, 'checking'), now: () => c.processState.now, sunType: () => o.sunFlyerType, processEnd: () => o.gameplayGlobals.gameAux().processTypeEnd, dependType: () => o.flyerDependType };

@@ -104,7 +104,9 @@ export class CampaignGameWorld {
     // 21차 캠페인의 시작 배치를 놓고 적의 일그러진 그리기를 연결한다. 다른 미션에서는 아무 일도 하지 않는다. (2026-12-29 E3057)
     buildKeepIslandWorld() {
         const session = this.#live(); session.buildKeepIslandWorld(); const island = session.keepIsland();
-        if (island) this.#factoryDisplay.bindDistortion(new KeepIslandDistortion(session.core(), this.#assets.shapes, (sid) => island.look(sid)));
+        if (!island) return;
+        this.#factoryDisplay.bindDistortion(new KeepIslandDistortion(session.core(), this.#assets.shapes, (sid) => island.look(sid)));
+        this.#factoryDisplay.bindUpgrading((sid) => island.upgrades.busy(sid));
     }
     // 같은 Session의 풀·자산·신전 그림을 빌리는 표시기다.
     factoryDisplay() { this.#live(); return this.#factoryDisplay; }

@@ -60,6 +60,13 @@ class KeepIslandCheckTest(unittest.TestCase):
         self.assertIn("1스테이지 경로는 128칸", self.edited(lambda data: data["stages"][0]["paths"][0].__setitem__(0, [132, 73])))
         self.assertIn("48칸 이상 떨어져야", self.edited(lambda data: data["stages"][0]["geysers"].__setitem__(0, [118, 181, 3000])))
 
+    def test_upgrade(self):
+        """업그레이드 값이 계약과 다르거나 한 언어의 문구가 빠지면 알린다. (2026-12-29 CM-KYIS-07)"""
+        self.assertIn("upgrade 는 최대 레벨 3", self.edited(lambda data: data["rules"]["upgrade"].__setitem__("seconds", 5)))
+        path = self.root / "french" / "KeepIsland.french"
+        path.write_bytes(path.read_bytes().replace(b"textUpgradeBusy", b"textUpgradeBust"))
+        self.assertIn("french/KeepIsland.french", "\n".join(Checker(self.root).run().problems))
+
     def test_unit_name(self):
         """없는 유닛 이름과 쓸 수 없는 유닛을 알린다."""
         self.assertIn("없는 유닛 이름입니다", self.edited(lambda data: data["stages"][0]["waves"][0][0].__setitem__("unit", "sunWalkr")))

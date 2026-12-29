@@ -39,7 +39,7 @@ export class RawCampaignSessionGunViews {
         const mana = {}; bindCursorManaWorld(mana, o.world, (sid) => o.gunTarget.center(sid));
         o.cursorMana = new RawCursorMana(c.pool, c.types, c.processState, o.cursorManaGlobals, o.cursorDrop, mana);
         const range = { world: {} }; bindCursorManaWorld(range.world, o.world, (sid) => o.gunTarget.center(sid));
-        range.range = (type) => { type >>>= 0; if (type >= o.gunTypes.length) throw new RangeError('현재 사정거리 TYPE 범위 오류'); return o.gunTypes[type].range; };
+        range.range = (type, sid = 0) => { type >>>= 0; if (type >= o.gunTypes.length) throw new RangeError('현재 사정거리 TYPE 범위 오류'); const scale = sid && o.unitScale ? o.unitScale(sid) : 1; return scale === 1 ? o.gunTypes[type].range : Math.fround(o.gunTypes[type].range * scale); };
         range.firstContent = (parent) => o.priests.carrier.findContained(parent, 1, 0, 0);
         range.mode = (parent) => o.gunMode.get(parent);
         range.cannonDirection = (query, direction) => o.gunTarget.cannonDirection(query, direction);

@@ -60,6 +60,7 @@ This defense campaign is new in 11.01. Find it at the bottom of the campaign lis
 - **Income:** Besides what you collect from geysers, each enemy you destroy pays 25% of its value. An enemy that reaches the temple damages it, disappears and pays nothing.
 - **Where to build:** If you build only beside the temple, enemies pass before your guns are ready. Extend your own bridges and set up near the white bridge first. Later waves include flying enemies, so keep some units that can shoot upward.
 - **What is different:** The white bridge cannot be destroyed or salvaged. You cannot see or build in the hidden area at the top of the map. An [Arc Spire](units.en.html#thunderfence) costs double, 800. [Acid Barricades](units.en.html#rainfence), [Crystal Crabs](units.en.html#rainwalker) and spells are not available.
+- **Upgrades:** Right-click (or press and hold) one of your attack units or generators and choose the level upgrade. Units can reach level 3, and each step costs the unit's build price. Every level adds 20% of the original value: maximum HP, damage and range for attack units, and maximum HP and energy range for generators. The unit stops for 4 seconds, then its HP is full again. The Arc Spire, the temple and the workshops cannot be upgraded this way.
 - **Difficulty:** The difficulty setting changes only the enemies' health.
 
 ## Difficulty and display

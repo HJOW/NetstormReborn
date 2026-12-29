@@ -51,6 +51,9 @@ export class RawProjectileGeometry {
     #gunMode;
 
     // 실제 판본 전체 표(188)/유한 양수 픽셀 배율을 확인한다. 배율은 float32 로 저장한다. (2026-11-08 WB04-E85)
+    // 쏘는 유닛의 사거리 배율 함수이다. null 이면 종류별 값 그대로다. 21차 캠페인만 연결한다. (2026-12-29 E3066)
+    scale = null;
+
     constructor(pool, types, geometry, scaleX = 16, scaleY = 11, gunMode = null) {
         const x = fround(scaleX);
         const y = fround(scaleY);
@@ -120,7 +123,7 @@ export class RawProjectileGeometry {
         else throw new Error(`Cannon rayEnd 미복원 물리 프레임${frame}`);
         if (frameDirection !== 0 && frameDirection !== 2 && frameDirection !== 4 && frameDirection !== 6) throw new Error('캐논 사정선의 원본 cardinal 방향 진단');
         if (frameDirection !== direction) {
-            const range = this.#geometry[raw[TYPE]].range;
+            const scale = this.scale ? this.scale(firing) : 1, range = scale === 1 ? this.#geometry[raw[TYPE]].range : fround(this.#geometry[raw[TYPE]].range * scale);
             if (!Number.isFinite(range) || range < -2147483648 || range >= 2147483648) throw new RangeError('Cannon rayEnd 사정거리 정수 변환 범위 오류');
             const distance = Math.trunc(range);
             // 원본 imul 의 하위 DWORD 를 보존해 INT_MIN 의 서/북 방향 부호 반전도 정의된 연산으로 처리한다.

@@ -1,0 +1,99 @@
+// 21차 캠페인의 유닛 업그레이드(keep-island-upgrades.js)를 화면 없는 실제 세션에서 확인한다.
+//  대상·가격·4초·HP 회복, 사거리와 피해, 제네레이터의 공급 범위, 진행 중 정지, 같은 종류의 다른 유닛과 다른 미션으로 번지지 않는 것, 도중 삭제와 반납을 본다.
+// (2026-12-29 E3066: AGENTS.md 21차 유닛 업그레이드 추가)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openKeepIsland, stages } from './keep-island-support.mjs';
+import { setRawSquidHitPoints } from '../www/core/raw-squid-word.js';
+import { keepIslandLevelScale } from '../www/core/keep-island-upgrades.js';
+import { keepIslandUpgradeItem, parseKeepIslandUpgradeTarget } from '../www/core/keep-island-text.js';
+
+// 적이 한 마리만 천천히 나오는 짧은 웨이브이다. HP 가 많아 시험 동안 죽지 않는다.
+const ONE_ENEMY = { waves: [[{ unit: 'bulf', tier: 4, count: 1, gap: 1, delay: 0, path: 0 }]] };
+
+// 스테이지를 열고 유닛을 놓거나 값을 읽는 도우미를 붙인다.
+function scene(override = {}) {
+    const run = openKeepIsland('KeepIsland1', { stage: override }), { owner: o, pool } = run, type = (name) => o.assets.game.typeTable.find(name); run.step(0.4);
+    const sp = () => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, o.sp.get(1), true); return view.getFloat32(0, true); };
+    const put = (name, x, y) => { const sid = o.world.create(type(name), 0); o.ownership.setOwner(sid, 1); o.world.pop(sid, x, y, 0); run.step(0.4); return sid; };
+    const upgrade = (sid) => { assert.equal(run.island.upgrades.request(sid), true); run.step(4.2); };
+    return { ...run, o, type, sp, put, upgrade, upgrades: run.island.upgrades, extra: (sid) => pool.slot(sid)[40], live: () => { let count = 0; for (let sid = 2; sid < pool.capacity; sid += 1) if (!(pool.slot(sid)[11] & 1)) count += 1; return count; } };
+}
+
+test('업그레이드: 배율은 원래 값의 20%씩 더하고, 메뉴 행과 명령이 상태를 그대로 나타낸다', () => {
+    assert.deepEqual([1, 2, 3].map((level) => keepIslandLevelScale(level, 20)), [1, 1.2, 1.4]);
+    const text = (key) => ({ textUpgrade: '레벨 %1로 업그레이드 (%2)', textUpgradeBusy: '레벨 %1로 업그레이드하는 중', textUpgradeMax: '레벨 %1 (최대)' })[key], item = (reason, level = 1) => keepIslandUpgradeItem(15001, { level, next: Math.min(level + 1, 3), cost: 400, reason }, text);
+    assert.deepEqual(item('ready'), { label: '레벨 2로 업그레이드 (400)', target: 'Patch1101.KeepIslandUpgrade(15001)', enabled: true });
+    assert.deepEqual([item('money').enabled, item('busy').label, item('max', 3).label, item('max', 3).enabled], [false, '레벨 2로 업그레이드하는 중', '레벨 3 (최대)', false]);
+    assert.deepEqual([parseKeepIslandUpgradeTarget('Patch1101.KeepIslandUpgrade(15001)'), parseKeepIslandUpgradeTarget('Patch1101.KeepIslandNextWave')], [15001, null]);
+});
+
+test('업그레이드: 공격 시설과 제네레이터만 4초 걸려 3레벨까지 오르고, 값은 매번 건설 가격이며 HP 가 가득 찬다', () => {
+    const run = scene(); let x = 60;
+    try {
+        run.o.hp.addSp(1, 60000);
+        for (const name of ['sunArcher', 'windArcher', 'thunderArcher', 'sunCannon', 'rainCannon', 'thunderCannon', 'windAviary', 'rainAviary', 'windBattery', 'rainBattery', 'thunderBattery']) {
+            const sid = run.put(name, x, 200), base = run.o.hp.maxHitPoints(sid), cost = run.o.hp.typeCostUnits(run.type(name)), frame = run.pool.slot(sid).slice(36, 40); x += 12;
+            for (const [level, ratio] of [[2, 1.2], [3, 1.4]]) {
+                const money = run.sp(); setRawSquidHitPoints(run.pool, sid, 10); assert.deepEqual(run.upgrades.state(sid), { level: level - 1, next: level, cost, reason: 'ready' }, name);
+                assert.equal(run.upgrades.request(sid), true); assert.equal(money - run.sp(), cost, name);
+                run.step(3.6); assert.equal(run.upgrades.state(sid).reason, 'busy', name); assert.ok(run.extra(sid) & 0x20); assert.equal(run.upgrades.request(sid), false); assert.equal(run.at(sid).hp, 10, name);
+                run.step(0.6); assert.equal(run.upgrades.level(sid), level, name); assert.ok(!(run.extra(sid) & 0x20)); assert.equal(run.at(sid).hp, Math.round(base * ratio), name); assert.equal(run.o.hp.maxHitPoints(sid), Math.round(base * ratio));
+            }
+            assert.equal(run.upgrades.state(sid).reason, 'max'); assert.equal(run.upgrades.request(sid), false);
+            if (name.endsWith('Battery')) assert.deepEqual(run.pool.slot(sid).slice(36, 40), frame, '전후 그림이 같다');
+        }
+        for (const name of ['thunderFence', 'outpost', 'sunFactory']) { const sid = run.put(name, x, 200); x += 12; assert.equal(run.upgrades.state(sid), null, name); assert.equal(run.upgrades.request(sid), false); }
+        assert.equal(run.upgrades.state(run.island.temple), null); assert.deepEqual(run.diagnostics, []);
+    } finally { run.close(); }
+});
+
+test('업그레이드: 돈이 모자라면 시작하지 않고, 도중에 사라지면 그림과 기록이 남지 않는다', () => {
+    const run = scene();
+    try {
+        const poor = run.put('thunderCannon', 60, 200); run.o.hp.addSp(1, Math.fround(1199 - run.sp())); assert.equal(run.upgrades.state(poor).reason, 'money'); assert.equal(run.upgrades.request(poor), false); assert.equal(run.sp(), 1199);
+        run.o.hp.addSp(1, 5000); const count = run.live(), sid = run.put('sunCannon', 80, 200), placed = run.live(); run.upgrades.request(sid); run.step(1); assert.ok(run.live() > placed);
+        assert.equal(run.told.filter((name) => name === 'unitLost').length, 0); run.o.world.destroy(sid, 0); run.step(0.2); assert.ok(run.live() <= count, `${run.live()} ${count}`); assert.equal(run.upgrades.busy(sid), false); run.step(5); assert.equal(run.upgrades.level(sid), 1); assert.equal(run.told.filter((name) => name === 'unitLost').length, 1, '겹친 그림은 잃은 유닛으로 세지 않는다');
+        // 진행 중에 미션을 떠나도 장치가 풀린다.
+        run.upgrades.request(poor); run.island.dispose(); assert.deepEqual([run.o.unitScale, run.o.gunHit.scale, run.o.energyState.reach, run.o.state.gunTargetState.scale, run.o.state.missileState.scale], [null, null, null, null, null]); assert.equal(run.o.hp.maxHitPoints(poor), 1000);
+    } finally { run.close(); }
+});
+
+test('업그레이드: 사거리와 피해가 그 유닛만 늘고, 진행 중에는 쏘지 않는다', () => {
+    // 하얀 다리의 곧은 구간 옆에서 적이 지나가는 동안 두 아처가 준 피해를 잰다.
+    const measure = (level) => {
+        const run = scene(ONE_ENEMY); run.o.hp.addSp(1, 20000);
+        try {
+            const sid = run.put('sunArcher', 139, 150), other = run.put('sunArcher', 60, 200); for (let step = 1; step < level; step += 1) run.upgrade(sid);
+            const find = (source, distance) => { const enemy = run.island.enemies[0], at = run.at(enemy); return run.o.gunTarget.findTarget(Math.fround(at.x + distance + 0.5), Math.fround(at.y + 0.5), run.type('sunArcher'), 0, 1, source); };
+            run.island.startNow(); let first = 0, start = 0, last = 0, far = 0;
+            run.step(60, () => {
+                const [enemy] = run.island.enemies; if (!enemy) return true; const at = run.at(enemy); if (at.y < stages.stages[0].hiddenRows + 8) return false;
+                if (!far) far = [8, 10, 12, 14].filter((distance) => find(sid, distance) === enemy).length * 10 + [8, 10, 12, 14].filter((distance) => find(other, distance) === enemy).length;
+                if (!start) start = at.hp; if (at.hp < start && !first) first = run.now(); last = at.hp; return first > 0 && run.now() - first >= 4;
+            });
+            return { far, lost: start - last };
+        } finally { run.close(); }
+    };
+    const one = measure(1), three = measure(3);
+    assert.equal(one.far, 11); assert.equal(three.far, 31, '사거리 9 → 12.6. 같은 종류의 다른 아처는 그대로다'); assert.ok(three.lost / one.lost > 1.3 && three.lost / one.lost < 1.5, `${one.lost} → ${three.lost}`);
+
+    // 쏘는 도중에 업그레이드하면 이미 날아간 것 말고는 피해가 없고, 끝나면 다시 쏜다.
+    const run = scene(ONE_ENEMY);
+    try {
+        run.o.hp.addSp(1, 20000); const sid = run.put('sunArcher', 139, 150); run.island.startNow(); let hit = 0;
+        run.step(60, () => { const [enemy] = run.island.enemies; if (!enemy) return true; const at = run.at(enemy); hit ||= at.y > 130 && run.pool.slot(sid) ? at.hp : 0; return Boolean(hit) && at.hp < hit; });
+        const enemy = run.island.enemies[0]; assert.ok(enemy); assert.equal(run.upgrades.request(sid), true); run.step(1); const quiet = run.at(enemy).hp; run.step(2.8); assert.equal(run.at(enemy).hp, quiet, '진행 중에는 쏘지 않는다');
+    } finally { run.close(); }
+});
+
+test('업그레이드: 제네레이터의 공급 범위만 넓어지고, 진행 중에는 공급하지 않는다', () => {
+    const run = scene();
+    try {
+        run.o.hp.addSp(1, 20000); const sid = run.put('windBattery', 60, 200), other = run.put('windBattery', 60, 230), radius = Math.sqrt(run.o.energyState.radiusSquared), center = run.o.gunTarget.center(sid);
+        // 제네레이터 가운데에서 오른쪽으로 distance 칸 떨어진 점까지 공급하는지이다.
+        const covers = (source, distance) => { const from = run.o.gunTarget.center(source); return run.o.energySupply.covers(source, [0, 0, 0, 0], from[0] + distance, from[1], 0, 0); };
+        assert.ok(center[0] > 0 && covers(sid, radius * 0.98) && !covers(sid, radius * 1.02)); run.upgrades.request(sid); run.step(1); assert.ok(!covers(sid, 1), '진행 중에는 공급하지 않는다'); assert.ok(covers(other, 1)); run.step(3.4);
+        assert.ok(covers(sid, radius * 1.18) && !covers(sid, radius * 1.22)); run.upgrade(sid); assert.ok(covers(sid, radius * 1.38) && !covers(sid, radius * 1.42)); assert.ok(!covers(other, radius * 1.02), '다른 제네레이터는 그대로다');
+    } finally { run.close(); }
+});

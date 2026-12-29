@@ -45,6 +45,8 @@ export class SpriteDrawState {
     selectionDisabled = false;
     markerEnabled = false;
     markerVisible = false;
+    // 참이면 마비 표시와 그 시간 막대를 그리지 않는다. 21차 캠페인의 업그레이드가 마비 비트로 유닛을 멈출 때 쓴다. (2026-12-29 E3066)
+    statusHidden = false;
     // 표식 제외/표식/상태/abstract 상태/타이머 프로세스/상태 프로세스/비용 타입 번호와 타이머 타입 셋(20/60/60 최대, 색 0xd9/9/0x6b 순서)이다.
     markerExcludeType = 0;
     markerType = 0;
@@ -214,7 +216,7 @@ export class SpriteDraw {
                     shape(s.markerType, sub(s.ownerPalettes[owner], 1) >>> 0, point, SpriteShapeMode.plain);
                 }
             }
-            if (raw[40] & 0x20) {
+            if ((raw[40] & 0x20) && !s.statusHidden) {
                 if (s.statusType >= this.#views.length) throw new RangeError('Sprite Draw status type');
                 shape(s.statusType, this.#views[s.statusType].gumpFrame, { x: sub(point.x, divide(record.footX, 2)), y: sub(point.y, divide(record.footY, 2)) }, SpriteShapeMode.plain);
             }
@@ -315,7 +317,7 @@ export class SpriteDraw {
                 if (s.abstractStatusType >= this.#views.length) throw new RangeError('Sprite Draw abstract status');
                 bar(0xc3, abstractTime, this.#views[s.abstractStatusType].duration);
             }
-            if (raw[40] & 0x20) {
+            if ((raw[40] & 0x20) && !s.statusHidden) {
                 if (s.statusType >= this.#views.length) throw new RangeError('Sprite Draw status duration');
                 bar(0xfe, statusTime, this.#views[s.statusType].duration);
             }

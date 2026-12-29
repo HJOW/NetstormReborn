@@ -120,6 +120,8 @@ export function runPathBaseRobust(hooks) {
 export class MissileState {
     // 10.78 의 두 Handle 진단 관문(005e4794 같은 DWORD 의 비영 여부)이며 불리언 또는 함수이다.
     checking = false;
+    // 발사한 유닛의 사거리·피해 배율 함수이다. null 이면 종류별 값 그대로다. 21차 캠페인만 연결한다. (2026-12-29 E3066)
+    scale = null;
     // 정지 시 유지되는 현재 게임 시각이다.
     now = 0;
     // 캐논 128 · 표시 sunDisc 83 · 발사기 71 · 크로스보우 140(group0, 포구 보정은 71 과 구별) · 썬더 캐논 131 · 썬더 표시 132 · 스톤 타워 78 의 원본 타입이다.
@@ -369,7 +371,7 @@ export class RawMissile {
             const endCenter = hooks.center(fields.firing);
             exhausted = !groupZero ? distance(endpoint, endCenter) < currentDistance : fround(fround(distance(endpoint, currentCenter)) + margin) < distance(current, endCenter);
         } else {
-            const range = missileTypes[firing[10]].range;
+            const scale = state.scale ? state.scale(fields.firing) : 1, range = scale === 1 ? missileTypes[firing[10]].range : fround(missileTypes[firing[10]].range * scale);
             exhausted = fround(range + margin) < currentDistance;
         }
         let last = current;
@@ -424,6 +426,7 @@ export class RawMissile {
             const damageType = missileTypes[liveFiring ? finishingFiring[10] : state.rainCannonType];
             let damage = fround(damageType.damagePerSecond * fround(0.6));
             if (missileTypes[finishingFiring[10]].specialFlyerDamage && (types[target[10]].flags2 & AIRBORNE)) damage = missileTypes[finishingFiring[10]].flyerDamagePerSecond;
+            const scale = liveFiring && state.scale ? state.scale(fields.firing) : 1; if (scale !== 1) damage = fround(damage * scale);
             // 원문의 살아 있는 비총 발사자는 dead2 표적, 반납된 발사자는 살아 있는 표적에만 가상 98 을 호출한다.
             const eligible = fields.target && (liveFiring ? ((target[11] & 2) !== 0 && !(target[11] & 1)) : !(target[11] & 3));
             if (eligible) need(hooks.damage, '반사 Missile 실제 가상 98 피해 미연결')(fields.target, damageInteger(damage), asset[34], 0);

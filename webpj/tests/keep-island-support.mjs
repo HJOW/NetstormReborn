@@ -27,7 +27,7 @@ export function openKeepIsland(name, { difficulty = 2, stage: override = {}, bui
         install: { translateYou: () => Uint8Array.of(89, 111, 117, 0), setConfig: () => {}, refreshWindowTitle: () => {}, resetCamera: () => {} }, ownership: { refreshProduction: () => {}, themeMode: () => 0 }, deletion: { selected: () => 0 },
         assets: { postPop: { playImpactSound: () => {}, refreshProduction: () => {} }, queueCommand: () => {} }, player: { log: () => {} }, sound: { wallSeconds: () => 0, play: () => 0, playOnceAt: () => 0, playLoopAt: () => 0, stop: () => {}, isPlaying: () => false },
         ai: { assertion: (text) => { diagnostics.push(text); }, keepIsland: () => plan },
-        motion: { path: { stepSound: () => {} } }, factoryTell: (section) => { told.push(section); }, construction: { refresh: () => {}, configInt: (_key, fallback) => fallback, wallSeconds: () => 0 },
+        motion: { path: { stepSound: () => {} } }, unitLost: () => { told.push('unitLost'); }, factoryTell: (section) => { told.push(section); }, construction: { refresh: () => {}, configInt: (_key, fallback) => fallback, wallSeconds: () => 0 },
         missionOutcome: { demo: () => 0, tellBlocked: () => false, section: (section) => { sections.push(section); return true; }, closeTransient: () => {}, onSection: () => {} },
     });
     session.load(); if (build) session.buildKeepIslandWorld();

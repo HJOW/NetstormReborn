@@ -3,6 +3,9 @@ textWave = "ウェーブ %1/%2"
 textCountdown = "次のウェーブまで %1"
 textEnemies = "残りの敵: %1"
 textNextWave = "次のウェーブをすぐに開始"
+textUpgrade = "レベル%1にアップグレード (%2)"
+textUpgradeBusy = "レベル%1にアップグレード中"
+textUpgradeMax = "レベル%1 (最大)"
 
 [Overview]
 <background="nsstart">

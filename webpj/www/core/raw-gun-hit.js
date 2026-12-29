@@ -57,6 +57,9 @@ export class RawGunHit {
     // 같은 실제 풀을 사용하는 소비자만 연결한다. (2026-11-08 WB04-E112)
     get pool() { return this.#pool; }
 
+    // 발사한 유닛의 피해 배율 함수이다. null 이면 종류별 값 그대로다. 21차 캠페인만 연결한다. (2026-12-29 E3066)
+    scale = null;
+
     // 실제 시간 필드를 소유할 수 있는 원본 자산 분류를 확인한다(비행이 아니면 group 0/1). (2026-11-08 WB04-E112)
     #firing(firing) {
         if (!firing || firing >= this.#pool.capacity) throw new RangeError('Gun hit 발사 SID 오류');
@@ -110,6 +113,7 @@ export class RawGunHit {
             if (victim[TYPE_AT] >= this.#types.length) throw new RangeError('Gun hit DPS 표적 타입 오류');
             if (this.#types[victim[TYPE_AT]].flags2 & FLYER_OR_BALLOON) dps = this.#hitTypes[source[TYPE_AT]].flyerDamagePerSecond;
         }
+        const scale = this.scale ? this.scale(firing) : 1; if (scale !== 1) dps = fround(dps * scale);
         const quantized = packed(now) & TIME_MASK;
         const elapsed = (quantized >> 3) + (quantized & 7) * 0.125 - this.time(firing);
         const storedElapsed = fround(elapsed);

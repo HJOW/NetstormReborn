@@ -8,7 +8,8 @@
     "difficultyHp": [0.6,0.8,1,1.25,1.5],
     "prices": {"thunderFence": 800},
     "forbidden": ["rainFence", "rainWalker", "sunAviary", "sunBlocker", "windBlocker", "thunderBlocker", "rainBlocker", "sunFence"],
-    "allowSpells": false
+    "allowSpells": false,
+    "upgrade": {"maxLevel": 3, "percent": 20, "seconds": 4, "excluded": ["thunderFence"]}
   },
   "units": {
     "sunWalker": {"kind": "ground", "hp": 50, "speed": 2, "damage": 100, "value": 200, "attack": null},

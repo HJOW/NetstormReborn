@@ -433,7 +433,7 @@ test('RawCampaignAssetBindings: 총 프레임이 부모 차단 비트와 현재 
     const random = twin.next(65536) * (1 / 65536) * Math.abs(Math.fround(0.2) - 0) + 0;
     assert.equal(fields.time, (random + Math.fround(0.4)) + 100.1);
     assert.equal(scene.random.state, twin.state);
-    assert.deepEqual(scene.take(), [`targetingMode:${cannon},1`, `findTarget:25,25,${SUN_CANNON},0,1`]);
+    assert.deepEqual(scene.take(), [`targetingMode:${cannon},1`, `findTarget:25,25,${SUN_CANNON},0,1,${cannon}`]); // 마지막은 유닛별 배율 장치만 읽는 시설 번호다(E3066).
     // 발사(0046bd20)는 부모 extra(+40)의 0x20 만 차단으로 본다: 이웃 BYTE(+41)나 다른 비트는 차단이 아니다.
     const target = scene.pop(RESIDENCE, 40, 40, 3, 2);
     scene.bindings.gun.setTarget(fields, target);

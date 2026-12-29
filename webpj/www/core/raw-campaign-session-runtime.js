@@ -43,7 +43,7 @@ export class RawCampaignSessionRuntime {
                 mayTarget: (sid, target) => {
                     // Center가 효과를 낸 뒤에도 C++ span처럼 같은 슬롯의 다음 필드를 읽는다.
                     this.#live(); const raw = c.pool.physical(sid); const center = o.gunTarget.center(sid);
-                    return o.gunTarget.mayTarget({ x: float(raw, 14), y: float(raw, 18), centerX: center[0], centerY: center[1], type: raw[10], direction: o.gunMode.get(sid) | 0, owner: raw[34], frame: dword(raw, 36) | 0 }, target);
+                    return o.gunTarget.mayTarget({ x: float(raw, 14), y: float(raw, 18), centerX: center[0], centerY: center[1], type: raw[10], direction: o.gunMode.get(sid) | 0, owner: raw[34], frame: dword(raw, 36) | 0, source: sid }, target);
                 },
                 damage: o.hits.damageHooks({}).damage,
                 beam: (source, target) => { this.#live(); module(o, 'particles', '아크의 실제 빔 몸체 설치 전 호출').addBeam(source, target, 'shortZap.wav'); },

@@ -153,7 +153,10 @@ export class RawEnergySupply {
         const dx = Math.fround((coordinate(raw, 14) - type.footX * 0.5) - centerX);
         const dy = (coordinate(raw, 18) - type.footY * 0.5) - centerY;
         const distance = dy * dy + dx * dx;
-        return distance < Math.fround(this.#state.radiusSquared) + sizeSquared;
+        // 21차 캠페인의 유닛별 공급 범위 배율이다(0 이면 지금 공급하지 않는다). 장치가 없으면 원래 반경이다. (2026-12-29 E3066)
+        const reach = this.#state.reach ? this.#state.reach(provider) : 1;
+        if (!(reach > 0)) return false;
+        return distance < (reach === 1 ? Math.fround(this.#state.radiusSquared) : Math.fround(this.#state.radiusSquared * reach * reach)) + sizeSquared;
     }
 
     // 4730c0: 공급량은 선택 목록의 용량과 무관하게 집계하며 문자열은 0..5 원소만 254개까지 출력한다.

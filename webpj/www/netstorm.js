@@ -193,7 +193,7 @@ import { MOD_LIMITS } from './modding/mod-api.js';
 import { ModPanel, MOD_PANEL_TARGET, modPanelTexts } from './ui/mod-panel.js';
 import { PRODUCT_RESET_ALL_CONFIRMED_TARGET, PRODUCT_RESET_ALL_TARGET } from './assets/product.js';
 import { KEEP_ISLAND_DATA_PATH, createKeepIslandFileSource, findKeepIslandStage, isKeepIslandMissionName, keepIslandDifficultyIndex, keepIslandTechnology, makeKeepIslandWorldFort, parseKeepIslandStages } from './core/keep-island-setup.js';
-import { KEEP_ISLAND_NEXT_WAVE_TARGET, fillKeepIslandResult, keepIslandStatusText, readKeepIslandTexts } from './core/keep-island-text.js';
+import { KEEP_ISLAND_NEXT_WAVE_TARGET, fillKeepIslandResult, keepIslandStatusText, keepIslandUpgradeItem, parseKeepIslandUpgradeTarget, readKeepIslandTexts } from './core/keep-island-text.js';
 import { createCanvasGlyphRasterizer } from './platform/glyph-rasterizer.js';
 import { MainMenuScreen, drawMainMenuBackground } from './ui/main-menu.js';
 import { ClientGumpRoot } from './ui/client-gump-root.js';
@@ -1925,7 +1925,7 @@ export class Netstorm {
             about: () => { throw new Error('생산 정보 메뉴 미연결'); },
             menu: { data: this._gameData, helpWord: () => this._clientLocal.helpWord().get(),
                 ownerName: (owner) => displayTextCodec.decode(Uint8Array.from(identity().nameForOwner(owner), (letter) => letter.charCodeAt(0))),
-                objectMenu: { get world() { return currentWorld(); }, get identity() { return identity(); }, staticText: (value) => this._clientChatWindows.store(value), tell: (name) => this._openTell(name),
+                objectMenu: { get world() { return currentWorld(); }, get identity() { return identity(); }, staticText: (value) => this._clientChatWindows.store(value), extraItem: (sid) => this._keepIslandUpgradeItem(sid), tell: (name) => this._openTell(name),
                     player: { translate: (value) => this._resources.translate(value), assertion: (value) => console.error(`Player 메뉴 진단: ${value}`),
                         // Player 이름 칸의 표시 부호화 바이트(이진 문자열)를 화면 문자열로 해독한다(한국어 이름이 제목·동맹 줄에서 깨지지 않게). (2026-11-23 WB04-E1290)
                         decodeName: (value) => displayTextCodec.decode(Uint8Array.from(value, (letter) => letter.charCodeAt(0))),
@@ -2735,6 +2735,12 @@ export class Netstorm {
         if (!this._campaignTutorialObjective) this._campaignTutorialObjective = new TutorialObjectiveGump(root, this._resources.fonts);
         const colors = this._clientPaletteScreen.colors();
         if (this._campaignTutorialObjective.sync(key ? this._resources.translate(key) : '', world?.mapView() ?? root.mapView(), colors.basic[7], colors.basic[0])) this._clientRenderer.invalidateAll();
+    }
+
+    // 21차 캠페인에서 유닛 메뉴에 더할 업그레이드 행이다. 다른 미션이거나 대상이 아니면 null 이다. (2026-12-29 E3066)
+    _keepIslandUpgradeItem(sid) {
+        const state = this._keepIslandPlan ? this._campaignWorld?.session()?.keepIsland()?.upgrades.state(sid) ?? null : null;
+        return state ? keepIslandUpgradeItem(sid, state, (key) => this._keepIslandText(key)) : null;
     }
 
     // 21차 캠페인의 화면 문구 틀을 현재 언어의 목록 대본에서 읽는다. 목록 창을 거치지 않고 시작해도 같으며, 언어가 바뀌면 다시 읽는다. (2026-12-29 E3056)
@@ -3598,6 +3604,9 @@ export class Netstorm {
         if (difficulty !== null) { if (!this._campaignWorld && !this._clientGuide?.current()) this._settings?.set('difficulty', availableDifficulty(difficulty, readDifficultyUnlocks((key) => this._settings?.get(key)))); this._displayDirty = true; return true; }
         // 21차 캠페인의 "다음 웨이브 바로 시작" 이다. 창을 열지 않으며 카운트다운이 아니면 아무것도 하지 않는다. (2026-12-29 E3056)
         if (String(name) === KEEP_ISLAND_NEXT_WAVE_TARGET) { this._campaignWorld?.session()?.keepIsland()?.startNow(); this._displayDirty = true; return true; }
+        // 21차 캠페인의 유닛 업그레이드(`Patch1101.KeepIslandUpgrade(번호)`)이다. 메뉴를 연 뒤 상황이 바뀌었으면 아무것도 하지 않는다. (2026-12-29 E3066)
+        const upgrade = parseKeepIslandUpgradeTarget(name);
+        if (upgrade !== null) { this._campaignWorld?.session()?.keepIsland()?.upgrades.request(upgrade); this._displayDirty = true; return true; }
         // 스커미시 설정 변경(`Patch1101.SkirmishSet(...)`)은 창 없이 설정에 쓰고 알맞은 화면을 다시 연다. 시작(`Patch1101.SkirmishStart`)은 창 없이 미션 시작으로 간다(cpppj UberGump TryTell). (2026-11-20 WB04-E1102)
         const skirmish = parseSkirmishTarget(name);
         if (skirmish.kind === 'set' || skirmish.kind === 'start') {

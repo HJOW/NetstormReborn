@@ -164,7 +164,7 @@ export class RawObjectMenuInfo {
             const pattern = need(h.translate)('~y~[I%d.*]Invisible!~.\n');
             need(h.header)(this.print(pattern, [state.invisible | 0]));
         }
-        if (this.raw(object)[40] & 0x20) {
+        if ((this.raw(object)[40] & 0x20) && !h.upgrading?.(object)) { // 21차 캠페인의 업그레이드도 마비 비트로 멈추지만 마비라고 적지 않는다. (2026-12-29 E3066)
             const pattern = need(h.translate)('~y~[I%d.*]Paralyzed!~.\n');
             need(h.header)(this.print(pattern, [state.paralyzed | 0]));
         }

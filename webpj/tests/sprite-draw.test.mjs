@@ -394,7 +394,7 @@ test('일반 객체 Draw 계약: 상태 기본값·모드 번호·생성 경계�
     const fresh = new SpriteDrawState();
     assert.deepEqual({ ...fresh }, {
         cameraX: 0, cameraY: 0, localPlayer: 0, specialMode: 0, filteredFlags: 0, wideOwnerType: 0, unfilteredType: 0, shadowAliasType: 0, shadowAliasPinned: false, quarterHitPoints: false,
-        selectionDisabled: false, markerEnabled: false, markerVisible: false, markerExcludeType: 0, markerType: 0, statusType: 0, abstractStatusType: 0, timerProcessType: 0, statusProcessType: 0,
+        selectionDisabled: false, markerEnabled: false, markerVisible: false, statusHidden: false, markerExcludeType: 0, markerType: 0, statusType: 0, abstractStatusType: 0, timerProcessType: 0, statusProcessType: 0,
         costType: 0, timerTypes: [0, 0, 0], ownerMaps: [], sharedOwnerMaps: [], sharedUseBanners: null, ownerPalettes: [], selectionColors: [], hitPointColors: [0, 0, 0], barBackground: 0,
         selectedSid: 0, shadowShapeType: null, now: 0, processes: [], sharedPatchDiagnostic: null,
     });
