@@ -178,7 +178,8 @@ public sealed partial class HostSession
         if (kind == KeepIslandMovement.Balloon) process.InitializePath(parent, destination, points[0]);
         else { process.Runtime.SetPath(points, directions); process.Runtime.ResetCurrent(); }
         process.Runtime.SetFinished(false); process.Runtime.SetTargets(0, 0); process.Runtime.SetCommandFields(0, 0, 0, destination);
-        process.Prepare(speed, type.Speed, type.TurningSpeed);
+        // 길이 짧게 자주 꺾이므로 모퉁이마다 멈칫거리지 않게 빨리 돈다(90도에 0.05초). 원래 회전 속도로는 걷는 적의 도착이 24% 늦어졌다. 2026-12-29 DN 2.508(DN-KYIS-10)
+        process.Prepare(speed, type.Speed, Math.Max(type.TurningSpeed, 1800f));
         return RawPathProcess.Attach(PlayerProcesses, process, parent, 0);
     }
     /// <summary>Kernel/경로 정리 뒤 자기 전송 체인만 반납하고 다른 Runtime의 장치를 덮어쓰지 않는다.</summary>

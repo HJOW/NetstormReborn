@@ -234,7 +234,8 @@ public sealed class KeepIslandWorld
         Temple = Place(TempleType, stage.Temple, Player);
         // 속성마다 하나씩 놓는다.
         foreach ((string name, KeepIslandCell cell) in stage.Workshops) Place(_hooks.Type(name), cell, Player, null, (uint)(_plan.Data.Rules.WorkshopLevels.GetValueOrDefault(name, 1) - 1));
-        IReadOnlyList<KeepIslandCell> cells = Cells(stage.Paths); var white = new HashSet<KeepIslandCell>(cells);
+        // 곁가지는 이어 붙인 다리 조각의 남는 팔이다. 2026-12-29 DN 2.508(DN-KYIS-10)
+        IReadOnlyList<KeepIslandCell> cells = [.. Cells(stage.Paths), .. stage.Stubs]; var white = new HashSet<KeepIslandCell>(cells);
         // 이웃 칸이 하얀 다리나 섬이면 잇는다.
         int Linked(int x, int y, int bit) => white.Contains(new(x, y)) || _hooks.Ground(x, y) ? bit : 0;
         // 섬 지면이 아닌 경로 칸마다 이웃에 맞는 강화 프레임의 다리를 놓는다.

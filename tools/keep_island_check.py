@@ -37,6 +37,8 @@ CONTRACT = {
 ENEMIES = dict(zip(CONTRACT, [285, 747, 1728, 1290, 501, 2322]))
 # 1스테이지 경로의 칸 길이와, 신전 가운데에서 간헐천 가운데까지의 최소 거리이다. 사용자 조정 요청으로 정했다. (2026-12-29 CM-KYIS-04)
 BASE_LENGTH, GEYSER_DISTANCE = 128, 48
+# 다리 조각을 이은 것처럼 보이는 곧은 구간의 최대 칸 수이다. (2026-12-29 CM-KYIS-12)
+STRAIGHT = 16
 # 길이 비율의 허용 오차이다. (2026-12-29 CM-KYIS-01)
 RATIO_TOLERANCE = 0.05
 # 계약 2.2절에서 적으로 쓸 수 있는 유닛과 이동 종류이다. HP가 없는 더스트 데빌과 사제는 넣지 않는다. (2026-12-29 CM-KYIS-01)
@@ -168,6 +170,7 @@ class Checker:
                 if abs(actual - ratio) > RATIO_TOLERANCE:
                     self.problem(f"{where}.paths[{index}]", f"길이 비율은 {ratio} 이어야 합니다: {actual:.3f}")
             self.junction(where, stage["paths"])
+            self.pieces(where, stage)
             # 웨이브마다 묶음을 확인한다.
             total = sum(group.get("count", 0) for groups in stage["waves"] for group in groups if isinstance(group.get("count"), int))
             if total != ENEMIES[where]:
@@ -236,6 +239,25 @@ class Checker:
         beside = right - 7 <= x <= right and y in (bottom - 8, bottom + 1) or bottom - 7 <= y <= bottom and x in (right - 8, right + 1)
         if not beside:
             self.problem(where, f"경로 끝이 신전에 닿지 않습니다: {x},{y}")
+
+    def pieces(self, where, stage):
+        """경로가 다리 조각을 이은 모양인지 본다: 긴 직선이 없고, 곁가지는 길에 이어지며 다른 것과 겹치지 않는다. (2026-12-29 CM-KYIS-12)"""
+        road = {cell for points in stage["paths"] for cell in path_cells(points)}
+        # 끝의 섬과 신전 앞을 뺀 곧은 구간의 길이이다.
+        for index, points in enumerate(stage["paths"]):
+            longest = max((abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(points, points[1:-1])), default=0)
+            if longest > STRAIGHT:
+                self.problem(f"{where}.paths[{index}]", f"곧은 구간은 {STRAIGHT}칸을 넘지 않아야 합니다: {longest}칸")
+        arms = [tuple(cell) for cell in stage.get("stubs", [])]
+        if not arms or len(arms) != len(set(arms)):
+            self.problem(where, "stubs 가 없거나 같은 칸이 두 번 있습니다.")
+        linked, waiting = set(road), set(arms)
+        # 길에서 시작해 이어지는 곁가지를 차례로 지운다.
+        while grown := {(x, y) for x, y in waiting if {(x, y - 1), (x + 1, y), (x, y + 1), (x - 1, y)} & linked}:
+            linked |= grown
+            waiting -= grown
+        if waiting or road & set(arms):
+            self.problem(where, f"stubs 는 길에 이어지고 길과 겹치지 않아야 합니다: {sorted(waiting or road & set(arms))[:3]}")
 
     def junction(self, where, paths):
         """갈래 경로가 신전 앞에서 한 번 합쳐진 뒤 다시 갈라지지 않는지 확인한다. (2026-12-29 CM-KYIS-01)"""

@@ -23,6 +23,9 @@ function invalidUpdateDetail(name) {
     return new TextDecoder().decode(new TextEncoder().encode(text).subarray(0, 255));
 }
 
+// 정해진 경로에서 모퉁이를 도는 최소 속도(초당 도)이다. 90도에 0.05초가 걸린다. (2026-12-29 E3069)
+const FIXED_TURNING_SPEED = 1800;
+
 // 실제 모듈/상태의 참조와 효과 함수 사본만 소유한다. 좌표·경로·지면을 복제하지 않는다.
 export class RawCampaignPathBindings {
     // 상위 World/Core·사제·도착/정리·현재 Form 조회기이다.
@@ -152,7 +155,8 @@ export class RawCampaignPathBindings {
         const runtime = process.runtime, destination = points.at(-1), type = this.#effects.metadata(parent);
         if (kinds.balloon) process.initializePath(parent, destination); else { runtime.setPath(points, directions); runtime.resetCurrent(); }
         runtime.setFinished(false); runtime.setTargets(0, 0); runtime.setCommandFields(0, 0, 0, destination);
-        process.prepare(speed, type.speed, type.turningSpeed);
+        // 길이 짧게 자주 꺾이므로 모퉁이마다 멈칫거리지 않게 빨리 돈다. 원래 회전 속도로는 걷는 적의 도착이 24% 늦어졌다. (2026-12-29 E3069)
+        process.prepare(speed, type.speed, Math.max(type.turningSpeed, FIXED_TURNING_SPEED));
         return RawPathProcess.attach(this.#core.processes, process, parent, 0);
     }
 

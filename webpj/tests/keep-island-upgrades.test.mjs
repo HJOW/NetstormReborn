@@ -5,11 +5,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openKeepIsland, stages } from './keep-island-support.mjs';
 import { setRawSquidHitPoints } from '../www/core/raw-squid-word.js';
+import { keepIslandCells } from '../www/core/keep-island-world.js';
 import { keepIslandLevelScale } from '../www/core/keep-island-upgrades.js';
 import { keepIslandUpgradeItem, parseKeepIslandUpgradeTarget } from '../www/core/keep-island-text.js';
 
 // 적이 한 마리만 천천히 나오는 짧은 웨이브이다. HP 가 많아 시험 동안 죽지 않는다.
 const ONE_ENEMY = { waves: [[{ unit: 'bulf', tier: 4, count: 1, gap: 1, delay: 0, path: 0 }]] };
+
+// 1스테이지의 길이 세로 150 칸째를 지나는 가로 칸이다. 길을 바꿔도 시험의 아처가 길 옆에 선다. (2026-12-29 E3069)
+const ROAD_X = Math.max(...[...keepIslandCells(stages.stages[0].paths)].map((cell) => cell.split(',').map(Number)).filter(([, y]) => y === 150).map(([x]) => x));
 
 // 스테이지를 열고 유닛을 놓거나 값을 읽는 도우미를 붙인다.
 function scene(override = {}) {
@@ -63,7 +67,7 @@ test('업그레이드: 사거리와 피해가 그 유닛만 늘고, 진행 중�
     const measure = (level) => {
         const run = scene(ONE_ENEMY); run.o.hp.addSp(1, 20000);
         try {
-            const sid = run.put('sunArcher', 139, 150), other = run.put('sunArcher', 60, 200); for (let step = 1; step < level; step += 1) run.upgrade(sid);
+            const sid = run.put('sunArcher', ROAD_X + 7, 150), other = run.put('sunArcher', 60, 200); for (let step = 1; step < level; step += 1) run.upgrade(sid);
             const find = (source, distance) => { const enemy = run.island.enemies[0], at = run.at(enemy); return run.o.gunTarget.findTarget(Math.fround(at.x + distance + 0.5), Math.fround(at.y + 0.5), run.type('sunArcher'), 0, 1, source); };
             run.island.startNow(); let first = 0, start = 0, last = 0, far = 0, reach = null;
             run.step(60, () => {
@@ -81,7 +85,7 @@ test('업그레이드: 사거리와 피해가 그 유닛만 늘고, 진행 중�
     // 쏘는 도중에 업그레이드하면 이미 날아간 것 말고는 피해가 없고, 끝나면 다시 쏜다.
     const run = scene(ONE_ENEMY);
     try {
-        run.o.hp.addSp(1, 20000); const sid = run.put('sunArcher', 139, 150); run.island.startNow(); let hit = 0;
+        run.o.hp.addSp(1, 20000); const sid = run.put('sunArcher', ROAD_X + 7, 150); run.island.startNow(); let hit = 0;
         run.step(60, () => { const [enemy] = run.island.enemies; if (!enemy) return true; const at = run.at(enemy); hit ||= at.y > 130 && run.pool.slot(sid) ? at.hp : 0; return Boolean(hit) && at.hp < hit; });
         const enemy = run.island.enemies[0]; assert.ok(enemy); assert.equal(run.upgrades.request(sid), true); run.step(1); const quiet = run.at(enemy).hp; run.step(2.8); assert.equal(run.at(enemy).hp, quiet, '진행 중에는 쏘지 않는다');
     } finally { run.close(); }

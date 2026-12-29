@@ -98,7 +98,8 @@ export class KeepIslandWorld {
         this.#temple = this.#place(TEMPLE, stage.temple[0], stage.temple[1], PLAYER);
         // 자료에 레벨이 있는 워크샾은 그 레벨로 시작한다. 원본의 저장값은 0 이 레벨 I 이다. (2026-12-29 E3068)
         for (const [name, [x, y]] of Object.entries(stage.workshops)) this.#place(this.#type(name), x, y, PLAYER, null, (rules.workshopLevels[name] ?? 1) - 1);
-        const cells = keepIslandCells(stage.paths), spots = o.world.storage.spots;
+        // 곁가지는 이어 붙인 다리 조각의 남는 팔이다. 모양일 뿐 적은 지나지 않는다. (2026-12-29 E3069)
+        const cells = new Set([...keepIslandCells(stage.paths), ...stage.stubs.map(([x, y]) => `${x},${y}`)]), spots = o.world.storage.spots;
         const linked = (x, y) => cells.has(`${x},${y}`) || Boolean(spots[y * 256 + x] & 2); // 이웃 칸이 하얀 다리나 섬이면 잇는다.
         // 섬 지면이 아닌 경로 칸마다 이웃에 맞는 강화 프레임의 다리를 놓는다.
         for (const cell of cells) {

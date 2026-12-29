@@ -162,7 +162,7 @@ public sealed class KeepIslandTests
     public void WorldCountsKillsArrivalsAndRewards()
     {
         KeepIslandStage stage = WithWaves([Group("sunWalker", 2, 0)]); var stand = new Stand(stage, 1.3); KeepIslandWorld world = stand.World;
-        Assert.Equal(KeepIslandWorld.Cells(stage.Paths).Count, world.Bridges.Count); Assert.Contains("graph", stand.Log);
+        Assert.Equal(KeepIslandWorld.Cells(stage.Paths).Count + stage.Stubs.Count, world.Bridges.Count); Assert.Contains("graph", stand.Log);
         Assert.Equal(["level sunFactory 2"], stand.Log.Where(line => line.StartsWith("level", StringComparison.Ordinal))); // 저장값 2가 화면의 레벨 III이다.
         // 섬 밖의 간헐천마다 3×3칸의 왼쪽 위에서 시작하는 받침을 하나씩 청한다(2.499).
         Assert.Equal(stage.Geysers.Select(geyser => $"support {geyser.Cell.X - 2},{geyser.Cell.Y - 2}"), stand.Log.Where(line => line.StartsWith("support", StringComparison.Ordinal)));

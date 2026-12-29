@@ -74,6 +74,11 @@ class KeepIslandCheckTest(unittest.TestCase):
         self.assertIn("bridgeLook 은", self.edited(lambda data: data["rules"]["bridgeLook"].__setitem__("wobble", 1)))
         self.assertIn("썬 워크샾 3레벨", self.edited(lambda data: data["rules"].pop("workshopLevels")))
 
+    def test_pieces(self):
+        """길에서 떨어진 곁가지와 긴 직선을 알린다. (2026-12-29 CM-KYIS-12)"""
+        self.assertIn("stubs 는 길에 이어지고", self.edited(lambda data: data["stages"][0]["stubs"].append([200, 100])))
+        self.assertIn("곧은 구간은 16칸", self.edited(lambda data: data["stages"][0].__setitem__("paths", [[[132, 72], [132, 92], [148, 92], [148, 112], [128, 112], [128, 132], [132, 132], [132, 160]]])))
+
     def test_unit_name(self):
         """없는 유닛 이름과 쓸 수 없는 유닛을 알린다."""
         self.assertIn("없는 유닛 이름입니다", self.edited(lambda data: data["stages"][0]["waves"][0][0].__setitem__("unit", "sunWalkr")))

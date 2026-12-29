@@ -98,10 +98,11 @@ public sealed record KeepIslandTerrain(int Pattern, int Rotation, int Column, in
 /// <param name="Workshops">워크샾 이름과 오른쪽 아래 칸이다.</param>
 /// <param name="Geysers">간헐천이다.</param>
 /// <param name="Paths">갈래마다의 꼭짓점이다. 첫 점에서 적이 나오고 끝 점이 신전 앞이다.</param>
+/// <param name="Stubs">길 옆에 남는 다리 조각의 팔이다. 모양일 뿐 적은 지나지 않는다.</param>
 /// <param name="Waves">웨이브마다의 묶음이다.</param>
 public sealed record KeepIslandStage(string Id, int HiddenRows, KeepIslandTerrain Island, KeepIslandCell Temple,
     IReadOnlyList<KeyValuePair<string, KeepIslandCell>> Workshops, IReadOnlyList<KeepIslandGeyser> Geysers,
-    IReadOnlyList<IReadOnlyList<KeepIslandCell>> Paths, IReadOnlyList<IReadOnlyList<KeepIslandGroup>> Waves);
+    IReadOnlyList<IReadOnlyList<KeepIslandCell>> Paths, IReadOnlyList<KeepIslandCell> Stubs, IReadOnlyList<IReadOnlyList<KeepIslandGroup>> Waves);
 
 /// <summary>여섯 스테이지의 공통 자료와 시작 자료를 만드는 규칙이다.</summary>
 /// <remarks>사용법은 <see cref="Parse"/>로 읽고 <see cref="Find"/>로 스테이지를 골라 <see cref="FileSource"/>를 Guide의 Begin에 넘기는 것이다.
@@ -191,7 +192,7 @@ public sealed class KeepIslandStages
             Cell(item.GetProperty("temple")),
             [.. item.GetProperty("workshops").EnumerateObject().Select(shop => KeyValuePair.Create(shop.Name, Cell(shop.Value)))],
             [.. item.GetProperty("geysers").EnumerateArray().Select(geyser => new KeepIslandGeyser(Cell(geyser), geyser[2].GetInt32()))],
-            [.. item.GetProperty("paths").EnumerateArray().Select(path => (IReadOnlyList<KeepIslandCell>)[.. path.EnumerateArray().Select(Cell)])],
+            [.. item.GetProperty("paths").EnumerateArray().Select(path => (IReadOnlyList<KeepIslandCell>)[.. path.EnumerateArray().Select(Cell)])], [.. item.GetProperty("stubs").EnumerateArray().Select(Cell)],
             [.. item.GetProperty("waves").EnumerateArray().Select(wave => (IReadOnlyList<KeepIslandGroup>)[.. wave.EnumerateArray().Select(group =>
                 new KeepIslandGroup(group.GetProperty("unit").GetString()!, group.GetProperty("tier").GetInt32(), group.GetProperty("count").GetInt32(),
                     group.GetProperty("gap").GetDouble(), group.GetProperty("delay").GetDouble(), group.GetProperty("path").GetInt32()))])]);
