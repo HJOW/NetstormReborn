@@ -32,8 +32,8 @@ public sealed class KeepIslandTests
         Assert.Equal([10, 20, 40, 30, 20, 40], Data.Stages.Select(stage => stage.Waves.Count));
         Assert.Equal([1, 1, 1, 2, 1, 4], Data.Stages.Select(stage => stage.Paths.Count));
         Assert.Equal([95, 249, 576, 430, 167, 774], Data.Stages.Select(stage => stage.Waves.Sum(wave => wave.Sum(group => group.Count))));
-        Assert.Equal([124, 103, 70, 97, 115, 94], Data.Stages.Select(stage => stage.HiddenRows));
-        Assert.Equal((2000, 180.0, 30.0, 25), (Data.Rules.StartMoney, Data.Rules.FirstCountdown, Data.Rules.NextCountdown, Data.Rules.KillRewardPercent));
+        Assert.Equal([88, 47, 26, 33, 70, 26], Data.Stages.Select(stage => stage.HiddenRows));
+        Assert.Equal((1000, 180.0, 30.0, 25), (Data.Rules.StartMoney, Data.Rules.FirstCountdown, Data.Rules.NextCountdown, Data.Rules.KillRewardPercent));
         Assert.Equal(["rainFence", "rainWalker", "sunAviary", "sunBlocker", "windBlocker", "thunderBlocker", "rainBlocker", "sunFence"], Data.Rules.Forbidden); // 앞의 둘이 AGENTS.md의 금지 유닛이고 나머지는 계약 문서가 더한 것이다.
         // 모든 묶음이 자료에 있는 유닛·단계·갈래를 가리킨다.
         Assert.All(Data.Stages, stage => Assert.All(stage.Waves.SelectMany(wave => wave), group =>
@@ -99,7 +99,7 @@ public sealed class KeepIslandTests
         var read = Data.FileSource(stage, types, world, @"D\KeepIsland1.fort", path => path.EndsWith("korean", StringComparison.Ordinal) ? script : null);
         Assert.Same(world, read("d/keepisland1.fort")); Assert.Null(read("d/none.english"));
         string text = Encoding.UTF8.GetString(read(@"d\KeepIsland1.korean")!);
-        Assert.StartsWith("\ufeff[Header]\n", text); Assert.Contains("myStartMoney=2000", text); Assert.Contains("deny;" + string.Join(';', Data.Rules.Forbidden), text); Assert.Contains("[Succeeded]", text);
+        Assert.StartsWith("\ufeff[Header]\n", text); Assert.Contains("myStartMoney=1000", text); Assert.Contains("deny;" + string.Join(';', Data.Rules.Forbidden), text); Assert.Contains("[Succeeded]", text);
         Assert.Equal([0.6, 0.8, 1.0, 1.25, 1.5], new[] { AiDifficultyLevel.VeryEasy, AiDifficultyLevel.Easy, AiDifficultyLevel.Normal, AiDifficultyLevel.Hard, AiDifficultyLevel.VeryHard }.Select(Data.DifficultyHp));
     }
 
