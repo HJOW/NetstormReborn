@@ -115,6 +115,30 @@ public sealed class SpriteWorldRenderer
     /// <summary>마지막 장치의 행 간격·높이·클립이다.</summary>
     private (int Pitch, int Height, ScreenRect Clip) _drawingSurface;
 
+    /// <summary>현재 객체의 몸통 그림이 차지하는 화면 영역을 읽는다. 공장·썬더 캐논·간헐천은 작은 추가 그림 대신 본체 프레임을 쓴다.</summary>
+    /// <param name="sid">같은 실제 풀의 현재 객체다.</param>
+    /// <param name="camera">현재 카메라 스냅샷이다.</param>
+    /// <returns>화면 영역이며, 그림이 없거나 화면에 그리지 않는 프레임이면 null이다.</returns>
+    /// <remarks>2026-12-29 DN 2.502에서 MCP 객체 조회용으로 추가했다. cpppj GameWorld::Bounds와 RefreshCampaignObjects의 visible 판정에 해당한다. 상태를 바꾸지 않는다.</remarks>
+    public ScreenRect? BodyBounds(int sid, RawCameraViewState camera)
+    {
+        ArgumentNullException.ThrowIfNull(camera); ReadOnlySpan<byte> raw = _pool.Slot(sid); int type = raw[10], block = type - 70;
+        if (block < 0 || block >= _definitions.Count) return null; // 파일 자산이 없는 내부 TYPE이다.
+        int frame = Math.Max(System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(raw[36..]), 0); var pictures = _database.Blocks()[block].Frames;
+        if (frame >= pictures.Count || pictures[frame].IsSpecial()) return null;
+        uint table = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(raw); bool factory = table is 0x509148 or 0x509210; // 공장과 전초기지의 실제 가상 표다.
+        if (type is 122 or 131 || factory) { int body = _virtualFrames.Read(sid); if (body >= 0) frame = body; }
+        if (frame >= _shapes[type].Frames.Count || frame >= pictures.Count) return null;
+        OriginalTypeRecord record = _types[type]; ScreenPoint point = RawCameraView.Project(camera, BitConverter.ToSingle(raw[14..]), BitConverter.ToSingle(raw[18..]));
+        int left = point.X - record.HotspotX, top = point.Y - record.HotspotY;
+        // 공장과 신전은 애니메이션 조각이 작으므로 표시 헤더의 전체 영역을, 나머지는 실제 그림 영역을 쓴다. 가운데를 눌렀을 때의 지도 칸까지 cpppj와 같아야 채집 명령이 통한다.
+        if (factory || table is 0x519860 or 0x5196f0 or 0x519918 || record.AssetName.Equals("rainVortex", StringComparison.OrdinalIgnoreCase))
+        {
+            SquidDisplayFrame header = _shapes[type].Frames[frame]; left -= header.HotspotX; top -= header.HotspotY; return new(left, top, left + header.Width, top + header.Height);
+        }
+        ShapeRect picture = pictures[frame].Rect; return new(left + picture.Left, top + picture.Top, left + picture.Right + 1, top + picture.Bottom + 1);
+    }
+
     /// <summary>현재 객체를 별도 200×200 원본 선택 버퍼에 그려 화면점의 실제 픽셀을 판정한다.</summary>
     /// <param name="sid">같은 실제 풀의 현재 객체다.</param>
     /// <param name="x">현재 논리 화면의 X다.</param>

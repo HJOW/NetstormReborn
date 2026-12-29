@@ -27,8 +27,8 @@ public sealed class McpProtocolTests
     {
         JsonObject? list = McpProtocol.Handle(JsonNode.Parse("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}"""), _ => { });
         var names = list!["result"]!["tools"]!.AsArray().Select(tool => tool!["name"]!.GetValue<string>()).ToHashSet();
-        foreach (string name in new[] { "netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit", "netstorm_watch_bridge" }) Assert.Contains(name, names);
-        var queued = new List<McpToolCall>();
+        foreach (string name in new[] { "netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit", "netstorm_watch_bridge", "netstorm_dialog", "netstorm_dialog_click", "netstorm_view", "netstorm_placement_candidates" }) Assert.Contains(name, names);
+        Assert.Equal(McpProtocol.ToolNames.Order(), names.Order()); var queued = new List<McpToolCall>();
         Assert.Null(McpProtocol.Handle(JsonNode.Parse("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"netstorm_input","arguments":{"actions":[{"op":"esc"}]}}}"""), queued.Add));
         Assert.Single(queued); Assert.Equal("netstorm_input", queued[0].Name); Assert.Equal(3, queued[0].Id!.GetValue<int>());
         JsonObject? unknown = McpProtocol.Handle(JsonNode.Parse("""{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nope"}}"""), queued.Add);
@@ -43,6 +43,24 @@ public sealed class McpProtocolTests
         Assert.Equal(-32600, McpProtocol.Handle(JsonNode.Parse("[1]")!.AsArray()[0], _ => { })!["error"]!["code"]!.GetValue<int>());
         Assert.Equal(-32601, McpProtocol.Handle(JsonNode.Parse("""{"jsonrpc":"2.0","id":5,"method":"resources/list"}"""), _ => { })!["error"]!["code"]!.GetValue<int>());
         Assert.Empty(McpProtocol.Handle(JsonNode.Parse("""{"jsonrpc":"2.0","id":6,"method":"ping"}"""), _ => { })!["result"]!.AsObject());
+    }
+
+    /// <summary>창 단추 고르기는 번호·글자·키 중 하나만 받고, 없는 창·없는 단추·같은 글자 둘·누를 수 없는 단추를 거부한다(cpppj McpProtocol_DialogButtonSelection과 같은 규칙).</summary>
+    /// <remarks>2026-12-29 DN 2.502(DN-MCP-06)에서 추가했다.</remarks>
+    [Fact]
+    public void DialogButtonSelection()
+    {
+        var dialog = JsonNode.Parse("""{"dialogs":[{"id":7,"buttons":[{"index":0,"label":"예","key":"a","enabled":true,"x":10,"y":20},{"index":1,"label":"예","key":"b","enabled":true},{"index":2,"label":"","key":"","enabled":true}]},{"id":5,"buttons":[{"index":0,"label":"뒤","key":"c","enabled":false}]}]}""")!.AsObject();
+        // 요청을 고르고 오류 문구를 돌려준다. 오류면 찾은 단추가 없어야 한다.
+        string Pick(JsonObject target, string arguments, out JsonObject? found) { string problem = McpProtocol.FindDialogButton(target, JsonNode.Parse(arguments)!.AsObject(), out found); Assert.Equal(problem.Length == 0, found is not null); return problem; }
+        Assert.Equal("", Pick(dialog, """{"key":"a"}""", out JsonObject? chosen)); Assert.Equal(7, McpProtocol.Number(chosen!["dialogId"], 0)); Assert.Equal(20, McpProtocol.Number(chosen["button"]!["y"], 0));
+        Assert.Equal("", Pick(dialog, """{"index":1,"id":7}""", out chosen)); Assert.Equal("b", chosen!["button"]!["key"]!.GetValue<string>());
+        // 하나씩 거부되는 요청이다.
+        foreach (string wrong in new[] { "{}", """{"index":0,"key":"a"}""", """{"label":"예"}""", """{"label":"없음"}""", """{"key":""}""", """{"index":9}""", """{"index":0,"id":99}""", """{"key":"c","id":5}""" }) Assert.NotEqual("", Pick(dialog, wrong, out _));
+        Assert.NotEqual("", Pick(new JsonObject { ["dialogs"] = new JsonArray() }, """{"index":0}""", out _));
+        // 직접 만든 값은 해석한 값과 내부 형식이 달라도 같은 정수로 읽는다.
+        Assert.Equal(7, McpProtocol.Number(JsonValue.Create(7u), 0)); Assert.Equal(7, McpProtocol.Number(JsonValue.Create(7.0), 0)); Assert.Equal(-1, McpProtocol.Number(JsonValue.Create("7"), -1)); Assert.Equal(-1, McpProtocol.Number(null, -1));
+        Assert.Equal("""{"a":"창"}""", McpProtocol.Dump(new JsonObject { ["a"] = "창" }));
     }
 
     /// <summary>입력 허용 동작은 cpppj와 같고 검사 전용 동작은 빠진다.</summary>

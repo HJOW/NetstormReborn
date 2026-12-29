@@ -36,7 +36,12 @@ class Agent:
 
     def menu(self, target, *rows):
         """객체를 오른쪽으로 눌러 메뉴를 열고 줄 번호를 차례로 고른다. 줄마다 지금 열린 마지막 메뉴의 좌표를 읽는다."""
-        self.game.act(('right', f"screen:{target['x']},{target['y']}"), wait=20)
+        # 걷는 유닛은 조회와 클릭 사이에 움직이므로, 그 객체의 메뉴가 열릴 때까지 자리를 다시 읽고 누른다. 2026-12-29 DN 2.502
+        for attempt in range(8):
+            now = next((item for item in self.mine(target['type']) if item['sid'] == target['sid'] and 'x' in item), None)
+            if now: self.game.act(('right', f"screen:{now['x']},{now['y']}"), wait=20)
+            if any(menu['object'] == target['sid'] for menu in self.view(type='none')['menus']): break
+            print('  메뉴가 열리지 않아 다시 누름', attempt + 1, now and (now['x'], now['y']), flush=True); self.game.wait(10)
         for row in rows:
             items = [item for item in self.view(type='none')['menus'][-1]['items'] if item['enabled']]
             print('  메뉴', [item['label'] for item in items], '→', row, flush=True); self.game.click(items[row]['x'], items[row]['y'], 20)

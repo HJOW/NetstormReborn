@@ -24,8 +24,8 @@ public static class McpProtocol
     public const int MaxActions = 200;
     /// <summary>입력 도구가 허용하는 UI 스크립트 동작이다. 검사 전용(test-*)·상태 합성 동작은 노출하지 않는다.</summary>
     public static readonly IReadOnlySet<string> AllowedOperations = new HashSet<string> { "click", "click-if", "down", "up", "up-if", "right", "outside", "pointer", "esc", "key", "keyup", "text", "script-command", "command" };
-    /// <summary>도구 이름 목록이다(tools/list와 tools/call 검증이 같은 표를 쓴다). 2.425부터 배치 가능 좌표 조회가 더해진다.</summary>
-    public static readonly IReadOnlySet<string> ToolNames = new HashSet<string> { "netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit", "netstorm_watch_bridge", "netstorm_placement_candidates" };
+    /// <summary>도구 이름 목록이다(tools/list와 tools/call 검증이 같은 표를 쓴다). 2.425부터 배치 가능 좌표 조회, 2.502부터 메시지 창 조회·클릭과 플레이 조회가 더해진다.</summary>
+    public static readonly IReadOnlySet<string> ToolNames = new HashSet<string> { "netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit", "netstorm_watch_bridge", "netstorm_dialog", "netstorm_dialog_click", "netstorm_view", "netstorm_placement_candidates" };
     /// <summary>지원하는 프로토콜 버전이다.</summary>
     private static readonly HashSet<string> Supported = ["2024-11-05", "2025-03-26", "2025-06-18"];
 
@@ -64,9 +64,72 @@ public static class McpProtocol
             Tool("netstorm_wait_frames", "지정한 프레임 수만큼 게임이 진행되길 기다린 뒤 상태를 돌려준다.", new JsonObject { ["frames"] = Property("integer", "기다릴 프레임 수(1..36000)."), ["screenshot"] = Property("boolean", "true이면 화면 PNG를 함께 돌려준다.") }, "frames"),
             Tool("netstorm_record_start", "화면 프레임(인덱스 PNG 순번 파일)과 게임 소리(WAV)를 사용자 Captures 폴더에 녹화하기 시작한다.", new JsonObject { ["fps"] = Property("integer", "영상 캡처 속도(1..60, 기본 15)."), ["audio"] = Property("boolean", "true이면 게임 소리를 audio.wav로 함께 녹음한다(기본 true)."), ["name"] = Property("string", "폴더 이름(영문/숫자/-/_). 생략하면 recording-날짜시각.") }),
             Tool("netstorm_record_stop", "녹화를 끝내고 폴더/프레임 수/소리 통계를 돌려준다. manifest.json과 frames.ffconcat도 만든다.", new JsonObject { ["mux"] = Property("boolean", "true이고 ffmpeg가 있으면 영상과 소리를 recording.mp4로 합친다.") }),
-            Tool("netstorm_quit", "게임 창을 닫고 서버를 끝낸다.", []),
+            // 2026-12-29 DN 2.502(DN-MCP-05~07): AI가 화면 그림 없이 창을 닫고 플레이하기 위한 조회·클릭 도구다. 네 판본의 이름과 응답이 같다.
+            Tool("netstorm_dialog", "떠 있는 메시지 창을 위에서부터 돌려준다. open(창이 있는지), pausesGame(그 창 때문에 게임이 멈췄는지), gamePaused, dialogs[]의 id·title·text·buttons[](index, label, key, enabled)를 담는다. key는 언어와 무관하다. 게임 상태를 바꾸지 않는다.", []),
+            Tool("netstorm_dialog_click", "메시지 창의 단추 하나를 사람과 같은 마우스 입력으로 누른다. 맞는 단추가 없으면 누르지 않고 오류와 현재 창을 돌려준다.", new JsonObject
+            {
+                ["id"] = Property("integer", "창 번호(netstorm_dialog의 id). 생략하면 맨 위의 창이다."),
+                ["index"] = Property("integer", "단추 번호(0부터). index, label, key 중 하나만 넣는다."),
+                ["label"] = Property("string", "단추에 보이는 글자."),
+                ["key"] = Property("string", "언어와 무관한 단추 이름."),
+                ["wait_frames"] = Property("integer", "누른 뒤 기다릴 프레임 수(기본 3)."),
+            }),
+            Tool("netstorm_view", "플레이에 필요한 상태를 돌려준다: 단계, 시각, 미션, 내 소유자 번호와 스톰파워, 카메라, 커서, 선택, 들고 있는 것, 객체(종류, 소유자, 관계, 칸, 체력, 화면 좌표), 왼쪽 목록(deck), 열린 메뉴(menus). 게임 상태를 바꾸지 않는다.", new JsonObject
+            {
+                ["owner"] = Property("integer", "이 소유자(0 중립, 1~8)의 객체만 넣는다."),
+                ["relation"] = Property("string", "self, ally, enemy, neutral 중 하나인 객체만 넣는다."),
+                ["type"] = Property("string", "이 종류(예: priest, geyser)의 객체만 넣는다. 대소문자는 구별하지 않는다."),
+                ["area"] = Property("object", "지도 칸 범위 {left, top, right, bottom}. 이 안의 객체만 넣는다."),
+                ["on_screen"] = Property("boolean", "true이면 지금 화면에 걸친 객체만 넣는다."),
+                ["terrain"] = Property("boolean", "true이면 섬 바닥과 다리도 넣는다(기본 false)."),
+                ["limit"] = Property("integer", "객체 수 한도(1..1000, 기본 200). 넘치면 truncated가 true다."),
+            }),
             Tool("netstorm_placement_candidates", "덱에서 고른 다리/유닛을 현재 커서 지도 위치 주변에 놓을 수 있는 화면 좌표 후보를 돌려준다(4차 둘째 이유).", new JsonObject { ["radius"] = Property("integer", "현재 Drop 칸 둘레 탐색 반경(칸, 1..24, 기본 8)."), ["limit"] = Property("integer", "돌려줄 최대 후보 수(1..200, 기본 40). x·y는 netstorm_input click 좌표다.") }),
+            Tool("netstorm_quit", "게임 창을 닫고 서버를 끝낸다.", []),
         ];
+    }
+
+    /// <summary>한글과 일본어를 이스케이프하지 않는 출력 설정이다. AI가 읽는 도구 본문에만 쓴다. 2026-12-29 DN 2.502에서 추가했다.</summary>
+    private static readonly System.Text.Json.JsonSerializerOptions Readable = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    /// <summary>도구 본문에 넣을 JSON을 읽기 쉬운 글자로 만든다. cpppj Json::Dump처럼 한글을 그대로 둔다.</summary>
+    /// <param name="node">내보낼 값이다.</param>
+    /// <remarks>2026-12-29 DN 2.502에서 추가했다.</remarks>
+    public static string Dump(JsonNode node) { ArgumentNullException.ThrowIfNull(node); return node.ToJsonString(Readable); }
+
+    /// <summary>JSON 숫자를 정수로 읽는다. 숫자가 아니면 기본값이다.</summary>
+    /// <remarks>직접 만든 값과 해석한 값의 내부 형식이 달라 글자로 바꿔 읽는다. 2026-12-29 DN 2.502에서 추가했다.</remarks>
+    /// <param name="node">읽을 값이다.</param>
+    /// <param name="fallback">숫자가 아닐 때의 값이다.</param>
+    public static long Number(JsonNode? node, long fallback) => node is JsonValue value && value.GetValueKind() == System.Text.Json.JsonValueKind.Number
+        && double.TryParse(value.ToJsonString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double number) && number == Math.Floor(number) ? (long)number : fallback;
+
+    /// <summary>창 조회 응답에서 요청이 가리키는 단추를 찾는다. 사용법은 돌려준 오류 문구가 비었을 때만 <paramref name="found"/>의 좌표를 누른다.</summary>
+    /// <param name="dialog">netstorm_dialog 응답이다.</param>
+    /// <param name="arguments">id와 index·label·key 중 하나를 담은 요청 인자다.</param>
+    /// <param name="found">찾은 창 번호와 단추다. 오류면 null이다.</param>
+    /// <returns>오류 문구이며 찾았으면 빈 문자열이다.</returns>
+    /// <remarks>2026-12-29 DN 2.502에서 cpppj McpProtocol::FindDialogButton과 같은 규칙·문구로 추가했다(DN-MCP-06).</remarks>
+    public static string FindDialogButton(JsonObject dialog, JsonObject arguments, out JsonObject? found)
+    {
+        ArgumentNullException.ThrowIfNull(dialog); ArgumentNullException.ThrowIfNull(arguments); found = null;
+        bool byIndex = arguments.ContainsKey("index"), byLabel = arguments.ContainsKey("label"), byKey = arguments.ContainsKey("key");
+        if ((byIndex ? 1 : 0) + (byLabel ? 1 : 0) + (byKey ? 1 : 0) != 1) return "index, label, key 중 하나만 넣어야 합니다";
+        if (dialog["dialogs"] is not JsonArray { Count: > 0 } windows) return "떠 있는 창이 없습니다";
+        JsonNode? window = arguments.ContainsKey("id") ? windows.FirstOrDefault(candidate => Number(candidate?["id"], -1) == Number(arguments["id"], -2)) : windows[0];
+        if (window is null) return "그 번호의 창이 없습니다";
+        string Text(JsonNode? node) => node is JsonValue value && value.TryGetValue(out string? text) ? text : "";
+        JsonNode? chosen = null;
+        // 조건에 맞는 단추를 찾는다. 같은 이름이 둘이면 어느 것인지 알 수 없으므로 누르지 않는다.
+        foreach (JsonNode? button in window["buttons"] as JsonArray ?? [])
+        {
+            bool match = byIndex ? Number(button?["index"], -1) == Number(arguments["index"], -2) : byLabel ? Text(button?["label"]) == Text(arguments["label"]) : Text(button?["key"]).Length != 0 && Text(button?["key"]) == Text(arguments["key"]);
+            if (!match) continue;
+            if (chosen is not null) return "같은 단추가 둘 이상입니다. index로 고르세요";
+            chosen = button;
+        }
+        if (chosen is null) return "그 단추가 창에 없습니다";
+        if (!(chosen["enabled"] is JsonValue enabled && enabled.TryGetValue(out bool usable) && usable)) return "지금 누를 수 없는 단추입니다";
+        found = new JsonObject { ["dialogId"] = window["id"]?.DeepClone(), ["button"] = chosen.DeepClone() }; return "";
     }
 
     /// <summary>성공/오류 도구 결과(텍스트)를 JSON-RPC 응답으로 만든다.</summary>

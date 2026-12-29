@@ -5,20 +5,22 @@
   미션 목록은 쉼표로 나눈 번호(1,2,5)다. 고정 시각 25ms로 실제 창을 돌리며 초당 약 250프레임이다. 배포본은 EXP_DN_EXE로 고른다.
   저장 파일(options.cfg)이 바뀌면 승패가 난 것이다. 「다음 미션」이 눌려 섬이 바뀌면 승리로 본다.
   이어서 같은 사용자 폴더로 다시 켜 캠페인 메뉴의 완료 표시를 찍는다(menu.png). 최종 판단은 result.png·next.png·menu.png를 눈으로 본다.
-  포획·희생·승리를 재현하므로 사용자가 허락한 1-1~1-5에만 쓴다(LEFT_JOBS.dotnetpj.md의 사용자 검사 범위). 2026-12-29 DN 2.501에서 추가했다.
+  포획·희생·승리를 재현하므로 사용자가 허락한 1-1~1-5에만 쓴다(LEFT_JOBS.dotnetpj.md의 사용자 검사 범위). 2026-12-29 DN 2.501에서 추가하고, 2.502에서 창 처리를 netstorm_dialog·netstorm_dialog_click으로 바꿨다(언어와 무관).
 """
-import sys, time
+import json, sys, time
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from exp_first_mission import Play
 from exp_mcp import Game
 
 # 1-1부터 1-5까지의 미션 파일 이름이다.
 MISSIONS = {1: 'TheWarBegins', 2: 'MasterOfWhirligigs', 3: 'SaveTheIsland', 4: 'FragileFortune', 5: 'ThunderingPower'}
 
-# 전투 중 편지·안내 창에서 전투를 이어 가는 단추다. 승패 창의 단추는 넣지 않는다.
-KEEP_GOING = ('계속 싸운다', '계속 싸운다!', '지옥에나 가라', '무시', '싸운다')
+# 전투 중 편지 창에서 누르지 않는 단추 이름의 조각이다. 항복이나 임무 포기로 이어진다. 언어와 무관하다.
+GIVE_UP = ('Surrender', 'KillSoldier', 'MissionAbort')
+# 창을 닫고 전투를 잇는 단추(DoNothing)의 이름이다.
+CLOSE = '0x02000089'
 
 
 def saved(out):
@@ -26,24 +28,45 @@ def saved(out):
     return b''.join(path.read_bytes() for path in (out / 'user').rglob('options.cfg'))
 
 
+def look(game):
+    """창과 상태를 새 조회 도구로 읽어 (창, 스톰파워, 내 객체의 종류별 개수)를 돌려준다."""
+    view = json.loads(game.call('netstorm_view', relation='self', limit=1000)); return json.loads(game.call('netstorm_dialog')), view.get('stormPower'), Counter(item['type'] for item in view['objects'])
+
+
+def answer(game, wait=5):
+    """떠 있는 창을 전투를 잇는 단추로 닫는다. 승패 창이면 누르지 않고 그 섹션 이름(Succeeded, Failed)을 돌려준다."""
+    # 브리핑은 여러 장이고 편지는 창이 이어질 수 있어 닫힐 때까지 누른다.
+    for _ in range(12):
+        dialog = json.loads(game.call('netstorm_dialog'))
+        if not dialog['open']: return ''
+        if dialog['section'] in ('Succeeded', 'Failed'): return dialog['section']
+        buttons = [button for button in dialog['dialogs'][0]['buttons'] if button['enabled'] and not any(word in button['key'] for word in GIVE_UP)]
+        if not buttons: return dialog['section'] or '닫을 단추 없음'
+        chosen = next((button for button in buttons if button['key'] == CLOSE), buttons[0]); game.call('netstorm_dialog_click', index=chosen['index'], wait_frames=wait)
+    return '닫히지 않는 창'
+
+
 def run(number, out, limit, extra):
     """미션 하나를 승리하거나 limit 프레임이 될 때까지 돌리고 (승리 프레임 또는 None, 종료 코드 둘)을 돌려준다."""
     out = Path(out) / f'1-{number}'; begin = time.time(); won = None; name = MISSIONS[number]
     with Game('dn', out, mission=name, extra=('--test-ally-ai', '--fixed-frame-ms', '25', *extra)) as game:
-        game.wait(200); game.shot('00000'); game.act(('click-if', '다음'), wait=60); game.act(('click-if', '미션 시작'), wait=60); game.shot('00260'); play = Play(game); before = saved(out); held, still = None, 0
+        game.wait(200); game.shot('00000'); answer(game, 60); game.shot('00260'); before = saved(out)
         # 500프레임마다 저장 표시를 보고 5,000프레임마다 화면과 상태를 남긴다.
         for frame in range(500, limit + 1, 500):
-            game.wait(500); game.act(*(('click-if', label) for label in KEEP_GOING), wait=1)  # 적의 편지 창은 게임을 멈추고 단추를 기다린다.
-            if saved(out) != before: won = frame; break
-            # 같은 상태가 1,500프레임 이어지면 창이 떠 멈춘 것이다. 패배 창의 「계속」을 눌러 「다시 하기」 창까지 본다.
-            now = play.look(); still = still + 1 if now == held else 0; held = now
-            if still == 3: game.shot('stopped'); game.act(('click-if', '계속'), wait=60); game.shot('after'); print(f'  1-{number} {frame}프레임에 멈춤(패배 창이면 정상, stopped.png·after.png 확인)', flush=True); break
-            if frame % 5000 == 0: sp, count = play.look(); print(f'  1-{number} {frame} SP {sp} 객체 {sum(count.values())} ({time.time() - begin:.0f}초)', flush=True); game.shot(f'{frame:05}')
+            game.wait(500); shown = answer(game)  # 적의 편지 창은 단추를 기다린다.
+            if shown == 'Succeeded' or saved(out) != before: won = frame; break
+            if shown: game.shot('stopped'); print(f'  1-{number} {frame}프레임에 창 {shown}', flush=True); break
+            if frame % 5000 == 0: _, sp, count = look(game); print(f'  1-{number} {frame} SP {sp} 객체 {sum(count.values())} ({time.time() - begin:.0f}초)', flush=True); game.shot(f'{frame:05}')
         game.wait(200); game.shot('result')
         if won:
-            # 승리 창에만 있는 단추다. 지었던 객체가 사라지고 새 섬이 나오면 다음 미션으로 넘어간 것이다.
-            count = sum(play.look()[1].values()); game.act(('click-if', '다음 미션'), wait=400); game.shot('next')
-            if sum(play.look()[1].values()) >= count / 2: won = None
+            # 승리 창은 두 장이다(보고 → 편지). 마지막 장의 「다음 미션」까지 누른다. 지었던 객체가 사라지면 다음 미션으로 넘어간 것이다.
+            count = sum(look(game)[2].values())
+            for _ in range(4):
+                dialog = json.loads(game.call('netstorm_dialog'))
+                if not dialog['open'] or dialog['section'] in ('A.', 'A1.'): break
+                buttons = [button for button in dialog['dialogs'][0]['buttons'] if not any(word in button['key'] for word in GIVE_UP) and button['kind'] == 'button']; game.call('netstorm_dialog_click', index=buttons[-1]['index'], wait_frames=200)
+            game.wait(200); game.shot('next')
+            if sum(look(game)[2].values()) >= count / 2: won = None
     with Game('dn', out, extra=('--fixed-frame-ms', '25')) as again:
         again.wait(500); again.click(380, 319, 60); again.click(500, 387, 60); again.shot('menu')  # 주 메뉴의 「캠페인」과 「자유를 위한 투쟁」이다.
     return won, game.exit, again.exit

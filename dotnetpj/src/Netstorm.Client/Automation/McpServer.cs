@@ -21,6 +21,11 @@ public interface IMcpGameView
     /// <param name="radius">탐색 반경(화면 픽셀)이다.</param>
     /// <param name="limit">최대 후보 수다.</param>
     JsonObject PlacementCandidates(int radius, int limit);
+    /// <summary>떠 있는 메시지 창과 정지 여부다(DN-MCP-05). 2026-12-29 DN 2.502에서 추가했다.</summary>
+    JsonObject Dialog();
+    /// <summary>플레이에 필요한 상태다(DN-MCP-07). 2026-12-29 DN 2.502에서 추가했다.</summary>
+    /// <param name="arguments">객체를 거르는 요청 인자다.</param>
+    JsonObject View(JsonObject arguments);
 }
 
 /// <summary>응답을 미룬 도구 호출 하나의 진행 상태다(cpppj McpPending).</summary>
@@ -42,6 +47,8 @@ internal sealed class McpPending
     public ulong ActedFrame { get; set; } = ulong.MaxValue;
     /// <summary>입력 실행 중 오류 메시지다.</summary>
     public string? Error { get; set; }
+    /// <summary>창 클릭 호출이 누른 창 번호와 단추다. 있으면 응답에 그 뒤의 창 상태를 함께 싣는다. 2026-12-29 DN 2.502에서 추가했다.</summary>
+    public JsonObject? Clicked { get; init; }
 }
 
 /// <summary>stdio MCP 서버다. 사용법은 <see cref="Start"/> 뒤 매 프레임 입력 직전 <see cref="BeforeInput"/>, 그리기 뒤 <see cref="AfterFrame"/>을 게임 스레드에서 부른다.</summary>
@@ -154,6 +161,7 @@ public sealed class McpServer : IDisposable
     {
         string status = Status(frame, view).ToJsonString();
         if (pending.Error is not null) { Send(McpProtocol.TextResult(pending.Call.Id, "입력 실행 오류: " + pending.Error + "\n" + status, true)); return; }
+        if (pending.Clicked is { } clicked) { Send(McpProtocol.TextResult(pending.Call.Id, McpProtocol.Dump(new JsonObject { ["clicked"] = clicked, ["dialog"] = view.Dialog() }))); return; } // 누른 단추와 그 뒤의 창이다.
         if (pending.Screenshot) Send(McpProtocol.ImageResult(pending.Call.Id, status, ScreenPng(view.Screen))); else Send(McpProtocol.TextResult(pending.Call.Id, status));
     }
 
@@ -182,6 +190,15 @@ public sealed class McpServer : IDisposable
                     case "netstorm_report": Send(McpProtocol.TextResult(call.Id, view.Report(Bool(call.Arguments, "camera_only", false)))); break;
                     case "netstorm_watch_bridge": Send(McpProtocol.TextResult(call.Id, "DN은 다리 수명 관측(cpppj 진단)을 지원하지 않는다", true)); break;
                     case "netstorm_placement_candidates": Send(McpProtocol.TextResult(call.Id, view.PlacementCandidates((int)Int(call.Arguments, "radius", 8), (int)Int(call.Arguments, "limit", 40)).ToJsonString())); break;
+                    case "netstorm_dialog": Send(McpProtocol.TextResult(call.Id, McpProtocol.Dump(view.Dialog()))); break;
+                    case "netstorm_view": Send(McpProtocol.TextResult(call.Id, McpProtocol.Dump(view.View(call.Arguments)))); break;
+                    case "netstorm_dialog_click":
+                    {
+                        JsonObject dialog = view.Dialog(); string problem = McpProtocol.FindDialogButton(dialog, call.Arguments, out JsonObject? found);
+                        if (found is null) { Send(McpProtocol.TextResult(call.Id, McpProtocol.Dump(new JsonObject { ["error"] = problem, ["dialog"] = dialog }), true)); break; }
+                        var pending = new McpPending { Call = call, Clicked = found, NextActionFrame = frame, ExtraFrames = (ulong)Math.Clamp(Int(call.Arguments, "wait_frames", 3), 0, McpProtocol.MaxWaitFrames) };
+                        pending.Actions.Enqueue(("click", $"screen:{McpProtocol.Number(found["button"]!["x"], 0)},{McpProtocol.Number(found["button"]!["y"], 0)}")); _pending.Add(pending); break; // 사람이 누를 때와 같은 입력 경로다.
+                    }
                     case "netstorm_screenshot": _pending.Add(new McpPending { Call = call, Screenshot = true, CompleteFrame = frame }); break;
                     case "netstorm_wait_frames":
                     {

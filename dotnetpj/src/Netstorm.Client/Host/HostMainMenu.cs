@@ -299,7 +299,7 @@ public sealed class HostMainMenu : IUiControlLocator
     /// <param name="raw">원본 40바이트 라벨.</param>
     /// <returns>비교용 평문 라벨.</returns>
     /// <remarks>2026-12-23 2.404에서 <see cref="MenuRowPoint"/>용으로 추가했다.</remarks>
-    private static string PlainMenuLabel(byte[] raw)
+    internal static string PlainMenuLabel(byte[] raw)
     {
         int end = Array.IndexOf(raw, (byte)0); if (end < 0) end = raw.Length;
         var text = new StringBuilder();
@@ -337,6 +337,11 @@ public sealed class HostMainMenu : IUiControlLocator
         }
         return null;
     }
+
+    /// <summary>화면에 있는 메인 메뉴 단추의 영어 이름과 경계를 순서대로 읽는다.</summary>
+    /// <returns>메뉴가 보이지 않으면 빈 목록이다.</returns>
+    /// <remarks>2026-12-29 DN 2.502에서 MCP 플레이 조회의 메뉴 목록용으로 추가했다. 상태를 바꾸지 않는다.</remarks>
+    public IReadOnlyList<(string Name, ScreenRect Bounds)> DescribeButtons() => IsShowing ? [.. _labels.Select((name, index) => (name, _tree.Collection.Bounds(_buttons[index])))] : [];
 
     /// <summary>모달 대화창이 열리면 함께 그리지 않는 실제 메뉴 부품 토큰이다. 돌 버튼 여덟 개와 각 배경 자식이다.</summary>
     private readonly HashSet<uint> _modalHidden = [];

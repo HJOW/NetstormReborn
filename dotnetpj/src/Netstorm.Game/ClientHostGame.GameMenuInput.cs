@@ -56,7 +56,7 @@ public sealed partial class ClientHostGame
         };
         KnowledgeMenuKind kind = code == GameMenuCommands.ShowTecSideMenuCommand ? KnowledgeMenuKind.Side
             : code == GameMenuCommands.ShowTecMenu2Command ? KnowledgeMenuKind.World : KnowledgeMenuKind.Storm;
-        _ = menus.OpenKnowledge(current, state, definitions, _surfaceGlobals.Construction.ConstructionExcludedTypes, kind,
+        _knowledgeCards = menus.OpenKnowledge(current, state, definitions, _surfaceGlobals.Construction.ConstructionExcludedTypes, kind,
             TranslateNativeChatText, type => type < storage.Types.Count ? TranslateNativeChatText(storage.Types[(int)type].Description)
                 : throw new ArgumentOutOfRangeException(nameof(type), "지식 화면 TYPE 범위 오류"),
             NativeKnowledgeThemeHelpToken, command => _stateResources.Popup.Mark(command), () => _menuDirty = true);

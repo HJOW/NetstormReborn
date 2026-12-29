@@ -56,6 +56,10 @@ public sealed partial class ClientHostGame
 
         /// <summary>덱에서 고른 다리/유닛의 커서 주변 배치 가능 화면 좌표다(DN-MCP-04).</summary>
         public JsonObject PlacementCandidates(int radius, int limit) => game.NativeMcpPlacementCandidates(radius, limit);
+        /// <summary>떠 있는 메시지 창과 정지 여부다(DN-MCP-05). 2026-12-29 DN 2.502에서 추가했다.</summary>
+        public JsonObject Dialog() => game.NativeMcpDialog();
+        /// <summary>플레이에 필요한 상태다(DN-MCP-07). 2026-12-29 DN 2.502에서 추가했다.</summary>
+        public JsonObject View(JsonObject arguments) => game.NativeMcpViewState(arguments);
     }
 
     /// <summary>덱에서 고른 다리/유닛의 커서 주변 배치 가능 화면 좌표를 거리순으로 찾는다(DN-MCP-04, webpj findPlacementCandidates와 같은 칸 순서·좌표식). 2026-12-24 DN 2.425에서 구현했다.</summary>
