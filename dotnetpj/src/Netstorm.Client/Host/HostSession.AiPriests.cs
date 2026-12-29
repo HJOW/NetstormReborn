@@ -39,7 +39,7 @@ public sealed partial class HostSession
             },
             new AiPriestActionHooks
             {
-                Scan = (token, budgeted) => AiBuildSearch.Scan(token, budgeted),
+                Scan = ScanAiPriestSites,
                 Vulnerable = sid => AiCollectors.Vulnerable(sid.Value),
                 Busy = actor => processes.FindEvent(actor.Value, 0x493) is not null,
                 Path = actor => AiMovement.MovementForm(actor),
@@ -52,8 +52,8 @@ public sealed partial class HostSession
                 Home = (token, actor) => AiMovement.Home(token, actor),
                 Collect = (token, actor) => AiResourceChoice.CollectOrHome(token, actor),
                 Deploy = (token, type, point) => AiCollectors.DeployWithNotice(token, type, point.X, point.Y, 0, 0),
-                Begin = (token, request) => AiBuildSearch.Initialize(token, request.Type, request.Bounds, request.Avoid, request.Owner),
-                Point = (token, actor, point) => AiMovement.ToPoint(token, actor, point, 0),
+                Begin = (token, request) => { PriestGuard.BeginSearch(token); AiBuildSearch.Initialize(token, request.Type, request.Bounds, request.Avoid, request.Owner); },
+                Point = SendAiPriestToSite,
                 EnemyLowFunds = token => AiBuildChoice.EnemyLowFunds(token),
                 Salvage = target => RequestWorldSalvage(target.Value),
             });
@@ -76,7 +76,7 @@ public sealed partial class HostSession
             return false;
         }
 
-        AiPriests.Act(brain, new Sid(priest));
+        if (!PriestGuard.Watch(brain, priest)) AiPriests.Act(brain, new Sid(priest)); // 자동 프레임과 같이 개선 AI의 안전 확인을 먼저 한다. 2026-12-29 DN 2.503
         return true;
     }
 }

@@ -102,6 +102,12 @@ public sealed class AiImprovedUnit
     public AiTargetKind Kind { get; set; } = AiTargetKind.Ignored;
     /// <summary>이 AI의 사제를 싣고 있거나(운반체) 억류하고 있으면(제단) 참이다. 원래 소유자로 확인한 값이다.</summary>
     public bool HoldsOwnPriest { get; set; }
+    /// <summary>땅 위의 사제를 공격할 수 있으면 참이다. 공중만 쏘는 밴더 타워와 두 시설 사이에만 작용하는 펜스는 거짓이다. 2026-12-29 DN 2.503에서 추가했다.</summary>
+    public bool HitsGround { get; set; } = true;
+    /// <summary>쏠 수 있는 방향의 모양이다. 사제 안전 판단만 읽는다. 2026-12-29 DN 2.503에서 추가했다.</summary>
+    public AiGunArc Arc { get; set; } = AiGunArc.Any;
+    /// <summary>놓인 방향 0..7이다(0은 위, 시계 방향으로 45도씩). Line과 Cone에서만 쓴다. 2026-12-29 DN 2.503에서 추가했다.</summary>
+    public int Facing { get; set; }
 }
 
 /// <summary>전략 계산 한 번의 입력이다. AI 하나의 시점에서 본 현재 월드다.</summary>
@@ -146,6 +152,8 @@ public sealed class AiImprovedWorld
     public bool[] TempleAlive { get; } = new bool[9];
     /// <summary>자기 사제가 포획/억류 상태면 참이다.</summary>
     public bool PriestCaptured { get; set; }
+    /// <summary>살아 있는 자기 워크샾 수다. 신전과 워크샾이 하나도 없으면 사제가 더 위험한 자리도 감수한다. 2026-12-29 DN 2.503에서 추가했다.</summary>
+    public uint OwnWorkshops { get; set; }
     /// <summary>적 섬에 다리를 직접 이을 때 향할 객체 번호다(주 적의 신전, 신전이 없고 사제 포획 기능이 있으면 주 적의 사제). 0이면 없다.</summary>
     public uint LinkTarget { get; set; }
     /// <summary>그 객체의 발자국 중심 가로다.</summary>

@@ -37,6 +37,8 @@ public sealed class AiImprovedDirector
     {
         /// <summary>전략 상태다.</summary>
         public AiImprovedPlan Plan { get; } = new();
+        /// <summary>자기 사제의 안전 판단 상태다. 2026-12-29 DN 2.503에서 추가했다.</summary>
+        public AiPriestPlan Priest { get; } = new();
         /// <summary>마지막 평가 때의 다리 보충 주기(초)다.</summary>
         public double BridgePeriod { get; set; }
         /// <summary>마지막 평가 때의 다리 재고 목표다.</summary>
@@ -136,6 +138,7 @@ public sealed class AiImprovedDirector
         AiImprovedWorld world = Need(_hooks.World)(token);
         entry.BridgePeriod = (double)world.BridgePeriod;
         entry.BridgeStock = world.BridgeStock;
+        AiPriestSafety.Update(entry.Priest, world);
         AiImprovedStrategy.EvaluateAiImprovedPlan(entry.Plan, world, _weights);
         entry.Plan.NextEvaluation = _now() + _weights.EvaluationSeconds;
         Log(token, entry);
@@ -219,6 +222,21 @@ public sealed class AiImprovedDirector
     /// <param name="token">AI 본체 토큰이다.</param>
     /// <returns>전략 상태 또는 null이다.</returns>
     public AiImprovedPlan? Plan(uint token) => _entries.TryGetValue(token, out Entry? found) ? found.Plan : null;
+
+    /// <summary>token의 사제 안전 상태다. 기존 전략이거나 등록되지 않았으면 null이다.</summary>
+    /// <param name="token">AI 본체 토큰이다.</param>
+    /// <remarks>2026-12-29 DN 2.503에서 cpppj AiImprovedDirector::Priest를 옮겼다.</remarks>
+    public AiPriestPlan? Priest(uint token) => Find(token)?.Priest;
+
+    /// <summary>소유자 번호로 찾는 사제 안전 관측이다. 기존 전략이거나 없으면 null이다.</summary>
+    /// <param name="owner">소유자 번호다.</param>
+    /// <remarks>2026-12-29 DN 2.503에서 cpppj PriestOfOwner를 옮겼다.</remarks>
+    public AiPriestPlan? PriestOfOwner(uint owner)
+    {
+        // token 오름차순으로 찾는다. 한 소유자에는 AI 본체가 하나뿐이다.
+        foreach (Entry entry in _entries.Values) if (entry.Plan.Owner == owner && entry.Plan.Policy == AiPolicy.Improved20) return entry.Priest;
+        return null;
+    }
 
     /// <summary>소유자 번호로 찾는 관측용 조회다. 없으면 null이다. 소유자 번호가 같은 첫 항목을 돌려준다.</summary>
     /// <param name="owner">소유자 번호다.</param>

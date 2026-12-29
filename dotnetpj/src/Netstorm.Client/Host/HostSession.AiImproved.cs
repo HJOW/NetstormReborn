@@ -278,6 +278,7 @@ public sealed partial class HostSession
             }
 
             bool own = owner == result.Owner;
+            if (own && kind == AiTargetKind.Workshop) result.OwnWorkshops++;
             if (!(own && kind == AiTargetKind.Gun) && !result.Hostile[owner])
             {
                 continue; // 자기 사격 시설과 적 표적만 전략 계산에 쓴다.
@@ -295,6 +296,14 @@ public sealed partial class HostSession
                 Range = type.Range,
                 Kind = kind,
             };
+            if (kind == AiTargetKind.Gun && !own)
+            {
+                // 사제 안전 판단이 쓰는 사격 방향이다. 레인·썬더 캐논은 놓인 방향, 윈드 아처는 보는 방향으로만 쏜다. 2026-12-29 DN 2.503
+                byte number10 = slot[RawSidPool.TypeOffset];
+                unit.Arc = type.Group == 1 ? (type.Theme is 1 or 2 ? AiGunArc.Line : AiGunArc.Cross) : number10 == GameAux.WindArcherTypeBox.Value ? AiGunArc.Cone : AiGunArc.Any;
+                unit.HitsGround = type.Group != 6 && number10 != AiAirOnlyArcherType; // 밴더 타워는 공중만 쏘고, 펜스(그룹 6)는 짝을 이룬 시설 사이에만 작용한다.
+                if (unit.Arc is AiGunArc.Line or AiGunArc.Cone) unit.Facing = (int)((_aiGunMode ??= new RawGunMode(Pool, WorldFrames, GameAux.WindArcherTypeBox)).Get(unchecked((ushort)number)) & 7u);
+            }
             if (!own && result.PriestCaptured)
             {
                 // 자기 사제의 실제 내용물/원래 소유자(WORD 하위 7비트)로 포획 운반체와 억류 제단을 식별한다. 다른 사제를 실은 운반체와 빈 제단은 해당하지 않는다.

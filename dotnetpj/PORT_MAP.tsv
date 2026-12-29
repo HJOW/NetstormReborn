@@ -2080,8 +2080,8 @@ cpppj/src/o/RawAiPreparation.cpp	Netstorm.Core/Original/RawAiPreparation.cs	af9c
 cpppj/src/o/RawAiPreparation.h	Netstorm.Core/Original/RawAiPreparation.cs	af9cc28ea550f783c4e36fa98a1b9c8c1ac07907	port
 cpppj/src/o/RawAiPriestActions.cpp	Netstorm.Core/Original/RawAiPriestActions.cs	c57ed7a3d169ab8f3799d1563b613761819cf61d	port
 cpppj/src/o/RawAiPriestActions.h	Netstorm.Core/Original/RawAiPriestActions.cs	c57ed7a3d169ab8f3799d1563b613761819cf61d	port
-cpppj/src/o/RawAiResourceChoice.cpp	Netstorm.Core/Original/RawAiResourceChoice.cs	ff7e02305f594b0f676ad777746b80bdaaab5d77	port
-cpppj/src/o/RawAiResourceChoice.h	Netstorm.Core/Original/RawAiResourceChoice.cs	ff7e02305f594b0f676ad777746b80bdaaab5d77	port
+cpppj/src/o/RawAiResourceChoice.cpp	Netstorm.Core/Original/RawAiResourceChoice.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port
+cpppj/src/o/RawAiResourceChoice.h	Netstorm.Core/Original/RawAiResourceChoice.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port
 cpppj/src/o/RawAiRuntime.cpp	Netstorm.Core/Original/RawAiRuntime.cs	ebd0dedbbbeb4450cf5427e68cb70677ecf95a2a	port
 cpppj/src/o/RawAiRuntime.h	Netstorm.Core/Original/RawAiRuntime.cs	ebd0dedbbbeb4450cf5427e68cb70677ecf95a2a	port
 cpppj/src/o/RawAiStrategySetup.cpp	Netstorm.Core/Original/RawAiStrategySetup.cs	2444b0a8a02f621d3926365a3e576c8eeb356b57	port
@@ -3391,10 +3391,10 @@ cpppj/src/zacket/LocalMissionTransport.cpp	Netstorm.Net/LocalMissionZone.cs	5756
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionTransport.Runtime.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionTransport.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
 cpppj/src/zacket/LocalMissionTransport.h	Netstorm.Net/LocalMissionZone.cs	5756ffd5ff23335839974c3c6f2b2aacd7b35618	port
-cpppj/src/o/AiImprovedStrategy.cpp	Netstorm.Core/Original/AiImprovedStrategy.cs	a7e2ff1287da06c30c2df496bbb8d968e65f1922	port
-cpppj/src/o/AiImprovedStrategy.h	Netstorm.Core/Original/AiImprovedStrategy.cs	a7e2ff1287da06c30c2df496bbb8d968e65f1922	port
-cpppj/src/o/AiImprovedDirector.cpp	Netstorm.Core/Original/AiImprovedDirector.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
-cpppj/src/o/AiImprovedDirector.h	Netstorm.Core/Original/AiImprovedDirector.cs	7b1b9bed1f0630191fc8f9de58dbf008f90a198d	port
+cpppj/src/o/AiImprovedStrategy.cpp	Netstorm.Core/Original/AiImprovedStrategy.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port
+cpppj/src/o/AiImprovedStrategy.h	Netstorm.Core/Original/AiImprovedStrategy.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port
+cpppj/src/o/AiImprovedDirector.cpp	Netstorm.Core/Original/AiImprovedDirector.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port
+cpppj/src/o/AiImprovedDirector.h	Netstorm.Core/Original/AiImprovedDirector.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiImproved.cs	a7e2ff1287da06c30c2df496bbb8d968e65f1922	session
 cpppj/src/platform/ScriptEngine.cpp	Netstorm.Game/Modding/ScriptEngine.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
 cpppj/src/platform/ScriptEngine.h	Netstorm.Game/Modding/ScriptEngine.cs	7aa2193ede586c099d06e8e0be9569df9ec73805	port
@@ -3536,3 +3536,5 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FortDes
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/NativeMetaZoneDescend.cs	b8507740177ee6e505d327906ae9be9c07f91585	port
 cpppj/src/o/RawPlayerNotification.cpp	Netstorm.Core/Original/RawPlayerNotification.cs	c8f775b1049cfc7de6b46c50c948a3efbbbb1469	port
 cpppj/src/client/ConfigurationCommandInput.cpp	Netstorm.Game/ClientHostGame.FramePacing.cs	9e20b1c9f75d16a90f7a6edaf9c029f23a3b182a	port
+cpppj/src/o/AiPriestSafety.cpp	Netstorm.Core/Original/AiPriestSafety.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port
+cpppj/src/o/AiPriestSafety.h	Netstorm.Core/Original/AiPriestSafety.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port

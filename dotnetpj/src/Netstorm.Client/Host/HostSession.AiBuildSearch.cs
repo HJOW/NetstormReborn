@@ -28,7 +28,8 @@ public sealed partial class HostSession
             new AiBuildSearchHooks
             {
                 Wall = () => ProcessTime.Value,
-                MayPlace = query => MayPlaceMissionFortGameplay(query),
+                // 개선 AI의 건설 탐색 중이면 후보마다 사제 안전 판단을 거친다. 2026-12-29 DN 2.503
+                MayPlace = query => _aiSafetySearch != 0 ? PriestGuard.Candidate(_aiSafetySearch, AiImprovedRead(AiBrainMemory.Bytes(_aiSafetySearch), 0x29c), query.X, query.Y, () => MayPlaceMissionFortGameplay(query)) : MayPlaceMissionFortGameplay(query),
             });
     }
 }

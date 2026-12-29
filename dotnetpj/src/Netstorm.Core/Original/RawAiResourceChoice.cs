@@ -31,6 +31,9 @@ public sealed class AiResourceChoiceHooks
 
     /// <summary>원본의 유효 간헐천 진단이다. 반환하면 남은 흐름을 계속한다. 2026-11-26 R4-5b 자원 선택 이식에서 추가됐다.</summary>
     public Action<string>? Assertion { get; set; }
+
+    /// <summary>개선 AI의 사제 안전 판단(token,actor,간헐천)이다. 채집 선택만 묻고, 없거나 참이면 원본과 같다. 2026-12-29 DN 2.503에서 추가했다(cpppj CP1592).</summary>
+    public Func<uint, Sid, Sid, bool>? Allow { get; set; }
 }
 
 // 별도 공략/대상 복사본 없이 현재 330/348/384 목록과 실제 월드를 사용한다.
@@ -280,7 +283,14 @@ public sealed class RawAiResourceChoice
     /// <param name="excludedGraph">빼낼 그래프다. 무효 sentinel이면 끄지 않는다.</param>
     /// <param name="requiredGraph">요구할 그래프다. 무효 sentinel이면 끄지 않는다.</param>
     /// <returns>고른 SID며 없으면 0이다.</returns>
-    public Sid Select(uint token, int list, RawPathPoint point, uint excludedGraph, uint requiredGraph)
+    public Sid Select(uint token, int list, RawPathPoint point, uint excludedGraph, uint requiredGraph) => SelectAllowed(token, list, point, excludedGraph, requiredGraph, default);
+
+    /// <summary>Select 본체다. actor가 있으면 Allow가 거부한 대상을 건너뛴다. 원본 선택 순서 그대로이며 새 최소값을 받아들이기 직전에만 묻는다.</summary>
+    /// <param name="token">살아 있는 실제 본체 토큰이다.</param><param name="list">고를 목록 기록 위치다.</param><param name="point">거리를 잴 기준점이다.</param>
+    /// <param name="excludedGraph">빼낼 그래프다.</param><param name="requiredGraph">요구할 그래프다.</param><param name="actor">채집할 운반자다. 0이면 묻지 않는다.</param>
+    /// <returns>고른 SID며 없으면 0이다.</returns>
+    /// <remarks>2026-12-29 DN 2.503에서 cpppj CP1592의 SelectAllowed를 옮겼다.</remarks>
+    private Sid SelectAllowed(uint token, int list, RawPathPoint point, uint excludedGraph, uint requiredGraph, Sid actor)
     {
         float best = InitialDistance;
         uint selected = 0;
@@ -299,7 +309,8 @@ public sealed class RawAiResourceChoice
             }
 
             uint invalid = InvalidGraph();
-            if ((excludedGraph == invalid || graph != excludedGraph) && (requiredGraph == invalid || requiredGraph == graph))
+            if ((excludedGraph == invalid || graph != excludedGraph) && (requiredGraph == invalid || requiredGraph == graph)
+                && (actor.Value == 0 || _hooks.Allow is not { } allow || allow(token, actor, Object(value))))
             {
                 best = distance;
                 selected = value;
@@ -324,7 +335,7 @@ public sealed class RawAiResourceChoice
             RawPathPoint center = HomeCenter(token);
             uint graph = Need(_hooks.Graph)(actor);
             uint excluded = InvalidGraph();
-            Sid target = Select(token, 0x330, center, excluded, graph);
+            Sid target = SelectAllowed(token, 0x330, center, excluded, graph, actor);
             if (target.Value != 0)
             {
                 Need(_hooks.Target)(token, actor, target);

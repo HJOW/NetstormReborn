@@ -3440,7 +3440,7 @@ public sealed partial class HostSession
                         throw new ArgumentOutOfRangeException(nameof(number), "AI 사제 SID 범위");
                     }
 
-                    AiPriests.Act(brain, new Sid(unchecked((ushort)number)));
+                    if (!PriestGuard.Watch(brain, number)) AiPriests.Act(brain, new Sid(unchecked((ushort)number))); // 20차 개선 AI의 사제 안전 확인이 먼저다. 2026-12-29 DN 2.503
                 },
                 // 20차: 배치 뒤 예정 화력을 기록하고, 거점이 있으면 기존 다리 전략 대신 거점용 다리 진행을 쓴다. (2026-12-24 CP-AI20)
                 Drops = token => { AiDrops.Run(token); AiImprovedAfterDrops(token); },
@@ -3476,6 +3476,7 @@ public sealed partial class HostSession
         }
 
         (_aiPreparation ?? throw new InvalidOperationException("AI 준비 미연결")).Update(brain);
+        AiImproved.Update(brain); // 자동 프레임의 준비 단계와 같다. 2026-12-29 DN 2.503(cpppj CP1592)
         return true;
     }
 

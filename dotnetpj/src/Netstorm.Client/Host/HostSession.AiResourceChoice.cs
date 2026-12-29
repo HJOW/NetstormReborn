@@ -37,8 +37,10 @@ public sealed partial class HostSession
                 },
                 Graph = sid => graph.GraphFor(sid.Value),
                 Crystals = actor => RawContainedFinder.CountContained(Pool, contained, actor.Value, 0x20, GameAux.NuggetTypeBox.Value),
-                Target = (token, actor, target) => AiMovement.ToTarget(token, actor, target, 0),
+                // 골렘 등 사제가 아닌 운반체와 기존 전략 AI는 그대로 이동한다. 2026-12-29 DN 2.503에서 사제 안전 판단을 끼웠다.
+                Target = (token, actor, target) => { float[] center = AiFootCenter(target.Value); _ = PriestGuard.Collect(token, actor.Value, center[0], center[1], () => AiMovement.ToTarget(token, actor, target, 0)); },
                 Home = (token, actor) => AiMovement.Home(token, actor),
+                Allow = (token, actor, target) => { float[] center = AiFootCenter(target.Value); return PriestGuard.Allows(token, actor.Value, center[0], center[1]); },
                 CaptureLog = (token, actor) =>
                 {
                     uint owner = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(AiBrainMemory.Bytes(token).AsSpan(0x260, 4));
