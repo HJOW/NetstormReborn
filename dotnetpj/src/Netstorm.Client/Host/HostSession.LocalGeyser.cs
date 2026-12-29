@@ -44,6 +44,11 @@ public sealed partial class HostSession
     public void GenerateLocalGeysers() { ValidateLocalGeyserWorld(); _worldLocalGeyser!.Generate(); }
     /// <summary>세계 배치 부모가 선택한 수량/난수/범위·허용 인수를 실제 같은 생성기에 전달한다.</summary>
     public void PopulateGeysers(int quantity, GameRandom random, FortRandomRectangle rectangle, GeyserPlacementOptions options) { ValidateLocalGeyserWorld(); _worldLocalGeyser!.Populate(quantity, random, rectangle, options); }
+    /// <summary>간헐천을 직접 놓는 쪽이 섬 밖의 자리에 같은 받침(noIsland, Player0)을 먼저 확정한다.</summary>
+    /// <param name="x">받침 3×3칸의 왼쪽 위 가로 칸이다.</param>
+    /// <param name="y">받침 3×3칸의 왼쪽 위 세로 칸이다.</param>
+    /// <remarks>사용: 21차 캠페인의 시작 배치가 간헐천마다 한 번 부른다. 2026-12-29 DN 2.499(간헐천 아랫부분 제보)에서 추가했다.</remarks>
+    private void ConfirmGeyserSupport(int x, int y) { ValidateLocalGeyserWorld(); _ = ConfirmWorldConstruction(new(_surfaceStorage!.Links.NoIslandType, x, y, 0, 0, 0, 0, 0, 0, 0)); }
     /// <summary>준비 전과 World 반납 뒤 이번 본체의 호출을 거부한다.</summary>
     private void RequireLocalGeyserWorld() { RequireConstructionConfirmWorld(); if (_worldLocalGeyser is null) throw new InvalidOperationException("실제 로컬 간헐천 미설치"); }
     /// <summary>장기 상태/최근 목록/자원은 보존하고 이번 본체 대여만 반납한다.</summary>

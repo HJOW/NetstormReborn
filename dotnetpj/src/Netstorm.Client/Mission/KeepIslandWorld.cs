@@ -51,6 +51,8 @@ public sealed class KeepIslandWorldHooks
     public required Action<int, int> HitPoints { get; init; }
     /// <summary>칸이 섬 지면인지 본다.</summary>
     public required Func<int, int, bool> Ground { get; init; }
+    /// <summary>간헐천 밑에 받침 바위를 놓는다(3×3칸의 왼쪽 위 가로 칸, 세로 칸). 2026-12-29 DN 2.499에서 추가했다.</summary>
+    public required Action<int, int> Support { get; init; }
     /// <summary>배치가 끝난 뒤 다리 연결을 다시 계산한다.</summary>
     public required Action RebuildGraph { get; init; }
     /// <summary>객체가 얼어 있는지 본다.</summary>
@@ -222,6 +224,8 @@ public sealed class KeepIslandWorld
         // 간헐천마다 매장량을 자료의 값으로 바꾼다.
         foreach (KeepIslandGeyser geyser in stage.Geysers)
         {
+            // 섬이 아닌 자리면 일반 미션의 간헐천처럼 받침을 먼저 놓는다. 없으면 아랫부분이 평평하게 잘려 보인다(2.499, 사용자 제보).
+            if (!_hooks.Ground(geyser.Cell.X, geyser.Cell.Y)) _hooks.Support(geyser.Cell.X - 2, geyser.Cell.Y - 2);
             int sid = Place(GeyserType, geyser.Cell, 0);
             BinaryPrimitives.WriteUInt16LittleEndian(_hooks.Pool.RawSlot(sid)[QuantityAt..], checked((ushort)geyser.Power));
         }

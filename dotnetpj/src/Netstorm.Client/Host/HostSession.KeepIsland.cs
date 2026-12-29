@@ -36,6 +36,7 @@ public sealed partial class HostSession
             Frames = type => WorldFrames[(int)type], Create = type => factory.Create(type, 0), Owner = SetWorldObjectOwner,
             Pop = PopWorldObject, Unpop = UnpopWorldObject, Destroy = sid => DestroyWorldObject(sid, 0), HitPoints = (sid, value) => RawSquidHitPoints.Set(Pool, sid, value),
             Ground = (x, y) => x is >= 0 and < 256 && y is >= 0 and < 256 && (spots[y * 256 + x] & 2) != 0, RebuildGraph = () => RebuildWorldGraph(true),
+            Support = ConfirmGeyserSupport,
             Frozen = sid => PlayerProcesses.FindEvent(sid, FrozenEvent) is not null,
             Walk = (sid, kind, points, directions, speed, arrive) => StartFixedPath(sid, kind, points, directions, speed, arrive)?.Runtime,
             Burn = sid => _ = WorldBurning.Add(sid, 1), Damage = (sid, amount) => _ = DamageWorldResult(sid, amount, 0),

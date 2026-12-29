@@ -144,7 +144,7 @@ public sealed class KeepIslandTests
                 Create = type => { int sid = Pool.Allocate(SidAllocation.Server); Pool.AllocatedBytes(sid)[10] = (byte)type; return sid; },
                 Owner = (_, _) => { }, Pop = (sid, x, y, _) => { BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[14..], x); BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[18..], y); },
                 Unpop = (_, _) => { }, Destroy = sid => { World!.Destroying(sid); Log.Add("destroy"); }, HitPoints = (sid, value) => HitPoints[sid] = value,
-                Ground = (_, _) => false, RebuildGraph = () => Log.Add("graph"), Frozen = _ => false,
+                Ground = (_, _) => false, RebuildGraph = () => Log.Add("graph"), Support = (x, y) => Log.Add($"support {x},{y}"), Frozen = _ => false,
                 Walk = (sid, kind, _, _, _, arrive) => { Arrive[sid] = arrive; Log.Add("walk " + kind); return null; },
                 Burn = _ => Log.Add("burn"), Damage = (_, amount) => Log.Add("damage " + amount), Reward = amount => Log.Add("reward " + amount),
                 Outcome = name => { if (Open) Log.Add(name); return Open; },
@@ -161,6 +161,8 @@ public sealed class KeepIslandTests
     {
         KeepIslandStage stage = WithWaves([Group("sunWalker", 2, 0)]); var stand = new Stand(stage, 1.3); KeepIslandWorld world = stand.World;
         Assert.Equal(KeepIslandWorld.Cells(stage.Paths).Count, world.Bridges.Count); Assert.Contains("graph", stand.Log);
+        // 섬 밖의 간헐천마다 3×3칸의 왼쪽 위에서 시작하는 받침을 하나씩 청한다(2.499).
+        Assert.Equal(stage.Geysers.Select(geyser => $"support {geyser.Cell.X - 2},{geyser.Cell.Y - 2}"), stand.Log.Where(line => line.StartsWith("support", StringComparison.Ordinal)));
         int bridge = world.Bridges.First(); Assert.True(world.Destroying(bridge)); Assert.True(world.Protects(bridge)); Assert.True(world.WithoutRefund(bridge));
         world.Waves.StartNow(); stand.Step(0.1); int[] enemies = [.. world.Enemies]; Assert.Equal(2, enemies.Length);
         KeepIslandUnit unit = Data.Units["sunWalker"]; Assert.Equal((int)Math.Floor(unit.Hp * Data.Tiers[0].Hp * 1.3 + 0.5), stand.HitPoints[enemies[0]]);
