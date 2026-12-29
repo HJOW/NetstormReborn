@@ -3,9 +3,6 @@ textWave = "Oleada %1 de %2"
 textCountdown = "Próxima oleada en %1"
 textEnemies = "Enemigos restantes: %1"
 textNextWave = "Iniciar la próxima oleada"
-textUpgrade = "Mejorar al nivel %1 (%2)"
-textUpgradeBusy = "Mejorando al nivel %1"
-textUpgradeMax = "Nivel %1 (máximo)"
 
 [Overview]
 <background="nsstart">

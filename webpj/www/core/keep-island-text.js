@@ -12,7 +12,7 @@ export const KEEP_ISLAND_NEXT_WAVE_TARGET = 'Patch1101.KeepIslandNextWave';
 const UPGRADE_TARGET = 'Patch1101.KeepIslandUpgrade';
 
 // 목록 대본에서 읽는 문구의 키이다.
-const TEXT_KEYS = Object.freeze(['textWave', 'textCountdown', 'textEnemies', 'textNextWave', 'textUpgrade', 'textUpgradeBusy', 'textUpgradeMax']);
+const TEXT_KEYS = Object.freeze(['textWave', 'textCountdown', 'textEnemies', 'textNextWave']);
 
 // 게임 데이터의 현재 언어 목록 대본에서 문구 틀을 읽어 { 키: 문구 } 로 돌려준다. 그 언어 파일이 없으면 게임 데이터의 규칙대로 영어를 읽는다.
 export function readKeepIslandTexts(data) {
@@ -30,10 +30,10 @@ export function keepIslandStatusText(status, text) {
     return `${fill(text('textWave'), Math.min(status.wave, status.waves), status.waves)}\n${second}`;
 }
 
-// 유닛 메뉴의 업그레이드 행 { label, target, enabled } 을 만든다. state 는 KeepIslandUpgrades.state 의 결과이다. (2026-12-29 E3066)
-export function keepIslandUpgradeItem(sid, state, text) {
-    const label = state.reason === 'max' ? fill(text('textUpgradeMax'), state.level) : state.reason === 'busy' ? fill(text('textUpgradeBusy'), state.next) : fill(text('textUpgrade'), state.next, state.cost);
-    return { label, target: `${UPGRADE_TARGET}(${sid})`, enabled: state.reason === 'ready' };
+// 유닛 메뉴의 업그레이드 행 { cost, affordable, target } 을 만든다. state 는 KeepIslandUpgrades.state 의 결과이다. 지금 올릴 수 없으면(최대 레벨·진행 중·대상 아님) null 이라 행이 없다.
+// 글은 워크샾의 업그레이드 행과 같은 원본 문구를 메뉴 본체가 만든다. (2026-12-29 E3066, E3067 에서 워크샾과 같은 모양으로 바꿈)
+export function keepIslandUpgradeItem(sid, state) {
+    return state?.reason === 'ready' || state?.reason === 'money' ? { cost: state.cost, affordable: state.reason === 'ready', target: `${UPGRADE_TARGET}(${sid})` } : null;
 }
 
 // Tell 대상에서 업그레이드할 유닛 번호를 읽는다. 다른 대상이면 null 이다. (2026-12-29 E3066)

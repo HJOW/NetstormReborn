@@ -2740,7 +2740,7 @@ export class Netstorm {
     // 21차 캠페인에서 유닛 메뉴에 더할 업그레이드 행이다. 다른 미션이거나 대상이 아니면 null 이다. (2026-12-29 E3066)
     _keepIslandUpgradeItem(sid) {
         const state = this._keepIslandPlan ? this._campaignWorld?.session()?.keepIsland()?.upgrades.state(sid) ?? null : null;
-        return state ? keepIslandUpgradeItem(sid, state, (key) => this._keepIslandText(key)) : null;
+        return keepIslandUpgradeItem(sid, state);
     }
 
     // 21차 캠페인의 화면 문구 틀을 현재 언어의 목록 대본에서 읽는다. 목록 창을 거치지 않고 시작해도 같으며, 언어가 바뀌면 다시 읽는다. (2026-12-29 E3056)

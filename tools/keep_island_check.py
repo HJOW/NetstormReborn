@@ -47,7 +47,7 @@ WORKSHOPS = ("sunFactory", "windFactory", "rainFactory", "thunderFactory")
 # 이 캠페인에서 반드시 막아야 하는 플레이어 생산 유닛이다. 앞의 둘은 AGENTS.md, 나머지는 계약 3절이 정했다. (2026-12-29 CM-KYIS-01)
 FORBIDDEN = ("rainFence", "rainWalker", "sunAviary", "sunBlocker", "windBlocker", "thunderBlocker", "rainBlocker", "sunFence")
 # 목록 대본이 가져야 하는 화면 문구 키이다. (2026-12-29 CM-KYIS-03)
-TEXT_KEYS = ("title", "textWave", "textCountdown", "textEnemies", "textNextWave", "textUpgrade", "textUpgradeBusy", "textUpgradeMax")
+TEXT_KEYS = ("title", "textWave", "textCountdown", "textEnemies", "textNextWave")
 # 승리 창이 바꿔 넣는 자리표시이다. (2026-12-29 CM-KYIS-03)
 RESULT_TOKENS = ("%KEEP_TIME%", "%KEEP_KILLS%")
 

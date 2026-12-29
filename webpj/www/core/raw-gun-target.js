@@ -340,7 +340,8 @@ export class RawGunTarget {
 
     // 실제 Archer finder 는 center±trunc(range) 범위와 flags 5 를 쓰며 ground 에 1000 을 더한다. (2026-11-08 WB04-E82)
     #findArcher(query) {
-        const range = truncate(this.#reach(query));
+        // 원래 사거리는 버림한다. 배율을 곱한 값은 버리면 늘어난 끝부분을 찾지 못하므로 올림한다. 실제 거리는 뒤에서 정확히 비교한다. (2026-12-29 E3067)
+        const reach = this.#reach(query), range = reach === this.#targetTypes[query.type].range ? truncate(reach) : ceiling(reach);
         const x = ceiling(query.centerX);
         const y = ceiling(query.centerY);
         const finder = new RawSquidFinder(this.#pool, this.#hash, this.#types, this.#heights());

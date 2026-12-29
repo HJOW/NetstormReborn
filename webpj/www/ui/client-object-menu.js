@@ -17,7 +17,7 @@ export class ClientObjectMenu {
             helpWord: devices.helpWord, format: (pattern, values) => formatPlayerMenuText(devices.translate(pattern), values),
             itemCount: () => writer.itemCount(), separator: () => writer.separator(),
             item: (text, command, value) => writer.entry(text, command, typeof value === 'number' ? value : devices.staticText(value), true, true, false),
-            entry: (text, command, value, enabled) => writer.entry(text, command, devices.staticText(value), true, enabled, false), extraItem: devices.extraItem ?? null, // 선택 가능 여부가 있는 추가 행이다. (2026-12-29 E3066)
+            extraItem: devices.extraItem ?? null, // 회수 행 뒤의 추가 행이다. (2026-12-29 E3066)
             submenu: (text, child) => writer.submenu(text, child), setConfig: (key, value) => data.set(key, value),
         });
         // 항목은 포함·활성 인자를 그대로 넘기고, 머리말·구분선·공통 메뉴 작성은 같은 작성기와 위의 메뉴를 쓴다.

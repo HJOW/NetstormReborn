@@ -22,9 +22,8 @@ function scene(override = {}) {
 
 test('업그레이드: 배율은 원래 값의 20%씩 더하고, 메뉴 행과 명령이 상태를 그대로 나타낸다', () => {
     assert.deepEqual([1, 2, 3].map((level) => keepIslandLevelScale(level, 20)), [1, 1.2, 1.4]);
-    const text = (key) => ({ textUpgrade: '레벨 %1로 업그레이드 (%2)', textUpgradeBusy: '레벨 %1로 업그레이드하는 중', textUpgradeMax: '레벨 %1 (최대)' })[key], item = (reason, level = 1) => keepIslandUpgradeItem(15001, { level, next: Math.min(level + 1, 3), cost: 400, reason }, text);
-    assert.deepEqual(item('ready'), { label: '레벨 2로 업그레이드 (400)', target: 'Patch1101.KeepIslandUpgrade(15001)', enabled: true });
-    assert.deepEqual([item('money').enabled, item('busy').label, item('max', 3).label, item('max', 3).enabled], [false, '레벨 2로 업그레이드하는 중', '레벨 3 (최대)', false]);
+    const item = (reason) => keepIslandUpgradeItem(15001, reason && { level: 1, next: 2, cost: 400, reason }), row = { cost: 400, affordable: true, target: 'Patch1101.KeepIslandUpgrade(15001)' };
+    assert.deepEqual([item('ready'), item('money'), item('busy'), item('max'), item(null)], [row, { ...row, affordable: false }, null, null, null], '지금 올릴 수 없으면 행이 없다');
     assert.deepEqual([parseKeepIslandUpgradeTarget('Patch1101.KeepIslandUpgrade(15001)'), parseKeepIslandUpgradeTarget('Patch1101.KeepIslandNextWave')], [15001, null]);
 });
 
@@ -66,17 +65,18 @@ test('업그레이드: 사거리와 피해가 그 유닛만 늘고, 진행 중�
         try {
             const sid = run.put('sunArcher', 139, 150), other = run.put('sunArcher', 60, 200); for (let step = 1; step < level; step += 1) run.upgrade(sid);
             const find = (source, distance) => { const enemy = run.island.enemies[0], at = run.at(enemy); return run.o.gunTarget.findTarget(Math.fround(at.x + distance + 0.5), Math.fround(at.y + 0.5), run.type('sunArcher'), 0, 1, source); };
-            run.island.startNow(); let first = 0, start = 0, last = 0, far = 0;
+            run.island.startNow(); let first = 0, start = 0, last = 0, far = 0, reach = null;
             run.step(60, () => {
                 const [enemy] = run.island.enemies; if (!enemy) return true; const at = run.at(enemy); if (at.y < stages.stages[0].hiddenRows + 8) return false;
                 if (!far) far = [8, 10, 12, 14].filter((distance) => find(sid, distance) === enemy).length * 10 + [8, 10, 12, 14].filter((distance) => find(other, distance) === enemy).length;
+                if (!reach) reach = [sid, other].map((source) => { let most = 0; for (let tenth = 60; tenth < 200; tenth += 1) if (find(source, tenth / 10) === enemy) most = tenth; return most; }); // 0.1칸 단위의 가장 먼 거리다.
                 if (!start) start = at.hp; if (at.hp < start && !first) first = run.now(); last = at.hp; return first > 0 && run.now() - first >= 4;
             });
-            return { far, lost: start - last };
+            return { far, reach, lost: start - last };
         } finally { run.close(); }
     };
     const one = measure(1), three = measure(3);
-    assert.equal(one.far, 11); assert.equal(three.far, 31, '사거리 9 → 12.6. 같은 종류의 다른 아처는 그대로다'); assert.ok(three.lost / one.lost > 1.3 && three.lost / one.lost < 1.5, `${one.lost} → ${three.lost}`);
+    assert.equal(one.far, 11); assert.equal(three.far, 31, '사거리 9 → 12.6. 같은 종류의 다른 아처는 그대로다'); assert.equal(one.reach[0], one.reach[1]); assert.ok(Math.abs(three.reach[0] - three.reach[1] - 36) <= 1, `늘어난 3.6칸을 끝까지 쓴다: ${three.reach}`); assert.ok(three.lost / one.lost > 1.3 && three.lost / one.lost < 1.5, `${one.lost} → ${three.lost}`);
 
     // 쏘는 도중에 업그레이드하면 이미 날아간 것 말고는 피해가 없고, 끝나면 다시 쏜다.
     const run = scene(ONE_ENEMY);

@@ -53,7 +53,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(output, name + '.
 
 try {
     let page = await open(); for (let attempt = 0; attempt < 100 && !await page.evaluate(() => window.netstorm._presenter.output.enhanced.active); attempt += 1) await page.waitForTimeout(100);
-    await click(page, '캠페인'); await shot(page, 'campaign'); await click(page, '섬을 순수하게 지켜라'); await shot(page, 'stages');
+    await click(page, '캠페인'); await shot(page, 'campaign'); await click(page, '섬의 순수함을 지켜라'); await shot(page, 'stages');
     await click(page, '1 첫 발소리'); await waitStage(page, 'KeepIsland1'); await click(page, '미션 시작'); await step(page, 40);
     // 와이드 화면에서 표시 줄은 지도 가운데 위에 있고, 카메라는 가려진 구역에 닿지 않는다.
     report.start = await page.evaluate(() => { const app = window.netstorm, view = app._campaignWorld.mapView(), camera = app._clientGameplay.camera(); app._campaignWorld.centerCamera(136, 0); app.stepFixedFrames(40);
@@ -91,7 +91,7 @@ try {
     assert.deepEqual(done(), ['1']);
     if (oracle) { const resaved = path.join(output, 'cpp-resaved.cfg'); execFileSync(oracle, ['resave', cfg, resaved], { windowsHide: true, timeout: 60000 }); fs.copyFileSync(resaved, cfg); assert.deepEqual(done(), ['1']); report.cppResaved = true; }
     // 다시 시작하면 클리어 표시가 있고 둘째 스테이지가 열려 있다.
-    page = await open(); await click(page, '캠페인'); await click(page, '섬을 순수하게 지켜라'); await shot(page, 'stages-after');
+    page = await open(); await click(page, '캠페인'); await click(page, '섬의 순수함을 지켜라'); await shot(page, 'stages-after');
     report.unlocked = await page.evaluate(() => [2, 3].map((number) => Boolean(window.netstorm._mainMenu.controlPoint({ 2: '2 굽이진 길', 3: '3 긴 행군' }[number])))); assert.deepEqual(report.unlocked, [true, false]);
     await click(page, '2 굽이진 길'); await waitStage(page, 'KeepIsland2'); await close();
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []); report.ok = true;

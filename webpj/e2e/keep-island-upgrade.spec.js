@@ -28,15 +28,15 @@ test('Keep Your Island Pure: 아처와 제네레이터를 메뉴에서 레벨 3�
     const unit = (await view(name)).objects.find((item) => item.sid === sid), clip = { x: unit.x - 60, y: unit.y - 70, width: 120, height: 110 };
     await page.mouse.move(500, 90); await step(4); await page.screenshot({ path: test.info().outputPath(`${name}-before.png`), clip });
     for (const level of [2, 3]) {
-      await press([unit.x, unit.y], 'right'); const menu = (await state()).menus.at(-1), row = menu.items.find((item) => /^Upgrade to level/u.test(item.label)); expect(row, JSON.stringify(menu.items)).toBeTruthy(); expect(row.label).toContain(`level ${level}`); expect(row.enabled).toBe(true);
+      await press([unit.x, unit.y], 'right'); const menu = (await state()).menus.at(-1), row = menu.items.find((item) => /^Upgrade costs/u.test(item.label)); expect(row, JSON.stringify(menu.items)).toBeTruthy(); expect(row.enabled).toBe(true);
       if (level === 2) await page.screenshot({ path: test.info().outputPath(`${name}-menu.png`) });
-      const power = () => page.evaluate(() => window.netstorm._campaignWorld.session().sp(1)), money = await power(); await press([row.x, row.y]); expect(await power()).toBe(money - Number(/\((\d+)\)/u.exec(row.label)[1])); // 메뉴에 적힌 가격만큼 줄어든다.
+      const power = () => page.evaluate(() => window.netstorm._campaignWorld.session().sp(1)), money = await power(); await press([row.x, row.y]); expect(await power()).toBe(money - Number(/costs (\d+)/u.exec(row.label)[1])); // 메뉴에 적힌 가격만큼 줄어든다.
       await page.mouse.move(500, 90); for (let shot = 0; shot < 4; shot += 1) { await step(36); if (level === 2) await page.screenshot({ path: test.info().outputPath(`${name}-run${shot}.png`), clip }); }
-      await press([unit.x, unit.y], 'right'); const busy = (await state()).menus.at(-1).items.find((item) => /^Upgrading/u.test(item.label)); expect(busy.enabled).toBe(false); await page.keyboard.press('Escape'); await press([500, 90]); await step(60);
+      await press([unit.x, unit.y], 'right'); expect((await state()).menus.at(-1).items.filter((item) => /^Upgrad/u.test(item.label))).toEqual([]); await page.keyboard.press('Escape'); await press([500, 90]); await step(60);
       expect(await page.evaluate((id) => window.netstorm._campaignWorld.session().keepIsland().upgrades.level(id), sid)).toBe(level);
     }
     await page.mouse.move(500, 90); await step(4); await page.screenshot({ path: test.info().outputPath(`${name}-after.png`), clip });
-    await press([unit.x, unit.y], 'right'); const last = (await state()).menus.at(-1).items.find((item) => /^Level 3/u.test(item.label)); expect(last.enabled).toBe(false); await press([500, 90]);
+    await press([unit.x, unit.y], 'right'); await page.screenshot({ path: test.info().outputPath(`${name}-max.png`) }); const last = (await state()).menus.at(-1); expect(last.items.length).toBeGreaterThan(1); expect(last.items.filter((item) => /^Upgrad/u.test(item.label))).toEqual([]); await press([500, 90]);
   }
   expect(errors).toEqual([]);
 });

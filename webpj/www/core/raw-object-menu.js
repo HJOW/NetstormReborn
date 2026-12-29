@@ -115,9 +115,9 @@ export class RawObjectMenu {
             const type = this.raw(sid)[10];
             const count = need(this.hooks.count)(sid);
             this.addSalvage(sid, type, count);
-            // 21차 캠페인의 업그레이드 행이다. 장치가 없거나 null 이면 원래 메뉴 그대로다. (2026-12-29 E3066)
+            // 21차 캠페인의 업그레이드 행이다. 워크샾의 업그레이드 행(raw-factory-menu.js)과 같은 문구이며 돈이 모자라면 값만 빨갛다. 장치가 없거나 null 이면 원래 메뉴 그대로다. (2026-12-29 E3066, E3067)
             const extra = this.hooks.extraItem?.(sid) ?? null;
-            if (extra) need(this.hooks.entry)(extra.label, this.state.tellCommand, extra.target, extra.enabled);
+            if (extra) need(this.hooks.item)(this.format('Upgrade costs %s%d~[IfortGump.3]', [extra.affordable ? '' : '~r', extra.cost]), this.state.tellCommand, extra.target);
         }
         this.open(sid);
     }

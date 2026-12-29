@@ -1,11 +1,8 @@
-﻿title = "섬을 순수하게 지켜라"
+﻿title = "섬의 순수함을 지켜라"
 textWave = "웨이브 %1/%2"
 textCountdown = "다음 웨이브까지 %1"
 textEnemies = "남은 적: %1"
 textNextWave = "다음 웨이브 바로 시작"
-textUpgrade = "레벨 %1로 업그레이드 (%2)"
-textUpgradeBusy = "레벨 %1로 업그레이드하는 중"
-textUpgradeMax = "레벨 %1 (최대)"
 
 [Overview]
 <background="nsstart">
