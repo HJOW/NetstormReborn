@@ -1,5 +1,6 @@
 // 게임 내부 상태를 공개하지 않고 값 사본·실제 DOM 입력·현재 Canvas·녹화만 제공하는 어댑터다.
 import { GameRecorder } from './game-recorder.js';
+import { describeDialog, describeView, findDialogButton } from './agent-view.js'; // 메시지 창·플레이 상태 조회(WB-MCP-2)
 import { findPlacementCandidates } from './placement-candidates.js'; // 집은 다리·유닛의 배치 가능 좌표 조회(WB/EL-MCP-1)
 // DOM 버튼 번호와 buttons 비트는 서로 다른 순서이므로 한 표로 관리한다.
 const BUTTONS=Object.freeze({left:{button:0,mask:1},middle:{button:1,mask:4},right:{button:2,mask:2}});
@@ -83,6 +84,20 @@ export class GameAgentHost {
  // 덱에서 집은 다리·유닛을 현재 마우스 주변에서 놓을 수 있는 칸과 그 클릭 좌표를 값 사본으로 돌려준다. 게임 상태(난수·시각·커서·재고)는 바꾸지 않는다.
  // 사용: placementCandidates({ radius, limit }) → netstorm_input 의 click 좌표로 그대로 쓴다. (2026-12-23 WB/EL-MCP-1)
  placementCandidates(input={}){this.#live();return findPlacementCandidates(this.#app,input??{});}
+ // 떠 있는 메시지 창과 정지 여부를 값 사본으로 돌려준다. 게임 상태는 바꾸지 않는다. (2026-12-29 WB04-E3063)
+ dialog(){this.#live();return describeDialog(this.#app);}
+ // 플레이에 필요한 상태를 값 사본으로 돌려준다. 게임 상태는 바꾸지 않는다. (2026-12-29 WB04-E3063)
+ view(input={}){this.#live();return describeView(this.#app,input??{});}
+ // 창의 단추를 실제 Canvas 클릭으로 누르고 wait_frames(기본 3)만큼 화면이 갱신된 뒤의 창을 함께 돌려준다. 맞는 단추가 없으면 누르지 않고 오류와 현재 창을 돌려준다. (2026-12-29 WB04-E3063)
+ async dialogClick(input={},{signal}={}){
+  this.#live();const dialog=describeDialog(this.#app),{error,found}=findDialogButton(dialog,input??{});
+  if(error)return{isError:true,error,dialog,content:[{type:'text',text:error}]};
+  const wait=input.wait_frames??3;if(!Number.isInteger(wait)||wait<0||wait>36000)throw new RangeError('wait_frames는 0~36000 정수여야 합니다.');
+  this.input({type:'pointer',action:'click',x:found.button.x,y:found.button.y});
+  // 숨긴 탭에서는 화면 갱신이 멈추므로 프레임마다 짧은 시간 제한을 함께 둔다.
+  for(let frame=0;frame<wait;frame+=1){if(signal?.aborted)throw signal.reason??new this.#view.DOMException('요청이 취소됐습니다.','AbortError');await new Promise(resolve=>{const timer=this.#view.setTimeout(resolve,100);this.#view.requestAnimationFrame(()=>{this.#view.clearTimeout(timer);resolve();});});}
+  this.#live();return{clicked:found,dialog:describeDialog(this.#app)};
+ }
  // 게임 소리 버스만 녹화하며 사용자 마이크 권한을 요청하지 않는다.
  startRecording(options){this.#live();return this.#recorder.start(options);}
  // 마지막 인코딩 조각까지 받은 실제 다운로드 결과를 반환한다.

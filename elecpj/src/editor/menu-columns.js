@@ -59,6 +59,8 @@ export class MenuColumns {
         for (const column of this.columns) column.draw(clipped, resources); // 원본 열 생성 순서를 유지한다.
         this.slider?.draw(surface, resources);
     }
+    // 화면에 놓인 열과 보이는 세로 범위를 돌려준다. MCP 창 조회가 스크롤로 가려진 행을 빼는 데 쓴다. (2026-12-29 EL-MCP-2)
+    visibleColumns() { this.#place(); return this.columns.map((list) => ({ list, top: this.y, bottom: this.y + this.height })); }
     // 같은 라벨의 첫 활성 행을 원본 열 순서로 찾는다.
     controlPoint(label) { this.#place(); for (const column of this.columns) { const point = column.controlPoint(label); if (point && point.y >= this.y && point.y < this.y + this.height) return point; } return null; }
     // 모든 열이 자기 강조를 갱신해 다른 열의 이전 강조도 지운다.

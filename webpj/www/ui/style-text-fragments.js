@@ -11,6 +11,8 @@ const COLORS = 'bgijklmnoqrtwxyadpsu'; const BASIC_COLORS = { k: 0, r: 1, g: 2, 
 const NAMED_COLORS = { a: [255, 153, 0], d: [0, 255, 102], i: [249, 233, 145], j: [233, 214, 186], l: [151, 215, 210], p: [255, 102, 204], q: [200, 175, 144], s: [99, 66, 255], t: [219, 213, 203], u: [51, 255, 102], x: [47, 24, 17] };
 // 같은 실제 소유 필드의 참조를 반복 바인딩해도 같은 별칭 객체를 돌려준다.
 const FIELD_ALIASES = new WeakMap();
+// 소유 필드가 어느 조각 표의 토큰을 갖는지다. 글자 장치마다 표가 달라 토큰만으로는 찾을 수 없다. MCP 조회만 읽는다. (2026-12-29 WB04-E3063)
+const HEAD_STATES = new WeakMap();
 // 도달한 가상 장치만 요구한다.
 function need(fn) { if (typeof fn !== 'function') throw new TypeError('StyleText 선택 가상/장치 경계 필요'); return fn; }
 // 순환 체인을 거부하며 정상 방문 순서를 바꾸지 않는다.
@@ -43,10 +45,17 @@ export class StyleTextState {
 function fragment(state, token) { token >>>= 0; const node = token ? state.fragments.get(token) : null; if (!node) throw new RangeError('StyleText 조각 저장소 없음'); return node; }
 // 현재 next를 매 방문에서 읽는다.
 function fragmentTail(state, head) { const seen = new Set(); for (;;) { visit(seen, head); const next = fragment(state, head).next; if (!next) return head; head = next; } }
+// 소유 필드(owner[key])가 가진 글자 조각의 부호 배열을 순서대로 돌려준다. 그림 조각은 빼고, 소유한 조각이 없으면 빈 배열이다. 표를 바꾸지 않는다. (2026-12-29 WB04-E3063)
+export function styledTextBytes(owner, key) {
+    const head = styleTextField(owner, key), state = HEAD_STATES.get(head), parts = [], seen = new Set(); if (!state) return parts;
+    // 소유 체인을 앞에서부터 읽는다.
+    for (let token = head.value; token; token = fragment(state, token).next) { visit(seen, token); const node = fragment(state, token); if (node.kind === StyleTextFragmentKind.TEXT) parts.push(node.text); }
+    return parts;
+}
 // 외부/문자열은 같은 토큰 표를 사용하고 기존 칸을 덮어쓰거나 반납 토큰을 재사용하지 않는다.
 export function registerStyleTextFragment(state, input) { let token = state.nextToken >>> 0; while (token && state.fragments.has(token)) token = token === MAX_DWORD ? 0 : token + 1; if (!token) throw new RangeError('StyleText 자동 토큰 발급 소진'); const node = Object.assign(new StyleTextFragment(), { kind: input.kind ?? StyleTextFragmentKind.TEXT, next: input.next >>> 0, metadata: input.metadata >>> 0, text: span(input.text ?? new Uint8Array()).slice(), context: copyContext(input.context ?? new Uint32Array(8)) }); state.fragments.set(token, node); state.nextToken = token === MAX_DWORD ? 0 : token + 1; return token; }
 // Append는 단일 조각만 붙이고 새 조각의 이전 next를0으로 만든다.
-export function appendStyleTextFragment(state, head, token) { fragment(state, token); if (!head.value) head.value = token; else fragment(state, fragmentTail(state, head.value)).next = token; fragment(state, token).next = 0; }
+export function appendStyleTextFragment(state, head, token) { fragment(state, token); if (!head.value) { head.value = token; HEAD_STATES.set(head, state); } else fragment(state, fragmentTail(state, head.value)).next = token; fragment(state, token).next = 0; }
 
 // 실제 저장소/글꼴·가상 경계와 같은 현재 소유 필드만 사용한다.
 export class StyleText {
@@ -61,7 +70,7 @@ export class StyleText {
     // 단일 조각의 꼬리 연결이다. head는 실제 소유 필드 별칭이다.
     append(head, token) { appendStyleTextFragment(this.#state, head, token); }
     // source 체인의 첫 next를 지우지 않고 전체 소유권을 이전한다.
-    transfer(head, source) { if (head === source) throw new TypeError('StyleText 소유 필드 자기 이전'); if (!head.value) head.value = source.value; else fragment(this.#state, fragmentTail(this.#state, head.value)).next = source.value; source.value = 0; }
+    transfer(head, source) { if (head === source) throw new TypeError('StyleText 소유 필드 자기 이전'); if (!head.value) { head.value = source.value; HEAD_STATES.set(head, this.#state); } else fragment(this.#state, fragmentTail(this.#state, head.value)).next = source.value; source.value = 0; }
     // 문자열/next를 먼저 비운다. external은 실제 자원 소멸 경계에 위임한다.
     destroy(token, flags) { flags &= 255; const n = fragment(this.#state, token); if (n.kind === StyleTextFragmentKind.TEXT) { n.text = new n.text.constructor(); n.next = 0; n.kind = StyleTextFragmentKind.BASE; } else if (n.kind === StyleTextFragmentKind.EXTERNAL) need(this.#hooks.externalDestroy)(token, flags); if (flags & 1) { if (this.#hooks.release) this.#hooks.release(token); this.#state.fragments.delete(token); } }
     // 삭제 전 저장한 next로 순회하고 마지막에 현재 소유 head를0으로 쓴다.

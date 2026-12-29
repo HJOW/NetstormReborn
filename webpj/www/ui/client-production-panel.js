@@ -144,6 +144,8 @@ export class ClientProductionPanel {
     // 미션 화면 아래 채팅 창(F3) 장치를 돌려준다. 장치가 없으면 null이다. (2026-11-22 WB04-E1169)
     chat() { return this.#parts.chat ?? null; }
     // 실제 건설 비용 표시를 같은 Client Gump 수명에 전달한다.
+    // 항목 그림의 지역 좌표에 실제 픽셀이 있는지 본다. 상태를 바꾸지 않는다. (2026-12-29 WB04-E3063)
+    pictureHit(token, x, y) { return Boolean(this.#parts.pictureHit?.(token, x, y)); }
     showSp(cost, x, y, reference) { if (!this.#parts.showSp) throw new Error('생산 패널의 실제 비용 표시 미연결'); return this.#parts.showSp(cost, x, y, reference); }
     // 공통 State가 노드를 먼저 삭제했어도 호스트 자식을 반납하고 같은 토큰의 중복 삭제는 하지 않는다.
     close() { this.#parts.close?.(); if (this.#token) { if (this.#root.node(this.#token)) this.#root.remove(this.#token); this.#token = 0; } }

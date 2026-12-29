@@ -4481,3 +4481,1135 @@ Contacting multiplayer server.
 ---
 ~E~o%s~w 치트 사용
 ===
+
+// 2026-12-29 WB04-E3063: 공통 표(assets/lang/korean/xlat.korean)에는 있고 웹 표에 없던 항목이다. 지식 화면의 원소 제목, 섬 이름, LAN 전투·접속·저장 문구가 영어로 남아 있었다. 도움말 주제 접미사 Type 은 번역하면 안 되므로 넣지 않는다.
+
+***
+Save Fortress As?
+---
+요새를 다른 이름으로 저장?
+===
+
+***
+New Save-Game Name?
+---
+새 저장 게임 이름?
+===
+
+***
+%s (~rCORRUPT~.)
+---
+%s (~r손상됨~.)
+===
+
+***
+Warning, you are low on virtual memory.  You may have problems running NetStorm.
+Free disk space on your hard drive to increase virtual memory.
+---
+경고: 가상 메모리가 부족합니다.  NetStorm 실행에 문제가 생길 수 있습니다.
+가상 메모리를 늘리려면 하드 디스크의 여유 공간을 확보하세요.
+===
+
+***
+Low Memory
+---
+메모리 부족
+===
+
+***
+You may not run more than one copy of NetStorm simultaneously.
+---
+NetStorm을 동시에 두 개 이상 실행할 수 없습니다.
+===
+
+***
+Sorry...
+---
+죄송합니다...
+===
+
+***
+Activision and Titanic Entertainment Present: NetStorm
+---
+Activision 과 Titanic Entertainment 제공: NetStorm
+===
+
+***
+The game is not properly installed.
+Please re-run setup.
+
+---
+게임이 올바르게 설치되지 않았습니다.
+설치 프로그램을 다시 실행하세요.
+
+===
+
+***
+Fatal Error
+---
+치명적 오류
+===
+
+***
+Unrecoverable Exception!
+---
+복구할 수 없는 예외!
+===
+
+***
+NetStorm will now shutdown.
+---
+NetStorm을 종료합니다.
+===
+
+***
+Everyone
+---
+모두
+===
+
+***
+Allies
+---
+동맹
+===
+
+***
+Friends
+---
+친구
+===
+
+***
+Battle
+---
+전투
+===
+
+***
+~y~ESend To:
+---
+~y~E보낼 대상:
+===
+
+***
+ Again
+---
+ 다시
+===
+
+***
+Please type in your player name.
+---
+플레이어 이름을 입력하세요.
+===
+
+***
+New Player SubId?
+---
+새 플레이어 SubId?
+===
+
+***
+Un-mark as Friend
+---
+친구 표시 해제
+===
+
+***
+Mark as Friend
+---
+친구로 표시
+===
+
+***
+Refresh Zones
+---
+구역 새로 고침
+===
+
+***
+View Knowledge - ~iF6~.
+---
+지식 보기 - ~iF6~.
+===
+
+***
+~E~Select Server
+
+---
+~E서버 선택
+
+===
+
+***
+Failed
+---
+실패
+===
+
+***
+Add New Server...
+---
+새 서버 추가...
+===
+
+***
+Adjust Direct Draw
+---
+Direct Draw 조정
+===
+
+***
+Window Mode
+---
+창 모드
+===
+
+***
+Default
+---
+기본
+===
+
+***
+Sound Quality
+---
+음질
+===
+
+***
+Select Language
+---
+언어 선택
+===
+
+***
+Zacket Record During Battle
+---
+전투 중 Zacket 기록
+===
+
+***
+Force server death
+---
+서버 강제 종료
+===
+
+***
+Allow Reconnect
+---
+재접속 허용
+===
+
+***
+Stall for 12 seconds
+---
+12초 지연
+===
+
+***
+Stall for 15 seconds
+---
+15초 지연
+===
+
+***
+~y%s - not available in demo
+---
+~y%s - 데모에서는 사용할 수 없음
+===
+
+***
+Altar at Max Level
+---
+최대 레벨의 제단
+===
+
+***
+ADVANCE TO RANK %s!!
+---
+%s 계급으로 승급!!
+===
+
+***
+Leave Battle In Shame
+---
+불명예스럽게 전투 이탈
+===
+
+***
+Leave Battle Honorably
+---
+명예롭게 전투 이탈
+===
+
+***
+Declare a Draw
+---
+무승부 선언
+===
+
+***
+Quit Game
+---
+게임 종료
+===
+
+***
+Debug
+---
+디버그
+===
+
+***
+Ignore Energy
+---
+에너지 무시
+===
+
+***
+Get 10,000
+---
+10,000 얻기
+===
+
+***
+Font
+---
+글꼴
+===
+
+***
+Cheats ON
+---
+치트 켜짐
+===
+
+***
+Get 10,000~[IfortGump.3]
+---
+10,000~[IfortGump.3] 얻기
+===
+
+***
+Make me an AI
+---
+나를 AI로 변경
+===
+
+***
+Set 0~[IfortGump.3]
+---
+0~[IfortGump.3]으로 설정
+===
+
+***
+Get Full Deck
+---
+전체 덱 얻기
+===
+
+***
+Get a free island
+---
+무료 섬 얻기
+===
+
+***
+Edit Local Config...
+---
+로컬 설정 편집...
+===
+
+***
+Telnet to Master...
+---
+마스터에 텔넷...
+===
+
+***
+Flag as Multiplayer
+---
+멀티플레이어로 표시
+===
+
+***
+Flag as Mission
+---
+미션으로 표시
+===
+
+***
+Flag as PlayerMade
+---
+플레이어 제작으로 표시
+===
+
+***
+Select LAN Protocol
+
+---
+LAN 프로토콜 선택
+
+===
+
+***
+New Server Address?
+---
+새 서버 주소?
+===
+
+***
+New Server Port Number?
+---
+새 서버 포트 번호?
+===
+
+***
+New Server Nickname?
+---
+새 서버 별명?
+===
+
+***
+~w%s not responding
+---
+~w%s 응답 없음
+===
+
+***
+~w%s has disconnected
+---
+~w%s 연결이 끊어졌습니다
+===
+
+***
+~w%s is present
+---
+~w%s 접속 중
+===
+
+***
+~w%s sent you Storm Power
+---
+~w%s이(가) 스톰 파워를 보냈습니다
+===
+
+***
+~w%s wishes to declare a Draw
+---
+~w%s이(가) 무승부를 선언하려 합니다
+===
+
+***
+~w%s and %s are now Allies
+---
+~w%s와(과) %s이(가) 동맹이 되었습니다
+===
+
+***
+~w%s and %s have broken their Alliance.
+---
+~w%s와(과) %s의 동맹이 깨졌습니다.
+===
+
+***
+~wGame started!
+---
+~w게임 시작!
+===
+
+***
+~wGame completed!
+---
+~w게임 완료!
+===
+
+***
+~wGame Paused!
+---
+~w게임 일시 정지!
+===
+
+***
+your game name here
+---
+여기에 게임 이름 입력
+===
+
+***
+Game Server disconnected; reconnecting.
+---
+게임 서버 연결이 끊어졌습니다. 다시 접속합니다.
+===
+
+***
+Contacting Game Server.
+---
+게임 서버에 연결 중.
+===
+
+***
+Server login failure.
+---
+서버 로그인 실패.
+===
+
+***
+Game Server disconnected; reconnecting. Countdown %d.
+---
+게임 서버 연결이 끊어졌습니다. 다시 접속합니다. 카운트다운 %d.
+===
+
+***
+Contacting Game Server. Countdown %d.
+---
+게임 서버에 연결 중. 카운트다운 %d.
+===
+
+***
+Login to server denied.
+---
+서버 로그인이 거부되었습니다.
+===
+
+***
+Battle can not be restarted because there is no one to reconnect to.
+---
+다시 접속할 상대가 없어 전투를 다시 시작할 수 없습니다.
+===
+
+***
+(unknown)
+---
+(알 수 없음)
+===
+
+***
+(demo)
+---
+(데모)
+===
+
+***
+(beta)
+---
+(베타)
+===
+
+***
+~yNum Players:~.%d
+
+---
+~y플레이어 수:~.%d
+
+===
+
+***
+~yNum Friends:~.%d
+
+---
+~y친구 수:~.%d
+
+===
+
+***
+Refresh Information
+---
+정보 새로 고침
+===
+
+***
+Empty
+---
+비어 있음
+===
+
+***
+Friends:%d
+---
+친구:%d
+===
+
+***
+~y~EExcluded Units:
+---
+~y~E제외된 유닛:
+===
+
+***
+Dismiss
+---
+닫기
+===
+
+***
+Place New Islands
+
+---
+새 섬 배치
+
+===
+
+***
+To the Beyond
+---
+저편으로
+===
+
+***
+Sacrifice
+---
+희생
+===
+
+***
+Select chat view
+---
+채팅 보기 선택
+===
+
+***
+Select help view
+---
+도움말 보기 선택
+===
+
+***
+Select research view
+---
+연구 보기 선택
+===
+
+***
+Select friend status view
+---
+친구 상태 보기 선택
+===
+
+***
+Pray for Devastation Spell
+---
+데버스테이션 주문 기도
+===
+
+***
+View Learned Knowledge
+---
+습득한 지식 보기
+===
+
+***
+WIND
+---
+윈드
+===
+
+***
+RAIN
+---
+레인
+===
+
+***
+THUN.
+---
+썬더
+===
+
+***
+SUN
+---
+썬
+===
+
+***
+~g~3~E%s just arrived!
+
+---
+~g~3~E%s 님이 방금 도착했습니다!
+
+===
+
+***
+%s
+%s%s%sLevel %d
+
+---
+%s
+%s%s%s레벨 %d
+
+===
+
+***
+A NetStorm CD is required to play in that battle.
+---
+그 전투에 참여하려면 NetStorm CD가 필요합니다.
+===
+
+***
+Salvage
+---
+회수
+===
+
+***
+Computer #%d
+---
+컴퓨터 #%d
+===
+
+***
+english
+---
+영어
+===
+
+***
+french
+---
+프랑스어
+===
+
+***
+german
+---
+독일어
+===
+
+***
+spanish
+---
+스페인어
+===
+
+***
+japanese
+---
+일본어
+===
+
+***
+portuguese
+---
+포르투갈어
+===
+
+***
+archer
+---
+아처
+===
+
+***
+cannon
+---
+캐논
+===
+
+***
+blocker
+---
+블로커
+===
+
+***
+aviary
+---
+에비어리
+===
+
+***
+flyer
+---
+플라이어
+===
+
+***
+battery
+---
+배터리
+===
+
+***
+fence
+---
+펜스
+===
+
+***
+walker
+---
+워커
+===
+
+***
+balloon
+---
+벌룬
+===
+
+***
+misc
+---
+기타
+===
+
+***
+CHEAT Set Owner
+---
+치트: 소유자 설정
+===
+
+***
+NetStorm has failed an assertion and can't continue. Please submit this info to http://www.titanic.com/netstorm/bugreport.cgi
+(To copy, select with mouse, then hit Ctrl-ins. Then hit Shift-Ins in your web browser.)
+---
+NetStorm이 어설션에 실패하여 계속할 수 없습니다. 이 정보를 http://www.titanic.com/netstorm/bugreport.cgi 에 제출해 주세요.
+(복사하려면 마우스로 선택한 뒤 Ctrl-Ins를 누르고, 웹 브라우저에서 Shift-Ins를 누르세요.)
+===
+
+***
+NetStorm Assertion Failed
+---
+NetStorm 어설션 실패
+===
+
+***
+N
+---
+북
+===
+
+***
+NE
+---
+북동
+===
+
+***
+E
+---
+동
+===
+
+***
+SE
+---
+남동
+===
+
+***
+S
+---
+남
+===
+
+***
+SW
+---
+남서
+===
+
+***
+W
+---
+서
+===
+
+***
+NW
+---
+북서
+===
+
+***
+Create %s for %s%d~[IfortGump.3]
+---
+%s 생성: %s%d~[IfortGump.3]
+===
+
+***
+Clear away
+---
+치우기
+===
+
+***
+~wUnknown
+---
+~w알 수 없음
+===
+
+***
+~r~E(Not here)
+---
+~r~E(여기서는 불가)
+===
+
+***
+Breakable Alliances
+---
+파기 가능한 동맹
+===
+
+***
+~[IfortGump.3] per Geyser
+---
+간헐천당 ~[IfortGump.3]
+===
+
+***
+%s Available
+
+---
+사용 가능한 %s
+
+===
+
+***
+All %s is in Production
+---
+모든 %s이(가) 생산 중입니다
+===
+
+***
+Put %s into Production
+---
+%s을(를) 생산에 투입
+===
+
+***
+Bridge Harden
+---
+다리 강화
+===
+
+***
+Heal
+---
+치유
+===
+
+***
+Large Farm
+---
+대형 팜
+===
+
+***
+Paralysis
+---
+마비
+===
+
+***
+Small Farm
+---
+소형 팜
+===
+
+***
+Treason
+---
+반역
+===
+
+***
+Tree
+---
+나무
+===
+
+***
+Water Wheel
+---
+워터 휠
+===
+
+***
+Artifact
+---
+아티팩트
+===
+
+***
+Banner
+---
+배너
+===
+
+***
+City Gate
+---
+시티 게이트
+===
+
+***
+Decimation
+---
+데시메이션
+===
+
+***
+Embassy
+---
+엠버시
+===
+
+***
+Fountain
+---
+파운틴
+===
+
+***
+Grove
+---
+그로브
+===
+
+***
+Growing Ice Tower
+---
+성장하는 아이스 타워
+===
+
+***
+Homestead
+---
+홈스테드
+===
+
+***
+Invisibility
+---
+투명화
+===
+
+***
+Island
+---
+섬
+===
+
+***
+Mansion
+---
+맨션
+===
+
+***
+Nimbian
+---
+님비안
+===
+
+***
+Player Stub
+---
+플레이어 스텁
+===
+
+***
+Point Blast
+---
+포인트 블라스트
+===
+
+***
+Rain {Focus}
+---
+레인 {Focus}
+===
+
+***
+River
+---
+리버
+===
+
+***
+Sun Generator
+---
+썬 제네레이터
+===
+
+***
+Sun {Focus}
+---
+썬 {Focus}
+===
+
+***
+Thunder {Focus}
+---
+썬더 {Focus}
+===
+
+***
+Trees
+---
+나무들
+===
+
+***
+Wall
+---
+벽
+===
+
+***
+Wind {Focus}
+---
+윈드 {Focus}
+===
+
+***
+Platform
+---
+플랫폼
+===
+
+***
+Anti-Aliasing
+---
+안티앨리어싱
+===
+
+***
+FSR 1.0 Upscaling
+---
+FSR 1.0 업스케일링
+===
+
+***
+Pass Server Diagnostic
+---
+서버 진단 통과
+===
+
+***
+Previous
+---
+이전
+===
+
+***
+Next
+---
+다음
+===
+
+***
+of
+---
+/
+===
+
+***
+Use Enhanced Assets
+---
+향상된 에셋 사용
+===

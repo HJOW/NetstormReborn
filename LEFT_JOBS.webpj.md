@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-29, E3062까지).** 건설 메뉴·전투 안내·채팅 도우미에 남아 있던 영어를 다섯 언어 표에 보충했다([E3062](docs/build-menu-translation-3062-20261229.md), cpppj·DN과 같은 표). 21차 새 캠페인을 webpj·elecpj에 구현했다([E3055](docs/webpj-keep-your-island-3055-20261229.md), [E3058](docs/elecpj-keep-your-island-3058-20261229.md)). 간헐천 아랫부분이 잘려 보이던 제보는 E3061에서 고쳤다([근거](docs/webpj-keep-island-geyser-3061-20261229.md)). webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작하고, 첫 실행 인트로 영상도 여섯 언어에서 나온다([E3035](docs/elecpj-intro-movie-3035-20261226.md), 네 언어의 영어 영상은 [E3036](docs/originals-free-build-20261227.md)). 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 영어 대체 재생용 네 언어 [자막과 실제 창 검증](docs/elecpj-intro-subtitles-20261228.md)은 E3047에서 마쳤다. 사용자·다른 장치 확인이 남았다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
+**현재 상태(2026-12-29, E3063까지).** MCP에 메시지 창 조회·클릭과 플레이 조회를 더하고, 웹 한국어 번역표에 빠져 있던 184개 항목을 채웠다([E3063](docs/webpj-elecpj-mcp-dialog-view-3063-20261229.md)). 건설 메뉴·전투 안내·채팅 도우미에 남아 있던 영어를 다섯 언어 표에 보충했다([E3062](docs/build-menu-translation-3062-20261229.md), cpppj·DN과 같은 표). 21차 새 캠페인을 webpj·elecpj에 구현했다([E3055](docs/webpj-keep-your-island-3055-20261229.md), [E3058](docs/elecpj-keep-your-island-3058-20261229.md)). 간헐천 아랫부분이 잘려 보이던 제보는 E3061에서 고쳤다([근거](docs/webpj-keep-island-geyser-3061-20261229.md)). webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작하고, 첫 실행 인트로 영상도 여섯 언어에서 나온다([E3035](docs/elecpj-intro-movie-3035-20261226.md), 네 언어의 영어 영상은 [E3036](docs/originals-free-build-20261227.md)). 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 영어 대체 재생용 네 언어 [자막과 실제 창 검증](docs/elecpj-intro-subtitles-20261228.md)은 E3047에서 마쳤다. 사용자·다른 장치 확인이 남았다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
 
 **목적 변경(2026-12-27 사용자).** 프로젝트의 주 목적이 원본 복각에서 버그 수정·경험 개선·새 콘텐츠 추가로 바뀌었다([공통 기준](LEFT_JOBS.md#project-purpose)). webpj의 복각은 사실상 끝났고 캠페인 스테이지 플레이도 마쳤다는 사용자 판단에 따라, 원본과의 동일성만을 위한 새 작업은 만들지 않는다. 지금 등록된 버그·개선 작업은 아래 표가 전부이고, 새 콘텐츠는 정해진 항목이 아직 없다. elecpj는 웹 소스를 공유하므로 같은 기준을 쓰며, 멀티플레이의 두 PC 확인은 그대로 남는다. dotnetpj에서 드러난 [체감 차이](LEFT_JOBS.dotnetpj.md#dn-experience)가 웹에도 있는지는 확인하지 않았다. FSR 3.1은 dotnetpj 전용이다. E3037은 프랑스어·스페인어·일본어에서 유닛 정보 창이 비던 번역표 결함을 고쳤다([근거](docs/dotnet-canon-2486-20261227.md)).
 
@@ -364,14 +364,14 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 
 <a id="mcp-dialog-play"></a>
 
-### 0.23 MCP 메시지 창 도구와 AI 플레이용 조회(webpj·elecpj, 2026-12-29 AGENTS 4차 변경) — 미착수
+### 0.23 MCP 메시지 창 도구와 AI 플레이용 조회(webpj·elecpj, 2026-12-29 AGENTS 4차 변경) — 완료(E3063)
 
-[공통 계약](docs/mcp-dialog-play-contract-20261229.md)과 [cpppj 항목](LEFT_JOBS.md#mcp-dialog-play)을 따른다. 도구 이름과 응답 형식은 cpppj에서 확정한 것을 쓴다. 공유 구현은 `webpj/www/platform/webmcp-tools.js`에 둔다.
+[공통 계약](docs/mcp-dialog-play-contract-20261229.md)과 [cpppj 항목](LEFT_JOBS.md#mcp-dialog-play)을 따른다. 도구 이름과 응답 형식은 cpppj에서 확정한 것을 쓴다. 공유 구현은 `webpj/www/platform/agent-view.js`다. 결과는 [E3063](docs/webpj-elecpj-mcp-dialog-view-3063-20261229.md)에 있다.
 
-- [ ] **WB-MCP-2 webpj.**
-  - [ ] **WB-MCP-2-01 메시지 창 조회와 버튼 누르기.** `netstorm_dialog`와 `netstorm_dialog_click`을 더한다. 완료 기준: 게임을 멈추는 창과 멈추지 않는 창에서 값이 화면과 같고, 한국어·영어에서 버튼을 눌러 창이 닫힌다. 잘못된 요청은 아무것도 누르지 않는다.
-  - [ ] **WB-MCP-2-02 플레이용 상태 조회.** `netstorm_view`를 더한다. 기존 `netstorm_get_state`의 응답은 바꾸지 않는다. 완료 기준: 1-1에서 도구만으로 창 닫기·워크샾 건설·골렘 생산·채집·다리 놓기를 마친다. 번들은 9.9MB 이하다.
-- [ ] **EL-MCP-2 elecpj.** 완료 기준: 같은 이름의 메서드가 실제 창에서 동작하고, Edit 창과 LAN 창도 조회된다. LAN 전투에서 상대에게만 보이는 정보가 나오지 않는다. 선행: WB-MCP-2.
+- [x] **WB-MCP-2 webpj.**
+  - [x] **WB-MCP-2-01 메시지 창 조회와 버튼 누르기.** `netstorm_dialog`와 `netstorm_dialog_click`을 더한다. 완료 기준: 게임을 멈추는 창과 멈추지 않는 창에서 값이 화면과 같고, 한국어·영어에서 버튼을 눌러 창이 닫힌다. 잘못된 요청은 아무것도 누르지 않는다.
+  - [x] **WB-MCP-2-02 플레이용 상태 조회.** `netstorm_view`를 더한다. 기존 `netstorm_get_state`의 응답은 바꾸지 않는다. 완료 기준: 1-1에서 도구만으로 창 닫기·워크샾 건설·골렘 생산·채집·다리 놓기를 마친다. 번들은 9.9MB 이하다.
+- [x] **EL-MCP-2 elecpj.** 완료 기준: 같은 이름의 메서드가 실제 창에서 동작하고, Edit 창과 LAN 창도 조회된다. LAN 전투에서 상대에게만 보이는 정보가 나오지 않는다. 선행: WB-MCP-2.
 
 <a id="ai-priest-safety"></a>
 

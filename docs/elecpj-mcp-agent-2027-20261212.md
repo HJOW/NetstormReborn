@@ -11,3 +11,5 @@ Windows x64 실제 개발 창 `extracted/e2027-mcp-agent/report.json`에서 명�
 실제 소리·영상·파일과 게임 반납/재초기화는 [E2028 검증](elecpj-mcp-recording-2028-20261212.md)에서 확인했다. 외부 범용 서버의 MCP 요청 취소는 게임 도구로 전파되지 않는다. 녹화는 명시적으로 중지하거나 게임 수명을 반납해 종료한다.
 
 **2026-12-23 추가(WB/EL-MCP-1, E2949).** 여섯 번째 메서드 `netstorm_placement_candidates`를 더했다. 덱에서 다리·유닛을 집은 상태에서 `(input) => window.netstormAgent.netstorm_placement_candidates(input)`에 `[{"radius":8,"limit":20}]`을 넘기면 현재 마우스 주변의 배치 가능 칸과 `netstorm_input` 클릭 좌표를 받는다. 형식은 [웹 도구 표](webpj-webmcp-20261126.md)와 같다. [E2949](webpj-elecpj-mcp-placement-2949-20261223.md)
+
+**2026-12-29 추가(EL-MCP-2, E3063).** `netstorm_dialog()`, `netstorm_dialog_click({key|label|index, id, wait_frames})`, `netstorm_view({owner, relation, type, area, on_screen, terrain, limit})` 세 메서드를 더해 아홉 개다. 필드는 [공통 계약](mcp-dialog-play-contract-20261229.md), 확인 결과는 [E3063](webpj-elecpj-mcp-dialog-view-3063-20261229.md)에 있다.

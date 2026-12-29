@@ -92,6 +92,8 @@ dotnetpj·webpj에 있는 도구와 이름, 입력, 응답을 맞춘다. 반경�
 - LAN 전투에서도 조회할 수 있지만, 상대에게 보이지 않아야 할 정보가 새지 않아야 한다.
 - webpj 번들은 9.9MB 이하를 지키고, elecpj 전용 코드는 `webpj/www`에 두지 않는다.
 
+- `key`에는 숫자 인자가 들어가지 않는다. 팁 창의 「확인」과 「다음 팁」처럼 키가 같으면 `index`나 `label`로 고른다.
+
 ## 완료 기준
 
 판본마다 다음을 모두 확인한다. 3번과 조회 불변은 `tools/mcp_first_mission_play.py <cp|dn> <새 폴더> [english]`로 본다.
